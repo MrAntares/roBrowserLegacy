@@ -107,7 +107,7 @@ ShortCutOption.init = function () {
 	bindChange('.joyAutoHide', onUpdateAutoHide);
 	bindChange('.joyDisableVirtualMouse', onUpdateDisableVirtualMouse);
 
-	// Keyboard and mouse extras
+	// Mouse extras
 	const bindToggle = function (selector, key) {
 		const el = root.querySelector(selector);
 		if (!el) return;
@@ -118,7 +118,6 @@ ShortCutOption.init = function () {
 		});
 	};
 
-	bindToggle('.wasdWalk', 'wasdWalk');
 	bindToggle('.wheelTarget', 'wheelTarget');
 
 	const resetBtn = root.querySelector('.button.reset');
@@ -159,15 +158,6 @@ ShortCutOption.onAppend = function () {
  * Remove from window (and so clean up)
  */
 ShortCutOption.onRemove = function () {
-	// A capture left open must not outlive the window (WASD walk checks it)
-	ShortCutOption.isCapturing = false;
-	const root = ShortCutOption.getRoot();
-	if (root) {
-		root.querySelectorAll('td.selected').forEach(function (el) {
-			el.classList.remove('selected');
-		});
-	}
-
 	_preferences.x = parseInt(this._host.style.left, 10);
 	_preferences.y = parseInt(this._host.style.top, 10);
 	_preferences.save();

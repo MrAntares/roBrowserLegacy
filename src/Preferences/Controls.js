@@ -28,8 +28,7 @@ export default Preferences.get(
 		joyAutoHide: false,
 		joyReverseStick: false,
 		joySense: 25.0,
-		/* Keyboard and mouse extras, off as in the official client */
-		wasdWalk: false,
+		/* Mouse extra, off as in the official client */
 		wheelTarget: false
 	},
 	1.0

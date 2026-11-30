@@ -1,7 +1,7 @@
 /**
  * Controls/WheelTarget.js
  *
- * Optional mouse-wheel targeting (Shortcut Settings > Keyboard, off by default).
+ * Optional mouse-wheel targeting (Shortcut Settings > Mouse, off by default).
  *
  * The wheel over the map moves the attack target through the monsters around
  * the player, nearest first. The attack goes through Entity.onFocus(), the
@@ -13,7 +13,7 @@
 import Session from 'Engine/SessionStorage.js';
 import EntityManager from 'Renderer/EntityManager.js';
 import ControlsSettings from 'Preferences/Controls.js';
-import { getCycledTarget } from 'Utils/ExtraControlsMath.js';
+import { getCycledTarget } from 'Utils/TargetCycle.js';
 
 /**
  * Monsters further than this (in cells) are not candidates

@@ -28,7 +28,6 @@ import Commands from 'Controls/ProcessCommand.js';
 import ChatBoxSettings from 'UI/Components/ChatBoxSettings/ChatBoxSettings.js';
 import Configs from 'Core/Configs.js';
 import EntityManager from 'Renderer/EntityManager.js';
-import KeyboardWalk from 'Controls/KeyboardWalk.js';
 
 /**
  * @var {number} max message in the chatbox
@@ -1055,13 +1054,6 @@ ChatBox.onKeyDown = function OnKeyDown(event) {
 
 				event.stopImmediatePropagation();
 				return true;
-			}
-
-			// No text box has the caret: W, A, S, D walk if enabled
-			if (KeyboardWalk.onKeyDown(event)) {
-				event.preventDefault();
-				event.stopImmediatePropagation();
-				return false;
 			}
 
 			if (
