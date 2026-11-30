@@ -32,6 +32,7 @@ import PACKET from 'Network/PacketStructure.js';
 import Network from 'Network/NetworkManager.js';
 import Events from 'Core/Events.js';
 import CaptchaSelector from 'UI/Components/Captcha/CaptchaSelector.js';
+import WheelTarget from 'Controls/WheelTarget.js';
 import 'Controls/ScreenShot.js';
 
 /**
@@ -274,6 +275,12 @@ function onMouseWheel(event) {
 		}
 		return;
 	}
+
+	// Wheel targeting, if enabled
+	if (WheelTarget.onWheel(event)) {
+		return;
+	}
+
 	// Zooming on the scene
 	const delta = event.deltaY < 0 ? 1 : event.deltaY > 0 ? -1 : 0;
 

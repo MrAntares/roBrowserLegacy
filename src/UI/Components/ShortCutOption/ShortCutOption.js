@@ -107,6 +107,20 @@ ShortCutOption.init = function () {
 	bindChange('.joyAutoHide', onUpdateAutoHide);
 	bindChange('.joyDisableVirtualMouse', onUpdateDisableVirtualMouse);
 
+	// Keyboard and mouse extras
+	const bindToggle = function (selector, key) {
+		const el = root.querySelector(selector);
+		if (!el) return;
+		el.checked = !!Controls[key];
+		el.addEventListener('change', function () {
+			Controls[key] = !!this.checked;
+			Controls.save();
+		});
+	};
+
+	bindToggle('.wasdWalk', 'wasdWalk');
+	bindToggle('.wheelTarget', 'wheelTarget');
+
 	const resetBtn = root.querySelector('.button.reset');
 	if (resetBtn) {
 		resetBtn.addEventListener('click', function () {
