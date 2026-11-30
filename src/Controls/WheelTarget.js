@@ -13,7 +13,7 @@
 import Session from 'Engine/SessionStorage.js';
 import EntityManager from 'Renderer/EntityManager.js';
 import ControlsSettings from 'Preferences/Controls.js';
-import { getCycledTarget } from 'Controls/ExtraControlsMath.js';
+import { getCycledTarget } from 'Utils/ExtraControlsMath.js';
 
 /**
  * Monsters further than this (in cells) are not candidates
@@ -73,7 +73,14 @@ function cycle(step) {
 	const gid = getCycledTarget(getCandidates(player), focus ? focus.GID : null, step);
 	const target = gid === null ? null : EntityManager.get(gid);
 
-	if (!target || target === focus) {
+	if (!target) {
+		return;
+	}
+
+	// The only candidate is already the target: attack it again, as a new
+	// click on it does (an attack refused for weight or reach can be retried)
+	if (target === focus) {
+		target.onFocus();
 		return;
 	}
 
@@ -106,7 +113,8 @@ function onWheel(event) {
 		return false;
 	}
 
-	if (event.shiftKey || event.altKey || !Session.Entity) {
+	// Touch targeting only marks the monster, it never attacks: keep the zoom
+	if (event.shiftKey || event.altKey || !Session.Entity || Session.TouchTargeting) {
 		return false;
 	}
 

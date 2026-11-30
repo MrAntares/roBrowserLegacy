@@ -1,5 +1,5 @@
 /**
- * Controls/ExtraControlsMath.js
+ * Utils/ExtraControlsMath.js
  *
  * Pure helpers for the optional keyboard and mouse controls (WASD walk and
  * mouse-wheel targeting). No imports, so they can be unit tested on their own.

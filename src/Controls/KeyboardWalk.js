@@ -17,7 +17,7 @@ import EntityManager from 'Renderer/EntityManager.js';
 import ControlsSettings from 'Preferences/Controls.js';
 import Character from 'UI/Components/JoystickUI/JoystickCharacterControl.js';
 import ShortCutOption from 'UI/Components/ShortCutOption/ShortCutOption.js';
-import { isWalkKey, getWalkVector } from 'Controls/ExtraControlsMath.js';
+import { isWalkKey, getWalkVector } from 'Utils/ExtraControlsMath.js';
 
 /**
  * Delay between two move requests while a key is held
@@ -26,6 +26,21 @@ const STEP_DELAY = 200;
 
 const _held = new Set();
 let _timer = null;
+
+/**
+ * A keyboard step is under way, so releasing must stop the player
+ */
+let _moving = false;
+
+/**
+ * Does a text box have the caret ?
+ *
+ * @return {boolean}
+ */
+function isTyping() {
+	const el = KEYS.getDeepActiveElement();
+	return !!el && ((!!el.tagName && /input|select|textarea/i.test(el.tagName)) || !!el.isContentEditable);
+}
 
 /**
  * Can the player take a step right now ?
@@ -66,39 +81,56 @@ function onWalkStart() {
 }
 
 /**
+ * Stop on the current cell, once, if a keyboard step is under way
+ */
+function stop() {
+	Events.clearTimeout(_timer);
+	_timer = null;
+
+	if (_moving) {
+		_moving = false;
+		if (canWalk()) {
+			Character.move(0, 0);
+		}
+	}
+}
+
+/**
  * Send a step toward the held direction and schedule the next one
  */
 function step() {
 	Events.clearTimeout(_timer);
 	_timer = null;
 
+	// A text box took the caret (Enter opened the chat): stop, and only a new
+	// press can start walking again
+	if (isTyping()) {
+		release();
+		return;
+	}
+
+	// Opposite keys cancel out: stop, but keep them held so releasing one
+	// walks toward the other
 	const direction = getWalkVector(_held);
 	if (!direction) {
+		stop();
 		return;
 	}
 
 	if (canWalk()) {
 		Character.move(direction[0], direction[1]);
+		_moving = true;
 	}
 
 	_timer = Events.setTimeout(step, STEP_DELAY);
 }
 
 /**
- * Stop walking and let every key go
- *
- * @param {boolean} stopInPlace ask the server to stop on the current cell
+ * Let every key go and stop on the current cell
  */
-function release(stopInPlace) {
-	const wasWalking = _held.size > 0;
-
+function release() {
 	_held.clear();
-	Events.clearTimeout(_timer);
-	_timer = null;
-
-	if (wasWalking && stopInPlace && canWalk()) {
-		Character.move(0, 0);
-	}
+	stop();
 }
 
 /**
@@ -151,21 +183,15 @@ function onKeyUp(event) {
 
 	if (_held.size) {
 		step();
-		return;
-	}
-
-	// Last key released: stop on the current cell
-	Events.clearTimeout(_timer);
-	_timer = null;
-	if (canWalk()) {
-		Character.move(0, 0);
+	} else {
+		stop();
 	}
 }
 
 window.addEventListener('keyup', onKeyUp);
 
 // The release of a key held while the window loses focus goes to the other app
-window.addEventListener('blur', () => release(true));
+window.addEventListener('blur', release);
 
 export default {
 	onKeyDown: onKeyDown,

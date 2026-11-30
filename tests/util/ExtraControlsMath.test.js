@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { WALK_KEYS, isWalkKey, getWalkVector, getCycledTarget } from 'Controls/ExtraControlsMath.js';
+import { WALK_KEYS, isWalkKey, getWalkVector, getCycledTarget } from 'Utils/ExtraControlsMath.js';
 
 const W = 87;
 const A = 65;
