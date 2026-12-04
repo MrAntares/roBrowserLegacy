@@ -76,6 +76,8 @@ class Trail {
 
 	free() {}
 
+	reset() {}
+
 	render(gl, tick) {
 		if (Preferences.mineffect || tick >= this.endTick) {
 			this.needCleanUp = true;

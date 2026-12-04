@@ -380,9 +380,11 @@ function resetConstructor(ctor, gl, reinit) {
 	if (ctor.free) {
 		ctor.free(gl);
 	}
-	ctor.ready = false;
-	if (reinit && ctor.init) {
-		ctor.needInit = true;
+	if (ctor.init) {
+		ctor.ready = false;
+		if (reinit) {
+			ctor.needInit = true;
+		}
 	}
 	_initializedCtors.delete(ctor);
 }
@@ -511,11 +513,13 @@ class EffectManager {
 			const constructor = list[0].constructor;
 
 			list.forEach(item => {
-				if (item.free) {
-					item.free(gl);
-				}
-				item.ready = false;
-				if (item.init) {
+				if (typeof item.reset === 'function') {
+					item.reset(gl);
+				} else if (typeof item.init === 'function') {
+					if (item.free) {
+						item.free(gl);
+					}
+					item.ready = false;
 					item.needInit = true;
 				}
 			});
