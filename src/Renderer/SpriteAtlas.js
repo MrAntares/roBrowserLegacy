@@ -23,7 +23,7 @@ import GraphicsSettings from 'Preferences/Graphics.js';
 /**
  * Rows of the palette texture.
  */
-const PALETTE_ROWS = 512;
+const PALETTE_ROWS = 1024;
 
 /**
  * Texture units SpriteBatch binds the atlas to, clear of the ones other
@@ -295,8 +295,8 @@ class SpriteAtlas {
 		}
 		_gl = gl;
 		_generation++;
-		_index = new ArrayAtlas(gl, false, 2048, 2, 16);
-		_rgba = new ArrayAtlas(gl, true, 1024, 1, 16);
+		_index = new ArrayAtlas(gl, false, 2048, 16, 32);
+		_rgba = new ArrayAtlas(gl, true, 1024, 8, 32);
 
 		_palettes = gl.createTexture();
 		gl.activeTexture(gl.TEXTURE0 + UNIT_PALETTES);

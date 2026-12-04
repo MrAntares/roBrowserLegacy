@@ -18,6 +18,7 @@ import ItemEffect from 'DB/Items/ItemEffect.js';
 import Commands from 'Controls/ProcessCommand.js';
 import Events from 'Core/Events.js';
 import Configs from 'Core/Configs.js';
+import EffectTextureCache from 'Renderer/Effects/EffectTextureCache.js';
 import Cylinder from 'Renderer/Effects/Cylinder.js';
 import EffectPrim from 'Renderer/Effects/EffectPrim.js';
 import AreaSpawner from 'Renderer/Effects/AreaSpawner.js';
@@ -51,6 +52,7 @@ let _gl;
  * @type {object} effect listing
  */
 const _list = {};
+const _initializedCtors = new Set();
 
 /**
  * @type {number} used to differenciate constructors
@@ -463,10 +465,20 @@ class EffectManager {
 
 			if (constructor.free) {
 				constructor.free(gl);
+				_initializedCtors.delete(constructor);
 			}
 
 			delete _list[key];
 		});
+
+		_initializedCtors.forEach(ctor => {
+			if (ctor.free) {
+				ctor.free(gl);
+			}
+		});
+		_initializedCtors.clear();
+
+		EffectTextureCache.clear(gl);
 	}
 
 	/**
@@ -590,9 +602,6 @@ class EffectManager {
 				constructor.afterRender(gl);
 
 				if (size === 0) {
-					if (constructor.free) {
-						constructor.free(gl);
-					}
 					delete _list[keys[i]];
 				}
 			}

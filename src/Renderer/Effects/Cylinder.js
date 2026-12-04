@@ -8,9 +8,9 @@
 
 import WebGL from 'Utils/WebGL.js';
 import glMatrix from 'Utils/gl-matrix.js';
-import Client from 'Core/Client.js';
 import Camera from 'Renderer/Camera.js';
 import SpriteRenderer from 'Renderer/SpriteRenderer.js';
+import EffectTextureCache from 'Renderer/Effects/EffectTextureCache.js';
 import _vertexShader from './Cylinder.vs?raw';
 import _fragmentShader from './Cylinder.fs?raw';
 
@@ -30,6 +30,26 @@ const mat4 = glMatrix.mat4;
  * @var {mat4} rotation matrix
  */
 const _matrix = mat4.create();
+const _geometryCaches = new WeakMap();
+
+function getCylinderGeometry(gl, totalCircleSides, circleSides, repeatTextureX) {
+	let cache = _geometryCaches.get(gl);
+	if (!cache) {
+		cache = new Map();
+		_geometryCaches.set(gl, cache);
+	}
+	const key = `${totalCircleSides}:${circleSides}:${repeatTextureX}`;
+	let geom = cache.get(key);
+	if (!geom) {
+		const vertices = generateCylinder(totalCircleSides, circleSides, repeatTextureX);
+		const buffer = gl.createBuffer();
+		gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+		gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+		geom = { buffer, verticeCount: vertices.length / 5 };
+		cache.set(key, geom);
+	}
+	return geom;
+}
 
 /*
  * Sets how many sides the base "circle" of the cylinder has.
@@ -175,20 +195,21 @@ class Cylinder {
 	 * @param {object} webgl context
 	 */
 	init(gl) {
-		this.vertices = generateCylinder(this.totalCircleSides, this.circleSides, this.repeatTextureX);
-		this.verticeCount = this.vertices.length / 5;
+		const geom = getCylinderGeometry(gl, this.totalCircleSides, this.circleSides, this.repeatTextureX);
+		this.verticeCount = geom.verticeCount;
+		this.buffer = geom.buffer;
 
-		this.buffer = gl.createBuffer();
-
-		gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-		gl.bufferData(gl.ARRAY_BUFFER, this.vertices, gl.STATIC_DRAW);
-
-		Client.loadFile(`data/texture/effect/${this.textureName}.tga`, buffer => {
-			WebGL.texture(gl, buffer, texture => {
+		const path = `data/texture/effect/${this.textureName}.tga`;
+		const cacheKey = this.repeatTextureX > 1 ? `${path}#repeat` : path;
+		EffectTextureCache.getTexture(
+			gl,
+			path,
+			texture => {
 				this.texture = texture;
 				this.ready = true;
-			});
-		});
+			},
+			cacheKey
+		);
 	}
 
 	/**
@@ -409,8 +430,15 @@ class Cylinder {
 			_program = null;
 		}
 
-		if (this.buffer) {
-			gl.deleteBuffer(this.buffer);
+		const cache = _geometryCaches.get(gl);
+		if (cache) {
+			const lost = gl.isContextLost && gl.isContextLost();
+			cache.forEach(geom => {
+				if (geom.buffer && !lost) {
+					gl.deleteBuffer(geom.buffer);
+				}
+			});
+			cache.clear();
 		}
 
 		this.ready = false;
