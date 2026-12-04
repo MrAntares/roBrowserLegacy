@@ -74,6 +74,14 @@ Texture.load = function load(data, oncomplete) {
 		args.unshift(true);
 		oncomplete.apply(canvas, args);
 	};
+	img.onerror = function OnErrorClosure() {
+		if (data.match(/^blob:/)) {
+			URL.revokeObjectURL(data);
+		}
+
+		args.unshift(false);
+		oncomplete.apply(null, args);
+	};
 };
 
 // Creates a canvas spritesheet with gif metadata to animate in guild display

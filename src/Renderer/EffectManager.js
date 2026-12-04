@@ -376,6 +376,17 @@ function cleanRepeat(name, AID, effectID) {
 	});
 }
 
+function resetConstructor(ctor, gl, reinit) {
+	if (ctor.free) {
+		ctor.free(gl);
+	}
+	ctor.ready = false;
+	if (reinit && ctor.init) {
+		ctor.needInit = true;
+	}
+	_initializedCtors.delete(ctor);
+}
+
 /**
  * @type {object} Effects namespace
  */
@@ -455,7 +466,7 @@ class EffectManager {
 
 		keys.forEach(key => {
 			const list = _list[key];
-			const constructor = list[0].constructor;
+			const constructor = list[0]?.constructor;
 
 			list.forEach(item => {
 				if (item.free) {
@@ -463,18 +474,57 @@ class EffectManager {
 				}
 			});
 
-			if (constructor.free) {
-				constructor.free(gl);
-				_initializedCtors.delete(constructor);
+			if (constructor) {
+				resetConstructor(constructor, gl, false);
 			}
 
 			delete _list[key];
 		});
 
-		_initializedCtors.forEach(ctor => {
-			if (ctor.free) {
-				ctor.free(gl);
+		Array.from(_initializedCtors).forEach(ctor => {
+			resetConstructor(ctor, gl, false);
+		});
+		_initializedCtors.clear();
+
+		EffectTextureCache.clear(gl);
+	}
+
+	/**
+	 * Reset GPU resources after WebGL context loss/restoration without dropping live effects
+	 *
+	 * @param {object} [gl] webgl context
+	 */
+	static reset(gl = _gl) {
+		if (!gl) {
+			return;
+		}
+
+		const keys = Object.keys(_list);
+
+		keys.forEach(key => {
+			const list = _list[key];
+			if (!list.length) {
+				delete _list[key];
+				return;
 			}
+
+			const constructor = list[0].constructor;
+
+			list.forEach(item => {
+				if (item.free) {
+					item.free(gl);
+				}
+				item.ready = false;
+				if (item.init) {
+					item.needInit = true;
+				}
+			});
+
+			resetConstructor(constructor, gl, true);
+		});
+
+		Array.from(_initializedCtors).forEach(ctor => {
+			resetConstructor(ctor, gl, true);
 		});
 		_initializedCtors.clear();
 

@@ -45,22 +45,39 @@ class EffectTextureCache {
 		if (!entry) {
 			entry = { texture: null, waiting: [] };
 			cache.set(key, entry);
-			Client.loadFile(path, buffer => {
-				WebGL.texture(gl, buffer, texture => {
-					if (cache.get(key) !== entry) {
-						// Cache was cleared while loading (e.g. map change).
-						if (!gl.isContextLost || !gl.isContextLost()) {
-							gl.deleteTexture(texture);
-						}
-						return;
-					}
-					entry.texture = texture;
-					const waiting = entry.waiting.splice(0);
-					for (let i = 0; i < waiting.length; ++i) {
-						waiting[i](texture);
-					}
-				});
-			});
+			const failEntry = () => {
+				entry.waiting.length = 0;
+				if (cache.get(key) === entry) {
+					cache.delete(key);
+				}
+			};
+			const uploadTexture = WebGL.loadTexture || WebGL.texture;
+
+			Client.loadFile(
+				path,
+				buffer => {
+					uploadTexture(
+						gl,
+						buffer,
+						texture => {
+							if (cache.get(key) !== entry) {
+								// Cache was cleared while loading (e.g. map change).
+								if (!gl.isContextLost || !gl.isContextLost()) {
+									gl.deleteTexture(texture);
+								}
+								return;
+							}
+							entry.texture = texture;
+							const waiting = entry.waiting.splice(0);
+							for (let i = 0; i < waiting.length; ++i) {
+								waiting[i](texture);
+							}
+						},
+						failEntry
+					);
+				},
+				failEntry
+			);
 		}
 
 		if (entry.texture) {
@@ -88,6 +105,7 @@ class EffectTextureCache {
 			if (entry.texture && !lost) {
 				gl.deleteTexture(entry.texture);
 			}
+			entry.waiting.length = 0;
 		});
 		cache.clear();
 	}

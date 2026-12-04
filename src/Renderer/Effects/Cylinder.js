@@ -219,6 +219,8 @@ class Cylinder {
 	 */
 	free(gl) {
 		this.ready = false;
+		this.buffer = null;
+		this.texture = null;
 	}
 
 	/**

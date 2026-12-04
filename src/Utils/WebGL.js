@@ -178,23 +178,28 @@ export function toPowerOfTwo(num) {
 }
 
 /**
- * Load an image and push it to GPU
+ * Load an image and push it to GPU, with optional error callback
  *
  * @param {object} gl context
- * @param {string} url
- * @param {function} callback once the image is on gpu
+ * @param {string|ArrayBuffer} url
+ * @param {function} onload called with WebGLTexture on success
+ * @param {function} [onerror] called when loading or GPU upload fails
  */
-export function texture(gl, url, callback) {
-	const args = Array.prototype.slice.call(arguments, 3);
-
+export function loadTexture(gl, url, onload, onerror) {
 	Texture.load(url, function (success) {
 		if (!success) {
+			if (onerror) {
+				onerror();
+			}
 			return;
 		}
 
 		// Defensive: Check if context is lost before trying to create textures
 		if (gl.isContextLost()) {
 			console.warn('WebGL::texture - context lost, skipping texture creation');
+			if (onerror) {
+				onerror();
+			}
 			return;
 		}
 		try {
@@ -219,11 +224,30 @@ export function texture(gl, url, callback) {
 				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
 			}
 
-			args.unshift(_texture);
-			callback.apply(null, args);
+			if (onload) {
+				onload(_texture);
+			}
 		} catch (e) {
 			console.error('WebGL::texture creation error:', e);
+			if (onerror) {
+				onerror(e);
+			}
 		}
+	});
+}
+
+/**
+ * Load an image and push it to GPU
+ *
+ * @param {object} gl context
+ * @param {string} url
+ * @param {function} callback once the image is on gpu
+ */
+export function texture(gl, url, callback) {
+	const args = Array.prototype.slice.call(arguments, 3);
+	loadTexture(gl, url, _texture => {
+		args.unshift(_texture);
+		callback.apply(null, args);
 	});
 }
 
@@ -272,6 +296,7 @@ export default {
 	createShaderProgram: createShaderProgram,
 	detectBadWebGL: detectBadWebGL,
 	toPowerOfTwo: toPowerOfTwo,
+	loadTexture: loadTexture,
 	texture: texture,
 	isWebGL2: isWebGL2
 };
