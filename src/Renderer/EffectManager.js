@@ -521,6 +521,7 @@ class EffectManager {
 			if (!constructor.ready && constructor.needInit) {
 				constructor.init(gl);
 				constructor.needInit = false;
+				_initializedCtors.add(constructor);
 			}
 
 			if (constructor.ready) {
