@@ -5,6 +5,7 @@ import EntityManager from 'Renderer/EntityManager.js';
 import Altitude from 'Renderer/Map/Altitude.js';
 import Camera from 'Renderer/Camera.js';
 import Entity from 'Renderer/Entity/Entity.js';
+import EffectTextureCache from 'Renderer/Effects/EffectTextureCache.js';
 
 function randBetween(minimum, maximum) {
 	return parseFloat(Math.min(minimum + Math.random() * (maximum - minimum), maximum).toFixed(3));
@@ -462,15 +463,13 @@ class ThreeDEffect {
 			const textureCount = this.textureNameList.length;
 
 			for (let i = 0; i < textureCount; i++) {
-				Client.loadFile(`data/texture/${this.textureNameList[i]}`, buffer => {
-					WebGL.texture(gl, buffer, texture => {
-						this.textureList[i] = texture;
-						this.loadedTextures++;
+				EffectTextureCache.getTexture(gl, `data/texture/${this.textureNameList[i]}`, texture => {
+					this.textureList[i] = texture;
+					this.loadedTextures++;
 
-						if (this.loadedTextures == textureCount) {
-							this.ready = true;
-						}
-					});
+					if (this.loadedTextures == textureCount) {
+						this.ready = true;
+					}
 				});
 			}
 		} else if (this.sharedTexture) {
@@ -480,11 +479,9 @@ class ThreeDEffect {
 				this.ready = true;
 			});
 		} else if (this.textureName) {
-			Client.loadFile(`data/texture/${this.textureName}`, buffer => {
-				WebGL.texture(gl, buffer, texture => {
-					this.texture = texture;
-					this.ready = true;
-				});
+			EffectTextureCache.getTexture(gl, `data/texture/${this.textureName}`, texture => {
+				this.texture = texture;
+				this.ready = true;
 			});
 		} else {
 			this.ready = true;

@@ -23,7 +23,7 @@ import GraphicsSettings from 'Preferences/Graphics.js';
 /**
  * Rows of the palette texture.
  */
-const PALETTE_ROWS = 512;
+const PALETTE_ROWS = 1024;
 
 /**
  * Texture units SpriteBatch binds the atlas to, clear of the ones other
@@ -67,14 +67,35 @@ class ArrayAtlas {
 
 	/**
 	 * Make the texture hold `layers` layers, keeping what the old one held.
+	 *
+	 * @param {number} layers
+	 * @returns {boolean} true if the texture array was allocated
 	 */
 	allocate(layers) {
 		const gl = this.gl;
+		if (!layers || layers <= 0 || (gl.isContextLost && gl.isContextLost())) {
+			return false;
+		}
+
 		const old = this.texture;
 		const texture = gl.createTexture();
+		if (!texture) {
+			return false;
+		}
+
+		let errGuard = 0;
+		while (gl.getError() !== gl.NO_ERROR && ++errGuard < 16) {
+			// Drain pre-existing GL errors before checking texStorage3D.
+		}
 
 		gl.bindTexture(gl.TEXTURE_2D_ARRAY, texture);
 		gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, this.rgba ? gl.RGBA8 : gl.R8, this.size, this.size, layers);
+		if (gl.getError() !== gl.NO_ERROR) {
+			gl.deleteTexture(texture);
+			gl.bindTexture(gl.TEXTURE_2D_ARRAY, old);
+			return false;
+		}
+
 		gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
 		gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 		this.texture = texture;
@@ -98,6 +119,7 @@ class ArrayAtlas {
 			this.use[i] = 0;
 		}
 		this.capacity = layers;
+		return true;
 	}
 
 	/**
@@ -105,6 +127,9 @@ class ArrayAtlas {
 	 * frames are read texel by texel.
 	 */
 	updateFilter() {
+		if (!this.texture) {
+			return;
+		}
 		const gl = this.gl;
 		const filter = this.rgba && !GraphicsSettings.pixelPerfectSprites ? gl.LINEAR : gl.NEAREST;
 		if (filter !== this.filter) {
@@ -129,11 +154,15 @@ class ArrayAtlas {
 			}
 		}
 		if (layer < 0) {
-			if (this.capacity >= this.maxLayers) {
+			if (this.capacity === 0 || this.capacity >= this.maxLayers) {
 				return false;
 			}
-			layer = this.capacity;
-			this.allocate(Math.min(this.capacity * 2, this.maxLayers));
+			const newLayer = this.capacity;
+			if (!this.allocate(Math.min(this.capacity * 2, this.maxLayers))) {
+				this.maxLayers = this.capacity;
+				return false;
+			}
+			layer = newLayer;
 		}
 		this.layer = layer;
 		this.x = 0;
@@ -295,8 +324,8 @@ class SpriteAtlas {
 		}
 		_gl = gl;
 		_generation++;
-		_index = new ArrayAtlas(gl, false, 2048, 2, 16);
-		_rgba = new ArrayAtlas(gl, true, 1024, 1, 16);
+		_index = new ArrayAtlas(gl, false, 2048, 8, 32);
+		_rgba = new ArrayAtlas(gl, true, 1024, 4, 32);
 
 		_palettes = gl.createTexture();
 		gl.activeTexture(gl.TEXTURE0 + UNIT_PALETTES);

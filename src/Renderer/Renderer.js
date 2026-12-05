@@ -25,6 +25,7 @@ import PostProcess from 'Renderer/Effects/PostProcess.js';
 import MemoryManager from 'Core/MemoryManager.js';
 import PerfProbe from 'Core/PerfProbe.js';
 import SpriteBatch from 'Renderer/SpriteBatch.js';
+import EffectManager from 'Renderer/EffectManager.js';
 import EntityComposer from 'Renderer/Entity/EntityComposer.js';
 import FramePacer from 'Renderer/FramePacer.js';
 
@@ -244,6 +245,10 @@ class Renderer {
 		// The composite textures died with the lost context: forget them
 		// without trying to delete them.
 		EntityComposer.reset();
+
+		// Invalidate effect shaders, geometry caches, textures, and live instances
+		// so they reinitialize against the restored context.
+		EffectManager.reset(gl);
 
 		// Trigger resize to reset viewport and framebuffers
 		this.resize();
