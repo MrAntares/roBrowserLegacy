@@ -27,7 +27,9 @@ export default Preferences.get(
 		joyDisableVirtualMouse: false,
 		joyAutoHide: false,
 		joyReverseStick: false,
-		joySense: 25.0
+		joySense: 25.0,
+		/* Mouse extra, off as in the official client */
+		wheelTarget: false
 	},
 	1.0
 );
