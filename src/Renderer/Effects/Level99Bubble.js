@@ -17,10 +17,10 @@
 import _vertexShader from './Level99Bubble.vs?raw';
 import _fragmentShader from './Level99Bubble.fs?raw';
 import WebGL from 'Utils/WebGL.js';
-import Client from 'Core/Client.js';
 import Camera from 'Renderer/Camera.js';
 import Altitude from 'Renderer/Map/Altitude.js';
 import SpriteRenderer from 'Renderer/SpriteRenderer.js';
+import EffectTextureCache from 'Renderer/Effects/EffectTextureCache.js';
 
 const DEG_TO_RAD = Math.PI / 180;
 const GAME_TO_WORLD = 0.1 * 2.2;
@@ -202,12 +202,10 @@ class Level99Bubble {
 	}
 
 	init(gl) {
-		Client.loadFile(`data/texture/effect/${this.textureName}`, buffer => {
-			WebGL.texture(gl, buffer, texture => {
-				this.texture = texture;
+		EffectTextureCache.getTexture(gl, `data/texture/effect/${this.textureName}`, texture => {
+			this.texture = texture;
 
-				this.ready = true;
-			});
+			this.ready = true;
 		});
 	}
 

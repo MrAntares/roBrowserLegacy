@@ -1,7 +1,6 @@
-import WebGL from 'Utils/WebGL.js';
-import Client from 'Core/Client.js';
 import SpriteRenderer from 'Renderer/SpriteRenderer.js';
 import Camera from 'Renderer/Camera.js';
+import EffectTextureCache from 'Renderer/Effects/EffectTextureCache.js';
 
 function getRandomIntInclusive(min, max) {
 	min = Math.ceil(min);
@@ -460,11 +459,9 @@ class TwoDEffect {
 	}
 
 	init(gl) {
-		Client.loadFile(`data/texture/${this.textureName}`, buffer => {
-			WebGL.texture(gl, buffer, texture => {
-				this.texture = texture;
-				this.ready = true;
-			});
+		EffectTextureCache.getTexture(gl, `data/texture/${this.textureName}`, texture => {
+			this.texture = texture;
+			this.ready = true;
 		});
 	}
 

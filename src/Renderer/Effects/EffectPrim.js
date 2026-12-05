@@ -37,6 +37,7 @@ class EffectPrim {
 		const color = effect.color || [255, 255, 255];
 		this.color = new Float32Array([color[0] / 255, color[1] / 255, color[2] / 255, 0]);
 		this.dirty = true;
+		this._initGen = 0;
 	}
 
 	/**
@@ -45,13 +46,15 @@ class EffectPrim {
 	 * @param {object} gl context
 	 */
 	init(gl) {
+		const gen = ++this._initGen;
 		this.buffer = gl.createBuffer();
+		this.dirty = true;
 
 		Client.loadFile(
 			`data/texture/effect/${this.effect.texture}.tga`,
 			buffer => {
 				WebGL.texture(gl, buffer, texture => {
-					if (this.freed) {
+					if (this.freed || gen !== this._initGen) {
 						gl.deleteTexture(texture);
 						return;
 					}
@@ -60,6 +63,9 @@ class EffectPrim {
 				});
 			},
 			() => {
+				if (gen !== this._initGen) {
+					return;
+				}
 				// No texture: nothing to draw, and EffectManager frees the buffer
 				this.needCleanUp = true;
 			}
@@ -67,10 +73,23 @@ class EffectPrim {
 	}
 
 	/**
+	 * Invalidate GPU handles on context reset without permanently disposing the instance
+	 */
+	reset() {
+		this._initGen++;
+		this.ready = false;
+		this.needInit = true;
+		this.dirty = true;
+		this.buffer = null;
+		this.texture = null;
+	}
+
+	/**
 	 * @param {object} gl context
 	 */
 	free(gl) {
 		this.freed = true;
+		this._initGen++;
 		this.ready = false;
 
 		if (this.buffer) {
