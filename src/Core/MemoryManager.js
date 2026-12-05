@@ -11,6 +11,7 @@
  */
 
 import MemoryItem from 'Core/MemoryItem.js';
+import Configs from 'Core/Configs.js';
 
 /**
  * List of files in memory
@@ -24,7 +25,7 @@ const _memory = {};
  * Node.js (RemoteClient-JS): 120-300s recommended, heap is usually abundant.
  * @var {number}
  */
-const _rememberTime = 30 * 1000; // 30s
+const _rememberTime = Configs.get('memoryCacheTTL', 300 * 1000); // 5 min
 
 /**
  * @var {number} last time we clean up variables
@@ -32,9 +33,9 @@ const _rememberTime = 30 * 1000; // 30s
 let _lastCheckTick = 0;
 
 /**
- * @var {number} perform the clean up every 10 secs
+ * @var {number} perform the clean up every 30 secs
  */
-const _cleanUpInterval = 10 * 1000;
+const _cleanUpInterval = 30 * 1000;
 
 /**
  * Async cleanup state tracking.
