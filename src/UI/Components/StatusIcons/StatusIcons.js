@@ -39,19 +39,18 @@ StatusIcons.mouseMode = GUIComponent.MouseMode.CROSS;
 StatusIcons.needFocus = false;
 
 /**
- * @var {Array} status list
+ * @var {Object} status map by id, plus flat list for staggered iteration
  */
 let _status = {};
+const _statusList = [];
+let _cursor = 0;
+let _hoveredStatus = null;
 
 /**
- * @var {int} last updated time
- */
-let _last_updated_time = Date.now();
-
-/**
- * @var {int} render wait time
+ * @var {int} render wait time (ms per icon) and max icons checked per frame
  */
 const _render_time = 500;
+const MAX_PER_FRAME = 10;
 
 const TKM_ICON_OVERRIDE = {
 	[SC.ASPERSIO]: 'i_p_SAINT.tga',
@@ -87,6 +86,9 @@ StatusIcons.clean = function clean() {
 		container.innerHTML = '';
 	}
 	_status = {};
+	_statusList.length = 0;
+	_cursor = 0;
+	_hoveredStatus = null;
 	ScreenEffectManager.clean();
 };
 
@@ -124,6 +126,11 @@ StatusIcons.update = function update(index, state, life) {
 		_status[index].end = Infinity;
 	}
 
+	// Force canvas/tooltip refresh when a status duration is updated
+	_status[index]._lastStep = -1;
+	_status[index]._lastColor = null;
+	_status[index]._lastText = null;
+
 	// Image already loaded.
 	//
 	// For statuses with a TKM (Warm Wind) icon override, the variant
@@ -140,6 +147,7 @@ StatusIcons.update = function update(index, state, life) {
 			const wantVariant = (isTKM && TKM_ICON_OVERRIDE[index]) || null;
 			if (_status[index].tkmVariant !== wantVariant) {
 				_status[index].img = null;
+				_status[index]._iconDrawn = false;
 			} else {
 				return;
 			}
@@ -235,10 +243,23 @@ function removeElementIndex(index) {
 		return;
 	}
 
-	const element = _status[index].element;
+	const item = _status[index];
+	const element = item.element;
 
 	if (element && element.parentNode) {
 		element.parentNode.removeChild(element);
+	}
+
+	if (_hoveredStatus === item) {
+		_hoveredStatus = null;
+	}
+
+	const listIdx = _statusList.indexOf(item);
+	if (listIdx !== -1) {
+		_statusList.splice(listIdx, 1);
+		if (_cursor > listIdx) {
+			_cursor--;
+		}
 	}
 
 	ScreenEffectManager.cleanStatusEffect(index);
@@ -259,11 +280,25 @@ function createElement(index) {
 	canvas.width = 32;
 	canvas.height = 32;
 
-	state.appendChild(canvas);
+	const pie = document.createElement('div');
+	pie.className = 'pie';
+	pie.style.display = 'none';
 
-	_status[index] = {};
-	_status[index].element = state;
-	_status[index].ctx = canvas.getContext('2d');
+	state.appendChild(canvas);
+	state.appendChild(pie);
+
+	const item = {};
+	_status[index] = item;
+	_statusList.push(item);
+	item.element = state;
+	item.ctx = canvas.getContext('2d');
+	item.pie = pie;
+	item._iconDrawn = false;
+	item._lastCheck = 0;
+	item._lastStep = -1;
+	item._lastColor = null;
+	item._lastText = null;
+	item._hovered = false;
 
 	// Add description
 	if (StatusTable[index].descript) {
@@ -291,6 +326,22 @@ function createElement(index) {
 		if (time.length) {
 			_status[index].time = time[0];
 			_status[index].timeTick = 0;
+
+			state.addEventListener('mouseenter', () => {
+				if (_status[index]) {
+					_status[index]._hovered = true;
+					_hoveredStatus = _status[index];
+					updateStatusTime(_status[index], Renderer.tick);
+				}
+			});
+			state.addEventListener('mouseleave', () => {
+				if (_status[index]) {
+					_status[index]._hovered = false;
+				}
+				if (_hoveredStatus === _status[index]) {
+					_hoveredStatus = null;
+				}
+			});
 		}
 
 		state.appendChild(info);
@@ -320,17 +371,49 @@ function addElement(element) {
 }
 
 /**
+ * Update the tooltip remaining-time text for a hovered status icon.
+ *
+ * @param {object} status
+ * @param {number} now
+ */
+function updateStatusTime(status, now) {
+	if (!status.time) {
+		return;
+	}
+	const end = Math.max(now, status.end);
+	const tick = ((end - now) / 1000) | 0;
+	const seconds = tick % 60;
+	const minutes = (tick / 60) | 0;
+
+	const text =
+		now >= end || status.end === Infinity
+			? ''
+			: (minutes ? `${minutes} ${DB.getMessage(1807, 'minute')} ` : '') +
+				`${seconds} ${DB.getMessage(1808, 'second')}`;
+
+	if (text !== status._lastText) {
+		status._lastText = text;
+		status.time.textContent = text;
+	}
+}
+
+/**
  * Rendering a status icon
  *
  * @param {object} status
- * @param {number} tick
+ * @param {number} now
  */
 function renderStatus(status, now) {
 	if (!status.img) {
 		return;
 	}
 
-	const ctx = status.ctx;
+	if (!status._iconDrawn) {
+		status._iconDrawn = true;
+		status.ctx.clearRect(0, 0, 32, 32);
+		status.ctx.drawImage(status.img, 0, 0);
+	}
+
 	const start = status.start;
 	let end = status.end;
 	let color, perc;
@@ -344,47 +427,50 @@ function renderStatus(status, now) {
 		perc = 1 - (end - now) / 60000;
 	} else {
 		color = 'rgba(255,255,255,0.65)';
-		perc = (now - start) / (end - 60000 - start);
+		perc = end === Infinity ? 0 : (now - start) / (end - 60000 - start);
 	}
 
-	ctx.clearRect(0, 0, 32, 32);
-	ctx.drawImage(status.img, 0, 0);
-	ctx.fillStyle = color;
+	const step = Math.round(Math.max(0, Math.min(1, perc)) * 64);
 
-	ctx.beginPath();
-	ctx.arc(16, 16, 24, 1.5 * Math.PI, ((1.5 + perc * 2) % 2) * Math.PI);
-	ctx.lineTo(16, 16);
-	ctx.fill();
+	if (step !== status._lastStep || color !== status._lastColor) {
+		status._lastStep = step;
+		status._lastColor = color;
 
-	if (status.time && status.timeTick + 1000 < now) {
-		status.timeTick = now;
-
-		const tick = ((end - now) / 1000) | 0;
-		const seconds = tick % 60;
-		const minutes = (tick / 60) | 0;
-
-		status.time.textContent =
-			now >= end || end === Infinity
-				? ''
-				: (minutes ? `${minutes} ${DB.getMessage(1807, 'minute')} ` : '') +
-					`${seconds} ${DB.getMessage(1808, 'second')}`;
+		if (step <= 0) {
+			status.pie.style.display = 'none';
+		} else {
+			const deg = Math.round((step / 64) * 360);
+			status.pie.style.display = '';
+			status.pie.style.background = `conic-gradient(${color} ${deg}deg, transparent 0)`;
+		}
 	}
 }
 
 /**
- * Rendering status icons progressbar
+ * Rendering status icons progressbar (staggered across frames for 100+ buffs)
  *
  * @param {number} tick
  */
 function rendering(tick) {
-	const indexes = Object.keys(_status);
-	const count = indexes.length;
+	if (_hoveredStatus && _hoveredStatus.time && _hoveredStatus.timeTick + 1000 < tick) {
+		_hoveredStatus.timeTick = tick;
+		updateStatusTime(_hoveredStatus, tick);
+	}
 
-	const time_now = Date.now();
-	if (time_now - _last_updated_time > _render_time) {
-		_last_updated_time = time_now;
-		for (let i = 0; i < count; ++i) {
-			renderStatus(_status[indexes[i]], tick);
+	const len = _statusList.length;
+	if (!len) {
+		return;
+	}
+
+	const count = Math.min(len, MAX_PER_FRAME);
+	for (let i = 0; i < count; ++i) {
+		if (_cursor >= len) {
+			_cursor = 0;
+		}
+		const status = _statusList[_cursor++];
+		if (tick - status._lastCheck >= _render_time) {
+			status._lastCheck = tick;
+			renderStatus(status, tick);
 		}
 	}
 }
