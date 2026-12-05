@@ -2,9 +2,9 @@
 precision highp float;
 
 in vec2 vTextureCoord;
+in vec4 vSpriteColor;
 out vec4 fragColor;
 
-uniform vec4 uSpriteColor;
 uniform sampler2D uDiffuse;
 
 uniform bool  uFogUse;
@@ -13,7 +13,7 @@ uniform float uFogFar;
 uniform vec3  uFogColor;
 
 void main(void) {
-	fragColor = texture( uDiffuse, vTextureCoord.st ) * uSpriteColor;
+	fragColor = texture( uDiffuse, vTextureCoord.st ) * vSpriteColor;
 	if ( fragColor.a == 0.0 || (fragColor.r == 0.0 && fragColor.g == 0.0 && fragColor.b == 0.0) ) {
 		discard;
 	}

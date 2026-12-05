@@ -29,6 +29,40 @@ let _program = null;
 let _buffer = null;
 
 /**
+ * Instanced batching state
+ */
+const INSTANCE_FLOATS = 20;
+const INSTANCE_STRIDE = INSTANCE_FLOATS * 4;
+let _instanceBuffer = null;
+let _instanceData = new Float32Array(256 * INSTANCE_FLOATS);
+let _batchCount = 0;
+let _batchMaterial = null;
+let _batchSrcAlpha = 0;
+let _batchDestAlpha = 0;
+let _batchAimed = false;
+
+function flushBatch(gl) {
+	if (_batchCount === 0) {
+		return;
+	}
+	gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer);
+	gl.bufferData(gl.ARRAY_BUFFER, _instanceData.subarray(0, _batchCount * INSTANCE_FLOATS), gl.DYNAMIC_DRAW);
+	gl.blendFunc(D3DBLEND[_batchSrcAlpha], D3DBLEND[_batchDestAlpha]);
+	gl.bindTexture(gl.TEXTURE_2D, _batchMaterial);
+
+	if (_batchAimed) {
+		gl.disable(gl.DEPTH_TEST);
+		gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, _batchCount);
+		gl.enable(gl.DEPTH_TEST);
+	} else {
+		gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, _batchCount);
+	}
+
+	_batchCount = 0;
+	_batchMaterial = null;
+}
+
+/**
  * @var {Float32Array} scratchpad for sprite offset
  */
 const _spriteOffset = new Float32Array(2);
@@ -118,22 +152,38 @@ const anim = {
 	xy: new Float32Array(8)
 };
 
-// Helper to copy animation state for caching
-function copyAnim(src) {
-	return {
-		type: src.type,
-		aniframe: src.aniframe,
-		anitype: src.anitype,
-		srcalpha: src.srcalpha,
-		destalpha: src.destalpha,
-		mtpreset: src.mtpreset,
-		delay: src.delay,
-		angle: src.angle,
-		color: new Float32Array(src.color),
-		pos: new Float32Array(src.pos),
-		uv: new Float32Array(src.uv),
-		xy: new Float32Array(src.xy)
-	};
+// Helper to copy animation state for caching without per-frame allocations
+function copyAnimInto(src, dst) {
+	if (!dst) {
+		dst = {
+			type: src.type,
+			aniframe: src.aniframe,
+			anitype: src.anitype,
+			srcalpha: src.srcalpha,
+			destalpha: src.destalpha,
+			mtpreset: src.mtpreset,
+			delay: src.delay,
+			angle: src.angle,
+			color: new Float32Array(src.color),
+			pos: new Float32Array(src.pos),
+			uv: new Float32Array(src.uv),
+			xy: new Float32Array(src.xy)
+		};
+	} else {
+		dst.type = src.type;
+		dst.aniframe = src.aniframe;
+		dst.anitype = src.anitype;
+		dst.srcalpha = src.srcalpha;
+		dst.destalpha = src.destalpha;
+		dst.mtpreset = src.mtpreset;
+		dst.delay = src.delay;
+		dst.angle = src.angle;
+		dst.color.set(src.color);
+		dst.pos.set(src.pos);
+		dst.uv.set(src.uv);
+		dst.xy.set(src.xy);
+	}
+	return dst;
 }
 
 /**
@@ -352,7 +402,7 @@ class StrEffect {
 
 		// Cache for blank frame handling in hat effects
 		if (!this._lastValidAnim) {
-			this._lastValidAnim = {};
+			this._lastValidAnim = [];
 		}
 
 		let anyFreshFrame = false;
@@ -367,13 +417,22 @@ class StrEffect {
 						anyFreshFrame = true;
 						// Cache for hat effect blank frame handling
 						if (this.persistent && this.ownerEntity) {
-							this._lastValidAnim[i] = {
-								anim: copyAnim(anim),
-								material: layer.materials[anim.aniframe | 0]
-							};
+							let cached = this._lastValidAnim[i];
+							if (!cached) {
+								cached = { anim: null, material: null, valid: false };
+								this._lastValidAnim[i] = cached;
+							}
+							cached.anim = copyAnimInto(anim, cached.anim);
+							cached.material = layer.materials[anim.aniframe | 0];
+							cached.valid = true;
 						}
 					}
-				} else if (this.persistent && this.ownerEntity && this._lastValidAnim[i]) {
+				} else if (
+					this.persistent &&
+					this.ownerEntity &&
+					this._lastValidAnim[i] &&
+					this._lastValidAnim[i].valid
+				) {
 					// Use cached frame for blank frames in hat effects
 					this.renderAnimation(gl, this._lastValidAnim[i].material, this._lastValidAnim[i].anim);
 				}
@@ -383,7 +442,11 @@ class StrEffect {
 		// Reset hat effect animation when in blank region to avoid gaps
 		if (this.persistent && this.ownerEntity && !anyFreshFrame && strFile.maxKey > 0) {
 			this.startTick = tick;
-			this._lastValidAnim = {};
+			for (i = 0; i < this._lastValidAnim.length; i++) {
+				if (this._lastValidAnim[i]) {
+					this._lastValidAnim[i].valid = false;
+				}
+			}
 		}
 
 		// animation ended
@@ -484,8 +547,6 @@ class StrEffect {
 	 * @param {StrAnimation} animation object
 	 */
 	renderAnimation(gl, material, animat) {
-		const uniform = _program.uniform;
-
 		// Hat effects: Scale with entity size
 		let sizeScale = 1.0;
 		if (this.ownerEntity) {
@@ -509,32 +570,61 @@ class StrEffect {
 			transformCorners(animat.angle, this.aimAngle || 0, this.flipX, this.flipY, this.tilt, _cornerX, _cornerY);
 			spriteAngle = 0;
 		}
-		gl.uniform4fv(uniform.uCornerX, _cornerX);
-		gl.uniform4fv(uniform.uCornerY, _cornerY);
 
 		const verticalBase = this.layout(animat, sizeScale, _spriteOffset);
+		const aimed = !!this.aimed;
 
-		// Send effect parameters
-		gl.uniform4fv(uniform.uSpriteColor, animat.color);
-		gl.uniform2fv(uniform.uSpriteOffset, _spriteOffset);
-		gl.uniform1f(uniform.uVerticalBase, verticalBase);
-		gl.uniform3fv(uniform.uSpritePosition, this.position);
-		gl.uniform1f(uniform.uSpriteAngle, spriteAngle);
-
-		// Send texture and data
-		gl.blendFunc(D3DBLEND[animat.srcalpha], D3DBLEND[animat.destalpha]);
-		gl.bindTexture(gl.TEXTURE_2D, material);
-
-		// An aimed effect stands at one entity and reaches the other. Turned
-		// towards the camera, it runs through the ground and the other entity
-		// in front of where it stands, which would hide part of it.
-		if (this.aimed) {
-			gl.disable(gl.DEPTH_TEST);
-			gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-			gl.enable(gl.DEPTH_TEST);
-		} else {
-			gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+		if (
+			_batchCount > 0 &&
+			(_batchMaterial !== material ||
+				_batchSrcAlpha !== animat.srcalpha ||
+				_batchDestAlpha !== animat.destalpha ||
+				_batchAimed !== aimed)
+		) {
+			flushBatch(gl);
 		}
+
+		if (_batchCount === 0) {
+			_batchMaterial = material;
+			_batchSrcAlpha = animat.srcalpha;
+			_batchDestAlpha = animat.destalpha;
+			_batchAimed = aimed;
+		}
+
+		const needed = (_batchCount + 1) * INSTANCE_FLOATS;
+		if (needed > _instanceData.length) {
+			const next = new Float32Array(_instanceData.length * 2);
+			next.set(_instanceData);
+			_instanceData = next;
+		}
+
+		let o = _batchCount * INSTANCE_FLOATS;
+		_instanceData[o++] = _cornerX[0];
+		_instanceData[o++] = _cornerX[1];
+		_instanceData[o++] = _cornerX[2];
+		_instanceData[o++] = _cornerX[3];
+
+		_instanceData[o++] = _cornerY[0];
+		_instanceData[o++] = _cornerY[1];
+		_instanceData[o++] = _cornerY[2];
+		_instanceData[o++] = _cornerY[3];
+
+		_instanceData[o++] = animat.color[0];
+		_instanceData[o++] = animat.color[1];
+		_instanceData[o++] = animat.color[2];
+		_instanceData[o++] = animat.color[3];
+
+		_instanceData[o++] = this.position[0];
+		_instanceData[o++] = this.position[1];
+		_instanceData[o++] = this.position[2];
+		_instanceData[o++] = verticalBase;
+
+		_instanceData[o++] = _spriteOffset[0];
+		_instanceData[o++] = _spriteOffset[1];
+		_instanceData[o++] = spriteAngle;
+		_instanceData[o] = 0;
+
+		_batchCount++;
 	}
 
 	/**
@@ -547,6 +637,10 @@ class StrEffect {
 			_buffer = gl.createBuffer();
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer);
 			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0]), gl.STATIC_DRAW);
+		}
+
+		if (!_instanceBuffer) {
+			_instanceBuffer = gl.createBuffer();
 		}
 
 		if (!_program) {
@@ -586,6 +680,11 @@ class StrEffect {
 			_buffer = null;
 		}
 
+		if (_instanceBuffer) {
+			gl.deleteBuffer(_instanceBuffer);
+			_instanceBuffer = null;
+		}
+
 		this.ready = false;
 	}
 
@@ -603,11 +702,25 @@ class StrEffect {
 		const attribute = _program.attribute;
 
 		_modelView = modelView;
+		_batchCount = 0;
+		_batchMaterial = null;
 
 		gl.depthMask(false);
 		gl.useProgram(_program);
 		gl.bindBuffer(gl.ARRAY_BUFFER, _buffer);
 		gl.vertexAttribPointer(attribute.aPosition, 2, gl.FLOAT, false, 0, 0);
+		gl.enableVertexAttribArray(attribute.aPosition);
+
+		gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer);
+		const instAttrs = ['aCornerX', 'aCornerY', 'aSpriteColor', 'aPosBase', 'aOffsetAngle'];
+		for (let i = 0; i < instAttrs.length; i++) {
+			const loc = attribute[instAttrs[i]];
+			if (loc !== undefined) {
+				gl.enableVertexAttribArray(loc);
+				gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, INSTANCE_STRIDE, i * 16);
+				gl.vertexAttribDivisor(loc, 1);
+			}
+		}
 
 		gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 		gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
@@ -620,9 +733,6 @@ class StrEffect {
 		// Textures
 		gl.uniform1i(uniform.uDiffuse, 0);
 
-		// Enable all attributes
-		gl.enableVertexAttribArray(attribute.aPosition);
-
 		gl.activeTexture(gl.TEXTURE0);
 	}
 
@@ -632,9 +742,21 @@ class StrEffect {
 	 * @param {object} gl context
 	 */
 	static afterRender(gl) {
+		flushBatch(gl);
+
 		gl.depthMask(true);
 
-		gl.disableVertexAttribArray(_program.attribute.aPosition);
+		const attribute = _program.attribute;
+		gl.disableVertexAttribArray(attribute.aPosition);
+
+		const instAttrs = ['aCornerX', 'aCornerY', 'aSpriteColor', 'aPosBase', 'aOffsetAngle'];
+		for (let i = 0; i < instAttrs.length; i++) {
+			const loc = attribute[instAttrs[i]];
+			if (loc !== undefined) {
+				gl.vertexAttribDivisor(loc, 0);
+				gl.disableVertexAttribArray(loc);
+			}
+		}
 
 		gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 	}
