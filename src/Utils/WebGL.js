@@ -188,7 +188,7 @@ export function toPowerOfTwo(num) {
 export function loadTexture(gl, url, onload, onerror) {
 	Texture.load(url, function (success) {
 		if (!success) {
-			if (onerror) {
+			if (typeof onerror === 'function') {
 				onerror();
 			}
 			return;
@@ -197,7 +197,7 @@ export function loadTexture(gl, url, onload, onerror) {
 		// Defensive: Check if context is lost before trying to create textures
 		if (gl.isContextLost()) {
 			console.warn('WebGL::texture - context lost, skipping texture creation');
-			if (onerror) {
+			if (typeof onerror === 'function') {
 				onerror();
 			}
 			return;
@@ -224,13 +224,13 @@ export function loadTexture(gl, url, onload, onerror) {
 				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
 			}
 
-			if (onload) {
+			if (typeof onload === 'function') {
 				onload(_texture);
 			}
 		} catch (e) {
 			console.error('WebGL::texture creation error:', e);
-			if (onerror) {
-				onerror(e);
+			if (typeof onerror === 'function') {
+				onerror();
 			}
 		}
 	});
