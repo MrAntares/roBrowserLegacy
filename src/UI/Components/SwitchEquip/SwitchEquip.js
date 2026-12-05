@@ -147,6 +147,8 @@ SwitchEquip.onAppend = function onAppend() {
 	const canvas = root ? root.querySelector('canvas') : null;
 	if (canvas && this._host.style.display !== 'none') {
 		Renderer.render(swaprender);
+	} else {
+		Renderer.stop(swaprender);
 	}
 };
 
@@ -179,17 +181,37 @@ SwitchEquip.onShortCut = function onShurtCut(key) {
 };
 
 /**
+ * Show or hide SwitchEquip and start/stop its render callback accordingly.
+ *
+ * @param {boolean} visible
+ */
+SwitchEquip.setVisible = function setVisible(visible) {
+	if (!this._host) {
+		return;
+	}
+	if (visible) {
+		this._host.style.display = '';
+		const root = SwitchEquip.getRoot();
+		const canvas = root ? root.querySelector('canvas') : null;
+		if (canvas) {
+			Renderer.render(swaprender);
+		}
+	} else {
+		this._host.style.display = 'none';
+		Renderer.stop(swaprender);
+	}
+};
+
+/**
  * Toggle the visibility of the UI,
  * rendering or stopping the renderer based on visibility.
  */
 SwitchEquip.toggle = function toggle() {
 	if (this._host.style.display === 'none') {
-		this._host.style.display = '';
-		Renderer.render(swaprender);
+		this.setVisible(true);
 		this.focus();
 	} else {
-		this._host.style.display = 'none';
-		Renderer.stop(swaprender);
+		this.setVisible(false);
 	}
 };
 
