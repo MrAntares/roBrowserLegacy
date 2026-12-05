@@ -889,7 +889,7 @@ var iconv = (() => {
 			var tmp;
 			var output = [];
 			for (var i2 = start; i2 < end; i2 += 3) {
-				tmp = (uint8[i2] << 16 & 16711680) + (uint8[i2 + 1] << 8 & 65280) + (uint8[i2 + 2] & 255);
+				tmp = (uint8[i2] << 16 & 0xff0000) + (uint8[i2 + 1] << 8 & 65280) + (uint8[i2 + 2] & 255);
 				output.push(tripletToBase64(tmp));
 			}
 			return output.join("");
@@ -931,7 +931,7 @@ var iconv = (() => {
 			nBits += mLen;
 			for (; nBits > 0; m = m * 256 + buffer[offset + i], i += d, nBits -= 8);
 			if (e === 0) e = 1 - eBias;
-			else if (e === eMax) return m ? NaN : (s ? -1 : 1) * Infinity;
+			else if (e === eMax) return m ? NaN : (s ? -1 : 1) * 1e400;
 			else {
 				m = m + Math.pow(2, mLen);
 				e = e - eBias;
@@ -948,7 +948,7 @@ var iconv = (() => {
 			var d = isLE ? 1 : -1;
 			var s = value < 0 || value === 0 && 1 / value < 0 ? 1 : 0;
 			value = Math.abs(value);
-			if (isNaN(value) || value === Infinity) {
+			if (isNaN(value) || value === 1e400) {
 				m = isNaN(value) ? 1 : 0;
 				e = eMax;
 			} else {
@@ -989,7 +989,7 @@ var iconv = (() => {
 		exports.Buffer = Buffer2;
 		exports.SlowBuffer = SlowBuffer;
 		exports.INSPECT_MAX_BYTES = 50;
-		var K_MAX_LENGTH = 2147483647;
+		var K_MAX_LENGTH = 0x7fffffff;
 		exports.kMaxLength = K_MAX_LENGTH;
 		Buffer2.TYPED_ARRAY_SUPPORT = typedArraySupport();
 		if (!Buffer2.TYPED_ARRAY_SUPPORT && typeof console !== "undefined" && typeof console.error === "function") console.error("This browser lacks typed array (Uint8Array) support which is required by `buffer` v5.x. Use `buffer` v4.x if you require old browser support.");
@@ -1330,8 +1330,8 @@ var iconv = (() => {
 			if (typeof byteOffset === "string") {
 				encoding = byteOffset;
 				byteOffset = 0;
-			} else if (byteOffset > 2147483647) byteOffset = 2147483647;
-			else if (byteOffset < -2147483648) byteOffset = -2147483648;
+			} else if (byteOffset > 0x7fffffff) byteOffset = 0x7fffffff;
+			else if (byteOffset < -0x80000000) byteOffset = -0x80000000;
 			byteOffset = +byteOffset;
 			if (numberIsNaN(byteOffset)) byteOffset = dir ? 0 : buffer.length - 1;
 			if (byteOffset < 0) byteOffset = buffer.length + byteOffset;
@@ -1694,13 +1694,13 @@ var iconv = (() => {
 			offset = offset >>> 0;
 			if (!noAssert) checkOffset(offset, 2, this.length);
 			const val = this[offset] | this[offset + 1] << 8;
-			return val & 32768 ? val | 4294901760 : val;
+			return val & 32768 ? val | 0xffff0000 : val;
 		};
 		Buffer2.prototype.readInt16BE = function readInt16BE(offset, noAssert) {
 			offset = offset >>> 0;
 			if (!noAssert) checkOffset(offset, 2, this.length);
 			const val = this[offset + 1] | this[offset] << 8;
-			return val & 32768 ? val | 4294901760 : val;
+			return val & 32768 ? val | 0xffff0000 : val;
 		};
 		Buffer2.prototype.readInt32LE = function readInt32LE(offset, noAssert) {
 			offset = offset >>> 0;
@@ -1809,7 +1809,7 @@ var iconv = (() => {
 		Buffer2.prototype.writeUint32LE = Buffer2.prototype.writeUInt32LE = function writeUInt32LE(value, offset, noAssert) {
 			value = +value;
 			offset = offset >>> 0;
-			if (!noAssert) checkInt(this, value, offset, 4, 4294967295, 0);
+			if (!noAssert) checkInt(this, value, offset, 4, 0xffffffff, 0);
 			this[offset + 3] = value >>> 24;
 			this[offset + 2] = value >>> 16;
 			this[offset + 1] = value >>> 8;
@@ -1819,7 +1819,7 @@ var iconv = (() => {
 		Buffer2.prototype.writeUint32BE = Buffer2.prototype.writeUInt32BE = function writeUInt32BE(value, offset, noAssert) {
 			value = +value;
 			offset = offset >>> 0;
-			if (!noAssert) checkInt(this, value, offset, 4, 4294967295, 0);
+			if (!noAssert) checkInt(this, value, offset, 4, 0xffffffff, 0);
 			this[offset] = value >>> 24;
 			this[offset + 1] = value >>> 16;
 			this[offset + 2] = value >>> 8;
@@ -1828,7 +1828,7 @@ var iconv = (() => {
 		};
 		function wrtBigUInt64LE(buf, value, offset, min, max) {
 			checkIntBI(value, min, max, buf, offset, 7);
-			let lo = Number(value & BigInt(4294967295));
+			let lo = Number(value & BigInt(0xffffffff));
 			buf[offset++] = lo;
 			lo = lo >> 8;
 			buf[offset++] = lo;
@@ -1836,7 +1836,7 @@ var iconv = (() => {
 			buf[offset++] = lo;
 			lo = lo >> 8;
 			buf[offset++] = lo;
-			let hi = Number(value >> BigInt(32) & BigInt(4294967295));
+			let hi = Number(value >> BigInt(32) & BigInt(0xffffffff));
 			buf[offset++] = hi;
 			hi = hi >> 8;
 			buf[offset++] = hi;
@@ -1848,7 +1848,7 @@ var iconv = (() => {
 		}
 		function wrtBigUInt64BE(buf, value, offset, min, max) {
 			checkIntBI(value, min, max, buf, offset, 7);
-			let lo = Number(value & BigInt(4294967295));
+			let lo = Number(value & BigInt(0xffffffff));
 			buf[offset + 7] = lo;
 			lo = lo >> 8;
 			buf[offset + 6] = lo;
@@ -1856,7 +1856,7 @@ var iconv = (() => {
 			buf[offset + 5] = lo;
 			lo = lo >> 8;
 			buf[offset + 4] = lo;
-			let hi = Number(value >> BigInt(32) & BigInt(4294967295));
+			let hi = Number(value >> BigInt(32) & BigInt(0xffffffff));
 			buf[offset + 3] = hi;
 			hi = hi >> 8;
 			buf[offset + 2] = hi;
@@ -1933,7 +1933,7 @@ var iconv = (() => {
 		Buffer2.prototype.writeInt32LE = function writeInt32LE(value, offset, noAssert) {
 			value = +value;
 			offset = offset >>> 0;
-			if (!noAssert) checkInt(this, value, offset, 4, 2147483647, -2147483648);
+			if (!noAssert) checkInt(this, value, offset, 4, 0x7fffffff, -0x80000000);
 			this[offset] = value & 255;
 			this[offset + 1] = value >>> 8;
 			this[offset + 2] = value >>> 16;
@@ -1943,8 +1943,8 @@ var iconv = (() => {
 		Buffer2.prototype.writeInt32BE = function writeInt32BE(value, offset, noAssert) {
 			value = +value;
 			offset = offset >>> 0;
-			if (!noAssert) checkInt(this, value, offset, 4, 2147483647, -2147483648);
-			if (value < 0) value = 4294967295 + value + 1;
+			if (!noAssert) checkInt(this, value, offset, 4, 0x7fffffff, -0x80000000);
+			if (value < 0) value = 0xffffffff + value + 1;
 			this[offset] = value >>> 24;
 			this[offset + 1] = value >>> 16;
 			this[offset + 2] = value >>> 8;
@@ -2131,7 +2131,7 @@ var iconv = (() => {
 			return str;
 		}
 		function utf8ToBytes(string, units) {
-			units = units || Infinity;
+			units = units || 1e400;
 			let codePoint;
 			const length = string.length;
 			let leadSurrogate = null;
@@ -16882,16 +16882,16 @@ var GAT = class GAT {
 		5: GAT.TYPE.SNIPABLE,
 		6: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE,
 		[-1]: GAT.TYPE.NONE,
-		[2147483648]: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE,
-		[2147483649]: GAT.TYPE.NONE,
-		[2147483650]: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE,
-		[2147483651]: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE | GAT.TYPE.WATER,
-		[2147483652]: GAT.TYPE.NONE,
-		[2147483653]: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE,
-		[2147483654]: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE,
-		[2147483655]: GAT.TYPE.NONE,
-		[2147483656]: GAT.TYPE.NONE,
-		[2147483657]: GAT.TYPE.NONE
+		[0x80000000]: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE,
+		[0x80000001]: GAT.TYPE.NONE,
+		[0x80000002]: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE,
+		[0x80000003]: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE | GAT.TYPE.WATER,
+		[0x80000004]: GAT.TYPE.NONE,
+		[0x80000005]: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE,
+		[0x80000006]: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE,
+		[0x80000007]: GAT.TYPE.NONE,
+		[0x80000008]: GAT.TYPE.NONE,
+		[0x80000009]: GAT.TYPE.NONE
 	};
 	constructor(data) {
 		if (data) this.load(data);
@@ -16951,8 +16951,8 @@ var mat3 = gl_matrix_default.mat3;
 var mat4 = gl_matrix_default.mat4;
 var Box = class {
 	constructor() {
-		this.max = vec3.fromValues(-Infinity, -Infinity, -Infinity);
-		this.min = vec3.fromValues(Infinity, Infinity, Infinity);
+		this.max = vec3.fromValues(-1e400, -1e400, -1e400);
+		this.min = vec3.fromValues(1e400, 1e400, 1e400);
 		this.offset = vec3.create();
 		this.range = vec3.create();
 		this.center = vec3.create();
@@ -18340,7 +18340,7 @@ var SPR = class SPR {
 						const dstRow = (height - y - 1) * width;
 						for (let x = 0; x < width; ++x) {
 							const pixel = frameData32[srcRow + x];
-							data32[dstRow + x] = (pixel & 255) << 24 | (pixel & 65280) << 8 | (pixel & 16711680) >> 8 | (pixel & 4278190080) >>> 24;
+							data32[dstRow + x] = (pixel & 255) << 24 | (pixel & 65280) << 8 | (pixel & 0xff0000) >> 8 | (pixel & 0xff000000) >>> 24;
 						}
 					}
 					ctx.putImageData(imageData, 0, 0);
@@ -18363,7 +18363,7 @@ var SPR = class SPR {
 					const dstRow = (height - y - 1) * width;
 					for (let x = 0; x < width; ++x) {
 						const pixel = frameData32[srcRow + x];
-						data32[dstRow + x] = (pixel & 255) << 24 | (pixel & 65280) << 8 | (pixel & 16711680) >> 8 | (pixel & 4278190080) >>> 24;
+						data32[dstRow + x] = (pixel & 255) << 24 | (pixel & 65280) << 8 | (pixel & 0xff0000) >> 8 | (pixel & 0xff000000) >>> 24;
 					}
 				}
 			}
@@ -18427,7 +18427,7 @@ var SPR = class SPR {
 		let out;
 		const output = new Array(count);
 		let pal32 = null;
-		const MAGENTA = 4294902015;
+		const MAGENTA = 0xffff00ff;
 		const wasmInstance = getSpriteCompileWasm();
 		let wasmMem = null;
 		let wasmPalPtr = 0;
