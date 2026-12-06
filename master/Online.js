@@ -11057,14 +11057,67 @@ var init_Configs = __esmMin((() => {
 	})(window.ROConfig);
 }));
 // src/Core/Thread.js
-var _memory$1, _hook, _uid$1, _origin, _source, Thread;
+function scheduleFallback() {
+	if (_fallbackTimer) return;
+	_fallbackTimer = setTimeout(() => {
+		_fallbackTimer = 0;
+		Thread.process(4);
+	}, 50);
+}
+var _memory$1, _queue, _queueHead, _budgeted, _fallbackTimer, _hook, _uid$1, _origin, _source, Thread;
 var init_Thread = __esmMin((() => {
 	_memory$1 = {};
+	_queue = [];
+	_queueHead = 0;
+	_budgeted = false;
+	_fallbackTimer = 0;
 	_hook = {};
 	_uid$1 = 0;
 	_origin = [];
 	_source = null;
 	Thread = class Thread {
+		/**
+		* Enable or disable per-frame budgeted draining of asset-loading callbacks.
+		*
+		* @param {boolean} enabled
+		*/
+		static setBudgeted = (enabled) => {
+			_budgeted = !!enabled;
+			if (!_budgeted && _queueHead < _queue.length) Thread.process(1e400);
+		};
+		/**
+		* Drain queued asset-loading callbacks up to `budgetMs` (always processes at
+		* least one item when the queue is non-empty).
+		*
+		* @param {number} [budgetMs=4]
+		*/
+		static process = (budgetMs = 4) => {
+			if (_queueHead >= _queue.length) return;
+			if (_fallbackTimer) {
+				clearTimeout(_fallbackTimer);
+				_fallbackTimer = 0;
+			}
+			const start = performance.now();
+			while (_queueHead < _queue.length) {
+				const item = _queue[_queueHead++];
+				try {
+					item.fn.apply(null, item.args);
+				} catch (error) {
+					console.error("[Thread] Asset callback failed", error);
+				}
+				if (performance.now() - start >= budgetMs) break;
+			}
+			if (_queueHead >= _queue.length) {
+				_queue.length = 0;
+				_queueHead = 0;
+			} else {
+				if (_queueHead > 64) {
+					_queue.splice(0, _queueHead);
+					_queueHead = 0;
+				}
+				scheduleFallback();
+			}
+		};
 		/**
 		* Send data to thread
 		*
@@ -11077,7 +11130,10 @@ var init_Thread = __esmMin((() => {
 			let uid = 0;
 			if (callback) {
 				uid = ++_uid$1;
-				_memory$1[uid] = callback;
+				_memory$1[uid] = {
+					fn: callback,
+					defer: type === "LOAD_FILE" || type === "GET_FILE"
+				};
 			}
 			_source.postMessage({
 				type,
@@ -11096,8 +11152,15 @@ var init_Thread = __esmMin((() => {
 			const uid = event.data.uid;
 			const type = event.data.type;
 			if (uid in _memory$1) {
-				_memory$1[uid].apply(null, event.data.arguments);
+				const entry = _memory$1[uid];
 				delete _memory$1[uid];
+				if (_budgeted && entry.defer) {
+					_queue.push({
+						fn: entry.fn,
+						args: event.data.arguments
+					});
+					scheduleFallback();
+				} else entry.fn.apply(null, event.data.arguments);
 			}
 			if (type && _hook[type]) _hook[type].call(null, event.data.data, event.data.request);
 		};
@@ -11236,10 +11299,11 @@ var init_MemoryItem = __esmMin((() => {
 var _memory, _rememberTime, _lastCheckTick, _cleanUpInterval, _cleaningInProgress, _cleanIndex, _filesToClean, MemoryManager;
 var init_MemoryManager = __esmMin((() => {
 	init_MemoryItem();
+	init_Configs();
 	_memory = {};
-	_rememberTime = 3e4;
+	_rememberTime = Configs.get("memoryCacheTTL", 3e5);
 	_lastCheckTick = 0;
-	_cleanUpInterval = 1e4;
+	_cleanUpInterval = 3e4;
 	_cleaningInProgress = false;
 	_cleanIndex = 0;
 	_filesToClean = [];
@@ -86311,7 +86375,7 @@ function init$12(gl) {
 		1,
 		1
 	]), gl.STATIC_DRAW);
-	_instanceBuffer = gl.createBuffer();
+	_instanceBuffer$3 = gl.createBuffer();
 	_vao = gl.createVertexArray();
 	const attribute = _program$36.attribute;
 	gl.bindVertexArray(_vao);
@@ -86320,7 +86384,7 @@ function init$12(gl) {
 	gl.vertexAttribPointer(attribute.aPosition, 2, gl.FLOAT, false, 16, 0);
 	gl.enableVertexAttribArray(attribute.aTextureCoord);
 	gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 16, 8);
-	gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer);
+	gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer$3);
 	for (const name of [
 		"aPositionZIndex",
 		"aOffsetSize",
@@ -86352,7 +86416,7 @@ function pointInstances(first) {
 	gl.vertexAttribPointer(attribute.aAngleDepthShadowCap, 4, gl.FLOAT, false, STRIDE, base + 64);
 	gl.vertexAttribPointer(attribute.aSource, 3, gl.FLOAT, false, STRIDE, base + 80);
 }
-var mat4$23, FLOATS, STRIDE, SOURCE_OWN, SOURCE_INDEX, SOURCE_RGBA, PALETTE_NONE, PALETTE_OWN, QUEUE_SHADOW, QUEUE_MAIN, Queue, Run, _gl$5, _program$36, _vao, _quad, _instanceBuffer, _upload, _active$3, _queues, _modelView$2, _viewModel, _projection, _fogColor, _frame, _glState, SpriteBatch;
+var mat4$23, FLOATS, STRIDE, SOURCE_OWN, SOURCE_INDEX, SOURCE_RGBA, PALETTE_NONE, PALETTE_OWN, QUEUE_SHADOW, QUEUE_MAIN, Queue, Run, _gl$5, _program$36, _vao, _quad, _instanceBuffer$3, _upload, _active$3, _queues, _modelView$2, _viewModel, _projection, _fogColor, _frame, _glState, SpriteBatch;
 var init_SpriteBatch = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -86407,7 +86471,7 @@ var init_SpriteBatch = __esmMin((() => {
 	_program$36 = null;
 	_vao = null;
 	_quad = null;
-	_instanceBuffer = null;
+	_instanceBuffer$3 = null;
 	_upload = /* @__PURE__ */ new Float32Array(0);
 	_active$3 = false;
 	_queues = [new Queue(), new Queue()];
@@ -86530,7 +86594,7 @@ var init_SpriteBatch = __esmMin((() => {
 			_program$36 = null;
 			_vao = null;
 			_quad = null;
-			_instanceBuffer = null;
+			_instanceBuffer$3 = null;
 			_active$3 = false;
 			_queues[QUEUE_SHADOW].clear();
 			_queues[QUEUE_MAIN].clear();
@@ -86592,7 +86656,7 @@ var init_SpriteBatch = __esmMin((() => {
 			if (_upload.length < total * FLOATS) _upload = new Float32Array(total * FLOATS * 2);
 			_upload.set(shadow.data.subarray(0, shadow.count * FLOATS), 0);
 			_upload.set(main.data.subarray(0, main.count * FLOATS), shadow.count * FLOATS);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer$3);
 			gl.bufferData(gl.ARRAY_BUFFER, _upload, gl.STREAM_DRAW, 0, total * FLOATS);
 			gl.useProgram(_program$36);
 			gl.bindVertexArray(_vao);
@@ -147260,17 +147324,17 @@ function Init$12() {
 	if (!packetKeys) return;
 	if (packetKeys instanceof Array) {
 		_available$1 = true;
-		_keys.set(packetKeys);
+		_keys$1.set(packetKeys);
 	} else {
 		let date, key;
 		if (typeof packetKeys === "number") date = packetKeys;
 		else date = Configs.get("packetver");
 		for (key in KeysTable) if (date >= key) {
 			_available$1 = true;
-			_keys.set(KeysTable[key]);
+			_keys$1.set(KeysTable[key]);
 		}
 	}
-	if (_available$1) console.log("%c[PACKETCRYPT] Encrypt sent packets using keys", "color:#007000", _keys);
+	if (_available$1) console.log("%c[PACKETCRYPT] Encrypt sent packets using keys", "color:#007000", _keys$1);
 }
 /**
 * Encrypt header using keys
@@ -147280,8 +147344,8 @@ function Init$12() {
 function Process(view) {
 	if (_available$1) {
 		let cmd = view.getInt16(0, true);
-		_keys[0] = imul(_keys[0], _keys[1]) + _keys[2] & 0xffffffff;
-		cmd ^= _keys[0] >> 16 & 32767;
+		_keys$1[0] = imul(_keys$1[0], _keys$1[1]) + _keys$1[2] & 0xffffffff;
+		cmd ^= _keys$1[0] >> 16 & 32767;
 		view.setInt16(0, cmd, true);
 	}
 }
@@ -147289,15 +147353,15 @@ function Process(view) {
 * Reset encryption state when disconnecting from zone server
 */
 function Reset() {
-	_keys[0] = 0;
-	_keys[1] = 0;
-	_keys[2] = 0;
+	_keys$1[0] = 0;
+	_keys$1[1] = 0;
+	_keys$1[2] = 0;
 	_available$1 = false;
 }
-var _keys, _available$1, KeysTable, imul, PacketCrypt_default;
+var _keys$1, _available$1, KeysTable, imul, PacketCrypt_default;
 var init_PacketCrypt = __esmMin((() => {
 	init_Configs();
-	_keys = /* @__PURE__ */ new Uint32Array(3);
+	_keys$1 = /* @__PURE__ */ new Uint32Array(3);
 	_available$1 = false;
 	KeysTable = {
 		20101123: [
@@ -156463,6 +156527,7 @@ var init_SwitchEquip = __esmMin((() => {
 		SwitchEquip.showSwapTab(currentEquipTabId);
 		const root = SwitchEquip.getRoot();
 		if ((root ? root.querySelector("canvas") : null) && this._host.style.display !== "none") Renderer.render(swaprender);
+		else Renderer.stop(swaprender);
 	};
 	/**
 	* Remove Inventory from window (and so clean up items)
@@ -156486,18 +156551,30 @@ var init_SwitchEquip = __esmMin((() => {
 		}
 	};
 	/**
+	* Show or hide SwitchEquip and start/stop its render callback accordingly.
+	*
+	* @param {boolean} visible
+	*/
+	SwitchEquip.setVisible = function setVisible(visible) {
+		if (!this._host) return;
+		if (visible) {
+			this._host.style.display = "";
+			const root = SwitchEquip.getRoot();
+			if (root ? root.querySelector("canvas") : null) Renderer.render(swaprender);
+		} else {
+			this._host.style.display = "none";
+			Renderer.stop(swaprender);
+		}
+	};
+	/**
 	* Toggle the visibility of the UI,
 	* rendering or stopping the renderer based on visibility.
 	*/
 	SwitchEquip.toggle = function toggle() {
 		if (this._host.style.display === "none") {
-			this._host.style.display = "";
-			Renderer.render(swaprender);
+			this.setVisible(true);
 			this.focus();
-		} else {
-			this._host.style.display = "none";
-			Renderer.stop(swaprender);
-		}
+		} else this.setVisible(false);
 	};
 	/**
 	* Add an equipment to the window
@@ -218251,14 +218328,28 @@ var init_EnchantGrade = __esmMin((() => {
 // src/Renderer/Effects/StrEffect.vs?raw
 var StrEffect_default$1;
 var init_StrEffect$2 = __esmMin((() => {
-	StrEffect_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 aPosition;\r\n\r\nout vec2 vTextureCoord;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\n\r\nuniform float uSpriteAngle;\r\nuniform vec4 uCornerX;\r\nuniform vec4 uCornerY;\r\nuniform vec3 uSpritePosition;\r\nuniform vec2 uSpriteOffset;\r\nuniform float uVerticalBase;\r\n\r\nconst float pixelRatio = 1.0 / 35.0;\r\n\r\nmat4 Project( mat4 mat, vec3 pos) {\r\n\r\n	// xyz = x(-z)y + middle of cell (0.5)\r\n	float x =  pos.x + 0.5;\r\n	float y = -pos.z;\r\n	float z =  pos.y + 0.5;\r\n\r\n	// Matrix translation\r\n	mat[3].x += mat[0].x * x + mat[1].x * y + mat[2].x * z;\r\n	mat[3].y += mat[0].y * x + mat[1].y * y + mat[2].y * z;\r\n	mat[3].z += mat[0].z * x + mat[1].z * y + mat[2].z * z;\r\n	mat[3].w += mat[0].w * x + mat[1].w * y + mat[2].w * z;\r\n\r\n	// Spherical billboard\r\n	mat[0].xyz = vec3( 1.0, 0.0, 0.0 );\r\n	mat[1].xyz = vec3( 0.0, 1.0, 0.0 );\r\n	mat[2].xyz = vec3( 0.0, 0.0, 1.0 );\r\n\r\n	return mat;\r\n}\r\n\r\nvoid main(void) {\r\n	vTextureCoord = aPosition;\r\n\r\n	int corner = int(aPosition.x + aPosition.y * 2.0);\r\n	float r = radians(-uSpriteAngle);\r\n	vec2 p = vec2(uCornerX[corner] * pixelRatio, -uCornerY[corner] * pixelRatio);\r\n	vec4 position = vec4(p.x * cos(r) - p.y * sin(r), p.x * sin(r) + p.y * cos(r), 0.0, 1.0);\r\n	position.x   += uSpriteOffset.x * pixelRatio;\r\n	position.y   -= uSpriteOffset.y * pixelRatio + uVerticalBase;\r\n\r\n	// Project to camera plane\r\n	gl_Position    = uProjectionMat * Project(uModelViewMat, uSpritePosition) * position;\r\n	gl_Position.z -= 0.1;\r\n}";
+	StrEffect_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 aPosition;\r\nin vec4 aCornerX;\r\nin vec4 aCornerY;\r\nin vec4 aSpriteColor;\r\nin vec4 aPosBase;\r\nin vec4 aOffsetAngle;\r\n\r\nout vec2 vTextureCoord;\r\nout vec4 vSpriteColor;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\n\r\nconst float pixelRatio = 1.0 / 35.0;\r\n\r\nmat4 Project( mat4 mat, vec3 pos) {\r\n\r\n	// xyz = x(-z)y + middle of cell (0.5)\r\n	float x =  pos.x + 0.5;\r\n	float y = -pos.z;\r\n	float z =  pos.y + 0.5;\r\n\r\n	// Matrix translation\r\n	mat[3].x += mat[0].x * x + mat[1].x * y + mat[2].x * z;\r\n	mat[3].y += mat[0].y * x + mat[1].y * y + mat[2].y * z;\r\n	mat[3].z += mat[0].z * x + mat[1].z * y + mat[2].z * z;\r\n	mat[3].w += mat[0].w * x + mat[1].w * y + mat[2].w * z;\r\n\r\n	// Spherical billboard\r\n	mat[0].xyz = vec3( 1.0, 0.0, 0.0 );\r\n	mat[1].xyz = vec3( 0.0, 1.0, 0.0 );\r\n	mat[2].xyz = vec3( 0.0, 0.0, 1.0 );\r\n\r\n	return mat;\r\n}\r\n\r\nvoid main(void) {\r\n	vTextureCoord = aPosition;\r\n	vSpriteColor = aSpriteColor;\r\n\r\n	int corner = int(aPosition.x + aPosition.y * 2.0);\r\n	float r = radians(-aOffsetAngle.z);\r\n	vec2 p = vec2(aCornerX[corner] * pixelRatio, -aCornerY[corner] * pixelRatio);\r\n	vec4 position = vec4(p.x * cos(r) - p.y * sin(r), p.x * sin(r) + p.y * cos(r), 0.0, 1.0);\r\n	position.x   += aOffsetAngle.x * pixelRatio;\r\n	position.y   -= aOffsetAngle.y * pixelRatio + aPosBase.w;\r\n\r\n	// Project to camera plane\r\n	gl_Position    = uProjectionMat * Project(uModelViewMat, aPosBase.xyz) * position;\r\n	gl_Position.z -= 0.1;\r\n}";
 }));
 // src/Renderer/Effects/StrEffect.fs?raw
 var StrEffect_default;
 var init_StrEffect$1 = __esmMin((() => {
-	StrEffect_default = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nout vec4 fragColor;\r\n\r\nuniform vec4 uSpriteColor;\r\nuniform sampler2D uDiffuse;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nvoid main(void) {\r\n	fragColor = texture( uDiffuse, vTextureCoord.st ) * uSpriteColor;\r\n	if ( fragColor.a == 0.0 || (fragColor.r == 0.0 && fragColor.g == 0.0 && fragColor.b == 0.0) ) {\r\n		discard;\r\n	}\r\n\r\n	if ( uFogUse ) {\r\n		float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n		float fogFactor = smoothstep( uFogNear, uFogFar, depth );\r\n		fragColor    = mix( fragColor, vec4( uFogColor, fragColor.w ), fogFactor );\r\n	}\r\n}";
+	StrEffect_default = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nin vec4 vSpriteColor;\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nvoid main(void) {\r\n	fragColor = texture( uDiffuse, vTextureCoord.st ) * vSpriteColor;\r\n	if ( fragColor.a == 0.0 || (fragColor.r == 0.0 && fragColor.g == 0.0 && fragColor.b == 0.0) ) {\r\n		discard;\r\n	}\r\n\r\n	if ( uFogUse ) {\r\n		float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n		float fogFactor = smoothstep( uFogNear, uFogFar, depth );\r\n		fragColor    = mix( fragColor, vec4( uFogColor, fragColor.w ), fogFactor );\r\n	}\r\n}";
 }));
 // src/Renderer/Effects/StrEffect.js
+function flushBatch(gl) {
+	if (_batchCount$2 === 0) return;
+	gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer$2);
+	gl.bufferData(gl.ARRAY_BUFFER, _instanceData$2.subarray(0, _batchCount$2 * INSTANCE_FLOATS$2), gl.DYNAMIC_DRAW);
+	gl.blendFunc(D3DBLEND[_batchSrcAlpha], D3DBLEND[_batchDestAlpha]);
+	gl.bindTexture(gl.TEXTURE_2D, _batchMaterial);
+	if (_batchAimed) {
+		gl.disable(gl.DEPTH_TEST);
+		gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, _batchCount$2);
+		gl.enable(gl.DEPTH_TEST);
+	} else gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, _batchCount$2);
+	_batchCount$2 = 0;
+	_batchMaterial = null;
+}
 /**
 * Turn a frame's four corners as StrEffect.vs would (by the frame's own angle),
 * then mirror them, turn them by the aim and tilt them, in place. The shader
@@ -218297,8 +218388,8 @@ function transformCorners(angle, aim, flipX, flipY, tilt, cornerX, cornerY) {
 		cornerY[i] = -ty;
 	}
 }
-function copyAnim(src) {
-	return {
+function copyAnimInto(src, dst) {
+	if (!dst) dst = {
 		type: src.type,
 		aniframe: src.aniframe,
 		anitype: src.anitype,
@@ -218312,6 +218403,21 @@ function copyAnim(src) {
 		uv: new Float32Array(src.uv),
 		xy: new Float32Array(src.xy)
 	};
+	else {
+		dst.type = src.type;
+		dst.aniframe = src.aniframe;
+		dst.anitype = src.anitype;
+		dst.srcalpha = src.srcalpha;
+		dst.destalpha = src.destalpha;
+		dst.mtpreset = src.mtpreset;
+		dst.delay = src.delay;
+		dst.angle = src.angle;
+		dst.color.set(src.color);
+		dst.pos.set(src.pos);
+		dst.uv.set(src.uv);
+		dst.xy.set(src.xy);
+	}
+	return dst;
 }
 /**
 * Calculate effect animation base on the keyframe structure.
@@ -218389,7 +218495,7 @@ function calculateAnimation(layer, keyIndex, result) {
 	}
 	return true;
 }
-var D3DBLEND, _program$29, _buffer$17, _spriteOffset, _cornerX, _cornerY, _modelView$1, AIM_PIVOT_X, AIM_PIVOT_Y, PIXEL_TO_WORLD_Z, anim, StrEffect;
+var D3DBLEND, _program$29, _buffer$17, INSTANCE_FLOATS$2, INSTANCE_STRIDE$2, _instanceBuffer$2, _instanceData$2, _batchCount$2, _batchMaterial, _batchSrcAlpha, _batchDestAlpha, _batchAimed, _spriteOffset, _cornerX, _cornerY, _modelView$1, AIM_PIVOT_X, AIM_PIVOT_Y, PIXEL_TO_WORLD_Z, anim, StrEffect;
 var init_StrEffect = __esmMin((() => {
 	init_StrEffect$2();
 	init_StrEffect$1();
@@ -218398,6 +218504,15 @@ var init_StrEffect = __esmMin((() => {
 	D3DBLEND = {};
 	_program$29 = null;
 	_buffer$17 = null;
+	INSTANCE_FLOATS$2 = 20;
+	INSTANCE_STRIDE$2 = 80;
+	_instanceBuffer$2 = null;
+	_instanceData$2 = new Float32Array(256 * INSTANCE_FLOATS$2);
+	_batchCount$2 = 0;
+	_batchMaterial = null;
+	_batchSrcAlpha = 0;
+	_batchDestAlpha = 0;
+	_batchAimed = false;
 	_spriteOffset = /* @__PURE__ */ new Float32Array(2);
 	_cornerX = /* @__PURE__ */ new Float32Array(4);
 	_cornerY = /* @__PURE__ */ new Float32Array(4);
@@ -218483,7 +218598,7 @@ var init_StrEffect = __esmMin((() => {
 			this.aimAngle = aim - (this.screenTurn || 0);
 			keyIndex = (tick - this.startTick) / 1e3 * strFile.fps;
 			if (this.persistent && strFile && strFile.maxKey) keyIndex = keyIndex % strFile.maxKey;
-			if (!this._lastValidAnim) this._lastValidAnim = {};
+			if (!this._lastValidAnim) this._lastValidAnim = [];
 			let anyFreshFrame = false;
 			for (i = 0; i < strFile.layernum; i++) {
 				layer = strFile.layers[i];
@@ -218492,17 +218607,27 @@ var init_StrEffect = __esmMin((() => {
 						if (layer.materials[anim.aniframe | 0]) {
 							this.renderAnimation(gl, layer.materials[anim.aniframe | 0], anim);
 							anyFreshFrame = true;
-							if (this.persistent && this.ownerEntity) this._lastValidAnim[i] = {
-								anim: copyAnim(anim),
-								material: layer.materials[anim.aniframe | 0]
-							};
+							if (this.persistent && this.ownerEntity) {
+								let cached = this._lastValidAnim[i];
+								if (!cached) {
+									cached = {
+										anim: null,
+										material: null,
+										valid: false
+									};
+									this._lastValidAnim[i] = cached;
+								}
+								cached.anim = copyAnimInto(anim, cached.anim);
+								cached.material = layer.materials[anim.aniframe | 0];
+								cached.valid = true;
+							}
 						}
-					} else if (this.persistent && this.ownerEntity && this._lastValidAnim[i]) this.renderAnimation(gl, this._lastValidAnim[i].material, this._lastValidAnim[i].anim);
+					} else if (this.persistent && this.ownerEntity && this._lastValidAnim[i] && this._lastValidAnim[i].valid) this.renderAnimation(gl, this._lastValidAnim[i].material, this._lastValidAnim[i].anim);
 				}
 			}
 			if (this.persistent && this.ownerEntity && !anyFreshFrame && strFile.maxKey > 0) {
 				this.startTick = tick;
-				this._lastValidAnim = {};
+				for (i = 0; i < this._lastValidAnim.length; i++) if (this._lastValidAnim[i]) this._lastValidAnim[i].valid = false;
 			}
 			if (keyIndex >= strFile.maxKey) this.needCleanUp = true;
 		}
@@ -218578,7 +218703,6 @@ var init_StrEffect = __esmMin((() => {
 		* @param {StrAnimation} animation object
 		*/
 		renderAnimation(gl, material, animat) {
-			const uniform = _program$29.uniform;
 			let sizeScale = 1;
 			if (this.ownerEntity) sizeScale = (this.ownerEntity.xSize + this.ownerEntity.ySize) / 2 / 5;
 			const cornerScale = sizeScale * (this.scale || 1);
@@ -218595,21 +218719,42 @@ var init_StrEffect = __esmMin((() => {
 				transformCorners(animat.angle, this.aimAngle || 0, this.flipX, this.flipY, this.tilt, _cornerX, _cornerY);
 				spriteAngle = 0;
 			}
-			gl.uniform4fv(uniform.uCornerX, _cornerX);
-			gl.uniform4fv(uniform.uCornerY, _cornerY);
 			const verticalBase = this.layout(animat, sizeScale, _spriteOffset);
-			gl.uniform4fv(uniform.uSpriteColor, animat.color);
-			gl.uniform2fv(uniform.uSpriteOffset, _spriteOffset);
-			gl.uniform1f(uniform.uVerticalBase, verticalBase);
-			gl.uniform3fv(uniform.uSpritePosition, this.position);
-			gl.uniform1f(uniform.uSpriteAngle, spriteAngle);
-			gl.blendFunc(D3DBLEND[animat.srcalpha], D3DBLEND[animat.destalpha]);
-			gl.bindTexture(gl.TEXTURE_2D, material);
-			if (this.aimed) {
-				gl.disable(gl.DEPTH_TEST);
-				gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-				gl.enable(gl.DEPTH_TEST);
-			} else gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+			const aimed = !!this.aimed;
+			if (_batchCount$2 > 0 && (_batchMaterial !== material || _batchSrcAlpha !== animat.srcalpha || _batchDestAlpha !== animat.destalpha || _batchAimed !== aimed)) flushBatch(gl);
+			if (_batchCount$2 === 0) {
+				_batchMaterial = material;
+				_batchSrcAlpha = animat.srcalpha;
+				_batchDestAlpha = animat.destalpha;
+				_batchAimed = aimed;
+			}
+			if ((_batchCount$2 + 1) * INSTANCE_FLOATS$2 > _instanceData$2.length) {
+				const next = new Float32Array(_instanceData$2.length * 2);
+				next.set(_instanceData$2);
+				_instanceData$2 = next;
+			}
+			let o = _batchCount$2 * INSTANCE_FLOATS$2;
+			_instanceData$2[o++] = _cornerX[0];
+			_instanceData$2[o++] = _cornerX[1];
+			_instanceData$2[o++] = _cornerX[2];
+			_instanceData$2[o++] = _cornerX[3];
+			_instanceData$2[o++] = _cornerY[0];
+			_instanceData$2[o++] = _cornerY[1];
+			_instanceData$2[o++] = _cornerY[2];
+			_instanceData$2[o++] = _cornerY[3];
+			_instanceData$2[o++] = animat.color[0];
+			_instanceData$2[o++] = animat.color[1];
+			_instanceData$2[o++] = animat.color[2];
+			_instanceData$2[o++] = animat.color[3];
+			_instanceData$2[o++] = this.position[0];
+			_instanceData$2[o++] = this.position[1];
+			_instanceData$2[o++] = this.position[2];
+			_instanceData$2[o++] = verticalBase;
+			_instanceData$2[o++] = _spriteOffset[0];
+			_instanceData$2[o++] = _spriteOffset[1];
+			_instanceData$2[o++] = spriteAngle;
+			_instanceData$2[o] = 0;
+			_batchCount$2++;
 		}
 		/**
 		* Initialize StrEffect
@@ -218631,6 +218776,7 @@ var init_StrEffect = __esmMin((() => {
 					1
 				]), gl.STATIC_DRAW);
 			}
+			if (!_instanceBuffer$2) _instanceBuffer$2 = gl.createBuffer();
 			if (!_program$29) _program$29 = WebGL_default.createShaderProgram(gl, StrEffect_default$1, StrEffect_default);
 			D3DBLEND[1] = gl.ZERO;
 			D3DBLEND[2] = gl.ONE;
@@ -218661,6 +218807,10 @@ var init_StrEffect = __esmMin((() => {
 				gl.deleteBuffer(_buffer$17);
 				_buffer$17 = null;
 			}
+			if (_instanceBuffer$2) {
+				gl.deleteBuffer(_instanceBuffer$2);
+				_instanceBuffer$2 = null;
+			}
 			this.ready = false;
 		}
 		/**
@@ -218676,17 +218826,35 @@ var init_StrEffect = __esmMin((() => {
 			const uniform = _program$29.uniform;
 			const attribute = _program$29.attribute;
 			_modelView$1 = modelView;
+			_batchCount$2 = 0;
+			_batchMaterial = null;
 			gl.depthMask(false);
 			gl.useProgram(_program$29);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$17);
 			gl.vertexAttribPointer(attribute.aPosition, 2, gl.FLOAT, false, 0, 0);
+			gl.enableVertexAttribArray(attribute.aPosition);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer$2);
+			const instAttrs = [
+				"aCornerX",
+				"aCornerY",
+				"aSpriteColor",
+				"aPosBase",
+				"aOffsetAngle"
+			];
+			for (let i = 0; i < instAttrs.length; i++) {
+				const loc = attribute[instAttrs[i]];
+				if (loc !== void 0) {
+					gl.enableVertexAttribArray(loc);
+					gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, INSTANCE_STRIDE$2, i * 16);
+					gl.vertexAttribDivisor(loc, 1);
+				}
+			}
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1f(uniform.uFogNear, fog.near * 100);
 			gl.uniform1f(uniform.uFogFar, fog.far * 150);
 			gl.uniform3fv(uniform.uFogColor, fog.color);
 			gl.uniform1i(uniform.uDiffuse, 0);
-			gl.enableVertexAttribArray(attribute.aPosition);
 			gl.activeTexture(gl.TEXTURE0);
 		}
 		/**
@@ -218695,8 +218863,24 @@ var init_StrEffect = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static afterRender(gl) {
+			flushBatch(gl);
 			gl.depthMask(true);
-			gl.disableVertexAttribArray(_program$29.attribute.aPosition);
+			const attribute = _program$29.attribute;
+			gl.disableVertexAttribArray(attribute.aPosition);
+			const instAttrs = [
+				"aCornerX",
+				"aCornerY",
+				"aSpriteColor",
+				"aPosBase",
+				"aOffsetAngle"
+			];
+			for (let i = 0; i < instAttrs.length; i++) {
+				const loc = attribute[instAttrs[i]];
+				if (loc !== void 0) {
+					gl.vertexAttribDivisor(loc, 0);
+					gl.disableVertexAttribArray(loc);
+				}
+			}
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 		}
 	};
@@ -223381,15 +223565,12 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 				if (SwitchEquip_default.ui) {
 					const switchHost = SwitchEquip_default._host || SwitchEquip_default.ui;
 					switchUIopen = switchHost.style ? switchHost.style.display !== "none" : false;
-					if (switchHost.style) switchHost.style.display = "none";
+					SwitchEquip_default.setVisible(false);
 				}
 				const switchBtn = root.querySelector(".switch_equip");
 				if (switchBtn) switchBtn.style.display = "none";
 			} else {
-				if (SwitchEquip_default.ui && switchUIopen) {
-					const switchHost = SwitchEquip_default._host || SwitchEquip_default.ui;
-					if (switchHost.style) switchHost.style.display = "";
-				}
+				if (SwitchEquip_default.ui && switchUIopen) SwitchEquip_default.setVisible(true);
 				const switchBtn = root.querySelector(".switch_equip");
 				if (switchBtn) switchBtn.style.display = "";
 			}
@@ -223454,15 +223635,13 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 		if (Component.getRoot().querySelector("canvas") && this._host.style.display !== "none") Renderer.render(renderCharacter);
 		if (switchEquip) {
 			SwitchEquip_default.append(switchappend);
-			if (SwitchEquip_default.ui) {
-				const switchHost = SwitchEquip_default._host || SwitchEquip_default.ui;
-				if (switchHost.style) switchHost.style.display = "none";
-			}
+			SwitchEquip_default.setVisible(false);
 		}
 	};
 	Component.onRemove = function onRemove() {
 		if (UIVersionManager.getEquipmentVersion() > 0 && _btnLevelUp && _btnLevelUp.parentNode) _btnLevelUp.remove();
 		Renderer.stop(renderCharacter);
+		if (switchEquip && SwitchEquip_default.ui) SwitchEquip_default.setVisible(false);
 		_list = {};
 		const root = Component.getRoot();
 		root.querySelectorAll(".col1, .col3, .ammo").forEach((el) => {
@@ -254736,6 +254915,548 @@ var init_ThreeDEffect = __esmMin((() => {
 		}
 	};
 }));
+// src/Renderer/Effects/Level99Bubble.vs?raw
+var Level99Bubble_default$1;
+var init_Level99Bubble$2 = __esmMin((() => {
+	Level99Bubble_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec3 aPosition;\r\nin vec2 aTextureCoord;\r\n\r\nout vec2 vTextureCoord;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\nuniform float uZIndex;\r\n\r\nvoid main(void) {\r\n	gl_Position = uProjectionMat * uModelViewMat * vec4(aPosition, 1.0);\r\n	gl_Position.z -= uZIndex;\r\n	vTextureCoord = aTextureCoord;\r\n}";
+}));
+// src/Renderer/Effects/Level99Bubble.fs?raw
+var Level99Bubble_default;
+var init_Level99Bubble$1 = __esmMin((() => {
+	Level99Bubble_default = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\nuniform vec4 uColor;\r\nuniform bool uSolidBg;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nvoid main(void) {\r\n	vec4 textureSample = texture( uDiffuse,  vTextureCoord.st );\r\n	textureSample *= uColor;\r\n	fragColor = textureSample;\r\n	if (uFogUse) {\r\n		float depth = gl_FragCoord.z / gl_FragCoord.w;\r\n		float fogFactor = smoothstep(uFogNear, uFogFar, depth);\r\n		fragColor = mix(fragColor, vec4(uFogColor, fragColor.w), fogFactor);\r\n	}\r\n}";
+}));
+// src/Renderer/Effects/Level99Bubble.js
+function randRange$1(min, max) {
+	return min + Math.random() * (max - min);
+}
+function wrapDegrees(angle) {
+	angle %= 360;
+	if (angle < 0) angle += 360;
+	return angle;
+}
+/**
+* Advance a phase angle toward a random target, reseed when reached.
+* Returns { angle, target }
+*/
+function advancePhase(current, target, stepScale = 1) {
+	let diff = target - current;
+	diff = (diff + 540) % 360 - 180;
+	const step = (2 + Math.random()) * stepScale;
+	if (Math.abs(diff) <= step) {
+		current = target;
+		target = randRange$1(0, 360);
+	} else current = wrapDegrees(current + Math.sign(diff) * step);
+	return {
+		angle: current,
+		target
+	};
+}
+function pickColor(flag1) {
+	if (flag1 === 1) return {
+		r: 80 / 255,
+		g: 80 / 255,
+		b: 1
+	};
+	if (flag1 === 11 || flag1 === 3) return {
+		r: .85,
+		g: .85,
+		b: .85
+	};
+	return {
+		r: 1,
+		g: 1,
+		b: 1
+	};
+}
+/**
+* Create an anchor with initial state
+*/
+function createAnchor(isGhost, seedMaxUnits) {
+	return {
+		x: 0,
+		y: randRange$1(0, seedMaxUnits),
+		z: 0
+	};
+}
+var DEG_TO_RAD$1, GAME_TO_WORLD, NUM_COLUMNS, ANCHORS_PER_COL, BASE_LIFT, REF_RADIUS, REF_SPEED, REF_DRIFT_K, REF_SEED_MAX, REF_RESET_Y, REF_ALPHA_OFFSET, REF_ALPHA_GAIN, ANCHOR_SIGNS, ANCHOR_PHASE_OFFSETS, debugConfig, _program$25, _buffer$16, BILLBOARD_CORNERS, Level99Bubble;
+var init_Level99Bubble = __esmMin((() => {
+	init_Level99Bubble$2();
+	init_Level99Bubble$1();
+	init_WebGL();
+	init_Camera();
+	init_Altitude$1();
+	init_SpriteRenderer();
+	init_EffectTextureCache();
+	DEG_TO_RAD$1 = Math.PI / 180;
+	GAME_TO_WORLD = .1 * 2.2;
+	NUM_COLUMNS = 4;
+	ANCHORS_PER_COL = 4;
+	BASE_LIFT = .05;
+	REF_RADIUS = 2.4;
+	REF_SPEED = .15;
+	REF_DRIFT_K = .15;
+	REF_SEED_MAX = 99;
+	REF_RESET_Y = -30;
+	REF_ALPHA_OFFSET = 20;
+	REF_ALPHA_GAIN = 30;
+	ANCHOR_SIGNS = [
+		{
+			kx: 1,
+			kz: 1
+		},
+		{
+			kx: -1,
+			kz: -1
+		},
+		{
+			kx: 1,
+			kz: -1
+		},
+		{
+			kx: -1,
+			kz: 1
+		}
+	];
+	ANCHOR_PHASE_OFFSETS = [
+		{
+			pa: 0,
+			pb: 2
+		},
+		{
+			pa: 4,
+			pb: 6
+		},
+		{
+			pa: 8,
+			pb: 10
+		},
+		{
+			pa: 12,
+			pb: 14
+		}
+	];
+	debugConfig = {
+		scaleMult: .6,
+		seedMax: REF_SEED_MAX,
+		ghostSeedMax: 60,
+		showRedBg: false,
+		bgAlpha: .3,
+		bgRadiusFactor: 2,
+		fallSpeedMult: 1,
+		respawnDepthMult: 1,
+		alphaOffset: REF_ALPHA_OFFSET,
+		alphaGain: REF_ALPHA_GAIN,
+		floorLimit: Math.abs(REF_RESET_Y)
+	};
+	BILLBOARD_CORNERS = [
+		{
+			x: -1,
+			y: -1
+		},
+		{
+			x: 1,
+			y: -1
+		},
+		{
+			x: 1,
+			y: 1
+		},
+		{
+			x: -1,
+			y: 1
+		}
+	];
+	Level99Bubble = class {
+		constructor(position, textureName, tick, flag1) {
+			this.position = position;
+			this.textureName = textureName || "whitelight.tga";
+			this.tick = tick || 0;
+			this._lastTick = tick || Date.now();
+			this.flag1 = flag1 === 0 || flag1 ? flag1 : 1;
+			const isGhost = this.flag1 === 11 || this.flag1 === 3;
+			this.baseRadius = this.flag1 === 1 ? REF_RADIUS : isGhost ? 3.2 : .8;
+			this.fallSpeed = isGhost ? .6 : REF_SPEED;
+			this.seedMax = isGhost ? debugConfig.ghostSeedMax : debugConfig.seedMax;
+			this.resetY = isGhost ? -debugConfig.ghostSeedMax : REF_RESET_Y;
+			this.driftK = REF_DRIFT_K;
+			this.color = pickColor(this.flag1);
+			this.isGhost = isGhost;
+			this.passCount = this.flag1 === 1 ? 2 : 1;
+			this.columns = [];
+			const numCols = isGhost ? 1 : NUM_COLUMNS;
+			for (let ec = 0; ec < numCols; ec++) {
+				const column = {
+					life: true,
+					anchors: [],
+					phases: /* @__PURE__ */ new Float32Array(16),
+					phaseTargets: /* @__PURE__ */ new Float32Array(16)
+				};
+				for (let p = 0; p < 16; p++) {
+					column.phases[p] = randRange$1(0, 360);
+					column.phaseTargets[p] = randRange$1(0, 360);
+				}
+				for (let a = 0; a < ANCHORS_PER_COL; a++) {
+					const anchor = createAnchor(isGhost, this.seedMax);
+					column.anchors.push(anchor);
+				}
+				this.columns.push(column);
+			}
+			this.quadData = /* @__PURE__ */ new Float32Array(30);
+			this.tmpPoints = [
+				[
+					0,
+					0,
+					0
+				],
+				[
+					0,
+					0,
+					0
+				],
+				[
+					0,
+					0,
+					0
+				],
+				[
+					0,
+					0,
+					0
+				]
+			];
+		}
+		init(gl) {
+			EffectTextureCache.getTexture(gl, `data/texture/effect/${this.textureName}`, (texture) => {
+				this.texture = texture;
+				this.ready = true;
+			});
+		}
+		free(gl) {
+			this.ready = false;
+		}
+		/**
+		* Compute alpha based on height using reference formula:
+		* alpha(y) = clamp(250 + gain*(y + offset), 0, 250)
+		* Full above y=-offset, fades out by y=-(offset + 250/gain)
+		*/
+		computeAlpha(localY) {
+			const offset = debugConfig.alphaOffset;
+			let alpha255 = 250 + debugConfig.alphaGain * (localY + offset);
+			alpha255 = Math.max(0, Math.min(250, alpha255));
+			return alpha255 / 255;
+		}
+		/**
+		* Update all phases in a column (advance toward random targets)
+		*/
+		updatePhases(column, stepScale = 1) {
+			for (let i = 0; i < 16; i++) {
+				const result = advancePhase(column.phases[i], column.phaseTargets[i], stepScale);
+				column.phases[i] = result.angle;
+				column.phaseTargets[i] = result.target;
+			}
+		}
+		/**
+		* Update a single anchor within a column
+		* Reference behavior:
+		* - X,Z jitter: x += kx * sin(phaseA), z += kz * sin(phaseB) when y < 0
+		* - Y drift: y -= v each frame
+		* - Reset when y < resetY: x=z=0, y=rand[0,seedMax], reseed phases
+		*/
+		updateAnchor(column, anchorIndex, stepScale = 1) {
+			const anchor = column.anchors[anchorIndex];
+			const signs = ANCHOR_SIGNS[anchorIndex];
+			const phaseOffsets = ANCHOR_PHASE_OFFSETS[anchorIndex];
+			if (anchor.y < 0) {
+				const phaseA = column.phases[phaseOffsets.pa] * DEG_TO_RAD$1;
+				const phaseB = column.phases[phaseOffsets.pb] * DEG_TO_RAD$1;
+				anchor.x += signs.kx * this.driftK * Math.sin(phaseA) * stepScale;
+				anchor.z += signs.kz * this.driftK * Math.sin(phaseB) * stepScale;
+			}
+			anchor.y -= this.fallSpeed * debugConfig.fallSpeedMult * stepScale;
+			const resetLimit = this.resetY * debugConfig.respawnDepthMult;
+			if (anchor.y < resetLimit) {
+				anchor.x = 0;
+				anchor.z = 0;
+				anchor.y = randRange$1(0, this.seedMax);
+				column.phases[phaseOffsets.pa] = randRange$1(0, 360);
+				column.phaseTargets[phaseOffsets.pa] = randRange$1(0, 360);
+				column.phases[phaseOffsets.pb] = randRange$1(0, 360);
+				column.phaseTargets[phaseOffsets.pb] = randRange$1(0, 360);
+			}
+		}
+		fillQuad(points, quadData) {
+			quadData[0] = points[0][0];
+			quadData[1] = points[0][1];
+			quadData[2] = points[0][2];
+			quadData[3] = 0;
+			quadData[4] = 0;
+			quadData[5] = points[1][0];
+			quadData[6] = points[1][1];
+			quadData[7] = points[1][2];
+			quadData[8] = 1;
+			quadData[9] = 0;
+			quadData[10] = points[2][0];
+			quadData[11] = points[2][1];
+			quadData[12] = points[2][2];
+			quadData[13] = 1;
+			quadData[14] = 1;
+			quadData[15] = points[2][0];
+			quadData[16] = points[2][1];
+			quadData[17] = points[2][2];
+			quadData[18] = 1;
+			quadData[19] = 1;
+			quadData[20] = points[3][0];
+			quadData[21] = points[3][1];
+			quadData[22] = points[3][2];
+			quadData[23] = 0;
+			quadData[24] = 1;
+			quadData[25] = points[0][0];
+			quadData[26] = points[0][1];
+			quadData[27] = points[0][2];
+			quadData[28] = 0;
+			quadData[29] = 0;
+		}
+		render(gl, tick) {
+			if (!this.ready || !this.texture) return;
+			const uniform = _program$25.uniform;
+			const groundZ = Altitude.getCellHeight(this.position[0], this.position[1]);
+			const basePos = [
+				this.position[0] + .5,
+				-groundZ - BASE_LIFT,
+				this.position[1] + .5
+			];
+			const viewPitch = Camera.angle[0];
+			const viewYaw = Camera.angle[1];
+			const beta = (360 - viewPitch + 90) % 360 * DEG_TO_RAD$1;
+			const alpha = (360 - viewYaw) % 360 * DEG_TO_RAD$1;
+			const sinBeta = Math.sin(beta);
+			const cosBeta = Math.cos(beta);
+			const sinAlpha = Math.sin(alpha);
+			const cosAlpha = Math.cos(alpha);
+			gl.bindTexture(gl.TEXTURE_2D, this.texture);
+			if (debugConfig.showRedBg) this.renderBackground(gl, basePos);
+			const radius = this.baseRadius * GAME_TO_WORLD * debugConfig.scaleMult;
+			const RAG_TICK_MS = 25;
+			const dt = Math.min(tick - (this._lastTick || tick), 250);
+			this._lastTick = tick;
+			const stepScale = dt / RAG_TICK_MS;
+			for (let ec = 0; ec < this.columns.length; ec++) {
+				const column = this.columns[ec];
+				if (!column.life) continue;
+				this.updatePhases(column, stepScale);
+				for (let ai = 0; ai < column.anchors.length; ai++) {
+					this.updateAnchor(column, ai, stepScale);
+					const anchor = column.anchors[ai];
+					const anchorWorldX = anchor.x * GAME_TO_WORLD;
+					const anchorWorldY = anchor.y * GAME_TO_WORLD;
+					const anchorWorldZ = anchor.z * GAME_TO_WORLD;
+					for (let k = 0; k < BILLBOARD_CORNERS.length; k++) {
+						const corner = BILLBOARD_CORNERS[k];
+						const localX = corner.x * radius;
+						const localZ = corner.y * radius;
+						const ry = -localZ * sinBeta;
+						let rz = localZ * cosBeta;
+						const rx = localX * cosAlpha + rz * sinAlpha;
+						rz = -localX * sinAlpha + rz * cosAlpha;
+						const finalX = basePos[0] + anchorWorldX + rx;
+						const finalY = basePos[1] + anchorWorldY + ry;
+						const finalZ = basePos[2] + anchorWorldZ + rz;
+						this.tmpPoints[k][0] = finalX;
+						this.tmpPoints[k][1] = finalY;
+						this.tmpPoints[k][2] = finalZ;
+					}
+					if (anchor.y > 0) continue;
+					const alphaValue = this.computeAlpha(anchor.y);
+					if (alphaValue <= 0) continue;
+					this.fillQuad(this.tmpPoints, this.quadData);
+					gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.quadData);
+					const self = this;
+					SpriteRenderer.runWithDepth(true, false, false, function() {
+						for (let pass = 0; pass < self.passCount; pass++) {
+							gl.uniform4f(uniform.uColor, self.color.r, self.color.g, self.color.b, alphaValue);
+							gl.uniform1f(uniform.uZIndex, .01 + ec * .002 + ai * 1e-4 + pass * 5e-5);
+							gl.drawArrays(gl.TRIANGLES, 0, 6);
+						}
+					});
+				}
+			}
+		}
+		renderBackground(gl, basePos) {
+			const uniform = _program$25.uniform;
+			const radius = this.baseRadius * GAME_TO_WORLD * debugConfig.bgRadiusFactor;
+			const height = this.seedMax * GAME_TO_WORLD;
+			function drawQuad(v0, v1, v2, v3) {
+				for (let i = 0; i < 3; i++) {
+					this.tmpPoints[0][i] = v0[i];
+					this.tmpPoints[1][i] = v1[i];
+					this.tmpPoints[2][i] = v2[i];
+					this.tmpPoints[3][i] = v3[i];
+				}
+				this.fillQuad(this.tmpPoints, this.quadData);
+				gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.quadData);
+				gl.uniform1i(uniform.uSolidBg, 1);
+				gl.uniform4f(uniform.uColor, 1, 0, 0, debugConfig.bgAlpha);
+				gl.uniform1f(uniform.uZIndex, 5e-4);
+				SpriteRenderer.runWithDepth(true, true, false, function() {
+					gl.drawArrays(gl.TRIANGLES, 0, 6);
+				});
+			}
+			const x0 = basePos[0] - radius;
+			const x1 = basePos[0] + radius;
+			const z0 = basePos[2] - radius;
+			const z1 = basePos[2] + radius;
+			const y0 = basePos[1];
+			const y1 = basePos[1] + height;
+			drawQuad.call(this, [
+				x0,
+				y0,
+				z0
+			], [
+				x1,
+				y0,
+				z0
+			], [
+				x1,
+				y0,
+				z1
+			], [
+				x0,
+				y0,
+				z1
+			]);
+			drawQuad.call(this, [
+				x0,
+				y1,
+				z0
+			], [
+				x1,
+				y1,
+				z0
+			], [
+				x1,
+				y1,
+				z1
+			], [
+				x0,
+				y1,
+				z1
+			]);
+			drawQuad.call(this, [
+				x0,
+				y0,
+				z0
+			], [
+				x1,
+				y0,
+				z0
+			], [
+				x1,
+				y1,
+				z0
+			], [
+				x0,
+				y1,
+				z0
+			]);
+			drawQuad.call(this, [
+				x1,
+				y0,
+				z0
+			], [
+				x1,
+				y0,
+				z1
+			], [
+				x1,
+				y1,
+				z1
+			], [
+				x1,
+				y1,
+				z0
+			]);
+			drawQuad.call(this, [
+				x1,
+				y0,
+				z1
+			], [
+				x0,
+				y0,
+				z1
+			], [
+				x0,
+				y1,
+				z1
+			], [
+				x1,
+				y1,
+				z1
+			]);
+			drawQuad.call(this, [
+				x0,
+				y0,
+				z1
+			], [
+				x0,
+				y0,
+				z0
+			], [
+				x0,
+				y1,
+				z0
+			], [
+				x0,
+				y1,
+				z1
+			]);
+			gl.uniform1i(uniform.uSolidBg, 0);
+		}
+		static init(gl) {
+			_program$25 = WebGL_default.createShaderProgram(gl, Level99Bubble_default$1, Level99Bubble_default);
+			_buffer$16 = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$16);
+			gl.bufferData(gl.ARRAY_BUFFER, 120, gl.DYNAMIC_DRAW);
+			this.ready = true;
+			this.renderBeforeEntities = true;
+		}
+		static free(gl) {
+			if (_program$25) {
+				gl.deleteProgram(_program$25);
+				_program$25 = null;
+			}
+			if (_buffer$16) {
+				gl.deleteBuffer(_buffer$16);
+				_buffer$16 = null;
+			}
+			this.ready = false;
+		}
+		static beforeRender(gl, modelView, projection, fog) {
+			const uniform = _program$25.uniform;
+			const attribute = _program$25.attribute;
+			gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+			gl.useProgram(_program$25);
+			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
+			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
+			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
+			gl.uniform1f(uniform.uFogNear, fog.near);
+			gl.uniform1f(uniform.uFogFar, fog.far);
+			gl.uniform3fv(uniform.uFogColor, fog.color);
+			gl.activeTexture(gl.TEXTURE0);
+			gl.uniform1i(uniform.uDiffuse, 0);
+			gl.uniform1i(uniform.uSolidBg, 0);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$16);
+			gl.enableVertexAttribArray(attribute.aPosition);
+			gl.enableVertexAttribArray(attribute.aTextureCoord);
+			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
+			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 20, 12);
+		}
+		static afterRender(gl) {
+			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+			gl.disableVertexAttribArray(_program$25.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$25.attribute.aTextureCoord);
+		}
+	};
+}));
 // src/Renderer/Effects/ScreenDirection.js
 /**
 * Project a cell position to screen pixels, y going down.
@@ -254883,7 +255604,7 @@ var init_QuadHorn$1 = __esmMin((() => {
 	QuadHorn_default = "#version 300 es\r\n#pragma vscode_glsllint_stage : frag\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nuniform vec4 uColor;\r\nuniform sampler2D uDiffuse;\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\nout vec4 fragColor;\r\n\r\nvoid main(void) {\r\n    \r\n    vec4 textureSample = texture( uDiffuse,  vTextureCoord.st );\r\n    \r\n    if (textureSample.a == 0.0 ) { discard; }\r\n    if (textureSample.r < 0.01 && textureSample.g < 0.01 && textureSample.b < 0.01) {\r\n        discard;\r\n        }\r\n    \r\n    fragColor = textureSample * uColor;\r\n\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = smoothstep( uFogNear, uFogFar, depth );\r\n        fragColor    = mix( fragColor, vec4( uFogColor, fragColor.w ), fogFactor );\r\n    }\r\n}";
 }));
 // src/Renderer/Effects/QuadHorn.js
-var _program$25, mat4$14, blendMode, vertices, texCoords, rand$1, QuadHorn;
+var _program$24, mat4$14, blendMode, vertices, texCoords, rand$1, QuadHorn;
 var init_QuadHorn = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -255019,8 +255740,8 @@ var init_QuadHorn = __esmMin((() => {
 			this.ready = false;
 		}
 		render(gl, tick) {
-			const uniform = _program$25.uniform;
-			const attribute = _program$25.attribute;
+			const uniform = _program$24.uniform;
+			const attribute = _program$24.attribute;
 			const deltaStart = (tick - this.startTick) / 1e3;
 			const deltaEnd = (tick - this.endTick) / 1e3;
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
@@ -255107,7 +255828,7 @@ var init_QuadHorn = __esmMin((() => {
 			gl.flush();
 		}
 		static init(gl) {
-			_program$25 = WebGL_default.createShaderProgram(gl, QuadHorn_default$1, QuadHorn_default);
+			_program$24 = WebGL_default.createShaderProgram(gl, QuadHorn_default$1, QuadHorn_default);
 			blendMode[1] = gl.ZERO;
 			blendMode[2] = gl.ONE;
 			blendMode[3] = gl.SRC_COLOR;
@@ -255127,16 +255848,16 @@ var init_QuadHorn = __esmMin((() => {
 			this.renderBeforeEntities = true;
 		}
 		static free(gl) {
-			if (_program$25) {
-				gl.deleteProgram(_program$25);
-				_program$25 = null;
+			if (_program$24) {
+				gl.deleteProgram(_program$24);
+				_program$24 = null;
 			}
 			if (this.buffer) gl.deleteBuffer(this.buffer);
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$25.uniform;
-			gl.useProgram(_program$25);
+			const uniform = _program$24.uniform;
+			gl.useProgram(_program$24);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -255147,9 +255868,9 @@ var init_QuadHorn = __esmMin((() => {
 			gl.uniform1i(uniform.uDiffuse, 0);
 		}
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$25.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$25.attribute.aTextureCoord);
-			gl.disableVertexAttribArray(_program$25.attribute.aColor);
+			gl.disableVertexAttribArray(_program$24.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$24.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$24.attribute.aColor);
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 		}
 	};
@@ -255359,7 +256080,7 @@ function setVertex(index, x, y, z, u, v) {
 	_vertices[offset + 3] = u;
 	_vertices[offset + 4] = v;
 }
-var mat4$13, _matrix$3, UNIT, LAYER_COUNT, SEGMENT_COUNT, TEXTURE_COUNT, SEGMENT_HEIGHT, EFFECT_TICK_MS, OPACITY, PARTICLE_TEXTURE, PARTICLE_CYCLE_MS, PARTICLE_SIZE, PARTICLE_COLOR, PARTICLE_FLOATS, PARTICLE_CORNERS, _program$24, _particleProgram, _textureCache, _vertices, WaterfallEffect;
+var mat4$13, _matrix$3, UNIT, LAYER_COUNT, SEGMENT_COUNT, TEXTURE_COUNT, SEGMENT_HEIGHT, EFFECT_TICK_MS, OPACITY, PARTICLE_TEXTURE, PARTICLE_CYCLE_MS, PARTICLE_SIZE, PARTICLE_COLOR, PARTICLE_FLOATS, PARTICLE_CORNERS, _program$23, _particleProgram, _textureCache, _vertices, WaterfallEffect;
 var init_WaterfallEffect = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -255432,8 +256153,8 @@ var init_WaterfallEffect = __esmMin((() => {
 			this.textureCache = loadTextures(gl, this.textureSet, this);
 		}
 		render(gl, tick) {
-			const uniform = _program$24.uniform;
-			const attribute = _program$24.attribute;
+			const uniform = _program$23.uniform;
+			const attribute = _program$23.attribute;
 			mat4$13.identity(_matrix$3);
 			mat4$13.translate(_matrix$3, _matrix$3, [
 				this.position[0] + .5,
@@ -255504,9 +256225,9 @@ var init_WaterfallEffect = __esmMin((() => {
 			gl.disableVertexAttribArray(attribute.aCorner);
 			gl.disableVertexAttribArray(attribute.aSeed);
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-			gl.useProgram(_program$24);
-			gl.enableVertexAttribArray(_program$24.attribute.aPosition);
-			gl.enableVertexAttribArray(_program$24.attribute.aTextureCoord);
+			gl.useProgram(_program$23);
+			gl.enableVertexAttribArray(_program$23.attribute.aPosition);
+			gl.enableVertexAttribArray(_program$23.attribute.aTextureCoord);
 		}
 		/**
 		* Free WebGL resources
@@ -255551,9 +256272,9 @@ var init_WaterfallEffect = __esmMin((() => {
 			gl.uniform1f(_particleProgram.uniform.uFogFar, fog.far);
 			gl.uniform1i(_particleProgram.uniform.uTexture, 0);
 			gl.uniform3fv(_particleProgram.uniform.uColor, PARTICLE_COLOR);
-			const uniform = _program$24.uniform;
-			const attribute = _program$24.attribute;
-			gl.useProgram(_program$24);
+			const uniform = _program$23.uniform;
+			const attribute = _program$23.attribute;
+			gl.useProgram(_program$23);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fogUse);
@@ -255576,8 +256297,8 @@ var init_WaterfallEffect = __esmMin((() => {
 		*/
 		static afterRender(gl) {
 			gl.depthMask(true);
-			gl.disableVertexAttribArray(_program$24.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$24.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$23.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$23.attribute.aTextureCoord);
 		}
 		/**
 		* Initialize the effect type
@@ -255585,7 +256306,7 @@ var init_WaterfallEffect = __esmMin((() => {
 		* @param {WebGLRenderingContext} gl
 		*/
 		static init(gl) {
-			_program$24 = WebGL_default.createShaderProgram(gl, WaterfallEffect_default$1, WaterfallEffect_default);
+			_program$23 = WebGL_default.createShaderProgram(gl, WaterfallEffect_default$1, WaterfallEffect_default);
 			_particleProgram = WebGL_default.createShaderProgram(gl, WaterfallParticle_default$1, WaterfallParticle_default);
 			this.ready = true;
 		}
@@ -255603,9 +256324,9 @@ var init_WaterfallEffect = __esmMin((() => {
 				cache.waiters.clear();
 			});
 			_textureCache.clear();
-			if (_program$24) gl.deleteProgram(_program$24);
+			if (_program$23) gl.deleteProgram(_program$23);
 			if (_particleProgram) gl.deleteProgram(_particleProgram);
-			_program$24 = null;
+			_program$23 = null;
 			_particleProgram = null;
 			this.ready = false;
 			this.needInit = true;
@@ -255615,6 +256336,28 @@ var init_WaterfallEffect = __esmMin((() => {
 	WaterfallEffect.needInit = true;
 }));
 // src/Renderer/EffectManager.js
+function prewarm(gl) {
+	if (!gl || gl.isContextLost && gl.isContextLost()) return;
+	const ctors = [
+		StrEffect,
+		TwoDEffect,
+		ThreeDEffect,
+		Cylinder,
+		EffectPrim,
+		Level99Bubble,
+		RsmEffect,
+		QuadHorn,
+		Trail
+	];
+	for (let i = 0; i < ctors.length; ++i) {
+		const ctor = ctors[i];
+		if (!ctor.ready && typeof ctor.init === "function") {
+			ctor.init(gl);
+			ctor.needInit = false;
+			_initializedCtors.add(ctor);
+		}
+	}
+}
 /**
 * Create a new EF_Init_Par object and attach existing call params
 */
@@ -255771,7 +256514,10 @@ function clean(name, AID, effectID) {
 		i--;
 		count--;
 	}
-	if (!count) delete _list$3[name];
+	if (!count) {
+		delete _list$3[name];
+		_keysDirty = true;
+	}
 }
 function cleanRepeat(name, AID, effectID) {
 	const effectIdList = Array.isArray(effectID) ? effectID : [effectID];
@@ -255790,7 +256536,7 @@ function resetConstructor(ctor, gl, reinit) {
 	}
 	_initializedCtors.delete(ctor);
 }
-var _gl, _list$3, _initializedCtors, _uniqueId, targetableUnits, traps, EffectManager;
+var _gl, _list$3, _keys, _keysDirty, _center, _initializedCtors, _uniqueId, targetableUnits, traps, EffectManager;
 var init_EffectManager = __esmMin((() => {
 	init_EffectTable();
 	init_SkillEffect();
@@ -255811,6 +256557,7 @@ var init_EffectManager = __esmMin((() => {
 	init_RsmEffect();
 	init_TwoDEffect();
 	init_ThreeDEffect();
+	init_Level99Bubble();
 	init_Entity$1();
 	init_EntityManager();
 	init_ScreenDirection();
@@ -255826,6 +256573,9 @@ var init_EffectManager = __esmMin((() => {
 	init_SessionStorage();
 	init_Graphics();
 	_list$3 = {};
+	_keys = [];
+	_keysDirty = true;
+	_center = /* @__PURE__ */ new Float32Array(3);
 	_initializedCtors = /* @__PURE__ */ new Set();
 	_uniqueId = 1;
 	targetableUnits = [SkillUnitConst_default.UNT_ICEWALL, SkillUnitConst_default.UNT_REVERBERATION];
@@ -255857,6 +256607,7 @@ var init_EffectManager = __esmMin((() => {
 		*/
 		static init(gl) {
 			_gl = gl;
+			prewarm(gl);
 			if (Configs.get("development")) ProcessCommand_default.add("d_effectmanager", "Print EffectManager list to console.", function() {
 				EffectManager.debug();
 			}, ["d_em"], true);
@@ -255872,7 +256623,8 @@ var init_EffectManager = __esmMin((() => {
 			const name = effect.constructor.name || effect.constructor._uid || (effect.constructor._uid = _uniqueId++);
 			if (!(name in _list$3)) {
 				_list$3[name] = [];
-				if (effect.constructor.init) effect.constructor.needInit = true;
+				_keysDirty = true;
+				if (effect.constructor.init && !effect.constructor.ready) effect.constructor.needInit = true;
 			}
 			if (effect.init) effect.needInit = true;
 			effect._Params = Params;
@@ -255903,12 +256655,14 @@ var init_EffectManager = __esmMin((() => {
 				});
 				if (constructor) resetConstructor(constructor, gl, false);
 				delete _list$3[key];
+				_keysDirty = true;
 			});
 			Array.from(_initializedCtors).forEach((ctor) => {
 				resetConstructor(ctor, gl, false);
 			});
 			_initializedCtors.clear();
 			EffectTextureCache.clear(gl);
+			prewarm(gl);
 		}
 		/**
 		* Reset GPU resources after WebGL context loss/restoration without dropping live effects
@@ -255921,6 +256675,7 @@ var init_EffectManager = __esmMin((() => {
 				const list = _list$3[key];
 				if (!list.length) {
 					delete _list$3[key];
+					_keysDirty = true;
 					return;
 				}
 				const constructor = list[0].constructor;
@@ -255939,6 +256694,7 @@ var init_EffectManager = __esmMin((() => {
 			});
 			_initializedCtors.clear();
 			EffectTextureCache.clear(gl);
+			prewarm(gl);
 		}
 		/**
 		* Renderering all effects
@@ -255953,21 +256709,27 @@ var init_EffectManager = __esmMin((() => {
 		* @param {boolean} render before entities ?
 		*/
 		static render(gl, modelView, projection, fog, tick, renderBeforeEntities) {
-			const keys = Object.keys(_list$3);
+			if (_keysDirty) {
+				_keys = Object.keys(_list$3);
+				_keysDirty = false;
+			}
+			const keys = _keys;
 			const count = keys.length;
 			let i, j, size, list, constructor;
-			let center = [
-				0,
-				0,
-				0
-			];
+			let center = _center;
 			if (SessionStorage_default.Entity && SessionStorage_default.Entity.position) center = SessionStorage_default.Entity.position;
+			else {
+				_center[0] = 0;
+				_center[1] = 0;
+				_center[2] = 0;
+			}
 			const area_size = GraphicsSettings.performanceMode ? GraphicsSettings.viewArea : 20;
 			const cullDistanceSq = area_size * area_size;
 			for (i = 0; i < count; ++i) {
 				list = _list$3[keys[i]];
 				if (!list.length) {
 					delete _list$3[keys[i]];
+					_keysDirty = true;
 					continue;
 				}
 				constructor = list[0].constructor;
@@ -256014,7 +256776,10 @@ var init_EffectManager = __esmMin((() => {
 						}
 					}
 					constructor.afterRender(gl);
-					if (size === 0) delete _list$3[keys[i]];
+					if (size === 0) {
+						delete _list$3[keys[i]];
+						_keysDirty = true;
+					}
 				}
 			}
 		}
@@ -256647,7 +257412,10 @@ var init_EffectManager = __esmMin((() => {
 						list.splice(i, 1);
 					}
 				}
-				if (!list.length) delete _list$3[name];
+				if (!list.length) {
+					delete _list$3[name];
+					_keysDirty = true;
+				}
 			});
 		}
 		/**
@@ -257304,7 +258072,7 @@ var init_Blind$1 = __esmMin((() => {
 	Blind_default = "#version 300 es\r\nprecision mediump float;\r\n\r\nuniform sampler2D uTexture;\r\nuniform float uFocusRadius;\r\nuniform float uFocusFalloff;\r\nuniform vec2 uAspectRatio;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec2 uv = (vUv - 0.5) * uAspectRatio;  \r\n	float dist = length(uv); \r\n	vec3 original = texture(uTexture, vUv).rgb;\r\n	float effectMask = smoothstep(uFocusRadius, uFocusRadius + uFocusFalloff, dist);\r\n\r\n	if (effectMask <= 0.01) {\r\n		fragColor = texture(uTexture, vUv);\r\n		return;\r\n	}\r\n	vec3 finalColor = mix(original, vec3(0.0), effectMask);  \r\n	fragColor = vec4(finalColor, 1.0);\r\n}";
 }));
 // src/Renderer/Effects/Shaders/Blind.js
-var _program$23, _buffer$16, _active, Blind;
+var _program$22, _buffer$15, _active, Blind;
 var init_Blind = __esmMin((() => {
 	init_WebGL();
 	init_Camera();
@@ -257320,31 +258088,31 @@ var init_Blind = __esmMin((() => {
 		* @param {WebGLFramebuffer} outputFbo - Target buffer
 		*/
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$16 || !_program$23 || !Blind.isActive()) return;
+			if (!_buffer$15 || !_program$22 || !Blind.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$23);
+			gl.useProgram(_program$22);
 			const baseRadius = .2;
 			const baseFalloff = .5;
 			const zoom = Camera.zoomFinal;
 			const focusRadius = baseRadius + (63 - zoom) / 1e3;
 			const focusFalloff = baseFalloff + (63 - zoom) / 1e3;
-			gl.uniform1f(_program$23.uniform.uFocusRadius, focusRadius);
-			gl.uniform1f(_program$23.uniform.uFocusFalloff, focusFalloff);
-			gl.uniform2f(_program$23.uniform.uAspectRatio, gl.canvas.width / gl.canvas.height, 1);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$16);
-			const posLoc = _program$23.attribute.aPosition;
+			gl.uniform1f(_program$22.uniform.uFocusRadius, focusRadius);
+			gl.uniform1f(_program$22.uniform.uFocusFalloff, focusFalloff);
+			gl.uniform2f(_program$22.uniform.uAspectRatio, gl.canvas.width / gl.canvas.height, 1);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$15);
+			const posLoc = _program$22.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
-			gl.uniform1i(_program$23.uniform.uTexture, 0);
+			gl.uniform1i(_program$22.uniform.uTexture, 0);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 			PostProcess.afterRenderPass(gl);
 		}
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$23 = WebGL_default.createShaderProgram(gl, Common_default, Blind_default);
+				_program$22 = WebGL_default.createShaderProgram(gl, Common_default, Blind_default);
 			} catch (e) {
 				console.error("Error compiling Blind shader.", e);
 				return;
@@ -257363,8 +258131,8 @@ var init_Blind = __esmMin((() => {
 				1,
 				1
 			]);
-			_buffer$16 = gl.createBuffer();
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$16);
+			_buffer$15 = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$15);
 			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
 		}
 		static isActive() {
@@ -257374,11 +258142,11 @@ var init_Blind = __esmMin((() => {
 			_active = bool;
 		}
 		static program() {
-			return _program$23;
+			return _program$22;
 		}
 		static clean(gl) {
-			if (_buffer$16) gl.deleteBuffer(_buffer$16);
-			_program$23 = _buffer$16 = null;
+			if (_buffer$15) gl.deleteBuffer(_buffer$15);
+			_program$22 = _buffer$15 = null;
 		}
 	};
 }));
@@ -257702,7 +258470,21 @@ var init_Sky = __esmMin((() => {
 	};
 }));
 // src/Renderer/Effects/Damage.js
-var EndureSound, dpr$1, procCanvas$1, procCtx$1, _skin, _damageSkins, _loadedSkinsData, _enableSuffix, _msgNames, _list$1, _rgbaFrame, prevCombo, Damage;
+function acquireDamage() {
+	return _pool.length > 0 ? _pool.pop() : new Damage();
+}
+function releaseDamage(obj) {
+	obj.entity = null;
+	obj.texture = null;
+	obj.soundFile = null;
+	obj.hasOffset = false;
+	obj.isDisposable = false;
+	if (_pool.length < MAX_POOL) _pool.push(obj);
+}
+function renderDamageSprite() {
+	SpriteRenderer.render();
+}
+var EndureSound, dpr$1, procCanvas$1, procCtx$1, _skin, _damageSkins, _loadedSkinsData, _enableSuffix, _msgNames, _list$1, _pool, MAX_POOL, _rgbaFrame, prevCombo, Damage;
 var init_Damage = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -257757,6 +258539,8 @@ var init_Damage = __esmMin((() => {
 		5: "lucky"
 	};
 	_list$1 = [];
+	_pool = [];
+	MAX_POOL = 256;
 	_rgbaFrame = { type: 1 };
 	prevCombo = [];
 	Damage = class Damage {
@@ -257769,6 +258553,10 @@ var init_Damage = __esmMin((() => {
 			this.texture = null;
 			this.width = 0;
 			this.height = 0;
+			this.offset = /* @__PURE__ */ new Float32Array(2);
+			this.hasOffset = false;
+			this.soundFile = null;
+			this.isDisposable = false;
 		}
 		/**
 		* Convert sprite to image Data
@@ -257901,15 +258689,15 @@ var init_Damage = __esmMin((() => {
 			let width = 0;
 			let height = 0;
 			const gl = Renderer.gl;
-			const obj = new Damage();
+			const obj = acquireDamage();
 			obj.type = type || (damage ? Damage.TYPE.DAMAGE : Damage.TYPE.MISS);
 			if (entity.objecttype === entity.constructor.TYPE_PC) obj.type |= Damage.TYPE.ENEMY;
-			obj.color = [
-				1,
-				1,
-				1,
-				1
-			];
+			obj.color[0] = 1;
+			obj.color[1] = 1;
+			obj.color[2] = 1;
+			obj.color[3] = 1;
+			obj.hasOffset = false;
+			obj.soundFile = null;
 			obj.delay = 1500;
 			obj.startTick = tick;
 			obj.entity = entity;
@@ -257934,21 +258722,22 @@ var init_Damage = __esmMin((() => {
 				obj.color[0] = .9;
 				obj.color[1] = .9;
 				obj.color[2] = .15;
-				const bgObj = new Damage();
+				const bgObj = acquireDamage();
 				bgObj.type = Damage.TYPE.CRIT;
-				bgObj.color = [
-					.66,
-					.66,
-					.66,
-					1
-				];
+				bgObj.color[0] = .66;
+				bgObj.color[1] = .66;
+				bgObj.color[2] = .66;
+				bgObj.color[3] = 1;
 				bgObj.delay = 1500;
 				bgObj.startTick = tick;
 				bgObj.entity = entity;
 				bgObj.texture = msgData.critbg.texture;
 				bgObj.width = msgData.critbg.canvas.width * .6;
 				bgObj.height = msgData.critbg.canvas.height * .6;
-				bgObj.offset = [0, -6];
+				bgObj.offset[0] = 0;
+				bgObj.offset[1] = -6;
+				bgObj.hasOffset = true;
+				bgObj.soundFile = null;
 				bgObj.isDisposable = false;
 				_list$1.push(bgObj);
 				const EF_Init_Par = {
@@ -257962,21 +258751,22 @@ var init_Damage = __esmMin((() => {
 				obj.color[0] = 1;
 				obj.color[1] = 1;
 				obj.color[2] = 1;
-				const bgObj = new Damage();
+				const bgObj = acquireDamage();
 				bgObj.type = obj.type;
-				bgObj.color = [
-					.66,
-					.66,
-					.66,
-					1
-				];
+				bgObj.color[0] = .66;
+				bgObj.color[1] = .66;
+				bgObj.color[2] = .66;
+				bgObj.color[3] = 1;
 				bgObj.delay = 1500;
 				bgObj.startTick = tick;
 				bgObj.entity = entity;
 				bgObj.texture = msgBlueData.critbg.texture;
 				bgObj.width = msgBlueData.critbg.canvas.width * .6;
 				bgObj.height = msgBlueData.critbg.canvas.height * .6;
-				bgObj.offset = [0, -6];
+				bgObj.offset[0] = 0;
+				bgObj.offset[1] = -6;
+				bgObj.hasOffset = true;
+				bgObj.soundFile = null;
 				bgObj.isDisposable = false;
 				_list$1.push(bgObj);
 			} else {
@@ -257991,7 +258781,7 @@ var init_Damage = __esmMin((() => {
 					obj.height = msgData.miss.canvas.height;
 					obj.isDisposable = false;
 					_list$1.push(obj);
-				}
+				} else releaseDamage(obj);
 				return;
 			}
 			for (i = 0, count = numbers.length; i < count; ++i) {
@@ -258066,6 +258856,7 @@ var init_Damage = __esmMin((() => {
 				if (damage.startTick > tick) continue;
 				if (damage.startTick + damage.delay < tick) {
 					if (damage.isDisposable) gl.deleteTexture(damage.texture);
+					releaseDamage(damage);
 					_list$1.splice(i, 1);
 					count--;
 					i--;
@@ -258132,7 +258923,7 @@ var init_Damage = __esmMin((() => {
 					SpriteRenderer.size[1] *= skinData.Scale[1];
 				}
 				damage.color[3] = 1 - perc;
-				if (damage.offset) {
+				if (damage.hasOffset) {
 					SpriteRenderer.offset[0] = damage.offset[0];
 					SpriteRenderer.offset[1] = damage.offset[1];
 				} else {
@@ -258142,9 +258933,7 @@ var init_Damage = __esmMin((() => {
 				SpriteRenderer.depth = i;
 				SpriteRenderer.color.set(damage.color);
 				SpriteRenderer.image.texture = damage.texture;
-				SpriteRenderer.runWithDepth(false, false, true, () => {
-					SpriteRenderer.render();
-				});
+				SpriteRenderer.runWithDepth(false, false, true, renderDamageSprite);
 			}
 			SpriteRenderer.unbind(gl);
 		}
@@ -259513,7 +260302,7 @@ var init_BloomUpsampling = __esmMin((() => {
 	BloomUpsampling_default = "#version 300 es\r\nprecision mediump float;\r\nuniform sampler2D uSceneTexture;\r\nuniform sampler2D uBloomTexture;\r\nuniform float uBloomIntensity;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec3 original = texture(uSceneTexture, vUv).rgb; \r\n	// Hardware handles bilinear upsampling here\r\n	vec3 bloom = texture(uBloomTexture, vUv).rgb;\r\n	fragColor = vec4(original + (bloom * uBloomIntensity), 1.0);\r\n}";
 }));
 // src/Renderer/Effects/Shaders/Bloom.js
-var _programs, _buffer$15, _internalFbo, _downsampleFactor, _downsampleFactorPerformance, Bloom;
+var _programs, _buffer$14, _internalFbo, _downsampleFactor, _downsampleFactorPerformance, Bloom;
 var init_Bloom = __esmMin((() => {
 	init_Graphics();
 	init_WebGL();
@@ -259532,7 +260321,7 @@ var init_Bloom = __esmMin((() => {
 		* @param {WebGLFramebuffer} outputFbo - Destination (Screen or next effect)
 		*/
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$15 || !_programs.prefilter || !Bloom.isActive()) return;
+			if (!_buffer$14 || !_programs.prefilter || !Bloom.isActive()) return;
 			const scale = GraphicsSettings.performanceMode ? .75 : 1;
 			const scaledWidth = Math.floor(gl.canvas.width * scale);
 			const scaledHeight = Math.floor(gl.canvas.height * scale);
@@ -259547,7 +260336,7 @@ var init_Bloom = __esmMin((() => {
 			gl.uniform1f(_programs.prefilter.uniform.uBloomSoftKnee, .45);
 			const boxsampleFactor = 4;
 			gl.uniform2f(_programs.prefilter.uniform.uTexelSize, 1 / _internalFbo.width * boxsampleFactor, 1 / _internalFbo.height * boxsampleFactor);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$15);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$14);
 			let posLoc = _programs.prefilter.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
@@ -259600,8 +260389,8 @@ var init_Bloom = __esmMin((() => {
 				1,
 				1
 			]);
-			_buffer$15 = gl.createBuffer();
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$15);
+			_buffer$14 = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$14);
 			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
 			this.recreateFbo(gl, gl.canvas.width, gl.canvas.height);
 		}
@@ -259622,8 +260411,8 @@ var init_Bloom = __esmMin((() => {
 		/** Clears memory references */
 		static clean(gl) {
 			_programs = {};
-			if (_buffer$15) gl.deleteBuffer(_buffer$15);
-			_buffer$15 = null;
+			if (_buffer$14) gl.deleteBuffer(_buffer$14);
+			_buffer$14 = null;
 			if (_internalFbo) {
 				if (gl.isTexture(_internalFbo.texture)) gl.deleteTexture(_internalFbo.texture);
 				if (gl.isRenderbuffer(_internalFbo.rbo)) gl.deleteRenderbuffer(_internalFbo.rbo);
@@ -259639,7 +260428,7 @@ var init_GaussianBlur$1 = __esmMin((() => {
 	GaussianBlur_default = "#version 300 es\r\nprecision mediump float;\r\n\r\nuniform sampler2D uTexture;\r\nuniform float uFocusRadius;\r\nuniform float uFocusFalloff;\r\nuniform vec2 uTexelSize;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvec3 spdReduce4(vec3 c0, vec3 c1, vec3 c2, vec3 c3) {\r\n	return (c0 + c1 + c2 + c3) * 0.25;\r\n}\r\n\r\nvec3 load_and_reduce(sampler2D tex, vec2 uv, vec2 texelSize, float intensity) {  \r\n	vec2 offset = texelSize * (intensity * 0.5); \r\n	  \r\n	vec3 c0 = texture(tex, uv + vec2(-offset.x, -offset.y)).rgb;  \r\n	vec3 c1 = texture(tex, uv + vec2(offset.x, -offset.y)).rgb;  \r\n	vec3 c2 = texture(tex, uv + vec2(-offset.x, offset.y)).rgb;  \r\n	vec3 c3 = texture(tex, uv + vec2(offset.x, offset.y)).rgb;  \r\n	  \r\n	return spdReduce4(c0, c1, c2, c3);\r\n}  \r\n\r\nvoid main() {\r\n	float dist = distance(vUv, vec2(0.5));\r\n	vec3 original = texture(uTexture, vUv).rgb;\r\n	float effectMask = smoothstep(uFocusRadius, uFocusRadius + uFocusFalloff, dist);\r\n\r\n	if (effectMask <= 0.01) {\r\n		fragColor = texture(uTexture, vUv);\r\n		return;\r\n	}\r\n\r\n	vec3 blurred = load_and_reduce(uTexture, vUv, uTexelSize, effectMask);\r\n	fragColor = vec4(mix(original, blurred, effectMask), 1.0);\r\n}";
 }));
 // src/Renderer/Effects/Shaders/GaussianBlur.js
-var _program$22, _buffer$14, GaussianBlur;
+var _program$21, _buffer$13, GaussianBlur;
 var init_GaussianBlur = __esmMin((() => {
 	init_Graphics();
 	init_WebGL();
@@ -259654,84 +260443,15 @@ var init_GaussianBlur = __esmMin((() => {
 		* @param {WebGLFramebuffer} outputFbo - Target buffer
 		*/
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$14 || !_program$22 || !GaussianBlur.isActive()) return;
-			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$22);
-			const focusRadius = GraphicsSettings.blurArea / 100;
-			const focusFalloff = .5;
-			gl.uniform1f(_program$22.uniform.uFocusRadius, focusRadius);
-			gl.uniform1f(_program$22.uniform.uFocusFalloff, focusFalloff);
-			const boxsampleFactor = GraphicsSettings.blurIntensity;
-			gl.uniform2f(_program$22.uniform.uTexelSize, 1 / gl.canvas.width * boxsampleFactor, 1 / gl.canvas.height * boxsampleFactor);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$14);
-			const posLoc = _program$22.attribute.aPosition;
-			gl.enableVertexAttribArray(posLoc);
-			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
-			gl.activeTexture(gl.TEXTURE0);
-			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
-			gl.uniform1i(_program$22.uniform.uTexture, 0);
-			gl.drawArrays(gl.TRIANGLES, 0, 6);
-			PostProcess.afterRenderPass(gl);
-		}
-		static init(gl) {
-			if (!gl) return;
-			try {
-				_program$22 = WebGL_default.createShaderProgram(gl, Common_default, GaussianBlur_default);
-			} catch (e) {
-				console.error("Error compiling Lens Blur shader.", e);
-				return;
-			}
-			const quadVertices = new Float32Array([
-				-1,
-				-1,
-				1,
-				-1,
-				-1,
-				1,
-				-1,
-				1,
-				1,
-				-1,
-				1,
-				1
-			]);
-			_buffer$14 = gl.createBuffer();
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$14);
-			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
-		}
-		static isActive() {
-			return GraphicsSettings.blur;
-		}
-		static program() {
-			return _program$22;
-		}
-		static clean(gl) {
-			if (_buffer$14) gl.deleteBuffer(_buffer$14);
-			_program$22 = _buffer$14 = null;
-		}
-	};
-}));
-// src/Renderer/Effects/Shaders/GLSL/CAS.fs?raw
-var CAS_default;
-var init_CAS$1 = __esmMin((() => {
-	CAS_default = "#version 300 es \r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uContrast;  \r\nuniform float uSharpening;  \r\nuniform vec2 uTexelSize;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nvoid main() {  \r\n    // Sampling 3x3  \r\n    //  a b c  \r\n    //  d(e)f  \r\n    //  g h i  \r\n      \r\n    vec3 a = texture(uTexture, vUv + vec2(-uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 b = texture(uTexture, vUv + vec2(0.0, -uTexelSize.y)).rgb;  \r\n    vec3 c = texture(uTexture, vUv + vec2(uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 d = texture(uTexture, vUv + vec2(-uTexelSize.x, 0.0)).rgb;  \r\n    vec3 e = texture(uTexture, vUv).rgb;  \r\n    vec3 f = texture(uTexture, vUv + vec2(uTexelSize.x, 0.0)).rgb;  \r\n    vec3 g = texture(uTexture, vUv + vec2(-uTexelSize.x, uTexelSize.y)).rgb;  \r\n    vec3 h = texture(uTexture, vUv + vec2(0.0, uTexelSize.y)).rgb;  \r\n    vec3 i = texture(uTexture, vUv + vec2(uTexelSize.x, uTexelSize.y)).rgb;  \r\n\r\n    // Soft min e max \r\n    vec3 mnRGB = min(min(min(d, e), min(f, b)), h);  \r\n    vec3 mnRGB2 = min(mnRGB, min(min(a, c), min(g, i)));  \r\n    mnRGB += mnRGB2;  \r\n\r\n    vec3 mxRGB = max(max(max(d, e), max(f, b)), h);  \r\n    vec3 mxRGB2 = max(mxRGB, max(max(a, c), max(g, i)));  \r\n    mxRGB += mxRGB2;  \r\n\r\n    vec3 rcpMRGB = 1.0 / mxRGB;  \r\n    vec3 ampRGB = clamp(min(mnRGB, 2.0 - mxRGB) * rcpMRGB, 0.0, 1.0);  \r\n\r\n    ampRGB = inversesqrt(ampRGB);  \r\n\r\n    float peak = -3.0 * uContrast + 8.0;  \r\n    vec3 wRGB = -1.0 / (ampRGB * peak);  \r\n    vec3 rcpWeightRGB = 1.0 / (4.0 * wRGB + 1.0);  \r\n\r\n    // Cross Filter \r\n    //  0 w 0  \r\n    //  w 1 w  \r\n    //  0 w 0  \r\n    vec3 window = (b + d) + (f + h);  \r\n    vec3 outColor = clamp((window * wRGB + e) * rcpWeightRGB, 0.0, 1.0);  \r\n\r\n    // Blend \r\n    fragColor = vec4(mix(e, outColor, uSharpening), 1.0);  \r\n}";
-}));
-// src/Renderer/Effects/Shaders/CAS.js
-var _program$21, _buffer$13, CAS;
-var init_CAS = __esmMin((() => {
-	init_Graphics();
-	init_WebGL();
-	init_PostProcess();
-	init_Common();
-	init_CAS$1();
-	CAS = class CAS {
-		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$13 || !_program$21 || !CAS.isActive()) return;
+			if (!_buffer$13 || !_program$21 || !GaussianBlur.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
 			gl.useProgram(_program$21);
-			gl.uniform1f(_program$21.uniform.uContrast, GraphicsSettings.casContrast || 0);
-			gl.uniform1f(_program$21.uniform.uSharpening, GraphicsSettings.casSharpening || 1);
-			gl.uniform2f(_program$21.uniform.uTexelSize, 1 / gl.canvas.width, 1 / gl.canvas.height);
+			const focusRadius = GraphicsSettings.blurArea / 100;
+			const focusFalloff = .5;
+			gl.uniform1f(_program$21.uniform.uFocusRadius, focusRadius);
+			gl.uniform1f(_program$21.uniform.uFocusFalloff, focusFalloff);
+			const boxsampleFactor = GraphicsSettings.blurIntensity;
+			gl.uniform2f(_program$21.uniform.uTexelSize, 1 / gl.canvas.width * boxsampleFactor, 1 / gl.canvas.height * boxsampleFactor);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$13);
 			const posLoc = _program$21.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
@@ -259745,9 +260465,9 @@ var init_CAS = __esmMin((() => {
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$21 = WebGL_default.createShaderProgram(gl, Common_default, CAS_default);
+				_program$21 = WebGL_default.createShaderProgram(gl, Common_default, GaussianBlur_default);
 			} catch (e) {
-				console.error("Error compiling CAS shader.", e);
+				console.error("Error compiling Lens Blur shader.", e);
 				return;
 			}
 			const quadVertices = new Float32Array([
@@ -259769,7 +260489,7 @@ var init_CAS = __esmMin((() => {
 			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
 		}
 		static isActive() {
-			return GraphicsSettings.casEnabled;
+			return GraphicsSettings.blur;
 		}
 		static program() {
 			return _program$21;
@@ -259780,27 +260500,26 @@ var init_CAS = __esmMin((() => {
 		}
 	};
 }));
-// src/Renderer/Effects/Shaders/GLSL/FXAA.fs?raw
-var FXAA_default;
-var init_FXAA$1 = __esmMin((() => {
-	FXAA_default = "#version 300 es\r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uSubpix;  \r\nuniform float uEdgeThreshold;  \r\nuniform float uEdgeThresholdMin;  \r\nuniform vec2 uTexelSize;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nfloat luminance(vec3 rgb) {  \r\n    return dot(rgb, vec3(0.299, 0.587, 0.114));  \r\n}  \r\n\r\nvoid main() {  \r\n    vec3 rgbM = texture(uTexture, vUv).rgb;  \r\n      \r\n    vec3 rgbNW = texture(uTexture, vUv + vec2(-uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 rgbNE = texture(uTexture, vUv + vec2(uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 rgbSW = texture(uTexture, vUv + vec2(-uTexelSize.x, uTexelSize.y)).rgb;  \r\n    vec3 rgbSE = texture(uTexture, vUv + vec2(uTexelSize.x, uTexelSize.y)).rgb;  \r\n\r\n    float lumaM = luminance(rgbM);  \r\n    float lumaNW = luminance(rgbNW);  \r\n    float lumaNE = luminance(rgbNE);  \r\n    float lumaSW = luminance(rgbSW);  \r\n    float lumaSE = luminance(rgbSE);  \r\n\r\n    float lumaMin = min(lumaM, min(min(lumaNW, lumaNE), min(lumaSW, lumaSE)));  \r\n    float lumaMax = max(lumaM, max(max(lumaNW, lumaNE), max(lumaSW, lumaSE)));  \r\n\r\n    float lumaRange = lumaMax - lumaMin;  \r\n    if(lumaRange < max(uEdgeThresholdMin, lumaMax * uEdgeThreshold)) {  \r\n        fragColor = vec4(rgbM, 1.0);  \r\n        return;  \r\n    }  \r\n\r\n    vec2 dir;  \r\n    dir.x = -((lumaNW + lumaNE) - (lumaSW + lumaSE));  \r\n    dir.y = ((lumaNW + lumaSW) - (lumaNE + lumaSE));  \r\n\r\n    float dirReduce = max((lumaNW + lumaNE + lumaSW + lumaSE) * 0.03125, 0.0078125);  \r\n    float rcpDirMin = 1.0 / (min(abs(dir.x), abs(dir.y)) + dirReduce);  \r\n    dir = min(vec2(8.0), max(vec2(-8.0), dir * rcpDirMin)) * uTexelSize;  \r\n\r\n    vec3 rgbA = 0.5 * (  \r\n        texture(uTexture, vUv + dir * (1.0/3.0 - 0.5)).rgb +  \r\n        texture(uTexture, vUv + dir * (2.0/3.0 - 0.5)).rgb);  \r\n    vec3 rgbB = rgbA * 0.5 + 0.25 * (  \r\n        texture(uTexture, vUv + dir * -0.5).rgb +  \r\n        texture(uTexture, vUv + dir * 0.5).rgb);  \r\n\r\n    float lumaB = luminance(rgbB);  \r\n    if((lumaB < lumaMin) || (lumaB > lumaMax)) {  \r\n        fragColor = vec4(rgbA, 1.0);  \r\n    } else {  \r\n        fragColor = vec4(rgbB, 1.0);  \r\n    }  \r\n}";
+// src/Renderer/Effects/Shaders/GLSL/CAS.fs?raw
+var CAS_default;
+var init_CAS$1 = __esmMin((() => {
+	CAS_default = "#version 300 es \r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uContrast;  \r\nuniform float uSharpening;  \r\nuniform vec2 uTexelSize;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nvoid main() {  \r\n    // Sampling 3x3  \r\n    //  a b c  \r\n    //  d(e)f  \r\n    //  g h i  \r\n      \r\n    vec3 a = texture(uTexture, vUv + vec2(-uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 b = texture(uTexture, vUv + vec2(0.0, -uTexelSize.y)).rgb;  \r\n    vec3 c = texture(uTexture, vUv + vec2(uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 d = texture(uTexture, vUv + vec2(-uTexelSize.x, 0.0)).rgb;  \r\n    vec3 e = texture(uTexture, vUv).rgb;  \r\n    vec3 f = texture(uTexture, vUv + vec2(uTexelSize.x, 0.0)).rgb;  \r\n    vec3 g = texture(uTexture, vUv + vec2(-uTexelSize.x, uTexelSize.y)).rgb;  \r\n    vec3 h = texture(uTexture, vUv + vec2(0.0, uTexelSize.y)).rgb;  \r\n    vec3 i = texture(uTexture, vUv + vec2(uTexelSize.x, uTexelSize.y)).rgb;  \r\n\r\n    // Soft min e max \r\n    vec3 mnRGB = min(min(min(d, e), min(f, b)), h);  \r\n    vec3 mnRGB2 = min(mnRGB, min(min(a, c), min(g, i)));  \r\n    mnRGB += mnRGB2;  \r\n\r\n    vec3 mxRGB = max(max(max(d, e), max(f, b)), h);  \r\n    vec3 mxRGB2 = max(mxRGB, max(max(a, c), max(g, i)));  \r\n    mxRGB += mxRGB2;  \r\n\r\n    vec3 rcpMRGB = 1.0 / mxRGB;  \r\n    vec3 ampRGB = clamp(min(mnRGB, 2.0 - mxRGB) * rcpMRGB, 0.0, 1.0);  \r\n\r\n    ampRGB = inversesqrt(ampRGB);  \r\n\r\n    float peak = -3.0 * uContrast + 8.0;  \r\n    vec3 wRGB = -1.0 / (ampRGB * peak);  \r\n    vec3 rcpWeightRGB = 1.0 / (4.0 * wRGB + 1.0);  \r\n\r\n    // Cross Filter \r\n    //  0 w 0  \r\n    //  w 1 w  \r\n    //  0 w 0  \r\n    vec3 window = (b + d) + (f + h);  \r\n    vec3 outColor = clamp((window * wRGB + e) * rcpWeightRGB, 0.0, 1.0);  \r\n\r\n    // Blend \r\n    fragColor = vec4(mix(e, outColor, uSharpening), 1.0);  \r\n}";
 }));
-// src/Renderer/Effects/Shaders/FXAA.js
-var _program$20, _buffer$12, FXAA;
-var init_FXAA = __esmMin((() => {
+// src/Renderer/Effects/Shaders/CAS.js
+var _program$20, _buffer$12, CAS;
+var init_CAS = __esmMin((() => {
 	init_Graphics();
 	init_WebGL();
 	init_PostProcess();
 	init_Common();
-	init_FXAA$1();
-	FXAA = class FXAA {
+	init_CAS$1();
+	CAS = class CAS {
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$12 || !_program$20 || !FXAA.isActive()) return;
+			if (!_buffer$12 || !_program$20 || !CAS.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
 			gl.useProgram(_program$20);
-			gl.uniform1f(_program$20.uniform.uSubpix, GraphicsSettings.fxaaSubpix || .25);
-			gl.uniform1f(_program$20.uniform.uEdgeThreshold, GraphicsSettings.fxaaEdgeThreshold || .125);
-			gl.uniform1f(_program$20.uniform.uEdgeThresholdMin, 0);
+			gl.uniform1f(_program$20.uniform.uContrast, GraphicsSettings.casContrast || 0);
+			gl.uniform1f(_program$20.uniform.uSharpening, GraphicsSettings.casSharpening || 1);
 			gl.uniform2f(_program$20.uniform.uTexelSize, 1 / gl.canvas.width, 1 / gl.canvas.height);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$12);
 			const posLoc = _program$20.attribute.aPosition;
@@ -259815,9 +260534,9 @@ var init_FXAA = __esmMin((() => {
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$20 = WebGL_default.createShaderProgram(gl, Common_default, FXAA_default);
+				_program$20 = WebGL_default.createShaderProgram(gl, Common_default, CAS_default);
 			} catch (e) {
-				console.error("Error compiling FXAA shader.", e);
+				console.error("Error compiling CAS shader.", e);
 				return;
 			}
 			const quadVertices = new Float32Array([
@@ -259839,7 +260558,7 @@ var init_FXAA = __esmMin((() => {
 			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
 		}
 		static isActive() {
-			return GraphicsSettings.fxaaEnabled;
+			return GraphicsSettings.casEnabled;
 		}
 		static program() {
 			return _program$20;
@@ -259850,26 +260569,28 @@ var init_FXAA = __esmMin((() => {
 		}
 	};
 }));
-// src/Renderer/Effects/Shaders/GLSL/Vibrance.fs?raw
-var Vibrance_default;
-var init_Vibrance$1 = __esmMin((() => {
-	Vibrance_default = "#version 300 es\r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uVibrance;  \r\nuniform vec3 uVibranceRGBBalance;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nvoid main() {  \r\n    vec3 color = texture(uTexture, vUv).rgb;  \r\n      \r\n    // (Rec. 709)  \r\n    vec3 coefLuma = vec3(0.212656, 0.715158, 0.072186);  \r\n    float luma = dot(coefLuma, color);  \r\n\r\n    float max_color = max(color.r, max(color.g, color.b));  \r\n    float min_color = min(color.r, min(color.g, color.b));  \r\n    float color_saturation = max_color - min_color;  \r\n\r\n    vec3 coeffVibrance = uVibranceRGBBalance * uVibrance;  \r\n\r\n    float strength = 1.0 + (coeffVibrance.r * (1.0 - (sign(coeffVibrance.r) * color_saturation)));  \r\n    color.r = mix(luma, color.r, strength);  \r\n      \r\n    strength = 1.0 + (coeffVibrance.g * (1.0 - (sign(coeffVibrance.g) * color_saturation)));  \r\n    color.g = mix(luma, color.g, strength);  \r\n      \r\n    strength = 1.0 + (coeffVibrance.b * (1.0 - (sign(coeffVibrance.b) * color_saturation)));  \r\n    color.b = mix(luma, color.b, strength);  \r\n\r\n    fragColor = vec4(color, 1.0);  \r\n} ";
+// src/Renderer/Effects/Shaders/GLSL/FXAA.fs?raw
+var FXAA_default;
+var init_FXAA$1 = __esmMin((() => {
+	FXAA_default = "#version 300 es\r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uSubpix;  \r\nuniform float uEdgeThreshold;  \r\nuniform float uEdgeThresholdMin;  \r\nuniform vec2 uTexelSize;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nfloat luminance(vec3 rgb) {  \r\n    return dot(rgb, vec3(0.299, 0.587, 0.114));  \r\n}  \r\n\r\nvoid main() {  \r\n    vec3 rgbM = texture(uTexture, vUv).rgb;  \r\n      \r\n    vec3 rgbNW = texture(uTexture, vUv + vec2(-uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 rgbNE = texture(uTexture, vUv + vec2(uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 rgbSW = texture(uTexture, vUv + vec2(-uTexelSize.x, uTexelSize.y)).rgb;  \r\n    vec3 rgbSE = texture(uTexture, vUv + vec2(uTexelSize.x, uTexelSize.y)).rgb;  \r\n\r\n    float lumaM = luminance(rgbM);  \r\n    float lumaNW = luminance(rgbNW);  \r\n    float lumaNE = luminance(rgbNE);  \r\n    float lumaSW = luminance(rgbSW);  \r\n    float lumaSE = luminance(rgbSE);  \r\n\r\n    float lumaMin = min(lumaM, min(min(lumaNW, lumaNE), min(lumaSW, lumaSE)));  \r\n    float lumaMax = max(lumaM, max(max(lumaNW, lumaNE), max(lumaSW, lumaSE)));  \r\n\r\n    float lumaRange = lumaMax - lumaMin;  \r\n    if(lumaRange < max(uEdgeThresholdMin, lumaMax * uEdgeThreshold)) {  \r\n        fragColor = vec4(rgbM, 1.0);  \r\n        return;  \r\n    }  \r\n\r\n    vec2 dir;  \r\n    dir.x = -((lumaNW + lumaNE) - (lumaSW + lumaSE));  \r\n    dir.y = ((lumaNW + lumaSW) - (lumaNE + lumaSE));  \r\n\r\n    float dirReduce = max((lumaNW + lumaNE + lumaSW + lumaSE) * 0.03125, 0.0078125);  \r\n    float rcpDirMin = 1.0 / (min(abs(dir.x), abs(dir.y)) + dirReduce);  \r\n    dir = min(vec2(8.0), max(vec2(-8.0), dir * rcpDirMin)) * uTexelSize;  \r\n\r\n    vec3 rgbA = 0.5 * (  \r\n        texture(uTexture, vUv + dir * (1.0/3.0 - 0.5)).rgb +  \r\n        texture(uTexture, vUv + dir * (2.0/3.0 - 0.5)).rgb);  \r\n    vec3 rgbB = rgbA * 0.5 + 0.25 * (  \r\n        texture(uTexture, vUv + dir * -0.5).rgb +  \r\n        texture(uTexture, vUv + dir * 0.5).rgb);  \r\n\r\n    float lumaB = luminance(rgbB);  \r\n    if((lumaB < lumaMin) || (lumaB > lumaMax)) {  \r\n        fragColor = vec4(rgbA, 1.0);  \r\n    } else {  \r\n        fragColor = vec4(rgbB, 1.0);  \r\n    }  \r\n}";
 }));
-// src/Renderer/Effects/Shaders/Vibrance.js
-var _program$19, _buffer$11, Vibrance;
-var init_Vibrance = __esmMin((() => {
+// src/Renderer/Effects/Shaders/FXAA.js
+var _program$19, _buffer$11, FXAA;
+var init_FXAA = __esmMin((() => {
 	init_Graphics();
 	init_WebGL();
 	init_PostProcess();
 	init_Common();
-	init_Vibrance$1();
-	Vibrance = class Vibrance {
+	init_FXAA$1();
+	FXAA = class FXAA {
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$11 || !_program$19 || !Vibrance.isActive()) return;
+			if (!_buffer$11 || !_program$19 || !FXAA.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
 			gl.useProgram(_program$19);
-			gl.uniform1f(_program$19.uniform.uVibrance, GraphicsSettings.vibrance || .15);
-			gl.uniform3f(_program$19.uniform.uVibranceRGBBalance, 1, 1, 1);
+			gl.uniform1f(_program$19.uniform.uSubpix, GraphicsSettings.fxaaSubpix || .25);
+			gl.uniform1f(_program$19.uniform.uEdgeThreshold, GraphicsSettings.fxaaEdgeThreshold || .125);
+			gl.uniform1f(_program$19.uniform.uEdgeThresholdMin, 0);
+			gl.uniform2f(_program$19.uniform.uTexelSize, 1 / gl.canvas.width, 1 / gl.canvas.height);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$11);
 			const posLoc = _program$19.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
@@ -259883,9 +260604,9 @@ var init_Vibrance = __esmMin((() => {
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$19 = WebGL_default.createShaderProgram(gl, Common_default, Vibrance_default);
+				_program$19 = WebGL_default.createShaderProgram(gl, Common_default, FXAA_default);
 			} catch (e) {
-				console.error("Error compiling Vibrance shader.", e);
+				console.error("Error compiling FXAA shader.", e);
 				return;
 			}
 			const quadVertices = new Float32Array([
@@ -259907,7 +260628,7 @@ var init_Vibrance = __esmMin((() => {
 			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
 		}
 		static isActive() {
-			return GraphicsSettings.vibranceEnabled;
+			return GraphicsSettings.fxaaEnabled;
 		}
 		static program() {
 			return _program$19;
@@ -259918,27 +260639,26 @@ var init_Vibrance = __esmMin((() => {
 		}
 	};
 }));
-// src/Renderer/Effects/Shaders/GLSL/Cartoon.fs?raw
-var Cartoon_default;
-var init_Cartoon$1 = __esmMin((() => {
-	Cartoon_default = "#version 300 es\r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uPower;  \r\nuniform float uEdgeSlope;  \r\nuniform vec2 uTexelSize;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nvoid main() {  \r\n    vec3 color = texture(uTexture, vUv).rgb;  \r\n\r\n    const vec3 coefLuma = vec3(0.2126, 0.7152, 0.0722);  \r\n\r\n    float diff1 = dot(coefLuma, texture(uTexture, vUv + uTexelSize).rgb);  \r\n    diff1 = dot(vec4(coefLuma, -1.0), vec4(texture(uTexture, vUv - uTexelSize).rgb, diff1));  \r\n      \r\n    float diff2 = dot(coefLuma, texture(uTexture, vUv + uTexelSize * vec2(1, -1)).rgb);  \r\n    diff2 = dot(vec4(coefLuma, -1.0), vec4(texture(uTexture, vUv + uTexelSize * vec2(-1, 1)).rgb, diff2));  \r\n\r\n    float edge = dot(vec2(diff1, diff2), vec2(diff1, diff2));  \r\n\r\n    vec3 result = clamp(pow(abs(edge), uEdgeSlope) * -uPower + color, 0.0, 1.0);  \r\n    fragColor = vec4(result, 1.0);  \r\n}";
+// src/Renderer/Effects/Shaders/GLSL/Vibrance.fs?raw
+var Vibrance_default;
+var init_Vibrance$1 = __esmMin((() => {
+	Vibrance_default = "#version 300 es\r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uVibrance;  \r\nuniform vec3 uVibranceRGBBalance;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nvoid main() {  \r\n    vec3 color = texture(uTexture, vUv).rgb;  \r\n      \r\n    // (Rec. 709)  \r\n    vec3 coefLuma = vec3(0.212656, 0.715158, 0.072186);  \r\n    float luma = dot(coefLuma, color);  \r\n\r\n    float max_color = max(color.r, max(color.g, color.b));  \r\n    float min_color = min(color.r, min(color.g, color.b));  \r\n    float color_saturation = max_color - min_color;  \r\n\r\n    vec3 coeffVibrance = uVibranceRGBBalance * uVibrance;  \r\n\r\n    float strength = 1.0 + (coeffVibrance.r * (1.0 - (sign(coeffVibrance.r) * color_saturation)));  \r\n    color.r = mix(luma, color.r, strength);  \r\n      \r\n    strength = 1.0 + (coeffVibrance.g * (1.0 - (sign(coeffVibrance.g) * color_saturation)));  \r\n    color.g = mix(luma, color.g, strength);  \r\n      \r\n    strength = 1.0 + (coeffVibrance.b * (1.0 - (sign(coeffVibrance.b) * color_saturation)));  \r\n    color.b = mix(luma, color.b, strength);  \r\n\r\n    fragColor = vec4(color, 1.0);  \r\n} ";
 }));
-// src/Renderer/Effects/Shaders/Cartoon.js
-var _program$18, _buffer$10, Cartoon;
-var init_Cartoon = __esmMin((() => {
+// src/Renderer/Effects/Shaders/Vibrance.js
+var _program$18, _buffer$10, Vibrance;
+var init_Vibrance = __esmMin((() => {
 	init_Graphics();
 	init_WebGL();
 	init_PostProcess();
 	init_Common();
-	init_Cartoon$1();
-	Cartoon = class Cartoon {
+	init_Vibrance$1();
+	Vibrance = class Vibrance {
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$10 || !_program$18 || !Cartoon.isActive()) return;
+			if (!_buffer$10 || !_program$18 || !Vibrance.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
 			gl.useProgram(_program$18);
-			gl.uniform1f(_program$18.uniform.uPower, GraphicsSettings.cartoonPower || 1.5);
-			gl.uniform1f(_program$18.uniform.uEdgeSlope, GraphicsSettings.cartoonEdgeSlope || 1.5);
-			gl.uniform2f(_program$18.uniform.uTexelSize, 1 / gl.canvas.width, 1 / gl.canvas.height);
+			gl.uniform1f(_program$18.uniform.uVibrance, GraphicsSettings.vibrance || .15);
+			gl.uniform3f(_program$18.uniform.uVibranceRGBBalance, 1, 1, 1);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$10);
 			const posLoc = _program$18.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
@@ -259952,9 +260672,9 @@ var init_Cartoon = __esmMin((() => {
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$18 = WebGL_default.createShaderProgram(gl, Common_default, Cartoon_default);
+				_program$18 = WebGL_default.createShaderProgram(gl, Common_default, Vibrance_default);
 			} catch (e) {
-				console.error("Error compiling Cartoon shader.", e);
+				console.error("Error compiling Vibrance shader.", e);
 				return;
 			}
 			const quadVertices = new Float32Array([
@@ -259976,7 +260696,7 @@ var init_Cartoon = __esmMin((() => {
 			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
 		}
 		static isActive() {
-			return GraphicsSettings.cartoonEnabled;
+			return GraphicsSettings.vibranceEnabled;
 		}
 		static program() {
 			return _program$18;
@@ -259987,35 +260707,27 @@ var init_Cartoon = __esmMin((() => {
 		}
 	};
 }));
-// src/Renderer/Effects/Shaders/GLSL/RainOverlay.fs?raw
-var RainOverlay_default;
-var init_RainOverlay$1 = __esmMin((() => {
-	RainOverlay_default = "#version 300 es\r\nprecision mediump float;\r\n\r\nuniform sampler2D uTexture;\r\nuniform vec3 uOverlayColor;\r\nuniform float uOverlayAlpha;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec3 scene = texture(uTexture, vUv).rgb;\r\n	fragColor = vec4(mix(scene, uOverlayColor, uOverlayAlpha), 1.0);\r\n}\r\n";
+// src/Renderer/Effects/Shaders/GLSL/Cartoon.fs?raw
+var Cartoon_default;
+var init_Cartoon$1 = __esmMin((() => {
+	Cartoon_default = "#version 300 es\r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uPower;  \r\nuniform float uEdgeSlope;  \r\nuniform vec2 uTexelSize;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nvoid main() {  \r\n    vec3 color = texture(uTexture, vUv).rgb;  \r\n\r\n    const vec3 coefLuma = vec3(0.2126, 0.7152, 0.0722);  \r\n\r\n    float diff1 = dot(coefLuma, texture(uTexture, vUv + uTexelSize).rgb);  \r\n    diff1 = dot(vec4(coefLuma, -1.0), vec4(texture(uTexture, vUv - uTexelSize).rgb, diff1));  \r\n      \r\n    float diff2 = dot(coefLuma, texture(uTexture, vUv + uTexelSize * vec2(1, -1)).rgb);  \r\n    diff2 = dot(vec4(coefLuma, -1.0), vec4(texture(uTexture, vUv + uTexelSize * vec2(-1, 1)).rgb, diff2));  \r\n\r\n    float edge = dot(vec2(diff1, diff2), vec2(diff1, diff2));  \r\n\r\n    vec3 result = clamp(pow(abs(edge), uEdgeSlope) * -uPower + color, 0.0, 1.0);  \r\n    fragColor = vec4(result, 1.0);  \r\n}";
 }));
-// src/Renderer/Effects/Shaders/RainOverlay.js
-var _program$17, _buffer$9, _overlayR, _overlayG, _overlayB, _overlayA, RainOverlay;
-var init_RainOverlay = __esmMin((() => {
+// src/Renderer/Effects/Shaders/Cartoon.js
+var _program$17, _buffer$9, Cartoon;
+var init_Cartoon = __esmMin((() => {
+	init_Graphics();
 	init_WebGL();
-	init_Common();
-	init_RainOverlay$1();
 	init_PostProcess();
-	init_RainWeather();
-	_overlayR = .65;
-	_overlayG = .67;
-	_overlayB = .7;
-	_overlayA = 0;
-	RainOverlay = class {
-		/**
-		* Composites the rain colour overlay over the scene texture.
-		* @param {WebGLRenderingContext} gl
-		* @param {WebGLTexture} inputTexture - Texture from previous pass
-		* @param {WebGLFramebuffer|null} outputFbo - Target buffer (null = screen)
-		*/
+	init_Common();
+	init_Cartoon$1();
+	Cartoon = class Cartoon {
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$9 || !_program$17) return;
-			const alpha = this.isActive() ? _overlayA : 0;
+			if (!_buffer$9 || !_program$17 || !Cartoon.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
 			gl.useProgram(_program$17);
+			gl.uniform1f(_program$17.uniform.uPower, GraphicsSettings.cartoonPower || 1.5);
+			gl.uniform1f(_program$17.uniform.uEdgeSlope, GraphicsSettings.cartoonEdgeSlope || 1.5);
+			gl.uniform2f(_program$17.uniform.uTexelSize, 1 / gl.canvas.width, 1 / gl.canvas.height);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$9);
 			const posLoc = _program$17.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
@@ -260023,17 +260735,15 @@ var init_RainOverlay = __esmMin((() => {
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
 			gl.uniform1i(_program$17.uniform.uTexture, 0);
-			gl.uniform3f(_program$17.uniform.uOverlayColor, _overlayR, _overlayG, _overlayB);
-			gl.uniform1f(_program$17.uniform.uOverlayAlpha, alpha);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 			PostProcess.afterRenderPass(gl);
 		}
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$17 = WebGL_default.createShaderProgram(gl, Common_default, RainOverlay_default);
+				_program$17 = WebGL_default.createShaderProgram(gl, Common_default, Cartoon_default);
 			} catch (e) {
-				console.error("Error compiling RainOverlay shader.", e);
+				console.error("Error compiling Cartoon shader.", e);
 				return;
 			}
 			const quadVertices = new Float32Array([
@@ -260055,60 +260765,44 @@ var init_RainOverlay = __esmMin((() => {
 			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
 		}
 		static isActive() {
-			return RainWeatherEffect.isActive();
-		}
-		/**
-		* Push overlay colour for the current frame.
-		* Called by RainWeather.render() before returning.
-		* @param {number} r
-		* @param {number} g
-		* @param {number} b
-		* @param {number} a
-		*/
-		static setOverlay(r, g, b, a) {
-			_overlayR = r;
-			_overlayG = g;
-			_overlayB = b;
-			_overlayA = a;
+			return GraphicsSettings.cartoonEnabled;
 		}
 		static program() {
 			return _program$17;
 		}
 		static clean(gl) {
-			if (gl) {
-				if (_buffer$9 && gl.isBuffer(_buffer$9)) gl.deleteBuffer(_buffer$9);
-				if (_program$17 && gl.isProgram(_program$17)) gl.deleteProgram(_program$17);
-			}
+			if (_buffer$9) gl.deleteBuffer(_buffer$9);
 			_program$17 = _buffer$9 = null;
 		}
 	};
 }));
-// src/Renderer/Effects/Shaders/GLSL/RainLightning.fs?raw
-var RainLightning_default;
-var init_RainLightning$1 = __esmMin((() => {
-	RainLightning_default = "#version 300 es\r\nprecision mediump float;\r\n\r\nuniform sampler2D uTexture;\r\nuniform sampler2D uLightningTex;\r\nuniform float uLightningAlpha;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec3 scene = texture(uTexture, vUv).rgb;\r\n	vec4 bolt = texture(uLightningTex, vUv);\r\n	fragColor = vec4(scene + bolt.rgb * (bolt.a * uLightningAlpha), 1.0);\r\n}\r\n\r\n";
+// src/Renderer/Effects/Shaders/GLSL/RainOverlay.fs?raw
+var RainOverlay_default;
+var init_RainOverlay$1 = __esmMin((() => {
+	RainOverlay_default = "#version 300 es\r\nprecision mediump float;\r\n\r\nuniform sampler2D uTexture;\r\nuniform vec3 uOverlayColor;\r\nuniform float uOverlayAlpha;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec3 scene = texture(uTexture, vUv).rgb;\r\n	fragColor = vec4(mix(scene, uOverlayColor, uOverlayAlpha), 1.0);\r\n}\r\n";
 }));
-// src/Renderer/Effects/Shaders/RainLightning.js
-var _program$16, _buffer$8, _dummyTexture, _lightningTexture, _lightningAlpha, RainLightning;
-var init_RainLightning = __esmMin((() => {
+// src/Renderer/Effects/Shaders/RainOverlay.js
+var _program$16, _buffer$8, _overlayR, _overlayG, _overlayB, _overlayA, RainOverlay;
+var init_RainOverlay = __esmMin((() => {
 	init_WebGL();
 	init_Common();
-	init_RainLightning$1();
+	init_RainOverlay$1();
 	init_PostProcess();
 	init_RainWeather();
-	_dummyTexture = null;
-	_lightningTexture = null;
-	_lightningAlpha = 0;
-	RainLightning = class {
+	_overlayR = .65;
+	_overlayG = .67;
+	_overlayB = .7;
+	_overlayA = 0;
+	RainOverlay = class {
 		/**
-		* Composites the procedural lightning over the scene texture.
+		* Composites the rain colour overlay over the scene texture.
 		* @param {WebGLRenderingContext} gl
 		* @param {WebGLTexture} inputTexture - Texture from previous pass
 		* @param {WebGLFramebuffer|null} outputFbo - Target buffer (null = screen)
 		*/
 		static render(gl, inputTexture, outputFbo) {
 			if (!_buffer$8 || !_program$16) return;
-			const active = this.isActive() && _lightningTexture;
+			const alpha = this.isActive() ? _overlayA : 0;
 			PostProcess.beforeRenderPass(gl, outputFbo);
 			gl.useProgram(_program$16);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$8);
@@ -260118,20 +260812,17 @@ var init_RainLightning = __esmMin((() => {
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
 			gl.uniform1i(_program$16.uniform.uTexture, 0);
-			gl.activeTexture(gl.TEXTURE1);
-			const boltTex = _lightningTexture && gl.isTexture(_lightningTexture) ? _lightningTexture : _dummyTexture;
-			gl.bindTexture(gl.TEXTURE_2D, boltTex);
-			gl.uniform1i(_program$16.uniform.uLightningTex, 1);
-			gl.uniform1f(_program$16.uniform.uLightningAlpha, active ? _lightningAlpha : 0);
+			gl.uniform3f(_program$16.uniform.uOverlayColor, _overlayR, _overlayG, _overlayB);
+			gl.uniform1f(_program$16.uniform.uOverlayAlpha, alpha);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 			PostProcess.afterRenderPass(gl);
 		}
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$16 = WebGL_default.createShaderProgram(gl, Common_default, RainLightning_default);
+				_program$16 = WebGL_default.createShaderProgram(gl, Common_default, RainOverlay_default);
 			} catch (e) {
-				console.error("Error compiling RainLightning shader.", e);
+				console.error("Error compiling RainOverlay shader.", e);
 				return;
 			}
 			const quadVertices = new Float32Array([
@@ -260150,6 +260841,104 @@ var init_RainLightning = __esmMin((() => {
 			]);
 			_buffer$8 = gl.createBuffer();
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$8);
+			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
+		}
+		static isActive() {
+			return RainWeatherEffect.isActive();
+		}
+		/**
+		* Push overlay colour for the current frame.
+		* Called by RainWeather.render() before returning.
+		* @param {number} r
+		* @param {number} g
+		* @param {number} b
+		* @param {number} a
+		*/
+		static setOverlay(r, g, b, a) {
+			_overlayR = r;
+			_overlayG = g;
+			_overlayB = b;
+			_overlayA = a;
+		}
+		static program() {
+			return _program$16;
+		}
+		static clean(gl) {
+			if (gl) {
+				if (_buffer$8 && gl.isBuffer(_buffer$8)) gl.deleteBuffer(_buffer$8);
+				if (_program$16 && gl.isProgram(_program$16)) gl.deleteProgram(_program$16);
+			}
+			_program$16 = _buffer$8 = null;
+		}
+	};
+}));
+// src/Renderer/Effects/Shaders/GLSL/RainLightning.fs?raw
+var RainLightning_default;
+var init_RainLightning$1 = __esmMin((() => {
+	RainLightning_default = "#version 300 es\r\nprecision mediump float;\r\n\r\nuniform sampler2D uTexture;\r\nuniform sampler2D uLightningTex;\r\nuniform float uLightningAlpha;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec3 scene = texture(uTexture, vUv).rgb;\r\n	vec4 bolt = texture(uLightningTex, vUv);\r\n	fragColor = vec4(scene + bolt.rgb * (bolt.a * uLightningAlpha), 1.0);\r\n}\r\n\r\n";
+}));
+// src/Renderer/Effects/Shaders/RainLightning.js
+var _program$15, _buffer$7, _dummyTexture, _lightningTexture, _lightningAlpha, RainLightning;
+var init_RainLightning = __esmMin((() => {
+	init_WebGL();
+	init_Common();
+	init_RainLightning$1();
+	init_PostProcess();
+	init_RainWeather();
+	_dummyTexture = null;
+	_lightningTexture = null;
+	_lightningAlpha = 0;
+	RainLightning = class {
+		/**
+		* Composites the procedural lightning over the scene texture.
+		* @param {WebGLRenderingContext} gl
+		* @param {WebGLTexture} inputTexture - Texture from previous pass
+		* @param {WebGLFramebuffer|null} outputFbo - Target buffer (null = screen)
+		*/
+		static render(gl, inputTexture, outputFbo) {
+			if (!_buffer$7 || !_program$15) return;
+			const active = this.isActive() && _lightningTexture;
+			PostProcess.beforeRenderPass(gl, outputFbo);
+			gl.useProgram(_program$15);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$7);
+			const posLoc = _program$15.attribute.aPosition;
+			gl.enableVertexAttribArray(posLoc);
+			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+			gl.activeTexture(gl.TEXTURE0);
+			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
+			gl.uniform1i(_program$15.uniform.uTexture, 0);
+			gl.activeTexture(gl.TEXTURE1);
+			const boltTex = _lightningTexture && gl.isTexture(_lightningTexture) ? _lightningTexture : _dummyTexture;
+			gl.bindTexture(gl.TEXTURE_2D, boltTex);
+			gl.uniform1i(_program$15.uniform.uLightningTex, 1);
+			gl.uniform1f(_program$15.uniform.uLightningAlpha, active ? _lightningAlpha : 0);
+			gl.drawArrays(gl.TRIANGLES, 0, 6);
+			PostProcess.afterRenderPass(gl);
+		}
+		static init(gl) {
+			if (!gl) return;
+			try {
+				_program$15 = WebGL_default.createShaderProgram(gl, Common_default, RainLightning_default);
+			} catch (e) {
+				console.error("Error compiling RainLightning shader.", e);
+				return;
+			}
+			const quadVertices = new Float32Array([
+				-1,
+				-1,
+				1,
+				-1,
+				-1,
+				1,
+				-1,
+				1,
+				1,
+				-1,
+				1,
+				1
+			]);
+			_buffer$7 = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$7);
 			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
 			if (!_dummyTexture) {
 				_dummyTexture = gl.createTexture();
@@ -260178,14 +260967,14 @@ var init_RainLightning = __esmMin((() => {
 			_lightningAlpha = alpha;
 		}
 		static program() {
-			return _program$16;
+			return _program$15;
 		}
 		static clean(gl) {
-			if (_buffer$8 && gl && gl.isBuffer(_buffer$8)) gl.deleteBuffer(_buffer$8);
+			if (_buffer$7 && gl && gl.isBuffer(_buffer$7)) gl.deleteBuffer(_buffer$7);
 			if (_dummyTexture && gl && gl.isTexture(_dummyTexture)) gl.deleteTexture(_dummyTexture);
-			if (_program$16 && gl && gl.isProgram(_program$16)) gl.deleteProgram(_program$16);
-			_program$16 = null;
-			_buffer$8 = null;
+			if (_program$15 && gl && gl.isProgram(_program$15)) gl.deleteProgram(_program$15);
+			_program$15 = null;
+			_buffer$7 = null;
 			_dummyTexture = null;
 			_lightningTexture = null;
 			_lightningAlpha = 0;
@@ -260198,7 +260987,7 @@ var init_CommonUpsampling = __esmMin((() => {
 	CommonUpsampling_default = "#version 300 es\r\nprecision mediump float;\r\nuniform sampler2D uSceneTexture;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec3 original = texture(uSceneTexture, vUv).rgb; \r\n	fragColor = vec4(original, 1.0);\r\n}";
 }));
 // src/Renderer/Effects/Shaders/Upsampling.js
-var _program$15, _buffer$7, Upsampling;
+var _program$14, _buffer$6, Upsampling;
 var init_Upsampling = __esmMin((() => {
 	init_Graphics();
 	init_WebGL();
@@ -260213,18 +261002,18 @@ var init_Upsampling = __esmMin((() => {
 		* @param {WebGLFramebuffer} outputFramebuffer - Destination (Screen or next effect)
 		*/
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$7 || !_program$15 || !Upsampling.isActive()) return;
+			if (!_buffer$6 || !_program$14 || !Upsampling.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$15);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$7);
-			const posLoc = _program$15.attribute.aPosition;
+			gl.useProgram(_program$14);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$6);
+			const posLoc = _program$14.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-			gl.uniform1i(_program$15.uniform.uSceneTexture, 0);
+			gl.uniform1i(_program$14.uniform.uSceneTexture, 0);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 			PostProcess.afterRenderPass(gl);
 		}
@@ -260234,7 +261023,7 @@ var init_Upsampling = __esmMin((() => {
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$15 = WebGL_default.createShaderProgram(gl, Common_default, CommonUpsampling_default);
+				_program$14 = WebGL_default.createShaderProgram(gl, Common_default, CommonUpsampling_default);
 			} catch (e) {
 				console.error("Error compiling Upsampling shader.", e);
 				return;
@@ -260253,8 +261042,8 @@ var init_Upsampling = __esmMin((() => {
 				1,
 				1
 			]);
-			_buffer$7 = gl.createBuffer();
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$7);
+			_buffer$6 = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$6);
 			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
 		}
 		/** @returns {boolean} always false here */
@@ -260263,13 +261052,13 @@ var init_Upsampling = __esmMin((() => {
 		}
 		/** @returns {WebGLProgram} The loaded shader program (returning one for validation check) */
 		static program() {
-			return _program$15;
+			return _program$14;
 		}
 		/** Clears memory references */
 		static clean(gl) {
-			_program$15 = null;
-			if (_buffer$7) gl.deleteBuffer(_buffer$7);
-			_buffer$7 = null;
+			_program$14 = null;
+			if (_buffer$6) gl.deleteBuffer(_buffer$6);
+			_buffer$6 = null;
 		}
 	};
 }));
@@ -261388,6 +262177,8 @@ var init_Renderer = __esmMin((() => {
 	init_PostProcess();
 	init_MemoryManager();
 	init_PerfProbe();
+	init_Thread();
+	init_Client();
 	init_SpriteBatch();
 	init_EffectManager();
 	init_EntityComposer();
@@ -261527,6 +262318,7 @@ var init_Renderer = __esmMin((() => {
 			EntityComposer.reset();
 			EffectManager.reset(gl);
 			this.resize();
+			Client.resumePendingGpuUploads();
 			this.render();
 		}
 		/**
@@ -261611,6 +262403,7 @@ var init_Renderer = __esmMin((() => {
 			SessionStorage_default.serverTick += newTick - this.tick;
 			this.tick = newTick;
 			Events.process(this.tick);
+			Thread.process(4);
 			let i, count;
 			for (i = 0, count = this.renderCallbacks.length; i < count; ++i) try {
 				this.renderCallbacks[i](this.tick, this.gl);
@@ -261633,6 +262426,7 @@ var init_Renderer = __esmMin((() => {
 			if (fn && !this.renderCallbacks.includes(fn)) this.renderCallbacks.push(fn);
 			if (!this.rendering) {
 				this.rendering = true;
+				Thread.setBudgeted(true);
 				try {
 					clearInterval(this.updateId);
 				} catch (e) {
@@ -261656,6 +262450,7 @@ var init_Renderer = __esmMin((() => {
 			if (!arguments.length) {
 				this.renderCallbacks.length = 0;
 				this.rendering = false;
+				Thread.setBudgeted(false);
 				try {
 					_cancelAnimationFrame(this.updateId);
 				} catch (e) {
@@ -261821,23 +262616,23 @@ function ensureLightningTexture(gl, forceRegenerate = false) {
 		drawBoltSegment(midX, midY, x2, y2, displacement * .5, lineWidth);
 		if (Math.random() < .28 && displacement > 12) {
 			const branchDirX = x2 >= x1 ? 1 : -1;
-			drawBoltSegment(midX, midY, midX + (Math.random() * .8 + .2) * 60 * branchDirX, midY + randRange$1(10, 45), displacement * .45, Math.max(1, lineWidth * .6));
+			drawBoltSegment(midX, midY, midX + (Math.random() * .8 + .2) * 60 * branchDirX, midY + randRange(10, 45), displacement * .45, Math.max(1, lineWidth * .6));
 		}
 	}
-	const startX = randRange$1(w * .2, w * .8);
-	const startY = randRange$1(h * .05, h * .15);
-	const branchCount = Math.floor(randRange$1(2, 5));
+	const startX = randRange(w * .2, w * .8);
+	const startY = randRange(h * .05, h * .15);
+	const branchCount = Math.floor(randRange(2, 5));
 	for (let b = 0; b < branchCount; b++) {
 		const dir = b % 2 === 0 ? Math.random() < .8 ? 1 : -1 : Math.random() < .8 ? -1 : 1;
 		let curX = startX;
 		let curY = startY;
-		const steps = Math.floor(randRange$1(3, 6));
+		const steps = Math.floor(randRange(3, 6));
 		for (let s = 0; s < steps; s++) {
-			const stepDisplacementX = randRange$1(40, 85);
-			const stepDisplacementY = randRange$1(10, 35);
-			const nextX = curX + dir * stepDisplacementX + randRange$1(-15, 15);
+			const stepDisplacementX = randRange(40, 85);
+			const stepDisplacementY = randRange(10, 35);
+			const nextX = curX + dir * stepDisplacementX + randRange(-15, 15);
 			const nextY = Math.min(h * .5, curY + stepDisplacementY);
-			drawBoltSegment(curX, curY, nextX, nextY, randRange$1(40, 65), randRange$1(2.8, 3.8));
+			drawBoltSegment(curX, curY, nextX, nextY, randRange(40, 65), randRange(2.8, 3.8));
 			curX = nextX;
 			curY = nextY;
 		}
@@ -261897,7 +262692,7 @@ function initPuddleShader(gl) {
 	gl.bindBuffer(gl.ARRAY_BUFFER, _puddleBuffer);
 	gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
 }
-function randRange$1(min, max) {
+function randRange(min, max) {
 	return min + Math.random() * (max - min);
 }
 function pickLayerIndex() {
@@ -262040,7 +262835,7 @@ var init_RainWeather = __esmMin((() => {
 				xMs: 0,
 				yMs: 0
 			};
-			this.nextLightningTime = Date.now() + randRange$1(THUNDER_MIN_INTERVAL, THUNDER_MAX_INTERVAL);
+			this.nextLightningTime = Date.now() + randRange(THUNDER_MIN_INTERVAL, THUNDER_MAX_INTERVAL);
 			this.isFlashing = false;
 			this.flashStartTime = 0;
 			this.flashMultiCount = 1;
@@ -262203,7 +262998,7 @@ var init_RainWeather = __esmMin((() => {
 			noise.buffer = buffer;
 			const filter = ctx.createBiquadFilter();
 			filter.type = "bandpass";
-			filter.frequency.value = randRange$1(1200, 1800);
+			filter.frequency.value = randRange(1200, 1800);
 			filter.Q.value = 6;
 			const gain = ctx.createGain();
 			const peakVolume = Math.min(.15, RAIN_VOLUME * 2.5) * Audio_default.Sound.volume;
@@ -262260,10 +263055,10 @@ var init_RainWeather = __esmMin((() => {
 			const radius = Math.random() * SCATTER_RADIUS_CELLS;
 			const ox = Math.cos(theta) * radius;
 			const oy = Math.sin(theta) * radius;
-			const speedTick = randRange$1(layer.speedTick[0], layer.speedTick[1]);
-			const widthPx = randRange$1(layer.widthPx[0], layer.widthPx[1]);
-			const lengthPx = randRange$1(layer.lengthPx[0], layer.lengthPx[1]);
-			const spawnHeight = randRange$1(SPAWN_HEIGHT_MIN_CELLS, SPAWN_HEIGHT_MAX_CELLS);
+			const speedTick = randRange(layer.speedTick[0], layer.speedTick[1]);
+			const widthPx = randRange(layer.widthPx[0], layer.widthPx[1]);
+			const lengthPx = randRange(layer.lengthPx[0], layer.lengthPx[1]);
+			const spawnHeight = randRange(SPAWN_HEIGHT_MIN_CELLS, SPAWN_HEIGHT_MAX_CELLS);
 			const driftTimeTicks = spawnHeight / speedTick;
 			const upwindX = -this._wind.xTick * driftTimeTicks;
 			const upwindY = -this._wind.yTick * driftTimeTicks;
@@ -262279,11 +263074,11 @@ var init_RainWeather = __esmMin((() => {
 				spawnZ: z,
 				groundZ,
 				speedMs: speedTick / RAG_TICK_MS,
-				tiltJitter: randRange$1(-2, 2),
+				tiltJitter: randRange(-2, 2),
 				widthPx,
 				lengthPx,
 				alphaScale: layer.alphaScale,
-				brightness: randRange$1(layer.brightness[0], layer.brightness[1]),
+				brightness: randRange(layer.brightness[0], layer.brightness[1]),
 				flicker: Math.random() * 100
 			});
 			if (this.drops.length > MAX_DROPS) this.drops.splice(0, this.drops.length - MAX_DROPS);
@@ -262363,13 +263158,13 @@ var init_RainWeather = __esmMin((() => {
 			this._wind = computeGlobalWind(tick);
 			const now = Date.now();
 			if (!this.isFlashing && now >= this.nextLightningTime) {
-				const dist = randRange$1(15, 55);
+				const dist = randRange(15, 55);
 				this.triggerThunderSound(dist);
 				ensureLightningTexture(gl, true);
 				this.isFlashing = true;
 				this.flashStartTime = now;
 				this.flashMultiCount = Math.random() > .6 ? 2 : 1;
-				this.nextLightningTime = now + randRange$1(THUNDER_MIN_INTERVAL, THUNDER_MAX_INTERVAL);
+				this.nextLightningTime = now + randRange(THUNDER_MIN_INTERVAL, THUNDER_MAX_INTERVAL);
 			}
 			let overlayR = .35;
 			let overlayG = .37;
@@ -262436,7 +263231,7 @@ var init_RainWeather = __esmMin((() => {
 							z: drop.groundZ + .02,
 							startTick: tick,
 							lifeMs: SPLASH_LIFE_MS,
-							maxSizePx: randRange$1(SPLASH_SIZE_PX[0], SPLASH_SIZE_PX[1]),
+							maxSizePx: randRange(SPLASH_SIZE_PX[0], SPLASH_SIZE_PX[1]),
 							angle: drop.angle * .2
 						});
 						if (this.splashes.length > 300) this.splashes.splice(0, this.splashes.length - 300);
@@ -262593,7 +263388,7 @@ var init_SwirlingAura$1 = __esmMin((() => {
 	SwirlingAura_default = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\nuniform vec4 uColor;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nvoid main(void) {\r\n	vec4 texColor = texture(uDiffuse, vTextureCoord);\r\n\r\n	if (texColor.a < 0.01) {\r\n		discard;\r\n	}\r\n\r\n	// Discard near-black pixels\r\n	if (texColor.r < 0.01 && texColor.g < 0.01 && texColor.b < 0.01) {\r\n		discard;\r\n	}\r\n\r\n	fragColor = texColor * uColor;\r\n\r\n	if (uFogUse) {\r\n		float depth = gl_FragCoord.z / gl_FragCoord.w;\r\n		float fogFactor = smoothstep(uFogNear, uFogFar, depth);\r\n		fragColor = mix(fragColor, vec4(uFogColor, fragColor.w), fogFactor);\r\n	}\r\n}";
 }));
 // src/Renderer/Effects/SwirlingAura.js
-var mat4$8, E_DIVISION, FULL_DISPLAY_ANGLE, DEG_TO_RAD$1, SwirlingAura;
+var mat4$8, E_DIVISION, FULL_DISPLAY_ANGLE, DEG_TO_RAD, SwirlingAura;
 var init_SwirlingAura = __esmMin((() => {
 	init_SwirlingAura$2();
 	init_SwirlingAura$1();
@@ -262605,7 +263400,7 @@ var init_SwirlingAura = __esmMin((() => {
 	mat4$8 = gl_matrix_default.mat4;
 	E_DIVISION = 21;
 	FULL_DISPLAY_ANGLE = 315;
-	DEG_TO_RAD$1 = Math.PI / 180;
+	DEG_TO_RAD = Math.PI / 180;
 	SwirlingAura = class SwirlingAura {
 		static program = null;
 		static modelMatrix = mat4$8.create();
@@ -262634,7 +263429,7 @@ var init_SwirlingAura = __esmMin((() => {
 				rotStart: ec * 90,
 				maxHeight: (15 - 2 * ec) * GAME_TO_WORLD,
 				distance: (3.9 + .2 * ec) * GAME_TO_WORLD * INNER_CIRCLE_SCALE,
-				riseAngle: (55 - 5 * ec) * DEG_TO_RAD$1,
+				riseAngle: (55 - 5 * ec) * DEG_TO_RAD,
 				spinSpeed: ec + 3
 			});
 			this.basicAngle = FULL_DISPLAY_ANGLE / 20;
@@ -262864,7 +263659,7 @@ function calculateSize(self, aura, auraAngle, i) {
 	const endY = sin * (aura[i].distance * .8 + riseFactor);
 	return [Math.abs(endX - startX), Math.abs(endY - startY)];
 }
-var _program$14, _buffer$6, GroundAura;
+var _program$13, _buffer$5, GroundAura;
 var init_GroundAura = __esmMin((() => {
 	init_GroundAura$2();
 	init_GroundAura$1();
@@ -262919,7 +263714,7 @@ var init_GroundAura = __esmMin((() => {
 			this.ready = false;
 		}
 		render(gl, tick) {
-			const uniform = _program$14.uniform;
+			const uniform = _program$13.uniform;
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
 			const RAG_TICK_MS = 25;
 			const dt = Math.min(tick - (this._lastTick || tick), 250);
@@ -262969,10 +263764,10 @@ var init_GroundAura = __esmMin((() => {
 		* Initialize static resources
 		*/
 		static init(gl) {
-			_program$14 = WebGL_default.createShaderProgram(gl, GroundAura_default$1, GroundAura_default);
+			_program$13 = WebGL_default.createShaderProgram(gl, GroundAura_default$1, GroundAura_default);
 			const vertices = generateGroundQuad();
-			_buffer$6 = gl.createBuffer();
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$6);
+			_buffer$5 = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$5);
 			gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
 			this.ready = true;
 			this.renderBeforeEntities = true;
@@ -262980,553 +263775,6 @@ var init_GroundAura = __esmMin((() => {
 		/**
 		* Free static resources
 		*/
-		static free(gl) {
-			if (_program$14) {
-				gl.deleteProgram(_program$14);
-				_program$14 = null;
-			}
-			if (_buffer$6) {
-				gl.deleteBuffer(_buffer$6);
-				_buffer$6 = null;
-			}
-			this.ready = false;
-		}
-		/**
-		* Before render setup
-		*/
-		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$14.uniform;
-			const attribute = _program$14.attribute;
-			gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-			gl.useProgram(_program$14);
-			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
-			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
-			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
-			gl.uniform1f(uniform.uFogNear, fog.near);
-			gl.uniform1f(uniform.uFogFar, fog.far);
-			gl.uniform3fv(uniform.uFogColor, fog.color);
-			gl.activeTexture(gl.TEXTURE0);
-			gl.uniform1i(uniform.uDiffuse, 0);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$6);
-			gl.enableVertexAttribArray(attribute.aPosition);
-			gl.enableVertexAttribArray(attribute.aTextureCoord);
-			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
-			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 20, 12);
-		}
-		/**
-		* After render cleanup
-		*/
-		static afterRender(gl) {
-			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-			gl.disableVertexAttribArray(_program$14.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$14.attribute.aTextureCoord);
-		}
-	};
-}));
-// src/Renderer/Effects/Level99Bubble.vs?raw
-var Level99Bubble_default$1;
-var init_Level99Bubble$2 = __esmMin((() => {
-	Level99Bubble_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec3 aPosition;\r\nin vec2 aTextureCoord;\r\n\r\nout vec2 vTextureCoord;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\nuniform float uZIndex;\r\n\r\nvoid main(void) {\r\n	gl_Position = uProjectionMat * uModelViewMat * vec4(aPosition, 1.0);\r\n	gl_Position.z -= uZIndex;\r\n	vTextureCoord = aTextureCoord;\r\n}";
-}));
-// src/Renderer/Effects/Level99Bubble.fs?raw
-var Level99Bubble_default;
-var init_Level99Bubble$1 = __esmMin((() => {
-	Level99Bubble_default = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\nuniform vec4 uColor;\r\nuniform bool uSolidBg;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nvoid main(void) {\r\n	vec4 textureSample = texture( uDiffuse,  vTextureCoord.st );\r\n	textureSample *= uColor;\r\n	fragColor = textureSample;\r\n	if (uFogUse) {\r\n		float depth = gl_FragCoord.z / gl_FragCoord.w;\r\n		float fogFactor = smoothstep(uFogNear, uFogFar, depth);\r\n		fragColor = mix(fragColor, vec4(uFogColor, fragColor.w), fogFactor);\r\n	}\r\n}";
-}));
-// src/Renderer/Effects/Level99Bubble.js
-function randRange(min, max) {
-	return min + Math.random() * (max - min);
-}
-function wrapDegrees(angle) {
-	angle %= 360;
-	if (angle < 0) angle += 360;
-	return angle;
-}
-/**
-* Advance a phase angle toward a random target, reseed when reached.
-* Returns { angle, target }
-*/
-function advancePhase(current, target, stepScale = 1) {
-	let diff = target - current;
-	diff = (diff + 540) % 360 - 180;
-	const step = (2 + Math.random()) * stepScale;
-	if (Math.abs(diff) <= step) {
-		current = target;
-		target = randRange(0, 360);
-	} else current = wrapDegrees(current + Math.sign(diff) * step);
-	return {
-		angle: current,
-		target
-	};
-}
-function pickColor(flag1) {
-	if (flag1 === 1) return {
-		r: 80 / 255,
-		g: 80 / 255,
-		b: 1
-	};
-	if (flag1 === 11 || flag1 === 3) return {
-		r: .85,
-		g: .85,
-		b: .85
-	};
-	return {
-		r: 1,
-		g: 1,
-		b: 1
-	};
-}
-/**
-* Create an anchor with initial state
-*/
-function createAnchor(isGhost, seedMaxUnits) {
-	return {
-		x: 0,
-		y: randRange(0, seedMaxUnits),
-		z: 0
-	};
-}
-var DEG_TO_RAD, GAME_TO_WORLD, NUM_COLUMNS, ANCHORS_PER_COL, BASE_LIFT, REF_RADIUS, REF_SPEED, REF_DRIFT_K, REF_SEED_MAX, REF_RESET_Y, REF_ALPHA_OFFSET, REF_ALPHA_GAIN, ANCHOR_SIGNS, ANCHOR_PHASE_OFFSETS, debugConfig, _program$13, _buffer$5, BILLBOARD_CORNERS, Level99Bubble;
-var init_Level99Bubble = __esmMin((() => {
-	init_Level99Bubble$2();
-	init_Level99Bubble$1();
-	init_WebGL();
-	init_Camera();
-	init_Altitude$1();
-	init_SpriteRenderer();
-	init_EffectTextureCache();
-	DEG_TO_RAD = Math.PI / 180;
-	GAME_TO_WORLD = .1 * 2.2;
-	NUM_COLUMNS = 4;
-	ANCHORS_PER_COL = 4;
-	BASE_LIFT = .05;
-	REF_RADIUS = 2.4;
-	REF_SPEED = .15;
-	REF_DRIFT_K = .15;
-	REF_SEED_MAX = 99;
-	REF_RESET_Y = -30;
-	REF_ALPHA_OFFSET = 20;
-	REF_ALPHA_GAIN = 30;
-	ANCHOR_SIGNS = [
-		{
-			kx: 1,
-			kz: 1
-		},
-		{
-			kx: -1,
-			kz: -1
-		},
-		{
-			kx: 1,
-			kz: -1
-		},
-		{
-			kx: -1,
-			kz: 1
-		}
-	];
-	ANCHOR_PHASE_OFFSETS = [
-		{
-			pa: 0,
-			pb: 2
-		},
-		{
-			pa: 4,
-			pb: 6
-		},
-		{
-			pa: 8,
-			pb: 10
-		},
-		{
-			pa: 12,
-			pb: 14
-		}
-	];
-	debugConfig = {
-		scaleMult: .6,
-		seedMax: REF_SEED_MAX,
-		ghostSeedMax: 60,
-		showRedBg: false,
-		bgAlpha: .3,
-		bgRadiusFactor: 2,
-		fallSpeedMult: 1,
-		respawnDepthMult: 1,
-		alphaOffset: REF_ALPHA_OFFSET,
-		alphaGain: REF_ALPHA_GAIN,
-		floorLimit: Math.abs(REF_RESET_Y)
-	};
-	BILLBOARD_CORNERS = [
-		{
-			x: -1,
-			y: -1
-		},
-		{
-			x: 1,
-			y: -1
-		},
-		{
-			x: 1,
-			y: 1
-		},
-		{
-			x: -1,
-			y: 1
-		}
-	];
-	Level99Bubble = class {
-		constructor(position, textureName, tick, flag1) {
-			this.position = position;
-			this.textureName = textureName || "whitelight.tga";
-			this.tick = tick || 0;
-			this._lastTick = tick || Date.now();
-			this.flag1 = flag1 === 0 || flag1 ? flag1 : 1;
-			const isGhost = this.flag1 === 11 || this.flag1 === 3;
-			this.baseRadius = this.flag1 === 1 ? REF_RADIUS : isGhost ? 3.2 : .8;
-			this.fallSpeed = isGhost ? .6 : REF_SPEED;
-			this.seedMax = isGhost ? debugConfig.ghostSeedMax : debugConfig.seedMax;
-			this.resetY = isGhost ? -debugConfig.ghostSeedMax : REF_RESET_Y;
-			this.driftK = REF_DRIFT_K;
-			this.color = pickColor(this.flag1);
-			this.isGhost = isGhost;
-			this.passCount = this.flag1 === 1 ? 2 : 1;
-			this.columns = [];
-			const numCols = isGhost ? 1 : NUM_COLUMNS;
-			for (let ec = 0; ec < numCols; ec++) {
-				const column = {
-					life: true,
-					anchors: [],
-					phases: /* @__PURE__ */ new Float32Array(16),
-					phaseTargets: /* @__PURE__ */ new Float32Array(16)
-				};
-				for (let p = 0; p < 16; p++) {
-					column.phases[p] = randRange(0, 360);
-					column.phaseTargets[p] = randRange(0, 360);
-				}
-				for (let a = 0; a < ANCHORS_PER_COL; a++) {
-					const anchor = createAnchor(isGhost, this.seedMax);
-					column.anchors.push(anchor);
-				}
-				this.columns.push(column);
-			}
-			this.quadData = /* @__PURE__ */ new Float32Array(30);
-			this.tmpPoints = [
-				[
-					0,
-					0,
-					0
-				],
-				[
-					0,
-					0,
-					0
-				],
-				[
-					0,
-					0,
-					0
-				],
-				[
-					0,
-					0,
-					0
-				]
-			];
-		}
-		init(gl) {
-			EffectTextureCache.getTexture(gl, `data/texture/effect/${this.textureName}`, (texture) => {
-				this.texture = texture;
-				this.ready = true;
-			});
-		}
-		free(gl) {
-			this.ready = false;
-		}
-		/**
-		* Compute alpha based on height using reference formula:
-		* alpha(y) = clamp(250 + gain*(y + offset), 0, 250)
-		* Full above y=-offset, fades out by y=-(offset + 250/gain)
-		*/
-		computeAlpha(localY) {
-			const offset = debugConfig.alphaOffset;
-			let alpha255 = 250 + debugConfig.alphaGain * (localY + offset);
-			alpha255 = Math.max(0, Math.min(250, alpha255));
-			return alpha255 / 255;
-		}
-		/**
-		* Update all phases in a column (advance toward random targets)
-		*/
-		updatePhases(column, stepScale = 1) {
-			for (let i = 0; i < 16; i++) {
-				const result = advancePhase(column.phases[i], column.phaseTargets[i], stepScale);
-				column.phases[i] = result.angle;
-				column.phaseTargets[i] = result.target;
-			}
-		}
-		/**
-		* Update a single anchor within a column
-		* Reference behavior:
-		* - X,Z jitter: x += kx * sin(phaseA), z += kz * sin(phaseB) when y < 0
-		* - Y drift: y -= v each frame
-		* - Reset when y < resetY: x=z=0, y=rand[0,seedMax], reseed phases
-		*/
-		updateAnchor(column, anchorIndex, stepScale = 1) {
-			const anchor = column.anchors[anchorIndex];
-			const signs = ANCHOR_SIGNS[anchorIndex];
-			const phaseOffsets = ANCHOR_PHASE_OFFSETS[anchorIndex];
-			if (anchor.y < 0) {
-				const phaseA = column.phases[phaseOffsets.pa] * DEG_TO_RAD;
-				const phaseB = column.phases[phaseOffsets.pb] * DEG_TO_RAD;
-				anchor.x += signs.kx * this.driftK * Math.sin(phaseA) * stepScale;
-				anchor.z += signs.kz * this.driftK * Math.sin(phaseB) * stepScale;
-			}
-			anchor.y -= this.fallSpeed * debugConfig.fallSpeedMult * stepScale;
-			const resetLimit = this.resetY * debugConfig.respawnDepthMult;
-			if (anchor.y < resetLimit) {
-				anchor.x = 0;
-				anchor.z = 0;
-				anchor.y = randRange(0, this.seedMax);
-				column.phases[phaseOffsets.pa] = randRange(0, 360);
-				column.phaseTargets[phaseOffsets.pa] = randRange(0, 360);
-				column.phases[phaseOffsets.pb] = randRange(0, 360);
-				column.phaseTargets[phaseOffsets.pb] = randRange(0, 360);
-			}
-		}
-		fillQuad(points, quadData) {
-			quadData[0] = points[0][0];
-			quadData[1] = points[0][1];
-			quadData[2] = points[0][2];
-			quadData[3] = 0;
-			quadData[4] = 0;
-			quadData[5] = points[1][0];
-			quadData[6] = points[1][1];
-			quadData[7] = points[1][2];
-			quadData[8] = 1;
-			quadData[9] = 0;
-			quadData[10] = points[2][0];
-			quadData[11] = points[2][1];
-			quadData[12] = points[2][2];
-			quadData[13] = 1;
-			quadData[14] = 1;
-			quadData[15] = points[2][0];
-			quadData[16] = points[2][1];
-			quadData[17] = points[2][2];
-			quadData[18] = 1;
-			quadData[19] = 1;
-			quadData[20] = points[3][0];
-			quadData[21] = points[3][1];
-			quadData[22] = points[3][2];
-			quadData[23] = 0;
-			quadData[24] = 1;
-			quadData[25] = points[0][0];
-			quadData[26] = points[0][1];
-			quadData[27] = points[0][2];
-			quadData[28] = 0;
-			quadData[29] = 0;
-		}
-		render(gl, tick) {
-			if (!this.ready || !this.texture) return;
-			const uniform = _program$13.uniform;
-			const groundZ = Altitude.getCellHeight(this.position[0], this.position[1]);
-			const basePos = [
-				this.position[0] + .5,
-				-groundZ - BASE_LIFT,
-				this.position[1] + .5
-			];
-			const viewPitch = Camera.angle[0];
-			const viewYaw = Camera.angle[1];
-			const beta = (360 - viewPitch + 90) % 360 * DEG_TO_RAD;
-			const alpha = (360 - viewYaw) % 360 * DEG_TO_RAD;
-			const sinBeta = Math.sin(beta);
-			const cosBeta = Math.cos(beta);
-			const sinAlpha = Math.sin(alpha);
-			const cosAlpha = Math.cos(alpha);
-			gl.bindTexture(gl.TEXTURE_2D, this.texture);
-			if (debugConfig.showRedBg) this.renderBackground(gl, basePos);
-			const radius = this.baseRadius * GAME_TO_WORLD * debugConfig.scaleMult;
-			const RAG_TICK_MS = 25;
-			const dt = Math.min(tick - (this._lastTick || tick), 250);
-			this._lastTick = tick;
-			const stepScale = dt / RAG_TICK_MS;
-			for (let ec = 0; ec < this.columns.length; ec++) {
-				const column = this.columns[ec];
-				if (!column.life) continue;
-				this.updatePhases(column, stepScale);
-				for (let ai = 0; ai < column.anchors.length; ai++) {
-					this.updateAnchor(column, ai, stepScale);
-					const anchor = column.anchors[ai];
-					const anchorWorldX = anchor.x * GAME_TO_WORLD;
-					const anchorWorldY = anchor.y * GAME_TO_WORLD;
-					const anchorWorldZ = anchor.z * GAME_TO_WORLD;
-					for (let k = 0; k < BILLBOARD_CORNERS.length; k++) {
-						const corner = BILLBOARD_CORNERS[k];
-						const localX = corner.x * radius;
-						const localZ = corner.y * radius;
-						const ry = -localZ * sinBeta;
-						let rz = localZ * cosBeta;
-						const rx = localX * cosAlpha + rz * sinAlpha;
-						rz = -localX * sinAlpha + rz * cosAlpha;
-						const finalX = basePos[0] + anchorWorldX + rx;
-						const finalY = basePos[1] + anchorWorldY + ry;
-						const finalZ = basePos[2] + anchorWorldZ + rz;
-						this.tmpPoints[k][0] = finalX;
-						this.tmpPoints[k][1] = finalY;
-						this.tmpPoints[k][2] = finalZ;
-					}
-					if (anchor.y > 0) continue;
-					const alphaValue = this.computeAlpha(anchor.y);
-					if (alphaValue <= 0) continue;
-					this.fillQuad(this.tmpPoints, this.quadData);
-					gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.quadData);
-					const self = this;
-					SpriteRenderer.runWithDepth(true, false, false, function() {
-						for (let pass = 0; pass < self.passCount; pass++) {
-							gl.uniform4f(uniform.uColor, self.color.r, self.color.g, self.color.b, alphaValue);
-							gl.uniform1f(uniform.uZIndex, .01 + ec * .002 + ai * 1e-4 + pass * 5e-5);
-							gl.drawArrays(gl.TRIANGLES, 0, 6);
-						}
-					});
-				}
-			}
-		}
-		renderBackground(gl, basePos) {
-			const uniform = _program$13.uniform;
-			const radius = this.baseRadius * GAME_TO_WORLD * debugConfig.bgRadiusFactor;
-			const height = this.seedMax * GAME_TO_WORLD;
-			function drawQuad(v0, v1, v2, v3) {
-				for (let i = 0; i < 3; i++) {
-					this.tmpPoints[0][i] = v0[i];
-					this.tmpPoints[1][i] = v1[i];
-					this.tmpPoints[2][i] = v2[i];
-					this.tmpPoints[3][i] = v3[i];
-				}
-				this.fillQuad(this.tmpPoints, this.quadData);
-				gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.quadData);
-				gl.uniform1i(uniform.uSolidBg, 1);
-				gl.uniform4f(uniform.uColor, 1, 0, 0, debugConfig.bgAlpha);
-				gl.uniform1f(uniform.uZIndex, 5e-4);
-				SpriteRenderer.runWithDepth(true, true, false, function() {
-					gl.drawArrays(gl.TRIANGLES, 0, 6);
-				});
-			}
-			const x0 = basePos[0] - radius;
-			const x1 = basePos[0] + radius;
-			const z0 = basePos[2] - radius;
-			const z1 = basePos[2] + radius;
-			const y0 = basePos[1];
-			const y1 = basePos[1] + height;
-			drawQuad.call(this, [
-				x0,
-				y0,
-				z0
-			], [
-				x1,
-				y0,
-				z0
-			], [
-				x1,
-				y0,
-				z1
-			], [
-				x0,
-				y0,
-				z1
-			]);
-			drawQuad.call(this, [
-				x0,
-				y1,
-				z0
-			], [
-				x1,
-				y1,
-				z0
-			], [
-				x1,
-				y1,
-				z1
-			], [
-				x0,
-				y1,
-				z1
-			]);
-			drawQuad.call(this, [
-				x0,
-				y0,
-				z0
-			], [
-				x1,
-				y0,
-				z0
-			], [
-				x1,
-				y1,
-				z0
-			], [
-				x0,
-				y1,
-				z0
-			]);
-			drawQuad.call(this, [
-				x1,
-				y0,
-				z0
-			], [
-				x1,
-				y0,
-				z1
-			], [
-				x1,
-				y1,
-				z1
-			], [
-				x1,
-				y1,
-				z0
-			]);
-			drawQuad.call(this, [
-				x1,
-				y0,
-				z1
-			], [
-				x0,
-				y0,
-				z1
-			], [
-				x0,
-				y1,
-				z1
-			], [
-				x1,
-				y1,
-				z1
-			]);
-			drawQuad.call(this, [
-				x0,
-				y0,
-				z1
-			], [
-				x0,
-				y0,
-				z0
-			], [
-				x0,
-				y1,
-				z0
-			], [
-				x0,
-				y1,
-				z1
-			]);
-			gl.uniform1i(uniform.uSolidBg, 0);
-		}
-		static init(gl) {
-			_program$13 = WebGL_default.createShaderProgram(gl, Level99Bubble_default$1, Level99Bubble_default);
-			_buffer$5 = gl.createBuffer();
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$5);
-			gl.bufferData(gl.ARRAY_BUFFER, 120, gl.DYNAMIC_DRAW);
-			this.ready = true;
-			this.renderBeforeEntities = true;
-		}
 		static free(gl) {
 			if (_program$13) {
 				gl.deleteProgram(_program$13);
@@ -263538,7 +263786,10 @@ var init_Level99Bubble = __esmMin((() => {
 			}
 			this.ready = false;
 		}
-		static beforeRender(gl, modelView, projection, fog) {
+		/**
+		* Before render setup
+		*/
+		static beforeRender(gl, modelView, projection, fog, tick) {
 			const uniform = _program$13.uniform;
 			const attribute = _program$13.attribute;
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
@@ -263551,13 +263802,15 @@ var init_Level99Bubble = __esmMin((() => {
 			gl.uniform3fv(uniform.uFogColor, fog.color);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.uniform1i(uniform.uDiffuse, 0);
-			gl.uniform1i(uniform.uSolidBg, 0);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$5);
 			gl.enableVertexAttribArray(attribute.aPosition);
 			gl.enableVertexAttribArray(attribute.aTextureCoord);
 			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
 			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 20, 12);
 		}
+		/**
+		* After render cleanup
+		*/
 		static afterRender(gl) {
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 			gl.disableVertexAttribArray(_program$13.attribute.aPosition);
@@ -265139,15 +265392,34 @@ var init_SpiderWeb = __esmMin((() => {
 // src/Renderer/Effects/SpiritSphere.vs?raw
 var SpiritSphere_default$1;
 var init_SpiritSphere$2 = __esmMin((() => {
-	SpiritSphere_default$1 = "#version 300 es\r\n#pragma vscode_glsllint_stage : vert\r\nprecision highp float;\r\n\r\nin vec2 aPosition;\r\nin vec2 aTextureCoord;\r\n\r\nout vec2 vTextureCoord;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\nuniform mat4 uTextureRotMat;\r\nuniform mat4 uRotationMat;\r\n\r\nuniform float uCameraZoom;\r\n\r\nuniform vec3 uPosition;\r\nuniform float uSize;\r\nuniform float uZIndex;\r\n\r\nvoid main(void) {\r\n\r\n    vec4 position  = vec4(uPosition.x + 0.5, -uPosition.z - 2.0, uPosition.y + 0.5, 1.0);\r\n    \r\n    vec4 pos2      = vec4(aPosition.x * uSize, 0.0, aPosition.y * uSize, 0.0) * uTextureRotMat;\r\n    pos2.x        += 1.0;\r\n    position      += pos2 * uRotationMat;\r\n\r\n    gl_Position    = uProjectionMat * uModelViewMat * position;\r\n    gl_Position.z -= uZIndex / max(uCameraZoom, 1.0);\r\n\r\n    vTextureCoord  = aTextureCoord;\r\n}";
+	SpiritSphere_default$1 = "#version 300 es\r\n#pragma vscode_glsllint_stage : vert\r\nprecision highp float;\r\n\r\nin vec2 aPosition;\r\nin vec2 aTextureCoord;\r\nin vec4 aPosSize;\r\nin vec4 aColor;\r\nin vec2 aExtra;\r\n\r\nout vec2 vTextureCoord;\r\nout vec4 vColor;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\nuniform mat4 uTextureRotMats[5];\r\nuniform mat4 uRotationMats[5];\r\n\r\nuniform float uCameraZoom;\r\n\r\nvoid main(void) {\r\n    int idx = int(aExtra.y);\r\n    float size = aPosSize.w;\r\n\r\n    vec4 position  = vec4(aPosSize.x + 0.5, -aPosSize.z - 2.0, aPosSize.y + 0.5, 1.0);\r\n\r\n    vec4 pos2      = vec4(aPosition.x * size, 0.0, aPosition.y * size, 0.0) * uTextureRotMats[idx];\r\n    pos2.x        += 1.0;\r\n    position      += pos2 * uRotationMats[idx];\r\n\r\n    gl_Position    = uProjectionMat * uModelViewMat * position;\r\n    gl_Position.z -= aExtra.x / max(uCameraZoom, 1.0);\r\n\r\n    vTextureCoord  = aTextureCoord;\r\n    vColor         = aColor;\r\n}";
 }));
 // src/Renderer/Effects/SpiritSphere.fs?raw
 var SpiritSphere_default;
 var init_SpiritSphere$1 = __esmMin((() => {
-	SpiritSphere_default = "#version 300 es\r\n#pragma vscode_glsllint_stage : frag\r\nprecision highp float;    \r\n\r\nin vec2 vTextureCoord;\r\nout vec4 fragColor;\r\n\r\nuniform vec4 uColor;\r\nuniform sampler2D uDiffuse;\r\nfloat tmp;\r\n\r\nvoid main(void) {\r\n    vec4 textureSample = texture( uDiffuse,  vTextureCoord.st );\r\n    \r\n    textureSample *= uColor;\r\n    \r\n    /*if (texture.r < 0.1 && texture.g < 0.1 && texture.b < 0.1) {\r\n        discard;\r\n    }*/\r\n    \r\n    fragColor = textureSample;\r\n\r\n}";
+	SpiritSphere_default = "#version 300 es\r\n#pragma vscode_glsllint_stage : frag\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nin vec4 vColor;\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\nfloat tmp;\r\n\r\nvoid main(void) {\r\n    vec4 textureSample = texture( uDiffuse,  vTextureCoord.st );\r\n\r\n    textureSample *= vColor;\r\n\r\n    /*if (texture.r < 0.1 && texture.g < 0.1 && texture.b < 0.1) {\r\n        discard;\r\n    }*/\r\n\r\n    fragColor = textureSample;\r\n\r\n}";
 }));
 // src/Renderer/Effects/SpiritSphere.js
-var _texture$3, _program$8, _buffer$1, mat4$3, _rotationMatrices$1, SpiritSphere;
+function pushSphereQuad$1(pos, size, r, g, b, a, zIndex, rotIdx) {
+	if ((_batchCount$1 + 1) * INSTANCE_FLOATS$1 > _instanceData$1.length) {
+		const next = new Float32Array(_instanceData$1.length * 2);
+		next.set(_instanceData$1);
+		_instanceData$1 = next;
+	}
+	let o = _batchCount$1 * INSTANCE_FLOATS$1;
+	_instanceData$1[o++] = pos[0];
+	_instanceData$1[o++] = pos[1];
+	_instanceData$1[o++] = pos[2];
+	_instanceData$1[o++] = size;
+	_instanceData$1[o++] = r;
+	_instanceData$1[o++] = g;
+	_instanceData$1[o++] = b;
+	_instanceData$1[o++] = a;
+	_instanceData$1[o++] = zIndex;
+	_instanceData$1[o] = rotIdx;
+	_batchCount$1++;
+}
+var _texture$3, _program$8, _buffer$1, INSTANCE_FLOATS$1, INSTANCE_STRIDE$1, _instanceBuffer$1, _instanceData$1, _batchCount$1, _texRotFlat$1, _posRotFlat$1, mat4$3, _rotationMatrices$1, _textureMatrix$1, SpiritSphere;
 var init_SpiritSphere = __esmMin((() => {
 	init_WebGL();
 	init_Texture();
@@ -265158,6 +265430,13 @@ var init_SpiritSphere = __esmMin((() => {
 	init_SpriteRenderer();
 	init_SpiritSphere$2();
 	init_SpiritSphere$1();
+	INSTANCE_FLOATS$1 = 10;
+	INSTANCE_STRIDE$1 = 40;
+	_instanceBuffer$1 = null;
+	_instanceData$1 = new Float32Array(256 * INSTANCE_FLOATS$1);
+	_batchCount$1 = 0;
+	_texRotFlat$1 = /* @__PURE__ */ new Float32Array(80);
+	_posRotFlat$1 = /* @__PURE__ */ new Float32Array(80);
 	mat4$3 = gl_matrix_default.mat4;
 	_rotationMatrices$1 = (function() {
 		const matrices = [];
@@ -265167,7 +265446,7 @@ var init_SpiritSphere = __esmMin((() => {
 		});
 		return matrices;
 	})();
-	mat4$3.create();
+	_textureMatrix$1 = mat4$3.create();
 	SpiritSphere = class SpiritSphere {
 		constructor(entity, num, isCoin) {
 			this.position = entity.position;
@@ -265184,6 +265463,7 @@ var init_SpiritSphere = __esmMin((() => {
 		static init(gl) {
 			_program$8 = WebGL_default.createShaderProgram(gl, SpiritSphere_default$1, SpiritSphere_default);
 			_buffer$1 = gl.createBuffer();
+			_instanceBuffer$1 = gl.createBuffer();
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$1);
 			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
 				-1,
@@ -265239,28 +265519,41 @@ var init_SpiritSphere = __esmMin((() => {
 				gl.deleteProgram(_program$8);
 				_program$8 = null;
 			}
-			if (_buffer$1) gl.deleteBuffer(_buffer$1);
+			if (_buffer$1) {
+				gl.deleteBuffer(_buffer$1);
+				_buffer$1 = null;
+			}
+			if (_instanceBuffer$1) {
+				gl.deleteBuffer(_instanceBuffer$1);
+				_instanceBuffer$1 = null;
+			}
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog, tick) {
 			const uniform = _program$8.uniform;
 			const attribute = _program$8.attribute;
 			gl.useProgram(_program$8);
+			_batchCount$1 = 0;
 			let _matrix, offset;
 			for (let i = 0, _len = _rotationMatrices$1.length; i < _len; i++) {
 				const vcRad = (Camera.angle[0] - 90) * Math.PI / 180;
 				const hcRad = Camera.angle[1] * Math.PI / 180;
 				offset = i * 2 * Math.PI / _rotationMatrices$1.length;
 				const rotRad = offset - tick / 64 / 180 * Math.PI;
-				const textureMatrix = mat4$3.create();
-				mat4$3.rotateX(_rotationMatrices$1[i].texMat, textureMatrix, vcRad);
+				mat4$3.identity(_textureMatrix$1);
+				mat4$3.rotateX(_rotationMatrices$1[i].texMat, _textureMatrix$1, vcRad);
 				mat4$3.rotateY(_rotationMatrices$1[i].texMat, _rotationMatrices$1[i].texMat, hcRad - rotRad);
 				_matrix = _rotationMatrices$1[i].posMat;
 				mat4$3.identity(_matrix);
 				mat4$3.rotateY(_matrix, _matrix, rotRad);
+				_texRotFlat$1.set(_rotationMatrices$1[i].texMat, i * 16);
+				_posRotFlat$1.set(_matrix, i * 16);
 			}
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
+			gl.uniformMatrix4fv(uniform["uTextureRotMats[0]"], false, _texRotFlat$1);
+			gl.uniformMatrix4fv(uniform["uRotationMats[0]"], false, _posRotFlat$1);
+			gl.uniform1f(uniform.uCameraZoom, Camera.zoom);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, _texture$3);
 			gl.uniform1i(uniform.uDiffuse, 0);
@@ -265269,107 +265562,70 @@ var init_SpiritSphere = __esmMin((() => {
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$1);
 			gl.vertexAttribPointer(attribute.aPosition, 2, gl.FLOAT, false, 16, 0);
 			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 16, 8);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer$1);
+			if (attribute.aPosSize !== void 0) {
+				gl.enableVertexAttribArray(attribute.aPosSize);
+				gl.vertexAttribPointer(attribute.aPosSize, 4, gl.FLOAT, false, INSTANCE_STRIDE$1, 0);
+				gl.vertexAttribDivisor(attribute.aPosSize, 1);
+			}
+			if (attribute.aColor !== void 0) {
+				gl.enableVertexAttribArray(attribute.aColor);
+				gl.vertexAttribPointer(attribute.aColor, 4, gl.FLOAT, false, INSTANCE_STRIDE$1, 16);
+				gl.vertexAttribDivisor(attribute.aColor, 1);
+			}
+			if (attribute.aExtra !== void 0) {
+				gl.enableVertexAttribArray(attribute.aExtra);
+				gl.vertexAttribPointer(attribute.aExtra, 2, gl.FLOAT, false, INSTANCE_STRIDE$1, 32);
+				gl.vertexAttribDivisor(attribute.aExtra, 1);
+			}
 		}
 		render(gl, tick) {
-			const uniform = _program$8.uniform;
-			gl.uniform3fv(uniform.uPosition, this.position);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$1);
-			gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-			gl.uniform1f(uniform.uCameraZoom, Camera.zoom);
-			SpriteRenderer.runWithDepth(true, false, false, () => {
-				let _matrix;
-				for (let i = this.num; i > 0; i--) {
-					_matrix = _rotationMatrices$1[i % _rotationMatrices$1.length];
-					gl.uniformMatrix4fv(uniform.uTextureRotMat, false, _matrix.texMat);
-					gl.uniformMatrix4fv(uniform.uRotationMat, false, _matrix.posMat);
-					if (i > 10) {
-						if (this.isCoin) {
-							gl.uniform1f(uniform.uSize, .3);
-							gl.uniform4fv(uniform.uColor, [
-								1,
-								.9,
-								.4,
-								.2 * this.initialAlpha
-							]);
-						} else {
-							gl.uniform1f(uniform.uSize, .55);
-							gl.uniform4fv(uniform.uColor, [
-								0,
-								0,
-								1,
-								.2 * this.initialAlpha
-							]);
-						}
-						gl.uniform1f(uniform.uZIndex, 0);
-						gl.drawArrays(gl.TRIANGLES, 0, 6);
-					} else if (i > 5) {
-						if (this.isCoin) {
-							gl.uniform1f(uniform.uSize, .2);
-							gl.uniform4fv(uniform.uColor, [
-								1,
-								.9,
-								.4,
-								.4 * this.initialAlpha
-							]);
-						} else {
-							gl.uniform1f(uniform.uSize, .35);
-							gl.uniform4fv(uniform.uColor, [
-								0,
-								0,
-								1,
-								.6 * this.initialAlpha
-							]);
-						}
-						gl.uniform1f(uniform.uZIndex, .01);
-						gl.drawArrays(gl.TRIANGLES, 0, 6);
-					} else {
-						if (this.isCoin) {
-							gl.uniform1f(uniform.uSize, .1);
-							gl.uniform4fv(uniform.uColor, [
-								1,
-								.9,
-								.4,
-								.6 * this.initialAlpha
-							]);
-						} else {
-							gl.uniform1f(uniform.uSize, .25);
-							gl.uniform4fv(uniform.uColor, [
-								0,
-								0,
-								1,
-								1 * this.initialAlpha
-							]);
-						}
-						gl.uniform1f(uniform.uZIndex, .02);
-						gl.drawArrays(gl.TRIANGLES, 0, 6);
-						if (this.isCoin) {
-							gl.uniform1f(uniform.uSize, .05);
-							gl.uniform4fv(uniform.uColor, [
-								1,
-								1,
-								.7,
-								1 * this.initialAlpha
-							]);
-						} else {
-							gl.uniform1f(uniform.uSize, .15);
-							gl.uniform4fv(uniform.uColor, [
-								.8,
-								.8,
-								1,
-								1 * this.initialAlpha
-							]);
-						}
-						gl.uniform1f(uniform.uZIndex, .03);
-						gl.drawArrays(gl.TRIANGLES, 0, 6);
-					}
+			const alpha = this.initialAlpha;
+			const pos = this.position;
+			for (let i = this.num; i > 0; i--) {
+				const rotIdx = i % _rotationMatrices$1.length;
+				if (i > 10) {
+					if (this.isCoin) pushSphereQuad$1(pos, .3, 1, .9, .4, .2 * alpha, 0, rotIdx);
+					else pushSphereQuad$1(pos, .55, 0, 0, 1, .2 * alpha, 0, rotIdx);
+				} else if (i > 5) {
+					if (this.isCoin) pushSphereQuad$1(pos, .2, 1, .9, .4, .4 * alpha, .01, rotIdx);
+					else pushSphereQuad$1(pos, .35, 0, 0, 1, .6 * alpha, .01, rotIdx);
+				} else if (this.isCoin) {
+					pushSphereQuad$1(pos, .1, 1, .9, .4, .6 * alpha, .02, rotIdx);
+					pushSphereQuad$1(pos, .05, 1, 1, .7, 1 * alpha, .03, rotIdx);
+				} else {
+					pushSphereQuad$1(pos, .25, 0, 0, 1, 1 * alpha, .02, rotIdx);
+					pushSphereQuad$1(pos, .15, .8, .8, 1, 1 * alpha, .03, rotIdx);
 				}
-			});
+			}
 			if (this.initialAlpha < 1) this.initialAlpha = Math.min(this.initialAlpha + .005, 1);
 		}
 		static afterRender(gl) {
+			if (_batchCount$1 > 0) {
+				gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer$1);
+				gl.bufferData(gl.ARRAY_BUFFER, _instanceData$1.subarray(0, _batchCount$1 * INSTANCE_FLOATS$1), gl.DYNAMIC_DRAW);
+				gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+				SpriteRenderer.runWithDepth(true, false, false, () => {
+					gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, _batchCount$1);
+				});
+				_batchCount$1 = 0;
+			}
+			const attribute = _program$8.attribute;
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-			gl.disableVertexAttribArray(_program$8.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$8.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(attribute.aPosition);
+			gl.disableVertexAttribArray(attribute.aTextureCoord);
+			if (attribute.aPosSize !== void 0) {
+				gl.vertexAttribDivisor(attribute.aPosSize, 0);
+				gl.disableVertexAttribArray(attribute.aPosSize);
+			}
+			if (attribute.aColor !== void 0) {
+				gl.vertexAttribDivisor(attribute.aColor, 0);
+				gl.disableVertexAttribArray(attribute.aColor);
+			}
+			if (attribute.aExtra !== void 0) {
+				gl.vertexAttribDivisor(attribute.aExtra, 0);
+				gl.disableVertexAttribArray(attribute.aExtra);
+			}
 		}
 	};
 	SpiritSphere.renderBeforeEntities = false;
@@ -268754,15 +269010,34 @@ var init_RotateLine = __esmMin((() => {
 // src/Renderer/Effects/WarlockSphere.vs?raw
 var WarlockSphere_default$1;
 var init_WarlockSphere$2 = __esmMin((() => {
-	WarlockSphere_default$1 = "#version 300 es\r\n#pragma vscode_glsllint_stage : vert\r\nprecision highp float;\r\n\r\nin vec2 aPosition;\r\nin vec2 aTextureCoord;\r\n\r\nout vec2 vTextureCoord;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\nuniform mat4 uTextureRotMat;\r\nuniform mat4 uRotationMat;\r\n\r\nuniform float uCameraZoom;\r\n\r\nuniform vec3 uPosition;\r\nuniform float uSize;\r\nuniform float uZIndex;\r\n\r\nvoid main(void) {\r\n\r\n    vec4 position  = vec4(uPosition.x + 0.5, -uPosition.z - 2.0, uPosition.y + 0.5, 1.0);\r\n    \r\n    vec4 pos2      = vec4(aPosition.x * uSize, 0.0, aPosition.y * uSize, 0.0) * uTextureRotMat;\r\n    pos2.x        += 1.0;\r\n    position      += pos2 * uRotationMat;\r\n\r\n    gl_Position    = uProjectionMat * uModelViewMat * position;\r\n    gl_Position.z -= uZIndex / max(uCameraZoom, 1.0);\r\n\r\n    vTextureCoord  = aTextureCoord;\r\n}";
+	WarlockSphere_default$1 = "#version 300 es\r\n#pragma vscode_glsllint_stage : vert\r\nprecision highp float;\r\n\r\nin vec2 aPosition;\r\nin vec2 aTextureCoord;\r\nin vec4 aPosSize;\r\nin vec4 aColor;\r\nin vec2 aExtra;\r\n\r\nout vec2 vTextureCoord;\r\nout vec4 vColor;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\nuniform mat4 uTextureRotMats[5];\r\nuniform mat4 uRotationMats[5];\r\n\r\nuniform float uCameraZoom;\r\n\r\nvoid main(void) {\r\n    int idx = int(aExtra.y);\r\n    float size = aPosSize.w;\r\n\r\n    vec4 position  = vec4(aPosSize.x + 0.5, -aPosSize.z - 2.0, aPosSize.y + 0.5, 1.0);\r\n\r\n    vec4 pos2      = vec4(aPosition.x * size, 0.0, aPosition.y * size, 0.0) * uTextureRotMats[idx];\r\n    pos2.x        += 1.0;\r\n    position      += pos2 * uRotationMats[idx];\r\n\r\n    gl_Position    = uProjectionMat * uModelViewMat * position;\r\n    gl_Position.z -= aExtra.x / max(uCameraZoom, 1.0);\r\n\r\n    vTextureCoord  = aTextureCoord;\r\n    vColor         = aColor;\r\n}";
 }));
 // src/Renderer/Effects/WarlockSphere.fs?raw
 var WarlockSphere_default;
 var init_WarlockSphere$1 = __esmMin((() => {
-	WarlockSphere_default = "#version 300 es\r\n#pragma vscode_glsllint_stage : frag\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\n\r\nuniform vec4 uColor;\r\nuniform sampler2D uDiffuse;\r\nfloat tmp;\r\nout vec4 fragColor;\r\n\r\nvoid main(void) {\r\n    vec4 textureSample = texture( uDiffuse,  vTextureCoord.st );\r\n    \r\n    textureSample *= uColor;\r\n    \r\n    /*if (texture.r < 0.1 && texture.g < 0.1 && texture.b < 0.1) {\r\n        discard;\r\n    }*/\r\n    \r\n    fragColor = textureSample;\r\n\r\n}";
+	WarlockSphere_default = "#version 300 es\r\n#pragma vscode_glsllint_stage : frag\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nin vec4 vColor;\r\n\r\nuniform sampler2D uDiffuse;\r\nfloat tmp;\r\nout vec4 fragColor;\r\n\r\nvoid main(void) {\r\n    vec4 textureSample = texture( uDiffuse,  vTextureCoord.st );\r\n\r\n    textureSample *= vColor;\r\n\r\n    /*if (texture.r < 0.1 && texture.g < 0.1 && texture.b < 0.1) {\r\n        discard;\r\n    }*/\r\n\r\n    fragColor = textureSample;\r\n\r\n}";
 }));
 // src/Renderer/Effects/WarlockSphere.js
-var _texture, _program, _buffer, mat4$2, _rotationMatrices, WLS, SphereFiles, WarlockSphere;
+function pushSphereQuad(pos, size, r, g, b, a, zIndex, rotIdx) {
+	if ((_batchCount + 1) * INSTANCE_FLOATS > _instanceData.length) {
+		const next = new Float32Array(_instanceData.length * 2);
+		next.set(_instanceData);
+		_instanceData = next;
+	}
+	let o = _batchCount * INSTANCE_FLOATS;
+	_instanceData[o++] = pos[0];
+	_instanceData[o++] = pos[1];
+	_instanceData[o++] = pos[2];
+	_instanceData[o++] = size;
+	_instanceData[o++] = r;
+	_instanceData[o++] = g;
+	_instanceData[o++] = b;
+	_instanceData[o++] = a;
+	_instanceData[o++] = zIndex;
+	_instanceData[o] = rotIdx;
+	_batchCount++;
+}
+var _texture, _program, _buffer, INSTANCE_FLOATS, INSTANCE_STRIDE, _instanceBuffer, _instanceData, _batchCount, _texRotFlat, _posRotFlat, mat4$2, _rotationMatrices, _textureMatrix, WLS, SphereFiles, WarlockSphere;
 var init_WarlockSphere = __esmMin((() => {
 	init_WebGL();
 	init_Texture();
@@ -268773,6 +269048,13 @@ var init_WarlockSphere = __esmMin((() => {
 	init_Configs();
 	init_WarlockSphere$2();
 	init_WarlockSphere$1();
+	INSTANCE_FLOATS = 10;
+	INSTANCE_STRIDE = 40;
+	_instanceBuffer = null;
+	_instanceData = new Float32Array(256 * INSTANCE_FLOATS);
+	_batchCount = 0;
+	_texRotFlat = /* @__PURE__ */ new Float32Array(80);
+	_posRotFlat = /* @__PURE__ */ new Float32Array(80);
 	mat4$2 = gl_matrix_default.mat4;
 	_rotationMatrices = (function() {
 		const matrices = [];
@@ -268782,7 +269064,7 @@ var init_WarlockSphere = __esmMin((() => {
 		});
 		return matrices;
 	})();
-	mat4$2.create();
+	_textureMatrix = mat4$2.create();
 	WLS = {
 		FIRE: 68,
 		WIND: 69,
@@ -268809,6 +269091,7 @@ var init_WarlockSphere = __esmMin((() => {
 		static init(gl) {
 			_program = WebGL_default.createShaderProgram(gl, WarlockSphere_default$1, WarlockSphere_default);
 			_buffer = gl.createBuffer();
+			_instanceBuffer = gl.createBuffer();
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer);
 			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
 				-1,
@@ -268864,28 +269147,41 @@ var init_WarlockSphere = __esmMin((() => {
 				gl.deleteProgram(_program);
 				_program = null;
 			}
-			if (_buffer) gl.deleteBuffer(_buffer);
+			if (_buffer) {
+				gl.deleteBuffer(_buffer);
+				_buffer = null;
+			}
+			if (_instanceBuffer) {
+				gl.deleteBuffer(_instanceBuffer);
+				_instanceBuffer = null;
+			}
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog, tick) {
 			const uniform = _program.uniform;
 			const attribute = _program.attribute;
 			gl.useProgram(_program);
+			_batchCount = 0;
 			let _matrix, offset;
 			for (let i = 0, _len = _rotationMatrices.length; i < _len; i++) {
 				const vcRad = (Camera.angle[0] - 90) * Math.PI / 180;
 				const hcRad = Camera.angle[1] * Math.PI / 180;
 				offset = i * 2 * Math.PI / _rotationMatrices.length;
 				const rotRad = offset - tick / 64 / 180 * Math.PI;
-				const textureMatrix = mat4$2.create();
-				mat4$2.rotateX(_rotationMatrices[i].texMat, textureMatrix, vcRad);
+				mat4$2.identity(_textureMatrix);
+				mat4$2.rotateX(_rotationMatrices[i].texMat, _textureMatrix, vcRad);
 				mat4$2.rotateY(_rotationMatrices[i].texMat, _rotationMatrices[i].texMat, hcRad - rotRad);
 				_matrix = _rotationMatrices[i].posMat;
 				mat4$2.identity(_matrix);
 				mat4$2.rotateY(_matrix, _matrix, rotRad);
+				_texRotFlat.set(_rotationMatrices[i].texMat, i * 16);
+				_posRotFlat.set(_matrix, i * 16);
 			}
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
+			gl.uniformMatrix4fv(uniform["uTextureRotMats[0]"], false, _texRotFlat);
+			gl.uniformMatrix4fv(uniform["uRotationMats[0]"], false, _posRotFlat);
+			gl.uniform1f(uniform.uCameraZoom, Camera.zoom);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, _texture);
 			gl.uniform1i(uniform.uDiffuse, 0);
@@ -268894,107 +269190,70 @@ var init_WarlockSphere = __esmMin((() => {
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer);
 			gl.vertexAttribPointer(attribute.aPosition, 2, gl.FLOAT, false, 16, 0);
 			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 16, 8);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer);
+			if (attribute.aPosSize !== void 0) {
+				gl.enableVertexAttribArray(attribute.aPosSize);
+				gl.vertexAttribPointer(attribute.aPosSize, 4, gl.FLOAT, false, INSTANCE_STRIDE, 0);
+				gl.vertexAttribDivisor(attribute.aPosSize, 1);
+			}
+			if (attribute.aColor !== void 0) {
+				gl.enableVertexAttribArray(attribute.aColor);
+				gl.vertexAttribPointer(attribute.aColor, 4, gl.FLOAT, false, INSTANCE_STRIDE, 16);
+				gl.vertexAttribDivisor(attribute.aColor, 1);
+			}
+			if (attribute.aExtra !== void 0) {
+				gl.enableVertexAttribArray(attribute.aExtra);
+				gl.vertexAttribPointer(attribute.aExtra, 2, gl.FLOAT, false, INSTANCE_STRIDE, 32);
+				gl.vertexAttribDivisor(attribute.aExtra, 1);
+			}
 		}
 		render(gl, tick) {
-			const uniform = _program.uniform;
-			gl.uniform3fv(uniform.uPosition, this.position);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer);
-			gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-			gl.uniform1f(uniform.uCameraZoom, Camera.zoom);
-			let _matrix;
-			SpriteRenderer.runWithDepth(false, true, false, () => {
-				for (let i = this.spheres.length; i > 0; i--) {
-					_matrix = _rotationMatrices[i % _rotationMatrices.length];
-					gl.uniformMatrix4fv(uniform.uTextureRotMat, false, _matrix.texMat);
-					gl.uniformMatrix4fv(uniform.uRotationMat, false, _matrix.posMat);
-					if (i > 10) {
-						if (this.isCoin) {
-							gl.uniform1f(uniform.uSize, .3);
-							gl.uniform4fv(uniform.uColor, [
-								1,
-								.9,
-								.4,
-								.2 * this.initialAlpha
-							]);
-						} else {
-							gl.uniform1f(uniform.uSize, .55);
-							gl.uniform4fv(uniform.uColor, [
-								0,
-								0,
-								1,
-								.2 * this.initialAlpha
-							]);
-						}
-						gl.uniform1f(uniform.uZIndex, 0);
-						gl.drawArrays(gl.TRIANGLES, 0, 6);
-					} else if (i > 5) {
-						if (this.isCoin) {
-							gl.uniform1f(uniform.uSize, .2);
-							gl.uniform4fv(uniform.uColor, [
-								1,
-								.9,
-								.4,
-								.4 * this.initialAlpha
-							]);
-						} else {
-							gl.uniform1f(uniform.uSize, .35);
-							gl.uniform4fv(uniform.uColor, [
-								0,
-								0,
-								1,
-								.6 * this.initialAlpha
-							]);
-						}
-						gl.uniform1f(uniform.uZIndex, .01);
-						gl.drawArrays(gl.TRIANGLES, 0, 6);
-					} else {
-						if (this.isCoin) {
-							gl.uniform1f(uniform.uSize, .1);
-							gl.uniform4fv(uniform.uColor, [
-								1,
-								.9,
-								.4,
-								.6 * this.initialAlpha
-							]);
-						} else {
-							gl.uniform1f(uniform.uSize, .25);
-							gl.uniform4fv(uniform.uColor, [
-								0,
-								0,
-								1,
-								1 * this.initialAlpha
-							]);
-						}
-						gl.uniform1f(uniform.uZIndex, .02);
-						gl.drawArrays(gl.TRIANGLES, 0, 6);
-						if (this.isCoin) {
-							gl.uniform1f(uniform.uSize, .05);
-							gl.uniform4fv(uniform.uColor, [
-								1,
-								1,
-								.7,
-								1 * this.initialAlpha
-							]);
-						} else {
-							gl.uniform1f(uniform.uSize, .15);
-							gl.uniform4fv(uniform.uColor, [
-								.8,
-								.8,
-								1,
-								1 * this.initialAlpha
-							]);
-						}
-						gl.uniform1f(uniform.uZIndex, .03);
-						gl.drawArrays(gl.TRIANGLES, 0, 6);
-					}
+			const alpha = this.initialAlpha;
+			const pos = this.position;
+			for (let i = this.spheres.length; i > 0; i--) {
+				const rotIdx = i % _rotationMatrices.length;
+				if (i > 10) {
+					if (this.isCoin) pushSphereQuad(pos, .3, 1, .9, .4, .2 * alpha, 0, rotIdx);
+					else pushSphereQuad(pos, .55, 0, 0, 1, .2 * alpha, 0, rotIdx);
+				} else if (i > 5) {
+					if (this.isCoin) pushSphereQuad(pos, .2, 1, .9, .4, .4 * alpha, .01, rotIdx);
+					else pushSphereQuad(pos, .35, 0, 0, 1, .6 * alpha, .01, rotIdx);
+				} else if (this.isCoin) {
+					pushSphereQuad(pos, .1, 1, .9, .4, .6 * alpha, .02, rotIdx);
+					pushSphereQuad(pos, .05, 1, 1, .7, 1 * alpha, .03, rotIdx);
+				} else {
+					pushSphereQuad(pos, .25, 0, 0, 1, 1 * alpha, .02, rotIdx);
+					pushSphereQuad(pos, .15, .8, .8, 1, 1 * alpha, .03, rotIdx);
 				}
-			});
+			}
 			if (this.initialAlpha < 1) this.initialAlpha = Math.min(this.initialAlpha + .005, 1);
 		}
 		static afterRender(gl) {
+			if (_batchCount > 0) {
+				gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer);
+				gl.bufferData(gl.ARRAY_BUFFER, _instanceData.subarray(0, _batchCount * INSTANCE_FLOATS), gl.DYNAMIC_DRAW);
+				gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+				SpriteRenderer.runWithDepth(false, true, false, () => {
+					gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, _batchCount);
+				});
+				_batchCount = 0;
+			}
+			const attribute = _program.attribute;
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-			gl.disableVertexAttribArray(_program.attribute.aPosition);
-			gl.disableVertexAttribArray(_program.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(attribute.aPosition);
+			gl.disableVertexAttribArray(attribute.aTextureCoord);
+			if (attribute.aPosSize !== void 0) {
+				gl.vertexAttribDivisor(attribute.aPosSize, 0);
+				gl.disableVertexAttribArray(attribute.aPosSize);
+			}
+			if (attribute.aColor !== void 0) {
+				gl.vertexAttribDivisor(attribute.aColor, 0);
+				gl.disableVertexAttribArray(attribute.aColor);
+			}
+			if (attribute.aExtra !== void 0) {
+				gl.vertexAttribDivisor(attribute.aExtra, 0);
+				gl.disableVertexAttribArray(attribute.aExtra);
+			}
 		}
 	};
 	WarlockSphere.renderBeforeEntities = false;
@@ -334075,6 +334334,15 @@ var init_PacketVerManager = __esmMin((() => {
 }));
 // src/Core/Client.js
 var Client_exports = /* @__PURE__ */ __exportAll({ default: () => Client });
+async function getActiveGLContext() {
+	const Renderer = (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_Renderer(), Renderer_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default;
+	const gl = Renderer.getContext();
+	if (Renderer.contextLost || !gl || gl.isContextLost && gl.isContextLost()) return null;
+	return gl;
+}
 function cacheResponseFor(filename, callback) {
 	const generation = dbFileGeneration;
 	return function(data, error, input) {
@@ -334172,10 +334440,15 @@ async function onFileLoaded(data, error, input) {
 			});
 			return;
 		case "str":
-			gl = (await __vitePreload(async () => {
-				const { default: __vite_default__ } = await Promise.resolve().then(() => (init_Renderer(), Renderer_exports));
-				return { default: __vite_default__ };
-			}, void 0, import.meta.url)).default.getContext();
+			gl = await getActiveGLContext();
+			if (!gl) {
+				_pendingGpuUploads.push({
+					data,
+					error,
+					input
+				});
+				return;
+			}
 			layers = data.layers;
 			for (i = 0; i < data.layernum; ++i) {
 				layers[i].materials = new Array(layers[i].texcnt);
@@ -334190,10 +334463,15 @@ async function onFileLoaded(data, error, input) {
 			MemoryManager.set(input.filename, data, error);
 			return;
 		case "spr":
-			gl = (await __vitePreload(async () => {
-				const { default: __vite_default__ } = await Promise.resolve().then(() => (init_Renderer(), Renderer_exports));
-				return { default: __vite_default__ };
-			}, void 0, import.meta.url)).default.getContext();
+			gl = await getActiveGLContext();
+			if (!gl) {
+				_pendingGpuUploads.push({
+					data,
+					error,
+					input
+				});
+				return;
+			}
 			frames = data.frames;
 			count = frames.length;
 			for (i = 0; i < count; i++) {
@@ -334219,10 +334497,15 @@ async function onFileLoaded(data, error, input) {
 			return;
 		case "pal": {
 			const enableMipmap = Configs.get("enableMipmap");
-			gl = (await __vitePreload(async () => {
-				const { default: __vite_default__ } = await Promise.resolve().then(() => (init_Renderer(), Renderer_exports));
-				return { default: __vite_default__ };
-			}, void 0, import.meta.url)).default.getContext();
+			gl = await getActiveGLContext();
+			if (!gl) {
+				_pendingGpuUploads.push({
+					data,
+					error,
+					input
+				});
+				return;
+			}
 			texture = gl.createTexture();
 			palette = new Uint8Array(data);
 			gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -334239,7 +334522,7 @@ async function onFileLoaded(data, error, input) {
 	}
 	MemoryManager.set(input.filename, data, error);
 }
-var DB_FILE_PATTERN, dbFileGeneration, Client;
+var DB_FILE_PATTERN, dbFileGeneration, _pendingGpuUploads, Client;
 var init_Client = __esmMin((() => {
 	init_Executable();
 	init_Configs();
@@ -334252,6 +334535,7 @@ var init_Client = __esmMin((() => {
 	init_preload_helper();
 	DB_FILE_PATTERN = /\.(?:lua|lub|txt|csv|xml|bson|otf)$/i;
 	dbFileGeneration = 0;
+	_pendingGpuUploads = [];
 	Client = class Client {
 		/**
 		* Initialize Client
@@ -334330,6 +334614,17 @@ var init_Client = __esmMin((() => {
 		static invalidateDBFiles() {
 			dbFileGeneration++;
 			for (const filename of MemoryManager.search(DB_FILE_PATTERN)) MemoryManager.remove(null, filename);
+		}
+		/**
+		* Resume GPU texture uploads that were deferred while WebGL context was lost.
+		*/
+		static resumePendingGpuUploads() {
+			if (!_pendingGpuUploads.length) return;
+			const pending = _pendingGpuUploads.splice(0);
+			for (let i = 0; i < pending.length; i++) {
+				const item = pending[i];
+				onFileLoaded(item.data, item.error, item.input);
+			}
 		}
 		/**
 		* Get and load files from Game Data files
@@ -334570,7 +334865,7 @@ var init_StatusIcons$2 = __esmMin((() => {
 // src/UI/Components/StatusIcons/StatusIcons.css?raw
 var StatusIcons_default$1;
 var init_StatusIcons$1 = __esmMin((() => {
-	StatusIcons_default$1 = ":host {\r\n	top: 166px;\r\n	right: 20px;\r\n	overflow: visible;\r\n}\r\n\r\n#StatusIcons {\r\n	display: block;\r\n}\r\n\r\n#StatusIcons .state {\r\n	position: absolute;\r\n}\r\n\r\n#StatusIcons .state .description {\r\n	display: none;\r\n	z-index: 51;\r\n	position: absolute;\r\n	right: 33px;\r\n	top: 0px;\r\n	padding: 0px 5px 0px 5px;\r\n	background-color: rgba(0, 0, 0, 0.5);\r\n	border: 1px solid #c6c6c6;\r\n	border-radius: 3px;\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n	white-space: nowrap;\r\n	line-height: 16px;\r\n}\r\n\r\n#StatusIcons .state:hover .description {\r\n	display: block;\r\n}\r\n\r\n#StatusIcons .state canvas {\r\n	width: 32px;\r\n	height: 32px;\r\n}\r\n";
+	StatusIcons_default$1 = ":host {\r\n	top: 166px;\r\n	right: 20px;\r\n	overflow: visible;\r\n}\r\n\r\n#StatusIcons {\r\n	display: block;\r\n}\r\n\r\n#StatusIcons .state {\r\n	position: absolute;\r\n	width: 32px;\r\n	height: 32px;\r\n}\r\n\r\n#StatusIcons .state .pie {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 32px;\r\n	height: 32px;\r\n	pointer-events: none;\r\n	contain: strict;\r\n}\r\n\r\n#StatusIcons .state .description {\r\n	display: none;\r\n	z-index: 51;\r\n	position: absolute;\r\n	right: 33px;\r\n	top: 0px;\r\n	padding: 0px 5px 0px 5px;\r\n	background-color: rgba(0, 0, 0, 0.5);\r\n	border: 1px solid #c6c6c6;\r\n	border-radius: 3px;\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n	white-space: nowrap;\r\n	line-height: 16px;\r\n}\r\n\r\n#StatusIcons .state:hover .description {\r\n	display: block;\r\n}\r\n\r\n#StatusIcons .state canvas {\r\n	width: 32px;\r\n	height: 32px;\r\n}\r\n";
 }));
 // src/UI/Components/StatusIcons/StatusIcons.js
 function loadStatusIcon(index) {
@@ -334637,8 +334932,15 @@ function resetElementsPosition() {
 */
 function removeElementIndex(index) {
 	if (!(index in _status)) return;
-	const element = _status[index].element;
+	const item = _status[index];
+	const element = item.element;
 	if (element && element.parentNode) element.parentNode.removeChild(element);
+	if (_hoveredStatus === item) _hoveredStatus = null;
+	const listIdx = _statusList.indexOf(item);
+	if (listIdx !== -1) {
+		_statusList.splice(listIdx, 1);
+		if (_cursor > listIdx) _cursor--;
+	}
 	ScreenEffectManager.cleanStatusEffect(index);
 	delete _status[index];
 }
@@ -334653,10 +334955,23 @@ function createElement(index) {
 	const canvas = document.createElement("canvas");
 	canvas.width = 32;
 	canvas.height = 32;
+	const pie = document.createElement("div");
+	pie.className = "pie";
+	pie.style.display = "none";
 	state.appendChild(canvas);
-	_status[index] = {};
-	_status[index].element = state;
-	_status[index].ctx = canvas.getContext("2d");
+	state.appendChild(pie);
+	const item = {};
+	_status[index] = item;
+	_statusList.push(item);
+	item.element = state;
+	item.ctx = canvas.getContext("2d");
+	item.pie = pie;
+	item._iconDrawn = false;
+	item._lastCheck = 0;
+	item._lastStep = -1;
+	item._lastColor = null;
+	item._lastText = null;
+	item._hovered = false;
 	if (StatusInfo[index].descript) {
 		const info = document.createElement("div");
 		info.className = "description";
@@ -334673,6 +334988,17 @@ function createElement(index) {
 		if (time.length) {
 			_status[index].time = time[0];
 			_status[index].timeTick = 0;
+			state.addEventListener("mouseenter", () => {
+				if (_status[index]) {
+					_status[index]._hovered = true;
+					_hoveredStatus = _status[index];
+					updateStatusTime(_status[index], Renderer.tick);
+				}
+			});
+			state.addEventListener("mouseleave", () => {
+				if (_status[index]) _status[index]._hovered = false;
+				if (_hoveredStatus === _status[index]) _hoveredStatus = null;
+			});
 		}
 		state.appendChild(info);
 	}
@@ -334695,14 +335021,36 @@ function addElement$4(element) {
 	if (container) container.appendChild(element);
 }
 /**
+* Update the tooltip remaining-time text for a hovered status icon.
+*
+* @param {object} status
+* @param {number} now
+*/
+function updateStatusTime(status, now) {
+	if (!status.time) return;
+	const end = Math.max(now, status.end);
+	const tick = (end - now) / 1e3 | 0;
+	const seconds = tick % 60;
+	const minutes = tick / 60 | 0;
+	const text = now >= end || status.end === 1e400 ? "" : (minutes ? `${minutes} ${DB.getMessage(1807, "minute")} ` : "") + `${seconds} ${DB.getMessage(1808, "second")}`;
+	if (text !== status._lastText) {
+		status._lastText = text;
+		status.time.textContent = text;
+	}
+}
+/**
 * Rendering a status icon
 *
 * @param {object} status
-* @param {number} tick
+* @param {number} now
 */
 function renderStatus(status, now) {
 	if (!status.img) return;
-	const ctx = status.ctx;
+	if (!status._iconDrawn) {
+		status._iconDrawn = true;
+		status.ctx.clearRect(0, 0, 32, 32);
+		status.ctx.drawImage(status.img, 0, 0);
+	}
 	const start = status.start;
 	let end = status.end;
 	let color, perc;
@@ -334712,38 +335060,43 @@ function renderStatus(status, now) {
 		perc = 1 - (end - now) / 6e4;
 	} else {
 		color = "rgba(255,255,255,0.65)";
-		perc = (now - start) / (end - 6e4 - start);
+		perc = end === 1e400 ? 0 : (now - start) / (end - 6e4 - start);
 	}
-	ctx.clearRect(0, 0, 32, 32);
-	ctx.drawImage(status.img, 0, 0);
-	ctx.fillStyle = color;
-	ctx.beginPath();
-	ctx.arc(16, 16, 24, 1.5 * Math.PI, (1.5 + perc * 2) % 2 * Math.PI);
-	ctx.lineTo(16, 16);
-	ctx.fill();
-	if (status.time && status.timeTick + 1e3 < now) {
-		status.timeTick = now;
-		const tick = (end - now) / 1e3 | 0;
-		const seconds = tick % 60;
-		const minutes = tick / 60 | 0;
-		status.time.textContent = now >= end || end === 1e400 ? "" : (minutes ? `${minutes} ${DB.getMessage(1807, "minute")} ` : "") + `${seconds} ${DB.getMessage(1808, "second")}`;
+	const step = Math.round(Math.max(0, Math.min(1, perc)) * 64);
+	if (step !== status._lastStep || color !== status._lastColor) {
+		status._lastStep = step;
+		status._lastColor = color;
+		if (step <= 0) status.pie.style.display = "none";
+		else {
+			const deg = Math.round(step / 64 * 360);
+			status.pie.style.display = "";
+			status.pie.style.background = `conic-gradient(${color} ${deg}deg, transparent 0)`;
+		}
 	}
 }
 /**
-* Rendering status icons progressbar
+* Rendering status icons progressbar (staggered across frames for 100+ buffs)
 *
 * @param {number} tick
 */
 function rendering$1(tick) {
-	const indexes = Object.keys(_status);
-	const count = indexes.length;
-	const time_now = Date.now();
-	if (time_now - _last_updated_time > _render_time) {
-		_last_updated_time = time_now;
-		for (let i = 0; i < count; ++i) renderStatus(_status[indexes[i]], tick);
+	if (_hoveredStatus && _hoveredStatus.time && _hoveredStatus.timeTick + 1e3 < tick) {
+		_hoveredStatus.timeTick = tick;
+		updateStatusTime(_hoveredStatus, tick);
+	}
+	const len = _statusList.length;
+	if (!len) return;
+	const count = Math.min(len, MAX_PER_FRAME);
+	for (let i = 0; i < count; ++i) {
+		if (_cursor >= len) _cursor = 0;
+		const status = _statusList[_cursor++];
+		if (tick - status._lastCheck >= _render_time) {
+			status._lastCheck = tick;
+			renderStatus(status, tick);
+		}
 	}
 }
-var StatusIcons, _status, _last_updated_time, _render_time, TKM_ICON_OVERRIDE, StatusIcons_default;
+var StatusIcons, _status, _statusList, _cursor, _hoveredStatus, _render_time, MAX_PER_FRAME, TKM_ICON_OVERRIDE, StatusIcons_default;
 var init_StatusIcons = __esmMin((() => {
 	init_StatusInfo();
 	init_StatusConst();
@@ -334768,8 +335121,11 @@ var init_StatusIcons = __esmMin((() => {
 	*/
 	StatusIcons.needFocus = false;
 	_status = {};
-	_last_updated_time = Date.now();
+	_statusList = [];
+	_cursor = 0;
+	_hoveredStatus = null;
 	_render_time = 500;
+	MAX_PER_FRAME = 10;
 	TKM_ICON_OVERRIDE = {
 		[StatusConst_default.ASPERSIO]: "i_p_SAINT.tga",
 		[StatusConst_default.PROPERTYFIRE]: "i_p_FIRE.tga",
@@ -334798,6 +335154,9 @@ var init_StatusIcons = __esmMin((() => {
 		const container = StatusIcons.getRoot().querySelector("#StatusIcons");
 		if (container) container.innerHTML = "";
 		_status = {};
+		_statusList.length = 0;
+		_cursor = 0;
+		_hoveredStatus = null;
 		ScreenEffectManager.clean();
 	};
 	/**
@@ -334818,11 +335177,16 @@ var init_StatusIcons = __esmMin((() => {
 		_status[index].start = Renderer.tick;
 		_status[index].end = Renderer.tick + life;
 		if (life === 9999) _status[index].end = 1e400;
+		_status[index]._lastStep = -1;
+		_status[index]._lastColor = null;
+		_status[index]._lastText = null;
 		if (_status[index].img) {
 			if (TKM_ICON_OVERRIDE[index]) {
 				const wantVariant = SessionStorage_default.Entity && DB.isTaeKwon(SessionStorage_default.Entity._job) && TKM_ICON_OVERRIDE[index] || null;
-				if (_status[index].tkmVariant !== wantVariant) _status[index].img = null;
-				else return;
+				if (_status[index].tkmVariant !== wantVariant) {
+					_status[index].img = null;
+					_status[index]._iconDrawn = false;
+				} else return;
 			} else return;
 		}
 		loadStatusIcon(index);
