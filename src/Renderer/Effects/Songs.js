@@ -3,10 +3,8 @@ import FlatColorTile from 'Renderer/Effects/FlatColorTile.js';
 import SongEffect from 'Renderer/Effects/SongEffect.js';
 
 function createSongEffect(spec) {
-	return class extends SongEffect {
-		constructor(position, startTick) {
-			super(spec, position, startTick);
-		}
+	return function SongEffectProxy(position, startTick) {
+		return new SongEffect(spec, position, startTick);
 	};
 }
 

@@ -1,15 +1,18 @@
 /**
  * Renderer/Effects/SongEffect.js
  *
- * WebGL renderer for Bard/Dancer ground song effects (Bottom_Music, Bottom_Out,
- * TexturedMagicRing / RenderColorPlane, and TexturedGlow / PP_GI_5).
+ * Batched WebGL renderer for Bard/Dancer ground song effects (Bottom_Music,
+ * Bottom_Out, TexturedMagicRing / RenderColorPlane, and TexturedGlow / PP_GI_5).
+ *
+ * All SongEffect instances share one EffectManager bucket, one dynamic VBO,
+ * and are drawn in batches grouped by (texture, blendMode, tint color).
  */
 
 import WebGL from 'Utils/WebGL.js';
 import Client from 'Core/Client.js';
-import SpriteRenderer from 'Renderer/SpriteRenderer.js';
 import {
 	PRIM_TICK_MS,
+	VERTEX_STRIDE,
 	createSongState,
 	advanceSongState,
 	songVertexCount,
@@ -19,8 +22,12 @@ import _vertexShader from './SongEffect.vs?raw';
 import _fragmentShader from './SongEffect.fs?raw';
 
 let _program = null;
+let _batchBuffer = null;
 const _textureCache = new Map();
 const _pendingTextures = new Map();
+const _batches = new Map();
+
+const INITIAL_BATCH_FLOATS = 49 * 6 * VERTEX_STRIDE; // 1 full 7x7 song
 
 function loadSharedTexture(gl, filename, onReady) {
 	if (_textureCache.has(filename)) {
@@ -57,6 +64,22 @@ function loadSharedTexture(gl, filename, onReady) {
 	);
 }
 
+function getOrCreateBatch(key, texture, additive, isBmp, color) {
+	let batch = _batches.get(key);
+	if (!batch) {
+		batch = {
+			texture,
+			additive,
+			isBmp,
+			color,
+			data: new Float32Array(INITIAL_BATCH_FLOATS),
+			floatCount: 0
+		};
+		_batches.set(key, batch);
+	}
+	return batch;
+}
+
 class SongEffect {
 	/**
 	 * @param {object} spec song effect specification
@@ -72,18 +95,18 @@ class SongEffect {
 		this.isBmp = this.texturePath.toLowerCase().endsWith('.bmp');
 		this.state = createSongState(spec);
 		this.vertexCount = songVertexCount(this.state);
-		this.vertices = new Float32Array(this.vertexCount * 5);
+		this.vertices = new Float32Array(this.vertexCount * VERTEX_STRIDE);
 		const color = spec.color || [255, 255, 255];
-		this.color = new Float32Array([color[0] / 255, color[1] / 255, color[2] / 255, 1]);
+		this.color = new Float32Array([color[0] / 255, color[1] / 255, color[2] / 255]);
 		this.additive = spec.blendMode !== 'alpha';
+		this.batchKey = `${this.texturePath}|${this.additive ? 1 : 0}|${color[0]},${color[1]},${color[2]}`;
+		this.batch = null;
 		this.dirty = true;
 		this.texture = null;
-		this.buffer = null;
 		this.freed = false;
 	}
 
 	init(gl) {
-		this.buffer = gl.createBuffer();
 		this.dirty = true;
 
 		loadSharedTexture(gl, this.texturePath, texture => {
@@ -94,6 +117,7 @@ class SongEffect {
 				return;
 			}
 			this.texture = texture;
+			this.batch = getOrCreateBatch(this.batchKey, texture, this.additive, this.isBmp, this.color);
 			this.ready = true;
 		});
 	}
@@ -102,82 +126,43 @@ class SongEffect {
 		this.ready = false;
 		this.needInit = true;
 		this.dirty = true;
-		this.buffer = null;
 		this.texture = null;
+		this.batch = null;
 	}
 
-	free(gl) {
+	free() {
 		this.freed = true;
 		this.ready = false;
-
-		if (this.buffer) {
-			gl.deleteBuffer(this.buffer);
-			this.buffer = null;
-		}
-		// Shared textures are freed in static SongEffect.free(gl)
 		this.texture = null;
+		this.batch = null;
 	}
 
 	render(gl, tick) {
-		if (!this.texture || !this.buffer || !_program) {
+		if (!this.batch || !_program) {
 			return;
 		}
 
 		const frame = Math.max(0, Math.floor((tick - this.startTick) / PRIM_TICK_MS));
-		const attribute = _program.attribute;
-		const uniform = _program.uniform;
-
-		gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-
 		if (advanceSongState(this.state, frame) || this.dirty) {
 			buildSongGeometry(this.vertices, this.state, this.position);
-			gl.bufferData(gl.ARRAY_BUFFER, this.vertices, gl.DYNAMIC_DRAW);
 			this.dirty = false;
 		}
 
-		gl.bindTexture(gl.TEXTURE_2D, this.texture);
-		gl.uniform1i(uniform.uKeyBlack, this.isBmp ? 1 : 0);
-
-		gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 4 * 5, 0);
-		gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 4 * 5, 3 * 4);
-
-		gl.blendFunc(gl.SRC_ALPHA, this.additive ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
-
-		if (this.state.mode === 'bottom_out') {
-			SpriteRenderer.runWithDepth(true, false, true, () => {
-				for (let i = 0; i < this.state.slots.length; i++) {
-					const alpha = this.state.slots[i].alpha / 255;
-					if (alpha <= 0) {
-						continue;
-					}
-					this.color[3] = alpha;
-					gl.uniform4fv(uniform.uColor, this.color);
-					gl.drawArrays(gl.TRIANGLES, i * 6, 6);
-				}
-			});
-			return;
+		const batch = this.batch;
+		const needed = batch.floatCount + this.vertices.length;
+		if (needed > batch.data.length) {
+			const next = new Float32Array(Math.max(needed, batch.data.length * 2));
+			next.set(batch.data.subarray(0, batch.floatCount));
+			batch.data = next;
 		}
-
-		const alpha =
-			this.state.mode === 'color_plane'
-				? this.state.slots[0].alpha / 255
-				: this.state.alpha / 255;
-
-		if (alpha <= 0) {
-			return;
-		}
-
-		this.color[3] = alpha;
-		gl.uniform4fv(uniform.uColor, this.color);
-
-		SpriteRenderer.runWithDepth(true, false, true, () => {
-			gl.drawArrays(gl.TRIANGLES, 0, this.vertexCount);
-		});
+		batch.data.set(this.vertices, batch.floatCount);
+		batch.floatCount = needed;
 	}
 
 	static init(gl) {
 		if (!_program) {
 			_program = WebGL.createShaderProgram(gl, _vertexShader, _fragmentShader);
+			_batchBuffer = gl.createBuffer();
 		}
 		this.ready = true;
 		this.renderBeforeEntities = false;
@@ -189,9 +174,15 @@ class SongEffect {
 			_program = null;
 		}
 
+		if (_batchBuffer) {
+			gl.deleteBuffer(_batchBuffer);
+			_batchBuffer = null;
+		}
+
 		_textureCache.forEach(texture => gl.deleteTexture(texture));
 		_textureCache.clear();
 		_pendingTextures.clear();
+		_batches.clear();
 
 		this.ready = false;
 	}
@@ -200,8 +191,14 @@ class SongEffect {
 		const uniform = _program.uniform;
 		const attribute = _program.attribute;
 
+		_batches.forEach(batch => {
+			batch.floatCount = 0;
+		});
+
 		gl.useProgram(_program);
 		gl.enable(gl.BLEND);
+		gl.enable(gl.DEPTH_TEST);
+		gl.depthMask(false);
 
 		gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 		gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
@@ -214,14 +211,46 @@ class SongEffect {
 		gl.uniform1f(uniform.uFogFar, fog.far);
 		gl.uniform3fv(uniform.uFogColor, fog.color);
 
+		gl.bindBuffer(gl.ARRAY_BUFFER, _batchBuffer);
+		const strideBytes = VERTEX_STRIDE * 4;
+		gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, strideBytes, 0);
+		gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, strideBytes, 3 * 4);
+		gl.vertexAttribPointer(attribute.aAlpha, 1, gl.FLOAT, false, strideBytes, 5 * 4);
+
 		gl.enableVertexAttribArray(attribute.aPosition);
 		gl.enableVertexAttribArray(attribute.aTextureCoord);
+		gl.enableVertexAttribArray(attribute.aAlpha);
 	}
 
 	static afterRender(gl) {
+		if (!_program || !_batchBuffer) {
+			return;
+		}
+
+		const uniform = _program.uniform;
+		const attribute = _program.attribute;
+
+		gl.bindBuffer(gl.ARRAY_BUFFER, _batchBuffer);
+
+		_batches.forEach(batch => {
+			if (batch.floatCount === 0) {
+				return;
+			}
+
+			gl.bindTexture(gl.TEXTURE_2D, batch.texture);
+			gl.uniform1i(uniform.uKeyBlack, batch.isBmp ? 1 : 0);
+			gl.uniform3fv(uniform.uColor, batch.color);
+			gl.blendFunc(gl.SRC_ALPHA, batch.additive ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
+
+			gl.bufferData(gl.ARRAY_BUFFER, batch.data.subarray(0, batch.floatCount), gl.DYNAMIC_DRAW);
+			gl.drawArrays(gl.TRIANGLES, 0, batch.floatCount / VERTEX_STRIDE);
+		});
+
 		gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-		gl.disableVertexAttribArray(_program.attribute.aPosition);
-		gl.disableVertexAttribArray(_program.attribute.aTextureCoord);
+		gl.depthMask(true);
+		gl.disableVertexAttribArray(attribute.aPosition);
+		gl.disableVertexAttribArray(attribute.aTextureCoord);
+		gl.disableVertexAttribArray(attribute.aAlpha);
 	}
 }
 

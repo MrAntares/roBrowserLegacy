@@ -6,30 +6,49 @@
  * TexturedMagicRing (PP_BOTTOM2 / RenderColorPlane), and TexturedGlow (PP_GI_5).
  *
  * All motion advances on the official 60 Hz tick clock (5 RO units = 1 cell).
+ * Vertex layout: [x, y, z, u, v, alpha] (VERTEX_STRIDE = 6 floats).
  */
 
 export const PRIM_TICK_MS = 1000 / 60;
 export const UNITS_PER_CELL = 5;
+export const VERTEX_STRIDE = 6;
 
 const DEG_TO_RAD = Math.PI / 180;
+const INV_SQRT2 = Math.SQRT1_2;
 
-function writeVertex(out, i, center, x, y, up, u, v) {
+// Precomputed 360-degree trig tables (mirrors g_sinTable / g_cosTable in RagEffect.cpp)
+const SIN_TABLE = new Float32Array(360);
+const COS_TABLE = new Float32Array(360);
+for (let d = 0; d < 360; d++) {
+	const rad = d * DEG_TO_RAD;
+	SIN_TABLE[d] = Math.sin(rad);
+	COS_TABLE[d] = Math.cos(rad);
+}
+
+// Precomputed sin(order * 9 deg) for the 21 ring vertices in TexturedGlow (PP_GI_5)
+const GLOW_BASE_SIN = new Float32Array(21);
+for (let i = 0; i < 21; i++) {
+	GLOW_BASE_SIN[i] = Math.sin(i * 9 * DEG_TO_RAD);
+}
+
+function writeVertex(out, i, center, x, y, up, u, v, alpha) {
 	out[i + 0] = center[0] + 0.5 + x / UNITS_PER_CELL;
 	out[i + 1] = -center[2] - up / UNITS_PER_CELL;
 	out[i + 2] = center[1] + 0.5 + y / UNITS_PER_CELL;
 	out[i + 3] = u;
 	out[i + 4] = v;
-	return i + 5;
+	out[i + 5] = alpha;
+	return i + VERTEX_STRIDE;
 }
 
-function writeQuad(out, o, center, x0, y0, up0, u0, v0, x1, y1, up1, u1, v1, x2, y2, up2, u2, v2, x3, y3, up3, u3, v3) {
-	o = writeVertex(out, o, center, x0, y0, up0, u0, v0);
-	o = writeVertex(out, o, center, x1, y1, up1, u1, v1);
-	o = writeVertex(out, o, center, x2, y2, up2, u2, v2);
+function writeQuad(out, o, center, x0, y0, up0, u0, v0, x1, y1, up1, u1, v1, x2, y2, up2, u2, v2, x3, y3, up3, u3, v3, alpha) {
+	o = writeVertex(out, o, center, x0, y0, up0, u0, v0, alpha);
+	o = writeVertex(out, o, center, x1, y1, up1, u1, v1, alpha);
+	o = writeVertex(out, o, center, x2, y2, up2, u2, v2, alpha);
 
-	o = writeVertex(out, o, center, x0, y0, up0, u0, v0);
-	o = writeVertex(out, o, center, x2, y2, up2, u2, v2);
-	return writeVertex(out, o, center, x3, y3, up3, u3, v3);
+	o = writeVertex(out, o, center, x0, y0, up0, u0, v0, alpha);
+	o = writeVertex(out, o, center, x2, y2, up2, u2, v2, alpha);
+	return writeVertex(out, o, center, x3, y3, up3, u3, v3, alpha);
 }
 
 /**
@@ -111,7 +130,6 @@ export function createSongState(spec, random = Math.random) {
 				});
 			}
 		} else {
-			// kind === 3 or 4: 2 crossing planes
 			slots.push(
 				{ angle: Math.floor(random() * 360), x0: 6, y0: 0, x1: -6, y1: 0, alpha: 100, maxHeight: 20 },
 				{ angle: Math.floor(random() * 360), x0: 0, y0: -6, x1: 0, y1: 6, alpha: 100, maxHeight: 20 }
@@ -180,7 +198,7 @@ export function stepSongState(state) {
 		for (let i = 0; i < state.slots.length; i++) {
 			const slot = state.slots[i];
 			slot.angle = (slot.angle + state.angleSpeed) % 360;
-			slot.maxHeight = 20.0 + 10.0 * Math.sin(slot.angle * DEG_TO_RAD);
+			slot.maxHeight = 20.0 + 10.0 * SIN_TABLE[slot.angle];
 		}
 		return;
 	}
@@ -189,7 +207,7 @@ export function stepSongState(state) {
 	state.process++;
 	state.alphaT = (state.alphaT + 1) % 360;
 	state.rotStart = (state.rotStart + 3) % 360;
-	state.distance = Math.sin(state.alphaT * DEG_TO_RAD) + 3.0;
+	state.distance = SIN_TABLE[state.alphaT] + 3.0;
 }
 
 /**
@@ -225,40 +243,48 @@ export function songVertexCount(state) {
 	if (state.mode === 'bottom_out' || state.mode === 'color_plane') {
 		return state.slots.length * 6;
 	}
-	return 20 * 6; // textured_glow: 20 segments around
+	return 20 * 6;
 }
 
-function buildFieldQuad(out, o, center, distance, phase, angle, up) {
-	const rx = distance * (1 + 0.05 * Math.sin(phase * DEG_TO_RAD));
-	const a0 = angle * DEG_TO_RAD;
-	const a1 = (angle + 90) * DEG_TO_RAD;
-	const a2 = (angle + 180) * DEG_TO_RAD;
-	const a3 = (angle + 270) * DEG_TO_RAD;
+function buildFieldQuad(out, o, center, distance, phase, angle, up, alpha) {
+	const rx = distance * (1 + 0.05 * SIN_TABLE[phase]);
+
+	// Fast path for non-spinning axis-aligned 45-degree quads
+	if (angle === 45) {
+		const s = rx * INV_SQRT2;
+		return writeQuad(out, o, center, s, s, up, 0, 0, -s, s, up, 1, 0, -s, -s, up, 1, 1, s, -s, up, 0, 1, alpha);
+	}
+
+	const a0 = angle % 360;
+	const a1 = (angle + 90) % 360;
+	const a2 = (angle + 180) % 360;
+	const a3 = (angle + 270) % 360;
 
 	return writeQuad(
 		out,
 		o,
 		center,
-		rx * Math.cos(a0),
-		rx * Math.sin(a0),
+		rx * COS_TABLE[a0],
+		rx * SIN_TABLE[a0],
 		up,
 		0,
 		0,
-		rx * Math.cos(a1),
-		rx * Math.sin(a1),
-		up,
-		1,
-		0,
-		rx * Math.cos(a2),
-		rx * Math.sin(a2),
+		rx * COS_TABLE[a1],
+		rx * SIN_TABLE[a1],
 		up,
 		1,
+		0,
+		rx * COS_TABLE[a2],
+		rx * SIN_TABLE[a2],
+		up,
 		1,
-		rx * Math.cos(a3),
-		rx * Math.sin(a3),
+		1,
+		rx * COS_TABLE[a3],
+		rx * SIN_TABLE[a3],
 		up,
 		0,
-		1
+		1,
+		alpha
 	);
 }
 
@@ -271,8 +297,8 @@ function buildFieldQuad(out, o, center, distance, phase, angle, up) {
  */
 export function buildSongGeometry(out, state, center) {
 	if (state.mode === 'bottom') {
-		const up = 6.0 - 3.0 * Math.sin(state.rotStart * DEG_TO_RAD);
-		buildFieldQuad(out, 0, center, state.distance, state.phase, state.angle, up);
+		const up = 6.0 - 3.0 * SIN_TABLE[state.rotStart];
+		buildFieldQuad(out, 0, center, state.distance, state.phase, state.angle, up, state.alpha / 255);
 		return;
 	}
 
@@ -280,7 +306,7 @@ export function buildSongGeometry(out, state, center) {
 		let o = 0;
 		for (let i = 0; i < state.slots.length; i++) {
 			const slot = state.slots[i];
-			o = buildFieldQuad(out, o, center, slot.distance, slot.phase, slot.angle, slot.up);
+			o = buildFieldQuad(out, o, center, slot.distance, slot.phase, slot.angle, slot.up, slot.alpha / 255);
 		}
 		return;
 	}
@@ -312,7 +338,8 @@ export function buildSongGeometry(out, state, center) {
 				s.y1,
 				s.maxHeight,
 				0,
-				0
+				0,
+				s.alpha / 255
 			);
 		}
 		return;
@@ -320,17 +347,17 @@ export function buildSongGeometry(out, state, center) {
 
 	// textured_glow (PP_GI_5)
 	let o = 0;
-	const modSin = Math.sin((state.process % 360) * DEG_TO_RAD);
+	const modSin = SIN_TABLE[state.process % 360];
+	const alpha = state.alpha / 255;
 	let prevX = 0;
 	let prevY = 0;
 	let prevH = 0;
 
 	for (let order = 0; order <= 20; order++) {
 		const angle = ((order === 20 ? 0 : order * 18) + state.rotStart) % 360;
-		const rad = angle * DEG_TO_RAD;
-		const curX = Math.cos(rad) * state.distance;
-		const curY = Math.sin(rad) * state.distance;
-		const baseH = Math.sin(order * 9 * DEG_TO_RAD) * state.maxHeight;
+		const curX = COS_TABLE[angle] * state.distance;
+		const curY = SIN_TABLE[angle] * state.distance;
+		const baseH = GLOW_BASE_SIN[order] * state.maxHeight;
 		const curH = baseH + baseH * 0.3 * modSin;
 
 		if (order > 0) {
@@ -357,7 +384,8 @@ export function buildSongGeometry(out, state, center) {
 				prevY,
 				prevH,
 				0,
-				0
+				0,
+				alpha
 			);
 		}
 

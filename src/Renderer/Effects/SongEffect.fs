@@ -2,10 +2,11 @@
 precision highp float;
 
 in vec2 vTextureCoord;
+in float vAlpha;
 out vec4 fragColor;
 
 uniform sampler2D uDiffuse;
-uniform vec4 uColor;
+uniform vec3 uColor;
 uniform bool uKeyBlack;
 
 uniform bool  uFogUse;
@@ -14,6 +15,10 @@ uniform float uFogFar;
 uniform vec3  uFogColor;
 
 void main(void) {
+    if (vAlpha <= 0.0) {
+        discard;
+    }
+
     vec4 textureSample = texture(uDiffuse, vTextureCoord.st);
 
     if (textureSample.a == 0.0) {
@@ -24,7 +29,7 @@ void main(void) {
         discard;
     }
 
-    fragColor = textureSample * uColor;
+    fragColor = vec4(textureSample.rgb * uColor, textureSample.a * vAlpha);
 
     if (uFogUse) {
         float depth     = gl_FragCoord.z / gl_FragCoord.w;
