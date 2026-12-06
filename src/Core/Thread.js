@@ -86,7 +86,11 @@ class Thread {
 
 		while (_queueHead < _queue.length) {
 			const item = _queue[_queueHead++];
-			item.fn.apply(null, item.args);
+			try {
+				item.fn.apply(null, item.args);
+			} catch (error) {
+				console.error('[Thread] Asset callback failed', error);
+			}
 			if (performance.now() - start >= budgetMs) {
 				break;
 			}
