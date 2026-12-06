@@ -14,7 +14,7 @@ uniform vec3  uFogColor;
 
     void main(void) {
         vec4 textureSample = texture( uDiffuse,  vTextureCoord.st );
-        if (textureSample.r < 0.1 || textureSample.g < 0.1 || textureSample.b < 0.1) {
+        if (textureSample.r < 0.1 && textureSample.g < 0.1 && textureSample.b < 0.1) {
             discard;
         }
         textureSample.a = alpha;

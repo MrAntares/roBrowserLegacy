@@ -10,10 +10,14 @@ export function loadTexture(gl, texture, cb) {
 	const _texture = gl.createTexture();
 
 	Client.loadFile(texture.filename, function (buffer) {
-		Texture.load(buffer, function (canvas) {
+		Texture.load(buffer, function (success) {
+			if (!success || !this) {
+				cb(null);
+				return;
+			}
 			const enableMipmap = Configs.get('enableMipmap');
 			const size = texture.size;
-			canvas = document.createElement('canvas');
+			const canvas = document.createElement('canvas');
 			canvas.width = canvas.height = size;
 			const ctx = canvas.getContext('2d');
 			ctx.save();
@@ -93,6 +97,9 @@ export const FlatTexture = (textureFilename, size = 64) =>
 			const uniform = this._program.uniform;
 			const attribute = this._program.attribute;
 			gl.useProgram(this._program); // Bind matrix
+
+			gl.enable(gl.BLEND);
+			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection); // Texture

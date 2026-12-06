@@ -182,7 +182,7 @@ export const HummingEffects = [
 ];
 
 export const ForgetEffects = [
-	FlatColorTile('humming', {
+	FlatColorTile('forget', {
 		r: 0x1c / 255,
 		g: 0xff / 255,
 		b: 0x73 / 255,
