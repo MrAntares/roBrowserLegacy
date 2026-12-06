@@ -58,24 +58,23 @@ let _keysDirty = true;
 const _center = new Float32Array(3);
 const _initializedCtors = new Set();
 
-const PREWARM_CTORS = [
-	StrEffect,
-	TwoDEffect,
-	ThreeDEffect,
-	Cylinder,
-	EffectPrim,
-	Level99Bubble,
-	RsmEffect,
-	QuadHorn,
-	Trail
-];
-
 function prewarm(gl) {
 	if (!gl || (gl.isContextLost && gl.isContextLost())) {
 		return;
 	}
-	for (let i = 0; i < PREWARM_CTORS.length; ++i) {
-		const ctor = PREWARM_CTORS[i];
+	const ctors = [
+		StrEffect,
+		TwoDEffect,
+		ThreeDEffect,
+		Cylinder,
+		EffectPrim,
+		Level99Bubble,
+		RsmEffect,
+		QuadHorn,
+		Trail
+	];
+	for (let i = 0; i < ctors.length; ++i) {
+		const ctor = ctors[i];
 		if (!ctor.ready && typeof ctor.init === 'function') {
 			ctor.init(gl);
 			ctor.needInit = false;
