@@ -41,7 +41,32 @@ function writeVertex(out, i, center, x, y, up, u, v, alpha) {
 	return i + VERTEX_STRIDE;
 }
 
-function writeQuad(out, o, center, x0, y0, up0, u0, v0, x1, y1, up1, u1, v1, x2, y2, up2, u2, v2, x3, y3, up3, u3, v3, alpha) {
+function writeQuad(
+	out,
+	o,
+	center,
+	x0,
+	y0,
+	up0,
+	u0,
+	v0,
+	x1,
+	y1,
+	up1,
+	u1,
+	v1,
+	x2,
+	y2,
+	up2,
+	u2,
+	v2,
+	x3,
+	y3,
+	up3,
+	u3,
+	v3,
+	alpha
+) {
 	o = writeVertex(out, o, center, x0, y0, up0, u0, v0, alpha);
 	o = writeVertex(out, o, center, x1, y1, up1, u1, v1, alpha);
 	o = writeVertex(out, o, center, x2, y2, up2, u2, v2, alpha);

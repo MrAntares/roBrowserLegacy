@@ -121,8 +121,7 @@ class SongEffect {
 		this.spec = spec;
 		this.position = position;
 		this.startTick = startTick;
-		this.texturePath =
-			typeof spec.texture === 'function' ? spec.texture() : spec.texture;
+		this.texturePath = typeof spec.texture === 'function' ? spec.texture() : spec.texture;
 		this.isBmp = this.texturePath.toLowerCase().endsWith('.bmp');
 		this.state = createSongState(spec);
 		this.vertexCount = songVertexCount(this.state);

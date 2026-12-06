@@ -56,8 +56,7 @@ export const DrumEffects = [
 	createSongEffect({
 		mode: 'bottom',
 		distance: 3.0,
-		texture: () =>
-			Math.random() < 0.5 ? 'data/texture/effect/melody_a.bmp' : 'data/texture/effect/melody_b.bmp',
+		texture: () => (Math.random() < 0.5 ? 'data/texture/effect/melody_a.bmp' : 'data/texture/effect/melody_b.bmp'),
 		color: [130, 130, 250],
 		blendMode: 'additive'
 	})
