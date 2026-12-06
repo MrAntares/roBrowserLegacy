@@ -84056,7 +84056,7 @@ var init_PostProcess = __esmMin((() => {
 	};
 }));
 // src/Renderer/Effects/Shaders/VerticalFlip.js
-var _program$40, _buffer$24, _active$4, VerticalFlip;
+var _program$41, _buffer$24, _active$4, VerticalFlip;
 var init_VerticalFlip = __esmMin((() => {
 	init_VerticalFlip$2();
 	init_VerticalFlip$1();
@@ -84065,9 +84065,9 @@ var init_VerticalFlip = __esmMin((() => {
 	_active$4 = false;
 	VerticalFlip = class {
 		static init(gl) {
-			if (_program$40) return;
+			if (_program$41) return;
 			try {
-				_program$40 = WebGL_default.createShaderProgram(gl, VerticalFlip_default$1, VerticalFlip_default);
+				_program$41 = WebGL_default.createShaderProgram(gl, VerticalFlip_default$1, VerticalFlip_default);
 			} catch (e) {
 				console.error("Error when compiling shader VerticalFlip.", e);
 				return;
@@ -84100,19 +84100,19 @@ var init_VerticalFlip = __esmMin((() => {
 		* @param {WebGLFramebuffer} outputFbo - Target
 		*/
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$24 || !_program$40 || !_active$4) return;
+			if (!_buffer$24 || !_program$41 || !_active$4) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$40);
+			gl.useProgram(_program$41);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$24);
-			let posLoc = _program$40.attribute.aPosition;
+			let posLoc = _program$41.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 16, 0);
-			posLoc = _program$40.attribute.aTextureCoord;
+			posLoc = _program$41.attribute.aTextureCoord;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 16, 8);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
-			gl.uniform1i(_program$40.uniform.uTexture, 0);
+			gl.uniform1i(_program$41.uniform.uTexture, 0);
 			gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 			PostProcess.afterRenderPass(gl);
 		}
@@ -84120,13 +84120,13 @@ var init_VerticalFlip = __esmMin((() => {
 		* @returns {WebGLProgram} Shader program
 		*/
 		static program() {
-			return _program$40;
+			return _program$41;
 		}
 		/** Resets effect state */
 		static clean(gl) {
 			_active$4 = false;
 			if (_buffer$24) gl.deleteBuffer(_buffer$24);
-			_program$40 = _buffer$24 = null;
+			_program$41 = _buffer$24 = null;
 		}
 		/** @returns {boolean} Whether the effect is active */
 		static isActive() {
@@ -85683,7 +85683,7 @@ function init$15(gl) {
 		});
 	});
 	_buffer$23 = gl.createBuffer();
-	_program$39 = WebGL_default.createShaderProgram(gl, GridSelector_default$2, GridSelector_default$1);
+	_program$40 = WebGL_default.createShaderProgram(gl, GridSelector_default$2, GridSelector_default$1);
 	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$23);
 	gl.bufferData(gl.ARRAY_BUFFER, _buffer_data.byteLength, gl.DYNAMIC_DRAW);
 }
@@ -85699,10 +85699,10 @@ function init$15(gl) {
 */
 function render$15(gl, modelView, projection, fog, x, y) {
 	if (!_texture$8) return;
-	const uniform = _program$39.uniform;
-	const attribute = _program$39.attribute;
+	const uniform = _program$40.uniform;
+	const attribute = _program$40.attribute;
 	let z;
-	gl.useProgram(_program$39);
+	gl.useProgram(_program$40);
 	gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 	gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -85748,12 +85748,12 @@ function free$9(gl) {
 		gl.deleteTexture(_texture$8);
 		_texture$8 = null;
 	}
-	if (_program$39) {
-		gl.deleteProgram(_program$39);
-		_program$39 = null;
+	if (_program$40) {
+		gl.deleteProgram(_program$40);
+		_program$40 = null;
 	}
 }
-var _program$39, _buffer$23, _texture$8, _xy, _buffer_data, GridSelector_default;
+var _program$40, _buffer$23, _texture$8, _xy, _buffer_data, GridSelector_default;
 var init_GridSelector = __esmMin((() => {
 	init_Altitude$1();
 	init_Client();
@@ -85762,7 +85762,7 @@ var init_GridSelector = __esmMin((() => {
 	init_Configs();
 	init_GridSelector$2();
 	init_GridSelector$1();
-	_program$39 = null;
+	_program$40 = null;
 	_buffer$23 = null;
 	_texture$8 = null;
 	_xy = null;
@@ -85871,9 +85871,9 @@ var init_Ground$2 = __esmMin((() => {
 * @param {object} light structure
 */
 function render$14(gl, modelView, projection, normalMat, fog, light) {
-	const uniform = _program$38.uniform;
-	const attribute = _program$38.attribute;
-	gl.useProgram(_program$38);
+	const uniform = _program$39.uniform;
+	const attribute = _program$39.attribute;
+	gl.useProgram(_program$39);
 	gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 	gl.uniform3fv(uniform.uLightDirection, light.direction);
@@ -86044,7 +86044,7 @@ function init$14(gl, data) {
 	data.height;
 	_shadowMap = data.shadowMap;
 	if (!_buffer$22) _buffer$22 = gl.createBuffer();
-	if (!_program$38) _program$38 = WebGL_default.createShaderProgram(gl, Ground_default$2, Ground_default$1);
+	if (!_program$39) _program$39 = WebGL_default.createShaderProgram(gl, Ground_default$2, Ground_default$1);
 	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$22);
 	gl.bufferData(gl.ARRAY_BUFFER, data.mesh, gl.STATIC_DRAW);
 	initLightmap(gl, data.lightmap, data.lightmapSize);
@@ -86095,7 +86095,7 @@ function getShadowFactor(x, y) {
 	for (y = -3; y < 3; ++y) for (x = -3; x < 3; ++x) factor += _shadowMap[_x + x + (_y + y) * _width * 8];
 	return factor / 36 / 255;
 }
-var procCanvas$2, procCtx$2, _program$38, _buffer$22, _lightmap, _tileColor, _textureAtlas, _shadowMap, _vertCount$1, _width, Ground_default;
+var procCanvas$2, procCtx$2, _program$39, _buffer$22, _lightmap, _tileColor, _textureAtlas, _shadowMap, _vertCount$1, _width, Ground_default;
 var init_Ground$1 = __esmMin((() => {
 	init_WebGL();
 	init_Texture();
@@ -86105,7 +86105,7 @@ var init_Ground$1 = __esmMin((() => {
 	init_Ground$2();
 	procCanvas$2 = document.createElement("canvas");
 	procCtx$2 = procCanvas$2.getContext("2d", { willReadFrequently: true });
-	_program$38 = null;
+	_program$39 = null;
 	_buffer$22 = null;
 	_lightmap = null;
 	_tileColor = null;
@@ -86501,7 +86501,7 @@ var init_SpriteBatch$1 = __esmMin((() => {
 */
 function init$13(gl) {
 	_gl$5 = gl;
-	_program$37 = WebGL_default.createShaderProgram(gl, SpriteBatch_default$1, SpriteBatch_default);
+	_program$38 = WebGL_default.createShaderProgram(gl, SpriteBatch_default$1, SpriteBatch_default);
 	_quad = gl.createBuffer();
 	gl.bindBuffer(gl.ARRAY_BUFFER, _quad);
 	gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
@@ -86524,7 +86524,7 @@ function init$13(gl) {
 	]), gl.STATIC_DRAW);
 	_instanceBuffer$3 = gl.createBuffer();
 	_vao = gl.createVertexArray();
-	const attribute = _program$37.attribute;
+	const attribute = _program$38.attribute;
 	gl.bindVertexArray(_vao);
 	gl.bindBuffer(gl.ARRAY_BUFFER, _quad);
 	gl.enableVertexAttribArray(attribute.aPosition);
@@ -86554,7 +86554,7 @@ function init$13(gl) {
 */
 function pointInstances(first) {
 	const gl = _gl$5;
-	const attribute = _program$37.attribute;
+	const attribute = _program$38.attribute;
 	const base = first * STRIDE;
 	gl.vertexAttribPointer(attribute.aPositionZIndex, 4, gl.FLOAT, false, STRIDE, base);
 	gl.vertexAttribPointer(attribute.aOffsetSize, 4, gl.FLOAT, false, STRIDE, base + 16);
@@ -86563,7 +86563,7 @@ function pointInstances(first) {
 	gl.vertexAttribPointer(attribute.aAngleDepthShadowCap, 4, gl.FLOAT, false, STRIDE, base + 64);
 	gl.vertexAttribPointer(attribute.aSource, 3, gl.FLOAT, false, STRIDE, base + 80);
 }
-var mat4$25, FLOATS, STRIDE, SOURCE_OWN, SOURCE_INDEX, SOURCE_RGBA, PALETTE_NONE, PALETTE_OWN, QUEUE_SHADOW, QUEUE_MAIN, Queue$1, Run, _gl$5, _program$37, _vao, _quad, _instanceBuffer$3, _upload, _active$3, _queues, _modelView$2, _viewModel, _projection, _fogColor, _frame, _glState, SpriteBatch;
+var mat4$25, FLOATS, STRIDE, SOURCE_OWN, SOURCE_INDEX, SOURCE_RGBA, PALETTE_NONE, PALETTE_OWN, QUEUE_SHADOW, QUEUE_MAIN, Queue$1, Run, _gl$5, _program$38, _vao, _quad, _instanceBuffer$3, _upload, _active$3, _queues, _modelView$2, _viewModel, _projection, _fogColor, _frame, _glState, SpriteBatch;
 var init_SpriteBatch = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -86615,7 +86615,7 @@ var init_SpriteBatch = __esmMin((() => {
 		}
 	};
 	_gl$5 = null;
-	_program$37 = null;
+	_program$38 = null;
 	_vao = null;
 	_quad = null;
 	_instanceBuffer$3 = null;
@@ -86684,7 +86684,7 @@ var init_SpriteBatch = __esmMin((() => {
 		*/
 		static open(gl, state) {
 			if (!SpriteBatch.enabled || _active$3 || typeof gl.drawArraysInstanced !== "function") return false;
-			if (!_program$37 || _gl$5 !== gl) init$13(gl);
+			if (!_program$38 || _gl$5 !== gl) init$13(gl);
 			SpriteAtlas.init(gl);
 			SpriteAtlas.recyclePalettes();
 			_glState.depthTest = state.depthTest;
@@ -86738,7 +86738,7 @@ var init_SpriteBatch = __esmMin((() => {
 		*/
 		static contextRestored() {
 			_gl$5 = null;
-			_program$37 = null;
+			_program$38 = null;
 			_vao = null;
 			_quad = null;
 			_instanceBuffer$3 = null;
@@ -86799,13 +86799,13 @@ var init_SpriteBatch = __esmMin((() => {
 			const total = shadow.count + main.count;
 			if (!_active$3 || !total) return 0;
 			const gl = _gl$5;
-			const uniform = _program$37.uniform;
+			const uniform = _program$38.uniform;
 			if (_upload.length < total * FLOATS) _upload = new Float32Array(total * FLOATS * 2);
 			_upload.set(shadow.data.subarray(0, shadow.count * FLOATS), 0);
 			_upload.set(main.data.subarray(0, main.count * FLOATS), shadow.count * FLOATS);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer$3);
 			gl.bufferData(gl.ARRAY_BUFFER, _upload, gl.STREAM_DRAW, 0, total * FLOATS);
-			gl.useProgram(_program$37);
+			gl.useProgram(_program$38);
 			gl.bindVertexArray(_vao);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, _projection);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, _modelView$2);
@@ -86897,7 +86897,7 @@ function RenderCanvas3D(isBlendModeOne) {
 		RecordCanvas3D.call(this, isBlendModeOne);
 		return;
 	}
-	const uniform = _program$36.uniform;
+	const uniform = _program$37.uniform;
 	const gl = _gl$4;
 	const use_pal = this.image.palette !== null;
 	if (isBlendModeOne) gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
@@ -87121,12 +87121,12 @@ function setDepth(depthTest, depthMask) {
 * the bound texture.
 */
 function syncAfterBatch() {
-	_gl$4.useProgram(_program$36);
+	_gl$4.useProgram(_program$37);
 	_gl$4.activeTexture(_gl$4.TEXTURE0);
 	_texture$7 = null;
 	_groupId++;
 }
-var mat4$24, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$36, _buffer$21, _ctx$4, _gl$4, _groupId, _lastGroupId, _shadow, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$7, _usepal, _pos$8, _matrix$6, _size$7, _offset, SpriteRenderer;
+var mat4$24, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$37, _buffer$21, _ctx$4, _gl$4, _groupId, _lastGroupId, _shadow, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$7, _usepal, _pos$8, _matrix$6, _size$7, _offset, SpriteRenderer;
 var init_SpriteRenderer = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -87168,7 +87168,7 @@ var init_SpriteRenderer = __esmMin((() => {
 			_ctx$4.restore();
 		};
 	})();
-	_program$36 = null;
+	_program$37 = null;
 	_buffer$21 = null;
 	_ctx$4 = null;
 	_gl$4 = null;
@@ -87306,7 +87306,7 @@ var init_SpriteRenderer = __esmMin((() => {
 					1
 				]), gl.STATIC_DRAW);
 			}
-			if (!_program$36) _program$36 = WebGL_default.createShaderProgram(gl, SpriteRenderer_default$1, SpriteRenderer_default);
+			if (!_program$37) _program$37 = WebGL_default.createShaderProgram(gl, SpriteRenderer_default$1, SpriteRenderer_default);
 			SpriteBatch.enabled = Configs.get("spriteBatching", true) !== false;
 		}
 		/**
@@ -87318,14 +87318,14 @@ var init_SpriteRenderer = __esmMin((() => {
 		* @param {object} fog structure
 		*/
 		static bind3DContext(gl, modelView, projection, fog) {
-			const attribute = _program$36.attribute;
-			const uniform = _program$36.uniform;
+			const attribute = _program$37.attribute;
+			const uniform = _program$37.uniform;
 			if (SpriteBatch.active) {
 				this.flushBatch();
 				SpriteBatch.invalidate();
 			}
 			SpriteBatch.setFrame(modelView, projection, fog, Camera.zoom);
-			gl.useProgram(_program$36);
+			gl.useProgram(_program$37);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uViewModelMat, false, mat4$24.invert(_matrix$6, modelView));
@@ -87357,7 +87357,7 @@ var init_SpriteRenderer = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static unbind(gl) {
-			const attribute = _program$36.attribute;
+			const attribute = _program$37.attribute;
 			gl.disableVertexAttribArray(attribute.aPosition);
 			gl.disableVertexAttribArray(attribute.aTextureCoord);
 		}
@@ -87472,7 +87472,7 @@ function init$12(gl, water) {
 	_wavePitch = water.wavePitch;
 	_waterOpacity = water.type !== 4 && water.type !== 6 ? .8 : 1;
 	if (!_vertCount) return;
-	if (!_program$35) _program$35 = WebGL_default.createShaderProgram(gl, Water_default$2, Water_default$1);
+	if (!_program$36) _program$36 = WebGL_default.createShaderProgram(gl, Water_default$2, Water_default$1);
 	_buffer$20 = gl.createBuffer();
 	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$20);
 	gl.bufferData(gl.ARRAY_BUFFER, water.mesh, gl.STATIC_DRAW);
@@ -87493,10 +87493,10 @@ function init$12(gl, water) {
 */
 function render$13(gl, modelView, projection, fog, light, tick) {
 	if (!_vertCount) return;
-	const uniform = _program$35.uniform;
-	const attribute = _program$35.attribute;
+	const uniform = _program$36.uniform;
+	const attribute = _program$36.attribute;
 	const frame = tick / (1e3 / 60);
-	gl.useProgram(_program$35);
+	gl.useProgram(_program$36);
 	gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 	gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -87533,9 +87533,9 @@ function free$7(gl) {
 		gl.deleteBuffer(_buffer$20);
 		_buffer$20 = null;
 	}
-	if (_program$35) {
-		gl.deleteProgram(_program$35);
-		_program$35 = null;
+	if (_program$36) {
+		gl.deleteProgram(_program$36);
+		_program$36 = null;
 	}
 	for (i = 0; i < 32; ++i) if (_textures$7[i]) {
 		gl.deleteTexture(_textures$7[i]);
@@ -87543,13 +87543,13 @@ function free$7(gl) {
 	}
 	_vertCount = 0;
 }
-var _program$35, _buffer$20, _vertCount, _textures$7, _waveSpeed, _waveHeight, _wavePitch, _animSpeed, _waterOpacity, Water_default;
+var _program$36, _buffer$20, _vertCount, _textures$7, _waveSpeed, _waveHeight, _wavePitch, _animSpeed, _waterOpacity, Water_default;
 var init_Water = __esmMin((() => {
 	init_WebGL();
 	init_SpriteRenderer();
 	init_Water$2();
 	init_Water$1();
-	_program$35 = null;
+	_program$36 = null;
 	_buffer$20 = null;
 	_vertCount = 0;
 	_textures$7 = new Array(32);
@@ -87803,7 +87803,7 @@ var init_OccluderFade = __esmMin((() => {
 * into a single draw call, reducing GPU state changes.
 */
 function buildBatches() {
-	_batches.length = 0;
+	_batches$1.length = 0;
 	let current = null;
 	for (let i = 0, count = _objects.length; i < count; ++i) {
 		if (!_objects[i].complete) continue;
@@ -87814,7 +87814,7 @@ function buildBatches() {
 				vertOffset: _objects[i].vertOffset,
 				vertCount: _objects[i].vertCount
 			};
-			_batches.push(current);
+			_batches$1.push(current);
 		}
 	}
 	_batchesReady = true;
@@ -87829,16 +87829,16 @@ function init$11(gl, data) {
 	const count = data.infos.length;
 	_objects.length = count;
 	_batchesReady = false;
-	_pendingTextures = count;
+	_pendingTextures$1 = count;
 	if (!_buffer$19) _buffer$19 = gl.createBuffer();
-	if (!_program$34) _program$34 = WebGL_default.createShaderProgram(gl, Models_default$2, OccluderFade.injectShader(Models_default$1));
+	if (!_program$35) _program$35 = WebGL_default.createShaderProgram(gl, Models_default$2, OccluderFade.injectShader(Models_default$1));
 	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$19);
 	gl.bufferData(gl.ARRAY_BUFFER, data.buffer, gl.STATIC_DRAW);
 	function onTextureLoaded(texture, index) {
 		_objects[index].texture = texture;
 		_objects[index].complete = true;
-		_pendingTextures--;
-		if (_pendingTextures <= 0) buildBatches();
+		_pendingTextures$1--;
+		if (_pendingTextures$1 <= 0) buildBatches();
 	}
 	for (let i = 0; i < count; ++i) {
 		if (!_objects[i]) _objects[i] = {};
@@ -87857,12 +87857,12 @@ function drawMeshes(gl) {
 	let i, count;
 	if (_batchesReady) {
 		let lastTexture = null;
-		for (i = 0, count = _batches.length; i < count; ++i) {
-			if (_batches[i].texture !== lastTexture) {
-				gl.bindTexture(gl.TEXTURE_2D, _batches[i].texture);
-				lastTexture = _batches[i].texture;
+		for (i = 0, count = _batches$1.length; i < count; ++i) {
+			if (_batches$1[i].texture !== lastTexture) {
+				gl.bindTexture(gl.TEXTURE_2D, _batches$1[i].texture);
+				lastTexture = _batches$1[i].texture;
 			}
-			gl.drawArrays(gl.TRIANGLES, _batches[i].vertOffset, _batches[i].vertCount);
+			gl.drawArrays(gl.TRIANGLES, _batches$1[i].vertOffset, _batches$1[i].vertCount);
 		}
 	} else for (i = 0, count = _objects.length; i < count; ++i) if (_objects[i].complete) {
 		gl.bindTexture(gl.TEXTURE_2D, _objects[i].texture);
@@ -87879,9 +87879,9 @@ function drawMeshes(gl) {
 * @param {object} light structure
 */
 function bind$1(gl, modelView, projection, fog, light) {
-	const uniform = _program$34.uniform;
-	const attribute = _program$34.attribute;
-	gl.useProgram(_program$34);
+	const uniform = _program$35.uniform;
+	const attribute = _program$35.attribute;
+	gl.useProgram(_program$35);
 	gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 	gl.uniform3fv(uniform.uLightDirection, light.direction);
@@ -87912,7 +87912,7 @@ function bind$1(gl, modelView, projection, fog, light) {
 * @param {object} gl context
 */
 function unbind(gl) {
-	const attribute = _program$34.attribute;
+	const attribute = _program$35.attribute;
 	gl.disableVertexAttribArray(attribute.aPosition);
 	gl.disableVertexAttribArray(attribute.aVertexNormal);
 	gl.disableVertexAttribArray(attribute.aTextureCoord);
@@ -87930,8 +87930,8 @@ function unbind(gl) {
 */
 function render$12(gl, modelView, projection, normalMat, fog, light) {
 	bind$1(gl, modelView, projection, fog, light);
-	OccluderFade.renderOpaque(gl, _program$34.uniform, () => drawMeshes(gl));
-	OccluderFade.renderQuery(gl, _program$34.uniform, () => drawMeshes(gl), OccluderFade.QUERY.MODELS);
+	OccluderFade.renderOpaque(gl, _program$35.uniform, () => drawMeshes(gl));
+	OccluderFade.renderQuery(gl, _program$35.uniform, () => drawMeshes(gl), OccluderFade.QUERY.MODELS);
 	unbind(gl);
 }
 /**
@@ -87948,7 +87948,7 @@ function render$12(gl, modelView, projection, normalMat, fog, light) {
 function renderFaded$1(gl, modelView, projection, normalMat, fog, light) {
 	if (!OccluderFade.needsBlendPass()) return;
 	bind$1(gl, modelView, projection, fog, light);
-	OccluderFade.renderBlend(gl, _program$34.uniform, () => drawMeshes(gl));
+	OccluderFade.renderBlend(gl, _program$35.uniform, () => drawMeshes(gl));
 	unbind(gl);
 }
 /**
@@ -87962,28 +87962,28 @@ function free$6(gl) {
 		gl.deleteBuffer(_buffer$19);
 		_buffer$19 = null;
 	}
-	if (_program$34) {
-		gl.deleteProgram(_program$34);
-		_program$34 = null;
+	if (_program$35) {
+		gl.deleteProgram(_program$35);
+		_program$35 = null;
 	}
 	for (i = 0, count = _objects.length; i < count; ++i) gl.deleteTexture(_objects[i].texture);
 	_objects.length = 0;
-	_batches.length = 0;
+	_batches$1.length = 0;
 	_batchesReady = false;
 }
-var _program$34, _buffer$19, _objects, _batches, _batchesReady, _pendingTextures, Models_default;
+var _program$35, _buffer$19, _objects, _batches$1, _batchesReady, _pendingTextures$1, Models_default;
 var init_Models = __esmMin((() => {
 	init_Models$2();
 	init_Models$1();
 	init_WebGL();
 	init_Map();
 	init_OccluderFade();
-	_program$34 = null;
+	_program$35 = null;
 	_buffer$19 = null;
 	_objects = [];
-	_batches = [];
+	_batches$1 = [];
 	_batchesReady = false;
-	_pendingTextures = 0;
+	_pendingTextures$1 = 0;
 	Models_default = {
 		init: init$11,
 		render: render$12,
@@ -88006,35 +88006,35 @@ var init_AnimatedModels$1 = __esmMin((() => {
 * Initialize shader program
 */
 function init$10(gl) {
-	_program$33 = WebGL_default.createShaderProgram(gl, AnimatedModels_default$2, OccluderFade.injectShader(AnimatedModels_default$1));
-	_program$33.uniform = {
-		uModelViewMat: gl.getUniformLocation(_program$33, "uModelViewMat"),
-		uProjectionMat: gl.getUniformLocation(_program$33, "uProjectionMat"),
-		uNormalMat: gl.getUniformLocation(_program$33, "uNormalMat"),
-		uLightDirection: gl.getUniformLocation(_program$33, "uLightDirection"),
-		uLightOpacity: gl.getUniformLocation(_program$33, "uLightOpacity"),
-		uLightAmbient: gl.getUniformLocation(_program$33, "uLightAmbient"),
-		uLightDiffuse: gl.getUniformLocation(_program$33, "uLightDiffuse"),
-		uLightEnv: gl.getUniformLocation(_program$33, "uLightEnv"),
-		uFogUse: gl.getUniformLocation(_program$33, "uFogUse"),
-		uFogNear: gl.getUniformLocation(_program$33, "uFogNear"),
-		uFogFar: gl.getUniformLocation(_program$33, "uFogFar"),
-		uFogColor: gl.getUniformLocation(_program$33, "uFogColor"),
-		uDiffuse: gl.getUniformLocation(_program$33, "uDiffuse"),
-		uMatrixTexture: gl.getUniformLocation(_program$33, "uMatrixTexture"),
-		uOccluderFadeMode: gl.getUniformLocation(_program$33, "uOccluderFadeMode"),
-		uOccluderFadeEye: gl.getUniformLocation(_program$33, "uOccluderFadeEye"),
-		uOccluderFadeFocus: gl.getUniformLocation(_program$33, "uOccluderFadeFocus"),
-		uOccluderFadeRadius: gl.getUniformLocation(_program$33, "uOccluderFadeRadius"),
-		uOccluderFadeOpacity: gl.getUniformLocation(_program$33, "uOccluderFadeOpacity"),
-		uOccluderFadeStrength: gl.getUniformLocation(_program$33, "uOccluderFadeStrength")
+	_program$34 = WebGL_default.createShaderProgram(gl, AnimatedModels_default$2, OccluderFade.injectShader(AnimatedModels_default$1));
+	_program$34.uniform = {
+		uModelViewMat: gl.getUniformLocation(_program$34, "uModelViewMat"),
+		uProjectionMat: gl.getUniformLocation(_program$34, "uProjectionMat"),
+		uNormalMat: gl.getUniformLocation(_program$34, "uNormalMat"),
+		uLightDirection: gl.getUniformLocation(_program$34, "uLightDirection"),
+		uLightOpacity: gl.getUniformLocation(_program$34, "uLightOpacity"),
+		uLightAmbient: gl.getUniformLocation(_program$34, "uLightAmbient"),
+		uLightDiffuse: gl.getUniformLocation(_program$34, "uLightDiffuse"),
+		uLightEnv: gl.getUniformLocation(_program$34, "uLightEnv"),
+		uFogUse: gl.getUniformLocation(_program$34, "uFogUse"),
+		uFogNear: gl.getUniformLocation(_program$34, "uFogNear"),
+		uFogFar: gl.getUniformLocation(_program$34, "uFogFar"),
+		uFogColor: gl.getUniformLocation(_program$34, "uFogColor"),
+		uDiffuse: gl.getUniformLocation(_program$34, "uDiffuse"),
+		uMatrixTexture: gl.getUniformLocation(_program$34, "uMatrixTexture"),
+		uOccluderFadeMode: gl.getUniformLocation(_program$34, "uOccluderFadeMode"),
+		uOccluderFadeEye: gl.getUniformLocation(_program$34, "uOccluderFadeEye"),
+		uOccluderFadeFocus: gl.getUniformLocation(_program$34, "uOccluderFadeFocus"),
+		uOccluderFadeRadius: gl.getUniformLocation(_program$34, "uOccluderFadeRadius"),
+		uOccluderFadeOpacity: gl.getUniformLocation(_program$34, "uOccluderFadeOpacity"),
+		uOccluderFadeStrength: gl.getUniformLocation(_program$34, "uOccluderFadeStrength")
 	};
-	_program$33.attribute = {
-		aPosition: gl.getAttribLocation(_program$33, "aPosition"),
-		aNormal: gl.getAttribLocation(_program$33, "aNormal"),
-		aTextureCoord: gl.getAttribLocation(_program$33, "aTextureCoord"),
-		aAlpha: gl.getAttribLocation(_program$33, "aAlpha"),
-		aMatrixIndex: gl.getAttribLocation(_program$33, "aMatrixIndex")
+	_program$34.attribute = {
+		aPosition: gl.getAttribLocation(_program$34, "aPosition"),
+		aNormal: gl.getAttribLocation(_program$34, "aNormal"),
+		aTextureCoord: gl.getAttribLocation(_program$34, "aTextureCoord"),
+		aAlpha: gl.getAttribLocation(_program$34, "aAlpha"),
+		aMatrixIndex: gl.getAttribLocation(_program$34, "aMatrixIndex")
 	};
 }
 /**
@@ -88138,7 +88138,7 @@ function isNodeStatic(node) {
 */
 function add$2(gl, modelData) {
 	if (!modelData || !modelData.nodes || modelData.nodes.length === 0) return;
-	if (!_program$33) init$10(gl);
+	if (!_program$34) init$10(gl);
 	const instances = [];
 	for (let i = 0; i < modelData.instances.length; i++) {
 		const instArray = modelData.instances[i];
@@ -88339,7 +88339,7 @@ function add$2(gl, modelData) {
 	animModel.vao = gl.createVertexArray();
 	gl.bindVertexArray(animModel.vao);
 	gl.bindBuffer(gl.ARRAY_BUFFER, animModel.buffer);
-	const attribute = _program$33.attribute;
+	const attribute = _program$34.attribute;
 	const stride = 40;
 	gl.enableVertexAttribArray(attribute.aPosition);
 	gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, stride, 0);
@@ -88520,8 +88520,8 @@ function updateModelBuffer(gl, model, frame, force) {
 * Bind program and per-frame uniforms shared by both model passes
 */
 function bind(gl, modelView, projection, normalMat, fog, light) {
-	const uniform = _program$33.uniform;
-	gl.useProgram(_program$33);
+	const uniform = _program$34.uniform;
+	gl.useProgram(_program$34);
 	gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 	gl.uniformMatrix3fv(uniform.uNormalMat, false, normalMat);
@@ -88565,14 +88565,14 @@ function drawModels(gl) {
 */
 function render$11(gl, modelView, projection, normalMat, fog, light, tick) {
 	if (_animatedModels.length === 0) return;
-	if (!_program$33) init$10(gl);
+	if (!_program$34) init$10(gl);
 	bind(gl, modelView, projection, normalMat, fog, light);
 	for (let m = 0; m < _animatedModels.length; m++) {
 		const model = _animatedModels[m];
 		updateModelBuffer(gl, model, tick % (model.animLen || 1), false);
 	}
-	OccluderFade.renderOpaque(gl, _program$33.uniform, () => drawModels(gl));
-	OccluderFade.renderQuery(gl, _program$33.uniform, () => drawModels(gl), OccluderFade.QUERY.ANIMATED);
+	OccluderFade.renderOpaque(gl, _program$34.uniform, () => drawModels(gl));
+	OccluderFade.renderQuery(gl, _program$34.uniform, () => drawModels(gl), OccluderFade.QUERY.ANIMATED);
 	gl.bindVertexArray(null);
 }
 /**
@@ -88580,9 +88580,9 @@ function render$11(gl, modelView, projection, normalMat, fog, light, tick) {
 * Reuses the vertex data uploaded by render() this frame.
 */
 function renderFaded(gl, modelView, projection, normalMat, fog, light) {
-	if (_animatedModels.length === 0 || !_program$33 || !OccluderFade.needsBlendPass()) return;
+	if (_animatedModels.length === 0 || !_program$34 || !OccluderFade.needsBlendPass()) return;
 	bind(gl, modelView, projection, normalMat, fog, light);
-	OccluderFade.renderBlend(gl, _program$33.uniform, () => drawModels(gl));
+	OccluderFade.renderBlend(gl, _program$34.uniform, () => drawModels(gl));
 	gl.bindVertexArray(null);
 }
 /**
@@ -88591,7 +88591,7 @@ function renderFaded(gl, modelView, projection, normalMat, fog, light) {
 function hasAnimatedModels() {
 	return _animatedModels.length > 0;
 }
-var mat3$5, mat4$22, vec3$6, quat$1, _tempVec3, _tempVec3Scale, _tempQuat, _tempMat4, _tempMat4Node, _program$33, _animatedModels, AnimatedModels_default;
+var mat3$5, mat4$22, vec3$6, quat$1, _tempVec3, _tempVec3Scale, _tempQuat, _tempMat4, _tempMat4Node, _program$34, _animatedModels, AnimatedModels_default;
 var init_AnimatedModels = __esmMin((() => {
 	init_Client();
 	init_gl_matrix();
@@ -88609,7 +88609,7 @@ var init_AnimatedModels = __esmMin((() => {
 	_tempQuat = quat$1.create();
 	_tempMat4 = mat4$22.create();
 	_tempMat4Node = mat4$22.create();
-	_program$33 = null;
+	_program$34 = null;
 	_animatedModels = [];
 	AnimatedModels_default = {
 		init: init$10,
@@ -88644,7 +88644,7 @@ function FlatColorTile_default(name, spec) {
 		if (value === void 0) throw new Error("FlatColorTile: need to pass r, g, b, a");
 		if (value > 1 || value < 0) throw new Error("FlatColorTile: r, g, b, a need to be 0.0-1.0");
 	});
-	class FlatColorTile {
+	const Tile = class {
 		constructor(pos, startTick) {
 			this.position = pos;
 		}
@@ -88697,20 +88697,25 @@ function FlatColorTile_default(name, spec) {
 				0,
 				0
 			]), gl.STATIC_DRAW);
-			FlatColorTile.ready = true;
+			Tile.ready = true;
 		}
 		static free(gl) {
 			if (_program) {
 				gl.deleteProgram(_program);
 				_program = null;
 			}
-			if (_buffer) gl.deleteBuffer(_buffer);
+			if (_buffer) {
+				gl.deleteBuffer(_buffer);
+				_buffer = null;
+			}
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog, tick) {
 			const uniform = _program.uniform;
 			const attribute = _program.attribute;
 			gl.useProgram(_program);
+			gl.enable(gl.BLEND);
+			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.enableVertexAttribArray(attribute.aPosition);
@@ -88720,11 +88725,11 @@ function FlatColorTile_default(name, spec) {
 		static afterRender(gl) {
 			gl.disableVertexAttribArray(_program.attribute.aPosition);
 		}
-	}
-	FlatColorTile._uid = name;
-	FlatColorTile.renderBeforeEntities = true;
-	_cache[name] = FlatColorTile;
-	return FlatColorTile;
+	};
+	Tile._uid = "FlatColorTile_" + name;
+	Tile.renderBeforeEntities = true;
+	_cache[name] = Tile;
+	return Tile;
 }
 var _cache;
 var init_FlatColorTile = __esmMin((() => {
@@ -92308,31 +92313,31 @@ function grayBroadcast(src, out) {
 * Initialize the shader program.
 */
 function init$9(gl) {
-	_program$32 = WebGL_default.createShaderProgram(gl, GR2Model_default$1, GR2Model_default);
-	_program$32.uniform = {
-		uModelViewMat: gl.getUniformLocation(_program$32, "uModelViewMat"),
-		uProjectionMat: gl.getUniformLocation(_program$32, "uProjectionMat"),
-		uNormalMat: gl.getUniformLocation(_program$32, "uNormalMat"),
-		uBones: gl.getUniformLocation(_program$32, "uBones[0]"),
-		uLightDirection: gl.getUniformLocation(_program$32, "uLightDirection"),
-		uLightOpacity: gl.getUniformLocation(_program$32, "uLightOpacity"),
-		uLightAmbient: gl.getUniformLocation(_program$32, "uLightAmbient"),
-		uLightDiffuse: gl.getUniformLocation(_program$32, "uLightDiffuse"),
-		uLightEnv: gl.getUniformLocation(_program$32, "uLightEnv"),
-		uAlphaRef: gl.getUniformLocation(_program$32, "uAlphaRef"),
-		uAlpha: gl.getUniformLocation(_program$32, "uAlpha"),
-		uFogUse: gl.getUniformLocation(_program$32, "uFogUse"),
-		uFogNear: gl.getUniformLocation(_program$32, "uFogNear"),
-		uFogFar: gl.getUniformLocation(_program$32, "uFogFar"),
-		uFogColor: gl.getUniformLocation(_program$32, "uFogColor"),
-		uDiffuse: gl.getUniformLocation(_program$32, "uDiffuse")
+	_program$33 = WebGL_default.createShaderProgram(gl, GR2Model_default$1, GR2Model_default);
+	_program$33.uniform = {
+		uModelViewMat: gl.getUniformLocation(_program$33, "uModelViewMat"),
+		uProjectionMat: gl.getUniformLocation(_program$33, "uProjectionMat"),
+		uNormalMat: gl.getUniformLocation(_program$33, "uNormalMat"),
+		uBones: gl.getUniformLocation(_program$33, "uBones[0]"),
+		uLightDirection: gl.getUniformLocation(_program$33, "uLightDirection"),
+		uLightOpacity: gl.getUniformLocation(_program$33, "uLightOpacity"),
+		uLightAmbient: gl.getUniformLocation(_program$33, "uLightAmbient"),
+		uLightDiffuse: gl.getUniformLocation(_program$33, "uLightDiffuse"),
+		uLightEnv: gl.getUniformLocation(_program$33, "uLightEnv"),
+		uAlphaRef: gl.getUniformLocation(_program$33, "uAlphaRef"),
+		uAlpha: gl.getUniformLocation(_program$33, "uAlpha"),
+		uFogUse: gl.getUniformLocation(_program$33, "uFogUse"),
+		uFogNear: gl.getUniformLocation(_program$33, "uFogNear"),
+		uFogFar: gl.getUniformLocation(_program$33, "uFogFar"),
+		uFogColor: gl.getUniformLocation(_program$33, "uFogColor"),
+		uDiffuse: gl.getUniformLocation(_program$33, "uDiffuse")
 	};
-	_program$32.attribute = {
-		aPosition: gl.getAttribLocation(_program$32, "aPosition"),
-		aNormal: gl.getAttribLocation(_program$32, "aNormal"),
-		aTextureCoord: gl.getAttribLocation(_program$32, "aTextureCoord"),
-		aBoneIndex: gl.getAttribLocation(_program$32, "aBoneIndex"),
-		aBoneWeight: gl.getAttribLocation(_program$32, "aBoneWeight")
+	_program$33.attribute = {
+		aPosition: gl.getAttribLocation(_program$33, "aPosition"),
+		aNormal: gl.getAttribLocation(_program$33, "aNormal"),
+		aTextureCoord: gl.getAttribLocation(_program$33, "aTextureCoord"),
+		aBoneIndex: gl.getAttribLocation(_program$33, "aBoneIndex"),
+		aBoneWeight: gl.getAttribLocation(_program$33, "aBoneWeight")
 	};
 }
 /**
@@ -92490,7 +92495,7 @@ function acquire(path) {
 */
 function buildTypeGL(gl, type) {
 	type.textures = makeTypeTextures(gl, type.parsed);
-	const attr = _program$32.attribute;
+	const attr = _program$33.attribute;
 	type.submeshes = type.meshes.map(function(mesh) {
 		const vao = gl.createVertexArray();
 		gl.bindVertexArray(vao);
@@ -92610,13 +92615,13 @@ function normalize3(v) {
 function render$10(gl, modelView, projection, normalMat, fog, light, tick) {
 	_gl$3 = gl;
 	if (_instances.length === 0 || !light) return;
-	if (!_program$32) init$9(gl);
+	if (!_program$33) init$9(gl);
 	for (const path in _types) {
 		const type = _types[path];
 		if (type.cpuReady && !type.glReady) buildTypeGL(gl, type);
 	}
-	const uniform = _program$32.uniform;
-	gl.useProgram(_program$32);
+	const uniform = _program$33.uniform;
+	gl.useProgram(_program$33);
 	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 	gl.uniform1f(uniform.uLightOpacity, light.opacity != null ? light.opacity : 1);
 	gl.uniform3fv(uniform.uLightEnv, light.env || _phaseEnv);
@@ -92965,7 +92970,7 @@ function clear() {
 	for (let i = 0; i < insts.length; i++) detach(insts[i]);
 	_poseCache = {};
 }
-var mat3$4, mat4$21, ALPHA_REF$1, _phaseDiffuse, _phaseAmbient, _phaseEnv, _gr2FlagDiffuse, _gr2EmpDiffuse, _gr2EmpAmbient, _gr2FlagAmbient, GR2_ROSTER, _program$32, _gl$3, _types, _missing, _instances, _poseCache, _dbgCellTile, _dbgTileInst, _dbgCellInited, _debugCell, BASE_SPHERE_HALF_EXTENT, _readyPromise, _mv$1, _mvp, _nmat$1, _lightView$1, _clip, CULL_MARGIN, CLIP_W_EPS, DIR_STEP_DEG, FADE$1, TEX_MISSING_PX$1, TEX_GREY_PX$1, A4_NIBBLE_EXPAND, _emblemCanvas, GR2_VERTEX_STRIDE$1, GR2_VERTEX_LAYOUT$1, GR2ModelRenderer_default;
+var mat3$4, mat4$21, ALPHA_REF$1, _phaseDiffuse, _phaseAmbient, _phaseEnv, _gr2FlagDiffuse, _gr2EmpDiffuse, _gr2EmpAmbient, _gr2FlagAmbient, GR2_ROSTER, _program$33, _gl$3, _types, _missing, _instances, _poseCache, _dbgCellTile, _dbgTileInst, _dbgCellInited, _debugCell, BASE_SPHERE_HALF_EXTENT, _readyPromise, _mv$1, _mvp, _nmat$1, _lightView$1, _clip, CULL_MARGIN, CLIP_W_EPS, DIR_STEP_DEG, FADE$1, TEX_MISSING_PX$1, TEX_GREY_PX$1, A4_NIBBLE_EXPAND, _emblemCanvas, GR2_VERTEX_STRIDE$1, GR2_VERTEX_LAYOUT$1, GR2ModelRenderer_default;
 var init_GR2ModelRenderer = __esmMin((() => {
 	init_Client();
 	init_gl_matrix();
@@ -93024,7 +93029,7 @@ var init_GR2ModelRenderer = __esmMin((() => {
 		sguardian90_9: "emp",
 		treasurebox_2: "emp"
 	};
-	_program$32 = null;
+	_program$33 = null;
 	_gl$3 = null;
 	_types = {};
 	_missing = {};
@@ -168521,7 +168526,7 @@ function requestOfficialFootstepTexture(gl) {
 	};
 	tryNext();
 }
-var _program$31, _buffer$18, _texture$6, _textureRequested, _textureRequestToken, _useTexture, _gl$1, _selectedRoadIcon, _loadedRoadIcon, FALLBACK_FOOTSTEP_TEXTURES, NavigationFootstep;
+var _program$32, _buffer$18, _texture$6, _textureRequested, _textureRequestToken, _useTexture, _gl$1, _selectedRoadIcon, _loadedRoadIcon, FALLBACK_FOOTSTEP_TEXTURES, NavigationFootstep;
 var init_NavigationFootstep = __esmMin((() => {
 	init_Client();
 	init_FileManager();
@@ -168567,8 +168572,8 @@ var init_NavigationFootstep = __esmMin((() => {
 			this.ready = false;
 		}
 		render(gl, tick) {
-			if (!_program$31 || !_buffer$18) return;
-			const uniform = _program$31.uniform;
+			if (!_program$32 || !_buffer$18) return;
+			const uniform = _program$32.uniform;
 			gl.uniform3fv(uniform.uPosition, this.position);
 			gl.uniform1f(uniform.uSize, this.size);
 			gl.uniform1f(uniform.uAngle, this.angle);
@@ -168580,7 +168585,7 @@ var init_NavigationFootstep = __esmMin((() => {
 		}
 		static init(gl) {
 			_gl$1 = gl;
-			_program$31 = WebGL_default.createShaderProgram(gl, NavigationFootstep_default$1, NavigationFootstep_default);
+			_program$32 = WebGL_default.createShaderProgram(gl, NavigationFootstep_default$1, NavigationFootstep_default);
 			_buffer$18 = gl.createBuffer();
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$18);
 			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
@@ -168609,9 +168614,9 @@ var init_NavigationFootstep = __esmMin((() => {
 			_textureRequested = false;
 			_textureRequestToken++;
 			_gl$1 = null;
-			if (_program$31) {
-				gl.deleteProgram(_program$31);
-				_program$31 = null;
+			if (_program$32) {
+				gl.deleteProgram(_program$32);
+				_program$32 = null;
 			}
 			if (_buffer$18) {
 				gl.deleteBuffer(_buffer$18);
@@ -168629,9 +168634,9 @@ var init_NavigationFootstep = __esmMin((() => {
 			if (_gl$1) requestOfficialFootstepTexture(_gl$1);
 		}
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$31.uniform;
-			const attribute = _program$31.attribute;
-			gl.useProgram(_program$31);
+			const uniform = _program$32.uniform;
+			const attribute = _program$32.attribute;
+			gl.useProgram(_program$32);
 			gl.depthMask(false);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
@@ -168648,7 +168653,7 @@ var init_NavigationFootstep = __esmMin((() => {
 		}
 		static afterRender(gl) {
 			gl.depthMask(true);
-			gl.disableVertexAttribArray(_program$31.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$32.attribute.aPosition);
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 		}
 	};
@@ -218653,14 +218658,14 @@ function calculateAnimation(layer, keyIndex, result) {
 	}
 	return true;
 }
-var D3DBLEND, _program$30, _buffer$17, INSTANCE_FLOATS$2, INSTANCE_STRIDE$2, _instanceBuffer$2, _instanceData$2, _batchCount$2, _batchMaterial, _batchSrcAlpha, _batchDestAlpha, _batchAimed, _spriteOffset, _cornerX, _cornerY, _modelView$1, AIM_PIVOT_X, AIM_PIVOT_Y, PIXEL_TO_WORLD_Z, anim, StrEffect;
+var D3DBLEND, _program$31, _buffer$17, INSTANCE_FLOATS$2, INSTANCE_STRIDE$2, _instanceBuffer$2, _instanceData$2, _batchCount$2, _batchMaterial, _batchSrcAlpha, _batchDestAlpha, _batchAimed, _spriteOffset, _cornerX, _cornerY, _modelView$1, AIM_PIVOT_X, AIM_PIVOT_Y, PIXEL_TO_WORLD_Z, anim, StrEffect;
 var init_StrEffect = __esmMin((() => {
 	init_StrEffect$2();
 	init_StrEffect$1();
 	init_WebGL();
 	init_Client();
 	D3DBLEND = {};
-	_program$30 = null;
+	_program$31 = null;
 	_buffer$17 = null;
 	INSTANCE_FLOATS$2 = 20;
 	INSTANCE_STRIDE$2 = 80;
@@ -218935,7 +218940,7 @@ var init_StrEffect = __esmMin((() => {
 				]), gl.STATIC_DRAW);
 			}
 			if (!_instanceBuffer$2) _instanceBuffer$2 = gl.createBuffer();
-			if (!_program$30) _program$30 = WebGL_default.createShaderProgram(gl, StrEffect_default$1, StrEffect_default);
+			if (!_program$31) _program$31 = WebGL_default.createShaderProgram(gl, StrEffect_default$1, StrEffect_default);
 			D3DBLEND[1] = gl.ZERO;
 			D3DBLEND[2] = gl.ONE;
 			D3DBLEND[3] = gl.SRC_COLOR;
@@ -218957,9 +218962,9 @@ var init_StrEffect = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static free(gl) {
-			if (_program$30) {
-				gl.deleteProgram(_program$30);
-				_program$30 = null;
+			if (_program$31) {
+				gl.deleteProgram(_program$31);
+				_program$31 = null;
 			}
 			if (_buffer$17) {
 				gl.deleteBuffer(_buffer$17);
@@ -218981,13 +218986,13 @@ var init_StrEffect = __esmMin((() => {
 		* @param {number} tick
 		*/
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$30.uniform;
-			const attribute = _program$30.attribute;
+			const uniform = _program$31.uniform;
+			const attribute = _program$31.attribute;
 			_modelView$1 = modelView;
 			_batchCount$2 = 0;
 			_batchMaterial = null;
 			gl.depthMask(false);
-			gl.useProgram(_program$30);
+			gl.useProgram(_program$31);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$17);
 			gl.vertexAttribPointer(attribute.aPosition, 2, gl.FLOAT, false, 0, 0);
 			gl.enableVertexAttribArray(attribute.aPosition);
@@ -219023,7 +219028,7 @@ var init_StrEffect = __esmMin((() => {
 		static afterRender(gl) {
 			flushBatch(gl);
 			gl.depthMask(true);
-			const attribute = _program$30.attribute;
+			const attribute = _program$31.attribute;
 			gl.disableVertexAttribArray(attribute.aPosition);
 			const instAttrs = [
 				"aCornerX",
@@ -252285,7 +252290,7 @@ function generateCylinder(totalCircleSides, circleSides, repeatTextureX) {
 	}
 	return new Float32Array(mesh);
 }
-var _program$29, blendMode$3, mat4$19, _matrix$5, _geometryCaches, Cylinder;
+var _program$30, blendMode$3, mat4$19, _matrix$5, _geometryCaches, Cylinder;
 var init_Cylinder = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -252390,8 +252395,8 @@ var init_Cylinder = __esmMin((() => {
 		render(gl, tick) {
 			const renderCount = tick - this.startTick;
 			const duration = this.endTick - this.startTick;
-			const uniform = _program$29.uniform;
-			const attribute = _program$29.attribute;
+			const uniform = _program$30.uniform;
+			const attribute = _program$30.attribute;
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
 			if (this.repeatTextureX > 1) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
 			gl.enableVertexAttribArray(attribute.aPosition);
@@ -252511,7 +252516,7 @@ var init_Cylinder = __esmMin((() => {
 			blendMode$3[13] = gl.CONSTANT_ALPHA;
 			blendMode$3[14] = gl.ONE_MINUS_CONSTANT_ALPHA;
 			blendMode$3[15] = gl.SRC_ALPHA_SATURATE;
-			_program$29 = WebGL_default.createShaderProgram(gl, Cylinder_default$1, Cylinder_default);
+			_program$30 = WebGL_default.createShaderProgram(gl, Cylinder_default$1, Cylinder_default);
 			this.ready = true;
 			this.renderBeforeEntities = false;
 		}
@@ -252521,9 +252526,9 @@ var init_Cylinder = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static free(gl) {
-			if (_program$29) {
-				gl.deleteProgram(_program$29);
-				_program$29 = null;
+			if (_program$30) {
+				gl.deleteProgram(_program$30);
+				_program$30 = null;
 			}
 			const cache = _geometryCaches.get(gl);
 			if (cache) {
@@ -252541,8 +252546,8 @@ var init_Cylinder = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$29.uniform;
-			gl.useProgram(_program$29);
+			const uniform = _program$30.uniform;
+			gl.useProgram(_program$30);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -252558,8 +252563,8 @@ var init_Cylinder = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$29.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$29.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$30.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$30.attribute.aTextureCoord);
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 		}
 	};
@@ -252777,9 +252782,9 @@ function buildPrimGeometry(out, effect, state, center) {
 	else if (effect.prim === "quad") buildQuad(out, effect, state, center);
 	else buildRing$1(out, effect, state, center);
 }
-var PRIM_TICK_MS;
+var PRIM_TICK_MS$1;
 var init_EffectPrimSim = __esmMin((() => {
-	PRIM_TICK_MS = 1e3 / 60;
+	PRIM_TICK_MS$1 = 1e3 / 60;
 }));
 // src/Renderer/Effects/EffectPrim.vs?raw
 var EffectPrim_default$1;
@@ -252792,7 +252797,7 @@ var init_EffectPrim$1 = __esmMin((() => {
 	EffectPrim_default = "#version 300 es\r\n\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\nuniform vec4 uColor;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nvoid main(void) {\r\n    vec4 textureSample = texture(uDiffuse, vTextureCoord.st);\r\n\r\n    if (textureSample.a == 0.0) {\r\n        discard;\r\n    }\r\n\r\n    fragColor = textureSample * uColor;\r\n\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = smoothstep(uFogNear, uFogFar, depth);\r\n        fragColor       = mix(fragColor, vec4(uFogColor, fragColor.w), fogFactor);\r\n    }\r\n}\r\n";
 }));
 // src/Renderer/Effects/EffectPrim.js
-var _program$28, EffectPrim;
+var _program$29, EffectPrim;
 var init_EffectPrim = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -252800,7 +252805,7 @@ var init_EffectPrim = __esmMin((() => {
 	init_EffectPrimSim();
 	init_EffectPrim$2();
 	init_EffectPrim$1();
-	_program$28 = null;
+	_program$29 = null;
 	EffectPrim = class {
 		/**
 		* @param {object} effect description
@@ -252811,7 +252816,7 @@ var init_EffectPrim = __esmMin((() => {
 			this.position = EF_Inst_Par.position;
 			this.startTick = EF_Inst_Par.startTick;
 			this.state = createPrimState(effect);
-			this.endTick = this.startTick + this.state.frames * PRIM_TICK_MS;
+			this.endTick = this.startTick + this.state.frames * PRIM_TICK_MS$1;
 			this.vertexCount = primVertexCount(effect);
 			this.vertices = new Float32Array(this.vertexCount * 5);
 			const color = effect.color || [
@@ -252888,8 +252893,8 @@ var init_EffectPrim = __esmMin((() => {
 				this.needCleanUp = true;
 				return;
 			}
-			const frame = Math.floor((tick - this.startTick) / PRIM_TICK_MS);
-			const attribute = _program$28.attribute;
+			const frame = Math.floor((tick - this.startTick) / PRIM_TICK_MS$1);
+			const attribute = _program$29.attribute;
 			gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
 			if (advancePrim(this.state, frame) || this.dirty) {
 				buildPrimGeometry(this.vertices, this.effect, this.state, this.position);
@@ -252898,7 +252903,7 @@ var init_EffectPrim = __esmMin((() => {
 			}
 			this.color[3] = this.state.alpha / 255;
 			if (this.color[3] <= 0) return;
-			gl.uniform4fv(_program$28.uniform.uColor, this.color);
+			gl.uniform4fv(_program$29.uniform.uColor, this.color);
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
 			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
 			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 20, 12);
@@ -252910,7 +252915,7 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static init(gl) {
-			_program$28 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
+			_program$29 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
 			this.ready = true;
 			this.renderBeforeEntities = false;
 		}
@@ -252918,9 +252923,9 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static free(gl) {
-			if (_program$28) {
-				gl.deleteProgram(_program$28);
-				_program$28 = null;
+			if (_program$29) {
+				gl.deleteProgram(_program$29);
+				_program$29 = null;
 			}
 			this.ready = false;
 		}
@@ -252931,9 +252936,9 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} fog
 		*/
 		static beforeRender(gl, modelView, projection, fog) {
-			const uniform = _program$28.uniform;
-			const attribute = _program$28.attribute;
-			gl.useProgram(_program$28);
+			const uniform = _program$29.uniform;
+			const attribute = _program$29.attribute;
+			gl.useProgram(_program$29);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -252950,8 +252955,8 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$28.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$28.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$29.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$29.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -253689,7 +253694,7 @@ function updateNodeMatrices(self, frame) {
 		getNodeMatrixAtFrame(ctx, nodes[obj.nodeIndex], instances[obj.instIndex], frame, model.animLen, obj.modelMat, obj.normalMat);
 	}
 }
-var _program$27, _normalMat, mat4$18, mat3$2, quat, vec3$3, _light$1, RsmEffect;
+var _program$28, _normalMat, mat4$18, mat3$2, quat, vec3$3, _light$1, RsmEffect;
 var init_RsmEffect = __esmMin((() => {
 	init_RsmEffect$2();
 	init_RsmEffect$1();
@@ -253697,7 +253702,7 @@ var init_RsmEffect = __esmMin((() => {
 	init_gl_matrix();
 	init_Client();
 	init_Model();
-	_program$27 = null;
+	_program$28 = null;
 	_normalMat = /* @__PURE__ */ new Float32Array(9);
 	mat4$18 = gl_matrix_default.mat4;
 	mat3$2 = gl_matrix_default.mat3;
@@ -253748,7 +253753,7 @@ var init_RsmEffect = __esmMin((() => {
 			this._scratch = createScratch();
 		}
 		static init(gl) {
-			_program$27 = WebGL_default.createShaderProgram(gl, RsmEffect_default$1, RsmEffect_default);
+			_program$28 = WebGL_default.createShaderProgram(gl, RsmEffect_default$1, RsmEffect_default);
 			this.ready = true;
 		}
 		init(gl, tick) {
@@ -253878,18 +253883,18 @@ var init_RsmEffect = __esmMin((() => {
 			this.ready = false;
 		}
 		static free(gl) {
-			if (_program$27) {
-				gl.deleteProgram(_program$27);
-				_program$27 = null;
+			if (_program$28) {
+				gl.deleteProgram(_program$28);
+				_program$28 = null;
 			}
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog, tick) {
 			mat4$18.toInverseMat3(modelView, _normalMat);
 			mat3$2.transpose(_normalMat, _normalMat);
-			const uniform = _program$27.uniform;
-			const attribute = _program$27.attribute;
-			gl.useProgram(_program$27);
+			const uniform = _program$28.uniform;
+			const attribute = _program$28.attribute;
+			gl.useProgram(_program$28);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniformMatrix3fv(uniform.uNormalMat, false, _normalMat);
@@ -253909,7 +253914,7 @@ var init_RsmEffect = __esmMin((() => {
 			gl.uniform1i(uniform.uDiffuse, 0);
 		}
 		render(gl, tick) {
-			const uniform = _program$27.uniform;
+			const uniform = _program$28.uniform;
 			if (this.isAnimated && this.model && this.animLen > 0) {
 				const elapsed = tick - this.startTick;
 				const frame = Math.floor(elapsed * this.fps / 1e3 % this.animLen);
@@ -253921,7 +253926,7 @@ var init_RsmEffect = __esmMin((() => {
 			gl.uniform3fv(uniform.uPosition, this.position);
 			gl.uniform1f(uniform.uSize, this.size);
 			gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-			const attribute = _program$27.attribute;
+			const attribute = _program$28.attribute;
 			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 36, 0);
 			gl.vertexAttribPointer(attribute.aVertexNormal, 3, gl.FLOAT, false, 36, 12);
 			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 36, 24);
@@ -253938,7 +253943,7 @@ var init_RsmEffect = __esmMin((() => {
 			}
 		}
 		static afterRender(gl) {
-			const attribute = _program$27.attribute;
+			const attribute = _program$28.attribute;
 			gl.disableVertexAttribArray(attribute.aPosition);
 			gl.disableVertexAttribArray(attribute.aVertexNormal);
 			gl.disableVertexAttribArray(attribute.aTextureCoord);
@@ -255136,7 +255141,7 @@ function createAnchor(isGhost, seedMaxUnits) {
 		z: 0
 	};
 }
-var DEG_TO_RAD$1, GAME_TO_WORLD, NUM_COLUMNS, ANCHORS_PER_COL, BASE_LIFT, REF_RADIUS, REF_SPEED, REF_DRIFT_K, REF_SEED_MAX, REF_RESET_Y, REF_ALPHA_OFFSET, REF_ALPHA_GAIN, ANCHOR_SIGNS, ANCHOR_PHASE_OFFSETS, debugConfig, _program$26, _buffer$16, BILLBOARD_CORNERS, Level99Bubble;
+var DEG_TO_RAD$2, GAME_TO_WORLD, NUM_COLUMNS, ANCHORS_PER_COL, BASE_LIFT, REF_RADIUS, REF_SPEED, REF_DRIFT_K, REF_SEED_MAX, REF_RESET_Y, REF_ALPHA_OFFSET, REF_ALPHA_GAIN, ANCHOR_SIGNS, ANCHOR_PHASE_OFFSETS, debugConfig, _program$27, _buffer$16, BILLBOARD_CORNERS, Level99Bubble;
 var init_Level99Bubble = __esmMin((() => {
 	init_Level99Bubble$2();
 	init_Level99Bubble$1();
@@ -255145,7 +255150,7 @@ var init_Level99Bubble = __esmMin((() => {
 	init_Altitude$1();
 	init_SpriteRenderer();
 	init_EffectTextureCache();
-	DEG_TO_RAD$1 = Math.PI / 180;
+	DEG_TO_RAD$2 = Math.PI / 180;
 	GAME_TO_WORLD = .1 * 2.2;
 	NUM_COLUMNS = 4;
 	ANCHORS_PER_COL = 4;
@@ -255325,8 +255330,8 @@ var init_Level99Bubble = __esmMin((() => {
 			const signs = ANCHOR_SIGNS[anchorIndex];
 			const phaseOffsets = ANCHOR_PHASE_OFFSETS[anchorIndex];
 			if (anchor.y < 0) {
-				const phaseA = column.phases[phaseOffsets.pa] * DEG_TO_RAD$1;
-				const phaseB = column.phases[phaseOffsets.pb] * DEG_TO_RAD$1;
+				const phaseA = column.phases[phaseOffsets.pa] * DEG_TO_RAD$2;
+				const phaseB = column.phases[phaseOffsets.pb] * DEG_TO_RAD$2;
 				anchor.x += signs.kx * this.driftK * Math.sin(phaseA) * stepScale;
 				anchor.z += signs.kz * this.driftK * Math.sin(phaseB) * stepScale;
 			}
@@ -255376,7 +255381,7 @@ var init_Level99Bubble = __esmMin((() => {
 		}
 		render(gl, tick) {
 			if (!this.ready || !this.texture) return;
-			const uniform = _program$26.uniform;
+			const uniform = _program$27.uniform;
 			const groundZ = Altitude.getCellHeight(this.position[0], this.position[1]);
 			const basePos = [
 				this.position[0] + .5,
@@ -255385,8 +255390,8 @@ var init_Level99Bubble = __esmMin((() => {
 			];
 			const viewPitch = Camera.angle[0];
 			const viewYaw = Camera.angle[1];
-			const beta = (360 - viewPitch + 90) % 360 * DEG_TO_RAD$1;
-			const alpha = (360 - viewYaw) % 360 * DEG_TO_RAD$1;
+			const beta = (360 - viewPitch + 90) % 360 * DEG_TO_RAD$2;
+			const alpha = (360 - viewYaw) % 360 * DEG_TO_RAD$2;
 			const sinBeta = Math.sin(beta);
 			const cosBeta = Math.cos(beta);
 			const sinAlpha = Math.sin(alpha);
@@ -255440,7 +255445,7 @@ var init_Level99Bubble = __esmMin((() => {
 			}
 		}
 		renderBackground(gl, basePos) {
-			const uniform = _program$26.uniform;
+			const uniform = _program$27.uniform;
 			const radius = this.baseRadius * GAME_TO_WORLD * debugConfig.bgRadiusFactor;
 			const height = this.seedMax * GAME_TO_WORLD;
 			function drawQuad(v0, v1, v2, v3) {
@@ -255570,7 +255575,7 @@ var init_Level99Bubble = __esmMin((() => {
 			gl.uniform1i(uniform.uSolidBg, 0);
 		}
 		static init(gl) {
-			_program$26 = WebGL_default.createShaderProgram(gl, Level99Bubble_default$1, Level99Bubble_default);
+			_program$27 = WebGL_default.createShaderProgram(gl, Level99Bubble_default$1, Level99Bubble_default);
 			_buffer$16 = gl.createBuffer();
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$16);
 			gl.bufferData(gl.ARRAY_BUFFER, 120, gl.DYNAMIC_DRAW);
@@ -255578,9 +255583,9 @@ var init_Level99Bubble = __esmMin((() => {
 			this.renderBeforeEntities = true;
 		}
 		static free(gl) {
-			if (_program$26) {
-				gl.deleteProgram(_program$26);
-				_program$26 = null;
+			if (_program$27) {
+				gl.deleteProgram(_program$27);
+				_program$27 = null;
 			}
 			if (_buffer$16) {
 				gl.deleteBuffer(_buffer$16);
@@ -255589,10 +255594,10 @@ var init_Level99Bubble = __esmMin((() => {
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog) {
-			const uniform = _program$26.uniform;
-			const attribute = _program$26.attribute;
+			const uniform = _program$27.uniform;
+			const attribute = _program$27.attribute;
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-			gl.useProgram(_program$26);
+			gl.useProgram(_program$27);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -255610,8 +255615,8 @@ var init_Level99Bubble = __esmMin((() => {
 		}
 		static afterRender(gl) {
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-			gl.disableVertexAttribArray(_program$26.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$26.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$27.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$27.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -255762,7 +255767,7 @@ var init_QuadHorn$1 = __esmMin((() => {
 	QuadHorn_default = "#version 300 es\r\n#pragma vscode_glsllint_stage : frag\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nuniform vec4 uColor;\r\nuniform sampler2D uDiffuse;\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\nout vec4 fragColor;\r\n\r\nvoid main(void) {\r\n    \r\n    vec4 textureSample = texture( uDiffuse,  vTextureCoord.st );\r\n    \r\n    if (textureSample.a == 0.0 ) { discard; }\r\n    if (textureSample.r < 0.01 && textureSample.g < 0.01 && textureSample.b < 0.01) {\r\n        discard;\r\n        }\r\n    \r\n    fragColor = textureSample * uColor;\r\n\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = smoothstep( uFogNear, uFogFar, depth );\r\n        fragColor    = mix( fragColor, vec4( uFogColor, fragColor.w ), fogFactor );\r\n    }\r\n}";
 }));
 // src/Renderer/Effects/QuadHorn.js
-var _program$25, mat4$16, blendMode, vertices, texCoords, rand$1, QuadHorn;
+var _program$26, mat4$16, blendMode, vertices, texCoords, rand$1, QuadHorn;
 var init_QuadHorn = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -255898,8 +255903,8 @@ var init_QuadHorn = __esmMin((() => {
 			this.ready = false;
 		}
 		render(gl, tick) {
-			const uniform = _program$25.uniform;
-			const attribute = _program$25.attribute;
+			const uniform = _program$26.uniform;
+			const attribute = _program$26.attribute;
 			const deltaStart = (tick - this.startTick) / 1e3;
 			const deltaEnd = (tick - this.endTick) / 1e3;
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
@@ -255986,7 +255991,7 @@ var init_QuadHorn = __esmMin((() => {
 			gl.flush();
 		}
 		static init(gl) {
-			_program$25 = WebGL_default.createShaderProgram(gl, QuadHorn_default$1, QuadHorn_default);
+			_program$26 = WebGL_default.createShaderProgram(gl, QuadHorn_default$1, QuadHorn_default);
 			blendMode[1] = gl.ZERO;
 			blendMode[2] = gl.ONE;
 			blendMode[3] = gl.SRC_COLOR;
@@ -256006,16 +256011,16 @@ var init_QuadHorn = __esmMin((() => {
 			this.renderBeforeEntities = true;
 		}
 		static free(gl) {
-			if (_program$25) {
-				gl.deleteProgram(_program$25);
-				_program$25 = null;
+			if (_program$26) {
+				gl.deleteProgram(_program$26);
+				_program$26 = null;
 			}
 			if (this.buffer) gl.deleteBuffer(this.buffer);
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$25.uniform;
-			gl.useProgram(_program$25);
+			const uniform = _program$26.uniform;
+			gl.useProgram(_program$26);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -256026,9 +256031,9 @@ var init_QuadHorn = __esmMin((() => {
 			gl.uniform1i(uniform.uDiffuse, 0);
 		}
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$25.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$25.attribute.aTextureCoord);
-			gl.disableVertexAttribArray(_program$25.attribute.aColor);
+			gl.disableVertexAttribArray(_program$26.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$26.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$26.attribute.aColor);
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 		}
 	};
@@ -256174,7 +256179,7 @@ function textureFiles(textureSet) {
 	return files;
 }
 function loadTextures(gl, textureSet, effect) {
-	let cache = _textureCache.get(textureSet);
+	let cache = _textureCache$1.get(textureSet);
 	if (!cache) {
 		const files = textureFiles(textureSet);
 		cache = {
@@ -256183,7 +256188,7 @@ function loadTextures(gl, textureSet, effect) {
 			ready: false,
 			active: true
 		};
-		_textureCache.set(textureSet, cache);
+		_textureCache$1.set(textureSet, cache);
 		files.forEach((file, index) => {
 			Client.loadFile(file, (buffer) => {
 				WebGL_default.texture(gl, buffer, (texture) => {
@@ -256238,7 +256243,7 @@ function setVertex(index, x, y, z, u, v) {
 	_vertices[offset + 3] = u;
 	_vertices[offset + 4] = v;
 }
-var mat4$15, _matrix$3, UNIT, LAYER_COUNT, SEGMENT_COUNT, TEXTURE_COUNT, SEGMENT_HEIGHT, EFFECT_TICK_MS, OPACITY, PARTICLE_TEXTURE, PARTICLE_CYCLE_MS, PARTICLE_SIZE, PARTICLE_COLOR, PARTICLE_FLOATS, PARTICLE_CORNERS, _program$24, _particleProgram, _textureCache, _vertices, WaterfallEffect;
+var mat4$15, _matrix$3, UNIT, LAYER_COUNT, SEGMENT_COUNT, TEXTURE_COUNT, SEGMENT_HEIGHT, EFFECT_TICK_MS, OPACITY, PARTICLE_TEXTURE, PARTICLE_CYCLE_MS, PARTICLE_SIZE, PARTICLE_COLOR, PARTICLE_FLOATS, PARTICLE_CORNERS, _program$25, _particleProgram, _textureCache$1, _vertices, WaterfallEffect;
 var init_WaterfallEffect = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -256275,7 +256280,7 @@ var init_WaterfallEffect = __esmMin((() => {
 		1,
 		1
 	]);
-	_textureCache = /* @__PURE__ */ new Map();
+	_textureCache$1 = /* @__PURE__ */ new Map();
 	_vertices = /* @__PURE__ */ new Float32Array(20);
 	WaterfallEffect = class {
 		constructor(effect, instance, init) {
@@ -256311,8 +256316,8 @@ var init_WaterfallEffect = __esmMin((() => {
 			this.textureCache = loadTextures(gl, this.textureSet, this);
 		}
 		render(gl, tick) {
-			const uniform = _program$24.uniform;
-			const attribute = _program$24.attribute;
+			const uniform = _program$25.uniform;
+			const attribute = _program$25.attribute;
 			mat4$15.identity(_matrix$3);
 			mat4$15.translate(_matrix$3, _matrix$3, [
 				this.position[0] + .5,
@@ -256383,9 +256388,9 @@ var init_WaterfallEffect = __esmMin((() => {
 			gl.disableVertexAttribArray(attribute.aCorner);
 			gl.disableVertexAttribArray(attribute.aSeed);
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-			gl.useProgram(_program$24);
-			gl.enableVertexAttribArray(_program$24.attribute.aPosition);
-			gl.enableVertexAttribArray(_program$24.attribute.aTextureCoord);
+			gl.useProgram(_program$25);
+			gl.enableVertexAttribArray(_program$25.attribute.aPosition);
+			gl.enableVertexAttribArray(_program$25.attribute.aTextureCoord);
 		}
 		/**
 		* Free WebGL resources
@@ -256430,9 +256435,9 @@ var init_WaterfallEffect = __esmMin((() => {
 			gl.uniform1f(_particleProgram.uniform.uFogFar, fog.far);
 			gl.uniform1i(_particleProgram.uniform.uTexture, 0);
 			gl.uniform3fv(_particleProgram.uniform.uColor, PARTICLE_COLOR);
-			const uniform = _program$24.uniform;
-			const attribute = _program$24.attribute;
-			gl.useProgram(_program$24);
+			const uniform = _program$25.uniform;
+			const attribute = _program$25.attribute;
+			gl.useProgram(_program$25);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fogUse);
@@ -256455,8 +256460,8 @@ var init_WaterfallEffect = __esmMin((() => {
 		*/
 		static afterRender(gl) {
 			gl.depthMask(true);
-			gl.disableVertexAttribArray(_program$24.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$24.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$25.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$25.attribute.aTextureCoord);
 		}
 		/**
 		* Initialize the effect type
@@ -256464,7 +256469,7 @@ var init_WaterfallEffect = __esmMin((() => {
 		* @param {WebGLRenderingContext} gl
 		*/
 		static init(gl) {
-			_program$24 = WebGL_default.createShaderProgram(gl, WaterfallEffect_default$1, WaterfallEffect_default);
+			_program$25 = WebGL_default.createShaderProgram(gl, WaterfallEffect_default$1, WaterfallEffect_default);
 			_particleProgram = WebGL_default.createShaderProgram(gl, WaterfallParticle_default$1, WaterfallParticle_default);
 			this.ready = true;
 		}
@@ -256474,17 +256479,17 @@ var init_WaterfallEffect = __esmMin((() => {
 		* @param {WebGLRenderingContext} gl
 		*/
 		static free(gl) {
-			_textureCache.forEach((cache) => {
+			_textureCache$1.forEach((cache) => {
 				cache.active = false;
 				cache.textures.forEach((texture) => {
 					if (texture) gl.deleteTexture(texture);
 				});
 				cache.waiters.clear();
 			});
-			_textureCache.clear();
-			if (_program$24) gl.deleteProgram(_program$24);
+			_textureCache$1.clear();
+			if (_program$25) gl.deleteProgram(_program$25);
 			if (_particleProgram) gl.deleteProgram(_particleProgram);
-			_program$24 = null;
+			_program$25 = null;
 			_particleProgram = null;
 			this.ready = false;
 			this.needInit = true;
@@ -258230,7 +258235,7 @@ var init_Blind$1 = __esmMin((() => {
 	Blind_default = "#version 300 es\r\nprecision mediump float;\r\n\r\nuniform sampler2D uTexture;\r\nuniform float uFocusRadius;\r\nuniform float uFocusFalloff;\r\nuniform vec2 uAspectRatio;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec2 uv = (vUv - 0.5) * uAspectRatio;  \r\n	float dist = length(uv); \r\n	vec3 original = texture(uTexture, vUv).rgb;\r\n	float effectMask = smoothstep(uFocusRadius, uFocusRadius + uFocusFalloff, dist);\r\n\r\n	if (effectMask <= 0.01) {\r\n		fragColor = texture(uTexture, vUv);\r\n		return;\r\n	}\r\n	vec3 finalColor = mix(original, vec3(0.0), effectMask);  \r\n	fragColor = vec4(finalColor, 1.0);\r\n}";
 }));
 // src/Renderer/Effects/Shaders/Blind.js
-var _program$23, _buffer$15, _active, Blind;
+var _program$24, _buffer$15, _active, Blind;
 var init_Blind = __esmMin((() => {
 	init_WebGL();
 	init_Camera();
@@ -258246,31 +258251,31 @@ var init_Blind = __esmMin((() => {
 		* @param {WebGLFramebuffer} outputFbo - Target buffer
 		*/
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$15 || !_program$23 || !Blind.isActive()) return;
+			if (!_buffer$15 || !_program$24 || !Blind.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$23);
+			gl.useProgram(_program$24);
 			const baseRadius = .2;
 			const baseFalloff = .5;
 			const zoom = Camera.zoomFinal;
 			const focusRadius = baseRadius + (63 - zoom) / 1e3;
 			const focusFalloff = baseFalloff + (63 - zoom) / 1e3;
-			gl.uniform1f(_program$23.uniform.uFocusRadius, focusRadius);
-			gl.uniform1f(_program$23.uniform.uFocusFalloff, focusFalloff);
-			gl.uniform2f(_program$23.uniform.uAspectRatio, gl.canvas.width / gl.canvas.height, 1);
+			gl.uniform1f(_program$24.uniform.uFocusRadius, focusRadius);
+			gl.uniform1f(_program$24.uniform.uFocusFalloff, focusFalloff);
+			gl.uniform2f(_program$24.uniform.uAspectRatio, gl.canvas.width / gl.canvas.height, 1);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$15);
-			const posLoc = _program$23.attribute.aPosition;
+			const posLoc = _program$24.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
-			gl.uniform1i(_program$23.uniform.uTexture, 0);
+			gl.uniform1i(_program$24.uniform.uTexture, 0);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 			PostProcess.afterRenderPass(gl);
 		}
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$23 = WebGL_default.createShaderProgram(gl, Common_default, Blind_default);
+				_program$24 = WebGL_default.createShaderProgram(gl, Common_default, Blind_default);
 			} catch (e) {
 				console.error("Error compiling Blind shader.", e);
 				return;
@@ -258300,11 +258305,11 @@ var init_Blind = __esmMin((() => {
 			_active = bool;
 		}
 		static program() {
-			return _program$23;
+			return _program$24;
 		}
 		static clean(gl) {
 			if (_buffer$15) gl.deleteBuffer(_buffer$15);
-			_program$23 = _buffer$15 = null;
+			_program$24 = _buffer$15 = null;
 		}
 	};
 }));
@@ -260586,7 +260591,7 @@ var init_GaussianBlur$1 = __esmMin((() => {
 	GaussianBlur_default = "#version 300 es\r\nprecision mediump float;\r\n\r\nuniform sampler2D uTexture;\r\nuniform float uFocusRadius;\r\nuniform float uFocusFalloff;\r\nuniform vec2 uTexelSize;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvec3 spdReduce4(vec3 c0, vec3 c1, vec3 c2, vec3 c3) {\r\n	return (c0 + c1 + c2 + c3) * 0.25;\r\n}\r\n\r\nvec3 load_and_reduce(sampler2D tex, vec2 uv, vec2 texelSize, float intensity) {  \r\n	vec2 offset = texelSize * (intensity * 0.5); \r\n	  \r\n	vec3 c0 = texture(tex, uv + vec2(-offset.x, -offset.y)).rgb;  \r\n	vec3 c1 = texture(tex, uv + vec2(offset.x, -offset.y)).rgb;  \r\n	vec3 c2 = texture(tex, uv + vec2(-offset.x, offset.y)).rgb;  \r\n	vec3 c3 = texture(tex, uv + vec2(offset.x, offset.y)).rgb;  \r\n	  \r\n	return spdReduce4(c0, c1, c2, c3);\r\n}  \r\n\r\nvoid main() {\r\n	float dist = distance(vUv, vec2(0.5));\r\n	vec3 original = texture(uTexture, vUv).rgb;\r\n	float effectMask = smoothstep(uFocusRadius, uFocusRadius + uFocusFalloff, dist);\r\n\r\n	if (effectMask <= 0.01) {\r\n		fragColor = texture(uTexture, vUv);\r\n		return;\r\n	}\r\n\r\n	vec3 blurred = load_and_reduce(uTexture, vUv, uTexelSize, effectMask);\r\n	fragColor = vec4(mix(original, blurred, effectMask), 1.0);\r\n}";
 }));
 // src/Renderer/Effects/Shaders/GaussianBlur.js
-var _program$22, _buffer$13, GaussianBlur;
+var _program$23, _buffer$13, GaussianBlur;
 var init_GaussianBlur = __esmMin((() => {
 	init_Graphics();
 	init_WebGL();
@@ -260601,29 +260606,29 @@ var init_GaussianBlur = __esmMin((() => {
 		* @param {WebGLFramebuffer} outputFbo - Target buffer
 		*/
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$13 || !_program$22 || !GaussianBlur.isActive()) return;
+			if (!_buffer$13 || !_program$23 || !GaussianBlur.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$22);
+			gl.useProgram(_program$23);
 			const focusRadius = GraphicsSettings.blurArea / 100;
 			const focusFalloff = .5;
-			gl.uniform1f(_program$22.uniform.uFocusRadius, focusRadius);
-			gl.uniform1f(_program$22.uniform.uFocusFalloff, focusFalloff);
+			gl.uniform1f(_program$23.uniform.uFocusRadius, focusRadius);
+			gl.uniform1f(_program$23.uniform.uFocusFalloff, focusFalloff);
 			const boxsampleFactor = GraphicsSettings.blurIntensity;
-			gl.uniform2f(_program$22.uniform.uTexelSize, 1 / gl.canvas.width * boxsampleFactor, 1 / gl.canvas.height * boxsampleFactor);
+			gl.uniform2f(_program$23.uniform.uTexelSize, 1 / gl.canvas.width * boxsampleFactor, 1 / gl.canvas.height * boxsampleFactor);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$13);
-			const posLoc = _program$22.attribute.aPosition;
+			const posLoc = _program$23.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
-			gl.uniform1i(_program$22.uniform.uTexture, 0);
+			gl.uniform1i(_program$23.uniform.uTexture, 0);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 			PostProcess.afterRenderPass(gl);
 		}
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$22 = WebGL_default.createShaderProgram(gl, Common_default, GaussianBlur_default);
+				_program$23 = WebGL_default.createShaderProgram(gl, Common_default, GaussianBlur_default);
 			} catch (e) {
 				console.error("Error compiling Lens Blur shader.", e);
 				return;
@@ -260650,11 +260655,11 @@ var init_GaussianBlur = __esmMin((() => {
 			return GraphicsSettings.blur;
 		}
 		static program() {
-			return _program$22;
+			return _program$23;
 		}
 		static clean(gl) {
 			if (_buffer$13) gl.deleteBuffer(_buffer$13);
-			_program$22 = _buffer$13 = null;
+			_program$23 = _buffer$13 = null;
 		}
 	};
 }));
@@ -260664,7 +260669,7 @@ var init_CAS$1 = __esmMin((() => {
 	CAS_default = "#version 300 es \r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uContrast;  \r\nuniform float uSharpening;  \r\nuniform vec2 uTexelSize;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nvoid main() {  \r\n    // Sampling 3x3  \r\n    //  a b c  \r\n    //  d(e)f  \r\n    //  g h i  \r\n      \r\n    vec3 a = texture(uTexture, vUv + vec2(-uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 b = texture(uTexture, vUv + vec2(0.0, -uTexelSize.y)).rgb;  \r\n    vec3 c = texture(uTexture, vUv + vec2(uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 d = texture(uTexture, vUv + vec2(-uTexelSize.x, 0.0)).rgb;  \r\n    vec3 e = texture(uTexture, vUv).rgb;  \r\n    vec3 f = texture(uTexture, vUv + vec2(uTexelSize.x, 0.0)).rgb;  \r\n    vec3 g = texture(uTexture, vUv + vec2(-uTexelSize.x, uTexelSize.y)).rgb;  \r\n    vec3 h = texture(uTexture, vUv + vec2(0.0, uTexelSize.y)).rgb;  \r\n    vec3 i = texture(uTexture, vUv + vec2(uTexelSize.x, uTexelSize.y)).rgb;  \r\n\r\n    // Soft min e max \r\n    vec3 mnRGB = min(min(min(d, e), min(f, b)), h);  \r\n    vec3 mnRGB2 = min(mnRGB, min(min(a, c), min(g, i)));  \r\n    mnRGB += mnRGB2;  \r\n\r\n    vec3 mxRGB = max(max(max(d, e), max(f, b)), h);  \r\n    vec3 mxRGB2 = max(mxRGB, max(max(a, c), max(g, i)));  \r\n    mxRGB += mxRGB2;  \r\n\r\n    vec3 rcpMRGB = 1.0 / mxRGB;  \r\n    vec3 ampRGB = clamp(min(mnRGB, 2.0 - mxRGB) * rcpMRGB, 0.0, 1.0);  \r\n\r\n    ampRGB = inversesqrt(ampRGB);  \r\n\r\n    float peak = -3.0 * uContrast + 8.0;  \r\n    vec3 wRGB = -1.0 / (ampRGB * peak);  \r\n    vec3 rcpWeightRGB = 1.0 / (4.0 * wRGB + 1.0);  \r\n\r\n    // Cross Filter \r\n    //  0 w 0  \r\n    //  w 1 w  \r\n    //  0 w 0  \r\n    vec3 window = (b + d) + (f + h);  \r\n    vec3 outColor = clamp((window * wRGB + e) * rcpWeightRGB, 0.0, 1.0);  \r\n\r\n    // Blend \r\n    fragColor = vec4(mix(e, outColor, uSharpening), 1.0);  \r\n}";
 }));
 // src/Renderer/Effects/Shaders/CAS.js
-var _program$21, _buffer$12, CAS;
+var _program$22, _buffer$12, CAS;
 var init_CAS = __esmMin((() => {
 	init_Graphics();
 	init_WebGL();
@@ -260673,26 +260678,26 @@ var init_CAS = __esmMin((() => {
 	init_CAS$1();
 	CAS = class CAS {
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$12 || !_program$21 || !CAS.isActive()) return;
+			if (!_buffer$12 || !_program$22 || !CAS.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$21);
-			gl.uniform1f(_program$21.uniform.uContrast, GraphicsSettings.casContrast || 0);
-			gl.uniform1f(_program$21.uniform.uSharpening, GraphicsSettings.casSharpening || 1);
-			gl.uniform2f(_program$21.uniform.uTexelSize, 1 / gl.canvas.width, 1 / gl.canvas.height);
+			gl.useProgram(_program$22);
+			gl.uniform1f(_program$22.uniform.uContrast, GraphicsSettings.casContrast || 0);
+			gl.uniform1f(_program$22.uniform.uSharpening, GraphicsSettings.casSharpening || 1);
+			gl.uniform2f(_program$22.uniform.uTexelSize, 1 / gl.canvas.width, 1 / gl.canvas.height);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$12);
-			const posLoc = _program$21.attribute.aPosition;
+			const posLoc = _program$22.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
-			gl.uniform1i(_program$21.uniform.uTexture, 0);
+			gl.uniform1i(_program$22.uniform.uTexture, 0);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 			PostProcess.afterRenderPass(gl);
 		}
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$21 = WebGL_default.createShaderProgram(gl, Common_default, CAS_default);
+				_program$22 = WebGL_default.createShaderProgram(gl, Common_default, CAS_default);
 			} catch (e) {
 				console.error("Error compiling CAS shader.", e);
 				return;
@@ -260719,11 +260724,11 @@ var init_CAS = __esmMin((() => {
 			return GraphicsSettings.casEnabled;
 		}
 		static program() {
-			return _program$21;
+			return _program$22;
 		}
 		static clean(gl) {
 			if (_buffer$12) gl.deleteBuffer(_buffer$12);
-			_program$21 = _buffer$12 = null;
+			_program$22 = _buffer$12 = null;
 		}
 	};
 }));
@@ -260733,7 +260738,7 @@ var init_FXAA$1 = __esmMin((() => {
 	FXAA_default = "#version 300 es\r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uSubpix;  \r\nuniform float uEdgeThreshold;  \r\nuniform float uEdgeThresholdMin;  \r\nuniform vec2 uTexelSize;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nfloat luminance(vec3 rgb) {  \r\n    return dot(rgb, vec3(0.299, 0.587, 0.114));  \r\n}  \r\n\r\nvoid main() {  \r\n    vec3 rgbM = texture(uTexture, vUv).rgb;  \r\n      \r\n    vec3 rgbNW = texture(uTexture, vUv + vec2(-uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 rgbNE = texture(uTexture, vUv + vec2(uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 rgbSW = texture(uTexture, vUv + vec2(-uTexelSize.x, uTexelSize.y)).rgb;  \r\n    vec3 rgbSE = texture(uTexture, vUv + vec2(uTexelSize.x, uTexelSize.y)).rgb;  \r\n\r\n    float lumaM = luminance(rgbM);  \r\n    float lumaNW = luminance(rgbNW);  \r\n    float lumaNE = luminance(rgbNE);  \r\n    float lumaSW = luminance(rgbSW);  \r\n    float lumaSE = luminance(rgbSE);  \r\n\r\n    float lumaMin = min(lumaM, min(min(lumaNW, lumaNE), min(lumaSW, lumaSE)));  \r\n    float lumaMax = max(lumaM, max(max(lumaNW, lumaNE), max(lumaSW, lumaSE)));  \r\n\r\n    float lumaRange = lumaMax - lumaMin;  \r\n    if(lumaRange < max(uEdgeThresholdMin, lumaMax * uEdgeThreshold)) {  \r\n        fragColor = vec4(rgbM, 1.0);  \r\n        return;  \r\n    }  \r\n\r\n    vec2 dir;  \r\n    dir.x = -((lumaNW + lumaNE) - (lumaSW + lumaSE));  \r\n    dir.y = ((lumaNW + lumaSW) - (lumaNE + lumaSE));  \r\n\r\n    float dirReduce = max((lumaNW + lumaNE + lumaSW + lumaSE) * 0.03125, 0.0078125);  \r\n    float rcpDirMin = 1.0 / (min(abs(dir.x), abs(dir.y)) + dirReduce);  \r\n    dir = min(vec2(8.0), max(vec2(-8.0), dir * rcpDirMin)) * uTexelSize;  \r\n\r\n    vec3 rgbA = 0.5 * (  \r\n        texture(uTexture, vUv + dir * (1.0/3.0 - 0.5)).rgb +  \r\n        texture(uTexture, vUv + dir * (2.0/3.0 - 0.5)).rgb);  \r\n    vec3 rgbB = rgbA * 0.5 + 0.25 * (  \r\n        texture(uTexture, vUv + dir * -0.5).rgb +  \r\n        texture(uTexture, vUv + dir * 0.5).rgb);  \r\n\r\n    float lumaB = luminance(rgbB);  \r\n    if((lumaB < lumaMin) || (lumaB > lumaMax)) {  \r\n        fragColor = vec4(rgbA, 1.0);  \r\n    } else {  \r\n        fragColor = vec4(rgbB, 1.0);  \r\n    }  \r\n}";
 }));
 // src/Renderer/Effects/Shaders/FXAA.js
-var _program$20, _buffer$11, FXAA;
+var _program$21, _buffer$11, FXAA;
 var init_FXAA = __esmMin((() => {
 	init_Graphics();
 	init_WebGL();
@@ -260742,27 +260747,27 @@ var init_FXAA = __esmMin((() => {
 	init_FXAA$1();
 	FXAA = class FXAA {
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$11 || !_program$20 || !FXAA.isActive()) return;
+			if (!_buffer$11 || !_program$21 || !FXAA.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$20);
-			gl.uniform1f(_program$20.uniform.uSubpix, GraphicsSettings.fxaaSubpix || .25);
-			gl.uniform1f(_program$20.uniform.uEdgeThreshold, GraphicsSettings.fxaaEdgeThreshold || .125);
-			gl.uniform1f(_program$20.uniform.uEdgeThresholdMin, 0);
-			gl.uniform2f(_program$20.uniform.uTexelSize, 1 / gl.canvas.width, 1 / gl.canvas.height);
+			gl.useProgram(_program$21);
+			gl.uniform1f(_program$21.uniform.uSubpix, GraphicsSettings.fxaaSubpix || .25);
+			gl.uniform1f(_program$21.uniform.uEdgeThreshold, GraphicsSettings.fxaaEdgeThreshold || .125);
+			gl.uniform1f(_program$21.uniform.uEdgeThresholdMin, 0);
+			gl.uniform2f(_program$21.uniform.uTexelSize, 1 / gl.canvas.width, 1 / gl.canvas.height);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$11);
-			const posLoc = _program$20.attribute.aPosition;
+			const posLoc = _program$21.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
-			gl.uniform1i(_program$20.uniform.uTexture, 0);
+			gl.uniform1i(_program$21.uniform.uTexture, 0);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 			PostProcess.afterRenderPass(gl);
 		}
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$20 = WebGL_default.createShaderProgram(gl, Common_default, FXAA_default);
+				_program$21 = WebGL_default.createShaderProgram(gl, Common_default, FXAA_default);
 			} catch (e) {
 				console.error("Error compiling FXAA shader.", e);
 				return;
@@ -260789,11 +260794,11 @@ var init_FXAA = __esmMin((() => {
 			return GraphicsSettings.fxaaEnabled;
 		}
 		static program() {
-			return _program$20;
+			return _program$21;
 		}
 		static clean(gl) {
 			if (_buffer$11) gl.deleteBuffer(_buffer$11);
-			_program$20 = _buffer$11 = null;
+			_program$21 = _buffer$11 = null;
 		}
 	};
 }));
@@ -260803,7 +260808,7 @@ var init_Vibrance$1 = __esmMin((() => {
 	Vibrance_default = "#version 300 es\r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uVibrance;  \r\nuniform vec3 uVibranceRGBBalance;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nvoid main() {  \r\n    vec3 color = texture(uTexture, vUv).rgb;  \r\n      \r\n    // (Rec. 709)  \r\n    vec3 coefLuma = vec3(0.212656, 0.715158, 0.072186);  \r\n    float luma = dot(coefLuma, color);  \r\n\r\n    float max_color = max(color.r, max(color.g, color.b));  \r\n    float min_color = min(color.r, min(color.g, color.b));  \r\n    float color_saturation = max_color - min_color;  \r\n\r\n    vec3 coeffVibrance = uVibranceRGBBalance * uVibrance;  \r\n\r\n    float strength = 1.0 + (coeffVibrance.r * (1.0 - (sign(coeffVibrance.r) * color_saturation)));  \r\n    color.r = mix(luma, color.r, strength);  \r\n      \r\n    strength = 1.0 + (coeffVibrance.g * (1.0 - (sign(coeffVibrance.g) * color_saturation)));  \r\n    color.g = mix(luma, color.g, strength);  \r\n      \r\n    strength = 1.0 + (coeffVibrance.b * (1.0 - (sign(coeffVibrance.b) * color_saturation)));  \r\n    color.b = mix(luma, color.b, strength);  \r\n\r\n    fragColor = vec4(color, 1.0);  \r\n} ";
 }));
 // src/Renderer/Effects/Shaders/Vibrance.js
-var _program$19, _buffer$10, Vibrance;
+var _program$20, _buffer$10, Vibrance;
 var init_Vibrance = __esmMin((() => {
 	init_Graphics();
 	init_WebGL();
@@ -260812,25 +260817,25 @@ var init_Vibrance = __esmMin((() => {
 	init_Vibrance$1();
 	Vibrance = class Vibrance {
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$10 || !_program$19 || !Vibrance.isActive()) return;
+			if (!_buffer$10 || !_program$20 || !Vibrance.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$19);
-			gl.uniform1f(_program$19.uniform.uVibrance, GraphicsSettings.vibrance || .15);
-			gl.uniform3f(_program$19.uniform.uVibranceRGBBalance, 1, 1, 1);
+			gl.useProgram(_program$20);
+			gl.uniform1f(_program$20.uniform.uVibrance, GraphicsSettings.vibrance || .15);
+			gl.uniform3f(_program$20.uniform.uVibranceRGBBalance, 1, 1, 1);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$10);
-			const posLoc = _program$19.attribute.aPosition;
+			const posLoc = _program$20.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
-			gl.uniform1i(_program$19.uniform.uTexture, 0);
+			gl.uniform1i(_program$20.uniform.uTexture, 0);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 			PostProcess.afterRenderPass(gl);
 		}
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$19 = WebGL_default.createShaderProgram(gl, Common_default, Vibrance_default);
+				_program$20 = WebGL_default.createShaderProgram(gl, Common_default, Vibrance_default);
 			} catch (e) {
 				console.error("Error compiling Vibrance shader.", e);
 				return;
@@ -260857,11 +260862,11 @@ var init_Vibrance = __esmMin((() => {
 			return GraphicsSettings.vibranceEnabled;
 		}
 		static program() {
-			return _program$19;
+			return _program$20;
 		}
 		static clean(gl) {
 			if (_buffer$10) gl.deleteBuffer(_buffer$10);
-			_program$19 = _buffer$10 = null;
+			_program$20 = _buffer$10 = null;
 		}
 	};
 }));
@@ -260871,7 +260876,7 @@ var init_Cartoon$1 = __esmMin((() => {
 	Cartoon_default = "#version 300 es\r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uPower;  \r\nuniform float uEdgeSlope;  \r\nuniform vec2 uTexelSize;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nvoid main() {  \r\n    vec3 color = texture(uTexture, vUv).rgb;  \r\n\r\n    const vec3 coefLuma = vec3(0.2126, 0.7152, 0.0722);  \r\n\r\n    float diff1 = dot(coefLuma, texture(uTexture, vUv + uTexelSize).rgb);  \r\n    diff1 = dot(vec4(coefLuma, -1.0), vec4(texture(uTexture, vUv - uTexelSize).rgb, diff1));  \r\n      \r\n    float diff2 = dot(coefLuma, texture(uTexture, vUv + uTexelSize * vec2(1, -1)).rgb);  \r\n    diff2 = dot(vec4(coefLuma, -1.0), vec4(texture(uTexture, vUv + uTexelSize * vec2(-1, 1)).rgb, diff2));  \r\n\r\n    float edge = dot(vec2(diff1, diff2), vec2(diff1, diff2));  \r\n\r\n    vec3 result = clamp(pow(abs(edge), uEdgeSlope) * -uPower + color, 0.0, 1.0);  \r\n    fragColor = vec4(result, 1.0);  \r\n}";
 }));
 // src/Renderer/Effects/Shaders/Cartoon.js
-var _program$18, _buffer$9, Cartoon;
+var _program$19, _buffer$9, Cartoon;
 var init_Cartoon = __esmMin((() => {
 	init_Graphics();
 	init_WebGL();
@@ -260880,26 +260885,26 @@ var init_Cartoon = __esmMin((() => {
 	init_Cartoon$1();
 	Cartoon = class Cartoon {
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$9 || !_program$18 || !Cartoon.isActive()) return;
+			if (!_buffer$9 || !_program$19 || !Cartoon.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$18);
-			gl.uniform1f(_program$18.uniform.uPower, GraphicsSettings.cartoonPower || 1.5);
-			gl.uniform1f(_program$18.uniform.uEdgeSlope, GraphicsSettings.cartoonEdgeSlope || 1.5);
-			gl.uniform2f(_program$18.uniform.uTexelSize, 1 / gl.canvas.width, 1 / gl.canvas.height);
+			gl.useProgram(_program$19);
+			gl.uniform1f(_program$19.uniform.uPower, GraphicsSettings.cartoonPower || 1.5);
+			gl.uniform1f(_program$19.uniform.uEdgeSlope, GraphicsSettings.cartoonEdgeSlope || 1.5);
+			gl.uniform2f(_program$19.uniform.uTexelSize, 1 / gl.canvas.width, 1 / gl.canvas.height);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$9);
-			const posLoc = _program$18.attribute.aPosition;
+			const posLoc = _program$19.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
-			gl.uniform1i(_program$18.uniform.uTexture, 0);
+			gl.uniform1i(_program$19.uniform.uTexture, 0);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 			PostProcess.afterRenderPass(gl);
 		}
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$18 = WebGL_default.createShaderProgram(gl, Common_default, Cartoon_default);
+				_program$19 = WebGL_default.createShaderProgram(gl, Common_default, Cartoon_default);
 			} catch (e) {
 				console.error("Error compiling Cartoon shader.", e);
 				return;
@@ -260926,11 +260931,11 @@ var init_Cartoon = __esmMin((() => {
 			return GraphicsSettings.cartoonEnabled;
 		}
 		static program() {
-			return _program$18;
+			return _program$19;
 		}
 		static clean(gl) {
 			if (_buffer$9) gl.deleteBuffer(_buffer$9);
-			_program$18 = _buffer$9 = null;
+			_program$19 = _buffer$9 = null;
 		}
 	};
 }));
@@ -260940,7 +260945,7 @@ var init_RainOverlay$1 = __esmMin((() => {
 	RainOverlay_default = "#version 300 es\r\nprecision mediump float;\r\n\r\nuniform sampler2D uTexture;\r\nuniform vec3 uOverlayColor;\r\nuniform float uOverlayAlpha;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec3 scene = texture(uTexture, vUv).rgb;\r\n	fragColor = vec4(mix(scene, uOverlayColor, uOverlayAlpha), 1.0);\r\n}\r\n";
 }));
 // src/Renderer/Effects/Shaders/RainOverlay.js
-var _program$17, _buffer$8, _overlayR, _overlayG, _overlayB, _overlayA, RainOverlay;
+var _program$18, _buffer$8, _overlayR, _overlayG, _overlayB, _overlayA, RainOverlay;
 var init_RainOverlay = __esmMin((() => {
 	init_WebGL();
 	init_Common();
@@ -260959,26 +260964,26 @@ var init_RainOverlay = __esmMin((() => {
 		* @param {WebGLFramebuffer|null} outputFbo - Target buffer (null = screen)
 		*/
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$8 || !_program$17) return;
+			if (!_buffer$8 || !_program$18) return;
 			const alpha = this.isActive() ? _overlayA : 0;
 			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$17);
+			gl.useProgram(_program$18);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$8);
-			const posLoc = _program$17.attribute.aPosition;
+			const posLoc = _program$18.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
-			gl.uniform1i(_program$17.uniform.uTexture, 0);
-			gl.uniform3f(_program$17.uniform.uOverlayColor, _overlayR, _overlayG, _overlayB);
-			gl.uniform1f(_program$17.uniform.uOverlayAlpha, alpha);
+			gl.uniform1i(_program$18.uniform.uTexture, 0);
+			gl.uniform3f(_program$18.uniform.uOverlayColor, _overlayR, _overlayG, _overlayB);
+			gl.uniform1f(_program$18.uniform.uOverlayAlpha, alpha);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 			PostProcess.afterRenderPass(gl);
 		}
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$17 = WebGL_default.createShaderProgram(gl, Common_default, RainOverlay_default);
+				_program$18 = WebGL_default.createShaderProgram(gl, Common_default, RainOverlay_default);
 			} catch (e) {
 				console.error("Error compiling RainOverlay shader.", e);
 				return;
@@ -261019,14 +261024,14 @@ var init_RainOverlay = __esmMin((() => {
 			_overlayA = a;
 		}
 		static program() {
-			return _program$17;
+			return _program$18;
 		}
 		static clean(gl) {
 			if (gl) {
 				if (_buffer$8 && gl.isBuffer(_buffer$8)) gl.deleteBuffer(_buffer$8);
-				if (_program$17 && gl.isProgram(_program$17)) gl.deleteProgram(_program$17);
+				if (_program$18 && gl.isProgram(_program$18)) gl.deleteProgram(_program$18);
 			}
-			_program$17 = _buffer$8 = null;
+			_program$18 = _buffer$8 = null;
 		}
 	};
 }));
@@ -261036,7 +261041,7 @@ var init_RainLightning$1 = __esmMin((() => {
 	RainLightning_default = "#version 300 es\r\nprecision mediump float;\r\n\r\nuniform sampler2D uTexture;\r\nuniform sampler2D uLightningTex;\r\nuniform float uLightningAlpha;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec3 scene = texture(uTexture, vUv).rgb;\r\n	vec4 bolt = texture(uLightningTex, vUv);\r\n	fragColor = vec4(scene + bolt.rgb * (bolt.a * uLightningAlpha), 1.0);\r\n}\r\n\r\n";
 }));
 // src/Renderer/Effects/Shaders/RainLightning.js
-var _program$16, _buffer$7, _dummyTexture, _lightningTexture, _lightningAlpha, RainLightning;
+var _program$17, _buffer$7, _dummyTexture, _lightningTexture, _lightningAlpha, RainLightning;
 var init_RainLightning = __esmMin((() => {
 	init_WebGL();
 	init_Common();
@@ -261054,29 +261059,29 @@ var init_RainLightning = __esmMin((() => {
 		* @param {WebGLFramebuffer|null} outputFbo - Target buffer (null = screen)
 		*/
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$7 || !_program$16) return;
+			if (!_buffer$7 || !_program$17) return;
 			const active = this.isActive() && _lightningTexture;
 			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$16);
+			gl.useProgram(_program$17);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$7);
-			const posLoc = _program$16.attribute.aPosition;
+			const posLoc = _program$17.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
-			gl.uniform1i(_program$16.uniform.uTexture, 0);
+			gl.uniform1i(_program$17.uniform.uTexture, 0);
 			gl.activeTexture(gl.TEXTURE1);
 			const boltTex = _lightningTexture && gl.isTexture(_lightningTexture) ? _lightningTexture : _dummyTexture;
 			gl.bindTexture(gl.TEXTURE_2D, boltTex);
-			gl.uniform1i(_program$16.uniform.uLightningTex, 1);
-			gl.uniform1f(_program$16.uniform.uLightningAlpha, active ? _lightningAlpha : 0);
+			gl.uniform1i(_program$17.uniform.uLightningTex, 1);
+			gl.uniform1f(_program$17.uniform.uLightningAlpha, active ? _lightningAlpha : 0);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 			PostProcess.afterRenderPass(gl);
 		}
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$16 = WebGL_default.createShaderProgram(gl, Common_default, RainLightning_default);
+				_program$17 = WebGL_default.createShaderProgram(gl, Common_default, RainLightning_default);
 			} catch (e) {
 				console.error("Error compiling RainLightning shader.", e);
 				return;
@@ -261125,13 +261130,13 @@ var init_RainLightning = __esmMin((() => {
 			_lightningAlpha = alpha;
 		}
 		static program() {
-			return _program$16;
+			return _program$17;
 		}
 		static clean(gl) {
 			if (_buffer$7 && gl && gl.isBuffer(_buffer$7)) gl.deleteBuffer(_buffer$7);
 			if (_dummyTexture && gl && gl.isTexture(_dummyTexture)) gl.deleteTexture(_dummyTexture);
-			if (_program$16 && gl && gl.isProgram(_program$16)) gl.deleteProgram(_program$16);
-			_program$16 = null;
+			if (_program$17 && gl && gl.isProgram(_program$17)) gl.deleteProgram(_program$17);
+			_program$17 = null;
 			_buffer$7 = null;
 			_dummyTexture = null;
 			_lightningTexture = null;
@@ -261145,7 +261150,7 @@ var init_CommonUpsampling = __esmMin((() => {
 	CommonUpsampling_default = "#version 300 es\r\nprecision mediump float;\r\nuniform sampler2D uSceneTexture;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec3 original = texture(uSceneTexture, vUv).rgb; \r\n	fragColor = vec4(original, 1.0);\r\n}";
 }));
 // src/Renderer/Effects/Shaders/Upsampling.js
-var _program$15, _buffer$6, Upsampling;
+var _program$16, _buffer$6, Upsampling;
 var init_Upsampling = __esmMin((() => {
 	init_Graphics();
 	init_WebGL();
@@ -261160,18 +261165,18 @@ var init_Upsampling = __esmMin((() => {
 		* @param {WebGLFramebuffer} outputFramebuffer - Destination (Screen or next effect)
 		*/
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$6 || !_program$15 || !Upsampling.isActive()) return;
+			if (!_buffer$6 || !_program$16 || !Upsampling.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$15);
+			gl.useProgram(_program$16);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$6);
-			const posLoc = _program$15.attribute.aPosition;
+			const posLoc = _program$16.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-			gl.uniform1i(_program$15.uniform.uSceneTexture, 0);
+			gl.uniform1i(_program$16.uniform.uSceneTexture, 0);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 			PostProcess.afterRenderPass(gl);
 		}
@@ -261181,7 +261186,7 @@ var init_Upsampling = __esmMin((() => {
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$15 = WebGL_default.createShaderProgram(gl, Common_default, CommonUpsampling_default);
+				_program$16 = WebGL_default.createShaderProgram(gl, Common_default, CommonUpsampling_default);
 			} catch (e) {
 				console.error("Error compiling Upsampling shader.", e);
 				return;
@@ -261210,11 +261215,11 @@ var init_Upsampling = __esmMin((() => {
 		}
 		/** @returns {WebGLProgram} The loaded shader program (returning one for validation check) */
 		static program() {
-			return _program$15;
+			return _program$16;
 		}
 		/** Clears memory references */
 		static clean(gl) {
-			_program$15 = null;
+			_program$16 = null;
 			if (_buffer$6) gl.deleteBuffer(_buffer$6);
 			_buffer$6 = null;
 		}
@@ -263546,7 +263551,7 @@ var init_SwirlingAura$1 = __esmMin((() => {
 	SwirlingAura_default = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\nuniform vec4 uColor;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nvoid main(void) {\r\n	vec4 texColor = texture(uDiffuse, vTextureCoord);\r\n\r\n	if (texColor.a < 0.01) {\r\n		discard;\r\n	}\r\n\r\n	// Discard near-black pixels\r\n	if (texColor.r < 0.01 && texColor.g < 0.01 && texColor.b < 0.01) {\r\n		discard;\r\n	}\r\n\r\n	fragColor = texColor * uColor;\r\n\r\n	if (uFogUse) {\r\n		float depth = gl_FragCoord.z / gl_FragCoord.w;\r\n		float fogFactor = smoothstep(uFogNear, uFogFar, depth);\r\n		fragColor = mix(fragColor, vec4(uFogColor, fragColor.w), fogFactor);\r\n	}\r\n}";
 }));
 // src/Renderer/Effects/SwirlingAura.js
-var mat4$10, E_DIVISION, FULL_DISPLAY_ANGLE, DEG_TO_RAD, SwirlingAura;
+var mat4$10, E_DIVISION, FULL_DISPLAY_ANGLE, DEG_TO_RAD$1, SwirlingAura;
 var init_SwirlingAura = __esmMin((() => {
 	init_SwirlingAura$2();
 	init_SwirlingAura$1();
@@ -263558,7 +263563,7 @@ var init_SwirlingAura = __esmMin((() => {
 	mat4$10 = gl_matrix_default.mat4;
 	E_DIVISION = 21;
 	FULL_DISPLAY_ANGLE = 315;
-	DEG_TO_RAD = Math.PI / 180;
+	DEG_TO_RAD$1 = Math.PI / 180;
 	SwirlingAura = class SwirlingAura {
 		static program = null;
 		static modelMatrix = mat4$10.create();
@@ -263587,7 +263592,7 @@ var init_SwirlingAura = __esmMin((() => {
 				rotStart: ec * 90,
 				maxHeight: (15 - 2 * ec) * GAME_TO_WORLD,
 				distance: (3.9 + .2 * ec) * GAME_TO_WORLD * INNER_CIRCLE_SCALE,
-				riseAngle: (55 - 5 * ec) * DEG_TO_RAD,
+				riseAngle: (55 - 5 * ec) * DEG_TO_RAD$1,
 				spinSpeed: ec + 3
 			});
 			this.basicAngle = FULL_DISPLAY_ANGLE / 20;
@@ -263817,7 +263822,7 @@ function calculateSize(self, aura, auraAngle, i) {
 	const endY = sin * (aura[i].distance * .8 + riseFactor);
 	return [Math.abs(endX - startX), Math.abs(endY - startY)];
 }
-var _program$14, _buffer$5, GroundAura;
+var _program$15, _buffer$5, GroundAura;
 var init_GroundAura = __esmMin((() => {
 	init_GroundAura$2();
 	init_GroundAura$1();
@@ -263872,7 +263877,7 @@ var init_GroundAura = __esmMin((() => {
 			this.ready = false;
 		}
 		render(gl, tick) {
-			const uniform = _program$14.uniform;
+			const uniform = _program$15.uniform;
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
 			const RAG_TICK_MS = 25;
 			const dt = Math.min(tick - (this._lastTick || tick), 250);
@@ -263922,7 +263927,7 @@ var init_GroundAura = __esmMin((() => {
 		* Initialize static resources
 		*/
 		static init(gl) {
-			_program$14 = WebGL_default.createShaderProgram(gl, GroundAura_default$1, GroundAura_default);
+			_program$15 = WebGL_default.createShaderProgram(gl, GroundAura_default$1, GroundAura_default);
 			const vertices = generateGroundQuad();
 			_buffer$5 = gl.createBuffer();
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$5);
@@ -263934,9 +263939,9 @@ var init_GroundAura = __esmMin((() => {
 		* Free static resources
 		*/
 		static free(gl) {
-			if (_program$14) {
-				gl.deleteProgram(_program$14);
-				_program$14 = null;
+			if (_program$15) {
+				gl.deleteProgram(_program$15);
+				_program$15 = null;
 			}
 			if (_buffer$5) {
 				gl.deleteBuffer(_buffer$5);
@@ -263948,10 +263953,10 @@ var init_GroundAura = __esmMin((() => {
 		* Before render setup
 		*/
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$14.uniform;
-			const attribute = _program$14.attribute;
+			const uniform = _program$15.uniform;
+			const attribute = _program$15.attribute;
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-			gl.useProgram(_program$14);
+			gl.useProgram(_program$15);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -263971,8 +263976,8 @@ var init_GroundAura = __esmMin((() => {
 		*/
 		static afterRender(gl) {
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-			gl.disableVertexAttribArray(_program$14.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$14.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$15.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$15.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -263984,16 +263989,20 @@ var init_Tiles$2 = __esmMin((() => {
 // src/Renderer/Effects/Tiles.fs?raw
 var Tiles_default;
 var init_Tiles$1 = __esmMin((() => {
-	Tiles_default = "#version 300 es\r\n#pragma vscode_glsllint_stage : frag\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nout vec4 fragColor;\r\nuniform sampler2D uDiffuse;\r\nuniform float alpha;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\n    void main(void) {\r\n        vec4 textureSample = texture( uDiffuse,  vTextureCoord.st );\r\n        if (textureSample.r < 0.1 || textureSample.g < 0.1 || textureSample.b < 0.1) {\r\n            discard;\r\n        }\r\n        textureSample.a = alpha;\r\n        fragColor = textureSample;\r\n    \r\n    if (uFogUse) {\r\n    float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n    float fogFactor = smoothstep( uFogNear, uFogFar, depth );\r\n    fragColor    = mix( fragColor, vec4( uFogColor, fragColor.w ), fogFactor );\r\n    }\r\n}";
+	Tiles_default = "#version 300 es\r\n#pragma vscode_glsllint_stage : frag\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nout vec4 fragColor;\r\nuniform sampler2D uDiffuse;\r\nuniform float alpha;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\n    void main(void) {\r\n        vec4 textureSample = texture( uDiffuse,  vTextureCoord.st );\r\n        if (textureSample.r < 0.1 && textureSample.g < 0.1 && textureSample.b < 0.1) {\r\n            discard;\r\n        }\r\n        textureSample.a = alpha;\r\n        fragColor = textureSample;\r\n    \r\n    if (uFogUse) {\r\n    float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n    float fogFactor = smoothstep( uFogNear, uFogFar, depth );\r\n    fragColor    = mix( fragColor, vec4( uFogColor, fragColor.w ), fogFactor );\r\n    }\r\n}";
 }));
 // src/Renderer/Effects/Tiles.js
 function loadTexture$6(gl, texture, cb) {
 	const _texture = gl.createTexture();
 	Client.loadFile(texture.filename, function(buffer) {
-		Texture.load(buffer, function(canvas) {
+		Texture.load(buffer, function(success) {
+			if (!success || !this) {
+				cb(null);
+				return;
+			}
 			const enableMipmap = Configs.get("enableMipmap");
 			const size = texture.size;
-			canvas = document.createElement("canvas");
+			const canvas = document.createElement("canvas");
 			canvas.width = canvas.height = size;
 			const ctx = canvas.getContext("2d");
 			ctx.save();
@@ -264085,6 +264094,8 @@ var init_Tiles = __esmMin((() => {
 			const uniform = this._program.uniform;
 			const attribute = this._program.attribute;
 			gl.useProgram(this._program);
+			gl.enable(gl.BLEND);
+			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.activeTexture(gl.TEXTURE0);
@@ -264145,92 +264156,647 @@ var init_Tiles = __esmMin((() => {
 		}
 	};
 }));
+// src/Renderer/Effects/SongEffectSim.js
+function writeVertex(out, i, center, x, y, up, u, v, alpha) {
+	out[i + 0] = center[0] + .5 + x / 5;
+	out[i + 1] = -center[2] - up / 5;
+	out[i + 2] = center[1] + .5 + y / 5;
+	out[i + 3] = u;
+	out[i + 4] = v;
+	out[i + 5] = alpha;
+	return i + 6;
+}
+function writeQuad(out, o, center, x0, y0, up0, u0, v0, x1, y1, up1, u1, v1, x2, y2, up2, u2, v2, x3, y3, up3, u3, v3, alpha) {
+	o = writeVertex(out, o, center, x0, y0, up0, u0, v0, alpha);
+	o = writeVertex(out, o, center, x1, y1, up1, u1, v1, alpha);
+	o = writeVertex(out, o, center, x2, y2, up2, u2, v2, alpha);
+	o = writeVertex(out, o, center, x0, y0, up0, u0, v0, alpha);
+	o = writeVertex(out, o, center, x2, y2, up2, u2, v2, alpha);
+	return writeVertex(out, o, center, x3, y3, up3, u3, v3, alpha);
+}
+/**
+* Create simulation state for a song effect spec.
+*
+* @param {object} spec
+* @param {function} [random]
+* @return {object} state
+*/
+function createSongState(spec, random = Math.random) {
+	const mode = spec.mode || "bottom";
+	if (mode === "bottom") return {
+		mode,
+		tick: 0,
+		distance: spec.distance ?? 3,
+		rotStart: Math.floor(random() * 360),
+		phase: 0,
+		angle: 45,
+		spin: !!spec.spin,
+		alpha: 200
+	};
+	if (mode === "bottom_out") {
+		const count = spec.count ?? 2;
+		const slots = [];
+		for (let i = 0; i < count; i++) slots.push({
+			process: Math.floor(random() * 11),
+			distance: Math.floor(random() * 6) + 5,
+			phase: 0,
+			angle: 45,
+			alpha: 0,
+			up: 0
+		});
+		return {
+			mode,
+			tick: 0,
+			slots
+		};
+	}
+	if (mode === "color_plane") {
+		const kind = spec.kind ?? 0;
+		const slots = [];
+		if (kind === 0) for (let i = 0; i < 4; i++) slots.push({
+			angle: Math.floor(random() * 360),
+			x0: Math.floor(random() * 40) - 20,
+			y0: Math.floor(random() * 40) - 20,
+			x1: 0,
+			y1: 0,
+			alpha: 15,
+			maxHeight: 20
+		});
+		else if (kind === 1 || kind === 2) for (let i = 0; i < 4; i++) {
+			let x0, y0, x1, y1;
+			if (i < 2) {
+				x0 = Math.floor(random() * 7) - 3;
+				y0 = -3;
+				x1 = -x0;
+				y1 = 3;
+			} else {
+				x0 = -3;
+				y0 = Math.floor(random() * 7) - 3;
+				x1 = 3;
+				y1 = -y0;
+			}
+			slots.push({
+				angle: Math.floor(random() * 360),
+				x0,
+				y0,
+				x1,
+				y1,
+				alpha: 50,
+				maxHeight: 20
+			});
+		}
+		else slots.push({
+			angle: Math.floor(random() * 360),
+			x0: 6,
+			y0: 0,
+			x1: -6,
+			y1: 0,
+			alpha: 100,
+			maxHeight: 20
+		}, {
+			angle: Math.floor(random() * 360),
+			x0: 0,
+			y0: -6,
+			x1: 0,
+			y1: 6,
+			alpha: 100,
+			maxHeight: 20
+		});
+		return {
+			mode,
+			tick: 0,
+			angleSpeed: kind === 1 ? 4 : 2,
+			slots
+		};
+	}
+	return {
+		mode: "textured_glow",
+		tick: 0,
+		process: 0,
+		rotStart: Math.floor(random() * 360),
+		alphaT: Math.floor(random() * 360),
+		maxHeight: Math.floor(random() * 10) + 25,
+		distance: 3,
+		alpha: 50 - Math.floor(random() * 10)
+	};
+}
+/**
+* Step a song state forward by one 60 Hz tick.
+*
+* @param {object} state
+*/
+function stepSongState(state) {
+	state.tick++;
+	if (state.mode === "bottom") {
+		state.phase = (state.phase + 5) % 360;
+		state.rotStart = (state.rotStart + 1) % 360;
+		if (state.spin) state.angle = (state.angle + 10) % 360;
+		return;
+	}
+	if (state.mode === "bottom_out") {
+		for (let i = 0; i < state.slots.length; i++) {
+			const slot = state.slots[i];
+			slot.process++;
+			if (slot.process <= 10) slot.alpha += 25;
+			else {
+				slot.alpha -= 5;
+				if (slot.alpha <= 0) {
+					slot.alpha = 0;
+					slot.process = 0;
+					slot.up = 0;
+				} else slot.up += .2;
+			}
+			slot.phase = (slot.phase + 5) % 360;
+		}
+		return;
+	}
+	if (state.mode === "color_plane") {
+		for (let i = 0; i < state.slots.length; i++) {
+			const slot = state.slots[i];
+			slot.angle = (slot.angle + state.angleSpeed) % 360;
+			slot.maxHeight = 20 + 10 * SIN_TABLE[slot.angle];
+		}
+		return;
+	}
+	state.process++;
+	state.alphaT = (state.alphaT + 1) % 360;
+	state.rotStart = (state.rotStart + 3) % 360;
+	state.distance = SIN_TABLE[state.alphaT] + 3;
+}
+/**
+* Advance state to the target 60 Hz tick.
+*
+* @param {object} state
+* @param {number} targetTick
+* @return {boolean} whether the state advanced
+*/
+function advanceSongState(state, targetTick) {
+	if (targetTick <= state.tick) return false;
+	state.tick = targetTick - Math.min(targetTick - state.tick, 120);
+	while (state.tick < targetTick) stepSongState(state);
+	return true;
+}
+/**
+* Vertex count needed for the given mode/state.
+*
+* @param {object} state
+* @return {number}
+*/
+function songVertexCount(state) {
+	if (state.mode === "bottom") return 6;
+	if (state.mode === "bottom_out" || state.mode === "color_plane") return state.slots.length * 6;
+	return 120;
+}
+function buildFieldQuad(out, o, center, distance, phase, angle, up, alpha) {
+	const rx = distance * (1 + .05 * SIN_TABLE[phase]);
+	if (angle === 45) {
+		const s = rx * INV_SQRT2;
+		return writeQuad(out, o, center, s, s, up, 0, 0, -s, s, up, 1, 0, -s, -s, up, 1, 1, s, -s, up, 0, 1, alpha);
+	}
+	const a0 = angle % 360;
+	const a1 = (angle + 90) % 360;
+	const a2 = (angle + 180) % 360;
+	const a3 = (angle + 270) % 360;
+	return writeQuad(out, o, center, rx * COS_TABLE[a0], rx * SIN_TABLE[a0], up, 0, 0, rx * COS_TABLE[a1], rx * SIN_TABLE[a1], up, 1, 0, rx * COS_TABLE[a2], rx * SIN_TABLE[a2], up, 1, 1, rx * COS_TABLE[a3], rx * SIN_TABLE[a3], up, 0, 1, alpha);
+}
+/**
+* Fill a vertex buffer with the current frame's triangles.
+*
+* @param {Float32Array} out
+* @param {object} state
+* @param {Array} center [x, y, z] in cells
+*/
+function buildSongGeometry(out, state, center) {
+	if (state.mode === "bottom") {
+		const up = 6 - 3 * SIN_TABLE[state.rotStart];
+		buildFieldQuad(out, 0, center, state.distance, state.phase, state.angle, up, state.alpha / 255);
+		return;
+	}
+	if (state.mode === "bottom_out") {
+		let o = 0;
+		for (let i = 0; i < state.slots.length; i++) {
+			const slot = state.slots[i];
+			o = buildFieldQuad(out, o, center, slot.distance, slot.phase, slot.angle, slot.up, slot.alpha / 255);
+		}
+		return;
+	}
+	if (state.mode === "color_plane") {
+		let o = 0;
+		for (let i = 0; i < state.slots.length; i++) {
+			const s = state.slots[i];
+			o = writeQuad(out, o, center, s.x1, s.y1, 0, 0, 1, s.x0, s.y0, 0, 1, 1, s.x0, s.y0, s.maxHeight, 1, 0, s.x1, s.y1, s.maxHeight, 0, 0, s.alpha / 255);
+		}
+		return;
+	}
+	let o = 0;
+	const modSin = SIN_TABLE[state.process % 360];
+	const alpha = state.alpha / 255;
+	let prevX = 0;
+	let prevY = 0;
+	let prevH = 0;
+	for (let order = 0; order <= 20; order++) {
+		const angle = ((order === 20 ? 0 : order * 18) + state.rotStart) % 360;
+		const curX = COS_TABLE[angle] * state.distance;
+		const curY = SIN_TABLE[angle] * state.distance;
+		const baseH = GLOW_BASE_SIN[order] * state.maxHeight;
+		const curH = baseH + baseH * .3 * modSin;
+		if (order > 0) o = writeQuad(out, o, center, prevX, prevY, 0, 0, 1, curX, curY, 0, 1, 1, curX, curY, curH, 1, 0, prevX, prevY, prevH, 0, 0, alpha);
+		prevX = curX;
+		prevY = curY;
+		prevH = curH;
+	}
+}
+var PRIM_TICK_MS, DEG_TO_RAD, INV_SQRT2, SIN_TABLE, COS_TABLE, GLOW_BASE_SIN;
+var init_SongEffectSim = __esmMin((() => {
+	PRIM_TICK_MS = 1e3 / 60;
+	DEG_TO_RAD = Math.PI / 180;
+	INV_SQRT2 = Math.SQRT1_2;
+	SIN_TABLE = /* @__PURE__ */ new Float32Array(360);
+	COS_TABLE = /* @__PURE__ */ new Float32Array(360);
+	for (let d = 0; d < 360; d++) {
+		const rad = d * DEG_TO_RAD;
+		SIN_TABLE[d] = Math.sin(rad);
+		COS_TABLE[d] = Math.cos(rad);
+	}
+	GLOW_BASE_SIN = /* @__PURE__ */ new Float32Array(21);
+	for (let i = 0; i < 21; i++) GLOW_BASE_SIN[i] = Math.sin(i * 9 * DEG_TO_RAD);
+}));
+// src/Renderer/Effects/SongEffect.vs?raw
+var SongEffect_default$1;
+var init_SongEffect$2 = __esmMin((() => {
+	SongEffect_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec3 aPosition;\r\nin vec2 aTextureCoord;\r\nin float aAlpha;\r\n\r\nout vec2 vTextureCoord;\r\nout float vAlpha;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\n\r\nvoid main(void) {\r\n    gl_Position   = uProjectionMat * uModelViewMat * vec4(aPosition, 1.0);\r\n    vTextureCoord = aTextureCoord;\r\n    vAlpha        = aAlpha;\r\n}\r\n";
+}));
+// src/Renderer/Effects/SongEffect.fs?raw
+var SongEffect_default;
+var init_SongEffect$1 = __esmMin((() => {
+	SongEffect_default = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nin float vAlpha;\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\nuniform vec3 uColor;\r\nuniform bool uKeyBlack;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nvoid main(void) {\r\n    if (vAlpha <= 0.0) {\r\n        discard;\r\n    }\r\n\r\n    vec4 textureSample = texture(uDiffuse, vTextureCoord.st);\r\n\r\n    if (textureSample.a == 0.0) {\r\n        discard;\r\n    }\r\n\r\n    if (uKeyBlack && textureSample.r < 0.1 && textureSample.g < 0.1 && textureSample.b < 0.1) {\r\n        discard;\r\n    }\r\n\r\n    fragColor = vec4(textureSample.rgb * uColor, textureSample.a * vAlpha);\r\n\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = smoothstep(uFogNear, uFogFar, depth);\r\n        fragColor       = mix(fragColor, vec4(uFogColor, fragColor.w), fogFactor);\r\n    }\r\n}\r\n";
+}));
+// src/Renderer/Effects/SongEffect.js
+function toTextureSource(filename, buffer) {
+	if (typeof buffer === "string") return buffer;
+	const extMatch = filename.match(/\.([^.]+)$/);
+	const ext = extMatch ? extMatch[1].toLowerCase() : "";
+	if (ext === "tga") return buffer;
+	return URL.createObjectURL(new Blob([buffer], { type: "image/" + ext }));
+}
+function loadSharedTexture(gl, filename, onReady) {
+	if (_textureCache.has(filename)) {
+		onReady(_textureCache.get(filename));
+		return;
+	}
+	if (_pendingTextures.has(filename)) {
+		_pendingTextures.get(filename).push(onReady);
+		return;
+	}
+	const waiters = [onReady];
+	_pendingTextures.set(filename, waiters);
+	const failPending = () => {
+		if (_pendingTextures.get(filename) === waiters) _pendingTextures.delete(filename);
+		waiters.forEach((cb) => cb(null));
+	};
+	Client.getRawFile(filename, (buffer) => {
+		if (!buffer || !_program$14) {
+			failPending();
+			return;
+		}
+		const source = toTextureSource(filename, buffer);
+		WebGL_default.loadTexture(gl, source, (texture) => {
+			if (!_program$14) {
+				if (!gl.isContextLost || !gl.isContextLost()) gl.deleteTexture(texture);
+				failPending();
+				return;
+			}
+			_textureCache.set(filename, texture);
+			if (_pendingTextures.get(filename) === waiters) _pendingTextures.delete(filename);
+			waiters.forEach((cb) => cb(texture));
+		}, failPending);
+	}, failPending);
+}
+function getOrCreateBatch(key, texture, additive, isBmp, color) {
+	let batch = _batches.get(key);
+	if (!batch) {
+		batch = {
+			texture,
+			additive,
+			isBmp,
+			color,
+			data: new Float32Array(INITIAL_BATCH_FLOATS),
+			floatCount: 0
+		};
+		_batches.set(key, batch);
+	}
+	return batch;
+}
+var _program$14, _batchBuffer, _textureCache, _pendingTextures, _batches, INITIAL_BATCH_FLOATS, SongEffect;
+var init_SongEffect = __esmMin((() => {
+	init_WebGL();
+	init_Client();
+	init_SongEffectSim();
+	init_SongEffect$2();
+	init_SongEffect$1();
+	_program$14 = null;
+	_batchBuffer = null;
+	_textureCache = /* @__PURE__ */ new Map();
+	_pendingTextures = /* @__PURE__ */ new Map();
+	_batches = /* @__PURE__ */ new Map();
+	INITIAL_BATCH_FLOATS = 1764;
+	SongEffect = class {
+		/**
+		* @param {object} spec song effect specification
+		* @param {Array} position [x, y, z] in map cells
+		* @param {number} startTick
+		*/
+		constructor(spec, position, startTick) {
+			this.spec = spec;
+			this.position = position;
+			this.startTick = startTick;
+			this.texturePath = typeof spec.texture === "function" ? spec.texture() : spec.texture;
+			this.isBmp = this.texturePath.toLowerCase().endsWith(".bmp");
+			this.state = createSongState(spec);
+			this.vertexCount = songVertexCount(this.state);
+			this.vertices = new Float32Array(this.vertexCount * 6);
+			const color = spec.color || [
+				255,
+				255,
+				255
+			];
+			this.color = new Float32Array([
+				color[0] / 255,
+				color[1] / 255,
+				color[2] / 255
+			]);
+			this.additive = spec.blendMode !== "alpha";
+			this.batchKey = `${this.texturePath}|${this.additive ? 1 : 0}|${color[0]},${color[1]},${color[2]}`;
+			this.batch = null;
+			this.dirty = true;
+			this.texture = null;
+			this.freed = false;
+		}
+		init(gl) {
+			this.dirty = true;
+			loadSharedTexture(gl, this.texturePath, (texture) => {
+				if (this.freed || !texture) {
+					if (!texture) this.needCleanUp = true;
+					return;
+				}
+				this.texture = texture;
+				this.batch = getOrCreateBatch(this.batchKey, texture, this.additive, this.isBmp, this.color);
+				this.ready = true;
+			});
+		}
+		reset() {
+			this.ready = false;
+			this.needInit = true;
+			this.dirty = true;
+			this.texture = null;
+			this.batch = null;
+		}
+		free() {
+			this.freed = true;
+			this.ready = false;
+			this.texture = null;
+			this.batch = null;
+		}
+		render(gl, tick) {
+			if (!this.batch || !_program$14) return;
+			const frame = Math.max(0, Math.floor((tick - this.startTick) / PRIM_TICK_MS));
+			if (advanceSongState(this.state, frame) || this.dirty) {
+				buildSongGeometry(this.vertices, this.state, this.position);
+				this.dirty = false;
+			}
+			const batch = this.batch;
+			const needed = batch.floatCount + this.vertices.length;
+			if (needed > batch.data.length) {
+				const next = new Float32Array(Math.max(needed, batch.data.length * 2));
+				next.set(batch.data.subarray(0, batch.floatCount));
+				batch.data = next;
+			}
+			batch.data.set(this.vertices, batch.floatCount);
+			batch.floatCount = needed;
+		}
+		static init(gl) {
+			if (!_program$14) {
+				_program$14 = WebGL_default.createShaderProgram(gl, SongEffect_default$1, SongEffect_default);
+				_batchBuffer = gl.createBuffer();
+			}
+			this.ready = true;
+			this.renderBeforeEntities = false;
+		}
+		static free(gl) {
+			if (_program$14) {
+				gl.deleteProgram(_program$14);
+				_program$14 = null;
+			}
+			if (_batchBuffer) {
+				gl.deleteBuffer(_batchBuffer);
+				_batchBuffer = null;
+			}
+			_textureCache.forEach((texture) => gl.deleteTexture(texture));
+			_textureCache.clear();
+			_pendingTextures.clear();
+			_batches.clear();
+			this.ready = false;
+		}
+		static beforeRender(gl, modelView, projection, fog) {
+			const uniform = _program$14.uniform;
+			const attribute = _program$14.attribute;
+			_batches.forEach((batch) => {
+				batch.floatCount = 0;
+			});
+			gl.useProgram(_program$14);
+			gl.enable(gl.BLEND);
+			gl.enable(gl.DEPTH_TEST);
+			gl.depthMask(false);
+			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
+			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
+			gl.activeTexture(gl.TEXTURE0);
+			gl.uniform1i(uniform.uDiffuse, 0);
+			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
+			gl.uniform1f(uniform.uFogNear, fog.near);
+			gl.uniform1f(uniform.uFogFar, fog.far);
+			gl.uniform3fv(uniform.uFogColor, fog.color);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _batchBuffer);
+			const strideBytes = 24;
+			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, strideBytes, 0);
+			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, strideBytes, 12);
+			gl.vertexAttribPointer(attribute.aAlpha, 1, gl.FLOAT, false, strideBytes, 20);
+			gl.enableVertexAttribArray(attribute.aPosition);
+			gl.enableVertexAttribArray(attribute.aTextureCoord);
+			gl.enableVertexAttribArray(attribute.aAlpha);
+		}
+		static afterRender(gl) {
+			if (!_program$14 || !_batchBuffer) return;
+			const uniform = _program$14.uniform;
+			const attribute = _program$14.attribute;
+			gl.bindBuffer(gl.ARRAY_BUFFER, _batchBuffer);
+			_batches.forEach((batch) => {
+				if (batch.floatCount === 0) return;
+				gl.bindTexture(gl.TEXTURE_2D, batch.texture);
+				gl.uniform1i(uniform.uKeyBlack, batch.isBmp ? 1 : 0);
+				gl.uniform3fv(uniform.uColor, batch.color);
+				gl.blendFunc(gl.SRC_ALPHA, batch.additive ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
+				gl.bufferData(gl.ARRAY_BUFFER, batch.data.subarray(0, batch.floatCount), gl.DYNAMIC_DRAW);
+				gl.drawArrays(gl.TRIANGLES, 0, batch.floatCount / 6);
+			});
+			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+			gl.depthMask(true);
+			gl.disableVertexAttribArray(attribute.aPosition);
+			gl.disableVertexAttribArray(attribute.aTextureCoord);
+			gl.disableVertexAttribArray(attribute.aAlpha);
+		}
+	};
+}));
 // src/Renderer/Effects/Songs.js
-function AbyssEffects$1() {
-	return [FlatColorTile_default("abyss", {
-		r: 1,
-		g: 1,
-		b: 1,
-		a: .05
-	}), HoveringTexture("data/texture/effect/" + [
-		"·¹µåÁª½ºÅæ",
-		"¿»·Î¿ìÁª½ºÅæ",
-		"ºí·çÁª½ºÅæ"
-	][Math.round(Math.random() * 2)] + ".bmp", .5, 1)];
+function createSongEffect(spec) {
+	return function SongEffectProxy(position, startTick) {
+		return new SongEffect(spec, position, startTick);
+	};
 }
 function BragiSpellEffect(i) {
-	return HoveringTexture("data/texture/effect/spell_0" + BragiRandNumbers[i] + ".bmp", .5, .61, 2, {
-		r: .61,
-		g: .61,
-		b: 1
+	return createSongEffect({
+		mode: "bottom",
+		distance: 3,
+		texture: "data/texture/effect/spell_0" + BragiRandNumbers[i] + ".bmp",
+		color: [
+			130,
+			130,
+			250
+		],
+		blendMode: "additive"
 	});
 }
-var DissonanceEffects$1, LullabyEffects$1, MrKimEffects$1, EtChaosEffects$1, DrumEffects$1, NibelungEffects$1, LokiEffects$1, SiegfiedEffects$1, WhistleEffects$1, SinEffects$1, BragiRandNumbers, BragiEffects, getBragiSpellNote$1, AppleEffects$1, UglyEffects$1, HummingEffects$1, ForgetEffects$1, FortuneEffects$1, ServiceEffects$1, GospelEffects$1, FogEffects$1, GravityEffects$1, EvillandEffects$1, Songs_default;
+var DissonanceEffects$1, LullabyEffects$1, MrKimEffects$1, EtChaosEffects$1, DrumEffects$1, NibelungEffects$1, LokiEffects$1, _abyssGems, AbyssEffects$1, SiegfiedEffects$1, WhistleEffects$1, SinEffects$1, BragiRandNumbers, BragiEffects, getBragiSpellNote$1, AppleEffects$1, UglyEffects$1, HummingEffects$1, ForgetEffects$1, FortuneEffects$1, ServiceEffects$1, GospelEffects$1, FogEffects$1, GravityEffects$1, EvillandEffects$1, Songs_default;
 var init_Songs = __esmMin((() => {
 	init_Tiles();
 	init_FlatColorTile();
-	DissonanceEffects$1 = [FlatColorTile_default("dissonance", {
-		r: 1,
-		g: 1,
-		b: 1,
-		a: .05
-	}), HoveringTexture("data/texture/effect/lens_w.bmp", .5, .7)];
-	LullabyEffects$1 = [FlatColorTile_default("lullaby", {
-		r: 237 / 255,
-		g: 158 / 255,
-		b: 1,
-		a: .05
-	}), HoveringTexture("data/texture/effect/zz.bmp", .5, .7)];
-	MrKimEffects$1 = [FlatColorTile_default("mrkim", {
-		r: 252 / 255,
-		g: 199 / 255,
-		b: 199 / 255,
-		a: .05
-	}), HoveringTexture("data/texture/effect/pocket.bmp", .5, .7)];
-	EtChaosEffects$1 = [FlatColorTile_default("etchaos", {
-		r: 128 / 255,
-		g: 1,
-		b: 194 / 255,
-		a: .05
-	}), HoveringTexture("data/texture/effect/lens_g.bmp", .5, .7)];
-	DrumEffects$1 = [FlatColorTile_default("drum", {
-		r: 237 / 255,
-		g: 101 / 255,
-		b: 252 / 255,
-		a: .05
-	}), HoveringTexture("data/texture/effect/melody_b.bmp", .5, .7)];
-	NibelungEffects$1 = [FlatColorTile_default("nibelung", {
-		r: 28 / 255,
-		g: 236 / 255,
-		b: 1,
-		a: .05
-	}), HoveringTexture("data/texture/effect/twirl.bmp", .5, .7)];
-	LokiEffects$1 = [FlatColorTile_default("loki", {
-		r: 220 / 255,
-		g: 101 / 255,
-		b: 252 / 255,
-		a: .05
-	}), HoveringTexture("data/texture/effect/safeline.bmp", .5, .7)];
-	SiegfiedEffects$1 = [FlatColorTile_default("siegfried", {
-		r: 72 / 255,
-		g: 59 / 255,
-		b: 1,
-		a: .05
-	}), HoveringTexture("data/texture/effect/lens_b.bmp", .5, .7)];
-	WhistleEffects$1 = [FlatColorTile_default("whislte", {
-		r: 1,
-		g: 192 / 255,
-		b: 203 / 255,
-		a: .05
-	}), HoveringTexture("data/texture/effect/melody_b.bmp", .5, .7)];
-	SinEffects$1 = [FlatColorTile_default("sinsun", {
-		r: 1,
-		g: .8,
-		b: .85,
-		a: .4
-	}), HoveringTexture("data/texture/effect/lens_r.bmp", .5, .7)];
+	init_SongEffect();
+	DissonanceEffects$1 = [createSongEffect({
+		mode: "color_plane",
+		kind: 0,
+		texture: "data/texture/effect/ring_blue.tga",
+		color: [
+			255,
+			255,
+			255
+		],
+		blendMode: "additive"
+	})];
+	LullabyEffects$1 = [createSongEffect({
+		mode: "bottom",
+		distance: 5,
+		texture: "data/texture/effect/zz.bmp",
+		color: [
+			130,
+			130,
+			250
+		],
+		blendMode: "additive"
+	})];
+	MrKimEffects$1 = [createSongEffect({
+		mode: "bottom",
+		distance: 3,
+		texture: "data/texture/effect/pocket.bmp",
+		color: [
+			200,
+			200,
+			100
+		],
+		blendMode: "additive"
+	})];
+	EtChaosEffects$1 = [createSongEffect({
+		mode: "textured_glow",
+		texture: "data/texture/effect/twirl.bmp",
+		color: [
+			255,
+			255,
+			170
+		],
+		blendMode: "additive"
+	})];
+	DrumEffects$1 = [createSongEffect({
+		mode: "bottom",
+		distance: 3,
+		texture: () => Math.random() < .5 ? "data/texture/effect/melody_a.bmp" : "data/texture/effect/melody_b.bmp",
+		color: [
+			130,
+			130,
+			250
+		],
+		blendMode: "additive"
+	})];
+	NibelungEffects$1 = [createSongEffect({
+		mode: "bottom",
+		distance: 3,
+		spin: true,
+		texture: "data/texture/effect/twirl.bmp",
+		color: [
+			255,
+			255,
+			255
+		],
+		blendMode: "additive"
+	})];
+	LokiEffects$1 = [createSongEffect({
+		mode: "bottom_out",
+		count: 2,
+		texture: "data/texture/effect/safeline.bmp",
+		color: [
+			130,
+			130,
+			250
+		],
+		blendMode: "additive"
+	})];
+	_abyssGems = [
+		"·¹µåÁª½ºÅæ",
+		"ºí·çÁª½ºÅæ",
+		"¿»·Î¿ìÁª½ºÅæ"
+	];
+	AbyssEffects$1 = [createSongEffect({
+		mode: "bottom",
+		distance: 3,
+		texture: () => "data/texture/effect/" + _abyssGems[Math.floor(Math.random() * _abyssGems.length)] + ".bmp",
+		color: [
+			255,
+			255,
+			255
+		],
+		blendMode: "alpha"
+	})];
+	SiegfiedEffects$1 = [createSongEffect({
+		mode: "textured_glow",
+		texture: "data/texture/effect/twirl.bmp",
+		color: [
+			100,
+			100,
+			255
+		],
+		blendMode: "additive"
+	})];
+	WhistleEffects$1 = [createSongEffect({
+		mode: "bottom",
+		distance: 3,
+		texture: "data/texture/effect/melody_b.bmp",
+		color: [
+			130,
+			130,
+			250
+		],
+		blendMode: "additive"
+	})];
+	SinEffects$1 = [createSongEffect({
+		mode: "color_plane",
+		kind: 1,
+		texture: "data/texture/effect/ring_red.tga",
+		color: [
+			255,
+			155,
+			155
+		],
+		blendMode: "alpha"
+	})];
 	BragiRandNumbers = new Array(24);
-	for (let i = 0; i < BragiRandNumbers.length; ++i) BragiRandNumbers[i] = Math.round(Math.random() * 7) + 1;
+	for (let i = 0; i < BragiRandNumbers.length; ++i) BragiRandNumbers[i] = Math.floor(Math.random() * 8) + 1;
 	BragiEffects = Array.from({ length: 24 }, (v, i) => BragiSpellEffect(i));
 	getBragiSpellNote$1 = (function() {
 		let i = 0;
@@ -264239,42 +264805,72 @@ var init_Songs = __esmMin((() => {
 			return BragiEffects[i++];
 		};
 	})();
-	AppleEffects$1 = [FlatColorTile_default("apple", {
-		r: 1,
-		g: 1,
-		b: 0,
-		a: .05
-	}), HoveringTexture("data/texture/effect/idun_apple.bmp", 1, .7)];
-	UglyEffects$1 = [FlatColorTile_default("ugly", {
-		r: 1,
-		g: 1,
-		b: 1,
-		a: .05
-	}), HoveringTexture("data/texture/effect/lens_w.bmp", .5, .7)];
-	HummingEffects$1 = [FlatColorTile_default("humming", {
-		r: 230 / 255,
-		g: 209 / 255,
-		b: 209 / 255,
-		a: .05
-	}), HoveringTexture("data/texture/effect/melody_a.bmp", .5, .7)];
-	ForgetEffects$1 = [FlatColorTile_default("humming", {
-		r: 28 / 255,
-		g: 1,
-		b: 115 / 255,
-		a: .05
-	}), HoveringTexture("data/texture/effect/lens_g.bmp", .5, .7)];
-	FortuneEffects$1 = [FlatColorTile_default("fortune", {
-		r: 252 / 255,
-		g: 111 / 255,
-		b: 101 / 255,
-		a: .05
-	}), HoveringTexture("data/texture/effect/heart_2.bmp", .5, .7)];
-	ServiceEffects$1 = [FlatColorTile_default("service", {
-		r: 1,
-		g: 128 / 255,
-		b: 183 / 255,
-		a: .05
-	}), HoveringTexture("data/texture/effect/safeline.bmp", .5, .7)];
+	AppleEffects$1 = [createSongEffect({
+		mode: "bottom",
+		distance: 8,
+		texture: "data/texture/effect/idun_apple.bmp",
+		color: [
+			255,
+			255,
+			255
+		],
+		blendMode: "alpha"
+	})];
+	UglyEffects$1 = [createSongEffect({
+		mode: "color_plane",
+		kind: 0,
+		texture: "data/texture/effect/ring_red.tga",
+		color: [
+			255,
+			255,
+			255
+		],
+		blendMode: "additive"
+	})];
+	HummingEffects$1 = [createSongEffect({
+		mode: "bottom",
+		distance: 3,
+		texture: "data/texture/effect/melody_a.bmp",
+		color: [
+			130,
+			130,
+			250
+		],
+		blendMode: "additive"
+	})];
+	ForgetEffects$1 = [createSongEffect({
+		mode: "color_plane",
+		kind: 2,
+		texture: "data/texture/effect/magic_green.tga",
+		color: [
+			155,
+			255,
+			155
+		],
+		blendMode: "alpha"
+	})];
+	FortuneEffects$1 = [createSongEffect({
+		mode: "bottom",
+		distance: 15,
+		texture: "data/texture/effect/kiss.bmp",
+		color: [
+			130,
+			130,
+			250
+		],
+		blendMode: "additive"
+	})];
+	ServiceEffects$1 = [createSongEffect({
+		mode: "color_plane",
+		kind: 4,
+		texture: "data/texture/effect/safeline.bmp",
+		color: [
+			255,
+			150,
+			150
+		],
+		blendMode: "additive"
+	})];
 	GospelEffects$1 = [FlatColorTile_default("gospel", {
 		r: 1,
 		g: 1,
@@ -265251,7 +265847,7 @@ var init_MagicTarget = __esmMin((() => {
 			this.needCleanUp = this.endTick < tick;
 			if (!this.vertCount) return;
 			const attribute = _program$11.attribute;
-			const angle = spinAngle(Math.max(0, Math.floor((tick - this.startTick) / PRIM_TICK_MS)), this.size);
+			const angle = spinAngle(Math.max(0, Math.floor((tick - this.startTick) / PRIM_TICK_MS$1)), this.size);
 			mat4$7.identity(this.matrix);
 			mat4$7.rotateZ(this.matrix, this.matrix, angle);
 			gl.uniformMatrix4fv(_program$11.uniform.uRotationMat, false, this.matrix);
@@ -265815,7 +266411,7 @@ function startCasterStrobe(entity) {
 		entity.recalculateBlendingColor();
 	};
 	entity.animations.add((tick) => {
-		const frame = Math.floor(tick / PRIM_TICK_MS);
+		const frame = Math.floor(tick / PRIM_TICK_MS$1);
 		const poisoned = (entity._healthState & StatusState_default.HealthState.POISON) !== 0;
 		const done = frame > STROBE.last && (poisoned || casterStrobeShade(frame) >= 1);
 		setShade(done ? 1 : casterStrobeShade(frame));
@@ -266248,7 +266844,7 @@ var init_CastCone = __esmMin((() => {
 			this.startTick = startTick || 0;
 			this.pulse = !!options.pulse;
 			this.frames = coneFrames(castTime, this.pulse ? 100 : 120);
-			this.endTick = this.startTick + this.frames * PRIM_TICK_MS;
+			this.endTick = this.startTick + this.frames * PRIM_TICK_MS$1;
 			this.variant = VARIANTS[options.variant] || VARIANTS[0];
 			this.ground = !!options.ground;
 			this.cone = new Float32Array(CONE_VERTICES * 5);
@@ -266301,7 +266897,7 @@ var init_CastCone = __esmMin((() => {
 				this.needCleanUp = true;
 				return;
 			}
-			const t = Math.min(this.frames, Math.floor((tick - this.startTick) / PRIM_TICK_MS) + 1);
+			const t = Math.min(this.frames, Math.floor((tick - this.startTick) / PRIM_TICK_MS$1) + 1);
 			const self = this;
 			SpriteRenderer.runWithDepth(true, false, false, function() {
 				const texture = _textures$5.get(bubbleName(bubbleFrame(t)));
@@ -266596,7 +267192,7 @@ var init_CastCircle = __esmMin((() => {
 			this.position = position;
 			this.startTick = startTick || 0;
 			this.frames = circleFrames(castTime);
-			this.endTick = this.startTick + this.frames * PRIM_TICK_MS;
+			this.endTick = this.startTick + this.frames * PRIM_TICK_MS$1;
 			this.texture = texture;
 			this.vertices = new Float32Array(CIRCLE_VERTICES * 5);
 			this.tinted = mode in TINT_MODES;
@@ -266629,7 +267225,7 @@ var init_CastCircle = __esmMin((() => {
 			}
 			const texture = _textures$4.get(this.texture);
 			if (!texture) return;
-			const t = Math.min(this.frames, Math.floor((tick - this.startTick) / PRIM_TICK_MS) + 1);
+			const t = Math.min(this.frames, Math.floor((tick - this.startTick) / PRIM_TICK_MS$1) + 1);
 			const starts = buildCircle(this.vertices, t, this.position, this.tinted);
 			const attribute = _program$7.attribute;
 			const self = this;
@@ -267128,7 +267724,7 @@ var init_CastRing = __esmMin((() => {
 			this.position = position;
 			this.startTick = startTick || 0;
 			this.frames = ringFrames(castTime);
-			this.endTick = this.startTick + this.frames * PRIM_TICK_MS;
+			this.endTick = this.startTick + this.frames * PRIM_TICK_MS$1;
 			this.texture = texture;
 			this.ticks = 0;
 			this.rings = SIZES.map((size, i) => ({
@@ -267156,7 +267752,7 @@ var init_CastRing = __esmMin((() => {
 				this.needCleanUp = true;
 				return;
 			}
-			const t = Math.min(this.frames, Math.floor((tick - this.startTick) / PRIM_TICK_MS) + 1);
+			const t = Math.min(this.frames, Math.floor((tick - this.startTick) / PRIM_TICK_MS$1) + 1);
 			while (this.ticks < t) {
 				for (const ring of this.rings) stepRing(ring.sim);
 				this.ticks++;
@@ -267358,7 +267954,7 @@ function primEffect(file, life, at) {
 		sharedTexture: true,
 		alphaMax: 1,
 		attachedEntity: true,
-		duration: life * PRIM_TICK_MS,
+		duration: life * PRIM_TICK_MS$1,
 		zIndex: 10,
 		track(age) {
 			const p = at(age);
@@ -267404,7 +268000,7 @@ var init_EndureEffect = __esmMin((() => {
 					Inst: {
 						effectID: 11,
 						duplicateID: i + 1,
-						startTick: Params.Inst.startTick + streak.spawn * PRIM_TICK_MS
+						startTick: Params.Inst.startTick + streak.spawn * PRIM_TICK_MS$1
 					},
 					Init: Params.Init
 				});
@@ -267803,7 +268399,7 @@ var init_BoltRain = __esmMin((() => {
 			this.sparks = onSpark ? planSparks(this.bolts, random) : [];
 			this.nextSpark = 0;
 			this.onSpark = onSpark;
-			this.endTick = this.startTick + BOLT.effectLife * PRIM_TICK_MS;
+			this.endTick = this.startTick + BOLT.effectLife * PRIM_TICK_MS$1;
 			this.boltVertices = /* @__PURE__ */ new Float32Array(60);
 			this.ringVertices = new Float32Array(RING_VERTICES * 5);
 			this.color = new Float32Array([
@@ -267842,11 +268438,11 @@ var init_BoltRain = __esmMin((() => {
 				this.needCleanUp = true;
 				return;
 			}
-			const frame = Math.min(BOLT.effectLife, Math.floor((tick - this.startTick) / PRIM_TICK_MS));
+			const frame = Math.min(BOLT.effectLife, Math.floor((tick - this.startTick) / PRIM_TICK_MS$1));
 			const self = this;
 			while (this.nextSpark < this.sparks.length && this.sparks[this.nextSpark].tick <= frame) {
 				const spark = this.sparks[this.nextSpark++];
-				this.onSpark(spark, this.startTick + spark.tick * PRIM_TICK_MS);
+				this.onSpark(spark, this.startTick + spark.tick * PRIM_TICK_MS$1);
 			}
 			SpriteRenderer.runWithDepth(true, false, false, function() {
 				gl.bindBuffer(gl.ARRAY_BUFFER, self.buffer);
@@ -268113,7 +268709,7 @@ var init_IceSpikes = __esmMin((() => {
 			this.position = position;
 			this.startTick = startTick || 0;
 			this.spikes = spikes;
-			this.endTick = this.startTick + life * PRIM_TICK_MS;
+			this.endTick = this.startTick + life * PRIM_TICK_MS$1;
 			this.vertices = /* @__PURE__ */ new Float32Array(60);
 			this.color = new Float32Array([
 				1,
@@ -268153,7 +268749,7 @@ var init_IceSpikes = __esmMin((() => {
 				return;
 			}
 			if (!_texture$2) return;
-			const frame = Math.floor((tick - this.startTick) / PRIM_TICK_MS);
+			const frame = Math.floor((tick - this.startTick) / PRIM_TICK_MS$1);
 			const attribute = _program$4.attribute;
 			const self = this;
 			SpriteRenderer.runWithDepth(true, false, false, function() {
@@ -268311,7 +268907,7 @@ function soulTrailEffect(soul, dir, distance, i, rise = 0) {
 		spriteName: "particle1",
 		alphaMax: 1,
 		attachedEntity: false,
-		duration: SOUL.life * PRIM_TICK_MS,
+		duration: SOUL.life * PRIM_TICK_MS$1,
 		zIndex: 1,
 		wav: i === 0 ? "effect/ef_soulstrike" : void 0,
 		track(age) {
@@ -268381,7 +268977,7 @@ var init_SoulStrikeEffect = __esmMin((() => {
 					Inst: {
 						effectID: 15,
 						duplicateID: s * SOUL.trail + i,
-						startTick: Params.Inst.startTick + soul.spawn * PRIM_TICK_MS
+						startTick: Params.Inst.startTick + soul.spawn * PRIM_TICK_MS$1
 					},
 					Init: Params.Init
 				});
@@ -268535,7 +269131,7 @@ var init_CastFunnel = __esmMin((() => {
 			this.position = position;
 			this.startTick = startTick || 0;
 			this.frames = Math.max(1, Math.floor(frames));
-			this.endTick = this.startTick + this.frames * PRIM_TICK_MS;
+			this.endTick = this.startTick + this.frames * PRIM_TICK_MS$1;
 			this.texture = texture;
 			this.vertices = /* @__PURE__ */ new Float32Array(2400);
 			this.color = new Float32Array([
@@ -268565,7 +269161,7 @@ var init_CastFunnel = __esmMin((() => {
 			}
 			const texture = _textures$1.get(this.texture);
 			if (!texture) return;
-			const t = Math.min(this.frames, Math.floor((tick - this.startTick) / PRIM_TICK_MS) + 1);
+			const t = Math.min(this.frames, Math.floor((tick - this.startTick) / PRIM_TICK_MS$1) + 1);
 			const alpha = funnelAlpha(t);
 			if (alpha <= 0) return;
 			const count = buildFunnel(this.vertices, t, this.position);
@@ -268643,7 +269239,7 @@ function colorAt(schedule, age) {
 function recoverColor(entity, color) {
 	if (!entity.animations || !entity._flashColor) return;
 	entity.animations.add((tick) => {
-		const steps = Math.floor(tick / PRIM_TICK_MS);
+		const steps = Math.floor(tick / PRIM_TICK_MS$1);
 		let done = true;
 		for (let i = 0; i < 3; i++) {
 			const c = Math.min(255, color[i] + 8 * steps);
@@ -268767,7 +269363,7 @@ var init_CasterMarks = __esmMin((() => {
 				return;
 			}
 			if (tick < this.startTick) return;
-			const age = Math.floor((tick - this.startTick) / PRIM_TICK_MS);
+			const age = Math.floor((tick - this.startTick) / PRIM_TICK_MS$1);
 			if (age >= this.frames) {
 				this.needCleanUp = true;
 				return;
@@ -268996,7 +269592,7 @@ var init_RotateLine = __esmMin((() => {
 			this.position = position;
 			this.startTick = startTick || 0;
 			this.frames = rotateLineFrames(castTime);
-			this.endTick = this.startTick + this.frames * PRIM_TICK_MS;
+			this.endTick = this.startTick + this.frames * PRIM_TICK_MS$1;
 			this.look = LOOKS[effectId] || LOOKS[986];
 			this.lines = createLines(effectId);
 			this.age = 0;
@@ -269093,7 +269689,7 @@ var init_RotateLine = __esmMin((() => {
 				this.needCleanUp = true;
 				return;
 			}
-			const t = Math.min(this.frames, Math.floor((tick - this.startTick) / PRIM_TICK_MS) + 1);
+			const t = Math.min(this.frames, Math.floor((tick - this.startTick) / PRIM_TICK_MS$1) + 1);
 			while (this.age < t) {
 				stepLines(this.lines, this.age);
 				this.age++;
@@ -368599,6 +369195,25 @@ var init_Client = __esmMin((() => {
 				args: args || null
 			}, cacheResponseFor(filename, onFileGetted));
 			return MemoryManager.get(filename, onload, onerror);
+		}
+		/**
+		* Get raw file bytes from Game Data files in a separate cache namespace so
+		* raw buffers never collide with Client.loadFile's processed asset entries.
+		*
+		* @param {string} filename
+		* @param {function} onload
+		* @param {function} onerror
+		* @param {object} [args]
+		*/
+		static getRawFile(filename, onload, onerror, args) {
+			const cacheKey = "raw:" + filename;
+			if (!MemoryManager.exist(cacheKey)) Thread.send("GET_FILE", {
+				filename,
+				args: args || null
+			}, (data, error) => {
+				MemoryManager.set(cacheKey, data, error);
+			});
+			return MemoryManager.get(cacheKey, onload, onerror);
 		}
 		/**
 		* Get files from Game Data files
