@@ -22,7 +22,8 @@ export default function (name, spec) {
 		}
 	});
 
-	class FlatColorTile {
+	// Anonymous class so EffectManager keys each spec by _uid rather than a shared constructor.name
+	const Tile = class {
 		constructor(pos, startTick) {
 			this.position = pos;
 		}
@@ -60,7 +61,7 @@ export default function (name, spec) {
 				]),
 				gl.STATIC_DRAW
 			);
-			FlatColorTile.ready = true;
+			Tile.ready = true;
 		}
 
 		static free(gl) {
@@ -71,6 +72,7 @@ export default function (name, spec) {
 
 			if (_buffer) {
 				gl.deleteBuffer(_buffer);
+				_buffer = null;
 			}
 
 			this.ready = false;
@@ -81,6 +83,9 @@ export default function (name, spec) {
 			const attribute = _program.attribute;
 
 			gl.useProgram(_program);
+
+			gl.enable(gl.BLEND);
+			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
@@ -95,11 +100,11 @@ export default function (name, spec) {
 		static afterRender(gl) {
 			gl.disableVertexAttribArray(_program.attribute.aPosition);
 		}
-	}
+	};
 
-	FlatColorTile._uid = name;
-	FlatColorTile.renderBeforeEntities = true;
-	_cache[name] = FlatColorTile;
+	Tile._uid = 'FlatColorTile_' + name;
+	Tile.renderBeforeEntities = true;
+	_cache[name] = Tile;
 
-	return FlatColorTile;
+	return Tile;
 }
