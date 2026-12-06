@@ -98,6 +98,26 @@ class Client {
 	}
 
 	/**
+	 * Get raw file bytes from Game Data files in a separate cache namespace so
+	 * raw buffers never collide with Client.loadFile's processed asset entries.
+	 *
+	 * @param {string} filename
+	 * @param {function} onload
+	 * @param {function} onerror
+	 * @param {object} [args]
+	 */
+	static getRawFile(filename, onload, onerror, args) {
+		const cacheKey = 'raw:' + filename;
+		if (!Memory.exist(cacheKey)) {
+			Thread.send('GET_FILE', { filename, args: args || null }, (data, error) => {
+				Memory.set(cacheKey, data, error);
+			});
+		}
+
+		return Memory.get(cacheKey, onload, onerror);
+	}
+
+	/**
 	 * Get files from Game Data files
 	 *
 	 * @param {string[]} filenames

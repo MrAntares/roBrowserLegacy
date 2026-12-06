@@ -63,7 +63,7 @@ function loadSharedTexture(gl, filename, onReady) {
 		waiters.forEach(cb => cb(null));
 	};
 
-	Client.getFile(
+	Client.getRawFile(
 		filename,
 		buffer => {
 			if (!buffer || !_program) {
