@@ -29,6 +29,19 @@ const _batches = new Map();
 
 const INITIAL_BATCH_FLOATS = 49 * 6 * VERTEX_STRIDE; // 1 full 7x7 song
 
+function toTextureSource(filename, buffer) {
+	if (typeof buffer === 'string') {
+		return buffer;
+	}
+	const extMatch = filename.match(/\.([^.]+)$/);
+	const ext = extMatch ? extMatch[1].toLowerCase() : '';
+	if (ext === 'tga') {
+		return buffer;
+	}
+	// Create a fresh object URL per decode because Texture.load revokes blob URLs after decoding.
+	return URL.createObjectURL(new Blob([buffer], { type: 'image/' + ext }));
+}
+
 function loadSharedTexture(gl, filename, onReady) {
 	if (_textureCache.has(filename)) {
 		onReady(_textureCache.get(filename));
@@ -43,24 +56,42 @@ function loadSharedTexture(gl, filename, onReady) {
 	const waiters = [onReady];
 	_pendingTextures.set(filename, waiters);
 
-	Client.loadFile(
+	const failPending = () => {
+		if (_pendingTextures.get(filename) === waiters) {
+			_pendingTextures.delete(filename);
+		}
+		waiters.forEach(cb => cb(null));
+	};
+
+	Client.getFile(
 		filename,
 		buffer => {
-			WebGL.texture(gl, buffer, texture => {
-				if (!_program) {
-					gl.deleteTexture(texture);
-					_pendingTextures.delete(filename);
-					return;
-				}
-				_textureCache.set(filename, texture);
-				_pendingTextures.delete(filename);
-				waiters.forEach(cb => cb(texture));
-			});
+			if (!buffer || !_program) {
+				failPending();
+				return;
+			}
+			const source = toTextureSource(filename, buffer);
+			WebGL.loadTexture(
+				gl,
+				source,
+				texture => {
+					if (!_program) {
+						if (!gl.isContextLost || !gl.isContextLost()) {
+							gl.deleteTexture(texture);
+						}
+						failPending();
+						return;
+					}
+					_textureCache.set(filename, texture);
+					if (_pendingTextures.get(filename) === waiters) {
+						_pendingTextures.delete(filename);
+					}
+					waiters.forEach(cb => cb(texture));
+				},
+				failPending
+			);
 		},
-		() => {
-			_pendingTextures.delete(filename);
-			waiters.forEach(cb => cb(null));
-		}
+		failPending
 	);
 }
 
