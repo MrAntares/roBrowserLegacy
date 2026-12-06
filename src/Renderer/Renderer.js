@@ -25,6 +25,7 @@ import PostProcess from 'Renderer/Effects/PostProcess.js';
 import MemoryManager from 'Core/MemoryManager.js';
 import PerfProbe from 'Core/PerfProbe.js';
 import Thread from 'Core/Thread.js';
+import Client from 'Core/Client.js';
 import SpriteBatch from 'Renderer/SpriteBatch.js';
 import EffectManager from 'Renderer/EffectManager.js';
 import EntityComposer from 'Renderer/Entity/EntityComposer.js';
@@ -253,6 +254,9 @@ class Renderer {
 
 		// Trigger resize to reset viewport and framebuffers
 		this.resize();
+
+		// Resume GPU texture uploads deferred while context was lost
+		Client.resumePendingGpuUploads();
 
 		// Resume Render Loop
 		this.render();
