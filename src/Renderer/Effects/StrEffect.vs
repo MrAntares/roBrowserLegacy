@@ -2,18 +2,17 @@
 precision highp float;
 
 in vec2 aPosition;
+in vec4 aCornerX;
+in vec4 aCornerY;
+in vec4 aSpriteColor;
+in vec4 aPosBase;
+in vec4 aOffsetAngle;
 
 out vec2 vTextureCoord;
+out vec4 vSpriteColor;
 
 uniform mat4 uModelViewMat;
 uniform mat4 uProjectionMat;
-
-uniform float uSpriteAngle;
-uniform vec4 uCornerX;
-uniform vec4 uCornerY;
-uniform vec3 uSpritePosition;
-uniform vec2 uSpriteOffset;
-uniform float uVerticalBase;
 
 const float pixelRatio = 1.0 / 35.0;
 
@@ -40,15 +39,16 @@ mat4 Project( mat4 mat, vec3 pos) {
 
 void main(void) {
 	vTextureCoord = aPosition;
+	vSpriteColor = aSpriteColor;
 
 	int corner = int(aPosition.x + aPosition.y * 2.0);
-	float r = radians(-uSpriteAngle);
-	vec2 p = vec2(uCornerX[corner] * pixelRatio, -uCornerY[corner] * pixelRatio);
+	float r = radians(-aOffsetAngle.z);
+	vec2 p = vec2(aCornerX[corner] * pixelRatio, -aCornerY[corner] * pixelRatio);
 	vec4 position = vec4(p.x * cos(r) - p.y * sin(r), p.x * sin(r) + p.y * cos(r), 0.0, 1.0);
-	position.x   += uSpriteOffset.x * pixelRatio;
-	position.y   -= uSpriteOffset.y * pixelRatio + uVerticalBase;
+	position.x   += aOffsetAngle.x * pixelRatio;
+	position.y   -= aOffsetAngle.y * pixelRatio + aPosBase.w;
 
 	// Project to camera plane
-	gl_Position    = uProjectionMat * Project(uModelViewMat, uSpritePosition) * position;
+	gl_Position    = uProjectionMat * Project(uModelViewMat, aPosBase.xyz) * position;
 	gl_Position.z -= 0.1;
 }

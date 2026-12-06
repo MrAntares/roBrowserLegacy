@@ -24,6 +24,8 @@ import Session from 'Engine/SessionStorage.js';
 import PostProcess from 'Renderer/Effects/PostProcess.js';
 import MemoryManager from 'Core/MemoryManager.js';
 import PerfProbe from 'Core/PerfProbe.js';
+import Thread from 'Core/Thread.js';
+import Client from 'Core/Client.js';
 import SpriteBatch from 'Renderer/SpriteBatch.js';
 import EffectManager from 'Renderer/EffectManager.js';
 import EntityComposer from 'Renderer/Entity/EntityComposer.js';
@@ -253,6 +255,9 @@ class Renderer {
 		// Trigger resize to reset viewport and framebuffers
 		this.resize();
 
+		// Resume GPU texture uploads deferred while context was lost
+		Client.resumePendingGpuUploads();
+
 		// Resume Render Loop
 		this.render();
 	}
@@ -408,6 +413,9 @@ class Renderer {
 		// Execute events
 		Events.process(this.tick);
 
+		// Drain queued worker asset callbacks within a per-frame budget
+		Thread.process(4);
+
 		// Execute render callbacks
 		let i, count;
 		for (i = 0, count = this.renderCallbacks.length; i < count; ++i) {
@@ -453,6 +461,7 @@ class Renderer {
 
 		if (!this.rendering) {
 			this.rendering = true;
+			Thread.setBudgeted(true);
 
 			// Cancel any previous interval/animation to be safe
 			try {
@@ -484,6 +493,7 @@ class Renderer {
 		if (!arguments.length) {
 			this.renderCallbacks.length = 0;
 			this.rendering = false; // Ensure rendering flag is cleared
+			Thread.setBudgeted(false);
 			try {
 				_cancelAnimationFrame(this.updateId);
 			} catch (e) {

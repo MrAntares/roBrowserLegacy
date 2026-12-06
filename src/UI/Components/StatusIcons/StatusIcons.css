@@ -10,6 +10,18 @@
 
 #StatusIcons .state {
 	position: absolute;
+	width: 32px;
+	height: 32px;
+}
+
+#StatusIcons .state .pie {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 32px;
+	height: 32px;
+	pointer-events: none;
+	contain: strict;
 }
 
 #StatusIcons .state .description {

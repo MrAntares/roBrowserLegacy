@@ -28,6 +28,7 @@ import BezierArcThrowStrEffect from 'Renderer/Effects/BezierArcThrow.js';
 import RsmEffect from 'Renderer/Effects/RsmEffect.js';
 import TwoDEffect from 'Renderer/Effects/TwoDEffect.js';
 import ThreeDEffect from 'Renderer/Effects/ThreeDEffect.js';
+import Level99Bubble from 'Renderer/Effects/Level99Bubble.js';
 import Entity from 'Renderer/Entity/Entity.js';
 import EntityManager from 'Renderer/EntityManager.js';
 import { screenAngle, screenSector, screenSide } from 'Renderer/Effects/ScreenDirection.js';
@@ -52,7 +53,35 @@ let _gl;
  * @type {object} effect listing
  */
 const _list = {};
+let _keys = [];
+let _keysDirty = true;
+const _center = new Float32Array(3);
 const _initializedCtors = new Set();
+
+function prewarm(gl) {
+	if (!gl || (gl.isContextLost && gl.isContextLost())) {
+		return;
+	}
+	const ctors = [
+		StrEffect,
+		TwoDEffect,
+		ThreeDEffect,
+		Cylinder,
+		EffectPrim,
+		Level99Bubble,
+		RsmEffect,
+		QuadHorn,
+		Trail
+	];
+	for (let i = 0; i < ctors.length; ++i) {
+		const ctor = ctors[i];
+		if (!ctor.ready && typeof ctor.init === 'function') {
+			ctor.init(gl);
+			ctor.needInit = false;
+			_initializedCtors.add(ctor);
+		}
+	}
+}
 
 /**
  * @type {number} used to differenciate constructors
@@ -356,6 +385,7 @@ function clean(name, AID, effectID) {
 		//	effect.free(_gl);
 		//}
 		delete _list[name];
+		_keysDirty = true;
 	}
 }
 
@@ -398,6 +428,7 @@ class EffectManager {
 	 */
 	static init(gl) {
 		_gl = gl;
+		prewarm(gl);
 
 		if (Configs.get('development')) {
 			Commands.add(
@@ -427,8 +458,9 @@ class EffectManager {
 
 		if (!(name in _list)) {
 			_list[name] = [];
+			_keysDirty = true;
 
-			if (effect.constructor.init) {
+			if (effect.constructor.init && !effect.constructor.ready) {
 				effect.constructor.needInit = true;
 			}
 
@@ -481,6 +513,7 @@ class EffectManager {
 			}
 
 			delete _list[key];
+			_keysDirty = true;
 		});
 
 		Array.from(_initializedCtors).forEach(ctor => {
@@ -489,6 +522,7 @@ class EffectManager {
 		_initializedCtors.clear();
 
 		EffectTextureCache.clear(gl);
+		prewarm(gl);
 	}
 
 	/**
@@ -507,6 +541,7 @@ class EffectManager {
 			const list = _list[key];
 			if (!list.length) {
 				delete _list[key];
+				_keysDirty = true;
 				return;
 			}
 
@@ -533,6 +568,7 @@ class EffectManager {
 		_initializedCtors.clear();
 
 		EffectTextureCache.clear(gl);
+		prewarm(gl);
 	}
 
 	/**
@@ -548,15 +584,23 @@ class EffectManager {
 	 * @param {boolean} render before entities ?
 	 */
 	static render(gl, modelView, projection, fog, tick, renderBeforeEntities) {
-		const keys = Object.keys(_list);
+		if (_keysDirty) {
+			_keys = Object.keys(_list);
+			_keysDirty = false;
+		}
+		const keys = _keys;
 		const count = keys.length;
 		let i, j, size, list, constructor;
 
 		// Calculate culling bounds
 		// Simple distance check from player
-		let center = [0, 0, 0];
+		let center = _center;
 		if (Session.Entity && Session.Entity.position) {
 			center = Session.Entity.position;
+		} else {
+			_center[0] = 0;
+			_center[1] = 0;
+			_center[2] = 0;
 		}
 		const area_size = GraphicsSettings.performanceMode ? GraphicsSettings.viewArea : 20;
 		const cullDistanceSq = area_size * area_size;
@@ -566,6 +610,7 @@ class EffectManager {
 
 			if (!list.length) {
 				delete _list[keys[i]];
+				_keysDirty = true;
 				continue;
 			}
 
@@ -658,6 +703,7 @@ class EffectManager {
 
 				if (size === 0) {
 					delete _list[keys[i]];
+					_keysDirty = true;
 				}
 			}
 		}
@@ -1578,6 +1624,7 @@ class EffectManager {
 			}
 			if (!list.length) {
 				delete _list[name];
+				_keysDirty = true;
 			}
 		});
 	}

@@ -22,6 +22,16 @@ import GraphicsSettings from 'Preferences/Graphics.js';
 // Raw tables are tied to a client archive, even when their paths are identical.
 const DB_FILE_PATTERN = /\.(?:lua|lub|txt|csv|xml|bson|otf)$/i;
 let dbFileGeneration = 0;
+const _pendingGpuUploads = [];
+
+async function getActiveGLContext() {
+	const Renderer = (await import('Renderer/Renderer.js')).default;
+	const gl = Renderer.getContext();
+	if (Renderer.contextLost || !gl || (gl.isContextLost && gl.isContextLost())) {
+		return null;
+	}
+	return gl;
+}
 
 function cacheResponseFor(filename, callback) {
 	const generation = dbFileGeneration;
@@ -137,6 +147,20 @@ class Client {
 		dbFileGeneration++;
 		for (const filename of Memory.search(DB_FILE_PATTERN)) {
 			Memory.remove(null, filename);
+		}
+	}
+
+	/**
+	 * Resume GPU texture uploads that were deferred while WebGL context was lost.
+	 */
+	static resumePendingGpuUploads() {
+		if (!_pendingGpuUploads.length) {
+			return;
+		}
+		const pending = _pendingGpuUploads.splice(0);
+		for (let i = 0; i < pending.length; i++) {
+			const item = pending[i];
+			onFileLoaded(item.data, item.error, item.input);
 		}
 	}
 
@@ -309,7 +333,11 @@ async function onFileLoaded(data, error, input) {
 
 			// Load str textures
 			case 'str':
-				gl = (await import('Renderer/Renderer.js')).default.getContext();
+				gl = await getActiveGLContext();
+				if (!gl) {
+					_pendingGpuUploads.push({ data, error, input });
+					return;
+				}
 				layers = data.layers;
 
 				for (i = 0; i < data.layernum; ++i) {
@@ -330,7 +358,11 @@ async function onFileLoaded(data, error, input) {
 				return;
 
 			case 'spr':
-				gl = (await import('Renderer/Renderer.js')).default.getContext();
+				gl = await getActiveGLContext();
+				if (!gl) {
+					_pendingGpuUploads.push({ data, error, input });
+					return;
+				}
 				frames = data.frames;
 				count = frames.length;
 
@@ -377,7 +409,11 @@ async function onFileLoaded(data, error, input) {
 			// Build palette
 			case 'pal': {
 				const enableMipmap = Configs.get('enableMipmap');
-				gl = (await import('Renderer/Renderer.js')).default.getContext();
+				gl = await getActiveGLContext();
+				if (!gl) {
+					_pendingGpuUploads.push({ data, error, input });
+					return;
+				}
 				texture = gl.createTexture();
 				palette = new Uint8Array(data);
 

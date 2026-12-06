@@ -81,6 +81,27 @@ const _msgNames = {
  * @var {Damage[]} List of damages
  */
 const _list = [];
+const _pool = [];
+const MAX_POOL = 256;
+
+function acquireDamage() {
+	return _pool.length > 0 ? _pool.pop() : new Damage();
+}
+
+function releaseDamage(obj) {
+	obj.entity = null;
+	obj.texture = null;
+	obj.soundFile = null;
+	obj.hasOffset = false;
+	obj.isDisposable = false;
+	if (_pool.length < MAX_POOL) {
+		_pool.push(obj);
+	}
+}
+
+function renderDamageSprite() {
+	SpriteRenderer.render();
+}
 
 /**
  * @var {object} frame descriptor for the RGBA damage textures (no palette)
@@ -105,6 +126,10 @@ class Damage {
 		this.texture = null;
 		this.width = 0;
 		this.height = 0;
+		this.offset = new Float32Array(2);
+		this.hasOffset = false;
+		this.soundFile = null;
+		this.isDisposable = false;
 	}
 
 	/**
@@ -333,14 +358,19 @@ class Damage {
 		let height = 0;
 		const gl = Renderer.gl;
 
-		const obj = new Damage();
+		const obj = acquireDamage();
 
 		obj.type = type || (damage ? Damage.TYPE.DAMAGE : Damage.TYPE.MISS);
 		if (entity.objecttype === entity.constructor.TYPE_PC) {
 			obj.type |= Damage.TYPE.ENEMY;
 		}
 
-		obj.color = [1.0, 1.0, 1.0, 1.0]; // for sprite renderer
+		obj.color[0] = 1.0;
+		obj.color[1] = 1.0;
+		obj.color[2] = 1.0;
+		obj.color[3] = 1.0;
+		obj.hasOffset = false;
+		obj.soundFile = null;
 		obj.delay = 1500;
 		obj.startTick = tick;
 		obj.entity = entity;
@@ -373,16 +403,22 @@ class Damage {
 			obj.color[2] = 0.15;
 
 			// Add CRIT background
-			const bgObj = new Damage();
+			const bgObj = acquireDamage();
 			bgObj.type = Damage.TYPE.CRIT;
-			bgObj.color = [0.66, 0.66, 0.66, 1.0];
+			bgObj.color[0] = 0.66;
+			bgObj.color[1] = 0.66;
+			bgObj.color[2] = 0.66;
+			bgObj.color[3] = 1.0;
 			bgObj.delay = 1500;
 			bgObj.startTick = tick;
 			bgObj.entity = entity;
 			bgObj.texture = msgData.critbg.texture;
 			bgObj.width = msgData.critbg.canvas.width * 0.6;
 			bgObj.height = msgData.critbg.canvas.height * 0.6;
-			bgObj.offset = [0.0, -6.0];
+			bgObj.offset[0] = 0.0;
+			bgObj.offset[1] = -6.0;
+			bgObj.hasOffset = true;
+			bgObj.soundFile = null;
 			bgObj.isDisposable = false;
 			_list.push(bgObj);
 
@@ -401,16 +437,22 @@ class Damage {
 			obj.color[2] = 1.0;
 
 			// Add Blue CRIT background
-			const bgObj = new Damage();
+			const bgObj = acquireDamage();
 			bgObj.type = obj.type;
-			bgObj.color = [0.66, 0.66, 0.66, 1.0];
+			bgObj.color[0] = 0.66;
+			bgObj.color[1] = 0.66;
+			bgObj.color[2] = 0.66;
+			bgObj.color[3] = 1.0;
 			bgObj.delay = 1500;
 			bgObj.startTick = tick;
 			bgObj.entity = entity;
 			bgObj.texture = msgBlueData.critbg.texture;
 			bgObj.width = msgBlueData.critbg.canvas.width * 0.6;
 			bgObj.height = msgBlueData.critbg.canvas.height * 0.6;
-			bgObj.offset = [0.0, -6.0];
+			bgObj.offset[0] = 0.0;
+			bgObj.offset[1] = -6.0;
+			bgObj.hasOffset = true;
+			bgObj.soundFile = null;
 			bgObj.isDisposable = false;
 			_list.push(bgObj);
 		} else {
@@ -428,6 +470,8 @@ class Damage {
 				obj.height = msgData.miss.canvas.height;
 				obj.isDisposable = false;
 				_list.push(obj);
+			} else {
+				releaseDamage(obj);
 			}
 			return;
 		}
@@ -554,6 +598,7 @@ class Damage {
 				if (damage.isDisposable) {
 					gl.deleteTexture(damage.texture);
 				}
+				releaseDamage(damage);
 				_list.splice(i, 1);
 				count--;
 				i--;
@@ -659,7 +704,7 @@ class Damage {
 
 			damage.color[3] = 1.0 - perc;
 
-			if (damage.offset) {
+			if (damage.hasOffset) {
 				SpriteRenderer.offset[0] = damage.offset[0];
 				SpriteRenderer.offset[1] = damage.offset[1];
 			} else {
@@ -671,9 +716,7 @@ class Damage {
 
 			SpriteRenderer.color.set(damage.color);
 			SpriteRenderer.image.texture = damage.texture;
-			SpriteRenderer.runWithDepth(false, false, true, () => {
-				SpriteRenderer.render();
-			});
+			SpriteRenderer.runWithDepth(false, false, true, renderDamageSprite);
 		}
 
 		// Restore GL state

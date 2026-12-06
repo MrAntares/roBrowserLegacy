@@ -16,6 +16,14 @@
 const _memory = {};
 
 /**
+ * Deferred asset-callback FIFO queue (drained within a per-frame budget)
+ */
+const _queue = [];
+let _queueHead = 0;
+let _budgeted = false;
+let _fallbackTimer = 0;
+
+/**
  * List of hook callback
  * @var List
  */
@@ -36,7 +44,70 @@ let _origin = [];
  */
 let _source = null;
 
+function scheduleFallback() {
+	if (_fallbackTimer) {
+		return;
+	}
+	_fallbackTimer = setTimeout(() => {
+		_fallbackTimer = 0;
+		Thread.process(4);
+	}, 50);
+}
+
 class Thread {
+	/**
+	 * Enable or disable per-frame budgeted draining of asset-loading callbacks.
+	 *
+	 * @param {boolean} enabled
+	 */
+	static setBudgeted = enabled => {
+		_budgeted = !!enabled;
+		if (!_budgeted && _queueHead < _queue.length) {
+			Thread.process(Infinity);
+		}
+	};
+
+	/**
+	 * Drain queued asset-loading callbacks up to `budgetMs` (always processes at
+	 * least one item when the queue is non-empty).
+	 *
+	 * @param {number} [budgetMs=4]
+	 */
+	static process = (budgetMs = 4) => {
+		if (_queueHead >= _queue.length) {
+			return;
+		}
+		if (_fallbackTimer) {
+			clearTimeout(_fallbackTimer);
+			_fallbackTimer = 0;
+		}
+
+		const start = performance.now();
+
+		while (_queueHead < _queue.length) {
+			const item = _queue[_queueHead++];
+			try {
+				item.fn.apply(null, item.args);
+			} catch (error) {
+				console.error('[Thread] Asset callback failed', error);
+			}
+			if (performance.now() - start >= budgetMs) {
+				break;
+			}
+		}
+
+		if (_queueHead >= _queue.length) {
+			_queue.length = 0;
+			_queueHead = 0;
+		} else {
+			if (_queueHead > 64) {
+				_queue.splice(0, _queueHead);
+				_queueHead = 0;
+			}
+			scheduleFallback();
+		}
+	};
+
 	/**
 	 * Send data to thread
 	 *
@@ -50,7 +121,10 @@ class Thread {
 
 		if (callback) {
 			uid = ++_uid;
-			_memory[uid] = callback;
+			_memory[uid] = {
+				fn: callback,
+				defer: type === 'LOAD_FILE' || type === 'GET_FILE'
+			};
 		}
 
 		_source.postMessage({ type, data, uid }, _origin);
@@ -70,8 +144,15 @@ class Thread {
 
 		// Direct callback
 		if (uid in _memory) {
-			_memory[uid].apply(null, event.data.arguments);
+			const entry = _memory[uid];
 			delete _memory[uid];
+
+			if (_budgeted && entry.defer) {
+				_queue.push({ fn: entry.fn, args: event.data.arguments });
+				scheduleFallback();
+			} else {
+				entry.fn.apply(null, event.data.arguments);
+			}
 		}
 
 		// Hook Feature

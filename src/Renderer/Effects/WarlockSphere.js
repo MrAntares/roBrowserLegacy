@@ -24,6 +24,35 @@ let _program;
  */
 let _buffer;
 
+const INSTANCE_FLOATS = 10;
+const INSTANCE_STRIDE = INSTANCE_FLOATS * 4;
+let _instanceBuffer = null;
+let _instanceData = new Float32Array(256 * INSTANCE_FLOATS);
+let _batchCount = 0;
+const _texRotFlat = new Float32Array(5 * 16);
+const _posRotFlat = new Float32Array(5 * 16);
+
+function pushSphereQuad(pos, size, r, g, b, a, zIndex, rotIdx) {
+	const needed = (_batchCount + 1) * INSTANCE_FLOATS;
+	if (needed > _instanceData.length) {
+		const next = new Float32Array(_instanceData.length * 2);
+		next.set(_instanceData);
+		_instanceData = next;
+	}
+	let o = _batchCount * INSTANCE_FLOATS;
+	_instanceData[o++] = pos[0];
+	_instanceData[o++] = pos[1];
+	_instanceData[o++] = pos[2];
+	_instanceData[o++] = size;
+	_instanceData[o++] = r;
+	_instanceData[o++] = g;
+	_instanceData[o++] = b;
+	_instanceData[o++] = a;
+	_instanceData[o++] = zIndex;
+	_instanceData[o] = rotIdx;
+	_batchCount++;
+}
+
 /**
  * @var {mat4}
  */
@@ -74,6 +103,7 @@ class WarlockSphere {
 	static init(gl) {
 		_program = WebGL.createShaderProgram(gl, _vertexShader, _fragmentShader);
 		_buffer = gl.createBuffer();
+		_instanceBuffer = gl.createBuffer();
 
 		gl.bindBuffer(gl.ARRAY_BUFFER, _buffer);
 		gl.bufferData(
@@ -123,6 +153,12 @@ class WarlockSphere {
 
 		if (_buffer) {
 			gl.deleteBuffer(_buffer);
+			_buffer = null;
+		}
+
+		if (_instanceBuffer) {
+			gl.deleteBuffer(_instanceBuffer);
+			_instanceBuffer = null;
 		}
 
 		this.ready = false;
@@ -132,6 +168,7 @@ class WarlockSphere {
 		const uniform = _program.uniform;
 		const attribute = _program.attribute;
 		gl.useProgram(_program);
+		_batchCount = 0;
 
 		let _matrix, offset;
 		for (let i = 0, _len = _rotationMatrices.length; i < _len; i++) {
@@ -140,20 +177,24 @@ class WarlockSphere {
 			offset = (i * 2 * Math.PI) / _rotationMatrices.length;
 			const rotRad = offset - (tick / 64 / 180) * Math.PI;
 
-			//_matrix = _rotationMatrices[i].texMat;
-			//mat4.identity(_matrix);
-			const textureMatrix = mat4.create();
-			mat4.rotateX(_rotationMatrices[i].texMat, textureMatrix, vcRad);
+			mat4.identity(_textureMatrix);
+			mat4.rotateX(_rotationMatrices[i].texMat, _textureMatrix, vcRad);
 			mat4.rotateY(_rotationMatrices[i].texMat, _rotationMatrices[i].texMat, hcRad - rotRad);
 
 			_matrix = _rotationMatrices[i].posMat;
 			mat4.identity(_matrix);
 			mat4.rotateY(_matrix, _matrix, rotRad);
+
+			_texRotFlat.set(_rotationMatrices[i].texMat, i * 16);
+			_posRotFlat.set(_matrix, i * 16);
 		}
 
 		// Bind matrix
 		gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 		gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
+		gl.uniformMatrix4fv(uniform['uTextureRotMats[0]'], false, _texRotFlat);
+		gl.uniformMatrix4fv(uniform['uRotationMats[0]'], false, _posRotFlat);
+		gl.uniform1f(uniform.uCameraZoom, Camera.zoom);
 
 		// Texture
 		gl.activeTexture(gl.TEXTURE0);
@@ -168,73 +209,54 @@ class WarlockSphere {
 
 		gl.vertexAttribPointer(attribute.aPosition, 2, gl.FLOAT, false, 4 * 4, 0);
 		gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 4 * 4, 2 * 4);
+
+		gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer);
+		if (attribute.aPosSize !== undefined) {
+			gl.enableVertexAttribArray(attribute.aPosSize);
+			gl.vertexAttribPointer(attribute.aPosSize, 4, gl.FLOAT, false, INSTANCE_STRIDE, 0);
+			gl.vertexAttribDivisor(attribute.aPosSize, 1);
+		}
+		if (attribute.aColor !== undefined) {
+			gl.enableVertexAttribArray(attribute.aColor);
+			gl.vertexAttribPointer(attribute.aColor, 4, gl.FLOAT, false, INSTANCE_STRIDE, 16);
+			gl.vertexAttribDivisor(attribute.aColor, 1);
+		}
+		if (attribute.aExtra !== undefined) {
+			gl.enableVertexAttribArray(attribute.aExtra);
+			gl.vertexAttribPointer(attribute.aExtra, 2, gl.FLOAT, false, INSTANCE_STRIDE, 32);
+			gl.vertexAttribDivisor(attribute.aExtra, 1);
+		}
 	}
 
 	render(gl, tick) {
-		const uniform = _program.uniform;
+		const alpha = this.initialAlpha;
+		const pos = this.position;
 
-		gl.uniform3fv(uniform.uPosition, this.position);
+		for (let i = this.spheres.length; i > 0; i--) {
+			const rotIdx = i % _rotationMatrices.length;
 
-		gl.bindBuffer(gl.ARRAY_BUFFER, _buffer);
-
-		gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-
-		gl.uniform1f(uniform.uCameraZoom, Camera.zoom);
-
-		let _matrix;
-
-		SpriteRenderer.runWithDepth(false, true, false, () => {
-			for (let i = this.spheres.length; i > 0; i--) {
-				_matrix = _rotationMatrices[i % _rotationMatrices.length];
-
-				gl.uniformMatrix4fv(uniform.uTextureRotMat, false, _matrix.texMat);
-				gl.uniformMatrix4fv(uniform.uRotationMat, false, _matrix.posMat);
-
-				if (i > 10) {
-					if (this.isCoin) {
-						gl.uniform1f(uniform.uSize, 0.3);
-						gl.uniform4fv(uniform.uColor, [1.0, 0.9, 0.4, 0.2 * this.initialAlpha]);
-					} else {
-						gl.uniform1f(uniform.uSize, 0.55);
-						gl.uniform4fv(uniform.uColor, [0.0, 0.0, 1.0, 0.2 * this.initialAlpha]);
-					}
-
-					gl.uniform1f(uniform.uZIndex, 0.0);
-					gl.drawArrays(gl.TRIANGLES, 0, 6);
-				} else if (i > 5) {
-					if (this.isCoin) {
-						gl.uniform1f(uniform.uSize, 0.2);
-						gl.uniform4fv(uniform.uColor, [1.0, 0.9, 0.4, 0.4 * this.initialAlpha]);
-					} else {
-						gl.uniform1f(uniform.uSize, 0.35);
-						gl.uniform4fv(uniform.uColor, [0.0, 0.0, 1.0, 0.6 * this.initialAlpha]);
-					}
-
-					gl.uniform1f(uniform.uZIndex, 0.01);
-					gl.drawArrays(gl.TRIANGLES, 0, 6);
+			if (i > 10) {
+				if (this.isCoin) {
+					pushSphereQuad(pos, 0.3, 1.0, 0.9, 0.4, 0.2 * alpha, 0.0, rotIdx);
 				} else {
-					if (this.isCoin) {
-						gl.uniform1f(uniform.uSize, 0.1);
-						gl.uniform4fv(uniform.uColor, [1.0, 0.9, 0.4, 0.6 * this.initialAlpha]);
-					} else {
-						gl.uniform1f(uniform.uSize, 0.25);
-						gl.uniform4fv(uniform.uColor, [0.0, 0.0, 1.0, 1.0 * this.initialAlpha]);
-					}
-					gl.uniform1f(uniform.uZIndex, 0.02);
-					gl.drawArrays(gl.TRIANGLES, 0, 6);
-
-					if (this.isCoin) {
-						gl.uniform1f(uniform.uSize, 0.05);
-						gl.uniform4fv(uniform.uColor, [1.0, 1.0, 0.7, 1.0 * this.initialAlpha]);
-					} else {
-						gl.uniform1f(uniform.uSize, 0.15);
-						gl.uniform4fv(uniform.uColor, [0.8, 0.8, 1.0, 1.0 * this.initialAlpha]);
-					}
-					gl.uniform1f(uniform.uZIndex, 0.03);
-					gl.drawArrays(gl.TRIANGLES, 0, 6);
+					pushSphereQuad(pos, 0.55, 0.0, 0.0, 1.0, 0.2 * alpha, 0.0, rotIdx);
+				}
+			} else if (i > 5) {
+				if (this.isCoin) {
+					pushSphereQuad(pos, 0.2, 1.0, 0.9, 0.4, 0.4 * alpha, 0.01, rotIdx);
+				} else {
+					pushSphereQuad(pos, 0.35, 0.0, 0.0, 1.0, 0.6 * alpha, 0.01, rotIdx);
+				}
+			} else {
+				if (this.isCoin) {
+					pushSphereQuad(pos, 0.1, 1.0, 0.9, 0.4, 0.6 * alpha, 0.02, rotIdx);
+					pushSphereQuad(pos, 0.05, 1.0, 1.0, 0.7, 1.0 * alpha, 0.03, rotIdx);
+				} else {
+					pushSphereQuad(pos, 0.25, 0.0, 0.0, 1.0, 1.0 * alpha, 0.02, rotIdx);
+					pushSphereQuad(pos, 0.15, 0.8, 0.8, 1.0, 1.0 * alpha, 0.03, rotIdx);
 				}
 			}
-		});
+		}
 
 		if (this.initialAlpha < 1) {
 			this.initialAlpha = Math.min(this.initialAlpha + 0.005, 1);
@@ -242,9 +264,32 @@ class WarlockSphere {
 	}
 
 	static afterRender(gl) {
+		if (_batchCount > 0) {
+			gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer);
+			gl.bufferData(gl.ARRAY_BUFFER, _instanceData.subarray(0, _batchCount * INSTANCE_FLOATS), gl.DYNAMIC_DRAW);
+			gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+			SpriteRenderer.runWithDepth(false, true, false, () => {
+				gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, _batchCount);
+			});
+			_batchCount = 0;
+		}
+
+		const attribute = _program.attribute;
 		gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-		gl.disableVertexAttribArray(_program.attribute.aPosition);
-		gl.disableVertexAttribArray(_program.attribute.aTextureCoord);
+		gl.disableVertexAttribArray(attribute.aPosition);
+		gl.disableVertexAttribArray(attribute.aTextureCoord);
+		if (attribute.aPosSize !== undefined) {
+			gl.vertexAttribDivisor(attribute.aPosSize, 0);
+			gl.disableVertexAttribArray(attribute.aPosSize);
+		}
+		if (attribute.aColor !== undefined) {
+			gl.vertexAttribDivisor(attribute.aColor, 0);
+			gl.disableVertexAttribArray(attribute.aColor);
+		}
+		if (attribute.aExtra !== undefined) {
+			gl.vertexAttribDivisor(attribute.aExtra, 0);
+			gl.disableVertexAttribArray(attribute.aExtra);
+		}
 	}
 }
 

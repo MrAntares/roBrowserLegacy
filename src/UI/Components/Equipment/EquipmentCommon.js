@@ -335,14 +335,13 @@ export function createEquipment({
 				if (SwitchEquip.ui) {
 					const switchHost = SwitchEquip._host || SwitchEquip.ui;
 					switchUIopen = switchHost.style ? switchHost.style.display !== 'none' : false;
-					if (switchHost.style) switchHost.style.display = 'none';
+					SwitchEquip.setVisible(false);
 				}
 				const switchBtn = root.querySelector('.switch_equip');
 				if (switchBtn) switchBtn.style.display = 'none';
 			} else {
 				if (SwitchEquip.ui && switchUIopen) {
-					const switchHost = SwitchEquip._host || SwitchEquip.ui;
-					if (switchHost.style) switchHost.style.display = '';
+					SwitchEquip.setVisible(true);
 				}
 				const switchBtn = root.querySelector('.switch_equip');
 				if (switchBtn) switchBtn.style.display = '';
@@ -435,10 +434,7 @@ export function createEquipment({
 
 		if (switchEquip) {
 			SwitchEquip.append(switchappend);
-			if (SwitchEquip.ui) {
-				const switchHost = SwitchEquip._host || SwitchEquip.ui;
-				if (switchHost.style) switchHost.style.display = 'none';
-			}
+			SwitchEquip.setVisible(false);
 		}
 	};
 
@@ -448,6 +444,9 @@ export function createEquipment({
 		}
 
 		Renderer.stop(renderCharacter);
+		if (switchEquip && SwitchEquip.ui) {
+			SwitchEquip.setVisible(false);
+		}
 
 		_list = {};
 		const root = Component.getRoot();
