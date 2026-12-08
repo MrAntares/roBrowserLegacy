@@ -16,6 +16,7 @@ import Session from 'Engine/SessionStorage.js';
 import glMatrix from 'Utils/gl-matrix.js';
 import Configs from 'Core/Configs.js';
 import DB from 'DB/DBManager.js';
+import ViewPointTable from 'DB/Map/ViewPointTable.js';
 
 const { mat4, mat3, vec2, vec3 } = glMatrix;
 const _position = vec3.create();
@@ -36,7 +37,28 @@ const C_MAX_V_ANGLE_3RDPERSON = 270;
 const C_MIN_V_ANGLE_1STPERSON = 90;
 const C_MAX_V_ANGLE_1STPERSON = 270;
 
-const C_QUAKE_MULT = 0.1;
+/**
+ * The client's camera (CGameMode's camera set-up on entering a map, ProcessMouse, ProcessMouseWheel), in
+ * roBrowser's units: a client distance d is a zoom of d * C_CLIENT_DISTANCE, a pitch p an angle[0] of 180 - p,
+ * a yaw y an angle[1] of -y.
+ */
+// measured: at veins (ViewPointTable distance 400, pitch -50) a zoom of 400 / 2.5 matches the client to 0.4 %
+const C_CLIENT_DISTANCE = 1 / 2.5;
+
+/** CView::Apply's shake being applied (CView::Start), and its amplitudes (function statics there) */
+let _shake = null;
+let _amplitudes = null;
+
+/** CameraShake.cpp's Jitter: (rand() % 5 - 2) / divisor */
+function quakeJitter(divisor) {
+	return (Math.floor(Math.random() * 5) - 2) / divisor;
+}
+const C_CLIENT_MIN_DISTANCE = 230; // g_cameraMinDistance
+const C_CLIENT_BASE_DISTANCE = 300; // g_cameraBaseDistance: indoor maximum, Ctrl double-click
+const C_CLIENT_WHEEL_STEP = 24.3;
+const C_CLIENT_INDOOR_YAW = 45; // fixedLongitude, ±20
+const C_CLIENT_INDOOR_PITCH_RANGE = 10; // g_projectionDepthOffset
+const C_CLIENT_OUTDOOR_PITCH_RANGE = 20;
 
 let _pending = false;
 
@@ -119,7 +141,8 @@ class Camera {
 	static altitudeRange = 15;
 	static rotationFrom = -360;
 	static rotationTo = 360;
-	static range = 230; //240;
+	// the default pitch: 180 + 45, the client's -45 (CView's default; EffectCapture records it as "cam")
+	static range = 225;
 	static zoomStep = 15;
 	static zoomStepMult = 1;
 
@@ -131,7 +154,8 @@ class Camera {
 	// Indoor Params
 	static indoorRotationFrom = -60;
 	static indoorRotationTo = -25;
-	static indoorRange = 240;
+	// indoors too the client's default pitch is -45 (g_indoorCameraPitch)
+	static indoorRange = 225;
 
 	/**
 	 * @type {number} camera zoom indoor
@@ -201,65 +225,74 @@ class Camera {
 	}
 
 	/**
-	 * Set screen quake
+	 * Set screen quake: CView::Start (CameraShake.cpp). The client keeps one shake; a later one
+	 * replaces it when its start comes.
 	 *
-	 * @param {number} Start tick
-	 * @param {number} Duration
-	 * @param {number} X axis amount
-	 * @param {number} Y axis amount
-	 * @param {number} Z axis amount
+	 * @param {number} start tick the shake starts at
+	 * @param {number} duration ms (650 by default, CAMERA_SHAKE_DEFAULT)
+	 * @param {number} xAmt sideways amplitude (client units, 1.0)
+	 * @param {number} yAmt pitch amplitude (degrees, 0.2)
+	 * @param {number} zAmt distance amplitude (client units, 0.24)
 	 */
 	static setQuake(start, duration, xAmt, yAmt, zAmt) {
-		const quake = {};
-		quake.startTick = start;
-		quake.duration = duration || 650;
-		quake.sideQuake = xAmt || 1.0;
-		quake.latitudeQuake = yAmt || 0.2;
-		quake.zoomQuake = zAmt || 0.24;
-		quake.active = true;
-
-		this.quakes.push(quake);
+		// CGameMode::SendMsg(MM_QUAKE): only with the quake option on (TT_QUAKE_ON_OFF, /quake)
+		if (Preferences.quake === false) {
+			return;
+		}
+		this.quakes.push({
+			start,
+			duration: duration || 650,
+			horizontal: xAmt ?? 1.0,
+			distance: zAmt ?? 0.24,
+			pitch: yAmt ?? 0.2
+		});
 	}
 
 	/**
-	 * Set screen quake
+	 * CView::Apply (CameraShake.cpp), after the smoothing as CView::Update runs it: each drawn frame
+	 * the target moves sideways, the distance and the pitch change, by the amplitude (its sign
+	 * flipping every frame) plus a jitter of rand() % 5 - 2 tenths (fifteenths for the pitch). At the
+	 * end the camera is back on its target, distance and pitch.
 	 *
-	 * @param {number} Start tick
-	 * @param {number} Duration
-	 * @param {number} X axis amount
-	 * @param {number} Y axis amount
-	 * @param {number} Z axis amount
+	 * @param {number} tick
 	 */
 	static processQuake(tick) {
-		for (let i = 0; i < this.quakes.length; i++) {
-			if (this.quakes[i].active) {
-				if (this.quakes[i].startTick <= tick) {
-					if (this.quakes[i].startTick + this.quakes[i].duration > tick) {
-						/*var step = (tick - this.quakes[i].startTick) / this.quakes[i].duration;*/ // UNUSED
-
-						this.position[0] +=
-							((Math.random() * 5 - 2.5) / 10 + this.quakes[i].sideQuake) *
-							Math.cos(this.angle[1] * (Math.PI / 180)) *
-							C_QUAKE_MULT;
-						this.position[1] +=
-							((Math.random() * 5 - 2.5) / 10 + this.quakes[i].sideQuake) *
-							-Math.sin(this.angle[1] * (Math.PI / 180)) *
-							C_QUAKE_MULT;
-						this.quakes[i].sideQuake *= -1;
-
-						this.zoom += ((Math.random() * 5 - 2.5) / 10 + this.quakes[i].zoomQuake) * C_QUAKE_MULT;
-						this.quakes[i].zoomQuake *= -1;
-
-						this.angle[0] += ((Math.random() * 5 - 2.5) / 15 + this.quakes[i].latitudeQuake) * C_QUAKE_MULT;
-						this.quakes[i].latitudeQuake *= -1;
-					} else {
-						this.quakes[i].active = false;
-					}
-				}
-			} else {
+		for (let i = 0; i < this.quakes.length;) {
+			if (this.quakes[i].start <= tick) {
+				_shake = this.quakes[i];
 				this.quakes.splice(i, 1);
+			} else {
+				i++;
 			}
 		}
+		if (!_shake) {
+			return;
+		}
+		if (tick >= _shake.start + _shake.duration) {
+			_shake = null;
+			this.position[0] = -this.target.position[0];
+			this.position[1] = -this.target.position[1];
+			this.position[2] = this.target.position[2];
+			this.zoom = this.zoomFinal;
+			this.angle[0] = this.angleFinal[0];
+			return;
+		}
+		// the client's amplitudes are function statics: set from the first shake ever applied
+		if (_amplitudes === null) {
+			_amplitudes = { horizontal: _shake.horizontal, distance: _shake.distance, pitch: _shake.pitch };
+		}
+		// ClientCosine/ClientSine of the integer yaw (angle[1] = -yaw); a cell is 5 client units, and
+		// the client's z runs along the map's y
+		const yaw = (((Math.trunc(-this.angle[1]) % 360) + 360) % 360) * (Math.PI / 180);
+		const side = (quakeJitter(10) + _amplitudes.horizontal) / 5;
+		this.position[0] -= side * Math.cos(yaw);
+		this.position[1] += side * Math.sin(yaw);
+		_amplitudes.horizontal = -_amplitudes.horizontal;
+		this.zoom += (quakeJitter(10) + _amplitudes.distance) * C_CLIENT_DISTANCE;
+		_amplitudes.distance = -_amplitudes.distance;
+		// angle[0] = 180 - pitch
+		this.angle[0] -= quakeJitter(15) + _amplitudes.pitch;
+		_amplitudes.pitch = -_amplitudes.pitch;
 	}
 
 	/**
@@ -295,14 +328,119 @@ class Camera {
 		// But since this is a method, we assume dependencies are ready later.
 		import('Renderer/MapRenderer.js').then(MapRenderer => {
 			this.currentMap = MapRenderer.default.currentMap;
-			if (DB.isIndoor(this.currentMap)) {
+			if (this.clientRules()) {
+				this.enterClientMap();
+			} else if (DB.isIndoor(this.currentMap)) {
 				this.zoomFinal = Preferences.indoorZoom || 125;
-				this.angleFinal[0] = 230;
+				this.angleFinal[0] = this.indoorRange;
 				this.angleFinal[1] = -40;
 			} else {
 				this.zoomFinal = Preferences.zoom || 125;
 			}
 		});
+	}
+
+	/**
+	 * @returns {boolean} whether the client's camera ranges and steps apply (`ClientCamera`, on by default; not
+	 * with roBrowser's own first or third person views)
+	 */
+	static clientRules() {
+		return Configs.get('ClientCamera', true) && !this.enable1STPerson && !this.enable3RDPerson;
+	}
+
+	/**
+	 * @returns {number} the client's farthest outdoor distance: 480 with expand sight, else 400
+	 * (g_serviceOptionJitterScale)
+	 */
+	static clientFarDistance() {
+		return Configs.get('ExpandSight', false) ? 480 : 400;
+	}
+
+	/**
+	 * Hold the zoom to the client's distance range: the map's (ViewPointTable), indoors 230-300, outdoors 230 to
+	 * 400 or 480
+	 */
+	static clampClientZoom() {
+		const view = ViewPointTable.get(this.currentMap);
+		let min = C_CLIENT_MIN_DISTANCE;
+		let max;
+		if (view) {
+			min = view.minDistance;
+			max = view.maxDistance;
+		} else {
+			max = DB.isIndoor(this.currentMap) ? C_CLIENT_BASE_DISTANCE : this.clientFarDistance();
+		}
+		const distance = this.zoomFinal / C_CLIENT_DISTANCE;
+		this.zoomFinal = Math.min(Math.max(distance, min), max) * C_CLIENT_DISTANCE;
+	}
+
+	/**
+	 * Hold the pitch to the client's range: the map's, else -45 - r up to r - 70, or r - 45 while Ctrl is held
+	 * within the far distance (r: 20 outdoors, 10 indoors, where the clamps leave -60 without Ctrl)
+	 */
+	static clampClientPitch() {
+		const view = ViewPointTable.get(this.currentMap);
+		let pitch = 180 - this.angleFinal[0];
+		if (view) {
+			pitch = Math.max(pitch, view.minPitch);
+			pitch = Math.min(pitch, view.maxPitch);
+		} else {
+			const range = DB.isIndoor(this.currentMap) ? C_CLIENT_INDOOR_PITCH_RANGE : C_CLIENT_OUTDOOR_PITCH_RANGE;
+			pitch = Math.max(pitch, -45 - range);
+			const near = this.zoomFinal / C_CLIENT_DISTANCE <= this.clientFarDistance();
+			pitch = Math.min(pitch, KEYS.CTRL && near ? range - 45 : range - 70);
+		}
+		this.angleFinal[0] = 180 - pitch;
+	}
+
+	/**
+	 * Hold the yaw to the client's range: the map's, indoors 45 ± 20, else free
+	 */
+	static clampClientYaw() {
+		const view = ViewPointTable.get(this.currentMap);
+		let low;
+		let high;
+		if (view) {
+			low = view.minYaw;
+			high = view.maxYaw;
+		} else if (DB.isIndoor(this.currentMap)) {
+			low = C_CLIENT_INDOOR_YAW - 20;
+			high = C_CLIENT_INDOOR_YAW + 20;
+		} else {
+			return;
+		}
+		const yaw = -this.angleFinal[1];
+		this.angleFinal[1] = -Math.min(Math.max(yaw, low), high);
+	}
+
+	/**
+	 * The client's camera on entering a map: the map's own distance, yaw and pitch when it has them, else the last
+	 * ones held to the indoor or outdoor ranges, indoors facing 45
+	 */
+	static enterClientMap() {
+		const view = ViewPointTable.get(this.currentMap);
+		if (view) {
+			this.zoomFinal = view.distance * C_CLIENT_DISTANCE;
+			this.angleFinal[1] = -view.yaw;
+			this.angleFinal[0] = 180 - view.pitch;
+		} else {
+			const indoor = DB.isIndoor(this.currentMap);
+			const saved = indoor ? Preferences.indoorZoom : Preferences.zoom;
+			this.zoomFinal = saved || C_CLIENT_BASE_DISTANCE * C_CLIENT_DISTANCE;
+			const range = indoor ? C_CLIENT_INDOOR_PITCH_RANGE : C_CLIENT_OUTDOOR_PITCH_RANGE;
+			const pitch = Math.min(Math.max(180 - this.angleFinal[0], -45 - range), range - 45);
+			this.angleFinal[0] = 180 - pitch;
+			if (indoor) {
+				this.angleFinal[1] = -C_CLIENT_INDOOR_YAW;
+			}
+			const distance = Math.max(this.zoomFinal / C_CLIENT_DISTANCE, C_CLIENT_MIN_DISTANCE);
+			const max = indoor ? C_CLIENT_BASE_DISTANCE : this.clientFarDistance();
+			this.zoomFinal = Math.min(distance, max) * C_CLIENT_DISTANCE;
+		}
+		// the client sets them at once (CView's distance, pitch and yaw with their targets)
+		this.zoom = this.zoomFinal;
+		this.angle[0] = this.angleFinal[0];
+		this.angle[1] = this.angleFinal[1];
 	}
 
 	/**
@@ -327,20 +465,36 @@ class Camera {
 		) {
 			// to fast the camera...
 
-			if (KEYS.SHIFT) {
-				if (DB.isIndoor(this.currentMap)) {
-					this.angleFinal[0] = +this.indoorRange;
-				} else {
-					this.angleFinal[0] = +this.range;
+			if (this.clientRules()) {
+				// the client: nothing on a ViewPointTable map; Ctrl back to 300, Shift to -50, else facing north
+				// outdoors
+				if (!ViewPointTable.get(this.currentMap)) {
+					if (KEYS.CTRL) {
+						this.zoomFinal = C_CLIENT_BASE_DISTANCE * C_CLIENT_DISTANCE;
+					}
+					if (KEYS.SHIFT) {
+						this.angleFinal[0] = 180 + 50;
+					}
+					if (!KEYS.SHIFT && !KEYS.CTRL && !DB.isIndoor(this.currentMap)) {
+						this.angleFinal[1] = 0.0;
+					}
 				}
-			}
-			if (KEYS.CTRL) {
-				this.zoomFinal = 125.0;
 			} else {
-				if (DB.isIndoor(this.currentMap)) {
-					this.angleFinal[1] = this.indoorRotationTo;
+				if (KEYS.SHIFT) {
+					if (DB.isIndoor(this.currentMap)) {
+						this.angleFinal[0] = +this.indoorRange;
+					} else {
+						this.angleFinal[0] = +this.range;
+					}
+				}
+				if (KEYS.CTRL) {
+					this.zoomFinal = 125.0;
 				} else {
-					this.angleFinal[1] = 0.0;
+					if (DB.isIndoor(this.currentMap)) {
+						this.angleFinal[1] = this.indoorRotationTo;
+					} else {
+						this.angleFinal[1] = 0.0;
+					}
 				}
 			}
 		}
@@ -356,6 +510,11 @@ class Camera {
 	 * Process action when right click is down
 	 */
 	static processMouseAction() {
+		if (this.clientRules()) {
+			this.processClientMouseAction();
+			return;
+		}
+
 		// Rotate Z
 		if (KEYS.SHIFT) {
 			this.angleFinal[0] += ((Mouse.screen.y - this.action.y) / Mouse.screen.height) * 300;
@@ -414,11 +573,62 @@ class Camera {
 	}
 
 	/**
+	 * The client's right-button drag (CGameMode::ProcessMouse, MOUSE_BUTTON_HELD), by the mouse's move since the
+	 * last frame: without Alt or Shift it turns the yaw a degree a pixel; Shift (no Alt) moves the pitch and Ctrl
+	 * the distance by half a pixel, in whole steps
+	 */
+	static processClientMouseAction() {
+		const dx = Mouse.screen.x - this.action.x;
+		const dy = Mouse.screen.y - this.action.y;
+
+		if (!KEYS.ALT && !KEYS.SHIFT) {
+			this.angleFinal[1] -= dx;
+			if (this.angle[1] > 180 && this.angleFinal[1] > 180) {
+				this.angle[1] -= 360;
+				this.angleFinal[1] -= 360;
+			} else if (this.angle[1] < -180 && this.angleFinal[1] < -180) {
+				this.angle[1] += 360;
+				this.angleFinal[1] += 360;
+			}
+			this.clampClientYaw();
+		}
+
+		if (!KEYS.ALT && KEYS.SHIFT) {
+			this.angleFinal[0] += Math.trunc(dy / 2);
+			this.clampClientPitch();
+		}
+
+		if (KEYS.CTRL) {
+			this.zoomFinal -= Math.trunc(dy / 2) * C_CLIENT_DISTANCE;
+			this.clampClientZoom();
+		}
+
+		this.action.x = +Mouse.screen.x;
+		this.action.y = +Mouse.screen.y;
+		this.updateState();
+		this.save();
+	}
+
+	/**
 	 * Process a MouseWheel, zoom.
 	 *
 	 * @param {number} delta (zoom)
 	 */
 	static setZoom(delta) {
+		// the client's wheel (CGameMode::ProcessMouseWheel): with Shift 5 degrees of pitch a notch, else 24.3 of
+		// distance, up being farther
+		if (delta && this.clientRules()) {
+			if (KEYS.SHIFT) {
+				this.angleFinal[0] -= Math.sign(delta) * 5;
+				this.clampClientPitch();
+			} else {
+				this.zoomFinal += Math.sign(delta) * C_CLIENT_WHEEL_STEP * C_CLIENT_DISTANCE;
+				this.clampClientZoom();
+			}
+			this.updateState();
+			this.save();
+			return;
+		}
 		if (delta) {
 			this.zoomFinal += delta * this.zoomStep * this.zoomStepMult;
 			if (DB.isIndoor(this.currentMap)) {
@@ -488,16 +698,15 @@ class Camera {
 	 * @param {number} tick
 	 */
 	static update(tick) {
-		const lerp = Math.min((tick - this.lastTick) * 0.006, 1.0);
+		// CameraSmoothing: a tenth of the way each game tick, for the target, yaw, pitch and distance. InitTimer(60) keeps
+		// an integer frameFreq, 1000 / 60 = 16 ms (Timer.cpp)
+		const lerp = 1 - Math.pow(0.9, Math.max(tick - this.lastTick, 0) / 16);
 		this.lastTick = tick;
 
 		// Update camera from mouse movement
 		if (this.action.x !== -1 && this.action.y !== -1 && this.action.active) {
 			this.processMouseAction();
 		}
-
-		// Screen quake
-		this.processQuake(tick);
 
 		// Move Camera
 		if (Preferences.smooth && this.state != this.states.first_person) {
@@ -511,7 +720,7 @@ class Camera {
 		}
 
 		// Zoom
-		this.zoom += (this.zoomFinal - this.zoom) * lerp * 2.0;
+		this.zoom += (this.zoomFinal - this.zoom) * lerp;
 
 		let zOffset = 0;
 		if (this.state == this.states.first_person) {
@@ -524,10 +733,14 @@ class Camera {
 		}
 
 		// Angle
-		this.angle[0] += (this.angleFinal[0] - this.angle[0]) * lerp * 2.0;
-		this.angle[1] += (this.angleFinal[1] - this.angle[1]) * lerp * 2.0;
+		this.angle[0] += (this.angleFinal[0] - this.angle[0]) * lerp;
+		// the yaw turns the short way: the client wraps the difference into [-180, 180)
+		this.angle[1] += (((((this.angleFinal[1] - this.angle[1]) % 360) + 540) % 360) - 180) * lerp;
 		this.angle[0] %= 360;
 		this.angle[1] %= 360;
+
+		// Screen quake
+		this.processQuake(tick);
 
 		// Find Camera direction (for NPC direction)
 		this.direction = Math.floor((this.angle[1] + 22.5) / 45) % 8;

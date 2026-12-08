@@ -34,7 +34,8 @@ const ground = {
 	width: 1,
 	height: 1,
 	textures: ['t1.bmp', 't2.bmp'],
-	compile: () => ({ textures: ['t1.bmp', 't2.bmp'], waterVertCount: 0 })
+	compile: () => ({ textures: ['t1.bmp', 't2.bmp'], waterVertCount: 0 }),
+	createLightingData: () => null
 };
 
 const altitude = { compile: () => ({}) };

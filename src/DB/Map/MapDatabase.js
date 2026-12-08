@@ -150,6 +150,8 @@ export function createMapDatabase(DB, getUserCharpage) {
 				(255 & (int_color >> 8)) / 255.0,
 				(255 & (int_color >> 0)) / 255.0
 			],
+			// the colour's alpha byte: how much of it the background takes (CRenderer::BlendColor)
+			alpha: (255 & (int_color >>> 24)) / 255.0,
 			factor: parseFloat(factor)
 		};
 	}

@@ -1,3 +1,5 @@
+import ViewPointTable from 'DB/Map/ViewPointTable.js';
+
 export function createDBLoadPlan(DB, context) {
 	const {
 		mergeAchievements,
@@ -89,6 +91,12 @@ export function createDBLoadPlan(DB, context) {
 			},
 			onLoad()
 		);
+		// Per-map camera ranges (CSession::LoadMapViewParameters)
+		const onViewPoint = onLoad();
+		ViewPointTable.load()
+			.catch(error => console.warn('[ViewPointTable] ', error))
+			.finally(() => onViewPoint());
+
 		loadTable(
 			'data/mapnametable.txt',
 			'#',

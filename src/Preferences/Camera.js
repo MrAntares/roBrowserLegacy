@@ -17,7 +17,9 @@ export default Preferences.get(
 	'Camera',
 	{
 		smooth: true,
-		zoom: 125.0
+		zoom: 125.0,
+		// TT_QUAKE_ON_OFF (/quake): screen quakes, on by default as in the client's GameSettings.lub
+		quake: true
 	},
 	1.1
 );

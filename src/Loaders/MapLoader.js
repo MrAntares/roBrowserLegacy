@@ -9,6 +9,7 @@
  */
 
 import FileManager from 'Core/FileManager.js';
+import ModelLighting from 'Renderer/Map/ModelLighting.js';
 
 /**
  * The files of one map load, each loaded once, by whichever step asks first.
@@ -144,6 +145,23 @@ function release(data) {
  *
  * @param {array} file list to load
  */
+/**
+ * The water types to load: one for each zone that has water cells
+ *
+ * @param {object} water - the map's water, with zones
+ * @param {object} compiledGround - with waterVertCount and waterRanges ([first, count] per zone)
+ * @return {Array<number>} distinct types
+ */
+function waterTypes(water, compiledGround) {
+	if (!compiledGround.waterVertCount) {
+		return [];
+	}
+	const zones = water.zones && water.zones.length ? water.zones : [water];
+	const ranges = compiledGround.waterRanges;
+	const types = zones.filter((zone, i) => !ranges || (ranges[i] && ranges[i][1] > 0)).map(zone => zone.type);
+	return [...new Set(types)];
+}
+
 class Loader {
 	/**
 	 * @param {Array} list of files to load
@@ -297,6 +315,9 @@ class MapLoader {
 			return path;
 		}
 
+		// GAT, kept for the ground's lighting table
+		let loadedAltitude = null;
+
 		// loading world
 		function onWorldReady(resourceWorld) {
 			if (!resourceWorld) {
@@ -336,6 +357,7 @@ class MapLoader {
 			}
 
 			loader.setProgress(2);
+			loadedAltitude = altitude;
 			loader.ondata('MAP_ALTITUDE', altitude.compile());
 			return true;
 		}
@@ -353,20 +375,41 @@ class MapLoader {
 			// Compiling ground
 			if (ground && ground.version >= 1.8) {
 				world.water = ground.water;
+			} else {
+				// GroundGeometry::ImportWater: before GND 1.8 one zone holds the RSW's water, with the
+				// speed and pitch kept as whole numbers (GroundBase::SetWater)
+				const water = world.water;
+				water.ambientLit = water.type === 4;
+				water.zones = [
+					{
+						level: water.level,
+						type: water.type,
+						waveHeight: water.waveHeight,
+						waveSpeed: Math.trunc(water.waveSpeed) % 360,
+						wavePitch: Math.trunc(water.wavePitch),
+						animSpeed: water.animSpeed
+					}
+				];
 			}
-			const compiledGround = ground.compile(world.water.level, world.water.waveHeight);
+			const compiledGround = ground.compile(world.water);
+			// Light under each walkable cell, for the actors (GroundGeometry::InitializeLighting)
+			compiledGround.lighting = ground.createLightingData(
+				loadedAltitude?.cells,
+				loadedAltitude?.width ?? 0,
+				loadedAltitude?.height ?? 0
+			);
+			world.water.types = waterTypes(world.water, compiledGround);
 
 			// Just to approximate, guess we have 2 textures for each models
 			// To get a more linear loading
 			loader.fileCount = ground.textures.length + world.models.length * 3;
 
 			// Add water to the list
-			if (compiledGround.waterVertCount) {
-				loader.fileCount += 32;
-			}
+			loader.fileCount += 32 * world.water.types.length;
 
 			// Loading Gound and Water textures
 			loader.loadGroundTextures(world, compiledGround, function onLoaded(waters, textures) {
+				// 32 frames for each water type, in the order of world.water.types
 				world.water.images = waters;
 				compiledGround.textures = textures;
 
@@ -374,6 +417,7 @@ class MapLoader {
 				loader.ondata('MAP_GROUND', compiledGround);
 
 				// Start loading models
+				loader.light = world.light;
 				loader.loadModels(world.models, ground);
 			});
 		}
@@ -393,13 +437,14 @@ class MapLoader {
 		let i, count;
 		const textures = [];
 
-		// Get water textures
-		if (ground.waterVertCount) {
-			const path = `data\\texture\\\xbf\xf6\xc5\xcd/water${world.water.type}`;
+		// Get water textures (GroundGeometry::UpdateWater: water%d%02d.jpg), 32 for each type drawn
+		const types = world.water.types || [];
+		types.forEach(type => {
+			const path = `data\\texture\\\xbf\xf6\xc5\xcd/water${type}`;
 			for (i = 0; i < 32; ++i) {
 				textures.push(`${path}${i < 10 ? '0' + i : i}.jpg`);
 			}
-		}
+		});
 
 		// Load ground textures
 		for (i = 0, count = ground.textures.length; i < count; ++i) {
@@ -416,7 +461,7 @@ class MapLoader {
 
 		// Once load
 		loader.onload = _textures => {
-			callback(_textures.splice(0, ground.waterVertCount ? 32 : 0), _textures);
+			callback(_textures.splice(0, 32 * types.length), _textures);
 		};
 
 		// Start the queue
@@ -492,6 +537,12 @@ class MapLoader {
 		const progress = this.progress;
 		const models = [];
 		const animatedModels = [];
+		const worldLight = this.light || { longitude: 45, latitude: 45, diffuse: [1, 1, 1], ambient: [0.3, 0.3, 0.3] };
+		const light = {
+			direction: ModelLighting.lightDirection(worldLight.longitude, worldLight.latitude),
+			diffuse: worldLight.diffuse,
+			ambient: worldLight.ambient
+		};
 
 		bufferSize = 0;
 
@@ -505,14 +556,25 @@ class MapLoader {
 
 			object = objects[i].compile();
 			nodes = object.meshes;
+			// compile() lists the meshes node by node, each node once per placement
+			const instanceCount = objects[i].instances.length;
+			const instanceFlags = objects[i].instanceFlags || [];
+			const instanceColors = objects[i].instanceColors || [];
+			const shadeType = objects[i].shadeType | 0;
 
 			for (j = 0, size = nodes.length; j < size; ++j) {
 				meshes = nodes[j];
 
+				const color = ModelLighting.placementColor(
+					instanceColors[j % instanceCount] === undefined ? -1 : instanceColors[j % instanceCount]
+				);
 				for (index in meshes) {
+					// C3dActor::Prepare: the face colours are lit once, here
+					ModelLighting.bakeMesh(meshes[index], shadeType, color, light);
 					models.push({
 						texture: `data\\texture\\${object.textures[index]}`,
 						alpha: objects[i].alpha,
+						flag: instanceFlags[j % instanceCount] | 0,
 						mesh: meshes[index]
 					});
 
@@ -538,7 +600,7 @@ class MapLoader {
 	 */
 	mergeMeshes(objects, bufferSize) {
 		let i, j, count, size, offset;
-		let object, texture;
+		let object, texture, flag;
 		const textures = [],
 			infos = [];
 
@@ -559,19 +621,27 @@ class MapLoader {
 
 			// Same texture, just change vertCount to save drawcall
 			// and avoid loading multiple time the same texture.
-			if (texture === object.texture) {
+			// A TGA/PNG part stays its own draw: the client sorts its alpha queue part by part (ModelAlpha.js)
+			const alphaPart = /\.(tga|png)$/i.test(object.texture);
+			if (texture === object.texture && flag === object.flag && !alphaPart) {
 				infos[j - 1].vertCount += size * fcount;
 			}
 
-			// Load the texture
+			// Load the texture (once), a new draw per texture and placement flag
 			else {
+				if (texture !== object.texture) {
+					textures.push(object.texture);
+				}
 				texture = object.texture;
-				textures.push(texture);
+				flag = object.flag;
 
 				infos[j++] = {
 					filename: texture,
+					flag: flag,
 					vertOffset: offset * fcount,
-					vertCount: size * fcount
+					vertCount: size * fcount,
+					// the client's sort key: the part's first vertex (CRenderer::Submit)
+					sortPos: alphaPart ? [object.mesh[0], object.mesh[1], object.mesh[2]] : null
 				};
 			}
 
@@ -629,6 +699,11 @@ class MapLoader {
 				filename: model.filename,
 				animLen: model.animLen,
 				frameRatePerSecond: model.frameRatePerSecond || 30,
+				// RSM1 and RSM2 advance their frames differently (C3dActorV1/V2::Update)
+				major: Math.floor(model.version),
+				instancePlayback: (model.instancePlayback || []).slice(),
+				instanceFlags: (model.instanceFlags || []).slice(),
+				instanceColors: (model.instanceColors || []).slice(),
 				shadeType: model.shadeType,
 				alpha: model.alpha,
 				textures: model.textures.slice(),
@@ -668,7 +743,10 @@ class MapLoader {
 					mat3: Array.from(node.mat3),
 					rotKeyframes: node.rotKeyframes || [],
 					posKeyframes: node.posKeyframes || [],
-					scaleKeyFrames: node.scaleKeyFrames || []
+					scaleKeyFrames: node.scaleKeyFrames || [],
+					textureAnimations: node.textureAnimations || null,
+					// RSM2: the node's whole transform within the model (C3dNodeV2)
+					baseMatrix: node.baseMatrix ? Array.from(node.baseMatrix) : null
 				});
 			}
 
@@ -687,18 +765,14 @@ class MapLoader {
  * @return {number}
  */
 function SortMeshByTextures(a, b) {
-	const reg_tga = /\.tga$/i;
+	// the client's alpha-queue textures (TGA/PNG) last, then by texture, then by placement flag, so each
+	// texture and flag merges into one draw (Renderer/Map/ModelAlpha.js)
+	const reg_alpha = /\.(tga|png)$/i;
+	const alphaA = reg_alpha.test(a.texture);
+	const alphaB = reg_alpha.test(b.texture);
 
-	if (a.texture.match(reg_tga)) {
-		return 1;
-	}
-
-	if (b.texture.match(reg_tga)) {
-		return -1;
-	}
-
-	if (a.alpha !== b.alpha) {
-		return a.alpha < b.alpha ? 1 : -1;
+	if (alphaA !== alphaB) {
+		return alphaA ? 1 : -1;
 	}
 
 	if (a.texture < b.texture) {
@@ -709,7 +783,7 @@ function SortMeshByTextures(a, b) {
 		return 1;
 	}
 
-	return 0;
+	return (a.flag | 0) - (b.flag | 0);
 }
 
 /**

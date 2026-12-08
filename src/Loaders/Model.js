@@ -109,9 +109,14 @@ class Node {
 				tvertices[j + 1] = fp.readUByte() / 255;
 				tvertices[j + 2] = fp.readUByte() / 255;
 				tvertices[j + 3] = fp.readUByte() / 255;
+			} else {
+				// C3dModelRes::Load: a 1.1 file has no colour, and the client takes 0xFFFFFFFF
+				tvertices[j + 0] = tvertices[j + 1] = tvertices[j + 2] = tvertices[j + 3] = 1;
 			}
-			tvertices[j + 4] = fp.readFloat() * 0.98 + 0.01;
-			tvertices[j + 5] = fp.readFloat() * 0.98 + 0.01;
+			// the file's coordinates, as the client draws them (C3dNode::Prepare only scales them by the image's
+			// share of its power-of-two texture, which roBrowser's stretched textures don't need)
+			tvertices[j + 4] = fp.readFloat();
+			tvertices[j + 5] = fp.readFloat();
 		}
 
 		// Read faces
@@ -634,6 +639,7 @@ class Node {
 		const textures = this.textures;
 		const tver = this.tvertices;
 		const alpha = this.main.alpha;
+		const shadeType = this.main.shadeType;
 		const offset = [];
 		let face, idx, tidx, out;
 
@@ -661,7 +667,7 @@ class Node {
 				out[o + 5] = norm[k + 2];
 				/* vec2 textCoords */ out[o + 6] = tver[b + 4];
 				out[o + 7] = tver[b + 5];
-				/* float alpha     */ out[o + 8] = alpha;
+				/* float alpha     */ out[o + 8] = RSM.vertexAlpha(alpha, tver, tidx[j], shadeType);
 			}
 
 			offset[t] = o;
@@ -681,6 +687,7 @@ class Node {
 		const textures = this.textures;
 		const tver = this.tvertices;
 		const alpha = this.main.alpha;
+		const shadeType = this.main.shadeType;
 		const offset = [];
 		let norm, face, idx, tidx, out;
 
@@ -710,7 +717,7 @@ class Node {
 				out[o + 5] = norm[a + 2];
 				/* vec2 textCoords */ out[o + 6] = tver[b + 4];
 				out[o + 7] = tver[b + 5];
-				/* float alpha     */ out[o + 8] = alpha;
+				/* float alpha     */ out[o + 8] = RSM.vertexAlpha(alpha, tver, tidx[j], shadeType);
 			}
 
 			offset[t] = o;
@@ -745,6 +752,23 @@ class RSM {
 	static Box = Box;
 
 	/**
+	 * A mesh vertex's alpha, carrying C3dNode::Prepare's half light: a lit (flat or smooth) model takes
+	 * half the light at a texture vertex whose colour is not 0. The model shaders read an alpha of 1.5 or
+	 * more as that flag (alpha + 2), which keeps the mesh at 9 floats a vertex.
+	 *
+	 * @param {number} alpha model alpha (0-1)
+	 * @param {Float32Array} tvertices texture vertices, 6 floats each (colour bytes / 255, u, v)
+	 * @param {number} index texture vertex index
+	 * @param {number} shadeType RSM.SHADING
+	 * @returns {number}
+	 */
+	static vertexAlpha(alpha, tvertices, index, shadeType) {
+		const b = index * 6;
+		const coloured = tvertices[b] || tvertices[b + 1] || tvertices[b + 2] || tvertices[b + 3];
+		return shadeType !== RSM.SHADING.NONE && coloured ? alpha + 2 : alpha;
+	}
+
+	/**
 	 * Loading RSM file
 	 *
 	 * @param {ArrayBuffer} data
@@ -773,9 +797,9 @@ class RSM {
 		// former implementation used the RSM1 reader for both formats, which
 		// only happened to work for a subset of old files and lost all faces on
 		// real RSM2.2/RSM2.3 assets.
-		// RSM 2.1 still uses the legacy layout in the reference GRF reader.
-		// The length-prefixed RSM2 node layout starts at 2.2.
-		if (major === 2 && minor >= 2) {
+		// Every RSM2 minor (C3dModelResV2::ReadVersion1-3) has the RSM2 header and node layout: 2.1 differs
+		// from 2.2 only in its faces, which are not length-prefixed.
+		if (major === 2) {
 			this.loadRsm2(fp, minor);
 			return;
 		}
@@ -972,9 +996,12 @@ class RSM {
 			const tvertices = new Float32Array(tvertexCount * 6);
 			for (let j = 0; j < tvertexCount; j++) {
 				const offset = j * 6;
-				fp.readULong(); // vertex color, currently not used by the WebGL mesh format
-				tvertices[offset + 4] = fp.readFloat() * 0.98 + 0.01;
-				tvertices[offset + 5] = fp.readFloat() * 0.98 + 0.01;
+				tvertices[offset + 0] = fp.readUByte() / 255;
+				tvertices[offset + 1] = fp.readUByte() / 255;
+				tvertices[offset + 2] = fp.readUByte() / 255;
+				tvertices[offset + 3] = fp.readUByte() / 255;
+				tvertices[offset + 4] = fp.readFloat();
+				tvertices[offset + 5] = fp.readFloat();
 			}
 
 			const faceCount = fp.readLong();
@@ -1040,14 +1067,22 @@ class RSM {
 				};
 			}
 
+			// RSM 2.3 texture animation (C3dModelResV2::ReadVersion3, ModelTextureChannels::Read): for a node
+			// texture slot, keys {frame, value} on channels 0-4 (u offset, v offset, u scale, v scale, rotation)
+			const textureAnimations = {};
 			if (minor === 3) {
 				const uvAnimationCount = fp.readLong();
 				for (let j = 0; j < uvAnimationCount; j++) {
-					fp.readLong(); // material id
+					const slot = fp.readLong();
+					const channels = textureAnimations[slot] || (textureAnimations[slot] = {});
 					const typeCount = fp.readLong();
 					for (let k = 0; k < typeCount; k++) {
-						fp.readLong();
-						fp.seek(fp.readLong() * 8, SEEK_CUR);
+						const channel = fp.readLong();
+						const keys = channels[channel] || (channels[channel] = []);
+						const keyCount = fp.readLong();
+						for (let key = 0; key < keyCount; key++) {
+							keys.push({ frame: fp.readLong(), value: fp.readFloat() });
+						}
 					}
 				}
 			}
@@ -1074,6 +1109,7 @@ class RSM {
 			node.posKeyframes = positionKeyFrames;
 			node.scaleKeyFrames = scaleKeyFrames;
 			node.textureKeyFrameGroup = [];
+			node.textureAnimations = textureAnimations;
 			node.absoluteTransform = true;
 			node.baseMatrix = mat4.create();
 			node.baseMatrix[0] = transform[0];
@@ -1132,7 +1168,8 @@ class RSM {
 		mat4.rotateY(matrix, matrix, (model.rotation[1] / 180) * Math.PI);
 		mat4.scale(matrix, matrix, model.scale);
 
-		if (this.main_node.main.version >= 2.2) {
+		// every RSM2 minor (2.1 included) is placed as C3dActorV2 places it
+		if (this.main_node.main.version >= 2) {
 			// Apply scaling based on the main node's flip attribute
 			mat4.scale(matrix, matrix, this.main_node.flip);
 
@@ -1147,6 +1184,26 @@ class RSM {
 		}
 
 		this.instances.push(matrix);
+
+		// The placement's playback (C3dActor::playback: 1 once, 2 loop, else still) and speed
+		if (!this.instancePlayback) {
+			this.instancePlayback = [];
+		}
+		// CWorld::LoadRsw resets a placement speed above 100 or not above 0 to 1 (WorldResource.cpp)
+		const speed = Number(model.animSpeed);
+		this.instancePlayback.push({ type: model.animType | 0, speed: speed > 0 && speed <= 100 ? speed : 1 });
+
+		// The placement's RSW flag (C3dActor::commandMode): its depth writes in the alpha queue (ModelAlpha.js)
+		if (!this.instanceFlags) {
+			this.instanceFlags = [];
+		}
+		this.instanceFlags.push(model.UnknownByte ? 1 : 0);
+
+		// The placement's colour (C3dActor::color), lit into the model when the map loads (ModelLighting.js)
+		if (!this.instanceColors) {
+			this.instanceColors = [];
+		}
+		this.instanceColors.push(model.UnknownByte2 === undefined ? -1 : model.UnknownByte2);
 	}
 
 	/**
@@ -1162,7 +1219,15 @@ class RSM {
 		const count = nodes.length;
 
 		mat4.identity(matrix);
-		this.main_node.calcBoundingBox(matrix);
+		if (this.main_node.absoluteTransform) {
+			// RSM2: every node's matrix is its whole transform within the model (C3dNodeV2::Initialize takes the
+			// parent's back out, then Draw chains it in again), so each node starts from the model's origin
+			for (j = 0; j < count; ++j) {
+				nodes[j].calcBoundingBox(matrix);
+			}
+		} else {
+			this.main_node.calcBoundingBox(matrix);
+		}
 
 		for (i = 0; i < 3; ++i) {
 			for (j = 0; j < count; ++j) {
@@ -1216,7 +1281,8 @@ class RSM {
 			if (
 				(node.rotKeyframes && node.rotKeyframes.length > 0) ||
 				(node.posKeyframes && node.posKeyframes.length > 0) ||
-				(node.scaleKeyFrames && node.scaleKeyFrames.length > 0)
+				(node.scaleKeyFrames && node.scaleKeyFrames.length > 0) ||
+				(node.textureAnimations && Object.keys(node.textureAnimations).length > 0)
 			) {
 				this._hasanimation = true;
 				return true;

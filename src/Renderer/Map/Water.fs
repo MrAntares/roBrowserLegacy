@@ -11,28 +11,16 @@ uniform float uFogNear;
 uniform float uFogFar;
 uniform vec3  uFogColor;
 
-uniform vec3  uLightAmbient;
-uniform vec3  uLightDiffuse;
-uniform float uLightOpacity;
-
-uniform float uOpacity;
+// the vertex colour: white at 0x90 alpha, or the map's ambient, opaque
+uniform vec4  uColor;
 
 void main(void) {
-    
     vec4 textureSample = texture( uDiffuse,  vTextureCoord.st );
-    textureSample.a = uOpacity;
-    
-    if (textureSample.a == 0.0) {
-        discard;
-    }
-    
-    textureSample.a *= uOpacity;
-    
-    fragColor   = textureSample;
+    fragColor = vec4(textureSample.rgb * uColor.rgb, uColor.a);
 
     if (uFogUse) {
         float depth     = gl_FragCoord.z / gl_FragCoord.w;
-        float fogFactor = smoothstep( uFogNear, uFogFar, depth );
+        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);
         fragColor    = mix( fragColor, vec4( uFogColor, fragColor.w ), fogFactor );
     }
 }
