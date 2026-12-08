@@ -1,4 +1,7 @@
 import MapSkyData from 'DB/Effects/MapSkyData.js';
+import RobeLayer from 'DB/Items/RobeLayer.js';
+import DoramItemOffset from 'DB/Items/DoramItemOffset.js';
+import ShadowFactor from 'DB/Monsters/ShadowFactor.js';
 import ViewPointTable from 'DB/Map/ViewPointTable.js';
 
 export function createDBLoadPlan(DB, context) {
@@ -175,6 +178,22 @@ export function createDBLoadPlan(DB, context) {
 			MapSkyData.load(DB.LUA_PATH)
 				.catch(error => console.warn('[MapSkyData] ', error))
 				.finally(() => onMapSky());
+			// Where the robe is drawn among the layers (SprEditInfo, IsTopLayer, TB_Layer_Priority)
+			const onRobeLayer = onLoad();
+			RobeLayer.load(DB.LUA_PATH)
+				.catch(error => console.warn('[RobeLayer] ', error))
+				.finally(() => onRobeLayer());
+			// A Doram's headgear and robe offsets (OffsetItemPos_GetOffsetForDoram)
+			const onDoramOffset = onLoad();
+			DoramItemOffset.load(DB.LUA_PATH)
+				.catch(error => console.warn('[DoramItemOffset] ', error))
+				.finally(() => onDoramOffset());
+
+			// Shadow size of each job (CSession::InitNpcLocationRadius: ShadowTable, NpcLocationRadius)
+			const onShadow = onLoad();
+			ShadowFactor.load(DB.LUA_PATH)
+				.catch(error => console.warn('[ShadowFactor] ', error))
+				.finally(() => onShadow());
 
 			if (PACKETVER.value >= 20141008) {
 				const onMonsterEnd = onLoad();

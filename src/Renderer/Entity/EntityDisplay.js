@@ -12,6 +12,7 @@
 import glMatrix from 'Utils/gl-matrix.js';
 import MapPreferences from 'Preferences/Map.js';
 import EntityOverlay from 'Renderer/Entity/EntityOverlay.js';
+import Configs from 'Core/Configs.js';
 
 /**
  * Global methods
@@ -44,6 +45,84 @@ function multiShadow(ctx, text, x, y, offsetX, offsetY, blur) {
 	ctx.shadowOffsetY = offsetY;
 	ctx.fillStyle = 'black';
 	ctx.fillText(text, x, y);
+}
+
+// The client's outlined text (UIWindow::DrawOutlinedText): the text in the outline colour one pixel left, right,
+// up and down, then in its colour, all with a GDI font made NONANTIALIASED_QUALITY (FontEntry::CreateSystemFont).
+// The canvas only draws smoothed text, so the glyphs are taken back to one bit (half coverage) first.
+const CRISP_THRESHOLD = 160;
+const _crispCanvas = document.createElement('canvas');
+const _crispCtx = _crispCanvas.getContext('2d', { willReadFrequently: true });
+const _colorCtx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+
+function cssColor(color) {
+	_colorCtx.clearRect(0, 0, 1, 1);
+	_colorCtx.fillStyle = color;
+	_colorCtx.fillRect(0, 0, 1, 1);
+	return _colorCtx.getImageData(0, 0, 1, 1).data;
+}
+
+/**
+ * @param {CanvasRenderingContext2D} ctx target, its font set
+ * @param {string} text
+ * @param {number} x left
+ * @param {number} y top
+ * @param {string} color
+ * @param {string} outline
+ */
+export function drawCrispOutlinedText(ctx, text, x, y, color, outline) {
+	if (!text) {
+		return;
+	}
+	const pad = 2;
+	_crispCtx.font = ctx.font;
+	const size = parseFloat((/(\d+(?:\.\d+)?)px/.exec(ctx.font) || [0, 12])[1]);
+	// GDI places each glyph on a whole pixel and advances by a whole number of pixels
+	const chars = Array.from(text);
+	const advances = chars.map(ch => Math.round(_crispCtx.measureText(ch).width));
+	const w = advances.reduce((a, b) => a + b, 0) + pad * 2;
+	const h = Math.ceil(size * 1.4) + pad * 2;
+	_crispCanvas.width = w;
+	_crispCanvas.height = h;
+	_crispCtx.font = ctx.font;
+	_crispCtx.textBaseline = 'top';
+	_crispCtx.fillStyle = '#fff';
+	for (let i = 0, pen = pad; i < chars.length; pen += advances[i], ++i) {
+		_crispCtx.fillText(chars[i], pen, pad);
+	}
+	const coverage = _crispCtx.getImageData(0, 0, w, h).data;
+	const glyph = new Uint8Array(w * h);
+	for (let i = 0; i < glyph.length; ++i) {
+		glyph[i] = coverage[i * 4 + 3] >= CRISP_THRESHOLD ? 1 : 0;
+	}
+	const fill = cssColor(color);
+	const edge = cssColor(outline);
+	const image = _crispCtx.createImageData(w, h);
+	const out = image.data;
+	for (let py = 0; py < h; ++py) {
+		for (let px = 0; px < w; ++px) {
+			const i = px + py * w;
+			let c = null;
+			if (glyph[i]) {
+				c = fill;
+			} else if (
+				(px > 0 && glyph[i - 1]) ||
+				(px < w - 1 && glyph[i + 1]) ||
+				(py > 0 && glyph[i - w]) ||
+				(py < h - 1 && glyph[i + w])
+			) {
+				c = edge;
+			}
+			if (c) {
+				out[i * 4] = c[0];
+				out[i * 4 + 1] = c[1];
+				out[i * 4 + 2] = c[2];
+				out[i * 4 + 3] = 255;
+			}
+		}
+	}
+	_crispCtx.putImageData(image, 0, 0);
+	ctx.drawImage(_crispCanvas, Math.round(x) - pad, Math.round(y) - pad);
 }
 
 /**
@@ -310,8 +389,14 @@ class Display {
 		ctx.font = fontBold2 + fontSize + 'px Arial';
 		ctx.textBaseline = 'top';
 
+		// The client's crisp outlined text (`ClientFonts`, on by default)
+		if (Configs.get('ClientFonts', true)) {
+			drawCrispOutlinedText(ctx, lines[0], start_x, paddingTop, color, 'black');
+			drawCrispOutlinedText(ctx, lines[1], start_x, fontSize * 1.2 + paddingTop, color, 'black');
+		}
+
 		// Shadow renderer
-		if (!_isUglyShadow) {
+		else if (!_isUglyShadow) {
 			multiShadow(ctx, lines[0], start_x, paddingTop, 0, -1, 0);
 			multiShadow(ctx, lines[0], start_x, paddingTop, 0, 1, 0);
 			multiShadow(ctx, lines[0], start_x, paddingTop, -1, 0, 0);

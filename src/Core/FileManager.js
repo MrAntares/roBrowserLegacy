@@ -16,6 +16,7 @@ import Model from 'Loaders/Model.js';
 import Sprite from 'Loaders/Sprite.js';
 import Action from 'Loaders/Action.js';
 import Str from 'Loaders/Str.js';
+import Imf from 'Loaders/Imf.js';
 import FileSystem from 'Core/FileSystem.js';
 
 // Load dependencies
@@ -472,6 +473,10 @@ class FileManager {
 
 					case 'str':
 						result = new Str(buffer, args?.texturePath ?? '');
+						break;
+
+					case 'imf':
+						result = new Imf(buffer);
 						break;
 
 					default:
