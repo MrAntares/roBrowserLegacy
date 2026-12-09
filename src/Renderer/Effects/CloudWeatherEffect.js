@@ -40,6 +40,8 @@ const EFFECT_TO_WEATHER_KIND = {
 	1145: WEATHER_EFFECT.HAMMER_OF_GOD // EF_RL_HAMMER_OF_GOD
 };
 
+export const CLOUD_WEATHER_EFFECT_IDS = new Set(Object.keys(EFFECT_TO_WEATHER_KIND).map(Number));
+
 const TEXTURE_PATHS = {
 	cloud1: 'data/texture/effect/cloud1.tga',
 	cloud2: 'data/texture/effect/cloud2.tga',
@@ -80,6 +82,7 @@ class CloudWeatherEffect {
 		this._weatherKind = EFFECT_TO_WEATHER_KIND[this.effectID] ?? WEATHER_EFFECT.CLOUD;
 		this._particles = [];
 		this._textures = Object.create(null);
+		this._texGen = 0;
 		this._lastTick = 0;
 		this._accumulator = 0;
 		this._stepOpts = {
@@ -94,6 +97,21 @@ class CloudWeatherEffect {
 
 	static isActive() {
 		return _instance;
+	}
+
+	static supportsEffect(effectId) {
+		return CLOUD_WEATHER_EFFECT_IDS.has(effectId);
+	}
+
+	static reset(gl) {
+		if (!_instance) {
+			return;
+		}
+		_instance._texGen++;
+		_instance._textures = Object.create(null);
+		if (gl) {
+			_instance.loadNeededTextures(gl);
+		}
 	}
 
 	static beforeRender() {
@@ -160,8 +178,11 @@ class CloudWeatherEffect {
 		this.afterRender(gl);
 	}
 
-	static stop(ownerAID, tick) {
+	static stop(ownerAID, tick, effectId = null) {
 		if (!_instance) {
+			return;
+		}
+		if (effectId !== null && effectId !== undefined && _instance.effectID !== effectId) {
 			return;
 		}
 		const now = tick || Renderer.tick;
@@ -184,6 +205,14 @@ class CloudWeatherEffect {
 			getTerrainClientY: getTerrainClientY
 		});
 
+		this.loadNeededTextures(gl);
+	}
+
+	loadNeededTextures(gl) {
+		if (!gl || !this._particles.length) {
+			return;
+		}
+		const gen = this._texGen;
 		const neededTextures = new Set();
 		for (let i = 0; i < this._particles.length; i++) {
 			const texList = this._particles[i].textures;
@@ -194,15 +223,15 @@ class CloudWeatherEffect {
 
 		neededTextures.forEach(name => {
 			if (TEXTURE_PATHS[name]) {
-				this.loadCloudTexture(gl, name, TEXTURE_PATHS[name]);
+				this.loadCloudTexture(gl, name, TEXTURE_PATHS[name], gen);
 			}
 		});
 	}
 
-	loadCloudTexture(gl, name, path) {
+	loadCloudTexture(gl, name, path, gen) {
 		Client.loadFile(path, buffer => {
 			WebGL.texture(gl, buffer, texture => {
-				if (!this._textures) {
+				if (!this._textures || gen !== this._texGen) {
 					if (!gl.isContextLost()) {
 						gl.deleteTexture(texture);
 					}

@@ -83,6 +83,7 @@ const _buckets = Array.from({ length: BUCKET_COUNT }, () => []);
 
 // GPU handles & scratch buffers
 let _gl = null;
+let _gpuGen = 0;
 let _program = null;
 let _vbo = null;
 let _ibo = null;
@@ -150,13 +151,8 @@ function getPlayerClientPos() {
  */
 function ensureGpuResources(gl) {
 	if (_gl !== gl) {
+		invalidateGpuState();
 		_gl = gl;
-		_program = null;
-		_vbo = null;
-		_ibo = null;
-		_quadCapacity = 0;
-		_textures.fill(null);
-		_textureRequested.fill(0);
 	}
 
 	if (!_program) {
@@ -170,6 +166,21 @@ function ensureGpuResources(gl) {
 	if (!_ibo || _quadCapacity === 0) {
 		ensureQuadCapacity(gl, INITIAL_QUAD_CAPACITY);
 	}
+}
+
+/**
+ * Drop GPU handles and texture cache without deleting them (for context loss / GL switch).
+ */
+function invalidateGpuState() {
+	_gpuGen++;
+	_gl = null;
+	_program = null;
+	_vbo = null;
+	_ibo = null;
+	_quadCapacity = 0;
+	_textures.fill(null);
+	_textureRequested.fill(0);
+	_appliedClearColor.fill(-1);
 }
 
 /**
@@ -224,10 +235,11 @@ function requestTexture(gl, name) {
 		return;
 	}
 	_textureRequested[idx] = 1;
+	const gen = _gpuGen;
 
 	Client.loadFile(TEXTURE_PATHS[name], function (buffer) {
 		WebGL.texture(gl, buffer, function (texture) {
-			if (_gl !== gl) {
+			if (_gl !== gl || gen !== _gpuGen) {
 				if (!gl.isContextLost()) {
 					gl.deleteTexture(texture);
 				}
@@ -236,6 +248,60 @@ function requestTexture(gl, name) {
 			_textures[idx] = texture;
 		});
 	});
+}
+
+function entryNeedsRenderer(entry) {
+	if (!entry) {
+		return false;
+	}
+	return (
+		Boolean(entry.Star_Effect) ||
+		(Array.isArray(entry.Cloud_Effect) && entry.Cloud_Effect.length > 0) ||
+		(Array.isArray(entry.Old_Cloud_Effect) && entry.Old_Cloud_Effect.length > 0)
+	);
+}
+
+function requestSkyTextures(gl, entry) {
+	if (!entry) {
+		return;
+	}
+	if (Array.isArray(entry.Cloud_Effect) && entry.Cloud_Effect.length > 0) {
+		requestTexture(gl, 'cloud1');
+		requestTexture(gl, 'cloud2');
+		requestTexture(gl, 'cloud3');
+		requestTexture(gl, 'cloud4');
+	}
+
+	if (entry.Star_Effect) {
+		requestTexture(gl, 'star01');
+		requestTexture(gl, 'star02');
+		requestTexture(gl, 'star03');
+		requestTexture(gl, 'star04');
+		requestTexture(gl, 'star05');
+		requestTexture(gl, 'star06');
+	}
+
+	if (Array.isArray(entry.Old_Cloud_Effect)) {
+		for (let i = 0; i < entry.Old_Cloud_Effect.length; i++) {
+			const kind = entry.Old_Cloud_Effect[i];
+			if (kind === WEATHER_EFFECT.CLOUD4) {
+				requestTexture(gl, 'fog1');
+				requestTexture(gl, 'fog2');
+				requestTexture(gl, 'fog3');
+			} else if (kind === WEATHER_EFFECT.STARS || kind === WEATHER_EFFECT.HAMMER_OF_GOD) {
+				requestTexture(gl, 'star01');
+				requestTexture(gl, 'star02');
+				requestTexture(gl, 'star03');
+				requestTexture(gl, 'star04');
+				requestTexture(gl, 'star05');
+				requestTexture(gl, 'star06');
+			} else {
+				requestTexture(gl, 'cloud1');
+				requestTexture(gl, 'cloud2');
+				requestTexture(gl, 'cloud4');
+			}
+		}
+	}
 }
 
 /**
@@ -302,53 +368,26 @@ function init(gl, mapname) {
 	_backgroundFog = Boolean(entry.BG_Fog);
 	syncClearColor(gl, _baseBgColor);
 
-	const needsRenderer =
-		Boolean(entry.Star_Effect) ||
-		(Array.isArray(entry.Cloud_Effect) && entry.Cloud_Effect.length > 0) ||
-		(Array.isArray(entry.Old_Cloud_Effect) && entry.Old_Cloud_Effect.length > 0);
-
-	if (!needsRenderer) {
+	if (!entryNeedsRenderer(entry)) {
 		return;
 	}
 
 	ensureGpuResources(gl);
+	requestSkyTextures(gl, entry);
+}
 
-	if (Array.isArray(entry.Cloud_Effect) && entry.Cloud_Effect.length > 0) {
-		requestTexture(gl, 'cloud1');
-		requestTexture(gl, 'cloud2');
-		requestTexture(gl, 'cloud3');
-		requestTexture(gl, 'cloud4');
-	}
+/**
+ * Invalidate dead GPU resources on WebGL context loss/restoration while keeping
+ * active map sky state intact, and immediately rebuild for the restored context.
+ *
+ * @param {WebGLRenderingContext} [gl]
+ */
+function reset(gl) {
+	invalidateGpuState();
 
-	if (entry.Star_Effect) {
-		requestTexture(gl, 'star01');
-		requestTexture(gl, 'star02');
-		requestTexture(gl, 'star03');
-		requestTexture(gl, 'star04');
-		requestTexture(gl, 'star05');
-		requestTexture(gl, 'star06');
-	}
-
-	if (Array.isArray(entry.Old_Cloud_Effect)) {
-		for (let i = 0; i < entry.Old_Cloud_Effect.length; i++) {
-			const kind = entry.Old_Cloud_Effect[i];
-			if (kind === WEATHER_EFFECT.CLOUD4) {
-				requestTexture(gl, 'fog1');
-				requestTexture(gl, 'fog2');
-				requestTexture(gl, 'fog3');
-			} else if (kind === WEATHER_EFFECT.STARS || kind === WEATHER_EFFECT.HAMMER_OF_GOD) {
-				requestTexture(gl, 'star01');
-				requestTexture(gl, 'star02');
-				requestTexture(gl, 'star03');
-				requestTexture(gl, 'star04');
-				requestTexture(gl, 'star05');
-				requestTexture(gl, 'star06');
-			} else {
-				requestTexture(gl, 'cloud1');
-				requestTexture(gl, 'cloud2');
-				requestTexture(gl, 'cloud4');
-			}
-		}
+	if (gl && !gl.isContextLost() && entryNeedsRenderer(_currentSkyEntry)) {
+		ensureGpuResources(gl);
+		requestSkyTextures(gl, _currentSkyEntry);
 	}
 }
 
@@ -724,13 +763,7 @@ function free(gl) {
 		}
 	}
 
-	_gl = null;
-	_vbo = null;
-	_ibo = null;
-	_program = null;
-	_quadCapacity = 0;
-	_textures.fill(null);
-	_textureRequested.fill(0);
+	invalidateGpuState();
 }
 
 /**
@@ -741,5 +774,6 @@ export default {
 	applyClearColor: applyClearColor,
 	setUpCloudData: setUpCloudData,
 	render: render,
+	reset: reset,
 	free: free
 };

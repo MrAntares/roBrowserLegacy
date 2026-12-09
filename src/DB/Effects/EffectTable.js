@@ -5421,7 +5421,7 @@ export default {
 
 	233: [
 		{
-			//EF_CLOUD3	   Einbroch Industrial Clouds
+			//EF_CLOUD3	   Ground-level Clouds (SkyCloud 2)
 			type: 'FUNC',
 			attachedEntity: false,
 			func: function (Params) {
@@ -11155,7 +11155,7 @@ export default {
 
 	515: [
 		{
-			//EF_CLOUD4	   Airplane Cloud
+			//EF_CLOUD4	   Einbroch Industrial Fog (SkyCloud 3)
 			type: 'FUNC',
 			attachedEntity: false,
 			func: function (Params) {
@@ -11166,7 +11166,7 @@ export default {
 
 	516: [
 		{
-			//EF_CLOUD5	   Thanathos Cloud
+			//EF_CLOUD5	   Airplane Clouds (SkyCloud 4)
 			type: 'FUNC',
 			attachedEntity: false,
 			func: function (Params) {

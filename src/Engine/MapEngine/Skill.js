@@ -112,9 +112,9 @@ function onEffect(pkt) {
 				SakuraWeatherEffect.stop(pkt.AID, Renderer.tick);
 				return;
 			}
-		} else if (pkt.effectID === EffectConst.EF_CLOUD || pkt.effectID === EffectConst.EF_CLOUD2) {
+		} else if (CloudWeatherEffect.supportsEffect(pkt.effectID)) {
 			if (pkt.numdata <= 0) {
-				CloudWeatherEffect.stop(pkt.AID, Renderer.tick);
+				CloudWeatherEffect.stop(pkt.AID, Renderer.tick, pkt.effectID);
 				return;
 			}
 		}
