@@ -1063,6 +1063,25 @@ function computeNodeFinals(model, frame, finals) {
 }
 
 /**
+ * The time the model has played: its clock starts on the first render (the renderer's tick), not on the set-up
+ * call that samples frame 0 when the model is added
+ *
+ * @param {object} model
+ * @param {number} tick - game tick (ms)
+ * @param {boolean} setup - the set-up call
+ * @returns {number} elapsed ms
+ */
+export function animationElapsed(model, tick, setup) {
+	if (model.startTick < 0) {
+		if (setup) {
+			return 0;
+		}
+		model.startTick = tick;
+	}
+	return tick - model.startTick;
+}
+
+/**
  * Update the model's matrices (and moving texture coordinates) for each placement's frame
  *
  * @param {object} gl
@@ -1071,10 +1090,7 @@ function computeNodeFinals(model, frame, finals) {
  * @param {boolean} force
  */
 function updateModelBuffer(gl, model, tick, force) {
-	if (model.startTick < 0) {
-		model.startTick = tick;
-	}
-	let elapsed = tick - model.startTick;
+	let elapsed = animationElapsed(model, tick, force);
 	if (GraphicsSettings.performanceMode) {
 		elapsed = Math.floor(elapsed / 66) * 66;
 	}
@@ -1375,6 +1391,7 @@ function hasAnimatedModels() {
  */
 export default {
 	playbackFrame: playbackFrame,
+	animationElapsed: animationElapsed,
 	sampleTextureChannels: sampleTextureChannels,
 	rsm2NodeTransform: rsm2NodeTransform,
 	transformUV: transformUV,

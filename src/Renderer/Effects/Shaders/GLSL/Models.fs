@@ -3,7 +3,6 @@ precision highp float;
 
 in vec2 vTextureCoord;
 in vec3 vColor;
-in float vAlpha;
 in vec3 vWorldPos;
 out vec4 fragColor;
 

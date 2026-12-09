@@ -107,6 +107,8 @@ export function get(mapname) {
  * @returns {Promise<boolean>}
  */
 export function load() {
+	// the client empties it first: a server without the file keeps no other server's maps
+	table.clear();
 	return new Promise(resolve => {
 		Client.loadFile(
 			'data/viewpointtable.txt',
@@ -115,7 +117,6 @@ export function load() {
 					typeof data === 'string'
 						? data
 						: new TextDecoder('euc-kr').decode(data instanceof ArrayBuffer ? new Uint8Array(data) : data);
-				table.clear();
 				for (const [name, values] of parse(text)) {
 					table.set(name, values);
 				}

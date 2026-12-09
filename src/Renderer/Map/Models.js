@@ -108,10 +108,15 @@ function init(gl, data) {
 	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer);
 	gl.bufferData(gl.ARRAY_BUFFER, data.buffer, gl.STATIC_DRAW);
 
-	function onTextureLoaded(texture, index) {
-		_objects[index].texture = texture;
-		_objects[index].complete = true;
-		_pendingTextures--;
+	// the draws using each texture: a texture is uploaded once for all of them
+	const users = new Map();
+
+	function onTextureLoaded(texture, key) {
+		for (const index of users.get(key)) {
+			_objects[index].texture = texture;
+			_objects[index].complete = true;
+			_pendingTextures--;
+		}
 
 		// Rebuild batches when all textures are loaded
 		if (_pendingTextures <= 0) {
@@ -135,8 +140,17 @@ function init(gl, data) {
 		_objects[i].alphaEntry = null;
 		_objects[i].complete = false;
 
+		// one draw per texture and placement flag, or per TGA/PNG part (MapLoader.mergeMeshes): those share the
+		// texture. Without a file name (the model viewer) each draw has its own.
+		const key = data.infos[i].filename ?? i;
+		if (users.has(key)) {
+			users.get(key).push(i);
+			continue;
+		}
+		users.set(key, [i]);
+
 		// in the client's 16-bit format (TextureCache::Create)
-		WebGL.worldTexture(gl, data.infos[i].texture, _objects[i].alphaTexture, onTextureLoaded, i);
+		WebGL.worldTexture(gl, data.infos[i].texture, _objects[i].alphaTexture, onTextureLoaded, key);
 	}
 }
 
@@ -205,15 +219,14 @@ function bind(gl, modelView, projection, fog, light) {
 	gl.enableVertexAttribArray(attribute.aPosition);
 	gl.enableVertexAttribArray(attribute.aVertexNormal);
 	gl.enableVertexAttribArray(attribute.aTextureCoord);
-	gl.enableVertexAttribArray(attribute.aAlpha);
 
 	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer);
 
 	// Link attribute
 	gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 9 * 4, 0);
 	gl.vertexAttribPointer(attribute.aVertexNormal, 3, gl.FLOAT, false, 9 * 4, 3 * 4);
+	// the ninth float (the RSM alpha) is left unread: the client draws a model with its actor's alpha
 	gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 9 * 4, 6 * 4);
-	gl.vertexAttribPointer(attribute.aAlpha, 1, gl.FLOAT, false, 9 * 4, 8 * 4);
 
 	// Textures
 	gl.activeTexture(gl.TEXTURE0);
@@ -232,7 +245,6 @@ function unbind(gl) {
 	gl.disableVertexAttribArray(attribute.aPosition);
 	gl.disableVertexAttribArray(attribute.aVertexNormal);
 	gl.disableVertexAttribArray(attribute.aTextureCoord);
-	gl.disableVertexAttribArray(attribute.aAlpha);
 }
 
 /**

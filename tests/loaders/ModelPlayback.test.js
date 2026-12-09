@@ -7,7 +7,7 @@ vi.mock('Preferences/Graphics.js', () => ({ default: {} }));
 
 import AnimatedModels from 'Renderer/Map/AnimatedModels.js';
 
-const { playbackFrame, sampleTextureChannels, transformUV, rsm2NodeTransform } = AnimatedModels;
+const { playbackFrame, sampleTextureChannels, transformUV, rsm2NodeTransform, animationElapsed } = AnimatedModels;
 
 describe('model playback (C3dActorV1/V2::Update)', () => {
 	const rsm2 = { major: 2, fps: 30, animLen: 60 }; // 2000 ms
@@ -77,5 +77,16 @@ describe('RSM2 node transform (C3dNodeV2::Animate)', () => {
 		const out = rsm2NodeTransform(keyed, 0, new Float32Array(16));
 		expect([out[12], out[13], out[14]]).toEqual([1, 2, 3]);
 		expect(out[9]).toBe(1);
+	});
+
+	it('starts the clock on the first render, not on the set-up call', () => {
+		const model = { startTick: -1 };
+		// the set-up call samples frame 0 at tick 0
+		expect(animationElapsed(model, 0, true)).toBe(0);
+		expect(model.startTick).toBe(-1);
+		// the renderer's ticks are wall-clock ms: a one-shot starts from its first frame
+		expect(animationElapsed(model, 1700000000000, false)).toBe(0);
+		expect(animationElapsed(model, 1700000000500, false)).toBe(500);
+		expect(playbackFrame({ major: 2, fps: 30, animLen: 60 }, { type: 1, speed: 1 }, 500)).toBe(15);
 	});
 });

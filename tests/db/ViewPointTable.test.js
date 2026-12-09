@@ -1,8 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('Core/Client.js', () => ({ default: { loadFile: () => {} } }));
+const { loadFile } = vi.hoisted(() => ({ loadFile: vi.fn() }));
+vi.mock('Core/Client.js', () => ({ default: { loadFile } }));
 
-import { parse, key } from 'DB/Map/ViewPointTable.js';
+import { parse, key, get, load } from 'DB/Map/ViewPointTable.js';
 
 describe('ViewPointTable (CSession::LoadMapViewParameters)', () => {
 	const text = [
@@ -31,5 +32,15 @@ describe('ViewPointTable (CSession::LoadMapViewParameters)', () => {
 		expect(key('prontera.gat')).toBe('prontera.rsw');
 		expect(key('1@infi.rsw')).toBe('1@infi.rsw');
 		expect(key('0001@tower.rsw')).toBe('1@tower.rsw');
+	});
+
+	it('empties the table before loading, so a server without the file keeps no maps', async () => {
+		loadFile.mockImplementationOnce((path, onload) => onload(text));
+		expect(await load()).toBe(true);
+		expect(get('ecl_hub01.rsw')).not.toBeNull();
+
+		loadFile.mockImplementationOnce((path, onload, onerror) => onerror());
+		expect(await load()).toBe(false);
+		expect(get('ecl_hub01.rsw') ?? null).toBeNull();
 	});
 });
