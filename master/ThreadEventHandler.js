@@ -14706,13 +14706,13 @@ if (typeof exports !== "undefined") exports.mat3 = mat3$1;
 * @class 4x4 Matrix
 * @name mat4
 */
-var mat4$1 = {};
+var mat4$2 = {};
 /**
 * Creates a new identity mat4
 *
 * @returns {mat4} a new 4x4 matrix
 */
-mat4$1.create = function() {
+mat4$2.create = function() {
 	var out = new GLMAT_ARRAY_TYPE(16);
 	out[0] = 1;
 	out[1] = 0;
@@ -14738,7 +14738,7 @@ mat4$1.create = function() {
 * @param {mat4} a matrix to clone
 * @returns {mat4} a new 4x4 matrix
 */
-mat4$1.clone = function(a) {
+mat4$2.clone = function(a) {
 	var out = new GLMAT_ARRAY_TYPE(16);
 	out[0] = a[0];
 	out[1] = a[1];
@@ -14765,7 +14765,7 @@ mat4$1.clone = function(a) {
 * @param {mat4} a the source matrix
 * @returns {mat4} out
 */
-mat4$1.copy = function(out, a) {
+mat4$2.copy = function(out, a) {
 	out[0] = a[0];
 	out[1] = a[1];
 	out[2] = a[2];
@@ -14790,7 +14790,7 @@ mat4$1.copy = function(out, a) {
 * @param {mat4} out the receiving matrix
 * @returns {mat4} out
 */
-mat4$1.identity = function(out) {
+mat4$2.identity = function(out) {
 	out[0] = 1;
 	out[1] = 0;
 	out[2] = 0;
@@ -14816,7 +14816,7 @@ mat4$1.identity = function(out) {
 * @param {mat4} a the source matrix
 * @returns {mat4} out
 */
-mat4$1.transpose = function(out, a) {
+mat4$2.transpose = function(out, a) {
 	if (out === a) {
 		var a01 = a[1], a02 = a[2], a03 = a[3], a12 = a[6], a13 = a[7], a23 = a[11];
 		out[1] = a[4];
@@ -14858,7 +14858,7 @@ mat4$1.transpose = function(out, a) {
 * @param {mat4} a the source matrix
 * @returns {mat4} out
 */
-mat4$1.invert = function(out, a) {
+mat4$2.invert = function(out, a) {
 	var a00 = a[0], a01 = a[1], a02 = a[2], a03 = a[3], a10 = a[4], a11 = a[5], a12 = a[6], a13 = a[7], a20 = a[8], a21 = a[9], a22 = a[10], a23 = a[11], a30 = a[12], a31 = a[13], a32 = a[14], a33 = a[15], b00 = a00 * a11 - a01 * a10, b01 = a00 * a12 - a02 * a10, b02 = a00 * a13 - a03 * a10, b03 = a01 * a12 - a02 * a11, b04 = a01 * a13 - a03 * a11, b05 = a02 * a13 - a03 * a12, b06 = a20 * a31 - a21 * a30, b07 = a20 * a32 - a22 * a30, b08 = a20 * a33 - a23 * a30, b09 = a21 * a32 - a22 * a31, b10 = a21 * a33 - a23 * a31, b11 = a22 * a33 - a23 * a32, det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
 	if (!det) return null;
 	det = 1 / det;
@@ -14887,7 +14887,7 @@ mat4$1.invert = function(out, a) {
 * @param {mat4} a the source matrix
 * @returns {mat4} out
 */
-mat4$1.adjoint = function(out, a) {
+mat4$2.adjoint = function(out, a) {
 	var a00 = a[0], a01 = a[1], a02 = a[2], a03 = a[3], a10 = a[4], a11 = a[5], a12 = a[6], a13 = a[7], a20 = a[8], a21 = a[9], a22 = a[10], a23 = a[11], a30 = a[12], a31 = a[13], a32 = a[14], a33 = a[15];
 	out[0] = a11 * (a22 * a33 - a23 * a32) - a21 * (a12 * a33 - a13 * a32) + a31 * (a12 * a23 - a13 * a22);
 	out[1] = -(a01 * (a22 * a33 - a23 * a32) - a21 * (a02 * a33 - a03 * a32) + a31 * (a02 * a23 - a03 * a22));
@@ -14913,7 +14913,7 @@ mat4$1.adjoint = function(out, a) {
 * @param {mat4} a the source matrix
 * @returns {Number} determinant of a
 */
-mat4$1.determinant = function(a) {
+mat4$2.determinant = function(a) {
 	var a00 = a[0], a01 = a[1], a02 = a[2], a03 = a[3], a10 = a[4], a11 = a[5], a12 = a[6], a13 = a[7], a20 = a[8], a21 = a[9], a22 = a[10], a23 = a[11], a30 = a[12], a31 = a[13], a32 = a[14], a33 = a[15], b00 = a00 * a11 - a01 * a10, b01 = a00 * a12 - a02 * a10, b02 = a00 * a13 - a03 * a10, b03 = a01 * a12 - a02 * a11, b04 = a01 * a13 - a03 * a11, b05 = a02 * a13 - a03 * a12, b06 = a20 * a31 - a21 * a30, b07 = a20 * a32 - a22 * a30, b08 = a20 * a33 - a23 * a30, b09 = a21 * a32 - a22 * a31, b10 = a21 * a33 - a23 * a31;
 	return b00 * (a22 * a33 - a23 * a32) - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
 };
@@ -14925,7 +14925,7 @@ mat4$1.determinant = function(a) {
 * @param {mat4} b the second operand
 * @returns {mat4} out
 */
-mat4$1.multiply = function(out, a, b) {
+mat4$2.multiply = function(out, a, b) {
 	var a00 = a[0], a01 = a[1], a02 = a[2], a03 = a[3], a10 = a[4], a11 = a[5], a12 = a[6], a13 = a[7], a20 = a[8], a21 = a[9], a22 = a[10], a23 = a[11], a30 = a[12], a31 = a[13], a32 = a[14], a33 = a[15];
 	var b0 = b[0], b1 = b[1], b2 = b[2], b3 = b[3];
 	out[0] = b0 * a00 + b1 * a10 + b2 * a20 + b3 * a30;
@@ -14962,7 +14962,7 @@ mat4$1.multiply = function(out, a, b) {
 * Alias for {@link mat4.multiply}
 * @function
 */
-mat4$1.mul = mat4$1.multiply;
+mat4$2.mul = mat4$2.multiply;
 /**
 * Translate a mat4 by the given vector
 *
@@ -14971,7 +14971,7 @@ mat4$1.mul = mat4$1.multiply;
 * @param {vec3} v vector to translate by
 * @returns {mat4} out
 */
-mat4$1.translate = function(out, a, v) {
+mat4$2.translate = function(out, a, v) {
 	var x = v[0], y = v[1], z = v[2], a00, a01, a02, a03, a10, a11, a12, a13, a20, a21, a22, a23;
 	if (a === out) {
 		out[12] = a[0] * x + a[4] * y + a[8] * z + a[12];
@@ -15018,7 +15018,7 @@ mat4$1.translate = function(out, a, v) {
 * @param {vec3} v the vec3 to scale the matrix by
 * @returns {mat4} out
 **/
-mat4$1.scale = function(out, a, v) {
+mat4$2.scale = function(out, a, v) {
 	var x = v[0], y = v[1], z = v[2];
 	out[0] = a[0] * x;
 	out[1] = a[1] * x;
@@ -15047,7 +15047,7 @@ mat4$1.scale = function(out, a, v) {
 * @param {vec3} axis the axis to rotate around
 * @returns {mat4} out
 */
-mat4$1.rotate = function(out, a, rad, axis) {
+mat4$2.rotate = function(out, a, rad, axis) {
 	var x = axis[0], y = axis[1], z = axis[2], len = Math.sqrt(x * x + y * y + z * z), s, c, t, a00, a01, a02, a03, a10, a11, a12, a13, a20, a21, a22, a23, b00, b01, b02, b10, b11, b12, b20, b21, b22;
 	if (Math.abs(len) < GLMAT_EPSILON) return null;
 	len = 1 / len;
@@ -15106,7 +15106,7 @@ mat4$1.rotate = function(out, a, rad, axis) {
 * @param {Number} rad the angle to rotate the matrix by
 * @returns {mat4} out
 */
-mat4$1.rotateX = function(out, a, rad) {
+mat4$2.rotateX = function(out, a, rad) {
 	var s = Math.sin(rad), c = Math.cos(rad), a10 = a[4], a11 = a[5], a12 = a[6], a13 = a[7], a20 = a[8], a21 = a[9], a22 = a[10], a23 = a[11];
 	if (a !== out) {
 		out[0] = a[0];
@@ -15136,7 +15136,7 @@ mat4$1.rotateX = function(out, a, rad) {
 * @param {Number} rad the angle to rotate the matrix by
 * @returns {mat4} out
 */
-mat4$1.rotateY = function(out, a, rad) {
+mat4$2.rotateY = function(out, a, rad) {
 	var s = Math.sin(rad), c = Math.cos(rad), a00 = a[0], a01 = a[1], a02 = a[2], a03 = a[3], a20 = a[8], a21 = a[9], a22 = a[10], a23 = a[11];
 	if (a !== out) {
 		out[4] = a[4];
@@ -15166,7 +15166,7 @@ mat4$1.rotateY = function(out, a, rad) {
 * @param {Number} rad the angle to rotate the matrix by
 * @returns {mat4} out
 */
-mat4$1.rotateZ = function(out, a, rad) {
+mat4$2.rotateZ = function(out, a, rad) {
 	var s = Math.sin(rad), c = Math.cos(rad), a00 = a[0], a01 = a[1], a02 = a[2], a03 = a[3], a10 = a[4], a11 = a[5], a12 = a[6], a13 = a[7];
 	if (a !== out) {
 		out[8] = a[8];
@@ -15203,7 +15203,7 @@ mat4$1.rotateZ = function(out, a, rad) {
 * @param {vec3} v Translation vector
 * @returns {mat4} out
 */
-mat4$1.fromRotationTranslation = function(out, q, v) {
+mat4$2.fromRotationTranslation = function(out, q, v) {
 	var x = q[0], y = q[1], z = q[2], w = q[3], x2 = x + x, y2 = y + y, z2 = z + z, xx = x * x2, xy = x * y2, xz = x * z2, yy = y * y2, yz = y * z2, zz = z * z2, wx = w * x2, wy = w * y2, wz = w * z2;
 	out[0] = 1 - (yy + zz);
 	out[1] = xy + wz;
@@ -15231,7 +15231,7 @@ mat4$1.fromRotationTranslation = function(out, q, v) {
 *
 * @returns {mat4} out
 */
-mat4$1.fromQuat = function(out, q) {
+mat4$2.fromQuat = function(out, q) {
 	var x = q[0], y = q[1], z = q[2], w = q[3], x2 = x + x, y2 = y + y, z2 = z + z, xx = x * x2, xy = x * y2, xz = x * z2, yy = y * y2, yz = y * z2, zz = z * z2, wx = w * x2, wy = w * y2, wz = w * z2;
 	out[0] = 1 - (yy + zz);
 	out[1] = xy + wz;
@@ -15263,7 +15263,7 @@ mat4$1.fromQuat = function(out, q) {
 * @param {Number} far Far bound of the frustum
 * @returns {mat4} out
 */
-mat4$1.frustum = function(out, left, right, bottom, top, near, far) {
+mat4$2.frustum = function(out, left, right, bottom, top, near, far) {
 	var rl = 1 / (right - left), tb = 1 / (top - bottom), nf = 1 / (near - far);
 	out[0] = near * 2 * rl;
 	out[1] = 0;
@@ -15293,7 +15293,7 @@ mat4$1.frustum = function(out, left, right, bottom, top, near, far) {
 * @param {number} far Far bound of the frustum
 * @returns {mat4} out
 */
-mat4$1.perspective = function(out, fovy, aspect, near, far) {
+mat4$2.perspective = function(out, fovy, aspect, near, far) {
 	var f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
 	out[0] = f / aspect;
 	out[1] = 0;
@@ -15325,7 +15325,7 @@ mat4$1.perspective = function(out, fovy, aspect, near, far) {
 * @param {number} far Far bound of the frustum
 * @returns {mat4} out
 */
-mat4$1.ortho = function(out, left, right, bottom, top, near, far) {
+mat4$2.ortho = function(out, left, right, bottom, top, near, far) {
 	var lr = 1 / (left - right), bt = 1 / (bottom - top), nf = 1 / (near - far);
 	out[0] = -2 * lr;
 	out[1] = 0;
@@ -15354,9 +15354,9 @@ mat4$1.ortho = function(out, left, right, bottom, top, near, far) {
 * @param {vec3} up vec3 pointing up
 * @returns {mat4} out
 */
-mat4$1.lookAt = function(out, eye, center, up) {
+mat4$2.lookAt = function(out, eye, center, up) {
 	var x0, x1, x2, y0, y1, y2, z0, z1, z2, len, eyex = eye[0], eyey = eye[1], eyez = eye[2], upx = up[0], upy = up[1], upz = up[2], centerx = center[0], centery = center[1], centerz = center[2];
-	if (Math.abs(eyex - centerx) < GLMAT_EPSILON && Math.abs(eyey - centery) < GLMAT_EPSILON && Math.abs(eyez - centerz) < GLMAT_EPSILON) return mat4$1.identity(out);
+	if (Math.abs(eyex - centerx) < GLMAT_EPSILON && Math.abs(eyey - centery) < GLMAT_EPSILON && Math.abs(eyez - centerz) < GLMAT_EPSILON) return mat4$2.identity(out);
 	z0 = eyex - centerx;
 	z1 = eyey - centery;
 	z2 = eyez - centerz;
@@ -15416,10 +15416,10 @@ mat4$1.lookAt = function(out, eye, center, up) {
 * @param {mat4} mat matrix to represent as a string
 * @returns {String} string representation of the matrix
 */
-mat4$1.str = function(a) {
+mat4$2.str = function(a) {
 	return "mat4(" + a[0] + ", " + a[1] + ", " + a[2] + ", " + a[3] + ", " + a[4] + ", " + a[5] + ", " + a[6] + ", " + a[7] + ", " + a[8] + ", " + a[9] + ", " + a[10] + ", " + a[11] + ", " + a[12] + ", " + a[13] + ", " + a[14] + ", " + a[15] + ")";
 };
-if (typeof exports !== "undefined") exports.mat4 = mat4$1;
+if (typeof exports !== "undefined") exports.mat4 = mat4$2;
 /**
 * @class Quaternion
 * @name quat
@@ -16265,9 +16265,9 @@ var RSW = class RSW {
 			1
 		],
 		ambient: [
-			0,
-			0,
-			0
+			.3,
+			.3,
+			.3
 		],
 		opacity: 1,
 		direction: gl_matrix_default.vec3.create()
@@ -16284,7 +16284,8 @@ var RSW = class RSW {
 		const version = fp.readByte() + fp.readByte() / 10;
 		if (header != "GRSW") throw new Error(`RSW::load() - Invalid header "${header}", must be "GRSW"`);
 		if (version >= 2.5) this.files.buildnumber = fp.readLong();
-		if (version >= 2.2) fp.readByte();
+		this.renderFlag = 0;
+		if (version >= 2.2) this.renderFlag = fp.readUByte();
 		this.files.ini = fp.readBinaryString(40);
 		this.files.gnd = fp.readBinaryString(40);
 		this.files.gat = fp.readBinaryString(40);
@@ -16347,7 +16348,7 @@ var RSW = class RSW {
 					animSpeed: version >= 1.3 ? fp.readFloat() : 1,
 					blockType: version >= 1.3 ? fp.readLong() : 0,
 					UnknownByte: version >= 2.6 && this.files.buildnumber >= 186 ? fp.readByte() : 0,
-					UnknownByte2: version >= 2.7 ? fp.readLong() : 0,
+					UnknownByte2: version >= 2.7 ? fp.readLong() : -1,
 					filename: fp.readBinaryString(80),
 					nodename: fp.readBinaryString(80),
 					position: [
@@ -16428,6 +16429,7 @@ var RSW = class RSW {
 		return {
 			water: this.water,
 			light: this.light,
+			renderFlag: this.renderFlag || 0,
 			sound: this.sounds,
 			effect: this.effects
 		};
@@ -16447,6 +16449,17 @@ var RSW = class RSW {
 * Import
 */
 var { vec3: vec3$1, vec4 } = gl_matrix_default;
+/**
+* A lightmap channel as the client draws it: GroundLightmapSet::Build uploads the lightmaps as A4R4G4B4
+* (TextureFormat 1, SurfaceDX9's PackColorA4R4G4B4 keeps the top four bits), which DX9 samples as n / 15. The
+* common half shadow (alpha 128) then darkens the ground to 136 / 255, not 128 / 255.
+*
+* @param {number} value 0-255
+* @return {number} 0-255
+*/
+function lightmapTexel(value) {
+	return (value >> 4) * 17;
+}
 /**
 * Ground class loader
 *
@@ -16474,31 +16487,26 @@ var GND = class {
 		this.tiles = this.parseTiles();
 		this.surfaces = this.parseSurfaces();
 		if (this.version >= 1.8) {
-			this.water = {
+			const readRecord = () => ({
 				level: this.fp.readFloat() / 5,
 				type: this.fp.readLong(),
 				waveHeight: this.fp.readFloat() / 5,
 				waveSpeed: this.fp.readFloat(),
 				wavePitch: this.fp.readFloat(),
-				animSpeed: this.fp.readLong(),
-				splitWidth: this.fp.readLong(),
-				splitHeight: this.fp.readLong()
-			};
-			if (this.version >= 1.9) {
-				this.water.Zones = [];
-				const count = this.water.splitWidth * this.water.splitHeight;
-				for (let i = 0; i < count; i++) {
-					const waterSub = {
-						level: this.fp.readFloat(),
-						type: this.fp.readLong(),
-						waveHeight: this.fp.readFloat(),
-						waveSpeed: this.fp.readFloat(),
-						wavePitch: this.fp.readFloat(),
-						animSpeed: this.fp.readLong()
-					};
-					this.water.Zones.push(waterSub);
-				}
-			}
+				animSpeed: this.fp.readLong()
+			});
+			const defaults = readRecord();
+			this.water = { ...defaults };
+			this.water.splitWidth = this.fp.readLong();
+			this.water.splitHeight = this.fp.readLong();
+			this.water.ambientLit = this.version < 1.9 && this.water.type === 4;
+			this.water.zones = [];
+			const count = this.water.splitWidth * this.water.splitHeight;
+			for (let i = 0; i < count; i++) if (this.version >= 1.9) this.water.zones.push(readRecord());
+			else this.water.zones.push({
+				...defaults,
+				level: this.fp.readFloat() / 5
+			});
 		}
 	}
 	/**
@@ -16640,10 +16648,10 @@ var GND = class {
 			const y = (i / width | 0) * 8;
 			for (_x = 0; _x < 8; ++_x) for (_y = 0; _y < 8; ++_y) {
 				idx = (x + _x + (y + _y) * _width) * 4;
-				out[idx + 0] = data[pos + per_cell + (_x + _y * 8) * 3 + 0];
-				out[idx + 1] = data[pos + per_cell + (_x + _y * 8) * 3 + 1];
-				out[idx + 2] = data[pos + per_cell + (_x + _y * 8) * 3 + 2];
-				out[idx + 3] = data[pos + (_x + _y * 8)];
+				out[idx + 0] = lightmapTexel(data[pos + per_cell + (_x + _y * 8) * 3 + 0]);
+				out[idx + 1] = lightmapTexel(data[pos + per_cell + (_x + _y * 8) * 3 + 1]);
+				out[idx + 2] = lightmapTexel(data[pos + per_cell + (_x + _y * 8) * 3 + 2]);
+				out[idx + 3] = lightmapTexel(data[pos + (_x + _y * 8)]);
 			}
 		}
 		return out;
@@ -16669,9 +16677,102 @@ var GND = class {
 					b,
 					a
 				], (x + y * width) * 4);
-			}
+			} else data.set([
+				255,
+				255,
+				255,
+				255
+			], (x + y * width) * 4);
 		}
 		return data;
+	}
+	/**
+	* Light of each walkable cell, as RGB: the colour actors are drawn with
+	* (GroundGeometry::InitializeLighting)
+	*
+	* Each walkable cell (two to a ground tile each way) averages five lightmap samples, its own
+	* and the four next to it; a sample is texel (1,1), (5,1), (1,5) or (5,5) of the tile's
+	* lightmap, after the quarter of the tile it is in. The light is RGB / 128 plus the shadow, scaled
+	* down so no channel goes over 1. A walkable cell above the ground's top by more than 2.5
+	* (0.5 here, heights being / 5), as on a bridge, stays white.
+	*
+	* @param {Float32Array} gatCells - GAT cells, 5 values each (4 heights, type)
+	* @param {number} gatWidth
+	* @param {number} gatHeight
+	* @returns {Float32Array} 3 values for each walkable cell, rows of 2 * width
+	*/
+	createLightingData(gatCells, gatWidth, gatHeight) {
+		const width = this.width;
+		const height = this.height;
+		const columns = 2 * width;
+		const rows = 2 * height;
+		const out = new Float32Array(columns * rows * 3).fill(1);
+		const data = this.lightmap.data;
+		const perLightmap = this.lightmap.per_cell * 4;
+		const surfaces = this.surfaces;
+		const tiles = this.tiles;
+		const SAMPLES = [
+			9,
+			13,
+			41,
+			45
+		];
+		const OFFSETS = [
+			[0, 0],
+			[0, -1],
+			[0, 1],
+			[1, 0],
+			[-1, 0]
+		];
+		const sample = (column, row, rgba) => {
+			if (column >= 0 && column >> 1 < width && row >= 0 && row >> 1 < height) {
+				const surface = surfaces[(column >> 1) + (row >> 1) * width];
+				if (surface.tile_up > -1) {
+					const tile = tiles[surface.tile_up];
+					if (tile && tile.light >= 0 && tile.light < this.lightmap.count) {
+						const pixel = SAMPLES[(column & 1) + 2 * (row & 1)];
+						const base = tile.light * perLightmap;
+						rgba[0] += data[base + pixel];
+						rgba[1] += data[base + 64 + pixel * 3];
+						rgba[2] += data[base + 65 + pixel * 3];
+						rgba[3] += data[base + 66 + pixel * 3];
+						return;
+					}
+				}
+			}
+			rgba[0] += 255;
+			rgba[1] += 255;
+			rgba[2] += 255;
+			rgba[3] += 255;
+		};
+		const sum = /* @__PURE__ */ new Float32Array(4);
+		for (let row = 0; row < rows; ++row) for (let column = 0; column < columns; ++column) {
+			let average = 0;
+			if (gatCells && column < gatWidth && row < gatHeight) {
+				const g = (column + row * gatWidth) * 5;
+				average = (gatCells[g] + gatCells[g + 1] + gatCells[g + 2] + gatCells[g + 3]) * .25;
+			}
+			const surface = surfaces[(column >> 1) + (row >> 1) * width];
+			const minimum = surface.tile_up > -1 ? Math.min(...surface.height) : 1e400;
+			if (!(average >= minimum - .5)) continue;
+			sum.fill(0);
+			for (const [dx, dy] of OFFSETS) sample(column + dx, row + dy, sum);
+			const shadow = sum[0] / 5 / 255;
+			let red = sum[1] / 5 * .0078125 + shadow;
+			let green = sum[2] / 5 * .0078125 + shadow;
+			let blue = sum[3] / 5 * .0078125 + shadow;
+			const largest = Math.max(red, green, blue);
+			if (largest > 1) {
+				red /= largest;
+				green /= largest;
+				blue /= largest;
+			}
+			const o = (column + row * columns) * 3;
+			out[o] = red;
+			out[o + 1] = green;
+			out[o + 2] = blue;
+		}
+		return out;
 	}
 	/**
 	* Create ShadowMap data (only used to render shadow on Entities)
@@ -16781,17 +16882,21 @@ var GND = class {
 	/**
 	* Compile GND file
 	*
-	* @param {number} WATER_LEVEL
-	* @param {number} WATER_HEIGHT
+	* @param {object} waterInfo - the map's water: zones (level, waveHeight) split in splitWidth x splitHeight
 	* @return object export
 	*/
-	compile(WATER_LEVEL, WATER_HEIGHT) {
+	compile(waterInfo) {
 		const width = this.width, height = this.height;
 		const surfaces = this.surfaces, tiles = this.tiles;
 		const normals = this.getSmoothNormal();
 		let tile, cell_a, cell_b, n, h_a, h_b;
 		let x, y;
-		const water = [], mesh = [];
+		const zones = waterInfo.zones && waterInfo.zones.length ? waterInfo.zones : [waterInfo];
+		const columns = zones.length > 1 ? waterInfo.splitWidth : 1;
+		const rows = zones.length > 1 ? waterInfo.splitHeight : 1;
+		const zoneWidth = Math.max(1, Math.floor(width / columns)), zoneHeight = Math.max(1, Math.floor(height / rows));
+		const waterZone = (column, row) => Math.min(Math.floor(column / zoneWidth), columns - 1) + Math.min(Math.floor(row / zoneHeight), rows - 1) * columns;
+		const water = zones.map(() => []), mesh = [];
 		const l = {};
 		const lightmap = this.createLightmapImage();
 		const l_count_w = Math.round(Math.sqrt(this.lightmap.count));
@@ -16812,21 +16917,33 @@ var GND = class {
 				n = normals[x + y * width];
 				lightmap_atlas(tile.light);
 				mesh.push((x + 0) * 2, h_a[0], (y + 0) * 2, n[0][0], n[0][1], n[0][2], tile.u1, tile.v1, l.u1, l.v1, (x + .5) / width, (y + .5) / height, (x + 1) * 2, h_a[1], (y + 0) * 2, n[1][0], n[1][1], n[1][2], tile.u2, tile.v2, l.u2, l.v1, (x + 1.5) / width, (y + .5) / height, (x + 1) * 2, h_a[3], (y + 1) * 2, n[2][0], n[2][1], n[2][2], tile.u4, tile.v4, l.u2, l.v2, (x + 1.5) / width, (y + 1.5) / height, (x + 1) * 2, h_a[3], (y + 1) * 2, n[2][0], n[2][1], n[2][2], tile.u4, tile.v4, l.u2, l.v2, (x + 1.5) / width, (y + 1.5) / height, (x + 0) * 2, h_a[2], (y + 1) * 2, n[3][0], n[3][1], n[3][2], tile.u3, tile.v3, l.u1, l.v2, (x + .5) / width, (y + 1.5) / height, (x + 0) * 2, h_a[0], (y + 0) * 2, n[0][0], n[0][1], n[0][2], tile.u1, tile.v1, l.u1, l.v1, (x + .5) / width, (y + .5) / height);
-				if (h_a[0] > WATER_LEVEL - WATER_HEIGHT || h_a[1] > WATER_LEVEL - WATER_HEIGHT || h_a[2] > WATER_LEVEL - WATER_HEIGHT || h_a[3] > WATER_LEVEL - WATER_HEIGHT) water.push((x + 0) * 2, WATER_LEVEL, (y + 0) * 2, (x + 0) % 5 / 5, (y + 0) % 5 / 5, (x + 1) * 2, WATER_LEVEL, (y + 0) * 2, (x + 1) % 5 / 5 || 1, (y + 0) % 5 / 5, (x + 1) * 2, WATER_LEVEL, (y + 1) * 2, (x + 1) % 5 / 5 || 1, (y + 1) % 5 / 5 || 1, (x + 1) * 2, WATER_LEVEL, (y + 1) * 2, (x + 1) % 5 / 5 || 1, (y + 1) % 5 / 5 || 1, (x + 0) * 2, WATER_LEVEL, (y + 1) * 2, (x + 0) % 5 / 5, (y + 1) % 5 / 5 || 1, (x + 0) * 2, WATER_LEVEL, (y + 0) * 2, (x + 0) % 5 / 5, (y + 0) % 5 / 5);
+				const zone = waterZone(x, y);
+				const zoneLevel = zones[zone].level;
+				const reach = zoneLevel - Math.abs(zones[zone].waveHeight);
+				const lowest = Math.max(h_a[0], h_a[1], h_a[2], h_a[3]);
+				if (lowest > reach) {
+					const u0 = (x & 3) * .25, v0 = (y & 3) * .25;
+					const u1 = u0 + .25, v1 = v0 + .25;
+					const diagonal = x + y;
+					const x0 = x * 2, x1 = (x + 1) * 2, z0 = y * 2, z1 = (y + 1) * 2;
+					water[zone].push(x0, zoneLevel, z0, u0, v0, lowest, diagonal, x1, zoneLevel, z0, u1, v0, lowest, diagonal, x1, zoneLevel, z1, u1, v1, lowest, diagonal, x1, zoneLevel, z1, u1, v1, lowest, diagonal, x0, zoneLevel, z1, u0, v1, lowest, diagonal, x0, zoneLevel, z0, u0, v0, lowest, diagonal);
+				}
 			}
 			if (cell_a.tile_front > -1 && y + 1 < height) {
 				tile = tiles[cell_a.tile_front];
 				cell_b = surfaces[x + (y + 1) * width];
 				h_b = cell_b.height;
 				lightmap_atlas(tile.light);
-				mesh.push((x + 0) * 2, h_b[0], (y + 1) * 2, 0, 0, 1, tile.u3, tile.v3, l.u1, l.v2, 0, 0, (x + 1) * 2, h_a[3], (y + 1) * 2, 0, 0, 1, tile.u2, tile.v2, l.u2, l.v1, 0, 0, (x + 1) * 2, h_b[1], (y + 1) * 2, 0, 0, 1, tile.u4, tile.v4, l.u2, l.v2, 0, 0, (x + 0) * 2, h_b[0], (y + 1) * 2, 0, 0, 1, tile.u3, tile.v3, l.u1, l.v2, 0, 0, (x + 1) * 2, h_a[3], (y + 1) * 2, 0, 0, 1, tile.u2, tile.v2, l.u2, l.v1, 0, 0, (x + 0) * 2, h_a[2], (y + 1) * 2, 0, 0, 1, tile.u1, tile.v1, l.u1, l.v1, 0, 0);
+				const frontNormal = h_b[0] <= h_a[2] ? -1 : 1;
+				mesh.push((x + 0) * 2, h_b[0], (y + 1) * 2, 0, 0, frontNormal, tile.u3, tile.v3, l.u1, l.v2, (x + .5) / width, (y + 1.5) / height, (x + 1) * 2, h_a[3], (y + 1) * 2, 0, 0, frontNormal, tile.u2, tile.v2, l.u2, l.v1, (x + 1.5) / width, (y + 1.5) / height, (x + 1) * 2, h_b[1], (y + 1) * 2, 0, 0, frontNormal, tile.u4, tile.v4, l.u2, l.v2, (x + 1.5) / width, (y + 1.5) / height, (x + 0) * 2, h_b[0], (y + 1) * 2, 0, 0, frontNormal, tile.u3, tile.v3, l.u1, l.v2, (x + .5) / width, (y + 1.5) / height, (x + 1) * 2, h_a[3], (y + 1) * 2, 0, 0, frontNormal, tile.u2, tile.v2, l.u2, l.v1, (x + 1.5) / width, (y + 1.5) / height, (x + 0) * 2, h_a[2], (y + 1) * 2, 0, 0, frontNormal, tile.u1, tile.v1, l.u1, l.v1, (x + .5) / width, (y + 1.5) / height);
 			}
 			if (cell_a.tile_right > -1 && x + 1 < width) {
 				tile = tiles[cell_a.tile_right];
 				cell_b = surfaces[x + 1 + y * width];
 				h_b = cell_b.height;
 				lightmap_atlas(tile.light);
-				mesh.push((x + 1) * 2, h_a[1], (y + 0) * 2, 1, 0, 0, tile.u2, tile.v2, l.u2, l.v1, 0, 0, (x + 1) * 2, h_a[3], (y + 1) * 2, 1, 0, 0, tile.u1, tile.v1, l.u1, l.v1, 0, 0, (x + 1) * 2, h_b[0], (y + 0) * 2, 1, 0, 0, tile.u4, tile.v4, l.u2, l.v2, 0, 0, (x + 1) * 2, h_b[0], (y + 0) * 2, 1, 0, 0, tile.u4, tile.v4, l.u2, l.v2, 0, 0, (x + 1) * 2, h_b[2], (y + 1) * 2, 1, 0, 0, tile.u3, tile.v3, l.u1, l.v2, 0, 0, (x + 1) * 2, h_a[3], (y + 1) * 2, 1, 0, 0, tile.u1, tile.v1, l.u1, l.v1, 0, 0);
+				const rightNormal = h_b[0] <= h_a[2] ? -1 : 1;
+				mesh.push((x + 1) * 2, h_a[1], (y + 0) * 2, rightNormal, 0, 0, tile.u2, tile.v2, l.u2, l.v1, (x + 1.5) / width, (y + .5) / height, (x + 1) * 2, h_a[3], (y + 1) * 2, rightNormal, 0, 0, tile.u1, tile.v1, l.u1, l.v1, (x + 1.5) / width, (y + 1.5) / height, (x + 1) * 2, h_b[0], (y + 0) * 2, rightNormal, 0, 0, tile.u4, tile.v4, l.u2, l.v2, (x + 1.5) / width, (y + .5) / height, (x + 1) * 2, h_b[0], (y + 0) * 2, rightNormal, 0, 0, tile.u4, tile.v4, l.u2, l.v2, (x + 1.5) / width, (y + .5) / height, (x + 1) * 2, h_b[2], (y + 1) * 2, rightNormal, 0, 0, tile.u3, tile.v3, l.u1, l.v2, (x + 1.5) / width, (y + 1.5) / height, (x + 1) * 2, h_a[3], (y + 1) * 2, rightNormal, 0, 0, tile.u1, tile.v1, l.u1, l.v1, (x + 1.5) / width, (y + 1.5) / height);
 			}
 		}
 		return {
@@ -16839,8 +16956,9 @@ var GND = class {
 			shadowMap: this.createShadowmapData(),
 			mesh: new Float32Array(mesh),
 			meshVertCount: mesh.length / 12,
-			waterMesh: new Float32Array(water),
-			waterVertCount: water.length / 5
+			waterMesh: new Float32Array(water.flat()),
+			waterVertCount: water.reduce((count, list) => count + list.length, 0) / 7,
+			waterRanges: water.map((list, i) => [water.slice(0, i).reduce((count, other) => count + other.length, 0) / 7, list.length / 7])
 		};
 	}
 };
@@ -16948,7 +17066,7 @@ var GAT = class GAT {
 */
 var vec3 = gl_matrix_default.vec3;
 var mat3 = gl_matrix_default.mat3;
-var mat4 = gl_matrix_default.mat4;
+var mat4$1 = gl_matrix_default.mat4;
 var Box = class {
 	constructor() {
 		this.max = vec3.fromValues(-1e400, -1e400, -1e400);
@@ -17059,9 +17177,9 @@ var Node = class {
 				tvertices[j + 1] = fp.readUByte() / 255;
 				tvertices[j + 2] = fp.readUByte() / 255;
 				tvertices[j + 3] = fp.readUByte() / 255;
-			}
-			tvertices[j + 4] = fp.readFloat() * .98 + .01;
-			tvertices[j + 5] = fp.readFloat() * .98 + .01;
+			} else tvertices[j + 0] = tvertices[j + 1] = tvertices[j + 2] = tvertices[j + 3] = 1;
+			tvertices[j + 4] = fp.readFloat();
+			tvertices[j + 5] = fp.readFloat();
 		}
 		count = fp.readLong();
 		const faces = new Array(count);
@@ -17145,7 +17263,7 @@ var Node = class {
 			}
 		}
 		this.box = new RSM.Box();
-		this.matrix = mat4.create();
+		this.matrix = mat4$1.create();
 		this.textures = textures;
 		this.vertices = vertices;
 		this.tvertices = tvertices;
@@ -17165,19 +17283,19 @@ var Node = class {
 		const v = vec3.create();
 		const box = this.box;
 		const nodes = this.main.nodes;
-		const matrix = mat4.create();
+		const matrix = mat4$1.create();
 		const vertices = this.vertices;
 		const max = Math.max, min = Math.min;
 		let x, y, z;
-		mat4.copy(this.matrix, _matrix);
-		if (this.baseMatrix) mat4.multiply(this.matrix, this.matrix, this.baseMatrix);
-		mat4.translate(this.matrix, this.matrix, this.pos);
-		if (!this.rotKeyframes.length) mat4.rotate(this.matrix, this.matrix, this.rotangle, this.rotaxis);
-		else mat4.rotateQuat(this.matrix, this.matrix, this.rotKeyframes[0].q);
-		mat4.scale(this.matrix, this.matrix, this.scale);
-		mat4.copy(matrix, this.matrix);
-		if (!this.is_only) mat4.translate(matrix, matrix, this.offset);
-		mat4.multiply(matrix, matrix, mat3.toMat4(this.mat3));
+		mat4$1.copy(this.matrix, _matrix);
+		if (this.baseMatrix) mat4$1.multiply(this.matrix, this.matrix, this.baseMatrix);
+		mat4$1.translate(this.matrix, this.matrix, this.pos);
+		if (!this.rotKeyframes.length) mat4$1.rotate(this.matrix, this.matrix, this.rotangle, this.rotaxis);
+		else mat4$1.rotateQuat(this.matrix, this.matrix, this.rotKeyframes[0].q);
+		mat4$1.scale(this.matrix, this.matrix, this.scale);
+		mat4$1.copy(matrix, this.matrix);
+		if (!this.is_only) mat4$1.translate(matrix, matrix, this.offset);
+		mat4$1.multiply(matrix, matrix, mat3.toMat4(this.mat3));
 		for (i = 0, count = vertices.length; i < count; ++i) {
 			x = vertices[i][0];
 			y = vertices[i][1];
@@ -17206,8 +17324,8 @@ var Node = class {
 	* @param {mat4} instance_matrix
 	*/
 	compile(instance_matrix) {
-		const modelViewMat = mat4.create();
-		const normalMat = mat4.create();
+		const modelViewMat = mat4$1.create();
+		const normalMat = mat4$1.create();
 		const textures = this.textures;
 		const faces = this.faces;
 		const vertices = this.vertices;
@@ -17216,18 +17334,18 @@ var Node = class {
 		const shadeGroup = new Array(32);
 		const shadeGroupUsed = new Array(32);
 		let i, x, y, z, count;
-		const matrix = mat4.create();
-		mat4.identity(matrix);
-		mat4.translate(matrix, matrix, [
+		const matrix = mat4$1.create();
+		mat4$1.identity(matrix);
+		mat4$1.translate(matrix, matrix, [
 			-this.main.box.center[0],
 			-this.main.box.max[1],
 			-this.main.box.center[2]
 		]);
-		mat4.multiply(matrix, matrix, this.matrix);
-		if (!this.is_only) mat4.translate(matrix, matrix, this.offset);
-		mat4.multiply(matrix, matrix, mat3.toMat4(this.mat3));
-		mat4.multiply(modelViewMat, instance_matrix, matrix);
-		mat4.extractRotation(normalMat, modelViewMat);
+		mat4$1.multiply(matrix, matrix, this.matrix);
+		if (!this.is_only) mat4$1.translate(matrix, matrix, this.offset);
+		mat4$1.multiply(matrix, matrix, mat3.toMat4(this.mat3));
+		mat4$1.multiply(modelViewMat, instance_matrix, matrix);
+		mat4$1.extractRotation(normalMat, modelViewMat);
 		count = vertices.length;
 		const vert = new Float32Array(count * 3);
 		for (i = 0; i < count; ++i) {
@@ -17267,8 +17385,8 @@ var Node = class {
 	* @param {number} animLen - Total animation length
 	*/
 	compileAtFrame(instance_matrix, frame, animLen) {
-		const modelViewMat = mat4.create();
-		const normalMat = mat4.create();
+		const modelViewMat = mat4$1.create();
+		const normalMat = mat4$1.create();
 		const textures = this.textures;
 		const faces = this.faces;
 		const vertices = this.vertices;
@@ -17277,31 +17395,31 @@ var Node = class {
 		const shadeGroup = new Array(32);
 		const shadeGroupUsed = new Array(32);
 		let i, x, y, z, count;
-		const matrix = mat4.create();
-		mat4.identity(matrix);
-		mat4.translate(matrix, matrix, [
+		const matrix = mat4$1.create();
+		mat4$1.identity(matrix);
+		mat4$1.translate(matrix, matrix, [
 			-this.main.box.center[0],
 			-this.main.box.max[1],
 			-this.main.box.center[2]
 		]);
-		const nodeMatrix = mat4.create();
-		mat4.identity(nodeMatrix);
-		if (this.baseMatrix) mat4.multiply(nodeMatrix, nodeMatrix, this.baseMatrix);
+		const nodeMatrix = mat4$1.create();
+		mat4$1.identity(nodeMatrix);
+		if (this.baseMatrix) mat4$1.multiply(nodeMatrix, nodeMatrix, this.baseMatrix);
 		const animPos = getPositionAtFrame(this.posKeyframes, frame, animLen);
-		if (animPos) mat4.translate(nodeMatrix, nodeMatrix, animPos);
-		else mat4.translate(nodeMatrix, nodeMatrix, this.pos);
+		if (animPos) mat4$1.translate(nodeMatrix, nodeMatrix, animPos);
+		else mat4$1.translate(nodeMatrix, nodeMatrix, this.pos);
 		const animRot = getRotationAtFrame(this.rotKeyframes, frame, animLen);
-		if (animRot) mat4.rotateQuat(nodeMatrix, nodeMatrix, animRot);
-		else if (this.rotKeyframes && this.rotKeyframes.length > 0) mat4.rotateQuat(nodeMatrix, nodeMatrix, this.rotKeyframes[0].q);
-		else mat4.rotate(nodeMatrix, nodeMatrix, this.rotangle, this.rotaxis);
+		if (animRot) mat4$1.rotateQuat(nodeMatrix, nodeMatrix, animRot);
+		else if (this.rotKeyframes && this.rotKeyframes.length > 0) mat4$1.rotateQuat(nodeMatrix, nodeMatrix, this.rotKeyframes[0].q);
+		else mat4$1.rotate(nodeMatrix, nodeMatrix, this.rotangle, this.rotaxis);
 		const animScale = getScaleAtFrame(this.scaleKeyFrames, frame, animLen);
-		if (animScale) mat4.scale(nodeMatrix, nodeMatrix, animScale);
-		else mat4.scale(nodeMatrix, nodeMatrix, this.scale);
-		mat4.multiply(matrix, matrix, nodeMatrix);
-		if (!this.is_only) mat4.translate(matrix, matrix, this.offset);
-		mat4.multiply(matrix, matrix, mat3.toMat4(this.mat3));
-		mat4.multiply(modelViewMat, instance_matrix, matrix);
-		mat4.extractRotation(normalMat, modelViewMat);
+		if (animScale) mat4$1.scale(nodeMatrix, nodeMatrix, animScale);
+		else mat4$1.scale(nodeMatrix, nodeMatrix, this.scale);
+		mat4$1.multiply(matrix, matrix, nodeMatrix);
+		if (!this.is_only) mat4$1.translate(matrix, matrix, this.offset);
+		mat4$1.multiply(matrix, matrix, mat3.toMat4(this.mat3));
+		mat4$1.multiply(modelViewMat, instance_matrix, matrix);
+		mat4$1.extractRotation(normalMat, modelViewMat);
 		count = vertices.length;
 		const vert = new Float32Array(count * 3);
 		for (i = 0; i < count; ++i) {
@@ -17413,6 +17531,7 @@ var Node = class {
 		const textures = this.textures;
 		const tver = this.tvertices;
 		const alpha = this.main.alpha;
+		const shadeType = this.main.shadeType;
 		const offset = [];
 		let face, idx, tidx, out;
 		for (i = 0, count = textures.length; i < count; ++i) offset[textures[i]] = 0;
@@ -17434,7 +17553,7 @@ var Node = class {
 				out[o + 5] = norm[k + 2];
 				out[o + 6] = tver[b + 4];
 				out[o + 7] = tver[b + 5];
-				out[o + 8] = alpha;
+				out[o + 8] = RSM.vertexAlpha(alpha, tver, tidx[j], shadeType);
 			}
 			offset[t] = o;
 		}
@@ -17452,6 +17571,7 @@ var Node = class {
 		const textures = this.textures;
 		const tver = this.tvertices;
 		const alpha = this.main.alpha;
+		const shadeType = this.main.shadeType;
 		const offset = [];
 		let norm, face, idx, tidx, out;
 		for (i = 0, count = textures.length; i < count; ++i) offset[textures[i]] = 0;
@@ -17474,7 +17594,7 @@ var Node = class {
 				out[o + 5] = norm[a + 2];
 				out[o + 6] = tver[b + 4];
 				out[o + 7] = tver[b + 5];
-				out[o + 8] = alpha;
+				out[o + 8] = RSM.vertexAlpha(alpha, tver, tidx[j], shadeType);
 			}
 			offset[t] = o;
 		}
@@ -17502,6 +17622,22 @@ var RSM = class RSM {
 	*/
 	static Box = Box;
 	/**
+	* A mesh vertex's alpha, carrying C3dNode::Prepare's half light: a lit (flat or smooth) model takes
+	* half the light at a texture vertex whose colour is not 0. The model shaders read an alpha of 1.5 or
+	* more as that flag (alpha + 2), which keeps the mesh at 9 floats a vertex.
+	*
+	* @param {number} alpha model alpha (0-1)
+	* @param {Float32Array} tvertices texture vertices, 6 floats each (colour bytes / 255, u, v)
+	* @param {number} index texture vertex index
+	* @param {number} shadeType RSM.SHADING
+	* @returns {number}
+	*/
+	static vertexAlpha(alpha, tvertices, index, shadeType) {
+		const b = index * 6;
+		const coloured = tvertices[b] || tvertices[b + 1] || tvertices[b + 2] || tvertices[b + 3];
+		return shadeType !== RSM.SHADING.NONE && coloured ? alpha + 2 : alpha;
+	}
+	/**
 	* Loading RSM file
 	*
 	* @param {ArrayBuffer} data
@@ -17518,7 +17654,7 @@ var RSM = class RSM {
 		const major = fp.readByte();
 		const minor = fp.readByte();
 		this.version = major + minor / 10;
-		if (major === 2 && minor >= 2) {
+		if (major === 2) {
 			this.loadRsm2(fp, minor);
 			return;
 		}
@@ -17669,9 +17805,12 @@ var RSM = class RSM {
 			const tvertices = new Float32Array(tvertexCount * 6);
 			for (let j = 0; j < tvertexCount; j++) {
 				const offset = j * 6;
-				fp.readULong();
-				tvertices[offset + 4] = fp.readFloat() * .98 + .01;
-				tvertices[offset + 5] = fp.readFloat() * .98 + .01;
+				tvertices[offset + 0] = fp.readUByte() / 255;
+				tvertices[offset + 1] = fp.readUByte() / 255;
+				tvertices[offset + 2] = fp.readUByte() / 255;
+				tvertices[offset + 3] = fp.readUByte() / 255;
+				tvertices[offset + 4] = fp.readFloat();
+				tvertices[offset + 5] = fp.readFloat();
 			}
 			const faceCount = fp.readLong();
 			const faces = new Array(faceCount);
@@ -17730,14 +17869,21 @@ var RSM = class RSM {
 				pz: fp.readFloat(),
 				Data: fp.readLong()
 			};
+			const textureAnimations = {};
 			if (minor === 3) {
 				const uvAnimationCount = fp.readLong();
 				for (let j = 0; j < uvAnimationCount; j++) {
-					fp.readLong();
+					const slot = fp.readLong();
+					const channels = textureAnimations[slot] || (textureAnimations[slot] = {});
 					const typeCount = fp.readLong();
 					for (let k = 0; k < typeCount; k++) {
-						fp.readLong();
-						fp.seek(fp.readLong() * 8, SEEK_CUR);
+						const channel = fp.readLong();
+						const keys = channels[channel] || (channels[channel] = []);
+						const keyCount = fp.readLong();
+						for (let key = 0; key < keyCount; key++) keys.push({
+							frame: fp.readLong(),
+							value: fp.readFloat()
+						});
 					}
 				}
 			}
@@ -17785,7 +17931,7 @@ var RSM = class RSM {
 				1
 			];
 			node.box = new RSM.Box();
-			node.matrix = mat4.create();
+			node.matrix = mat4$1.create();
 			node.vertices = vertices;
 			node.tvertices = tvertices;
 			node.faces = faces;
@@ -17793,8 +17939,9 @@ var RSM = class RSM {
 			node.posKeyframes = positionKeyFrames;
 			node.scaleKeyFrames = scaleKeyFrames;
 			node.textureKeyFrameGroup = [];
+			node.textureAnimations = textureAnimations;
 			node.absoluteTransform = true;
-			node.baseMatrix = mat4.create();
+			node.baseMatrix = mat4$1.create();
 			node.baseMatrix[0] = transform[0];
 			node.baseMatrix[1] = transform[1];
 			node.baseMatrix[2] = transform[2];
@@ -17833,28 +17980,38 @@ var RSM = class RSM {
 	* @param {number} height
 	*/
 	createInstance(model, width, height) {
-		const matrix = mat4.create();
-		mat4.identity(matrix);
-		mat4.translate(matrix, matrix, [
+		const matrix = mat4$1.create();
+		mat4$1.identity(matrix);
+		mat4$1.translate(matrix, matrix, [
 			model.position[0] + width,
 			model.position[1],
 			model.position[2] + height
 		]);
-		mat4.rotateZ(matrix, matrix, model.rotation[2] / 180 * Math.PI);
-		mat4.rotateX(matrix, matrix, model.rotation[0] / 180 * Math.PI);
-		mat4.rotateY(matrix, matrix, model.rotation[1] / 180 * Math.PI);
-		mat4.scale(matrix, matrix, model.scale);
-		if (this.main_node.main.version >= 2.2) {
-			mat4.scale(matrix, matrix, this.main_node.flip);
-			mat4.translate(matrix, matrix, this.main_node.offset);
-			mat4.translate(matrix, matrix, [
+		mat4$1.rotateZ(matrix, matrix, model.rotation[2] / 180 * Math.PI);
+		mat4$1.rotateX(matrix, matrix, model.rotation[0] / 180 * Math.PI);
+		mat4$1.rotateY(matrix, matrix, model.rotation[1] / 180 * Math.PI);
+		mat4$1.scale(matrix, matrix, model.scale);
+		if (this.main_node.main.version >= 2) {
+			mat4$1.scale(matrix, matrix, this.main_node.flip);
+			mat4$1.translate(matrix, matrix, this.main_node.offset);
+			mat4$1.translate(matrix, matrix, [
 				0,
 				this.box.range[1],
 				0
 			]);
-			mat4.translate(matrix, matrix, this.box.offset);
+			mat4$1.translate(matrix, matrix, this.box.offset);
 		}
 		this.instances.push(matrix);
+		if (!this.instancePlayback) this.instancePlayback = [];
+		const speed = Number(model.animSpeed);
+		this.instancePlayback.push({
+			type: model.animType | 0,
+			speed: speed > 0 && speed <= 100 ? speed : 1
+		});
+		if (!this.instanceFlags) this.instanceFlags = [];
+		this.instanceFlags.push(model.UnknownByte ? 1 : 0);
+		if (!this.instanceColors) this.instanceColors = [];
+		this.instanceColors.push(model.UnknownByte2 === void 0 ? -1 : model.UnknownByte2);
 	}
 	/**
 	* Calculate model bounding box
@@ -17862,12 +18019,13 @@ var RSM = class RSM {
 	calcBoundingBox() {
 		let i, j;
 		const box = this.box;
-		const matrix = mat4.create();
+		const matrix = mat4$1.create();
 		const nodes = this.nodes;
 		const min = Math.min, max = Math.max;
 		const count = nodes.length;
-		mat4.identity(matrix);
-		this.main_node.calcBoundingBox(matrix);
+		mat4$1.identity(matrix);
+		if (this.main_node.absoluteTransform) for (j = 0; j < count; ++j) nodes[j].calcBoundingBox(matrix);
+		else this.main_node.calcBoundingBox(matrix);
 		for (i = 0; i < 3; ++i) {
 			for (j = 0; j < count; ++j) {
 				box.max[i] = max(box.max[i], nodes[j].box.max[i]);
@@ -17903,7 +18061,7 @@ var RSM = class RSM {
 		if (this._hasanimation) return true;
 		for (let i = 0; i < this.nodes.length; i++) {
 			const node = this.nodes[i];
-			if (node.rotKeyframes && node.rotKeyframes.length > 0 || node.posKeyframes && node.posKeyframes.length > 0 || node.scaleKeyFrames && node.scaleKeyFrames.length > 0) {
+			if (node.rotKeyframes && node.rotKeyframes.length > 0 || node.posKeyframes && node.posKeyframes.length > 0 || node.scaleKeyFrames && node.scaleKeyFrames.length > 0 || node.textureAnimations && Object.keys(node.textureAnimations).length > 0) {
 				this._hasanimation = true;
 				return true;
 			}
@@ -19580,6 +19738,102 @@ var FileManager = class FileManager {
 		});
 	}
 };
+// src/Renderer/Map/ModelLighting.js
+/**
+* Renderer/Map/ModelLighting.js
+*
+* A world model's lighting as C3dActor::Prepare bakes it (ModelLighting.cpp): once, when the map loads, every face
+* corner gets a colour, and the texture is drawn times that colour.
+*
+* - flat and smooth: min(max(dot(normal, light), 0) × diffuse + ambient, 1) per channel, times the placement's colour,
+*   and half of that on a texture vertex the RSM marks as shaded (LitColor);
+* - unlit (shadeType 0): the placement's colour alone (MODEL_SHADE_UNLIT).
+*
+* The placement's colour is the RSW 2.7 record's int (WorldModelRecord::index, -1 = white), stored in
+* C3dActor::color as B, G, R, A bytes. Its alpha is replaced by the actor's.
+*
+* Static map meshes are 9 floats a vertex (position, normal, uv, alpha; RSM.vertexAlpha adds 2 to the alpha of a
+* shaded corner). bakeMesh writes the colour over the normal and takes the 2 back out.
+*/
+var mat4 = gl_matrix_default.mat4;
+/**
+* The light direction the map's longitude and latitude give (the same as MapRenderer's)
+*
+* @param {number} longitude degrees
+* @param {number} latitude degrees
+* @returns {Float32Array} direction
+*/
+function lightDirection(longitude, latitude) {
+	const mat = mat4.create();
+	mat4.rotateY(mat, mat, longitude * Math.PI / 180);
+	mat4.rotateX(mat, mat, latitude * Math.PI / 180);
+	const out = mat4.multiplyVec3([
+		0,
+		1,
+		0
+	], mat);
+	return new Float32Array([
+		-out[0],
+		-out[1],
+		-out[2]
+	]);
+}
+/**
+* The RSW placement colour as r, g, b in 0..1
+*
+* @param {number} value the record's int (B, G, R, A bytes, low to high)
+* @returns {number[]} rgb
+*/
+function placementColor(value) {
+	const v = value | 0;
+	return [
+		(v >>> 16 & 255) / 255,
+		(v >>> 8 & 255) / 255,
+		(v & 255) / 255
+	];
+}
+/**
+* Bake the client's face colours into a static model mesh, in place
+*
+* @param {Float32Array} mesh 9 floats a vertex
+* @param {number} shadeType RSM shade type (0 unlit)
+* @param {number[]} color placement colour, r, g, b in 0..1
+* @param {object} light { direction, diffuse, ambient }
+*/
+function bakeMesh(mesh, shadeType, color, light) {
+	const dir = light.direction;
+	const diffuse = light.diffuse;
+	const ambient = light.ambient;
+	const r = Math.round(color[0] * 255);
+	const g = Math.round(color[1] * 255);
+	const b = Math.round(color[2] * 255);
+	for (let o = 0; o < mesh.length; o += 9) {
+		if (shadeType === 0) {
+			mesh[o + 3] = r / 255;
+			mesh[o + 4] = g / 255;
+			mesh[o + 5] = b / 255;
+			continue;
+		}
+		const nx = mesh[o + 3];
+		const ny = mesh[o + 4];
+		const nz = mesh[o + 5];
+		const len = Math.hypot(nx, ny, nz) || 1;
+		const amount = Math.max((nx * dir[0] + ny * dir[1] + nz * dir[2]) / len, 0);
+		let factor = 1;
+		if (mesh[o + 8] >= 1.5) {
+			factor = .5;
+			mesh[o + 8] -= 2;
+		}
+		mesh[o + 3] = Math.min(Math.floor(factor * Math.min(amount * diffuse[0] + ambient[0], 1) * r), 255) / 255;
+		mesh[o + 4] = Math.min(Math.floor(factor * Math.min(amount * diffuse[1] + ambient[1], 1) * g), 255) / 255;
+		mesh[o + 5] = Math.min(Math.floor(factor * Math.min(amount * diffuse[2] + ambient[2], 1) * b), 255) / 255;
+	}
+}
+var ModelLighting_default = {
+	lightDirection,
+	placementColor,
+	bakeMesh
+};
 // src/Loaders/MapLoader.js
 /**
 * Loaders/MapLoader.js
@@ -19710,6 +19964,20 @@ function release(data) {
 *
 * @param {array} file list to load
 */
+/**
+* The water types to load: one for each zone that has water cells
+*
+* @param {object} water - the map's water, with zones
+* @param {object} compiledGround - with waterVertCount and waterRanges ([first, count] per zone)
+* @return {Array<number>} distinct types
+*/
+function waterTypes(water, compiledGround) {
+	if (!compiledGround.waterVertCount) return [];
+	const zones = water.zones && water.zones.length ? water.zones : [water];
+	const ranges = compiledGround.waterRanges;
+	const types = zones.filter((zone, i) => !ranges || ranges[i] && ranges[i][1] > 0).map((zone) => zone.type);
+	return [...new Set(types)];
+}
 var Loader = class Loader {
 	/**
 	* @param {Array} list of files to load
@@ -19818,6 +20086,7 @@ var MapLoader = class {
 			if (path in FileManager.filesAlias) return FileManager.filesAlias[path];
 			return path;
 		}
+		let loadedAltitude = null;
 		function onWorldReady(resourceWorld) {
 			if (!resourceWorld) {
 				loader.onload(false, `Can't find file "${mapname}" ! `);
@@ -19841,6 +20110,7 @@ var MapLoader = class {
 				return false;
 			}
 			loader.setProgress(2);
+			loadedAltitude = altitude;
 			loader.ondata("MAP_ALTITUDE", altitude.compile());
 			return true;
 		}
@@ -19852,14 +20122,29 @@ var MapLoader = class {
 			}
 			loader.setProgress(3);
 			if (ground && ground.version >= 1.8) world.water = ground.water;
-			const compiledGround = ground.compile(world.water.level, world.water.waveHeight);
+			else {
+				const water = world.water;
+				water.ambientLit = water.type === 4;
+				water.zones = [{
+					level: water.level,
+					type: water.type,
+					waveHeight: water.waveHeight,
+					waveSpeed: Math.trunc(water.waveSpeed) % 360,
+					wavePitch: Math.trunc(water.wavePitch),
+					animSpeed: water.animSpeed
+				}];
+			}
+			const compiledGround = ground.compile(world.water);
+			compiledGround.lighting = ground.createLightingData(loadedAltitude?.cells, loadedAltitude?.width ?? 0, loadedAltitude?.height ?? 0);
+			world.water.types = waterTypes(world.water, compiledGround);
 			loader.fileCount = ground.textures.length + world.models.length * 3;
-			if (compiledGround.waterVertCount) loader.fileCount += 32;
+			loader.fileCount += 32 * world.water.types.length;
 			loader.loadGroundTextures(world, compiledGround, function onLoaded(waters, textures) {
 				world.water.images = waters;
 				compiledGround.textures = textures;
 				loader.ondata("MAP_WORLD", world.compile());
 				loader.ondata("MAP_GROUND", compiledGround);
+				loader.light = world.light;
 				loader.loadModels(world.models, ground);
 			});
 		}
@@ -19875,17 +20160,18 @@ var MapLoader = class {
 	loadGroundTextures(world, ground, callback) {
 		let i, count;
 		const textures = [];
-		if (ground.waterVertCount) {
-			const path = `data\\texture\\\xbf\xf6\xc5\xcd/water${world.water.type}`;
+		const types = world.water.types || [];
+		types.forEach((type) => {
+			const path = `data\\texture\\\xbf\xf6\xc5\xcd/water${type}`;
 			for (i = 0; i < 32; ++i) textures.push(`${path}${i < 10 ? "0" + i : i}.jpg`);
-		}
+		});
 		for (i = 0, count = ground.textures.length; i < count; ++i) textures.push(`data\\texture\\${ground.textures[i]}`);
 		const loader = new Loader(textures, this.requests);
 		loader.onprogress = () => {
 			this.setProgress(3 + 97 / this.fileCount * ++this.offset);
 		};
 		loader.onload = (_textures) => {
-			callback(_textures.splice(0, ground.waterVertCount ? 32 : 0), _textures);
+			callback(_textures.splice(0, 32 * types.length), _textures);
 		};
 		loader.start();
 	}
@@ -19936,6 +20222,25 @@ var MapLoader = class {
 		const progress = this.progress;
 		const models = [];
 		const animatedModels = [];
+		const worldLight = this.light || {
+			longitude: 45,
+			latitude: 45,
+			diffuse: [
+				1,
+				1,
+				1
+			],
+			ambient: [
+				.3,
+				.3,
+				.3
+			]
+		};
+		const light = {
+			direction: ModelLighting_default.lightDirection(worldLight.longitude, worldLight.latitude),
+			diffuse: worldLight.diffuse,
+			ambient: worldLight.ambient
+		};
 		bufferSize = 0;
 		for (i = 0, count = objects.length; i < count; ++i) {
 			if (objects[i].hasAnimation && objects[i].hasAnimation()) {
@@ -19945,12 +20250,19 @@ var MapLoader = class {
 			}
 			object = objects[i].compile();
 			nodes = object.meshes;
+			const instanceCount = objects[i].instances.length;
+			const instanceFlags = objects[i].instanceFlags || [];
+			const instanceColors = objects[i].instanceColors || [];
+			const shadeType = objects[i].shadeType | 0;
 			for (j = 0, size = nodes.length; j < size; ++j) {
 				meshes = nodes[j];
+				const color = ModelLighting_default.placementColor(instanceColors[j % instanceCount] === void 0 ? -1 : instanceColors[j % instanceCount]);
 				for (index in meshes) {
+					ModelLighting_default.bakeMesh(meshes[index], shadeType, color, light);
 					models.push({
 						texture: `data\\texture\\${object.textures[index]}`,
 						alpha: objects[i].alpha,
+						flag: instanceFlags[j % instanceCount] | 0,
 						mesh: meshes[index]
 					});
 					bufferSize += meshes[index].length;
@@ -19969,7 +20281,7 @@ var MapLoader = class {
 	*/
 	mergeMeshes(objects, bufferSize) {
 		let i, j, count, size, offset;
-		let object, texture;
+		let object, texture, flag;
 		const textures = [], infos = [];
 		const fcount = 1 / 9;
 		const progress = this.progress;
@@ -19979,14 +20291,22 @@ var MapLoader = class {
 		for (i = 0, j = 0, count = objects.length; i < count; ++i) {
 			object = objects[i];
 			size = object.mesh.length;
-			if (texture === object.texture) infos[j - 1].vertCount += size * fcount;
+			const alphaPart = /\.(tga|png)$/i.test(object.texture);
+			if (texture === object.texture && flag === object.flag && !alphaPart) infos[j - 1].vertCount += size * fcount;
 			else {
+				if (texture !== object.texture) textures.push(object.texture);
 				texture = object.texture;
-				textures.push(texture);
+				flag = object.flag;
 				infos[j++] = {
 					filename: texture,
+					flag,
 					vertOffset: offset * fcount,
-					vertCount: size * fcount
+					vertCount: size * fcount,
+					sortPos: alphaPart ? [
+						object.mesh[0],
+						object.mesh[1],
+						object.mesh[2]
+					] : null
 				};
 			}
 			buffer.set(object.mesh, offset);
@@ -20024,6 +20344,10 @@ var MapLoader = class {
 				filename: model.filename,
 				animLen: model.animLen,
 				frameRatePerSecond: model.frameRatePerSecond || 30,
+				major: Math.floor(model.version),
+				instancePlayback: (model.instancePlayback || []).slice(),
+				instanceFlags: (model.instanceFlags || []).slice(),
+				instanceColors: (model.instanceColors || []).slice(),
 				shadeType: model.shadeType,
 				alpha: model.alpha,
 				textures: model.textures.slice(),
@@ -20056,7 +20380,9 @@ var MapLoader = class {
 					mat3: Array.from(node.mat3),
 					rotKeyframes: node.rotKeyframes || [],
 					posKeyframes: node.posKeyframes || [],
-					scaleKeyFrames: node.scaleKeyFrames || []
+					scaleKeyFrames: node.scaleKeyFrames || [],
+					textureAnimations: node.textureAnimations || null,
+					baseMatrix: node.baseMatrix ? Array.from(node.baseMatrix) : null
 				});
 			}
 			this.ondata("MAP_ANIMATED_MODEL", modelData);
@@ -20073,13 +20399,12 @@ var MapLoader = class {
 * @return {number}
 */
 function SortMeshByTextures(a, b) {
-	const reg_tga = /\.tga$/i;
-	if (a.texture.match(reg_tga)) return 1;
-	if (b.texture.match(reg_tga)) return -1;
-	if (a.alpha !== b.alpha) return a.alpha < b.alpha ? 1 : -1;
+	const reg_alpha = /\.(tga|png)$/i;
+	const alphaA = reg_alpha.test(a.texture);
+	if (alphaA !== reg_alpha.test(b.texture)) return alphaA ? 1 : -1;
 	if (a.texture < b.texture) return -1;
 	if (a.texture > b.texture) return 1;
-	return 0;
+	return (a.flag | 0) - (b.flag | 0);
 }
 // src/Core/ThreadEventHandler.js
 /**
