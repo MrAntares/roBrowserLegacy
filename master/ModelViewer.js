@@ -84131,7 +84131,7 @@ var init_PostProcess = __esmMin((() => {
 	};
 }));
 // src/Renderer/Effects/Shaders/VerticalFlip.js
-var _program$40, _buffer$24, _active$4, VerticalFlip;
+var _program$41, _buffer$24, _active$4, VerticalFlip;
 var init_VerticalFlip = __esmMin((() => {
 	init_VerticalFlip$2();
 	init_VerticalFlip$1();
@@ -84140,9 +84140,9 @@ var init_VerticalFlip = __esmMin((() => {
 	_active$4 = false;
 	VerticalFlip = class {
 		static init(gl) {
-			if (_program$40) return;
+			if (_program$41) return;
 			try {
-				_program$40 = WebGL_default.createShaderProgram(gl, VerticalFlip_default$1, VerticalFlip_default);
+				_program$41 = WebGL_default.createShaderProgram(gl, VerticalFlip_default$1, VerticalFlip_default);
 			} catch (e) {
 				console.error("Error when compiling shader VerticalFlip.", e);
 				return;
@@ -84175,19 +84175,19 @@ var init_VerticalFlip = __esmMin((() => {
 		* @param {WebGLFramebuffer} outputFbo - Target
 		*/
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$24 || !_program$40 || !_active$4) return;
+			if (!_buffer$24 || !_program$41 || !_active$4) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$40);
+			gl.useProgram(_program$41);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$24);
-			let posLoc = _program$40.attribute.aPosition;
+			let posLoc = _program$41.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 16, 0);
-			posLoc = _program$40.attribute.aTextureCoord;
+			posLoc = _program$41.attribute.aTextureCoord;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 16, 8);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
-			gl.uniform1i(_program$40.uniform.uTexture, 0);
+			gl.uniform1i(_program$41.uniform.uTexture, 0);
 			gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 			PostProcess.afterRenderPass(gl);
 		}
@@ -84195,13 +84195,13 @@ var init_VerticalFlip = __esmMin((() => {
 		* @returns {WebGLProgram} Shader program
 		*/
 		static program() {
-			return _program$40;
+			return _program$41;
 		}
 		/** Resets effect state */
 		static clean(gl) {
 			_active$4 = false;
 			if (_buffer$24) gl.deleteBuffer(_buffer$24);
-			_program$40 = _buffer$24 = null;
+			_program$41 = _buffer$24 = null;
 		}
 		/** @returns {boolean} Whether the effect is active */
 		static isActive() {
@@ -85982,7 +85982,7 @@ function init$14(gl) {
 		});
 	});
 	_buffer$23 = gl.createBuffer();
-	_program$39 = WebGL_default.createShaderProgram(gl, GridSelector_default$2, GridSelector_default$1);
+	_program$40 = WebGL_default.createShaderProgram(gl, GridSelector_default$2, GridSelector_default$1);
 	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$23);
 	gl.bufferData(gl.ARRAY_BUFFER, _buffer_data.byteLength, gl.DYNAMIC_DRAW);
 }
@@ -85998,10 +85998,10 @@ function init$14(gl) {
 */
 function render$14(gl, modelView, projection, fog, x, y) {
 	if (!_texture$8) return;
-	const uniform = _program$39.uniform;
-	const attribute = _program$39.attribute;
+	const uniform = _program$40.uniform;
+	const attribute = _program$40.attribute;
 	let z;
-	gl.useProgram(_program$39);
+	gl.useProgram(_program$40);
 	gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 	gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -86038,7 +86038,7 @@ function render$14(gl, modelView, projection, fog, x, y) {
 *
 * @param {object} gl context
 */
-function free$8(gl) {
+function free$9(gl) {
 	if (_buffer$23) {
 		gl.deleteBuffer(_buffer$23);
 		_buffer$23 = null;
@@ -86047,12 +86047,12 @@ function free$8(gl) {
 		gl.deleteTexture(_texture$8);
 		_texture$8 = null;
 	}
-	if (_program$39) {
-		gl.deleteProgram(_program$39);
-		_program$39 = null;
+	if (_program$40) {
+		gl.deleteProgram(_program$40);
+		_program$40 = null;
 	}
 }
-var _program$39, _buffer$23, _texture$8, _xy, _buffer_data, GridSelector_default;
+var _program$40, _buffer$23, _texture$8, _xy, _buffer_data, GridSelector_default;
 var init_GridSelector = __esmMin((() => {
 	init_Altitude$1();
 	init_Client();
@@ -86061,7 +86061,7 @@ var init_GridSelector = __esmMin((() => {
 	init_Configs();
 	init_GridSelector$2();
 	init_GridSelector$1();
-	_program$39 = null;
+	_program$40 = null;
 	_buffer$23 = null;
 	_texture$8 = null;
 	_xy = null;
@@ -86089,7 +86089,7 @@ var init_GridSelector = __esmMin((() => {
 	]);
 	GridSelector_default = {
 		init: init$14,
-		free: free$8,
+		free: free$9,
 		render: render$14
 	};
 }));
@@ -86170,9 +86170,9 @@ var init_Ground$2 = __esmMin((() => {
 * @param {object} light structure
 */
 function render$13(gl, modelView, projection, normalMat, fog, light) {
-	const uniform = _program$38.uniform;
-	const attribute = _program$38.attribute;
-	gl.useProgram(_program$38);
+	const uniform = _program$39.uniform;
+	const attribute = _program$39.attribute;
+	gl.useProgram(_program$39);
 	gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 	gl.uniform3fv(uniform.uLightDirection, light.direction);
@@ -86345,7 +86345,7 @@ function init$13(gl, data) {
 	_shadowMap = data.shadowMap;
 	_lighting = data.lighting || null;
 	if (!_buffer$22) _buffer$22 = gl.createBuffer();
-	if (!_program$38) _program$38 = WebGL_default.createShaderProgram(gl, Ground_default$2, Ground_default$1);
+	if (!_program$39) _program$39 = WebGL_default.createShaderProgram(gl, Ground_default$2, Ground_default$1);
 	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$22);
 	gl.bufferData(gl.ARRAY_BUFFER, data.mesh, gl.STATIC_DRAW);
 	initLightmap(gl, data.lightmap, data.lightmapSize);
@@ -86357,7 +86357,7 @@ function init$13(gl, data) {
 *
 * @param {object} gl context
 */
-function free$7(gl) {
+function free$8(gl) {
 	if (_lightmap) {
 		gl.deleteTexture(_lightmap);
 		_lightmap = null;
@@ -86419,7 +86419,7 @@ function getShadowFactor(x, y) {
 	for (y = -3; y < 3; ++y) for (x = -3; x < 3; ++x) factor += _shadowMap[_x + x + (_y + y) * _width * 8];
 	return factor / 36 / 255;
 }
-var procCanvas$2, procCtx$2, _program$38, _buffer$22, _lightmap, _tileColor, _textureAtlas, _shadowMap, _lighting, _vertCount$1, _width, _height, Ground_default;
+var procCanvas$2, procCtx$2, _program$39, _buffer$22, _lightmap, _tileColor, _textureAtlas, _shadowMap, _lighting, _vertCount$1, _width, _height, Ground_default;
 var init_Ground$1 = __esmMin((() => {
 	init_WebGL();
 	init_Texture();
@@ -86429,7 +86429,7 @@ var init_Ground$1 = __esmMin((() => {
 	init_Ground$2();
 	procCanvas$2 = document.createElement("canvas");
 	procCtx$2 = procCanvas$2.getContext("2d", { willReadFrequently: true });
-	_program$38 = null;
+	_program$39 = null;
 	_buffer$22 = null;
 	_lightmap = null;
 	_tileColor = null;
@@ -86441,7 +86441,7 @@ var init_Ground$1 = __esmMin((() => {
 	_height = 0;
 	Ground_default = {
 		init: init$13,
-		free: free$7,
+		free: free$8,
 		render: render$13,
 		getShadowFactor,
 		getLighting
@@ -86502,7 +86502,7 @@ function pack(spr) {
 		for (const spot of placed) spot.frame._atlas = null;
 	};
 }
-var PALETTE_ROWS, UNIT_INDEX, UNIT_RGBA, UNIT_PALETTES, ArrayAtlas, _gl$6, _generation$2, _index$1, _rgba, _palettes, _paletteRows, _paletteNext, SpriteAtlas;
+var PALETTE_ROWS, UNIT_INDEX, UNIT_RGBA, UNIT_PALETTES, ArrayAtlas, _gl$7, _generation$2, _index$1, _rgba, _palettes, _paletteRows, _paletteNext, SpriteAtlas;
 var init_SpriteAtlas = __esmMin((() => {
 	init_Graphics();
 	PALETTE_ROWS = 1024;
@@ -86696,7 +86696,7 @@ var init_SpriteAtlas = __esmMin((() => {
 			}
 		}
 	};
-	_gl$6 = null;
+	_gl$7 = null;
 	_generation$2 = 0;
 	_index$1 = null;
 	_rgba = null;
@@ -86720,13 +86720,13 @@ var init_SpriteAtlas = __esmMin((() => {
 		* @param {WebGL2RenderingContext} gl
 		*/
 		static init(gl) {
-			if (_gl$6 === gl) return;
+			if (_gl$7 === gl) return;
 			if (_index$1) {
 				_index$1.destroy();
 				_rgba.destroy();
 			}
-			if (_palettes) _gl$6.deleteTexture(_palettes);
-			_gl$6 = gl;
+			if (_palettes) _gl$7.deleteTexture(_palettes);
+			_gl$7 = gl;
 			_generation$2++;
 			_index$1 = new ArrayAtlas(gl, false, 2048, 8, 32);
 			_rgba = new ArrayAtlas(gl, true, 1024, 4, 32);
@@ -86748,7 +86748,7 @@ var init_SpriteAtlas = __esmMin((() => {
 		* new generation makes every sprite file pack itself again.
 		*/
 		static contextRestored() {
-			_gl$6 = null;
+			_gl$7 = null;
 			_index$1 = null;
 			_rgba = null;
 			_palettes = null;
@@ -86787,7 +86787,7 @@ var init_SpriteAtlas = __esmMin((() => {
 			const known = _paletteRows.get(texture);
 			if (known !== void 0) return known;
 			if (_paletteNext >= PALETTE_ROWS || !data || data.length < 1024) return -1;
-			const gl = _gl$6;
+			const gl = _gl$7;
 			const row = _paletteNext++;
 			gl.activeTexture(gl.TEXTURE0 + UNIT_PALETTES);
 			gl.bindTexture(gl.TEXTURE_2D, _palettes);
@@ -86827,8 +86827,8 @@ var init_SpriteBatch$1 = __esmMin((() => {
 * @param {WebGL2RenderingContext} gl
 */
 function init$12(gl) {
-	_gl$5 = gl;
-	_program$37 = WebGL_default.createShaderProgram(gl, SpriteBatch_default$1, SpriteBatch_default);
+	_gl$6 = gl;
+	_program$38 = WebGL_default.createShaderProgram(gl, SpriteBatch_default$1, SpriteBatch_default);
 	_quad = gl.createBuffer();
 	gl.bindBuffer(gl.ARRAY_BUFFER, _quad);
 	gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
@@ -86851,7 +86851,7 @@ function init$12(gl) {
 	]), gl.STATIC_DRAW);
 	_instanceBuffer$3 = gl.createBuffer();
 	_vao = gl.createVertexArray();
-	const attribute = _program$37.attribute;
+	const attribute = _program$38.attribute;
 	gl.bindVertexArray(_vao);
 	gl.bindBuffer(gl.ARRAY_BUFFER, _quad);
 	gl.enableVertexAttribArray(attribute.aPosition);
@@ -86880,8 +86880,8 @@ function init$12(gl) {
 * @param {number} first - index of the run's first sprite in the buffer
 */
 function pointInstances(first) {
-	const gl = _gl$5;
-	const attribute = _program$37.attribute;
+	const gl = _gl$6;
+	const attribute = _program$38.attribute;
 	const base = first * STRIDE;
 	gl.vertexAttribPointer(attribute.aPositionZIndex, 4, gl.FLOAT, false, STRIDE, base);
 	gl.vertexAttribPointer(attribute.aOffsetSize, 4, gl.FLOAT, false, STRIDE, base + 16);
@@ -86890,7 +86890,7 @@ function pointInstances(first) {
 	gl.vertexAttribPointer(attribute.aAngleDepthShadowCap, 4, gl.FLOAT, false, STRIDE, base + 64);
 	gl.vertexAttribPointer(attribute.aSource, 3, gl.FLOAT, false, STRIDE, base + 80);
 }
-var mat4$25, FLOATS, STRIDE, SOURCE_OWN, SOURCE_INDEX, SOURCE_RGBA, PALETTE_NONE, PALETTE_OWN, QUEUE_SHADOW, QUEUE_MAIN, Queue$1, Run, _gl$5, _program$37, _vao, _quad, _instanceBuffer$3, _upload, _active$3, _queues, _modelView$3, _viewModel, _projection, _fogColor, _frame, _glState, SpriteBatch;
+var mat4$25, FLOATS, STRIDE, SOURCE_OWN, SOURCE_INDEX, SOURCE_RGBA, PALETTE_NONE, PALETTE_OWN, QUEUE_SHADOW, QUEUE_MAIN, Queue$1, Run, _gl$6, _program$38, _vao, _quad, _instanceBuffer$3, _upload, _active$3, _queues, _modelView$3, _viewModel, _projection, _fogColor, _frame, _glState, SpriteBatch;
 var init_SpriteBatch = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -86941,8 +86941,8 @@ var init_SpriteBatch = __esmMin((() => {
 			this.noCorrection = false;
 		}
 	};
-	_gl$5 = null;
-	_program$37 = null;
+	_gl$6 = null;
+	_program$38 = null;
 	_vao = null;
 	_quad = null;
 	_instanceBuffer$3 = null;
@@ -87011,7 +87011,7 @@ var init_SpriteBatch = __esmMin((() => {
 		*/
 		static open(gl, state) {
 			if (!SpriteBatch.enabled || _active$3 || typeof gl.drawArraysInstanced !== "function") return false;
-			if (!_program$37 || _gl$5 !== gl) init$12(gl);
+			if (!_program$38 || _gl$6 !== gl) init$12(gl);
 			SpriteAtlas.init(gl);
 			SpriteAtlas.recyclePalettes();
 			_glState.depthTest = state.depthTest;
@@ -87064,8 +87064,8 @@ var init_SpriteBatch = __esmMin((() => {
 		* keep using them. Call from Renderer.onContextRestored.
 		*/
 		static contextRestored() {
-			_gl$5 = null;
-			_program$37 = null;
+			_gl$6 = null;
+			_program$38 = null;
 			_vao = null;
 			_quad = null;
 			_instanceBuffer$3 = null;
@@ -87125,14 +87125,14 @@ var init_SpriteBatch = __esmMin((() => {
 			const main = _queues[QUEUE_MAIN];
 			const total = shadow.count + main.count;
 			if (!_active$3 || !total) return 0;
-			const gl = _gl$5;
-			const uniform = _program$37.uniform;
+			const gl = _gl$6;
+			const uniform = _program$38.uniform;
 			if (_upload.length < total * FLOATS) _upload = new Float32Array(total * FLOATS * 2);
 			_upload.set(shadow.data.subarray(0, shadow.count * FLOATS), 0);
 			_upload.set(main.data.subarray(0, main.count * FLOATS), shadow.count * FLOATS);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer$3);
 			gl.bufferData(gl.ARRAY_BUFFER, _upload, gl.STREAM_DRAW, 0, total * FLOATS);
-			gl.useProgram(_program$37);
+			gl.useProgram(_program$38);
 			gl.bindVertexArray(_vao);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, _projection);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, _modelView$3);
@@ -87224,8 +87224,8 @@ function RenderCanvas3D(isBlendModeOne) {
 		RecordCanvas3D.call(this, isBlendModeOne);
 		return;
 	}
-	const uniform = _program$36.uniform;
-	const gl = _gl$4;
+	const uniform = _program$37.uniform;
+	const gl = _gl$5;
 	const use_pal = this.image.palette !== null;
 	if (isBlendModeOne) gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
 	else if (isBlendModeOne === false) gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -87434,13 +87434,13 @@ function setDepth(depthTest, depthMask) {
 	if (_depthTest !== depthTest) {
 		_depthTest = depthTest;
 		if (direct) {
-			if (depthTest) _gl$4.enable(_gl$4.DEPTH_TEST);
-			else _gl$4.disable(_gl$4.DEPTH_TEST);
+			if (depthTest) _gl$5.enable(_gl$5.DEPTH_TEST);
+			else _gl$5.disable(_gl$5.DEPTH_TEST);
 		}
 	}
 	if (_depthMask !== depthMask) {
 		_depthMask = depthMask;
-		if (direct) _gl$4.depthMask(depthMask);
+		if (direct) _gl$5.depthMask(depthMask);
 	}
 }
 /**
@@ -87448,12 +87448,12 @@ function setDepth(depthTest, depthMask) {
 * the bound texture.
 */
 function syncAfterBatch() {
-	_gl$4.useProgram(_program$36);
-	_gl$4.activeTexture(_gl$4.TEXTURE0);
+	_gl$5.useProgram(_program$37);
+	_gl$5.activeTexture(_gl$5.TEXTURE0);
 	_texture$7 = null;
 	_groupId++;
 }
-var mat4$24, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$36, _buffer$21, _ctx$4, _gl$4, _groupId, _lastGroupId, _shadow, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$7, _usepal, _pos$8, _matrix$6, _size$7, _offset, SpriteRenderer;
+var mat4$24, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$37, _buffer$21, _ctx$4, _gl$5, _groupId, _lastGroupId, _shadow, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$7, _usepal, _pos$8, _matrix$6, _size$7, _offset, SpriteRenderer;
 var init_SpriteRenderer = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -87495,10 +87495,10 @@ var init_SpriteRenderer = __esmMin((() => {
 			_ctx$4.restore();
 		};
 	})();
-	_program$36 = null;
+	_program$37 = null;
 	_buffer$21 = null;
 	_ctx$4 = null;
-	_gl$4 = null;
+	_gl$5 = null;
 	_groupId = 0;
 	_lastGroupId = 0;
 	_shadow = null;
@@ -87516,7 +87516,7 @@ var init_SpriteRenderer = __esmMin((() => {
 	_offset = /* @__PURE__ */ new Float32Array(2);
 	SpriteRenderer = class {
 		static get gl() {
-			return _gl$4;
+			return _gl$5;
 		}
 		static get is2D() {
 			return this.render === RenderCanvas2D;
@@ -87633,7 +87633,7 @@ var init_SpriteRenderer = __esmMin((() => {
 					1
 				]), gl.STATIC_DRAW);
 			}
-			if (!_program$36) _program$36 = WebGL_default.createShaderProgram(gl, SpriteRenderer_default$1, SpriteRenderer_default);
+			if (!_program$37) _program$37 = WebGL_default.createShaderProgram(gl, SpriteRenderer_default$1, SpriteRenderer_default);
 			SpriteBatch.enabled = Configs.get("spriteBatching", true) !== false;
 		}
 		/**
@@ -87645,14 +87645,14 @@ var init_SpriteRenderer = __esmMin((() => {
 		* @param {object} fog structure
 		*/
 		static bind3DContext(gl, modelView, projection, fog) {
-			const attribute = _program$36.attribute;
-			const uniform = _program$36.uniform;
+			const attribute = _program$37.attribute;
+			const uniform = _program$37.uniform;
 			if (SpriteBatch.active) {
 				this.flushBatch();
 				SpriteBatch.invalidate();
 			}
 			SpriteBatch.setFrame(modelView, projection, fog, Camera.zoom);
-			gl.useProgram(_program$36);
+			gl.useProgram(_program$37);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uViewModelMat, false, mat4$24.invert(_matrix$6, modelView));
@@ -87674,7 +87674,7 @@ var init_SpriteRenderer = __esmMin((() => {
 			this.render = RenderCanvas3D;
 			this.xSize = 5;
 			this.ySize = 5;
-			_gl$4 = gl;
+			_gl$5 = gl;
 			_depthMask = true;
 			_groupId++;
 		}
@@ -87684,7 +87684,7 @@ var init_SpriteRenderer = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static unbind(gl) {
-			const attribute = _program$36.attribute;
+			const attribute = _program$37.attribute;
 			gl.disableVertexAttribArray(attribute.aPosition);
 			gl.disableVertexAttribArray(attribute.aTextureCoord);
 		}
@@ -87718,7 +87718,7 @@ var init_SpriteRenderer = __esmMin((() => {
 		* @param {function} execute function with this parameters before restore gl state.
 		*/
 		static runWithDepth(depthTest, depthMask, depthCorrection, fn) {
-			if (!_gl$4) {
+			if (!_gl$5) {
 				fn();
 				return;
 			}
@@ -87813,7 +87813,7 @@ function init$11(gl, water) {
 	_vertCount = water.vertCount;
 	_ambientLit = !!water.ambientLit;
 	if (!_vertCount) return;
-	if (!_program$35) _program$35 = WebGL_default.createShaderProgram(gl, Water_default$2, Water_default$1);
+	if (!_program$36) _program$36 = WebGL_default.createShaderProgram(gl, Water_default$2, Water_default$1);
 	_buffer$20 = gl.createBuffer();
 	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$20);
 	gl.bufferData(gl.ARRAY_BUFFER, water.mesh, gl.STATIC_DRAW);
@@ -87853,10 +87853,10 @@ function init$11(gl, water) {
 */
 function render$12(gl, modelView, projection, fog, light, tick) {
 	if (!_vertCount) return;
-	const uniform = _program$35.uniform;
-	const attribute = _program$35.attribute;
+	const uniform = _program$36.uniform;
+	const attribute = _program$36.attribute;
 	const updates = Math.floor(tick / 16);
-	gl.useProgram(_program$35);
+	gl.useProgram(_program$36);
 	gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 	gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -87899,27 +87899,27 @@ function render$12(gl, modelView, projection, fog, light, tick) {
 *
 * @param {object} gl context
 */
-function free$6(gl) {
+function free$7(gl) {
 	if (_buffer$20) {
 		gl.deleteBuffer(_buffer$20);
 		_buffer$20 = null;
 	}
-	if (_program$35) {
-		gl.deleteProgram(_program$35);
-		_program$35 = null;
+	if (_program$36) {
+		gl.deleteProgram(_program$36);
+		_program$36 = null;
 	}
 	_textures$6.forEach((texture) => gl.deleteTexture(texture));
 	_textures$6 = [];
 	_zones = [];
 	_vertCount = 0;
 }
-var _program$35, _buffer$20, _vertCount, _zones, _ambientLit, _textures$6, Water_default;
+var _program$36, _buffer$20, _vertCount, _zones, _ambientLit, _textures$6, Water_default;
 var init_Water = __esmMin((() => {
 	init_WebGL();
 	init_SpriteRenderer();
 	init_Water$2();
 	init_Water$1();
-	_program$35 = null;
+	_program$36 = null;
 	_buffer$20 = null;
 	_vertCount = 0;
 	_zones = [];
@@ -87927,7 +87927,7 @@ var init_Water = __esmMin((() => {
 	_textures$6 = [];
 	Water_default = {
 		init: init$11,
-		free: free$6,
+		free: free$7,
 		render: render$12,
 		zoneState
 	};
@@ -87948,7 +87948,7 @@ var init_OccluderFade$1 = __esmMin((() => {
 	OccluderFade_default = "// Fades world geometry lying between the camera and the followed entity\r\n// (third person camera). Included by the model fragment shaders.\r\n//\r\n// uOccluderFadeMode:\r\n//   0 - disabled\r\n//   1 - dither (screen-door, single opaque pass)\r\n//   2 - alpha, opaque pass: discard fragments inside the fade capsule\r\n//   3 - alpha, blend pass: draw only fragments inside the fade capsule, translucent\r\n//   4 - line of sight query: keep only fragments inside the (narrow) capsule,\r\n//       used with an occlusion query to detect geometry covering the entity\r\n\r\nuniform int   uOccluderFadeMode;\r\nuniform vec3  uOccluderFadeEye;\r\nuniform vec3  uOccluderFadeFocus;\r\nuniform float uOccluderFadeRadius;\r\nuniform float uOccluderFadeOpacity;\r\nuniform float uOccluderFadeStrength;\r\n\r\nconst float OCCLUDER_FADE_BAYER[16] = float[16](\r\n	 0.0,  8.0,  2.0, 10.0,\r\n	12.0,  4.0, 14.0,  6.0,\r\n	 3.0, 11.0,  1.0,  9.0,\r\n	15.0,  7.0, 13.0,  5.0\r\n);\r\n\r\n// The faded region is a cylinder of constant radius from the eye to the focus,\r\n// cut by a vertical plane through the focus (so a raised camera never fades\r\n// anything behind the player); it closes over this distance (cells) before it.\r\nconst float OCCLUDER_FADE_END = 0.5;\r\n\r\n// x: distance to the eye->focus axis,\r\n// y: signed horizontal distance past the focus, along the view direction\r\nvec2 occluderFadeCylinder(vec3 worldPos) {\r\n	vec3 axis = uOccluderFadeFocus - uOccluderFadeEye;\r\n	vec3 rel  = worldPos - uOccluderFadeEye;\r\n	float len  = max(length(axis), 0.01);\r\n	float t    = clamp(dot(rel, axis) / (len * len), 0.0, 1.0);\r\n	// cut plane normal: horizontal view direction, tilting back to the view\r\n	// axis as the camera gets steep (a vertical plane is meaningless top-down)\r\n	vec3 level = vec3(axis.x, 0.0, axis.z);\r\n	float flatness = length(level) / len;\r\n	vec3 hdir  = level / max(length(level), 0.01);\r\n	vec3 cut   = normalize(mix(axis / len, hdir, smoothstep(0.3, 0.6, flatness)));\r\n	return vec2(length(rel - axis * t), dot(worldPos - uOccluderFadeFocus, cut));\r\n}\r\n\r\n// 0.0 = untouched, 1.0 = fully inside the cylinder between eye and focus\r\nfloat occluderFadeAmount(vec3 worldPos) {\r\n	vec2 c = occluderFadeCylinder(worldPos);\r\n	float radial = 1.0 - smoothstep(uOccluderFadeRadius * 0.5, uOccluderFadeRadius, c.x);\r\n	float along  = 1.0 - smoothstep(-OCCLUDER_FADE_END, 0.0, c.y);\r\n	return radial * along * uOccluderFadeStrength;\r\n}\r\n\r\n// Applies the fade to the fragment alpha. Returns false when the fragment must be discarded.\r\nbool occluderFade(vec3 worldPos, inout float alpha) {\r\n	if (uOccluderFadeMode == 0) {\r\n		return true;\r\n	}\r\n\r\n	if (uOccluderFadeMode == 4) {\r\n		vec2 c = occluderFadeCylinder(worldPos);\r\n		// stop short of the focus so the floor under the entity does not count\r\n		return c.x < uOccluderFadeRadius && c.y < -0.5;\r\n	}\r\n\r\n	float fade = occluderFadeAmount(worldPos);\r\n	float visibility = 1.0 - fade * (1.0 - uOccluderFadeOpacity);\r\n\r\n	if (uOccluderFadeMode == 1) {\r\n		ivec2 p = ivec2(gl_FragCoord.xy) & 3;\r\n		float threshold = (OCCLUDER_FADE_BAYER[p.x + p.y * 4] + 0.5) / 16.0;\r\n		return visibility > threshold;\r\n	}\r\n\r\n	if (uOccluderFadeMode == 2) {\r\n		return fade < 0.01;\r\n	}\r\n\r\n	if (fade < 0.01) {\r\n		return false;\r\n	}\r\n	alpha *= visibility;\r\n	return true;\r\n}\r\n";
 }));
 // src/Renderer/Map/OccluderFade.js
-var mat4$23, vec3$7, SHADER_INCLUDE, MODE, SETTING, QUERY, QUERY_RADIUS, FADE_IN_MS, FADE_OUT_MS, _inverse, _eye, _queries, _queryPending, _queryHit, _strength, _lastTick$1, OccluderFade;
+var mat4$23, vec3$7, SHADER_INCLUDE, MODE, SETTING, QUERY, QUERY_RADIUS, FADE_IN_MS, FADE_OUT_MS, _inverse, _eye, _queries, _queryPending, _queryHit, _strength, _lastTick$2, OccluderFade;
 var init_OccluderFade = __esmMin((() => {
 	init_OccluderFade$1();
 	init_Camera();
@@ -87982,7 +87982,7 @@ var init_OccluderFade = __esmMin((() => {
 	_queryPending = [false, false];
 	_queryHit = [false, false];
 	_strength = 0;
-	_lastTick$1 = 0;
+	_lastTick$2 = 0;
 	OccluderFade = class OccluderFade {
 		static MODE = MODE;
 		static SETTING = SETTING;
@@ -88042,8 +88042,8 @@ var init_OccluderFade = __esmMin((() => {
 			_eye[0] = _inverse[12];
 			_eye[1] = _inverse[13];
 			_eye[2] = _inverse[14];
-			const dt = _lastTick$1 ? Math.min(tick - _lastTick$1, 100) : 0;
-			_lastTick$1 = tick;
+			const dt = _lastTick$2 ? Math.min(tick - _lastTick$2, 100) : 0;
+			_lastTick$2 = tick;
 			if (!OccluderFade.isActive()) {
 				_strength = 0;
 				return;
@@ -88160,7 +88160,7 @@ var init_OccluderFade = __esmMin((() => {
 				_queryHit[i] = false;
 			}
 			_strength = 0;
-			_lastTick$1 = 0;
+			_lastTick$2 = 0;
 		}
 	};
 }));
@@ -88302,7 +88302,7 @@ function init$10(gl, data) {
 	_batchesReady = false;
 	_pendingTextures$1 = count;
 	if (!_buffer$19) _buffer$19 = gl.createBuffer();
-	if (!_program$34) _program$34 = WebGL_default.createShaderProgram(gl, Models_default$2, OccluderFade.injectShader(Models_default$1));
+	if (!_program$35) _program$35 = WebGL_default.createShaderProgram(gl, Models_default$2, OccluderFade.injectShader(Models_default$1));
 	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$19);
 	gl.bufferData(gl.ARRAY_BUFFER, data.buffer, gl.STATIC_DRAW);
 	const users = /* @__PURE__ */ new Map();
@@ -88365,9 +88365,9 @@ function drawMeshes(gl, filter) {
 * @param {object} light structure
 */
 function bind$1(gl, modelView, projection, fog, light) {
-	const uniform = _program$34.uniform;
-	const attribute = _program$34.attribute;
-	gl.useProgram(_program$34);
+	const uniform = _program$35.uniform;
+	const attribute = _program$35.attribute;
+	gl.useProgram(_program$35);
 	gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 	gl.uniform3fv(uniform.uLightEnv, light.env);
@@ -88391,7 +88391,7 @@ function bind$1(gl, modelView, projection, fog, light) {
 * @param {object} gl context
 */
 function unbind(gl) {
-	const attribute = _program$34.attribute;
+	const attribute = _program$35.attribute;
 	gl.disableVertexAttribArray(attribute.aPosition);
 	gl.disableVertexAttribArray(attribute.aVertexNormal);
 	gl.disableVertexAttribArray(attribute.aTextureCoord);
@@ -88407,7 +88407,7 @@ function unbind(gl) {
 * @param {object} light structure
 */
 function render$11(gl, modelView, projection, normalMat, fog, light) {
-	const uniform = _program$34.uniform;
+	const uniform = _program$35.uniform;
 	bind$1(gl, modelView, projection, fog, light);
 	setAlphaTest(gl, uniform, 207, false, true);
 	OccluderFade.renderOpaque(gl, uniform, () => drawMeshes(gl, isOpaque$1));
@@ -88443,10 +88443,10 @@ function renderAlpha$1(gl, modelView, projection, normalMat, fog, light, twoPass
 * @param {Array<object>} out the queue
 */
 function collectAlpha$1(gl, modelView, projection, normalMat, fog, light, out) {
-	if (!_program$34) return;
+	if (!_program$35) return;
 	const parts = _batchesReady ? _batches$1 : _objects;
 	_alphaOwner$1.gl = gl;
-	_alphaOwner$1.uniform = _program$34.uniform;
+	_alphaOwner$1.uniform = _program$35.uniform;
 	_alphaOwner$1.frame = {
 		modelView,
 		projection,
@@ -88486,7 +88486,7 @@ function isAlpha$1(part) {
 */
 function renderFaded$1(gl, modelView, projection, normalMat, fog, light) {
 	if (!OccluderFade.needsBlendPass()) return;
-	const uniform = _program$34.uniform;
+	const uniform = _program$35.uniform;
 	bind$1(gl, modelView, projection, fog, light);
 	OccluderFade.renderBlend(gl, uniform, () => {
 		setAlphaTest(gl, uniform, 207, false, true);
@@ -88501,29 +88501,29 @@ function renderFaded$1(gl, modelView, projection, normalMat, fog, light) {
 *
 * @param {object} gl context
 */
-function free$5(gl) {
+function free$6(gl) {
 	let i, count;
 	if (_buffer$19) {
 		gl.deleteBuffer(_buffer$19);
 		_buffer$19 = null;
 	}
-	if (_program$34) {
-		gl.deleteProgram(_program$34);
-		_program$34 = null;
+	if (_program$35) {
+		gl.deleteProgram(_program$35);
+		_program$35 = null;
 	}
 	for (i = 0, count = _objects.length; i < count; ++i) gl.deleteTexture(_objects[i].texture);
 	_objects.length = 0;
 	_batches$1.length = 0;
 	_batchesReady = false;
 }
-var _program$34, _buffer$19, _objects, _batches$1, _batchesReady, _pendingTextures$1, _alphaOwner$1, Models_default;
+var _program$35, _buffer$19, _objects, _batches$1, _batchesReady, _pendingTextures$1, _alphaOwner$1, Models_default;
 var init_Models = __esmMin((() => {
 	init_Models$2();
 	init_Models$1();
 	init_WebGL();
 	init_OccluderFade();
 	init_ModelAlpha();
-	_program$34 = null;
+	_program$35 = null;
 	_buffer$19 = null;
 	_objects = [];
 	_batches$1 = [];
@@ -88553,7 +88553,7 @@ var init_Models = __esmMin((() => {
 		renderAlpha: renderAlpha$1,
 		collectAlpha: collectAlpha$1,
 		renderFaded: renderFaded$1,
-		free: free$5
+		free: free$6
 	};
 }));
 // src/Renderer/Map/AnimatedModels.vs?raw
@@ -90292,7 +90292,7 @@ function updateNodeMatrices(self, frame, client) {
 		getNodeMatrixAtFrame(ctx, nodes[obj.nodeIndex], instances[obj.instIndex], transformOf(obj.nodeIndex), obj.modelMat, obj.normalMat);
 	}
 }
-var _program$33, _normalMat$1, mat4$20, mat3$4, quat$1, vec3$5, _light$1, RsmEffect;
+var _program$34, _normalMat$1, mat4$20, mat3$4, quat$1, vec3$5, _light$1, RsmEffect;
 var init_RsmEffect = __esmMin((() => {
 	init_RsmEffect$2();
 	init_RsmEffect$1();
@@ -90300,7 +90300,7 @@ var init_RsmEffect = __esmMin((() => {
 	init_gl_matrix();
 	init_Client();
 	init_Model();
-	_program$33 = null;
+	_program$34 = null;
 	_normalMat$1 = /* @__PURE__ */ new Float32Array(9);
 	mat4$20 = gl_matrix_default.mat4;
 	mat3$4 = gl_matrix_default.mat3;
@@ -90380,7 +90380,7 @@ var init_RsmEffect = __esmMin((() => {
 			return this.fps * ms / 1e3;
 		}
 		static init(gl) {
-			_program$33 = WebGL_default.createShaderProgram(gl, RsmEffect_default$1, RsmEffect_default);
+			_program$34 = WebGL_default.createShaderProgram(gl, RsmEffect_default$1, RsmEffect_default);
 			this.ready = true;
 		}
 		init(gl, tick) {
@@ -90510,18 +90510,18 @@ var init_RsmEffect = __esmMin((() => {
 			this.ready = false;
 		}
 		static free(gl) {
-			if (_program$33) {
-				gl.deleteProgram(_program$33);
-				_program$33 = null;
+			if (_program$34) {
+				gl.deleteProgram(_program$34);
+				_program$34 = null;
 			}
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog, tick) {
 			mat4$20.toInverseMat3(modelView, _normalMat$1);
 			mat3$4.transpose(_normalMat$1, _normalMat$1);
-			const uniform = _program$33.uniform;
-			const attribute = _program$33.attribute;
-			gl.useProgram(_program$33);
+			const uniform = _program$34.uniform;
+			const attribute = _program$34.attribute;
+			gl.useProgram(_program$34);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniformMatrix3fv(uniform.uNormalMat, false, _normalMat$1);
@@ -90541,7 +90541,7 @@ var init_RsmEffect = __esmMin((() => {
 			gl.uniform1i(uniform.uDiffuse, 0);
 		}
 		render(gl, tick) {
-			const uniform = _program$33.uniform;
+			const uniform = _program$34.uniform;
 			if (this.modelFrame !== void 0 && this.isAnimated && this.model && this.animLen > 0) {
 				const frame = this.clientModelFrame(tick);
 				if (frame !== this.lastFrame) {
@@ -90559,7 +90559,7 @@ var init_RsmEffect = __esmMin((() => {
 			gl.uniform3fv(uniform.uPosition, this.position);
 			gl.uniform1f(uniform.uSize, this.size);
 			gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-			const attribute = _program$33.attribute;
+			const attribute = _program$34.attribute;
 			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 36, 0);
 			gl.vertexAttribPointer(attribute.aVertexNormal, 3, gl.FLOAT, false, 36, 12);
 			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 36, 24);
@@ -90576,7 +90576,7 @@ var init_RsmEffect = __esmMin((() => {
 			}
 		}
 		static afterRender(gl) {
-			const attribute = _program$33.attribute;
+			const attribute = _program$34.attribute;
 			gl.disableVertexAttribArray(attribute.aPosition);
 			gl.disableVertexAttribArray(attribute.aVertexNormal);
 			gl.disableVertexAttribArray(attribute.aTextureCoord);
@@ -90590,43 +90590,43 @@ var init_RsmEffect = __esmMin((() => {
 * Initialize shader program
 */
 function init$9(gl) {
-	_program$32 = WebGL_default.createShaderProgram(gl, AnimatedModels_default$2, OccluderFade.injectShader(AnimatedModels_default$1));
-	_program$32.uniform = {
-		uModelViewMat: gl.getUniformLocation(_program$32, "uModelViewMat"),
-		uProjectionMat: gl.getUniformLocation(_program$32, "uProjectionMat"),
-		uNormalMat: gl.getUniformLocation(_program$32, "uNormalMat"),
-		uLightDirection: gl.getUniformLocation(_program$32, "uLightDirection"),
-		uLightOpacity: gl.getUniformLocation(_program$32, "uLightOpacity"),
-		uLightAmbient: gl.getUniformLocation(_program$32, "uLightAmbient"),
-		uLightDiffuse: gl.getUniformLocation(_program$32, "uLightDiffuse"),
-		uLightEnv: gl.getUniformLocation(_program$32, "uLightEnv"),
-		uUnlit: gl.getUniformLocation(_program$32, "uUnlit"),
-		uFogUse: gl.getUniformLocation(_program$32, "uFogUse"),
-		uFogNear: gl.getUniformLocation(_program$32, "uFogNear"),
-		uFogFar: gl.getUniformLocation(_program$32, "uFogFar"),
-		uFogColor: gl.getUniformLocation(_program$32, "uFogColor"),
-		uDiffuse: gl.getUniformLocation(_program$32, "uDiffuse"),
-		uMatrixTexture: gl.getUniformLocation(_program$32, "uMatrixTexture"),
-		uLitMatrixTexture: gl.getUniformLocation(_program$32, "uLitMatrixTexture"),
-		uOccluderFadeMode: gl.getUniformLocation(_program$32, "uOccluderFadeMode"),
-		uOccluderFadeEye: gl.getUniformLocation(_program$32, "uOccluderFadeEye"),
-		uOccluderFadeFocus: gl.getUniformLocation(_program$32, "uOccluderFadeFocus"),
-		uOccluderFadeRadius: gl.getUniformLocation(_program$32, "uOccluderFadeRadius"),
-		uOccluderFadeOpacity: gl.getUniformLocation(_program$32, "uOccluderFadeOpacity"),
-		uOccluderFadeStrength: gl.getUniformLocation(_program$32, "uOccluderFadeStrength")
+	_program$33 = WebGL_default.createShaderProgram(gl, AnimatedModels_default$2, OccluderFade.injectShader(AnimatedModels_default$1));
+	_program$33.uniform = {
+		uModelViewMat: gl.getUniformLocation(_program$33, "uModelViewMat"),
+		uProjectionMat: gl.getUniformLocation(_program$33, "uProjectionMat"),
+		uNormalMat: gl.getUniformLocation(_program$33, "uNormalMat"),
+		uLightDirection: gl.getUniformLocation(_program$33, "uLightDirection"),
+		uLightOpacity: gl.getUniformLocation(_program$33, "uLightOpacity"),
+		uLightAmbient: gl.getUniformLocation(_program$33, "uLightAmbient"),
+		uLightDiffuse: gl.getUniformLocation(_program$33, "uLightDiffuse"),
+		uLightEnv: gl.getUniformLocation(_program$33, "uLightEnv"),
+		uUnlit: gl.getUniformLocation(_program$33, "uUnlit"),
+		uFogUse: gl.getUniformLocation(_program$33, "uFogUse"),
+		uFogNear: gl.getUniformLocation(_program$33, "uFogNear"),
+		uFogFar: gl.getUniformLocation(_program$33, "uFogFar"),
+		uFogColor: gl.getUniformLocation(_program$33, "uFogColor"),
+		uDiffuse: gl.getUniformLocation(_program$33, "uDiffuse"),
+		uMatrixTexture: gl.getUniformLocation(_program$33, "uMatrixTexture"),
+		uLitMatrixTexture: gl.getUniformLocation(_program$33, "uLitMatrixTexture"),
+		uOccluderFadeMode: gl.getUniformLocation(_program$33, "uOccluderFadeMode"),
+		uOccluderFadeEye: gl.getUniformLocation(_program$33, "uOccluderFadeEye"),
+		uOccluderFadeFocus: gl.getUniformLocation(_program$33, "uOccluderFadeFocus"),
+		uOccluderFadeRadius: gl.getUniformLocation(_program$33, "uOccluderFadeRadius"),
+		uOccluderFadeOpacity: gl.getUniformLocation(_program$33, "uOccluderFadeOpacity"),
+		uOccluderFadeStrength: gl.getUniformLocation(_program$33, "uOccluderFadeStrength")
 	};
-	_program$32.attribute = {
-		aPosition: gl.getAttribLocation(_program$32, "aPosition"),
-		aNormal: gl.getAttribLocation(_program$32, "aNormal"),
-		aTextureCoord: gl.getAttribLocation(_program$32, "aTextureCoord"),
-		aAlpha: gl.getAttribLocation(_program$32, "aAlpha"),
-		aMatrixIndex: gl.getAttribLocation(_program$32, "aMatrixIndex")
+	_program$33.attribute = {
+		aPosition: gl.getAttribLocation(_program$33, "aPosition"),
+		aNormal: gl.getAttribLocation(_program$33, "aNormal"),
+		aTextureCoord: gl.getAttribLocation(_program$33, "aTextureCoord"),
+		aAlpha: gl.getAttribLocation(_program$33, "aAlpha"),
+		aMatrixIndex: gl.getAttribLocation(_program$33, "aMatrixIndex")
 	};
 }
 /**
 * Free resources
 */
-function free$4(gl) {
+function free$5(gl) {
 	for (let i = 0; i < _animatedModels.length; i++) {
 		const model = _animatedModels[i];
 		if (model.vao) gl.deleteVertexArray(model.vao);
@@ -90725,7 +90725,7 @@ function isNodeStatic(node) {
 */
 function add$2(gl, modelData) {
 	if (!modelData || !modelData.nodes || modelData.nodes.length === 0) return;
-	if (!_program$32) init$9(gl);
+	if (!_program$33) init$9(gl);
 	const instances = [];
 	for (let i = 0; i < modelData.instances.length; i++) {
 		const instArray = modelData.instances[i];
@@ -90971,7 +90971,7 @@ function add$2(gl, modelData) {
 	animModel.vao = gl.createVertexArray();
 	gl.bindVertexArray(animModel.vao);
 	gl.bindBuffer(gl.ARRAY_BUFFER, animModel.buffer);
-	const attribute = _program$32.attribute;
+	const attribute = _program$33.attribute;
 	const stride = 40;
 	gl.enableVertexAttribArray(attribute.aPosition);
 	gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, stride, 0);
@@ -91378,8 +91378,8 @@ function updateModelBuffer(gl, model, tick, force) {
 * Bind program and per-frame uniforms shared by both model passes
 */
 function bind(gl, modelView, projection, normalMat, fog, light) {
-	const uniform = _program$32.uniform;
-	gl.useProgram(_program$32);
+	const uniform = _program$33.uniform;
+	gl.useProgram(_program$33);
 	gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 	gl.uniformMatrix3fv(uniform.uNormalMat, false, normalMat);
@@ -91407,7 +91407,7 @@ function drawModels(gl, filter) {
 	for (let m = 0; m < _animatedModels.length; m++) {
 		const model = _animatedModels[m];
 		if (!model.buffer || model.meshInfos.length === 0) continue;
-		gl.uniform1i(_program$32.uniform.uUnlit, model.shadeType === 0 ? 1 : 0);
+		gl.uniform1i(_program$33.uniform.uUnlit, model.shadeType === 0 ? 1 : 0);
 		gl.activeTexture(gl.TEXTURE1);
 		gl.bindTexture(gl.TEXTURE_2D, model.matrixTexture);
 		gl.activeTexture(gl.TEXTURE2);
@@ -91430,13 +91430,13 @@ function drawModels(gl, filter) {
 */
 function render$10(gl, modelView, projection, normalMat, fog, light, tick) {
 	if (_animatedModels.length === 0) return;
-	if (!_program$32) init$9(gl);
+	if (!_program$33) init$9(gl);
 	bind(gl, modelView, projection, normalMat, fog, light);
 	for (let m = 0; m < _animatedModels.length; m++) updateModelBuffer(gl, _animatedModels[m], tick, false);
-	setAlphaTest(gl, _program$32.uniform, 207, false, true);
-	OccluderFade.renderOpaque(gl, _program$32.uniform, () => drawModels(gl, isOpaque));
-	setAlphaTest(gl, _program$32.uniform, 1, false, false);
-	OccluderFade.renderQuery(gl, _program$32.uniform, () => drawModels(gl), OccluderFade.QUERY.ANIMATED);
+	setAlphaTest(gl, _program$33.uniform, 207, false, true);
+	OccluderFade.renderOpaque(gl, _program$33.uniform, () => drawModels(gl, isOpaque));
+	setAlphaTest(gl, _program$33.uniform, 1, false, false);
+	OccluderFade.renderQuery(gl, _program$33.uniform, () => drawModels(gl), OccluderFade.QUERY.ANIMATED);
 	gl.bindVertexArray(null);
 }
 /**
@@ -91444,8 +91444,8 @@ function render$10(gl, modelView, projection, normalMat, fog, light, tick) {
 * Reuses the vertex data uploaded by render() this frame.
 */
 function renderFaded(gl, modelView, projection, normalMat, fog, light) {
-	if (_animatedModels.length === 0 || !_program$32 || !OccluderFade.needsBlendPass()) return;
-	const uniform = _program$32.uniform;
+	if (_animatedModels.length === 0 || !_program$33 || !OccluderFade.needsBlendPass()) return;
+	const uniform = _program$33.uniform;
 	bind(gl, modelView, projection, normalMat, fog, light);
 	OccluderFade.renderBlend(gl, uniform, () => {
 		setAlphaTest(gl, uniform, 207, false, true);
@@ -91473,9 +91473,9 @@ function renderAlpha(gl, modelView, projection, normalMat, fog, light, twoPass) 
 * @param {Array<object>} out the queue
 */
 function collectAlpha(gl, modelView, projection, normalMat, fog, light, out) {
-	if (_animatedModels.length === 0 || !_program$32) return;
+	if (_animatedModels.length === 0 || !_program$33) return;
 	_alphaOwner.gl = gl;
-	_alphaOwner.uniform = _program$32.uniform;
+	_alphaOwner.uniform = _program$33.uniform;
 	_alphaOwner.frame = {
 		modelView,
 		projection,
@@ -91515,7 +91515,7 @@ function isAlpha(info) {
 function hasAnimatedModels() {
 	return _animatedModels.length > 0;
 }
-var mat3$3, mat4$19, vec3$4, quat, _tempVec3, _tempVec3Scale, _tempQuat, _legacyCtx, _tempMat4, _tempMat4Node, _program$32, _animatedModels, _uvChannels, _uv, _alphaOwner, AnimatedModels_default;
+var mat3$3, mat4$19, vec3$4, quat, _tempVec3, _tempVec3Scale, _tempQuat, _legacyCtx, _tempMat4, _tempMat4Node, _program$33, _animatedModels, _uvChannels, _uv, _alphaOwner, AnimatedModels_default;
 var init_AnimatedModels = __esmMin((() => {
 	init_Client();
 	init_gl_matrix();
@@ -91538,7 +91538,7 @@ var init_AnimatedModels = __esmMin((() => {
 	_legacyCtx = { quat: /* @__PURE__ */ new Float32Array(4) };
 	_tempMat4 = mat4$19.create();
 	_tempMat4Node = mat4$19.create();
-	_program$32 = null;
+	_program$33 = null;
 	_animatedModels = [];
 	_uvChannels = [
 		0,
@@ -91580,7 +91580,7 @@ var init_AnimatedModels = __esmMin((() => {
 		rsm2NodeTransform,
 		transformUV,
 		init: init$9,
-		free: free$4,
+		free: free$5,
 		add: add$2,
 		render: render$10,
 		renderAlpha,
@@ -95271,37 +95271,37 @@ function grayBroadcast(src, out) {
 * Initialize the shader program.
 */
 function init$8(gl) {
-	_program$31 = WebGL_default.createShaderProgram(gl, GR2Model_default$1, GR2Model_default);
-	_program$31.uniform = {
-		uModelViewMat: gl.getUniformLocation(_program$31, "uModelViewMat"),
-		uProjectionMat: gl.getUniformLocation(_program$31, "uProjectionMat"),
-		uNormalMat: gl.getUniformLocation(_program$31, "uNormalMat"),
-		uBones: gl.getUniformLocation(_program$31, "uBones[0]"),
-		uLightDirection: gl.getUniformLocation(_program$31, "uLightDirection"),
-		uLightOpacity: gl.getUniformLocation(_program$31, "uLightOpacity"),
-		uLightAmbient: gl.getUniformLocation(_program$31, "uLightAmbient"),
-		uLightDiffuse: gl.getUniformLocation(_program$31, "uLightDiffuse"),
-		uLightEnv: gl.getUniformLocation(_program$31, "uLightEnv"),
-		uAlphaRef: gl.getUniformLocation(_program$31, "uAlphaRef"),
-		uAlpha: gl.getUniformLocation(_program$31, "uAlpha"),
-		uFogUse: gl.getUniformLocation(_program$31, "uFogUse"),
-		uFogNear: gl.getUniformLocation(_program$31, "uFogNear"),
-		uFogFar: gl.getUniformLocation(_program$31, "uFogFar"),
-		uFogColor: gl.getUniformLocation(_program$31, "uFogColor"),
-		uDiffuse: gl.getUniformLocation(_program$31, "uDiffuse")
+	_program$32 = WebGL_default.createShaderProgram(gl, GR2Model_default$1, GR2Model_default);
+	_program$32.uniform = {
+		uModelViewMat: gl.getUniformLocation(_program$32, "uModelViewMat"),
+		uProjectionMat: gl.getUniformLocation(_program$32, "uProjectionMat"),
+		uNormalMat: gl.getUniformLocation(_program$32, "uNormalMat"),
+		uBones: gl.getUniformLocation(_program$32, "uBones[0]"),
+		uLightDirection: gl.getUniformLocation(_program$32, "uLightDirection"),
+		uLightOpacity: gl.getUniformLocation(_program$32, "uLightOpacity"),
+		uLightAmbient: gl.getUniformLocation(_program$32, "uLightAmbient"),
+		uLightDiffuse: gl.getUniformLocation(_program$32, "uLightDiffuse"),
+		uLightEnv: gl.getUniformLocation(_program$32, "uLightEnv"),
+		uAlphaRef: gl.getUniformLocation(_program$32, "uAlphaRef"),
+		uAlpha: gl.getUniformLocation(_program$32, "uAlpha"),
+		uFogUse: gl.getUniformLocation(_program$32, "uFogUse"),
+		uFogNear: gl.getUniformLocation(_program$32, "uFogNear"),
+		uFogFar: gl.getUniformLocation(_program$32, "uFogFar"),
+		uFogColor: gl.getUniformLocation(_program$32, "uFogColor"),
+		uDiffuse: gl.getUniformLocation(_program$32, "uDiffuse")
 	};
-	_program$31.attribute = {
-		aPosition: gl.getAttribLocation(_program$31, "aPosition"),
-		aNormal: gl.getAttribLocation(_program$31, "aNormal"),
-		aTextureCoord: gl.getAttribLocation(_program$31, "aTextureCoord"),
-		aBoneIndex: gl.getAttribLocation(_program$31, "aBoneIndex"),
-		aBoneWeight: gl.getAttribLocation(_program$31, "aBoneWeight")
+	_program$32.attribute = {
+		aPosition: gl.getAttribLocation(_program$32, "aPosition"),
+		aNormal: gl.getAttribLocation(_program$32, "aNormal"),
+		aTextureCoord: gl.getAttribLocation(_program$32, "aTextureCoord"),
+		aBoneIndex: gl.getAttribLocation(_program$32, "aBoneIndex"),
+		aBoneWeight: gl.getAttribLocation(_program$32, "aBoneWeight")
 	};
 }
 /**
 * Free all type GL resources and drop every instance (MapRenderer calls this on map unload).
 */
-function free$3(gl) {
+function free$4(gl) {
 	for (const path in _types) {
 		const type = _types[path];
 		const submeshes = type.submeshes;
@@ -95453,7 +95453,7 @@ function acquire(path) {
 */
 function buildTypeGL(gl, type) {
 	type.textures = makeTypeTextures(gl, type.parsed);
-	const attr = _program$31.attribute;
+	const attr = _program$32.attribute;
 	type.submeshes = type.meshes.map(function(mesh) {
 		const vao = gl.createVertexArray();
 		gl.bindVertexArray(vao);
@@ -95571,15 +95571,15 @@ function normalize3(v) {
 * Camera.modelView (the view matrix); the per-instance world is composed on top.
 */
 function render$9(gl, modelView, projection, normalMat, fog, light, tick) {
-	_gl$3 = gl;
+	_gl$4 = gl;
 	if (_instances.length === 0 || !light) return;
-	if (!_program$31) init$8(gl);
+	if (!_program$32) init$8(gl);
 	for (const path in _types) {
 		const type = _types[path];
 		if (type.cpuReady && !type.glReady) buildTypeGL(gl, type);
 	}
-	const uniform = _program$31.uniform;
-	gl.useProgram(_program$31);
+	const uniform = _program$32.uniform;
+	gl.useProgram(_program$32);
 	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 	gl.uniform1f(uniform.uLightOpacity, light.opacity != null ? light.opacity : 1);
 	gl.uniform3fv(uniform.uLightEnv, light.env || _phaseEnv);
@@ -95837,8 +95837,8 @@ function detach(inst) {
 	if (idx !== -1) _instances.splice(idx, 1);
 	const type = _types[inst.path];
 	if (type && type.refcount > 0) type.refcount--;
-	if (inst.emblemTex && _gl$3) {
-		_gl$3.deleteTexture(inst.emblemTex);
+	if (inst.emblemTex && _gl$4) {
+		_gl$4.deleteTexture(inst.emblemTex);
 		inst.emblemTex = null;
 	}
 	inst.entity = null;
@@ -95928,7 +95928,7 @@ function clear() {
 	for (let i = 0; i < insts.length; i++) detach(insts[i]);
 	_poseCache = {};
 }
-var mat3$2, mat4$18, ALPHA_REF, _phaseDiffuse, _phaseAmbient, _phaseEnv, _gr2FlagDiffuse, _gr2EmpDiffuse, _gr2EmpAmbient, _gr2FlagAmbient, GR2_ROSTER, _program$31, _gl$3, _types, _missing, _instances, _poseCache, _dbgCellTile, _dbgTileInst, _dbgCellInited, _debugCell, BASE_SPHERE_HALF_EXTENT, _readyPromise, _mv, _mvp, _nmat, _lightView, _clip, CULL_MARGIN, CLIP_W_EPS, DIR_STEP_DEG, FADE$1, TEX_MISSING_PX, TEX_GREY_PX, A4_NIBBLE_EXPAND, _emblemCanvas, GR2_VERTEX_STRIDE, GR2_VERTEX_LAYOUT, GR2ModelRenderer_default;
+var mat3$2, mat4$18, ALPHA_REF, _phaseDiffuse, _phaseAmbient, _phaseEnv, _gr2FlagDiffuse, _gr2EmpDiffuse, _gr2EmpAmbient, _gr2FlagAmbient, GR2_ROSTER, _program$32, _gl$4, _types, _missing, _instances, _poseCache, _dbgCellTile, _dbgTileInst, _dbgCellInited, _debugCell, BASE_SPHERE_HALF_EXTENT, _readyPromise, _mv, _mvp, _nmat, _lightView, _clip, CULL_MARGIN, CLIP_W_EPS, DIR_STEP_DEG, FADE$1, TEX_MISSING_PX, TEX_GREY_PX, A4_NIBBLE_EXPAND, _emblemCanvas, GR2_VERTEX_STRIDE, GR2_VERTEX_LAYOUT, GR2ModelRenderer_default;
 var init_GR2ModelRenderer = __esmMin((() => {
 	init_Client();
 	init_gl_matrix();
@@ -95987,8 +95987,8 @@ var init_GR2ModelRenderer = __esmMin((() => {
 		sguardian90_9: "emp",
 		treasurebox_2: "emp"
 	};
-	_program$31 = null;
-	_gl$3 = null;
+	_program$32 = null;
+	_gl$4 = null;
 	_types = {};
 	_missing = {};
 	_instances = [];
@@ -96064,7 +96064,7 @@ var init_GR2ModelRenderer = __esmMin((() => {
 	];
 	GR2ModelRenderer_default = {
 		init: init$8,
-		free: free$3,
+		free: free$4,
 		render: render$9,
 		attach: attach$1,
 		detach,
@@ -96096,7 +96096,7 @@ function add$1(sound) {
 /**
 * Remove data from memory
 */
-function free$2() {
+function free$3() {
 	_list$5.length = 0;
 }
 /**
@@ -96121,7 +96121,7 @@ var init_Sounds = __esmMin((() => {
 	_list$5 = [];
 	Sounds_default = {
 		add: add$1,
-		free: free$2,
+		free: free$3,
 		render: render$8
 	};
 }));
@@ -153443,7 +153443,7 @@ function updateOverlay() {
 	const last = _marks.maps[_marks.maps.length - 1];
 	_overlay.textContent = (frames ? Math.round(frames * 1e3 / Math.max(elapsed, 1)) : 0) + " fps  " + (frames ? (elapsed / frames).toFixed(1) : "-") + " ms (max " + worst.toFixed(0) + ")\nwork " + (frames ? (work / frames).toFixed(1) : "-") + " ms  draws " + (frames ? Math.round(draws / frames) : 0) + "\n" + (last ? last.map + " load " + Math.round(last.loadMs) + " ms" : "") + (_marks.login !== null ? "  login " + Math.round(_marks.login) + " ms" : "") + (now - _lastFrameStart > 1e3 ? "\n(no frames)" : "");
 }
-var MAX_FRAMES, HITCH_MS, SLOW_MS, MAX_SLOW, DRAW_CALLS, _interval, _work, _draws, _total, _pending$1, _windowStart, _frameStart, _frameTime, _lastFrameStart, _frameDraws, _frameVertices, _totalVertices, _gl$2, _overlay, _overlayTimer, _overlayWanted, _mapStart, _mapName$6, _mapReady, _slow, _slowTotal, _marks, PerfProbe;
+var MAX_FRAMES, HITCH_MS, SLOW_MS, MAX_SLOW, DRAW_CALLS, _interval, _work, _draws, _total, _pending$1, _windowStart, _frameStart, _frameTime, _lastFrameStart, _frameDraws, _frameVertices, _totalVertices, _gl$3, _overlay, _overlayTimer, _overlayWanted, _mapStart, _mapName$6, _mapReady, _slow, _slowTotal, _marks, PerfProbe;
 var init_PerfProbe = __esmMin((() => {
 	init_Configs();
 	MAX_FRAMES = 36e3;
@@ -153469,7 +153469,7 @@ var init_PerfProbe = __esmMin((() => {
 	_frameDraws = 0;
 	_frameVertices = 0;
 	_totalVertices = 0;
-	_gl$2 = null;
+	_gl$3 = null;
 	_overlay = null;
 	_overlayTimer = 0;
 	_overlayWanted = true;
@@ -153500,8 +153500,8 @@ var init_PerfProbe = __esmMin((() => {
 				PerfProbe.enabled = true;
 				PerfProbe.reset();
 			}
-			if (!gl || _gl$2 === gl) return;
-			_gl$2 = gl;
+			if (!gl || _gl$3 === gl) return;
+			_gl$3 = gl;
 			wrapContext(gl);
 			if (!_overlay && _overlayWanted) makeOverlay();
 		}
@@ -153642,7 +153642,7 @@ var init_PerfProbe = __esmMin((() => {
 		*/
 		static overlay(show) {
 			_overlayWanted = !!show;
-			if (show && !_overlay && _gl$2) makeOverlay();
+			if (show && !_overlay && _gl$3) makeOverlay();
 			else if (!show && _overlay) {
 				clearInterval(_overlayTimer);
 				_overlay.remove();
@@ -170455,8 +170455,8 @@ function findOfficialFootstepTextures() {
 function requestOfficialFootstepTexture(gl) {
 	if (!gl) return;
 	const iconIndex = Math.max(1, Math.min(8, Number(_selectedRoadIcon) || 1));
-	if (_textureRequested && _loadedRoadIcon === iconIndex) return;
-	_textureRequested = true;
+	if (_textureRequested$1 && _loadedRoadIcon === iconIndex) return;
+	_textureRequested$1 = true;
 	_loadedRoadIcon = iconIndex;
 	const token = ++_textureRequestToken;
 	const candidates = findOfficialFootstepTextures();
@@ -170491,7 +170491,7 @@ function requestOfficialFootstepTexture(gl) {
 	};
 	tryNext();
 }
-var _program$30, _buffer$18, _texture$6, _textureRequested, _textureRequestToken, _useTexture, _gl$1, _selectedRoadIcon, _loadedRoadIcon, FALLBACK_FOOTSTEP_TEXTURES, NavigationFootstep;
+var _program$31, _buffer$18, _texture$6, _textureRequested$1, _textureRequestToken, _useTexture, _gl$2, _selectedRoadIcon, _loadedRoadIcon, FALLBACK_FOOTSTEP_TEXTURES, NavigationFootstep;
 var init_NavigationFootstep = __esmMin((() => {
 	init_Client();
 	init_FileManager();
@@ -170500,10 +170500,10 @@ var init_NavigationFootstep = __esmMin((() => {
 	init_NavigationFootstep$2();
 	init_NavigationFootstep$1();
 	_texture$6 = null;
-	_textureRequested = false;
+	_textureRequested$1 = false;
 	_textureRequestToken = 0;
 	_useTexture = false;
-	_gl$1 = null;
+	_gl$2 = null;
 	_selectedRoadIcon = 1;
 	_loadedRoadIcon = 0;
 	FALLBACK_FOOTSTEP_TEXTURES = [
@@ -170537,8 +170537,8 @@ var init_NavigationFootstep = __esmMin((() => {
 			this.ready = false;
 		}
 		render(gl, tick) {
-			if (!_program$30 || !_buffer$18) return;
-			const uniform = _program$30.uniform;
+			if (!_program$31 || !_buffer$18) return;
+			const uniform = _program$31.uniform;
 			gl.uniform3fv(uniform.uPosition, this.position);
 			gl.uniform1f(uniform.uSize, this.size);
 			gl.uniform1f(uniform.uAngle, this.angle);
@@ -170549,8 +170549,8 @@ var init_NavigationFootstep = __esmMin((() => {
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 		}
 		static init(gl) {
-			_gl$1 = gl;
-			_program$30 = WebGL_default.createShaderProgram(gl, NavigationFootstep_default$1, NavigationFootstep_default);
+			_gl$2 = gl;
+			_program$31 = WebGL_default.createShaderProgram(gl, NavigationFootstep_default$1, NavigationFootstep_default);
 			_buffer$18 = gl.createBuffer();
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$18);
 			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
@@ -170576,12 +170576,12 @@ var init_NavigationFootstep = __esmMin((() => {
 				_texture$6 = null;
 			}
 			_useTexture = false;
-			_textureRequested = false;
+			_textureRequested$1 = false;
 			_textureRequestToken++;
-			_gl$1 = null;
-			if (_program$30) {
-				gl.deleteProgram(_program$30);
-				_program$30 = null;
+			_gl$2 = null;
+			if (_program$31) {
+				gl.deleteProgram(_program$31);
+				_program$31 = null;
 			}
 			if (_buffer$18) {
 				gl.deleteBuffer(_buffer$18);
@@ -170593,15 +170593,15 @@ var init_NavigationFootstep = __esmMin((() => {
 			index = Math.max(1, Math.min(8, Number(index) || 1));
 			if (_selectedRoadIcon === index && _useTexture && _texture$6) return;
 			_selectedRoadIcon = index;
-			_textureRequested = false;
+			_textureRequested$1 = false;
 			_textureRequestToken++;
 			_useTexture = false;
-			if (_gl$1) requestOfficialFootstepTexture(_gl$1);
+			if (_gl$2) requestOfficialFootstepTexture(_gl$2);
 		}
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$30.uniform;
-			const attribute = _program$30.attribute;
-			gl.useProgram(_program$30);
+			const uniform = _program$31.uniform;
+			const attribute = _program$31.attribute;
+			gl.useProgram(_program$31);
 			gl.depthMask(false);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
@@ -170618,7 +170618,7 @@ var init_NavigationFootstep = __esmMin((() => {
 		}
 		static afterRender(gl) {
 			gl.depthMask(true);
-			gl.disableVertexAttribArray(_program$30.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$31.attribute.aPosition);
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 		}
 	};
@@ -213454,7 +213454,7 @@ var init_SoundOption = __esmMin((() => {
 	SoundOption_default = UIManager.addComponent(SoundOption);
 }));
 // src/Renderer/FramePacer.js
-var SAMPLES, MIN_SAMPLES, MAX_INTERVAL, _intervals, _sorted, _count, _next, _lastTick, _frames, _framesLimit, FramePacer;
+var SAMPLES, MIN_SAMPLES, MAX_INTERVAL, _intervals, _sorted, _count, _next, _lastTick$1, _frames, _framesLimit, FramePacer;
 var init_FramePacer = __esmMin((() => {
 	SAMPLES = 31;
 	MIN_SAMPLES = 8;
@@ -213463,7 +213463,7 @@ var init_FramePacer = __esmMin((() => {
 	_sorted = new Float32Array(SAMPLES);
 	_count = 0;
 	_next = 0;
-	_lastTick = 0;
+	_lastTick$1 = 0;
 	_frames = 0;
 	_framesLimit = 0;
 	FramePacer = class FramePacer {
@@ -213473,8 +213473,8 @@ var init_FramePacer = __esmMin((() => {
 		* @param {number} now rAF timestamp (ms)
 		*/
 		static sample(now) {
-			const interval = now - _lastTick;
-			_lastTick = now;
+			const interval = now - _lastTick$1;
+			_lastTick$1 = now;
 			if (interval <= 0 || interval > MAX_INTERVAL) return;
 			_intervals[_next] = interval;
 			_next = (_next + 1) % SAMPLES;
@@ -213577,7 +213577,7 @@ var init_FramePacer = __esmMin((() => {
 		static reset() {
 			_count = 0;
 			_next = 0;
-			_lastTick = 0;
+			_lastTick$1 = 0;
 			_frames = 0;
 			_framesLimit = 0;
 		}
@@ -220623,14 +220623,14 @@ function calculateAnimation(layer, keyIndex, result) {
 	}
 	return true;
 }
-var D3DBLEND, _program$29, _buffer$17, INSTANCE_FLOATS$2, INSTANCE_STRIDE$2, _instanceBuffer$2, _instanceData$2, _batchCount$2, _batchMaterial, _batchSrcAlpha, _batchDestAlpha, _batchAimed, _spriteOffset, _cornerX, _cornerY, _modelView$2, AIM_PIVOT_X, AIM_PIVOT_Y, PIXEL_TO_WORLD_Z, anim, StrEffect;
+var D3DBLEND, _program$30, _buffer$17, INSTANCE_FLOATS$2, INSTANCE_STRIDE$2, _instanceBuffer$2, _instanceData$2, _batchCount$2, _batchMaterial, _batchSrcAlpha, _batchDestAlpha, _batchAimed, _spriteOffset, _cornerX, _cornerY, _modelView$2, AIM_PIVOT_X, AIM_PIVOT_Y, PIXEL_TO_WORLD_Z, anim, StrEffect;
 var init_StrEffect = __esmMin((() => {
 	init_StrEffect$2();
 	init_StrEffect$1();
 	init_WebGL();
 	init_Client();
 	D3DBLEND = {};
-	_program$29 = null;
+	_program$30 = null;
 	_buffer$17 = null;
 	INSTANCE_FLOATS$2 = 20;
 	INSTANCE_STRIDE$2 = 80;
@@ -220905,7 +220905,7 @@ var init_StrEffect = __esmMin((() => {
 				]), gl.STATIC_DRAW);
 			}
 			if (!_instanceBuffer$2) _instanceBuffer$2 = gl.createBuffer();
-			if (!_program$29) _program$29 = WebGL_default.createShaderProgram(gl, StrEffect_default$1, StrEffect_default);
+			if (!_program$30) _program$30 = WebGL_default.createShaderProgram(gl, StrEffect_default$1, StrEffect_default);
 			D3DBLEND[1] = gl.ZERO;
 			D3DBLEND[2] = gl.ONE;
 			D3DBLEND[3] = gl.SRC_COLOR;
@@ -220927,9 +220927,9 @@ var init_StrEffect = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static free(gl) {
-			if (_program$29) {
-				gl.deleteProgram(_program$29);
-				_program$29 = null;
+			if (_program$30) {
+				gl.deleteProgram(_program$30);
+				_program$30 = null;
 			}
 			if (_buffer$17) {
 				gl.deleteBuffer(_buffer$17);
@@ -220951,13 +220951,13 @@ var init_StrEffect = __esmMin((() => {
 		* @param {number} tick
 		*/
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$29.uniform;
-			const attribute = _program$29.attribute;
+			const uniform = _program$30.uniform;
+			const attribute = _program$30.attribute;
 			_modelView$2 = modelView;
 			_batchCount$2 = 0;
 			_batchMaterial = null;
 			gl.depthMask(false);
-			gl.useProgram(_program$29);
+			gl.useProgram(_program$30);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$17);
 			gl.vertexAttribPointer(attribute.aPosition, 2, gl.FLOAT, false, 0, 0);
 			gl.enableVertexAttribArray(attribute.aPosition);
@@ -220993,7 +220993,7 @@ var init_StrEffect = __esmMin((() => {
 		static afterRender(gl) {
 			flushBatch(gl);
 			gl.depthMask(true);
-			const attribute = _program$29.attribute;
+			const attribute = _program$30.attribute;
 			gl.disableVertexAttribArray(attribute.aPosition);
 			const instAttrs = [
 				"aCornerX",
@@ -252810,8 +252810,1624 @@ var init_PokJukWeatherEffect = __esmMin((() => {
 		}
 	};
 }));
+// src/DB/Effects/WeatherEffect.js
+function toRgbArray(color) {
+	const arr = Array.isArray(color) ? color : color && typeof color === "object" ? Object.values(color) : null;
+	if (!arr || arr.length < 3) return [
+		255,
+		255,
+		255
+	];
+	return [
+		Number(arr[0]) || 0,
+		Number(arr[1]) || 0,
+		Number(arr[2]) || 0
+	];
+}
+function toList(value) {
+	if (Array.isArray(value)) return value;
+	if (value && typeof value === "object") return Object.keys(value).sort((a, b) => Number(a) - Number(b)).map((k) => value[k]);
+	return [];
+}
+/**
+* Build a Cloud_Effect layer object with the shared MapSkyData defaults.
+*
+* @param {object} params
+* @returns {object}
+*/
+function makeCloudLayer(params) {
+	return {
+		Num: Number(params.Num) || 0,
+		CullDist: params.CullDist !== void 0 ? Number(params.CullDist) : 130,
+		Color: toRgbArray(params.Color),
+		Size: Number(params.Size) || 0,
+		Size_Extra: Number(params.Size_Extra) || 0,
+		Expand_Rate: params.Expand_Rate !== void 0 ? Number(params.Expand_Rate) : .05,
+		Alpha_Inc_Time: params.Alpha_Inc_Time !== void 0 ? Number(params.Alpha_Inc_Time) : 80,
+		Alpha_Inc_Time_Extra: params.Alpha_Inc_Time_Extra !== void 0 ? Number(params.Alpha_Inc_Time_Extra) : 50,
+		Alpha_Inc_Speed: params.Alpha_Inc_Speed !== void 0 ? Number(params.Alpha_Inc_Speed) : 1,
+		Alpha_Dec_Time: params.Alpha_Dec_Time !== void 0 ? Number(params.Alpha_Dec_Time) : 300,
+		Alpha_Dec_Time_Extra: params.Alpha_Dec_Time_Extra !== void 0 ? Number(params.Alpha_Dec_Time_Extra) : 200,
+		Alpha_Dec_Speed: params.Alpha_Dec_Speed !== void 0 ? Number(params.Alpha_Dec_Speed) : .5,
+		Height: Number(params.Height) || 0,
+		Height_Extra: params.Height_Extra !== void 0 ? Number(params.Height_Extra) : 0
+	};
+}
+/**
+* Build the recurring 2-layer dark-night cloud configuration.
+*
+* @param {number[]} color1
+* @param {number} height1
+* @param {number} height2
+* @returns {Array<object>}
+*/
+function darkNightClouds(color1 = [
+	24,
+	16,
+	43
+], height1 = 50, height2 = 50) {
+	return [makeCloudLayer({
+		Num: 400,
+		CullDist: 400,
+		Color: color1,
+		Size: 20,
+		Size_Extra: 20,
+		Height: height1
+	}), makeCloudLayer({
+		Num: 200,
+		CullDist: 400,
+		Color: [
+			13,
+			22,
+			35
+		],
+		Size: 25,
+		Size_Extra: 20,
+		Height: height2
+	})];
+}
+/**
+* Build the recurring 1-layer white daytime cloud configuration.
+*
+* @param {number} height
+* @returns {Array<object>}
+*/
+function whiteSkyClouds(height) {
+	return [makeCloudLayer({
+		Num: 500,
+		CullDist: 200,
+		Color: [
+			255,
+			255,
+			255
+		],
+		Size: 20,
+		Size_Extra: 20,
+		Height: height,
+		Height_Extra: 10
+	})];
+}
+function normalizeSkyEntry(rawEntry) {
+	if (!rawEntry || typeof rawEntry !== "object") return null;
+	const entry = {};
+	if (rawEntry.BG_Color !== void 0) entry.BG_Color = toRgbArray(rawEntry.BG_Color);
+	if (rawEntry.Star_Effect !== void 0) entry.Star_Effect = Boolean(rawEntry.Star_Effect);
+	if (rawEntry.BG_Fog !== void 0) entry.BG_Fog = Boolean(rawEntry.BG_Fog);
+	if (rawEntry.Old_Cloud_Effect !== void 0) entry.Old_Cloud_Effect = toList(rawEntry.Old_Cloud_Effect).map((v) => Number(v)).filter((v) => !Number.isNaN(v));
+	if (rawEntry.Cloud_Effect !== void 0) entry.Cloud_Effect = toList(rawEntry.Cloud_Effect).filter((layer) => layer && typeof layer === "object").map((layer) => makeCloudLayer(layer));
+	return entry;
+}
+/**
+* Reset Weather.sky in-place to the built-in defaults (single source of truth).
+*/
+function resetMapSkyData() {
+	for (const key of Object.keys(Weather.sky)) delete Weather.sky[key];
+	for (const [key, entry] of Object.entries(DEFAULT_SKY)) Weather.sky[key] = normalizeSkyEntry(entry);
+}
+/**
+* Merge parsed Lua MapSkyData entries into Weather.sky in-place (adding or replacing keys),
+* so every module importing WeatherEffect.js shares the same single source of truth.
+*
+* @param {object|null} luaTable
+*/
+function mergeMapSkyData(luaTable) {
+	if (!luaTable || typeof luaTable !== "object") return;
+	for (const [rawKey, rawEntry] of Object.entries(luaTable)) {
+		const mapKey = String(rawKey).trim().replace(/\.gat$/i, ".rsw").toLowerCase();
+		if (!mapKey) continue;
+		const normalized = normalizeSkyEntry(rawEntry);
+		if (normalized) Weather.sky[mapKey] = normalized;
+	}
+}
+var WEATHER_EFFECT, DEFAULT_SKY, Weather;
+var init_WeatherEffect = __esmMin((() => {
+	WEATHER_EFFECT = {
+		CLOUD: 0,
+		CLOUD2: 1,
+		CLOUD3: 2,
+		CLOUD4: 3,
+		CLOUD5: 4,
+		CLOUD6: 5,
+		CLOUD7: 7,
+		CLOUD8: 8,
+		STARS: 9,
+		CLOUD10: 10,
+		CN_METEOR: 11,
+		HAMMER_OF_GOD: 15
+	};
+	DEFAULT_SKY = {
+		"uknw_ruin2.rsw": {
+			BG_Color: [
+				140,
+				60,
+				50
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: [makeCloudLayer({
+				Num: 400,
+				CullDist: 400,
+				Color: [
+					150,
+					90,
+					60
+				],
+				Size: 30,
+				Size_Extra: 30,
+				Height: 80
+			}), makeCloudLayer({
+				Num: 200,
+				CullDist: 400,
+				Color: [
+					160,
+					100,
+					90
+				],
+				Size: 30,
+				Size_Extra: 30,
+				Height: 50
+			})]
+		},
+		"ch1_sf02.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: true,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds([
+				24,
+				16,
+				42
+			])
+		},
+		"uknw_ruin.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: true,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"1@ch1a.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: [makeCloudLayer({
+				Num: 400,
+				CullDist: 400,
+				Color: [
+					24,
+					16,
+					43
+				],
+				Size: 20,
+				Size_Extra: 20,
+				Height: 80,
+				Height_Extra: 10
+			})]
+		},
+		"ygg_edge.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: whiteSkyClouds(270)
+		},
+		"moc_akhet.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: true,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"jor_crk_p.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: true,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"jor_crk.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: true,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"t_garden.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: true,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"bl_depth1.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds([
+				24,
+				16,
+				43
+			], 80, 90)
+		},
+		"bl_depth2.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"1@twas.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"1@twbs.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"hero_tra.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: whiteSkyClouds(40)
+		},
+		"herosria.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"hero_ent3.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"hero_out1.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: whiteSkyClouds(40)
+		},
+		"hero_lb.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: whiteSkyClouds(40)
+		},
+		"1@exhn.rsw": {
+			BG_Color: [
+				18,
+				18,
+				30
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: [makeCloudLayer({
+				Num: 1e3,
+				CullDist: 400,
+				Color: [
+					30,
+					30,
+					80
+				],
+				Size: 20,
+				Size_Extra: 20,
+				Height: 100
+			})]
+		},
+		"1@exds.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: whiteSkyClouds(40)
+		},
+		"2@exds.rsw": {
+			BG_Color: [
+				18,
+				18,
+				30
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: [makeCloudLayer({
+				Num: 400,
+				CullDist: 400,
+				Color: [
+					60,
+					60,
+					75
+				],
+				Size: 20,
+				Size_Extra: 20,
+				Height: 50
+			}), makeCloudLayer({
+				Num: 200,
+				CullDist: 400,
+				Color: [
+					80,
+					80,
+					95
+				],
+				Size: 25,
+				Size_Extra: 20,
+				Height: 50
+			})]
+		},
+		"yuno.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"valkyrie.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"rwc01.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"himinn.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"airplane.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [4]
+		},
+		"airplane_01.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [4]
+		},
+		"sch_gld.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"bat_fild02.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"gld2_ald.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"que_qsch01.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qsch02.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qsch03.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qsch04.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qsch05.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qaru01.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qaru02.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qaru03.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qaru04.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qaru05.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"bat_b01.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"bat_b02.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"bat_b03.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"bat_b04.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"bat_b05.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"2009rwc_03.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"2009rwc_07.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"air_evt.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"1@pdb.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"gonryun.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"gon_dun02.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"ra_temsky.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"que_temsky.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"sky1.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"defence02.rsw": { BG_Color: [
+			102,
+			153,
+			204
+		] },
+		"1@def02.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"1@dth1.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"1@colo.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"1@air1.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"thana_boss.rsw": {
+			BG_Color: [
+				224,
+				213,
+				194
+			],
+			Old_Cloud_Effect: [5]
+		},
+		"1@tnm2.rsw": {
+			BG_Color: [
+				224,
+				213,
+				194
+			],
+			Old_Cloud_Effect: [5]
+		},
+		"8@thts.rsw": {
+			BG_Color: [
+				224,
+				213,
+				194
+			],
+			Old_Cloud_Effect: [5]
+		},
+		"1@mist.rsw": {
+			BG_Color: [
+				41,
+				0,
+				134
+			],
+			Star_Effect: true
+		},
+		"bif_dun01.rsw": {
+			BG_Color: [
+				41,
+				0,
+				134
+			],
+			Star_Effect: true
+		},
+		"bif_fild01.rsw": {
+			BG_Color: [
+				15,
+				58,
+				147
+			],
+			Star_Effect: true
+		},
+		"1@dth3.rsw": {
+			BG_Color: [
+				15,
+				15,
+				98
+			],
+			Old_Cloud_Effect: [1],
+			Star_Effect: true
+		},
+		"1@air2.rsw": {
+			BG_Color: [
+				15,
+				15,
+				98
+			],
+			Old_Cloud_Effect: [1],
+			Star_Effect: true
+		},
+		"ecl_fild01.rsw": {
+			BG_Color: [
+				6,
+				21,
+				35
+			],
+			Star_Effect: true
+		},
+		"dali.rsw": {
+			BG_Color: [
+				6,
+				21,
+				35
+			],
+			Star_Effect: true
+		},
+		"dali02.rsw": {
+			BG_Color: [
+				6,
+				21,
+				35
+			],
+			Star_Effect: true
+		},
+		"1@infi.rsw": {
+			BG_Color: [
+				6,
+				21,
+				35
+			],
+			Star_Effect: true
+		},
+		"bif_fild02.rsw": {
+			BG_Color: [
+				19,
+				0,
+				59
+			],
+			Star_Effect: true
+		},
+		"1@dth2.rsw": {
+			BG_Color: [
+				255,
+				170,
+				70
+			],
+			Old_Cloud_Effect: [1],
+			Star_Effect: true
+		},
+		"5@tower.rsw": {
+			BG_Color: [
+				51,
+				0,
+				51
+			],
+			Old_Cloud_Effect: [8]
+		},
+		"t_crack.rsw": {
+			BG_Color: [
+				23,
+				42,
+				72
+			],
+			Old_Cloud_Effect: [11],
+			Star_Effect: true
+		},
+		"1@eom.rsw": {
+			BG_Color: [
+				25,
+				10,
+				8
+			],
+			Old_Cloud_Effect: [10]
+		},
+		"1@sthd.rsw": {
+			BG_Color: [
+				25,
+				10,
+				8
+			],
+			Old_Cloud_Effect: [10]
+		},
+		"gef_fild07.rsw": { Old_Cloud_Effect: [0] },
+		"mjolnir_01.rsw": { Old_Cloud_Effect: [0] },
+		"einbroch.rsw": { Old_Cloud_Effect: [3] },
+		"moc_fild22.rsw": { Old_Cloud_Effect: [5] },
+		"moc_fild22b.rsw": { Old_Cloud_Effect: [5] },
+		"d_mond03.rsw": { Star_Effect: true },
+		"first_sp.rsw": { Old_Cloud_Effect: [15] },
+		"6@tower.rsw": { Old_Cloud_Effect: [7] }
+	};
+	Weather = {
+		sky: {},
+		effects: {}
+	};
+	resetMapSkyData();
+	Weather.effects["xmas.rsw"] = { weather: "snow" };
+	Weather.effects["comodo.rsw"] = { weather: "fireworks" };
+}));
+// src/Renderer/Effects/SkySim.js
+/**
+* Integer random in [0, range - 1], matching ClampedRandom(int range).
+*
+* @param {number} range
+* @param {function(): number} [rng]
+* @returns {number}
+*/
+function clampedRandom(range, rng = Math.random) {
+	const n = range | 0;
+	if (n <= 0) return 0;
+	const val = Math.floor(rng() * n);
+	return val >= 0 ? val < n ? val : n - 1 : 0;
+}
+/**
+* Normalize a map name the same way as ScriptMapName() in File/MapName.cpp.
+* Converts .gat -> .rsw, lowercases, and strips 3-digit instance prefixes
+* (e.g. "0011@ch1a.rsw" -> "1@ch1a.rsw").
+*
+* @param {string} mapName
+* @returns {string}
+*/
+function scriptMapName(mapName) {
+	if (!mapName) return "";
+	let name = String(mapName).trim().replace(/\.gat$/i, ".rsw").toLowerCase();
+	const marker = name.lastIndexOf("@");
+	if (marker >= 4) name = name.slice(0, marker - 4) + name.slice(marker - 1);
+	return name;
+}
+/**
+* Blend background clear color with fog color (CRenderer::BlendColor).
+*
+* @param {number[]} baseColor - normalized [r, g, b]
+* @param {Float32Array|number[]} fogColor - normalized [r, g, b]
+* @param {number} fogAlpha - normalized [0..1]
+* @param {Float32Array|number[]} [out]
+* @returns {Float32Array|number[]}
+*/
+function blendBackgroundColor(baseColor, fogColor, fogAlpha, out = /* @__PURE__ */ new Float32Array(4)) {
+	const alpha = Math.max(0, Math.min(1, fogAlpha || 0));
+	const inverse = 1 - alpha;
+	out[0] = baseColor[0] * inverse + fogColor[0] * alpha;
+	out[1] = baseColor[1] * inverse + fogColor[1] * alpha;
+	out[2] = baseColor[2] * inverse + fogColor[2] * alpha;
+	out[3] = 1;
+	return out;
+}
+/**
+* Step a drifting angle and target in [0, 359] (CCloud::Drift / PrimFieldFireflies).
+*
+* @param {number} angle
+* @param {number} target
+* @param {function(): number} rng
+* @returns {[number, number]}
+*/
+function stepDrift(angle, target, rng) {
+	let a = angle;
+	let t = target;
+	if (t > a) {
+		a = Math.min(359, a + 1);
+		if (t < a) t = clampedRandom(a, rng);
+	} else {
+		a = Math.max(0, a - 1);
+		if (t >= a) t = 359 - clampedRandom(a, rng);
+	}
+	return [a, t];
+}
+/**
+* Reset a single CCloud particle (CCloud::ResetParticles).
+*
+* @param {object} cloud
+* @param {function(): number} [rng]
+*/
+function resetMapCloud(cloud, rng = Math.random) {
+	cloud.driftX = clampedRandom(360, rng);
+	cloud.driftTargetX = clampedRandom(360, rng);
+	cloud.driftZ = clampedRandom(360, rng);
+	cloud.driftTargetZ = clampedRandom(360, rng);
+	cloud.phase = clampedRandom(360, rng);
+	cloud.alpha = 0;
+	cloud.baseScale = cloud.scaleBase + clampedRandom(cloud.scaleRange, rng);
+	cloud.scale = cloud.baseScale;
+	cloud.fadeInEnd = cloud.fadeInBase + clampedRandom(cloud.fadeInRange, rng);
+	cloud.fadeOutStart = cloud.fadeOutBase + clampedRandom(cloud.fadeOutRange, rng);
+	cloud.elapsedFrames = 0;
+	cloud.offsetX = clampedRandom(cloud.offsetRangeX, rng);
+	cloud.offsetY = clampedRandom(cloud.offsetRangeY, rng);
+	cloud.offsetZ = clampedRandom(cloud.offsetRangeZ, rng);
+	cloud.texture = MAP_CLOUD_TEXTURES[clampedRandom(4, rng)];
+}
+/**
+* Create all CCloud particles for a map's Cloud_Effect layers
+* (CMapSkyMgr::CreateClouds in MapSkyMgr.cpp).
+*
+* @param {Array<object>} layers - Cloud_Effect array from MapSkyData
+* @param {number} mapWidthCells - terrain width in GAT cells
+* @param {number} mapHeightCells - terrain height in GAT cells
+* @param {function(): number} [rng]
+* @returns {Array<object>}
+*/
+function createMapClouds(layers, mapWidthCells, mapHeightCells, rng = Math.random) {
+	const clouds = [];
+	if (!Array.isArray(layers) || !layers.length) return clouds;
+	const mapWidth = Math.max(1, mapWidthCells) * 5;
+	const mapHeight = Math.max(1, mapHeightCells) * 5;
+	for (let l = 0; l < layers.length; l++) {
+		const layer = layers[l];
+		const count = layer.Num | 0;
+		const spanX = mapWidth / (count + 1);
+		const spanZ = mapHeight / (count + 1);
+		const halfW = Math.trunc(mapWidth * .5);
+		const halfH = Math.trunc(mapHeight * .5);
+		for (let i = 0; i < count; i++) {
+			const signX = clampedRandom(2, rng);
+			const offX = clampedRandom(halfW, rng);
+			const baseX = (1 - 2 * signX) * offX;
+			const signZ = clampedRandom(2, rng);
+			const offZ = clampedRandom(halfH, rng);
+			const baseZ = (1 - 2 * signZ) * offZ;
+			const cloud = {
+				baseX,
+				baseY: layer.Height,
+				baseZ,
+				range: layer.CullDist ?? 130,
+				r: layer.Color[0] / 255,
+				g: layer.Color[1] / 255,
+				b: layer.Color[2] / 255,
+				scaleBase: layer.Size,
+				scaleRange: layer.Size_Extra,
+				scaleAmplitude: layer.Expand_Rate,
+				fadeInBase: layer.Alpha_Inc_Time,
+				fadeInRange: layer.Alpha_Inc_Time_Extra,
+				fadeInStep: layer.Alpha_Inc_Speed,
+				fadeOutBase: layer.Alpha_Dec_Time,
+				fadeOutRange: layer.Alpha_Dec_Time_Extra,
+				fadeOutStep: layer.Alpha_Dec_Speed,
+				offsetRangeX: spanX,
+				offsetRangeY: layer.Height_Extra,
+				offsetRangeZ: spanZ,
+				driftX: 0,
+				driftTargetX: 0,
+				driftZ: 0,
+				driftTargetZ: 0,
+				phase: 0,
+				baseScale: layer.Size,
+				scale: layer.Size,
+				alpha: 0,
+				fadeInEnd: 0,
+				fadeOutStart: 0,
+				elapsedFrames: 0,
+				offsetX: 0,
+				offsetY: 0,
+				offsetZ: 0,
+				texture: "cloud1"
+			};
+			resetMapCloud(cloud, rng);
+			clouds.push(cloud);
+		}
+	}
+	return clouds;
+}
+/**
+* Advance one CCloud particle by one 60 Hz tick (CCloud::OnProcess).
+*
+* @param {object} cloud
+* @param {function(): number} [rng]
+*/
+function stepMapCloud(cloud, rng = Math.random) {
+	if (cloud.elapsedFrames < cloud.fadeInEnd) cloud.alpha = Math.min(cloud.alpha + cloud.fadeInStep, 255);
+	else if (cloud.elapsedFrames > cloud.fadeOutStart) {
+		cloud.alpha -= cloud.fadeOutStep;
+		if (cloud.alpha <= 0) {
+			resetMapCloud(cloud, rng);
+			return;
+		}
+	}
+	const [dx, tx] = stepDrift(cloud.driftX, cloud.driftTargetX, rng);
+	cloud.driftX = dx;
+	cloud.driftTargetX = tx;
+	const [dz, tz] = stepDrift(cloud.driftZ, cloud.driftTargetZ, rng);
+	cloud.driftZ = dz;
+	cloud.driftTargetZ = tz;
+	cloud.offsetX += SIN_TABLE$1[dx] * .05;
+	cloud.offsetZ += SIN_TABLE$1[dz] * .05;
+	cloud.phase = (cloud.phase + 1) % 360;
+	cloud.scale = cloud.baseScale * cloud.scaleAmplitude * SIN_TABLE$1[cloud.phase] + cloud.baseScale;
+	cloud.elapsedFrames++;
+}
+/**
+* Distance check matching CEffect::InRange (compared against CullDist in client units).
+*
+* @param {object} cloud
+* @param {number} playerClientX
+* @param {number} playerClientY
+* @param {number} playerClientZ
+* @returns {boolean}
+*/
+function isMapCloudInRange(cloud, playerClientX, playerClientY, playerClientZ) {
+	const dx = playerClientX - (cloud.baseX + cloud.offsetX);
+	const dy = playerClientY - (cloud.baseY + cloud.offsetY);
+	const dz = playerClientZ - (cloud.baseZ + cloud.offsetZ);
+	return dx * dx + dy * dy + dz * dz < cloud.range * cloud.range;
+}
+/**
+* Return the CRagEffect::SkyCloud sub-kind list and prim count for a WeatherEffectKind.
+*
+* @param {number} kind - WEATHER_EFFECT value
+* @returns {Array<{ subKind: number, primCount: number }>}
+*/
+function getSkyCloudSpawns(kind) {
+	switch (kind) {
+		case WEATHER_EFFECT.CLOUD: return [{
+			subKind: 0,
+			primCount: 40
+		}];
+		case WEATHER_EFFECT.CLOUD2: return [{
+			subKind: 1,
+			primCount: 60
+		}];
+		case WEATHER_EFFECT.CLOUD3: return [{
+			subKind: 2,
+			primCount: 40
+		}];
+		case WEATHER_EFFECT.CLOUD4: return [{
+			subKind: 3,
+			primCount: 80
+		}];
+		case WEATHER_EFFECT.CLOUD5: return [{
+			subKind: 4,
+			primCount: 80
+		}];
+		case WEATHER_EFFECT.CLOUD6: return [{
+			subKind: 5,
+			primCount: 80
+		}];
+		case WEATHER_EFFECT.CLOUD7: return [{
+			subKind: 7,
+			primCount: 80
+		}];
+		case WEATHER_EFFECT.CLOUD8: return [{
+			subKind: 8,
+			primCount: 80
+		}];
+		case WEATHER_EFFECT.STARS: return [{
+			subKind: 9,
+			primCount: 65
+		}];
+		case WEATHER_EFFECT.CLOUD10: return [{
+			subKind: 5,
+			primCount: 30
+		}];
+		case WEATHER_EFFECT.CN_METEOR: return [
+			{
+				subKind: 11,
+				primCount: 40
+			},
+			{
+				subKind: 12,
+				primCount: 40
+			},
+			{
+				subKind: 13,
+				primCount: 40
+			},
+			{
+				subKind: 14,
+				primCount: 40
+			}
+		];
+		case WEATHER_EFFECT.HAMMER_OF_GOD: return [{
+			subKind: 15,
+			primCount: 65
+		}];
+		default: return [];
+	}
+}
+/**
+* Visual & behavioral profile for each SkyCloud sub-kind (RagEffect.cpp + EffectPrimitiveRendering.cpp).
+*
+* @param {number} subKind
+* @returns {object}
+*/
+function getSkyCloudProfile(subKind) {
+	switch (subKind) {
+		case 0: return {
+			color: [
+				1,
+				1,
+				1
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 2,
+			alphaEnd: 80,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 2: return {
+			color: [
+				1,
+				1,
+				1
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 2,
+			alphaEnd: 80,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 3: return {
+			color: [
+				252 / 255,
+				171 / 255,
+				143 / 255
+			],
+			additive: false,
+			animated: false,
+			textures: FOG_TEXTURES,
+			alphaInc: 1,
+			alphaEnd: 170,
+			driftX: .015,
+			driftZ: .015,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 4: return {
+			color: [
+				1,
+				1,
+				1
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 3,
+			alphaEnd: 80,
+			driftX: .2,
+			driftZ: .05,
+			unidirectionalX: true,
+			yOffset: 0
+		};
+		case 5: return {
+			color: [
+				94 / 255,
+				0,
+				0
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 2,
+			alphaEnd: 80,
+			driftX: .035,
+			driftZ: .035,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 7: return {
+			color: [
+				0,
+				0,
+				0
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 3,
+			alphaEnd: 80,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 8: return {
+			color: [
+				1,
+				180 / 255,
+				180 / 255
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 3,
+			alphaEnd: 80,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 9: return {
+			color: [
+				1,
+				1,
+				1
+			],
+			additive: true,
+			animated: true,
+			textures: STAR_TEXTURES,
+			alphaInc: 3,
+			alphaEnd: 80,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 11: return {
+			color: [
+				94 / 255,
+				0,
+				0
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 1,
+			alphaEnd: 70,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 12: return {
+			color: [
+				0,
+				0,
+				0
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 1,
+			alphaEnd: 70,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 13: return {
+			color: [
+				1,
+				180 / 255,
+				180 / 255
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 1,
+			alphaEnd: 70,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 14: return {
+			color: [
+				63 / 255,
+				72 / 255,
+				.8
+			],
+			additive: true,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 1,
+			alphaEnd: 70,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 15: return {
+			color: [
+				1,
+				1,
+				1
+			],
+			additive: true,
+			animated: false,
+			textures: STAR_TEXTURES,
+			alphaInc: 3,
+			alphaEnd: 80,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: -110
+		};
+		default: return {
+			color: [
+				1,
+				1,
+				1
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 3,
+			alphaEnd: 80,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+	}
+}
+/**
+* Respawn horizontal offsets of a PP_CLOUD particle around playerClientPos.
+*
+* @param {object} p
+* @param {number} playerClientX
+* @param {number} playerClientZ
+* @param {boolean} isEclFild01
+* @param {function(number, number): number} [getTerrainClientY] - (clientX, clientZ) => clientY
+* @param {function(): number} [rng]
+*/
+function placeSkyCloudXZ(p, playerClientX, playerClientZ, isEclFild01, getTerrainClientY, rng) {
+	const k = p.subKind;
+	let offX, offZ;
+	if (k === 0 || k === 2 || k === 3 || k === 5) {
+		offX = clampedRandom(300, rng) - 150;
+		offZ = clampedRandom(300, rng) - 150;
+	} else {
+		const spread = (k === 9 || k === 15) && isEclFild01 ? 400 : 200;
+		offX = clampedRandom(spread, rng) + 25;
+		offZ = clampedRandom(spread, rng) + 25;
+		if (clampedRandom(2, rng) === 0) offX = -offX;
+		if (clampedRandom(2, rng) === 0) offZ = -offZ;
+	}
+	p.x = playerClientX + offX;
+	p.z = playerClientZ + offZ;
+	if (k === 3 && getTerrainClientY) p.y = getTerrainClientY(p.x, p.z) - 20 - clampedRandom(5, rng);
+}
+/**
+* Create PP_CLOUD particles for a list of WeatherEffectKind values (e.g. Old_Cloud_Effect + Star_Effect).
+*
+* @param {number[]} kinds - array of WEATHER_EFFECT values
+* @param {object} opts
+* @param {number} opts.playerClientX
+* @param {number} opts.playerClientY
+* @param {number} opts.playerClientZ
+* @param {string} [opts.mapName]
+* @param {function(number, number): number} [opts.getTerrainClientY]
+* @param {function(): number} [opts.rng]
+* @returns {Array<object>}
+*/
+function createSkyCloudParticles(kinds, opts) {
+	const particles = [];
+	if (!Array.isArray(kinds) || !kinds.length) return particles;
+	const rng = opts.rng || Math.random;
+	const playerClientX = opts.playerClientX || 0;
+	const playerClientY = opts.playerClientY || 0;
+	const playerClientZ = opts.playerClientZ || 0;
+	const isEclFild01 = scriptMapName(opts.mapName || "") === "ecl_fild01.rsw";
+	const getTerrainClientY = opts.getTerrainClientY;
+	for (let ki = 0; ki < kinds.length; ki++) {
+		const spawns = getSkyCloudSpawns(kinds[ki]);
+		for (let si = 0; si < spawns.length; si++) {
+			const { subKind, primCount } = spawns[si];
+			const profile = getSkyCloudProfile(subKind);
+			for (let pi = 0; pi < primCount; pi++) {
+				const baseTexIdx = subKind === 9 || subKind === 15 ? 0 : clampedRandom(3, rng);
+				for (let slot = 0; slot < 4; slot++) {
+					let y;
+					if (subKind === 0) y = clampedRandom(10, rng) - 125;
+					else if (subKind === 2) y = clampedRandom(10, rng);
+					else if (subKind === 3) y = 0;
+					else if (subKind === 5) y = clampedRandom(10, rng) + 20;
+					else if (subKind === 9 || subKind === 15) y = clampedRandom(10, rng) + 80;
+					else y = clampedRandom(10, rng) + 40;
+					const distance = subKind === 3 ? clampedRandom(10, rng) + 35 : clampedRandom(20, rng) + 30;
+					const p = {
+						subKind,
+						x: 0,
+						y,
+						z: 0,
+						yOffset: profile.yOffset,
+						gateY: -152,
+						process: subKind === 0 && playerClientY > -152 ? 300 : 0,
+						alpha: 0,
+						rotStart: clampedRandom(200, rng) + 300,
+						driftX: clampedRandom(360, rng),
+						driftTargetX: clampedRandom(360, rng),
+						driftZ: clampedRandom(360, rng),
+						driftTargetZ: clampedRandom(360, rng),
+						distance,
+						phase: clampedRandom(360, rng),
+						scale: distance,
+						texIdx: baseTexIdx,
+						textures: profile.textures,
+						texture: profile.textures[baseTexIdx],
+						r: profile.color[0],
+						g: profile.color[1],
+						b: profile.color[2],
+						additive: profile.additive,
+						animated: profile.animated,
+						alphaInc: profile.alphaInc,
+						alphaEnd: profile.alphaEnd,
+						driftSpeedX: profile.driftX,
+						driftSpeedZ: profile.driftZ,
+						unidirectionalX: profile.unidirectionalX
+					};
+					placeSkyCloudXZ(p, playerClientX, playerClientZ, isEclFild01, getTerrainClientY, rng);
+					particles.push(p);
+				}
+			}
+		}
+	}
+	return particles;
+}
+/**
+* Advance one PP_CLOUD particle by one 60 Hz tick (PrimFieldFireflies + RenderFieldPanel size).
+*
+* @param {object} p
+* @param {object} opts
+* @param {number} opts.playerClientX
+* @param {number} opts.playerClientY
+* @param {number} opts.playerClientZ
+* @param {boolean} [opts.isEclFild01]
+* @param {function(number, number): number} [opts.getTerrainClientY]
+* @param {function(): number} [opts.rng]
+*/
+function stepSkyCloudParticle(p, opts) {
+	const rng = opts.rng || Math.random;
+	const playerClientX = opts.playerClientX || 0;
+	const playerClientY = opts.playerClientY || 0;
+	const playerClientZ = opts.playerClientZ || 0;
+	const isEclFild01 = !!opts.isEclFild01;
+	p.process++;
+	if (p.animated && p.process % 14 === 0) {
+		p.texIdx = (p.texIdx + 1) % 6;
+		p.texture = p.textures[p.texIdx];
+	}
+	if (p.subKind === 0) {
+		if (p.process < p.alphaEnd && playerClientY < p.gateY) p.alpha += p.alphaInc;
+	} else if (p.process < p.alphaEnd) p.alpha += p.alphaInc;
+	if (p.process > p.rotStart) {
+		p.alpha -= 1;
+		if (p.alpha <= 0) {
+			p.process = p.subKind === 0 && playerClientY > p.gateY ? 300 : 0;
+			p.alpha = 0;
+			placeSkyCloudXZ(p, playerClientX, playerClientZ, isEclFild01, opts.getTerrainClientY, rng);
+		}
+	}
+	if (isEclFild01 && p.alpha > 100) p.alpha = 100;
+	const [dx, tx] = stepDrift(p.driftX, p.driftTargetX, rng);
+	p.driftX = dx;
+	p.driftTargetX = tx;
+	const [dz, tz] = stepDrift(p.driftZ, p.driftTargetZ, rng);
+	p.driftZ = dz;
+	p.driftTargetZ = tz;
+	const sx = SIN_TABLE$1[dx];
+	if (p.unidirectionalX) p.x += Math.abs(sx) * p.driftSpeedX;
+	else p.x += sx * p.driftSpeedX;
+	p.z += SIN_TABLE$1[dz] * p.driftSpeedZ;
+	p.phase = (p.phase + 1) % 360;
+	p.scale = p.distance * SIN_TABLE$1[p.phase] * .05 + p.distance;
+}
+var SKY_TICK_MS, DEG2RAD, SIN_TABLE$1, CLOUD_TEXTURES, FOG_TEXTURES, STAR_TEXTURES, MAP_CLOUD_TEXTURES;
+var init_SkySim = __esmMin((() => {
+	init_WeatherEffect();
+	SKY_TICK_MS = 1e3 / 60;
+	DEG2RAD = Math.PI / 180;
+	SIN_TABLE$1 = /* @__PURE__ */ new Float32Array(360);
+	for (let i = 0; i < 360; i++) SIN_TABLE$1[i] = Math.sin(i * DEG2RAD);
+	CLOUD_TEXTURES = [
+		"cloud4",
+		"cloud1",
+		"cloud2"
+	];
+	FOG_TEXTURES = [
+		"fog1",
+		"fog2",
+		"fog3"
+	];
+	STAR_TEXTURES = [
+		"star01",
+		"star02",
+		"star03",
+		"star04",
+		"star05",
+		"star06"
+	];
+	MAP_CLOUD_TEXTURES = [
+		"cloud1",
+		"cloud2",
+		"cloud3",
+		"cloud4"
+	];
+}));
 // src/Renderer/Effects/CloudWeatherEffect.js
-var FADEOUT_TAIL_MS$1, _instance$1, _mapName$2, PROFILE_MAP, CloudWeatherEffect;
+function getTerrainClientY$1(clientX, clientZ) {
+	const cellX = clientX / 5 + (Altitude.width || 0) * .5 - .5;
+	const cellZ = clientZ / 5 + (Altitude.height || 0) * .5 - .5;
+	return -Altitude.getCellHeight(cellX, cellZ) * 5;
+}
+function getPlayerClientPos$1() {
+	const pos = SessionStorage_default.Entity && SessionStorage_default.Entity.position;
+	const halfW = (Altitude.width || 0) * .5;
+	const halfH = (Altitude.height || 0) * .5;
+	if (!pos) return [
+		0,
+		0,
+		0
+	];
+	return [
+		(pos[0] + .5 - halfW) * 5,
+		-pos[2] * 5,
+		(pos[1] + .5 - halfH) * 5
+	];
+}
+function resolveEffectId(params) {
+	const inst = params && params.Inst;
+	if (!inst) return;
+	return inst.effectID ?? inst.effectId;
+}
+var FADEOUT_TAIL_MS$1, MAX_STEPS_PER_FRAME$1, _instance$1, _mapName$2, EFFECT_TO_WEATHER_KIND, CLOUD_WEATHER_EFFECT_IDS, TEXTURE_PATHS$1, CloudWeatherEffect;
 var init_CloudWeatherEffect = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -252819,133 +254435,76 @@ var init_CloudWeatherEffect = __esmMin((() => {
 	init_SpriteRenderer();
 	init_Renderer();
 	init_MapRenderer();
-	init_gl_matrix();
+	init_Altitude$1();
+	init_WeatherEffect();
+	init_SkySim();
 	FADEOUT_TAIL_MS$1 = 2e3;
+	MAX_STEPS_PER_FRAME$1 = 15;
 	_instance$1 = null;
 	_mapName$2 = "";
-	PROFILE_MAP = {
-		229: {
-			maxClouds: 40,
-			overlay: true,
-			speed: .05,
-			area: 35,
-			zindex: -125,
-			cloudColor: [
-				1,
-				1,
-				1,
-				.18
-			]
-		},
-		230: {
-			maxClouds: 60,
-			overlay: false,
-			speed: .05,
-			area: 35,
-			zindex: 40,
-			cloudColor: [
-				1,
-				1,
-				1,
-				.58
-			]
-		},
-		233: {
-			maxClouds: 40,
-			overlay: true,
-			speed: .015,
-			area: 45,
-			zindex: 1,
-			cloudColor: [
-				.47,
-				.43,
-				.39,
-				.78
-			]
-		},
-		515: {
-			maxClouds: 80,
-			overlay: false,
-			speed: .05,
-			area: 35,
-			zindex: -125,
-			cloudColor: [
-				1,
-				1,
-				1,
-				.58
-			]
-		},
-		516: {
-			maxClouds: 80,
-			overlay: false,
-			speed: .2,
-			area: 50,
-			zindex: 40,
-			cloudColor: [
-				.88,
-				.83,
-				.76,
-				.7
-			]
-		},
-		592: {
-			maxClouds: 80,
-			overlay: false,
-			speed: .035,
-			area: 35,
-			zindex: 40,
-			cloudColor: [
-				1,
-				1,
-				1,
-				.58
-			]
-		},
-		697: {
-			maxClouds: 80,
-			overlay: false,
-			speed: .05,
-			area: 35,
-			zindex: 40,
-			cloudColor: [
-				.2,
-				.31,
-				.63,
-				.55
-			]
-		},
-		698: {
-			maxClouds: 80,
-			overlay: false,
-			speed: .05,
-			area: 35,
-			zindex: 40,
-			cloudColor: [
-				1,
-				.55,
-				.2,
-				.62
-			]
-		}
+	EFFECT_TO_WEATHER_KIND = {
+		229: WEATHER_EFFECT.CLOUD,
+		230: WEATHER_EFFECT.CLOUD2,
+		233: WEATHER_EFFECT.CLOUD3,
+		515: WEATHER_EFFECT.CLOUD4,
+		516: WEATHER_EFFECT.CLOUD5,
+		592: WEATHER_EFFECT.CLOUD6,
+		697: WEATHER_EFFECT.CLOUD7,
+		698: WEATHER_EFFECT.CLOUD8,
+		945: WEATHER_EFFECT.STARS,
+		1045: WEATHER_EFFECT.CLOUD10,
+		1115: WEATHER_EFFECT.CN_METEOR,
+		1145: WEATHER_EFFECT.HAMMER_OF_GOD
+	};
+	CLOUD_WEATHER_EFFECT_IDS = new Set(Object.keys(EFFECT_TO_WEATHER_KIND).map(Number));
+	TEXTURE_PATHS$1 = {
+		cloud1: "data/texture/effect/cloud1.tga",
+		cloud2: "data/texture/effect/cloud2.tga",
+		cloud4: "data/texture/effect/cloud4.tga",
+		fog1: "data/texture/effect/fog1.tga",
+		fog2: "data/texture/effect/fog2.tga",
+		fog3: "data/texture/effect/fog3.tga",
+		star01: "data/texture/effect/star01.bmp",
+		star02: "data/texture/effect/star02.bmp",
+		star03: "data/texture/effect/star03.bmp",
+		star04: "data/texture/effect/star04.bmp",
+		star05: "data/texture/effect/star05.bmp",
+		star06: "data/texture/effect/star06.bmp"
 	};
 	CloudWeatherEffect = class CloudWeatherEffect {
 		constructor(Params) {
-			this.effectID = Params.Inst.effectId;
+			this.effectID = resolveEffectId(Params);
 			this.ownerAID = Params.Init.ownerAID;
 			this.startTick = Params.Inst.startTick;
-			this.endTick = Params.Inst.endTick;
-			this._profile = PROFILE_MAP[this.effectID] || PROFILE_MAP[229];
-			this._clouds = new Array(this._profile.maxClouds);
-			this._textures = [];
-			this._color = null;
-			this._display = true;
+			this.endTick = Params.Inst.endTick ?? -1;
+			this._weatherKind = EFFECT_TO_WEATHER_KIND[this.effectID] ?? WEATHER_EFFECT.CLOUD;
+			this._particles = [];
+			this._textures = Object.create(null);
+			this._texGen = 0;
+			this._lastTick = 0;
+			this._accumulator = 0;
+			this._stepOpts = {
+				playerClientX: 0,
+				playerClientY: 0,
+				playerClientZ: 0,
+				isEclFild01: false,
+				getTerrainClientY: getTerrainClientY$1
+			};
 			this.needCleanUp = false;
 		}
 		static isActive() {
 			return _instance$1;
 		}
-		static beforeRender(gl, modelView, projection, fog) {
+		static supportsEffect(effectId) {
+			return CLOUD_WEATHER_EFFECT_IDS.has(effectId);
+		}
+		static reset(gl) {
+			if (!_instance$1) return;
+			_instance$1._texGen++;
+			_instance$1._textures = Object.create(null);
+			if (gl) _instance$1.loadNeededTextures(gl);
+		}
+		static beforeRender() {
 			SpriteRenderer.shadow = 1;
 			SpriteRenderer.angle = 0;
 			SpriteRenderer.offset[0] = 0;
@@ -252966,13 +254525,20 @@ var init_CloudWeatherEffect = __esmMin((() => {
 		static startOrRestart(Params) {
 			const now = Params.Inst.startTick || Renderer.tick;
 			const currentMap = MapRenderer.currentMap;
+			const effectId = resolveEffectId(Params);
 			if (_mapName$2 !== currentMap) {
+				if (_instance$1) _instance$1.free();
 				_instance$1 = null;
 				_mapName$2 = currentMap;
 			}
 			if (_instance$1 && !_instance$1.needCleanUp) {
-				if (_instance$1.endTick > 0) _instance$1.endTick = -1;
-				return _instance$1;
+				if (_instance$1.effectID !== effectId) {
+					_instance$1.free();
+					_instance$1 = null;
+				} else {
+					if (_instance$1.endTick > 0) _instance$1.endTick = -1;
+					return _instance$1;
+				}
 			}
 			_instance$1 = new CloudWeatherEffect(Params);
 			_mapName$2 = currentMap;
@@ -252982,6 +254548,7 @@ var init_CloudWeatherEffect = __esmMin((() => {
 		static renderAll(gl, modelView, projection, fog, tick) {
 			if (!_instance$1) return;
 			if (_mapName$2 !== MapRenderer.currentMap) {
+				_instance$1.free();
 				_instance$1 = null;
 				return;
 			}
@@ -252993,104 +254560,103 @@ var init_CloudWeatherEffect = __esmMin((() => {
 			}
 			this.afterRender(gl);
 		}
-		static stop(ownerAID, tick) {
+		static stop(ownerAID, tick, effectId = null) {
 			if (!_instance$1) return;
+			if (effectId !== null && effectId !== void 0 && _instance$1.effectID !== effectId) return;
 			const now = tick || Renderer.tick;
 			if (_instance$1.endTick === -1) _instance$1.endTick = now + FADEOUT_TAIL_MS$1;
 		}
 		init(now) {
 			const gl = Renderer.getContext();
-			this._display = true;
-			this._color = this._profile.cloudColor;
-			if (!this._textures.length && this._display) {
-				const files = this.effectID === 233 ? [
-					"fog1",
-					"fog2",
-					"fog3"
-				] : [
-					"cloud4",
-					"cloud1",
-					"cloud2"
-				];
-				this._textures.length = files.length;
-				for (let i = 0; i < files.length; i++) this.loadCloudTexture(gl, i, files[i]);
-			}
-			this.setUpCloudData(now);
+			const [px, py, pz] = getPlayerClientPos$1();
+			this._lastTick = now || 0;
+			this._accumulator = 0;
+			this._particles = createSkyCloudParticles([this._weatherKind], {
+				playerClientX: px,
+				playerClientY: py,
+				playerClientZ: pz,
+				mapName: _mapName$2,
+				getTerrainClientY: getTerrainClientY$1
+			});
+			this.loadNeededTextures(gl);
 		}
-		loadCloudTexture(gl, i, fileName) {
-			Client.loadFile(`data/texture/effect/${fileName}.tga`, (buffer) => {
+		loadNeededTextures(gl) {
+			if (!gl || !this._particles.length) return;
+			const gen = this._texGen;
+			const neededTextures = /* @__PURE__ */ new Set();
+			for (let i = 0; i < this._particles.length; i++) {
+				const texList = this._particles[i].textures;
+				for (let t = 0; t < texList.length; t++) neededTextures.add(texList[t]);
+			}
+			neededTextures.forEach((name) => {
+				if (TEXTURE_PATHS$1[name]) this.loadCloudTexture(gl, name, TEXTURE_PATHS$1[name], gen);
+			});
+		}
+		loadCloudTexture(gl, name, path, gen) {
+			Client.loadFile(path, (buffer) => {
 				WebGL_default.texture(gl, buffer, (texture) => {
-					this._textures[i] = texture;
+					if (!this._textures || gen !== this._texGen) {
+						if (!gl.isContextLost()) gl.deleteTexture(texture);
+						return;
+					}
+					this._textures[name] = texture;
 				});
 			});
 		}
-		setUpCloudData(now) {
-			for (let i = 0; i < this._profile.maxClouds; i++) {
-				if (!this._clouds[i]) this._clouds[i] = {
-					position: vec3$9.create(),
-					direction: vec3$9.create(),
-					born_tick: 0,
-					death_tick: 0
-				};
-				this.cloudInit(this._clouds[i], now);
-				this._clouds[i].sprite = Math.random() * (this._textures.length - 1) | 0;
-				this._clouds[i].death_tick = this._clouds[i].born_tick + Math.random() * 8e3;
-				this._clouds[i].born_tick -= 2e3;
-			}
-			this._clouds.sort(function(a, b) {
-				return a.sprite - b.sprite;
-			});
-		}
-		cloudInit(cloud, now) {
-			const pos = SessionStorage_default.Entity.position;
-			const area = this._profile.area;
-			const speed = this._profile.speed;
-			cloud.position[0] = pos[0] + (Math.random() * area | 0) * (Math.random() > .5 ? 1 : -1);
-			cloud.position[1] = pos[1] + (Math.random() * area | 0) * (Math.random() > .5 ? 1 : -1);
-			cloud.position[2] = -10;
-			cloud.direction[0] = (Math.random() * 2 - 1) * speed;
-			cloud.direction[1] = (Math.random() * 2 - 1) * speed;
-			cloud.direction[2] = (Math.random() * .1 - .05) * speed;
-			cloud.born_tick = cloud.death_tick ? cloud.death_tick + 2e3 : now;
-			cloud.death_tick = cloud.born_tick + 6e3;
-			cloud._lastTick = cloud.born_tick;
-		}
 		render(gl, tick) {
-			if (!this._display) return;
+			if (!this._particles.length) return;
 			if (this.endTick > 0 && tick >= this.endTick) {
 				this.needCleanUp = true;
 				return;
 			}
-			SpriteRenderer.color.set(this._color);
+			let fadeFactor = 1;
+			if (this.endTick > 0) fadeFactor = Math.max(0, (this.endTick - tick) / FADEOUT_TAIL_MS$1);
+			const [px, py, pz] = getPlayerClientPos$1();
+			if (this._lastTick === 0) this._lastTick = tick;
+			const dt = Math.min(Math.max(tick - this._lastTick, 0), 250);
+			this._lastTick = tick;
+			this._accumulator += dt;
+			let steps = 0;
+			while (this._accumulator >= 16.666666666666668 && steps < MAX_STEPS_PER_FRAME$1) {
+				this._accumulator -= SKY_TICK_MS;
+				steps++;
+				this._stepOpts.playerClientX = px;
+				this._stepOpts.playerClientY = py;
+				this._stepOpts.playerClientZ = pz;
+				this._stepOpts.isEclFild01 = _mapName$2.toLowerCase().endsWith("ecl_fild01.rsw");
+				for (let i = 0; i < this._particles.length; i++) stepSkyCloudParticle(this._particles[i], this._stepOpts);
+			}
+			if (steps === MAX_STEPS_PER_FRAME$1) this._accumulator = 0;
+			const halfW = (Altitude.width || 0) * .5;
+			const halfH = (Altitude.height || 0) * .5;
 			SpriteRenderer.shadow = 1;
 			SpriteRenderer.angle = 0;
-			SpriteRenderer.size[0] = 1e3;
-			SpriteRenderer.size[1] = 1e3;
 			SpriteRenderer.offset[0] = 0;
 			SpriteRenderer.offset[1] = 0;
 			SpriteRenderer.image.palette = null;
 			SpriteRenderer.depth = 0;
-			const max = this._profile.maxClouds;
-			const overlay = this._profile.overlay;
-			const zindex = this._profile.zindex;
-			for (let i = 0; i < max; i++) {
-				const cloud = this._clouds[i];
-				let opacity;
-				if (cloud.born_tick + 1e3 > tick) opacity = Math.min((tick - cloud.born_tick) / 1e3, this._color[3]);
-				else if (cloud.death_tick + 2e3 < tick) {
-					this.cloudInit(cloud, tick);
-					opacity = 0;
-				} else if (cloud.death_tick < tick) opacity = this._color[3] - (tick - cloud.death_tick) / 2e3;
-				else opacity = this._color[3];
-				SpriteRenderer.zIndex = zindex;
-				SpriteRenderer.color[3] = opacity;
-				SpriteRenderer.image.texture = this._textures[cloud.sprite];
-				const dt = Math.min(tick - (cloud._lastTick || cloud.born_tick), 250);
-				cloud._lastTick = tick;
-				vec3$9.scaleAndAdd(cloud.position, cloud.position, cloud.direction, dt / 25);
-				SpriteRenderer.position.set(cloud.position);
-				SpriteRenderer.runWithDepth(!overlay, false, !overlay, () => {
-					SpriteRenderer.render();
+			SpriteRenderer.zIndex = 0;
+			for (let i = 0; i < this._particles.length; i++) {
+				const p = this._particles[i];
+				if (p.alpha <= 0) continue;
+				const texture = this._textures[p.texture];
+				if (!texture) continue;
+				const wx = p.x / 5 + halfW;
+				const wy = (p.y + p.yOffset) / 5;
+				const wz = p.z / 5 + halfH;
+				const spriteSize = p.scale * Math.SQRT2 * 7;
+				SpriteRenderer.color[0] = p.r;
+				SpriteRenderer.color[1] = p.g;
+				SpriteRenderer.color[2] = p.b;
+				SpriteRenderer.color[3] = Math.min(1, p.alpha / 255) * fadeFactor;
+				SpriteRenderer.size[0] = spriteSize;
+				SpriteRenderer.size[1] = spriteSize;
+				SpriteRenderer.image.texture = texture;
+				SpriteRenderer.position[0] = wx - .5;
+				SpriteRenderer.position[1] = wz - .5;
+				SpriteRenderer.position[2] = -wy;
+				SpriteRenderer.runWithDepth(true, false, true, () => {
+					SpriteRenderer.render(p.additive);
 				});
 			}
 		}
@@ -253098,9 +254664,16 @@ var init_CloudWeatherEffect = __esmMin((() => {
 		* Cleanup
 		*/
 		free() {
-			this._clouds = null;
+			const gl = Renderer.getContext();
+			if (gl && this._textures && !gl.isContextLost()) {
+				const keys = Object.keys(this._textures);
+				for (let i = 0; i < keys.length; i++) {
+					const tex = this._textures[keys[i]];
+					if (tex) gl.deleteTexture(tex);
+				}
+			}
+			this._particles = [];
 			this._textures = null;
-			this._color = null;
 		}
 	};
 }));
@@ -254255,7 +255828,7 @@ function generateCylinder(totalCircleSides, circleSides, repeatTextureX) {
 	}
 	return new Float32Array(mesh);
 }
-var _program$28, blendMode$3, mat4$17, _matrix$5, _geometryCaches, Cylinder;
+var _program$29, blendMode$3, mat4$17, _matrix$5, _geometryCaches, Cylinder;
 var init_Cylinder = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -254360,8 +255933,8 @@ var init_Cylinder = __esmMin((() => {
 		render(gl, tick) {
 			const renderCount = tick - this.startTick;
 			const duration = this.endTick - this.startTick;
-			const uniform = _program$28.uniform;
-			const attribute = _program$28.attribute;
+			const uniform = _program$29.uniform;
+			const attribute = _program$29.attribute;
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
 			if (this.repeatTextureX > 1) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
 			gl.enableVertexAttribArray(attribute.aPosition);
@@ -254481,7 +256054,7 @@ var init_Cylinder = __esmMin((() => {
 			blendMode$3[13] = gl.CONSTANT_ALPHA;
 			blendMode$3[14] = gl.ONE_MINUS_CONSTANT_ALPHA;
 			blendMode$3[15] = gl.SRC_ALPHA_SATURATE;
-			_program$28 = WebGL_default.createShaderProgram(gl, Cylinder_default$1, Cylinder_default);
+			_program$29 = WebGL_default.createShaderProgram(gl, Cylinder_default$1, Cylinder_default);
 			this.ready = true;
 			this.renderBeforeEntities = false;
 		}
@@ -254491,9 +256064,9 @@ var init_Cylinder = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static free(gl) {
-			if (_program$28) {
-				gl.deleteProgram(_program$28);
-				_program$28 = null;
+			if (_program$29) {
+				gl.deleteProgram(_program$29);
+				_program$29 = null;
 			}
 			const cache = _geometryCaches.get(gl);
 			if (cache) {
@@ -254511,8 +256084,8 @@ var init_Cylinder = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$28.uniform;
-			gl.useProgram(_program$28);
+			const uniform = _program$29.uniform;
+			gl.useProgram(_program$29);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -254528,8 +256101,8 @@ var init_Cylinder = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$28.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$28.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$29.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$29.attribute.aTextureCoord);
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 		}
 	};
@@ -254762,7 +256335,7 @@ var init_EffectPrim$1 = __esmMin((() => {
 	EffectPrim_default = "#version 300 es\r\n\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\nuniform vec4 uColor;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nvoid main(void) {\r\n    vec4 textureSample = texture(uDiffuse, vTextureCoord.st);\r\n\r\n    if (textureSample.a == 0.0) {\r\n        discard;\r\n    }\r\n\r\n    fragColor = textureSample * uColor;\r\n\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);\r\n        fragColor       = mix(fragColor, vec4(uFogColor, fragColor.w), fogFactor);\r\n    }\r\n}\r\n";
 }));
 // src/Renderer/Effects/EffectPrim.js
-var _program$27, EffectPrim;
+var _program$28, EffectPrim;
 var init_EffectPrim = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -254770,7 +256343,7 @@ var init_EffectPrim = __esmMin((() => {
 	init_EffectPrimSim();
 	init_EffectPrim$2();
 	init_EffectPrim$1();
-	_program$27 = null;
+	_program$28 = null;
 	EffectPrim = class {
 		/**
 		* @param {object} effect description
@@ -254859,7 +256432,7 @@ var init_EffectPrim = __esmMin((() => {
 				return;
 			}
 			const frame = Math.floor((tick - this.startTick) / PRIM_TICK_MS$1);
-			const attribute = _program$27.attribute;
+			const attribute = _program$28.attribute;
 			gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
 			if (advancePrim(this.state, frame) || this.dirty) {
 				buildPrimGeometry(this.vertices, this.effect, this.state, this.position);
@@ -254868,7 +256441,7 @@ var init_EffectPrim = __esmMin((() => {
 			}
 			this.color[3] = this.state.alpha / 255;
 			if (this.color[3] <= 0) return;
-			gl.uniform4fv(_program$27.uniform.uColor, this.color);
+			gl.uniform4fv(_program$28.uniform.uColor, this.color);
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
 			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
 			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 20, 12);
@@ -254880,7 +256453,7 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static init(gl) {
-			_program$27 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
+			_program$28 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
 			this.ready = true;
 			this.renderBeforeEntities = false;
 		}
@@ -254888,9 +256461,9 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static free(gl) {
-			if (_program$27) {
-				gl.deleteProgram(_program$27);
-				_program$27 = null;
+			if (_program$28) {
+				gl.deleteProgram(_program$28);
+				_program$28 = null;
 			}
 			this.ready = false;
 		}
@@ -254901,9 +256474,9 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} fog
 		*/
 		static beforeRender(gl, modelView, projection, fog) {
-			const uniform = _program$27.uniform;
-			const attribute = _program$27.attribute;
-			gl.useProgram(_program$27);
+			const uniform = _program$28.uniform;
+			const attribute = _program$28.attribute;
+			gl.useProgram(_program$28);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -254920,8 +256493,8 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$27.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$27.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$28.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$28.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -256431,7 +258004,7 @@ function createAnchor(isGhost, seedMaxUnits) {
 		z: 0
 	};
 }
-var DEG_TO_RAD$2, GAME_TO_WORLD, NUM_COLUMNS, ANCHORS_PER_COL, BASE_LIFT, REF_RADIUS, REF_SPEED, REF_DRIFT_K, REF_SEED_MAX, REF_RESET_Y, REF_ALPHA_OFFSET, REF_ALPHA_GAIN, ANCHOR_SIGNS, ANCHOR_PHASE_OFFSETS, debugConfig, _program$26, _buffer$16, BILLBOARD_CORNERS, Level99Bubble;
+var DEG_TO_RAD$2, GAME_TO_WORLD, NUM_COLUMNS, ANCHORS_PER_COL, BASE_LIFT, REF_RADIUS, REF_SPEED, REF_DRIFT_K, REF_SEED_MAX, REF_RESET_Y, REF_ALPHA_OFFSET, REF_ALPHA_GAIN, ANCHOR_SIGNS, ANCHOR_PHASE_OFFSETS, debugConfig, _program$27, _buffer$16, BILLBOARD_CORNERS, Level99Bubble;
 var init_Level99Bubble = __esmMin((() => {
 	init_Level99Bubble$2();
 	init_Level99Bubble$1();
@@ -256671,7 +258244,7 @@ var init_Level99Bubble = __esmMin((() => {
 		}
 		render(gl, tick) {
 			if (!this.ready || !this.texture) return;
-			const uniform = _program$26.uniform;
+			const uniform = _program$27.uniform;
 			const groundZ = Altitude.getCellHeight(this.position[0], this.position[1]);
 			const basePos = [
 				this.position[0] + .5,
@@ -256735,7 +258308,7 @@ var init_Level99Bubble = __esmMin((() => {
 			}
 		}
 		renderBackground(gl, basePos) {
-			const uniform = _program$26.uniform;
+			const uniform = _program$27.uniform;
 			const radius = this.baseRadius * GAME_TO_WORLD * debugConfig.bgRadiusFactor;
 			const height = this.seedMax * GAME_TO_WORLD;
 			function drawQuad(v0, v1, v2, v3) {
@@ -256865,7 +258438,7 @@ var init_Level99Bubble = __esmMin((() => {
 			gl.uniform1i(uniform.uSolidBg, 0);
 		}
 		static init(gl) {
-			_program$26 = WebGL_default.createShaderProgram(gl, Level99Bubble_default$1, Level99Bubble_default);
+			_program$27 = WebGL_default.createShaderProgram(gl, Level99Bubble_default$1, Level99Bubble_default);
 			_buffer$16 = gl.createBuffer();
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$16);
 			gl.bufferData(gl.ARRAY_BUFFER, 120, gl.DYNAMIC_DRAW);
@@ -256873,9 +258446,9 @@ var init_Level99Bubble = __esmMin((() => {
 			this.renderBeforeEntities = true;
 		}
 		static free(gl) {
-			if (_program$26) {
-				gl.deleteProgram(_program$26);
-				_program$26 = null;
+			if (_program$27) {
+				gl.deleteProgram(_program$27);
+				_program$27 = null;
 			}
 			if (_buffer$16) {
 				gl.deleteBuffer(_buffer$16);
@@ -256884,10 +258457,10 @@ var init_Level99Bubble = __esmMin((() => {
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog) {
-			const uniform = _program$26.uniform;
-			const attribute = _program$26.attribute;
+			const uniform = _program$27.uniform;
+			const attribute = _program$27.attribute;
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-			gl.useProgram(_program$26);
+			gl.useProgram(_program$27);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -256905,8 +258478,8 @@ var init_Level99Bubble = __esmMin((() => {
 		}
 		static afterRender(gl) {
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-			gl.disableVertexAttribArray(_program$26.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$26.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$27.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$27.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -257057,7 +258630,7 @@ var init_QuadHorn$1 = __esmMin((() => {
 	QuadHorn_default = "#version 300 es\r\n#pragma vscode_glsllint_stage : frag\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nuniform vec4 uColor;\r\nuniform sampler2D uDiffuse;\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\nout vec4 fragColor;\r\n\r\nvoid main(void) {\r\n    \r\n    vec4 textureSample = texture( uDiffuse,  vTextureCoord.st );\r\n    \r\n    if (textureSample.a == 0.0 ) { discard; }\r\n    if (textureSample.r < 0.01 && textureSample.g < 0.01 && textureSample.b < 0.01) {\r\n        discard;\r\n        }\r\n    \r\n    fragColor = textureSample * uColor;\r\n\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);\r\n        fragColor    = mix( fragColor, vec4( uFogColor, fragColor.w ), fogFactor );\r\n    }\r\n}";
 }));
 // src/Renderer/Effects/QuadHorn.js
-var _program$25, mat4$15, blendMode, vertices, texCoords, rand$1, QuadHorn;
+var _program$26, mat4$15, blendMode, vertices, texCoords, rand$1, QuadHorn;
 var init_QuadHorn = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -257193,8 +258766,8 @@ var init_QuadHorn = __esmMin((() => {
 			this.ready = false;
 		}
 		render(gl, tick) {
-			const uniform = _program$25.uniform;
-			const attribute = _program$25.attribute;
+			const uniform = _program$26.uniform;
+			const attribute = _program$26.attribute;
 			const deltaStart = (tick - this.startTick) / 1e3;
 			const deltaEnd = (tick - this.endTick) / 1e3;
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
@@ -257281,7 +258854,7 @@ var init_QuadHorn = __esmMin((() => {
 			gl.flush();
 		}
 		static init(gl) {
-			_program$25 = WebGL_default.createShaderProgram(gl, QuadHorn_default$1, QuadHorn_default);
+			_program$26 = WebGL_default.createShaderProgram(gl, QuadHorn_default$1, QuadHorn_default);
 			blendMode[1] = gl.ZERO;
 			blendMode[2] = gl.ONE;
 			blendMode[3] = gl.SRC_COLOR;
@@ -257301,16 +258874,16 @@ var init_QuadHorn = __esmMin((() => {
 			this.renderBeforeEntities = true;
 		}
 		static free(gl) {
-			if (_program$25) {
-				gl.deleteProgram(_program$25);
-				_program$25 = null;
+			if (_program$26) {
+				gl.deleteProgram(_program$26);
+				_program$26 = null;
 			}
 			if (this.buffer) gl.deleteBuffer(this.buffer);
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$25.uniform;
-			gl.useProgram(_program$25);
+			const uniform = _program$26.uniform;
+			gl.useProgram(_program$26);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -257321,9 +258894,9 @@ var init_QuadHorn = __esmMin((() => {
 			gl.uniform1i(uniform.uDiffuse, 0);
 		}
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$25.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$25.attribute.aTextureCoord);
-			gl.disableVertexAttribArray(_program$25.attribute.aColor);
+			gl.disableVertexAttribArray(_program$26.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$26.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$26.attribute.aColor);
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 		}
 	};
@@ -257533,7 +259106,7 @@ function setVertex(index, x, y, z, u, v) {
 	_vertices[offset + 3] = u;
 	_vertices[offset + 4] = v;
 }
-var mat4$14, _matrix$3, UNIT, LAYER_COUNT, SEGMENT_COUNT, TEXTURE_COUNT, SEGMENT_HEIGHT, EFFECT_TICK_MS, OPACITY, PARTICLE_TEXTURE, PARTICLE_CYCLE_MS, PARTICLE_SIZE, PARTICLE_COLOR, PARTICLE_FLOATS, PARTICLE_CORNERS, _program$24, _particleProgram, _textureCache$1, _vertices, WaterfallEffect;
+var mat4$14, _matrix$3, UNIT, LAYER_COUNT, SEGMENT_COUNT, TEXTURE_COUNT, SEGMENT_HEIGHT, EFFECT_TICK_MS, OPACITY, PARTICLE_TEXTURE, PARTICLE_CYCLE_MS, PARTICLE_SIZE, PARTICLE_COLOR, PARTICLE_FLOATS, PARTICLE_CORNERS, _program$25, _particleProgram, _textureCache$1, _vertices, WaterfallEffect;
 var init_WaterfallEffect = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -257606,8 +259179,8 @@ var init_WaterfallEffect = __esmMin((() => {
 			this.textureCache = loadTextures(gl, this.textureSet, this);
 		}
 		render(gl, tick) {
-			const uniform = _program$24.uniform;
-			const attribute = _program$24.attribute;
+			const uniform = _program$25.uniform;
+			const attribute = _program$25.attribute;
 			mat4$14.identity(_matrix$3);
 			mat4$14.translate(_matrix$3, _matrix$3, [
 				this.position[0] + .5,
@@ -257678,9 +259251,9 @@ var init_WaterfallEffect = __esmMin((() => {
 			gl.disableVertexAttribArray(attribute.aCorner);
 			gl.disableVertexAttribArray(attribute.aSeed);
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-			gl.useProgram(_program$24);
-			gl.enableVertexAttribArray(_program$24.attribute.aPosition);
-			gl.enableVertexAttribArray(_program$24.attribute.aTextureCoord);
+			gl.useProgram(_program$25);
+			gl.enableVertexAttribArray(_program$25.attribute.aPosition);
+			gl.enableVertexAttribArray(_program$25.attribute.aTextureCoord);
 		}
 		/**
 		* Free WebGL resources
@@ -257725,9 +259298,9 @@ var init_WaterfallEffect = __esmMin((() => {
 			gl.uniform1f(_particleProgram.uniform.uFogFar, fog.far);
 			gl.uniform1i(_particleProgram.uniform.uTexture, 0);
 			gl.uniform3fv(_particleProgram.uniform.uColor, PARTICLE_COLOR);
-			const uniform = _program$24.uniform;
-			const attribute = _program$24.attribute;
-			gl.useProgram(_program$24);
+			const uniform = _program$25.uniform;
+			const attribute = _program$25.attribute;
+			gl.useProgram(_program$25);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fogUse);
@@ -257750,8 +259323,8 @@ var init_WaterfallEffect = __esmMin((() => {
 		*/
 		static afterRender(gl) {
 			gl.depthMask(true);
-			gl.disableVertexAttribArray(_program$24.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$24.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$25.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$25.attribute.aTextureCoord);
 		}
 		/**
 		* Initialize the effect type
@@ -257759,7 +259332,7 @@ var init_WaterfallEffect = __esmMin((() => {
 		* @param {WebGLRenderingContext} gl
 		*/
 		static init(gl) {
-			_program$24 = WebGL_default.createShaderProgram(gl, WaterfallEffect_default$1, WaterfallEffect_default);
+			_program$25 = WebGL_default.createShaderProgram(gl, WaterfallEffect_default$1, WaterfallEffect_default);
 			_particleProgram = WebGL_default.createShaderProgram(gl, WaterfallParticle_default$1, WaterfallParticle_default);
 			this.ready = true;
 		}
@@ -257777,9 +259350,9 @@ var init_WaterfallEffect = __esmMin((() => {
 				cache.waiters.clear();
 			});
 			_textureCache$1.clear();
-			if (_program$24) gl.deleteProgram(_program$24);
+			if (_program$25) gl.deleteProgram(_program$25);
 			if (_particleProgram) gl.deleteProgram(_particleProgram);
-			_program$24 = null;
+			_program$25 = null;
 			_particleProgram = null;
 			this.ready = false;
 			this.needInit = true;
@@ -257962,7 +259535,7 @@ function clean(name, AID, effectID) {
 	const list = _list$3[name];
 	count = list.length;
 	for (i = 0; i < count; ++i) if ((!AID || list[i]._Params.Init.ownerAID === AID) && (!effectID || effectIdList.includes(list[i]._Params.Inst.effectID))) {
-		if (list[i].free) list[i].free(_gl);
+		if (list[i].free) list[i].free(_gl$1);
 		list.splice(i, 1);
 		i--;
 		count--;
@@ -257989,7 +259562,7 @@ function resetConstructor(ctor, gl, reinit) {
 	}
 	_initializedCtors.delete(ctor);
 }
-var _gl, _list$3, _keys, _keysDirty, _center, _initializedCtors, _uniqueId, targetableUnits, traps, EffectManager;
+var _gl$1, _list$3, _keys, _keysDirty, _center, _initializedCtors, _uniqueId, targetableUnits, traps, EffectManager;
 var init_EffectManager = __esmMin((() => {
 	init_EffectTable();
 	init_SkillEffect();
@@ -258059,7 +259632,7 @@ var init_EffectManager = __esmMin((() => {
 		* Initialize effects manager
 		*/
 		static init(gl) {
-			_gl = gl;
+			_gl$1 = gl;
 			prewarm(gl);
 			if (Configs.get("development")) ProcessCommand_default.add("d_effectmanager", "Print EffectManager list to console.", function() {
 				EffectManager.debug();
@@ -258122,7 +259695,7 @@ var init_EffectManager = __esmMin((() => {
 		*
 		* @param {object} [gl] webgl context
 		*/
-		static reset(gl = _gl) {
+		static reset(gl = _gl$1) {
 			if (!gl) return;
 			Object.keys(_list$3).forEach((key) => {
 				const list = _list$3[key];
@@ -258861,7 +260434,7 @@ var init_EffectManager = __esmMin((() => {
 				for (let i = list.length - 1; i >= 0; --i) {
 					const Params = list[i]._Params;
 					if (Params && Params.effect && Params.effect.castLoop && Params.Init.ownerAID === AID) {
-						if (list[i].free) list[i].free(_gl);
+						if (list[i].free) list[i].free(_gl$1);
 						list.splice(i, 1);
 					}
 				}
@@ -259046,7 +260619,7 @@ function add(mapEffect) {
 /**
 * Remove data from memory
 */
-function free$1() {
+function free$2() {
 	_list$2.length = 0;
 }
 /**
@@ -259093,7 +260666,7 @@ var init_Effects = __esmMin((() => {
 	_list$2 = [];
 	Effects_default = {
 		add,
-		free: free$1,
+		free: free$2,
 		get,
 		remove,
 		spam
@@ -259295,172 +260868,6 @@ var init_SignboardManager = __esmMin((() => {
 		}
 	};
 }));
-// src/DB/Effects/WeatherEffect.js
-var Weather;
-var init_WeatherEffect = __esmMin((() => {
-	Weather = {};
-	Weather.sky = {};
-	Weather.effects = {};
-	Weather.sky["airplane.rsw"] = {
-		skyColor: [
-			.4,
-			.6,
-			.8,
-			1
-		],
-		cloudColor: [
-			1,
-			1,
-			1
-		]
-	};
-	Weather.sky["airplane_01.rsw"] = {
-		skyColor: [
-			.4,
-			.6,
-			.8,
-			1
-		],
-		cloudColor: [
-			1,
-			1,
-			1
-		]
-	};
-	Weather.sky["gonryun.rsw"] = {
-		skyColor: [
-			.4,
-			.6,
-			.8,
-			1
-		],
-		cloudColor: [
-			1,
-			1,
-			1
-		]
-	};
-	Weather.sky["gon_dun02.rsw"] = {
-		skyColor: [
-			.4,
-			.6,
-			.8,
-			1
-		],
-		cloudColor: [
-			1,
-			1,
-			1
-		]
-	};
-	Weather.sky["himinn.rsw"] = {
-		skyColor: [
-			.4,
-			.6,
-			.8,
-			1
-		],
-		cloudColor: [
-			1,
-			1,
-			1
-		]
-	};
-	Weather.sky["ra_temsky.rsw"] = {
-		skyColor: [
-			.4,
-			.6,
-			.8,
-			1
-		],
-		cloudColor: [
-			1,
-			1,
-			1
-		]
-	};
-	Weather.sky["rwc01.rsw"] = {
-		skyColor: [
-			.4,
-			.6,
-			.8,
-			1
-		],
-		cloudColor: [
-			1,
-			1,
-			1
-		]
-	};
-	Weather.sky["sch_gld.rsw"] = {
-		skyColor: [
-			.4,
-			.6,
-			.8,
-			1
-		],
-		cloudColor: [
-			1,
-			1,
-			1
-		]
-	};
-	Weather.sky["valkyrie.rsw"] = {
-		skyColor: [
-			.4,
-			.6,
-			.8,
-			1
-		],
-		cloudColor: [
-			1,
-			1,
-			1
-		]
-	};
-	Weather.sky["yuno.rsw"] = {
-		skyColor: [
-			.4,
-			.6,
-			.8,
-			1
-		],
-		cloudColor: [
-			1,
-			1,
-			1
-		]
-	};
-	Weather.sky["5@tower.rsw"] = {
-		skyColor: [
-			.2,
-			0,
-			.2,
-			1
-		],
-		cloudColor: [
-			1,
-			.7,
-			.7
-		]
-	};
-	Weather.sky["thana_boss.rsw"] = {
-		skyColor: [
-			.88,
-			.83,
-			.76,
-			1
-		],
-		cloudColor: [
-			.37,
-			0,
-			0
-		]
-	};
-	Weather.effects["xmas.rsw"] = { weather: "snow" };
-	Weather.effects["comodo.rsw"] = { weather: "fireworks" };
-	Weather.effects["einbroch.rsw"] = { weather: "cloud3" };
-}));
 // src/Renderer/Effects/PoisonEffect.js
 function ensureFilterFrame(gl) {
 	if (_filterFrame && _filterFrame.texture && gl.isTexture(_filterFrame.texture)) return;
@@ -259525,7 +260932,7 @@ var init_Blind$1 = __esmMin((() => {
 	Blind_default = "#version 300 es\r\nprecision mediump float;\r\n\r\nuniform sampler2D uTexture;\r\nuniform float uFocusRadius;\r\nuniform float uFocusFalloff;\r\nuniform vec2 uAspectRatio;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec2 uv = (vUv - 0.5) * uAspectRatio;  \r\n	float dist = length(uv); \r\n	vec3 original = texture(uTexture, vUv).rgb;\r\n	float effectMask = smoothstep(uFocusRadius, uFocusRadius + uFocusFalloff, dist);\r\n\r\n	if (effectMask <= 0.01) {\r\n		fragColor = texture(uTexture, vUv);\r\n		return;\r\n	}\r\n	vec3 finalColor = mix(original, vec3(0.0), effectMask);  \r\n	fragColor = vec4(finalColor, 1.0);\r\n}";
 }));
 // src/Renderer/Effects/Shaders/Blind.js
-var _program$23, _buffer$15, _active, Blind;
+var _program$24, _buffer$15, _active, Blind;
 var init_Blind = __esmMin((() => {
 	init_WebGL();
 	init_Camera();
@@ -259541,31 +260948,31 @@ var init_Blind = __esmMin((() => {
 		* @param {WebGLFramebuffer} outputFbo - Target buffer
 		*/
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$15 || !_program$23 || !Blind.isActive()) return;
+			if (!_buffer$15 || !_program$24 || !Blind.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$23);
+			gl.useProgram(_program$24);
 			const baseRadius = .2;
 			const baseFalloff = .5;
 			const zoom = Camera.zoomFinal;
 			const focusRadius = baseRadius + (63 - zoom) / 1e3;
 			const focusFalloff = baseFalloff + (63 - zoom) / 1e3;
-			gl.uniform1f(_program$23.uniform.uFocusRadius, focusRadius);
-			gl.uniform1f(_program$23.uniform.uFocusFalloff, focusFalloff);
-			gl.uniform2f(_program$23.uniform.uAspectRatio, gl.canvas.width / gl.canvas.height, 1);
+			gl.uniform1f(_program$24.uniform.uFocusRadius, focusRadius);
+			gl.uniform1f(_program$24.uniform.uFocusFalloff, focusFalloff);
+			gl.uniform2f(_program$24.uniform.uAspectRatio, gl.canvas.width / gl.canvas.height, 1);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$15);
-			const posLoc = _program$23.attribute.aPosition;
+			const posLoc = _program$24.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
-			gl.uniform1i(_program$23.uniform.uTexture, 0);
+			gl.uniform1i(_program$24.uniform.uTexture, 0);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 			PostProcess.afterRenderPass(gl);
 		}
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$23 = WebGL_default.createShaderProgram(gl, Common_default, Blind_default);
+				_program$24 = WebGL_default.createShaderProgram(gl, Common_default, Blind_default);
 			} catch (e) {
 				console.error("Error compiling Blind shader.", e);
 				return;
@@ -259595,11 +261002,11 @@ var init_Blind = __esmMin((() => {
 			_active = bool;
 		}
 		static program() {
-			return _program$23;
+			return _program$24;
 		}
 		static clean(gl) {
 			if (_buffer$15) gl.deleteBuffer(_buffer$15);
-			_program$23 = _buffer$15 = null;
+			_program$24 = _buffer$15 = null;
 		}
 	};
 }));
@@ -259704,6 +261111,18 @@ var init_ScreenEffectManager = __esmMin((() => {
 			} else if (weather === "cloud8") {
 				Params.Inst.effectId = EffectConst_default.EF_CLOUD8;
 				CloudWeatherEffect.startOrRestart(Params);
+			} else if (weather === "stars" || weather === "cloud9") {
+				Params.Inst.effectId = EffectConst_default.EF_CLOUD9;
+				CloudWeatherEffect.startOrRestart(Params);
+			} else if (weather === "cloud10") {
+				Params.Inst.effectId = EffectConst_default.EF_CLOUD10;
+				CloudWeatherEffect.startOrRestart(Params);
+			} else if (weather === "cn_meteor") {
+				Params.Inst.effectId = 1115;
+				CloudWeatherEffect.startOrRestart(Params);
+			} else if (weather === "hammer_of_god") {
+				Params.Inst.effectId = 1145;
+				CloudWeatherEffect.startOrRestart(Params);
 			}
 		}
 		static renderStatusEffects(gl, modelView, projection, fog) {
@@ -259787,139 +261206,599 @@ var init_ScreenEffectManager = __esmMin((() => {
 		}
 	};
 }));
+// src/Renderer/Effects/Sky.vs?raw
+var Sky_default$2;
+var init_Sky$2 = __esmMin((() => {
+	Sky_default$2 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec3 aPosition;\r\nin vec2 aOffset;\r\nin vec2 aTextureCoord;\r\nin vec4 aColor;\r\n\r\nout vec2 vTextureCoord;\r\nout vec4 vColor;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\n\r\nvoid main(void) {\r\n    vec4 viewCenter = uModelViewMat * vec4(aPosition, 1.0);\r\n    viewCenter.xy  += aOffset;\r\n    gl_Position     = uProjectionMat * viewCenter;\r\n    vTextureCoord   = aTextureCoord;\r\n    vColor          = aColor;\r\n}\r\n";
+}));
+// src/Renderer/Effects/Sky.fs?raw
+var Sky_default$1;
+var init_Sky$1 = __esmMin((() => {
+	Sky_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nin vec4 vColor;\r\n\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nvoid main(void) {\r\n    vec4 textureSample = texture(uDiffuse, vTextureCoord);\r\n\r\n    if (textureSample.a == 0.0 || vColor.a <= 0.0) {\r\n        discard;\r\n    }\r\n\r\n    fragColor = textureSample * vColor;\r\n\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);\r\n        fragColor.rgb   = mix(fragColor.rgb, uFogColor, fogFactor);\r\n    }\r\n}\r\n";
+}));
 // src/Renderer/Effects/Sky.js
 /**
-* Prepare cloud data
+* Convert GAT cell height to desktop client world Y (units, +Y down).
 *
-* @param {object} gl context
+* @param {number} clientX
+* @param {number} clientZ
+* @returns {number}
+*/
+function getTerrainClientY(clientX, clientZ) {
+	const cellX = clientX / 5 + (Altitude.width || 0) * .5 - .5;
+	const cellZ = clientZ / 5 + (Altitude.height || 0) * .5 - .5;
+	return -Altitude.getCellHeight(cellX, cellZ) * 5;
+}
+/**
+* Read player position in desktop client world units.
+*
+* @returns {[number, number, number]}
+*/
+function getPlayerClientPos() {
+	const pos = SessionStorage_default.Entity && SessionStorage_default.Entity.position;
+	const halfW = (Altitude.width || 0) * .5;
+	const halfH = (Altitude.height || 0) * .5;
+	if (!pos) return [
+		0,
+		0,
+		0
+	];
+	return [
+		(pos[0] + .5 - halfW) * 5,
+		-pos[2] * 5,
+		(pos[1] + .5 - halfH) * 5
+	];
+}
+/**
+* Ensure GPU shader program and dynamic quad buffers match the active gl context.
+*
+* @param {WebGLRenderingContext} gl
+*/
+function ensureGpuResources(gl) {
+	if (_gl !== gl) {
+		invalidateGpuState();
+		_gl = gl;
+	}
+	if (!_program$23) _program$23 = WebGL_default.createShaderProgram(gl, Sky_default$2, Sky_default$1);
+	if (!_vbo) _vbo = gl.createBuffer();
+	if (!_ibo || _quadCapacity === 0) ensureQuadCapacity(gl, INITIAL_QUAD_CAPACITY);
+}
+/**
+* Drop GPU handles and texture cache without deleting them (for context loss / GL switch).
+*/
+function invalidateGpuState() {
+	_gpuGen++;
+	_gl = null;
+	_program$23 = null;
+	_vbo = null;
+	_ibo = null;
+	_quadCapacity = 0;
+	_textures$5.fill(null);
+	_textureRequested.fill(0);
+	_appliedClearColor.fill(-1);
+}
+/**
+* Ensure vertex scratch buffer and index buffer can hold `neededQuads` quads.
+*
+* @param {WebGLRenderingContext} gl
+* @param {number} neededQuads
+*/
+function ensureQuadCapacity(gl, neededQuads) {
+	if (neededQuads <= _quadCapacity && _ibo) return;
+	let nextCapacity = Math.max(INITIAL_QUAD_CAPACITY, _quadCapacity || INITIAL_QUAD_CAPACITY);
+	while (nextCapacity < neededQuads) nextCapacity *= 2;
+	if (_vertexData.length < nextCapacity * 4 * STRIDE_FLOATS) _vertexData = new Float32Array(nextCapacity * 4 * STRIDE_FLOATS);
+	const indices = new Uint16Array(nextCapacity * 6);
+	for (let i = 0; i < nextCapacity; i++) {
+		const v = i * 4;
+		const k = i * 6;
+		indices[k + 0] = v + 0;
+		indices[k + 1] = v + 1;
+		indices[k + 2] = v + 2;
+		indices[k + 3] = v + 2;
+		indices[k + 4] = v + 1;
+		indices[k + 5] = v + 3;
+	}
+	if (!_ibo) _ibo = gl.createBuffer();
+	gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, _ibo);
+	gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+	_quadCapacity = nextCapacity;
+}
+/**
+* Request upload of a single sky/star texture by name.
+*
+* @param {WebGLRenderingContext} gl
+* @param {string} name
+*/
+function requestTexture(gl, name) {
+	const idx = TEXTURE_INDEX[name];
+	if (idx === void 0 || _textureRequested[idx]) return;
+	_textureRequested[idx] = 1;
+	const gen = _gpuGen;
+	Client.loadFile(TEXTURE_PATHS[name], function(buffer) {
+		WebGL_default.texture(gl, buffer, function(texture) {
+			if (_gl !== gl || gen !== _gpuGen) {
+				if (!gl.isContextLost()) gl.deleteTexture(texture);
+				return;
+			}
+			_textures$5[idx] = texture;
+		});
+	});
+}
+function entryNeedsRenderer(entry) {
+	if (!entry) return false;
+	return Boolean(entry.Star_Effect) || Array.isArray(entry.Cloud_Effect) && entry.Cloud_Effect.length > 0 || Array.isArray(entry.Old_Cloud_Effect) && entry.Old_Cloud_Effect.length > 0;
+}
+function requestSkyTextures(gl, entry) {
+	if (!entry) return;
+	if (Array.isArray(entry.Cloud_Effect) && entry.Cloud_Effect.length > 0) {
+		requestTexture(gl, "cloud1");
+		requestTexture(gl, "cloud2");
+		requestTexture(gl, "cloud3");
+		requestTexture(gl, "cloud4");
+	}
+	if (entry.Star_Effect) {
+		requestTexture(gl, "star01");
+		requestTexture(gl, "star02");
+		requestTexture(gl, "star03");
+		requestTexture(gl, "star04");
+		requestTexture(gl, "star05");
+		requestTexture(gl, "star06");
+	}
+	if (Array.isArray(entry.Old_Cloud_Effect)) for (let i = 0; i < entry.Old_Cloud_Effect.length; i++) {
+		const kind = entry.Old_Cloud_Effect[i];
+		if (kind === WEATHER_EFFECT.CLOUD4) {
+			requestTexture(gl, "fog1");
+			requestTexture(gl, "fog2");
+			requestTexture(gl, "fog3");
+		} else if (kind === WEATHER_EFFECT.STARS || kind === WEATHER_EFFECT.HAMMER_OF_GOD) {
+			requestTexture(gl, "star01");
+			requestTexture(gl, "star02");
+			requestTexture(gl, "star03");
+			requestTexture(gl, "star04");
+			requestTexture(gl, "star05");
+			requestTexture(gl, "star06");
+		} else {
+			requestTexture(gl, "cloud1");
+			requestTexture(gl, "cloud2");
+			requestTexture(gl, "cloud4");
+		}
+	}
+}
+/**
+* Set gl.clearColor if the effective background color changed.
+*
+* @param {WebGLRenderingContext} gl
+* @param {Float32Array} color
+*/
+function syncClearColor(gl, color) {
+	if (color[0] === _appliedClearColor[0] && color[1] === _appliedClearColor[1] && color[2] === _appliedClearColor[2] && color[3] === _appliedClearColor[3]) return;
+	_appliedClearColor.set(color);
+	gl.clearColor(color[0], color[1], color[2], color[3]);
+}
+/**
+* Prepare map sky data (CMapSkyMgr::Apply).
+*
+* @param {WebGLRenderingContext} gl context
 * @param {string} mapname
 */
 function init$7(gl, mapname) {
-	let i;
-	if (!Weather.sky[mapname]) {
-		gl.clearColor(0, 0, 0, 1);
-		_display = false;
+	const skyKey = scriptMapName(mapname);
+	const entry = Weather.sky[skyKey] || null;
+	_currentMapName = skyKey;
+	_isEclFild01 = skyKey === "ecl_fild01.rsw";
+	_currentSkyEntry = entry;
+	_mapClouds = [];
+	_skyClouds = [];
+	_lastTick = 0;
+	_accumulator = 0;
+	_appliedClearColor.fill(-1);
+	if (!entry) {
+		_baseBgColor[0] = 0;
+		_baseBgColor[1] = 0;
+		_baseBgColor[2] = 0;
+		_baseBgColor[3] = 1;
+		_backgroundFog = false;
+		syncClearColor(gl, _baseBgColor);
 		return;
 	}
-	_color$1 = Weather.sky[mapname].cloudColor;
-	const color = Weather.sky[mapname].skyColor;
-	if (_color$1) _display = true;
-	else _display = false;
-	gl.clearColor(color[0], color[1], color[2], color[3]);
-	if (!_textures$5.length && _display) {
-		_textures$5.length = 8;
-		for (i = 0; i < 7; i++) loadCloudTexture(gl, i);
+	const bg = entry.BG_Color;
+	if (bg) {
+		_baseBgColor[0] = bg[0] / 255;
+		_baseBgColor[1] = bg[1] / 255;
+		_baseBgColor[2] = bg[2] / 255;
+		_baseBgColor[3] = 1;
+	} else {
+		_baseBgColor[0] = 0;
+		_baseBgColor[1] = 0;
+		_baseBgColor[2] = 0;
+		_baseBgColor[3] = 1;
+	}
+	_backgroundFog = Boolean(entry.BG_Fog);
+	syncClearColor(gl, _baseBgColor);
+	if (!entryNeedsRenderer(entry)) return;
+	ensureGpuResources(gl);
+	requestSkyTextures(gl, entry);
+}
+/**
+* Invalidate dead GPU resources on WebGL context loss/restoration while keeping
+* active map sky state intact, and immediately rebuild for the restored context.
+*
+* @param {WebGLRenderingContext} [gl]
+*/
+function reset(gl) {
+	invalidateGpuState();
+	if (gl && !gl.isContextLost() && entryNeedsRenderer(_currentSkyEntry)) {
+		ensureGpuResources(gl);
+		requestSkyTextures(gl, _currentSkyEntry);
 	}
 }
 /**
-* Loading cloud texture index
+* Apply per-frame background color with optional BG_Fog blending (CRendererDX9::ClearWorld).
 *
-* @param {object} gl context
-* @param {number} cloud texture index
+* @param {WebGLRenderingContext} gl
+* @param {object} fog
 */
-function loadCloudTexture(gl, i) {
-	Client.loadFile("data/texture/effect/cloud" + (i + 1) + ".tga", function(buffer) {
-		WebGL_default.texture(gl, buffer, function(texture) {
-			_textures$5[i] = texture;
-		});
-	});
+function applyClearColor(gl, fog) {
+	if (_backgroundFog && fog && fog.use && fog.exist) {
+		blendBackgroundColor(_baseBgColor, fog.color, fog.alpha, _effectiveBgColor);
+		syncClearColor(gl, _effectiveBgColor);
+	} else syncClearColor(gl, _baseBgColor);
 }
 /**
-* Set up cloud data
+* Set up Cloud_Effect, Star_Effect, and Old_Cloud_Effect particle pools.
 */
 function setUpCloudData() {
-	let i = 0;
-	for (; i < MAX_CLOUDS; i++) {
-		if (!_clouds[i]) _clouds[i] = {
-			position: vec3$9.create(),
-			direction: vec3$9.create(),
-			born_tick: 0,
-			death_tick: 0
-		};
-		cloudInit(_clouds[i]);
-		_clouds[i].sprite = Math.random() * (_textures$5.length - 1) | 0;
-		_clouds[i].death_tick = _clouds[i].born_tick + Math.random() * 8e3;
-		_clouds[i].born_tick -= 2e3;
+	if (!_currentSkyEntry) {
+		_mapClouds = [];
+		_skyClouds = [];
+		return;
 	}
-	_clouds.sort(function(a, b) {
-		return a.sprite - b.sprite;
-	});
+	_lastTick = 0;
+	_accumulator = 0;
+	if (Array.isArray(_currentSkyEntry.Cloud_Effect) && _currentSkyEntry.Cloud_Effect.length > 0) _mapClouds = createMapClouds(_currentSkyEntry.Cloud_Effect, Altitude.width || 100, Altitude.height || 100);
+	else _mapClouds = [];
+	const skyKinds = [];
+	if (_currentSkyEntry.Star_Effect) skyKinds.push(WEATHER_EFFECT.STARS);
+	if (Array.isArray(_currentSkyEntry.Old_Cloud_Effect)) for (let i = 0; i < _currentSkyEntry.Old_Cloud_Effect.length; i++) skyKinds.push(_currentSkyEntry.Old_Cloud_Effect[i]);
+	if (skyKinds.length > 0) {
+		const [px, py, pz] = getPlayerClientPos();
+		_skyClouds = createSkyCloudParticles(skyKinds, {
+			playerClientX: px,
+			playerClientY: py,
+			playerClientZ: pz,
+			mapName: _currentMapName,
+			getTerrainClientY
+		});
+	} else _skyClouds = [];
 }
 /**
-* Initialize cloud element
-*/
-function cloudInit(cloud) {
-	const pos = SessionStorage_default.Entity.position;
-	cloud.position[0] = pos[0] + (Math.random() * 35 | 0) * (Math.random() > .5 ? 1 : -1);
-	cloud.position[1] = pos[1] + (Math.random() * 35 | 0) * (Math.random() > .5 ? 1 : -1);
-	cloud.position[2] = -10;
-	cloud.direction[0] = Math.random() * .02 - .01;
-	cloud.direction[1] = Math.random() * .02 - .01;
-	cloud.direction[2] = Math.random() * .002 - .001;
-	cloud.born_tick = cloud.death_tick ? cloud.death_tick + 2e3 : Date.now();
-	cloud.death_tick = cloud.born_tick + 6e3;
-	cloud._lastTick = cloud.born_tick;
-}
-/**
-* Rendering clouds on maps
+* Write one billboard quad into the vertex buffer.
 *
-* @param {object} gl context
+* @param {number} quadIndex
+* @param {number} x
+* @param {number} y
+* @param {number} z
+* @param {number} halfSize
+* @param {number} r
+* @param {number} g
+* @param {number} b
+* @param {number} a
+*/
+function writeQuad$1(quadIndex, x, y, z, halfSize, r, g, b, a) {
+	let o = quadIndex * 4 * STRIDE_FLOATS;
+	const data = _vertexData;
+	data[o + 0] = x;
+	data[o + 1] = y;
+	data[o + 2] = z;
+	data[o + 3] = -halfSize;
+	data[o + 4] = halfSize;
+	data[o + 5] = 0;
+	data[o + 6] = 0;
+	data[o + 7] = r;
+	data[o + 8] = g;
+	data[o + 9] = b;
+	data[o + 10] = a;
+	o += STRIDE_FLOATS;
+	data[o + 0] = x;
+	data[o + 1] = y;
+	data[o + 2] = z;
+	data[o + 3] = halfSize;
+	data[o + 4] = halfSize;
+	data[o + 5] = 1;
+	data[o + 6] = 0;
+	data[o + 7] = r;
+	data[o + 8] = g;
+	data[o + 9] = b;
+	data[o + 10] = a;
+	o += STRIDE_FLOATS;
+	data[o + 0] = x;
+	data[o + 1] = y;
+	data[o + 2] = z;
+	data[o + 3] = -halfSize;
+	data[o + 4] = -halfSize;
+	data[o + 5] = 0;
+	data[o + 6] = 1;
+	data[o + 7] = r;
+	data[o + 8] = g;
+	data[o + 9] = b;
+	data[o + 10] = a;
+	o += STRIDE_FLOATS;
+	data[o + 0] = x;
+	data[o + 1] = y;
+	data[o + 2] = z;
+	data[o + 3] = halfSize;
+	data[o + 4] = -halfSize;
+	data[o + 5] = 1;
+	data[o + 6] = 1;
+	data[o + 7] = r;
+	data[o + 8] = g;
+	data[o + 9] = b;
+	data[o + 10] = a;
+}
+/**
+* Step simulation and render all active map sky layers.
+*
+* @param {WebGLRenderingContext} gl context
 * @param {mat4} modelView
 * @param {mat4} projection
 * @param {object} fog structure
-* @param {number} tick - game tick
+* @param {number} tick - game tick (ms)
 */
 function render$7(gl, modelView, projection, fog, tick) {
-	if (!_display) return;
-	let i, cloud, opacity;
-	SpriteRenderer.bind3DContext(gl, modelView, projection, fog);
-	SpriteRenderer.color.set(_color$1);
-	SpriteRenderer.shadow = 1;
-	SpriteRenderer.angle = 0;
-	SpriteRenderer.size[0] = 500;
-	SpriteRenderer.size[1] = 500;
-	SpriteRenderer.offset[0] = 0;
-	SpriteRenderer.offset[1] = 0;
-	SpriteRenderer.image.palette = null;
-	SpriteRenderer.depth = 0;
-	for (i = 0; i < MAX_CLOUDS; i++) {
-		cloud = _clouds[i];
-		if (cloud.born_tick + 1e3 > tick) opacity = (tick - cloud.born_tick) / 1e3;
-		else if (cloud.death_tick + 2e3 < tick) {
-			cloudInit(cloud);
-			opacity = 0;
-		} else if (cloud.death_tick < tick) opacity = 1 - (tick - cloud.death_tick) / 2e3;
-		else opacity = 1;
-		SpriteRenderer.zIndex = 0;
-		SpriteRenderer.color[3] = opacity;
-		SpriteRenderer.image.texture = _textures$5[cloud.sprite];
-		const dt = Math.min(tick - (cloud._lastTick || cloud.born_tick), 250);
-		cloud._lastTick = tick;
-		vec3$9.scaleAndAdd(cloud.position, cloud.position, cloud.direction, dt / 25);
-		SpriteRenderer.position.set(cloud.position);
-		SpriteRenderer.runWithDepth(true, false, true, function() {
-			SpriteRenderer.render();
-		});
+	if (!_mapClouds.length && !_skyClouds.length) return;
+	ensureGpuResources(gl);
+	const [px, py, pz] = getPlayerClientPos();
+	if (_lastTick === 0) _lastTick = tick;
+	const dt = Math.min(Math.max(tick - _lastTick, 0), 250);
+	_lastTick = tick;
+	_accumulator += dt;
+	let steps = 0;
+	while (_accumulator >= 16.666666666666668 && steps < MAX_STEPS_PER_FRAME) {
+		_accumulator -= SKY_TICK_MS;
+		steps++;
+		for (let i = 0; i < _mapClouds.length; i++) stepMapCloud(_mapClouds[i]);
+		if (_skyClouds.length > 0) {
+			_skyStepOpts.playerClientX = px;
+			_skyStepOpts.playerClientY = py;
+			_skyStepOpts.playerClientZ = pz;
+			_skyStepOpts.isEclFild01 = _isEclFild01;
+			for (let i = 0; i < _skyClouds.length; i++) stepSkyCloudParticle(_skyClouds[i], _skyStepOpts);
+		}
 	}
-	SpriteRenderer.unbind(gl);
+	if (steps === MAX_STEPS_PER_FRAME) _accumulator = 0;
+	for (let i = 0; i < BUCKET_COUNT; i++) _buckets[i].length = 0;
+	let visibleQuads = 0;
+	for (let i = 0; i < _mapClouds.length; i++) {
+		const c = _mapClouds[i];
+		if (c.alpha <= 0 || !isMapCloudInRange(c, px, py, pz)) continue;
+		const texIdx = TEXTURE_INDEX[c.texture];
+		if (!_textures$5[texIdx]) continue;
+		_buckets[BUCKET_MAP_BASE + texIdx].push(c);
+		visibleQuads++;
+	}
+	for (let i = 0; i < _skyClouds.length; i++) {
+		const p = _skyClouds[i];
+		if (p.alpha <= 0) continue;
+		const texIdx = TEXTURE_INDEX[p.texture];
+		if (!_textures$5[texIdx]) continue;
+		const base = p.additive ? BUCKET_SKY_ADD_BASE : BUCKET_SKY_ALPHA_BASE;
+		_buckets[base + texIdx].push(p);
+		visibleQuads++;
+	}
+	if (visibleQuads === 0) return;
+	ensureQuadCapacity(gl, visibleQuads);
+	const halfW = (Altitude.width || 0) * .5;
+	const halfH = (Altitude.height || 0) * .5;
+	let quadCursor = 0;
+	for (let b = 0; b < BUCKET_COUNT; b++) {
+		const list = _buckets[b];
+		if (!list.length) continue;
+		if (b < BUCKET_SKY_ALPHA_BASE) for (let i = 0; i < list.length; i++) {
+			const c = list[i];
+			const wx = (c.baseX + c.offsetX) / 5 + halfW;
+			const wy = (c.baseY + c.offsetY) / 5;
+			const wz = (c.baseZ + c.offsetZ) / 5 + halfH;
+			const halfSize = c.scale / 5;
+			const alpha = Math.min(1, c.alpha / 255);
+			writeQuad$1(quadCursor++, wx, wy, wz, halfSize, c.r, c.g, c.b, alpha);
+		}
+		else for (let i = 0; i < list.length; i++) {
+			const p = list[i];
+			const wx = p.x / 5 + halfW;
+			const wy = (p.y + p.yOffset) / 5;
+			const wz = p.z / 5 + halfH;
+			const halfSize = p.scale * Math.SQRT1_2 / 5;
+			const alpha = Math.min(1, p.alpha / 255);
+			writeQuad$1(quadCursor++, wx, wy, wz, halfSize, p.r, p.g, p.b, alpha);
+		}
+	}
+	const uniform = _program$23.uniform;
+	const attribute = _program$23.attribute;
+	gl.useProgram(_program$23);
+	gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
+	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
+	const fogActive = Boolean(fog && fog.use && fog.exist);
+	if (fogActive) {
+		gl.uniform1f(uniform.uFogNear, fog.near);
+		gl.uniform1f(uniform.uFogFar, fog.far);
+		gl.uniform3fv(uniform.uFogColor, fog.color);
+	}
+	gl.activeTexture(gl.TEXTURE0);
+	gl.uniform1i(uniform.uDiffuse, 0);
+	gl.bindBuffer(gl.ARRAY_BUFFER, _vbo);
+	gl.bufferData(gl.ARRAY_BUFFER, _vertexData.subarray(0, quadCursor * 4 * STRIDE_FLOATS), gl.DYNAMIC_DRAW);
+	gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, _ibo);
+	gl.enableVertexAttribArray(attribute.aPosition);
+	gl.enableVertexAttribArray(attribute.aOffset);
+	gl.enableVertexAttribArray(attribute.aTextureCoord);
+	gl.enableVertexAttribArray(attribute.aColor);
+	gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, STRIDE_BYTES, 0);
+	gl.vertexAttribPointer(attribute.aOffset, 2, gl.FLOAT, false, STRIDE_BYTES, 12);
+	gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, STRIDE_BYTES, 20);
+	gl.vertexAttribPointer(attribute.aColor, 4, gl.FLOAT, false, STRIDE_BYTES, 28);
+	gl.enable(gl.DEPTH_TEST);
+	gl.depthMask(false);
+	let drawnQuads = 0;
+	let currentFogState = null;
+	let currentBlendAdd = null;
+	for (let b = 0; b < BUCKET_COUNT; b++) {
+		const list = _buckets[b];
+		if (!list.length) continue;
+		const isMapCloud = b < BUCKET_SKY_ALPHA_BASE;
+		const isAdditive = b >= BUCKET_SKY_ADD_BASE;
+		const texIdx = b % TEXTURE_NAMES.length;
+		const useFog = isMapCloud && fogActive;
+		if (currentFogState !== useFog) {
+			currentFogState = useFog;
+			gl.uniform1i(uniform.uFogUse, useFog);
+		}
+		if (currentBlendAdd !== isAdditive) {
+			currentBlendAdd = isAdditive;
+			if (isAdditive) gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+			else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+		}
+		gl.bindTexture(gl.TEXTURE_2D, _textures$5[texIdx]);
+		gl.drawElements(gl.TRIANGLES, list.length * 6, gl.UNSIGNED_SHORT, drawnQuads * 6 * 2);
+		drawnQuads += list.length;
+	}
+	gl.depthMask(true);
+	if (currentBlendAdd) gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+	gl.disableVertexAttribArray(attribute.aPosition);
+	gl.disableVertexAttribArray(attribute.aOffset);
+	gl.disableVertexAttribArray(attribute.aTextureCoord);
+	gl.disableVertexAttribArray(attribute.aColor);
 }
-var MAX_CLOUDS, _clouds, _textures$5, _color$1, _display, Sky_default;
+/**
+* Clean up map sky state and GPU resources.
+*
+* @param {WebGLRenderingContext} [gl]
+*/
+function free$1(gl) {
+	_currentSkyEntry = null;
+	_currentMapName = "";
+	_isEclFild01 = false;
+	_mapClouds = [];
+	_skyClouds = [];
+	_backgroundFog = false;
+	_baseBgColor[0] = 0;
+	_baseBgColor[1] = 0;
+	_baseBgColor[2] = 0;
+	_baseBgColor[3] = 1;
+	_appliedClearColor.fill(-1);
+	_lastTick = 0;
+	_accumulator = 0;
+	for (let i = 0; i < BUCKET_COUNT; i++) _buckets[i].length = 0;
+	if (gl && _gl === gl && !gl.isContextLost()) {
+		if (_vbo) gl.deleteBuffer(_vbo);
+		if (_ibo) gl.deleteBuffer(_ibo);
+		if (_program$23) gl.deleteProgram(_program$23);
+		for (let i = 0; i < _textures$5.length; i++) if (_textures$5[i]) gl.deleteTexture(_textures$5[i]);
+	}
+	invalidateGpuState();
+}
+var STRIDE_FLOATS, STRIDE_BYTES, INITIAL_QUAD_CAPACITY, MAX_STEPS_PER_FRAME, TEXTURE_NAMES, TEXTURE_PATHS, TEXTURE_INDEX, BUCKET_MAP_BASE, BUCKET_SKY_ALPHA_BASE, BUCKET_SKY_ADD_BASE, BUCKET_COUNT, _buckets, _gl, _gpuGen, _program$23, _vbo, _ibo, _quadCapacity, _vertexData, _textures$5, _textureRequested, _currentSkyEntry, _currentMapName, _isEclFild01, _mapClouds, _skyClouds, _backgroundFog, _baseBgColor, _effectiveBgColor, _appliedClearColor, _lastTick, _accumulator, _skyStepOpts, Sky_default;
 var init_Sky = __esmMin((() => {
 	init_WebGL();
 	init_WeatherEffect();
 	init_Client();
 	init_SessionStorage();
-	init_SpriteRenderer();
-	init_gl_matrix();
-	MAX_CLOUDS = 150;
-	_clouds = new Array(MAX_CLOUDS);
-	_textures$5 = [];
-	_color$1 = null;
-	_display = true;
+	init_Altitude$1();
+	init_SkySim();
+	init_Sky$2();
+	init_Sky$1();
+	STRIDE_FLOATS = 11;
+	STRIDE_BYTES = 44;
+	INITIAL_QUAD_CAPACITY = 2048;
+	MAX_STEPS_PER_FRAME = 15;
+	TEXTURE_NAMES = [
+		"cloud1",
+		"cloud2",
+		"cloud3",
+		"cloud4",
+		"fog1",
+		"fog2",
+		"fog3",
+		"star01",
+		"star02",
+		"star03",
+		"star04",
+		"star05",
+		"star06"
+	];
+	TEXTURE_PATHS = {
+		cloud1: "data/texture/effect/cloud1.tga",
+		cloud2: "data/texture/effect/cloud2.tga",
+		cloud3: "data/texture/effect/cloud3.tga",
+		cloud4: "data/texture/effect/cloud4.tga",
+		fog1: "data/texture/effect/fog1.tga",
+		fog2: "data/texture/effect/fog2.tga",
+		fog3: "data/texture/effect/fog3.tga",
+		star01: "data/texture/effect/star01.bmp",
+		star02: "data/texture/effect/star02.bmp",
+		star03: "data/texture/effect/star03.bmp",
+		star04: "data/texture/effect/star04.bmp",
+		star05: "data/texture/effect/star05.bmp",
+		star06: "data/texture/effect/star06.bmp"
+	};
+	TEXTURE_INDEX = Object.create(null);
+	TEXTURE_NAMES.forEach((name, index) => {
+		TEXTURE_INDEX[name] = index;
+	});
+	BUCKET_MAP_BASE = 0;
+	BUCKET_SKY_ALPHA_BASE = TEXTURE_NAMES.length;
+	BUCKET_SKY_ADD_BASE = TEXTURE_NAMES.length * 2;
+	BUCKET_COUNT = TEXTURE_NAMES.length * 3;
+	_buckets = Array.from({ length: BUCKET_COUNT }, () => []);
+	_gl = null;
+	_gpuGen = 0;
+	_program$23 = null;
+	_vbo = null;
+	_ibo = null;
+	_quadCapacity = 0;
+	_vertexData = new Float32Array(INITIAL_QUAD_CAPACITY * 4 * STRIDE_FLOATS);
+	_textures$5 = new Array(TEXTURE_NAMES.length).fill(null);
+	_textureRequested = new Uint8Array(TEXTURE_NAMES.length);
+	_currentSkyEntry = null;
+	_currentMapName = "";
+	_isEclFild01 = false;
+	_mapClouds = [];
+	_skyClouds = [];
+	_backgroundFog = false;
+	_baseBgColor = new Float32Array([
+		0,
+		0,
+		0,
+		1
+	]);
+	_effectiveBgColor = new Float32Array([
+		0,
+		0,
+		0,
+		1
+	]);
+	_appliedClearColor = new Float32Array([
+		-1,
+		-1,
+		-1,
+		-1
+	]);
+	_lastTick = 0;
+	_accumulator = 0;
+	_skyStepOpts = {
+		playerClientX: 0,
+		playerClientY: 0,
+		playerClientZ: 0,
+		isEclFild01: false,
+		getTerrainClientY
+	};
 	Sky_default = {
 		init: init$7,
+		applyClearColor,
 		setUpCloudData,
-		render: render$7
+		render: render$7,
+		reset,
+		free: free$1
 	};
 }));
 // src/Renderer/Effects/Damage.js
@@ -262909,6 +264788,7 @@ var init_MapRenderer = __esmMin((() => {
 			Damage.free(gl);
 			EffectManager.free(gl);
 			SignboardManager.free();
+			Sky_default.free(gl);
 			SoundManager.stop();
 			BGM.stop();
 			PostProcess.clean(gl);
@@ -262926,9 +264806,10 @@ var init_MapRenderer = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static onRender(tick, gl) {
-			PostProcess.prepare(gl);
 			const fog = MapRenderer.fog;
 			fog.use = Map_default.fog;
+			Sky_default.applyClearColor(gl, fog);
+			PostProcess.prepare(gl);
 			const light = MapRenderer.light;
 			let x, y;
 			Mouse.world.x = -1;
@@ -262964,7 +264845,6 @@ var init_MapRenderer = __esmMin((() => {
 				}
 			}
 			if (_gridCursor.shown) GridSelector_default.render(gl, modelView, projection, fog, _gridCursor.x, _gridCursor.y);
-			Sky_default.render(gl, modelView, projection, fog, tick);
 			OccluderFade.beginFrame(gl, modelView, tick);
 			Models_default.render(gl, modelView, projection, normalMat, fog, light);
 			AnimatedModels_default.render(gl, modelView, projection, normalMat, fog, light, tick);
@@ -262985,6 +264865,7 @@ var init_MapRenderer = __esmMin((() => {
 			EntityManager.render(gl, modelView, projection, fog, true);
 			Damage.render(gl, modelView, projection, fog, tick);
 			SignboardManager.render(gl, modelView, projection);
+			Sky_default.render(gl, modelView, projection, fog, tick);
 			ScreenEffectManager.render(gl, modelView, projection, fog, tick);
 			Sounds_default.render(SessionStorage_default.Entity.position, tick);
 			if (Mouse.intersect) {
@@ -263828,6 +265709,8 @@ var init_Renderer = __esmMin((() => {
 	init_Client();
 	init_SpriteBatch();
 	init_EffectManager();
+	init_Sky();
+	init_CloudWeatherEffect();
 	init_EntityComposer();
 	init_FramePacer();
 	init_preload_helper();
@@ -263964,6 +265847,8 @@ var init_Renderer = __esmMin((() => {
 			SpriteBatch.contextRestored();
 			EntityComposer.reset();
 			EffectManager.reset(gl);
+			Sky_default.reset(gl);
+			CloudWeatherEffect.reset(gl);
 			this.resize();
 			Client.resumePendingGpuUploads();
 			this.render();
@@ -283599,6 +285484,13 @@ var init_EffectTable = __esmMin((() => {
 				this.add(new CasterMarks(Params.Init.ownerEntity, Params.Inst.startTick, 300, 934), Params);
 			}
 		}],
+		945: [{
+			type: "FUNC",
+			attachedEntity: false,
+			func: function(Params) {
+				CloudWeatherEffect.startOrRestart(Params);
+			}
+		}],
 		959: [{
 			type: "STR",
 			file: "poison_mist",
@@ -284429,6 +286321,13 @@ var init_EffectTable = __esmMin((() => {
 			texturePath: "meister/mt_energy_cannonade/energy_cannonade_hit/",
 			min: "meister/mt_energy_cannonade/energy_cannonade_hit/min_energy_cannonade_hit"
 		}],
+		1045: [{
+			type: "FUNC",
+			attachedEntity: false,
+			func: function(Params) {
+				CloudWeatherEffect.startOrRestart(Params);
+			}
+		}],
 		1055: [{
 			type: "STR",
 			file: "chill",
@@ -284473,6 +286372,20 @@ var init_EffectTable = __esmMin((() => {
 						return true;
 					}
 				});
+			}
+		}],
+		1115: [{
+			type: "FUNC",
+			attachedEntity: false,
+			func: function(Params) {
+				CloudWeatherEffect.startOrRestart(Params);
+			}
+		}],
+		1145: [{
+			type: "FUNC",
+			attachedEntity: false,
+			func: function(Params) {
+				CloudWeatherEffect.startOrRestart(Params);
 			}
 		}],
 		1186: [
@@ -289312,7 +291225,7 @@ var init_EffectTable = __esmMin((() => {
 }));
 // src/DB/Bootstrap/DBLoadPlan.js
 function createDBLoadPlan(DB, context) {
-	const { mergeAchievements, Configs, Ez2streffect, mergeAccessoryNames, legacyItemRows, setJokeRow, setLegacyMapMusic, setLegacyMapName, setMapAlias, mergeMonsterNames, MsgEmotionCSV, MsgStringTable, setMsgStringTable, mergeSkillIds, NaviLinkDistanceTable, NaviLinkTable, NaviMapTable, NaviMobTable, NaviNpcDistanceTable, NaviNpcTable, Network, PACKET, PACKETVER, PrivateAirship, mergeRandomOptions, ReputeGroup, ReputeInfo, mergeRobeNames, setScreamRow, parseBuyingStoreItem, fillNaviTable, getSystemAliases, loadAttendanceFile, loadBSONFile, loadCSV, loadCashShopBanner, loadEnchantListFile, loadFontFromClient, loadHatEffectInfo, loadItemDBTable, loadItemInfo, loadItemReformFile, loadLaphineSysFile, loadLaphineUpgFile, loadLuaTable, loadLuaValue, loadMapTbl, loadMoveInfoTable, loadPetEvolution, loadPetInfo, loadPrivateAirship, loadQuestInfo, loadSignBoardData, loadSignBoardList, loadSkillInfoList, loadSkillTreeView, loadStateIconInfo, loadTable, loadTitleTable, loadTownInfoFile, loadWeaponTable, loadWorldMapInfo, loadXMLFile, mergeEz2Effects, ownerNames, parseFogEntry, parseIndoorEntry, parseQuestEntry, parseLegacySkillDescription, setPetTalkTable, setSkillDescription, tryLoadLuaAliases, getUserCharpage, userCharpage } = context;
+	const { mergeAchievements, Configs, Ez2streffect, mergeAccessoryNames, legacyItemRows, setJokeRow, setLegacyMapMusic, setLegacyMapName, setMapAlias, mergeMonsterNames, MsgEmotionCSV, MsgStringTable, setMsgStringTable, mergeSkillIds, NaviLinkDistanceTable, NaviLinkTable, NaviMapTable, NaviMobTable, NaviNpcDistanceTable, NaviNpcTable, Network, PACKET, PACKETVER, PrivateAirship, mergeRandomOptions, ReputeGroup, ReputeInfo, mergeRobeNames, setScreamRow, parseBuyingStoreItem, fillNaviTable, getSystemAliases, loadAttendanceFile, loadBSONFile, loadCSV, loadCashShopBanner, loadEnchantListFile, loadFontFromClient, loadHatEffectInfo, loadItemDBTable, loadItemInfo, loadItemReformFile, loadLaphineSysFile, loadLaphineUpgFile, loadLuaTable, loadLuaValue, loadMapTbl, loadMoveInfoTable, loadPetEvolution, loadPetInfo, loadPrivateAirship, loadQuestInfo, loadSignBoardData, loadSignBoardList, loadSkillInfoList, loadSkillTreeView, loadStateIconInfo, loadTable, loadTitleTable, loadTownInfoFile, loadWeaponTable, loadWorldMapInfo, loadXMLFile, mergeEz2Effects, mergeMapSkyData, ownerNames, parseFogEntry, parseIndoorEntry, parseQuestEntry, parseLegacySkillDescription, setPetTalkTable, setSkillDescription, tryLoadLuaAliases, getUserCharpage, userCharpage } = context;
 	const resolveUserCharpage = getUserCharpage ?? userCharpage;
 	function loadLazy(onLoad) {
 		loadFontFromClient("System/Font/");
@@ -289444,6 +291357,7 @@ function createDBLoadPlan(DB, context) {
 		loadTable("data/cardpostfixnametable.txt", "#", 1, legacyItemRows.isPostfix, onLoad(), true);
 		loadTable("data/fogparametertable.txt", "#", 5, parseFogEntry, onLoad());
 		loadTable("data/indoorrswtable.txt", "#", 1, parseIndoorEntry, onLoad());
+		loadLuaValue(DB.LUA_PATH + "mapskydata/mapskydata.lub", "MapSkyData", mergeMapSkyData, onLoad());
 		loadTable("data/ba_frostjoke.txt", "	", 1, setJokeRow, onLoad(), true);
 		loadTable("data/dc_scream.txt", "	", 1, setScreamRow, onLoad(), true);
 		loadXMLFile("data/pettalktable.xml", function(json) {
@@ -325595,6 +327509,7 @@ function createDBServices(DB) {
 			resetClientData: () => {
 				itemDatabase.resetItemData();
 				resetSystemData();
+				resetMapSkyData();
 			},
 			setMapAlias,
 			MemoryManager,
@@ -325654,6 +327569,7 @@ function createDBServices(DB) {
 			loadWorldMapInfo,
 			loadXMLFile,
 			mergeEz2Effects,
+			mergeMapSkyData,
 			ownerNames,
 			parseFogEntry,
 			parseIndoorEntry,
@@ -325691,6 +327607,7 @@ var init_DBServices = __esmMin((() => {
 	init_Ez2EffectMerge();
 	init_Ez2EffectData();
 	init_HatEffectLoader();
+	init_WeatherEffect();
 	init_PrivateAirship$3();
 	init_StatusInfoLoader();
 	init_TableLoader();
@@ -353846,9 +355763,9 @@ function onEffect(pkt) {
 				SakuraWeatherEffect.stop(pkt.AID, Renderer.tick);
 				return;
 			}
-		} else if (pkt.effectID === EffectConst_default.EF_CLOUD || pkt.effectID === EffectConst_default.EF_CLOUD2) {
+		} else if (CloudWeatherEffect.supportsEffect(pkt.effectID)) {
 			if (pkt.numdata <= 0) {
-				CloudWeatherEffect.stop(pkt.AID, Renderer.tick);
+				CloudWeatherEffect.stop(pkt.AID, Renderer.tick, pkt.effectID);
 				return;
 			}
 		}
