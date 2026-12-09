@@ -247,6 +247,7 @@ class MapRenderer {
 		EntityManager.free();
 		Damage.free(gl);
 		EffectManager.free(gl);
+		SignboardManager.free();
 		JoystickUI.onRestore();
 
 		// Basic TP
