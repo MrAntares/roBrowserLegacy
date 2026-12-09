@@ -10,7 +10,14 @@ vi.mock('Utils/WebGL.js', () => ({
 		worldTexture
 	}
 }));
-vi.mock('Renderer/Map/OccluderFade.js', () => ({ default: { injectShader: source => source } }));
+vi.mock('Renderer/Map/OccluderFade.js', () => ({
+	default: {
+		injectShader: source => source,
+		renderOpaque: () => {},
+		renderQuery: (gl, uniform, draw) => draw(),
+		QUERY: { MODELS: 0 }
+	}
+}));
 
 import Models from 'Renderer/Map/Models.js';
 
@@ -32,15 +39,29 @@ describe('static map models (Renderer/Map/Models.js)', () => {
 		expect([...bound].sort()).toEqual([...declared].sort());
 	});
 
-	it('uploads a texture once for all the draws that share it', () => {
-		const gl = { createBuffer: () => ({}), bindBuffer: () => {}, bufferData: () => {}, ARRAY_BUFFER: 0 };
-		const info = (filename, flag) => ({ filename, flag, texture: filename, vertOffset: 0, vertCount: 3 });
+	it('uploads a texture once for all the draws that share it, and every draw gets it', () => {
+		// a TGA loads at once (Texture.load): the upload calls back before init returns
+		worldTexture.mockImplementation((gl, url, alpha, callback, key) => callback({ url }, key));
+		const drawn = [];
+		const gl = new Proxy(
+			{ drawArrays: (mode, first, count) => drawn.push([first, count]) },
+			{ get: (target, name) => (name in target ? target[name] : () => ({})) }
+		);
+		const info = (filename, flag, vertOffset) => ({ filename, flag, texture: filename, vertOffset, vertCount: 3 });
 		Models.init(gl, {
 			buffer: new Float32Array(0),
 			// one texture under two placement flags and two TGA parts (MapLoader.mergeMeshes)
-			infos: [info('wall.bmp', 0), info('wall.bmp', 1), info('leaf.tga', 0), info('leaf.tga', 0)]
+			infos: [info('wall.bmp', 0, 0), info('wall.bmp', 1, 3), info('leaf.tga', 0, 6), info('leaf.tga', 0, 9)]
 		});
 
 		expect(worldTexture.mock.calls.map(call => call[1])).toEqual(['wall.bmp', 'leaf.tga']);
+		const fog = { use: false, exist: false, near: 0, far: 1, color: [0, 0, 0] };
+		Models.render(gl, [], [], [], fog, { env: [1, 1, 1] });
+		expect(drawn).toEqual([
+			[0, 3],
+			[3, 3],
+			[6, 3],
+			[9, 3]
+		]);
 	});
 });

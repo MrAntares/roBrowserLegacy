@@ -145,12 +145,16 @@ function init(gl, data) {
 		const key = data.infos[i].filename ?? i;
 		if (users.has(key)) {
 			users.get(key).push(i);
-			continue;
+		} else {
+			users.set(key, [i]);
 		}
-		users.set(key, [i]);
+	}
 
+	// Uploaded once every draw is listed: a TGA loads at once, calling back before the loop above would end
+	for (const [key, indices] of users) {
+		const first = indices[0];
 		// in the client's 16-bit format (TextureCache::Create)
-		WebGL.worldTexture(gl, data.infos[i].texture, _objects[i].alphaTexture, onTextureLoaded, key);
+		WebGL.worldTexture(gl, data.infos[first].texture, _objects[first].alphaTexture, onTextureLoaded, key);
 	}
 }
 
