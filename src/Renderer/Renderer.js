@@ -28,6 +28,8 @@ import Thread from 'Core/Thread.js';
 import Client from 'Core/Client.js';
 import SpriteBatch from 'Renderer/SpriteBatch.js';
 import EffectManager from 'Renderer/EffectManager.js';
+import Sky from 'Renderer/Effects/Sky.js';
+import CloudWeatherEffect from 'Renderer/Effects/CloudWeatherEffect.js';
 import EntityComposer from 'Renderer/Entity/EntityComposer.js';
 import FramePacer from 'Renderer/FramePacer.js';
 
@@ -251,6 +253,8 @@ class Renderer {
 		// Invalidate effect shaders, geometry caches, textures, and live instances
 		// so they reinitialize against the restored context.
 		EffectManager.reset(gl);
+		Sky.reset(gl);
+		CloudWeatherEffect.reset(gl);
 
 		// Trigger resize to reset viewport and framebuffers
 		this.resize();

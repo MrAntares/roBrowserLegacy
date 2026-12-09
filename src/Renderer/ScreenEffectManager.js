@@ -142,6 +142,18 @@ class ScreenEffectManager {
 		} else if (weather === 'cloud8') {
 			Params.Inst.effectId = EffectConst.EF_CLOUD8;
 			CloudWeatherEffect.startOrRestart(Params);
+		} else if (weather === 'stars' || weather === 'cloud9') {
+			Params.Inst.effectId = EffectConst.EF_CLOUD9;
+			CloudWeatherEffect.startOrRestart(Params);
+		} else if (weather === 'cloud10') {
+			Params.Inst.effectId = EffectConst.EF_CLOUD10;
+			CloudWeatherEffect.startOrRestart(Params);
+		} else if (weather === 'cn_meteor') {
+			Params.Inst.effectId = 1115;
+			CloudWeatherEffect.startOrRestart(Params);
+		} else if (weather === 'hammer_of_god') {
+			Params.Inst.effectId = 1145;
+			CloudWeatherEffect.startOrRestart(Params);
 		}
 	}
 

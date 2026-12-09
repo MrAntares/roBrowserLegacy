@@ -66,6 +66,7 @@ export function createDBLoadPlan(DB, context) {
 		loadWorldMapInfo,
 		loadXMLFile,
 		mergeEz2Effects,
+		mergeMapSkyData,
 		ownerNames,
 		parseFogEntry,
 		parseIndoorEntry,
@@ -442,6 +443,7 @@ export function createDBLoadPlan(DB, context) {
 		// EtcMapData
 		loadTable('data/fogparametertable.txt', '#', 5, parseFogEntry, onLoad());
 		loadTable('data/indoorrswtable.txt', '#', 1, parseIndoorEntry, onLoad());
+		loadLuaValue(DB.LUA_PATH + 'mapskydata/mapskydata.lub', 'MapSkyData', mergeMapSkyData, onLoad());
 
 		// Frost/Scream
 		loadTable('data/ba_frostjoke.txt', '\t', 1, setJokeRow, onLoad(), true);

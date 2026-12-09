@@ -296,6 +296,7 @@ class MapRenderer {
 		Damage.free(gl);
 		EffectManager.free(gl);
 		SignboardManager.free();
+		Sky.free(gl);
 		SoundManager.stop();
 		BGM.stop();
 
@@ -318,10 +319,12 @@ class MapRenderer {
 	 * @param {object} gl context
 	 */
 	static onRender(tick, gl) {
-		PostProcess.prepare(gl);
-
 		const fog = MapRenderer.fog;
 		fog.use = MapPreferences.fog;
+		Sky.applyClearColor(gl, fog);
+
+		PostProcess.prepare(gl);
+
 		const light = MapRenderer.light;
 
 		let x, y;
@@ -389,8 +392,6 @@ class MapRenderer {
 		}
 
 		// Display zone effects and entities
-		Sky.render(gl, modelView, projection, fog, tick);
-
 		OccluderFade.beginFrame(gl, modelView, tick);
 		Models.render(gl, modelView, projection, normalMat, fog, light);
 		AnimatedModels.render(gl, modelView, projection, normalMat, fog, light, tick);
@@ -434,6 +435,9 @@ class MapRenderer {
 
 		// Render signboards
 		SignboardManager.render(gl, modelView, projection);
+
+		// Map sky clouds and stars (depth-tested against world geometry, before screen effects)
+		Sky.render(gl, modelView, projection, fog, tick);
 
 		// Screen overlayed Effects
 		ScreenEffectManager.render(gl, modelView, projection, fog, tick);
