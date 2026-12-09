@@ -73,12 +73,20 @@ function getPlayerClientPos() {
 	return [(pos[0] + 0.5 - halfW) * UNITS_PER_CELL, -pos[2] * UNITS_PER_CELL, (pos[1] + 0.5 - halfH) * UNITS_PER_CELL];
 }
 
+function resolveEffectId(params) {
+	const inst = params && params.Inst;
+	if (!inst) {
+		return undefined;
+	}
+	return inst.effectID ?? inst.effectId;
+}
+
 class CloudWeatherEffect {
 	constructor(Params) {
-		this.effectID = Params.Inst.effectId;
+		this.effectID = resolveEffectId(Params);
 		this.ownerAID = Params.Init.ownerAID;
 		this.startTick = Params.Inst.startTick;
-		this.endTick = Params.Inst.endTick;
+		this.endTick = Params.Inst.endTick ?? -1;
 		this._weatherKind = EFFECT_TO_WEATHER_KIND[this.effectID] ?? WEATHER_EFFECT.CLOUD;
 		this._particles = [];
 		this._textures = Object.create(null);
@@ -132,6 +140,7 @@ class CloudWeatherEffect {
 	static startOrRestart(Params) {
 		const now = Params.Inst.startTick || Renderer.tick;
 		const currentMap = MapRenderer.currentMap;
+		const effectId = resolveEffectId(Params);
 
 		if (_mapName !== currentMap) {
 			if (_instance) {
@@ -141,7 +150,7 @@ class CloudWeatherEffect {
 			_mapName = currentMap;
 		}
 		if (_instance && !_instance.needCleanUp) {
-			if (_instance.effectID !== Params.Inst.effectId) {
+			if (_instance.effectID !== effectId) {
 				_instance.free();
 				_instance = null;
 			} else {
