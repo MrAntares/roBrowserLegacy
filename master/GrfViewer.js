@@ -84281,7 +84281,7 @@ function rayHitsCell(o, d, x, y) {
 	c[3][2] = y + 1;
 	return rayHitsTriangle(o, d, c[0], c[1], c[2]) || rayHitsTriangle(o, d, c[1], c[3], c[2]);
 }
-var _cells, _types$1, mat4$25, vec3$8, vec4$9, _from, _to, _unit, _matrix$7, buffer1x1, buffer5x5, buffer7x7, buffer13x13, tmp$1, _cell, _corners$1, Altitude, TYPE_TABLE;
+var _cells, _types$1, mat4$25, vec3$8, vec4$9, _from, _to, _unit, _matrix$8, buffer1x1, buffer5x5, buffer7x7, buffer13x13, tmp$1, _cell, _corners$1, Altitude, TYPE_TABLE;
 var init_Altitude$1 = __esmMin((() => {
 	init_gl_matrix$1();
 	init_PathFinding();
@@ -84293,7 +84293,7 @@ var init_Altitude$1 = __esmMin((() => {
 	_from = vec3$8.create();
 	_to = vec4$9.create();
 	_unit = vec3$8.create();
-	_matrix$7 = mat4$25.create();
+	_matrix$8 = mat4$25.create();
 	buffer1x1 = /* @__PURE__ */ new Float32Array(30);
 	buffer5x5 = /* @__PURE__ */ new Float32Array(750);
 	buffer7x7 = /* @__PURE__ */ new Float32Array(1470);
@@ -84395,18 +84395,18 @@ var init_Altitude$1 = __esmMin((() => {
 		* @return {bool} success
 		*/
 		static intersect(modelView, projection, out) {
-			mat4$25.invert(_matrix$7, modelView);
-			_from[0] = _matrix$7[12];
-			_from[1] = _matrix$7[13];
-			_from[2] = _matrix$7[14];
+			mat4$25.invert(_matrix$8, modelView);
+			_from[0] = _matrix$8[12];
+			_from[1] = _matrix$8[13];
+			_from[2] = _matrix$8[14];
 			_to[0] = Mouse.screen.x / Mouse.screen.width * 2 - 1;
 			_to[1] = -(Mouse.screen.y / Mouse.screen.height) * 2 + 1;
 			if (VerticalFlip.isActive()) _to[1] = -_to[1];
 			_to[2] = 1;
 			_to[3] = 1;
-			mat4$25.multiply(_matrix$7, projection, modelView);
-			mat4$25.invert(_matrix$7, _matrix$7);
-			vec4$9.transformMat4(_to, _to, _matrix$7);
+			mat4$25.multiply(_matrix$8, projection, modelView);
+			mat4$25.invert(_matrix$8, _matrix$8);
+			vec4$9.transformMat4(_to, _to, _matrix$8);
 			_to[0] /= _to[3];
 			_to[1] /= _to[3];
 			_to[2] /= _to[3];
@@ -87270,9 +87270,9 @@ function RenderCanvas3D(isBlendModeOne) {
 	gl.uniform1f(uniform.uSpriteRendererZindex, this.zIndex++);
 	if (this.angle !== _angle) {
 		_angle = this.angle;
-		mat4$23.identity(_matrix$6);
-		if (_angle) mat4$23.rotateZ(_matrix$6, _matrix$6, -_angle / 180 * Math.PI);
-		gl.uniformMatrix4fv(uniform.uSpriteRendererAngle, false, _matrix$6);
+		mat4$23.identity(_matrix$7);
+		if (_angle) mat4$23.rotateZ(_matrix$7, _matrix$7, -_angle / 180 * Math.PI);
+		gl.uniformMatrix4fv(uniform.uSpriteRendererAngle, false, _matrix$7);
 	}
 	_offset[0] = this.offset[0] / 175 * this.xSize;
 	_offset[1] = this.offset[1] / 175 * this.ySize - .5;
@@ -87475,7 +87475,7 @@ function syncAfterBatch() {
 	_texture$7 = null;
 	_groupId++;
 }
-var mat4$23, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$37, _buffer$21, _ctx$4, _gl$5, _groupId, _lastGroupId, _shadow, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$7, _usepal, _pos$8, _matrix$6, _size$7, _offset, SpriteRenderer;
+var mat4$23, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$37, _buffer$21, _ctx$4, _gl$5, _groupId, _lastGroupId, _shadow, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$7, _usepal, _pos$8, _matrix$7, _size$7, _offset, SpriteRenderer;
 var init_SpriteRenderer = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -87533,7 +87533,7 @@ var init_SpriteRenderer = __esmMin((() => {
 	_texture$7 = null;
 	_usepal = null;
 	_pos$8 = /* @__PURE__ */ new Int16Array(2);
-	_matrix$6 = /* @__PURE__ */ new Float32Array(16);
+	_matrix$7 = /* @__PURE__ */ new Float32Array(16);
 	_size$7 = /* @__PURE__ */ new Float32Array(2);
 	_offset = /* @__PURE__ */ new Float32Array(2);
 	SpriteRenderer = class {
@@ -87677,7 +87677,7 @@ var init_SpriteRenderer = __esmMin((() => {
 			gl.useProgram(_program$37);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
-			gl.uniformMatrix4fv(uniform.uViewModelMat, false, mat4$23.invert(_matrix$6, modelView));
+			gl.uniformMatrix4fv(uniform.uViewModelMat, false, mat4$23.invert(_matrix$7, modelView));
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
 			gl.uniform1f(uniform.uFogNear, fog.near);
 			gl.uniform1f(uniform.uFogFar, fog.far);
@@ -255785,7 +255785,7 @@ function generateCylinder(totalCircleSides, circleSides, repeatTextureX) {
 	}
 	return new Float32Array(mesh);
 }
-var _program$29, blendMode$3, mat4$16, _matrix$5, _geometryCaches, Cylinder;
+var _program$29, blendMode$3, mat4$16, _matrix$6, _geometryCaches, Cylinder;
 var init_Cylinder = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -255796,7 +255796,7 @@ var init_Cylinder = __esmMin((() => {
 	init_Cylinder$1();
 	blendMode$3 = {};
 	mat4$16 = gl_matrix_default.mat4;
-	_matrix$5 = mat4$16.create();
+	_matrix$6 = mat4$16.create();
 	_geometryCaches = /* @__PURE__ */ new WeakMap();
 	Cylinder = class {
 		constructor(effect, EF_Inst_Par, EF_Init_Par) {
@@ -255949,11 +255949,11 @@ var init_Cylinder = __esmMin((() => {
 				this.position[2]
 			];
 			if (this.rotate || this.angleX || this.angleY || this.angleZ || this.rotateWithCamera || this.fixedPerspective) {
-				mat4$16.identity(_matrix$5);
-				if (this.rotate) mat4$16.rotateY(_matrix$5, _matrix$5, tick / 4 / 180 * Math.PI);
-				if (this.angleX) mat4$16.rotateX(_matrix$5, _matrix$5, this.angleX / 180 * Math.PI);
-				if (this.angleY) mat4$16.rotateY(_matrix$5, _matrix$5, this.angleY / 180 * Math.PI);
-				if (this.angleZ) mat4$16.rotateZ(_matrix$5, _matrix$5, this.angleZ / 180 * Math.PI);
+				mat4$16.identity(_matrix$6);
+				if (this.rotate) mat4$16.rotateY(_matrix$6, _matrix$6, tick / 4 / 180 * Math.PI);
+				if (this.angleX) mat4$16.rotateX(_matrix$6, _matrix$6, this.angleX / 180 * Math.PI);
+				if (this.angleY) mat4$16.rotateY(_matrix$6, _matrix$6, this.angleY / 180 * Math.PI);
+				if (this.angleZ) mat4$16.rotateZ(_matrix$6, _matrix$6, this.angleZ / 180 * Math.PI);
 				if (this.rotateWithCamera || this.fixedPerspective) {
 					let magic = this.posY;
 					if (this.fixedPerspective) {
@@ -255962,21 +255962,21 @@ var init_Cylinder = __esmMin((() => {
 							currentPosition[2] += this.posZ * Math.cos(vcRad) - this.posY * Math.sin(vcRad);
 							magic = this.posY * Math.sin(vcRad) + this.posZ * Math.sin(vcRad);
 						}
-						mat4$16.rotateX(_matrix$5, _matrix$5, vcRad);
+						mat4$16.rotateX(_matrix$6, _matrix$6, vcRad);
 					}
 					const hcRad = Camera.angle[1] * Math.PI / 180;
 					if (this.posX || this.posY) {
 						currentPosition[0] += this.posX * Math.cos(hcRad) - magic * Math.sin(hcRad);
 						currentPosition[1] += magic * Math.cos(hcRad) + this.posX * Math.sin(hcRad);
 					}
-					mat4$16.rotateY(_matrix$5, _matrix$5, hcRad);
+					mat4$16.rotateY(_matrix$6, _matrix$6, hcRad);
 				} else {
 					currentPosition[0] += this.posX;
 					currentPosition[1] += this.posY;
 					currentPosition[2] += this.posZ;
 				}
 				gl.uniform1i(uniform.uRotate, true);
-				gl.uniformMatrix4fv(uniform.uRotationMat, false, _matrix$5);
+				gl.uniformMatrix4fv(uniform.uRotationMat, false, _matrix$6);
 			} else {
 				currentPosition[0] += this.posX;
 				currentPosition[1] += this.posY;
@@ -258471,7 +258471,7 @@ function toScreen(position, matrix, width, height) {
 * @return {number}
 */
 function screenAngle(from, to, matrix, width = Renderer.width, height = Renderer.height) {
-	if (!matrix) matrix = mat4$15.multiply(_matrix$4, Camera.projection, Camera.modelView);
+	if (!matrix) matrix = mat4$15.multiply(_matrix$5, Camera.projection, Camera.modelView);
 	const [x1, y1] = toScreen(from, matrix, width, height);
 	const [x2, y2] = toScreen(to, matrix, width, height);
 	const dx = x2 - x1;
@@ -258502,13 +258502,13 @@ function screenSector(angle) {
 function screenSide(angle) {
 	return angle <= 90 || angle >= 270 ? "right" : "left";
 }
-var mat4$15, vec4$7, _matrix$4, _point;
+var mat4$15, vec4$7, _matrix$5, _point;
 var init_ScreenDirection = __esmMin((() => {
 	init_gl_matrix();
 	init_Camera();
 	init_Renderer();
 	({mat4: mat4$15, vec4: vec4$7} = gl_matrix_default);
-	_matrix$4 = mat4$15.create();
+	_matrix$5 = mat4$15.create();
 	_point = vec4$7.create();
 }));
 // src/Renderer/Effects/ShuffledGrid.js
@@ -259063,7 +259063,7 @@ function setVertex(index, x, y, z, u, v) {
 	_vertices[offset + 3] = u;
 	_vertices[offset + 4] = v;
 }
-var mat4$13, _matrix$3, UNIT, LAYER_COUNT, SEGMENT_COUNT, TEXTURE_COUNT, SEGMENT_HEIGHT, EFFECT_TICK_MS, OPACITY, PARTICLE_TEXTURE, PARTICLE_CYCLE_MS, PARTICLE_SIZE, PARTICLE_COLOR, PARTICLE_FLOATS, PARTICLE_CORNERS, _program$25, _particleProgram, _textureCache$1, _vertices, WaterfallEffect;
+var mat4$13, _matrix$4, UNIT, LAYER_COUNT, SEGMENT_COUNT, TEXTURE_COUNT, SEGMENT_HEIGHT, EFFECT_TICK_MS, OPACITY, PARTICLE_TEXTURE, PARTICLE_CYCLE_MS, PARTICLE_SIZE, PARTICLE_COLOR, PARTICLE_FLOATS, PARTICLE_CORNERS, _program$25, _particleProgram, _textureCache$1, _vertices, WaterfallEffect;
 var init_WaterfallEffect = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -259073,7 +259073,7 @@ var init_WaterfallEffect = __esmMin((() => {
 	init_WaterfallParticle$1();
 	init_WaterfallParticle();
 	mat4$13 = gl_matrix_default.mat4;
-	_matrix$3 = mat4$13.create();
+	_matrix$4 = mat4$13.create();
 	UNIT = .2;
 	LAYER_COUNT = 4;
 	SEGMENT_COUNT = 5;
@@ -259138,14 +259138,14 @@ var init_WaterfallEffect = __esmMin((() => {
 		render(gl, tick) {
 			const uniform = _program$25.uniform;
 			const attribute = _program$25.attribute;
-			mat4$13.identity(_matrix$3);
-			mat4$13.translate(_matrix$3, _matrix$3, [
+			mat4$13.identity(_matrix$4);
+			mat4$13.translate(_matrix$4, _matrix$4, [
 				this.position[0] + .5,
 				1 - this.position[2],
 				this.position[1] + .5
 			]);
-			if (this.vertical) mat4$13.rotateY(_matrix$3, _matrix$3, Math.PI / 2);
-			gl.uniformMatrix4fv(uniform.uModelMat, false, _matrix$3);
+			if (this.vertical) mat4$13.rotateY(_matrix$4, _matrix$4, Math.PI / 2);
+			gl.uniformMatrix4fv(uniform.uModelMat, false, _matrix$4);
 			const elapsed = tick - this.startTick;
 			const process = Math.floor(elapsed / EFFECT_TICK_MS);
 			gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
@@ -259191,7 +259191,7 @@ var init_WaterfallEffect = __esmMin((() => {
 			const uniform = _particleProgram.uniform;
 			const attribute = _particleProgram.attribute;
 			gl.useProgram(_particleProgram);
-			gl.uniformMatrix4fv(uniform.uModelMat, false, _matrix$3);
+			gl.uniformMatrix4fv(uniform.uModelMat, false, _matrix$4);
 			gl.uniform1f(uniform.uTime, elapsed / PARTICLE_CYCLE_MS);
 			gl.uniform1f(uniform.uSize, PARTICLE_SIZE);
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
@@ -260748,16 +260748,19 @@ var init_EntitySignboard = __esmMin((() => {
 	EntitySignboard_default = UIManager.addComponent(EntitySignboard);
 }));
 // src/Renderer/SignboardManager.js
-var signboards, mat4$12, vec4$6, _pos$7, _size$6, SignboardManager;
+var signboards, mat4$12, vec4$6, _matrix$3, _vector, _pos$7, _size$6, SignboardManager;
 var init_SignboardManager = __esmMin((() => {
 	init_gl_matrix();
 	init_Renderer();
+	init_Altitude$1();
 	init_DBManager();
 	init_EntitySignboard();
 	init_VerticalFlip();
 	signboards = [];
 	mat4$12 = gl_matrix_default.mat4;
 	vec4$6 = gl_matrix_default.vec4;
+	_matrix$3 = mat4$12.create();
+	_vector = vec4$6.create();
 	_pos$7 = /* @__PURE__ */ new Float32Array(4);
 	_size$6 = /* @__PURE__ */ new Float32Array(2);
 	SignboardManager = class {
@@ -260769,54 +260772,65 @@ var init_SignboardManager = __esmMin((() => {
 		*/
 		static add(x, y, signboardData) {
 			const signboardUI = EntitySignboard_default.clone("EntitySignboard", true);
-			signboardData.icon_location = signboardData.icon_location.replace("À¯ÀúÀÎÅÍÆäÀÌ½º\\", "");
+			const iconLocation = (signboardData.icon_location || "").replace("À¯ÀúÀÎÅÍÆäÀÌ½º\\", "");
 			signboardUI.prepare();
 			signboardUI.append();
-			if (signboardData.type === 1) signboardUI.setIconOnly(DB.INTERFACE_PATH + signboardData.icon_location);
-			else signboardUI.setTitle(DB.getTranslatedSignBoard(signboardData.description), DB.INTERFACE_PATH + signboardData.icon_location);
+			signboardUI.ui[0].style.display = "none";
+			if (signboardData.type === 1) signboardUI.setIconOnly(DB.INTERFACE_PATH + iconLocation);
+			else signboardUI.setTitle(DB.getTranslatedSignBoard(signboardData.description), DB.INTERFACE_PATH + iconLocation);
 			signboards.push({
 				type: signboardData.type,
 				x,
 				y,
 				data: signboardData,
-				icon_location: signboardData.icon_location,
+				icon_location: iconLocation,
 				ui: signboardUI,
 				posX: signboardData.type === 1 ? 120 : 140,
 				posY: signboardData.type === 1 ? 15 : 70
 			});
 		}
 		static render(gl, modelView, projection) {
-			const _matrix = mat4$12.create();
-			const _vector = vec4$6.create();
+			if (!signboards.length || !Renderer.width || !Renderer.height) return;
+			_size$6[0] = Renderer.width / 2;
+			_size$6[1] = Renderer.height / 2;
 			signboards.forEach((signboard) => {
 				const ui = signboard.ui.ui[0];
 				_vector[0] = signboard.x + .5;
-				_vector[1] = 0;
+				_vector[1] = -Altitude.getCellHeight(signboard.x, signboard.y);
 				_vector[2] = signboard.y + .5;
-				mat4$12.translate(_matrix, modelView, _vector);
-				_matrix[0] = 1;
-				_matrix[1] = 0;
-				_matrix[2] = 0;
-				_matrix[4] = 0;
-				_matrix[5] = 1;
-				_matrix[6] = 0;
-				_matrix[8] = 0;
-				_matrix[9] = 0;
-				_matrix[10] = 1;
-				mat4$12.multiply(_matrix, projection, _matrix);
+				mat4$12.translate(_matrix$3, modelView, _vector);
+				_matrix$3[0] = 1;
+				_matrix$3[1] = 0;
+				_matrix$3[2] = 0;
+				_matrix$3[4] = 0;
+				_matrix$3[5] = 1;
+				_matrix$3[6] = 0;
+				_matrix$3[8] = 0;
+				_matrix$3[9] = 0;
+				_matrix$3[10] = 1;
+				mat4$12.multiply(_matrix$3, projection, _matrix$3);
 				_pos$7[0] = 0;
 				_pos$7[1] = signboard.posX / 35;
 				_pos$7[2] = 0;
 				_pos$7[3] = 1;
-				_size$6[0] = Renderer.width / 2;
-				_size$6[1] = Renderer.height / 2;
-				vec4$6.transformMat4(_pos$7, _pos$7, _matrix);
-				const z = _pos$7[3] === 0 ? 1 : 1 / _pos$7[3];
+				vec4$6.transformMat4(_pos$7, _pos$7, _matrix$3);
+				if (_pos$7[3] <= 0) {
+					ui.style.display = "none";
+					return;
+				}
+				const z = 1 / _pos$7[3];
 				_pos$7[0] = _size$6[0] + Math.round(_size$6[0] * (_pos$7[0] * z));
 				_pos$7[1] = _size$6[1] - Math.round(_size$6[1] * (_pos$7[1] * z));
 				if (VerticalFlip.isActive()) _pos$7[1] = Renderer.height - _pos$7[1];
-				ui.style.top = (_pos$7[1] | 0) + "px";
-				ui.style.left = (_pos$7[0] - signboard.posY | 0) + "px";
+				const left = _pos$7[0] - signboard.posY | 0;
+				const top = _pos$7[1] | 0;
+				if (left + 200 < 0 || left > Renderer.width + 50 || top + 60 < 0 || top > Renderer.height + 50) {
+					ui.style.display = "none";
+					return;
+				}
+				ui.style.display = "";
+				ui.style.top = top + "px";
+				ui.style.left = left + "px";
 			});
 		}
 		static free() {
@@ -264705,6 +264719,7 @@ var init_MapRenderer = __esmMin((() => {
 			EntityManager.free();
 			Damage.free(gl);
 			EffectManager.free(gl);
+			SignboardManager.free();
 			JoystickUI_default.onRestore();
 			Mouse.intersect = false;
 			Background.remove(() => {
