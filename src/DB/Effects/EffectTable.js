@@ -15981,7 +15981,16 @@ export default {
 	//942: [{}],	//EF_WATERBALL3	   Expanding, white dome
 	//943: [{}],	//EF_HEAL_N2	   Green, fluffy projectile
 	//944: [{}],	//EF_RAIN_PARTICLE2	   Falling gems
-	//945: [{}],	//EF_CLOUD9	   (Nothing)
+	945: [
+		{
+			//EF_CLOUD9	   Stars (Star_Effect)
+			type: 'FUNC',
+			attachedEntity: false,
+			func: function (Params) {
+				CloudWeatherEffect.startOrRestart(Params);
+			}
+		}
+	],
 	//946: [{}],	//EF_YELLOWFLY3	   Floating lights
 	//947: [{}],	//EF_EL_GUST	   Blue lightning sphere
 	//948: [{}],	//EF_EL_BLAST	   Two blue lightning spheres
@@ -17296,6 +17305,17 @@ export default {
 		}
 	],
 
+	1045: [
+		{
+			//EF_CLOUD10
+			type: 'FUNC',
+			attachedEntity: false,
+			func: function (Params) {
+				CloudWeatherEffect.startOrRestart(Params);
+			}
+		}
+	],
+
 	1055: [
 		{
 			//EF_NPC_CHILL
@@ -17358,6 +17378,28 @@ export default {
 						return true;
 					}
 				});
+			}
+		}
+	],
+
+	1115: [
+		{
+			//EF_SU_CN_METEOR
+			type: 'FUNC',
+			attachedEntity: false,
+			func: function (Params) {
+				CloudWeatherEffect.startOrRestart(Params);
+			}
+		}
+	],
+
+	1145: [
+		{
+			//EF_RL_HAMMER_OF_GOD
+			type: 'FUNC',
+			attachedEntity: false,
+			func: function (Params) {
+				CloudWeatherEffect.startOrRestart(Params);
 			}
 		}
 	],

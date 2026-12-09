@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/CloudWeatherEffect.js
  *
- * Weather clouds effect
+ * Weather clouds & stars effect (packet / GM weather triggers using desktop PP_CLOUD profiles)
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  *
@@ -14,24 +14,62 @@ import Session from 'Engine/SessionStorage.js';
 import SpriteRenderer from 'Renderer/SpriteRenderer.js';
 import Renderer from 'Renderer/Renderer.js';
 import MapRenderer from 'Renderer/MapRenderer.js';
-import { vec3 } from 'Utils/gl-matrix.js';
+import Altitude from 'Renderer/Map/Altitude.js';
+import { WEATHER_EFFECT } from 'DB/Effects/WeatherEffect.js';
+import { SKY_TICK_MS, UNITS_PER_CELL, createSkyCloudParticles, stepSkyCloudParticle } from './SkySim.js';
+
 const FADEOUT_TAIL_MS = 2000;
+const MAX_STEPS_PER_FRAME = 15;
 
 // SINGLETON STATE
 let _instance = null;
 let _mapName = '';
-let _isStopping = false;
 
-const PROFILE_MAP = {
-	229: { maxClouds: 40, overlay: true, speed: 0.05, area: 35, zindex: -125, cloudColor: [1.0, 1.0, 1.0, 0.18] }, // EF_CLOUD
-	230: { maxClouds: 60, overlay: false, speed: 0.05, area: 35, zindex: 40, cloudColor: [1.0, 1.0, 1.0, 0.58] }, // EF_CLOUD2
-	233: { maxClouds: 40, overlay: true, speed: 0.015, area: 45, zindex: 1, cloudColor: [0.47, 0.43, 0.39, 0.78] }, // EF_CLOUD3
-	515: { maxClouds: 80, overlay: false, speed: 0.05, area: 35, zindex: -125, cloudColor: [1.0, 1.0, 1.0, 0.58] }, // EF_CLOUD4
-	516: { maxClouds: 80, overlay: false, speed: 0.2, area: 50, zindex: 40, cloudColor: [0.88, 0.83, 0.76, 0.7] }, // EF_CLOUD5
-	592: { maxClouds: 80, overlay: false, speed: 0.035, area: 35, zindex: 40, cloudColor: [1.0, 1.0, 1.0, 0.58] }, // EF_CLOUD6
-	697: { maxClouds: 80, overlay: false, speed: 0.05, area: 35, zindex: 40, cloudColor: [0.2, 0.31, 0.63, 0.55] }, // EF_CLOUD7
-	698: { maxClouds: 80, overlay: false, speed: 0.05, area: 35, zindex: 40, cloudColor: [1.0, 0.55, 0.2, 0.62] } // EF_CLOUD8
+const EFFECT_TO_WEATHER_KIND = {
+	229: WEATHER_EFFECT.CLOUD, // EF_CLOUD
+	230: WEATHER_EFFECT.CLOUD2, // EF_CLOUD2
+	233: WEATHER_EFFECT.CLOUD3, // EF_CLOUD3
+	515: WEATHER_EFFECT.CLOUD4, // EF_CLOUD4
+	516: WEATHER_EFFECT.CLOUD5, // EF_CLOUD5
+	592: WEATHER_EFFECT.CLOUD6, // EF_CLOUD6
+	697: WEATHER_EFFECT.CLOUD7, // EF_CLOUD7
+	698: WEATHER_EFFECT.CLOUD8, // EF_CLOUD8
+	945: WEATHER_EFFECT.STARS, // EF_CLOUD9
+	1045: WEATHER_EFFECT.CLOUD10, // EF_CLOUD10
+	1115: WEATHER_EFFECT.CN_METEOR, // EF_SU_CN_METEOR
+	1145: WEATHER_EFFECT.HAMMER_OF_GOD // EF_RL_HAMMER_OF_GOD
 };
+
+const TEXTURE_PATHS = {
+	cloud1: 'data/texture/effect/cloud1.tga',
+	cloud2: 'data/texture/effect/cloud2.tga',
+	cloud4: 'data/texture/effect/cloud4.tga',
+	fog1: 'data/texture/effect/fog1.tga',
+	fog2: 'data/texture/effect/fog2.tga',
+	fog3: 'data/texture/effect/fog3.tga',
+	star01: 'data/texture/effect/star01.bmp',
+	star02: 'data/texture/effect/star02.bmp',
+	star03: 'data/texture/effect/star03.bmp',
+	star04: 'data/texture/effect/star04.bmp',
+	star05: 'data/texture/effect/star05.bmp',
+	star06: 'data/texture/effect/star06.bmp'
+};
+
+function getTerrainClientY(clientX, clientZ) {
+	const cellX = clientX / UNITS_PER_CELL + (Altitude.width || 0) * 0.5 - 0.5;
+	const cellZ = clientZ / UNITS_PER_CELL + (Altitude.height || 0) * 0.5 - 0.5;
+	return -Altitude.getCellHeight(cellX, cellZ) * UNITS_PER_CELL;
+}
+
+function getPlayerClientPos() {
+	const pos = Session.Entity && Session.Entity.position;
+	const halfW = (Altitude.width || 0) * 0.5;
+	const halfH = (Altitude.height || 0) * 0.5;
+	if (!pos) {
+		return [0, 0, 0];
+	}
+	return [(pos[0] + 0.5 - halfW) * UNITS_PER_CELL, -pos[2] * UNITS_PER_CELL, (pos[1] + 0.5 - halfH) * UNITS_PER_CELL];
+}
 
 class CloudWeatherEffect {
 	constructor(Params) {
@@ -39,11 +77,18 @@ class CloudWeatherEffect {
 		this.ownerAID = Params.Init.ownerAID;
 		this.startTick = Params.Inst.startTick;
 		this.endTick = Params.Inst.endTick;
-		this._profile = PROFILE_MAP[this.effectID] || PROFILE_MAP[229];
-		this._clouds = new Array(this._profile.maxClouds);
-		this._textures = [];
-		this._color = null;
-		this._display = true;
+		this._weatherKind = EFFECT_TO_WEATHER_KIND[this.effectID] ?? WEATHER_EFFECT.CLOUD;
+		this._particles = [];
+		this._textures = Object.create(null);
+		this._lastTick = 0;
+		this._accumulator = 0;
+		this._stepOpts = {
+			playerClientX: 0,
+			playerClientY: 0,
+			playerClientZ: 0,
+			isEclFild01: false,
+			getTerrainClientY: getTerrainClientY
+		};
 		this.needCleanUp = false;
 	}
 
@@ -51,7 +96,7 @@ class CloudWeatherEffect {
 		return _instance;
 	}
 
-	static beforeRender(gl, modelView, projection, fog) {
+	static beforeRender() {
 		SpriteRenderer.shadow = 1;
 		SpriteRenderer.angle = 0;
 		SpriteRenderer.offset[0] = 0;
@@ -71,15 +116,22 @@ class CloudWeatherEffect {
 		const currentMap = MapRenderer.currentMap;
 
 		if (_mapName !== currentMap) {
+			if (_instance) {
+				_instance.free();
+			}
 			_instance = null;
 			_mapName = currentMap;
 		}
-		_isStopping = false;
 		if (_instance && !_instance.needCleanUp) {
-			if (_instance.endTick > 0) {
-				_instance.endTick = -1;
+			if (_instance.effectID !== Params.Inst.effectId) {
+				_instance.free();
+				_instance = null;
+			} else {
+				if (_instance.endTick > 0) {
+					_instance.endTick = -1;
+				}
+				return _instance;
 			}
-			return _instance;
 		}
 
 		_instance = new CloudWeatherEffect(Params);
@@ -94,6 +146,7 @@ class CloudWeatherEffect {
 		}
 
 		if (_mapName !== MapRenderer.currentMap) {
+			_instance.free();
 			_instance = null;
 			return;
 		}
@@ -113,76 +166,55 @@ class CloudWeatherEffect {
 		}
 		const now = tick || Renderer.tick;
 		if (_instance.endTick === -1) {
-			_isStopping = true;
 			_instance.endTick = now + FADEOUT_TAIL_MS;
 		}
 	}
 
 	init(now) {
 		const gl = Renderer.getContext();
-		this._display = true;
-		this._color = this._profile.cloudColor;
+		const [px, py, pz] = getPlayerClientPos();
 
-		if (!this._textures.length && this._display) {
-			const files = this.effectID === 233 ? ['fog1', 'fog2', 'fog3'] : ['cloud4', 'cloud1', 'cloud2'];
+		this._lastTick = now || 0;
+		this._accumulator = 0;
+		this._particles = createSkyCloudParticles([this._weatherKind], {
+			playerClientX: px,
+			playerClientY: py,
+			playerClientZ: pz,
+			mapName: _mapName,
+			getTerrainClientY: getTerrainClientY
+		});
 
-			this._textures.length = files.length;
-			for (let i = 0; i < files.length; i++) {
-				this.loadCloudTexture(gl, i, files[i]);
+		const neededTextures = new Set();
+		for (let i = 0; i < this._particles.length; i++) {
+			const texList = this._particles[i].textures;
+			for (let t = 0; t < texList.length; t++) {
+				neededTextures.add(texList[t]);
 			}
 		}
-		this.setUpCloudData(now);
+
+		neededTextures.forEach(name => {
+			if (TEXTURE_PATHS[name]) {
+				this.loadCloudTexture(gl, name, TEXTURE_PATHS[name]);
+			}
+		});
 	}
 
-	loadCloudTexture(gl, i, fileName) {
-		Client.loadFile(`data/texture/effect/${fileName}.tga`, buffer => {
+	loadCloudTexture(gl, name, path) {
+		Client.loadFile(path, buffer => {
 			WebGL.texture(gl, buffer, texture => {
-				this._textures[i] = texture;
+				if (!this._textures) {
+					if (!gl.isContextLost()) {
+						gl.deleteTexture(texture);
+					}
+					return;
+				}
+				this._textures[name] = texture;
 			});
 		});
 	}
 
-	setUpCloudData(now) {
-		for (let i = 0; i < this._profile.maxClouds; i++) {
-			if (!this._clouds[i]) {
-				this._clouds[i] = {
-					position: vec3.create(),
-					direction: vec3.create(),
-					born_tick: 0,
-					death_tick: 0
-				};
-			}
-			this.cloudInit(this._clouds[i], now);
-			this._clouds[i].sprite = (Math.random() * (this._textures.length - 1)) | 0;
-			this._clouds[i].death_tick = this._clouds[i].born_tick + Math.random() * 8000;
-			this._clouds[i].born_tick -= 2000;
-		}
-
-		this._clouds.sort(function (a, b) {
-			return a.sprite - b.sprite;
-		});
-	}
-
-	cloudInit(cloud, now) {
-		const pos = Session.Entity.position;
-		const area = this._profile.area;
-		const speed = this._profile.speed;
-
-		cloud.position[0] = pos[0] + ((Math.random() * area) | 0) * (Math.random() > 0.5 ? 1 : -1);
-		cloud.position[1] = pos[1] + ((Math.random() * area) | 0) * (Math.random() > 0.5 ? 1 : -1);
-		cloud.position[2] = -10;
-
-		cloud.direction[0] = (Math.random() * 2 - 1) * speed;
-		cloud.direction[1] = (Math.random() * 2 - 1) * speed;
-		cloud.direction[2] = (Math.random() * 0.1 - 0.05) * speed;
-
-		cloud.born_tick = cloud.death_tick ? cloud.death_tick + 2000 : now;
-		cloud.death_tick = cloud.born_tick + 6000;
-		cloud._lastTick = cloud.born_tick;
-	}
-
 	render(gl, tick) {
-		if (!this._display) {
+		if (!this._particles.length) {
 			return;
 		}
 
@@ -191,53 +223,74 @@ class CloudWeatherEffect {
 			return;
 		}
 
-		SpriteRenderer.color.set(this._color);
+		let fadeFactor = 1.0;
+		if (this.endTick > 0) {
+			fadeFactor = Math.max(0, (this.endTick - tick) / FADEOUT_TAIL_MS);
+		}
+
+		const [px, py, pz] = getPlayerClientPos();
+		if (this._lastTick === 0) {
+			this._lastTick = tick;
+		}
+		const dt = Math.min(Math.max(tick - this._lastTick, 0), 250);
+		this._lastTick = tick;
+		this._accumulator += dt;
+
+		let steps = 0;
+		while (this._accumulator >= SKY_TICK_MS && steps < MAX_STEPS_PER_FRAME) {
+			this._accumulator -= SKY_TICK_MS;
+			steps++;
+			this._stepOpts.playerClientX = px;
+			this._stepOpts.playerClientY = py;
+			this._stepOpts.playerClientZ = pz;
+			this._stepOpts.isEclFild01 = _mapName.toLowerCase().endsWith('ecl_fild01.rsw');
+			for (let i = 0; i < this._particles.length; i++) {
+				stepSkyCloudParticle(this._particles[i], this._stepOpts);
+			}
+		}
+		if (steps === MAX_STEPS_PER_FRAME) {
+			this._accumulator = 0;
+		}
+
+		const halfW = (Altitude.width || 0) * 0.5;
+		const halfH = (Altitude.height || 0) * 0.5;
+
 		SpriteRenderer.shadow = 1.0;
 		SpriteRenderer.angle = 0;
-		SpriteRenderer.size[0] = 1000;
-		SpriteRenderer.size[1] = 1000;
 		SpriteRenderer.offset[0] = 0;
 		SpriteRenderer.offset[1] = 0;
 		SpriteRenderer.image.palette = null;
 		SpriteRenderer.depth = 0;
+		SpriteRenderer.zIndex = 0;
 
-		const max = this._profile.maxClouds;
-		const overlay = this._profile.overlay;
-		const zindex = this._profile.zindex;
-
-		for (let i = 0; i < max; i++) {
-			const cloud = this._clouds[i];
-			let opacity;
-
-			// Appear
-			if (cloud.born_tick + 1000 > tick) {
-				opacity = Math.min((tick - cloud.born_tick) / 1000, this._color[3]);
+		for (let i = 0; i < this._particles.length; i++) {
+			const p = this._particles[i];
+			if (p.alpha <= 0) {
+				continue;
 			}
-			// Remove
-			else if (cloud.death_tick + 2000 < tick) {
-				this.cloudInit(cloud, tick);
-				opacity = 0.0;
-			}
-			// Disappear
-			else if (cloud.death_tick < tick) {
-				opacity = this._color[3] - (tick - cloud.death_tick) / 2000;
-			}
-			// Default
-			else {
-				opacity = this._color[3];
+			const texture = this._textures[p.texture];
+			if (!texture) {
+				continue;
 			}
 
-			SpriteRenderer.zIndex = zindex;
-			SpriteRenderer.color[3] = opacity;
-			SpriteRenderer.image.texture = this._textures[cloud.sprite];
+			const wx = p.x / UNITS_PER_CELL + halfW;
+			const wy = (p.y + p.yOffset) / UNITS_PER_CELL;
+			const wz = p.z / UNITS_PER_CELL + halfH;
+			const spriteSize = p.scale * Math.SQRT2 * 7;
 
-			const dt = Math.min(tick - (cloud._lastTick || cloud.born_tick), 250);
-			cloud._lastTick = tick;
-			vec3.scaleAndAdd(cloud.position, cloud.position, cloud.direction, dt / 25);
-			SpriteRenderer.position.set(cloud.position);
+			SpriteRenderer.color[0] = p.r;
+			SpriteRenderer.color[1] = p.g;
+			SpriteRenderer.color[2] = p.b;
+			SpriteRenderer.color[3] = Math.min(1, p.alpha / 255) * fadeFactor;
+			SpriteRenderer.size[0] = spriteSize;
+			SpriteRenderer.size[1] = spriteSize;
+			SpriteRenderer.image.texture = texture;
+			SpriteRenderer.position[0] = wx - 0.5;
+			SpriteRenderer.position[1] = wz - 0.5;
+			SpriteRenderer.position[2] = -wy;
 
-			SpriteRenderer.runWithDepth(!overlay, false, !overlay, () => {
-				SpriteRenderer.render();
+			SpriteRenderer.runWithDepth(true, false, true, () => {
+				SpriteRenderer.render(p.additive);
 			});
 		}
 	}
@@ -246,9 +299,18 @@ class CloudWeatherEffect {
 	 * Cleanup
 	 */
 	free() {
-		this._clouds = null;
+		const gl = Renderer.getContext();
+		if (gl && this._textures && !gl.isContextLost()) {
+			const keys = Object.keys(this._textures);
+			for (let i = 0; i < keys.length; i++) {
+				const tex = this._textures[keys[i]];
+				if (tex) {
+					gl.deleteTexture(tex);
+				}
+			}
+		}
+		this._particles = [];
 		this._textures = null;
-		this._color = null;
 	}
 }
 export default CloudWeatherEffect;

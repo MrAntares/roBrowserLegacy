@@ -33,6 +33,7 @@ import { createSkillLoaders } from 'DB/Skills/SkillLoaders.js';
 import mergeEz2Effects from 'DB/Effects/Ez2EffectMerge.js';
 import Ez2streffect from 'DB/Effects/Ez2EffectData.js';
 import { loadHatEffectInfo } from 'DB/Effects/HatEffectLoader.js';
+import { mergeMapSkyData, resetMapSkyData } from 'DB/Effects/WeatherEffect.js';
 import PrivateAirship from 'DB/Map/PrivateAirship.js';
 import { loadStateIconInfo } from 'DB/Status/StatusInfoLoader.js';
 import { createTableLoaders } from 'DB/Loaders/TableLoader.js';
@@ -120,6 +121,7 @@ export function createDBServices(DB) {
 		resetClientData: () => {
 			itemDatabase.resetItemData();
 			resetSystemData();
+			resetMapSkyData();
 		},
 		setMapAlias,
 		MemoryManager,
@@ -179,6 +181,7 @@ export function createDBServices(DB) {
 		loadWorldMapInfo,
 		loadXMLFile,
 		mergeEz2Effects,
+		mergeMapSkyData,
 		ownerNames,
 		parseFogEntry,
 		parseIndoorEntry,
