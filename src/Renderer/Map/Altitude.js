@@ -33,6 +33,67 @@ const buffer5x5 = new Float32Array(5 * 5 * 30);
 const buffer7x7 = new Float32Array(7 * 7 * 30);
 const buffer13x13 = new Float32Array(13 * 13 * 30);
 const tmp = new Float32Array(5);
+const _cell = [0, 0];
+const _corners = [new Float32Array(3), new Float32Array(3), new Float32Array(3), new Float32Array(3)];
+
+/**
+ * Möller-Trumbore, both sides (IntersectRayTriangle); only hits in front of the origin count
+ *
+ * @return {boolean}
+ */
+function rayHitsTriangle(o, d, a, b, c) {
+	const e1x = b[0] - a[0],
+		e1y = b[1] - a[1],
+		e1z = b[2] - a[2];
+	const e2x = c[0] - a[0],
+		e2y = c[1] - a[1],
+		e2z = c[2] - a[2];
+	const px = d[1] * e2z - d[2] * e2y;
+	const py = d[2] * e2x - d[0] * e2z;
+	const pz = d[0] * e2y - d[1] * e2x;
+	const det = px * e1x + py * e1y + pz * e1z;
+	if (det > -0.00001 && det < 0.00001) {
+		return false;
+	}
+	const inv = 1 / det;
+	const tx = o[0] - a[0],
+		ty = o[1] - a[1],
+		tz = o[2] - a[2];
+	const u = (tx * px + ty * py + tz * pz) * inv;
+	if (u < 0 || u > 1) {
+		return false;
+	}
+	const qx = ty * e1z - tz * e1y;
+	const qy = tz * e1x - tx * e1z;
+	const qz = tx * e1y - ty * e1x;
+	const v = (qx * d[0] + qy * d[1] + qz * d[2]) * inv;
+	if (v < 0 || u + v > 1) {
+		return false;
+	}
+	return (qx * e2x + qy * e2y + qz * e2z) * inv >= 0;
+}
+
+/**
+ * Whether the ray hits the cell's two triangles (C3dAttr::RayDistance's corners: 0 top left, 1 top right,
+ * 2 bottom left, 3 bottom right; triangles 0-1-2 and 1-3-2)
+ */
+function rayHitsCell(o, d, x, y) {
+	const index = (x + y * Altitude.width) * 5;
+	const c = _corners;
+	c[0][0] = x;
+	c[0][1] = _cells[index + 0];
+	c[0][2] = y;
+	c[1][0] = x + 1;
+	c[1][1] = _cells[index + 1];
+	c[1][2] = y;
+	c[2][0] = x;
+	c[2][1] = _cells[index + 2];
+	c[2][2] = y + 1;
+	c[3][0] = x + 1;
+	c[3][1] = _cells[index + 3];
+	c[3][2] = y + 1;
+	return rayHitsTriangle(o, d, c[0], c[1], c[2]) || rayHitsTriangle(o, d, c[1], c[3], c[2]);
+}
 
 /**
  * Altitude Namespace
@@ -165,9 +226,6 @@ class Altitude {
 	 * @return {bool} success
 	 */
 	static intersect(modelView, projection, out) {
-		let i;
-		const count = Altitude.MAX_INTERSECT_COUNT;
-
 		// Extract camera position
 		mat4.invert(_matrix, modelView);
 		_from[0] = _matrix[12];
@@ -198,32 +256,103 @@ class Altitude {
 
 		// Extract direction
 		vec3.sub(_unit, _to, _from);
-		vec3.normalize(_unit, _unit);
 
-		// Search
-		for (i = 0; i < count; ++i) {
-			_from[0] += _unit[0];
-			_from[1] += _unit[1];
-			_from[2] += _unit[2];
+		const cell = Altitude.pickCell(_from, _unit);
+		if (!cell) {
+			return false;
+		}
+		out[0] = cell[0];
+		out[1] = cell[1];
+		return true;
+	}
 
-			// The ray leaves the map on any map whose ground does not fill the
-			// view - airplane_01, the Valkyrie realm, anything floating in sky.
-			// Without this the march kept sampling cells outside the map and
-			// could report a "hit" there, which put a bogus cell into
-			// Mouse.world (walk packets read it) and drew the grid selector on
-			// garbage geometry.
-			if (_from[0] < 0 || _from[2] < 0 || _from[0] >= Altitude.width || _from[2] >= Altitude.height) {
-				continue;
+	/**
+	 * The cell the ray hits first, as the client picks it (CGameMode::PickScreenTerrain, C3dAttr::RayDistance):
+	 * each cell is two triangles over its corner heights, split from its top right to its bottom left corner,
+	 * tested both sides (IntersectRayTriangle). The cells are walked along the ray, so the first hit is the
+	 * nearest.
+	 *
+	 * @param {vec3} origin ray origin, world units
+	 * @param {vec3} direction ray direction
+	 * @return {Array<number>|null} [x, y] of the cell, or null when the ray hits none
+	 */
+	static pickCell(origin, direction) {
+		if (!_cells) {
+			return null;
+		}
+		const width = Altitude.width;
+		const height = Altitude.height;
+		const ox = origin[0];
+		const oz = origin[2];
+		const dx = direction[0];
+		const dz = direction[2];
+
+		// the part of the ray over the map
+		let t0 = 0;
+		let t1 = Infinity;
+		const clip = (o, d, max) => {
+			if (Math.abs(d) < 1e-12) {
+				return o >= 0 && o <= max;
 			}
-
-			if (Math.abs(Altitude.getCellHeight(_from[0], _from[2]) + _from[1]) < 0.5) {
-				out[0] = _from[0];
-				out[1] = _from[2];
-				return true;
+			let a = (0 - o) / d;
+			let b = (max - o) / d;
+			if (a > b) {
+				const c = a;
+				a = b;
+				b = c;
 			}
+			t0 = Math.max(t0, a);
+			t1 = Math.min(t1, b);
+			return t0 <= t1;
+		};
+		if (!clip(ox, dx, width) || !clip(oz, dz, height)) {
+			return null;
+		}
+		// straight down (or up): one cell
+		if (!Number.isFinite(t1)) {
+			const x = Math.min(width - 1, Math.floor(ox));
+			const z = Math.min(height - 1, Math.floor(oz));
+			if (!rayHitsCell(origin, direction, x, z)) {
+				return null;
+			}
+			_cell[0] = x;
+			_cell[1] = z;
+			return _cell;
 		}
 
-		return false;
+		let cx = Math.min(width - 1, Math.max(0, Math.floor(ox + dx * t0)));
+		let cz = Math.min(height - 1, Math.max(0, Math.floor(oz + dz * t0)));
+		const stepX = dx > 0 ? 1 : -1;
+		const stepZ = dz > 0 ? 1 : -1;
+		const deltaX = Math.abs(dx) < 1e-12 ? Infinity : Math.abs(1 / dx);
+		const deltaZ = Math.abs(dz) < 1e-12 ? Infinity : Math.abs(1 / dz);
+		let nextX = Math.abs(dx) < 1e-12 ? Infinity : ((dx > 0 ? cx + 1 : cx) - ox) / dx;
+		let nextZ = Math.abs(dz) < 1e-12 ? Infinity : ((dz > 0 ? cz + 1 : cz) - oz) / dz;
+
+		for (let guard = width + height + 2; guard > 0; --guard) {
+			if (rayHitsCell(origin, direction, cx, cz)) {
+				_cell[0] = cx;
+				_cell[1] = cz;
+				return _cell;
+			}
+			if (nextX < nextZ) {
+				if (nextX > t1) {
+					break;
+				}
+				cx += stepX;
+				nextX += deltaX;
+			} else {
+				if (nextZ > t1) {
+					break;
+				}
+				cz += stepZ;
+				nextZ += deltaZ;
+			}
+			if (cx < 0 || cz < 0 || cx >= width || cz >= height) {
+				break;
+			}
+		}
+		return null;
 	}
 
 	/**

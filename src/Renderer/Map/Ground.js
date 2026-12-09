@@ -49,6 +49,11 @@ let _textureAtlas = null;
 let _shadowMap = null;
 
 /**
+ * @type {Float32Array} RGB light of each walkable cell (GroundGeometry::lighting)
+ */
+let _lighting = null;
+
+/**
  * @var {number} total vertices count
  */
 let _vertCount = 0;
@@ -279,6 +284,8 @@ function initTextures(gl, textures) {
 
 	function onTextureCompleteBuildAtlas(success, index) {
 		if (success) {
+			// in the client's 16-bit format (TextureCache::Create): a TGA comes as its bytes
+			Texture.toClientFormat(this, textures[index] instanceof ArrayBuffer);
 			const x = (index % textureCols) * 258;
 			const y = Math.floor(index / textureCols) * 258;
 			procCtx.drawImage(this, x + 0, y + 0, 258, 258); // generate border
@@ -330,6 +337,7 @@ function init(gl, data) {
 	_width = data.width;
 	_height = data.height;
 	_shadowMap = data.shadowMap;
+	_lighting = data.lighting || null;
 
 	// Bind buffer, sending mesh to GPU
 	if (!_buffer) {
@@ -381,6 +389,7 @@ function free(gl) {
 	}
 
 	_shadowMap = null;
+	_lighting = null;
 	_vertCount = 0;
 }
 
@@ -391,6 +400,35 @@ function free(gl) {
  * @param {number} y
  * @return {number} shadow factor
  */
+/**
+ * RGB light of the walkable cell at a position, white with the lightmap off
+ * (CRenderObject::PrepareSprite with GroundGeometry::Lighting)
+ *
+ * @param {number} x - GAT position, cell centres on whole numbers
+ * @param {number} y
+ * @param {Float32Array|Array} out - receives red, green, blue
+ * @returns {Float32Array|Array} out
+ */
+function getLighting(x, y, out) {
+	out[0] = out[1] = out[2] = 1;
+	if (!_lighting || !Preferences.lightmap) {
+		return out;
+	}
+
+	const columns = _width * 2;
+	const column = Math.floor(x + 0.5);
+	const row = Math.floor(y + 0.5);
+	if (column < 0 || column >= columns || row < 0 || row >= _height * 2) {
+		return out;
+	}
+
+	const o = (column + row * columns) * 3;
+	out[0] = _lighting[o];
+	out[1] = _lighting[o + 1];
+	out[2] = _lighting[o + 2];
+	return out;
+}
+
 function getShadowFactor(x, y) {
 	// Map not loadead yet
 	if (!_shadowMap) {
@@ -431,5 +469,6 @@ export default {
 	init: init,
 	free: free,
 	render: render,
-	getShadowFactor: getShadowFactor
+	getShadowFactor: getShadowFactor,
+	getLighting: getLighting
 };

@@ -16,7 +16,7 @@ void main(void) {
 	fragColor.rgb *= uColor;
 	fragColor.a *= vAlpha;
 	if (uFogUse) {
-		float fogFactor = smoothstep(uFogNear, uFogFar, gl_FragCoord.z / gl_FragCoord.w);
+		float fogFactor = clamp((gl_FragCoord.z / gl_FragCoord.w - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);
 		fragColor.a *= 1.0 - fogFactor;
 	}
 	if (fragColor.a < 0.01) {

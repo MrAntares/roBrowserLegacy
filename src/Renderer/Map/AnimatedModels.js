@@ -14,6 +14,10 @@ import GraphicsSettings from 'Preferences/Graphics.js';
 import _vertexShader from './AnimatedModels.vs?raw';
 import _fragmentShader from './AnimatedModels.fs?raw';
 import OccluderFade from 'Renderer/Map/OccluderFade.js';
+import { OPAQUE_REF, isAlphaTexture, setAlphaTest, viewDepth, drawSortedAlphaQueue } from 'Renderer/Map/ModelAlpha.js';
+import RSM from 'Loaders/Model.js';
+import { placementColor } from 'Renderer/Map/ModelLighting.js';
+import { getClientRotationAtFrame } from 'Renderer/Effects/RsmEffect.js';
 
 const mat3 = glMatrix.mat3;
 const mat4 = glMatrix.mat4;
@@ -26,6 +30,7 @@ const quat = glMatrix.quat;
 const _tempVec3 = vec3.create();
 const _tempVec3Scale = vec3.create();
 const _tempQuat = quat.create();
+const _legacyCtx = { quat: new Float32Array(4) };
 const _tempMat4 = mat4.create();
 const _tempMat4Node = mat4.create();
 
@@ -54,12 +59,14 @@ function init(gl) {
 		uLightAmbient: gl.getUniformLocation(_program, 'uLightAmbient'),
 		uLightDiffuse: gl.getUniformLocation(_program, 'uLightDiffuse'),
 		uLightEnv: gl.getUniformLocation(_program, 'uLightEnv'),
+		uUnlit: gl.getUniformLocation(_program, 'uUnlit'),
 		uFogUse: gl.getUniformLocation(_program, 'uFogUse'),
 		uFogNear: gl.getUniformLocation(_program, 'uFogNear'),
 		uFogFar: gl.getUniformLocation(_program, 'uFogFar'),
 		uFogColor: gl.getUniformLocation(_program, 'uFogColor'),
 		uDiffuse: gl.getUniformLocation(_program, 'uDiffuse'),
 		uMatrixTexture: gl.getUniformLocation(_program, 'uMatrixTexture'),
+		uLitMatrixTexture: gl.getUniformLocation(_program, 'uLitMatrixTexture'),
 		uOccluderFadeMode: gl.getUniformLocation(_program, 'uOccluderFadeMode'),
 		uOccluderFadeEye: gl.getUniformLocation(_program, 'uOccluderFadeEye'),
 		uOccluderFadeFocus: gl.getUniformLocation(_program, 'uOccluderFadeFocus'),
@@ -91,6 +98,9 @@ function free(gl) {
 		}
 		if (model.matrixTexture) {
 			gl.deleteTexture(model.matrixTexture);
+		}
+		if (model.litMatrixTexture && model.litMatrixTexture !== model.matrixTexture) {
+			gl.deleteTexture(model.litMatrixTexture);
 		}
 		for (const tex in model.textureObjects) {
 			if (model.textureObjects[tex]) {
@@ -262,6 +272,8 @@ function add(gl, modelData) {
 			rotKeyframes: srcNode.rotKeyframes || [],
 			posKeyframes: srcNode.posKeyframes || [],
 			scaleKeyFrames: srcNode.scaleKeyFrames || [],
+			textureAnimations: srcNode.textureAnimations || null,
+			baseMatrix: srcNode.baseMatrix ? new Float32Array(srcNode.baseMatrix) : null,
 			_isStatic: !hasAnyAnimation,
 			_index: n,
 			_cache: {
@@ -324,37 +336,30 @@ function add(gl, modelData) {
 		nodes.push(node);
 	}
 
-	// Calculate animLen from keyframes if not set
-	let animLen = modelData.animLen || 0;
+	// RSM2 (C3dNodeV2::Initialize): a node's transform within its parent, its whole one with the parent's taken out
+	for (const node of nodes) {
+		if (!node.baseMatrix) {
+			continue;
+		}
+		const parent = node.parentname && node.parentname !== node.name && nodes.find(n => n.name === node.parentname);
+		node._rsm2Local = mat4.create();
+		if (parent && parent.baseMatrix) {
+			mat4.invert(node._rsm2Local, parent.baseMatrix);
+			mat4.multiply(node._rsm2Local, node._rsm2Local, node.baseMatrix);
+		} else {
+			mat4.copy(node._rsm2Local, node.baseMatrix);
+		}
+	}
+
+	// the RSM's own animLen: 0 stays on frame 0, as C3dActorV1/V2::Update leave it (playbackFrame)
+	const animLen = modelData.animLen || 0;
 
 	// Build Mesh Layout Plan (Group by Texture -> Node -> Instance)
 	// This prevents rebuilding the array structure every frame.
 	const textureGroups = {};
 	let totalFloats = 0;
+	const instanceFlags = modelData.instanceFlags || [];
 
-	if (animLen === 0) {
-		// Find max frame from keyframes
-		for (let n = 0; n < nodes.length; n++) {
-			const node = nodes[n];
-			if (node.rotKeyframes) {
-				for (let rk = 0; rk < node.rotKeyframes.length; rk++) {
-					animLen = Math.max(animLen, node.rotKeyframes[rk].frame || 0);
-				}
-			}
-			if (node.posKeyframes) {
-				for (let pk = 0; pk < node.posKeyframes.length; pk++) {
-					animLen = Math.max(animLen, node.posKeyframes[pk].frame || 0);
-				}
-			}
-			if (node.scaleKeyFrames) {
-				for (let sk = 0; sk < node.scaleKeyFrames.length; sk++) {
-					animLen = Math.max(animLen, node.scaleKeyFrames[sk].Frame || 0);
-				}
-			}
-		}
-		// Add some frames to ensure last keyframe is reached
-		animLen = animLen + 1;
-	}
 	// Precompute normals for all nodes
 	for (let n = 0; n < nodes.length; n++) {
 		const node = nodes[n];
@@ -378,26 +383,27 @@ function add(gl, modelData) {
 			facesPerTex[tid]++;
 		}
 
-		// Add to global texture groups
+		// Add to global texture groups, one per texture and placement flag ("texture:flag", ModelAlpha.js)
 		for (const tid in facesPerTex) {
-			if (!textureGroups[tid]) {
-				textureGroups[tid] = { count: 0, writePlan: [] };
-			}
-
 			// For every instance of this node
 			for (let inst = 0; inst < instances.length; inst++) {
 				const vertCount = facesPerTex[tid] * 3; // 3 verts per face
 				const floatCount = vertCount * 10; // 10 floats per vert (3 pos, 3 norm, 2 uv, 1 alpha, 1 matrixIndex)
+				const flag = instanceFlags[inst] ? 1 : 0;
+				const key = tid + ':' + flag;
+				if (!textureGroups[key]) {
+					textureGroups[key] = { count: 0, flag, writePlan: [] };
+				}
 
 				// Create a write instruction
-				textureGroups[tid].writePlan.push({
+				textureGroups[key].writePlan.push({
 					nodeIndex: n,
 					instanceIndex: inst,
 					faceCount: facesPerTex[tid],
 					targetOffset: 0 // Will be calculated below
 				});
 
-				textureGroups[tid].count += vertCount;
+				textureGroups[key].count += vertCount;
 				totalFloats += floatCount;
 			}
 		}
@@ -419,6 +425,8 @@ function add(gl, modelData) {
 
 		meshInfos.push({
 			textureIdx: parseInt(tid),
+			alphaTexture: isAlphaTexture(modelData.textures[parseInt(tid)]),
+			flag: group.flag,
 			vertOffset: startOffset / 10,
 			vertCount: (currentOffset - startOffset) / 10
 		});
@@ -427,6 +435,11 @@ function add(gl, modelData) {
 	// Build static model-space geometry once into Float32Array
 	const staticBuffer = new Float32Array(totalFloats);
 	const numInstances = instances.length;
+	// the parts whose texture coordinates move (RSM 2.3 texture animation), rewritten each frame
+	const uvPlans = [];
+	const uvTextures = new Set();
+	// the alpha queue's entries, one per node, placement and texture
+	const alphaParts = [];
 
 	for (const tid in textureGroups) {
 		const group = textureGroups[tid];
@@ -447,6 +460,26 @@ function add(gl, modelData) {
 				matrixIndex,
 				modelData.shadeType
 			);
+
+			if (node.textureAnimations && nodeAnimatesTexture(node, textureId)) {
+				uvPlans.push({ node, textureId, instanceIndex: plan.instanceIndex, offset: plan.targetOffset });
+				uvTextures.add(textureId);
+			}
+
+			// the client sorts its alpha queue node by node and placement by placement, on the first vertex
+			if (isAlphaTexture(modelData.textures[textureId])) {
+				const o = plan.targetOffset;
+				alphaParts.push({
+					textureIdx: textureId,
+					flag: group.flag,
+					vertOffset: o / 10,
+					vertCount: plan.faceCount * 3,
+					node,
+					instanceIndex: plan.instanceIndex,
+					sortPos: [staticBuffer[o], staticBuffer[o + 1], staticBuffer[o + 2]],
+					alphaEntry: null
+				});
+			}
 		}
 	}
 
@@ -494,6 +527,22 @@ function add(gl, modelData) {
 		matrixTexWidth: matrixTexWidth,
 		matrixTexHeight: matrixTexHeight,
 		meshInfos: meshInfos,
+		alphaParts: alphaParts,
+
+		// Playback (C3dActorV1/V2::Update): each placement's type and speed, and the frame it shows
+		major: modelData.major || 1,
+		instancePlayback: modelData.instancePlayback || [],
+		// each placement's colour (C3dActor::color), carried in the matrices' unused fourth row (AnimatedModels.vs)
+		instanceColors: instances.map((_, i) =>
+			placementColor(
+				modelData.instanceColors && modelData.instanceColors[i] !== undefined ? modelData.instanceColors[i] : -1
+			)
+		),
+		instanceFrames: new Array(instances.length).fill(-1),
+		startTick: -1,
+		staticBuffer: uvPlans.length ? staticBuffer : null,
+		uvPlans: uvPlans,
+		uvTextures: uvTextures,
 
 		// State
 		lastFrame: -1,
@@ -556,6 +605,30 @@ function add(gl, modelData) {
 
 	// Force first update to calculate and upload initial matrices
 	updateModelBuffer(gl, animModel, 0, true);
+
+	// C3dActor::Assign animates to frame 0 and Prepare lights the faces once from that pose (ModelLighting.cpp):
+	// keep frame 0's matrices for the lighting while the model moves. A model that never moves shares its texture.
+	animModel.litMatrixTexture = matrixTexture;
+	if (hasAnyAnimation) {
+		animModel.litMatrixTexture = gl.createTexture();
+		gl.bindTexture(gl.TEXTURE_2D, animModel.litMatrixTexture);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+		gl.texImage2D(
+			gl.TEXTURE_2D,
+			0,
+			gl.RGBA32F,
+			matrixTexWidth,
+			matrixTexHeight,
+			0,
+			gl.RGBA,
+			gl.FLOAT,
+			animModel.matrixData
+		);
+		gl.bindTexture(gl.TEXTURE_2D, null);
+	}
 }
 
 /**
@@ -565,7 +638,15 @@ function loadTexture(gl, model, path, index) {
 	Client.loadFile(
 		path,
 		function (data) {
-			WebGL.texture(gl, data, function (texture) {
+			// in the client's 16-bit format (TextureCache::Create)
+			WebGL.worldTexture(gl, data, isAlphaTexture(path), function (texture) {
+				// moving texture coordinates repeat the texture (the client draws them with a wrapping sampler)
+				if (model.uvTextures && model.uvTextures.has(index)) {
+					gl.bindTexture(gl.TEXTURE_2D, texture);
+					gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+					gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+					gl.bindTexture(gl.TEXTURE_2D, null);
+				}
 				model.textureObjects[index] = texture;
 			});
 		},
@@ -576,12 +657,19 @@ function loadTexture(gl, model, path, index) {
 	);
 }
 
-function getPositionAtFrame(keyframes, frame, out) {
+// Before an RSM2 track's first key the client blends from the node's base pose at frame 0 (ModelPositionTrack,
+// ModelRotationTrack, ModelScaleTrack::Sample): `start` is that base value. Without it, the first key holds.
+export function getPositionAtFrame(keyframes, frame, out, start) {
 	if (!keyframes || keyframes.length === 0) {
 		return null;
 	}
 	if (keyframes.length === 1) {
 		return keyframes[0]._vec;
+	}
+	if (frame < keyframes[0].frame) {
+		return start && keyframes[0].frame > 0
+			? vec3.lerp(out, start, keyframes[0]._vec, frame / keyframes[0].frame)
+			: keyframes[0]._vec;
 	}
 
 	let prev = keyframes[0],
@@ -601,12 +689,17 @@ function getPositionAtFrame(keyframes, frame, out) {
 	return vec3.lerp(out, prev._vec, next._vec, t);
 }
 
-function getRotationAtFrame(keyframes, frame, out) {
+export function getRotationAtFrame(keyframes, frame, out, start) {
 	if (!keyframes || keyframes.length === 0) {
 		return null;
 	}
 	if (keyframes.length === 1) {
 		return keyframes[0]._quat;
+	}
+	if (frame < keyframes[0].frame) {
+		return start && keyframes[0].frame > 0
+			? quat.slerp(out, start, keyframes[0]._quat, frame / keyframes[0].frame)
+			: keyframes[0]._quat;
 	}
 
 	let prev = keyframes[0],
@@ -626,12 +719,17 @@ function getRotationAtFrame(keyframes, frame, out) {
 	return quat.slerp(out, prev._quat, next._quat, t);
 }
 
-function getScaleAtFrame(keyframes, frame, out) {
+export function getScaleAtFrame(keyframes, frame, out, start) {
 	if (!keyframes || keyframes.length === 0) {
 		return null;
 	}
 	if (keyframes.length === 1) {
 		return keyframes[0]._vec;
+	}
+
+	const f0 = typeof keyframes[0].Frame !== 'undefined' ? keyframes[0].Frame : keyframes[0].frame;
+	if (frame < f0) {
+		return start && f0 > 0 ? vec3.lerp(out, start, keyframes[0]._vec, frame / f0) : keyframes[0]._vec;
 	}
 
 	let prev = keyframes[0],
@@ -654,6 +752,153 @@ function getScaleAtFrame(keyframes, frame, out) {
 
 	const t = (frame - fPrev) / (fNext - fPrev);
 	return vec3.lerp(out, prev._vec, next._vec, t);
+}
+
+/**
+ * The keyframe a placement shows (C3dActorV1/V2::Update and Animate). Type 1 plays once, 2 loops, anything
+ * else stays on frame 0. RSM2 runs on the clock: elapsed ms times the speed, in frames at the model's
+ * fps, restarting after animLen frames. RSM1 moves on by trunc(speed / 3 * 100) frames at each update
+ * (a 16 ms game tick), back to 0 once past animLen.
+ *
+ * @param {object} model - major, fps, animLen
+ * @param {object} playback - type, speed
+ * @param {number} elapsed - ms since the model was placed
+ * @return {number} frame
+ */
+function playbackFrame(model, playback, elapsed) {
+	if (!playback || (playback.type !== 1 && playback.type !== 2)) {
+		return 0;
+	}
+	const length = model.animLen || 0;
+
+	if (model.major >= 2) {
+		const fps = model.fps || 0;
+		const duration = fps > 0 ? (1000 * length) / fps : 0;
+		let ms = Math.floor(elapsed * playback.speed);
+		if (duration <= 0 || ms < 0) {
+			return 0;
+		}
+		ms = playback.type === 1 ? Math.min(ms, Math.floor(duration - 1)) : ms % duration;
+		return (fps * Math.floor(ms)) / 1000;
+	}
+
+	const step = Math.trunc((playback.speed / 3) * 100);
+	if (step <= 0 || length <= 0) {
+		return 0;
+	}
+	// one update a game tick: InitTimer(60) keeps an integer frameFreq of 16 ms (Timer.cpp)
+	const updates = Math.floor(elapsed / 16);
+	if (playback.type === 1) {
+		return Math.min(updates * step, length - 1);
+	}
+	return (updates % Math.ceil(length / step)) * step;
+}
+
+/**
+ * Whether a node animates the texture coordinates of the faces drawn with a texture
+ */
+function nodeAnimatesTexture(node, textureId) {
+	for (const slot in node.textureAnimations) {
+		if (node.textures[slot] === textureId) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * ModelTextureChannels::Sample: each channel (u offset, v offset, u scale, v scale, rotation) between its
+ * keys, the last value after the last key
+ *
+ * @param {object} channels - {channel: [{frame, value}]}
+ * @param {number} frame
+ * @param {Array<number>} out - [0, 0, 1, 1, 0] when no key moves it
+ */
+function sampleTextureChannels(channels, frame, out) {
+	out[0] = 0;
+	out[1] = 0;
+	out[2] = 1;
+	out[3] = 1;
+	out[4] = 0;
+
+	for (let channel = 0; channel < 5; ++channel) {
+		const keys = channels[channel];
+		if (!keys || keys.length === 0) {
+			continue;
+		}
+		const last = keys[keys.length - 1];
+		if (frame >= last.frame || keys.length === 1) {
+			out[channel] = keys.length === 1 && frame < last.frame ? keys[0].value : last.value;
+			continue;
+		}
+		let next = 1;
+		while (next < keys.length && frame >= keys[next].frame) {
+			++next;
+		}
+		const previous = keys[next - 1];
+		const amount = (frame - previous.frame) / (keys[next].frame - previous.frame);
+		out[channel] = (1 - amount) * previous.value + amount * keys[next].value;
+	}
+	return out;
+}
+
+/**
+ * TransformModelUV: rotate around the texture centre, scale, then offset
+ *
+ * @param {number} u
+ * @param {number} v
+ * @param {Array<number>} t - sampled channels
+ * @param {Array<number>} out - [u, v]
+ */
+function transformUV(u, v, t, out) {
+	const cos = Math.cos(t[4]);
+	const sin = Math.sin(t[4]);
+	out[0] = (cos * (u - 0.5) - sin * (v - 0.5)) * t[2] + 0.5 + t[0];
+	out[1] = (sin * (u - 0.5) + cos * (v - 0.5)) * t[3] + 0.5 + t[1];
+	return out;
+}
+
+const _uvChannels = [0, 0, 1, 1, 0];
+const _uv = [0, 0];
+
+/**
+ * Rewrite the moving texture coordinates of a model for its placements' frames and upload them
+ */
+function updateTextureAnimation(gl, model) {
+	const buffer = model.staticBuffer;
+
+	gl.bindBuffer(gl.ARRAY_BUFFER, model.buffer);
+	for (let p = 0; p < model.uvPlans.length; p++) {
+		const plan = model.uvPlans[p];
+		const node = plan.node;
+		const frame = model.instanceFrames[plan.instanceIndex];
+		let o = plan.offset;
+		const start = o;
+
+		for (let f = 0; f < node.faces.length; f++) {
+			const face = node.faces[f];
+			if (node.textures[face.texid] !== plan.textureId) {
+				continue;
+			}
+			const channels = node.textureAnimations[face.texid];
+			if (channels) {
+				sampleTextureChannels(channels, frame, _uvChannels);
+			}
+			for (let vi = 0; vi < 3; vi++) {
+				const tIdx = face.tvertidx[vi];
+				const u = node.tvertices[tIdx * 6 + 4];
+				const v = node.tvertices[tIdx * 6 + 5];
+				if (channels) {
+					transformUV(u, v, _uvChannels, _uv);
+					buffer[o + 6] = _uv[0];
+					buffer[o + 7] = _uv[1];
+				}
+				o += 10;
+			}
+		}
+		gl.bufferSubData(gl.ARRAY_BUFFER, start * 4, buffer, start, o - start);
+	}
+	gl.bindBuffer(gl.ARRAY_BUFFER, null);
 }
 
 /**
@@ -715,8 +960,8 @@ function writeNodeGeometry(node, textureId, offset, buffer, alpha, matrixIndex, 
 			buffer[o++] = tvertices[tIdx * 6 + 4];
 			buffer[o++] = tvertices[tIdx * 6 + 5];
 
-			// Alpha
-			buffer[o++] = alpha;
+			// Alpha, with the half-light flag (RSM.vertexAlpha)
+			buffer[o++] = RSM.vertexAlpha(alpha, tvertices, tIdx, shadeType);
 
 			// Matrix index for GPU skinning
 			buffer[o++] = matrixIndex;
@@ -725,28 +970,51 @@ function writeNodeGeometry(node, textureId, offset, buffer, alpha, matrixIndex, 
 }
 
 /**
- * Update model buffer at frame
+ * C3dNodeV2::Animate: the scale keys', then the rotation keys' (or, without any, the node's own transform),
+ * then the position keys' translation (or the node's own); the parent's is chained in after
+ *
+ * @param {object} node
+ * @param {number} frame
+ * @param {mat4} out
+ * @return {mat4} out
  */
-function updateModelBuffer(gl, model, frame, force) {
-	const frameDuration = 1000 / (model.fps / (GraphicsSettings.performanceMode ? 2 : 1.14));
-	const currentAnimFrame = Math.floor(frame / frameDuration);
-
-	if (!force && model.lastAnimFrame === currentAnimFrame && !model.staticModel) {
-		return;
+function rsm2NodeTransform(node, frame, out) {
+	const local = node._rsm2Local;
+	if (!node._rsm2Base) {
+		const rot = quat.create();
+		quat.fromMat3(rot, mat3.fromMat4(mat3.create(), local));
+		quat.normalize(rot, rot);
+		node._rsm2Base = {
+			rotation: rot,
+			position: vec3.fromValues(local[12], local[13], local[14]),
+			scale: vec3.fromValues(1, 1, 1)
+		};
 	}
-
-	if (model.staticModel && model.lastAnimFrame !== -1 && !force) {
-		return;
+	const base = node._rsm2Base;
+	const rotation = getRotationAtFrame(node.rotKeyframes, frame, _tempQuat, base.rotation);
+	if (rotation) {
+		mat4.fromQuat(out, rotation);
+	} else {
+		mat4.copy(out, local);
 	}
+	const scale = getScaleAtFrame(node.scaleKeyFrames, frame, _tempVec3Scale, base.scale);
+	if (scale) {
+		mat4.scale(out, out, scale);
+	}
+	const position = getPositionAtFrame(node.posKeyframes, frame, _tempVec3, base.position);
+	out[12] = position ? position[0] : local[12];
+	out[13] = position ? position[1] : local[13];
+	out[14] = position ? position[2] : local[14];
+	return out;
+}
 
-	model.lastAnimFrame = currentAnimFrame;
-	model.lastFrame = frame;
-
-	const box = model.box;
+/**
+ * The node matrices at a frame (model space, box-centred), into finals
+ */
+function computeNodeFinals(model, frame, finals) {
 	const nodeMap = model._nodeMap;
 	const globalMatrices = model._globalMatrices;
 
-	// 1. Update Matrix Hierarchy
 	for (let n = 0; n < model.nodes.length; n++) {
 		const node = model.nodes[n];
 		const globalMatrix = globalMatrices[n];
@@ -760,17 +1028,24 @@ function updateModelBuffer(gl, model, frame, force) {
 		}
 
 		// Local Transform
-		if (node._isStatic) {
+		if (node._rsm2Local) {
+			rsm2NodeTransform(node, frame, _tempMat4);
+			mat4.multiply(globalMatrix, globalMatrix, _tempMat4);
+		} else if (node._isStatic) {
 			// Optimization: Use precalculated local matrix
 			mat4.multiply(globalMatrix, globalMatrix, node._staticLocalMatrix);
 		} else {
 			const animPos = getPositionAtFrame(node.posKeyframes, frame, _tempVec3);
 			mat4.translate(globalMatrix, globalMatrix, animPos || node.pos);
 
-			const animRot = getRotationAtFrame(node.rotKeyframes, frame, _tempQuat);
-			if (animRot) {
-				mat4.fromQuat(_tempMat4, animRot);
-				mat4.multiply(globalMatrix, globalMatrix, _tempMat4);
+			// C3dNodeV1::Animate samples its keys at the integer frame (LegacyRotationTrack::Sample): before the
+			// second key it extrapolates from the first two, and past the last key there is no rotation at all
+			if (node.rotKeyframes && node.rotKeyframes.length) {
+				const animRot = getClientRotationAtFrame(_legacyCtx, node.rotKeyframes, Math.floor(frame));
+				if (animRot) {
+					mat4.fromQuat(_tempMat4, animRot);
+					mat4.multiply(globalMatrix, globalMatrix, _tempMat4);
+				}
 			} else {
 				mat4.rotate(globalMatrix, globalMatrix, node.rotangle, node.rotaxis);
 			}
@@ -780,32 +1055,100 @@ function updateModelBuffer(gl, model, frame, force) {
 		}
 
 		// Final Node Matrix (Center correction + Offset)
-		const finalNodeMatrix = node._cache.final;
+		const finalNodeMatrix = finals[n];
 		mat4.copy(finalNodeMatrix, model._boxMat);
 		mat4.multiply(finalNodeMatrix, finalNodeMatrix, globalMatrix);
 		mat4.multiply(finalNodeMatrix, finalNodeMatrix, node._cachedSuffix);
+	}
+}
 
-		// Cache for step 2
-		node.finalMatrix = finalNodeMatrix;
+/**
+ * The time the model has played: its clock starts on the first render (the renderer's tick), not on the set-up
+ * call that samples frame 0 when the model is added
+ *
+ * @param {object} model
+ * @param {number} tick - game tick (ms)
+ * @param {boolean} setup - the set-up call
+ * @returns {number} elapsed ms
+ */
+export function animationElapsed(model, tick, setup) {
+	if (model.startTick < 0) {
+		if (setup) {
+			return 0;
+		}
+		model.startTick = tick;
+	}
+	return tick - model.startTick;
+}
+
+/**
+ * Update the model's matrices (and moving texture coordinates) for each placement's frame
+ *
+ * @param {object} gl
+ * @param {object} model
+ * @param {number} tick - game tick (ms)
+ * @param {boolean} force
+ */
+function updateModelBuffer(gl, model, tick, force) {
+	let elapsed = animationElapsed(model, tick, force);
+	if (GraphicsSettings.performanceMode) {
+		elapsed = Math.floor(elapsed / 66) * 66;
 	}
 
-	// 2. Pre-calculate Instance Matrices and copy into Float32Array for GPU upload
-	const matrixData = model.matrixData;
+	// The frame of each placement
+	let changed = force || model.lastAnimFrame === -1;
 	const numInstances = model.instances.length;
+	for (let i = 0; i < numInstances; i++) {
+		const frame = playbackFrame(model, model.instancePlayback[i], elapsed);
+		if (frame !== model.instanceFrames[i]) {
+			model.instanceFrames[i] = frame;
+			changed = true;
+		}
+	}
+	if (!changed) {
+		return;
+	}
+	model.lastAnimFrame = elapsed;
+	model.lastFrame = elapsed;
 
-	for (let n = 0; n < model.nodes.length; n++) {
-		const node = model.nodes[n];
-		for (let i = 0; i < numInstances; i++) {
-			const destMat = node._cache.instances[i];
+	// Node matrices once for each frame shown, then each placement's
+	if (!model._finalsByFrame) {
+		model._finalsByFrame = new Map();
+		model._finalsPool = [];
+	}
+	const byFrame = model._finalsByFrame;
+	byFrame.clear();
+	let used = 0;
+	const matrixData = model.matrixData;
+
+	for (let i = 0; i < numInstances; i++) {
+		const frame = model.instanceFrames[i];
+		let finals = byFrame.get(frame);
+		if (!finals) {
+			finals = model._finalsPool[used];
+			if (!finals) {
+				finals = model.nodes.map(() => mat4.create());
+				model._finalsPool[used] = finals;
+			}
+			used++;
+			computeNodeFinals(model, frame, finals);
+			byFrame.set(frame, finals);
+		}
+
+		for (let n = 0; n < model.nodes.length; n++) {
+			const destMat = model.nodes[n]._cache.instances[i];
 			// Instance Final = InstanceWorld * NodeFinal
-			mat4.multiply(destMat, model.instances[i], node.finalMatrix);
-
-			const matrixIndex = n * numInstances + i;
-			matrixData.set(destMat, matrixIndex * 16);
+			mat4.multiply(destMat, model.instances[i], finals[n]);
+			const at = (n * numInstances + i) * 16;
+			matrixData.set(destMat, at);
+			const color = model.instanceColors[i];
+			matrixData[at + 3] = color[0];
+			matrixData[at + 7] = color[1];
+			matrixData[at + 11] = color[2];
 		}
 	}
 
-	// 3. Upload Matrix Texture to GPU
+	// Upload Matrix Texture to GPU
 	gl.bindTexture(gl.TEXTURE_2D, model.matrixTexture);
 	gl.texSubImage2D(
 		gl.TEXTURE_2D,
@@ -819,6 +1162,10 @@ function updateModelBuffer(gl, model, frame, force) {
 		matrixData
 	);
 	gl.bindTexture(gl.TEXTURE_2D, null);
+
+	if (model.uvPlans.length) {
+		updateTextureAnimation(gl, model);
+	}
 }
 
 /**
@@ -836,7 +1183,6 @@ function bind(gl, modelView, projection, normalMat, fog, light) {
 
 	// Bind light
 	gl.uniform3fv(uniform.uLightDirection, light.direction);
-	gl.uniform1f(uniform.uLightOpacity, light.opacity);
 	gl.uniform3fv(uniform.uLightAmbient, light.ambient);
 	gl.uniform3fv(uniform.uLightDiffuse, light.diffuse);
 	gl.uniform3fv(uniform.uLightEnv, light.env);
@@ -852,12 +1198,16 @@ function bind(gl, modelView, projection, normalMat, fog, light) {
 
 	gl.activeTexture(gl.TEXTURE1);
 	gl.uniform1i(uniform.uMatrixTexture, 1);
+	gl.uniform1i(uniform.uLitMatrixTexture, 2);
 }
 
 /**
  * Issue the draw calls for every animated model
+ *
+ * @param {WebGLRenderingContext} gl
+ * @param {function(object): boolean} [filter] which mesh parts to draw, all by default
  */
-function drawModels(gl) {
+function drawModels(gl, filter) {
 	for (let m = 0; m < _animatedModels.length; m++) {
 		const model = _animatedModels[m];
 
@@ -865,9 +1215,14 @@ function drawModels(gl) {
 			continue;
 		}
 
-		// Bind model's matrix texture to TEXTURE1
+		// MODEL_SHADE_UNLIT: the placement colour alone (ModelLighting.cpp)
+		gl.uniform1i(_program.uniform.uUnlit, model.shadeType === 0 ? 1 : 0);
+
+		// Bind model's matrix textures to TEXTURE1 (this frame) and TEXTURE2 (frame 0, the lighting)
 		gl.activeTexture(gl.TEXTURE1);
 		gl.bindTexture(gl.TEXTURE_2D, model.matrixTexture);
+		gl.activeTexture(gl.TEXTURE2);
+		gl.bindTexture(gl.TEXTURE_2D, model.litMatrixTexture);
 
 		// Model diffuses are sampled from TEXTURE0
 		gl.activeTexture(gl.TEXTURE0);
@@ -877,6 +1232,10 @@ function drawModels(gl) {
 		for (let i = 0; i < model.meshInfos.length; i++) {
 			const info = model.meshInfos[i];
 			const texture = model.textureObjects[info.textureIdx];
+
+			if (filter && !filter(info)) {
+				continue;
+			}
 
 			if (texture) {
 				gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -902,10 +1261,13 @@ function render(gl, modelView, projection, normalMat, fog, light, tick) {
 
 	for (let m = 0; m < _animatedModels.length; m++) {
 		const model = _animatedModels[m];
-		updateModelBuffer(gl, model, tick % (model.animLen || 1), false);
+		updateModelBuffer(gl, model, tick, false);
 	}
 
-	OccluderFade.renderOpaque(gl, _program.uniform, () => drawModels(gl));
+	// the client's opaque queue: BMP/JPG textures, alpha tested at 207, not blended (ModelAlpha.js)
+	setAlphaTest(gl, _program.uniform, OPAQUE_REF, false, true);
+	OccluderFade.renderOpaque(gl, _program.uniform, () => drawModels(gl, isOpaque));
+	setAlphaTest(gl, _program.uniform, 1, false, false);
 	OccluderFade.renderQuery(gl, _program.uniform, () => drawModels(gl), OccluderFade.QUERY.ANIMATED);
 	// Disable attributes
 	gl.bindVertexArray(null);
@@ -920,9 +1282,101 @@ function renderFaded(gl, modelView, projection, normalMat, fog, light) {
 		return;
 	}
 
+	const uniform = _program.uniform;
 	bind(gl, modelView, projection, normalMat, fog, light);
-	OccluderFade.renderBlend(gl, _program.uniform, () => drawModels(gl));
+	OccluderFade.renderBlend(gl, uniform, () => {
+		setAlphaTest(gl, uniform, OPAQUE_REF, false, true);
+		drawModels(gl, isOpaque);
+		setAlphaTest(gl, uniform, 1, false, false);
+		drawModels(gl, isAlpha);
+	});
 	gl.bindVertexArray(null);
+}
+
+/**
+ * Render the animated models' alpha queue (TGA/PNG textures), after the sprites as the client draws it.
+ * Reuses the vertex data uploaded by render() this frame.
+ *
+ * @param {boolean} twoPass the RSW flag
+ */
+function renderAlpha(gl, modelView, projection, normalMat, fog, light, twoPass) {
+	const entries = [];
+	collectAlpha(gl, modelView, projection, normalMat, fog, light, entries);
+	drawSortedAlphaQueue(gl, twoPass, entries);
+}
+
+/**
+ * The binding the shared alpha queue switches to for an animated model part (ModelAlpha.drawSortedAlphaQueue)
+ */
+const _alphaOwner = {
+	gl: null,
+	uniform: null,
+	frame: null,
+	begin() {
+		const { gl, frame } = this;
+		bind(gl, frame.modelView, frame.projection, frame.normalMat, frame.fog, frame.light);
+		OccluderFade.setUniforms(gl, this.uniform, OccluderFade.opaqueMode());
+	},
+	draw({ model, part }) {
+		const gl = this.gl;
+		gl.uniform1i(this.uniform.uUnlit, model.shadeType === 0 ? 1 : 0);
+		gl.activeTexture(gl.TEXTURE1);
+		gl.bindTexture(gl.TEXTURE_2D, model.matrixTexture);
+		gl.activeTexture(gl.TEXTURE2);
+		gl.bindTexture(gl.TEXTURE_2D, model.litMatrixTexture);
+		gl.activeTexture(gl.TEXTURE0);
+		gl.bindVertexArray(model.vao);
+		gl.bindTexture(gl.TEXTURE_2D, model.textureObjects[part.textureIdx]);
+		gl.drawArrays(gl.TRIANGLES, part.vertOffset, part.vertCount);
+	},
+	end() {
+		this.gl.bindVertexArray(null);
+	}
+};
+
+/**
+ * Add the animated models' alpha parts (TGA/PNG textures) to this frame's alpha queue, each keyed on the view
+ * depth of its first vertex where this frame's matrices put it
+ *
+ * @param {Array<object>} out the queue
+ */
+function collectAlpha(gl, modelView, projection, normalMat, fog, light, out) {
+	if (_animatedModels.length === 0 || !_program) {
+		return;
+	}
+	_alphaOwner.gl = gl;
+	_alphaOwner.uniform = _program.uniform;
+	_alphaOwner.frame = { modelView, projection, normalMat, fog, light };
+	for (const model of _animatedModels) {
+		if (!model.buffer) {
+			continue;
+		}
+		for (const part of model.alphaParts) {
+			if (!model.textureObjects[part.textureIdx]) {
+				continue;
+			}
+			const m = part.node._cache.instances[part.instanceIndex];
+			const [x, y, z] = part.sortPos;
+			if (!part.alphaEntry) {
+				part.alphaEntry = { depth: 0, flag: part.flag, owner: _alphaOwner, part: { model, part } };
+			}
+			part.alphaEntry.depth = viewDepth(
+				modelView,
+				m[0] * x + m[4] * y + m[8] * z + m[12],
+				m[1] * x + m[5] * y + m[9] * z + m[13],
+				m[2] * x + m[6] * y + m[10] * z + m[14]
+			);
+			out.push(part.alphaEntry);
+		}
+	}
+}
+
+function isOpaque(info) {
+	return !info.alphaTexture;
+}
+
+function isAlpha(info) {
+	return info.alphaTexture;
 }
 
 /**
@@ -936,10 +1390,17 @@ function hasAnimatedModels() {
  * Export
  */
 export default {
+	playbackFrame: playbackFrame,
+	animationElapsed: animationElapsed,
+	sampleTextureChannels: sampleTextureChannels,
+	rsm2NodeTransform: rsm2NodeTransform,
+	transformUV: transformUV,
 	init: init,
 	free: free,
 	add: add,
 	render: render,
+	renderAlpha: renderAlpha,
+	collectAlpha: collectAlpha,
 	renderFaded: renderFaded,
 	hasAnimatedModels: hasAnimatedModels
 };

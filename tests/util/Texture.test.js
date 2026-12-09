@@ -93,10 +93,10 @@ describe('Texture.removeMagenta', () => {
         expect(imgData.data[7]).toBe(255);  
     });  
   
-    it('removes near-magenta pixels (R>230, G<20, B>230)', () => {  
+    it('removes the pixels that pack to 5-bit magenta (R>=248, G<8, B>=248), as the client keys them', () => {  
         const imgData = makeImageData(1, 3, [  
-            [231, 19, 231, 255],  // just above threshold → removed  
-            [240, 0, 250, 200],   // magenta with partial alpha → removed  
+            [248, 7, 248, 255],   // just inside the key → removed  
+            [250, 0, 252, 200],   // magenta with partial alpha → removed  
             [255, 0, 255, 128],   // magenta with half alpha → removed  
         ]);  
         capturedImageData = imgData;  
@@ -114,20 +114,20 @@ describe('Texture.removeMagenta', () => {
   
     it('preserves pixels at threshold boundary', () => {  
         const imgData = makeImageData(1, 4, [  
-            [230, 0, 255, 255],   // R=230 (not > 230) → kept  
-            [255, 20, 255, 255],  // G=20 (not < 20) → kept  
-            [255, 0, 230, 255],   // B=230 (not > 230) → kept  
-            [200, 0, 200, 255],   // below threshold → kept  
+            [247, 0, 255, 255],   // R=247 (packs to 30) → kept  
+            [255, 8, 255, 255],   // G=8 (packs to 1) → kept  
+            [255, 0, 247, 255],   // B=247 (packs to 30) → kept  
+            [231, 19, 231, 255],  // near magenta, kept by the client → kept  
         ]);  
         capturedImageData = imgData;  
   
         Texture.removeMagenta(mockCanvas(1, 4));  
   
         // All should be preserved  
-        expect(imgData.data[0]).toBe(230);   // R=230 kept  
-        expect(imgData.data[4 + 1]).toBe(20); // G=20 kept  
-        expect(imgData.data[8 + 2]).toBe(230); // B=230 kept  
-        expect(imgData.data[12]).toBe(200);   // R=200 kept  
+        expect(imgData.data[0]).toBe(247);   // R=247 kept  
+        expect(imgData.data[4 + 1]).toBe(8); // G=8 kept  
+        expect(imgData.data[8 + 2]).toBe(247); // B=247 kept  
+        expect(imgData.data[12]).toBe(231);   // near magenta kept  
     });  
   
     it('handles all-magenta image', () => {  

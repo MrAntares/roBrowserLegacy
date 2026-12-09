@@ -45,6 +45,20 @@ const _buffer_data = new Float32Array([
 ]);
 
 /**
+ * grid.tga's pixels times the client's cursor colour 0x6600FFAA: no red, full green, 170 / 255 blue, alpha
+ * 0x66 / 255
+ *
+ * @param {Uint8ClampedArray|Uint8Array} data RGBA
+ */
+export function modulateGridCursor(data) {
+	for (let i = 0; i < data.length; i += 4) {
+		data[i] = 0;
+		data[i + 2] = Math.round((data[i + 2] * 0xaa) / 255);
+		data[i + 3] = Math.round((data[i + 3] * 0x66) / 255);
+	}
+}
+
+/**
  * Initialize Grid
  *
  * @param {object} gl context
@@ -63,11 +77,12 @@ function init(gl) {
 			canvas.width = WebGL.toPowerOfTwo(this.width);
 			canvas.height = WebGL.toPowerOfTwo(this.height);
 
-			ctx.globalAlpha = 0.6;
+			// CGameMode's ground cursor: grid.tga modulated by the vertex colour 0x6600FFAA (GameMode.cpp:9455),
+			// blended SRCALPHA / INVSRCALPHA (GroundDecals.cpp)
 			ctx.drawImage(this, 0, 0, canvas.width, canvas.height);
-			ctx.fillStyle = 'rgb( 50, 240, 160)';
-			ctx.globalCompositeOperation = 'source-atop';
-			ctx.fillRect(0, 0, canvas.width, canvas.height);
+			const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+			modulateGridCursor(image.data);
+			ctx.putImageData(image, 0, 0);
 
 			_texture = gl.createTexture();
 			gl.bindTexture(gl.TEXTURE_2D, _texture);

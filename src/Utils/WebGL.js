@@ -186,12 +186,26 @@ export function toPowerOfTwo(num) {
  * @param {function} [onerror] called when loading or GPU upload fails
  */
 export function loadTexture(gl, url, onload, onerror) {
+	uploadTexture(gl, url, null, onload && (_texture => onload(_texture)), onerror);
+}
+
+/**
+ * @param {object} gl
+ * @param {string|ArrayBuffer} url
+ * @param {boolean|null} alpha the client's 16-bit format to convert to, null to keep the pixels
+ * @param {function} onload called with the WebGLTexture, the image's width and height
+ * @param {function} [onerror]
+ */
+function uploadTexture(gl, url, alpha, onload, onerror) {
 	Texture.load(url, function (success) {
 		if (!success) {
 			if (typeof onerror === 'function') {
 				onerror();
 			}
 			return;
+		}
+		if (alpha !== null) {
+			Texture.toClientFormat(this, alpha);
 		}
 
 		// Defensive: Check if context is lost before trying to create textures
@@ -225,7 +239,7 @@ export function loadTexture(gl, url, onload, onerror) {
 			}
 
 			if (typeof onload === 'function') {
-				onload(_texture);
+				onload(_texture, this.width, this.height);
 			}
 		} catch (e) {
 			console.error('WebGL::texture creation error:', e);
@@ -245,10 +259,22 @@ export function loadTexture(gl, url, onload, onerror) {
  */
 export function texture(gl, url, callback) {
 	const args = Array.prototype.slice.call(arguments, 3);
-	loadTexture(gl, url, _texture => {
-		args.unshift(_texture);
-		callback.apply(null, args);
-	});
+	// the image's own size follows the caller's arguments
+	uploadTexture(gl, url, null, (_texture, width, height) => callback(_texture, ...args, width, height));
+}
+
+/**
+ * Load a world texture (ground, model, water) and push it to GPU, in the client's 16-bit format
+ * (Texture.quantize16)
+ *
+ * @param {object} gl context
+ * @param {string|ArrayBuffer} url
+ * @param {boolean} alpha the file has an alpha channel (TGA, PNG): A4R4G4B4, else A1R5G5B5
+ * @param {function} callback once the image is on gpu
+ */
+export function worldTexture(gl, url, alpha, callback) {
+	const args = Array.prototype.slice.call(arguments, 4);
+	uploadTexture(gl, url, !!alpha, (_texture, width, height) => callback(_texture, ...args, width, height));
 }
 
 /**
@@ -298,5 +324,6 @@ export default {
 	toPowerOfTwo: toPowerOfTwo,
 	loadTexture: loadTexture,
 	texture: texture,
+	worldTexture: worldTexture,
 	isWebGL2: isWebGL2
 };

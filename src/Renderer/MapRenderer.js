@@ -28,6 +28,7 @@ import Water from 'Renderer/Map/Water.js';
 import Models from 'Renderer/Map/Models.js';
 import AnimatedModels from 'Renderer/Map/AnimatedModels.js';
 import OccluderFade from 'Renderer/Map/OccluderFade.js';
+import { drawSortedAlphaQueue } from 'Renderer/Map/ModelAlpha.js';
 import GR2ModelRenderer from 'Renderer/GR2/GR2ModelRenderer.js';
 import Sounds from 'Renderer/Map/Sounds.js';
 import Effects from 'Renderer/Map/Effects.js';
@@ -60,6 +61,11 @@ import WebGL from 'Utils/WebGL.js';
 import PerfProbe from 'Core/PerfProbe.js';
 
 const mat4 = glMatrix.mat4;
+
+/** The ground cursor's cell (g_groundOverlayA / B), and whether it is drawn (!g_groundOverlaySkip) */
+const _gridCursor = { x: 0, y: 0, shown: false };
+/** This frame's model alpha queue (ModelAlpha.drawSortedAlphaQueue), reused */
+const _alphaQueue = [];
 const _pos = new Uint16Array(2);
 
 /**
@@ -140,7 +146,8 @@ class MapRenderer {
 		far: 30,
 		near: 180,
 		factor: 1.0,
-		color: new Float32Array([1, 1, 1])
+		color: new Float32Array([1, 1, 1]),
+		alpha: 0
 	};
 
 	/**
@@ -357,8 +364,11 @@ class MapRenderer {
 						GridSelector.render(gl, modelView, projection, fog, cell.x, cell.y);
 					});
 				}
-				GridSelector.render(gl, modelView, projection, fog, x, y);
 			}
+			// CGameMode::ProcessInput sets the ground cursor's cell, drawn only on a walkable one (g_groundOverlaySkip)
+			_gridCursor.x = x;
+			_gridCursor.y = y;
+			_gridCursor.shown = !!isWalkable;
 
 			// NO walk cursor
 			// TODO: Know the packet version for this feature
@@ -370,6 +380,12 @@ class MapRenderer {
 					Cursor.setType(Cursor.ACTION.NOWALK, false);
 				}
 			}
+		}
+
+		// The client keeps drawing the cursor at the last cell it set, with the mouse over the interface too
+		// (WorldModelView.cpp draws g_groundOverlay each frame)
+		if (_gridCursor.shown) {
+			GridSelector.render(gl, modelView, projection, fog, _gridCursor.x, _gridCursor.y);
 		}
 
 		// Display zone effects and entities
@@ -393,6 +409,15 @@ class MapRenderer {
 
 		//Render Entities (no effects)
 		EntityManager.render(gl, modelView, projection, fog, false);
+
+		// The models' alpha queue (TGA/PNG textures), after the sprites as the client draws it, in two passes on a
+		// map whose RSW flag says so (Renderer/Map/ModelAlpha.js)
+		const twoPass = MapRenderer.renderFlag === 1;
+		// one queue for the static and the animated models, sorted far to near (queue_018C)
+		_alphaQueue.length = 0;
+		Models.collectAlpha(gl, modelView, projection, normalMat, fog, light, _alphaQueue);
+		AnimatedModels.collectAlpha(gl, modelView, projection, normalMat, fog, light, _alphaQueue);
+		drawSortedAlphaQueue(gl, twoPass, _alphaQueue);
 
 		// Rendering water (after sprites, billboard projection pushes it to back)
 		Water.render(gl, modelView, projection, fog, light, tick);
@@ -476,6 +501,7 @@ function onProgressUpdate(percent) {
  */
 function onWorldComplete(data) {
 	this.light = data.light;
+	this.renderFlag = data.renderFlag || 0;
 	this.water = data.water;
 	this.sounds = data.sound;
 	this.effects = data.effect;
@@ -513,6 +539,7 @@ function onGroundComplete(data) {
 
 	this.water.mesh = data.waterMesh;
 	this.water.vertCount = data.waterVertCount;
+	this.water.ranges = data.waterRanges;
 
 	Ground.init(gl, data);
 	Water.init(gl, this.water);
@@ -597,6 +624,7 @@ function registerPostProcessModules(gl) {
  * Once the map finished to load
  */
 function onMapComplete(success, error) {
+	_gridCursor.shown = false;
 	const loadId = MapRenderer._loadId;
 	const worldResource = this.currentMap.replace(/\.gat$/i, '.rsw');
 	const mapInfo = DB.getMap(worldResource);
@@ -613,10 +641,13 @@ function onMapComplete(success, error) {
 	// Apply fog to map
 	this.fog.exist = !!(mapInfo && mapInfo.fog);
 	if (this.fog.exist) {
-		this.fog.near = mapInfo.fog.near * 240;
-		this.fog.far = mapInfo.fog.far * 240;
+		// The client's linear vertex fog (CRendererDX9::ApplyFog, DepthAlpha): from (start * 1490 + 10) to
+		// (end * 1490 + 10) of view depth, in client units, five times roBrowser's. The density is unused.
+		this.fog.near = (mapInfo.fog.near * 1490 + 10) / 5;
+		this.fog.far = (mapInfo.fog.far * 1490 + 10) / 5;
 		this.fog.factor = mapInfo.fog.factor;
 		this.fog.color.set(mapInfo.fog.color);
+		this.fog.alpha = mapInfo.fog.alpha || 0;
 	}
 
 	// Initialize renderers

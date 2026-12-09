@@ -110,6 +110,57 @@ function getRotationAtFrame(ctx, rotKeyframes, frame, animLen) {
 }
 
 /**
+ * A C3dNodeV1's rotation keys as the client samples them (LegacyRotationTrack::Sample, ModelAnimation.cpp): the pair
+ * around the frame by an amount it does not clamp (a frame before the second key extrapolates from the first two:
+ * a trap's frame 3), and no rotation past the last key, with ModelRotationKey::Interpolate's weights
+ *
+ * @return {Float32Array|null} null for no rotation
+ */
+function getClientRotationAtFrame(ctx, keys, frame) {
+	if (keys.length === 1) {
+		return keys[0].q;
+	}
+	let next = 1;
+	while (next < keys.length && !(keys[next].frame > frame)) {
+		next++;
+	}
+	if (next === keys.length) {
+		return null;
+	}
+	const a = keys[next - 1].q;
+	const b = keys[next].q;
+	if (a[3] === 1 && b[3] === 1) {
+		return null;
+	}
+	const amount = Math.fround((frame - keys[next - 1].frame) / (keys[next].frame - keys[next - 1].frame));
+	let magnitude = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+	let flip = false;
+	if (magnitude < 0) {
+		magnitude = -magnitude;
+		flip = true;
+	}
+	let first, second;
+	if (0.000001 > 1 - magnitude) {
+		second = amount;
+		first = 1 - amount;
+	} else {
+		const angle = Math.acos(magnitude);
+		const denominator = Math.sin(angle);
+		const phase = angle * amount;
+		first = Math.sin(angle - phase) / denominator;
+		second = Math.sin(phase) / denominator;
+	}
+	if (flip) {
+		second = -second;
+	}
+	const out = ctx.quat;
+	for (let i = 0; i < 4; i++) {
+		out[i] = a[i] * first + b[i] * second;
+	}
+	return out;
+}
+
+/**
  * Get position at a specific frame from keyframes
  */
 function getPositionAtFrame(ctx, posKeyframes, frame, animLen) {
@@ -388,19 +439,22 @@ function generate_mesh_SMOOTH(node, vert, shadeGroup, mesh) {
 }
 
 /**
- * Get node matrix at a specific animation frame (world space, no camera view)
+ * A node's transform at a frame, after its parent's: C3dNodeV1::Draw draws each child with its parent's transform
+ * composed in (combined.Compose(this->transform, parent)), as the static Node.calcBoundingBox chains node.matrix.
+ * Without it an animated model's child stood apart from its parent (Skid Trap's sign off its plank).
+ *
+ * @param {object} ctx scratch
+ * @param {object} node
+ * @param {mat4|null} parentMatrix the parent's transform at this frame
+ * @param {number} frame
+ * @param {number} animLen
+ * @param {boolean} client the client's legacy key sampling (a trap's held frame, CSkill::ShowModel)
+ * @param {mat4} nodeMatrix out
  */
-function getNodeMatrixAtFrame(ctx, node, instanceMatrix, frame, animLen, outMat, outNormalMat) {
-	const matrix = ctx.matrix;
-	mat4.identity(matrix);
-
-	ctx.vec3BoxCenter[0] = -node.main.box.center[0];
-	ctx.vec3BoxCenter[1] = -node.main.box.max[1];
-	ctx.vec3BoxCenter[2] = -node.main.box.center[2];
-	mat4.translate(matrix, matrix, ctx.vec3BoxCenter);
-
-	const nodeMatrix = ctx.nodeMatrix;
-	if (node._parentMatrix) {
+function getNodeTransformAtFrame(ctx, node, parentMatrix, frame, animLen, client, nodeMatrix) {
+	if (parentMatrix) {
+		mat4.copy(nodeMatrix, parentMatrix);
+	} else if (node._parentMatrix) {
 		mat4.copy(nodeMatrix, node._parentMatrix);
 	} else {
 		mat4.identity(nodeMatrix);
@@ -416,9 +470,14 @@ function getNodeMatrixAtFrame(ctx, node, instanceMatrix, frame, animLen, outMat,
 		mat4.translate(nodeMatrix, nodeMatrix, node.pos);
 	}
 
-	const animRot = getRotationAtFrame(ctx, node.rotKeyframes, frame, animLen);
+	const legacyKeys = client && node.main.version < 2 && node.rotKeyframes && node.rotKeyframes.length > 0;
+	const animRot = legacyKeys
+		? getClientRotationAtFrame(ctx, node.rotKeyframes, frame)
+		: getRotationAtFrame(ctx, node.rotKeyframes, frame, animLen);
 	if (animRot) {
 		mat4.rotateQuat(nodeMatrix, nodeMatrix, animRot);
+	} else if (legacyKeys) {
+		// past the last key (or two unrotated keys): the identity the client's sample leaves
 	} else if (node.rotKeyframes && node.rotKeyframes.length > 0) {
 		mat4.rotateQuat(nodeMatrix, nodeMatrix, node.rotKeyframes[0].q);
 	} else {
@@ -431,6 +490,19 @@ function getNodeMatrixAtFrame(ctx, node, instanceMatrix, frame, animLen, outMat,
 	} else {
 		mat4.scale(nodeMatrix, nodeMatrix, node.scale);
 	}
+}
+
+/**
+ * Get node matrix from its transform at a frame (world space, no camera view)
+ */
+function getNodeMatrixAtFrame(ctx, node, instanceMatrix, nodeMatrix, outMat, outNormalMat) {
+	const matrix = ctx.matrix;
+	mat4.identity(matrix);
+
+	ctx.vec3BoxCenter[0] = -node.main.box.center[0];
+	ctx.vec3BoxCenter[1] = -node.main.box.max[1];
+	ctx.vec3BoxCenter[2] = -node.main.box.center[2];
+	mat4.translate(matrix, matrix, ctx.vec3BoxCenter);
 
 	mat4.multiply(matrix, matrix, nodeMatrix);
 
@@ -601,18 +673,42 @@ function initModel(gl, data) {
 /**
  * Update node matrices for current animation frame
  */
-function updateNodeMatrices(self, frame) {
+function updateNodeMatrices(self, frame, client) {
 	const ctx = self._scratch;
 	const model = self.model;
 	const nodes = model.nodes;
 	const instances = model.instances;
+
+	if (!self._nodeTransforms) {
+		self._nodeTransforms = nodes.map(() => mat4.create());
+		// as Node.calcBoundingBox recurses: a child under its parent, unless either has an absolute (RSM2) transform
+		self._nodeParents = nodes.map(node => {
+			if (!node.parentname || node.parentname === node.name || node.absoluteTransform) {
+				return -1;
+			}
+			const parent = nodes.findIndex(other => other.name === node.parentname);
+			return parent >= 0 && !nodes[parent].absoluteTransform ? parent : -1;
+		});
+	}
+	const transforms = self._nodeTransforms;
+	const parents = self._nodeParents;
+	const state = new Uint8Array(nodes.length);
+	const transformOf = n => {
+		if (state[n] === 0) {
+			state[n] = 1;
+			const parent = parents[n] >= 0 && state[parents[n]] !== 1 ? transformOf(parents[n]) : null;
+			getNodeTransformAtFrame(ctx, nodes[n], parent, frame, model.animLen, client, transforms[n]);
+			state[n] = 2;
+		}
+		return transforms[n];
+	};
 
 	for (let i = 0, count = self.objects.length; i < count; ++i) {
 		const obj = self.objects[i];
 		const node = nodes[obj.nodeIndex];
 		const instanceMatrix = instances[obj.instIndex];
 
-		getNodeMatrixAtFrame(ctx, node, instanceMatrix, frame, model.animLen, obj.modelMat, obj.normalMat);
+		getNodeMatrixAtFrame(ctx, node, instanceMatrix, transformOf(obj.nodeIndex), obj.modelMat, obj.normalMat);
 	}
 }
 
@@ -620,7 +716,8 @@ class RsmEffect {
 	constructor(params) {
 		this.position = params.Inst.position;
 		this.size = params.effect.size || 1;
-		this.filename = 'data\\model\\' + params.effect.file + '.rsm';
+		// a row may name its extension: CSkill::GetModelName's 4th job traps are .rsm2
+		this.filename = 'data\\model\\' + params.effect.file + (/\.rsm2?$/i.test(params.effect.file) ? '' : '.rsm');
 		this.objects = [];
 		this.buffer = null;
 		this.model = null;
@@ -632,11 +729,51 @@ class RsmEffect {
 		this.globalParameters = {
 			position: new Float32Array(3),
 			rotation: new Float32Array(3),
-			scale: new Float32Array([-0.075, -0.075, 0.075]),
+			// a row's own scale: 0.2 is the model at its native size (a map's models, RSW / 5), as CSkill::ShowModel draws it
+			scale: (k => new Float32Array([-k, -k, k]))(params.effect.scale || 0.075),
 			filename: null
 		};
 		this._Params = params;
 		this._scratch = createScratch();
+		// CSkill::ShowModel: a trap's model stands at frame 3 (Animate(3.0), playback 0) until the unit plays it once
+		this.modelFrame = params.effect.modelFrame;
+		this.playTick = -1;
+	}
+
+	/**
+	 * CSkill::SendMsg AM_SKILL / AM_SETJOB (the trap goes off): m_model->playback = MODEL_PLAYBACK_ONCE
+	 *
+	 * @param {number} tick
+	 */
+	playOnce(tick) {
+		if (this.modelFrame !== undefined && this.playTick < 0) {
+			this.playTick = tick;
+		}
+	}
+
+	/**
+	 * The frame CSkill's model is at (C3dActorV1/V2::Update, MODEL_PLAYBACK_ONCE). V1 steps its frame from 0 by
+	 * speed * 100 (SetSpeed(1) keeps 1/3: 33) an update, an update a GetTickCount change (15.625 ms), and holds
+	 * animationLength - 1; V2 is (tick - startTick) ms, the actor made when the model showed, up to its duration - 1,
+	 * at framesPerSecond.
+	 *
+	 * @param {number} tick
+	 * @return {number}
+	 */
+	clientModelFrame(tick) {
+		if (this.model.version < 2) {
+			if (this.playTick < 0) {
+				return this.modelFrame;
+			}
+			const updates = Math.floor((tick - this.playTick) / 15.625);
+			return Math.min(updates * 33, this.animLen - 1);
+		}
+		const duration = Math.fround((1000 * this.animLen) / this.fps);
+		const ms =
+			this.playTick < 0
+				? this.modelFrame
+				: Math.min(Math.max(0, Math.trunc(tick - this.startTick)), Math.trunc(duration - 1));
+		return (this.fps * ms) / 1000;
 	}
 
 	static init(gl) {
@@ -759,7 +896,11 @@ class RsmEffect {
 					});
 
 					if (self.isAnimated) {
-						updateNodeMatrices(self, 0);
+						updateNodeMatrices(
+							self,
+							self.modelFrame !== undefined ? self.clientModelFrame(0) : 0,
+							self.modelFrame !== undefined
+						);
 					} else {
 						for (let k = 0; k < count; ++k) {
 							const obj = self.objects[k];
@@ -867,7 +1008,13 @@ class RsmEffect {
 	render(gl, tick) {
 		const uniform = _program.uniform;
 
-		if (this.isAnimated && this.model && this.animLen > 0) {
+		if (this.modelFrame !== undefined && this.isAnimated && this.model && this.animLen > 0) {
+			const frame = this.clientModelFrame(tick);
+			if (frame !== this.lastFrame) {
+				updateNodeMatrices(this, frame, true);
+				this.lastFrame = frame;
+			}
+		} else if (this.isAnimated && this.model && this.animLen > 0) {
 			const elapsed = tick - this.startTick;
 			const frame = Math.floor(((elapsed * this.fps) / 1000) % this.animLen);
 
@@ -909,4 +1056,5 @@ class RsmEffect {
 		gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 	}
 }
+export { getClientRotationAtFrame, updateNodeMatrices };
 export default RsmEffect;

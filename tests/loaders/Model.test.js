@@ -195,4 +195,141 @@ describe('RSM Loader', () => {
         expect(rsm.main_node.vertices.length).toBe(4);
         expect(rsm.main_node.faces.length).toBe(2);
     });
+
+    describe('half light at coloured texture vertices (C3dNode::Prepare)', () => {
+        /** every vertex alpha of the model's compiled mesh */
+        function compiledAlphas(data) {
+            const rsm = new RSM(data);
+            rsm.createInstance({ position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] }, 0, 0);
+            const alphas = [];
+            for (const mesh of rsm.compile().meshes) {
+                for (const array of Object.values(mesh)) {
+                    for (let o = 8; o < array.length; o += 9) {
+                        alphas.push(array[o]);
+                    }
+                }
+            }
+            return alphas;
+        }
+
+        it('flags the vertices of a lit model whose colour is not 0', () => {
+            const alphas = compiledAlphas(buildMinimalRSM()); // smooth, colour 0xFFFFFFFF
+            expect(alphas.length).toBe(6);
+            expect(alphas.every(alpha => alpha === 3)).toBe(true);
+        });
+
+        it('leaves an unlit model alone', () => {
+            const data = buildMinimalRSM();
+            new DataView(data).setInt32(10, 0, true); // shadeType = NONE
+            expect(compiledAlphas(data).every(alpha => alpha === 1)).toBe(true);
+        });
+
+        it('reads colour 0 as full light, any other colour as half', () => {
+            const tvertices = new Float32Array([0, 0, 0, 0, 0.5, 0.5, 0, 0, 1 / 255, 0, 0.5, 0.5]);
+            expect(RSM.vertexAlpha(0.5, tvertices, 0, RSM.SHADING.FLAT)).toBe(0.5);
+            expect(RSM.vertexAlpha(0.5, tvertices, 1, RSM.SHADING.FLAT)).toBe(2.5);
+            expect(RSM.vertexAlpha(0.5, tvertices, 1, RSM.SHADING.NONE)).toBe(0.5);
+        });
+    });
+
+    describe('RSM 2.1 (C3dModelResV2::ReadVersion1)', () => {
+        /** a one-node RSM 2.1: RSM2 header and strings, shared texture indices, fixed 24-byte faces */
+        function buildRsm21(childOffset = null) {
+            const bytes = [];
+            const u8 = v => bytes.push(v & 255);
+            const i32 = v => { const b = new ArrayBuffer(4); new DataView(b).setInt32(0, v, true); bytes.push(...new Uint8Array(b)); };
+            const f32 = v => { const b = new ArrayBuffer(4); new DataView(b).setFloat32(0, v, true); bytes.push(...new Uint8Array(b)); };
+            const u16 = v => { u8(v); u8(v >> 8); };
+            const str = s => { i32(s.length); for (const c of s) u8(c.charCodeAt(0)); };
+            'GRSM'.split('').forEach(c => u8(c.charCodeAt(0)));
+            u8(2); u8(1);
+            i32(300); i32(2); u8(255); f32(30); // frames, shade SMOOTH, alpha, fps
+            i32(1); str('engine\tex.bmp'); // shared textures
+            i32(1); str('root'); // root names
+            const node = (name, parent, offset) => {
+            str(name); str(parent);
+            i32(1); i32(0); // node textures: index into the shared list
+            [1, 0, 0, 0, 1, 0, 0, 0, 1, ...offset].forEach(f32); // 3x4 transform, whole within the model
+            i32(3); [[0, 0, 0], [1, 0, 0], [0, 0, 1]].forEach(v => v.forEach(f32));
+            i32(3); [[0, 0], [1, 0], [0, 1]].forEach(([u, v]) => { i32(0); f32(u); f32(v); });
+            i32(1); [0, 1, 2, 0, 1, 2, 0, 0].forEach(u16); i32(0); i32(1); // one 24-byte face
+            i32(0); i32(0); i32(0); // scale, rotation, position keys
+            };
+            i32(childOffset ? 2 : 1); // nodes
+            node('root', '', [0, 0, 0]);
+            if (childOffset) {
+                node('child', 'root', childOffset);
+            }
+            i32(0); // volume boxes
+            return new Uint8Array(bytes).buffer;
+        }
+
+        it('reads 2.1 with the RSM2 layout', () => {
+            const rsm = new RSM(buildRsm21());
+            expect(rsm.version).toBeCloseTo(2.1);
+            expect(rsm.frameRatePerSecond).toBe(30);
+            expect(rsm.textures).toEqual(['engine\tex.bmp']);
+            expect(rsm.nodes.length).toBe(1);
+            expect(rsm.main_node.name).toBe('root');
+            expect(rsm.main_node.faces.length).toBe(1);
+            expect(rsm.main_node.faces[0]).toMatchObject({ vertidx: [0, 1, 2], tvertidx: [0, 1, 2], texid: 0, smoothGroup: 1 });
+        });
+
+        it('places a child node at its own matrix (C3dNodeV2::Initialize)', () => {
+            const rsm = new RSM(buildRsm21([0, 5, 0]));
+            rsm.createInstance({ position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] }, 0, 0);
+            const [root, child] = rsm.compile().meshes.map(mesh => Object.values(mesh)[0]);
+            const heights = mesh => [mesh[1], mesh[10], mesh[19]];
+            // the flip makes up negative: the child sits 5 above the root
+            heights(child).forEach((y, i) => expect(y).toBeCloseTo(heights(root)[i] - 5));
+            expect(rsm.box.max[1] - rsm.box.min[1]).toBeCloseTo(5);
+        });
+    });
+
+    describe('RSM 2.3 texture animation (ModelTextureChannels::Read)', () => {
+        /** a one-node RSM 2.3 whose texture slot 0 scrolls on u (channel 0) from 0 to 1 over 30 frames */
+        function buildRsm23() {
+            const bytes = [];
+            const u8 = v => bytes.push(v & 255);
+            const i32 = v => { const b = new ArrayBuffer(4); new DataView(b).setInt32(0, v, true); bytes.push(...new Uint8Array(b)); };
+            const f32 = v => { const b = new ArrayBuffer(4); new DataView(b).setFloat32(0, v, true); bytes.push(...new Uint8Array(b)); };
+            const u16 = v => { u8(v); u8(v >> 8); };
+            const str = s => { i32(s.length); for (const c of s) u8(c.charCodeAt(0)); };
+            'GRSM'.split('').forEach(c => u8(c.charCodeAt(0)));
+            u8(2); u8(3);
+            i32(30); i32(1); u8(255); f32(30); // frames, shade FLAT, alpha, fps
+            i32(1); str('root'); // root names
+            i32(1); // nodes
+            str('root'); str('');
+            i32(1); str('water.bmp'); // node textures by name
+            [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0].forEach(f32);
+            i32(3); [[0, 0, 0], [1, 0, 0], [0, 0, 1]].forEach(v => v.forEach(f32));
+            i32(3); [[0, 0], [1, 0], [0, 1]].forEach(([u, v]) => { i32(0); f32(u); f32(v); });
+            i32(1); i32(24); [0, 1, 2, 0, 1, 2, 0, 0].forEach(u16); i32(0); i32(0); // one length-prefixed face
+            i32(0); i32(0); i32(0); // scale, rotation, position keys
+            i32(1); i32(0); // one animated texture: slot 0
+            i32(1); i32(0); // one channel: u offset
+            i32(2); i32(0); f32(0); i32(30); f32(1); // keys
+            i32(0); // volume boxes
+            return new Uint8Array(bytes).buffer;
+        }
+
+        it('keeps the keys of each texture slot and channel', () => {
+            const rsm = new RSM(buildRsm23());
+            expect(rsm.textures).toEqual(['water.bmp']);
+            expect(rsm.main_node.textureAnimations).toEqual({ 0: { 0: [{ frame: 0, value: 0 }, { frame: 30, value: 1 }] } });
+            expect(rsm.hasAnimation()).toBe(true);
+        });
+
+        it('keeps the playback of each placement', () => {
+            const rsm = new RSM(buildRsm23());
+            rsm.createInstance({ position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1], animType: 2, animSpeed: 0.5 }, 0, 0);
+            rsm.createInstance({ position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1], animType: 0, animSpeed: 1 }, 0, 0);
+            expect(rsm.instancePlayback).toEqual([{ type: 2, speed: 0.5 }, { type: 0, speed: 1 }]);
+            // CWorld::LoadRsw: a speed of 0, below 0 or above 100 plays at 1
+            rsm.createInstance({ position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1], animType: 1, animSpeed: 0 }, 0, 0);
+            rsm.createInstance({ position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1], animType: 1, animSpeed: 150 }, 0, 0);
+            expect(rsm.instancePlayback.slice(2)).toEqual([{ type: 1, speed: 1 }, { type: 1, speed: 1 }]);
+        });
+    });
 });

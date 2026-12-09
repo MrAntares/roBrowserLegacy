@@ -14,6 +14,7 @@ import Client from 'Core/Client.js';
 import Model from 'Loaders/Model.js';
 import Renderer from 'Renderer/Renderer.js';
 import ModelRenderer from 'Renderer/Map/Models.js';
+import ModelLighting from 'Renderer/Map/ModelLighting.js';
 import Camera from 'Renderer/Camera.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import htmlText from './ModelViewer.html?raw';
@@ -185,6 +186,19 @@ function loadModel(filename) {
 		_model.createInstance(_GlobalParameters, 0, 0);
 
 		const data = _model.compile();
+		// the models' shader takes the face colours baked in (ModelLighting.js), lit as MapLoader lights a map
+		// without its own light
+		const light = {
+			direction: ModelLighting.lightDirection(45, 45),
+			diffuse: [1, 1, 1],
+			ambient: [0.3, 0.3, 0.3]
+		};
+		const white = ModelLighting.placementColor(-1);
+		for (const nodeMeshes of data.meshes) {
+			for (const texture in nodeMeshes) {
+				ModelLighting.bakeMesh(nodeMeshes[texture], _model.shadeType | 0, white, light);
+			}
+		}
 
 		count = data.meshes.length;
 		let total = 0;

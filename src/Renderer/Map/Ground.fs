@@ -34,11 +34,15 @@ vec3 posterize(vec3 c) {
 
 void main(void) {
     vec4 textureSample = texture(uDiffuse, vTextureCoord.st);
-    if (textureSample.a < 0.1)
+    // CRendererDX9::DrawQueues: the ground is alpha tested at 207 on its texture's alpha (stage 0 selects it), not
+    // blended
+    if (floor(textureSample.a * 255.0 + 0.5) < 207.0)
         discard;
+    textureSample.a = 1.0;
 
+    // the tile colour is the vertex colour: it tints, its alpha is not used
     if (vTileColorCoord.st != vec2(0.0,0.0)) {
-        textureSample    *= texture( uTileColor, vTileColorCoord.st);
+        textureSample.rgb *= texture( uTileColor, vTileColorCoord.st).rgb;
     }
 
     vec3 color = (vLightWeighting * uLightDiffuse + uLightAmbient);
@@ -60,7 +64,7 @@ void main(void) {
 
     if (uFogUse) {
         float depth     = gl_FragCoord.z / gl_FragCoord.w;
-        float fogFactor = smoothstep( uFogNear, uFogFar, depth );
+        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);
         fragColor    = mix( fragColor, vec4(uFogColor, fragColor.w), fogFactor );
     }
 
