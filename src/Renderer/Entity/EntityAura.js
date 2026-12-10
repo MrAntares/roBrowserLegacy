@@ -49,6 +49,20 @@ function positiveOr(value, fallback) {
 	return value > 0 ? value : fallback;
 }
 
+function hasFiniteNumber(value) {
+	return typeof value === 'number' && Number.isFinite(value);
+}
+
+function meetsTierLevel(level, tierOverride, officialCap, legacyDefaultLv) {
+	if (hasFiniteNumber(tierOverride)) {
+		return level === tierOverride;
+	}
+	if (hasFiniteNumber(legacyDefaultLv)) {
+		return level >= legacyDefaultLv;
+	}
+	return level === officialCap;
+}
+
 function isSuperNovice1(job) {
 	return (
 		job === JobId.SUPERNOVICE ||
@@ -98,33 +112,18 @@ export function resolveEntityAuraPair(entity, serverAuraConfig) {
 	const job = entity._job;
 	const level = entity.clevel | 0;
 	const serverCfg = serverAuraConfig || {};
-
-	const maxBaseLevel =
-		typeof serverCfg.defaultLv === 'number' ? serverCfg.defaultLv : ExternalSettings.getMaxLevel('BaseLevel');
-	const maxBaseLevel3rd =
-		typeof serverCfg.thirdLv === 'number' ? serverCfg.thirdLv : ExternalSettings.getMaxLevel('BaseLevel3rd');
-	const maxBaseLevel4th =
-		typeof serverCfg.fourthLv === 'number' ? serverCfg.fourthLv : ExternalSettings.getMaxLevel('BaseLevel4th');
-	const maxBaseLevelExtend2 =
-		typeof serverCfg.extend2Lv === 'number'
-			? serverCfg.extend2Lv
-			: ExternalSettings.getMaxLevel('BaseLevelExtend2');
-	const maxBaseLevelUpperJob =
-		typeof serverCfg.upperJobLv === 'number'
-			? serverCfg.upperJobLv
-			: ExternalSettings.getMaxLevel('BaseLevelUpperJob');
-	const maxBaseLevelHomun =
-		typeof serverCfg.homunLv === 'number' ? serverCfg.homunLv : ExternalSettings.getMaxLevel('BaseLevelHomun');
-	const maxBaseLevelDoram =
-		typeof serverCfg.doramLv === 'number' ? serverCfg.doramLv : ExternalSettings.getMaxLevel('BaseLevelDoram');
+	const legacyDefaultLv = hasFiniteNumber(serverCfg.defaultLv) ? serverCfg.defaultLv : null;
 
 	// 1. 3rd jobs (IsTreeGroupTwo)
 	if (JobClassification.isThirdJob(job)) {
-		if (level !== maxBaseLevel3rd) {
+		const thirdCap = hasFiniteNumber(serverCfg.thirdLv)
+			? serverCfg.thirdLv
+			: ExternalSettings.getMaxLevel('BaseLevel3rd');
+		if (!meetsTierLevel(level, serverCfg.thirdLv, thirdCap, legacyDefaultLv)) {
 			return null;
 		}
 		const [firstKey, firstFallback, secondKey, secondFallback] =
-			maxBaseLevel3rd === 150
+			thirdCap === 150
 				? ['Default150LvAura', EffectConst.EF_LEVEL150, 'Default150LvAura_sub', EffectConst.EF_LEVEL150_SUB]
 				: ['Default185LvAura', EffectConst.EF_LEVEL185, 'Default185LvAura_sub', EffectConst.EF_LEVEL185_SUB];
 		return {
@@ -135,7 +134,7 @@ export function resolveEntityAuraPair(entity, serverAuraConfig) {
 
 	// 2. 4th jobs & 4th expanded/Doram (IsTreeGroupThree)
 	if (JobClassification.isFourthJob(job)) {
-		if (level !== maxBaseLevel4th) {
+		if (!meetsTierLevel(level, serverCfg.fourthLv, ExternalSettings.getMaxLevel('BaseLevel4th'), legacyDefaultLv)) {
 			return null;
 		}
 		return {
@@ -146,7 +145,14 @@ export function resolveEntityAuraPair(entity, serverAuraConfig) {
 
 	// 3. Super Novice Expanded (IsSuperNovice2Job)
 	if (JobClassification.isSuperNovice2(job)) {
-		if (level !== maxBaseLevelExtend2) {
+		if (
+			!meetsTierLevel(
+				level,
+				serverCfg.extend2Lv,
+				ExternalSettings.getMaxLevel('BaseLevelExtend2'),
+				legacyDefaultLv
+			)
+		) {
 			return null;
 		}
 		return {
@@ -157,7 +163,14 @@ export function resolveEntityAuraPair(entity, serverAuraConfig) {
 
 	// 4. Expanded upper jobs (IsExpandedJob)
 	if (JobClassification.isExpandedUpperJob(job)) {
-		if (level !== maxBaseLevelUpperJob) {
+		if (
+			!meetsTierLevel(
+				level,
+				serverCfg.upperJobLv,
+				ExternalSettings.getMaxLevel('BaseLevelUpperJob'),
+				legacyDefaultLv
+			)
+		) {
 			return null;
 		}
 		return {
@@ -168,13 +181,15 @@ export function resolveEntityAuraPair(entity, serverAuraConfig) {
 
 	// 5. Homunculus (IsMercenaryJob in official client)
 	if (isHomun || JobClassification.isHomunculus(job)) {
-		if (level === maxBaseLevelHomun) {
+		const isHomunS = JobClassification.isHomunculusS(job);
+		const homunCap = ExternalSettings.getMaxLevel('BaseLevelHomun');
+		if (meetsTierLevel(level, serverCfg.homunLv, homunCap, isHomunS ? legacyDefaultLv : null)) {
 			return {
 				first: positiveOr(ExternalSettings.getMaxLevelAura('HomunMaxLvAura'), EffectConst.EF_LEVEL150),
 				second: positiveOr(ExternalSettings.getMaxLevelAura('HomunMaxLvAura_sub'), EffectConst.EF_LEVEL150_SUB)
 			};
 		}
-		if (level === maxBaseLevel && !JobClassification.isHomunculusS(job)) {
+		if (!isHomunS && meetsTierLevel(level, null, ExternalSettings.getMaxLevel('BaseLevel'), legacyDefaultLv)) {
 			let first = positiveOr(ExternalSettings.getLevel99Aura('Default99LvAura'), EffectConst.EF_LEVEL99);
 			let second = positiveOr(
 				ExternalSettings.getLevel99Aura('Default99LvAura_sub'),
@@ -195,7 +210,9 @@ export function resolveEntityAuraPair(entity, serverAuraConfig) {
 
 	// 6. Doram (IsDoramJob)
 	if (JobClassification.isDoram(job)) {
-		if (level !== maxBaseLevelDoram) {
+		if (
+			!meetsTierLevel(level, serverCfg.doramLv, ExternalSettings.getMaxLevel('BaseLevelDoram'), legacyDefaultLv)
+		) {
 			return null;
 		}
 		return {
@@ -205,7 +222,7 @@ export function resolveEntityAuraPair(entity, serverAuraConfig) {
 	}
 
 	// 7. Base 99 tier (Novice, 1st, 2nd, Baby, Rebirth, Super Novice)
-	if (level !== maxBaseLevel) {
+	if (!meetsTierLevel(level, null, ExternalSettings.getMaxLevel('BaseLevel'), legacyDefaultLv)) {
 		return null;
 	}
 
