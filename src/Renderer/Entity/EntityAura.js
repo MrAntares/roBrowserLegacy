@@ -123,9 +123,13 @@ export function resolveEntityAuraPair(entity, serverAuraConfig) {
 		if (level !== maxBaseLevel3rd) {
 			return null;
 		}
+		const [firstKey, firstFallback, secondKey, secondFallback] =
+			maxBaseLevel3rd === 150
+				? ['Default150LvAura', EffectConst.EF_LEVEL150, 'Default150LvAura_sub', EffectConst.EF_LEVEL150_SUB]
+				: ['Default185LvAura', EffectConst.EF_LEVEL185, 'Default185LvAura_sub', EffectConst.EF_LEVEL185_SUB];
 		return {
-			first: positiveOr(ExternalSettings.getMaxLevelAura('Default185LvAura'), EffectConst.EF_LEVEL185),
-			second: positiveOr(ExternalSettings.getMaxLevelAura('Default185LvAura_sub'), EffectConst.EF_LEVEL185_SUB)
+			first: positiveOr(ExternalSettings.getMaxLevelAura(firstKey), firstFallback),
+			second: positiveOr(ExternalSettings.getMaxLevelAura(secondKey), secondFallback)
 		};
 	}
 
