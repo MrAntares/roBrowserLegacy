@@ -1873,7 +1873,7 @@ class EffectManager {
 		if (!(AID == null)) {
 			const entity = EntityManager.get(AID);
 			if (entity) {
-				if (entity.objecttype === entity.constructor.TYPE_EFFECT) {
+				if (entity.objecttype === entity.constructor.TYPE_EFFECT && effectID == null) {
 					EntityManager.remove(AID); // Whole entity is an effect, just remove it
 				} else if (!(effectID == null)) {
 					entity.attachments.remove(effectID); // Only remove attached effect

@@ -178,15 +178,16 @@ export function toPowerOfTwo(num) {
 }
 
 /**
- * Load an image and push it to GPU, with optional error callback
+ * Load an image and push it to GPU, with optional error callback and decode options
  *
  * @param {object} gl context
  * @param {string|ArrayBuffer} url
  * @param {function} onload called with WebGLTexture on success
  * @param {function} [onerror] called when loading or GPU upload fails
+ * @param {object} [options] optional decode options forwarded to Texture.loadWithOptions
  */
-export function loadTexture(gl, url, onload, onerror) {
-	uploadTexture(gl, url, null, onload && (_texture => onload(_texture)), onerror);
+export function loadTexture(gl, url, onload, onerror, options) {
+	uploadTexture(gl, url, null, onload && (_texture => onload(_texture)), onerror, options);
 }
 
 /**
@@ -195,9 +196,10 @@ export function loadTexture(gl, url, onload, onerror) {
  * @param {boolean|null} alpha the client's 16-bit format to convert to, null to keep the pixels
  * @param {function} onload called with the WebGLTexture, the image's width and height
  * @param {function} [onerror]
+ * @param {object} [options]
  */
-function uploadTexture(gl, url, alpha, onload, onerror) {
-	Texture.load(url, function (success) {
+function uploadTexture(gl, url, alpha, onload, onerror, options) {
+	function onTextureLoaded(success) {
 		if (!success) {
 			if (typeof onerror === 'function') {
 				onerror();
@@ -218,16 +220,22 @@ function uploadTexture(gl, url, alpha, onload, onerror) {
 		}
 		try {
 			const enableMipmap = Configs.get('enableMipmap');
+			const potWidth = toPowerOfTwo(this.width);
+			const potHeight = toPowerOfTwo(this.height);
+			let source = this;
 
-			const canvas = document.createElement('canvas');
-			canvas.width = toPowerOfTwo(this.width);
-			canvas.height = toPowerOfTwo(this.height);
-			const ctx = canvas.getContext('2d');
-			ctx.drawImage(this, 0, 0, canvas.width, canvas.height);
+			if (!options || !options.preserveZeroAlphaRgb || potWidth !== this.width || potHeight !== this.height) {
+				const canvas = document.createElement('canvas');
+				canvas.width = potWidth;
+				canvas.height = potHeight;
+				const ctx = canvas.getContext('2d');
+				ctx.drawImage(this, 0, 0, canvas.width, canvas.height);
+				source = canvas;
+			}
 
 			const _texture = gl.createTexture();
 			gl.bindTexture(gl.TEXTURE_2D, _texture);
-			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -247,7 +255,13 @@ function uploadTexture(gl, url, alpha, onload, onerror) {
 				onerror();
 			}
 		}
-	});
+	}
+
+	if (options) {
+		Texture.loadWithOptions(url, options, onTextureLoaded);
+	} else {
+		Texture.load(url, onTextureLoaded);
+	}
 }
 
 /**

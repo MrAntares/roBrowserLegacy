@@ -114,7 +114,8 @@ class LevelAuraSubEffect {
 				this.texture = tex;
 				this.ready = true;
 			},
-			() => this._freed
+			() => this._freed,
+			{ preserveZeroAlphaRgb: true }
 		);
 	}
 

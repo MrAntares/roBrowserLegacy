@@ -37,6 +37,14 @@ const ALL_AURA_EFFECT_IDS = [
 	EffectConst.EF_LEVEL4TH_SUB
 ];
 
+function isAuraOwnerEntity(entity) {
+	if (!entity || !entity.constructor) {
+		return false;
+	}
+	const EntityCtor = entity.constructor;
+	return entity.objecttype === EntityCtor.TYPE_PC || entity.objecttype === EntityCtor.TYPE_HOM;
+}
+
 function positiveOr(value, fallback) {
 	return value > 0 ? value : fallback;
 }
@@ -149,8 +157,8 @@ export function resolveEntityAuraPair(entity, serverAuraConfig) {
 			return null;
 		}
 		return {
-			first: positiveOr(ExternalSettings.getMaxLevelAura('Default160LvAura'), EffectConst.EF_LEVEL160),
-			second: positiveOr(ExternalSettings.getMaxLevelAura('Default160LvAura_sub'), EffectConst.EF_LEVEL160_SUB)
+			first: positiveOr(ExternalSettings.getMaxLevelAura('UpperJobMaxLvAura'), EffectConst.EF_LEVEL185),
+			second: positiveOr(ExternalSettings.getMaxLevelAura('UpperJobMaxLvAura_sub'), EffectConst.EF_LEVEL185_SUB)
 		};
 	}
 
@@ -253,6 +261,7 @@ class Aura {
 		this.lastAuraState = 0;
 		this.activeEffects = [];
 		this._effectManager = null;
+		this._removing = false;
 	}
 
 	/**
@@ -262,6 +271,17 @@ class Aura {
 		if (!effectManager) {
 			return;
 		}
+
+		// Ineligible entities (monsters, NPCs, ground skill TYPE_EFFECT units, etc.)
+		// never carry level auras; avoid caching manager or calling remove on them
+		// unless stale tracked effects exist.
+		if (!isAuraOwnerEntity(this.entity)) {
+			if (this.isLoaded || this.activeEffects.length > 0) {
+				this.remove(effectManager);
+			}
+			return;
+		}
+
 		this._effectManager = effectManager;
 
 		// Never spawn onto detached or vanishing entities
@@ -326,12 +346,29 @@ class Aura {
 	 * Hide aura
 	 */
 	remove(effectManager) {
-		const manager = effectManager || this._effectManager;
-		if (manager && this.entity && this.entity.GID >= 0) {
-			const toRemove = this.activeEffects.length > 0 ? this.activeEffects : ALL_AURA_EFFECT_IDS;
-			manager.remove(null, this.entity.GID, toRemove);
+		if (this._removing) {
+			return;
 		}
-		this.free();
+		this._removing = true;
+		try {
+			const manager = effectManager || this._effectManager;
+			const entity = this.entity;
+			const toRemove =
+				this.activeEffects.length > 0
+					? this.activeEffects.slice()
+					: isAuraOwnerEntity(entity)
+						? ALL_AURA_EFFECT_IDS
+						: [];
+
+			// Clear local state before calling EffectManager so entity cleanup re-entry cannot recurse.
+			this.free();
+
+			if (manager && entity && entity.GID >= 0 && toRemove.length > 0) {
+				manager.remove(null, entity.GID, toRemove);
+			}
+		} finally {
+			this._removing = false;
+		}
 	}
 
 	/**

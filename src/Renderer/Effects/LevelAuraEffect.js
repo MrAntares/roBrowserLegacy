@@ -124,16 +124,25 @@ class LevelAuraEffect {
 		this.buffer = gl.createBuffer();
 		this.ready = true;
 
+		const texOptions = { preserveZeroAlphaRgb: true };
+
 		for (let i = 0; i < BUBBLE_FRAMES; i++) {
-			EffectTextureCache.getTexture(gl, bubbleTexturePath(i), tex => {
-				if (this._freed) {
-					return;
-				}
-				this.bubbleTextures[i] = tex;
-				if (!this._fallbackBubbleTex) {
-					this._fallbackBubbleTex = tex;
-				}
-			});
+			EffectTextureCache.getTexture(
+				gl,
+				bubbleTexturePath(i),
+				tex => {
+					if (this._freed) {
+						return;
+					}
+					this.bubbleTextures[i] = tex;
+					if (!this._fallbackBubbleTex) {
+						this._fallbackBubbleTex = tex;
+					}
+				},
+				undefined,
+				undefined,
+				texOptions
+			);
 		}
 
 		EffectTextureCache.getTextureWithFallback(
@@ -148,7 +157,8 @@ class LevelAuraEffect {
 			tex => {
 				this.shock2Texture = tex;
 			},
-			() => this._freed
+			() => this._freed,
+			texOptions
 		);
 
 		EffectTextureCache.getTextureWithFallback(
@@ -157,7 +167,8 @@ class LevelAuraEffect {
 			tex => {
 				this.shock3Texture = tex;
 			},
-			() => this._freed
+			() => this._freed,
+			texOptions
 		);
 	}
 
