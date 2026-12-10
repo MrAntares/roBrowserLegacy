@@ -82,6 +82,26 @@ const FogEffects = SongEffects.FogEffects;
 const GravityEffects = SongEffects.GravityEffects;
 const EvillandEffects = SongEffects.EvillandEffects;
 
+/**
+ * Build an entity-attached FUNC effect entry that spawns via `createEffect(Params)`
+ * only when `Params.Init.ownerEntity` is present.
+ *
+ * @param {Function} createEffect
+ * @return {object}
+ */
+function attachedOwnerEffect(createEffect) {
+	return {
+		type: 'FUNC',
+		attachedEntity: true,
+		func: function (Params) {
+			if (!Params.Init.ownerEntity) {
+				return;
+			}
+			this.add(createEffect(Params), Params);
+		}
+	};
+}
+
 export default {
 	/// Common parameters
 	///
@@ -8396,11 +8416,12 @@ export default {
 	],
 
 	362: [
-		{
-			//EF_LEVEL99_4	   Trancendant Level 99 Aura 1
-			//effect\\whitelight.tga
-			//Level99_3(1)
-		}
+		//EF_LEVEL99_4	   Trancendant Level 99 Aura 1
+		//effect\\whitelight.tga
+		//Level99_3(1)
+		attachedOwnerEffect(
+			Params => new Level99Bubble(Params.Init.ownerEntity.position, 'whitelight.tga', Params.Inst.startTick, 1)
+		)
 	],
 
 	363: [
@@ -9028,19 +9049,22 @@ export default {
 	//396: [{}],	//EF_PINKBODY	   Marionette Control (Visual Effect)
 
 	397: [
-		{
-			//EF_LEVEL99_5	   Trancended 99 Aura (Middle)
-			//effect\\ring_blue.tga
-			//Level99
-		}
+		//EF_LEVEL99_5	   Trancended 99 Aura (Middle)
+		//effect\\ring_blue.tga
+		//Level99
+		attachedOwnerEffect(
+			Params => new SwirlingAura(Params.Init.ownerEntity.position, 'ring_blue.tga', Params.Inst.startTick)
+		)
 	],
 
 	398: [
-		{
-			//EF_LEVEL99_6	   Trancended 99 Aura (Bottom)
-			//effect\\pikapika2.bmp
-			//Level99_2
-		}
+		//EF_LEVEL99_6	   Trancended 99 Aura (Bottom)
+		//effect\\pikapika2.bmp
+		//Level99_2
+		attachedOwnerEffect(
+			Params =>
+				new GroundAura(Params.Init.ownerEntity.position, 100, 15.0, 'pikapika2.bmp', Params.Inst.startTick)
+		)
 	],
 	399: [
 		{
