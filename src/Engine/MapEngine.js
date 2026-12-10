@@ -676,8 +676,8 @@ function onMapChange(pkt) {
 				: Session.CartNum || Session.Entity.CartNum || 1;
 			Session.Entity.setCart(true, realCartNum);
 		}
-		// free and load aura so it loads in new map
-		Session.Entity.aura.free();
+		// remove stale aura state and load aura in new map
+		Session.Entity.aura.remove(EffectManager);
 		Session.Entity.aura.load(EffectManager);
 
 		// Spawn all signboards for the current map

@@ -14,6 +14,8 @@ import Camera from 'Renderer/Camera.js';
 import SwirlingAura from 'Renderer/Effects/SwirlingAura.js';
 import GroundAura from 'Renderer/Effects/GroundAura.js';
 import Level99Bubble from 'Renderer/Effects/Level99Bubble.js';
+import LevelAuraEffect from 'Renderer/Effects/LevelAuraEffect.js';
+import LevelAuraSubEffect from 'Renderer/Effects/LevelAuraSubEffect.js';
 
 import SongEffects from 'Renderer/Effects/Songs.js';
 import SoundManager from 'Audio/SoundManager.js';
@@ -4404,17 +4406,29 @@ export default {
 	],
 
 	200: [
-		// EF_LEVEL99 - Normal level 99 Aura (Rising Cone / Swirling Band)
-		// Math model from original game:
-		// - Ring radius ≈ 3.9, tilt 55°, vertical amplitude 15, 315° sweep
-		// - height_k(t) = H·sin(90+9(k−10))·sin(ωt), ω=1°/frame
-		// - Spin adds (ec+3)°/frame
+		// EF_LEVEL99 - Normal level 99 Aura (Rising Cone / Swirling Band + Ground Ring)
 		{
 			type: 'FUNC',
 			attachedEntity: true,
 			func: function (Params) {
+				if (!Params.Init.ownerEntity) {
+					return;
+				}
 				this.add(
 					new SwirlingAura(Params.Init.ownerEntity.position, 'ring_blue.tga', Params.Inst.startTick),
+					Params
+				);
+			}
+		},
+		{
+			type: 'FUNC',
+			attachedEntity: true,
+			func: function (Params) {
+				if (!Params.Init.ownerEntity) {
+					return;
+				}
+				this.add(
+					new GroundAura(Params.Init.ownerEntity.position, 100, 15.0, 'pikapika2.bmp', Params.Inst.startTick),
 					Params
 				);
 			}
@@ -4428,6 +4442,9 @@ export default {
 			type: 'FUNC',
 			attachedEntity: true,
 			func: function (Params) {
+				if (!Params.Init.ownerEntity) {
+					return;
+				}
 				this.add(
 					new GroundAura(
 						Params.Init.ownerEntity.position,
@@ -4448,6 +4465,9 @@ export default {
 			type: 'FUNC',
 			attachedEntity: true,
 			func: function (Params) {
+				if (!Params.Init.ownerEntity) {
+					return;
+				}
 				// Default to blue variant (flag1 = 1) unless overridden
 				let flag1 = 1;
 
@@ -16072,6 +16092,74 @@ export default {
 		}
 	],
 
+	976: [
+		{
+			// EF_LEVEL99_ORB1 - Blue falling aura orbs (CLevel99Orb1Effect)
+			type: 'FUNC',
+			attachedEntity: true,
+			func: function (Params) {
+				if (!Params.Init.ownerEntity) {
+					return;
+				}
+				this.add(
+					new Level99Bubble(Params.Init.ownerEntity.position, 'whitelight.tga', Params.Inst.startTick, 1),
+					Params
+				);
+			}
+		}
+	],
+
+	977: [
+		{
+			// EF_LEVEL99_ORB2 - Baby falling aura rings (CLevel99Orb2Effect)
+			type: 'FUNC',
+			attachedEntity: true,
+			func: function (Params) {
+				if (!Params.Init.ownerEntity) {
+					return;
+				}
+				this.add(
+					new Level99Bubble(
+						Params.Init.ownerEntity.position,
+						'freezing_circle.bmp',
+						Params.Inst.startTick,
+						0,
+						{ baseRadius: 1.0, passCount: 2 }
+					),
+					Params
+				);
+			}
+		}
+	],
+
+	978: [
+		{
+			// EF_LEVEL150 - Level 150 primary aura (blue bubble rings + shocks)
+			type: 'FUNC',
+			attachedEntity: true,
+			func: function (Params) {
+				if (!Params.Init.ownerEntity) {
+					return;
+				}
+				this.add(new LevelAuraEffect(Params.Init.ownerEntity.position, Params.Inst.startTick, 978), Params);
+			}
+		}
+	],
+
+	979: [
+		{
+			// EF_LEVEL150_SUB - Level 150 secondary aura (blue pulse flares)
+			type: 'FUNC',
+			attachedEntity: true,
+			func: function (Params) {
+				if (!Params.Init.ownerEntity) {
+					return;
+				}
+				this.add(new LevelAuraSubEffect(Params.Init.ownerEntity.position, Params.Inst.startTick, 979), Params);
+			}
+		}
+	],
+
 	986: [
 		{
 			//EF_ROTATE_LINE_GRAY	   Gray ribbons spiralling around the caster (Huuma / Kunai cast)
@@ -16167,6 +16255,34 @@ export default {
 			type: 'STR',
 			file: 'dust',
 			attachedEntity: true
+		}
+	],
+
+	1022: [
+		{
+			// EF_LEVEL160 - Level 160 primary aura (yellow bubble rings + shocks)
+			type: 'FUNC',
+			attachedEntity: true,
+			func: function (Params) {
+				if (!Params.Init.ownerEntity) {
+					return;
+				}
+				this.add(new LevelAuraEffect(Params.Init.ownerEntity.position, Params.Inst.startTick, 1022), Params);
+			}
+		}
+	],
+
+	1023: [
+		{
+			// EF_LEVEL160_SUB - Level 160 secondary aura (yellow pulse flares)
+			type: 'FUNC',
+			attachedEntity: true,
+			func: function (Params) {
+				if (!Params.Init.ownerEntity) {
+					return;
+				}
+				this.add(new LevelAuraSubEffect(Params.Init.ownerEntity.position, Params.Inst.startTick, 1023), Params);
+			}
 		}
 	],
 
@@ -17452,6 +17568,34 @@ export default {
 		}
 	],
 
+	1226: [
+		{
+			// EF_LEVEL185 - Level 185/200 primary aura (red-pink bubble rings + shocks)
+			type: 'FUNC',
+			attachedEntity: true,
+			func: function (Params) {
+				if (!Params.Init.ownerEntity) {
+					return;
+				}
+				this.add(new LevelAuraEffect(Params.Init.ownerEntity.position, Params.Inst.startTick, 1226), Params);
+			}
+		}
+	],
+
+	1227: [
+		{
+			// EF_LEVEL185_SUB - Level 185/200 secondary aura (red-pink pulse flares)
+			type: 'FUNC',
+			attachedEntity: true,
+			func: function (Params) {
+				if (!Params.Init.ownerEntity) {
+					return;
+				}
+				this.add(new LevelAuraSubEffect(Params.Init.ownerEntity.position, Params.Inst.startTick, 1227), Params);
+			}
+		}
+	],
+
 	1240: [
 		{
 			//EF_DIGITAL_SPACE - Hat effect example (SPR)
@@ -17768,6 +17912,34 @@ export default {
 			renderBeforeEntities: true,
 			castLoop: true,
 			attachedEntity: true
+		}
+	],
+
+	2275: [
+		{
+			// EF_LEVEL4TH - 4th job / Homunculus max-level primary aura (gold bubble rings + shocks)
+			type: 'FUNC',
+			attachedEntity: true,
+			func: function (Params) {
+				if (!Params.Init.ownerEntity) {
+					return;
+				}
+				this.add(new LevelAuraEffect(Params.Init.ownerEntity.position, Params.Inst.startTick, 2275), Params);
+			}
+		}
+	],
+
+	2276: [
+		{
+			// EF_LEVEL4TH_SUB - 4th job / Homunculus max-level secondary aura (gold pulse flares)
+			type: 'FUNC',
+			attachedEntity: true,
+			func: function (Params) {
+				if (!Params.Init.ownerEntity) {
+					return;
+				}
+				this.add(new LevelAuraSubEffect(Params.Init.ownerEntity.position, Params.Inst.startTick, 2276), Params);
+			}
 		}
 	],
 

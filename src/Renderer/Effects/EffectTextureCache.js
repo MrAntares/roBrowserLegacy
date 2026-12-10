@@ -34,7 +34,7 @@ class EffectTextureCache {
 	 * @param {function} onload Called with the WebGLTexture once ready
 	 * @param {string} [cacheKey] Optional key override (e.g. for distinct wrap modes)
 	 */
-	static getTexture(gl, path, onload, cacheKey) {
+	static getTexture(gl, path, onload, cacheKey, onError) {
 		if (!gl || (gl.isContextLost && gl.isContextLost())) {
 			return;
 		}
@@ -46,9 +46,14 @@ class EffectTextureCache {
 			entry = { texture: null, waiting: [] };
 			cache.set(key, entry);
 			const failEntry = () => {
-				entry.waiting.length = 0;
+				const waiting = entry.waiting.splice(0);
 				if (cache.get(key) === entry) {
 					cache.delete(key);
+				}
+				for (let i = 0; i < waiting.length; ++i) {
+					if (waiting[i].onError) {
+						waiting[i].onError();
+					}
 				}
 			};
 			const uploadTexture = WebGL.loadTexture || WebGL.texture;
@@ -70,7 +75,7 @@ class EffectTextureCache {
 							entry.texture = texture;
 							const waiting = entry.waiting.splice(0);
 							for (let i = 0; i < waiting.length; ++i) {
-								waiting[i](texture);
+								waiting[i].onload(texture);
 							}
 						},
 						failEntry
@@ -83,8 +88,39 @@ class EffectTextureCache {
 		if (entry.texture) {
 			onload(entry.texture);
 		} else {
-			entry.waiting.push(onload);
+			entry.waiting.push({ onload, onError });
 		}
+	}
+
+	/**
+	 * Try loading the first available texture from an ordered list of VFS paths.
+	 *
+	 * @param {WebGLRenderingContext} gl
+	 * @param {string[]} paths Ordered candidate paths
+	 * @param {function} onload Called with the first loaded WebGLTexture
+	 * @param {function} [isCancelled] Optional predicate checked before trying the next candidate
+	 */
+	static getTextureWithFallback(gl, paths, onload, isCancelled) {
+		if (!Array.isArray(paths) || paths.length === 0) {
+			return;
+		}
+		function tryPath(index) {
+			if (index >= paths.length || (isCancelled && isCancelled())) {
+				return;
+			}
+			EffectTextureCache.getTexture(
+				gl,
+				paths[index],
+				tex => {
+					if (!isCancelled || !isCancelled()) {
+						onload(tex);
+					}
+				},
+				undefined,
+				() => tryPath(index + 1)
+			);
+		}
+		tryPath(0);
 	}
 
 	/**

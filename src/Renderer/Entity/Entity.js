@@ -450,7 +450,7 @@ class Entity {
 		this.room.clean();
 		this.attachments.remove('lockon');
 		this.animations.free();
-		this.aura.free();
+		this.aura.remove();
 		this.dropEffect.free();
 
 		// Remove

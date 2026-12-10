@@ -35,6 +35,7 @@ import Ez2streffect from 'DB/Effects/Ez2EffectData.js';
 import { loadHatEffectInfo } from 'DB/Effects/HatEffectLoader.js';
 import { mergeMapSkyData, resetMapSkyData } from 'DB/Effects/WeatherEffect.js';
 import PrivateAirship from 'DB/Map/PrivateAirship.js';
+import ExternalSettings, { loadExternalSettings } from 'DB/System/ExternalSettings.js';
 import { loadStateIconInfo } from 'DB/Status/StatusInfoLoader.js';
 import { createTableLoaders } from 'DB/Loaders/TableLoader.js';
 import loadFontFromClient from 'DB/Loaders/ClientFont.js';
@@ -122,6 +123,7 @@ export function createDBServices(DB) {
 			itemDatabase.resetItemData();
 			resetSystemData();
 			resetMapSkyData();
+			ExternalSettings.reset();
 		},
 		setMapAlias,
 		MemoryManager,
@@ -140,6 +142,8 @@ export function createDBServices(DB) {
 		PACKET,
 		PACKETVER,
 		PrivateAirship,
+		ExternalSettings,
+		loadExternalSettings,
 		mergeRandomOptions,
 		ReputeGroup,
 		ReputeInfo,

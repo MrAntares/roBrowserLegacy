@@ -10,9 +10,9 @@
 import _vertexShader from './GroundAura.vs?raw';
 import _fragmentShader from './GroundAura.fs?raw';
 import WebGL from 'Utils/WebGL.js';
-import Client from 'Core/Client.js';
 import Altitude from 'Renderer/Map/Altitude.js';
 import SpriteRenderer from 'Renderer/SpriteRenderer.js';
+import EffectTextureCache from 'Renderer/Effects/EffectTextureCache.js';
 
 /**
  * @var {WebGLProgram}
@@ -118,11 +118,13 @@ class GroundAura {
 	 * Initialize instance
 	 */
 	init(gl) {
-		Client.loadFile(`data/texture/effect/${this.textureName}`, buffer => {
-			WebGL.texture(gl, buffer, texture => {
-				this.texture = texture;
-				this.ready = true;
-			});
+		this._freed = false;
+		EffectTextureCache.getTexture(gl, `data/texture/effect/${this.textureName}`, texture => {
+			if (this._freed) {
+				return;
+			}
+			this.texture = texture;
+			this.ready = true;
 		});
 	}
 
@@ -130,10 +132,15 @@ class GroundAura {
 	 * Free instance resources
 	 */
 	free(gl) {
+		this._freed = true;
 		this.ready = false;
+		this.texture = null;
 	}
 
 	render(gl, tick) {
+		if (!this.ready || !this.texture) {
+			return;
+		}
 		const uniform = _program.uniform;
 
 		gl.bindTexture(gl.TEXTURE_2D, this.texture);

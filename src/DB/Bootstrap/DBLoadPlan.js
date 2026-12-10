@@ -26,6 +26,8 @@ export function createDBLoadPlan(DB, context) {
 		PACKET,
 		PACKETVER,
 		PrivateAirship,
+		ExternalSettings,
+		loadExternalSettings,
 		mergeRandomOptions,
 		ReputeGroup,
 		ReputeInfo,
@@ -413,6 +415,10 @@ export function createDBLoadPlan(DB, context) {
 
 		// WoldMap
 		loadWorldMapInfo(DB.LUA_PATH + 'worldviewdata/', onLoad());
+		// ExternalSettings (max level & aura tables from service_korea/externalsettings_kr.lub)
+		ExternalSettings.reset();
+		loadExternalSettings(DB.LUA_PATH + 'service_korea/externalsettings_kr.lub', null, onLoad());
+
 		// Private Airship: where a flight may start and land, and what pays for it.
 		// Cleared first, so a server without the file never keeps the last one's.
 		PrivateAirship.reset();

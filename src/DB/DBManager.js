@@ -21,6 +21,7 @@ import { getHatResource } from 'DB/Effects/HatEffectLoader.js';
 
 import { createItemLink, parseItemLink, getItemNameFromLink } from 'DB/Items/ItemLink.js';
 import { formatUnixDate, formatMsgToHtml } from 'DB/System/Formatting.js';
+import ExternalSettings from 'DB/System/ExternalSettings.js';
 
 // Sex-specific asset path components.
 
@@ -109,6 +110,26 @@ class DB {
 
 	static isDoram(jobid) {
 		return JobClassification.isDoram.call(this, jobid);
+	}
+
+	static isThirdJob(jobid) {
+		return JobClassification.isThirdJob.call(this, jobid);
+	}
+
+	static isFourthJob(jobid) {
+		return JobClassification.isFourthJob.call(this, jobid);
+	}
+
+	static isSuperNovice2(jobid) {
+		return JobClassification.isSuperNovice2.call(this, jobid);
+	}
+
+	static isExpandedUpperJob(jobid) {
+		return JobClassification.isExpandedUpperJob.call(this, jobid);
+	}
+
+	static isHomunculusS(jobid) {
+		return JobClassification.isHomunculusS.call(this, jobid);
 	}
 
 	/**
@@ -1222,6 +1243,15 @@ class DB {
 	 */
 	static getCashShopBannerTable() {
 		return systemDatabase.SystemDatabase.getCashShopBannerTable(...arguments);
+	}
+
+	/**
+	 * Get loaded ExternalSettings accessor (MaxLevelTable, Level99AuraTable, MaxLevelAuraTable).
+	 *
+	 * @returns {typeof ExternalSettings}
+	 */
+	static getExternalSettings() {
+		return ExternalSettings;
 	}
 }
 

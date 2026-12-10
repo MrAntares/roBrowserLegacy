@@ -48,6 +48,7 @@ import Navigation from 'UI/Components/Navigation/Navigation.js';
 import RankingTypes from 'DB/Jobs/RankingTypes.js';
 
 let aliases = {};
+let _savedAuraMode = 1;
 
 const CommandStore = {
 	sound: {
@@ -82,6 +83,10 @@ const CommandStore = {
 			this.addText(DB.getMessage(23 + MapPreferences.effect), this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
 			MapPreferences.effect = !MapPreferences.effect;
 			MapPreferences.save();
+
+			EntityManager.forEach(function (entity) {
+				entity.aura.load(EffectManager);
+			});
 			return;
 		}
 	},
@@ -133,17 +138,22 @@ const CommandStore = {
 		}
 	},
 	aura2: {
-		description: 'Disables the aura effect for level 99 and 175 characters',
+		description: 'Disables the aura effect for level 99 and max-level characters',
 		callback: function () {
 			this.addText(
 				DB.getMessage(
-					2994 + MapPreferences.aura,
+					2994 + (MapPreferences.aura ? 1 : 0),
 					MapPreferences.aura ? 'Aura effect is OFF' : 'Aura effect is ON' // default text if not in DB msgstringtable
 				),
 				this.TYPE.INFO,
 				this.FILTER.PUBLIC_LOG
 			);
-			MapPreferences.aura = MapPreferences.aura ? 0 : 1;
+			if (MapPreferences.aura) {
+				_savedAuraMode = MapPreferences.aura;
+				MapPreferences.aura = 0;
+			} else {
+				MapPreferences.aura = _savedAuraMode || 1;
+			}
 			MapPreferences.save();
 
 			EntityManager.forEach(function (entity) {

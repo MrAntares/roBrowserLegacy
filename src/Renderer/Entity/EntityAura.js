@@ -1,122 +1,348 @@
 /**
  * Renderer/Entity/EntityAura.js
  *
- * Helper to manage entity's aura
+ * Manages entity level aura effects based on official kRO ExternalSettings
+ * (MaxLevelTable, Level99AuraTable, MaxLevelAuraTable) and CGameActor::UpdateMaxLevelAura.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  *
  * @author Gulfaraz Rahman
- *
- * @typedef {Object} TMapPreferencesAura
- * @prop {number} aura - 0: no aura, 1: only aura, 2: aura and aura2
- *
- * @typedef {Object} TAuraSettings - default settings for aura (can be overridden by server config)
- * @prop {number} defaultLv - default aura level
- * @prop {number} babyLv - Baby class aura level
- * @prop {number} secondLv - Second class aura level
- * @prop {number} thirdLv - Third class aura level
- * @prop {number} homunLv - Homun class aura level
- * @prop {number} bossLv - Boss class aura level
  */
 
 import EffectConst from 'DB/Effects/EffectConst.js';
-import /** @type {TMapPreferencesAura} */ MapPreferences from 'Preferences/Map.js';
+import ExternalSettings from 'DB/System/ExternalSettings.js';
+import * as JobClassification from 'DB/Jobs/JobClassification.js';
+import JobId from 'DB/Jobs/JobConst.js';
+import MapPreferences from 'Preferences/Map.js';
 import Configs from 'Core/Configs.js';
+import EntityManager from 'Renderer/EntityManager.js';
 
-/** @type {TAuraSettings} */
-const _auraSettings = {
-	defaultLv: 99
-	// babyLv: 99, // TODO implement other aura levels
-	// secondLv: 99,
-	// thirdLv: 175,
-	// homunLv: 99,
-	// bossLv: 99,
-};
+const ALL_AURA_EFFECT_IDS = [
+	EffectConst.EF_LEVEL99,
+	EffectConst.EF_LEVEL99_2,
+	EffectConst.EF_LEVEL99_3,
+	EffectConst.EF_LEVEL99_4,
+	EffectConst.EF_LEVEL99_5,
+	EffectConst.EF_LEVEL99_6,
+	EffectConst.EF_LEVEL99_150,
+	EffectConst.EF_LEVEL99_ORB1,
+	EffectConst.EF_LEVEL99_ORB2,
+	EffectConst.EF_LEVEL150,
+	EffectConst.EF_LEVEL150_SUB,
+	EffectConst.EF_LEVEL160,
+	EffectConst.EF_LEVEL160_SUB,
+	EffectConst.EF_LEVEL185,
+	EffectConst.EF_LEVEL185_SUB,
+	EffectConst.EF_LEVEL4TH,
+	EffectConst.EF_LEVEL4TH_SUB
+];
 
-const normalEffects = [EffectConst.EF_LEVEL99, EffectConst.EF_LEVEL99_2, EffectConst.EF_LEVEL99_3];
+function positiveOr(value, fallback) {
+	return value > 0 ? value : fallback;
+}
 
-const simpleEffects = [EffectConst.EF_LEVEL99_3];
+function isSuperNovice1(job) {
+	return (
+		job === JobId.SUPERNOVICE ||
+		job === JobId.SUPERNOVICE_B ||
+		job === JobId.PORING_SNOVICE ||
+		job === JobId.PORING_SNOVICE_B
+	);
+}
+
+function arraysEqual(a, b) {
+	if (a.length !== b.length) {
+		return false;
+	}
+	for (let i = 0; i < a.length; i++) {
+		if (a[i] !== b[i]) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/**
+ * Resolve the official (first, second) level aura effect IDs for an entity,
+ * matching CGameActor::UpdateMaxLevelAura and GameObject.cpp (AM_MAKE_LEVEL*).
+ *
+ * @param {object} entity
+ * @param {object} [serverAuraConfig]
+ * @return {{ first: number, second: number } | null}
+ */
+export function resolveEntityAuraPair(entity, serverAuraConfig) {
+	if (!entity) {
+		return null;
+	}
+
+	const EntityCtor = entity.constructor;
+	const isPC = entity.objecttype === EntityCtor.TYPE_PC;
+	const isHomun = entity.objecttype === EntityCtor.TYPE_HOM;
+	if (!isPC && !isHomun) {
+		return null;
+	}
+
+	// Official client suppresses aura while monster-transformed
+	if (entity._monster_transform || entity._active_monster_transform) {
+		return null;
+	}
+
+	const job = entity._job;
+	const level = entity.clevel | 0;
+	const serverCfg = serverAuraConfig || {};
+
+	const maxBaseLevel =
+		typeof serverCfg.defaultLv === 'number' ? serverCfg.defaultLv : ExternalSettings.getMaxLevel('BaseLevel');
+	const maxBaseLevel3rd =
+		typeof serverCfg.thirdLv === 'number' ? serverCfg.thirdLv : ExternalSettings.getMaxLevel('BaseLevel3rd');
+	const maxBaseLevel4th =
+		typeof serverCfg.fourthLv === 'number' ? serverCfg.fourthLv : ExternalSettings.getMaxLevel('BaseLevel4th');
+	const maxBaseLevelExtend2 =
+		typeof serverCfg.extend2Lv === 'number'
+			? serverCfg.extend2Lv
+			: ExternalSettings.getMaxLevel('BaseLevelExtend2');
+	const maxBaseLevelUpperJob =
+		typeof serverCfg.upperJobLv === 'number'
+			? serverCfg.upperJobLv
+			: ExternalSettings.getMaxLevel('BaseLevelUpperJob');
+	const maxBaseLevelHomun =
+		typeof serverCfg.homunLv === 'number' ? serverCfg.homunLv : ExternalSettings.getMaxLevel('BaseLevelHomun');
+	const maxBaseLevelDoram =
+		typeof serverCfg.doramLv === 'number' ? serverCfg.doramLv : ExternalSettings.getMaxLevel('BaseLevelDoram');
+
+	// 1. 3rd jobs (IsTreeGroupTwo)
+	if (JobClassification.isThirdJob(job)) {
+		if (level !== maxBaseLevel3rd) {
+			return null;
+		}
+		return {
+			first: positiveOr(ExternalSettings.getMaxLevelAura('Default185LvAura'), EffectConst.EF_LEVEL185),
+			second: positiveOr(ExternalSettings.getMaxLevelAura('Default185LvAura_sub'), EffectConst.EF_LEVEL185_SUB)
+		};
+	}
+
+	// 2. 4th jobs & 4th expanded/Doram (IsTreeGroupThree)
+	if (JobClassification.isFourthJob(job)) {
+		if (level !== maxBaseLevel4th) {
+			return null;
+		}
+		return {
+			first: positiveOr(ExternalSettings.getMaxLevelAura('MaxLevelEffect4th'), EffectConst.EF_LEVEL4TH),
+			second: positiveOr(ExternalSettings.getMaxLevelAura('MaxLevelEffect4th_sub'), EffectConst.EF_LEVEL4TH_SUB)
+		};
+	}
+
+	// 3. Super Novice Expanded (IsSuperNovice2Job)
+	if (JobClassification.isSuperNovice2(job)) {
+		if (level !== maxBaseLevelExtend2) {
+			return null;
+		}
+		return {
+			first: positiveOr(ExternalSettings.getMaxLevelAura('Default160LvAura'), EffectConst.EF_LEVEL160),
+			second: positiveOr(ExternalSettings.getMaxLevelAura('Default160LvAura_sub'), EffectConst.EF_LEVEL160_SUB)
+		};
+	}
+
+	// 4. Expanded upper jobs (IsExpandedJob)
+	if (JobClassification.isExpandedUpperJob(job)) {
+		if (level !== maxBaseLevelUpperJob) {
+			return null;
+		}
+		return {
+			first: positiveOr(ExternalSettings.getMaxLevelAura('Default160LvAura'), EffectConst.EF_LEVEL160),
+			second: positiveOr(ExternalSettings.getMaxLevelAura('Default160LvAura_sub'), EffectConst.EF_LEVEL160_SUB)
+		};
+	}
+
+	// 5. Homunculus (IsMercenaryJob in official client)
+	if (isHomun || JobClassification.isHomunculus(job)) {
+		if (level === maxBaseLevelHomun) {
+			return {
+				first: positiveOr(ExternalSettings.getMaxLevelAura('HomunMaxLvAura'), EffectConst.EF_LEVEL150),
+				second: positiveOr(ExternalSettings.getMaxLevelAura('HomunMaxLvAura_sub'), EffectConst.EF_LEVEL150_SUB)
+			};
+		}
+		if (level === maxBaseLevel && !JobClassification.isHomunculusS(job)) {
+			let first = positiveOr(ExternalSettings.getLevel99Aura('Default99LvAura'), EffectConst.EF_LEVEL99);
+			let second = positiveOr(
+				ExternalSettings.getLevel99Aura('Default99LvAura_sub'),
+				EffectConst.EF_LEVEL99_ORB1
+			);
+			const homunFirst = ExternalSettings.getLevel99Aura('Homun99LvAura');
+			const homunSecond = ExternalSettings.getLevel99Aura('Homun99LvAura_sub');
+			if (homunFirst > 0) {
+				first = homunFirst;
+			}
+			if (homunSecond > 0) {
+				second = homunSecond;
+			}
+			return { first, second };
+		}
+		return null;
+	}
+
+	// 6. Doram (IsDoramJob)
+	if (JobClassification.isDoram(job)) {
+		if (level !== maxBaseLevelDoram) {
+			return null;
+		}
+		return {
+			first: positiveOr(ExternalSettings.getMaxLevelAura('Default160LvAura'), EffectConst.EF_LEVEL160),
+			second: positiveOr(ExternalSettings.getMaxLevelAura('Default160LvAura_sub'), EffectConst.EF_LEVEL160_SUB)
+		};
+	}
+
+	// 7. Base 99 tier (Novice, 1st, 2nd, Baby, Rebirth, Super Novice)
+	if (level !== maxBaseLevel) {
+		return null;
+	}
+
+	let first = positiveOr(ExternalSettings.getLevel99Aura('Default99LvAura'), EffectConst.EF_LEVEL99);
+	let second = positiveOr(ExternalSettings.getLevel99Aura('Default99LvAura_sub'), EffectConst.EF_LEVEL99_ORB1);
+
+	if (JobClassification.isBaby(job)) {
+		const babyFirst = ExternalSettings.getLevel99Aura('Baby99LvAura');
+		const babySecond = ExternalSettings.getLevel99Aura('Baby99LvAura_sub');
+		if (babyFirst > 0) {
+			first = babyFirst;
+		}
+		if (babySecond > 0) {
+			second = babySecond;
+		}
+	} else if (job > 4000 || isSuperNovice1(job)) {
+		const secondHighFirst = ExternalSettings.getLevel99Aura('SecondHigh99LvAura');
+		const secondHighSecond = ExternalSettings.getLevel99Aura('SecondHigh99LvAura_sub');
+		if (secondHighFirst > 0) {
+			first = secondHighFirst;
+		}
+		if (secondHighSecond > 0) {
+			second = secondHighSecond;
+		}
+	}
+
+	return { first, second };
+}
+
+/**
+ * Resolve desired active effect IDs for an entity given aura preference level.
+ *
+ * @param {object} entity
+ * @param {number} auraMode 0 = off, 1 = simplified, 2 = full
+ * @param {object} [serverAuraConfig]
+ * @return {number[]}
+ */
+export function resolveDesiredAuraEffects(entity, auraMode, serverAuraConfig) {
+	if (!(auraMode > 0)) {
+		return [];
+	}
+	const pair = resolveEntityAuraPair(entity, serverAuraConfig);
+	if (!pair) {
+		return [];
+	}
+	const raw = auraMode >= 2 ? [pair.first, pair.second] : [pair.second];
+	return raw.filter(id => id > 0);
+}
 
 /**
  * Aura class — handles level 99/max level character aura visual effects
- *
- * @class Aura
- * @property {boolean} isLoaded Whether aura effect is currently loaded
- * @property {Entity} entity Attached entity reference
- * @property {number} lastAuraState Saved preference state to track /aura toggle changes
  */
 class Aura {
 	constructor(entity) {
-		this.isLoaded = false; // to avoid duplicate aura effects
-		this.entity = entity; // reference to attached entity
-		this.lastAuraState = 0; // save last aura state to track changes on aura/aura2 command
+		this.isLoaded = false;
+		this.entity = entity;
+		this.lastAuraState = 0;
+		this.activeEffects = [];
+		this._effectManager = null;
 	}
 
 	/**
-	 * Show aura
+	 * Show or update aura for the attached entity.
 	 */
 	load(effectManager) {
-		const server = Configs.getServer(); // find aura from servers config
+		if (!effectManager) {
+			return;
+		}
+		this._effectManager = effectManager;
 
-		/** @type {TAuraSettings} - merge server aura config with default settings */
-		const settings =
-			server != null ? Object.assign({}, _auraSettings, server.aura) : Object.assign({}, _auraSettings);
+		// Never spawn onto detached or vanishing entities
+		const gid = this.entity.GID;
+		const liveEntity = EntityManager.get(gid);
+		const isDeadPc =
+			this.entity.objecttype === this.entity.constructor.TYPE_PC &&
+			this.entity.action === this.entity.ACTION.DIE &&
+			this.entity.remove_tick === 0;
+		if (gid < 0 || this.entity.remove_tick > 0 || (liveEntity ? liveEntity !== this.entity : !isDeadPc)) {
+			this.remove(effectManager);
+			return;
+		}
 
-		// check if qualifies for aura and /aura2 preference
-		if (MapPreferences.aura > 0 && this.entity.clevel >= settings.defaultLv) {
-			// check if entity is visible
-			if (this.entity.isVisible()) {
-				// check if aura state has changed
-				if (this.lastAuraState !== MapPreferences.aura && this.isLoaded) {
-					this.remove(effectManager);
-				}
-				if (!this.isLoaded) {
-					// aura is already loaded
-					// select effects based on /aura preference
-					const effects = MapPreferences.aura < 2 ? simpleEffects : normalEffects;
-					// add aura effects
-					for (let effectIndex = 0; effectIndex < effects.length; effectIndex++) {
-						effectManager.spam({
-							ownerAID: this.entity.GID,
-							position: this.entity.position,
-							effectId: effects[effectIndex]
-						});
-					}
-					// set flag to avoid duplicate aura effects
-					this.isLoaded = true;
-					// save current aura state
-					this.lastAuraState = MapPreferences.aura;
-				}
-			} else {
-				// remove aura if entity is invisible
+		// Respect /effect toggle and visibility state (hide/cloak/camouflage/shadowform)
+		if (!MapPreferences.effect || MapPreferences.aura <= 0 || !this.entity.isVisible()) {
+			this.remove(effectManager);
+			this.lastAuraState = MapPreferences.aura;
+			return;
+		}
+
+		const server = Configs.getServer();
+		const desired = resolveDesiredAuraEffects(this.entity, MapPreferences.aura, server ? server.aura : null);
+
+		if (desired.length === 0) {
+			if (this.isLoaded || this.activeEffects.length > 0) {
 				this.remove(effectManager);
 			}
-		} else if (this.isLoaded) {
-			// remove aura if entity does not qualify
-			this.remove(effectManager);
-			// save current aura state
 			this.lastAuraState = MapPreferences.aura;
+			return;
 		}
+
+		// Check if already synced AND still present in EffectManager
+		const stillPresent =
+			this.isLoaded &&
+			this.lastAuraState === MapPreferences.aura &&
+			arraysEqual(this.activeEffects, desired) &&
+			(typeof effectManager.has !== 'function' || desired.every(id => effectManager.has(gid, id)));
+
+		if (stillPresent) {
+			return;
+		}
+
+		// Remove previous aura effects before spawning the updated set
+		this.remove(effectManager);
+
+		for (let i = 0; i < desired.length; i++) {
+			effectManager.spam({
+				ownerAID: gid,
+				ownerEntity: this.entity,
+				position: this.entity.position,
+				effectId: desired[i]
+			});
+		}
+
+		this.activeEffects = desired.slice();
+		this.isLoaded = true;
+		this.lastAuraState = MapPreferences.aura;
 	}
 
 	/**
 	 * Hide aura
 	 */
 	remove(effectManager) {
-		// remove aura effects
-		effectManager.remove(null, this.entity.GID, normalEffects);
-		// free aura - needs to be separate to avoid circular dependency
+		const manager = effectManager || this._effectManager;
+		if (manager && this.entity && this.entity.GID >= 0) {
+			const toRemove = this.activeEffects.length > 0 ? this.activeEffects : ALL_AURA_EFFECT_IDS;
+			manager.remove(null, this.entity.GID, toRemove);
+		}
 		this.free();
 	}
 
 	/**
-	 * Hide aura
+	 * Reset local aura state
 	 */
 	free() {
-		// reset flag to allow aura to be loaded
+		this.activeEffects.length = 0;
 		this.isLoaded = false;
 	}
 }
+
 /**
  * Export
  */
