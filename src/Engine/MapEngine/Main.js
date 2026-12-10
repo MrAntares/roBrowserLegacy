@@ -30,6 +30,7 @@ import Equipment from 'UI/Components/Equipment/Equipment.js';
 import ChangeCart from 'UI/Components/ChangeCart/ChangeCart.js';
 import PartyUI from 'UI/Components/PartyFriends/PartyFriends.js';
 import PetMessageConst from 'DB/Pets/PetMessageConst.js';
+import { sendPetAct } from 'Engine/MapEngine/Pet.js';
 import uint32ToRGB from 'Utils/colors.js';
 import BasicInfo from 'UI/Components/BasicInfo/BasicInfo.js';
 import SkillList from 'UI/Components/SkillList/SkillList.js';
@@ -266,26 +267,21 @@ function onParameterChange(pkt) {
 			//Danger
 			if (Session.Entity.life.hp <= (25 / 100) * Session.Entity.life.hp_max) {
 				//Pet Talk
-				if (Session.pet.friendly > 900 && (Session.pet.lastTalk || 0) + 10000 < Date.now()) {
-					const hunger = DB.getPetHungryState(Session.pet.oldHungry);
-					const talk = DB.getPetTalkNumber(Session.pet.job, PetMessageConst.PM_DANGER, hunger);
-
-					const _pkt = new PACKET.CZ.PET_ACT();
-					_pkt.data = talk;
-					Network.sendPacket(_pkt);
+				if (
+					Session.petId &&
+					EntityManager.get(Session.petId) &&
+					(Session.pet.lastTalk || 0) + 5000 < Date.now() &&
+					Math.random() * 100 < 50
+				) {
+					sendPetAct(PetMessageConst.PM_DANGER);
 					Session.pet.lastTalk = Date.now();
 				}
 			}
 			//Died
 			if (Session.Entity.life.hp <= 1) {
 				//Pet Talk
-				if (Session.pet.friendly > 900) {
-					const hunger = DB.getPetHungryState(Session.pet.oldHungry);
-					const talk = DB.getPetTalkNumber(Session.pet.job, PetMessageConst.PM_DEAD, hunger);
-
-					const _pkt = new PACKET.CZ.PET_ACT();
-					_pkt.data = talk;
-					Network.sendPacket(_pkt);
+				if (Session.petId && EntityManager.get(Session.petId)) {
+					sendPetAct(PetMessageConst.PM_DEAD);
 					Session.pet.lastTalk = Date.now();
 				}
 			}
@@ -340,13 +336,8 @@ function onParameterChange(pkt) {
 			ChangeCart.onLevelUp(amount);
 
 			//Pet Talk
-			if (Session.pet.friendly > 900) {
-				const hunger = DB.getPetHungryState(Session.pet.oldHungry);
-				const talk = DB.getPetTalkNumber(Session.pet.job, PetMessageConst.PM_LEVELUP, hunger);
-
-				const _pkt = new PACKET.CZ.PET_ACT();
-				_pkt.data = talk;
-				Network.sendPacket(_pkt);
+			if (Session.petId && EntityManager.get(Session.petId)) {
+				sendPetAct(PetMessageConst.PM_LEVELUP);
 				Session.pet.lastTalk = Date.now();
 			}
 			break;

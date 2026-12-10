@@ -172,15 +172,17 @@ export function loadPetEvolution(filename, callback, onEnd) {
 export function createPetDatabase(DB) {
 	return class PetDatabase {
 		static getPetTalk(data) {
-			// Structure:
-			// Examaple: 1013010
-			// 1013  |      01     |     0
-			// mobID | hungryState | actionState
-			const mobId = parseInt(data.toString().substring(0, 4)) || 1001;
-			const hungryState = parseInt(data.toString().substring(4, 6)) || 0;
-			const actionState = parseInt(data.toString().substring(6, 7)) || 0;
+			// Structure: ((mobID * 10 + actionState) * 10 + hungryState) * 10 + sex
+			// Example: 1002011 -> mobID=1002, actionState=0, hungryState=1, sex=1
+			const value = Math.floor(data / 10);
+			const hungryState = value % 10;
+			const rest = Math.floor(value / 10);
+			const actionState = rest % 10;
+			const mobId = Math.floor(rest / 10) || 1001;
 
 			if (
+				hungryState < 0 ||
+				actionState < 0 ||
 				hungryState >= Object.keys(PetHungryState).length ||
 				actionState >= Object.keys(PetMessageConst).length
 			) {
@@ -188,33 +190,27 @@ export function createPetDatabase(DB) {
 			}
 
 			let mobName, hungryText, actionText;
-			if (mobId && mobId >= 1000 && mobId < 4000) {
+			if (mobId && (MonsterTable[mobId] || (mobId >= 1000 && mobId < 4000))) {
 				mobName = (MonsterTable[mobId] || MonsterTable[1001]).toLowerCase();
 			}
 			if (hungryState !== null && hungryState !== undefined) {
-				hungryText = DB.getPetHungryText(parseInt(hungryState));
+				hungryText = DB.getPetHungryText(hungryState);
 			}
 
 			if (actionState !== null && actionState !== undefined) {
-				actionText = DB.getPetActText(parseInt(actionState));
+				actionText = DB.getPetActText(actionState);
 			}
 
 			if (!mobName || !hungryText || !actionText) {
 				return false;
 			}
 
-			if (
-				PetTalkTable &&
-				PetTalkTable[mobName] &&
-				PetTalkTable[mobName][hungryText] &&
-				PetTalkTable[mobName][hungryText][actionText]
-			) {
-				let rnd = 0;
-				if (PetTalkTable[mobName][hungryText][actionText] instanceof Array) {
-					rnd = parseInt((Math.random() * 100) % PetTalkTable[mobName][hungryText][actionText].length);
-					return TextEncoding.decodeString(PetTalkTable[mobName][hungryText][actionText][rnd]);
-				}
-				return TextEncoding.decodeString(PetTalkTable[mobName][hungryText][actionText]);
+			const tableEntry = PetTalkTable?.[mobName]?.[hungryText]?.[actionText];
+			if (tableEntry) {
+				const raw = Array.isArray(tableEntry)
+					? tableEntry[Math.floor(Math.random() * tableEntry.length)]
+					: tableEntry;
+				return TextEncoding.decodeString(raw).replace(/^\t+|\t+$/g, '');
 			}
 
 			return false;
@@ -302,15 +298,16 @@ export function createPetDatabase(DB) {
 		}
 
 		static getPetEmotion(hunger, friendly, act) {
-			if (PetEmotionTable[hunger][friendly][act]) {
-				return PetEmotionTable[hunger][friendly][act];
+			const emotion = PetEmotionTable[hunger]?.[friendly]?.[act];
+			if (emotion !== undefined && emotion !== -1) {
+				return emotion;
 			}
 
 			return false;
 		}
 
-		static getPetTalkNumber(job, act, hungry) {
-			return parseInt(job.toString() + ('0' + hungry).slice(-2) + act.toString());
+		static getPetTalkNumber(job, act, hungry, sex = 0) {
+			return ((job * 10 + act) * 10 + hungry) * 10 + (sex ? 1 : 0);
 		}
 
 		static getPetByJobID(jobID) {
