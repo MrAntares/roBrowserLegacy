@@ -350,6 +350,7 @@ function onEntityVanish(pkt) {
 				}
 
 			case Entity.VT.OUTOFSIGHT:
+				entity.aura.remove(EffectManager);
 				EffectManager.remove(null, pkt.GID, null);
 				if (entity.falcon) {
 					EntityManager.removeGID(entity.falcon.GID);
@@ -1311,6 +1312,7 @@ function onEntityViewChange(pkt) {
 					// Update UI for all client versions
 					BasicInfo.update('job', pkt.value);
 				}
+				entity.aura.load(EffectManager);
 			}
 			break;
 
@@ -2241,6 +2243,7 @@ function onEntityStatusChange(pkt) {
 			}
 			// eslint-disable-next-line no-self-assign
 			entity.effectState = entity.effectState;
+			entity.aura.load(EffectManager);
 			break;
 
 		case StatusConst.SUMMON1:
@@ -2296,6 +2299,7 @@ function onEntityStatusChange(pkt) {
 			}
 			// eslint-disable-next-line no-self-assign
 			entity.effectState = entity.effectState;
+			entity.aura.load(EffectManager);
 			break;
 
 		case StatusConst.SHADOWFORM:
@@ -2306,6 +2310,7 @@ function onEntityStatusChange(pkt) {
 			}
 			// eslint-disable-next-line no-self-assign
 			entity.effectState = entity.effectState;
+			entity.aura.load(EffectManager);
 			break;
 
 		case StatusConst.TRICKDEAD:
@@ -2339,6 +2344,7 @@ function onEntityStatusChange(pkt) {
 				// Remove monster transformation
 				entity.monster_transform = null;
 			}
+			entity.aura.load(EffectManager);
 			break;
 
 		// Active monster transformations (higher priority)
@@ -2351,6 +2357,7 @@ function onEntityStatusChange(pkt) {
 				// Remove active monster transformation
 				entity.active_monster_transform = null;
 			}
+			entity.aura.load(EffectManager);
 			break;
 
 		// Job form transformations (WEREWOLF, WERERAPTOR)

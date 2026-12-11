@@ -37,6 +37,128 @@ export function isDoram(jobid) {
 	return (jobid >= 4217 && jobid <= 4220) || jobid === 4308 || jobid === 4315;
 }
 
+const THIRD_JOB_MOUNTS = new Set([
+	JobId.PIG_GENETIC,
+	JobId.SHEEP_SURA,
+	JobId.SHEEP_ARCB,
+	JobId.FOX_SORCERER,
+	JobId.FOX_WARLOCK,
+	JobId.DOG_G_CROSS,
+	JobId.DOG_CHASER,
+	JobId.OSTRICH_MINSTREL,
+	JobId.OSTRICH_WANDER,
+	JobId.FOX_WARLOCK_B,
+	JobId.SHEEP_ARCB_B,
+	JobId.DOG_G_CROSS_B,
+	JobId.FOX_SORCERER_B,
+	JobId.OSTRICH_MINSTREL_B,
+	JobId.OSTRICH_WANDER_B,
+	JobId.SHEEP_SURA_B,
+	JobId.PIG_GENETIC_B,
+	JobId.DOG_CHASER_B,
+	JobId.PIG_MECHANIC,
+	JobId.OSTRICH_RANGER,
+	JobId.LION_ROYAL_GUARD,
+	JobId.LION_RUNE_KNIGHT,
+	JobId.PIG_MECHANIC_B,
+	JobId.OSTRICH_RANGER_B,
+	JobId.LION_ROYAL_GUARD_B,
+	JobId.LION_RUNE_KNIGHT_B
+]);
+
+/**
+ * 3rd classes and their riding/baby/2nd-costume variants (CSession::IsTreeGroupTwo).
+ *
+ * @param {number} jobid
+ * @return {boolean}
+ */
+export function isThirdJob(jobid) {
+	return (
+		(jobid >= JobId.RUNE_KNIGHT && jobid <= JobId.MECHANIC2_B) ||
+		(jobid >= JobId.RUNE_KNIGHT_2ND && jobid <= JobId.ROYAL_GUARD2_2ND) ||
+		THIRD_JOB_MOUNTS.has(jobid)
+	);
+}
+
+/**
+ * 4th classes and 4th expanded/Doram classes (CSession::IsTreeGroupThree).
+ *
+ * @param {number} jobid
+ * @return {boolean}
+ */
+export function isFourthJob(jobid) {
+	return (
+		(jobid >= JobId.DRAGON_KNIGHT && jobid <= JobId.IMPERIAL_GUARD2) ||
+		(jobid >= JobId.SKY_EMPEROR && jobid <= JobId.SKY_EMPEROR2) ||
+		jobid === JobId.ALITEA ||
+		jobid === JobId.ALITEA_RIDING
+	);
+}
+
+/**
+ * Super Novice Expanded (2nd) variants (CSession::IsSuperNovice2Job).
+ *
+ * @param {number} jobid
+ * @return {boolean}
+ */
+export function isSuperNovice2(jobid) {
+	return (
+		jobid === JobId.SUPERNOVICE2 ||
+		jobid === JobId.SUPERNOVICE2_B ||
+		jobid === JobId.PORING_SNOVICE2 ||
+		jobid === JobId.PORING_SNOVICE2_B
+	);
+}
+
+const EXPANDED_UPPER_JOBS = new Set([
+	JobId.KAGEROU,
+	JobId.OBORO,
+	JobId.FROG_KAGEROU,
+	JobId.FROG_OBORO,
+	JobId.REBELLION,
+	JobId.PECO_REBELLION,
+	JobId.KAGEROU_B,
+	JobId.OBORO_B,
+	JobId.REBELLION_B,
+	JobId.FROG_KAGEROU_B,
+	JobId.FROG_OBORO_B,
+	JobId.PECO_REBELLION_B,
+	JobId.STAR_EMPEROR,
+	JobId.SOUL_REAPER,
+	JobId.STAR_EMPEROR_B,
+	JobId.SOUL_REAPER_B,
+	JobId.STAR_EMPEROR2,
+	JobId.STAR_EMPEROR2_B,
+	JobId.HAETAE_STAR_EMPEROR,
+	JobId.HAETAE_SOUL_REAPER,
+	JobId.HAETAE_STAR_EMPEROR_B,
+	JobId.HAETAE_SOUL_REAPER_B,
+	JobId.KARNOS,
+	JobId.KARNOS_B,
+	JobId.KARNOS_RIDING
+]);
+
+/**
+ * Expanded upper jobs (Kagerou/Oboro, Rebellion, Star Emperor, Soul Reaper, etc.;
+ * CSession::IsExpandedJob excluding 4th jobs which take priority).
+ *
+ * @param {number} jobid
+ * @return {boolean}
+ */
+export function isExpandedUpperJob(jobid) {
+	return EXPANDED_UPPER_JOBS.has(jobid);
+}
+
+/**
+ * Homunculus S (new homunculus tier, CSession::IsNewMercenaryJob).
+ *
+ * @param {number} jobid
+ * @return {boolean}
+ */
+export function isHomunculusS(jobid) {
+	return jobid >= 6048 && jobid <= 6052;
+}
+
 export function isBaby(jobid) {
 	return BabyTable.indexOf(jobid) > -1;
 }

@@ -29,6 +29,8 @@ import RsmEffect from 'Renderer/Effects/RsmEffect.js';
 import TwoDEffect from 'Renderer/Effects/TwoDEffect.js';
 import ThreeDEffect from 'Renderer/Effects/ThreeDEffect.js';
 import Level99Bubble from 'Renderer/Effects/Level99Bubble.js';
+import LevelAuraEffect from 'Renderer/Effects/LevelAuraEffect.js';
+import LevelAuraSubEffect from 'Renderer/Effects/LevelAuraSubEffect.js';
 import Entity from 'Renderer/Entity/Entity.js';
 import EntityManager from 'Renderer/EntityManager.js';
 import { screenAngle, screenSector, screenSide } from 'Renderer/Effects/ScreenDirection.js';
@@ -58,6 +60,32 @@ let _keysDirty = true;
 const _center = new Float32Array(3);
 const _initializedCtors = new Set();
 
+const AURA_EFFECT_IDS = new Set([
+	200, 201, 202, 362, 397, 398, 881, 976, 977, 978, 979, 1022, 1023, 1226, 1227, 2275, 2276
+]);
+
+function isEffectOwnerAlive(effect) {
+	const init = effect._Params && effect._Params.Init;
+	if (!init || (init.ownerAID == null && !init.ownerEntity)) {
+		return true;
+	}
+	const ownerEntity = init.ownerEntity;
+	const ownerAID = init.ownerAID;
+	if (!ownerEntity || ownerEntity.GID < 0 || ownerEntity.remove_tick > 0) {
+		return false;
+	}
+	if (EntityManager.get(ownerAID) === ownerEntity) {
+		return true;
+	}
+	// Dead PCs have their GID removed from _gidMap while staying in _list
+	return (
+		ownerEntity.objecttype === Entity.TYPE_PC &&
+		ownerEntity.action === ownerEntity.ACTION.DIE &&
+		ownerEntity.remove_tick === 0 &&
+		ownerEntity.GID === ownerAID
+	);
+}
+
 function prewarm(gl) {
 	if (!gl || (gl.isContextLost && gl.isContextLost())) {
 		return;
@@ -69,6 +97,8 @@ function prewarm(gl) {
 		Cylinder,
 		EffectPrim,
 		Level99Bubble,
+		LevelAuraEffect,
+		LevelAuraSubEffect,
 		RsmEffect,
 		QuadHorn,
 		Trail
@@ -111,8 +141,8 @@ function PrepareInit(callParams) {
 		Params.startTick = Renderer.tick;
 	}
 
-	Params.ownerEntity = EntityManager.get(Params.ownerAID);
-	Params.otherEntity = EntityManager.get(Params.otherAID);
+	Params.ownerEntity = callParams.ownerEntity || EntityManager.get(Params.ownerAID);
+	Params.otherEntity = callParams.otherEntity || EntityManager.get(Params.otherAID);
 
 	return Params;
 }
@@ -481,11 +511,11 @@ class EffectManager {
 			effect.renderBeforeEntities = !!effect.constructor.renderBeforeEntities;
 		}
 
-		// Aura-specific: force renderBeforeEntities for known aura effect IDs to keep them under sprites.
+		// Aura-specific: force renderBeforeEntities and tag for owner-liveness cleanup
 		if (effect._Params && effect._Params.Inst && effect._Params.Inst.effectID) {
-			const auraEffectIds = [200, 201, 202, 362, 397, 398, 881];
-			if (auraEffectIds.indexOf(effect._Params.Inst.effectID) !== -1) {
+			if (AURA_EFFECT_IDS.has(effect._Params.Inst.effectID)) {
 				effect.renderBeforeEntities = true;
+				effect._isAura = true;
 			}
 		}
 
@@ -627,12 +657,24 @@ class EffectManager {
 				constructor.beforeRender(gl, modelView, projection, fog, tick, null);
 
 				for (j = 0, size = list.length; j < size; ++j) {
-					// Filter per-instance ordering against the pass flag
-					if (!!list[j].renderBeforeEntities !== renderBeforeEntities) {
+					const effect = list[j];
+
+					// Auto-clean orphaned entity auras (e.g. after vanish/clean/culling)
+					if (effect._isAura && !isEffectOwnerAlive(effect)) {
+						if (effect.free) {
+							effect.free(_gl);
+						}
+						list.splice(j, 1);
+						j--;
+						size--;
 						continue;
 					}
 
-					const effect = list[j];
+					// Filter per-instance ordering against the pass flag
+					if (!!effect.renderBeforeEntities !== renderBeforeEntities) {
+						continue;
+					}
+
 					const pos = effect._Params && effect._Params.Inst ? effect._Params.Inst.position : null;
 					stopEndedCastLoop(effect, tick);
 
@@ -1831,7 +1873,7 @@ class EffectManager {
 		if (!(AID == null)) {
 			const entity = EntityManager.get(AID);
 			if (entity) {
-				if (entity.objecttype === entity.constructor.TYPE_EFFECT) {
+				if (entity.objecttype === entity.constructor.TYPE_EFFECT && effectID == null) {
 					EntityManager.remove(AID); // Whole entity is an effect, just remove it
 				} else if (!(effectID == null)) {
 					entity.attachments.remove(effectID); // Only remove attached effect

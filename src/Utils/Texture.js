@@ -243,6 +243,59 @@ Texture.toClientFormat = function toClientFormat(canvas, alpha) {
 };
 
 /**
+ * Promote RGB glow intensity to opaque alpha on 32-bit additive TGA buffers
+ * whose entire alpha channel is 0, while leaving alpha-masked images intact.
+ *
+ * @param {Uint8ClampedArray|Uint8Array} pixels RGBA byte buffer
+ * @return {boolean} True if zero-alpha pixels were promoted
+ */
+export function promoteZeroAlphaRgbToAlpha(pixels) {
+	if (!pixels || pixels.length < 4) {
+		return false;
+	}
+	for (let i = 3; i < pixels.length; i += 4) {
+		if (pixels[i] !== 0) {
+			return false;
+		}
+	}
+	for (let i = 0; i < pixels.length; i += 4) {
+		if (pixels[i] !== 0 || pixels[i + 1] !== 0 || pixels[i + 2] !== 0) {
+			pixels[i + 3] = 255;
+		}
+	}
+	return true;
+}
+
+/**
+ * Load a texture with explicit decoding options (opt-in extensions over Texture.load).
+ *
+ * @param {string|ArrayBuffer} data
+ * @param {object} options
+ * @param {function} oncomplete callback(success) with `this` bound to CanvasElement on success
+ */
+Texture.loadWithOptions = function loadWithOptions(data, options, oncomplete) {
+	if (options && options.preserveZeroAlphaRgb && data instanceof ArrayBuffer) {
+		try {
+			const tga = new Targa();
+			tga.load(new Uint8Array(data));
+			const canvas = document.createElement('canvas');
+			canvas.width = tga.header.width;
+			canvas.height = tga.header.height;
+			const ctx = canvas.getContext('2d', { willReadFrequently: true });
+			const imageData = tga.getImageData(ctx.createImageData(canvas.width, canvas.height));
+			promoteZeroAlphaRgbToAlpha(imageData.data);
+			ctx.putImageData(imageData, 0, 0);
+			oncomplete.call(canvas, true);
+		} catch (e) {
+			console.error(e.message);
+			oncomplete.call(null, false);
+		}
+		return;
+	}
+	Texture.load(data, oncomplete);
+};
+
+/**
  * Export
  */
 export default Texture;

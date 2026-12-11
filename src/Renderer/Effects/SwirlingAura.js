@@ -20,9 +20,9 @@ import _vertexShader from './SwirlingAura.vs?raw';
 import _fragmentShader from './SwirlingAura.fs?raw';
 import WebGL from 'Utils/WebGL.js';
 import glMatrix from 'Utils/gl-matrix.js';
-import Client from 'Core/Client.js';
 import Altitude from 'Renderer/Map/Altitude.js';
 import SpriteRenderer from 'Renderer/SpriteRenderer.js';
+import EffectTextureCache from 'Renderer/Effects/EffectTextureCache.js';
 
 const mat4 = glMatrix.mat4;
 
@@ -138,6 +138,7 @@ class SwirlingAura {
 	 * Initialize instance
 	 */
 	init(gl) {
+		this._freed = false;
 		// Create static parametric vertex buffer
 		const vertices = this.buildParametricVertices();
 		this.vertexBuffer = gl.createBuffer();
@@ -151,12 +152,13 @@ class SwirlingAura {
 		gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
 		this.indexCount = indices.length;
 
-		// Load texture
-		Client.loadFile(`data/texture/effect/${this.textureName}`, buffer => {
-			WebGL.texture(gl, buffer, texture => {
-				this.texture = texture;
-				this.ready = true;
-			});
+		// Load texture via shared cache to prevent GPU texture leaks
+		EffectTextureCache.getTexture(gl, `data/texture/effect/${this.textureName}`, texture => {
+			if (this._freed) {
+				return;
+			}
+			this.texture = texture;
+			this.ready = true;
 		});
 	}
 
@@ -164,6 +166,7 @@ class SwirlingAura {
 	 * Free instance resources
 	 */
 	free(gl) {
+		this._freed = true;
 		if (this.vertexBuffer) {
 			gl.deleteBuffer(this.vertexBuffer);
 			this.vertexBuffer = null;
@@ -172,6 +175,7 @@ class SwirlingAura {
 			gl.deleteBuffer(this.indexBuffer);
 			this.indexBuffer = null;
 		}
+		this.texture = null;
 		this.ready = false;
 	}
 
@@ -179,6 +183,9 @@ class SwirlingAura {
 	 * Render all three bands
 	 */
 	render(gl, tick) {
+		if (!this.ready || !this.texture) {
+			return;
+		}
 		const program = SwirlingAura.program;
 		const uniform = program.uniform;
 		const attribute = program.attribute;

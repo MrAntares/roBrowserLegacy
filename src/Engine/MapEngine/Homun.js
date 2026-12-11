@@ -55,6 +55,7 @@ import Network from 'Network/NetworkManager.js';
 import PACKET from 'Network/PacketStructure.js';
 import Session from 'Engine/SessionStorage.js';
 import EntityManager from 'Renderer/EntityManager.js';
+import EffectManager from 'Renderer/EffectManager.js';
 import UIManager from 'UI/UIManager.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import HomunInformations from 'UI/Components/HomunInformations/HomunInformations.js';
@@ -185,6 +186,7 @@ function onHomunParameterChange(pkt) {
 
 		case StatusProperty.CLEVEL:
 			entity.clevel = pkt.value;
+			entity.aura.load(EffectManager);
 			break;
 
 		case StatusProperty.MAXEXP:
