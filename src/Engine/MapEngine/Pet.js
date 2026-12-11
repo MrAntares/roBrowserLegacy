@@ -116,6 +116,30 @@ function onPetInformation(pkt) {
 }
 
 /**
+ * Send pet talk and emotion packets for an action
+ *
+ * @param {number} action - PetMessageConst action
+ * @param {number} [hungerValue] - Override hunger value (defaults to Session.pet.hungry)
+ */
+export function sendPetAct(action, hungerValue = Session.pet.hungry) {
+	const friendly = DB.getPetFriendlyState(Session.pet.friendly);
+	const hunger = DB.getPetHungryState(hungerValue);
+	const talk = DB.getPetTalkNumber(Session.pet.job, action, hunger, Session.Sex);
+	const emotion = DB.getPetEmotion(hunger, friendly, action);
+
+	if (emotion !== false) {
+		const emotionPkt = new PACKET.CZ.PET_ACT();
+		emotionPkt.data = emotion * 10 + 2;
+		Network.sendPacket(emotionPkt);
+	}
+	if (talk) {
+		const talkPkt = new PACKET.CZ.PET_ACT();
+		talkPkt.data = talk;
+		Network.sendPacket(talkPkt);
+	}
+}
+
+/**
  * Result from feeding your pet
  *
  * @param {object} pkt - PACKET.ZC.FEED_PET
@@ -129,23 +153,9 @@ function onFeedResult(pkt) {
 			ChatBox.FILTER.PUBLIC_LOG
 		);
 		return;
-	} else {
-		const friendly = DB.getPetFriendlyState(Session.pet.friendly);
-		const hunger = DB.getPetHungryState(Session.pet.oldHungry);
-		const talk = DB.getPetTalkNumber(Session.pet.job, PetMessageConst.PM_FEEDING, hunger, Session.Sex);
-		const emotion = DB.getPetEmotion(hunger, friendly, PetMessageConst.PM_FEEDING);
-
-		if (emotion > 0) {
-			const _pkt = new PACKET.CZ.PET_ACT();
-			_pkt.data = emotion + '2'; // don't know what is the last digit but it needed. @MrUnzO
-			Network.sendPacket(_pkt);
-		}
-		if (Session.pet.friendly > 900) {
-			const _pkt = new PACKET.CZ.PET_ACT();
-			_pkt.data = talk;
-			Network.sendPacket(_pkt);
-		}
 	}
+
+	sendPetAct(PetMessageConst.PM_FEEDING, Session.pet.oldHungry);
 }
 
 /**
@@ -279,6 +289,7 @@ function onPetInformationUpdate(pkt) {
 /**
  * Perform a pet action
  *
+ * @see docs/reference/pet/talk-wire-format.md
  * @param {object} pkt - PACKET.ZC.PET_ACT
  */
 function onPetAction(pkt) {
@@ -286,16 +297,20 @@ function onPetAction(pkt) {
 	if (!entity) {
 		return;
 	}
-	if (pkt.data < 5000) {
-		const emotionId = parseInt(pkt.data / 10);
-		entity.attachments.add({
-			frame: Emotions.indexes[emotionId],
-			file: 'emotion',
-			play: true,
-			head: true,
-			repeat: false,
-			depth: 5.0
-		});
+	const kind = pkt.data % 10;
+	const value = Math.floor(pkt.data / 10);
+	if (kind === 2) {
+		const emotionId = value;
+		if (Emotions.indexes[emotionId] !== undefined) {
+			entity.attachments.add({
+				frame: Emotions.indexes[emotionId],
+				file: 'emotion',
+				play: true,
+				head: true,
+				repeat: false,
+				depth: 5.0
+			});
+		}
 	} else {
 		const text = DB.getPetTalk(pkt.data);
 		if (text) {

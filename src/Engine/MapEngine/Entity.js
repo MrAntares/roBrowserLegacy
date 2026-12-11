@@ -54,7 +54,30 @@ import Equipment from 'UI/Components/Equipment/Equipment.js';
 import CartItems from 'UI/Components/CartItems/CartItems.js';
 import ScreenEffectManager from 'Renderer/ScreenEffectManager.js';
 import { updateStatusEffects } from 'Engine/MapEngine/StatusEffects.js';
+import { sendPetAct } from 'Engine/MapEngine/Pet.js';
 import { bowAttackTiming } from 'Renderer/Effects/ArrowFlight.js';
+
+const MER_TALK_STATUS = {
+	[StatusConst.MER_FLEE]: 'FLEE UP!',
+	[StatusConst.MER_ATK]: 'ATK UP!',
+	[StatusConst.MER_HIT]: 'DEX UP!',
+	[StatusConst.MER_HP]: 'HP UP!',
+	[StatusConst.MER_SP]: 'SP UP!'
+};
+
+function maybeTriggerPetHuntingTalk(srcEntity) {
+	if (
+		Session.Entity &&
+		srcEntity.GID === Session.Entity.GID &&
+		Session.petId &&
+		EntityManager.get(Session.petId) &&
+		(Session.pet.lastTalk || 0) + 60000 < Date.now() &&
+		Math.random() * 100 < 25
+	) {
+		sendPetAct(PetMessageConst.PM_HUNTING);
+		Session.pet.lastTalk = Date.now();
+	}
+}
 
 // Excludes for skill name display
 const SkillNameDisplayExclude = [
@@ -373,9 +396,14 @@ function onEntityVanish(pkt) {
 				}
 		}
 
-		// Show escape menu
-		if (pkt.GID === Session.Entity.GID && pkt.type === 1) {
+		// Show escape menu and trigger pet death reaction
+		if (Session.Entity && pkt.GID === Session.Entity.GID && pkt.type === Entity.VT.DEAD) {
 			Escape.showDeathMenu(haveSiegfriedItem());
+
+			if (Session.petId && EntityManager.get(Session.petId)) {
+				sendPetAct(PetMessageConst.PM_DEAD);
+				Session.pet.lastTalk = Date.now();
+			}
 		}
 
 		// Sync the death animation to the killer attack's impact tick so it
@@ -886,24 +914,7 @@ function onEntityAction(pkt) {
 			}
 
 			// Talk sometime
-			if (
-				Session.Entity &&
-				srcEntity.GID === Session.Entity.GID &&
-				Session.pet &&
-				Session.pet.friendly > 900 &&
-				(Session.pet.lastTalk || 0) + 10000 < Date.now()
-			) {
-				const talkRate = parseInt(Math.random() * 10);
-				if (talkRate < 3) {
-					const hunger = DB.getPetHungryState(Session.pet.oldHungry);
-					const talk = DB.getPetTalkNumber(Session.pet.job, PetMessageConst.PM_HUNTING, hunger);
-
-					const talkPkt = new PACKET.CZ.PET_ACT();
-					talkPkt.data = talk;
-					Network.sendPacket(talkPkt);
-					Session.pet.lastTalk = Date.now();
-				}
-			}
+			maybeTriggerPetHuntingTalk(srcEntity);
 
 			break;
 		}
@@ -1616,22 +1627,7 @@ function onEntityUseSkillToAttack(pkt) {
 			}
 
 			//Pet Talk
-			if (
-				srcEntity.GID === Session.Entity.GID &&
-				Session.pet.friendly > 900 &&
-				(Session.pet.lastTalk || 0) + 10000 < Date.now()
-			) {
-				const talkRate = parseInt(Math.random() * 10);
-				if (talkRate < 3) {
-					const hunger = DB.getPetHungryState(Session.pet.oldHungry);
-					const talk = DB.getPetTalkNumber(Session.pet.job, PetMessageConst.PM_HUNTING, hunger);
-
-					const talkPkt = new PACKET.CZ.PET_ACT();
-					talkPkt.data = talk;
-					Network.sendPacket(talkPkt);
-					Session.pet.lastTalk = Date.now();
-				}
-			}
+			maybeTriggerPetHuntingTalk(srcEntity);
 		}
 
 		if (srcEntity.falcon) {
@@ -2492,7 +2488,16 @@ function onEntityStatusChange(pkt) {
 
 	// MSG_STATE_CHANGE3 and MSG_STATE_CHANGE5 (0x8ff, 0x984) carry no state: the
 	// server sends them for statuses already on when an actor comes into view.
-	updateStatusEffects(pkt.AID, pkt.index, Object.prototype.hasOwnProperty.call(pkt, 'state') ? pkt.state : 1);
+	const isStatusActive = Object.prototype.hasOwnProperty.call(pkt, 'state') ? pkt.state : 1;
+	const merTalk = MER_TALK_STATUS[pkt.index];
+	if (merTalk && isStatusActive) {
+		entity.dialog.set(merTalk);
+		EffectManager.spam({
+			effectId: EffectConst.EF_AGIUP,
+			ownerAID: entity.GID
+		});
+	}
+	updateStatusEffects(pkt.AID, pkt.index, isStatusActive);
 	processBlockStatus(entity, pkt);
 
 	// Modify icon

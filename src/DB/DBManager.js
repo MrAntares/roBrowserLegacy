@@ -951,11 +951,12 @@ class DB {
 	 * @param {integer} job (mob id)
 	 * @param {integer} action
 	 * @param {integer} hungry state
+	 * @param {integer} [sex=0] player sex (0 or 1)
 	 * @return {integer} message data
 	 *
 	 * @author MrUnzO
 	 */
-	static getPetTalkNumber(job, act, hungry) {
+	static getPetTalkNumber(job, act, hungry, sex) {
 		return PetDatabase.getPetTalkNumber(...arguments);
 	}
 
