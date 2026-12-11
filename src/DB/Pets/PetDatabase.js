@@ -171,6 +171,9 @@ export function loadPetEvolution(filename, callback, onEnd) {
 
 export function createPetDatabase(DB) {
 	return class PetDatabase {
+		/**
+		 * @see docs/reference/pet/talk-wire-format.md
+		 */
 		static getPetTalk(data) {
 			// Structure: ((mobID * 10 + actionState) * 10 + hungryState) * 10 + sex
 			// Example: 1002011 -> mobID=1002, actionState=0, hungryState=1, sex=1
@@ -306,6 +309,9 @@ export function createPetDatabase(DB) {
 			return false;
 		}
 
+		/**
+		 * @see docs/reference/pet/talk-wire-format.md
+		 */
 		static getPetTalkNumber(job, act, hungry, sex = 0) {
 			return ((job * 10 + act) * 10 + hungry) * 10 + (sex ? 1 : 0);
 		}

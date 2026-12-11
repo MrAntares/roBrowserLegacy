@@ -289,6 +289,7 @@ function onPetInformationUpdate(pkt) {
 /**
  * Perform a pet action
  *
+ * @see docs/reference/pet/talk-wire-format.md
  * @param {object} pkt - PACKET.ZC.PET_ACT
  */
 function onPetAction(pkt) {

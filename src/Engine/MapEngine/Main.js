@@ -277,14 +277,6 @@ function onParameterChange(pkt) {
 					Session.pet.lastTalk = Date.now();
 				}
 			}
-			//Died
-			if (Session.Entity.life.hp <= 1) {
-				//Pet Talk
-				if (Session.petId && EntityManager.get(Session.petId)) {
-					sendPetAct(PetMessageConst.PM_DEAD);
-					Session.pet.lastTalk = Date.now();
-				}
-			}
 			break;
 
 		case StatusProperty.MAXHP:

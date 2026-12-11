@@ -395,9 +395,14 @@ function onEntityVanish(pkt) {
 				}
 		}
 
-		// Show escape menu
-		if (pkt.GID === Session.Entity.GID && pkt.type === 1) {
+		// Show escape menu and trigger pet death reaction
+		if (Session.Entity && pkt.GID === Session.Entity.GID && pkt.type === Entity.VT.DEAD) {
 			Escape.showDeathMenu(haveSiegfriedItem());
+
+			if (Session.petId && EntityManager.get(Session.petId)) {
+				sendPetAct(PetMessageConst.PM_DEAD);
+				Session.pet.lastTalk = Date.now();
+			}
 		}
 
 		// Sync the death animation to the killer attack's impact tick so it

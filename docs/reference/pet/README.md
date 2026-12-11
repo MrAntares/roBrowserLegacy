@@ -16,6 +16,7 @@ A function that has depth available carries an
 | note | what it covers |
 |---|---|
 | [talk-name.md](talk-name.md) | The name in front of a pet's talk line: where it comes from, and what happens to a talk while it is unknown |
+| [talk-wire-format.md](talk-wire-format.md) | The `CZ_PET_ACT` / `ZC_PET_ACT` integer wire format for pet emotions and talk lines |
 
 ## Reading the markers
 
