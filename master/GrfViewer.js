@@ -328474,23 +328474,25 @@ function loadPetEvolution(filename, callback, onEnd) {
 }
 function createPetDatabase(DB) {
 	return class PetDatabase {
+		/**
+		* @see docs/reference/pet/talk-wire-format.md
+		*/
 		static getPetTalk(data) {
-			const mobId = parseInt(data.toString().substring(0, 4)) || 1001;
-			const hungryState = parseInt(data.toString().substring(4, 6)) || 0;
-			const actionState = parseInt(data.toString().substring(6, 7)) || 0;
-			if (hungryState >= Object.keys(PetHungryState_default).length || actionState >= Object.keys(PetMessageConst_default).length) return false;
+			const value = Math.floor(data / 10);
+			const hungryState = value % 10;
+			const rest = Math.floor(value / 10);
+			const actionState = rest % 10;
+			const mobId = Math.floor(rest / 10) || 1001;
+			if (hungryState < 0 || actionState < 0 || hungryState >= Object.keys(PetHungryState_default).length || actionState >= Object.keys(PetMessageConst_default).length) return false;
 			let mobName, hungryText, actionText;
-			if (mobId && mobId >= 1e3 && mobId < 4e3) mobName = (MonsterTable_default[mobId] || MonsterTable_default[1001]).toLowerCase();
-			if (hungryState !== null && hungryState !== void 0) hungryText = DB.getPetHungryText(parseInt(hungryState));
-			if (actionState !== null && actionState !== void 0) actionText = DB.getPetActText(parseInt(actionState));
+			if (mobId && (MonsterTable_default[mobId] || mobId >= 1e3 && mobId < 4e3)) mobName = (MonsterTable_default[mobId] || MonsterTable_default[1001]).toLowerCase();
+			if (hungryState !== null && hungryState !== void 0) hungryText = DB.getPetHungryText(hungryState);
+			if (actionState !== null && actionState !== void 0) actionText = DB.getPetActText(actionState);
 			if (!mobName || !hungryText || !actionText) return false;
-			if (PetTalkTable && PetTalkTable[mobName] && PetTalkTable[mobName][hungryText] && PetTalkTable[mobName][hungryText][actionText]) {
-				let rnd = 0;
-				if (PetTalkTable[mobName][hungryText][actionText] instanceof Array) {
-					rnd = parseInt(Math.random() * 100 % PetTalkTable[mobName][hungryText][actionText].length);
-					return CodepageManager.decodeString(PetTalkTable[mobName][hungryText][actionText][rnd]);
-				}
-				return CodepageManager.decodeString(PetTalkTable[mobName][hungryText][actionText]);
+			const tableEntry = PetTalkTable?.[mobName]?.[hungryText]?.[actionText];
+			if (tableEntry) {
+				const raw = Array.isArray(tableEntry) ? tableEntry[Math.floor(Math.random() * tableEntry.length)] : tableEntry;
+				return CodepageManager.decodeString(raw).replace(/^\t+|\t+$/g, "");
 			}
 			return false;
 		}
@@ -328539,11 +328541,15 @@ function createPetDatabase(DB) {
 			return "hungry";
 		}
 		static getPetEmotion(hunger, friendly, act) {
-			if (petEmotionTable[hunger][friendly][act]) return petEmotionTable[hunger][friendly][act];
+			const emotion = petEmotionTable[hunger]?.[friendly]?.[act];
+			if (emotion !== void 0 && emotion !== -1) return emotion;
 			return false;
 		}
-		static getPetTalkNumber(job, act, hungry) {
-			return parseInt(job.toString() + ("0" + hungry).slice(-2) + act.toString());
+		/**
+		* @see docs/reference/pet/talk-wire-format.md
+		*/
+		static getPetTalkNumber(job, act, hungry, sex = 0) {
+			return ((job * 10 + act) * 10 + hungry) * 10 + (sex ? 1 : 0);
 		}
 		static getPetByJobID(jobID) {
 			return PetDBTable[jobID] || null;
@@ -330329,11 +330335,12 @@ var init_DBManager = __esmMin((() => {
 		* @param {integer} job (mob id)
 		* @param {integer} action
 		* @param {integer} hungry state
+		* @param {integer} [sex=0] player sex (0 or 1)
 		* @return {integer} message data
 		*
 		* @author MrUnzO
 		*/
-		static getPetTalkNumber(job, act, hungry) {
+		static getPetTalkNumber(job, act, hungry, sex) {
 			return PetDatabase.getPetTalkNumber(...arguments);
 		}
 		/**
@@ -350066,6 +350073,876 @@ var init_StatusProperty = __esmMin((() => {
 		VAR_SP_UCRT: 252
 	};
 }));
+// src/UI/Components/SlotMachine/SlotMachine.html?raw
+var SlotMachine_default$2;
+var init_SlotMachine$2 = __esmMin((() => {
+	SlotMachine_default$2 = "<div id=\"SlotMachine\">\r\n	<canvas width=\"270\" height=\"260\"></canvas>\r\n</div>\r\n";
+}));
+// src/UI/Components/SlotMachine/SlotMachine.css?raw
+var SlotMachine_default$1;
+var init_SlotMachine$1 = __esmMin((() => {
+	SlotMachine_default$1 = ":host {\r\n	width: 270px;\r\n	height: 260px;\r\n}\r\n\r\n#SlotMachine {\r\n	position: absolute;\r\n	width: 270px;\r\n	height: 260px;\r\n}\r\n\r\n#SlotMachine canvas {\r\n	display: block;\r\n	width: 270px;\r\n	height: 260px;\r\n}\r\n";
+}));
+// src/UI/Components/SlotMachine/SlotMachine.js
+var SlotMachine, _entity, rendering, SlotMachine_default;
+var init_SlotMachine = __esmMin((() => {
+	init_GUIComponent();
+	init_UIManager();
+	init_Client();
+	init_Events();
+	init_Renderer();
+	init_Entity$1();
+	init_SpriteRenderer();
+	init_SlotMachine$2();
+	init_SlotMachine$1();
+	SlotMachine = new GUIComponent("SlotMachine", SlotMachine_default$1);
+	SlotMachine.render = () => SlotMachine_default$2;
+	/**
+	* @var {Sprite,Action} objects
+	*/
+	SlotMachine._sprite = null;
+	SlotMachine._action = null;
+	/**
+	* @var {boolean} sprite and action ready to render
+	*/
+	SlotMachine._loaded = false;
+	/**
+	* @var {number} type
+	*/
+	SlotMachine._type = 0;
+	/**
+	* @var {boolean} result
+	*/
+	SlotMachine._result = false;
+	/**
+	* @var {CanvasRenderingContext2D}
+	*/
+	SlotMachine._ctx = null;
+	_entity = new Entity();
+	/**
+	* @var {number} start tick
+	*/
+	SlotMachine._start = 0;
+	/**
+	* Initialize UI
+	*/
+	SlotMachine.init = function init() {
+		const canvas = this.getRoot().querySelector("canvas");
+		SlotMachine._ctx = canvas.getContext("2d");
+		this._host.style.zIndex = "500";
+		Client.loadFiles(["data/sprite/slotmachine.spr", "data/sprite/slotmachine.act"], (spr, act) => {
+			SlotMachine._sprite = spr;
+			SlotMachine._action = act;
+			SlotMachine._type = 0;
+			SlotMachine._loaded = true;
+			SlotMachine._start = Renderer.tick;
+			if (this._host.parentNode) Renderer.render(rendering);
+		});
+		canvas.addEventListener("mousedown", (event) => {
+			if (SlotMachine._loaded && SlotMachine._type === 0) {
+				SlotMachine.onTry();
+				event.stopImmediatePropagation();
+				event.preventDefault();
+			}
+		});
+	};
+	/**
+	* Once append to body
+	*/
+	SlotMachine.onAppend = function onAppend() {
+		SlotMachine._type = 0;
+		SlotMachine._start = Renderer.tick;
+		this._host.style.top = `${Renderer.height / 2 - 130}px`;
+		this._host.style.left = `${Renderer.width / 2 - 135}px`;
+		if (SlotMachine._sprite && SlotMachine._action) Renderer.render(rendering);
+	};
+	/**
+	* Once removed from body
+	*/
+	SlotMachine.onRemove = function onRemove() {
+		Renderer.stop(rendering);
+	};
+	/**
+	* Set the result
+	*
+	* @param {boolean} result
+	*/
+	SlotMachine.setResult = function setResult(result) {
+		SlotMachine._type = 1;
+		SlotMachine._result = result;
+		SlotMachine._start = Renderer.tick;
+	};
+	rendering = (() => {
+		const position = new Uint16Array([0, 0]);
+		return () => {
+			let action, anim;
+			switch (SlotMachine._type) {
+				case 0:
+					action = SlotMachine._action.actions[0];
+					anim = Math.floor((Renderer.tick - SlotMachine._start) / action.delay * 2);
+					break;
+				case 1: {
+					action = SlotMachine._action.actions[1];
+					const max = action.animations.length + (SlotMachine._result ? 7 : 3);
+					anim = Renderer.tick - SlotMachine._start;
+					anim = Math.floor(anim / action.delay);
+					anim = Math.min(anim, max);
+					if (anim === max) {
+						SlotMachine._type = SlotMachine._result ? 2 : 3;
+						SlotMachine._start = Renderer.tick;
+					}
+					break;
+				}
+				case 2:
+				case 3: {
+					action = SlotMachine._action.actions[SlotMachine._type];
+					const max = action.animations.length;
+					anim = Renderer.tick - SlotMachine._start;
+					anim = Math.floor(anim / action.delay);
+					if (anim >= max) {
+						Renderer.stop(rendering);
+						Events.setTimeout(() => {
+							SlotMachine.remove();
+						}, 500);
+					}
+					break;
+				}
+			}
+			const animation = action.animations[anim % action.animations.length];
+			SpriteRenderer.bind2DContext(SlotMachine._ctx, 140, 165);
+			SlotMachine._ctx.clearRect(0, 0, SlotMachine._ctx.canvas.width, SlotMachine._ctx.canvas.height);
+			for (let i = 0, count = animation.layers.length; i < count; ++i) _entity.renderLayer(animation.layers[i], SlotMachine._sprite, SlotMachine._sprite, 1, position, false);
+		};
+	})();
+	/**
+	* Functions defined in Engine/MapEngine/Pet.js
+	*/
+	SlotMachine.onTry = function onTry() {};
+	SlotMachine.mouseMode = GUIComponent.MouseMode.STOP;
+	SlotMachine_default = UIManager.addComponent(SlotMachine);
+}));
+// src/UI/Components/ItemSelection/ItemSelection.html?raw
+var ItemSelection_default$2;
+var init_ItemSelection$2 = __esmMin((() => {
+	ItemSelection_default$2 = "<div id=\"ItemSelection\">\r\n	<div class=\"head\">\r\n		<ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image>\r\n		<span class=\"text\"></span>\r\n	</div>\r\n	<div class=\"bottom\">\r\n		<ui-image src=\"login_interface/win_service.bmp\"></ui-image>\r\n		<ui-button class=\"btn cancel\" bg=\"btn_cancel.bmp\" hover=\"btn_cancel_a.bmp\" down=\"btn_cancel_b.bmp\"></ui-button>\r\n		<ui-button class=\"btn ok\" bg=\"btn_ok.bmp\" hover=\"btn_ok_a.bmp\" down=\"btn_ok_b.bmp\"></ui-button>\r\n	</div>\r\n	<div class=\"content\">\r\n		<div class=\"list\"></div>\r\n	</div>\r\n</div>\r\n";
+}));
+// src/UI/Components/ItemSelection/ItemSelection.css?raw
+var ItemSelection_default$1;
+var init_ItemSelection$1 = __esmMin((() => {
+	ItemSelection_default$1 = ":host {\r\n	width: 200px;\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n\r\n#ItemSelection {\r\n	position: absolute;\r\n	width: 200px;\r\n}\r\n#ItemSelection .head {\r\n	position: absolute;\r\n	width: 100%;\r\n	height: 22px;\r\n	top: 0px;\r\n	left: 0px;\r\n	background-repeat: repeat-x;\r\n	background-color: white;\r\n}\r\n#ItemSelection .head .text {\r\n	position: relative;\r\n	top: 2px;\r\n	left: 5px;\r\n	white-space: nowrap;\r\n}\r\n#ItemSelection .bottom {\r\n	position: relative;\r\n	height: 120px;\r\n	top: 80px;\r\n	left: 0px;\r\n}\r\n\r\n#ItemSelection .content {\r\n	position: absolute;\r\n	top: 22px;\r\n	left: 0px;\r\n	background-color: white;\r\n	width: 100%;\r\n}\r\n#ItemSelection .list {\r\n	background-color: #f7f7f7;\r\n	height: 130px;\r\n	overflow-y: auto;\r\n	margin-left: 10px;\r\n	margin-right: 10px;\r\n}\r\n#ItemSelection .list .item {\r\n	display: block;\r\n	height: 28px;\r\n	margin: 4px 4px 4px 4px;\r\n	position: relative;\r\n}\r\n#ItemSelection .list .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#ItemSelection .list .item .name {\r\n	position: absolute;\r\n	top: 7px;\r\n	left: 30px;\r\n	width: 90px;\r\n	white-space: nowrap;\r\n}\r\n\r\n#ItemSelection ui-button.btn {\r\n	position: absolute;\r\n	bottom: 4px;\r\n	width: 42px;\r\n	height: 20px;\r\n}\r\n#ItemSelection .ok {\r\n	right: 50px;\r\n}\r\n#ItemSelection .cancel {\r\n	right: 5px;\r\n}\r\n";
+}));
+// src/UI/Components/ItemSelection/ItemSelection.js
+/**
+* Sanitize HTML, allowing only whitelisted tags (font, i, b)
+*/
+function _sanitizeHtml$6(str) {
+	const whitelist = [
+		"font",
+		"i",
+		"b"
+	];
+	const div = document.createElement("div");
+	div.innerHTML = str;
+	div.querySelectorAll("*").forEach((el) => {
+		if (!whitelist.includes(el.tagName.toLowerCase())) el.replaceWith(...el.childNodes);
+	});
+	return div.innerHTML;
+}
+/**
+* Add an element to the list
+*
+* @param {string} image url
+* @param {number} index in list
+* @param {string} element name
+*/
+function addElement$3(url, index, name) {
+	const root = ItemSelection.getRoot();
+	const listEl = root.querySelector(".list");
+	const div = document.createElement("div");
+	div.className = "item";
+	div.setAttribute("data-index", index);
+	div.innerHTML = `<div class="icon"></div><span class="name">${_sanitizeHtml$6(name)}</span>`;
+	listEl.appendChild(div);
+	Client.loadFile(url, (data) => {
+		const icon = root.querySelector(`div[data-index="${index}"] .icon`);
+		if (icon) icon.style.backgroundImage = `url(${data})`;
+	});
+}
+var ItemSelection, ItemSelection_default;
+var init_ItemSelection = __esmMin((() => {
+	init_DBManager();
+	init_SkillInfo();
+	init_Client();
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_Inventory();
+	init_Elements();
+	init_ItemSelection$2();
+	init_ItemSelection$1();
+	ItemSelection = new GUIComponent("ItemSelection", ItemSelection_default$1);
+	ItemSelection.render = () => ItemSelection_default$2;
+	/**
+	* Initialize UI
+	*/
+	ItemSelection.init = function init() {
+		const root = ItemSelection.getRoot();
+		this.list = root.querySelector(".list");
+		this.index = 0;
+		this.draggable(root.querySelector(".head"));
+		root.querySelector("ui-button.ok").addEventListener("click", () => {
+			ItemSelection.selectIndex();
+		});
+		root.querySelector("ui-button.cancel").addEventListener("click", () => {
+			ItemSelection.index = -1;
+			ItemSelection.selectIndex();
+		});
+		root.querySelector("#ItemSelection").addEventListener("dblclick", (e) => {
+			if (e.target.closest(".item")) ItemSelection.selectIndex();
+		});
+		root.querySelector("#ItemSelection").addEventListener("mousedown", (e) => {
+			const item = e.target.closest(".item");
+			if (item) ItemSelection.setIndex(Math.floor(item.getAttribute("data-index")));
+		});
+	};
+	/**
+	* Once append to body
+	*/
+	ItemSelection.onAppend = function onAppend() {
+		this._host.style.top = `${(Renderer.height - 200) / 2}px`;
+		this._host.style.left = `${(Renderer.width - 200) / 2}px`;
+	};
+	/**
+	* Add elements to the list
+	*
+	* @param {Array} list object to display
+	*/
+	ItemSelection.setList = function setList(list, isSkill) {
+		const listEl = ItemSelection.getRoot().querySelector(".list");
+		listEl.innerHTML = "";
+		for (let i = 0, count = list.length; i < count; ++i) if (isSkill) {
+			if (list[i] > 0 && list[i] in SkillInfo) {
+				const item = SkillInfo[list[i]];
+				const file = item.Name;
+				const name = item.SkillName;
+				addElement$3(DB.INTERFACE_PATH + "item/" + file + ".bmp", list[i], name);
+			}
+		} else {
+			const item = InventoryController.getItemByIndex(list[i]);
+			if (item) {
+				const it = DB.getItemInfo(item.ITID);
+				if (it) {
+					const file = item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName;
+					const name = DB.getItemName(item, {
+						showItemGrade: false,
+						showItemSlots: false,
+						showItemOptions: false
+					});
+					addElement$3(DB.INTERFACE_PATH + "item/" + file + ".bmp", list[i], name);
+				}
+			}
+		}
+		this.setIndex(list[0]);
+	};
+	/**
+	* Change selection
+	*
+	* @param {number} id in list
+	*/
+	ItemSelection.setIndex = function setIndex(id) {
+		const root = ItemSelection.getRoot();
+		const prev = root.querySelector(`div[data-index="${this.index}"]`);
+		if (prev) prev.style.backgroundColor = "transparent";
+		const next = root.querySelector(`div[data-index="${id}"]`);
+		if (next) next.style.backgroundColor = "#cde0ff";
+		this.index = id;
+	};
+	/**
+	* Select a server, callback
+	*/
+	ItemSelection.selectIndex = function selectIndex() {
+		this.onIndexSelected(this.index);
+		this.remove();
+	};
+	/**
+	* Free variables once removed from HTML
+	*/
+	ItemSelection.onRemove = function onRemove() {
+		this.index = 0;
+	};
+	/**
+	* Set new window name
+	*
+	* @param {string} title
+	*/
+	ItemSelection.setTitle = function setTitle(title) {
+		const text = ItemSelection.getRoot().querySelector(".head .text");
+		if (text) text.textContent = title;
+	};
+	/**
+	* Functions to define
+	*/
+	ItemSelection.onIndexSelected = function onIndexSelected() {};
+	ItemSelection_default = UIManager.addComponent(ItemSelection);
+}));
+// src/UI/Components/PetEvolution/PetEvolution.html?raw
+var PetEvolution_default$2;
+var init_PetEvolution$2 = __esmMin((() => {
+	PetEvolution_default$2 = "<div id=\"PetEvolution\">\r\n	<div class=\"titlebar\" data-background=\"basic_interface/titlebar_mid.bmp\">\r\n		<div class=\"left\">\r\n			<span class=\"text\" data-text=\"2567\">Pet Evolution</span>\r\n		</div>\r\n		<div class=\"right\">\r\n			<button\r\n				class=\"base close\"\r\n				data-background=\"basic_interface/sys_close_off.bmp\"\r\n				data-hover=\"basic_interface/sys_close_on.bmp\"\r\n			></button>\r\n		</div>\r\n		<div class=\"clear\"></div>\r\n	</div>\r\n	<div class=\"content\">\r\n		<div class=\"pet_illust_holder\">\r\n			<div class=\"base_pet_illust\"></div>\r\n			<div class=\"next\">▶</div>\r\n			<div class=\"target_pet_illust\"></div>\r\n		</div>\r\n		<div class=\"pet_eggID_holder\">\r\n			<div class=\"base_petEggId\"></div>\r\n			<div class=\"target_petEggId\"></div>\r\n		</div>\r\n		<div class=\"evo_requirements\"></div>\r\n		<div class=\"footer\">\r\n			<button\r\n				class=\"evolve\"\r\n				data-background=\"btn_ok.bmp\"\r\n				data-hover=\"btn_ok_a.bmp\"\r\n				data-down=\"btn_ok_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"big_cancel\"\r\n				data-background=\"btn_cancel.bmp\"\r\n				data-hover=\"btn_cancel_a.bmp\"\r\n				data-down=\"btn_cancel_b.bmp\"\r\n			></button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
+}));
+// src/UI/Components/PetEvolution/PetEvolution.css?raw
+var PetEvolution_default$1;
+var init_PetEvolution$1 = __esmMin((() => {
+	PetEvolution_default$1 = ":host {\r\n	width: 280px;\r\n	height: 380px;\r\n	top: 200px;\r\n	left: 200px;\r\n}\r\n\r\n#PetEvolution {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 380px;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n\r\n#PetEvolution .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#PetEvolution .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n#PetEvolution .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 80px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#PetEvolution .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n#PetEvolution .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n#PetEvolution .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#PetEvolution .content {\r\n	background-repeat: no-repeat;\r\n	position: relative;\r\n	width: 100%;\r\n	height: calc(100% - 17px);\r\n}\r\n\r\n#PetEvolution .pet_illust_holder {\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	width: 100%;\r\n	height: 100px;\r\n	margin-top: 10px;\r\n}\r\n\r\n#PetEvolution .base_pet_illust,\r\n#PetEvolution .target_pet_illust {\r\n	width: 100px;\r\n	height: 100px;\r\n	background-size: contain;\r\n	background-repeat: no-repeat;\r\n	background-position: center;\r\n}\r\n\r\n#PetEvolution .next {\r\n	font-size: 18px;\r\n	margin: 0 10px;\r\n	color: #333;\r\n}\r\n\r\n#PetEvolution .pet_eggID_holder {\r\n	display: flex;\r\n	justify-content: space-around;\r\n	width: 100%;\r\n	padding: 5px 0;\r\n	text-align: center;\r\n}\r\n\r\n#PetEvolution .base_petEggId,\r\n#PetEvolution .target_petEggId {\r\n	cursor: pointer;\r\n	color: blue;\r\n	text-decoration: underline;\r\n	font-size: 11px;\r\n}\r\n\r\n#PetEvolution .pet_eggID_holder > div:nth-child(2) {\r\n	margin-left: 20px;\r\n}\r\n\r\n#PetEvolution .evo_requirements {\r\n	padding: 5px 15px;\r\n	font-size: 11px;\r\n	overflow-y: auto;\r\n	max-height: 140px;\r\n}\r\n\r\n#PetEvolution .evo_item_name {\r\n	color: blue;\r\n	text-decoration: underline;\r\n}\r\n\r\n#PetEvolution .footer {\r\n	position: absolute;\r\n	bottom: 10px;\r\n	width: 100%;\r\n	display: flex;\r\n	justify-content: center;\r\n	gap: 10px;\r\n}\r\n\r\n#PetEvolution .evolve,\r\n#PetEvolution .big_cancel {\r\n	width: 42px;\r\n	height: 20px;\r\n	border: 0;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n";
+}));
+// src/UI/Components/PetEvolution/PetEvolution.js
+/**
+* Send a request to evolve the pet.
+* If the player has enough materials, send a PACKET.CZ.PET_EVOLUTION packet.
+* If the player does not have enough materials, display an error message.
+*/
+function onRequestEvolve() {
+	if (PetEvolution.hasEnoughMaterials() === true) {
+		const pkt = new PACKET.CZ.PET_EVOLUTION();
+		pkt.evolutionPetEggITID = targetEvoPetEggId;
+		Network.sendPacket(pkt);
+	} else ChatBox_default.addText(DB.getMessage(2574), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+}
+/**
+* Closing window
+*/
+function onClose$3() {
+	if (PetEvolution._host) PetEvolution._host.style.display = "none";
+	currentMaterials = [];
+	targetEvoPetEggId = 0;
+}
+/**
+* Get item info (open description window)
+*/
+function onItemInfo$4(event) {
+	event.stopImmediatePropagation();
+	const ITID = parseInt(event.currentTarget.getAttribute("data-index"), 10);
+	const item = DB.getItemInfo(ITID);
+	if (!item) return;
+	item.ITID = ITID;
+	item.IsIdentified = 1;
+	if (ItemInfo_default.uid === item.ITID) {
+		ItemInfo_default.remove();
+		return;
+	}
+	ItemInfo_default.append();
+	ItemInfo_default.uid = item.ITID;
+	ItemInfo_default.setItem(item);
+}
+/**
+* Handle the result of a pet evolution request
+* @param {PACKET.ZC.PET_EVOLUTION} pkt
+*/
+function onPetEvolveResult(pkt) {
+	if (pkt) switch (pkt.result) {
+		case 0:
+			ChatBox_default.addText(DB.getMessage(2571), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			break;
+		case 1:
+			ChatBox_default.addText(DB.getMessage(2572), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			break;
+		case 2:
+			ChatBox_default.addText(DB.getMessage(2573), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			break;
+		case 3:
+		case 4:
+			ChatBox_default.addText(DB.getMessage(2575), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			break;
+		case 5:
+			ChatBox_default.addText(DB.getMessage(2576), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			break;
+		case 6: if (PetEvolution._host) PetEvolution._host.style.display = "none";
+	}
+}
+var PetEvolution, currentMaterials, targetEvoPetEggId, _preferences$6, PetEvolution_default;
+var init_PetEvolution = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	init_Preferences$1();
+	init_Renderer();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_UIManager();
+	init_GUIComponent();
+	init_ChatBox();
+	init_Inventory();
+	init_ItemInfo();
+	init_PetEvolution$2();
+	init_PetEvolution$1();
+	PetEvolution = new GUIComponent("PetEvolution", PetEvolution_default$1);
+	PetEvolution.render = () => PetEvolution_default$2;
+	currentMaterials = [];
+	targetEvoPetEggId = 0;
+	_preferences$6 = Preferences.get("PetEvolution", {
+		x: 200,
+		y: 200,
+		show: true
+	}, 1);
+	/**
+	* Initialize component
+	*/
+	PetEvolution.init = function init() {
+		this.draggable(".titlebar");
+		const root = PetEvolution.getRoot();
+		const closeBtn = root.querySelector(".close");
+		if (closeBtn) {
+			closeBtn.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
+			closeBtn.addEventListener("click", () => {
+				onClose$3();
+			});
+		}
+		const cancelBtn = root.querySelector(".big_cancel");
+		if (cancelBtn) cancelBtn.addEventListener("click", () => {
+			onClose$3();
+		});
+		const evolveBtn = root.querySelector(".evolve");
+		if (evolveBtn) evolveBtn.addEventListener("click", () => {
+			onRequestEvolve();
+		});
+	};
+	PetEvolution.onAppend = function onAppend() {
+		const rect = this._host.getBoundingClientRect();
+		const hostHeight = rect.height || 380;
+		const hostWidth = rect.width || 280;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$6.y), Renderer.height - hostHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$6.x), Renderer.width - hostWidth)}px`;
+	};
+	/**
+	* Once remove from body, save user preferences
+	*/
+	PetEvolution.onRemove = function onRemove() {
+		_preferences$6.show = this._host.style.display !== "none";
+		_preferences$6.y = parseInt(this._host.style.top, 10);
+		_preferences$6.x = parseInt(this._host.style.left, 10);
+		_preferences$6.save();
+		currentMaterials = [];
+		targetEvoPetEggId = 0;
+	};
+	/**
+	* Update UI
+	*
+	* @param {object} pet evolution info
+	*/
+	PetEvolution.SetInfo = function SetInfo(baseJobID) {
+		const root = PetEvolution.getRoot();
+		const baseData = DB.getPetByJobID(baseJobID);
+		if (!baseData) {
+			console.warn("Pet Base Data data not found");
+			return;
+		}
+		const evoData = DB.getPetByEggID(Number(Object.keys(baseData.Evolution)[0]));
+		if (!evoData) {
+			console.warn("Evo Data data not found");
+			return;
+		}
+		Client.loadFile("data/texture/userinterface/illust/" + baseData.PetIllust, function(url) {
+			const el = root.querySelector(".base_pet_illust");
+			if (el) el.style.backgroundImage = `url(${url})`;
+		});
+		Client.loadFile("data/texture/userinterface/illust/" + evoData.PetIllust, function(url) {
+			const el = root.querySelector(".target_pet_illust");
+			if (el) el.style.backgroundImage = `url(${url})`;
+		});
+		targetEvoPetEggId = evoData.PetEggID;
+		const basePetEggEl = root.querySelector(".base_petEggId");
+		if (basePetEggEl) {
+			basePetEggEl.textContent = baseData.PetString;
+			basePetEggEl.setAttribute("data-index", baseData.PetEggID);
+			basePetEggEl.addEventListener("click", onItemInfo$4);
+		}
+		const targetPetEggEl = root.querySelector(".target_petEggId");
+		if (targetPetEggEl) {
+			targetPetEggEl.textContent = evoData.PetString;
+			targetPetEggEl.setAttribute("data-index", evoData.PetEggID);
+			targetPetEggEl.addEventListener("click", onItemInfo$4);
+		}
+		const reqBox = root.querySelector(".evo_requirements");
+		if (!reqBox) return;
+		reqBox.innerHTML = "";
+		const targetEggID = Number(Object.keys(baseData.Evolution)[0]);
+		const materials = baseData.Evolution[targetEggID];
+		currentMaterials = materials;
+		const title = document.createElement("div");
+		title.className = "evo_requirements_title";
+		title.textContent = DB.getMessage(2569);
+		reqBox.appendChild(title);
+		const spacer = document.createElement("div");
+		spacer.className = "evo_requirement_spacer";
+		spacer.style.height = "20px";
+		reqBox.appendChild(spacer);
+		materials.forEach((mat) => {
+			const item = DB.getItemInfo(mat.MaterialID);
+			const itemName = item ? item.identifiedDisplayName || item.Name : `Item ${mat.MaterialID}`;
+			const row = document.createElement("div");
+			row.className = "evo_requirement_row";
+			const nameSpan = document.createElement("span");
+			nameSpan.className = "evo_item_name";
+			nameSpan.textContent = itemName;
+			nameSpan.setAttribute("data-index", mat.MaterialID);
+			nameSpan.style.cursor = "pointer";
+			nameSpan.addEventListener("click", onItemInfo$4);
+			const amountSpan = document.createElement("span");
+			amountSpan.className = "evo_item_amount";
+			amountSpan.textContent = ` - ${mat.Amount} ea`;
+			row.appendChild(nameSpan);
+			row.appendChild(amountSpan);
+			reqBox.appendChild(row);
+		});
+		const spacer2 = document.createElement("div");
+		spacer2.className = "evo_requirement_spacer2";
+		spacer2.style.height = "35px";
+		reqBox.appendChild(spacer2);
+		const title2 = document.createElement("div");
+		title2.className = "evo_requirements_title2";
+		title2.textContent = DB.getMessage(2570);
+		reqBox.appendChild(title2);
+	};
+	/**
+	* Check if player has enough materials for evolution
+	*
+	* @return {boolean} True if player has enough materials, false otherwise
+	*/
+	PetEvolution.hasEnoughMaterials = function() {
+		if (!currentMaterials) return false;
+		for (const mat of currentMaterials) {
+			const item = InventoryController.getItemById(mat.MaterialID);
+			if ((item ? item.count : 0) < mat.Amount) return false;
+		}
+		return true;
+	};
+	/**
+	* Packet Hooks to functions
+	*/
+	Network.hookPacket(PACKET.ZC.PET_EVOLUTION_RESULT, onPetEvolveResult);
+	PetEvolution_default = UIManager.addComponent(PetEvolution);
+}));
+// src/Engine/MapEngine/Pet.js
+/**
+* Server ask to select a monster
+*
+* @param {object} pkt - PACKET.ZC.START_CAPTURE
+*/
+function onStartCapture(pkt) {
+	const fakeSkill = {
+		SKID: -10,
+		level: 0
+	};
+	SkillTargetSelection_default.append();
+	SkillTargetSelection_default.set(fakeSkill, SkillTargetSelection_default.TYPE.PET, "Capture Monster");
+	SkillTargetSelection_default.onPetSelected = function onPetSelected(gid) {
+		SlotMachine_default.append();
+		SlotMachine_default.onTry = function onTry() {
+			const _pkt = new PACKET.CZ.TRYCAPTURE_MONSTER();
+			_pkt.targetAID = gid;
+			Network.sendPacket(_pkt);
+		};
+	};
+}
+/**
+* Received capture result from server
+*
+* @param {object} pkt - PACKET.ZC.TRYCAPTURE_MONSTER
+*/
+function onCaptureResult(pkt) {
+	SlotMachine_default.setResult(pkt.result);
+}
+/**
+* Get pet list from server
+*
+* @param {object} pkt - PACKET.ZC.PETEGG_LIST
+*/
+function onPetList(pkt) {
+	if (!pkt.eggList.length) return;
+	ItemSelection_default.append();
+	ItemSelection_default.setList(pkt.eggList);
+	ItemSelection_default.setTitle(DB.getMessage(599));
+	ItemSelection_default.onIndexSelected = function(index) {
+		if (index > -1) {
+			const _pkt = new PACKET.CZ.SELECT_PETEGG();
+			_pkt.index = index;
+			Network.sendPacket(_pkt);
+		}
+	};
+}
+/**
+* Get own pet information from server
+*
+* @param {object} pkt - PACKET.ZC.PROPERTY_PET
+*/
+function onPetInformation(pkt) {
+	PetInformations_default.append();
+	PetInformations_default.setInformations(pkt);
+	if (SessionStorage_default.petId) {
+		SessionStorage_default.pet.name = pkt.szName;
+		const entity = EntityManager.get(SessionStorage_default.petId);
+		if (entity) {
+			const oldHungry = SessionStorage_default.pet.hungry || pkt.nFullness;
+			SessionStorage_default.pet.job = pkt.job;
+			SessionStorage_default.pet.clevel = pkt.nLevel;
+			SessionStorage_default.pet.friendly = pkt.nRelationship;
+			SessionStorage_default.pet.oldHungry = oldHungry;
+			SessionStorage_default.pet.hungry = pkt.nFullness;
+			entity.display.name = pkt.szName;
+			entity.life.intimacy = pkt.nRelationship;
+			entity.life.hp = pkt.nFullness;
+			entity.life.hp_max = 100;
+			entity.life.update();
+		}
+	}
+}
+/**
+* Send pet talk and emotion packets for an action
+*
+* @param {number} action - PetMessageConst action
+* @param {number} [hungerValue] - Override hunger value (defaults to Session.pet.hungry)
+*/
+function sendPetAct(action, hungerValue = SessionStorage_default.pet.hungry) {
+	const friendly = DB.getPetFriendlyState(SessionStorage_default.pet.friendly);
+	const hunger = DB.getPetHungryState(hungerValue);
+	const talk = DB.getPetTalkNumber(SessionStorage_default.pet.job, action, hunger, SessionStorage_default.Sex);
+	const emotion = DB.getPetEmotion(hunger, friendly, action);
+	if (emotion !== false) {
+		const emotionPkt = new PACKET.CZ.PET_ACT();
+		emotionPkt.data = emotion * 10 + 2;
+		Network.sendPacket(emotionPkt);
+	}
+	if (talk) {
+		const talkPkt = new PACKET.CZ.PET_ACT();
+		talkPkt.data = talk;
+		Network.sendPacket(talkPkt);
+	}
+}
+/**
+* Result from feeding your pet
+*
+* @param {object} pkt - PACKET.ZC.FEED_PET
+*/
+function onFeedResult$1(pkt) {
+	if (!pkt.cRet) {
+		ChatBox_default.addText(DB.getMessage(591).replace("%s", DB.getItemInfo(pkt.ITID).identifiedDisplayName), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+		return;
+	}
+	sendPetAct(PetMessageConst_default.PM_FEEDING, SessionStorage_default.pet.oldHungry);
+}
+/**
+* Pet talk (don't know where to put this) (MrUnzO)
+*
+*/
+function petTalk(GID, msg) {
+	const entity = EntityManager.get(GID);
+	const name = getPetName(entity);
+	if (!name) return;
+	ChatBox_default.addText(`${name} : ${msg}`, ChatBox_default.TYPE.PUBLIC, ChatBox_default.FILTER.PUBLIC_CHAT);
+	entity.dialog.set(msg);
+}
+/**
+* Name to print in front of a pet's talk, empty while it is still unknown
+*
+* @see docs/reference/pet/talk-name.md
+* @param {object} entity
+* @return {string}
+*/
+function getPetName(entity) {
+	if (entity.display.name) return entity.display.name;
+	if (entity.GID === SessionStorage_default.petId && SessionStorage_default.pet.name) return SessionStorage_default.pet.name;
+	const now = Date.now();
+	if (entity.display.load === entity.display.TYPE.NONE || now - (_nameRequestTick[entity.GID] || 0) >= NAME_REQUEST_DELAY) {
+		_nameRequestTick[entity.GID] = now;
+		entity.display.load = entity.display.TYPE.LOADING;
+		let pkt;
+		if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.REQNAME2();
+		else pkt = new PACKET.CZ.REQNAME();
+		pkt.AID = entity.GID;
+		Network.sendPacket(pkt);
+	}
+	return "";
+}
+/**
+* Update pet information
+*
+* @param {object} pkt - PACKET.ZC.CHANGESTATE_PET
+*/
+function onPetInformationUpdate(pkt) {
+	const entity = EntityManager.get(pkt.GID);
+	let path;
+	if (!entity) return;
+	switch (pkt.type) {
+		case 0:
+			SessionStorage_default.petId = pkt.GID;
+			SessionStorage_default.pet.GID = pkt.GID;
+			SessionStorage_default.pet.job = entity._job;
+			break;
+		case 1:
+			PetInformations_default.setIntimacy(pkt.data);
+			SessionStorage_default.pet.friendly = pkt.data;
+			break;
+		case 2: {
+			PetInformations_default.setHunger(pkt.data);
+			entity.life.hp = pkt.data;
+			entity.life.hp_max = 100;
+			entity.life.update();
+			const oldHungry = SessionStorage_default.pet.hungry;
+			SessionStorage_default.pet.oldHungry = oldHungry;
+			SessionStorage_default.pet.hungry = pkt.data;
+			break;
+		}
+		case 3:
+			if (pkt.data) path = DB.getPetEquipPath(pkt.data);
+			if (!path && entity.files.body.spr) path = entity.files.body.spr.replace(/\.spr$/i, ".act");
+			if (path) Client.loadFile(path, function() {
+				entity.files.body.act = path;
+			});
+			break;
+		case 4: {
+			const action = [
+				entity.ACTION.PERF1,
+				entity.ACTION.PERF2,
+				entity.ACTION.PERF3,
+				entity.ACTION.SPECIAL
+			];
+			entity.setAction({
+				action: action[(pkt.data - 1 + action.length) % action.length],
+				frame: 0,
+				repeat: false,
+				play: true,
+				next: {
+					action: entity.ACTION.IDLE,
+					frame: 0,
+					repeat: true,
+					play: true,
+					next: false
+				}
+			});
+			break;
+		}
+	}
+}
+/**
+* Perform a pet action
+*
+* @see docs/reference/pet/talk-wire-format.md
+* @param {object} pkt - PACKET.ZC.PET_ACT
+*/
+function onPetAction(pkt) {
+	const entity = EntityManager.get(pkt.GID);
+	if (!entity) return;
+	const kind = pkt.data % 10;
+	const value = Math.floor(pkt.data / 10);
+	if (kind === 2) {
+		const emotionId = value;
+		if (Emotions_default.indexes[emotionId] !== void 0) entity.attachments.add({
+			frame: Emotions_default.indexes[emotionId],
+			file: "emotion",
+			play: true,
+			head: true,
+			repeat: false,
+			depth: 5
+		});
+	} else {
+		const text = DB.getPetTalk(pkt.data);
+		if (text) petTalk(pkt.GID, text);
+	}
+}
+/**
+* Initialize
+*/
+function NPCEngine$2() {
+	Network.hookPacket(PACKET.ZC.START_CAPTURE, onStartCapture);
+	Network.hookPacket(PACKET.ZC.TRYCAPTURE_MONSTER, onCaptureResult);
+	Network.hookPacket(PACKET.ZC.PETEGG_LIST, onPetList);
+	Network.hookPacket(PACKET.ZC.PROPERTY_PET, onPetInformation);
+	Network.hookPacket(PACKET.ZC.FEED_PET, onFeedResult$1);
+	Network.hookPacket(PACKET.ZC.CHANGESTATE_PET, onPetInformationUpdate);
+	Network.hookPacket(PACKET.ZC.PET_ACT, onPetAction);
+}
+var _nameRequestTick, NAME_REQUEST_DELAY;
+var init_Pet = __esmMin((() => {
+	init_DBManager();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_PacketVerManager();
+	init_Client();
+	init_SessionStorage();
+	init_EntityManager();
+	init_UIManager();
+	init_SlotMachine();
+	init_SkillTargetSelection();
+	init_ItemSelection();
+	init_ChatBox();
+	init_PetInformations();
+	init_Emotions();
+	init_PetMessageConst();
+	init_PetEvolution();
+	_nameRequestTick = {};
+	NAME_REQUEST_DELAY = 2500;
+	/**
+	* Client request to feed QPet.
+	*/
+	PetInformations_default.reqPetFeed = function reqPetFeed() {
+		UIManager.showPromptBox(DB.getMessage(601), "ok", "cancel", () => {
+			const pkt = new PACKET.CZ.COMMAND_PET();
+			pkt.cSub = 1;
+			Network.sendPacket(pkt);
+		});
+	};
+	/**
+	* Client request to do a performance
+	*/
+	PetInformations_default.reqPetAction = function reqPetAction() {
+		const pkt = new PACKET.CZ.COMMAND_PET();
+		pkt.cSub = 2;
+		Network.sendPacket(pkt);
+	};
+	/**
+	* Qpet -> Egg
+	*/
+	PetInformations_default.reqBackToEgg = function reqBackToEgg() {
+		const pkt = new PACKET.CZ.COMMAND_PET();
+		pkt.cSub = 3;
+		Network.sendPacket(pkt);
+		PetInformations_default.remove();
+	};
+	/**
+	* UnEquip pet accessory
+	*/
+	PetInformations_default.reqUnEquipPet = function reqUnEquipPet() {
+		const pkt = new PACKET.CZ.COMMAND_PET();
+		pkt.cSub = 4;
+		Network.sendPacket(pkt);
+	};
+	/**
+	* Rename QPet
+	*
+	* @param {string} new pet name
+	*/
+	PetInformations_default.reqNameEdit = function reqNameEdit(name) {
+		const pkt = new PACKET.CZ.RENAME_PET();
+		pkt.szName = name;
+		Network.sendPacket(pkt);
+	};
+	/**
+	* Request a pet evolution
+	* @param {number} baseJobID - The Job ID of the base pet
+	* @throws {Error} If the pet's friendly level is less than 1000
+	*/
+	PetInformations_default.reqEvolution = function reqEvolution(baseJobID) {
+		if (SessionStorage_default.pet.friendly < 1e3) {
+			ChatBox_default.addText(DB.getMessage(2576), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			return;
+		} else {
+			PetEvolution_default.prepare();
+			PetEvolution_default.SetInfo(baseJobID);
+			PetEvolution_default.append();
+			PetEvolution_default.ui.show();
+			if (PetInformations_default.ui) PetInformations_default.ui.hide();
+		}
+	};
+}));
 // src/Utils/colors.js
 /**
 * Convert a uint32 color value from BGR format to RGB format.
@@ -350234,22 +351111,8 @@ function onParameterChange$1(pkt) {
 				if (SessionStorage_default.hasParty) controller.updateMemberLife(SessionStorage_default.AID, SessionStorage_default.Entity.life.canvas, SessionStorage_default.Entity.life.hp, SessionStorage_default.Entity.life.hp_max);
 			}
 			if (SessionStorage_default.Entity.life.hp <= .25 * SessionStorage_default.Entity.life.hp_max) {
-				if (SessionStorage_default.pet.friendly > 900 && (SessionStorage_default.pet.lastTalk || 0) + 1e4 < Date.now()) {
-					const hunger = DB.getPetHungryState(SessionStorage_default.pet.oldHungry);
-					const talk = DB.getPetTalkNumber(SessionStorage_default.pet.job, PetMessageConst_default.PM_DANGER, hunger);
-					const _pkt = new PACKET.CZ.PET_ACT();
-					_pkt.data = talk;
-					Network.sendPacket(_pkt);
-					SessionStorage_default.pet.lastTalk = Date.now();
-				}
-			}
-			if (SessionStorage_default.Entity.life.hp <= 1) {
-				if (SessionStorage_default.pet.friendly > 900) {
-					const hunger = DB.getPetHungryState(SessionStorage_default.pet.oldHungry);
-					const talk = DB.getPetTalkNumber(SessionStorage_default.pet.job, PetMessageConst_default.PM_DEAD, hunger);
-					const _pkt = new PACKET.CZ.PET_ACT();
-					_pkt.data = talk;
-					Network.sendPacket(_pkt);
+				if (SessionStorage_default.petId && EntityManager.get(SessionStorage_default.petId) && (SessionStorage_default.pet.lastTalk || 0) + 5e3 < Date.now() && Math.random() * 100 < 50) {
+					sendPetAct(PetMessageConst_default.PM_DANGER);
 					SessionStorage_default.pet.lastTalk = Date.now();
 				}
 			}
@@ -350281,12 +351144,8 @@ function onParameterChange$1(pkt) {
 			BasicInfoController.update("blvl", amount);
 			EquipmentController.onLevelUp();
 			ChangeCart_default.onLevelUp(amount);
-			if (SessionStorage_default.pet.friendly > 900) {
-				const hunger = DB.getPetHungryState(SessionStorage_default.pet.oldHungry);
-				const talk = DB.getPetTalkNumber(SessionStorage_default.pet.job, PetMessageConst_default.PM_LEVELUP, hunger);
-				const _pkt = new PACKET.CZ.PET_ACT();
-				_pkt.data = talk;
-				Network.sendPacket(_pkt);
+			if (SessionStorage_default.petId && EntityManager.get(SessionStorage_default.petId)) {
+				sendPetAct(PetMessageConst_default.PM_LEVELUP);
 				SessionStorage_default.pet.lastTalk = Date.now();
 			}
 			break;
@@ -350732,6 +351591,7 @@ var init_Main = __esmMin((() => {
 	init_ChangeCart();
 	init_PartyFriends();
 	init_PetMessageConst();
+	init_Pet();
 	init_colors();
 	init_BasicInfo();
 	init_SkillList();
@@ -351142,7 +352002,7 @@ function onBGM(pkt) {
 /**
 * Initialize
 */
-function NPCEngine$2() {
+function NPCEngine$1() {
 	Network.hookPacket(PACKET.ZC.SAY_DIALOG, onMessage);
 	Network.hookPacket(PACKET.ZC.WAIT_DIALOG, onNextAppear);
 	Network.hookPacket(PACKET.ZC.CLOSE_DIALOG, onCloseAppear);
@@ -351842,6 +352702,12 @@ var init_StatusEffects = __esmMin((() => {
 	init_EffectManager();
 }));
 // src/Engine/MapEngine/Entity.js
+function maybeTriggerPetHuntingTalk(srcEntity) {
+	if (SessionStorage_default.Entity && srcEntity.GID === SessionStorage_default.Entity.GID && SessionStorage_default.petId && EntityManager.get(SessionStorage_default.petId) && (SessionStorage_default.pet.lastTalk || 0) + 6e4 < Date.now() && Math.random() * 100 < 25) {
+		sendPetAct(PetMessageConst_default.PM_HUNTING);
+		SessionStorage_default.pet.lastTalk = Date.now();
+	}
+}
 /**
 * Spam an entity on the map
 * Generic packet handler
@@ -352036,7 +352902,13 @@ function onEntityVanish(pkt) {
 				if (entity.objecttype !== Entity.TYPE_PC) entity.aura.remove(EffectManager);
 				if (pkt.type === Entity.VT.DEAD) EntityManager.removeLife(pkt.GID);
 		}
-		if (pkt.GID === SessionStorage_default.Entity.GID && pkt.type === 1) Escape_default.showDeathMenu(haveSiegfriedItem());
+		if (SessionStorage_default.Entity && pkt.GID === SessionStorage_default.Entity.GID && pkt.type === Entity.VT.DEAD) {
+			Escape_default.showDeathMenu(haveSiegfriedItem());
+			if (SessionStorage_default.petId && EntityManager.get(SessionStorage_default.petId)) {
+				sendPetAct(PetMessageConst_default.PM_DEAD);
+				SessionStorage_default.pet.lastTalk = Date.now();
+			}
+		}
 		const deathDelay = pkt.type === Entity.VT.DEAD && entity.objecttype !== Entity.TYPE_PC && entity._deathSyncTick > Renderer.tick ? entity._deathSyncTick - Renderer.tick + C_DEATH_SYNC_OFFSET : 0;
 		EntityManager.removeGID(pkt.GID);
 		const playDeath = () => {
@@ -352341,16 +353213,7 @@ function onEntityAction(pkt) {
 					next: false
 				}
 			});
-			if (SessionStorage_default.Entity && srcEntity.GID === SessionStorage_default.Entity.GID && SessionStorage_default.pet && SessionStorage_default.pet.friendly > 900 && (SessionStorage_default.pet.lastTalk || 0) + 1e4 < Date.now()) {
-				if (parseInt(Math.random() * 10) < 3) {
-					const hunger = DB.getPetHungryState(SessionStorage_default.pet.oldHungry);
-					const talk = DB.getPetTalkNumber(SessionStorage_default.pet.job, PetMessageConst_default.PM_HUNTING, hunger);
-					const talkPkt = new PACKET.CZ.PET_ACT();
-					talkPkt.data = talk;
-					Network.sendPacket(talkPkt);
-					SessionStorage_default.pet.lastTalk = Date.now();
-				}
-			}
+			maybeTriggerPetHuntingTalk(srcEntity);
 			break;
 		}
 		case 1:
@@ -352782,16 +353645,7 @@ function onEntityUseSkillToAttack(pkt) {
 			} else if (DB.isDoram(srcEntity.job)) srcEntity.setAction(SkillAction["DEFAULT_DORAM"](srcEntity, Renderer.tick, pkt));
 			else if (DB.isMonk(srcEntity.job)) srcEntity.setAction(SkillAction["DEFAULT_MONK"](srcEntity, Renderer.tick, pkt));
 			else srcEntity.setAction(SkillAction["DEFAULT"](srcEntity, Renderer.tick, pkt));
-			if (srcEntity.GID === SessionStorage_default.Entity.GID && SessionStorage_default.pet.friendly > 900 && (SessionStorage_default.pet.lastTalk || 0) + 1e4 < Date.now()) {
-				if (parseInt(Math.random() * 10) < 3) {
-					const hunger = DB.getPetHungryState(SessionStorage_default.pet.oldHungry);
-					const talk = DB.getPetTalkNumber(SessionStorage_default.pet.job, PetMessageConst_default.PM_HUNTING, hunger);
-					const talkPkt = new PACKET.CZ.PET_ACT();
-					talkPkt.data = talk;
-					Network.sendPacket(talkPkt);
-					SessionStorage_default.pet.lastTalk = Date.now();
-				}
-			}
+			maybeTriggerPetHuntingTalk(srcEntity);
 		}
 		if (srcEntity.falcon) {
 			if (pkt.SKID == SkillConst_default.HT_BLITZBEAT || pkt.SKID == SkillConst_default.SN_FALCONASSAULT) {
@@ -353358,7 +354212,16 @@ function onEntityStatusChange(pkt) {
 			updateEntityStyle(entity);
 		});
 	}
-	updateStatusEffects(pkt.AID, pkt.index, Object.prototype.hasOwnProperty.call(pkt, "state") ? pkt.state : 1);
+	const isStatusActive = Object.prototype.hasOwnProperty.call(pkt, "state") ? pkt.state : 1;
+	const merTalk = MER_TALK_STATUS[pkt.index];
+	if (merTalk && isStatusActive) {
+		entity.dialog.set(merTalk);
+		EffectManager.spam({
+			effectId: EffectConst_default.EF_AGIUP,
+			ownerAID: entity.GID
+		});
+	}
+	updateStatusEffects(pkt.AID, pkt.index, isStatusActive);
 	processBlockStatus(entity, pkt);
 	if (entity === SessionStorage_default.Entity) StatusIcons_default.update(pkt.index, pkt.state, pkt.RemainMS);
 }
@@ -353804,7 +354667,7 @@ function EntityEngine() {
 	Network.hookPacket(PACKET.ZC.ACK_CHANGE_TITLE, onTitleChangeAck);
 	Network.hookPacket(PACKET.ZC.HAT_EFFECT, onHatEffects);
 }
-var SkillNameDisplayExclude, SkillBlueCombo, C_MULTIHIT_DELAY, C_DEATH_SYNC_OFFSET, AVG_ATTACK_SPEED, AVG_ATTACKED_SPEED, MAX_ATTACKMT, clanEmblems;
+var MER_TALK_STATUS, SkillNameDisplayExclude, SkillBlueCombo, C_MULTIHIT_DELAY, C_DEATH_SYNC_OFFSET, AVG_ATTACK_SPEED, AVG_ATTACKED_SPEED, MAX_ATTACKMT, clanEmblems;
 var init_Entity = __esmMin((() => {
 	init_DBManager();
 	init_SkillConst();
@@ -353851,7 +354714,15 @@ var init_Entity = __esmMin((() => {
 	init_CartItems();
 	init_ScreenEffectManager();
 	init_StatusEffects();
+	init_Pet();
 	init_ArrowFlight();
+	MER_TALK_STATUS = {
+		[StatusConst_default.MER_FLEE]: "FLEE UP!",
+		[StatusConst_default.MER_ATK]: "ATK UP!",
+		[StatusConst_default.MER_HIT]: "DEX UP!",
+		[StatusConst_default.MER_HP]: "HP UP!",
+		[StatusConst_default.MER_SP]: "SP UP!"
+	};
 	SkillNameDisplayExclude = [
 		SkillConst_default.TF_HIDING,
 		SkillConst_default.AS_CLOAKING,
@@ -353964,7 +354835,7 @@ var init_ItemObtain$1 = __esmMin((() => {
 /**
 * Sanitize HTML, allowing only whitelisted tags (font, i, b)
 */
-function _sanitizeHtml$6(str) {
+function _sanitizeHtml$5(str) {
 	const whitelist = [
 		"font",
 		"i",
@@ -354040,7 +354911,7 @@ var init_ItemObtain = __esmMin((() => {
 		const resource = item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName;
 		this.placeOnTop();
 		const content = root.querySelector(".content");
-		if (content) content.innerHTML = `<img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" class="item-${item.ITID}" width="24" height="24" /> ` + _sanitizeHtml$6(`${display} ${DB.getMessage(696).replace("%d", item.count || 1)}`);
+		if (content) content.innerHTML = `<img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" class="item-${item.ITID}" width="24" height="24" /> ` + _sanitizeHtml$5(`${display} ${DB.getMessage(696).replace("%d", item.count || 1)}`);
 		const el = root.querySelector("#ItemObtain");
 		this._host.style.left = `${Renderer.width - (el ? el.offsetWidth : 0) >> 1}px`;
 		Client.loadFile(DB.INTERFACE_PATH + "item/" + resource + ".bmp", (url) => {
@@ -354051,170 +354922,6 @@ var init_ItemObtain = __esmMin((() => {
 		_timer = Events.setTimeout(this.timeEnd.bind(this), _life);
 	};
 	ItemObtain_default = UIManager.addComponent(ItemObtain);
-}));
-// src/UI/Components/ItemSelection/ItemSelection.html?raw
-var ItemSelection_default$2;
-var init_ItemSelection$2 = __esmMin((() => {
-	ItemSelection_default$2 = "<div id=\"ItemSelection\">\r\n	<div class=\"head\">\r\n		<ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image>\r\n		<span class=\"text\"></span>\r\n	</div>\r\n	<div class=\"bottom\">\r\n		<ui-image src=\"login_interface/win_service.bmp\"></ui-image>\r\n		<ui-button class=\"btn cancel\" bg=\"btn_cancel.bmp\" hover=\"btn_cancel_a.bmp\" down=\"btn_cancel_b.bmp\"></ui-button>\r\n		<ui-button class=\"btn ok\" bg=\"btn_ok.bmp\" hover=\"btn_ok_a.bmp\" down=\"btn_ok_b.bmp\"></ui-button>\r\n	</div>\r\n	<div class=\"content\">\r\n		<div class=\"list\"></div>\r\n	</div>\r\n</div>\r\n";
-}));
-// src/UI/Components/ItemSelection/ItemSelection.css?raw
-var ItemSelection_default$1;
-var init_ItemSelection$1 = __esmMin((() => {
-	ItemSelection_default$1 = ":host {\r\n	width: 200px;\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n\r\n#ItemSelection {\r\n	position: absolute;\r\n	width: 200px;\r\n}\r\n#ItemSelection .head {\r\n	position: absolute;\r\n	width: 100%;\r\n	height: 22px;\r\n	top: 0px;\r\n	left: 0px;\r\n	background-repeat: repeat-x;\r\n	background-color: white;\r\n}\r\n#ItemSelection .head .text {\r\n	position: relative;\r\n	top: 2px;\r\n	left: 5px;\r\n	white-space: nowrap;\r\n}\r\n#ItemSelection .bottom {\r\n	position: relative;\r\n	height: 120px;\r\n	top: 80px;\r\n	left: 0px;\r\n}\r\n\r\n#ItemSelection .content {\r\n	position: absolute;\r\n	top: 22px;\r\n	left: 0px;\r\n	background-color: white;\r\n	width: 100%;\r\n}\r\n#ItemSelection .list {\r\n	background-color: #f7f7f7;\r\n	height: 130px;\r\n	overflow-y: auto;\r\n	margin-left: 10px;\r\n	margin-right: 10px;\r\n}\r\n#ItemSelection .list .item {\r\n	display: block;\r\n	height: 28px;\r\n	margin: 4px 4px 4px 4px;\r\n	position: relative;\r\n}\r\n#ItemSelection .list .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#ItemSelection .list .item .name {\r\n	position: absolute;\r\n	top: 7px;\r\n	left: 30px;\r\n	width: 90px;\r\n	white-space: nowrap;\r\n}\r\n\r\n#ItemSelection ui-button.btn {\r\n	position: absolute;\r\n	bottom: 4px;\r\n	width: 42px;\r\n	height: 20px;\r\n}\r\n#ItemSelection .ok {\r\n	right: 50px;\r\n}\r\n#ItemSelection .cancel {\r\n	right: 5px;\r\n}\r\n";
-}));
-// src/UI/Components/ItemSelection/ItemSelection.js
-/**
-* Sanitize HTML, allowing only whitelisted tags (font, i, b)
-*/
-function _sanitizeHtml$5(str) {
-	const whitelist = [
-		"font",
-		"i",
-		"b"
-	];
-	const div = document.createElement("div");
-	div.innerHTML = str;
-	div.querySelectorAll("*").forEach((el) => {
-		if (!whitelist.includes(el.tagName.toLowerCase())) el.replaceWith(...el.childNodes);
-	});
-	return div.innerHTML;
-}
-/**
-* Add an element to the list
-*
-* @param {string} image url
-* @param {number} index in list
-* @param {string} element name
-*/
-function addElement$3(url, index, name) {
-	const root = ItemSelection.getRoot();
-	const listEl = root.querySelector(".list");
-	const div = document.createElement("div");
-	div.className = "item";
-	div.setAttribute("data-index", index);
-	div.innerHTML = `<div class="icon"></div><span class="name">${_sanitizeHtml$5(name)}</span>`;
-	listEl.appendChild(div);
-	Client.loadFile(url, (data) => {
-		const icon = root.querySelector(`div[data-index="${index}"] .icon`);
-		if (icon) icon.style.backgroundImage = `url(${data})`;
-	});
-}
-var ItemSelection, ItemSelection_default;
-var init_ItemSelection = __esmMin((() => {
-	init_DBManager();
-	init_SkillInfo();
-	init_Client();
-	init_Renderer();
-	init_UIManager();
-	init_GUIComponent();
-	init_Inventory();
-	init_Elements();
-	init_ItemSelection$2();
-	init_ItemSelection$1();
-	ItemSelection = new GUIComponent("ItemSelection", ItemSelection_default$1);
-	ItemSelection.render = () => ItemSelection_default$2;
-	/**
-	* Initialize UI
-	*/
-	ItemSelection.init = function init() {
-		const root = ItemSelection.getRoot();
-		this.list = root.querySelector(".list");
-		this.index = 0;
-		this.draggable(root.querySelector(".head"));
-		root.querySelector("ui-button.ok").addEventListener("click", () => {
-			ItemSelection.selectIndex();
-		});
-		root.querySelector("ui-button.cancel").addEventListener("click", () => {
-			ItemSelection.index = -1;
-			ItemSelection.selectIndex();
-		});
-		root.querySelector("#ItemSelection").addEventListener("dblclick", (e) => {
-			if (e.target.closest(".item")) ItemSelection.selectIndex();
-		});
-		root.querySelector("#ItemSelection").addEventListener("mousedown", (e) => {
-			const item = e.target.closest(".item");
-			if (item) ItemSelection.setIndex(Math.floor(item.getAttribute("data-index")));
-		});
-	};
-	/**
-	* Once append to body
-	*/
-	ItemSelection.onAppend = function onAppend() {
-		this._host.style.top = `${(Renderer.height - 200) / 2}px`;
-		this._host.style.left = `${(Renderer.width - 200) / 2}px`;
-	};
-	/**
-	* Add elements to the list
-	*
-	* @param {Array} list object to display
-	*/
-	ItemSelection.setList = function setList(list, isSkill) {
-		const listEl = ItemSelection.getRoot().querySelector(".list");
-		listEl.innerHTML = "";
-		for (let i = 0, count = list.length; i < count; ++i) if (isSkill) {
-			if (list[i] > 0 && list[i] in SkillInfo) {
-				const item = SkillInfo[list[i]];
-				const file = item.Name;
-				const name = item.SkillName;
-				addElement$3(DB.INTERFACE_PATH + "item/" + file + ".bmp", list[i], name);
-			}
-		} else {
-			const item = InventoryController.getItemByIndex(list[i]);
-			if (item) {
-				const it = DB.getItemInfo(item.ITID);
-				if (it) {
-					const file = item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName;
-					const name = DB.getItemName(item, {
-						showItemGrade: false,
-						showItemSlots: false,
-						showItemOptions: false
-					});
-					addElement$3(DB.INTERFACE_PATH + "item/" + file + ".bmp", list[i], name);
-				}
-			}
-		}
-		this.setIndex(list[0]);
-	};
-	/**
-	* Change selection
-	*
-	* @param {number} id in list
-	*/
-	ItemSelection.setIndex = function setIndex(id) {
-		const root = ItemSelection.getRoot();
-		const prev = root.querySelector(`div[data-index="${this.index}"]`);
-		if (prev) prev.style.backgroundColor = "transparent";
-		const next = root.querySelector(`div[data-index="${id}"]`);
-		if (next) next.style.backgroundColor = "#cde0ff";
-		this.index = id;
-	};
-	/**
-	* Select a server, callback
-	*/
-	ItemSelection.selectIndex = function selectIndex() {
-		this.onIndexSelected(this.index);
-		this.remove();
-	};
-	/**
-	* Free variables once removed from HTML
-	*/
-	ItemSelection.onRemove = function onRemove() {
-		this.index = 0;
-	};
-	/**
-	* Set new window name
-	*
-	* @param {string} title
-	*/
-	ItemSelection.setTitle = function setTitle(title) {
-		const text = ItemSelection.getRoot().querySelector(".head .text");
-		if (text) text.textContent = title;
-	};
-	/**
-	* Functions to define
-	*/
-	ItemSelection.onIndexSelected = function onIndexSelected() {};
-	ItemSelection_default = UIManager.addComponent(ItemSelection);
 }));
 // src/UI/Components/MakeItemSelection/MakeItemSelection.html?raw
 var MakeItemSelection_default$2;
@@ -354527,7 +355234,7 @@ function onSendMaterial(event) {
 	event.stopImmediatePropagation();
 	ConvertItems_default.validItemSend(true);
 }
-function onClose$3(event) {
+function onClose$2(event) {
 	event.stopImmediatePropagation();
 	ConvertItems_default.validItemSend(false);
 }
@@ -354550,7 +355257,7 @@ var init_MakeModelMessage = __esmMin((() => {
 		this._host.style.top = `${(Renderer.height - 200) / 2}px`;
 		this._host.style.left = `${(Renderer.width - 200) / 2}px`;
 		root.querySelector("ui-button.ok").addEventListener("click", onSendMaterial);
-		root.querySelector("ui-button.cancel").addEventListener("click", onClose$3);
+		root.querySelector("ui-button.cancel").addEventListener("click", onClose$2);
 		this.draggable(root.querySelector(".titlebar"));
 	};
 	MakeModelMessage_default = UIManager.addComponent(MakeModelMessage);
@@ -354586,7 +355293,7 @@ function onMessageModel(event) {
 	event.stopImmediatePropagation();
 	MakeModelMessage_default.append();
 }
-function onClose$2(event) {
+function onClose$1(event) {
 	event.stopImmediatePropagation();
 	ConvertItems.validItemSend(false);
 }
@@ -354651,7 +355358,7 @@ function onItemDragStart$1(event) {
 /**
 * Display item description
 */
-function onItemInfo$4(event) {
+function onItemInfo$3(event) {
 	event.stopImmediatePropagation();
 	const i = getItemIndexById$1(parseInt(this.getAttribute("data-index"), 10));
 	if (i === -1) return false;
@@ -354743,7 +355450,7 @@ function onItemOver$2() {
 	if (item.IsIdentified) overlay.classList.remove("grey");
 	else overlay.classList.add("grey");
 }
-var _preferences$6, ConvertItems, ConvertItems_default;
+var _preferences$5, ConvertItems, ConvertItems_default;
 var init_ConvertItems = __esmMin((() => {
 	init_DBManager();
 	init_ItemInfo();
@@ -354759,7 +355466,7 @@ var init_ConvertItems = __esmMin((() => {
 	init_Elements();
 	init_ConvertItems$2();
 	init_ConvertItems$1();
-	_preferences$6 = Preferences.get("ConvertItems", {
+	_preferences$5 = Preferences.get("ConvertItems", {
 		x: 200,
 		y: 500,
 		height: 8
@@ -354781,8 +355488,8 @@ var init_ConvertItems = __esmMin((() => {
 		this.draggable(root.querySelector(".head"));
 		root.querySelector(".footer .extend").addEventListener("mousedown", onResize$2);
 		root.querySelector("ui-button.trade").addEventListener("click", onMessageModel);
-		root.querySelector("ui-button.cancel").addEventListener("click", onClose$2);
-		resizeHeight$1(_preferences$6.height);
+		root.querySelector("ui-button.cancel").addEventListener("click", onClose$1);
+		resizeHeight$1(_preferences$5.height);
 		const mainEl = root.querySelector("#ConvertItems");
 		mainEl.addEventListener("drop", onDrop$2);
 		mainEl.addEventListener("dragover", stopPropagation$2);
@@ -354804,7 +355511,7 @@ var init_ConvertItems = __esmMin((() => {
 		});
 		content.addEventListener("contextmenu", (e) => {
 			const item = e.target.closest(".item");
-			if (item) onItemInfo$4.call(item, e);
+			if (item) onItemInfo$3.call(item, e);
 		});
 		this.draggable(root.querySelector(".titlebar"));
 	};
@@ -355014,8 +355721,8 @@ function onItemDragStart(event) {
 */
 function onToggleSelectAmount$1() {
 	const root = ItemListWindowSelection.getRoot();
-	_preferences$5.select_all = !_preferences$5.select_all;
-	Client.loadFile(DB.INTERFACE_PATH + "checkbox_" + (_preferences$5.select_all ? 1 : 0) + ".bmp", (data) => {
+	_preferences$4.select_all = !_preferences$4.select_all;
+	Client.loadFile(DB.INTERFACE_PATH + "checkbox_" + (_preferences$4.select_all ? 1 : 0) + ".bmp", (data) => {
 		const btn = root.querySelector(".selectall");
 		if (btn) btn.style.backgroundImage = `url(${data})`;
 	});
@@ -355023,7 +355730,7 @@ function onToggleSelectAmount$1() {
 /**
 * Display item description
 */
-function onItemInfo$3(event) {
+function onItemInfo$2(event) {
 	event.stopImmediatePropagation();
 	const i = getItemIndexById(parseInt(this.getAttribute("data-index"), 10));
 	if (i === -1) return false;
@@ -355115,7 +355822,7 @@ function onItemOver$1() {
 	if (item.IsIdentified) overlay.classList.remove("grey");
 	else overlay.classList.add("grey");
 }
-var _preferences$5, ItemListWindowSelection, ItemListWindowSelection_default;
+var _preferences$4, ItemListWindowSelection, ItemListWindowSelection_default;
 var init_ItemListWindowSelection = __esmMin((() => {
 	init_DBManager();
 	init_ItemInfo();
@@ -355131,7 +355838,7 @@ var init_ItemListWindowSelection = __esmMin((() => {
 	init_Elements();
 	init_ItemListWindowSelection$2();
 	init_ItemListWindowSelection$1();
-	_preferences$5 = Preferences.get("ItemListWindowSelection", {
+	_preferences$4 = Preferences.get("ItemListWindowSelection", {
 		x: 200,
 		y: 500,
 		height: 8,
@@ -355154,7 +355861,7 @@ var init_ItemListWindowSelection = __esmMin((() => {
 		this.draggable(root.querySelector(".head"));
 		root.querySelector(".footer .extend").addEventListener("mousedown", onResize$1);
 		root.querySelector(".event_selectall").addEventListener("mousedown", onToggleSelectAmount$1);
-		resizeHeight(_preferences$5.height);
+		resizeHeight(_preferences$4.height);
 		const mainEl = root.querySelector("#ItemListWindowSelection");
 		mainEl.addEventListener("drop", onDrop$1);
 		mainEl.addEventListener("dragover", stopPropagation$1);
@@ -355176,7 +355883,7 @@ var init_ItemListWindowSelection = __esmMin((() => {
 		});
 		content.addEventListener("contextmenu", (e) => {
 			const item = e.target.closest(".item");
-			if (item) onItemInfo$3.call(item, e);
+			if (item) onItemInfo$2.call(item, e);
 		});
 		this.draggable(root.querySelector(".titlebar"));
 		this.setList(InventoryController.list);
@@ -355298,7 +356005,7 @@ var init_ItemListWindowSelection = __esmMin((() => {
 		return null;
 	};
 	ItemListWindowSelection.getSelectAll = function getSelectAll() {
-		return _preferences$5.select_all;
+		return _preferences$4.select_all;
 	};
 	ItemListWindowSelection.onItemListWindowSelected = function onItemListWindowSelected() {};
 	ItemListWindowSelection_default = UIManager.addComponent(ItemListWindowSelection);
@@ -355933,7 +356640,7 @@ function addItemSub(itemMail) {
 			});
 			content.addEventListener("contextmenu", (event) => {
 				const el = event.target.closest(".item");
-				if (el) onItemInfo$2.call(el, event);
+				if (el) onItemInfo$1.call(el, event);
 			});
 		}
 	}
@@ -355958,8 +356665,8 @@ function addItemSub(itemMail) {
 			if (box) box.style.display = "none";
 		});
 	}
-	_preferences$4.item_add_email = itemMail;
-	_preferences$4.save();
+	_preferences$3.item_add_email = itemMail;
+	_preferences$3.save();
 	if (inforEl) inforEl.addEventListener("click", (event) => {
 		event.stopImmediatePropagation();
 		if (!validItemMoneyExists()) {
@@ -355984,7 +356691,7 @@ function onItemOut(event) {
 function onItemOver(event) {
 	const root = _root$1();
 	event.stopImmediatePropagation();
-	const item = _preferences$4.item_add_email;
+	const item = _preferences$3.item_add_email;
 	if (!item) return;
 	const overlay = root.querySelector(".container_item .overlay");
 	if (overlay) {
@@ -355997,9 +356704,9 @@ function onItemOver(event) {
 /**
 * Get item info (open description window)
 */
-function onItemInfo$2(event) {
+function onItemInfo$1(event) {
 	event.stopImmediatePropagation();
-	const item = _preferences$4.item_add_email;
+	const item = _preferences$3.item_add_email;
 	if (!item) return;
 	if (ItemInfo_default.uid === item.ITID) {
 		ItemInfo_default.remove();
@@ -356026,10 +356733,10 @@ function deleteMail(event) {
 	} else ChatBox_default.addText(DB.getMessage(1105), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 }
 function validItemMoneyExists() {
-	let validItem = _preferences$4.item_add_email.count === 0 && _preferences$4.item_add_email.ITID === 0;
-	validItem = _preferences$4.item_add_email.ITID === void 0 ? true : validItem;
-	let validMoney = _preferences$4.item_add_email.Money === 0;
-	validMoney = _preferences$4.item_add_email.Money === void 0 ? true : validMoney;
+	let validItem = _preferences$3.item_add_email.count === 0 && _preferences$3.item_add_email.ITID === 0;
+	validItem = _preferences$3.item_add_email.ITID === void 0 ? true : validItem;
+	let validMoney = _preferences$3.item_add_email.Money === 0;
+	validMoney = _preferences$3.item_add_email.Money === void 0 ? true : validMoney;
 	return validItem && validMoney;
 }
 function returnMail(event) {
@@ -356063,7 +356770,7 @@ function removeValueItemZeny() {
 	const zenyInput = root.querySelector(".input_zeny_amt");
 	if (zenyInput) zenyInput.value = "";
 }
-var ReadMail, _preferences$4, ReadMail_default;
+var ReadMail, _preferences$3, ReadMail_default;
 var init_ReadMail = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -356083,7 +356790,7 @@ var init_ReadMail = __esmMin((() => {
 	* Store ReadMail items
 	*/
 	ReadMail.list = [];
-	_preferences$4 = Preferences.get("ReadMail", {
+	_preferences$3 = Preferences.get("ReadMail", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -356130,15 +356837,15 @@ var init_ReadMail = __esmMin((() => {
 	*/
 	ReadMail.onRemove = function OnRemove() {
 		this.list.length = 0;
-		_preferences$4.show = this._host.style.display !== "none";
-		_preferences$4.reduce = false;
-		_preferences$4.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$4.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$4.magnet_top = this.magnet.TOP;
-		_preferences$4.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$4.magnet_left = this.magnet.LEFT;
-		_preferences$4.magnet_right = this.magnet.RIGHT;
-		_preferences$4.save();
+		_preferences$3.show = this._host.style.display !== "none";
+		_preferences$3.reduce = false;
+		_preferences$3.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$3.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$3.magnet_top = this.magnet.TOP;
+		_preferences$3.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$3.magnet_left = this.magnet.LEFT;
+		_preferences$3.magnet_right = this.magnet.RIGHT;
+		_preferences$3.save();
 	};
 	ReadMail.openEmail = function openEmail(inforMail) {
 		ReadMail.remove();
@@ -356160,8 +356867,8 @@ var init_ReadMail = __esmMin((() => {
 	};
 	ReadMail.resetItemZeny = function resetItemZeny() {
 		const root = _root$1();
-		_preferences$4.item_add_email = {};
-		_preferences$4.save();
+		_preferences$3.item_add_email = {};
+		_preferences$3.save();
 		removeValueItemZeny();
 		const infoBox = root.querySelector(".zeny_item_infor_box");
 		if (infoBox) infoBox.remove();
@@ -358082,701 +358789,6 @@ var init_ChatRoom = __esmMin((() => {
 	ChatRoom_default.exitRoom = function exitRoom() {
 		const pkt = new PACKET.CZ.EXIT_ROOM();
 		Network.sendPacket(pkt);
-	};
-}));
-// src/UI/Components/SlotMachine/SlotMachine.html?raw
-var SlotMachine_default$2;
-var init_SlotMachine$2 = __esmMin((() => {
-	SlotMachine_default$2 = "<div id=\"SlotMachine\">\r\n	<canvas width=\"270\" height=\"260\"></canvas>\r\n</div>\r\n";
-}));
-// src/UI/Components/SlotMachine/SlotMachine.css?raw
-var SlotMachine_default$1;
-var init_SlotMachine$1 = __esmMin((() => {
-	SlotMachine_default$1 = ":host {\r\n	width: 270px;\r\n	height: 260px;\r\n}\r\n\r\n#SlotMachine {\r\n	position: absolute;\r\n	width: 270px;\r\n	height: 260px;\r\n}\r\n\r\n#SlotMachine canvas {\r\n	display: block;\r\n	width: 270px;\r\n	height: 260px;\r\n}\r\n";
-}));
-// src/UI/Components/SlotMachine/SlotMachine.js
-var SlotMachine, _entity, rendering, SlotMachine_default;
-var init_SlotMachine = __esmMin((() => {
-	init_GUIComponent();
-	init_UIManager();
-	init_Client();
-	init_Events();
-	init_Renderer();
-	init_Entity$1();
-	init_SpriteRenderer();
-	init_SlotMachine$2();
-	init_SlotMachine$1();
-	SlotMachine = new GUIComponent("SlotMachine", SlotMachine_default$1);
-	SlotMachine.render = () => SlotMachine_default$2;
-	/**
-	* @var {Sprite,Action} objects
-	*/
-	SlotMachine._sprite = null;
-	SlotMachine._action = null;
-	/**
-	* @var {boolean} sprite and action ready to render
-	*/
-	SlotMachine._loaded = false;
-	/**
-	* @var {number} type
-	*/
-	SlotMachine._type = 0;
-	/**
-	* @var {boolean} result
-	*/
-	SlotMachine._result = false;
-	/**
-	* @var {CanvasRenderingContext2D}
-	*/
-	SlotMachine._ctx = null;
-	_entity = new Entity();
-	/**
-	* @var {number} start tick
-	*/
-	SlotMachine._start = 0;
-	/**
-	* Initialize UI
-	*/
-	SlotMachine.init = function init() {
-		const canvas = this.getRoot().querySelector("canvas");
-		SlotMachine._ctx = canvas.getContext("2d");
-		this._host.style.zIndex = "500";
-		Client.loadFiles(["data/sprite/slotmachine.spr", "data/sprite/slotmachine.act"], (spr, act) => {
-			SlotMachine._sprite = spr;
-			SlotMachine._action = act;
-			SlotMachine._type = 0;
-			SlotMachine._loaded = true;
-			SlotMachine._start = Renderer.tick;
-			if (this._host.parentNode) Renderer.render(rendering);
-		});
-		canvas.addEventListener("mousedown", (event) => {
-			if (SlotMachine._loaded && SlotMachine._type === 0) {
-				SlotMachine.onTry();
-				event.stopImmediatePropagation();
-				event.preventDefault();
-			}
-		});
-	};
-	/**
-	* Once append to body
-	*/
-	SlotMachine.onAppend = function onAppend() {
-		SlotMachine._type = 0;
-		SlotMachine._start = Renderer.tick;
-		this._host.style.top = `${Renderer.height / 2 - 130}px`;
-		this._host.style.left = `${Renderer.width / 2 - 135}px`;
-		if (SlotMachine._sprite && SlotMachine._action) Renderer.render(rendering);
-	};
-	/**
-	* Once removed from body
-	*/
-	SlotMachine.onRemove = function onRemove() {
-		Renderer.stop(rendering);
-	};
-	/**
-	* Set the result
-	*
-	* @param {boolean} result
-	*/
-	SlotMachine.setResult = function setResult(result) {
-		SlotMachine._type = 1;
-		SlotMachine._result = result;
-		SlotMachine._start = Renderer.tick;
-	};
-	rendering = (() => {
-		const position = new Uint16Array([0, 0]);
-		return () => {
-			let action, anim;
-			switch (SlotMachine._type) {
-				case 0:
-					action = SlotMachine._action.actions[0];
-					anim = Math.floor((Renderer.tick - SlotMachine._start) / action.delay * 2);
-					break;
-				case 1: {
-					action = SlotMachine._action.actions[1];
-					const max = action.animations.length + (SlotMachine._result ? 7 : 3);
-					anim = Renderer.tick - SlotMachine._start;
-					anim = Math.floor(anim / action.delay);
-					anim = Math.min(anim, max);
-					if (anim === max) {
-						SlotMachine._type = SlotMachine._result ? 2 : 3;
-						SlotMachine._start = Renderer.tick;
-					}
-					break;
-				}
-				case 2:
-				case 3: {
-					action = SlotMachine._action.actions[SlotMachine._type];
-					const max = action.animations.length;
-					anim = Renderer.tick - SlotMachine._start;
-					anim = Math.floor(anim / action.delay);
-					if (anim >= max) {
-						Renderer.stop(rendering);
-						Events.setTimeout(() => {
-							SlotMachine.remove();
-						}, 500);
-					}
-					break;
-				}
-			}
-			const animation = action.animations[anim % action.animations.length];
-			SpriteRenderer.bind2DContext(SlotMachine._ctx, 140, 165);
-			SlotMachine._ctx.clearRect(0, 0, SlotMachine._ctx.canvas.width, SlotMachine._ctx.canvas.height);
-			for (let i = 0, count = animation.layers.length; i < count; ++i) _entity.renderLayer(animation.layers[i], SlotMachine._sprite, SlotMachine._sprite, 1, position, false);
-		};
-	})();
-	/**
-	* Functions defined in Engine/MapEngine/Pet.js
-	*/
-	SlotMachine.onTry = function onTry() {};
-	SlotMachine.mouseMode = GUIComponent.MouseMode.STOP;
-	SlotMachine_default = UIManager.addComponent(SlotMachine);
-}));
-// src/UI/Components/PetEvolution/PetEvolution.html?raw
-var PetEvolution_default$2;
-var init_PetEvolution$2 = __esmMin((() => {
-	PetEvolution_default$2 = "<div id=\"PetEvolution\">\r\n	<div class=\"titlebar\" data-background=\"basic_interface/titlebar_mid.bmp\">\r\n		<div class=\"left\">\r\n			<span class=\"text\" data-text=\"2567\">Pet Evolution</span>\r\n		</div>\r\n		<div class=\"right\">\r\n			<button\r\n				class=\"base close\"\r\n				data-background=\"basic_interface/sys_close_off.bmp\"\r\n				data-hover=\"basic_interface/sys_close_on.bmp\"\r\n			></button>\r\n		</div>\r\n		<div class=\"clear\"></div>\r\n	</div>\r\n	<div class=\"content\">\r\n		<div class=\"pet_illust_holder\">\r\n			<div class=\"base_pet_illust\"></div>\r\n			<div class=\"next\">▶</div>\r\n			<div class=\"target_pet_illust\"></div>\r\n		</div>\r\n		<div class=\"pet_eggID_holder\">\r\n			<div class=\"base_petEggId\"></div>\r\n			<div class=\"target_petEggId\"></div>\r\n		</div>\r\n		<div class=\"evo_requirements\"></div>\r\n		<div class=\"footer\">\r\n			<button\r\n				class=\"evolve\"\r\n				data-background=\"btn_ok.bmp\"\r\n				data-hover=\"btn_ok_a.bmp\"\r\n				data-down=\"btn_ok_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"big_cancel\"\r\n				data-background=\"btn_cancel.bmp\"\r\n				data-hover=\"btn_cancel_a.bmp\"\r\n				data-down=\"btn_cancel_b.bmp\"\r\n			></button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
-}));
-// src/UI/Components/PetEvolution/PetEvolution.css?raw
-var PetEvolution_default$1;
-var init_PetEvolution$1 = __esmMin((() => {
-	PetEvolution_default$1 = ":host {\r\n	width: 280px;\r\n	height: 380px;\r\n	top: 200px;\r\n	left: 200px;\r\n}\r\n\r\n#PetEvolution {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 380px;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n\r\n#PetEvolution .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#PetEvolution .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n#PetEvolution .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 80px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#PetEvolution .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n#PetEvolution .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n#PetEvolution .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#PetEvolution .content {\r\n	background-repeat: no-repeat;\r\n	position: relative;\r\n	width: 100%;\r\n	height: calc(100% - 17px);\r\n}\r\n\r\n#PetEvolution .pet_illust_holder {\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	width: 100%;\r\n	height: 100px;\r\n	margin-top: 10px;\r\n}\r\n\r\n#PetEvolution .base_pet_illust,\r\n#PetEvolution .target_pet_illust {\r\n	width: 100px;\r\n	height: 100px;\r\n	background-size: contain;\r\n	background-repeat: no-repeat;\r\n	background-position: center;\r\n}\r\n\r\n#PetEvolution .next {\r\n	font-size: 18px;\r\n	margin: 0 10px;\r\n	color: #333;\r\n}\r\n\r\n#PetEvolution .pet_eggID_holder {\r\n	display: flex;\r\n	justify-content: space-around;\r\n	width: 100%;\r\n	padding: 5px 0;\r\n	text-align: center;\r\n}\r\n\r\n#PetEvolution .base_petEggId,\r\n#PetEvolution .target_petEggId {\r\n	cursor: pointer;\r\n	color: blue;\r\n	text-decoration: underline;\r\n	font-size: 11px;\r\n}\r\n\r\n#PetEvolution .pet_eggID_holder > div:nth-child(2) {\r\n	margin-left: 20px;\r\n}\r\n\r\n#PetEvolution .evo_requirements {\r\n	padding: 5px 15px;\r\n	font-size: 11px;\r\n	overflow-y: auto;\r\n	max-height: 140px;\r\n}\r\n\r\n#PetEvolution .evo_item_name {\r\n	color: blue;\r\n	text-decoration: underline;\r\n}\r\n\r\n#PetEvolution .footer {\r\n	position: absolute;\r\n	bottom: 10px;\r\n	width: 100%;\r\n	display: flex;\r\n	justify-content: center;\r\n	gap: 10px;\r\n}\r\n\r\n#PetEvolution .evolve,\r\n#PetEvolution .big_cancel {\r\n	width: 42px;\r\n	height: 20px;\r\n	border: 0;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n";
-}));
-// src/UI/Components/PetEvolution/PetEvolution.js
-/**
-* Send a request to evolve the pet.
-* If the player has enough materials, send a PACKET.CZ.PET_EVOLUTION packet.
-* If the player does not have enough materials, display an error message.
-*/
-function onRequestEvolve() {
-	if (PetEvolution.hasEnoughMaterials() === true) {
-		const pkt = new PACKET.CZ.PET_EVOLUTION();
-		pkt.evolutionPetEggITID = targetEvoPetEggId;
-		Network.sendPacket(pkt);
-	} else ChatBox_default.addText(DB.getMessage(2574), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
-}
-/**
-* Closing window
-*/
-function onClose$1() {
-	if (PetEvolution._host) PetEvolution._host.style.display = "none";
-	currentMaterials = [];
-	targetEvoPetEggId = 0;
-}
-/**
-* Get item info (open description window)
-*/
-function onItemInfo$1(event) {
-	event.stopImmediatePropagation();
-	const ITID = parseInt(event.currentTarget.getAttribute("data-index"), 10);
-	const item = DB.getItemInfo(ITID);
-	if (!item) return;
-	item.ITID = ITID;
-	item.IsIdentified = 1;
-	if (ItemInfo_default.uid === item.ITID) {
-		ItemInfo_default.remove();
-		return;
-	}
-	ItemInfo_default.append();
-	ItemInfo_default.uid = item.ITID;
-	ItemInfo_default.setItem(item);
-}
-/**
-* Handle the result of a pet evolution request
-* @param {PACKET.ZC.PET_EVOLUTION} pkt
-*/
-function onPetEvolveResult(pkt) {
-	if (pkt) switch (pkt.result) {
-		case 0:
-			ChatBox_default.addText(DB.getMessage(2571), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
-			break;
-		case 1:
-			ChatBox_default.addText(DB.getMessage(2572), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
-			break;
-		case 2:
-			ChatBox_default.addText(DB.getMessage(2573), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
-			break;
-		case 3:
-		case 4:
-			ChatBox_default.addText(DB.getMessage(2575), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
-			break;
-		case 5:
-			ChatBox_default.addText(DB.getMessage(2576), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
-			break;
-		case 6: if (PetEvolution._host) PetEvolution._host.style.display = "none";
-	}
-}
-var PetEvolution, currentMaterials, targetEvoPetEggId, _preferences$3, PetEvolution_default;
-var init_PetEvolution = __esmMin((() => {
-	init_DBManager();
-	init_Client();
-	init_Preferences$1();
-	init_Renderer();
-	init_NetworkManager();
-	init_PacketStructure();
-	init_UIManager();
-	init_GUIComponent();
-	init_ChatBox();
-	init_Inventory();
-	init_ItemInfo();
-	init_PetEvolution$2();
-	init_PetEvolution$1();
-	PetEvolution = new GUIComponent("PetEvolution", PetEvolution_default$1);
-	PetEvolution.render = () => PetEvolution_default$2;
-	currentMaterials = [];
-	targetEvoPetEggId = 0;
-	_preferences$3 = Preferences.get("PetEvolution", {
-		x: 200,
-		y: 200,
-		show: true
-	}, 1);
-	/**
-	* Initialize component
-	*/
-	PetEvolution.init = function init() {
-		this.draggable(".titlebar");
-		const root = PetEvolution.getRoot();
-		const closeBtn = root.querySelector(".close");
-		if (closeBtn) {
-			closeBtn.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
-			closeBtn.addEventListener("click", () => {
-				onClose$1();
-			});
-		}
-		const cancelBtn = root.querySelector(".big_cancel");
-		if (cancelBtn) cancelBtn.addEventListener("click", () => {
-			onClose$1();
-		});
-		const evolveBtn = root.querySelector(".evolve");
-		if (evolveBtn) evolveBtn.addEventListener("click", () => {
-			onRequestEvolve();
-		});
-	};
-	PetEvolution.onAppend = function onAppend() {
-		const rect = this._host.getBoundingClientRect();
-		const hostHeight = rect.height || 380;
-		const hostWidth = rect.width || 280;
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$3.y), Renderer.height - hostHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$3.x), Renderer.width - hostWidth)}px`;
-	};
-	/**
-	* Once remove from body, save user preferences
-	*/
-	PetEvolution.onRemove = function onRemove() {
-		_preferences$3.show = this._host.style.display !== "none";
-		_preferences$3.y = parseInt(this._host.style.top, 10);
-		_preferences$3.x = parseInt(this._host.style.left, 10);
-		_preferences$3.save();
-		currentMaterials = [];
-		targetEvoPetEggId = 0;
-	};
-	/**
-	* Update UI
-	*
-	* @param {object} pet evolution info
-	*/
-	PetEvolution.SetInfo = function SetInfo(baseJobID) {
-		const root = PetEvolution.getRoot();
-		const baseData = DB.getPetByJobID(baseJobID);
-		if (!baseData) {
-			console.warn("Pet Base Data data not found");
-			return;
-		}
-		const evoData = DB.getPetByEggID(Number(Object.keys(baseData.Evolution)[0]));
-		if (!evoData) {
-			console.warn("Evo Data data not found");
-			return;
-		}
-		Client.loadFile("data/texture/userinterface/illust/" + baseData.PetIllust, function(url) {
-			const el = root.querySelector(".base_pet_illust");
-			if (el) el.style.backgroundImage = `url(${url})`;
-		});
-		Client.loadFile("data/texture/userinterface/illust/" + evoData.PetIllust, function(url) {
-			const el = root.querySelector(".target_pet_illust");
-			if (el) el.style.backgroundImage = `url(${url})`;
-		});
-		targetEvoPetEggId = evoData.PetEggID;
-		const basePetEggEl = root.querySelector(".base_petEggId");
-		if (basePetEggEl) {
-			basePetEggEl.textContent = baseData.PetString;
-			basePetEggEl.setAttribute("data-index", baseData.PetEggID);
-			basePetEggEl.addEventListener("click", onItemInfo$1);
-		}
-		const targetPetEggEl = root.querySelector(".target_petEggId");
-		if (targetPetEggEl) {
-			targetPetEggEl.textContent = evoData.PetString;
-			targetPetEggEl.setAttribute("data-index", evoData.PetEggID);
-			targetPetEggEl.addEventListener("click", onItemInfo$1);
-		}
-		const reqBox = root.querySelector(".evo_requirements");
-		if (!reqBox) return;
-		reqBox.innerHTML = "";
-		const targetEggID = Number(Object.keys(baseData.Evolution)[0]);
-		const materials = baseData.Evolution[targetEggID];
-		currentMaterials = materials;
-		const title = document.createElement("div");
-		title.className = "evo_requirements_title";
-		title.textContent = DB.getMessage(2569);
-		reqBox.appendChild(title);
-		const spacer = document.createElement("div");
-		spacer.className = "evo_requirement_spacer";
-		spacer.style.height = "20px";
-		reqBox.appendChild(spacer);
-		materials.forEach((mat) => {
-			const item = DB.getItemInfo(mat.MaterialID);
-			const itemName = item ? item.identifiedDisplayName || item.Name : `Item ${mat.MaterialID}`;
-			const row = document.createElement("div");
-			row.className = "evo_requirement_row";
-			const nameSpan = document.createElement("span");
-			nameSpan.className = "evo_item_name";
-			nameSpan.textContent = itemName;
-			nameSpan.setAttribute("data-index", mat.MaterialID);
-			nameSpan.style.cursor = "pointer";
-			nameSpan.addEventListener("click", onItemInfo$1);
-			const amountSpan = document.createElement("span");
-			amountSpan.className = "evo_item_amount";
-			amountSpan.textContent = ` - ${mat.Amount} ea`;
-			row.appendChild(nameSpan);
-			row.appendChild(amountSpan);
-			reqBox.appendChild(row);
-		});
-		const spacer2 = document.createElement("div");
-		spacer2.className = "evo_requirement_spacer2";
-		spacer2.style.height = "35px";
-		reqBox.appendChild(spacer2);
-		const title2 = document.createElement("div");
-		title2.className = "evo_requirements_title2";
-		title2.textContent = DB.getMessage(2570);
-		reqBox.appendChild(title2);
-	};
-	/**
-	* Check if player has enough materials for evolution
-	*
-	* @return {boolean} True if player has enough materials, false otherwise
-	*/
-	PetEvolution.hasEnoughMaterials = function() {
-		if (!currentMaterials) return false;
-		for (const mat of currentMaterials) {
-			const item = InventoryController.getItemById(mat.MaterialID);
-			if ((item ? item.count : 0) < mat.Amount) return false;
-		}
-		return true;
-	};
-	/**
-	* Packet Hooks to functions
-	*/
-	Network.hookPacket(PACKET.ZC.PET_EVOLUTION_RESULT, onPetEvolveResult);
-	PetEvolution_default = UIManager.addComponent(PetEvolution);
-}));
-// src/Engine/MapEngine/Pet.js
-/**
-* Server ask to select a monster
-*
-* @param {object} pkt - PACKET.ZC.START_CAPTURE
-*/
-function onStartCapture(pkt) {
-	const fakeSkill = {
-		SKID: -10,
-		level: 0
-	};
-	SkillTargetSelection_default.append();
-	SkillTargetSelection_default.set(fakeSkill, SkillTargetSelection_default.TYPE.PET, "Capture Monster");
-	SkillTargetSelection_default.onPetSelected = function onPetSelected(gid) {
-		SlotMachine_default.append();
-		SlotMachine_default.onTry = function onTry() {
-			const _pkt = new PACKET.CZ.TRYCAPTURE_MONSTER();
-			_pkt.targetAID = gid;
-			Network.sendPacket(_pkt);
-		};
-	};
-}
-/**
-* Received capture result from server
-*
-* @param {object} pkt - PACKET.ZC.TRYCAPTURE_MONSTER
-*/
-function onCaptureResult(pkt) {
-	SlotMachine_default.setResult(pkt.result);
-}
-/**
-* Get pet list from server
-*
-* @param {object} pkt - PACKET.ZC.PETEGG_LIST
-*/
-function onPetList(pkt) {
-	if (!pkt.eggList.length) return;
-	ItemSelection_default.append();
-	ItemSelection_default.setList(pkt.eggList);
-	ItemSelection_default.setTitle(DB.getMessage(599));
-	ItemSelection_default.onIndexSelected = function(index) {
-		if (index > -1) {
-			const _pkt = new PACKET.CZ.SELECT_PETEGG();
-			_pkt.index = index;
-			Network.sendPacket(_pkt);
-		}
-	};
-}
-/**
-* Get own pet information from server
-*
-* @param {object} pkt - PACKET.ZC.PROPERTY_PET
-*/
-function onPetInformation(pkt) {
-	PetInformations_default.append();
-	PetInformations_default.setInformations(pkt);
-	if (SessionStorage_default.petId) {
-		SessionStorage_default.pet.name = pkt.szName;
-		const entity = EntityManager.get(SessionStorage_default.petId);
-		if (entity) {
-			const oldHungry = SessionStorage_default.pet.hungry || pkt.nFullness;
-			SessionStorage_default.pet.job = pkt.job;
-			SessionStorage_default.pet.clevel = pkt.nLevel;
-			SessionStorage_default.pet.friendly = pkt.nRelationship;
-			SessionStorage_default.pet.oldHungry = oldHungry;
-			SessionStorage_default.pet.hungry = pkt.nFullness;
-			entity.display.name = pkt.szName;
-			entity.life.intimacy = pkt.nRelationship;
-			entity.life.hp = pkt.nFullness;
-			entity.life.hp_max = 100;
-			entity.life.update();
-		}
-	}
-}
-/**
-* Result from feeding your pet
-*
-* @param {object} pkt - PACKET.ZC.FEED_PET
-*/
-function onFeedResult$1(pkt) {
-	if (!pkt.cRet) {
-		ChatBox_default.addText(DB.getMessage(591).replace("%s", DB.getItemInfo(pkt.ITID).identifiedDisplayName), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
-		return;
-	} else {
-		const friendly = DB.getPetFriendlyState(SessionStorage_default.pet.friendly);
-		const hunger = DB.getPetHungryState(SessionStorage_default.pet.oldHungry);
-		const talk = DB.getPetTalkNumber(SessionStorage_default.pet.job, PetMessageConst_default.PM_FEEDING, hunger, SessionStorage_default.Sex);
-		const emotion = DB.getPetEmotion(hunger, friendly, PetMessageConst_default.PM_FEEDING);
-		if (emotion > 0) {
-			const _pkt = new PACKET.CZ.PET_ACT();
-			_pkt.data = emotion + "2";
-			Network.sendPacket(_pkt);
-		}
-		if (SessionStorage_default.pet.friendly > 900) {
-			const _pkt = new PACKET.CZ.PET_ACT();
-			_pkt.data = talk;
-			Network.sendPacket(_pkt);
-		}
-	}
-}
-/**
-* Pet talk (don't know where to put this) (MrUnzO)
-*
-*/
-function petTalk(GID, msg) {
-	const entity = EntityManager.get(GID);
-	const name = getPetName(entity);
-	if (!name) return;
-	ChatBox_default.addText(`${name} : ${msg}`, ChatBox_default.TYPE.PUBLIC, ChatBox_default.FILTER.PUBLIC_CHAT);
-	entity.dialog.set(msg);
-}
-/**
-* Name to print in front of a pet's talk, empty while it is still unknown
-*
-* @see docs/reference/pet/talk-name.md
-* @param {object} entity
-* @return {string}
-*/
-function getPetName(entity) {
-	if (entity.display.name) return entity.display.name;
-	if (entity.GID === SessionStorage_default.petId && SessionStorage_default.pet.name) return SessionStorage_default.pet.name;
-	const now = Date.now();
-	if (entity.display.load === entity.display.TYPE.NONE || now - (_nameRequestTick[entity.GID] || 0) >= NAME_REQUEST_DELAY) {
-		_nameRequestTick[entity.GID] = now;
-		entity.display.load = entity.display.TYPE.LOADING;
-		let pkt;
-		if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.REQNAME2();
-		else pkt = new PACKET.CZ.REQNAME();
-		pkt.AID = entity.GID;
-		Network.sendPacket(pkt);
-	}
-	return "";
-}
-/**
-* Update pet information
-*
-* @param {object} pkt - PACKET.ZC.CHANGESTATE_PET
-*/
-function onPetInformationUpdate(pkt) {
-	const entity = EntityManager.get(pkt.GID);
-	let path;
-	if (!entity) return;
-	switch (pkt.type) {
-		case 0:
-			SessionStorage_default.petId = pkt.GID;
-			SessionStorage_default.pet.GID = pkt.GID;
-			SessionStorage_default.pet.job = entity._job;
-			break;
-		case 1:
-			PetInformations_default.setIntimacy(pkt.data);
-			SessionStorage_default.pet.friendly = pkt.data;
-			break;
-		case 2: {
-			PetInformations_default.setHunger(pkt.data);
-			entity.life.hp = pkt.data;
-			entity.life.hp_max = 100;
-			entity.life.update();
-			const oldHungry = SessionStorage_default.pet.hungry;
-			SessionStorage_default.pet.oldHungry = oldHungry;
-			SessionStorage_default.pet.hungry = pkt.data;
-			break;
-		}
-		case 3:
-			if (pkt.data) path = DB.getPetEquipPath(pkt.data);
-			if (!path && entity.files.body.spr) path = entity.files.body.spr.replace(/\.spr$/i, ".act");
-			if (path) Client.loadFile(path, function() {
-				entity.files.body.act = path;
-			});
-			break;
-		case 4: {
-			const action = [
-				entity.ACTION.PERF1,
-				entity.ACTION.PERF2,
-				entity.ACTION.PERF3,
-				entity.ACTION.SPECIAL
-			];
-			entity.setAction({
-				action: action[(pkt.data - 1 + action.length) % action.length],
-				frame: 0,
-				repeat: false,
-				play: true,
-				next: {
-					action: entity.ACTION.IDLE,
-					frame: 0,
-					repeat: true,
-					play: true,
-					next: false
-				}
-			});
-			break;
-		}
-	}
-}
-/**
-* Perform a pet action
-*
-* @param {object} pkt - PACKET.ZC.PET_ACT
-*/
-function onPetAction(pkt) {
-	const entity = EntityManager.get(pkt.GID);
-	if (!entity) return;
-	if (pkt.data < 5e3) {
-		const emotionId = parseInt(pkt.data / 10);
-		entity.attachments.add({
-			frame: Emotions_default.indexes[emotionId],
-			file: "emotion",
-			play: true,
-			head: true,
-			repeat: false,
-			depth: 5
-		});
-	} else {
-		const text = DB.getPetTalk(pkt.data);
-		if (text) petTalk(pkt.GID, text);
-	}
-}
-/**
-* Initialize
-*/
-function NPCEngine$1() {
-	Network.hookPacket(PACKET.ZC.START_CAPTURE, onStartCapture);
-	Network.hookPacket(PACKET.ZC.TRYCAPTURE_MONSTER, onCaptureResult);
-	Network.hookPacket(PACKET.ZC.PETEGG_LIST, onPetList);
-	Network.hookPacket(PACKET.ZC.PROPERTY_PET, onPetInformation);
-	Network.hookPacket(PACKET.ZC.FEED_PET, onFeedResult$1);
-	Network.hookPacket(PACKET.ZC.CHANGESTATE_PET, onPetInformationUpdate);
-	Network.hookPacket(PACKET.ZC.PET_ACT, onPetAction);
-}
-var _nameRequestTick, NAME_REQUEST_DELAY;
-var init_Pet = __esmMin((() => {
-	init_DBManager();
-	init_NetworkManager();
-	init_PacketStructure();
-	init_PacketVerManager();
-	init_Client();
-	init_SessionStorage();
-	init_EntityManager();
-	init_UIManager();
-	init_SlotMachine();
-	init_SkillTargetSelection();
-	init_ItemSelection();
-	init_ChatBox();
-	init_PetInformations();
-	init_Emotions();
-	init_PetMessageConst();
-	init_PetEvolution();
-	_nameRequestTick = {};
-	NAME_REQUEST_DELAY = 2500;
-	/**
-	* Client request to feed QPet.
-	*/
-	PetInformations_default.reqPetFeed = function reqPetFeed() {
-		UIManager.showPromptBox(DB.getMessage(601), "ok", "cancel", () => {
-			const pkt = new PACKET.CZ.COMMAND_PET();
-			pkt.cSub = 1;
-			Network.sendPacket(pkt);
-		});
-	};
-	/**
-	* Client request to do a performance
-	*/
-	PetInformations_default.reqPetAction = function reqPetAction() {
-		const pkt = new PACKET.CZ.COMMAND_PET();
-		pkt.cSub = 2;
-		Network.sendPacket(pkt);
-	};
-	/**
-	* Qpet -> Egg
-	*/
-	PetInformations_default.reqBackToEgg = function reqBackToEgg() {
-		const pkt = new PACKET.CZ.COMMAND_PET();
-		pkt.cSub = 3;
-		Network.sendPacket(pkt);
-		PetInformations_default.remove();
-	};
-	/**
-	* UnEquip pet accessory
-	*/
-	PetInformations_default.reqUnEquipPet = function reqUnEquipPet() {
-		const pkt = new PACKET.CZ.COMMAND_PET();
-		pkt.cSub = 4;
-		Network.sendPacket(pkt);
-	};
-	/**
-	* Rename QPet
-	*
-	* @param {string} new pet name
-	*/
-	PetInformations_default.reqNameEdit = function reqNameEdit(name) {
-		const pkt = new PACKET.CZ.RENAME_PET();
-		pkt.szName = name;
-		Network.sendPacket(pkt);
-	};
-	/**
-	* Request a pet evolution
-	* @param {number} baseJobID - The Job ID of the base pet
-	* @throws {Error} If the pet's friendly level is less than 1000
-	*/
-	PetInformations_default.reqEvolution = function reqEvolution(baseJobID) {
-		if (SessionStorage_default.pet.friendly < 1e3) {
-			ChatBox_default.addText(DB.getMessage(2576), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
-			return;
-		} else {
-			PetEvolution_default.prepare();
-			PetEvolution_default.SetInfo(baseJobID);
-			PetEvolution_default.append();
-			PetEvolution_default.ui.show();
-			if (PetInformations_default.ui) PetInformations_default.ui.hide();
-		}
 	};
 }));
 // src/Engine/MapEngine/Homun.js
@@ -362965,7 +362977,7 @@ var init_MapEngine = __esmMin((() => {
 				}
 				MainEngine$11();
 				MapStateEngine();
-				NPCEngine$2();
+				NPCEngine$1();
 				EntityEngine();
 				ItemEngine();
 				MailEngine();
@@ -362975,7 +362987,7 @@ var init_MapEngine = __esmMin((() => {
 				GuildEngine.init();
 				SkillEngine();
 				MainEngine$10();
-				NPCEngine$1();
+				NPCEngine$2();
 				NPCEngine();
 				MercenaryEngine();
 				MainEngine$9();
