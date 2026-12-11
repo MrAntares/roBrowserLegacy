@@ -83537,6 +83537,19 @@ var init_libgif = __esmMin((() => {
 	};
 }));
 // src/Utils/Texture.js
+/**
+* Promote RGB glow intensity to opaque alpha on 32-bit additive TGA buffers
+* whose entire alpha channel is 0, while leaving alpha-masked images intact.
+*
+* @param {Uint8ClampedArray|Uint8Array} pixels RGBA byte buffer
+* @return {boolean} True if zero-alpha pixels were promoted
+*/
+function promoteZeroAlphaRgbToAlpha(pixels) {
+	if (!pixels || pixels.length < 4) return false;
+	for (let i = 3; i < pixels.length; i += 4) if (pixels[i] !== 0) return false;
+	for (let i = 0; i < pixels.length; i += 4) if (pixels[i] !== 0 || pixels[i + 1] !== 0 || pixels[i + 2] !== 0) pixels[i + 3] = 255;
+	return true;
+}
 var Texture, procCanvas$3, procCtx$3;
 var init_Texture = __esmMin((() => {
 	init_Targa();
@@ -83717,6 +83730,34 @@ var init_Texture = __esmMin((() => {
 		Texture.quantize16(imageData.data, alpha);
 		ctx.putImageData(imageData, 0, 0);
 	};
+	/**
+	* Load a texture with explicit decoding options (opt-in extensions over Texture.load).
+	*
+	* @param {string|ArrayBuffer} data
+	* @param {object} options
+	* @param {function} oncomplete callback(success) with `this` bound to CanvasElement on success
+	*/
+	Texture.loadWithOptions = function loadWithOptions(data, options, oncomplete) {
+		if (options && options.preserveZeroAlphaRgb && data instanceof ArrayBuffer) {
+			try {
+				const tga = new Targa();
+				tga.load(new Uint8Array(data));
+				const canvas = document.createElement("canvas");
+				canvas.width = tga.header.width;
+				canvas.height = tga.header.height;
+				const ctx = canvas.getContext("2d", { willReadFrequently: true });
+				const imageData = tga.getImageData(ctx.createImageData(canvas.width, canvas.height));
+				promoteZeroAlphaRgbToAlpha(imageData.data);
+				ctx.putImageData(imageData, 0, 0);
+				oncomplete.call(canvas, true);
+			} catch (e) {
+				console.error(e.message);
+				oncomplete.call(null, false);
+			}
+			return;
+		}
+		Texture.load(data, oncomplete);
+	};
 }));
 // src/Utils/WebGL.js
 /**
@@ -83826,15 +83867,16 @@ function toPowerOfTwo(num) {
 	return Math.pow(2, Math.ceil(Math.log(num) / Math.log(2)));
 }
 /**
-* Load an image and push it to GPU, with optional error callback
+* Load an image and push it to GPU, with optional error callback and decode options
 *
 * @param {object} gl context
 * @param {string|ArrayBuffer} url
 * @param {function} onload called with WebGLTexture on success
 * @param {function} [onerror] called when loading or GPU upload fails
+* @param {object} [options] optional decode options forwarded to Texture.loadWithOptions
 */
-function loadTexture$8(gl, url, onload, onerror) {
-	uploadTexture(gl, url, null, onload && ((_texture) => onload(_texture)), onerror);
+function loadTexture$8(gl, url, onload, onerror, options) {
+	uploadTexture(gl, url, null, onload && ((_texture) => onload(_texture)), onerror, options);
 }
 /**
 * @param {object} gl
@@ -83842,9 +83884,10 @@ function loadTexture$8(gl, url, onload, onerror) {
 * @param {boolean|null} alpha the client's 16-bit format to convert to, null to keep the pixels
 * @param {function} onload called with the WebGLTexture, the image's width and height
 * @param {function} [onerror]
+* @param {object} [options]
 */
-function uploadTexture(gl, url, alpha, onload, onerror) {
-	Texture.load(url, function(success) {
+function uploadTexture(gl, url, alpha, onload, onerror, options) {
+	function onTextureLoaded(success) {
 		if (!success) {
 			if (typeof onerror === "function") onerror();
 			return;
@@ -83857,13 +83900,19 @@ function uploadTexture(gl, url, alpha, onload, onerror) {
 		}
 		try {
 			const enableMipmap = Configs.get("enableMipmap");
-			const canvas = document.createElement("canvas");
-			canvas.width = toPowerOfTwo(this.width);
-			canvas.height = toPowerOfTwo(this.height);
-			canvas.getContext("2d").drawImage(this, 0, 0, canvas.width, canvas.height);
+			const potWidth = toPowerOfTwo(this.width);
+			const potHeight = toPowerOfTwo(this.height);
+			let source = this;
+			if (!options || !options.preserveZeroAlphaRgb || potWidth !== this.width || potHeight !== this.height) {
+				const canvas = document.createElement("canvas");
+				canvas.width = potWidth;
+				canvas.height = potHeight;
+				canvas.getContext("2d").drawImage(this, 0, 0, canvas.width, canvas.height);
+				source = canvas;
+			}
 			const _texture = gl.createTexture();
 			gl.bindTexture(gl.TEXTURE_2D, _texture);
-			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -83876,7 +83925,9 @@ function uploadTexture(gl, url, alpha, onload, onerror) {
 			console.error("WebGL::texture creation error:", e);
 			if (typeof onerror === "function") onerror();
 		}
-	});
+	}
+	if (options) Texture.loadWithOptions(url, options, onTextureLoaded);
+	else Texture.load(url, onTextureLoaded);
 }
 /**
 * Load an image and push it to GPU
@@ -84167,7 +84218,7 @@ var init_PostProcess = __esmMin((() => {
 	};
 }));
 // src/Renderer/Effects/Shaders/VerticalFlip.js
-var _program$41, _buffer$24, _active$4, VerticalFlip;
+var _program$43, _buffer$24, _active$4, VerticalFlip;
 var init_VerticalFlip = __esmMin((() => {
 	init_VerticalFlip$2();
 	init_VerticalFlip$1();
@@ -84176,9 +84227,9 @@ var init_VerticalFlip = __esmMin((() => {
 	_active$4 = false;
 	VerticalFlip = class {
 		static init(gl) {
-			if (_program$41) return;
+			if (_program$43) return;
 			try {
-				_program$41 = WebGL_default.createShaderProgram(gl, VerticalFlip_default$1, VerticalFlip_default);
+				_program$43 = WebGL_default.createShaderProgram(gl, VerticalFlip_default$1, VerticalFlip_default);
 			} catch (e) {
 				console.error("Error when compiling shader VerticalFlip.", e);
 				return;
@@ -84211,19 +84262,19 @@ var init_VerticalFlip = __esmMin((() => {
 		* @param {WebGLFramebuffer} outputFbo - Target
 		*/
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$24 || !_program$41 || !_active$4) return;
+			if (!_buffer$24 || !_program$43 || !_active$4) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$41);
+			gl.useProgram(_program$43);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$24);
-			let posLoc = _program$41.attribute.aPosition;
+			let posLoc = _program$43.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 16, 0);
-			posLoc = _program$41.attribute.aTextureCoord;
+			posLoc = _program$43.attribute.aTextureCoord;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 16, 8);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
-			gl.uniform1i(_program$41.uniform.uTexture, 0);
+			gl.uniform1i(_program$43.uniform.uTexture, 0);
 			gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 			PostProcess.afterRenderPass(gl);
 		}
@@ -84231,13 +84282,13 @@ var init_VerticalFlip = __esmMin((() => {
 		* @returns {WebGLProgram} Shader program
 		*/
 		static program() {
-			return _program$41;
+			return _program$43;
 		}
 		/** Resets effect state */
 		static clean(gl) {
 			_active$4 = false;
 			if (_buffer$24) gl.deleteBuffer(_buffer$24);
-			_program$41 = _buffer$24 = null;
+			_program$43 = _buffer$24 = null;
 		}
 		/** @returns {boolean} Whether the effect is active */
 		static isActive() {
@@ -85835,7 +85886,7 @@ function init$14(gl) {
 		});
 	});
 	_buffer$23 = gl.createBuffer();
-	_program$40 = WebGL_default.createShaderProgram(gl, GridSelector_default$2, GridSelector_default$1);
+	_program$42 = WebGL_default.createShaderProgram(gl, GridSelector_default$2, GridSelector_default$1);
 	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$23);
 	gl.bufferData(gl.ARRAY_BUFFER, _buffer_data.byteLength, gl.DYNAMIC_DRAW);
 }
@@ -85851,10 +85902,10 @@ function init$14(gl) {
 */
 function render$13(gl, modelView, projection, fog, x, y) {
 	if (!_texture$8) return;
-	const uniform = _program$40.uniform;
-	const attribute = _program$40.attribute;
+	const uniform = _program$42.uniform;
+	const attribute = _program$42.attribute;
 	let z;
-	gl.useProgram(_program$40);
+	gl.useProgram(_program$42);
 	gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 	gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -85900,12 +85951,12 @@ function free$9(gl) {
 		gl.deleteTexture(_texture$8);
 		_texture$8 = null;
 	}
-	if (_program$40) {
-		gl.deleteProgram(_program$40);
-		_program$40 = null;
+	if (_program$42) {
+		gl.deleteProgram(_program$42);
+		_program$42 = null;
 	}
 }
-var _program$40, _buffer$23, _texture$8, _xy, _buffer_data, GridSelector_default;
+var _program$42, _buffer$23, _texture$8, _xy, _buffer_data, GridSelector_default;
 var init_GridSelector = __esmMin((() => {
 	init_Altitude$1();
 	init_Client();
@@ -85914,7 +85965,7 @@ var init_GridSelector = __esmMin((() => {
 	init_Configs();
 	init_GridSelector$2();
 	init_GridSelector$1();
-	_program$40 = null;
+	_program$42 = null;
 	_buffer$23 = null;
 	_texture$8 = null;
 	_xy = null;
@@ -86023,9 +86074,9 @@ var init_Ground$2 = __esmMin((() => {
 * @param {object} light structure
 */
 function render$12(gl, modelView, projection, normalMat, fog, light) {
-	const uniform = _program$39.uniform;
-	const attribute = _program$39.attribute;
-	gl.useProgram(_program$39);
+	const uniform = _program$41.uniform;
+	const attribute = _program$41.attribute;
+	gl.useProgram(_program$41);
 	gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 	gl.uniform3fv(uniform.uLightDirection, light.direction);
@@ -86198,7 +86249,7 @@ function init$13(gl, data) {
 	_shadowMap = data.shadowMap;
 	_lighting = data.lighting || null;
 	if (!_buffer$22) _buffer$22 = gl.createBuffer();
-	if (!_program$39) _program$39 = WebGL_default.createShaderProgram(gl, Ground_default$2, Ground_default$1);
+	if (!_program$41) _program$41 = WebGL_default.createShaderProgram(gl, Ground_default$2, Ground_default$1);
 	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$22);
 	gl.bufferData(gl.ARRAY_BUFFER, data.mesh, gl.STATIC_DRAW);
 	initLightmap(gl, data.lightmap, data.lightmapSize);
@@ -86272,7 +86323,7 @@ function getShadowFactor(x, y) {
 	for (y = -3; y < 3; ++y) for (x = -3; x < 3; ++x) factor += _shadowMap[_x + x + (_y + y) * _width * 8];
 	return factor / 36 / 255;
 }
-var procCanvas$2, procCtx$2, _program$39, _buffer$22, _lightmap, _tileColor, _textureAtlas, _shadowMap, _lighting, _vertCount$1, _width, _height, Ground_default;
+var procCanvas$2, procCtx$2, _program$41, _buffer$22, _lightmap, _tileColor, _textureAtlas, _shadowMap, _lighting, _vertCount$1, _width, _height, Ground_default;
 var init_Ground$1 = __esmMin((() => {
 	init_WebGL();
 	init_Texture();
@@ -86282,7 +86333,7 @@ var init_Ground$1 = __esmMin((() => {
 	init_Ground$2();
 	procCanvas$2 = document.createElement("canvas");
 	procCtx$2 = procCanvas$2.getContext("2d", { willReadFrequently: true });
-	_program$39 = null;
+	_program$41 = null;
 	_buffer$22 = null;
 	_lightmap = null;
 	_tileColor = null;
@@ -86681,7 +86732,7 @@ var init_SpriteBatch$1 = __esmMin((() => {
 */
 function init$12(gl) {
 	_gl$6 = gl;
-	_program$38 = WebGL_default.createShaderProgram(gl, SpriteBatch_default$1, SpriteBatch_default);
+	_program$40 = WebGL_default.createShaderProgram(gl, SpriteBatch_default$1, SpriteBatch_default);
 	_quad = gl.createBuffer();
 	gl.bindBuffer(gl.ARRAY_BUFFER, _quad);
 	gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
@@ -86704,7 +86755,7 @@ function init$12(gl) {
 	]), gl.STATIC_DRAW);
 	_instanceBuffer$3 = gl.createBuffer();
 	_vao = gl.createVertexArray();
-	const attribute = _program$38.attribute;
+	const attribute = _program$40.attribute;
 	gl.bindVertexArray(_vao);
 	gl.bindBuffer(gl.ARRAY_BUFFER, _quad);
 	gl.enableVertexAttribArray(attribute.aPosition);
@@ -86734,7 +86785,7 @@ function init$12(gl) {
 */
 function pointInstances(first) {
 	const gl = _gl$6;
-	const attribute = _program$38.attribute;
+	const attribute = _program$40.attribute;
 	const base = first * STRIDE;
 	gl.vertexAttribPointer(attribute.aPositionZIndex, 4, gl.FLOAT, false, STRIDE, base);
 	gl.vertexAttribPointer(attribute.aOffsetSize, 4, gl.FLOAT, false, STRIDE, base + 16);
@@ -86743,7 +86794,7 @@ function pointInstances(first) {
 	gl.vertexAttribPointer(attribute.aAngleDepthShadowCap, 4, gl.FLOAT, false, STRIDE, base + 64);
 	gl.vertexAttribPointer(attribute.aSource, 3, gl.FLOAT, false, STRIDE, base + 80);
 }
-var mat4$24, FLOATS, STRIDE, SOURCE_OWN, SOURCE_INDEX, SOURCE_RGBA, PALETTE_NONE, PALETTE_OWN, QUEUE_SHADOW, QUEUE_MAIN, Queue, Run, _gl$6, _program$38, _vao, _quad, _instanceBuffer$3, _upload, _active$3, _queues, _modelView$2, _viewModel, _projection, _fogColor, _frame, _glState, SpriteBatch;
+var mat4$24, FLOATS, STRIDE, SOURCE_OWN, SOURCE_INDEX, SOURCE_RGBA, PALETTE_NONE, PALETTE_OWN, QUEUE_SHADOW, QUEUE_MAIN, Queue, Run, _gl$6, _program$40, _vao, _quad, _instanceBuffer$3, _upload, _active$3, _queues, _modelView$2, _viewModel, _projection, _fogColor, _frame, _glState, SpriteBatch;
 var init_SpriteBatch = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -86795,7 +86846,7 @@ var init_SpriteBatch = __esmMin((() => {
 		}
 	};
 	_gl$6 = null;
-	_program$38 = null;
+	_program$40 = null;
 	_vao = null;
 	_quad = null;
 	_instanceBuffer$3 = null;
@@ -86864,7 +86915,7 @@ var init_SpriteBatch = __esmMin((() => {
 		*/
 		static open(gl, state) {
 			if (!SpriteBatch.enabled || _active$3 || typeof gl.drawArraysInstanced !== "function") return false;
-			if (!_program$38 || _gl$6 !== gl) init$12(gl);
+			if (!_program$40 || _gl$6 !== gl) init$12(gl);
 			SpriteAtlas.init(gl);
 			SpriteAtlas.recyclePalettes();
 			_glState.depthTest = state.depthTest;
@@ -86918,7 +86969,7 @@ var init_SpriteBatch = __esmMin((() => {
 		*/
 		static contextRestored() {
 			_gl$6 = null;
-			_program$38 = null;
+			_program$40 = null;
 			_vao = null;
 			_quad = null;
 			_instanceBuffer$3 = null;
@@ -86979,13 +87030,13 @@ var init_SpriteBatch = __esmMin((() => {
 			const total = shadow.count + main.count;
 			if (!_active$3 || !total) return 0;
 			const gl = _gl$6;
-			const uniform = _program$38.uniform;
+			const uniform = _program$40.uniform;
 			if (_upload.length < total * FLOATS) _upload = new Float32Array(total * FLOATS * 2);
 			_upload.set(shadow.data.subarray(0, shadow.count * FLOATS), 0);
 			_upload.set(main.data.subarray(0, main.count * FLOATS), shadow.count * FLOATS);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer$3);
 			gl.bufferData(gl.ARRAY_BUFFER, _upload, gl.STREAM_DRAW, 0, total * FLOATS);
-			gl.useProgram(_program$38);
+			gl.useProgram(_program$40);
 			gl.bindVertexArray(_vao);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, _projection);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, _modelView$2);
@@ -87077,7 +87128,7 @@ function RenderCanvas3D(isBlendModeOne) {
 		RecordCanvas3D.call(this, isBlendModeOne);
 		return;
 	}
-	const uniform = _program$37.uniform;
+	const uniform = _program$39.uniform;
 	const gl = _gl$5;
 	const use_pal = this.image.palette !== null;
 	if (isBlendModeOne) gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
@@ -87301,12 +87352,12 @@ function setDepth(depthTest, depthMask) {
 * the bound texture.
 */
 function syncAfterBatch() {
-	_gl$5.useProgram(_program$37);
+	_gl$5.useProgram(_program$39);
 	_gl$5.activeTexture(_gl$5.TEXTURE0);
 	_texture$7 = null;
 	_groupId++;
 }
-var mat4$23, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$37, _buffer$21, _ctx$4, _gl$5, _groupId, _lastGroupId, _shadow, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$7, _usepal, _pos$8, _matrix$7, _size$7, _offset, SpriteRenderer;
+var mat4$23, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$39, _buffer$21, _ctx$4, _gl$5, _groupId, _lastGroupId, _shadow, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$7, _usepal, _pos$8, _matrix$7, _size$7, _offset, SpriteRenderer;
 var init_SpriteRenderer = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -87348,7 +87399,7 @@ var init_SpriteRenderer = __esmMin((() => {
 			_ctx$4.restore();
 		};
 	})();
-	_program$37 = null;
+	_program$39 = null;
 	_buffer$21 = null;
 	_ctx$4 = null;
 	_gl$5 = null;
@@ -87486,7 +87537,7 @@ var init_SpriteRenderer = __esmMin((() => {
 					1
 				]), gl.STATIC_DRAW);
 			}
-			if (!_program$37) _program$37 = WebGL_default.createShaderProgram(gl, SpriteRenderer_default$1, SpriteRenderer_default);
+			if (!_program$39) _program$39 = WebGL_default.createShaderProgram(gl, SpriteRenderer_default$1, SpriteRenderer_default);
 			SpriteBatch.enabled = Configs.get("spriteBatching", true) !== false;
 		}
 		/**
@@ -87498,14 +87549,14 @@ var init_SpriteRenderer = __esmMin((() => {
 		* @param {object} fog structure
 		*/
 		static bind3DContext(gl, modelView, projection, fog) {
-			const attribute = _program$37.attribute;
-			const uniform = _program$37.uniform;
+			const attribute = _program$39.attribute;
+			const uniform = _program$39.uniform;
 			if (SpriteBatch.active) {
 				this.flushBatch();
 				SpriteBatch.invalidate();
 			}
 			SpriteBatch.setFrame(modelView, projection, fog, Camera.zoom);
-			gl.useProgram(_program$37);
+			gl.useProgram(_program$39);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uViewModelMat, false, mat4$23.invert(_matrix$7, modelView));
@@ -87537,7 +87588,7 @@ var init_SpriteRenderer = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static unbind(gl) {
-			const attribute = _program$37.attribute;
+			const attribute = _program$39.attribute;
 			gl.disableVertexAttribArray(attribute.aPosition);
 			gl.disableVertexAttribArray(attribute.aTextureCoord);
 		}
@@ -87666,7 +87717,7 @@ function init$11(gl, water) {
 	_vertCount = water.vertCount;
 	_ambientLit = !!water.ambientLit;
 	if (!_vertCount) return;
-	if (!_program$36) _program$36 = WebGL_default.createShaderProgram(gl, Water_default$2, Water_default$1);
+	if (!_program$38) _program$38 = WebGL_default.createShaderProgram(gl, Water_default$2, Water_default$1);
 	_buffer$20 = gl.createBuffer();
 	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$20);
 	gl.bufferData(gl.ARRAY_BUFFER, water.mesh, gl.STATIC_DRAW);
@@ -87706,10 +87757,10 @@ function init$11(gl, water) {
 */
 function render$11(gl, modelView, projection, fog, light, tick) {
 	if (!_vertCount) return;
-	const uniform = _program$36.uniform;
-	const attribute = _program$36.attribute;
+	const uniform = _program$38.uniform;
+	const attribute = _program$38.attribute;
 	const updates = Math.floor(tick / 16);
-	gl.useProgram(_program$36);
+	gl.useProgram(_program$38);
 	gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 	gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -87757,22 +87808,22 @@ function free$7(gl) {
 		gl.deleteBuffer(_buffer$20);
 		_buffer$20 = null;
 	}
-	if (_program$36) {
-		gl.deleteProgram(_program$36);
-		_program$36 = null;
+	if (_program$38) {
+		gl.deleteProgram(_program$38);
+		_program$38 = null;
 	}
 	_textures$6.forEach((texture) => gl.deleteTexture(texture));
 	_textures$6 = [];
 	_zones = [];
 	_vertCount = 0;
 }
-var _program$36, _buffer$20, _vertCount, _zones, _ambientLit, _textures$6, Water_default;
+var _program$38, _buffer$20, _vertCount, _zones, _ambientLit, _textures$6, Water_default;
 var init_Water = __esmMin((() => {
 	init_WebGL();
 	init_SpriteRenderer();
 	init_Water$2();
 	init_Water$1();
-	_program$36 = null;
+	_program$38 = null;
 	_buffer$20 = null;
 	_vertCount = 0;
 	_zones = [];
@@ -88155,7 +88206,7 @@ function init$10(gl, data) {
 	_batchesReady = false;
 	_pendingTextures$1 = count;
 	if (!_buffer$19) _buffer$19 = gl.createBuffer();
-	if (!_program$35) _program$35 = WebGL_default.createShaderProgram(gl, Models_default$2, OccluderFade.injectShader(Models_default$1));
+	if (!_program$37) _program$37 = WebGL_default.createShaderProgram(gl, Models_default$2, OccluderFade.injectShader(Models_default$1));
 	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$19);
 	gl.bufferData(gl.ARRAY_BUFFER, data.buffer, gl.STATIC_DRAW);
 	const users = /* @__PURE__ */ new Map();
@@ -88218,9 +88269,9 @@ function drawMeshes(gl, filter) {
 * @param {object} light structure
 */
 function bind$1(gl, modelView, projection, fog, light) {
-	const uniform = _program$35.uniform;
-	const attribute = _program$35.attribute;
-	gl.useProgram(_program$35);
+	const uniform = _program$37.uniform;
+	const attribute = _program$37.attribute;
+	gl.useProgram(_program$37);
 	gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 	gl.uniform3fv(uniform.uLightEnv, light.env);
@@ -88244,7 +88295,7 @@ function bind$1(gl, modelView, projection, fog, light) {
 * @param {object} gl context
 */
 function unbind(gl) {
-	const attribute = _program$35.attribute;
+	const attribute = _program$37.attribute;
 	gl.disableVertexAttribArray(attribute.aPosition);
 	gl.disableVertexAttribArray(attribute.aVertexNormal);
 	gl.disableVertexAttribArray(attribute.aTextureCoord);
@@ -88260,7 +88311,7 @@ function unbind(gl) {
 * @param {object} light structure
 */
 function render$10(gl, modelView, projection, normalMat, fog, light) {
-	const uniform = _program$35.uniform;
+	const uniform = _program$37.uniform;
 	bind$1(gl, modelView, projection, fog, light);
 	setAlphaTest(gl, uniform, 207, false, true);
 	OccluderFade.renderOpaque(gl, uniform, () => drawMeshes(gl, isOpaque$1));
@@ -88296,10 +88347,10 @@ function renderAlpha$1(gl, modelView, projection, normalMat, fog, light, twoPass
 * @param {Array<object>} out the queue
 */
 function collectAlpha$1(gl, modelView, projection, normalMat, fog, light, out) {
-	if (!_program$35) return;
+	if (!_program$37) return;
 	const parts = _batchesReady ? _batches$1 : _objects;
 	_alphaOwner$1.gl = gl;
-	_alphaOwner$1.uniform = _program$35.uniform;
+	_alphaOwner$1.uniform = _program$37.uniform;
 	_alphaOwner$1.frame = {
 		modelView,
 		projection,
@@ -88339,7 +88390,7 @@ function isAlpha$1(part) {
 */
 function renderFaded$1(gl, modelView, projection, normalMat, fog, light) {
 	if (!OccluderFade.needsBlendPass()) return;
-	const uniform = _program$35.uniform;
+	const uniform = _program$37.uniform;
 	bind$1(gl, modelView, projection, fog, light);
 	OccluderFade.renderBlend(gl, uniform, () => {
 		setAlphaTest(gl, uniform, 207, false, true);
@@ -88360,23 +88411,23 @@ function free$6(gl) {
 		gl.deleteBuffer(_buffer$19);
 		_buffer$19 = null;
 	}
-	if (_program$35) {
-		gl.deleteProgram(_program$35);
-		_program$35 = null;
+	if (_program$37) {
+		gl.deleteProgram(_program$37);
+		_program$37 = null;
 	}
 	for (i = 0, count = _objects.length; i < count; ++i) gl.deleteTexture(_objects[i].texture);
 	_objects.length = 0;
 	_batches$1.length = 0;
 	_batchesReady = false;
 }
-var _program$35, _buffer$19, _objects, _batches$1, _batchesReady, _pendingTextures$1, _alphaOwner$1, Models_default;
+var _program$37, _buffer$19, _objects, _batches$1, _batchesReady, _pendingTextures$1, _alphaOwner$1, Models_default;
 var init_Models = __esmMin((() => {
 	init_Models$2();
 	init_Models$1();
 	init_WebGL();
 	init_OccluderFade();
 	init_ModelAlpha();
-	_program$35 = null;
+	_program$37 = null;
 	_buffer$19 = null;
 	_objects = [];
 	_batches$1 = [];
@@ -90080,7 +90131,7 @@ function updateNodeMatrices(self, frame, client) {
 		getNodeMatrixAtFrame(ctx, nodes[obj.nodeIndex], instances[obj.instIndex], transformOf(obj.nodeIndex), obj.modelMat, obj.normalMat);
 	}
 }
-var _program$34, _normalMat, mat4$19, mat3$3, quat$1, vec3$5, _light, RsmEffect;
+var _program$36, _normalMat, mat4$19, mat3$3, quat$1, vec3$5, _light, RsmEffect;
 var init_RsmEffect = __esmMin((() => {
 	init_RsmEffect$2();
 	init_RsmEffect$1();
@@ -90088,7 +90139,7 @@ var init_RsmEffect = __esmMin((() => {
 	init_gl_matrix();
 	init_Client();
 	init_Model();
-	_program$34 = null;
+	_program$36 = null;
 	_normalMat = /* @__PURE__ */ new Float32Array(9);
 	mat4$19 = gl_matrix_default.mat4;
 	mat3$3 = gl_matrix_default.mat3;
@@ -90168,7 +90219,7 @@ var init_RsmEffect = __esmMin((() => {
 			return this.fps * ms / 1e3;
 		}
 		static init(gl) {
-			_program$34 = WebGL_default.createShaderProgram(gl, RsmEffect_default$1, RsmEffect_default);
+			_program$36 = WebGL_default.createShaderProgram(gl, RsmEffect_default$1, RsmEffect_default);
 			this.ready = true;
 		}
 		init(gl, tick) {
@@ -90298,18 +90349,18 @@ var init_RsmEffect = __esmMin((() => {
 			this.ready = false;
 		}
 		static free(gl) {
-			if (_program$34) {
-				gl.deleteProgram(_program$34);
-				_program$34 = null;
+			if (_program$36) {
+				gl.deleteProgram(_program$36);
+				_program$36 = null;
 			}
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog, tick) {
 			mat4$19.toInverseMat3(modelView, _normalMat);
 			mat3$3.transpose(_normalMat, _normalMat);
-			const uniform = _program$34.uniform;
-			const attribute = _program$34.attribute;
-			gl.useProgram(_program$34);
+			const uniform = _program$36.uniform;
+			const attribute = _program$36.attribute;
+			gl.useProgram(_program$36);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniformMatrix3fv(uniform.uNormalMat, false, _normalMat);
@@ -90329,7 +90380,7 @@ var init_RsmEffect = __esmMin((() => {
 			gl.uniform1i(uniform.uDiffuse, 0);
 		}
 		render(gl, tick) {
-			const uniform = _program$34.uniform;
+			const uniform = _program$36.uniform;
 			if (this.modelFrame !== void 0 && this.isAnimated && this.model && this.animLen > 0) {
 				const frame = this.clientModelFrame(tick);
 				if (frame !== this.lastFrame) {
@@ -90347,7 +90398,7 @@ var init_RsmEffect = __esmMin((() => {
 			gl.uniform3fv(uniform.uPosition, this.position);
 			gl.uniform1f(uniform.uSize, this.size);
 			gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-			const attribute = _program$34.attribute;
+			const attribute = _program$36.attribute;
 			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 36, 0);
 			gl.vertexAttribPointer(attribute.aVertexNormal, 3, gl.FLOAT, false, 36, 12);
 			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 36, 24);
@@ -90364,7 +90415,7 @@ var init_RsmEffect = __esmMin((() => {
 			}
 		}
 		static afterRender(gl) {
-			const attribute = _program$34.attribute;
+			const attribute = _program$36.attribute;
 			gl.disableVertexAttribArray(attribute.aPosition);
 			gl.disableVertexAttribArray(attribute.aVertexNormal);
 			gl.disableVertexAttribArray(attribute.aTextureCoord);
@@ -90378,37 +90429,37 @@ var init_RsmEffect = __esmMin((() => {
 * Initialize shader program
 */
 function init$9(gl) {
-	_program$33 = WebGL_default.createShaderProgram(gl, AnimatedModels_default$2, OccluderFade.injectShader(AnimatedModels_default$1));
-	_program$33.uniform = {
-		uModelViewMat: gl.getUniformLocation(_program$33, "uModelViewMat"),
-		uProjectionMat: gl.getUniformLocation(_program$33, "uProjectionMat"),
-		uNormalMat: gl.getUniformLocation(_program$33, "uNormalMat"),
-		uLightDirection: gl.getUniformLocation(_program$33, "uLightDirection"),
-		uLightOpacity: gl.getUniformLocation(_program$33, "uLightOpacity"),
-		uLightAmbient: gl.getUniformLocation(_program$33, "uLightAmbient"),
-		uLightDiffuse: gl.getUniformLocation(_program$33, "uLightDiffuse"),
-		uLightEnv: gl.getUniformLocation(_program$33, "uLightEnv"),
-		uUnlit: gl.getUniformLocation(_program$33, "uUnlit"),
-		uFogUse: gl.getUniformLocation(_program$33, "uFogUse"),
-		uFogNear: gl.getUniformLocation(_program$33, "uFogNear"),
-		uFogFar: gl.getUniformLocation(_program$33, "uFogFar"),
-		uFogColor: gl.getUniformLocation(_program$33, "uFogColor"),
-		uDiffuse: gl.getUniformLocation(_program$33, "uDiffuse"),
-		uMatrixTexture: gl.getUniformLocation(_program$33, "uMatrixTexture"),
-		uLitMatrixTexture: gl.getUniformLocation(_program$33, "uLitMatrixTexture"),
-		uOccluderFadeMode: gl.getUniformLocation(_program$33, "uOccluderFadeMode"),
-		uOccluderFadeEye: gl.getUniformLocation(_program$33, "uOccluderFadeEye"),
-		uOccluderFadeFocus: gl.getUniformLocation(_program$33, "uOccluderFadeFocus"),
-		uOccluderFadeRadius: gl.getUniformLocation(_program$33, "uOccluderFadeRadius"),
-		uOccluderFadeOpacity: gl.getUniformLocation(_program$33, "uOccluderFadeOpacity"),
-		uOccluderFadeStrength: gl.getUniformLocation(_program$33, "uOccluderFadeStrength")
+	_program$35 = WebGL_default.createShaderProgram(gl, AnimatedModels_default$2, OccluderFade.injectShader(AnimatedModels_default$1));
+	_program$35.uniform = {
+		uModelViewMat: gl.getUniformLocation(_program$35, "uModelViewMat"),
+		uProjectionMat: gl.getUniformLocation(_program$35, "uProjectionMat"),
+		uNormalMat: gl.getUniformLocation(_program$35, "uNormalMat"),
+		uLightDirection: gl.getUniformLocation(_program$35, "uLightDirection"),
+		uLightOpacity: gl.getUniformLocation(_program$35, "uLightOpacity"),
+		uLightAmbient: gl.getUniformLocation(_program$35, "uLightAmbient"),
+		uLightDiffuse: gl.getUniformLocation(_program$35, "uLightDiffuse"),
+		uLightEnv: gl.getUniformLocation(_program$35, "uLightEnv"),
+		uUnlit: gl.getUniformLocation(_program$35, "uUnlit"),
+		uFogUse: gl.getUniformLocation(_program$35, "uFogUse"),
+		uFogNear: gl.getUniformLocation(_program$35, "uFogNear"),
+		uFogFar: gl.getUniformLocation(_program$35, "uFogFar"),
+		uFogColor: gl.getUniformLocation(_program$35, "uFogColor"),
+		uDiffuse: gl.getUniformLocation(_program$35, "uDiffuse"),
+		uMatrixTexture: gl.getUniformLocation(_program$35, "uMatrixTexture"),
+		uLitMatrixTexture: gl.getUniformLocation(_program$35, "uLitMatrixTexture"),
+		uOccluderFadeMode: gl.getUniformLocation(_program$35, "uOccluderFadeMode"),
+		uOccluderFadeEye: gl.getUniformLocation(_program$35, "uOccluderFadeEye"),
+		uOccluderFadeFocus: gl.getUniformLocation(_program$35, "uOccluderFadeFocus"),
+		uOccluderFadeRadius: gl.getUniformLocation(_program$35, "uOccluderFadeRadius"),
+		uOccluderFadeOpacity: gl.getUniformLocation(_program$35, "uOccluderFadeOpacity"),
+		uOccluderFadeStrength: gl.getUniformLocation(_program$35, "uOccluderFadeStrength")
 	};
-	_program$33.attribute = {
-		aPosition: gl.getAttribLocation(_program$33, "aPosition"),
-		aNormal: gl.getAttribLocation(_program$33, "aNormal"),
-		aTextureCoord: gl.getAttribLocation(_program$33, "aTextureCoord"),
-		aAlpha: gl.getAttribLocation(_program$33, "aAlpha"),
-		aMatrixIndex: gl.getAttribLocation(_program$33, "aMatrixIndex")
+	_program$35.attribute = {
+		aPosition: gl.getAttribLocation(_program$35, "aPosition"),
+		aNormal: gl.getAttribLocation(_program$35, "aNormal"),
+		aTextureCoord: gl.getAttribLocation(_program$35, "aTextureCoord"),
+		aAlpha: gl.getAttribLocation(_program$35, "aAlpha"),
+		aMatrixIndex: gl.getAttribLocation(_program$35, "aMatrixIndex")
 	};
 }
 /**
@@ -90513,7 +90564,7 @@ function isNodeStatic(node) {
 */
 function add$2(gl, modelData) {
 	if (!modelData || !modelData.nodes || modelData.nodes.length === 0) return;
-	if (!_program$33) init$9(gl);
+	if (!_program$35) init$9(gl);
 	const instances = [];
 	for (let i = 0; i < modelData.instances.length; i++) {
 		const instArray = modelData.instances[i];
@@ -90759,7 +90810,7 @@ function add$2(gl, modelData) {
 	animModel.vao = gl.createVertexArray();
 	gl.bindVertexArray(animModel.vao);
 	gl.bindBuffer(gl.ARRAY_BUFFER, animModel.buffer);
-	const attribute = _program$33.attribute;
+	const attribute = _program$35.attribute;
 	const stride = 40;
 	gl.enableVertexAttribArray(attribute.aPosition);
 	gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, stride, 0);
@@ -91166,8 +91217,8 @@ function updateModelBuffer(gl, model, tick, force) {
 * Bind program and per-frame uniforms shared by both model passes
 */
 function bind(gl, modelView, projection, normalMat, fog, light) {
-	const uniform = _program$33.uniform;
-	gl.useProgram(_program$33);
+	const uniform = _program$35.uniform;
+	gl.useProgram(_program$35);
 	gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 	gl.uniformMatrix3fv(uniform.uNormalMat, false, normalMat);
@@ -91195,7 +91246,7 @@ function drawModels(gl, filter) {
 	for (let m = 0; m < _animatedModels.length; m++) {
 		const model = _animatedModels[m];
 		if (!model.buffer || model.meshInfos.length === 0) continue;
-		gl.uniform1i(_program$33.uniform.uUnlit, model.shadeType === 0 ? 1 : 0);
+		gl.uniform1i(_program$35.uniform.uUnlit, model.shadeType === 0 ? 1 : 0);
 		gl.activeTexture(gl.TEXTURE1);
 		gl.bindTexture(gl.TEXTURE_2D, model.matrixTexture);
 		gl.activeTexture(gl.TEXTURE2);
@@ -91218,13 +91269,13 @@ function drawModels(gl, filter) {
 */
 function render$9(gl, modelView, projection, normalMat, fog, light, tick) {
 	if (_animatedModels.length === 0) return;
-	if (!_program$33) init$9(gl);
+	if (!_program$35) init$9(gl);
 	bind(gl, modelView, projection, normalMat, fog, light);
 	for (let m = 0; m < _animatedModels.length; m++) updateModelBuffer(gl, _animatedModels[m], tick, false);
-	setAlphaTest(gl, _program$33.uniform, 207, false, true);
-	OccluderFade.renderOpaque(gl, _program$33.uniform, () => drawModels(gl, isOpaque));
-	setAlphaTest(gl, _program$33.uniform, 1, false, false);
-	OccluderFade.renderQuery(gl, _program$33.uniform, () => drawModels(gl), OccluderFade.QUERY.ANIMATED);
+	setAlphaTest(gl, _program$35.uniform, 207, false, true);
+	OccluderFade.renderOpaque(gl, _program$35.uniform, () => drawModels(gl, isOpaque));
+	setAlphaTest(gl, _program$35.uniform, 1, false, false);
+	OccluderFade.renderQuery(gl, _program$35.uniform, () => drawModels(gl), OccluderFade.QUERY.ANIMATED);
 	gl.bindVertexArray(null);
 }
 /**
@@ -91232,8 +91283,8 @@ function render$9(gl, modelView, projection, normalMat, fog, light, tick) {
 * Reuses the vertex data uploaded by render() this frame.
 */
 function renderFaded(gl, modelView, projection, normalMat, fog, light) {
-	if (_animatedModels.length === 0 || !_program$33 || !OccluderFade.needsBlendPass()) return;
-	const uniform = _program$33.uniform;
+	if (_animatedModels.length === 0 || !_program$35 || !OccluderFade.needsBlendPass()) return;
+	const uniform = _program$35.uniform;
 	bind(gl, modelView, projection, normalMat, fog, light);
 	OccluderFade.renderBlend(gl, uniform, () => {
 		setAlphaTest(gl, uniform, 207, false, true);
@@ -91261,9 +91312,9 @@ function renderAlpha(gl, modelView, projection, normalMat, fog, light, twoPass) 
 * @param {Array<object>} out the queue
 */
 function collectAlpha(gl, modelView, projection, normalMat, fog, light, out) {
-	if (_animatedModels.length === 0 || !_program$33) return;
+	if (_animatedModels.length === 0 || !_program$35) return;
 	_alphaOwner.gl = gl;
-	_alphaOwner.uniform = _program$33.uniform;
+	_alphaOwner.uniform = _program$35.uniform;
 	_alphaOwner.frame = {
 		modelView,
 		projection,
@@ -91303,7 +91354,7 @@ function isAlpha(info) {
 function hasAnimatedModels() {
 	return _animatedModels.length > 0;
 }
-var mat3$2, mat4$18, vec3$4, quat, _tempVec3, _tempVec3Scale, _tempQuat, _legacyCtx, _tempMat4, _tempMat4Node, _program$33, _animatedModels, _uvChannels, _uv, _alphaOwner, AnimatedModels_default;
+var mat3$2, mat4$18, vec3$4, quat, _tempVec3, _tempVec3Scale, _tempQuat, _legacyCtx, _tempMat4, _tempMat4Node, _program$35, _animatedModels, _uvChannels, _uv, _alphaOwner, AnimatedModels_default;
 var init_AnimatedModels = __esmMin((() => {
 	init_Client();
 	init_gl_matrix();
@@ -91326,7 +91377,7 @@ var init_AnimatedModels = __esmMin((() => {
 	_legacyCtx = { quat: /* @__PURE__ */ new Float32Array(4) };
 	_tempMat4 = mat4$18.create();
 	_tempMat4Node = mat4$18.create();
-	_program$33 = null;
+	_program$35 = null;
 	_animatedModels = [];
 	_uvChannels = [
 		0,
@@ -95059,31 +95110,31 @@ function grayBroadcast(src, out) {
 * Initialize the shader program.
 */
 function init$8(gl) {
-	_program$32 = WebGL_default.createShaderProgram(gl, GR2Model_default$1, GR2Model_default);
-	_program$32.uniform = {
-		uModelViewMat: gl.getUniformLocation(_program$32, "uModelViewMat"),
-		uProjectionMat: gl.getUniformLocation(_program$32, "uProjectionMat"),
-		uNormalMat: gl.getUniformLocation(_program$32, "uNormalMat"),
-		uBones: gl.getUniformLocation(_program$32, "uBones[0]"),
-		uLightDirection: gl.getUniformLocation(_program$32, "uLightDirection"),
-		uLightOpacity: gl.getUniformLocation(_program$32, "uLightOpacity"),
-		uLightAmbient: gl.getUniformLocation(_program$32, "uLightAmbient"),
-		uLightDiffuse: gl.getUniformLocation(_program$32, "uLightDiffuse"),
-		uLightEnv: gl.getUniformLocation(_program$32, "uLightEnv"),
-		uAlphaRef: gl.getUniformLocation(_program$32, "uAlphaRef"),
-		uAlpha: gl.getUniformLocation(_program$32, "uAlpha"),
-		uFogUse: gl.getUniformLocation(_program$32, "uFogUse"),
-		uFogNear: gl.getUniformLocation(_program$32, "uFogNear"),
-		uFogFar: gl.getUniformLocation(_program$32, "uFogFar"),
-		uFogColor: gl.getUniformLocation(_program$32, "uFogColor"),
-		uDiffuse: gl.getUniformLocation(_program$32, "uDiffuse")
+	_program$34 = WebGL_default.createShaderProgram(gl, GR2Model_default$1, GR2Model_default);
+	_program$34.uniform = {
+		uModelViewMat: gl.getUniformLocation(_program$34, "uModelViewMat"),
+		uProjectionMat: gl.getUniformLocation(_program$34, "uProjectionMat"),
+		uNormalMat: gl.getUniformLocation(_program$34, "uNormalMat"),
+		uBones: gl.getUniformLocation(_program$34, "uBones[0]"),
+		uLightDirection: gl.getUniformLocation(_program$34, "uLightDirection"),
+		uLightOpacity: gl.getUniformLocation(_program$34, "uLightOpacity"),
+		uLightAmbient: gl.getUniformLocation(_program$34, "uLightAmbient"),
+		uLightDiffuse: gl.getUniformLocation(_program$34, "uLightDiffuse"),
+		uLightEnv: gl.getUniformLocation(_program$34, "uLightEnv"),
+		uAlphaRef: gl.getUniformLocation(_program$34, "uAlphaRef"),
+		uAlpha: gl.getUniformLocation(_program$34, "uAlpha"),
+		uFogUse: gl.getUniformLocation(_program$34, "uFogUse"),
+		uFogNear: gl.getUniformLocation(_program$34, "uFogNear"),
+		uFogFar: gl.getUniformLocation(_program$34, "uFogFar"),
+		uFogColor: gl.getUniformLocation(_program$34, "uFogColor"),
+		uDiffuse: gl.getUniformLocation(_program$34, "uDiffuse")
 	};
-	_program$32.attribute = {
-		aPosition: gl.getAttribLocation(_program$32, "aPosition"),
-		aNormal: gl.getAttribLocation(_program$32, "aNormal"),
-		aTextureCoord: gl.getAttribLocation(_program$32, "aTextureCoord"),
-		aBoneIndex: gl.getAttribLocation(_program$32, "aBoneIndex"),
-		aBoneWeight: gl.getAttribLocation(_program$32, "aBoneWeight")
+	_program$34.attribute = {
+		aPosition: gl.getAttribLocation(_program$34, "aPosition"),
+		aNormal: gl.getAttribLocation(_program$34, "aNormal"),
+		aTextureCoord: gl.getAttribLocation(_program$34, "aTextureCoord"),
+		aBoneIndex: gl.getAttribLocation(_program$34, "aBoneIndex"),
+		aBoneWeight: gl.getAttribLocation(_program$34, "aBoneWeight")
 	};
 }
 /**
@@ -95241,7 +95292,7 @@ function acquire(path) {
 */
 function buildTypeGL(gl, type) {
 	type.textures = makeTypeTextures(gl, type.parsed);
-	const attr = _program$32.attribute;
+	const attr = _program$34.attribute;
 	type.submeshes = type.meshes.map(function(mesh) {
 		const vao = gl.createVertexArray();
 		gl.bindVertexArray(vao);
@@ -95361,13 +95412,13 @@ function normalize3(v) {
 function render$8(gl, modelView, projection, normalMat, fog, light, tick) {
 	_gl$4 = gl;
 	if (_instances.length === 0 || !light) return;
-	if (!_program$32) init$8(gl);
+	if (!_program$34) init$8(gl);
 	for (const path in _types) {
 		const type = _types[path];
 		if (type.cpuReady && !type.glReady) buildTypeGL(gl, type);
 	}
-	const uniform = _program$32.uniform;
-	gl.useProgram(_program$32);
+	const uniform = _program$34.uniform;
+	gl.useProgram(_program$34);
 	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 	gl.uniform1f(uniform.uLightOpacity, light.opacity != null ? light.opacity : 1);
 	gl.uniform3fv(uniform.uLightEnv, light.env || _phaseEnv);
@@ -95716,7 +95767,7 @@ function clear() {
 	for (let i = 0; i < insts.length; i++) detach(insts[i]);
 	_poseCache = {};
 }
-var mat3$1, mat4$17, ALPHA_REF, _phaseDiffuse, _phaseAmbient, _phaseEnv, _gr2FlagDiffuse, _gr2EmpDiffuse, _gr2EmpAmbient, _gr2FlagAmbient, GR2_ROSTER, _program$32, _gl$4, _types, _missing, _instances, _poseCache, _dbgCellTile, _dbgTileInst, _dbgCellInited, _debugCell, BASE_SPHERE_HALF_EXTENT, _readyPromise, _mv, _mvp, _nmat, _lightView, _clip, CULL_MARGIN, CLIP_W_EPS, DIR_STEP_DEG, FADE$1, TEX_MISSING_PX, TEX_GREY_PX, A4_NIBBLE_EXPAND, _emblemCanvas, GR2_VERTEX_STRIDE, GR2_VERTEX_LAYOUT, GR2ModelRenderer_default;
+var mat3$1, mat4$17, ALPHA_REF, _phaseDiffuse, _phaseAmbient, _phaseEnv, _gr2FlagDiffuse, _gr2EmpDiffuse, _gr2EmpAmbient, _gr2FlagAmbient, GR2_ROSTER, _program$34, _gl$4, _types, _missing, _instances, _poseCache, _dbgCellTile, _dbgTileInst, _dbgCellInited, _debugCell, BASE_SPHERE_HALF_EXTENT, _readyPromise, _mv, _mvp, _nmat, _lightView, _clip, CULL_MARGIN, CLIP_W_EPS, DIR_STEP_DEG, FADE$1, TEX_MISSING_PX, TEX_GREY_PX, A4_NIBBLE_EXPAND, _emblemCanvas, GR2_VERTEX_STRIDE, GR2_VERTEX_LAYOUT, GR2ModelRenderer_default;
 var init_GR2ModelRenderer = __esmMin((() => {
 	init_Client();
 	init_gl_matrix();
@@ -95775,7 +95826,7 @@ var init_GR2ModelRenderer = __esmMin((() => {
 		sguardian90_9: "emp",
 		treasurebox_2: "emp"
 	};
-	_program$32 = null;
+	_program$34 = null;
 	_gl$4 = null;
 	_types = {};
 	_missing = {};
@@ -102210,6 +102261,8 @@ var init_EffectConst = __esmMin((() => {
 		EF_SJ_DOCUMENT: 1219,
 		EF_FALLING_STAR: 1220,
 		EF_STORMKICK8: 1223,
+		EF_LEVEL185: 1226,
+		EF_LEVEL185_SUB: 1227,
 		EF_NEWMOON_KICK: 1229,
 		EF_FULLMOON_KICK: 1230,
 		EF_BOOK_OF_DIMENSION: 1231,
@@ -102232,7 +102285,9 @@ var init_EffectConst = __esmMin((() => {
 		EF_UI_ENCHANT_INTRO_GREEN: 1881,
 		EF_UI_ENCHANT_RESET_SUCCESS: 1882,
 		EF_UI_ENCHANT_RESET_FAIL: 1883,
-		EF_MAX: 1884
+		EF_LEVEL4TH: 2275,
+		EF_LEVEL4TH_SUB: 2276,
+		EF_MAX: 2277
 	};
 }));
 // src/DB/Skills/SkillUnit.js
@@ -170279,7 +170334,7 @@ function requestOfficialFootstepTexture(gl) {
 	};
 	tryNext();
 }
-var _program$31, _buffer$18, _texture$6, _textureRequested$1, _textureRequestToken, _useTexture, _gl$2, _selectedRoadIcon, _loadedRoadIcon, FALLBACK_FOOTSTEP_TEXTURES, NavigationFootstep;
+var _program$33, _buffer$18, _texture$6, _textureRequested$1, _textureRequestToken, _useTexture, _gl$2, _selectedRoadIcon, _loadedRoadIcon, FALLBACK_FOOTSTEP_TEXTURES, NavigationFootstep;
 var init_NavigationFootstep = __esmMin((() => {
 	init_Client();
 	init_FileManager();
@@ -170325,8 +170380,8 @@ var init_NavigationFootstep = __esmMin((() => {
 			this.ready = false;
 		}
 		render(gl, tick) {
-			if (!_program$31 || !_buffer$18) return;
-			const uniform = _program$31.uniform;
+			if (!_program$33 || !_buffer$18) return;
+			const uniform = _program$33.uniform;
 			gl.uniform3fv(uniform.uPosition, this.position);
 			gl.uniform1f(uniform.uSize, this.size);
 			gl.uniform1f(uniform.uAngle, this.angle);
@@ -170338,7 +170393,7 @@ var init_NavigationFootstep = __esmMin((() => {
 		}
 		static init(gl) {
 			_gl$2 = gl;
-			_program$31 = WebGL_default.createShaderProgram(gl, NavigationFootstep_default$1, NavigationFootstep_default);
+			_program$33 = WebGL_default.createShaderProgram(gl, NavigationFootstep_default$1, NavigationFootstep_default);
 			_buffer$18 = gl.createBuffer();
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$18);
 			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
@@ -170367,9 +170422,9 @@ var init_NavigationFootstep = __esmMin((() => {
 			_textureRequested$1 = false;
 			_textureRequestToken++;
 			_gl$2 = null;
-			if (_program$31) {
-				gl.deleteProgram(_program$31);
-				_program$31 = null;
+			if (_program$33) {
+				gl.deleteProgram(_program$33);
+				_program$33 = null;
 			}
 			if (_buffer$18) {
 				gl.deleteBuffer(_buffer$18);
@@ -170387,9 +170442,9 @@ var init_NavigationFootstep = __esmMin((() => {
 			if (_gl$2) requestOfficialFootstepTexture(_gl$2);
 		}
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$31.uniform;
-			const attribute = _program$31.attribute;
-			gl.useProgram(_program$31);
+			const uniform = _program$33.uniform;
+			const attribute = _program$33.attribute;
+			gl.useProgram(_program$33);
 			gl.depthMask(false);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
@@ -170406,7 +170461,7 @@ var init_NavigationFootstep = __esmMin((() => {
 		}
 		static afterRender(gl) {
 			gl.depthMask(true);
-			gl.disableVertexAttribArray(_program$31.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$33.attribute.aPosition);
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 		}
 	};
@@ -170684,13 +170739,13 @@ var init_MapPathFinder = __esmMin((() => {
 function normalize(mapName) {
 	return String(mapName || "").trim().toLowerCase().replace(/\.(gat|rsw|gnd)$/, "");
 }
-var DEFAULT_NEED_ITEMS, _startable, _endable, _needItems, _loaded, PrivateAirship$1;
+var DEFAULT_NEED_ITEMS, _startable, _endable, _needItems, _loaded$1, PrivateAirship$1;
 var init_PrivateAirship$3 = __esmMin((() => {
 	DEFAULT_NEED_ITEMS = [6909, 25464];
 	_startable = /* @__PURE__ */ new Set();
 	_endable = /* @__PURE__ */ new Set();
 	_needItems = [];
-	_loaded = false;
+	_loaded$1 = false;
 	PrivateAirship$1 = {
 		normalize,
 		/**
@@ -170700,21 +170755,21 @@ var init_PrivateAirship$3 = __esmMin((() => {
 			_startable.clear();
 			_endable.clear();
 			_needItems.length = 0;
-			_loaded = false;
+			_loaded$1 = false;
 		},
 		/**
 		* @param {string} mapName - a map a flight may start from
 		*/
 		addStartableMap(mapName) {
 			_startable.add(normalize(mapName));
-			_loaded = true;
+			_loaded$1 = true;
 		},
 		/**
 		* @param {string} mapName - a map a flight may land on
 		*/
 		addEndableMap(mapName) {
 			_endable.add(normalize(mapName));
-			_loaded = true;
+			_loaded$1 = true;
 		},
 		/**
 		* @param {number} itemId - an item that pays for a flight
@@ -170722,13 +170777,13 @@ var init_PrivateAirship$3 = __esmMin((() => {
 		addNeedItem(itemId) {
 			itemId = Number(itemId);
 			if (itemId > 0 && _needItems.indexOf(itemId) === -1) _needItems.push(itemId);
-			_loaded = true;
+			_loaded$1 = true;
 		},
 		/**
 		* @return {boolean} whether the client's table was read
 		*/
 		isLoaded() {
-			return _loaded;
+			return _loaded$1;
 		},
 		/**
 		* @param {string} mapName
@@ -220411,14 +220466,14 @@ function calculateAnimation(layer, keyIndex, result) {
 	}
 	return true;
 }
-var D3DBLEND, _program$30, _buffer$17, INSTANCE_FLOATS$2, INSTANCE_STRIDE$2, _instanceBuffer$2, _instanceData$2, _batchCount$2, _batchMaterial, _batchSrcAlpha, _batchDestAlpha, _batchAimed, _spriteOffset, _cornerX, _cornerY, _modelView$1, AIM_PIVOT_X, AIM_PIVOT_Y, PIXEL_TO_WORLD_Z, anim, StrEffect;
+var D3DBLEND, _program$32, _buffer$17, INSTANCE_FLOATS$2, INSTANCE_STRIDE$2, _instanceBuffer$2, _instanceData$2, _batchCount$2, _batchMaterial, _batchSrcAlpha, _batchDestAlpha, _batchAimed, _spriteOffset, _cornerX, _cornerY, _modelView$1, AIM_PIVOT_X, AIM_PIVOT_Y, PIXEL_TO_WORLD_Z, anim, StrEffect;
 var init_StrEffect = __esmMin((() => {
 	init_StrEffect$2();
 	init_StrEffect$1();
 	init_WebGL();
 	init_Client();
 	D3DBLEND = {};
-	_program$30 = null;
+	_program$32 = null;
 	_buffer$17 = null;
 	INSTANCE_FLOATS$2 = 20;
 	INSTANCE_STRIDE$2 = 80;
@@ -220693,7 +220748,7 @@ var init_StrEffect = __esmMin((() => {
 				]), gl.STATIC_DRAW);
 			}
 			if (!_instanceBuffer$2) _instanceBuffer$2 = gl.createBuffer();
-			if (!_program$30) _program$30 = WebGL_default.createShaderProgram(gl, StrEffect_default$1, StrEffect_default);
+			if (!_program$32) _program$32 = WebGL_default.createShaderProgram(gl, StrEffect_default$1, StrEffect_default);
 			D3DBLEND[1] = gl.ZERO;
 			D3DBLEND[2] = gl.ONE;
 			D3DBLEND[3] = gl.SRC_COLOR;
@@ -220715,9 +220770,9 @@ var init_StrEffect = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static free(gl) {
-			if (_program$30) {
-				gl.deleteProgram(_program$30);
-				_program$30 = null;
+			if (_program$32) {
+				gl.deleteProgram(_program$32);
+				_program$32 = null;
 			}
 			if (_buffer$17) {
 				gl.deleteBuffer(_buffer$17);
@@ -220739,13 +220794,13 @@ var init_StrEffect = __esmMin((() => {
 		* @param {number} tick
 		*/
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$30.uniform;
-			const attribute = _program$30.attribute;
+			const uniform = _program$32.uniform;
+			const attribute = _program$32.attribute;
 			_modelView$1 = modelView;
 			_batchCount$2 = 0;
 			_batchMaterial = null;
 			gl.depthMask(false);
-			gl.useProgram(_program$30);
+			gl.useProgram(_program$32);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$17);
 			gl.vertexAttribPointer(attribute.aPosition, 2, gl.FLOAT, false, 0, 0);
 			gl.enableVertexAttribArray(attribute.aPosition);
@@ -220781,7 +220836,7 @@ var init_StrEffect = __esmMin((() => {
 		static afterRender(gl) {
 			flushBatch(gl);
 			gl.depthMask(true);
-			const attribute = _program$30.attribute;
+			const attribute = _program$32.attribute;
 			gl.disableVertexAttribArray(attribute.aPosition);
 			const instAttrs = [
 				"aCornerX",
@@ -254577,7 +254632,7 @@ function reloadAliases() {
 	aliases = {};
 	loadAliases();
 }
-var aliases, CommandStore, ProcessCommand_default;
+var aliases, _savedAuraMode, CommandStore, ProcessCommand_default;
 var init_ProcessCommand = __esmMin((() => {
 	init_DBManager();
 	init_Emotions();
@@ -254618,6 +254673,7 @@ var init_ProcessCommand = __esmMin((() => {
 	init_Navigation();
 	init_RankingTypes();
 	aliases = {};
+	_savedAuraMode = 1;
 	CommandStore = {
 		sound: {
 			description: "Toggles playing of sound effects",
@@ -254644,6 +254700,9 @@ var init_ProcessCommand = __esmMin((() => {
 				this.addText(DB.getMessage(23 + Map_default.effect), this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
 				Map_default.effect = !Map_default.effect;
 				Map_default.save();
+				EntityManager.forEach(function(entity) {
+					entity.aura.load(EffectManager);
+				});
 			}
 		},
 		mineffect: {
@@ -254684,10 +254743,13 @@ var init_ProcessCommand = __esmMin((() => {
 			}
 		},
 		aura2: {
-			description: "Disables the aura effect for level 99 and 175 characters",
+			description: "Disables the aura effect for level 99 and max-level characters",
 			callback: function() {
-				this.addText(DB.getMessage(2994 + Map_default.aura, Map_default.aura ? "Aura effect is OFF" : "Aura effect is ON"), this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
-				Map_default.aura = Map_default.aura ? 0 : 1;
+				this.addText(DB.getMessage(2994 + (Map_default.aura ? 1 : 0), Map_default.aura ? "Aura effect is OFF" : "Aura effect is ON"), this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				if (Map_default.aura) {
+					_savedAuraMode = Map_default.aura;
+					Map_default.aura = 0;
+				} else Map_default.aura = _savedAuraMode || 1;
 				Map_default.save();
 				EntityManager.forEach(function(entity) {
 					entity.aura.load(EffectManager);
@@ -255488,7 +255550,7 @@ var init_EffectTextureCache = __esmMin((() => {
 	init_Client();
 	init_WebGL();
 	_caches = /* @__PURE__ */ new WeakMap();
-	EffectTextureCache = class {
+	EffectTextureCache = class EffectTextureCache {
 		/**
 		* Load (or reuse) a texture for the given GL context and file path.
 		*
@@ -255496,37 +255558,66 @@ var init_EffectTextureCache = __esmMin((() => {
 		* @param {string} path Full VFS path (e.g. 'data/texture/effect/foo.tga')
 		* @param {function} onload Called with the WebGLTexture once ready
 		* @param {string} [cacheKey] Optional key override (e.g. for distinct wrap modes)
+		* @param {function} [onError] Optional error callback when loading/upload fails
+		* @param {object} [options] Optional decode/upload options (e.g. { preserveZeroAlphaRgb: true })
 		*/
-		static getTexture(gl, path, onload, cacheKey) {
+		static getTexture(gl, path, onload, cacheKey, onError, options) {
 			if (!gl || gl.isContextLost && gl.isContextLost()) return;
-			const key = cacheKey || path;
+			const key = cacheKey || (options && options.preserveZeroAlphaRgb ? `${path}#rgb-lum` : path);
 			const cache = getContextCache(gl);
 			let entry = cache.get(key);
-			if (!entry) {
-				entry = {
-					texture: null,
-					waiting: []
-				};
-				cache.set(key, entry);
-				const failEntry = () => {
-					entry.waiting.length = 0;
-					if (cache.get(key) === entry) cache.delete(key);
-				};
-				const uploadTexture = WebGL_default.loadTexture || WebGL_default.texture;
-				Client.loadFile(path, (buffer) => {
-					uploadTexture(gl, buffer, (texture) => {
-						if (cache.get(key) !== entry) {
-							if (!gl.isContextLost || !gl.isContextLost()) gl.deleteTexture(texture);
-							return;
-						}
-						entry.texture = texture;
-						const waiting = entry.waiting.splice(0);
-						for (let i = 0; i < waiting.length; ++i) waiting[i](texture);
-					}, failEntry);
-				}, failEntry);
+			if (entry) {
+				if (entry.texture) onload(entry.texture);
+				else entry.waiting.push({
+					onload,
+					onError
+				});
+				return;
 			}
-			if (entry.texture) onload(entry.texture);
-			else entry.waiting.push(onload);
+			entry = {
+				texture: null,
+				waiting: [{
+					onload,
+					onError
+				}]
+			};
+			cache.set(key, entry);
+			const failEntry = () => {
+				const waiting = entry.waiting.splice(0);
+				if (cache.get(key) === entry) cache.delete(key);
+				for (let i = 0; i < waiting.length; ++i) if (waiting[i].onError) waiting[i].onError();
+			};
+			const uploadTexture = WebGL_default.loadTexture || WebGL_default.texture;
+			Client.loadFile(path, (buffer) => {
+				uploadTexture(gl, buffer, (texture) => {
+					if (cache.get(key) !== entry) {
+						if (!gl.isContextLost || !gl.isContextLost()) gl.deleteTexture(texture);
+						return;
+					}
+					entry.texture = texture;
+					const waiting = entry.waiting.splice(0);
+					for (let i = 0; i < waiting.length; ++i) waiting[i].onload(texture);
+				}, failEntry, options);
+			}, failEntry);
+		}
+		/**
+		* Try loading the first available texture from an ordered list of VFS paths.
+		*
+		* @param {WebGLRenderingContext} gl
+		* @param {string[]} paths Ordered candidate paths
+		* @param {function} onload Called with the first loaded WebGLTexture
+		* @param {function} [isCancelled] Optional predicate checked before trying the next candidate
+		* @param {object} [options] Optional decode/upload options
+		*/
+		static getTextureWithFallback(gl, paths, onload, isCancelled, options) {
+			if (!Array.isArray(paths) || paths.length === 0) return;
+			function tryPath(index) {
+				if (index >= paths.length || isCancelled && isCancelled()) return;
+				EffectTextureCache.getTexture(gl, paths[index], (tex) => {
+					if (!isCancelled || !isCancelled()) onload(tex);
+				}, void 0, () => tryPath(index + 1), options);
+			}
+			tryPath(0);
 		}
 		/**
 		* Delete all cached textures for the given GL context (e.g. on map change).
@@ -255616,7 +255707,7 @@ function generateCylinder(totalCircleSides, circleSides, repeatTextureX) {
 	}
 	return new Float32Array(mesh);
 }
-var _program$29, blendMode$3, mat4$16, _matrix$6, _geometryCaches, Cylinder;
+var _program$31, blendMode$3, mat4$16, _matrix$6, _geometryCaches, Cylinder;
 var init_Cylinder = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -255721,8 +255812,8 @@ var init_Cylinder = __esmMin((() => {
 		render(gl, tick) {
 			const renderCount = tick - this.startTick;
 			const duration = this.endTick - this.startTick;
-			const uniform = _program$29.uniform;
-			const attribute = _program$29.attribute;
+			const uniform = _program$31.uniform;
+			const attribute = _program$31.attribute;
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
 			if (this.repeatTextureX > 1) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
 			gl.enableVertexAttribArray(attribute.aPosition);
@@ -255842,7 +255933,7 @@ var init_Cylinder = __esmMin((() => {
 			blendMode$3[13] = gl.CONSTANT_ALPHA;
 			blendMode$3[14] = gl.ONE_MINUS_CONSTANT_ALPHA;
 			blendMode$3[15] = gl.SRC_ALPHA_SATURATE;
-			_program$29 = WebGL_default.createShaderProgram(gl, Cylinder_default$1, Cylinder_default);
+			_program$31 = WebGL_default.createShaderProgram(gl, Cylinder_default$1, Cylinder_default);
 			this.ready = true;
 			this.renderBeforeEntities = false;
 		}
@@ -255852,9 +255943,9 @@ var init_Cylinder = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static free(gl) {
-			if (_program$29) {
-				gl.deleteProgram(_program$29);
-				_program$29 = null;
+			if (_program$31) {
+				gl.deleteProgram(_program$31);
+				_program$31 = null;
 			}
 			const cache = _geometryCaches.get(gl);
 			if (cache) {
@@ -255872,8 +255963,8 @@ var init_Cylinder = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$29.uniform;
-			gl.useProgram(_program$29);
+			const uniform = _program$31.uniform;
+			gl.useProgram(_program$31);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -255889,8 +255980,8 @@ var init_Cylinder = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$29.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$29.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$31.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$31.attribute.aTextureCoord);
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 		}
 	};
@@ -256123,7 +256214,7 @@ var init_EffectPrim$1 = __esmMin((() => {
 	EffectPrim_default = "#version 300 es\r\n\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\nuniform vec4 uColor;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nvoid main(void) {\r\n    vec4 textureSample = texture(uDiffuse, vTextureCoord.st);\r\n\r\n    if (textureSample.a == 0.0) {\r\n        discard;\r\n    }\r\n\r\n    fragColor = textureSample * uColor;\r\n\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);\r\n        fragColor       = mix(fragColor, vec4(uFogColor, fragColor.w), fogFactor);\r\n    }\r\n}\r\n";
 }));
 // src/Renderer/Effects/EffectPrim.js
-var _program$28, EffectPrim;
+var _program$30, EffectPrim;
 var init_EffectPrim = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -256131,7 +256222,7 @@ var init_EffectPrim = __esmMin((() => {
 	init_EffectPrimSim();
 	init_EffectPrim$2();
 	init_EffectPrim$1();
-	_program$28 = null;
+	_program$30 = null;
 	EffectPrim = class {
 		/**
 		* @param {object} effect description
@@ -256220,7 +256311,7 @@ var init_EffectPrim = __esmMin((() => {
 				return;
 			}
 			const frame = Math.floor((tick - this.startTick) / PRIM_TICK_MS$1);
-			const attribute = _program$28.attribute;
+			const attribute = _program$30.attribute;
 			gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
 			if (advancePrim(this.state, frame) || this.dirty) {
 				buildPrimGeometry(this.vertices, this.effect, this.state, this.position);
@@ -256229,7 +256320,7 @@ var init_EffectPrim = __esmMin((() => {
 			}
 			this.color[3] = this.state.alpha / 255;
 			if (this.color[3] <= 0) return;
-			gl.uniform4fv(_program$28.uniform.uColor, this.color);
+			gl.uniform4fv(_program$30.uniform.uColor, this.color);
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
 			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
 			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 20, 12);
@@ -256241,7 +256332,7 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static init(gl) {
-			_program$28 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
+			_program$30 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
 			this.ready = true;
 			this.renderBeforeEntities = false;
 		}
@@ -256249,9 +256340,9 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static free(gl) {
-			if (_program$28) {
-				gl.deleteProgram(_program$28);
-				_program$28 = null;
+			if (_program$30) {
+				gl.deleteProgram(_program$30);
+				_program$30 = null;
 			}
 			this.ready = false;
 		}
@@ -256262,9 +256353,9 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} fog
 		*/
 		static beforeRender(gl, modelView, projection, fog) {
-			const uniform = _program$28.uniform;
-			const attribute = _program$28.attribute;
-			gl.useProgram(_program$28);
+			const uniform = _program$30.uniform;
+			const attribute = _program$30.attribute;
+			gl.useProgram(_program$30);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -256281,8 +256372,8 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$28.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$28.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$30.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$30.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -256449,7 +256540,7 @@ var init_GroundScatter = __esmMin((() => {}));
 * @return {number}
 */
 function pathLeft(elapsed) {
-	return 1 - STEP$1 * (elapsed / TICK_MS + 1);
+	return 1 - STEP$1 * (elapsed / TICK_MS$2 + 1);
 }
 /**
 * A world point moved `cells` up the screen.
@@ -256559,9 +256650,9 @@ function fromWorld(point) {
 		-point[1]
 	];
 }
-var TICK_MS, STEP$1, TURN_NEAR, TURN_FAR;
+var TICK_MS$2, STEP$1, TURN_NEAR, TURN_FAR;
 var init_BezierArcThrowSim = __esmMin((() => {
-	TICK_MS = 1e3 / 60;
+	TICK_MS$2 = 1e3 / 60;
 	STEP$1 = .07;
 	TURN_NEAR = 4 * Math.PI / 3;
 	TURN_FAR = 2 * Math.PI / 3;
@@ -257792,7 +257883,7 @@ function createAnchor(isGhost, seedMaxUnits) {
 		z: 0
 	};
 }
-var DEG_TO_RAD$2, GAME_TO_WORLD, NUM_COLUMNS, ANCHORS_PER_COL, BASE_LIFT, REF_RADIUS, REF_SPEED, REF_DRIFT_K, REF_SEED_MAX, REF_RESET_Y, REF_ALPHA_OFFSET, REF_ALPHA_GAIN, ANCHOR_SIGNS, ANCHOR_PHASE_OFFSETS, debugConfig, _program$27, _buffer$16, BILLBOARD_CORNERS, Level99Bubble;
+var DEG_TO_RAD$4, GAME_TO_WORLD, NUM_COLUMNS, ANCHORS_PER_COL, BASE_LIFT, REF_RADIUS, REF_SPEED, REF_DRIFT_K, REF_SEED_MAX, REF_RESET_Y, REF_ALPHA_OFFSET, REF_ALPHA_GAIN, ANCHOR_SIGNS, ANCHOR_PHASE_OFFSETS, debugConfig, _program$29, _buffer$16, BILLBOARD_CORNERS, Level99Bubble;
 var init_Level99Bubble = __esmMin((() => {
 	init_Level99Bubble$2();
 	init_Level99Bubble$1();
@@ -257801,7 +257892,7 @@ var init_Level99Bubble = __esmMin((() => {
 	init_Altitude$1();
 	init_SpriteRenderer();
 	init_EffectTextureCache();
-	DEG_TO_RAD$2 = Math.PI / 180;
+	DEG_TO_RAD$4 = Math.PI / 180;
 	GAME_TO_WORLD = .1 * 2.2;
 	NUM_COLUMNS = 4;
 	ANCHORS_PER_COL = 4;
@@ -257881,21 +257972,21 @@ var init_Level99Bubble = __esmMin((() => {
 		}
 	];
 	Level99Bubble = class {
-		constructor(position, textureName, tick, flag1) {
+		constructor(position, textureName, tick, flag1, options = {}) {
 			this.position = position;
 			this.textureName = textureName || "whitelight.tga";
 			this.tick = tick || 0;
 			this._lastTick = tick || Date.now();
 			this.flag1 = flag1 === 0 || flag1 ? flag1 : 1;
 			const isGhost = this.flag1 === 11 || this.flag1 === 3;
-			this.baseRadius = this.flag1 === 1 ? REF_RADIUS : isGhost ? 3.2 : .8;
+			this.baseRadius = typeof options.baseRadius === "number" ? options.baseRadius : this.flag1 === 1 ? REF_RADIUS : isGhost ? 3.2 : .8;
 			this.fallSpeed = isGhost ? .6 : REF_SPEED;
 			this.seedMax = isGhost ? debugConfig.ghostSeedMax : debugConfig.seedMax;
 			this.resetY = isGhost ? -debugConfig.ghostSeedMax : REF_RESET_Y;
 			this.driftK = REF_DRIFT_K;
 			this.color = pickColor(this.flag1);
 			this.isGhost = isGhost;
-			this.passCount = this.flag1 === 1 ? 2 : 1;
+			this.passCount = typeof options.passCount === "number" ? options.passCount : this.flag1 === 1 ? 2 : 1;
 			this.columns = [];
 			const numCols = isGhost ? 1 : NUM_COLUMNS;
 			for (let ec = 0; ec < numCols; ec++) {
@@ -257940,12 +258031,16 @@ var init_Level99Bubble = __esmMin((() => {
 			];
 		}
 		init(gl) {
+			this._freed = false;
 			EffectTextureCache.getTexture(gl, `data/texture/effect/${this.textureName}`, (texture) => {
+				if (this._freed) return;
 				this.texture = texture;
 				this.ready = true;
 			});
 		}
 		free(gl) {
+			this._freed = true;
+			this.texture = null;
 			this.ready = false;
 		}
 		/**
@@ -257981,8 +258076,8 @@ var init_Level99Bubble = __esmMin((() => {
 			const signs = ANCHOR_SIGNS[anchorIndex];
 			const phaseOffsets = ANCHOR_PHASE_OFFSETS[anchorIndex];
 			if (anchor.y < 0) {
-				const phaseA = column.phases[phaseOffsets.pa] * DEG_TO_RAD$2;
-				const phaseB = column.phases[phaseOffsets.pb] * DEG_TO_RAD$2;
+				const phaseA = column.phases[phaseOffsets.pa] * DEG_TO_RAD$4;
+				const phaseB = column.phases[phaseOffsets.pb] * DEG_TO_RAD$4;
 				anchor.x += signs.kx * this.driftK * Math.sin(phaseA) * stepScale;
 				anchor.z += signs.kz * this.driftK * Math.sin(phaseB) * stepScale;
 			}
@@ -258032,7 +258127,7 @@ var init_Level99Bubble = __esmMin((() => {
 		}
 		render(gl, tick) {
 			if (!this.ready || !this.texture) return;
-			const uniform = _program$27.uniform;
+			const uniform = _program$29.uniform;
 			const groundZ = Altitude.getCellHeight(this.position[0], this.position[1]);
 			const basePos = [
 				this.position[0] + .5,
@@ -258041,8 +258136,8 @@ var init_Level99Bubble = __esmMin((() => {
 			];
 			const viewPitch = Camera.angle[0];
 			const viewYaw = Camera.angle[1];
-			const beta = (360 - viewPitch + 90) % 360 * DEG_TO_RAD$2;
-			const alpha = (360 - viewYaw) % 360 * DEG_TO_RAD$2;
+			const beta = (360 - viewPitch + 90) % 360 * DEG_TO_RAD$4;
+			const alpha = (360 - viewYaw) % 360 * DEG_TO_RAD$4;
 			const sinBeta = Math.sin(beta);
 			const cosBeta = Math.cos(beta);
 			const sinAlpha = Math.sin(alpha);
@@ -258096,7 +258191,7 @@ var init_Level99Bubble = __esmMin((() => {
 			}
 		}
 		renderBackground(gl, basePos) {
-			const uniform = _program$27.uniform;
+			const uniform = _program$29.uniform;
 			const radius = this.baseRadius * GAME_TO_WORLD * debugConfig.bgRadiusFactor;
 			const height = this.seedMax * GAME_TO_WORLD;
 			function drawQuad(v0, v1, v2, v3) {
@@ -258226,7 +258321,7 @@ var init_Level99Bubble = __esmMin((() => {
 			gl.uniform1i(uniform.uSolidBg, 0);
 		}
 		static init(gl) {
-			_program$27 = WebGL_default.createShaderProgram(gl, Level99Bubble_default$1, Level99Bubble_default);
+			_program$29 = WebGL_default.createShaderProgram(gl, Level99Bubble_default$1, Level99Bubble_default);
 			_buffer$16 = gl.createBuffer();
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$16);
 			gl.bufferData(gl.ARRAY_BUFFER, 120, gl.DYNAMIC_DRAW);
@@ -258234,9 +258329,9 @@ var init_Level99Bubble = __esmMin((() => {
 			this.renderBeforeEntities = true;
 		}
 		static free(gl) {
-			if (_program$27) {
-				gl.deleteProgram(_program$27);
-				_program$27 = null;
+			if (_program$29) {
+				gl.deleteProgram(_program$29);
+				_program$29 = null;
 			}
 			if (_buffer$16) {
 				gl.deleteBuffer(_buffer$16);
@@ -258245,10 +258340,10 @@ var init_Level99Bubble = __esmMin((() => {
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog) {
-			const uniform = _program$27.uniform;
-			const attribute = _program$27.attribute;
+			const uniform = _program$29.uniform;
+			const attribute = _program$29.attribute;
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-			gl.useProgram(_program$27);
+			gl.useProgram(_program$29);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -258263,6 +258358,682 @@ var init_Level99Bubble = __esmMin((() => {
 			gl.enableVertexAttribArray(attribute.aTextureCoord);
 			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
 			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 20, 12);
+		}
+		static afterRender(gl) {
+			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+			gl.disableVertexAttribArray(_program$29.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$29.attribute.aTextureCoord);
+		}
+	};
+}));
+// src/Renderer/Effects/LevelAura.fs?raw
+var LevelAura_default;
+var init_LevelAura = __esmMin((() => {
+	LevelAura_default = "#version 300 es\r\n\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\nuniform vec4 uColor;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nvoid main(void) {\r\n	vec4 textureSample = texture(uDiffuse, vTextureCoord.st);\r\n	// Additive RO effect textures may store intensity in RGB with zero alpha (32-bit TGA)\r\n	// or use a black background with alpha 1.0 (24-bit TGA/BMP).\r\n	float lum = max(textureSample.r, max(textureSample.g, textureSample.b));\r\n	float alpha = textureSample.a > 0.004 ? textureSample.a : lum;\r\n\r\n	if (alpha < 0.01 || lum < 0.01) {\r\n		discard;\r\n	}\r\n\r\n	fragColor = vec4(textureSample.rgb, alpha) * uColor;\r\n\r\n	if (uFogUse) {\r\n		float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n		float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);\r\n		fragColor       = mix(fragColor, vec4(uFogColor, fragColor.w), fogFactor);\r\n	}\r\n}\r\n";
+}));
+// src/Renderer/Effects/LevelAuraEffect.js
+function bubbleTexturePath(frame) {
+	return `data/texture/effect/w_bubble${String(frame + 1).padStart(2, "0")}.tga`;
+}
+function writeVertex$2(out, offset, x, y, z, u, v) {
+	out[offset + 0] = x;
+	out[offset + 1] = y;
+	out[offset + 2] = z;
+	out[offset + 3] = u;
+	out[offset + 4] = v;
+	return offset + 5;
+}
+var DEG_TO_RAD$3, TICK_MS$1, UNITS_PER_CELL$3, BUBBLE_FRAMES$1, BUBBLE_SEGMENTS, BAND_VERTS, SHOCK_VERTS, SHOCK_LIFT, SIN_80, COS_80, TIER_PALETTES, _program$28, LevelAuraEffect;
+var init_LevelAuraEffect = __esmMin((() => {
+	init_WebGL();
+	init_Altitude$1();
+	init_Camera();
+	init_SpriteRenderer();
+	init_EffectTextureCache();
+	init_EffectConst();
+	init_EffectPrim$2();
+	init_LevelAura();
+	DEG_TO_RAD$3 = Math.PI / 180;
+	TICK_MS$1 = 1e3 / 60;
+	UNITS_PER_CELL$3 = 5;
+	BUBBLE_FRAMES$1 = 27;
+	BUBBLE_SEGMENTS = 21;
+	BAND_VERTS = 126;
+	SHOCK_VERTS = 6;
+	SHOCK_LIFT = .05;
+	SIN_80 = Math.sin(80 * DEG_TO_RAD$3);
+	COS_80 = Math.cos(80 * DEG_TO_RAD$3);
+	TIER_PALETTES = {
+		[EffectConst_default.EF_LEVEL150]: {
+			bubble: [
+				100 / 255,
+				100 / 255,
+				1
+			],
+			shock2: [
+				105 / 255,
+				105 / 255,
+				1
+			],
+			shock3: [
+				35 / 255,
+				35 / 255,
+				1
+			]
+		},
+		[EffectConst_default.EF_LEVEL160]: {
+			bubble: [
+				1,
+				1,
+				100 / 255
+			],
+			shock2: [
+				1,
+				1,
+				105 / 255
+			],
+			shock3: [
+				1,
+				1,
+				35 / 255
+			]
+		},
+		[EffectConst_default.EF_LEVEL185]: {
+			bubble: [
+				1,
+				155 / 255,
+				155 / 255
+			],
+			shock2: [
+				1,
+				155 / 255,
+				155 / 255
+			],
+			shock3: [
+				1,
+				55 / 255,
+				55 / 255
+			]
+		},
+		[EffectConst_default.EF_LEVEL4TH]: {
+			bubble: [
+				1,
+				155 / 255,
+				0
+			],
+			shock2: [
+				1,
+				155 / 255,
+				0
+			],
+			shock3: [
+				1,
+				155 / 255,
+				0
+			]
+		}
+	};
+	_program$28 = null;
+	LevelAuraEffect = class {
+		/**
+		* @param {Float32Array|number[]} position owner entity position
+		* @param {number} startTick
+		* @param {number} effectId EF_LEVEL150 | EF_LEVEL160 | EF_LEVEL185 | EF_LEVEL4TH
+		*/
+		constructor(position, startTick, effectId) {
+			this.position = position;
+			this.startTick = startTick || 0;
+			this.effectId = effectId || EffectConst_default.EF_LEVEL150;
+			this.palette = TIER_PALETTES[this.effectId] || TIER_PALETTES[EffectConst_default.EF_LEVEL150];
+			this.bands = [];
+			const alphaOffsets = [45, 25];
+			for (let setIdx = 0; setIdx < alphaOffsets.length; setIdx++) {
+				const alphaOffset = alphaOffsets[setIdx];
+				for (let ring = 0; ring < 4; ring++) this.bands.push({
+					ring,
+					startAngle: (ring + 2) * 90 % 360,
+					speedParam: 30 - ring,
+					tilt: 80,
+					scale: 3.5,
+					alpha: alphaOffset + (3 - ring) * 45,
+					elapsedFrames: 0
+				});
+			}
+			this.shocks = [
+				{
+					kind: 2,
+					segment: 0,
+					phase: 0,
+					size: 11,
+					rgb: this.palette.shock2
+				},
+				{
+					kind: 2,
+					segment: 1,
+					phase: 180,
+					size: 11,
+					rgb: this.palette.shock2
+				},
+				{
+					kind: 3,
+					segment: 0,
+					phase: 0,
+					size: 18,
+					rgb: this.palette.shock3
+				},
+				{
+					kind: 3,
+					segment: 1,
+					phase: 180,
+					size: 18,
+					rgb: this.palette.shock3
+				}
+			];
+			this._ticks = 0;
+			this._freed = false;
+			this.buffer = null;
+			this.bubbleTextures = new Array(BUBBLE_FRAMES$1).fill(null);
+			this._fallbackBubbleTex = null;
+			this.shock2Texture = null;
+			this.shock3Texture = null;
+			this.bandVertices = /* @__PURE__ */ new Float32Array(630);
+			this.shockVertices = /* @__PURE__ */ new Float32Array(30);
+			this.color = /* @__PURE__ */ new Float32Array(4);
+		}
+		init(gl) {
+			this._freed = false;
+			this.buffer = gl.createBuffer();
+			this.ready = true;
+			const texOptions = { preserveZeroAlphaRgb: true };
+			for (let i = 0; i < BUBBLE_FRAMES$1; i++) EffectTextureCache.getTexture(gl, bubbleTexturePath(i), (tex) => {
+				if (this._freed) return;
+				this.bubbleTextures[i] = tex;
+				if (!this._fallbackBubbleTex) this._fallbackBubbleTex = tex;
+			}, void 0, void 0, texOptions);
+			EffectTextureCache.getTextureWithFallback(gl, [
+				"data/texture/effect/emp shock.tga",
+				"data/texture/effect/emp shock.bmp",
+				"data/texture/effect/cir0002.tga",
+				"data/texture/effect/cir0002.bmp",
+				"data/texture/effect/ring_blue.tga"
+			], (tex) => {
+				this.shock2Texture = tex;
+			}, () => this._freed, texOptions);
+			EffectTextureCache.getTextureWithFallback(gl, [
+				"data/texture/effect/cir0002.tga",
+				"data/texture/effect/cir0002.bmp",
+				"data/texture/effect/ring_blue.tga"
+			], (tex) => {
+				this.shock3Texture = tex;
+			}, () => this._freed, texOptions);
+		}
+		reset() {
+			this.ready = false;
+			this.needInit = true;
+			this.buffer = null;
+			this.bubbleTextures.fill(null);
+			this._fallbackBubbleTex = null;
+			this.shock2Texture = null;
+			this.shock3Texture = null;
+		}
+		free(gl) {
+			this._freed = true;
+			this.ready = false;
+			if (this.buffer && gl) gl.deleteBuffer(this.buffer);
+			this.buffer = null;
+			this.bubbleTextures.fill(null);
+			this._fallbackBubbleTex = null;
+			this.shock2Texture = null;
+			this.shock3Texture = null;
+		}
+		stepTick() {
+			for (let i = 0; i < this.bands.length; i++) {
+				const band = this.bands[i];
+				band.tilt -= 1;
+				band.scale += .07;
+				if (band.tilt < 10) {
+					band.tilt = 10;
+					band.alpha = 0;
+				}
+				if (band.scale >= 3.5) {
+					band.alpha -= 3;
+					if (band.alpha <= 0) {
+						band.tilt = 74;
+						band.scale = 2.87;
+					}
+					if (band.alpha < 0) band.alpha = 0;
+				} else band.alpha += 10;
+				band.elapsedFrames++;
+			}
+			for (let i = 0; i < this.shocks.length; i++) this.shocks[i].phase = (this.shocks[i].phase + 3) % 360;
+		}
+		buildBandGeometry(band, groundZ) {
+			const out = this.bandVertices;
+			const cx = this.position[0] + .5;
+			const cy = -groundZ;
+			const cz = this.position[1] + .5;
+			const scaleXZ = band.scale * .5;
+			const sinTilt = Math.sin(band.tilt * DEG_TO_RAD$3);
+			let prevInnerX = 0;
+			let prevInnerZ = 0;
+			let prevOuterX = 0;
+			let prevOuterY = 0;
+			let prevOuterZ = 0;
+			let o = 0;
+			for (let seg = 0; seg <= BUBBLE_SEGMENTS; seg++) {
+				const dirRad = (18 * seg + band.startAngle) % 360 * DEG_TO_RAD$3;
+				const cosDir = Math.cos(dirRad);
+				const sinDir = Math.sin(dirRad);
+				const mod = 1 + .15 * Math.sin(seg * 9 * DEG_TO_RAD$3);
+				const baseRadius = band.speedParam * mod;
+				const spread = baseRadius * COS_80;
+				const height = baseRadius * SIN_80;
+				const scaleY = sinTilt / mod;
+				const innerX = cx + cosDir * 3.5 * scaleXZ / UNITS_PER_CELL$3;
+				const innerZ = cz + sinDir * 3.5 * scaleXZ / UNITS_PER_CELL$3;
+				const outerX = cx + (cosDir * 3.5 + spread * cosDir) * scaleXZ / UNITS_PER_CELL$3;
+				const outerZ = cz + (sinDir * 3.5 + spread * sinDir) * scaleXZ / UNITS_PER_CELL$3;
+				const outerY = cy - height * scaleY / UNITS_PER_CELL$3;
+				if (seg > 0) {
+					const u0 = seg / BUBBLE_SEGMENTS;
+					const u1 = (seg + 1) / BUBBLE_SEGMENTS;
+					o = writeVertex$2(out, o, prevOuterX, prevOuterY, prevOuterZ, u0, 0);
+					o = writeVertex$2(out, o, outerX, outerY, outerZ, u1, 0);
+					o = writeVertex$2(out, o, prevInnerX, cy, prevInnerZ, u0, 1);
+					o = writeVertex$2(out, o, outerX, outerY, outerZ, u1, 0);
+					o = writeVertex$2(out, o, innerX, cy, innerZ, u1, 1);
+					o = writeVertex$2(out, o, prevInnerX, cy, prevInnerZ, u0, 1);
+				}
+				prevInnerX = innerX;
+				prevInnerZ = innerZ;
+				prevOuterX = outerX;
+				prevOuterY = outerY;
+				prevOuterZ = outerZ;
+			}
+		}
+		buildShockGeometry(shock, groundZ, yawDeg) {
+			const out = this.shockVertices;
+			const s = (shock.size * .1 * Math.sin(shock.phase * DEG_TO_RAD$3) + 1 + shock.size * .8) / UNITS_PER_CELL$3;
+			const angleRad = (shock.segment * 23 - 160 - yawDeg) * DEG_TO_RAD$3;
+			const cosA = Math.cos(angleRad);
+			const sinA = Math.sin(angleRad);
+			const cx = this.position[0] + .5;
+			const cy = -groundZ - SHOCK_LIFT;
+			const cz = this.position[1] + .5;
+			const rx = cosA * s;
+			const rz = sinA * s;
+			const ux = -sinA * s;
+			const uz = cosA * s;
+			const x0 = cx - rx - ux;
+			const z0 = cz - rz - uz;
+			const x1 = cx + rx - ux;
+			const z1 = cz + rz - uz;
+			const x2 = cx - rx + ux;
+			const z2 = cz - rz + uz;
+			const x3 = cx + rx + ux;
+			const z3 = cz + rz + uz;
+			let o = 0;
+			o = writeVertex$2(out, o, x0, cy, z0, 0, 0);
+			o = writeVertex$2(out, o, x1, cy, z1, 1, 0);
+			o = writeVertex$2(out, o, x2, cy, z2, 0, 1);
+			o = writeVertex$2(out, o, x1, cy, z1, 1, 0);
+			o = writeVertex$2(out, o, x3, cy, z3, 1, 1);
+			writeVertex$2(out, o, x2, cy, z2, 0, 1);
+		}
+		render(gl, tick) {
+			if (!this.ready || !this.buffer) return;
+			const targetTicks = Math.max(1, Math.floor((tick - this.startTick) / TICK_MS$1) + 1);
+			if (targetTicks - this._ticks > 60) this._ticks = targetTicks - 1;
+			while (this._ticks < targetTicks) {
+				this.stepTick();
+				this._ticks++;
+			}
+			const groundZ = Altitude.getCellHeight(this.position[0], this.position[1]);
+			const attribute = _program$28.attribute;
+			const colorUniform = _program$28.uniform.uColor;
+			const yawDeg = Camera.angle[1];
+			const self = this;
+			gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+			SpriteRenderer.runWithDepth(true, false, false, function() {
+				gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+				self.color[0] = self.palette.bubble[0];
+				self.color[1] = self.palette.bubble[1];
+				self.color[2] = self.palette.bubble[2];
+				for (let i = 0; i < self.bands.length; i++) {
+					const band = self.bands[i];
+					const alpha = Math.min(255, band.alpha);
+					if (alpha <= 0) continue;
+					const tex = self.bubbleTextures[band.elapsedFrames % BUBBLE_FRAMES$1] || self._fallbackBubbleTex;
+					if (!tex) continue;
+					self.buildBandGeometry(band, groundZ);
+					gl.bufferData(gl.ARRAY_BUFFER, self.bandVertices, gl.DYNAMIC_DRAW);
+					gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
+					gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 20, 12);
+					gl.bindTexture(gl.TEXTURE_2D, tex);
+					self.color[3] = alpha / 255;
+					gl.uniform4fv(colorUniform, self.color);
+					gl.drawArrays(gl.TRIANGLES, 0, BAND_VERTS);
+				}
+				for (let i = 0; i < self.shocks.length; i++) {
+					const shock = self.shocks[i];
+					const tex = shock.kind === 3 ? self.shock3Texture : self.shock2Texture;
+					if (!tex) continue;
+					self.buildShockGeometry(shock, groundZ, yawDeg);
+					gl.bufferData(gl.ARRAY_BUFFER, self.shockVertices, gl.DYNAMIC_DRAW);
+					gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
+					gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 20, 12);
+					gl.bindTexture(gl.TEXTURE_2D, tex);
+					self.color[0] = shock.rgb[0];
+					self.color[1] = shock.rgb[1];
+					self.color[2] = shock.rgb[2];
+					self.color[3] = 200 / 255;
+					gl.uniform4fv(colorUniform, self.color);
+					gl.drawArrays(gl.TRIANGLES, 0, SHOCK_VERTS);
+				}
+			});
+		}
+		static init(gl) {
+			_program$28 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, LevelAura_default);
+			this.ready = true;
+			this.renderBeforeEntities = true;
+		}
+		static free(gl) {
+			if (_program$28) {
+				gl.deleteProgram(_program$28);
+				_program$28 = null;
+			}
+			this.ready = false;
+		}
+		static beforeRender(gl, modelView, projection, fog) {
+			const uniform = _program$28.uniform;
+			const attribute = _program$28.attribute;
+			gl.useProgram(_program$28);
+			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
+			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
+			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
+			gl.uniform1f(uniform.uFogNear, fog.near);
+			gl.uniform1f(uniform.uFogFar, fog.far);
+			gl.uniform3fv(uniform.uFogColor, fog.color);
+			gl.activeTexture(gl.TEXTURE0);
+			gl.uniform1i(uniform.uDiffuse, 0);
+			gl.enableVertexAttribArray(attribute.aPosition);
+			gl.enableVertexAttribArray(attribute.aTextureCoord);
+		}
+		static afterRender(gl) {
+			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+			gl.disableVertexAttribArray(_program$28.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$28.attribute.aTextureCoord);
+		}
+	};
+}));
+// src/Renderer/Effects/LevelAuraSubEffect.js
+function writeVertex$1(out, offset, x, y, z, u, v) {
+	out[offset + 0] = x;
+	out[offset + 1] = y;
+	out[offset + 2] = z;
+	out[offset + 3] = u;
+	out[offset + 4] = v;
+	return offset + 5;
+}
+var DEG_TO_RAD$2, TICK_MS, UNITS_PER_CELL$2, QUAD_VERTS, RING_COLORS, _program$27, LevelAuraSubEffect;
+var init_LevelAuraSubEffect = __esmMin((() => {
+	init_WebGL();
+	init_Altitude$1();
+	init_SpriteRenderer();
+	init_EffectTextureCache();
+	init_EffectConst();
+	init_EffectPrim$2();
+	init_LevelAura();
+	DEG_TO_RAD$2 = Math.PI / 180;
+	TICK_MS = 1e3 / 60;
+	UNITS_PER_CELL$2 = 5;
+	QUAD_VERTS = 6;
+	RING_COLORS = {
+		[EffectConst_default.EF_LEVEL150_SUB]: [
+			[
+				105 / 255,
+				105 / 255,
+				1
+			],
+			[
+				5 / 255,
+				5 / 255,
+				1
+			],
+			[
+				55 / 255,
+				55 / 255,
+				1
+			],
+			[
+				155 / 255,
+				155 / 255,
+				1
+			]
+		],
+		[EffectConst_default.EF_LEVEL160_SUB]: [
+			[
+				1,
+				1,
+				105 / 255
+			],
+			[
+				1,
+				1,
+				5 / 255
+			],
+			[
+				1,
+				1,
+				55 / 255
+			],
+			[
+				1,
+				1,
+				155 / 255
+			]
+		],
+		[EffectConst_default.EF_LEVEL185_SUB]: [
+			[
+				1,
+				105 / 255,
+				105 / 255
+			],
+			[
+				1,
+				5 / 255,
+				5 / 255
+			],
+			[
+				1,
+				55 / 255,
+				55 / 255
+			],
+			[
+				1,
+				155 / 255,
+				155 / 255
+			]
+		],
+		[EffectConst_default.EF_LEVEL4TH_SUB]: [
+			[
+				1,
+				155 / 255,
+				0
+			],
+			[
+				1,
+				155 / 255,
+				0
+			],
+			[
+				1,
+				155 / 255,
+				0
+			],
+			[
+				1,
+				155 / 255,
+				0
+			]
+		]
+	};
+	_program$27 = null;
+	LevelAuraSubEffect = class {
+		/**
+		* @param {Float32Array|number[]} position owner entity position
+		* @param {number} startTick
+		* @param {number} effectId EF_LEVEL150_SUB | EF_LEVEL160_SUB | EF_LEVEL185_SUB | EF_LEVEL4TH_SUB
+		*/
+		constructor(position, startTick, effectId) {
+			this.position = position;
+			this.startTick = startTick || 0;
+			this.effectId = effectId || EffectConst_default.EF_LEVEL150_SUB;
+			const palette = RING_COLORS[this.effectId] || RING_COLORS[EffectConst_default.EF_LEVEL150_SUB];
+			this.particles = [];
+			for (let ring = 0; ring < 4; ring++) for (let index = 0; index < 2; index++) this.particles.push({
+				ring,
+				rgb: palette[ring],
+				angle: Math.floor(Math.random() * 360),
+				alpha: 200,
+				size: 10,
+				height: 10,
+				elapsedFrames: ring === 0 ? 0 : -20 * ring
+			});
+			this._ticks = 0;
+			this._freed = false;
+			this.buffer = null;
+			this.texture = null;
+			this.vertices = /* @__PURE__ */ new Float32Array(30);
+			this.color = /* @__PURE__ */ new Float32Array(4);
+		}
+		init(gl) {
+			this._freed = false;
+			this.buffer = gl.createBuffer();
+			EffectTextureCache.getTextureWithFallback(gl, [
+				"data/texture/effect/emp shock.tga",
+				"data/texture/effect/emp shock.bmp",
+				"data/texture/effect/cir0002.tga",
+				"data/texture/effect/cir0002.bmp",
+				"data/texture/effect/ring_blue.tga"
+			], (tex) => {
+				this.texture = tex;
+				this.ready = true;
+			}, () => this._freed, { preserveZeroAlphaRgb: true });
+		}
+		reset() {
+			this.ready = false;
+			this.needInit = true;
+			this.buffer = null;
+			this.texture = null;
+		}
+		free(gl) {
+			this._freed = true;
+			this.ready = false;
+			if (this.buffer && gl) gl.deleteBuffer(this.buffer);
+			this.buffer = null;
+			this.texture = null;
+		}
+		stepTick() {
+			for (let i = 0; i < this.particles.length; i++) {
+				const p = this.particles[i];
+				if (p.elapsedFrames > 0) {
+					p.size *= 1.02;
+					if (p.size > 20) {
+						p.alpha -= 3;
+						if (p.alpha <= 0) {
+							p.alpha = 200;
+							p.size = 10;
+							p.angle = Math.floor(Math.random() * 360);
+						}
+					}
+				}
+				p.elapsedFrames++;
+			}
+		}
+		buildParticleGeometry(p, groundZ) {
+			const out = this.vertices;
+			const half = p.size * .5 / UNITS_PER_CELL$2;
+			const yCenter = -groundZ - p.height / UNITS_PER_CELL$2;
+			const angleRad = p.angle * DEG_TO_RAD$2;
+			const cosA = Math.cos(angleRad);
+			const sinA = Math.sin(angleRad);
+			const cx = this.position[0] + .5;
+			const cz = this.position[1] + .5;
+			const rx = cosA * half;
+			const rz = sinA * half;
+			const yTop = yCenter - half;
+			const yBot = yCenter + half;
+			const xLeft = cx - rx;
+			const zLeft = cz - rz;
+			const xRight = cx + rx;
+			const zRight = cz + rz;
+			let o = 0;
+			o = writeVertex$1(out, o, xLeft, yTop, zLeft, 0, 0);
+			o = writeVertex$1(out, o, xRight, yTop, zRight, 1, 0);
+			o = writeVertex$1(out, o, xLeft, yBot, zLeft, 0, 1);
+			o = writeVertex$1(out, o, xRight, yTop, zRight, 1, 0);
+			o = writeVertex$1(out, o, xRight, yBot, zRight, 1, 1);
+			writeVertex$1(out, o, xLeft, yBot, zLeft, 0, 1);
+		}
+		render(gl, tick) {
+			if (!this.ready || !this.texture || !this.buffer) return;
+			const targetTicks = Math.max(1, Math.floor((tick - this.startTick) / TICK_MS) + 1);
+			if (targetTicks - this._ticks > 60) this._ticks = targetTicks - 1;
+			while (this._ticks < targetTicks) {
+				this.stepTick();
+				this._ticks++;
+			}
+			const groundZ = Altitude.getCellHeight(this.position[0], this.position[1]);
+			const attribute = _program$27.attribute;
+			const colorUniform = _program$27.uniform.uColor;
+			const self = this;
+			gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+			gl.bindTexture(gl.TEXTURE_2D, this.texture);
+			SpriteRenderer.runWithDepth(true, false, false, function() {
+				gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+				for (let i = 0; i < self.particles.length; i++) {
+					const p = self.particles[i];
+					if (p.elapsedFrames <= 0 || p.alpha <= 0) continue;
+					self.buildParticleGeometry(p, groundZ);
+					gl.bufferData(gl.ARRAY_BUFFER, self.vertices, gl.DYNAMIC_DRAW);
+					gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
+					gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 20, 12);
+					self.color[0] = p.rgb[0];
+					self.color[1] = p.rgb[1];
+					self.color[2] = p.rgb[2];
+					self.color[3] = p.alpha / 255;
+					gl.uniform4fv(colorUniform, self.color);
+					gl.drawArrays(gl.TRIANGLES, 0, QUAD_VERTS);
+				}
+			});
+		}
+		static init(gl) {
+			_program$27 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, LevelAura_default);
+			this.ready = true;
+			this.renderBeforeEntities = true;
+		}
+		static free(gl) {
+			if (_program$27) {
+				gl.deleteProgram(_program$27);
+				_program$27 = null;
+			}
+			this.ready = false;
+		}
+		static beforeRender(gl, modelView, projection, fog) {
+			const uniform = _program$27.uniform;
+			const attribute = _program$27.attribute;
+			gl.useProgram(_program$27);
+			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
+			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
+			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
+			gl.uniform1f(uniform.uFogNear, fog.near);
+			gl.uniform1f(uniform.uFogFar, fog.far);
+			gl.uniform3fv(uniform.uFogColor, fog.color);
+			gl.activeTexture(gl.TEXTURE0);
+			gl.uniform1i(uniform.uDiffuse, 0);
+			gl.enableVertexAttribArray(attribute.aPosition);
+			gl.enableVertexAttribArray(attribute.aTextureCoord);
 		}
 		static afterRender(gl) {
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -259150,6 +259921,15 @@ var init_WaterfallEffect = __esmMin((() => {
 	WaterfallEffect.needInit = true;
 }));
 // src/Renderer/EffectManager.js
+function isEffectOwnerAlive(effect) {
+	const init = effect._Params && effect._Params.Init;
+	if (!init || init.ownerAID == null && !init.ownerEntity) return true;
+	const ownerEntity = init.ownerEntity;
+	const ownerAID = init.ownerAID;
+	if (!ownerEntity || ownerEntity.GID < 0 || ownerEntity.remove_tick > 0) return false;
+	if (EntityManager.get(ownerAID) === ownerEntity) return true;
+	return ownerEntity.objecttype === Entity.TYPE_PC && ownerEntity.action === ownerEntity.ACTION.DIE && ownerEntity.remove_tick === 0 && ownerEntity.GID === ownerAID;
+}
 function prewarm(gl) {
 	if (!gl || gl.isContextLost && gl.isContextLost()) return;
 	const ctors = [
@@ -259159,6 +259939,8 @@ function prewarm(gl) {
 		Cylinder,
 		EffectPrim,
 		Level99Bubble,
+		LevelAuraEffect,
+		LevelAuraSubEffect,
 		RsmEffect,
 		QuadHorn,
 		Trail
@@ -259191,8 +259973,8 @@ function PrepareInit(callParams) {
 	};
 	Object.assign(Params, callParams);
 	if (!Params.startTick) Params.startTick = Renderer.tick;
-	Params.ownerEntity = EntityManager.get(Params.ownerAID);
-	Params.otherEntity = EntityManager.get(Params.otherAID);
+	Params.ownerEntity = callParams.ownerEntity || EntityManager.get(Params.ownerAID);
+	Params.otherEntity = callParams.otherEntity || EntityManager.get(Params.otherAID);
 	return Params;
 }
 /**
@@ -259350,7 +260132,7 @@ function resetConstructor(ctor, gl, reinit) {
 	}
 	_initializedCtors.delete(ctor);
 }
-var _gl$1, _list$3, _keys, _keysDirty, _center, _initializedCtors, _uniqueId, targetableUnits, traps, EffectManager;
+var _gl$1, _list$3, _keys, _keysDirty, _center, _initializedCtors, AURA_EFFECT_IDS, _uniqueId, targetableUnits, traps, EffectManager;
 var init_EffectManager = __esmMin((() => {
 	init_EffectTable();
 	init_SkillEffect();
@@ -259372,6 +260154,8 @@ var init_EffectManager = __esmMin((() => {
 	init_TwoDEffect();
 	init_ThreeDEffect();
 	init_Level99Bubble();
+	init_LevelAuraEffect();
+	init_LevelAuraSubEffect();
 	init_Entity$1();
 	init_EntityManager();
 	init_ScreenDirection();
@@ -259391,6 +260175,25 @@ var init_EffectManager = __esmMin((() => {
 	_keysDirty = true;
 	_center = /* @__PURE__ */ new Float32Array(3);
 	_initializedCtors = /* @__PURE__ */ new Set();
+	AURA_EFFECT_IDS = /* @__PURE__ */ new Set([
+		200,
+		201,
+		202,
+		362,
+		397,
+		398,
+		881,
+		976,
+		977,
+		978,
+		979,
+		1022,
+		1023,
+		1226,
+		1227,
+		2275,
+		2276
+	]);
 	_uniqueId = 1;
 	targetableUnits = [SkillUnitConst_default.UNT_ICEWALL, SkillUnitConst_default.UNT_REVERBERATION];
 	traps = [
@@ -259445,15 +260248,10 @@ var init_EffectManager = __esmMin((() => {
 			if (effect._Params && effect._Params.Inst && typeof effect._Params.Inst.renderBeforeEntities !== "undefined") effect.renderBeforeEntities = !!effect._Params.Inst.renderBeforeEntities;
 			else effect.renderBeforeEntities = !!effect.constructor.renderBeforeEntities;
 			if (effect._Params && effect._Params.Inst && effect._Params.Inst.effectID) {
-				if ([
-					200,
-					201,
-					202,
-					362,
-					397,
-					398,
-					881
-				].indexOf(effect._Params.Inst.effectID) !== -1) effect.renderBeforeEntities = true;
+				if (AURA_EFFECT_IDS.has(effect._Params.Inst.effectID)) {
+					effect.renderBeforeEntities = true;
+					effect._isAura = true;
+				}
 			}
 			_list$3[name].push(effect);
 		}
@@ -259555,8 +260353,15 @@ var init_EffectManager = __esmMin((() => {
 				if (constructor.ready) {
 					constructor.beforeRender(gl, modelView, projection, fog, tick, null);
 					for (j = 0, size = list.length; j < size; ++j) {
-						if (!!list[j].renderBeforeEntities !== renderBeforeEntities) continue;
 						const effect = list[j];
+						if (effect._isAura && !isEffectOwnerAlive(effect)) {
+							if (effect.free) effect.free(_gl$1);
+							list.splice(j, 1);
+							j--;
+							size--;
+							continue;
+						}
+						if (!!effect.renderBeforeEntities !== renderBeforeEntities) continue;
 						const pos = effect._Params && effect._Params.Inst ? effect._Params.Inst.position : null;
 						stopEndedCastLoop(effect, tick);
 						let culled = false;
@@ -260373,7 +261178,7 @@ var init_EffectManager = __esmMin((() => {
 			if (!(AID == null)) {
 				const entity = EntityManager.get(AID);
 				if (entity) {
-					if (entity.objecttype === entity.constructor.TYPE_EFFECT) EntityManager.remove(AID);
+					if (entity.objecttype === entity.constructor.TYPE_EFFECT && effectID == null) EntityManager.remove(AID);
 					else if (!(effectID == null)) {
 						entity.attachments.remove(effectID);
 						if (entity._hatEffects && entity._hatEffects[effectID]) delete entity._hatEffects[effectID];
@@ -266729,9 +267534,9 @@ var init_SwirlingAura = __esmMin((() => {
 	init_SwirlingAura$1();
 	init_WebGL();
 	init_gl_matrix();
-	init_Client();
 	init_Altitude$1();
 	init_SpriteRenderer();
+	init_EffectTextureCache();
 	mat4$8 = gl_matrix_default.mat4;
 	E_DIVISION = 21;
 	FULL_DISPLAY_ANGLE = 315;
@@ -266811,6 +267616,7 @@ var init_SwirlingAura = __esmMin((() => {
 		* Initialize instance
 		*/
 		init(gl) {
+			this._freed = false;
 			const vertices = this.buildParametricVertices();
 			this.vertexBuffer = gl.createBuffer();
 			gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
@@ -266820,17 +267626,17 @@ var init_SwirlingAura = __esmMin((() => {
 			gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indexBuffer);
 			gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
 			this.indexCount = indices.length;
-			Client.loadFile(`data/texture/effect/${this.textureName}`, (buffer) => {
-				WebGL_default.texture(gl, buffer, (texture) => {
-					this.texture = texture;
-					this.ready = true;
-				});
+			EffectTextureCache.getTexture(gl, `data/texture/effect/${this.textureName}`, (texture) => {
+				if (this._freed) return;
+				this.texture = texture;
+				this.ready = true;
 			});
 		}
 		/**
 		* Free instance resources
 		*/
 		free(gl) {
+			this._freed = true;
 			if (this.vertexBuffer) {
 				gl.deleteBuffer(this.vertexBuffer);
 				this.vertexBuffer = null;
@@ -266839,12 +267645,14 @@ var init_SwirlingAura = __esmMin((() => {
 				gl.deleteBuffer(this.indexBuffer);
 				this.indexBuffer = null;
 			}
+			this.texture = null;
 			this.ready = false;
 		}
 		/**
 		* Render all three bands
 		*/
 		render(gl, tick) {
+			if (!this.ready || !this.texture) return;
 			const program = SwirlingAura.program;
 			const uniform = program.uniform;
 			const attribute = program.attribute;
@@ -266999,9 +267807,9 @@ var init_GroundAura = __esmMin((() => {
 	init_GroundAura$2();
 	init_GroundAura$1();
 	init_WebGL();
-	init_Client();
 	init_Altitude$1();
 	init_SpriteRenderer();
+	init_EffectTextureCache();
 	GroundAura = class {
 		constructor(position, size, distance, textureName, tick) {
 			this.position = position;
@@ -267035,20 +267843,23 @@ var init_GroundAura = __esmMin((() => {
 		* Initialize instance
 		*/
 		init(gl) {
-			Client.loadFile(`data/texture/effect/${this.textureName}`, (buffer) => {
-				WebGL_default.texture(gl, buffer, (texture) => {
-					this.texture = texture;
-					this.ready = true;
-				});
+			this._freed = false;
+			EffectTextureCache.getTexture(gl, `data/texture/effect/${this.textureName}`, (texture) => {
+				if (this._freed) return;
+				this.texture = texture;
+				this.ready = true;
 			});
 		}
 		/**
 		* Free instance resources
 		*/
 		free(gl) {
+			this._freed = true;
 			this.ready = false;
+			this.texture = null;
 		}
 		render(gl, tick) {
+			if (!this.ready || !this.texture) return;
 			const uniform = _program$14.uniform;
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
 			const RAG_TICK_MS = 25;
@@ -273186,6 +273997,23 @@ var init_WarlockSphere = __esmMin((() => {
 }));
 // src/DB/Effects/EffectTable.js
 var EffectTable_exports = /* @__PURE__ */ __exportAll({ default: () => EffectTable_default });
+/**
+* Build an entity-attached FUNC effect entry that spawns via `createEffect(Params)`
+* only when `Params.Init.ownerEntity` is present.
+*
+* @param {Function} createEffect
+* @return {object}
+*/
+function attachedOwnerEffect(createEffect) {
+	return {
+		type: "FUNC",
+		attachedEntity: true,
+		func: function(Params) {
+			if (!Params.Init.ownerEntity) return;
+			this.add(createEffect(Params), Params);
+		}
+	};
+}
 var ServiceEffects, getBragiSpellNote, DissonanceEffects, LullabyEffects, MrKimEffects, EtChaosEffects, DrumEffects, NibelungEffects, LokiEffects, AbyssEffects, SiegfiedEffects, WhistleEffects, SinEffects, AppleEffects, UglyEffects, HummingEffects, ForgetEffects, FortuneEffects, GospelEffects, FogEffects, GravityEffects, EvillandEffects, EffectTable_default;
 var init_EffectTable = __esmMin((() => {
 	init_RainWeather();
@@ -273195,6 +274023,8 @@ var init_EffectTable = __esmMin((() => {
 	init_SwirlingAura();
 	init_GroundAura();
 	init_Level99Bubble();
+	init_LevelAuraEffect();
+	init_LevelAuraSubEffect();
 	init_Songs();
 	init_SoundManager();
 	init_Events();
@@ -276477,13 +277307,22 @@ var init_EffectTable = __esmMin((() => {
 			type: "FUNC",
 			attachedEntity: true,
 			func: function(Params) {
+				if (!Params.Init.ownerEntity) return;
 				this.add(new SwirlingAura(Params.Init.ownerEntity.position, "ring_blue.tga", Params.Inst.startTick), Params);
+			}
+		}, {
+			type: "FUNC",
+			attachedEntity: true,
+			func: function(Params) {
+				if (!Params.Init.ownerEntity) return;
+				this.add(new GroundAura(Params.Init.ownerEntity.position, 100, 15, "pikapika2.bmp", Params.Inst.startTick), Params);
 			}
 		}],
 		201: [{
 			type: "FUNC",
 			attachedEntity: true,
 			func: function(Params) {
+				if (!Params.Init.ownerEntity) return;
 				this.add(new GroundAura(Params.Init.ownerEntity.position, 100, 15, "pikapika2.bmp", Params.Inst.startTick), Params);
 			}
 		}],
@@ -276491,6 +277330,7 @@ var init_EffectTable = __esmMin((() => {
 			type: "FUNC",
 			attachedEntity: true,
 			func: function(Params) {
+				if (!Params.Init.ownerEntity) return;
 				let flag1 = 1;
 				if (typeof Params.effect.flag1 !== "undefined") flag1 = Params.effect.flag1;
 				else if (Params.Inst && typeof Params.Inst.flag1 !== "undefined") flag1 = Params.Inst.flag1;
@@ -279716,7 +280556,7 @@ var init_EffectTable = __esmMin((() => {
 			wav: "effect/±â°øÆ÷",
 			attachedEntity: true
 		}],
-		362: [{}],
+		362: [attachedOwnerEffect((Params) => new Level99Bubble(Params.Init.ownerEntity.position, "whitelight.tga", Params.Inst.startTick, 1))],
 		363: [{
 			type: "SPR",
 			file: "vallentine",
@@ -280187,8 +281027,8 @@ var init_EffectTable = __esmMin((() => {
 				this.add(new BlueTile(Params.Inst.position, Params.Inst.startTick), Params);
 			}
 		}],
-		397: [{}],
-		398: [{}],
+		397: [attachedOwnerEffect((Params) => new SwirlingAura(Params.Init.ownerEntity.position, "ring_blue.tga", Params.Inst.startTick))],
+		398: [attachedOwnerEffect((Params) => new GroundAura(Params.Init.ownerEntity.position, 100, 15, "pikapika2.bmp", Params.Inst.startTick))],
 		399: [
 			{
 				wav: "effect/Çìµå Å©·¯½¬",
@@ -285329,6 +286169,41 @@ var init_EffectTable = __esmMin((() => {
 			file: "vash00",
 			attachedEntity: true
 		}],
+		976: [{
+			type: "FUNC",
+			attachedEntity: true,
+			func: function(Params) {
+				if (!Params.Init.ownerEntity) return;
+				this.add(new Level99Bubble(Params.Init.ownerEntity.position, "whitelight.tga", Params.Inst.startTick, 1), Params);
+			}
+		}],
+		977: [{
+			type: "FUNC",
+			attachedEntity: true,
+			func: function(Params) {
+				if (!Params.Init.ownerEntity) return;
+				this.add(new Level99Bubble(Params.Init.ownerEntity.position, "freezing_circle.bmp", Params.Inst.startTick, 0, {
+					baseRadius: 1,
+					passCount: 2
+				}), Params);
+			}
+		}],
+		978: [{
+			type: "FUNC",
+			attachedEntity: true,
+			func: function(Params) {
+				if (!Params.Init.ownerEntity) return;
+				this.add(new LevelAuraEffect(Params.Init.ownerEntity.position, Params.Inst.startTick, 978), Params);
+			}
+		}],
+		979: [{
+			type: "FUNC",
+			attachedEntity: true,
+			func: function(Params) {
+				if (!Params.Init.ownerEntity) return;
+				this.add(new LevelAuraSubEffect(Params.Init.ownerEntity.position, Params.Inst.startTick, 979), Params);
+			}
+		}],
 		986: [{
 			type: "FUNC",
 			attachedEntity: true,
@@ -285382,6 +286257,22 @@ var init_EffectTable = __esmMin((() => {
 			type: "STR",
 			file: "dust",
 			attachedEntity: true
+		}],
+		1022: [{
+			type: "FUNC",
+			attachedEntity: true,
+			func: function(Params) {
+				if (!Params.Init.ownerEntity) return;
+				this.add(new LevelAuraEffect(Params.Init.ownerEntity.position, Params.Inst.startTick, 1022), Params);
+			}
+		}],
+		1023: [{
+			type: "FUNC",
+			attachedEntity: true,
+			func: function(Params) {
+				if (!Params.Init.ownerEntity) return;
+				this.add(new LevelAuraSubEffect(Params.Init.ownerEntity.position, Params.Inst.startTick, 1023), Params);
+			}
 		}],
 		1029: [{
 			type: "STR",
@@ -286232,6 +287123,22 @@ var init_EffectTable = __esmMin((() => {
 			},
 			{ wav: "effect/drop_purple" }
 		],
+		1226: [{
+			type: "FUNC",
+			attachedEntity: true,
+			func: function(Params) {
+				if (!Params.Init.ownerEntity) return;
+				this.add(new LevelAuraEffect(Params.Init.ownerEntity.position, Params.Inst.startTick, 1226), Params);
+			}
+		}],
+		1227: [{
+			type: "FUNC",
+			attachedEntity: true,
+			func: function(Params) {
+				if (!Params.Init.ownerEntity) return;
+				this.add(new LevelAuraSubEffect(Params.Init.ownerEntity.position, Params.Inst.startTick, 1227), Params);
+			}
+		}],
 		1240: [{
 			type: "SPR",
 			file: "digital_space/digital_space",
@@ -286418,6 +287325,22 @@ var init_EffectTable = __esmMin((() => {
 			renderBeforeEntities: true,
 			castLoop: true,
 			attachedEntity: true
+		}],
+		2275: [{
+			type: "FUNC",
+			attachedEntity: true,
+			func: function(Params) {
+				if (!Params.Init.ownerEntity) return;
+				this.add(new LevelAuraEffect(Params.Init.ownerEntity.position, Params.Inst.startTick, 2275), Params);
+			}
+		}],
+		2276: [{
+			type: "FUNC",
+			attachedEntity: true,
+			func: function(Params) {
+				if (!Params.Init.ownerEntity) return;
+				this.add(new LevelAuraSubEffect(Params.Init.ownerEntity.position, Params.Inst.startTick, 2276), Params);
+			}
 		}],
 		2367: [{
 			type: "FUNC",
@@ -291028,7 +291951,7 @@ var init_EffectTable = __esmMin((() => {
 }));
 // src/DB/Bootstrap/DBLoadPlan.js
 function createDBLoadPlan(DB, context) {
-	const { mergeAchievements, Configs, Ez2streffect, mergeAccessoryNames, legacyItemRows, setJokeRow, setLegacyMapMusic, setLegacyMapName, setMapAlias, mergeMonsterNames, MsgEmotionCSV, MsgStringTable, setMsgStringTable, mergeSkillIds, NaviLinkDistanceTable, NaviLinkTable, NaviMapTable, NaviMobTable, NaviNpcDistanceTable, NaviNpcTable, Network, PACKET, PACKETVER, PrivateAirship, mergeRandomOptions, ReputeGroup, ReputeInfo, mergeRobeNames, setScreamRow, parseBuyingStoreItem, fillNaviTable, getSystemAliases, loadAttendanceFile, loadBSONFile, loadCSV, loadCashShopBanner, loadEnchantListFile, loadFontFromClient, loadHatEffectInfo, loadItemDBTable, loadItemInfo, loadItemReformFile, loadLaphineSysFile, loadLaphineUpgFile, loadLuaTable, loadLuaValue, loadMapTbl, loadMoveInfoTable, loadPetEvolution, loadPetInfo, loadPrivateAirship, loadQuestInfo, loadSignBoardData, loadSignBoardList, loadSkillInfoList, loadSkillTreeView, loadStateIconInfo, loadTable, loadTitleTable, loadTownInfoFile, loadWeaponTable, loadWorldMapInfo, loadXMLFile, mergeEz2Effects, mergeMapSkyData, ownerNames, parseFogEntry, parseIndoorEntry, parseQuestEntry, parseLegacySkillDescription, setPetTalkTable, setSkillDescription, tryLoadLuaAliases, getUserCharpage, userCharpage } = context;
+	const { mergeAchievements, Configs, Ez2streffect, mergeAccessoryNames, legacyItemRows, setJokeRow, setLegacyMapMusic, setLegacyMapName, setMapAlias, mergeMonsterNames, MsgEmotionCSV, MsgStringTable, setMsgStringTable, mergeSkillIds, NaviLinkDistanceTable, NaviLinkTable, NaviMapTable, NaviMobTable, NaviNpcDistanceTable, NaviNpcTable, Network, PACKET, PACKETVER, PrivateAirship, ExternalSettings, loadExternalSettings, mergeRandomOptions, ReputeGroup, ReputeInfo, mergeRobeNames, setScreamRow, parseBuyingStoreItem, fillNaviTable, getSystemAliases, loadAttendanceFile, loadBSONFile, loadCSV, loadCashShopBanner, loadEnchantListFile, loadFontFromClient, loadHatEffectInfo, loadItemDBTable, loadItemInfo, loadItemReformFile, loadLaphineSysFile, loadLaphineUpgFile, loadLuaTable, loadLuaValue, loadMapTbl, loadMoveInfoTable, loadPetEvolution, loadPetInfo, loadPrivateAirship, loadQuestInfo, loadSignBoardData, loadSignBoardList, loadSkillInfoList, loadSkillTreeView, loadStateIconInfo, loadTable, loadTitleTable, loadTownInfoFile, loadWeaponTable, loadWorldMapInfo, loadXMLFile, mergeEz2Effects, mergeMapSkyData, ownerNames, parseFogEntry, parseIndoorEntry, parseQuestEntry, parseLegacySkillDescription, setPetTalkTable, setSkillDescription, tryLoadLuaAliases, getUserCharpage, userCharpage } = context;
 	const resolveUserCharpage = getUserCharpage ?? userCharpage;
 	function loadLazy(onLoad) {
 		loadFontFromClient("System/Font/");
@@ -291148,6 +292071,8 @@ function createDBLoadPlan(DB, context) {
 		}
 		if (PACKETVER.value >= 20150422) loadMoveInfoTable(resolveUserCharpage, onLoad());
 		loadWorldMapInfo(DB.LUA_PATH + "worldviewdata/", onLoad());
+		ExternalSettings.reset();
+		loadExternalSettings(DB.LUA_PATH + "service_korea/externalsettings_kr.lub", null, onLoad());
 		PrivateAirship.reset();
 		if (PACKETVER.value >= 20180321) tryLoadLuaAliases(loadPrivateAirship, ["System/PrivateAirplane_True.lub", ...getSystemAliases("System/PrivateAirplane.lub")], null, onLoad());
 		const onTownInfoEnd = onLoad();
@@ -318638,6 +319563,234 @@ var init_HatEffectLoader = __esmMin((() => {
 	HatEffectInfo = {};
 	FootPrintEffectInfo = {};
 }));
+// src/DB/System/ExternalSettings.js
+function mergeIntTable(target, source, allowNegative = false) {
+	if (!source || typeof source !== "object") return;
+	for (const [key, value] of Object.entries(source)) {
+		const num = Number(value);
+		if (!Number.isFinite(num)) continue;
+		if (!allowNegative && num < 0) continue;
+		target[key] = num;
+	}
+}
+function mergeBoolTable(target, source) {
+	if (!source || typeof source !== "object") return;
+	for (const [key, value] of Object.entries(source)) if (typeof value === "boolean") target[key] = value;
+}
+/**
+* Load externalsettings_kr.lub (with .lua fallback) into ExternalSettings.
+*
+* @param {string|string[]} filenames
+* @param {function|null} callback
+* @param {function} onEnd
+*/
+function loadExternalSettings(filenames, callback, onEnd) {
+	const candidates = Array.isArray(filenames) ? filenames.slice() : [filenames, filenames.replace(/\.lub$/i, ".lua")].filter((v, i, a) => v && a.indexOf(v) === i);
+	function tryNext(index) {
+		if (index >= candidates.length) {
+			if (typeof onEnd === "function") onEnd(false);
+			return;
+		}
+		const filename = candidates[index];
+		Client.loadFile(filename, async function(file) {
+			console.log("Loading file \"" + filename + "\"...");
+			let success = false;
+			let mounted = false;
+			try {
+				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+				lua.mountFile(filename, buffer);
+				mounted = true;
+				await lua.doFile(filename);
+				const parsed = ExternalSettings.extractFromLua(lua);
+				success = !!parsed;
+				if (success) console.log("[ExternalSettings] Loaded MaxLevelTable:", _maxLevelTable);
+				if (typeof callback === "function") callback(parsed);
+			} catch (error) {
+				console.error("[ExternalSettings] Error loading \"" + filename + "\":", error);
+			} finally {
+				if (mounted) lua.unmountFile(filename);
+			}
+			if (success) {
+				if (typeof onEnd === "function") onEnd(true);
+			} else tryNext(index + 1);
+		}, () => tryNext(index + 1));
+	}
+	tryNext(0);
+}
+var DEFAULT_MAX_LEVEL, DEFAULT_LEVEL99_AURA, DEFAULT_MAX_LEVEL_AURA, DEFAULT_MAKEABLE_RACE, _maxLevelTable, _level99AuraTable, _maxLevelAuraTable, _makeableRace, _loaded, ExternalSettings;
+var init_ExternalSettings = __esmMin((() => {
+	init_Client();
+	init_CodepageManager();
+	init_LuaRuntime();
+	DEFAULT_MAX_LEVEL = Object.freeze({
+		BaseLevel: 99,
+		BaseLevel3rd: 200,
+		BaseLevel4th: 275,
+		BaseLevelExtend2: 200,
+		BaseLevelUpperJob: 200,
+		BaseLevelHomun: 275,
+		BaseLevelDoram: 200,
+		JobLevelNovice: 10,
+		JobLevelSuperNovice: 99,
+		JobLevelBase: 50,
+		JobLevel2nd: 70,
+		JobLevel3rd: 70,
+		JobLevel4th: 60,
+		JobLevelExtend2: 70,
+		JobLevelUpperJob: 70,
+		JobLevelDoram: 60
+	});
+	DEFAULT_LEVEL99_AURA = Object.freeze({
+		Default99LvAura: 200,
+		Default99LvAura_sub: 976,
+		Baby99LvAura: 200,
+		Baby99LvAura_sub: 977,
+		SecondHigh99LvAura: 0,
+		SecondHigh99LvAura_sub: 0,
+		Homun99LvAura: 0,
+		Homun99LvAura_sub: 0,
+		Boss99LvAura_sub: 976
+	});
+	DEFAULT_MAX_LEVEL_AURA = Object.freeze({
+		Default150LvAura: 978,
+		Default150LvAura_sub: 979,
+		Default160LvAura: 1226,
+		Default160LvAura_sub: 1227,
+		Default185LvAura: 1226,
+		Default185LvAura_sub: 1227,
+		MaxLevelEffect4th: 2275,
+		MaxLevelEffect4th_sub: 2276,
+		UpperJobMaxLvAura: 1226,
+		UpperJobMaxLvAura_sub: 1227,
+		HomunMaxLvAura: 2275,
+		HomunMaxLvAura_sub: 2276
+	});
+	DEFAULT_MAKEABLE_RACE = Object.freeze({ Doram: true });
+	_maxLevelTable = { ...DEFAULT_MAX_LEVEL };
+	_level99AuraTable = { ...DEFAULT_LEVEL99_AURA };
+	_maxLevelAuraTable = { ...DEFAULT_MAX_LEVEL_AURA };
+	_makeableRace = { ...DEFAULT_MAKEABLE_RACE };
+	_loaded = false;
+	ExternalSettings = {
+		/**
+		* Reset all tables back to official kRO defaults.
+		*/
+		reset() {
+			_maxLevelTable = { ...DEFAULT_MAX_LEVEL };
+			_level99AuraTable = { ...DEFAULT_LEVEL99_AURA };
+			_maxLevelAuraTable = { ...DEFAULT_MAX_LEVEL_AURA };
+			_makeableRace = { ...DEFAULT_MAKEABLE_RACE };
+			_loaded = false;
+		},
+		/**
+		* Merge parsed tables into ExternalSettings.
+		*
+		* @param {object} parsed
+		*/
+		apply(parsed) {
+			if (!parsed || typeof parsed !== "object") return;
+			mergeIntTable(_maxLevelTable, parsed.MaxLevelTable, false);
+			mergeIntTable(_level99AuraTable, parsed.Level99AuraTable, true);
+			mergeIntTable(_maxLevelAuraTable, parsed.MaxLevelAuraTable, true);
+			mergeBoolTable(_makeableRace, parsed.MakeableRace);
+			_loaded = true;
+		},
+		/**
+		* @return {boolean}
+		*/
+		isLoaded() {
+			return _loaded;
+		},
+		/**
+		* @param {string} key
+		* @return {number}
+		*/
+		getMaxLevel(key) {
+			return key in _maxLevelTable ? _maxLevelTable[key] : -1;
+		},
+		/**
+		* @param {string} key
+		* @return {number}
+		*/
+		getLevel99Aura(key) {
+			return key in _level99AuraTable ? _level99AuraTable[key] : -1;
+		},
+		/**
+		* @param {string} key
+		* @return {number}
+		*/
+		getMaxLevelAura(key) {
+			return key in _maxLevelAuraTable ? _maxLevelAuraTable[key] : -1;
+		},
+		/**
+		* @param {string} key
+		* @return {boolean}
+		*/
+		getMakeableRace(key) {
+			return Boolean(_makeableRace[key]);
+		},
+		/**
+		* Return shallow copies of all loaded tables.
+		*/
+		getTables() {
+			return {
+				MaxLevelTable: { ..._maxLevelTable },
+				Level99AuraTable: { ..._level99AuraTable },
+				MaxLevelAuraTable: { ..._maxLevelAuraTable },
+				MakeableRace: { ..._makeableRace }
+			};
+		},
+		/**
+		* Extract ExternalSettings tables from a Lua VM instance that has
+		* already executed externalsettings_kr.lub/.lua.
+		*
+		* @param {object} luaInstance Wasmoon Lua instance
+		* @return {object|null}
+		*/
+		extractFromLua(luaInstance) {
+			if (!luaInstance) return null;
+			const ctx = luaInstance.ctx;
+			let extracted = null;
+			ctx.__js_external_settings = (jsonStr) => {
+				const decoded = typeof jsonStr === "string" ? jsonStr : CodepageManager.decode(jsonStr);
+				extracted = JSON.parse(decoded);
+				return 1;
+			};
+			luaInstance.doStringSync(String.raw`
+			local function escape_str(str)
+				return str:gsub("\\", "\\\\"):gsub("\"", "\\\"")
+			end
+
+			local function table_to_json(tbl)
+				if type(tbl) ~= "table" then
+					return "null"
+				end
+				local parts = {}
+				for k, v in pairs(tbl) do
+					if type(k) == "string" then
+						if type(v) == "number" then
+							table.insert(parts, "\"" .. escape_str(k) .. "\":" .. tostring(v))
+						elseif type(v) == "boolean" then
+							table.insert(parts, "\"" .. escape_str(k) .. "\":" .. tostring(v))
+						end
+					end
+				end
+				return "{" .. table.concat(parts, ",") .. "}"
+			end
+
+			local out = "{"
+				.. "\"MaxLevelTable\":" .. table_to_json(_G["MaxLevelTable"]) .. ","
+				.. "\"Level99AuraTable\":" .. table_to_json(_G["Level99AuraTable"]) .. ","
+				.. "\"MaxLevelAuraTable\":" .. table_to_json(_G["MaxLevelAuraTable"]) .. ","
+				.. "\"MakeableRace\":" .. table_to_json(_G["MakeableRace"])
+				.. "}"
+			__js_external_settings(out)
+		`);
+			if (extracted) ExternalSettings.apply(extracted);
+			return extracted;
+		}
+	};
+}));
 // src/DB/Status/StatusInfo.js
 var COLOR_TITLE_BUFF, COLOR_TITLE_DEBUFF, COLOR_TITLE_TOGGLE, COLOR_SYSTEM, COLOR_TIME, StatusInfo;
 var init_StatusInfo = __esmMin((() => {
@@ -327313,6 +328466,7 @@ function createDBServices(DB) {
 				itemDatabase.resetItemData();
 				resetSystemData();
 				resetMapSkyData();
+				ExternalSettings.reset();
 			},
 			setMapAlias,
 			MemoryManager,
@@ -327331,6 +328485,8 @@ function createDBServices(DB) {
 			PACKET,
 			PACKETVER: PacketVerManager_default,
 			PrivateAirship: PrivateAirship$1,
+			ExternalSettings,
+			loadExternalSettings,
 			mergeRandomOptions,
 			ReputeGroup,
 			ReputeInfo,
@@ -327412,6 +328568,7 @@ var init_DBServices = __esmMin((() => {
 	init_HatEffectLoader();
 	init_WeatherEffect();
 	init_PrivateAirship$3();
+	init_ExternalSettings();
 	init_StatusInfoLoader();
 	init_TableLoader();
 	init_ClientFont();
@@ -327540,6 +328697,52 @@ function isPlayer(jobid) {
 }
 function isDoram(jobid) {
 	return jobid >= 4217 && jobid <= 4220 || jobid === 4308 || jobid === 4315;
+}
+/**
+* 3rd classes and their riding/baby/2nd-costume variants (CSession::IsTreeGroupTwo).
+*
+* @param {number} jobid
+* @return {boolean}
+*/
+function isThirdJob(jobid) {
+	return jobid >= JobConst_default.RUNE_KNIGHT && jobid <= JobConst_default.MECHANIC2_B || jobid >= JobConst_default.RUNE_KNIGHT_2ND && jobid <= JobConst_default.ROYAL_GUARD2_2ND || THIRD_JOB_MOUNTS.has(jobid);
+}
+/**
+* 4th classes and 4th expanded/Doram classes (CSession::IsTreeGroupThree).
+*
+* @param {number} jobid
+* @return {boolean}
+*/
+function isFourthJob(jobid) {
+	return jobid >= JobConst_default.DRAGON_KNIGHT && jobid <= JobConst_default.IMPERIAL_GUARD2 || jobid >= JobConst_default.SKY_EMPEROR && jobid <= JobConst_default.SKY_EMPEROR2 || jobid === JobConst_default.ALITEA || jobid === JobConst_default.ALITEA_RIDING;
+}
+/**
+* Super Novice Expanded (2nd) variants (CSession::IsSuperNovice2Job).
+*
+* @param {number} jobid
+* @return {boolean}
+*/
+function isSuperNovice2(jobid) {
+	return jobid === JobConst_default.SUPERNOVICE2 || jobid === JobConst_default.SUPERNOVICE2_B || jobid === JobConst_default.PORING_SNOVICE2 || jobid === JobConst_default.PORING_SNOVICE2_B;
+}
+/**
+* Expanded upper jobs (Kagerou/Oboro, Rebellion, Star Emperor, Soul Reaper, etc.;
+* CSession::IsExpandedJob excluding 4th jobs which take priority).
+*
+* @param {number} jobid
+* @return {boolean}
+*/
+function isExpandedUpperJob(jobid) {
+	return EXPANDED_UPPER_JOBS.has(jobid);
+}
+/**
+* Homunculus S (new homunculus tier, CSession::IsNewMercenaryJob).
+*
+* @param {number} jobid
+* @return {boolean}
+*/
+function isHomunculusS(jobid) {
+	return jobid >= 6048 && jobid <= 6052;
 }
 function isBaby(jobid) {
 	return BabyTable_default.indexOf(jobid) > -1;
@@ -327699,9 +328902,65 @@ function getJobClass(job) {
 		default: return "Base_Class";
 	}
 }
+var THIRD_JOB_MOUNTS, EXPANDED_UPPER_JOBS;
 var init_JobClassification = __esmMin((() => {
 	init_JobConst();
 	init_BabyTable();
+	THIRD_JOB_MOUNTS = /* @__PURE__ */ new Set([
+		JobConst_default.PIG_GENETIC,
+		JobConst_default.SHEEP_SURA,
+		JobConst_default.SHEEP_ARCB,
+		JobConst_default.FOX_SORCERER,
+		JobConst_default.FOX_WARLOCK,
+		JobConst_default.DOG_G_CROSS,
+		JobConst_default.DOG_CHASER,
+		JobConst_default.OSTRICH_MINSTREL,
+		JobConst_default.OSTRICH_WANDER,
+		JobConst_default.FOX_WARLOCK_B,
+		JobConst_default.SHEEP_ARCB_B,
+		JobConst_default.DOG_G_CROSS_B,
+		JobConst_default.FOX_SORCERER_B,
+		JobConst_default.OSTRICH_MINSTREL_B,
+		JobConst_default.OSTRICH_WANDER_B,
+		JobConst_default.SHEEP_SURA_B,
+		JobConst_default.PIG_GENETIC_B,
+		JobConst_default.DOG_CHASER_B,
+		JobConst_default.PIG_MECHANIC,
+		JobConst_default.OSTRICH_RANGER,
+		JobConst_default.LION_ROYAL_GUARD,
+		JobConst_default.LION_RUNE_KNIGHT,
+		JobConst_default.PIG_MECHANIC_B,
+		JobConst_default.OSTRICH_RANGER_B,
+		JobConst_default.LION_ROYAL_GUARD_B,
+		JobConst_default.LION_RUNE_KNIGHT_B
+	]);
+	EXPANDED_UPPER_JOBS = /* @__PURE__ */ new Set([
+		JobConst_default.KAGEROU,
+		JobConst_default.OBORO,
+		JobConst_default.FROG_KAGEROU,
+		JobConst_default.FROG_OBORO,
+		JobConst_default.REBELLION,
+		JobConst_default.PECO_REBELLION,
+		JobConst_default.KAGEROU_B,
+		JobConst_default.OBORO_B,
+		JobConst_default.REBELLION_B,
+		JobConst_default.FROG_KAGEROU_B,
+		JobConst_default.FROG_OBORO_B,
+		JobConst_default.PECO_REBELLION_B,
+		JobConst_default.STAR_EMPEROR,
+		JobConst_default.SOUL_REAPER,
+		JobConst_default.STAR_EMPEROR_B,
+		JobConst_default.SOUL_REAPER_B,
+		JobConst_default.STAR_EMPEROR2,
+		JobConst_default.STAR_EMPEROR2_B,
+		JobConst_default.HAETAE_STAR_EMPEROR,
+		JobConst_default.HAETAE_SOUL_REAPER,
+		JobConst_default.HAETAE_STAR_EMPEROR_B,
+		JobConst_default.HAETAE_SOUL_REAPER_B,
+		JobConst_default.KARNOS,
+		JobConst_default.KARNOS_B,
+		JobConst_default.KARNOS_RIDING
+	]);
 }));
 // src/DB/Jobs/JobGroups.js
 function createJobGroups() {
@@ -328095,6 +329354,7 @@ var init_DBManager = __esmMin((() => {
 	init_SkillDescriptions();
 	init_HatEffectLoader();
 	init_ItemLink();
+	init_ExternalSettings();
 	initialJobGroups = createJobGroups();
 	DB = class DB {
 		/**
@@ -328157,6 +329417,21 @@ var init_DBManager = __esmMin((() => {
 		}
 		static isDoram(jobid) {
 			return isDoram.call(this, jobid);
+		}
+		static isThirdJob(jobid) {
+			return isThirdJob.call(this, jobid);
+		}
+		static isFourthJob(jobid) {
+			return isFourthJob.call(this, jobid);
+		}
+		static isSuperNovice2(jobid) {
+			return isSuperNovice2.call(this, jobid);
+		}
+		static isExpandedUpperJob(jobid) {
+			return isExpandedUpperJob.call(this, jobid);
+		}
+		static isHomunculusS(jobid) {
+			return isHomunculusS.call(this, jobid);
 		}
 		/**
 		* Is character id a baby ?
@@ -329147,6 +330422,14 @@ var init_DBManager = __esmMin((() => {
 		*/
 		static getCashShopBannerTable() {
 			return systemDatabase.SystemDatabase.getCashShopBannerTable(...arguments);
+		}
+		/**
+		* Get loaded ExternalSettings accessor (MaxLevelTable, Level99AuraTable, MaxLevelAuraTable).
+		*
+		* @returns {typeof ExternalSettings}
+		*/
+		static getExternalSettings() {
+			return ExternalSettings;
 		}
 	};
 	initialJobGroups = null;
@@ -334635,67 +335918,236 @@ var init_EntityAnimations = __esmMin((() => {
 	};
 }));
 // src/Renderer/Entity/EntityAura.js
+function isAuraOwnerEntity(entity) {
+	if (!entity || !entity.constructor) return false;
+	const EntityCtor = entity.constructor;
+	return entity.objecttype === EntityCtor.TYPE_PC || entity.objecttype === EntityCtor.TYPE_HOM;
+}
+function positiveOr(value, fallback) {
+	return value > 0 ? value : fallback;
+}
+function hasFiniteNumber(value) {
+	return typeof value === "number" && Number.isFinite(value);
+}
+function resolveLevel99Pair(overridePrefix) {
+	let first = positiveOr(ExternalSettings.getLevel99Aura("Default99LvAura"), EffectConst_default.EF_LEVEL99);
+	let second = positiveOr(ExternalSettings.getLevel99Aura("Default99LvAura_sub"), EffectConst_default.EF_LEVEL99_ORB1);
+	if (overridePrefix) {
+		const overrideFirst = ExternalSettings.getLevel99Aura(overridePrefix);
+		const overrideSecond = ExternalSettings.getLevel99Aura(`${overridePrefix}_sub`);
+		if (overrideFirst > 0) first = overrideFirst;
+		if (overrideSecond > 0) second = overrideSecond;
+	}
+	return {
+		first,
+		second
+	};
+}
+function resolveLegacyAuraPair(job) {
+	if (isBaby(job)) return resolveLevel99Pair("Baby99LvAura");
+	if (job > 4e3 || isSuperNovice1(job)) return resolveLevel99Pair("SecondHigh99LvAura");
+	return resolveLevel99Pair(null);
+}
+function resolveTierOrLegacy(level, job, tierOverride, officialCap, legacyDefaultLv, getTierPair) {
+	const hasOverride = hasFiniteNumber(tierOverride);
+	const cap = hasOverride ? tierOverride : officialCap;
+	if (level === cap) return getTierPair(cap);
+	if (!hasOverride && hasFiniteNumber(legacyDefaultLv) && level >= legacyDefaultLv) return resolveLegacyAuraPair(job);
+	return null;
+}
+function isSuperNovice1(job) {
+	return job === JobConst_default.SUPERNOVICE || job === JobConst_default.SUPERNOVICE_B || job === JobConst_default.PORING_SNOVICE || job === JobConst_default.PORING_SNOVICE_B;
+}
+function arraysEqual(a, b) {
+	if (a.length !== b.length) return false;
+	for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+	return true;
+}
+/**
+* Resolve the official (first, second) level aura effect IDs for an entity,
+* matching CGameActor::UpdateMaxLevelAura and GameObject.cpp (AM_MAKE_LEVEL*).
+*
+* @param {object} entity
+* @param {object} [serverAuraConfig]
+* @return {{ first: number, second: number } | null}
+*/
+function resolveEntityAuraPair(entity, serverAuraConfig) {
+	if (!entity) return null;
+	const EntityCtor = entity.constructor;
+	const isPC = entity.objecttype === EntityCtor.TYPE_PC;
+	const isHomun = entity.objecttype === EntityCtor.TYPE_HOM;
+	if (!isPC && !isHomun) return null;
+	if (entity._monster_transform || entity._active_monster_transform) return null;
+	const job = entity._job;
+	const level = entity.clevel | 0;
+	const serverCfg = serverAuraConfig || {};
+	const legacyDefaultLv = hasFiniteNumber(serverCfg.defaultLv) ? serverCfg.defaultLv : null;
+	if (isThirdJob(job)) return resolveTierOrLegacy(level, job, serverCfg.thirdLv, ExternalSettings.getMaxLevel("BaseLevel3rd"), legacyDefaultLv, (cap) => {
+		const [firstKey, firstFallback, secondKey, secondFallback] = cap === 150 ? [
+			"Default150LvAura",
+			EffectConst_default.EF_LEVEL150,
+			"Default150LvAura_sub",
+			EffectConst_default.EF_LEVEL150_SUB
+		] : [
+			"Default185LvAura",
+			EffectConst_default.EF_LEVEL185,
+			"Default185LvAura_sub",
+			EffectConst_default.EF_LEVEL185_SUB
+		];
+		return {
+			first: positiveOr(ExternalSettings.getMaxLevelAura(firstKey), firstFallback),
+			second: positiveOr(ExternalSettings.getMaxLevelAura(secondKey), secondFallback)
+		};
+	});
+	if (isFourthJob(job)) return resolveTierOrLegacy(level, job, serverCfg.fourthLv, ExternalSettings.getMaxLevel("BaseLevel4th"), legacyDefaultLv, () => ({
+		first: positiveOr(ExternalSettings.getMaxLevelAura("MaxLevelEffect4th"), EffectConst_default.EF_LEVEL4TH),
+		second: positiveOr(ExternalSettings.getMaxLevelAura("MaxLevelEffect4th_sub"), EffectConst_default.EF_LEVEL4TH_SUB)
+	}));
+	if (isSuperNovice2(job)) return resolveTierOrLegacy(level, job, serverCfg.extend2Lv, ExternalSettings.getMaxLevel("BaseLevelExtend2"), legacyDefaultLv, () => ({
+		first: positiveOr(ExternalSettings.getMaxLevelAura("Default160LvAura"), EffectConst_default.EF_LEVEL160),
+		second: positiveOr(ExternalSettings.getMaxLevelAura("Default160LvAura_sub"), EffectConst_default.EF_LEVEL160_SUB)
+	}));
+	if (isExpandedUpperJob(job)) return resolveTierOrLegacy(level, job, serverCfg.upperJobLv, ExternalSettings.getMaxLevel("BaseLevelUpperJob"), legacyDefaultLv, () => ({
+		first: positiveOr(ExternalSettings.getMaxLevelAura("UpperJobMaxLvAura"), EffectConst_default.EF_LEVEL185),
+		second: positiveOr(ExternalSettings.getMaxLevelAura("UpperJobMaxLvAura_sub"), EffectConst_default.EF_LEVEL185_SUB)
+	}));
+	if (isHomun || isHomunculus(job)) {
+		const hasOverride = hasFiniteNumber(serverCfg.homunLv);
+		if (level === (hasOverride ? serverCfg.homunLv : ExternalSettings.getMaxLevel("BaseLevelHomun"))) return {
+			first: positiveOr(ExternalSettings.getMaxLevelAura("HomunMaxLvAura"), EffectConst_default.EF_LEVEL150),
+			second: positiveOr(ExternalSettings.getMaxLevelAura("HomunMaxLvAura_sub"), EffectConst_default.EF_LEVEL150_SUB)
+		};
+		const meetsLegacy = !hasOverride && hasFiniteNumber(legacyDefaultLv) && level >= legacyDefaultLv;
+		const meetsBase99 = !hasFiniteNumber(legacyDefaultLv) && !isHomunculusS(job) && level === ExternalSettings.getMaxLevel("BaseLevel");
+		if (meetsLegacy || meetsBase99) return resolveLevel99Pair("Homun99LvAura");
+		return null;
+	}
+	if (isDoram(job)) return resolveTierOrLegacy(level, job, serverCfg.doramLv, ExternalSettings.getMaxLevel("BaseLevelDoram"), legacyDefaultLv, () => ({
+		first: positiveOr(ExternalSettings.getMaxLevelAura("Default160LvAura"), EffectConst_default.EF_LEVEL160),
+		second: positiveOr(ExternalSettings.getMaxLevelAura("Default160LvAura_sub"), EffectConst_default.EF_LEVEL160_SUB)
+	}));
+	if (!(hasFiniteNumber(legacyDefaultLv) ? level >= legacyDefaultLv : level === ExternalSettings.getMaxLevel("BaseLevel"))) return null;
+	return resolveLegacyAuraPair(job);
+}
+/**
+* Resolve desired active effect IDs for an entity given aura preference level.
+*
+* @param {object} entity
+* @param {number} auraMode 0 = off, 1 = simplified, 2 = full
+* @param {object} [serverAuraConfig]
+* @return {number[]}
+*/
+function resolveDesiredAuraEffects(entity, auraMode, serverAuraConfig) {
+	if (!(auraMode > 0)) return [];
+	const pair = resolveEntityAuraPair(entity, serverAuraConfig);
+	if (!pair) return [];
+	return (auraMode >= 2 ? [pair.first, pair.second] : [pair.second]).filter((id) => id > 0);
+}
 /**
 * Export
 */
 function init$3() {
 	this.aura = new Aura(this);
 }
-var _auraSettings, normalEffects, simpleEffects, Aura;
+var ALL_AURA_EFFECT_IDS, Aura;
 var init_EntityAura = __esmMin((() => {
 	init_EffectConst();
+	init_ExternalSettings();
+	init_JobClassification();
+	init_JobConst();
 	init_Map();
 	init_Configs();
-	_auraSettings = { defaultLv: 99 };
-	normalEffects = [
+	init_EntityManager();
+	ALL_AURA_EFFECT_IDS = [
 		EffectConst_default.EF_LEVEL99,
 		EffectConst_default.EF_LEVEL99_2,
-		EffectConst_default.EF_LEVEL99_3
+		EffectConst_default.EF_LEVEL99_3,
+		EffectConst_default.EF_LEVEL99_4,
+		EffectConst_default.EF_LEVEL99_5,
+		EffectConst_default.EF_LEVEL99_6,
+		EffectConst_default.EF_LEVEL99_150,
+		EffectConst_default.EF_LEVEL99_ORB1,
+		EffectConst_default.EF_LEVEL99_ORB2,
+		EffectConst_default.EF_LEVEL150,
+		EffectConst_default.EF_LEVEL150_SUB,
+		EffectConst_default.EF_LEVEL160,
+		EffectConst_default.EF_LEVEL160_SUB,
+		EffectConst_default.EF_LEVEL185,
+		EffectConst_default.EF_LEVEL185_SUB,
+		EffectConst_default.EF_LEVEL4TH,
+		EffectConst_default.EF_LEVEL4TH_SUB
 	];
-	simpleEffects = [EffectConst_default.EF_LEVEL99_3];
 	Aura = class {
 		constructor(entity) {
 			this.isLoaded = false;
 			this.entity = entity;
 			this.lastAuraState = 0;
+			this.activeEffects = [];
+			this._effectManager = null;
+			this._removing = false;
 		}
 		/**
-		* Show aura
+		* Show or update aura for the attached entity.
 		*/
 		load(effectManager) {
-			const server = Configs.getServer();
-			/** @type {TAuraSettings} - merge server aura config with default settings */
-			const settings = server != null ? Object.assign({}, _auraSettings, server.aura) : Object.assign({}, _auraSettings);
-			if (Map_default.aura > 0 && this.entity.clevel >= settings.defaultLv) {
-				if (this.entity.isVisible()) {
-					if (this.lastAuraState !== Map_default.aura && this.isLoaded) this.remove(effectManager);
-					if (!this.isLoaded) {
-						const effects = Map_default.aura < 2 ? simpleEffects : normalEffects;
-						for (let effectIndex = 0; effectIndex < effects.length; effectIndex++) effectManager.spam({
-							ownerAID: this.entity.GID,
-							position: this.entity.position,
-							effectId: effects[effectIndex]
-						});
-						this.isLoaded = true;
-						this.lastAuraState = Map_default.aura;
-					}
-				} else this.remove(effectManager);
-			} else if (this.isLoaded) {
+			if (!effectManager) return;
+			if (!isAuraOwnerEntity(this.entity)) {
+				if (this.isLoaded || this.activeEffects.length > 0) this.remove(effectManager);
+				return;
+			}
+			this._effectManager = effectManager;
+			const gid = this.entity.GID;
+			const liveEntity = EntityManager.get(gid);
+			const isDeadPc = this.entity.objecttype === this.entity.constructor.TYPE_PC && this.entity.action === this.entity.ACTION.DIE && this.entity.remove_tick === 0;
+			if (gid < 0 || this.entity.remove_tick > 0 || (liveEntity ? liveEntity !== this.entity : !isDeadPc)) {
+				this.remove(effectManager);
+				return;
+			}
+			if (!Map_default.effect || Map_default.aura <= 0 || !this.entity.isVisible()) {
 				this.remove(effectManager);
 				this.lastAuraState = Map_default.aura;
+				return;
 			}
+			const server = Configs.getServer();
+			const desired = resolveDesiredAuraEffects(this.entity, Map_default.aura, server ? server.aura : null);
+			if (desired.length === 0) {
+				if (this.isLoaded || this.activeEffects.length > 0) this.remove(effectManager);
+				this.lastAuraState = Map_default.aura;
+				return;
+			}
+			if (this.isLoaded && this.lastAuraState === Map_default.aura && arraysEqual(this.activeEffects, desired) && (typeof effectManager.has !== "function" || desired.every((id) => effectManager.has(gid, id)))) return;
+			this.remove(effectManager);
+			for (let i = 0; i < desired.length; i++) effectManager.spam({
+				ownerAID: gid,
+				ownerEntity: this.entity,
+				position: this.entity.position,
+				effectId: desired[i]
+			});
+			this.activeEffects = desired.slice();
+			this.isLoaded = true;
+			this.lastAuraState = Map_default.aura;
 		}
 		/**
 		* Hide aura
 		*/
 		remove(effectManager) {
-			effectManager.remove(null, this.entity.GID, normalEffects);
-			this.free();
+			if (this._removing) return;
+			this._removing = true;
+			try {
+				const manager = effectManager || this._effectManager;
+				const entity = this.entity;
+				const toRemove = this.activeEffects.length > 0 ? this.activeEffects.slice() : isAuraOwnerEntity(entity) ? ALL_AURA_EFFECT_IDS : [];
+				this.free();
+				if (manager && entity && entity.GID >= 0 && toRemove.length > 0) manager.remove(null, entity.GID, toRemove);
+			} finally {
+				this._removing = false;
+			}
 		}
 		/**
-		* Hide aura
+		* Reset local aura state
 		*/
 		free() {
+			this.activeEffects.length = 0;
 			this.isLoaded = false;
 		}
 	};
@@ -335128,7 +336580,7 @@ var init_Entity$1 = __esmMin((() => {
 			this.room.clean();
 			this.attachments.remove("lockon");
 			this.animations.free();
-			this.aura.free();
+			this.aura.remove();
 			this.dropEffect.free();
 			this.remove_tick = 0;
 			this.remove_delay = 0;
@@ -351342,6 +352794,7 @@ function onEntityVanish(pkt) {
 					entity.wug = null;
 				}
 			case Entity.VT.OUTOFSIGHT:
+				entity.aura.remove(EffectManager);
 				EffectManager.remove(null, pkt.GID, null);
 				if (entity.falcon) {
 					EntityManager.removeGID(entity.falcon.GID);
@@ -351921,6 +353374,7 @@ function onEntityViewChange(pkt) {
 					}
 					BasicInfoController.update("job", pkt.value);
 				}
+				entity.aura.load(EffectManager);
 			}
 			break;
 		case 1:
@@ -352522,6 +353976,7 @@ function onEntityStatusChange(pkt) {
 			if (pkt.state == 1) entity.Camouflage = pkt.val[0];
 			else entity.Camouflage = 0;
 			entity.effectState = entity.effectState;
+			entity.aura.load(EffectManager);
 			break;
 		case StatusConst_default.SUMMON1:
 			if (pkt.state == 1) entity.Summon1 = pkt.val[0];
@@ -352552,11 +354007,13 @@ function onEntityStatusChange(pkt) {
 			if (pkt.state == 1) entity.Stealthfield = pkt.val[0];
 			else entity.Stealthfield = 0;
 			entity.effectState = entity.effectState;
+			entity.aura.load(EffectManager);
 			break;
 		case StatusConst_default.SHADOWFORM:
 			if (pkt.state == 1) entity.Shadowform = pkt.val[0];
 			else entity.Shadowform = 0;
 			entity.effectState = entity.effectState;
+			entity.aura.load(EffectManager);
 			break;
 		case StatusConst_default.TRICKDEAD:
 			if (pkt.state == 1) entity.setAction({
@@ -352577,10 +354034,12 @@ function onEntityStatusChange(pkt) {
 		case StatusConst_default.MONSTER_TRANSFORM:
 			if (pkt.state == 1 || pkt.val && pkt.val[0] == 1) entity.monster_transform = pkt.val ? pkt.val[0] : 0;
 			else entity.monster_transform = null;
+			entity.aura.load(EffectManager);
 			break;
 		case StatusConst_default.ACTIVE_MONSTER_TRANSFORM:
 			if (pkt.state == 1 || pkt.val && pkt.val[0] == 1) entity.active_monster_transform = pkt.val ? pkt.val[0] : 0;
 			else entity.active_monster_transform = null;
+			entity.aura.load(EffectManager);
 			break;
 		case StatusConst_default.WEREWOLF:
 			if (pkt.state == 1 || pkt.val && pkt.val[0] == 1) entity.job_transform = JobConst_default.WEREWOLF;
@@ -358178,6 +359637,7 @@ function onHomunParameterChange(pkt) {
 			break;
 		case StatusProperty_default.CLEVEL:
 			entity.clevel = pkt.value;
+			entity.aura.load(EffectManager);
 			break;
 		case StatusProperty_default.MAXEXP:
 			HomunInformations_default.base_exp_next = pkt.value;
@@ -358246,6 +359706,7 @@ var init_Homun = __esmMin((() => {
 	init_PacketStructure();
 	init_SessionStorage();
 	init_EntityManager();
+	init_EffectManager();
 	init_UIManager();
 	init_ChatBox();
 	init_HomunInformations();
@@ -361605,7 +363066,7 @@ function onMapChange(pkt) {
 			const realCartNum = DB.isSuperNovice(SessionStorage_default.Entity._job) ? 0 : SessionStorage_default.CartNum || SessionStorage_default.Entity.CartNum || 1;
 			SessionStorage_default.Entity.setCart(true, realCartNum);
 		}
-		SessionStorage_default.Entity.aura.free();
+		SessionStorage_default.Entity.aura.remove(EffectManager);
 		SessionStorage_default.Entity.aura.load(EffectManager);
 		const mapName = MapRenderer.currentMap.replace(".gat", "").toLowerCase();
 		const signboards = DB.getAllSignboardsForMap(mapName);
