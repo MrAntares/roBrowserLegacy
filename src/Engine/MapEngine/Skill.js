@@ -220,9 +220,25 @@ function onSkillToGround(pkt) {
  * @param {object} pkt - PACKET.ZC.ACK_TOUSESKILL
  */
 function onSkillResult(pkt) {
+	// Matches CGameMode::ReceiveSkillFailure (GameModePackets.cpp:10729)
+	if (Session.Entity) {
+		Session.Entity.isMotionFreezed = false;
+	}
+
 	// Yeah success !
 	if (pkt.result) {
 		return;
+	}
+
+	if (Session.Entity) {
+		Session.Entity.isCastingSkill = false;
+		if (Session.Entity.cast) {
+			Session.Entity.cast.clean();
+		}
+		EffectManager.removeCastLoops(Session.Entity.GID);
+		if (Session.Entity.action === Session.Entity.ACTION.SKILL && !Session.Entity.animation.play) {
+			Session.Entity.setState(Session.Entity.ACTION.IDLE, false);
+		}
 	}
 
 	let error = 0;

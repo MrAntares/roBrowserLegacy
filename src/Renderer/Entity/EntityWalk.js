@@ -124,8 +124,8 @@ export function nextPoint(walk, serverTime, out = _nextPointScratch) {
 	if (count < 2 || walk.ticks[0] === 0) {
 		out.index = -1;
 		out.nextTick = 0;
-		out.x = 0;
-		out.y = 0;
+		out.x = walk.lastPos[0];
+		out.y = walk.lastPos[1];
 		return out;
 	}
 
@@ -564,6 +564,15 @@ function processDamageMessages() {
  * (matches CPlayer::OnProcess preMoveOn + CGameActor::ProcessState ST_MOVE & ST_DAMAGE).
  */
 function walkProcess() {
+	// Companion entities (Falcon/Owl, Warg/Wolf, Cart) are driven exclusively by owner.entitiesWalkProcess()
+	if (
+		this.objecttype === this.constructor.TYPE_FALCON ||
+		this.objecttype === this.constructor.TYPE_WUG ||
+		this.objecttype === this.constructor.TYPE_CART
+	) {
+		return;
+	}
+
 	const now = Date.now();
 	const serverTime = Session.getServerTime(now);
 	const walk = this.walk;
@@ -595,18 +604,27 @@ function walkProcess() {
 
 	// Desktop CGameActor::ProcessState case ST_DAMAGE (GameActor.cpp:318-339)
 	if (this.action === this.ACTION.HURT) {
-		const remaining = this.damageStartTick - now + 200;
-		const elapsed = this.lastProcessStateTime ? Math.max(0, now - this.lastProcessStateTime) : 0;
-		if (remaining > 0 && elapsed > 0) {
-			const ratio = Math.min(elapsed / remaining, 1);
-			pos[0] += (this.damageDestX - pos[0]) * ratio;
-			pos[1] += (this.damageDestY - pos[1]) * ratio;
-			pos[2] = Altitude.getCellHeight(pos[0], pos[1]);
+		const hasDest =
+			typeof this.damageDestX === 'number' &&
+			typeof this.damageDestY === 'number' &&
+			isFinite(this.damageDestX) &&
+			isFinite(this.damageDestY);
+		if (hasDest) {
+			const remaining = this.damageStartTick - now + 200;
+			const elapsed = this.lastProcessStateTime ? Math.max(0, now - this.lastProcessStateTime) : 0;
+			if (remaining > 0 && elapsed > 0) {
+				const ratio = Math.min(elapsed / remaining, 1);
+				pos[0] += (this.damageDestX - pos[0]) * ratio;
+				pos[1] += (this.damageDestY - pos[1]) * ratio;
+				pos[2] = Altitude.getCellHeight(pos[0], pos[1]);
+			}
 		}
 		if (!this.animation.play) {
-			pos[0] = this.damageDestX;
-			pos[1] = this.damageDestY;
-			pos[2] = Altitude.getCellHeight(pos[0], pos[1]);
+			if (hasDest) {
+				pos[0] = this.damageDestX;
+				pos[1] = this.damageDestY;
+				pos[2] = Altitude.getCellHeight(pos[0], pos[1]);
+			}
 			this.setState(this.ACTION.IDLE, true);
 		}
 		this.lastProcessStateTime = now;
@@ -615,7 +633,7 @@ function walkProcess() {
 	}
 
 	// Desktop CGameActor::ProcessState case ST_MOVE (GameActor.cpp:189-268)
-	if (this.action === this.ACTION.WALK && walk.count >= 2) {
+	if (this.action === this.ACTION.WALK && walk.count >= 2 && walk.ticks[0] !== 0) {
 		const oldX = pos[0];
 		const oldY = pos[1];
 		const pt = nextPoint(walk, serverTime);

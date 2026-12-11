@@ -1817,8 +1817,10 @@ function onEntityCastSkill(pkt) {
 		});
 	}
 
-	Session.Entity.isCastingSkill = true;
-	Session.Entity.lastSKID = pkt.SKID;
+	if (srcEntity === Session.Entity) {
+		Session.Entity.isCastingSkill = true;
+		Session.Entity.lastSKID = pkt.SKID;
+	}
 
 	// Hardcoded version of Auto Counter casting bar
 	// It's dont gey any delayTime so we need to handle it diffrent:
@@ -1948,6 +1950,11 @@ function onEntityCastCancel(pkt) {
 	const entity = EntityManager.get(pkt.AID);
 	if (entity) {
 		entity.cast.clean();
+		entity.isCastingSkill = false;
+		entity.isMotionFreezed = false;
+		if (entity.action === entity.ACTION.SKILL && !entity.animation.play) {
+			entity.setState(entity.ACTION.IDLE, false);
+		}
 
 		// Cancel effects
 		EffectManager.remove(

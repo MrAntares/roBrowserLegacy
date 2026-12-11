@@ -803,17 +803,27 @@ const renderElement = (function renderElementClosure() {
 		const pal = (files.pal && Client.loadFile(files.pal)) || spr;
 
 		// Obtain animations from the action and direction.
-		const action =
-			act.actions[
-				(entity.action * 8 + // Action
-					((Camera.direction + entity.direction + 8) % 8)) % // Direction
-					act.actions.length
-			]; // Avoid overflow on action (ex: if there is just one action)
+		const safeAction = entity.action < 0 ? entity.ACTION.IDLE : entity.action;
+		const safeDir = Number.isFinite(entity.direction) ? entity.direction : 0;
+		const actionIdx = (safeAction * 8 + ((((Camera.direction + safeDir) % 8) + 8) % 8)) % act.actions.length;
+		const action = act.actions[actionIdx];
+		if (!action || !action.animations || !action.animations.length) {
+			return;
+		}
 
 		// Find animation
 		const baseDelay = act.actions[0] ? act.actions[0].delay : 0;
-		const animation_id = calcAnimation(entity, action, type, Date.now() - entity.animation.tick, baseDelay);
+		const animation_id = calcAnimation(
+			entity,
+			action,
+			type,
+			Math.max(0, Date.now() - entity.animation.tick),
+			baseDelay
+		);
 		const animation = action.animations[animation_id];
+		if (!animation) {
+			return;
+		}
 		const layers = animation.layers;
 
 		// Play sound
@@ -1065,16 +1075,19 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 	}
 
 	// No repeat
-	anim = Math.min((tick / delay) | 0, animCount ? animCount - 1 : 0);
+	const safeCount = Math.max(animCount, 1);
+	const safeTick = Math.max(0, tick);
+	const step = Math.floor(safeTick / delay);
+	anim = Math.min(step, safeCount - 1);
 
-	anim %= animCount;
-	anim += animCount * headDir; // get rid of doridori
+	anim %= safeCount;
+	anim += safeCount * headDir; // get rid of doridori
 	anim += animation.frame; // previous frame
 	anim %= animSize; // avoid overflow
 
-	const lastFrame = animation.frame + animCount - 1;
+	const lastFrame = animation.frame + safeCount - 1;
 
-	if (type === 'body' && ((tick / delay) | 0) >= animCount - 1) {
+	if (type === 'body' && step >= safeCount - 1) {
 		animation.frame = anim = Math.min(lastFrame, animSize - 1);
 		animation.play = false;
 		if (animation.next) {
@@ -1082,7 +1095,7 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 		}
 	}
 
-	return Math.min(anim, animSize - 1);
+	return Math.max(0, Math.min(anim, animSize - 1));
 }
 
 /**

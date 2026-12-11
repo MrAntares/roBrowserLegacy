@@ -87,6 +87,9 @@ function isSpecialState(entity, action) {
 	if (action === -1 || action === undefined) {
 		return false;
 	}
+	// Matches CPlayer::IsSpecialState (Player.cpp:553-579):
+	// ST_SKILL and ST_BEGIN_SKILL are intentionally NOT special states so walk
+	// requests are never trapped during cast poses or after a skill fails.
 	return (
 		action === A.ATTACK ||
 		action === A.ATTACK1 ||
@@ -94,7 +97,6 @@ function isSpecialState(entity, action) {
 		action === A.ATTACK3 ||
 		action === A.PICKUP ||
 		action === A.SIT ||
-		action === A.SKILL ||
 		action === A.SPECIAL ||
 		action === A.PERF1 ||
 		action === A.PERF2 ||
@@ -225,17 +227,22 @@ function setState(state, resetPosition = true, option = null) {
 	}
 
 	// CPc::SetState / CGameActor::SetState: snap to damage destination when exiting ST_DAMAGE with resetPosition=true
-	if (
-		prevAction === this.ACTION.HURT &&
-		resetPosition &&
-		typeof this.damageDestX === 'number' &&
-		typeof this.damageDestY === 'number' &&
-		isFinite(this.damageDestX) &&
-		isFinite(this.damageDestY)
-	) {
-		this.position[0] = this.damageDestX;
-		this.position[1] = this.damageDestY;
-		this.position[2] = Altitude.getCellHeight(this.damageDestX, this.damageDestY);
+	if (prevAction === this.ACTION.HURT) {
+		if (
+			resetPosition &&
+			typeof this.damageDestX === 'number' &&
+			typeof this.damageDestY === 'number' &&
+			isFinite(this.damageDestX) &&
+			isFinite(this.damageDestY)
+		) {
+			this.position[0] = this.damageDestX;
+			this.position[1] = this.damageDestY;
+			this.position[2] = Altitude.getCellHeight(this.damageDestX, this.damageDestY);
+		}
+		if (state !== this.ACTION.HURT) {
+			this.damageDestX = null;
+			this.damageDestY = null;
+		}
 	}
 
 	switch (state) {
@@ -277,6 +284,10 @@ function setState(state, resetPosition = true, option = null) {
 		case this.ACTION.HURT:
 			if (typeof this.registerPos === 'function') {
 				this.registerPos();
+			}
+			if (typeof this.damageDestX !== 'number' || typeof this.damageDestY !== 'number') {
+				this.damageDestX = this.position[0];
+				this.damageDestY = this.position[1];
 			}
 			this.damageStartTick = Date.now();
 			this.setAction({
@@ -351,8 +362,8 @@ export default function Init() {
 	this.preengageX = -1;
 	this.preengageY = -1;
 	this.onPreengageMove = null;
-	this.damageDestX = 0;
-	this.damageDestY = 0;
+	this.damageDestX = null;
+	this.damageDestY = null;
 	this.damageStartTick = 0;
 	const Entity = this.constructor;
 
