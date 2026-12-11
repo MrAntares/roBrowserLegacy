@@ -14,7 +14,6 @@ import Client from 'Core/Client.js';
 import glMatrix from 'Utils/gl-matrix.js';
 
 import DB from 'DB/DBManager.js';
-import StatusState from 'DB/Status/StatusState.js';
 
 // Example mixins (these would be imported from other files)
 import entityControl from 'Controls/EntityControl.js';
@@ -25,7 +24,7 @@ import entityDisplay from './EntityDisplay.js';
 import entityDialog from './EntityDialog.js';
 import entitySound from './EntitySound.js';
 import entityView from './EntityView.js';
-import entityWalk from './EntityWalk.js';
+import entityWalk, { subcellToCoord } from './EntityWalk.js';
 import entityRender from './EntityRender.js';
 import entityRoom from './EntityRoom.js';
 import entityState from './EntityState.js';
@@ -225,18 +224,24 @@ class Entity {
 
 	/**
 	 * Initialized Entity data
+	 *
+	 * @param {object} unit
+	 * @param {boolean} [isUpdate=false] True when updating an already-spawned entity (e.g. AM_MOVEENTRY)
 	 */
-	set(unit) {
+	set(unit, isUpdate = false) {
 		let i;
 
-		// Erase previous data
-		this.direction = 4;
-		this.setAction({
-			action: this.ACTION.IDLE,
-			frame: 0,
-			play: true,
-			repeat: true
-		});
+		// Only reset facing and force IDLE on initial spawn or non-moveentry updates
+		// (matches AM_INITMOVEENTRY vs AM_MOVEENTRY in GameObject.cpp / Player.cpp)
+		if (!isUpdate || !unit.MoveData) {
+			this.direction = 4;
+			this.setAction({
+				action: this.ACTION.IDLE,
+				frame: 0,
+				play: true,
+				repeat: true
+			});
+		}
 
 		// Load shadow
 		Client.loadFile(this.files.shadow.spr, null, null, { to_rgba: true });
@@ -369,23 +374,38 @@ class Entity {
 					break;
 
 				case 'MoveData': {
-					const curX = this.position[0];
-					const curY = this.position[1];
-					const isUninitialized = !curX && !curY;
-					const isTooFar = Math.hypot(curX - unit.MoveData[0], curY - unit.MoveData[1]) > 16;
-					if (isUninitialized || isTooFar) {
-						this.position[0] = unit.MoveData[0];
-						this.position[1] = unit.MoveData[1];
-						this.position[2] = Altitude.getCellHeight(unit.MoveData[0], unit.MoveData[1]);
+					const srcX = unit.MoveData[0];
+					const srcY = unit.MoveData[1];
+					const dstX = unit.MoveData[2];
+					const dstY = unit.MoveData[3];
+					const subX = typeof unit.MoveData[4] === 'number' ? unit.MoveData[4] : 8;
+					const subY = typeof unit.MoveData[5] === 'number' ? unit.MoveData[5] : 8;
+
+					if (typeof unit.speed === 'number' && unit.speed > 0) {
+						this.walk.speed = unit.speed;
 					}
+
+					// AM_INITMOVEENTRY*: place new actor at server start cell + subcell offset
+					// AM_MOVEENTRY*: keep existing actor's current position and steer via FindRoute
+					if (!isUpdate) {
+						this.position[0] = subcellToCoord(srcX, subX);
+						this.position[1] = subcellToCoord(srcY, subY);
+						this.position[2] = Altitude.getCellHeight(this.position[0], this.position[1]);
+					}
+					this.headDir = 0;
 					this.walkTo(
-						unit.MoveData[0],
-						unit.MoveData[1],
-						unit.MoveData[2],
-						unit.MoveData[3],
+						srcX,
+						srcY,
+						dstX,
+						dstY,
 						undefined,
 						unit.moveStartTime,
-						unit.moveServerEndTime || unit.moveEndTime
+						unit.moveServerEndTime || unit.moveEndTime,
+						false,
+						undefined,
+						subX,
+						subY,
+						isUpdate
 					);
 					break;
 				}
@@ -452,6 +472,17 @@ class Entity {
 		this.animations.free();
 		this.aura.remove();
 		this.dropEffect.free();
+
+		// Clear pending movement/damage queues
+		if (this.damageQueue) {
+			this.damageQueue.length = 0;
+		}
+		this.preMoveOn = false;
+		this.isPreengageMove = false;
+		this.preengageX = -1;
+		this.preengageY = -1;
+		this.isMotionFreezed = false;
+		this.isNeverAnimation = false;
 
 		// Remove
 		this.remove_tick = 0;
@@ -558,17 +589,7 @@ class Entity {
 					maxhp: -1
 				});
 
-				const RIDING_MASK =
-					StatusState.EffectState.RIDING |
-					StatusState.EffectState.DRAGON1 |
-					StatusState.EffectState.DRAGON2 |
-					StatusState.EffectState.DRAGON3 |
-					StatusState.EffectState.DRAGON4 |
-					StatusState.EffectState.DRAGON5 |
-					StatusState.EffectState.WUGRIDER |
-					StatusState.EffectState.MADOGEAR;
-				const isMounted = this.costume !== 0 || !!(this._allRidingState & RIDING_MASK);
-				const retDist = isMounted ? 1.6 : 1.0;
+				const retDist = 1.0;
 				const angle = (6 - this.direction) * (Math.PI / 4);
 				const behindDx = -Math.cos(angle);
 				const behindDy = -Math.sin(angle);
@@ -593,30 +614,6 @@ class Entity {
 				if (this.cart.job !== cartJob) {
 					this.cart.job = cartJob;
 				}
-				const RIDING_MASK =
-					StatusState.EffectState.RIDING |
-					StatusState.EffectState.DRAGON1 |
-					StatusState.EffectState.DRAGON2 |
-					StatusState.EffectState.DRAGON3 |
-					StatusState.EffectState.DRAGON4 |
-					StatusState.EffectState.DRAGON5 |
-					StatusState.EffectState.WUGRIDER |
-					StatusState.EffectState.MADOGEAR;
-				const isMounted = this.costume !== 0 || !!(this._allRidingState & RIDING_MASK);
-				const retDist = isMounted ? 1.6 : 1.0;
-				const cdist = Math.hypot(
-					this.cart.position[0] - this.position[0],
-					this.cart.position[1] - this.position[1]
-				);
-				if (cdist > 5.0) {
-					const angle = (6 - this.direction) * (Math.PI / 4);
-					const behindDx = -Math.cos(angle);
-					const behindDy = -Math.sin(angle);
-					this.cart.position[0] = this.position[0] + behindDx * retDist;
-					this.cart.position[1] = this.position[1] + behindDy * retDist;
-					this.cart.position[2] = Altitude.getCellHeight(this.cart.position[0], this.cart.position[1]);
-					this.cart.direction = this.direction;
-				}
 			}
 		} else if (this.cart) {
 			this.cart.owner = null;
@@ -626,78 +623,111 @@ class Entity {
 	}
 
 	/**
-	 * Look at a cell
+	 * Compute roBrowser 8-way direction [0..7] from (fromX, fromY) to (toX, toY)
+	 * using exact desktop CRenderObject::Heading + CPlayer::AngleToDirection(heading + 22.5)
+	 * (ActorGeometry.cpp:30-43, Player.cpp:547, 4018).
+	 * Returns -1 when source and target share identical coordinates.
 	 *
 	 * @param {number} to_x
 	 * @param {number} to_y
+	 * @returns {number}
+	 */
+	_computeDirectionTo(to_x, to_y) {
+		const dx = to_x - this.position[0];
+		const dy = to_y - this.position[1];
+		if (dx === 0 && dy === 0) {
+			return -1;
+		}
+		let heading = (Math.atan2(dx, -dy) / Math.PI) * 180;
+		if (heading >= 360) {
+			heading -= 360;
+		}
+		if (heading < 0) {
+			heading += 360;
+		}
+		const serverDir = Math.floor((heading + 22.5 + 180) / 45) % 8;
+		return [4, 3, 2, 1, 0, 7, 6, 5][serverDir];
+	}
+
+	/**
+	 * Directly face a target cell/position without 45° body lag or sideways headDir
+	 * (matches CRenderObject::Face in ActorGeometry.cpp:47-62, used by attacks, skills, casts).
+	 *
+	 * @param {number} to_x
+	 * @param {number} to_y
+	 * @returns {boolean}
+	 */
+	faceTo(to_x, to_y) {
+		const dir = this._computeDirectionTo(to_x, to_y);
+		if (dir < 0) {
+			return false;
+		}
+		this.direction = dir;
+		this.headDir = 0;
+		return true;
+	}
+
+	/**
+	 * Interactive head + body turn toward a cell (Shift+click, sitting click, NPC/item turn)
+	 * matching CPlayer::SendMsg(AM_REQ_CHANGE_DIR) (Player.cpp:4009-4076).
+	 * Only applies while IDLE, HURT, or SIT.
+	 *
+	 * @param {number} to_x
+	 * @param {number} to_y
+	 * @returns {boolean} true if direction/headDir was updated
 	 */
 	lookTo(to_x, to_y) {
-		const x = Math.round(to_x - this.position[0]);
-		const y = Math.round(to_y - this.position[1]);
-		let dir;
-
-		if (x >= 1) {
-			dir = y >= 1 ? 5 : y === 0 ? 6 : 7;
-		}
-		if (x === 0) {
-			dir = y >= 1 ? 4 : 0;
-		}
-		if (x <= -1) {
-			dir = y >= 1 ? 3 : y === 0 ? 2 : 1;
+		if (this.action !== this.ACTION.IDLE && this.action !== this.ACTION.HURT && this.action !== this.ACTION.SIT) {
+			return false;
 		}
 
-		const prevDirection = this.direction;
-		if (prevDirection === dir) {
-			// turn head straight
-			this.headDir = 0;
-		} else {
-			switch (((prevDirection - dir + 8) % 8) - 4) {
-				// turn head left
-				case -3:
-					if (this.headDir === 2) {
-						this.direction = dir;
-						this.headDir = 0;
-						break;
-					}
-				case -2:
-				case -1:
-					this.direction = (dir + 9) % 8;
-					this.headDir = 2;
-					break;
+		const dir = this._computeDirectionTo(to_x, to_y);
+		if (dir < 0) {
+			return false;
+		}
 
-				// turn head right
-				case 3:
-					if (this.headDir === 1) {
-						this.direction = dir;
-						this.headDir = 0;
-						break;
-					}
-				case 2:
-				case 1:
-					this.direction = (dir + 7) % 8;
+		const prevDirection = ((this.direction % 8) + 8) % 8;
+		const diff = (dir - prevDirection + 8) % 8;
+
+		switch (diff) {
+			case 0:
+			case 4:
+				this.direction = dir;
+				this.headDir = 0;
+				break;
+
+			case 1:
+				if (this.headDir !== 1) {
 					this.headDir = 1;
-					break;
-
-				case 0:
-					switch (this.headDir) {
-						case 2:
-							this.direction = (dir + 9) % 8;
-							break;
-						case 1:
-							this.direction = (dir + 7) % 8;
-							break;
-
-						default:
-							this.direction = dir;
-							this.headDir = 0;
-					}
-					break;
-
-				// turn
-				default:
+				} else {
 					this.direction = dir;
-			}
+					this.headDir = 0;
+				}
+				break;
+
+			case 2:
+			case 3:
+				this.direction = (dir + 7) % 8;
+				this.headDir = 1;
+				break;
+
+			case 7:
+				if (this.headDir !== 2) {
+					this.headDir = 2;
+				} else {
+					this.direction = dir;
+					this.headDir = 0;
+				}
+				break;
+
+			case 5:
+			case 6:
+				this.direction = (dir + 1) % 8;
+				this.headDir = 2;
+				break;
 		}
+
+		return true;
 	}
 
 	/**

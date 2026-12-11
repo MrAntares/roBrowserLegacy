@@ -36,6 +36,7 @@ import PartyFriends from 'UI/Components/PartyFriends/PartyFriends.js';
 import Group from 'Engine/MapEngine/Group.js';
 import HomunInformations from 'UI/Components/HomunInformations/HomunInformations.js';
 import MercenaryInformations from 'UI/Components/MercenaryInformations/MercenaryInformations.js';
+import MovementController from 'Engine/MapEngine/MovementController.js';
 
 /**
  * Import
@@ -158,7 +159,6 @@ class EntityControl {
 
 			case Entity.TYPE_ITEM:
 				Cursor.setType(Cursor.ACTION.PICK, true, 2);
-				Session.Entity.lookTo(this.position[0], this.position[1]);
 				if (PACKETVER.value >= 20180307) {
 					pkt = new PACKET.CZ.ITEM_PICKUP2();
 				} else {
@@ -169,17 +169,18 @@ class EntityControl {
 				// Too far, walking to it
 				if (vec2.distance(Session.Entity.position, this.position) > 2) {
 					Session.moveAction = pkt;
-
-					if (PACKETVER.value >= 20180307) {
-						pkt = new PACKET.CZ.REQUEST_MOVE2();
-					} else {
-						pkt = new PACKET.CZ.REQUEST_MOVE();
-					}
-					pkt.dest[0] = Mouse.world.x;
-					pkt.dest[1] = Mouse.world.y;
-					Network.sendPacket(pkt);
-
+					MovementController.requestMovePrimitive(Mouse.world.x, Mouse.world.y);
 					return true;
+				}
+				// Matches Player.cpp:3152-3153: AM_REQ_CHANGE_DIR when in range to pick up
+				if (Session.Entity.lookTo(this.position[0], this.position[1])) {
+					const dirPkt =
+						PACKETVER.value >= 20180307
+							? new PACKET.CZ.CHANGE_DIRECTION2()
+							: new PACKET.CZ.CHANGE_DIRECTION();
+					dirPkt.headDir = Session.Entity.headDir;
+					dirPkt.dir = Session.Entity.direction;
+					Network.sendPacket(dirPkt);
 				}
 				Network.sendPacket(pkt);
 
@@ -189,20 +190,24 @@ class EntityControl {
 			case Entity.TYPE_NPC2:
 				//check if already talk to NPC
 				if (!NpcBox.ui || !NpcBox.ui.is(':visible')) {
+					// Update look only when IDLE or SIT (matches GameModeActorPick.cpp:752, 763)
+					if (
+						(Session.Entity.action === Session.Entity.ACTION.IDLE ||
+							Session.Entity.action === Session.Entity.ACTION.SIT) &&
+						Session.Entity.lookTo(this.position[0], this.position[1])
+					) {
+						const dirPkt =
+							PACKETVER.value >= 20180307
+								? new PACKET.CZ.CHANGE_DIRECTION2()
+								: new PACKET.CZ.CHANGE_DIRECTION();
+						dirPkt.headDir = Session.Entity.headDir;
+						dirPkt.dir = Session.Entity.direction;
+						Network.sendPacket(dirPkt);
+					}
+
 					pkt = new PACKET.CZ.CONTACTNPC();
 					pkt.NAID = this.GID;
 					pkt.type = 1; // 1 for NPC in Aegis
-					Network.sendPacket(pkt);
-
-					// Update look
-					Session.Entity.lookTo(this.position[0], this.position[1]);
-					if (PACKETVER.value >= 20180307) {
-						pkt = new PACKET.CZ.CHANGE_DIRECTION2();
-					} else {
-						pkt = new PACKET.CZ.CHANGE_DIRECTION();
-					}
-					pkt.headDir = Session.Entity.headDir;
-					pkt.dir = Session.Entity.direction;
 					Network.sendPacket(pkt);
 
 					//Update Cursor
@@ -230,14 +235,7 @@ class EntityControl {
 					}
 				}
 
-				if (PACKETVER.value >= 20180307) {
-					pkt = new PACKET.CZ.REQUEST_MOVE2();
-				} else {
-					pkt = new PACKET.CZ.REQUEST_MOVE();
-				}
-				pkt.dest[0] = x;
-				pkt.dest[1] = y;
-				Network.sendPacket(pkt);
+				MovementController.requestMovePrimitive(x, y);
 				return true;
 			}
 			case Entity.TYPE_PC: {
@@ -314,18 +312,6 @@ class EntityControl {
 						return true;
 					}
 
-					// send look to target
-					main.lookTo(this.position[0], this.position[1]);
-
-					if (PACKETVER.value >= 20180307) {
-						pkt = new PACKET.CZ.CHANGE_DIRECTION2();
-					} else {
-						pkt = new PACKET.CZ.CHANGE_DIRECTION();
-					}
-					pkt.headDir = main.headDir;
-					pkt.dir = main.direction;
-					Network.sendPacket(pkt);
-
 					if (PACKETVER.value >= 20180307) {
 						pkt = new PACKET.CZ.REQUEST_ACT2();
 					} else {
@@ -334,23 +320,16 @@ class EntityControl {
 					pkt.action = 7;
 					pkt.targetGID = this.GID;
 
-					// in range send packet
+					// in range send packet (face target directly; desktop does not send CZ_CHANGE_DIRECTION on attack)
 					if (count < 2) {
+						main.faceTo(this.position[0], this.position[1]);
 						Network.sendPacket(pkt);
 						return true;
 					}
 
 					// Move to entity
 					Session.moveAction = pkt;
-
-					if (PACKETVER.value >= 20180307) {
-						pkt = new PACKET.CZ.REQUEST_MOVE2();
-					} else {
-						pkt = new PACKET.CZ.REQUEST_MOVE();
-					}
-					pkt.dest[0] = out[(count - 1) * 2 + 0];
-					pkt.dest[1] = out[(count - 1) * 2 + 1];
-					Network.sendPacket(pkt);
+					MovementController.requestMovePrimitive(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1]);
 				}
 
 				return true;

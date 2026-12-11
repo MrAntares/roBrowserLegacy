@@ -23,7 +23,6 @@ import Camera from 'Renderer/Camera.js';
 import MapRenderer from 'Renderer/MapRenderer.js';
 import EntityManager from 'Renderer/EntityManager.js';
 import Entity from 'Renderer/Entity/Entity.js';
-import Altitude from 'Renderer/Map/Altitude.js';
 import MapControl from 'Controls/MapControl.js';
 import Mouse from 'Controls/MouseEventHandler.js';
 import KEYS from 'Controls/KeyEventHandler.js';
@@ -118,6 +117,8 @@ import ClanEngine from './MapEngine/Clan.js';
 import CashShopEngine from './MapEngine/CashShop.js';
 import BankEngine from './MapEngine/Bank.js';
 import AchievementEngine from './MapEngine/Achievement.js';
+import MovementController from './MapEngine/MovementController.js';
+import ChatRoom from 'UI/Components/ChatRoom/ChatRoom.js';
 
 /**
  * @type {string} mapname
@@ -208,6 +209,7 @@ class MapEngine {
 				// Ping
 				let ping;
 				const SP = Session.ping;
+				Session.resetServerTime();
 
 				if (PACKETVER.value >= 20180307) {
 					ping = new PACKET.CZ.REQUEST_TIME2();
@@ -220,12 +222,14 @@ class MapEngine {
 						Network.sendPacket(hbt);
 					}
 
-					ping.clientTime = Date.now() - startTick;
+					const now = Date.now();
+					ping.clientTime = now - startTick;
 
 					if (!SP.returned && SP.pingTime) {
 						console.warn('[Network] The server did not answer the previous PING!');
 					}
 					SP.pingTime = ping.clientTime;
+					SP.syncRequestTick = now;
 					SP.returned = false;
 
 					Network.sendPacket(ping);
@@ -254,12 +258,20 @@ class MapEngine {
 			MapControl.onRequestStopWalk = onRequestStopWalk;
 			MapControl.onRequestDropItem = onDropItem;
 
+			MovementController.setMenuWindowCheck(
+				() =>
+					(LaphineSys.__loaded && LaphineSys.__active && LaphineSys.ui.is(':visible')) ||
+					(LaphineUpg.__loaded && LaphineUpg.__active && LaphineUpg.ui.is(':visible')) ||
+					(ItemReform.__loaded && ItemReform.__active && ItemReform.ui.is(':visible'))
+			);
+
 			// Hook packets
 			Network.hookPacket(PACKET.ZC.AID, onReceiveAccountID);
 			Network.hookPacket(PACKET.ZC.ACCEPT_ENTER, onConnectionAccepted);
 			Network.hookPacket(PACKET.ZC.ACCEPT_ENTER2, onConnectionAccepted);
 			Network.hookPacket(PACKET.ZC.ACCEPT_ENTER3, onConnectionAccepted);
 			Network.hookPacket(PACKET.ZC.NPCACK_MAPMOVE, onMapChange);
+			Network.hookPacket(PACKET.ZC.NPCACK_ENABLE, onNpcAckEnable);
 			Network.hookPacket(PACKET.ZC.NPCACK_SERVERMOVE, onServerChange);
 			Network.hookPacket(PACKET.ZC.NPCACK_SERVERMOVE2, onServerChange);
 			Network.hookPacket(PACKET.ZC.ACCEPT_QUIT, onExitSuccess);
@@ -458,12 +470,26 @@ class MapEngine {
  */
 function onPong(pkt) {
 	const SP = Session.ping;
+	const now = Date.now();
 
 	SP.returned = true;
-	SP.pongTime = 0;
-	SP.value = SP.pongTime - SP.pingTime;
+	SP.pongTime = now;
+	SP.value = SP.syncRequestTick ? Math.max(0, now - SP.syncRequestTick) : 0;
 
-	Session.serverTick = pkt.time + SP.value / 2; // Adjust with half ping
+	if (Session.serverTimeSyncCount === 0) {
+		Session.setServerTime(pkt.time, now);
+	} else {
+		Session.syncServerTime(pkt.time, now);
+	}
+	Session.serverTimeSyncCount++;
+	Session.addPingSample(SP.value);
+}
+
+/**
+ * Re-enable player movement after warp/NPC lock (ID_ZC_NPCACK_ENABLE = 0x93)
+ */
+function onNpcAckEnable() {
+	MovementController.setNoMove(false);
 }
 
 /**
@@ -554,6 +580,9 @@ function onReceiveAccountID(pkt) {
  */
 function onConnectionAccepted(pkt) {
 	Session.Entity.onWalkEnd = onWalkEnd;
+	Session.Entity.onPreengageMove = (x, y) => MovementController.requestMovePrimitive(x, y);
+	Session.Entity.standTick = Date.now() - 1200;
+	MovementController.setNoMove(false);
 
 	if ('sex' in pkt && pkt.sex < 2) {
 		Session.Entity.sex = pkt.sex;
@@ -634,16 +663,22 @@ function onMapChange(pkt) {
 			// map server and is never mutated by entity cleanup.
 			GID: Session.AID
 		});
+		Session.Entity.standTick = Date.now() - 1200;
+		Session.Entity.onPreengageMove = (x, y) => MovementController.requestMovePrimitive(x, y);
+		MovementController.setNoMove(false);
 		EntityManager.add(Session.Entity);
 		if (Session.Entity.effectState & StatusConst.EffectState.FALCON) {
 			if (!Session.Entity.falcon) {
 				Session.Entity.falcon = new Entity();
 			}
 
+			const angle = (6 - Session.Entity.direction) * (Math.PI / 4);
+			const behindX = Session.Entity.position[0] - Math.cos(angle);
+			const behindY = Session.Entity.position[1] - Math.sin(angle);
 			Session.Entity.falcon.set({
 				objecttype: Session.Entity.falcon.constructor.TYPE_FALCON,
 				GID: Session.Entity.GID + '_FALCON',
-				PosDir: [Session.Entity.position[0], Session.Entity.position[1], 0],
+				PosDir: [behindX, behindY, 0],
 				job: Session.Entity._job + '_FALCON',
 				speed: Math.max(Session.Entity.walk.speed - 50, 1),
 				name: '',
@@ -658,10 +693,13 @@ function onMapChange(pkt) {
 				Session.Entity.wug = new Entity();
 			}
 
+			const angle = (6 - Session.Entity.direction) * (Math.PI / 4);
+			const behindX = Session.Entity.position[0] - Math.cos(angle);
+			const behindY = Session.Entity.position[1] - Math.sin(angle);
 			Session.Entity.wug.set({
 				objecttype: Session.Entity.wug.constructor.TYPE_WUG,
 				GID: Session.Entity.GID + '_WUG',
-				PosDir: [Session.Entity.position[0], Session.Entity.position[1], 0],
+				PosDir: [behindX, behindY, 0],
 				job: Session.Entity._job + '_WUG',
 				speed: Math.max(Session.Entity.walk.speed - 50, 1),
 				name: '',
@@ -783,6 +821,10 @@ function onMapChange(pkt) {
  * @param {object} pkt - PACKET.ZC.NPCACK_SERVERMOVE
  */
 function onServerChange(pkt) {
+	MovementController.setNoMove(true);
+	if (Session.Entity) {
+		Session.Entity.setState(Session.Entity.ACTION.IDLE, true);
+	}
 	Network.expectClose();
 	MapEngine.init(pkt.addr.ip, pkt.addr.port, pkt.mapName);
 }
@@ -1061,33 +1103,38 @@ function onRemoveOption() {
 let _walkTimer = null;
 
 /**
- * @type {number} Last delay to walk
+ * @type {number} Last ground click tick (matches CGameMode::leftBtnClickTick)
  */
 let _walkLastTick = 0;
 
 /**
- * Ask to move
+ * Ask to move (initial left-button press on map ground)
  */
 function onRequestWalk() {
 	Events.clearTimeout(_walkTimer);
+	MovementController.checkNoMoveTimeout();
 
-	// If siting, update direction
-	if (Session.Entity.action === Session.Entity.ACTION.SIT || KEYS.SHIFT) {
-		Session.Entity.lookTo(Mouse.world.x, Mouse.world.y);
-
-		let pkt;
-		if (PACKETVER.value >= 20180307) {
-			pkt = new PACKET.CZ.CHANGE_DIRECTION2();
-		} else {
-			pkt = new PACKET.CZ.CHANGE_DIRECTION();
-		}
-		pkt.headDir = Session.Entity.headDir;
-		pkt.dir = Session.Entity.direction;
-		Network.sendPacket(pkt);
+	if (Session.noMove) {
 		return;
 	}
 
-	walkIntervalProcess();
+	// If sitting, in a chat room, or holding Shift: update direction only (matches GameMode.cpp:9603-9606)
+	if (Session.Entity.action === Session.Entity.ACTION.SIT || ChatRoom.isOpen || KEYS.SHIFT) {
+		if (Session.Entity.lookTo(Mouse.world.x, Mouse.world.y)) {
+			let pkt;
+			if (PACKETVER.value >= 20180307) {
+				pkt = new PACKET.CZ.CHANGE_DIRECTION2();
+			} else {
+				pkt = new PACKET.CZ.CHANGE_DIRECTION();
+			}
+			pkt.headDir = Session.Entity.headDir;
+			pkt.dir = Session.Entity.direction;
+			Network.sendPacket(pkt);
+		}
+		return;
+	}
+
+	walkIntervalProcess(true);
 }
 
 /**
@@ -1098,103 +1145,36 @@ function onRequestStopWalk() {
 }
 
 /**
- * Moving function
+ * Moving function (matches CGameMode::ProcessGroundClick + 600ms hold repeat)
+ *
+ * @param {boolean} [isInitialClick=false]
  */
-function walkIntervalProcess() {
-	// setTimeout isn't accurate, so reduce the value
-	// to avoid possible errors.
-	if (_walkLastTick + 200 > Renderer.tick) {
+function walkIntervalProcess(isInitialClick = false) {
+	const now = Date.now();
+	if (Session.noMove) {
+		return;
+	}
+
+	// Official desktop client repeats held left-button walk every 600ms (GameMode.cpp:9586)
+	if (!isInitialClick && now <= _walkLastTick + MovementController.HOLD_MOVE_INTERVAL_MS) {
+		return;
+	}
+
+	if (Session.Entity.action === Session.Entity.ACTION.SIT || ChatRoom.isOpen || KEYS.SHIFT) {
 		return;
 	}
 
 	const isWalkable = Mouse.world.x > -1 && Mouse.world.y > -1;
-	const isCurrentPos =
-		Math.round(Session.Entity.position[0]) === Mouse.world.x &&
-		Math.round(Session.Entity.position[1]) === Mouse.world.y;
-
-	if (isWalkable && !isCurrentPos) {
-		let pkt;
-		if (PACKETVER.value >= 20180307) {
-			pkt = new PACKET.CZ.REQUEST_MOVE2();
-		} else {
-			pkt = new PACKET.CZ.REQUEST_MOVE();
+	if (isWalkable) {
+		const dest = [0, 0];
+		if (MovementController.resolveGroundClickCell(Session.Entity, Mouse.world.x, Mouse.world.y, dest)) {
+			MovementController.requestMove(dest[0], dest[1], now);
 		}
-		if (!checkFreeCell(Mouse.world.x, Mouse.world.y, 9, pkt.dest)) {
-			pkt.dest[0] = Mouse.world.x;
-			pkt.dest[1] = Mouse.world.y;
-		}
-
-		Network.sendPacket(pkt);
 	}
 
+	_walkLastTick = now;
 	Events.clearTimeout(_walkTimer);
-	_walkTimer = Events.setTimeout(walkIntervalProcess, 500);
-	_walkLastTick = +Renderer.tick;
-}
-
-/**
- * Search free cells around a position
- *
- * @param {number} x
- * @param {number} y
- * @param {number} range
- * @param {array} out
- */
-function checkFreeCell(x, y, range, out) {
-	let _x, _y, r;
-	const d_x = Session.Entity.position[0] < x ? -1 : 1;
-	const d_y = Session.Entity.position[1] < y ? -1 : 1;
-
-	// Search possible positions
-	for (r = 0; r <= range; ++r) {
-		for (_x = -r; _x <= r; ++_x) {
-			for (_y = -r; _y <= r; ++_y) {
-				if (isFreeCell(x + _x * d_x, y + _y * d_y)) {
-					out[0] = x + _x * d_x;
-					out[1] = y + _y * d_y;
-					return true;
-				}
-			}
-		}
-	}
-
-	return false;
-}
-
-/**
- * Does a cell is free (walkable, and no entity on)
- *
- * @param {number} x
- * @param {number} y
- * @param {returns} is free
- */
-function isFreeCell(x, y) {
-	if (!(Altitude.getCellType(x, y) & Altitude.TYPE.WALKABLE)) {
-		return false;
-	}
-
-	let free = true;
-
-	EntityManager.forEach(function (entity) {
-		if (
-			entity !== Session.Entity &&
-			entity.objecttype !== entity.constructor.TYPE_EFFECT &&
-			entity.objecttype !== entity.constructor.TYPE_UNIT &&
-			entity.objecttype !== entity.constructor.TYPE_TRAP &&
-			entity.objecttype !== entity.constructor.TYPE_CART &&
-			entity.objecttype !== entity.constructor.TYPE_FALCON &&
-			entity.objecttype !== entity.constructor.TYPE_WUG &&
-			Math.round(entity.position[0]) === x &&
-			Math.round(entity.position[1]) === y
-		) {
-			free = false;
-			return false;
-		}
-
-		return true;
-	});
-
-	return free;
+	_walkTimer = Events.setTimeout(() => walkIntervalProcess(false), MovementController.HOLD_MOVE_INTERVAL_MS);
 }
 
 /**

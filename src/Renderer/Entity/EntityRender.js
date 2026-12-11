@@ -47,6 +47,10 @@ import EntityComposer from './EntityComposer.js';
 // stepSize ≈ 4.6 maps cell-units to the official internal move units.
 const WALK_STEP_SIZE = 4.6;
 const WALK_DIST_TO_MOTION = WALK_STEP_SIZE * 0.37 * 4 * 25; // ≈ 170.2
+// Desktop MET_CART uses 0.23f stride factor (MsgEffect.cpp:1519)
+const CART_DIST_TO_MOTION = WALK_STEP_SIZE * 0.23 * 4 * 25; // ≈ 105.8
+// Desktop CMsgEffect runs on 16ms ticks (InitTimer(60) -> 1000/60 = 16ms) while Action.js scales ACT speed by 25ms
+const MSGEFFECT_DELAY_SCALE = 16 / 25;
 
 // ---------------------------------------------------------------------------
 // Trail snapshot buffer pool
@@ -116,9 +120,14 @@ function render(modelView, projection) {
 	// Process action
 	this.animations.process();
 
+	// Process queued damage impacts before movement/state step (matches CPlayer::OnProcess order)
+	if (typeof this.processDamageMessages === 'function') {
+		this.processDamageMessages();
+	}
+
 	// Always process walk. It will decide it for itself if it is walking or not and handles it accordingly.
 	this.walkProcess();
-	this.entitiesWalkProcess(); // falcon/wug
+	this.entitiesWalkProcess(); // falcon/wug/cart
 
 	this.boundingRect.x1 = Infinity;
 	this.boundingRect.y1 = -Infinity;
@@ -802,7 +811,8 @@ const renderElement = (function renderElementClosure() {
 			]; // Avoid overflow on action (ex: if there is just one action)
 
 		// Find animation
-		const animation_id = calcAnimation(entity, action, type, Date.now() - entity.animation.tick);
+		const baseDelay = act.actions[0] ? act.actions[0].delay : 0;
+		const animation_id = calcAnimation(entity, action, type, Date.now() - entity.animation.tick, baseDelay);
 		const animation = action.animations[animation_id];
 		const layers = animation.layers;
 
@@ -890,8 +900,19 @@ const renderElement = (function renderElementClosure() {
  * @param {object} act
  * @returns {number} delay
  */
-function getAnimationDelay(type, entity, act) {
-	if (type === 'body' && entity.action === entity.ACTION.WALK) {
+function getAnimationDelay(type, entity, act, baseDelay) {
+	// Desktop MET_WARG / MET_BABY_WARG (MsgEffect.cpp:295, 1818):
+	// Uses actRes->Speed(0) directly on 16ms CMsgEffect ticks for all actions (IDLE, WALK, ATTACK, HURT, DIE).
+	if (entity.objecttype === entity.constructor.TYPE_WUG) {
+		const rawDelay = baseDelay || (act && act.delay) || 100;
+		return Math.max(rawDelay * MSGEFFECT_DELAY_SCALE, 16);
+	}
+
+	if (
+		type === 'body' &&
+		entity.action === entity.ACTION.WALK &&
+		entity.objecttype !== entity.constructor.TYPE_FALCON
+	) {
 		return (act.delay / 150) * entity.walk.speed;
 	}
 
@@ -919,7 +940,7 @@ function getAnimationDelay(type, entity, act) {
 /**
  * Calculate animations
  */
-function calcAnimation(entity, act, type, tick) {
+function calcAnimation(entity, act, type, tick, baseDelay) {
 	// Fix for shadow
 	if (type === 'shadow') {
 		return 0;
@@ -933,7 +954,7 @@ function calcAnimation(entity, act, type, tick) {
 	const animSize = animCount;
 	const animLastIndex = animSize - 1;
 	const isIdle = action === ACTION.IDLE || action === ACTION.SIT;
-	let delay = getAnimationDelay(type, entity, act);
+	let delay = getAnimationDelay(type, entity, act, baseDelay);
 	let headDir = 0;
 	let anim = 0;
 
@@ -969,8 +990,12 @@ function calcAnimation(entity, act, type, tick) {
 		headDir = entity.headDir <= animLastIndex ? entity.headDir : animLastIndex;
 	}
 
-	// Don't play, so stop at the current frame.
-	if (animation.play === false) {
+	// Don't play (or motion frozen by FASTMOVE / STOPMOVE / status), so stop at the current frame.
+	if (animation.play === false || entity.isMotionFreezed) {
+		if (entity.objecttype === entity.constructor.TYPE_FALCON && animation.frame >= animSize) {
+			// Matches CActRes::Frame (ActionResource.cpp:310-315): out-of-range curMotion (e.g. glide frame 8) falls back to frame 0
+			return 0;
+		}
 		anim += animCount * headDir; // get rid of doridori
 		anim += animation.frame; // set frame
 		anim %= animSize; // avoid overflow
@@ -981,9 +1006,15 @@ function calcAnimation(entity, act, type, tick) {
 	// Distance-driven walk animation to keep motion synced to ground distance.
 	// Adapted from official client: floor(dist * stepSize * 0.37 * 4 / (delay/24)) % motionCount
 	// In roBrowser, `entity.walk.dist` is in map cells and WALK_DIST_TO_MOTION encodes
-	// stepSize * 0.37 * 4 * 24, so we divide by act.delay (ms).
-	// Apply to all sprite parts so hats/weapons stay in phase with the body.
-	if (action === ACTION.WALK && entity.walk && entity.objecttype !== entity.constructor.TYPE_FALCON) {
+	// stepSize * 0.37 * 4 * 25, so we divide by act.delay (ms).
+	// Desktop MET_BIRD (TYPE_FALCON) and MET_WARG (TYPE_WUG) animate by tick/speed instead of distance;
+	// MET_CART (TYPE_CART) uses 0.23 stride factor (MsgEffect.cpp:1519).
+	if (
+		action === ACTION.WALK &&
+		entity.walk &&
+		entity.objecttype !== entity.constructor.TYPE_FALCON &&
+		entity.objecttype !== entity.constructor.TYPE_WUG
+	) {
 		let motionCount = animCount || 1;
 		if (animation.length) {
 			motionCount = animation.length;
@@ -993,6 +1024,8 @@ function calcAnimation(entity, act, type, tick) {
 		// motionSpeed is the per-action delay from the .act file.
 		// Cache a shared walk phase per render tick so all parts stay in step.
 		const motionSpeed = Math.max(act.delay || 1, 1);
+		const distFactor =
+			entity.objecttype === entity.constructor.TYPE_CART ? CART_DIST_TO_MOTION : WALK_DIST_TO_MOTION;
 		let phase;
 		const nowTick = Date.now();
 		const havePhaseThisTick =
@@ -1001,7 +1034,7 @@ function calcAnimation(entity, act, type, tick) {
 
 		// Body is authoritative for motionSpeed; recompute when we render it.
 		if (!havePhaseThisTick || isBodyPart) {
-			phase = (entity.walk.dist * WALK_DIST_TO_MOTION) / motionSpeed;
+			phase = (entity.walk.dist * distFactor) / motionSpeed;
 			entity.walk._motionPhase = phase;
 			entity.walk._motionPhaseTick = nowTick;
 		} else {

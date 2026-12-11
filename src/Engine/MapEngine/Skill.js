@@ -27,6 +27,7 @@ import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import SkillTargetSelection from 'UI/Components/SkillTargetSelection/SkillTargetSelection.js';
 import Guild from 'UI/Components/Guild/Guild.js';
 import SkillListMH from 'UI/Components/SkillListMH/SkillListMH.js';
+import MovementController from 'Engine/MapEngine/MovementController.js';
 import ItemSelection from 'UI/Components/ItemSelection/ItemSelection.js';
 import MakeArrowSelection from 'UI/Components/MakeArrowSelection/MakeArrowSelection.js';
 import RefineWeaponSelection from 'UI/Components/RefineWeaponSelection/RefineWeaponSelection.js';
@@ -141,9 +142,22 @@ function onSkillToGround(pkt) {
 
 	EffectManager.spamSkill(pkt.SKID, pkt.AID, position, null, pkt.AID, pkt.level);
 
+	// Matches RenderObject.cpp:1060: caster faces ground skill target cell
+	const caster = EntityManager.get(pkt.AID);
+	if (caster) {
+		caster.faceTo(pkt.xPos, pkt.yPos);
+	}
+
 	// Ground Truth / Canonical C++ (GameActorMsgHandler.cpp line 1069):
 	// Relocation skills on ground: SKID_MO_BODYRELOCATION, SKID_NJ_SHADOWJUMP, SKID_RL_FALLEN_ANGEL, SKID_SU_LOPE
 	switch (pkt.SKID) {
+		case SkillId.HT_DETECTING: {
+			const entity = EntityManager.get(pkt.AID);
+			if (entity && entity.falcon) {
+				entity.falcon.triggerCompanionAttack(pkt.xPos, pkt.yPos, position[2]);
+			}
+			break;
+		}
 		case SkillId.MO_BODYRELOCATION: {
 			const entity = EntityManager.get(pkt.AID);
 			if (entity && entity.fastMoveTo(pkt.xPos, pkt.yPos, 15, null, false)) {
@@ -757,19 +771,18 @@ function onUseSkill(id, level, targetID) {
 	if (isHomun) {
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.homunId;
+		pkt.dest[0] = out[(count - 1) * 2 + 0];
+		pkt.dest[1] = out[(count - 1) * 2 + 1];
+		Network.sendPacket(pkt);
 	} else if (isMerc) {
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.mercId;
+		pkt.dest[0] = out[(count - 1) * 2 + 0];
+		pkt.dest[1] = out[(count - 1) * 2 + 1];
+		Network.sendPacket(pkt);
 	} else {
-		if (PACKETVER.value >= 20180307) {
-			pkt = new PACKET.CZ.REQUEST_MOVE2();
-		} else {
-			pkt = new PACKET.CZ.REQUEST_MOVE();
-		}
+		MovementController.requestMovePrimitive(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1]);
 	}
-	pkt.dest[0] = out[(count - 1) * 2 + 0];
-	pkt.dest[1] = out[(count - 1) * 2 + 1];
-	Network.sendPacket(pkt);
 }
 Guild.onUseSkill =
 	SkillListMH.homunculus.onUseSkill =
@@ -858,19 +871,18 @@ SkillTargetSelection.onUseSkillToPos = function onUseSkillToPos(id, level, x, y)
 	if (isHomun) {
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.homunId;
+		pkt.dest[0] = out[(count - 1) * 2 + 0];
+		pkt.dest[1] = out[(count - 1) * 2 + 1];
+		Network.sendPacket(pkt);
 	} else if (isMerc) {
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.mercId;
+		pkt.dest[0] = out[(count - 1) * 2 + 0];
+		pkt.dest[1] = out[(count - 1) * 2 + 1];
+		Network.sendPacket(pkt);
 	} else {
-		if (PACKETVER.value >= 20180307) {
-			pkt = new PACKET.CZ.REQUEST_MOVE2();
-		} else {
-			pkt = new PACKET.CZ.REQUEST_MOVE();
-		}
+		MovementController.requestMovePrimitive(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1]);
 	}
-	pkt.dest[0] = out[(count - 1) * 2 + 0];
-	pkt.dest[1] = out[(count - 1) * 2 + 1];
-	Network.sendPacket(pkt);
 };
 
 function onSpiritSphere(pkt) {

@@ -1,7 +1,14 @@
 /**
  * Renderer/EntityWalk.js
  *
- * Manage entity walking action
+ * Manage entity walking, movement route interpolation, stop/fast-move,
+ * damage knockback interpolation, and companion (cart/falcon/owl/wug) follow physics.
+ *
+ * Matches official desktop client movement mechanics:
+ * - CPathFinder::BuildMovementRoute / CGameActor::FindRoute (subcell start + 10/13 expired retry)
+ * - MovementRouteInterpolation::NextPoint + CGameActor::ProcessState dtNow/dtNext steering
+ * - AM_STOPMOVE / AM_FASTMOVE / AM_PREMOVE / ST_DAMAGE knockback interpolation
+ * - CMsgEffect::FollowOwner / OnProcess / AM_REQ_ATTACK for MET_CART, MET_BIRD, MET_WARG
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  *
@@ -13,142 +20,179 @@ import Altitude from 'Renderer/Map/Altitude.js';
 import Session from 'Engine/SessionStorage.js';
 import StatusState from 'DB/Status/StatusState.js';
 
-/**
- * Direction look up table
- */
-const DIRECTION = [
-	[1, 2, 3],
-	[0, 0, 4],
-	[7, 6, 5]
-];
-
-// Server C++ uses a fixed 1.414 approximation for diagonals in path duration
+// Server & desktop C++ use a fixed 1.414 factor for diagonal steps
 const DIAGONAL_FACTOR = 1.414;
 
-const RIDING_MASK =
-	StatusState.EffectState.RIDING |
-	StatusState.EffectState.DRAGON1 |
-	StatusState.EffectState.DRAGON2 |
-	StatusState.EffectState.DRAGON3 |
-	StatusState.EffectState.DRAGON4 |
-	StatusState.EffectState.DRAGON5 |
-	StatusState.EffectState.WUGRIDER |
-	StatusState.EffectState.MADOGEAR;
+// Desktop C++ InitTimer(60) -> frameFreq = 1000 / 60 = 16 ms (Timer.cpp:32)
+const DESKTOP_EFFECT_TICK_MS = 16;
+// Desktop MET_BIRD explicitly calls SetAnimationSpeed(6.0f) (Player.cpp:5254, MsgEffect.cpp:547)
+const BIRD_ANIM_SPEED_MS = 6 * DESKTOP_EFFECT_TICK_MS;
+// Fallback tick cap for Warg attack if off-screen or ACT not yet loaded
+const WARG_ATTACK_FALLBACK_TICKS = 120;
 
-// Facing behavior (official-like):
-// - First segment: continuous heading toward next tile center.
-// - Later segments: snap to 8-way direction per segment offset.
+// Reusable scratch objects (zero per-frame allocations)
+const _subcellScratch = { col: 0, row: 0, subX: 8, subY: 8 };
+const _nextPointScratch = { index: -1, nextTick: 0, x: 0, y: 0 };
 
 /**
- * Estimate total walk duration for a path, in ms.
- * `total` is the number of coordinate entries in `path` (walk.total).
+ * Convert world cell-center float coordinate (where integer `c` is the center of cell `c`)
+ * into `(col, row, subX, subY)` with `subX, subY` in `[0..15]` (8 = cell center).
+ * Matches CGameMode::WorldSubcell.
+ *
+ * @param {number} x
+ * @param {number} y
+ * @param {object} [out]
+ * @returns {{col: number, row: number, subX: number, subY: number}}
  */
-function estimatePathDuration(path, total, baseSpeed, startPos) {
-	if (!total || total < 4 || !baseSpeed) {
-		return baseSpeed || 0;
-	}
-
-	let duration = 0;
-
-	// First Segment: Exact float distance
-	// path[0/1] is the integer start cell, but startPos is the entity's actual float position.
-	// path[2/3] is the first target cell.
-	const sx = startPos ? startPos[0] : path[0];
-	const sy = startPos ? startPos[1] : path[1];
-	const ex = path[2];
-	const ey = path[3];
-
-	const dx = ex - sx;
-	const dy = ey - sy;
-	const distFirst = Math.sqrt(dx * dx + dy * dy);
-
-	duration += distFirst * baseSpeed;
-
-	// Remaining Segments: Grid logic
-	// Starts from index 2 (node 1 to node 2)
-	for (let i = 2; i < total - 2; i += 2) {
-		const segDx = path[i + 2] - path[i];
-		const segDy = path[i + 3] - path[i + 1];
-
-		if (segDx && segDy) {
-			// Diagonal
-			duration += baseSpeed * DIAGONAL_FACTOR;
-		} else {
-			// Straight
-			duration += baseSpeed;
-		}
-	}
-
-	return duration;
+export function worldToSubcell(x, y, out = _subcellScratch) {
+	const gx = x + 0.5;
+	const gy = y + 0.5;
+	const col = Math.floor(gx);
+	const row = Math.floor(gy);
+	const subX = Math.max(0, Math.min(15, Math.floor((gx - col) * 16)));
+	const subY = Math.max(0, Math.min(15, Math.floor((gy - row) * 16)));
+	out.col = col;
+	out.row = row;
+	out.subX = subX;
+	out.subY = subY;
+	return out;
 }
 
 /**
- * Convert a server moveStartTime to a client tick so we can fast-forward
- * the walk based on latency.
+ * Convert a server `(cell, subcell)` pair (`subcell` in `0..15`, `8` = cell center)
+ * into roBrowser float cell coordinates.
+ *
+ * @param {number} cell
+ * @param {number} [sub=8]
+ * @returns {number}
  */
-function computeWalkStartTick(nowTick, moveStartTime, pathDuration, maxClamp) {
-	if (!moveStartTime || !Session || !Session.serverTick) {
-		return nowTick;
+export function subcellToCoord(cell, sub = 8) {
+	return cell + ((typeof sub === 'number' ? sub : 8) - 8) * 0.0625;
+}
+
+/**
+ * Build per-waypoint arrival timestamps on `walk.ticks`
+ * (matches CPathFinder::BuildMovementRoute in MovementRoute.cpp).
+ *
+ * @param {WalkStructure} walk
+ * @param {number} count Number of waypoints (path pairs)
+ * @param {number} routeStartTick Server timestamp in ms
+ * @param {number} startX Fractional start X
+ * @param {number} startY Fractional start Y
+ * @param {number} speed Step duration in ms per straight cell
+ */
+export function buildMovementRoute(walk, count, routeStartTick, startX, startY, speed) {
+	walk.startX = startX;
+	walk.startY = startY;
+	walk.count = count;
+	walk.total = count * 2;
+	walk.index = 2;
+
+	if (count <= 0) {
+		return;
 	}
 
-	let elapsed = Session.serverTick - moveStartTime;
-	if (!isFinite(elapsed) || elapsed <= 0) {
-		return nowTick;
-	}
+	const start = routeStartTick >>> 0;
+	walk.ticks[0] = start;
 
-	if (pathDuration && pathDuration > 0) {
-		// If the delta is wildly larger than the path duration, serverTick is probably not aligned.
-		if (elapsed > pathDuration * 4) {
-			return nowTick;
+	if (count > 1) {
+		const path = walk.path;
+		const dx0 = path[2] - startX;
+		const dy0 = path[3] - startY;
+		const initDuration = Math.floor(Math.hypot(dx0, dy0) * speed);
+		walk.ticks[1] = (start + initDuration) >>> 0;
+
+		const diagDuration = Math.floor(speed * DIAGONAL_FACTOR);
+		for (let i = 1; i < count - 1; ++i) {
+			const isDiag = path[(i + 1) * 2] !== path[i * 2] && path[(i + 1) * 2 + 1] !== path[i * 2 + 1];
+			walk.ticks[i + 1] = (walk.ticks[i] + (isDiag ? diagDuration : speed)) >>> 0;
 		}
-		elapsed = Math.min(elapsed, typeof maxClamp === 'number' ? maxClamp : pathDuration);
-	} else {
-		elapsed = Math.min(elapsed, typeof maxClamp === 'number' ? maxClamp : 1000);
+	}
+}
+
+/**
+ * Find the active target waypoint for `serverTime`
+ * (matches MovementRouteInterpolation::NextPoint in MovementRoute.cpp).
+ *
+ * @param {WalkStructure} walk
+ * @param {number} serverTime
+ * @param {object} [out]
+ * @returns {{index: number, nextTick: number, x: number, y: number}}
+ */
+export function nextPoint(walk, serverTime, out = _nextPointScratch) {
+	const count = walk.count;
+	if (count < 2 || walk.ticks[0] === 0) {
+		out.index = -1;
+		out.nextTick = 0;
+		out.x = 0;
+		out.y = 0;
+		return out;
 	}
 
-	return nowTick - elapsed;
+	const path = walk.path;
+	const ticks = walk.ticks;
+
+	// Route hasn't started yet
+	if (((ticks[0] - serverTime) | 0) > 0) {
+		out.index = 0;
+		out.nextTick = ticks[1];
+		out.x = path[2];
+		out.y = path[3];
+		return out;
+	}
+
+	const last = count - 1;
+	for (let i = 0; i < last; ++i) {
+		if (((serverTime - ticks[i]) | 0) >= 0 && ((ticks[i + 1] - serverTime) | 0) > 0) {
+			out.index = i;
+			out.nextTick = ticks[i + 1];
+			out.x = path[(i + 1) * 2];
+			out.y = path[(i + 1) * 2 + 1];
+			return out;
+		}
+	}
+
+	out.index = -1;
+	out.nextTick = ticks[last];
+	out.x = path[last * 2];
+	out.y = path[last * 2 + 1];
+	return out;
 }
 
 /**
  * WalkStructure — pathfinding movement controller for entity walking
  *
  * @class WalkStructure
- * @property {number} speed Movement speed in ms per cell
- * @property {number} tick Walk movement start tick
- * @property {number} prevTick Previous tick frame
- * @property {number} dist Walk distance accumulated in map cells
- * @property {Int16Array} path Array of cell coordinate pairs [x0, y0, x1, y1, ...]
- * @property {Float32Array} pos [x, y, z] target position
- * @property {Float32Array} lastPos [x, y, z] previous position
- * @property {function|null} onEnd Callback fired when entity reaches path end
- * @property {number} index Current segment index in path
- * @property {number} total Total number of coordinate values in path
  */
 function WalkStructure() {
 	this.speed = 150;
 	this.tick = 0;
 	this.prevTick = 0;
+	this.lastServerTime = 0;
 	this.dist = 0;
 	this.path = new Int16Array((PathFinding.MAX_WALKPATH + 1) * 2);
-	this.segmentDurations = new Float32Array(PathFinding.MAX_WALKPATH + 1);
+	this.ticks = new Uint32Array(PathFinding.MAX_WALKPATH + 1);
 	this.pos = new Float32Array(3);
 	this.lastPos = new Float32Array(3);
+	this.startX = 0;
+	this.startY = 0;
+	this.pathStartCell = 0;
+	this.destCellX = -1;
+	this.destCellY = -1;
 	this.onEnd = null;
 	this.index = 0;
 	this.total = 0;
+	this.count = 0;
 }
 
 /**
  * Convert dx/dy offset to a floating-point direction in [0..8).
- * 0 = south, 2 = west, 4 = north, 6 = east (matching DIRECTION table).
+ * 0 = south, 2 = west, 4 = north, 6 = east.
  */
 function offsetToFloatDir(dx, dy) {
 	if (dx === 0 && dy === 0) {
 		return 0;
 	}
-	// atan2: 0=+X (east), PI/2=+Y (north), PI=-X (west), -PI/2=-Y (south)
-	// We need: 6=east, 4=north, 2=west, 0=south (RO direction indexing).
-	// Formula: dir = ((-angle)/(PI/4) + 6) mod 8
 	const angle = Math.atan2(dy, dx);
 	let dir = (-angle / (Math.PI / 4) + 6) % 8;
 	if (dir < 0) {
@@ -165,720 +209,553 @@ function quantizeDir(floatDir) {
 }
 
 /**
- * Want to move non walkable cell
- *
- * @param {number} from_x
- * @param {number} from_y
- * @param {number} to_x
- * @param {number} to_y
- * @param {number} range optional
- * @param {bool} isOverShoot use for falcon
- * @param {bool} isAttacking falcon = set walk / wug = set attack
+ * Register this actor's current cell in the stationary actor registry
+ * (matches CGameActor::RegisterPos).
  */
-function walkToNonWalkableGround(
-	from_x,
-	from_y,
-	to_x,
-	to_y,
-	range,
-	isOverShoot = false,
-	isAttacking = false,
-	moveStartTime
-) {
-	const hadRoute = this.walk && this.walk.total > 0;
-
-	this.resetRoute(hadRoute);
-
-	this.isAttacking = isAttacking;
-
-	// calculate overshoot (only falcon)
-	if (this.objecttype === this.constructor.TYPE_FALCON && isOverShoot) {
-		const OverShootPosition = calculateOverShot(from_x, from_y, to_x, to_y);
-		to_x = OverShootPosition[0];
-		to_y = OverShootPosition[1];
-	}
-
-	// Same position and not attacking
-	if (from_x === to_x && from_y === to_y && !isAttacking) {
+function registerPos() {
+	const Manager = this.constructor && this.constructor.Manager;
+	if (!Manager || typeof Manager.registerPos !== 'function') {
 		return;
 	}
-
-	// Different position
-	if (from_x !== to_x || from_y !== to_y) {
-		const path = this.walk.path;
-		let total = 0;
-		const result = PathFinding.searchLongIgnoreCellType(
-			from_x | 0,
-			from_y | 0,
-			to_x | 0,
-			to_y | 0,
-			range || 0,
-			path,
-			true
-		);
-
-		if (result.success) {
-			total = result.pathLength + 1;
-		}
-
-		this.walk.index = 1 * 2; // skip first index
-		this.walk.total = total * 2;
-		if (total > 0) {
-			this.walk.pos.set(this.position);
-			const numSegments = total - 1;
-			for (let i = 0; i < numSegments; i++) {
-				const pIdx = (i + 1) * 2;
-				const segDx = path[pIdx] - (i === 0 ? this.position[0] : path[pIdx - 2]);
-				const segDy = path[pIdx + 1] - (i === 0 ? this.position[1] : path[pIdx - 1]);
-				const segDist = Math.hypot(segDx, segDy);
-				this.walk.segmentDurations[i] = segDist * this.walk.speed;
-			}
-			const nowTick = Date.now();
-			const pathDuration = estimatePathDuration(this.walk.path, this.walk.total, this.walk.speed, this.position);
-			const isPlayerLike =
-				this.objecttype === this.constructor.TYPE_PC ||
-				this.objecttype === this.constructor.TYPE_DISGUISED ||
-				this.objecttype === this.constructor.TYPE_PET ||
-				this.objecttype === this.constructor.TYPE_HOM ||
-				this.objecttype === this.constructor.TYPE_MERC;
-			// For non-player entities we only fast-forward up to one step worth of time.
-			// Their client-side path can diverge from the server due to dynamic obstacles,
-			// and over-fast-forwarding makes STOPMOVE snaps more visible.
-			const maxFastForward = isPlayerLike ? pathDuration : Math.min(pathDuration, this.walk.speed);
-			const startTick = computeWalkStartTick(nowTick, moveStartTime, pathDuration, maxFastForward);
-			this.walk.tick = this.walk.prevTick = startTick;
-
-			// Keep distance accumulation if we were already walking to avoid animation restarts.
-			if (!hadRoute) {
-				this.walk.dist = 0;
-			}
-			this.walk.lastPos.set(this.position);
-
-			// Initialize facing for the first segment (continuous heading handled in walkProcess).
-			if (this.walk.total >= 2) {
-				const firstX0 = this.walk.path[2];
-				const firstY0 = this.walk.path[3];
-				const initDir0 = offsetToFloatDir(firstX0 - this.position[0], firstY0 - this.position[1]);
-				this.direction = quantizeDir(initDir0);
-			}
-		}
+	if (
+		this.objecttype === this.constructor.TYPE_FALCON ||
+		this.objecttype === this.constructor.TYPE_WUG ||
+		this.objecttype === this.constructor.TYPE_CART ||
+		this.objecttype === this.constructor.TYPE_EFFECT
+	) {
+		return;
 	}
+	const sub = worldToSubcell(this.position[0], this.position[1]);
+	Manager.registerPos(this.GID, sub.col, sub.row);
+}
 
-	if (from_x === to_x && from_y === to_y && this.objecttype === this.constructor.TYPE_FALCON && isAttacking) {
-		this.walkToNonWalkableGround(
-			this.position[0],
-			this.position[1],
-			this._followTargetX + (Math.random() > 0.5 ? 2 : -2),
-			this._followTargetY + (Math.random() > 0.5 ? 2 : -2),
-			0,
-			false,
-			false
-		);
+/**
+ * Unregister this actor from the stationary actor registry
+ * (matches CGameActor::UnRegisterPos; no-op for local player per CPlayer::UnRegisterPos).
+ */
+function unregisterPos() {
+	if (this === Session.Entity) {
+		return;
 	}
-
-	let action = this.ACTION.WALK;
-	if (this.objecttype === this.constructor.TYPE_FALCON && !isAttacking) {
-		// falcon: action.walk = gliding
-		action = this.ACTION.IDLE;
-	}
-
-	if (this.objecttype == this.constructor.TYPE_WUG && isAttacking) {
-		if (from_x !== to_x || from_y !== to_y) {
-			this.setAction({
-				action: this.ACTION.WALK,
-				frame: 0,
-				repeat: false,
-				play: true,
-				next: false
-			});
-		} else {
-			this.setAction({ action: this.ACTION.ATTACK, frame: 0, repeat: true, play: true, next: false });
-		}
-		scheduleCompanionReturn(
-			this,
-			from_x !== to_x || from_y !== to_y
-				? estimatePathDuration(this.walk.path, this.walk.total, this.walk.speed, this.position) + 432
-				: 432
-		);
-	} else if (this.objecttype == this.constructor.TYPE_FALCON && isAttacking) {
-		if (from_x !== to_x || from_y !== to_y) {
-			this.setAction({ action: this.ACTION.WALK, frame: 0, repeat: true, play: true });
-		}
-		scheduleCompanionReturn(
-			this,
-			from_x !== to_x || from_y !== to_y
-				? estimatePathDuration(this.walk.path, this.walk.total, this.walk.speed, this.position) + 432
-				: 432
-		);
-	} else if (this.action !== action) {
-		this.setAction({ action: action, frame: 0, repeat: true, play: true });
+	const Manager = this.constructor && this.constructor.Manager;
+	if (Manager && typeof Manager.unregisterPos === 'function') {
+		Manager.unregisterPos(this.GID);
 	}
 }
 
 /**
- * Want to move to a cell
+ * Compute and store a movement route from `(startX, startY, subX, subY)` to `(destX, destY)`
+ * (matches CGameActor::FindRoute in ActorMovementRoute.cpp).
  *
- * @param {number} from_x
- * @param {number} from_y
- * @param {number} to_x
- * @param {number} to_y
- * @param {number} range optional
- * @param {number} [moveStartTime]
- * @param {number} [moveEndTime]
- * @param {boolean} [isFastMove=false]
- * @param {number} [fastSpeed]
+ * @param {number} startX
+ * @param {number} startY
+ * @param {number} subX
+ * @param {number} subY
+ * @param {number} destX
+ * @param {number} destY
+ * @param {number} [speed]
+ * @param {number} [routeStartTick]
+ * @param {number} [range=0]
+ * @returns {boolean}
  */
-function walkTo(from_x, from_y, to_x, to_y, range, moveStartTime, moveEndTime, isFastMove, fastSpeed) {
-	// Same position
-	if (from_x === to_x && from_y === to_y) {
-		return;
-	}
+function findRoute(startX, startY, subX, subY, destX, destY, speed, routeStartTick, range = 0) {
+	const sx = startX | 0;
+	const sy = startY | 0;
+	const dx = destX | 0;
+	const dy = destY | 0;
 
-	const curX = this.position[0];
-	const curY = this.position[1];
-	const hasCurrentPos = isFinite(curX) && isFinite(curY) && (curX !== 0 || curY !== 0);
-	const curCellX = Math.round(curX);
-	const curCellY = Math.round(curY);
-	const distFromStart = hasCurrentPos ? Math.hypot(curCellX - from_x, curCellY - from_y) : Infinity;
-
-	// If entity is completely uninitialized or too far (> 16 cells, e.g. warp/teleport), snap to server start
-	if (distFromStart > 16 || !hasCurrentPos) {
-		this.position[0] = from_x;
-		this.position[1] = from_y;
-		this.position[2] = Altitude.getCellHeight(from_x, from_y);
-	}
-
-	const hadRoute = this.walk && this.walk.total > 0;
-	const wasWalkingAction = this.action === this.ACTION.WALK;
-
-	this.resetRoute(hadRoute);
-
-	if (isFastMove) {
-		if (!this.isFastMoving) {
-			this._normalSpeed = this.walk.speed;
-		}
-		this.isFastMoving = true;
-		this._fastMoveTrail = true;
-		if (fastSpeed) {
-			this.walk.speed = fastSpeed;
-		}
-	}
-
-	const path = this.walk.path;
-	let total = 0;
-	let usedFallback = false;
-
-	// Ground Truth / Canonical C++ behavior (GameModePacket.cpp / Pc.cpp / GameActor.cpp):
-	// When moving, the official client first attempts to find the path starting from the actor's
-	// current coordinates (curCellX, curCellY) to destination (to_x, to_y).
-	if (distFromStart <= 16 && hasCurrentPos) {
-		total = PathFinding.search(curCellX, curCellY, to_x | 0, to_y | 0, range || 0, path);
-	}
-
-	// Fallback to server start point if path from current pos was not found
-	if (!total) {
-		total = PathFinding.search(from_x | 0, from_y | 0, to_x | 0, to_y | 0, range || 0, path);
-		if (total) {
-			usedFallback = true;
-		}
-	}
-
-	if (usedFallback) {
-		this.position[0] = from_x;
-		this.position[1] = from_y;
-		this.position[2] = Altitude.getCellHeight(from_x, from_y);
-	}
-
-	this.walk.index = 1 * 2; // skip first index
-	this.walk.total = total * 2;
-
-	if (total) {
-		this.walk.pos.set(this.position);
-		if (!hadRoute || usedFallback) {
-			this.walk.dist = 0;
-		}
-		this.walk.lastPos.set(this.position);
-
-		const numSegments = total - 1;
-		let clientDuration = 0;
-
-		// First segment: based on Euclidean distance from actual entity float position to first waypoint
-		// (Matching C++ CPathFinder::GetSecondNodeArrivalTime).
-		const firstDx = path[2] - this.position[0];
-		const firstDy = path[3] - this.position[1];
-		const firstDist = Math.hypot(firstDx, firstDy);
-		const firstSegDuration = firstDist * this.walk.speed;
-		this.walk.segmentDurations[0] = firstSegDuration;
-		clientDuration += firstSegDuration;
-
-		// Subsequent segments: standard grid distance (diagonal = 1.414 * speed)
-		for (let i = 1; i < numSegments; i++) {
-			const pIdx = (i + 1) * 2;
-			const segDx = path[pIdx] - path[pIdx - 2];
-			const segDy = path[pIdx + 1] - path[pIdx - 1];
-			const segDur = segDx && segDy ? this.walk.speed * DIAGONAL_FACTOR : this.walk.speed;
-			this.walk.segmentDurations[i] = segDur;
-			clientDuration += segDur;
-		}
-
-		// Estimate expected server duration
-		let serverDuration = 0;
-		if (!isFastMove) {
-			if (moveEndTime && moveStartTime && moveEndTime > moveStartTime) {
-				serverDuration = moveEndTime - moveStartTime;
-			} else {
-				const sDx = to_x - from_x;
-				const sDy = to_y - from_y;
-				const straight = Math.abs(Math.abs(sDx) - Math.abs(sDy));
-				const diag = Math.min(Math.abs(sDx), Math.abs(sDy));
-				serverDuration = straight * this.walk.speed + diag * this.walk.speed * DIAGONAL_FACTOR;
-			}
-		}
-
-		const nowTick = Date.now();
-		const isPlayerLike =
-			this.objecttype === this.constructor.TYPE_PC ||
-			this.objecttype === this.constructor.TYPE_DISGUISED ||
-			this.objecttype === this.constructor.TYPE_PET ||
-			this.objecttype === this.constructor.TYPE_HOM ||
-			this.objecttype === this.constructor.TYPE_MERC;
-		const maxFastForward = isFastMove
-			? 0
-			: isPlayerLike
-				? clientDuration
-				: Math.min(clientDuration, this.walk.speed);
-		const startTick = isFastMove
-			? nowTick
-			: computeWalkStartTick(nowTick, moveStartTime, clientDuration, maxFastForward);
-		this.walk.tick = this.walk.prevTick = startTick;
-
-		// Ground Truth / Canonical C++ FixPathTime (PathFinder.cpp line 119):
-		// Proportionally adjust segment durations so that the client arrives at destination
-		// at the exact timestamp prescribed by the server, creating smooth rubberbanding without jumping.
-		// Fast movement / Body Relocation skips FixPathTime entirely.
-		if (!isFastMove && numSegments > 0 && serverDuration > 0) {
-			let sub = serverDuration - clientDuration;
-			// Clamp sub to ±2500ms to avoid speed extremes during large desyncs
-			sub = Math.max(-2500, Math.min(2500, sub));
-			const subDiv = sub / numSegments;
-			for (let i = 0; i < numSegments; i++) {
-				this.walk.segmentDurations[i] = Math.max(10, this.walk.segmentDurations[i] + subDiv);
-			}
-		}
-
-		// Initialize facing for the first segment (continuous heading handled in walkProcess).
-		if (this.walk.total >= 2) {
-			const firstX1 = this.walk.path[2];
-			const firstY1 = this.walk.path[3];
-			const initDir1 = offsetToFloatDir(firstX1 - this.position[0], firstY1 - this.position[1]);
-			this.direction = quantizeDir(initDir1);
-		}
-		this.headDir = 0;
-
-		// Only set action if not already walking
-		if (!wasWalkingAction && !isFastMove) {
-			this.setAction({
-				action: this.ACTION.WALK,
-				frame: 0,
-				repeat: true,
-				play: true
-			});
-		}
-	}
-}
-
-/**
- * Fast move / forced relocation to a destination cell (e.g. MO_BODYRELOCATION, knockback, slide).
- * Bypasses regular rubberbanding, latency compensation, and walk animation cycles.
- * Uses direct linear interpolation between current position and destination cell (no curved walking detours).
- *
- * @param {number} to_x Destination X cell
- * @param {number} to_y Destination Y cell
- * @param {number} [speed=15] Speed in ms per cell
- * @param {function} [onEnd] Callback when relocation finishes
- * @param {boolean} [keepDirection=false] Whether to preserve current facing direction (e.g. knockback/backslide)
- * @returns {boolean} True if fast movement started, false if already at destination (no-op)
- */
-function fastMoveTo(to_x, to_y, speed = 15, onEnd, keepDirection = false) {
-	const curX = this.position[0];
-	const curY = this.position[1];
-	const hasCurrentPos = isFinite(curX) && isFinite(curY) && (curX !== 0 || curY !== 0);
-	const curCellX = hasCurrentPos ? Math.round(curX) : to_x | 0;
-	const curCellY = hasCurrentPos ? Math.round(curY) : to_y | 0;
-
-	if (curCellX === (to_x | 0) && curCellY === (to_y | 0)) {
-		this.resetRoute();
-		if (this.action !== this.ACTION.DIE && (!this.animation.play || this.action === this.ACTION.WALK)) {
-			this.setAction({
-				action: this.ACTION.IDLE,
-				frame: 0,
-				play: true,
-				repeat: true
-			});
-		}
-		if (onEnd) {
-			onEnd();
-		}
+	if (sx === dx && sy === dy) {
 		return false;
 	}
 
-	this.resetRoute();
-
-	if (!this.isFastMoving) {
-		this._normalSpeed = this.walk.speed;
-	}
-	this.isFastMoving = true;
-	this._preserveDirection = !!keepDirection;
-	this.walk.speed = speed || 15;
-
-	// If character was currently walking, transition out of WALK to avoid leg cycling
-	if (this.action === this.ACTION.WALK) {
-		this.setAction({
-			action: this.ACTION.IDLE
-		});
-	}
-
-	// Direct linear interpolation (straight line path, avoiding curved A* walking detours)
+	const moveSpeed = Math.max(1, (typeof speed === 'number' && speed > 0 ? speed : this.walk.speed) | 0);
 	const path = this.walk.path;
-	path[0] = curCellX;
-	path[1] = curCellY;
-	path[2] = to_x | 0;
-	path[3] = to_y | 0;
+	const count = PathFinding.search(sx, sy, dx, dy, range || 0, path);
+	if (!count || count <= 1) {
+		return false;
+	}
 
-	const total = 2;
-	this.walk.index = 1 * 2; // skip first index (curCellX, curCellY), target is index 2
-	this.walk.total = total * 2; // 4 coordinates
+	const sCoordX = subcellToCoord(sx, subX);
+	const sCoordY = subcellToCoord(sy, subY);
+	const nowServer = Session.getServerTime();
+	let startTick = typeof routeStartTick === 'number' && routeStartTick > 0 ? routeStartTick >>> 0 : nowServer >>> 0;
+
+	buildMovementRoute(this.walk, count, startTick, sCoordX, sCoordY, moveSpeed);
+
+	// Desktop CGameActor::FindRoute: if endTick <= now, retry from now at speed * 10 / 13
+	const endTick = this.walk.ticks[count - 1];
+	if (((endTick - nowServer) | 0) <= 0) {
+		const retrySpeed = Math.max(1, Math.floor((moveSpeed * 10) / 13));
+		startTick = nowServer >>> 0;
+		buildMovementRoute(this.walk, count, startTick, sCoordX, sCoordY, retrySpeed);
+	}
+
+	this.walk.tick = startTick;
+	this.walk.prevTick = Date.now();
+	this.walk.lastServerTime = nowServer;
+	this.walk.pathStartCell = 0;
+	this.walk.destCellX = dx;
+	this.walk.destCellY = dy;
 	this.walk.pos.set(this.position);
 	this.walk.lastPos.set(this.position);
-	this.walk.dist = 0;
-
-	const firstDx = path[2] - this.position[0];
-	const firstDy = path[3] - this.position[1];
-	this.walk.segmentDurations[0] = Math.max(1, Math.hypot(firstDx, firstDy) * this.walk.speed);
-
-	const nowTick = Date.now();
-	this.walk.tick = this.walk.prevTick = nowTick;
-
-	if (!this._preserveDirection) {
-		const initDir = offsetToFloatDir(firstDx, firstDy);
-		this.direction = quantizeDir(initDir);
-		this.headDir = 0;
-	}
-
-	if (onEnd) {
-		this.walk.onEnd = onEnd;
-	}
 
 	return true;
 }
 
 /**
- * Compute segment duration based on diagonal movement
+ * Start walking to a destination cell (AM_MOVE / AM_INITMOVEENTRY / AM_MOVEENTRY).
+ *
+ * @param {number} from_x
+ * @param {number} from_y
+ * @param {number} to_x
+ * @param {number} to_y
+ * @param {number} [range]
+ * @param {number} [moveStartTime]
+ * @param {number} [moveEndTime]
+ * @param {boolean} [isFastMove=false]
+ * @param {number} [fastSpeed]
+ * @param {number} [subX=8]
+ * @param {number} [subY=8]
+ * @param {boolean} [isMoveEntryUpdate=false] True for existing-actor AM_MOVEENTRY (does not force ST_STAND on failure)
  */
-function getSegmentDuration(dx, dy, baseSpeed) {
-	let duration = dx && dy ? baseSpeed * Math.SQRT2 : baseSpeed;
-	if (!duration || duration < 1) {
-		duration = 1;
+function walkTo(
+	from_x,
+	from_y,
+	to_x,
+	to_y,
+	range,
+	moveStartTime,
+	moveEndTime,
+	isFastMove,
+	fastSpeed,
+	subX = 8,
+	subY = 8,
+	isMoveEntryUpdate = false
+) {
+	if (isFastMove) {
+		this.stopMove(to_x, to_y, fastSpeed || 15, false);
+		return;
 	}
-	return duration;
+
+	const isLocalPlayer = this === Session.Entity;
+	if (isLocalPlayer) {
+		this.preMoveOn = false;
+	}
+
+	// If position is completely uninitialized (0,0) and we're starting a walk, seed from server start + subcell
+	const curX = this.position[0];
+	const curY = this.position[1];
+	if (!isFinite(curX) || !isFinite(curY) || (curX === 0 && curY === 0)) {
+		this.position[0] = subcellToCoord(from_x | 0, subX);
+		this.position[1] = subcellToCoord(from_y | 0, subY);
+		this.position[2] = Altitude.getCellHeight(this.position[0], this.position[1]);
+	}
+
+	const hadRoute = this.walk && this.walk.count > 1;
+	const moveSpeed = this.walk.speed || 150;
+
+	let found = this.findRoute(from_x, from_y, subX, subY, to_x, to_y, moveSpeed, moveStartTime, range || 0);
+
+	// CPlayer::SendMsg(AM_MOVE): if server start route fails, retry from player's current world subcell
+	if (!found && isLocalPlayer) {
+		const sub = worldToSubcell(this.position[0], this.position[1]);
+		found = this.findRoute(sub.col, sub.row, sub.subX, sub.subY, to_x, to_y, moveSpeed, moveStartTime, range || 0);
+	}
+
+	if (found) {
+		if (!hadRoute) {
+			this.walk.dist = 0;
+		}
+		this.isNeverAnimation = false;
+		this.isFastMoving = false;
+		this._fastMoveTrail = false;
+		this._preserveDirection = false;
+		this.setState(this.ACTION.WALK, true);
+		this.walk.pathStartCell = 0;
+
+		if (this.walk.count >= 2) {
+			const initDir = offsetToFloatDir(
+				this.walk.path[2] - this.position[0],
+				this.walk.path[3] - this.position[1]
+			);
+			this.direction = quantizeDir(initDir);
+		}
+	} else if (!isLocalPlayer && !isMoveEntryUpdate) {
+		// CGameActor::SendMsg(AM_MOVE) / AM_INITMOVEENTRY: fall back to ST_STAND
+		this.resetRoute();
+		this.setState(this.ACTION.IDLE, true);
+	}
 }
 
 /**
- * Finish walking sequence for entity
+ * Stop actor movement (matches CGameActor::SendMsg(AM_STOPMOVE) in GameObject.cpp:2350-2401).
+ * Handles both ID_ZC_STOPMOVE (isForce=false, customSpeed=0), ID_ZC_STOPMOVE_FORCE (isForce=true, customSpeed=0),
+ * and ID_ZC_FASTMOVE (isForce=false, customSpeed=15).
+ *
+ * @param {number} x Target X cell
+ * @param {number} y Target Y cell
+ * @param {number} [customSpeed=0] 0 for standard stop (2ms/cell, 55ms if Asura), >0 for fast move (e.g. 15)
+ * @param {boolean} [isForce=false] True for ID_ZC_STOPMOVE_FORCE (0x8cd): does not reset ST_DAMAGE position
+ * @returns {boolean} True if a route was created
  */
-function finishWalk(entity, pos, walk, path, total) {
-	const cellHeight =
-		entity.objecttype == entity.constructor.TYPE_FALCON
-			? Altitude.getCellHeight(path[total - 2], path[total - 1]) + 5
-			: Altitude.getCellHeight(path[total - 2], path[total - 1]);
+function stopMove(x, y, customSpeed = 0, isForce = false) {
+	const tx = x | 0;
+	const ty = y | 0;
+	const routeStartTick = Session.getServerTime();
+	const sub = worldToSubcell(this.position[0], this.position[1]);
+	const speed = customSpeed === 0 ? (this.isAsuraAttack ? 55 : 2) : customSpeed;
+	const resetPosition = !isForce;
 
-	pos[0] = path[total - 2];
-	pos[1] = path[total - 1];
-	pos[2] = cellHeight;
-	walk.lastPos.set(pos);
+	if (this === Session.Entity) {
+		this.preMoveOn = false;
+	}
 
-	if (entity.isFastMoving) {
-		entity.isFastMoving = false;
-		entity._fastMoveTrail = false;
-		entity._preserveDirection = false;
-		if (typeof entity._normalSpeed === 'number') {
-			entity.walk.speed = entity._normalSpeed;
-			delete entity._normalSpeed;
+	const found = this.findRoute(sub.col, sub.row, sub.subX, sub.subY, tx, ty, speed, routeStartTick);
+	this.walk.destCellX = tx;
+	this.walk.destCellY = ty;
+
+	if (found) {
+		// Exact desktop AM_STOPMOVE (GameObject.cpp:2370-2386)
+		this.position[0] = tx;
+		this.position[1] = ty;
+		this.position[2] = Altitude.getCellHeight(tx, ty);
+		this.unregisterPos();
+		if (resetPosition) {
+			this.damageDestX = tx;
+			this.damageDestY = ty;
+		}
+		this.setState(this.ACTION.WALK, resetPosition);
+		this.walk.pathStartCell = 0;
+		if (customSpeed === 0) {
+			this.isNeverAnimation = true;
+		} else {
+			this.isNeverAnimation = false;
+			this.isMotionFreezed = true;
+		}
+		return true;
+	}
+
+	this.resetRoute();
+	this.setState(this.ACTION.IDLE, resetPosition);
+	return false;
+}
+
+/**
+ * Fast relocation (matches CGameActor::SendMsg(AM_FASTMOVE) in GameObject.cpp:4501-4517).
+ *
+ * @param {number} x
+ * @param {number} y
+ */
+function fastMove(x, y) {
+	const isPC = this.objecttype === this.constructor.TYPE_PC;
+	if (isPC) {
+		this._fastMoveTrail = true;
+	}
+	this.isFastMoving = true;
+	this.stopMove(x, y, 15, false);
+	// Desktop AM_FASTMOVE: freeze motion on frame 7 until arrival
+	this.animation.frame = 7;
+	this.isMotionFreezed = true;
+}
+
+/**
+ * Compatibility wrapper for fast relocation callers.
+ *
+ * @param {number} to_x
+ * @param {number} to_y
+ * @param {number} [speed=15]
+ * @param {function} [onEnd]
+ * @param {boolean} [keepDirection=false]
+ * @returns {boolean}
+ */
+function fastMoveTo(to_x, to_y, speed = 15, onEnd = null, keepDirection = false) {
+	this._preserveDirection = !!keepDirection;
+	const started = this.stopMove(to_x, to_y, speed || 15, false);
+	if (started) {
+		this.isFastMoving = true;
+		if (onEnd) {
+			this.walk.onEnd = onEnd;
+		}
+	} else if (onEnd) {
+		onEnd();
+	}
+	return started;
+}
+
+/**
+ * Desktop AM_PREMOVE handler (Player.cpp:4078-4083).
+ *
+ * @param {number} x
+ * @param {number} y
+ */
+function preMove(x, y) {
+	this.preMoveOn = true;
+	this.preMoveStartTick = Date.now();
+	this.preMoveDestX = x | 0;
+	this.preMoveDestY = y | 0;
+}
+
+/**
+ * Queue a delayed hit impact (matches CGameActor::willBeAttackedList / AM_WILL_BE_ATTACKED).
+ *
+ * @param {object} msg
+ */
+function queueDamage(msg) {
+	this.damageQueue.push(msg);
+}
+
+/**
+ * Process due damage impacts on the frame loop before movement/state processing
+ * (matches CGameActor::ProcessDamageMessages + AM_ATTACKED* in GameObject.cpp:1745-2025).
+ */
+function processDamageMessages() {
+	const queue = this.damageQueue;
+	if (!queue || queue.length === 0) {
+		return;
+	}
+
+	const now = Date.now();
+	for (let i = 0; i < queue.length; ) {
+		const msg = queue[i];
+		if (now >= msg.time) {
+			queue.splice(i, 1);
+
+			if (typeof msg.onImpact === 'function') {
+				msg.onImpact();
+			}
+
+			// Update damageDestX/Y (knockback cell if provided, otherwise current position)
+			if (typeof msg.cellX === 'number' && typeof msg.cellY === 'number' && msg.cellX >= 0 && msg.cellY >= 0) {
+				this.damageDestX = msg.cellX;
+				this.damageDestY = msg.cellY;
+			} else {
+				this.damageDestX = this.position[0];
+				this.damageDestY = this.position[1];
+			}
+
+			// Enter ST_DAMAGE only when hit deals positive damage, is not endure, actor is alive,
+			// and (for players) not currently in an attack motion (GameObject.cpp:1983-2006)
+			if (msg.damage > 0 && !msg.isEndure && this.action !== this.ACTION.DIE) {
+				const isPC =
+					this.objecttype === this.constructor.TYPE_PC || this.objecttype === this.constructor.TYPE_DISGUISED;
+				const isAttacking =
+					this.action === this.ACTION.ATTACK ||
+					this.action === this.ACTION.ATTACK1 ||
+					this.action === this.ACTION.ATTACK2 ||
+					this.action === this.ACTION.ATTACK3;
+
+				if (!(isPC && isAttacking)) {
+					const opt = {};
+					if (typeof msg.attackedMT === 'number' && msg.attackedMT > 0) {
+						// Desktop motionSpeed = attackedMT / 288.0; scale hurt playback accordingly
+						opt.speed = Math.max(24, msg.attackedMT / 4);
+					}
+					this.setState(this.ACTION.HURT, true, opt);
+				}
+			}
+		} else {
+			++i;
+		}
+	}
+}
+
+/**
+ * Process walking and ST_DAMAGE interpolation each frame
+ * (matches CPlayer::OnProcess preMoveOn + CGameActor::ProcessState ST_MOVE & ST_DAMAGE).
+ */
+function walkProcess() {
+	const now = Date.now();
+	const serverTime = Session.getServerTime(now);
+	const walk = this.walk;
+	const pos = this.position;
+
+	// Desktop CPlayer::OnProcess (Player.cpp:2930-2940): AM_PREMOVE check
+	if (this === Session.Entity && this.preMoveOn) {
+		const halfPing = (Session.ping && Session.ping.averagePing ? Session.ping.averagePing : 0) >> 1;
+		if (now > halfPing + this.preMoveStartTick) {
+			this.preMoveOn = false;
+			const sub = worldToSubcell(pos[0], pos[1]);
+			if (
+				this.findRoute(
+					sub.col,
+					sub.row,
+					sub.subX,
+					sub.subY,
+					this.preMoveDestX,
+					this.preMoveDestY,
+					walk.speed,
+					serverTime
+				)
+			) {
+				this.setState(this.ACTION.WALK, true);
+				walk.pathStartCell = 0;
+			}
 		}
 	}
 
-	if (entity.objecttype == entity.constructor.TYPE_WUG && entity.isAttacking) {
-		entity.setAction({
-			action: entity.ACTION.ATTACK,
+	// Desktop CGameActor::ProcessState case ST_DAMAGE (GameActor.cpp:318-339)
+	if (this.action === this.ACTION.HURT) {
+		const remaining = this.damageStartTick - now + 200;
+		const elapsed = this.lastProcessStateTime ? Math.max(0, now - this.lastProcessStateTime) : 0;
+		if (remaining > 0 && elapsed > 0) {
+			const ratio = Math.min(elapsed / remaining, 1);
+			pos[0] += (this.damageDestX - pos[0]) * ratio;
+			pos[1] += (this.damageDestY - pos[1]) * ratio;
+			pos[2] = Altitude.getCellHeight(pos[0], pos[1]);
+		}
+		if (!this.animation.play) {
+			pos[0] = this.damageDestX;
+			pos[1] = this.damageDestY;
+			pos[2] = Altitude.getCellHeight(pos[0], pos[1]);
+			this.setState(this.ACTION.IDLE, true);
+		}
+		this.lastProcessStateTime = now;
+		walk.lastServerTime = serverTime;
+		return;
+	}
+
+	// Desktop CGameActor::ProcessState case ST_MOVE (GameActor.cpp:189-268)
+	if (this.action === this.ACTION.WALK && walk.count >= 2) {
+		const oldX = pos[0];
+		const oldY = pos[1];
+		const pt = nextPoint(walk, serverTime);
+		walk.pathStartCell = pt.index;
+
+		const lastServer = walk.lastServerTime || serverTime;
+		const dtNext = Math.max(0, (pt.nextTick - lastServer) | 0);
+		const dtNow = Math.max(0, (serverTime - lastServer) | 0);
+
+		if (dtNext > 0 && dtNow > 0) {
+			const ratio = Math.min(dtNow / dtNext, 1);
+			pos[0] = oldX + (pt.x - oldX) * ratio;
+			pos[1] = oldY + (pt.y - oldY) * ratio;
+		}
+
+		if (!this.isNeverAnimation) {
+			if (!this._preserveDirection && (pos[0] !== oldX || pos[1] !== oldY)) {
+				this.direction = quantizeDir(offsetToFloatDir(pos[0] - oldX, pos[1] - oldY));
+			}
+			const stepDist = Math.hypot(pos[0] - oldX, pos[1] - oldY);
+			walk.dist += stepDist;
+		}
+
+		walk.lastPos[0] = pos[0];
+		walk.lastPos[1] = pos[1];
+		walk.index = pt.index >= 0 ? (pt.index + 1) * 2 : walk.total;
+		walk.prevTick = now;
+
+		if (pt.index !== -1 || ((serverTime - pt.nextTick) | 0) < 0) {
+			pos[2] = Altitude.getCellHeight(pos[0], pos[1]);
+			this.lastProcessStateTime = now;
+			walk.lastServerTime = serverTime;
+			return;
+		}
+
+		// Reached final destination
+		pos[0] = pt.x;
+		pos[1] = pt.y;
+		pos[2] = Altitude.getCellHeight(pt.x, pt.y);
+		walk.lastPos.set(pos);
+
+		this.isNeverAnimation = false;
+		this.isMotionFreezed = false;
+		this.isFastMoving = false;
+		this._fastMoveTrail = false;
+		this._preserveDirection = false;
+		this.isAsuraAttack = false;
+
+		this.setState(this.ACTION.IDLE, true);
+		this.onWalkEnd();
+
+		if (walk.onEnd) {
+			const cb = walk.onEnd;
+			walk.onEnd = null;
+			cb();
+		}
+
+		this.resetRoute();
+		this.lastProcessStateTime = now;
+		walk.lastServerTime = serverTime;
+		return;
+	}
+
+	this.lastProcessStateTime = now;
+	walk.lastServerTime = serverTime;
+}
+
+/**
+ * Trigger companion attack lunge/dive (matches CMsgEffect::SendMsg(AM_REQ_ATTACK) in MsgEffect.cpp:1642-1658).
+ *
+ * @param {number} targetX Target cell X
+ * @param {number} targetY Target cell Y
+ * @param {number} [targetZ] Target world height (optional)
+ */
+function triggerCompanionAttack(targetX, targetY, targetZ) {
+	if (this.objecttype === this.constructor.TYPE_FALCON) {
+		const tz = typeof targetZ === 'number' ? targetZ : Altitude.getCellHeight(targetX, targetY);
+		this._velX = (targetX - this.position[0]) / 10.0;
+		this._velY = (targetY - this.position[1]) / 10.0;
+		this._velZ = (tz - this.position[2]) / 10.0;
+		this._activeMotion = 1;
+		this._motionInitialized = false;
+		this._attackTick = 0;
+		this._attackClimbing = false;
+	} else if (this.objecttype === this.constructor.TYPE_WUG) {
+		this._velX = (targetX - this.position[0]) / 10.0;
+		this._velY = (targetY - this.position[1]) / 10.0;
+		this._activeMotion = 1;
+		this._attackTick = 0;
+		this.setAction({
+			action: this.ACTION.ATTACK,
 			frame: 0,
 			repeat: false,
 			play: true,
-			next: {
-				delay: Date.now() + 432,
-				action: entity.ACTION.IDLE,
-				frame: 0,
-				repeat: false,
-				play: true,
-				next: false
-			}
-		});
-	} else if (entity.action !== entity.ACTION.DIE) {
-		entity.setAction({
-			action: entity.ACTION.IDLE,
-			frame: 0,
-			play: true,
-			repeat: true
+			next: false
 		});
 	}
-
-	entity.onWalkEnd();
-
-	// Temporary callback
-	if (walk.onEnd) {
-		walk.onEnd();
-		walk.onEnd = null;
-	}
-
-	entity.resetRoute();
-	entity.isAttacking = false;
 }
 
 /**
- * Process walking
+ * Update attached companion entities (Cart, Falcon/Owl/Windhawk Hawk, Wug/Baby Warg/Windhawk Wolf)
+ * using exact desktop CMsgEffect::FollowOwner & OnProcess physics (normalized to 60Hz ticks).
+ *
+ * Scale conversion: desktop cellSize = 5.0 world units = 1.0 roBrowser map cell.
  */
-function walkProcess() {
-	const pos = this.position;
-	const walk = this.walk;
-	const path = walk.path;
-	let index = walk.index;
-	const total = walk.total;
-
-	const TICK = Date.now();
-	const falconGliding = 5;
-
-	if (total == 0) {
-		return;
-	}
-
-	if (
-		total > 0 &&
-		!this.isFastMoving &&
-		this.action !== this.ACTION.WALK &&
-		this.objecttype !== this.constructor.TYPE_FALCON &&
-		this.objecttype !== this.constructor.TYPE_WUG
-	) {
-		let actionName = 'UNKNOWN';
-		for (const key in this.ACTION) {
-			if (this.ACTION[key] === this.action) {
-				actionName = key;
-				break;
-			}
-		}
-
-		console.warn('🚨 CHARACTER STUCK IN WALKING ANIMATION - SHARE DETAILS AT ROBROWSER GITHUB:', {
-			GID: this.GID,
-			nome: this.display ? this.display.name : 'N/A',
-			action: this.action,
-			actionName: actionName,
-			walkTotal: total,
-			walkIndex: index,
-			position: [Math.round(pos[0]), Math.round(pos[1])],
-			objecttype: this.objecttype,
-			timestamp: new Date().toISOString()
-		});
-
-		console.trace('Stack trace of debug:');
-	}
-
-	if (
-		this.action === this.ACTION.WALK ||
-		this.isFastMoving ||
-		this.objecttype === this.constructor.TYPE_FALCON ||
-		this.objecttype === this.constructor.TYPE_WUG
-	) {
-		if (index >= total) {
-			finishWalk(this, pos, walk, path, total);
-			return;
-		}
-
-		let startX = walk.pos[0];
-		let startY = walk.pos[1];
-		let nextX = path[index + 0];
-		let nextY = path[index + 1];
-		let dx = nextX - startX;
-		let dy = nextY - startY;
-		let segIdx = (index - 2) >> 1;
-		let speed = (walk.segmentDurations && walk.segmentDurations[segIdx]) || getSegmentDuration(dx, dy, walk.speed);
-		let segmentStart = walk.tick || TICK;
-		let segmentEnd = segmentStart + speed;
-		let traveledDist = 0;
-
-		// If we were paused by another action, keep segment timing in sync.
-		if (
-			walk.prevTick &&
-			walk.prevTick !== TICK &&
-			walk.prevTick > segmentStart &&
-			!this.isFastMoving &&
-			this.action !== this.ACTION.WALK &&
-			this.objecttype !== this.constructor.TYPE_FALCON
-		) {
-			segmentStart += TICK - walk.prevTick;
-			segmentEnd = segmentStart + speed;
-		}
-
-		// Advance across any fully elapsed segments, accumulating distance.
-		while (index < total - 2 && TICK >= segmentEnd) {
-			traveledDist += Math.sqrt(
-				(nextX - walk.lastPos[0]) * (nextX - walk.lastPos[0]) +
-					(nextY - walk.lastPos[1]) * (nextY - walk.lastPos[1])
-			);
-
-			walk.pos[0] = startX = nextX;
-			walk.pos[1] = startY = nextY;
-			walk.lastPos[0] = nextX;
-			walk.lastPos[1] = nextY;
-			index += 2;
-
-			nextX = path[index + 0];
-			nextY = path[index + 1];
-			dx = nextX - startX;
-			dy = nextY - startY;
-			segIdx = (index - 2) >> 1;
-			speed = (walk.segmentDurations && walk.segmentDurations[segIdx]) || getSegmentDuration(dx, dy, walk.speed);
-			segmentStart = segmentEnd;
-			segmentEnd = segmentStart + speed;
-		}
-
-		// Interpolate current segment
-		const duration = Math.max(segmentEnd - segmentStart, 1);
-		const t = Math.min(Math.max((TICK - segmentStart) / duration, 0), 1);
-		const newX = startX + dx * t;
-		const newY = startY + dy * t;
-
-		traveledDist += Math.sqrt(
-			(newX - walk.lastPos[0]) * (newX - walk.lastPos[0]) + (newY - walk.lastPos[1]) * (newY - walk.lastPos[1])
-		);
-		walk.lastPos[0] = newX;
-		walk.lastPos[1] = newY;
-
-		const cellHeight =
-			this.objecttype == this.constructor.TYPE_FALCON
-				? Altitude.getCellHeight(newX, newY) + falconGliding
-				: Altitude.getCellHeight(newX, newY);
-		pos[0] = newX;
-		pos[1] = newY;
-		pos[2] = cellHeight;
-
-		// Facing update:
-		// First segment uses continuous heading from current interpolated position to next tile.
-		// Later segments snap to discrete 8-way direction based on the segment offset.
-		if (!this._preserveDirection && index < total) {
-			if (index === 2) {
-				const remDx = nextX - newX;
-				const remDy = nextY - newY;
-
-				// If we're effectively at the next tile (fast-forwarded/last frame),
-				// fall back to the segment's discrete direction instead of defaulting south.
-				if (Math.abs(remDx) < 0.001 && Math.abs(remDy) < 0.001) {
-					const prevTileX0 = path[index - 2];
-					const prevTileY0 = path[index - 1];
-					const segDx0 = nextX - prevTileX0;
-					const segDy0 = nextY - prevTileY0;
-					const dirRow0 = DIRECTION[segDx0 + 1];
-					if (dirRow0 && typeof dirRow0[segDy0 + 1] !== 'undefined') {
-						this.direction = dirRow0[segDy0 + 1];
-					}
-				} else {
-					const contDir = offsetToFloatDir(remDx, remDy);
-					this.direction = quantizeDir(contDir);
-				}
-			} else {
-				const segDx = Math.round(nextX - startX);
-				const segDy = Math.round(nextY - startY);
-				const dirRow = DIRECTION[segDx + 1];
-				if (dirRow && typeof dirRow[segDy + 1] !== 'undefined') {
-					this.direction = dirRow[segDy + 1];
-				}
-			}
-		}
-
-		walk.dist += traveledDist;
-		walk.index = index;
-		walk.tick = segmentStart;
-		walk.prevTick = TICK;
-
-		const reachedEnd = index >= total - 2 && t >= 0.999 && TICK >= segmentEnd;
-
-		if (!reachedEnd) {
-			return;
-		}
-
-		// Stop walking
-		finishWalk(this, pos, walk, path, total);
-	} else {
-		if (index < total) {
-			// Walking got interrupted by getting attacked or other means
-			this.walk.tick += TICK - this.walk.prevTick; // Offset walking by the time elapsed.
-			this.walk.prevTick = TICK; // Store tick
-		}
-		return;
-	}
-}
-
-function scheduleCompanionReturn(entity, delay) {
-	if (entity._returnTimer) {
-		clearTimeout(entity._returnTimer);
-	}
-	entity._returnTimer = setTimeout(() => {
-		entity._returnTimer = null;
-		entity.setAction({ action: entity.ACTION.IDLE, frame: 0, repeat: true, play: true, next: false });
-		entity.walkToNonWalkableGround(
-			entity.position[0],
-			entity.position[1],
-			entity._followTargetX,
-			entity._followTargetY,
-			1,
-			false,
-			false
-		);
-		entity.isAttacking = false;
-	}, delay);
-}
-
-// Companions walk is passively, don't need complexity or lower walk delay
 function entitiesWalkProcess() {
-	// Use owner's actual current position
-	const ownerCellX = this.position[0];
-	const ownerCellY = this.position[1];
+	if (!this.cart && !this.falcon && !this.wug) {
+		return;
+	}
 
+	const now = Date.now();
+	const dtTick = this._companionLastTick
+		? Math.min(Math.max((now - this._companionLastTick) / DESKTOP_EFFECT_TICK_MS, 0), 4)
+		: 1;
+	this._companionLastTick = now;
+
+	const ownerX = this.position[0];
+	const ownerY = this.position[1];
+	const isOwnerHidden =
+		!!this.hideEntity ||
+		!!(
+			this._effectState &
+			(StatusState.EffectState.INVISIBLE | StatusState.EffectState.HIDE | StatusState.EffectState.CLOAK)
+		);
+
+	// -------------------------------------------------------------------------
+	// 1. Cart (MET_CART — MsgEffect.cpp:1499-1524)
+	//    Desktop radius = 5.0 world units = 1.0 cell.
+	// -------------------------------------------------------------------------
 	if (this.cart) {
 		const cart = this.cart;
-		const isMounted = this.costume !== 0 || !!(this._allRidingState & RIDING_MASK);
-		const retDist = isMounted ? 1.6 : 1.0;
-
-		const dx = cart.position[0] - ownerCellX;
-		const dy = cart.position[1] - ownerCellY;
+		const retDist = 1.0;
+		const dx = cart.position[0] - ownerX;
+		const dy = cart.position[1] - ownerY;
 		const dist = Math.hypot(dx, dy);
 
-		if (dist > 5.0) {
-			// Teleport / snap behind the player
-			const angle = (6 - this.direction) * (Math.PI / 4);
-			const behindDx = -Math.cos(angle);
-			const behindDy = -Math.sin(angle);
-			cart.position[0] = ownerCellX + behindDx * retDist;
-			cart.position[1] = ownerCellY + behindDy * retDist;
-			cart.position[2] = Altitude.getCellHeight(cart.position[0], cart.position[1]);
-			cart.direction = this.direction;
-			cart.setAction({
-				action: cart.ACTION.IDLE,
-				frame: 0,
-				play: false,
-				repeat: true
-			});
-		} else if (dist > retDist) {
+		if (dist > retDist) {
 			const factor = retDist / dist;
-			const newX = ownerCellX + dx * factor;
-			const newY = ownerCellY + dy * factor;
+			const newX = ownerX + dx * factor;
+			const newY = ownerY + dy * factor;
 			const deltaMove = Math.hypot(newX - cart.position[0], newY - cart.position[1]);
 
 			cart.position[0] = newX;
@@ -887,12 +764,8 @@ function entitiesWalkProcess() {
 			if (cart.walk) {
 				cart.walk.dist += deltaMove;
 			}
+			cart.direction = quantizeDir(offsetToFloatDir(ownerX - newX, ownerY - newY));
 
-			const floatDir = offsetToFloatDir(ownerCellX - newX, ownerCellY - newY);
-			cart.direction = quantizeDir(floatDir);
-		}
-
-		if (this.action === this.ACTION.WALK && dist > retDist) {
 			if (cart.action !== cart.ACTION.WALK) {
 				cart.setAction({
 					action: cart.ACTION.WALK,
@@ -903,159 +776,238 @@ function entitiesWalkProcess() {
 		} else if (cart.action !== cart.ACTION.IDLE) {
 			cart.setAction({
 				action: cart.ACTION.IDLE,
-				frame: 0,
+				frame: cart.animation.frame,
 				play: false,
 				repeat: true
 			});
 		}
 
 		cart.effectColor.set(this.effectColor);
-		cart.hideEntity = this.hideEntity;
+		cart.hideEntity = isOwnerHidden;
 	}
 
-	if (
-		this.falcon &&
-		!this.falcon.isAttacking &&
-		(!this.falcon.walk.lastWalkTick || this.falcon.walk.lastWalkTick + 1000 < Date.now())
-	) {
-		const range = 2;
-		const dist = Math.floor(this.distance(this, this.falcon));
-		if (dist < range) {
-			return;
-		}
+	// -------------------------------------------------------------------------
+	// 2. Bird: Falcon, Owl, Windhawk Hawk (MET_BIRD — MsgEffect.cpp:515-560, 1526-1583)
+	//    Desktop thresholds: 25.0 (5.0 cells), 12.0 (2.4 cells), 3.0 (0.6 cells),
+	//    altitude offset = -25.0 world units (+5.0 cells in roBrowser),
+	//    animation speed = SetAnimationSpeed(6.0f) -> 6 * 16ms = 96ms/frame.
+	// -------------------------------------------------------------------------
+	if (this.falcon) {
+		const bird = this.falcon;
+		const birdX = bird.position[0];
+		const birdY = bird.position[1];
 
-		const targetChanged = this.falcon._followTargetX !== ownerCellX || this.falcon._followTargetY !== ownerCellY;
-		if (targetChanged) {
-			this.falcon.walk.speed = Math.max(this.walk.speed - 50, 1);
-			this.falcon._followTargetX = ownerCellX;
-			this.falcon._followTargetY = ownerCellY;
-			this.falcon.walk.lastWalkTick = Date.now();
-			this.falcon.walkToNonWalkableGround(
-				this.falcon.position[0],
-				this.falcon.position[1],
-				ownerCellX,
-				ownerCellY,
-				range - 1,
-				false,
-				false,
-				Date.now()
-			);
-		}
-	}
-
-	if (
-		this.wug &&
-		!this.wug.isAttacking &&
-		(!this.wug.walk.lastWalkTick || this.wug.walk.lastWalkTick + 1000 < Date.now())
-	) {
-		const range = 4;
-		const dist = Math.floor(this.distance(this, this.wug));
-		if (dist < range) {
-			return;
-		}
-
-		const targetChanged = this.wug._followTargetX !== ownerCellX || this.wug._followTargetY !== ownerCellY;
-		if (targetChanged) {
-			this.wug.walk.speed = Math.max(this.walk.speed - 50, 1);
-			this.wug._followTargetX = ownerCellX;
-			this.wug._followTargetY = ownerCellY;
-			this.wug.walk.lastWalkTick = Date.now();
-
-			// The Wug companion does not fly when following;
-			// it uses A* pathfinding, just like the official version.
-			// `walkToNonWalkableGround` serves only as a fallback when following the player when A* fails;
-			// `walkToNonWalkableGround` it is the default behavior used when using companion skills
-			// or when the falcon is in follow mode.
-
-			// Try walkable path first
-			this.wug.walkTo(this.wug.position[0], this.wug.position[1], ownerCellX, ownerCellY, range - 1, Date.now());
-
-			// No walkable route (owner separated by impassable ground): fall back to
-			// straight-line follow so the Wug isn't stranded
-			if (!this.wug.walk.total) {
-				this.wug.walkToNonWalkableGround(
-					this.wug.position[0],
-					this.wug.position[1],
-					ownerCellX,
-					ownerCellY,
-					range - 1,
-					false,
-					false,
-					Date.now()
-				);
+		if (bird._activeMotion === 1) {
+			// Attack dive/swoop (MsgEffect.cpp:516-539)
+			const toOwnerX = ownerX - birdX;
+			const toOwnerY = ownerY - birdY;
+			if (toOwnerX !== 0 || toOwnerY !== 0) {
+				const towardOwner = quantizeDir(offsetToFloatDir(toOwnerX, toOwnerY));
+				bird.direction = (towardOwner + 4) % 8;
+			} else if (bird._velX !== 0 || bird._velY !== 0) {
+				bird.direction = quantizeDir(offsetToFloatDir(bird._velX, bird._velY));
 			}
+
+			if (bird.action !== bird.ACTION.WALK || bird.animation.play !== false) {
+				bird.setAction({
+					action: bird.ACTION.WALK,
+					frame: 0,
+					play: false,
+					repeat: false
+				});
+			}
+
+			bird.position[0] += bird._velX * dtTick;
+			bird.position[1] += bird._velY * dtTick;
+			if (bird._attackTick <= 10 || bird._attackTick >= 25) {
+				bird.position[2] += bird._velZ * dtTick;
+			}
+			if (!bird._attackClimbing && bird._attackTick >= 25) {
+				bird._attackClimbing = true;
+				bird._velZ *= -1.9;
+			}
+			bird._attackTick += dtTick;
+			if (bird._attackTick > 35) {
+				bird._activeMotion = 0;
+				bird._attackClimbing = false;
+				bird._motionInitialized = false;
+			}
+		} else {
+			// Follow owner (MsgEffect.cpp:1526-1583)
+			const dist = Math.hypot(birdX - ownerX, birdY - ownerY);
+			let approach = false;
+			if (dist > 5.0 && !bird._motionInitialized) {
+				approach = true;
+			} else if (dist <= 5.0 && !bird._motionInitialized) {
+				bird._motionInitialized = true;
+				approach = true;
+			}
+
+			if (approach) {
+				const step = Math.min(dtTick / 25.0, 1);
+				bird.position[0] += (ownerX - birdX) * step;
+				bird.position[1] += (ownerY - birdY) * step;
+				if (bird.action !== bird.ACTION.IDLE || bird.animation.play !== false || bird.animation.frame !== 8) {
+					bird.setAction({
+						action: bird.ACTION.IDLE,
+						frame: 8,
+						play: false,
+						repeat: true
+					});
+				}
+			} else {
+				if (dist > 2.4) {
+					const stepDist = Math.min(0.2 * dtTick, dist);
+					bird.position[0] += ((ownerX - birdX) / dist) * stepDist;
+					bird.position[1] += ((ownerY - birdY) / dist) * stepDist;
+				} else if (dist > 0.6) {
+					const step = Math.min(dtTick / 20.0, 1);
+					bird.position[0] += (ownerX - birdX) * step;
+					bird.position[1] += (ownerY - birdY) * step;
+				}
+				if (
+					bird.action !== bird.ACTION.IDLE ||
+					!bird.animation.play ||
+					bird.animation.speed !== BIRD_ANIM_SPEED_MS
+				) {
+					bird.setAction({
+						action: bird.ACTION.IDLE,
+						frame: 0,
+						play: true,
+						repeat: true,
+						speed: BIRD_ANIM_SPEED_MS
+					});
+				}
+			}
+
+			bird.direction = quantizeDir(offsetToFloatDir(ownerX - bird.position[0], ownerY - bird.position[1]));
+			bird.position[2] = Altitude.getCellHeight(bird.position[0], bird.position[1]) + 5.0;
 		}
+
+		bird.effectColor[3] = this.effectColor[3];
+		bird.hideEntity = isOwnerHidden;
+	}
+
+	// -------------------------------------------------------------------------
+	// 3. Wolf: Warg, Baby Warg, Windhawk Wolf (MET_WARG — MsgEffect.cpp:287-308, 1455-1497)
+	//    Desktop thresholds: 15.0 (3.0 cells), step 0.7 (0.14 cells/tick), clamp 14.9 (2.98 cells),
+	//    stand settle 16.0 (3.2 cells) / 14.0 (2.8 cells).
+	// -------------------------------------------------------------------------
+	if (this.wug) {
+		const wug = this.wug;
+		const wugX = wug.position[0];
+		const wugY = wug.position[1];
+
+		if (wug._activeMotion === 1) {
+			// Desktop FollowOwner (MsgEffect.cpp:1462-1463): action 2 (ATTACK), facing 180° away from owner
+			const toOwnerX = ownerX - wugX;
+			const toOwnerY = ownerY - wugY;
+			if (toOwnerX !== 0 || toOwnerY !== 0) {
+				const towardOwner = quantizeDir(offsetToFloatDir(toOwnerX, toOwnerY));
+				wug.direction = (towardOwner + 4) % 8;
+			} else if (wug._velX !== 0 || wug._velY !== 0) {
+				wug.direction = quantizeDir(offsetToFloatDir(wug._velX, wug._velY));
+			}
+
+			if (wug._attackTick < 8) {
+				const moveTicks = Math.min(dtTick, 8 - wug._attackTick);
+				wug.position[0] += wug._velX * moveTicks;
+				wug.position[1] += wug._velY * moveTicks;
+			}
+			wug._attackTick += dtTick;
+			// Desktop OnProcess (MsgEffect.cpp:297-299): ends when curMotion >= frames - 1 (!animation.play)
+			if (!wug.animation.play || wug._attackTick >= WARG_ATTACK_FALLBACK_TICKS) {
+				wug._activeMotion = 0;
+			}
+		} else {
+			const dist = Math.hypot(wugX - ownerX, wugY - ownerY);
+			let desiredAction = wug.action;
+
+			if (dist > 3.0) {
+				const dx = wugX - ownerX;
+				const dy = wugY - ownerY;
+				const radius = dist - 0.14 * dtTick;
+				const nextRadius = radius <= 3.0 ? 2.98 : radius;
+				const scale = nextRadius / dist;
+				const newX = ownerX + dx * scale;
+				const newY = ownerY + dy * scale;
+
+				wug.walk.dist += Math.hypot(newX - wugX, newY - wugY);
+				wug.position[0] = newX;
+				wug.position[1] = newY;
+
+				if (this.action === this.ACTION.IDLE && dist < 3.2) {
+					desiredAction = wug.ACTION.IDLE;
+				} else {
+					desiredAction = wug.ACTION.WALK;
+				}
+			} else if (this.action === this.ACTION.HURT) {
+				desiredAction = wug.ACTION.HURT;
+			} else if (this.action === this.ACTION.DIE) {
+				desiredAction = wug.ACTION.DIE;
+			} else if (this.action === this.ACTION.IDLE || dist <= 2.8) {
+				desiredAction = wug.ACTION.IDLE;
+			}
+
+			if (wug.action !== desiredAction) {
+				wug.setAction({
+					action: desiredAction,
+					frame: 0,
+					play: true,
+					repeat: desiredAction !== wug.ACTION.DIE
+				});
+			}
+
+			wug.direction = quantizeDir(offsetToFloatDir(ownerX - wug.position[0], ownerY - wug.position[1]));
+		}
+
+		wug.position[2] = Altitude.getCellHeight(wug.position[0], wug.position[1]);
+		wug.effectColor[3] = this.effectColor[3];
+		wug.hideEntity = isOwnerHidden;
 	}
 }
 
+/**
+ * Reset active route state.
+ *
+ * @param {boolean} [keepDistance=false]
+ */
 function resetRoute(keepDistance) {
-	if (this.isFastMoving) {
-		if (typeof this._normalSpeed === 'number') {
-			this.walk.speed = this._normalSpeed;
-			delete this._normalSpeed;
-		}
-	}
 	this.isFastMoving = false;
 	this._fastMoveTrail = false;
 	this._preserveDirection = false;
+	this.isNeverAnimation = false;
 	this.walk.tick = 0;
 	this.walk.prevTick = 0;
 	if (!keepDistance) {
 		this.walk.dist = 0;
 	}
 	this.walk.path.fill(0);
-	if (this.walk.segmentDurations) {
-		this.walk.segmentDurations.fill(0);
-	}
+	this.walk.ticks.fill(0);
 	this.walk.lastPos[0] = 0;
 	this.walk.lastPos[1] = 0;
 	this.walk.lastPos[2] = 0;
+	this.walk.pathStartCell = 0;
 	if (this.walk.onEnd) {
-		this.walk.onEnd();
+		const cb = this.walk.onEnd;
+		this.walk.onEnd = null;
+		cb();
 	}
-	this.walk.onEnd = null;
 	this.walk.index = 0;
 	this.walk.total = 0;
+	this.walk.count = 0;
 }
 
-function calculateOverShot(from_x, from_y, to_x, to_y) {
-	const overshot = 5;
-	let over_x = to_x,
-		over_y = to_y;
-	if (from_x > to_x && from_y > to_y) {
-		//Quadrant 3
-		over_x = to_x - overshot;
-		over_y = to_y - overshot;
-	} else if (from_x < to_x && from_y > to_y) {
-		//Quadrant 4
-		over_x = to_x + overshot;
-		over_y = to_y - overshot;
-	} else if (from_x < to_x && from_y < to_y) {
-		//Quadrant 1
-		over_x = to_x + overshot;
-		over_y = to_y + overshot;
-	} else if (from_x > to_x && from_y < to_y) {
-		//Quadrant 2
-		over_x = to_x - overshot;
-		over_y = to_y + overshot;
-	} else if (from_y < to_y) {
-		// pure positve y position
-		over_x = to_x;
-		over_y = to_y + overshot;
-	} else if (to_y < from_y) {
-		// pure negative y position
-		over_x = to_x;
-		over_y = to_y - overshot;
-	} else if (from_x < to_x) {
-		// pure positve y position
-		over_x = to_x + overshot;
-		over_y = to_y;
-	} else if (from_x > to_x) {
-		// pure negative x position
-		over_x = to_x - overshot;
-		over_y = to_y;
+/**
+ * Legacy helper kept for compatibility if external plugins invoke it.
+ */
+function walkToNonWalkableGround(from_x, from_y, to_x, to_y, range, isOverShoot, isAttacking) {
+	if (
+		(this.objecttype === this.constructor.TYPE_FALCON || this.objecttype === this.constructor.TYPE_WUG) &&
+		isAttacking
+	) {
+		this.triggerCompanionAttack(to_x, to_y);
 	}
-	return [over_x, over_y];
 }
 
 function distance(entity1, entity2) {
@@ -1063,7 +1015,7 @@ function distance(entity1, entity2) {
 	const y1 = entity1.position[1];
 	const x2 = entity2.position[0];
 	const y2 = entity2.position[1];
-	return Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+	return Math.hypot(x2 - x1, y2 - y1);
 }
 
 /**
@@ -1075,12 +1027,36 @@ export default function Init() {
 	this.isFastMoving = false;
 	this._fastMoveTrail = false;
 	this._enableTrail = false;
+	this.lastProcessStateTime = 0;
+	this.standTick = Date.now() - 1200;
+	this.preMoveOn = false;
+	this.preMoveStartTick = 0;
+	this.preMoveDestX = -1;
+	this.preMoveDestY = -1;
+	this.damageQueue = [];
+	this._companionLastTick = 0;
+	this._activeMotion = 0;
+	this._motionInitialized = false;
+	this._attackTick = 0;
+	this._attackClimbing = false;
+	this._velX = 0;
+	this._velY = 0;
+	this._velZ = 0;
 	this.walk = new WalkStructure();
+	this.findRoute = findRoute;
 	this.walkTo = walkTo;
+	this.stopMove = stopMove;
+	this.fastMove = fastMove;
 	this.fastMoveTo = fastMoveTo;
+	this.preMove = preMove;
 	this.walkToNonWalkableGround = walkToNonWalkableGround;
 	this.walkProcess = walkProcess;
 	this.entitiesWalkProcess = entitiesWalkProcess;
+	this.triggerCompanionAttack = triggerCompanionAttack;
+	this.queueDamage = queueDamage;
+	this.processDamageMessages = processDamageMessages;
+	this.registerPos = registerPos;
+	this.unregisterPos = unregisterPos;
 	this.resetRoute = resetRoute;
 	this.distance = distance;
 }

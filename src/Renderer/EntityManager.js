@@ -19,6 +19,7 @@ import GraphicsSettings from 'Preferences/Graphics.js';
 import Altitude from 'Renderer/Map/Altitude.js';
 import GR2ModelRenderer from 'Renderer/GR2/GR2ModelRenderer.js';
 import EntityComposer from 'Renderer/Entity/EntityComposer.js';
+import StatusState from 'DB/Status/StatusState.js';
 const _list = [];
 
 /**
@@ -35,6 +36,43 @@ function releaseGr2(entity) {
 
 // O(1) GID lookup map
 const _gidMap = new Map();
+
+// Stationary actor cell registry (matches CGameMode::actorPosList / IsRegisterCell)
+const _actorPosMap = new Map();
+
+function registerPos(gid, x, y) {
+	if (gid === undefined || gid === null || gid < 0) {
+		return;
+	}
+	const entry = _actorPosMap.get(gid);
+	if (entry) {
+		entry[0] = x | 0;
+		entry[1] = y | 0;
+	} else {
+		_actorPosMap.set(gid, [x | 0, y | 0]);
+	}
+}
+
+function unregisterPos(gid) {
+	_actorPosMap.delete(gid);
+}
+
+function isRegisterCell(x, y) {
+	const cx = x | 0;
+	const cy = y | 0;
+	for (const [gid, pos] of _actorPosMap.entries()) {
+		if (pos[0] === cx && pos[1] === cy) {
+			const actor = getEntity(gid);
+			if (!actor) {
+				return true;
+			}
+			if (!(actor._effectState & StatusState.EffectState.HIDE)) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
 
 // Sort optimization flags
 let _renderSortDirty = true;
@@ -188,6 +226,7 @@ function free() {
 
 	_list.length = 0;
 	_gidMap.clear();
+	_actorPosMap.clear();
 	_over = null;
 	_pickList.length = 0;
 	_renderSortDirty = true;
@@ -202,6 +241,7 @@ function free() {
  */
 function removeGID(gid) {
 	_gidMap.delete(gid);
+	_actorPosMap.delete(gid);
 }
 
 /**
@@ -228,6 +268,7 @@ function removeEntity(gid) {
 		EntityComposer.remove(entity);
 		entity.clean();
 		_gidMap.delete(gid);
+		_actorPosMap.delete(gid);
 		const index = _list.indexOf(entity);
 		if (index > -1) {
 			_list.splice(index, 1);
@@ -732,6 +773,10 @@ const EntityManager = {
 	getLife: getLife,
 	removeLife: removeLife,
 	clearLifeCache: clearLifeCache,
+
+	registerPos: registerPos,
+	unregisterPos: unregisterPos,
+	isRegisterCell: isRegisterCell,
 
 	cull: cull,
 	render: render,

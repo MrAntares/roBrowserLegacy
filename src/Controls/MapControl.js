@@ -26,12 +26,13 @@ import Session from 'Engine/SessionStorage.js';
 import Preferences from 'Preferences/Controls.js';
 import KEYS from 'Controls/KeyEventHandler.js';
 import AIDriver from 'Core/AIDriver.js';
-import Altitude from 'Renderer/Map/Altitude.js';
 import PACKETVER from 'Network/PacketVerManager.js';
 import PACKET from 'Network/PacketStructure.js';
 import Network from 'Network/NetworkManager.js';
 import Events from 'Core/Events.js';
 import CaptchaSelector from 'UI/Components/Captcha/CaptchaSelector.js';
+import MovementController from 'Engine/MapEngine/MovementController.js';
+import ChatRoom from 'UI/Components/ChatRoom/ChatRoom.js';
 import 'Controls/ScreenShot.js';
 
 /**
@@ -116,6 +117,7 @@ function onMouseDown(event) {
 	switch (action) {
 		// Left click
 		case 1:
+			MovementController.checkNoMoveTimeout();
 			if (!KEYS.SHIFT && KEYS.ALT && !KEYS.CTRL) {
 				if (
 					entityOver &&
@@ -353,101 +355,60 @@ function onDrop(event) {
 	}
 }
 
+let _autoFollowLostTick = 0;
+
 /**
- * Auto follow logic
+ * Auto follow logic (matches CGameMode::Update lines 9704-9753: 1000ms interval, 10s lost timeout)
  */
 function onAutoFollow() {
-	if (Session.autoFollow) {
-		const player = Session.Entity;
-		const target = Session.autoFollowTarget;
+	if (!Session.autoFollow) {
+		_autoFollowLostTick = 0;
+		return;
+	}
 
-		const dx = Math.abs(player.position[0] - target.position[0]);
-		const dy = Math.abs(player.position[1] - target.position[1]);
+	const player = Session.Entity;
+	const targetRef = Session.autoFollowTarget;
+	const target = targetRef ? EntityManager.get(targetRef.GID) : null;
+	const now = Date.now();
 
-		// Use square based range check instead of Pythagorean because of diagonals
-		if (dx > 1 || dy > 1) {
-			const dest = [0, 0];
+	if (!target) {
+		if (_autoFollowLostTick === 0) {
+			_autoFollowLostTick = now;
+		}
+		if (now - _autoFollowLostTick > 10000) {
+			Session.autoFollow = false;
+			Session.autoFollowTarget = null;
+			_autoFollowLostTick = 0;
+			return;
+		}
+		Events.setTimeout(onAutoFollow, 1000);
+		return;
+	}
 
-			// If there is valid cell send move packet
-			if (checkFreeCell(Math.round(target.position[0]), Math.round(target.position[1]), 1, dest)) {
-				let pkt;
-				if (PACKETVER.value >= 20180307) {
-					pkt = new PACKET.CZ.REQUEST_MOVE2();
-				} else {
-					pkt = new PACKET.CZ.REQUEST_MOVE();
-				}
-				pkt.dest = dest;
-				Network.sendPacket(pkt);
+	_autoFollowLostTick = 0;
+	const targetX = target.walk && target.walk.destCellX >= 0 ? target.walk.destCellX : Math.round(target.position[0]);
+	const targetY = target.walk && target.walk.destCellY >= 0 ? target.walk.destCellY : Math.round(target.position[1]);
+
+	if (ChatRoom.isOpen || player.action === player.ACTION.SIT) {
+		if (player.lookTo(targetX, targetY)) {
+			let pkt;
+			if (PACKETVER.value >= 20180307) {
+				pkt = new PACKET.CZ.CHANGE_DIRECTION2();
+			} else {
+				pkt = new PACKET.CZ.CHANGE_DIRECTION();
 			}
+			pkt.headDir = player.headDir;
+			pkt.dir = player.direction;
+			Network.sendPacket(pkt);
 		}
-
-		Events.setTimeout(onAutoFollow, 500);
-	}
-}
-
-/**
- * Search free cells around a position
- *
- * @param {number} x
- * @param {number} y
- * @param {number} range
- * @param {array} out
- */
-function checkFreeCell(x, y, range, out) {
-	let _x, _y, r;
-	const d_x = Session.Entity.position[0] < x ? -1 : 1;
-	const d_y = Session.Entity.position[1] < y ? -1 : 1;
-
-	// Search possible positions
-	for (r = 0; r <= range; ++r) {
-		for (_x = -r; _x <= r; ++_x) {
-			for (_y = -r; _y <= r; ++_y) {
-				if (isFreeCell(x + _x * d_x, y + _y * d_y)) {
-					out[0] = x + _x * d_x;
-					out[1] = y + _y * d_y;
-					return true;
-				}
-			}
+	} else {
+		const dest = [0, 0];
+		if (MovementController.resolveGroundClickCell(player, targetX, targetY, dest)) {
+			MovementController.requestMove(dest[0], dest[1], now);
 		}
 	}
 
-	return false;
-}
-
-/**
- * Does a cell is free (walkable, and no entity on)
- *
- * @param {number} x
- * @param {number} y
- * @param {returns} is free
- */
-function isFreeCell(x, y) {
-	if (!(Altitude.getCellType(x, y) & Altitude.TYPE.WALKABLE)) {
-		return false;
-	}
-
-	let free = true;
-
-	EntityManager.forEach(function (entity) {
-		if (
-			entity !== Session.Entity &&
-			entity.objecttype !== entity.constructor.TYPE_EFFECT &&
-			entity.objecttype !== entity.constructor.TYPE_UNIT &&
-			entity.objecttype !== entity.constructor.TYPE_TRAP &&
-			entity.objecttype !== entity.constructor.TYPE_CART &&
-			entity.objecttype !== entity.constructor.TYPE_FALCON &&
-			entity.objecttype !== entity.constructor.TYPE_WUG &&
-			Math.round(entity.position[0]) === x &&
-			Math.round(entity.position[1]) === y
-		) {
-			free = false;
-			return false;
-		}
-
-		return true;
-	});
-
-	return free;
+	Events.setTimeout(onAutoFollow, 1000);
 }
 
 /**
