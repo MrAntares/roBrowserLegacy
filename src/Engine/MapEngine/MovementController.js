@@ -37,6 +37,10 @@ const HOLD_MOVE_INTERVAL_MS = 600; // CGameMode::ProcessGroundClick: leftBtnClic
 const NO_MOVE_TIMEOUT_MS = 5000; // CGameMode::ProcessInput: noMoveStartTick + 5000
 
 let _menuWindowCheck = null;
+let _lastRequestedDestX = -1;
+let _lastRequestedDestY = -1;
+let _moveActionDestX = -1;
+let _moveActionDestY = -1;
 
 /**
  * Register a callback returning true if a movement-blocking menu window is open
@@ -143,14 +147,15 @@ export function getClosestValidCell(player, x, y, out) {
 			for (let i = 0; i < CLOSEST_OFFSETS.length; ++i) {
 				const cx = cellX + CLOSEST_OFFSETS[i][0];
 				const cy = cellY + CLOSEST_OFFSETS[i][1];
-				if (
-					isWalkableCell(cx, cy) &&
-					!EntityManager.isRegisterCell(cx, cy) &&
-					PathFinding.canFindPath(col, row, cx, cy)
-				) {
-					out[0] = cx;
-					out[1] = cy;
-					return true;
+				if (isWalkableCell(cx, cy) && !EntityManager.isRegisterCell(cx, cy)) {
+					if (cx === col && cy === row) {
+						return false;
+					}
+					if (PathFinding.canFindPath(col, row, cx, cy)) {
+						out[0] = cx;
+						out[1] = cy;
+						return true;
+					}
 				}
 			}
 		}
@@ -164,14 +169,15 @@ export function getClosestValidCell(player, x, y, out) {
 			for (let i = 0; i < CLOSEST_OFFSETS.length; ++i) {
 				const cx = cellX + CLOSEST_OFFSETS[i][0];
 				const cy = cellY + CLOSEST_OFFSETS[i][1];
-				if (
-					isWalkableCell(cx, cy) &&
-					!EntityManager.isRegisterCell(cx, cy) &&
-					PathFinding.canFindPath(col, row, cx, cy)
-				) {
-					out[0] = cx;
-					out[1] = cy;
-					return true;
+				if (isWalkableCell(cx, cy) && !EntityManager.isRegisterCell(cx, cy)) {
+					if (cx === col && cy === row) {
+						return false;
+					}
+					if (PathFinding.canFindPath(col, row, cx, cy)) {
+						out[0] = cx;
+						out[1] = cy;
+						return true;
+					}
 				}
 			}
 		}
@@ -224,16 +230,126 @@ export function requestMovePrimitive(x, y, now = Date.now()) {
 	}
 	player.standTick = now;
 
+	const tx = x | 0;
+	const ty = y | 0;
+	_lastRequestedDestX = tx;
+	_lastRequestedDestY = ty;
+
 	let pkt;
 	if (PACKETVER.value >= 20180307) {
 		pkt = new PACKET.CZ.REQUEST_MOVE2();
 	} else {
 		pkt = new PACKET.CZ.REQUEST_MOVE();
 	}
-	pkt.dest[0] = x | 0;
-	pkt.dest[1] = y | 0;
+	pkt.dest[0] = tx;
+	pkt.dest[1] = ty;
 	Network.sendPacket(pkt);
 	return true;
+}
+
+/**
+ * Clear any queued post-walk action and its associated destination.
+ */
+export function clearMoveAction() {
+	Session.moveAction = null;
+	_moveActionDestX = -1;
+	_moveActionDestY = -1;
+}
+
+/**
+ * Reset tracked move/action state on map change.
+ */
+export function resetMoveState() {
+	_lastRequestedDestX = -1;
+	_lastRequestedDestY = -1;
+	clearMoveAction();
+}
+
+/**
+ * Check whether `(tx, ty)` matches the player's currently active or most recently
+ * requested walk destination.
+ *
+ * @param {object} player
+ * @param {number} tx
+ * @param {number} ty
+ * @returns {boolean}
+ */
+function isSamePendingWalk(player, tx, ty) {
+	if (player.walk && player.walk.count > 1 && player.walk.destCellX === tx && player.walk.destCellY === ty) {
+		return true;
+	}
+	return _lastRequestedDestX === tx && _lastRequestedDestY === ty;
+}
+
+/**
+ * Request an approach walk tied to a post-walk action packet (pickup, attack, skill).
+ * - If blocked (dead / menu open): clears any queued action and returns false.
+ * - If throttled within 350ms: preserves/updates the queued action when targeting the
+ *   same pending or active walk destination (e.g. double-clicking a drop); otherwise
+ *   clears any stale action and returns false.
+ * - If accepted: sends the move packet and binds the action to `(tx, ty)`.
+ *
+ * @param {number} x
+ * @param {number} y
+ * @param {object} actionPkt
+ * @param {number} [now=Date.now()]
+ * @returns {boolean} True if the action is queued for the active/new walk
+ */
+export function requestMoveWithAction(x, y, actionPkt, now = Date.now()) {
+	const player = Session.Entity;
+	if (!player || player.action === player.ACTION.DIE || isMenuWindowOpen()) {
+		clearMoveAction();
+		return false;
+	}
+
+	const tx = x | 0;
+	const ty = y | 0;
+	const lastStand = typeof player.standTick === 'number' ? player.standTick : 0;
+	if (now <= lastStand + MOVE_THROTTLE_MS) {
+		if (isSamePendingWalk(player, tx, ty)) {
+			Session.moveAction = actionPkt;
+			_moveActionDestX = tx;
+			_moveActionDestY = ty;
+			return true;
+		}
+		clearMoveAction();
+		return false;
+	}
+
+	if (requestMovePrimitive(tx, ty, now)) {
+		Session.moveAction = actionPkt;
+		_moveActionDestX = tx;
+		_moveActionDestY = ty;
+		return true;
+	}
+
+	clearMoveAction();
+	return false;
+}
+
+/**
+ * Check whether the completed walk matches the destination of the queued `Session.moveAction`.
+ * Returns true for legacy/mobile callers that assign `Session.moveAction` directly without a destination.
+ *
+ * @param {object} player
+ * @returns {boolean}
+ */
+export function isMoveActionReady(player) {
+	if (!Session.moveAction) {
+		return false;
+	}
+	if (_moveActionDestX < 0 || _moveActionDestY < 0) {
+		return true;
+	}
+	if (!player || !player.position) {
+		return false;
+	}
+	const curX = Math.round(player.position[0]);
+	const curY = Math.round(player.position[1]);
+	if (curX === _moveActionDestX && curY === _moveActionDestY) {
+		return true;
+	}
+	return !!(player.walk && player.walk.destCellX === _moveActionDestX && player.walk.destCellY === _moveActionDestY);
 }
 
 /**
@@ -252,7 +368,7 @@ export function requestMove(x, y, now = Date.now()) {
 	}
 
 	// AM_CANCELATTACK
-	Session.moveAction = null;
+	clearMoveAction();
 
 	// If in a special state (attacking, picking up, sitting, special skill), queue walk until state ends
 	if (typeof player.isSpecialState === 'function' && player.isSpecialState()) {
@@ -281,5 +397,9 @@ export default {
 	getClosestValidCell,
 	resolveGroundClickCell,
 	requestMovePrimitive,
+	requestMoveWithAction,
+	clearMoveAction,
+	resetMoveState,
+	isMoveActionReady,
 	requestMove
 };

@@ -776,12 +776,14 @@ function onUseSkill(id, level, targetID) {
 
 	// In range
 	if (count < 2 || target === entity) {
+		MovementController.clearMoveAction();
 		Network.sendPacket(pkt);
 		return;
 	}
 
 	// Move to position
 	if (isHomun) {
+		MovementController.clearMoveAction();
 		Session.moveAction = pkt;
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.homunId;
@@ -789,6 +791,7 @@ function onUseSkill(id, level, targetID) {
 		pkt.dest[1] = out[(count - 1) * 2 + 1];
 		Network.sendPacket(pkt);
 	} else if (isMerc) {
+		MovementController.clearMoveAction();
 		Session.moveAction = pkt;
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.mercId;
@@ -796,9 +799,7 @@ function onUseSkill(id, level, targetID) {
 		pkt.dest[1] = out[(count - 1) * 2 + 1];
 		Network.sendPacket(pkt);
 	} else {
-		Session.moveAction = MovementController.requestMovePrimitive(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1])
-			? pkt
-			: null;
+		MovementController.requestMoveWithAction(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1], pkt);
 	}
 }
 Guild.onUseSkill =
@@ -877,12 +878,14 @@ SkillTargetSelection.onUseSkillToPos = function onUseSkillToPos(id, level, x, y)
 
 	// In range
 	if (count < 2) {
+		MovementController.clearMoveAction();
 		Network.sendPacket(pkt);
 		return;
 	}
 
 	// Move to the position
 	if (isHomun) {
+		MovementController.clearMoveAction();
 		Session.moveAction = pkt;
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.homunId;
@@ -890,6 +893,7 @@ SkillTargetSelection.onUseSkillToPos = function onUseSkillToPos(id, level, x, y)
 		pkt.dest[1] = out[(count - 1) * 2 + 1];
 		Network.sendPacket(pkt);
 	} else if (isMerc) {
+		MovementController.clearMoveAction();
 		Session.moveAction = pkt;
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.mercId;
@@ -897,9 +901,7 @@ SkillTargetSelection.onUseSkillToPos = function onUseSkillToPos(id, level, x, y)
 		pkt.dest[1] = out[(count - 1) * 2 + 1];
 		Network.sendPacket(pkt);
 	} else {
-		Session.moveAction = MovementController.requestMovePrimitive(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1])
-			? pkt
-			: null;
+		MovementController.requestMoveWithAction(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1], pkt);
 	}
 };
 

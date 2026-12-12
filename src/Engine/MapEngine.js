@@ -583,6 +583,7 @@ function onConnectionAccepted(pkt) {
 	Session.Entity.onPreengageMove = (x, y) => MovementController.requestMovePrimitive(x, y);
 	Session.Entity.standTick = Date.now() - 1200;
 	MovementController.setNoMove(false);
+	MovementController.resetMoveState();
 
 	if ('sex' in pkt && pkt.sex < 2) {
 		Session.Entity.sex = pkt.sex;
@@ -666,6 +667,7 @@ function onMapChange(pkt) {
 		Session.Entity.standTick = Date.now() - 1200;
 		Session.Entity.onPreengageMove = (x, y) => MovementController.requestMovePrimitive(x, y);
 		MovementController.setNoMove(false);
+		MovementController.resetMoveState();
 		EntityManager.add(Session.Entity);
 		if (Session.Entity.effectState & StatusConst.EffectState.FALCON) {
 			if (!Session.Entity.falcon) {
@@ -1193,16 +1195,17 @@ function walkIntervalProcess(isInitialClick = false) {
  * If the character moved to attack, once it finished to move ask to attack
  */
 function onWalkEnd() {
-	// No action to do ?
-	if (Session.moveAction) {
+	// Only dispatch queued action if the completed walk matches its target destination
+	if (MovementController.isMoveActionReady(Session.Entity)) {
+		const action = Session.moveAction;
 		// Not sure why, but there is a synchronization error with the
 		// server when moving to attack (wrong position).
 		// So wait 50ms to be sure we are at the correct position before
 		// performing an action
 		Events.setTimeout(() => {
-			if (Session.moveAction) {
-				Network.sendPacket(Session.moveAction);
-				Session.moveAction = null;
+			if (Session.moveAction === action) {
+				Network.sendPacket(action);
+				MovementController.clearMoveAction();
 			}
 		}, 50);
 	}

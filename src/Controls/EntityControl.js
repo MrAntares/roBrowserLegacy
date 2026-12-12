@@ -12,7 +12,6 @@ import glMatrix from 'Utils/gl-matrix.js';
 import PathFinding from 'Utils/PathFinding.js';
 import DB from 'DB/DBManager.js';
 import KEYS from 'Controls/KeyEventHandler.js';
-import Mouse from 'Controls/MouseEventHandler.js';
 import Preferences from 'Preferences/Controls.js';
 import Camera from 'Renderer/Camera.js';
 import Session from 'Engine/SessionStorage.js';
@@ -168,11 +167,14 @@ class EntityControl {
 
 				// Too far, walking to it
 				if (vec2.distance(Session.Entity.position, this.position) > 2) {
-					Session.moveAction = MovementController.requestMovePrimitive(Mouse.world.x, Mouse.world.y)
-						? pkt
-						: null;
+					MovementController.requestMoveWithAction(
+						Math.round(this.position[0]),
+						Math.round(this.position[1]),
+						pkt
+					);
 					return true;
 				}
+				MovementController.clearMoveAction();
 				// Matches Player.cpp:3152-3153: AM_REQ_CHANGE_DIR when in range to pick up
 				if (Session.Entity.lookTo(this.position[0], this.position[1])) {
 					const dirPkt =
@@ -189,6 +191,7 @@ class EntityControl {
 
 			case Entity.TYPE_NPC:
 			case Entity.TYPE_NPC2:
+				MovementController.clearMoveAction();
 				//check if already talk to NPC
 				if (!NpcBox.ui || !NpcBox.ui.is(':visible')) {
 					// Update look only when IDLE or SIT (matches GameModeActorPick.cpp:752, 763)
@@ -217,6 +220,7 @@ class EntityControl {
 				return true;
 
 			case Entity.TYPE_WARP: {
+				MovementController.clearMoveAction();
 				const i = 1;
 				const out = [];
 				let j, x, y;
@@ -323,18 +327,14 @@ class EntityControl {
 
 					// in range send packet (face target directly; desktop does not send CZ_CHANGE_DIRECTION on attack)
 					if (count < 2) {
+						MovementController.clearMoveAction();
 						main.faceTo(this.position[0], this.position[1]);
 						Network.sendPacket(pkt);
 						return true;
 					}
 
 					// Move to entity
-					Session.moveAction = MovementController.requestMovePrimitive(
-						out[(count - 1) * 2 + 0],
-						out[(count - 1) * 2 + 1]
-					)
-						? pkt
-						: null;
+					MovementController.requestMoveWithAction(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1], pkt);
 				}
 
 				return true;

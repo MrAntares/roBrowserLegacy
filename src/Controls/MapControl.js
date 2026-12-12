@@ -130,7 +130,6 @@ function onMouseDown(event) {
 					AIDriver.setmsg(Session.mercId, '1,' + Mouse.world.x + ',' + Mouse.world.y);
 				}
 			} else {
-				Session.moveAction = null;
 				Session.autoFollow = false;
 				_autoFollowTargetGID = -1;
 				_autoFollowLostTick = 0;
@@ -159,7 +158,8 @@ function onMouseDown(event) {
 					}
 				}
 
-				// Start walking
+				// Ground click: clear any previously queued approach action and start walking
+				MovementController.clearMoveAction();
 				if (this.onRequestWalk) {
 					this.onRequestWalk();
 				}

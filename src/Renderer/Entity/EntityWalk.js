@@ -445,22 +445,29 @@ function stopMove(x, y, customSpeed = 0, isForce = false) {
 	this.walk.destCellY = ty;
 
 	if (found) {
-		// Exact desktop AM_STOPMOVE (GameObject.cpp:2370-2386)
-		this.position[0] = tx;
-		this.position[1] = ty;
-		this.position[2] = Altitude.getCellHeight(tx, ty);
 		this.unregisterPos();
-		if (resetPosition) {
-			this.damageDestX = tx;
-			this.damageDestY = ty;
-			this._knockbackDestX = null;
-			this._knockbackDestY = null;
-		}
-		this.setState(this.ACTION.WALK, resetPosition);
-		this.walk.pathStartCell = 0;
 		if (customSpeed === 0) {
+			// Standard / forced stop packet (GameObject.cpp:2370-2386)
+			this.position[0] = tx;
+			this.position[1] = ty;
+			this.position[2] = Altitude.getCellHeight(tx, ty);
+			if (resetPosition) {
+				this.damageDestX = tx;
+				this.damageDestY = ty;
+				this._knockbackDestX = null;
+				this._knockbackDestY = null;
+			}
+			this.setState(this.ACTION.WALK, resetPosition);
+			this.walk.pathStartCell = 0;
 			this.isNeverAnimation = true;
 		} else {
+			// Fast relocation with a usable route: preserve launch position so walkProcess()
+			// interpolates forward through waypoints instead of snapping to the landing cell
+			// and pulling backward on the first frames.
+			this._knockbackDestX = null;
+			this._knockbackDestY = null;
+			this.setState(this.ACTION.WALK, false);
+			this.walk.pathStartCell = 0;
 			this.isNeverAnimation = false;
 			this.isMotionFreezed = true;
 		}
