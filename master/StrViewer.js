@@ -78065,13 +78065,108 @@ var init_SessionStorage = __esmMin((() => {
 		merCustomAI: false,
 		autoFollow: false,
 		autoFollowTarget: null,
+		noMove: false,
+		noMoveStartTick: 0,
 		ping: {
 			pingTime: 0,
 			pongTime: 0,
 			returned: false,
-			value: 0
+			value: 0,
+			syncRequestTick: 0,
+			samples: [],
+			averagePing: 0
 		},
-		serverTick: 0,
+		_serverTick: 0,
+		serverTimeOffset: 0,
+		serverTimeAdjustCount: 0,
+		serverTimeSyncCount: 0,
+		serverTimeInitialized: false,
+		/**
+		* Synchronized server time in ms with the official 72ms interpolation buffer
+		* (matches CSession::GetServerTime in ClientTiming.cpp).
+		*
+		* @param {number} [now=Date.now()]
+		* @returns {number}
+		*/
+		getServerTime(now = Date.now()) {
+			if (!this.serverTimeInitialized) return this._serverTick || now;
+			return now - this.serverTimeOffset - 72 >>> 0;
+		},
+		/**
+		* Initialize server clock offset from an authoritative server timestamp
+		* (matches CSession::SetServerTime in ClientTiming.cpp).
+		*
+		* @param {number} serverTime
+		* @param {number} [now=Date.now()]
+		* @returns {number}
+		*/
+		setServerTime(serverTime, now = Date.now()) {
+			const offset = now - serverTime | 0;
+			this.serverTimeOffset = offset;
+			this.serverTimeAdjustCount = 0;
+			this.serverTimeInitialized = true;
+			this._serverTick = now - offset - 72 >>> 0;
+			return offset;
+		},
+		/**
+		* Smoothly synchronize local clock offset against an inbound server timestamp
+		* (matches CSession::SyncServerTime in ClientTiming.cpp).
+		*
+		* @param {number} serverTime
+		* @param {number} [now=Date.now()]
+		* @returns {number}
+		*/
+		syncServerTime(serverTime, now = Date.now()) {
+			if (!this.serverTimeInitialized) return this.setServerTime(serverTime, now);
+			const current = now - this.serverTimeOffset - 72 >>> 0;
+			if ((current + 72 - serverTime | 0) < 0) {
+				this.serverTimeOffset = now - serverTime | 0;
+				this.serverTimeAdjustCount = 0;
+				return this.serverTimeOffset;
+			}
+			if ((current + 72 - (serverTime + 144) | 0) > 0) {
+				if (++this.serverTimeAdjustCount < 4) return serverTime + 144 >>> 0;
+				this.serverTimeOffset = now + 72 - current | 0;
+				this.serverTimeAdjustCount = 0;
+				return this.serverTimeOffset;
+			}
+			this.serverTimeAdjustCount = 0;
+			return serverTime + 144 >>> 0;
+		},
+		/**
+		* Record a ping RTT sample (rolling 3-sample average, matches CSession::AddPingSample).
+		*
+		* @param {number} sample
+		* @returns {number}
+		*/
+		addPingSample(sample) {
+			const samples = this.ping.samples;
+			samples.push(Math.max(0, sample | 0));
+			while (samples.length > 3) samples.shift();
+			let sum = 0;
+			for (let i = 0; i < samples.length; ++i) sum += samples[i];
+			this.ping.averagePing = samples.length ? Math.floor(sum / samples.length) : 0;
+			return this.ping.averagePing;
+		},
+		/**
+		* Reset clock synchronization state (e.g. on map-server reconnect).
+		*/
+		resetServerTime() {
+			this._serverTick = 0;
+			this.serverTimeOffset = 0;
+			this.serverTimeAdjustCount = 0;
+			this.serverTimeSyncCount = 0;
+			this.serverTimeInitialized = false;
+			this.ping.samples.length = 0;
+			this.ping.averagePing = 0;
+			this.ping.syncRequestTick = 0;
+		},
+		get serverTick() {
+			return this.getServerTime();
+		},
+		set serverTick(value) {
+			this._serverTick = value;
+		},
 		mapState: {
 			property: 0,
 			type: 0,
@@ -82344,6 +82439,14 @@ function searchLong(x0, y0, x1, y1, range, out) {
 			result.success = false;
 			break;
 		}
+		if (!result.success && dx !== 0 && dy !== 0) {
+			const side1 = GAT$1.cells[x - dx + y * GAT$1.width];
+			const side2 = GAT$1.cells[x + (y - dy) * GAT$1.width];
+			if (!(side1 & GAT$1.type.WALKABLE) || !(side2 & GAT$1.type.WALKABLE)) {
+				result.success = false;
+				break;
+			}
+		}
 		if (!result.success) {
 			out[i * 2 + 0] = x;
 			out[i * 2 + 1] = y;
@@ -82506,7 +82609,25 @@ function searchLongIgnoreCellType(x0, y0, x1, y1, range, out) {
 	}
 	return result;
 }
-var GAT$1, MAX_HEAP, MAX_WALKPATH, MOVE_COST, MOVE_DIAGONAL_COST, _heap, _heap_clean, short_clean, char_clean, _x, _y, _dist, _cost, _before, _flag$1, PathFinding_default;
+/**
+* Check whether a walkable path exists between two cells (matches CGameMode::CanFindPath).
+*
+* @param {number} x0
+* @param {number} y0
+* @param {number} x1
+* @param {number} y1
+* @returns {boolean}
+*/
+function canFindPath(x0, y0, x1, y1) {
+	const sx = x0 | 0;
+	const sy = y0 | 0;
+	const dx = x1 | 0;
+	const dy = y1 | 0;
+	if (sx === dx && sy === dy) return false;
+	if (!GAT$1.cells || dx < 0 || dy < 0 || dx >= GAT$1.width || dy >= GAT$1.height) return false;
+	return search(sx, sy, dx, dy, 0, _canFindPathScratch) > 0;
+}
+var GAT$1, MAX_HEAP, MAX_WALKPATH, MOVE_COST, MOVE_DIAGONAL_COST, _heap, _heap_clean, short_clean, char_clean, _x, _y, _dist, _cost, _before, _flag$1, _canFindPathScratch, PathFinding_default;
 var init_PathFinding = __esmMin((() => {
 	GAT$1 = {
 		width: 0,
@@ -82528,9 +82649,11 @@ var init_PathFinding = __esmMin((() => {
 	_cost = /* @__PURE__ */ new Uint16Array(1024);
 	_before = /* @__PURE__ */ new Uint16Array(1024);
 	_flag$1 = /* @__PURE__ */ new Uint8Array(1024);
+	_canFindPathScratch = /* @__PURE__ */ new Int16Array(66);
 	PathFinding_default = {
 		search,
 		searchLong,
+		canFindPath,
 		setGat,
 		updateGat,
 		searchLongIgnoreCellType,
@@ -112110,6 +112233,12 @@ var init_PacketStructure = __esmMin((() => {
 		this.leftDamage = fp.readLong();
 	};
 	PACKET.ZC.NOTIFY_ACT3.size = 34;
+	PACKET.ZC.STOPMOVE_FORCE = function PACKET_ZC_STOPMOVE_FORCE(fp, end) {
+		this.AID = fp.readULong();
+		this.xPos = fp.readShort();
+		this.yPos = fp.readShort();
+	};
+	PACKET.ZC.STOPMOVE_FORCE.size = 10;
 	PACKET.ZC.REQ_WEAR_EQUIP_ACK2 = function PACKET_ZC_REQ_WEAR_EQUIP_ACK2(fp, end) {
 		this.index = fp.readUShort();
 		this.wearLocation = fp.readUShort();
@@ -150120,6 +150249,7 @@ var init_PacketRegister = __esmMin((() => {
 		2245: PACKET.CH.PINCODE_REQUEST,
 		2247: PACKET.ZC.SKILL_ENTRY3,
 		2248: PACKET.ZC.NOTIFY_ACT3,
+		2253: PACKET.ZC.STOPMOVE_FORCE,
 		2256: PACKET.ZC.REQ_WEAR_EQUIP_ACK2,
 		2257: PACKET.ZC.REQ_TAKEOFF_EQUIP_ACK2,
 		2258: PACKET.ZC.FASTMOVE,
@@ -263355,6 +263485,1345 @@ var init_JoystickShortcutMapper = __esmMin((() => {
 		}
 	};
 }));
+// src/Renderer/Entity/EntityWalk.js
+/**
+* Convert world cell-center float coordinate (where integer `c` is the center of cell `c`)
+* into `(col, row, subX, subY)` with `subX, subY` in `[0..15]` (8 = cell center).
+* Matches CGameMode::WorldSubcell.
+*
+* @param {number} x
+* @param {number} y
+* @param {object} [out]
+* @returns {{col: number, row: number, subX: number, subY: number}}
+*/
+function worldToSubcell(x, y, out = _subcellScratch) {
+	const gx = x + .5;
+	const gy = y + .5;
+	const col = Math.floor(gx);
+	const row = Math.floor(gy);
+	const subX = Math.max(0, Math.min(15, Math.floor((gx - col) * 16)));
+	const subY = Math.max(0, Math.min(15, Math.floor((gy - row) * 16)));
+	out.col = col;
+	out.row = row;
+	out.subX = subX;
+	out.subY = subY;
+	return out;
+}
+/**
+* Convert a server `(cell, subcell)` pair (`subcell` in `0..15`, `8` = cell center)
+* into roBrowser float cell coordinates.
+*
+* @param {number} cell
+* @param {number} [sub=8]
+* @returns {number}
+*/
+function subcellToCoord(cell, sub = 8) {
+	return cell + ((typeof sub === "number" ? sub : 8) - 8) * .0625;
+}
+/**
+* Build per-waypoint arrival timestamps on `walk.ticks`
+* (matches CPathFinder::BuildMovementRoute in MovementRoute.cpp).
+*
+* @param {WalkStructure} walk
+* @param {number} count Number of waypoints (path pairs)
+* @param {number} routeStartTick Server timestamp in ms
+* @param {number} startX Fractional start X
+* @param {number} startY Fractional start Y
+* @param {number} speed Step duration in ms per straight cell
+*/
+function buildMovementRoute(walk, count, routeStartTick, startX, startY, speed) {
+	walk.startX = startX;
+	walk.startY = startY;
+	walk.count = count;
+	walk.total = count * 2;
+	walk.index = 2;
+	if (count <= 0) return;
+	const start = routeStartTick >>> 0;
+	walk.ticks[0] = start;
+	if (count > 1) {
+		const path = walk.path;
+		const dx0 = path[2] - startX;
+		const dy0 = path[3] - startY;
+		const initDuration = Math.floor(Math.hypot(dx0, dy0) * speed);
+		walk.ticks[1] = start + initDuration >>> 0;
+		const diagDuration = Math.floor(speed * DIAGONAL_FACTOR);
+		for (let i = 1; i < count - 1; ++i) {
+			const isDiag = path[(i + 1) * 2] !== path[i * 2] && path[(i + 1) * 2 + 1] !== path[i * 2 + 1];
+			walk.ticks[i + 1] = walk.ticks[i] + (isDiag ? diagDuration : speed) >>> 0;
+		}
+	}
+}
+/**
+* Find the active target waypoint for `serverTime`
+* (matches MovementRouteInterpolation::NextPoint in MovementRoute.cpp).
+*
+* @param {WalkStructure} walk
+* @param {number} serverTime
+* @param {object} [out]
+* @returns {{index: number, nextTick: number, x: number, y: number}}
+*/
+function nextPoint(walk, serverTime, out = _nextPointScratch) {
+	const count = walk.count;
+	if (count < 2 || walk.ticks[0] === 0) {
+		out.index = -1;
+		out.nextTick = 0;
+		out.x = walk.lastPos[0];
+		out.y = walk.lastPos[1];
+		return out;
+	}
+	const path = walk.path;
+	const ticks = walk.ticks;
+	if ((ticks[0] - serverTime | 0) > 0) {
+		out.index = 0;
+		out.nextTick = ticks[1];
+		out.x = path[2];
+		out.y = path[3];
+		return out;
+	}
+	const last = count - 1;
+	for (let i = 0; i < last; ++i) if ((serverTime - ticks[i] | 0) >= 0 && (ticks[i + 1] - serverTime | 0) > 0) {
+		out.index = i;
+		out.nextTick = ticks[i + 1];
+		out.x = path[(i + 1) * 2];
+		out.y = path[(i + 1) * 2 + 1];
+		return out;
+	}
+	out.index = -1;
+	out.nextTick = ticks[last];
+	out.x = path[last * 2];
+	out.y = path[last * 2 + 1];
+	return out;
+}
+/**
+* WalkStructure — pathfinding movement controller for entity walking
+*
+* @class WalkStructure
+*/
+function WalkStructure() {
+	this.speed = 150;
+	this.tick = 0;
+	this.prevTick = 0;
+	this.lastServerTime = 0;
+	this.dist = 0;
+	this.path = new Int16Array((PathFinding_default.MAX_WALKPATH + 1) * 2);
+	this.ticks = new Uint32Array(PathFinding_default.MAX_WALKPATH + 1);
+	this.pos = /* @__PURE__ */ new Float32Array(3);
+	this.lastPos = /* @__PURE__ */ new Float32Array(3);
+	this.startX = 0;
+	this.startY = 0;
+	this.pathStartCell = 0;
+	this.destCellX = -1;
+	this.destCellY = -1;
+	this.onEnd = null;
+	this.index = 0;
+	this.total = 0;
+	this.count = 0;
+}
+/**
+* Convert dx/dy offset to a floating-point direction in [0..8).
+* 0 = south, 2 = west, 4 = north, 6 = east.
+*/
+function offsetToFloatDir(dx, dy) {
+	if (dx === 0 && dy === 0) return 0;
+	let dir = (-Math.atan2(dy, dx) / (Math.PI / 4) + 6) % 8;
+	if (dir < 0) dir += 8;
+	return dir;
+}
+/**
+* Quantize floating-point direction to integer [0..7].
+*/
+function quantizeDir(floatDir) {
+	return Math.round(floatDir) % 8;
+}
+/**
+* Check whether this entity should reserve a cell in the stationary actor registry
+* (matches CGameActor::RegisterPos, CPlayer::RegisterPos no-op, and CNpc::RegisterPos exclusions).
+*
+* @param {object} entity
+* @returns {boolean}
+*/
+function isBlockingActor(entity) {
+	if (entity === SessionStorage_default.Entity || entity.GID === void 0 || entity.GID === null || entity.GID < 0) return false;
+	const Ctor = entity.constructor;
+	const type = entity.objecttype;
+	if (typeof type !== "number" || type < 0) return false;
+	if (Ctor.TYPE_ITEM !== void 0 && type === Ctor.TYPE_ITEM || Ctor.TYPE_ITEM2 !== void 0 && type === Ctor.TYPE_ITEM2 || Ctor.TYPE_SKILL !== void 0 && type === Ctor.TYPE_SKILL || Ctor.TYPE_CHAT !== void 0 && type === Ctor.TYPE_CHAT || Ctor.TYPE_PET !== void 0 && type === Ctor.TYPE_PET || Ctor.TYPE_NPC2 !== void 0 && type === Ctor.TYPE_NPC2) return false;
+	if (entity._job === 45 || entity._job === 111 || entity._job === 139) return false;
+	return true;
+}
+/**
+* Register this actor's current cell in the stationary actor registry
+* (matches CGameActor::RegisterPos; no-op for local player per CPlayer::RegisterPos).
+*/
+function registerPos$1() {
+	if (!isBlockingActor(this)) return;
+	const Manager = this.constructor && this.constructor.Manager;
+	if (!Manager || typeof Manager.registerPos !== "function") return;
+	const sub = worldToSubcell(this.position[0], this.position[1]);
+	Manager.registerPos(this.GID, sub.col, sub.row);
+}
+/**
+* Unregister this actor from the stationary actor registry
+* (matches CGameActor::UnRegisterPos; no-op for local player per CPlayer::UnRegisterPos).
+*/
+function unregisterPos$1() {
+	if (this === SessionStorage_default.Entity) return;
+	const Manager = this.constructor && this.constructor.Manager;
+	if (Manager && typeof Manager.unregisterPos === "function") Manager.unregisterPos(this.GID);
+}
+/**
+* Compute and store a movement route from `(startX, startY, subX, subY)` to `(destX, destY)`
+* (matches CGameActor::FindRoute in ActorMovementRoute.cpp).
+*
+* @param {number} startX
+* @param {number} startY
+* @param {number} subX
+* @param {number} subY
+* @param {number} destX
+* @param {number} destY
+* @param {number} [speed]
+* @param {number} [routeStartTick]
+* @param {number} [range=0]
+* @returns {boolean}
+*/
+function findRoute(startX, startY, subX, subY, destX, destY, speed, routeStartTick, range = 0) {
+	const sx = startX | 0;
+	const sy = startY | 0;
+	const dx = destX | 0;
+	const dy = destY | 0;
+	if (sx === dx && sy === dy) return false;
+	const moveSpeed = Math.max(1, (typeof speed === "number" && speed > 0 ? speed : this.walk.speed) | 0);
+	const path = this.walk.path;
+	const count = PathFinding_default.search(sx, sy, dx, dy, range || 0, path);
+	if (!count || count <= 1) return false;
+	const sCoordX = subcellToCoord(sx, subX);
+	const sCoordY = subcellToCoord(sy, subY);
+	const nowServer = SessionStorage_default.getServerTime();
+	let startTick = typeof routeStartTick === "number" && routeStartTick > 0 ? routeStartTick >>> 0 : nowServer >>> 0;
+	buildMovementRoute(this.walk, count, startTick, sCoordX, sCoordY, moveSpeed);
+	if ((this.walk.ticks[count - 1] - nowServer | 0) <= 0) {
+		const retrySpeed = Math.max(1, Math.floor(moveSpeed * 10 / 13));
+		startTick = nowServer >>> 0;
+		buildMovementRoute(this.walk, count, startTick, sCoordX, sCoordY, retrySpeed);
+	}
+	this.walk.tick = startTick;
+	this.walk.prevTick = Date.now();
+	this.walk.lastServerTime = nowServer;
+	this.walk.pathStartCell = 0;
+	this.walk.destCellX = dx;
+	this.walk.destCellY = dy;
+	this.walk.pos.set(this.position);
+	this.walk.lastPos.set(this.position);
+	return true;
+}
+/**
+* Start walking to a destination cell (AM_MOVE / AM_INITMOVEENTRY / AM_MOVEENTRY).
+*
+* @param {number} from_x
+* @param {number} from_y
+* @param {number} to_x
+* @param {number} to_y
+* @param {number} [range]
+* @param {number} [moveStartTime]
+* @param {number} [moveEndTime]
+* @param {boolean} [isFastMove=false]
+* @param {number} [fastSpeed]
+* @param {number} [subX=8]
+* @param {number} [subY=8]
+* @param {boolean} [isMoveEntryUpdate=false] True for existing-actor AM_MOVEENTRY (does not force ST_STAND on failure)
+*/
+function walkTo(from_x, from_y, to_x, to_y, range, moveStartTime, moveEndTime, isFastMove, fastSpeed, subX = 8, subY = 8, isMoveEntryUpdate = false) {
+	if (isFastMove) {
+		this.stopMove(to_x, to_y, fastSpeed || 15, false);
+		return;
+	}
+	const isLocalPlayer = this === SessionStorage_default.Entity;
+	if (isLocalPlayer) this.preMoveOn = false;
+	const curX = this.position[0];
+	const curY = this.position[1];
+	if (!isFinite(curX) || !isFinite(curY) || curX === 0 && curY === 0) {
+		this.position[0] = subcellToCoord(from_x | 0, subX);
+		this.position[1] = subcellToCoord(from_y | 0, subY);
+		this.position[2] = Altitude.getCellHeight(this.position[0], this.position[1]);
+	}
+	const hadRoute = this.walk && this.walk.count > 1;
+	const moveSpeed = this.walk.speed || 150;
+	let found = this.findRoute(from_x, from_y, subX, subY, to_x, to_y, moveSpeed, moveStartTime, range || 0);
+	if (!found && isLocalPlayer) {
+		const sub = worldToSubcell(this.position[0], this.position[1]);
+		found = this.findRoute(sub.col, sub.row, sub.subX, sub.subY, to_x, to_y, moveSpeed, moveStartTime, range || 0);
+	}
+	if (found) {
+		if (!hadRoute) this.walk.dist = 0;
+		this._knockbackDestX = null;
+		this._knockbackDestY = null;
+		this.isNeverAnimation = false;
+		this.isFastMoving = false;
+		this._fastMoveTrail = false;
+		this._preserveDirection = false;
+		this.setState(this.ACTION.WALK, true);
+		this.walk.pathStartCell = 0;
+		if (this.walk.count >= 2) {
+			const initDir = offsetToFloatDir(this.walk.path[2] - this.position[0], this.walk.path[3] - this.position[1]);
+			this.direction = quantizeDir(initDir);
+		}
+	} else if (!isLocalPlayer && !isMoveEntryUpdate) {
+		this.resetRoute();
+		this.setState(this.ACTION.IDLE, true);
+	}
+}
+/**
+* Stop actor movement (matches CGameActor::SendMsg(AM_STOPMOVE) in GameObject.cpp:2350-2401).
+* Handles both ID_ZC_STOPMOVE (isForce=false, customSpeed=0), ID_ZC_STOPMOVE_FORCE (isForce=true, customSpeed=0),
+* and ID_ZC_FASTMOVE (isForce=false, customSpeed=15).
+*
+* @param {number} x Target X cell
+* @param {number} y Target Y cell
+* @param {number} [customSpeed=0] 0 for standard stop (2ms/cell, 55ms if Asura), >0 for fast move (e.g. 15)
+* @param {boolean} [isForce=false] True for ID_ZC_STOPMOVE_FORCE (0x8cd): does not reset ST_DAMAGE position
+* @returns {boolean} True if a route was created
+*/
+function stopMove(x, y, customSpeed = 0, isForce = false) {
+	const tx = x | 0;
+	const ty = y | 0;
+	const routeStartTick = SessionStorage_default.getServerTime();
+	const sub = worldToSubcell(this.position[0], this.position[1]);
+	const speed = customSpeed === 0 ? this.isAsuraAttack ? 55 : 2 : customSpeed;
+	const resetPosition = !isForce;
+	if (this === SessionStorage_default.Entity) this.preMoveOn = false;
+	const found = this.findRoute(sub.col, sub.row, sub.subX, sub.subY, tx, ty, speed, routeStartTick);
+	this.walk.destCellX = tx;
+	this.walk.destCellY = ty;
+	if (found) {
+		this.unregisterPos();
+		if (customSpeed === 0) {
+			this.position[0] = tx;
+			this.position[1] = ty;
+			this.position[2] = Altitude.getCellHeight(tx, ty);
+			if (resetPosition) {
+				this.damageDestX = tx;
+				this.damageDestY = ty;
+				this._knockbackDestX = null;
+				this._knockbackDestY = null;
+			}
+			this.setState(this.ACTION.WALK, resetPosition);
+			this.walk.pathStartCell = 0;
+			this.isNeverAnimation = true;
+		} else {
+			this._knockbackDestX = null;
+			this._knockbackDestY = null;
+			this.setState(this.ACTION.WALK, false);
+			this.walk.pathStartCell = 0;
+			this.isNeverAnimation = false;
+			this.isMotionFreezed = true;
+		}
+		return true;
+	}
+	const inDamage = this.action === this.ACTION.HURT;
+	this.resetRoute();
+	if (resetPosition || !inDamage) {
+		this.position[0] = tx;
+		this.position[1] = ty;
+		this.position[2] = Altitude.getCellHeight(tx, ty);
+		this.walk.lastPos.set(this.position);
+		if (resetPosition) {
+			this.damageDestX = tx;
+			this.damageDestY = ty;
+			this._knockbackDestX = null;
+			this._knockbackDestY = null;
+		}
+	}
+	this.setState(this.ACTION.IDLE, resetPosition);
+	return false;
+}
+/**
+* Fast relocation (matches CGameActor::SendMsg(AM_FASTMOVE) in GameObject.cpp:4501-4517).
+*
+* @param {number} x
+* @param {number} y
+*/
+function fastMove(x, y) {
+	if (this.objecttype === this.constructor.TYPE_PC) this._fastMoveTrail = true;
+	this.isFastMoving = true;
+	if (this.stopMove(x, y, 15, false)) {
+		this.animation.frame = 7;
+		this.isMotionFreezed = true;
+	}
+}
+/**
+* Compatibility wrapper for fast relocation callers.
+*
+* @param {number} to_x
+* @param {number} to_y
+* @param {number} [speed=15]
+* @param {function} [onEnd]
+* @param {boolean} [keepDirection=false]
+* @returns {boolean}
+*/
+function fastMoveTo(to_x, to_y, speed = 15, onEnd = null, keepDirection = false) {
+	this._preserveDirection = !!keepDirection;
+	const started = this.stopMove(to_x, to_y, speed || 15, false);
+	if (started) {
+		this.isFastMoving = true;
+		if (onEnd) this.walk.onEnd = onEnd;
+	} else if (onEnd) onEnd();
+	return started;
+}
+/**
+* Desktop AM_PREMOVE handler (Player.cpp:4078-4083).
+*
+* @param {number} x
+* @param {number} y
+*/
+function preMove(x, y) {
+	this.preMoveOn = true;
+	this.preMoveStartTick = Date.now();
+	this.preMoveDestX = x | 0;
+	this.preMoveDestY = y | 0;
+}
+/**
+* Queue a delayed hit impact (matches CGameActor::willBeAttackedList / AM_WILL_BE_ATTACKED).
+*
+* @param {object} msg
+*/
+function queueDamage(msg) {
+	this.damageQueue.push(msg);
+}
+/**
+* Process due damage impacts on the frame loop before movement/state processing
+* (matches CGameActor::ProcessDamageMessages + AM_ATTACKED* in GameObject.cpp:1745-2025).
+*/
+function processDamageMessages() {
+	const queue = this.damageQueue;
+	if (!queue || queue.length === 0) return;
+	const now = Date.now();
+	for (let i = 0; i < queue.length;) {
+		const msg = queue[i];
+		if (now >= msg.time) {
+			queue.splice(i, 1);
+			if (typeof msg.onImpact === "function") msg.onImpact();
+			const hasKnockback = typeof msg.cellX === "number" && typeof msg.cellY === "number" && msg.cellX >= 0 && msg.cellY >= 0;
+			const isPC = this.objecttype === this.constructor.TYPE_PC || this.objecttype === this.constructor.TYPE_DISGUISED;
+			const isAttacking = this.action === this.ACTION.ATTACK || this.action === this.ACTION.ATTACK1 || this.action === this.ACTION.ATTACK2 || this.action === this.ACTION.ATTACK3;
+			if (msg.damage > 0 && !msg.isEndure && this.action !== this.ACTION.DIE && !(isPC && isAttacking)) {
+				this.damageDestX = hasKnockback ? msg.cellX : this.position[0];
+				this.damageDestY = hasKnockback ? msg.cellY : this.position[1];
+				this._knockbackDestX = null;
+				this._knockbackDestY = null;
+				const opt = {};
+				if (typeof msg.attackedMT === "number" && msg.attackedMT > 0) opt.speed = Math.max(24, msg.attackedMT / 4);
+				this.setState(this.ACTION.HURT, true, opt);
+			} else if (hasKnockback) {
+				if (this.action === this.ACTION.HURT) {
+					this.damageDestX = msg.cellX;
+					this.damageDestY = msg.cellY;
+					this.damageStartTick = now;
+				} else {
+					if (this.action === this.ACTION.WALK && !this.isFastMoving) {
+						this.resetRoute();
+						this.setState(this.ACTION.IDLE, false);
+					}
+					this._knockbackDestX = msg.cellX;
+					this._knockbackDestY = msg.cellY;
+					this._knockbackStartTick = now;
+				}
+			}
+		} else ++i;
+	}
+}
+/**
+* Process walking and ST_DAMAGE interpolation each frame
+* (matches CPlayer::OnProcess preMoveOn + CGameActor::ProcessState ST_MOVE & ST_DAMAGE).
+*/
+function walkProcess() {
+	if (this.objecttype === this.constructor.TYPE_FALCON || this.objecttype === this.constructor.TYPE_WUG || this.objecttype === this.constructor.TYPE_CART) return;
+	const now = Date.now();
+	const serverTime = SessionStorage_default.getServerTime(now);
+	const walk = this.walk;
+	const pos = this.position;
+	if (this === SessionStorage_default.Entity && this.preMoveOn) {
+		if (now > ((SessionStorage_default.ping && SessionStorage_default.ping.averagePing ? SessionStorage_default.ping.averagePing : 0) >> 1) + this.preMoveStartTick) {
+			this.preMoveOn = false;
+			const sub = worldToSubcell(pos[0], pos[1]);
+			if (this.findRoute(sub.col, sub.row, sub.subX, sub.subY, this.preMoveDestX, this.preMoveDestY, walk.speed, serverTime)) {
+				this.setState(this.ACTION.WALK, true);
+				walk.pathStartCell = 0;
+			}
+		}
+	}
+	if (typeof this._knockbackDestX === "number" && typeof this._knockbackDestY === "number" && isFinite(this._knockbackDestX) && isFinite(this._knockbackDestY)) {
+		const remaining = this._knockbackStartTick - now + 200;
+		const elapsed = this.lastProcessStateTime ? Math.max(0, now - this.lastProcessStateTime) : 0;
+		if (remaining > 0 && elapsed > 0) {
+			const ratio = Math.min(elapsed / remaining, 1);
+			pos[0] += (this._knockbackDestX - pos[0]) * ratio;
+			pos[1] += (this._knockbackDestY - pos[1]) * ratio;
+			pos[2] = Altitude.getCellHeight(pos[0], pos[1]);
+		} else if (remaining <= 0) {
+			pos[0] = this._knockbackDestX;
+			pos[1] = this._knockbackDestY;
+			pos[2] = Altitude.getCellHeight(pos[0], pos[1]);
+			walk.lastPos.set(pos);
+			this._knockbackDestX = null;
+			this._knockbackDestY = null;
+			if (this.action !== this.ACTION.WALK && this.action !== this.ACTION.DIE) this.registerPos();
+		}
+	}
+	if (this.action === this.ACTION.HURT) {
+		const hasDest = typeof this.damageDestX === "number" && typeof this.damageDestY === "number" && isFinite(this.damageDestX) && isFinite(this.damageDestY);
+		if (hasDest) {
+			const remaining = this.damageStartTick - now + 200;
+			const elapsed = this.lastProcessStateTime ? Math.max(0, now - this.lastProcessStateTime) : 0;
+			if (remaining > 0 && elapsed > 0) {
+				const ratio = Math.min(elapsed / remaining, 1);
+				pos[0] += (this.damageDestX - pos[0]) * ratio;
+				pos[1] += (this.damageDestY - pos[1]) * ratio;
+				pos[2] = Altitude.getCellHeight(pos[0], pos[1]);
+			}
+		}
+		if (!this.animation.play) {
+			if (hasDest) {
+				pos[0] = this.damageDestX;
+				pos[1] = this.damageDestY;
+				pos[2] = Altitude.getCellHeight(pos[0], pos[1]);
+			}
+			this.setState(this.ACTION.IDLE, true);
+		}
+		this.lastProcessStateTime = now;
+		walk.lastServerTime = serverTime;
+		return;
+	}
+	if ((this.action === this.ACTION.WALK || this.isFastMoving) && walk.count >= 2 && walk.ticks[0] !== 0) {
+		const oldX = pos[0];
+		const oldY = pos[1];
+		const pt = nextPoint(walk, serverTime);
+		walk.pathStartCell = pt.index;
+		const lastServer = walk.lastServerTime || serverTime;
+		const dtNext = Math.max(0, pt.nextTick - lastServer | 0);
+		const dtNow = Math.max(0, serverTime - lastServer | 0);
+		if (dtNext > 0 && dtNow > 0) {
+			const ratio = Math.min(dtNow / dtNext, 1);
+			pos[0] = oldX + (pt.x - oldX) * ratio;
+			pos[1] = oldY + (pt.y - oldY) * ratio;
+		}
+		if (!this.isNeverAnimation) {
+			if (!this._preserveDirection && (pos[0] !== oldX || pos[1] !== oldY)) this.direction = quantizeDir(offsetToFloatDir(pos[0] - oldX, pos[1] - oldY));
+			const stepDist = Math.hypot(pos[0] - oldX, pos[1] - oldY);
+			walk.dist += stepDist;
+		}
+		walk.lastPos[0] = pos[0];
+		walk.lastPos[1] = pos[1];
+		walk.index = pt.index >= 0 ? (pt.index + 1) * 2 : walk.total;
+		walk.prevTick = now;
+		if (pt.index !== -1 || (serverTime - pt.nextTick | 0) < 0) {
+			pos[2] = Altitude.getCellHeight(pos[0], pos[1]);
+			this.lastProcessStateTime = now;
+			walk.lastServerTime = serverTime;
+			return;
+		}
+		pos[0] = pt.x;
+		pos[1] = pt.y;
+		pos[2] = Altitude.getCellHeight(pt.x, pt.y);
+		walk.lastPos.set(pos);
+		this.isNeverAnimation = false;
+		this.isMotionFreezed = false;
+		this.isFastMoving = false;
+		this._fastMoveTrail = false;
+		this._preserveDirection = false;
+		this.isAsuraAttack = false;
+		this.setState(this.ACTION.IDLE, true);
+		this.onWalkEnd();
+		if (walk.onEnd) {
+			const cb = walk.onEnd;
+			walk.onEnd = null;
+			cb();
+		}
+		this.resetRoute();
+		this.lastProcessStateTime = now;
+		walk.lastServerTime = serverTime;
+		return;
+	}
+	this.lastProcessStateTime = now;
+	walk.lastServerTime = serverTime;
+}
+/**
+* Trigger companion attack lunge/dive (matches CMsgEffect::SendMsg(AM_REQ_ATTACK) in MsgEffect.cpp:1642-1658).
+*
+* @param {number} targetX Target cell X
+* @param {number} targetY Target cell Y
+* @param {number} [targetZ] Target world height (optional)
+*/
+function triggerCompanionAttack(targetX, targetY, targetZ) {
+	if (this.objecttype === this.constructor.TYPE_FALCON) {
+		const tz = typeof targetZ === "number" ? targetZ : Altitude.getCellHeight(targetX, targetY);
+		this._velX = (targetX - this.position[0]) / 10;
+		this._velY = (targetY - this.position[1]) / 10;
+		this._velZ = (tz - this.position[2]) / 10;
+		this._activeMotion = 1;
+		this._motionInitialized = false;
+		this._attackTick = 0;
+		this._attackClimbing = false;
+	} else if (this.objecttype === this.constructor.TYPE_WUG) {
+		this._velX = (targetX - this.position[0]) / 10;
+		this._velY = (targetY - this.position[1]) / 10;
+		this._activeMotion = 1;
+		this._attackTick = 0;
+		this.setAction({
+			action: this.ACTION.ATTACK,
+			frame: 0,
+			repeat: false,
+			play: true,
+			next: false
+		});
+	}
+}
+/**
+* Update attached companion entities (Cart, Falcon/Owl/Windhawk Hawk, Wug/Baby Warg/Windhawk Wolf)
+* using exact desktop CMsgEffect::FollowOwner & OnProcess physics (normalized to 60Hz ticks).
+*
+* Scale conversion: desktop cellSize = 5.0 world units = 1.0 roBrowser map cell.
+*/
+function entitiesWalkProcess() {
+	if (!this.cart && !this.falcon && !this.wug) return;
+	const now = Date.now();
+	const dtTick = this._companionLastTick ? Math.min(Math.max((now - this._companionLastTick) / DESKTOP_EFFECT_TICK_MS, 0), 4) : 1;
+	this._companionLastTick = now;
+	const ownerX = this.position[0];
+	const ownerY = this.position[1];
+	const isOwnerHidden = !!this.hideEntity || !!(this._effectState & (StatusState_default.EffectState.INVISIBLE | StatusState_default.EffectState.HIDE | StatusState_default.EffectState.CLOAK));
+	if (this.cart) {
+		const cart = this.cart;
+		const retDist = 1;
+		const dx = cart.position[0] - ownerX;
+		const dy = cart.position[1] - ownerY;
+		const dist = Math.hypot(dx, dy);
+		if (dist > retDist) {
+			const factor = retDist / dist;
+			const newX = ownerX + dx * factor;
+			const newY = ownerY + dy * factor;
+			const deltaMove = Math.hypot(newX - cart.position[0], newY - cart.position[1]);
+			cart.position[0] = newX;
+			cart.position[1] = newY;
+			cart.position[2] = Altitude.getCellHeight(newX, newY);
+			if (cart.walk) cart.walk.dist += deltaMove;
+			cart.direction = quantizeDir(offsetToFloatDir(ownerX - newX, ownerY - newY));
+			if (cart.action !== cart.ACTION.WALK) cart.setAction({
+				action: cart.ACTION.WALK,
+				play: true,
+				repeat: true
+			});
+		} else if (cart.action !== cart.ACTION.IDLE) cart.setAction({
+			action: cart.ACTION.IDLE,
+			frame: cart.animation.frame,
+			play: false,
+			repeat: true
+		});
+		cart.effectColor.set(this.effectColor);
+		cart.hideEntity = isOwnerHidden;
+	}
+	if (this.falcon) {
+		const bird = this.falcon;
+		const birdX = bird.position[0];
+		const birdY = bird.position[1];
+		if (bird._activeMotion === 1) {
+			const toOwnerX = ownerX - birdX;
+			const toOwnerY = ownerY - birdY;
+			if (toOwnerX !== 0 || toOwnerY !== 0) bird.direction = (quantizeDir(offsetToFloatDir(toOwnerX, toOwnerY)) + 4) % 8;
+			else if (bird._velX !== 0 || bird._velY !== 0) bird.direction = quantizeDir(offsetToFloatDir(bird._velX, bird._velY));
+			if (bird.action !== bird.ACTION.WALK || bird.animation.play !== false) bird.setAction({
+				action: bird.ACTION.WALK,
+				frame: 0,
+				play: false,
+				repeat: false
+			});
+			bird.position[0] += bird._velX * dtTick;
+			bird.position[1] += bird._velY * dtTick;
+			if (bird._attackTick <= 10 || bird._attackTick >= 25) bird.position[2] += bird._velZ * dtTick;
+			if (!bird._attackClimbing && bird._attackTick >= 25) {
+				bird._attackClimbing = true;
+				bird._velZ *= -1.9;
+			}
+			bird._attackTick += dtTick;
+			if (bird._attackTick > 35) {
+				bird._activeMotion = 0;
+				bird._attackClimbing = false;
+				bird._motionInitialized = false;
+			}
+		} else {
+			const dist = Math.hypot(birdX - ownerX, birdY - ownerY);
+			let approach = false;
+			if (dist > 5 && !bird._motionInitialized) approach = true;
+			else if (dist <= 5 && !bird._motionInitialized) {
+				bird._motionInitialized = true;
+				approach = true;
+			}
+			if (approach) {
+				const step = Math.min(dtTick / 25, 1);
+				bird.position[0] += (ownerX - birdX) * step;
+				bird.position[1] += (ownerY - birdY) * step;
+				if (bird.action !== bird.ACTION.IDLE || bird.animation.play !== false || bird.animation.frame !== 8) bird.setAction({
+					action: bird.ACTION.IDLE,
+					frame: 8,
+					play: false,
+					repeat: true
+				});
+			} else {
+				if (dist > 2.4) {
+					const stepDist = Math.min(.2 * dtTick, dist);
+					bird.position[0] += (ownerX - birdX) / dist * stepDist;
+					bird.position[1] += (ownerY - birdY) / dist * stepDist;
+				} else if (dist > .6) {
+					const step = Math.min(dtTick / 20, 1);
+					bird.position[0] += (ownerX - birdX) * step;
+					bird.position[1] += (ownerY - birdY) * step;
+				}
+				if (bird.action !== bird.ACTION.IDLE || !bird.animation.play || bird.animation.speed !== BIRD_ANIM_SPEED_MS) bird.setAction({
+					action: bird.ACTION.IDLE,
+					frame: 0,
+					play: true,
+					repeat: true,
+					speed: BIRD_ANIM_SPEED_MS
+				});
+			}
+			bird.direction = quantizeDir(offsetToFloatDir(ownerX - bird.position[0], ownerY - bird.position[1]));
+			bird.position[2] = Altitude.getCellHeight(bird.position[0], bird.position[1]) + 5;
+		}
+		bird.effectColor[3] = this.effectColor[3];
+		bird.hideEntity = isOwnerHidden;
+	}
+	if (this.wug) {
+		const wug = this.wug;
+		const wugX = wug.position[0];
+		const wugY = wug.position[1];
+		if (wug._activeMotion === 1) {
+			const toOwnerX = ownerX - wugX;
+			const toOwnerY = ownerY - wugY;
+			if (toOwnerX !== 0 || toOwnerY !== 0) wug.direction = (quantizeDir(offsetToFloatDir(toOwnerX, toOwnerY)) + 4) % 8;
+			else if (wug._velX !== 0 || wug._velY !== 0) wug.direction = quantizeDir(offsetToFloatDir(wug._velX, wug._velY));
+			if (wug._attackTick < 8) {
+				const moveTicks = Math.min(dtTick, 8 - wug._attackTick);
+				wug.position[0] += wug._velX * moveTicks;
+				wug.position[1] += wug._velY * moveTicks;
+			}
+			wug._attackTick += dtTick;
+			if (!wug.animation.play || wug._attackTick >= WARG_ATTACK_FALLBACK_TICKS) wug._activeMotion = 0;
+		} else {
+			const dist = Math.hypot(wugX - ownerX, wugY - ownerY);
+			let desiredAction = wug.action;
+			if (dist > 3) {
+				const dx = wugX - ownerX;
+				const dy = wugY - ownerY;
+				const radius = dist - .14 * dtTick;
+				const scale = (radius <= 3 ? 2.98 : radius) / dist;
+				const newX = ownerX + dx * scale;
+				const newY = ownerY + dy * scale;
+				wug.walk.dist += Math.hypot(newX - wugX, newY - wugY);
+				wug.position[0] = newX;
+				wug.position[1] = newY;
+				if (this.action === this.ACTION.IDLE && dist < 3.2) desiredAction = wug.ACTION.IDLE;
+				else desiredAction = wug.ACTION.WALK;
+			} else if (this.action === this.ACTION.HURT) desiredAction = wug.ACTION.HURT;
+			else if (this.action === this.ACTION.DIE) desiredAction = wug.ACTION.DIE;
+			else if (this.action === this.ACTION.IDLE || dist <= 2.8) desiredAction = wug.ACTION.IDLE;
+			if (wug.action !== desiredAction) wug.setAction({
+				action: desiredAction,
+				frame: 0,
+				play: true,
+				repeat: desiredAction !== wug.ACTION.DIE
+			});
+			wug.direction = quantizeDir(offsetToFloatDir(ownerX - wug.position[0], ownerY - wug.position[1]));
+		}
+		wug.position[2] = Altitude.getCellHeight(wug.position[0], wug.position[1]);
+		wug.effectColor[3] = this.effectColor[3];
+		wug.hideEntity = isOwnerHidden;
+	}
+}
+/**
+* Reset active route state.
+*
+* @param {boolean} [keepDistance=false]
+*/
+function resetRoute(keepDistance) {
+	if (this.isFastMoving && this._bodyState !== StatusState_default.BodyState.STONE && this._bodyState !== StatusState_default.BodyState.FREEZE) this.isMotionFreezed = false;
+	this.isFastMoving = false;
+	this._fastMoveTrail = false;
+	this._preserveDirection = false;
+	this.isNeverAnimation = false;
+	this.walk.tick = 0;
+	this.walk.prevTick = 0;
+	if (!keepDistance) this.walk.dist = 0;
+	this.walk.path.fill(0);
+	this.walk.ticks.fill(0);
+	this.walk.lastPos[0] = 0;
+	this.walk.lastPos[1] = 0;
+	this.walk.lastPos[2] = 0;
+	this.walk.pathStartCell = 0;
+	if (this.walk.onEnd) {
+		const cb = this.walk.onEnd;
+		this.walk.onEnd = null;
+		cb();
+	}
+	this.walk.index = 0;
+	this.walk.total = 0;
+	this.walk.count = 0;
+}
+/**
+* Legacy helper kept for compatibility if external plugins invoke it.
+*/
+function walkToNonWalkableGround(from_x, from_y, to_x, to_y, range, isOverShoot, isAttacking) {
+	if ((this.objecttype === this.constructor.TYPE_FALCON || this.objecttype === this.constructor.TYPE_WUG) && isAttacking) this.triggerCompanionAttack(to_x, to_y);
+}
+function distance(entity1, entity2) {
+	const x1 = entity1.position[0];
+	const y1 = entity1.position[1];
+	const x2 = entity2.position[0];
+	const y2 = entity2.position[1];
+	return Math.hypot(x2 - x1, y2 - y1);
+}
+/**
+* Initialize and export methods
+*/
+function Init$11() {
+	this.onWalkEnd = function onWalkEnd() {};
+	this._preserveDirection = false;
+	this.isFastMoving = false;
+	this._fastMoveTrail = false;
+	this._enableTrail = false;
+	this.lastProcessStateTime = 0;
+	this.standTick = Date.now() - 1200;
+	this.preMoveOn = false;
+	this.preMoveStartTick = 0;
+	this.preMoveDestX = -1;
+	this.preMoveDestY = -1;
+	this.damageQueue = [];
+	this._knockbackDestX = null;
+	this._knockbackDestY = null;
+	this._knockbackStartTick = 0;
+	this._companionLastTick = 0;
+	this._activeMotion = 0;
+	this._motionInitialized = false;
+	this._attackTick = 0;
+	this._attackClimbing = false;
+	this._velX = 0;
+	this._velY = 0;
+	this._velZ = 0;
+	this.walk = new WalkStructure();
+	this.findRoute = findRoute;
+	this.walkTo = walkTo;
+	this.stopMove = stopMove;
+	this.fastMove = fastMove;
+	this.fastMoveTo = fastMoveTo;
+	this.preMove = preMove;
+	this.walkToNonWalkableGround = walkToNonWalkableGround;
+	this.walkProcess = walkProcess;
+	this.entitiesWalkProcess = entitiesWalkProcess;
+	this.triggerCompanionAttack = triggerCompanionAttack;
+	this.queueDamage = queueDamage;
+	this.processDamageMessages = processDamageMessages;
+	this.registerPos = registerPos$1;
+	this.unregisterPos = unregisterPos$1;
+	this.resetRoute = resetRoute;
+	this.distance = distance;
+}
+var DIAGONAL_FACTOR, DESKTOP_EFFECT_TICK_MS, BIRD_ANIM_SPEED_MS, WARG_ATTACK_FALLBACK_TICKS, _subcellScratch, _nextPointScratch;
+var init_EntityWalk = __esmMin((() => {
+	init_PathFinding();
+	init_Altitude$1();
+	init_SessionStorage();
+	init_StatusState();
+	DIAGONAL_FACTOR = 1.414;
+	DESKTOP_EFFECT_TICK_MS = 16;
+	BIRD_ANIM_SPEED_MS = 96;
+	WARG_ATTACK_FALLBACK_TICKS = 120;
+	_subcellScratch = {
+		col: 0,
+		row: 0,
+		subX: 8,
+		subY: 8
+	};
+	_nextPointScratch = {
+		index: -1,
+		nextTick: 0,
+		x: 0,
+		y: 0
+	};
+}));
+// src/Engine/MapEngine/MovementController.js
+/**
+* Register a callback returning true if a movement-blocking menu window is open
+* (Laphine Synthesis, Laphine Upgrade, Item Reform, Enchant, Rune System — matches CGameMode::IsMenuWindowOpen).
+*
+* @param {function(): boolean} fn
+*/
+function setMenuWindowCheck(fn) {
+	_menuWindowCheck = fn;
+}
+/**
+* Check if any movement-blocking menu window is open.
+*
+* @returns {boolean}
+*/
+function isMenuWindowOpen() {
+	return typeof _menuWindowCheck === "function" ? !!_menuWindowCheck() : false;
+}
+/**
+* Set or clear the noMove lock (matches CGameMode::noMove / noMoveStartTick).
+*
+* @param {boolean} locked
+* @param {number} [now=Date.now()]
+*/
+function setNoMove(locked, now = Date.now()) {
+	SessionStorage_default.noMove = !!locked;
+	if (locked) SessionStorage_default.noMoveStartTick = now;
+}
+/**
+* Clear stale noMove lock after 5000ms on mouse press (matches GameMode.cpp:9973).
+*
+* @param {number} [now=Date.now()]
+*/
+function checkNoMoveTimeout(now = Date.now()) {
+	if (SessionStorage_default.noMove && now > SessionStorage_default.noMoveStartTick + NO_MOVE_TIMEOUT_MS) SessionStorage_default.noMove = false;
+}
+/**
+* Check if a cell is walkable (not blocked and not cliff).
+*
+* @param {number} x
+* @param {number} y
+* @returns {boolean}
+*/
+function isWalkableCell(x, y) {
+	return !!(Altitude.getCellType(x | 0, y | 0) & Altitude.TYPE.WALKABLE);
+}
+/**
+* Check if a target cell is directly valid for walking (matches CGameMode::IsValidCell).
+*
+* @param {object} player
+* @param {number} x
+* @param {number} y
+* @returns {boolean}
+*/
+function isValidMoveCell(player, x, y) {
+	const tx = x | 0;
+	const ty = y | 0;
+	if (!isWalkableCell(tx, ty)) return false;
+	if (player.walk && tx === player.walk.destCellX && ty === player.walk.destCellY) return false;
+	const sub = worldToSubcell(player.position[0], player.position[1]);
+	return PathFinding_default.canFindPath(sub.col, sub.row, tx, ty) && !EntityManager.isRegisterCell(tx, ty);
+}
+/**
+* Walk back along the line from clicked `(x, y)` toward the player checking the
+* 9-cell neighborhood at each step for the closest walkable, unregistered, reachable cell
+* (matches CGameMode::GetClosestValidCell in ClientMessenger.cpp:4046-4098).
+*
+* @param {object} player
+* @param {number} x
+* @param {number} y
+* @param {Array<number>} out [x, y]
+* @returns {boolean}
+*/
+function getClosestValidCell(player, x, y, out) {
+	const tx = x | 0;
+	const ty = y | 0;
+	const sub = worldToSubcell(player.position[0], player.position[1]);
+	const col = sub.col;
+	const row = sub.row;
+	const deltaX = col - tx;
+	const deltaY = row - ty;
+	if (Math.abs(deltaX) >= Math.abs(deltaY)) {
+		if (deltaX === 0) return false;
+		const step = deltaX > 0 ? 1 : -1;
+		for (let cellX = tx; cellX !== col; cellX += step) {
+			const cellY = Math.trunc((cellX - tx) * deltaY / deltaX) + ty;
+			for (let i = 0; i < CLOSEST_OFFSETS.length; ++i) {
+				const cx = cellX + CLOSEST_OFFSETS[i][0];
+				const cy = cellY + CLOSEST_OFFSETS[i][1];
+				if (isWalkableCell(cx, cy) && !EntityManager.isRegisterCell(cx, cy)) {
+					if (cx === col && cy === row) return false;
+					if (PathFinding_default.canFindPath(col, row, cx, cy)) {
+						out[0] = cx;
+						out[1] = cy;
+						return true;
+					}
+				}
+			}
+		}
+	} else {
+		if (deltaY === 0) return false;
+		const step = deltaY > 0 ? 1 : -1;
+		for (let cellY = ty; cellY !== row; cellY += step) {
+			const cellX = Math.trunc((cellY - ty) * deltaX / deltaY) + tx;
+			for (let i = 0; i < CLOSEST_OFFSETS.length; ++i) {
+				const cx = cellX + CLOSEST_OFFSETS[i][0];
+				const cy = cellY + CLOSEST_OFFSETS[i][1];
+				if (isWalkableCell(cx, cy) && !EntityManager.isRegisterCell(cx, cy)) {
+					if (cx === col && cy === row) return false;
+					if (PathFinding_default.canFindPath(col, row, cx, cy)) {
+						out[0] = cx;
+						out[1] = cy;
+						return true;
+					}
+				}
+			}
+		}
+	}
+	return false;
+}
+/**
+* Resolve a ground click `(x, y)` to a valid destination cell (matches GameMode.cpp:9608-9628).
+*
+* @param {object} player
+* @param {number} x
+* @param {number} y
+* @param {Array<number>} out
+* @returns {boolean}
+*/
+function resolveGroundClickCell(player, x, y, out) {
+	const tx = x | 0;
+	const ty = y | 0;
+	if (isValidMoveCell(player, tx, ty)) {
+		out[0] = tx;
+		out[1] = ty;
+		return true;
+	}
+	return getClosestValidCell(player, tx, ty, out);
+}
+/**
+* Low-level move packet sender with 350ms standTick throttle and IsMenuWindowOpen guard
+* (matches CPlayer::SendMsg(AM_REQ_MOVE_PRIMITIVE) -> CGameMode::SendMsg(MM_REQUEST_MOVE)).
+*
+* @param {number} x
+* @param {number} y
+* @param {number} [now=Date.now()]
+* @returns {boolean} True if packet was sent
+*/
+function requestMovePrimitive(x, y, now = Date.now()) {
+	const player = SessionStorage_default.Entity;
+	if (!player || player.action === player.ACTION.DIE) return false;
+	if (isMenuWindowOpen()) return false;
+	if (now <= (typeof player.standTick === "number" ? player.standTick : 0) + MOVE_THROTTLE_MS) return false;
+	player.standTick = now;
+	const tx = x | 0;
+	const ty = y | 0;
+	_lastRequestedDestX = tx;
+	_lastRequestedDestY = ty;
+	let pkt;
+	if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.REQUEST_MOVE2();
+	else pkt = new PACKET.CZ.REQUEST_MOVE();
+	pkt.dest[0] = tx;
+	pkt.dest[1] = ty;
+	Network.sendPacket(pkt);
+	return true;
+}
+/**
+* Bind a post-walk action packet together with its destination cell (for callers that
+* send their own movement packet, such as MobileUI and JoystickCharacterControl).
+*
+* @param {object|null} actionPkt
+* @param {number} [x=-1]
+* @param {number} [y=-1]
+* @param {number} [now=Date.now()]
+*/
+function setMoveAction(actionPkt, x = -1, y = -1, now = Date.now()) {
+	SessionStorage_default.moveAction = actionPkt || null;
+	_moveActionRef = SessionStorage_default.moveAction;
+	_moveActionTick = SessionStorage_default.moveAction ? now : 0;
+	_moveActionArrivedTick = 0;
+	if (SessionStorage_default.moveAction && typeof x === "number" && typeof y === "number" && x >= 0 && y >= 0) {
+		_moveActionDestX = x | 0;
+		_moveActionDestY = y | 0;
+		_lastRequestedDestX = _moveActionDestX;
+		_lastRequestedDestY = _moveActionDestY;
+	} else {
+		_moveActionDestX = -1;
+		_moveActionDestY = -1;
+	}
+}
+/**
+* Check whether an action packet belongs to a companion (homunculus or mercenary) skill.
+*
+* @param {object|null} [action=Session.moveAction]
+* @returns {boolean}
+*/
+function isCompanionMoveAction(action = SessionStorage_default.moveAction) {
+	if (!action || typeof action.SKID !== "number") return false;
+	return action.SKID >= SkillConst_default.HOMUN_BEGIN && action.SKID <= SkillConst_default.HOMUN_LAST || action.SKID >= SkillConst_default.MERCENARY_BEGIN && action.SKID <= SkillConst_default.MERCENARY_LAST;
+}
+/**
+* Clear any queued post-walk action and its associated destination.
+*/
+function clearMoveAction() {
+	SessionStorage_default.moveAction = null;
+	_moveActionRef = null;
+	_moveActionDestX = -1;
+	_moveActionDestY = -1;
+	_moveActionTick = 0;
+	_moveActionArrivedTick = 0;
+}
+/**
+* Clear a queued post-walk action only when it belongs to the player, preserving
+* any queued homunculus or mercenary skill cast in `Session.moveAction`.
+*/
+function clearPlayerMoveAction() {
+	if (!isCompanionMoveAction(SessionStorage_default.moveAction)) clearMoveAction();
+}
+/**
+* Queue a post-walk skill action on a specific companion (homunculus/mercenary) entity,
+* isolated from the player's `Session.moveAction` so player walks/steering never clear
+* or prematurely dispatch companion casts.
+*
+* @param {object|null} entity Companion entity
+* @param {number} gid Companion GID
+* @param {number} destX Target walk cell X
+* @param {number} destY Target walk cell Y
+* @param {object} actionPkt Skill packet to send once the companion arrives
+*/
+function setCompanionMoveAction(entity, gid, destX, destY, actionPkt) {
+	if (!actionPkt || typeof gid !== "number" || gid <= 0) return;
+	const entry = {
+		pkt: actionPkt,
+		destX: destX | 0,
+		destY: destY | 0
+	};
+	_companionMoveActions.set(gid, entry);
+	if (entity) entity.onWalkEnd = function onCompanionWalkEnd() {
+		const pending = _companionMoveActions.get(gid);
+		if (!pending) return;
+		if (entity.ACTION && entity.action === entity.ACTION.DIE) {
+			_companionMoveActions.delete(gid);
+			return;
+		}
+		const curX = Math.round(entity.position[0]);
+		const curY = Math.round(entity.position[1]);
+		if (!(curX === pending.destX && curY === pending.destY || entity.walk && entity.walk.destCellX === pending.destX && entity.walk.destCellY === pending.destY)) return;
+		Events.setTimeout(() => {
+			if (_companionMoveActions.get(gid) === pending && entity.GID === gid && (!entity.ACTION || entity.action !== entity.ACTION.DIE)) {
+				_companionMoveActions.delete(gid);
+				Network.sendPacket(pending.pkt);
+			}
+		}, 50);
+	};
+}
+/**
+* Clear a pending post-walk skill action for a specific companion GID.
+*
+* @param {number} gid
+*/
+function clearCompanionMoveAction(gid) {
+	_companionMoveActions.delete(gid);
+}
+/**
+* Get the pending post-walk skill action entry for a specific companion GID.
+*
+* @param {number} gid
+* @returns {object|null}
+*/
+function getCompanionMoveAction(gid) {
+	return _companionMoveActions.get(gid) || null;
+}
+/**
+* Reset tracked move/action state on map change.
+*/
+function resetMoveState() {
+	_lastRequestedDestX = -1;
+	_lastRequestedDestY = -1;
+	_companionMoveActions.clear();
+	clearMoveAction();
+}
+/**
+* Check whether `(tx, ty)` matches the player's currently active or most recently
+* requested walk destination.
+*
+* @param {object} player
+* @param {number} tx
+* @param {number} ty
+* @returns {boolean}
+*/
+function isSamePendingWalk(player, tx, ty) {
+	if (player.walk && player.walk.count > 1 && player.walk.destCellX === tx && player.walk.destCellY === ty) return true;
+	return _lastRequestedDestX === tx && _lastRequestedDestY === ty;
+}
+/**
+* Request an approach walk tied to a post-walk action packet (pickup, attack, skill).
+* - If blocked (dead / menu open): clears any queued action and returns false.
+* - If throttled within 350ms: preserves/updates the queued action when targeting the
+*   same pending or active walk destination (e.g. double-clicking a drop); otherwise
+*   clears any stale action and returns false.
+* - If accepted: sends the move packet and binds the action to `(tx, ty)`.
+*
+* @param {number} x
+* @param {number} y
+* @param {object} actionPkt
+* @param {number} [now=Date.now()]
+* @returns {boolean} True if the action is queued for the active/new walk
+*/
+function requestMoveWithAction(x, y, actionPkt, now = Date.now()) {
+	const player = SessionStorage_default.Entity;
+	if (!player || player.action === player.ACTION.DIE || isMenuWindowOpen()) {
+		clearMoveAction();
+		return false;
+	}
+	const tx = x | 0;
+	const ty = y | 0;
+	if (now <= (typeof player.standTick === "number" ? player.standTick : 0) + MOVE_THROTTLE_MS) {
+		if (isSamePendingWalk(player, tx, ty)) {
+			setMoveAction(actionPkt, tx, ty, now);
+			return true;
+		}
+		clearMoveAction();
+		return false;
+	}
+	if (requestMovePrimitive(tx, ty, now)) {
+		setMoveAction(actionPkt, tx, ty, now);
+		return true;
+	}
+	clearMoveAction();
+	return false;
+}
+/**
+* Check whether the completed walk matches the destination of the queued `Session.moveAction`.
+* Returns true for legacy callers that assign `Session.moveAction` directly without a destination.
+*
+* @param {object} player
+* @returns {boolean}
+*/
+function isMoveActionReady(player) {
+	if (!SessionStorage_default.moveAction || isCompanionMoveAction(SessionStorage_default.moveAction)) return false;
+	if (_moveActionRef !== SessionStorage_default.moveAction || _moveActionDestX < 0 || _moveActionDestY < 0) return true;
+	if (!player || !player.position) return false;
+	const curX = Math.round(player.position[0]);
+	const curY = Math.round(player.position[1]);
+	if (curX === _moveActionDestX && curY === _moveActionDestY) return true;
+	return !!(player.walk && player.walk.destCellX === _moveActionDestX && player.walk.destCellY === _moveActionDestY);
+}
+/**
+* Check whether an explicit approach action (e.g., attack/pickup/skill) is actively pending
+* so background auto-follow timers yield instead of rerouting the player off the approach cell.
+* Clears stale actions when the approach is cancelled, rejected, or stopped off-target.
+*
+* @param {object} player
+* @param {number} [now=Date.now()]
+* @returns {boolean}
+*/
+function hasPendingMoveAction(player, now = Date.now()) {
+	if (!SessionStorage_default.moveAction || isCompanionMoveAction(SessionStorage_default.moveAction)) return false;
+	if (!player || player.action === player.ACTION.DIE) {
+		clearMoveAction();
+		return false;
+	}
+	const isTracked = _moveActionRef === SessionStorage_default.moveAction && _moveActionDestX >= 0 && _moveActionDestY >= 0;
+	if (!!(player.action === player.ACTION.WALK && player.walk && player.walk.count > 1)) {
+		if (!isTracked) return true;
+		if (player.walk.destCellX === _moveActionDestX && player.walk.destCellY === _moveActionDestY) {
+			_moveActionArrivedTick = 0;
+			return true;
+		}
+		if (now - _moveActionTick <= PENDING_MOVE_ACTION_GRACE_MS) return true;
+		clearMoveAction();
+		return false;
+	}
+	if (!isTracked) return false;
+	if (player.position) {
+		const curX = Math.round(player.position[0]);
+		const curY = Math.round(player.position[1]);
+		if (curX === _moveActionDestX && curY === _moveActionDestY) {
+			if (_moveActionArrivedTick === 0) _moveActionArrivedTick = now;
+			if (now - _moveActionArrivedTick <= MOVE_ACTION_ARRIVED_GRACE_MS) return true;
+			clearMoveAction();
+			return false;
+		}
+	}
+	if (now - _moveActionTick <= PENDING_MOVE_ACTION_GRACE_MS) return true;
+	clearMoveAction();
+	return false;
+}
+/**
+* Player-initiated move request with attack cancel and special-state pre-engage deferral
+* (matches CPlayer::SendMsg(AM_REQ_MOVE) in Player.cpp:3987-4001).
+*
+* @param {number} x
+* @param {number} y
+* @param {number} [now=Date.now()]
+* @returns {boolean} True if sent immediately, false if deferred or blocked
+*/
+function requestMove(x, y, now = Date.now()) {
+	const player = SessionStorage_default.Entity;
+	if (!player || player.action === player.ACTION.DIE) return false;
+	clearPlayerMoveAction();
+	if (typeof player.isSpecialState === "function" && player.isSpecialState()) {
+		player.isPreengageMove = true;
+		player.preengageX = x | 0;
+		player.preengageY = y | 0;
+		return false;
+	}
+	player.isPreengageMove = false;
+	player.preengageX = -1;
+	player.preengageY = -1;
+	return requestMovePrimitive(x, y, now);
+}
+var CLOSEST_OFFSETS, MOVE_THROTTLE_MS, HOLD_MOVE_INTERVAL_MS, NO_MOVE_TIMEOUT_MS, PENDING_MOVE_ACTION_GRACE_MS, MOVE_ACTION_ARRIVED_GRACE_MS, _menuWindowCheck, _lastRequestedDestX, _lastRequestedDestY, _moveActionRef, _moveActionDestX, _moveActionDestY, _moveActionTick, _moveActionArrivedTick, _companionMoveActions, MovementController_default;
+var init_MovementController = __esmMin((() => {
+	init_SessionStorage();
+	init_Events();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_PacketVerManager();
+	init_Altitude$1();
+	init_EntityManager();
+	init_PathFinding();
+	init_SkillConst();
+	init_EntityWalk();
+	CLOSEST_OFFSETS = [
+		[0, 0],
+		[1, 0],
+		[1, 1],
+		[1, -1],
+		[-1, 0],
+		[-1, 1],
+		[-1, -1],
+		[0, 1],
+		[0, -1]
+	];
+	MOVE_THROTTLE_MS = 350;
+	HOLD_MOVE_INTERVAL_MS = 600;
+	NO_MOVE_TIMEOUT_MS = 5e3;
+	PENDING_MOVE_ACTION_GRACE_MS = 1e3;
+	MOVE_ACTION_ARRIVED_GRACE_MS = 250;
+	_menuWindowCheck = null;
+	_lastRequestedDestX = -1;
+	_lastRequestedDestY = -1;
+	_moveActionRef = null;
+	_moveActionDestX = -1;
+	_moveActionDestY = -1;
+	_moveActionTick = 0;
+	_moveActionArrivedTick = 0;
+	_companionMoveActions = /* @__PURE__ */ new Map();
+	MovementController_default = {
+		MOVE_THROTTLE_MS,
+		HOLD_MOVE_INTERVAL_MS,
+		NO_MOVE_TIMEOUT_MS,
+		setMenuWindowCheck,
+		isMenuWindowOpen,
+		setNoMove,
+		checkNoMoveTimeout,
+		isWalkableCell,
+		isValidMoveCell,
+		getClosestValidCell,
+		resolveGroundClickCell,
+		requestMovePrimitive,
+		requestMoveWithAction,
+		setMoveAction,
+		isCompanionMoveAction,
+		clearMoveAction,
+		clearPlayerMoveAction,
+		setCompanionMoveAction,
+		clearCompanionMoveAction,
+		getCompanionMoveAction,
+		resetMoveState,
+		isMoveActionReady,
+		hasPendingMoveAction,
+		requestMove
+	};
+}));
 // src/UI/Components/JoystickUI/JoystickTargetService.js
 function getEntityInContext() {
 	let target = null;
@@ -263422,14 +264891,17 @@ function attack() {
 	pkt.action = 7;
 	pkt.targetGID = entityFocus.GID;
 	if (count < Player.attack_range + 1) {
+		MovementController_default.clearPlayerMoveAction();
 		Network.sendPacket(pkt);
 		return true;
 	}
-	SessionStorage_default.moveAction = pkt;
+	const destX = out[(count - 1) * 2];
+	const destY = out[(count - 1) * 2 + 1];
+	MovementController_default.setMoveAction(pkt, destX, destY);
 	if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.REQUEST_MOVE2();
 	else pkt = new PACKET.CZ.REQUEST_MOVE();
-	pkt.dest[0] = out[(count - 1) * 2];
-	pkt.dest[1] = out[(count - 1) * 2 + 1];
+	pkt.dest[0] = destX;
+	pkt.dest[1] = destY;
 	Network.sendPacket(pkt);
 }
 function pickUp() {
@@ -263444,6 +264916,7 @@ function pickUp() {
 var direction$1, rotate$1, JoystickCharacterControl_default;
 var init_JoystickCharacterControl = __esmMin((() => {
 	init_SessionStorage();
+	init_MovementController();
 	init_EntityManager();
 	init_NetworkManager();
 	init_PacketStructure();
@@ -266695,7 +268168,7 @@ var init_Renderer = __esmMin((() => {
 			} else this._lastFrameTime = now;
 			if (PerfProbe.enabled) PerfProbe.frameStart(now);
 			const newTick = Date.now();
-			SessionStorage_default.serverTick += newTick - this.tick;
+			if (!SessionStorage_default.serverTimeInitialized) SessionStorage_default.serverTick += newTick - this.tick;
 			this.tick = newTick;
 			Events.process(this.tick);
 			Thread.process(4);
@@ -295723,15 +297196,23 @@ function createActorResourcePaths(DB, SexTable) {
 				case "4034_FALCON": return "data/sprite/ÀÌÆÑÆ®/¸Å";
 				case "4012_FALCON": return "data/sprite/ÀÌÆÑÆ®/¸Å2";
 				case "4056_FALCON":
+				case "4060_FALCON":
 				case "4062_FALCON":
-				case "4098_FALCON": return "data/sprite/ÀÌÆÑÆ®/owl";
+				case "4063_FALCON":
+				case "4098_FALCON":
+				case "4104_FALCON": return "data/sprite/ÀÌÆÑÆ®/owl";
 				case "4257_FALCON":
 				case "4270_FALCON":
 				case "4278_FALCON": return "data/sprite/ÀÌÆÑÆ®/windhawk_hawk";
 				case "4056_WUG":
+				case "4060_WUG":
 				case "4062_WUG":
-				case "4098_WUG": return "data/sprite/¸ó½ºÅÍ/¿ö±×";
-				case "4257_WUG": return "data/sprite/ÀÌÆÑÆ®/windhawk_wolf";
+				case "4063_WUG":
+				case "4098_WUG":
+				case "4104_WUG": return "data/sprite/¸ó½ºÅÍ/¿ö±×";
+				case "4257_WUG":
+				case "4270_WUG":
+				case "4278_WUG": return "data/sprite/ÀÌÆÑÆ®/windhawk_wolf";
 				default: if (typeof id === "string") {
 					if (id.includes("_FALCON")) return "data/sprite/ÀÌÆÑÆ®/¸Å";
 					else if (id.includes("_WUG")) return "data/sprite/¸ó½ºÅÍ/¿ö±×";
@@ -331239,7 +332720,7 @@ var init_Trade$1 = __esmMin((() => {
 /**
 * Export
 */
-function Init$11() {
+function Init$10() {
 	this.onMouseOver = EntityControl.onMouseOver;
 	this.onMouseOut = EntityControl.onMouseOut;
 	this.onMouseDown = EntityControl.onMouseDown;
@@ -331256,7 +332737,6 @@ var init_EntityControl = __esmMin((() => {
 	init_PathFinding();
 	init_DBManager();
 	init_KeyEventHandler();
-	init_MouseEventHandler();
 	init_Controls();
 	init_Camera();
 	init_SessionStorage();
@@ -331280,6 +332760,7 @@ var init_EntityControl = __esmMin((() => {
 	init_Group();
 	init_HomunInformations();
 	init_MercenaryInformations();
+	init_MovementController();
 	mat4$2 = gl_matrix_default.mat4;
 	vec2$1 = gl_matrix_default.vec2;
 	_matrix = mat4$2.create();
@@ -331358,38 +332839,41 @@ var init_EntityControl = __esmMin((() => {
 				case Entity.TYPE_MERC: break;
 				case Entity.TYPE_ITEM:
 					Cursor.setType(Cursor.ACTION.PICK, true, 2);
-					SessionStorage_default.Entity.lookTo(this.position[0], this.position[1]);
 					if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.ITEM_PICKUP2();
 					else pkt = new PACKET.CZ.ITEM_PICKUP();
 					pkt.ITAID = this.GID;
 					if (vec2$1.distance(SessionStorage_default.Entity.position, this.position) > 2) {
-						SessionStorage_default.moveAction = pkt;
-						if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.REQUEST_MOVE2();
-						else pkt = new PACKET.CZ.REQUEST_MOVE();
-						pkt.dest[0] = Mouse.world.x;
-						pkt.dest[1] = Mouse.world.y;
-						Network.sendPacket(pkt);
+						MovementController_default.requestMoveWithAction(Math.round(this.position[0]), Math.round(this.position[1]), pkt);
 						return true;
+					}
+					MovementController_default.clearMoveAction();
+					if (SessionStorage_default.Entity.lookTo(this.position[0], this.position[1])) {
+						const dirPkt = PacketVerManager_default.value >= 20180307 ? new PACKET.CZ.CHANGE_DIRECTION2() : new PACKET.CZ.CHANGE_DIRECTION();
+						dirPkt.headDir = SessionStorage_default.Entity.headDir;
+						dirPkt.dir = SessionStorage_default.Entity.direction;
+						Network.sendPacket(dirPkt);
 					}
 					Network.sendPacket(pkt);
 					return true;
 				case Entity.TYPE_NPC:
 				case Entity.TYPE_NPC2:
+					MovementController_default.clearMoveAction();
 					if (!NpcBox_default.ui || !NpcBox_default.ui.is(":visible")) {
+						if ((SessionStorage_default.Entity.action === SessionStorage_default.Entity.ACTION.IDLE || SessionStorage_default.Entity.action === SessionStorage_default.Entity.ACTION.SIT) && SessionStorage_default.Entity.lookTo(this.position[0], this.position[1])) {
+							const dirPkt = PacketVerManager_default.value >= 20180307 ? new PACKET.CZ.CHANGE_DIRECTION2() : new PACKET.CZ.CHANGE_DIRECTION();
+							dirPkt.headDir = SessionStorage_default.Entity.headDir;
+							dirPkt.dir = SessionStorage_default.Entity.direction;
+							Network.sendPacket(dirPkt);
+						}
 						pkt = new PACKET.CZ.CONTACTNPC();
 						pkt.NAID = this.GID;
 						pkt.type = 1;
-						Network.sendPacket(pkt);
-						SessionStorage_default.Entity.lookTo(this.position[0], this.position[1]);
-						if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.CHANGE_DIRECTION2();
-						else pkt = new PACKET.CZ.CHANGE_DIRECTION();
-						pkt.headDir = SessionStorage_default.Entity.headDir;
-						pkt.dir = SessionStorage_default.Entity.direction;
 						Network.sendPacket(pkt);
 						Cursor.setType(Cursor.ACTION.DEFAULT);
 					}
 					return true;
 				case Entity.TYPE_WARP: {
+					MovementController_default.clearMoveAction();
 					const i = 1;
 					const out = [];
 					let j, x, y;
@@ -331399,14 +332883,11 @@ var init_EntityControl = __esmMin((() => {
 						y = out[j - 1];
 						if (Altitude.getCellType(x, y) & Altitude.TYPE.WALKABLE) break;
 					}
-					if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.REQUEST_MOVE2();
-					else pkt = new PACKET.CZ.REQUEST_MOVE();
-					pkt.dest[0] = x;
-					pkt.dest[1] = y;
-					Network.sendPacket(pkt);
+					MovementController_default.requestMovePrimitive(x, y);
 					return true;
 				}
 				case Entity.TYPE_PC:
+					MovementController_default.clearMoveAction();
 					if (SessionStorage_default.captchaGetIdOnEntityClick) CaptchaSelector_default.addPlayer(this.GID);
 					return true;
 			}
@@ -331418,8 +332899,12 @@ var init_EntityControl = __esmMin((() => {
 		static onMouseUp() {}
 		/**
 		* Focus the entity
+		*
+		* @param {object} [options]
+		* @param {boolean} [options.cancelMoveAction=false] Clear pending moveAction when focus consumes a manual click without attacking
 		*/
-		static onFocus() {
+		static onFocus(options) {
+			const cancelMoveAction = !!(options && options.cancelMoveAction);
 			const Entity = this.constructor;
 			const main = SessionStorage_default.Entity;
 			let pkt;
@@ -331445,32 +332930,27 @@ var init_EntityControl = __esmMin((() => {
 					if (!SessionStorage_default.TouchTargeting && !SessionStorage_default.autoFollow) {
 						const out = [];
 						const count = PathFinding_default.search(main.position[0] | 0, main.position[1] | 0, this.position[0] | 0, this.position[1] | 0, main.attack_range + 1, out);
-						if (!count) return true;
+						if (!count) {
+							MovementController_default.clearMoveAction();
+							return true;
+						}
 						if (main.isOverWeight) {
+							MovementController_default.clearMoveAction();
 							ChatBox_default.addText(DB.getMessage(243), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 							return true;
 						}
-						main.lookTo(this.position[0], this.position[1]);
-						if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.CHANGE_DIRECTION2();
-						else pkt = new PACKET.CZ.CHANGE_DIRECTION();
-						pkt.headDir = main.headDir;
-						pkt.dir = main.direction;
-						Network.sendPacket(pkt);
 						if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.REQUEST_ACT2();
 						else pkt = new PACKET.CZ.REQUEST_ACT();
 						pkt.action = 7;
 						pkt.targetGID = this.GID;
 						if (count < 2) {
+							MovementController_default.clearMoveAction();
+							main.faceTo(this.position[0], this.position[1]);
 							Network.sendPacket(pkt);
 							return true;
 						}
-						SessionStorage_default.moveAction = pkt;
-						if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.REQUEST_MOVE2();
-						else pkt = new PACKET.CZ.REQUEST_MOVE();
-						pkt.dest[0] = out[(count - 1) * 2 + 0];
-						pkt.dest[1] = out[(count - 1) * 2 + 1];
-						Network.sendPacket(pkt);
-					}
+						MovementController_default.requestMoveWithAction(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1], pkt);
+					} else if (cancelMoveAction) MovementController_default.clearMoveAction();
 					return true;
 			}
 			return false;
@@ -331681,6 +333161,36 @@ function Animation() {
 	this.save = false;
 }
 /**
+* Check whether an action represents a special state where walk requests are
+* deferred (pre-engaged) until the state ends (matches CPlayer::IsSpecialState).
+*
+* @param {object} entity
+* @param {number} action
+* @returns {boolean}
+*/
+function isSpecialState(entity, action) {
+	const A = entity.ACTION;
+	if (action === -1 || action === void 0) return false;
+	return action === A.ATTACK || action === A.ATTACK1 || action === A.ATTACK2 || action === A.ATTACK3 || action === A.PICKUP || action === A.SIT || action === A.SPECIAL || action === A.PERF1 || action === A.PERF2 || action === A.PERF3;
+}
+/**
+* Flush any deferred (pre-engaged) move request when leaving a special state
+* (matches CPlayer::SetState lines 5721-5728).
+*
+* @param {object} entity
+* @param {number} previousAction
+*/
+function flushPreengageMove(entity, previousAction) {
+	if (entity === SessionStorage_default.Entity && entity.isPreengageMove && isSpecialState(entity, previousAction)) {
+		const x = entity.preengageX;
+		const y = entity.preengageY;
+		entity.isPreengageMove = false;
+		entity.preengageX = -1;
+		entity.preengageY = -1;
+		if (typeof entity.onPreengageMove === "function") entity.onPreengageMove(x, y);
+	}
+}
+/**
 * Modify action, reinitialize animation
 *
 * @param {object} option
@@ -331716,7 +333226,8 @@ function setAction(option) {
 		}
 		if (option.action === -2) option.action = this.ACTION.ATTACK1;
 	}
-	const wasWalking = this.action === this.ACTION.WALK;
+	const prevAction = this.action;
+	const wasWalking = prevAction === this.ACTION.WALK;
 	const newAction = option.action === -1 || typeof option.action === "undefined" ? this.ACTION.IDLE : option.action;
 	const willWalk = newAction === this.ACTION.WALK;
 	if (wasWalking && !willWalk && !this.isFastMoving && this.walk && this.walk.total > 0 && this.objecttype !== this.constructor.TYPE_FALCON && this.objecttype !== this.constructor.TYPE_WUG) this.resetRoute();
@@ -331728,17 +333239,136 @@ function setAction(option) {
 	anim.length = option.length || false;
 	anim.repeat = option.repeat || false;
 	anim.play = typeof option.play !== "undefined" ? option.play : true;
+	if (this.isFastMoving && option.play === true && this._bodyState !== StatusState_default.BodyState.STONE && this._bodyState !== StatusState_default.BodyState.FREEZE) this.isMotionFreezed = false;
 	anim.next = option.next || false;
 	anim.save = false;
 	this.sound.free();
+	if (prevAction !== newAction) flushPreengageMove(this, prevAction);
+}
+/**
+* Official-parity state transition (matches CPlayer::SetState -> CPc::SetState -> CGameActor::SetState).
+*
+* @param {number} state Target ACTION constant
+* @param {boolean} [resetPosition=true] Whether leaving ST_DAMAGE snaps to damageDestX/Y (false for STOPMOVE_FORCE)
+* @param {object} [option] Optional animation overrides
+*/
+function setState(state, resetPosition = true, option = null) {
+	if (this.action === this.ACTION.DIE || state === -1 || typeof state === "undefined") return;
+	const prevAction = this.action;
+	if (this === SessionStorage_default.Entity) {
+		if (state !== this.ACTION.WALK && this.walk) {
+			this.walk.destCellX = -1;
+			this.walk.destCellY = -1;
+		}
+		flushPreengageMove(this, prevAction);
+	}
+	if (prevAction === this.ACTION.HURT) {
+		if (resetPosition && typeof this.damageDestX === "number" && typeof this.damageDestY === "number" && isFinite(this.damageDestX) && isFinite(this.damageDestY)) {
+			this.position[0] = this.damageDestX;
+			this.position[1] = this.damageDestY;
+			this.position[2] = Altitude.getCellHeight(this.damageDestX, this.damageDestY);
+		}
+		if (state !== this.ACTION.HURT) {
+			this.damageDestX = null;
+			this.damageDestY = null;
+		}
+	}
+	switch (state) {
+		case this.ACTION.WALK:
+			this.isCounter = false;
+			if (this._bodyState !== StatusState_default.BodyState.STONE && this._bodyState !== StatusState_default.BodyState.FREEZE) this.isMotionFreezed = false;
+			this.headDir = 0;
+			if (typeof this.unregisterPos === "function") this.unregisterPos();
+			if (!this.isAsuraAttack && this.action !== this.ACTION.WALK) this.setAction({
+				action: this.ACTION.WALK,
+				frame: 0,
+				repeat: true,
+				play: true,
+				...option || {}
+			});
+			else this.action = this.ACTION.WALK;
+			break;
+		case this.ACTION.IDLE:
+			if (typeof this.registerPos === "function") this.registerPos();
+			this.setAction({
+				action: this.ACTION.IDLE,
+				frame: 0,
+				repeat: true,
+				play: true,
+				...option || {}
+			});
+			break;
+		case this.ACTION.HURT:
+			if (typeof this.registerPos === "function") this.registerPos();
+			if (typeof this.damageDestX !== "number" || typeof this.damageDestY !== "number") {
+				this.damageDestX = this.position[0];
+				this.damageDestY = this.position[1];
+			}
+			this.damageStartTick = Date.now();
+			this.setAction({
+				action: this.ACTION.HURT,
+				frame: 0,
+				repeat: false,
+				play: true,
+				...option || {}
+			});
+			break;
+		case this.ACTION.SIT:
+			if (typeof this.registerPos === "function") this.registerPos();
+			this.setAction({
+				action: this.ACTION.SIT,
+				frame: 0,
+				repeat: true,
+				play: true,
+				...option || {}
+			});
+			break;
+		case this.ACTION.DIE:
+			this.isMotionFreezed = false;
+			this.isCounter = false;
+			if (typeof this.unregisterPos === "function") this.unregisterPos();
+			this.setAction({
+				action: this.ACTION.DIE,
+				frame: 0,
+				repeat: this.objecttype === this.constructor.TYPE_PC,
+				play: true,
+				next: false,
+				...option || {}
+			});
+			break;
+		default:
+			if (typeof this.registerPos === "function") this.registerPos();
+			this.setAction({
+				action: state,
+				frame: 0,
+				repeat: false,
+				play: true,
+				...option || {}
+			});
+	}
 }
 /**
 * Initialize Entity action
 */
-function Init$10() {
+function Init$9() {
 	this.ACTION = new Action();
 	this.animation = new Animation();
 	this.setAction = setAction;
+	this.setState = setState;
+	this.isSpecialState = function(act) {
+		return isSpecialState(this, typeof act === "number" ? act : this.action);
+	};
+	this.isMotionFreezed = false;
+	this.isNeverAnimation = false;
+	this.isAsuraAttack = false;
+	this.isCounter = false;
+	this.isPreengageMove = false;
+	this.preengageX = -1;
+	this.preengageY = -1;
+	this.onPreengageMove = null;
+	this.damageDestX = null;
+	this.damageDestY = null;
+	this.damageStartTick = 0;
 	const Entity = this.constructor;
 	switch (this.objecttype) {
 		case Entity.TYPE_PC:
@@ -331844,6 +333474,9 @@ function Init$10() {
 }
 var init_EntityAction = __esmMin((() => {
 	init_DBManager();
+	init_Altitude$1();
+	init_SessionStorage();
+	init_StatusState();
 }));
 // src/Renderer/Entity/EntityOverlay.js
 var EntityOverlay;
@@ -331891,7 +333524,7 @@ var init_EntityOverlay = __esmMin((() => {
 /**
 * Export
 */
-function Init$9() {
+function Init$8() {
 	this.cast = new Cast();
 }
 var vec4$5, _pos$5, _size$5, Cast;
@@ -331999,7 +333632,7 @@ var init_EntityCast = __esmMin((() => {
 /**
 * Export
 */
-function Init$8() {
+function Init$7() {
 	this.life = new Life();
 	this.life.entity = this;
 }
@@ -332133,7 +333766,7 @@ function multiShadow(ctx, text, x, y, offsetX, offsetY, blur) {
 /**
 * Export ing
 */
-function Init$7() {
+function Init$6() {
 	this.display = new Display();
 }
 var vec4$3, _pos$3, _size$3, dpr, procCanvas, procCtx, _isUglyShadow, Display;
@@ -332378,7 +334011,7 @@ function roundRect(ctx, x, y, width, height, radius) {
 /**
 * Export
 */
-function Init$6() {
+function Init$5() {
 	this.dialog = new Dialog();
 }
 var vec4$2, _pos$2, _size$2, Dialog;
@@ -333266,7 +334899,7 @@ function UpdateBody(job) {
 		}
 		if (objecttype !== this.objecttype) {
 			this.objecttype = objecttype;
-			Init$10.call(this);
+			Init$9.call(this);
 		}
 	}
 	if (job === 111 || job === 139 || job === 45) {
@@ -333670,7 +335303,7 @@ function onTransformationChange() {
 /**
 * Hooking, export
 */
-function Init$5() {
+function Init$4() {
 	this.files = new View();
 	Object.defineProperty(this, "sex", {
 		get: function() {
@@ -333815,696 +335448,6 @@ var init_EntityView = __esmMin((() => {
 	AllMountJobs = {};
 	for (const baseJob in AllMountTable) AllMountJobs[AllMountTable[baseJob]] = true;
 }));
-// src/Renderer/Entity/EntityWalk.js
-/**
-* Estimate total walk duration for a path, in ms.
-* `total` is the number of coordinate entries in `path` (walk.total).
-*/
-function estimatePathDuration(path, total, baseSpeed, startPos) {
-	if (!total || total < 4 || !baseSpeed) return baseSpeed || 0;
-	let duration = 0;
-	const sx = startPos ? startPos[0] : path[0];
-	const sy = startPos ? startPos[1] : path[1];
-	const ex = path[2];
-	const ey = path[3];
-	const dx = ex - sx;
-	const dy = ey - sy;
-	const distFirst = Math.sqrt(dx * dx + dy * dy);
-	duration += distFirst * baseSpeed;
-	for (let i = 2; i < total - 2; i += 2) {
-		const segDx = path[i + 2] - path[i];
-		const segDy = path[i + 3] - path[i + 1];
-		if (segDx && segDy) duration += baseSpeed * DIAGONAL_FACTOR;
-		else duration += baseSpeed;
-	}
-	return duration;
-}
-/**
-* Convert a server moveStartTime to a client tick so we can fast-forward
-* the walk based on latency.
-*/
-function computeWalkStartTick(nowTick, moveStartTime, pathDuration, maxClamp) {
-	if (!moveStartTime || !SessionStorage_default || !SessionStorage_default.serverTick) return nowTick;
-	let elapsed = SessionStorage_default.serverTick - moveStartTime;
-	if (!isFinite(elapsed) || elapsed <= 0) return nowTick;
-	if (pathDuration && pathDuration > 0) {
-		if (elapsed > pathDuration * 4) return nowTick;
-		elapsed = Math.min(elapsed, typeof maxClamp === "number" ? maxClamp : pathDuration);
-	} else elapsed = Math.min(elapsed, typeof maxClamp === "number" ? maxClamp : 1e3);
-	return nowTick - elapsed;
-}
-/**
-* WalkStructure — pathfinding movement controller for entity walking
-*
-* @class WalkStructure
-* @property {number} speed Movement speed in ms per cell
-* @property {number} tick Walk movement start tick
-* @property {number} prevTick Previous tick frame
-* @property {number} dist Walk distance accumulated in map cells
-* @property {Int16Array} path Array of cell coordinate pairs [x0, y0, x1, y1, ...]
-* @property {Float32Array} pos [x, y, z] target position
-* @property {Float32Array} lastPos [x, y, z] previous position
-* @property {function|null} onEnd Callback fired when entity reaches path end
-* @property {number} index Current segment index in path
-* @property {number} total Total number of coordinate values in path
-*/
-function WalkStructure() {
-	this.speed = 150;
-	this.tick = 0;
-	this.prevTick = 0;
-	this.dist = 0;
-	this.path = new Int16Array((PathFinding_default.MAX_WALKPATH + 1) * 2);
-	this.segmentDurations = new Float32Array(PathFinding_default.MAX_WALKPATH + 1);
-	this.pos = /* @__PURE__ */ new Float32Array(3);
-	this.lastPos = /* @__PURE__ */ new Float32Array(3);
-	this.onEnd = null;
-	this.index = 0;
-	this.total = 0;
-}
-/**
-* Convert dx/dy offset to a floating-point direction in [0..8).
-* 0 = south, 2 = west, 4 = north, 6 = east (matching DIRECTION table).
-*/
-function offsetToFloatDir(dx, dy) {
-	if (dx === 0 && dy === 0) return 0;
-	let dir = (-Math.atan2(dy, dx) / (Math.PI / 4) + 6) % 8;
-	if (dir < 0) dir += 8;
-	return dir;
-}
-/**
-* Quantize floating-point direction to integer [0..7].
-*/
-function quantizeDir(floatDir) {
-	return Math.round(floatDir) % 8;
-}
-/**
-* Want to move non walkable cell
-*
-* @param {number} from_x
-* @param {number} from_y
-* @param {number} to_x
-* @param {number} to_y
-* @param {number} range optional
-* @param {bool} isOverShoot use for falcon
-* @param {bool} isAttacking falcon = set walk / wug = set attack
-*/
-function walkToNonWalkableGround(from_x, from_y, to_x, to_y, range, isOverShoot = false, isAttacking = false, moveStartTime) {
-	const hadRoute = this.walk && this.walk.total > 0;
-	this.resetRoute(hadRoute);
-	this.isAttacking = isAttacking;
-	if (this.objecttype === this.constructor.TYPE_FALCON && isOverShoot) {
-		const OverShootPosition = calculateOverShot(from_x, from_y, to_x, to_y);
-		to_x = OverShootPosition[0];
-		to_y = OverShootPosition[1];
-	}
-	if (from_x === to_x && from_y === to_y && !isAttacking) return;
-	if (from_x !== to_x || from_y !== to_y) {
-		const path = this.walk.path;
-		let total = 0;
-		const result = PathFinding_default.searchLongIgnoreCellType(from_x | 0, from_y | 0, to_x | 0, to_y | 0, range || 0, path, true);
-		if (result.success) total = result.pathLength + 1;
-		this.walk.index = 2;
-		this.walk.total = total * 2;
-		if (total > 0) {
-			this.walk.pos.set(this.position);
-			const numSegments = total - 1;
-			for (let i = 0; i < numSegments; i++) {
-				const pIdx = (i + 1) * 2;
-				const segDx = path[pIdx] - (i === 0 ? this.position[0] : path[pIdx - 2]);
-				const segDy = path[pIdx + 1] - (i === 0 ? this.position[1] : path[pIdx - 1]);
-				const segDist = Math.hypot(segDx, segDy);
-				this.walk.segmentDurations[i] = segDist * this.walk.speed;
-			}
-			const nowTick = Date.now();
-			const pathDuration = estimatePathDuration(this.walk.path, this.walk.total, this.walk.speed, this.position);
-			const startTick = computeWalkStartTick(nowTick, moveStartTime, pathDuration, this.objecttype === this.constructor.TYPE_PC || this.objecttype === this.constructor.TYPE_DISGUISED || this.objecttype === this.constructor.TYPE_PET || this.objecttype === this.constructor.TYPE_HOM || this.objecttype === this.constructor.TYPE_MERC ? pathDuration : Math.min(pathDuration, this.walk.speed));
-			this.walk.tick = this.walk.prevTick = startTick;
-			if (!hadRoute) this.walk.dist = 0;
-			this.walk.lastPos.set(this.position);
-			if (this.walk.total >= 2) {
-				const firstX0 = this.walk.path[2];
-				const firstY0 = this.walk.path[3];
-				const initDir0 = offsetToFloatDir(firstX0 - this.position[0], firstY0 - this.position[1]);
-				this.direction = quantizeDir(initDir0);
-			}
-		}
-	}
-	if (from_x === to_x && from_y === to_y && this.objecttype === this.constructor.TYPE_FALCON && isAttacking) this.walkToNonWalkableGround(this.position[0], this.position[1], this._followTargetX + (Math.random() > .5 ? 2 : -2), this._followTargetY + (Math.random() > .5 ? 2 : -2), 0, false, false);
-	let action = this.ACTION.WALK;
-	if (this.objecttype === this.constructor.TYPE_FALCON && !isAttacking) action = this.ACTION.IDLE;
-	if (this.objecttype == this.constructor.TYPE_WUG && isAttacking) {
-		if (from_x !== to_x || from_y !== to_y) this.setAction({
-			action: this.ACTION.WALK,
-			frame: 0,
-			repeat: false,
-			play: true,
-			next: false
-		});
-		else this.setAction({
-			action: this.ACTION.ATTACK,
-			frame: 0,
-			repeat: true,
-			play: true,
-			next: false
-		});
-		scheduleCompanionReturn(this, from_x !== to_x || from_y !== to_y ? estimatePathDuration(this.walk.path, this.walk.total, this.walk.speed, this.position) + 432 : 432);
-	} else if (this.objecttype == this.constructor.TYPE_FALCON && isAttacking) {
-		if (from_x !== to_x || from_y !== to_y) this.setAction({
-			action: this.ACTION.WALK,
-			frame: 0,
-			repeat: true,
-			play: true
-		});
-		scheduleCompanionReturn(this, from_x !== to_x || from_y !== to_y ? estimatePathDuration(this.walk.path, this.walk.total, this.walk.speed, this.position) + 432 : 432);
-	} else if (this.action !== action) this.setAction({
-		action,
-		frame: 0,
-		repeat: true,
-		play: true
-	});
-}
-/**
-* Want to move to a cell
-*
-* @param {number} from_x
-* @param {number} from_y
-* @param {number} to_x
-* @param {number} to_y
-* @param {number} range optional
-* @param {number} [moveStartTime]
-* @param {number} [moveEndTime]
-* @param {boolean} [isFastMove=false]
-* @param {number} [fastSpeed]
-*/
-function walkTo(from_x, from_y, to_x, to_y, range, moveStartTime, moveEndTime, isFastMove, fastSpeed) {
-	if (from_x === to_x && from_y === to_y) return;
-	const curX = this.position[0];
-	const curY = this.position[1];
-	const hasCurrentPos = isFinite(curX) && isFinite(curY) && (curX !== 0 || curY !== 0);
-	const curCellX = Math.round(curX);
-	const curCellY = Math.round(curY);
-	const distFromStart = hasCurrentPos ? Math.hypot(curCellX - from_x, curCellY - from_y) : 1e400;
-	if (distFromStart > 16 || !hasCurrentPos) {
-		this.position[0] = from_x;
-		this.position[1] = from_y;
-		this.position[2] = Altitude.getCellHeight(from_x, from_y);
-	}
-	const hadRoute = this.walk && this.walk.total > 0;
-	const wasWalkingAction = this.action === this.ACTION.WALK;
-	this.resetRoute(hadRoute);
-	if (isFastMove) {
-		if (!this.isFastMoving) this._normalSpeed = this.walk.speed;
-		this.isFastMoving = true;
-		this._fastMoveTrail = true;
-		if (fastSpeed) this.walk.speed = fastSpeed;
-	}
-	const path = this.walk.path;
-	let total = 0;
-	let usedFallback = false;
-	if (distFromStart <= 16 && hasCurrentPos) total = PathFinding_default.search(curCellX, curCellY, to_x | 0, to_y | 0, range || 0, path);
-	if (!total) {
-		total = PathFinding_default.search(from_x | 0, from_y | 0, to_x | 0, to_y | 0, range || 0, path);
-		if (total) usedFallback = true;
-	}
-	if (usedFallback) {
-		this.position[0] = from_x;
-		this.position[1] = from_y;
-		this.position[2] = Altitude.getCellHeight(from_x, from_y);
-	}
-	this.walk.index = 2;
-	this.walk.total = total * 2;
-	if (total) {
-		this.walk.pos.set(this.position);
-		if (!hadRoute || usedFallback) this.walk.dist = 0;
-		this.walk.lastPos.set(this.position);
-		const numSegments = total - 1;
-		let clientDuration = 0;
-		const firstDx = path[2] - this.position[0];
-		const firstDy = path[3] - this.position[1];
-		const firstSegDuration = Math.hypot(firstDx, firstDy) * this.walk.speed;
-		this.walk.segmentDurations[0] = firstSegDuration;
-		clientDuration += firstSegDuration;
-		for (let i = 1; i < numSegments; i++) {
-			const pIdx = (i + 1) * 2;
-			const segDx = path[pIdx] - path[pIdx - 2];
-			const segDy = path[pIdx + 1] - path[pIdx - 1];
-			const segDur = segDx && segDy ? this.walk.speed * DIAGONAL_FACTOR : this.walk.speed;
-			this.walk.segmentDurations[i] = segDur;
-			clientDuration += segDur;
-		}
-		let serverDuration = 0;
-		if (!isFastMove) {
-			if (moveEndTime && moveStartTime && moveEndTime > moveStartTime) serverDuration = moveEndTime - moveStartTime;
-			else {
-				const sDx = to_x - from_x;
-				const sDy = to_y - from_y;
-				const straight = Math.abs(Math.abs(sDx) - Math.abs(sDy));
-				const diag = Math.min(Math.abs(sDx), Math.abs(sDy));
-				serverDuration = straight * this.walk.speed + diag * this.walk.speed * DIAGONAL_FACTOR;
-			}
-		}
-		const nowTick = Date.now();
-		const isPlayerLike = this.objecttype === this.constructor.TYPE_PC || this.objecttype === this.constructor.TYPE_DISGUISED || this.objecttype === this.constructor.TYPE_PET || this.objecttype === this.constructor.TYPE_HOM || this.objecttype === this.constructor.TYPE_MERC;
-		const maxFastForward = isFastMove ? 0 : isPlayerLike ? clientDuration : Math.min(clientDuration, this.walk.speed);
-		const startTick = isFastMove ? nowTick : computeWalkStartTick(nowTick, moveStartTime, clientDuration, maxFastForward);
-		this.walk.tick = this.walk.prevTick = startTick;
-		if (!isFastMove && numSegments > 0 && serverDuration > 0) {
-			let sub = serverDuration - clientDuration;
-			sub = Math.max(-2500, Math.min(2500, sub));
-			const subDiv = sub / numSegments;
-			for (let i = 0; i < numSegments; i++) this.walk.segmentDurations[i] = Math.max(10, this.walk.segmentDurations[i] + subDiv);
-		}
-		if (this.walk.total >= 2) {
-			const firstX1 = this.walk.path[2];
-			const firstY1 = this.walk.path[3];
-			const initDir1 = offsetToFloatDir(firstX1 - this.position[0], firstY1 - this.position[1]);
-			this.direction = quantizeDir(initDir1);
-		}
-		this.headDir = 0;
-		if (!wasWalkingAction && !isFastMove) this.setAction({
-			action: this.ACTION.WALK,
-			frame: 0,
-			repeat: true,
-			play: true
-		});
-	}
-}
-/**
-* Fast move / forced relocation to a destination cell (e.g. MO_BODYRELOCATION, knockback, slide).
-* Bypasses regular rubberbanding, latency compensation, and walk animation cycles.
-* Uses direct linear interpolation between current position and destination cell (no curved walking detours).
-*
-* @param {number} to_x Destination X cell
-* @param {number} to_y Destination Y cell
-* @param {number} [speed=15] Speed in ms per cell
-* @param {function} [onEnd] Callback when relocation finishes
-* @param {boolean} [keepDirection=false] Whether to preserve current facing direction (e.g. knockback/backslide)
-* @returns {boolean} True if fast movement started, false if already at destination (no-op)
-*/
-function fastMoveTo(to_x, to_y, speed = 15, onEnd, keepDirection = false) {
-	const curX = this.position[0];
-	const curY = this.position[1];
-	const hasCurrentPos = isFinite(curX) && isFinite(curY) && (curX !== 0 || curY !== 0);
-	const curCellX = hasCurrentPos ? Math.round(curX) : to_x | 0;
-	const curCellY = hasCurrentPos ? Math.round(curY) : to_y | 0;
-	if (curCellX === (to_x | 0) && curCellY === (to_y | 0)) {
-		this.resetRoute();
-		if (this.action !== this.ACTION.DIE && (!this.animation.play || this.action === this.ACTION.WALK)) this.setAction({
-			action: this.ACTION.IDLE,
-			frame: 0,
-			play: true,
-			repeat: true
-		});
-		if (onEnd) onEnd();
-		return false;
-	}
-	this.resetRoute();
-	if (!this.isFastMoving) this._normalSpeed = this.walk.speed;
-	this.isFastMoving = true;
-	this._preserveDirection = !!keepDirection;
-	this.walk.speed = speed || 15;
-	if (this.action === this.ACTION.WALK) this.setAction({ action: this.ACTION.IDLE });
-	const path = this.walk.path;
-	path[0] = curCellX;
-	path[1] = curCellY;
-	path[2] = to_x | 0;
-	path[3] = to_y | 0;
-	this.walk.index = 2;
-	this.walk.total = 4;
-	this.walk.pos.set(this.position);
-	this.walk.lastPos.set(this.position);
-	this.walk.dist = 0;
-	const firstDx = path[2] - this.position[0];
-	const firstDy = path[3] - this.position[1];
-	this.walk.segmentDurations[0] = Math.max(1, Math.hypot(firstDx, firstDy) * this.walk.speed);
-	const nowTick = Date.now();
-	this.walk.tick = this.walk.prevTick = nowTick;
-	if (!this._preserveDirection) {
-		const initDir = offsetToFloatDir(firstDx, firstDy);
-		this.direction = quantizeDir(initDir);
-		this.headDir = 0;
-	}
-	if (onEnd) this.walk.onEnd = onEnd;
-	return true;
-}
-/**
-* Compute segment duration based on diagonal movement
-*/
-function getSegmentDuration(dx, dy, baseSpeed) {
-	let duration = dx && dy ? baseSpeed * Math.SQRT2 : baseSpeed;
-	if (!duration || duration < 1) duration = 1;
-	return duration;
-}
-/**
-* Finish walking sequence for entity
-*/
-function finishWalk(entity, pos, walk, path, total) {
-	const cellHeight = entity.objecttype == entity.constructor.TYPE_FALCON ? Altitude.getCellHeight(path[total - 2], path[total - 1]) + 5 : Altitude.getCellHeight(path[total - 2], path[total - 1]);
-	pos[0] = path[total - 2];
-	pos[1] = path[total - 1];
-	pos[2] = cellHeight;
-	walk.lastPos.set(pos);
-	if (entity.isFastMoving) {
-		entity.isFastMoving = false;
-		entity._fastMoveTrail = false;
-		entity._preserveDirection = false;
-		if (typeof entity._normalSpeed === "number") {
-			entity.walk.speed = entity._normalSpeed;
-			delete entity._normalSpeed;
-		}
-	}
-	if (entity.objecttype == entity.constructor.TYPE_WUG && entity.isAttacking) entity.setAction({
-		action: entity.ACTION.ATTACK,
-		frame: 0,
-		repeat: false,
-		play: true,
-		next: {
-			delay: Date.now() + 432,
-			action: entity.ACTION.IDLE,
-			frame: 0,
-			repeat: false,
-			play: true,
-			next: false
-		}
-	});
-	else if (entity.action !== entity.ACTION.DIE) entity.setAction({
-		action: entity.ACTION.IDLE,
-		frame: 0,
-		play: true,
-		repeat: true
-	});
-	entity.onWalkEnd();
-	if (walk.onEnd) {
-		walk.onEnd();
-		walk.onEnd = null;
-	}
-	entity.resetRoute();
-	entity.isAttacking = false;
-}
-/**
-* Process walking
-*/
-function walkProcess() {
-	const pos = this.position;
-	const walk = this.walk;
-	const path = walk.path;
-	let index = walk.index;
-	const total = walk.total;
-	const TICK = Date.now();
-	const falconGliding = 5;
-	if (total == 0) return;
-	if (total > 0 && !this.isFastMoving && this.action !== this.ACTION.WALK && this.objecttype !== this.constructor.TYPE_FALCON && this.objecttype !== this.constructor.TYPE_WUG) {
-		let actionName = "UNKNOWN";
-		for (const key in this.ACTION) if (this.ACTION[key] === this.action) {
-			actionName = key;
-			break;
-		}
-		console.warn("🚨 CHARACTER STUCK IN WALKING ANIMATION - SHARE DETAILS AT ROBROWSER GITHUB:", {
-			GID: this.GID,
-			nome: this.display ? this.display.name : "N/A",
-			action: this.action,
-			actionName,
-			walkTotal: total,
-			walkIndex: index,
-			position: [Math.round(pos[0]), Math.round(pos[1])],
-			objecttype: this.objecttype,
-			timestamp: (/* @__PURE__ */ new Date()).toISOString()
-		});
-		console.trace("Stack trace of debug:");
-	}
-	if (this.action === this.ACTION.WALK || this.isFastMoving || this.objecttype === this.constructor.TYPE_FALCON || this.objecttype === this.constructor.TYPE_WUG) {
-		if (index >= total) {
-			finishWalk(this, pos, walk, path, total);
-			return;
-		}
-		let startX = walk.pos[0];
-		let startY = walk.pos[1];
-		let nextX = path[index + 0];
-		let nextY = path[index + 1];
-		let dx = nextX - startX;
-		let dy = nextY - startY;
-		let segIdx = index - 2 >> 1;
-		let speed = walk.segmentDurations && walk.segmentDurations[segIdx] || getSegmentDuration(dx, dy, walk.speed);
-		let segmentStart = walk.tick || TICK;
-		let segmentEnd = segmentStart + speed;
-		let traveledDist = 0;
-		if (walk.prevTick && walk.prevTick !== TICK && walk.prevTick > segmentStart && !this.isFastMoving && this.action !== this.ACTION.WALK && this.objecttype !== this.constructor.TYPE_FALCON) {
-			segmentStart += TICK - walk.prevTick;
-			segmentEnd = segmentStart + speed;
-		}
-		while (index < total - 2 && TICK >= segmentEnd) {
-			traveledDist += Math.sqrt((nextX - walk.lastPos[0]) * (nextX - walk.lastPos[0]) + (nextY - walk.lastPos[1]) * (nextY - walk.lastPos[1]));
-			walk.pos[0] = startX = nextX;
-			walk.pos[1] = startY = nextY;
-			walk.lastPos[0] = nextX;
-			walk.lastPos[1] = nextY;
-			index += 2;
-			nextX = path[index + 0];
-			nextY = path[index + 1];
-			dx = nextX - startX;
-			dy = nextY - startY;
-			segIdx = index - 2 >> 1;
-			speed = walk.segmentDurations && walk.segmentDurations[segIdx] || getSegmentDuration(dx, dy, walk.speed);
-			segmentStart = segmentEnd;
-			segmentEnd = segmentStart + speed;
-		}
-		const duration = Math.max(segmentEnd - segmentStart, 1);
-		const t = Math.min(Math.max((TICK - segmentStart) / duration, 0), 1);
-		const newX = startX + dx * t;
-		const newY = startY + dy * t;
-		traveledDist += Math.sqrt((newX - walk.lastPos[0]) * (newX - walk.lastPos[0]) + (newY - walk.lastPos[1]) * (newY - walk.lastPos[1]));
-		walk.lastPos[0] = newX;
-		walk.lastPos[1] = newY;
-		const cellHeight = this.objecttype == this.constructor.TYPE_FALCON ? Altitude.getCellHeight(newX, newY) + falconGliding : Altitude.getCellHeight(newX, newY);
-		pos[0] = newX;
-		pos[1] = newY;
-		pos[2] = cellHeight;
-		if (!this._preserveDirection && index < total) {
-			if (index === 2) {
-				const remDx = nextX - newX;
-				const remDy = nextY - newY;
-				if (Math.abs(remDx) < .001 && Math.abs(remDy) < .001) {
-					const prevTileX0 = path[index - 2];
-					const prevTileY0 = path[index - 1];
-					const segDx0 = nextX - prevTileX0;
-					const segDy0 = nextY - prevTileY0;
-					const dirRow0 = DIRECTION$1[segDx0 + 1];
-					if (dirRow0 && typeof dirRow0[segDy0 + 1] !== "undefined") this.direction = dirRow0[segDy0 + 1];
-				} else {
-					const contDir = offsetToFloatDir(remDx, remDy);
-					this.direction = quantizeDir(contDir);
-				}
-			} else {
-				const segDx = Math.round(nextX - startX);
-				const segDy = Math.round(nextY - startY);
-				const dirRow = DIRECTION$1[segDx + 1];
-				if (dirRow && typeof dirRow[segDy + 1] !== "undefined") this.direction = dirRow[segDy + 1];
-			}
-		}
-		walk.dist += traveledDist;
-		walk.index = index;
-		walk.tick = segmentStart;
-		walk.prevTick = TICK;
-		if (!(index >= total - 2 && t >= .999 && TICK >= segmentEnd)) return;
-		finishWalk(this, pos, walk, path, total);
-	} else {
-		if (index < total) {
-			this.walk.tick += TICK - this.walk.prevTick;
-			this.walk.prevTick = TICK;
-		}
-		return;
-	}
-}
-function scheduleCompanionReturn(entity, delay) {
-	if (entity._returnTimer) clearTimeout(entity._returnTimer);
-	entity._returnTimer = setTimeout(() => {
-		entity._returnTimer = null;
-		entity.setAction({
-			action: entity.ACTION.IDLE,
-			frame: 0,
-			repeat: true,
-			play: true,
-			next: false
-		});
-		entity.walkToNonWalkableGround(entity.position[0], entity.position[1], entity._followTargetX, entity._followTargetY, 1, false, false);
-		entity.isAttacking = false;
-	}, delay);
-}
-function entitiesWalkProcess() {
-	const ownerCellX = this.position[0];
-	const ownerCellY = this.position[1];
-	if (this.cart) {
-		const cart = this.cart;
-		const retDist = this.costume !== 0 || !!(this._allRidingState & RIDING_MASK) ? 1.6 : 1;
-		const dx = cart.position[0] - ownerCellX;
-		const dy = cart.position[1] - ownerCellY;
-		const dist = Math.hypot(dx, dy);
-		if (dist > 5) {
-			const angle = (6 - this.direction) * (Math.PI / 4);
-			const behindDx = -Math.cos(angle);
-			const behindDy = -Math.sin(angle);
-			cart.position[0] = ownerCellX + behindDx * retDist;
-			cart.position[1] = ownerCellY + behindDy * retDist;
-			cart.position[2] = Altitude.getCellHeight(cart.position[0], cart.position[1]);
-			cart.direction = this.direction;
-			cart.setAction({
-				action: cart.ACTION.IDLE,
-				frame: 0,
-				play: false,
-				repeat: true
-			});
-		} else if (dist > retDist) {
-			const factor = retDist / dist;
-			const newX = ownerCellX + dx * factor;
-			const newY = ownerCellY + dy * factor;
-			const deltaMove = Math.hypot(newX - cart.position[0], newY - cart.position[1]);
-			cart.position[0] = newX;
-			cart.position[1] = newY;
-			cart.position[2] = Altitude.getCellHeight(newX, newY);
-			if (cart.walk) cart.walk.dist += deltaMove;
-			cart.direction = quantizeDir(offsetToFloatDir(ownerCellX - newX, ownerCellY - newY));
-		}
-		if (this.action === this.ACTION.WALK && dist > retDist) {
-			if (cart.action !== cart.ACTION.WALK) cart.setAction({
-				action: cart.ACTION.WALK,
-				play: true,
-				repeat: true
-			});
-		} else if (cart.action !== cart.ACTION.IDLE) cart.setAction({
-			action: cart.ACTION.IDLE,
-			frame: 0,
-			play: false,
-			repeat: true
-		});
-		cart.effectColor.set(this.effectColor);
-		cart.hideEntity = this.hideEntity;
-	}
-	if (this.falcon && !this.falcon.isAttacking && (!this.falcon.walk.lastWalkTick || this.falcon.walk.lastWalkTick + 1e3 < Date.now())) {
-		if (Math.floor(this.distance(this, this.falcon)) < 2) return;
-		if (this.falcon._followTargetX !== ownerCellX || this.falcon._followTargetY !== ownerCellY) {
-			this.falcon.walk.speed = Math.max(this.walk.speed - 50, 1);
-			this.falcon._followTargetX = ownerCellX;
-			this.falcon._followTargetY = ownerCellY;
-			this.falcon.walk.lastWalkTick = Date.now();
-			this.falcon.walkToNonWalkableGround(this.falcon.position[0], this.falcon.position[1], ownerCellX, ownerCellY, 1, false, false, Date.now());
-		}
-	}
-	if (this.wug && !this.wug.isAttacking && (!this.wug.walk.lastWalkTick || this.wug.walk.lastWalkTick + 1e3 < Date.now())) {
-		if (Math.floor(this.distance(this, this.wug)) < 4) return;
-		if (this.wug._followTargetX !== ownerCellX || this.wug._followTargetY !== ownerCellY) {
-			this.wug.walk.speed = Math.max(this.walk.speed - 50, 1);
-			this.wug._followTargetX = ownerCellX;
-			this.wug._followTargetY = ownerCellY;
-			this.wug.walk.lastWalkTick = Date.now();
-			this.wug.walkTo(this.wug.position[0], this.wug.position[1], ownerCellX, ownerCellY, 3, Date.now());
-			if (!this.wug.walk.total) this.wug.walkToNonWalkableGround(this.wug.position[0], this.wug.position[1], ownerCellX, ownerCellY, 3, false, false, Date.now());
-		}
-	}
-}
-function resetRoute(keepDistance) {
-	if (this.isFastMoving) {
-		if (typeof this._normalSpeed === "number") {
-			this.walk.speed = this._normalSpeed;
-			delete this._normalSpeed;
-		}
-	}
-	this.isFastMoving = false;
-	this._fastMoveTrail = false;
-	this._preserveDirection = false;
-	this.walk.tick = 0;
-	this.walk.prevTick = 0;
-	if (!keepDistance) this.walk.dist = 0;
-	this.walk.path.fill(0);
-	if (this.walk.segmentDurations) this.walk.segmentDurations.fill(0);
-	this.walk.lastPos[0] = 0;
-	this.walk.lastPos[1] = 0;
-	this.walk.lastPos[2] = 0;
-	if (this.walk.onEnd) this.walk.onEnd();
-	this.walk.onEnd = null;
-	this.walk.index = 0;
-	this.walk.total = 0;
-}
-function calculateOverShot(from_x, from_y, to_x, to_y) {
-	const overshot = 5;
-	let over_x = to_x, over_y = to_y;
-	if (from_x > to_x && from_y > to_y) {
-		over_x = to_x - overshot;
-		over_y = to_y - overshot;
-	} else if (from_x < to_x && from_y > to_y) {
-		over_x = to_x + overshot;
-		over_y = to_y - overshot;
-	} else if (from_x < to_x && from_y < to_y) {
-		over_x = to_x + overshot;
-		over_y = to_y + overshot;
-	} else if (from_x > to_x && from_y < to_y) {
-		over_x = to_x - overshot;
-		over_y = to_y + overshot;
-	} else if (from_y < to_y) {
-		over_x = to_x;
-		over_y = to_y + overshot;
-	} else if (to_y < from_y) {
-		over_x = to_x;
-		over_y = to_y - overshot;
-	} else if (from_x < to_x) {
-		over_x = to_x + overshot;
-		over_y = to_y;
-	} else if (from_x > to_x) {
-		over_x = to_x - overshot;
-		over_y = to_y;
-	}
-	return [over_x, over_y];
-}
-function distance(entity1, entity2) {
-	const x1 = entity1.position[0];
-	const y1 = entity1.position[1];
-	const x2 = entity2.position[0];
-	const y2 = entity2.position[1];
-	return Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
-}
-/**
-* Initialize and export methods
-*/
-function Init$4() {
-	this.onWalkEnd = function onWalkEnd() {};
-	this._preserveDirection = false;
-	this.isFastMoving = false;
-	this._fastMoveTrail = false;
-	this._enableTrail = false;
-	this.walk = new WalkStructure();
-	this.walkTo = walkTo;
-	this.fastMoveTo = fastMoveTo;
-	this.walkToNonWalkableGround = walkToNonWalkableGround;
-	this.walkProcess = walkProcess;
-	this.entitiesWalkProcess = entitiesWalkProcess;
-	this.resetRoute = resetRoute;
-	this.distance = distance;
-}
-var DIRECTION$1, DIAGONAL_FACTOR, RIDING_MASK;
-var init_EntityWalk = __esmMin((() => {
-	init_PathFinding();
-	init_Altitude$1();
-	init_SessionStorage();
-	init_StatusState();
-	DIRECTION$1 = [
-		[
-			1,
-			2,
-			3
-		],
-		[
-			0,
-			0,
-			4
-		],
-		[
-			7,
-			6,
-			5
-		]
-	];
-	DIAGONAL_FACTOR = 1.414;
-	RIDING_MASK = StatusState_default.EffectState.RIDING | StatusState_default.EffectState.DRAGON1 | StatusState_default.EffectState.DRAGON2 | StatusState_default.EffectState.DRAGON3 | StatusState_default.EffectState.DRAGON4 | StatusState_default.EffectState.DRAGON5 | StatusState_default.EffectState.WUGRIDER | StatusState_default.EffectState.MADOGEAR;
-}));
 // src/Renderer/Entity/EntityRender.js
 function acquireSnapshotBuffers() {
 	const buf = _snapshotPool.pop();
@@ -334542,6 +335485,7 @@ function render$6(modelView, projection) {
 		this.job = this._job;
 	}
 	this.animations.process();
+	if (typeof this.processDamageMessages === "function") this.processDamageMessages();
 	this.walkProcess();
 	this.entitiesWalkProcess();
 	this.boundingRect.x1 = 1e400;
@@ -334739,8 +335683,12 @@ function renderSecondBody(entity, layers, spr, pal, files, type, _position, opti
 * @param {object} act
 * @returns {number} delay
 */
-function getAnimationDelay(type, entity, act) {
-	if (type === "body" && entity.action === entity.ACTION.WALK) return act.delay / 150 * entity.walk.speed;
+function getAnimationDelay(type, entity, act, baseDelay) {
+	if (entity.objecttype === entity.constructor.TYPE_WUG) {
+		const rawDelay = baseDelay || act && act.delay || 100;
+		return Math.max(rawDelay * MSGEFFECT_DELAY_SCALE, 16);
+	}
+	if (type === "body" && entity.action === entity.ACTION.WALK && entity.objecttype !== entity.constructor.TYPE_FALCON) return act.delay / 150 * entity.walk.speed;
 	if (entity.action === entity.ACTION.ATTACK || entity.action === entity.ACTION.ATTACK1 || entity.action === entity.ACTION.ATTACK2 || entity.action === entity.ACTION.ATTACK3) {
 		if (act && act.delay && act.delay > 0) return act.delay;
 		if (entity.attack_speed && act && act.animations && act.animations.length > 0) return Math.max(entity.attack_speed / act.animations.length, 100);
@@ -334751,7 +335699,7 @@ function getAnimationDelay(type, entity, act) {
 /**
 * Calculate animations
 */
-function calcAnimation(entity, act, type, tick) {
+function calcAnimation(entity, act, type, tick, baseDelay) {
 	if (type === "shadow") return 0;
 	const ACTION = entity.ACTION;
 	const action = entity.action;
@@ -334760,7 +335708,7 @@ function calcAnimation(entity, act, type, tick) {
 	const animSize = animCount;
 	const animLastIndex = animSize - 1;
 	const isIdle = action === ACTION.IDLE || action === ACTION.SIT;
-	let delay = getAnimationDelay(type, entity, act);
+	let delay = getAnimationDelay(type, entity, act, baseDelay);
 	let headDir = 0;
 	let anim = 0;
 	if (animation.length) animCount = animation.length;
@@ -334773,21 +335721,23 @@ function calcAnimation(entity, act, type, tick) {
 		animCount = Math.floor(animCount / 3);
 		headDir = entity.headDir <= animLastIndex ? entity.headDir : animLastIndex;
 	}
-	if (animation.play === false) {
+	if (animation.play === false || entity.isMotionFreezed) {
+		if (entity.objecttype === entity.constructor.TYPE_FALCON && animation.frame >= animSize) return 0;
 		anim += animCount * headDir;
 		anim += animation.frame;
 		anim %= animSize;
 		return anim;
 	}
-	if (action === ACTION.WALK && entity.walk && entity.objecttype !== entity.constructor.TYPE_FALCON) {
+	if (action === ACTION.WALK && entity.walk && entity.objecttype !== entity.constructor.TYPE_FALCON && entity.objecttype !== entity.constructor.TYPE_WUG) {
 		let motionCount = animCount || 1;
 		if (animation.length) motionCount = animation.length;
 		motionCount = Math.max(motionCount, 1);
 		const motionSpeed = Math.max(act.delay || 1, 1);
+		const distFactor = entity.objecttype === entity.constructor.TYPE_CART ? CART_DIST_TO_MOTION : WALK_DIST_TO_MOTION;
 		let phase;
 		const nowTick = Date.now();
 		if (!(entity.walk._motionPhaseTick === nowTick && typeof entity.walk._motionPhase === "number") || type === "body") {
-			phase = entity.walk.dist * WALK_DIST_TO_MOTION / motionSpeed;
+			phase = entity.walk.dist * distFactor / motionSpeed;
 			entity.walk._motionPhase = phase;
 			entity.walk._motionPhaseTick = nowTick;
 		} else phase = entity.walk._motionPhase;
@@ -334807,18 +335757,20 @@ function calcAnimation(entity, act, type, tick) {
 		anim %= animSize;
 		return anim;
 	}
-	anim = Math.min(tick / delay | 0, animCount ? animCount - 1 : 0);
-	anim %= animCount;
-	anim += animCount * headDir;
+	const safeCount = Math.max(animCount, 1);
+	const step = Math.floor(Math.max(0, tick) / delay);
+	anim = Math.min(step, safeCount - 1);
+	anim %= safeCount;
+	anim += safeCount * headDir;
 	anim += animation.frame;
 	anim %= animSize;
-	const lastFrame = animation.frame + animCount - 1;
-	if (type === "body" && (tick / delay | 0) >= animCount - 1) {
+	const lastFrame = animation.frame + safeCount - 1;
+	if (type === "body" && step >= safeCount - 1) {
 		animation.frame = anim = Math.min(lastFrame, animSize - 1);
 		animation.play = false;
 		if (animation.next) entity.setAction(animation.next);
 	}
-	return Math.min(anim, animSize - 1);
+	return Math.max(0, Math.min(anim, animSize - 1));
 }
 /**
 * Render ROSprite Render
@@ -334895,7 +335847,7 @@ function Init$3() {
 	this.renderLayer = renderLayer;
 	this.renderEntity = renderEntity;
 }
-var WALK_DIST_TO_MOTION, _snapshotPool, _scratchPosition, _scratchColor, renderGUI, SPRITE_LIFT, calculateBoundingRect, renderEntity, renderElement;
+var WALK_STEP_SIZE, WALK_DIST_TO_MOTION, CART_DIST_TO_MOTION, MSGEFFECT_DELAY_SCALE, _snapshotPool, _scratchPosition, _scratchColor, renderGUI, SPRITE_LIFT, calculateBoundingRect, renderEntity, renderElement;
 var init_EntityRender = __esmMin((() => {
 	init_gl_matrix();
 	init_Camera();
@@ -334908,7 +335860,10 @@ var init_EntityRender = __esmMin((() => {
 	init_Graphics();
 	init_GR2ModelRenderer();
 	init_EntityComposer();
-	WALK_DIST_TO_MOTION = 170.2;
+	WALK_STEP_SIZE = 4.6;
+	WALK_DIST_TO_MOTION = WALK_STEP_SIZE * .37 * 4 * 25;
+	CART_DIST_TO_MOTION = WALK_STEP_SIZE * .23 * 4 * 25;
+	MSGEFFECT_DELAY_SCALE = .64;
 	_snapshotPool = [];
 	_scratchPosition = /* @__PURE__ */ new Float32Array(3);
 	_scratchColor = /* @__PURE__ */ new Float32Array(4);
@@ -335132,9 +336087,15 @@ var init_EntityRender = __esmMin((() => {
 			const act = Client.loadFile(files.act);
 			if (!spr || !act) return;
 			const pal = files.pal && Client.loadFile(files.pal) || spr;
-			const action = act.actions[(entity.action * 8 + (Camera.direction + entity.direction + 8) % 8) % act.actions.length];
-			const animation_id = calcAnimation(entity, action, type, Date.now() - entity.animation.tick);
+			const safeAction = entity.action < 0 ? entity.ACTION.IDLE : entity.action;
+			const safeDir = Number.isFinite(entity.direction) ? entity.direction : 0;
+			const actionIdx = (safeAction * 8 + ((Camera.direction + safeDir) % 8 + 8) % 8) % act.actions.length;
+			const action = act.actions[actionIdx];
+			if (!action || !action.animations || !action.animations.length) return;
+			const baseDelay = act.actions[0] ? act.actions[0].delay : 0;
+			const animation_id = calcAnimation(entity, action, type, Math.max(0, Date.now() - entity.animation.tick), baseDelay);
 			const animation = action.animations[animation_id];
+			if (!animation) return;
 			const layers = animation.layers;
 			if (animation.sound > -1) entity.sound.play(act.sounds[animation.sound], entity.action, animation_id);
 			_position[0] = 0;
@@ -336454,7 +337415,6 @@ var init_Entity$1 = __esmMin((() => {
 	init_Client();
 	init_gl_matrix();
 	init_DBManager();
-	init_StatusState();
 	init_EntityControl();
 	init_EntityAction();
 	init_EntityCast();
@@ -336570,15 +337530,15 @@ var init_Entity$1 = __esmMin((() => {
 			this.gr2 = null;
 			this.gr2Model = null;
 			this.culled = false;
-			Init$11.call(this);
 			Init$10.call(this);
 			Init$9.call(this);
 			Init$8.call(this);
 			Init$7.call(this);
 			Init$6.call(this);
-			init$6.call(this);
 			Init$5.call(this);
+			init$6.call(this);
 			Init$4.call(this);
+			Init$11.call(this);
 			Init$3.call(this);
 			Init$2.call(this);
 			Init$1.call(this);
@@ -336594,16 +337554,21 @@ var init_Entity$1 = __esmMin((() => {
 		}
 		/**
 		* Initialized Entity data
+		*
+		* @param {object} unit
+		* @param {boolean} [isUpdate=false] True when updating an already-spawned entity (e.g. AM_MOVEENTRY)
 		*/
-		set(unit) {
+		set(unit, isUpdate = false) {
 			let i;
-			this.direction = 4;
-			this.setAction({
-				action: this.ACTION.IDLE,
-				frame: 0,
-				play: true,
-				repeat: true
-			});
+			if (!isUpdate || !unit.MoveData) {
+				this.direction = 4;
+				this.setAction({
+					action: this.ACTION.IDLE,
+					frame: 0,
+					play: true,
+					repeat: true
+				});
+			}
 			Client.loadFile(this.files.shadow.spr, null, null, { to_rgba: true });
 			Client.loadFile(this.files.shadow.act);
 			this.isAdmin = SessionStorage_default.AdminList.indexOf(unit.GID) > -1;
@@ -336628,7 +337593,7 @@ var init_Entity$1 = __esmMin((() => {
 			for (i = 0; i < count; ++i) switch (keys[i]) {
 				case "objecttype":
 					this.objecttype = unit.job === 45 ? Entity.TYPE_WARP : unit.objecttype;
-					Init$10.call(this);
+					Init$9.call(this);
 					break;
 				case "sex":
 				case "job": break;
@@ -336687,16 +337652,20 @@ var init_Entity$1 = __esmMin((() => {
 					this.display.update(this.objecttype === Entity.TYPE_MOB ? this.display.STYLE.MOB : this.objecttype === Entity.TYPE_NPC_ABR ? this.display.STYLE.MOB : this.objecttype === Entity.TYPE_NPC_BIONIC ? this.display.STYLE.MOB : this.objecttype === Entity.TYPE_DISGUISED ? this.display.STYLE.MOB : this.objecttype === Entity.TYPE_NPC ? this.display.STYLE.NPC : this.objecttype === Entity.TYPE_NPC2 ? this.display.STYLE.NPC : this.display.STYLE.DEFAULT);
 					break;
 				case "MoveData": {
-					const curX = this.position[0];
-					const curY = this.position[1];
-					const isUninitialized = !curX && !curY;
-					const isTooFar = Math.hypot(curX - unit.MoveData[0], curY - unit.MoveData[1]) > 16;
-					if (isUninitialized || isTooFar) {
-						this.position[0] = unit.MoveData[0];
-						this.position[1] = unit.MoveData[1];
-						this.position[2] = Altitude.getCellHeight(unit.MoveData[0], unit.MoveData[1]);
+					const srcX = unit.MoveData[0];
+					const srcY = unit.MoveData[1];
+					const dstX = unit.MoveData[2];
+					const dstY = unit.MoveData[3];
+					const subX = typeof unit.MoveData[4] === "number" ? unit.MoveData[4] : 8;
+					const subY = typeof unit.MoveData[5] === "number" ? unit.MoveData[5] : 8;
+					if (typeof unit.speed === "number" && unit.speed > 0) this.walk.speed = unit.speed;
+					if (!isUpdate) {
+						this.position[0] = subcellToCoord(srcX, subX);
+						this.position[1] = subcellToCoord(srcY, subY);
+						this.position[2] = Altitude.getCellHeight(this.position[0], this.position[1]);
 					}
-					this.walkTo(unit.MoveData[0], unit.MoveData[1], unit.MoveData[2], unit.MoveData[3], void 0, unit.moveStartTime, unit.moveServerEndTime || unit.moveEndTime);
+					this.headDir = 0;
+					this.walkTo(srcX, srcY, dstX, dstY, void 0, unit.moveStartTime, unit.moveServerEndTime || unit.moveEndTime, false, void 0, subX, subY, isUpdate);
 					break;
 				}
 				case "accessory":
@@ -336729,6 +337698,9 @@ var init_Entity$1 = __esmMin((() => {
 				this.life.update();
 				this.life.display = true;
 			}
+			if (this.action === this.ACTION.WALK || this.action === this.ACTION.DIE || this.isFastMoving) {
+				if (typeof this.unregisterPos === "function") this.unregisterPos();
+			} else if ((unit.PosDir || !isUpdate) && (this.position[0] !== 0 || this.position[1] !== 0) && typeof this.registerPos === "function") this.registerPos();
 		}
 		/**
 		* Remove Entity's attached GUI
@@ -336744,6 +337716,17 @@ var init_Entity$1 = __esmMin((() => {
 			this.animations.free();
 			this.aura.remove();
 			this.dropEffect.free();
+			if (this.damageQueue) this.damageQueue.length = 0;
+			this.damageDestX = null;
+			this.damageDestY = null;
+			this._knockbackDestX = null;
+			this._knockbackDestY = null;
+			this.preMoveOn = false;
+			this.isPreengageMove = false;
+			this.preengageX = -1;
+			this.preengageY = -1;
+			this.isMotionFreezed = false;
+			this.isNeverAnimation = false;
 			this.remove_tick = 0;
 			this.remove_delay = 0;
 			if (this.cart) {
@@ -336755,6 +337738,7 @@ var init_Entity$1 = __esmMin((() => {
 			this.falcon = null;
 			this.wug = null;
 			if (this._returnTimer) clearTimeout(this._returnTimer);
+			if (typeof this.unregisterPos === "function") this.unregisterPos();
 			this.GID = -1;
 		}
 		/**
@@ -336784,6 +337768,7 @@ var init_Entity$1 = __esmMin((() => {
 					break;
 				case Entity.VT.DEAD:
 					if (!is_falcon && !is_cart) {
+						if (typeof this.unregisterPos === "function") this.unregisterPos();
 						this.setAction({
 							action: this.ACTION.DIE,
 							repeat: is_pc,
@@ -336826,8 +337811,7 @@ var init_Entity$1 = __esmMin((() => {
 						hp: -1,
 						maxhp: -1
 					});
-					const RIDING_MASK = StatusState_default.EffectState.RIDING | StatusState_default.EffectState.DRAGON1 | StatusState_default.EffectState.DRAGON2 | StatusState_default.EffectState.DRAGON3 | StatusState_default.EffectState.DRAGON4 | StatusState_default.EffectState.DRAGON5 | StatusState_default.EffectState.WUGRIDER | StatusState_default.EffectState.MADOGEAR;
-					const retDist = this.costume !== 0 || !!(this._allRidingState & RIDING_MASK) ? 1.6 : 1;
+					const retDist = 1;
 					const angle = (6 - this.direction) * (Math.PI / 4);
 					const behindDx = -Math.cos(angle);
 					const behindDy = -Math.sin(angle);
@@ -336845,20 +337829,7 @@ var init_Entity$1 = __esmMin((() => {
 					this.cart = cart;
 					cart.owner = this;
 					EntityManager.add(cart);
-				} else {
-					if (this.cart.job !== cartJob) this.cart.job = cartJob;
-					const RIDING_MASK = StatusState_default.EffectState.RIDING | StatusState_default.EffectState.DRAGON1 | StatusState_default.EffectState.DRAGON2 | StatusState_default.EffectState.DRAGON3 | StatusState_default.EffectState.DRAGON4 | StatusState_default.EffectState.DRAGON5 | StatusState_default.EffectState.WUGRIDER | StatusState_default.EffectState.MADOGEAR;
-					const retDist = this.costume !== 0 || !!(this._allRidingState & RIDING_MASK) ? 1.6 : 1;
-					if (Math.hypot(this.cart.position[0] - this.position[0], this.cart.position[1] - this.position[1]) > 5) {
-						const angle = (6 - this.direction) * (Math.PI / 4);
-						const behindDx = -Math.cos(angle);
-						const behindDy = -Math.sin(angle);
-						this.cart.position[0] = this.position[0] + behindDx * retDist;
-						this.cart.position[1] = this.position[1] + behindDy * retDist;
-						this.cart.position[2] = Altitude.getCellHeight(this.cart.position[0], this.cart.position[1]);
-						this.cart.direction = this.direction;
-					}
-				}
+				} else if (this.cart.job !== cartJob) this.cart.job = cartJob;
 			} else if (this.cart) {
 				this.cart.owner = null;
 				EntityManager.remove(this.cart.GID);
@@ -336866,56 +337837,92 @@ var init_Entity$1 = __esmMin((() => {
 			}
 		}
 		/**
-		* Look at a cell
+		* Compute roBrowser 8-way direction [0..7] from (fromX, fromY) to (toX, toY)
+		* using exact desktop CRenderObject::Heading + CPlayer::AngleToDirection(heading + 22.5)
+		* (ActorGeometry.cpp:30-43, Player.cpp:547, 4018).
+		* Returns -1 when source and target share identical coordinates.
 		*
 		* @param {number} to_x
 		* @param {number} to_y
+		* @returns {number}
+		*/
+		_computeDirectionTo(to_x, to_y) {
+			const dx = to_x - this.position[0];
+			const dy = to_y - this.position[1];
+			if (dx === 0 && dy === 0) return -1;
+			let heading = Math.atan2(dx, -dy) / Math.PI * 180;
+			if (heading >= 360) heading -= 360;
+			if (heading < 0) heading += 360;
+			return [
+				4,
+				3,
+				2,
+				1,
+				0,
+				7,
+				6,
+				5
+			][Math.floor((heading + 22.5 + 180) / 45) % 8];
+		}
+		/**
+		* Directly face a target cell/position without 45° body lag or sideways headDir
+		* (matches CRenderObject::Face in ActorGeometry.cpp:47-62, used by attacks, skills, casts).
+		*
+		* @param {number} to_x
+		* @param {number} to_y
+		* @returns {boolean}
+		*/
+		faceTo(to_x, to_y) {
+			const dir = this._computeDirectionTo(to_x, to_y);
+			if (dir < 0) return false;
+			this.direction = dir;
+			this.headDir = 0;
+			return true;
+		}
+		/**
+		* Interactive head + body turn toward a cell (Shift+click, sitting click, NPC/item turn)
+		* matching CPlayer::SendMsg(AM_REQ_CHANGE_DIR) (Player.cpp:4009-4076).
+		* Only applies while IDLE, HURT, or SIT.
+		*
+		* @param {number} to_x
+		* @param {number} to_y
+		* @returns {boolean} true if direction/headDir was updated
 		*/
 		lookTo(to_x, to_y) {
-			const x = Math.round(to_x - this.position[0]);
-			const y = Math.round(to_y - this.position[1]);
-			let dir;
-			if (x >= 1) dir = y >= 1 ? 5 : y === 0 ? 6 : 7;
-			if (x === 0) dir = y >= 1 ? 4 : 0;
-			if (x <= -1) dir = y >= 1 ? 3 : y === 0 ? 2 : 1;
-			const prevDirection = this.direction;
-			if (prevDirection === dir) this.headDir = 0;
-			else switch ((prevDirection - dir + 8) % 8 - 4) {
-				case -3: if (this.headDir === 2) {
+			if (this.action !== this.ACTION.IDLE && this.action !== this.ACTION.HURT && this.action !== this.ACTION.SIT) return false;
+			const dir = this._computeDirectionTo(to_x, to_y);
+			if (dir < 0) return false;
+			switch ((dir - (this.direction % 8 + 8) % 8 + 8) % 8) {
+				case 0:
+				case 4:
 					this.direction = dir;
 					this.headDir = 0;
 					break;
-				}
-				case -2:
-				case -1:
-					this.direction = (dir + 9) % 8;
-					this.headDir = 2;
-					break;
-				case 3: if (this.headDir === 1) {
-					this.direction = dir;
-					this.headDir = 0;
-					break;
-				}
-				case 2:
 				case 1:
+					if (this.headDir !== 1) this.headDir = 1;
+					else {
+						this.direction = dir;
+						this.headDir = 0;
+					}
+					break;
+				case 2:
+				case 3:
 					this.direction = (dir + 7) % 8;
 					this.headDir = 1;
 					break;
-				case 0:
-					switch (this.headDir) {
-						case 2:
-							this.direction = (dir + 9) % 8;
-							break;
-						case 1:
-							this.direction = (dir + 7) % 8;
-							break;
-						default:
-							this.direction = dir;
-							this.headDir = 0;
+				case 7:
+					if (this.headDir !== 2) this.headDir = 2;
+					else {
+						this.direction = dir;
+						this.headDir = 0;
 					}
 					break;
-				default: this.direction = dir;
+				case 5:
+				case 6:
+					this.direction = (dir + 1) % 8;
+					this.headDir = 2;
 			}
+			return true;
 		}
 		/**
 		* Set guild emblem and refresh entity
@@ -337045,6 +338052,28 @@ function releaseGr2(entity) {
 		entity.gr2Model = null;
 	}
 }
+function registerPos(gid, x, y) {
+	if (gid === void 0 || gid === null || gid < 0) return;
+	const entry = _actorPosMap.get(gid);
+	if (entry) {
+		entry[0] = x | 0;
+		entry[1] = y | 0;
+	} else _actorPosMap.set(gid, [x | 0, y | 0]);
+}
+function unregisterPos(gid) {
+	_actorPosMap.delete(gid);
+}
+function isRegisterCell(x, y) {
+	const cx = x | 0;
+	const cy = y | 0;
+	for (const [gid, pos] of _actorPosMap.entries()) if (pos[0] === cx && pos[1] === cy) {
+		if (SessionStorage_default.Entity && gid === SessionStorage_default.Entity.GID) continue;
+		const actor = getEntity(gid);
+		if (!actor) return true;
+		if (actor.action !== actor.ACTION.DIE && !(actor._effectState & StatusState_default.EffectState.HIDE)) return true;
+	}
+	return false;
+}
 /**
 * Find an Entity and return it directly via Map lookup (O(1))
 *
@@ -337120,6 +338149,7 @@ function addEntity(entity) {
 	if (!existing) {
 		_list.push(entity);
 		_gidMap.set(entity.GID, entity);
+		if (entity.action !== entity.ACTION.WALK && entity.action !== entity.ACTION.DIE && !entity.isFastMoving && (entity.position[0] !== 0 || entity.position[1] !== 0) && typeof entity.registerPos === "function") entity.registerPos();
 		_renderSortDirty = true;
 		_pickSortDirty = true;
 		return entity;
@@ -337144,6 +338174,7 @@ function free() {
 	}
 	_list.length = 0;
 	_gidMap.clear();
+	_actorPosMap.clear();
 	_over = null;
 	_pickList.length = 0;
 	_renderSortDirty = true;
@@ -337157,6 +338188,7 @@ function free() {
 */
 function removeGID(gid) {
 	_gidMap.delete(gid);
+	_actorPosMap.delete(gid);
 }
 /**
 * Remove an entity
@@ -337181,6 +338213,7 @@ function removeEntity(gid) {
 		EntityComposer.remove(entity);
 		entity.clean();
 		_gidMap.delete(gid);
+		_actorPosMap.delete(gid);
 		const index = _list.indexOf(entity);
 		if (index > -1) _list.splice(index, 1);
 		_renderSortDirty = true;
@@ -337303,7 +338336,11 @@ function setCulled(entity, culled) {
 */
 function cull() {
 	const culling = getCulling();
-	for (let i = 0, count = _list.length; i < count; ++i) setCulled(_list[i], isCulled(culling, _list[i]));
+	for (let i = 0, count = _list.length; i < count; ++i) {
+		const entity = _list[i];
+		setCulled(entity, isCulled(culling, entity));
+		if (entity.culled && entity.GID > 0 && (entity.GID === SessionStorage_default.homunId || entity.GID === SessionStorage_default.mercId) && typeof entity.walkProcess === "function") entity.walkProcess();
+	}
 }
 /**
 * Render all entities (picking or not)
@@ -337494,7 +338531,7 @@ function removeLife(gid) {
 function clearLifeCache() {
 	_lifeCache.clear();
 }
-var _list, _gidMap, _renderSortDirty, _renderFrameCounter, _pickSortDirty, _pickList, _lastSupportPriority, pendingTransformations, _over, _saveShift, _focus, _supportPriority, _lifeCache, EntityManager;
+var _list, _gidMap, _actorPosMap, _renderSortDirty, _renderFrameCounter, _pickSortDirty, _pickList, _lastSupportPriority, pendingTransformations, _over, _saveShift, _focus, _supportPriority, _lifeCache, EntityManager;
 var init_EntityManager = __esmMin((() => {
 	init_SessionStorage();
 	init_Entity$1();
@@ -337506,8 +338543,10 @@ var init_EntityManager = __esmMin((() => {
 	init_Altitude$1();
 	init_GR2ModelRenderer();
 	init_EntityComposer();
+	init_StatusState();
 	_list = [];
 	_gidMap = /* @__PURE__ */ new Map();
+	_actorPosMap = /* @__PURE__ */ new Map();
 	_renderSortDirty = true;
 	_renderFrameCounter = 0;
 	_pickSortDirty = true;
@@ -337537,6 +338576,9 @@ var init_EntityManager = __esmMin((() => {
 		getLife,
 		removeLife,
 		clearLifeCache,
+		registerPos,
+		unregisterPos,
+		isRegisterCell,
 		cull,
 		render: render$5,
 		intersect,
@@ -340402,14 +341444,17 @@ function attackTargeted() {
 		pkt.action = 7;
 		pkt.targetGID = entityFocus.GID;
 		if (count < 2) {
+			MovementController_default.clearPlayerMoveAction();
 			Network.sendPacket(pkt);
 			return true;
 		}
-		SessionStorage_default.moveAction = pkt;
+		const destX = out[(count - 1) * 2 + 0];
+		const destY = out[(count - 1) * 2 + 1];
+		MovementController_default.setMoveAction(pkt, destX, destY);
 		if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.REQUEST_MOVE2();
 		else pkt = new PACKET.CZ.REQUEST_MOVE();
-		pkt.dest[0] = out[(count - 1) * 2 + 0];
-		pkt.dest[1] = out[(count - 1) * 2 + 1];
+		pkt.dest[0] = destX;
+		pkt.dest[1] = destY;
 		Network.sendPacket(pkt);
 	}
 }
@@ -340455,16 +341500,18 @@ function onAutoFollow$1() {
 	if (SessionStorage_default.autoFollow) {
 		const player = SessionStorage_default.Entity;
 		const target = SessionStorage_default.autoFollowTarget;
-		const dx = Math.abs(player.position[0] - target.position[0]);
-		const dy = Math.abs(player.position[1] - target.position[1]);
-		if (dx > 1 || dy > 1) {
-			const dest = [0, 0];
-			if (checkFreeCell$2(Math.round(target.position[0]), Math.round(target.position[1]), 1, dest)) {
-				let pkt;
-				if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.REQUEST_MOVE2();
-				else pkt = new PACKET.CZ.REQUEST_MOVE();
-				pkt.dest = dest;
-				Network.sendPacket(pkt);
+		if (player && target && !MovementController_default.hasPendingMoveAction(player)) {
+			const dx = Math.abs(player.position[0] - target.position[0]);
+			const dy = Math.abs(player.position[1] - target.position[1]);
+			if (dx > 1 || dy > 1) {
+				const dest = [0, 0];
+				if (checkFreeCell(Math.round(target.position[0]), Math.round(target.position[1]), 1, dest)) {
+					let pkt;
+					if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.REQUEST_MOVE2();
+					else pkt = new PACKET.CZ.REQUEST_MOVE();
+					pkt.dest = dest;
+					Network.sendPacket(pkt);
+				}
 			}
 		}
 		Events.setTimeout(onAutoFollow$1, 500);
@@ -340484,7 +341531,7 @@ function pickUpItem() {
 	if (dy < 0) dy = -dy;
 	if ((dx < dy ? dy : dx) > 2) {
 		const dest = [0, 0];
-		if (checkFreeCell$2(Math.round(closestItem.position[0]), Math.round(closestItem.position[1]), 1, dest)) {
+		if (checkFreeCell(Math.round(closestItem.position[0]), Math.round(closestItem.position[1]), 1, dest)) {
 			let pkt;
 			if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.REQUEST_MOVE2();
 			else pkt = new PACKET.CZ.REQUEST_MOVE();
@@ -340581,7 +341628,7 @@ function moveCharacter(x, y, tileSize) {
 	vec2.transformMat2(direction, direction, rotate);
 	const newPos = [Math.round(player.position[0] + direction[0] * tileSize), Math.round(player.position[1] + direction[1] * tileSize)];
 	const dest = [0, 0];
-	if (checkFreeCell$2(newPos[0], newPos[1], 5, dest)) {
+	if (checkFreeCell(newPos[0], newPos[1], 5, dest)) {
 		if (targetPos[0] !== dest[0] || targetPos[1] !== dest[1]) {
 			targetPos[0] = dest[0];
 			targetPos[1] = dest[1];
@@ -340590,6 +341637,7 @@ function moveCharacter(x, y, tileSize) {
 			else movePacket = new PACKET.CZ.REQUEST_MOVE();
 			movePacket.dest[0] = dest[0];
 			movePacket.dest[1] = dest[1];
+			MovementController_default.clearPlayerMoveAction();
 			Network.sendPacket(movePacket);
 		}
 	}
@@ -340637,11 +341685,11 @@ function setupTalkToNpcButton() {
 * @param {number} range
 * @param {array} out
 */
-function checkFreeCell$2(x, y, range, out) {
+function checkFreeCell(x, y, range, out) {
 	let _x, _y, r;
 	const d_x = SessionStorage_default.Entity.position[0] < x ? -1 : 1;
 	const d_y = SessionStorage_default.Entity.position[1] < y ? -1 : 1;
-	for (r = 0; r <= range; ++r) for (_x = -r; _x <= r; ++_x) for (_y = -r; _y <= r; ++_y) if (isFreeCell$2(x + _x * d_x, y + _y * d_y)) {
+	for (r = 0; r <= range; ++r) for (_x = -r; _x <= r; ++_x) for (_y = -r; _y <= r; ++_y) if (isFreeCell(x + _x * d_x, y + _y * d_y)) {
 		out[0] = x + _x * d_x;
 		out[1] = y + _y * d_y;
 		return true;
@@ -340655,7 +341703,7 @@ function checkFreeCell$2(x, y, range, out) {
 * @param {number} y
 * @param {returns} is free
 */
-function isFreeCell$2(x, y) {
+function isFreeCell(x, y) {
 	if (!(Altitude.getCellType(x, y) & Altitude.TYPE.WALKABLE)) return false;
 	let free = true;
 	EntityManager.forEach((entity) => {
@@ -340674,6 +341722,7 @@ var init_MobileUI = __esmMin((() => {
 	init_GUIComponent();
 	init_Preferences$1();
 	init_SessionStorage();
+	init_MovementController();
 	init_Renderer();
 	init_PacketVerManager();
 	init_PacketStructure();
@@ -342995,12 +344044,16 @@ function onMouseDown(event) {
 	const entityOver = EntityManager.getOverEntity();
 	switch (action) {
 		case 1:
+			MovementController_default.checkNoMoveTimeout();
 			if (!KEYS.SHIFT && KEYS.ALT && !KEYS.CTRL) {
 				if (entityOver && entityOver != SessionStorage_default.Entity && entityOver.objecttype != Entity.TYPE_EFFECT && entityOver.objecttype != Entity.TYPE_TRAP) AIDriver.setmsg(SessionStorage_default.mercId, "3," + entityOver.GID);
 				else AIDriver.setmsg(SessionStorage_default.mercId, "1," + Mouse.world.x + "," + Mouse.world.y);
 			} else {
-				SessionStorage_default.moveAction = null;
 				SessionStorage_default.autoFollow = false;
+				_autoFollowTargetGID = -1;
+				_autoFollowLostTick = 0;
+				Events.clearTimeout(_autoFollowTimer);
+				_autoFollowTimer = null;
 				let stop = false;
 				if (entityOver != SessionStorage_default.Entity) {
 					if (entityFocus && entityFocus != entityOver) {
@@ -343011,11 +344064,12 @@ function onMouseDown(event) {
 					}
 					if (entityOver) {
 						stop = stop || entityOver.onMouseDown();
-						stop = stop || entityOver.onFocus();
+						stop = stop || entityOver.onFocus({ cancelMoveAction: true });
 						EntityManager.setFocusEntity(entityOver);
 						if (stop) return;
 					}
 				}
+				MovementController_default.clearPlayerMoveAction();
 				if (this.onRequestWalk) this.onRequestWalk();
 			}
 			break;
@@ -343031,7 +344085,10 @@ function onMouseDown(event) {
 				if (entityOver && entityOver != SessionStorage_default.Entity && entityOver.objecttype != Entity.TYPE_EFFECT && entityOver.objecttype != Entity.TYPE_TRAP) {
 					if (KEYS.SHIFT) {
 						SessionStorage_default.autoFollowTarget = entityOver;
+						_autoFollowTargetGID = entityOver.GID;
+						_autoFollowLostTick = 0;
 						SessionStorage_default.autoFollow = true;
+						Events.clearTimeout(_autoFollowTimer);
 						onAutoFollow();
 					}
 				}
@@ -343126,66 +344183,52 @@ function onDrop$6(event) {
 	} else MapControl.onRequestDropItem(item.index, 1);
 }
 /**
-* Auto follow logic
+* Auto follow logic (matches CGameMode::Update lines 9704-9753: 1000ms interval, 10s lost timeout)
 */
 function onAutoFollow() {
-	if (SessionStorage_default.autoFollow) {
-		const player = SessionStorage_default.Entity;
-		const target = SessionStorage_default.autoFollowTarget;
-		const dx = Math.abs(player.position[0] - target.position[0]);
-		const dy = Math.abs(player.position[1] - target.position[1]);
-		if (dx > 1 || dy > 1) {
-			const dest = [0, 0];
-			if (checkFreeCell$1(Math.round(target.position[0]), Math.round(target.position[1]), 1, dest)) {
-				let pkt;
-				if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.REQUEST_MOVE2();
-				else pkt = new PACKET.CZ.REQUEST_MOVE();
-				pkt.dest = dest;
-				Network.sendPacket(pkt);
-			}
-		}
-		Events.setTimeout(onAutoFollow, 500);
+	_autoFollowTimer = null;
+	if (!SessionStorage_default.autoFollow) {
+		_autoFollowLostTick = 0;
+		_autoFollowTargetGID = -1;
+		return;
 	}
-}
-/**
-* Search free cells around a position
-*
-* @param {number} x
-* @param {number} y
-* @param {number} range
-* @param {array} out
-*/
-function checkFreeCell$1(x, y, range, out) {
-	let _x, _y, r;
-	const d_x = SessionStorage_default.Entity.position[0] < x ? -1 : 1;
-	const d_y = SessionStorage_default.Entity.position[1] < y ? -1 : 1;
-	for (r = 0; r <= range; ++r) for (_x = -r; _x <= r; ++_x) for (_y = -r; _y <= r; ++_y) if (isFreeCell$1(x + _x * d_x, y + _y * d_y)) {
-		out[0] = x + _x * d_x;
-		out[1] = y + _y * d_y;
-		return true;
-	}
-	return false;
-}
-/**
-* Does a cell is free (walkable, and no entity on)
-*
-* @param {number} x
-* @param {number} y
-* @param {returns} is free
-*/
-function isFreeCell$1(x, y) {
-	if (!(Altitude.getCellType(x, y) & Altitude.TYPE.WALKABLE)) return false;
-	let free = true;
-	EntityManager.forEach(function(entity) {
-		if (entity !== SessionStorage_default.Entity && entity.objecttype !== entity.constructor.TYPE_EFFECT && entity.objecttype !== entity.constructor.TYPE_UNIT && entity.objecttype !== entity.constructor.TYPE_TRAP && entity.objecttype !== entity.constructor.TYPE_CART && entity.objecttype !== entity.constructor.TYPE_FALCON && entity.objecttype !== entity.constructor.TYPE_WUG && Math.round(entity.position[0]) === x && Math.round(entity.position[1]) === y) {
-			free = false;
-			return false;
+	const player = SessionStorage_default.Entity;
+	const targetRef = SessionStorage_default.autoFollowTarget;
+	const targetGID = _autoFollowTargetGID >= 0 ? _autoFollowTargetGID : targetRef ? targetRef.GID : -1;
+	const target = targetGID >= 0 ? EntityManager.get(targetGID) : null;
+	const now = Date.now();
+	if (!target) {
+		if (_autoFollowLostTick === 0) _autoFollowLostTick = now;
+		if (now - _autoFollowLostTick > 1e4) {
+			SessionStorage_default.autoFollow = false;
+			SessionStorage_default.autoFollowTarget = null;
+			_autoFollowTargetGID = -1;
+			_autoFollowLostTick = 0;
+			return;
 		}
-		return true;
-	});
-	return free;
+		_autoFollowTimer = Events.setTimeout(onAutoFollow, 1e3);
+		return;
+	}
+	SessionStorage_default.autoFollowTarget = target;
+	_autoFollowLostTick = 0;
+	const targetX = target.walk && target.walk.destCellX >= 0 ? target.walk.destCellX : Math.round(target.position[0]);
+	const targetY = target.walk && target.walk.destCellY >= 0 ? target.walk.destCellY : Math.round(target.position[1]);
+	if (ChatRoom_default.isOpen || player.action === player.ACTION.SIT) {
+		if (player.lookTo(targetX, targetY)) {
+			let pkt;
+			if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.CHANGE_DIRECTION2();
+			else pkt = new PACKET.CZ.CHANGE_DIRECTION();
+			pkt.headDir = player.headDir;
+			pkt.dir = player.direction;
+			Network.sendPacket(pkt);
+		}
+	} else if (!MovementController_default.hasPendingMoveAction(player, now)) {
+		const dest = [0, 0];
+		if (MovementController_default.resolveGroundClickCell(player, targetX, targetY, dest)) MovementController_default.requestMove(dest[0], dest[1], now);
+	}
+	_autoFollowTimer = Events.setTimeout(onAutoFollow, 1e3);
 }
-var _rightClickPosition, MapControl;
+var _rightClickPosition, MapControl, _autoFollowLostTick, _autoFollowTargetGID, _autoFollowTimer;
 var init_MapControl = __esmMin((() => {
 	init_DBManager();
 	init_UIManager();
@@ -343205,12 +344248,13 @@ var init_MapControl = __esmMin((() => {
 	init_Controls();
 	init_KeyEventHandler();
 	init_AIDriver();
-	init_Altitude$1();
 	init_PacketVerManager();
 	init_PacketStructure();
 	init_NetworkManager();
 	init_Events();
 	init_CaptchaSelector();
+	init_MovementController();
+	init_ChatRoom$1();
 	init_ScreenShot();
 	_rightClickPosition = /* @__PURE__ */ new Int16Array(2);
 	MapControl = class {
@@ -343241,6 +344285,9 @@ var init_MapControl = __esmMin((() => {
 			window.addEventListener("mouseup", onMouseUpCapture, true);
 		}
 	};
+	_autoFollowLostTick = 0;
+	_autoFollowTargetGID = -1;
+	_autoFollowTimer = null;
 }));
 // src/UI/Components/Vending/VendingModelMessage/VendingModelMessage.html?raw
 var VendingModelMessage_default$2;
@@ -350947,7 +351994,8 @@ var init_colors = __esmMin((() => {}));
 * @param {object} pkt - PACKET.ZC.NOTIFY_PLAYERMOVE
 */
 function onPlayerMove(pkt) {
-	SessionStorage_default.Entity.walkTo(pkt.MoveData[0], pkt.MoveData[1], pkt.MoveData[2], pkt.MoveData[3], void 0, pkt.moveStartTime, pkt.moveEndTime || pkt.moveServerEndTime);
+	SessionStorage_default.syncServerTime(pkt.moveStartTime);
+	SessionStorage_default.Entity.walkTo(pkt.MoveData[0], pkt.MoveData[1], pkt.MoveData[2], pkt.MoveData[3], void 0, pkt.moveStartTime, pkt.moveEndTime || pkt.moveServerEndTime, false, void 0, pkt.MoveData[4], pkt.MoveData[5], false);
 }
 /**
 * Our player just talk
@@ -352695,15 +353743,56 @@ function maybeTriggerPetHuntingTalk(srcEntity) {
 	}
 }
 /**
+* Spawn or update an entity's companion (Falcon/Owl/Hawk or Wug/Wolf),
+* placing newly created companions 1.0 cell behind owner (matches MsgEffect.cpp:1693-1694).
+*/
+function ensureCompanionEntity(entity, kind) {
+	const isFalcon = kind === "falcon";
+	const prop = isFalcon ? "falcon" : "wug";
+	const suffix = isFalcon ? "_FALCON" : "_WUG";
+	const objType = isFalcon ? Entity.TYPE_FALCON : Entity.TYPE_WUG;
+	const existed = !!entity[prop];
+	const jobKey = (entity.body || entity._job) + suffix;
+	const walkSpeed = Math.max(entity.walk.speed - 50, 1);
+	if (existed) {
+		if (entity[prop].job !== jobKey) entity[prop].job = jobKey;
+		entity[prop].walk.speed = walkSpeed;
+		entity[prop].owner = entity;
+		return;
+	}
+	entity[prop] = new Entity();
+	const angle = (6 - entity.direction) * (Math.PI / 4);
+	const spawnX = entity.position[0] - Math.cos(angle);
+	const spawnY = entity.position[1] - Math.sin(angle);
+	entity[prop].set({
+		objecttype: objType,
+		GID: entity.GID + suffix,
+		PosDir: [
+			spawnX,
+			spawnY,
+			0
+		],
+		job: jobKey,
+		speed: walkSpeed,
+		name: "",
+		hp: -1,
+		maxhp: -1,
+		...isFalcon ? { hideShadow: true } : {}
+	});
+	entity[prop].owner = entity;
+	EntityManager.add(entity[prop]);
+}
+/**
 * Spam an entity on the map
 * Generic packet handler
 */
 function onEntitySpam(pkt) {
+	if (pkt.MoveData && pkt.moveStartTime) SessionStorage_default.syncServerTime(pkt.moveStartTime);
 	let entity = EntityManager.get(pkt.GID);
-	if (entity) entity.set(pkt);
+	if (entity) entity.set(pkt, true);
 	else {
 		entity = new Entity();
-		entity.set(pkt);
+		entity.set(pkt, false);
 		if (pkt.job == 45) {
 			const EF_Init_Par = {
 				ownerAID: entity.GID,
@@ -352732,47 +353821,8 @@ function onEntitySpam(pkt) {
 			}
 		}
 	}
-	if (pkt.effectState & StatusState_default.EffectState.FALCON && DB.isHunter(pkt.job)) {
-		if (!entity.falcon) entity.falcon = new Entity();
-		entity.falcon.set({
-			objecttype: entity.falcon.constructor.TYPE_FALCON,
-			GID: entity.GID + "_FALCON",
-			PosDir: [
-				entity.position[0],
-				entity.position[1],
-				0
-			],
-			job: entity._job + "_FALCON",
-			speed: Math.max(entity.walk.speed - 50, 1),
-			name: "",
-			hp: -1,
-			maxhp: -1,
-			hideShadow: true,
-			_followTargetX: entity.position[0],
-			_followTargetY: entity.position[1]
-		});
-		EntityManager.add(entity.falcon);
-	}
-	if (pkt.effectState & StatusState_default.EffectState.WUG) {
-		if (!entity.wug) entity.wug = new Entity();
-		entity.wug.set({
-			objecttype: entity.wug.constructor.TYPE_WUG,
-			GID: entity.GID + "_WUG",
-			PosDir: [
-				entity.position[0],
-				entity.position[1],
-				0
-			],
-			job: entity._job + "_WUG",
-			speed: Math.max(entity.walk.speed - 50, 1),
-			name: "",
-			hp: -1,
-			maxhp: -1,
-			_followTargetX: entity.position[0],
-			_followTargetY: entity.position[1]
-		});
-		EntityManager.add(entity.wug);
-	}
+	if (pkt.effectState & StatusState_default.EffectState.FALCON && DB.isHunter(pkt.job)) ensureCompanionEntity(entity, "falcon");
+	if (pkt.effectState & StatusState_default.EffectState.WUG) ensureCompanionEntity(entity, "wug");
 	let cartNum = 0;
 	if (pkt.effectState & StatusState_default.EffectState.CART1) cartNum = 1;
 	else if (pkt.effectState & StatusState_default.EffectState.CART2) cartNum = 2;
@@ -352897,6 +353947,7 @@ function onEntityVanish(pkt) {
 		}
 		const deathDelay = pkt.type === Entity.VT.DEAD && entity.objecttype !== Entity.TYPE_PC && entity._deathSyncTick > Renderer.tick ? entity._deathSyncTick - Renderer.tick + C_DEATH_SYNC_OFFSET : 0;
 		EntityManager.removeGID(pkt.GID);
+		MovementController_default.clearCompanionMoveAction(pkt.GID);
 		const playDeath = () => {
 			entity.remove(pkt.type);
 		};
@@ -352912,8 +353963,21 @@ function onEntityVanish(pkt) {
 * @param {object} pkt - PACKET.ZC.NOTIFY_MOVE
 */
 function onEntityMove(pkt) {
+	SessionStorage_default.syncServerTime(pkt.moveStartTime);
 	const entity = EntityManager.get(pkt.GID);
-	if (entity) entity.walkTo(pkt.MoveData[0], pkt.MoveData[1], pkt.MoveData[2], pkt.MoveData[3], void 0, pkt.moveStartTime, pkt.moveServerEndTime || pkt.moveEndTime);
+	if (entity) entity.walkTo(pkt.MoveData[0], pkt.MoveData[1], pkt.MoveData[2], pkt.MoveData[3], void 0, pkt.moveStartTime, pkt.moveServerEndTime || pkt.moveEndTime, false, void 0, pkt.MoveData[4], pkt.MoveData[5], false);
+}
+/**
+* Stop actor move helper (matches CGameMode::StopActorMove in GameModeNotices.cpp:569-575)
+*
+* @param {number} aid
+* @param {number} xPos
+* @param {number} yPos
+* @param {boolean} isForce True for ID_ZC_STOPMOVE_FORCE (0x8cd), false for ID_ZC_STOPMOVE (0x88)
+*/
+function stopActorMove(aid, xPos, yPos, isForce) {
+	const entity = EntityManager.get(aid);
+	if (entity) entity.stopMove(xPos, yPos, 0, isForce);
 }
 /**
 * Entity stop walking
@@ -352921,73 +353985,53 @@ function onEntityMove(pkt) {
 * @param {object} pkt - PACKET.ZC.STOPMOVE
 */
 function onEntityStopMove(pkt) {
-	const entity = EntityManager.get(pkt.AID);
-	if (entity) {
-		if (entity.action === entity.ACTION.WALK) entity.setAction({
-			action: entity.ACTION.IDLE,
-			frame: 0,
-			repeat: true,
-			play: true
-		});
-		entity.resetRoute();
-		entity.position[0] = pkt.xPos;
-		entity.position[1] = pkt.yPos;
-		entity.position[2] = Altitude.getCellHeight(pkt.xPos, pkt.yPos);
-	}
+	stopActorMove(pkt.AID, pkt.xPos, pkt.yPos, false);
 }
 /**
-* Move entity to a point
+* Entity forced stop walking (does not snap ST_DAMAGE damageDest)
+*
+* @param {object} pkt - PACKET.ZC.STOPMOVE_FORCE
+*/
+function onEntityStopMoveForce(pkt) {
+	stopActorMove(pkt.AID, pkt.xPos, pkt.yPos, true);
+}
+/**
+* Move entity to a point (matches ID_ZC_HIGHJUMP in GameModePackets.cpp:25348-25366)
 *
 * @param {object} pkt - PACKET_ZC_HIGHJUMP
 */
 function onEntityJump(pkt) {
 	const entity = EntityManager.get(pkt.AID);
 	if (entity) {
-		entity.resetRoute();
+		const height = Altitude.getCellHeight(pkt.xPos, pkt.yPos);
+		entity.damageDestX = pkt.xPos;
+		entity.damageDestY = pkt.yPos;
+		entity._knockbackDestX = null;
+		entity._knockbackDestY = null;
 		entity.position[0] = pkt.xPos;
 		entity.position[1] = pkt.yPos;
-		entity.position[2] = Altitude.getCellHeight(pkt.xPos, pkt.yPos);
+		entity.position[2] = height;
+		if (entity.walk && entity.walk.count > 0) entity.resetRoute();
+		if (entity.action !== entity.ACTION.WALK && entity.action !== entity.ACTION.DIE) entity.registerPos();
 	}
 }
 /**
-* Fast relocation packet support (e.g. Body Relocation, Fallen Angel)
+* Fast relocation packet support (matches CGameMode::ReceiveFastMove -> AM_FASTMOVE)
 *
 * @param {object} pkt - PACKET.ZC.FASTMOVE
 */
 function onEntityFastMove(pkt) {
 	const entity = EntityManager.get(pkt.AID);
-	if (entity && entity.fastMoveTo(pkt.targetXpos, pkt.targetYpos, 15, null, false)) {
-		if (entity.objecttype === entity.constructor.TYPE_PC) {
-			if (DB.isMonk(entity.job)) {
-				entity._fastMoveTrail = true;
-				entity.setAction({
-					action: entity.ACTION.ATTACK,
-					frame: 0,
-					repeat: false,
-					play: false
-				});
-			} else if (DB.isGunslinger(entity.job)) {
-				entity._fastMoveTrail = true;
-				entity.setAction({
-					action: entity.ACTION.SKILL,
-					frame: 0,
-					repeat: false,
-					play: false
-				});
-			}
-		}
-	}
+	if (entity) entity.fastMove(pkt.targetXpos, pkt.targetYpos);
 }
 /**
 * Perform Entity Action with forced position relocation (knockback / slide)
+* Matches ID_ZC_NOTIFY_ACT_POSITION (GameModePackets.cpp:26828-26854):
+* passes target cell into the queued damage message so knockback runs at hit impact via ST_DAMAGE.
 *
 * @param {object} pkt - PACKET.ZC.NOTIFY_ACT_POSITION
 */
 function onEntityActionPosition(pkt) {
-	if (typeof pkt.xPos === "number" && typeof pkt.yPos === "number" && (pkt.xPos !== 0 || pkt.yPos !== 0)) {
-		const targetEntity = EntityManager.get(pkt.targetGID);
-		if (targetEntity) targetEntity.fastMoveTo(pkt.xPos, pkt.yPos, 20, null, true);
-	}
 	const srcEntity = EntityManager.get(pkt.GID);
 	const attackSpeed = srcEntity && typeof srcEntity.attack_speed === "number" && srcEntity.attack_speed > 0 ? srcEntity.attack_speed : AVG_ATTACK_SPEED;
 	onEntityAction({
@@ -353027,6 +354071,7 @@ function onEntityResurect(pkt) {
 		repeat: true,
 		play: true
 	});
+	entity.registerPos();
 	if (entity.wug) entity.wug.setAction({
 		action: entity.ACTION.IDLE,
 		frame: 0,
@@ -353108,7 +354153,7 @@ function onEntityAction(pkt) {
 				EffectManager.spam(EF_Init_Par);
 			}
 			if (dstEntity) {
-				srcEntity.lookTo(dstEntity.position[0], dstEntity.position[1]);
+				srcEntity.faceTo(dstEntity.position[0], dstEntity.position[1]);
 				onEntityWillBeHitSub(pkt, dstEntity);
 				if (pkt.action == 0 && pkt.damage == 0 && pkt.leftDamage == 0 && dstEntity.isGuard) {
 					const EF_Init_Par = {
@@ -353216,7 +354261,7 @@ function onEntityAction(pkt) {
 					next: false
 				}
 			});
-			if (dstEntity) srcEntity.lookTo(dstEntity.position[0], dstEntity.position[1]);
+			if (dstEntity) srcEntity.faceTo(dstEntity.position[0], dstEntity.position[1]);
 			break;
 		case 2:
 			srcEntity.setAction({
@@ -353466,22 +354511,8 @@ function onEntityViewChange(pkt) {
 				entity.shield = resolved.shield;
 			}
 			entity.aura.load(EffectManager);
-			if (entity.falcon) entity.falcon.set({
-				PosDir: [
-					entity.position[0],
-					entity.position[1],
-					0
-				],
-				job: entity._job + "_FALCON"
-			});
-			if (entity.wug) entity.wug.set({
-				PosDir: [
-					entity.position[0],
-					entity.position[1],
-					0
-				],
-				job: entity._job + "_WUG"
-			});
+			if (entity.falcon) ensureCompanionEntity(entity, "falcon");
+			if (entity.wug) ensureCompanionEntity(entity, "wug");
 			break;
 		case 3:
 			entity.accessory = pkt.value;
@@ -353511,7 +354542,10 @@ function onEntityViewChange(pkt) {
 		case 12:
 			entity.robe = pkt.value;
 			break;
-		case 13: entity.body = pkt.value;
+		case 13:
+			entity.body = pkt.value;
+			if (entity.falcon && entity.effectState & StatusState_default.EffectState.FALCON) ensureCompanionEntity(entity, "falcon");
+			if (entity.wug && entity.effectState & StatusState_default.EffectState.WUG) ensureCompanionEntity(entity, "wug");
 	}
 }
 /**
@@ -353545,7 +354579,8 @@ function onEntityUseSkill(pkt) {
 		}
 	}
 	if (dstEntity) {
-		if (srcEntity && dstEntity !== srcEntity) srcEntity.lookTo(dstEntity.position[0], dstEntity.position[1]);
+		if (srcEntity && dstEntity !== srcEntity) srcEntity.faceTo(dstEntity.position[0], dstEntity.position[1]);
+		if (pkt.SKID === SkillConst_default.HT_SPRINGTRAP && srcEntity && srcEntity.falcon) srcEntity.falcon.triggerCompanionAttack(dstEntity.position[0], dstEntity.position[1], dstEntity.position[2]);
 		if (pkt.SKID === SkillConst_default.AL_HEAL || pkt.SKID === SkillConst_default.AB_HIGHNESSHEAL || pkt.SKID === SkillConst_default.AB_CHEAL) {
 			Damage.add(pkt.level, dstEntity, Renderer.tick, null, Damage.TYPE.HEAL);
 			SoundManager.playPosition("_heal_effect.wav", dstEntity.position);
@@ -353624,6 +354659,8 @@ function onEntityUseSkillToAttack(pkt) {
 		srcWeapon = 0;
 		if (srcEntity.weapon) srcWeapon = srcEntity.weapon;
 		if (!SkillNameDisplayExclude.includes(pkt.SKID) && (srcEntity.objecttype === Entity.TYPE_PC || srcEntity.objecttype === Entity.TYPE_DISGUISED || srcEntity.objecttype === Entity.TYPE_PET || srcEntity.objecttype === Entity.TYPE_HOM || srcEntity.objecttype === Entity.TYPE_MERC || srcEntity.objecttype === Entity.TYPE_ELEM) && !(pkt.level < 0) && !(pkt.SKID < 0)) srcEntity.dialog.set((SkillInfo[pkt.SKID] && SkillInfo[pkt.SKID].SkillName || "Unknown Skill") + " !!");
+		if (dstEntity && dstEntity !== srcEntity) srcEntity.faceTo(dstEntity.position[0], dstEntity.position[1]);
+		else if (typeof pkt.xPos === "number" && typeof pkt.yPos === "number" && (pkt.xPos || pkt.yPos)) srcEntity.faceTo(pkt.xPos, pkt.yPos);
 		if (srcEntity.action !== srcEntity.ACTION.DIE && srcEntity.action !== srcEntity.ACTION.SIT) {
 			if (pkt.SKID in SkillAction) {
 				const action = SkillAction[pkt.SKID];
@@ -353633,19 +354670,11 @@ function onEntityUseSkillToAttack(pkt) {
 			else srcEntity.setAction(SkillAction["DEFAULT"](srcEntity, Renderer.tick, pkt));
 			maybeTriggerPetHuntingTalk(srcEntity);
 		}
-		if (srcEntity.falcon) {
-			if (pkt.SKID == SkillConst_default.HT_BLITZBEAT || pkt.SKID == SkillConst_default.SN_FALCONASSAULT) {
-				srcEntity.falcon.action = srcEntity.action;
-				srcEntity.falcon.walk.speed = 35;
-				srcEntity.falcon.walkToNonWalkableGround(srcEntity.falcon.position[0], srcEntity.falcon.position[1], dstEntity.position[0], dstEntity.position[1], 0, true, true);
-			}
+		if (srcEntity.falcon && dstEntity) {
+			if (pkt.SKID == SkillConst_default.HT_BLITZBEAT || pkt.SKID == SkillConst_default.SN_FALCONASSAULT || pkt.SKID == SkillConst_default.WH_HAWKRUSH || pkt.SKID == SkillConst_default.WH_HAWKBOOMERANG || pkt.SKID == SkillConst_default.WH_WILD_WALK) srcEntity.falcon.triggerCompanionAttack(dstEntity.position[0], dstEntity.position[1], dstEntity.position[2]);
 		}
-		if (srcEntity.wug) {
-			if (pkt.SKID == SkillConst_default.RA_WUGSTRIKE || pkt.SKID == SkillConst_default.RA_WUGBITE) {
-				srcEntity.wug.action = srcEntity.action;
-				srcEntity.wug.walk.speed = 35;
-				srcEntity.wug.walkToNonWalkableGround(srcEntity.wug.position[0], srcEntity.wug.position[1], dstEntity.position[0], dstEntity.position[1], 1, false, true);
-			}
+		if (srcEntity.wug && dstEntity) {
+			if (pkt.SKID == SkillConst_default.RA_WUGSTRIKE || pkt.SKID == SkillConst_default.RA_WUGBITE) srcEntity.wug.triggerCompanionAttack(dstEntity.position[0], dstEntity.position[1]);
 		}
 	}
 	if (dstEntity) {
@@ -353664,10 +354693,15 @@ function onEntityUseSkillToAttack(pkt) {
 				EffectManager.spamSkillBeforeHit(pkt.SKID, pkt.targetID, Renderer.tick + C_MULTIHIT_DELAY * i, pkt.AID);
 				addDamage(i, Renderer.tick + pkt.attackMT + C_MULTIHIT_DELAY * i);
 			}
-		}
-		if (typeof pkt.xPos === "number" && typeof pkt.yPos === "number" && (pkt.xPos !== 0 || pkt.yPos !== 0)) {
+		} else if (typeof pkt.xPos === "number" && typeof pkt.yPos === "number" && (pkt.xPos !== 0 || pkt.yPos !== 0)) {
 			const pushedEntity = dstEntity || srcEntity;
-			if (pushedEntity) pushedEntity.fastMoveTo(pkt.xPos, pkt.yPos, 20, null, true);
+			if (pushedEntity) pushedEntity.queueDamage({
+				time: Date.now() + (pkt.attackMT || 0),
+				damage: 0,
+				isEndure: true,
+				cellX: pkt.xPos,
+				cellY: pkt.yPos
+			});
 		}
 	}
 	EffectManager.spamSkillDamage(pkt.SKID, pkt.targetID, Renderer.tick, pkt.AID, void 0, pkt.count);
@@ -353711,22 +354745,20 @@ function onEntityCastSkill(pkt) {
 			next
 		});
 	}
-	SessionStorage_default.Entity.isCastingSkill = true;
-	SessionStorage_default.Entity.lastSKID = pkt.SKID;
+	if (srcEntity === SessionStorage_default.Entity) {
+		SessionStorage_default.Entity.isCastingSkill = true;
+		SessionStorage_default.Entity.lastSKID = pkt.SKID;
+	}
 	if (pkt.SKID == SkillConst_default.KN_AUTOCOUNTER) {
 		srcEntity.cast.set(1e3);
 		if (srcEntity === SessionStorage_default.Entity) SessionStorage_default.underAutoCounter = true;
-	}
-	if (pkt.SKID == SkillConst_default.HT_DETECTING && srcEntity.falcon) {
-		srcEntity.falcon.walk.speed = 35;
-		srcEntity.falcon.walkToNonWalkableGround(srcEntity.falcon.position[0], srcEntity.falcon.position[1], pkt.xPos, pkt.yPos, 0, true, true);
 	}
 	if (srcEntity.objecttype === Entity.TYPE_PC || srcEntity.objecttype === Entity.TYPE_DISGUISED || srcEntity.objecttype === Entity.TYPE_PET || srcEntity.objecttype === Entity.TYPE_HOM || srcEntity.objecttype === Entity.TYPE_MERC || srcEntity.objecttype === Entity.TYPE_ELEM) {
 		if (!SkillNameDisplayExclude.includes(pkt.SKID)) srcEntity.dialog.set((SkillInfo[pkt.SKID] && SkillInfo[pkt.SKID].SkillName || "Unknown Skill") + " !!", "white");
 	}
 	EffectManager.spamSkillCast(pkt.SKID, pkt.AID, null, pkt.targetID, pkt.delayTime);
 	if (dstEntity && dstEntity !== srcEntity) {
-		srcEntity.lookTo(dstEntity.position[0], dstEntity.position[1]);
+		srcEntity.faceTo(dstEntity.position[0], dstEntity.position[1]);
 		if (pkt.delayTime) {
 			const EF_Init_Par = {
 				effectId: EffectConst_default.EF_LOCKON,
@@ -353737,7 +354769,7 @@ function onEntityCastSkill(pkt) {
 			EffectManager.spam(EF_Init_Par);
 		}
 	} else if (pkt.xPos && pkt.yPos) {
-		srcEntity.lookTo(pkt.xPos, pkt.yPos);
+		srcEntity.faceTo(pkt.xPos, pkt.yPos);
 		if (pkt.delayTime) {
 			const EF_Init_Par = {
 				effectId: EffectConst_default.EF_GROUNDSAMPLE,
@@ -353810,6 +354842,9 @@ function onEntityCastCancel(pkt) {
 	const entity = EntityManager.get(pkt.AID);
 	if (entity) {
 		entity.cast.clean();
+		entity.isCastingSkill = false;
+		entity.isMotionFreezed = false;
+		if (entity.action === entity.ACTION.SKILL && !entity.animation.play) entity.setState(entity.ACTION.IDLE, false);
 		EffectManager.remove(null, entity.GID, [
 			12,
 			1709,
@@ -353906,27 +354941,7 @@ function onEntityStatusChange(pkt) {
 			break;
 		}
 		case StatusConst_default.FALCON:
-			if (pkt.state || !pkt.hasOwnProperty("state")) {
-				if (!entity.falcon) entity.falcon = new Entity();
-				entity.falcon.set({
-					objecttype: entity.falcon.constructor.TYPE_FALCON,
-					GID: entity.GID + "_FALCON",
-					PosDir: [
-						entity.position[0],
-						entity.position[1],
-						0
-					],
-					job: entity._job + "_FALCON",
-					speed: Math.max(entity.walk.speed - 50, 1),
-					name: "",
-					hp: -1,
-					maxhp: -1,
-					hideShadow: true,
-					_followTargetX: entity.position[0],
-					_followTargetY: entity.position[1]
-				});
-				EntityManager.add(entity.falcon);
-			}
+			if (pkt.state || !pkt.hasOwnProperty("state")) ensureCompanionEntity(entity, "falcon");
 			break;
 		case StatusConst_default.EXPLOSIONSPIRITS:
 		case StatusConst_default.MARIONETTE_MASTER:
@@ -354240,50 +355255,13 @@ function onEntityOptionChange(pkt) {
 	entity.effectState = pkt.effectState;
 	entity.isPKModeON = pkt.isPKModeON;
 	entity.aura.load(EffectManager);
-	if (!entity.falcon && entity.effectState & StatusState_default.EffectState.FALCON) {
-		entity.falcon = new Entity();
-		entity.falcon.set({
-			objecttype: entity.falcon.constructor.TYPE_FALCON,
-			GID: entity.GID + "_FALCON",
-			PosDir: [
-				entity.position[0],
-				entity.position[1],
-				0
-			],
-			job: entity._job + "_FALCON",
-			speed: Math.max(entity.walk.speed - 50, 1),
-			name: "",
-			hp: -1,
-			maxhp: -1,
-			hideShadow: true,
-			_followTargetX: entity.position[0],
-			_followTargetY: entity.position[1]
-		});
-		EntityManager.add(entity.falcon);
-	} else if (entity.falcon && !(entity.effectState & StatusState_default.EffectState.FALCON)) {
+	if (!entity.falcon && entity.effectState & StatusState_default.EffectState.FALCON) ensureCompanionEntity(entity, "falcon");
+	else if (entity.falcon && !(entity.effectState & StatusState_default.EffectState.FALCON)) {
 		EntityManager.remove(entity.falcon.GID);
 		entity.falcon = null;
 	}
-	if (!entity.wug && entity.effectState & StatusState_default.EffectState.WUG) {
-		entity.wug = new Entity();
-		entity.wug.set({
-			objecttype: entity.wug.constructor.TYPE_WUG,
-			GID: entity.GID + "_WUG",
-			PosDir: [
-				entity.position[0],
-				entity.position[1],
-				0
-			],
-			job: entity._job + "_WUG",
-			speed: Math.max(entity.walk.speed - 50, 1),
-			name: "",
-			hp: -1,
-			maxhp: -1,
-			_followTargetX: entity.position[0],
-			_followTargetY: entity.position[1]
-		});
-		EntityManager.add(entity.wug);
-	} else if (entity.wug && !(entity.effectState & StatusState_default.EffectState.WUG)) {
+	if (!entity.wug && entity.effectState & StatusState_default.EffectState.WUG) ensureCompanionEntity(entity, "wug");
+	else if (entity.wug && !(entity.effectState & StatusState_default.EffectState.WUG)) {
 		EntityManager.remove(entity.wug.GID);
 		entity.wug = null;
 	}
@@ -354359,7 +355337,7 @@ function onEntityDestroyRoom(pkt) {
 * "Blade Stop" / "Root" visual
 */
 function onBladeStopVisual(srcEntity, dstEntity, state) {
-	srcEntity.lookTo(dstEntity.position[0], dstEntity.position[1]);
+	srcEntity.faceTo(dstEntity.position[0], dstEntity.position[1]);
 	srcEntity.toggleOpt3(StatusConst_default.BLADESTOP, state);
 	if (state == 1) srcEntity.setAction({
 		action: srcEntity.ACTION.READYFIGHT,
@@ -354445,38 +355423,39 @@ function onEntityMvpRewardItemMessage(pkt) {
 * @param dstEntity - Reveiver entity
 */
 function onEntityWillBeHitSub(pkt, dstEntity) {
-	if ((pkt.damage > 0 || pkt.leftDamage > 0) && pkt.action !== 4 && pkt.action !== 9 && pkt.action !== 11) {
+	const hasDamage = pkt.damage > 0 || pkt.leftDamage > 0;
+	const isEndure = pkt.action === 4 || pkt.action === 9;
+	const isLucky = pkt.action === 11;
+	const hasKnockback = typeof pkt.xPos === "number" && typeof pkt.yPos === "number" && (pkt.xPos !== 0 || pkt.yPos !== 0);
+	if ((hasDamage || hasKnockback) && !isLucky) {
 		const count = pkt.count || 1;
-		const lastHitDelay = pkt.attackMT + C_MULTIHIT_DELAY * (pkt.leftDamage ? 1.75 : 1) * (count - 1);
-		dstEntity._deathSyncTick = Math.max(dstEntity._deathSyncTick || 0, Renderer.tick + lastHitDelay);
-		function impendingAttack() {
-			if (dstEntity.action !== dstEntity.ACTION.DIE) dstEntity.setAction({
-				action: dstEntity.ACTION.HURT,
-				frame: 0,
-				repeat: false,
-				play: true,
-				next: {
-					action: dstEntity.ACTION.READYFIGHT,
-					delay: pkt.attackedMT + 0,
-					frame: 0,
-					repeat: true,
-					play: true
-				}
-			});
-		}
-		function resumeWalk() {
-			if (dstEntity.action !== dstEntity.ACTION.DIE && EntityManager.getFocusEntity() && dstEntity.walk.index < dstEntity.walk.total) dstEntity.setAction({
-				action: dstEntity.ACTION.WALK,
-				frame: 0,
-				repeat: false,
-				play: true
-			});
+		const baseNow = Date.now();
+		const attackMT = pkt.attackMT || 0;
+		const attackedMT = pkt.attackedMT || AVG_ATTACKED_SPEED;
+		const cellX = hasKnockback ? pkt.xPos : -1;
+		const cellY = hasKnockback ? pkt.yPos : -1;
+		if (hasDamage && !isEndure) {
+			const lastHitDelay = attackMT + C_MULTIHIT_DELAY * (pkt.leftDamage ? 1.75 : 1) * (count - 1);
+			dstEntity._deathSyncTick = Math.max(dstEntity._deathSyncTick || 0, Renderer.tick + lastHitDelay);
 		}
 		for (let i = 0; i < count; i++) {
-			if (pkt.damage) Events.setTimeout(impendingAttack, pkt.attackMT + C_MULTIHIT_DELAY * i);
-			if (pkt.leftDamage) Events.setTimeout(impendingAttack, pkt.attackMT + C_MULTIHIT_DELAY * 1.75 * i);
+			if (pkt.damage || i === 0 && hasKnockback) dstEntity.queueDamage({
+				time: baseNow + attackMT + C_MULTIHIT_DELAY * i,
+				damage: pkt.damage || 0,
+				attackedMT,
+				isEndure,
+				cellX,
+				cellY
+			});
+			if (pkt.leftDamage) dstEntity.queueDamage({
+				time: baseNow + attackMT + C_MULTIHIT_DELAY * 1.75 * i,
+				damage: pkt.leftDamage,
+				attackedMT,
+				isEndure,
+				cellX,
+				cellY
+			});
 		}
-		Events.setTimeout(resumeWalk, pkt.attackMT + C_MULTIHIT_DELAY * (pkt.leftDamage ? 1.75 : 1) * (count - 1) + pkt.attackedMT);
 	}
 }
 /**
@@ -354594,6 +355573,7 @@ function EntityEngine() {
 	Network.hookPacket(PACKET.ZC.STORE_ASSISTANT_DISAPPEAR, onEntityVanish);
 	Network.hookPacket(PACKET.ZC.NOTIFY_MOVE, onEntityMove);
 	Network.hookPacket(PACKET.ZC.STOPMOVE, onEntityStopMove);
+	Network.hookPacket(PACKET.ZC.STOPMOVE_FORCE, onEntityStopMoveForce);
 	Network.hookPacket(PACKET.ZC.NOTIFY_ACT, onEntityAction);
 	Network.hookPacket(PACKET.ZC.NOTIFY_ACT2, onEntityAction);
 	Network.hookPacket(PACKET.ZC.NOTIFY_ACT3, onEntityAction);
@@ -354672,6 +355652,7 @@ var init_Entity = __esmMin((() => {
 	init_SoundManager();
 	init_Events();
 	init_Guild();
+	init_MovementController();
 	init_SessionStorage();
 	init_NetworkManager();
 	init_PacketVerManager();
@@ -357911,7 +358892,14 @@ function onSkillToGround(pkt) {
 	position[1] = pkt.yPos;
 	position[2] = Altitude.getCellHeight(pkt.xPos, pkt.yPos);
 	EffectManager.spamSkill(pkt.SKID, pkt.AID, position, null, pkt.AID, pkt.level);
+	const caster = EntityManager.get(pkt.AID);
+	if (caster) caster.faceTo(pkt.xPos, pkt.yPos);
 	switch (pkt.SKID) {
+		case SkillConst_default.HT_DETECTING: {
+			const entity = EntityManager.get(pkt.AID);
+			if (entity && entity.falcon) entity.falcon.triggerCompanionAttack(pkt.xPos, pkt.yPos, position[2]);
+			break;
+		}
 		case SkillConst_default.MO_BODYRELOCATION: {
 			const entity = EntityManager.get(pkt.AID);
 			if (entity && entity.fastMoveTo(pkt.xPos, pkt.yPos, 15, null, false)) {
@@ -357969,7 +358957,14 @@ function onSkillToGround(pkt) {
 * @param {object} pkt - PACKET.ZC.ACK_TOUSESKILL
 */
 function onSkillResult(pkt) {
+	if (SessionStorage_default.Entity) SessionStorage_default.Entity.isMotionFreezed = false;
 	if (pkt.result) return;
+	if (SessionStorage_default.Entity) {
+		SessionStorage_default.Entity.isCastingSkill = false;
+		if (SessionStorage_default.Entity.cast) SessionStorage_default.Entity.cast.clean();
+		EffectManager.removeCastLoops(SessionStorage_default.Entity.GID);
+		if (SessionStorage_default.Entity.action === SessionStorage_default.Entity.ACTION.SKILL && !SessionStorage_default.Entity.animation.play) SessionStorage_default.Entity.setState(SessionStorage_default.Entity.ACTION.IDLE, false);
+	}
 	let error = 0;
 	if (pkt.NUM) switch (pkt.SKID) {
 		default:
@@ -358292,6 +359287,19 @@ function onIncreaseSkill(SKID) {
 	Network.sendPacket(pkt);
 }
 /**
+* Clear a pending moveAction only for the matching caster.
+* Player casts clear the player's queued approach; companion casts only clear
+* that companion's own queued skill without affecting the player's walk action.
+*
+* @param {boolean} isHomun
+* @param {boolean} isMerc
+*/
+function clearPendingMoveActionForCaster(isHomun, isMerc) {
+	if (isHomun) MovementController_default.clearCompanionMoveAction(SessionStorage_default.homunId);
+	else if (isMerc) MovementController_default.clearCompanionMoveAction(SessionStorage_default.mercId);
+	else MovementController_default.clearPlayerMoveAction();
+}
+/**
 * Cast a skill on someone
 *
 * @param {number} skill id
@@ -358325,21 +359333,27 @@ function onUseSkill(id, level, targetID) {
 	pkt.selectedLevel = level;
 	pkt.targetID = targetID || SessionStorage_default.Entity.GID;
 	if (count < 2 || target === entity) {
+		clearPendingMoveActionForCaster(isHomun, isMerc);
 		Network.sendPacket(pkt);
 		return;
 	}
-	SessionStorage_default.moveAction = pkt;
+	const destX = out[(count - 1) * 2 + 0];
+	const destY = out[(count - 1) * 2 + 1];
 	if (isHomun) {
+		MovementController_default.setCompanionMoveAction(entity, SessionStorage_default.homunId, destX, destY, pkt);
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = SessionStorage_default.homunId;
+		pkt.dest[0] = destX;
+		pkt.dest[1] = destY;
+		Network.sendPacket(pkt);
 	} else if (isMerc) {
+		MovementController_default.setCompanionMoveAction(entity, SessionStorage_default.mercId, destX, destY, pkt);
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = SessionStorage_default.mercId;
-	} else if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.REQUEST_MOVE2();
-	else pkt = new PACKET.CZ.REQUEST_MOVE();
-	pkt.dest[0] = out[(count - 1) * 2 + 0];
-	pkt.dest[1] = out[(count - 1) * 2 + 1];
-	Network.sendPacket(pkt);
+		pkt.dest[0] = destX;
+		pkt.dest[1] = destY;
+		Network.sendPacket(pkt);
+	} else MovementController_default.requestMoveWithAction(destX, destY, pkt);
 }
 function onSpiritSphere(pkt) {
 	EffectManager.remove(null, pkt.AID, [
@@ -358472,6 +359486,7 @@ var init_Skill = __esmMin((() => {
 	init_SkillTargetSelection();
 	init_Guild$1();
 	init_SkillListMH();
+	init_MovementController();
 	init_ItemSelection();
 	init_MakeArrowSelection();
 	init_RefineWeaponSelection();
@@ -358550,21 +359565,27 @@ var init_Skill = __esmMin((() => {
 		SessionStorage_default.Entity.lastSKID = id;
 		SessionStorage_default.Entity.lastSkLvl = level;
 		if (count < 2) {
+			clearPendingMoveActionForCaster(isHomun, isMerc);
 			Network.sendPacket(pkt);
 			return;
 		}
-		SessionStorage_default.moveAction = pkt;
+		const destX = out[(count - 1) * 2 + 0];
+		const destY = out[(count - 1) * 2 + 1];
 		if (isHomun) {
+			MovementController_default.setCompanionMoveAction(entity, SessionStorage_default.homunId, destX, destY, pkt);
 			pkt = new PACKET.CZ.REQUEST_MOVENPC();
 			pkt.GID = SessionStorage_default.homunId;
+			pkt.dest[0] = destX;
+			pkt.dest[1] = destY;
+			Network.sendPacket(pkt);
 		} else if (isMerc) {
+			MovementController_default.setCompanionMoveAction(entity, SessionStorage_default.mercId, destX, destY, pkt);
 			pkt = new PACKET.CZ.REQUEST_MOVENPC();
 			pkt.GID = SessionStorage_default.mercId;
-		} else if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.REQUEST_MOVE2();
-		else pkt = new PACKET.CZ.REQUEST_MOVE();
-		pkt.dest[0] = out[(count - 1) * 2 + 0];
-		pkt.dest[1] = out[(count - 1) * 2 + 1];
-		Network.sendPacket(pkt);
+			pkt.dest[0] = destX;
+			pkt.dest[1] = destY;
+			Network.sendPacket(pkt);
+		} else MovementController_default.requestMoveWithAction(destX, destY, pkt);
 	};
 }));
 // src/Engine/MapEngine/ChatRoom.js
@@ -362107,10 +363128,20 @@ var init_Achievement = __esmMin((() => {
 */
 function onPong(pkt) {
 	const SP = SessionStorage_default.ping;
+	const now = Date.now();
 	SP.returned = true;
-	SP.pongTime = 0;
-	SP.value = SP.pongTime - SP.pingTime;
-	SessionStorage_default.serverTick = pkt.time + SP.value / 2;
+	SP.pongTime = now;
+	SP.value = SP.syncRequestTick ? Math.max(0, now - SP.syncRequestTick) : 0;
+	if (SessionStorage_default.serverTimeSyncCount === 0) SessionStorage_default.setServerTime(pkt.time, now);
+	else SessionStorage_default.syncServerTime(pkt.time, now);
+	SessionStorage_default.serverTimeSyncCount++;
+	SessionStorage_default.addPingSample(SP.value);
+}
+/**
+* Re-enable player movement after warp/NPC lock (ID_ZC_NPCACK_ENABLE = 0x93)
+*/
+function onNpcAckEnable() {
+	MovementController_default.setNoMove(false);
 }
 /**
 * Ping from server?
@@ -362187,6 +363218,10 @@ function onReceiveAccountID(pkt) {
 */
 function onConnectionAccepted$2(pkt) {
 	SessionStorage_default.Entity.onWalkEnd = onWalkEnd;
+	SessionStorage_default.Entity.onPreengageMove = (x, y) => MovementController_default.requestMovePrimitive(x, y);
+	SessionStorage_default.Entity.standTick = Date.now() - 1200;
+	MovementController_default.setNoMove(false);
+	MovementController_default.resetMoveState();
 	if ("sex" in pkt && pkt.sex < 2) SessionStorage_default.Entity.sex = pkt.sex;
 	SessionStorage_default.petId = 0;
 	SessionStorage_default.hasParty = false;
@@ -362248,15 +363283,22 @@ function onMapChange(pkt) {
 			],
 			GID: SessionStorage_default.AID
 		});
+		SessionStorage_default.Entity.standTick = Date.now() - 1200;
+		SessionStorage_default.Entity.onPreengageMove = (x, y) => MovementController_default.requestMovePrimitive(x, y);
+		MovementController_default.setNoMove(false);
+		MovementController_default.resetMoveState();
 		EntityManager.add(SessionStorage_default.Entity);
 		if (SessionStorage_default.Entity.effectState & StatusState_default.EffectState.FALCON) {
 			if (!SessionStorage_default.Entity.falcon) SessionStorage_default.Entity.falcon = new Entity();
+			const angle = (6 - SessionStorage_default.Entity.direction) * (Math.PI / 4);
+			const behindX = SessionStorage_default.Entity.position[0] - Math.cos(angle);
+			const behindY = SessionStorage_default.Entity.position[1] - Math.sin(angle);
 			SessionStorage_default.Entity.falcon.set({
 				objecttype: SessionStorage_default.Entity.falcon.constructor.TYPE_FALCON,
 				GID: SessionStorage_default.Entity.GID + "_FALCON",
 				PosDir: [
-					SessionStorage_default.Entity.position[0],
-					SessionStorage_default.Entity.position[1],
+					behindX,
+					behindY,
 					0
 				],
 				job: SessionStorage_default.Entity._job + "_FALCON",
@@ -362270,12 +363312,15 @@ function onMapChange(pkt) {
 		}
 		if (SessionStorage_default.Entity.effectState & StatusState_default.EffectState.WUG) {
 			if (!SessionStorage_default.Entity.wug) SessionStorage_default.Entity.wug = new Entity();
+			const angle = (6 - SessionStorage_default.Entity.direction) * (Math.PI / 4);
+			const behindX = SessionStorage_default.Entity.position[0] - Math.cos(angle);
+			const behindY = SessionStorage_default.Entity.position[1] - Math.sin(angle);
 			SessionStorage_default.Entity.wug.set({
 				objecttype: SessionStorage_default.Entity.wug.constructor.TYPE_WUG,
 				GID: SessionStorage_default.Entity.GID + "_WUG",
 				PosDir: [
-					SessionStorage_default.Entity.position[0],
-					SessionStorage_default.Entity.position[1],
+					behindX,
+					behindY,
 					0
 				],
 				job: SessionStorage_default.Entity._job + "_WUG",
@@ -362358,6 +363403,8 @@ function onMapChange(pkt) {
 * @param {object} pkt - PACKET.ZC.NPCACK_SERVERMOVE
 */
 function onServerChange(pkt) {
+	MovementController_default.setNoMove(true);
+	if (SessionStorage_default.Entity) SessionStorage_default.Entity.setState(SessionStorage_default.Entity.ACTION.IDLE, true);
 	Network.expectClose();
 	MapEngine.init(pkt.addr.ip, pkt.addr.port, pkt.mapName);
 }
@@ -362544,97 +363591,77 @@ function onRemoveOption() {
 	Network.sendPacket(pkt);
 }
 /**
-* Ask to move
+* Ask to move (initial left-button press on map ground)
 */
 function onRequestWalk() {
 	Events.clearTimeout(_walkTimer);
-	if (SessionStorage_default.Entity.action === SessionStorage_default.Entity.ACTION.SIT || KEYS.SHIFT) {
-		SessionStorage_default.Entity.lookTo(Mouse.world.x, Mouse.world.y);
-		let pkt;
-		if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.CHANGE_DIRECTION2();
-		else pkt = new PACKET.CZ.CHANGE_DIRECTION();
-		pkt.headDir = SessionStorage_default.Entity.headDir;
-		pkt.dir = SessionStorage_default.Entity.direction;
-		Network.sendPacket(pkt);
+	MovementController_default.checkNoMoveTimeout();
+	if (SessionStorage_default.noMove) return;
+	if (SessionStorage_default.Entity.action === SessionStorage_default.Entity.ACTION.SIT || ChatRoom_default.isOpen || KEYS.SHIFT) {
+		if (SessionStorage_default.Entity.lookTo(Mouse.world.x, Mouse.world.y)) {
+			let pkt;
+			if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.CHANGE_DIRECTION2();
+			else pkt = new PACKET.CZ.CHANGE_DIRECTION();
+			pkt.headDir = SessionStorage_default.Entity.headDir;
+			pkt.dir = SessionStorage_default.Entity.direction;
+			Network.sendPacket(pkt);
+		}
 		return;
 	}
-	walkIntervalProcess();
+	walkIntervalProcess(true);
 }
 /**
 * Stop moving
 */
 function onRequestStopWalk() {
 	Events.clearTimeout(_walkTimer);
+	_walkTimer = null;
 }
 /**
-* Moving function
+* Moving function (matches CGameMode::ProcessGroundClick + 600ms hold repeat)
+*
+* @param {boolean} [isInitialClick=false]
 */
-function walkIntervalProcess() {
-	if (_walkLastTick + 200 > Renderer.tick) return;
-	const isWalkable = Mouse.world.x > -1 && Mouse.world.y > -1;
-	const isCurrentPos = Math.round(SessionStorage_default.Entity.position[0]) === Mouse.world.x && Math.round(SessionStorage_default.Entity.position[1]) === Mouse.world.y;
-	if (isWalkable && !isCurrentPos) {
-		let pkt;
-		if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.REQUEST_MOVE2();
-		else pkt = new PACKET.CZ.REQUEST_MOVE();
-		if (!checkFreeCell(Mouse.world.x, Mouse.world.y, 9, pkt.dest)) {
-			pkt.dest[0] = Mouse.world.x;
-			pkt.dest[1] = Mouse.world.y;
-		}
-		Network.sendPacket(pkt);
-	}
+function walkIntervalProcess(isInitialClick = false) {
+	const now = Date.now();
 	Events.clearTimeout(_walkTimer);
-	_walkTimer = Events.setTimeout(walkIntervalProcess, 500);
-	_walkLastTick = +Renderer.tick;
-}
-/**
-* Search free cells around a position
-*
-* @param {number} x
-* @param {number} y
-* @param {number} range
-* @param {array} out
-*/
-function checkFreeCell(x, y, range, out) {
-	let _x, _y, r;
-	const d_x = SessionStorage_default.Entity.position[0] < x ? -1 : 1;
-	const d_y = SessionStorage_default.Entity.position[1] < y ? -1 : 1;
-	for (r = 0; r <= range; ++r) for (_x = -r; _x <= r; ++_x) for (_y = -r; _y <= r; ++_y) if (isFreeCell(x + _x * d_x, y + _y * d_y)) {
-		out[0] = x + _x * d_x;
-		out[1] = y + _y * d_y;
-		return true;
+	_walkTimer = null;
+	MovementController_default.checkNoMoveTimeout(now);
+	if (SessionStorage_default.noMove) {
+		_walkTimer = Events.setTimeout(() => walkIntervalProcess(false), MovementController_default.HOLD_MOVE_INTERVAL_MS);
+		return;
 	}
-	return false;
-}
-/**
-* Does a cell is free (walkable, and no entity on)
-*
-* @param {number} x
-* @param {number} y
-* @param {returns} is free
-*/
-function isFreeCell(x, y) {
-	if (!(Altitude.getCellType(x, y) & Altitude.TYPE.WALKABLE)) return false;
-	let free = true;
-	EntityManager.forEach(function(entity) {
-		if (entity !== SessionStorage_default.Entity && entity.objecttype !== entity.constructor.TYPE_EFFECT && entity.objecttype !== entity.constructor.TYPE_UNIT && entity.objecttype !== entity.constructor.TYPE_TRAP && entity.objecttype !== entity.constructor.TYPE_CART && entity.objecttype !== entity.constructor.TYPE_FALCON && entity.objecttype !== entity.constructor.TYPE_WUG && Math.round(entity.position[0]) === x && Math.round(entity.position[1]) === y) {
-			free = false;
-			return false;
+	if (!isInitialClick) {
+		const remaining = _walkLastTick + MovementController_default.HOLD_MOVE_INTERVAL_MS - now;
+		if (remaining > 0) {
+			_walkTimer = Events.setTimeout(() => walkIntervalProcess(false), remaining);
+			return;
 		}
-		return true;
-	});
-	return free;
+	}
+	if (SessionStorage_default.Entity.action === SessionStorage_default.Entity.ACTION.SIT || ChatRoom_default.isOpen || KEYS.SHIFT) {
+		_walkTimer = Events.setTimeout(() => walkIntervalProcess(false), MovementController_default.HOLD_MOVE_INTERVAL_MS);
+		return;
+	}
+	if (Mouse.world.x > -1 && Mouse.world.y > -1) {
+		const dest = [0, 0];
+		if (MovementController_default.resolveGroundClickCell(SessionStorage_default.Entity, Mouse.world.x, Mouse.world.y, dest)) MovementController_default.requestMove(dest[0], dest[1], now);
+	}
+	_walkLastTick = now;
+	_walkTimer = Events.setTimeout(() => walkIntervalProcess(false), MovementController_default.HOLD_MOVE_INTERVAL_MS);
 }
 /**
 * If the character moved to attack, once it finished to move ask to attack
 */
 function onWalkEnd() {
-	if (SessionStorage_default.moveAction) Events.setTimeout(() => {
-		if (SessionStorage_default.moveAction) {
-			Network.sendPacket(SessionStorage_default.moveAction);
-			SessionStorage_default.moveAction = null;
-		}
-	}, 50);
+	if (MovementController_default.isMoveActionReady(SessionStorage_default.Entity)) {
+		const action = SessionStorage_default.moveAction;
+		Events.setTimeout(() => {
+			if (SessionStorage_default.moveAction === action) {
+				Network.sendPacket(action);
+				MovementController_default.clearMoveAction();
+			}
+		}, 50);
+	}
 }
 /**
 * Ask server to update status
@@ -362766,7 +363793,6 @@ var init_MapEngine = __esmMin((() => {
 	init_MapRenderer();
 	init_EntityManager();
 	init_Entity$1();
-	init_Altitude$1();
 	init_MapControl();
 	init_MouseEventHandler();
 	init_KeyEventHandler();
@@ -362860,6 +363886,8 @@ var init_MapEngine = __esmMin((() => {
 	init_CashShop();
 	init_Bank();
 	init_Achievement();
+	init_MovementController();
+	init_ChatRoom$1();
 	init_preload_helper();
 	_mapName = "";
 	_isInitialised = false;
@@ -362912,14 +363940,17 @@ var init_MapEngine = __esmMin((() => {
 				const is_sec_hbt = Configs.get("sec_HBT", null);
 				let ping;
 				const SP = SessionStorage_default.ping;
+				SessionStorage_default.resetServerTime();
 				if (PacketVerManager_default.value >= 20180307) ping = new PACKET.CZ.REQUEST_TIME2();
 				else ping = new PACKET.CZ.REQUEST_TIME();
 				const startTick = Date.now();
 				Network.setPing(() => {
 					if (is_sec_hbt) Network.sendPacket(hbt);
-					ping.clientTime = Date.now() - startTick;
+					const now = Date.now();
+					ping.clientTime = now - startTick;
 					if (!SP.returned && SP.pingTime) console.warn("[Network] The server did not answer the previous PING!");
 					SP.pingTime = ping.clientTime;
+					SP.syncRequestTick = now;
 					SP.returned = false;
 					Network.sendPacket(ping);
 				});
@@ -362935,11 +363966,13 @@ var init_MapEngine = __esmMin((() => {
 				MapControl.onRequestWalk = onRequestWalk;
 				MapControl.onRequestStopWalk = onRequestStopWalk;
 				MapControl.onRequestDropItem = onDropItem;
+				MovementController_default.setMenuWindowCheck(() => LaphineSys_default.__loaded && LaphineSys_default.__active && LaphineSys_default.ui.is(":visible") || LaphineUpg_default.__loaded && LaphineUpg_default.__active && LaphineUpg_default.ui.is(":visible") || ItemReform_default.__loaded && ItemReform_default.__active && ItemReform_default.ui.is(":visible"));
 				Network.hookPacket(PACKET.ZC.AID, onReceiveAccountID);
 				Network.hookPacket(PACKET.ZC.ACCEPT_ENTER, onConnectionAccepted$2);
 				Network.hookPacket(PACKET.ZC.ACCEPT_ENTER2, onConnectionAccepted$2);
 				Network.hookPacket(PACKET.ZC.ACCEPT_ENTER3, onConnectionAccepted$2);
 				Network.hookPacket(PACKET.ZC.NPCACK_MAPMOVE, onMapChange);
+				Network.hookPacket(PACKET.ZC.NPCACK_ENABLE, onNpcAckEnable);
 				Network.hookPacket(PACKET.ZC.NPCACK_SERVERMOVE, onServerChange);
 				Network.hookPacket(PACKET.ZC.NPCACK_SERVERMOVE2, onServerChange);
 				Network.hookPacket(PACKET.ZC.ACCEPT_QUIT, onExitSuccess);
