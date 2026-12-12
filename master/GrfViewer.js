@@ -266991,6 +266991,7 @@ var init_MapRenderer = __esmMin((() => {
 				Thread.hook("MAP_ALTITUDE", afterFade(loadEvent(onAltitudeComplete)));
 				Thread.hook("MAP_MODELS", afterFade(loadEvent(onModelsComplete)));
 				Thread.hook("MAP_ANIMATED_MODEL", afterFade(loadEvent(onAnimatedModelComplete)));
+				Thread.send("CLIENT_FILES_ALIAS", DB.mapalias);
 				MapRenderer._loadRequest = Thread.send("LOAD_MAP", filename, afterFade(loadStep(loadId, onMapComplete)));
 				Background.setLoading(() => {
 					if (loadId !== MapRenderer._loadId) return;
@@ -374192,7 +374193,6 @@ function loadFiles(callback) {
 		});
 	});
 	q.add(() => {
-		Thread.send("CLIENT_FILES_ALIAS", DB.mapalias);
 		loadClientInfo(q.next);
 	});
 	q.add(() => {
@@ -376028,6 +376028,10 @@ var onWorldClick = (() => {
 			case "SET_HOST":
 			case "CLEAN_GRF": return;
 			default: {
+				if (!event.data.uid) {
+					Thread.send(event.data.type, event.data.data);
+					return;
+				}
 				const request = Thread.send(event.data.type, event.data.data, function() {
 					delete previewRequests[request];
 					App._APP.postMessage({
