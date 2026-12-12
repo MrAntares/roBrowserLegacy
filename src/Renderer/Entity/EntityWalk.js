@@ -568,6 +568,12 @@ function queueDamage(msg) {
 function processDamageMessages() {
 	const queue = this.damageQueue;
 	if (!queue || queue.length === 0) {
+		if (this.willBeDead) {
+			this.willBeDead = false;
+			if (typeof this.remove === 'function') {
+				this.remove(this.constructor.VT.DEAD);
+			}
+		}
 		return;
 	}
 

@@ -177,6 +177,9 @@ function getCachedBodyAction(actionOverride) {
  */
 function getActiveRenderSpeed(actionOverride) {
 	const anim = this.animation;
+	if (anim && typeof anim.speed === 'number' && anim.speed > 0) {
+		return anim.speed / ACT_TICK_MS;
+	}
 	if (anim && typeof anim.overrideSpeed === 'number' && anim.overrideSpeed > 0) {
 		return anim.overrideSpeed;
 	}

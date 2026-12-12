@@ -731,6 +731,7 @@ function onEntityAction(pkt) {
 				: false;
 
 			// Guard against self-target or dead actor so motionSpeedScale never leaks into a later action
+			let startedAttackAction = false;
 			if (pkt.targetGID !== srcEntity.GID && srcEntity.action !== srcEntity.ACTION.DIE) {
 				if (typeof srcEntity.setModifyFactorOfMotionSpeed === 'function') {
 					srcEntity.setModifyFactorOfMotionSpeed(rawAttackMT);
@@ -760,6 +761,7 @@ function onEntityAction(pkt) {
 						next: false
 					}
 				});
+				startedAttackAction = true;
 			}
 
 			const renderSpeed =
@@ -769,12 +771,16 @@ function onEntityAction(pkt) {
 			let hitDelayMs = rawAttackMT;
 
 			if (isPC) {
-				const attackMotion = DB.getPCAttackMotion(
-					srcEntity._job,
-					srcEntity._sex,
-					srcEntity.weapon,
-					isSecondary
-				);
+				let attackMotion = DB.getPCAttackMotion(srcEntity._job, srcEntity._sex, srcEntity.weapon, isSecondary);
+				const sliceLength =
+					srcEntity.animation &&
+					typeof srcEntity.animation.length === 'number' &&
+					srcEntity.animation.length > 0
+						? srcEntity.animation.length
+						: 0;
+				if (sliceLength > 0) {
+					attackMotion = Math.min(attackMotion, Math.max(sliceLength - 1, 0));
+				}
 				hitDelayMs = Math.floor(attackMotion * renderSpeed * ACT_TICK_MS);
 
 				// Bows: as in the official client (Player.cpp:4638-4646), the arrow leaves at
@@ -794,8 +800,18 @@ function onEntityAction(pkt) {
 					}
 				}
 			} else {
+				const A = srcEntity.ACTION;
+				const isSupportedAttack =
+					startedAttackAction &&
+					srcEntity.action !== -1 &&
+					(srcEntity.action === A.ATTACK ||
+						srcEntity.action === A.ATTACK1 ||
+						srcEntity.action === A.ATTACK2 ||
+						srcEntity.action === A.ATTACK3);
 				const mobAttackMotion =
-					typeof srcEntity.getAttackMotionFrame === 'function' ? srcEntity.getAttackMotionFrame() : -1;
+					isSupportedAttack && typeof srcEntity.getAttackMotionFrame === 'function'
+						? srcEntity.getAttackMotionFrame()
+						: -1;
 				if (mobAttackMotion >= 0) {
 					hitDelayMs =
 						Math.floor(mobAttackMotion * renderSpeed * ACT_TICK_MS) +
@@ -1704,6 +1720,7 @@ function onEntityUseSkillToAttack(pkt) {
 			pkt.action === SkillAction.SPLASH &&
 			(pkt.SKID === SkillId.SC_STARTMARK || pkt.SKID === SkillId.NPC_FATALMENACE);
 
+		let startedSkillAction = false;
 		if (srcEntity.action !== srcEntity.ACTION.DIE && srcEntity.action !== srcEntity.ACTION.SIT) {
 			let actionOption = null;
 			if (pkt.SKID in SkillActionTable) {
@@ -1726,6 +1743,7 @@ function onEntityUseSkillToAttack(pkt) {
 					}
 				}
 				srcEntity.setAction(actionOption);
+				startedSkillAction = true;
 			}
 
 			if (isSplashStartMark && typeof srcEntity.setAnimationSpeed === 'function') {
@@ -1748,7 +1766,7 @@ function onEntityUseSkillToAttack(pkt) {
 				srcEntity.action === srcEntity.ACTION.ATTACK1 ||
 				srcEntity.action === srcEntity.ACTION.ATTACK2 ||
 				srcEntity.action === srcEntity.ACTION.ATTACK3;
-			const attackMotion = isAttackPose
+			let attackMotion = isAttackPose
 				? DB.getPCAttackMotion(
 						srcEntity._job,
 						srcEntity._sex,
@@ -1756,6 +1774,19 @@ function onEntityUseSkillToAttack(pkt) {
 						DB.isSecondaryAttackMode(srcEntity._job, srcEntity._sex, srcEntity.weapon)
 					)
 				: 6.0; // ST_SKILL sets attackMotion = 6.0f (Player.cpp:4585)
+			if (isAttackPose) {
+				// Clamp impact frame within sliced attack poses (e.g. Monk/Champion/Sura/Doram combos)
+				// so the first hit always lands before the slice finishes and returns to READYFIGHT.
+				const sliceLength =
+					srcEntity.animation &&
+					typeof srcEntity.animation.length === 'number' &&
+					srcEntity.animation.length > 0
+						? srcEntity.animation.length
+						: 0;
+				if (sliceLength > 0) {
+					attackMotion = Math.min(attackMotion, Math.max(sliceLength - 1, 0));
+				}
+			}
 			if (isAttackPose && DB.isBow(DB.getWeaponType(srcEntity.weapon, true))) {
 				// Matches CPc::SetState(ST_ATTACK) (Player.cpp:4638-4646): adds 8.0f / render.speed (+192ms)
 				// even when arrow visual is suppressed (e.g. SC_TRIANGLESHOT).
@@ -1764,8 +1795,21 @@ function onEntityUseSkillToAttack(pkt) {
 				pkt.attackMT = Math.floor(attackMotion * renderSpeed * ACT_TICK_MS);
 			}
 		} else {
+			// Only derive ACT hit timing when the packet actually started a supported attack/skill action;
+			// unmapped monster skills whose ACTION.SKILL === -1 fall back to IDLE must preserve rawAttackMT.
+			const A = srcEntity.ACTION;
+			const isSupportedAttackOrSkill =
+				startedSkillAction &&
+				srcEntity.action !== -1 &&
+				(srcEntity.action === A.ATTACK ||
+					srcEntity.action === A.ATTACK1 ||
+					srcEntity.action === A.ATTACK2 ||
+					srcEntity.action === A.ATTACK3 ||
+					srcEntity.action === A.SKILL);
 			const mobMotion =
-				typeof srcEntity.getAttackMotionFrame === 'function' ? srcEntity.getAttackMotionFrame() : -1;
+				isSupportedAttackOrSkill && typeof srcEntity.getAttackMotionFrame === 'function'
+					? srcEntity.getAttackMotionFrame()
+					: -1;
 			pkt.attackMT =
 				mobMotion >= 0
 					? Math.floor(mobMotion * renderSpeed * ACT_TICK_MS) +

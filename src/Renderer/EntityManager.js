@@ -459,21 +459,47 @@ function setCulled(entity, culled) {
  */
 function cull() {
 	const culling = getCulling();
+	let culledToProcess = null;
 
 	for (let i = 0, count = _list.length; i < count; ++i) {
 		const entity = _list[i];
 		setCulled(entity, isCulled(culling, entity));
 
-		// Advance movement for the player's own homunculus/mercenary even while its
-		// sprites and overlays are culled, so queued out-of-range companion casts still
-		// complete and fire when the companion arrives.
-		if (
-			entity.culled &&
-			entity.GID > 0 &&
-			(entity.GID === Session.homunId || entity.GID === Session.mercId) &&
-			typeof entity.walkProcess === 'function'
-		) {
-			entity.walkProcess();
+		if (entity.culled) {
+			const isPlayerCompanion =
+				entity.GID > 0 && (entity.GID === Session.homunId || entity.GID === Session.mercId);
+			const hasPendingDamage = entity.willBeDead || (entity.damageQueue && entity.damageQueue.length > 0);
+			const isHurt = entity.action === entity.ACTION.HURT;
+
+			if (isPlayerCompanion || hasPendingDamage || isHurt) {
+				if (!culledToProcess) {
+					culledToProcess = [];
+				}
+				culledToProcess.push(entity);
+			}
+		}
+	}
+
+	// Advance pending damage queues / deferred deaths (willBeDead), hurt recovery, and
+	// player companion movement even while sprites and overlays are culled so offscreen kills
+	// finish dying and are removed on schedule.
+	if (culledToProcess) {
+		for (let i = 0, count = culledToProcess.length; i < count; ++i) {
+			const entity = culledToProcess[i];
+			if (
+				(entity.willBeDead || (entity.damageQueue && entity.damageQueue.length > 0)) &&
+				typeof entity.processDamageMessages === 'function'
+			) {
+				entity.processDamageMessages();
+			}
+			const isPlayerCompanion =
+				entity.GID > 0 && (entity.GID === Session.homunId || entity.GID === Session.mercId);
+			if (
+				(isPlayerCompanion || entity.action === entity.ACTION.HURT) &&
+				typeof entity.walkProcess === 'function'
+			) {
+				entity.walkProcess();
+			}
 		}
 	}
 }
