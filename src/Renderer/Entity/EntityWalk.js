@@ -229,7 +229,8 @@ function isBlockingActor(entity) {
 		(Ctor.TYPE_ITEM2 !== undefined && type === Ctor.TYPE_ITEM2) ||
 		(Ctor.TYPE_SKILL !== undefined && type === Ctor.TYPE_SKILL) ||
 		(Ctor.TYPE_CHAT !== undefined && type === Ctor.TYPE_CHAT) ||
-		(Ctor.TYPE_PET !== undefined && type === Ctor.TYPE_PET)
+		(Ctor.TYPE_PET !== undefined && type === Ctor.TYPE_PET) ||
+		(Ctor.TYPE_NPC2 !== undefined && type === Ctor.TYPE_NPC2)
 	) {
 		return false;
 	}
