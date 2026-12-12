@@ -1030,21 +1030,23 @@ function onAutoFollow() {
 		const player = Session.Entity;
 		const target = Session.autoFollowTarget;
 
-		const dx = Math.abs(player.position[0] - target.position[0]);
-		const dy = Math.abs(player.position[1] - target.position[1]);
+		if (player && target && !MovementController.hasPendingMoveAction(player)) {
+			const dx = Math.abs(player.position[0] - target.position[0]);
+			const dy = Math.abs(player.position[1] - target.position[1]);
 
-		if (dx > 1 || dy > 1) {
-			const dest = [0, 0];
+			if (dx > 1 || dy > 1) {
+				const dest = [0, 0];
 
-			if (checkFreeCell(Math.round(target.position[0]), Math.round(target.position[1]), 1, dest)) {
-				let pkt;
-				if (PACKETVER.value >= 20180307) {
-					pkt = new PACKET.CZ.REQUEST_MOVE2();
-				} else {
-					pkt = new PACKET.CZ.REQUEST_MOVE();
+				if (checkFreeCell(Math.round(target.position[0]), Math.round(target.position[1]), 1, dest)) {
+					let pkt;
+					if (PACKETVER.value >= 20180307) {
+						pkt = new PACKET.CZ.REQUEST_MOVE2();
+					} else {
+						pkt = new PACKET.CZ.REQUEST_MOVE();
+					}
+					pkt.dest = dest;
+					Network.sendPacket(pkt);
 				}
-				pkt.dest = dest;
-				Network.sendPacket(pkt);
 			}
 		}
 
@@ -1246,6 +1248,7 @@ function moveCharacter(x, y, tileSize) {
 			movePacket.dest[0] = dest[0];
 			movePacket.dest[1] = dest[1];
 
+			MovementController.clearMoveAction();
 			Network.sendPacket(movePacket);
 		}
 	}

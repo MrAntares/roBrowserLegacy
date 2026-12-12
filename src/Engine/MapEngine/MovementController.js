@@ -35,6 +35,8 @@ const CLOSEST_OFFSETS = [
 const MOVE_THROTTLE_MS = 350; // CPlayer::SendMsg(AM_REQ_MOVE_PRIMITIVE): standTick + 350
 const HOLD_MOVE_INTERVAL_MS = 600; // CGameMode::ProcessGroundClick: leftBtnClickTick + 600
 const NO_MOVE_TIMEOUT_MS = 5000; // CGameMode::ProcessInput: noMoveStartTick + 5000
+const PENDING_MOVE_ACTION_GRACE_MS = 1000; // Wait window for server ZC_NOTIFY_PLAYERMOVE before treating approach as cancelled
+const MOVE_ACTION_ARRIVED_GRACE_MS = 250; // Window for onWalkEnd 50ms post-arrival dispatch
 
 let _menuWindowCheck = null;
 let _lastRequestedDestX = -1;
@@ -42,6 +44,8 @@ let _lastRequestedDestY = -1;
 let _moveActionRef = null;
 let _moveActionDestX = -1;
 let _moveActionDestY = -1;
+let _moveActionTick = 0;
+let _moveActionArrivedTick = 0;
 
 /**
  * Register a callback returning true if a movement-blocking menu window is open
@@ -255,10 +259,13 @@ export function requestMovePrimitive(x, y, now = Date.now()) {
  * @param {object|null} actionPkt
  * @param {number} [x=-1]
  * @param {number} [y=-1]
+ * @param {number} [now=Date.now()]
  */
-export function setMoveAction(actionPkt, x = -1, y = -1) {
+export function setMoveAction(actionPkt, x = -1, y = -1, now = Date.now()) {
 	Session.moveAction = actionPkt || null;
 	_moveActionRef = Session.moveAction;
+	_moveActionTick = Session.moveAction ? now : 0;
+	_moveActionArrivedTick = 0;
 	if (Session.moveAction && typeof x === 'number' && typeof y === 'number' && x >= 0 && y >= 0) {
 		_moveActionDestX = x | 0;
 		_moveActionDestY = y | 0;
@@ -278,6 +285,8 @@ export function clearMoveAction() {
 	_moveActionRef = null;
 	_moveActionDestX = -1;
 	_moveActionDestY = -1;
+	_moveActionTick = 0;
+	_moveActionArrivedTick = 0;
 }
 
 /**
@@ -331,7 +340,7 @@ export function requestMoveWithAction(x, y, actionPkt, now = Date.now()) {
 	const lastStand = typeof player.standTick === 'number' ? player.standTick : 0;
 	if (now <= lastStand + MOVE_THROTTLE_MS) {
 		if (isSamePendingWalk(player, tx, ty)) {
-			setMoveAction(actionPkt, tx, ty);
+			setMoveAction(actionPkt, tx, ty, now);
 			return true;
 		}
 		clearMoveAction();
@@ -339,7 +348,7 @@ export function requestMoveWithAction(x, y, actionPkt, now = Date.now()) {
 	}
 
 	if (requestMovePrimitive(tx, ty, now)) {
-		setMoveAction(actionPkt, tx, ty);
+		setMoveAction(actionPkt, tx, ty, now);
 		return true;
 	}
 
@@ -370,6 +379,69 @@ export function isMoveActionReady(player) {
 		return true;
 	}
 	return !!(player.walk && player.walk.destCellX === _moveActionDestX && player.walk.destCellY === _moveActionDestY);
+}
+
+/**
+ * Check whether an explicit approach action (e.g., attack/pickup/skill) is actively pending
+ * so background auto-follow timers yield instead of rerouting the player off the approach cell.
+ * Clears stale actions when the approach is cancelled, rejected, or stopped off-target.
+ *
+ * @param {object} player
+ * @param {number} [now=Date.now()]
+ * @returns {boolean}
+ */
+export function hasPendingMoveAction(player, now = Date.now()) {
+	if (!Session.moveAction) {
+		return false;
+	}
+	if (!player || player.action === player.ACTION.DIE) {
+		clearMoveAction();
+		return false;
+	}
+
+	const isTracked = _moveActionRef === Session.moveAction && _moveActionDestX >= 0 && _moveActionDestY >= 0;
+	const isWalking = !!(player.action === player.ACTION.WALK && player.walk && player.walk.count > 1);
+
+	if (isWalking) {
+		if (!isTracked) {
+			return true;
+		}
+		if (player.walk.destCellX === _moveActionDestX && player.walk.destCellY === _moveActionDestY) {
+			_moveActionArrivedTick = 0;
+			return true;
+		}
+		if (now - _moveActionTick <= PENDING_MOVE_ACTION_GRACE_MS) {
+			return true;
+		}
+		clearMoveAction();
+		return false;
+	}
+
+	if (!isTracked) {
+		return false;
+	}
+
+	if (player.position) {
+		const curX = Math.round(player.position[0]);
+		const curY = Math.round(player.position[1]);
+		if (curX === _moveActionDestX && curY === _moveActionDestY) {
+			if (_moveActionArrivedTick === 0) {
+				_moveActionArrivedTick = now;
+			}
+			if (now - _moveActionArrivedTick <= MOVE_ACTION_ARRIVED_GRACE_MS) {
+				return true;
+			}
+			clearMoveAction();
+			return false;
+		}
+	}
+
+	if (now - _moveActionTick <= PENDING_MOVE_ACTION_GRACE_MS) {
+		return true;
+	}
+
+	clearMoveAction();
+	return false;
 }
 
 /**
@@ -422,5 +494,6 @@ export default {
 	clearMoveAction,
 	resetMoveState,
 	isMoveActionReady,
+	hasPendingMoveAction,
 	requestMove
 };

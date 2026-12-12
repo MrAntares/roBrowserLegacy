@@ -148,7 +148,7 @@ function onMouseDown(event) {
 					// Entity picking ?
 					if (entityOver) {
 						stop = stop || entityOver.onMouseDown();
-						stop = stop || entityOver.onFocus();
+						stop = stop || entityOver.onFocus({ cancelMoveAction: true });
 						EntityManager.setFocusEntity(entityOver);
 
 						// Know if propagate to map mousedown
@@ -415,7 +415,7 @@ function onAutoFollow() {
 			pkt.dir = player.direction;
 			Network.sendPacket(pkt);
 		}
-	} else {
+	} else if (!MovementController.hasPendingMoveAction(player, now)) {
 		const dest = [0, 0];
 		if (MovementController.resolveGroundClickCell(player, targetX, targetY, dest)) {
 			MovementController.requestMove(dest[0], dest[1], now);

@@ -262,8 +262,12 @@ class EntityControl {
 
 	/**
 	 * Focus the entity
+	 *
+	 * @param {object} [options]
+	 * @param {boolean} [options.cancelMoveAction=false] Clear pending moveAction when focus consumes a manual click without attacking
 	 */
-	static onFocus() {
+	static onFocus(options) {
+		const cancelMoveAction = !!(options && options.cancelMoveAction);
 		const Entity = this.constructor;
 		const main = Session.Entity;
 		let pkt;
@@ -338,7 +342,7 @@ class EntityControl {
 
 					// Move to entity
 					MovementController.requestMoveWithAction(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1], pkt);
-				} else {
+				} else if (cancelMoveAction) {
 					MovementController.clearMoveAction();
 				}
 
