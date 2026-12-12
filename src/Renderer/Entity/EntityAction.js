@@ -191,6 +191,14 @@ function setAction(option) {
 	anim.length = option.length || false;
 	anim.repeat = option.repeat || false;
 	anim.play = typeof option.play !== 'undefined' ? option.play : true;
+	if (
+		this.isFastMoving &&
+		option.play === true &&
+		this._bodyState !== StatusState.BodyState.STONE &&
+		this._bodyState !== StatusState.BodyState.FREEZE
+	) {
+		this.isMotionFreezed = false;
+	}
 	anim.next = option.next || false;
 	anim.save = false;
 

@@ -1142,6 +1142,7 @@ function onRequestWalk() {
  */
 function onRequestStopWalk() {
 	Events.clearTimeout(_walkTimer);
+	_walkTimer = null;
 }
 
 /**
@@ -1151,16 +1152,28 @@ function onRequestStopWalk() {
  */
 function walkIntervalProcess(isInitialClick = false) {
 	const now = Date.now();
+	Events.clearTimeout(_walkTimer);
+	_walkTimer = null;
+
+	MovementController.checkNoMoveTimeout(now);
 	if (Session.noMove) {
+		_walkTimer = Events.setTimeout(() => walkIntervalProcess(false), MovementController.HOLD_MOVE_INTERVAL_MS);
 		return;
 	}
 
-	// Official desktop client repeats held left-button walk every 600ms (GameMode.cpp:9586)
-	if (!isInitialClick && now <= _walkLastTick + MovementController.HOLD_MOVE_INTERVAL_MS) {
-		return;
+	// Official desktop client repeats held left-button walk every 600ms (GameMode.cpp:9586).
+	// Events.setTimeout anchors deadlines to the last processed frame tick, so callbacks can
+	// fire slightly early; rearm for the remaining delay and accept exact deadline equality.
+	if (!isInitialClick) {
+		const remaining = _walkLastTick + MovementController.HOLD_MOVE_INTERVAL_MS - now;
+		if (remaining > 0) {
+			_walkTimer = Events.setTimeout(() => walkIntervalProcess(false), remaining);
+			return;
+		}
 	}
 
 	if (Session.Entity.action === Session.Entity.ACTION.SIT || ChatRoom.isOpen || KEYS.SHIFT) {
+		_walkTimer = Events.setTimeout(() => walkIntervalProcess(false), MovementController.HOLD_MOVE_INTERVAL_MS);
 		return;
 	}
 
@@ -1173,7 +1186,6 @@ function walkIntervalProcess(isInitialClick = false) {
 	}
 
 	_walkLastTick = now;
-	Events.clearTimeout(_walkTimer);
 	_walkTimer = Events.setTimeout(() => walkIntervalProcess(false), MovementController.HOLD_MOVE_INTERVAL_MS);
 }
 

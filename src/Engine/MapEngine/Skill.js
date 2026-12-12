@@ -780,24 +780,25 @@ function onUseSkill(id, level, targetID) {
 		return;
 	}
 
-	// Save the packet
-	Session.moveAction = pkt;
-
 	// Move to position
 	if (isHomun) {
+		Session.moveAction = pkt;
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.homunId;
 		pkt.dest[0] = out[(count - 1) * 2 + 0];
 		pkt.dest[1] = out[(count - 1) * 2 + 1];
 		Network.sendPacket(pkt);
 	} else if (isMerc) {
+		Session.moveAction = pkt;
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.mercId;
 		pkt.dest[0] = out[(count - 1) * 2 + 0];
 		pkt.dest[1] = out[(count - 1) * 2 + 1];
 		Network.sendPacket(pkt);
 	} else {
-		MovementController.requestMovePrimitive(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1]);
+		Session.moveAction = MovementController.requestMovePrimitive(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1])
+			? pkt
+			: null;
 	}
 }
 Guild.onUseSkill =
@@ -880,24 +881,25 @@ SkillTargetSelection.onUseSkillToPos = function onUseSkillToPos(id, level, x, y)
 		return;
 	}
 
-	// Save the packet
-	Session.moveAction = pkt;
-
 	// Move to the position
 	if (isHomun) {
+		Session.moveAction = pkt;
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.homunId;
 		pkt.dest[0] = out[(count - 1) * 2 + 0];
 		pkt.dest[1] = out[(count - 1) * 2 + 1];
 		Network.sendPacket(pkt);
 	} else if (isMerc) {
+		Session.moveAction = pkt;
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.mercId;
 		pkt.dest[0] = out[(count - 1) * 2 + 0];
 		pkt.dest[1] = out[(count - 1) * 2 + 1];
 		Network.sendPacket(pkt);
 	} else {
-		MovementController.requestMovePrimitive(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1]);
+		Session.moveAction = MovementController.requestMovePrimitive(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1])
+			? pkt
+			: null;
 	}
 };
 

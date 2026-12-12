@@ -521,11 +521,16 @@ function onEntityJump(pkt) {
 		const height = Altitude.getCellHeight(pkt.xPos, pkt.yPos);
 		entity.damageDestX = pkt.xPos;
 		entity.damageDestY = pkt.yPos;
+		entity._knockbackDestX = null;
+		entity._knockbackDestY = null;
 		entity.position[0] = pkt.xPos;
 		entity.position[1] = pkt.yPos;
 		entity.position[2] = height;
 		if (entity.walk && entity.walk.count > 0) {
 			entity.resetRoute();
+		}
+		if (entity.action !== entity.ACTION.WALK && entity.action !== entity.ACTION.DIE) {
+			entity.registerPos();
 		}
 	}
 }
@@ -606,6 +611,7 @@ function onEntityResurect(pkt) {
 		repeat: true,
 		play: true
 	});
+	entity.registerPos();
 
 	if (entity.wug) {
 		entity.wug.setAction({

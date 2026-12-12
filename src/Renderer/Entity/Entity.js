@@ -455,6 +455,19 @@ class Entity {
 			this.life.update();
 			this.life.display = true;
 		}
+
+		// Keep stationary actor cell registry aligned with spawn/position updates
+		if (this.action === this.ACTION.WALK || this.action === this.ACTION.DIE || this.isFastMoving) {
+			if (typeof this.unregisterPos === 'function') {
+				this.unregisterPos();
+			}
+		} else if (
+			(unit.PosDir || !isUpdate) &&
+			(this.position[0] !== 0 || this.position[1] !== 0) &&
+			typeof this.registerPos === 'function'
+		) {
+			this.registerPos();
+		}
 	}
 
 	/**
@@ -477,6 +490,10 @@ class Entity {
 		if (this.damageQueue) {
 			this.damageQueue.length = 0;
 		}
+		this.damageDestX = null;
+		this.damageDestY = null;
+		this._knockbackDestX = null;
+		this._knockbackDestY = null;
 		this.preMoveOn = false;
 		this.isPreengageMove = false;
 		this.preengageX = -1;
@@ -498,6 +515,10 @@ class Entity {
 		this.wug = null;
 		// Clean return timer (Falcon/Wug)
 		if (this._returnTimer) clearTimeout(this._returnTimer);
+		// Unregister stationary cell before clearing GID
+		if (typeof this.unregisterPos === 'function') {
+			this.unregisterPos();
+		}
 		// Avoid conflict if entity re-appears. Official sets it to -1
 		this.GID = -1;
 	}
@@ -533,6 +554,9 @@ class Entity {
 
 			case Entity.VT.DEAD: {
 				if (!is_falcon && !is_cart) {
+					if (typeof this.unregisterPos === 'function') {
+						this.unregisterPos();
+					}
 					this.setAction({
 						action: this.ACTION.DIE,
 						repeat: is_pc,

@@ -143,10 +143,11 @@ export function getClosestValidCell(player, x, y, out) {
 			for (let i = 0; i < CLOSEST_OFFSETS.length; ++i) {
 				const cx = cellX + CLOSEST_OFFSETS[i][0];
 				const cy = cellY + CLOSEST_OFFSETS[i][1];
-				if (isWalkableCell(cx, cy) && !EntityManager.isRegisterCell(cx, cy)) {
-					if (!PathFinding.canFindPath(col, row, cx, cy)) {
-						return false;
-					}
+				if (
+					isWalkableCell(cx, cy) &&
+					!EntityManager.isRegisterCell(cx, cy) &&
+					PathFinding.canFindPath(col, row, cx, cy)
+				) {
 					out[0] = cx;
 					out[1] = cy;
 					return true;
@@ -163,10 +164,11 @@ export function getClosestValidCell(player, x, y, out) {
 			for (let i = 0; i < CLOSEST_OFFSETS.length; ++i) {
 				const cx = cellX + CLOSEST_OFFSETS[i][0];
 				const cy = cellY + CLOSEST_OFFSETS[i][1];
-				if (isWalkableCell(cx, cy) && !EntityManager.isRegisterCell(cx, cy)) {
-					if (!PathFinding.canFindPath(col, row, cx, cy)) {
-						return false;
-					}
+				if (
+					isWalkableCell(cx, cy) &&
+					!EntityManager.isRegisterCell(cx, cy) &&
+					PathFinding.canFindPath(col, row, cx, cy)
+				) {
 					out[0] = cx;
 					out[1] = cy;
 					return true;

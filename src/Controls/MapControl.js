@@ -132,6 +132,10 @@ function onMouseDown(event) {
 			} else {
 				Session.moveAction = null;
 				Session.autoFollow = false;
+				_autoFollowTargetGID = -1;
+				_autoFollowLostTick = 0;
+				Events.clearTimeout(_autoFollowTimer);
+				_autoFollowTimer = null;
 
 				let stop = false;
 				if (entityOver != Session.Entity) {
@@ -194,7 +198,10 @@ function onMouseDown(event) {
 					if (KEYS.SHIFT) {
 						// Shift + Right click on an entity
 						Session.autoFollowTarget = entityOver;
+						_autoFollowTargetGID = entityOver.GID;
+						_autoFollowLostTick = 0;
 						Session.autoFollow = true;
+						Events.clearTimeout(_autoFollowTimer);
 						onAutoFollow();
 					}
 				}
@@ -356,19 +363,24 @@ function onDrop(event) {
 }
 
 let _autoFollowLostTick = 0;
+let _autoFollowTargetGID = -1;
+let _autoFollowTimer = null;
 
 /**
  * Auto follow logic (matches CGameMode::Update lines 9704-9753: 1000ms interval, 10s lost timeout)
  */
 function onAutoFollow() {
+	_autoFollowTimer = null;
 	if (!Session.autoFollow) {
 		_autoFollowLostTick = 0;
+		_autoFollowTargetGID = -1;
 		return;
 	}
 
 	const player = Session.Entity;
 	const targetRef = Session.autoFollowTarget;
-	const target = targetRef ? EntityManager.get(targetRef.GID) : null;
+	const targetGID = _autoFollowTargetGID >= 0 ? _autoFollowTargetGID : targetRef ? targetRef.GID : -1;
+	const target = targetGID >= 0 ? EntityManager.get(targetGID) : null;
 	const now = Date.now();
 
 	if (!target) {
@@ -378,13 +390,15 @@ function onAutoFollow() {
 		if (now - _autoFollowLostTick > 10000) {
 			Session.autoFollow = false;
 			Session.autoFollowTarget = null;
+			_autoFollowTargetGID = -1;
 			_autoFollowLostTick = 0;
 			return;
 		}
-		Events.setTimeout(onAutoFollow, 1000);
+		_autoFollowTimer = Events.setTimeout(onAutoFollow, 1000);
 		return;
 	}
 
+	Session.autoFollowTarget = target;
 	_autoFollowLostTick = 0;
 	const targetX = target.walk && target.walk.destCellX >= 0 ? target.walk.destCellX : Math.round(target.position[0]);
 	const targetY = target.walk && target.walk.destCellY >= 0 ? target.walk.destCellY : Math.round(target.position[1]);
@@ -408,7 +422,7 @@ function onAutoFollow() {
 		}
 	}
 
-	Events.setTimeout(onAutoFollow, 1000);
+	_autoFollowTimer = Events.setTimeout(onAutoFollow, 1000);
 }
 
 /**

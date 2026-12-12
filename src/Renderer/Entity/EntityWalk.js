@@ -209,20 +209,47 @@ function quantizeDir(floatDir) {
 }
 
 /**
- * Register this actor's current cell in the stationary actor registry
- * (matches CGameActor::RegisterPos).
+ * Check whether this entity should reserve a cell in the stationary actor registry
+ * (matches CGameActor::RegisterPos, CPlayer::RegisterPos no-op, and CNpc::RegisterPos exclusions).
+ *
+ * @param {object} entity
+ * @returns {boolean}
  */
-function registerPos() {
-	const Manager = this.constructor && this.constructor.Manager;
-	if (!Manager || typeof Manager.registerPos !== 'function') {
-		return;
+function isBlockingActor(entity) {
+	if (entity === Session.Entity || entity.GID === undefined || entity.GID === null || entity.GID < 0) {
+		return false;
+	}
+	const Ctor = entity.constructor;
+	const type = entity.objecttype;
+	if (typeof type !== 'number' || type < 0) {
+		return false;
 	}
 	if (
-		this.objecttype === this.constructor.TYPE_FALCON ||
-		this.objecttype === this.constructor.TYPE_WUG ||
-		this.objecttype === this.constructor.TYPE_CART ||
-		this.objecttype === this.constructor.TYPE_EFFECT
+		(Ctor.TYPE_ITEM !== undefined && type === Ctor.TYPE_ITEM) ||
+		(Ctor.TYPE_ITEM2 !== undefined && type === Ctor.TYPE_ITEM2) ||
+		(Ctor.TYPE_SKILL !== undefined && type === Ctor.TYPE_SKILL) ||
+		(Ctor.TYPE_CHAT !== undefined && type === Ctor.TYPE_CHAT) ||
+		(Ctor.TYPE_PET !== undefined && type === Ctor.TYPE_PET)
 	) {
+		return false;
+	}
+	// Exclude warp and hidden NPCs (CNpc::RegisterPos in SoundMaker.cpp:477-481)
+	if (entity._job === 45 || entity._job === 111 || entity._job === 139) {
+		return false;
+	}
+	return true;
+}
+
+/**
+ * Register this actor's current cell in the stationary actor registry
+ * (matches CGameActor::RegisterPos; no-op for local player per CPlayer::RegisterPos).
+ */
+function registerPos() {
+	if (!isBlockingActor(this)) {
+		return;
+	}
+	const Manager = this.constructor && this.constructor.Manager;
+	if (!Manager || typeof Manager.registerPos !== 'function') {
 		return;
 	}
 	const sub = worldToSubcell(this.position[0], this.position[1]);
@@ -366,6 +393,8 @@ function walkTo(
 		if (!hadRoute) {
 			this.walk.dist = 0;
 		}
+		this._knockbackDestX = null;
+		this._knockbackDestY = null;
 		this.isNeverAnimation = false;
 		this.isFastMoving = false;
 		this._fastMoveTrail = false;
@@ -423,6 +452,8 @@ function stopMove(x, y, customSpeed = 0, isForce = false) {
 		if (resetPosition) {
 			this.damageDestX = tx;
 			this.damageDestY = ty;
+			this._knockbackDestX = null;
+			this._knockbackDestY = null;
 		}
 		this.setState(this.ACTION.WALK, resetPosition);
 		this.walk.pathStartCell = 0;
@@ -435,7 +466,24 @@ function stopMove(x, y, customSpeed = 0, isForce = false) {
 		return true;
 	}
 
+	// Pathfinding is optional for visual interpolation: when the destination is unreachable
+	// across impassable terrain or already in the actor's current cell (fractional position),
+	// apply the authoritative server coordinates directly while preserving ID_ZC_STOPMOVE_FORCE
+	// (isForce=true) rules for active ST_DAMAGE.
+	const inDamage = this.action === this.ACTION.HURT;
 	this.resetRoute();
+	if (resetPosition || !inDamage) {
+		this.position[0] = tx;
+		this.position[1] = ty;
+		this.position[2] = Altitude.getCellHeight(tx, ty);
+		this.walk.lastPos.set(this.position);
+		if (resetPosition) {
+			this.damageDestX = tx;
+			this.damageDestY = ty;
+			this._knockbackDestX = null;
+			this._knockbackDestY = null;
+		}
+	}
 	this.setState(this.ACTION.IDLE, resetPosition);
 	return false;
 }
@@ -452,10 +500,11 @@ function fastMove(x, y) {
 		this._fastMoveTrail = true;
 	}
 	this.isFastMoving = true;
-	this.stopMove(x, y, 15, false);
-	// Desktop AM_FASTMOVE: freeze motion on frame 7 until arrival
-	this.animation.frame = 7;
-	this.isMotionFreezed = true;
+	if (this.stopMove(x, y, 15, false)) {
+		// Desktop AM_FASTMOVE: freeze motion on frame 7 until arrival
+		this.animation.frame = 7;
+		this.isMotionFreezed = true;
+	}
 }
 
 /**
@@ -524,33 +573,47 @@ function processDamageMessages() {
 				msg.onImpact();
 			}
 
-			// Update damageDestX/Y (knockback cell if provided, otherwise current position)
-			if (typeof msg.cellX === 'number' && typeof msg.cellY === 'number' && msg.cellX >= 0 && msg.cellY >= 0) {
-				this.damageDestX = msg.cellX;
-				this.damageDestY = msg.cellY;
-			} else {
-				this.damageDestX = this.position[0];
-				this.damageDestY = this.position[1];
-			}
+			const hasKnockback =
+				typeof msg.cellX === 'number' && typeof msg.cellY === 'number' && msg.cellX >= 0 && msg.cellY >= 0;
 
 			// Enter ST_DAMAGE only when hit deals positive damage, is not endure, actor is alive,
 			// and (for players) not currently in an attack motion (GameObject.cpp:1983-2006)
-			if (msg.damage > 0 && !msg.isEndure && this.action !== this.ACTION.DIE) {
-				const isPC =
-					this.objecttype === this.constructor.TYPE_PC || this.objecttype === this.constructor.TYPE_DISGUISED;
-				const isAttacking =
-					this.action === this.ACTION.ATTACK ||
-					this.action === this.ACTION.ATTACK1 ||
-					this.action === this.ACTION.ATTACK2 ||
-					this.action === this.ACTION.ATTACK3;
+			const isPC =
+				this.objecttype === this.constructor.TYPE_PC || this.objecttype === this.constructor.TYPE_DISGUISED;
+			const isAttacking =
+				this.action === this.ACTION.ATTACK ||
+				this.action === this.ACTION.ATTACK1 ||
+				this.action === this.ACTION.ATTACK2 ||
+				this.action === this.ACTION.ATTACK3;
+			const shouldEnterHurt =
+				msg.damage > 0 && !msg.isEndure && this.action !== this.ACTION.DIE && !(isPC && isAttacking);
 
-				if (!(isPC && isAttacking)) {
-					const opt = {};
-					if (typeof msg.attackedMT === 'number' && msg.attackedMT > 0) {
-						// Desktop motionSpeed = attackedMT / 288.0; scale hurt playback accordingly
-						opt.speed = Math.max(24, msg.attackedMT / 4);
+			if (shouldEnterHurt) {
+				this.damageDestX = hasKnockback ? msg.cellX : this.position[0];
+				this.damageDestY = hasKnockback ? msg.cellY : this.position[1];
+				this._knockbackDestX = null;
+				this._knockbackDestY = null;
+				const opt = {};
+				if (typeof msg.attackedMT === 'number' && msg.attackedMT > 0) {
+					// Desktop motionSpeed = attackedMT / 288.0; scale hurt playback accordingly
+					opt.speed = Math.max(24, msg.attackedMT / 4);
+				}
+				this.setState(this.ACTION.HURT, true, opt);
+			} else if (hasKnockback) {
+				// Apply server-provided knockback even when the hurt pose is skipped
+				// (zero damage, Endure, player attack motion, or already dead).
+				if (this.action === this.ACTION.HURT) {
+					this.damageDestX = msg.cellX;
+					this.damageDestY = msg.cellY;
+					this.damageStartTick = now;
+				} else {
+					if (this.action === this.ACTION.WALK && !this.isFastMoving) {
+						this.resetRoute();
+						this.setState(this.ACTION.IDLE, false);
 					}
-					this.setState(this.ACTION.HURT, true, opt);
+					this._knockbackDestX = msg.cellX;
+					this._knockbackDestY = msg.cellY;
+					this._knockbackStartTick = now;
 				}
 			}
 		} else {
@@ -602,6 +665,34 @@ function walkProcess() {
 		}
 	}
 
+	// Apply server-provided knockback displacement independently when hurt pose was skipped
+	// (e.g. zero-damage pushback, Endure, or PC attack pose) without altering current action.
+	if (
+		typeof this._knockbackDestX === 'number' &&
+		typeof this._knockbackDestY === 'number' &&
+		isFinite(this._knockbackDestX) &&
+		isFinite(this._knockbackDestY)
+	) {
+		const remaining = this._knockbackStartTick - now + 200;
+		const elapsed = this.lastProcessStateTime ? Math.max(0, now - this.lastProcessStateTime) : 0;
+		if (remaining > 0 && elapsed > 0) {
+			const ratio = Math.min(elapsed / remaining, 1);
+			pos[0] += (this._knockbackDestX - pos[0]) * ratio;
+			pos[1] += (this._knockbackDestY - pos[1]) * ratio;
+			pos[2] = Altitude.getCellHeight(pos[0], pos[1]);
+		} else if (remaining <= 0) {
+			pos[0] = this._knockbackDestX;
+			pos[1] = this._knockbackDestY;
+			pos[2] = Altitude.getCellHeight(pos[0], pos[1]);
+			walk.lastPos.set(pos);
+			this._knockbackDestX = null;
+			this._knockbackDestY = null;
+			if (this.action !== this.ACTION.WALK && this.action !== this.ACTION.DIE) {
+				this.registerPos();
+			}
+		}
+	}
+
 	// Desktop CGameActor::ProcessState case ST_DAMAGE (GameActor.cpp:318-339)
 	if (this.action === this.ACTION.HURT) {
 		const hasDest =
@@ -632,8 +723,9 @@ function walkProcess() {
 		return;
 	}
 
-	// Desktop CGameActor::ProcessState case ST_MOVE (GameActor.cpp:189-268)
-	if (this.action === this.ACTION.WALK && walk.count >= 2 && walk.ticks[0] !== 0) {
+	// Desktop CGameActor::ProcessState case ST_MOVE (GameActor.cpp:189-268).
+	// Advance active fast-move routes (relocation skills with ATTACK/SKILL poses) independently of action.
+	if ((this.action === this.ACTION.WALK || this.isFastMoving) && walk.count >= 2 && walk.ticks[0] !== 0) {
 		const oldX = pos[0];
 		const oldY = pos[1];
 		const pt = nextPoint(walk, serverTime);
@@ -991,6 +1083,13 @@ function entitiesWalkProcess() {
  * @param {boolean} [keepDistance=false]
  */
 function resetRoute(keepDistance) {
+	if (
+		this.isFastMoving &&
+		this._bodyState !== StatusState.BodyState.STONE &&
+		this._bodyState !== StatusState.BodyState.FREEZE
+	) {
+		this.isMotionFreezed = false;
+	}
 	this.isFastMoving = false;
 	this._fastMoveTrail = false;
 	this._preserveDirection = false;
@@ -1052,6 +1151,9 @@ export default function Init() {
 	this.preMoveDestX = -1;
 	this.preMoveDestY = -1;
 	this.damageQueue = [];
+	this._knockbackDestX = null;
+	this._knockbackDestY = null;
+	this._knockbackStartTick = 0;
 	this._companionLastTick = 0;
 	this._activeMotion = 0;
 	this._motionInitialized = false;

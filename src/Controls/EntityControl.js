@@ -168,8 +168,9 @@ class EntityControl {
 
 				// Too far, walking to it
 				if (vec2.distance(Session.Entity.position, this.position) > 2) {
-					Session.moveAction = pkt;
-					MovementController.requestMovePrimitive(Mouse.world.x, Mouse.world.y);
+					Session.moveAction = MovementController.requestMovePrimitive(Mouse.world.x, Mouse.world.y)
+						? pkt
+						: null;
 					return true;
 				}
 				// Matches Player.cpp:3152-3153: AM_REQ_CHANGE_DIR when in range to pick up
@@ -328,8 +329,12 @@ class EntityControl {
 					}
 
 					// Move to entity
-					Session.moveAction = pkt;
-					MovementController.requestMovePrimitive(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1]);
+					Session.moveAction = MovementController.requestMovePrimitive(
+						out[(count - 1) * 2 + 0],
+						out[(count - 1) * 2 + 1]
+					)
+						? pkt
+						: null;
 				}
 
 				return true;

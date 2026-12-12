@@ -62,11 +62,14 @@ function isRegisterCell(x, y) {
 	const cy = y | 0;
 	for (const [gid, pos] of _actorPosMap.entries()) {
 		if (pos[0] === cx && pos[1] === cy) {
+			if (Session.Entity && gid === Session.Entity.GID) {
+				continue;
+			}
 			const actor = getEntity(gid);
 			if (!actor) {
 				return true;
 			}
-			if (!(actor._effectState & StatusState.EffectState.HIDE)) {
+			if (actor.action !== actor.ACTION.DIE && !(actor._effectState & StatusState.EffectState.HIDE)) {
 				return true;
 			}
 		}
@@ -195,6 +198,15 @@ function addEntity(entity) {
 	if (!existing) {
 		_list.push(entity);
 		_gidMap.set(entity.GID, entity);
+		if (
+			entity.action !== entity.ACTION.WALK &&
+			entity.action !== entity.ACTION.DIE &&
+			!entity.isFastMoving &&
+			(entity.position[0] !== 0 || entity.position[1] !== 0) &&
+			typeof entity.registerPos === 'function'
+		) {
+			entity.registerPos();
+		}
 		_renderSortDirty = true;
 		_pickSortDirty = true;
 		return entity;
