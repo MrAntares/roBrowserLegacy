@@ -26,6 +26,7 @@ import AttackEffect from 'DB/Monsters/AttackEffectTable.js';
 import Sound from 'Audio/SoundManager.js';
 import Events from 'Core/Events.js';
 import Guild from 'Engine/MapEngine/Guild.js';
+import MovementController from 'Engine/MapEngine/MovementController.js';
 import Session from 'Engine/SessionStorage.js';
 import Network from 'Network/NetworkManager.js';
 import PACKETVER from 'Network/PacketVerManager.js';
@@ -437,6 +438,7 @@ function onEntityVanish(pkt) {
 		// fade-out animation continues independently. Deferring removeGID would
 		// leave the GID mapped to a dying entity and let a reused GID collide.
 		EntityManager.removeGID(pkt.GID);
+		MovementController.clearCompanionMoveAction(pkt.GID);
 
 		const playDeath = () => {
 			entity.remove(pkt.type);

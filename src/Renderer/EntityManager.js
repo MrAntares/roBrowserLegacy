@@ -461,7 +461,20 @@ function cull() {
 	const culling = getCulling();
 
 	for (let i = 0, count = _list.length; i < count; ++i) {
-		setCulled(_list[i], isCulled(culling, _list[i]));
+		const entity = _list[i];
+		setCulled(entity, isCulled(culling, entity));
+
+		// Advance movement for the player's own homunculus/mercenary even while its
+		// sprites and overlays are culled, so queued out-of-range companion casts still
+		// complete and fire when the companion arrives.
+		if (
+			entity.culled &&
+			entity.GID > 0 &&
+			(entity.GID === Session.homunId || entity.GID === Session.mercId) &&
+			typeof entity.walkProcess === 'function'
+		) {
+			entity.walkProcess();
+		}
 	}
 }
 

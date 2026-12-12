@@ -359,7 +359,11 @@ export function setCompanionMoveAction(entity, gid, destX, destY, actionPkt) {
 				return;
 			}
 			Events.setTimeout(() => {
-				if (_companionMoveActions.get(gid) === pending) {
+				if (
+					_companionMoveActions.get(gid) === pending &&
+					entity.GID === gid &&
+					(!entity.ACTION || entity.action !== entity.ACTION.DIE)
+				) {
 					_companionMoveActions.delete(gid);
 					Network.sendPacket(pending.pkt);
 				}
