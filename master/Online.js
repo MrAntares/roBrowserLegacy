@@ -156865,10 +156865,17 @@ function shouldScrollDownBeforeAdd(container, height) {
 	return false;
 }
 function getChatBottomAnchorPx(root, fallback) {
+	if (ChatBox._host && ChatBox._host.style.display === "none") return fallback;
 	const inputEl = root.querySelector(".input");
-	if (inputEl && inputEl.style.display !== "none") return inputEl.getBoundingClientRect().bottom;
+	if (inputEl && inputEl.style.display !== "none") {
+		const rect = inputEl.getBoundingClientRect();
+		if (rect.width > 0 || rect.height > 0) return rect.bottom;
+	}
 	const bmEl = root.querySelector(".battlemode");
-	if (bmEl && bmEl.style.display !== "none") return bmEl.getBoundingClientRect().bottom;
+	if (bmEl && bmEl.style.display !== "none") {
+		const rect = bmEl.getBoundingClientRect();
+		if (rect.width > 0 || rect.height > 0) return rect.bottom;
+	}
 	return fallback;
 }
 /**
@@ -157923,6 +157930,7 @@ var init_ChatBox = __esmMin((() => {
 				if (inputEl) inputEl.classList.add("fix");
 				break;
 			default:
+				this._host.style.display = "block";
 				if (inputEl) inputEl.classList.remove("fix");
 				if (header) header.style.display = "";
 				if (body) body.style.display = "";
