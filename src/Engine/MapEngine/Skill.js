@@ -697,26 +697,20 @@ Guild.onIncreaseSkill =
 		onIncreaseSkill;
 
 /**
- * Clear a pending moveAction only when it belongs to the same caster.
+ * Clear a pending moveAction only for the matching caster.
  * Player casts clear the player's queued approach; companion casts only clear
- * a pending action belonging to that same companion without cancelling the player's walk action.
+ * that companion's own queued skill without affecting the player's walk action.
  *
  * @param {boolean} isHomun
  * @param {boolean} isMerc
  */
 function clearPendingMoveActionForCaster(isHomun, isMerc) {
-	if (!isHomun && !isMerc) {
+	if (isHomun) {
+		MovementController.clearCompanionMoveAction(Session.homunId);
+	} else if (isMerc) {
+		MovementController.clearCompanionMoveAction(Session.mercId);
+	} else {
 		MovementController.clearPlayerMoveAction();
-		return;
-	}
-	const pending = Session.moveAction;
-	if (!pending || typeof pending.SKID !== 'number') {
-		return;
-	}
-	if (isHomun && pending.SKID >= SkillId.HOMUN_BEGIN && pending.SKID <= SkillId.HOMUN_LAST) {
-		MovementController.clearMoveAction();
-	} else if (isMerc && pending.SKID >= SkillId.MERCENARY_BEGIN && pending.SKID <= SkillId.MERCENARY_LAST) {
-		MovementController.clearMoveAction();
 	}
 }
 
@@ -806,24 +800,24 @@ function onUseSkill(id, level, targetID) {
 	}
 
 	// Move to position
+	const destX = out[(count - 1) * 2 + 0];
+	const destY = out[(count - 1) * 2 + 1];
 	if (isHomun) {
-		MovementController.clearMoveAction();
-		Session.moveAction = pkt;
+		MovementController.setCompanionMoveAction(entity, Session.homunId, destX, destY, pkt);
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.homunId;
-		pkt.dest[0] = out[(count - 1) * 2 + 0];
-		pkt.dest[1] = out[(count - 1) * 2 + 1];
+		pkt.dest[0] = destX;
+		pkt.dest[1] = destY;
 		Network.sendPacket(pkt);
 	} else if (isMerc) {
-		MovementController.clearMoveAction();
-		Session.moveAction = pkt;
+		MovementController.setCompanionMoveAction(entity, Session.mercId, destX, destY, pkt);
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.mercId;
-		pkt.dest[0] = out[(count - 1) * 2 + 0];
-		pkt.dest[1] = out[(count - 1) * 2 + 1];
+		pkt.dest[0] = destX;
+		pkt.dest[1] = destY;
 		Network.sendPacket(pkt);
 	} else {
-		MovementController.requestMoveWithAction(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1], pkt);
+		MovementController.requestMoveWithAction(destX, destY, pkt);
 	}
 }
 Guild.onUseSkill =
@@ -908,24 +902,24 @@ SkillTargetSelection.onUseSkillToPos = function onUseSkillToPos(id, level, x, y)
 	}
 
 	// Move to the position
+	const destX = out[(count - 1) * 2 + 0];
+	const destY = out[(count - 1) * 2 + 1];
 	if (isHomun) {
-		MovementController.clearMoveAction();
-		Session.moveAction = pkt;
+		MovementController.setCompanionMoveAction(entity, Session.homunId, destX, destY, pkt);
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.homunId;
-		pkt.dest[0] = out[(count - 1) * 2 + 0];
-		pkt.dest[1] = out[(count - 1) * 2 + 1];
+		pkt.dest[0] = destX;
+		pkt.dest[1] = destY;
 		Network.sendPacket(pkt);
 	} else if (isMerc) {
-		MovementController.clearMoveAction();
-		Session.moveAction = pkt;
+		MovementController.setCompanionMoveAction(entity, Session.mercId, destX, destY, pkt);
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.mercId;
-		pkt.dest[0] = out[(count - 1) * 2 + 0];
-		pkt.dest[1] = out[(count - 1) * 2 + 1];
+		pkt.dest[0] = destX;
+		pkt.dest[1] = destY;
 		Network.sendPacket(pkt);
 	} else {
-		MovementController.requestMoveWithAction(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1], pkt);
+		MovementController.requestMoveWithAction(destX, destY, pkt);
 	}
 };
 

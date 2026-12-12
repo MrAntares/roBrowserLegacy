@@ -11,6 +11,7 @@
  */
 
 import Session from 'Engine/SessionStorage.js';
+import Events from 'Core/Events.js';
 import Network from 'Network/NetworkManager.js';
 import PACKET from 'Network/PacketStructure.js';
 import PACKETVER from 'Network/PacketVerManager.js';
@@ -47,6 +48,7 @@ let _moveActionDestX = -1;
 let _moveActionDestY = -1;
 let _moveActionTick = 0;
 let _moveActionArrivedTick = 0;
+const _companionMoveActions = new Map();
 
 /**
  * Register a callback returning true if a movement-blocking menu window is open
@@ -317,11 +319,81 @@ export function clearPlayerMoveAction() {
 }
 
 /**
+ * Queue a post-walk skill action on a specific companion (homunculus/mercenary) entity,
+ * isolated from the player's `Session.moveAction` so player walks/steering never clear
+ * or prematurely dispatch companion casts.
+ *
+ * @param {object|null} entity Companion entity
+ * @param {number} gid Companion GID
+ * @param {number} destX Target walk cell X
+ * @param {number} destY Target walk cell Y
+ * @param {object} actionPkt Skill packet to send once the companion arrives
+ */
+export function setCompanionMoveAction(entity, gid, destX, destY, actionPkt) {
+	if (!actionPkt || typeof gid !== 'number' || gid <= 0) {
+		return;
+	}
+	const entry = {
+		pkt: actionPkt,
+		destX: destX | 0,
+		destY: destY | 0
+	};
+	_companionMoveActions.set(gid, entry);
+
+	if (entity) {
+		entity.onWalkEnd = function onCompanionWalkEnd() {
+			const pending = _companionMoveActions.get(gid);
+			if (!pending) {
+				return;
+			}
+			if (entity.ACTION && entity.action === entity.ACTION.DIE) {
+				_companionMoveActions.delete(gid);
+				return;
+			}
+			const curX = Math.round(entity.position[0]);
+			const curY = Math.round(entity.position[1]);
+			const atDest =
+				(curX === pending.destX && curY === pending.destY) ||
+				(entity.walk && entity.walk.destCellX === pending.destX && entity.walk.destCellY === pending.destY);
+			if (!atDest) {
+				return;
+			}
+			Events.setTimeout(() => {
+				if (_companionMoveActions.get(gid) === pending) {
+					_companionMoveActions.delete(gid);
+					Network.sendPacket(pending.pkt);
+				}
+			}, 50);
+		};
+	}
+}
+
+/**
+ * Clear a pending post-walk skill action for a specific companion GID.
+ *
+ * @param {number} gid
+ */
+export function clearCompanionMoveAction(gid) {
+	_companionMoveActions.delete(gid);
+}
+
+/**
+ * Get the pending post-walk skill action entry for a specific companion GID.
+ *
+ * @param {number} gid
+ * @returns {object|null}
+ */
+export function getCompanionMoveAction(gid) {
+	return _companionMoveActions.get(gid) || null;
+}
+
+/**
  * Reset tracked move/action state on map change.
  */
 export function resetMoveState() {
 	_lastRequestedDestX = -1;
 	_lastRequestedDestY = -1;
+	_companionMoveActions.clear();
 	clearMoveAction();
 }
 
@@ -391,7 +463,7 @@ export function requestMoveWithAction(x, y, actionPkt, now = Date.now()) {
  * @returns {boolean}
  */
 export function isMoveActionReady(player) {
-	if (!Session.moveAction) {
+	if (!Session.moveAction || isCompanionMoveAction(Session.moveAction)) {
 		return false;
 	}
 	if (_moveActionRef !== Session.moveAction || _moveActionDestX < 0 || _moveActionDestY < 0) {
@@ -521,6 +593,9 @@ export default {
 	isCompanionMoveAction,
 	clearMoveAction,
 	clearPlayerMoveAction,
+	setCompanionMoveAction,
+	clearCompanionMoveAction,
+	getCompanionMoveAction,
 	resetMoveState,
 	isMoveActionReady,
 	hasPendingMoveAction,
