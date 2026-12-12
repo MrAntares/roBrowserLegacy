@@ -572,7 +572,7 @@ function processDamageMessages() {
 	}
 
 	const now = Date.now();
-	for (let i = 0; i < queue.length; ) {
+	for (let i = 0; i < queue.length;) {
 		const msg = queue[i];
 		if (now >= msg.time) {
 			queue.splice(i, 1);
