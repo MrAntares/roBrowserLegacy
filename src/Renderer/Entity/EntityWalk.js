@@ -572,7 +572,7 @@ function processDamageMessages() {
 	}
 
 	const now = Date.now();
-	for (let i = 0; i < queue.length;) {
+	for (let i = 0; i < queue.length; ) {
 		const msg = queue[i];
 		if (now >= msg.time) {
 			queue.splice(i, 1);
@@ -593,18 +593,32 @@ function processDamageMessages() {
 				this.action === this.ACTION.ATTACK1 ||
 				this.action === this.ACTION.ATTACK2 ||
 				this.action === this.ACTION.ATTACK3;
+			const motionSpeed = typeof msg.attackedMT === 'number' ? msg.attackedMT / 288.0 : 1.0;
+			const skipMonsterNegMotion = !isPC && motionSpeed < -0.00001;
 			const shouldEnterHurt =
-				msg.damage > 0 && !msg.isEndure && this.action !== this.ACTION.DIE && !(isPC && isAttacking);
+				msg.damage > 0 &&
+				!msg.isEndure &&
+				this.action !== this.ACTION.DIE &&
+				!(isPC && isAttacking) &&
+				!skipMonsterNegMotion;
 
 			if (shouldEnterHurt) {
 				this.damageDestX = hasKnockback ? msg.cellX : this.position[0];
 				this.damageDestY = hasKnockback ? msg.cellY : this.position[1];
 				this._knockbackDestX = null;
 				this._knockbackDestY = null;
+				// Matches GameObject.cpp:1988-2002:
+				// - motionSpeed > 1.0: play at normal ACT speed and hold last frame until progress/count >= motionSpeed
+				// - motionSpeed <= 1.0 (> 0): PC scales ACT speed by motionSpeed; non-PC sets raw speed = motionSpeed
 				const opt = {};
-				if (typeof msg.attackedMT === 'number' && msg.attackedMT > 0) {
-					// Desktop motionSpeed = attackedMT / 288.0; scale hurt playback accordingly
-					opt.speed = Math.max(24, msg.attackedMT / 4);
+				if (motionSpeed > 1.0) {
+					opt.motionFinishThreshold = motionSpeed;
+				} else if (motionSpeed > 0) {
+					if (isPC) {
+						opt.speedScale = motionSpeed;
+					} else {
+						opt.overrideSpeed = motionSpeed;
+					}
 				}
 				this.setState(this.ACTION.HURT, true, opt);
 			} else if (hasKnockback) {
@@ -622,6 +636,14 @@ function processDamageMessages() {
 					this._knockbackDestX = msg.cellX;
 					this._knockbackDestY = msg.cellY;
 					this._knockbackStartTick = now;
+				}
+			}
+
+			// Matches GameObject.cpp:2021-2023: trigger deferred death immediately when last queued hit lands
+			if (this.willBeDead && queue.length === 0) {
+				this.willBeDead = false;
+				if (typeof this.remove === 'function') {
+					this.remove(this.constructor.VT.DEAD);
 				}
 			}
 		} else {
@@ -716,6 +738,19 @@ function walkProcess() {
 				pos[0] += (this.damageDestX - pos[0]) * ratio;
 				pos[1] += (this.damageDestY - pos[1]) * ratio;
 				pos[2] = Altitude.getCellHeight(pos[0], pos[1]);
+			}
+		}
+		// Safeguard: if entity is hidden/culled/invisible, calcAnimation does not run;
+		// finish ST_DAMAGE once expected hurt duration elapses so actor is never stuck.
+		if (this.animation.play && (this.culled || this.hideEntity || (this.effectColor && !this.effectColor[3]))) {
+			const rawSpeed = typeof this.getActiveRenderSpeed === 'function' ? this.getActiveRenderSpeed() : 4.0;
+			const threshold =
+				typeof this.animation.motionFinishThreshold === 'number' && this.animation.motionFinishThreshold > 0
+					? this.animation.motionFinishThreshold
+					: 1.0;
+			const expectedHurtMs = 3 * rawSpeed * 24.0 * threshold;
+			if (now - this.animation.tick >= expectedHurtMs) {
+				this.animation.play = false;
 			}
 		}
 		if (!this.animation.play) {
@@ -1159,6 +1194,7 @@ export default function Init() {
 	this.preMoveDestX = -1;
 	this.preMoveDestY = -1;
 	this.damageQueue = [];
+	this.willBeDead = false;
 	this._knockbackDestX = null;
 	this._knockbackDestY = null;
 	this._knockbackStartTick = 0;

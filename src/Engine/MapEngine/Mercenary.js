@@ -19,6 +19,9 @@ import MercenaryInformations from 'UI/Components/MercenaryInformations/Mercenary
 import SkillListMH from 'UI/Components/SkillListMH/SkillListMH.js';
 import Mouse from 'Controls/MouseEventHandler.js';
 
+let _mercAmotion = 0;
+let _lastMercAttackTime = 0;
+
 /**
  * Initialize Mercenary information
  *
@@ -26,6 +29,10 @@ import Mouse from 'Controls/MouseEventHandler.js';
  */
 function onMercenaryInit(pkt) {
 	Session.mercId = pkt.AID;
+	_lastMercAttackTime = 0;
+	if (typeof pkt.aspd === 'number' && pkt.aspd >= 0) {
+		_mercAmotion = pkt.aspd;
+	}
 	const entity = EntityManager.get(pkt.AID);
 
 	if (entity) {
@@ -61,6 +68,9 @@ function onMercenaryInit(pkt) {
  * @param {object} pkt - PACKET.ZC.MER_PROPERTY
  */
 function onMercenaryProperty(pkt) {
+	if (typeof pkt.aspd === 'number' && pkt.aspd >= 0) {
+		_mercAmotion = pkt.aspd;
+	}
 	const entity = EntityManager.get(Session.mercId);
 
 	if (entity) {
@@ -150,6 +160,8 @@ MercenaryInformations.reqDeleteMercenary = function reqDeleteMercenary() {
 		Network.sendPacket(pkt);
 		MercenaryInformations.ui.hide();
 		SkillListMH.mercenary.ui.hide();
+		_mercAmotion = 0;
+		_lastMercAttackTime = 0;
 	});
 };
 
@@ -166,11 +178,17 @@ MercenaryInformations.reqMoveToOwner = function reqMoveToOwner(gid) {
  * Request mercenary to attack target
  */
 MercenaryInformations.reqAttack = function reqAttack(GID, targetGID) {
+	// Matches AiMercenaryAttack in MercenaryAI.cpp:339-348: throttle by mercenary amotion
+	const now = Date.now();
+	if (_mercAmotion > 0 && _lastMercAttackTime + _mercAmotion >= now) {
+		return;
+	}
 	const pkt = new PACKET.CZ.REQUEST_ACTNPC();
 	pkt.GID = GID;
 	pkt.targetGID = targetGID;
 	pkt.action = 0;
 	Network.sendPacket(pkt);
+	_lastMercAttackTime = now;
 };
 
 /**

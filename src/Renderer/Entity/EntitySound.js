@@ -66,6 +66,73 @@ class Sound {
 	}
 
 	/**
+	 * Play sounds for all frames traversed between the last rendered frame and curMotion,
+	 * including wrap-around on looping actions (matches CRenderObject::PlayFrameSounds in RenderObject.cpp:366-425).
+	 * Prevents high-ASPD or low-FPS frame skips from dropping attack/footstep sounds.
+	 *
+	 * @param {object} act ACT resource ({ sounds })
+	 * @param {object} action Action entry ({ animations })
+	 * @param {number} actionId Current entity action ID
+	 * @param {number} curMotion Current animation frame index
+	 */
+	playRange(act, action, actionId, curMotion) {
+		if (!act || !action || !action.animations || !action.animations.length) {
+			return;
+		}
+		if (this.entity.objecttype === this.entity.constructor.TYPE_PET) {
+			return;
+		}
+
+		const sounds = act.sounds;
+		const frames = action.animations;
+		const count = frames.length;
+
+		const emitFrameSound = frameIdx => {
+			const frame = frames[frameIdx];
+			if (!frame || frame.sound <= -1 || !sounds) {
+				return;
+			}
+			let fileName = sounds[frame.sound];
+			if (!fileName) {
+				return;
+			}
+			if (fileName === 'atk') {
+				if (!this.attackFile) {
+					return;
+				}
+				fileName = this.attackFile;
+			}
+			SoundManager.playPosition(fileName, this.entity.position);
+		};
+
+		let lastMotion = this._lastAnimationId;
+		if (this._lastActionId !== actionId) {
+			for (let m = 0; m <= curMotion && m < count; ++m) {
+				emitFrameSound(m);
+			}
+		} else if (lastMotion !== curMotion) {
+			if (lastMotion < curMotion) {
+				for (let m = lastMotion + 1; m <= curMotion && m < count; ++m) {
+					emitFrameSound(m);
+				}
+			} else {
+				if (lastMotion >= count) {
+					lastMotion = count - 1;
+				}
+				for (let m = lastMotion + 1; m < count; ++m) {
+					emitFrameSound(m);
+				}
+				for (let m = 0; m <= curMotion && m < count; ++m) {
+					emitFrameSound(m);
+				}
+			}
+		}
+
+		this._lastActionId = actionId;
+		this._lastAnimationId = curMotion;
+	}
+
+	/**
 	 * Reset action and animation
 	 */
 	free() {

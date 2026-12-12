@@ -189,6 +189,104 @@ export default {
 		this.ping.samples.length = 0;
 		this.ping.averagePing = 0;
 		this.ping.syncRequestTick = 0;
+		this.clearRequestTimers();
+	},
+
+	/**
+	 * Server-driven skill cooldown & global post-delay timers
+	 * (matches CSession::m_requestTimers and CSession::IsRequestReady in Session.cpp:2419-2427).
+	 * Global post-delay uses sentinel ID 0x241 (577), matching EFST_POSTDELAY in GameModePackets.cpp:6044-6049.
+	 */
+	GLOBAL_POSTDELAY_ID: 0x241,
+	SKILL_REQUEST_TOLERANCE_MS: 100,
+	requestTimers: [],
+
+	/**
+	 * Register or update a skill cooldown timer.
+	 *
+	 * @param {number} skillId
+	 * @param {number} delayMs
+	 * @param {number} [now=Date.now()]
+	 */
+	setSkillDelay(skillId, delayMs, now = Date.now()) {
+		const timers = this.requestTimers;
+		const id = Number(skillId);
+		if (!Number.isFinite(id)) {
+			return;
+		}
+		const duration = Number(delayMs) || 0;
+		if (duration <= 0) {
+			for (let i = timers.length - 1; i >= 0; --i) {
+				if (timers[i].id === id) {
+					timers.splice(i, 1);
+				}
+			}
+			return;
+		}
+		const end = now + duration;
+		for (let i = 0; i < timers.length; ++i) {
+			if (timers[i].id === id) {
+				// Matches desktop GameModePackets.cpp:6072 & ShortcutCooldowns.cpp:196-199:
+				// overwrite existing timer for the same ID so cooldown reductions apply immediately.
+				timers[i].end = end;
+				timers[i].duration = duration;
+				return;
+			}
+		}
+		timers.push({ id, end, duration });
+	},
+
+	/**
+	 * Register or update global skill after-cast post-delay (EFST_POSTDELAY -> ID 0x241).
+	 *
+	 * @param {number} delayMs
+	 * @param {number} [now=Date.now()]
+	 */
+	setGlobalSkillDelay(delayMs, now = Date.now()) {
+		this.setSkillDelay(this.GLOBAL_POSTDELAY_ID, delayMs, now);
+	},
+
+	/**
+	 * Clear global skill after-cast post-delay timer.
+	 */
+	clearGlobalSkillDelay() {
+		this.setSkillDelay(this.GLOBAL_POSTDELAY_ID, 0);
+	},
+
+	/**
+	 * Clear all active skill cooldown timers.
+	 */
+	clearRequestTimers() {
+		this.requestTimers.length = 0;
+	},
+
+	/**
+	 * Check whether a skill request is ready to send, matching desktop CSession::IsRequestReady
+	 * (Session.cpp:2419-2427) with the official 100ms early-send tolerance (end - 100 > now).
+	 *
+	 * @param {number} skillId
+	 * @param {number} [now=Date.now()]
+	 * @returns {boolean}
+	 */
+	isRequestReady(skillId, now = Date.now()) {
+		const timers = this.requestTimers;
+		const id = Number(skillId);
+		const globalId = this.GLOBAL_POSTDELAY_ID;
+		const tolerance = this.SKILL_REQUEST_TOLERANCE_MS;
+		let ready = true;
+
+		for (let i = timers.length - 1; i >= 0; --i) {
+			const record = timers[i];
+			if (record.end <= now) {
+				timers.splice(i, 1);
+				continue;
+			}
+			if ((record.id === id || record.id === globalId) && record.end - tolerance > now) {
+				ready = false;
+			}
+		}
+
+		return ready;
 	},
 
 	get serverTick() {

@@ -31,8 +31,14 @@
 
 import DB from 'DB/DBManager.js';
 import Altitude from 'Renderer/Map/Altitude.js';
+import Client from 'Core/Client.js';
 import Session from 'Engine/SessionStorage.js';
 import StatusState from 'DB/Status/StatusState.js';
+
+// Desktop client timing constants (RenderObject.cpp:168, Player.cpp:94,595-608)
+const ACT_TICK_MS = 24.0;
+const AVG_ATTACK_SPEED = 432.0;
+const MAX_ATTACK_SPEED = 432;
 
 /**
  * Action frames
@@ -72,6 +78,136 @@ function Animation() {
 	this.next = false;
 	this.delay = 0;
 	this.save = false;
+	this.speed = false;
+	this.length = false;
+	this.speedScale = 1.0;
+	this.motionSpeedScale = 1.0;
+	this.overrideSpeed = null;
+	this.motionFinishThreshold = 1.0;
+}
+
+/**
+ * Set pending motion speed scale factor from attackMT
+ * (matches CPc::SetModifyFactorOfmotionSpeed in Player.cpp:595-608 and
+ * CGameActor::SetModifyFactorOfmotionSpeed in RenderObject.cpp:2700-2707).
+ * Consumed and reset to 1.0 on the next setAction() call.
+ *
+ * @param {number} value attackMT in ms
+ */
+function setModifyFactorOfMotionSpeed(value) {
+	if (typeof value !== 'number' || !isFinite(value) || value <= 0) {
+		this.animation.motionSpeedScale = 1.0;
+		return;
+	}
+
+	let speed = value;
+	const isPC = this.objecttype === this.constructor.TYPE_PC || this.objecttype === this.constructor.TYPE_DISGUISED;
+	const isBow = isPC && DB.isBow(DB.getWeaponType(this.weapon, true));
+
+	if (!isBow && speed > MAX_ATTACK_SPEED) {
+		speed = MAX_ATTACK_SPEED;
+	}
+
+	this.animation.motionSpeedScale = speed / AVG_ATTACK_SPEED;
+}
+
+/**
+ * Override active animation speed in raw ACT 24ms-tick units
+ * (matches CRenderObject::SetAnimationSpeed in RenderObject.cpp:658-665).
+ *
+ * @param {number} rawSpeed
+ */
+function setAnimationSpeed(rawSpeed) {
+	if (typeof rawSpeed === 'number' && isFinite(rawSpeed) && rawSpeed > 0) {
+		this.animation.overrideSpeed = rawSpeed;
+	}
+}
+
+/**
+ * Resolve raw ACT speed (in 24ms ticks, clamped >= 1.0) for an action entry.
+ *
+ * @param {object|null} actAction
+ * @returns {number}
+ */
+function getRawActionSpeed(actAction) {
+	if (actAction && typeof actAction.speed === 'number' && actAction.speed > 0) {
+		return Math.max(actAction.speed, 1.0);
+	}
+	if (actAction && typeof actAction.delay === 'number' && actAction.delay > 0) {
+		return Math.max(actAction.delay / ACT_TICK_MS, 1.0);
+	}
+	return 4.0;
+}
+
+/**
+ * Resolve the entity's current body ACT action entry (if cached in Client/MemoryManager).
+ *
+ * @param {number} [actionOverride]
+ * @returns {{ act: object, action: object }|null}
+ */
+function getCachedBodyAction(actionOverride) {
+	const files = this.files && this.files.body;
+	if (!files || !files.act) {
+		return null;
+	}
+	const act = Client.loadFile(files.act);
+	if (!act || !act.actions || !act.actions.length) {
+		return null;
+	}
+	const safeAction =
+		typeof actionOverride === 'number' && actionOverride >= 0
+			? actionOverride
+			: this.action < 0
+				? this.ACTION.IDLE
+				: this.action;
+	const actionIdx = (safeAction * 8) % act.actions.length;
+	const action = act.actions[actionIdx];
+	if (!action || !action.animations || !action.animations.length) {
+		return null;
+	}
+	return { act, action };
+}
+
+/**
+ * Compute active render.speed in raw ACT 24ms-tick units
+ * (matches CRenderObject::SetAction in RenderObject.cpp:499-535).
+ *
+ * @param {number} [actionOverride]
+ * @returns {number}
+ */
+function getActiveRenderSpeed(actionOverride) {
+	const anim = this.animation;
+	if (anim && typeof anim.overrideSpeed === 'number' && anim.overrideSpeed > 0) {
+		return anim.overrideSpeed;
+	}
+	const cached = getCachedBodyAction.call(this, actionOverride);
+	const baseSpeed = cached ? getRawActionSpeed(cached.action) : 4.0;
+	const scale = anim && typeof anim.speedScale === 'number' && anim.speedScale > 0 ? anim.speedScale : 1.0;
+	return baseSpeed * scale;
+}
+
+/**
+ * Scan the entity's current attack action for the "atk" sound frame
+ * (matches CGameActor::GetAttackMotion in RenderObject.cpp:2297-2314).
+ *
+ * @param {number} [actionOverride]
+ * @returns {number}
+ */
+function getAttackMotionFrame(actionOverride) {
+	const cached = getCachedBodyAction.call(this, actionOverride);
+	if (!cached) {
+		return -1;
+	}
+	const { act, action } = cached;
+	const count = Math.max(action.animations.length, 1);
+	const sounds = act.sounds || [];
+	for (let frame = 0; frame < count; ++frame) {
+		const soundIdx = action.animations[frame].sound;
+		if (soundIdx !== -1 && sounds[soundIdx] === 'atk') {
+			return frame;
+		}
+	}
+	return count - (count !== 1 ? 2 : 1);
 }
 
 /**
@@ -146,7 +282,10 @@ function setAction(option) {
 	// Know attack frame based on weapon type
 	if (option.action === this.ACTION.ATTACK) {
 		if (this.objecttype === this.constructor.TYPE_PC) {
-			const attack = DB.getWeaponAction(this.weapon, this._job, this._sex);
+			let attack = DB.getWeaponAction(this.weapon, this._job, this._sex);
+			if (attack === 0 && this.weapon > 0 && DB.isSecondaryAttackMode(this._job, this._sex, this.weapon)) {
+				attack = 2;
+			}
 			option.action = [this.ACTION.ATTACK1, this.ACTION.ATTACK2, this.ACTION.ATTACK3][attack];
 
 			if (!option.length) {
@@ -191,6 +330,21 @@ function setAction(option) {
 	anim.length = option.length || false;
 	anim.repeat = option.repeat || false;
 	anim.play = typeof option.play !== 'undefined' ? option.play : true;
+
+	// Consume pending motionSpeedScale and reset (matches CRenderObject::SetAction in RenderObject.cpp:517-531)
+	anim.speedScale =
+		typeof option.speedScale === 'number' && option.speedScale > 0
+			? option.speedScale
+			: typeof anim.motionSpeedScale === 'number' && anim.motionSpeedScale > 0
+				? anim.motionSpeedScale
+				: 1.0;
+	anim.motionSpeedScale = 1.0;
+	anim.overrideSpeed =
+		typeof option.overrideSpeed === 'number' && option.overrideSpeed > 0 ? option.overrideSpeed : null;
+	anim.motionFinishThreshold =
+		typeof option.motionFinishThreshold === 'number' && option.motionFinishThreshold > 0
+			? option.motionFinishThreshold
+			: 1.0;
 	if (
 		this.isFastMoving &&
 		option.play === true &&
@@ -276,18 +430,34 @@ function setState(state, resetPosition = true, option = null) {
 			}
 			break;
 
-		case this.ACTION.IDLE:
+		case this.ACTION.IDLE: {
 			if (typeof this.registerPos === 'function') {
 				this.registerPos();
 			}
+			// Matches CPc::SetState(ST_STAND) in Player.cpp:4524-4558:
+			// Exiting ST_ATTACK / ST_DAMAGE / ST_BEGIN_SKILL (or active healthState) enters ATTACKWAIT (READYFIGHT).
+			const isPC =
+				this.objecttype === this.constructor.TYPE_PC || this.objecttype === this.constructor.TYPE_DISGUISED;
+			const wasCombatPose =
+				prevAction === this.ACTION.ATTACK ||
+				prevAction === this.ACTION.ATTACK1 ||
+				prevAction === this.ACTION.ATTACK2 ||
+				prevAction === this.ACTION.ATTACK3 ||
+				prevAction === this.ACTION.HURT ||
+				(prevAction === this.ACTION.SKILL && !this.animation.play);
+			const standAction =
+				isPC && this.ACTION.READYFIGHT !== -1 && (wasCombatPose || this._healthState !== 0)
+					? this.ACTION.READYFIGHT
+					: this.ACTION.IDLE;
 			this.setAction({
-				action: this.ACTION.IDLE,
+				action: standAction,
 				frame: 0,
 				repeat: true,
 				play: true,
 				...(option || {})
 			});
 			break;
+		}
 
 		case this.ACTION.HURT:
 			if (typeof this.registerPos === 'function') {
@@ -359,6 +529,10 @@ export default function Init() {
 	this.animation = new Animation();
 	this.setAction = setAction;
 	this.setState = setState;
+	this.setModifyFactorOfMotionSpeed = setModifyFactorOfMotionSpeed;
+	this.setAnimationSpeed = setAnimationSpeed;
+	this.getActiveRenderSpeed = getActiveRenderSpeed;
+	this.getAttackMotionFrame = getAttackMotionFrame;
 	this.isSpecialState = function (act) {
 		return isSpecialState(this, typeof act === 'number' ? act : this.action);
 	};

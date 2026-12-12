@@ -36,21 +36,18 @@ import EntityComposer from './EntityComposer.js';
 /**
  * Load dependencies
  */
-// Official client uses: floor(dist * 0.37 * 4 / motionSpeed) % motionCount
-// where dist is in the client's internal move units (not map-cell units).
-// In roBrowser, `entity.walk.dist` is accumulated in *map cells*.
-// We scale cells -> client-like units so the stride cadence matches.
-//
-// roBrowser stores .act delays in milliseconds (loader multiplies by 25ms ticks),
-// while the official formula uses delays in 25ms ticks. Converting gives:
-// frame = floor(distCells * stepSize * 0.37 * 4 * 25 / actDelayMs)
-// stepSize ≈ 4.6 maps cell-units to the official internal move units.
-const WALK_STEP_SIZE = 4.6;
-const WALK_DIST_TO_MOTION = WALK_STEP_SIZE * 0.37 * 4 * 25; // ≈ 170.2
+// Official client CGameActor::ProcessMotionWithDist (GameActor.cpp:742):
+// curMotion = int(dist * 0.37f * 4.0f / render.speed) % frames
+// where dist is in world units (TerrainResource.cpp:14 -> cellSize = 5)
+// and render.speed is the raw ACT speed in 24ms ticks (clamped >= 1.0).
+const WALK_CELL_SIZE = 5.0;
+const WALK_DIST_TO_MOTION = WALK_CELL_SIZE * 0.37 * 4.0; // = 7.4
 // Desktop MET_CART uses 0.23f stride factor (MsgEffect.cpp:1519)
-const CART_DIST_TO_MOTION = WALK_STEP_SIZE * 0.23 * 4 * 25; // ≈ 105.8
-// Desktop CMsgEffect runs on 16ms ticks (InitTimer(60) -> 1000/60 = 16ms) while Action.js scales ACT speed by 25ms
-const MSGEFFECT_DELAY_SCALE = 16 / 25;
+const CART_DIST_TO_MOTION = WALK_CELL_SIZE * 0.23 * 4.0; // = 4.6
+// Desktop CRenderObject::ProcessMotion runs on 24ms ACT ticks (RenderObject.cpp:168)
+const ACT_TICK_MS = 24.0;
+// Desktop CMsgEffect runs on 16ms ticks (InitTimer(60) -> 1000/60 = 16ms)
+const MSGEFFECT_TICK_MS = 16.0;
 
 // ---------------------------------------------------------------------------
 // Trail snapshot buffer pool
@@ -397,6 +394,26 @@ const renderEntity = (function renderEntityClosure() {
 		this.attachments.renderBefore(Date.now());
 		SpriteRenderer.zIndex = 1;
 
+		// Defer one-shot completion/transitions until all layers of this entity finish drawing
+		// so head/hats/weapon/shield stay in sync with body on the completion frame.
+		this._deferNextAction = true;
+		this._pendingFinish = null;
+		this._bodyActionRawSpeed = null;
+
+		if (self.objecttype === Entity.TYPE_PC || self.objecttype === Entity.TYPE_MERC) {
+			const bodyFiles = self.files && self.files.body;
+			const bodyAct = bodyFiles && bodyFiles.act ? Client.loadFile(bodyFiles.act) : null;
+			if (bodyAct && bodyAct.actions && bodyAct.actions.length) {
+				const safeDir = Number.isFinite(self.direction) ? self.direction : 0;
+				const bodyActionIdx =
+					(action * 8 + ((((Camera.direction + safeDir) % 8) + 8) % 8)) % bodyAct.actions.length;
+				const bodyActionEntry = bodyAct.actions[bodyActionIdx];
+				if (bodyActionEntry) {
+					this._bodyActionRawSpeed = getRawActionSpeed(bodyActionEntry);
+				}
+			}
+		}
+
 		// ------------------------------------------------------------------
 		// ENTITY RENDER PIPELINE
 		//
@@ -517,6 +534,17 @@ const renderEntity = (function renderEntityClosure() {
 				break;
 		}
 		SpriteRenderer.zIndex = 1;
+		this._bodyActionRawSpeed = null;
+		this._deferNextAction = false;
+		if (this._pendingFinish) {
+			const pending = this._pendingFinish;
+			this._pendingFinish = null;
+			this.animation.frame = pending.frame;
+			this.animation.play = false;
+			if (pending.next) {
+				this.setAction(pending.next);
+			}
+		}
 	};
 })();
 
@@ -812,13 +840,13 @@ const renderElement = (function renderElementClosure() {
 		}
 
 		// Find animation
-		const baseDelay = act.actions[0] ? act.actions[0].delay : 0;
+		const baseSpeed = act.actions[0] ? getRawActionSpeed(act.actions[0]) : 0;
 		const animation_id = calcAnimation(
 			entity,
 			action,
 			type,
 			Math.max(0, Date.now() - entity.animation.tick),
-			baseDelay
+			baseSpeed
 		);
 		const animation = action.animations[animation_id];
 		if (!animation) {
@@ -826,8 +854,10 @@ const renderElement = (function renderElementClosure() {
 		}
 		const layers = animation.layers;
 
-		// Play sound
-		if (animation.sound > -1) {
+		// Play sound (sweep skipped frames on body to match CRenderObject::PlayFrameSounds)
+		if (type === 'body' && typeof entity.sound.playRange === 'function') {
+			entity.sound.playRange(act, action, entity.action, animation_id);
+		} else if (animation.sound > -1) {
 			entity.sound.play(act.sounds[animation.sound], entity.action, animation_id);
 		}
 
@@ -902,49 +932,52 @@ const renderElement = (function renderElementClosure() {
 })();
 
 /**
- * Get animation delay
+ * Resolve raw ACT speed in 24ms ticks (clamped >= 1.0, fallback 4.0)
+ * matching CActRes::Speed (ActionResource.cpp:292-298) & CRenderObject::SetAction (RenderObject.cpp:500-516).
+ *
+ * @param {object} act
+ * @returns {number}
+ */
+function getRawActionSpeed(act) {
+	if (act && typeof act.speed === 'number' && act.speed > 0) {
+		return Math.max(act.speed, 1.0);
+	}
+	if (act && typeof act.delay === 'number' && act.delay > 0) {
+		return Math.max(act.delay / ACT_TICK_MS, 1.0);
+	}
+	return 4.0;
+}
+
+/**
+ * Get animation frame delay in milliseconds
  * TODO: search how works the delay on walk and aspd.
  *
  * @param {string} type
- * @param {string} entity
+ * @param {object} entity
  * @param {object} act
- * @returns {number} delay
+ * @param {number} [baseSpeed]
+ * @returns {number} delay in ms
  */
-function getAnimationDelay(type, entity, act, baseDelay) {
+function getAnimationDelay(type, entity, act, baseSpeed) {
 	// Desktop MET_WARG / MET_BABY_WARG (MsgEffect.cpp:295, 1818):
 	// Uses actRes->Speed(0) directly on 16ms CMsgEffect ticks for all actions (IDLE, WALK, ATTACK, HURT, DIE).
 	if (entity.objecttype === entity.constructor.TYPE_WUG) {
-		const rawDelay = baseDelay || (act && act.delay) || 100;
-		return Math.max(rawDelay * MSGEFFECT_DELAY_SCALE, 16);
+		const rawSpeed = baseSpeed || getRawActionSpeed(act);
+		return Math.max(rawSpeed * MSGEFFECT_TICK_MS, MSGEFFECT_TICK_MS);
 	}
 
-	if (
-		type === 'body' &&
-		entity.action === entity.ACTION.WALK &&
-		entity.objecttype !== entity.constructor.TYPE_FALCON
-	) {
-		return (act.delay / 150) * entity.walk.speed;
+	const anim = entity.animation;
+	if (anim && typeof anim.overrideSpeed === 'number' && anim.overrideSpeed > 0) {
+		return anim.overrideSpeed * ACT_TICK_MS;
 	}
 
-	// Delay on attack (fallback when animation.speed is not explicitly set)
-	// Uses the ACT file delay directly (matching official C++ client m_motionSpeed = actRes->GetDelay(action)).
-	// Player normal attacks already provide animation.speed = pkt.attackMT / m_attackMotion in onEntityAttack.
-	if (
-		entity.action === entity.ACTION.ATTACK ||
-		entity.action === entity.ACTION.ATTACK1 ||
-		entity.action === entity.ACTION.ATTACK2 ||
-		entity.action === entity.ACTION.ATTACK3
-	) {
-		if (act && act.delay && act.delay > 0) {
-			return act.delay;
-		}
-		if (entity.attack_speed && act && act.animations && act.animations.length > 0) {
-			return Math.max(entity.attack_speed / act.animations.length, 100);
-		}
-		return 150;
-	}
+	const rawSpeed =
+		typeof entity._bodyActionRawSpeed === 'number' && entity._bodyActionRawSpeed > 0
+			? entity._bodyActionRawSpeed
+			: getRawActionSpeed(act);
+	const scale = anim && typeof anim.speedScale === 'number' && anim.speedScale > 0 ? anim.speedScale : 1.0;
 
-	return (act && act.delay) || 150;
+	return rawSpeed * scale * ACT_TICK_MS;
 }
 
 /**
@@ -1014,9 +1047,8 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 	}
 
 	// Distance-driven walk animation to keep motion synced to ground distance.
-	// Adapted from official client: floor(dist * stepSize * 0.37 * 4 / (delay/24)) % motionCount
-	// In roBrowser, `entity.walk.dist` is in map cells and WALK_DIST_TO_MOTION encodes
-	// stepSize * 0.37 * 4 * 25, so we divide by act.delay (ms).
+	// Matches official client CGameActor::ProcessMotionWithDist (GameActor.cpp:742):
+	// floor(dist * cellSize(5.0) * 0.37 * 4.0 / render.speed) % motionCount
 	// Desktop MET_BIRD (TYPE_FALCON) and MET_WARG (TYPE_WUG) animate by tick/speed instead of distance;
 	// MET_CART (TYPE_CART) uses 0.23 stride factor (MsgEffect.cpp:1519).
 	if (
@@ -1031,9 +1063,12 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 		}
 		motionCount = Math.max(motionCount, 1);
 
-		// motionSpeed is the per-action delay from the .act file.
+		// Raw ACT speed (clamped >= 1.0) in 24ms ticks (prefer body speed for PC/Merc layers).
 		// Cache a shared walk phase per render tick so all parts stay in step.
-		const motionSpeed = Math.max(act.delay || 1, 1);
+		const motionSpeed =
+			typeof entity._bodyActionRawSpeed === 'number' && entity._bodyActionRawSpeed > 0
+				? entity._bodyActionRawSpeed
+				: getRawActionSpeed(act);
 		const distFactor =
 			entity.objecttype === entity.constructor.TYPE_CART ? CART_DIST_TO_MOTION : WALK_DIST_TO_MOTION;
 		let phase;
@@ -1074,24 +1109,43 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 		return anim;
 	}
 
-	// No repeat
+	// No repeat (MT_ONETIME — matches CRenderObject::ProcessMotion in RenderObject.cpp:331-361)
 	const safeCount = Math.max(animCount, 1);
 	const safeTick = Math.max(0, tick);
-	const step = Math.floor(safeTick / delay);
-	anim = Math.min(step, safeCount - 1);
+	const progress = safeTick / delay;
+	const step = Math.floor(progress);
+	const normProgress = progress / safeCount;
+	const finishThreshold =
+		typeof animation.motionFinishThreshold === 'number' && animation.motionFinishThreshold > 0
+			? animation.motionFinishThreshold
+			: 1.0;
 
-	anim %= safeCount;
+	let frameOffset = step % safeCount;
+	if (normProgress >= 1.0) {
+		frameOffset = safeCount - 1;
+	}
+
+	anim = frameOffset;
 	anim += safeCount * headDir; // get rid of doridori
 	anim += animation.frame; // previous frame
 	anim %= animSize; // avoid overflow
 
 	const lastFrame = animation.frame + safeCount - 1;
 
-	if (type === 'body' && step >= safeCount - 1) {
-		animation.frame = anim = Math.min(lastFrame, animSize - 1);
-		animation.play = false;
-		if (animation.next) {
-			entity.setAction(animation.next);
+	if (type === 'body' && normProgress >= finishThreshold) {
+		const finalFrame = Math.min(lastFrame, animSize - 1);
+		anim = finalFrame;
+		if (entity._deferNextAction) {
+			entity._pendingFinish = {
+				frame: finalFrame,
+				next: animation.next || null
+			};
+		} else {
+			animation.frame = finalFrame;
+			animation.play = false;
+			if (animation.next) {
+				entity.setAction(animation.next);
+			}
 		}
 	}
 
@@ -1212,3 +1266,5 @@ export default function Init() {
 	this.renderLayer = renderLayer;
 	this.renderEntity = renderEntity;
 }
+
+export { calcAnimation, getAnimationDelay, getRawActionSpeed };

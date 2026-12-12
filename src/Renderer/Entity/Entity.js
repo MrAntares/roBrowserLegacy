@@ -490,6 +490,7 @@ class Entity {
 		if (this.damageQueue) {
 			this.damageQueue.length = 0;
 		}
+		this.willBeDead = false;
 		this.damageDestX = null;
 		this.damageDestY = null;
 		this._knockbackDestX = null;
@@ -829,7 +830,6 @@ Entity.prototype.hasCart = false;
 Entity.prototype.CartNum = 0;
 Entity.prototype.lastSKID = 0;
 Entity.prototype.lastSkLvl = 0;
-Entity.prototype.amotionTick = 0;
 Entity.prototype.targetGID = 0;
 Entity.prototype.isOverWeight = false;
 Entity.prototype.falcon = null;
