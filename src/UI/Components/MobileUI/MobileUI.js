@@ -12,6 +12,7 @@ import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import Preferences from 'Core/Preferences.js';
 import Session from 'Engine/SessionStorage.js';
+import MovementController from 'Engine/MapEngine/MovementController.js';
 import Renderer from 'Renderer/Renderer.js';
 import PACKETVER from 'Network/PacketVerManager.js';
 import PACKET from 'Network/PacketStructure.js';
@@ -945,19 +946,22 @@ function attackTargeted() {
 		pkt.targetGID = entityFocus.GID;
 
 		if (count < 2) {
+			MovementController.clearPlayerMoveAction();
 			Network.sendPacket(pkt);
 			return true;
 		}
 
-		Session.moveAction = pkt;
+		const destX = out[(count - 1) * 2 + 0];
+		const destY = out[(count - 1) * 2 + 1];
+		MovementController.setMoveAction(pkt, destX, destY);
 
 		if (PACKETVER.value >= 20180307) {
 			pkt = new PACKET.CZ.REQUEST_MOVE2();
 		} else {
 			pkt = new PACKET.CZ.REQUEST_MOVE();
 		}
-		pkt.dest[0] = out[(count - 1) * 2 + 0];
-		pkt.dest[1] = out[(count - 1) * 2 + 1];
+		pkt.dest[0] = destX;
+		pkt.dest[1] = destY;
 		Network.sendPacket(pkt);
 	}
 }
@@ -1026,21 +1030,23 @@ function onAutoFollow() {
 		const player = Session.Entity;
 		const target = Session.autoFollowTarget;
 
-		const dx = Math.abs(player.position[0] - target.position[0]);
-		const dy = Math.abs(player.position[1] - target.position[1]);
+		if (player && target && !MovementController.hasPendingMoveAction(player)) {
+			const dx = Math.abs(player.position[0] - target.position[0]);
+			const dy = Math.abs(player.position[1] - target.position[1]);
 
-		if (dx > 1 || dy > 1) {
-			const dest = [0, 0];
+			if (dx > 1 || dy > 1) {
+				const dest = [0, 0];
 
-			if (checkFreeCell(Math.round(target.position[0]), Math.round(target.position[1]), 1, dest)) {
-				let pkt;
-				if (PACKETVER.value >= 20180307) {
-					pkt = new PACKET.CZ.REQUEST_MOVE2();
-				} else {
-					pkt = new PACKET.CZ.REQUEST_MOVE();
+				if (checkFreeCell(Math.round(target.position[0]), Math.round(target.position[1]), 1, dest)) {
+					let pkt;
+					if (PACKETVER.value >= 20180307) {
+						pkt = new PACKET.CZ.REQUEST_MOVE2();
+					} else {
+						pkt = new PACKET.CZ.REQUEST_MOVE();
+					}
+					pkt.dest = dest;
+					Network.sendPacket(pkt);
 				}
-				pkt.dest = dest;
-				Network.sendPacket(pkt);
 			}
 		}
 
@@ -1242,6 +1248,7 @@ function moveCharacter(x, y, tileSize) {
 			movePacket.dest[0] = dest[0];
 			movePacket.dest[1] = dest[1];
 
+			MovementController.clearPlayerMoveAction();
 			Network.sendPacket(movePacket);
 		}
 	}

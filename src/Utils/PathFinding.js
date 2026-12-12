@@ -253,6 +253,16 @@ function searchLong(x0, y0, x1, y1, range, out) {
 			break;
 		}
 
+		// Prevent diagonal corner-cutting across blocked or cliff side cells (matches CPathFinder::CanMove)
+		if (!result.success && dx !== 0 && dy !== 0) {
+			const side1 = GAT.cells[x - dx + y * GAT.width];
+			const side2 = GAT.cells[x + (y - dy) * GAT.width];
+			if (!(side1 & GAT.type.WALKABLE) || !(side2 & GAT.type.WALKABLE)) {
+				result.success = false;
+				break;
+			}
+		}
+
 		if (!result.success) {
 			// Only save path when not found a valid target cell already
 			out[i * 2 + 0] = x;
@@ -518,10 +528,36 @@ function searchLongIgnoreCellType(x0, y0, x1, y1, range, out) {
 	return result;
 }
 
+const _canFindPathScratch = new Int16Array((MAX_WALKPATH + 1) * 2);
+
+/**
+ * Check whether a walkable path exists between two cells (matches CGameMode::CanFindPath).
+ *
+ * @param {number} x0
+ * @param {number} y0
+ * @param {number} x1
+ * @param {number} y1
+ * @returns {boolean}
+ */
+function canFindPath(x0, y0, x1, y1) {
+	const sx = x0 | 0;
+	const sy = y0 | 0;
+	const dx = x1 | 0;
+	const dy = y1 | 0;
+	if (sx === dx && sy === dy) {
+		return false;
+	}
+	if (!GAT.cells || dx < 0 || dy < 0 || dx >= GAT.width || dy >= GAT.height) {
+		return false;
+	}
+	return search(sx, sy, dx, dy, 0, _canFindPathScratch) > 0;
+}
+
 // Exports
 export default {
 	search: search,
 	searchLong: searchLong,
+	canFindPath: canFindPath,
 	setGat: setGat,
 	updateGat: updateGat,
 	searchLongIgnoreCellType: searchLongIgnoreCellType,

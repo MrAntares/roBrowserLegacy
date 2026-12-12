@@ -73,14 +73,131 @@ export default {
 	autoFollow: false,
 	autoFollowTarget: null,
 
+	noMove: false,
+	noMoveStartTick: 0,
+
 	ping: {
 		pingTime: 0,
 		pongTime: 0,
 		returned: false,
-		value: 0
+		value: 0,
+		syncRequestTick: 0,
+		samples: [],
+		averagePing: 0
 	},
 
-	serverTick: 0,
+	_serverTick: 0,
+	serverTimeOffset: 0,
+	serverTimeAdjustCount: 0,
+	serverTimeSyncCount: 0,
+	serverTimeInitialized: false,
+
+	/**
+	 * Synchronized server time in ms with the official 72ms interpolation buffer
+	 * (matches CSession::GetServerTime in ClientTiming.cpp).
+	 *
+	 * @param {number} [now=Date.now()]
+	 * @returns {number}
+	 */
+	getServerTime(now = Date.now()) {
+		if (!this.serverTimeInitialized) {
+			return this._serverTick || now;
+		}
+		return (now - this.serverTimeOffset - 72) >>> 0;
+	},
+
+	/**
+	 * Initialize server clock offset from an authoritative server timestamp
+	 * (matches CSession::SetServerTime in ClientTiming.cpp).
+	 *
+	 * @param {number} serverTime
+	 * @param {number} [now=Date.now()]
+	 * @returns {number}
+	 */
+	setServerTime(serverTime, now = Date.now()) {
+		const offset = (now - serverTime) | 0;
+		this.serverTimeOffset = offset;
+		this.serverTimeAdjustCount = 0;
+		this.serverTimeInitialized = true;
+		this._serverTick = (now - offset - 72) >>> 0;
+		return offset;
+	},
+
+	/**
+	 * Smoothly synchronize local clock offset against an inbound server timestamp
+	 * (matches CSession::SyncServerTime in ClientTiming.cpp).
+	 *
+	 * @param {number} serverTime
+	 * @param {number} [now=Date.now()]
+	 * @returns {number}
+	 */
+	syncServerTime(serverTime, now = Date.now()) {
+		if (!this.serverTimeInitialized) {
+			return this.setServerTime(serverTime, now);
+		}
+		const current = (now - this.serverTimeOffset - 72) >>> 0;
+		const forwardDiff = (current + 72 - serverTime) | 0;
+		if (forwardDiff < 0) {
+			this.serverTimeOffset = (now - serverTime) | 0;
+			this.serverTimeAdjustCount = 0;
+			return this.serverTimeOffset;
+		}
+
+		const lagDiff = (current + 72 - (serverTime + 144)) | 0;
+		if (lagDiff > 0) {
+			if (++this.serverTimeAdjustCount < 4) {
+				return (serverTime + 144) >>> 0;
+			}
+			this.serverTimeOffset = (now + 72 - current) | 0;
+			this.serverTimeAdjustCount = 0;
+			return this.serverTimeOffset;
+		}
+
+		this.serverTimeAdjustCount = 0;
+		return (serverTime + 144) >>> 0;
+	},
+
+	/**
+	 * Record a ping RTT sample (rolling 3-sample average, matches CSession::AddPingSample).
+	 *
+	 * @param {number} sample
+	 * @returns {number}
+	 */
+	addPingSample(sample) {
+		const samples = this.ping.samples;
+		samples.push(Math.max(0, sample | 0));
+		while (samples.length > 3) {
+			samples.shift();
+		}
+		let sum = 0;
+		for (let i = 0; i < samples.length; ++i) {
+			sum += samples[i];
+		}
+		this.ping.averagePing = samples.length ? Math.floor(sum / samples.length) : 0;
+		return this.ping.averagePing;
+	},
+
+	/**
+	 * Reset clock synchronization state (e.g. on map-server reconnect).
+	 */
+	resetServerTime() {
+		this._serverTick = 0;
+		this.serverTimeOffset = 0;
+		this.serverTimeAdjustCount = 0;
+		this.serverTimeSyncCount = 0;
+		this.serverTimeInitialized = false;
+		this.ping.samples.length = 0;
+		this.ping.averagePing = 0;
+		this.ping.syncRequestTick = 0;
+	},
+
+	get serverTick() {
+		return this.getServerTime();
+	},
+
+	set serverTick(value) {
+		this._serverTick = value;
+	},
 
 	mapState: {
 		property: 0,
