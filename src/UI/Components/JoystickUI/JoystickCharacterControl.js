@@ -88,7 +88,7 @@ function attack() {
 	pkt.targetGID = entityFocus.GID;
 
 	if (count < Player.attack_range + 1) {
-		MovementController.clearMoveAction();
+		MovementController.clearPlayerMoveAction();
 		Network.sendPacket(pkt);
 		return true;
 	}

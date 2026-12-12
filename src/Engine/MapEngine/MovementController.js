@@ -17,6 +17,7 @@ import PACKETVER from 'Network/PacketVerManager.js';
 import Altitude from 'Renderer/Map/Altitude.js';
 import EntityManager from 'Renderer/EntityManager.js';
 import PathFinding from 'Utils/PathFinding.js';
+import SkillId from 'DB/Skills/SkillConst.js';
 import { worldToSubcell } from 'Renderer/Entity/EntityWalk.js';
 
 // Official desktop 9-cell search neighborhood order (ClientMessenger.cpp:4055)
@@ -278,6 +279,22 @@ export function setMoveAction(actionPkt, x = -1, y = -1, now = Date.now()) {
 }
 
 /**
+ * Check whether an action packet belongs to a companion (homunculus or mercenary) skill.
+ *
+ * @param {object|null} [action=Session.moveAction]
+ * @returns {boolean}
+ */
+export function isCompanionMoveAction(action = Session.moveAction) {
+	if (!action || typeof action.SKID !== 'number') {
+		return false;
+	}
+	return (
+		(action.SKID >= SkillId.HOMUN_BEGIN && action.SKID <= SkillId.HOMUN_LAST) ||
+		(action.SKID >= SkillId.MERCENARY_BEGIN && action.SKID <= SkillId.MERCENARY_LAST)
+	);
+}
+
+/**
  * Clear any queued post-walk action and its associated destination.
  */
 export function clearMoveAction() {
@@ -287,6 +304,16 @@ export function clearMoveAction() {
 	_moveActionDestY = -1;
 	_moveActionTick = 0;
 	_moveActionArrivedTick = 0;
+}
+
+/**
+ * Clear a queued post-walk action only when it belongs to the player, preserving
+ * any queued homunculus or mercenary skill cast in `Session.moveAction`.
+ */
+export function clearPlayerMoveAction() {
+	if (!isCompanionMoveAction(Session.moveAction)) {
+		clearMoveAction();
+	}
 }
 
 /**
@@ -391,7 +418,7 @@ export function isMoveActionReady(player) {
  * @returns {boolean}
  */
 export function hasPendingMoveAction(player, now = Date.now()) {
-	if (!Session.moveAction) {
+	if (!Session.moveAction || isCompanionMoveAction(Session.moveAction)) {
 		return false;
 	}
 	if (!player || player.action === player.ACTION.DIE) {
@@ -460,7 +487,7 @@ export function requestMove(x, y, now = Date.now()) {
 	}
 
 	// AM_CANCELATTACK
-	clearMoveAction();
+	clearPlayerMoveAction();
 
 	// If in a special state (attacking, picking up, sitting, special skill), queue walk until state ends
 	if (typeof player.isSpecialState === 'function' && player.isSpecialState()) {
@@ -491,7 +518,9 @@ export default {
 	requestMovePrimitive,
 	requestMoveWithAction,
 	setMoveAction,
+	isCompanionMoveAction,
 	clearMoveAction,
+	clearPlayerMoveAction,
 	resetMoveState,
 	isMoveActionReady,
 	hasPendingMoveAction,

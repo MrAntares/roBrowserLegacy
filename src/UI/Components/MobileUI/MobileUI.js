@@ -946,7 +946,7 @@ function attackTargeted() {
 		pkt.targetGID = entityFocus.GID;
 
 		if (count < 2) {
-			MovementController.clearMoveAction();
+			MovementController.clearPlayerMoveAction();
 			Network.sendPacket(pkt);
 			return true;
 		}
@@ -1248,7 +1248,7 @@ function moveCharacter(x, y, tileSize) {
 			movePacket.dest[0] = dest[0];
 			movePacket.dest[1] = dest[1];
 
-			MovementController.clearMoveAction();
+			MovementController.clearPlayerMoveAction();
 			Network.sendPacket(movePacket);
 		}
 	}

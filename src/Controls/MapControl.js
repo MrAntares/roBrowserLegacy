@@ -158,8 +158,8 @@ function onMouseDown(event) {
 					}
 				}
 
-				// Ground click: clear any previously queued approach action and start walking
-				MovementController.clearMoveAction();
+				// Ground click: clear any previously queued player approach action and start walking
+				MovementController.clearPlayerMoveAction();
 				if (this.onRequestWalk) {
 					this.onRequestWalk();
 				}

@@ -706,7 +706,7 @@ Guild.onIncreaseSkill =
  */
 function clearPendingMoveActionForCaster(isHomun, isMerc) {
 	if (!isHomun && !isMerc) {
-		MovementController.clearMoveAction();
+		MovementController.clearPlayerMoveAction();
 		return;
 	}
 	const pending = Session.moveAction;
