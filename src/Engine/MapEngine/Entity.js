@@ -133,17 +133,64 @@ const MAX_ATTACKMT = AVG_ATTACK_SPEED * 2;
 const clanEmblems = {};
 
 /**
+ * Spawn or update an entity's companion (Falcon/Owl/Hawk or Wug/Wolf),
+ * placing newly created companions 1.0 cell behind owner (matches MsgEffect.cpp:1693-1694).
+ */
+function ensureCompanionEntity(entity, kind) {
+	const isFalcon = kind === 'falcon';
+	const prop = isFalcon ? 'falcon' : 'wug';
+	const suffix = isFalcon ? '_FALCON' : '_WUG';
+	const objType = isFalcon ? Entity.TYPE_FALCON : Entity.TYPE_WUG;
+	const existed = !!entity[prop];
+	const jobKey = (entity.body || entity._job) + suffix;
+	const walkSpeed = Math.max(entity.walk.speed - 50, 1);
+
+	if (existed) {
+		if (entity[prop].job !== jobKey) {
+			entity[prop].job = jobKey;
+		}
+		entity[prop].walk.speed = walkSpeed;
+		entity[prop].owner = entity;
+		return;
+	}
+
+	entity[prop] = new Entity();
+
+	const angle = (6 - entity.direction) * (Math.PI / 4);
+	const spawnX = entity.position[0] - Math.cos(angle);
+	const spawnY = entity.position[1] - Math.sin(angle);
+
+	entity[prop].set({
+		objecttype: objType,
+		GID: entity.GID + suffix,
+		PosDir: [spawnX, spawnY, 0],
+		job: jobKey,
+		speed: walkSpeed,
+		name: '',
+		hp: -1,
+		maxhp: -1,
+		...(isFalcon ? { hideShadow: true } : {})
+	});
+	entity[prop].owner = entity;
+	EntityManager.add(entity[prop]);
+}
+
+/**
  * Spam an entity on the map
  * Generic packet handler
  */
 function onEntitySpam(pkt) {
+	if (pkt.MoveData && pkt.moveStartTime) {
+		Session.syncServerTime(pkt.moveStartTime);
+	}
+
 	let entity = EntityManager.get(pkt.GID);
 
 	if (entity) {
-		entity.set(pkt);
+		entity.set(pkt, true);
 	} else {
 		entity = new Entity();
-		entity.set(pkt);
+		entity.set(pkt, false);
 		if (pkt.job == 45) {
 			const EF_Init_Par = {
 				ownerAID: entity.GID,
@@ -175,43 +222,10 @@ function onEntitySpam(pkt) {
 	}
 
 	if (pkt.effectState & StatusState.EffectState.FALCON && DB.isHunter(pkt.job)) {
-		if (!entity.falcon) {
-			entity.falcon = new Entity();
-		}
-
-		entity.falcon.set({
-			objecttype: entity.falcon.constructor.TYPE_FALCON,
-			GID: entity.GID + '_FALCON',
-			PosDir: [entity.position[0], entity.position[1], 0],
-			job: entity._job + '_FALCON',
-			speed: Math.max(entity.walk.speed - 50, 1),
-			name: '',
-			hp: -1,
-			maxhp: -1,
-			hideShadow: true,
-			_followTargetX: entity.position[0],
-			_followTargetY: entity.position[1]
-		});
-		EntityManager.add(entity.falcon);
+		ensureCompanionEntity(entity, 'falcon');
 	}
 	if (pkt.effectState & StatusState.EffectState.WUG) {
-		if (!entity.wug) {
-			entity.wug = new Entity();
-		}
-
-		entity.wug.set({
-			objecttype: entity.wug.constructor.TYPE_WUG,
-			GID: entity.GID + '_WUG',
-			PosDir: [entity.position[0], entity.position[1], 0],
-			job: entity._job + '_WUG',
-			speed: Math.max(entity.walk.speed - 50, 1),
-			name: '',
-			hp: -1,
-			maxhp: -1,
-			_followTargetX: entity.position[0],
-			_followTargetY: entity.position[1]
-		});
-		EntityManager.add(entity.wug);
+		ensureCompanionEntity(entity, 'wug');
 	}
 
 	let cartNum = 0;
@@ -443,6 +457,7 @@ function onEntityVanish(pkt) {
  * @param {object} pkt - PACKET.ZC.NOTIFY_MOVE
  */
 function onEntityMove(pkt) {
+	Session.syncServerTime(pkt.moveStartTime);
 	const entity = EntityManager.get(pkt.GID);
 	if (entity) {
 		entity.walkTo(
@@ -452,8 +467,28 @@ function onEntityMove(pkt) {
 			pkt.MoveData[3],
 			undefined,
 			pkt.moveStartTime,
-			pkt.moveServerEndTime || pkt.moveEndTime
+			pkt.moveServerEndTime || pkt.moveEndTime,
+			false,
+			undefined,
+			pkt.MoveData[4],
+			pkt.MoveData[5],
+			false
 		);
+	}
+}
+
+/**
+ * Stop actor move helper (matches CGameMode::StopActorMove in GameModeNotices.cpp:569-575)
+ *
+ * @param {number} aid
+ * @param {number} xPos
+ * @param {number} yPos
+ * @param {boolean} isForce True for ID_ZC_STOPMOVE_FORCE (0x8cd), false for ID_ZC_STOPMOVE (0x88)
+ */
+function stopActorMove(aid, xPos, yPos, isForce) {
+	const entity = EntityManager.get(aid);
+	if (entity) {
+		entity.stopMove(xPos, yPos, 0, isForce);
 	}
 }
 
@@ -463,82 +498,63 @@ function onEntityMove(pkt) {
  * @param {object} pkt - PACKET.ZC.STOPMOVE
  */
 function onEntityStopMove(pkt) {
-	const entity = EntityManager.get(pkt.AID);
-	if (entity) {
-		if (entity.action === entity.ACTION.WALK) {
-			entity.setAction({
-				action: entity.ACTION.IDLE,
-				frame: 0,
-				repeat: true,
-				play: true
-			});
-		}
-
-		entity.resetRoute();
-		entity.position[0] = pkt.xPos;
-		entity.position[1] = pkt.yPos;
-		entity.position[2] = Altitude.getCellHeight(pkt.xPos, pkt.yPos);
-	}
+	stopActorMove(pkt.AID, pkt.xPos, pkt.yPos, false);
 }
 
 /**
- * Move entity to a point
+ * Entity forced stop walking (does not snap ST_DAMAGE damageDest)
+ *
+ * @param {object} pkt - PACKET.ZC.STOPMOVE_FORCE
+ */
+function onEntityStopMoveForce(pkt) {
+	stopActorMove(pkt.AID, pkt.xPos, pkt.yPos, true);
+}
+
+/**
+ * Move entity to a point (matches ID_ZC_HIGHJUMP in GameModePackets.cpp:25348-25366)
  *
  * @param {object} pkt - PACKET_ZC_HIGHJUMP
  */
 function onEntityJump(pkt) {
 	const entity = EntityManager.get(pkt.AID);
 	if (entity) {
-		entity.resetRoute();
+		const height = Altitude.getCellHeight(pkt.xPos, pkt.yPos);
+		entity.damageDestX = pkt.xPos;
+		entity.damageDestY = pkt.yPos;
+		entity._knockbackDestX = null;
+		entity._knockbackDestY = null;
 		entity.position[0] = pkt.xPos;
 		entity.position[1] = pkt.yPos;
-		entity.position[2] = Altitude.getCellHeight(pkt.xPos, pkt.yPos);
+		entity.position[2] = height;
+		if (entity.walk && entity.walk.count > 0) {
+			entity.resetRoute();
+		}
+		if (entity.action !== entity.ACTION.WALK && entity.action !== entity.ACTION.DIE) {
+			entity.registerPos();
+		}
 	}
 }
 
 /**
- * Fast relocation packet support (e.g. Body Relocation, Fallen Angel)
+ * Fast relocation packet support (matches CGameMode::ReceiveFastMove -> AM_FASTMOVE)
  *
  * @param {object} pkt - PACKET.ZC.FASTMOVE
  */
 function onEntityFastMove(pkt) {
 	const entity = EntityManager.get(pkt.AID);
-	if (entity && entity.fastMoveTo(pkt.targetXpos, pkt.targetYpos, 15, null, false)) {
-		if (entity.objecttype === entity.constructor.TYPE_PC) {
-			if (DB.isMonk(entity.job)) {
-				entity._fastMoveTrail = true;
-				entity.setAction({
-					action: entity.ACTION.ATTACK,
-					frame: 0,
-					repeat: false,
-					play: false
-				});
-			} else if (DB.isGunslinger(entity.job)) {
-				entity._fastMoveTrail = true;
-				entity.setAction({
-					action: entity.ACTION.SKILL,
-					frame: 0,
-					repeat: false,
-					play: false
-				});
-			}
-		}
+	if (entity) {
+		entity.fastMove(pkt.targetXpos, pkt.targetYpos);
 	}
 }
 
 /**
  * Perform Entity Action with forced position relocation (knockback / slide)
+ * Matches ID_ZC_NOTIFY_ACT_POSITION (GameModePackets.cpp:26828-26854):
+ * passes target cell into the queued damage message so knockback runs at hit impact via ST_DAMAGE.
  *
  * @param {object} pkt - PACKET.ZC.NOTIFY_ACT_POSITION
  */
 function onEntityActionPosition(pkt) {
-	if (typeof pkt.xPos === 'number' && typeof pkt.yPos === 'number' && (pkt.xPos !== 0 || pkt.yPos !== 0)) {
-		const targetEntity = EntityManager.get(pkt.targetGID);
-		if (targetEntity) {
-			targetEntity.fastMoveTo(pkt.xPos, pkt.yPos, 20, null, true);
-		}
-	}
-
 	const srcEntity = EntityManager.get(pkt.GID);
 	const attackSpeed =
 		srcEntity && typeof srcEntity.attack_speed === 'number' && srcEntity.attack_speed > 0
@@ -595,6 +611,7 @@ function onEntityResurect(pkt) {
 		repeat: true,
 		play: true
 	});
+	entity.registerPos();
 
 	if (entity.wug) {
 		entity.wug.setAction({
@@ -725,8 +742,8 @@ function onEntityAction(pkt) {
 				// only if damage and do not have endure
 				// and damage isn't absorbed (healing)
 
-				// Update entity position
-				srcEntity.lookTo(dstEntity.position[0], dstEntity.position[1]);
+				// Update entity direction directly toward target (matches CRenderObject::Face)
+				srcEntity.faceTo(dstEntity.position[0], dstEntity.position[1]);
 
 				// Will be hit actions
 				onEntityWillBeHitSub(pkt, dstEntity);
@@ -934,7 +951,7 @@ function onEntityAction(pkt) {
 				}
 			});
 			if (dstEntity) {
-				srcEntity.lookTo(dstEntity.position[0], dstEntity.position[1]);
+				srcEntity.faceTo(dstEntity.position[0], dstEntity.position[1]);
 			}
 			break;
 
@@ -1363,16 +1380,10 @@ function onEntityViewChange(pkt) {
 			entity.aura.load(EffectManager);
 
 			if (entity.falcon) {
-				entity.falcon.set({
-					PosDir: [entity.position[0], entity.position[1], 0],
-					job: entity._job + '_FALCON'
-				});
+				ensureCompanionEntity(entity, 'falcon');
 			}
 			if (entity.wug) {
-				entity.wug.set({
-					PosDir: [entity.position[0], entity.position[1], 0],
-					job: entity._job + '_WUG'
-				});
+				ensureCompanionEntity(entity, 'wug');
 			}
 			break;
 
@@ -1416,6 +1427,13 @@ function onEntityViewChange(pkt) {
 			break;
 		case 13:
 			entity.body = pkt.value;
+			// Refresh bird/wolf sprites on costume body change (matches GameModeNotices.cpp:4870-4880)
+			if (entity.falcon && entity.effectState & StatusState.EffectState.FALCON) {
+				ensureCompanionEntity(entity, 'falcon');
+			}
+			if (entity.wug && entity.effectState & StatusState.EffectState.WUG) {
+				ensureCompanionEntity(entity, 'wug');
+			}
 			break; // LOOK_BODY2
 		case 14:
 			break; // LOOK_FLOOR ??
@@ -1485,7 +1503,16 @@ function onEntityUseSkill(pkt) {
 
 	if (dstEntity) {
 		if (srcEntity && dstEntity !== srcEntity) {
-			srcEntity.lookTo(dstEntity.position[0], dstEntity.position[1]);
+			srcEntity.faceTo(dstEntity.position[0], dstEntity.position[1]);
+		}
+
+		// Matches HT_SPRINGTRAP in GameModePackets.cpp:21578-21588
+		if (pkt.SKID === SkillId.HT_SPRINGTRAP && srcEntity && srcEntity.falcon) {
+			srcEntity.falcon.triggerCompanionAttack(
+				dstEntity.position[0],
+				dstEntity.position[1],
+				dstEntity.position[2]
+			);
 		}
 
 		// In healing skill, the level parameter stored the healed value
@@ -1610,6 +1637,11 @@ function onEntityUseSkillToAttack(pkt) {
 		}
 
 		//Action handling
+		if (dstEntity && dstEntity !== srcEntity) {
+			srcEntity.faceTo(dstEntity.position[0], dstEntity.position[1]);
+		} else if (typeof pkt.xPos === 'number' && typeof pkt.yPos === 'number' && (pkt.xPos || pkt.yPos)) {
+			srcEntity.faceTo(pkt.xPos, pkt.yPos);
+		}
 		if (srcEntity.action !== srcEntity.ACTION.DIE && srcEntity.action !== srcEntity.ACTION.SIT) {
 			if (pkt.SKID in SkillActionTable) {
 				const action = SkillActionTable[pkt.SKID];
@@ -1630,37 +1662,27 @@ function onEntityUseSkillToAttack(pkt) {
 			maybeTriggerPetHuntingTalk(srcEntity);
 		}
 
-		if (srcEntity.falcon) {
-			if (pkt.SKID == SkillId.HT_BLITZBEAT || pkt.SKID == SkillId.SN_FALCONASSAULT) {
-				srcEntity.falcon.action = srcEntity.action;
-				srcEntity.falcon.walk.speed = 35;
-
-				srcEntity.falcon.walkToNonWalkableGround(
-					srcEntity.falcon.position[0],
-					srcEntity.falcon.position[1],
+		if (srcEntity.falcon && dstEntity) {
+			// Matches IsFalconAttackSkill in GameActor.cpp:893-903
+			if (
+				pkt.SKID == SkillId.HT_BLITZBEAT ||
+				pkt.SKID == SkillId.SN_FALCONASSAULT ||
+				pkt.SKID == SkillId.WH_HAWKRUSH ||
+				pkt.SKID == SkillId.WH_HAWKBOOMERANG ||
+				pkt.SKID == SkillId.WH_WILD_WALK
+			) {
+				srcEntity.falcon.triggerCompanionAttack(
 					dstEntity.position[0],
 					dstEntity.position[1],
-					0,
-					true,
-					true
+					dstEntity.position[2]
 				);
 			}
 		}
 
-		if (srcEntity.wug) {
+		if (srcEntity.wug && dstEntity) {
+			// Matches IsWugAttackSkill in GameActor.cpp:907-914
 			if (pkt.SKID == SkillId.RA_WUGSTRIKE || pkt.SKID == SkillId.RA_WUGBITE) {
-				srcEntity.wug.action = srcEntity.action;
-				srcEntity.wug.walk.speed = 35;
-
-				srcEntity.wug.walkToNonWalkableGround(
-					srcEntity.wug.position[0],
-					srcEntity.wug.position[1],
-					dstEntity.position[0],
-					dstEntity.position[1],
-					1,
-					false,
-					true
-				);
+				srcEntity.wug.triggerCompanionAttack(dstEntity.position[0], dstEntity.position[1]);
 			}
 		}
 	}
@@ -1712,12 +1734,17 @@ function onEntityUseSkillToAttack(pkt) {
 				EffectManager.spamSkillBeforeHit(pkt.SKID, pkt.targetID, Renderer.tick + C_MULTIHIT_DELAY * i, pkt.AID);
 				addDamage(i, Renderer.tick + pkt.attackMT + C_MULTIHIT_DELAY * i);
 			}
-		}
-
-		if (typeof pkt.xPos === 'number' && typeof pkt.yPos === 'number' && (pkt.xPos !== 0 || pkt.yPos !== 0)) {
+		} else if (typeof pkt.xPos === 'number' && typeof pkt.yPos === 'number' && (pkt.xPos !== 0 || pkt.yPos !== 0)) {
+			// Knockback with 0 damage: still queue position destination on impact
 			const pushedEntity = dstEntity || srcEntity;
 			if (pushedEntity) {
-				pushedEntity.fastMoveTo(pkt.xPos, pkt.yPos, 20, null, true);
+				pushedEntity.queueDamage({
+					time: Date.now() + (pkt.attackMT || 0),
+					damage: 0,
+					isEndure: true,
+					cellX: pkt.xPos,
+					cellY: pkt.yPos
+				});
 			}
 		}
 	}
@@ -1796,8 +1823,10 @@ function onEntityCastSkill(pkt) {
 		});
 	}
 
-	Session.Entity.isCastingSkill = true;
-	Session.Entity.lastSKID = pkt.SKID;
+	if (srcEntity === Session.Entity) {
+		Session.Entity.isCastingSkill = true;
+		Session.Entity.lastSKID = pkt.SKID;
+	}
 
 	// Hardcoded version of Auto Counter casting bar
 	// It's dont gey any delayTime so we need to handle it diffrent:
@@ -1808,19 +1837,6 @@ function onEntityCastSkill(pkt) {
 		if (srcEntity === Session.Entity) {
 			Session.underAutoCounter = true;
 		}
-	}
-
-	if (pkt.SKID == SkillId.HT_DETECTING && srcEntity.falcon) {
-		srcEntity.falcon.walk.speed = 35;
-		srcEntity.falcon.walkToNonWalkableGround(
-			srcEntity.falcon.position[0],
-			srcEntity.falcon.position[1],
-			pkt.xPos,
-			pkt.yPos,
-			0,
-			true,
-			true
-		);
 	}
 
 	// Only mob to don't display skill name ?
@@ -1844,7 +1860,7 @@ function onEntityCastSkill(pkt) {
 	EffectManager.spamSkillCast(pkt.SKID, pkt.AID, null, pkt.targetID, pkt.delayTime);
 
 	if (dstEntity && dstEntity !== srcEntity) {
-		srcEntity.lookTo(dstEntity.position[0], dstEntity.position[1]);
+		srcEntity.faceTo(dstEntity.position[0], dstEntity.position[1]);
 		if (pkt.delayTime) {
 			const EF_Init_Par = {
 				effectId: EffectConst.EF_LOCKON,
@@ -1856,7 +1872,7 @@ function onEntityCastSkill(pkt) {
 			EffectManager.spam(EF_Init_Par);
 		}
 	} else if (pkt.xPos && pkt.yPos) {
-		srcEntity.lookTo(pkt.xPos, pkt.yPos);
+		srcEntity.faceTo(pkt.xPos, pkt.yPos);
 		if (pkt.delayTime) {
 			const EF_Init_Par = {
 				effectId: EffectConst.EF_GROUNDSAMPLE,
@@ -1940,6 +1956,11 @@ function onEntityCastCancel(pkt) {
 	const entity = EntityManager.get(pkt.AID);
 	if (entity) {
 		entity.cast.clean();
+		entity.isCastingSkill = false;
+		entity.isMotionFreezed = false;
+		if (entity.action === entity.ACTION.SKILL && !entity.animation.play) {
+			entity.setState(entity.ACTION.IDLE, false);
+		}
 
 		// Cancel effects
 		EffectManager.remove(
@@ -2074,24 +2095,7 @@ function onEntityStatusChange(pkt) {
 
 		case StatusConst.FALCON:
 			if (pkt.state || !pkt.hasOwnProperty('state')) {
-				if (!entity.falcon) {
-					entity.falcon = new Entity();
-				}
-
-				entity.falcon.set({
-					objecttype: entity.falcon.constructor.TYPE_FALCON,
-					GID: entity.GID + '_FALCON',
-					PosDir: [entity.position[0], entity.position[1], 0],
-					job: entity._job + '_FALCON',
-					speed: Math.max(entity.walk.speed - 50, 1),
-					name: '',
-					hp: -1,
-					maxhp: -1,
-					hideShadow: true,
-					_followTargetX: entity.position[0],
-					_followTargetY: entity.position[1]
-				});
-				EntityManager.add(entity.falcon);
+				ensureCompanionEntity(entity, 'falcon');
 			}
 
 			break;
@@ -2554,41 +2558,14 @@ function onEntityOptionChange(pkt) {
 	entity.aura.load(EffectManager);
 
 	if (!entity.falcon && entity.effectState & StatusState.EffectState.FALCON) {
-		entity.falcon = new Entity();
-		entity.falcon.set({
-			objecttype: entity.falcon.constructor.TYPE_FALCON,
-			GID: entity.GID + '_FALCON',
-			PosDir: [entity.position[0], entity.position[1], 0],
-			job: entity._job + '_FALCON',
-			speed: Math.max(entity.walk.speed - 50, 1),
-			name: '',
-			hp: -1,
-			maxhp: -1,
-			hideShadow: true,
-			_followTargetX: entity.position[0],
-			_followTargetY: entity.position[1]
-		});
-		EntityManager.add(entity.falcon);
+		ensureCompanionEntity(entity, 'falcon');
 	} else if (entity.falcon && !(entity.effectState & StatusState.EffectState.FALCON)) {
 		EntityManager.remove(entity.falcon.GID);
 		entity.falcon = null;
 	}
 
 	if (!entity.wug && entity.effectState & StatusState.EffectState.WUG) {
-		entity.wug = new Entity();
-		entity.wug.set({
-			objecttype: entity.wug.constructor.TYPE_WUG,
-			GID: entity.GID + '_WUG',
-			PosDir: [entity.position[0], entity.position[1], 0],
-			job: entity._job + '_WUG',
-			speed: Math.max(entity.walk.speed - 50, 1),
-			name: '',
-			hp: -1,
-			maxhp: -1,
-			_followTargetX: entity.position[0],
-			_followTargetY: entity.position[1]
-		});
-		EntityManager.add(entity.wug);
+		ensureCompanionEntity(entity, 'wug');
 	} else if (entity.wug && !(entity.effectState & StatusState.EffectState.WUG)) {
 		EntityManager.remove(entity.wug.GID);
 		entity.wug = null;
@@ -2699,7 +2676,7 @@ function onEntityDestroyRoom(pkt) {
  */
 
 function onBladeStopVisual(srcEntity, dstEntity, state) {
-	srcEntity.lookTo(dstEntity.position[0], dstEntity.position[1]);
+	srcEntity.faceTo(dstEntity.position[0], dstEntity.position[1]);
 	srcEntity.toggleOpt3(StatusConst.BLADESTOP, state);
 	if (state == 1) {
 		srcEntity.setAction({
@@ -2817,63 +2794,49 @@ function onEntityMvpRewardItemMessage(pkt) {
  * @param dstEntity - Reveiver entity
  */
 function onEntityWillBeHitSub(pkt, dstEntity) {
-	// only if has damage > 0 and type is not endure and not lucky
-	if ((pkt.damage > 0 || pkt.leftDamage > 0) && pkt.action !== 4 && pkt.action !== 9 && pkt.action !== 11) {
+	const hasDamage = pkt.damage > 0 || pkt.leftDamage > 0;
+	const isEndure = pkt.action === 4 || pkt.action === 9;
+	const isLucky = pkt.action === 11;
+	const hasKnockback =
+		typeof pkt.xPos === 'number' && typeof pkt.yPos === 'number' && (pkt.xPos !== 0 || pkt.yPos !== 0);
+
+	if ((hasDamage || hasKnockback) && !isLucky) {
 		const count = pkt.count || 1;
+		const baseNow = Date.now();
+		const attackMT = pkt.attackMT || 0;
+		const attackedMT = pkt.attackedMT || AVG_ATTACKED_SPEED;
+		const cellX = hasKnockback ? pkt.xPos : -1;
+		const cellY = hasKnockback ? pkt.yPos : -1;
 
 		// Remember the impact tick of the (last) hit so a death triggered by
 		// this attack can be synced to land with the hit instead of instantly.
-		const lastHitDelay = pkt.attackMT + C_MULTIHIT_DELAY * (pkt.leftDamage ? 1.75 : 1) * (count - 1);
-		dstEntity._deathSyncTick = Math.max(dstEntity._deathSyncTick || 0, Renderer.tick + lastHitDelay);
-
-		function impendingAttack() {
-			// Get hurt when attack happens
-			if (dstEntity.action !== dstEntity.ACTION.DIE) {
-				dstEntity.setAction({
-					action: dstEntity.ACTION.HURT,
-					frame: 0,
-					repeat: false,
-					play: true,
-					next: {
-						action: dstEntity.ACTION.READYFIGHT, // Wiggle-wiggle
-						delay: pkt.attackedMT + 0,
-						frame: 0,
-						repeat: true,
-						play: true
-					}
-				});
-			}
-		}
-
-		function resumeWalk() {
-			// Try resuming walk when targeting something.
-			if (
-				dstEntity.action !== dstEntity.ACTION.DIE &&
-				EntityManager.getFocusEntity() &&
-				dstEntity.walk.index < dstEntity.walk.total
-			) {
-				dstEntity.setAction({
-					action: dstEntity.ACTION.WALK,
-					frame: 0,
-					repeat: false,
-					play: true
-				});
-			}
+		if (hasDamage && !isEndure) {
+			const lastHitDelay = attackMT + C_MULTIHIT_DELAY * (pkt.leftDamage ? 1.75 : 1) * (count - 1);
+			dstEntity._deathSyncTick = Math.max(dstEntity._deathSyncTick || 0, Renderer.tick + lastHitDelay);
 		}
 
 		for (let i = 0; i < count; i++) {
-			if (pkt.damage) {
-				Events.setTimeout(impendingAttack, pkt.attackMT + C_MULTIHIT_DELAY * i);
+			if (pkt.damage || (i === 0 && hasKnockback)) {
+				dstEntity.queueDamage({
+					time: baseNow + attackMT + C_MULTIHIT_DELAY * i,
+					damage: pkt.damage || 0,
+					attackedMT: attackedMT,
+					isEndure: isEndure,
+					cellX: cellX,
+					cellY: cellY
+				});
 			}
 			if (pkt.leftDamage) {
-				Events.setTimeout(impendingAttack, pkt.attackMT + C_MULTIHIT_DELAY * 1.75 * i);
+				dstEntity.queueDamage({
+					time: baseNow + attackMT + C_MULTIHIT_DELAY * 1.75 * i,
+					damage: pkt.leftDamage,
+					attackedMT: attackedMT,
+					isEndure: isEndure,
+					cellX: cellX,
+					cellY: cellY
+				});
 			}
 		}
-
-		Events.setTimeout(
-			resumeWalk,
-			pkt.attackMT + C_MULTIHIT_DELAY * (pkt.leftDamage ? 1.75 : 1) * (count - 1) + pkt.attackedMT
-		);
 	}
 }
 
@@ -3027,6 +2990,7 @@ export default function EntityEngine() {
 	Network.hookPacket(PACKET.ZC.STORE_ASSISTANT_DISAPPEAR, onEntityVanish);
 	Network.hookPacket(PACKET.ZC.NOTIFY_MOVE, onEntityMove);
 	Network.hookPacket(PACKET.ZC.STOPMOVE, onEntityStopMove);
+	Network.hookPacket(PACKET.ZC.STOPMOVE_FORCE, onEntityStopMoveForce);
 	Network.hookPacket(PACKET.ZC.NOTIFY_ACT, onEntityAction);
 	Network.hookPacket(PACKET.ZC.NOTIFY_ACT2, onEntityAction);
 	Network.hookPacket(PACKET.ZC.NOTIFY_ACT3, onEntityAction);
@@ -3087,4 +3051,14 @@ export default function EntityEngine() {
 	Network.hookPacket(PACKET.ZC.HAT_EFFECT, onHatEffects);
 }
 
-export { onEntityActionPosition, onEntityAction, onEntitySpam, onEntityViewChange };
+export {
+	onEntityActionPosition,
+	onEntityAction,
+	onEntitySpam,
+	onEntityViewChange,
+	onEntityMove,
+	onEntityStopMove,
+	onEntityStopMoveForce,
+	onEntityJump,
+	onEntityFastMove
+};

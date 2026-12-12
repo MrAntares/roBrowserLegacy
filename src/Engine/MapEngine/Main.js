@@ -43,6 +43,7 @@ import RankingTypes from 'DB/Jobs/RankingTypes.js';
  * @param {object} pkt - PACKET.ZC.NOTIFY_PLAYERMOVE
  */
 function onPlayerMove(pkt) {
+	Session.syncServerTime(pkt.moveStartTime);
 	Session.Entity.walkTo(
 		pkt.MoveData[0],
 		pkt.MoveData[1],
@@ -50,7 +51,12 @@ function onPlayerMove(pkt) {
 		pkt.MoveData[3],
 		undefined,
 		pkt.moveStartTime,
-		pkt.moveEndTime || pkt.moveServerEndTime
+		pkt.moveEndTime || pkt.moveServerEndTime,
+		false,
+		undefined,
+		pkt.MoveData[4],
+		pkt.MoveData[5],
+		false
 	);
 }
 

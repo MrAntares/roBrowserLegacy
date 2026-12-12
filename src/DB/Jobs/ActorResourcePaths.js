@@ -83,22 +83,30 @@ export function createActorResourcePaths(DB, SexTable) {
 					// rebirth
 					return 'data/sprite/\xc0\xcc\xc6\xd1\xc6\xae/\xb8\xc5\x32';
 				case '4056_FALCON':
+				case '4060_FALCON':
 				case '4062_FALCON':
+				case '4063_FALCON':
 				case '4098_FALCON':
-					// 3rd
+				case '4104_FALCON':
+					// 3rd (Owl — MAKETYPE_OWL_EFFECT)
 					return 'data/sprite/\xc0\xcc\xc6\xd1\xc6\xae/owl';
 				case '4257_FALCON':
 				case '4270_FALCON':
 				case '4278_FALCON':
-					// 4th
+					// 4th (Windhawk Hawk — MAKETYPE_WINDHAWK_HAWK_EFFECT)
 					return 'data/sprite/\xc0\xcc\xc6\xd1\xc6\xae/windhawk_hawk';
 				case '4056_WUG':
+				case '4060_WUG':
 				case '4062_WUG':
+				case '4063_WUG':
 				case '4098_WUG':
-					// 3rd
+				case '4104_WUG':
+					// 3rd (Warg / Baby Warg)
 					return 'data/sprite/\xb8\xf3\xbd\xba\xc5\xcd/\xbf\xf6\xb1\xd7';
 				case '4257_WUG':
-					// 4th
+				case '4270_WUG':
+				case '4278_WUG':
+					// 4th (Windhawk Wolf — MAKETYPE_WINDHAWK_WOLF_EFFECT)
 					return 'data/sprite/\xc0\xcc\xc6\xd1\xc6\xae/windhawk_wolf';
 				default:
 					if (typeof id === 'string') {

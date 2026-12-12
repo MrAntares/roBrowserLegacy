@@ -10935,6 +10935,14 @@ PACKET.ZC.NOTIFY_ACT3 = function PACKET_ZC_NOTIFY_ACT3(fp, end) {
 };
 PACKET.ZC.NOTIFY_ACT3.size = 34;
 
+// 0x8cd
+PACKET.ZC.STOPMOVE_FORCE = function PACKET_ZC_STOPMOVE_FORCE(fp, end) {
+	this.AID = fp.readULong();
+	this.xPos = fp.readShort();
+	this.yPos = fp.readShort();
+};
+PACKET.ZC.STOPMOVE_FORCE.size = 10;
+
 // 0x8d0
 PACKET.ZC.REQ_WEAR_EQUIP_ACK2 = function PACKET_ZC_REQ_WEAR_EQUIP_ACK2(fp, end) {
 	this.index = fp.readUShort();

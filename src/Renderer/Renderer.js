@@ -408,8 +408,10 @@ class Renderer {
 		// Use Date.now for serverTick and Events processing, to keep existing behavior intact
 		const newTick = Date.now();
 
-		// Increment serverTick with delta
-		Session.serverTick += newTick - this.tick;
+		// Increment fallback serverTick only before server clock sync is initialized
+		if (!Session.serverTimeInitialized) {
+			Session.serverTick += newTick - this.tick;
+		}
 
 		// Update engine tick
 		this.tick = newTick;

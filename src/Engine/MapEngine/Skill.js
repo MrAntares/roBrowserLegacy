@@ -27,6 +27,7 @@ import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import SkillTargetSelection from 'UI/Components/SkillTargetSelection/SkillTargetSelection.js';
 import Guild from 'UI/Components/Guild/Guild.js';
 import SkillListMH from 'UI/Components/SkillListMH/SkillListMH.js';
+import MovementController from 'Engine/MapEngine/MovementController.js';
 import ItemSelection from 'UI/Components/ItemSelection/ItemSelection.js';
 import MakeArrowSelection from 'UI/Components/MakeArrowSelection/MakeArrowSelection.js';
 import RefineWeaponSelection from 'UI/Components/RefineWeaponSelection/RefineWeaponSelection.js';
@@ -141,9 +142,22 @@ function onSkillToGround(pkt) {
 
 	EffectManager.spamSkill(pkt.SKID, pkt.AID, position, null, pkt.AID, pkt.level);
 
+	// Matches RenderObject.cpp:1060: caster faces ground skill target cell
+	const caster = EntityManager.get(pkt.AID);
+	if (caster) {
+		caster.faceTo(pkt.xPos, pkt.yPos);
+	}
+
 	// Ground Truth / Canonical C++ (GameActorMsgHandler.cpp line 1069):
 	// Relocation skills on ground: SKID_MO_BODYRELOCATION, SKID_NJ_SHADOWJUMP, SKID_RL_FALLEN_ANGEL, SKID_SU_LOPE
 	switch (pkt.SKID) {
+		case SkillId.HT_DETECTING: {
+			const entity = EntityManager.get(pkt.AID);
+			if (entity && entity.falcon) {
+				entity.falcon.triggerCompanionAttack(pkt.xPos, pkt.yPos, position[2]);
+			}
+			break;
+		}
 		case SkillId.MO_BODYRELOCATION: {
 			const entity = EntityManager.get(pkt.AID);
 			if (entity && entity.fastMoveTo(pkt.xPos, pkt.yPos, 15, null, false)) {
@@ -206,9 +220,25 @@ function onSkillToGround(pkt) {
  * @param {object} pkt - PACKET.ZC.ACK_TOUSESKILL
  */
 function onSkillResult(pkt) {
+	// Matches CGameMode::ReceiveSkillFailure (GameModePackets.cpp:10729)
+	if (Session.Entity) {
+		Session.Entity.isMotionFreezed = false;
+	}
+
 	// Yeah success !
 	if (pkt.result) {
 		return;
+	}
+
+	if (Session.Entity) {
+		Session.Entity.isCastingSkill = false;
+		if (Session.Entity.cast) {
+			Session.Entity.cast.clean();
+		}
+		EffectManager.removeCastLoops(Session.Entity.GID);
+		if (Session.Entity.action === Session.Entity.ACTION.SKILL && !Session.Entity.animation.play) {
+			Session.Entity.setState(Session.Entity.ACTION.IDLE, false);
+		}
 	}
 
 	let error = 0;
@@ -750,26 +780,26 @@ function onUseSkill(id, level, targetID) {
 		return;
 	}
 
-	// Save the packet
-	Session.moveAction = pkt;
-
 	// Move to position
 	if (isHomun) {
+		Session.moveAction = pkt;
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.homunId;
+		pkt.dest[0] = out[(count - 1) * 2 + 0];
+		pkt.dest[1] = out[(count - 1) * 2 + 1];
+		Network.sendPacket(pkt);
 	} else if (isMerc) {
+		Session.moveAction = pkt;
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.mercId;
+		pkt.dest[0] = out[(count - 1) * 2 + 0];
+		pkt.dest[1] = out[(count - 1) * 2 + 1];
+		Network.sendPacket(pkt);
 	} else {
-		if (PACKETVER.value >= 20180307) {
-			pkt = new PACKET.CZ.REQUEST_MOVE2();
-		} else {
-			pkt = new PACKET.CZ.REQUEST_MOVE();
-		}
+		Session.moveAction = MovementController.requestMovePrimitive(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1])
+			? pkt
+			: null;
 	}
-	pkt.dest[0] = out[(count - 1) * 2 + 0];
-	pkt.dest[1] = out[(count - 1) * 2 + 1];
-	Network.sendPacket(pkt);
 }
 Guild.onUseSkill =
 	SkillListMH.homunculus.onUseSkill =
@@ -851,26 +881,26 @@ SkillTargetSelection.onUseSkillToPos = function onUseSkillToPos(id, level, x, y)
 		return;
 	}
 
-	// Save the packet
-	Session.moveAction = pkt;
-
 	// Move to the position
 	if (isHomun) {
+		Session.moveAction = pkt;
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.homunId;
+		pkt.dest[0] = out[(count - 1) * 2 + 0];
+		pkt.dest[1] = out[(count - 1) * 2 + 1];
+		Network.sendPacket(pkt);
 	} else if (isMerc) {
+		Session.moveAction = pkt;
 		pkt = new PACKET.CZ.REQUEST_MOVENPC();
 		pkt.GID = Session.mercId;
+		pkt.dest[0] = out[(count - 1) * 2 + 0];
+		pkt.dest[1] = out[(count - 1) * 2 + 1];
+		Network.sendPacket(pkt);
 	} else {
-		if (PACKETVER.value >= 20180307) {
-			pkt = new PACKET.CZ.REQUEST_MOVE2();
-		} else {
-			pkt = new PACKET.CZ.REQUEST_MOVE();
-		}
+		Session.moveAction = MovementController.requestMovePrimitive(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1])
+			? pkt
+			: null;
 	}
-	pkt.dest[0] = out[(count - 1) * 2 + 0];
-	pkt.dest[1] = out[(count - 1) * 2 + 1];
-	Network.sendPacket(pkt);
 };
 
 function onSpiritSphere(pkt) {
