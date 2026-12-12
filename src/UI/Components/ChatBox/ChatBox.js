@@ -1489,6 +1489,7 @@ ChatBox.updateHeight = function changeHeight(AlwaysVisible) {
 			break;
 
 		default:
+			this._host.style.display = 'block';
 			if (inputEl) inputEl.classList.remove('fix');
 			if (header) header.style.display = '';
 			if (body) body.style.display = '';
@@ -1512,16 +1513,24 @@ ChatBox.updateHeight = function changeHeight(AlwaysVisible) {
 };
 
 function getChatBottomAnchorPx(root, fallback) {
+	if (ChatBox._host && ChatBox._host.style.display === 'none') {
+		return fallback;
+	}
+
 	const inputEl = root.querySelector('.input');
 	if (inputEl && inputEl.style.display !== 'none') {
 		const rect = inputEl.getBoundingClientRect();
-		return rect.bottom;
+		if (rect.width > 0 || rect.height > 0) {
+			return rect.bottom;
+		}
 	}
 
 	const bmEl = root.querySelector('.battlemode');
 	if (bmEl && bmEl.style.display !== 'none') {
 		const rect = bmEl.getBoundingClientRect();
-		return rect.bottom;
+		if (rect.width > 0 || rect.height > 0) {
+			return rect.bottom;
+		}
 	}
 
 	return fallback;
