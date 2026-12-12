@@ -89,7 +89,6 @@ function loadFiles(callback) {
 	});
 
 	q.add(() => {
-		Thread.send('CLIENT_FILES_ALIAS', DB.mapalias);
 		loadClientInfo(q.next);
 	});
 
