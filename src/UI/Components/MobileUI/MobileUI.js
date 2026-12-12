@@ -12,6 +12,7 @@ import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import Preferences from 'Core/Preferences.js';
 import Session from 'Engine/SessionStorage.js';
+import MovementController from 'Engine/MapEngine/MovementController.js';
 import Renderer from 'Renderer/Renderer.js';
 import PACKETVER from 'Network/PacketVerManager.js';
 import PACKET from 'Network/PacketStructure.js';
@@ -945,19 +946,22 @@ function attackTargeted() {
 		pkt.targetGID = entityFocus.GID;
 
 		if (count < 2) {
+			MovementController.clearMoveAction();
 			Network.sendPacket(pkt);
 			return true;
 		}
 
-		Session.moveAction = pkt;
+		const destX = out[(count - 1) * 2 + 0];
+		const destY = out[(count - 1) * 2 + 1];
+		MovementController.setMoveAction(pkt, destX, destY);
 
 		if (PACKETVER.value >= 20180307) {
 			pkt = new PACKET.CZ.REQUEST_MOVE2();
 		} else {
 			pkt = new PACKET.CZ.REQUEST_MOVE();
 		}
-		pkt.dest[0] = out[(count - 1) * 2 + 0];
-		pkt.dest[1] = out[(count - 1) * 2 + 1];
+		pkt.dest[0] = destX;
+		pkt.dest[1] = destY;
 		Network.sendPacket(pkt);
 	}
 }

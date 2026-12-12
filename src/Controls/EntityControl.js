@@ -244,6 +244,7 @@ class EntityControl {
 				return true;
 			}
 			case Entity.TYPE_PC: {
+				MovementController.clearMoveAction();
 				if (Session.captchaGetIdOnEntityClick) {
 					CaptchaSelector.addPlayer(this.GID);
 				}
@@ -309,10 +310,12 @@ class EntityControl {
 
 					// Can't attack
 					if (!count) {
+						MovementController.clearMoveAction();
 						return true;
 					}
 
 					if (main.isOverWeight) {
+						MovementController.clearMoveAction();
 						ChatBox.addText(DB.getMessage(243), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
 						return true;
 					}
@@ -335,6 +338,8 @@ class EntityControl {
 
 					// Move to entity
 					MovementController.requestMoveWithAction(out[(count - 1) * 2 + 0], out[(count - 1) * 2 + 1], pkt);
+				} else {
+					MovementController.clearMoveAction();
 				}
 
 				return true;

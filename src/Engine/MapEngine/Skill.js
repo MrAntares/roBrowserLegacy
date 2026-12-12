@@ -697,6 +697,30 @@ Guild.onIncreaseSkill =
 		onIncreaseSkill;
 
 /**
+ * Clear a pending moveAction only when it belongs to the same caster.
+ * Player casts clear the player's queued approach; companion casts only clear
+ * a pending action belonging to that same companion without cancelling the player's walk action.
+ *
+ * @param {boolean} isHomun
+ * @param {boolean} isMerc
+ */
+function clearPendingMoveActionForCaster(isHomun, isMerc) {
+	if (!isHomun && !isMerc) {
+		MovementController.clearMoveAction();
+		return;
+	}
+	const pending = Session.moveAction;
+	if (!pending || typeof pending.SKID !== 'number') {
+		return;
+	}
+	if (isHomun && pending.SKID >= SkillId.HOMUN_BEGIN && pending.SKID <= SkillId.HOMUN_LAST) {
+		MovementController.clearMoveAction();
+	} else if (isMerc && pending.SKID >= SkillId.MERCENARY_BEGIN && pending.SKID <= SkillId.MERCENARY_LAST) {
+		MovementController.clearMoveAction();
+	}
+}
+
+/**
  * Cast a skill on someone
  *
  * @param {number} skill id
@@ -776,7 +800,7 @@ function onUseSkill(id, level, targetID) {
 
 	// In range
 	if (count < 2 || target === entity) {
-		MovementController.clearMoveAction();
+		clearPendingMoveActionForCaster(isHomun, isMerc);
 		Network.sendPacket(pkt);
 		return;
 	}
@@ -878,7 +902,7 @@ SkillTargetSelection.onUseSkillToPos = function onUseSkillToPos(id, level, x, y)
 
 	// In range
 	if (count < 2) {
-		MovementController.clearMoveAction();
+		clearPendingMoveActionForCaster(isHomun, isMerc);
 		Network.sendPacket(pkt);
 		return;
 	}

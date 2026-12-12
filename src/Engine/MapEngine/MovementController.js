@@ -39,6 +39,7 @@ const NO_MOVE_TIMEOUT_MS = 5000; // CGameMode::ProcessInput: noMoveStartTick + 5
 let _menuWindowCheck = null;
 let _lastRequestedDestX = -1;
 let _lastRequestedDestY = -1;
+let _moveActionRef = null;
 let _moveActionDestX = -1;
 let _moveActionDestY = -1;
 
@@ -248,10 +249,33 @@ export function requestMovePrimitive(x, y, now = Date.now()) {
 }
 
 /**
+ * Bind a post-walk action packet together with its destination cell (for callers that
+ * send their own movement packet, such as MobileUI and JoystickCharacterControl).
+ *
+ * @param {object|null} actionPkt
+ * @param {number} [x=-1]
+ * @param {number} [y=-1]
+ */
+export function setMoveAction(actionPkt, x = -1, y = -1) {
+	Session.moveAction = actionPkt || null;
+	_moveActionRef = Session.moveAction;
+	if (Session.moveAction && typeof x === 'number' && typeof y === 'number' && x >= 0 && y >= 0) {
+		_moveActionDestX = x | 0;
+		_moveActionDestY = y | 0;
+		_lastRequestedDestX = _moveActionDestX;
+		_lastRequestedDestY = _moveActionDestY;
+	} else {
+		_moveActionDestX = -1;
+		_moveActionDestY = -1;
+	}
+}
+
+/**
  * Clear any queued post-walk action and its associated destination.
  */
 export function clearMoveAction() {
 	Session.moveAction = null;
+	_moveActionRef = null;
 	_moveActionDestX = -1;
 	_moveActionDestY = -1;
 }
@@ -307,9 +331,7 @@ export function requestMoveWithAction(x, y, actionPkt, now = Date.now()) {
 	const lastStand = typeof player.standTick === 'number' ? player.standTick : 0;
 	if (now <= lastStand + MOVE_THROTTLE_MS) {
 		if (isSamePendingWalk(player, tx, ty)) {
-			Session.moveAction = actionPkt;
-			_moveActionDestX = tx;
-			_moveActionDestY = ty;
+			setMoveAction(actionPkt, tx, ty);
 			return true;
 		}
 		clearMoveAction();
@@ -317,9 +339,7 @@ export function requestMoveWithAction(x, y, actionPkt, now = Date.now()) {
 	}
 
 	if (requestMovePrimitive(tx, ty, now)) {
-		Session.moveAction = actionPkt;
-		_moveActionDestX = tx;
-		_moveActionDestY = ty;
+		setMoveAction(actionPkt, tx, ty);
 		return true;
 	}
 
@@ -329,7 +349,7 @@ export function requestMoveWithAction(x, y, actionPkt, now = Date.now()) {
 
 /**
  * Check whether the completed walk matches the destination of the queued `Session.moveAction`.
- * Returns true for legacy/mobile callers that assign `Session.moveAction` directly without a destination.
+ * Returns true for legacy callers that assign `Session.moveAction` directly without a destination.
  *
  * @param {object} player
  * @returns {boolean}
@@ -338,7 +358,7 @@ export function isMoveActionReady(player) {
 	if (!Session.moveAction) {
 		return false;
 	}
-	if (_moveActionDestX < 0 || _moveActionDestY < 0) {
+	if (_moveActionRef !== Session.moveAction || _moveActionDestX < 0 || _moveActionDestY < 0) {
 		return true;
 	}
 	if (!player || !player.position) {
@@ -398,6 +418,7 @@ export default {
 	resolveGroundClickCell,
 	requestMovePrimitive,
 	requestMoveWithAction,
+	setMoveAction,
 	clearMoveAction,
 	resetMoveState,
 	isMoveActionReady,
