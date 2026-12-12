@@ -365699,6 +365699,14 @@ var init_CharCreate$2 = __esmMin((() => {
 }));
 // src/UI/Components/CharCreate/CharCreateCommon.js
 /**
+* Check whether Doram character creation is enabled in ExternalSettings.
+*
+* @return {boolean}
+*/
+function isDoramMakeable() {
+	return DB.getExternalSettings().getMakeableRace("Doram");
+}
+/**
 * The buttons for one hairstyle, one in each race/gender list. A list with
 * fewer styles keeps empty .styleN cells to hold the grid; those get no frame.
 *
@@ -365817,6 +365825,7 @@ function createCharCreate(config) {
 		this._host.style.top = `${(Renderer.height - hostHeight) / 2}px`;
 		this._host.style.left = `${(Renderer.width - hostWidth) / 2}px`;
 		if (hasRace) {
+			const doramAllowed = applyDoramAvailability(this.getRoot());
 			_human.render = true;
 			_human.entity.set({
 				sex: _accountSex,
@@ -365825,8 +365834,8 @@ function createCharCreate(config) {
 				action: 0,
 				direction: 5
 			});
-			_doram.render = true;
-			_doram.entity.set({
+			_doram.render = doramAllowed;
+			if (doramAllowed) _doram.entity.set({
 				sex: _accountSex,
 				job: RACE.DORAM,
 				head: 1,
@@ -365919,8 +365928,10 @@ function createCharCreate(config) {
 			dex = parseInt(root.querySelector(".info .dex").textContent, 10);
 			luk = parseInt(root.querySelector(".info .luk").textContent, 10);
 		}
-		if (hasRace) Component.onCharCreationRequest(charname, str, agi, vit, int, dex, luk, _model.entity.head, _model.entity.headpalette, _model.entity.job, _model.entity.sex);
-		else Component.onCharCreationRequest(charname, str, agi, vit, int, dex, luk, _chargen.entity.head, _chargen.entity.headpalette);
+		if (hasRace) {
+			if (_model.entity.job === RACE.DORAM && !isDoramMakeable()) return;
+			Component.onCharCreationRequest(charname, str, agi, vit, int, dex, luk, _model.entity.head, _model.entity.headpalette, _model.entity.job, _model.entity.sex);
+		} else Component.onCharCreationRequest(charname, str, agi, vit, int, dex, luk, _chargen.entity.head, _chargen.entity.headpalette);
 	}
 	/**
 	* Exit the window
@@ -366018,6 +366029,27 @@ function createCharCreate(config) {
 		_chargen.entity.renderEntity();
 	}
 	/**
+	* Show/hide and enable/disable the Doram race option according to
+	* ExternalSettings MakeableRace.Doram.
+	*
+	* @param {HTMLElement} root
+	* @return {boolean}
+	*/
+	function applyDoramAvailability(root) {
+		const doramAllowed = isDoramMakeable();
+		const doramEl = root.querySelector(".doram");
+		if (doramEl) doramEl.style.display = doramAllowed ? "" : "none";
+		const doramRadio = root.querySelector(gridHairstyle ? "#doram_race" : "#doram");
+		if (doramRadio) {
+			doramRadio.disabled = !doramAllowed;
+			if (!doramAllowed && doramRadio.checked) {
+				const humanRadio = root.querySelector(gridHairstyle ? "#human_race" : "#human");
+				if (humanRadio) humanRadio.checked = true;
+			}
+		}
+		return doramAllowed;
+	}
+	/**
 	* Msgstring Texts
 	*/
 	function applyRaceMessages(root) {
@@ -366059,18 +366091,20 @@ function createCharCreate(config) {
 		SpriteRenderer.bind2DContext(_human.ctx, 32, 115);
 		_human.ctx.clearRect(0, 0, _human.ctx.canvas.width, _human.ctx.canvas.height);
 		_human.entity.renderEntity();
-		if (doramSelected) {
-			if (_doram.tick + 500 < tick) {
-				_doram.entity.set({
-					action: 1,
-					direction: 5
-				});
-				_doram.tick = tick;
+		if (_doram.render) {
+			if (doramSelected) {
+				if (_doram.tick + 500 < tick) {
+					_doram.entity.set({
+						action: 1,
+						direction: 5
+					});
+					_doram.tick = tick;
+				}
 			}
+			SpriteRenderer.bind2DContext(_doram.ctx, 32, 115);
+			_doram.ctx.clearRect(0, 0, _doram.ctx.canvas.width, _doram.ctx.canvas.height);
+			_doram.entity.renderEntity();
 		}
-		SpriteRenderer.bind2DContext(_doram.ctx, 32, 115);
-		_doram.ctx.clearRect(0, 0, _doram.ctx.canvas.width, _doram.ctx.canvas.height);
-		_doram.entity.renderEntity();
 		SpriteRenderer.bind2DContext(_model.ctx, 32, 115);
 		_model.ctx.clearRect(0, 0, _model.ctx.canvas.width, _model.ctx.canvas.height);
 		_model.entity.renderEntity();
@@ -366161,6 +366195,7 @@ function createCharCreate(config) {
 				}
 				break;
 			case TYPE.RACE:
+				if (value === RACE.DORAM && !isDoramMakeable()) return;
 				_model.entity.job = value;
 				_model.entity.head = 1;
 				if (_model.entity.job === RACE.HUMAN) {
@@ -366271,6 +366306,11 @@ function createCharCreate(config) {
 			value = 0;
 		}
 		if (select && select.id === "doram_race") {
+			if (!isDoramMakeable()) {
+				const humanRace = root.querySelector("#human_race");
+				if (humanRace) humanRace.checked = true;
+				return;
+			}
 			Client.loadFile(`${DB.INTERFACE_PATH}make_character_ver2/img_human_off.bmp`, (dataURI) => {
 				root.querySelector(".human_label").style.backgroundImage = `url(${dataURI})`;
 			});
