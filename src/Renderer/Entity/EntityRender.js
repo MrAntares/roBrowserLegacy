@@ -840,6 +840,9 @@ const renderElement = (function renderElementClosure() {
 		}
 
 		// Find animation
+		const animActionId = entity.action;
+		const sliceStart = entity.animation.frame;
+		const sliceLength = entity.animation.length;
 		const baseSpeed = act.actions[0] ? getRawActionSpeed(act.actions[0]) : 0;
 		const animation_id = calcAnimation(
 			entity,
@@ -854,11 +857,11 @@ const renderElement = (function renderElementClosure() {
 		}
 		const layers = animation.layers;
 
-		// Play sound (sweep skipped frames on body to match CRenderObject::PlayFrameSounds)
+		// Play sound (sweep skipped frames within the active playback slice on body to match CRenderObject::PlayFrameSounds)
 		if (type === 'body' && typeof entity.sound.playRange === 'function') {
-			entity.sound.playRange(act, action, entity.action, animation_id);
+			entity.sound.playRange(act, action, animActionId, animation_id, sliceStart, sliceLength);
 		} else if (animation.sound > -1) {
-			entity.sound.play(act.sounds[animation.sound], entity.action, animation_id);
+			entity.sound.play(act.sounds[animation.sound], animActionId, animation_id);
 		}
 
 		_position[0] = 0;
