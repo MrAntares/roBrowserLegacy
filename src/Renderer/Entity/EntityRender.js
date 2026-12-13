@@ -841,7 +841,8 @@ const renderElement = (function renderElementClosure() {
 
 		// Find animation
 		const animActionId = entity.action;
-		const sliceStart = entity.animation.frame;
+		const sliceStart =
+			typeof entity.animation.startFrame === 'number' ? entity.animation.startFrame : entity.animation.frame;
 		const sliceLength = entity.animation.length;
 		const baseSpeed = act.actions[0] ? getRawActionSpeed(act.actions[0]) : 0;
 		const animation_id = calcAnimation(

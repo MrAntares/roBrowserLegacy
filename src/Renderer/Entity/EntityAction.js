@@ -73,6 +73,7 @@ function Action() {
 function Animation() {
 	this.tick = 0;
 	this.frame = 0;
+	this.startFrame = 0;
 	this.repeat = true;
 	this.play = true;
 	this.next = false;
@@ -329,6 +330,7 @@ function setAction(option) {
 	anim.tick = Date.now() + 0;
 	anim.delay = 0;
 	anim.frame = option.frame || 0;
+	anim.startFrame = anim.frame;
 	anim.speed = option.speed || false;
 	anim.length = option.length || false;
 	anim.repeat = option.repeat || false;

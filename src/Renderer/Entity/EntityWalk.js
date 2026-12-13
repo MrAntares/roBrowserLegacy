@@ -580,6 +580,8 @@ export function applyPendingKnockback() {
 		this._knockbackDestX = null;
 		this._knockbackDestY = null;
 	} else if (
+		this.ACTION &&
+		this.action === this.ACTION.HURT &&
 		typeof this.damageDestX === 'number' &&
 		typeof this.damageDestY === 'number' &&
 		isFinite(this.damageDestX) &&
