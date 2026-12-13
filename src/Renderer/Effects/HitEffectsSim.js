@@ -12,6 +12,8 @@
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
+import { PRIM_TICK_MS } from './EffectPrimSim.js';
+
 const rad = deg => (deg * Math.PI) / 180;
 const r = (random, k) => Math.min(k - 1, Math.floor(random() * k));
 
@@ -126,6 +128,7 @@ export function hit1Cylinder(facing = 0) {
 		texture: 'ring_blue',
 		attachedEntity: true,
 		frames: cylinderFrames,
+		duration: cylinderFrames * PRIM_TICK_MS,
 		longitude: facing,
 		latitude: -90,
 		offsetUp: HIT_EFFECT.ringLift,
@@ -154,6 +157,7 @@ export function hit3Cylinders(facing = 0) {
 			texture: 'lens2',
 			attachedEntity: true,
 			frames: cylinderFrames,
+			duration: cylinderFrames * PRIM_TICK_MS,
 			longitude: facing,
 			latitude: -90,
 			offsetUp: HIT_EFFECT.ringLift,
@@ -172,6 +176,7 @@ export function hit3Cylinders(facing = 0) {
 			texture: 'lens2',
 			attachedEntity: true,
 			frames: cylinderFrames,
+			duration: cylinderFrames * PRIM_TICK_MS,
 			longitude: facing,
 			latitude: -90,
 			offsetUp: HIT_EFFECT.ringLift,
@@ -201,6 +206,7 @@ export function hit4Cylinder(facing = 0) {
 		texture: 'lens2',
 		attachedEntity: true,
 		frames: cylinderFrames,
+		duration: cylinderFrames * PRIM_TICK_MS,
 		longitude: facing,
 		latitude: -90,
 		offsetUp: HIT_EFFECT.ringLift,
