@@ -9,9 +9,11 @@
  * those units: sizes are units, speeds are units per tick, angles are degrees.
  *
  * Supported primitives:
- *  - 'ring':   a flat textured band (an outer and an inner circle), growing outwards.
- *  - 'sphere': a textured sphere, growing and spinning around the vertical axis.
- *  - 'quad':   a flat textured square lying level, centred on the position (official type 15).
+ *  - 'ring':     a flat textured band (an outer and an inner circle), growing outwards.
+ *  - 'sphere':   a textured sphere, growing and spinning around the vertical axis.
+ *  - 'quad':     a flat textured square lying level, centred on the position (official type 15).
+ *  - 'cylinder': a 3D frustum/cylinder band (official PP_3DCYLINDER / RenderArcBand),
+ *                tilted by latitude/longitude and advancing along its local up axis.
  *
  * Effect description keys (all optional except prim and texture):
  *  - prim {string}          'ring', 'sphere' or 'quad'
@@ -84,7 +86,23 @@ export function createPrimState(effect) {
 		sizeAccel: num(effect.sizeAccel, 0),
 		sizeChangeFrame: num(effect.sizeChangeFrame, -1),
 		sizeChangeSpeed: num(effect.sizeChangeSpeed, 0),
-		sizeChangeAccel: num(effect.sizeChangeAccel, 0)
+		sizeChangeAccel: num(effect.sizeChangeAccel, 0),
+		// PP_3DCYLINDER state
+		innerSize: num(effect.innerSize, 0),
+		innerSpeed: num(effect.innerSpeed, 0),
+		innerAccel: num(effect.innerAccel, 0),
+		outerSize: num(effect.outerSize, 0),
+		outerSpeed: num(effect.outerSpeed, 0),
+		outerAccel: num(effect.outerAccel, 0),
+		heightSize: num(effect.heightSize, 0),
+		heightSpeed: num(effect.heightSpeed, 0),
+		heightAccel: num(effect.heightAccel, 0),
+		maxHeightSize: num(effect.maxHeightSize, 100),
+		speed: num(effect.speed, 0),
+		accel: num(effect.accel, 0),
+		travel: 0,
+		latitude: num(effect.latitude, 0),
+		longitude: num(effect.longitude, 0)
 	};
 }
 
@@ -114,6 +132,16 @@ export function stepPrim(state) {
 
 	state.sizeSpeed += state.sizeAccel;
 	state.size += state.sizeSpeed;
+
+	// PP_3DCYLINDER updates (Prim3DCylinder)
+	state.speed += state.accel;
+	state.travel += state.speed;
+	state.innerSpeed += state.innerAccel;
+	state.innerSize += state.innerSpeed;
+	state.outerSpeed += state.outerAccel;
+	state.outerSize += state.outerSpeed;
+	state.heightSpeed += state.heightAccel;
+	state.heightSize = Math.min(state.maxHeightSize, state.heightSize + state.heightSpeed);
 
 	state.frame++;
 }
@@ -277,6 +305,92 @@ function buildQuad(out, effect, state, center) {
 }
 
 /**
+ * Rotate a client-space point (x, y_down, z) by MakeXRotation(lat) then AppendYRotation(lon),
+ * matching matrix::MakeXRotation + matrix::AppendYRotation in the official client.
+ *
+ * @param {number} px
+ * @param {number} py client Y (down)
+ * @param {number} pz client Z (north)
+ * @param {number} cosLat
+ * @param {number} sinLat
+ * @param {number} cosLon
+ * @param {number} sinLon
+ * @return {Array<number>} [x, y_map, up] in client units (up = -y_down)
+ */
+function rotateLatLon(px, py, pz, cosLat, sinLat, cosLon, sinLon) {
+	// Rx(lat): x1 = px, y1 = py * cosLat - pz * sinLat, z1 = py * sinLat + pz * cosLat
+	const y1 = py * cosLat - pz * sinLat;
+	const z1 = py * sinLat + pz * cosLat;
+	// Ry(lon): x2 = x1 * cosLon + z1 * sinLon, y2 = y1, z2 = -x1 * sinLon + z1 * cosLon
+	const x2 = px * cosLon + z1 * sinLon;
+	const z2 = -px * sinLon + z1 * cosLon;
+	return [x2, z2, -y1];
+}
+
+/**
+ * Build the 3D cylinder band (official PP_3DCYLINDER / RenderArcBand):
+ * inner ring at local y = 0 (v = 1), outer ring at local y = -heightSize (v = 0),
+ * rotated by MakeXRotation(latitude) then AppendYRotation(longitude), translated by
+ * offsetUp and Upward(travel, transform).
+ *
+ * @param {Float32Array} out
+ * @param {object} effect description
+ * @param {object} state
+ * @param {Array} center position, in cells
+ */
+function buildCylinder(out, effect, state, center) {
+	const segments = num(effect.segments, 10);
+	const step = (Math.PI * 2) / segments;
+	const uStep = num(effect.uStep, 0.25);
+	const inner = state.innerSize;
+	const outer = state.outerSize;
+	const height = state.heightSize;
+	const offsetUp = num(effect.offsetUp, 0);
+
+	const lat = (state.latitude * Math.PI) / 180;
+	const lon = (state.longitude * Math.PI) / 180;
+	const cosLat = Math.cos(lat),
+		sinLat = Math.sin(lat);
+	const cosLon = Math.cos(lon),
+		sinLon = Math.sin(lon);
+
+	// Upward(travel): local (0, -travel, 0) rotated by transform
+	const shift = rotateLatLon(0, -state.travel, 0, cosLat, sinLat, cosLon, sinLon);
+	const ox = shift[0];
+	const oy = shift[1];
+	const oup = offsetUp + shift[2];
+
+	let u = 0;
+	let o = 0;
+
+	for (let i = 0; i < segments; ++i) {
+		const a0 = i * step;
+		const a1 = a0 + step;
+		const c0 = Math.cos(a0),
+			s0 = Math.sin(a0);
+		const c1 = Math.cos(a1),
+			s1 = Math.sin(a1);
+		const u0 = u;
+		const u1 = u + uStep;
+
+		const v1 = rotateLatLon(inner * c0, 0, inner * s0, cosLat, sinLat, cosLon, sinLon);
+		const v2 = rotateLatLon(inner * c1, 0, inner * s1, cosLat, sinLat, cosLon, sinLon);
+		const v3 = rotateLatLon(outer * c0, -height, outer * s0, cosLat, sinLat, cosLon, sinLon);
+		const v4 = rotateLatLon(outer * c1, -height, outer * s1, cosLat, sinLat, cosLon, sinLon);
+
+		o = vertex(out, o, center, ox + v1[0], oy + v1[1], oup + v1[2], u0, 1);
+		o = vertex(out, o, center, ox + v3[0], oy + v3[1], oup + v3[2], u0, 0);
+		o = vertex(out, o, center, ox + v2[0], oy + v2[1], oup + v2[2], u1, 1);
+
+		o = vertex(out, o, center, ox + v2[0], oy + v2[1], oup + v2[2], u1, 1);
+		o = vertex(out, o, center, ox + v3[0], oy + v3[1], oup + v3[2], u0, 0);
+		o = vertex(out, o, center, ox + v4[0], oy + v4[1], oup + v4[2], u1, 0);
+
+		u = u1 >= 1 ? 0 : u1;
+	}
+}
+
+/**
  * Fill a vertex buffer with the primitive's triangles in its current state
  *
  * @param {Float32Array} out, primVertexCount(effect) * 5 floats
@@ -289,6 +403,8 @@ export function buildPrimGeometry(out, effect, state, center) {
 		buildSphere(out, effect, state, center);
 	} else if (effect.prim === 'quad') {
 		buildQuad(out, effect, state, center);
+	} else if (effect.prim === 'cylinder') {
+		buildCylinder(out, effect, state, center);
 	} else {
 		buildRing(out, effect, state, center);
 	}

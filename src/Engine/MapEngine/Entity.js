@@ -870,18 +870,20 @@ function onEntityAction(pkt) {
 				target = pkt.damage ? dstEntity : srcEntity;
 
 				// damage or miss display
-				if (
-					dstEntity.objecttype === Entity.TYPE_MOB ||
-					dstEntity.objecttype === Entity.TYPE_NPC_ABR ||
-					dstEntity.objecttype === Entity.TYPE_NPC_BIONIC
-				) {
-					if (pkt.damage > 0) {
-						const EF_Init_Par = {
-							effectId: EffectConst.EF_HIT1,
+				if (pkt.damage > 0 && srcEntity.GID !== dstEntity.GID) {
+					const EF_Init_Par = {
+						effectId: EffectConst.EF_HIT1,
+						ownerAID: pkt.targetGID,
+						startTick: Renderer.tick + pkt.attackMT
+					};
+					EffectManager.spam(EF_Init_Par);
+
+					if (pkt.action === 10 || pkt.action === 13) {
+						EffectManager.spam({
+							effectId: EffectConst.EF_HIT2,
 							ownerAID: pkt.targetGID,
 							startTick: Renderer.tick + pkt.attackMT
-						};
-						EffectManager.spam(EF_Init_Par);
+						});
 					}
 				}
 
