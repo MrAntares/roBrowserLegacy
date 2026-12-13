@@ -562,6 +562,46 @@ function queueDamage(msg) {
 }
 
 /**
+ * Snap entity to any pending knockback destination (`_knockbackDestX/Y` or `damageDestX/Y`)
+ * and update terrain height before starting death (matches CGameActor::SetState(ST_DEAD, 1)
+ * in RenderObject.cpp:1402-1406).
+ */
+export function applyPendingKnockback() {
+	let destX = null;
+	let destY = null;
+	if (
+		typeof this._knockbackDestX === 'number' &&
+		typeof this._knockbackDestY === 'number' &&
+		isFinite(this._knockbackDestX) &&
+		isFinite(this._knockbackDestY)
+	) {
+		destX = this._knockbackDestX;
+		destY = this._knockbackDestY;
+		this._knockbackDestX = null;
+		this._knockbackDestY = null;
+	} else if (
+		typeof this.damageDestX === 'number' &&
+		typeof this.damageDestY === 'number' &&
+		isFinite(this.damageDestX) &&
+		isFinite(this.damageDestY)
+	) {
+		destX = this.damageDestX;
+		destY = this.damageDestY;
+		this.damageDestX = null;
+		this.damageDestY = null;
+	}
+
+	if (destX !== null && destY !== null && (destX !== this.position[0] || destY !== this.position[1])) {
+		this.position[0] = destX;
+		this.position[1] = destY;
+		this.position[2] = Altitude.getCellHeight(destX, destY);
+		if (this.walk && this.walk.lastPos) {
+			this.walk.lastPos.set(this.position);
+		}
+	}
+}
+
+/**
  * Process due damage impacts on the frame loop before movement/state processing
  * (matches CGameActor::ProcessDamageMessages + AM_ATTACKED* in GameObject.cpp:1745-2025).
  */
@@ -570,6 +610,7 @@ function processDamageMessages() {
 	if (!queue || queue.length === 0) {
 		if (this.willBeDead) {
 			this.willBeDead = false;
+			applyPendingKnockback.call(this);
 			if (typeof this.remove === 'function') {
 				this.remove(this.constructor.VT.DEAD);
 			}
@@ -639,15 +680,19 @@ function processDamageMessages() {
 						this.resetRoute();
 						this.setState(this.ACTION.IDLE, false);
 					}
+					this.damageDestX = null;
+					this.damageDestY = null;
 					this._knockbackDestX = msg.cellX;
 					this._knockbackDestY = msg.cellY;
 					this._knockbackStartTick = now;
 				}
 			}
 
-			// Matches GameObject.cpp:2021-2023: trigger deferred death immediately when last queued hit lands
+			// Matches GameObject.cpp:2021-2023 & RenderObject.cpp:1402-1406:
+			// apply authoritative knockback destination before starting deferred death (0ms extra delay).
 			if (this.willBeDead && queue.length === 0) {
 				this.willBeDead = false;
+				applyPendingKnockback.call(this);
 				if (typeof this.remove === 'function') {
 					this.remove(this.constructor.VT.DEAD);
 				}
