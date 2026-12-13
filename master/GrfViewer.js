@@ -264343,7 +264343,7 @@ function walkProcess() {
 		this._fastMoveTrail = false;
 		this._preserveDirection = false;
 		this.isAsuraAttack = false;
-		this.setState(this.ACTION.IDLE, true);
+		this.setState(this.ACTION.IDLE, true, { action: this.ACTION.IDLE });
 		this.onWalkEnd();
 		if (walk.onEnd) {
 			const cb = walk.onEnd;
@@ -264521,22 +264521,24 @@ function entitiesWalkProcess() {
 			if (!wug.animation.play || wug._attackTick >= WARG_ATTACK_FALLBACK_TICKS) wug._activeMotion = 0;
 		} else {
 			const dist = Math.hypot(wugX - ownerX, wugY - ownerY);
+			const isOwnerMoving = this.action === this.ACTION.WALK || this.isFastMoving;
 			let desiredAction = wug.action;
 			if (dist > 3) {
 				const dx = wugX - ownerX;
 				const dy = wugY - ownerY;
 				const radius = dist - .14 * dtTick;
-				const scale = (radius <= 3 ? 2.98 : radius) / dist;
+				const nextRadius = radius <= 3 ? 2.98 : radius;
+				const scale = nextRadius / dist;
 				const newX = ownerX + dx * scale;
 				const newY = ownerY + dy * scale;
 				wug.walk.dist += Math.hypot(newX - wugX, newY - wugY);
 				wug.position[0] = newX;
 				wug.position[1] = newY;
-				if (this.action === this.ACTION.IDLE && dist < 3.2) desiredAction = wug.ACTION.IDLE;
+				if (!isOwnerMoving && this.action !== this.ACTION.HURT && this.action !== this.ACTION.DIE && (dist < 3.2 || nextRadius <= 3)) desiredAction = wug.ACTION.IDLE;
 				else desiredAction = wug.ACTION.WALK;
 			} else if (this.action === this.ACTION.HURT) desiredAction = wug.ACTION.HURT;
 			else if (this.action === this.ACTION.DIE) desiredAction = wug.ACTION.DIE;
-			else if (this.action === this.ACTION.IDLE || dist <= 2.8) desiredAction = wug.ACTION.IDLE;
+			else if (!isOwnerMoving || dist <= 2.8 || wug.action !== wug.ACTION.WALK) desiredAction = wug.ACTION.IDLE;
 			if (wug.action !== desiredAction) wug.setAction({
 				action: desiredAction,
 				frame: 0,
@@ -333908,13 +333910,18 @@ function setState(state, resetPosition = true, option = null) {
 				play: true,
 				...option || {}
 			});
-			else this.action = this.ACTION.WALK;
+			else {
+				this.action = this.ACTION.WALK;
+				this.animation.delay = 0;
+				this.animation.save = false;
+				this.animation.next = false;
+			}
 			break;
 		case this.ACTION.IDLE: {
 			if (typeof this.registerPos === "function") this.registerPos();
 			const isPC = this.objecttype === this.constructor.TYPE_PC || this.objecttype === this.constructor.TYPE_DISGUISED;
 			const wasCombatPose = prevAction === this.ACTION.ATTACK || prevAction === this.ACTION.ATTACK1 || prevAction === this.ACTION.ATTACK2 || prevAction === this.ACTION.ATTACK3 || prevAction === this.ACTION.HURT || prevAction === this.ACTION.SKILL && !this.animation.play;
-			const standAction = isPC && this.ACTION.READYFIGHT !== -1 && (wasCombatPose || this._healthState !== 0) ? this.ACTION.READYFIGHT : this.ACTION.IDLE;
+			const standAction = isPC && this.ACTION.READYFIGHT !== -1 && wasCombatPose ? this.ACTION.READYFIGHT : this.ACTION.IDLE;
 			this.setAction({
 				action: standAction,
 				frame: 0,
