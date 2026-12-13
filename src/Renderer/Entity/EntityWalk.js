@@ -511,6 +511,7 @@ function fastMove(x, y) {
 	if (this.stopMove(x, y, 15, false)) {
 		// Desktop AM_FASTMOVE: freeze motion on frame 7 until arrival
 		this.animation.frame = 7;
+		this.animation.startFrame = 7;
 		this.isMotionFreezed = true;
 	}
 }
