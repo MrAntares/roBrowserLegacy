@@ -123,7 +123,7 @@ function releaseDamage(obj) {
 /**
  * Compute horizontal drift vector in desktop world units per step (MsgEffectDriftDirection, MsgEffect.cpp:133-199).
  *
- * @param {number} motionType - GraphicsSettings.damageMotion (0: owner facing, 1: right, 2: center, 3: left)
+ * @param {number} motionType - GraphicsSettings.damageMotion (0: owner facing, 1: left, 2: center, 3: right)
  * @param {number} entityDirection - roBrowser Entity.direction (0..7)
  * @param {number} cameraYawDeg - Camera.angleFinal[1] in degrees (desktop desiredYaw = -cameraYawDeg)
  * @param {Float32Array|number[]} [out] - optional 2-element output [driftX, driftZ]
@@ -153,16 +153,16 @@ export function computeDriftDirection(motionType, entityDirection, cameraYawDeg,
 		}
 	} else {
 		if (motionType === 1) {
-			// DAMAGE_SKIN_DRIFT_POSITIVE_X (Right)
-			dx = 0.8;
+			// Left (desktop DAMAGE_SKIN_DRIFT_NEGATIVE_X)
+			dx = -0.8;
 			dz = -0.8;
 		} else if (motionType === 2) {
-			// DAMAGE_SKIN_DRIFT_CENTER (Top)
+			// Top / Center (desktop DAMAGE_SKIN_DRIFT_CENTER)
 			dx = 0.01;
 			dz = 0.01;
 		} else if (motionType === 3) {
-			// DAMAGE_SKIN_DRIFT_NEGATIVE_X (Left)
-			dx = -0.8;
+			// Right (desktop DAMAGE_SKIN_DRIFT_POSITIVE_X)
+			dx = 0.8;
 			dz = -0.8;
 		}
 
