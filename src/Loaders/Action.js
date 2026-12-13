@@ -54,10 +54,12 @@ class ACT {
 				this.sounds[i] = this.fp.readBinaryString(40);
 			}
 
-			// Delay
+			// Delay (raw ACT speed in 24ms ticks; matches CActRes::Load & CRenderObject::ProcessMotion)
 			if (this.version >= 2.2) {
 				for (i = 0, count = this.actions.length; i < count; ++i) {
-					this.actions[i].delay = this.fp.readFloat() * 25;
+					const speed = this.fp.readFloat();
+					this.actions[i].speed = speed;
+					this.actions[i].delay = speed * 24;
 				}
 			}
 		}
@@ -78,7 +80,8 @@ class ACT {
 		for (i = 0; i < count; ++i) {
 			actions[i] = {
 				animations: this.readAnimations(),
-				delay: 150
+				speed: 4.0,
+				delay: 96
 			};
 		}
 	}

@@ -645,6 +645,22 @@ function setDelayOnIndex(index, delay) {
 		return;
 	}
 
+	// Clear existing cooldown overlay when server sends delay <= 0 (e.g. cooldown reset)
+	if (!delay || delay <= 0) {
+		_list[index].Delay = 0;
+		if (_activeAnimations.has(index)) {
+			cancelAnimationFrame(_activeAnimations.get(index));
+			_activeAnimations.delete(index);
+		}
+		const root = ShortCut.getRoot();
+		const ui = root && root.querySelector(`.container[data-index="${index}"]`);
+		const existing = ui && ui.querySelector('.cooldown-overlay');
+		if (existing) {
+			existing.remove();
+		}
+		return;
+	}
+
 	// do nothing, the new delay would end sooner.
 	if (_list[index].Delay && _list[index].Delay >= Renderer.tick + delay) {
 		return;
@@ -713,11 +729,12 @@ function setDelayOnIndex(index, delay) {
 }
 
 /**
- * Displays the cooldown over every skill
+ * Displays the cooldown over every skill and updates Session global post-delay timer
  *
  * @param {number} delay in ms
  */
 ShortCut.setGlobalSkillDelay = function setGlobalSkillDelay(delay) {
+	Session.setGlobalSkillDelay(delay);
 	_list.forEach((element, index) => {
 		if (element.isSkill) {
 			setDelayOnIndex(index, delay);
@@ -726,17 +743,29 @@ ShortCut.setGlobalSkillDelay = function setGlobalSkillDelay(delay) {
 };
 
 /**
- * Displays the cooldown over a single skill
+ * Displays the cooldown over a single skill and updates Session skill timer
  *
  * @param {number} ID of the skill
  * @param {number} delay in ms
  */
 ShortCut.setSkillDelay = function setSkillDelay(ID, delay) {
+	Session.setSkillDelay(ID, delay);
 	_list.forEach((element, index) => {
 		if (element.isSkill && element.ID == ID) {
 			setDelayOnIndex(index, delay);
 		}
 	});
+};
+
+/**
+ * Check whether a skill request is ready (100ms early-send tolerance, matches CSession::IsRequestReady).
+ *
+ * @param {number} skillId
+ * @param {number} [now]
+ * @returns {boolean}
+ */
+ShortCut.isSkillRequestReady = function isSkillRequestReady(skillId, now) {
+	return Session.isRequestReady(skillId, now);
 };
 
 /**

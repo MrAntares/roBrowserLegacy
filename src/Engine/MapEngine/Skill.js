@@ -382,12 +382,17 @@ function onSkillAdded(pkt) {
 	SkillWindow.addSkill(pkt.data);
 }
 
+// Skill ID currently triggered by ZC_AUTORUN_SKILL (item/scroll/flywing),
+// matching desktop CGameMode::ignoreSkillInterval (GameMode.cpp:3930, 4038, 4118).
+let _autoCastBypassSkillId = 0;
+
 /**
  * Server notify use that we need to cast a skill
  *
  * @param {object} pkt - PACKET.ZC.AUTORUN_SKILL
  */
 function onAutoCastSkill(pkt) {
+	_autoCastBypassSkillId = pkt && pkt.data ? pkt.data.SKID || 0 : 0;
 	SkillWindow.useSkill(pkt.data);
 }
 
@@ -680,6 +685,16 @@ function onSetSkillDelay(pkt) {
 	ShortCut.setSkillDelay(pkt.SKID, pkt.DelayTM);
 }
 
+function onSetSkillDelayList(pkt) {
+	if (!pkt || !Array.isArray(pkt.delayList)) {
+		return;
+	}
+	for (let i = 0; i < pkt.delayList.length; ++i) {
+		const entry = pkt.delayList[i];
+		ShortCut.setSkillDelay(entry.SKID, entry.DelayTM);
+	}
+}
+
 /**
  * User want to level up a skill
  *
@@ -744,9 +759,13 @@ function onUseSkill(id, level, targetID) {
 			}*/
 	}
 
-	// Client side minimum delay
-	if (entity && entity.amotionTick > Renderer.tick) {
-		// Can't spam skills faster than amotion
+	// Server-driven cooldown & global post-delay gate with 100ms early-send tolerance
+	// (matches CGameMode + CSession::IsRequestReady in GameMode.cpp:4038/4118, Session.cpp:2419-2427).
+	// Bypass when triggered by ZC_AUTORUN_SKILL (ignoreSkillInterval: Fly Wing, scrolls, item skills).
+	const bypassInterval = _autoCastBypassSkillId !== 0 && _autoCastBypassSkillId === id;
+	if (bypassInterval) {
+		_autoCastBypassSkillId = 0;
+	} else if (!isHomun && !isMerc && !Session.isRequestReady(id)) {
 		return;
 	}
 
@@ -853,9 +872,13 @@ SkillTargetSelection.onUseSkillToPos = function onUseSkillToPos(id, level, x, y)
 		}
 	}
 
-	// Client side minimum delay
-	if (entity && entity.amotionTick > Renderer.tick) {
-		// Can't spam skills faster than amotion
+	// Server-driven cooldown & global post-delay gate with 100ms early-send tolerance
+	// (matches CGameMode + CSession::IsRequestReady in GameMode.cpp:4038/4118, Session.cpp:2419-2427).
+	// Bypass when triggered by ZC_AUTORUN_SKILL (ignoreSkillInterval: Fly Wing, scrolls, item skills).
+	const bypassInterval = _autoCastBypassSkillId !== 0 && _autoCastBypassSkillId === id;
+	if (bypassInterval) {
+		_autoCastBypassSkillId = 0;
+	} else if (!isHomun && !isMerc && !Session.isRequestReady(id)) {
 		return;
 	}
 
@@ -1046,6 +1069,7 @@ export default function SkillEngine() {
 	Network.hookPacket(PACKET.ZC.SPIRITS2, onSpiritSphere);
 	Network.hookPacket(PACKET.ZC.MILLENNIUMSHIELD, onMillenniumShield);
 	Network.hookPacket(PACKET.ZC.SKILL_POSTDELAY, onSetSkillDelay);
+	Network.hookPacket(PACKET.ZC.SKILL_POSTDELAY_LIST, onSetSkillDelayList);
 	Network.hookPacket(PACKET.ZC.STARSKILL, onTaekwonMission);
 	Network.hookPacket(PACKET.ZC.MSG_SKILL, onMessageSkill);
 	Network.hookPacket(PACKET.ZC.MONSTER_INFO, onSense);

@@ -14,10 +14,9 @@ import SK from 'DB/Skills/SkillConst.js';
 const SkillAction = {};
 
 const makeAttackSkillAction = (actionProp = 'ATTACK') =>
-	function (entity, tick, pkt) {
-		const holdDelay = pkt && pkt.attackMT ? Math.max(pkt.attackMT, 400) : 400;
+	function (entity) {
 		const nextAction =
-			entity && entity.ACTION && entity.ACTION.READYFIGHT !== undefined
+			entity && entity.ACTION && entity.ACTION.READYFIGHT !== undefined && entity.ACTION.READYFIGHT !== -1
 				? entity.ACTION.READYFIGHT
 				: (entity && entity.ACTION && entity.ACTION.IDLE) || 0;
 		return {
@@ -26,7 +25,6 @@ const makeAttackSkillAction = (actionProp = 'ATTACK') =>
 			repeat: false,
 			play: true,
 			next: {
-				delay: (tick || Date.now()) + holdDelay,
 				action: nextAction,
 				frame: 0,
 				repeat: true,
@@ -37,10 +35,12 @@ const makeAttackSkillAction = (actionProp = 'ATTACK') =>
 	};
 
 const makeGenericSkillAction = (actionProp = 'SKILL', nextActionProp = 'IDLE') =>
-	function (entity, tick, pkt) {
-		const holdDelay = pkt && pkt.attackMT ? Math.max(pkt.attackMT, 400) : 400;
+	function (entity) {
 		const nextAction =
-			entity && entity.ACTION && entity.ACTION[nextActionProp] !== undefined
+			entity &&
+			entity.ACTION &&
+			entity.ACTION[nextActionProp] !== undefined &&
+			entity.ACTION[nextActionProp] !== -1
 				? entity.ACTION[nextActionProp]
 				: (entity && entity.ACTION && entity.ACTION.IDLE) || 0;
 		return {
@@ -49,7 +49,6 @@ const makeGenericSkillAction = (actionProp = 'SKILL', nextActionProp = 'IDLE') =
 			repeat: false,
 			play: true,
 			next: {
-				delay: (tick || Date.now()) + holdDelay,
 				action: nextAction,
 				frame: 0,
 				repeat: true,
@@ -60,12 +59,14 @@ const makeGenericSkillAction = (actionProp = 'SKILL', nextActionProp = 'IDLE') =
 	};
 
 const makeSliceAttackAction = (actionProp = 'ATTACK', startFrame = 0, length = 0, nextActionProp = 'READYFIGHT') =>
-	function (entity, tick, pkt) {
-		const holdDelay = pkt && pkt.attackMT ? Math.max(pkt.attackMT, 400) : 400;
+	function (entity) {
 		const nextAction =
-			entity && entity.ACTION && entity.ACTION[nextActionProp] !== undefined
+			entity &&
+			entity.ACTION &&
+			entity.ACTION[nextActionProp] !== undefined &&
+			entity.ACTION[nextActionProp] !== -1
 				? entity.ACTION[nextActionProp]
-				: entity && entity.ACTION && entity.ACTION.READYFIGHT !== undefined
+				: entity && entity.ACTION && entity.ACTION.READYFIGHT !== undefined && entity.ACTION.READYFIGHT !== -1
 					? entity.ACTION.READYFIGHT
 					: (entity && entity.ACTION && entity.ACTION.IDLE) || 0;
 
@@ -80,7 +81,6 @@ const makeSliceAttackAction = (actionProp = 'ATTACK', startFrame = 0, length = 0
 			repeat: false,
 			play: true,
 			next: {
-				delay: (tick || Date.now()) + holdDelay,
 				action: nextAction,
 				frame: 0,
 				repeat: true,

@@ -408,7 +408,11 @@ class DB {
 		return EquipmentRules.hasJobShieldSprite(...arguments);
 	}
 
-	static getPCAttackMotion(job, sex, itemID, isDualWeapon) {
+	static isSecondaryAttackMode(job, sex, weapon) {
+		return EquipmentRules.isSecondaryAttackMode(...arguments);
+	}
+
+	static getPCAttackMotion(job, sex, itemID, isSecondaryAttack) {
 		return EquipmentRules.getPCAttackMotion(...arguments);
 	}
 

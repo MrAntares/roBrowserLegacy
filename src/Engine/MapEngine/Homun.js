@@ -68,6 +68,9 @@ import StatusProperty from 'DB/Status/StatusProperty.js';
  */
 let _info = {};
 
+let _homunAmotion = 0;
+let _lastHomunAttackTime = 0;
+
 /**
  * Get own homunculus information from server
  *
@@ -75,6 +78,9 @@ let _info = {};
  */
 function onHomunInformation(pkt) {
 	_info = pkt;
+	if (typeof pkt.aspd === 'number' && pkt.aspd >= 0) {
+		_homunAmotion = pkt.aspd;
+	}
 
 	if (!Session.homunId) {
 		return;
@@ -149,6 +155,12 @@ function onHomunParameterChange(pkt) {
 	switch (pkt.param) {
 		case StatusProperty.SPEED:
 			entity.walk.speed = pkt.value;
+			break;
+
+		case StatusProperty.ASPD:
+			if (typeof pkt.value === 'number' && pkt.value >= 0) {
+				_homunAmotion = pkt.value;
+			}
 			break;
 
 		case StatusProperty.EXP:
@@ -255,6 +267,8 @@ HomunInformations.reqDeleteHomun = function reqDeleteHomun() {
 		pkt.type = 0x22f;
 		pkt.command = 2;
 		Network.sendPacket(pkt);
+		_homunAmotion = 0;
+		_lastHomunAttackTime = 0;
 	});
 };
 
@@ -288,11 +302,17 @@ HomunInformations.reqMoveToOwner = function reqMoveToOwner(gid) {
  * @param targetGID
  */
 HomunInformations.reqAttack = function reqAttack(GID, targetGID) {
+	// Matches AiHomunAttack in MercenaryAI.cpp:302-311: throttle by homunculus amotion
+	const now = Date.now();
+	if (_homunAmotion > 0 && _lastHomunAttackTime + _homunAmotion >= now) {
+		return;
+	}
 	const pkt = new PACKET.CZ.REQUEST_ACTNPC();
 	pkt.GID = GID;
 	pkt.targetGID = targetGID;
 	pkt.action = 0;
 	Network.sendPacket(pkt);
+	_lastHomunAttackTime = now;
 };
 
 /**

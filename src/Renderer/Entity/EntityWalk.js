@@ -511,6 +511,7 @@ function fastMove(x, y) {
 	if (this.stopMove(x, y, 15, false)) {
 		// Desktop AM_FASTMOVE: freeze motion on frame 7 until arrival
 		this.animation.frame = 7;
+		this.animation.startFrame = 7;
 		this.isMotionFreezed = true;
 	}
 }
@@ -562,17 +563,66 @@ function queueDamage(msg) {
 }
 
 /**
+ * Snap entity to any pending knockback destination (`_knockbackDestX/Y` or `damageDestX/Y`)
+ * and update terrain height before starting death (matches CGameActor::SetState(ST_DEAD, 1)
+ * in RenderObject.cpp:1402-1406).
+ */
+export function applyPendingKnockback() {
+	let destX = null;
+	let destY = null;
+	if (
+		typeof this._knockbackDestX === 'number' &&
+		typeof this._knockbackDestY === 'number' &&
+		isFinite(this._knockbackDestX) &&
+		isFinite(this._knockbackDestY)
+	) {
+		destX = this._knockbackDestX;
+		destY = this._knockbackDestY;
+		this._knockbackDestX = null;
+		this._knockbackDestY = null;
+	} else if (
+		this.ACTION &&
+		this.action === this.ACTION.HURT &&
+		typeof this.damageDestX === 'number' &&
+		typeof this.damageDestY === 'number' &&
+		isFinite(this.damageDestX) &&
+		isFinite(this.damageDestY)
+	) {
+		destX = this.damageDestX;
+		destY = this.damageDestY;
+		this.damageDestX = null;
+		this.damageDestY = null;
+	}
+
+	if (destX !== null && destY !== null && (destX !== this.position[0] || destY !== this.position[1])) {
+		this.position[0] = destX;
+		this.position[1] = destY;
+		this.position[2] = Altitude.getCellHeight(destX, destY);
+		if (this.walk && this.walk.lastPos) {
+			this.walk.lastPos.set(this.position);
+		}
+	}
+}
+
+/**
  * Process due damage impacts on the frame loop before movement/state processing
  * (matches CGameActor::ProcessDamageMessages + AM_ATTACKED* in GameObject.cpp:1745-2025).
  */
 function processDamageMessages() {
 	const queue = this.damageQueue;
 	if (!queue || queue.length === 0) {
+		if (this.willBeDead) {
+			this.willBeDead = false;
+			applyPendingKnockback.call(this);
+			if (typeof this.remove === 'function') {
+				this.remove(this.constructor.VT.DEAD);
+			}
+		}
 		return;
 	}
 
 	const now = Date.now();
-	for (let i = 0; i < queue.length;) {
+	for (let i = 0; i < queue.length; ) {
 		const msg = queue[i];
 		if (now >= msg.time) {
 			queue.splice(i, 1);
@@ -593,18 +643,32 @@ function processDamageMessages() {
 				this.action === this.ACTION.ATTACK1 ||
 				this.action === this.ACTION.ATTACK2 ||
 				this.action === this.ACTION.ATTACK3;
+			const motionSpeed = typeof msg.attackedMT === 'number' ? msg.attackedMT / 288.0 : 1.0;
+			const skipMonsterNegMotion = !isPC && motionSpeed < -0.00001;
 			const shouldEnterHurt =
-				msg.damage > 0 && !msg.isEndure && this.action !== this.ACTION.DIE && !(isPC && isAttacking);
+				msg.damage > 0 &&
+				!msg.isEndure &&
+				this.action !== this.ACTION.DIE &&
+				!(isPC && isAttacking) &&
+				!skipMonsterNegMotion;
 
 			if (shouldEnterHurt) {
 				this.damageDestX = hasKnockback ? msg.cellX : this.position[0];
 				this.damageDestY = hasKnockback ? msg.cellY : this.position[1];
 				this._knockbackDestX = null;
 				this._knockbackDestY = null;
+				// Matches GameObject.cpp:1988-2002:
+				// - motionSpeed > 1.0: play at normal ACT speed and hold last frame until progress/count >= motionSpeed
+				// - motionSpeed <= 1.0 (> 0): PC scales ACT speed by motionSpeed; non-PC sets raw speed = motionSpeed
 				const opt = {};
-				if (typeof msg.attackedMT === 'number' && msg.attackedMT > 0) {
-					// Desktop motionSpeed = attackedMT / 288.0; scale hurt playback accordingly
-					opt.speed = Math.max(24, msg.attackedMT / 4);
+				if (motionSpeed > 1.0) {
+					opt.motionFinishThreshold = motionSpeed;
+				} else if (motionSpeed > 0) {
+					if (isPC) {
+						opt.speedScale = motionSpeed;
+					} else {
+						opt.overrideSpeed = motionSpeed;
+					}
 				}
 				this.setState(this.ACTION.HURT, true, opt);
 			} else if (hasKnockback) {
@@ -619,9 +683,21 @@ function processDamageMessages() {
 						this.resetRoute();
 						this.setState(this.ACTION.IDLE, false);
 					}
+					this.damageDestX = null;
+					this.damageDestY = null;
 					this._knockbackDestX = msg.cellX;
 					this._knockbackDestY = msg.cellY;
 					this._knockbackStartTick = now;
+				}
+			}
+
+			// Matches GameObject.cpp:2021-2023 & RenderObject.cpp:1402-1406:
+			// apply authoritative knockback destination before starting deferred death (0ms extra delay).
+			if (this.willBeDead && queue.length === 0) {
+				this.willBeDead = false;
+				applyPendingKnockback.call(this);
+				if (typeof this.remove === 'function') {
+					this.remove(this.constructor.VT.DEAD);
 				}
 			}
 		} else {
@@ -716,6 +792,19 @@ function walkProcess() {
 				pos[0] += (this.damageDestX - pos[0]) * ratio;
 				pos[1] += (this.damageDestY - pos[1]) * ratio;
 				pos[2] = Altitude.getCellHeight(pos[0], pos[1]);
+			}
+		}
+		// Safeguard: if entity is hidden/culled/invisible, calcAnimation does not run;
+		// finish ST_DAMAGE once expected hurt duration elapses so actor is never stuck.
+		if (this.animation.play && (this.culled || this.hideEntity || (this.effectColor && !this.effectColor[3]))) {
+			const rawSpeed = typeof this.getActiveRenderSpeed === 'function' ? this.getActiveRenderSpeed() : 4.0;
+			const threshold =
+				typeof this.animation.motionFinishThreshold === 'number' && this.animation.motionFinishThreshold > 0
+					? this.animation.motionFinishThreshold
+					: 1.0;
+			const expectedHurtMs = 3 * rawSpeed * 24.0 * threshold;
+			if (now - this.animation.tick >= expectedHurtMs) {
+				this.animation.play = false;
 			}
 		}
 		if (!this.animation.play) {
@@ -1159,6 +1248,7 @@ export default function Init() {
 	this.preMoveDestX = -1;
 	this.preMoveDestY = -1;
 	this.damageQueue = [];
+	this.willBeDead = false;
 	this._knockbackDestX = null;
 	this._knockbackDestY = null;
 	this._knockbackStartTick = 0;

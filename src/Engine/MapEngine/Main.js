@@ -124,7 +124,7 @@ function onStatusParameterChange(pkt) {
 	WinStats.update('int3', pkt.standardInt);
 	WinStats.update('dex3', pkt.standardDex);
 	WinStats.update('luk3', pkt.standardLuk);
-	WinStats.update('aspd', (pkt.ASPD + pkt.plusASPD) / 4);
+	WinStats.update('aspd', pkt.ASPD);
 	WinStats.update('atak', pkt.attPower);
 	WinStats.update('atak2', pkt.refiningPower);
 	WinStats.update('matak', pkt.min_mattPower);

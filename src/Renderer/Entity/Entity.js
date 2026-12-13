@@ -24,7 +24,7 @@ import entityDisplay from './EntityDisplay.js';
 import entityDialog from './EntityDialog.js';
 import entitySound from './EntitySound.js';
 import entityView from './EntityView.js';
-import entityWalk, { subcellToCoord } from './EntityWalk.js';
+import entityWalk, { subcellToCoord, applyPendingKnockback } from './EntityWalk.js';
 import entityRender from './EntityRender.js';
 import entityRoom from './EntityRoom.js';
 import entityState from './EntityState.js';
@@ -490,6 +490,7 @@ class Entity {
 		if (this.damageQueue) {
 			this.damageQueue.length = 0;
 		}
+		this.willBeDead = false;
 		this.damageDestX = null;
 		this.damageDestY = null;
 		this._knockbackDestX = null;
@@ -554,6 +555,7 @@ class Entity {
 
 			case Entity.VT.DEAD: {
 				if (!is_falcon && !is_cart) {
+					applyPendingKnockback.call(this);
 					if (typeof this.unregisterPos === 'function') {
 						this.unregisterPos();
 					}
@@ -829,7 +831,6 @@ Entity.prototype.hasCart = false;
 Entity.prototype.CartNum = 0;
 Entity.prototype.lastSKID = 0;
 Entity.prototype.lastSkLvl = 0;
-Entity.prototype.amotionTick = 0;
 Entity.prototype.targetGID = 0;
 Entity.prototype.isOverWeight = false;
 Entity.prototype.falcon = null;
