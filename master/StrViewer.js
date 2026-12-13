@@ -78160,6 +78160,88 @@ var init_SessionStorage = __esmMin((() => {
 			this.ping.samples.length = 0;
 			this.ping.averagePing = 0;
 			this.ping.syncRequestTick = 0;
+			this.clearRequestTimers();
+		},
+		/**
+		* Server-driven skill cooldown & global post-delay timers
+		* (matches CSession::m_requestTimers and CSession::IsRequestReady in Session.cpp:2419-2427).
+		* Global post-delay uses sentinel ID 0x241 (577), matching EFST_POSTDELAY in GameModePackets.cpp:6044-6049.
+		*/
+		GLOBAL_POSTDELAY_ID: 577,
+		SKILL_REQUEST_TOLERANCE_MS: 100,
+		requestTimers: [],
+		/**
+		* Register or update a skill cooldown timer.
+		*
+		* @param {number} skillId
+		* @param {number} delayMs
+		* @param {number} [now=Date.now()]
+		*/
+		setSkillDelay(skillId, delayMs, now = Date.now()) {
+			const timers = this.requestTimers;
+			const id = Number(skillId);
+			if (!Number.isFinite(id)) return;
+			const duration = Number(delayMs) || 0;
+			if (duration <= 0) {
+				for (let i = timers.length - 1; i >= 0; --i) if (timers[i].id === id) timers.splice(i, 1);
+				return;
+			}
+			const end = now + duration;
+			for (let i = 0; i < timers.length; ++i) if (timers[i].id === id) {
+				timers[i].end = end;
+				timers[i].duration = duration;
+				return;
+			}
+			timers.push({
+				id,
+				end,
+				duration
+			});
+		},
+		/**
+		* Register or update global skill after-cast post-delay (EFST_POSTDELAY -> ID 0x241).
+		*
+		* @param {number} delayMs
+		* @param {number} [now=Date.now()]
+		*/
+		setGlobalSkillDelay(delayMs, now = Date.now()) {
+			this.setSkillDelay(this.GLOBAL_POSTDELAY_ID, delayMs, now);
+		},
+		/**
+		* Clear global skill after-cast post-delay timer.
+		*/
+		clearGlobalSkillDelay() {
+			this.setSkillDelay(this.GLOBAL_POSTDELAY_ID, 0);
+		},
+		/**
+		* Clear all active skill cooldown timers.
+		*/
+		clearRequestTimers() {
+			this.requestTimers.length = 0;
+		},
+		/**
+		* Check whether a skill request is ready to send, matching desktop CSession::IsRequestReady
+		* (Session.cpp:2419-2427) with the official 100ms early-send tolerance (end - 100 > now).
+		*
+		* @param {number} skillId
+		* @param {number} [now=Date.now()]
+		* @returns {boolean}
+		*/
+		isRequestReady(skillId, now = Date.now()) {
+			const timers = this.requestTimers;
+			const id = Number(skillId);
+			const globalId = this.GLOBAL_POSTDELAY_ID;
+			const tolerance = this.SKILL_REQUEST_TOLERANCE_MS;
+			let ready = true;
+			for (let i = timers.length - 1; i >= 0; --i) {
+				const record = timers[i];
+				if (record.end <= now) {
+					timers.splice(i, 1);
+					continue;
+				}
+				if ((record.id === id || record.id === globalId) && record.end - tolerance > now) ready = false;
+			}
+			return ready;
 		},
 		get serverTick() {
 			return this.getServerTime();
@@ -79013,7 +79095,11 @@ var init_Action = __esmMin((() => {
 				count = this.fp.readLong();
 				this.sounds.length = count;
 				for (i = 0; i < count; ++i) this.sounds[i] = this.fp.readBinaryString(40);
-				if (this.version >= 2.2) for (i = 0, count = this.actions.length; i < count; ++i) this.actions[i].delay = this.fp.readFloat() * 25;
+				if (this.version >= 2.2) for (i = 0, count = this.actions.length; i < count; ++i) {
+					const speed = this.fp.readFloat();
+					this.actions[i].speed = speed;
+					this.actions[i].delay = speed * 24;
+				}
 			}
 		}
 		/**
@@ -79027,7 +79113,8 @@ var init_Action = __esmMin((() => {
 			actions.length = count;
 			for (i = 0; i < count; ++i) actions[i] = {
 				animations: this.readAnimations(),
-				delay: 150
+				speed: 4,
+				delay: 96
 			};
 		}
 		/**
@@ -228415,6 +228502,18 @@ function onResize$3(event) {
 */
 function setDelayOnIndex(index, delay) {
 	if (!_list$4[index]) return;
+	if (!delay || delay <= 0) {
+		_list$4[index].Delay = 0;
+		if (_activeAnimations.has(index)) {
+			cancelAnimationFrame(_activeAnimations.get(index));
+			_activeAnimations.delete(index);
+		}
+		const root = ShortCut.getRoot();
+		const ui = root && root.querySelector(`.container[data-index="${index}"]`);
+		const existing = ui && ui.querySelector(".cooldown-overlay");
+		if (existing) existing.remove();
+		return;
+	}
 	if (_list$4[index].Delay && _list$4[index].Delay >= Renderer.tick + delay) return;
 	_list$4[index].Delay = Renderer.tick + delay;
 	const ui = ShortCut.getRoot().querySelector(`.container[data-index="${index}"]`);
@@ -229015,25 +229114,37 @@ var init_ShortCut = __esmMin((() => {
 		});
 	};
 	/**
-	* Displays the cooldown over every skill
+	* Displays the cooldown over every skill and updates Session global post-delay timer
 	*
 	* @param {number} delay in ms
 	*/
 	ShortCut.setGlobalSkillDelay = function setGlobalSkillDelay(delay) {
+		SessionStorage_default.setGlobalSkillDelay(delay);
 		_list$4.forEach((element, index) => {
 			if (element.isSkill) setDelayOnIndex(index, delay);
 		});
 	};
 	/**
-	* Displays the cooldown over a single skill
+	* Displays the cooldown over a single skill and updates Session skill timer
 	*
 	* @param {number} ID of the skill
 	* @param {number} delay in ms
 	*/
 	ShortCut.setSkillDelay = function setSkillDelay(ID, delay) {
+		SessionStorage_default.setSkillDelay(ID, delay);
 		_list$4.forEach((element, index) => {
 			if (element.isSkill && element.ID == ID) setDelayOnIndex(index, delay);
 		});
+	};
+	/**
+	* Check whether a skill request is ready (100ms early-send tolerance, matches CSession::IsRequestReady).
+	*
+	* @param {number} skillId
+	* @param {number} [now]
+	* @returns {boolean}
+	*/
+	ShortCut.isSkillRequestReady = function isSkillRequestReady(skillId, now) {
+		return SessionStorage_default.isRequestReady(skillId, now);
 	};
 	/**
 	* Remove an element from shortcut
@@ -263847,6 +263958,7 @@ function fastMove(x, y) {
 	this.isFastMoving = true;
 	if (this.stopMove(x, y, 15, false)) {
 		this.animation.frame = 7;
+		this.animation.startFrame = 7;
 		this.isMotionFreezed = true;
 	}
 }
@@ -263890,12 +264002,45 @@ function queueDamage(msg) {
 	this.damageQueue.push(msg);
 }
 /**
+* Snap entity to any pending knockback destination (`_knockbackDestX/Y` or `damageDestX/Y`)
+* and update terrain height before starting death (matches CGameActor::SetState(ST_DEAD, 1)
+* in RenderObject.cpp:1402-1406).
+*/
+function applyPendingKnockback() {
+	let destX = null;
+	let destY = null;
+	if (typeof this._knockbackDestX === "number" && typeof this._knockbackDestY === "number" && isFinite(this._knockbackDestX) && isFinite(this._knockbackDestY)) {
+		destX = this._knockbackDestX;
+		destY = this._knockbackDestY;
+		this._knockbackDestX = null;
+		this._knockbackDestY = null;
+	} else if (this.ACTION && this.action === this.ACTION.HURT && typeof this.damageDestX === "number" && typeof this.damageDestY === "number" && isFinite(this.damageDestX) && isFinite(this.damageDestY)) {
+		destX = this.damageDestX;
+		destY = this.damageDestY;
+		this.damageDestX = null;
+		this.damageDestY = null;
+	}
+	if (destX !== null && destY !== null && (destX !== this.position[0] || destY !== this.position[1])) {
+		this.position[0] = destX;
+		this.position[1] = destY;
+		this.position[2] = Altitude.getCellHeight(destX, destY);
+		if (this.walk && this.walk.lastPos) this.walk.lastPos.set(this.position);
+	}
+}
+/**
 * Process due damage impacts on the frame loop before movement/state processing
 * (matches CGameActor::ProcessDamageMessages + AM_ATTACKED* in GameObject.cpp:1745-2025).
 */
 function processDamageMessages() {
 	const queue = this.damageQueue;
-	if (!queue || queue.length === 0) return;
+	if (!queue || queue.length === 0) {
+		if (this.willBeDead) {
+			this.willBeDead = false;
+			applyPendingKnockback.call(this);
+			if (typeof this.remove === "function") this.remove(this.constructor.VT.DEAD);
+		}
+		return;
+	}
 	const now = Date.now();
 	for (let i = 0; i < queue.length;) {
 		const msg = queue[i];
@@ -263905,13 +264050,19 @@ function processDamageMessages() {
 			const hasKnockback = typeof msg.cellX === "number" && typeof msg.cellY === "number" && msg.cellX >= 0 && msg.cellY >= 0;
 			const isPC = this.objecttype === this.constructor.TYPE_PC || this.objecttype === this.constructor.TYPE_DISGUISED;
 			const isAttacking = this.action === this.ACTION.ATTACK || this.action === this.ACTION.ATTACK1 || this.action === this.ACTION.ATTACK2 || this.action === this.ACTION.ATTACK3;
-			if (msg.damage > 0 && !msg.isEndure && this.action !== this.ACTION.DIE && !(isPC && isAttacking)) {
+			const motionSpeed = typeof msg.attackedMT === "number" ? msg.attackedMT / 288 : 1;
+			const skipMonsterNegMotion = !isPC && motionSpeed < -1e-5;
+			if (msg.damage > 0 && !msg.isEndure && this.action !== this.ACTION.DIE && !(isPC && isAttacking) && !skipMonsterNegMotion) {
 				this.damageDestX = hasKnockback ? msg.cellX : this.position[0];
 				this.damageDestY = hasKnockback ? msg.cellY : this.position[1];
 				this._knockbackDestX = null;
 				this._knockbackDestY = null;
 				const opt = {};
-				if (typeof msg.attackedMT === "number" && msg.attackedMT > 0) opt.speed = Math.max(24, msg.attackedMT / 4);
+				if (motionSpeed > 1) opt.motionFinishThreshold = motionSpeed;
+				else if (motionSpeed > 0) {
+					if (isPC) opt.speedScale = motionSpeed;
+					else opt.overrideSpeed = motionSpeed;
+				}
 				this.setState(this.ACTION.HURT, true, opt);
 			} else if (hasKnockback) {
 				if (this.action === this.ACTION.HURT) {
@@ -263923,10 +264074,17 @@ function processDamageMessages() {
 						this.resetRoute();
 						this.setState(this.ACTION.IDLE, false);
 					}
+					this.damageDestX = null;
+					this.damageDestY = null;
 					this._knockbackDestX = msg.cellX;
 					this._knockbackDestY = msg.cellY;
 					this._knockbackStartTick = now;
 				}
+			}
+			if (this.willBeDead && queue.length === 0) {
+				this.willBeDead = false;
+				applyPendingKnockback.call(this);
+				if (typeof this.remove === "function") this.remove(this.constructor.VT.DEAD);
 			}
 		} else ++i;
 	}
@@ -263980,6 +264138,12 @@ function walkProcess() {
 				pos[1] += (this.damageDestY - pos[1]) * ratio;
 				pos[2] = Altitude.getCellHeight(pos[0], pos[1]);
 			}
+		}
+		if (this.animation.play && (this.culled || this.hideEntity || this.effectColor && !this.effectColor[3])) {
+			const rawSpeed = typeof this.getActiveRenderSpeed === "function" ? this.getActiveRenderSpeed() : 4;
+			const threshold = typeof this.animation.motionFinishThreshold === "number" && this.animation.motionFinishThreshold > 0 ? this.animation.motionFinishThreshold : 1;
+			const expectedHurtMs = 3 * rawSpeed * 24 * threshold;
+			if (now - this.animation.tick >= expectedHurtMs) this.animation.play = false;
 		}
 		if (!this.animation.play) {
 			if (hasDest) {
@@ -264296,6 +264460,7 @@ function Init$11() {
 	this.preMoveDestX = -1;
 	this.preMoveDestY = -1;
 	this.damageQueue = [];
+	this.willBeDead = false;
 	this._knockbackDestX = null;
 	this._knockbackDestY = null;
 	this._knockbackStartTick = 0;
@@ -306859,24 +307024,227 @@ function createEquipmentRules(DB, SexTable) {
 				default: return false;
 			}
 		}
-		static getPCAttackMotion(job, sex, itemID, isDualWeapon) {
-			if (DB.isAssassin(job) && ASSASSIN_DUAL_WEAPON_TYPES.has(DB.getWeaponType(itemID))) return 3;
-			if (isDualWeapon) switch (job) {
-				case JobConst_default.THIEF:
-				case JobConst_default.THIEF_H: return 5.75;
-				case JobConst_default.MERCHANT:
-				case JobConst_default.MERCHANT_H: return 5.85;
-			}
-			else switch (job) {
+		/**
+		* Determine whether a character uses secondary attack mode/motion
+		* (matches desktop CSession::IsJobWeaponAllowed in JobInheritance.cpp:880-1210,
+		* selecting ST_ATTACK2 / ATTACK_MOTION_SECONDARY vs ST_ATTACK / ATTACK_MOTION_PRIMARY).
+		*
+		* Kept separate from isDualWeapon().
+		*
+		* @param {number} job
+		* @param {number} sex (0 = female, 1 = male)
+		* @param {number} weapon itemID or weapon view/type ID
+		* @returns {boolean}
+		*/
+		static isSecondaryAttackMode(job, sex, weapon) {
+			const view = DB.getWeaponType(weapon, true, true);
+			if (DB.isAssassin(job)) return ASSASSIN_DUAL_WEAPON_TYPES.has(view);
+			switch (job) {
+				case JobConst_default.GUNSLINGER:
+				case JobConst_default.REBELLION:
+				case JobConst_default.GUNSLINGER_B:
+				case JobConst_default.REBELLION_B:
+				case JobConst_default.NIGHT_WATCH: return view === WeaponType_default.GUN_RIFLE || view === WeaponType_default.GUN_GATLING || view === WeaponType_default.GUN_SHOTGUN || view === WeaponType_default.GUN_GRANADE;
+				case JobConst_default.NINJA:
+				case JobConst_default.KAGEROU:
+				case JobConst_default.OBORO:
+				case JobConst_default.NINJA_B:
+				case JobConst_default.KAGEROU_B:
+				case JobConst_default.OBORO_B:
+				case JobConst_default.SHINKIRO:
+				case JobConst_default.SHIRANUI: return view === WeaponType_default.SYURIKEN;
+				case JobConst_default.WIZARD:
+				case JobConst_default.WIZARD_H:
+				case JobConst_default.WIZARD_B:
+				case JobConst_default.LINKER:
+				case JobConst_default.WARLOCK:
+				case JobConst_default.WARLOCK_H:
+				case JobConst_default.WARLOCK_B:
+				case JobConst_default.LINKER_B:
+				case JobConst_default.SOUL_REAPER:
+				case JobConst_default.SOUL_REAPER_B:
+				case JobConst_default.ARCH_MAGE:
+				case JobConst_default.SOUL_ASCETIC:
+					if (view === WeaponType_default.SHORTSWORD && sex === 1) return true;
+					if ((view === WeaponType_default.ROD || view === WeaponType_default.TWOHANDROD) && sex === 0) return true;
+					return false;
+				case JobConst_default.ARCHER:
+				case JobConst_default.ARCHER_H:
+				case JobConst_default.ARCHER_B: return view !== WeaponType_default.BOW;
 				case JobConst_default.NOVICE:
+				case JobConst_default.SUPERNOVICE:
 				case JobConst_default.NOVICE_H:
 				case JobConst_default.NOVICE_B:
-				case JobConst_default.SUPERNOVICE:
 				case JobConst_default.SUPERNOVICE_B:
 				case JobConst_default.SUPERNOVICE2:
 				case JobConst_default.SUPERNOVICE2_B:
-				case JobConst_default.HYPER_NOVICE: switch (sex) {
-					case 1: return 5.85;
+				case JobConst_default.HYPER_NOVICE:
+					if (sex === 0) return view === WeaponType_default.SHORTSWORD;
+					if (sex === 1) return view === WeaponType_default.SWORD || view === WeaponType_default.TWOHANDSWORD || view === WeaponType_default.AXE || view === WeaponType_default.TWOHANDAXE || view === WeaponType_default.MACE || view === WeaponType_default.TWOHANDMACE || view === WeaponType_default.ROD || view === WeaponType_default.TWOHANDROD;
+					return false;
+				case JobConst_default.MAGICIAN:
+				case JobConst_default.MAGICIAN_H:
+				case JobConst_default.MAGICIAN_B:
+				case JobConst_default.MERCHANT:
+				case JobConst_default.MERCHANT_H:
+				case JobConst_default.MERCHANT_B: return view === WeaponType_default.SHORTSWORD;
+				case JobConst_default.PRIEST:
+				case JobConst_default.PRIEST_H:
+				case JobConst_default.PRIEST_B:
+				case JobConst_default.ARCHBISHOP:
+				case JobConst_default.ARCHBISHOP_H:
+				case JobConst_default.ARCHBISHOP_B:
+				case JobConst_default.CARDINAL: return view === WeaponType_default.BOOK;
+				case JobConst_default.BLACKSMITH:
+				case JobConst_default.BLACKSMITH_H:
+				case JobConst_default.BLACKSMITH_B:
+				case JobConst_default.MECHANIC:
+				case JobConst_default.MECHANIC_H:
+				case JobConst_default.MECHANIC2:
+				case JobConst_default.MECHANIC2_H:
+				case JobConst_default.MECHANIC_B:
+				case JobConst_default.MECHANIC2_B:
+				case JobConst_default.MEISTER:
+				case JobConst_default.MEISTER2:
+				case JobConst_default.DRUID:
+				case JobConst_default.DRUID_B:
+				case JobConst_default.KARNOS:
+				case JobConst_default.KARNOS_B:
+				case JobConst_default.ALITEA:
+				case JobConst_default.ALCHEMIST:
+				case JobConst_default.ALCHEMIST_H:
+				case JobConst_default.ALCHEMIST_B:
+				case JobConst_default.GENETIC:
+				case JobConst_default.GENETIC_H:
+				case JobConst_default.GENETIC_B:
+				case JobConst_default.BIOLO: return view === WeaponType_default.SWORD || view === WeaponType_default.AXE || view === WeaponType_default.TWOHANDAXE || view === WeaponType_default.MACE;
+				case JobConst_default.ASSASSIN:
+				case JobConst_default.ASSASSIN_H:
+				case JobConst_default.ASSASSIN_B:
+				case JobConst_default.GUILLOTINE_CROSS:
+				case JobConst_default.GUILLOTINE_CROSS_H:
+				case JobConst_default.GUILLOTINE_CROSS_B:
+				case JobConst_default.SHADOW_CROSS: return ASSASSIN_DUAL_WEAPON_TYPES.has(view);
+				case JobConst_default.SAGE:
+				case JobConst_default.SAGE_H:
+				case JobConst_default.SAGE_B:
+				case JobConst_default.SORCERER:
+				case JobConst_default.SORCERER_H:
+				case JobConst_default.SORCERER_B:
+				case JobConst_default.ELEMENTAL_MASTER: return view === WeaponType_default.TWOHANDSPEAR || view === WeaponType_default.ROD || view === WeaponType_default.BOOK || view === WeaponType_default.TWOHANDROD;
+				case JobConst_default.SWORDMAN:
+				case JobConst_default.SWORDMAN_H:
+				case JobConst_default.SWORDMAN_B:
+				case JobConst_default.KNIGHT:
+				case JobConst_default.KNIGHT2:
+				case JobConst_default.CHICKEN:
+				case JobConst_default.KNIGHT_H:
+				case JobConst_default.KNIGHT2_H:
+				case JobConst_default.CHICKEN_H:
+				case JobConst_default.KNIGHT_B:
+				case JobConst_default.KNIGHT2_B:
+				case JobConst_default.CHICKEN_B:
+				case JobConst_default.RUNE_KNIGHT:
+				case JobConst_default.RUNE_KNIGHT_H:
+				case JobConst_default.RUNE_KNIGHT2:
+				case JobConst_default.RUNE_KNIGHT2_H:
+				case JobConst_default.RUNE_CHICKEN2:
+				case JobConst_default.RUNE_CHICKEN2_H:
+				case JobConst_default.RUNE_CHICKEN3:
+				case JobConst_default.RUNE_CHICKEN3_H:
+				case JobConst_default.RUNE_CHICKEN4:
+				case JobConst_default.RUNE_CHICKEN4_H:
+				case JobConst_default.RUNE_CHICKEN5:
+				case JobConst_default.RUNE_CHICKEN5_H:
+				case JobConst_default.RUNE_KNIGHT_B:
+				case JobConst_default.RUNE_KNIGHT2_B:
+				case JobConst_default.DRAGON_KNIGHT:
+				case JobConst_default.DRAGON_KNIGHT2:
+				case JobConst_default.CRUSADER:
+				case JobConst_default.CRUSADER2:
+				case JobConst_default.CHICKEN2:
+				case JobConst_default.CRUSADER_H:
+				case JobConst_default.CRUSADER2_H:
+				case JobConst_default.CHICKEN2_H:
+				case JobConst_default.CRUSADER_B:
+				case JobConst_default.CRUSADER2_B:
+				case JobConst_default.CHICKEN2_B:
+				case JobConst_default.ROYAL_GUARD:
+				case JobConst_default.ROYAL_GUARD_H:
+				case JobConst_default.ROYAL_GUARD2:
+				case JobConst_default.ROYAL_GUARD2_H:
+				case JobConst_default.ROYAL_GUARD_B:
+				case JobConst_default.ROYAL_GUARD2_B:
+				case JobConst_default.IMPERIAL_GUARD:
+				case JobConst_default.IMPERIAL_GUARD2: return view === WeaponType_default.SPEAR || view === WeaponType_default.TWOHANDSPEAR;
+				case JobConst_default.MONK:
+				case JobConst_default.MONK_H:
+				case JobConst_default.MONK_B:
+				case JobConst_default.SURA:
+				case JobConst_default.SURA_H:
+				case JobConst_default.SURA_B:
+				case JobConst_default.INQUISITOR: return view === WeaponType_default.NONE || view === WeaponType_default.KNUKLE;
+				case JobConst_default.THIEF:
+				case JobConst_default.THIEF_H:
+				case JobConst_default.THIEF_B:
+				case JobConst_default.HUNTER:
+				case JobConst_default.HUNTER_H:
+				case JobConst_default.HUNTER_B:
+				case JobConst_default.RANGER:
+				case JobConst_default.RANGER_H:
+				case JobConst_default.RANGER2:
+				case JobConst_default.RANGER2_H:
+				case JobConst_default.RANGER_B:
+				case JobConst_default.RANGER2_B:
+				case JobConst_default.WINDHAWK:
+				case JobConst_default.WINDHAWK2:
+				case JobConst_default.ROGUE:
+				case JobConst_default.ROGUE_H:
+				case JobConst_default.ROGUE_B:
+				case JobConst_default.SHADOW_CHASER:
+				case JobConst_default.SHADOW_CHASER_H:
+				case JobConst_default.SHADOW_CHASER_B:
+				case JobConst_default.ABYSS_CHASER:
+				case JobConst_default.BARD:
+				case JobConst_default.DANCER:
+				case JobConst_default.BARD_H:
+				case JobConst_default.DANCER_H:
+				case JobConst_default.BARD_B:
+				case JobConst_default.DANCER_B:
+				case JobConst_default.MINSTREL:
+				case JobConst_default.WANDERER:
+				case JobConst_default.MINSTREL_H:
+				case JobConst_default.WANDERER_H:
+				case JobConst_default.MINSTREL_B:
+				case JobConst_default.WANDERER_B:
+				case JobConst_default.TROUBADOUR:
+				case JobConst_default.TROUVERE: return view === WeaponType_default.BOW;
+				default: return false;
+			}
+		}
+		/**
+		* PC attack motion hit-frame length
+		* (matches CSession::AttackMotionLength in AttackMotion.cpp:16-60).
+		*
+		* @param {number} job
+		* @param {number} sex (0 = female, 1 = male)
+		* @param {number} itemID
+		* @param {boolean} [isSecondaryAttack]
+		* @returns {number}
+		*/
+		static getPCAttackMotion(job, sex, itemID, isSecondaryAttack) {
+			if (!(typeof isSecondaryAttack === "boolean" ? isSecondaryAttack : EquipmentRules.isSecondaryAttackMode(job, sex, itemID))) switch (job) {
+				case JobConst_default.MERCHANT: return 5.85;
+				case JobConst_default.THIEF: return 5.75;
+			}
+			else {
+				if (DB.isAssassin(job) && ASSASSIN_DUAL_WEAPON_TYPES.has(DB.getWeaponType(itemID, true, true))) return 3;
+				switch (job) {
+					case JobConst_default.NOVICE:
+					case JobConst_default.SUPERNOVICE:
+					case JobConst_default.SUPERNOVICE_B:
+					case JobConst_default.SUPERNOVICE2:
+					case JobConst_default.SUPERNOVICE2_B: if (sex === 1) return 5.85;
 				}
 			}
 			return 6;
@@ -331317,7 +331685,10 @@ var init_DBManager = __esmMin((() => {
 		static hasJobShieldSprite(job, shieldView) {
 			return EquipmentRules.hasJobShieldSprite(...arguments);
 		}
-		static getPCAttackMotion(job, sex, itemID, isDualWeapon) {
+		static isSecondaryAttackMode(job, sex, weapon) {
+			return EquipmentRules.isSecondaryAttackMode(...arguments);
+		}
+		static getPCAttackMotion(job, sex, itemID, isSecondaryAttack) {
 			return EquipmentRules.getPCAttackMotion(...arguments);
 		}
 		static isDualWeapon(job, sex, weaponType) {
@@ -333155,11 +333526,107 @@ function Action() {
 function Animation() {
 	this.tick = 0;
 	this.frame = 0;
+	this.startFrame = 0;
 	this.repeat = true;
 	this.play = true;
 	this.next = false;
 	this.delay = 0;
 	this.save = false;
+	this.speed = false;
+	this.length = false;
+	this.speedScale = 1;
+	this.motionSpeedScale = 1;
+	this.overrideSpeed = null;
+	this.motionFinishThreshold = 1;
+}
+/**
+* Set pending motion speed scale factor from attackMT
+* (matches CPc::SetModifyFactorOfmotionSpeed in Player.cpp:595-608 and
+* CGameActor::SetModifyFactorOfmotionSpeed in RenderObject.cpp:2700-2707).
+* Consumed and reset to 1.0 on the next setAction() call.
+*
+* @param {number} value attackMT in ms
+*/
+function setModifyFactorOfMotionSpeed(value) {
+	if (typeof value !== "number" || !isFinite(value) || value <= 0) {
+		this.animation.motionSpeedScale = 1;
+		return;
+	}
+	let speed = value;
+	if (!((this.objecttype === this.constructor.TYPE_PC || this.objecttype === this.constructor.TYPE_DISGUISED) && DB.isBow(DB.getWeaponType(this.weapon, true))) && speed > MAX_ATTACK_SPEED) speed = MAX_ATTACK_SPEED;
+	this.animation.motionSpeedScale = speed / AVG_ATTACK_SPEED$1;
+}
+/**
+* Override active animation speed in raw ACT 24ms-tick units
+* (matches CRenderObject::SetAnimationSpeed in RenderObject.cpp:658-665).
+*
+* @param {number} rawSpeed
+*/
+function setAnimationSpeed(rawSpeed) {
+	if (typeof rawSpeed === "number" && isFinite(rawSpeed) && rawSpeed > 0) this.animation.overrideSpeed = rawSpeed;
+}
+/**
+* Resolve raw ACT speed (in 24ms ticks, clamped >= 1.0) for an action entry.
+*
+* @param {object|null} actAction
+* @returns {number}
+*/
+function getRawActionSpeed$1(actAction) {
+	if (actAction && typeof actAction.speed === "number" && actAction.speed > 0) return Math.max(actAction.speed, 1);
+	if (actAction && typeof actAction.delay === "number" && actAction.delay > 0) return Math.max(actAction.delay / ACT_TICK_MS$2, 1);
+	return 4;
+}
+/**
+* Resolve the entity's current body ACT action entry (if cached in Client/MemoryManager).
+*
+* @param {number} [actionOverride]
+* @returns {{ act: object, action: object }|null}
+*/
+function getCachedBodyAction(actionOverride) {
+	const files = this.files && this.files.body;
+	if (!files || !files.act) return null;
+	const act = Client.loadFile(files.act);
+	if (!act || !act.actions || !act.actions.length) return null;
+	const actionIdx = (typeof actionOverride === "number" && actionOverride >= 0 ? actionOverride : this.action < 0 ? this.ACTION.IDLE : this.action) * 8 % act.actions.length;
+	const action = act.actions[actionIdx];
+	if (!action || !action.animations || !action.animations.length) return null;
+	return {
+		act,
+		action
+	};
+}
+/**
+* Compute active render.speed in raw ACT 24ms-tick units
+* (matches CRenderObject::SetAction in RenderObject.cpp:499-535).
+*
+* @param {number} [actionOverride]
+* @returns {number}
+*/
+function getActiveRenderSpeed(actionOverride) {
+	const anim = this.animation;
+	if (anim && typeof anim.speed === "number" && anim.speed > 0) return anim.speed / ACT_TICK_MS$2;
+	if (anim && typeof anim.overrideSpeed === "number" && anim.overrideSpeed > 0) return anim.overrideSpeed;
+	const cached = getCachedBodyAction.call(this, actionOverride);
+	return (cached ? getRawActionSpeed$1(cached.action) : 4) * (anim && typeof anim.speedScale === "number" && anim.speedScale > 0 ? anim.speedScale : 1);
+}
+/**
+* Scan the entity's current attack action for the "atk" sound frame
+* (matches CGameActor::GetAttackMotion in RenderObject.cpp:2297-2314).
+*
+* @param {number} [actionOverride]
+* @returns {number}
+*/
+function getAttackMotionFrame(actionOverride) {
+	const cached = getCachedBodyAction.call(this, actionOverride);
+	if (!cached) return -1;
+	const { act, action } = cached;
+	const count = Math.max(action.animations.length, 1);
+	const sounds = act.sounds || [];
+	for (let frame = 0; frame < count; ++frame) {
+		const soundIdx = action.animations[frame].sound;
+		if (soundIdx !== -1 && sounds[soundIdx] === "atk") return frame;
+	}
+	return count - (count !== 1 ? 2 : 1);
 }
 /**
 * Check whether an action represents a special state where walk requests are
@@ -333211,7 +333678,8 @@ function setAction(option) {
 	}
 	if (option.action === this.ACTION.ATTACK) {
 		if (this.objecttype === this.constructor.TYPE_PC) {
-			const attack = DB.getWeaponAction(this.weapon, this._job, this._sex);
+			let attack = DB.getWeaponAction(this.weapon, this._job, this._sex);
+			if (attack === 0 && this.weapon > 0 && DB.isSecondaryAttackMode(this._job, this._sex, this.weapon)) attack = 2;
 			option.action = [
 				this.ACTION.ATTACK1,
 				this.ACTION.ATTACK2,
@@ -333236,10 +333704,15 @@ function setAction(option) {
 	anim.tick = Date.now() + 0;
 	anim.delay = 0;
 	anim.frame = option.frame || 0;
+	anim.startFrame = anim.frame;
 	anim.speed = option.speed || false;
 	anim.length = option.length || false;
 	anim.repeat = option.repeat || false;
 	anim.play = typeof option.play !== "undefined" ? option.play : true;
+	anim.speedScale = typeof option.speedScale === "number" && option.speedScale > 0 ? option.speedScale : typeof anim.motionSpeedScale === "number" && anim.motionSpeedScale > 0 ? anim.motionSpeedScale : 1;
+	anim.motionSpeedScale = 1;
+	anim.overrideSpeed = typeof option.overrideSpeed === "number" && option.overrideSpeed > 0 ? option.overrideSpeed : null;
+	anim.motionFinishThreshold = typeof option.motionFinishThreshold === "number" && option.motionFinishThreshold > 0 ? option.motionFinishThreshold : 1;
 	if (this.isFastMoving && option.play === true && this._bodyState !== StatusState_default.BodyState.STONE && this._bodyState !== StatusState_default.BodyState.FREEZE) this.isMotionFreezed = false;
 	anim.next = option.next || false;
 	anim.save = false;
@@ -333289,16 +333762,20 @@ function setState(state, resetPosition = true, option = null) {
 			});
 			else this.action = this.ACTION.WALK;
 			break;
-		case this.ACTION.IDLE:
+		case this.ACTION.IDLE: {
 			if (typeof this.registerPos === "function") this.registerPos();
+			const isPC = this.objecttype === this.constructor.TYPE_PC || this.objecttype === this.constructor.TYPE_DISGUISED;
+			const wasCombatPose = prevAction === this.ACTION.ATTACK || prevAction === this.ACTION.ATTACK1 || prevAction === this.ACTION.ATTACK2 || prevAction === this.ACTION.ATTACK3 || prevAction === this.ACTION.HURT || prevAction === this.ACTION.SKILL && !this.animation.play;
+			const standAction = isPC && this.ACTION.READYFIGHT !== -1 && (wasCombatPose || this._healthState !== 0) ? this.ACTION.READYFIGHT : this.ACTION.IDLE;
 			this.setAction({
-				action: this.ACTION.IDLE,
+				action: standAction,
 				frame: 0,
 				repeat: true,
 				play: true,
 				...option || {}
 			});
 			break;
+		}
 		case this.ACTION.HURT:
 			if (typeof this.registerPos === "function") this.registerPos();
 			if (typeof this.damageDestX !== "number" || typeof this.damageDestY !== "number") {
@@ -333356,6 +333833,10 @@ function Init$9() {
 	this.animation = new Animation();
 	this.setAction = setAction;
 	this.setState = setState;
+	this.setModifyFactorOfMotionSpeed = setModifyFactorOfMotionSpeed;
+	this.setAnimationSpeed = setAnimationSpeed;
+	this.getActiveRenderSpeed = getActiveRenderSpeed;
+	this.getAttackMotionFrame = getAttackMotionFrame;
 	this.isSpecialState = function(act) {
 		return isSpecialState(this, typeof act === "number" ? act : this.action);
 	};
@@ -333473,11 +333954,16 @@ function Init$9() {
 			this.ACTION.WALK = 1;
 	}
 }
+var ACT_TICK_MS$2, AVG_ATTACK_SPEED$1, MAX_ATTACK_SPEED;
 var init_EntityAction = __esmMin((() => {
 	init_DBManager();
 	init_Altitude$1();
+	init_Client();
 	init_SessionStorage();
 	init_StatusState();
+	ACT_TICK_MS$2 = 24;
+	AVG_ATTACK_SPEED$1 = 432;
+	MAX_ATTACK_SPEED = 432;
 }));
 // src/Renderer/Entity/EntityOverlay.js
 var EntityOverlay;
@@ -334138,6 +334624,8 @@ var init_EntitySound = __esmMin((() => {
 		constructor() {
 			this._lastActionId = -1;
 			this._lastAnimationId = -1;
+			this._lastSliceStart = 0;
+			this._lastSliceCount = 0;
 			this._lastFileName = null;
 			this._animCounter = -1;
 			this.attackFile = null;
@@ -334162,11 +334650,64 @@ var init_EntitySound = __esmMin((() => {
 			SoundManager.playPosition(fileName, this.entity.position);
 		}
 		/**
+		* Play sounds for all frames traversed between the last rendered frame and curMotion,
+		* constrained to the active playback slice `[startFrame, startFrame + sliceLength)`
+		* including wrap-around on looping actions (matches CRenderObject::PlayFrameSounds in RenderObject.cpp:366-425).
+		* Prevents high-ASPD or low-FPS frame skips from dropping attack/footstep sounds
+		* without emitting cues outside a sliced animation (e.g. Monk combo skills).
+		*
+		* @param {object} act ACT resource ({ sounds })
+		* @param {object} action Action entry ({ animations })
+		* @param {number} actionId Current entity action ID
+		* @param {number} curMotion Current animation frame index
+		* @param {number} [startFrame=0] Slice playback start frame (entity.animation.frame)
+		* @param {number|boolean} [sliceLength=0] Optional slice length (entity.animation.length)
+		*/
+		playRange(act, action, actionId, curMotion, startFrame = 0, sliceLength = 0) {
+			if (!act || !action || !action.animations || !action.animations.length) return;
+			if (this.entity.objecttype === this.entity.constructor.TYPE_PET) return;
+			const sounds = act.sounds;
+			const frames = action.animations;
+			const count = frames.length;
+			const emitFrameSound = (frameIdx) => {
+				const frame = frames[frameIdx];
+				if (!frame || frame.sound <= -1 || !sounds) return;
+				let fileName = sounds[frame.sound];
+				if (!fileName) return;
+				if (fileName === "atk") {
+					if (!this.attackFile) return;
+					fileName = this.attackFile;
+				}
+				SoundManager.playPosition(fileName, this.entity.position);
+			};
+			const sliceStart = typeof startFrame === "number" && startFrame > 0 ? startFrame % count : 0;
+			const sliceCount = typeof sliceLength === "number" && sliceLength > 0 ? Math.min(sliceLength, count) : count;
+			const curOffset = ((curMotion - sliceStart) % count + count) % count;
+			if (curOffset >= sliceCount) {
+				if (this._lastActionId !== actionId || this._lastAnimationId !== curMotion) emitFrameSound(curMotion);
+			} else if (!(this._lastActionId === actionId && this._lastSliceStart === sliceStart && this._lastSliceCount === sliceCount && this._lastAnimationId >= 0)) for (let o = 0; o <= curOffset; ++o) emitFrameSound((sliceStart + o) % count);
+			else if (this._lastAnimationId !== curMotion) {
+				const lastOffset = ((this._lastAnimationId - sliceStart) % count + count) % count;
+				if (lastOffset >= sliceCount) for (let o = 0; o <= curOffset; ++o) emitFrameSound((sliceStart + o) % count);
+				else if (lastOffset < curOffset) for (let o = lastOffset + 1; o <= curOffset; ++o) emitFrameSound((sliceStart + o) % count);
+				else {
+					for (let o = lastOffset + 1; o < sliceCount; ++o) emitFrameSound((sliceStart + o) % count);
+					for (let o = 0; o <= curOffset; ++o) emitFrameSound((sliceStart + o) % count);
+				}
+			}
+			this._lastActionId = actionId;
+			this._lastAnimationId = curMotion;
+			this._lastSliceStart = sliceStart;
+			this._lastSliceCount = sliceCount;
+		}
+		/**
 		* Reset action and animation
 		*/
 		free() {
 			this._lastActionId = -1;
 			this._lastAnimationId = -1;
+			this._lastSliceStart = 0;
+			this._lastSliceCount = 0;
 			this._lastFileName = null;
 			this._animCounter = -1;
 		}
@@ -335676,26 +336217,35 @@ function renderSecondBody(entity, layers, spr, pal, files, type, _position, opti
 	}
 }
 /**
-* Get animation delay
+* Resolve raw ACT speed in 24ms ticks (clamped >= 1.0, fallback 4.0)
+* matching CActRes::Speed (ActionResource.cpp:292-298) & CRenderObject::SetAction (RenderObject.cpp:500-516).
+*
+* @param {object} act
+* @returns {number}
+*/
+function getRawActionSpeed(act) {
+	if (act && typeof act.speed === "number" && act.speed > 0) return Math.max(act.speed, 1);
+	if (act && typeof act.delay === "number" && act.delay > 0) return Math.max(act.delay / ACT_TICK_MS$1, 1);
+	return 4;
+}
+/**
+* Get animation frame delay in milliseconds
 * TODO: search how works the delay on walk and aspd.
 *
 * @param {string} type
-* @param {string} entity
+* @param {object} entity
 * @param {object} act
-* @returns {number} delay
+* @param {number} [baseSpeed]
+* @returns {number} delay in ms
 */
-function getAnimationDelay(type, entity, act, baseDelay) {
+function getAnimationDelay(type, entity, act, baseSpeed) {
 	if (entity.objecttype === entity.constructor.TYPE_WUG) {
-		const rawDelay = baseDelay || act && act.delay || 100;
-		return Math.max(rawDelay * MSGEFFECT_DELAY_SCALE, 16);
+		const rawSpeed = baseSpeed || getRawActionSpeed(act);
+		return Math.max(rawSpeed * MSGEFFECT_TICK_MS, MSGEFFECT_TICK_MS);
 	}
-	if (type === "body" && entity.action === entity.ACTION.WALK && entity.objecttype !== entity.constructor.TYPE_FALCON) return act.delay / 150 * entity.walk.speed;
-	if (entity.action === entity.ACTION.ATTACK || entity.action === entity.ACTION.ATTACK1 || entity.action === entity.ACTION.ATTACK2 || entity.action === entity.ACTION.ATTACK3) {
-		if (act && act.delay && act.delay > 0) return act.delay;
-		if (entity.attack_speed && act && act.animations && act.animations.length > 0) return Math.max(entity.attack_speed / act.animations.length, 100);
-		return 150;
-	}
-	return act && act.delay || 150;
+	const anim = entity.animation;
+	if (anim && typeof anim.overrideSpeed === "number" && anim.overrideSpeed > 0) return anim.overrideSpeed * ACT_TICK_MS$1;
+	return (typeof entity._bodyActionRawSpeed === "number" && entity._bodyActionRawSpeed > 0 ? entity._bodyActionRawSpeed : getRawActionSpeed(act)) * (anim && typeof anim.speedScale === "number" && anim.speedScale > 0 ? anim.speedScale : 1) * ACT_TICK_MS$1;
 }
 /**
 * Calculate animations
@@ -335733,7 +336283,7 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 		let motionCount = animCount || 1;
 		if (animation.length) motionCount = animation.length;
 		motionCount = Math.max(motionCount, 1);
-		const motionSpeed = Math.max(act.delay || 1, 1);
+		const motionSpeed = typeof entity._bodyActionRawSpeed === "number" && entity._bodyActionRawSpeed > 0 ? entity._bodyActionRawSpeed : getRawActionSpeed(act);
 		const distFactor = entity.objecttype === entity.constructor.TYPE_CART ? CART_DIST_TO_MOTION : WALK_DIST_TO_MOTION;
 		let phase;
 		const nowTick = Date.now();
@@ -335759,17 +336309,29 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 		return anim;
 	}
 	const safeCount = Math.max(animCount, 1);
-	const step = Math.floor(Math.max(0, tick) / delay);
-	anim = Math.min(step, safeCount - 1);
-	anim %= safeCount;
+	const progress = Math.max(0, tick) / delay;
+	const step = Math.floor(progress);
+	const normProgress = progress / safeCount;
+	const finishThreshold = typeof animation.motionFinishThreshold === "number" && animation.motionFinishThreshold > 0 ? animation.motionFinishThreshold : 1;
+	let frameOffset = step % safeCount;
+	if (normProgress >= 1) frameOffset = safeCount - 1;
+	anim = frameOffset;
 	anim += safeCount * headDir;
 	anim += animation.frame;
 	anim %= animSize;
 	const lastFrame = animation.frame + safeCount - 1;
-	if (type === "body" && step >= safeCount - 1) {
-		animation.frame = anim = Math.min(lastFrame, animSize - 1);
-		animation.play = false;
-		if (animation.next) entity.setAction(animation.next);
+	if (type === "body" && normProgress >= finishThreshold) {
+		const finalFrame = Math.min(lastFrame, animSize - 1);
+		anim = finalFrame;
+		if (entity._deferNextAction) entity._pendingFinish = {
+			frame: finalFrame,
+			next: animation.next || null
+		};
+		else {
+			animation.frame = finalFrame;
+			animation.play = false;
+			if (animation.next) entity.setAction(animation.next);
+		}
 	}
 	return Math.max(0, Math.min(anim, animSize - 1));
 }
@@ -335848,7 +336410,7 @@ function Init$3() {
 	this.renderLayer = renderLayer;
 	this.renderEntity = renderEntity;
 }
-var WALK_STEP_SIZE, WALK_DIST_TO_MOTION, CART_DIST_TO_MOTION, MSGEFFECT_DELAY_SCALE, _snapshotPool, _scratchPosition, _scratchColor, renderGUI, SPRITE_LIFT, calculateBoundingRect, renderEntity, renderElement;
+var WALK_CELL_SIZE, WALK_DIST_TO_MOTION, CART_DIST_TO_MOTION, ACT_TICK_MS$1, MSGEFFECT_TICK_MS, _snapshotPool, _scratchPosition, _scratchColor, renderGUI, SPRITE_LIFT, calculateBoundingRect, renderEntity, renderElement;
 var init_EntityRender = __esmMin((() => {
 	init_gl_matrix();
 	init_Camera();
@@ -335861,10 +336423,11 @@ var init_EntityRender = __esmMin((() => {
 	init_Graphics();
 	init_GR2ModelRenderer();
 	init_EntityComposer();
-	WALK_STEP_SIZE = 4.6;
-	WALK_DIST_TO_MOTION = WALK_STEP_SIZE * .37 * 4 * 25;
-	CART_DIST_TO_MOTION = WALK_STEP_SIZE * .23 * 4 * 25;
-	MSGEFFECT_DELAY_SCALE = .64;
+	WALK_CELL_SIZE = 5;
+	WALK_DIST_TO_MOTION = WALK_CELL_SIZE * .37 * 4;
+	CART_DIST_TO_MOTION = WALK_CELL_SIZE * .23 * 4;
+	ACT_TICK_MS$1 = 24;
+	MSGEFFECT_TICK_MS = 16;
 	_snapshotPool = [];
 	_scratchPosition = /* @__PURE__ */ new Float32Array(3);
 	_scratchColor = /* @__PURE__ */ new Float32Array(4);
@@ -336018,6 +336581,19 @@ var init_EntityRender = __esmMin((() => {
 			SpriteRenderer.position.set(self.position);
 			this.attachments.renderBefore(Date.now());
 			SpriteRenderer.zIndex = 1;
+			this._deferNextAction = true;
+			this._pendingFinish = null;
+			this._bodyActionRawSpeed = null;
+			if (self.objecttype === Entity.TYPE_PC || self.objecttype === Entity.TYPE_MERC) {
+				const bodyFiles = self.files && self.files.body;
+				const bodyAct = bodyFiles && bodyFiles.act ? Client.loadFile(bodyFiles.act) : null;
+				if (bodyAct && bodyAct.actions && bodyAct.actions.length) {
+					const safeDir = Number.isFinite(self.direction) ? self.direction : 0;
+					const bodyActionIdx = (action * 8 + ((Camera.direction + safeDir) % 8 + 8) % 8) % bodyAct.actions.length;
+					const bodyActionEntry = bodyAct.actions[bodyActionIdx];
+					if (bodyActionEntry) this._bodyActionRawSpeed = getRawActionSpeed(bodyActionEntry);
+				}
+			}
 			switch (self.objecttype) {
 				case Entity.TYPE_PC:
 				case Entity.TYPE_MERC:
@@ -336077,6 +336653,15 @@ var init_EntityRender = __esmMin((() => {
 					});
 			}
 			SpriteRenderer.zIndex = 1;
+			this._bodyActionRawSpeed = null;
+			this._deferNextAction = false;
+			if (this._pendingFinish) {
+				const pending = this._pendingFinish;
+				this._pendingFinish = null;
+				this.animation.frame = pending.frame;
+				this.animation.play = false;
+				if (pending.next) this.setAction(pending.next);
+			}
 		};
 	})();
 	renderElement = (function renderElementClosure() {
@@ -336093,12 +336678,16 @@ var init_EntityRender = __esmMin((() => {
 			const actionIdx = (safeAction * 8 + ((Camera.direction + safeDir) % 8 + 8) % 8) % act.actions.length;
 			const action = act.actions[actionIdx];
 			if (!action || !action.animations || !action.animations.length) return;
-			const baseDelay = act.actions[0] ? act.actions[0].delay : 0;
-			const animation_id = calcAnimation(entity, action, type, Math.max(0, Date.now() - entity.animation.tick), baseDelay);
+			const animActionId = entity.action;
+			const sliceStart = typeof entity.animation.startFrame === "number" ? entity.animation.startFrame : entity.animation.frame;
+			const sliceLength = entity.animation.length;
+			const baseSpeed = act.actions[0] ? getRawActionSpeed(act.actions[0]) : 0;
+			const animation_id = calcAnimation(entity, action, type, Math.max(0, Date.now() - entity.animation.tick), baseSpeed);
 			const animation = action.animations[animation_id];
 			if (!animation) return;
 			const layers = animation.layers;
-			if (animation.sound > -1) entity.sound.play(act.sounds[animation.sound], entity.action, animation_id);
+			if (type === "body" && typeof entity.sound.playRange === "function") entity.sound.playRange(act, action, animActionId, animation_id, sliceStart, sliceLength);
+			else if (animation.sound > -1) entity.sound.play(act.sounds[animation.sound], animActionId, animation_id);
 			_position[0] = 0;
 			_position[1] = 0;
 			if (animation.pos.length && !is_main) {
@@ -337718,6 +338307,7 @@ var init_Entity$1 = __esmMin((() => {
 			this.aura.remove();
 			this.dropEffect.free();
 			if (this.damageQueue) this.damageQueue.length = 0;
+			this.willBeDead = false;
 			this.damageDestX = null;
 			this.damageDestY = null;
 			this._knockbackDestX = null;
@@ -337769,6 +338359,7 @@ var init_Entity$1 = __esmMin((() => {
 					break;
 				case Entity.VT.DEAD:
 					if (!is_falcon && !is_cart) {
+						applyPendingKnockback.call(this);
 						if (typeof this.unregisterPos === "function") this.unregisterPos();
 						this.setAction({
 							action: this.ACTION.DIE,
@@ -337997,7 +338588,6 @@ var init_Entity$1 = __esmMin((() => {
 	Entity.prototype.CartNum = 0;
 	Entity.prototype.lastSKID = 0;
 	Entity.prototype.lastSkLvl = 0;
-	Entity.prototype.amotionTick = 0;
 	Entity.prototype.targetGID = 0;
 	Entity.prototype.isOverWeight = false;
 	Entity.prototype.falcon = null;
@@ -338337,10 +338927,24 @@ function setCulled(entity, culled) {
 */
 function cull() {
 	const culling = getCulling();
+	let culledToProcess = null;
 	for (let i = 0, count = _list.length; i < count; ++i) {
 		const entity = _list[i];
 		setCulled(entity, isCulled(culling, entity));
-		if (entity.culled && entity.GID > 0 && (entity.GID === SessionStorage_default.homunId || entity.GID === SessionStorage_default.mercId) && typeof entity.walkProcess === "function") entity.walkProcess();
+		if (entity.culled) {
+			const isPlayerCompanion = entity.GID > 0 && (entity.GID === SessionStorage_default.homunId || entity.GID === SessionStorage_default.mercId);
+			const hasPendingDamage = entity.willBeDead || entity.damageQueue && entity.damageQueue.length > 0;
+			const isHurt = entity.action === entity.ACTION.HURT;
+			if (isPlayerCompanion || hasPendingDamage || isHurt) {
+				if (!culledToProcess) culledToProcess = [];
+				culledToProcess.push(entity);
+			}
+		}
+	}
+	if (culledToProcess) for (let i = 0, count = culledToProcess.length; i < count; ++i) {
+		const entity = culledToProcess[i];
+		if ((entity.willBeDead || entity.damageQueue && entity.damageQueue.length > 0) && typeof entity.processDamageMessages === "function") entity.processDamageMessages();
+		if ((entity.GID > 0 && (entity.GID === SessionStorage_default.homunId || entity.GID === SessionStorage_default.mercId) || entity.action === entity.ACTION.HURT) && typeof entity.walkProcess === "function") entity.walkProcess();
 	}
 }
 /**
@@ -352051,7 +352655,7 @@ function onStatusParameterChange(pkt) {
 	WinStatsController.update("int3", pkt.standardInt);
 	WinStatsController.update("dex3", pkt.standardDex);
 	WinStatsController.update("luk3", pkt.standardLuk);
-	WinStatsController.update("aspd", (pkt.ASPD + pkt.plusASPD) / 4);
+	WinStatsController.update("aspd", pkt.ASPD);
 	WinStatsController.update("atak", pkt.attPower);
 	WinStatsController.update("atak2", pkt.refiningPower);
 	WinStatsController.update("matak", pkt.min_mattPower);
@@ -353113,16 +353717,14 @@ var init_SkillAction = __esmMin((() => {
 	init_WeaponQueries();
 	init_SkillConst();
 	SkillAction = {};
-	makeAttackSkillAction = (actionProp = "ATTACK") => function(entity, tick, pkt) {
-		const holdDelay = pkt && pkt.attackMT ? Math.max(pkt.attackMT, 400) : 400;
-		const nextAction = entity && entity.ACTION && entity.ACTION.READYFIGHT !== void 0 ? entity.ACTION.READYFIGHT : entity && entity.ACTION && entity.ACTION.IDLE || 0;
+	makeAttackSkillAction = (actionProp = "ATTACK") => function(entity) {
+		const nextAction = entity && entity.ACTION && entity.ACTION.READYFIGHT !== void 0 && entity.ACTION.READYFIGHT !== -1 ? entity.ACTION.READYFIGHT : entity && entity.ACTION && entity.ACTION.IDLE || 0;
 		return {
 			action: entity.ACTION[actionProp],
 			frame: 0,
 			repeat: false,
 			play: true,
 			next: {
-				delay: (tick || Date.now()) + holdDelay,
 				action: nextAction,
 				frame: 0,
 				repeat: true,
@@ -353131,16 +353733,14 @@ var init_SkillAction = __esmMin((() => {
 			}
 		};
 	};
-	makeGenericSkillAction = (actionProp = "SKILL", nextActionProp = "IDLE") => function(entity, tick, pkt) {
-		const holdDelay = pkt && pkt.attackMT ? Math.max(pkt.attackMT, 400) : 400;
-		const nextAction = entity && entity.ACTION && entity.ACTION[nextActionProp] !== void 0 ? entity.ACTION[nextActionProp] : entity && entity.ACTION && entity.ACTION.IDLE || 0;
+	makeGenericSkillAction = (actionProp = "SKILL", nextActionProp = "IDLE") => function(entity) {
+		const nextAction = entity && entity.ACTION && entity.ACTION[nextActionProp] !== void 0 && entity.ACTION[nextActionProp] !== -1 ? entity.ACTION[nextActionProp] : entity && entity.ACTION && entity.ACTION.IDLE || 0;
 		return {
 			action: entity.ACTION[actionProp],
 			frame: 0,
 			repeat: false,
 			play: true,
 			next: {
-				delay: (tick || Date.now()) + holdDelay,
 				action: nextAction,
 				frame: 0,
 				repeat: true,
@@ -353149,9 +353749,8 @@ var init_SkillAction = __esmMin((() => {
 			}
 		};
 	};
-	makeSliceAttackAction = (actionProp = "ATTACK", startFrame = 0, length = 0, nextActionProp = "READYFIGHT") => function(entity, tick, pkt) {
-		const holdDelay = pkt && pkt.attackMT ? Math.max(pkt.attackMT, 400) : 400;
-		const nextAction = entity && entity.ACTION && entity.ACTION[nextActionProp] !== void 0 ? entity.ACTION[nextActionProp] : entity && entity.ACTION && entity.ACTION.READYFIGHT !== void 0 ? entity.ACTION.READYFIGHT : entity && entity.ACTION && entity.ACTION.IDLE || 0;
+	makeSliceAttackAction = (actionProp = "ATTACK", startFrame = 0, length = 0, nextActionProp = "READYFIGHT") => function(entity) {
+		const nextAction = entity && entity.ACTION && entity.ACTION[nextActionProp] !== void 0 && entity.ACTION[nextActionProp] !== -1 ? entity.ACTION[nextActionProp] : entity && entity.ACTION && entity.ACTION.READYFIGHT !== void 0 && entity.ACTION.READYFIGHT !== -1 ? entity.ACTION.READYFIGHT : entity && entity.ACTION && entity.ACTION.IDLE || 0;
 		const job = entity && (typeof entity._job !== "undefined" ? entity._job : entity.job);
 		const weapon = entity && (typeof entity.weapon !== "undefined" ? entity.weapon : 0);
 		const hasSlice = job !== void 0 ? getSkillAttackSlice(job, weapon) : true;
@@ -353162,7 +353761,6 @@ var init_SkillAction = __esmMin((() => {
 			repeat: false,
 			play: true,
 			next: {
-				delay: (tick || Date.now()) + holdDelay,
 				action: nextAction,
 				frame: 0,
 				repeat: true,
@@ -353744,6 +354342,22 @@ function maybeTriggerPetHuntingTalk(srcEntity) {
 	}
 }
 /**
+* Monster-specific attack impact delay bonuses in ms
+* (matches CGameActor::ProcessHitMessage / ProcessSkillMessage in RenderObject.cpp:3808-3814, 5618-5620).
+*
+* @param {number} job
+* @param {boolean} [isSkill=false]
+* @returns {number}
+*/
+function getMonsterAttackDelayBonus(job, isSkill = false) {
+	if (job === 1016 || job === 1420) return 192;
+	if (!isSkill) {
+		if (job === 1285 || job === 1830) return 912;
+		if (job === 1286 || job === 1287 || job === 1829) return 408;
+	}
+	return 0;
+}
+/**
 * Spawn or update an entity's companion (Falcon/Owl/Hawk or Wug/Wolf),
 * placing newly created companions 1.0 cell behind owner (matches MsgEffect.cpp:1693-1694).
 */
@@ -353946,16 +354560,10 @@ function onEntityVanish(pkt) {
 				SessionStorage_default.pet.lastTalk = Date.now();
 			}
 		}
-		const deathDelay = pkt.type === Entity.VT.DEAD && entity.objecttype !== Entity.TYPE_PC && entity._deathSyncTick > Renderer.tick ? entity._deathSyncTick - Renderer.tick + C_DEATH_SYNC_OFFSET : 0;
 		EntityManager.removeGID(pkt.GID);
 		MovementController_default.clearCompanionMoveAction(pkt.GID);
-		const playDeath = () => {
-			entity.remove(pkt.type);
-		};
-		if (deathDelay > 0) {
-			entity._deathSyncTick = 0;
-			Events.setTimeout(playDeath, deathDelay);
-		} else playDeath();
+		if (pkt.type === Entity.VT.DEAD && entity.objecttype !== Entity.TYPE_PC && entity.damageQueue && entity.damageQueue.length > 0) entity.willBeDead = true;
+		else entity.remove(pkt.type);
 	}
 }
 /**
@@ -354033,12 +354641,10 @@ function onEntityFastMove(pkt) {
 * @param {object} pkt - PACKET.ZC.NOTIFY_ACT_POSITION
 */
 function onEntityActionPosition(pkt) {
-	const srcEntity = EntityManager.get(pkt.GID);
-	const attackSpeed = srcEntity && typeof srcEntity.attack_speed === "number" && srcEntity.attack_speed > 0 ? srcEntity.attack_speed : AVG_ATTACK_SPEED;
 	onEntityAction({
 		...pkt,
-		attackMT: typeof pkt.attackMT === "number" && pkt.attackMT > 0 ? pkt.attackMT : attackSpeed,
-		attackedMT: typeof pkt.attackedMT === "number" && pkt.attackedMT > 0 ? pkt.attackedMT : AVG_ATTACKED_SPEED,
+		attackMT: AVG_ATTACK_SPEED,
+		attackedMT: AVG_ATTACKED_SPEED,
 		leftDamage: typeof pkt.leftDamage === "number" ? pkt.leftDamage : 0,
 		count: typeof pkt.count === "number" && pkt.count > 0 ? pkt.count : 1
 	});
@@ -354087,6 +354693,7 @@ function onEntityResurect(pkt) {
 * @param {object} pkt - PACKET.ZC.NOTIFY_ACT
 */
 function onEntityAction(pkt) {
+	if (pkt.damage === -3e4) return;
 	const srcEntity = EntityManager.get(pkt.GID);
 	if (!srcEntity) return;
 	const dstEntity = EntityManager.get(pkt.targetGID);
@@ -354102,57 +354709,86 @@ function onEntityAction(pkt) {
 		case 10:
 		case 11:
 		case 13: {
-			const attackMT = typeof pkt.attackMT === "number" && pkt.attackMT > 0 ? pkt.attackMT : srcEntity && srcEntity.attack_speed || AVG_ATTACK_SPEED;
-			const baseAttackMT = Math.min(attackMT, MAX_ATTACKMT);
-			pkt.attackMT = baseAttackMT;
-			pkt.attackedMT = typeof pkt.attackedMT === "number" && pkt.attackedMT > 0 ? pkt.attackedMT : AVG_ATTACKED_SPEED;
+			const rawAttackMT = typeof pkt.attackMT === "number" && pkt.attackMT !== 0 ? pkt.attackMT : DEFAULT_ZERO_MT;
+			const isType0Or4 = pkt.action === 0 || pkt.action === 4;
+			pkt.attackedMT = typeof pkt.attackedMT === "number" && pkt.attackedMT !== 0 ? pkt.attackedMT : isType0Or4 ? 0 : DEFAULT_ZERO_MT;
 			pkt.leftDamage = typeof pkt.leftDamage === "number" ? pkt.leftDamage : 0;
-			pkt.count = typeof pkt.count === "number" && pkt.count > 0 ? pkt.count : 1;
-			srcEntity.attack_speed = baseAttackMT;
-			let animSpeed = 0;
-			let delayTime = pkt.attackMT;
+			const isMultiHit = pkt.action === 8 || pkt.action === 9 || pkt.action === 13;
+			const clampedCount = typeof pkt.count === "number" && pkt.count > 0 && pkt.count <= 36 ? pkt.count : 1;
+			pkt.count = isMultiHit ? clampedCount : 1;
+			srcEntity.attack_speed = rawAttackMT;
 			DB.getWeaponSound(srcWeapon);
 			DB.getWeaponSound(srcWeaponLeft);
-			if (srcEntity.objecttype === Entity.TYPE_PC) {
-				const factorOfmotionSpeed = pkt.attackMT / AVG_ATTACK_SPEED;
-				const isDualWeapon = DB.isDualWeapon(srcEntity._job, srcEntity._sex, srcEntity.weapon);
-				const m_attackMotion = DB.getPCAttackMotion(srcEntity._job, srcEntity._sex, srcEntity.weapon, isDualWeapon);
-				let m_motionSpeed = 1;
-				m_motionSpeed *= factorOfmotionSpeed;
-				delayTime = m_attackMotion * m_motionSpeed * 24;
-				animSpeed = pkt.attackMT / m_attackMotion;
+			const isPC = srcEntity.objecttype === Entity.TYPE_PC;
+			const isSecondary = isPC ? DB.isSecondaryAttackMode(srcEntity._job, srcEntity._sex, srcEntity.weapon) : false;
+			let startedAttackAction = false;
+			if (pkt.targetGID !== srcEntity.GID && srcEntity.action !== srcEntity.ACTION.DIE) {
+				if (typeof srcEntity.setModifyFactorOfMotionSpeed === "function") srcEntity.setModifyFactorOfMotionSpeed(rawAttackMT);
+				const standNextAction = isPC && srcEntity.ACTION.READYFIGHT !== -1 ? srcEntity.ACTION.READYFIGHT : srcEntity.ACTION.IDLE;
+				let attackAction = srcEntity.ACTION.ATTACK;
+				if (pkt.leftDamage) attackAction = srcEntity.job == JobConst_default.KAGEROU || srcEntity.job == JobConst_default.KAGEROU_B || srcEntity.job == JobConst_default.OBORO || srcEntity.job == JobConst_default.OBORO_B ? srcEntity.ACTION.ATTACK : srcEntity.ACTION.ATTACK3;
+				srcEntity.setAction({
+					action: attackAction,
+					frame: 0,
+					repeat: false,
+					play: true,
+					next: {
+						action: standNextAction,
+						frame: 0,
+						repeat: true,
+						play: true,
+						next: false
+					}
+				});
+				startedAttackAction = true;
+			}
+			const renderSpeed = typeof srcEntity.getActiveRenderSpeed === "function" ? srcEntity.getActiveRenderSpeed() : Math.min(rawAttackMT, AVG_ATTACK_SPEED) / AVG_ATTACK_SPEED;
+			let hitDelayMs = rawAttackMT;
+			if (isPC) {
+				let attackMotion = DB.getPCAttackMotion(srcEntity._job, srcEntity._sex, srcEntity.weapon, isSecondary);
+				const sliceLength = srcEntity.animation && typeof srcEntity.animation.length === "number" && srcEntity.animation.length > 0 ? srcEntity.animation.length : 0;
+				if (sliceLength > 0) attackMotion = Math.min(attackMotion, Math.max(sliceLength - 1, 0));
+				hitDelayMs = Math.floor(attackMotion * renderSpeed * ACT_TICK_MS);
 				if (DB.isBow(DB.getWeaponType(srcEntity.weapon, true))) {
-					const bow = bowAttackTiming(m_attackMotion, m_motionSpeed);
-					delayTime = bow.hitMs;
-					pkt.attackMT = bow.hitMs;
+					const bow = bowAttackTiming(attackMotion, renderSpeed);
+					hitDelayMs = Math.floor(bow.hitMs);
+					if (dstEntity) {
+						const EF_Init_Par = {
+							effectId: "ef_arrow_projectile",
+							ownerAID: dstEntity.GID,
+							otherAID: srcEntity.GID,
+							startTick: Renderer.tick + bow.releaseMs,
+							otherPosition: srcEntity.position
+						};
+						EffectManager.spam(EF_Init_Par);
+					}
+				}
+			} else {
+				const A = srcEntity.ACTION;
+				const mobAttackMotion = startedAttackAction && srcEntity.action !== -1 && (srcEntity.action === A.ATTACK || srcEntity.action === A.ATTACK1 || srcEntity.action === A.ATTACK2 || srcEntity.action === A.ATTACK3) && typeof srcEntity.getAttackMotionFrame === "function" ? srcEntity.getAttackMotionFrame() : -1;
+				if (mobAttackMotion >= 0) hitDelayMs = Math.floor(mobAttackMotion * renderSpeed * ACT_TICK_MS) + getMonsterAttackDelayBonus(srcEntity.job, false);
+				else hitDelayMs = Math.min(rawAttackMT, AVG_ATTACK_SPEED) + getMonsterAttackDelayBonus(srcEntity.job, false);
+				if (dstEntity && srcEntity.job in AE.PROJECTILE) {
 					const EF_Init_Par = {
-						effectId: "ef_arrow_projectile",
+						effectId: AE.PROJECTILE[srcEntity.job],
 						ownerAID: dstEntity.GID,
 						otherAID: srcEntity.GID,
-						startTick: Renderer.tick + bow.releaseMs,
+						startTick: Renderer.tick + hitDelayMs,
+						otherPosition: srcEntity.position
+					};
+					EffectManager.spam(EF_Init_Par);
+				} else if (dstEntity && srcEntity.job in AE.SPAWN) {
+					const EF_Init_Par = {
+						effectId: AE.SPAWN[srcEntity.job],
+						ownerAID: dstEntity.GID,
+						otherAID: srcEntity.GID,
+						startTick: Renderer.tick + hitDelayMs,
 						otherPosition: srcEntity.position
 					};
 					EffectManager.spam(EF_Init_Par);
 				}
-			} else if (srcEntity.job in AE.PROJECTILE) {
-				const EF_Init_Par = {
-					effectId: AE.PROJECTILE[srcEntity.job],
-					ownerAID: dstEntity.GID,
-					otherAID: srcEntity.GID,
-					startTick: Renderer.tick + pkt.attackMT,
-					otherPosition: srcEntity.position
-				};
-				EffectManager.spam(EF_Init_Par);
-			} else if (srcEntity.job in AE.SPAWN) {
-				const EF_Init_Par = {
-					effectId: AE.SPAWN[srcEntity.job],
-					ownerAID: dstEntity.GID,
-					otherAID: srcEntity.GID,
-					startTick: Renderer.tick + pkt.attackMT,
-					otherPosition: srcEntity.position
-				};
-				EffectManager.spam(EF_Init_Par);
 			}
+			pkt.attackMT = hitDelayMs;
 			if (dstEntity) {
 				srcEntity.faceTo(dstEntity.position[0], dstEntity.position[1]);
 				onEntityWillBeHitSub(pkt, dstEntity);
@@ -354214,37 +354850,6 @@ function onEntityAction(pkt) {
 					});
 				}
 			}
-			if (pkt.leftDamage) {
-				const useATTACK = srcEntity.job == JobConst_default.KAGEROU || srcEntity.job == JobConst_default.KAGEROU_B || srcEntity.job == JobConst_default.OBORO || srcEntity.job == JobConst_default.OBORO_B;
-				srcEntity.setAction({
-					action: useATTACK ? srcEntity.ACTION.ATTACK : srcEntity.ACTION.ATTACK3,
-					frame: 0,
-					repeat: false,
-					play: true,
-					next: {
-						delay: Renderer.tick + pkt.attackMT + delayTime,
-						action: srcEntity.ACTION.READYFIGHT,
-						frame: 0,
-						repeat: true,
-						play: true,
-						next: false
-					}
-				});
-			} else srcEntity.setAction({
-				action: srcEntity.ACTION.ATTACK,
-				speed: animSpeed,
-				frame: 0,
-				repeat: false,
-				play: true,
-				next: {
-					delay: Renderer.tick + pkt.attackMT,
-					action: srcEntity.ACTION.READYFIGHT,
-					frame: 0,
-					repeat: true,
-					play: true,
-					next: false
-				}
-			});
 			maybeTriggerPetHuntingTalk(srcEntity);
 			break;
 		}
@@ -354652,24 +355257,49 @@ function onEntityUseSkillToAttack(pkt) {
 	const srcEntity = EntityManager.get(pkt.AID);
 	const dstEntity = EntityManager.get(pkt.targetID);
 	let srcWeapon;
+	if (typeof pkt.count !== "number" || pkt.count <= 0 || pkt.count > 36) pkt.count = 1;
 	if (srcEntity) {
-		pkt.attackMT = Math.min(9999, pkt.attackMT);
-		pkt.attackMT = Math.max(1, pkt.attackMT);
-		srcEntity.attack_speed = pkt.attackMT;
-		srcEntity.amotionTick = Renderer.tick + pkt.attackMT * 2;
+		const rawAttackMT = typeof pkt.attackMT === "number" && pkt.attackMT > 0 ? pkt.attackMT : AVG_ATTACK_SPEED;
+		srcEntity.attack_speed = rawAttackMT;
 		srcWeapon = 0;
 		if (srcEntity.weapon) srcWeapon = srcEntity.weapon;
 		if (!SkillNameDisplayExclude.includes(pkt.SKID) && (srcEntity.objecttype === Entity.TYPE_PC || srcEntity.objecttype === Entity.TYPE_DISGUISED || srcEntity.objecttype === Entity.TYPE_PET || srcEntity.objecttype === Entity.TYPE_HOM || srcEntity.objecttype === Entity.TYPE_MERC || srcEntity.objecttype === Entity.TYPE_ELEM) && !(pkt.level < 0) && !(pkt.SKID < 0)) srcEntity.dialog.set((SkillInfo[pkt.SKID] && SkillInfo[pkt.SKID].SkillName || "Unknown Skill") + " !!");
 		if (dstEntity && dstEntity !== srcEntity) srcEntity.faceTo(dstEntity.position[0], dstEntity.position[1]);
 		else if (typeof pkt.xPos === "number" && typeof pkt.yPos === "number" && (pkt.xPos || pkt.yPos)) srcEntity.faceTo(pkt.xPos, pkt.yPos);
+		const isSplashStartMark = pkt.action === SkillAction$1.SPLASH && (pkt.SKID === SkillConst_default.SC_STARTMARK || pkt.SKID === SkillConst_default.NPC_FATALMENACE);
+		let startedSkillAction = false;
 		if (srcEntity.action !== srcEntity.ACTION.DIE && srcEntity.action !== srcEntity.ACTION.SIT) {
+			let actionOption = null;
 			if (pkt.SKID in SkillAction) {
 				const action = SkillAction[pkt.SKID];
-				if (action) srcEntity.setAction(action(srcEntity, Renderer.tick, pkt));
-			} else if (DB.isDoram(srcEntity.job)) srcEntity.setAction(SkillAction["DEFAULT_DORAM"](srcEntity, Renderer.tick, pkt));
-			else if (DB.isMonk(srcEntity.job)) srcEntity.setAction(SkillAction["DEFAULT_MONK"](srcEntity, Renderer.tick, pkt));
-			else srcEntity.setAction(SkillAction["DEFAULT"](srcEntity, Renderer.tick, pkt));
+				if (action) actionOption = action(srcEntity, Renderer.tick, pkt);
+			} else if (DB.isDoram(srcEntity.job)) actionOption = SkillAction["DEFAULT_DORAM"](srcEntity, Renderer.tick, pkt);
+			else if (DB.isMonk(srcEntity.job)) actionOption = SkillAction["DEFAULT_MONK"](srcEntity, Renderer.tick, pkt);
+			else actionOption = SkillAction["DEFAULT"](srcEntity, Renderer.tick, pkt);
+			if (actionOption) {
+				if (!isSplashStartMark && !KEEP_SKILL_ATTACK_SPEED.has(pkt.SKID) && !actionOption.delay) {
+					if (typeof srcEntity.setModifyFactorOfMotionSpeed === "function") srcEntity.setModifyFactorOfMotionSpeed(rawAttackMT);
+				}
+				srcEntity.setAction(actionOption);
+				startedSkillAction = true;
+			}
+			if (isSplashStartMark && typeof srcEntity.setAnimationSpeed === "function") srcEntity.setAnimationSpeed(rawAttackMT / AVG_ATTACK_SPEED * 4);
 			maybeTriggerPetHuntingTalk(srcEntity);
+		}
+		const renderSpeed = typeof srcEntity.getActiveRenderSpeed === "function" ? srcEntity.getActiveRenderSpeed() : Math.min(rawAttackMT, AVG_ATTACK_SPEED) / AVG_ATTACK_SPEED;
+		if (srcEntity.objecttype === Entity.TYPE_PC) {
+			const isAttackPose = srcEntity.action === srcEntity.ACTION.ATTACK || srcEntity.action === srcEntity.ACTION.ATTACK1 || srcEntity.action === srcEntity.ACTION.ATTACK2 || srcEntity.action === srcEntity.ACTION.ATTACK3;
+			let attackMotion = isAttackPose ? DB.getPCAttackMotion(srcEntity._job, srcEntity._sex, srcEntity.weapon, DB.isSecondaryAttackMode(srcEntity._job, srcEntity._sex, srcEntity.weapon)) : 6;
+			if (isAttackPose) {
+				const sliceLength = srcEntity.animation && typeof srcEntity.animation.length === "number" && srcEntity.animation.length > 0 ? srcEntity.animation.length : 0;
+				if (sliceLength > 0) attackMotion = Math.min(attackMotion, Math.max(sliceLength - 1, 0));
+			}
+			if (isAttackPose && DB.isBow(DB.getWeaponType(srcEntity.weapon, true))) pkt.attackMT = Math.floor(bowAttackTiming(attackMotion, renderSpeed).hitMs);
+			else pkt.attackMT = Math.floor(attackMotion * renderSpeed * ACT_TICK_MS);
+		} else {
+			const A = srcEntity.ACTION;
+			const mobMotion = startedSkillAction && srcEntity.action !== -1 && (srcEntity.action === A.ATTACK || srcEntity.action === A.ATTACK1 || srcEntity.action === A.ATTACK2 || srcEntity.action === A.ATTACK3 || srcEntity.action === A.SKILL) && typeof srcEntity.getAttackMotionFrame === "function" ? srcEntity.getAttackMotionFrame() : -1;
+			pkt.attackMT = mobMotion >= 0 ? Math.floor(mobMotion * renderSpeed * ACT_TICK_MS) + getMonsterAttackDelayBonus(srcEntity.job, true) : rawAttackMT + getMonsterAttackDelayBonus(srcEntity.job, true);
 		}
 		if (srcEntity.falcon && dstEntity) {
 			if (pkt.SKID == SkillConst_default.HT_BLITZBEAT || pkt.SKID == SkillConst_default.SN_FALCONASSAULT || pkt.SKID == SkillConst_default.WH_HAWKRUSH || pkt.SKID == SkillConst_default.WH_HAWKBOOMERANG || pkt.SKID == SkillConst_default.WH_WILD_WALK) srcEntity.falcon.triggerCompanionAttack(dstEntity.position[0], dstEntity.position[1], dstEntity.position[2]);
@@ -355187,7 +355817,10 @@ function onEntityStatusChange(pkt) {
 			break;
 		case StatusConst_default.GROUNDMAGIC:
 		case StatusConst_default.POSTDELAY:
-			if (pkt.RemainMS && entity == SessionStorage_default.Entity) ShortCut_default.setGlobalSkillDelay(pkt.RemainMS);
+			if (entity == SessionStorage_default.Entity) {
+				if (pkt.hasOwnProperty("state") && !pkt.state) SessionStorage_default.clearGlobalSkillDelay();
+				else if (pkt.RemainMS) ShortCut_default.setGlobalSkillDelay(pkt.RemainMS);
+			}
 			break;
 		case StatusConst_default.ALL_RIDING:
 			if (pkt.hasOwnProperty("state")) entity.allRidingState = pkt.state;
@@ -355432,31 +356065,44 @@ function onEntityWillBeHitSub(pkt, dstEntity) {
 		const count = pkt.count || 1;
 		const baseNow = Date.now();
 		const attackMT = pkt.attackMT || 0;
-		const attackedMT = pkt.attackedMT || AVG_ATTACKED_SPEED;
+		const attackedMT = typeof pkt.attackedMT === "number" ? pkt.attackedMT : AVG_ATTACKED_SPEED;
 		const cellX = hasKnockback ? pkt.xPos : -1;
 		const cellY = hasKnockback ? pkt.yPos : -1;
-		if (hasDamage && !isEndure) {
-			const lastHitDelay = attackMT + C_MULTIHIT_DELAY * (pkt.leftDamage ? 1.75 : 1) * (count - 1);
-			dstEntity._deathSyncTick = Math.max(dstEntity._deathSyncTick || 0, Renderer.tick + lastHitDelay);
-		}
-		for (let i = 0; i < count; i++) {
-			if (pkt.damage || i === 0 && hasKnockback) dstEntity.queueDamage({
-				time: baseNow + attackMT + C_MULTIHIT_DELAY * i,
-				damage: pkt.damage || 0,
-				attackedMT,
-				isEndure,
-				cellX,
-				cellY
-			});
-			if (pkt.leftDamage) dstEntity.queueDamage({
-				time: baseNow + attackMT + C_MULTIHIT_DELAY * 1.75 * i,
+		if (pkt.leftDamage) {
+			if (pkt.damage || hasKnockback) {
+				dstEntity.queueDamage({
+					time: baseNow + attackMT,
+					damage: pkt.damage || 0,
+					attackedMT,
+					isEndure,
+					cellX,
+					cellY
+				});
+				for (let i = 1; i < count; i++) dstEntity.queueDamage({
+					time: baseNow + attackMT + C_MULTIHIT_DELAY / 2,
+					damage: pkt.damage || 0,
+					attackedMT,
+					isEndure,
+					cellX,
+					cellY
+				});
+			}
+			dstEntity.queueDamage({
+				time: baseNow + attackMT + C_MULTIHIT_DELAY * 1.75,
 				damage: pkt.leftDamage,
 				attackedMT,
 				isEndure,
 				cellX,
 				cellY
 			});
-		}
+		} else for (let i = 0; i < count; i++) if (pkt.damage || i === 0 && hasKnockback) dstEntity.queueDamage({
+			time: baseNow + attackMT + C_MULTIHIT_DELAY * i,
+			damage: pkt.damage || 0,
+			attackedMT,
+			isEndure,
+			cellX,
+			cellY
+		});
 	}
 }
 /**
@@ -355634,7 +356280,7 @@ function EntityEngine() {
 	Network.hookPacket(PACKET.ZC.ACK_CHANGE_TITLE, onTitleChangeAck);
 	Network.hookPacket(PACKET.ZC.HAT_EFFECT, onHatEffects);
 }
-var MER_TALK_STATUS, SkillNameDisplayExclude, SkillBlueCombo, C_MULTIHIT_DELAY, C_DEATH_SYNC_OFFSET, AVG_ATTACK_SPEED, AVG_ATTACKED_SPEED, MAX_ATTACKMT, clanEmblems;
+var MER_TALK_STATUS, SkillNameDisplayExclude, SkillBlueCombo, C_MULTIHIT_DELAY, KEEP_SKILL_ATTACK_SPEED, AVG_ATTACK_SPEED, AVG_ATTACKED_SPEED, DEFAULT_ZERO_MT, ACT_TICK_MS, clanEmblems;
 var init_Entity = __esmMin((() => {
 	init_DBManager();
 	init_SkillConst();
@@ -355651,7 +356297,6 @@ var init_Entity = __esmMin((() => {
 	init_OffhandWeapon();
 	init_AttackEffectTable();
 	init_SoundManager();
-	init_Events();
 	init_Guild();
 	init_MovementController();
 	init_SessionStorage();
@@ -355725,10 +356370,20 @@ var init_Entity = __esmMin((() => {
 		SkillConst_default.SR_RAMPAGEBLASTER
 	];
 	C_MULTIHIT_DELAY = 200;
-	C_DEATH_SYNC_OFFSET = 200;
+	KEEP_SKILL_ATTACK_SPEED = new Set([
+		SkillConst_default.NC_BOOSTKNUCKLE,
+		SkillConst_default.NC_PILEBUNKER,
+		SkillConst_default.CR_ACIDDEMONSTRATION,
+		SkillConst_default.KO_HUUMARANKA,
+		SkillConst_default.MT_MIGHTY_SMASH,
+		SkillConst_default.SKE_TWINKLING_GALAXY,
+		SkillConst_default.SKE_STAR_CANNON,
+		SkillConst_default.BO_EXPLOSIVE_POWDER
+	].filter((id) => typeof id === "number"));
 	AVG_ATTACK_SPEED = 432;
 	AVG_ATTACKED_SPEED = 288;
-	MAX_ATTACKMT = AVG_ATTACK_SPEED * 2;
+	DEFAULT_ZERO_MT = 1440;
+	ACT_TICK_MS = 24;
 	clanEmblems = {};
 }));
 // src/Renderer/ItemObject.js
@@ -359070,6 +359725,7 @@ function onSkillAdded(pkt) {
 * @param {object} pkt - PACKET.ZC.AUTORUN_SKILL
 */
 function onAutoCastSkill(pkt) {
+	_autoCastBypassSkillId = pkt && pkt.data ? pkt.data.SKID || 0 : 0;
 	Controller$4.useSkill(pkt.data);
 }
 /**
@@ -359277,6 +359933,13 @@ function onRepairList(pkt) {
 function onSetSkillDelay(pkt) {
 	ShortCut_default.setSkillDelay(pkt.SKID, pkt.DelayTM);
 }
+function onSetSkillDelayList(pkt) {
+	if (!pkt || !Array.isArray(pkt.delayList)) return;
+	for (let i = 0; i < pkt.delayList.length; ++i) {
+		const entry = pkt.delayList[i];
+		ShortCut_default.setSkillDelay(entry.SKID, entry.DelayTM);
+	}
+}
 /**
 * User want to level up a skill
 *
@@ -359315,7 +359978,8 @@ function onUseSkill(id, level, targetID) {
 	if (isHomun) entity = EntityManager.get(SessionStorage_default.homunId);
 	else if (isMerc) entity = EntityManager.get(SessionStorage_default.mercId);
 	else entity = SessionStorage_default.Entity;
-	if (entity && entity.amotionTick > Renderer.tick) return;
+	if (_autoCastBypassSkillId !== 0 && _autoCastBypassSkillId === id) _autoCastBypassSkillId = 0;
+	else if (!isHomun && !isMerc && !SessionStorage_default.isRequestReady(id)) return;
 	const target = EntityManager.get(targetID) || entity;
 	const skill = Controller$4.getSkillById(id);
 	const out = [];
@@ -359462,12 +360126,14 @@ function SkillEngine() {
 	Network.hookPacket(PACKET.ZC.SPIRITS2, onSpiritSphere);
 	Network.hookPacket(PACKET.ZC.MILLENNIUMSHIELD, onMillenniumShield);
 	Network.hookPacket(PACKET.ZC.SKILL_POSTDELAY, onSetSkillDelay);
+	Network.hookPacket(PACKET.ZC.SKILL_POSTDELAY_LIST, onSetSkillDelayList);
 	Network.hookPacket(PACKET.ZC.STARSKILL, onTaekwonMission);
 	Network.hookPacket(PACKET.ZC.MSG_SKILL, onMessageSkill);
 	Network.hookPacket(PACKET.ZC.MONSTER_INFO, onSense);
 	Network.hookPacket(PACKET.ZC.DEVOTIONLIST, onDevotionList);
 	Network.hookPacket(PACKET.ZC.SELECTCART, (pkt) => CartDecoration_default.onSelectCart(pkt));
 }
+var _autoCastBypassSkillId;
 var init_Skill = __esmMin((() => {
 	init_DBManager();
 	init_UIManager();
@@ -359503,6 +360169,7 @@ var init_Skill = __esmMin((() => {
 	init_PokJukWeatherEffect();
 	init_SakuraWeatherEffect();
 	init_CloudWeatherEffect();
+	_autoCastBypassSkillId = 0;
 	/**
 	* Send back informations from server
 	* The user want to modify the shortcut
@@ -359546,7 +360213,8 @@ var init_Skill = __esmMin((() => {
 				return true;
 			}
 		}
-		if (entity && entity.amotionTick > Renderer.tick) return;
+		if (_autoCastBypassSkillId !== 0 && _autoCastBypassSkillId === id) _autoCastBypassSkillId = 0;
+		else if (!isHomun && !isMerc && !SessionStorage_default.isRequestReady(id)) return;
 		const pos = entity.position;
 		const skill = Controller$4.getSkillById(id);
 		const out = [];
@@ -359806,6 +360474,7 @@ var init_ChatRoom = __esmMin((() => {
 * @param {THomunPacket} pkt - PACKET.ZC.PROPERTY_HOMUN
 */
 function onHomunInformation(pkt) {
+	if (typeof pkt.aspd === "number" && pkt.aspd >= 0) _homunAmotion = pkt.aspd;
 	if (!SessionStorage_default.homunId) return;
 	const entity = EntityManager.get(SessionStorage_default.homunId);
 	if (!entity) return;
@@ -359852,6 +360521,9 @@ function onHomunParameterChange(pkt) {
 	switch (pkt.param) {
 		case StatusProperty_default.SPEED:
 			entity.walk.speed = pkt.value;
+			break;
+		case StatusProperty_default.ASPD:
+			if (typeof pkt.value === "number" && pkt.value >= 0) _homunAmotion = pkt.value;
 			break;
 		case StatusProperty_default.EXP:
 			HomunInformations_default.base_exp = pkt.value;
@@ -359946,6 +360618,7 @@ function NPCEngine() {
 	Network.hookPacket(PACKET.ZC.HOSKILLINFO_LIST, onSkillList$1);
 	Network.hookPacket(PACKET.ZC.HOSKILLINFO_UPDATE, onSkillUpdate$1);
 }
+var _homunAmotion, _lastHomunAttackTime;
 var init_Homun = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -359959,6 +360632,8 @@ var init_Homun = __esmMin((() => {
 	init_SkillListMH();
 	init_MouseEventHandler();
 	init_StatusProperty();
+	_homunAmotion = 0;
+	_lastHomunAttackTime = 0;
 	/**
 	* Client request to feed QHomun.
 	*/
@@ -359982,6 +360657,8 @@ var init_Homun = __esmMin((() => {
 			pkt.type = 559;
 			pkt.command = 2;
 			Network.sendPacket(pkt);
+			_homunAmotion = 0;
+			_lastHomunAttackTime = 0;
 		});
 	};
 	/**
@@ -360012,11 +360689,14 @@ var init_Homun = __esmMin((() => {
 	* @param targetGID
 	*/
 	HomunInformations_default.reqAttack = function reqAttack(GID, targetGID) {
+		const now = Date.now();
+		if (_homunAmotion > 0 && _lastHomunAttackTime + _homunAmotion >= now) return;
 		const pkt = new PACKET.CZ.REQUEST_ACTNPC();
 		pkt.GID = GID;
 		pkt.targetGID = targetGID;
 		pkt.action = 0;
 		Network.sendPacket(pkt);
+		_lastHomunAttackTime = now;
 	};
 	/**
 	* @param GID
@@ -360047,6 +360727,8 @@ var init_Homun = __esmMin((() => {
 */
 function onMercenaryInit(pkt) {
 	SessionStorage_default.mercId = pkt.AID;
+	_lastMercAttackTime = 0;
+	if (typeof pkt.aspd === "number" && pkt.aspd >= 0) _mercAmotion = pkt.aspd;
 	const entity = EntityManager.get(pkt.AID);
 	if (entity) {
 		entity.attack_range = pkt.ATKRange;
@@ -360074,6 +360756,7 @@ function onMercenaryInit(pkt) {
 * @param {object} pkt - PACKET.ZC.MER_PROPERTY
 */
 function onMercenaryProperty(pkt) {
+	if (typeof pkt.aspd === "number" && pkt.aspd >= 0) _mercAmotion = pkt.aspd;
 	const entity = EntityManager.get(SessionStorage_default.mercId);
 	if (entity) {
 		entity.life.hp = pkt.hp;
@@ -360147,6 +360830,7 @@ function MercenaryEngine() {
 	Network.hookPacket(PACKET.ZC.MER_SKILLINFO_LIST, onSkillList);
 	Network.hookPacket(PACKET.ZC.MER_SKILLINFO_UPDATE, onSkillUpdate);
 }
+var _mercAmotion, _lastMercAttackTime;
 var init_Mercenary = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -360157,6 +360841,8 @@ var init_Mercenary = __esmMin((() => {
 	init_MercenaryInformations();
 	init_SkillListMH();
 	init_MouseEventHandler();
+	_mercAmotion = 0;
+	_lastMercAttackTime = 0;
 	/**
 	* Request to delete mercenary
 	*/
@@ -360167,6 +360853,8 @@ var init_Mercenary = __esmMin((() => {
 			Network.sendPacket(pkt);
 			MercenaryInformations_default.ui.hide();
 			SkillListMH_default.mercenary.ui.hide();
+			_mercAmotion = 0;
+			_lastMercAttackTime = 0;
 		});
 	};
 	/**
@@ -360181,11 +360869,14 @@ var init_Mercenary = __esmMin((() => {
 	* Request mercenary to attack target
 	*/
 	MercenaryInformations_default.reqAttack = function reqAttack(GID, targetGID) {
+		const now = Date.now();
+		if (_mercAmotion > 0 && _lastMercAttackTime + _mercAmotion >= now) return;
 		const pkt = new PACKET.CZ.REQUEST_ACTNPC();
 		pkt.GID = GID;
 		pkt.targetGID = targetGID;
 		pkt.action = 0;
 		Network.sendPacket(pkt);
+		_lastMercAttackTime = now;
 	};
 	/**
 	* Request mercenary to move to location

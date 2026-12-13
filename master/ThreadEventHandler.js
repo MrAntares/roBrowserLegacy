@@ -18781,7 +18781,11 @@ var ACT = class {
 			count = this.fp.readLong();
 			this.sounds.length = count;
 			for (i = 0; i < count; ++i) this.sounds[i] = this.fp.readBinaryString(40);
-			if (this.version >= 2.2) for (i = 0, count = this.actions.length; i < count; ++i) this.actions[i].delay = this.fp.readFloat() * 25;
+			if (this.version >= 2.2) for (i = 0, count = this.actions.length; i < count; ++i) {
+				const speed = this.fp.readFloat();
+				this.actions[i].speed = speed;
+				this.actions[i].delay = speed * 24;
+			}
 		}
 	}
 	/**
@@ -18795,7 +18799,8 @@ var ACT = class {
 		actions.length = count;
 		for (i = 0; i < count; ++i) actions[i] = {
 			animations: this.readAnimations(),
-			delay: 150
+			speed: 4,
+			delay: 96
 		};
 	}
 	/**
