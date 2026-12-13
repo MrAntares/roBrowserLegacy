@@ -622,7 +622,7 @@ function processDamageMessages() {
 	}
 
 	const now = Date.now();
-	for (let i = 0; i < queue.length;) {
+	for (let i = 0; i < queue.length; ) {
 		const msg = queue[i];
 		if (now >= msg.time) {
 			queue.splice(i, 1);
@@ -871,7 +871,7 @@ function walkProcess() {
 		this._preserveDirection = false;
 		this.isAsuraAttack = false;
 
-		this.setState(this.ACTION.IDLE, true);
+		this.setState(this.ACTION.IDLE, true, { action: this.ACTION.IDLE });
 		this.onWalkEnd();
 
 		if (walk.onEnd) {
@@ -1128,6 +1128,7 @@ function entitiesWalkProcess() {
 			}
 		} else {
 			const dist = Math.hypot(wugX - ownerX, wugY - ownerY);
+			const isOwnerMoving = this.action === this.ACTION.WALK || this.isFastMoving;
 			let desiredAction = wug.action;
 
 			if (dist > 3.0) {
@@ -1143,7 +1144,12 @@ function entitiesWalkProcess() {
 				wug.position[0] = newX;
 				wug.position[1] = newY;
 
-				if (this.action === this.ACTION.IDLE && dist < 3.2) {
+				if (
+					!isOwnerMoving &&
+					this.action !== this.ACTION.HURT &&
+					this.action !== this.ACTION.DIE &&
+					(dist < 3.2 || nextRadius <= 3.0)
+				) {
 					desiredAction = wug.ACTION.IDLE;
 				} else {
 					desiredAction = wug.ACTION.WALK;
@@ -1152,7 +1158,7 @@ function entitiesWalkProcess() {
 				desiredAction = wug.ACTION.HURT;
 			} else if (this.action === this.ACTION.DIE) {
 				desiredAction = wug.ACTION.DIE;
-			} else if (this.action === this.ACTION.IDLE || dist <= 2.8) {
+			} else if (!isOwnerMoving || dist <= 2.8 || wug.action !== wug.ACTION.WALK) {
 				desiredAction = wug.ACTION.IDLE;
 			}
 

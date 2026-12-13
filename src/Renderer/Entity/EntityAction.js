@@ -432,6 +432,9 @@ function setState(state, resetPosition = true, option = null) {
 				});
 			} else {
 				this.action = this.ACTION.WALK;
+				this.animation.delay = 0;
+				this.animation.save = false;
+				this.animation.next = false;
 			}
 			break;
 
@@ -440,7 +443,8 @@ function setState(state, resetPosition = true, option = null) {
 				this.registerPos();
 			}
 			// Matches CPc::SetState(ST_STAND) in Player.cpp:4524-4558:
-			// Exiting ST_ATTACK / ST_DAMAGE / ST_BEGIN_SKILL (or active healthState) enters ATTACKWAIT (READYFIGHT).
+			// Exiting ST_ATTACK / ST_DAMAGE / ST_BEGIN_SKILL enters ATTACKWAIT (READYFIGHT).
+			// Exiting ST_WALK always returns to IDLE (even with active healthState buffs such as Angelus).
 			const isPC =
 				this.objecttype === this.constructor.TYPE_PC || this.objecttype === this.constructor.TYPE_DISGUISED;
 			const wasCombatPose =
@@ -451,9 +455,7 @@ function setState(state, resetPosition = true, option = null) {
 				prevAction === this.ACTION.HURT ||
 				(prevAction === this.ACTION.SKILL && !this.animation.play);
 			const standAction =
-				isPC && this.ACTION.READYFIGHT !== -1 && (wasCombatPose || this._healthState !== 0)
-					? this.ACTION.READYFIGHT
-					: this.ACTION.IDLE;
+				isPC && this.ACTION.READYFIGHT !== -1 && wasCombatPose ? this.ACTION.READYFIGHT : this.ACTION.IDLE;
 			this.setAction({
 				action: standAction,
 				frame: 0,
