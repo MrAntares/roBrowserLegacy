@@ -452423,17 +452423,25 @@ function onEntityCastSkill(pkt) {
 			play: false,
 			next: false
 		});
+		if (castState$1 !== 0 && pkt.delayTime) srcEntity._castPose = {
+			action: srcEntity.action,
+			tick: srcEntity.animation.tick
+		};
+		else srcEntity._castPose = null;
 		const cast = srcEntity.cast;
-		if (castState$1 === 8 && pkt.delayTime && !hideCastBar && (!cast.onComplete || cast.onComplete.castStand)) {
+		if (castState$1 !== 0 && pkt.delayTime && !hideCastBar && (!cast.onComplete || cast.onComplete.castStand)) {
 			const castAction = srcEntity.action;
 			const castTick = srcEntity.animation.tick;
 			const castStand = function() {
-				if (srcEntity.action === castAction && srcEntity.animation.tick === castTick) srcEntity.setAction({
-					action: srcEntity.ACTION.READYFIGHT,
-					frame: 0,
-					repeat: true,
-					play: true
-				});
+				if (srcEntity.action === castAction && srcEntity.animation.tick === castTick) {
+					srcEntity._castPose = null;
+					srcEntity.setAction({
+						action: srcEntity.ACTION.READYFIGHT,
+						frame: 0,
+						repeat: true,
+						play: true
+					});
+				}
 			};
 			castStand.castStand = true;
 			cast.onComplete = castStand;
@@ -452533,7 +452541,9 @@ function onEntityCastCancel(pkt) {
 		entity.cast.clean();
 		entity.isCastingSkill = false;
 		entity.isMotionFreezed = false;
-		if (entity.action === entity.ACTION.SKILL && !entity.animation.play) entity.setState(entity.ACTION.IDLE, false);
+		const inCastPose = entity._castPose && entity.action === entity._castPose.action && entity.animation.tick === entity._castPose.tick;
+		entity._castPose = null;
+		if (inCastPose || entity.action === entity.ACTION.SKILL && !entity.animation.play) entity.setState(entity.ACTION.IDLE, false);
 		EffectManager.remove(null, entity.GID, [
 			12,
 			1709,
@@ -456883,7 +456893,9 @@ function onSkillResult(pkt) {
 		SessionStorage_default.Entity.isCastingSkill = false;
 		if (SessionStorage_default.Entity.cast) SessionStorage_default.Entity.cast.clean();
 		EffectManager.removeCastLoops(SessionStorage_default.Entity.GID);
-		if (SessionStorage_default.Entity.action === SessionStorage_default.Entity.ACTION.SKILL && !SessionStorage_default.Entity.animation.play) SessionStorage_default.Entity.setState(SessionStorage_default.Entity.ACTION.IDLE, false);
+		const inCastPose = SessionStorage_default.Entity._castPose && SessionStorage_default.Entity.action === SessionStorage_default.Entity._castPose.action && SessionStorage_default.Entity.animation.tick === SessionStorage_default.Entity._castPose.tick;
+		SessionStorage_default.Entity._castPose = null;
+		if (inCastPose || SessionStorage_default.Entity.action === SessionStorage_default.Entity.ACTION.SKILL && !SessionStorage_default.Entity.animation.play) SessionStorage_default.Entity.setState(SessionStorage_default.Entity.ACTION.IDLE, false);
 	}
 	let error = 0;
 	if (pkt.NUM) switch (pkt.SKID) {
