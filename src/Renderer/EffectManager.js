@@ -1842,6 +1842,17 @@ class EffectManager {
 	}
 
 	/**
+	 * Whether an effect id plays the client's own effect code (RAG or CEFFECT) in place of roBrowser's rows
+	 *
+	 * @param {number} effectID
+	 * @return {boolean}
+	 */
+	static isClientEffect(effectID) {
+		const rows = EffectDB[effectID];
+		return !!rows && rows.length > 0 && (rows[0].type === 'RAG' || rows[0].type === 'CEFFECT');
+	}
+
+	/**
 	 * Whether an actor already has an effect running (or waiting to start)
 	 *
 	 * @param {number} AID effect owner ID

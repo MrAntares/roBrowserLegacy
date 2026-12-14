@@ -171,6 +171,7 @@ class ACT {
 	 */
 	compile() {
 		return {
+			// the converted client effects place a cell from its image's corner from ACT 2.0 on (CActRes::Load)
 			version: this.version,
 			actions: this.actions,
 			sounds: this.sounds

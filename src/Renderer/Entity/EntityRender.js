@@ -668,7 +668,11 @@ const renderEntity = (function renderEntityClosure() {
 		// drawn: the effects' render.flags go at the actor's next tick (CGameActor::Render's flagsResetPending,
 		// which CRagEffect::OnProcess acts on), so a flag shows only on the ticks an effect sets it
 		if (self._effectActor) {
-			self._effectActor.render.flagsResetPending = 1;
+			const actorRender = self._effectActor.render;
+			if (actorRender.flagsResetPending !== 1) {
+				actorRender.flagsPendingSince = Date.now();
+			}
+			actorRender.flagsResetPending = 1;
 		}
 	};
 })();
@@ -1207,6 +1211,14 @@ const renderElement = (function renderElementClosure() {
 		// headgear (layers 0-4, CPc::ApplyLayerEffects); any other actor's are all its layers (DrawSpriteEffects)
 		const isPc = entity.objecttype === entity.constructor.TYPE_PC;
 		const flagged = type !== 'shadow' && type !== 'cartshadow' && (!isPc || type === 'body' || type === 'head');
+		// CGameActor::UpdateStateEffects clears them on every tick of the actor's own, effect or not: here an
+		// effect's tick does it, so once two client ticks (24 ms) pass with no effect on the actor ticking, none
+		// sets them any more (Berserk's EF_REDBODY over, its added light stayed on the body)
+		const effectRender = entity._effectActor && entity._effectActor.render;
+		if (effectRender && effectRender.flagsResetPending === 1 && Date.now() - effectRender.flagsPendingSince > 48) {
+			effectRender.flags = 0;
+			effectRender.flagsResetPending = 0;
+		}
 		const actorFlags = flagged && entity._effectActor ? entity._effectActor.render.flags | 0 : 0;
 		const addedBody = flagged && ((actorFlags & 1) !== 0 || entity._additiveBody > 0);
 		const pulseGlow =
