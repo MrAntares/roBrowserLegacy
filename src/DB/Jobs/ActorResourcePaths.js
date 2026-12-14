@@ -9,8 +9,32 @@ import HatTable from 'DB/Items/HatTable.js';
 import RobeTable from 'DB/Items/RobeTable.js';
 import PACKETVER from 'Network/PacketVerManager.js';
 
+// CSession::NormalizeHead (HeadResources.cpp): the head a palette is read for when the head is 0. Novices and Super
+// Novices (normal, high, baby) 1, Swordman 2, Magician 3, Archer 4, Acolyte 5, Merchant 6, Thief 7, anyone else 1.
+const NORMALIZED_HEAD = { 0: 1, 23: 1, 4001: 1, 4023: 1, 4045: 1, 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7 };
+
 export function createActorResourcePaths(DB, SexTable) {
 	return class ActorResourcePaths {
+		/**
+		 * The .act base path for a body when the client pairs a sprite with another action
+		 * (SpawnMsgEffect): baby carts (rows 0-5), the baby falcon (이팩트\매.spr + 베이비매.act)
+		 * and the baby warg (몬스터\워그.spr + 베이비워그.act). Otherwise the body path itself.
+		 */
+		static getBodyActPath(id, sex, alternative = -1, cashMountCostume = false) {
+			if (typeof id === 'string') {
+				if (id === '4034_FALCON') {
+					return 'data/sprite/\xc0\xcc\xc6\xd1\xc6\xae/\xba\xa3\xc0\xcc\xba\xf1\xb8\xc5';
+				}
+				if (id === '4098_WUG') {
+					return 'data/sprite/\xb8\xf3\xbd\xba\xc5\xcd/\xba\xa3\xc0\xcc\xba\xf1\xbf\xf6\xb1\xd7';
+				}
+				if (id.startsWith('CART_') && id.endsWith('_BABY')) {
+					return DB.getCartActPath(parseInt(id.slice(5), 10) || 0, true);
+				}
+			}
+			return ActorResourcePaths.getBodyPath(id, sex, alternative, cashMountCostume);
+		}
+
 		static getBodyPath(id, sex, alternative = -1, cashMountCostume = false) {
 			// TODO: Warp STR file
 			if (id === 45) {
@@ -82,6 +106,13 @@ export function createActorResourcePaths(DB, SexTable) {
 				case '4012_FALCON':
 					// rebirth
 					return 'data/sprite/\xc0\xcc\xc6\xd1\xc6\xae/\xb8\xc5\x32';
+				// Client AM_MAKE_BIRD: MAKETYPE_BIRD_EFFECT4..6
+				case '4050_FALCON':
+					return 'data/sprite/\xb8\xf3\xbd\xba\xc5\xcd/demon_pungus';
+				case '4051_FALCON':
+					return 'data/sprite/\xb8\xf3\xbd\xba\xc5\xcd/explosion';
+				case '4052_FALCON':
+					return 'data/sprite/\xb8\xf3\xbd\xba\xc5\xcd/lude';
 				case '4056_FALCON':
 				case '4060_FALCON':
 				case '4062_FALCON':
@@ -117,7 +148,7 @@ export function createActorResourcePaths(DB, SexTable) {
 							return 'data/sprite/\xb8\xf3\xbd\xba\xc5\xcd/\xbf\xf6\xb1\xd7';
 						} else if (id.startsWith('CART_')) {
 							const cartNum = parseInt(id.slice(5), 10) || 0;
-							return DB.getCartPath(cartNum);
+							return DB.getCartPath(cartNum, id.endsWith('_BABY'));
 						}
 					}
 					break;
@@ -145,17 +176,24 @@ export function createActorResourcePaths(DB, SexTable) {
 			// palette number: costume_1/<job>_<sex>_<pal>_1.pal.
 			const costume = String(PaletteTable[id]).startsWith('costume_1/') ? '_1' : '';
 
-			return 'data/palette/\xb8\xf6/' + PaletteTable[id] + '_' + SexTable[sex] + '_' + pal + costume + '.pal';
+			// EquipmentResourceMgr::GetBodyPalName: a Doram's body palettes are in its race's own folder
+			// (palette/도람족/body), a human's in palette/몸
+			const folder = DB.isDoram(id) ? 'data/palette/\xb5\xb5\xb6\xf7\xc1\xb7/body/' : 'data/palette/\xb8\xf6/';
+			return folder + PaletteTable[id] + '_' + SexTable[sex] + '_' + pal + costume + '.pal';
 		}
 
 		static getHeadPath(id, job, sex, orcish) {
 			// ORC HEAD
+			// a Doram's orc face is its own (SpriteLayerDrawing.cpp)
 			if (orcish) {
-				return 'data/sprite/\xc0\xcc\xc6\xd1\xc6\xae/orcface';
+				return 'data/sprite/\xc0\xcc\xc6\xd1\xc6\xae/orcface' + (DB.isDoram(job) ? '_doram' : '');
 			}
 
-			// DORAM
+			// DORAM: EquipmentResourceMgr::GetHeadName draws a head outside 1..10 as 10, a human's outside 0..45 as 13
 			if (DB.isDoram(job)) {
+				if (!(id >= 1 && id < 11)) {
+					id = 10;
+				}
 				return (
 					'data/sprite/\xb5\xb5\xb6\xf7\xc1\xb7/\xb8\xd3\xb8\xae\xc5\xeb/' +
 					SexTable[sex] +
@@ -166,6 +204,9 @@ export function createActorResourcePaths(DB, SexTable) {
 				);
 			}
 
+			if (!(id >= 0 && id < 46)) {
+				id = 13;
+			}
 			return (
 				'data/sprite/\xc0\xce\xb0\xa3\xc1\xb7/\xb8\xd3\xb8\xae\xc5\xeb/' +
 				SexTable[sex] +
@@ -177,7 +218,11 @@ export function createActorResourcePaths(DB, SexTable) {
 		}
 
 		static getHeadPalPath(id, pal, job, sex) {
-			if (job === 4218 || job === 4220) {
+			// EquipmentResourceMgr::GetHeadPalName: every Doram job, a head outside 1..10 drawn as 10
+			if (DB.isDoram(job)) {
+				if (!(id >= 1 && id < 11)) {
+					id = 10;
+				}
 				return (
 					'data/palette/\xb5\xb5\xb6\xf7\xc1\xb7/\xb8\xd3\xb8\xae/\xb8\xd3\xb8\xae' +
 					(HairIndexTable[sex + 2][id] || id) +
@@ -189,6 +234,10 @@ export function createActorResourcePaths(DB, SexTable) {
 				);
 			}
 
+			// CSession::NormalizeHead: a human's head 0 takes its palette from a per-job default head
+			if (id === 0) {
+				id = NORMALIZED_HEAD[job] || 1;
+			}
 			return (
 				'data/palette/\xb8\xd3\xb8\xae/\xb8\xd3\xb8\xae' +
 				(HairIndexTable[sex][id] || id) +

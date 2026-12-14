@@ -361,7 +361,7 @@ const ACTOR_PROTOTYPE = Object.assign(
 
 		/**
 		 * CGameActor::SetMadogearType (EFST_MADOGEAR_TYPE): the entity draws its Madogear under the armour's
-		 * names for MADOGEAR_TYPE_ARMOR (DB/Jobs/MadogearArmor.js), so it loads its body again
+		 * names for MADOGEAR_TYPE_ARMOR (EntityView's madogearArmorPath), so it loads its body again
 		 */
 		SetMadogearType(type) {
 			this.madogearType = type;

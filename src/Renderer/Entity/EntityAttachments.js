@@ -187,7 +187,7 @@ class AttachmentManager {
 			return;
 		}
 
-		SpriteRenderer.shadow = Ground.getShadowFactor(this.entity.position[0], this.entity.position[1]);
+		Ground.getLighting(this.entity.position[0], this.entity.position[1], SpriteRenderer.light);
 
 		_effectColor[0] = this.entity.effectColor[0];
 		_effectColor[1] = this.entity.effectColor[1];

@@ -51,7 +51,8 @@ class ItemObject {
 		entity.files.body.spr = path + '.spr';
 		entity.files.body.act = path + '.act';
 
-		entity.files.shadow.size = 0.25;
+		// CItem::Render: DrawShadow(render.scale * 0.4) (Item.cpp)
+		entity.files.shadow.size = 0.4;
 
 		if (showdropeffect) {
 			entity.dropEffect.load(EffectManager, dropeffectmode);

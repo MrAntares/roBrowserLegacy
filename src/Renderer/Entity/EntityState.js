@@ -24,6 +24,23 @@ import MountTable from 'DB/Jobs/MountTable.js';
 import AllMountTable from 'DB/Jobs/AllMountTable.js';
 import Session from 'Engine/SessionStorage.js';
 import Emotions from 'DB/Emotions.js';
+import JobId from 'DB/Jobs/JobConst.js';
+
+const E = StatusConst.EffectState;
+const DRAGONS = E.DRAGON1 | E.DRAGON2 | E.DRAGON3 | E.DRAGON4 | E.DRAGON5;
+// the client's MountedJob flag per job (IsRidingPeco, IsRidingGreenDragon, IsRidingWarg, IsRidingMadogear)
+const MOUNT_FLAGS = {
+	[JobId.DRAGON_KNIGHT]: E.DRAGON1,
+	[JobId.IMPERIAL_GUARD]: E.RIDING,
+	[JobId.WINDHAWK]: E.WUGRIDER,
+	[JobId.MEISTER]: E.MADOGEAR
+};
+
+/** @return {number} the effect state bits that mount this job (roBrowser's every riding bit for the rest) */
+function mountFlags(job) {
+	return MOUNT_FLAGS[job] ?? E.RIDING | DRAGONS | E.WUGRIDER | E.MADOGEAR;
+}
+
 /**
  * Where CMsgEffect::OnProcess puts the sleep, stun and silence icons: the owner's position,
  * 20 client units up (4 cells), turning with the camera as any world point does.
@@ -396,20 +413,11 @@ function updateEffectState(value) {
 	// Riding
 	// ------------------------
 
-	const RIDING =
-		StatusConst.EffectState.RIDING |
-		StatusConst.EffectState.DRAGON1 |
-		StatusConst.EffectState.DRAGON2 |
-		StatusConst.EffectState.DRAGON3 |
-		StatusConst.EffectState.DRAGON4 |
-		StatusConst.EffectState.DRAGON5 |
-		StatusConst.EffectState.WUGRIDER |
-		StatusConst.EffectState.MADOGEAR;
-
-	if (value & RIDING) {
-		if (this._job in MountTable) {
-			costume = MountTable[this._job];
-		}
+	// CGameActor::MountedJob: each job mounts on its own flag only (a Dragon Knight on the green dragon,
+	// an Imperial Guard on the peco, a Windhawk on the warg, a Meister on the Madogear): a Dragon Knight
+	// with the peco flag is drawn unmounted
+	if (value & mountFlags(this._job) && this._job in MountTable) {
+		costume = MountTable[this._job];
 	}
 
 	// ------------------------

@@ -32,6 +32,9 @@ import DB from 'DB/DBManager.js';
 import GraphicsSettings from 'Preferences/Graphics.js';
 import GR2ModelRenderer from 'Renderer/GR2/GR2ModelRenderer.js';
 import EntityComposer from './EntityComposer.js';
+import RobeLayer from 'DB/Items/RobeLayer.js';
+import DoramItemOffset from 'DB/Items/DoramItemOffset.js';
+import { LAYER, frameLayerOrder, imfPath } from './EntityLayerOrder.js';
 
 /**
  * Load dependencies
@@ -250,8 +253,12 @@ const renderGUI = (function renderGUIClosure() {
 /**
  * Vertical lift renderEntity applies to every sprite before drawing it.
  * The picking rectangle has to use it too, or it lands below the sprite.
+ *
+ * 0, as in the client: CCharacterRender::BuildDrawList projects the actor's own position (the terrain height at
+ * the cell centre, CGameActor) and draws its cells from there. roBrowser lifted every sprite 0.2 (one client
+ * unit), which stood them about 6 pixels above their place at the usual camera.
  */
-const SPRITE_LIFT = 0.2;
+const SPRITE_LIFT = 0;
 
 const calculateBoundingRect = (function calculateBoundingRectClosure() {
 	const vec4 = glMatrix.vec4;
@@ -348,6 +355,57 @@ function isLookingBack(direction) {
 }
 
 /**
+ * The job whose .imf orders the layers: the body style's, else the mount's or the job's
+ * (CPc::SetImfFileName)
+ */
+function imfJob(entity) {
+	return entity._bodyStyleJob || entity.job;
+}
+
+// CPc sex 0 (female) on a madogear draws no robe
+const MADOGEAR_JOBS = new Set([4086, 4087, 4112]);
+
+/**
+ * Where the robe goes among the layers of a character this frame
+ *
+ * The client asks its lua with the body's action and frame (SpriteLayerRenderer::DrawRobe); the
+ * body records them as it draws, so this reads the last frame's.
+ *
+ * @returns {string} 'none', 'first', 'afterBody', 'afterHats', 'last' or 'helm'
+ */
+export function robePlacement(entity, direction) {
+	if (!(entity.robe > 0)) {
+		return 'none';
+	}
+	// TB_Layer_Priority.IsHelmRobe: loaded as a headgear (CPc::SetSprRobe), drawn in the robe's headgear slot
+	if (entity._robeIsHelm) {
+		return entity.action === entity.ACTION.DIE ? 'none' : 'helm';
+	}
+
+	const job = entity.job;
+	if (entity._sex === 0 && MADOGEAR_JOBS.has(job)) {
+		return 'none';
+	}
+
+	const motion = entity._bodyMotion;
+	const action = motion ? motion[0] : entity.action * 8 + direction;
+	const frame = motion ? motion[1] : 0;
+	const placement = RobeLayer.placement(
+		entity.robe,
+		entity._sex,
+		job,
+		action,
+		frame,
+		entity.action === entity.ACTION.DIE
+	);
+
+	if (placement) {
+		return placement;
+	}
+	return isLookingBack(direction) ? 'afterHats' : 'first';
+}
+
+/**
  * Render Entity
  */
 const renderEntity = (function renderEntityClosure() {
@@ -359,7 +417,8 @@ const renderEntity = (function renderEntityClosure() {
 		}
 
 		// Update shadow
-		SpriteRenderer.shadow = Ground.getShadowFactor(this.position[0], this.position[1]);
+		// Lit with the ground's RGB light under the actor (CRenderObject::PrepareSprite)
+		Ground.getLighting(this.position[0], this.position[1], SpriteRenderer.light);
 		SpriteRenderer.zIndex = 1;
 
 		const animation = this.animation;
@@ -388,8 +447,15 @@ const renderEntity = (function renderEntityClosure() {
 		const behind = direction > 1 && direction < 6;
 		const self = this;
 
-		// Render shadow (shadow isn't render when player is sit or dead).
-		if (action !== this.ACTION.DIE && action !== this.ACTION.SIT && this.job !== 45 && !this.hideShadow) {
+		// Render shadow. A hidden, cloaked or invisible actor drops it (CGameActor::SetState clears
+		// render.shadowVisible, RenderObject.cpp). A player has none sitting or dead (CPc::Render); a monster or NPC
+		// keeps it while dying and as a corpse (CCorpse::Render) but has none while its sprite is not fully opaque
+		// (CNpc::Render checks render.color's alpha), so a fading NPC loses it at once.
+		const isPc = this.objecttype === this.constructor.TYPE_PC;
+		const shadowShown = isPc
+			? action !== this.ACTION.DIE && action !== this.ACTION.SIT
+			: action === this.ACTION.DIE || (!this.remove_tick && this.effectColor[3] >= 1);
+		if (shadowShown && this.job !== 45 && !this.hideShadow && this._effectStateColor[3] !== 0) {
 			SpriteRenderer.zIndex = -1;
 			// Shadow is base on gat height
 			SpriteRenderer.position[0] = this.position[0];
@@ -444,7 +510,7 @@ const renderEntity = (function renderEntityClosure() {
 		switch (self.objecttype) {
 			case Entity.TYPE_PC:
 			case Entity.TYPE_MERC:
-				SpriteRenderer.position[2] = SpriteRenderer.position[2] + 0.2;
+				SpriteRenderer.position[2] = SpriteRenderer.position[2] + SPRITE_LIFT;
 
 				// Main sprite pass:
 				// depthTest  = resolve world occlusion
@@ -454,76 +520,113 @@ const renderEntity = (function renderEntityClosure() {
 					SpriteRenderer.zIndex = 150;
 					EntityComposer.begin(self);
 
-					// Shield is behind on some position, seems to be hardcoded by the client
-					if (self.shield && behind) {
-						renderElement(self, self.files.shield, 'shield', _position, true);
+					// Layers in the client's order: the .imf puts the head over or under the body frame
+					// by frame, the shield is first looking back and last looking front
+					// (SpriteLayerRenderer::Render)
+					const motion = self._bodyMotion;
+					const order = frameLayerOrder(
+						self.objecttype === Entity.TYPE_PC ? Client.loadFile(imfPath(imfJob(self), self._sex)) : null,
+						behind,
+						motion ? motion[0] : 0,
+						motion ? motion[1] : 0
+					);
+
+					// The head and hats hang from the body's anchor, the last one when the head comes first
+					if (self._bodyAnchor) {
+						_position[0] = self._bodyAnchor[0];
+						_position[1] = self._bodyAnchor[1];
 					}
 
-					if (!isLookingBack(direction)) {
-						// looking front
-						// Draw Robe
+					// Robe: before every layer, right after the body, or after every layer (client lua),
+					// else looking front before the body and looking back after the hats
+					const robeAt = robePlacement(self, direction);
+					if (robeAt === 'first') {
 						renderElement(self, self.files.robe, 'robe', _position, true);
 					}
 
-					// Draw Body
-					renderElement(self, self.files.body, 'body', _position, true);
+					for (let i = 0; i < order.length; ++i) {
+						switch (order[i]) {
+							case LAYER.BODY:
+								renderElement(self, self.files.body, 'body', _position, true);
+								if (robeAt === 'afterBody') {
+									renderElement(self, self.files.robe, 'robe', _position, true);
+								}
+								break;
 
-					// Draw Head
-					renderElement(self, self.files.head, 'head', _position, false);
+							case LAYER.HEAD:
+								renderElement(self, self.files.head, 'head', _position, false);
+								break;
 
-					// Hat Middle
-					if (self.accessory3 > 0 && self.accessory3 !== self.accessory) {
-						renderElement(self, self.files.accessory3, 'head', _position, false);
-					}
+							case LAYER.ACCESSORY3:
+								if (self.accessory3 > 0 && self.accessory3 !== self.accessory) {
+									renderElement(self, self.files.accessory3, 'head', _position, false);
+								}
+								break;
 
-					// Hat Top
-					if (
-						self.accessory2 > 0 &&
-						self.accessory2 !== self.accessory &&
-						self.accessory2 !== self.accessory3
-					) {
-						// accessory and accessory3 already rendered, avoid render same item again
-						renderElement(self, self.files.accessory2, 'head', _position, false);
-					}
+							case LAYER.ACCESSORY2:
+								// accessory and accessory3 already rendered, avoid render same item again
+								if (
+									self.accessory2 > 0 &&
+									self.accessory2 !== self.accessory &&
+									self.accessory2 !== self.accessory3
+								) {
+									renderElement(self, self.files.accessory2, 'head', _position, false);
+								}
+								break;
 
-					// Hat Bottom
-					if (self.accessory > 0) {
-						renderElement(self, self.files.accessory, 'head', _position, false);
-					}
+							case LAYER.ACCESSORY:
+								if (self.accessory > 0) {
+									renderElement(self, self.files.accessory, 'head', _position, false);
+								}
+								if (robeAt === 'afterHats') {
+									renderElement(self, self.files.robe, 'robe', _position, true);
+								}
+								break;
 
-					if (isLookingBack(direction)) {
-						// looking back
-						// Draw Robe
-						if (self.robe > 0) {
-							renderElement(self, self.files.robe, 'robe', _position, true);
+							case LAYER.WEAPON:
+								if (self.weapon > 0) {
+									renderElement(self, self.files.weapon, 'weapon', _position, true);
+								}
+								break;
+
+							case LAYER.WEAPON_EFFECT:
+								renderElement(self, self.files.weapon_effect, 'weapon_effect', _position, true);
+								if (self.weapon > 0) {
+									renderElement(self, self.files.weapon_trail, 'weapon_trail', _position, true);
+								}
+								break;
+
+							case LAYER.SHIELD:
+								if (self.shield > 0) {
+									renderElement(self, self.files.shield, 'shield', _position, true);
+								}
+								break;
+
+							case LAYER.ROBE:
+								// a helm robe: after the headgear, hanging from the head as they do (GetSpriteLayerOrder)
+								if (robeAt === 'helm') {
+									renderElement(self, self.files.robe, 'head', _position, false);
+								}
+								break;
 						}
 					}
 
-					// Draw Weapon
-					if (self.weapon > 0) {
-						renderElement(self, self.files.weapon, 'weapon', _position, true);
-					}
-					renderElement(self, self.files.weapon_effect, 'weapon_effect', _position, true);
-					if (self.weapon > 0) {
-						renderElement(self, self.files.weapon_trail, 'weapon_trail', _position, true);
-					}
-
-					if (self.shield > 0 && !behind) {
-						renderElement(self, self.files.shield, 'shield', _position, true);
+					if (robeAt === 'last') {
+						renderElement(self, self.files.robe, 'robe', _position, true);
 					}
 					EntityComposer.end();
 				});
 				break;
 			case Entity.TYPE_WUG:
 			case Entity.TYPE_HOM:
-				SpriteRenderer.position[2] = SpriteRenderer.position[2] + 0.2;
+				SpriteRenderer.position[2] = SpriteRenderer.position[2] + SPRITE_LIFT;
 				SpriteRenderer.zIndex = 150;
 				SpriteRenderer.runWithDepth(true, true, false, function () {
 					renderElement(self, self.files.body, 'body', _position, true);
 				});
 				break;
 			case Entity.TYPE_FALCON:
-				SpriteRenderer.position[2] = SpriteRenderer.position[2] + 0.2;
+				SpriteRenderer.position[2] = SpriteRenderer.position[2] + SPRITE_LIFT;
 				SpriteRenderer.zIndex = 1000;
 				SpriteRenderer.runWithDepth(true, true, false, function () {
 					renderElement(self, self.files.body, 'body', _position, true);
@@ -533,16 +636,14 @@ const renderEntity = (function renderEntityClosure() {
 			case Entity.TYPE_MOB:
 			case Entity.TYPE_NPC:
 			case Entity.TYPE_NPC2:
-				SpriteRenderer.position[2] = SpriteRenderer.position[2] + 0.2;
-				SpriteRenderer.ignoreDepthMinCap = true;
+				SpriteRenderer.position[2] = SpriteRenderer.position[2] + SPRITE_LIFT;
 				SpriteRenderer.zIndex = 150;
 				SpriteRenderer.runWithDepth(true, true, false, function () {
 					renderElement(self, self.files.body, 'body', _position, true);
 				});
-				SpriteRenderer.ignoreDepthMinCap = false;
 				break;
 			default:
-				SpriteRenderer.position[2] = SpriteRenderer.position[2] + 0.2;
+				SpriteRenderer.position[2] = SpriteRenderer.position[2] + SPRITE_LIFT;
 				SpriteRenderer.zIndex = 150;
 				// Non-player entities:
 				// - Do not write depth to avoid breaking PC occlusion and internal layer issues
@@ -922,6 +1023,34 @@ function renderSecondBody(entity, layers, spr, pal, files, type, _position, opti
  * @param {vec2}   position (reference)
  * @param {boolean} is_main - true if it's the main element (body)
  */
+/**
+ * The view SpriteLayerRenderer gives OffsetItemPos_GetOffsetForDoram for a Doram player's layer: its three
+ * headgears' and its robe's (layerViews 2, 3, 4 and 8), none for the other layers
+ *
+ * @return {number} the view, 0 for none
+ */
+export function doramItemView(entity, files, type) {
+	if (entity.objecttype !== entity.constructor.TYPE_PC || !DB.isDoram(entity._job)) {
+		return 0;
+	}
+	if (type === 'robe') {
+		return entity.robe | 0;
+	}
+	if (type !== 'head' || !entity.files) {
+		return 0;
+	}
+	if (files === entity.files.accessory) {
+		return entity.accessory | 0;
+	}
+	if (files === entity.files.accessory2) {
+		return entity.accessory2 | 0;
+	}
+	if (files === entity.files.accessory3) {
+		return entity.accessory3 | 0;
+	}
+	return 0;
+}
+
 const renderElement = (function renderElementClosure() {
 	const _position = new Int32Array(2);
 
@@ -960,16 +1089,44 @@ const renderElement = (function renderElementClosure() {
 			typeof entity.animation.startFrame === 'number' ? entity.animation.startFrame : entity.animation.frame;
 		const sliceLength = entity.animation.length;
 		const baseSpeed = act.actions[0] ? getRawActionSpeed(act.actions[0]) : 0;
-		const animation_id = calcAnimation(
+		let animation_id = calcAnimation(
 			entity,
 			action,
 			type,
 			Math.max(0, Date.now() - entity.animation.tick),
 			baseSpeed
 		);
+		// Standing or sitting, every layer shows the body's frame, the head direction (CPc curMotion = headDir), and
+		// a layer with fewer frames than that is not drawn (SpriteLayerDrawing.cpp): a one-frame headgear hides
+		// while the head is turned
+		if (
+			entity.headDir > 0 &&
+			type !== 'body' &&
+			type !== 'shadow' &&
+			entity.objecttype === entity.constructor.TYPE_PC &&
+			(entity.action === entity.ACTION.IDLE || entity.action === entity.ACTION.SIT) &&
+			!entity.animation.sequence &&
+			entity.headDir >= action.animations.length
+		) {
+			return;
+		}
+		// a headgear or robe with N times the head's frames plays its own N frames for each of the head's
+		if ((type === 'head' && files !== entity.files.head) || type === 'robe') {
+			const synced = syncedFrame(entity, act, action, type === 'robe', Date.now());
+			if (synced >= 0) {
+				animation_id = synced;
+			}
+		}
 		const animation = action.animations[animation_id];
 		if (!animation) {
 			return;
+		}
+
+		// The robe asks the client lua with the body's action and frame
+		if (type === 'body') {
+			const motion = entity._bodyMotion || (entity._bodyMotion = [0, 0]);
+			motion[0] = (entity.action * 8 + ((Camera.direction + entity.direction + 8) % 8)) % act.actions.length;
+			motion[1] = animation_id;
 		}
 		const layers = animation.layers;
 
@@ -986,6 +1143,20 @@ const renderElement = (function renderElementClosure() {
 		if (animation.pos.length && !is_main) {
 			_position[0] = position[0] - animation.pos[0].x;
 			_position[1] = position[1] - animation.pos[0].y;
+		}
+
+		// A Doram's headgear and robe sit where the client's lua puts them (SpriteLayerRenderer::GetItemOffset)
+		const itemView = doramItemView(entity, files, type);
+		if (itemView > 0) {
+			const direction = DoramItemOffset.itemDirection(
+				(Camera.direction + entity.direction + 8) % 8,
+				entity.headDir | 0
+			);
+			const shift = DoramItemOffset.offset(itemView, direction, entity._sex);
+			if (shift) {
+				_position[0] += shift[0];
+				_position[1] += shift[1];
+			}
 		}
 
 		// Check if special body effect and enable the correct blend mode
@@ -1106,10 +1277,13 @@ const renderElement = (function renderElementClosure() {
 			);
 		}
 
-		// Save reference
-		if (is_main && animation.pos.length) {
+		// Save reference: the body's anchor, which the head and hats hang from
+		if (is_main && type === 'body' && animation.pos.length) {
 			position[0] = animation.pos[0].x;
 			position[1] = animation.pos[0].y;
+			const anchor = entity._bodyAnchor || (entity._bodyAnchor = [0, 0]);
+			anchor[0] = position[0];
+			anchor[1] = position[1];
 		}
 	};
 })();
@@ -1350,6 +1524,47 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 }
 
 /**
+ * CSession::GetSyncedFrame: a layer whose action has N times the head's frames (N > 1) shows, for the body's
+ * frame f, frame f * N plus the time since the motion started in steps of its own speed, modulo N
+ * (SpriteLayerRenderer for the headgears, DrawRobe for the robe, which counts f as 0 in actions 0-7 and 16-22)
+ *
+ * @param {Entity} entity
+ * @param {object} act the layer's act
+ * @param {object} action the layer's action
+ * @param {boolean} robe
+ * @param {number} now ms
+ * @returns {number} the frame, -1 when the layer is not synced
+ */
+export function syncedFrame(entity, act, action, robe, now) {
+	const head = entity.files && entity.files.head;
+	const headAct = head && head.act && Client.loadFile(head.act);
+	if (!headAct || !headAct.actions || !headAct.actions.length) {
+		return -1;
+	}
+	const index = act.actions.indexOf(action);
+	const headAction = headAct.actions[index % headAct.actions.length];
+	const baseCount = headAction ? headAction.animations.length : 0;
+	const count = action.animations.length;
+	if (baseCount <= 0 || count <= 0 || baseCount >= count || count % baseCount !== 0) {
+		return -1;
+	}
+	const ratio = count / baseCount;
+	// CActRes::Speed is the file's factor (roBrowser keeps it × 25 as `delay`), taken as an int
+	let speed = Math.trunc(Math.fround(action.delay / 25));
+	if (speed === 0) {
+		speed = 4;
+	}
+	const elapsed = Math.fround((now - entity.animation.tick) / 24);
+	let baseFrame = entity._bodyMotion ? entity._bodyMotion[1] : 0;
+	// DrawRobe: actions 0-7 and 16-22 (the client's own range)
+	if (robe && ((index >= 0 && index < 8) || (index >= 16 && index <= 22))) {
+		baseFrame = 0;
+	}
+	const frame = (Math.trunc(elapsed / speed) % ratio) + ratio * baseFrame;
+	return Math.min(frame, count - 1);
+}
+
+/**
  * Render ROSprite Render
  *
  * @param {object} layer structure
@@ -1424,6 +1639,13 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 		SpriteRenderer.color[1] = layer.color[1] * this.effectColor[1];
 		SpriteRenderer.color[2] = layer.color[2] * this.effectColor[2];
 		SpriteRenderer.color[3] = layer.color[3] * this.effectColor[3];
+		// the robe's alpha from transparentItem replaces its cells' own (SpriteLayerRenderer::DrawRobe)
+		if (type === 'robe') {
+			const robeAlpha = RobeLayer.robeAlpha(this.robe, Date.now());
+			if (robeAlpha !== null) {
+				SpriteRenderer.color[3] = (robeAlpha / 255) * this.effectColor[3];
+			}
+		}
 	} else {
 		SpriteRenderer.color[0] = layer.color[0];
 		SpriteRenderer.color[1] = layer.color[1];
@@ -1431,8 +1653,8 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 		SpriteRenderer.color[3] = layer.color[3];
 	}
 
-	// apply disappear
-	if (this.remove_tick) {
+	// apply disappear (not to the shadow: DrawShadow colours it with the cell alone, GameObject.cpp)
+	if (this.remove_tick && type !== 'shadow') {
 		SpriteRenderer.color[3] *= 1 - (Date.now() - this.remove_tick) / this.remove_delay;
 	}
 
@@ -1444,6 +1666,11 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 	SpriteRenderer.offset[1] = layer.pos[1] + pos[1];
 	SpriteRenderer.xSize = this.xSize;
 	SpriteRenderer.ySize = this.ySize;
+	// DrawShadow scales by the distance alone: a baby's shadow is not made smaller with its sprite
+	if (type === 'shadow' && this._jobSpriteScale) {
+		SpriteRenderer.xSize /= this._jobSpriteScale;
+		SpriteRenderer.ySize /= this._jobSpriteScale;
+	}
 	SpriteRenderer.image.texture = frame.texture;
 	SpriteRenderer.image.spr = spr;
 	SpriteRenderer.image.frame = frame;

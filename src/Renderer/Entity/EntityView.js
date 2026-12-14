@@ -29,13 +29,16 @@
 
 import Client from 'Core/Client.js';
 import DB from 'DB/DBManager.js';
-import ShadowTable from 'DB/Monsters/ShadowTable.js';
+import ShadowFactor from 'DB/Monsters/ShadowFactor.js';
+import RobeLayer from 'DB/Items/RobeLayer.js';
+import { spriteScale } from 'DB/Jobs/JobClassification.js';
 import MountTable from 'DB/Jobs/MountTable.js';
 import AllMountTable from 'DB/Jobs/AllMountTable.js';
 import EntityAction from './EntityAction.js';
 import PACKETVER from 'Network/PacketVerManager.js';
 import JobConst from 'DB/Jobs/JobConst.js';
 import GR2ModelRenderer from 'Renderer/GR2/GR2ModelRenderer.js';
+import { clientBodyPalette } from 'DB/Jobs/ClientBodyPalette.js';
 
 // Client directory the GR2 3D-mob models resolve against (GR2ModelRenderer fetches from here).
 const GR2_MODEL_ROOT = 'data/model/3dmob/';
@@ -211,6 +214,25 @@ function refreshHeadState() {
  *
  * @param {number} job id
  */
+/** CGameActor::madogearType for the Mado armour (EFST_MADOGEAR_TYPE) */
+const MADOGEAR_TYPE_ARMOR = 2;
+
+/**
+ * CPlayer::LoadEquip: with the Mado armour the Madogear's body is the armour's, the sprite name's
+ * MEISTER_MADOGEAR1 made MEISTER_MADOGEAR2 (the Meister) and 마도기어_ made 마도아머_ (the Mechanic)
+ *
+ * @param {string} path body path
+ * @returns {string} the armour's body path, or the same path for any other body
+ */
+export function madogearArmorPath(path) {
+	const cut = path.lastIndexOf('/') + 1;
+	const name = path
+		.slice(cut)
+		.replace(/^meister_madogear1/i, 'meister_madogear2')
+		.replace(/^\xb8\xb6\xb5\xb5\xb1\xe2\xbe\xee_/, '\xb8\xb6\xb5\xb5\xbe\xc6\xb8\xd3_');
+	return path.slice(0, cut) + name;
+}
+
 function UpdateBody(job) {
 	let baseJob;
 	// Capture sequence number for stale callback detection
@@ -267,14 +289,19 @@ function UpdateBody(job) {
 	}
 
 	// Resize character
-	this.xSize = this.ySize = DB.isBaby(job) ? 4 : 5;
+	// The client's sprite scale for this job (CSession::GetSkillFactor): 0.75, 0.8 or 0.82 for babies
+	this._jobSpriteScale = spriteScale(job);
+	this.xSize = this.ySize = 5 * this._jobSpriteScale;
 
-	this.files.shadow.size = job in ShadowTable ? ShadowTable[job] : 1.0;
+	this.files.shadow.size = ShadowFactor.get(job);
 	// Don't force the GM/admin sprite when the entity is displaying a monster
 	// form (disguise or transformation) - otherwise a GM disguised as a monster
 	// shows the headless admin sprite instead of the monster.
 	const showAdminSprite = this.isAdmin && !shouldSuppressHead.call(this);
 	let path = showAdminSprite ? DB.getAdminPath(this._sex) : DB.getBodyPath(job, this._sex);
+	if (path && (this._madogearType | 0) === MADOGEAR_TYPE_ARMOR) {
+		path = madogearArmorPath(path);
+	}
 	const Entity = this.constructor;
 
 	// Define Object type based on its id
@@ -384,8 +411,11 @@ function UpdateBody(job) {
 		this.gr2 = null;
 	}
 
+	// Companions (baby carts, baby falcon/warg) pair a sprite with another action file
+	const actPath = typeof job === 'string' && path ? DB.getBodyActPath(job, this._sex) || path : path;
+
 	// Loading
-	Client.loadFile(path + '.act');
+	Client.loadFile(actPath + '.act');
 	Client.loadFile(
 		path + '.spr',
 		function () {
@@ -398,7 +428,7 @@ function UpdateBody(job) {
 			// Only update if callback is valid
 			if (!isStaleCallback && job === currentJob) {
 				this.files.body.spr = path + '.spr';
-				this.files.body.act = path + '.act';
+				this.files.body.act = actPath + '.act';
 
 				// Apply head suppression/restoration
 				// Apply head suppression/restoration
@@ -626,6 +656,7 @@ for (const baseJob in AllMountTable) {
  */
 function UpdateBodyPalette(pal) {
 	this._bodypalette = pal;
+	pal = clientBodyPalette(this._job, pal, this._bodyStyleJob);
 
 	// Internal palette
 	if (pal <= 0) {
@@ -646,7 +677,7 @@ function UpdateBodyPalette(pal) {
 	// and for a body style, which draws the `costume_1` body (see UpdateBodyStyle).
 	const job = this._bodyStyleJob && !hasTransformation.call(this) ? this._bodyStyleJob : getEffectiveJob.call(this);
 	if (!AllMountJobs[job]) {
-		this.files.body.pal = DB.getBodyPalPath(job, this._bodypalette, this._sex);
+		this.files.body.pal = DB.getBodyPalPath(job, pal, this._sex);
 		return;
 	}
 
@@ -768,8 +799,12 @@ function UpdateGeneric(type, func, fallback) {
 		// Find file path
 		switch (type) {
 			case 'weapon':
-			case 'robe':
 				path = DB[func](val, this.job, this._sex);
+				break;
+			case 'robe':
+				// TB_Layer_Priority.IsHelmRobe: the client loads the robe as an accessory (CPc::SetSprRobe)
+				this._robeIsHelm = RobeLayer.isHelmRobe(val);
+				path = this._robeIsHelm ? DB.getHatPath(val, this._sex) : DB[func](val, this.job, this._sex);
 				break;
 			case 'shield':
 				path = DB[func](val, this.job, this._sex, MOUNTED_SPRITE_JOBS.has(this.costume));
@@ -911,7 +946,7 @@ function UpdateGeneric(type, func, fallback) {
 						if (filepath) {
 							LoadView(filepath, true);
 						}
-					} else if (type === 'robe' && !final) {
+					} else if (type === 'robe' && !final && !_this._robeIsHelm) {
 						const fallbackPath = DB.getRobePathNoSex(val, _this.job, _this._sex);
 						if (fallbackPath) {
 							Client.loadFile(fallbackPath + '.spr', function () {
