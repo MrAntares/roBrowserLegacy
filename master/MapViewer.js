@@ -91974,7 +91974,7 @@ function f(a) {
 		byteReversed: !1,
 		pointerSize: 32
 	};
-	if (u(s, r$1)) return {
+	if (u(s, r$2)) return {
 		ok: !0,
 		byteReversed: !1,
 		pointerSize: 64
@@ -94400,7 +94400,7 @@ function _r(e, t, n) {
 	if (!r) throw Error(`poseAt: parsed.skeletons[0] is missing`);
 	return ir(r, (e.animations ?? [])[t] ?? null, n);
 }
-var e, t, n, r$1, i$1, s, c, _, v, y, b, E, D, k, A, te, N, F, ie, ae, oe, se, ge, et, tt, V, rt, it, gt, Tt, Et, Pt, Ft, It, Lt, Rt, zt, Zt, Qt, q, $t, cn, ln, Q, vn, yn, $, bn, Qn, $n, cr;
+var e, t, n, r$2, i$1, s, c, _, v, y, b, E, D, k, A, te, N, F, ie, ae, oe, se, ge, et, tt, V, rt, it, gt, Tt, Et, Pt, Ft, It, Lt, Rt, zt, Zt, Qt, q, $t, cn, ln, Q, vn, yn, $, bn, Qn, $n, cr;
 var init_granny_ro_wasm_esm = __esmMin((() => {
 	e = [
 		0xcab067b8,
@@ -94420,7 +94420,7 @@ var init_granny_ro_wasm_esm = __esmMin((() => {
 		0x502828eb,
 		78870565
 	];
-	r$1 = [
+	r$2 = [
 		0x5e499be5,
 		337601391,
 		0xa9eb131e,
@@ -98659,7 +98659,7 @@ var init_SkillEffect = __esmMin((() => {
 	SkillEffect[SkillConst_default.KN_SPEARBOOMERANG] = {
 		effectIdOnCaster: 151,
 		beforeHitEffectId: "ef_spear_projectile",
-		hitEffectId: 80
+		hitEffectId: [80, 3]
 	};
 	SkillEffect[SkillConst_default.KN_TWOHANDQUICKEN] = { effectId: 130 };
 	SkillEffect[SkillConst_default.KN_AUTOCOUNTER] = { hideCastAura: true };
@@ -99423,7 +99423,10 @@ var init_SkillEffect = __esmMin((() => {
 	SkillEffect[SkillConst_default.BS_GREED] = { effectId: "ef_greed_sound" };
 	SkillEffect[SkillConst_default.PR_REDEMPTIO] = {};
 	SkillEffect[SkillConst_default.MO_KITRANSLATION] = {};
-	SkillEffect[SkillConst_default.MO_BALKYOUNG] = { effectId: 514 };
+	SkillEffect[SkillConst_default.MO_BALKYOUNG] = {
+		effectId: 514,
+		hitEffectId: 2
+	};
 	SkillEffect[SkillConst_default.SA_ELEMENTGROUND] = { effectId: 258 };
 	SkillEffect[SkillConst_default.SA_ELEMENTFIRE] = { effectId: 255 };
 	SkillEffect[SkillConst_default.SA_ELEMENTWIND] = { effectId: 257 };
@@ -256461,7 +256464,22 @@ function createPrimState(effect) {
 		sizeAccel: num(effect.sizeAccel, 0),
 		sizeChangeFrame: num(effect.sizeChangeFrame, -1),
 		sizeChangeSpeed: num(effect.sizeChangeSpeed, 0),
-		sizeChangeAccel: num(effect.sizeChangeAccel, 0)
+		sizeChangeAccel: num(effect.sizeChangeAccel, 0),
+		innerSize: num(effect.innerSize, 0),
+		innerSpeed: num(effect.innerSpeed, 0),
+		innerAccel: num(effect.innerAccel, 0),
+		outerSize: num(effect.outerSize, 0),
+		outerSpeed: num(effect.outerSpeed, 0),
+		outerAccel: num(effect.outerAccel, 0),
+		heightSize: num(effect.heightSize, 0),
+		heightSpeed: num(effect.heightSpeed, 0),
+		heightAccel: num(effect.heightAccel, 0),
+		maxHeightSize: num(effect.maxHeightSize, 100),
+		speed: num(effect.speed, 0),
+		accel: num(effect.accel, 0),
+		travel: 0,
+		latitude: num(effect.latitude, 0),
+		longitude: num(effect.longitude, 0)
 	};
 }
 /**
@@ -256481,6 +256499,14 @@ function stepPrim(state) {
 	}
 	state.sizeSpeed += state.sizeAccel;
 	state.size += state.sizeSpeed;
+	state.speed += state.accel;
+	state.travel += state.speed;
+	state.innerSpeed += state.innerAccel;
+	state.innerSize += state.innerSpeed;
+	state.outerSpeed += state.outerAccel;
+	state.outerSize += state.outerSpeed;
+	state.heightSpeed += state.heightAccel;
+	state.heightSize = Math.min(state.maxHeightSize, state.heightSize + state.heightSpeed);
 	state.frame++;
 }
 /**
@@ -256619,6 +256645,77 @@ function buildQuad(out, effect, state, center) {
 	vertex$6(out, o, center, -s, s, up, 0, 1);
 }
 /**
+* Rotate a client-space point (x, y_down, z) by MakeXRotation(lat) then AppendYRotation(lon),
+* matching matrix::MakeXRotation + matrix::AppendYRotation in the official client.
+*
+* @param {number} px
+* @param {number} py client Y (down)
+* @param {number} pz client Z (north)
+* @param {number} cosLat
+* @param {number} sinLat
+* @param {number} cosLon
+* @param {number} sinLon
+* @return {Array<number>} [x, y_map, up] in client units (up = -y_down)
+*/
+function rotateLatLon(px, py, pz, cosLat, sinLat, cosLon, sinLon) {
+	const y1 = py * cosLat - pz * sinLat;
+	const z1 = py * sinLat + pz * cosLat;
+	return [
+		px * cosLon + z1 * sinLon,
+		-px * sinLon + z1 * cosLon,
+		-y1
+	];
+}
+/**
+* Build the 3D cylinder band (official PP_3DCYLINDER / RenderArcBand):
+* inner ring at local y = 0 (v = 1), outer ring at local y = -heightSize (v = 0),
+* rotated by MakeXRotation(latitude) then AppendYRotation(longitude), translated by
+* offsetUp and Upward(travel, transform).
+*
+* @param {Float32Array} out
+* @param {object} effect description
+* @param {object} state
+* @param {Array} center position, in cells
+*/
+function buildCylinder(out, effect, state, center) {
+	const segments = num(effect.segments, 10);
+	const step = Math.PI * 2 / segments;
+	const uStep = num(effect.uStep, .25);
+	const inner = state.innerSize;
+	const outer = state.outerSize;
+	const height = state.heightSize;
+	const offsetUp = num(effect.offsetUp, 0);
+	const lat = state.latitude * Math.PI / 180;
+	const lon = state.longitude * Math.PI / 180;
+	const cosLat = Math.cos(lat), sinLat = Math.sin(lat);
+	const cosLon = Math.cos(lon), sinLon = Math.sin(lon);
+	const shift = rotateLatLon(0, -state.travel, 0, cosLat, sinLat, cosLon, sinLon);
+	const ox = shift[0];
+	const oy = shift[1];
+	const oup = offsetUp + shift[2];
+	let u = 0;
+	let o = 0;
+	for (let i = 0; i < segments; ++i) {
+		const a0 = i * step;
+		const a1 = a0 + step;
+		const c0 = Math.cos(a0), s0 = Math.sin(a0);
+		const c1 = Math.cos(a1), s1 = Math.sin(a1);
+		const u0 = u;
+		const u1 = u + uStep;
+		const v1 = rotateLatLon(inner * c0, 0, inner * s0, cosLat, sinLat, cosLon, sinLon);
+		const v2 = rotateLatLon(inner * c1, 0, inner * s1, cosLat, sinLat, cosLon, sinLon);
+		const v3 = rotateLatLon(outer * c0, -height, outer * s0, cosLat, sinLat, cosLon, sinLon);
+		const v4 = rotateLatLon(outer * c1, -height, outer * s1, cosLat, sinLat, cosLon, sinLon);
+		o = vertex$6(out, o, center, ox + v1[0], oy + v1[1], oup + v1[2], u0, 1);
+		o = vertex$6(out, o, center, ox + v3[0], oy + v3[1], oup + v3[2], u0, 0);
+		o = vertex$6(out, o, center, ox + v2[0], oy + v2[1], oup + v2[2], u1, 1);
+		o = vertex$6(out, o, center, ox + v2[0], oy + v2[1], oup + v2[2], u1, 1);
+		o = vertex$6(out, o, center, ox + v3[0], oy + v3[1], oup + v3[2], u0, 0);
+		o = vertex$6(out, o, center, ox + v4[0], oy + v4[1], oup + v4[2], u1, 0);
+		u = u1 >= 1 ? 0 : u1;
+	}
+}
+/**
 * Fill a vertex buffer with the primitive's triangles in its current state
 *
 * @param {Float32Array} out, primVertexCount(effect) * 5 floats
@@ -256629,6 +256726,7 @@ function buildQuad(out, effect, state, center) {
 function buildPrimGeometry(out, effect, state, center) {
 	if (effect.prim === "sphere") buildSphere(out, effect, state, center);
 	else if (effect.prim === "quad") buildQuad(out, effect, state, center);
+	else if (effect.prim === "cylinder") buildCylinder(out, effect, state, center);
 	else buildRing$1(out, effect, state, center);
 }
 var PRIM_TICK_MS$1;
@@ -257683,6 +257781,16 @@ var init_ThreeDEffect = __esmMin((() => {
 			this.spriteRessource = null;
 			this.playSprite = effect.playSprite ? true : false;
 			this.sprDelay = effect.sprDelay ? effect.sprDelay : 0;
+			this.fixedAction = Number.isInteger(effect.fixedAction) ? effect.fixedAction : void 0;
+			this.aimAtRelease = !!effect.aimAtRelease;
+			this._released = false;
+			this._baseAngle = effect.angle ? effect.angle : 0;
+			this._durationFn = typeof effect.duration === "function" ? effect.duration : null;
+			this._startWorldPos = this.aimAtRelease && effect.toSrc && otherPosition ? [
+				otherPosition[0],
+				otherPosition[1],
+				otherPosition[2]
+			] : null;
 			if (effect.rotatePosX > 0) this.rotatePosX = effect.rotatePosX;
 			else this.rotatePosX = 0;
 			if (effect.rotatePosY > 0) this.rotatePosY = effect.rotatePosY;
@@ -257960,6 +258068,29 @@ var init_ThreeDEffect = __esmMin((() => {
 		}
 		render(gl, tick) {
 			if (this.startTick > tick) return;
+			if (this.aimAtRelease && !this._released) {
+				this._released = true;
+				if (this._startWorldPos && this.ownerEntity && this.ownerEntity.position) {
+					const targetPos = this.ownerEntity.position;
+					this.position = [
+						targetPos[0],
+						targetPos[1],
+						targetPos[2]
+					];
+					this.posxStart = this._startWorldPos[0] - this.position[0] + this.xOffset;
+					this.posyStart = this._startWorldPos[1] - this.position[1] + this.yOffset;
+					this.poszStart = this._startWorldPos[2] - this.position[2] + this.zOffset + this.zOffsetStart;
+					if (this.rotateToTarget) {
+						const dx = this.posxEnd - this.posxStart;
+						const dy = this.posyEnd - this.posyStart;
+						this.angle = this._baseAngle + 90 - Math.atan2(dy, dx) * (180 / Math.PI);
+					}
+					if (this._durationFn) this.endTick = this.startTick + this._durationFn({ Inst: {
+						otherPosition: this._startWorldPos,
+						position: this.position
+					} });
+				}
+			}
 			if (this.blendMode > 0 && this.blendMode < 16) gl.blendFunc(gl.SRC_ALPHA, blendMode$1[this.blendMode]);
 			else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 			const start = tick - this.startTick;
@@ -258133,17 +258264,22 @@ var init_ThreeDEffect = __esmMin((() => {
 				if (sample.angle !== void 0) SpriteRenderer.angle = this.rotateWithCamera ? sample.angle + Camera.angle[1] : sample.angle;
 			}
 			if (this.actRessource && this.spriteRessource) {
-				let entity = this.ownerEntity;
-				if (!entity) {
-					entity = new Entity();
-					entity.GID = this.AID;
-					entity.position = this.position;
-					entity.objecttype = entity.constructor.TYPE_EFFECT;
-					entity.hideShadow = true;
-					EntityManager.add(entity);
-					this.ownerEntity = entity;
+				let actionIndex = 0;
+				if (this.fixedAction !== void 0) actionIndex = this.fixedAction % this.actRessource.actions.length;
+				else {
+					let entity = this.ownerEntity;
+					if (!entity) {
+						entity = new Entity();
+						entity.GID = this.AID;
+						entity.position = this.position;
+						entity.objecttype = entity.constructor.TYPE_EFFECT;
+						entity.hideShadow = true;
+						EntityManager.add(entity);
+						this.ownerEntity = entity;
+					}
+					actionIndex = (entity.action * 8 + (Camera.direction + entity.direction + 8) % 8) % this.actRessource.actions.length;
 				}
-				const actions = this.actRessource.actions[(entity.action * 8 + (Camera.direction + entity.direction + 8) % 8) % this.actRessource.actions.length];
+				const actions = this.actRessource.actions[actionIndex];
 				let animations;
 				const delay = this.sprDelay || actions.delay;
 				if (this.playSprite) animations = actions.animations[Math.floor((tick - this.startTick) / delay) % actions.animations.length];
@@ -258163,7 +258299,7 @@ var init_ThreeDEffect = __esmMin((() => {
 					const ctE = /* @__PURE__ */ new Int16Array(2);
 					ctE[0] = 0;
 					ctE[1] = 0;
-					if (animations.pos.length) {
+					if (this.fixedAction === void 0 && animations.pos.length) {
 						ctE[0] = this.position[0] - animations.pos[0].x;
 						ctE[1] = this.position[1] - animations.pos[0].y;
 					}
@@ -262937,7 +263073,6 @@ var init_Damage = __esmMin((() => {
 	init_Map();
 	init_DBManager();
 	init_SoundManager();
-	init_EffectManager();
 	init_MemoryManager();
 	init_Entity$1();
 	init_Camera();
@@ -263215,13 +263350,6 @@ var init_Damage = __esmMin((() => {
 				bgObj.driftY = 0;
 				bgObj.driftZ = 0;
 				_list$1.push(bgObj);
-				const EF_Init_Par = {
-					effectId: 1,
-					ownerAID: entity.GID,
-					position: entity.position,
-					startTick: tick
-				};
-				EffectManager.spam(EF_Init_Par);
 			} else if (obj.type & Damage.TYPE.COMBO_B) {
 				obj.color[0] = 1;
 				obj.color[1] = 1;
@@ -273818,10 +273946,10 @@ function planStreaks(random = Math.random) {
 	for (let spawn = 0; spawn < ENDURE.streak.ticks; spawn++) {
 		const streak = {
 			spawn,
-			angle: r(random, 360),
-			dist: 100 + r(random, 40),
-			halfWidth: (60 + r(random, 100)) / 100,
-			halfLength: 30 + r(random, 20)
+			angle: r$1(random, 360),
+			dist: 100 + r$1(random, 40),
+			halfWidth: (60 + r$1(random, 100)) / 100,
+			halfLength: 30 + r$1(random, 20)
 		};
 		if (spawn + ENDURE.streak.life <= ENDURE.life + 1) streaks.push(streak);
 	}
@@ -273849,15 +273977,15 @@ function streakAt(streak, age) {
 	if (k < 0 || k >= ENDURE.streak.life) return null;
 	const dist = streak.dist - streakSlide(k);
 	return {
-		offsetX: Math.sin(rad(streak.angle)) * dist,
-		offsetY: -Math.cos(rad(streak.angle)) * dist - ENDURE.lift,
+		offsetX: Math.sin(rad$1(streak.angle)) * dist,
+		offsetY: -Math.cos(rad$1(streak.angle)) * dist - ENDURE.lift,
 		sizeX: streak.halfWidth * 2,
 		sizeY: streak.halfLength * 2,
 		alpha: primAlpha(k, ENDURE.streak.life),
 		angle: streak.angle
 	};
 }
-var ENDURE, r, rad;
+var ENDURE, r$1, rad$1;
 var init_EndureSim = __esmMin((() => {
 	ENDURE = {
 		life: 80,
@@ -273876,8 +274004,8 @@ var init_EndureSim = __esmMin((() => {
 			accel: .1
 		}
 	};
-	r = (random, k) => Math.floor(random() * k);
-	rad = (deg) => deg * Math.PI / 180;
+	r$1 = (random, k) => Math.floor(random() * k);
+	rad$1 = (deg) => deg * Math.PI / 180;
 }));
 // src/DB/Effects/EndureEffect.js
 /**
@@ -273949,6 +274077,759 @@ var init_EndureEffect = __esmMin((() => {
 		}
 	}];
 }));
+// src/Renderer/Effects/HitEffectsSim.js
+/**
+* Convert an entity's 8-way direction (0=S..6=E) to the official client's
+* hit-effect facing angle: int(180 - render.angle), normalized to [0, 360).
+*
+* @param {object} [entity]
+* @return {number} degrees
+*/
+function entityFacing(entity) {
+	const renderAngle = (entity && typeof entity.direction === "number" ? entity.direction : 0) % 8 * 45;
+	let facing = Math.trunc(180 - renderAngle);
+	if (facing < 0) facing += 360;
+	return facing % 360;
+}
+/**
+* Compute Forward(distance, Ry(lon) * Rx(lat)) in client units (x, y_map, up).
+* Matches MakeYRotation(lon); AppendXRotation(lat); Forward(dist).
+*
+* @param {number} lon degrees
+* @param {number} lat degrees
+* @param {number} dist units
+* @return {object} { x, y, up }
+*/
+function forwardLonLat(lon, lat, dist) {
+	const cosLon = Math.cos(rad(lon));
+	const sinLon = Math.sin(rad(lon));
+	const cosLat = Math.cos(rad(lat));
+	const sinLat = Math.sin(rad(lat));
+	return {
+		x: dist * sinLon,
+		y: dist * cosLon * cosLat,
+		up: dist * cosLon * sinLat
+	};
+}
+/**
+* EF_HIT1 (0) 3D blue ring (PP_3DCYLINDER) EffectPrimSim description.
+*
+* @param {number} facing degrees
+* @return {object} EffectPrimSim cylinder description
+*/
+function hit1Cylinder(facing = 0) {
+	const { cylinderFrames, cylinderFadeOut, cylinderSpeed, outerSize, innerSize, heightSize } = HIT_EFFECT.hit1;
+	return {
+		type: "PRIM",
+		prim: "cylinder",
+		texture: "ring_blue",
+		attachedEntity: true,
+		frames: cylinderFrames,
+		duration: cylinderFrames * PRIM_TICK_MS$1,
+		longitude: facing,
+		latitude: -90,
+		offsetUp: HIT_EFFECT.ringLift,
+		speed: cylinderSpeed,
+		accel: -(cylinderSpeed / cylinderFrames) * .5,
+		outerSize,
+		innerSize,
+		heightSize,
+		fadeOutFrame: cylinderFadeOut
+	};
+}
+/**
+* EF_HIT3 (2) two concentric 3D cylinders (PP_3DCYLINDER) EffectPrimSim descriptions.
+*
+* @param {number} facing degrees
+* @return {Array<object>}
+*/
+function hit3Cylinders(facing = 0) {
+	const { cylinderFrames, cylinderFadeOut, cylinderSpeed } = HIT_EFFECT.hit3;
+	const accel = -(cylinderSpeed / cylinderFrames) * .5;
+	return [{
+		type: "PRIM",
+		prim: "cylinder",
+		texture: "lens2",
+		attachedEntity: true,
+		frames: cylinderFrames,
+		duration: cylinderFrames * PRIM_TICK_MS$1,
+		longitude: facing,
+		latitude: -90,
+		offsetUp: HIT_EFFECT.ringLift,
+		speed: cylinderSpeed,
+		accel,
+		outerSize: 1.5,
+		innerSize: 1.5,
+		heightSize: 0,
+		heightSpeed: .5,
+		heightAccel: .2,
+		fadeOutFrame: cylinderFadeOut
+	}, {
+		type: "PRIM",
+		prim: "cylinder",
+		texture: "lens2",
+		attachedEntity: true,
+		frames: cylinderFrames,
+		duration: cylinderFrames * PRIM_TICK_MS$1,
+		longitude: facing,
+		latitude: -90,
+		offsetUp: HIT_EFFECT.ringLift,
+		speed: cylinderSpeed,
+		accel,
+		outerSize: 4,
+		innerSize: 1.5,
+		heightSize: 0,
+		heightSpeed: .25,
+		heightAccel: .2,
+		fadeOutFrame: cylinderFadeOut
+	}];
+}
+/**
+* EF_HIT4 (3) 3D cylinder (PP_3DCYLINDER) EffectPrimSim description.
+*
+* @param {number} facing degrees
+* @return {object}
+*/
+function hit4Cylinder(facing = 0) {
+	const { cylinderFrames, cylinderFadeOut, cylinderSpeed } = HIT_EFFECT.hit4;
+	return {
+		type: "PRIM",
+		prim: "cylinder",
+		texture: "lens2",
+		attachedEntity: true,
+		frames: cylinderFrames,
+		duration: cylinderFrames * PRIM_TICK_MS$1,
+		longitude: facing,
+		latitude: -90,
+		offsetUp: HIT_EFFECT.ringLift,
+		speed: cylinderSpeed,
+		accel: -(cylinderSpeed / cylinderFrames) * .5,
+		outerSize: 4,
+		innerSize: .5,
+		heightSize: 0,
+		heightSpeed: .25,
+		heightAccel: .15,
+		fadeOutFrame: cylinderFadeOut
+	};
+}
+/**
+* Build one 3D particle spark plan (PP_3DPARTICLE or PP_3DPARTICLEGRAVITY).
+*
+* @param {object} opts
+* @param {function} random
+* @return {object} spark plan
+*/
+function createSparkPlan({ lonBase, speedRange, speedBase, shrink, gravity }, random) {
+	const longitude = lonBase + r(random, 80);
+	const latitude = r(random, 100) - 50;
+	const start = forwardLonLat(longitude, latitude, r(random, 4) + 4);
+	const duration = r(random, 24) + 6;
+	const speed = (r(random, speedRange) + speedBase) / 100;
+	const accel = -(speed / duration) * .5;
+	const size = (r(random, 100) + 60) / 100;
+	const sizeSpeed = shrink ? -(size / duration) : 0;
+	const gravSpeed = gravity ? -(r(random, 90) + 30) / 100 : 0;
+	const gravAccel = gravity ? -(gravSpeed / duration) * 2 : 0;
+	return {
+		gravity: !!gravity,
+		longitude,
+		latitude,
+		startX: start.x,
+		startY: start.y,
+		startUp: start.up + HIT_EFFECT.ringLift,
+		duration,
+		speed,
+		accel,
+		size,
+		sizeSpeed,
+		gravSpeed,
+		gravAccel,
+		segments: HIT_EFFECT.sparkSegments
+	};
+}
+/**
+* Plan the 4 sparks of EF_HIT1 (2 regular + 2 gravity).
+*
+* @param {number} facing degrees
+* @param {function} [random]
+* @return {Array<object>}
+*/
+function planHit1Sparks(facing = 0, random = Math.random) {
+	const sparks = [];
+	for (let i = 0; i < HIT_EFFECT.hit1.particleCount; i++) sparks.push(createSparkPlan({
+		lonBase: facing - 40,
+		speedRange: 90,
+		speedBase: 60,
+		shrink: false,
+		gravity: false
+	}, random));
+	for (let i = 0; i < HIT_EFFECT.hit1.gravityParticleCount; i++) sparks.push(createSparkPlan({
+		lonBase: facing + 140,
+		speedRange: 90,
+		speedBase: 60,
+		shrink: false,
+		gravity: true
+	}, random));
+	return sparks;
+}
+/**
+* Plan the 8 sparks of EF_HIT3.
+*
+* @param {number} facing degrees
+* @param {function} [random]
+* @return {Array<object>}
+*/
+function planHit3Sparks(facing = 0, random = Math.random) {
+	const sparks = [];
+	for (let i = 0; i < HIT_EFFECT.hit3.particleCount; i++) sparks.push(createSparkPlan({
+		lonBase: facing - 40,
+		speedRange: 120,
+		speedBase: 80,
+		shrink: true,
+		gravity: false
+	}, random));
+	return sparks;
+}
+/**
+* Plan the 5 sparks of EF_HIT4.
+*
+* @param {number} facing degrees
+* @param {function} [random]
+* @return {Array<object>}
+*/
+function planHit4Sparks(facing = 0, random = Math.random) {
+	const sparks = [];
+	for (let i = 0; i < HIT_EFFECT.hit4.particleCount; i++) sparks.push(createSparkPlan({
+		lonBase: facing - 40,
+		speedRange: 90,
+		speedBase: 60,
+		shrink: true,
+		gravity: false
+	}, random));
+	return sparks;
+}
+/**
+* Position of a spark after `n` updates (0 = initial position), in client units.
+*
+* @param {object} spark from planHit*Sparks
+* @param {number} n updates (0..duration)
+* @return {object} { x, y, up }
+*/
+function sparkPositionAt(spark, n) {
+	let x = spark.startX;
+	let y = spark.startY;
+	let up = spark.startUp;
+	if (n <= 0) return {
+		x,
+		y,
+		up
+	};
+	if (!spark.gravity) {
+		const dist = spark.speed * n + spark.accel * n * (n + 1) / 2;
+		const delta = forwardLonLat(spark.longitude, spark.latitude, dist);
+		return {
+			x: x + delta.x,
+			y: y + delta.y,
+			up: up + delta.up
+		};
+	}
+	const sinLon = Math.sin(rad(spark.longitude));
+	const cosLon = Math.cos(rad(spark.longitude));
+	let speed = spark.speed;
+	let gravSpeed = spark.gravSpeed;
+	for (let step = 0; step < n; step++) {
+		speed = Math.max(0, speed + spark.accel);
+		gravSpeed += spark.gravAccel;
+		x += sinLon * speed;
+		y += cosLon * speed;
+		up -= gravSpeed;
+		if (gravSpeed > 0 && up < 0) gravSpeed /= -1.5;
+	}
+	return {
+		x,
+		y,
+		up
+	};
+}
+/**
+* Sample segment `seg` (0 = head, 1..segments-1 = trail) of a spark at `age` ticks,
+* or null outside its life.
+*
+* @param {object} spark
+* @param {number} age ticks
+* @param {number} [seg=0]
+* @return {?object} { x, y, up, scale, alpha }
+*/
+function sparkAt(spark, age, seg = 0) {
+	const k = Math.floor(age);
+	if (k < 0 || k >= spark.duration) return null;
+	const updates = k + 1;
+	const pos = sparkPositionAt(spark, Math.max(0, updates - seg));
+	const alphaHead = Math.max(0, HIT_EFFECT.alphaMax * (1 - updates / spark.duration));
+	const scaleHead = Math.max(0, spark.size + spark.sizeSpeed * updates);
+	const alpha = alphaHead - alphaHead / spark.segments * seg;
+	const scale = scaleHead - scaleHead / spark.segments * seg / 2;
+	return {
+		x: pos.x,
+		y: pos.y,
+		up: pos.up,
+		scale,
+		alpha
+	};
+}
+/**
+* Plan the 8 radial 2D starburst streaks of EF_HIT2 (1).
+*
+* @param {number} [option=0] non-zero tints blue (120, 120, 255)
+* @param {function} [random]
+* @return {Array<object>}
+*/
+function planHit2Streaks(option = 0, random = Math.random) {
+	const streaks = [];
+	const color = option ? [
+		120,
+		120,
+		255
+	] : [
+		255,
+		255,
+		255
+	];
+	for (let index = 0; index < HIT_EFFECT.hit2.streakCount; index++) {
+		const degree = index * HIT_EFFECT.hit2.stepDeg;
+		const duration = r(random, 20) + 10;
+		const heading = degree - 15 + r(random, 30);
+		const speed = (r(random, 45) + 5) / 10;
+		const accel = -(speed / duration) * .5;
+		const widthSize = r(random, 15) + 5;
+		const heightSize = r(random, 20) + 20;
+		const spread = r(random, 5);
+		streaks.push({
+			index,
+			file: (index & 1) === 0 ? "effect/lens1.tga" : "effect/lens2.tga",
+			duration,
+			heading,
+			speed,
+			accel,
+			widthSize,
+			widthSpeed: -(widthSize / duration),
+			heightSize,
+			heightSpeed: HIT_EFFECT.hit2.heightSpeed,
+			heightAccel: HIT_EFFECT.hit2.heightAccel,
+			startOffsetX: Math.sin(rad(degree)) * spread,
+			startOffsetY: -Math.cos(rad(degree)) * spread - HIT_EFFECT.screenLift,
+			color
+		});
+	}
+	return streaks;
+}
+/**
+* Sample an EF_HIT2 streak at `age` ticks, or null outside its life.
+* Matches Move2DPrimitive + Render2DPrimitive (pattern = 1: base-anchored).
+*
+* @param {object} streak from planHit2Streaks
+* @param {number} age ticks
+* @return {?object} { offsetX, offsetY, sizeX, sizeY, alpha, angle }
+*/
+function hit2StreakAt(streak, age) {
+	const k = Math.floor(age);
+	if (k < 0 || k >= streak.duration) return null;
+	const n = k + 1;
+	const dist = streak.speed * n + streak.accel * n * (n + 1) / 2;
+	const width = Math.max(0, streak.widthSize + streak.widthSpeed * n);
+	const height = Math.max(0, streak.heightSize + streak.heightSpeed * n + streak.heightAccel * n * (n + 1) / 2);
+	const alpha = Math.min(HIT_EFFECT.alphaMax, HIT_EFFECT.hit2.alphaSpeed * n);
+	const sinH = Math.sin(rad(streak.heading));
+	const cosH = Math.cos(rad(streak.heading));
+	return {
+		offsetX: streak.startOffsetX + sinH * (dist + height),
+		offsetY: streak.startOffsetY - cosH * (dist + height),
+		sizeX: width * 2,
+		sizeY: height * 2,
+		alpha,
+		angle: streak.heading
+	};
+}
+/**
+* Plan the 2 perpendicular rotating 2D slash flashes of EF_HIT5 (4) or EF_HIT6 (5).
+*
+* @param {'hit5'|'hit6'} kind
+* @param {function} [random]
+* @return {Array<object>}
+*/
+function planHitCross(kind = "hit5", random = Math.random) {
+	const cfg = kind === "hit6" ? HIT_EFFECT.hit6 : HIT_EFFECT.hit5;
+	const baseAngle = r(random, 360);
+	return [baseAngle, baseAngle + 90].map((angle, index) => {
+		const widthSize = r(random, cfg.widthRange) + cfg.widthBase;
+		const heightSize = r(random, cfg.heightRange) + cfg.heightBase;
+		return {
+			index,
+			file: "effect/lens2.tga",
+			duration: cfg.frames,
+			fadeOut: cfg.fadeOut,
+			roll: angle,
+			rollSpeed: cfg.rollSpeed,
+			rollAccel: -(cfg.rollSpeed / cfg.frames) / 1.5,
+			widthSize,
+			widthSpeed: -(widthSize / cfg.frames),
+			heightSize,
+			heightSpeed: cfg.heightSpeed,
+			heightAccel: cfg.heightAccel
+		};
+	});
+}
+/**
+* Sample an EF_HIT5 / EF_HIT6 slash at `age` ticks, or null outside its life.
+* Matches Move2DPrimitive + Render2DPrimitive (pattern = 0: centered quad at y = -20).
+*
+* @param {object} slash from planHitCross
+* @param {number} age ticks
+* @return {?object} { offsetX, offsetY, sizeX, sizeY, alpha, angle }
+*/
+function hitCrossAt(slash, age) {
+	const k = Math.floor(age);
+	if (k < 0 || k >= slash.duration) return null;
+	const n = k + 1;
+	const roll = slash.roll + slash.rollSpeed * n + slash.rollAccel * n * (n + 1) / 2;
+	const width = Math.max(0, slash.widthSize + slash.widthSpeed * n);
+	const height = Math.max(0, slash.heightSize + slash.heightSpeed * n + slash.heightAccel * n * (n + 1) / 2);
+	let alpha = HIT_EFFECT.alphaMax;
+	if (k >= slash.fadeOut) {
+		const fadeTicks = slash.duration - slash.fadeOut;
+		const fadeStep = k - slash.fadeOut + 1;
+		alpha = Math.max(0, HIT_EFFECT.alphaMax * (1 - fadeStep / fadeTicks));
+	}
+	return {
+		offsetX: 0,
+		offsetY: -HIT_EFFECT.screenLift,
+		sizeX: width * 2,
+		sizeY: height * 2,
+		alpha,
+		angle: roll
+	};
+}
+var rad, r, HIT_EFFECT;
+var init_HitEffectsSim = __esmMin((() => {
+	init_EffectPrimSim();
+	rad = (deg) => deg * Math.PI / 180;
+	r = (random, k) => Math.min(k - 1, Math.floor(random() * k));
+	HIT_EFFECT = {
+		alphaMax: 254,
+		sparkSegments: 3,
+		ringLift: 10,
+		screenLift: 20,
+		hit1: {
+			cylinderFrames: 10,
+			cylinderFadeOut: 5,
+			cylinderSpeed: .7,
+			outerSize: 10,
+			innerSize: 5,
+			heightSize: 3.5,
+			particleCount: 2,
+			gravityParticleCount: 2
+		},
+		hit2: {
+			streakCount: 8,
+			stepDeg: 45,
+			heightSpeed: 1.5,
+			heightAccel: .25,
+			alphaSpeed: 31.75
+		},
+		hit3: {
+			cylinderFrames: 15,
+			cylinderFadeOut: 10,
+			cylinderSpeed: .7,
+			particleCount: 8
+		},
+		hit4: {
+			cylinderFrames: 15,
+			cylinderFadeOut: 10,
+			cylinderSpeed: .7,
+			particleCount: 5
+		},
+		hit5: {
+			frames: 17,
+			fadeOut: 9,
+			rollSpeed: -5,
+			widthBase: 20,
+			widthRange: 5,
+			heightBase: 30,
+			heightRange: 10,
+			heightSpeed: 2.5,
+			heightAccel: .5
+		},
+		hit6: {
+			frames: 17,
+			fadeOut: 9,
+			rollSpeed: -5,
+			widthBase: 10,
+			widthRange: 5,
+			heightBase: 15,
+			heightRange: 5,
+			heightSpeed: 1.7,
+			heightAccel: .5
+		}
+	};
+}));
+// src/DB/Effects/HitEffects.js
+/**
+* Build a 3D sprite row for one trail segment of a particle1 spark.
+*
+* @param {object} spark from planHit*Sparks
+* @param {number} seg 0 = head, 1..segments-1 = trail
+* @param {boolean} attached
+* @return {object}
+*/
+function hitSparkRow(spark, seg, attached) {
+	return {
+		type: "3D",
+		spriteName: "particle1",
+		alphaMax: 1,
+		attachedEntity: attached,
+		duration: spark.duration * PRIM_TICK_MS$1,
+		zIndex: 1,
+		track(age) {
+			const p = sparkAt(spark, age, seg);
+			if (!p) return null;
+			return {
+				x: p.x / 5,
+				y: p.y / 5,
+				z: p.up / 5,
+				size: p.scale * 100,
+				alpha: p.alpha / 255
+			};
+		}
+	};
+}
+/**
+* Spawn all segments of a list of particle1 sparks through EffectManager.spamEffect.
+*
+* @param {object} manager EffectManager (this inside FUNC)
+* @param {object} Params FUNC Params
+* @param {number} effectID
+* @param {Array<object>} sparks
+* @param {number} baseDuplicateID
+* @param {boolean} attached
+*/
+function spawnSparks(manager, Params, effectID, sparks, baseDuplicateID, attached) {
+	let dup = baseDuplicateID;
+	for (let s = 0; s < sparks.length; s++) {
+		const spark = sparks[s];
+		for (let seg = 0; seg < spark.segments; seg++) manager.spamEffect({
+			effect: hitSparkRow(spark, seg, attached),
+			Inst: {
+				effectID,
+				duplicateID: dup++,
+				startTick: Params.Inst.startTick
+			},
+			Init: Params.Init
+		});
+	}
+}
+/**
+* Build a 3D overlay row for a 2D hit streak (EF_HIT2).
+*
+* @param {object} streak from planHit2Streaks
+* @param {boolean} attached
+* @return {object}
+*/
+function hit2StreakRow(streak, attached) {
+	return {
+		type: "3D",
+		file: streak.file,
+		sharedTexture: true,
+		overlay: true,
+		alphaMax: 1,
+		red: streak.color[0] / 255,
+		green: streak.color[1] / 255,
+		blue: streak.color[2] / 255,
+		attachedEntity: attached,
+		duration: streak.duration * PRIM_TICK_MS$1,
+		zIndex: 10,
+		track(age) {
+			const p = hit2StreakAt(streak, age);
+			if (!p) return null;
+			return {
+				x: 0,
+				y: 0,
+				z: 0,
+				offsetX: p.offsetX,
+				offsetY: p.offsetY,
+				sizeX: p.sizeX,
+				sizeY: p.sizeY,
+				alpha: p.alpha / 255,
+				angle: p.angle
+			};
+		}
+	};
+}
+/**
+* Build a 3D overlay row for a 2D cross slash (EF_HIT5 / EF_HIT6).
+*
+* @param {object} slash from planHitCross
+* @param {boolean} attached
+* @return {object}
+*/
+function hitCrossRow(slash, attached) {
+	return {
+		type: "3D",
+		file: slash.file,
+		sharedTexture: true,
+		overlay: true,
+		alphaMax: 1,
+		attachedEntity: attached,
+		duration: slash.duration * PRIM_TICK_MS$1,
+		zIndex: 10,
+		track(age) {
+			const p = hitCrossAt(slash, age);
+			if (!p) return null;
+			return {
+				x: 0,
+				y: 0,
+				z: 0,
+				offsetX: p.offsetX,
+				offsetY: p.offsetY,
+				sizeX: p.sizeX,
+				sizeY: p.sizeY,
+				alpha: p.alpha / 255,
+				angle: p.angle
+			};
+		}
+	};
+}
+var hit1Effect, hit2Effect, hit3Effect, hit4Effect, hit5Effect, hit6Effect;
+var init_HitEffects = __esmMin((() => {
+	init_Map();
+	init_EffectPrimSim();
+	init_HitEffectsSim();
+	hit1Effect = [{
+		type: "FUNC",
+		attachedEntity: false,
+		func: function(Params) {
+			const attached = Boolean(Params.Init.ownerEntity);
+			const facing = entityFacing(Params.Init.ownerEntity);
+			this.spamEffect({
+				effect: {
+					...hit1Cylinder(facing),
+					attachedEntity: attached
+				},
+				Inst: {
+					effectID: 0,
+					duplicateID: 0,
+					startTick: Params.Inst.startTick
+				},
+				Init: Params.Init
+			});
+			if (Map_default.mineffect) return;
+			spawnSparks(this, Params, 0, planHit1Sparks(facing), 1, attached);
+		}
+	}];
+	hit2Effect = [{
+		type: "FUNC",
+		attachedEntity: false,
+		wav: "effect/ef_hit2",
+		func: function(Params) {
+			const attached = Boolean(Params.Init.ownerEntity);
+			planHit2Streaks(Params.Init.hitOption || 0).forEach((streak, i) => {
+				this.spamEffect({
+					effect: hit2StreakRow(streak, attached),
+					Inst: {
+						effectID: 1,
+						duplicateID: i,
+						startTick: Params.Inst.startTick
+					},
+					Init: Params.Init
+				});
+			});
+		}
+	}];
+	hit3Effect = [{
+		type: "FUNC",
+		attachedEntity: false,
+		wav: "effect/ef_hit3",
+		func: function(Params) {
+			const attached = Boolean(Params.Init.ownerEntity);
+			const facing = entityFacing(Params.Init.ownerEntity);
+			const cylinders = hit3Cylinders(facing);
+			cylinders.forEach((cyl, i) => {
+				this.spamEffect({
+					effect: {
+						...cyl,
+						attachedEntity: attached
+					},
+					Inst: {
+						effectID: 2,
+						duplicateID: i,
+						startTick: Params.Inst.startTick
+					},
+					Init: Params.Init
+				});
+			});
+			spawnSparks(this, Params, 2, planHit3Sparks(facing), cylinders.length, attached);
+		}
+	}];
+	hit4Effect = [{
+		type: "FUNC",
+		attachedEntity: false,
+		wav: "effect/ef_hit4",
+		func: function(Params) {
+			const attached = Boolean(Params.Init.ownerEntity);
+			const facing = entityFacing(Params.Init.ownerEntity);
+			this.spamEffect({
+				effect: {
+					...hit4Cylinder(facing),
+					attachedEntity: attached
+				},
+				Inst: {
+					effectID: 3,
+					duplicateID: 0,
+					startTick: Params.Inst.startTick
+				},
+				Init: Params.Init
+			});
+			spawnSparks(this, Params, 3, planHit4Sparks(facing), 1, attached);
+		}
+	}];
+	hit5Effect = [{
+		type: "FUNC",
+		attachedEntity: false,
+		wav: "effect/ef_hit5",
+		func: function(Params) {
+			const attached = Boolean(Params.Init.ownerEntity);
+			planHitCross("hit5").forEach((slash, i) => {
+				this.spamEffect({
+					effect: hitCrossRow(slash, attached),
+					Inst: {
+						effectID: 4,
+						duplicateID: i,
+						startTick: Params.Inst.startTick
+					},
+					Init: Params.Init
+				});
+			});
+		}
+	}];
+	hit6Effect = [{
+		type: "FUNC",
+		attachedEntity: false,
+		wav: "effect/ef_hit6",
+		func: function(Params) {
+			const attached = Boolean(Params.Init.ownerEntity);
+			planHitCross("hit6").forEach((slash, i) => {
+				this.spamEffect({
+					effect: hitCrossRow(slash, attached),
+					Inst: {
+						effectID: 5,
+						duplicateID: i,
+						startTick: Params.Inst.startTick
+					},
+					Init: Params.Init
+				});
+			});
+		}
+	}];
+}));
 // src/DB/Effects/ArrowShowerEffects.js
 /**
 * One arrow from the caster (the effect's other entity) to its owner's
@@ -273961,6 +274842,7 @@ function arrow(offset) {
 		alphaMax: 1,
 		angle: 180,
 		attachedEntity: false,
+		fixedAction: 0,
 		delayStart: 432,
 		duration: 192,
 		absoluteSpriteName: "data/sprite/npc/skel_archer_arrow",
@@ -276006,6 +276888,7 @@ var init_EffectTable = __esmMin((() => {
 	init_CastCircle();
 	init_CastRing();
 	init_EndureEffect();
+	init_HitEffects();
 	init_ArrowShowerEffects();
 	init_ArrowFlight();
 	init_BoltRain();
@@ -276042,306 +276925,12 @@ var init_EffectTable = __esmMin((() => {
 	GravityEffects = Songs_default.GravityEffects;
 	EvillandEffects = Songs_default.EvillandEffects;
 	EffectTable_default = {
-		0: [{
-			type: "3D",
-			duplicate: 4,
-			timeBetweenDupli: 0,
-			file: "effect/pok3.tga",
-			duration: 300,
-			alphaMax: .8,
-			alphaMin: .3,
-			fadeIn: true,
-			fadeOut: true,
-			poszStart: 1,
-			posxStart: 0,
-			posyStart: 0,
-			posxEndRand: 2,
-			posyEndRand: 2,
-			poszEndRand: 2,
-			zIndex: 1,
-			size: 10,
-			red: 1,
-			green: 1,
-			blue: 1,
-			sizeRand: 20,
-			sizeSmooth: true,
-			attachedEntity: false,
-			sparkling: true
-		}],
-		1: [
-			{
-				alphaMax: 12,
-				angleRand: [0, 35],
-				attachedEntity: false,
-				duration: 250,
-				durationRand: [200, 350],
-				fadeOut: true,
-				fade: true,
-				file: "effect/lens1.tga",
-				sizeEndX: 1,
-				sizeRandEndY: [250, 300],
-				sizeRandStartX: [25, 40],
-				sizeRandStartY: [10, 10],
-				circlePattern: true,
-				circleOuterSizeRand: [5, 6],
-				circleInnerSize: 2.2,
-				type: "2D",
-				overlay: true,
-				zIndex: 1,
-				wav: "effect/ef_hit2"
-			},
-			{
-				alphaMax: 12,
-				angleRand: [50, 85],
-				attachedEntity: false,
-				duration: 250,
-				durationRand: [200, 350],
-				fadeOut: true,
-				fade: true,
-				file: "effect/lens2.tga",
-				sizeEndX: 1,
-				sizeRandEndY: [250, 300],
-				sizeRandStartX: [25, 40],
-				sizeRandStartY: [10, 10],
-				circlePattern: true,
-				circleOuterSizeRand: [5, 6],
-				circleInnerSize: 2.2,
-				type: "2D",
-				overlay: true,
-				zIndex: 1
-			},
-			{
-				alphaMax: 12,
-				angleRand: [100, 135],
-				attachedEntity: false,
-				duration: 250,
-				durationRand: [200, 350],
-				fadeOut: true,
-				fade: true,
-				file: "effect/lens1.tga",
-				sizeEndX: 1,
-				sizeRandEndY: [250, 300],
-				sizeRandStartX: [25, 40],
-				sizeRandStartY: [10, 10],
-				circlePattern: true,
-				circleOuterSizeRand: [5, 6],
-				circleInnerSize: 2.2,
-				type: "2D",
-				overlay: true,
-				zIndex: 1
-			},
-			{
-				alphaMax: 12,
-				angleRand: [150, 185],
-				attachedEntity: false,
-				duration: 250,
-				durationRand: [200, 350],
-				fadeOut: true,
-				fade: true,
-				file: "effect/lens2.tga",
-				sizeEndX: 1,
-				sizeRandEndY: [250, 300],
-				sizeRandStartX: [25, 40],
-				sizeRandStartY: [10, 10],
-				circlePattern: true,
-				circleOuterSizeRand: [5, 6],
-				circleInnerSize: 2.2,
-				type: "2D",
-				overlay: true,
-				zIndex: 1
-			},
-			{
-				alphaMax: 12,
-				angleRand: [200, 235],
-				attachedEntity: false,
-				duration: 250,
-				durationRand: [200, 350],
-				fadeOut: true,
-				fade: true,
-				file: "effect/lens1.tga",
-				sizeEndX: 1,
-				sizeRandEndY: [250, 300],
-				sizeRandStartX: [25, 40],
-				sizeRandStartY: [10, 10],
-				circlePattern: true,
-				circleOuterSizeRand: [5, 6],
-				circleInnerSize: 2.2,
-				type: "2D",
-				overlay: true,
-				zIndex: 1
-			},
-			{
-				alphaMax: 12,
-				angleRand: [255, 290],
-				attachedEntity: false,
-				duration: 250,
-				durationRand: [200, 350],
-				fadeOut: true,
-				fade: true,
-				file: "effect/lens2.tga",
-				sizeEndX: 1,
-				sizeRandEndY: [250, 300],
-				sizeRandStartX: [25, 40],
-				sizeRandStartY: [10, 10],
-				circlePattern: true,
-				circleOuterSizeRand: [5, 6],
-				circleInnerSize: 2.2,
-				type: "2D",
-				overlay: true,
-				zIndex: 1
-			},
-			{
-				alphaMax: 12,
-				angleRand: [300, 335],
-				attachedEntity: false,
-				duration: 250,
-				durationRand: [200, 350],
-				fadeOut: true,
-				fade: true,
-				file: "effect/lens1.tga",
-				sizeEndX: 1,
-				sizeRandEndY: [250, 300],
-				sizeRandStartX: [25, 40],
-				sizeRandStartY: [10, 10],
-				circlePattern: true,
-				circleOuterSizeRand: [5, 6],
-				circleInnerSize: 2.2,
-				type: "2D",
-				overlay: true,
-				zIndex: 1
-			},
-			{
-				alphaMax: 12,
-				angleRand: [340, 360],
-				attachedEntity: false,
-				duration: 250,
-				durationRand: [200, 350],
-				fadeOut: true,
-				fade: true,
-				file: "effect/lens2.tga",
-				sizeEndX: 1,
-				sizeRandEndY: [250, 300],
-				sizeRandStartX: [25, 40],
-				sizeRandStartY: [10, 10],
-				circlePattern: true,
-				circleOuterSizeRand: [5, 6],
-				circleInnerSize: 2.2,
-				type: "2D",
-				overlay: true,
-				zIndex: 1
-			}
-		],
-		2: [{
-			type: "CYLINDER",
-			textureName: "lens2",
-			angleX: -90,
-			posZ: 1,
-			rotateWithCamera: true,
-			bottomSize: .37,
-			topSize: 1,
-			height: 4,
-			animation: 1,
-			fade: true,
-			duration: 150,
-			alphaMax: .8,
-			wav: "effect/ef_hit3",
-			attachedEntity: true
-		}, {
-			type: "CYLINDER",
-			textureName: "lens2",
-			angleX: -90,
-			posZ: 1,
-			rotateWithCamera: true,
-			bottomSize: .37,
-			topSize: .37,
-			height: 4,
-			animation: 1,
-			fade: true,
-			duration: 150,
-			alphaMax: .8,
-			wav: "effect/ef_hit3",
-			attachedEntity: true
-		}],
-		3: [{
-			type: "CYLINDER",
-			textureName: "lens2",
-			angleX: -90,
-			posZ: 1,
-			rotateWithCamera: true,
-			bottomSize: .15,
-			topSize: 1,
-			height: 4,
-			animation: 1,
-			fade: true,
-			duration: 150,
-			alphaMax: .8,
-			wav: "effect/ef_hit4",
-			attachedEntity: true
-		}],
-		4: [{
-			alphaMax: 1,
-			angle: 90,
-			attachedEntity: false,
-			duration: 400,
-			fadeOut: true,
-			file: "effect/lens2.tga",
-			posz: 1,
-			rotate: true,
-			sizeEndY: 200,
-			sizeStartY: 10,
-			sizeX: 15,
-			toAngle: 0,
-			type: "3D",
-			wav: "effect/ef_hit5"
-		}, {
-			alphaMax: 1,
-			angle: 180,
-			attachedEntity: false,
-			duration: 400,
-			fadeOut: true,
-			file: "effect/lens2.tga",
-			posz: 1,
-			rotate: true,
-			sizeEndY: 200,
-			sizeStartY: 10,
-			sizeX: 15,
-			toAngle: 90,
-			type: "3D",
-			wav: "effect/ef_hit5"
-		}],
-		5: [{
-			alphaMax: 1,
-			angle: 90,
-			attachedEntity: false,
-			duration: 400,
-			fadeOut: true,
-			file: "effect/lens2.tga",
-			posz: 1,
-			rotate: true,
-			sizeEndY: 150,
-			sizeStartY: 10,
-			sizeX: 10,
-			toAngle: 0,
-			type: "2D",
-			overlay: true,
-			wav: "effect/ef_hit6"
-		}, {
-			alphaMax: 1,
-			angle: 180,
-			attachedEntity: false,
-			duration: 400,
-			fadeOut: true,
-			file: "effect/lens2.tga",
-			posz: 1,
-			rotate: true,
-			sizeEndY: 150,
-			sizeStartY: 10,
-			sizeX: 10,
-			toAngle: 90,
-			type: "2D",
-			overlay: true,
-			wav: "effect/ef_hit6"
-		}],
+		0: hit1Effect,
+		1: hit2Effect,
+		2: hit3Effect,
+		3: hit4Effect,
+		4: hit5Effect,
+		5: hit6Effect,
 		6: [
 			{
 				alphaMax: .62,
@@ -291958,16 +292547,16 @@ var init_EffectTable = __esmMin((() => {
 			type: "3D",
 			alphaMax: 1,
 			angle: 180,
-			attachedEntity: true,
+			attachedEntity: false,
+			aimAtRelease: true,
+			fixedAction: 0,
 			duration: (Params) => arrowFlightBetween(Params.Inst.otherPosition, Params.Inst.position),
-			fadeIn: true,
-			fadeOut: true,
 			absoluteSpriteName: "data/sprite/npc/skel_archer_arrow",
 			toSrc: true,
 			rotateToTarget: true,
 			rotateWithCamera: true,
 			size: 100,
-			zOffset: 1,
+			zOffset: 2,
 			zIndex: 1
 		}],
 		ef_abc_abyss_dagger: [{
@@ -292430,176 +293019,176 @@ var init_EffectTable = __esmMin((() => {
 			type: "3D",
 			alphaMax: 1,
 			angle: 180,
-			attachedEntity: true,
-			duration: 140,
-			fadeIn: true,
-			fadeOut: true,
+			attachedEntity: false,
+			aimAtRelease: true,
+			fixedAction: 0,
+			duration: (Params) => arrowFlightBetween(Params.Inst.otherPosition, Params.Inst.position),
 			spriteName: "../npc/parasite_bullet",
 			toSrc: true,
 			rotateToTarget: true,
 			rotateWithCamera: true,
 			size: 100,
-			zOffset: 1,
+			zOffset: 2,
 			zIndex: 1
 		}],
 		ef_stone_shooter_projectile: [{
 			type: "3D",
 			alphaMax: 1,
 			angle: 180,
-			attachedEntity: true,
-			duration: 140,
-			fadeIn: true,
-			fadeOut: true,
+			attachedEntity: false,
+			aimAtRelease: true,
+			fixedAction: 0,
+			duration: (Params) => arrowFlightBetween(Params.Inst.otherPosition, Params.Inst.position),
 			spriteName: "../npc/stone_shooter_bullet",
 			toSrc: true,
 			rotateToTarget: true,
 			rotateWithCamera: true,
 			size: 100,
-			zOffset: 1,
+			zOffset: 2,
 			zIndex: 1
 		}],
 		ef_wootan_shooter_projectile: [{
 			type: "3D",
 			alphaMax: 1,
 			angle: 180,
-			attachedEntity: true,
-			duration: 140,
-			fadeIn: true,
-			fadeOut: true,
+			attachedEntity: false,
+			aimAtRelease: true,
+			fixedAction: 0,
+			duration: (Params) => arrowFlightBetween(Params.Inst.otherPosition, Params.Inst.position),
 			spriteName: "../npc/wootan_shooter_bullet",
 			toSrc: true,
 			rotateToTarget: true,
 			rotateWithCamera: true,
 			size: 100,
-			zOffset: 1,
+			zOffset: 2,
 			zIndex: 1
 		}],
 		ef_peach_tree_projectile: [{
 			type: "3D",
 			alphaMax: 1,
 			angle: 180,
-			attachedEntity: true,
-			duration: 140,
-			fadeIn: true,
-			fadeOut: true,
+			attachedEntity: false,
+			aimAtRelease: true,
+			fixedAction: 0,
+			duration: (Params) => arrowFlightBetween(Params.Inst.otherPosition, Params.Inst.position),
 			spriteName: "../npc/peach_tree_bullet",
 			toSrc: true,
 			rotateToTarget: true,
 			rotateWithCamera: true,
 			size: 100,
-			zOffset: 1,
+			zOffset: 2,
 			zIndex: 1
 		}],
 		ef_hermit_projectile: [{
 			type: "3D",
 			alphaMax: 1,
 			angle: 180,
-			attachedEntity: true,
-			duration: 140,
-			fadeIn: true,
-			fadeOut: true,
+			attachedEntity: false,
+			aimAtRelease: true,
+			fixedAction: 0,
+			duration: (Params) => arrowFlightBetween(Params.Inst.otherPosition, Params.Inst.position),
 			spriteName: "../npc/ginseng_bullet",
 			toSrc: true,
 			rotateToTarget: true,
 			rotateWithCamera: true,
 			size: 100,
-			zOffset: 1,
+			zOffset: 2,
 			zIndex: 1
 		}],
 		ef_canon_projectile: [{
 			type: "3D",
 			alphaMax: 1,
 			angle: 180,
-			attachedEntity: true,
-			duration: 140,
-			fadeIn: true,
-			fadeOut: true,
+			attachedEntity: false,
+			aimAtRelease: true,
+			fixedAction: 0,
+			duration: (Params) => arrowFlightBetween(Params.Inst.otherPosition, Params.Inst.position),
 			spriteName: "../npc/canon_bullet",
 			toSrc: true,
 			rotateToTarget: true,
 			rotateWithCamera: true,
 			size: 100,
-			zOffset: 1,
+			zOffset: 2,
 			zIndex: 1
 		}],
 		ef_canon1_projectile: [{
 			type: "3D",
 			alphaMax: 1,
 			angle: 180,
-			attachedEntity: true,
-			duration: 140,
-			fadeIn: true,
-			fadeOut: true,
+			attachedEntity: false,
+			aimAtRelease: true,
+			fixedAction: 0,
+			duration: (Params) => arrowFlightBetween(Params.Inst.otherPosition, Params.Inst.position),
 			spriteName: "../npc/canon_bullet_1",
 			toSrc: true,
 			rotateToTarget: true,
 			rotateWithCamera: true,
 			size: 100,
-			zOffset: 1,
+			zOffset: 2,
 			zIndex: 1
 		}],
 		ef_canon2_projectile: [{
 			type: "3D",
 			alphaMax: 1,
 			angle: 180,
-			attachedEntity: true,
-			duration: 140,
-			fadeIn: true,
-			fadeOut: true,
+			attachedEntity: false,
+			aimAtRelease: true,
+			fixedAction: 0,
+			duration: (Params) => arrowFlightBetween(Params.Inst.otherPosition, Params.Inst.position),
 			spriteName: "../npc/canon_bullet_2",
 			toSrc: true,
 			rotateToTarget: true,
 			rotateWithCamera: true,
 			size: 100,
-			zOffset: 1,
+			zOffset: 2,
 			zIndex: 1
 		}],
 		ef_canon3_projectile: [{
 			type: "3D",
 			alphaMax: 1,
 			angle: 180,
-			attachedEntity: true,
-			duration: 140,
-			fadeIn: true,
-			fadeOut: true,
+			attachedEntity: false,
+			aimAtRelease: true,
+			fixedAction: 0,
+			duration: (Params) => arrowFlightBetween(Params.Inst.otherPosition, Params.Inst.position),
 			spriteName: "../npc/canon_bullet_3",
 			toSrc: true,
 			rotateToTarget: true,
 			rotateWithCamera: true,
 			size: 100,
-			zOffset: 1,
+			zOffset: 2,
 			zIndex: 1
 		}],
 		ef_tanee_projectile: [{
 			type: "3D",
 			alphaMax: 1,
 			angle: 180,
-			attachedEntity: true,
-			duration: 140,
-			fadeIn: true,
-			fadeOut: true,
+			attachedEntity: false,
+			aimAtRelease: true,
+			fixedAction: 0,
+			duration: (Params) => arrowFlightBetween(Params.Inst.otherPosition, Params.Inst.position),
 			spriteName: "../npc/lady_tanee_bullet",
 			toSrc: true,
 			rotateToTarget: true,
 			rotateWithCamera: true,
 			size: 100,
-			zOffset: 1,
+			zOffset: 2,
 			zIndex: 1
 		}],
 		ef_ragged_projectile: [{
 			type: "3D",
 			alphaMax: 1,
 			angle: 180,
-			attachedEntity: true,
-			duration: 140,
-			fadeIn: true,
-			fadeOut: true,
+			attachedEntity: false,
+			aimAtRelease: true,
+			fixedAction: 0,
+			duration: (Params) => arrowFlightBetween(Params.Inst.otherPosition, Params.Inst.position),
 			spriteName: "../npc/ragged_zombie_bullet",
 			toSrc: true,
 			rotateToTarget: true,
 			rotateWithCamera: true,
 			size: 100,
-			zOffset: 1,
+			zOffset: 2,
 			zIndex: 1
 		}],
 		ef_mandragora_attack: [{
@@ -354899,14 +355488,16 @@ function onEntityAction(pkt) {
 			} else {
 				const A = srcEntity.ACTION;
 				const mobAttackMotion = startedAttackAction && srcEntity.action !== -1 && (srcEntity.action === A.ATTACK || srcEntity.action === A.ATTACK1 || srcEntity.action === A.ATTACK2 || srcEntity.action === A.ATTACK3) && typeof srcEntity.getAttackMotionFrame === "function" ? srcEntity.getAttackMotionFrame() : -1;
-				if (mobAttackMotion >= 0) hitDelayMs = Math.floor(mobAttackMotion * renderSpeed * ACT_TICK_MS) + getMonsterAttackDelayBonus(srcEntity.job, false);
-				else hitDelayMs = Math.min(rawAttackMT, AVG_ATTACK_SPEED) + getMonsterAttackDelayBonus(srcEntity.job, false);
+				const releaseDelayMs = mobAttackMotion >= 0 ? Math.floor(mobAttackMotion * renderSpeed * ACT_TICK_MS) : Math.min(rawAttackMT, AVG_ATTACK_SPEED);
+				hitDelayMs = releaseDelayMs + getMonsterAttackDelayBonus(srcEntity.job, false);
 				if (dstEntity && srcEntity.job in AE.PROJECTILE) {
+					const flightMs = arrowFlightBetween(srcEntity.position, dstEntity.position);
+					const launchDelayMs = Math.max(releaseDelayMs, hitDelayMs - flightMs);
 					const EF_Init_Par = {
 						effectId: AE.PROJECTILE[srcEntity.job],
 						ownerAID: dstEntity.GID,
 						otherAID: srcEntity.GID,
-						startTick: Renderer.tick + hitDelayMs,
+						startTick: Renderer.tick + launchDelayMs,
 						otherPosition: srcEntity.position
 					};
 					EffectManager.spam(EF_Init_Par);
@@ -354934,15 +355525,29 @@ function onEntityAction(pkt) {
 					EffectManager.spam(EF_Init_Par);
 				}
 				target = pkt.damage ? dstEntity : srcEntity;
-				if (dstEntity.objecttype === Entity.TYPE_MOB || dstEntity.objecttype === Entity.TYPE_NPC_ABR || dstEntity.objecttype === Entity.TYPE_NPC_BIONIC) {
-					if (pkt.damage > 0) {
-						const EF_Init_Par = {
+				if (srcEntity.GID !== dstEntity.GID) {
+					const baseTick = Renderer.tick + pkt.attackMT;
+					const isCrit = pkt.action === 10 || pkt.action === 13;
+					const count = pkt.count || 1;
+					const spawnAttackHit = (startTick) => {
+						EffectManager.spam({
 							effectId: EffectConst_default.EF_HIT1,
 							ownerAID: pkt.targetGID,
-							startTick: Renderer.tick + pkt.attackMT
-						};
-						EffectManager.spam(EF_Init_Par);
-					}
+							startTick
+						});
+						if (isCrit) EffectManager.spam({
+							effectId: EffectConst_default.EF_HIT2,
+							ownerAID: pkt.targetGID,
+							startTick
+						});
+					};
+					if (pkt.leftDamage > 0) {
+						if (pkt.damage > 0) {
+							spawnAttackHit(baseTick);
+							for (let i = 1; i < count; i++) spawnAttackHit(baseTick + C_MULTIHIT_DELAY / 2);
+						}
+						spawnAttackHit(baseTick + C_MULTIHIT_DELAY * 1.75);
+					} else if (pkt.damage > 0) for (let i = 0; i < count; i++) spawnAttackHit(baseTick + C_MULTIHIT_DELAY * i);
 				}
 				let type = null;
 				switch (pkt.action) {
@@ -354955,22 +355560,24 @@ function onEntityAction(pkt) {
 					case 13: type = Damage.TYPE.CRIT;
 					case 8:
 					case 9: {
+						const baseTick = Renderer.tick + pkt.attackMT;
+						const hits = pkt.damage > 1 ? Math.max(pkt.count || 2, 2) : 1;
 						if ((dstEntity.objecttype === Entity.TYPE_MOB || dstEntity.objecttype === Entity.TYPE_NPC_ABR || dstEntity.objecttype === Entity.TYPE_NPC_BIONIC) && pkt.damage > 0) {
-							if (pkt.damage > 1) Damage.add(pkt.damage / 2, dstEntity, Renderer.tick + pkt.attackMT, srcWeapon, Damage.TYPE.COMBO);
-							if (pkt.leftDamage) {
-								Damage.add(pkt.damage, dstEntity, Renderer.tick + pkt.attackMT + C_MULTIHIT_DELAY / 2, srcWeapon, Damage.TYPE.COMBO);
-								Damage.add(pkt.damage + pkt.leftDamage, dstEntity, Renderer.tick + pkt.attackMT + C_MULTIHIT_DELAY * 1.75, srcWeapon, Damage.TYPE.COMBO | Damage.TYPE.COMBO_FINAL);
-							} else Damage.add(pkt.damage, dstEntity, Renderer.tick + pkt.attackMT + C_MULTIHIT_DELAY, srcWeapon, Damage.TYPE.COMBO | Damage.TYPE.COMBO_FINAL);
+							for (let i = 0; i < hits; i++) {
+								const isLast = !pkt.leftDamage && i === hits - 1;
+								const hitTick = pkt.leftDamage ? baseTick + (i === 0 ? 0 : C_MULTIHIT_DELAY / 2) : baseTick + C_MULTIHIT_DELAY * (hits === 1 ? 1 : i);
+								const total = Math.floor(pkt.damage * (i + 1) / hits);
+								Damage.add(total, dstEntity, hitTick, srcWeapon, isLast ? Damage.TYPE.COMBO | Damage.TYPE.COMBO_FINAL : Damage.TYPE.COMBO);
+							}
+							if (pkt.leftDamage) Damage.add(pkt.damage + pkt.leftDamage, dstEntity, baseTick + C_MULTIHIT_DELAY * 1.75, srcWeapon, Damage.TYPE.COMBO | Damage.TYPE.COMBO_FINAL);
 						}
-						let div = 1;
-						if (pkt.damage > 1) {
-							div = 2;
-							Damage.add(pkt.damage / div, target, Renderer.tick + pkt.attackMT, srcWeapon, type);
+						for (let i = 0; i < hits; i++) {
+							const hitTick = pkt.leftDamage ? baseTick + (i === 0 ? 0 : C_MULTIHIT_DELAY / 2) : baseTick + C_MULTIHIT_DELAY * (hits === 1 ? 1 : i);
+							const prevTotal = Math.floor(pkt.damage * i / hits);
+							const cumTotal = Math.floor(pkt.damage * (i + 1) / hits);
+							Damage.add(cumTotal - prevTotal, target, hitTick, srcWeapon, type);
 						}
-						if (pkt.leftDamage) {
-							Damage.add(pkt.damage / div, target, Renderer.tick + pkt.attackMT + C_MULTIHIT_DELAY / 2, srcWeapon, type);
-							Damage.add(pkt.leftDamage, target, Renderer.tick + pkt.attackMT + C_MULTIHIT_DELAY * 1.75, srcWeapon, type);
-						} else Damage.add(pkt.damage / div, target, Renderer.tick + pkt.attackMT + C_MULTIHIT_DELAY, srcWeapon, type);
+						if (pkt.leftDamage) Damage.add(pkt.leftDamage, target, baseTick + C_MULTIHIT_DELAY * 1.75, srcWeapon, type);
 						break;
 					}
 					case 11: dstEntity.attachments.add({
