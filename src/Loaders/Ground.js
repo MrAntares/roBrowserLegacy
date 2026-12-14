@@ -587,6 +587,9 @@ class GND {
 					n = normals[x + y * width];
 					lightmap_atlas(tile.light);
 
+					// GroundGeometry::Build gives a top tile its corners in the order 0 1 2 3 (x, x + 1, then the next row),
+					// and DrawLightmapped draws them as a triangle strip: the cell splits on its 1-2 diagonal, not 0-3.
+					// Where the 4 corners are not in one plane (cliff edges) the two splits differ in height.
 					mesh.push(
 						//      vec3 pos           |        vec3 normals          |     vec2 texcoords     |  vec2 lightcoord  |      vec2 tileCoords
 						(x + 0) * 2,
@@ -613,18 +616,30 @@ class GND {
 						l.v1,
 						(x + 1.5) / width,
 						(y + 0.5) / height,
-						(x + 1) * 2,
-						h_a[3],
+						(x + 0) * 2,
+						h_a[2],
 						(y + 1) * 2,
-						n[2][0],
-						n[2][1],
-						n[2][2],
-						tile.u4,
-						tile.v4,
-						l.u2,
+						n[3][0],
+						n[3][1],
+						n[3][2],
+						tile.u3,
+						tile.v3,
+						l.u1,
 						l.v2,
-						(x + 1.5) / width,
+						(x + 0.5) / width,
 						(y + 1.5) / height,
+						(x + 1) * 2,
+						h_a[1],
+						(y + 0) * 2,
+						n[1][0],
+						n[1][1],
+						n[1][2],
+						tile.u2,
+						tile.v2,
+						l.u2,
+						l.v1,
+						(x + 1.5) / width,
+						(y + 0.5) / height,
 						(x + 1) * 2,
 						h_a[3],
 						(y + 1) * 2,
@@ -648,19 +663,7 @@ class GND {
 						l.u1,
 						l.v2,
 						(x + 0.5) / width,
-						(y + 1.5) / height,
-						(x + 0) * 2,
-						h_a[0],
-						(y + 0) * 2,
-						n[0][0],
-						n[0][1],
-						n[0][2],
-						tile.u1,
-						tile.v1,
-						l.u1,
-						l.v1,
-						(x + 0.5) / width,
-						(y + 0.5) / height
+						(y + 1.5) / height
 					);
 
 					// GroundGeometry::DrawWaterCell: the cell's zone gives the level, and the client draws the water
