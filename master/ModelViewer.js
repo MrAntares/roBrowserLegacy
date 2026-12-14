@@ -79198,6 +79198,7 @@ var init_Action = __esmMin((() => {
 		*/
 		compile() {
 			return {
+				version: this.version,
 				actions: this.actions,
 				sounds: this.sounds
 			};
@@ -104644,12 +104645,12 @@ var init_wasmoon_lua5_1 = __esmMin((() => {
 	};
 }));
 // src/DB/Effects/MapSkyData.js
-function fetchFile(path) {
+function fetchFile$3(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm() {
+async function createVm$3() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -104665,7 +104666,7 @@ async function createVm() {
 * @param {string} text
 * @returns {Object<string, object>}
 */
-function parseDump(text) {
+function parseDump$1(text) {
 	const out = {};
 	for (const line of text.split("\n")) {
 		if (!line) continue;
@@ -104692,24 +104693,24 @@ function parseDump(text) {
 * @param {string} luaPath - DB.LUA_PATH
 * @param {object} [vm] - lua engine, a new one by default
 */
-async function load$2(luaPath, vm) {
+async function load$5(luaPath, vm) {
 	const path = luaPath + "mapskydata/mapskydata.lub";
-	const data = await fetchFile(path);
+	const data = await fetchFile$3(path);
 	if (!data) return false;
-	vm = vm || await createVm();
+	vm = vm || await createVm$3();
 	vm.mountFile(path, data);
 	try {
 		await vm.doFile(path);
-		let text = await vm.doString(DUMP);
+		let text = await vm.doString(DUMP$1);
 		if (text instanceof Uint8Array) text = new TextDecoder().decode(text);
-		Object.assign(skies, parseDump(String(text)));
-		loaded = true;
+		Object.assign(skies, parseDump$1(String(text)));
+		loaded$1 = true;
 	} catch (error) {
 		console.warn("[MapSkyData] ", error);
 	} finally {
 		vm.unmountFile(path);
 	}
-	return loaded;
+	return loaded$1;
 }
 /**
 * The sky of a map, as CMapSkyMgr::Apply reads it
@@ -104718,8 +104719,8 @@ async function load$2(luaPath, vm) {
 * @returns {object|null} null without the lua (roBrowser's own table is used instead); a map
 * the lua does not list gets `{ exists: false }`: a black background and nothing else
 */
-function get$2(mapname) {
-	if (!loaded) return null;
+function get$3(mapname) {
+	if (!loaded$1) return null;
 	const key = String(mapname).toLowerCase().replace(/\.gat$/, ".rsw");
 	return skies[key] || { exists: false };
 }
@@ -104729,12 +104730,12 @@ function get$2(mapname) {
 function names$1() {
 	return Object.keys(skies);
 }
-var skies, loaded, CLOUD_FIELDS, DUMP, MapSkyData_default;
+var skies, loaded$1, CLOUD_FIELDS, DUMP$1, MapSkyData_default;
 var init_MapSkyData = __esmMin((() => {
 	init_Client();
 	init_preload_helper();
 	skies = {};
-	loaded = false;
+	loaded$1 = false;
 	CLOUD_FIELDS = [
 		"count",
 		"range",
@@ -104754,7 +104755,7 @@ var init_MapSkyData = __esmMin((() => {
 		"heightRange",
 		"renderFlag"
 	];
-	DUMP = `
+	DUMP$1 = `
 local lines = {}
 local function b(v) if v then return 1 end return 0 end
 for name in pairs(MapSkyData) do
@@ -104781,10 +104782,834 @@ end
 return table.concat(lines, '\\n')
 `;
 	MapSkyData_default = {
+		load: load$5,
+		get: get$3,
+		parseDump: parseDump$1,
+		names: names$1
+	};
+}));
+// src/DB/Items/RobeLayer.js
+function fetchFile$2(path) {
+	return new Promise((resolve) => {
+		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
+	});
+}
+/**
+* Run one lua file in the shared VM
+*
+* @returns {Promise<boolean>} whether it ran
+*/
+async function runFile$1(vm, path) {
+	const data = await fetchFile$2(path);
+	if (!data) return false;
+	vm.mountFile(path, data);
+	try {
+		await vm.doFile(path);
+		return true;
+	} catch (error) {
+		console.warn(`[RobeLayer] ${path}: `, error);
+		return false;
+	} finally {
+		vm.unmountFile(path);
+	}
+}
+function getFunction(vm, name) {
+	const value = vm.global.get(name);
+	return typeof value === "function" ? value : null;
+}
+/**
+* Bind the lua functions the way the client reads them
+*
+* @param {object} vm - wasmoon engine with the files already run
+* @param {boolean} useNew - the `_New_` files loaded
+*/
+function bind$2(vm, useNew) {
+	const onTop = getFunction(vm, useNew ? "_New_DrawOnTop" : "DrawOnTop");
+	const isTop = getFunction(vm, "IsTopLayer");
+	const priority = vm.global.get("TB_Layer_Priority");
+	const isHelm = priority && typeof priority.IsHelmRobe === "function" ? priority.IsHelmRobe : null;
+	state$1.drawOnTop = onTop;
+	state$1.isTopLayer = isTop;
+	state$1.isHelmRobe = isHelm;
+	state$1.onTopCache.clear();
+	state$1.topCache.clear();
+	state$1.helmCache.clear();
+}
+async function createVm$2() {
+	const wasmUrl = (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default;
+	return (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
+}
+/**
+* Forget the last server's lua: no placement (the caller's own guess) and no robe alpha
+*/
+function reset$3() {
+	state$1.robeAlpha.clear();
+	state$1.drawOnTop = null;
+	state$1.isTopLayer = null;
+	state$1.isHelmRobe = null;
+	state$1.onTopCache.clear();
+	state$1.topCache.clear();
+	state$1.helmCache.clear();
+}
+/**
+* Load the robe layer lua, in the client's order
+*
+* @param {string} luaPath - DB.LUA_PATH
+* @param {object} [vm] - lua engine, a new one by default
+*/
+async function load$4(luaPath, vm) {
+	reset$3();
+	vm = vm || await createVm$2();
+	for (const file of DATA_FILES) await runFile$1(vm, luaPath + file);
+	const useNew = await runFile$1(vm, luaPath + "spreditinfo/_new_2dlayerdir_f.lub");
+	if (useNew) for (const file of NEW_FILES) await runFile$1(vm, luaPath + file);
+	bind$2(vm, useNew);
+	for (const file of ALPHA_FILES) await runFile$1(vm, luaPath + file);
+	await loadRobeAlpha(vm);
+	return !!state$1.drawOnTop;
+}
+/**
+* CSession::LoadRobeAlpha: indexes 1 to 999 until one gives robe 0. Lua gives the four values at once (a JS call
+* of a lua function keeps only the first), so the list is read in lua.
+*
+* @param {object} vm
+*/
+async function loadRobeAlpha(vm) {
+	state$1.robeAlpha.clear();
+	if (!getFunction(vm, "querytransparentiteminfo")) return;
+	try {
+		await vm.doString("local t = {} for i = 1, 999 do local r, a, b, p = querytransparentiteminfo(i) if not r or r == 0 then break end t[#t + 1] = r .. ',' .. a .. ',' .. b .. ',' .. p end __ROBE_ALPHA = table.concat(t, ' ')");
+	} catch (error) {
+		console.warn("[RobeLayer] querytransparentiteminfo", error);
+		return;
+	}
+	let list = vm.global.get("__ROBE_ALPHA");
+	if (list instanceof Uint8Array) list = new TextDecoder().decode(list);
+	setRobeAlpha(String(list || ""));
+}
+/**
+* @param {string} list "robe,from,to,period" records separated by spaces
+*/
+function setRobeAlpha(list) {
+	state$1.robeAlpha.clear();
+	for (const record of list.split(" ")) {
+		const [robe, from, to, period] = record.split(",").map(Number);
+		if (robe) state$1.robeAlpha.set(robe, {
+			from: from | 0,
+			to: to | 0,
+			period: period | 0
+		});
+	}
+}
+/**
+* CSession::GetRobeAlpha: the robe's alpha now, a triangle wave between `from` and `to` over `period` ms
+*
+* @param {number} robe
+* @param {number} now ms (timeGetTime)
+* @returns {number|null} 0-255, null for a robe the lua does not list
+*/
+function robeAlpha(robe, now) {
+	const alpha = state$1.robeAlpha.get(robe);
+	if (!alpha) return null;
+	const f = Math.fround;
+	const range = Math.abs(alpha.to - alpha.from);
+	if (range === 0 || alpha.period <= 0) return alpha.to;
+	const base = Math.min(alpha.to, alpha.from);
+	const half = Math.trunc(f(alpha.period * .5));
+	const elapsed = Math.floor(now) % alpha.period;
+	const phase = elapsed > half ? alpha.period - elapsed : elapsed;
+	const value = Math.trunc(f(f(f(phase / half) * range) + base));
+	return Math.min(Math.max(value, 0), 255);
+}
+function call(fn, cache, key, args, fallback) {
+	let value = cache.get(key);
+	if (value === void 0) {
+		try {
+			const result = fn(...args);
+			value = Array.isArray(result) ? result[0] : result;
+			value = value === void 0 || value === null ? fallback : !!value;
+		} catch (_error) {
+			value = fallback;
+		}
+		cache.set(key, value);
+	}
+	return value;
+}
+/**
+* @returns {boolean|null} whether the robe is drawn after the body (null: no lua)
+*/
+function drawOnTop(robe, sex, job, action, frame) {
+	if (!state$1.drawOnTop) return null;
+	const key = `${robe}:${sex}:${job}:${action}:${frame}`;
+	return call(state$1.drawOnTop, state$1.onTopCache, key, [
+		robe,
+		sex,
+		job,
+		action,
+		frame
+	], true);
+}
+/**
+* @returns {boolean} a robe drawn on top goes after every layer
+*/
+function isTopLayer(robe) {
+	if (!state$1.isTopLayer) return false;
+	return call(state$1.isTopLayer, state$1.topCache, robe, [robe], false);
+}
+/**
+* @returns {boolean} the robe is drawn as a headgear
+*/
+function isHelmRobe(robe) {
+	if (!state$1.isHelmRobe) return false;
+	return call(state$1.isHelmRobe, state$1.helmCache, robe, [robe], false);
+}
+/**
+* Where the robe goes this frame, as the client's SpriteLayerRenderer puts it
+*
+* @returns {string|null} 'none', 'first', 'afterBody', 'last', or null without the lua
+*/
+function placement(robe, sex, job, action, frame, dead) {
+	if (robe <= 0) return "none";
+	if (!state$1.drawOnTop) return null;
+	if (isHelmRobe(robe) || dead) return "none";
+	if (!drawOnTop(robe, sex, job, action, frame)) return "first";
+	return isTopLayer(robe) ? "last" : "afterBody";
+}
+var DATA_FILES, NEW_FILES, ALPHA_FILES, state$1, RobeLayer_default;
+var init_RobeLayer = __esmMin((() => {
+	init_Client();
+	init_preload_helper();
+	DATA_FILES = [
+		"skillinfoz/jobinheritlist.lub",
+		"datainfo/accessoryid.lub",
+		"datainfo/spriterobeid.lub",
+		"datainfo/spriterobename_f.lub",
+		"datainfo/spriterobename.lub",
+		"datainfo/tb_layer_priority.lub",
+		"spreditinfo/2dlayerdir_f.lub",
+		"spreditinfo/biglayerdir_male.lub",
+		"spreditinfo/biglayerdir_female.lub",
+		"spreditinfo/smalllayerdir_male.lub",
+		"spreditinfo/smalllayerdir_female.lub"
+	];
+	NEW_FILES = [
+		"spreditinfo/_new_biglayerdir_male.lub",
+		"spreditinfo/_new_biglayerdir_female.lub",
+		"spreditinfo/_new_smalllayerdir_male.lub",
+		"spreditinfo/_new_smalllayerdir_female.lub"
+	];
+	ALPHA_FILES = ["transparentitem/transparentitem.lub", "transparentitem/transparentitem_f.lub"];
+	state$1 = {
+		/** @type {Map<number, {from: number, to: number, period: number}>} CSession::m_robeAlpha */
+		robeAlpha: /* @__PURE__ */ new Map(),
+		drawOnTop: null,
+		isTopLayer: null,
+		isHelmRobe: null,
+		onTopCache: /* @__PURE__ */ new Map(),
+		topCache: /* @__PURE__ */ new Map(),
+		helmCache: /* @__PURE__ */ new Map()
+	};
+	RobeLayer_default = {
+		load: load$4,
+		reset: reset$3,
+		bind: bind$2,
+		drawOnTop,
+		isTopLayer,
+		isHelmRobe,
+		placement,
+		loadRobeAlpha,
+		setRobeAlpha,
+		robeAlpha
+	};
+}));
+// src/DB/Items/DoramItemOffset.js
+function fetchFile$1(path) {
+	return new Promise((resolve) => {
+		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
+	});
+}
+async function createVm$1() {
+	const wasmUrl = (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default;
+	return (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
+}
+/**
+* Forget the last server's offsets
+*/
+function reset$2() {
+	offsets.clear();
+}
+/**
+* @param {string} list "view,direction,sex,x,y" records separated by spaces
+*/
+function setOffsets(list) {
+	offsets.clear();
+	for (const record of list.split(" ")) {
+		const [view, direction, sex, x, y] = record.split(",").map(Number);
+		if (view && (x || y)) offsets.set(`${view}:${direction}:${sex}`, [x | 0, y | 0]);
+	}
+}
+/**
+* Load the lua and read every view it lists, for the eight directions and both sexes
+*
+* @param {string} luaPath - DB.LUA_PATH
+* @param {object} [vm] - lua engine, a new one by default
+* @return {Promise<number>} the offsets read
+*/
+async function load$3(luaPath, vm) {
+	reset$2();
+	vm = vm || await createVm$1();
+	for (const file of FILES$2) {
+		const data = await fetchFile$1(luaPath + file);
+		if (!data) return 0;
+		vm.mountFile(file, data);
+		try {
+			await vm.doFile(file);
+		} finally {
+			vm.unmountFile(file);
+		}
+	}
+	await vm.doString("local t, seen = {}, {} for _, e in ipairs(OffsetItemPos.Doram or {}) do local c = e.ClassNum if c and not seen[c] then seen[c] = true for d = 0, 7 do for s = 0, 1 do local x, y = OffsetItemPos_GetOffsetForDoram(c, d, s) t[#t + 1] = c .. ',' .. d .. ',' .. s .. ',' .. (tonumber(x) or 0) .. ',' .. (tonumber(y) or 0) end end end end __DORAM_ITEM_OFFSET = table.concat(t, ' ')");
+	let list = vm.global.get("__DORAM_ITEM_OFFSET");
+	if (list instanceof Uint8Array) list = new TextDecoder().decode(list);
+	setOffsets(String(list || ""));
+	return offsets.size;
+}
+/**
+* The lua's direction: the action's direction, turned by the head (headDir 1 one more, 2 one less), wrapped
+*
+* @param {number} direction 0-7, on screen
+* @param {number} headDir 0, 1 or 2
+* @return {number}
+*/
+function itemDirection(direction, headDir) {
+	const value = direction + (headDir === 2 ? -1 : headDir === 1 ? 1 : 0);
+	return value < 0 ? 7 : value > 7 ? 0 : value;
+}
+/**
+* @param {number} view headgear or robe view id
+* @param {number} direction 0-7 (itemDirection)
+* @param {number} sex the client's: 0 female, 1 male
+* @return {Array<number>|null} [x, y] pixels, null for none
+*/
+function offset(view, direction, sex) {
+	return offsets.get(`${view}:${direction}:${sex}`) || null;
+}
+var FILES$2, offsets, DoramItemOffset_default;
+var init_DoramItemOffset = __esmMin((() => {
+	init_Client();
+	init_preload_helper();
+	FILES$2 = ["offsetitempos/offsetitempos_f.lub", "offsetitempos/offsetitempos.lub"];
+	offsets = /* @__PURE__ */ new Map();
+	DoramItemOffset_default = {
+		load: load$3,
+		reset: reset$2,
+		offset,
+		itemDirection,
+		setOffsets
+	};
+}));
+// src/DB/Monsters/ShadowTable.js
+var ShadowTable_default;
+var init_ShadowTable = __esmMin((() => {
+	ShadowTable_default = {
+		111: 0,
+		139: 0,
+		1004: .5,
+		1005: .5,
+		1007: .5,
+		1008: .3,
+		1009: .7,
+		1011: .5,
+		1013: 1.2,
+		1018: .7,
+		1019: 1.2,
+		1020: 0,
+		1025: 0,
+		1030: 0,
+		1035: .5,
+		1037: 0,
+		1039: 1.2,
+		1040: 2,
+		1042: .5,
+		1046: 0,
+		1047: .2,
+		1048: .2,
+		1049: .3,
+		1050: .3,
+		1051: .3,
+		1056: .7,
+		1057: .7,
+		1061: 1.5,
+		1063: .5,
+		1069: 1.2,
+		1070: .3,
+		1072: .5,
+		1074: .5,
+		1078: 0,
+		1079: 0,
+		1080: 0,
+		1081: 0,
+		1082: 0,
+		1083: 0,
+		1084: 0,
+		1085: 0,
+		1087: 1.2,
+		1089: 1.5,
+		1090: 1,
+		1091: .5,
+		1092: 1.2,
+		1094: .7,
+		1095: .5,
+		1097: .2,
+		1098: 2,
+		1101: .5,
+		1102: 1.2,
+		1103: .3,
+		1104: .7,
+		1105: .7,
+		1106: 1.2,
+		1107: .7,
+		1108: .7,
+		1109: .7,
+		1110: .7,
+		1111: .5,
+		1114: .5,
+		1115: 1.2,
+		1121: .7,
+		1127: 0,
+		1129: .5,
+		1131: 0,
+		1138: 0,
+		1139: .5,
+		1140: 1.2,
+		1141: .5,
+		1142: .5,
+		1143: .5,
+		1145: .5,
+		1147: 1.5,
+		1149: 1.5,
+		1155: .5,
+		1156: .5,
+		1158: .7,
+		1159: 1.2,
+		1160: .7,
+		1161: .5,
+		1162: .5,
+		1167: .5,
+		1170: .7,
+		1174: .5,
+		1175: .5,
+		1176: .7,
+		1182: 0,
+		1183: .5,
+		1184: .5,
+		1186: 2,
+		1190: 1.2,
+		1192: 1.5,
+		1193: 2,
+		1194: .5,
+		1195: .5,
+		1199: .5,
+		1201: 1.2,
+		1202: 1.5,
+		1203: .5,
+		1204: .5,
+		1208: 1.2,
+		1209: .7,
+		1211: .5,
+		1214: .7,
+		1219: 5,
+		1248: .7,
+		1249: 1.2,
+		1250: .5,
+		1252: 2,
+		1254: .7,
+		1255: .5,
+		1256: .5,
+		1261: .7,
+		1262: 1.2,
+		1266: 0,
+		1268: 2,
+		1270: 1.5,
+		1272: 1.5,
+		1274: 1.2,
+		1277: .5,
+		1278: 2,
+		1279: .5,
+		1281: .5,
+		1283: 2,
+		1289: 1.5,
+		1291: 1.5,
+		1292: .7,
+		1293: .7,
+		1295: 1.2,
+		1300: .5,
+		1301: .7,
+		1302: 0,
+		1309: .5,
+		1310: 1.5,
+		1312: 1.5,
+		1320: 1.2,
+		1365: 2,
+		1368: .5,
+		1371: .5,
+		1372: 1.2,
+		1373: 2,
+		1375: .5,
+		1378: .5,
+		1379: 1.5,
+		1382: .7,
+		1383: .5,
+		1384: .7,
+		1385: .7,
+		1389: 0,
+		1395: .5,
+		1396: .5,
+		1397: .5,
+		1398: .5,
+		1401: 0,
+		1402: .7,
+		1405: 1.2,
+		1408: 1.2,
+		1410: 1.5,
+		1412: 2,
+		1413: .5,
+		1418: 2,
+		1492: 2,
+		1497: 2,
+		1498: 1.5,
+		1499: 1.5,
+		1507: 2,
+		1508: .5,
+		1509: .5,
+		1510: .5,
+		1516: 0,
+		1519: .7,
+		1584: 1.2,
+		1586: .5,
+		1587: .5,
+		1614: .5,
+		1615: .5,
+		1617: 1.5,
+		1618: 1.5,
+		1619: .3,
+		1620: 0,
+		1621: 0,
+		1622: .3,
+		1623: 2,
+		1627: .3,
+		1628: .5,
+		1631: .7,
+		1633: .5,
+		1664: .5,
+		1665: .5,
+		1666: .5,
+		1667: .5,
+		1685: 2,
+		1686: .5,
+		1692: .5,
+		1693: .7,
+		1694: .7,
+		1695: .7,
+		1696: .7,
+		1697: .7,
+		1702: 1.2,
+		1703: .5,
+		1704: 1.5,
+		1705: .7,
+		1707: .5,
+		1708: 2,
+		1713: 2,
+		1714: 1.2,
+		1715: .7,
+		1716: 2,
+		1717: 1.2,
+		1718: .7,
+		1719: 2,
+		1720: 1.2,
+		1729: .5,
+		1738: .5,
+		1768: 2,
+		1775: 2,
+		1777: 2,
+		1778: 2,
+		1779: 1.5,
+		1780: .5,
+		1781: .7,
+		1782: .5,
+		1785: 2,
+		1789: 0,
+		1792: 0,
+		1795: 2,
+		1831: 1.2,
+		1832: 1.2,
+		1866: 1.2,
+		1870: 1.2,
+		1873: 2,
+		1874: 2,
+		1875: 1.2,
+		1877: .5,
+		1882: 0,
+		1885: 2,
+		1889: 2,
+		1916: 2,
+		1917: 2,
+		1928: .7,
+		1929: 2,
+		1934: 0,
+		1935: 0,
+		1936: 0,
+		1951: .5,
+		1952: .5,
+		1953: .5,
+		1954: .5,
+		1956: 2,
+		1964: 1.5,
+		1975: 2,
+		1976: .7,
+		1978: 2,
+		1986: .5,
+		1990: 2,
+		1991: 2,
+		1992: 1.5,
+		1993: 1.5,
+		1999: .5,
+		2008: 2,
+		2009: 2,
+		2013: .7,
+		2018: 2,
+		2019: 2,
+		2020: .5,
+		2021: .7,
+		2024: 2,
+		2025: 1.2,
+		2032: .5,
+		2040: .5,
+		2041: .5,
+		2042: .5,
+		2047: 1.5,
+		2049: 2,
+		2068: 2,
+		2071: 1.5,
+		2079: 2,
+		2080: 2,
+		2087: 1.2,
+		2090: .7,
+		2092: 1.5,
+		2131: 2,
+		2132: 1.2,
+		2134: .5,
+		2135: .7,
+		2137: .5,
+		2138: .5,
+		2139: .5,
+		2140: .5,
+		2141: .5,
+		2142: .5,
+		2143: .5,
+		2152: 1.5,
+		2153: .5,
+		2155: 1.2,
+		2186: 2,
+		2187: 2,
+		2188: 2,
+		2189: 2,
+		2190: 2,
+		2198: 1.5,
+		2201: .5,
+		2202: 1.5,
+		2203: .5,
+		2246: 1.5,
+		2247: 0,
+		2252: .7,
+		2253: 1.5,
+		2255: 2,
+		2256: .5,
+		2309: 2,
+		2313: 1.5,
+		2314: .5,
+		2317: 2,
+		2318: 2,
+		2319: 1.5,
+		2327: 2,
+		2329: .5,
+		2330: .5,
+		2332: 1.5,
+		2333: 0,
+		2364: 0,
+		2365: 0,
+		2367: .5,
+		2368: .5,
+		2369: .5,
+		2370: .5,
+		2371: 2,
+		2398: .5,
+		2404: .7,
+		2408: .5,
+		2409: .5,
+		2410: .5,
+		2413: .5,
+		2414: .5,
+		2451: .5,
+		6003: .5,
+		6004: .5,
+		6005: .5,
+		6006: .7,
+		6007: .5,
+		6008: .5,
+		6010: 1.2,
+		6012: 0,
+		6015: 1.2,
+		6016: 1.2,
+		6049: 1.2,
+		6051: 1.2
+	};
+}));
+// src/DB/Monsters/ShadowFactor.js
+function fetchFile(path) {
+	return new Promise((resolve) => {
+		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
+	});
+}
+async function createVm() {
+	const wasmUrl = (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default;
+	return (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
+}
+function parsePairs(text, out) {
+	for (const pair of text.split(",")) {
+		const at = pair.indexOf("=");
+		if (at > 0) out[+pair.slice(0, at)] = +pair.slice(at + 1);
+	}
+}
+/**
+* Read the dump made by the lua above
+*
+* @param {string} text
+* @returns {{factors: Object<number, number>, radii: Object<number, number>}}
+*/
+function parseDump(text) {
+	const [f = "", r = ""] = String(text).split("|");
+	const out = {
+		factors: {},
+		radii: {}
+	};
+	parsePairs(f, out.factors);
+	parsePairs(r, out.radii);
+	return out;
+}
+/**
+* Use a parsed dump (the lua's answers)
+*
+* @param {{factors: object, radii: object}} dump
+*/
+function apply$1(dump) {
+	Object.assign(factors, dump.factors);
+	Object.assign(radii, dump.radii);
+	loaded = true;
+}
+/**
+* Forget the last server's tables: back to the built-in ShadowTable
+*/
+function reset$1() {
+	for (const job in factors) delete factors[job];
+	for (const job in radii) delete radii[job];
+	loaded = false;
+}
+/**
+* Load the tables
+*
+* @param {string} luaPath - DB.LUA_PATH
+* @param {object} [vm] - lua engine, a new one by default
+*/
+async function load$2(luaPath, vm) {
+	reset$1();
+	const files = await Promise.all(FILES$1.map((name) => fetchFile(luaPath + name)));
+	if (!files[4] || !files[5]) return false;
+	vm = vm || await createVm();
+	const mounted = [];
+	try {
+		for (let i = 0; i < FILES$1.length; i++) {
+			if (!files[i]) continue;
+			const path = luaPath + FILES$1[i];
+			vm.mountFile(path, files[i]);
+			mounted.push(path);
+			try {
+				await vm.doFile(path);
+			} catch (error) {
+				console.warn("[ShadowFactor] " + FILES$1[i], error);
+			}
+		}
+		let text = await vm.doString(DUMP);
+		if (text instanceof Uint8Array) text = new TextDecoder().decode(text);
+		apply$1(parseDump(text));
+	} catch (error) {
+		console.warn("[ShadowFactor] ", error);
+	} finally {
+		mounted.forEach((path) => vm.unmountFile(path));
+	}
+	return loaded;
+}
+/**
+* The shadow size of a job (CSession::GetNpcLocationRadius)
+*
+* @param {number} job - the riding job while riding
+* @returns {number}
+*/
+function get$2(job) {
+	if (!loaded) return job in ShadowTable_default ? ShadowTable_default[job] : 1;
+	if (radii[job]) return radii[job] * 2 + 1;
+	return job in factors ? factors[job] : 1;
+}
+var FILES$1, DUMP, factors, radii, loaded, ShadowFactor_default;
+var init_ShadowFactor = __esmMin((() => {
+	init_Client();
+	init_ShadowTable();
+	init_preload_helper();
+	FILES$1 = [
+		"datainfo/npcidentity.lub",
+		"datainfo/jobidentity.lub",
+		"datainfo/npclocationradius.lub",
+		"datainfo/npclocationradius_f.lub",
+		"datainfo/shadowtable.lub",
+		"datainfo/shadowtable_f.lub"
+	];
+	DUMP = `
+local f, r = {}, {}
+for j = 0, 32002 do
+	local ok, v = pcall(ReqshadowFactor, j)
+	if ok and type(v) == 'number' and v >= 0 then f[#f + 1] = j .. '=' .. tostring(v) end
+	ok, v = pcall(GetNpcLocationRadius, j)
+	if ok and type(v) == 'number' and v ~= 0 then r[#r + 1] = j .. '=' .. tostring(v) end
+end
+return table.concat(f, ',') .. '|' .. table.concat(r, ',')
+`;
+	factors = {};
+	radii = {};
+	loaded = false;
+	ShadowFactor_default = {
 		load: load$2,
+		reset: reset$1,
 		get: get$2,
 		parseDump,
-		names: names$1
+		apply: apply$1
 	};
 }));
 // src/DB/Map/ViewPointTable.js
@@ -106679,12 +107504,12 @@ var init_SpriteAtlas = __esmMin((() => {
 // src/Renderer/SpriteBatch.vs?raw
 var SpriteBatch_default$1;
 var init_SpriteBatch$2 = __esmMin((() => {
-	SpriteBatch_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\n// The quad, shared by every sprite\r\nin vec2 aPosition;\r\nin vec2 aTextureCoord;\r\n\r\n// One sprite per instance; see SpriteBatch.js for how these are packed\r\nin vec4 aPositionZIndex;  // xyz world position, w zIndex\r\nin vec4 aOffsetSize;      // xy offset, zw size (both in world units)\r\nin vec4 aColor;\r\nin vec4 aUV;              // xy top-left, zw bottom-right, in the texture\r\nin vec4 aAngleDepthShadowCap; // angle (degrees), depth, shadow, ignore z-index cap (0/1)\r\nin vec3 aSource;          // where the pixels are, atlas layer, palette row (see SpriteBatch.js)\r\n\r\nout vec2 vTextureCoord;\r\nflat out vec4 vUV;\r\nflat out vec4 vColor;\r\nflat out float vShadow;\r\nflat out vec3 vSource;    // source, atlas layer, palette row\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uViewModelMat;\r\nuniform mat4 uProjectionMat;\r\n\r\nuniform float uCameraZoom;\r\nuniform bool  uDisableDepthCorrection;\r\n\r\n// The same as SpriteRenderer.vs, with the per-sprite uniforms read from the instance.\r\nmat4 Project( mat4 mat, vec3 pos) {\r\n\r\n    // xyz = x(-z)y + middle of cell (0.5)\r\n    float x =  pos.x + 0.5;\r\n    float y = -pos.z;\r\n    float z =  pos.y + 0.5;\r\n\r\n    // Matrix translation\r\n    mat[3].x += mat[0].x * x + mat[1].x * y + mat[2].x * z;\r\n    mat[3].y += mat[0].y * x + mat[1].y * y + mat[2].y * z;\r\n    mat[3].z += (mat[0].z * x + mat[1].z * y + mat[2].z * z);\r\n    mat[3].w += mat[0].w * x + mat[1].w * y + mat[2].w * z;\r\n\r\n    // Spherical billboard\r\n    mat[0].xyz = vec3( 1.0, 0.0, 0.0 );\r\n    mat[1].xyz = vec3( 0.0, 1.0, 0.0 );\r\n    mat[2].xyz = vec3( 0.0, 0.0, 1.0 );\r\n\r\n    return mat;\r\n}\r\n\r\nvec3 getCameraPosition() {\r\n    return (uViewModelMat * vec4(0.0, 0.0, 0.0, 1.0)).xyz;\r\n}\r\n\r\nvec3 getCameraForward() {\r\n    return normalize((uViewModelMat * vec4(0.0, 0.0, -1.0, 0.0)).xyz);\r\n}\r\n\r\nvoid main(void) {\r\n    // Rotation, as mat4.rotateZ(-angle) in SpriteRenderer.js\r\n    float angle = -aAngleDepthShadowCap.x / 180.0 * 3.14159265358979;\r\n    float c = cos(angle);\r\n    float s = sin(angle);\r\n    vec2 scaled = aPosition * aOffsetSize.zw;\r\n    vec4 position = vec4( c * scaled.x - s * scaled.y, s * scaled.x + c * scaled.y, 0.0, 1.0 );\r\n    position.x   += aOffsetSize.x;\r\n    position.y   -= aOffsetSize.y + 0.5;\r\n\r\n    mat4 modelView = Project(uModelViewMat, aPositionZIndex.xyz);\r\n    vec4 viewPosition = modelView * position;\r\n    vec4 viewCenter   = modelView * vec4( 0.0, 0.0, 0.0, 1.0 );\r\n\r\n    gl_Position = uProjectionMat * viewPosition;\r\n\r\n    vec3 cameraPos     = getCameraPosition();\r\n    vec3 cameraForward = getCameraForward();\r\n\r\n    if (!uDisableDepthCorrection) {\r\n        // See SpriteRenderer.vs\r\n        vec3 planePoint = (uViewModelMat * viewCenter).xyz;\r\n        vec3 planeNormal = normalize(vec3(cameraForward.x, 0.0, cameraForward.z));\r\n        if (length(planeNormal) < 0.000001) {\r\n            planeNormal = cameraForward;\r\n        }\r\n\r\n        vec3 worldVertex = (uViewModelMat * viewPosition).xyz;\r\n        vec3 rayDir      = normalize(worldVertex - cameraPos);\r\n        float denom      = max(dot(planeNormal, rayDir), 0.000001);\r\n        float dist       = dot(planePoint - cameraPos, planeNormal) / denom;\r\n\r\n        vec4 planeClip       = uProjectionMat * (uModelViewMat * vec4(cameraPos + rayDir * dist, 1.0));\r\n        float correctedZBase = planeClip.z * (gl_Position.w / max(planeClip.w, 0.000001));\r\n\r\n        gl_Position.z = aAngleDepthShadowCap.w > 0.5 ? correctedZBase : min(gl_Position.z, correctedZBase);\r\n    }\r\n    gl_Position.z -= (aPositionZIndex.w * 0.01 + aAngleDepthShadowCap.y) / max(uCameraZoom, 1.0);\r\n\r\n    vTextureCoord = aTextureCoord;\r\n    vUV     = aUV;\r\n    vColor  = aColor;\r\n    vShadow = aAngleDepthShadowCap.z;\r\n    vSource = aSource;\r\n}";
+	SpriteBatch_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\n// The quad, shared by every sprite\r\nin vec2 aPosition;\r\nin vec2 aTextureCoord;\r\n\r\n// One sprite per instance; see SpriteBatch.js for how these are packed\r\nin vec4 aPositionZIndex;  // xyz world position, w zIndex\r\nin vec4 aOffsetSize;      // xy offset, zw size (both in world units)\r\nin vec4 aColor;\r\nin vec4 aUV;              // xy top-left, zw bottom-right, in the texture\r\nin vec4 aAngleDepthShadowCap; // angle (degrees), depth, shadow, padding\r\nin vec3 aSource;          // where the pixels are, atlas layer, palette row (see SpriteBatch.js)\r\n\r\nout vec2 vTextureCoord;\r\nflat out vec4 vUV;\r\nflat out vec4 vColor;\r\nflat out float vShadow;\r\nflat out vec3 vSource;    // source, atlas layer, palette row\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uViewModelMat;\r\nuniform mat4 uProjectionMat;\r\n\r\nuniform float uCameraZoom;\r\nuniform bool  uDisableDepthCorrection;\r\nuniform float uSpriteDepthSlope; // see SpriteRenderer.vs\r\nuniform vec3  uSpriteRhwBias;    // the client's rhw bias: per sprite, per layer, times the actor's rhw (client units)\r\n\r\n// The same as SpriteRenderer.vs, with the per-sprite uniforms read from the instance.\r\nmat4 Project( mat4 mat, vec3 pos) {\r\n\r\n    // xyz = x(-z)y + middle of cell (0.5)\r\n    float x =  pos.x + 0.5;\r\n    float y = -pos.z;\r\n    float z =  pos.y + 0.5;\r\n\r\n    // Matrix translation\r\n    mat[3].x += mat[0].x * x + mat[1].x * y + mat[2].x * z;\r\n    mat[3].y += mat[0].y * x + mat[1].y * y + mat[2].y * z;\r\n    mat[3].z += (mat[0].z * x + mat[1].z * y + mat[2].z * z);\r\n    mat[3].w += mat[0].w * x + mat[1].w * y + mat[2].w * z;\r\n\r\n    // Spherical billboard\r\n    mat[0].xyz = vec3( 1.0, 0.0, 0.0 );\r\n    mat[1].xyz = vec3( 0.0, 1.0, 0.0 );\r\n    mat[2].xyz = vec3( 0.0, 0.0, 1.0 );\r\n\r\n    return mat;\r\n}\r\n\r\n// The same as SpriteRenderer.vs: the depth (NDC) CRenderObject::PrepareSprite gives a point of the sprite\r\n// The client's sprite layer index (CRenderObject::PrepareSprite's layer: body 0, head 1, ...): entities\r\n// number their layers from zIndex 150 (after the effects), the rest from 1. Not the zIndex itself, which\r\n// would put every entity sprite 15 layers nearer than the client does, in front of what the client draws\r\n// over it (a Sura's front spirit spheres, say).\r\nfloat spriteLayer(float zIndex) {\r\n    return zIndex >= 150.0 ? zIndex - 150.0 : zIndex - 1.0;\r\n}\r\n\r\n// An entity's sprites (zIndex 150 on, and the halo and ghosts drawn under it from 50) keep the zIndex push only\r\n// relative to the body's 150: clientSpriteDepth already is the client's depth, and the whole push put the body\r\n// about two client units nearer than the client does, in front of the effects the client draws over its lower\r\n// half (Heal's column over the robe, CHealEffect)\r\nfloat entityZindexBase(float zIndex) {\r\n    return zIndex >= 50.0 ? 150.0 : 0.0;\r\n}\r\n\r\nfloat clientSpriteDepth(vec4 viewCenter, float layer) {\r\n    vec4 centerClip = uProjectionMat * viewCenter;\r\n    float below = centerClip.y / centerClip.w - gl_Position.y / gl_Position.w;\r\n    float depth = max(-viewCenter.z + below * uSpriteDepthSlope, 0.000001);\r\n    // its rhw is then raised by (layer + 3) * g_cameraScaleY + distanceScale * g_cameraScaleX, distanceScale\r\n    // going with the actor's own rhw: a sprite lies a few client units (5 a world unit) nearer than its\r\n    // place, in front of the effects drawn at the actor\r\n    float rhw = 0.2 / depth + uSpriteRhwBias.x + uSpriteRhwBias.y * clamp(layer, 0.0, 15.0)\r\n        + uSpriteRhwBias.z * 0.2 / max(-viewCenter.z, 0.000001);\r\n    depth = 0.2 / rhw;\r\n    return (uProjectionMat[2][2] * -depth + uProjectionMat[3][2]) / depth;\r\n}\r\n\r\nvoid main(void) {\r\n    // Rotation, as mat4.rotateZ(-angle) in SpriteRenderer.js\r\n    float angle = -aAngleDepthShadowCap.x / 180.0 * 3.14159265358979;\r\n    float c = cos(angle);\r\n    float s = sin(angle);\r\n    vec2 scaled = aPosition * aOffsetSize.zw;\r\n    vec4 position = vec4( c * scaled.x - s * scaled.y, s * scaled.x + c * scaled.y, 0.0, 1.0 );\r\n    position.x   += aOffsetSize.x;\r\n    position.y   -= aOffsetSize.y + 0.5;\r\n\r\n    mat4 modelView = Project(uModelViewMat, aPositionZIndex.xyz);\r\n    vec4 viewPosition = modelView * position;\r\n    vec4 viewCenter   = modelView * vec4( 0.0, 0.0, 0.0, 1.0 );\r\n\r\n    gl_Position = uProjectionMat * viewPosition;\r\n\r\n    float zIndexPush = aPositionZIndex.w;\r\n    if (!uDisableDepthCorrection) {\r\n        // See SpriteRenderer.vs\r\n        gl_Position.z = clientSpriteDepth(viewCenter, spriteLayer(aPositionZIndex.w)) * gl_Position.w;\r\n        zIndexPush -= entityZindexBase(aPositionZIndex.w);\r\n    }\r\n    gl_Position.z -= (zIndexPush * 0.01 + aAngleDepthShadowCap.y) / max(uCameraZoom, 1.0);\r\n\r\n    vTextureCoord = aTextureCoord;\r\n    vUV     = aUV;\r\n    vColor  = aColor;\r\n    vShadow = aAngleDepthShadowCap.z;\r\n    vSource = aSource;\r\n}";
 }));
 // src/Renderer/SpriteBatch.fs?raw
 var SpriteBatch_default;
 var init_SpriteBatch$1 = __esmMin((() => {
-	SpriteBatch_default = "#version 300 es\r\nprecision highp float;\r\nprecision highp sampler2DArray;\r\n\r\nin vec2 vTextureCoord;  // 0..1 across the frame, as in SpriteRenderer.fs\r\nflat in vec4 vUV;       // the frame's rectangle in the texture\r\nflat in vec4 vColor;\r\nflat in float vShadow;\r\nflat in vec3 vSource;   // source, atlas layer, palette row (see SpriteBatch.js)\r\nout vec4 fragColor;\r\n\r\n// The sprite's own texture and palette (source 0, palette row -2)\r\nuniform sampler2D uDiffuse;\r\nuniform sampler2D uPalette;\r\nuniform vec2 uTextSize;\r\n\r\n// The shared atlas (SpriteAtlas.js)\r\nuniform sampler2DArray uIndexAtlas;\r\nuniform sampler2DArray uRGBAAtlas;\r\nuniform sampler2D uPaletteAtlas;\r\nuniform vec2 uIndexAtlasSize;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\n// Where a point of the frame (0..1) is in the texture\r\nvec2 toTexture(vec2 uv) {\r\n    return mix(vUV.xy, vUV.zw, uv);\r\n}\r\n\r\n// One texel of the frame, as NEAREST with CLAMP_TO_EDGE picks it on the\r\n// frame's own texture. Done in the frame's texels, not the atlas's, so the\r\n// rounding is the frame's: a sample that falls on a texel's edge picks the\r\n// same side it did before.\r\nfloat fetchIndex(vec2 uv, vec2 size, vec2 origin) {\r\n    ivec2 texel = ivec2(origin + clamp(floor(uv * size), vec2(0.0), size - 1.0));\r\n    if (vSource.x > 0.5) {\r\n        return texelFetch(uIndexAtlas, ivec3(texel, int(vSource.y + 0.5)), 0).x;\r\n    }\r\n    return texelFetch(uDiffuse, texel, 0).x;\r\n}\r\n\r\n// A palette colour; index is the texel's value, k / 255. On its own texture,\r\n// texture(LUT, vec2(index, 1.0)) reads colour k, except for 255: 1.0 wraps\r\n// around (palette textures REPEAT) and reads colour 0. The atlas does the same.\r\nvec4 lookup(float index) {\r\n    if (vSource.z > -0.5) {\r\n        int k = int(index * 255.0 + 0.5);\r\n        return vec4(texelFetch(uPaletteAtlas, ivec2(k == 255 ? 0 : k, int(vSource.z + 0.5)), 0).rgb, 1.0);\r\n    }\r\n    return vec4(texture(uPalette, vec2(index, 1.0)).rgb, 1.0);\r\n}\r\n\r\n// The same as SpriteRenderer.fs, on the frame's own coordinates.\r\nvec4 bilinearSample(vec2 uv) {\r\n    vec2 atlasSize = vSource.x > 0.5 ? uIndexAtlasSize : uTextSize * 0.5;\r\n    vec2 size      = floor((vUV.zw - vUV.xy) * atlasSize + 0.5);\r\n    vec2 origin    = floor(vUV.xy * atlasSize + 0.5);\r\n    vec2 textSize  = size * 2.0;\r\n    vec2 TextInterval = 1.0 / textSize;\r\n\r\n    float tlLUT = fetchIndex(uv, size, origin);\r\n    float trLUT = fetchIndex(uv + vec2(TextInterval.x, 0.0), size, origin);\r\n    float blLUT = fetchIndex(uv + vec2(0.0, TextInterval.y), size, origin);\r\n    float brLUT = fetchIndex(uv + TextInterval, size, origin);\r\n\r\n    vec4 transparent = vec4( 0.0, 0.0, 0.0, 0.0);\r\n\r\n    vec4 tl = tlLUT == 0.0 ? transparent : lookup(tlLUT);\r\n    vec4 tr = trLUT == 0.0 ? transparent : lookup(trLUT);\r\n    vec4 bl = blLUT == 0.0 ? transparent : lookup(blLUT);\r\n    vec4 br = brLUT == 0.0 ? transparent : lookup(brLUT);\r\n\r\n    vec2 f  = fract( uv.xy * textSize );\r\n    vec4 tA = mix( tl, tr, f.x );\r\n    vec4 tB = mix( bl, br, f.x );\r\n\r\n    return mix( tA, tB, f.y );\r\n}\r\n\r\n\r\nvoid main(void) {\r\n\r\n    // Don't render if it's not shown.\r\n    if (vColor.a == 0.0) {\r\n        discard;\r\n    }\r\n\r\n    // Calculate texture\r\n    vec4 textureSample;\r\n    if (abs(vSource.z + 1.0) > 0.5) { // a palette: not -1\r\n        textureSample = bilinearSample( vTextureCoord );\r\n    }\r\n    else if (vSource.x > 1.5) {\r\n        textureSample = texture( uRGBAAtlas, vec3(toTexture(vTextureCoord.st), vSource.y) );\r\n    }\r\n    else {\r\n        textureSample = texture( uDiffuse, toTexture(vTextureCoord.st) );\r\n    }\r\n\r\n    // No alpha, skip.\r\n    if ( textureSample.a == 0.0 )\r\n        discard;\r\n\r\n    // Apply shadow, apply color\r\n    textureSample.rgb   *= vShadow;\r\n    fragColor   = textureSample * vColor;\r\n\r\n    // Fog feature\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = smoothstep( uFogNear, uFogFar, depth );\r\n        fragColor    = mix( fragColor, vec4( uFogColor, fragColor.w ), fogFactor );\r\n    }\r\n}\r\n";
+	SpriteBatch_default = "#version 300 es\r\nprecision highp float;\r\nprecision highp sampler2DArray;\r\n\r\nin vec2 vTextureCoord;  // 0..1 across the frame, as in SpriteRenderer.fs\r\nflat in vec4 vUV;       // the frame's rectangle in the texture\r\nflat in vec4 vColor;\r\nflat in float vShadow;\r\nflat in vec3 vSource;   // source, atlas layer, palette row (see SpriteBatch.js)\r\nout vec4 fragColor;\r\n\r\n// The sprite's own texture and palette (source 0, palette row -2)\r\nuniform sampler2D uDiffuse;\r\nuniform sampler2D uPalette;\r\nuniform vec2 uTextSize;\r\n\r\n// The shared atlas (SpriteAtlas.js)\r\nuniform sampler2DArray uIndexAtlas;\r\nuniform sampler2DArray uRGBAAtlas;\r\nuniform sampler2D uPaletteAtlas;\r\nuniform vec2 uIndexAtlasSize;\r\n\r\n// The client's depth-sorted alpha queue (CRendererDX9::DrawDepthSortedAlphaQueue) is drawn twice, against an\r\n// alpha reference of 159: 1 keeps the fragments at or over it, 2 those under it, 0 every fragment\r\nuniform int uAlphaPass;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\n// Where a point of the frame (0..1) is in the texture\r\nvec2 toTexture(vec2 uv) {\r\n    return mix(vUV.xy, vUV.zw, uv);\r\n}\r\n\r\n// One texel of the frame, as NEAREST with CLAMP_TO_EDGE picks it on the\r\n// frame's own texture. Done in the frame's texels, not the atlas's, so the\r\n// rounding is the frame's: a sample that falls on a texel's edge picks the\r\n// same side it did before.\r\nfloat fetchIndex(vec2 uv, vec2 size, vec2 origin) {\r\n    ivec2 texel = ivec2(origin + clamp(floor(uv * size), vec2(0.0), size - 1.0));\r\n    if (vSource.x > 0.5) {\r\n        return texelFetch(uIndexAtlas, ivec3(texel, int(vSource.y + 0.5)), 0).x;\r\n    }\r\n    return texelFetch(uDiffuse, texel, 0).x;\r\n}\r\n\r\n// A palette colour; index is the texel's value, k / 255. On its own texture,\r\n// texture(LUT, vec2(index, 1.0)) reads colour k, except for 255: 1.0 wraps\r\n// around (palette textures REPEAT) and reads colour 0. The atlas does the same.\r\nvec4 lookup(float index) {\r\n    if (vSource.z > -0.5) {\r\n        int k = int(index * 255.0 + 0.5);\r\n        return vec4(texelFetch(uPaletteAtlas, ivec2(k == 255 ? 0 : k, int(vSource.z + 0.5)), 0).rgb, 1.0);\r\n    }\r\n    return vec4(texture(uPalette, vec2(index, 1.0)).rgb, 1.0);\r\n}\r\n\r\n// The same as SpriteRenderer.fs, on the frame's own coordinates.\r\nvec4 bilinearSample(vec2 uv) {\r\n    vec2 atlasSize = vSource.x > 0.5 ? uIndexAtlasSize : uTextSize * 0.5;\r\n    vec2 size      = floor((vUV.zw - vUV.xy) * atlasSize + 0.5);\r\n    vec2 origin    = floor(vUV.xy * atlasSize + 0.5);\r\n    vec2 textSize  = size * 2.0;\r\n    vec2 TextInterval = 1.0 / textSize;\r\n\r\n    float tlLUT = fetchIndex(uv, size, origin);\r\n    float trLUT = fetchIndex(uv + vec2(TextInterval.x, 0.0), size, origin);\r\n    float blLUT = fetchIndex(uv + vec2(0.0, TextInterval.y), size, origin);\r\n    float brLUT = fetchIndex(uv + TextInterval, size, origin);\r\n\r\n    vec4 transparent = vec4( 0.0, 0.0, 0.0, 0.0);\r\n\r\n    vec4 tl = tlLUT == 0.0 ? transparent : lookup(tlLUT);\r\n    vec4 tr = trLUT == 0.0 ? transparent : lookup(trLUT);\r\n    vec4 bl = blLUT == 0.0 ? transparent : lookup(blLUT);\r\n    vec4 br = brLUT == 0.0 ? transparent : lookup(brLUT);\r\n\r\n    vec2 f  = fract( uv.xy * textSize );\r\n    vec4 tA = mix( tl, tr, f.x );\r\n    vec4 tB = mix( bl, br, f.x );\r\n\r\n    return mix( tA, tB, f.y );\r\n}\r\n\r\n\r\nvoid main(void) {\r\n\r\n    // Don't render if it's not shown.\r\n    if (vColor.a == 0.0) {\r\n        discard;\r\n    }\r\n\r\n    // Calculate texture\r\n    vec4 textureSample;\r\n    if (abs(vSource.z + 1.0) > 0.5) { // a palette: not -1\r\n        textureSample = bilinearSample( vTextureCoord );\r\n    }\r\n    else if (vSource.x > 1.5) {\r\n        textureSample = texture( uRGBAAtlas, vec3(toTexture(vTextureCoord.st), vSource.y) );\r\n    }\r\n    else {\r\n        textureSample = texture( uDiffuse, toTexture(vTextureCoord.st) );\r\n    }\r\n\r\n    // No alpha, skip.\r\n    if ( textureSample.a == 0.0 )\r\n        discard;\r\n\r\n    // Apply shadow, apply color\r\n    textureSample.rgb   *= vShadow;\r\n    fragColor   = textureSample * vColor;\r\n\r\n    // D3D's alpha test, on the 8-bit alpha\r\n    if (uAlphaPass != 0) {\r\n        bool high = floor(fragColor.a * 255.0 + 0.5) >= 159.0;\r\n        if (high != (uAlphaPass == 1)) {\r\n            discard;\r\n        }\r\n    }\r\n\r\n    // Fog feature\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);\r\n        fragColor    = mix( fragColor, vec4( uFogColor, fragColor.w ), fogFactor );\r\n    }\r\n}\r\n";
 }));
 // src/Renderer/SpriteBatch.js
 /**
@@ -106825,7 +107650,13 @@ var init_SpriteBatch = __esmMin((() => {
 		fogUse: false,
 		fogNear: 0,
 		fogFar: 0,
-		zoom: 1
+		zoom: 1,
+		depthSlope: 0,
+		rhwBias: [
+			0,
+			0,
+			0
+		]
 	};
 	_glState = {
 		depthTest: true,
@@ -106860,7 +107691,11 @@ var init_SpriteBatch = __esmMin((() => {
 		* Capture the uniforms SpriteRenderer.bind3DContext set, for the runs
 		* recorded after it.
 		*/
-		static setFrame(modelView, projection, fog, zoom) {
+		static setFrame(modelView, projection, fog, zoom, depthSlope = 0, rhwBias = [
+			0,
+			0,
+			0
+		]) {
 			_modelView$3.set(modelView);
 			_projection.set(projection);
 			mat4$25.invert(_viewModel, _modelView$3);
@@ -106869,6 +107704,8 @@ var init_SpriteBatch = __esmMin((() => {
 			_frame.fogFar = fog.far;
 			_fogColor.set(fog.color);
 			_frame.zoom = zoom;
+			_frame.depthSlope = depthSlope;
+			_frame.rhwBias = rhwBias;
 		}
 		/**
 		* Start recording.
@@ -107006,6 +107843,8 @@ var init_SpriteBatch = __esmMin((() => {
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, _modelView$3);
 			gl.uniformMatrix4fv(uniform.uViewModelMat, false, _viewModel);
 			gl.uniform1f(uniform.uCameraZoom, _frame.zoom);
+			gl.uniform1f(uniform.uSpriteDepthSlope, _frame.depthSlope);
+			gl.uniform3fv(uniform.uSpriteRhwBias, _frame.rhwBias);
 			gl.uniform1i(uniform.uFogUse, _frame.fogUse);
 			gl.uniform1f(uniform.uFogNear, _frame.fogNear);
 			gl.uniform1f(uniform.uFogFar, _frame.fogFar);
@@ -107025,18 +107864,32 @@ var init_SpriteBatch = __esmMin((() => {
 			gl.bindTexture(gl.TEXTURE_2D, atlas.palettes);
 			gl.activeTexture(gl.TEXTURE0);
 			let noCorrection = null, texture = null, textSizeX = -1, textSizeY = -1, palette = null, draws = 0;
-			const play = (queue, base) => {
+			let alphaPass = -1;
+			/**
+			* @param {object} queue
+			* @param {number} base its first instance in the upload
+			* @param {number} pass 0 every fragment as recorded; 1 the fragments at or over the client's 159, as
+			* recorded; 2 those under it, without depth (CRendererDX9::DrawDepthSortedAlphaQueue). An additive run
+			* is drawn whole in the first pass: the client queues it apart (DrawDepthSortedAdditiveQueue).
+			*/
+			const play = (queue, base, pass) => {
+				let blend = _glState.blendOne;
 				for (let r = 0; r < queue.runCount; r++) {
 					const run = queue.runs[r];
+					if (run.blendOne !== null) blend = run.blendOne;
+					const runPass = pass === 0 || blend ? 0 : pass;
+					if (pass === 2 && runPass === 0) continue;
+					if (runPass !== alphaPass) gl.uniform1i(uniform.uAlphaPass, alphaPass = runPass);
+					const depthMask = pass === 2 ? false : run.depthMask;
 					if (run.depthTest !== _glState.depthTest) {
 						_glState.depthTest = run.depthTest;
 						if (run.depthTest) gl.enable(gl.DEPTH_TEST);
 						else gl.disable(gl.DEPTH_TEST);
 					}
-					if (run.depthMask !== _glState.depthMask) gl.depthMask(_glState.depthMask = run.depthMask);
-					if (run.blendOne !== null && run.blendOne !== _glState.blendOne) {
-						_glState.blendOne = run.blendOne;
-						gl.blendFunc(gl.SRC_ALPHA, run.blendOne ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
+					if (depthMask !== _glState.depthMask) gl.depthMask(_glState.depthMask = depthMask);
+					if (blend !== null && blend !== _glState.blendOne) {
+						_glState.blendOne = blend;
+						gl.blendFunc(gl.SRC_ALPHA, blend ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
 					}
 					if (run.noCorrection !== noCorrection) gl.uniform1i(uniform.uDisableDepthCorrection, noCorrection = run.noCorrection);
 					if (run.palette !== null && run.palette !== palette) {
@@ -107053,8 +107906,14 @@ var init_SpriteBatch = __esmMin((() => {
 					draws++;
 				}
 			};
-			play(shadow, 0);
-			play(main, shadow.count);
+			play(shadow, 0, 0);
+			const blendBefore = _glState.blendOne;
+			play(main, shadow.count, 1);
+			if (blendBefore !== null && blendBefore !== _glState.blendOne) {
+				_glState.blendOne = blendBefore;
+				gl.blendFunc(gl.SRC_ALPHA, blendBefore ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
+			}
+			play(main, shadow.count, 2);
 			gl.bindVertexArray(null);
 			shadow.clear();
 			main.clear();
@@ -107075,7 +107934,7 @@ var init_SpriteBatch = __esmMin((() => {
 // src/Renderer/SpriteRenderer.vs?raw
 var SpriteRenderer_default$1;
 var init_SpriteRenderer$2 = __esmMin((() => {
-	SpriteRenderer_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 aPosition;\r\nin vec2 aTextureCoord;\r\n\r\nout vec2 vTextureCoord;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uViewModelMat;\r\nuniform mat4 uProjectionMat;\r\n\r\nuniform float uCameraZoom;\r\nuniform float uCameraLatitude;\r\n\r\nuniform vec2 uSpriteRendererSize;\r\nuniform vec2 uSpriteRendererOffset;\r\nuniform mat4 uSpriteRendererAngle;\r\nuniform vec3 uSpriteRendererPosition;\r\nuniform float uSpriteRendererDepth;\r\nuniform float uSpriteRendererZindex;\r\nuniform bool  uDisableDepthCorrection;\r\nuniform bool  uIgnoreZindexCap;\r\n\r\nmat4 Project( mat4 mat, vec3 pos) {\r\n\r\n    // xyz = x(-z)y + middle of cell (0.5)\r\n    float x =  pos.x + 0.5;\r\n    float y = -pos.z;\r\n    float z =  pos.y + 0.5;\r\n\r\n    // Matrix translation\r\n    mat[3].x += mat[0].x * x + mat[1].x * y + mat[2].x * z;\r\n    mat[3].y += mat[0].y * x + mat[1].y * y + mat[2].y * z;\r\n    mat[3].z += (mat[0].z * x + mat[1].z * y + mat[2].z * z);\r\n    mat[3].w += mat[0].w * x + mat[1].w * y + mat[2].w * z;\r\n\r\n    // Spherical billboard\r\n    mat[0].xyz = vec3( 1.0, 0.0, 0.0 );\r\n    mat[1].xyz = vec3( 0.0, 1.0, 0.0 );\r\n    mat[2].xyz = vec3( 0.0, 0.0, 1.0 );\r\n\r\n    return mat;\r\n}\r\n\r\nvec3 getCameraPosition() {\r\n    return (uViewModelMat * vec4(0.0, 0.0, 0.0, 1.0)).xyz;\r\n}\r\n\r\nvec3 getCameraForward() {\r\n    return normalize((uViewModelMat * vec4(0.0, 0.0, -1.0, 0.0)).xyz);\r\n}\r\n\r\nvoid main(void) {\r\n    // Calculate position base on angle and sprite offset/size\r\n    vec4 position = uSpriteRendererAngle * vec4( aPosition.x * uSpriteRendererSize.x, aPosition.y * uSpriteRendererSize.y, 0.0, 1.0 );\r\n    position.x   += uSpriteRendererOffset.x;\r\n    position.y   -= uSpriteRendererOffset.y + 0.5;\r\n\r\n    mat4 modelView = Project(uModelViewMat, uSpriteRendererPosition);\r\n    vec4 viewPosition = modelView * position;\r\n    vec4 viewCenter   = modelView * vec4( 0.0, 0.0, 0.0, 1.0 );\r\n\r\n    gl_Position = uProjectionMat * viewPosition;\r\n\r\n    vec3 cameraPos     = getCameraPosition();\r\n    vec3 cameraForward = getCameraForward();\r\n\r\n    if (!uDisableDepthCorrection) {\r\n        // Vertical billboard depth correction (per-vertex), plane anchored at sprite center.\r\n        // Plane normal uses camera forward (flattened Y) for stability.\r\n        // The whole quad takes the vertical plane depth so the part of the sprite below\r\n        // the water surface sorts behind the (later drawn) water pass.\r\n        vec3 planePoint = (uViewModelMat * viewCenter).xyz;\r\n        vec3 planeNormal = normalize(vec3(cameraForward.x, 0.0, cameraForward.z));\r\n        if (length(planeNormal) < 0.000001) {\r\n            planeNormal = cameraForward;\r\n        }\r\n\r\n        vec3 worldVertex = (uViewModelMat * viewPosition).xyz;\r\n        vec3 rayDir      = normalize(worldVertex - cameraPos);\r\n        float denom      = max(dot(planeNormal, rayDir), 0.000001);\r\n        float dist       = dot(planePoint - cameraPos, planeNormal) / denom;\r\n\r\n        vec4 planeClip       = uProjectionMat * (uModelViewMat * vec4(cameraPos + rayDir * dist, 1.0));\r\n        float correctedZBase = planeClip.z * (gl_Position.w / max(planeClip.w, 0.000001));\r\n\r\n        gl_Position.z = uIgnoreZindexCap ? correctedZBase : min(gl_Position.z, correctedZBase);\r\n    }\r\n    gl_Position.z -= (uSpriteRendererZindex * 0.01 + uSpriteRendererDepth) / max(uCameraZoom, 1.0);\r\n\r\n    vTextureCoord = aTextureCoord;\r\n}";
+	SpriteRenderer_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 aPosition;\r\nin vec2 aTextureCoord;\r\n\r\nout vec2 vTextureCoord;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uViewModelMat;\r\nuniform mat4 uProjectionMat;\r\n\r\nuniform float uCameraZoom;\r\nuniform float uCameraLatitude;\r\n\r\nuniform vec2 uSpriteRendererSize;\r\nuniform vec2 uSpriteRendererOffset;\r\nuniform mat4 uSpriteRendererAngle;\r\nuniform vec3 uSpriteRendererPosition;\r\nuniform float uSpriteRendererDepth;\r\nuniform float uSpriteRendererZindex;\r\nuniform bool  uDisableDepthCorrection;\r\nuniform float uSpriteDepthSlope;  // the client's g_tangent per NDC unit of screen height, in world units\r\nuniform vec3  uSpriteRhwBias;    // the client's rhw bias: per sprite, per layer, times the actor's rhw (client units)\r\n\r\nmat4 Project( mat4 mat, vec3 pos) {\r\n\r\n    // xyz = x(-z)y + middle of cell (0.5)\r\n    float x =  pos.x + 0.5;\r\n    float y = -pos.z;\r\n    float z =  pos.y + 0.5;\r\n\r\n    // Matrix translation\r\n    mat[3].x += mat[0].x * x + mat[1].x * y + mat[2].x * z;\r\n    mat[3].y += mat[0].y * x + mat[1].y * y + mat[2].y * z;\r\n    mat[3].z += (mat[0].z * x + mat[1].z * y + mat[2].z * z);\r\n    mat[3].w += mat[0].w * x + mat[1].w * y + mat[2].w * z;\r\n\r\n    // Spherical billboard\r\n    mat[0].xyz = vec3( 1.0, 0.0, 0.0 );\r\n    mat[1].xyz = vec3( 0.0, 1.0, 0.0 );\r\n    mat[2].xyz = vec3( 0.0, 0.0, 1.0 );\r\n\r\n    return mat;\r\n}\r\n\r\n// CRenderObject::PrepareSprite: a point of the sprite takes the actor's depth plus g_tangent for each pixel\r\n// it is below the actor on screen (less above it). The quad is in the view plane, so only its depth changes:\r\n// a vertex half the screen below the actor is uSpriteDepthSlope further. As NDC.\r\n// The client's sprite layer index (CRenderObject::PrepareSprite's layer: body 0, head 1, ...): entities\r\n// number their layers from zIndex 150 (after the effects), the rest from 1. Not the zIndex itself, which\r\n// would put every entity sprite 15 layers nearer than the client does, in front of what the client draws\r\n// over it (a Sura's front spirit spheres, say).\r\nfloat spriteLayer(float zIndex) {\r\n    return zIndex >= 150.0 ? zIndex - 150.0 : zIndex - 1.0;\r\n}\r\n\r\n// An entity's sprites (zIndex 150 on, and the halo and ghosts drawn under it from 50) keep the zIndex push only\r\n// relative to the body's 150: clientSpriteDepth already is the client's depth, and the whole push put the body\r\n// about two client units nearer than the client does, in front of the effects the client draws over its lower\r\n// half (Heal's column over the robe, CHealEffect)\r\nfloat entityZindexBase(float zIndex) {\r\n    return zIndex >= 50.0 ? 150.0 : 0.0;\r\n}\r\n\r\nfloat clientSpriteDepth(vec4 viewCenter, float layer) {\r\n    vec4 centerClip = uProjectionMat * viewCenter;\r\n    float below = centerClip.y / centerClip.w - gl_Position.y / gl_Position.w;\r\n    float depth = max(-viewCenter.z + below * uSpriteDepthSlope, 0.000001);\r\n    // its rhw is then raised by (layer + 3) * g_cameraScaleY + distanceScale * g_cameraScaleX, distanceScale\r\n    // going with the actor's own rhw: a sprite lies a few client units (5 a world unit) nearer than its\r\n    // place, in front of the effects drawn at the actor\r\n    float rhw = 0.2 / depth + uSpriteRhwBias.x + uSpriteRhwBias.y * clamp(layer, 0.0, 15.0)\r\n        + uSpriteRhwBias.z * 0.2 / max(-viewCenter.z, 0.000001);\r\n    depth = 0.2 / rhw;\r\n    return (uProjectionMat[2][2] * -depth + uProjectionMat[3][2]) / depth;\r\n}\r\n\r\nvoid main(void) {\r\n    // Calculate position base on angle and sprite offset/size\r\n    vec4 position = uSpriteRendererAngle * vec4( aPosition.x * uSpriteRendererSize.x, aPosition.y * uSpriteRendererSize.y, 0.0, 1.0 );\r\n    position.x   += uSpriteRendererOffset.x;\r\n    position.y   -= uSpriteRendererOffset.y + 0.5;\r\n\r\n    mat4 modelView = Project(uModelViewMat, uSpriteRendererPosition);\r\n    vec4 viewPosition = modelView * position;\r\n    vec4 viewCenter   = modelView * vec4( 0.0, 0.0, 0.0, 1.0 );\r\n\r\n    gl_Position = uProjectionMat * viewPosition;\r\n\r\n    float zIndexPush = uSpriteRendererZindex;\r\n    if (!uDisableDepthCorrection) {\r\n        gl_Position.z = clientSpriteDepth(viewCenter, spriteLayer(uSpriteRendererZindex)) * gl_Position.w;\r\n        zIndexPush -= entityZindexBase(uSpriteRendererZindex);\r\n    }\r\n    gl_Position.z -= (zIndexPush * 0.01 + uSpriteRendererDepth) / max(uCameraZoom, 1.0);\r\n\r\n    vTextureCoord = aTextureCoord;\r\n}";
 }));
 // src/Renderer/SpriteRenderer.fs?raw
 var SpriteRenderer_default;
@@ -107112,7 +107971,6 @@ function RenderCanvas3D(isBlendModeOne) {
 		_disableDepthCorrection = disableDepthCorrection;
 		gl.uniform1i(uniform.uDisableDepthCorrection, disableDepthCorrection);
 	}
-	gl.uniform1i(uniform.uIgnoreZindexCap, this.ignoreDepthMinCap);
 	gl.uniform1f(uniform.uSpriteRendererZindex, this.zIndex++);
 	if (this.angle !== _angle) {
 		_angle = this.angle;
@@ -107124,7 +107982,11 @@ function RenderCanvas3D(isBlendModeOne) {
 	_offset[1] = this.offset[1] / 175 * this.ySize - .5;
 	_size$7[0] = this.size[0] / 175 * this.xSize;
 	_size$7[1] = this.size[1] / 175 * this.ySize;
-	gl.uniform4fv(uniform.uSpriteRendererColor, this.color);
+	_litColor[0] = this.color[0] * this.light[0];
+	_litColor[1] = this.color[1] * this.light[1];
+	_litColor[2] = this.color[2] * this.light[2];
+	_litColor[3] = this.color[3];
+	gl.uniform4fv(uniform.uSpriteRendererColor, _litColor);
 	gl.uniform2fv(uniform.uSpriteRendererSize, _size$7);
 	gl.uniform2fv(uniform.uSpriteRendererOffset, _offset);
 	gl.uniform1i(uniform.uIsRGBA, this.sprite ? this.sprite.type : 1);
@@ -107178,9 +108040,10 @@ function RecordCanvas3D(isBlendModeOne) {
 	data[o++] = this.offset[1] / 175 * this.ySize - .5;
 	data[o++] = this.size[0] / 175 * this.xSize;
 	data[o++] = this.size[1] / 175 * this.ySize;
-	data[o++] = this.color[0];
-	data[o++] = this.color[1];
-	data[o++] = this.color[2];
+	const light = this.shadowQueue ? _unlit : this.light;
+	data[o++] = this.color[0] * light[0];
+	data[o++] = this.color[1] * light[1];
+	data[o++] = this.color[2] * light[2];
 	data[o++] = this.color[3];
 	data[o++] = u0;
 	data[o++] = v0;
@@ -107189,7 +108052,7 @@ function RecordCanvas3D(isBlendModeOne) {
 	data[o++] = this.angle;
 	data[o++] = this.depth;
 	data[o++] = this.shadow;
-	data[o++] = this.ignoreDepthMinCap ? 1 : 0;
+	data[o++] = 0;
 	data[o++] = source;
 	data[o++] = layer;
 	data[o] = paletteRow;
@@ -107257,6 +108120,39 @@ function fillImageData(imageData, frame, pal, color) {
 		}
 	}
 }
+/**
+* How much further a sprite point lies for each NDC unit it is below its actor on screen (SpriteRenderer.vs).
+* The client's g_tangent (CameraSmoothing): 0.16 * tan(-pitch) * 480 / rows client units a pixel, with
+* rows / 2 pixels an NDC unit and 5 client units a world unit.
+*
+* @param {number} latitude the camera's -pitch (Camera.getLatitude), in degrees
+* @returns {number} world units
+*/
+function spriteDepthSlope(latitude) {
+	return 7.68 * Math.tan(Math.min(Math.max(Math.trunc(latitude), 0), 89) * Math.PI / 180);
+}
+/**
+* The client's rhw bias of a sprite point (CRenderObject::PrepareSprite), as SpriteRenderer.vs adds it:
+* (depthLayer + 3 + layer) * g_cameraScaleY + distanceScale * g_cameraScaleX. CameraSmoothing scales both by
+* 300 / the camera distance, g_cameraScaleY by sin(-pitch) / sin 45; distanceScale is the actor's rhw times
+* viewport.scaleX / 7 / g_heightScale, which is 384 / (1.34 * 7 * tan 7.5deg) at any window size.
+*
+* @param {number} latitude the camera's -pitch (Camera.getLatitude), in degrees
+* @param {number} zoom Camera.zoom: the client's camera distance / 2.5
+* @returns {Array<number>} [per sprite, per layer, per actor rhw] (client units)
+*/
+function spriteRhwBias(latitude, zoom) {
+	const degrees = Math.min(Math.max(Math.trunc(latitude), 0), 89);
+	const ratio = 300 / Math.max(zoom * 2.5, 1);
+	const scaleY = ratio * Math.sin(degrees * Math.PI / 180) / Math.sin(Math.PI / 4) * 9e-6;
+	const scaleX = ratio * 36e-6;
+	const distanceScale = 384 / (9.38 * Math.tan(.13089966773986816));
+	return [
+		3 * scaleY,
+		scaleY,
+		distanceScale * scaleX
+	];
+}
 function getFrameCanvas(_cache, frame, pal, color) {
 	let entry = _cache.get(frame);
 	if (!entry) {
@@ -107321,7 +108217,7 @@ function syncAfterBatch() {
 	_texture$7 = null;
 	_groupId++;
 }
-var mat4$24, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$39, _buffer$22, _ctx$4, _gl$5, _groupId, _lastGroupId, _shadow, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$7, _usepal, _pos$8, _matrix$7, _size$7, _offset, SpriteRenderer;
+var mat4$24, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$39, _buffer$22, _ctx$4, _gl$5, _groupId, _lastGroupId, _shadow, _unlit, _litColor, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$7, _usepal, _pos$8, _matrix$7, _size$7, _offset, SpriteRenderer;
 var init_SpriteRenderer = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -107370,6 +108266,12 @@ var init_SpriteRenderer = __esmMin((() => {
 	_groupId = 0;
 	_lastGroupId = 0;
 	_shadow = null;
+	_unlit = [
+		1,
+		1,
+		1
+	];
+	_litColor = /* @__PURE__ */ new Float32Array(4);
 	_angle = null;
 	_depth = null;
 	_disableDepthCorrection = false;
@@ -107404,9 +108306,33 @@ var init_SpriteRenderer = __esmMin((() => {
 		*/
 		static render = null;
 		/**
-		* @type {number} sprite shadow (mult * color)
+		* @type {Float32Array} light the sprite colour is multiplied by: the ground's RGB light under an
+		* actor (CRenderObject::PrepareSprite), else white
 		*/
-		static shadow = 1;
+		static light = new Float32Array([
+			1,
+			1,
+			1
+		]);
+		/**
+		* Grey light, kept for the callers that set a shadow (mult * color)
+		*
+		* @type {number}
+		*/
+		static get shadow() {
+			return 1;
+		}
+		static set shadow(value) {
+			this.light[0] = this.light[1] = this.light[2] = value;
+		}
+		/**
+		* Light the next sprites with an RGB colour
+		*/
+		static setLight(red, green, blue) {
+			this.light[0] = red;
+			this.light[1] = green;
+			this.light[2] = blue;
+		}
 		/**
 		* @type {number} sprite angle rotation
 		*/
@@ -107458,13 +108384,9 @@ var init_SpriteRenderer = __esmMin((() => {
 		*/
 		static groupId = 0;
 		/**
-		* @type {boolean} disable depth correction (ray-plane) for current draw
+		* @type {boolean} disable the client's sprite depth (clientSpriteDepth in SpriteRenderer.vs) for current draw
 		*/
 		static disableDepthCorrection = false;
-		/**
-		* @type {boolean} cached depth test state
-		*/
-		static ignoreDepthMinCap = false;
 		/**
 		* @type {number} width unity
 		*/
@@ -107519,7 +108441,8 @@ var init_SpriteRenderer = __esmMin((() => {
 				this.flushBatch();
 				SpriteBatch.invalidate();
 			}
-			SpriteBatch.setFrame(modelView, projection, fog, Camera.zoom);
+			const rhwBias = spriteRhwBias(Camera.getLatitude(), Camera.zoom);
+			SpriteBatch.setFrame(modelView, projection, fog, Camera.zoom, spriteDepthSlope(Camera.getLatitude()), rhwBias);
 			gl.useProgram(_program$39);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
@@ -107533,6 +108456,8 @@ var init_SpriteRenderer = __esmMin((() => {
 			gl.uniform1i(uniform.uPalette, 1);
 			gl.uniform1f(uniform.uCameraZoom, Camera.zoom);
 			gl.uniform1f(uniform.uCameraLatitude, Camera.getLatitude());
+			gl.uniform1f(uniform.uSpriteDepthSlope, spriteDepthSlope(Camera.getLatitude()));
+			gl.uniform3fv(uniform.uSpriteRhwBias, rhwBias);
 			gl.uniform1i(uniform.uDisableDepthCorrection, _disableDepthCorrection = false);
 			gl.enableVertexAttribArray(attribute.aPosition);
 			gl.enableVertexAttribArray(attribute.aTextureCoord);
@@ -114036,7 +114961,7 @@ function _r(e, t, n) {
 	if (!r) throw Error(`poseAt: parsed.skeletons[0] is missing`);
 	return ir(r, (e.animations ?? [])[t] ?? null, n);
 }
-var e, t, n, r$2, i$1, s, c, _, v, y, b, E, D, k, A, te, N, F, ie, ae, oe, se, ge, et, tt, V, rt, it, gt, Tt, Et, Pt, Ft, It, Lt, Rt, zt, Zt, Qt, q, $t, cn, ln, Q, vn, yn, $, bn, Qn, $n, cr;
+var e, t, n, r$2, i$1, s, c, _, v, y, b, E$1, D, k, A, te, N, F, ie, ae, oe, se, ge, et, tt, V, rt, it, gt, Tt, Et, Pt, Ft, It, Lt, Rt, zt, Zt, Qt, q, $t, cn, ln, Q, vn, yn, $, bn, Qn, $n, cr;
 var init_granny_ro_wasm_esm = __esmMin((() => {
 	e = [
 		0xcab067b8,
@@ -114118,7 +115043,7 @@ var init_granny_ro_wasm_esm = __esmMin((() => {
 			return this.uniq_lens >>> (3 - t) * 8 & 255;
 		}
 	};
-	E = class {
+	E$1 = class {
 		constructor(e, t) {
 			this.data = e, this.cur = t, this.bits = 0, this.bitlen = 0;
 		}
@@ -114145,7 +115070,7 @@ var init_granny_ro_wasm_esm = __esmMin((() => {
 	};
 	D = class {
 		constructor(e, t) {
-			this.vbits = new E(e, t), this.high = v, this.low = 0, this.code = T(this.vbits.get(31), 31);
+			this.vbits = new E$1(e, t), this.high = v, this.low = 0, this.code = T(this.vbits.get(31), 31);
 		}
 		getCount(e) {
 			if (e <= 0) return 0;
@@ -114987,7 +115912,7 @@ function setAction$1(actor, name, tNow) {
 */
 function actorPose(actor, model, tNow, standbyIdx, frozenT) {
 	const anims = model.parsed && model.parsed.animations || [];
-	const elapsed = (tNow - actor.startT) / 1e3;
+	const elapsed = (tNow - actor.startT) / 1e3 * 2;
 	if (actor.name === "stand") {
 		if (standbyIdx < 0) return {
 			animIndex: -1,
@@ -115494,7 +116419,7 @@ function render$9(gl, modelView, projection, normalMat, fog, light, tick) {
 			}
 			if (!inst.worldBuilt) {
 				const p = inst.pos;
-				inst.world = buildWorld(inst.dir * DIR_STEP_DEG, [
+				inst.world = buildWorld(inst.yaw != null ? inst.yaw : inst.dir * DIR_STEP_DEG, [
 					p[0],
 					-p[2],
 					p[1]
@@ -115641,6 +116566,31 @@ function pumpBanks(type, priorityName) {
 		pumpBanks(type);
 	});
 }
+/**
+* C3dGrannyGameActor::OnProcess (RenderObject.cpp): the model is not snapped to its facing. It starts on it, then
+* turns 6 degrees a game tick (16 ms) the short way while current - target, wrapped to 0..360, is over 12: it
+* stops up to 12 degrees short of the facing coming from above, and up to 6 past it coming from below.
+*
+* @param {object} inst
+* @param {number} target facing, degrees
+* @param {number} tick ms
+*/
+function turnTowardFacing(inst, target, tick) {
+	if (inst.yaw == null) {
+		inst.yaw = target;
+		inst.turnTick = tick;
+		return;
+	}
+	const steps = Math.floor((tick - inst.turnTick) / 16);
+	if (steps <= 0) return;
+	inst.turnTick += steps * 16;
+	for (let i = 0; i < Math.min(steps, 60); i++) {
+		const delta = (Math.trunc(inst.yaw - target) % 360 + 360) % 360;
+		if (delta <= 12) break;
+		inst.yaw = ((inst.yaw + (delta < 180 ? -6 : 6)) % 360 + 360) % 360;
+		inst.worldBuilt = false;
+	}
+}
 function syncFromEntity(inst, type, tick) {
 	const e = inst.entity;
 	const p = e.position;
@@ -115652,6 +116602,7 @@ function syncFromEntity(inst, type, tick) {
 		inst.dir = dir;
 		inst.worldBuilt = false;
 	}
+	turnTowardFacing(inst, dir * DIR_STEP_DEG, tick);
 	if (inst.standbyIdx < 0) return;
 	const name = gr2ActionFor(e);
 	pumpBanks(type, name);
@@ -189985,6 +190936,67 @@ var init_Str = __esmMin((() => {
 		}
 	};
 }));
+// src/Loaders/Imf.js
+/**
+* The layer with a priority in a frame (CImfRes::GetLayer)
+*
+* The client checks the action and frame against the counts of the layer numbered like the
+* priority, and gives -1 out of them. A plain function: a file read in the worker comes back
+* without its methods.
+*
+* @param {object} imf - IMF, or the plain copy of one
+* @param {number} priority
+* @param {number} action
+* @param {number} motion
+* @returns {number} layer, or -1
+*/
+function getLayer(imf, priority, action, motion) {
+	const layers = imf.layers;
+	const bounds = layers[priority];
+	if (priority >= 15 || !bounds || action >= bounds.length || motion >= bounds[action].length) return -1;
+	for (let layer = 0; layer < layers.length; ++layer) {
+		const frames = layers[layer][action];
+		if (frames && motion < frames.length && frames[motion] === priority) return layer;
+	}
+	return -1;
+}
+var IMF;
+var init_Imf = __esmMin((() => {
+	init_BinaryReader();
+	IMF = class {
+		/**
+		* @param {ArrayBuffer} data
+		*/
+		constructor(data) {
+			const fp = new BinaryReader(data);
+			this.version = fp.readFloat();
+			if (this.version < Math.fround(1.01)) throw new Error("IMF::load() - Version " + this.version + " is not supported");
+			this.checksum = fp.readLong();
+			const maxLayer = fp.readLong();
+			this.layers = new Array(maxLayer + 1);
+			this.points = new Array(maxLayer + 1);
+			for (let layer = 0; layer <= maxLayer; ++layer) {
+				const actionCount = fp.readLong();
+				const actions = new Array(actionCount);
+				const points = new Array(actionCount);
+				for (let action = 0; action < actionCount; ++action) {
+					const motionCount = fp.readLong();
+					const priority = new Int32Array(motionCount);
+					const point = new Int32Array(motionCount * 2);
+					for (let motion = 0; motion < motionCount; ++motion) {
+						priority[motion] = fp.readLong();
+						point[motion * 2] = fp.readLong();
+						point[motion * 2 + 1] = fp.readLong();
+					}
+					actions[action] = priority;
+					points[action] = point;
+				}
+				this.layers[layer] = actions;
+				this.points[layer] = points;
+			}
+		}
+	};
+}));
 // src/Core/FileSystem.js
 /**
 * @param {string} char
@@ -190374,6 +191386,7 @@ var init_FileManager = __esmMin((() => {
 	init_Sprite();
 	init_Action();
 	init_Str();
+	init_Imf();
 	init_FileSystem$1();
 	fs = null;
 	if (typeof process !== "undefined" && process.versions?.electron) try {
@@ -190674,6 +191687,9 @@ var init_FileManager = __esmMin((() => {
 							break;
 						case "str":
 							result = new STR(buffer, args?.texturePath ?? "");
+							break;
+						case "imf":
+							result = new IMF(buffer);
 							break;
 						default: result = buffer;
 					}
@@ -238581,7 +239597,7 @@ function createBasicInfo(config) {
 	* @param {string} color bar color prefix
 	*/
 	function updateBar(root, type, val1, val2, color) {
-		const perc = Math.floor(val1 * 100 / val2);
+		const perc = val2 > 0 ? Math.floor(val1 * 100 / val2) : 0;
 		root.querySelectorAll(`.${type}_value`).forEach((el) => {
 			el.textContent = val1;
 		});
@@ -238589,7 +239605,7 @@ function createBasicInfo(config) {
 			el.textContent = val2;
 		});
 		root.querySelectorAll(`.${type}_perc`).forEach((el) => {
-			el.textContent = `${perc}%`;
+			el.textContent = val2 > 0 ? `${perc}%` : "";
 		});
 		if (perc <= 0) {
 			root.querySelectorAll(`.${type}_bar div`).forEach((el) => {
@@ -238687,7 +239703,7 @@ function createBasicInfo(config) {
 				break;
 			case "ap":
 				if (!hasApBar) break;
-				updateBar(root, type, val1, val2, Math.floor(val1 * 100 / val2) === 100 ? "red" : "blue");
+				updateBar(root, type, val1, val2, val2 > 0 && val1 === val2 ? "red" : "blue");
 		}
 	};
 	/**
@@ -307495,7 +308511,7 @@ function StatusChange(b, c, d, e, f, g) {
 	if (on) skillActionMgr.OnEfstBegin(b | 0, d | 0, e | 0, g | 0, this, f !== 0 ? 1 : 0);
 	else skillActionMgr.OnEfstEnd(b | 0, d | 0, e | 0, g | 0, this);
 }
-var ST_STAND$1, ST_DEAD, ST_R_DODGE$1, ST_SU_STOOP, ST_SU_HIDE, MONSTER_SPRITE_ACTION_DEAD, SCREEN_SHAKE_DARKNESS, SCREEN_SHAKE_ILLUSION, MADOGEAR_TYPE_NONE, MADOGEAR_TYPE_GEAR, MADOGEAR_TYPE_ARMOR, WID_DEBUFFREMOVEWND, STEEL_BODY_LOOK, SOUND_BLIND, SOUND_TING, SOUND_MANHOLE, SOUND_POISON_BUSTER, HANDLERS, STATUS_CHANGE_IDS, StatusChangeMethods;
+var ST_STAND$1, ST_DEAD, ST_R_DODGE$1, ST_SU_STOOP, ST_SU_HIDE, MONSTER_SPRITE_ACTION_DEAD, SCREEN_SHAKE_DARKNESS, SCREEN_SHAKE_ILLUSION, MADOGEAR_TYPE_NONE, MADOGEAR_TYPE_GEAR, MADOGEAR_TYPE_ARMOR$1, WID_DEBUFFREMOVEWND, STEEL_BODY_LOOK, SOUND_BLIND, SOUND_TING, SOUND_MANHOLE, SOUND_POISON_BUSTER, HANDLERS, STATUS_CHANGE_IDS, StatusChangeMethods;
 var init_StatusChangeEffects = __esmMin((() => {
 	init_CppRuntime();
 	init_RagEffectData();
@@ -307514,7 +308530,7 @@ var init_StatusChangeEffects = __esmMin((() => {
 	SCREEN_SHAKE_ILLUSION = 2;
 	MADOGEAR_TYPE_NONE = 0;
 	MADOGEAR_TYPE_GEAR = 1;
-	MADOGEAR_TYPE_ARMOR = 2;
+	MADOGEAR_TYPE_ARMOR$1 = 2;
 	WID_DEBUFFREMOVEWND = 10032;
 	STEEL_BODY_LOOK = 16;
 	SOUND_BLIND = "effect\\_blind.wav";
@@ -307914,7 +308930,7 @@ var init_StatusChangeEffects = __esmMin((() => {
 		const target = sceneActor(actor);
 		if (!target) return;
 		let type = MADOGEAR_TYPE_NONE;
-		if (status.c === 1) type = status.d === MADOGEAR_TYPE_ARMOR ? MADOGEAR_TYPE_ARMOR : MADOGEAR_TYPE_GEAR;
+		if (status.c === 1) type = status.d === MADOGEAR_TYPE_ARMOR$1 ? MADOGEAR_TYPE_ARMOR$1 : MADOGEAR_TYPE_GEAR;
 		target.SetMadogearType(type);
 		if (isPlayer$1(actor)) g_session.madogearType = type;
 		target.SendMsg(null, status.c === 1 ? 105 : 106, 0, 0, 0, 0, 0, 0);
@@ -310064,7 +311080,7 @@ var init_RagEffectRenderer = __esmMin((() => {
 		},
 		/**
 		* CGameActor::SetMadogearType (EFST_MADOGEAR_TYPE): the entity draws its Madogear under the armour's
-		* names for MADOGEAR_TYPE_ARMOR (DB/Jobs/MadogearArmor.js), so it loads its body again
+		* names for MADOGEAR_TYPE_ARMOR (EntityView's madogearArmorPath), so it loads its body again
 		*/
 		SetMadogearType(type) {
 			this.madogearType = type;
@@ -330697,6 +331713,13 @@ var init_BabyTable = __esmMin((() => {
 function isNPC(jobid) {
 	return jobid > 45 && jobid < 130 || jobid >= 401 && jobid < 1e3 || jobid >= 10001 && jobid < 19999 || jobid > 22300 && jobid < 22313 || jobid == 32767 || jobid == -1;
 }
+/**
+* CSession::IsTreeGroupThree: the 4th classes by id range, riding and baby forms included
+* (Dragon Knight 4252 .. 4299, Sky Emperor 4302 .. 4329, Alitea 4355 / 4360)
+*/
+function isTreeGroupThree$1(jobid) {
+	return jobid >= JobConst_default.DRAGON_KNIGHT && jobid <= 4299 || jobid >= JobConst_default.SKY_EMPEROR && jobid <= 4329 || jobid === JobConst_default.ALITEA || jobid === JobConst_default.ALITEA_RIDING;
+}
 function isMercenary$1(jobid) {
 	return jobid >= 6017 && jobid <= 6046;
 }
@@ -335737,14 +336760,14 @@ function useEntry(entry) {
 	};
 	SpriteRenderer.render(false);
 }
-var STALE_MS, MAX_TEXTURES, cache, canvasCache, pendingDeletion, active, cacheGL, EntityComposer;
+var STALE_MS, MAX_TEXTURES, cache$1, canvasCache, pendingDeletion, active, cacheGL, EntityComposer;
 var init_EntityComposer = __esmMin((() => {
 	init_SpriteRenderer();
 	init_SpriteBatch();
 	init_Graphics();
 	STALE_MS = 2e3;
 	MAX_TEXTURES = 512;
-	cache = /* @__PURE__ */ new Map();
+	cache$1 = /* @__PURE__ */ new Map();
 	canvasCache = /* @__PURE__ */ new WeakMap();
 	pendingDeletion = [];
 	active = null;
@@ -335807,18 +336830,18 @@ var init_EntityComposer = __esmMin((() => {
 			const height = Math.max(1, Math.ceil(maxY - minY));
 			const key = makeKey(work.layers, width, height);
 			const gl = SpriteRenderer.gl;
-			let entry = cache.get(work.entity);
+			let entry = cache$1.get(work.entity);
 			if (cacheGL !== gl) {
-				if (cacheGL && gl) for (const cached of cache.values()) cacheGL.deleteTexture(cached.texture);
-				cache.clear();
+				if (cacheGL && gl) for (const cached of cache$1.values()) cacheGL.deleteTexture(cached.texture);
+				cache$1.clear();
 				cacheGL = gl;
 				entry = null;
 			}
 			const now = Date.now();
 			if (gl && entry && sameKey(entry.key, key)) {
 				entry.lastUsed = now;
-				cache.delete(work.entity);
-				cache.set(work.entity, entry);
+				cache$1.delete(work.entity);
+				cache$1.set(work.entity, entry);
 				useEntry(entry);
 				return;
 			}
@@ -335831,7 +336854,7 @@ var init_EntityComposer = __esmMin((() => {
 					lastUsed: now
 				};
 				entry.ctx = entry.canvas.getContext("2d");
-				cache.set(work.entity, entry);
+				cache$1.set(work.entity, entry);
 			} else entry.lastUsed = now;
 			if (entry.canvas.width !== width || entry.canvas.height !== height) {
 				entry.canvas.width = width;
@@ -335880,14 +336903,14 @@ var init_EntityComposer = __esmMin((() => {
 			for (const entry of pendingDeletion) releaseEntry(entry, gl);
 			pendingDeletion.length = 0;
 			const now = Date.now();
-			for (const [entity, entry] of cache) if (now - entry.lastUsed > STALE_MS) {
-				cache.delete(entity);
+			for (const [entity, entry] of cache$1) if (now - entry.lastUsed > STALE_MS) {
+				cache$1.delete(entity);
 				releaseEntry(entry, gl);
 			}
-			if (cache.size > MAX_TEXTURES) {
-				const entries = [...cache.entries()].sort((a, b) => a[1].lastUsed - b[1].lastUsed);
+			if (cache$1.size > MAX_TEXTURES) {
+				const entries = [...cache$1.entries()].sort((a, b) => a[1].lastUsed - b[1].lastUsed);
 				for (let i = 0; i < entries.length - MAX_TEXTURES; i++) {
-					cache.delete(entries[i][0]);
+					cache$1.delete(entries[i][0]);
 					releaseEntry(entries[i][1], gl);
 				}
 			}
@@ -335901,9 +336924,9 @@ var init_EntityComposer = __esmMin((() => {
 		* @param {object} entity
 		*/
 		static remove(entity) {
-			const entry = cache.get(entity);
+			const entry = cache$1.get(entity);
 			if (!entry) return;
-			cache.delete(entity);
+			cache$1.delete(entity);
 			if (SpriteBatch.active) pendingDeletion.push(entry);
 			else releaseEntry(entry);
 		}
@@ -335912,11 +336935,457 @@ var init_EntityComposer = __esmMin((() => {
 		* gone and cannot be deleted anymore.
 		*/
 		static reset() {
-			cache.clear();
+			cache$1.clear();
 			pendingDeletion.length = 0;
 			cacheGL = null;
 		}
 	};
+})), ImfNameTable, JOB_SPRITE_INDEX_OFFSET;
+var init_ImfNameTable = __esmMin((() => {
+	ImfNameTable = {
+		1: "°Ë»ç",
+		2: "¸¶¹ý»ç",
+		3: "±Ã¼ö",
+		4: "¼ºÁ÷ÀÚ",
+		5: "»óÀÎ",
+		6: "µµµÏ",
+		7: "±â»ç",
+		8: "ÇÁ¸®½ºÆ®",
+		9: "À§Àúµå",
+		10: "Á¦Ã¶°ø",
+		11: "ÇåÅÍ",
+		12: "¾î¼¼½Å",
+		13: "ÆäÄÚÆäÄÚ_±â»ç",
+		14: "Å©·ç¼¼ÀÌ´õ",
+		15: "¸ùÅ©",
+		16: "¼¼ÀÌÁö",
+		17: "·Î±×",
+		18: "¿¬±Ý¼ú»ç",
+		19: "¹Ùµå",
+		20: "¹«Èñ",
+		21: "½ÅÆäÄÚÅ©·ç¼¼ÀÌ´õ",
+		22: "°áÈ¥",
+		23: "ÃÊº¸ÀÚ",
+		24: "°Ç³Ê",
+		25: "´ÑÀÚ",
+		26: "°áÈ¥",
+		27: "°áÈ¥",
+		28: "°áÈ¥",
+		29: "°áÈ¥",
+		30: "°áÈ¥",
+		51: "ÃÊº¸ÀÚ",
+		52: "°Ë»ç",
+		53: "¸¶¹ý»ç",
+		54: "±Ã¼ö",
+		55: "¼ºÁ÷ÀÚ",
+		56: "»óÀÎ",
+		57: "µµµÏ",
+		58: "±â»ç",
+		59: "ÇÁ¸®½ºÆ®",
+		60: "ÇÏÀÌÀ§Àúµå",
+		61: "Á¦Ã¶°ø",
+		62: "ÇåÅÍ",
+		63: "¾î¼¼½ÅÅ©·Î½º",
+		64: "ÆäÄÚÆäÄÚ_±â»ç",
+		65: "Å©·ç¼¼ÀÌ´õ",
+		66: "¸ùÅ©",
+		67: "¼¼ÀÌÁö",
+		68: "·Î±×",
+		69: "¿¬±Ý¼ú»ç",
+		70: "¹Ùµå",
+		71: "¹«Èñ",
+		72: "½ÅÆäÄÚÅ©·ç¼¼ÀÌ´õ",
+		73: "ÃÊº¸ÀÚ",
+		74: "°Ë»ç",
+		75: "¸¶¹ý»ç",
+		76: "±Ã¼ö",
+		77: "¼ºÁ÷ÀÚ",
+		78: "»óÀÎ",
+		79: "µµµÏ",
+		80: "±â»ç",
+		81: "ÇÁ¸®½ºÆ®",
+		82: "À§Àúµå",
+		83: "Á¦Ã¶°ø",
+		84: "ÇåÅÍ",
+		85: "¾î¼¼½Å",
+		86: "ÆäÄÚÆäÄÚ_±â»ç",
+		87: "Å©·ç¼¼ÀÌ´õ",
+		88: "¸ùÅ©",
+		89: "¼¼ÀÌÁö",
+		90: "·Î±×",
+		91: "¿¬±Ý¼ú»ç",
+		92: "¹Ùµå",
+		93: "¹«Èñ",
+		94: "½ÅÆäÄÚÅ©·ç¼¼ÀÌ´õ",
+		95: "ÃÊº¸ÀÚ",
+		96: "ÅÂ±Ç¼Ò³â",
+		97: "ÅÂ±Ç¼Ò³â",
+		98: "ÅÂ±Ç¼Ò³â",
+		99: "À§Àúµå",
+		100: "¼ºÁ÷ÀÚ",
+		101: "±â»ç",
+		102: "¼¼ÀÌÁö",
+		104: "±â»ç",
+		105: "¿ö·Ï",
+		106: "ÇåÅÍ",
+		107: "ÇÁ¸®½ºÆ®",
+		108: "¸¶µµ±â¾î",
+		109: "¾î¼¼½ÅÅ©·Î½º",
+		110: "±â»ç",
+		111: "¿ö·Ï",
+		112: "ÇåÅÍ",
+		113: "ÇÁ¸®½ºÆ®",
+		114: "¸¶µµ±â¾î",
+		115: "¾î¼¼½ÅÅ©·Î½º",
+		116: "Å©·ç¼¼ÀÌ´õ",
+		117: "ÇÁ·ÎÆä¼­",
+		118: "¹Ùµå",
+		119: "¹«Èñ",
+		120: "¸ùÅ©",
+		121: "¿¬±Ý¼ú»ç",
+		122: "·Î±×",
+		123: "°¡µå",
+		124: "ÇÁ·ÎÆä¼­",
+		125: "¹Ùµå",
+		126: "¹«Èñ",
+		127: "¸ùÅ©",
+		128: "¿¬±Ý¼ú»ç",
+		129: "·Î±×",
+		130: "ÆäÄÚÆäÄÚ_±â»ç",
+		131: "ÆäÄÚÆäÄÚ_±â»ç",
+		132: "½ÅÆäÄÚÅ©·ç¼¼ÀÌ´õ",
+		133: "½ÅÆäÄÚÅ©·ç¼¼ÀÌ´õ",
+		134: "·¹ÀÎÁ®´Á´ë",
+		135: "·¹ÀÎÁ®´Á´ë",
+		136: "¸¶µµ±â¾î",
+		137: "¸¶µµ±â¾î",
+		138: "ÆäÄÚÆäÄÚ_±â»ç",
+		139: "ÆäÄÚÆäÄÚ_±â»ç",
+		140: "ÆäÄÚÆäÄÚ_±â»ç",
+		141: "ÆäÄÚÆäÄÚ_±â»ç",
+		142: "ÆäÄÚÆäÄÚ_±â»ç",
+		143: "ÆäÄÚÆäÄÚ_±â»ç",
+		144: "ÆäÄÚÆäÄÚ_±â»ç",
+		145: "ÆäÄÚÆäÄÚ_±â»ç",
+		146: "±â»ç",
+		147: "À§Àúµå",
+		148: "ÇåÅÍ",
+		149: "ÇÁ¸®½ºÆ®",
+		150: "¸¶µµ±â¾î",
+		151: "¾î¼¼½ÅÅ©·Î½º",
+		152: "°¡µå",
+		153: "ÇÁ·ÎÆä¼­",
+		154: "¹Ùµå",
+		155: "¹«Èñ",
+		156: "¸ùÅ©",
+		157: "¿¬±Ý¼ú»ç",
+		158: "·Î±×",
+		159: "ÆäÄÚÆäÄÚ_±â»ç",
+		160: "½ÅÆäÄÚÅ©·ç¼¼ÀÌ´õ",
+		161: "·¹ÀÎÁ®´Á´ë",
+		162: "¸¶µµ±â¾î",
+		164: "µÎ²¨ºñ´ÑÀÚ",
+		165: "ÆäÄÚ°Ç³Ê",
+		166: "ÆäÄÚÆäÄÚ_±â»ç",
+		167: "µÎ²¨ºñ¼Ò¿ï¸µÄ¿",
+		168: "È­ÀÌÆ®½º¹Ì½º¸äµÅÁö",
+		169: "»óÀÎ¸äµÅÁö",
+		170: "Á¦³×¸¯¸äµÅÁö",
+		171: "Å©¸®¿¡ÀÌÅÍ¸äµÅÁö",
+		172: "Å¸Á¶±Ã¼ö",
+		173: "±Ç¼ºÆ÷¸µ",
+		174: "³ëºñ½ºÆ÷¸µ",
+		175: "¸ùÅ©¾ËÆÄÄ«",
+		176: "º¹»ç¾ËÆÄÄ«",
+		177: "½´¶ó¾ËÆÄÄ«",
+		178: "½´ÆÛ³ëºñ½ºÆ÷¸µ",
+		179: "¾ÆÅ©ºñ¼ó¾ËÆÄÄ«",
+		180: "¿©¿ì¸¶¹ý»ç",
+		181: "¿©¿ì¼¼ÀÌÁö",
+		182: "¿©¿ì¼Ò¼­·¯",
+		183: "¿©¿ì¿ö·Ï",
+		184: "¿©¿ìÀ§Àúµå",
+		185: "¿©¿ìÇÁ·ÎÆä¼­",
+		186: "¿©¿ìÇÏÀÌÀ§Àúµå",
+		187: "¿¬±Ý¼ú»ç¸äµÅÁö",
+		188: "Á¦Ã¶°ø¸äµÅÁö",
+		189: "Ã¨ÇÇ¿Â¾ËÆÄÄ«",
+		190: "ÄÌº£·Î½º±æ·ÎÆ¾Å©·Î½º",
+		191: "ÄÌº£·Î½ºµµµÏ",
+		192: "ÄÌº£·Î½º·Î±×",
+		193: "ÄÌº£·Î½º½¦µµ¿ìÃ¼ÀÌ¼­",
+		194: "ÄÌº£·Î½º½ºÅäÄ¿",
+		195: "ÄÌº£·Î½º¾î½ê½Å",
+		196: "ÄÌº£·Î½º¾î½ê½ÅÅ©·Î½º",
+		197: "Å¸Á¶¹«Èñ",
+		198: "Å¸Á¶¹Î½ºÆ®·²",
+		199: "Å¸Á¶¹Ùµå",
+		200: "Å¸Á¶½º³ªÀÌÆÛ",
+		201: "Å¸Á¶¿ø´õ·¯",
+		202: "Å¸Á¶Â¤½Ã",
+		203: "Å¸Á¶Å©¶ó¿î",
+		204: "Å¸Á¶ÇåÅÍ",
+		205: "ÅÂ±Ç¼Ò³âÆ÷¸µ",
+		206: "ÇÁ¸®½ºÆ®¾ËÆÄÄ«",
+		207: "ÇÏÀÌÇÁ¸®½ºÆ®¾ËÆÄÄ«",
+		208: "³ëºñ½ºÆ÷¸µ",
+		209: "ÆäÄÚÆäÄÚ_±â»ç",
+		210: "¿©¿ì¸¶¹ý»ç",
+		211: "Å¸Á¶±Ã¼ö",
+		212: "º¹»ç¾ËÆÄÄ«",
+		213: "»óÀÎ¸äµÅÁö",
+		214: "Å¸Á¶ÇåÅÍ",
+		215: "ÄÌº£·Î½º¾î½ê½Å",
+		216: "¸ùÅ©¾ËÆÄÄ«",
+		217: "¿©¿ì¼¼ÀÌÁö",
+		218: "ÄÌº£·Î½º·Î±×",
+		219: "¿¬±Ý¼ú»ç¸äµÅÁö",
+		220: "Å¸Á¶¹Ùµå",
+		221: "Å¸Á¶¹«Èñ",
+		222: "½´ÆÛ³ëºñ½ºÆ÷¸µ",
+		223: "¿©¿ì¿ö·Ï",
+		224: "¾ÆÅ©ºñ¼ó¾ËÆÄÄ«",
+		225: "ÄÌº£·Î½º±æ·ÎÆ¾Å©·Î½º",
+		226: "¿©¿ì¼Ò¼­·¯",
+		227: "Å¸Á¶¹Î½ºÆ®·²",
+		228: "Å¸Á¶¿ø´õ·¯",
+		229: "½´¶ó¾ËÆÄÄ«",
+		230: "Á¦³×¸¯¸äµÅÁö",
+		231: "ÄÌº£·Î½ºµµµÏ",
+		232: "ÄÌº£·Î½º½¦µµ¿ìÃ¼ÀÌ¼­",
+		233: "³ëºñ½ºÆ÷¸µ",
+		234: "ÆäÄÚÆäÄÚ_±â»ç",
+		235: "¿©¿ì¸¶¹ý»ç",
+		236: "Å¸Á¶±Ã¼ö",
+		237: "º¹»ç¾ËÆÄÄ«",
+		238: "»óÀÎ¸äµÅÁö",
+		239: "ÄÌº£·Î½ºµµµÏ",
+		240: "ÃÊº¸ÀÚ",
+		241: "ÃÊº¸ÀÚ",
+		242: "½´ÆÛ³ëºñ½ºÆ÷¸µ",
+		243: "½´ÆÛ³ëºñ½ºÆ÷¸µ",
+		244: "ÇÁ¸®½ºÆ®¾ËÆÄÄ«",
+		245: "¿©¿ìÀ§Àúµå",
+		246: "Á¦Ã¶°ø¸äµÅÁö",
+		247: "¸¶µµ±â¾î",
+		248: "Å¸Á¶·¹ÀÎÁ®",
+		249: "»çÀÚ±â»ç",
+		250: "»çÀÚ·Îµå³ªÀÌÆ®",
+		251: "»çÀÚ·Î¾â°¡µå",
+		252: "»çÀÚ·é³ªÀÌÆ®",
+		253: "»çÀÚÅ©·ç¼¼ÀÌ´õ",
+		254: "»çÀÚÆÈ¶óµò",
+		255: "¸¶µµ±â¾î",
+		256: "Å¸Á¶·¹ÀÎÁ®",
+		257: "»çÀÚ±â»ç",
+		258: "»çÀÚ·Î¾â°¡µå",
+		259: "»çÀÚ·é³ªÀÌÆ®",
+		260: "»çÀÚÅ©·ç¼¼ÀÌ´õ",
+		261: "´ÑÀÚ",
+		262: "´ÑÀÚ",
+		263: "frog_kagerou",
+		264: "frog_oboro",
+		265: "rebellion",
+		266: "peco_rebellion",
+		268: "summoner",
+		269: "cart_summoner",
+		270: "summoner",
+		271: "cart_summoner",
+		272: "´ÑÀÚ",
+		273: "´ÑÀÚ",
+		274: "´ÑÀÚ",
+		275: "ÅÂ±Ç¼Ò³â",
+		276: "ÅÂ±Ç¼Ò³â",
+		277: "À§Àúµå",
+		278: "°Ç³Ê",
+		279: "rebellion",
+		280: "µÎ²¨ºñ´ÑÀÚ",
+		281: "frog_kagerou",
+		282: "frog_oboro",
+		283: "ÅÂ±Ç¼Ò³âÆ÷¸µ",
+		284: "±Ç¼ºÆ÷¸µ",
+		285: "µÎ²¨ºñ¼Ò¿ï¸µÄ¿",
+		286: "ÆäÄÚ°Ç³Ê",
+		287: "peco_rebellion",
+		288: "ÅÂ±Ç¼Ò³â",
+		289: "ÅÂ±Ç¼Ò³â",
+		290: "À§Àúµå",
+		291: "ÅÂ±Ç¼Ò³â",
+		292: "À§Àúµå",
+		293: "ÅÂ±Ç¼Ò³â",
+		294: "ÅÂ±Ç¼Ò³â",
+		295: "ÅÂ±Ç¼Ò³â",
+		296: "ÅÂ±Ç¼Ò³â",
+		297: "ÅÂ±Ç¼Ò³â",
+		298: "ÅÂ±Ç¼Ò³â",
+		302: "DRAGON_KNIGHT",
+		303: "MEISTER",
+		304: "SHADOW_CROSS",
+		305: "¿ö·Ï",
+		306: "CARDINAL",
+		307: "WINDHAWK",
+		308: "IMPERIAL_GUARD",
+		309: "BIOLO",
+		310: "ABYSS_CHASER",
+		311: "ÇÁ·ÎÆä¼­",
+		312: "INQUISITOR",
+		313: "TROUBADOUR",
+		314: "TROUVERE",
+		315: "DRAGON_KNIGHT_RIDING",
+		316: "MEISTER_RIDING",
+		317: "SHADOW_CROSS_RIDING",
+		318: "¿ö·Ï",
+		319: "CARDINAL_RIDING",
+		320: "WINDHAWK_RIDING",
+		321: "IMPERIAL_GUARD_RIDING",
+		322: "BIOLO_RIDING",
+		323: "ABYSS_CHASER_RIDING",
+		324: "ÇÁ·ÎÆä¼­",
+		325: "INQUISITOR_RIDING",
+		326: "TROUBADOUR_RIDING",
+		327: "TROUVERE_RIDING",
+		328: "WOLF_WINDHAWK",
+		329: "MEISTER_MADOGEAR1",
+		330: "DRAGON_KNIGHT_CHICKEN",
+		331: "IMPERIAL_GUARD_CHICKEN",
+		352: "SKY_EMPEROR",
+		353: "SOUL_ASCETIC",
+		354: "SHINKIRO",
+		355: "SHIRANUI",
+		356: "NIGHT_WATCH",
+		357: "HYPER_NOVICE",
+		358: "SPIRIT_HANDLER",
+		359: "SKY_EMPEROR_RIDING",
+		360: "SOUL_ASCETIC_RIDING",
+		361: "SHINKIRO_RIDING",
+		362: "SHIRANUI_RIDING",
+		363: "NIGHT_WATCH_RIDING",
+		364: "HYPER_NOVICE_RIDING",
+		365: "SPIRIT_HANDLER_RIDING",
+		366: "SKY_EMPEROR2",
+		401: "DRUID",
+		402: "DRUID",
+		403: "KARNOS",
+		404: "KARNOS",
+		405: "ALITEA",
+		406: "WEREWOLF",
+		407: "WERERAPTOR",
+		408: "DRUID_RIDING",
+		409: "KARNOS_RIDING",
+		410: "ALITEA_RIDING"
+	};
+	JOB_SPRITE_INDEX_OFFSET = 3950;
+}));
+// src/Renderer/Entity/EntityLayerOrder.js
+/**
+* @param {number} job - the job whose body is drawn
+* @param {number} sex - 0 female, 1 male
+* @returns {string} path of the job's .imf (EquipmentResourceMgr::GetBodyImfName)
+*/
+function imfPath(job, sex) {
+	const index = job > 3950 ? job - JOB_SPRITE_INDEX_OFFSET : job;
+	return "data/imf/" + (ImfNameTable[index] || "ÃÊº¸ÀÚ") + "_" + (SEX_NAMES[sex] || SEX_NAMES[1]) + ".imf";
+}
+/**
+* Layers in the order they are drawn
+*
+* The client walks 9 places: the first two hold the layers with priority 1 then 0 from the .imf,
+* the shield comes first looking back and last looking front. Then it renames layers, so that
+* when the head comes before the body the middle hat takes the body's place and the body the
+* place after it.
+*
+* @param {boolean} back - looking left or up (directions 2 to 5)
+* @param {number} under - layer with priority 1 (body by default)
+* @param {number} over - layer with priority 0 (head by default)
+* @returns {Array<number>} LAYER values
+*/
+function layerOrder(back, under, over) {
+	const places = back ? [
+		LAYER.SHIELD,
+		under,
+		over,
+		2,
+		3,
+		4,
+		LAYER.ROBE,
+		LAYER.WEAPON,
+		LAYER.WEAPON_EFFECT
+	] : [
+		under,
+		over,
+		2,
+		3,
+		4,
+		LAYER.ROBE,
+		LAYER.WEAPON,
+		LAYER.WEAPON_EFFECT,
+		LAYER.SHIELD
+	];
+	const order = [];
+	let headDrawn = false;
+	let swapped = false;
+	for (let layer of places) {
+		if (!headDrawn) headDrawn = layer === LAYER.HEAD;
+		if (layer === LAYER.BODY) {
+			if (headDrawn) {
+				swapped = true;
+				layer = LAYER.ACCESSORY3;
+			}
+		} else if (layer === 2 && swapped) layer = LAYER.BODY;
+		else if (layer === 2) layer = LAYER.ACCESSORY3;
+		else if (layer === 4) layer = LAYER.ACCESSORY;
+		else if (layer < 0 || layer > 8) continue;
+		order.push(layer);
+	}
+	return order;
+}
+/**
+* Layer order of a frame from the job's .imf, or the usual order (body under the head) without
+* one. The client skips a layer the .imf has no priority for; here the frame falls back to the
+* usual order, since roBrowser can ask for frames the client never draws.
+*
+* @param {object|null} imf - loaded .imf
+* @param {boolean} back
+* @param {number} action - action * 8 + direction
+* @param {number} motion - frame
+* @returns {Array<number>}
+*/
+function frameLayerOrder(imf, back, action, motion) {
+	let under = LAYER.BODY;
+	let over = LAYER.HEAD;
+	if (imf && imf.layers) {
+		const u = getLayer(imf, 1, action, motion);
+		const o = getLayer(imf, 0, action, motion);
+		if (u >= 0 && o >= 0) {
+			under = u;
+			over = o;
+		}
+	}
+	const key = (back ? 100 : 0) + under * 10 + over;
+	let order = cache.get(key);
+	if (!order) {
+		order = layerOrder(back, under, over);
+		cache.set(key, order);
+	}
+	return order;
+}
+var LAYER, SEX_NAMES, cache;
+var init_EntityLayerOrder = __esmMin((() => {
+	init_ImfNameTable();
+	init_Imf();
+	LAYER = {
+		BODY: 0,
+		HEAD: 1,
+		ACCESSORY: 2,
+		ACCESSORY2: 3,
+		ACCESSORY3: 4,
+		WEAPON: 5,
+		WEAPON_EFFECT: 6,
+		SHIELD: 7,
+		ROBE: 8
+	};
+	SEX_NAMES = ["¿©", "³²"];
+	cache = /* @__PURE__ */ new Map();
 }));
 // src/Renderer/Entity/EntityRender.js
 function acquireSnapshotBuffers() {
@@ -335971,6 +337440,33 @@ function render$7(modelView, projection) {
 }
 function isLookingBack(direction) {
 	return direction > 2 && direction < 6;
+}
+/**
+* The job whose .imf orders the layers: the body style's, else the mount's or the job's
+* (CPc::SetImfFileName)
+*/
+function imfJob(entity) {
+	return entity._bodyStyleJob || entity.job;
+}
+/**
+* Where the robe goes among the layers of a character this frame
+*
+* The client asks its lua with the body's action and frame (SpriteLayerRenderer::DrawRobe); the
+* body records them as it draws, so this reads the last frame's.
+*
+* @returns {string} 'none', 'first', 'afterBody', 'afterHats', 'last' or 'helm'
+*/
+function robePlacement(entity, direction) {
+	if (!(entity.robe > 0)) return "none";
+	if (entity._robeIsHelm) return entity.action === entity.ACTION.DIE ? "none" : "helm";
+	const job = entity.job;
+	if (entity._sex === 0 && MADOGEAR_JOBS.has(job)) return "none";
+	const motion = entity._bodyMotion;
+	const action = motion ? motion[0] : entity.action * 8 + direction;
+	const frame = motion ? motion[1] : 0;
+	const placement = RobeLayer_default.placement(entity.robe, entity._sex, job, action, frame, entity.action === entity.ACTION.DIE);
+	if (placement) return placement;
+	return isLookingBack(direction) ? "afterHats" : "first";
 }
 /**
 * Split images, as the official client draws them for the marks of cast effect
@@ -336240,6 +337736,30 @@ function renderSecondBody(entity, layers, spr, pal, files, type, _position, opti
 	}
 }
 /**
+* Render each Entity elements (body, head, hats, ...)
+*
+* @param {Entity}
+* @param {object} files {spr, act, pal}
+* @param {string} type
+* @param {vec2}   position (reference)
+* @param {boolean} is_main - true if it's the main element (body)
+*/
+/**
+* The view SpriteLayerRenderer gives OffsetItemPos_GetOffsetForDoram for a Doram player's layer: its three
+* headgears' and its robe's (layerViews 2, 3, 4 and 8), none for the other layers
+*
+* @return {number} the view, 0 for none
+*/
+function doramItemView(entity, files, type) {
+	if (entity.objecttype !== entity.constructor.TYPE_PC || !DB.isDoram(entity._job)) return 0;
+	if (type === "robe") return entity.robe | 0;
+	if (type !== "head" || !entity.files) return 0;
+	if (files === entity.files.accessory) return entity.accessory | 0;
+	if (files === entity.files.accessory2) return entity.accessory2 | 0;
+	if (files === entity.files.accessory3) return entity.accessory3 | 0;
+	return 0;
+}
+/**
 * Resolve raw ACT speed in 24ms ticks (clamped >= 1.0, fallback 4.0)
 * matching CActRes::Speed (ActionResource.cpp:292-298) & CRenderObject::SetAction (RenderObject.cpp:500-516).
 *
@@ -336366,6 +337886,36 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 	return Math.max(0, Math.min(anim, animSize - 1));
 }
 /**
+* CSession::GetSyncedFrame: a layer whose action has N times the head's frames (N > 1) shows, for the body's
+* frame f, frame f * N plus the time since the motion started in steps of its own speed, modulo N
+* (SpriteLayerRenderer for the headgears, DrawRobe for the robe, which counts f as 0 in actions 0-7 and 16-22)
+*
+* @param {Entity} entity
+* @param {object} act the layer's act
+* @param {object} action the layer's action
+* @param {boolean} robe
+* @param {number} now ms
+* @returns {number} the frame, -1 when the layer is not synced
+*/
+function syncedFrame(entity, act, action, robe, now) {
+	const head = entity.files && entity.files.head;
+	const headAct = head && head.act && Client.loadFile(head.act);
+	if (!headAct || !headAct.actions || !headAct.actions.length) return -1;
+	const index = act.actions.indexOf(action);
+	const headAction = headAct.actions[index % headAct.actions.length];
+	const baseCount = headAction ? headAction.animations.length : 0;
+	const count = action.animations.length;
+	if (baseCount <= 0 || count <= 0 || baseCount >= count || count % baseCount !== 0) return -1;
+	const ratio = count / baseCount;
+	let speed = Math.trunc(Math.fround(action.delay / 25));
+	if (speed === 0) speed = 4;
+	const elapsed = Math.fround((now - entity.animation.tick) / 24);
+	let baseFrame = entity._bodyMotion ? entity._bodyMotion[1] : 0;
+	if (robe && (index >= 0 && index < 8 || index >= 16 && index <= 22)) baseFrame = 0;
+	const frame = Math.trunc(elapsed / speed) % ratio + ratio * baseFrame;
+	return Math.min(frame, count - 1);
+}
+/**
 * Render ROSprite Render
 *
 * @param {object} layer structure
@@ -336412,13 +337962,17 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 		SpriteRenderer.color[1] = layer.color[1] * this.effectColor[1];
 		SpriteRenderer.color[2] = layer.color[2] * this.effectColor[2];
 		SpriteRenderer.color[3] = layer.color[3] * this.effectColor[3];
+		if (type === "robe") {
+			const robeAlpha = RobeLayer_default.robeAlpha(this.robe, Date.now());
+			if (robeAlpha !== null) SpriteRenderer.color[3] = robeAlpha / 255 * this.effectColor[3];
+		}
 	} else {
 		SpriteRenderer.color[0] = layer.color[0];
 		SpriteRenderer.color[1] = layer.color[1];
 		SpriteRenderer.color[2] = layer.color[2];
 		SpriteRenderer.color[3] = layer.color[3];
 	}
-	if (this.remove_tick) SpriteRenderer.color[3] *= 1 - (Date.now() - this.remove_tick) / this.remove_delay;
+	if (this.remove_tick && type !== "shadow") SpriteRenderer.color[3] *= 1 - (Date.now() - this.remove_tick) / this.remove_delay;
 	SpriteRenderer.angle = layer.angle;
 	SpriteRenderer.size[0] = width;
 	SpriteRenderer.size[1] = height;
@@ -336426,6 +337980,10 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 	SpriteRenderer.offset[1] = layer.pos[1] + pos[1];
 	SpriteRenderer.xSize = this.xSize;
 	SpriteRenderer.ySize = this.ySize;
+	if (type === "shadow" && this._jobSpriteScale) {
+		SpriteRenderer.xSize /= this._jobSpriteScale;
+		SpriteRenderer.ySize /= this._jobSpriteScale;
+	}
 	SpriteRenderer.image.texture = frame.texture;
 	SpriteRenderer.image.spr = spr;
 	SpriteRenderer.image.frame = frame;
@@ -336440,7 +337998,7 @@ function Init$11() {
 	this.renderLayer = renderLayer;
 	this.renderEntity = renderEntity;
 }
-var WALK_CELL_SIZE, WALK_DIST_TO_MOTION, CART_DIST_TO_MOTION, ACT_TICK_MS$2, MSGEFFECT_TICK_MS, _snapshotPool, _scratchPosition, _scratchColor, _footprints, renderGUI, SPRITE_LIFT, calculateBoundingRect, renderEntity, renderElement;
+var WALK_CELL_SIZE, WALK_DIST_TO_MOTION, CART_DIST_TO_MOTION, ACT_TICK_MS$2, MSGEFFECT_TICK_MS, _snapshotPool, _scratchPosition, _scratchColor, _footprints, renderGUI, SPRITE_LIFT, calculateBoundingRect, MADOGEAR_JOBS, renderEntity, renderElement;
 var init_EntityRender = __esmMin((() => {
 	init_gl_matrix();
 	init_Camera();
@@ -336453,6 +338011,9 @@ var init_EntityRender = __esmMin((() => {
 	init_Graphics();
 	init_GR2ModelRenderer();
 	init_EntityComposer();
+	init_RobeLayer();
+	init_DoramItemOffset();
+	init_EntityLayerOrder();
 	WALK_CELL_SIZE = 5;
 	WALK_DIST_TO_MOTION = WALK_CELL_SIZE * .37 * 4;
 	CART_DIST_TO_MOTION = WALK_CELL_SIZE * .23 * 4;
@@ -336514,7 +338075,7 @@ var init_EntityRender = __esmMin((() => {
 			if (entity.room.display) entity.room.render(_matrix);
 		};
 	})();
-	SPRITE_LIFT = .2;
+	SPRITE_LIFT = 0;
 	calculateBoundingRect = (function calculateBoundingRectClosure() {
 		const vec4 = gl_matrix_default.vec4;
 		const size = gl_matrix_default.vec2.create();
@@ -336582,11 +338143,16 @@ var init_EntityRender = __esmMin((() => {
 			}
 		};
 	})();
+	MADOGEAR_JOBS = /* @__PURE__ */ new Set([
+		4086,
+		4087,
+		4112
+	]);
 	renderEntity = (function renderEntityClosure() {
 		const _position = /* @__PURE__ */ new Int32Array(2);
 		return function _renderEntity() {
 			if (this.hideEntity) return;
-			SpriteRenderer.shadow = Ground_default.getShadowFactor(this.position[0], this.position[1]);
+			Ground_default.getLighting(this.position[0], this.position[1], SpriteRenderer.light);
 			SpriteRenderer.zIndex = 1;
 			const animation = this.animation;
 			const Entity = this.constructor;
@@ -336598,7 +338164,7 @@ var init_EntityRender = __esmMin((() => {
 			const direction = (Camera.direction + this.direction + 8) % 8;
 			const behind = direction > 1 && direction < 6;
 			const self = this;
-			if (action !== this.ACTION.DIE && action !== this.ACTION.SIT && this.job !== 45 && !this.hideShadow) {
+			if ((this.objecttype === this.constructor.TYPE_PC ? action !== this.ACTION.DIE && action !== this.ACTION.SIT : action === this.ACTION.DIE || !this.remove_tick && this.effectColor[3] >= 1) && this.job !== 45 && !this.hideShadow && this._effectStateColor[3] !== 0) {
 				SpriteRenderer.zIndex = -1;
 				SpriteRenderer.position[0] = this.position[0];
 				SpriteRenderer.position[1] = this.position[1];
@@ -336629,37 +338195,62 @@ var init_EntityRender = __esmMin((() => {
 			switch (self.objecttype) {
 				case Entity.TYPE_PC:
 				case Entity.TYPE_MERC:
-					SpriteRenderer.position[2] = SpriteRenderer.position[2] + .2;
+					SpriteRenderer.position[2] = SpriteRenderer.position[2] + SPRITE_LIFT;
 					SpriteRenderer.runWithDepth(true, true, false, function() {
 						SpriteRenderer.zIndex = 150;
 						EntityComposer.begin(self);
-						if (self.shield && behind) renderElement(self, self.files.shield, "shield", _position, true);
-						if (!isLookingBack(direction)) renderElement(self, self.files.robe, "robe", _position, true);
-						renderElement(self, self.files.body, "body", _position, true);
-						renderElement(self, self.files.head, "head", _position, false);
-						if (self.accessory3 > 0 && self.accessory3 !== self.accessory) renderElement(self, self.files.accessory3, "head", _position, false);
-						if (self.accessory2 > 0 && self.accessory2 !== self.accessory && self.accessory2 !== self.accessory3) renderElement(self, self.files.accessory2, "head", _position, false);
-						if (self.accessory > 0) renderElement(self, self.files.accessory, "head", _position, false);
-						if (isLookingBack(direction)) {
-							if (self.robe > 0) renderElement(self, self.files.robe, "robe", _position, true);
+						const motion = self._bodyMotion;
+						const order = frameLayerOrder(self.objecttype === Entity.TYPE_PC ? Client.loadFile(imfPath(imfJob(self), self._sex)) : null, behind, motion ? motion[0] : 0, motion ? motion[1] : 0);
+						if (self._bodyAnchor) {
+							_position[0] = self._bodyAnchor[0];
+							_position[1] = self._bodyAnchor[1];
 						}
-						if (self.weapon > 0) renderElement(self, self.files.weapon, "weapon", _position, true);
-						renderElement(self, self.files.weapon_effect, "weapon_effect", _position, true);
-						if (self.weapon > 0) renderElement(self, self.files.weapon_trail, "weapon_trail", _position, true);
-						if (self.shield > 0 && !behind) renderElement(self, self.files.shield, "shield", _position, true);
+						const robeAt = robePlacement(self, direction);
+						if (robeAt === "first") renderElement(self, self.files.robe, "robe", _position, true);
+						for (let i = 0; i < order.length; ++i) switch (order[i]) {
+							case LAYER.BODY:
+								renderElement(self, self.files.body, "body", _position, true);
+								if (robeAt === "afterBody") renderElement(self, self.files.robe, "robe", _position, true);
+								break;
+							case LAYER.HEAD:
+								renderElement(self, self.files.head, "head", _position, false);
+								break;
+							case LAYER.ACCESSORY3:
+								if (self.accessory3 > 0 && self.accessory3 !== self.accessory) renderElement(self, self.files.accessory3, "head", _position, false);
+								break;
+							case LAYER.ACCESSORY2:
+								if (self.accessory2 > 0 && self.accessory2 !== self.accessory && self.accessory2 !== self.accessory3) renderElement(self, self.files.accessory2, "head", _position, false);
+								break;
+							case LAYER.ACCESSORY:
+								if (self.accessory > 0) renderElement(self, self.files.accessory, "head", _position, false);
+								if (robeAt === "afterHats") renderElement(self, self.files.robe, "robe", _position, true);
+								break;
+							case LAYER.WEAPON:
+								if (self.weapon > 0) renderElement(self, self.files.weapon, "weapon", _position, true);
+								break;
+							case LAYER.WEAPON_EFFECT:
+								renderElement(self, self.files.weapon_effect, "weapon_effect", _position, true);
+								if (self.weapon > 0) renderElement(self, self.files.weapon_trail, "weapon_trail", _position, true);
+								break;
+							case LAYER.SHIELD:
+								if (self.shield > 0) renderElement(self, self.files.shield, "shield", _position, true);
+								break;
+							case LAYER.ROBE: if (robeAt === "helm") renderElement(self, self.files.robe, "head", _position, false);
+						}
+						if (robeAt === "last") renderElement(self, self.files.robe, "robe", _position, true);
 						EntityComposer.end();
 					});
 					break;
 				case Entity.TYPE_WUG:
 				case Entity.TYPE_HOM:
-					SpriteRenderer.position[2] = SpriteRenderer.position[2] + .2;
+					SpriteRenderer.position[2] = SpriteRenderer.position[2] + SPRITE_LIFT;
 					SpriteRenderer.zIndex = 150;
 					SpriteRenderer.runWithDepth(true, true, false, function() {
 						renderElement(self, self.files.body, "body", _position, true);
 					});
 					break;
 				case Entity.TYPE_FALCON:
-					SpriteRenderer.position[2] = SpriteRenderer.position[2] + .2;
+					SpriteRenderer.position[2] = SpriteRenderer.position[2] + SPRITE_LIFT;
 					SpriteRenderer.zIndex = 1e3;
 					SpriteRenderer.runWithDepth(true, true, false, function() {
 						renderElement(self, self.files.body, "body", _position, true);
@@ -336669,16 +338260,14 @@ var init_EntityRender = __esmMin((() => {
 				case Entity.TYPE_MOB:
 				case Entity.TYPE_NPC:
 				case Entity.TYPE_NPC2:
-					SpriteRenderer.position[2] = SpriteRenderer.position[2] + .2;
-					SpriteRenderer.ignoreDepthMinCap = true;
+					SpriteRenderer.position[2] = SpriteRenderer.position[2] + SPRITE_LIFT;
 					SpriteRenderer.zIndex = 150;
 					SpriteRenderer.runWithDepth(true, true, false, function() {
 						renderElement(self, self.files.body, "body", _position, true);
 					});
-					SpriteRenderer.ignoreDepthMinCap = false;
 					break;
 				default:
-					SpriteRenderer.position[2] = SpriteRenderer.position[2] + .2;
+					SpriteRenderer.position[2] = SpriteRenderer.position[2] + SPRITE_LIFT;
 					SpriteRenderer.zIndex = 150;
 					SpriteRenderer.runWithDepth(true, false, false, function() {
 						renderElement(self, self.files.body, "body", _position, true);
@@ -336715,9 +338304,19 @@ var init_EntityRender = __esmMin((() => {
 			const sliceStart = typeof entity.animation.startFrame === "number" ? entity.animation.startFrame : entity.animation.frame;
 			const sliceLength = entity.animation.length;
 			const baseSpeed = act.actions[0] ? getRawActionSpeed$1(act.actions[0]) : 0;
-			const animation_id = calcAnimation(entity, action, type, Math.max(0, Date.now() - entity.animation.tick), baseSpeed);
+			let animation_id = calcAnimation(entity, action, type, Math.max(0, Date.now() - entity.animation.tick), baseSpeed);
+			if (entity.headDir > 0 && type !== "body" && type !== "shadow" && entity.objecttype === entity.constructor.TYPE_PC && (entity.action === entity.ACTION.IDLE || entity.action === entity.ACTION.SIT) && !entity.animation.sequence && entity.headDir >= action.animations.length) return;
+			if (type === "head" && files !== entity.files.head || type === "robe") {
+				const synced = syncedFrame(entity, act, action, type === "robe", Date.now());
+				if (synced >= 0) animation_id = synced;
+			}
 			const animation = action.animations[animation_id];
 			if (!animation) return;
+			if (type === "body") {
+				const motion = entity._bodyMotion || (entity._bodyMotion = [0, 0]);
+				motion[0] = (entity.action * 8 + (Camera.direction + entity.direction + 8) % 8) % act.actions.length;
+				motion[1] = animation_id;
+			}
 			const layers = animation.layers;
 			if (type === "body" && typeof entity.sound.playRange === "function") entity.sound.playRange(act, action, animActionId, animation_id, sliceStart, sliceLength);
 			else if (animation.sound > -1) entity.sound.play(act.sounds[animation.sound], animActionId, animation_id);
@@ -336726,6 +338325,15 @@ var init_EntityRender = __esmMin((() => {
 			if (animation.pos.length && !is_main) {
 				_position[0] = position[0] - animation.pos[0].x;
 				_position[1] = position[1] - animation.pos[0].y;
+			}
+			const itemView = doramItemView(entity, files, type);
+			if (itemView > 0) {
+				const direction = DoramItemOffset_default.itemDirection((Camera.direction + entity.direction + 8) % 8, entity.headDir | 0);
+				const shift = DoramItemOffset_default.offset(itemView, direction, entity._sex);
+				if (shift) {
+					_position[0] += shift[0];
+					_position[1] += shift[1];
+				}
 			}
 			if (type !== "shadow" && entity.getOpt3(StatusState_default.Status.BERSERK) || entity.getOpt3(StatusState_default.Status.MARIONETTE)) isBlendModeOne = true;
 			const isBUNSIN = entity.getOpt3(StatusState_default.Status.NJ_BUNSINJYUTSU);
@@ -336784,9 +338392,12 @@ var init_EntityRender = __esmMin((() => {
 					SpriteRenderer.zIndex = zIndex;
 				}));
 			}
-			if (is_main && animation.pos.length) {
+			if (is_main && type === "body" && animation.pos.length) {
 				position[0] = animation.pos[0].x;
 				position[1] = animation.pos[0].y;
+				const anchor = entity._bodyAnchor || (entity._bodyAnchor = [0, 0]);
+				anchor[0] = position[0];
+				anchor[1] = position[1];
 			}
 		};
 	})();
@@ -388714,6 +390325,9 @@ function createDBLoadPlan(DB, context) {
 			setMapAlias(_index, key, val);
 		}, onLoad());
 		if (PACKETVER.value >= 20230302) loadCSV("data/simplemsg/msg_emotion.csv", MsgEmotionCSV, 0, 2, onLoad());
+		RobeLayer_default.reset();
+		DoramItemOffset_default.reset();
+		ShadowFactor_default.reset();
 		if (Configs.get("loadLua")) {
 			let iteminfoNames = [];
 			const customII = Configs.get("customItemInfo", []);
@@ -388728,6 +390342,12 @@ function createDBLoadPlan(DB, context) {
 			loadLuaTable([DB.LUA_PATH + "datainfo/spriterobeid.lub", DB.LUA_PATH + "datainfo/spriterobename.lub"], "RobeNameTable", mergeRobeNames, onLoad(), null, false);
 			const onMapSky = onLoad();
 			MapSkyData_default.load(DB.LUA_PATH).catch((error) => console.warn("[MapSkyData] ", error)).finally(() => onMapSky());
+			const onRobeLayer = onLoad();
+			RobeLayer_default.load(DB.LUA_PATH).catch((error) => console.warn("[RobeLayer] ", error)).finally(() => onRobeLayer());
+			const onDoramOffset = onLoad();
+			DoramItemOffset_default.load(DB.LUA_PATH).catch((error) => console.warn("[DoramItemOffset] ", error)).finally(() => onDoramOffset());
+			const onShadow = onLoad();
+			ShadowFactor_default.load(DB.LUA_PATH).catch((error) => console.warn("[ShadowFactor] ", error)).finally(() => onShadow());
 			if (PACKETVER.value >= 20141008) {
 				const onMonsterEnd = onLoad();
 				loadLuaTable([DB.LUA_PATH + "datainfo/npcidentity.lub", DB.LUA_PATH + "datainfo/jobname.lub"], "JobNameTable", mergeMonsterNames, function(success) {
@@ -388864,6 +390484,9 @@ function createDBLoadPlan(DB, context) {
 }
 var init_DBLoadPlan = __esmMin((() => {
 	init_MapSkyData();
+	init_RobeLayer();
+	init_DoramItemOffset();
+	init_ShadowFactor();
 	init_ViewPointTable();
 	init_preload_helper();
 }));
@@ -389057,7 +390680,7 @@ var init_JobNameTable = __esmMin((() => {
 	JobNameTable[JobConst_default.TROUBADOUR] = "troubadour";
 	JobNameTable[JobConst_default.TROUVERE] = "trouvere";
 	JobNameTable[JobConst_default.WINDHAWK2] = "wolf_windhawk";
-	JobNameTable[JobConst_default.MEISTER2] = "meister_madogear2";
+	JobNameTable[JobConst_default.MEISTER2] = "meister_madogear1";
 	JobNameTable[JobConst_default.DRAGON_KNIGHT2] = "dragon_knight_chicken";
 	JobNameTable[JobConst_default.IMPERIAL_GUARD2] = "imperial_guard_chicken";
 	JobNameTable[JobConst_default.SKY_EMPEROR] = "sky_emperor";
@@ -392297,6 +393920,19 @@ var init_RobeTable = __esmMin((() => {
 // src/DB/Jobs/ActorResourcePaths.js
 function createActorResourcePaths(DB, SexTable) {
 	return class ActorResourcePaths {
+		/**
+		* The .act base path for a body when the client pairs a sprite with another action
+		* (SpawnMsgEffect): baby carts (rows 0-5), the baby falcon (이팩트\매.spr + 베이비매.act)
+		* and the baby warg (몬스터\워그.spr + 베이비워그.act). Otherwise the body path itself.
+		*/
+		static getBodyActPath(id, sex, alternative = -1, cashMountCostume = false) {
+			if (typeof id === "string") {
+				if (id === "4034_FALCON") return "data/sprite/ÀÌÆÑÆ®/º£ÀÌºñ¸Å";
+				if (id === "4098_WUG") return "data/sprite/¸ó½ºÅÍ/º£ÀÌºñ¿ö±×";
+				if (id.startsWith("CART_") && id.endsWith("_BABY")) return DB.getCartActPath(parseInt(id.slice(5), 10) || 0, true);
+			}
+			return ActorResourcePaths.getBodyPath(id, sex, alternative, cashMountCostume);
+		}
 		static getBodyPath(id, sex, alternative = -1, cashMountCostume = false) {
 			if (id === 45) return null;
 			if (id === 111 || id === 139 || id == 2337) return null;
@@ -392322,6 +393958,9 @@ function createActorResourcePaths(DB, SexTable) {
 				case "11_FALCON":
 				case "4034_FALCON": return "data/sprite/ÀÌÆÑÆ®/¸Å";
 				case "4012_FALCON": return "data/sprite/ÀÌÆÑÆ®/¸Å2";
+				case "4050_FALCON": return "data/sprite/¸ó½ºÅÍ/demon_pungus";
+				case "4051_FALCON": return "data/sprite/¸ó½ºÅÍ/explosion";
+				case "4052_FALCON": return "data/sprite/¸ó½ºÅÍ/lude";
 				case "4056_FALCON":
 				case "4060_FALCON":
 				case "4062_FALCON":
@@ -392345,7 +393984,7 @@ function createActorResourcePaths(DB, SexTable) {
 					else if (id.includes("_WUG")) return "data/sprite/¸ó½ºÅÍ/¿ö±×";
 					else if (id.startsWith("CART_")) {
 						const cartNum = parseInt(id.slice(5), 10) || 0;
-						return DB.getCartPath(cartNum);
+						return DB.getCartPath(cartNum, id.endsWith("_BABY"));
 					}
 				}
 			}
@@ -392357,15 +393996,23 @@ function createActorResourcePaths(DB, SexTable) {
 		static getBodyPalPath(id, pal, sex) {
 			if (id === 0 || !(id in PalNameTable)) return null;
 			const costume = String(PalNameTable[id]).startsWith("costume_1/") ? "_1" : "";
-			return "data/palette/¸ö/" + PalNameTable[id] + "_" + SexTable[sex] + "_" + pal + costume + ".pal";
+			return (DB.isDoram(id) ? "data/palette/µµ¶÷Á·/body/" : "data/palette/¸ö/") + PalNameTable[id] + "_" + SexTable[sex] + "_" + pal + costume + ".pal";
 		}
 		static getHeadPath(id, job, sex, orcish) {
-			if (orcish) return "data/sprite/ÀÌÆÑÆ®/orcface";
-			if (DB.isDoram(job)) return "data/sprite/µµ¶÷Á·/¸Ó¸®Åë/" + SexTable[sex] + "/" + (HairIndexTable_default[sex + 2][id] || id) + "_" + SexTable[sex];
+			if (orcish) return "data/sprite/ÀÌÆÑÆ®/orcface" + (DB.isDoram(job) ? "_doram" : "");
+			if (DB.isDoram(job)) {
+				if (!(id >= 1 && id < 11)) id = 10;
+				return "data/sprite/µµ¶÷Á·/¸Ó¸®Åë/" + SexTable[sex] + "/" + (HairIndexTable_default[sex + 2][id] || id) + "_" + SexTable[sex];
+			}
+			if (!(id >= 0 && id < 46)) id = 13;
 			return "data/sprite/ÀÎ°£Á·/¸Ó¸®Åë/" + SexTable[sex] + "/" + (HairIndexTable_default[sex][id] || id) + "_" + SexTable[sex];
 		}
 		static getHeadPalPath(id, pal, job, sex) {
-			if (job === 4218 || job === 4220) return "data/palette/µµ¶÷Á·/¸Ó¸®/¸Ó¸®" + (HairIndexTable_default[sex + 2][id] || id) + "_" + SexTable[sex] + "_" + pal + ".pal";
+			if (DB.isDoram(job)) {
+				if (!(id >= 1 && id < 11)) id = 10;
+				return "data/palette/µµ¶÷Á·/¸Ó¸®/¸Ó¸®" + (HairIndexTable_default[sex + 2][id] || id) + "_" + SexTable[sex] + "_" + pal + ".pal";
+			}
+			if (id === 0) id = NORMALIZED_HEAD[job] || 1;
 			return "data/palette/¸Ó¸®/¸Ó¸®" + (HairIndexTable_default[sex][id] || id) + "_" + SexTable[sex] + "_" + pal + ".pal";
 		}
 		static getHatPath(id, sex) {
@@ -392389,6 +394036,7 @@ function createActorResourcePaths(DB, SexTable) {
 		}
 	};
 }
+var NORMALIZED_HEAD;
 var init_ActorResourcePaths = __esmMin((() => {
 	init_JobConst();
 	init_JobNameTable();
@@ -392400,6 +394048,19 @@ var init_ActorResourcePaths = __esmMin((() => {
 	init_HatTable();
 	init_RobeTable();
 	init_PacketVerManager();
+	NORMALIZED_HEAD = {
+		0: 1,
+		23: 1,
+		4001: 1,
+		4023: 1,
+		4045: 1,
+		1: 2,
+		2: 3,
+		3: 4,
+		4: 5,
+		5: 6,
+		6: 7
+	};
 }));
 // src/DB/Items/WeaponType.js
 var WeaponType_default;
@@ -402605,7 +404266,14 @@ function createEquipmentRules(DB, SexTable) {
 			const effectSuffix = effect === 1 ? "_¹ß±¤" : "_°Ë±¤";
 			return "data/sprite/" + (DB.isDoram(job) ? "µµ¶÷Á·" : "ÀÎ°£Á·") + "/" + baseClass + "/" + baseClass + "_" + gender + weaponName + effectSuffix;
 		}
-		static getCartPath(num) {
+		/**
+		* Cart sprite base path. A baby job's cart (client AM_MAKE_CART, second column):
+		* rows 6-9 use their own 손수레N베이비 sprite and rows 10-13 the _미니 sprite; rows 0-5
+		* keep the adult sprite and only swap the action (getCartActPath).
+		*/
+		static getCartPath(num, baby = false) {
+			const id = Math.max(Math.min(num, 13), 0);
+			if (baby && id >= 6) return BABY_CART_PATHS[id];
 			return [
 				"data/sprite/ÀÌÆÑÆ®/½´³ë¼Õ¼ö·¹",
 				"data/sprite/ÀÌÆÑÆ®/¼Õ¼ö·¹",
@@ -402621,7 +404289,12 @@ function createEquipmentRules(DB, SexTable) {
 				"data/sprite/ÀÌÆÑÆ®/Æ÷¸µ½ÆÀºÄ«Æ®",
 				"data/sprite/ÀÌÆÑÆ®/Æ÷¸µÄ«Æ®",
 				"data/sprite/ÀÌÆÑÆ®/¸¶µµÄ«Æ®"
-			][Math.max(Math.min(num, 13), 0)];
+			][id];
+		}
+		/** Cart action base path: the baby carts of rows 0-5 use a 베이비 .act on the adult sprite. */
+		static getCartActPath(num, baby = false) {
+			const id = Math.max(Math.min(num, 13), 0);
+			return baby ? BABY_CART_PATHS[id] : EquipmentRules.getCartPath(id);
 		}
 		static getWeaponSound(id) {
 			const type = DB.getWeaponType(id, true);
@@ -402709,7 +404382,7 @@ function createEquipmentRules(DB, SexTable) {
 		}
 	};
 }
-var ASSASSIN_DUAL_WEAPON_TYPES, PRIEST_KNUCKLE_INCOMPATIBLE_JOBS, SHIELD_VIEW_1_JOBS, SHIELD_VIEW_1_2_JOBS, SHIELD_VIEW_1_4_JOBS, SHIELD_VIEW_1_2_4_JOBS, SHIELD_ITEM_UNSUPPORTED_JOBS;
+var ASSASSIN_DUAL_WEAPON_TYPES, PRIEST_KNUCKLE_INCOMPATIBLE_JOBS, SHIELD_VIEW_1_JOBS, SHIELD_VIEW_1_2_JOBS, SHIELD_VIEW_1_4_JOBS, SHIELD_VIEW_1_2_4_JOBS, SHIELD_ITEM_UNSUPPORTED_JOBS, BABY_CART_PATHS;
 var init_EquipmentRules = __esmMin((() => {
 	init_JobConst();
 	init_WeaponType();
@@ -402910,6 +404583,22 @@ var init_EquipmentRules = __esmMin((() => {
 		JobConst_default.DO_CART_SUMMONER1,
 		JobConst_default.MEISTER_RIDING
 	]);
+	BABY_CART_PATHS = [
+		"data/sprite/ÀÌÆÑÆ®/º£ÀÌºñ½´³ë¼Õ¼ö·¹",
+		"data/sprite/ÀÌÆÑÆ®/º£ÀÌºñ¼Õ¼ö·¹",
+		"data/sprite/ÀÌÆÑÆ®/º£ÀÌºñ¼Õ¼ö·¹1",
+		"data/sprite/ÀÌÆÑÆ®/º£ÀÌºñ¼Õ¼ö·¹2",
+		"data/sprite/ÀÌÆÑÆ®/º£ÀÌºñ¼Õ¼ö·¹3",
+		"data/sprite/ÀÌÆÑÆ®/º£ÀÌºñ¼Õ¼ö·¹4",
+		"data/sprite/ÀÌÆÑÆ®/¼Õ¼ö·¹5º£ÀÌºñ",
+		"data/sprite/ÀÌÆÑÆ®/¼Õ¼ö·¹6º£ÀÌºñ",
+		"data/sprite/ÀÌÆÑÆ®/¼Õ¼ö·¹7º£ÀÌºñ",
+		"data/sprite/ÀÌÆÑÆ®/¼Õ¼ö·¹8º£ÀÌºñ",
+		"data/sprite/ÀÌÆÑÆ®/¼±¹°»óÀÚÄ«Æ®_¹Ì´Ï",
+		"data/sprite/ÀÌÆÑÆ®/Æ÷¸µ½ÆÀºÄ«Æ®_¹Ì´Ï",
+		"data/sprite/ÀÌÆÑÆ®/Æ÷¸µÄ«Æ®_¹Ì´Ï",
+		"data/sprite/ÀÌÆÑÆ®/¸¶µµÄ«Æ®_¹Ì´Ï"
+	];
 }));
 // src/DB/Items/ItemMoveInfoLoader.js
 function loadMoveInfoTable(getUserCharpage, onEnd) {
@@ -422986,8 +424675,16 @@ var init_DBManager = __esmMin((() => {
 		/**
 		* @param {number} cart id
 		*/
-		static getCartPath(num) {
+		static getCartPath(num, baby = false) {
 			return EquipmentRules.getCartPath(...arguments);
+		}
+		/** Cart .act base path (baby carts of rows 0-5 differ from the sprite). */
+		static getCartActPath(num, baby = false) {
+			return EquipmentRules.getCartActPath(...arguments);
+		}
+		/** Body .act base path when it differs from getBodyPath (baby companions). */
+		static getBodyActPath(id, sex, alternative = -1, cashMountCostume = false) {
+			return ActorResourcePaths.getBodyActPath(...arguments);
 		}
 		/**
 		* @return {string} Path to weapon sound
@@ -425361,7 +427058,7 @@ function Init$6() {
 var vec4$4, _pos$4, _size$4, Life;
 var init_EntityLife = __esmMin((() => {
 	init_gl_matrix();
-	init_DBManager();
+	init_JobClassification();
 	init_EntityOverlay();
 	vec4$4 = gl_matrix_default.vec4;
 	_pos$4 = /* @__PURE__ */ new Float32Array(4);
@@ -425413,12 +427110,11 @@ var init_EntityLife = __esmMin((() => {
 			const hp_per = this.hp / this.hp_max;
 			const sp = this.sp > -1 && this.sp_max > -1;
 			const sp_per = this.sp / this.sp_max;
-			const ap = this.ap > -1 && this.ap_max > -1;
-			const ap_per = this.ap / this.ap_max;
+			const ap = this.ap > -1 && this.ap_max > -1 && isTreeGroupThree$1(this.entity._job);
 			const hunger = this.hunger > -1 && this.hunger_max > -1;
 			const hunger_per = this.hunger / this.hunger_max;
 			if (sp) height += 4;
-			if (DB.getJobClass(this.entity._job) === "Fourth_Class" && ap) height += 4;
+			if (ap) height += 4;
 			if (hunger) height += 4;
 			ctx.canvas.width = width;
 			ctx.canvas.height = height;
@@ -425438,10 +427134,11 @@ var init_EntityLife = __esmMin((() => {
 				ctx.fillRect(1, 5, Math.round(58 * sp_per), 3);
 			}
 			if (ap) {
-				ctx.fillStyle = "#424242";
-				ctx.fillRect(1, 9, width, 1);
-				ctx.fillStyle = "#ffc663";
-				ctx.fillRect(1, 9, Math.round(58 * ap_per), 3);
+				const ratio = Math.fround(this.ap / Math.max(1, this.ap_max, this.ap));
+				ctx.fillStyle = "#10189c";
+				ctx.fillRect(0, 8, width, 1);
+				ctx.fillStyle = "#ffc060";
+				ctx.fillRect(1, 9, Math.trunc(Math.fround(58 * ratio)), 3);
 			}
 			if (hunger) {
 				ctx.fillStyle = "#424242";
@@ -425458,15 +427155,18 @@ var init_EntityLife = __esmMin((() => {
 		render(matrix) {
 			const canvas = this.canvas;
 			_pos$4[0] = 0;
-			_pos$4[1] = -.5;
+			_pos$4[1] = 0;
 			_pos$4[2] = 0;
 			_pos$4[3] = 1;
 			_size$4[0] = window.innerWidth / 2;
 			_size$4[1] = window.innerHeight / 2;
 			vec4$4.transformMat4(_pos$4, _pos$4, matrix);
 			const z = _pos$4[3] === 0 ? 1 : 1 / _pos$4[3];
-			_pos$4[0] = _size$4[0] + Math.round(_size$4[0] * (_pos$4[0] * z));
-			_pos$4[1] = _size$4[1] - Math.round(_size$4[1] * (_pos$4[1] * z));
+			_pos$4[0] = Math.trunc(_size$4[0] + _size$4[0] * (_pos$4[0] * z));
+			_pos$4[1] = Math.trunc(_size$4[1] - _size$4[1] * (_pos$4[1] * z));
+			const rows = window.innerHeight;
+			const distanceScale = _size$4[1] / Math.tan(7.5 * Math.PI / 180) * (z / 5 / 7) / (rows * 1.34 / 768);
+			_pos$4[1] = Math.trunc(Math.trunc(rows * 12 / 480) * distanceScale + _pos$4[1]);
 			if (window.VerticalFlip && window.VerticalFlip.isActive()) _pos$4[1] = window.innerHeight - _pos$4[1];
 			canvas.style.top = (_pos$4[1] | 0) + "px";
 			canvas.style.left = (_pos$4[0] - canvas.width / 2 | 0) + "px";
@@ -425485,17 +427185,77 @@ function multiShadow(ctx, text, x, y, offsetX, offsetY, blur) {
 	ctx.fillStyle = "black";
 	ctx.fillText(text, x, y);
 }
+function cssColor(color) {
+	_colorCtx.clearRect(0, 0, 1, 1);
+	_colorCtx.fillStyle = color;
+	_colorCtx.fillRect(0, 0, 1, 1);
+	return _colorCtx.getImageData(0, 0, 1, 1).data;
+}
+/**
+* @param {string} text
+* @returns {string[]} the text's grapheme clusters (its code points where Intl.Segmenter is missing)
+*/
+function graphemes(text) {
+	if (!_segmenter) return Array.from(text);
+	return Array.from(_segmenter.segment(text), (part) => part.segment);
+}
+/**
+* @param {CanvasRenderingContext2D} ctx target, its font set
+* @param {string} text
+* @param {number} x left
+* @param {number} y top
+* @param {string} color
+* @param {string} outline
+*/
+function drawCrispOutlinedText(ctx, text, x, y, color, outline) {
+	if (!text) return;
+	const pad = 2;
+	_crispCtx.font = ctx.font;
+	const size = parseFloat((/(\d+(?:\.\d+)?)px/.exec(ctx.font) || [0, 12])[1]);
+	const chars = graphemes(text);
+	const advances = chars.map((ch) => Math.round(_crispCtx.measureText(ch).width));
+	const w = advances.reduce((a, b) => a + b, 0) + 4;
+	const h = Math.ceil(size * 1.4) + 4;
+	_crispCanvas.width = w;
+	_crispCanvas.height = h;
+	_crispCtx.font = ctx.font;
+	_crispCtx.textBaseline = "top";
+	_crispCtx.fillStyle = "#fff";
+	for (let i = 0, pen = pad; i < chars.length; pen += advances[i], ++i) _crispCtx.fillText(chars[i], pen, pad);
+	const coverage = _crispCtx.getImageData(0, 0, w, h).data;
+	const glyph = new Uint8Array(w * h);
+	for (let i = 0; i < glyph.length; ++i) glyph[i] = coverage[i * 4 + 3] >= CRISP_THRESHOLD ? 1 : 0;
+	const fill = cssColor(color);
+	const edge = cssColor(outline);
+	const image = _crispCtx.createImageData(w, h);
+	const out = image.data;
+	for (let py = 0; py < h; ++py) for (let px = 0; px < w; ++px) {
+		const i = px + py * w;
+		let c = null;
+		if (glyph[i]) c = fill;
+		else if (px > 0 && glyph[i - 1] || px < w - 1 && glyph[i + 1] || py > 0 && glyph[i - w] || py < h - 1 && glyph[i + w]) c = edge;
+		if (c) {
+			out[i * 4] = c[0];
+			out[i * 4 + 1] = c[1];
+			out[i * 4 + 2] = c[2];
+			out[i * 4 + 3] = 255;
+		}
+	}
+	_crispCtx.putImageData(image, 0, 0);
+	ctx.drawImage(_crispCanvas, Math.round(x) - pad, Math.round(y) - pad);
+}
 /**
 * Export ing
 */
 function Init$5() {
 	this.display = new Display();
 }
-var vec4$3, _pos$3, _size$3, dpr, procCanvas, procCtx, _isUglyShadow, Display;
+var vec4$3, _pos$3, _size$3, dpr, procCanvas, procCtx, CRISP_THRESHOLD, _crispCanvas, _crispCtx, _colorCtx, _segmenter, _isUglyShadow, Display;
 var init_EntityDisplay = __esmMin((() => {
 	init_gl_matrix();
 	init_Map();
 	init_EntityOverlay();
+	init_Configs();
 	vec4$3 = gl_matrix_default.vec4;
 	_pos$3 = /* @__PURE__ */ new Float32Array(4);
 	_size$3 = /* @__PURE__ */ new Float32Array(2);
@@ -425508,6 +427268,11 @@ var init_EntityDisplay = __esmMin((() => {
 		this.fillText(txt, x + 1, y);
 		this.fillText(txt, x, y + 1);
 	};
+	CRISP_THRESHOLD = 160;
+	_crispCanvas = document.createElement("canvas");
+	_crispCtx = _crispCanvas.getContext("2d", { willReadFrequently: true });
+	_colorCtx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+	_segmenter = typeof Intl !== "undefined" && typeof Intl.Segmenter === "function" ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : null;
 	_isUglyShadow = (function isUglyGPUShadow() {
 		const fontSize = 12 * dpr;
 		const text = "Testing";
@@ -425641,7 +427406,10 @@ var init_EntityDisplay = __esmMin((() => {
 			}
 			ctx.font = (Map_default.showname ? "bold " : "") + fontSize + "px Arial";
 			ctx.textBaseline = "top";
-			if (!_isUglyShadow) {
+			if (Configs.get("ClientFonts", true)) {
+				drawCrispOutlinedText(ctx, lines[0], start_x, paddingTop, color, "black");
+				drawCrispOutlinedText(ctx, lines[1], start_x, fontSize * 1.2 + paddingTop, color, "black");
+			} else if (!_isUglyShadow) {
 				multiShadow(ctx, lines[0], start_x, paddingTop, 0, -1, 0);
 				multiShadow(ctx, lines[0], start_x, paddingTop, 0, 1, 0);
 				multiShadow(ctx, lines[0], start_x, paddingTop, -1, 0, 0);
@@ -425962,363 +427730,6 @@ var init_EntitySound = __esmMin((() => {
 		}
 	};
 }));
-// src/DB/Monsters/ShadowTable.js
-var ShadowTable_default;
-var init_ShadowTable = __esmMin((() => {
-	ShadowTable_default = {
-		111: 0,
-		139: 0,
-		1004: .5,
-		1005: .5,
-		1007: .5,
-		1008: .3,
-		1009: .7,
-		1011: .5,
-		1013: 1.2,
-		1018: .7,
-		1019: 1.2,
-		1020: 0,
-		1025: 0,
-		1030: 0,
-		1035: .5,
-		1037: 0,
-		1039: 1.2,
-		1040: 2,
-		1042: .5,
-		1046: 0,
-		1047: .2,
-		1048: .2,
-		1049: .3,
-		1050: .3,
-		1051: .3,
-		1056: .7,
-		1057: .7,
-		1061: 1.5,
-		1063: .5,
-		1069: 1.2,
-		1070: .3,
-		1072: .5,
-		1074: .5,
-		1078: 0,
-		1079: 0,
-		1080: 0,
-		1081: 0,
-		1082: 0,
-		1083: 0,
-		1084: 0,
-		1085: 0,
-		1087: 1.2,
-		1089: 1.5,
-		1090: 1,
-		1091: .5,
-		1092: 1.2,
-		1094: .7,
-		1095: .5,
-		1097: .2,
-		1098: 2,
-		1101: .5,
-		1102: 1.2,
-		1103: .3,
-		1104: .7,
-		1105: .7,
-		1106: 1.2,
-		1107: .7,
-		1108: .7,
-		1109: .7,
-		1110: .7,
-		1111: .5,
-		1114: .5,
-		1115: 1.2,
-		1121: .7,
-		1127: 0,
-		1129: .5,
-		1131: 0,
-		1138: 0,
-		1139: .5,
-		1140: 1.2,
-		1141: .5,
-		1142: .5,
-		1143: .5,
-		1145: .5,
-		1147: 1.5,
-		1149: 1.5,
-		1155: .5,
-		1156: .5,
-		1158: .7,
-		1159: 1.2,
-		1160: .7,
-		1161: .5,
-		1162: .5,
-		1167: .5,
-		1170: .7,
-		1174: .5,
-		1175: .5,
-		1176: .7,
-		1182: 0,
-		1183: .5,
-		1184: .5,
-		1186: 2,
-		1190: 1.2,
-		1192: 1.5,
-		1193: 2,
-		1194: .5,
-		1195: .5,
-		1199: .5,
-		1201: 1.2,
-		1202: 1.5,
-		1203: .5,
-		1204: .5,
-		1208: 1.2,
-		1209: .7,
-		1211: .5,
-		1214: .7,
-		1219: 5,
-		1248: .7,
-		1249: 1.2,
-		1250: .5,
-		1252: 2,
-		1254: .7,
-		1255: .5,
-		1256: .5,
-		1261: .7,
-		1262: 1.2,
-		1266: 0,
-		1268: 2,
-		1270: 1.5,
-		1272: 1.5,
-		1274: 1.2,
-		1277: .5,
-		1278: 2,
-		1279: .5,
-		1281: .5,
-		1283: 2,
-		1289: 1.5,
-		1291: 1.5,
-		1292: .7,
-		1293: .7,
-		1295: 1.2,
-		1300: .5,
-		1301: .7,
-		1302: 0,
-		1309: .5,
-		1310: 1.5,
-		1312: 1.5,
-		1320: 1.2,
-		1365: 2,
-		1368: .5,
-		1371: .5,
-		1372: 1.2,
-		1373: 2,
-		1375: .5,
-		1378: .5,
-		1379: 1.5,
-		1382: .7,
-		1383: .5,
-		1384: .7,
-		1385: .7,
-		1389: 0,
-		1395: .5,
-		1396: .5,
-		1397: .5,
-		1398: .5,
-		1401: 0,
-		1402: .7,
-		1405: 1.2,
-		1408: 1.2,
-		1410: 1.5,
-		1412: 2,
-		1413: .5,
-		1418: 2,
-		1492: 2,
-		1497: 2,
-		1498: 1.5,
-		1499: 1.5,
-		1507: 2,
-		1508: .5,
-		1509: .5,
-		1510: .5,
-		1516: 0,
-		1519: .7,
-		1584: 1.2,
-		1586: .5,
-		1587: .5,
-		1614: .5,
-		1615: .5,
-		1617: 1.5,
-		1618: 1.5,
-		1619: .3,
-		1620: 0,
-		1621: 0,
-		1622: .3,
-		1623: 2,
-		1627: .3,
-		1628: .5,
-		1631: .7,
-		1633: .5,
-		1664: .5,
-		1665: .5,
-		1666: .5,
-		1667: .5,
-		1685: 2,
-		1686: .5,
-		1692: .5,
-		1693: .7,
-		1694: .7,
-		1695: .7,
-		1696: .7,
-		1697: .7,
-		1702: 1.2,
-		1703: .5,
-		1704: 1.5,
-		1705: .7,
-		1707: .5,
-		1708: 2,
-		1713: 2,
-		1714: 1.2,
-		1715: .7,
-		1716: 2,
-		1717: 1.2,
-		1718: .7,
-		1719: 2,
-		1720: 1.2,
-		1729: .5,
-		1738: .5,
-		1768: 2,
-		1775: 2,
-		1777: 2,
-		1778: 2,
-		1779: 1.5,
-		1780: .5,
-		1781: .7,
-		1782: .5,
-		1785: 2,
-		1789: 0,
-		1792: 0,
-		1795: 2,
-		1831: 1.2,
-		1832: 1.2,
-		1866: 1.2,
-		1870: 1.2,
-		1873: 2,
-		1874: 2,
-		1875: 1.2,
-		1877: .5,
-		1882: 0,
-		1885: 2,
-		1889: 2,
-		1916: 2,
-		1917: 2,
-		1928: .7,
-		1929: 2,
-		1934: 0,
-		1935: 0,
-		1936: 0,
-		1951: .5,
-		1952: .5,
-		1953: .5,
-		1954: .5,
-		1956: 2,
-		1964: 1.5,
-		1975: 2,
-		1976: .7,
-		1978: 2,
-		1986: .5,
-		1990: 2,
-		1991: 2,
-		1992: 1.5,
-		1993: 1.5,
-		1999: .5,
-		2008: 2,
-		2009: 2,
-		2013: .7,
-		2018: 2,
-		2019: 2,
-		2020: .5,
-		2021: .7,
-		2024: 2,
-		2025: 1.2,
-		2032: .5,
-		2040: .5,
-		2041: .5,
-		2042: .5,
-		2047: 1.5,
-		2049: 2,
-		2068: 2,
-		2071: 1.5,
-		2079: 2,
-		2080: 2,
-		2087: 1.2,
-		2090: .7,
-		2092: 1.5,
-		2131: 2,
-		2132: 1.2,
-		2134: .5,
-		2135: .7,
-		2137: .5,
-		2138: .5,
-		2139: .5,
-		2140: .5,
-		2141: .5,
-		2142: .5,
-		2143: .5,
-		2152: 1.5,
-		2153: .5,
-		2155: 1.2,
-		2186: 2,
-		2187: 2,
-		2188: 2,
-		2189: 2,
-		2190: 2,
-		2198: 1.5,
-		2201: .5,
-		2202: 1.5,
-		2203: .5,
-		2246: 1.5,
-		2247: 0,
-		2252: .7,
-		2253: 1.5,
-		2255: 2,
-		2256: .5,
-		2309: 2,
-		2313: 1.5,
-		2314: .5,
-		2317: 2,
-		2318: 2,
-		2319: 1.5,
-		2327: 2,
-		2329: .5,
-		2330: .5,
-		2332: 1.5,
-		2333: 0,
-		2364: 0,
-		2365: 0,
-		2367: .5,
-		2368: .5,
-		2369: .5,
-		2370: .5,
-		2371: 2,
-		2398: .5,
-		2404: .7,
-		2408: .5,
-		2409: .5,
-		2410: .5,
-		2413: .5,
-		2414: .5,
-		2451: .5,
-		6003: .5,
-		6004: .5,
-		6005: .5,
-		6006: .7,
-		6007: .5,
-		6008: .5,
-		6010: 1.2,
-		6012: 0,
-		6015: 1.2,
-		6016: 1.2,
-		6049: 1.2,
-		6051: 1.2
-	};
-}));
 // src/DB/Jobs/MountTable.js
 var MountTable;
 var init_MountTable = __esmMin((() => {
@@ -426514,6 +427925,25 @@ var init_AllMountTable = __esmMin((() => {
 	duplicateEntry(JobConst_default.ROYAL_GUARD, JobConst_default.ROYAL_GUARD2_2ND);
 	duplicateEntry(JobConst_default.SHADOW_CHASER, JobConst_default.SHADOW_CHASER_2ND);
 }));
+// src/DB/Jobs/ClientBodyPalette.js
+/**
+* DB/Jobs/ClientBodyPalette.js
+*/
+/**
+* The palette the client draws (CPc::SetBodyPalette runs the value through CSession::GetBodyStyle): 2 and up as
+* sent, and any value with a 2nd-job costume body (4332..4349); otherwise 0 and 1 both mean palette 1 for High
+* Novice to High Thief and the sprite's own palette for everyone else.
+*
+* @param {number} job
+* @param {number} pal
+* @param {number|null} styleJob the body style's job, if any
+* @returns {number} palette
+*/
+function clientBodyPalette(job, pal, styleJob) {
+	if (pal >= 2 || styleJob >= 4332 && styleJob < 4350) return pal;
+	if (job >= 4001 && job <= 4022) return job <= 4007 ? 1 : 0;
+	return 0;
+}
 // src/Renderer/Entity/EntityView.js
 function getClassEquipmentEffectPath(job, sex) {
 	if (!CLASS_EQUIPMENT_EFFECTS.has(job)) return null;
@@ -426615,10 +428045,17 @@ function refreshHeadState() {
 	else if (!this.costume) restoreHeadSprites.call(this);
 }
 /**
-* Updating job
+* CPlayer::LoadEquip: with the Mado armour the Madogear's body is the armour's, the sprite name's
+* MEISTER_MADOGEAR1 made MEISTER_MADOGEAR2 (the Meister) and 마도기어_ made 마도아머_ (the Mechanic)
 *
-* @param {number} job id
+* @param {string} path body path
+* @returns {string} the armour's body path, or the same path for any other body
 */
+function madogearArmorPath(path) {
+	const cut = path.lastIndexOf("/") + 1;
+	const name = path.slice(cut).replace(/^meister_madogear1/i, "meister_madogear2").replace(/^\xb8\xb6\xb5\xb5\xb1\xe2\xbe\xee_/, "¸¶µµ¾Æ¸Ó_");
+	return path.slice(0, cut) + name;
+}
 function UpdateBody(job) {
 	let baseJob;
 	const transformationSeq = this._transformationSeq || 0;
@@ -426638,9 +428075,11 @@ function UpdateBody(job) {
 	if (!isTransformation) this._job = job;
 	this._effectiveJob = getEffectiveJob.call(this);
 	if (this.costume) job = this.costume;
-	this.xSize = this.ySize = DB.isBaby(job) ? 4 : 5;
-	this.files.shadow.size = job in ShadowTable_default ? ShadowTable_default[job] : 1;
+	this._jobSpriteScale = spriteScale(job);
+	this.xSize = this.ySize = 5 * this._jobSpriteScale;
+	this.files.shadow.size = ShadowFactor_default.get(job);
 	let path = this.isAdmin && !shouldSuppressHead.call(this) ? DB.getAdminPath(this._sex) : DB.getBodyPath(job, this._sex);
+	if (path && (this._madogearType | 0) === MADOGEAR_TYPE_ARMOR) path = madogearArmorPath(path);
 	const Entity = this.constructor;
 	if (this.objecttype === Entity.TYPE_UNKNOWN) {
 		let objecttype;
@@ -426702,13 +428141,14 @@ function UpdateBody(job) {
 		this.gr2 = null;
 		path = DB.getBodyPath(GR2_FALLBACK_JOB, this._sex);
 	} else this.gr2 = null;
-	Client.loadFile(path + ".act");
+	const actPath = typeof job === "string" && path ? DB.getBodyActPath(job, this._sex) || path : path;
+	Client.loadFile(actPath + ".act");
 	Client.loadFile(path + ".spr", function() {
 		const isStaleCallback = this._transformationSeq && this._transformationSeq > transformationSeq;
 		const currentJob = getEffectiveJob.call(this);
 		if (!isStaleCallback && job === currentJob) {
 			this.files.body.spr = path + ".spr";
-			this.files.body.act = path + ".act";
+			this.files.body.act = actPath + ".act";
 			refreshHeadState.call(this);
 		}
 		this.bodypalette = this._bodypalette;
@@ -426877,6 +428317,7 @@ function UpdateBodyStyle(look) {
 */
 function UpdateBodyPalette(pal) {
 	this._bodypalette = pal;
+	pal = clientBodyPalette(this._job, pal, this._bodyStyleJob);
 	if (pal <= 0) {
 		this.files.body.pal = null;
 		return;
@@ -426884,7 +428325,7 @@ function UpdateBodyPalette(pal) {
 	if (this._job === -1) return;
 	const job = this._bodyStyleJob && !hasTransformation.call(this) ? this._bodyStyleJob : getEffectiveJob.call(this);
 	if (!AllMountJobs[job]) {
-		this.files.body.pal = DB.getBodyPalPath(job, this._bodypalette, this._sex);
+		this.files.body.pal = DB.getBodyPalPath(job, pal, this._sex);
 		return;
 	}
 	const own = DB.hasMountPalettes(() => UpdateBodyPalette.call(this, this._bodypalette));
@@ -426973,8 +428414,11 @@ function UpdateGeneric(type, func, fallback) {
 		}
 		switch (type) {
 			case "weapon":
-			case "robe":
 				path = DB[func](val, this.job, this._sex);
+				break;
+			case "robe":
+				this._robeIsHelm = RobeLayer_default.isHelmRobe(val);
+				path = this._robeIsHelm ? DB.getHatPath(val, this._sex) : DB[func](val, this.job, this._sex);
 				break;
 			case "shield":
 				path = DB[func](val, this.job, this._sex, MOUNTED_SPRITE_JOBS.has(this.costume));
@@ -427052,7 +428496,7 @@ function UpdateGeneric(type, func, fallback) {
 						keepLook = true;
 					}
 					if (filepath) LoadView(filepath, true);
-				} else if (type === "robe" && !final) {
+				} else if (type === "robe" && !final && !_this._robeIsHelm) {
 					const fallbackPath = DB.getRobePathNoSex(val, _this.job, _this._sex);
 					if (fallbackPath) Client.loadFile(fallbackPath + ".spr", function() {
 						_this["_" + type] = _val;
@@ -427178,11 +428622,13 @@ function Init$3() {
 	createTransformationProperty("active_monster_transform");
 	createTransformationProperty("job_transform");
 }
-var GR2_MODEL_ROOT, GR2_FALLBACK_JOB, MOUNTED_SPRITE_JOBS, CLASS_EQUIPMENT_EFFECTS, HeadParts, AllMountJobs;
+var GR2_MODEL_ROOT, GR2_FALLBACK_JOB, MOUNTED_SPRITE_JOBS, CLASS_EQUIPMENT_EFFECTS, HeadParts, MADOGEAR_TYPE_ARMOR, AllMountJobs;
 var init_EntityView = __esmMin((() => {
 	init_Client();
 	init_DBManager();
-	init_ShadowTable();
+	init_ShadowFactor();
+	init_RobeLayer();
+	init_JobClassification();
 	init_MountTable();
 	init_AllMountTable();
 	init_EntityAction();
@@ -427222,6 +428668,7 @@ var init_EntityView = __esmMin((() => {
 		"accessory2",
 		"accessory3"
 	];
+	MADOGEAR_TYPE_ARMOR = 2;
 	AllMountJobs = {};
 	for (const baseJob in AllMountTable) AllMountJobs[AllMountTable[baseJob]] = true;
 }));
@@ -427446,6 +428893,10 @@ var init_EntityRoom = __esmMin((() => {
 	};
 }));
 // src/Renderer/Entity/EntityState.js
+/** @return {number} the effect state bits that mount this job (roBrowser's every riding bit for the rest) */
+function mountFlags(job) {
+	return MOUNT_FLAGS[job] ?? E.RIDING | DRAGONS | E.WUGRIDER | E.MADOGEAR;
+}
 /**
 * Load dependencies
 */
@@ -427679,9 +429130,7 @@ function updateEffectState(value) {
 	this._effectStateColor[1] = 1;
 	this._effectStateColor[2] = 1;
 	this._effectStateColor[3] = 1;
-	if (value & (StatusState_default.EffectState.RIDING | StatusState_default.EffectState.DRAGON1 | StatusState_default.EffectState.DRAGON2 | StatusState_default.EffectState.DRAGON3 | StatusState_default.EffectState.DRAGON4 | StatusState_default.EffectState.DRAGON5 | StatusState_default.EffectState.WUGRIDER | StatusState_default.EffectState.MADOGEAR)) {
-		if (this._job in MountTable) costume = MountTable[this._job];
-	}
+	if (value & mountFlags(this._job) && this._job in MountTable) costume = MountTable[this._job];
 	if (value & StatusState_default.EffectState.WEDDING) costume = 22;
 	if (value & StatusState_default.EffectState.XMAS) costume = 26;
 	if (value & StatusState_default.EffectState.SUMMER) costume = 27;
@@ -427846,7 +429295,7 @@ function Init$1() {
 	this.recalculateBlendingColor = recalculateBlendingColor;
 	this.breakIceIfFrozen = breakIceIfFrozen;
 }
-var HEAD_ICON_OFFSET, _stateToVirtue;
+var E, DRAGONS, MOUNT_FLAGS, HEAD_ICON_OFFSET, _stateToVirtue;
 var init_EntityState = __esmMin((() => {
 	init_SoundManager();
 	init_StatusState();
@@ -427854,6 +429303,15 @@ var init_EntityState = __esmMin((() => {
 	init_AllMountTable();
 	init_SessionStorage();
 	init_Emotions();
+	init_JobConst();
+	E = StatusState_default.EffectState;
+	DRAGONS = E.DRAGON1 | E.DRAGON2 | E.DRAGON3 | E.DRAGON4 | E.DRAGON5;
+	MOUNT_FLAGS = {
+		[JobConst_default.DRAGON_KNIGHT]: E.DRAGON1,
+		[JobConst_default.IMPERIAL_GUARD]: E.RIDING,
+		[JobConst_default.WINDHAWK]: E.WUGRIDER,
+		[JobConst_default.MEISTER]: E.MADOGEAR
+	};
 	HEAD_ICON_OFFSET = [
 		0,
 		0,
@@ -428022,7 +429480,7 @@ var init_EntityAttachments = __esmMin((() => {
 		}
 		_renderFiltered(tick, renderBeforeEntity) {
 			if (!this.list.some((item) => this._isBefore(item) === renderBeforeEntity)) return;
-			SpriteRenderer.shadow = Ground_default.getShadowFactor(this.entity.position[0], this.entity.position[1]);
+			Ground_default.getLighting(this.entity.position[0], this.entity.position[1], SpriteRenderer.light);
 			_effectColor[0] = this.entity.effectColor[0];
 			_effectColor[1] = this.entity.effectColor[1];
 			_effectColor[2] = this.entity.effectColor[2];
@@ -429013,7 +430471,7 @@ var init_Entity$1 = __esmMin((() => {
 			this.hasCart = !!enabled;
 			if (typeof cartNum === "number") this.CartNum = cartNum;
 			if (this.hasCart) {
-				const cartJob = "CART_" + (DB.isSuperNovice(this._job) ? 0 : this.CartNum || 1);
+				const cartJob = "CART_" + (DB.isSuperNovice(this._job) ? 0 : this.CartNum || 1) + (DB.isBaby(this._job) ? "_BABY" : "");
 				if (!this.cart) {
 					const cart = new Entity();
 					cart.set({
@@ -452869,7 +454327,7 @@ var init_ItemObject = __esmMin((() => {
 			entity.display.update(entity.display.STYLE.ITEM);
 			entity.files.body.spr = path + ".spr";
 			entity.files.body.act = path + ".act";
-			entity.files.shadow.size = .25;
+			entity.files.shadow.size = .4;
 			if (showdropeffect) entity.dropEffect.load(EffectManager, dropeffectmode);
 			entity.animations.add(function(tick) {
 				const level = Altitude.getCellHeight(entity.position[0], entity.position[1]);

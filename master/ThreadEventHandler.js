@@ -18884,6 +18884,7 @@ var ACT = class {
 	*/
 	compile() {
 		return {
+			version: this.version,
 			actions: this.actions,
 			sounds: this.sounds
 		};
@@ -18992,6 +18993,49 @@ var STR = class {
 		fp.seek(16, SEEK_CUR);
 		this.layers = new Array(this.layernum);
 		for (i = 0; i < this.layernum; ++i) this.layers[i] = new STRLayer(fp, this.texturePath);
+	}
+};
+// src/Loaders/Imf.js
+/**
+* Loaders/Imf.js
+*
+* Loader for Gravity .imf files: for each layer (0: body, 1: head) of each action and frame of a
+* job, its priority and its anchor point (CImfRes::Load).
+*
+* The renderer asks which layer has a priority (CImfRes::GetLayer): the head and body swap places
+* in the frames where the body comes over the head (sitting, picking up, some attacks).
+*/
+var IMF = class {
+	/**
+	* @param {ArrayBuffer} data
+	*/
+	constructor(data) {
+		const fp = new BinaryReader(data);
+		this.version = fp.readFloat();
+		if (this.version < Math.fround(1.01)) throw new Error("IMF::load() - Version " + this.version + " is not supported");
+		this.checksum = fp.readLong();
+		const maxLayer = fp.readLong();
+		this.layers = new Array(maxLayer + 1);
+		this.points = new Array(maxLayer + 1);
+		for (let layer = 0; layer <= maxLayer; ++layer) {
+			const actionCount = fp.readLong();
+			const actions = new Array(actionCount);
+			const points = new Array(actionCount);
+			for (let action = 0; action < actionCount; ++action) {
+				const motionCount = fp.readLong();
+				const priority = new Int32Array(motionCount);
+				const point = new Int32Array(motionCount * 2);
+				for (let motion = 0; motion < motionCount; ++motion) {
+					priority[motion] = fp.readLong();
+					point[motion * 2] = fp.readLong();
+					point[motion * 2 + 1] = fp.readLong();
+				}
+				actions[action] = priority;
+				points[action] = point;
+			}
+			this.layers[layer] = actions;
+			this.points[layer] = points;
+		}
 	}
 };
 // src/Core/FileSystem.js
@@ -19733,6 +19777,9 @@ var FileManager = class FileManager {
 						break;
 					case "str":
 						result = new STR(buffer, args?.texturePath ?? "");
+						break;
+					case "imf":
+						result = new IMF(buffer);
 						break;
 					default: result = buffer;
 				}
