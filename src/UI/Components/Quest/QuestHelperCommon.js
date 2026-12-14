@@ -23,68 +23,8 @@ import Renderer from 'Renderer/Renderer.js';
 import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import 'UI/Elements/Elements.js';
-import ItemInfo from 'UI/Components/ItemInfo/ItemInfo.js';
-import Navigation from 'UI/Components/Navigation/Navigation.js';
-
-/**
- * Process text with color codes (^RRGGBB)
- * @param {string} text - The text to process
- * @returns {string} HTML with color spans
- */
-function processColorCodes(text) {
-	if (!text) {
-		return '';
-	}
-	text = String(text);
-	return text
-		.replace(/\^([0-9A-Fa-f]{6})/g, (match, color) => `<span style="color:#${color}">`)
-		.replace(/\^000000/g, '</span>');
-}
-
-/**
- * Process item tags in text (<ITEM>Name<INFO>ID</INFO></ITEM>)
- * @param {string} text - The text to process
- * @returns {string} HTML with processed item tags
- */
-function processItemTags(text) {
-	if (!text) {
-		return '';
-	}
-	text = String(text);
-	return text.replace(/<ITEM>([^<]+)<INFO>(\d+)<\/INFO><\/ITEM>/g, (match, itemName, itemId) => {
-		return `<span class="item-link" data-item-id="${itemId}">${itemName}</span>`;
-	});
-}
-
-/**
- * Process NAVI tags in text (<NAVI>Display Name<INFO>mapname,x,y,0,000,flag</INFO></NAVI>)
- * @param {string} text - The text to process
- * @returns {string} HTML with processed NAVI tags
- */
-function processNAVITags(text) {
-	if (!text) {
-		return '';
-	}
-	text = String(text);
-	return text.replace(/<NAVI>([^<]+)<INFO>([^<]+)<\/INFO><\/NAVI>/g, (match, displayName, naviInfo) => {
-		return `<span class="navi-link" data-navi-info="${naviInfo}" data-navi-name="${displayName}">${displayName}</span>`;
-	});
-}
-
-/**
- * Process all text formatting (color codes and item tags)
- * @param {string} text - The text to process
- * @returns {string} Fully processed HTML
- */
-function processText(text) {
-	if (!text) {
-		return '';
-	}
-	text = processItemTags(text);
-	text = processNAVITags(text);
-	text = processColorCodes(text);
-	return text;
-}
+import { LINK_CSS, markupToHtml } from 'UI/GUI/TextMarkup.js';
+import { onLinkClick } from 'UI/GUI/TextLinks.js';
 
 /**
  * Create a QuestHelper component from a version-specific configuration.
@@ -102,7 +42,7 @@ export function createQuestHelper(config) {
 	/**
 	 * Create Component
 	 */
-	const QuestHelper = new GUIComponent(name, cssText);
+	const QuestHelper = new GUIComponent(name, cssText + LINK_CSS);
 
 	QuestHelper.render = () => htmlText;
 
@@ -131,41 +71,8 @@ export function createQuestHelper(config) {
 			closeBtn.addEventListener('click', () => onClickClose());
 		}
 
-		// Add click handler for item links (delegated)
-		root.addEventListener('click', event => {
-			const itemLink = event.target.closest('.item-link');
-			if (itemLink) {
-				const itemId = parseInt(itemLink.dataset.itemId, 10);
-				if (!itemId) {
-					return;
-				}
-				if (ItemInfo.uid === itemId) {
-					ItemInfo.remove();
-					return;
-				}
-				ItemInfo.append();
-				ItemInfo.uid = itemId;
-				ItemInfo.setItem({ ITID: itemId, IsIdentified: true });
-				return;
-			}
-
-			const naviLink = event.target.closest('.navi-link');
-			if (naviLink) {
-				const naviInfo = naviLink.dataset.naviInfo;
-				const displayName = naviLink.dataset.naviName;
-				if (!naviInfo) {
-					return;
-				}
-				const navHostDisplay = Navigation._host ? getComputedStyle(Navigation._host).display : 'none';
-				if (Navigation.uid === naviInfo && navHostDisplay !== 'none') {
-					Navigation.hide();
-					return;
-				}
-				Navigation.show();
-				Navigation.uid = naviInfo;
-				Navigation.setNaviInfo(naviInfo, displayName);
-			}
-		});
+		// Links in the quest text (delegated)
+		root.addEventListener('click', onLinkClick);
 
 		this.draggable('.titlebar');
 
@@ -216,17 +123,17 @@ export function createQuestHelper(config) {
 				}
 				const titleEl = root.querySelector('.quest-info-title-panel-text');
 				if (titleEl) {
-					titleEl.innerHTML = processText(quest.title);
+					titleEl.innerHTML = markupToHtml(quest.title);
 				}
 
 				const descEl = root.querySelector('.quest-info-description-panel-text .quest-ui-text-span');
 				if (descEl) {
-					descEl.innerHTML = processText(quest.description);
+					descEl.innerHTML = markupToHtml(quest.description);
 				}
 
 				let list = '';
 				for (const huntID in quest.hunt_list) {
-					list += `<li>${processText(quest.hunt_list[huntID].mobName)} ( ${quest.hunt_list[huntID].huntCount} / ${quest.hunt_list[huntID].maxCount} )</li>`;
+					list += `<li>${markupToHtml(quest.hunt_list[huntID].mobName)} ( ${quest.hunt_list[huntID].huntCount} / ${quest.hunt_list[huntID].maxCount} )</li>`;
 				}
 				const monsterEl = root.querySelector('.quest-info-monster-panel-text .quest-ui-text-span');
 				if (monsterEl) {
@@ -250,7 +157,7 @@ export function createQuestHelper(config) {
 					const it = DB.getItemInfo(quest.reward_item_list[i].ItemID);
 					const item_li =
 						`<li class="quest-reward-item-li"><div class="quest-reward-item" data-index="${quest.reward_item_list[i].ItemID}">` +
-						`<div class="quest-icon"></div></div><div class="quest-reward-item-info"><span class="quest-reward-item-name">${processText(it.identifiedDisplayName)}</span><br><span>${quest.reward_item_list[i].ItemNum}</span></div></li>`;
+						`<div class="quest-icon"></div></div><div class="quest-reward-item-info"><span class="quest-reward-item-name">${markupToHtml(it.identifiedDisplayName)}</span><br><span>${quest.reward_item_list[i].ItemNum}</span></div></li>`;
 					const itemListEl = root.querySelector('.quest-info-reward-li-item-list');
 					if (itemListEl) {
 						itemListEl.insertAdjacentHTML('beforeend', item_li);
@@ -289,15 +196,15 @@ export function createQuestHelper(config) {
 				}
 				const titleEl = root.querySelector('.title');
 				if (titleEl) {
-					titleEl.innerHTML = processText(quest.title);
+					titleEl.innerHTML = markupToHtml(quest.title);
 				}
 				const summaryEl = root.querySelector('.summary');
 				if (summaryEl) {
-					summaryEl.innerHTML = processText(quest.summary);
+					summaryEl.innerHTML = markupToHtml(quest.summary);
 				}
 				const objectiveEl = root.querySelector('.objective');
 				if (objectiveEl) {
-					objectiveEl.innerHTML = processText(quest.description);
+					objectiveEl.innerHTML = markupToHtml(quest.description);
 				}
 
 				let list = '<select class="monster-select">';
@@ -314,7 +221,7 @@ export function createQuestHelper(config) {
 						}
 						first = false;
 					}
-					list += `<option current="${quest.hunt_list[huntID].huntCount}" max="${quest.hunt_list[huntID].maxCount}">${processText(quest.hunt_list[huntID].mobName)}</option>`;
+					list += `<option current="${quest.hunt_list[huntID].huntCount}" max="${quest.hunt_list[huntID].maxCount}">${markupToHtml(quest.hunt_list[huntID].mobName)}</option>`;
 				}
 				list += '</select>';
 				const monsterEl = root.querySelector('.monster');

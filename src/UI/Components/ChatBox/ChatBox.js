@@ -28,6 +28,7 @@ import Commands from 'Controls/ProcessCommand.js';
 import ChatBoxSettings from 'UI/Components/ChatBoxSettings/ChatBoxSettings.js';
 import Configs from 'Core/Configs.js';
 import EntityManager from 'Renderer/EntityManager.js';
+import { stripColorCodes } from 'UI/GUI/TextMarkup.js';
 
 /**
  * @var {number} max message in the chatbox
@@ -1300,8 +1301,7 @@ ChatBox.escapeHTML = function escapeHTML(text) {
  * @see docs/reference/chat/text-parsing.md
  */
 ChatBox.messageToHTML = function messageToHTML(text) {
-	return text
-		.replace(/\^[0-9A-Fa-f]{6}/g, '')
+	return stripColorCodes(text)
 		.split(ITEM_LINK)
 		.map((part, i) => {
 			if (!(i % 2)) {
@@ -1323,7 +1323,7 @@ ChatBox.messageToHTML = function messageToHTML(text) {
  */
 ChatBox.addText = function addText(text, colorType, filterType, color, override) {
 	// The client drops ^RRGGBB codes: a chat line has one colour.
-	text = text.replace(/\^[0-9A-Fa-f]{6}/g, '');
+	text = stripColorCodes(text);
 
 	// An item link turns the line into HTML: the text around it must stay text.
 	if (!override && ITEM_LINK.test(text)) {

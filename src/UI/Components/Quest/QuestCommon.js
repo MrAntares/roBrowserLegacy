@@ -782,6 +782,42 @@ export function createQuest(config) {
 	}
 
 	/**
+	 * Open the window on one quest, as a quest link does
+	 * (CRenewQuestMgr::ShowQuestInfo): show the window, go to the tab that
+	 * lists the quest and show it. A quest in no list gets the client's
+	 * "Not found Quest Info" box.
+	 *
+	 * @param {number} questID
+	 */
+	Quest.showQuestInfo = function showQuestInfo(questID) {
+		const quest = _questList[questID];
+		if (!quest) {
+			UIManager.showMessageBox(`Not found Quest Info = ${questID}`, 'ok');
+			return;
+		}
+
+		Quest.ui.show();
+		Quest.focus();
+
+		const root = Quest.getRoot();
+		let menuId = quest.active == 1 ? 'active' : 'inactive';
+		if (renewLayout && quest.end_time > 0 && quest.end_time > Date.now() / 1000) {
+			menuId = 'cooldown';
+		}
+		const menuItem = root && root.querySelector(`#${menuId}`);
+		if (menuItem) {
+			onClickMenu({ currentTarget: menuItem });
+		}
+
+		_index = questID;
+		questHelper.clearQuestDesc();
+		questHelper.setQuestInfo(quest);
+		questHelper.prepare();
+		questHelper.append();
+		questHelper.ui.show();
+	};
+
+	/**
 	 * Export
 	 */
 	return UIManager.addComponent(Quest);

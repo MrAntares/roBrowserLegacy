@@ -25,6 +25,7 @@ import GUIComponent from 'UI/GUIComponent.js';
 import 'UI/Elements/Elements.js';
 import htmlText from './PrivateAirship.html?raw';
 import cssText from './PrivateAirship.css?raw';
+import { stripColorCodes } from 'UI/GUI/TextMarkup.js';
 
 /**
  * Message ids, from the official msgstringtable.
@@ -144,7 +145,7 @@ function isPending() {
  * @return {string}
  */
 function message(id) {
-	return String(DB.getMessage(id, FALLBACK[id] || '')).replace(/\^[0-9a-fA-F]{6}/g, '');
+	return stripColorCodes(DB.getMessage(id, FALLBACK[id] || ''));
 }
 
 /**

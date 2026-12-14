@@ -25,6 +25,7 @@ import GUIComponent from 'UI/GUIComponent.js';
 import htmlText from './SkillDescription.html?raw';
 import cssText from './SkillDescription.css?raw';
 import 'UI/Elements/Elements.js';
+import { colorCodesToHtml } from 'UI/GUI/TextMarkup.js';
 
 /**
  * Whitelist of allowed HTML tags in skill descriptions
@@ -94,12 +95,9 @@ export function _formatROText(value, jobId = null) {
 
 	let txt = _resolveJobLines(tmp.innerHTML, jobId);
 
-	let result;
-	const colorReg = /\^([a-fA-F0-9]{6})/;
-	while ((result = colorReg.exec(txt))) {
-		txt = txt.replace(result[0], `<span style="color:#${result[1]}">`) + '</span>';
-	}
+	txt = colorCodesToHtml(txt);
 
+	let result;
 	const itemReg = /\^nItemID\^(\d+)/g;
 	while ((result = itemReg.exec(txt))) {
 		txt = txt.replace(result[0], DB.getItemInfo(result[1]).identifiedDisplayName);
