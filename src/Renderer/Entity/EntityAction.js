@@ -17,6 +17,7 @@
  * @property {boolean} next Next frame ready flag
  * @property {number} delay Animation frame delay
  * @property {boolean|Object} save Saved pending action option
+ * @property {boolean|Object} sequence Frame schedule {frames, interval ms, loop} (CRenderObject::SetFrameSequence)
  */
 
 /**
@@ -359,6 +360,7 @@ function setAction(option) {
 		this.isMotionFreezed = false;
 	}
 	anim.next = option.next || false;
+	anim.sequence = option.sequence || false;
 	anim.save = false;
 
 	// Reset sounds

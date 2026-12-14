@@ -12,6 +12,19 @@ export function isNPC(jobid) {
 	);
 }
 
+/**
+ * CSession::IsTreeGroupThree: the 4th classes by id range, riding and baby forms included
+ * (Dragon Knight 4252 .. 4299, Sky Emperor 4302 .. 4329, Alitea 4355 / 4360)
+ */
+export function isTreeGroupThree(jobid) {
+	return (
+		(jobid >= JobId.DRAGON_KNIGHT && jobid <= 4299) ||
+		(jobid >= JobId.SKY_EMPEROR && jobid <= 4329) ||
+		jobid === JobId.ALITEA ||
+		jobid === JobId.ALITEA_RIDING
+	);
+}
+
 export function isMercenary(jobid) {
 	return jobid >= 6017 && jobid <= 6046;
 }
@@ -161,6 +174,49 @@ export function isHomunculusS(jobid) {
 
 export function isBaby(jobid) {
 	return BabyTable.indexOf(jobid) > -1;
+}
+
+/**
+ * A job's sprite scale (CSession::GetSkillFactor): the client multiplies the actor's distance scale by it for
+ * its body, head and equipment layers (CCharacterRender::BuildDrawList), not for its shadow.
+ * The first-class babies and the baby Super Novices are 0.75, the baby Doram 0.8, the other baby jobs 0.82,
+ * everyone else 1.
+ *
+ * @param {number} jobid
+ * @returns {number}
+ */
+export function spriteScale(jobid) {
+	const between = (low, high) => jobid >= low && jobid <= high;
+	const baby =
+		between(4023, 4029) || // JT_NOVICE_B .. JT_THIEF_B
+		jobid === 4045 || // JT_SUPERNOVICE_B
+		jobid === 4191 || // JT_SUPERNOVICE2_B
+		between(4030, 4044) || // JT_KNIGHT_B .. JT_CHICKEN2_B
+		between(4096, 4112) || // JT_RUNE_KNIGHT_B .. JT_MADOGEAR_B
+		between(4158, 4182) || // JT_PORING_NOVICE_B .. JT_DOG_CHASER_B
+		between(4194, 4196) || // JT_SHEEP_PRIEST_B .. JT_PIG_BLACKSMITH_B
+		jobid === 4193 || // JT_PORING_SNOVICE2_B
+		between(4205, 4210) || // JT_PIG_MECHANIC_B .. JT_LION_CRUSADER_B
+		jobid === 4220 || // JT_DO_SUMMONER_B
+		between(4222, 4238) || // JT_NINJA_B .. JT_STAR2_B
+		jobid === 4241 || // JT_STAR_EMPEROR_B
+		jobid === 4242 || // JT_SOUL_REAPER_B
+		jobid === 4244 || // JT_STAR2_EMPEROR_B
+		jobid === 4247 || // JT_HAETAE_STAR_EMPEROR_B
+		jobid === 4248 || // JT_HAETAE_SOUL_REAPER_B
+		jobid === 4352 || // JT_DRUID_B
+		jobid === 4354; // JT_KARNOS_B
+
+	if (!baby) {
+		return 1.0;
+	}
+	if (isDoram(jobid)) {
+		return 0.8;
+	}
+	if (between(4023, 4029) || jobid === 4045 || jobid === 4191) {
+		return 0.75;
+	}
+	return 0.82;
 }
 
 export function isAssassin(jobid) {

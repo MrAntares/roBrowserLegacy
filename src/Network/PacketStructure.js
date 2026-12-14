@@ -6980,6 +6980,13 @@ PACKET.ZC.SPIRITS = function PACKET_ZC_SPIRITS(fp, end) {
 };
 PACKET.ZC.SPIRITS.size = 8;
 
+// 0xb73: a Soul Reaper's / Soul Ascetic's soul energy (CGameMode::ReceiveSoulEnergy's ActorValuePacket)
+PACKET.ZC.SOULENERGY = function PACKET_ZC_SOULENERGY(fp, end) {
+	this.AID = fp.readULong();
+	this.num = fp.readShort();
+};
+PACKET.ZC.SOULENERGY.size = 8;
+
 // 0x1d1
 PACKET.ZC.BLADESTOP = function PACKET_ZC_BLADESTOP(fp, end) {
 	this.srcAID = fp.readULong();
@@ -10928,7 +10935,7 @@ PACKET.ZC.NOTIFY_ACT3 = function PACKET_ZC_NOTIFY_ACT3(fp, end) {
 	this.attackMT = fp.readLong();
 	this.attackedMT = fp.readLong();
 	this.damage = fp.readLong();
-	fp.seek(1, SEEK_CUR);
+	this.isSPDamage = fp.readUChar(); // blue numbers (0xFF1E90FF, CGameActor AM_ATTACKED_*)
 	this.count = fp.readShort();
 	this.action = fp.readUChar();
 	this.leftDamage = fp.readLong();

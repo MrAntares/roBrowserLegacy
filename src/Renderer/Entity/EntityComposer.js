@@ -147,7 +147,31 @@ class EntityComposer {
 		return capture(entity, frame, palette, offset);
 	}
 
+	/**
+	 * Draw something after this entity's composite, as the client's sprite passes drawn over the sprite
+	 * (an additive outline): now when nothing is being composed
+	 *
+	 * @param {function} callback
+	 */
+	static defer(callback) {
+		if (!active) {
+			callback();
+			return;
+		}
+		(active.after || (active.after = [])).push(callback);
+	}
+
 	static end() {
+		const after = active && active.after;
+		EntityComposer.compose();
+		if (after) {
+			for (const callback of after) {
+				callback();
+			}
+		}
+	}
+
+	static compose() {
 		const work = active;
 		active = null;
 		if (!work || !work.layers.length) return;

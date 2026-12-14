@@ -90,7 +90,22 @@ const _scratchColor = new Float32Array(4);
  * @param {mat4} modelView
  * @param {mat4} projection
  */
+/** CPc::Render's footprints (RagEffect Footprints.js), set when the effect engine binds */
+let _footprints = null;
+
+/**
+ * @param {function(Entity)} hook
+ */
+export function setFootprintHook(hook) {
+	_footprints = hook;
+}
+
 function render(modelView, projection) {
+	// CPc::Render: UpdateFootprints before anything is drawn, the player hidden (Chase Walk) included
+	if (_footprints) {
+		_footprints(this);
+	}
+
 	// GR2 3D body: attach (or re-attach on a body change) an instance the renderer draws in
 	// the map pass. The billboard body + shadow are suppressed below while this.gr2 is set.
 	// `path` and `this.gr2` are both path strings; JS `!==` on strings is value equality
@@ -390,6 +405,10 @@ const renderEntity = (function renderEntityClosure() {
 		}
 
 		SpriteRenderer.position.set(self.position);
+		// CGameActor::positionDelta (an effect lifting the actor, CGravityControlEffect): cells, up
+		if (self._effectLift) {
+			SpriteRenderer.position[2] += self._effectLift;
+		}
 		// Render attachments that should appear behind the entity first
 		this.attachments.renderBefore(Date.now());
 		SpriteRenderer.zIndex = 1;
@@ -545,19 +564,19 @@ const renderEntity = (function renderEntityClosure() {
 				this.setAction(pending.next);
 			}
 		}
+		// drawn: the effects' render.flags go at the actor's next tick (CGameActor::Render's flagsResetPending,
+		// which CRagEffect::OnProcess acts on), so a flag shows only on the ticks an effect sets it
+		if (self._effectActor) {
+			self._effectActor.render.flagsResetPending = 1;
+		}
 	};
 })();
 
 /**
- * Glow copy and split images, as the official client draws them for the marks
- * of cast effects 934, 2373 and 502 (Renderer/Effects/CasterMarks.js).
- *
- *  - Glow copy (entity._castGlow): one more copy of each layer, in the
- *    sprite's own colour, added, 1.5 sin(c) + 5 pixels larger on every side,
- *    c counting the client's draws (60 a second) and wrapping after 180.
- *  - Split images (entity._splitImageAge, the effect's age in ticks): four
- *    white copies, shifted right, left, down and up by age x 5% of the body's
- *    height, alpha (30 - age) x 5 out of 255.
+ * Split images, as the official client draws them for the marks of cast effect
+ * 2373 (Renderer/Effects/CasterMarks.js): four white copies
+ * (entity._splitImageAge, the effect's age in ticks), shifted right, left, down
+ * and up by age x 5% of the body's height, alpha (30 - age) x 5 out of 255.
  *
  * @param {Entity} entity
  * @param {Array} layers
@@ -572,24 +591,6 @@ function renderCasterMarks(entity, layers, spr, pal, files, _position) {
 	const g = color[1];
 	const b = color[2];
 	const a = color[3];
-
-	if (entity._castGlow > 0) {
-		const pad = 1.5 * Math.sin((Math.floor(Date.now() / (1000 / 60)) % 181) * (Math.PI / 180)) + 5;
-		for (let i = 0; i < layers.length; ++i) {
-			const layer = layers[i];
-			const frame = layer.index >= 0 ? spr.frames[layer.index] : null;
-			if (!frame || !frame.width || !frame.height) {
-				continue;
-			}
-			const oldX = layer.scale[0];
-			const oldY = layer.scale[1];
-			layer.scale[0] = oldX * (1 + (2 * pad) / Math.abs(frame.width * oldX * files.size || 1));
-			layer.scale[1] = oldY * (1 + (2 * pad) / Math.abs(frame.height * oldY * files.size || 1));
-			entity.renderLayer(layer, spr, pal, files.size, _position, 'glow', true);
-			layer.scale[0] = oldX;
-			layer.scale[1] = oldY;
-		}
-	}
 
 	const age = entity._splitImageAge;
 	const alpha = age >= 0 ? Math.max(0, (30 - age) * 5) / 255 : 0;
@@ -615,6 +616,116 @@ function renderCasterMarks(entity, layers, spr, pal, files, _position) {
 		color[2] = b;
 		color[3] = a;
 	}
+}
+
+/**
+ * The glow copies of render flag 8, added (DrawQuad blend 5: source alpha, one) and larger by `spread` on every
+ * side, w a sine of the actor's wavePhase (one step a layer drawn, back to 0 after 180):
+ *  - a player (CPc::ApplyLayerEffects): two white copies, w = sin + 3 (g_masterReachDistance) at alpha 0x64 and
+ *    w = 2 sin + 5 (g_fireflyModeFive) at alpha 0x78, in the sprite's own colours;
+ *  - any other actor (CRenderObject::DrawPulseOutline): one copy in the sprite's colour, w = 1.5 sin + 5.
+ * The client's spread is 400 / camera distance x w screen pixels, and a sprite pixel is
+ * viewport.scaleX / (7 x distance) of them (ScaleDistance at the actor's depth; scaleX = rows / 2 / tan 7.5°):
+ * 2800 w / scaleX = 737 w / rows sprite pixels, rows the window's height.
+ *
+ * @param {Entity} entity
+ * @param {Array} layers copies of the frame's layers
+ * @param {object} spr
+ * @param {object} pal
+ * @param {object} files
+ * @param {number[]} _position
+ * @param {boolean} isPc
+ */
+function renderPulseGlow(entity, layers, spr, pal, files, _position, isPc) {
+	const canvas = SpriteRenderer.gl && SpriteRenderer.gl.canvas;
+	const rows = (canvas && (canvas.clientHeight || canvas.height)) || 768;
+	const pixels = (2 * Math.tan((7.5 * Math.PI) / 180) * 2800) / rows;
+	const color = entity.effectColor;
+	const saved = [color[0], color[1], color[2], color[3]];
+	const copy = (layer, frame, spread) => {
+		const oldX = layer.scale[0];
+		const oldY = layer.scale[1];
+		layer.scale[0] = oldX * (1 + (2 * spread) / Math.abs(frame.width * oldX * files.size || 1));
+		layer.scale[1] = oldY * (1 + (2 * spread) / Math.abs(frame.height * oldY * files.size || 1));
+		entity.renderLayer(layer, spr, pal, files.size, _position, 'glow', true);
+		layer.scale[0] = oldX;
+		layer.scale[1] = oldY;
+	};
+	for (let i = 0; i < layers.length; ++i) {
+		const layer = layers[i];
+		const frame = layer.index >= 0 ? spr.frames[layer.index] : null;
+		if (!frame || !frame.width || !frame.height) {
+			continue;
+		}
+		entity._wavePhase = (entity._wavePhase | 0) + 1 > 180 ? 0 : (entity._wavePhase | 0) + 1;
+		const wave = Math.sin((entity._wavePhase * Math.PI) / 180);
+		if (isPc) {
+			color[0] = 1;
+			color[1] = 1;
+			color[2] = 1;
+			color[3] = 0x64 / 255;
+			copy(layer, frame, (wave + 3) * pixels);
+			color[3] = 0x78 / 255;
+			copy(layer, frame, (2 * wave + 5) * pixels);
+		} else {
+			copy(layer, frame, (1.5 * wave + 5) * pixels);
+		}
+	}
+	color[0] = saved[0];
+	color[1] = saved[1];
+	color[2] = saved[2];
+	color[3] = saved[3];
+}
+
+/**
+ * EF_ASURABODY's outline (CPlayer's sprite drawing, render flag 0x800): each layer drawn twice more, 1% and 2%
+ * larger about the actor's point, in colour 0x3737FF with the effect's age in frames as alpha (up to 200),
+ * added to what is under it (DrawQuad blend 5: source alpha, one)
+ *
+ * @param {Entity} entity
+ * @param {Array} layers
+ * @param {object} spr
+ * @param {object} pal
+ * @param {object} files
+ * @param {number[]} _position
+ */
+function renderAsuraOutline(entity, layers, spr, pal, files, _position) {
+	const color = entity.effectColor;
+	const saved = [color[0], color[1], color[2], color[3]];
+	const age = Math.floor((Date.now() - entity._asuraStart) / (1000 / 60));
+	color[0] = 0x37 / 255;
+	color[1] = 0x37 / 255;
+	color[2] = 1;
+	color[3] = Math.min(Math.max(age, 0), 200) / 255;
+	const x = _position[0];
+	const y = _position[1];
+	for (let step = 1; step <= 2; ++step) {
+		const scale = 1 + step * 0.01;
+		_position[0] = x * scale;
+		_position[1] = y * scale;
+		for (let i = 0; i < layers.length; ++i) {
+			const layer = layers[i];
+			const sx = layer.scale[0];
+			const sy = layer.scale[1];
+			const px = layer.pos[0];
+			const py = layer.pos[1];
+			layer.scale[0] = sx * scale;
+			layer.scale[1] = sy * scale;
+			layer.pos[0] = px * scale;
+			layer.pos[1] = py * scale;
+			entity.renderLayer(layer, spr, pal, files.size, _position, 'outline', true);
+			layer.scale[0] = sx;
+			layer.scale[1] = sy;
+			layer.pos[0] = px;
+			layer.pos[1] = py;
+		}
+	}
+	_position[0] = x;
+	_position[1] = y;
+	color[0] = saved[0];
+	color[1] = saved[1];
+	color[2] = saved[2];
+	color[3] = saved[3];
 }
 
 /**
@@ -884,7 +995,6 @@ const renderElement = (function renderElementClosure() {
 
 		// Trail / Blur variations
 		const isBUNSIN = entity.getOpt3(StatusConst.Status.NJ_BUNSINJYUTSU);
-		const isHALLUCINATIONWALK = entity.getOpt3(StatusConst.Status.HALLUCINATIONWALK);
 		const isENERGYCOAT = entity.getOpt3(StatusConst.Status.ENERGYCOAT);
 		const isQUICKEN = entity.virtue & StatusConst.OPT3.QUICKEN;
 		const isOVERTHRUST = entity.getOpt3(StatusConst.Status.OVERTHRUST);
@@ -897,14 +1007,13 @@ const renderElement = (function renderElementClosure() {
 				enableTrail:
 					isENERGYCOAT ||
 					isBUNSIN ||
-					isHALLUCINATIONWALK ||
 					isQUICKEN ||
 					isOVERTHRUST ||
 					isEXPLOSIONSPIRITS ||
 					isBERSERK ||
 					!!entity._fastMoveTrail ||
 					!!entity._enableTrail,
-				blurType: isBUNSIN ? 5 : isHALLUCINATIONWALK ? 3 : entity._blurType || 1
+				blurType: isBUNSIN ? 5 : entity._blurType || 1
 			});
 		if (EntityComposer.active) {
 			EntityComposer.suspend(renderSecondary);
@@ -912,8 +1021,8 @@ const renderElement = (function renderElementClosure() {
 			renderSecondary();
 		}
 
-		// Glow copy and split images some cast effects put on the caster (CasterMarks.js)
-		if (type !== 'shadow' && type !== 'cartshadow' && (entity._castGlow > 0 || entity._splitImageAge >= 0)) {
+		// Split images some cast effects put on the caster (CasterMarks.js)
+		if (type !== 'shadow' && type !== 'cartshadow' && entity._splitImageAge >= 0) {
 			const renderMarks = () => renderCasterMarks(entity, layers, spr, pal, files, _position);
 			if (EntityComposer.active) {
 				EntityComposer.suspend(renderMarks);
@@ -922,9 +1031,67 @@ const renderElement = (function renderElementClosure() {
 			}
 		}
 
+		// render.flags an effect sets on the actor (or CasterMarks' marks): bit 1 draws the sprite adding light
+		// (DrawQuad blend 5), bit 8 adds the glow copies (renderPulseGlow). A player's are its body, head and
+		// headgear (layers 0-4, CPc::ApplyLayerEffects); any other actor's are all its layers (DrawSpriteEffects)
+		const isPc = entity.objecttype === entity.constructor.TYPE_PC;
+		const flagged = type !== 'shadow' && type !== 'cartshadow' && (!isPc || type === 'body' || type === 'head');
+		const actorFlags = flagged && entity._effectActor ? entity._effectActor.render.flags | 0 : 0;
+		const addedBody = flagged && ((actorFlags & 1) !== 0 || entity._additiveBody > 0);
+		const pulseGlow =
+			flagged && ((actorFlags & 8) !== 0 || entity._castGlow > 0) && (!isPc || (actorFlags & 0x30000) === 0);
+
 		// Render all frames
-		for (let i = 0, count = layers.length; i < count; ++i) {
-			entity.renderLayer(layers[i], spr, pal, files.size, _position, type, isBlendModeOne);
+		const renderLayers = () => {
+			for (let i = 0, count = layers.length; i < count; ++i) {
+				entity.renderLayer(layers[i], spr, pal, files.size, _position, type, isBlendModeOne || addedBody);
+			}
+		};
+		if (addedBody && EntityComposer.active) {
+			// the composite is drawn blending normally: an added layer is drawn on its own
+			EntityComposer.suspend(renderLayers);
+		} else {
+			renderLayers();
+		}
+
+		if (pulseGlow) {
+			const copies = layers.map(layer => ({
+				...layer,
+				scale: [layer.scale[0], layer.scale[1]],
+				pos: [layer.pos[0], layer.pos[1]]
+			}));
+			const at = [_position[0], _position[1]];
+			EntityComposer.defer(() =>
+				SpriteRenderer.runWithDepth(true, false, false, () => {
+					const zIndex = SpriteRenderer.zIndex;
+					SpriteRenderer.zIndex = zIndex + 100;
+					renderPulseGlow(entity, copies, spr, pal, files, at, isPc);
+					SpriteRenderer.zIndex = zIndex;
+				})
+			);
+		}
+
+		// EF_ASURABODY (soul link): the client's blue additive outline, after the layer
+		if (entity._asuraStart != null && type !== 'shadow' && type !== 'cartshadow') {
+			// drawn over the composed character, as the client's additive pass is; the layers are copied, as the
+			// frame's own may change before then
+			const copies = layers.map(layer => ({
+				...layer,
+				scale: [layer.scale[0], layer.scale[1]],
+				pos: [layer.pos[0], layer.pos[1]]
+			}));
+			const at = [_position[0], _position[1]];
+			// the client's additive queue tests depth but never writes it; the copies lie in the composite's plane,
+			// so they are moved clearly in front of it (the usual zIndex step is under the depth buffer's precision
+			// there and the head's copies failed the test)
+			EntityComposer.defer(() =>
+				SpriteRenderer.runWithDepth(true, false, false, () => {
+					const zIndex = SpriteRenderer.zIndex;
+					SpriteRenderer.zIndex = zIndex + 100;
+					renderAsuraOutline(entity, copies, spr, pal, files, at);
+					SpriteRenderer.zIndex = zIndex;
+				})
+			);
 		}
 
 		// Save reference
@@ -1002,8 +1169,22 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 	const animLastIndex = animSize - 1;
 	const isIdle = action === ACTION.IDLE || action === ACTION.SIT;
 	let delay = getAnimationDelay(type, entity, act, baseDelay);
+	// CRenderObject::SetAction: render.speed is the body action's CActRes::Speed (roBrowser keeps it × 25
+	// as `delay`), at least 1. ReceiveNotifySkill holds some hits by it (Ray of Genesis, Metallic Sound).
+	if (type === 'body' && act.delay > 0) {
+		entity._renderSpeed = Math.max(Math.fround(act.delay / 25), 1);
+	}
 	let headDir = 0;
 	let anim = 0;
+
+	// CRenderObject::SetFrameSequence / SetAnimationSequence: one frame per interval, the last held when the
+	// schedule ends (or looped); the client sets curMotion for every layer, the stand's frames included
+	if (animation.sequence) {
+		const sequence = animation.sequence;
+		const step = Math.floor(tick / sequence.interval);
+		const index = sequence.loop ? step % sequence.frames.length : Math.min(step, sequence.frames.length - 1);
+		return Math.min(sequence.frames[index], animLastIndex);
+	}
 
 	//overrides
 	if (animation.length) {

@@ -77,6 +77,21 @@ StatusIcons.onRemove = function onRemove() {
 };
 
 /**
+ * The statuses shown, as the client keeps them (g_activeSkillEffects): the
+ * converted status column (RagEffect EF_STATUS_STATE) reads them.
+ *
+ * @return {Array<{id: number, start: number, end: number, total: number}>} end Infinity when it has none
+ */
+StatusIcons.getActive = function getActive() {
+	return Object.keys(_status).map(index => ({
+		id: Number(index),
+		start: _status[index].start,
+		end: _status[index].end,
+		total: _status[index].total
+	}));
+};
+
+/**
  * Clean up component
  */
 StatusIcons.clean = function clean() {
@@ -98,8 +113,9 @@ StatusIcons.clean = function clean() {
  * @param {number} status id
  * @param {number} enable/disable
  * @param {number} life time
+ * @param {number} [total] whole duration (MSG_STATE_CHANGE TotalMS), for the client's cooldown clock
  */
-StatusIcons.update = function update(index, state, life) {
+StatusIcons.update = function update(index, state, life, total) {
 	// Not in DB, no icons...
 	if (!(index in StatusTable) || !StatusTable[index].icon) {
 		return;
@@ -120,6 +136,7 @@ StatusIcons.update = function update(index, state, life) {
 	// Save tick for progressbar
 	_status[index].start = Renderer.tick;
 	_status[index].end = Renderer.tick + life;
+	_status[index].total = total > 0 ? total : life;
 
 	// 9999 means Infinity in official client (lol)
 	if (life === 9999) {

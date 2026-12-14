@@ -34,6 +34,28 @@ function releaseGr2(entity) {
 	}
 }
 
+/** the effect engine's release (RagEffectRenderer releaseActor), set when it binds */
+let _releaseEffects = null;
+
+/**
+ * ~EffectActor at the true-removal sites: CGameActor::BeginVanish (AM_OUTOFSIGHT) only hides the actor;
+ * the client deletes it when the vanish ends (a corpse when its fade ends), and its destructor sends
+ * AM_MASTER_DEAD to the effects it launched, so the ones that loop until their master goes end then
+ * @param {Entity} entity
+ */
+function releaseEffects(entity) {
+	if (_releaseEffects && entity._effectActor) {
+		_releaseEffects(entity);
+	}
+}
+
+/**
+ * @param {function(Entity)} release
+ */
+function setEffectRelease(release) {
+	_releaseEffects = release;
+}
+
 // O(1) GID lookup map
 const _gidMap = new Map();
 
@@ -231,6 +253,7 @@ function free() {
 			continue;
 		}
 		releaseGr2(entity);
+		releaseEffects(entity);
 		EntityComposer.remove(entity);
 		entity.clean();
 		live.delete(entity);
@@ -277,6 +300,7 @@ function removeEntity(gid) {
 			entity.wug = null;
 		}
 		releaseGr2(entity);
+		releaseEffects(entity);
 		EntityComposer.remove(entity);
 		entity.clean();
 		_gidMap.delete(gid);
@@ -576,6 +600,7 @@ function renderList(modelView, projection, renderEffects, tick) {
 
 				_gidMap.delete(_list[i].GID);
 				releaseGr2(_list[i]);
+				releaseEffects(_list[i]);
 				// The batch is still recording here: the composite texture is
 				// released after the flush, not now.
 				EntityComposer.remove(_list[i]);
@@ -638,8 +663,9 @@ function intersect() {
 			}
 		}
 
-		// Non-pickable entities
+		// Non-pickable entities (and the afterimages client effects leave)
 		if (
+			entity.isAfterimage ||
 			entity.objecttype === Entity.TYPE_EFFECT ||
 			entity.objecttype === Entity.TYPE_FALCON ||
 			entity.objecttype === Entity.TYPE_WUG ||
@@ -835,7 +861,8 @@ const EntityManager = {
 	setSupportPicking: setSupportPicking,
 
 	pendingTransformations: pendingTransformations,
-	storePendingTransform: storePendingTransform
+	storePendingTransform: storePendingTransform,
+	setEffectRelease: setEffectRelease
 };
 
 /**

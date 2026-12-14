@@ -360,6 +360,12 @@ function walkTo(
 	subY = 8,
 	isMoveEntryUpdate = false
 ) {
+	// the client's actor stands when the walk ends (CPc::SetState(ST_STAND) → SetAction: attackMotion -1),
+	// which the next frame-sequence skill state keeps (SkillDamage.playerSkillMotion)
+	this.attackMotionState = -1;
+	this.attackMotionSpeed = undefined;
+	this.attackMotionUntil = undefined;
+
 	if (isFastMove) {
 		this.stopMove(to_x, to_y, fastSpeed || 15, false);
 		return;
@@ -409,6 +415,7 @@ function walkTo(
 				this.walk.path[3] - this.position[1]
 			);
 			this.direction = quantizeDir(initDir);
+			this._facingFromPacket = false;
 		}
 	} else if (!isLocalPlayer && !isMoveEntryUpdate) {
 		// CGameActor::SendMsg(AM_MOVE) / AM_INITMOVEENTRY: fall back to ST_STAND
@@ -841,6 +848,7 @@ function walkProcess() {
 		if (!this.isNeverAnimation) {
 			if (!this._preserveDirection && (pos[0] !== oldX || pos[1] !== oldY)) {
 				this.direction = quantizeDir(offsetToFloatDir(pos[0] - oldX, pos[1] - oldY));
+				this._facingFromPacket = false;
 			}
 			const stepDist = Math.hypot(pos[0] - oldX, pos[1] - oldY);
 			walk.dist += stepDist;
