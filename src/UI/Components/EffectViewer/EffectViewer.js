@@ -12,6 +12,7 @@ import Client from 'Core/Client.js';
 import Renderer from 'Renderer/Renderer.js';
 import SpriteRenderer from 'Renderer/SpriteRenderer.js';
 import EffectManager from 'Renderer/EffectManager.js';
+import RagEffectRenderer from 'Renderer/Effects/RagEffect/RagEffectRenderer.js';
 import EffectTable from 'DB/Effects/EffectTable.js';
 import EC from 'DB/Effects/EffectConst.js';
 import EntityManager from 'Renderer/EntityManager.js';
@@ -181,6 +182,7 @@ function render(tick, gl) {
 	const modelView = Camera.modelView;
 	EffectManager.render(gl, modelView, Camera.projection, _fog, tick, false);
 	EffectManager.render(gl, modelView, Camera.projection, _fog, tick, true);
+	RagEffectRenderer.flushLate(gl);
 }
 
 /**

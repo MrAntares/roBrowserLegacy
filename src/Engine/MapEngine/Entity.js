@@ -1636,6 +1636,7 @@ function onSkillAppear(pkt) {
  */
 function onSkillDisapear(pkt) {
 	EffectManager.spamSkillZoneEnd(pkt.AID);
+	EffectManager.releaseClientEffects(pkt.AID);
 	EffectManager.remove(null, pkt.AID);
 	const entity = EntityManager.get(pkt.AID);
 	if (entity) {

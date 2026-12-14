@@ -21,6 +21,8 @@ import UIPreferences from 'Preferences/UI.js';
 import AudioPreferences from 'Preferences/Audio.js';
 import MapPreferences from 'Preferences/Map.js';
 import CameraPreferences from 'Preferences/Camera.js';
+import { setServiceOption } from 'Renderer/Effects/RagEffect/ServiceOptions.js';
+import { TT } from 'Renderer/Effects/RagEffect/gen/TalkType.gen.js';
 import Renderer from 'Renderer/Renderer.js';
 import Configs from 'Core/Configs.js';
 import PerfProbe from 'Core/PerfProbe.js';
@@ -96,6 +98,8 @@ const CommandStore = {
 			this.addText(DB.getMessage(687 + MapPreferences.mineffect), this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
 			MapPreferences.mineffect = !MapPreferences.mineffect;
 			MapPreferences.save();
+			// the client's toggle (TT_MIN_EFFECT_ON_OFF): the option the effects read for their min_ copies
+			setServiceOption(TT.TT_MIN_EFFECT_ON_OFF, MapPreferences.mineffect);
 			return;
 		}
 	},
@@ -182,6 +186,18 @@ const CommandStore = {
 			this.addText(DB.getMessage(319 + CameraPreferences.smooth), this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
 			CameraPreferences.smooth = !CameraPreferences.smooth;
 			CameraPreferences.save();
+			return;
+		}
+	},
+
+	quake: {
+		description: 'Turns screen quakes on and off',
+		callback: function () {
+			// the client's toggle (TT_QUAKE_ON_OFF): MSI_QUAKE_EFFECT_ON / MSI_QUAKE_EFFECT_OFF
+			CameraPreferences.quake = CameraPreferences.quake === false;
+			this.addText(DB.getMessage(CameraPreferences.quake ? 2805 : 2806), this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+			CameraPreferences.save();
+			setServiceOption(TT.TT_QUAKE_ON_OFF, CameraPreferences.quake);
 			return;
 		}
 	},
@@ -1031,6 +1047,8 @@ if (Configs.get('development')) {
 				SakuraWeatherEffect.stop(ownerAID, Renderer.tick);
 				PokJukWeatherEffect.stop(ownerAID, Renderer.tick);
 				CloudWeatherEffect.stop(ownerAID, Renderer.tick);
+				// the clouds and stars the client draws with CRagEffect (EF_CLOUD..EF_CLOUD10)
+				EffectManager.remove(null, ownerAID, [229, 230, 233, 515, 516, 592, 697, 698, 945, 1045]);
 
 				this.addText('Weather stopping.', this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
 				return;

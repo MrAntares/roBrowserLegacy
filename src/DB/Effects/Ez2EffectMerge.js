@@ -101,10 +101,9 @@ function skillPlaysFile(skillEntry, EffectTable, file, keyOf = strFileKey) {
 		for (const name of names) {
 			// Rows are named by string or by numeric effect id; only STR rows play a file
 			const effects = typeof name === 'string' || typeof name === 'number' ? EffectTable[name] : null;
-			if (
-				Array.isArray(effects) &&
-				effects.some(effect => effect && effect.type === 'STR' && keyOf(effect.file) === wanted)
-			) {
+			// a row the client's own code replaced (EffectTable playClientEffect) still says what it plays
+			const rows = Array.isArray(effects) ? effects.flatMap(effect => [effect, ...(effect?.fallback || [])]) : [];
+			if (rows.some(effect => effect && effect.type === 'STR' && keyOf(effect.file) === wanted)) {
 				return true;
 			}
 		}

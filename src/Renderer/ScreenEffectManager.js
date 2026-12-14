@@ -37,6 +37,9 @@ function afterRender(gl, modelView, projection, fog, tick) {
 /**
  * ScreenEffectManager Namespace
  */
+/** CWeatherEffect::color (g_weatherEffect is a global: no map resets it) */
+const weatherColor = new Float32Array([1, 1, 1]);
+
 class ScreenEffectManager {
 	/**
 	 * @var {number} _nightInterval
@@ -245,49 +248,42 @@ class ScreenEffectManager {
 	}
 
 	/**
-	 * Set night mode by changing the diffuse color
-	 * This effect is the same as SC_SKE
-	 * @param {boolean} night - true for night mode, false for day mode
+	 * CWeatherEffect::StartDarken / StopDarken (soul link, the souls, SKE on the player). Each frame (60 a second)
+	 * of darkening takes red and green 0.005 lower, down to 0.5; the light colour the ground and models are lit
+	 * by is 1 - (1 - fog) * (1 - color) with fog 0 (CWeatherEffect::Process). Stopping only stops the
+	 * darkening: the client climbs back only below its target colour, which it leaves at 0, so the world stays
+	 * as dark as it got, on every map, until the game restarts (seen in the client).
+	 *
+	 * @param {boolean} night - darkening on or off
 	 */
 	static setNight(night) {
 		if (ScreenEffectManager._nightInterval) {
 			clearInterval(ScreenEffectManager._nightInterval);
 			ScreenEffectManager._nightInterval = null;
 		}
+		if (!night) {
+			return;
+		}
 		ScreenEffectManager._nightInterval = setInterval(function () {
-			const diffuse = MapRenderer.diffuse;
-			const light = MapRenderer.light;
+			const color = weatherColor;
 			const step = 0.005;
-
-			if (night) {
-				if (diffuse[0] > 0.5) {
-					diffuse[0] -= step;
-				}
-				if (diffuse[1] > 0.5) {
-					diffuse[1] -= step;
-				}
-			} else {
-				if (diffuse[0] < light.diffuse[0]) {
-					diffuse[0] += step;
-				}
-				if (diffuse[1] < light.diffuse[1]) {
-					diffuse[1] += step;
-				}
+			if (color[0] > 0.5) {
+				color[0] = Math.fround(color[0] - step);
 			}
-
-			light.env[0] = 1 - (1 - diffuse[0]) * (1 - light.ambient[0]);
-			light.env[1] = 1 - (1 - diffuse[1]) * (1 - light.ambient[1]);
-			light.env[2] = 1 - (1 - diffuse[2]) * (1 - light.ambient[2]);
-
-			const done = night
-				? diffuse[0] <= 0.5 && diffuse[1] <= 0.5
-				: diffuse[0] >= light.diffuse[0] && diffuse[1] >= light.diffuse[1];
-
-			if (done) {
-				clearInterval(ScreenEffectManager._nightInterval);
-				ScreenEffectManager._nightInterval = null;
+			if (color[1] > 0.5) {
+				color[1] = Math.fround(color[1] - step);
 			}
-		}, 8);
+			if (MapRenderer.light && MapRenderer.light.env) {
+				MapRenderer.light.env.set(color);
+			}
+		}, 1000 / 60);
+	}
+
+	/**
+	 * @return {Float32Array} CWeatherEffect::color: kept for the whole session, as the client keeps it
+	 */
+	static get weatherColor() {
+		return weatherColor;
 	}
 }
 

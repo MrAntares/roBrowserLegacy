@@ -250,6 +250,18 @@ export function createDBLoadPlan(DB, context) {
 										])
 											.then(([EffectTable, SkillEffect]) => {
 												mergeEz2Effects(EffectTable.default, SkillEffect.default, Ez2streffect);
+												// EffectLists::RegisterAllocators: CEZ2STREffectEx for each named effect (10000 + index)
+												return import('Renderer/Effects/RagEffect/CppRuntime.js').then(
+													({ g_ez2strEffectMgr }) => {
+														for (const id of g_ez2strEffectMgr.EffectIds()) {
+															if (!(id in EffectTable.default)) {
+																EffectTable.default[id] = [
+																	{ type: 'CEFFECT', attachedEntity: true }
+																];
+															}
+														}
+													}
+												);
 											})
 											.catch(error => console.error('[DB] Failed to merge effects:', error))
 											.finally(onSkillEnd);
