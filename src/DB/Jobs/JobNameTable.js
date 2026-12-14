@@ -109,7 +109,9 @@ JobNameTable[JobId.TROUBADOUR] = 'troubadour';
 JobNameTable[JobId.TROUVERE] = 'trouvere';
 
 JobNameTable[JobId.WINDHAWK2] = 'wolf_windhawk';
-JobNameTable[JobId.MEISTER2] = 'meister_madogear2';
+// CSession's bodyJobNames[329]: the Madogear itself. The client swaps in MEISTER_MADOGEAR2 (the Mado armour)
+// only when the player's madogearType is MADOGEAR_TYPE_ARMOR (BodyResources, CPlayer::LoadEquip)
+JobNameTable[JobId.MEISTER2] = 'meister_madogear1';
 JobNameTable[JobId.DRAGON_KNIGHT2] = 'dragon_knight_chicken';
 JobNameTable[JobId.IMPERIAL_GUARD2] = 'imperial_guard_chicken';
 

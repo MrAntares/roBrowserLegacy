@@ -54,7 +54,9 @@ export function setAction(actor, name, tNow) {
  */
 export function actorPose(actor, model, tNow, standbyIdx, frozenT) {
 	const anims = (model.parsed && model.parsed.animations) || [];
-	const elapsed = (tNow - actor.startT) / 1000;
+	// C3dGrannyGameActor::Render advances the motion by GrannyGetSecondsElapsed * 2 (RenderObject.cpp): clips play at
+	// twice their authored speed
+	const elapsed = ((tNow - actor.startT) / 1000) * 2;
 
 	if (actor.name === 'stand') {
 		if (standbyIdx < 0) {

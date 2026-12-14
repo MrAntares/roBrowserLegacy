@@ -604,7 +604,8 @@ class Entity {
 
 		if (this.hasCart) {
 			const realCartNum = DB.isSuperNovice(this._job) ? 0 : this.CartNum || 1;
-			const cartJob = 'CART_' + realCartNum;
+			// a baby's cart (AM_MAKE_CART's second column): ActorResourcePaths picks the baby sprite or action
+			const cartJob = 'CART_' + realCartNum + (DB.isBaby(this._job) ? '_BABY' : '');
 
 			if (!this.cart) {
 				const cart = new Entity();

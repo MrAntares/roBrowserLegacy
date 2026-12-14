@@ -752,9 +752,14 @@ function render(gl, modelView, projection, normalMat, fog, light, tick) {
 			// placement error is proportional to the terrain height (flat OK, hills sink/vanish).
 			if (!inst.worldBuilt) {
 				const p = inst.pos;
-				inst.world = buildWorld(inst.dir * DIR_STEP_DEG, [p[0], -p[2], p[1]], type.ipRow, {
-					heightOffset: type.groundOffset
-				});
+				inst.world = buildWorld(
+					inst.yaw != null ? inst.yaw : inst.dir * DIR_STEP_DEG,
+					[p[0], -p[2], p[1]],
+					type.ipRow,
+					{
+						heightOffset: type.groundOffset
+					}
+				);
 				inst.worldBuilt = true;
 			}
 
@@ -968,6 +973,36 @@ function pumpBanks(type, priorityName) {
 	);
 }
 
+/**
+ * C3dGrannyGameActor::OnProcess (RenderObject.cpp): the model is not snapped to its facing. It starts on it, then
+ * turns 6 degrees a game tick (16 ms) the short way while current - target, wrapped to 0..360, is over 12: it
+ * stops up to 12 degrees short of the facing coming from above, and up to 6 past it coming from below.
+ *
+ * @param {object} inst
+ * @param {number} target facing, degrees
+ * @param {number} tick ms
+ */
+export function turnTowardFacing(inst, target, tick) {
+	if (inst.yaw == null) {
+		inst.yaw = target;
+		inst.turnTick = tick;
+		return;
+	}
+	const steps = Math.floor((tick - inst.turnTick) / 16);
+	if (steps <= 0) {
+		return;
+	}
+	inst.turnTick += steps * 16;
+	for (let i = 0; i < Math.min(steps, 60); i++) {
+		const delta = ((Math.trunc(inst.yaw - target) % 360) + 360) % 360;
+		if (delta <= 12) {
+			break;
+		}
+		inst.yaw = (((inst.yaw + (delta < 180 ? -6 : 6)) % 360) + 360) % 360;
+		inst.worldBuilt = false;
+	}
+}
+
 // syncFromEntity(inst, type, tick): pull the live entity's pos/dir/action onto the instance
 // each frame. NPC instances (standbyIdx < 0) are never action-driven (static bind pose); MOB
 // instances map their action enum to a GR2 action and priority-load that bank.
@@ -985,6 +1020,7 @@ function syncFromEntity(inst, type, tick) {
 		inst.dir = dir;
 		inst.worldBuilt = false;
 	}
+	turnTowardFacing(inst, dir * DIR_STEP_DEG, tick);
 
 	if (inst.standbyIdx < 0) {
 		return;

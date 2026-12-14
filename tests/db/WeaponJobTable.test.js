@@ -35,3 +35,11 @@ describe('WeaponJobTable job coverage', () => {
 		}
 	});
 });
+
+describe('mounted job bodies', () => {
+	// CSession's bodyJobNames[329]: a Meister on the Madogear draws the Madogear (MEISTER_MADOGEAR1);
+	// MEISTER_MADOGEAR2 is the Mado armour, only for madogearType MADOGEAR_TYPE_ARMOR
+	it('draws a mounted Meister as the Madogear', () => {
+		expect(JobNameTable[JobId.MEISTER2]).toBe('meister_madogear1');
+	});
+});

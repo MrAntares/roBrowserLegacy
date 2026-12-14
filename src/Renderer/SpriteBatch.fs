@@ -20,6 +20,10 @@ uniform sampler2DArray uRGBAAtlas;
 uniform sampler2D uPaletteAtlas;
 uniform vec2 uIndexAtlasSize;
 
+// The client's depth-sorted alpha queue (CRendererDX9::DrawDepthSortedAlphaQueue) is drawn twice, against an
+// alpha reference of 159: 1 keeps the fragments at or over it, 2 those under it, 0 every fragment
+uniform int uAlphaPass;
+
 uniform bool  uFogUse;
 uniform float uFogNear;
 uniform float uFogFar;
@@ -108,10 +112,18 @@ void main(void) {
     textureSample.rgb   *= vShadow;
     fragColor   = textureSample * vColor;
 
+    // D3D's alpha test, on the 8-bit alpha
+    if (uAlphaPass != 0) {
+        bool high = floor(fragColor.a * 255.0 + 0.5) >= 159.0;
+        if (high != (uAlphaPass == 1)) {
+            discard;
+        }
+    }
+
     // Fog feature
     if (uFogUse) {
         float depth     = gl_FragCoord.z / gl_FragCoord.w;
-        float fogFactor = smoothstep( uFogNear, uFogFar, depth );
+        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);
         fragColor    = mix( fragColor, vec4( uFogColor, fragColor.w ), fogFactor );
     }
 }
