@@ -99,7 +99,7 @@ describe('Soul Strike effect', () => {
 			Init: { hitCount: 3 }
 		});
 		expect(spammed).toHaveLength(36);
-		expect(spammed[0].Inst.startTick).toBeCloseTo(1000 + 6 * (1000 / 60));
-		expect(spammed[35].Inst.startTick).toBeCloseTo(1000 + 28 * (1000 / 60));
+		expect(spammed[0].Inst.startTick).toBeCloseTo(1000 + 6 * 16);
+		expect(spammed[35].Inst.startTick).toBeCloseTo(1000 + 28 * 16);
 	});
 });

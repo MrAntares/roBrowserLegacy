@@ -24,6 +24,7 @@ import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import WorldMap from 'UI/Components/WorldMap/WorldMap.js';
 import MiniMap from 'UI/Components/MiniMap/MiniMap.js';
 import PartyFriends from 'UI/Components/PartyFriends/PartyFriends.js';
+import { addPartyMemberEffect, removePartyMemberEffects } from 'Engine/MapEngine/PartyMemberEffect.js';
 
 /**
  * @var {string} temporary variable to store party name
@@ -272,6 +273,8 @@ function onPartyIsAlive(pkt) {
  */
 function onPartyList(pkt) {
 	let entity;
+	// CSession's AddPartyMember: the members new to the list get the PK map's party ring
+	const added = pkt.groupInfo.map(member => member.AID).filter(aid => !PartyFriends.isPartyAccount(aid, false));
 
 	Session.hasParty = true;
 	const count = pkt.groupInfo.length;
@@ -295,6 +298,7 @@ function onPartyList(pkt) {
 
 	PartyFriends.setParty(pkt.groupName, pkt.groupInfo);
 	WorldMap.updatePartyMembers(pkt);
+	added.forEach(addPartyMemberEffect);
 }
 
 /**
@@ -321,8 +325,12 @@ function onPartyMemberJoin(pkt) {
 	if (pkt.AID === Session.AID) {
 		Session.hasParty = true;
 	}
+	const isNew = !PartyFriends.isPartyAccount(pkt.AID, false);
 	PartyFriends.setOptions(pkt.expOption, pkt.ItemPickupRule, pkt.ItemDivisionRule);
 	PartyFriends.addPartyMember(pkt);
+	if (isNew) {
+		addPartyMemberEffect(pkt.AID);
+	}
 }
 
 /**
@@ -345,6 +353,13 @@ function onPartyMemberLeave(pkt) {
 			// Cannot withdraw/break the party in this map
 			ChatBox.addText(DB.getMessage(1873), ChatBox.TYPE.ERROR, ChatBox.FILTER.PARTY_SETUP);
 			return;
+	}
+
+	// AM_DELETE_EFFECT EF_PARTY: the member's ring, or every member's when the player leaves (ClearPartyMembers)
+	if (Session.AID === pkt.AID) {
+		removePartyMemberEffects(PartyFriends.getPartyAccounts());
+	} else {
+		removePartyMemberEffects([pkt.AID]);
 	}
 
 	if (Session.AID === pkt.AID) {

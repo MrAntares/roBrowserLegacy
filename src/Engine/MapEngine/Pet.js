@@ -306,7 +306,8 @@ function onPetAction(pkt) {
 				frame: Emotions.indexes[emotionId],
 				file: 'emotion',
 				play: true,
-				head: true,
+				// CMsgEffect::OnProcess (MET_EMOTION): 20 client units over the owner
+				worldOffset: [0, 0, 4],
 				repeat: false,
 				depth: 5.0
 			});

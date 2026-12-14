@@ -169,8 +169,21 @@ class AttachmentManager {
 	/**
 	 * Render attachments filtered by renderBefore flag
 	 */
+	/**
+	 * Whether an attachment draws behind its entity. `behindFacingAway` follows CMsgEffect::OnProcess
+	 * (MET_CURSE_EFFECT): depth layer -3 (behind) while the owner's sprite faces left, up-left, up or
+	 * up-right, +3 (in front) otherwise.
+	 */
+	_isBefore(item) {
+		if (item.behindFacingAway) {
+			const dir = (Camera.direction + this.entity.direction + 8) % 8;
+			return dir >= 2 && dir <= 5;
+		}
+		return !!item.renderBefore;
+	}
+
 	_renderFiltered(tick, renderBeforeEntity) {
-		if (!this.list.some(item => item.renderBefore === renderBeforeEntity)) {
+		if (!this.list.some(item => this._isBefore(item) === renderBeforeEntity)) {
 			return;
 		}
 
@@ -190,12 +203,13 @@ class AttachmentManager {
 		let count = this.list.length;
 
 		for (let i = 0; i < count; ++i) {
-			if (!!this.list[i].renderBefore !== renderBeforeEntity) {
+			const before = this._isBefore(this.list[i]);
+			if (before !== renderBeforeEntity) {
 				continue;
 			}
 
 			// Effects ignore ground shadow
-			if (this.list[i].ignoreShadow || this.list[i].renderBefore) {
+			if (this.list[i].ignoreShadow || before) {
 				SpriteRenderer.shadow = 1.0;
 			}
 
@@ -339,7 +353,15 @@ class AttachmentManager {
 
 		// Render layers with depth ordering (renderBefore behind, normal in front)
 		const self = this;
-		const zIdx = attachment.renderBefore ? 1 : 500;
+		const zIdx = this._isBefore(attachment) ? 1 : 500;
+
+		// A world offset from the owner in cells, as CMsgEffect::OnProcess moves render.position
+		const worldOffset = attachment.worldOffset;
+		if (worldOffset) {
+			SpriteRenderer.position[0] += worldOffset[0];
+			SpriteRenderer.position[1] += worldOffset[1];
+			SpriteRenderer.position[2] += worldOffset[2] || 0;
+		}
 
 		SpriteRenderer.runWithDepth(true, false, false, function () {
 			SpriteRenderer.zIndex = zIdx;
@@ -347,6 +369,12 @@ class AttachmentManager {
 				self.entity.renderLayer(layers[i], spr, spr, 1.0, _position, false);
 			}
 		});
+
+		if (worldOffset) {
+			SpriteRenderer.position[0] -= worldOffset[0];
+			SpriteRenderer.position[1] -= worldOffset[1];
+			SpriteRenderer.position[2] -= worldOffset[2] || 0;
+		}
 
 		return clean;
 	}

@@ -306,6 +306,8 @@ class Entity {
 
 				case 'PosDir':
 					this.direction = [4, 3, 2, 1, 0, 7, 6, 5][(unit.PosDir[2] + 8) % 8];
+					// the client's render.angle, 45 * (dir + 4), not wrapped (Damage.numberDrift)
+					this._facingFromPacket = true;
 					this.position[0] = unit.PosDir[0];
 					this.position[1] = unit.PosDir[1];
 					this.position[2] =
@@ -559,6 +561,7 @@ class Entity {
 					if (typeof this.unregisterPos === 'function') {
 						this.unregisterPos();
 					}
+					this.breakIceIfFrozen();
 					this.setAction({
 						action: this.ACTION.DIE,
 						repeat: is_pc,
@@ -688,6 +691,8 @@ class Entity {
 		if (dir < 0) {
 			return false;
 		}
+		// CRenderObject::Face: the angle wrapped to [0, 360) (Damage.numberDrift)
+		this._facingFromPacket = false;
 		this.direction = dir;
 		this.headDir = 0;
 		return true;
@@ -711,6 +716,8 @@ class Entity {
 		if (dir < 0) {
 			return false;
 		}
+		// CRenderObject::Face: the angle wrapped to [0, 360) (Damage.numberDrift)
+		this._facingFromPacket = false;
 
 		const prevDirection = ((this.direction % 8) + 8) % 8;
 		const diff = (dir - prevDirection + 8) % 8;

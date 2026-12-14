@@ -197,8 +197,11 @@ export function loadTexture(gl, url, onload, onerror, options) {
  * @param {function} onload called with the WebGLTexture, the image's width and height
  * @param {function} [onerror]
  * @param {object} [options]
+ * @param {boolean} [pad] keep the image at its size in the top-left corner of the power-of-two texture, the
+ *   rest transparent black, as the client's textures are (CTextureDX9::Upload into AdjustTextureDimensions'
+ *   size), instead of stretching it over the whole texture
  */
-function uploadTexture(gl, url, alpha, onload, onerror, options) {
+function uploadTexture(gl, url, alpha, onload, onerror, options, pad = false) {
 	function onTextureLoaded(success) {
 		if (!success) {
 			if (typeof onerror === 'function') {
@@ -224,12 +227,22 @@ function uploadTexture(gl, url, alpha, onload, onerror, options) {
 			const potHeight = toPowerOfTwo(this.height);
 			let source = this;
 
-			if (!options || !options.preserveZeroAlphaRgb || potWidth !== this.width || potHeight !== this.height) {
+			if (
+				pad ||
+				!options ||
+				!options.preserveZeroAlphaRgb ||
+				potWidth !== this.width ||
+				potHeight !== this.height
+			) {
 				const canvas = document.createElement('canvas');
 				canvas.width = potWidth;
 				canvas.height = potHeight;
 				const ctx = canvas.getContext('2d');
-				ctx.drawImage(this, 0, 0, canvas.width, canvas.height);
+				if (pad) {
+					ctx.drawImage(this, 0, 0);
+				} else {
+					ctx.drawImage(this, 0, 0, canvas.width, canvas.height);
+				}
 				source = canvas;
 			}
 
@@ -275,6 +288,19 @@ export function texture(gl, url, callback) {
 	const args = Array.prototype.slice.call(arguments, 3);
 	// the image's own size follows the caller's arguments
 	uploadTexture(gl, url, null, (_texture, width, height) => callback(_texture, ...args, width, height));
+}
+
+/**
+ * Load an image and push it to GPU as the client does: in the top-left corner of a power-of-two
+ * texture, the rest transparent black, texture coordinates spanning the whole texture
+ *
+ * @param {object} gl context
+ * @param {string|ArrayBuffer} url
+ * @param {function} callback (WebGLTexture, image width, image height) once the image is on gpu
+ * @param {function} [onerror]
+ */
+export function paddedTexture(gl, url, callback, onerror) {
+	uploadTexture(gl, url, null, callback, onerror, null, true);
 }
 
 /**
@@ -338,6 +364,7 @@ export default {
 	toPowerOfTwo: toPowerOfTwo,
 	loadTexture: loadTexture,
 	texture: texture,
+	paddedTexture: paddedTexture,
 	worldTexture: worldTexture,
 	isWebGL2: isWebGL2
 };

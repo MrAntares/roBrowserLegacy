@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 import { getMotionEffect, motionEffectForPacket } from 'DB/Skills/SkillMotionEffect.js';
 
-// The caster's motion effect, as the official client (kRO 2025-07-16) plays it: one effect on the
+// The caster's motion effect, as the official client plays it (GetSkillActionInfo2): one effect on the
 // caster as each skill damage packet arrives, 16 (EF_BASH) unless its table says otherwise; not for
 // splash packets that hit, the bolts, or level -2.
 
@@ -46,9 +46,15 @@ describe('caster motion effect table', () => {
 		expect(getMotionEffect(5401)).toBe(null); // 4th jobs
 	});
 
-	it('leaves out skills whose value comes from data it does not read', () => {
-		expect(getMotionEffect(3004)).toBe(null); // KO_JYUMONJIKIRI (skilleffectinfo)
-		expect(getMotionEffect(1172)).toBe(null); // registered skill object
+	it('takes a skilleffectinfo beginEffectID first, then the switch, then the 4th-job ranges (GetSkillActionInfo2)', () => {
+		expect(getMotionEffect(3011)).toBe(57); // KO_MEIKYOUSISUI: EF_BEGINSPELL5 from skilleffectinfo
+		expect(getMotionEffect(3035)).toBe(12); // ECLAGE_RECALL: EF_BEGINSPELL from skilleffectinfo
+		expect(getMotionEffect(3004)).toBe(16); // KO_JYUMONJIKIRI: a row with no beginEffectID
+		expect(getMotionEffect(6503)).toBe(16); // IG_RADIANT_SPEAR: EF_BASH, its CSkillAction class or not
+		expect(getMotionEffect(5266)).toBe(16); // IG_OVERSLASH
+		expect(getMotionEffect(6525)).toBe(null); // 6525-6606: none
+		expect(getMotionEffect(6606)).toBe(null);
+		expect(getMotionEffect(6607)).toBe(16);
 	});
 });
 
@@ -98,8 +104,10 @@ describe('EffectManager.spamSkillMotion', () => {
 	});
 
 	it('is called for every skill damage packet', () => {
-		expect(read('Engine/MapEngine/Entity.js')).toMatch(
-			/EffectManager\.spamSkillMotion\(pkt\.SKID, pkt\.AID, pkt\.targetID, Renderer\.tick, pkt\.action, pkt\.level, !!dstEntity\);/
+		// the call's arguments in order, however the formatter breaks the line
+		const call = read('Engine/MapEngine/Entity.js').replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')');
+		expect(call).toContain(
+			'EffectManager.spamSkillMotion(pkt.SKID, pkt.AID, pkt.targetID, Renderer.tick, pkt.action, pkt.level, !!dstEntity);'
 		);
 	});
 });

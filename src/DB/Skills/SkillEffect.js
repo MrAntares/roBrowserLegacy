@@ -294,6 +294,7 @@ SkillEffect[SK.AL_HOLYLIGHT] = { effectId: 152 }; //Holy Light
 SkillEffect[SK.MG_ENERGYCOAT] = { successEffectIdOnCaster: 169 }; //Energy Coat
 // NPC Skills
 SkillEffect[SK.NPC_PIERCINGATT] = { effectIdOnCaster: 148 }; //Piercing Attack
+SkillEffect[SK.MB_M_TELEPORT] = { effectIdOnCaster: 'msg_smoke', effectId: ['msg_smoke', 344] }; //Monster teleport: smoke on both, EF_ENTRY2 on the target (AM_MAKE_SMOKE_FFECT, GameModePackets.cpp)
 SkillEffect[SK.NPC_MENTALBREAKER] = { effectId: 181 }; //Spirit Destruction
 SkillEffect[SK.NPC_RANGEATTACK] = {}; //Stand off attack
 SkillEffect[SK.NPC_ATTRICHANGE] = {}; //Attribute Change
@@ -516,9 +517,8 @@ SkillEffect[SK.SN_SIGHT] = { effectId: 386 }; //Falcon Eyes
 SkillEffect[SK.SN_FALCONASSAULT] = { hideCastAura: true, effectId: 387 }; //Falcon Assault
 SkillEffect[SK.SN_SHARPSHOOTING] = {
 	hitEffectId: 388,
-	beforeHitEffectId: 'ef_arrow_projectile',
-	beginCastEffectId: '496_beforecast'
-}; //Focused Arrow Strike
+	beforeHitEffectId: 'ef_arrow_projectile'
+}; //Focused Arrow Strike: its cast is EF_BEGINSPELL6 alone (CastAuraTable)
 SkillEffect[SK.SN_WINDWALK] = { effectId: 389 }; //Wind Walker
 // Whitesmith
 SkillEffect[SK.WS_MELTDOWN] = { effectId: 390 }; //Shattering Strike
@@ -527,7 +527,7 @@ SkillEffect[SK.WS_CREATENUGGET] = {}; //Create Nuggets
 SkillEffect[SK.WS_CARTBOOST] = { effectId: 391 }; //Cart Boost
 SkillEffect[SK.WS_SYSTEMCREATE] = {}; //Auto Attack System
 // Stalker
-SkillEffect[SK.ST_CHASEWALK] = { beginCastEffectId: 501 }; //Stealth
+SkillEffect[SK.ST_CHASEWALK] = { beginCastEffectId: 501, effectId: 'msg_smoke' }; //Stealth (the smoke puff: AM_MAKE_SMOKE_FFECT, GameModePackets.cpp)
 SkillEffect[SK.ST_REJECTSWORD] = { effectId: 392 }; //Counter Instinct
 // Creator
 SkillEffect[SK.CR_ALCHEMY] = {}; //Alchemy
@@ -555,7 +555,7 @@ SkillEffect[SK.PF_MEMORIZE] = { effectId: 505 }; //Foresight
 SkillEffect[SK.PF_FOGWALL] = { groundEffectId: '405_ground' }; //Blinding Mist
 SkillEffect[SK.PF_SPIDERWEB] = { groundEffectId: 404 }; //Fiber Lock
 // Assassin Cross
-SkillEffect[SK.ASC_METEORASSAULT] = { hideCastAura: true, effectIdOnCaster: 409 }; //Meteor Assault
+SkillEffect[SK.ASC_METEORASSAULT] = { effectIdOnCaster: 409 }; //Meteor Assault: its cast aura is EF_BEGINSPELL7 (CastAuraTable)
 SkillEffect[SK.ASC_CDP] = {}; //Create Deadly Poison
 // Marriage Skills for Baby
 SkillEffect[SK.WE_BABY] = { effectId: 408 }; //Baby
@@ -620,7 +620,7 @@ SkillEffect[SK.SL_SKA] = { effectId: [254, 261, 'quake'] }; //Eska
 // Other 2nd Skills
 SkillEffect[SK.SM_SELFPROVOKE] = {}; //Provoke Self
 SkillEffect[SK.NPC_EMOTION_ON] = {}; //Emotion ON
-SkillEffect[SK.ST_PRESERVE] = { beginCastEffectId: '496_beforecast', effectId: 496 }; //Preserve
+SkillEffect[SK.ST_PRESERVE] = { effectId: 496 }; //Preserve: its cast is EF_BEGINSPELL7 alone (CastAuraTable)
 SkillEffect[SK.ST_FULLSTRIP] = { successEffectId: 495 }; //Divest All
 SkillEffect[SK.WS_WEAPONREFINE] = {}; //Upgrade Weapon
 SkillEffect[SK.CR_SLIMPITCHER] = {}; //Aid Condensed Potion

@@ -134,6 +134,31 @@ export function castSize(skillId) {
 }
 
 /**
+ * CGroundScope::Render's texture by skill (data/texture/effect/...) and its alpha's scale: Poison Smoke,
+ * Comet and Competentia draw their own rune, the rest magic_target.tga. Competentia's alpha is 0.6 of
+ * the others'.
+ *
+ * @param {number} skillId
+ * @param {boolean} minimised TT_MIN_EFFECT_ON_OFF
+ * @return {{file: string, alphaScale: number}}
+ */
+export function scopeTexture(skillId, minimised) {
+	if (skillId === SkillId.GC_POISONSMOKE) {
+		return {
+			file: (minimised ? 'mineffect/' : '') + 'new_poisonsmoke/new_poisonsmoke_cast/poi_magic_circle_1.tga',
+			alphaScale: 1
+		};
+	}
+	if (skillId === SkillId.WL_COMET) {
+		return { file: 'new_comet/new_comet_cast_magicrune/new_comet_cast_magicrune.tga', alphaScale: 1 };
+	}
+	if (skillId === SkillId.CD_COMPETENTIA) {
+		return { file: 'competentia/competentia_cast_bottom/com_rune_01.tga', alphaScale: 0.6 };
+	}
+	return { file: 'magic_target.tga', alphaScale: 1 };
+}
+
+/**
  * Texture angle on tick `t` (0 on the first) of a square `size` cells across.
  *
  * @param {number} t

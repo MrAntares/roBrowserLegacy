@@ -88,12 +88,16 @@ export function loadStateIconInfo(basePath, callback, onEnd, getUserCharpage) {
 				return 1;
 			};
 
-			ctx.SetStatusIcon = (id, iconName) => {
+			ctx.SetStatusIcon = (id, iconName, priority) => {
 				const icon = userStringDecoder.decode(iconName);
 				if (!StatusInfo[id]) {
 					StatusInfo[id] = { descript: [] };
 				}
 				StatusInfo[id].icon = icon;
+				// StateIconImgList's row: the client's status column (GetEFSTImgFileName) orders icons by it
+				if (typeof priority === 'number') {
+					StatusInfo[id].iconPriority = priority;
+				}
 				return 1;
 			};
 
@@ -169,7 +173,7 @@ export function loadStateIconInfo(basePath, callback, onEnd, getUserCharpage) {
 							for priorityId, list in pairs(StateIconImgList) do 
 								if type(list) == "table" then
 									for id, iconName in pairs(list) do
-										SetStatusIcon(id, iconName)
+										SetStatusIcon(id, iconName, priorityId)
 									end
 								end
 							end

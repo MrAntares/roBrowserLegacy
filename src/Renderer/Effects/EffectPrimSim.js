@@ -4,7 +4,7 @@
  * Motion and geometry of the official client's effect primitives, without
  * any WebGL, so it can be tested on its own.
  *
- * The official client moves effects on a fixed clock of 60 ticks a second,
+ * The official client moves effects on a fixed clock of a tick every 16 ms (62.5 a second),
  * in its own world units (5 units are one roBrowser cell). Values here keep
  * those units: sizes are units, speeds are units per tick, angles are degrees.
  *
@@ -44,7 +44,7 @@
 /**
  * @var {number} length of one tick of the official effect clock, in ms
  */
-export const PRIM_TICK_MS = 1000 / 60;
+export const PRIM_TICK_MS = 16;
 
 /**
  * @var {number} official world units per roBrowser cell

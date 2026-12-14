@@ -13,6 +13,7 @@ import Client from 'Core/Client.js';
 import Configs from 'Core/Configs.js';
 import Renderer from 'Renderer/Renderer.js';
 import EffectManager from 'Renderer/EffectManager.js';
+import RagEffectRenderer from 'Renderer/Effects/RagEffect/RagEffectRenderer.js';
 import StrEffect from 'Renderer/Effects/StrEffect.js';
 import Camera from 'Renderer/Camera.js';
 import GUIComponent from 'UI/GUIComponent.js';
@@ -186,7 +187,9 @@ function render(tick, gl) {
 	// Clear screen, update camera
 	gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
+	EffectManager.render(gl, _modelView, Camera.projection, _fog, tick, true);
 	EffectManager.render(gl, _modelView, Camera.projection, _fog, tick, false);
+	RagEffectRenderer.flushLate(gl);
 }
 
 /**

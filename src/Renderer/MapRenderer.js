@@ -34,6 +34,7 @@ import Sounds from 'Renderer/Map/Sounds.js';
 import Effects from 'Renderer/Map/Effects.js';
 import SpriteRenderer from 'Renderer/SpriteRenderer.js';
 import EffectManager from 'Renderer/EffectManager.js';
+import RagEffectRenderer from 'Renderer/Effects/RagEffect/RagEffectRenderer.js';
 import SignboardManager from 'Renderer/SignboardManager.js';
 import ScreenEffectManager from 'Renderer/ScreenEffectManager.js';
 import Sky from 'Renderer/Effects/Sky.js';
@@ -247,6 +248,8 @@ class MapRenderer {
 		const gl = Renderer.getContext();
 		EntityManager.free();
 		Damage.free(gl);
+		// the map's own effects come back (the client keeps them through a teleport)
+		Effects.relaunch();
 		EffectManager.free(gl);
 		SignboardManager.free();
 		JoystickUI.onRestore();
@@ -431,6 +434,8 @@ class MapRenderer {
 		AnimatedModels.renderFaded(gl, modelView, projection, normalMat, fog, light);
 
 		EffectManager.render(gl, modelView, projection, fog, tick, false);
+		// the converted effects' queues the client draws after the actors' sprites (RagEffectRenderer)
+		RagEffectRenderer.flushLate(gl);
 		EntityManager.render(gl, modelView, projection, fog, true);
 
 		Damage.render(gl, modelView, projection, fog, tick);
@@ -511,14 +516,9 @@ function onWorldComplete(data) {
 	this.water = data.water;
 	this.sounds = data.sound;
 	this.effects = data.effect;
-	this.diffuse = new Float32Array(this.light.diffuse);
-
-	// Set default env color
-	this.light.env = new Float32Array([
-		1 - (1 - this.light.diffuse[0]) * (1 - this.light.ambient[0]),
-		1 - (1 - this.light.diffuse[1]) * (1 - this.light.ambient[1]),
-		1 - (1 - this.light.diffuse[2]) * (1 - this.light.ambient[2])
-	]);
+	// The client's weather light colour (CWeatherEffect::lightColor, 1 - (1 - fog) * (1 - color) with fog 0): white
+	// until darkening takes it down; the colour is the session's, not the map's. The map's diffuse and ambient already light the ground and models.
+	this.light.env = new Float32Array(ScreenEffectManager.weatherColor);
 
 	// Calculate light direction
 	this.light.direction = new Float32Array(3);
@@ -562,6 +562,7 @@ function onGroundComplete(data) {
 		Sounds.add(sound);
 	});
 
+	Effects.setOrigin(data.width, data.height);
 	this.effects.forEach(effect => {
 		// Note: effects objects do not need to be centered in a cell
 		// as we apply +0.5 in the shader, we have to revert it.
@@ -661,7 +662,7 @@ function onMapComplete(success, error) {
 	const gl = Renderer.getContext();
 
 	SpriteRenderer.init(gl);
-	Sky.init(gl, worldResource);
+	Sky.init(gl, worldResource, this.fog);
 	Damage.init(gl);
 	EffectManager.init(gl);
 	ScreenEffectManager.init(gl, worldResource);

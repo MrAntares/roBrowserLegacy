@@ -1223,6 +1223,22 @@ export function createPartyFriends(config) {
 	 *
 	 * @param {string} character name
 	 */
+	/**
+	 * CSession::IsPartyMember: an account in the party (online, when asked)
+	 *
+	 * @param {number} aid
+	 * @param {boolean} onlineOnly
+	 */
+	Component.isPartyAccount = function isPartyAccount(aid, onlineOnly) {
+		const member = _party.find(player => player.AID === aid);
+		return !!member && (!onlineOnly || member.state === 0);
+	};
+
+	/** @return {Array<number>} the party's account ids */
+	Component.getPartyAccounts = function getPartyAccounts() {
+		return _party.map(player => player.AID);
+	};
+
 	Component.isGroupMember = function isGroupMember(characterName) {
 		const count = _party.length;
 		for (let i = 0; i < count; ++i) {

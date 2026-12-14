@@ -17,8 +17,6 @@ import { getMonsterName } from 'DB/Monsters/MonsterDatabase.js';
 
 import { getSkillName, getSkillDescription } from 'DB/Skills/SkillDescriptions.js';
 
-import { getHatResource } from 'DB/Effects/HatEffectLoader.js';
-
 import { createItemLink, parseItemLink, getItemNameFromLink } from 'DB/Items/ItemLink.js';
 import { formatUnixDate, formatMsgToHtml } from 'DB/System/Formatting.js';
 import ExternalSettings from 'DB/System/ExternalSettings.js';
@@ -1230,15 +1228,6 @@ class DB {
 	 */
 	static getReputeData(repute_id) {
 		return systemDatabase.SystemDatabase.getReputeData(...arguments);
-	}
-
-	/**
-	 * Get a Hateffect Info by ID
-	 * @param {number} id - Hateffect ID
-	 * @returns {Object|null} Hateffect info or null if not found
-	 */
-	static getHatResource(id) {
-		return getHatResource(id);
 	}
 
 	/**

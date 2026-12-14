@@ -1,8 +1,7 @@
 /**
  * Renderer/Effects/Sky.js
  *
- * Rendering desktop-accurate map sky effects (BG_Color, BG_Fog, Cloud_Effect,
- * Star_Effect, and Old_Cloud_Effect via MapSkyData).
+ * Rendering blue sky effects
  * TODO: Create a particle class to manage the process
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -11,759 +10,380 @@
  */
 
 import WebGL from 'Utils/WebGL.js';
-import WeatherTable, { WEATHER_EFFECT } from 'DB/Effects/WeatherEffect.js';
+import WeatherTable from 'DB/Effects/WeatherEffect.js';
+import MapSkyData from 'DB/Effects/MapSkyData.js';
 import Client from 'Core/Client.js';
 import Session from 'Engine/SessionStorage.js';
+import SpriteRenderer from 'Renderer/SpriteRenderer.js';
+import EffectManager from 'Renderer/EffectManager.js';
 import Altitude from 'Renderer/Map/Altitude.js';
-import {
-	SKY_TICK_MS,
-	UNITS_PER_CELL,
-	scriptMapName,
-	blendBackgroundColor,
-	createMapClouds,
-	stepMapCloud,
-	isMapCloudInRange,
-	createSkyCloudParticles,
-	stepSkyCloudParticle
-} from './SkySim.js';
-import _vertexShader from './Sky.vs?raw';
-import _fragmentShader from './Sky.fs?raw';
+import Renderer from 'Renderer/Renderer.js';
+import { createClouds } from 'Renderer/Effects/RagEffect/ClientEffect.js';
+import { ClientEffectGroupRenderer } from 'Renderer/Effects/RagEffect/ClientEffectRenderer.js';
+import { bindRagEffects } from 'Renderer/Effects/RagEffect/RagEffectEngine.js';
 
-const STRIDE_FLOATS = 11;
-const STRIDE_BYTES = STRIDE_FLOATS * 4;
-const INITIAL_QUAD_CAPACITY = 2048;
-const MAX_STEPS_PER_FRAME = 15;
+import { vec3 } from 'Utils/gl-matrix.js';
 
-const TEXTURE_NAMES = [
-	'cloud1',
-	'cloud2',
-	'cloud3',
-	'cloud4',
-	'fog1',
-	'fog2',
-	'fog3',
-	'star01',
-	'star02',
-	'star03',
-	'star04',
-	'star05',
-	'star06'
-];
+/**
+ * @var {number} number of clouds to render
+ */
+const MAX_CLOUDS = 150;
 
-const TEXTURE_PATHS = {
-	cloud1: 'data/texture/effect/cloud1.tga',
-	cloud2: 'data/texture/effect/cloud2.tga',
-	cloud3: 'data/texture/effect/cloud3.tga',
-	cloud4: 'data/texture/effect/cloud4.tga',
-	fog1: 'data/texture/effect/fog1.tga',
-	fog2: 'data/texture/effect/fog2.tga',
-	fog3: 'data/texture/effect/fog3.tga',
-	star01: 'data/texture/effect/star01.bmp',
-	star02: 'data/texture/effect/star02.bmp',
-	star03: 'data/texture/effect/star03.bmp',
-	star04: 'data/texture/effect/star04.bmp',
-	star05: 'data/texture/effect/star05.bmp',
-	star06: 'data/texture/effect/star06.bmp'
-};
+/**
+ * @var {Array} clouds particles
+ */
+const _clouds = new Array(MAX_CLOUDS);
 
-const TEXTURE_INDEX = Object.create(null);
-TEXTURE_NAMES.forEach((name, index) => {
-	TEXTURE_INDEX[name] = index;
-});
+/**
+ * @var {Array} textures list
+ */
+const _textures = [];
 
-// Preallocated reusable render buckets:
-// 0..12   = Map clouds (CCloud, alpha blend, fog enabled)
-// 13..25  = Old clouds / stars (PP_CLOUD, alpha blend, no fog)
-// 26..38  = Old clouds / stars (PP_CLOUD, additive blend, no fog)
-const BUCKET_MAP_BASE = 0;
-const BUCKET_SKY_ALPHA_BASE = TEXTURE_NAMES.length;
-const BUCKET_SKY_ADD_BASE = TEXTURE_NAMES.length * 2;
-const BUCKET_COUNT = TEXTURE_NAMES.length * 3;
-const _buckets = Array.from({ length: BUCKET_COUNT }, () => []);
+/**
+ * @var {vec4} RGBA color
+ */
+let _color = null;
 
-// GPU handles & scratch buffers
-let _gl = null;
-let _gpuGen = 0;
-let _program = null;
-let _vbo = null;
-let _ibo = null;
-let _quadCapacity = 0;
-let _vertexData = new Float32Array(INITIAL_QUAD_CAPACITY * 4 * STRIDE_FLOATS);
-const _textures = new Array(TEXTURE_NAMES.length).fill(null);
-const _textureRequested = new Uint8Array(TEXTURE_NAMES.length);
+/**
+ * @var {boolean} display clouds ?
+ */
+let _display = true;
 
-// Active map sky state
-let _currentSkyEntry = null;
-let _currentMapName = '';
-let _isEclFild01 = false;
-let _mapClouds = [];
-let _skyClouds = [];
-let _backgroundFog = false;
-const _baseBgColor = new Float32Array([0, 0, 0, 1]);
-const _effectiveBgColor = new Float32Array([0, 0, 0, 1]);
-const _appliedClearColor = new Float32Array([-1, -1, -1, -1]);
+/**
+ * @var {number} weather effect the map starts (CWeatherEffect::Play), 0 for none
+ */
+let _weatherEffect = 0;
 
-// Fixed 60 Hz step state
-let _lastTick = 0;
-let _accumulator = 0;
+/**
+ * @var {Array<object>} the map's new cloud types (MapSkyData GetCloudInfo), spawned as CCloud
+ */
+let _cloudTypes = [];
 
-// Reusable scratch object for PP_CLOUD step options
-const _skyStepOpts = {
-	playerClientX: 0,
-	playerClientY: 0,
-	playerClientZ: 0,
-	isEclFild01: false,
-	getTerrainClientY: getTerrainClientY
+/**
+ * @var {object|null} the map's MapSkyData entry, null for a map the lua does not cover
+ */
+let _sky = null;
+
+/**
+ * @var {Array<number>} clear colour of a map without sky data (WeatherTable, or black)
+ */
+const _clearColor = [0, 0, 0, 1];
+
+/**
+ * Weather kinds of CWeatherEffect::Play and the effect each launches on the player
+ */
+export const WEATHER_EFFECTS = {
+	0: 229, // EF_CLOUD
+	1: 230, // EF_CLOUD2
+	2: 233, // EF_CLOUD3
+	3: 515, // EF_CLOUD4
+	4: 516, // EF_CLOUD5
+	5: 592, // EF_CLOUD6
+	7: 697, // EF_CLOUD7
+	8: 698, // EF_CLOUD8
+	9: 945, // EF_CLOUD9, the stars
+	10: 1045, // EF_CLOUD10
+	11: 1115, // EF_SU_CN_METEOR
+	15: 1145 // EF_RL_HAMMER_OF_GOD
 };
 
 /**
- * Convert GAT cell height to desktop client world Y (units, +Y down).
+ * The weather effect a map starts: the stars first, then its old cloud effects (CMapSkyMgr::Apply).
+ * CWeatherEffect::Play does nothing while an effect it started still plays, so only the first one counts.
  *
- * @param {number} clientX
- * @param {number} clientZ
- * @returns {number}
+ * @param {object} sky - MapSkyData entry
+ * @returns {number} effect id, 0 for none
  */
-function getTerrainClientY(clientX, clientZ) {
-	const cellX = clientX / UNITS_PER_CELL + (Altitude.width || 0) * 0.5 - 0.5;
-	const cellZ = clientZ / UNITS_PER_CELL + (Altitude.height || 0) * 0.5 - 0.5;
-	return -Altitude.getCellHeight(cellX, cellZ) * UNITS_PER_CELL;
+export function weatherEffect(sky) {
+	if (!sky.exists) {
+		return 0;
+	}
+	const kinds = (sky.stars ? [9] : []).concat(sky.oldClouds);
+	for (const kind of kinds) {
+		if (WEATHER_EFFECTS[kind]) {
+			return WEATHER_EFFECTS[kind];
+		}
+	}
+	return 0;
 }
 
 /**
- * Read player position in desktop client world units.
+ * Prepare cloud data
  *
- * @returns {[number, number, number]}
+ * @param {object} gl context
+ * @param {string} mapname
  */
-function getPlayerClientPos() {
-	const pos = Session.Entity && Session.Entity.position;
-	const halfW = (Altitude.width || 0) * 0.5;
-	const halfH = (Altitude.height || 0) * 0.5;
-	if (!pos) {
+function init(gl, mapname, fog) {
+	let i;
+
+	// The client's sky data, when its lua is loaded (CMapSkyMgr::Apply)
+	const sky = MapSkyData.get(mapname);
+	_sky = sky || null;
+	if (sky) {
+		const color = backgroundColor(sky, fog);
+		gl.clearColor(color[0], color[1], color[2], 1.0);
+
+		// The stars and old clouds are the client's effects, launched once the player is on the map
+		_weatherEffect = weatherEffect(sky);
+		_cloudTypes = sky.exists ? sky.clouds : [];
+		_display = false;
+		return;
+	}
+
+	_weatherEffect = 0;
+	_cloudTypes = [];
+
+	// Not found on weather, black sky, no cloud.
+	if (!WeatherTable.sky[mapname]) {
+		_clearColor.splice(0, 4, 0, 0, 0, 1);
+		gl.clearColor(0.0, 0.0, 0.0, 1.0);
+		_display = false;
+		return;
+	}
+
+	// Save color
+	_color = WeatherTable.sky[mapname].cloudColor;
+	const color = WeatherTable.sky[mapname].skyColor;
+	if (_color) {
+		_display = true;
+	} else {
+		_display = false;
+	}
+
+	_clearColor.splice(0, 4, color[0], color[1], color[2], color[3]);
+	gl.clearColor(color[0], color[1], color[2], color[3]);
+
+	// Add images to GPU
+	if (!_textures.length && _display) {
+		_textures.length = 8;
+
+		for (i = 0; i < 7; i++) {
+			loadCloudTexture(gl, i);
+		}
+	}
+}
+
+/**
+ * Background colour of a map: black without sky data, else its colour, blended with the fog
+ * colour by the fog's alpha when the map asks for background fog and has fog
+ * (CMapSkyMgr::ApplyBackgroundColor, CRendererDX9::ClearWorld, CRenderer::BlendColor)
+ *
+ * @param {object} sky - MapSkyData entry
+ * @param {object} [fog] - MapRenderer.fog
+ * @returns {Array<number>} red, green, blue in 0..1
+ */
+export function backgroundColor(sky, fog) {
+	if (!sky.exists) {
 		return [0, 0, 0];
 	}
-	return [(pos[0] + 0.5 - halfW) * UNITS_PER_CELL, -pos[2] * UNITS_PER_CELL, (pos[1] + 0.5 - halfH) * UNITS_PER_CELL];
+
+	let color = sky.backgroundColor.map(value => value & 255);
+	if (sky.backgroundFog && fog && fog.exist && fog.use !== false) {
+		const alpha = fog.alpha || 0;
+		color = color.map(
+			(value, i) => Math.trunc(value * (1 - alpha) + Math.trunc(fog.color[i] * 255 + 0.5) * alpha) & 255
+		);
+	}
+	return color.map(value => value / 255);
 }
 
 /**
- * Ensure GPU shader program and dynamic quad buffers match the active gl context.
+ * Loading cloud texture index
  *
- * @param {WebGLRenderingContext} gl
+ * @param {object} gl context
+ * @param {number} cloud texture index
  */
-function ensureGpuResources(gl) {
-	if (_gl !== gl) {
-		invalidateGpuState();
-		_gl = gl;
-	}
-
-	if (!_program) {
-		_program = WebGL.createShaderProgram(gl, _vertexShader, _fragmentShader);
-	}
-
-	if (!_vbo) {
-		_vbo = gl.createBuffer();
-	}
-
-	if (!_ibo || _quadCapacity === 0) {
-		ensureQuadCapacity(gl, INITIAL_QUAD_CAPACITY);
-	}
-}
-
-/**
- * Drop GPU handles and texture cache without deleting them (for context loss / GL switch).
- */
-function invalidateGpuState() {
-	_gpuGen++;
-	_gl = null;
-	_program = null;
-	_vbo = null;
-	_ibo = null;
-	_quadCapacity = 0;
-	_textures.fill(null);
-	_textureRequested.fill(0);
-	_appliedClearColor.fill(-1);
-}
-
-/**
- * Ensure vertex scratch buffer and index buffer can hold `neededQuads` quads.
- *
- * @param {WebGLRenderingContext} gl
- * @param {number} neededQuads
- */
-function ensureQuadCapacity(gl, neededQuads) {
-	if (neededQuads <= _quadCapacity && _ibo) {
-		return;
-	}
-
-	let nextCapacity = Math.max(INITIAL_QUAD_CAPACITY, _quadCapacity || INITIAL_QUAD_CAPACITY);
-	while (nextCapacity < neededQuads) {
-		nextCapacity *= 2;
-	}
-
-	if (_vertexData.length < nextCapacity * 4 * STRIDE_FLOATS) {
-		_vertexData = new Float32Array(nextCapacity * 4 * STRIDE_FLOATS);
-	}
-
-	const indices = new Uint16Array(nextCapacity * 6);
-	for (let i = 0; i < nextCapacity; i++) {
-		const v = i * 4;
-		const k = i * 6;
-		indices[k + 0] = v + 0;
-		indices[k + 1] = v + 1;
-		indices[k + 2] = v + 2;
-		indices[k + 3] = v + 2;
-		indices[k + 4] = v + 1;
-		indices[k + 5] = v + 3;
-	}
-
-	if (!_ibo) {
-		_ibo = gl.createBuffer();
-	}
-	gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, _ibo);
-	gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
-	_quadCapacity = nextCapacity;
-}
-
-/**
- * Request upload of a single sky/star texture by name.
- *
- * @param {WebGLRenderingContext} gl
- * @param {string} name
- */
-function requestTexture(gl, name) {
-	const idx = TEXTURE_INDEX[name];
-	if (idx === undefined || _textureRequested[idx]) {
-		return;
-	}
-	_textureRequested[idx] = 1;
-	const gen = _gpuGen;
-
-	Client.loadFile(TEXTURE_PATHS[name], function (buffer) {
+function loadCloudTexture(gl, i) {
+	Client.loadFile('data/texture/effect/cloud' + (i + 1) + '.tga', function (buffer) {
 		WebGL.texture(gl, buffer, function (texture) {
-			if (_gl !== gl || gen !== _gpuGen) {
-				if (!gl.isContextLost()) {
-					gl.deleteTexture(texture);
-				}
-				return;
-			}
-			_textures[idx] = texture;
+			_textures[i] = texture;
 		});
 	});
 }
 
-function entryNeedsRenderer(entry) {
-	if (!entry) {
-		return false;
-	}
-	return (
-		Boolean(entry.Star_Effect) ||
-		(Array.isArray(entry.Cloud_Effect) && entry.Cloud_Effect.length > 0) ||
-		(Array.isArray(entry.Old_Cloud_Effect) && entry.Old_Cloud_Effect.length > 0)
-	);
-}
-
-function requestSkyTextures(gl, entry) {
-	if (!entry) {
-		return;
-	}
-	if (Array.isArray(entry.Cloud_Effect) && entry.Cloud_Effect.length > 0) {
-		requestTexture(gl, 'cloud1');
-		requestTexture(gl, 'cloud2');
-		requestTexture(gl, 'cloud3');
-		requestTexture(gl, 'cloud4');
-	}
-
-	if (entry.Star_Effect) {
-		requestTexture(gl, 'star01');
-		requestTexture(gl, 'star02');
-		requestTexture(gl, 'star03');
-		requestTexture(gl, 'star04');
-		requestTexture(gl, 'star05');
-		requestTexture(gl, 'star06');
-	}
-
-	if (Array.isArray(entry.Old_Cloud_Effect)) {
-		for (let i = 0; i < entry.Old_Cloud_Effect.length; i++) {
-			const kind = entry.Old_Cloud_Effect[i];
-			if (kind === WEATHER_EFFECT.CLOUD4) {
-				requestTexture(gl, 'fog1');
-				requestTexture(gl, 'fog2');
-				requestTexture(gl, 'fog3');
-			} else if (kind === WEATHER_EFFECT.STARS || kind === WEATHER_EFFECT.HAMMER_OF_GOD) {
-				requestTexture(gl, 'star01');
-				requestTexture(gl, 'star02');
-				requestTexture(gl, 'star03');
-				requestTexture(gl, 'star04');
-				requestTexture(gl, 'star05');
-				requestTexture(gl, 'star06');
-			} else {
-				requestTexture(gl, 'cloud1');
-				requestTexture(gl, 'cloud2');
-				requestTexture(gl, 'cloud4');
-			}
-		}
-	}
-}
-
 /**
- * Set gl.clearColor if the effective background color changed.
- *
- * @param {WebGLRenderingContext} gl
- * @param {Float32Array} color
- */
-function syncClearColor(gl, color) {
-	if (
-		color[0] === _appliedClearColor[0] &&
-		color[1] === _appliedClearColor[1] &&
-		color[2] === _appliedClearColor[2] &&
-		color[3] === _appliedClearColor[3]
-	) {
-		return;
-	}
-	_appliedClearColor.set(color);
-	gl.clearColor(color[0], color[1], color[2], color[3]);
-}
-
-/**
- * Prepare map sky data (CMapSkyMgr::Apply).
- *
- * @param {WebGLRenderingContext} gl context
- * @param {string} mapname
- */
-function init(gl, mapname) {
-	const skyKey = scriptMapName(mapname);
-	const entry = WeatherTable.sky[skyKey] || null;
-
-	_currentMapName = skyKey;
-	_isEclFild01 = skyKey === 'ecl_fild01.rsw';
-	_currentSkyEntry = entry;
-	_mapClouds = [];
-	_skyClouds = [];
-	_lastTick = 0;
-	_accumulator = 0;
-	_appliedClearColor.fill(-1);
-
-	if (!entry) {
-		_baseBgColor[0] = 0;
-		_baseBgColor[1] = 0;
-		_baseBgColor[2] = 0;
-		_baseBgColor[3] = 1;
-		_backgroundFog = false;
-		syncClearColor(gl, _baseBgColor);
-		return;
-	}
-
-	const bg = entry.BG_Color;
-	if (bg) {
-		_baseBgColor[0] = bg[0] / 255;
-		_baseBgColor[1] = bg[1] / 255;
-		_baseBgColor[2] = bg[2] / 255;
-		_baseBgColor[3] = 1;
-	} else {
-		_baseBgColor[0] = 0;
-		_baseBgColor[1] = 0;
-		_baseBgColor[2] = 0;
-		_baseBgColor[3] = 1;
-	}
-
-	_backgroundFog = Boolean(entry.BG_Fog);
-	syncClearColor(gl, _baseBgColor);
-
-	if (!entryNeedsRenderer(entry)) {
-		return;
-	}
-
-	ensureGpuResources(gl);
-	requestSkyTextures(gl, entry);
-}
-
-/**
- * Invalidate dead GPU resources on WebGL context loss/restoration while keeping
- * active map sky state intact, and immediately rebuild for the restored context.
- *
- * @param {WebGLRenderingContext} [gl]
- */
-function reset(gl) {
-	invalidateGpuState();
-
-	if (gl && !gl.isContextLost() && entryNeedsRenderer(_currentSkyEntry)) {
-		ensureGpuResources(gl);
-		requestSkyTextures(gl, _currentSkyEntry);
-	}
-}
-
-/**
- * Apply per-frame background color with optional BG_Fog blending (CRendererDX9::ClearWorld).
- *
- * @param {WebGLRenderingContext} gl
- * @param {object} fog
- */
-function applyClearColor(gl, fog) {
-	if (_backgroundFog && fog && fog.use && fog.exist) {
-		blendBackgroundColor(_baseBgColor, fog.color, fog.alpha, _effectiveBgColor);
-		syncClearColor(gl, _effectiveBgColor);
-	} else {
-		syncClearColor(gl, _baseBgColor);
-	}
-}
-
-/**
- * Set up Cloud_Effect, Star_Effect, and Old_Cloud_Effect particle pools.
+ * Set up cloud data
  */
 function setUpCloudData() {
-	if (!_currentSkyEntry) {
-		_mapClouds = [];
-		_skyClouds = [];
+	let i;
+
+	if (_weatherEffect && Session.Entity) {
+		EffectManager.spam({
+			effectId: _weatherEffect,
+			ownerAID: Session.Entity.GID || Session.GID || Session.AID
+		});
+	}
+	if (_cloudTypes.length && Altitude.width) {
+		// CMapSkyMgr::CreateClouds
+		bindRagEffects(EffectManager);
+		const effects = createClouds(_cloudTypes, Altitude.width, Altitude.height);
+		const Params = {
+			effect: { type: 'CEFFECT' },
+			Inst: { effectID: 1146, effects, position: null, startTick: Renderer.tick },
+			Init: { ownerAID: 0 }
+		};
+		EffectManager.add(new ClientEffectGroupRenderer(Params), Params);
+	}
+	if (!_display) {
 		return;
 	}
 
-	_lastTick = 0;
-	_accumulator = 0;
-
-	if (Array.isArray(_currentSkyEntry.Cloud_Effect) && _currentSkyEntry.Cloud_Effect.length > 0) {
-		_mapClouds = createMapClouds(_currentSkyEntry.Cloud_Effect, Altitude.width || 100, Altitude.height || 100);
-	} else {
-		_mapClouds = [];
-	}
-
-	const skyKinds = [];
-	if (_currentSkyEntry.Star_Effect) {
-		skyKinds.push(WEATHER_EFFECT.STARS);
-	}
-	if (Array.isArray(_currentSkyEntry.Old_Cloud_Effect)) {
-		for (let i = 0; i < _currentSkyEntry.Old_Cloud_Effect.length; i++) {
-			skyKinds.push(_currentSkyEntry.Old_Cloud_Effect[i]);
+	// Add sprites to scene
+	for (i = 0; i < MAX_CLOUDS; i++) {
+		if (!_clouds[i]) {
+			_clouds[i] = {
+				position: vec3.create(),
+				direction: vec3.create(),
+				born_tick: 0,
+				death_tick: 0
+			};
 		}
+		cloudInit(_clouds[i]);
+		_clouds[i].sprite = (Math.random() * (_textures.length - 1)) | 0;
+		_clouds[i].death_tick = _clouds[i].born_tick + Math.random() * 8000;
+		_clouds[i].born_tick -= 2000;
 	}
 
-	if (skyKinds.length > 0) {
-		const [px, py, pz] = getPlayerClientPos();
-		_skyClouds = createSkyCloudParticles(skyKinds, {
-			playerClientX: px,
-			playerClientY: py,
-			playerClientZ: pz,
-			mapName: _currentMapName,
-			getTerrainClientY: getTerrainClientY
-		});
-	} else {
-		_skyClouds = [];
-	}
+	// Sort by textures
+	_clouds.sort(function (a, b) {
+		return a.sprite - b.sprite;
+	});
 }
 
 /**
- * Write one billboard quad into the vertex buffer.
- *
- * @param {number} quadIndex
- * @param {number} x
- * @param {number} y
- * @param {number} z
- * @param {number} halfSize
- * @param {number} r
- * @param {number} g
- * @param {number} b
- * @param {number} a
+ * Initialize cloud element
  */
-function writeQuad(quadIndex, x, y, z, halfSize, r, g, b, a) {
-	let o = quadIndex * 4 * STRIDE_FLOATS;
-	const data = _vertexData;
+function cloudInit(cloud) {
+	const pos = Session.Entity.position;
 
-	// Corner 0: top-left (-halfSize, +halfSize), uv (0, 0)
-	data[o + 0] = x;
-	data[o + 1] = y;
-	data[o + 2] = z;
-	data[o + 3] = -halfSize;
-	data[o + 4] = halfSize;
-	data[o + 5] = 0;
-	data[o + 6] = 0;
-	data[o + 7] = r;
-	data[o + 8] = g;
-	data[o + 9] = b;
-	data[o + 10] = a;
-	o += STRIDE_FLOATS;
+	cloud.position[0] = pos[0] + ((Math.random() * 35) | 0) * (Math.random() > 0.5 ? 1 : -1);
+	cloud.position[1] = pos[1] + ((Math.random() * 35) | 0) * (Math.random() > 0.5 ? 1 : -1);
+	cloud.position[2] = -10.0;
 
-	// Corner 1: top-right (+halfSize, +halfSize), uv (1, 0)
-	data[o + 0] = x;
-	data[o + 1] = y;
-	data[o + 2] = z;
-	data[o + 3] = halfSize;
-	data[o + 4] = halfSize;
-	data[o + 5] = 1;
-	data[o + 6] = 0;
-	data[o + 7] = r;
-	data[o + 8] = g;
-	data[o + 9] = b;
-	data[o + 10] = a;
-	o += STRIDE_FLOATS;
+	cloud.direction[0] = Math.random() * 0.02 - 0.01;
+	cloud.direction[1] = Math.random() * 0.02 - 0.01;
+	cloud.direction[2] = Math.random() * 0.002 - 0.001;
 
-	// Corner 2: bottom-left (-halfSize, -halfSize), uv (0, 1)
-	data[o + 0] = x;
-	data[o + 1] = y;
-	data[o + 2] = z;
-	data[o + 3] = -halfSize;
-	data[o + 4] = -halfSize;
-	data[o + 5] = 0;
-	data[o + 6] = 1;
-	data[o + 7] = r;
-	data[o + 8] = g;
-	data[o + 9] = b;
-	data[o + 10] = a;
-	o += STRIDE_FLOATS;
-
-	// Corner 3: bottom-right (+halfSize, -halfSize), uv (1, 1)
-	data[o + 0] = x;
-	data[o + 1] = y;
-	data[o + 2] = z;
-	data[o + 3] = halfSize;
-	data[o + 4] = -halfSize;
-	data[o + 5] = 1;
-	data[o + 6] = 1;
-	data[o + 7] = r;
-	data[o + 8] = g;
-	data[o + 9] = b;
-	data[o + 10] = a;
+	cloud.born_tick = cloud.death_tick ? cloud.death_tick + 2000 : Date.now();
+	cloud.death_tick = cloud.born_tick + 6000;
+	cloud._lastTick = cloud.born_tick;
 }
 
 /**
- * Step simulation and render all active map sky layers.
+ * Rendering clouds on maps
  *
- * @param {WebGLRenderingContext} gl context
+ * @param {object} gl context
  * @param {mat4} modelView
  * @param {mat4} projection
  * @param {object} fog structure
- * @param {number} tick - game tick (ms)
+ * @param {number} tick - game tick
  */
 function render(gl, modelView, projection, fog, tick) {
-	if (!_mapClouds.length && !_skyClouds.length) {
+	if (!_display) {
 		return;
 	}
 
-	ensureGpuResources(gl);
+	let i, cloud, opacity;
 
-	const [px, py, pz] = getPlayerClientPos();
+	// Init program - interact with environment (use depth test + ray-plane)
+	SpriteRenderer.bind3DContext(gl, modelView, projection, fog);
 
-	if (_lastTick === 0) {
-		_lastTick = tick;
-	}
-	const dt = Math.min(Math.max(tick - _lastTick, 0), 250);
-	_lastTick = tick;
-	_accumulator += dt;
+	// Base parameters
+	SpriteRenderer.color.set(_color);
+	SpriteRenderer.shadow = 1.0;
+	SpriteRenderer.angle = 0;
+	SpriteRenderer.size[0] = 500;
+	SpriteRenderer.size[1] = 500;
+	SpriteRenderer.offset[0] = 0;
+	SpriteRenderer.offset[1] = 0;
+	SpriteRenderer.image.palette = null;
+	SpriteRenderer.depth = 0;
 
-	let steps = 0;
-	while (_accumulator >= SKY_TICK_MS && steps < MAX_STEPS_PER_FRAME) {
-		_accumulator -= SKY_TICK_MS;
-		steps++;
+	for (i = 0; i < MAX_CLOUDS; i++) {
+		cloud = _clouds[i];
 
-		for (let i = 0; i < _mapClouds.length; i++) {
-			stepMapCloud(_mapClouds[i]);
+		// Appear
+		if (cloud.born_tick + 1000 > tick) {
+			opacity = (tick - cloud.born_tick) / 1000;
 		}
 
-		if (_skyClouds.length > 0) {
-			_skyStepOpts.playerClientX = px;
-			_skyStepOpts.playerClientY = py;
-			_skyStepOpts.playerClientZ = pz;
-			_skyStepOpts.isEclFild01 = _isEclFild01;
-			for (let i = 0; i < _skyClouds.length; i++) {
-				stepSkyCloudParticle(_skyClouds[i], _skyStepOpts);
-			}
-		}
-	}
-	if (steps === MAX_STEPS_PER_FRAME) {
-		_accumulator = 0;
-	}
-
-	// Bucket visible particles by (pass, texture)
-	for (let i = 0; i < BUCKET_COUNT; i++) {
-		_buckets[i].length = 0;
-	}
-
-	let visibleQuads = 0;
-	for (let i = 0; i < _mapClouds.length; i++) {
-		const c = _mapClouds[i];
-		if (c.alpha <= 0 || !isMapCloudInRange(c, px, py, pz)) {
-			continue;
-		}
-		const texIdx = TEXTURE_INDEX[c.texture];
-		if (!_textures[texIdx]) {
-			continue;
-		}
-		_buckets[BUCKET_MAP_BASE + texIdx].push(c);
-		visibleQuads++;
-	}
-
-	for (let i = 0; i < _skyClouds.length; i++) {
-		const p = _skyClouds[i];
-		if (p.alpha <= 0) {
-			continue;
-		}
-		const texIdx = TEXTURE_INDEX[p.texture];
-		if (!_textures[texIdx]) {
-			continue;
-		}
-		const base = p.additive ? BUCKET_SKY_ADD_BASE : BUCKET_SKY_ALPHA_BASE;
-		_buckets[base + texIdx].push(p);
-		visibleQuads++;
-	}
-
-	if (visibleQuads === 0) {
-		return;
-	}
-
-	ensureQuadCapacity(gl, visibleQuads);
-
-	const halfW = (Altitude.width || 0) * 0.5;
-	const halfH = (Altitude.height || 0) * 0.5;
-	let quadCursor = 0;
-
-	// Pack vertices into _vertexData in bucket order
-	for (let b = 0; b < BUCKET_COUNT; b++) {
-		const list = _buckets[b];
-		if (!list.length) {
-			continue;
+		// Remove
+		else if (cloud.death_tick + 2000 < tick) {
+			cloudInit(cloud);
+			opacity = 0.0;
 		}
 
-		if (b < BUCKET_SKY_ALPHA_BASE) {
-			for (let i = 0; i < list.length; i++) {
-				const c = list[i];
-				const wx = (c.baseX + c.offsetX) / UNITS_PER_CELL + halfW;
-				const wy = (c.baseY + c.offsetY) / UNITS_PER_CELL;
-				const wz = (c.baseZ + c.offsetZ) / UNITS_PER_CELL + halfH;
-				const halfSize = c.scale / UNITS_PER_CELL;
-				const alpha = Math.min(1, c.alpha / 255);
-				writeQuad(quadCursor++, wx, wy, wz, halfSize, c.r, c.g, c.b, alpha);
-			}
-		} else {
-			for (let i = 0; i < list.length; i++) {
-				const p = list[i];
-				const wx = p.x / UNITS_PER_CELL + halfW;
-				const wy = (p.y + p.yOffset) / UNITS_PER_CELL;
-				const wz = p.z / UNITS_PER_CELL + halfH;
-				const halfSize = (p.scale * Math.SQRT1_2) / UNITS_PER_CELL;
-				const alpha = Math.min(1, p.alpha / 255);
-				writeQuad(quadCursor++, wx, wy, wz, halfSize, p.r, p.g, p.b, alpha);
-			}
-		}
-	}
-
-	const uniform = _program.uniform;
-	const attribute = _program.attribute;
-
-	gl.useProgram(_program);
-	gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
-	gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
-
-	const fogActive = Boolean(fog && fog.use && fog.exist);
-	if (fogActive) {
-		gl.uniform1f(uniform.uFogNear, fog.near);
-		gl.uniform1f(uniform.uFogFar, fog.far);
-		gl.uniform3fv(uniform.uFogColor, fog.color);
-	}
-
-	gl.activeTexture(gl.TEXTURE0);
-	gl.uniform1i(uniform.uDiffuse, 0);
-
-	gl.bindBuffer(gl.ARRAY_BUFFER, _vbo);
-	gl.bufferData(gl.ARRAY_BUFFER, _vertexData.subarray(0, quadCursor * 4 * STRIDE_FLOATS), gl.DYNAMIC_DRAW);
-	gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, _ibo);
-
-	gl.enableVertexAttribArray(attribute.aPosition);
-	gl.enableVertexAttribArray(attribute.aOffset);
-	gl.enableVertexAttribArray(attribute.aTextureCoord);
-	gl.enableVertexAttribArray(attribute.aColor);
-
-	gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, STRIDE_BYTES, 0);
-	gl.vertexAttribPointer(attribute.aOffset, 2, gl.FLOAT, false, STRIDE_BYTES, 3 * 4);
-	gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, STRIDE_BYTES, 5 * 4);
-	gl.vertexAttribPointer(attribute.aColor, 4, gl.FLOAT, false, STRIDE_BYTES, 7 * 4);
-
-	gl.enable(gl.DEPTH_TEST);
-	gl.depthMask(false);
-
-	let drawnQuads = 0;
-	let currentFogState = null;
-	let currentBlendAdd = null;
-
-	for (let b = 0; b < BUCKET_COUNT; b++) {
-		const list = _buckets[b];
-		if (!list.length) {
-			continue;
+		// Disapear
+		else if (cloud.death_tick < tick) {
+			opacity = 1.0 - (tick - cloud.death_tick) / 2000;
 		}
 
-		const isMapCloud = b < BUCKET_SKY_ALPHA_BASE;
-		const isAdditive = b >= BUCKET_SKY_ADD_BASE;
-		const texIdx = b % TEXTURE_NAMES.length;
-		const useFog = isMapCloud && fogActive;
-
-		if (currentFogState !== useFog) {
-			currentFogState = useFog;
-			gl.uniform1i(uniform.uFogUse, useFog);
+		// Default
+		else {
+			opacity = 1.0;
 		}
 
-		if (currentBlendAdd !== isAdditive) {
-			currentBlendAdd = isAdditive;
-			if (isAdditive) {
-				gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-			} else {
-				gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-			}
-		}
+		SpriteRenderer.zIndex = 0;
+		SpriteRenderer.color[3] = opacity;
+		SpriteRenderer.image.texture = _textures[cloud.sprite];
 
-		gl.bindTexture(gl.TEXTURE_2D, _textures[texIdx]);
-		gl.drawElements(gl.TRIANGLES, list.length * 6, gl.UNSIGNED_SHORT, drawnQuads * 6 * 2);
-		drawnQuads += list.length;
+		// Calculate position scaled by delta time
+		const dt = Math.min(tick - (cloud._lastTick || cloud.born_tick), 250);
+		cloud._lastTick = tick;
+		vec3.scaleAndAdd(cloud.position, cloud.position, cloud.direction, dt / 25);
+		SpriteRenderer.position.set(cloud.position);
+		SpriteRenderer.runWithDepth(true, false, true, function () {
+			SpriteRenderer.render();
+		});
 	}
 
-	gl.depthMask(true);
-	if (currentBlendAdd) {
-		gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-	}
-
-	gl.disableVertexAttribArray(attribute.aPosition);
-	gl.disableVertexAttribArray(attribute.aOffset);
-	gl.disableVertexAttribArray(attribute.aTextureCoord);
-	gl.disableVertexAttribArray(attribute.aColor);
+	// Clean up
+	SpriteRenderer.unbind(gl);
 }
 
 /**
- * Clean up map sky state and GPU resources.
+ * The clear colour of each frame: CRendererDX9::ClearWorld blends the map's background with the fog as it is
+ * now, so /fog shows at once
  *
- * @param {WebGLRenderingContext} [gl]
+ * @param {object} gl context
+ * @param {object} fog - MapRenderer.fog
  */
-function free(gl) {
-	_currentSkyEntry = null;
-	_currentMapName = '';
-	_isEclFild01 = false;
-	_mapClouds = [];
-	_skyClouds = [];
-	_backgroundFog = false;
-	_baseBgColor[0] = 0;
-	_baseBgColor[1] = 0;
-	_baseBgColor[2] = 0;
-	_baseBgColor[3] = 1;
-	_appliedClearColor.fill(-1);
-	_lastTick = 0;
-	_accumulator = 0;
-
-	for (let i = 0; i < BUCKET_COUNT; i++) {
-		_buckets[i].length = 0;
+function applyClearColor(gl, fog) {
+	if (_sky) {
+		const color = backgroundColor(_sky, fog);
+		gl.clearColor(color[0], color[1], color[2], 1.0);
+	} else {
+		gl.clearColor(_clearColor[0], _clearColor[1], _clearColor[2], _clearColor[3]);
 	}
+}
 
-	if (gl && _gl === gl && !gl.isContextLost()) {
-		if (_vbo) {
-			gl.deleteBuffer(_vbo);
-		}
-		if (_ibo) {
-			gl.deleteBuffer(_ibo);
-		}
-		if (_program) {
-			gl.deleteProgram(_program);
-		}
-		for (let i = 0; i < _textures.length; i++) {
-			if (_textures[i]) {
-				gl.deleteTexture(_textures[i]);
-			}
+/**
+ * The WebGL context came back: the old cloud textures are gone, load them again
+ *
+ * @param {object} gl context
+ */
+function reset(gl) {
+	if (!_textures.length) {
+		return;
+	}
+	_textures.length = 0;
+	if (_display && gl && !gl.isContextLost()) {
+		_textures.length = 8;
+		for (let i = 0; i < 7; i++) {
+			loadCloudTexture(gl, i);
 		}
 	}
+}
 
-	invalidateGpuState();
+/**
+ * Leaving the map: forget its sky (the cloud and star effects go with the EffectManager)
+ */
+function free() {
+	_sky = null;
+	_weatherEffect = 0;
+	_cloudTypes = [];
+	_display = false;
+	_clearColor.splice(0, 4, 0, 0, 0, 1);
 }
 
 /**

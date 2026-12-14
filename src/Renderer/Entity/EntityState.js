@@ -24,6 +24,11 @@ import MountTable from 'DB/Jobs/MountTable.js';
 import AllMountTable from 'DB/Jobs/AllMountTable.js';
 import Session from 'Engine/SessionStorage.js';
 import Emotions from 'DB/Emotions.js';
+/**
+ * Where CMsgEffect::OnProcess puts the sleep, stun and silence icons: the owner's position,
+ * 20 client units up (4 cells), turning with the camera as any world point does.
+ */
+const HEAD_ICON_OFFSET = [0, 0, 4];
 
 /**
  * Load dependencies
@@ -37,25 +42,29 @@ function recalculateBlendingColor() {
 		this._healthStateColor[0] *
 		this._effectStateColor[0] *
 		this._virtueColor[0] *
-		this._flashColor[0];
+		this._flashColor[0] *
+		this._effectTint[0];
 	this.effectColor[1] =
 		this._bodyStateColor[1] *
 		this._healthStateColor[1] *
 		this._effectStateColor[1] *
 		this._virtueColor[1] *
-		this._flashColor[1];
+		this._flashColor[1] *
+		this._effectTint[1];
 	this.effectColor[2] =
 		this._bodyStateColor[2] *
 		this._healthStateColor[2] *
 		this._effectStateColor[2] *
 		this._virtueColor[2] *
-		this._flashColor[2];
+		this._flashColor[2] *
+		this._effectTint[2];
 	this.effectColor[3] =
 		this._bodyStateColor[3] *
 		this._healthStateColor[3] *
 		this._effectStateColor[3] *
 		this._virtueColor[3] *
-		this._flashColor[3];
+		this._flashColor[3] *
+		this._effectTint[3];
 }
 
 const _stateToVirtue = {};
@@ -154,11 +163,10 @@ function updateVirtue(value) {
 		this._virtueColor[2] = 0.4;
 	}
 
-	if (value & StatusConst.OPT3.SOULLINK) {
-		this._virtueColor[0] = 0.35;
-		this._virtueColor[1] = 0.35;
-		this._virtueColor[2] = 0.9;
-		this._virtueColor[3] = 0.9;
+	// Soul link: no tint. The client draws EF_ASURABODY, a blue additive outline (EntityRender's
+	// renderAsuraOutline), started here when the bit comes with the actor (GameModePackets: OPT3_SOULLINK)
+	if (value & StatusConst.OPT3.SOULLINK && this._asuraStart == null) {
+		this._asuraStart = Date.now();
 	}
 
 	if (value & StatusConst.OPT3.UNDEAD) {
@@ -209,11 +217,7 @@ function updateBodyState(value) {
 
 		case StatusConst.BodyState.FREEZE:
 			Sound.playPosition('_frozen_explosion.wav', this.position);
-			this.attachments.add({
-				frame: 1,
-				uid: 'status-freeze',
-				file: '\xbe\xf3\xc0\xbd\xb6\xaf'
-			});
+			breakIce.call(this);
 			this.setAction({
 				action: this.ACTION.READYFIGHT,
 				frame: 0,
@@ -254,7 +258,8 @@ function updateBodyState(value) {
 				frame: 0,
 				uid: 'status-sleep',
 				file: 'status-sleep',
-				head: true
+				// CMsgEffect::OnProcess (MET_SLEEP_EFFECT): 20 client units over the owner
+				worldOffset: HEAD_ICON_OFFSET
 			});
 			break;
 
@@ -283,7 +288,7 @@ function updateBodyState(value) {
 				frame: 0,
 				uid: 'status-stun',
 				file: 'status-stun',
-				head: true
+				worldOffset: HEAD_ICON_OFFSET
 			});
 			break;
 	}
@@ -316,7 +321,9 @@ function updateHealthState(value) {
 				repeat: true,
 				uid: 'status-curse',
 				file: 'status-curse',
-				head: true,
+				// MET_CURSE_EFFECT: 15 client units over the owner
+				worldOffset: [0, 0, 3],
+				behindFacingAway: true,
 				opacity: 0.5
 			});
 		}
@@ -354,7 +361,7 @@ function updateHealthState(value) {
 				file: 'emotion',
 				uid: 'status-silence',
 				play: true,
-				head: true,
+				worldOffset: HEAD_ICON_OFFSET,
 				repeat: true,
 				depth: 5.0
 			});
@@ -556,12 +563,38 @@ function isDead() {
 /**
  * Hooking, export
  */
+/**
+ * AM_DELETE_ICEEFFECT then AM_MAKE_ICEBREAKE_FFECT: the ice overlay gives way to its break
+ * (MET_ICEBREAKEFFECT, MsgEffect.cpp: action 1 at elapsed frames * 1.2, 20 ms a frame).
+ */
+function breakIce() {
+	this.attachments.add({
+		frame: 1,
+		delay: 20,
+		uid: 'status-freeze',
+		file: '\xbe\xf3\xc0\xbd\xb6\xaf'
+	});
+}
+
+/**
+ * The actor dies (CGameActor / CNpc ProcessState, ST_DEAD), or a monster falls asleep (CNpc,
+ * ST_SLEEP, set by AM_MAKE_SLEEP_EFFECT): if it is still frozen, the client breaks the ice there,
+ * without the sound the freeze's own end plays.
+ */
+function breakIceIfFrozen() {
+	if (this._bodyState === StatusConst.BodyState.FREEZE) {
+		breakIce.call(this);
+	}
+}
+
 export default function Init() {
 	this._bodyStateColor = new Float32Array([1, 1, 1, 1]);
 	this._healthStateColor = new Float32Array([1, 1, 1, 1]);
 	this._effectStateColor = new Float32Array([1, 1, 1, 1]);
 	this._virtueColor = new Float32Array([1, 1, 1, 1]);
 	this._flashColor = new Float32Array([1, 1, 1, 1]);
+	// the colour a converted client effect gives the actor (RagEffect CRenderObject::SetColor)
+	this._effectTint = new Float32Array([1, 1, 1, 1]);
 	this.effectColor = new Float32Array([1, 1, 1, 1]);
 	this.isVisible = isVisible.bind(this);
 	this.isDead = isDead.bind(this);
@@ -604,4 +637,5 @@ export default function Init() {
 	this.toggleOpt3 = toggleOpt3;
 	this.getOpt3 = getOpt3;
 	this.recalculateBlendingColor = recalculateBlendingColor;
+	this.breakIceIfFrozen = breakIceIfFrozen;
 }

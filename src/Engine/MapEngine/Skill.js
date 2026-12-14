@@ -12,6 +12,7 @@
 import DB from 'DB/DBManager.js';
 import UIManager from 'UI/UIManager.js';
 import SkillId from 'DB/Skills/SkillConst.js';
+import JobId from 'DB/Jobs/JobConst.js';
 import SkillInfo from 'DB/Skills/SkillInfo.js';
 import EffectConst from 'DB/Effects/EffectConst.js';
 import PathFinding from 'Utils/PathFinding.js';
@@ -21,6 +22,13 @@ import PACKETVER from 'Network/PacketVerManager.js';
 import PACKET from 'Network/PacketStructure.js';
 import EntityManager from 'Renderer/EntityManager.js';
 import EffectManager from 'Renderer/EffectManager.js';
+import { bindRagEffects } from 'Renderer/Effects/RagEffect/RagEffectEngine.js';
+import RagEffectRenderer from 'Renderer/Effects/RagEffect/RagEffectRenderer.js';
+import { g_effectMgr } from 'Renderer/Effects/RagEffect/CppRuntime.js';
+import StatusState from 'DB/Status/StatusState.js';
+import * as SkillActions from 'Renderer/Effects/RagEffect/SkillActions.js';
+import { preloadSkills } from 'Renderer/Effects/EffectPreload.js';
+import * as SkillDamage from 'Renderer/Effects/RagEffect/SkillDamage.js';
 import Altitude from 'Renderer/Map/Altitude.js';
 import ShortCut from 'UI/Components/ShortCut/ShortCut.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
@@ -36,6 +44,7 @@ import NpcMenu from 'UI/Components/NpcMenu/NpcMenu.js';
 import Sense from 'UI/Components/Sense/Sense.js';
 import Announce from 'UI/Components/Announce/Announce.js';
 import Renderer from 'Renderer/Renderer.js';
+import Damage from 'Renderer/Effects/Damage.js';
 import SkillWindow from 'UI/Components/SkillList/SkillList.js';
 import CartDecoration from 'UI/Components/CartDecoration/CartDecoration.js';
 
@@ -90,7 +99,32 @@ function onSpecialEffect(pkt) {
  *
  * @param {object} pkt - PACKET.ZC.NOTIFY_EFFECT2
  */
+/**
+ * CGameMode::ReceiveActorStatusValuePacket (ZC_NOTIFY_EFFECT3): the numbers some effect ids draw on the
+ * actor, as MET_NUMBER_HEAL in their colour (0xAARRGGBB)
+ */
+const NUMBER_COLORS = {
+	[EffectConst.EF_HPTIME]: 0xff00ff00,
+	[EffectConst.EF_SPTIME]: 0xff0000ff,
+	[EffectConst.EF_GREEN_NUMBER]: 0xff00ff00,
+	[EffectConst.EF_BLUE_NUMBER]: 0xff0000ff,
+	[EffectConst.EF_RED_NUMBER]: 0xffff0000,
+	[EffectConst.EF_PURPLE_NUMBER]: 0xffff00ff,
+	[EffectConst.EF_BLACK_NUMBER]: 0xff000000,
+	[EffectConst.EF_WHITE_NUMBER]: 0xffffffff,
+	[EffectConst.EF_YELLOW_NUMBER]: 0xffffff00,
+	[EffectConst.EF_PINK_NUMBER]: 0xffff55b1
+};
+
 function onEffect(pkt) {
+	// (Damage draws 0 as a miss: the client would draw a 0)
+	if (pkt.numdata > 0 && pkt.effectID in NUMBER_COLORS) {
+		const actor = EntityManager.get(pkt.AID);
+		if (actor) {
+			Damage.add(pkt.numdata, actor, Renderer.tick, null, Damage.TYPE.HEAL, NUMBER_COLORS[pkt.effectID]);
+		}
+	}
+
 	// Weather toggles: some servers use NOTIFY_EFFECT3 with numdata=0 to stop. rAthena don't send it as default.
 	if (typeof pkt.numdata !== 'undefined') {
 		if (pkt.effectID === EffectConst.EF_SNOW) {
@@ -140,7 +174,28 @@ function onSkillToGround(pkt) {
 	position[1] = pkt.yPos;
 	position[2] = Altitude.getCellHeight(pkt.xPos, pkt.yPos);
 
-	EffectManager.spamSkill(pkt.SKID, pkt.AID, position, null, pkt.AID, pkt.level);
+	if (SkillDamage.handlesSkill(pkt.SKID)) {
+		// the client's own code: the caster's PlayGroundSkillEffect and ReceiveNotifyGroundSkill's switch, its
+		// default the skill's OnGroundSkillEffect (SkillDamage.groundSkill), in place of the SkillEffect rows
+		const caster = EntityManager.get(pkt.AID);
+		bindRagEffects(EffectManager);
+		SkillDamage.groundSkill(pkt, caster || null, !!caster && caster.objecttype === caster.constructor.TYPE_MOB);
+	} else {
+		EffectManager.spamSkill(pkt.SKID, pkt.AID, position, null, pkt.AID, pkt.level);
+	}
+
+	// ZC_NOTIFY_GROUNDSKILL's default case: CSkillActionMgr::OnGroundSkillEffect (the caster its actor)
+	if (!SkillDamage.handlesSkill(pkt.SKID) && SkillActions.HANDLED.ground.includes(pkt.SKID)) {
+		bindRagEffects(EffectManager);
+		SkillActions.onGroundSkillEffect(
+			pkt.SKID,
+			pkt.xPos,
+			pkt.yPos,
+			position[2],
+			pkt.level,
+			EntityManager.get(pkt.AID)
+		);
+	}
 
 	// Matches RenderObject.cpp:1060: caster faces ground skill target cell
 	const caster = EntityManager.get(pkt.AID);
@@ -350,6 +405,9 @@ function onSkillResult(pkt) {
  */
 function onSkillList(pkt) {
 	SkillWindow.setSkills(pkt.skillList);
+	// the client loads an effect as it spawns it, so the skills' first casts start on time: load their
+	// files now, once the map has had its turn
+	setTimeout(() => preloadSkills(pkt.skillList), 2000);
 }
 
 /**
@@ -947,28 +1005,70 @@ SkillTargetSelection.onUseSkillToPos = function onUseSkillToPos(id, level, x, y)
 };
 
 function onSpiritSphere(pkt) {
+	// CGameMode::UpdateActorSpiritCount: the Dragon Knight's count is its servant weapons, the Abyss
+	// Chaser's From the Abyss, the Rebellion's and Night Watch's coins; spirit spheres for the rest
+	if (SkillActions.updateSpiritCount(EntityManager.get(pkt.AID), pkt.num)) {
+		return;
+	}
 	EffectManager.remove(null, pkt.AID, [228, 504, 629, 833]);
 
 	if (pkt.num > 0) {
 		const entity = EntityManager.get(pkt.AID);
 		if (entity) {
-			const EF_Init_Par = {
-				effectId: EffectConst.EF_CHOOKGI,
-				ownerAID: pkt.AID,
-				spiritNum: pkt.num
+			// CGameMode::Zc_Spirits2: EF_CHOOKGI2 for the baby Monk, EF_CHOOKGI3 for the gun jobs, EF_CHOOKGI for
+			// the rest (Monk, Champion and Sura too), its count sent with AM_SETPOS
+			const job = entity._job;
+			const gun = [JobId.GUNSLINGER, JobId.REBELLION, JobId.GUNSLINGER_B, JobId.REBELLION_B, JobId.NIGHT_WATCH];
+			const effectId =
+				job === JobId.MONK_B
+					? EffectConst.EF_CHOOKGI2
+					: gun.includes(job)
+						? EffectConst.EF_CHOOKGI3
+						: EffectConst.EF_CHOOKGI;
+			// actor->LaunchEffect: always a CRagEffect on the actor (EF_CHOOKGI's CEnergyOrbEffect is the charms'),
+			// its count sent with AM_SETPOS (RagEffectRenderer's spiritCount)
+			bindRagEffects(EffectManager);
+			const Params = {
+				effect: { type: 'RAG', attachedEntity: true },
+				Inst: { effectID: effectId, position: entity.position, startTick: Date.now() },
+				Init: {
+					effectId,
+					ownerAID: pkt.AID,
+					ownerEntity: entity,
+					position: entity.position,
+					spiritNum: pkt.num
+				}
 			};
-
-			if (DB.isMonk(entity._job)) {
-				EF_Init_Par.effectId = EffectConst.EF_CHOOKGI2;
-			} else if (DB.isGunslinger(entity._job)) {
-				EF_Init_Par.effectId = EffectConst.EF_CHOOKGI3;
-			} else if (DB.isRoyalGuard(entity._job)) {
-				EF_Init_Par.effectId = EffectConst.EF_CHOOKGI_N;
-			}
-
-			EffectManager.spam(EF_Init_Par);
+			EffectManager.add(new RagEffectRenderer(Params), Params);
 		}
 	}
+}
+
+/**
+ * CGameMode::ReceiveSoulEnergy (GameModePackets.cpp): the soul spheres around a Soul Reaper or Soul Ascetic,
+ * EF_SOUL_COLLECT (CSoulCollectEffect) with the count as its level, opened again on every change
+ *
+ * @param {object} pkt - PACKET.ZC.SOULENERGY
+ */
+function onSoulEnergy(pkt) {
+	const entity = EntityManager.get(pkt.AID);
+	if (!entity || ![JobId.SOUL_REAPER, JobId.SOUL_REAPER_B, JobId.SOUL_ASCETIC].includes(entity._job)) {
+		return;
+	}
+	bindRagEffects(EffectManager);
+	const EF_SOUL_COLLECT = 1225;
+	if (entity.effectState & (StatusState.EffectState.HIDE | StatusState.EffectState.CLOAK)) {
+		g_effectMgr.Retire(pkt.AID, EF_SOUL_COLLECT);
+	}
+	let effect = g_effectMgr.Find(pkt.AID, EF_SOUL_COLLECT);
+	if (!effect) {
+		effect = g_effectMgr.Spawn(pkt.AID, EF_SOUL_COLLECT, 0.0, 0.0, 0.0, 0, -1, 0, 0);
+		if (!effect) {
+			return;
+		}
+	}
+	effect.effectLevel = pkt.num;
+	effect.Open();
 }
 
 /**
@@ -1068,6 +1168,7 @@ export default function SkillEngine() {
 	Network.hookPacket(PACKET.ZC.SPIRITS, onSpiritSphere);
 	Network.hookPacket(PACKET.ZC.SPIRITS2, onSpiritSphere);
 	Network.hookPacket(PACKET.ZC.MILLENNIUMSHIELD, onMillenniumShield);
+	Network.hookPacket(PACKET.ZC.SOULENERGY, onSoulEnergy);
 	Network.hookPacket(PACKET.ZC.SKILL_POSTDELAY, onSetSkillDelay);
 	Network.hookPacket(PACKET.ZC.SKILL_POSTDELAY_LIST, onSetSkillDelayList);
 	Network.hookPacket(PACKET.ZC.STARSKILL, onTaekwonMission);

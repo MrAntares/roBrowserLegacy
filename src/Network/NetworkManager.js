@@ -541,9 +541,15 @@ function receive(buf) {
 
 			_flushLogs();
 
-			// Call controller
+			// Call controller. A throwing handler must not stop the loop: the packets after it in this
+			// chunk would wait for the next socket message (a servant weapon count's error held a
+			// skill's damage back by up to 1.4 s)
 			if (packet.callback) {
-				packet.callback(packet.instance);
+				try {
+					packet.callback(packet.instance);
+				} catch (error) {
+					console.error(`[Network] ${packet.name} handler failed:`, error);
+				}
 			}
 		} else {
 			// Grab the slot BEFORE bumping tail. If the queue is full, this slot is the
