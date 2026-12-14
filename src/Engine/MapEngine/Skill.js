@@ -291,7 +291,12 @@ function onSkillResult(pkt) {
 			Session.Entity.cast.clean();
 		}
 		EffectManager.removeCastLoops(Session.Entity.GID);
-		if (Session.Entity.action === Session.Entity.ACTION.SKILL && !Session.Entity.animation.play) {
+		const inCastPose =
+			Session.Entity._castPose &&
+			Session.Entity.action === Session.Entity._castPose.action &&
+			Session.Entity.animation.tick === Session.Entity._castPose.tick;
+		Session.Entity._castPose = null;
+		if (inCastPose || (Session.Entity.action === Session.Entity.ACTION.SKILL && !Session.Entity.animation.play)) {
 			Session.Entity.setState(Session.Entity.ACTION.IDLE, false);
 		}
 	}
