@@ -35,6 +35,13 @@ async function createVm() {
 }
 
 /**
+ * Forget the last server's offsets
+ */
+export function reset() {
+	offsets.clear();
+}
+
+/**
  * @param {string} list "view,direction,sex,x,y" records separated by spaces
  */
 export function setOffsets(list) {
@@ -55,6 +62,7 @@ export function setOffsets(list) {
  * @return {Promise<number>} the offsets read
  */
 export async function load(luaPath, vm) {
+	reset();
 	vm = vm || (await createVm());
 	for (const file of FILES) {
 		const data = await fetchFile(luaPath + file);
@@ -108,4 +116,4 @@ export function offset(view, direction, sex) {
 	return offsets.get(`${view}:${direction}:${sex}`) || null;
 }
 
-export default { load, offset, itemDirection, setOffsets };
+export default { load, reset, offset, itemDirection, setOffsets };

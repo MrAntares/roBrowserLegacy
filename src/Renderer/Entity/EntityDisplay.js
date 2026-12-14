@@ -62,6 +62,22 @@ function cssColor(color) {
 	return _colorCtx.getImageData(0, 0, 1, 1).data;
 }
 
+const _segmenter =
+	typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
+		? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+		: null;
+
+/**
+ * @param {string} text
+ * @returns {string[]} the text's grapheme clusters (its code points where Intl.Segmenter is missing)
+ */
+export function graphemes(text) {
+	if (!_segmenter) {
+		return Array.from(text);
+	}
+	return Array.from(_segmenter.segment(text), part => part.segment);
+}
+
 /**
  * @param {CanvasRenderingContext2D} ctx target, its font set
  * @param {string} text
@@ -77,8 +93,9 @@ export function drawCrispOutlinedText(ctx, text, x, y, color, outline) {
 	const pad = 2;
 	_crispCtx.font = ctx.font;
 	const size = parseFloat((/(\d+(?:\.\d+)?)px/.exec(ctx.font) || [0, 12])[1]);
-	// GDI places each glyph on a whole pixel and advances by a whole number of pixels
-	const chars = Array.from(text);
+	// GDI places each glyph on a whole pixel and advances by a whole number of pixels; a letter keeps its
+	// combining marks (Thai vowels and tones, accents), so the text is cut into grapheme clusters
+	const chars = graphemes(text);
 	const advances = chars.map(ch => Math.round(_crispCtx.measureText(ch).width));
 	const w = advances.reduce((a, b) => a + b, 0) + pad * 2;
 	const h = Math.ceil(size * 1.4) + pad * 2;

@@ -142,6 +142,10 @@ export function createDBLoadPlan(DB, context) {
 		if (PACKETVER.value >= 20230302) {
 			loadCSV('data/simplemsg/msg_emotion.csv', MsgEmotionCSV, 0, 2, onLoad());
 		}
+		// the actor tables are the server's own: a server without lua (or without the files) draws with the defaults
+		RobeLayer.reset();
+		DoramItemOffset.reset();
+		ShadowFactor.reset();
 		// TODO: load these load files by PACKETVER
 		if (Configs.get('loadLua')) {
 			// Item

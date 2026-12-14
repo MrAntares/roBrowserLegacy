@@ -27,4 +27,11 @@ describe('Shadow size (CSession::GetNpcLocationRadius)', () => {
 		expect(ShadowFactor.get(1008)).toBe(1.0);
 		expect(ShadowFactor.get(0)).toBe(1.0);
 	});
+
+	it('goes back to roBrowser own table on reset (a server without the lua)', () => {
+		ShadowFactor.apply(ShadowFactor.parseDump('1008=2|'));
+		expect(ShadowFactor.get(1008)).toBe(2);
+		ShadowFactor.reset();
+		expect(ShadowFactor.get(1008)).toBe(0.3);
+	});
 });

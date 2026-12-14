@@ -118,12 +118,26 @@ async function createVm() {
 }
 
 /**
+ * Forget the last server's lua: no placement (the caller's own guess) and no robe alpha
+ */
+export function reset() {
+	state.robeAlpha.clear();
+	state.drawOnTop = null;
+	state.isTopLayer = null;
+	state.isHelmRobe = null;
+	state.onTopCache.clear();
+	state.topCache.clear();
+	state.helmCache.clear();
+}
+
+/**
  * Load the robe layer lua, in the client's order
  *
  * @param {string} luaPath - DB.LUA_PATH
  * @param {object} [vm] - lua engine, a new one by default
  */
 export async function load(luaPath, vm) {
+	reset();
 	vm = vm || (await createVm());
 	for (const file of DATA_FILES) {
 		await runFile(vm, luaPath + file);
@@ -277,4 +291,15 @@ export function placement(robe, sex, job, action, frame, dead) {
 	return isTopLayer(robe) ? 'last' : 'afterBody';
 }
 
-export default { load, bind, drawOnTop, isTopLayer, isHelmRobe, placement, loadRobeAlpha, setRobeAlpha, robeAlpha };
+export default {
+	load,
+	reset,
+	bind,
+	drawOnTop,
+	isTopLayer,
+	isHelmRobe,
+	placement,
+	loadRobeAlpha,
+	setRobeAlpha,
+	robeAlpha
+};

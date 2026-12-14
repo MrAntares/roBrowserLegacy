@@ -30,6 +30,7 @@
 import Client from 'Core/Client.js';
 import DB from 'DB/DBManager.js';
 import ShadowFactor from 'DB/Monsters/ShadowFactor.js';
+import RobeLayer from 'DB/Items/RobeLayer.js';
 import { spriteScale } from 'DB/Jobs/JobClassification.js';
 import MountTable from 'DB/Jobs/MountTable.js';
 import AllMountTable from 'DB/Jobs/AllMountTable.js';
@@ -213,6 +214,25 @@ function refreshHeadState() {
  *
  * @param {number} job id
  */
+/** CGameActor::madogearType for the Mado armour (EFST_MADOGEAR_TYPE) */
+const MADOGEAR_TYPE_ARMOR = 2;
+
+/**
+ * CPlayer::LoadEquip: with the Mado armour the Madogear's body is the armour's, the sprite name's
+ * MEISTER_MADOGEAR1 made MEISTER_MADOGEAR2 (the Meister) and 마도기어_ made 마도아머_ (the Mechanic)
+ *
+ * @param {string} path body path
+ * @returns {string} the armour's body path, or the same path for any other body
+ */
+export function madogearArmorPath(path) {
+	const cut = path.lastIndexOf('/') + 1;
+	const name = path
+		.slice(cut)
+		.replace(/^meister_madogear1/i, 'meister_madogear2')
+		.replace(/^\xb8\xb6\xb5\xb5\xb1\xe2\xbe\xee_/, '\xb8\xb6\xb5\xb5\xbe\xc6\xb8\xd3_');
+	return path.slice(0, cut) + name;
+}
+
 function UpdateBody(job) {
 	let baseJob;
 	// Capture sequence number for stale callback detection
@@ -279,6 +299,9 @@ function UpdateBody(job) {
 	// shows the headless admin sprite instead of the monster.
 	const showAdminSprite = this.isAdmin && !shouldSuppressHead.call(this);
 	let path = showAdminSprite ? DB.getAdminPath(this._sex) : DB.getBodyPath(job, this._sex);
+	if (path && (this._madogearType | 0) === MADOGEAR_TYPE_ARMOR) {
+		path = madogearArmorPath(path);
+	}
 	const Entity = this.constructor;
 
 	// Define Object type based on its id
@@ -776,8 +799,12 @@ function UpdateGeneric(type, func, fallback) {
 		// Find file path
 		switch (type) {
 			case 'weapon':
-			case 'robe':
 				path = DB[func](val, this.job, this._sex);
+				break;
+			case 'robe':
+				// TB_Layer_Priority.IsHelmRobe: the client loads the robe as an accessory (CPc::SetSprRobe)
+				this._robeIsHelm = RobeLayer.isHelmRobe(val);
+				path = this._robeIsHelm ? DB.getHatPath(val, this._sex) : DB[func](val, this.job, this._sex);
 				break;
 			case 'shield':
 				path = DB[func](val, this.job, this._sex, MOUNTED_SPRITE_JOBS.has(this.costume));
@@ -919,7 +946,7 @@ function UpdateGeneric(type, func, fallback) {
 						if (filepath) {
 							LoadView(filepath, true);
 						}
-					} else if (type === 'robe' && !final) {
+					} else if (type === 'robe' && !final && !_this._robeIsHelm) {
 						const fallbackPath = DB.getRobePathNoSex(val, _this.job, _this._sex);
 						if (fallbackPath) {
 							Client.loadFile(fallbackPath + '.spr', function () {

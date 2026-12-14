@@ -91,12 +91,26 @@ export function apply(dump) {
 }
 
 /**
+ * Forget the last server's tables: back to the built-in ShadowTable
+ */
+export function reset() {
+	for (const job in factors) {
+		delete factors[job];
+	}
+	for (const job in radii) {
+		delete radii[job];
+	}
+	loaded = false;
+}
+
+/**
  * Load the tables
  *
  * @param {string} luaPath - DB.LUA_PATH
  * @param {object} [vm] - lua engine, a new one by default
  */
 export async function load(luaPath, vm) {
+	reset();
 	const files = await Promise.all(FILES.map(name => fetchFile(luaPath + name)));
 	// the shadow table itself is needed; the radius files may be missing
 	if (!files[4] || !files[5]) {
@@ -147,4 +161,4 @@ export function get(job) {
 	return job in factors ? factors[job] : 1.0;
 }
 
-export default { load, get, parseDump, apply };
+export default { load, reset, get, parseDump, apply };

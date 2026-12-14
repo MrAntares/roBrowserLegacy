@@ -58,4 +58,12 @@ describe('Robe layer', () => {
 
 		expect(RobeLayer.placement(2, 1, 4002, 0, 0, false)).toBe('first');
 	});
+
+	it('forgets the lua on reset: no placement, the caller guesses', () => {
+		RobeLayer.bind(fakeVm(), true);
+		expect(RobeLayer.placement(4, 1, 4002, 0, 0, false)).toBe('last');
+		RobeLayer.reset();
+		expect(RobeLayer.placement(4, 1, 4002, 0, 0, false)).toBeNull();
+		expect(RobeLayer.isHelmRobe(9)).toBe(false);
+	});
 });

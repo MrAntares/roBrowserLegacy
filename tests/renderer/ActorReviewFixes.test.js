@@ -1,0 +1,47 @@
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('Core/Client.js', () => ({ default: { loadFile: () => null } }));
+
+const { madogearArmorPath } = await import('Renderer/Entity/EntityView.js');
+const { graphemes } = await import('Renderer/Entity/EntityDisplay.js');
+const { robePlacement } = await import('Renderer/Entity/EntityRender.js');
+
+const BODY = 'data/sprite/\xc0\xce\xb0\xa3\xc1\xb7/\xb8\xf6\xc5\xeb/\xb3\xb2/';
+
+describe("the Mado armour's body (CPlayer::LoadEquip)", () => {
+	it("swaps the Meister's MEISTER_MADOGEAR1 for MEISTER_MADOGEAR2", () => {
+		expect(madogearArmorPath(BODY + 'meister_madogear1_\xb3\xb2')).toBe(BODY + 'meister_madogear2_\xb3\xb2');
+	});
+
+	it("swaps the Mechanic's 마도기어_ for 마도아머_", () => {
+		expect(madogearArmorPath(BODY + '\xb8\xb6\xb5\xb5\xb1\xe2\xbe\xee_\xb3\xb2')).toBe(
+			BODY + '\xb8\xb6\xb5\xb5\xbe\xc6\xb8\xd3_\xb3\xb2'
+		);
+	});
+
+	it('leaves any other body', () => {
+		expect(madogearArmorPath(BODY + 'knight_\xb3\xb2')).toBe(BODY + 'knight_\xb3\xb2');
+	});
+});
+
+describe('nameplate text', () => {
+	it('keeps a Thai letter with its vowel and tone marks', () => {
+		// ก + ◌ี + ◌่ : one cluster, then ม
+		expect(graphemes('\u0e01\u0e35\u0e48\u0e21')).toEqual(['\u0e01\u0e35\u0e48', '\u0e21']);
+	});
+
+	it('cuts plain text into its letters', () => {
+		expect(graphemes('abc')).toEqual(['a', 'b', 'c']);
+	});
+});
+
+describe('a helm robe (TB_Layer_Priority.IsHelmRobe)', () => {
+	const ACTION = { DIE: 8 };
+	it('is drawn in the headgear slot, not hidden', () => {
+		expect(robePlacement({ robe: 9, _robeIsHelm: true, action: 0, ACTION }, 0)).toBe('helm');
+	});
+
+	it('is not drawn on a dead actor', () => {
+		expect(robePlacement({ robe: 9, _robeIsHelm: true, action: 8, ACTION }, 0)).toBe('none');
+	});
+});

@@ -371,11 +371,15 @@ const MADOGEAR_JOBS = new Set([4086, 4087, 4112]);
  * The client asks its lua with the body's action and frame (SpriteLayerRenderer::DrawRobe); the
  * body records them as it draws, so this reads the last frame's.
  *
- * @returns {string} 'none', 'first', 'afterBody', 'afterHats' or 'last'
+ * @returns {string} 'none', 'first', 'afterBody', 'afterHats', 'last' or 'helm'
  */
 export function robePlacement(entity, direction) {
 	if (!(entity.robe > 0)) {
 		return 'none';
+	}
+	// TB_Layer_Priority.IsHelmRobe: loaded as a headgear (CPc::SetSprRobe), drawn in the robe's headgear slot
+	if (entity._robeIsHelm) {
+		return entity.action === entity.ACTION.DIE ? 'none' : 'helm';
 	}
 
 	const job = entity.job;
@@ -595,6 +599,13 @@ const renderEntity = (function renderEntityClosure() {
 							case LAYER.SHIELD:
 								if (self.shield > 0) {
 									renderElement(self, self.files.shield, 'shield', _position, true);
+								}
+								break;
+
+							case LAYER.ROBE:
+								// a helm robe: after the headgear, hanging from the head as they do (GetSpriteLayerOrder)
+								if (robeAt === 'helm') {
+									renderElement(self, self.files.robe, 'head', _position, false);
 								}
 								break;
 						}
@@ -1212,46 +1223,6 @@ const renderElement = (function renderElementClosure() {
 			EntityComposer.suspend(renderLayers);
 		} else {
 			renderLayers();
-		}
-
-		if (pulseGlow) {
-			const copies = layers.map(layer => ({
-				...layer,
-				scale: [layer.scale[0], layer.scale[1]],
-				pos: [layer.pos[0], layer.pos[1]]
-			}));
-			const at = [_position[0], _position[1]];
-			EntityComposer.defer(() =>
-				SpriteRenderer.runWithDepth(true, false, false, () => {
-					const zIndex = SpriteRenderer.zIndex;
-					SpriteRenderer.zIndex = zIndex + 100;
-					renderPulseGlow(entity, copies, spr, pal, files, at, isPc);
-					SpriteRenderer.zIndex = zIndex;
-				})
-			);
-		}
-
-		// EF_ASURABODY (soul link): the client's blue additive outline, after the layer
-		if (entity._asuraStart != null && type !== 'shadow' && type !== 'cartshadow') {
-			// drawn over the composed character, as the client's additive pass is; the layers are copied, as the
-			// frame's own may change before then
-			const copies = layers.map(layer => ({
-				...layer,
-				scale: [layer.scale[0], layer.scale[1]],
-				pos: [layer.pos[0], layer.pos[1]]
-			}));
-			const at = [_position[0], _position[1]];
-			// the client's additive queue tests depth but never writes it; the copies lie in the composite's plane,
-			// so they are moved clearly in front of it (the usual zIndex step is under the depth buffer's precision
-			// there and the head's copies failed the test)
-			EntityComposer.defer(() =>
-				SpriteRenderer.runWithDepth(true, false, false, () => {
-					const zIndex = SpriteRenderer.zIndex;
-					SpriteRenderer.zIndex = zIndex + 100;
-					renderAsuraOutline(entity, copies, spr, pal, files, at);
-					SpriteRenderer.zIndex = zIndex;
-				})
-			);
 		}
 
 		if (pulseGlow) {
