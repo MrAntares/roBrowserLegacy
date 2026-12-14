@@ -13,15 +13,18 @@ import glMatrix from 'Utils/gl-matrix.js';
 import Client from 'Core/Client.js';
 import Altitude from 'Renderer/Map/Altitude.js';
 import Camera from 'Renderer/Camera.js';
-import { TARGET_TICK_MS, castSize, spinAngle, targetAlpha } from './MagicTargetSim.js';
+import { TARGET_TICK_MS, castSize, spinAngle, targetAlpha, scopeTexture } from './MagicTargetSim.js';
+import { serviceOption } from './RagEffect/ServiceOptions.js';
 import _vertexShader from './MagicTarget.vs?raw';
 import _fragmentShader from './MagicTarget.fs?raw';
 
-// Load dependencies
+/** TT_MIN_EFFECT_ON_OFF */
+const TT_MIN_EFFECT_ON_OFF = 229;
+
 /**
- * @var {WebGLTexture}
+ * @var {Object<string, WebGLTexture|null>} the scope textures by file (null while loading)
  */
-let _texture;
+const _textures = {};
 
 /**
  * @var {WebGLProgram}
@@ -51,6 +54,7 @@ class MagicTarget {
 		this.x = x;
 		this.y = y;
 		this.size = castSize(id);
+		this.texture = scopeTexture(id, !!serviceOption(TT_MIN_EFFECT_ON_OFF));
 		this.startTick = startTick || 0;
 		this.endTick = endTick;
 		this.matrix = mat4.create();
@@ -66,6 +70,16 @@ class MagicTarget {
 			this.vertCount = 0;
 			this.ready = true;
 			return;
+		}
+
+		const file = this.texture.file;
+		if (!(file in _textures)) {
+			_textures[file] = null;
+			Client.loadFile('data/texture/effect/' + file, buffer => {
+				WebGL.texture(gl, buffer, texture => {
+					_textures[file] = texture;
+				});
+			});
 		}
 
 		const data = Altitude.generatePlane(this.x, this.y, this.size);
@@ -97,7 +111,8 @@ class MagicTarget {
 	 */
 	render(gl, tick) {
 		this.needCleanUp = this.endTick < tick;
-		if (!this.vertCount) {
+		const texture = _textures[this.texture.file];
+		if (!this.vertCount || !texture) {
 			return;
 		}
 
@@ -108,7 +123,8 @@ class MagicTarget {
 		mat4.identity(this.matrix);
 		mat4.rotateZ(this.matrix, this.matrix, angle);
 		gl.uniformMatrix4fv(_program.uniform.uRotationMat, false, this.matrix);
-		gl.uniform1f(_program.uniform.uAlpha, targetAlpha(angle) / 255);
+		gl.uniform1f(_program.uniform.uAlpha, Math.trunc(targetAlpha(angle) * this.texture.alphaScale) / 255);
+		gl.bindTexture(gl.TEXTURE_2D, texture);
 
 		gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
 
@@ -126,13 +142,7 @@ class MagicTarget {
 	 */
 	static init(gl) {
 		_program = WebGL.createShaderProgram(gl, _vertexShader, _fragmentShader);
-
-		Client.loadFile('data/texture/effect/magic_target.tga', buffer => {
-			WebGL.texture(gl, buffer, texture => {
-				_texture = texture;
-				this.ready = true;
-			});
-		});
+		this.ready = true;
 	}
 
 	/**
@@ -141,9 +151,11 @@ class MagicTarget {
 	 * @param {object} webgl context
 	 */
 	static free(gl) {
-		if (_texture) {
-			gl.deleteTexture(_texture);
-			_texture = null;
+		for (const file of Object.keys(_textures)) {
+			if (_textures[file]) {
+				gl.deleteTexture(_textures[file]);
+			}
+			delete _textures[file];
 		}
 
 		if (_program) {
@@ -175,9 +187,8 @@ class MagicTarget {
 		gl.uniform1f(uniform.uFogFar, fog.far);
 		gl.uniform3fv(uniform.uFogColor, fog.color);
 
-		// Texture
+		// Texture: each scope binds its own (render)
 		gl.activeTexture(gl.TEXTURE0);
-		gl.bindTexture(gl.TEXTURE_2D, _texture);
 		gl.uniform1i(uniform.uDiffuse, 0);
 
 		// Enable all attributes

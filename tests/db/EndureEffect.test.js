@@ -14,7 +14,7 @@ import { endureEffect, endureStreakEffect } from '../../src/DB/Effects/EndureEff
 
 let seed = 7;
 const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-const TICK = 1000 / 60;
+const TICK = 16; // the client's effect clock: 1000 / 60 in integers
 
 describe('Endure (effect 11)', () => {
 	it('plays EF_Endure.wav with endure.tga for 80 ticks, then the streaks', () => {

@@ -1,3 +1,4 @@
+import MapSkyData from 'DB/Effects/MapSkyData.js';
 import ViewPointTable from 'DB/Map/ViewPointTable.js';
 
 export function createDBLoadPlan(DB, context) {
@@ -169,6 +170,11 @@ export function createDBLoadPlan(DB, context) {
 				null,
 				false
 			);
+			// Sky of each map (CMapSkyMgr: MapSkyData)
+			const onMapSky = onLoad();
+			MapSkyData.load(DB.LUA_PATH)
+				.catch(error => console.warn('[MapSkyData] ', error))
+				.finally(() => onMapSky());
 
 			if (PACKETVER.value >= 20141008) {
 				const onMonsterEnd = onLoad();

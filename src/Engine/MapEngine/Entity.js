@@ -78,6 +78,9 @@ function maybeTriggerPetHuntingTalk(srcEntity) {
 		Session.pet.lastTalk = Date.now();
 	}
 }
+import { equipmentEffect } from 'Renderer/Effects/RagEffect/StatusChange.js';
+import { bindRagEffects } from 'Renderer/Effects/RagEffect/RagEffectEngine.js';
+import { whenHatScriptLoaded } from 'DB/Effects/HatEffectLoader.js';
 
 // Excludes for skill name display
 const SkillNameDisplayExclude = [
@@ -3046,65 +3049,30 @@ function addStateEffect(AID, OldState, NewState, Status, EffectId) {
 }
 
 /**
- * Handle hat effect packet - add or remove hat effects on entity
+ * ZC_EQUIPMENT_EFFECT: a unit's hat effects and costume footprints (PCs, monsters, NPCs, any unit
+ * rAthena's hateffect gives them to). The client's CGameActor::ReceiveStatusChangeList takes each as
+ * EFST_HEAD_EQUIPMENT_EFFECT: SetStackedEffect(id + EF_HAT_EFFECT_BASE), with HatEffect_F's answers.
  */
 function onHatEffects(pkt) {
 	const entity = EntityManager.get(pkt.GID);
-	if (!entity) {
+	const ids = pkt.hatEffectIDs;
+	if (!entity || !ids || !ids.length) {
 		return;
 	}
 
-	let i, count, hatEffectID, hatEffect;
+	// the client effect runtime (and its HatEffect_F calls): at login this packet can come before
+	// anything else has bound it
+	bindRagEffects(EffectManager);
 
-	// Remove effects when disabled
-	if (pkt.enabled !== 1) {
-		if (pkt.hatEffectIDs && pkt.hatEffectIDs.length) {
-			for (i = 0, count = pkt.hatEffectIDs.length; i < count; ++i) {
-				EffectManager.removeHatEffect(pkt.GID, Number(pkt.hatEffectIDs[i]));
-				if (entity._hatEffects) {
-					delete entity._hatEffects[pkt.hatEffectIDs[i]];
-				}
-			}
+	const on = pkt.enabled === 1;
+	whenHatScriptLoaded(() => {
+		if (EntityManager.get(pkt.GID) !== entity) {
+			return;
 		}
-		return;
-	}
-
-	// Initialize tracking object
-	if (!entity._hatEffects) {
-		entity._hatEffects = {};
-	}
-
-	// Add new effects from packet
-	const effectIds = pkt.hatEffectIDs || [];
-	for (i = 0, count = effectIds.length; i < count; ++i) {
-		hatEffectID = effectIds[i];
-
-		// Skip if already present
-		if (entity._hatEffects[hatEffectID]) {
-			continue;
+		for (let i = 0; i < ids.length; ++i) {
+			equipmentEffect(entity, Number(ids[i]), on);
 		}
-
-		hatEffect = DB.getHatResource(hatEffectID);
-		if (!hatEffect) {
-			continue;
-		}
-
-		EffectManager.spamHatEffect({
-			Init: { ownerAID: pkt.GID, ownerEntity: entity, startTick: Renderer.tick },
-			effect: {
-				effectID: hatEffectID,
-				hatEffectID: hatEffect.hatEffectID,
-				file: hatEffect.resourceFileName,
-				xOffset: hatEffect.hatEffectPosX,
-				yOffset: hatEffect.hatEffectPos,
-				isAttachedHead: hatEffect.isAttachedHead,
-				isRenderBeforeCharacter: hatEffect.isRenderBeforeCharacter,
-				head: hatEffect.isAttachedHead,
-				isAdjustPositionWhenShrinkState: hatEffect.isAdjustPositionWhenShrinkState,
-				isAdjustSizeWhenShrinkState: hatEffect.isAdjustSizeWhenShrinkState
-			}
-		});
-	}
+	});
 }
 
 function processBlockStatus(entity, pkt) {

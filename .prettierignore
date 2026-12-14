@@ -33,3 +33,6 @@ docs/
 *.config.js
 webpack.config.js
 rollup.config.js
+
+# Generated from the official client by roBrowser-rodecomp/tools/cpp2js
+src/Renderer/Effects/RagEffect/gen/

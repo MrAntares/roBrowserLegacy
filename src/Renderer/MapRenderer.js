@@ -661,7 +661,7 @@ function onMapComplete(success, error) {
 	const gl = Renderer.getContext();
 
 	SpriteRenderer.init(gl);
-	Sky.init(gl, worldResource);
+	Sky.init(gl, worldResource, this.fog);
 	Damage.init(gl);
 	EffectManager.init(gl);
 	ScreenEffectManager.init(gl, worldResource);

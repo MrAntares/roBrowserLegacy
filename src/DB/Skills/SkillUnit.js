@@ -176,4 +176,14 @@ SkillUnitEnd[SU.UNT_TOTEM_OF_TUTELARY] = ['totem_of_tutelary_bottom_end', 'totem
 SkillUnitEnd[SU.UNT_KUNAIWAIKYOKU] = ['kunaiarea_01_end'];
 SkillUnitEnd[SU.UNT_SHINKIROU] = ['shinkirou_idle_end'];
 
+/**
+ * CSkill::GetModelName (Skill.cpp): the model a unit stands on its cell, for units whose effects the client's own
+ * code draws (SkillObjects.js), which leaves the model to this table
+ */
+export const SkillUnitModel = {};
+SkillUnitModel[SU.UNT_DEEPBLINDTRAP] = 'ef_trap_4_deepblind';
+SkillUnitModel[SU.UNT_SOLIDTRAP] = 'ef_trap_4_solid';
+SkillUnitModel[SU.UNT_SWIFTTRAP] = 'ef_trap_4_swift';
+SkillUnitModel[SU.UNT_FLAMETRAP] = 'ef_trap_4_flame';
+
 export default SkillUnit;
