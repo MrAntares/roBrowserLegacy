@@ -615,7 +615,8 @@ export function createEffectActor() {
 		movementState: [0, 0, 0, 0, 0],
 		exclusiveEffects: [],
 		virtue: 0,
-		appearanceFlags: 0
+		appearanceFlags: 0,
+		alternateDoramAppearance: [0]
 	});
 }
 
