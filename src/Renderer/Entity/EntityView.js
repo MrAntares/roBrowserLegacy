@@ -311,6 +311,10 @@ function UpdateBody(job) {
 
 	if (this.costume) {
 		job = this.costume;
+	} else if (isTransformation) {
+		// a form (Werewolf, Wereraptor, a monster) still on: called with the base job, as getting off a cash mount
+		// does (EntityState's all-riding setter), the body is the form's, not the job's
+		job = this._effectiveJob;
 	}
 
 	// Resize character
@@ -616,6 +620,13 @@ function UpdateBodyStyle(look) {
 				}
 			}
 
+			// a form still on (Werewolf, Wereraptor, a monster) and no mount: the body is the form's, without a style,
+			// as UpdateBody draws it (this runs after it and would put the job's own body back)
+			if (!this.costume && hasTransformation.call(this)) {
+				job = this._effectiveJob;
+				look = 0;
+			}
+
 			if (this.costume) {
 				const mountValue = this._allRidingState ? AllMountTable[look] : MountTable[look];
 				if (
@@ -633,6 +644,10 @@ function UpdateBodyStyle(look) {
 			}
 
 			path = this.isAdmin ? DB.getAdminPath(this._sex) : DB.getBodyPath(job, this._sex, look, cashMountCostume);
+			// CPlayer::LoadEquip: the Mado armour's body, as UpdateBody draws it (this runs after it and replaces it)
+			if (path && !this.isAdmin && (this._madogearType | 0) === MADOGEAR_TYPE_ARMOR) {
+				path = madogearArmorPath(path);
+			}
 
 			// The job whose sprite getBodyPath picked, so the palette can be the one made for it: a
 			// body style draws the `costume_1` body of `look`, mounted or not, and that body has

@@ -737,7 +737,7 @@ export default class ReplayPlayer {
 				BasicInfo.update('jlvl', Session.Entity.joblevel);
 				BasicInfo.update('zeny', Session.Entity.money);
 				BasicInfo.update('name', Session.Entity.display.name);
-				BasicInfo.update('job', Session.Entity.job);
+				BasicInfo.update('job', Session.Entity._job);
 				BasicInfo.update('hp', Session.Entity.life.hp, Session.Entity.life.hp_max);
 				BasicInfo.update('sp', Session.Entity.life.sp, Session.Entity.life.sp_max);
 				BasicInfo.update('weight', Session.Entity.weight, Session.Entity.max_weight);
