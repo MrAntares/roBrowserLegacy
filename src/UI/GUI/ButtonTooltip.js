@@ -4,7 +4,16 @@
  * The text box the client shows above a button under the mouse
  * (UIButton::OnMouseHover -> CMode::ShowTooltip): one box for the whole
  * game, 20px above the button, kept inside the screen.
+ *
+ * A window's close button shows the key that toggles the window
+ * (GetBeHaviorOfWindow in the client's hotkey.lub), here read from
+ * roBrowser's own key settings so a changed key shows the new one.
+ * Minimize buttons stay quiet, except the basic info window's.
  */
+
+import KEYS from 'Controls/KeyEventHandler.js';
+import ShortCutControls from 'Preferences/ShortCutControls.js';
+import UIVersionManager from 'UI/UIVersionManager.js';
 
 /**
  * The client's box (UITransBalloonText): 0x88000000 behind, a 0x5C5C5C rim,
@@ -116,4 +125,71 @@ export function attachButtonTooltip(button, text) {
 	});
 	button.addEventListener('mouseleave', hideButtonTooltip);
 	button.addEventListener('mousedown', hideButtonTooltip);
+}
+
+/**
+ * The key bound to a window command, as the client writes it ("Alt + E")
+ *
+ * @param {string} component public name ('Inventory', not 'InventoryV3')
+ * @param {string} cmd
+ * @return {string} '' when no key is bound
+ */
+export function shortcutText(component, cmd) {
+	for (const shortcut of Object.values(ShortCutControls.ShortCuts || {})) {
+		if (!shortcut || shortcut.component !== component || shortcut.cmd !== cmd) {
+			continue;
+		}
+		const key = shortcut.cust || shortcut.init;
+		if (!key) {
+			return '';
+		}
+		const name = KEYS.toReadableKey(parseInt(key.key, 10));
+		if (!name) {
+			return '';
+		}
+		const parts = [];
+		if (key.ctrl) {
+			parts.push('Ctrl');
+		}
+		if (key.alt) {
+			parts.push('Alt');
+		}
+		if (key.shift) {
+			parts.push('Shift');
+		}
+		parts.push(name);
+		return parts.join(' + ');
+	}
+	return '';
+}
+
+/**
+ * The public name a versioned window answers to ('InventoryV3' -> 'Inventory')
+ *
+ * @param {string} name
+ * @return {string}
+ */
+export function publicName(name) {
+	return UIVersionManager.getPublicName(name) || name;
+}
+
+/**
+ * Give a window's close button (and the basic info window's minimize button)
+ * the key that does the same
+ *
+ * @param {object} component a GUIComponent
+ */
+export function attachFrameTooltips(component) {
+	const root = component.getRoot && component.getRoot();
+	if (!root) {
+		return;
+	}
+	const name = () => publicName(component.name);
+	root.querySelectorAll('.close').forEach(button => {
+		attachButtonTooltip(button, () => shortcutText(name(), 'TOGGLE'));
+	});
+	// the basic info window's minimize button is its top bar's right button
+	root.querySelectorAll('.mini, .topbar > .right').forEach(button => {
+		attachButtonTooltip(button, () => (name() === 'BasicInfo' ? shortcutText('BasicInfo', 'EXTEND') : ''));
+	});
 }

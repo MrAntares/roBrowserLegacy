@@ -17,6 +17,21 @@ class UIVersionManager {
 		return name in _UIAliases ? _UIAliases[name] : false;
 	}
 
+	/**
+	 * The public name a selected version answers to ('InventoryV3' -> 'Inventory')
+	 *
+	 * @param {string} name
+	 * @return {string|false}
+	 */
+	static getPublicName(name) {
+		for (const [publicName, alias] of Object.entries(_UIAliases)) {
+			if (alias === name) {
+				return publicName;
+			}
+		}
+		return false;
+	}
+
 	static selectUIVersion(publicName, versionInfo) {
 		let SelectedUI = versionInfo.default;
 		let _maxDate = 0;

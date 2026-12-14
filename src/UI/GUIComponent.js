@@ -10,6 +10,7 @@
  */
 
 import CommonCSS from 'UI/Common.css?raw';
+import { attachFrameTooltips } from 'UI/GUI/ButtonTooltip.js';
 import Mouse from 'Controls/MouseEventHandler.js';
 import Session from 'Engine/SessionStorage.js';
 import ClampToViewport from 'UI/ClampToViewport.js';
@@ -140,6 +141,9 @@ class GUIComponent {
 
 		// Mouse intersection handling
 		this._setupMouseMode();
+
+		// The close button names the key that does the same (client tooltip)
+		attachFrameTooltips(this);
 
 		this._host.remove();
 		whenDrawn.suspend(this._host);
