@@ -2301,15 +2301,27 @@ function onEntityCastSkill(pkt) {
 			});
 		}
 
-		// ST_BEGIN_SKILL ends in ST_STAND when the cast gauge runs out or the cast is dispelled with no result to
-		// take over (CGameActor::Render after AM_DELETE_SKILL_RECHARGEGAGE, CGameMode::ReceiveDispel): a cast the
-		// server answers with nothing (a failed Tarot Card) does not hold the pose
+		// Record the active cast pose so failure (ZC_ACK_TOUSESKILL) and cancel (ZC_DISPEL) can reset
+		// non-SKILL cast poses such as ST_PICKUP for Hunter traps (HT_LANDMINE, HT_BLASTMINE, etc.).
+		if (castState !== 0 && pkt.delayTime) {
+			srcEntity._castPose = {
+				action: srcEntity.action,
+				tick: srcEntity.animation.tick
+			};
+		} else {
+			srcEntity._castPose = null;
+		}
+
+		// ST_BEGIN_SKILL (and other cast poses such as ST_PICKUP) ends in ST_STAND when the cast gauge runs out
+		// or the cast is dispelled with no result to take over (CGameActor::Render after AM_DELETE_SKILL_RECHARGEGAGE,
+		// CGameMode::ReceiveDispel): a cast the server answers with nothing (a failed Tarot Card or trap) does not hold the pose
 		const cast = srcEntity.cast;
-		if (castState === 8 && pkt.delayTime && !hideCastBar && (!cast.onComplete || cast.onComplete.castStand)) {
+		if (castState !== 0 && pkt.delayTime && !hideCastBar && (!cast.onComplete || cast.onComplete.castStand)) {
 			const castAction = srcEntity.action;
 			const castTick = srcEntity.animation.tick;
 			const castStand = function () {
 				if (srcEntity.action === castAction && srcEntity.animation.tick === castTick) {
+					srcEntity._castPose = null;
 					// CPc::SetState(ST_STAND) out of ST_BEGIN_SKILL: JobActionBase's stand, the ready-to-fight action
 					srcEntity.setAction({ action: srcEntity.ACTION.READYFIGHT, frame: 0, repeat: true, play: true });
 				}
@@ -2457,7 +2469,12 @@ function onEntityCastCancel(pkt) {
 		entity.cast.clean();
 		entity.isCastingSkill = false;
 		entity.isMotionFreezed = false;
-		if (entity.action === entity.ACTION.SKILL && !entity.animation.play) {
+		const inCastPose =
+			entity._castPose &&
+			entity.action === entity._castPose.action &&
+			entity.animation.tick === entity._castPose.tick;
+		entity._castPose = null;
+		if (inCastPose || (entity.action === entity.ACTION.SKILL && !entity.animation.play)) {
 			entity.setState(entity.ACTION.IDLE, false);
 		}
 
