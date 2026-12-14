@@ -55,7 +55,7 @@ import CartItems from 'UI/Components/CartItems/CartItems.js';
 import ScreenEffectManager from 'Renderer/ScreenEffectManager.js';
 import { updateStatusEffects } from 'Engine/MapEngine/StatusEffects.js';
 import { sendPetAct } from 'Engine/MapEngine/Pet.js';
-import { bowAttackTiming } from 'Renderer/Effects/ArrowFlight.js';
+import { arrowFlightBetween, bowAttackTiming } from 'Renderer/Effects/ArrowFlight.js';
 
 const MER_TALK_STATUS = {
 	[StatusConst.MER_FLEE]: 'FLEE UP!',
@@ -819,12 +819,14 @@ function onEntityAction(pkt) {
 				hitDelayMs = releaseDelayMs + getMonsterAttackDelayBonus(srcEntity.job, false);
 
 				if (dstEntity && srcEntity.job in AttackEffect.PROJECTILE) {
-					// Non player projectiles launch at releaseDelayMs, before the impact delay bonus
+					// Launch one flight duration before impact so arrival matches hitDelayMs
+					const flightMs = arrowFlightBetween(srcEntity.position, dstEntity.position);
+					const launchDelayMs = Math.max(releaseDelayMs, hitDelayMs - flightMs);
 					const EF_Init_Par = {
 						effectId: AttackEffect.PROJECTILE[srcEntity.job],
 						ownerAID: dstEntity.GID,
 						otherAID: srcEntity.GID,
-						startTick: Renderer.tick + releaseDelayMs,
+						startTick: Renderer.tick + launchDelayMs,
 						otherPosition: srcEntity.position
 					};
 					EffectManager.spam(EF_Init_Par);
