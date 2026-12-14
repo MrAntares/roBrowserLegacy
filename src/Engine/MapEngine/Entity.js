@@ -90,6 +90,7 @@ import {
 import { hasEfstAction } from 'Renderer/Effects/RagEffect/EfstActions.js';
 import { bindRagEffects } from 'Renderer/Effects/RagEffect/RagEffectEngine.js';
 import { g_effectMgr } from 'Renderer/Effects/RagEffect/CppRuntime.js';
+import MapPreferences from 'Preferences/Map.js';
 
 /** the Rolling Cutter counts over an actor (EFST_ROLLINGCUTTER): 10 of each */
 const EF_NEW_ROLLINGCUTTER_COUNT_01 = 1300;
@@ -2854,7 +2855,8 @@ function onEntityStatusChange(pkt) {
 				g_effectMgr.Retire(entity.GID, EF_NEW_ROLLINGCUTTER_COUNT_01 + i);
 				g_effectMgr.Retire(entity.GID, EF_MINEFFECT_ROLLINGCUTTER_01 + i);
 			}
-			if (count > 0) {
+			// /effect off: no new count, as EffectManager.spam does (the old one still goes)
+			if (count > 0 && MapPreferences.effect) {
 				const first = serviceOption(229) ? EF_MINEFFECT_ROLLINGCUTTER_01 : EF_NEW_ROLLINGCUTTER_COUNT_01;
 				g_effectMgr.Spawn(entity.GID, first + count - 1, 0.0, 0.0, 0.0, 0, -1, 0, 0);
 			}
