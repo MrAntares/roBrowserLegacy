@@ -89,6 +89,11 @@ import {
 } from 'Renderer/Effects/RagEffect/StatusChange.js';
 import { hasEfstAction } from 'Renderer/Effects/RagEffect/EfstActions.js';
 import { bindRagEffects } from 'Renderer/Effects/RagEffect/RagEffectEngine.js';
+import { g_effectMgr } from 'Renderer/Effects/RagEffect/CppRuntime.js';
+
+/** the Rolling Cutter counts over an actor (EFST_ROLLINGCUTTER): 10 of each */
+const EF_NEW_ROLLINGCUTTER_COUNT_01 = 1300;
+const EF_MINEFFECT_ROLLINGCUTTER_01 = 1467;
 import { fastMoveEffects } from 'Renderer/Effects/RagEffect/RagEffectRenderer.js';
 import { whenHatScriptLoaded } from 'DB/Effects/HatEffectLoader.js';
 import * as SkillActions from 'Renderer/Effects/RagEffect/SkillActions.js';
@@ -1743,17 +1748,6 @@ function onEntityUseSkill(pkt) {
 			ChatBox.addText('You got ' + pkt.level + ' zeny.', ChatBox.TYPE.BLUE, ChatBox.FILTER.ITEM);
 		}
 
-		if (pkt.SKID === SkillId.GC_ROLLINGCUTTER) {
-			if (dstEntity.RollCounter) {
-				const EF_Init_Par = {
-					effectId: EffectConst.EF_ROLLING1 + dstEntity.RollCounter - 1,
-					ownerAID: dstEntity.GID
-				};
-
-				EffectManager.spam(EF_Init_Par);
-			}
-		}
-
 		// ReceiveSkillUse's TK_SEVENWIND case draws it when the client's code does (SkillDamage.handlesSkill)
 		if (pkt.SKID === SkillId.TK_SEVENWIND && !SkillDamage.handlesSkill(pkt.SKID)) {
 			if (pkt.level) {
@@ -2846,13 +2840,26 @@ function onEntityStatusChange(pkt) {
 			});
 			break;
 
-		case StatusConst.ROLLINGCUTTER:
-			if (pkt.state == 1) {
-				entity.RollCounter = pkt.val[0];
-			} else {
-				entity.RollCounter = 0;
+		case StatusConst.ROLLINGCUTTER: {
+			// CGameActor's EFST_ROLLINGCUTTER (GameObject.cpp): the count over the actor, EF_NEW_ROLLINGCUTTER_COUNT_<n>
+			// (EF_MINEFFECT_ROLLINGCUTTER_<n> with the lighter effects), the last count's taken away first; all of
+			// them when the status ends
+			const count = pkt.state == 1 ? pkt.val[0] : 0;
+			entity.RollCounter = count;
+			if (pkt.state == 1 && !(count > 0 && count <= 10)) {
+				break;
+			}
+			bindRagEffects(EffectManager);
+			for (let i = 0; i < 10; ++i) {
+				g_effectMgr.Retire(entity.GID, EF_NEW_ROLLINGCUTTER_COUNT_01 + i);
+				g_effectMgr.Retire(entity.GID, EF_MINEFFECT_ROLLINGCUTTER_01 + i);
+			}
+			if (count > 0) {
+				const first = serviceOption(229) ? EF_MINEFFECT_ROLLINGCUTTER_01 : EF_NEW_ROLLINGCUTTER_COUNT_01;
+				g_effectMgr.Spawn(entity.GID, first + count - 1, 0.0, 0.0, 0.0, 0, -1, 0, 0);
 			}
 			break;
+		}
 
 		case StatusConst.CAMOUFLAGE:
 			if (pkt.state == 1) {

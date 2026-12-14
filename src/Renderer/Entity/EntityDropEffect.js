@@ -9,6 +9,7 @@
  */
 
 import EffectConst from 'DB/Effects/EffectConst.js';
+import Altitude from 'Renderer/Map/Altitude.js';
 
 const dropEffects = [
 	EffectConst.DROPEFFECT_PINK,
@@ -51,10 +52,14 @@ class DropEffect {
 			// drop effect is already loaded
 			if (!this.isLoaded) {
 				// add drop effect
+				const [x, y, z] = this.entity.position;
 				effectManager.spam({
 					ownerAID: this.entity.GID,
-					// set the position of the drop effect directly on the ground
-					position: [this.entity.position[0], this.entity.position[1], this.entity.position[2] - 7.5],
+					// on the ground under the item. The client's effect (CItem: the item's x and z at the terrain's
+					// height, Item.cpp) starts there itself; roBrowser's .str rows are lowered from the falling item
+					position: effectManager.isClientEffect(effect)
+						? [x, y, Altitude.getCellHeight(x, y)]
+						: [x, y, z - 7.5],
 					effectId: effect,
 					persistent: true
 				});
