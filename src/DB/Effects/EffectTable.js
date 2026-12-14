@@ -40,14 +40,7 @@ import CastCone from 'Renderer/Effects/CastCone.js';
 import CastCircle from 'Renderer/Effects/CastCircle.js';
 import CastRing from 'Renderer/Effects/CastRing.js';
 import { endureEffect } from 'DB/Effects/EndureEffect.js';
-import {
-	hit1Effect,
-	hit2Effect,
-	hit3Effect,
-	hit4Effect,
-	hit5Effect,
-	hit6Effect
-} from 'DB/Effects/HitEffects.js';
+import { hit1Effect, hit2Effect, hit3Effect, hit4Effect, hit5Effect, hit6Effect } from 'DB/Effects/HitEffects.js';
 import { arrowShowerEffects } from 'DB/Effects/ArrowShowerEffects.js';
 import { arrowFlightBetween } from 'Renderer/Effects/ArrowFlight.js';
 import BoltRain from 'Renderer/Effects/BoltRain.js';

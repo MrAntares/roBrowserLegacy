@@ -270,12 +270,18 @@ export function planHit1Sparks(facing = 0, random = Math.random) {
 	const sparks = [];
 	for (let i = 0; i < HIT_EFFECT.hit1.particleCount; i++) {
 		sparks.push(
-			createSparkPlan({ lonBase: facing - 40, speedRange: 90, speedBase: 60, shrink: false, gravity: false }, random)
+			createSparkPlan(
+				{ lonBase: facing - 40, speedRange: 90, speedBase: 60, shrink: false, gravity: false },
+				random
+			)
 		);
 	}
 	for (let i = 0; i < HIT_EFFECT.hit1.gravityParticleCount; i++) {
 		sparks.push(
-			createSparkPlan({ lonBase: facing + 140, speedRange: 90, speedBase: 60, shrink: false, gravity: true }, random)
+			createSparkPlan(
+				{ lonBase: facing + 140, speedRange: 90, speedBase: 60, shrink: false, gravity: true },
+				random
+			)
 		);
 	}
 	return sparks;
@@ -292,7 +298,10 @@ export function planHit3Sparks(facing = 0, random = Math.random) {
 	const sparks = [];
 	for (let i = 0; i < HIT_EFFECT.hit3.particleCount; i++) {
 		sparks.push(
-			createSparkPlan({ lonBase: facing - 40, speedRange: 120, speedBase: 80, shrink: true, gravity: false }, random)
+			createSparkPlan(
+				{ lonBase: facing - 40, speedRange: 120, speedBase: 80, shrink: true, gravity: false },
+				random
+			)
 		);
 	}
 	return sparks;
@@ -309,7 +318,10 @@ export function planHit4Sparks(facing = 0, random = Math.random) {
 	const sparks = [];
 	for (let i = 0; i < HIT_EFFECT.hit4.particleCount; i++) {
 		sparks.push(
-			createSparkPlan({ lonBase: facing - 40, speedRange: 90, speedBase: 60, shrink: true, gravity: false }, random)
+			createSparkPlan(
+				{ lonBase: facing - 40, speedRange: 90, speedBase: 60, shrink: true, gravity: false },
+				random
+			)
 		);
 	}
 	return sparks;
