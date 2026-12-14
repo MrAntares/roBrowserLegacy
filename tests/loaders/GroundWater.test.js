@@ -190,3 +190,29 @@ describe('GND actor lighting', () => {
 		expect(light[(2 + 8) * 3 + 1]).toBeLessThan(1);
 	});
 });
+
+describe('GND top tiles', () => {
+	it('splits a cell on its 1-2 diagonal, as the client draws the 0 1 2 3 strip', () => {
+		const gnd = new GND(buildGnd(8, { defaults, zones: [-5, 10] }));
+		gnd.surfaces.forEach(surface => (surface.tile_up = -1));
+		// one raised corner: the 0-3 and 1-2 splits disagree inside the cell
+		gnd.surfaces[0].tile_up = 0;
+		gnd.surfaces[0].height = [0, 0, 0, -10];
+		const { mesh, meshVertCount } = gnd.compile(gnd.water);
+
+		expect(meshVertCount).toBe(6);
+		const corners = [];
+		for (let i = 0; i < 6; ++i) {
+			corners.push([mesh[i * 12], mesh[i * 12 + 1], mesh[i * 12 + 2]]);
+		}
+		// corners 0 (0,0), 1 (2,0), 2 (0,2) then 1, 3 (2,2), 2
+		expect(corners).toEqual([
+			[0, 0, 0],
+			[2, 0, 0],
+			[0, 0, 2],
+			[2, 0, 0],
+			[2, -10, 2],
+			[0, 0, 2]
+		]);
+	});
+});
