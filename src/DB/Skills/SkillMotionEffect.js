@@ -14,8 +14,10 @@
  *  - the skill is not in NO_MOTION_EFFECT_RANGES;
  *  - the packet's level is not -2.
  *
- * Skills whose value comes from data roBrowser does not read (skilleffectinfo
- * rows, registered skill objects) are left out (UNKNOWN_RANGES).
+ * The tables follow CSession::GetSkillActionInfo2 (SkillActionInfo.cpp): a
+ * skilleffectinfo row's beginEffectID first (only Kagerou/Oboro skills and
+ * ECLAGE_RECALL have one), then the switch, then none for 5401-5507,
+ * 6001-6006 and 6525-6606, else EF_BASH.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -55,83 +57,7 @@ export const NO_MOTION_EFFECT_RANGES = [
 	[5004, 5004]
 ];
 
-/** Skill id ranges, inclusive, whose motion effect roBrowser does not know. */
-export const UNKNOWN_RANGES = [
-	[275, 275],
-	[292, 293],
-	[722, 722],
-	[751, 751],
-	[754, 755],
-	[786, 791],
-	[793, 793],
-	[1014, 1014],
-	[1172, 1175],
-	[1178, 1178],
-	[1192, 1193],
-	[1202, 1204],
-	[1217, 1217],
-	[1220, 1222],
-	[1226, 1226],
-	[1252, 1252],
-	[1256, 1257],
-	[1259, 1260],
-	[1262, 1263],
-	[1345, 1346],
-	[1354, 1354],
-	[1360, 1368],
-	[1377, 1377],
-	[1383, 1393],
-	[1395, 1395],
-	[1420, 1424],
-	[1453, 1456],
-	[1559, 1559],
-	[1665, 1665],
-	[2552, 2552],
-	[2554, 2558],
-	[2560, 2562],
-	[2564, 2564],
-	[2566, 2570],
-	[2574, 2574],
-	[2576, 2577],
-	[2579, 2579],
-	[2582, 2582],
-	[2586, 2586],
-	[2588, 2588],
-	[2590, 2590],
-	[2592, 2592],
-	[2594, 2594],
-	[2600, 2600],
-	[2602, 2603],
-	[2606, 2607],
-	[2609, 2610],
-	[3004, 3009],
-	[3011, 3011],
-	[3013, 3027],
-	[3029, 3029],
-	[3031, 3034],
-	[5002, 5002],
-	[5050, 5051],
-	[5053, 5053],
-	[5202, 5206],
-	[5208, 5209],
-	[5211, 5213],
-	[5255, 5257],
-	[5260, 5267],
-	[5285, 5286],
-	[5291, 5293],
-	[5328, 5328],
-	[5330, 5330],
-	[5334, 5334],
-	[5351, 5356],
-	[5358, 5360],
-	[5362, 5362],
-	[5364, 5364],
-	[5403, 5507],
-	[6001, 6006],
-	[6502, 6522]
-];
-
-/** Skill id ranges, inclusive, whose motion effect is none (-1 in the client's table). */
+/** Skill id ranges, inclusive, whose motion effect is none (EF_NONE in the client's switch, or its 4th-job ranges). */
 export const NONE_RANGES = [
 	[28, 29],
 	[34, 34],
@@ -305,6 +231,7 @@ export const NONE_RANGES = [
 	[5389, 5393],
 	[5401, 5507],
 	[6001, 6006],
+	[6525, 6606],
 	[8009, 8009],
 	[8012, 8012],
 	[8204, 8204],
@@ -320,6 +247,7 @@ export const NONE_RANGES = [
 
 /** Motion effects other than the default: effect id -> skill id ranges, inclusive. */
 export const MOTION_EFFECT_RANGES = {
+	// EF_BEGINSPELL
 	12: [
 		[9, 27],
 		[30, 33],
@@ -337,13 +265,37 @@ export const MOTION_EFFECT_RANGES = {
 		[2278, 2279],
 		[2533, 2534],
 		[2536, 2537],
+		[3018, 3018],
+		[3026, 3026],
+		[3035, 3035],
 		[8222, 8222]
 	],
+	// EF_INCAGIDEX
 	43: [[45, 45]],
+	// EF_FIREHIT
 	49: [[719, 719]],
-	56: [[8410, 8410]],
+	// EF_BEGINSPELL2
+	54: [[3014, 3014]],
+	// EF_BEGINSPELL3
+	55: [
+		[3015, 3015],
+		[3021, 3021],
+		[3029, 3029]
+	],
+	// EF_BEGINSPELL4
+	56: [
+		[3017, 3017],
+		[8410, 8410]
+	],
+	// EF_BEGINSPELL5
+	57: [[3011, 3011]],
+	// EF_BEGINSPELL6
 	58: [[2275, 2275]],
+	// EF_BEGINSPELL7
+	59: [[3013, 3013]],
+	// EF_BRANDISH2
 	144: [[57, 57]],
+	// EF_BLUECASTING
 	441: [
 		[2034, 2034],
 		[2257, 2257],
@@ -351,21 +303,26 @@ export const MOTION_EFFECT_RANGES = {
 		[2267, 2269],
 		[2273, 2274],
 		[2445, 2445],
+		[3016, 3016],
 		[8404, 8404],
 		[8406, 8406]
 	],
+	// EF_DARKCASTING
 	454: [[347, 347]],
-	// 548, 768 and 771 have no EffectTable row yet, so these skills show nothing until those
-	// effects are ported (with their jobs). The mapping stays as the client has it.
+	// EF_RED_HIT
 	548: [
 		[2270, 2270],
 		[2520, 2520]
 	],
+	// EF_PURPLEBODY (548, 768 and 771 have no EffectTable row yet: these skills show nothing until
+	// those effects are ported with their jobs; the mapping stays as the client has it)
 	768: [
 		[2027, 2027],
 		[2029, 2029]
 	],
+	// EF_POISONWAV
 	771: [[2032, 2032]],
+	// EF_GREENCASTING
 	911: [
 		[2494, 2497],
 		[8407, 8407],
@@ -376,13 +333,13 @@ export const MOTION_EFFECT_RANGES = {
 const inRanges = (ranges, id) => ranges.some(([first, last]) => id >= first && id <= last);
 
 /**
- * The skill's motion effect, or null when it has none (or roBrowser does not know it).
+ * The skill's motion effect, or null when it has none.
  *
  * @param {number} skillId
  * @return {?number}
  */
 export function getMotionEffect(skillId) {
-	if (!(skillId > 0) || inRanges(UNKNOWN_RANGES, skillId) || inRanges(NONE_RANGES, skillId)) {
+	if (!(skillId > 0) || inRanges(NONE_RANGES, skillId)) {
 		return null;
 	}
 	for (const [effectId, ranges] of Object.entries(MOTION_EFFECT_RANGES)) {

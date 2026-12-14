@@ -287,7 +287,7 @@ describe('4th-job cast effects', () => {
 
 	it('plays each effect of a cast aura list', () => {
 		const entity = read('Engine/MapEngine/Entity.js');
-		expect(entity).toContain('[castSkill.castAuraEffectId].flat().forEach(effectId => {');
+		expect(entity).toContain('[auraRow].flat().forEach(effectId => {');
 		expect(entity).toContain('EffectManager.spam({ ...EF_Init_Par, effectId });');
 	});
 });

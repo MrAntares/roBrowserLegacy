@@ -58,10 +58,10 @@ SkillUnit[SU.UNT_FORTUNEKISS] = '293_ground'; // Tofix
 SkillUnit[SU.UNT_SERVICEFORYOU] = '294_ground'; // Tofix
 SkillUnit[SU.UNT_GRAFFITI] = EC.EF_NONE; // Todo
 SkillUnit[SU.UNT_DEMONSTRATION] = EC.EF_DEMONSTRATION;
-SkillUnit[SU.UNT_GOSPEL] = '370_ground'; // Tofix
+SkillUnit[SU.UNT_GOSPEL] = EC.EF_BOTTOM_GOSPEL; // CSkill::OnProcess (MsgEffect.cpp): Bottom_Music, cross_old.bmp
 SkillUnit[SU.UNT_BASILICA] = EC.EF_BOTTOM_BASILICA;
 SkillUnit[SU.UNT_MOONLIT] = '394_ground'; // Tofix
-SkillUnit[SU.UNT_FOGWALL] = '405_ground'; // Tofix
+SkillUnit[SU.UNT_FOGWALL] = EC.EF_BOTTOM_FOGWALL; // CSkill::OnProcess (MsgEffect.cpp)
 SkillUnit[SU.UNT_SPIDERWEB] = EC.EF_BOTTOM_SPIDER;
 SkillUnit[SU.UNT_GRAVITATION] = '522_ground'; // Tofix
 SkillUnit[SU.UNT_HERMODE] = EC.EF_BOTTOM_HERMODE;
@@ -75,7 +75,9 @@ SkillUnit[SU.UNT_DEATHWAVE] = EC.EF_NONE; // Todo
 SkillUnit[SU.UNT_WATERATTACK] = EC.EF_NONE; // Todo
 SkillUnit[SU.UNT_EVILLAND] = EC.EF_BOTTOM_EVILLAND;
 SkillUnit[SU.UNT_EPICLESIS] = EC.EF_GLASSWALL3;
-SkillUnit[SU.UNT_EARTHSTRAIN] = EC.EF_EARTHWALL;
+// CSkill::OnProcess (MsgEffect.cpp) launches EF_HEAVENSDRIVE (CRagEffect::StoneSpike) on the unit and shakes the
+// screen every frame it stands (earthstrain_quake)
+SkillUnit[SU.UNT_EARTHSTRAIN] = [EC.EF_HEAVENSDRIVE, 'earthstrain_quake'];
 SkillUnit[SU.UNT_MANHOLE] = EC.EF_BOTTOM_MANHOLE;
 SkillUnit[SU.UNT_DIMENSIONDOOR] = EC.EF_FORESTLIGHT6;
 SkillUnit[SU.UNT_CHAOSPANIC] = EC.EF_BOTTOM_ANI;
@@ -91,7 +93,6 @@ SkillUnit[SU.UNT_ICEBOUNDTRAP] = 'ef_trap_3_ice';
 SkillUnit[SU.UNT_ELECTRICSHOCKER] = 'ef_trap_3_shock';
 SkillUnit[SU.UNT_CLUSTERBOMB] = 'ef_trap_3_cluster';
 SkillUnit[SU.UNT_REVERBERATION] = EC.EF_BOT_REVERB;
-SkillUnit[SU.UNT_SEVERE_RAINSTORM] = EC.EF_NONE; // Todo
 SkillUnit[SU.UNT_FIREWALK] = EC.EF_FIREWALL2;
 SkillUnit[SU.UNT_ELECTRICWALK] = EC.EF_SHOCKWAVE2;
 SkillUnit[SU.UNT_NETHERWORLD] = EC.EF_BOT_REVERB2;
@@ -117,14 +118,6 @@ SkillUnit[SU.UNT_FIRE_INSIGNIA] = EC.EF_NONE; // Todo
 SkillUnit[SU.UNT_WATER_INSIGNIA] = EC.EF_NONE; // Todo
 SkillUnit[SU.UNT_WIND_INSIGNIA] = EC.EF_NONE; // Todo
 SkillUnit[SU.UNT_EARTH_INSIGNIA] = EC.EF_NONE; // Todo
-SkillUnit[SU.UNT_POISON_MIST] = EC.EF_NONE; // Todo
-SkillUnit[SU.UNT_LAVA_SLIDE] = EC.EF_NONE; // Todo
-SkillUnit[SU.UNT_VOLCANIC_ASH] = EC.EF_NONE; // Todo
-SkillUnit[SU.UNT_ZENKAI_WATER] = EC.EF_NONE; // Todo
-SkillUnit[SU.UNT_MAKIBISHI] = EC.EF_NONE; // Todo
-SkillUnit[SU.UNT_VENOMFOG] = EC.EF_NONE; // Todo
-SkillUnit[SU.UNT_ICEMINE] = EC.EF_NONE; // Todo
-SkillUnit[SU.UNT_MAGMA_ERUPTION] = EC.EF_NONE; // Todo
 SkillUnit[SU.UNT_B_TRAP] = EC.EF_NONE; // Todo
 
 // 4th-job units, as the official client draws them: the unit's start rows once,
