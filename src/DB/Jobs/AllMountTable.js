@@ -219,4 +219,16 @@ duplicateEntry(JobId.GENETIC, JobId.GENETIC_2ND);
 duplicateEntry(JobId.ROYAL_GUARD, JobId.ROYAL_GUARD2_2ND);
 duplicateEntry(JobId.SHADOW_CHASER, JobId.SHADOW_CHASER_2ND);
 
+/**
+ * The cash mount a rider is drawn on (CSession::GetRidingJob of CPc::GetEffectiveJob): a Werewolf or
+ * Wereraptor form rides the Druid's mount, whatever the rider's own job.
+ *
+ * @param {number} job the rider's job
+ * @param {number} [form] the job of the form the rider is in, if any
+ * @returns {number} the mount's job, 0 for none
+ */
+export function getAllRidingJob(job, form) {
+	return AllMountTable[form] || AllMountTable[job] || 0;
+}
+
 export default AllMountTable;

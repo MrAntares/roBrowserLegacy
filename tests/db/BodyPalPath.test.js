@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import DB from 'DB/DBManager.js';
 import JobId from 'DB/Jobs/JobConst.js';
 import PalNameTable from 'DB/Jobs/PalNameTable.js';
+import { getAllRidingJob } from 'DB/Jobs/AllMountTable.js';
 
 // The client's own files name a costume_1 body's palettes with the body's `_1`
 // after the palette number, e.g. costume_1/<rune dragon>_<sex>_3_1.pal.
@@ -78,5 +79,21 @@ describe('the expanded 4th job and Druid group palettes', () => {
 		expect(DB.getBodyPalPath(JobId.DRUID_B, 2, 0)).toBe(DB.getBodyPalPath(JobId.DRUID, 2, 0));
 		expect(DB.getBodyPalPath(JobId.KARNOS_B, 2, 0)).toBe(DB.getBodyPalPath(JobId.KARNOS, 2, 0));
 		expect(DB.getBodyPalPath(JobId.ALITEA, 2, 0)).toContain('/alitea_');
+	});
+});
+
+// CSession::GetRidingJob of the effective job: the forms ride the Druid's mount, whoever is in them
+describe('the cash mount of a rider in a form', () => {
+	it("is the Druid's for a Werewolf or Wereraptor of any Druid-group job", () => {
+		for (const job of [JobId.DRUID, JobId.KARNOS, JobId.ALITEA]) {
+			expect(getAllRidingJob(job, JobId.WEREWOLF)).toBe(JobId.DRUID_RIDING);
+			expect(getAllRidingJob(job, JobId.WERERAPTOR)).toBe(JobId.DRUID_RIDING);
+		}
+	});
+
+	it("is the job's own without a form, 0 for a job without one", () => {
+		expect(getAllRidingJob(JobId.ALITEA)).toBe(JobId.ALITEA_RIDING);
+		expect(getAllRidingJob(JobId.KARNOS, null)).toBe(JobId.KARNOS_RIDING);
+		expect(getAllRidingJob(-5)).toBe(0);
 	});
 });

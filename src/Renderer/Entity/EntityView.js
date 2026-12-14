@@ -33,7 +33,7 @@ import ShadowFactor from 'DB/Monsters/ShadowFactor.js';
 import RobeLayer from 'DB/Items/RobeLayer.js';
 import { spriteScale } from 'DB/Jobs/JobClassification.js';
 import MountTable from 'DB/Jobs/MountTable.js';
-import AllMountTable from 'DB/Jobs/AllMountTable.js';
+import AllMountTable, { getAllRidingJob } from 'DB/Jobs/AllMountTable.js';
 import EntityAction from './EntityAction.js';
 import PACKETVER from 'Network/PacketVerManager.js';
 import JobConst from 'DB/Jobs/JobConst.js';
@@ -634,14 +634,12 @@ function UpdateBodyStyle(look) {
 				}
 			}
 
-			// a form still on (Werewolf, Wereraptor, a monster) and no mount: the body is the form's, without a style,
-			// as UpdateBody draws it (this runs after it and would put the job's own body back)
-			if (!this.costume && hasTransformation.call(this)) {
-				job = this._effectiveJob;
+			// a form still on (Werewolf, Wereraptor, a monster) draws no style, as UpdateBody draws it (this runs after
+			// it and would put the job's own body back): the form's body, or on a cash mount the form's mount
+			if (hasTransformation.call(this)) {
+				job = this.costume || this._effectiveJob;
 				look = 0;
-			}
-
-			if (this.costume) {
+			} else if (this.costume) {
 				const mountValue = this._allRidingState ? AllMountTable[look] : MountTable[look];
 				if (
 					look > JobConst.COSTUME_SECOND_JOB_START &&
@@ -1029,6 +1027,11 @@ function UpdateGeneric(type, func, fallback) {
  */
 function onTransformationChange() {
 	this._transformationSeq++;
+
+	// A form taken or dropped on a cash mount changes the mount: the forms ride the Druid's
+	if (this._allRidingState && AllMountJobs[this.costume]) {
+		this.costume = getAllRidingJob(this._job, this._job_transform) || this.costume;
+	}
 
 	// Cache effective job
 	const oldEffectiveJob = this._effectiveJob;
