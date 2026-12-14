@@ -19,7 +19,6 @@ import SpriteRenderer from 'Renderer/SpriteRenderer.js';
 import MapPreferences from 'Preferences/Map.js';
 import DB from 'DB/DBManager.js';
 import Sound from 'Audio/SoundManager.js';
-import EffectManager from 'Renderer/EffectManager.js';
 import MemoryManager from 'Core/MemoryManager.js';
 import Entity from 'Renderer/Entity/Entity.js';
 import Camera from 'Renderer/Camera.js';
@@ -550,15 +549,6 @@ class Damage {
 			bgObj.driftY = 0;
 			bgObj.driftZ = 0;
 			_list.push(bgObj);
-
-			// Add hit effect
-			const EF_Init_Par = {
-				effectId: 1,
-				ownerAID: entity.GID,
-				position: entity.position,
-				startTick: tick
-			};
-			EffectManager.spam(EF_Init_Par);
 		} else if (obj.type & Damage.TYPE.COMBO_B) {
 			// white
 			obj.color[0] = 1.0;

@@ -42,6 +42,7 @@ function arrow(offset) {
 		alphaMax: 1,
 		angle: 180,
 		attachedEntity: false,
+		fixedAction: 0,
 		delayStart: START_DELAY_MS,
 		duration: FLIGHT_MS,
 		absoluteSpriteName: 'data/sprite/npc/skel_archer_arrow',

@@ -55,7 +55,7 @@ import CartItems from 'UI/Components/CartItems/CartItems.js';
 import ScreenEffectManager from 'Renderer/ScreenEffectManager.js';
 import { updateStatusEffects } from 'Engine/MapEngine/StatusEffects.js';
 import { sendPetAct } from 'Engine/MapEngine/Pet.js';
-import { bowAttackTiming } from 'Renderer/Effects/ArrowFlight.js';
+import { arrowFlightBetween, bowAttackTiming } from 'Renderer/Effects/ArrowFlight.js';
 
 const MER_TALK_STATUS = {
 	[StatusConst.MER_FLEE]: 'FLEE UP!',
@@ -812,22 +812,21 @@ function onEntityAction(pkt) {
 					isSupportedAttack && typeof srcEntity.getAttackMotionFrame === 'function'
 						? srcEntity.getAttackMotionFrame()
 						: -1;
-				if (mobAttackMotion >= 0) {
-					hitDelayMs =
-						Math.floor(mobAttackMotion * renderSpeed * ACT_TICK_MS) +
-						getMonsterAttackDelayBonus(srcEntity.job, false);
-				} else {
-					hitDelayMs =
-						Math.min(rawAttackMT, AVG_ATTACK_SPEED) + getMonsterAttackDelayBonus(srcEntity.job, false);
-				}
+				const releaseDelayMs =
+					mobAttackMotion >= 0
+						? Math.floor(mobAttackMotion * renderSpeed * ACT_TICK_MS)
+						: Math.min(rawAttackMT, AVG_ATTACK_SPEED);
+				hitDelayMs = releaseDelayMs + getMonsterAttackDelayBonus(srcEntity.job, false);
 
 				if (dstEntity && srcEntity.job in AttackEffect.PROJECTILE) {
-					// Non player projectiles
+					// Launch one flight duration before impact so arrival matches hitDelayMs
+					const flightMs = arrowFlightBetween(srcEntity.position, dstEntity.position);
+					const launchDelayMs = Math.max(releaseDelayMs, hitDelayMs - flightMs);
 					const EF_Init_Par = {
 						effectId: AttackEffect.PROJECTILE[srcEntity.job],
 						ownerAID: dstEntity.GID,
 						otherAID: srcEntity.GID,
-						startTick: Renderer.tick + hitDelayMs,
+						startTick: Renderer.tick + launchDelayMs,
 						otherPosition: srcEntity.position
 					};
 					EffectManager.spam(EF_Init_Par);
@@ -870,18 +869,38 @@ function onEntityAction(pkt) {
 				target = pkt.damage ? dstEntity : srcEntity;
 
 				// damage or miss display
-				if (
-					dstEntity.objecttype === Entity.TYPE_MOB ||
-					dstEntity.objecttype === Entity.TYPE_NPC_ABR ||
-					dstEntity.objecttype === Entity.TYPE_NPC_BIONIC
-				) {
-					if (pkt.damage > 0) {
-						const EF_Init_Par = {
+				if (srcEntity.GID !== dstEntity.GID) {
+					const baseTick = Renderer.tick + pkt.attackMT;
+					const isCrit = pkt.action === 10 || pkt.action === 13;
+					const count = pkt.count || 1;
+					const spawnAttackHit = startTick => {
+						EffectManager.spam({
 							effectId: EffectConst.EF_HIT1,
 							ownerAID: pkt.targetGID,
-							startTick: Renderer.tick + pkt.attackMT
-						};
-						EffectManager.spam(EF_Init_Par);
+							startTick
+						});
+						if (isCrit) {
+							EffectManager.spam({
+								effectId: EffectConst.EF_HIT2,
+								ownerAID: pkt.targetGID,
+								startTick
+							});
+						}
+					};
+
+					// Matches CGameActor::ProcessHitMessage (RenderObject.cpp:3896-3938)
+					if (pkt.leftDamage > 0) {
+						if (pkt.damage > 0) {
+							spawnAttackHit(baseTick);
+							for (let i = 1; i < count; i++) {
+								spawnAttackHit(baseTick + C_MULTIHIT_DELAY / 2);
+							}
+						}
+						spawnAttackHit(baseTick + C_MULTIHIT_DELAY * 1.75);
+					} else if (pkt.damage > 0) {
+						for (let i = 0; i < count; i++) {
+							spawnAttackHit(baseTick + C_MULTIHIT_DELAY * i);
+						}
 					}
 				}
 
@@ -910,78 +929,51 @@ function onEntityAction(pkt) {
 					case 8: // multi-hit damage
 					case 9: {
 						// multi-hit damage (endure)
-						// Display combo only if entity is mob and the attack don't miss
-						if (
+						const baseTick = Renderer.tick + pkt.attackMT;
+						const hits = pkt.damage > 1 ? Math.max(pkt.count || 2, 2) : 1;
+						const showCombo =
 							(dstEntity.objecttype === Entity.TYPE_MOB ||
 								dstEntity.objecttype === Entity.TYPE_NPC_ABR ||
 								dstEntity.objecttype === Entity.TYPE_NPC_BIONIC) &&
-							pkt.damage > 0
-						) {
-							if (pkt.damage > 1) {
-								// Can't divide 1 damage
+							pkt.damage > 0;
+
+						// Display combo only if entity is mob and the attack don't miss
+						if (showCombo) {
+							for (let i = 0; i < hits; i++) {
+								const isLast = !pkt.leftDamage && i === hits - 1;
+								const hitTick = pkt.leftDamage
+									? baseTick + (i === 0 ? 0 : C_MULTIHIT_DELAY / 2)
+									: baseTick + C_MULTIHIT_DELAY * (hits === 1 ? 1 : i);
+								const total = Math.floor((pkt.damage * (i + 1)) / hits);
 								Damage.add(
-									pkt.damage / 2,
+									total,
 									dstEntity,
-									Renderer.tick + pkt.attackMT,
+									hitTick,
 									srcWeapon,
-									Damage.TYPE.COMBO
+									isLast ? Damage.TYPE.COMBO | Damage.TYPE.COMBO_FINAL : Damage.TYPE.COMBO
 								);
 							}
 							if (pkt.leftDamage) {
 								Damage.add(
-									pkt.damage,
-									dstEntity,
-									Renderer.tick + pkt.attackMT + C_MULTIHIT_DELAY / 2,
-									srcWeapon,
-									Damage.TYPE.COMBO
-								);
-								Damage.add(
 									pkt.damage + pkt.leftDamage,
 									dstEntity,
-									Renderer.tick + pkt.attackMT + C_MULTIHIT_DELAY * 1.75,
-									srcWeapon,
-									Damage.TYPE.COMBO | Damage.TYPE.COMBO_FINAL
-								);
-							} else {
-								Damage.add(
-									pkt.damage,
-									dstEntity,
-									Renderer.tick + pkt.attackMT + C_MULTIHIT_DELAY,
+									baseTick + C_MULTIHIT_DELAY * 1.75,
 									srcWeapon,
 									Damage.TYPE.COMBO | Damage.TYPE.COMBO_FINAL
 								);
 							}
 						}
 
-						let div = 1;
-						if (pkt.damage > 1) {
-							// Can't divide 1 damage
-							div = 2;
-							Damage.add(pkt.damage / div, target, Renderer.tick + pkt.attackMT, srcWeapon, type);
+						for (let i = 0; i < hits; i++) {
+							const hitTick = pkt.leftDamage
+								? baseTick + (i === 0 ? 0 : C_MULTIHIT_DELAY / 2)
+								: baseTick + C_MULTIHIT_DELAY * (hits === 1 ? 1 : i);
+							const prevTotal = Math.floor((pkt.damage * i) / hits);
+							const cumTotal = Math.floor((pkt.damage * (i + 1)) / hits);
+							Damage.add(cumTotal - prevTotal, target, hitTick, srcWeapon, type);
 						}
 						if (pkt.leftDamage) {
-							Damage.add(
-								pkt.damage / div,
-								target,
-								Renderer.tick + pkt.attackMT + C_MULTIHIT_DELAY / 2,
-								srcWeapon,
-								type
-							);
-							Damage.add(
-								pkt.leftDamage,
-								target,
-								Renderer.tick + pkt.attackMT + C_MULTIHIT_DELAY * 1.75,
-								srcWeapon,
-								type
-							);
-						} else {
-							Damage.add(
-								pkt.damage / div,
-								target,
-								Renderer.tick + pkt.attackMT + C_MULTIHIT_DELAY,
-								srcWeapon,
-								type
-							);
+							Damage.add(pkt.leftDamage, target, baseTick + C_MULTIHIT_DELAY * 1.75, srcWeapon, type);
 						}
 						break;
 					}

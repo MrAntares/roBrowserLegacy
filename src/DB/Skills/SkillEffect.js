@@ -188,7 +188,7 @@ SkillEffect[SK.KN_SPEARSTAB] = { effectIdOnCaster: 150 }; //Spear Stab
 SkillEffect[SK.KN_SPEARBOOMERANG] = {
 	effectIdOnCaster: 151,
 	beforeHitEffectId: 'ef_spear_projectile',
-	hitEffectId: 80
+	hitEffectId: [80, 3]
 }; //Spear Boomerang
 SkillEffect[SK.KN_TWOHANDQUICKEN] = { effectId: 130 }; //Twohand Quicken
 SkillEffect[SK.KN_AUTOCOUNTER] = {
@@ -749,7 +749,7 @@ SkillEffect[SK.DC_WINKCHARM] = { successEffectId: 607 }; //Wink of Charm
 SkillEffect[SK.BS_GREED] = { effectId: 'ef_greed_sound' }; //Greed
 SkillEffect[SK.PR_REDEMPTIO] = {}; //Redemptio
 SkillEffect[SK.MO_KITRANSLATION] = {}; //Ki Translation
-SkillEffect[SK.MO_BALKYOUNG] = { effectId: 514 }; //Ki Explosion
+SkillEffect[SK.MO_BALKYOUNG] = { effectId: 514, hitEffectId: 2 }; //Ki Explosion
 SkillEffect[SK.SA_ELEMENTGROUND] = { effectId: 258 }; //Elemental Change Earth
 SkillEffect[SK.SA_ELEMENTFIRE] = { effectId: 255 }; //Elemental Change Fire
 SkillEffect[SK.SA_ELEMENTWIND] = { effectId: 257 }; //Elemental Change Wind

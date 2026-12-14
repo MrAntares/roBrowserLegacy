@@ -107,6 +107,15 @@ class ThreeDEffect {
 		this.spriteRessource = null;
 		this.playSprite = effect.playSprite ? true : false;
 		this.sprDelay = effect.sprDelay ? effect.sprDelay : 0;
+		this.fixedAction = Number.isInteger(effect.fixedAction) ? effect.fixedAction : undefined;
+		this.aimAtRelease = !!effect.aimAtRelease;
+		this._released = false;
+		this._baseAngle = effect.angle ? effect.angle : 0;
+		this._durationFn = typeof effect.duration === 'function' ? effect.duration : null;
+		this._startWorldPos =
+			this.aimAtRelease && effect.toSrc && otherPosition
+				? [otherPosition[0], otherPosition[1], otherPosition[2]]
+				: null;
 		if (effect.rotatePosX > 0) {
 			this.rotatePosX = effect.rotatePosX;
 		} else {
@@ -502,6 +511,32 @@ class ThreeDEffect {
 			return;
 		} //not yet
 
+		if (this.aimAtRelease && !this._released) {
+			this._released = true;
+			if (this._startWorldPos && this.ownerEntity && this.ownerEntity.position) {
+				const targetPos = this.ownerEntity.position;
+				this.position = [targetPos[0], targetPos[1], targetPos[2]];
+				this.posxStart = this._startWorldPos[0] - this.position[0] + this.xOffset;
+				this.posyStart = this._startWorldPos[1] - this.position[1] + this.yOffset;
+				this.poszStart = this._startWorldPos[2] - this.position[2] + this.zOffset + this.zOffsetStart;
+				if (this.rotateToTarget) {
+					const dx = this.posxEnd - this.posxStart;
+					const dy = this.posyEnd - this.posyStart;
+					this.angle = this._baseAngle + 90 - Math.atan2(dy, dx) * (180 / Math.PI);
+				}
+				if (this._durationFn) {
+					this.endTick =
+						this.startTick +
+						this._durationFn({
+							Inst: {
+								otherPosition: this._startWorldPos,
+								position: this.position
+							}
+						});
+				}
+			}
+		}
+
 		if (this.blendMode > 0 && this.blendMode < 16) {
 			gl.blendFunc(gl.SRC_ALPHA, blendMode[this.blendMode]);
 		} else {
@@ -783,21 +818,25 @@ class ThreeDEffect {
 		}
 
 		if (this.actRessource && this.spriteRessource) {
-			let entity = this.ownerEntity;
-			if (!entity) {
-				entity = new Entity();
-				entity.GID = this.AID;
-				entity.position = this.position;
-				entity.objecttype = entity.constructor.TYPE_EFFECT;
-				entity.hideShadow = true;
-				EntityManager.add(entity);
-				this.ownerEntity = entity;
-			}
-			const actions =
-				this.actRessource.actions[
+			let actionIndex = 0;
+			if (this.fixedAction !== undefined) {
+				actionIndex = this.fixedAction % this.actRessource.actions.length;
+			} else {
+				let entity = this.ownerEntity;
+				if (!entity) {
+					entity = new Entity();
+					entity.GID = this.AID;
+					entity.position = this.position;
+					entity.objecttype = entity.constructor.TYPE_EFFECT;
+					entity.hideShadow = true;
+					EntityManager.add(entity);
+					this.ownerEntity = entity;
+				}
+				actionIndex =
 					(entity.action * 8 + ((Camera.direction + entity.direction + 8) % 8)) %
-						this.actRessource.actions.length
-				];
+					this.actRessource.actions.length;
+			}
+			const actions = this.actRessource.actions[actionIndex];
 			let animations;
 			const delay = this.sprDelay || actions.delay;
 			if (this.playSprite) {
@@ -828,7 +867,7 @@ class ThreeDEffect {
 				const ctE = new Int16Array(2);
 				ctE[0] = 0;
 				ctE[1] = 0;
-				if (animations.pos.length) {
+				if (this.fixedAction === undefined && animations.pos.length) {
 					ctE[0] = this.position[0] - animations.pos[0].x;
 					ctE[1] = this.position[1] - animations.pos[0].y;
 				}
