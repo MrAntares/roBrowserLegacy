@@ -338071,7 +338071,11 @@ var init_EntityRender = __esmMin((() => {
 				this.animation.play = false;
 				if (pending.next) this.setAction(pending.next);
 			}
-			if (self._effectActor) self._effectActor.render.flagsResetPending = 1;
+			if (self._effectActor) {
+				const actorRender = self._effectActor.render;
+				if (actorRender.flagsResetPending !== 1) actorRender.flagsPendingSince = Date.now();
+				actorRender.flagsResetPending = 1;
+			}
 		};
 	})();
 	renderElement = (function renderElementClosure() {
@@ -338144,6 +338148,11 @@ var init_EntityRender = __esmMin((() => {
 			}
 			const isPc = entity.objecttype === entity.constructor.TYPE_PC;
 			const flagged = type !== "shadow" && type !== "cartshadow" && (!isPc || type === "body" || type === "head");
+			const effectRender = entity._effectActor && entity._effectActor.render;
+			if (effectRender && effectRender.flagsResetPending === 1 && Date.now() - effectRender.flagsPendingSince > 48) {
+				effectRender.flags = 0;
+				effectRender.flagsResetPending = 0;
+			}
 			const actorFlags = flagged && entity._effectActor ? entity._effectActor.render.flags | 0 : 0;
 			const addedBody = flagged && ((actorFlags & 1) !== 0 || entity._additiveBody > 0);
 			const pulseGlow = flagged && ((actorFlags & 8) !== 0 || entity._castGlow > 0) && (!isPc || (actorFlags & 196608) === 0);
@@ -352154,6 +352163,16 @@ var init_EffectManager = __esmMin((() => {
 		}
 		static debug() {
 			console.log("%c[DEBUG] EffectManager _list: ", "color:#F5B342", _list$2);
+		}
+		/**
+		* Whether an effect id plays the client's own effect code (RAG or CEFFECT) in place of roBrowser's rows
+		*
+		* @param {number} effectID
+		* @return {boolean}
+		*/
+		static isClientEffect(effectID) {
+			const rows = EffectTable[effectID];
+			return !!rows && rows.length > 0 && (rows[0].type === "RAG" || rows[0].type === "CEFFECT");
 		}
 		/**
 		* Whether an actor already has an effect running (or waiting to start)
@@ -429741,6 +429760,7 @@ function init$2() {
 var dropEffects, DropEffect;
 var init_EntityDropEffect = __esmMin((() => {
 	init_EffectConst();
+	init_Altitude$1();
 	dropEffects = [
 		EffectConst_default.DROPEFFECT_PINK,
 		EffectConst_default.DROPEFFECT_BLUE,
@@ -429762,12 +429782,17 @@ var init_EntityDropEffect = __esmMin((() => {
 			if (!effect) return;
 			if (this.entity.isVisible()) {
 				if (!this.isLoaded) {
+					const [x, y, z] = this.entity.position;
 					effectManager.spam({
 						ownerAID: this.entity.GID,
-						position: [
-							this.entity.position[0],
-							this.entity.position[1],
-							this.entity.position[2] - 7.5
+						position: effectManager.isClientEffect(effect) ? [
+							x,
+							y,
+							Altitude.getCellHeight(x, y)
+						] : [
+							x,
+							y,
+							z - 7.5
 						],
 						effectId: effect,
 						persistent: true
@@ -453613,15 +453638,6 @@ function onEntityUseSkill(pkt) {
 			if (!handlesSkill(pkt.SKID)) SoundManager.playPosition("_heal_effect.wav", dstEntity.position);
 		}
 		if (pkt.SKID === SkillConst_default.RG_STEALCOIN) ChatBox_default.addText("You got " + pkt.level + " zeny.", ChatBox_default.TYPE.BLUE, ChatBox_default.FILTER.ITEM);
-		if (pkt.SKID === SkillConst_default.GC_ROLLINGCUTTER) {
-			if (dstEntity.RollCounter) {
-				const EF_Init_Par = {
-					effectId: EffectConst_default.EF_ROLLING1 + dstEntity.RollCounter - 1,
-					ownerAID: dstEntity.GID
-				};
-				EffectManager.spam(EF_Init_Par);
-			}
-		}
 		if (pkt.SKID === SkillConst_default.TK_SEVENWIND && !handlesSkill(pkt.SKID)) {
 			if (pkt.level) {
 				const EF_Init_Par = {
@@ -454220,10 +454236,21 @@ function onEntityStatusChange(pkt) {
 				next: false
 			});
 			break;
-		case StatusConst_default.ROLLINGCUTTER:
-			if (pkt.state == 1) entity.RollCounter = pkt.val[0];
-			else entity.RollCounter = 0;
+		case StatusConst_default.ROLLINGCUTTER: {
+			const count = pkt.state == 1 ? pkt.val[0] : 0;
+			entity.RollCounter = count;
+			if (pkt.state == 1 && !(count > 0 && count <= 10)) break;
+			bindRagEffects(EffectManager);
+			for (let i = 0; i < 10; ++i) {
+				g_effectMgr.Retire(entity.GID, EF_NEW_ROLLINGCUTTER_COUNT_01 + i);
+				g_effectMgr.Retire(entity.GID, EF_MINEFFECT_ROLLINGCUTTER_01 + i);
+			}
+			if (count > 0 && Map_default.effect) {
+				const first = serviceOption(229) ? EF_MINEFFECT_ROLLINGCUTTER_01 : EF_NEW_ROLLINGCUTTER_COUNT_01;
+				g_effectMgr.Spawn(entity.GID, first + count - 1, 0, 0, 0, 0, -1, 0, 0);
+			}
 			break;
+		}
 		case StatusConst_default.CAMOUFLAGE:
 			if (pkt.state == 1) entity.Camouflage = pkt.val[0];
 			else entity.Camouflage = 0;
@@ -454810,7 +454837,7 @@ function EntityEngine() {
 	Network.hookPacket(PACKET.ZC.ACK_CHANGE_TITLE, onTitleChangeAck);
 	Network.hookPacket(PACKET.ZC.HAT_EFFECT, onHatEffects);
 }
-var MER_TALK_STATUS, FREEZE_ON_CAST, CAST_FRAME_SEQUENCE, SkillNameDisplayExclude, SkillBlueCombo, C_MULTIHIT_DELAY, KEEP_SKILL_ATTACK_SPEED, AVG_ATTACK_SPEED, AVG_ATTACKED_SPEED, DEFAULT_ZERO_MT, ACT_TICK_MS, clanEmblems;
+var MER_TALK_STATUS, EF_NEW_ROLLINGCUTTER_COUNT_01, EF_MINEFFECT_ROLLINGCUTTER_01, FREEZE_ON_CAST, CAST_FRAME_SEQUENCE, SkillNameDisplayExclude, SkillBlueCombo, C_MULTIHIT_DELAY, KEEP_SKILL_ATTACK_SPEED, AVG_ATTACK_SPEED, AVG_ATTACKED_SPEED, DEFAULT_ZERO_MT, ACT_TICK_MS, clanEmblems;
 var init_Entity = __esmMin((() => {
 	init_DBManager();
 	init_SkillConst();
@@ -454865,6 +454892,8 @@ var init_Entity = __esmMin((() => {
 	init_StatusChange();
 	init_EfstActions();
 	init_RagEffectEngine();
+	init_CppRuntime();
+	init_Map();
 	init_RagEffectRenderer();
 	init_HatEffectLoader();
 	init_SkillActions();
@@ -454878,6 +454907,8 @@ var init_Entity = __esmMin((() => {
 		[StatusConst_default.MER_HP]: "HP UP!",
 		[StatusConst_default.MER_SP]: "SP UP!"
 	};
+	EF_NEW_ROLLINGCUTTER_COUNT_01 = 1300;
+	EF_MINEFFECT_ROLLINGCUTTER_01 = 1467;
 	FREEZE_ON_CAST = /* @__PURE__ */ new Set([
 		SkillConst_default.KN_BRANDISHSPEAR,
 		SkillConst_default.KN_BOWLINGBASH,
