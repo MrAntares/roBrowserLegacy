@@ -428010,6 +428010,25 @@ function refreshHeadState() {
 	else if (!this.costume) restoreHeadSprites.call(this);
 }
 /**
+* CPc::SetSprJob: in the Mado armour the Madogear's shadow is 1.5 (1.12 for the baby's) in place of
+* the lua's ReqshadowFactor
+*
+* @param {number} job the job drawn (the Madogear's)
+* @param {number} madogearType
+* @param {number} size the lua's shadow size
+* @returns {number}
+*/
+function madogearShadowSize(job, madogearType, size) {
+	if ((madogearType | 0) !== MADOGEAR_TYPE_ARMOR) return size;
+	switch (job) {
+		case JobConst_default.MECHANIC2:
+		case JobConst_default.MECHANIC2_H:
+		case JobConst_default.MEISTER2: return 1.5;
+		case JobConst_default.MECHANIC2_B: return 1.12;
+		default: return size;
+	}
+}
+/**
 * CPlayer::LoadEquip: with the Mado armour the Madogear's body is the armour's, the sprite name's
 * MEISTER_MADOGEAR1 made MEISTER_MADOGEAR2 (the Meister) and 마도기어_ made 마도아머_ (the Mechanic)
 *
@@ -428042,7 +428061,7 @@ function UpdateBody(job) {
 	if (this.costume) job = this.costume;
 	this._jobSpriteScale = spriteScale(job);
 	this.xSize = this.ySize = 5 * this._jobSpriteScale;
-	this.files.shadow.size = ShadowFactor_default.get(job);
+	this.files.shadow.size = madogearShadowSize(job, this._madogearType, ShadowFactor_default.get(job));
 	let path = this.isAdmin && !shouldSuppressHead.call(this) ? DB.getAdminPath(this._sex) : DB.getBodyPath(job, this._sex);
 	if (path && (this._madogearType | 0) === MADOGEAR_TYPE_ARMOR) path = madogearArmorPath(path);
 	const Entity = this.constructor;
