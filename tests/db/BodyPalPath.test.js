@@ -54,3 +54,29 @@ describe("a human's head 0 and out-of-range heads", () => {
 		expect(DB.getHeadPath(0, JobId.DO_SUMMONER, 1, false)).toBe(DB.getHeadPath(10, JobId.DO_SUMMONER, 1, false));
 	});
 });
+
+// CSession's m_palJobNames: a dyed rider keeps the dye on the newer cash mounts and on the Druid group
+describe('the expanded 4th job and Druid group palettes', () => {
+	it('names a palette for every new cash mount', () => {
+		for (const [job, name] of [
+			[JobId.SKY_EMPEROR_RIDING, 'sky_emperor_riding'],
+			[JobId.SOUL_ASCETIC_RIDING, 'soul_ascetic_riding'],
+			[JobId.SHINKIRO_RIDING, 'shinkiro_riding'],
+			[JobId.SHIRANUI_RIDING, 'shiranui_riding'],
+			[JobId.NIGHT_WATCH_RIDING, 'night_watch_riding'],
+			[JobId.HYPER_NOVICE_RIDING, 'hyper_novice_riding'],
+			[JobId.DRUID_RIDING, 'druid_riding'],
+			[JobId.KARNOS_RIDING, 'karnos_riding'],
+			[JobId.ALITEA_RIDING, 'alitea_riding']
+		]) {
+			expect(DB.getBodyPalPath(job, 2, 0)).toContain('/' + name + '_');
+		}
+		expect(DB.getBodyPalPath(JobId.SPIRIT_HANDLER_RIDING1, 2, 0)).toContain('/spirit_handler_riding_');
+	});
+
+	it("dyes the baby Druid and Karnos with the Druid's and the Karnos' palettes", () => {
+		expect(DB.getBodyPalPath(JobId.DRUID_B, 2, 0)).toBe(DB.getBodyPalPath(JobId.DRUID, 2, 0));
+		expect(DB.getBodyPalPath(JobId.KARNOS_B, 2, 0)).toBe(DB.getBodyPalPath(JobId.KARNOS, 2, 0));
+		expect(DB.getBodyPalPath(JobId.ALITEA, 2, 0)).toContain('/alitea_');
+	});
+});

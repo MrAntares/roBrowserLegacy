@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('Core/Client.js', () => ({ default: { loadFile: () => null } }));
 
-const { madogearArmorPath, madogearShadowSize } = await import('Renderer/Entity/EntityView.js');
+const { madogearArmorPath, madogearShadowSize, isBodyToDraw } = await import('Renderer/Entity/EntityView.js');
 const { graphemes } = await import('Renderer/Entity/EntityDisplay.js');
 const { robePlacement } = await import('Renderer/Entity/EntityRender.js');
 
@@ -58,5 +58,19 @@ describe('a helm robe (TB_Layer_Priority.IsHelmRobe)', () => {
 
 	it('is not drawn on a dead actor', () => {
 		expect(robePlacement({ robe: 9, _robeIsHelm: true, action: 8, ACTION }, 0)).toBe('none');
+	});
+});
+
+describe('the body loaded for a form on a cash mount (CPc::LoadEquip)', () => {
+	const WEREWOLF = 4356;
+	const DRUID_RIDING = 4358;
+	it("keeps the mount's body while the effective job is the form", () => {
+		expect(isBodyToDraw(DRUID_RIDING, WEREWOLF, DRUID_RIDING)).toBe(true);
+	});
+
+	it('drops a body that is neither the effective job nor the mount', () => {
+		expect(isBodyToDraw(DRUID_RIDING, WEREWOLF, 0)).toBe(false);
+		expect(isBodyToDraw(4351, WEREWOLF, DRUID_RIDING)).toBe(false);
+		expect(isBodyToDraw(WEREWOLF, WEREWOLF, 0)).toBe(true);
 	});
 });

@@ -221,6 +221,26 @@ PalNameTable[JobId.SPIRIT_HANDLER] = JobNameTable[JobId.SPIRIT_HANDLER];
 
 PalNameTable[JobId.SKY_EMPEROR2] = JobNameTable[JobId.SKY_EMPEROR2];
 
+// the expanded 4th jobs' cash mounts (CSession's m_palJobNames[359..365])
+PalNameTable[JobId.SKY_EMPEROR_RIDING] = JobNameTable[JobId.SKY_EMPEROR_RIDING];
+PalNameTable[JobId.SOUL_ASCETIC_RIDING] = JobNameTable[JobId.SOUL_ASCETIC_RIDING];
+PalNameTable[JobId.SHINKIRO_RIDING] = JobNameTable[JobId.SHINKIRO_RIDING];
+PalNameTable[JobId.SHIRANUI_RIDING] = JobNameTable[JobId.SHIRANUI_RIDING];
+PalNameTable[JobId.NIGHT_WATCH_RIDING] = JobNameTable[JobId.NIGHT_WATCH_RIDING];
+PalNameTable[JobId.HYPER_NOVICE_RIDING] = JobNameTable[JobId.HYPER_NOVICE_RIDING];
+PalNameTable[JobId.SPIRIT_HANDLER_RIDING1] = JobNameTable[JobId.SPIRIT_HANDLER_RIDING1];
+
+// the Druid group and its cash mounts (m_palJobNames[401..405], [408..410]); the baby Druid and
+// Karnos use the Druid's and the Karnos' palettes
+PalNameTable[JobId.DRUID] = JobNameTable[JobId.DRUID];
+PalNameTable[JobId.DRUID_B] = JobNameTable[JobId.DRUID];
+PalNameTable[JobId.KARNOS] = JobNameTable[JobId.KARNOS];
+PalNameTable[JobId.KARNOS_B] = JobNameTable[JobId.KARNOS];
+PalNameTable[JobId.ALITEA] = JobNameTable[JobId.ALITEA];
+PalNameTable[JobId.DRUID_RIDING] = JobNameTable[JobId.DRUID_RIDING];
+PalNameTable[JobId.KARNOS_RIDING] = JobNameTable[JobId.KARNOS_RIDING];
+PalNameTable[JobId.ALITEA_RIDING] = JobNameTable[JobId.ALITEA_RIDING];
+
 function duplicateEntry(origin) {
 	const value = JobNameTable[origin];
 	for (let i = 1, count = arguments.length; i < count; ++i) {

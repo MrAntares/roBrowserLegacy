@@ -258,6 +258,20 @@ export function madogearArmorPath(path) {
 	return path.slice(0, cut) + name;
 }
 
+/**
+ * Whether a loaded body is still the one to draw: the effective job's, or the mount's. A Werewolf or
+ * Wereraptor on a cash mount draws the Druid's riding body (CPc::LoadEquip swaps in GetRidingJob of the
+ * form) while its effective job stays the form.
+ *
+ * @param {number} job the job the body was loaded for
+ * @param {number} effectiveJob getEffectiveJob now
+ * @param {number} costume the entity's costume (a mount's look) now
+ * @returns {boolean}
+ */
+export function isBodyToDraw(job, effectiveJob, costume) {
+	return job === effectiveJob || (!!costume && job === costume);
+}
+
 function UpdateBody(job) {
 	let baseJob;
 	// Capture sequence number for stale callback detection
@@ -455,7 +469,7 @@ function UpdateBody(job) {
 			const currentJob = getEffectiveJob.call(this);
 
 			// Only update if callback is valid
-			if (!isStaleCallback && job === currentJob) {
+			if (!isStaleCallback && isBodyToDraw(job, currentJob, this.costume)) {
 				this.files.body.spr = path + '.spr';
 				this.files.body.act = actPath + '.act';
 
