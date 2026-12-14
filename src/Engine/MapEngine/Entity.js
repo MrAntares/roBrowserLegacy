@@ -812,22 +812,19 @@ function onEntityAction(pkt) {
 					isSupportedAttack && typeof srcEntity.getAttackMotionFrame === 'function'
 						? srcEntity.getAttackMotionFrame()
 						: -1;
-				if (mobAttackMotion >= 0) {
-					hitDelayMs =
-						Math.floor(mobAttackMotion * renderSpeed * ACT_TICK_MS) +
-						getMonsterAttackDelayBonus(srcEntity.job, false);
-				} else {
-					hitDelayMs =
-						Math.min(rawAttackMT, AVG_ATTACK_SPEED) + getMonsterAttackDelayBonus(srcEntity.job, false);
-				}
+				const releaseDelayMs =
+					mobAttackMotion >= 0
+						? Math.floor(mobAttackMotion * renderSpeed * ACT_TICK_MS)
+						: Math.min(rawAttackMT, AVG_ATTACK_SPEED);
+				hitDelayMs = releaseDelayMs + getMonsterAttackDelayBonus(srcEntity.job, false);
 
 				if (dstEntity && srcEntity.job in AttackEffect.PROJECTILE) {
-					// Non player projectiles
+					// Non player projectiles launch at releaseDelayMs, before the impact delay bonus
 					const EF_Init_Par = {
 						effectId: AttackEffect.PROJECTILE[srcEntity.job],
 						ownerAID: dstEntity.GID,
 						otherAID: srcEntity.GID,
-						startTick: Renderer.tick + hitDelayMs,
+						startTick: Renderer.tick + releaseDelayMs,
 						otherPosition: srcEntity.position
 					};
 					EffectManager.spam(EF_Init_Par);
@@ -932,7 +929,6 @@ function onEntityAction(pkt) {
 						// multi-hit damage (endure)
 						const baseTick = Renderer.tick + pkt.attackMT;
 						const hits = pkt.damage > 1 ? Math.max(pkt.count || 2, 2) : 1;
-						const perHit = pkt.damage / hits;
 						const showCombo =
 							(dstEntity.objecttype === Entity.TYPE_MOB ||
 								dstEntity.objecttype === Entity.TYPE_NPC_ABR ||
@@ -946,7 +942,7 @@ function onEntityAction(pkt) {
 								const hitTick = pkt.leftDamage
 									? baseTick + (i === 0 ? 0 : C_MULTIHIT_DELAY / 2)
 									: baseTick + C_MULTIHIT_DELAY * (hits === 1 ? 1 : i);
-								const total = i === hits - 1 ? pkt.damage : perHit * (i + 1);
+								const total = Math.floor((pkt.damage * (i + 1)) / hits);
 								Damage.add(
 									total,
 									dstEntity,
@@ -970,7 +966,9 @@ function onEntityAction(pkt) {
 							const hitTick = pkt.leftDamage
 								? baseTick + (i === 0 ? 0 : C_MULTIHIT_DELAY / 2)
 								: baseTick + C_MULTIHIT_DELAY * (hits === 1 ? 1 : i);
-							Damage.add(perHit, target, hitTick, srcWeapon, type);
+							const prevTotal = Math.floor((pkt.damage * i) / hits);
+							const cumTotal = Math.floor((pkt.damage * (i + 1)) / hits);
+							Damage.add(cumTotal - prevTotal, target, hitTick, srcWeapon, type);
 						}
 						if (pkt.leftDamage) {
 							Damage.add(pkt.leftDamage, target, baseTick + C_MULTIHIT_DELAY * 1.75, srcWeapon, type);
