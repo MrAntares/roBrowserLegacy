@@ -310650,7 +310650,8 @@ function createEffectActor() {
 		],
 		exclusiveEffects: [],
 		virtue: 0,
-		appearanceFlags: 0
+		appearanceFlags: 0,
+		alternateDoramAppearance: [0]
 	});
 }
 /**
