@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('Core/Client.js', () => ({ default: { loadFile: () => null } }));
 
-const { madogearArmorPath } = await import('Renderer/Entity/EntityView.js');
+const { madogearArmorPath, madogearShadowSize } = await import('Renderer/Entity/EntityView.js');
 const { graphemes } = await import('Renderer/Entity/EntityDisplay.js');
 const { robePlacement } = await import('Renderer/Entity/EntityRender.js');
 
@@ -21,6 +21,21 @@ describe("the Mado armour's body (CPlayer::LoadEquip)", () => {
 
 	it('leaves any other body', () => {
 		expect(madogearArmorPath(BODY + 'knight_\xb3\xb2')).toBe(BODY + 'knight_\xb3\xb2');
+	});
+});
+
+describe("the Mado armour's shadow (CPc::SetSprJob)", () => {
+	it('is 1.5 for the Mechanic and Meister armour, 1.12 for the baby', () => {
+		expect(madogearShadowSize(4086, 2, 2)).toBe(1.5);
+		expect(madogearShadowSize(4087, 2, 2)).toBe(1.5);
+		expect(madogearShadowSize(4279, 2, 2)).toBe(1.5);
+		expect(madogearShadowSize(4112, 2, 2)).toBe(1.12);
+	});
+
+	it("keeps the lua's size for the regular Madogear and other jobs", () => {
+		expect(madogearShadowSize(4279, 1, 2)).toBe(2);
+		expect(madogearShadowSize(4279, 0, 2)).toBe(2);
+		expect(madogearShadowSize(4253, 2, 1)).toBe(1);
 	});
 });
 

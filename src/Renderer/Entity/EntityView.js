@@ -218,6 +218,31 @@ function refreshHeadState() {
 const MADOGEAR_TYPE_ARMOR = 2;
 
 /**
+ * CPc::SetSprJob: in the Mado armour the Madogear's shadow is 1.5 (1.12 for the baby's) in place of
+ * the lua's ReqshadowFactor
+ *
+ * @param {number} job the job drawn (the Madogear's)
+ * @param {number} madogearType
+ * @param {number} size the lua's shadow size
+ * @returns {number}
+ */
+export function madogearShadowSize(job, madogearType, size) {
+	if ((madogearType | 0) !== MADOGEAR_TYPE_ARMOR) {
+		return size;
+	}
+	switch (job) {
+		case JobConst.MECHANIC2:
+		case JobConst.MECHANIC2_H:
+		case JobConst.MEISTER2:
+			return 1.5;
+		case JobConst.MECHANIC2_B:
+			return 1.12;
+		default:
+			return size;
+	}
+}
+
+/**
  * CPlayer::LoadEquip: with the Mado armour the Madogear's body is the armour's, the sprite name's
  * MEISTER_MADOGEAR1 made MEISTER_MADOGEAR2 (the Meister) and 마도기어_ made 마도아머_ (the Mechanic)
  *
@@ -293,7 +318,7 @@ function UpdateBody(job) {
 	this._jobSpriteScale = spriteScale(job);
 	this.xSize = this.ySize = 5 * this._jobSpriteScale;
 
-	this.files.shadow.size = ShadowFactor.get(job);
+	this.files.shadow.size = madogearShadowSize(job, this._madogearType, ShadowFactor.get(job));
 	// Don't force the GM/admin sprite when the entity is displaying a monster
 	// form (disguise or transformation) - otherwise a GM disguised as a monster
 	// shows the headless admin sprite instead of the monster.
