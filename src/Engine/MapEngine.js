@@ -888,6 +888,9 @@ function cleanGameUI() {
 	clearNavigationForMapExit();
 	SearchStoreEngine.close();
 	WhisperBox.clearAll();
+	// The dungeon belongs to this character's session (CLoginMode clears
+	// memorialWindowOpen when it connects to a zone server)
+	MemorialDungeon.close();
 
 	const tasks = [
 		[BasicInfo, 'remove'],

@@ -510,4 +510,36 @@ ShortCuts.Flag9 = {
 
 const ShortCutControls = { ShortCuts: ShortCuts };
 
-export default Preferences.get('ShortCutControls', ShortCutControls, 1.2);
+/**
+ * Give a saved table the shortcuts added since it was saved, keeping the
+ * player's keys. A new shortcut whose key the player already uses elsewhere
+ * is added unbound.
+ *
+ * @param {object} saved - the stored ShortCuts table
+ * @param {object} defaults - this file's ShortCuts
+ */
+export function addMissingShortCuts(saved, defaults) {
+	if (!saved || saved === defaults) {
+		return;
+	}
+	const comboOf = sc => {
+		const key = sc?.cust || sc?.init;
+		return key?.key ? `${key.key}-${!!key.alt}-${!!key.ctrl}-${!!key.shift}` : null;
+	};
+	const used = new Set(Object.values(saved).map(comboOf).filter(Boolean));
+	for (const [name, sc] of Object.entries(defaults)) {
+		if (name in saved) {
+			continue;
+		}
+		const combo = comboOf(sc);
+		saved[name] = used.has(combo) ? { ...sc, cust: { key: 0, alt: false, ctrl: false, shift: false } } : { ...sc };
+		if (combo && !used.has(combo)) {
+			used.add(combo);
+		}
+	}
+}
+
+const ShortCutPreferences = Preferences.get('ShortCutControls', ShortCutControls, 1.2);
+addMissingShortCuts(ShortCutPreferences.ShortCuts, ShortCuts);
+
+export default ShortCutPreferences;

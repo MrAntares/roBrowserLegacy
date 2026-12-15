@@ -157,6 +157,8 @@ MemorialDungeon.ensure = function ensure() {
 		this.append();
 		this._host.style.left = `${x}px`;
 		this._host.style.top = `${y}px`;
+		// kept on a screen too short for (0, 310), as append keeps the others
+		this._fixPositionOverflow();
 	} else if (!this.__active) {
 		this.append();
 	}
@@ -177,9 +179,10 @@ MemorialDungeon.hide = function hide() {
 
 /**
  * CloseWindow(WID_MEMORIALDUNWND): destroyed, its dungeon forgotten
- * (ResetDungeonInfo)
+ * (ResetDungeonInfo), and not made again on the next map
  */
 MemorialDungeon.close = function close() {
+	this.windowOpen = false;
 	this.info.name = '';
 	this.info.queue = 0;
 	this.info.destroyTime = 0;
