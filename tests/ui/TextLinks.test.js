@@ -44,6 +44,13 @@ describe('onLinkClick (UITextViewer::Activate)', () => {
 		open.mockRestore();
 	});
 
+	it('opens an address up to its first comma, as the client does', () => {
+		const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+		click('<URL>site<INFO>https://example.com/a,b</INFO></URL>');
+		expect(open).toHaveBeenCalledWith('https://example.com/a', '_blank', 'noopener,noreferrer');
+		open.mockRestore();
+	});
+
 	it('opens the quest window on a quest link’s quest', () => {
 		expect(click('<QUEST>Hunt<INFO>1001</INFO></QUEST>')).toBe(true);
 		expect(Quest.showQuestInfo).toHaveBeenCalledWith(1001);

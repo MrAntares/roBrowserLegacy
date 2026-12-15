@@ -51,7 +51,9 @@ function openNavigation(info, name) {
 
 /**
  * URL: the client opens it with the system's browser; here a new tab,
- * web addresses only
+ * web addresses only. The client splits the link's info at its commas
+ * (SplitTextLinkArguments) and opens the first part (Activate: GetLine(0)),
+ * so a comma ends the address there too.
  *
  * @param {string} info
  */
