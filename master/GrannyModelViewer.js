@@ -390487,6 +390487,13 @@ var init_JobNameTable = __esmMin((() => {
 	JobNameTable[JobConst_default.INQUISITOR_RIDING] = "inquisitor_riding";
 	JobNameTable[JobConst_default.TROUBADOUR_RIDING] = "troubadour_riding";
 	JobNameTable[JobConst_default.TROUVERE_RIDING] = "trouvere_riding";
+	JobNameTable[JobConst_default.SKY_EMPEROR_RIDING] = "sky_emperor_riding";
+	JobNameTable[JobConst_default.SOUL_ASCETIC_RIDING] = "soul_ascetic_riding";
+	JobNameTable[JobConst_default.SHINKIRO_RIDING] = "shinkiro_riding";
+	JobNameTable[JobConst_default.SHIRANUI_RIDING] = "shiranui_riding";
+	JobNameTable[JobConst_default.NIGHT_WATCH_RIDING] = "night_watch_riding";
+	JobNameTable[JobConst_default.HYPER_NOVICE_RIDING] = "hyper_novice_riding";
+	JobNameTable[JobConst_default.SPIRIT_HANDLER_RIDING1] = "spirit_handler_riding";
 	JobNameTable[JobConst_default.DRUID] = "druid";
 	JobNameTable[JobConst_default.ALITEA] = "alitea";
 	JobNameTable[JobConst_default.KARNOS] = "karnos";
@@ -390581,6 +390588,8 @@ var init_JobNameTable = __esmMin((() => {
 	duplicateEntry$5(JobConst_default.FROG_KAGEROU, JobConst_default.FROG_KAGEROU_B);
 	duplicateEntry$5(JobConst_default.FROG_OBORO, JobConst_default.FROG_OBORO_B);
 	duplicateEntry$5(JobConst_default.PECO_REBELLION, JobConst_default.PECO_REBELLION_B);
+	duplicateEntry$5(JobConst_default.DRUID, JobConst_default.DRUID_B);
+	duplicateEntry$5(JobConst_default.KARNOS, JobConst_default.KARNOS_B);
 }));
 // src/DB/Jobs/PalNameTable.js
 function duplicateEntry$4(origin) {
@@ -390775,6 +390784,21 @@ var init_PalNameTable = __esmMin((() => {
 	PalNameTable[JobConst_default.HYPER_NOVICE] = JobNameTable[JobConst_default.HYPER_NOVICE];
 	PalNameTable[JobConst_default.SPIRIT_HANDLER] = JobNameTable[JobConst_default.SPIRIT_HANDLER];
 	PalNameTable[JobConst_default.SKY_EMPEROR2] = JobNameTable[JobConst_default.SKY_EMPEROR2];
+	PalNameTable[JobConst_default.SKY_EMPEROR_RIDING] = JobNameTable[JobConst_default.SKY_EMPEROR_RIDING];
+	PalNameTable[JobConst_default.SOUL_ASCETIC_RIDING] = JobNameTable[JobConst_default.SOUL_ASCETIC_RIDING];
+	PalNameTable[JobConst_default.SHINKIRO_RIDING] = JobNameTable[JobConst_default.SHINKIRO_RIDING];
+	PalNameTable[JobConst_default.SHIRANUI_RIDING] = JobNameTable[JobConst_default.SHIRANUI_RIDING];
+	PalNameTable[JobConst_default.NIGHT_WATCH_RIDING] = JobNameTable[JobConst_default.NIGHT_WATCH_RIDING];
+	PalNameTable[JobConst_default.HYPER_NOVICE_RIDING] = JobNameTable[JobConst_default.HYPER_NOVICE_RIDING];
+	PalNameTable[JobConst_default.SPIRIT_HANDLER_RIDING1] = JobNameTable[JobConst_default.SPIRIT_HANDLER_RIDING1];
+	PalNameTable[JobConst_default.DRUID] = JobNameTable[JobConst_default.DRUID];
+	PalNameTable[JobConst_default.DRUID_B] = JobNameTable[JobConst_default.DRUID];
+	PalNameTable[JobConst_default.KARNOS] = JobNameTable[JobConst_default.KARNOS];
+	PalNameTable[JobConst_default.KARNOS_B] = JobNameTable[JobConst_default.KARNOS];
+	PalNameTable[JobConst_default.ALITEA] = JobNameTable[JobConst_default.ALITEA];
+	PalNameTable[JobConst_default.DRUID_RIDING] = JobNameTable[JobConst_default.DRUID_RIDING];
+	PalNameTable[JobConst_default.KARNOS_RIDING] = JobNameTable[JobConst_default.KARNOS_RIDING];
+	PalNameTable[JobConst_default.ALITEA_RIDING] = JobNameTable[JobConst_default.ALITEA_RIDING];
 	duplicateEntry$4(JobConst_default.NOVICE, JobConst_default.NOVICE_H, JobConst_default.NOVICE_B);
 	duplicateEntry$4(JobConst_default.SWORDMAN, JobConst_default.SWORDMAN_H, JobConst_default.SWORDMAN_B);
 	duplicateEntry$4(JobConst_default.MAGICIAN, JobConst_default.MAGICIAN_H, JobConst_default.MAGICIAN_B);
@@ -427493,6 +427517,17 @@ function duplicateEntry(origin) {
 	const value = AllMountTable[origin];
 	for (let i = 1, count = arguments.length; i < count; ++i) AllMountTable[arguments[i]] = value;
 }
+/**
+* The cash mount a rider is drawn on (CSession::GetRidingJob of CPc::GetEffectiveJob): a Werewolf or
+* Wereraptor form rides the Druid's mount, whatever the rider's own job.
+*
+* @param {number} job the rider's job
+* @param {number} [form] the job of the form the rider is in, if any
+* @returns {number} the mount's job, 0 for none
+*/
+function getAllRidingJob(job, form) {
+	return AllMountTable[form] || AllMountTable[job] || 0;
+}
 var AllMountTable;
 var init_AllMountTable = __esmMin((() => {
 	init_JobConst();
@@ -427555,8 +427590,20 @@ var init_AllMountTable = __esmMin((() => {
 	AllMountTable[JobConst_default.INQUISITOR] = JobConst_default.INQUISITOR_RIDING;
 	AllMountTable[JobConst_default.TROUBADOUR] = JobConst_default.TROUBADOUR_RIDING;
 	AllMountTable[JobConst_default.TROUVERE] = JobConst_default.TROUVERE_RIDING;
+	AllMountTable[JobConst_default.SKY_EMPEROR] = JobConst_default.SKY_EMPEROR_RIDING;
+	AllMountTable[JobConst_default.SKY_EMPEROR2] = JobConst_default.SKY_EMPEROR_RIDING;
+	AllMountTable[JobConst_default.SOUL_ASCETIC] = JobConst_default.SOUL_ASCETIC_RIDING;
+	AllMountTable[JobConst_default.SHINKIRO] = JobConst_default.SHINKIRO_RIDING;
+	AllMountTable[JobConst_default.SHIRANUI] = JobConst_default.SHIRANUI_RIDING;
+	AllMountTable[JobConst_default.NIGHT_WATCH] = JobConst_default.NIGHT_WATCH_RIDING;
+	AllMountTable[JobConst_default.HYPER_NOVICE] = JobConst_default.HYPER_NOVICE_RIDING;
+	AllMountTable[JobConst_default.SPIRIT_HANDLER] = JobConst_default.SPIRIT_HANDLER_RIDING1;
 	AllMountTable[JobConst_default.DRUID] = JobConst_default.DRUID_RIDING;
 	AllMountTable[JobConst_default.ALITEA] = JobConst_default.ALITEA_RIDING;
+	AllMountTable[JobConst_default.DRUID_B] = JobConst_default.DRUID_RIDING;
+	AllMountTable[JobConst_default.KARNOS_B] = JobConst_default.KARNOS_RIDING;
+	AllMountTable[JobConst_default.WEREWOLF] = JobConst_default.DRUID_RIDING;
+	AllMountTable[JobConst_default.WERERAPTOR] = JobConst_default.DRUID_RIDING;
 	AllMountTable[JobConst_default.KARNOS] = JobConst_default.KARNOS_RIDING;
 	AllMountTable[JobConst_default.NOVICE_H] = JobConst_default.PORING_NOVICE_H;
 	AllMountTable[JobConst_default.ACOLYTE_H] = JobConst_default.SHEEP_ACO_H;
@@ -427800,6 +427847,19 @@ function madogearArmorPath(path) {
 	const name = path.slice(cut).replace(/^meister_madogear1/i, "meister_madogear2").replace(/^\xb8\xb6\xb5\xb5\xb1\xe2\xbe\xee_/, "¸¶µµ¾Æ¸Ó_");
 	return path.slice(0, cut) + name;
 }
+/**
+* Whether a loaded body is still the one to draw: the effective job's, or the mount's. A Werewolf or
+* Wereraptor on a cash mount draws the Druid's riding body (CPc::LoadEquip swaps in GetRidingJob of the
+* form) while its effective job stays the form.
+*
+* @param {number} job the job the body was loaded for
+* @param {number} effectiveJob getEffectiveJob now
+* @param {number} costume the entity's costume (a mount's look) now
+* @returns {boolean}
+*/
+function isBodyToDraw(job, effectiveJob, costume) {
+	return job === effectiveJob || !!costume && job === costume;
+}
 function UpdateBody(job) {
 	let baseJob;
 	const transformationSeq = this._transformationSeq || 0;
@@ -427819,6 +427879,7 @@ function UpdateBody(job) {
 	if (!isTransformation) this._job = job;
 	this._effectiveJob = getEffectiveJob.call(this);
 	if (this.costume) job = this.costume;
+	else if (isTransformation) job = this._effectiveJob;
 	this._jobSpriteScale = spriteScale(job);
 	this.xSize = this.ySize = 5 * this._jobSpriteScale;
 	this.files.shadow.size = madogearShadowSize(job, this._madogearType, ShadowFactor_default.get(job));
@@ -427890,7 +427951,7 @@ function UpdateBody(job) {
 	Client.loadFile(path + ".spr", function() {
 		const isStaleCallback = this._transformationSeq && this._transformationSeq > transformationSeq;
 		const currentJob = getEffectiveJob.call(this);
-		if (!isStaleCallback && job === currentJob) {
+		if (!isStaleCallback && isBodyToDraw(job, currentJob, this.costume)) {
 			this.files.body.spr = path + ".spr";
 			this.files.body.act = actPath + ".act";
 			refreshHeadState.call(this);
@@ -428029,7 +428090,10 @@ function UpdateBodyStyle(look) {
 		if (PacketVerManager_default.value <= 20231220) {
 			if (look > 0) look = getBodyVal.call(this);
 		}
-		if (this.costume) {
+		if (hasTransformation.call(this)) {
+			job = this.costume || this._effectiveJob;
+			look = 0;
+		} else if (this.costume) {
 			const mountValue = this._allRidingState ? AllMountTable[look] : MountTable[look];
 			if (look > JobConst_default.COSTUME_SECOND_JOB_START && look < JobConst_default.COSTUME_SECOND_JOB_END && this._allRidingState) {
 				job = mountValue;
@@ -428040,6 +428104,7 @@ function UpdateBodyStyle(look) {
 			}
 		}
 		path = this.isAdmin ? DB.getAdminPath(this._sex) : DB.getBodyPath(job, this._sex, look, cashMountCostume);
+		if (path && !this.isAdmin && (this._madogearType | 0) === MADOGEAR_TYPE_ARMOR) path = madogearArmorPath(path);
 		const styled = !this.isAdmin && PacketVerManager_default.value > 20141022 && look > 0 && look !== job && !cashMountCostume;
 		this._bodyStyleJob = styled ? look : null;
 		Entity = this.constructor;
@@ -428054,6 +428119,22 @@ function UpdateBodyStyle(look) {
 	}.bind(this), 50);
 }
 /**
+* The palette of a Werewolf or Wereraptor form (CPc::SetBodyPaletteName, ShapeShiftName): palette/몸/<form>_<n>.pal,
+* without the sex, the form's name numbered for a Karnos (2) or an Alitea (3).
+*
+* @param {number} form the form's job (JobConst.WEREWOLF / WERERAPTOR), if any
+* @param {number} job the rider's own job
+* @param {number} pal the body palette
+* @returns {string|null|undefined} the path, null for the form's own colours, undefined when not in a form
+*/
+function shapeShiftPalPath(form, job, pal) {
+	const name = form === JobConst_default.WEREWOLF ? "WEREWOLF" : form === JobConst_default.WERERAPTOR ? "WERERAPTOR" : null;
+	if (!name) return;
+	if (!(pal > 0)) return null;
+	const n = job === JobConst_default.KARNOS || job === JobConst_default.KARNOS_B ? "2" : job === JobConst_default.ALITEA ? "3" : "";
+	return "data/palette/¸ö/" + name + n + "_" + pal + ".pal";
+}
+/**
 * Update body palette
 *
 * @param {number} body palette number
@@ -428062,6 +428143,13 @@ function UpdateBodyStyle(look) {
 function UpdateBodyPalette(pal) {
 	this._bodypalette = pal;
 	pal = clientBodyPalette(this._job, pal, this._bodyStyleJob);
+	if (!this._active_monster_transform && !this._monster_transform) {
+		const formPal = shapeShiftPalPath(this._job_transform, this._job, pal);
+		if (formPal !== void 0) {
+			this.files.body.pal = formPal;
+			return;
+		}
+	}
 	if (pal <= 0) {
 		this.files.body.pal = null;
 		return;
@@ -428260,6 +428348,7 @@ function UpdateGeneric(type, func, fallback) {
 */
 function onTransformationChange() {
 	this._transformationSeq++;
+	if (this._allRidingState && AllMountJobs[this.costume]) this.costume = getAllRidingJob(this._job, this._job_transform) || this.costume;
 	const oldEffectiveJob = this._effectiveJob;
 	this._effectiveJob = getEffectiveJob.call(this);
 	if (this._effectiveJob && (this._effectiveJob !== oldEffectiveJob || !this.files.body.spr)) UpdateBody.call(this, this._effectiveJob);
@@ -428920,9 +429009,7 @@ function updateEffectState(value) {
 function updateAllRidingState(value) {
 	let costume = 0;
 	const EFFECT = StatusState_default.EffectState.RIDING | StatusState_default.EffectState.DRAGON1 | StatusState_default.EffectState.DRAGON2 | StatusState_default.EffectState.DRAGON3 | StatusState_default.EffectState.DRAGON4 | StatusState_default.EffectState.DRAGON5 | StatusState_default.EffectState.WUGRIDER | StatusState_default.EffectState.MADOGEAR | StatusState_default.EffectState.WEDDING | StatusState_default.EffectState.XMAS | StatusState_default.EffectState.SUMMER;
-	if (value && !(this._effectState & EFFECT)) {
-		if (this._job in AllMountTable) costume = AllMountTable[this._job];
-	}
+	if (value && !(this._effectState & EFFECT)) costume = getAllRidingJob(this._job, this._job_transform) || costume;
 	this._allRidingState = value;
 	if (costume !== this.costume) {
 		this.costume = costume;
@@ -429671,12 +429758,16 @@ var init_EntityAura = __esmMin((() => {
 				effectManager.add(new ClientEffectRenderer(Params), Params);
 			}
 			this.effects = wanted;
+			this.effectManager = effectManager;
 		}
 		/**
 		* Hide aura
+		*
+		* @param {object} [effectManager] - the one the aura was loaded with when not given (Entity.clean)
 		*/
 		remove(effectManager) {
-			if (this.effects) effectManager.remove(ClientEffectRenderer, this.entity.GID, this.effects);
+			const manager = effectManager || this.effectManager;
+			if (this.effects && manager) manager.remove(ClientEffectRenderer, this.entity.GID, this.effects);
 			this.free();
 		}
 		/**
@@ -452517,7 +452608,7 @@ function onEntityViewChange(pkt) {
 				if (entity === SessionStorage_default.Entity) {
 					if (PacketVerManager_default.value >= 20200520) {
 						BasicInfoController.remove();
-						BasicInfoController.selectUIVersionWithJob(DB.getJobClass(pkt.value));
+						BasicInfoController.selectUIVersionWithJob(DB.getJobClass(entity._job));
 						BasicInfoController.prepare();
 						BasicInfoController.update("blvl", SessionStorage_default.Entity.clevel);
 						BasicInfoController.update("jlvl", SessionStorage_default.Entity.joblevel);
@@ -452526,7 +452617,7 @@ function onEntityViewChange(pkt) {
 						BasicInfoController.update("bexp", BasicInfoController.base_exp, BasicInfoController.base_exp_next);
 						BasicInfoController.append();
 					}
-					BasicInfoController.update("job", pkt.value);
+					BasicInfoController.update("job", entity._job);
 				}
 				entity.aura.load(EffectManager);
 			}
@@ -461761,14 +461852,14 @@ function onConnectionAccepted$2(pkt) {
 		isBattleField: false
 	};
 	if (PacketVerManager_default.value >= 20200520) {
-		BasicInfoController.selectUIVersionWithJob(DB.getJobClass(SessionStorage_default.Entity.job));
+		BasicInfoController.selectUIVersionWithJob(DB.getJobClass(SessionStorage_default.Entity._job));
 		BasicInfoController.prepare();
 	}
 	BasicInfoController.update("blvl", SessionStorage_default.Entity.clevel);
 	BasicInfoController.update("jlvl", SessionStorage_default.Entity.joblevel);
 	BasicInfoController.update("zeny", SessionStorage_default.Entity.money);
 	BasicInfoController.update("name", SessionStorage_default.Entity.display.name);
-	BasicInfoController.update("job", SessionStorage_default.Entity.job);
+	BasicInfoController.update("job", SessionStorage_default.Entity._job);
 	onMapChange({
 		xPos: pkt.PosDir[0],
 		yPos: pkt.PosDir[1],
@@ -470808,7 +470899,7 @@ var init_ReplayPlayer = __esmMin((() => {
 					BasicInfoController.update("jlvl", SessionStorage_default.Entity.joblevel);
 					BasicInfoController.update("zeny", SessionStorage_default.Entity.money);
 					BasicInfoController.update("name", SessionStorage_default.Entity.display.name);
-					BasicInfoController.update("job", SessionStorage_default.Entity.job);
+					BasicInfoController.update("job", SessionStorage_default.Entity._job);
 					BasicInfoController.update("hp", SessionStorage_default.Entity.life.hp, SessionStorage_default.Entity.life.hp_max);
 					BasicInfoController.update("sp", SessionStorage_default.Entity.life.sp, SessionStorage_default.Entity.life.sp_max);
 					BasicInfoController.update("weight", SessionStorage_default.Entity.weight, SessionStorage_default.Entity.max_weight);
