@@ -1,0 +1,360 @@
+/*
+ * UISerachStoreInfoWnd: 445x380, DrawPanelBackground (white, a 0xCECECE rim)
+ * under the title bar, everything else drawn by its Paint at fixed
+ * positions.
+ */
+:host {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+#SearchStoreInfo {
+	position: relative;
+	width: 445px;
+	height: 380px;
+	/* "Gulim" text, which an English client draws in Arial */
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	color: black;
+	user-select: none;
+}
+
+#SearchStoreInfo .titlebar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 445px;
+	height: 17px;
+}
+/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+#SearchStoreInfo .titlebar .piece {
+	position: absolute;
+	top: 0;
+	width: 12px;
+	height: 17px;
+	background-repeat: repeat-x;
+}
+#SearchStoreInfo .titlebar .left {
+	left: 0;
+}
+#SearchStoreInfo .titlebar .mid {
+	left: 12px;
+	width: 421px;
+}
+#SearchStoreInfo .titlebar .right {
+	left: 433px;
+}
+/* AddBaseButton at (3, 3), AddCloseButton at (width - 14, 3) */
+#SearchStoreInfo .titlebar .base {
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 11px;
+	height: 11px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+#SearchStoreInfo .titlebar .close {
+	left: 431px;
+}
+/* The title at (18, 3) in black over a white copy at (19, 4) */
+#SearchStoreInfo .titlebar .title {
+	position: absolute;
+	left: 18px;
+	top: 0;
+	width: 400px;
+	height: 17px;
+	line-height: 23px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-shadow: 1px 1px white;
+	pointer-events: none;
+}
+
+#SearchStoreInfo .body {
+	position: absolute;
+	left: 0;
+	top: 17px;
+	width: 445px;
+	height: 363px;
+	box-sizing: border-box;
+	background-color: white;
+	border: 1px solid #cecece;
+	border-top: none;
+	border-radius: 0 0 3px 3px;
+}
+
+/* DrawTextAt (x, y): the GDI cell's top at y, its capitals from y + 3 */
+#SearchStoreInfo .text {
+	position: absolute;
+	height: 16px;
+	line-height: 16px;
+	white-space: pre;
+}
+
+/* DrawOutlinedText(x, 20, ..., 0x7F3CFF, 0xFFFFFF, 11px bold): its capitals
+   from y 23, as Ragexe draws them */
+#SearchStoreInfo .label {
+	top: 19px;
+	font-size: 11px;
+	font-weight: bold;
+	color: #ff3c7f;
+	text-shadow:
+		-1px 0 white,
+		1px 0 white,
+		0 -1px white,
+		0 1px white;
+}
+
+/* UIRadioBtn: radiobtn_off / radiobtn_on / radiobtn_on1 at (0, 0), the text at (13, 0) */
+#SearchStoreInfo .radio {
+	position: absolute;
+	top: 40px;
+	height: 12px;
+	cursor: pointer;
+}
+#SearchStoreInfo .bmp {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 12px;
+	height: 12px;
+	background-repeat: no-repeat;
+}
+#SearchStoreInfo .radio .text {
+	left: 13px;
+	top: 0;
+}
+
+/* UIEditCtrl 76x16: 0xC0C0C0 border, 0xE8E8E8 inside, 30 darker when disabled */
+#SearchStoreInfo input {
+	position: absolute;
+	top: 36px;
+	width: 76px;
+	height: 16px;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0 1px;
+	border: 1px solid #c0c0c0;
+	border-radius: 0;
+	outline: none;
+	background-color: #e8e8e8;
+	font-family: inherit;
+	font-size: 12px;
+	line-height: 14px;
+	color: black;
+}
+#SearchStoreInfo input:disabled {
+	background-color: #cacaca;
+}
+
+/* UICheckBox 160x12 at (100, 60): the bitmap centred, the text at its width + 3 */
+#SearchStoreInfo .check {
+	position: absolute;
+	left: 100px;
+	top: 60px;
+	width: 160px;
+	height: 12px;
+	cursor: pointer;
+}
+/* checkbox_0/1 are 10x10: at y 1, the text at x 13 */
+#SearchStoreInfo .check .bmp {
+	top: 1px;
+	width: 10px;
+	height: 10px;
+}
+#SearchStoreInfo .check .text {
+	left: 13px;
+	top: 0;
+}
+
+/* btn_find at (width - 45, 56) */
+#SearchStoreInfo .find {
+	position: absolute;
+	left: 400px;
+	top: 56px;
+	width: 42px;
+	height: 20px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+
+/* The list: a 0xFEFFDF header from y 80, 10 rows of 25 below it */
+#SearchStoreInfo .table {
+	position: absolute;
+	left: 5px;
+	top: 80px;
+	width: 435px;
+	height: 271px;
+	box-sizing: border-box;
+	border: 1px solid #c0c0c0;
+	border-radius: 3px;
+	overflow: hidden;
+}
+/* Inside the outline, (6, 81) in the window: the header fill to y 99, the
+   line at y 100, the row of the result r from y 101 + 25r and its line at
+   y 125 + 25r */
+#SearchStoreInfo .table .header {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 433px;
+	height: 19px;
+	background-color: #feffdf;
+	border-bottom: 1px solid #c0c0c0;
+}
+/* DrawRectOutline(50, ..., 110, ...) and (330, ..., 30, ...) */
+#SearchStoreInfo .col {
+	position: absolute;
+	top: 0;
+	height: 100%;
+	box-sizing: border-box;
+	border-left: 1px solid #c0c0c0;
+	border-right: 1px solid #c0c0c0;
+}
+#SearchStoreInfo .col.shop {
+	left: 44px;
+	width: 110px;
+}
+#SearchStoreInfo .col.qty {
+	left: 324px;
+	width: 30px;
+}
+/* The headings centred in 50-160, 160-330, 330-360 and 360-435, at y 85 */
+#SearchStoreInfo .head {
+	top: 4px;
+	text-align: center;
+}
+#SearchStoreInfo .head.shop {
+	left: 44px;
+	width: 110px;
+}
+#SearchStoreInfo .head.item {
+	left: 154px;
+	width: 170px;
+}
+#SearchStoreInfo .head.qty {
+	left: 324px;
+	width: 30px;
+}
+#SearchStoreInfo .head.price {
+	left: 354px;
+	width: 75px;
+}
+
+#SearchStoreInfo .row {
+	position: absolute;
+	left: 0;
+	width: 433px;
+	height: 24px;
+}
+#SearchStoreInfo .row.hover {
+	background-color: #cadffb;
+}
+#SearchStoreInfo .row.lined {
+	border-bottom: 1px solid #c0c0c0;
+}
+#SearchStoreInfo .row .col {
+	height: 25px;
+}
+/* DrawItemIcon(13, top) and the grade icon at (13, top + 12) */
+#SearchStoreInfo .row .icon {
+	position: absolute;
+	left: 7px;
+	top: -1px;
+	width: 24px;
+	height: 24px;
+	background-repeat: no-repeat;
+}
+#SearchStoreInfo .row .grade {
+	position: absolute;
+	left: 7px;
+	top: 11px;
+	width: 12px;
+	height: 12px;
+	background-repeat: no-repeat;
+}
+/* The texts at y top + 7: the shop name at x 55 in 100 pixels, the item at
+   165 in 160, the amount centred in 330-360, the price ending at 435 */
+#SearchStoreInfo .row .text {
+	top: 6px;
+}
+#SearchStoreInfo .row .shop {
+	left: 49px;
+	width: 100px;
+}
+#SearchStoreInfo .row .name {
+	left: 159px;
+	width: 160px;
+}
+#SearchStoreInfo .row .clip {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+#SearchStoreInfo .row .qty {
+	left: 324px;
+	width: 30px;
+	text-align: center;
+}
+/* The client lets a long price run left over the amount column; here it
+   keeps to its own column and is narrowed to fit */
+#SearchStoreInfo .row .price {
+	left: 355px;
+	right: 5px;
+	text-align: right;
+}
+#SearchStoreInfo .row .price span {
+	display: inline-block;
+	/* a wider span overflows from the left edge, so it narrows towards it */
+	transform-origin: left center;
+}
+
+#SearchStoreInfo .status {
+	left: 5px;
+	top: 360px;
+	color: #ff0000;
+}
+
+#SearchStoreInfo .page {
+	left: 0;
+	top: 360px;
+	width: 445px;
+	text-align: center;
+}
+
+/* UITextButton: 0x8E8E8E, 0xEFB700 under the mouse, its text at (1, 1) */
+#SearchStoreInfo .pager {
+	top: 360px;
+	color: #8e8e8e;
+	cursor: pointer;
+}
+#SearchStoreInfo .pager:hover {
+	color: #00b7ef;
+}
+#SearchStoreInfo .pager.prev {
+	right: 242px;
+}
+#SearchStoreInfo .pager.next {
+	left: 243px;
+}
+
+/* CMode::ShowTooltip: a UITransBalloonText, 0x88000000 behind a 0x5C5C5C
+   rim, white text with a black shadow at (6, 4), the box the text's size
+   + 12 by + 8 */
+#SearchStoreInfo .tooltip {
+	position: absolute;
+	display: none;
+	z-index: 10;
+	line-height: 15px;
+	padding: 4px 5px 2px;
+	white-space: pre;
+	border: 1px solid #5c5c5c;
+	border-radius: 3px;
+	background: rgba(0, 0, 0, 0.533);
+	color: white;
+	text-shadow: 1px 1px 0 black;
+	pointer-events: none;
+}

@@ -73,3 +73,12 @@
 	border: 1px solid #5a5a5a;
 	white-space: nowrap;
 }
+
+/* the vendor the store search pointed to (UIMerchantShopTitle: 0x7DFAFF) */
+.EntityRoom.search-target {
+	background-color: #fffa7d;
+}
+
+.EntityRoom.search-target button::after {
+	border-color: transparent transparent #fffa7d transparent;
+}

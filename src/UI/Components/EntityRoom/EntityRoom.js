@@ -127,6 +127,16 @@ EntityRoom.setTitle = function setTitle(title, url) {
 };
 
 /**
+ * The title of the shop the store search pointed to, 0x7DFAFF instead of
+ * white (UIMerchantShopTitle::Paint)
+ *
+ * @param {boolean} on
+ */
+EntityRoom.setHighlight = function setHighlight(on) {
+	this.getRoot().querySelector('.EntityRoom').classList.toggle('search-target', on);
+};
+
+/**
  * function to be hooked
  */
 EntityRoom.onEnter = function onEnter() {};

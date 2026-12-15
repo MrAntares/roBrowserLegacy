@@ -120,6 +120,16 @@ export function createMiniMap({
 	const _kafra = createAsyncImage();
 
 	/**
+	 * @var {Image} the shop the store search pointed to (search_store.bmp)
+	 */
+	const _searchStore = createAsyncImage();
+
+	/**
+	 * @var {object|null} its cell, as g_session.storeSearchX/Y
+	 */
+	let _searchStoreMark = null;
+
+	/**
 	 * @var {Image} minimap image
 	 */
 	const _map = createAsyncImage();
@@ -166,6 +176,9 @@ export function createMiniMap({
 		});
 		Client.loadFile(`${DB.INTERFACE_PATH}information/kafra.bmp`, dataURI => {
 			_kafra.src = dataURI;
+		});
+		Client.loadFile(`${DB.INTERFACE_PATH}basic_interface/search_store.bmp`, dataURI => {
+			_searchStore.src = dataURI;
 		});
 
 		root.querySelector('.plus').addEventListener('mousedown', event => {
@@ -361,6 +374,17 @@ export function createMiniMap({
 			color: `rgb(${color[0]},${color[1]},${color[2]})`,
 			tick: Renderer.tick + time
 		});
+	};
+
+	/**
+	 * Mark the shop the store search pointed to (ZC_SSILIST_ITEM_CLICK_ACK);
+	 * a negative cell removes the mark
+	 *
+	 * @param {number} x
+	 * @param {number} y
+	 */
+	MiniMap.setSearchStoreMark = function setSearchStoreMark(x, y) {
+		_searchStoreMark = x > -1 && y > -1 ? { x, y } : null;
 	};
 
 	/**
@@ -610,6 +634,17 @@ export function createMiniMap({
 				}
 				_ctx.stroke();
 				_ctx.fill();
+			}
+
+			// The store search's shop: search_store.bmp in an 8x8 square (DrawMiniMapMarker, size 4)
+			if (_searchStoreMark && _searchStore.complete && _searchStore.width) {
+				_ctx.drawImage(
+					_searchStore,
+					Math.floor(projectX(_searchStoreMark.x) - 4),
+					Math.floor(projectY(_searchStoreMark.y) - 4),
+					8,
+					8
+				);
 			}
 		};
 	})();

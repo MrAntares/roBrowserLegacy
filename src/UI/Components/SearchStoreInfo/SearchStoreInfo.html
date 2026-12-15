@@ -1,0 +1,65 @@
+<div id="SearchStoreInfo">
+	<div class="body"></div>
+	<div class="titlebar">
+		<div class="piece left"><ui-image src="basic_interface/titlebar_left.bmp"></ui-image></div>
+		<div class="piece mid"><ui-image src="basic_interface/titlebar_mid.bmp"></ui-image></div>
+		<div class="piece right"><ui-image src="basic_interface/titlebar_right.bmp"></ui-image></div>
+		<ui-button
+			class="base"
+			bg="basic_interface/sys_base_off.bmp"
+			hover="basic_interface/sys_base_on.bmp"
+		></ui-button>
+		<ui-text class="title" msg="1780">Search for Venders</ui-text>
+		<ui-button
+			class="base close"
+			bg="basic_interface/sys_close_off.bmp"
+			hover="basic_interface/sys_close_on.bmp"
+		></ui-button>
+	</div>
+
+	<div class="text label" style="left: 5px">Type</div>
+	<div class="text label" style="left: 98px">Item</div>
+	<div class="text label" style="left: 185px">Card</div>
+	<div class="text label" style="left: 273px">Zeny</div>
+
+	<div class="radio" data-type="0" style="left: 10px">
+		<div class="bmp"><ui-image src="radiobtn_on.bmp"></ui-image></div>
+		<ui-text class="text" msg="1778">Sell</ui-text>
+	</div>
+	<div class="radio" data-type="1" style="left: 50px">
+		<div class="bmp"><ui-image src="radiobtn_off.bmp"></ui-image></div>
+		<ui-text class="text" msg="1779">Buy</ui-text>
+	</div>
+
+	<input class="item" type="text" maxlength="50" style="left: 100px" />
+	<input class="card" type="text" maxlength="50" style="left: 187px" disabled />
+	<input class="min" type="text" maxlength="50" style="left: 275px" disabled />
+	<div class="text" style="left: 353px; top: 38px">~</div>
+	<input class="max" type="text" maxlength="50" style="left: 364px" disabled />
+
+	<div class="check">
+		<div class="bmp"><ui-image src="checkbox_1.bmp"></ui-image></div>
+		<ui-text class="text" msg="1788">Include similar items?</ui-text>
+	</div>
+	<div class="text attempts" style="right: 60px; top: 60px"></div>
+	<ui-button class="find" bg="btn_find.bmp" hover="btn_find_a.bmp" down="btn_find_b.bmp"></ui-button>
+
+	<div class="table">
+		<div class="header">
+			<div class="col shop"></div>
+			<div class="col qty"></div>
+			<ui-text class="text head shop" msg="1781">Shop Name</ui-text>
+			<ui-text class="text head item" msg="1060">Item</ui-text>
+			<ui-text class="text head qty" msg="1782">Qty</ui-text>
+			<ui-text class="text head price" msg="1783">Price</ui-text>
+		</div>
+		<div class="rows"></div>
+	</div>
+
+	<div class="text status"></div>
+	<div class="text page"></div>
+	<ui-text class="text pager prev" msg="1053">Prev</ui-text>
+	<ui-text class="text pager next" msg="1054">Next</ui-text>
+
+	<div class="tooltip"></div>
+</div>
