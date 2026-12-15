@@ -162,7 +162,7 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 								lua.doStringSync(`
 									function main_item()
 										if type(tbl) ~= "table" then
-											return false, "tbl not defined"
+											error("tbl not defined")
 										end
 										local _fileProcessed = {}
 										for ItemID, DESC in pairs(tbl) do
@@ -170,36 +170,36 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 												_fileProcessed[ItemID] = true
 												result, msg = AddItem(ItemID, DESC.unidentifiedDisplayName, DESC.unidentifiedResourceName, DESC.identifiedDisplayName, DESC.identifiedResourceName, DESC.slotCount, DESC.ClassNum)
 												if not result then
-													return false, msg
+													error(msg or "AddItem failed")
 												end
 												for k, v in pairs(DESC.unidentifiedDescriptionName) do
 													result, msg = AddItemUnidentifiedDesc(ItemID, v)
 													if not result then
-														return false, msg
+														error(msg or "AddItemUnidentifiedDesc failed")
 													end
 												end
 												for k, v in pairs(DESC.identifiedDescriptionName) do
 													result, msg = AddItemIdentifiedDesc(ItemID, v)
 													if not result then
-														return false, msg
+														error(msg or "AddItemIdentifiedDesc failed")
 													end
 												end
 												if nil ~= DESC.EffectID then
 													result, msg = AddItemEffectInfo(ItemID, DESC.EffectID)
 													if not result then
-														return false, msg
+														error(msg or "AddItemEffectInfo failed")
 													end
 												end
 												if nil ~= DESC.costume then
 													result, msg = AddItemIsCostume(ItemID, DESC.costume)
 													if not result then
-														return false, msg
+														error(msg or "AddItemIsCostume failed")
 													end
 												end
 												if nil ~= DESC.PackageID then
 													result, msg = AddItemPackageID(ItemID, DESC.PackageID)
 													if not result then
-														return false, msg
+														error(msg or "AddItemPackageID failed")
 													end
 												end
 											end

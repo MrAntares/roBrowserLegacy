@@ -110,16 +110,23 @@ function promisifyRequest(request) {
 }
 
 /**
- * Wait for an IDBTransaction to complete.
+ * Wait for an IDBTransaction to complete or abort.
+ * Captures request errors from bubbling `onerror` without rejecting early,
+ * so IndexedDB can abort the transaction and expose `tx.error` (e.g. QuotaExceededError).
  *
  * @param {IDBTransaction} tx
  * @returns {Promise<void>}
  */
 function awaitTransaction(tx) {
 	return new Promise((resolve, reject) => {
+		let capturedError = null;
 		tx.oncomplete = () => resolve();
-		tx.onerror = () => reject(tx.error || new Error('IndexedDB transaction failed'));
-		tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
+		tx.onerror = event => {
+			capturedError = event?.target?.error || tx.error || capturedError;
+		};
+		tx.onabort = () => {
+			reject(tx.error || capturedError || new Error('IndexedDB transaction aborted'));
+		};
 	});
 }
 

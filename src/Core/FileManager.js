@@ -64,6 +64,8 @@ function extractFetchHeaders(headers) {
 		cacheControl: headers.get('cache-control'),
 		expires: headers.get('expires'),
 		lastModified: headers.get('last-modified'),
+		age: headers.get('age'),
+		date: headers.get('date'),
 		contentType: headers.get('content-type') || ''
 	};
 }
@@ -117,6 +119,8 @@ function fetchRemoteResource(url, etag) {
 				cacheControl: xhr.getResponseHeader('Cache-Control'),
 				expires: xhr.getResponseHeader('Expires'),
 				lastModified: xhr.getResponseHeader('Last-Modified'),
+				age: xhr.getResponseHeader('Age'),
+				date: xhr.getResponseHeader('Date'),
 				contentType: xhr.getResponseHeader('Content-Type') || ''
 			};
 
@@ -500,7 +504,9 @@ class FileManager {
 							etag: response.headers.etag,
 							cacheControl: response.headers.cacheControl,
 							expires: response.headers.expires,
-							lastModified: response.headers.lastModified
+							lastModified: response.headers.lastModified,
+							age: response.headers.age,
+							date: response.headers.date
 						},
 						namespace
 					);
@@ -526,6 +532,8 @@ class FileManager {
 						cacheControl: response.headers.cacheControl,
 						expires: response.headers.expires,
 						lastModified: response.headers.lastModified,
+						age: response.headers.age,
+						date: response.headers.date,
 						source: 'remote'
 					},
 					namespace
