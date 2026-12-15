@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('Core/Client.js', () => ({ default: { loadFile: () => null } }));
 
-const { madogearArmorPath, madogearShadowSize, isBodyToDraw } = await import('Renderer/Entity/EntityView.js');
+const { madogearArmorPath, madogearShadowSize, isBodyToDraw, shapeShiftPalPath } = await import(
+	'Renderer/Entity/EntityView.js'
+);
 const { graphemes } = await import('Renderer/Entity/EntityDisplay.js');
 const { robePlacement } = await import('Renderer/Entity/EntityRender.js');
 
@@ -72,5 +74,21 @@ describe('the body loaded for a form on a cash mount (CPc::LoadEquip)', () => {
 		expect(isBodyToDraw(DRUID_RIDING, WEREWOLF, 0)).toBe(false);
 		expect(isBodyToDraw(4351, WEREWOLF, DRUID_RIDING)).toBe(false);
 		expect(isBodyToDraw(WEREWOLF, WEREWOLF, 0)).toBe(true);
+	});
+});
+
+// CPc::SetBodyPaletteName and ShapeShiftName: palette/몸/<form>_<n>.pal, mounted or not
+describe("a Druid form's palette", () => {
+	const DIR = 'data/palette/\xb8\xf6/';
+	const [KARNOS, ALITEA, WEREWOLF, WERERAPTOR, DRUID] = [4353, 4355, 4356, 4357, 4351];
+	it("names the form's palette for the rider's job, without the sex", () => {
+		expect(shapeShiftPalPath(WEREWOLF, DRUID, 2)).toBe(DIR + 'WEREWOLF_2.pal');
+		expect(shapeShiftPalPath(WEREWOLF, KARNOS, 2)).toBe(DIR + 'WEREWOLF2_2.pal');
+		expect(shapeShiftPalPath(WERERAPTOR, ALITEA, 5)).toBe(DIR + 'WERERAPTOR3_5.pal');
+	});
+
+	it('keeps the form\'s own colours for palette 0, and is not used outside a form', () => {
+		expect(shapeShiftPalPath(WEREWOLF, DRUID, 0)).toBeNull();
+		expect(shapeShiftPalPath(null, DRUID, 2)).toBeUndefined();
 	});
 });

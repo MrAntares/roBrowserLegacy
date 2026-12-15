@@ -693,6 +693,27 @@ function UpdateBodyStyle(look) {
 }
 
 /**
+ * The palette of a Werewolf or Wereraptor form (CPc::SetBodyPaletteName, ShapeShiftName): palette/몸/<form>_<n>.pal,
+ * without the sex, the form's name numbered for a Karnos (2) or an Alitea (3).
+ *
+ * @param {number} form the form's job (JobConst.WEREWOLF / WERERAPTOR), if any
+ * @param {number} job the rider's own job
+ * @param {number} pal the body palette
+ * @returns {string|null|undefined} the path, null for the form's own colours, undefined when not in a form
+ */
+export function shapeShiftPalPath(form, job, pal) {
+	const name = form === JobConst.WEREWOLF ? 'WEREWOLF' : form === JobConst.WERERAPTOR ? 'WERERAPTOR' : null;
+	if (!name) {
+		return undefined;
+	}
+	if (!(pal > 0)) {
+		return null;
+	}
+	const n = job === JobConst.KARNOS || job === JobConst.KARNOS_B ? '2' : job === JobConst.ALITEA ? '3' : '';
+	return 'data/palette/\xb8\xf6/' + name + n + '_' + pal + '.pal';
+}
+
+/**
  * Job ids of the halter-lead mounts, the values of AllMountTable.
  */
 const AllMountJobs = {};
@@ -708,6 +729,18 @@ for (const baseJob in AllMountTable) {
  */
 function UpdateBodyPalette(pal) {
 	this._bodypalette = pal;
+
+	// CPc::SetBodyPaletteName: a Werewolf or Wereraptor, on a cash mount too, is dyed with the form's own
+	// palette, before any mount or style is looked at
+	const formPal =
+		this._active_monster_transform || this._monster_transform
+			? null
+			: shapeShiftPalPath(this._job_transform, this._job, pal);
+	if (formPal !== undefined) {
+		this.files.body.pal = formPal;
+		return;
+	}
+
 	pal = clientBodyPalette(this._job, pal, this._bodyStyleJob);
 
 	// Internal palette
