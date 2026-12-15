@@ -85,6 +85,7 @@ import BasicInfo from 'UI/Components/BasicInfo/BasicInfo.js';
 import MiniMap from 'UI/Components/MiniMap/MiniMap.js';
 import SkillList from 'UI/Components/SkillList/SkillList.js';
 import Quest from 'UI/Components/Quest/Quest.js';
+import TipBox from 'UI/Components/TipBox/TipBox.js';
 import PlayerViewEquip from 'UI/Components/PlayerViewEquip/PlayerViewEquip.js';
 import JoystickUI from 'UI/Components/JoystickUI/JoystickUI.js';
 import CashShopIcon from 'UI/Components/CashShopIcon/CashShopIcon.js';
@@ -851,6 +852,9 @@ function onMapChange(pkt) {
 
 		// Reload plugins
 		PluginManager.init();
+
+		// The tip box, on the first map, when it is shown at start-up (CGameMode::OnInit)
+		TipBox.onFirstMap();
 
 		// Map loaded
 		Network.sendPacket(new PACKET.CZ.NOTIFY_ACTORINIT());

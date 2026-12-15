@@ -10,6 +10,7 @@
  * Load dependencies
  */
 import DB from 'DB/DBManager.js';
+import { tipTagText } from 'DB/TipBox/TipTag.js';
 import SkillId from 'DB/Skills/SkillConst.js';
 import SkillInfo from 'DB/Skills/SkillInfo.js';
 import StatusConst from 'DB/Status/StatusConst.js';
@@ -1357,6 +1358,10 @@ function onEntityTalk(pkt) {
 		pkt.msg = pkt.msg.replace(
 			/<ITEMLINK>.*?<\/ITEMLINK>|<ITEML>.*?<\/ITEML>|<ITEM>.*?<\/ITEM>/gi,
 			function (match) {
+				const tip = tipTagText(match);
+				if (tip !== null) {
+					return tip;
+				}
 				return '<' + DB.getItemNameFromLink(match) + '>';
 			}
 		);

@@ -1,0 +1,294 @@
+/*
+ * UITipboxWnd: 480x365 (UIWindowMgr::MakeWindow), everything placed where
+ * its OnCreate puts it and drawn in its Paint's order: the title bar,
+ * TipboxBG, the tip's image, its effects, bg_tipbox, btnbar_bottom.
+ */
+:host {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+#TipBox {
+	position: relative;
+	width: 480px;
+	height: 365px;
+	/* "Gulim" text, which an English client draws in Arial */
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	color: black;
+}
+
+#TipBox > div,
+#TipBox > input,
+#TipBox > ui-button {
+	position: absolute;
+}
+
+/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+#TipBox .titlebar {
+	left: 0;
+	top: 0;
+	width: 480px;
+	height: 17px;
+}
+#TipBox .titlebar .piece {
+	position: absolute;
+	top: 0;
+	width: 12px;
+	height: 17px;
+	background-repeat: repeat-x;
+}
+#TipBox .titlebar .left {
+	left: 0;
+}
+#TipBox .titlebar .mid {
+	left: 12px;
+	width: 456px;
+}
+#TipBox .titlebar .right {
+	left: 468px;
+}
+/* sys_base_off at (3, 3), a picture, not a button */
+#TipBox .titlebar .base {
+	position: absolute;
+	left: 3px;
+	top: 3px;
+	width: 11px;
+	height: 11px;
+	background-repeat: no-repeat;
+}
+/* The title at (18, 3) in black over a white copy at (19, 4) */
+#TipBox .titlebar .title {
+	position: absolute;
+	left: 18px;
+	top: 0;
+	width: 440px;
+	height: 17px;
+	line-height: 19px;
+	white-space: nowrap;
+	text-shadow: 1px 1px white;
+	pointer-events: none;
+}
+/* AddCloseButton, moved to (width - 15, 3) */
+#TipBox .titlebar .close {
+	position: absolute;
+	left: 465px;
+	top: 3px;
+	width: 11px;
+	height: 11px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+
+#TipBox .background {
+	left: 0;
+	top: 17px;
+	width: 241px;
+	height: 320px;
+	background-repeat: no-repeat;
+}
+#TipBox .picture,
+#TipBox .effects {
+	left: 0;
+	top: 0;
+	width: 480px;
+	height: 365px;
+	pointer-events: none;
+}
+#TipBox .picture img,
+#TipBox .effects img,
+#TipBox .picture .clip {
+	position: absolute;
+	display: block;
+}
+#TipBox .picture .clip {
+	overflow: hidden;
+}
+#TipBox .side {
+	left: 241px;
+	top: 17px;
+	width: 239px;
+	height: 320px;
+	background-repeat: no-repeat;
+}
+#TipBox .bottom {
+	left: 0;
+	top: 337px;
+	width: 480px;
+	height: 28px;
+	background-repeat: no-repeat;
+}
+
+/* UIEditCtrl4 193x15 at (253, 22), white, its placeholder 0xB1B1B1; PaintText draws at x 3 */
+#TipBox .search {
+	left: 253px;
+	top: 22px;
+	width: 193px;
+	height: 15px;
+	margin: 0;
+	padding: 4px 0 0 3px;
+	box-sizing: border-box;
+	border: none;
+	outline: none;
+	background: white;
+	font: inherit;
+	color: black;
+}
+#TipBox .search::placeholder {
+	color: #b1b1b1;
+}
+#TipBox .find {
+	left: 448px;
+	top: 21px;
+	width: 26px;
+	height: 18px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+
+/* The title: two 220x18 static texts at (254, 50) and (254, 70), bold 13px, (44, 77, 160) */
+#TipBox .tip-title {
+	left: 254px;
+	width: 220px;
+	height: 18px;
+	line-height: 18px;
+	font-size: 13px;
+	font-weight: bold;
+	color: #2c4da0;
+	white-space: nowrap;
+	overflow: hidden;
+	pointer-events: none;
+}
+#TipBox .tip-title.first {
+	top: 50px;
+}
+#TipBox .tip-title.second {
+	top: 70px;
+}
+
+/*
+ * UITagTextViewer: colorchip (2, 2) behind, its lines 188px wide from
+ * (3, 4), 6px apart, a scroll bar when they overflow
+ */
+#TipBox .viewer {
+	left: 250px;
+	top: 70px;
+	width: 226px;
+	height: 245px;
+	background: white;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+#TipBox .viewer .text {
+	width: 188px;
+	padding: 4px 0 0 3px;
+	line-height: 18px;
+	overflow-wrap: anywhere;
+}
+#TipBox .viewer .line {
+	min-height: 18px;
+}
+
+/* UIListBoxID at (250, 50) 216x266, (240, 240, 240), 16px rows */
+#TipBox .results {
+	left: 250px;
+	top: 50px;
+	width: 216px;
+	height: 266px;
+	background: #f0f0f0;
+	overflow-x: hidden;
+	overflow-y: auto;
+	display: none;
+}
+#TipBox .results .row {
+	height: 15px;
+	margin-bottom: 1px;
+	padding-left: 3px;
+	line-height: 15px;
+	white-space: nowrap;
+	cursor: default;
+}
+/* the selection: colorchip cell (3, 2) */
+#TipBox .results .row.selected {
+	background: #cadffb;
+}
+
+#TipBox .tag {
+	left: 450px;
+	top: 47px;
+	width: 24px;
+	height: 18px;
+	background-repeat: no-repeat;
+}
+
+/* UpdatePageText: "n" bold and "/total" centred together across x 426-462, at y 320 */
+#TipBox .page {
+	left: 426px;
+	top: 320px;
+	width: 36px;
+	height: 15px;
+	line-height: 15px;
+	text-align: center;
+	white-space: nowrap;
+	color: #2c4da0;
+	pointer-events: none;
+}
+#TipBox .page .current {
+	font-weight: bold;
+}
+#TipBox .arrow {
+	top: 319px;
+	width: 11px;
+	height: 12px;
+	background-repeat: no-repeat;
+}
+#TipBox .arrow.prev {
+	left: 415px;
+}
+#TipBox .arrow.next {
+	left: 462px;
+}
+
+/* UICheckBox at (9, 347), its 10x10 box centred in 14px, the text 3px after it */
+#TipBox .startup {
+	left: 9px;
+	top: 347px;
+	display: flex;
+	height: 14px;
+	line-height: 14px;
+	white-space: nowrap;
+	cursor: default;
+}
+#TipBox .startup .box {
+	position: absolute;
+	left: 0;
+	top: 2px;
+	width: 10px;
+	height: 10px;
+	background-repeat: no-repeat;
+}
+#TipBox .startup .label {
+	padding-left: 13px;
+}
+
+/* UIBmpTextButton 60x20 at (415, 341): MSI_BOOK_CLOSE centred, a shadow 1px down-right */
+#TipBox .close-button {
+	left: 415px;
+	top: 341px;
+	width: 60px;
+	height: 20px;
+	border: none;
+	padding: 0;
+	background-color: transparent;
+	background-repeat: no-repeat;
+	text-align: center;
+	line-height: 20px;
+	white-space: nowrap;
+	text-shadow: 1px 1px #d7d7d7;
+}
+#TipBox .close-button:hover {
+	text-shadow: 1px 1px #96a7c7;
+}

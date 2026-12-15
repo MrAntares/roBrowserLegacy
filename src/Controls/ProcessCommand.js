@@ -47,6 +47,7 @@ import PokJukWeatherEffect from 'Renderer/Effects/PokJukWeatherEffect.js';
 import CloudWeatherEffect from 'Renderer/Effects/CloudWeatherEffect.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import Navigation from 'UI/Components/Navigation/Navigation.js';
+import TipBox from 'UI/Components/TipBox/TipBox.js';
 import RankingTypes from 'DB/Jobs/RankingTypes.js';
 
 let aliases = {};
@@ -918,6 +919,12 @@ const CommandStore = {
 				});
 				return;
 			}
+		}
+	},
+	tip: {
+		description: 'Open or close the tip box.',
+		callback: function () {
+			TipBox.toggle();
 		}
 	},
 	commands: {
