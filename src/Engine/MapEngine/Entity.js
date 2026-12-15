@@ -742,24 +742,48 @@ function playSkillClassPose(entity, skillId) {
 		return false;
 	}
 	entity.setAction({
-		action: typeof pose.action === 'number' ? pose.action : entity.ACTION[pose.action],
+		action: poseAction(entity, pose),
 		frame: pose.frames[0],
 		repeat: false,
 		play: true,
 		next: false,
 		sequence: { frames: pose.frames, interval: pose.interval, loop: pose.loop }
 	});
-	if (pose.duration !== Infinity) {
-		entity.setAction({
-			delay: pose.duration,
-			action: entity.ACTION.READYFIGHT,
-			frame: 0,
-			repeat: true,
-			play: true,
-			next: false
-		});
-	}
+	readyAtDeadline(entity, pose);
 	return true;
+}
+
+/**
+ * A pose's sprite action: Entity.ACTION's name, or the action's index (StatePose's SPRITE_ACTION 104)
+ *
+ * @param {Entity} entity
+ * @param {{action: string|number}} pose
+ * @return {number}
+ */
+function poseAction(entity, pose) {
+	return typeof pose.action === 'number' ? pose.action : entity.ACTION[pose.action];
+}
+
+/**
+ * A skill class's frame sequence ends at its deadline (CRenderObject::ProcessMotion: frameSequenceActive 0,
+ * isMotionFinished), cast or use alike: the actor then stands ready to fight. A pose without a deadline, or with
+ * none (the tree's), keeps its last frame. setAction drops this follow-up when another action comes first.
+ *
+ * @param {Entity} entity
+ * @param {{duration?: number}} pose
+ */
+function readyAtDeadline(entity, pose) {
+	if (!Number.isFinite(pose.duration)) {
+		return;
+	}
+	entity.setAction({
+		delay: pose.duration,
+		action: entity.ACTION.READYFIGHT,
+		frame: 0,
+		repeat: true,
+		play: true,
+		next: false
+	});
 }
 
 /**
@@ -2321,13 +2345,15 @@ function onEntityCastSkill(pkt) {
 
 		if (pose) {
 			srcEntity.setAction({
-				action: srcEntity.ACTION[pose.action],
+				action: poseAction(srcEntity, pose),
 				frame: pose.frames ? pose.frames[0] : 0,
 				repeat: false,
 				play: !freeze,
 				next: false,
 				sequence: pose.frames ? { frames: pose.frames, interval: pose.interval, loop: pose.loop } : false
 			});
+			// a skill class's cast pose (states 60-81) ends at its deadline too; the cast bar runs on
+			readyAtDeadline(srcEntity, pose);
 			if (freeze) {
 				const frozenAction = srcEntity.action;
 				const frozenTick = srcEntity.animation.tick;
