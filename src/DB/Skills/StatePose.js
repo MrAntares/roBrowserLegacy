@@ -184,6 +184,10 @@ export function statePose(state, job, random = () => (Math.random() < 0.5 ? 0 : 
  * CGameActor::SetState's states 60-81, the skill classes' cast and attack motions (GetSkillCastMotion,
  * GetSkillAttackMotion: the Druids', the Alitea's...): SetFrameSequence(action, first, last, action, finish, 1,
  * 500, loop) at sequenceInterval 6, no SetAction. [WeaponActionBase's sprite action, first, last, loop]
+ * The finish frame is left out: ProcessMotion shows it only once a sequence that does not loop has passed its last
+ * frame, and in each of those it is the last frame. A looping one whose finish action is not 0 (all of these) goes
+ * back to its first frame until the deadline, so 79's finish frame 4 never shows.
+ * State 74 has no case in SetState (WeaponActionBase gives it action 104, but no skill class returns it).
  */
 const SKILL_CLASS_SEQUENCES = {
 	60: [80, 0, 0], // the earth cast: the attack's frame 0
@@ -204,7 +208,7 @@ const SKILL_CLASS_SEQUENCES = {
 	76: [88, 0, 7],
 	77: [88, 3, 7],
 	78: [80, 1, 4, true],
-	79: [80, 1, 8, true],
+	79: [80, 1, 8, true], // SetFrameSequence(action, 1, 8, action, 4, 1, 500, 1): the finish frame 4 is not reached
 	80: [96, 0, 5, true],
 	81: [96, 5, 5] // ST_NATURE_PROTECTION: the tree, 9999999 ms
 };
