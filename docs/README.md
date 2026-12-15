@@ -451,6 +451,7 @@ var ROConfig = {
 	enableMapName: false, // Enable Map Name Banner? (Requires client data (GRF) newer than 2019.06.19)
 	enableRefineUI: false, // Enable Renewal Refine UI? (Requires client data (GRF) newer than 2016.10.12) (Should also enable in server side)
 	enableDmgSuffix: false, // Enable Damage Suffix (>1M = K, >100M = M) - Requires client data (GRF) newer or equals to 2019.05.08
+	songEffects: 'auto', // Bard and dancer song effects: 'auto' follows the server (a pre-renewal server places songs on the ground: their pre-renewal ground marks; otherwise the renewal glow on the players they buff, as the current official client), or always 'new' (the glow), 'old' (the ground marks) or 'both'
 	enableCheckAttendance: false, // Enable Check Attendance? (Requires PACKETVER 20180307 above)
 	enableHomunAutoFeed: false, // Enable Homunculus Auto Feed for older PACKETVER than 20170920
 	loadLua: false, // Enable this option to load LUA tables (currently only item table) from client/System/...

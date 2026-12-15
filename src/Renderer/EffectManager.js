@@ -52,6 +52,7 @@ import Trail from 'Renderer/Effects/Trail.js';
 import WaterfallEffect from 'Renderer/Effects/WaterfallEffect.js';
 import Session from 'Engine/SessionStorage.js';
 import GraphicsSettings from 'Preferences/Graphics.js';
+import { drawsSkillUnit, noteSkillUnit } from 'Renderer/Effects/SongEffectMode.js';
 
 /**
  * @type {object} saved webgl context
@@ -1053,6 +1054,9 @@ class EffectManager {
 	 * @param {number} [range] skill unit range, when the packet has it
 	 */
 	static spamSkillZone(unit_id, xPos, yPos, uid, creatorUid, level, range) {
+		// a song's unit: the server places songs on the ground (pre-renewal), so it gets the songs' old look
+		noteSkillUnit(unit_id);
+
 		// No effect mode (/effect)
 		if (!Preferences.effect) {
 			return;
@@ -1062,6 +1066,11 @@ class EffectManager {
 		// (CSkill::GetTrapModelName has no model for UNT_USED_TRAPS, so ShowModel leaves the old one)
 		if (unit_id === SU.UNT_USED_TRAPS) {
 			EffectManager.playUnitModel(uid, Renderer.tick);
+		}
+
+		// a song's unit draws its pre-renewal ground mark unless config songEffects is 'new' (SongEffectMode.js)
+		if (!drawsSkillUnit(unit_id)) {
+			return;
 		}
 
 		// the client's own code starts this unit's effects (CSkill AM_SKILLSTANDENTRY, SkillObjects.js)
