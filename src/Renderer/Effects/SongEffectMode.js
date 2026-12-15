@@ -18,12 +18,18 @@
 import Configs from 'Core/Configs.js';
 import SU from 'DB/Skills/SkillUnitConst.js';
 
+/** CRagEffect's message that its master is gone, which ends it (RagEffectRenderer's AM_MASTER_DEAD) */
+const AM_MASTER_DEAD = 24;
+
 export const SONG_EFFECT_MODES = ['auto', 'new', 'old', 'both'];
 
 /** the server config that sent a song unit (null: none yet) */
 let songUnitServer = null;
 
-/** the song glows drawn, by actor (weakly held) and effect id, each with what ends it */
+/**
+ * The song glows drawn: { actor (weakly held), effectId, effect (the instance launched) }. An entry goes once its
+ * actor no longer lists the effect (it ended, or the actor was released: releaseActor) and on a map change.
+ */
 const glows = new Set();
 
 /** @return {string} 'auto', 'new', 'old' or 'both' (anything else reads as 'auto') */
@@ -58,8 +64,9 @@ export function noteSkillUnit(unitId) {
 	songUnitServer = Configs.getServer();
 	if (!drawsSongGlow()) {
 		for (const glow of glows) {
-			if (glow.actor.deref()) {
-				glow.end();
+			const actor = glow.actor.deref();
+			if (actor && lists(actor, glow.effect)) {
+				endInstance(actor, glow.effect);
 			}
 		}
 		glows.clear();
@@ -86,27 +93,80 @@ export function drawsSongGlow() {
 	}
 }
 
+/** CGameActor's effect list holds that very instance (RagEffectRenderer: effectList, one renderer an effect) */
+function lists(actor, effect) {
+	return (actor.effectList || []).some(renderer => renderer.effect === effect);
+}
+
+/** that very instance ends, not the first of its id: AM_MASTER_DEAD to it, out of the actor's list */
+function endInstance(actor, effect) {
+	const list = actor.effectList || [];
+	const index = list.findIndex(renderer => renderer.effect === effect);
+	if (index !== -1) {
+		list[index].effect.SendMsg(actor, AM_MASTER_DEAD, 0, 0, 0, 0, 0, 0);
+		list.splice(index, 1);
+	}
+}
+
+/** the glows whose effect has gone from their actor, or whose actor has gone */
+function prune() {
+	for (const glow of glows) {
+		const actor = glow.actor.deref();
+		if (!actor || !lists(actor, glow.effect)) {
+			glows.delete(glow);
+		}
+	}
+}
+
 /**
- * A song status (one whose song has a ground mark) on or off on an actor: its glow ends, and starts again
- * while on if the glow is drawn.
+ * A song status (one whose song has a ground mark) on or off on an actor.
+ *
+ * While the glow is drawn this is the client's case: one delete of the id if there, launched again while on.
+ * While it isn't, only the glow this song launched ends: never another of the same id (EF_CIRCLEPOWER3 is also
+ * Song of Mana's, which keeps its glow).
  *
  * @param {object} actor
  * @param {number} effectId the glow
  * @param {boolean} on
- * @param {function} start draws the glow
- * @param {function} end ends it
+ * @param {function} launch draws the glow, returns the instance
+ * @param {function} deleteOne the client's delete of the first effect of the id
  */
-export function setSongGlow(actor, effectId, on, start, end) {
-	end();
+export function setSongGlow(actor, effectId, on, launch, deleteOne) {
+	prune();
+	let own = null;
 	for (const glow of glows) {
 		if (glow.effectId === effectId && glow.actor.deref() === actor) {
-			glows.delete(glow);
+			own = glow;
 		}
 	}
-	if (on && drawsSongGlow()) {
-		start();
-		glows.add({ actor: new WeakRef(actor), effectId, end });
+	if (!drawsSongGlow()) {
+		if (own) {
+			endInstance(actor, own.effect);
+			glows.delete(own);
+		}
+		return;
 	}
+	deleteOne();
+	if (own && !lists(actor, own.effect)) {
+		glows.delete(own);
+	}
+	if (on) {
+		const effect = launch();
+		if (effect) {
+			glows.add({ actor: new WeakRef(actor), effectId, effect });
+		}
+	}
+}
+
+/** a map change: the actors and their effects are gone */
+export function forgetSongGlows() {
+	glows.clear();
+}
+
+/** the song glows tracked (tests) */
+export function songGlowCount() {
+	prune();
+	return glows.size;
 }
 
 /** forget the server's song units and the glows drawn (tests) */

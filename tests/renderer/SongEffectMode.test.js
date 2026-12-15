@@ -1,13 +1,15 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Configs from 'Core/Configs.js';
 import SU from 'DB/Skills/SkillUnitConst.js';
 import {
 	drawsSkillUnit,
 	drawsSongGlow,
+	forgetSongGlows,
 	isSongUnit,
 	noteSkillUnit,
 	resetSongEffects,
-	songEffectMode
+	songEffectMode,
+	songGlowCount
 } from 'Renderer/Effects/SongEffectMode.js';
 import { launch, deleteOne } from 'Renderer/Effects/Status/ActorEffects.js';
 import { StatusChange } from 'Renderer/Effects/Status/StatusChangeEffects.js';
@@ -30,7 +32,18 @@ describe('songEffects', () => {
 		vi.clearAllMocks();
 	});
 
-	const humming = (actor = {}, on = 1) => {
+	// an actor keeps the effects it launched (RagEffectRenderer's effectList: a renderer an effect)
+	const newActor = () => ({ effectList: [] });
+	const listed = (actor, id) => {
+		const effect = { id, SendMsg: vi.fn() };
+		actor.effectList.push({ effectId: id, effect });
+		return effect;
+	};
+	beforeEach(() => {
+		launch.mockImplementation((actor, id) => listed(actor, id));
+	});
+
+	const humming = (actor = newActor(), on = 1) => {
 		StatusChange.call(actor, EFST.HUMMING, on, 0, 0, 0, 0);
 		return actor;
 	};
@@ -72,19 +85,55 @@ describe('songEffects', () => {
 		expect(launched()).toEqual([]);
 	});
 
-	it('auto, the status before the unit: the glow drawn ends when the unit comes', () => {
+	it('auto, the status before the unit: the glow drawn ends when the unit comes, that instance only', () => {
 		const actor = humming();
-		expect(launched()).toEqual([EF.EF_CIRCLEPOWER3]);
+		const glow = actor.effectList[0].effect;
+		const songOfMana = listed(actor, EF.EF_CIRCLEPOWER3);
 		deleteOne.mockClear();
 		noteSkillUnit(SU.UNT_HUMMING);
-		expect(deleteOne).toHaveBeenCalledWith(actor, EF.EF_CIRCLEPOWER3);
+		expect(glow.SendMsg).toHaveBeenCalledWith(actor, 24, 0, 0, 0, 0, 0, 0);
+		expect(actor.effectList.map(renderer => renderer.effect)).toEqual([songOfMana]);
+		expect(deleteOne).not.toHaveBeenCalled();
 	});
 
 	it('auto: a glow that ended is not ended again', () => {
 		const actor = humming();
+		const glow = actor.effectList[0].effect;
+		actor.effectList.length = 0; // the client's delete took it
 		humming(actor, 0);
-		deleteOne.mockClear();
 		noteSkillUnit(SU.UNT_HUMMING);
+		expect(glow.SendMsg).not.toHaveBeenCalled();
+	});
+
+	it('keeps no glow of an actor that was released or of a map left', () => {
+		const gone = humming();
+		humming();
+		expect(songGlowCount()).toBe(2);
+		gone.effectList = []; // releaseActor
+		expect(songGlowCount()).toBe(1);
+		forgetSongGlows(); // EffectManager.free on a map change
+		expect(songGlowCount()).toBe(0);
+	});
+
+	it('old: a muted song never deletes another glow of the same id (Song of Mana)', () => {
+		Configs.set('songEffects', 'old');
+		const actor = newActor();
+		const songOfMana = listed(actor, EF.EF_CIRCLEPOWER3);
+		humming(actor, 1);
+		humming(actor, 0);
+		expect(deleteOne).not.toHaveBeenCalled();
+		expect(actor.effectList.map(renderer => renderer.effect)).toEqual([songOfMana]);
+	});
+
+	it('a glow drawn before the mode mutes it ends alone when its song ends', () => {
+		const actor = humming();
+		const glow = actor.effectList[0].effect;
+		const songOfMana = listed(actor, EF.EF_CIRCLEPOWER3);
+		deleteOne.mockClear();
+		Configs.set('songEffects', 'old');
+		humming(actor, 0);
+		expect(glow.SendMsg).toHaveBeenCalledWith(actor, 24, 0, 0, 0, 0, 0, 0);
+		expect(actor.effectList.map(renderer => renderer.effect)).toEqual([songOfMana]);
 		expect(deleteOne).not.toHaveBeenCalled();
 	});
 
@@ -110,7 +159,7 @@ describe('songEffects', () => {
 		expect(drawsSkillUnit(SU.UNT_HUMMING)).toBe(true);
 		humming();
 		expect(launched()).toEqual([]);
-		expect(deleteOne).toHaveBeenCalledWith(expect.anything(), EF.EF_CIRCLEPOWER3);
+		expect(deleteOne).not.toHaveBeenCalled();
 	});
 
 	it('both: the marks and the glow, whatever the server sends', () => {
@@ -123,7 +172,7 @@ describe('songEffects', () => {
 
 	it('keeps the glow of the later songs, which never had a mark', () => {
 		noteSkillUnit(SU.UNT_HUMMING);
-		StatusChange.call({}, EFST.UNLIMITED_HUMMING_VOICE, 1, 0, 0, 0, 0);
+		StatusChange.call(newActor(), EFST.UNLIMITED_HUMMING_VOICE, 1, 0, 0, 0, 0);
 		expect(launched()).toEqual([EF.EF_CIRCLEPOWER3]);
 	});
 });

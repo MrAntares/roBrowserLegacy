@@ -52,7 +52,7 @@ import Trail from 'Renderer/Effects/Trail.js';
 import WaterfallEffect from 'Renderer/Effects/WaterfallEffect.js';
 import Session from 'Engine/SessionStorage.js';
 import GraphicsSettings from 'Preferences/Graphics.js';
-import { drawsSkillUnit, noteSkillUnit } from 'Renderer/Effects/SongEffectMode.js';
+import { drawsSkillUnit, forgetSongGlows, noteSkillUnit } from 'Renderer/Effects/SongEffectMode.js';
 
 /**
  * @type {object} saved webgl context
@@ -534,6 +534,9 @@ class EffectManager {
 	 * Destroy all effects
 	 */
 	static free(gl) {
+		// the song glows' actors go with the map (SongEffectMode.js)
+		forgetSongGlows();
+
 		const keys = Object.keys(_list);
 
 		keys.forEach(key => {

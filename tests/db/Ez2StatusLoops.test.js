@@ -141,6 +141,7 @@ describe('ground units that loop an EZ2 effect', () => {
 			drawsSkillObject: () => false,
 			drawsSkillUnit: () => true,
 			noteSkillUnit: () => {},
+			forgetSongGlows: () => {},
 			onSkillStandEntry: () => false,
 			onSkillObjectRemove: () => {},
 			actorFor: () => null,
