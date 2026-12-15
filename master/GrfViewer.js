@@ -308158,6 +308158,128 @@ var init_ReapplySkillEffects = __esmMin((() => {
 		EFST.SECOND_BRAND
 	], () => {});
 }));
+// src/Renderer/Effects/SongEffectMode.js
+/** @return {string} 'auto', 'new', 'old' or 'both' (anything else reads as 'auto') */
+function songEffectMode() {
+	const mode = Configs.get("songEffects", "auto");
+	return SONG_EFFECT_MODES.includes(mode) ? mode : "auto";
+}
+/**
+* @param {number} unitId a skill unit's id (ZC_SKILL_ENTRY)
+* @return {boolean} it is a bard or dancer song's unit
+*/
+function isSongUnit(unitId) {
+	return unitId >= SkillUnitConst_default.UNT_LULLABY && unitId <= SkillUnitConst_default.UNT_SERVICEFORYOU;
+}
+/** @return {boolean} this server has sent a song unit: it is a pre-renewal one */
+function serverSendsSongUnits() {
+	return songUnitServer !== null && songUnitServer === Configs.getServer();
+}
+/**
+* A skill unit came from the server. The first song unit marks the server as one that places songs on the
+* ground; in 'auto' the song glows already drawn end.
+*
+* @param {number} unitId
+*/
+function noteSkillUnit(unitId) {
+	if (!isSongUnit(unitId) || serverSendsSongUnits()) return;
+	songUnitServer = Configs.getServer();
+	if (!drawsSongGlow()) {
+		for (const glow of glows) {
+			const actor = glow.actor.deref();
+			if (actor && lists(actor, glow.effect)) endInstance(actor, glow.effect);
+		}
+		glows.clear();
+	}
+}
+/**
+* @param {number} unitId
+* @return {boolean} the unit draws: every unit but a song's, which draws its ground mark unless the mode is 'new'
+*/
+function drawsSkillUnit(unitId) {
+	return !isSongUnit(unitId) || songEffectMode() !== "new";
+}
+/** @return {boolean} the songs with a ground mark draw their status glow */
+function drawsSongGlow() {
+	switch (songEffectMode()) {
+		case "old": return false;
+		case "auto": return !serverSendsSongUnits();
+		default: return true;
+	}
+}
+/** CGameActor's effect list holds that very instance (RagEffectRenderer: effectList, one renderer an effect) */
+function lists(actor, effect) {
+	return (actor.effectList || []).some((renderer) => renderer.effect === effect);
+}
+/** that very instance ends, not the first of its id: AM_MASTER_DEAD to it, out of the actor's list */
+function endInstance(actor, effect) {
+	const list = actor.effectList || [];
+	const index = list.findIndex((renderer) => renderer.effect === effect);
+	if (index !== -1) {
+		list[index].effect.SendMsg(actor, AM_MASTER_DEAD$1, 0, 0, 0, 0, 0, 0);
+		list.splice(index, 1);
+	}
+}
+/** the glows whose effect has gone from their actor, or whose actor has gone */
+function prune() {
+	for (const glow of glows) {
+		const actor = glow.actor.deref();
+		if (!actor || !lists(actor, glow.effect)) glows.delete(glow);
+	}
+}
+/**
+* A song status (one whose song has a ground mark) on or off on an actor.
+*
+* While the glow is drawn this is the client's case: one delete of the id if there, launched again while on.
+* While it isn't, only the glow this song launched ends: never another of the same id (EF_CIRCLEPOWER3 is also
+* Song of Mana's, which keeps its glow).
+*
+* @param {object} actor
+* @param {number} effectId the glow
+* @param {boolean} on
+* @param {function} launch draws the glow, returns the instance
+* @param {function} deleteOne the client's delete of the first effect of the id
+*/
+function setSongGlow(actor, effectId, on, launch, deleteOne) {
+	prune();
+	let own = null;
+	for (const glow of glows) if (glow.effectId === effectId && glow.actor.deref() === actor) own = glow;
+	if (!drawsSongGlow()) {
+		if (own) {
+			endInstance(actor, own.effect);
+			glows.delete(own);
+		}
+		return;
+	}
+	deleteOne();
+	if (own && !lists(actor, own.effect)) glows.delete(own);
+	if (on) {
+		const effect = launch();
+		if (effect) glows.add({
+			actor: new WeakRef(actor),
+			effectId,
+			effect
+		});
+	}
+}
+/** a map change: the actors and their effects are gone */
+function forgetSongGlows() {
+	glows.clear();
+}
+var AM_MASTER_DEAD$1, SONG_EFFECT_MODES, songUnitServer, glows;
+var init_SongEffectMode = __esmMin((() => {
+	init_Configs();
+	init_SkillUnitConst();
+	AM_MASTER_DEAD$1 = 24;
+	SONG_EFFECT_MODES = [
+		"auto",
+		"new",
+		"old",
+		"both"
+	];
+	songUnitServer = null;
+	glows = /* @__PURE__ */ new Set();
+}));
 // src/Renderer/Effects/Status/StatusChangeEffects.js
 /** the actor's own or the player's: the account id the client compares with CSession::m_aid */
 function isPlayer$1(actor) {
@@ -308241,6 +308363,7 @@ var init_StatusChangeEffects = __esmMin((() => {
 	init_EffectStates();
 	init_PlayerStatusLists();
 	init_ReapplySkillEffects();
+	init_SongEffectMode();
 	ST_STAND$1 = 0;
 	ST_DEAD = 3;
 	ST_R_DODGE$1 = 25;
@@ -308437,28 +308560,35 @@ var init_StatusChangeEffects = __esmMin((() => {
 		}
 	});
 	table({
-		[EFST.RICHMANKIM]: EF.EF_CIRCLEPOWER4,
-		[EFST.WHISTLE]: EF.EF_CIRCLEPOWER3,
-		[EFST.HUMMING]: EF.EF_CIRCLEPOWER3,
-		[EFST.INTOABYSS]: EF.EF_CIRCLEPOWER3,
-		[EFST.RINGNIBELUNGEN]: EF.EF_CIRCLEPOWER7,
-		[EFST.SIEGFRIED]: EF.EF_CIRCLEPOWER7,
-		[EFST.APPLEIDUN]: EF.EF_CIRCLEPOWER2,
-		[EFST.ETERNALCHAOS]: EF.EF_ENERVATION7,
-		[EFST.ROKISWEIL]: EF.EF_ENERVATION7,
-		[EFST.ASSASSINCROSS]: EF.EF_CIRCLEPOWER6,
-		[EFST.SERVICEFORYOU]: EF.EF_CIRCLEPOWER6,
-		[EFST.FORTUNEKISS]: EF.EF_CIRCLEPOWER5,
-		[EFST.DRUMBATTLEFIELD]: EF.EF_CIRCLEPOWER5,
-		[EFST.DONTFORGETME]: EF.EF_DECAGILITY,
-		[EFST.POEMBRAGI]: EF.EF_CIRCLEPOWER8,
+		[EFST.RICHMANKIM]: [EF.EF_CIRCLEPOWER4, true],
+		[EFST.WHISTLE]: [EF.EF_CIRCLEPOWER3, true],
+		[EFST.HUMMING]: [EF.EF_CIRCLEPOWER3, true],
+		[EFST.INTOABYSS]: [EF.EF_CIRCLEPOWER3, true],
+		[EFST.RINGNIBELUNGEN]: [EF.EF_CIRCLEPOWER7, true],
+		[EFST.SIEGFRIED]: [EF.EF_CIRCLEPOWER7, true],
+		[EFST.APPLEIDUN]: [EF.EF_CIRCLEPOWER2, true],
+		[EFST.ETERNALCHAOS]: [EF.EF_ENERVATION7, true],
+		[EFST.ROKISWEIL]: [EF.EF_ENERVATION7, true],
+		[EFST.ASSASSINCROSS]: [EF.EF_CIRCLEPOWER6, true],
+		[EFST.SERVICEFORYOU]: [EF.EF_CIRCLEPOWER6, true],
+		[EFST.FORTUNEKISS]: [EF.EF_CIRCLEPOWER5, true],
+		[EFST.DRUMBATTLEFIELD]: [EF.EF_CIRCLEPOWER5, true],
+		[EFST.DONTFORGETME]: [EF.EF_DECAGILITY, true],
+		[EFST.POEMBRAGI]: [EF.EF_CIRCLEPOWER8, true],
 		[EFST.UNLIMITED_HUMMING_VOICE]: EF.EF_CIRCLEPOWER3,
 		[EFST.MELODYOFSINK]: EF.EF_LEXDIVINA,
 		[EFST.BEYOND_OF_WARCRY]: EF.EF_STASIS,
 		[EFST.SATURDAY_NIGHT_FEVER]: EF.EF_ENERVATION7
-	}, (id) => (actor, status) => {
-		deleteOne(actor, id);
-		if (status.on) launch$3(actor, id);
+	}, (value) => {
+		const [id, song = false] = [].concat(value);
+		return (actor, status) => {
+			if (song) {
+				setSongGlow(actor, id, status.on, () => launch$3(actor, id), () => deleteOne(actor, id));
+				return;
+			}
+			deleteOne(actor, id);
+			if (status.on) launch$3(actor, id);
+		};
 	});
 	table({
 		[EFST.SIREN]: EF.EF_HEARTASURA,
@@ -351121,6 +351251,7 @@ var init_EffectManager = __esmMin((() => {
 	init_WaterfallEffect();
 	init_SessionStorage();
 	init_Graphics();
+	init_SongEffectMode();
 	_list$2 = {};
 	_keys = [];
 	_keysDirty = true;
@@ -351210,6 +351341,7 @@ var init_EffectManager = __esmMin((() => {
 		* Destroy all effects
 		*/
 		static free(gl) {
+			forgetSongGlows();
 			Object.keys(_list$2).forEach((key) => {
 				const list = _list$2[key];
 				const constructor = list[0]?.constructor;
@@ -351519,8 +351651,10 @@ var init_EffectManager = __esmMin((() => {
 		* @param {number} [range] skill unit range, when the packet has it
 		*/
 		static spamSkillZone(unit_id, xPos, yPos, uid, creatorUid, level, range) {
+			noteSkillUnit(unit_id);
 			if (!Map_default.effect) return;
 			if (unit_id === SkillUnitConst_default.UNT_USED_TRAPS) EffectManager.playUnitModel(uid, Renderer.tick);
+			if (!drawsSkillUnit(unit_id)) return;
 			const clientDraws = drawsSkillObject(unit_id);
 			if (!clientDraws && !(unit_id in SkillUnit)) return;
 			let effectIds = clientDraws ? [] : [SkillUnit[unit_id]].flat().filter((effectId) => effectId in EffectTable);
@@ -372220,7 +372354,8 @@ function attachedOwnerEffect(createEffect) {
 * written above play for every other id.
 *
 * The bard and dancer songs (277..294, EF_BOTTOM_DISSONANCE..EF_BOTTOM_SERVICEFORYOU) stay roBrowser's: the
-* song units' '<id>_ground' rows draw them with SongEffect (Songs.js), the id itself plays its sound.
+* song units' '<id>_ground' rows draw them with SongEffect (Songs.js), the id itself plays its sound. The
+* current client draws no song unit; roBrowser draws them unless config songEffects is 'new' (SongEffectMode.js).
 *
 * Testing only: the config ragEffects: 'all' (or 'override') plays every converted id the same way, proven
 * or not.
