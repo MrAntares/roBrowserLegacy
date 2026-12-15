@@ -150,7 +150,7 @@ class MapEngine {
 	/**
 	 * Connect to Map Server
 	 *
-	 * @param {number} IP
+	 * @param {number|string} ip
 	 * @param {number} port
 	 * @param {string} mapName
 	 */
@@ -162,7 +162,11 @@ class MapEngine {
 		// Connect to char server
 		const forceAddress = Configs.get('forceUseAddress');
 		const server_info = Configs.getServer();
-		const current_ip = forceAddress ? server_info.address : Network.utils.longToIP(ip);
+		const current_ip = forceAddress
+			? server_info.address
+			: typeof ip === 'string'
+				? ip
+				: Network.utils.longToIP(ip);
 		Network.connect(
 			current_ip,
 			port,

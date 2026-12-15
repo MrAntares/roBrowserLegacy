@@ -387,7 +387,7 @@ function sendOtpCode(otp) {
 function promptOtpCode() {
 	WinLoading.remove();
 	InputBox.append();
-	InputBox.setType('text', false);
+	InputBox.setType('text', true);
 	InputBox.onSubmitRequest = value => {
 		InputBox.remove();
 		WinLoading.append();
@@ -401,6 +401,11 @@ function promptOtpCode() {
  * @param {object} pkt - PACKET.AC.OTP_TOKEN
  */
 function onOtpTokenReceived(pkt) {
+	if (Configs.get('loginMode') !== 'token') {
+		console.warn('[LOGIN] Ignoring unexpected 0x0AE3 OTP packet outside token login mode');
+		return;
+	}
+
 	const loginType = pkt.login_type;
 
 	if (loginType === 0) {
