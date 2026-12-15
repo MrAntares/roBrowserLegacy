@@ -223,6 +223,35 @@ class Client {
 		Thread.send('SEARCH_FILE', regex, callback);
 	}
 
+	/**
+	 * Update the persistent resource cache version scope.
+	 *
+	 * @param {string|number} version
+	 */
+	static setCacheVersion(version) {
+		Thread.send('SET_CACHE_VERSION', version || '');
+	}
+
+	/**
+	 * Clear persistent cached remote resources.
+	 *
+	 * @param {boolean} [currentNamespaceOnly=false]
+	 * @param {function} [callback]
+	 */
+	static clearResourceCache(currentNamespaceOnly = false, callback) {
+		Thread.send('CLEAR_RESOURCE_CACHE', { currentNamespaceOnly: !!currentNamespaceOnly }, callback);
+	}
+
+	/**
+	 * Retrieve persistent resource cache statistics.
+	 *
+	 * @param {boolean} [currentNamespaceOnly=false]
+	 * @param {function} [callback]
+	 */
+	static getResourceCacheStats(currentNamespaceOnly = false, callback) {
+		Thread.send('GET_RESOURCE_CACHE_STATS', { currentNamespaceOnly: !!currentNamespaceOnly }, callback);
+	}
+
 	static onFilesLoaded = () => {};
 }
 
@@ -326,7 +355,9 @@ function savingFiles(files) {
 				files: list,
 				grfList: Configs.get('grfList') || 'DATA.INI',
 				save: !!Configs.get('saveFiles'),
-				quota: quota
+				quota: quota,
+				cacheVersion: Configs.get('cacheVersion') || '',
+				enableResourceCache: Configs.get('resourceCache', true)
 			},
 			(...args) => Client.onFilesLoaded(...args)
 		);

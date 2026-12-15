@@ -20,6 +20,7 @@ import { getSkillName, getSkillDescription } from 'DB/Skills/SkillDescriptions.j
 import { createItemLink, parseItemLink, getItemNameFromLink } from 'DB/Items/ItemLink.js';
 import { formatUnixDate, formatMsgToHtml } from 'DB/System/Formatting.js';
 import ExternalSettings from 'DB/System/ExternalSettings.js';
+import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 
 // Sex-specific asset path components.
 
@@ -63,6 +64,14 @@ class DB {
 	static index = 0;
 	static async lazyInit() {
 		return await bootstrap.lazyInit(...arguments);
+	}
+
+	static clearParsedTableCache(tableId = null) {
+		return ParsedTableCache.clear(tableId);
+	}
+
+	static getParsedTableCacheStats(tableId = null) {
+		return ParsedTableCache.getStats(tableId);
 	}
 
 	static getAllTitles() {

@@ -1,8 +1,11 @@
 import TextEncoding from 'Utils/CodepageManager.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
+import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 import ItemTable from 'DB/Items/ItemTable.js';
 import RandomOption from 'DB/Items/ItemRandomOptionTable.js';
 import Client from 'Core/Client.js';
+
+const ITEM_INFO_PARSER_VERSION = 1;
 
 const defaultItems = Object.fromEntries(Object.entries(ItemTable).map(([id, item]) => [id, { ...item }]));
 
@@ -23,6 +26,7 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 	const ItemDBNameTbl = {};
 	const ItemReformTable = { ReformInfo: {}, ReformItemList: {} };
 	const EnchantListTable = {};
+	const processedItemIds = new Set();
 	const unknownItem = {
 		unidentifiedDisplayName: 'Unknown Item',
 		unidentifiedResourceName: '\xbb\xe7\xb0\xfa',
@@ -42,6 +46,7 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 			clearTable(ItemTable[id]);
 			Object.assign(ItemTable[id], defaults);
 		}
+		processedItemIds.clear();
 		for (const table of [
 			buyingStoreItemList,
 			LaphineSysTable,
@@ -62,124 +67,195 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 			.then(async file => {
 				let wasSuccessful = false;
 				try {
-					console.log('Loading file "' + filename + '"...');
 					// check if file is ArrayBuffer and convert to Uint8Array if necessary
 					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-					// get context, a proxy. It will be used to interact with lua conveniently
-					const ctx = lua.ctx;
+					if (!buffer || !(buffer.byteLength > 0)) {
+						return;
+					}
 					const userCharpage = resolveUserCharpage();
 
-					// create itemInfo required functions in context
-					ctx.AddItem = (
-						ItemID,
-						unidentifiedDisplayName,
-						unidentifiedResourceName,
-						identifiedDisplayName,
-						identifiedResourceName,
-						slotCount,
-						ClassNum
-					) => {
-						ItemTable[ItemID] = {
-							...(typeof ItemTable[ItemID] === 'object' && ItemTable[ItemID]),
-							unidentifiedDisplayName: userStringDecoder.decode(unidentifiedDisplayName, userCharpage),
-							unidentifiedResourceName: userStringDecoder.decode(unidentifiedResourceName),
-							identifiedDisplayName: userStringDecoder.decode(identifiedDisplayName, userCharpage),
-							identifiedResourceName: userStringDecoder.decode(identifiedResourceName),
-							unidentifiedDescriptionName: [],
-							identifiedDescriptionName: [],
-							EffectID: null,
-							costume: null,
-							PackageID: null,
-							slotCount: slotCount,
-							ClassNum: ClassNum
-						};
-						return 1;
-					};
-					ctx.AddItemUnidentifiedDesc = (ItemID, v) => {
-						ItemTable[ItemID].unidentifiedDescriptionName.push(userStringDecoder.decode(v, userCharpage));
-						return 1;
-					};
-					ctx.AddItemIdentifiedDesc = (ItemID, v) => {
-						ItemTable[ItemID].identifiedDescriptionName.push(userStringDecoder.decode(v, userCharpage));
-						return 1;
-					};
-					ctx.AddItemEffectInfo = (ItemID, EffectID) => {
-						ItemTable[ItemID].EffectID = EffectID;
-						return 1;
-					};
-					ctx.AddItemIsCostume = (ItemID, costume) => {
-						ItemTable[ItemID].costume = costume;
-						return 1;
-					};
-					ctx.AddItemPackageID = (ItemID, PackageID) => {
-						ItemTable[ItemID].PackageID = PackageID;
-						return 1;
-					};
-					// mount file
-					lua.mountFile(filename, buffer);
-					// execute file
-					await lua.doFile(filename);
-					// create and execute our own main function
-					// this is necessary because some servers has main function on itemInfo.lub and others load it from itemInfo_f.lub
-					// doing this way we avoid to have to load the other file
-					// on my tests dont care if the main() is on itemInfo.lub or itemInfo_f.lub the content is always the same
-					lua.doStringSync(`
-						function main_item()
-							_processedItems = _processedItems or {} 
-							for ItemID, DESC in pairs(tbl) do
-								if not _processedItems[ItemID] and #DESC.identifiedDescriptionName > 0 then
-									_processedItems[ItemID] = true 
-									result, msg = AddItem(ItemID, DESC.unidentifiedDisplayName, DESC.unidentifiedResourceName, DESC.identifiedDisplayName, DESC.identifiedResourceName, DESC.slotCount, DESC.ClassNum)
-									if not result then
-										return false, msg
-									end
-									for k, v in pairs(DESC.unidentifiedDescriptionName) do
-										result, msg = AddItemUnidentifiedDesc(ItemID, v)
-										if not result then
-											return false, msg
+					const { data: parsedItems, fromCache } = await ParsedTableCache.getOrParse({
+						tableId: 'itemInfo',
+						sourceKey: filename,
+						buffers: [buffer],
+						charpage: userCharpage,
+						parserVersion: ITEM_INFO_PARSER_VERSION,
+						parse: async () => {
+							console.log('Loading file "' + filename + '"...');
+							const fileItems = {};
+							// get context, a proxy. It will be used to interact with lua conveniently
+							const ctx = lua.ctx;
+
+							// create itemInfo required functions in context
+							ctx.AddItem = (
+								ItemID,
+								unidentifiedDisplayName,
+								unidentifiedResourceName,
+								identifiedDisplayName,
+								identifiedResourceName,
+								slotCount,
+								ClassNum
+							) => {
+								fileItems[ItemID] = {
+									unidentifiedDisplayName: userStringDecoder.decode(
+										unidentifiedDisplayName,
+										userCharpage
+									),
+									unidentifiedResourceName: userStringDecoder.decode(unidentifiedResourceName),
+									identifiedDisplayName: userStringDecoder.decode(
+										identifiedDisplayName,
+										userCharpage
+									),
+									identifiedResourceName: userStringDecoder.decode(identifiedResourceName),
+									unidentifiedDescriptionName: [],
+									identifiedDescriptionName: [],
+									EffectID: null,
+									costume: null,
+									PackageID: null,
+									slotCount: slotCount,
+									ClassNum: ClassNum
+								};
+								return 1;
+							};
+							ctx.AddItemUnidentifiedDesc = (ItemID, v) => {
+								fileItems[ItemID].unidentifiedDescriptionName.push(
+									userStringDecoder.decode(v, userCharpage)
+								);
+								return 1;
+							};
+							ctx.AddItemIdentifiedDesc = (ItemID, v) => {
+								fileItems[ItemID].identifiedDescriptionName.push(
+									userStringDecoder.decode(v, userCharpage)
+								);
+								return 1;
+							};
+							ctx.AddItemEffectInfo = (ItemID, EffectID) => {
+								fileItems[ItemID].EffectID = EffectID;
+								return 1;
+							};
+							ctx.AddItemIsCostume = (ItemID, costume) => {
+								fileItems[ItemID].costume = costume;
+								return 1;
+							};
+							ctx.AddItemPackageID = (ItemID, PackageID) => {
+								fileItems[ItemID].PackageID = PackageID;
+								return 1;
+							};
+
+							let mounted = false;
+							try {
+								// Clear any stale global tbl left by a previous Lua file
+								try {
+									lua.doStringSync('tbl = nil');
+								} catch (_e) {
+									// ignore pre-cleanup error
+								}
+								// mount file
+								lua.mountFile(filename, buffer);
+								mounted = true;
+								// execute file
+								await lua.doFile(filename);
+								// create and execute our own main function
+								// this is necessary because some servers has main function on itemInfo.lub and others load it from itemInfo_f.lub
+								// doing this way we avoid to have to load the other file
+								// on my tests dont care if the main() is on itemInfo.lub or itemInfo_f.lub the content is always the same
+								lua.doStringSync(`
+									function main_item()
+										if type(tbl) ~= "table" then
+											return false, "tbl not defined"
 										end
-									end
-									for k, v in pairs(DESC.identifiedDescriptionName) do
-										result, msg = AddItemIdentifiedDesc(ItemID, v)
-										if not result then
-											return false, msg
+										local _fileProcessed = {}
+										for ItemID, DESC in pairs(tbl) do
+											if not _fileProcessed[ItemID] and #DESC.identifiedDescriptionName > 0 then
+												_fileProcessed[ItemID] = true
+												result, msg = AddItem(ItemID, DESC.unidentifiedDisplayName, DESC.unidentifiedResourceName, DESC.identifiedDisplayName, DESC.identifiedResourceName, DESC.slotCount, DESC.ClassNum)
+												if not result then
+													return false, msg
+												end
+												for k, v in pairs(DESC.unidentifiedDescriptionName) do
+													result, msg = AddItemUnidentifiedDesc(ItemID, v)
+													if not result then
+														return false, msg
+													end
+												end
+												for k, v in pairs(DESC.identifiedDescriptionName) do
+													result, msg = AddItemIdentifiedDesc(ItemID, v)
+													if not result then
+														return false, msg
+													end
+												end
+												if nil ~= DESC.EffectID then
+													result, msg = AddItemEffectInfo(ItemID, DESC.EffectID)
+													if not result then
+														return false, msg
+													end
+												end
+												if nil ~= DESC.costume then
+													result, msg = AddItemIsCostume(ItemID, DESC.costume)
+													if not result then
+														return false, msg
+													end
+												end
+												if nil ~= DESC.PackageID then
+													result, msg = AddItemPackageID(ItemID, DESC.PackageID)
+													if not result then
+														return false, msg
+													end
+												end
+											end
 										end
+										return true, "good"
 									end
-									if nil ~= DESC.EffectID then
-										result, msg = AddItemEffectInfo(ItemID, DESC.EffectID)
-										if not result then
-											return false, msg
-										end
-									end
-									if nil ~= DESC.costume then
-										result, msg = AddItemIsCostume(ItemID, DESC.costume)
-										if not result then
-											return false, msg
-										end
-									end
-									if nil ~= DESC.PackageID then
-										result, msg = AddItemPackageID(ItemID, DESC.PackageID)
-										if not result then
-											return false, msg
-										end
-									end
-								end
-							end
-							return true, "good"
-							end
-						main_item()
-						`);
+									main_item()
+								`);
+							} finally {
+								// release file from memory and clear global tbl
+								if (mounted) {
+									try {
+										lua.unmountFile(filename);
+									} catch (_e) {
+										// ignore unmount error
+									}
+								}
+								try {
+									lua.doStringSync('tbl = nil');
+								} catch (_e) {
+									// ignore cleanup error
+								}
+							}
+
+							return fileItems;
+						}
+					});
+
+					if (fromCache) {
+						console.log('Loaded "' + filename + '" from parsed cache.');
+					}
+
+					if (parsedItems && typeof parsedItems === 'object') {
+						for (const [itemId, item] of Object.entries(parsedItems)) {
+							if (processedItemIds.has(itemId)) {
+								continue;
+							}
+							processedItemIds.add(itemId);
+							ItemTable[itemId] = {
+								...(typeof ItemTable[itemId] === 'object' && ItemTable[itemId]),
+								...item
+							};
+						}
+					}
+
 					wasSuccessful = true;
 				} catch (error) {
 					console.error('[loadItemInfo] Error: ', error);
 				} finally {
-					// release file from memmory
-					lua.unmountFile(filename);
 					// call onEnd
-					onEnd(wasSuccessful);
+					if (typeof onEnd === 'function') {
+						onEnd(wasSuccessful);
+					}
 				}
 			})
-			.catch(error => {
+			.catch(_error => {
 				if (typeof onEnd === 'function') {
 					onEnd(false);
 				}
