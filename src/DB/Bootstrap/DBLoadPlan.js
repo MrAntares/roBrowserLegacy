@@ -149,6 +149,8 @@ export function createDBLoadPlan(DB, context) {
 		RobeLayer.reset();
 		DoramItemOffset.reset();
 		ShadowFactor.reset();
+		// so is the delay list: a server without it shows no casting info
+		setSkillDelayList(null);
 		// TODO: load these load files by PACKETVER
 		if (Configs.get('loadLua')) {
 			// Item

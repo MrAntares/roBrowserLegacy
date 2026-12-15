@@ -85,6 +85,22 @@ export function createSkillList({
 	let rememberChoice = new Map();
 	const hasSkills = [];
 	let _justDragged = false;
+	/** The skill whose description a right-click opened (or kept open) */
+	let _pinnedSkill = -1;
+
+	/** Descriptions follow the mouse: View Skill Info, or the mini list's hover */
+	const isHoverMode = () => _preferences.skillInfo || (showDescOnMiniHover && _preferences.mini);
+	const isDescriptionPinned = () => _pinnedSkill !== -1 && SkillDescription.uid === _pinnedSkill;
+
+	/**
+	 * Closing the character's skill window closes its casting info too
+	 * (UIWindowMgr::CloseWindow, WID_SKILLLISTWND), however it is closed
+	 */
+	function closeCastingInfo() {
+		if (!listOnly && SkillDelayInfo.__active) {
+			SkillDelayInfo.remove();
+		}
+	}
 
 	Component.init = function init() {
 		const root = this.getRoot();
@@ -105,6 +121,7 @@ export function createSkillList({
 		root.querySelector('.titlebar .close')?.addEventListener('click', () => {
 			onResetChoice(this);
 			this.ui.hide();
+			closeCastingInfo();
 		});
 		root.querySelector('.titlebar .mini')?.addEventListener('click', () => {
 			onMini(this);
@@ -176,11 +193,18 @@ export function createSkillList({
 			if (target) {
 				const skillID = _resolveSkillID(target);
 				if (SkillDescription.uid === skillID) {
+					// A description the mouse opened stays open once right-clicked
+					if (isHoverMode() && !isDescriptionPinned()) {
+						_pinnedSkill = skillID;
+						return;
+					}
+					_pinnedSkill = -1;
 					SkillDescription.remove();
 					return;
 				}
 				SkillDescription.append();
 				SkillDescription.setSkill(skillID);
+				_pinnedSkill = skillID;
 			}
 		});
 
@@ -202,7 +226,7 @@ export function createSkillList({
 			container.addEventListener('mouseover', e => {
 				const target = e.target.closest('.skillCol .skill .icon, .skill .name');
 				if (target) {
-					if (_preferences.skillInfo || (showDescOnMiniHover && _preferences.mini)) {
+					if (isHoverMode() && !isDescriptionPinned()) {
 						const skillID = _resolveSkillID(target);
 						if (SkillDescription.uid !== skillID) {
 							SkillDescription.append();
@@ -216,7 +240,7 @@ export function createSkillList({
 			container.addEventListener('mouseout', e => {
 				const target = e.target.closest('.skillCol .skill .icon, .skill .name');
 				if (target) {
-					if (_preferences.skillInfo || (showDescOnMiniHover && _preferences.mini)) {
+					if (isHoverMode() && !isDescriptionPinned()) {
 						SkillDescription.remove();
 					}
 					root.querySelectorAll('.needleSkill').forEach(el => el.classList.remove('needleSkill'));
@@ -313,11 +337,7 @@ export function createSkillList({
 	};
 
 	Component.onRemove = function onRemove() {
-		// Closing the character's skill window closes its casting info too
-		// (UIWindowMgr::CloseWindow, WID_SKILLLISTWND)
-		if (!listOnly && SkillDelayInfo.__active) {
-			SkillDelayInfo.remove();
-		}
+		closeCastingInfo();
 
 		if (_btnLevelUp && _btnLevelUp.parentNode) {
 			_btnLevelUp.remove();
@@ -340,6 +360,7 @@ export function createSkillList({
 		if (this.ui.is(':visible')) {
 			onResetChoice(this);
 			this.ui.hide();
+			closeCastingInfo();
 			if (_btnLevelUp && _btnLevelUp.parentNode) {
 				_btnLevelUp.remove();
 			}

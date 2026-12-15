@@ -14,6 +14,7 @@ import Session from 'Engine/SessionStorage.js';
 import SkillInfo from 'DB/Skills/SkillInfo.js';
 import PACKETVER from 'Network/PacketVerManager.js';
 import SkillDelayInfo from 'UI/Components/SkillDelayInfo/SkillDelayInfo.js';
+import { hasSkillDelayList } from 'DB/Skills/SkillDelayList.js';
 import { attachButtonTooltip } from 'UI/GUI/ButtonTooltip.js';
 import SkillTreeView from 'DB/Skills/SkillTreeView.js';
 import { findLineageJob } from 'UI/Components/SkillList/SkillRequirements.js';
@@ -181,8 +182,9 @@ function updateDelayButton(root, id) {
 		return;
 	}
 	// UISkillDescribeWnd: m_delayButton->Enable(!IsPassiveSkill(id)), and
-	// UIButton::Enable(0) also makes the button invisible
-	delayBtn.style.display = SkillInfo[id]?.IsPassive ? 'none' : '';
+	// UIButton::Enable(0) also makes the button invisible. Without the
+	// client's skilldelaylist (no Lua, or no file) there is nothing to show.
+	delayBtn.style.display = SkillInfo[id]?.IsPassive || !hasSkillDelayList() ? 'none' : '';
 }
 
 /**

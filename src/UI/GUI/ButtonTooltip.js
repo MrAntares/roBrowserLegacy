@@ -34,6 +34,8 @@ const LIFT = 20;
 const EDGE = 3;
 
 let _box = null;
+/** The button the shown tooltip belongs to */
+let _owner = null;
 
 function box() {
 	if (!_box || !_box.isConnected) {
@@ -69,9 +71,25 @@ export function showButtonTooltip(text, x, y) {
 }
 
 export function hideButtonTooltip() {
+	_owner = null;
 	if (_box) {
 		_box.style.display = 'none';
 	}
+}
+
+/**
+ * A window removed or hidden under the mouse sends its button no mouseleave:
+ * while a tooltip shows, drop it once its button is gone from the screen
+ */
+function watchOwner() {
+	if (!_owner) {
+		return;
+	}
+	if (!_owner.isConnected || _owner.getClientRects().length === 0) {
+		hideButtonTooltip();
+		return;
+	}
+	requestAnimationFrame(watchOwner);
 }
 
 /**
@@ -88,7 +106,13 @@ export function attachButtonTooltip(button, text) {
 	button.addEventListener('mouseenter', () => {
 		const value = typeof text === 'function' ? text() : text;
 		const rect = button.getBoundingClientRect();
-		showButtonTooltip(value, rect.left, rect.top - LIFT);
+		if (showButtonTooltip(value, rect.left, rect.top - LIFT)) {
+			const watching = _owner !== null;
+			_owner = button;
+			if (!watching) {
+				requestAnimationFrame(watchOwner);
+			}
+		}
 	});
 	button.addEventListener('mouseleave', hideButtonTooltip);
 	button.addEventListener('mousedown', hideButtonTooltip);
