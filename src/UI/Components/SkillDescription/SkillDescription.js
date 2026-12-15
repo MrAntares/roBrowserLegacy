@@ -11,6 +11,10 @@
 import DB from 'DB/DBManager.js';
 import Renderer from 'Renderer/Renderer.js';
 import Session from 'Engine/SessionStorage.js';
+import SkillInfo from 'DB/Skills/SkillInfo.js';
+import PACKETVER from 'Network/PacketVerManager.js';
+import SkillDelayInfo from 'UI/Components/SkillDelayInfo/SkillDelayInfo.js';
+import { attachButtonTooltip } from 'UI/GUI/ButtonTooltip.js';
 import SkillTreeView from 'DB/Skills/SkillTreeView.js';
 import { findLineageJob } from 'UI/Components/SkillList/SkillRequirements.js';
 import KEYS from 'Controls/KeyEventHandler.js';
@@ -19,6 +23,7 @@ import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import htmlText from './SkillDescription.html?raw';
 import cssText from './SkillDescription.css?raw';
+import 'UI/Elements/Elements.js';
 
 /**
  * Whitelist of allowed HTML tags in skill descriptions
@@ -144,8 +149,41 @@ SkillDescription.init = function init() {
 		closeBtn.addEventListener('click', () => SkillDescription.remove());
 	}
 
+	// The casting info button (UISkillDescribeWnd's m_delayButton, ID_HELP),
+	// with MSI_SKILL_DELAY_INFO as its tooltip
+	const delayBtn = root.querySelector('.delay-info');
+	if (delayBtn) {
+		delayBtn.addEventListener('mousedown', e => e.stopImmediatePropagation());
+		delayBtn.addEventListener('click', () => {
+			if (SkillDescription.uid !== -1) {
+				SkillDelayInfo.showSkill(SkillDescription.uid, SkillDescription._host);
+			}
+		});
+		attachButtonTooltip(delayBtn, () => DB.getMessage(4254, 'Casting Info'));
+	}
+
 	this.draggable();
 };
+
+/**
+ * The casting info button: shown for clients that have the window
+ * (2025-07-16), off for passive skills (IsPassiveSkill)
+ *
+ * @param {number} id - skill id
+ */
+function updateDelayButton(root, id) {
+	const delayBtn = root.querySelector('.delay-info');
+	if (!delayBtn) {
+		return;
+	}
+	if (PACKETVER.value < 20250716) {
+		delayBtn.style.display = 'none';
+		return;
+	}
+	// UISkillDescribeWnd: m_delayButton->Enable(!IsPassiveSkill(id)), and
+	// UIButton::Enable(0) also makes the button invisible
+	delayBtn.style.display = SkillInfo[id]?.IsPassive ? 'none' : '';
+}
 
 /**
  * Add content to the box
@@ -153,15 +191,21 @@ SkillDescription.init = function init() {
  * @param {number} skill id
  */
 SkillDescription.setSkill = function setSkill(id) {
+	// Another skill closes the casting info window (UM_SKILLDESCRIBE)
+	if (this.uid !== id && SkillDelayInfo.__active) {
+		SkillDelayInfo.remove();
+	}
 	this.uid = id;
 
 	const root = this.getRoot();
+	updateDelayButton(root, id);
 	const content = root.querySelector('.content');
 	if (content) {
 		// Like the skill tree, follow the real job, never a transformation
 		const entity = Session.Entity;
 		const jobId = entity ? entity._job || entity.job : null;
-		content.innerHTML = _formatROText(DB.getSkillDescription(id), jobId);
+		const gap = PACKETVER.value >= 20250716 ? '<span class="delay-gap"></span>' : '';
+		content.innerHTML = gap + _formatROText(DB.getSkillDescription(id), jobId);
 	}
 
 	const hostWidth = this._host.getBoundingClientRect().width;

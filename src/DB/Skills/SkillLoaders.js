@@ -80,6 +80,15 @@ export function createSkillLoaders(DB, getUserCharpage) {
 						return 1;
 					};
 
+					// IsPassiveSkill: the skill description hides its casting info
+					// button for these
+					ctx.SetSkillPassive = skillId => {
+						if (SkillInfo[skillId]) {
+							SkillInfo[skillId].IsPassive = true;
+						}
+						return 1;
+					};
+
 					ctx.AddSkillRequirement = (skillId, requiredSkillId, requiredLevel) => {
 						SkillInfo[skillId]._NeedSkillList.push([requiredSkillId, requiredLevel]);
 						return 1;
@@ -132,6 +141,10 @@ export function createSkillLoaders(DB, getUserCharpage) {
 								result, msg = AddSkillInfo(skillId, resName, skillName, maxLv, spAmount, bSeperateLv, attackRange, skillScale)  
 								if not result then  
 									return false, msg  
+								end
+
+								if skillData.IsPassive == true then
+									SetSkillPassive(skillId)
 								end
 								
 								if skillData._NeedSkillList then  

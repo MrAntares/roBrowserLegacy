@@ -21,6 +21,7 @@ import Preferences from 'Core/Preferences.js';
 import Renderer from 'Renderer/Renderer.js';
 import Session from 'Engine/SessionStorage.js';
 import SkillDescription from 'UI/Components/SkillDescription/SkillDescription.js';
+import SkillDelayInfo from 'UI/Components/SkillDelayInfo/SkillDelayInfo.js';
 import SkillInfo from 'DB/Skills/SkillInfo.js';
 import SkillTargetSelection from 'UI/Components/SkillTargetSelection/SkillTargetSelection.js';
 import SkillTreeView from 'DB/Skills/SkillTreeView.js';
@@ -312,6 +313,12 @@ export function createSkillList({
 	};
 
 	Component.onRemove = function onRemove() {
+		// Closing the character's skill window closes its casting info too
+		// (UIWindowMgr::CloseWindow, WID_SKILLLISTWND)
+		if (!listOnly && SkillDelayInfo.__active) {
+			SkillDelayInfo.remove();
+		}
+
 		if (_btnLevelUp && _btnLevelUp.parentNode) {
 			_btnLevelUp.remove();
 		}
