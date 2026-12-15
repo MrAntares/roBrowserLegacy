@@ -128,6 +128,16 @@ export function attachButtonTooltip(button, text) {
 }
 
 /**
+ * A key and its modifiers, as one string
+ *
+ * @param {?object} key - {key, alt, ctrl, shift}
+ * @return {string}
+ */
+function comboOf(key) {
+	return key && key.key ? `${key.key}-${!!key.alt}-${!!key.ctrl}-${!!key.shift}` : '';
+}
+
+/**
  * The key bound to a window command, as the client writes it ("Alt + E")
  *
  * @param {string} component public name ('Inventory', not 'InventoryV3')
@@ -135,12 +145,25 @@ export function attachButtonTooltip(button, text) {
  * @return {string} '' when no key is bound
  */
 export function shortcutText(component, cmd) {
-	for (const shortcut of Object.values(ShortCutControls.ShortCuts || {})) {
+	const shortcuts = Object.values(ShortCutControls.ShortCuts || {});
+	for (const shortcut of shortcuts) {
 		if (!shortcut || shortcut.component !== component || shortcut.cmd !== cmd) {
 			continue;
 		}
 		const key = shortcut.cust || shortcut.init;
 		if (!key) {
+			return '';
+		}
+		// The key goes to the last shortcut bound to it (BattleMode's key
+		// table): name it only when that is this one
+		const combo = comboOf(key);
+		let owner = null;
+		for (const other of shortcuts) {
+			if (other && comboOf(other.cust || other.init) === combo) {
+				owner = other;
+			}
+		}
+		if (owner && (owner.component !== component || owner.cmd !== cmd)) {
 			return '';
 		}
 		const name = KEYS.toReadableKey(parseInt(key.key, 10));

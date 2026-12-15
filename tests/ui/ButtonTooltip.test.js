@@ -11,7 +11,9 @@ vi.mock('Preferences/ShortCutControls.js', () => ({
 			component: 'SkillList',
 			cmd: 'TOGGLE'
 		},
-		INFO: { init: { key: 86, alt: true, ctrl: false, shift: false }, cust: false, component: 'BasicInfo', cmd: 'EXTEND' }
+		INFO: { init: { key: 86, alt: true, ctrl: false, shift: false }, cust: false, component: 'BasicInfo', cmd: 'EXTEND' },
+		MAP: { init: { key: 48, alt: true, ctrl: false, shift: false }, cust: false, component: 'WorldMap', cmd: 'TOGGLE' },
+		MACRO: { init: { key: 48, alt: true, ctrl: false, shift: false }, cust: false, component: 'ShortCuts', cmd: 'EXECUTE_MACRO_10' }
 		}
 	}
 }));
@@ -35,6 +37,10 @@ describe('shortcutText', () => {
 
 	it('is empty for a window without a key', () => {
 		expect(shortcutText('Storage', 'TOGGLE')).toBe('');
+	});
+
+	it('is empty when a later shortcut takes the same key', () => {
+		expect(shortcutText('WorldMap', 'TOGGLE')).toBe('');
 	});
 });
 
