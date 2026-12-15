@@ -61,6 +61,8 @@ let _startupChecked = false;
 
 /** Interface bitmaps already loaded: path -> {uri, width, height} or null */
 const _bitmaps = new Map();
+/** The client data _bitmaps came from (TipBoxManager.generation) */
+let _bitmapsGeneration = 0;
 
 /**
  * A bitmap from the GRF, as a data URI and its size
@@ -69,6 +71,10 @@ const _bitmaps = new Map();
  * @return {Promise<{uri: string, width: number, height: number}|null>}
  */
 function loadBitmap(path) {
+	if (_bitmapsGeneration !== TipBoxManager.generation) {
+		_bitmaps.clear();
+		_bitmapsGeneration = TipBoxManager.generation;
+	}
 	if (_bitmaps.has(path)) {
 		return Promise.resolve(_bitmaps.get(path));
 	}
@@ -249,6 +255,15 @@ TipBox.catchTipTag = function catchTipTag() {
 };
 
 /**
+ * The tips, read once per client data, their text in the player's codepage
+ *
+ * @return {Promise<boolean>}
+ */
+function loadTips() {
+	return TipBoxManager.load(undefined, { charset: DB.userCharpage || null });
+}
+
+/**
  * UIWindowMgr::MakeWindow(WID_TIPBOXWND): made centred on a 640 wide
  * screen, 120px across, at 120/480 of the height, with a random tip
  * (OnCreate). Once made, only shown.
@@ -256,7 +271,7 @@ TipBox.catchTipTag = function catchTipTag() {
  * @return {Promise<boolean>} whether there is a tip box
  */
 TipBox.ensure = async function ensure() {
-	if (!(await TipBoxManager.load())) {
+	if (!(await loadTips())) {
 		return false;
 	}
 	if (!this.__active) {
@@ -265,6 +280,8 @@ TipBox.ensure = async function ensure() {
 		const height = Renderer.height || window.innerHeight;
 		this._host.style.left = `${Math.trunc((width - 640) / 2) + 120}px`;
 		this._host.style.top = `${Math.trunc((height * 120) / 480)}px`;
+		// kept on a screen too small for that place, as append keeps the others
+		this._fixPositionOverflow();
 		this.create();
 	}
 	return true;
@@ -336,6 +353,9 @@ TipBox.onFirstMap = function onFirstMap() {
 	_startupChecked = true;
 	if (_preferences.showAtStartup) {
 		this.ensure();
+	} else {
+		// the client reads its tips at start-up: tip tags in the chat need them
+		loadTips();
 	}
 };
 

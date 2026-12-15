@@ -55,13 +55,22 @@ function newEntry() {
 	};
 }
 
-/** wasmoon gives Lua strings as bytes in the client's codepage */
-function luaString(value) {
+/**
+ * wasmoon gives Lua strings as bytes in the client's codepage. Text (titles,
+ * pages) is read in the player's codepage; file names in the GRF's.
+ *
+ * @param {*} value
+ * @param {?string} [charset] - null for the GRF's
+ */
+function luaString(value, charset = null) {
 	if (value === undefined || value === null) {
 		return '';
 	}
-	return typeof value === 'string' ? value : TextEncoding.decode(value);
+	return typeof value === 'string' ? value : TextEncoding.decode(value, charset);
 }
+
+/** The text's codepage, for the tips being loaded */
+const textString = value => luaString(value, TipBoxManager.textCharset);
 
 /** lua_tonumber: 0 for what is not a number */
 function luaNumber(value) {
@@ -88,6 +97,12 @@ const TipBoxManager = {
 
 	loaded: false,
 
+	/** The codepage titles and pages are read in (DB.userCharpage) */
+	textCharset: null,
+
+	/** Counts the client data the tips were read from: caches keyed to it */
+	generation: 0,
+
 	/** @type {Promise<boolean>|null} */
 	_loading: null
 };
@@ -107,7 +122,7 @@ const luaFunctions = {
 		const tipId = Math.trunc(luaNumber(id));
 		TipBoxManager.maxTipId = Math.max(TipBoxManager.maxTipId, tipId);
 		const entry = TipBoxManager.entry(tipId);
-		entry.title = luaString(title);
+		entry.title = textString(title);
 		entry.randomEligible = Math.trunc(luaNumber(flag)) === 1;
 		entry.bitmapName = luaString(bitmapName);
 		return true;
@@ -140,7 +155,7 @@ const luaFunctions = {
 	AddPage(...args) {
 		const [id, text] = args.slice(-2);
 		// AddParagraph: the file's "\\n" escapes are line breaks
-		TipBoxManager.entry(Math.trunc(luaNumber(id))).paragraphs.push(luaString(text).replace(/\\n/g, '\n'));
+		TipBoxManager.entry(Math.trunc(luaNumber(id))).paragraphs.push(textString(text).replace(/\\n/g, '\n'));
 		return true;
 	},
 
@@ -181,13 +196,16 @@ function loadFile(path) {
 }
 
 /**
- * CTipBoxMgr::RegisterLuaFunctions, once: true when the tips are loaded
+ * CTipBoxMgr::RegisterLuaFunctions, once per client data: true when the tips
+ * are loaded
  *
- * @param {object} lua - a wasmoon engine, the DB Lua VM by default
+ * @param {object} [lua] - a wasmoon engine, the DB Lua VM by default
+ * @param {{charset?: string}} [options] - the codepage of the tips' text
  * @return {Promise<boolean>}
  */
-TipBoxManager.load = function load(lua) {
+TipBoxManager.load = function load(lua, { charset = null } = {}) {
 	if (!this._loading) {
+		this.textCharset = charset;
 		this._loading = this._run(lua).then(
 			ok => (this.loaded = ok),
 			error => {
@@ -244,6 +262,23 @@ TipBoxManager._run = async function run(lua = dbLua) {
 		}
 	}
 	return this.entries.size > 0;
+};
+
+/**
+ * Forget the tips, for another server's client data
+ */
+TipBoxManager.reset = function reset() {
+	this.entries = new Map();
+	this.results = [];
+	this.currentTipId = 0;
+	this.currentEntry = newEntry();
+	this.maxTipId = 0;
+	this.paragraphIndex = 0;
+	this.image = { kind: TIP_IMAGE.NONE, path: '', x: 0, y: 0, width: 0, height: 0, scale: 1, clipX: 0, clipY: 0 };
+	this.loaded = false;
+	this.textCharset = null;
+	this._loading = null;
+	this.generation++;
 };
 
 /**

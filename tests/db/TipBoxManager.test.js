@@ -186,4 +186,41 @@ describe('TipBoxManager (CTipBoxMgr)', () => {
 			TextEncoding.setCharset('windows-949');
 		}
 	});
+
+	it("reads text in the player's codepage and file names in the GRF's", async () => {
+		TextEncoding.setCharset('windows-1252');
+		try {
+			const korean = ctx => {
+				ctx.AddTip(1, bytes('도움말#Help'), 1, bytes('유저인터페이스\\tipbox\\tip00001'));
+				ctx.AddImgcoord(1, 5, 100);
+				ctx.AddPage(1, bytes('첫 페이지'));
+				return null;
+			};
+			await TipBoxManager.load(fakeLua(korean), { charset: 'windows-949' });
+			const tip = TipBoxManager.getTip(1);
+			expect(tip.title).toBe('도움말#Help');
+			expect(tip.paragraphs).toEqual(['첫 페이지']);
+			expect(TipBoxManager.search('도움말')).toEqual([1]);
+			TipBoxManager.selectTip(1, () => ({ width: 240, height: 320 }));
+			expect(TipBoxManager.image.path).toBe('À¯ÀúÀÎÅÍÆäÀÌ½º\\tipbox\\tip00001.bmp');
+		} finally {
+			TextEncoding.setCharset('windows-949');
+		}
+	});
+
+	it('forgets the tips for another client data, and loads again', async () => {
+		await TipBoxManager.load(fakeLua(tipboxLub));
+		const generation = TipBoxManager.generation;
+		TipBoxManager.reset();
+		expect(TipBoxManager.entries.size).toBe(0);
+		expect(TipBoxManager.maxTipId).toBe(0);
+		expect(TipBoxManager.generation).toBe(generation + 1);
+		const other = ctx => {
+			ctx.AddTip(9, bytes('Other'), 1, bytes(''));
+			ctx.AddPage(9, bytes('other'));
+			return null;
+		};
+		expect(await TipBoxManager.load(fakeLua(other))).toBe(true);
+		expect([...TipBoxManager.entries.keys()]).toEqual([9]);
+	});
 });

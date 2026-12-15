@@ -53,6 +53,7 @@ import {
 } from 'DB/Loaders/LuaAliases.js';
 import { createLuaTableLoaders } from 'DB/Loaders/LuaTableLoader.js';
 import { startLua } from 'DB/Loaders/LuaRuntime.js';
+import TipBoxManager from 'DB/TipBox/TipBoxManager.js';
 
 import { createOwnerNameResolver } from 'DB/System/OwnerNameResolver.js';
 import { createEmblemLoader } from 'DB/System/EmblemLoader.js';
@@ -139,6 +140,7 @@ export function createDBServices(DB) {
 			signBoards.resetSignBoardData();
 			resetMapSkyData();
 			ExternalSettings.reset();
+			TipBoxManager.reset();
 		},
 		setMapAlias,
 		MemoryManager,
