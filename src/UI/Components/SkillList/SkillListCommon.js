@@ -85,12 +85,9 @@ export function createSkillList({
 	let rememberChoice = new Map();
 	const hasSkills = [];
 	let _justDragged = false;
-	/** The skill whose description a right-click opened (or kept open) */
-	let _pinnedSkill = -1;
-
 	/** Descriptions follow the mouse: View Skill Info, or the mini list's hover */
 	const isHoverMode = () => _preferences.skillInfo || (showDescOnMiniHover && _preferences.mini);
-	const isDescriptionPinned = () => _pinnedSkill !== -1 && SkillDescription.uid === _pinnedSkill;
+	const isDescriptionPinned = () => SkillDescription.__active && SkillDescription.pinned;
 
 	/**
 	 * Closing the character's skill window closes its casting info too
@@ -195,16 +192,15 @@ export function createSkillList({
 				if (SkillDescription.uid === skillID) {
 					// A description the mouse opened stays open once right-clicked
 					if (isHoverMode() && !isDescriptionPinned()) {
-						_pinnedSkill = skillID;
+						SkillDescription.pinned = true;
 						return;
 					}
-					_pinnedSkill = -1;
 					SkillDescription.remove();
 					return;
 				}
 				SkillDescription.append();
 				SkillDescription.setSkill(skillID);
-				_pinnedSkill = skillID;
+				SkillDescription.pinned = true;
 			}
 		});
 

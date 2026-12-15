@@ -123,6 +123,12 @@ SkillDescription.render = () => htmlText;
 SkillDescription.uid = -1;
 
 /**
+ * Kept open by a right-click while descriptions follow the mouse (the skill
+ * list's View Skill Info): cleared when it closes or shows another skill
+ */
+SkillDescription.pinned = false;
+
+/**
  * Possible to exit using ESCAPE
  */
 SkillDescription.onKeyDown = function onKeyDown(event) {
@@ -136,6 +142,7 @@ SkillDescription.onKeyDown = function onKeyDown(event) {
  */
 SkillDescription.onRemove = function onRemove() {
 	this.uid = -1;
+	this.pinned = false;
 };
 
 /**
@@ -196,6 +203,9 @@ SkillDescription.setSkill = function setSkill(id) {
 	// Another skill closes the casting info window (UM_SKILLDESCRIBE)
 	if (this.uid !== id && SkillDelayInfo.__active) {
 		SkillDelayInfo.remove();
+	}
+	if (this.uid !== id) {
+		this.pinned = false;
 	}
 	this.uid = id;
 
