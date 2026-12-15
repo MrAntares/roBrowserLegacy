@@ -321,7 +321,6 @@ function Struct() {
 	this._list = out;
 	this.size = total;
 }
-var init_Struct = __esmMin((() => {}));
 // src/Vendors/iconv-lite.js
 var iconv;
 var init_iconv_lite = __esmMin((() => {
@@ -10869,7 +10868,6 @@ function BinaryReader(mixed, start, end) {
 }
 var _global, bf_byteBuff, bf_wba, bf_wia;
 var init_BinaryReader = __esmMin((() => {
-	init_Struct();
 	init_CodepageManager();
 	_global = typeof self !== "undefined" ? self : window;
 	_global.SEEK_CUR = 1;
@@ -78311,7 +78309,6 @@ function UIClamp(el, WIDTH, HEIGHT, magnet) {
 		if (magnet.RIGHT) el.style.left = WIDTH - width + "px";
 	}
 }
-var init_ClampToViewport = __esmMin((() => {}));
 // src/UI/WhenDrawn.js
 function onIntersect(entries) {
 	for (const entry of entries) {
@@ -124484,7 +124481,6 @@ var NAME_LENGTH, MAP_NAME_LENGTH_EXT, PACKET, RENEWAL, CLASSIC, UNUSED_PACKET;
 var init_PacketStructure = __esmMin((() => {
 	init_BinaryWriter();
 	init_PacketVerManager();
-	init_Struct();
 	init_Configs();
 	NAME_LENGTH = 24;
 	MAP_NAME_LENGTH_EXT = 16;
@@ -189788,7 +189784,6 @@ var fs$1, SKIP_EXTENSIONS, GRF;
 var init_GameFile = __esmMin((() => {
 	init_GameFileDecrypt();
 	init_BinaryReader();
-	init_Struct();
 	init_Inflate();
 	init_CodepageManager();
 	fs$1 = null;
@@ -263069,18 +263064,12 @@ var init_SkillEffectInfo = __esmMin((() => {
 			onTarget: true
 		}
 	};
-})), g_changeEpsilon, g_cotangent, g_depthAverageHalf, g_effectHoverAlphaScale, g_effectHoverUpperY, g_gageThreshold, g_segmentSpriteAlphaScale, g_spritePoenitentiaDoramLift, g_standingPanelHalfWidthNegative, g_tangent, g_textureOffsetX, g_textureOffsetY, g_trailGlowBias;
+})), g_changeEpsilon, g_depthAverageHalf, g_segmentSpriteAlphaScale, g_spritePoenitentiaDoramLift, g_textureOffsetX, g_textureOffsetY, g_trailGlowBias;
 var init_ClientConstants_gen = __esmMin((() => {
 	g_changeEpsilon = 9999999747378752e-20;
-	g_cotangent = .1599999964237213;
 	g_depthAverageHalf = .5;
-	g_effectHoverAlphaScale = -100;
-	g_effectHoverUpperY = -.5;
-	g_gageThreshold = .25;
 	g_segmentSpriteAlphaScale = .8500000238418579;
 	g_spritePoenitentiaDoramLift = 13.699999809265137;
-	g_standingPanelHalfWidthNegative = -.4699999988079071;
-	g_tangent = .1599999964237213;
 	g_textureOffsetX = .5;
 	g_textureOffsetY = .5;
 	g_trailGlowBias = .00019999999494757503;
@@ -263112,7 +263101,6 @@ var CppRuntime_exports = /* @__PURE__ */ __exportAll({
 	RandomDiscPoint: () => RandomDiscPoint,
 	RandomRange: () => RandomRange,
 	RenderObjectDefaults: () => RenderObjectDefaults,
-	ReplayInstance: () => ReplayInstance,
 	ResourceMgrInstance: () => ResourceMgrInstance,
 	RhwToDepth: () => RhwToDepth,
 	ScreenAngle: () => ScreenAngle$1,
@@ -263122,7 +263110,6 @@ var CppRuntime_exports = /* @__PURE__ */ __exportAll({
 	SkillIdName: () => SkillIdName,
 	TerrainCellCorners: () => TerrainCellCorners,
 	TransformVert: () => TransformVert,
-	argsRightToLeft: () => argsRightToLeft,
 	assignStruct: () => assignStruct,
 	bindEngine: () => bindEngine,
 	bindParticles: () => bindParticles,
@@ -263132,72 +263119,35 @@ var CppRuntime_exports = /* @__PURE__ */ __exportAll({
 	cameraView: () => cameraView,
 	cameraYaw: () => cameraYaw,
 	classMethod: () => classMethod,
-	cloneStruct: () => cloneStruct,
-	cursor: () => cursor,
-	cursorAdd: () => cursorAdd,
 	fields: () => fields,
-	findIf: () => findIf,
 	floatView: () => floatView,
 	formatBraces: () => formatBraces,
 	formatString: () => formatString,
 	g_activeSkillEffects: () => g_activeSkillEffects,
-	g_angleDivisor: () => 180,
 	g_angleTables: () => g_angleTables,
-	g_cameraDistance: () => 300,
-	g_cameraYawOffset: () => 90,
 	g_cashEmotionMgr: () => g_cashEmotionMgr,
 	g_changeEpsilon: () => g_changeEpsilon,
 	g_cooldownOwner: () => g_cooldownOwner,
 	g_cosTable: () => g_cosTable,
-	g_cotangent: () => g_cotangent,
 	g_depthAverageHalf: () => g_depthAverageHalf,
-	g_effectHoverAlphaScale: () => g_effectHoverAlphaScale,
-	g_effectHoverUpperY: () => g_effectHoverUpperY,
-	g_effectIconOuterRadius: () => 2,
-	g_effectIconRadius: () => 4,
 	g_effectMgr: () => g_effectMgr,
-	g_effectPrimitiveOuterSpan: () => 6,
 	g_ez2strEffectMgr: () => g_ez2strEffectMgr,
-	g_fireflyArcStep33: () => 33,
-	g_fireflyArcStep46: () => 46,
-	g_fireflyArcStep59: () => 59,
-	g_fireflyArcStep71: () => 71,
-	g_fireflyArcStep84: () => 84,
-	g_fireflyGroundOffset: () => 20,
-	g_fireflyModeFive: () => 5,
-	g_fireflyModeThirteen: () => 13,
-	g_fullCircleAngle: () => 360,
-	g_gageThreshold: () => g_gageThreshold,
-	g_heightSpeedSign: () => -1,
 	g_identityMatrix: () => g_identityMatrix,
-	g_jupitelThunderStormHeightOffset: () => 15,
-	g_masterReachDistance: () => 3,
 	g_miniMapEffectMarkers: () => g_miniMapEffectMarkers,
 	g_modeMgr: () => g_modeMgr,
-	g_multiHitInterval: () => 200,
-	g_overrideColor: () => 0,
-	g_projectionDepthNumerator: () => 1,
-	g_projectionDepthOffset: () => 10,
-	g_radTable: () => g_radTable,
 	g_renderer: () => g_renderer,
-	g_replayAnimationScaling: () => 0,
 	g_segmentSpriteAlphaScale: () => g_segmentSpriteAlphaScale,
 	g_serviceOptions: () => g_serviceOptions,
-	g_serviceType: () => 0,
 	g_session: () => g_session,
 	g_sinTable: () => g_sinTable,
 	g_skillActionMgr: () => g_skillActionMgr,
 	g_soundMgr: () => g_soundMgr,
 	g_spritePoenitentiaDoramLift: () => g_spritePoenitentiaDoramLift,
-	g_spritePoenitentiaLift: () => 17,
-	g_standingPanelHalfWidthNegative: () => g_standingPanelHalfWidthNegative,
 	g_state: () => g_state,
-	g_tangent: () => g_tangent,
 	g_texMgr: () => g_texMgr,
 	g_textureOffsetX: () => g_textureOffsetX,
 	g_textureOffsetY: () => g_textureOffsetY,
 	g_trailGlowBias: () => g_trailGlowBias,
-	g_unshadedColorScale: () => 255,
 	g_updateTick: () => g_updateTick,
 	g_weatherEffect: () => g_weatherEffect,
 	g_windowMgr: () => g_windowMgr,
@@ -263211,9 +263161,7 @@ var CppRuntime_exports = /* @__PURE__ */ __exportAll({
 	memcpy: () => memcpy,
 	memset: () => memset,
 	newObject: () => newObject,
-	padArray: () => padArray,
 	pendingResources: () => pendingResources,
-	ptr: () => ptr,
 	quake: () => quake$2,
 	rand: () => rand$3,
 	ref: () => ref,
@@ -263222,12 +263170,8 @@ var CppRuntime_exports = /* @__PURE__ */ __exportAll({
 	registerFunctor: () => registerFunctor,
 	renderTwoPass: () => renderTwoPass,
 	setActiveSkillEffects: () => setActiveSkillEffects,
-	setCameraAngles: () => setCameraAngles,
 	setHotkeyScript: () => setHotkeyScript,
-	setRandSource: () => setRandSource,
-	setUpdateTick: () => setUpdateTick,
 	setView: () => setView,
-	srand: () => srand,
 	syncStatuses: () => syncStatuses,
 	timeGetTime: () => timeGetTime,
 	toInt: () => toInt,
@@ -263236,19 +263180,11 @@ var CppRuntime_exports = /* @__PURE__ */ __exportAll({
 	toUint16: () => toUint16,
 	toUint32: () => toUint32,
 	toUint8: () => toUint8,
-	unported: () => unported,
-	unportedCalls: () => unportedCalls,
-	vadd: () => vadd,
 	vcopy: () => vcopy,
 	vec3: () => vec3$3,
 	viewport: () => viewport,
-	vminus: () => vminus,
-	vmul: () => vmul,
-	vplus: () => vplus,
-	vscale: () => vscale,
 	vset: () => vset,
-	vsetxyz: () => vsetxyz,
-	vsub: () => vsub
+	vsetxyz: () => vsetxyz
 });
 /** Render/Primitives/DepthAlpha.cpp */
 function RhwToDepth(rhw) {
@@ -263290,60 +263226,10 @@ function vsetxyz(a, x, y, z) {
 	a.z = f32$29(z);
 	return a;
 }
-/** a += b */
-function vadd(a, b) {
-	a.x = f32$29(a.x + b.x);
-	a.y = f32$29(a.y + b.y);
-	a.z = f32$29(a.z + b.z);
-	return a;
-}
-/** a -= b */
-function vsub(a, b) {
-	a.x = f32$29(a.x - b.x);
-	a.y = f32$29(a.y - b.y);
-	a.z = f32$29(a.z - b.z);
-	return a;
-}
-/** a *= f */
-function vscale(a, f) {
-	a.x = f32$29(a.x * f);
-	a.y = f32$29(a.y * f);
-	a.z = f32$29(a.z * f);
-	return a;
-}
-/** a + b, a new vector (the client's operator+ on vector3d) */
-function vplus(a, b) {
-	return {
-		x: f32$29(a.x + b.x),
-		y: f32$29(a.y + b.y),
-		z: f32$29(a.z + b.z)
-	};
-}
-/** a - b, a new vector */
-function vminus(a, b) {
-	return {
-		x: f32$29(a.x - b.x),
-		y: f32$29(a.y - b.y),
-		z: f32$29(a.z - b.z)
-	};
-}
-/** a * f, a new vector */
-function vmul(a, f) {
-	return {
-		x: f32$29(a.x * f),
-		y: f32$29(a.y * f),
-		z: f32$29(a.z * f)
-	};
-}
 function makeArray(size, make) {
 	const out = new Array(size);
 	for (let i = 0; i < size; ++i) out[i] = make(i);
 	return out;
-}
-/** a C++ array initializer: the listed items, then default values */
-function padArray(items, size, make) {
-	for (let i = items.length; i < size; ++i) items.push(make(i));
-	return items;
 }
 /** Read `kind` at byte `offset` of an integer (little endian, as the client) */
 function readBytes(value, offset, kind) {
@@ -263471,20 +263357,6 @@ function structConstructor(name) {
 	_constructors.set(name, Struct);
 	return Struct;
 }
-function cloneValue(value) {
-	if (value === null || typeof value !== "object") return value;
-	if (value instanceof Matrix) return new Matrix().copy(value);
-	if (ArrayBuffer.isView(value)) return value.slice();
-	if (Array.isArray(value)) return value.map(cloneValue);
-	if (value.master !== void 0 || value.state !== void 0) return value;
-	const out = Object.create(Object.getPrototypeOf(value));
-	for (const key of Object.keys(value)) out[key] = cloneValue(value[key]);
-	return out;
-}
-/** A copy of a struct value (C++ copy construction) */
-function cloneStruct(value) {
-	return cloneValue(value);
-}
 /** target = source, member by member; returns target */
 function assignStruct(target, source) {
 	if (target instanceof Matrix) {
@@ -263543,53 +263415,6 @@ function fields(obj, names) {
 	});
 }
 /**
-* A pointer into an array: `&array[offset]`. p[i] reads array[offset + i],
-* and p.v (the converted `*p`) reads array[offset].
-*
-* @return {Proxy}
-*/
-function ptr(array, offset) {
-	return new Proxy(array, {
-		get(target, key) {
-			if (key === "v") return target[offset];
-			const index = typeof key === "string" ? Number(key) : NaN;
-			return Number.isInteger(index) ? target[offset + index] : target[key];
-		},
-		set(target, key, value) {
-			const index = key === "v" ? 0 : Number(key);
-			target[offset + index] = value;
-			return true;
-		}
-	});
-}
-/**
-* A struct pointer the code walks with ++ or + n (`const Key* key = &frames[i]`):
-* its members read and write the element it points at, key[n] reads frames[i + n].
-*
-* @return {Proxy}
-*/
-function cursor(array, offset) {
-	return new Proxy(array, {
-		get(target, key) {
-			if (key === CURSOR) return [target, offset];
-			if (key === "v") return target[offset];
-			const index = typeof key === "string" ? Number(key) : NaN;
-			if (Number.isInteger(index)) return target[offset + index];
-			const element = target[offset];
-			return element == null ? void 0 : element[key];
-		},
-		set(target, key, value) {
-			target[offset][key] = value;
-			return true;
-		}
-	});
-}
-/** cursor + n */
-function cursorAdd(pointer, n) {
-	const [array, offset] = pointer[CURSOR];
-	return cursor(array, offset + n);
-}
-/**
 * (int64)high << 32 | (uint32)low: the 64-bit words of CRagEffect::SendMsg.
 * A pointer passed in the low word (an object here) comes through as it is.
 */
@@ -263605,11 +263430,6 @@ function floatView(value) {
 		value.z
 	];
 	return value;
-}
-/** std::find_if over [first, last) of an array: the index found, or last */
-function findIf(array, first, last, predicate) {
-	for (let i = first; i < last; ++i) if (predicate(array[i])) return i;
-	return last;
 }
 /** memcpy between two values of the same shape */
 function memcpy(target, source) {
@@ -263705,43 +263525,11 @@ function rand$3() {
 	_seed = Math.imul(_seed, 214013) + 2531011 >>> 0;
 	return _seed >>> 16 & 32767;
 }
-/**
-* For tests replaying a capture of the game: rand() returns what source gives
-* (the game's own draws), null for the CRT's sequence again
-*
-* @param {function(): number|null} source
-*/
-function setRandSource(source) {
-	_randSource = source;
-}
-/** srand, for tests */
-function srand(seed) {
-	_seed = seed >>> 0;
-}
-function ReplayInstance() {
-	return _replay;
-}
 function timeGetTime() {
 	return Date.now() >>> 0;
 }
-/** A function the converter could not translate: warn once */
-function unported(file, name, line, reason) {
-	_unportedCalls++;
-	const key = file + ":" + name;
-	if (!_unported.has(key)) {
-		_unported.add(key);
-		console.warn(`[RagEffect] ${name} (${file}:${line}) is not ported: ${reason}`);
-	}
-}
-/** @return {number} calls to unported functions so far (tests: does an effect reach one) */
-function unportedCalls() {
-	return _unportedCalls;
-}
 function ShowErrorDialog(message) {
 	console.error("[RagEffect]", message);
-}
-function setUpdateTick(frames) {
-	g_updateTick = frames;
 }
 function bindParticles(...pools) {
 	_particlePools = pools;
@@ -263821,16 +263609,6 @@ function EffectLifetime(type) {
 /** CSkillInfo::IdName: the skill's id name */
 function SkillIdName(skill) {
 	return _engine.skillName(skill);
-}
-/**
-* A call's arguments, given last to first: the client (MSVC) evaluates them right to left, which decides
-* which argument gets which rand() value (Face(ClampedRandom(7) + x, ClampedRandom(7) + z) draws z's first)
-*
-* @param {Array} values the arguments in reverse order
-* @return {Array} the arguments in order
-*/
-function argsRightToLeft(values) {
-	return values.reverse();
 }
 /**
 * Start loading a .str into the resource cache
@@ -263935,15 +263713,6 @@ function setView(modelView, projection, width, height) {
 		depthScale: projection[10],
 		depthOffset: projection[14]
 	});
-}
-/**
-* The camera's own yaw and pitch, when they are known apart from the view (the replay of a capture);
-* null reads them back from the view
-*
-* @param {Array<number>|null} angles [yaw, pitch] in degrees
-*/
-function setCameraAngles(angles) {
-	_cameraAngles = angles;
 }
 /**
 * CameraState::yaw, in degrees [0, 360), read from the view setView built. The
@@ -264376,7 +264145,7 @@ function CellCenterX(column) {
 function CellCenterZ(row) {
 	return Math.fround((row + .5) * 5);
 }
-var g_angleTables, g_sinTable, g_cosTable, g_radTable, g_identityMatrix, GetRadian, ClientSine, ClientCosine, f32$29, STRUCT_METHODS, STRUCT_INIT, SHARED_FIELDS, BYTE_SIZES, _prototypes, _constructors, CURSOR, _seed, _randSource, _replay, _unported, _unportedCalls, EMPTY_FRAME, EMPTY_ACTION, RenderObjectDefaults, g_updateTick, TT_EFFECT_ON_OFF, _engine, _particlePools, _classes, _functions, _standInPrototype, _resources, _pending$1, _missing, _resourceMgr, _viewport, _view, _cameraAngles, PROJECTION_SCALE, g_renderer, TextureHandle, _textureHandles, g_texMgr, MM_QUAKE$4, g_soundMgr, g_activeSkillEffects, _hotkeyScript, _hatEffectKey, g_cooldownOwner, _statusKeys, g_session, g_serviceOptions, g_windowMgr, g_state, g_skillActionMgr, g_miniMapEffectMarkers, g_weatherEffect, g_effectMgr, _nobody, _cellRectangle, _scene, _inverseView, _camera, _gameMode, g_modeMgr, _planeCorners, _ez2strSource, _ez2strCount, _ez2strByName, _ez2strById, g_ez2strEffectMgr, g_cashEmotionMgr;
+var g_angleTables, g_sinTable, g_cosTable, g_identityMatrix, GetRadian, ClientSine, ClientCosine, f32$29, STRUCT_METHODS, STRUCT_INIT, SHARED_FIELDS, BYTE_SIZES, _prototypes, _constructors, _seed, _randSource, EMPTY_FRAME, EMPTY_ACTION, RenderObjectDefaults, g_updateTick, TT_EFFECT_ON_OFF, _engine, _particlePools, _classes, _functions, _standInPrototype, _resources, _pending$1, _missing, _resourceMgr, _viewport, _view, _cameraAngles, PROJECTION_SCALE, g_renderer, TextureHandle, _textureHandles, g_texMgr, MM_QUAKE$4, g_soundMgr, g_activeSkillEffects, _hotkeyScript, _hatEffectKey, g_cooldownOwner, _statusKeys, g_session, g_serviceOptions, g_windowMgr, g_state, g_skillActionMgr, g_miniMapEffectMarkers, g_weatherEffect, g_effectMgr, _nobody, _cellRectangle, _scene, _inverseView, _camera, _gameMode, g_modeMgr, _planeCorners, _ez2strSource, _ez2strCount, _ez2strByName, _ez2strById, g_ez2strEffectMgr, g_cashEmotionMgr;
 var init_CppRuntime = __esmMin((() => {
 	init_ClientMath();
 	init_Structs_gen();
@@ -264391,7 +264160,6 @@ var init_CppRuntime = __esmMin((() => {
 	g_angleTables = angleTables;
 	g_sinTable = sinTable;
 	g_cosTable = cosTable;
-	g_radTable = radTable;
 	g_identityMatrix = new Float32Array([
 		1,
 		0,
@@ -264591,12 +264359,8 @@ Visible() {
 	};
 	_prototypes = /* @__PURE__ */ new Map();
 	_constructors = /* @__PURE__ */ new Map();
-	CURSOR = Symbol("cursor");
 	_seed = 1;
 	_randSource = null;
-	_replay = { elapsed: 0 };
-	_unported = /* @__PURE__ */ new Set();
-	_unportedCalls = 0;
 	EMPTY_FRAME = {
 		cellCount: 0,
 		Cell() {
@@ -347658,7 +347422,6 @@ function groundScatter(units, random = Math.random) {
 	const axis = () => (units - Math.floor(random() * units * 2)) / 5;
 	return [axis(), axis()];
 }
-var init_GroundScatter = __esmMin((() => {}));
 // src/Renderer/Effects/BezierArcThrowSim.js
 /**
 * How much of the path is left, `elapsed` ms after the throw: 1 at the start,
@@ -350313,7 +350076,6 @@ function shuffledGrid(n, random = Math.random) {
 	const rows = shuffled(n, random);
 	return columns.map((column, k) => [column - half, rows[k] - half]);
 }
-var init_ShuffledGrid = __esmMin((() => {}));
 // src/Renderer/Effects/SpinSets.js
 /**
 * @param {number} sets how many sets (one per row)
@@ -350338,7 +350100,6 @@ function spinSets(sets, random = Math.random) {
 }
 var SET_GAP, SET_MIN, SET_SPREAD;
 var init_SpinSets = __esmMin((() => {
-	init_ShuffledGrid();
 	SET_GAP = 10;
 	SET_MIN = 15;
 	SET_SPREAD = 5;
@@ -351317,7 +351078,6 @@ var init_EffectManager = __esmMin((() => {
 	init_SkillObjects();
 	init_SkillActions();
 	init_AreaSpawner();
-	init_GroundScatter();
 	init_StrEffect$1();
 	init_BezierArcThrow();
 	init_RsmEffect();
@@ -351329,7 +351089,6 @@ var init_EffectManager = __esmMin((() => {
 	init_Entity$1();
 	init_EntityManager();
 	init_ScreenDirection();
-	init_ShuffledGrid();
 	init_SpinSets();
 	init_Renderer();
 	init_Altitude$1();
@@ -432810,7 +432569,6 @@ var init_GUIComponent = __esmMin((() => {
 	init_Common$1();
 	init_MouseEventHandler();
 	init_SessionStorage();
-	init_ClampToViewport();
 	init_WhenDrawn();
 	init_GUIDeps();
 	init_NoCursorFallback();
@@ -433996,7 +433754,6 @@ function moveCharacter(x, y, tileSize) {
 * Talk to NPC Button Function - MicromeX
 */
 function setupTalkToNpcButton() {
-	const root = MobileUI.getRoot();
 	function findNearestNpc() {
 		const player = SessionStorage_default.Entity;
 		if (!player) return null;
@@ -434022,7 +433779,7 @@ function setupTalkToNpcButton() {
 		talkPacket.NAID = nearestNpc.GID;
 		Network.sendPacket(talkPacket);
 	}
-	bindButton(root, "#talktonpcButton", (e) => {
+	bindButton(MobileUI.getRoot(), "#talktonpcButton", (e) => {
 		talkToNearestNpc();
 		stopPropagation$7(e);
 	});
@@ -444340,7 +444097,6 @@ var init_Pet = __esmMin((() => {
 function uint32ToRGB(color) {
 	return `rgb(${color & 255},${color >> 8 & 255},${color >> 16 & 255})`;
 }
-var init_colors = __esmMin((() => {}));
 // src/Engine/MapEngine/Main.js
 /**
 * Move main player to the position specify
@@ -444980,7 +444736,6 @@ var init_Main = __esmMin((() => {
 	init_PartyFriends();
 	init_PetMessageConst();
 	init_Pet();
-	init_colors();
 	init_BasicInfo();
 	init_SkillList();
 	init_WinStats();
@@ -473225,7 +472980,6 @@ var init_UIManager = __esmMin((() => {
 	init_Common$1();
 	init_UIVersionManager();
 	init_KeyEventHandler();
-	init_ClampToViewport();
 	init_preload_helper();
 	(function injectCommonCSS() {
 		let style = document.querySelector("style[data-common]");
