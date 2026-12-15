@@ -343,19 +343,20 @@ TipBox.showTip = async function showTip(id) {
 };
 
 /**
- * CGameMode::OnInit, on the first map: the tip box when "show at start-up"
- * is ticked
+ * CGameMode::OnInit, on each map: the tips read, and on the first map the
+ * tip box when "show at start-up" is ticked
  */
 TipBox.onFirstMap = function onFirstMap() {
+	// The client reads its tips at start-up, and tip tags in the chat need
+	// them: read them on every map, as another server's data may have
+	// replaced them (loaded once per client data)
+	loadTips();
 	if (_startupChecked) {
 		return;
 	}
 	_startupChecked = true;
 	if (_preferences.showAtStartup) {
 		this.ensure();
-	} else {
-		// the client reads its tips at start-up: tip tags in the chat need them
-		loadTips();
 	}
 };
 
