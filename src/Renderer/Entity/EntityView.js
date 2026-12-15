@@ -729,19 +729,18 @@ for (const baseJob in AllMountTable) {
  */
 function UpdateBodyPalette(pal) {
 	this._bodypalette = pal;
+	// CPc::SetBodyPalette: the rider's own job decides first what the value means (GetBodyStyle)
+	pal = clientBodyPalette(this._job, pal, this._bodyStyleJob);
 
 	// CPc::SetBodyPaletteName: a Werewolf or Wereraptor, on a cash mount too, is dyed with the form's own
-	// palette, before any mount or style is looked at
-	const formPal =
-		this._active_monster_transform || this._monster_transform
-			? null
-			: shapeShiftPalPath(this._job_transform, this._job, pal);
-	if (formPal !== undefined) {
-		this.files.body.pal = formPal;
-		return;
+	// palette, before any mount or style is looked at (a monster transformation is not a form)
+	if (!this._active_monster_transform && !this._monster_transform) {
+		const formPal = shapeShiftPalPath(this._job_transform, this._job, pal);
+		if (formPal !== undefined) {
+			this.files.body.pal = formPal;
+			return;
+		}
 	}
-
-	pal = clientBodyPalette(this._job, pal, this._bodyStyleJob);
 
 	// Internal palette
 	if (pal <= 0) {

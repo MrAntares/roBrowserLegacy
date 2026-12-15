@@ -6,6 +6,7 @@ const { madogearArmorPath, madogearShadowSize, isBodyToDraw, shapeShiftPalPath }
 	'Renderer/Entity/EntityView.js'
 );
 const { graphemes } = await import('Renderer/Entity/EntityDisplay.js');
+const { clientBodyPalette } = await import('DB/Jobs/ClientBodyPalette.js');
 const { robePlacement } = await import('Renderer/Entity/EntityRender.js');
 
 const BODY = 'data/sprite/\xc0\xce\xb0\xa3\xc1\xb7/\xb8\xf6\xc5\xeb/\xb3\xb2/';
@@ -90,5 +91,12 @@ describe("a Druid form's palette", () => {
 	it('keeps the form\'s own colours for palette 0, and is not used outside a form', () => {
 		expect(shapeShiftPalPath(WEREWOLF, DRUID, 0)).toBeNull();
 		expect(shapeShiftPalPath(null, DRUID, 2)).toBeUndefined();
+	});
+
+	it("reads the value as the rider's job does first: 0 and 1 are the form's own colours", () => {
+		for (const sent of [0, 1]) {
+			expect(shapeShiftPalPath(WEREWOLF, DRUID, clientBodyPalette(DRUID, sent, null))).toBeNull();
+		}
+		expect(shapeShiftPalPath(WEREWOLF, DRUID, clientBodyPalette(DRUID, 2, null))).toBe(DIR + 'WEREWOLF_2.pal');
 	});
 });
