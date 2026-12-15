@@ -57,6 +57,7 @@ import {
 import { SetTetraBall, ApplyEffectState, SetHatEffect, SetEffectState, SetEffectInstance } from './EffectStates.js';
 import { PlayerStatusChangeSent } from './PlayerStatusLists.js';
 import { ReapplySkillEffects } from './ReapplySkillEffects.js';
+import { setSongGlow } from '../SongEffectMode.js';
 
 /** CRenderObject's states (ST_*) and the monster sprite's dead action */
 const ST_STAND = 0;
@@ -374,34 +375,48 @@ handle(EFST.MANHOLE, (actor, status) => {
 	}
 });
 
-// the songs and dances: one delete if there, launched again while on
+// the songs and dances: one delete if there, launched again while on. The bard and dancer songs that had a
+// pre-renewal ground mark glow only while config songEffects draws it (SongEffectMode.js)
 table(
 	{
-		[EFST.RICHMANKIM]: EF.EF_CIRCLEPOWER4,
-		[EFST.WHISTLE]: EF.EF_CIRCLEPOWER3,
-		[EFST.HUMMING]: EF.EF_CIRCLEPOWER3,
-		[EFST.INTOABYSS]: EF.EF_CIRCLEPOWER3,
-		[EFST.RINGNIBELUNGEN]: EF.EF_CIRCLEPOWER7,
-		[EFST.SIEGFRIED]: EF.EF_CIRCLEPOWER7,
-		[EFST.APPLEIDUN]: EF.EF_CIRCLEPOWER2,
-		[EFST.ETERNALCHAOS]: EF.EF_ENERVATION7,
-		[EFST.ROKISWEIL]: EF.EF_ENERVATION7,
-		[EFST.ASSASSINCROSS]: EF.EF_CIRCLEPOWER6,
-		[EFST.SERVICEFORYOU]: EF.EF_CIRCLEPOWER6,
-		[EFST.FORTUNEKISS]: EF.EF_CIRCLEPOWER5,
-		[EFST.DRUMBATTLEFIELD]: EF.EF_CIRCLEPOWER5,
-		[EFST.DONTFORGETME]: EF.EF_DECAGILITY,
-		[EFST.POEMBRAGI]: EF.EF_CIRCLEPOWER8,
+		[EFST.RICHMANKIM]: [EF.EF_CIRCLEPOWER4, true],
+		[EFST.WHISTLE]: [EF.EF_CIRCLEPOWER3, true],
+		[EFST.HUMMING]: [EF.EF_CIRCLEPOWER3, true],
+		[EFST.INTOABYSS]: [EF.EF_CIRCLEPOWER3, true],
+		[EFST.RINGNIBELUNGEN]: [EF.EF_CIRCLEPOWER7, true],
+		[EFST.SIEGFRIED]: [EF.EF_CIRCLEPOWER7, true],
+		[EFST.APPLEIDUN]: [EF.EF_CIRCLEPOWER2, true],
+		[EFST.ETERNALCHAOS]: [EF.EF_ENERVATION7, true],
+		[EFST.ROKISWEIL]: [EF.EF_ENERVATION7, true],
+		[EFST.ASSASSINCROSS]: [EF.EF_CIRCLEPOWER6, true],
+		[EFST.SERVICEFORYOU]: [EF.EF_CIRCLEPOWER6, true],
+		[EFST.FORTUNEKISS]: [EF.EF_CIRCLEPOWER5, true],
+		[EFST.DRUMBATTLEFIELD]: [EF.EF_CIRCLEPOWER5, true],
+		[EFST.DONTFORGETME]: [EF.EF_DECAGILITY, true],
+		[EFST.POEMBRAGI]: [EF.EF_CIRCLEPOWER8, true],
 		[EFST.UNLIMITED_HUMMING_VOICE]: EF.EF_CIRCLEPOWER3,
 		[EFST.MELODYOFSINK]: EF.EF_LEXDIVINA,
 		[EFST.BEYOND_OF_WARCRY]: EF.EF_STASIS,
 		[EFST.SATURDAY_NIGHT_FEVER]: EF.EF_ENERVATION7
 	},
-	id => (actor, status) => {
-		deleteOne(actor, id);
-		if (status.on) {
-			launch(actor, id);
-		}
+	value => {
+		const [id, song = false] = [].concat(value);
+		return (actor, status) => {
+			if (song) {
+				setSongGlow(
+					actor,
+					id,
+					status.on,
+					() => launch(actor, id),
+					() => deleteOne(actor, id)
+				);
+				return;
+			}
+			deleteOne(actor, id);
+			if (status.on) {
+				launch(actor, id);
+			}
+		};
 	}
 );
 
