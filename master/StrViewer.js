@@ -256937,7 +256937,7 @@ var init_ProcessCommand = __esmMin((() => {
 			description: "Shows your character's location as a map name and set of coordinates",
 			callback: function() {
 				const currentMap = MapRenderer.currentMap;
-				this.addText(DB.getMapName(currentMap) + "(" + currentMap + ") : " + Math.floor(SessionStorage_default.Entity.position[0]) + ", " + Math.floor(SessionStorage_default.Entity.position[1]), this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				this.addText(DB.getMapName(currentMap) + "(" + currentMap.replace(".gat", "") + ") : " + Math.floor(SessionStorage_default.Entity.position[0]) + ", " + Math.floor(SessionStorage_default.Entity.position[1]), this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
 			}
 		},
 		who: {
