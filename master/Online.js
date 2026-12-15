@@ -77773,6 +77773,11 @@ function init$16(packetver) {
 	length_list[3138] = 19;
 	length_list[3139] = 18;
 	length_list[3140] = -1;
+	length_list[3107] = 9;
+	length_list[3110] = 94;
+	length_list[3122] = -1;
+	length_list[3077] = 30;
+	length_list[3017] = 10;
 	length_list[9900] = 23;
 	return length_list;
 }
@@ -77825,6 +77830,8 @@ function init$15(packetver) {
 		packets_len = Lengths.init(packetver);
 		packets_len[2431] = packets_len[2431] || -1;
 		packets_len[2432] = packets_len[2432] || 7;
+		packets_len[2787] = packets_len[2787] || -1;
+		packets_len[3122] = packets_len[3122] || -1;
 		console.log("%c[Network] Packet Length initialized ", "color:#007000", packetver);
 	} else console.error(`[Network] Failed to load packet lengths for year ${selectedYear} (path: ${modulePath})`);
 }
@@ -126896,18 +126903,24 @@ var init_PacketStructure = __esmMin((() => {
 		this.AuthCode = 0;
 		this.clientTime = 0;
 		this.unknown = 0;
+		this.unknownFirst = false;
 		this.Sex = 0;
 	};
 	PACKET.CZ.ENTER2.prototype.build = function() {
 		let pkt_len = 19;
-		if (PacketVerManager_default.value >= 20210630) pkt_len += 4;
+		if (PacketVerManager_default.value >= 20210630 || this.unknownFirst) pkt_len += 4;
 		const pkt_buf = new BinaryWriter(pkt_len);
 		pkt_buf.writeShort(1078);
 		pkt_buf.writeULong(this.AID);
 		pkt_buf.writeULong(this.GID);
 		pkt_buf.writeULong(this.AuthCode);
-		pkt_buf.writeULong(this.clientTime);
-		if (PacketVerManager_default.value >= 20210630) pkt_buf.writeULong(this.unknown);
+		if (this.unknownFirst) {
+			pkt_buf.writeULong(this.unknown);
+			pkt_buf.writeULong(this.clientTime);
+		} else {
+			pkt_buf.writeULong(this.clientTime);
+			if (PacketVerManager_default.value >= 20210630) pkt_buf.writeULong(this.unknown);
+		}
 		pkt_buf.writeUChar(this.Sex);
 		return pkt_buf;
 	};
@@ -127447,6 +127460,7 @@ var init_PacketStructure = __esmMin((() => {
 		this.clienttype = 0;
 		this.ID = "";
 		this.Passwd = "";
+		this.useExtendedID = false;
 		this.MacAdress = "";
 		this.IP = "";
 		this.t1 = "";
@@ -127458,8 +127472,11 @@ var init_PacketStructure = __esmMin((() => {
 		pkt_buf.writeShort(pkt_len);
 		pkt_buf.writeULong(this.Version);
 		pkt_buf.writeUChar(this.clienttype);
-		pkt_buf.writeString(this.ID, 24);
-		pkt_buf.writeString(this.Passwd, 27);
+		if (this.useExtendedID || !this.Passwd && this.ID.length > 24) pkt_buf.writeString(this.ID, 51);
+		else {
+			pkt_buf.writeString(this.ID, 24);
+			pkt_buf.writeString(this.Passwd, 27);
+		}
 		pkt_buf.writeBinaryString(this.MacAdress, 17);
 		pkt_buf.writeBinaryString(this.IP, 15);
 		pkt_buf.writeBinaryString(this.t1);
@@ -132318,6 +132335,12 @@ var init_PacketStructure = __esmMin((() => {
 	PACKET.ZC.REASSEMBLY_AUTH09.size = 2;
 	PACKET.ZC.REASSEMBLY_AUTH10 = function PACKET_ZC_REASSEMBLY_AUTH10(fp, end) {};
 	PACKET.ZC.REASSEMBLY_AUTH10.size = 2;
+	PACKET.ZC.CSAUTH3 = function PACKET_ZC_CSAUTH3(fp, end) {
+		const len = end - fp.tell();
+		const payload = new Uint8Array(len);
+		for (let i = 0; i < len; i++) payload[i] = fp.readUByte();
+		this.payload = payload;
+	};
 	PACKET.ZC.REASSEMBLY_AUTH11 = function PACKET_ZC_REASSEMBLY_AUTH11(fp, end) {};
 	PACKET.ZC.REASSEMBLY_AUTH11.size = 2;
 	PACKET.ZC.REASSEMBLY_AUTH12 = function PACKET_ZC_REASSEMBLY_AUTH12(fp, end) {};
@@ -132434,6 +132457,17 @@ var init_PacketStructure = __esmMin((() => {
 	PACKET.CZ.REASSEMBLY_AUTH09.prototype.build = function() {
 		const pkt_buf = new BinaryWriter(2);
 		pkt_buf.writeShort(this.constructor.id);
+		return pkt_buf;
+	};
+	PACKET.CZ.CSAUTH3 = function PACKET_CZ_CSAUTH3(response) {
+		this.response = response;
+	};
+	PACKET.CZ.CSAUTH3.prototype.build = function() {
+		const pkt_len = 4 + this.response.length;
+		const pkt_buf = new BinaryWriter(pkt_len);
+		pkt_buf.writeShort(this.constructor.id);
+		pkt_buf.writeShort(pkt_len);
+		for (let i = 0; i < this.response.length; i++) pkt_buf.writeUByte(this.response[i]);
 		return pkt_buf;
 	};
 	PACKET.CZ.REASSEMBLY_AUTH10 = function PACKET_CZ_REASSEMBLY_AUTH10() {};
@@ -135214,9 +135248,11 @@ var init_PacketStructure = __esmMin((() => {
 		if (PacketVerManager_default.value >= 20170315) {
 			this.serverAddress = fp.readBinaryString(128);
 			if (this.serverAddress && this.serverAddress.includes(":")) {
-				[this.addr.ip, this.addr.port] = this.serverAddress.split(":");
-				this.addr.ip = this.addr.ip.split(".").reduceRight((ip, octet, i) => ip + (parseInt(octet, 10) << 8 * i), 0) >>> 0;
-				this.addr.port = parseInt(this.addr.port, 10);
+				const [host, portStr] = this.serverAddress.split(":");
+				const trimmedHost = host.trim();
+				if (/^\d+\.\d+\.\d+\.\d+$/.test(trimmedHost)) this.addr.ip = trimmedHost.split(".").reduceRight((ip, octet, i) => ip + (parseInt(octet, 10) << 8 * i), 0) >>> 0;
+				else this.addr.ip = trimmedHost;
+				this.addr.port = parseInt(portStr, 10);
 			}
 		}
 	};
@@ -135231,9 +135267,11 @@ var init_PacketStructure = __esmMin((() => {
 		if (PacketVerManager_default.value >= 20170315) {
 			this.serverAddress = fp.readBinaryString(128);
 			if (this.serverAddress && this.serverAddress.includes(":")) {
-				[this.addr.ip, this.addr.port] = this.serverAddress.split(":");
-				this.addr.ip = this.addr.ip.split(".").reduceRight((ip, octet, i) => ip + (parseInt(octet, 10) << 8 * i), 0) >>> 0;
-				this.addr.port = parseInt(this.addr.port, 10);
+				const [host, portStr] = this.serverAddress.split(":");
+				const trimmedHost = host.trim();
+				if (/^\d+\.\d+\.\d+\.\d+$/.test(trimmedHost)) this.addr.ip = trimmedHost.split(".").reduceRight((ip, octet, i) => ip + (parseInt(octet, 10) << 8 * i), 0) >>> 0;
+				else this.addr.ip = trimmedHost;
+				this.addr.port = parseInt(portStr, 10);
 			}
 		}
 	};
@@ -136811,6 +136849,99 @@ var init_PacketStructure = __esmMin((() => {
 		pkt_buf.writeUChar(this.type);
 		return pkt_buf;
 	};
+	PACKET.CA.LOGIN_OTP = function PACKET_CA_LOGIN_OTP() {
+		this.game_code = "\0\0\0\0";
+		this.ID = "";
+		this.Passwd = "";
+		this.flag = "\0\0\0\0\0";
+	};
+	PACKET.CA.LOGIN_OTP.prototype.build = function() {
+		const pkt_buf = new BinaryWriter(94);
+		pkt_buf.writeShort(3110);
+		pkt_buf.writeBinaryString(this.game_code, 4);
+		pkt_buf.writeString(this.ID, 51);
+		pkt_buf.writeBinaryString(this.Passwd, 32);
+		pkt_buf.writeBinaryString(this.flag, 5);
+		return pkt_buf;
+	};
+	PACKET.AC.OTP_TOKEN = function PACKET_AC_OTP_TOKEN(fp, end) {
+		this.login_type = fp.readLong();
+		this.flag = fp.readBinaryString(20);
+		const remaining = Math.max(0, end - fp.tell());
+		this.login_token = remaining > 0 ? fp.readBinaryString(remaining) : "";
+	};
+	PACKET.AC.OTP_TOKEN.size = -1;
+	PACKET.CA.OTP_AUTH = function PACKET_CA_OTP_AUTH() {
+		this.otp = "";
+		this.padding = 0;
+	};
+	PACKET.CA.OTP_AUTH.prototype.build = function() {
+		const pkt_buf = new BinaryWriter(9);
+		pkt_buf.writeShort(3107);
+		pkt_buf.writeBinaryString(this.otp, 6);
+		pkt_buf.writeUChar(this.padding);
+		return pkt_buf;
+	};
+	PACKET.AC.ACCEPT_LOGIN4 = function PACKET_AC_ACCEPT_LOGIN4(fp, end) {
+		this.AuthCode = fp.readLong();
+		this.AID = fp.readULong();
+		this.userLevel = fp.readULong();
+		this.lastLoginIP = fp.readULong();
+		this.lastLoginTime = fp.readBinaryString(26);
+		this.Sex = fp.readUChar();
+		this.webAuthToken = fp.readBinaryString(17);
+		const count = Math.floor((end - fp.tell()) / 165);
+		this.ServerList = new Array(count);
+		for (let i = 0; i < count; i++) {
+			const rawIp = fp.readULong();
+			const rawPort = fp.readUShort();
+			const name = fp.readString(20);
+			const usercount = fp.readUShort();
+			const state = fp.readUShort();
+			const property = fp.readUShort();
+			const ip_port = fp.readBinaryString(128);
+			const entryUnknown = fp.readBinaryString(5);
+			let ip = rawIp;
+			let port = rawPort;
+			if (ip_port && ip_port.includes(":")) {
+				const [host, portStr] = ip_port.split(":");
+				const trimmedHost = host.trim();
+				const parsedPort = parseInt(portStr.replace(/\D/g, ""), 10);
+				if (trimmedHost) ip = trimmedHost;
+				if (!isNaN(parsedPort)) port = parsedPort;
+			}
+			this.ServerList[i] = {
+				ip,
+				port,
+				name,
+				usercount,
+				state,
+				property,
+				ip_port,
+				unknown: entryUnknown
+			};
+		}
+	};
+	PACKET.AC.ACCEPT_LOGIN4.size = -1;
+	PACKET.HC.ACCEPT_ENTER_NEO_UNION_HEADER2 = function PACKET_HC_ACCEPT_ENTER_NEO_UNION_HEADER2(fp, end) {
+		this.PacketLength = fp.readUShort();
+		this.TotalSlotNum = fp.readUChar();
+		this.PremiumStartSlot = fp.readUChar();
+		this.PremiumEndSlot = fp.readUChar();
+		this.dummy1_beginbilling = fp.readChar();
+		this.code = fp.readChar();
+		this.extra = fp.readUChar();
+		fp.seek(20, SEEK_CUR);
+	};
+	PACKET.HC.ACCEPT_ENTER_NEO_UNION_HEADER2.size = 30;
+	PACKET.ZC.CONFIG_INFO_ALL = function PACKET_ZC_CONFIG_INFO_ALL(fp, end) {
+		this.open_equip = fp.readUChar();
+		this.call_deny = fp.readUChar();
+		this.pet_autofeed = fp.readUChar();
+		this.homun_autofeed = fp.readUChar();
+		this.costume = fp.readULong();
+	};
+	PACKET.ZC.CONFIG_INFO_ALL.size = 10;
 }));
 // src/Network/PacketVersions.js
 var PacketVersions_default;
@@ -170986,11 +171117,17 @@ var init_PacketRegister = __esmMin((() => {
 		648: PACKET.CZ.PC_BUY_CASH_POINT_ITEM,
 		2122: PACKET.CZ.CASH_SHOP_CLOSE,
 		2516: PACKET.CZ.NPC_TRADE_QUIT,
+		2511: PACKET.ZC.CSAUTH3,
+		2512: PACKET.CZ.CSAUTH3,
 		2970: PACKET.ZC.UI_OPEN_V3,
 		2975: PACKET.ZC.RESPONSE_ENCHANT,
 		2786: PACKET.ZC.UI_OPEN,
 		2509: PACKET.ZC.MSG_COLOR,
-		2842: PACKET.ZC.USESKILL_ACK3
+		2842: PACKET.ZC.USESKILL_ACK3,
+		2787: PACKET.AC.OTP_TOKEN,
+		3122: PACKET.AC.ACCEPT_LOGIN4,
+		3077: PACKET.HC.ACCEPT_ENTER_NEO_UNION_HEADER2,
+		3017: PACKET.ZC.CONFIG_INFO_ALL
 	};
 }));
 // src/Network/PacketCrypt.js
@@ -463877,7 +464014,7 @@ var init_MapEngine = __esmMin((() => {
 		/**
 		* Connect to Map Server
 		*
-		* @param {number} IP
+		* @param {number|string} ip
 		* @param {number} port
 		* @param {string} mapName
 		*/
@@ -463887,7 +464024,7 @@ var init_MapEngine = __esmMin((() => {
 			_exitTimer = null;
 			const forceAddress = Configs.get("forceUseAddress");
 			const server_info = Configs.getServer();
-			const current_ip = forceAddress ? server_info.address : Network.utils.longToIP(ip);
+			const current_ip = forceAddress ? server_info.address : typeof ip === "string" ? ip : Network.utils.longToIP(ip);
 			Network.connect(current_ip, port, (success) => {
 				MapRenderer.currentMap = "";
 				if (!success) {
@@ -467166,7 +467303,7 @@ var init_CharEngine = __esmMin((() => {
 			_server$1 = server;
 			const forceAddress = Configs.get("forceUseAddress");
 			const server_info = Configs.getServer();
-			const ip = forceAddress ? server_info.address : Network.utils.longToIP(server.ip);
+			const ip = forceAddress ? server_info.address : typeof server.ip === "string" ? server.ip : Network.utils.longToIP(server.ip);
 			Network.connect(ip, server.port, (success) => {
 				if (!success) {
 					UIManager.showErrorBox(DB.getMessage(1));
@@ -467196,6 +467333,7 @@ var init_CharEngine = __esmMin((() => {
 			Network.hookPacket(PACKET.HC.NOTIFY_ZONESVR, onReceiveMapInfo);
 			Network.hookPacket(PACKET.HC.NOTIFY_ZONESVR2, onReceiveMapInfo);
 			Network.hookPacket(PACKET.HC.ACCEPT_ENTER_NEO_UNION_HEADER, onConnectionAccepted$1);
+			Network.hookPacket(PACKET.HC.ACCEPT_ENTER_NEO_UNION_HEADER2, onConnectionAccepted$1);
 			Network.hookPacket(PACKET.HC.ACCEPT_ENTER_NEO_UNION_LIST, onCharacterListChunk);
 			Network.hookPacket(PACKET.HC.ACCEPT_ENTER_NEO_UNION_LIST2, onCharacterListChunk);
 			Network.hookPacket(PACKET.HC.NOTIFY_ACCESSIBLE_MAPNAME, onMapUnavailable);
@@ -470093,6 +470231,71 @@ var init_Rijndael = __esmMin((() => {
 		}
 	};
 }));
+// src/Utils/TOTP.js
+/**
+* Decode an RFC 4648 Base32 string into a Uint8Array.
+*
+* @param {string} input
+* @return {Uint8Array}
+*/
+function base32Decode(input) {
+	const cleaned = String(input).toUpperCase().replace(/[\s=-]+/g, "");
+	let bits = 0;
+	let value = 0;
+	const out = [];
+	for (let i = 0; i < cleaned.length; i++) {
+		const idx = BASE32_ALPHABET.indexOf(cleaned[i]);
+		if (idx === -1) throw new Error(`Invalid Base32 character: ${cleaned[i]}`);
+		value = value << 5 | idx;
+		bits += 5;
+		if (bits >= 8) {
+			out.push(value >>> bits - 8 & 255);
+			bits -= 8;
+		}
+	}
+	return new Uint8Array(out);
+}
+/**
+* Generate an RFC 6238 TOTP code.
+*
+* @param {string|Uint8Array} secret - Base32-encoded secret string or raw key bytes
+* @param {object} [options]
+* @param {number} [options.period=30] - Time step in seconds
+* @param {number} [options.digits=6] - Number of OTP digits
+* @param {number} [options.timestamp=Date.now()] - Unix timestamp in milliseconds
+* @return {Promise<string>} Zero-padded OTP string
+*/
+async function generate(secret, options = {}) {
+	const period = options.period ?? 30;
+	const digits = options.digits ?? 6;
+	const timestamp = options.timestamp ?? Date.now();
+	const keyBytes = secret instanceof Uint8Array ? secret : base32Decode(secret);
+	const counter = Math.floor(timestamp / 1e3 / period);
+	const counterBuf = /* @__PURE__ */ new ArrayBuffer(8);
+	const view = new DataView(counterBuf);
+	view.setUint32(0, Math.floor(counter / 4294967296), false);
+	view.setUint32(4, counter >>> 0, false);
+	const subtle = globalThis.crypto?.subtle;
+	if (!subtle) throw new Error("Web Crypto API (crypto.subtle) is not available");
+	const cryptoKey = await subtle.importKey("raw", keyBytes, {
+		name: "HMAC",
+		hash: "SHA-1"
+	}, false, ["sign"]);
+	const hmacBuf = await subtle.sign("HMAC", cryptoKey, counterBuf);
+	const hmac = new Uint8Array(hmacBuf);
+	const offset = hmac[hmac.length - 1] & 15;
+	const binary = (hmac[offset] & 127) << 24 | (hmac[offset + 1] & 255) << 16 | (hmac[offset + 2] & 255) << 8 | hmac[offset + 3] & 255;
+	const mod = 10 ** digits;
+	return String(binary % mod).padStart(digits, "0");
+}
+var BASE32_ALPHABET, TOTP_default;
+var init_TOTP = __esmMin((() => {
+	BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+	TOTP_default = {
+		base32Decode,
+		generate
+	};
+}));
 // src/UI/Components/WinLogin/WinLogin/WinLogin.html?raw
 var WinLogin_default$2;
 var init_WinLogin$3 = __esmMin((() => {
@@ -472672,7 +472875,10 @@ function onConnectionRequest(username, password) {
 	Controller.remove();
 	WinLoading.append();
 	_loginID = username;
-	Network.connect(_server.address, _server.port, (success) => {
+	const isTokenMode = Configs.get("loginMode") === "token";
+	const connectHost = isTokenMode ? Configs.get("otpAddress", _server.address) : _server.address;
+	const connectPort = isTokenMode ? Configs.get("otpPort", 6951) : _server.port;
+	Network.connect(connectHost, connectPort, (success) => {
 		if (!success) {
 			UIManager.showMessageBox(DB.getMessage(1), "ok", () => {
 				UIManager.removeComponents();
@@ -472719,7 +472925,21 @@ function onConnectionRequest(username, password) {
 				pkt.HashValue = hash;
 				Network.sendPacket(pkt);
 			}
-			if (Configs.get("loginMode") == "han") {
+			if (Configs.get("loginMode") == "token") {
+				const paddedPassword = /* @__PURE__ */ new Uint8Array(32);
+				for (let i = 0; i < Math.min(password.length, 32); i++) paddedPassword[i] = password.charCodeAt(i);
+				const encryptedPassword = Rijndael.encrypt(paddedPassword, Configs.get("rijndaelKey"), Configs.get("rijndaelChain"), 32, "ecb");
+				if (!encryptedPassword) {
+					UIManager.showErrorBox("Rijndael encryption failed. Check rijndaelKey and rijndaelChain config.");
+					return;
+				}
+				pkt = new PACKET.CA.LOGIN_OTP();
+				pkt.game_code = Configs.get("otpGameCode", "\0\0\0\0");
+				pkt.ID = username;
+				pkt.Passwd = String.fromCharCode(...encryptedPassword);
+				pkt.flag = Configs.get("otpFlag", "\0\0\0\0\0");
+				Network.sendPacket(pkt);
+			} else if (Configs.get("loginMode") == "han") {
 				const paddedPassword = /* @__PURE__ */ new Uint8Array(24);
 				for (let i = 0; i < password.length; i++) paddedPassword[i] = password.charCodeAt(i);
 				const encryptedPassword = Rijndael.encrypt(paddedPassword, Configs.get("rijndaelKey"), Configs.get("rijndaelChain"), 24, "ecb");
@@ -472746,6 +472966,89 @@ function onConnectionRequest(username, password) {
 			}
 		}
 	});
+}
+/**
+* Send 6-digit TOTP code to OTP server (0x0C23)
+*
+* @param {string} otp
+*/
+function sendOtpCode(otp) {
+	const pkt = new PACKET.CA.OTP_AUTH();
+	pkt.otp = String(otp).trim().slice(0, 6);
+	pkt.padding = 0;
+	Network.sendPacket(pkt);
+}
+/**
+* Prompt user for 6-digit TOTP code via InputBox
+*/
+function promptOtpCode() {
+	WinLoading.remove();
+	InputBox_default.append();
+	InputBox_default.setType("text", true);
+	InputBox_default.onSubmitRequest = (value) => {
+		InputBox_default.remove();
+		WinLoading.append();
+		sendOtpCode(value);
+	};
+}
+/**
+* Handle ROLA OTP Token / Challenge packet (0x0AE3)
+*
+* @param {object} pkt - PACKET.AC.OTP_TOKEN
+*/
+function onOtpTokenReceived(pkt) {
+	if (Configs.get("loginMode") !== "token") {
+		console.warn("[LOGIN] Ignoring unexpected 0x0AE3 OTP packet outside token login mode");
+		return;
+	}
+	const loginType = pkt.login_type;
+	if (loginType === 0) {
+		Network.expectClose();
+		Network.close();
+		Network.connect(_server.address, _server.port, (success) => {
+			if (!success) {
+				UIManager.showMessageBox(DB.getMessage(1), "ok", () => {
+					UIManager.removeComponents();
+					Controller.append();
+				}, true);
+				return;
+			}
+			const mac = Configs.get("macAddress", "E0-31-1E-00-00-01");
+			const ip = Configs.get("clientIP", "192.168.0.1");
+			const tokenPkt = new PACKET.CA.SSO_LOGIN_REQ();
+			tokenPkt.Version = parseInt(_server.version, 10) || 0;
+			tokenPkt.clienttype = parseInt(_server.langtype, 10) || 0;
+			tokenPkt.ID = _loginID;
+			tokenPkt.useExtendedID = true;
+			tokenPkt.MacAdress = mac;
+			tokenPkt.IP = ip;
+			tokenPkt.t1 = pkt.login_token;
+			Network.sendPacket(tokenPkt);
+		});
+	} else if (loginType === 400 || loginType === 1e3) {
+		const otpSeed = Configs.get("otpSeed");
+		if (otpSeed) TOTP_default.generate(otpSeed).then((code) => sendOtpCode(code)).catch((err) => {
+			console.error("[LOGIN] TOTP generation failed:", err);
+			promptOtpCode();
+		});
+		else promptOtpCode();
+	} else if (loginType === 300 || loginType === 500) UIManager.showMessageBox(loginType === 300 ? "OTP token malformed. Please try again." : "Wrong OTP code. Please try again.", "ok", () => promptOtpCode(), true);
+	else if (loginType === 600 || loginType === 900) {
+		const msg = loginType === 600 ? "Invalid username or password." : "You need to set up OTP (2FA) for this account before logging in.";
+		Network.expectClose();
+		Network.close();
+		UIManager.showMessageBox(msg, "ok", () => {
+			UIManager.removeComponents();
+			Controller.append();
+		}, true);
+	} else {
+		Network.expectClose();
+		Network.close();
+		UIManager.showMessageBox(`Unknown OTP login response (${loginType}).`, "ok", () => {
+			UIManager.removeComponents();
+			Controller.append();
+		}, true);
+	}
 }
 /**
 * Go back to intro window
@@ -472778,7 +473081,7 @@ function onConnectionAccepted(pkt) {
 	SessionStorage_default.AuthCode = pkt.AuthCode;
 	SessionStorage_default.AID = pkt.AID;
 	SessionStorage_default.UserLevel = pkt.userLevel;
-	SessionStorage_default.Sex = pkt.Sex;
+	SessionStorage_default.Sex = pkt.Sex % 2;
 	if (PacketVerManager_default.value >= 20170315) SessionStorage_default.WebToken = pkt.webAuthToken;
 	_charServers = pkt.ServerList;
 	let i;
@@ -473290,6 +473593,8 @@ var init_LoginEngine = __esmMin((() => {
 	init_Background();
 	init_spark_md5_min();
 	init_Rijndael();
+	init_TOTP();
+	init_InputBox();
 	init_WinLogin();
 	init_preload_helper();
 	WinLoading = WinPopup_default.clone("WinLoading");
@@ -473371,6 +473676,8 @@ var init_LoginEngine = __esmMin((() => {
 			});
 			if (PacketVerManager_default.value < 20170315) Network.hookPacket(PACKET.AC.ACCEPT_LOGIN, onConnectionAccepted);
 			else Network.hookPacket(PACKET.AC.ACCEPT_LOGIN3, onConnectionAccepted);
+			Network.hookPacket(PACKET.AC.ACCEPT_LOGIN4, onConnectionAccepted);
+			Network.hookPacket(PACKET.AC.OTP_TOKEN, onOtpTokenReceived);
 			Network.hookPacket(PACKET.AC.REFUSE_LOGIN, onConnectionRefused);
 			Network.hookPacket(PACKET.AC.REFUSE_LOGIN_R2, onConnectionRefused);
 			Network.hookPacket(PACKET.AC.REFUSE_LOGIN3, onConnectionRefused);
