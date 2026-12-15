@@ -386,7 +386,7 @@ const CommandStore = {
 			this.addText(
 				DB.getMapName(currentMap) +
 					'(' +
-					currentMap.replace('.gat','') +
+					currentMap.replace('.gat', '') +
 					') : ' +
 					Math.floor(Session.Entity.position[0]) +
 					', ' +
