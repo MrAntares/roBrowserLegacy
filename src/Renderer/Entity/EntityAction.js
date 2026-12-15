@@ -273,6 +273,11 @@ function flushPreengageMove(entity, previousAction) {
 function setAction(option) {
 	const anim = this.animation;
 
+	// CPc::SetState: in ST_NATURE_PROTECTION (the tree) the actor takes no other state but death
+	if (this.natureProtection && option.action !== this.ACTION.DIE) {
+		return;
+	}
+
 	if (option.delay) {
 		const targetDelay = option.delay < 1000000000 ? Date.now() + option.delay : option.delay;
 		if (targetDelay > Date.now()) {

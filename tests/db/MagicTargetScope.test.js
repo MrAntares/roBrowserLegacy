@@ -25,4 +25,9 @@ describe('CGroundScope', () => {
 		expect(castSize(SkillId.WL_COMET)).toBe(20);
 		expect(castSize(SkillId.RK_DRAGONBREATH)).toBe(11);
 	});
+
+	it("rings Ice Pillar's cell with 9 cells and Glacier Monolith's with 11 (the skill classes' scope 7 and 9)", () => {
+		expect(castSize(6561)).toBe(9);
+		expect(castSize(6592)).toBe(11);
+	});
 });

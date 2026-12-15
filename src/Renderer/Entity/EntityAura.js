@@ -321,6 +321,7 @@ class Aura {
 	 */
 	free() {
 		this.effects = null;
+		this.effectManager = null;
 	}
 }
 /**

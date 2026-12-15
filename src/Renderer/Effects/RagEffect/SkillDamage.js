@@ -49,8 +49,12 @@ const BOW_TYPES = new Set([
 ]);
 /** CPc::SetState(ST_ATTACK2): W_WHIP and W_MUSICAL, the same 8 frames */
 const STRING_TYPES = new Set([WeaponType.WHIP, WeaponType.INSTRUMENT]);
-/** CGameActor::SetState's states that set attackMotion 6 (ST_UNKNOWN_62, 64, 67, 70) */
-const SIX_FRAME_STATES = new Set([62, 64, 67, 70]);
+/**
+ * CGameActor::SetState's states that set attackMotion 6 with a frame sequence (ST_UNKNOWN_62, 64, 67, 70, 73, 78,
+ * 79: the skill classes' attack motions) and that sequence's deadline (ms)
+ */
+const SIX_FRAME_STATES = new Set([62, 64, 67, 70, 73, 78, 79]);
+const FRAME_SEQUENCE_MS = 500;
 
 // CSession::GetSkillActionInfo2 (SkillActionInfo.cpp), converted: the motion ProcessSkillMessage sets on the caster
 rt.g_session.GetSkillActionInfo2 = function (skillId, effectId, motion) {
@@ -198,8 +202,10 @@ export function skillUseMotion(skillId, srcEntity) {
  *   CActRes::Speed, attackMotion 6, scaled by SetModifyFactorOfmotionSpeed's attackMT / 432. rAthena sends attackMT 0
  *   for some skills' hits (Fire Dance, Hasty Fire in the Hole), which SetAction skips: those land a full attack motion
  *   later. Solar Burst at 200 AGI (attackMT 70) lands its hits ~180 ms after the packet, plus its 300 (2026-12-07).
- *   ST_ATTACK/ST_ATTACK2 (Savage Impact, Eternal Slash…) and the states that set 6 are timed the same way: the
- *   attack's AttackMotionLength is 6 frames for nearly every job.
+ *   ST_ATTACK/ST_ATTACK2 (Savage Impact, Eternal Slash…) are timed the same way: the attack's AttackMotionLength
+ *   is 6 frames for nearly every job.
+ * - the skill classes' states that set 6 with a frame sequence (SIX_FRAME_STATES: Ice Totem, Cruel Bite...): no
+ *   SetAction, so the speed is the actor's own action's, not scaled by attackMT (Ragexe 2026-12-15).
  * - a state that calls SetAction (ST_THROW: Acidified Zone…): attackMotion -1, so the delay wraps and the hit lands
  *   at once, as Ragexe shows.
  * - -1 (CPc::SetState returns) and the states that only set a frame sequence: attackMotion as it was.
@@ -279,10 +285,16 @@ function playerSkillMotion(source, entity) {
 			if (state === ST_ATTACK ? BOW_TYPES.has(weaponType) : STRING_TYPES.has(weaponType)) {
 				stateMotion += 8 / source.render.speed;
 			}
-		} else if (state === ST_SKILL || SIX_FRAME_STATES.has(state)) {
+		} else if (state === ST_SKILL) {
 			stateMotion = 6;
 			source.render.speed = scaled(actSpeed);
 			stateUntil = now + lengthOf(index * 8, source.render.speed);
+		} else if (SIX_FRAME_STATES.has(state)) {
+			// a skill class's attack motion (the Druids', the Alitea's...): a frame sequence, no SetAction, so
+			// render.speed stays the last action's, unscaled (the factor waits for the next SetAction); the
+			// sequence's 500 ms deadline ends it (isMotionFinished)
+			stateMotion = 6;
+			stateUntil = now + FRAME_SEQUENCE_MS;
 		} else if (SET_ACTION_STATES.has(state)) {
 			stateMotion = -1;
 			source.render.speed = scaled(speedOf(SET_ACTION_STATES.get(state)));

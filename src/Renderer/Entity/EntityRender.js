@@ -30,6 +30,7 @@ import Altitude from 'Renderer/Map/Altitude.js';
 import Session from 'Engine/SessionStorage.js';
 import DB from 'DB/DBManager.js';
 import GraphicsSettings from 'Preferences/Graphics.js';
+import MapPreferences from 'Preferences/Map.js';
 import GR2ModelRenderer from 'Renderer/GR2/GR2ModelRenderer.js';
 import EntityComposer from './EntityComposer.js';
 import RobeLayer from 'DB/Items/RobeLayer.js';
@@ -783,6 +784,67 @@ function renderPulseGlow(entity, layers, spr, pal, files, _position, isPc) {
 }
 
 /**
+ * The outline of an actor's outline colour (CPc::outlineColor, the Insane statuses of Pulse of Madness:
+ * yellow, orange, red), drawn before its layers as the client does (SpriteLayerDrawing.cpp):
+ *  - in a form (HasAppearanceOverride, DrawBodyOutline): the body's cells seven times, shifted left, up-left,
+ *    up-right, down-left, down-right, right and left again, at half the alpha with the minimal effects option;
+ *  - else (DrawLayerOutlines): the body and the head, shifted up, up-left, down-left, up-right, down-right, down
+ *    and up again.
+ * Each copy is the sprite in that colour added to what is under it (DrawQuad blend 5: source alpha, one), behind
+ * the sprite (the client draws it a little farther), so the sprite covers it and a rim shows around it.
+ * The shift is rhw x 1000 + 2 screen pixels, rhw the reciprocal of the actor's depth (the camera distance), and
+ * a sprite pixel is scaleX / (7 x distance) of them (ScaleDistance; scaleX = rows / 2 / tan 7.5°): 7 x (1000 +
+ * 2 x distance) / scaleX sprite pixels, about 4.3 at the outdoor distance 400 in a 768 rows window.
+ *
+ * @param {Entity} entity
+ * @param {Array} layers
+ * @param {object} spr
+ * @param {object} pal
+ * @param {object} files
+ * @param {number[]} _position
+ * @param {number} outline the colour, 0xAARRGGBB
+ * @param {boolean} form drawn as a form's body
+ */
+function renderOutline(entity, layers, spr, pal, files, _position, outline, form) {
+	const canvas = SpriteRenderer.gl && SpriteRenderer.gl.canvas;
+	const rows = (canvas && (canvas.clientHeight || canvas.height)) || 768;
+	const scaleX = rows / 2 / Math.tan((7.5 * Math.PI) / 180);
+	// Camera.zoom is the client's distance / 2.5
+	const distance = Camera.zoom * 2.5;
+	const shift = (7 * (1000 + 2 * distance)) / scaleX;
+	const shifts = form ? OUTLINE_FORM_SHIFTS : OUTLINE_LAYER_SHIFTS;
+	const color = entity.effectColor;
+	const saved = [color[0], color[1], color[2], color[3]];
+	color[0] = ((outline >>> 16) & 0xff) / 255;
+	color[1] = ((outline >>> 8) & 0xff) / 255;
+	color[2] = (outline & 0xff) / 255;
+	color[3] = (form && MapPreferences.mineffect ? 0x46 : outline >>> 24) / 255;
+	const x = _position[0];
+	const y = _position[1];
+	SpriteRenderer.runWithDepth(true, false, false, () => {
+		for (let k = 0; k < shifts.length; k += 2) {
+			_position[0] = x + shifts[k] * shift;
+			_position[1] = y + shifts[k + 1] * shift;
+			for (let i = 0; i < layers.length; ++i) {
+				entity.renderLayer(layers[i], spr, pal, files.size, _position, 'outline', true);
+			}
+		}
+	});
+	_position[0] = x;
+	_position[1] = y;
+	color[0] = saved[0];
+	color[1] = saved[1];
+	color[2] = saved[2];
+	color[3] = saved[3];
+}
+
+/** DrawBodyOutline's shifts (x, y; y down): left, up-left, up-right, down-left, down-right, right, left */
+const OUTLINE_FORM_SHIFTS = [-1, 0, -1, -1, 1, -1, -1, 1, 1, 1, 1, 0, -1, 0];
+
+/** DrawLayerOutlines' shifts (x, y; y down): up, up-left, down-left, up-right, down-right, down, up */
+const OUTLINE_LAYER_SHIFTS = [0, -1, -1, -1, -1, 1, 1, -1, 1, 1, 0, 1, 0, -1];
+
+/**
  * EF_ASURABODY's outline (CPlayer's sprite drawing, render flag 0x800): each layer drawn twice more, 1% and 2%
  * larger about the actor's point, in colour 0x3737FF with the effect's age in frames as alpha (up to 200),
  * added to what is under it (DrawQuad blend 5: source alpha, one)
@@ -1223,6 +1285,21 @@ const renderElement = (function renderElementClosure() {
 		const addedBody = flagged && ((actorFlags & 1) !== 0 || entity._additiveBody > 0);
 		const pulseGlow =
 			flagged && ((actorFlags & 8) !== 0 || entity._castGlow > 0) && (!isPc || (actorFlags & 0x30000) === 0);
+
+		// the outline colour (Pulse of Madness), before the layers: a player's body and head, a form's body only
+		const outline = isPc && entity._effectActor ? entity._effectActor.outlineColor | 0 : 0;
+		if (outline && (type === 'body' || type === 'head')) {
+			const form = !!(entity._active_monster_transform || entity._monster_transform || entity._job_transform);
+			// a layer's outline is skipped while an effect hides the sprite (render.flags 0x30000)
+			if ((form && type === 'body') || (!form && (actorFlags & 0x30000) === 0)) {
+				const drawOutline = () => renderOutline(entity, layers, spr, pal, files, _position, outline, form);
+				if (EntityComposer.active) {
+					EntityComposer.suspend(drawOutline);
+				} else {
+					drawOutline();
+				}
+			}
+		}
 
 		// Render all frames
 		const renderLayers = () => {

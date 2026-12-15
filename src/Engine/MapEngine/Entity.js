@@ -99,7 +99,7 @@ import { fastMoveEffects } from 'Renderer/Effects/RagEffect/RagEffectRenderer.js
 import { whenHatScriptLoaded } from 'DB/Effects/HatEffectLoader.js';
 import * as SkillActions from 'Renderer/Effects/RagEffect/SkillActions.js';
 import * as SkillDamage from 'Renderer/Effects/RagEffect/SkillDamage.js';
-import { statePose } from 'DB/Skills/StatePose.js';
+import { statePose, skillClassPose, skillActionBase } from 'DB/Skills/StatePose.js';
 import { showPartyMemberEffect } from 'Engine/MapEngine/PartyMemberEffect.js';
 
 /** ApplyActorSkillState: the skills whose cast freezes the caster's motion (KN_BRANDISHSPEAR, KN_BOWLINGBASH,
@@ -172,6 +172,9 @@ const AVG_ATTACK_SPEED = 432;
 const AVG_ATTACKED_SPEED = 288;
 const DEFAULT_ZERO_MT = 0x5a0; // 1440 (ReceiveActorAction fallback in GameModePackets.cpp:11759-11764)
 const ACT_TICK_MS = 24.0;
+/** ST_DANCE and ST_SING (ActorEnums.h): GetSkillActionInfo2's motion for the songs and dances */
+const ST_DANCE = 16;
+const ST_SING = 17;
 
 /**
  * Monster-specific attack impact delay bonuses in ms
@@ -718,6 +721,87 @@ function deleteMagicTarget(srcEntity) {
 		EffectManager.remove(null, srcEntity._hitTargetAid, SkillActions.MAGIC_TARGET_IDS);
 		srcEntity._hitTargetAid = 0;
 	}
+}
+
+/**
+ * CPc::SetState(GetSkillActionInfo2's motion) for a skill class's state 60-81 (the Druids', the Alitea's...): its
+ * frame sequence (StatePose's skillClassPose), no SetAction, then the ready-to-fight stand when the sequence's
+ * deadline passes (isMotionFinished; Ragexe cycles ATTACKWAIT after Flip Flap, 2026-12-15)
+ *
+ * @param {Entity} entity a player
+ * @param {number} skillId
+ * @return {boolean} the skill's state is one of those, its pose set
+ */
+function playSkillClassPose(entity, skillId) {
+	if (entity.objecttype !== Entity.TYPE_PC) {
+		return false;
+	}
+	const state = SkillDamage.skillUseState(skillId);
+	const pose = typeof state === 'number' ? skillClassPose(state) : undefined;
+	if (!pose) {
+		return false;
+	}
+	entity.setAction({
+		action: poseAction(entity, pose),
+		frame: pose.frames[0],
+		repeat: false,
+		play: true,
+		next: false,
+		sequence: { frames: pose.frames, interval: pose.interval, loop: pose.loop }
+	});
+	readyAtDeadline(entity, pose);
+	return true;
+}
+
+/**
+ * A pose's sprite action: Entity.ACTION's name, or the action's index (StatePose's SPRITE_ACTION 104)
+ *
+ * @param {Entity} entity
+ * @param {{action: string|number}} pose
+ * @return {number}
+ */
+function poseAction(entity, pose) {
+	return typeof pose.action === 'number' ? pose.action : entity.ACTION[pose.action];
+}
+
+/**
+ * A skill class's frame sequence ends at its deadline (CRenderObject::ProcessMotion: frameSequenceActive 0,
+ * isMotionFinished), cast or use alike: the actor then stands ready to fight. A pose without a deadline, or with
+ * none (the tree's), keeps its last frame. setAction drops this follow-up when another action comes first.
+ *
+ * @param {Entity} entity
+ * @param {{duration?: number}} pose
+ */
+function readyAtDeadline(entity, pose) {
+	if (!Number.isFinite(pose.duration)) {
+		return;
+	}
+	entity.setAction({
+		delay: pose.duration,
+		action: entity.ACTION.READYFIGHT,
+		frame: 0,
+		repeat: true,
+		play: true,
+		next: false
+	});
+}
+
+/**
+ * The skill's default action: CPc::JobActionBase(ST_SKILL)'s attack action for the Doram and the Druids, the
+ * Monk's stand, else the skill action
+ *
+ * @param {Entity} entity
+ * @param {object} pkt
+ * @return {object} the action option
+ */
+function defaultSkillAction(entity, pkt) {
+	if (DB.isDoram(entity.job) || skillActionBase(entity._job) === 'ATTACK2') {
+		return SkillActionTable['DEFAULT_DORAM'](entity, Renderer.tick, pkt);
+	}
+	if (DB.isMonk(entity.job)) {
+		return SkillActionTable['DEFAULT_MONK'](entity, Renderer.tick, pkt);
+	}
+	return SkillActionTable['DEFAULT'](entity, Renderer.tick, pkt);
 }
 
 function onEntityAction(pkt) {
@@ -1704,20 +1788,26 @@ function onEntityUseSkill(pkt) {
 			if (srcEntity.action !== srcEntity.ACTION.WALK && srcEntity.action !== srcEntity.ACTION.IDLE) {
 				srcEntity.setAction({ action: srcEntity.ACTION.READYFIGHT, frame: 0, repeat: true, play: true });
 			}
+		} else if (useState === ST_DANCE || useState === ST_SING) {
+			// the songs and dances: CGameActor::SetState's frame sequence (SKILL 1-3 every 10 ticks, a dance back and
+			// forth), not an action played at its own speed
+			const pose = statePose(useState, srcEntity._job);
+			srcEntity.setAction({
+				action: srcEntity.ACTION[pose.action],
+				frame: pose.frames[0],
+				repeat: false,
+				play: true,
+				next: false,
+				sequence: { frames: pose.frames, interval: pose.interval, loop: pose.loop }
+			});
 		} else {
 			if (pkt.SKID in SkillActionTable) {
 				const action = SkillActionTable[pkt.SKID];
 				if (action) {
 					srcEntity.setAction(action(srcEntity, Renderer.tick, pkt));
 				}
-			} else {
-				if (DB.isDoram(srcEntity.job)) {
-					srcEntity.setAction(SkillActionTable['DEFAULT_DORAM'](srcEntity, Renderer.tick, pkt));
-				} else if (DB.isMonk(srcEntity.job)) {
-					srcEntity.setAction(SkillActionTable['DEFAULT_MONK'](srcEntity, Renderer.tick, pkt));
-				} else {
-					srcEntity.setAction(SkillActionTable['DEFAULT'](srcEntity, Renderer.tick, pkt));
-				}
+			} else if (!playSkillClassPose(srcEntity, pkt.SKID)) {
+				srcEntity.setAction(defaultSkillAction(srcEntity, pkt));
 			}
 		}
 	}
@@ -1895,12 +1985,10 @@ function onEntityUseSkillToAttack(pkt) {
 				if (action) {
 					actionOption = action(srcEntity, Renderer.tick, pkt);
 				}
-			} else if (DB.isDoram(srcEntity.job)) {
-				actionOption = SkillActionTable['DEFAULT_DORAM'](srcEntity, Renderer.tick, pkt);
-			} else if (DB.isMonk(srcEntity.job)) {
-				actionOption = SkillActionTable['DEFAULT_MONK'](srcEntity, Renderer.tick, pkt);
+			} else if (playSkillClassPose(srcEntity, pkt.SKID)) {
+				startedSkillAction = true;
 			} else {
-				actionOption = SkillActionTable['DEFAULT'](srcEntity, Renderer.tick, pkt);
+				actionOption = defaultSkillAction(srcEntity, pkt);
 			}
 
 			if (actionOption) {
@@ -2258,13 +2346,15 @@ function onEntityCastSkill(pkt) {
 
 		if (pose) {
 			srcEntity.setAction({
-				action: srcEntity.ACTION[pose.action],
+				action: poseAction(srcEntity, pose),
 				frame: pose.frames ? pose.frames[0] : 0,
 				repeat: false,
 				play: !freeze,
 				next: false,
 				sequence: pose.frames ? { frames: pose.frames, interval: pose.interval, loop: pose.loop } : false
 			});
+			// a skill class's cast pose (states 60-81) ends at its deadline too; the cast bar runs on
+			readyAtDeadline(srcEntity, pose);
 			if (freeze) {
 				const frozenAction = srcEntity.action;
 				const frozenTick = srcEntity.animation.tick;

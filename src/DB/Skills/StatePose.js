@@ -10,15 +10,19 @@
  *   STAND 0 IDLE, PICKUP 24 PICKUP, ATTACKWAIT 32 READYFIGHT, THROW 40 ATTACK1, ATTACK 80 ATTACK2,
  *   ATTACK2 88 ATTACK3, SKILL 96 SKILL.
  *
- * SetFrameSequence / SetAnimationSequence step a frame every sequenceInterval ProcessMotion ticks (24 ms) and hold
+ * SetFrameSequence / SetAnimationSequence step a frame every sequenceInterval ProcessMotion calls (one a 16 ms game
+ * tick: the scene's OnProcess in CGameMode's GetSkipFrameCount loop, InitTimer(60)) and hold
  * the last one once the sequence ends (or its deadline passes: isMotionFinished). A pose with frames gives that
  * schedule; one without plays its action once and holds the last frame (SetAction(action, n, 1)).
  */
 
 import JobId from 'DB/Jobs/JobConst.js';
 
-/** a ProcessMotion tick: CRenderObject's 24 ms frame */
-export const TICK_MS = 24;
+/**
+ * a ProcessMotion call: the game's 16 ms tick (frameFreq = 1000 / 60), not the 24 ms of an action's frame
+ * (timeGetTime() / 24), which only SetAction's playback counts in
+ */
+export const TICK_MS = 16;
 
 /** CPc::JobActionBase(ST_SKILL): the jobs whose skill action is SPRITE_ACTION_ATTACKWAIT */
 const SKILL_ATTACKWAIT_JOBS = new Set([
@@ -172,8 +176,66 @@ export function statePose(state, job, random = () => (Math.random() < 0.5 ? 0 : 
 		case 51: // ST_SJ_FLASHKICK: SetAnimationSequence(THROW 2, 3, 4, 4, 4), interval 4, 500 ms
 			return sequence('ATTACK1', 4, [2, 3, 4, 4, 4]);
 		default:
-			return undefined;
+			return skillClassPose(state);
 	}
+}
+
+/**
+ * CGameActor::SetState's states 60-81, the skill classes' cast and attack motions (GetSkillCastMotion,
+ * GetSkillAttackMotion: the Druids', the Alitea's...): SetFrameSequence(action, first, last, action, finish, 1,
+ * 500, loop) at sequenceInterval 6, no SetAction. [WeaponActionBase's sprite action, first, last, loop]
+ * The finish frame is left out: ProcessMotion shows it only once a sequence that does not loop has passed its last
+ * frame, and in each of those it is the last frame. A looping one whose finish action is not 0 (all of these) goes
+ * back to its first frame until the deadline, so 79's finish frame 4 never shows.
+ * State 74 has no case in SetState (WeaponActionBase gives it action 104, but no skill class returns it).
+ */
+const SKILL_CLASS_SEQUENCES = {
+	60: [80, 0, 0], // the earth cast: the attack's frame 0
+	61: [96, 0, 0], // the spell cast
+	62: [80, 1, 7],
+	63: [80, 1, 7],
+	64: [96, 1, 4],
+	65: [96, 1, 4],
+	66: [96, 0, 0], // the howl cast
+	67: [96, 1, 5],
+	68: [96, 1, 5],
+	69: [80, 0, 8],
+	70: [88, 0, 7],
+	71: [80, 4, 8],
+	72: [80, 0, 4],
+	73: [88, 3, 7],
+	75: [104, 2, 5, true],
+	76: [88, 0, 7],
+	77: [88, 3, 7],
+	78: [80, 1, 4, true],
+	79: [80, 1, 8, true], // SetFrameSequence(action, 1, 8, action, 4, 1, 500, 1): the finish frame 4 is not reached
+	80: [96, 0, 5, true],
+	81: [96, 5, 5] // ST_NATURE_PROTECTION: the tree, 9999999 ms
+};
+
+/** the sprite actions (SPRITE_ACTION_*) as Entity.ACTION names; 104 has no name, its index is used */
+const SPRITE_ACTION_NAMES = { 80: 'ATTACK2', 88: 'ATTACK3', 96: 'SKILL' };
+
+/** a frame sequence's deadline (ms), after which the actor stands (isMotionFinished) */
+export const FRAME_SEQUENCE_MS = 500;
+
+/**
+ * The pose of a skill class's state (60-81), with the sequence's deadline
+ *
+ * @param {number} state
+ * @return {{action: string|number, frames: number[], interval: number, loop: boolean, duration: number}|undefined}
+ *   action: Entity.ACTION's name, or the action's index for SPRITE_ACTION 104
+ */
+export function skillClassPose(state) {
+	const entry = SKILL_CLASS_SEQUENCES[state];
+	if (!entry) {
+		return undefined;
+	}
+	const [spriteAction, first, last, loop = false] = entry;
+	return {
+		...sequence(SPRITE_ACTION_NAMES[spriteAction] || spriteAction / 8, 6, range(first, last), loop),
+		duration: state === 81 ? Infinity : FRAME_SEQUENCE_MS
+	};
 }
 
 export default statePose;

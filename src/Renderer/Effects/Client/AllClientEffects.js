@@ -15,6 +15,7 @@ import './ActorQuadEffects.js';
 import './RingEffects.js';
 import './SpriteEffects.js';
 import './ShowEffect.js';
+import './ResourceSwitcher.js';
 import './StrStrikeEffects.js';
 import './StrFieldEffects.js';
 import './StrAttackEffects.js';

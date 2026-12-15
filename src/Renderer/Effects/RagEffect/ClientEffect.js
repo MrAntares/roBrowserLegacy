@@ -645,11 +645,26 @@ export class CEZ2STRParticle extends CParticle {
 	}
 
 	Process(x, y, z) {
+		if (this.m_delay > 0) {
+			// the client's delay runs from the spawn, its files already in: roBrowser's load meanwhile, so a loop
+			// that waits out its start (Ice Pillar's, Glacier Monolith's) does not start late when they are slow
+			this.Prepare();
+			this.m_delay -= 16;
+			return true;
+		}
+		if (!this.Prepare()) {
+			return true;
+		}
+		return this.playFrame(x, y, z);
+	}
+
+	/** whether the .str and its textures are in, asking for what is not (roBrowser's loads, the client's are at once) */
+	Prepare() {
 		if (this._resolving) {
 			// whether the GRF has the min_ copy is not known yet: held at its start, as for a .str still loading
 			const path = this.ResolvePath(this._resolving);
 			if (path === null) {
-				return true;
+				return false;
 			}
 			this._resolving = null;
 			this.Open(path);
@@ -658,7 +673,7 @@ export class CEZ2STRParticle extends CParticle {
 			// still downloading: the client would have had it from the start
 			this.m_res = rt.ResourceMgrInstance().Load(this._pending);
 			if (!this.m_res) {
-				return true;
+				return false;
 			}
 			this._pending = null;
 			this.Restart();
@@ -671,11 +686,11 @@ export class CEZ2STRParticle extends CParticle {
 				this._texturesSince = now;
 			}
 			if (!this.texturesLoaded() && now - this._texturesSince < TEXTURE_WAIT_MS) {
-				return true;
+				return false;
 			}
 			this._texturesReady = true;
 		}
-		return this.playFrame(x, y, z);
+		return true;
 	}
 
 	/** CEZ2STRParticle::Load: the min_ .str with the "minimum effects" option (229) */

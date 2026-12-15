@@ -122,6 +122,11 @@ for (const [area, names] of Object.entries(AREAS)) {
 	}
 }
 
+// CSkillActionMgr::GetSkillScopeType, the Druid skill classes' own (SkillActionKarnos.cpp, SkillActionAlitea.cpp),
+// by id: SkillConst has no names for them
+CAST_AREA[6561] = 7; // KR_ICE_PILLAR
+CAST_AREA[6592] = 9; // AT_GLACIER_MONOLITH
+
 /**
  * Cells across the square for a skill; 0 means no circle.
  *
