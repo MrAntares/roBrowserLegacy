@@ -621,7 +621,7 @@ function onConnectionAccepted(pkt) {
 	};
 
 	if (PACKETVER.value >= 20200520) {
-		BasicInfo.selectUIVersionWithJob(DB.getJobClass(Session.Entity.job));
+		BasicInfo.selectUIVersionWithJob(DB.getJobClass(Session.Entity._job));
 		BasicInfo.prepare();
 	}
 
@@ -629,7 +629,8 @@ function onConnectionAccepted(pkt) {
 	BasicInfo.update('jlvl', Session.Entity.joblevel);
 	BasicInfo.update('zeny', Session.Entity.money);
 	BasicInfo.update('name', Session.Entity.display.name);
-	BasicInfo.update('job', Session.Entity.job);
+	// the character's own job, as CSession::GetDisplayJob reads m_job: `job` is the look (a Madogear armour's 4279 has no name)
+	BasicInfo.update('job', Session.Entity._job);
 
 	// Fix http://forum.robrowser.com/?topic=32177.0
 	onMapChange({

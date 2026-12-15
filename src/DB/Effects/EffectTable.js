@@ -24779,7 +24779,8 @@ const EffectTable = {
  * written above play for every other id.
  *
  * The bard and dancer songs (277..294, EF_BOTTOM_DISSONANCE..EF_BOTTOM_SERVICEFORYOU) stay roBrowser's: the
- * song units' '<id>_ground' rows draw them with SongEffect (Songs.js), the id itself plays its sound.
+ * song units' '<id>_ground' rows draw them with SongEffect (Songs.js), the id itself plays its sound. The
+ * current client draws no song unit; roBrowser draws them unless config songEffects is 'new' (SongEffectMode.js).
  *
  * Testing only: the config ragEffects: 'all' (or 'override') plays every converted id the same way, proven
  * or not.

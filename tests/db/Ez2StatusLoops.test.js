@@ -139,6 +139,9 @@ describe('ground units that loop an EZ2 effect', () => {
 			Renderer: { tick: 0 },
 			// SkillObjects.js: units 300 and 301 have no client case or class (SkillObjects.test.js covers those)
 			drawsSkillObject: () => false,
+			drawsSkillUnit: () => true,
+			noteSkillUnit: () => {},
+			forgetSongGlows: () => {},
 			onSkillStandEntry: () => false,
 			onSkillObjectRemove: () => {},
 			actorFor: () => null,

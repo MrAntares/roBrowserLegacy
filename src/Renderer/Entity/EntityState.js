@@ -21,7 +21,7 @@
 import Sound from 'Audio/SoundManager.js';
 import StatusConst from 'DB/Status/StatusState.js';
 import MountTable from 'DB/Jobs/MountTable.js';
-import AllMountTable from 'DB/Jobs/AllMountTable.js';
+import { getAllRidingJob } from 'DB/Jobs/AllMountTable.js';
 import Session from 'Engine/SessionStorage.js';
 import Emotions from 'DB/Emotions.js';
 import JobId from 'DB/Jobs/JobConst.js';
@@ -534,9 +534,7 @@ function updateAllRidingState(value) {
 		StatusConst.EffectState.SUMMER;
 
 	if (value && !(this._effectState & EFFECT)) {
-		if (this._job in AllMountTable) {
-			costume = AllMountTable[this._job];
-		}
+		costume = getAllRidingJob(this._job, this._job_transform) || costume;
 	}
 
 	// ------------------------

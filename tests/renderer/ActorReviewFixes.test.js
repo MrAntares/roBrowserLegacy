@@ -2,8 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('Core/Client.js', () => ({ default: { loadFile: () => null } }));
 
-const { madogearArmorPath, madogearShadowSize } = await import('Renderer/Entity/EntityView.js');
+const { madogearArmorPath, madogearShadowSize, isBodyToDraw, shapeShiftPalPath } = await import(
+	'Renderer/Entity/EntityView.js'
+);
 const { graphemes } = await import('Renderer/Entity/EntityDisplay.js');
+const { clientBodyPalette } = await import('DB/Jobs/ClientBodyPalette.js');
 const { robePlacement } = await import('Renderer/Entity/EntityRender.js');
 
 const BODY = 'data/sprite/\xc0\xce\xb0\xa3\xc1\xb7/\xb8\xf6\xc5\xeb/\xb3\xb2/';
@@ -58,5 +61,42 @@ describe('a helm robe (TB_Layer_Priority.IsHelmRobe)', () => {
 
 	it('is not drawn on a dead actor', () => {
 		expect(robePlacement({ robe: 9, _robeIsHelm: true, action: 8, ACTION }, 0)).toBe('none');
+	});
+});
+
+describe('the body loaded for a form on a cash mount (CPc::LoadEquip)', () => {
+	const WEREWOLF = 4356;
+	const DRUID_RIDING = 4358;
+	it("keeps the mount's body while the effective job is the form", () => {
+		expect(isBodyToDraw(DRUID_RIDING, WEREWOLF, DRUID_RIDING)).toBe(true);
+	});
+
+	it('drops a body that is neither the effective job nor the mount', () => {
+		expect(isBodyToDraw(DRUID_RIDING, WEREWOLF, 0)).toBe(false);
+		expect(isBodyToDraw(4351, WEREWOLF, DRUID_RIDING)).toBe(false);
+		expect(isBodyToDraw(WEREWOLF, WEREWOLF, 0)).toBe(true);
+	});
+});
+
+// CPc::SetBodyPaletteName and ShapeShiftName: palette/몸/<form>_<n>.pal, mounted or not
+describe("a Druid form's palette", () => {
+	const DIR = 'data/palette/\xb8\xf6/';
+	const [KARNOS, ALITEA, WEREWOLF, WERERAPTOR, DRUID] = [4353, 4355, 4356, 4357, 4351];
+	it("names the form's palette for the rider's job, without the sex", () => {
+		expect(shapeShiftPalPath(WEREWOLF, DRUID, 2)).toBe(DIR + 'WEREWOLF_2.pal');
+		expect(shapeShiftPalPath(WEREWOLF, KARNOS, 2)).toBe(DIR + 'WEREWOLF2_2.pal');
+		expect(shapeShiftPalPath(WERERAPTOR, ALITEA, 5)).toBe(DIR + 'WERERAPTOR3_5.pal');
+	});
+
+	it('keeps the form\'s own colours for palette 0, and is not used outside a form', () => {
+		expect(shapeShiftPalPath(WEREWOLF, DRUID, 0)).toBeNull();
+		expect(shapeShiftPalPath(null, DRUID, 2)).toBeUndefined();
+	});
+
+	it("reads the value as the rider's job does first: 0 and 1 are the form's own colours", () => {
+		for (const sent of [0, 1]) {
+			expect(shapeShiftPalPath(WEREWOLF, DRUID, clientBodyPalette(DRUID, sent, null))).toBeNull();
+		}
+		expect(shapeShiftPalPath(WEREWOLF, DRUID, clientBodyPalette(DRUID, 2, null))).toBe(DIR + 'WEREWOLF_2.pal');
 	});
 });

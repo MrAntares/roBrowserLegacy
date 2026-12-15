@@ -300,18 +300,18 @@ class Aura {
 			effectManager.add(new ClientEffectRenderer(Params), Params);
 		}
 		this.effects = wanted;
-		// Entity.clean() removes the aura without a manager at hand
 		this.effectManager = effectManager;
 	}
 
 	/**
 	 * Hide aura
 	 *
-	 * @param {object} [effectManager] defaults to the manager that loaded it
+	 * @param {object} [effectManager] - the one the aura was loaded with when not given (Entity.clean)
 	 */
-	remove(effectManager = this.effectManager) {
-		if (this.effects && effectManager) {
-			effectManager.remove(ClientEffectRenderer, this.entity.GID, this.effects);
+	remove(effectManager) {
+		const manager = effectManager || this.effectManager;
+		if (this.effects && manager) {
+			manager.remove(ClientEffectRenderer, this.entity.GID, this.effects);
 		}
 		this.free();
 	}

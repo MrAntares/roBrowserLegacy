@@ -33,7 +33,7 @@ import ShadowFactor from 'DB/Monsters/ShadowFactor.js';
 import RobeLayer from 'DB/Items/RobeLayer.js';
 import { spriteScale } from 'DB/Jobs/JobClassification.js';
 import MountTable from 'DB/Jobs/MountTable.js';
-import AllMountTable from 'DB/Jobs/AllMountTable.js';
+import AllMountTable, { getAllRidingJob } from 'DB/Jobs/AllMountTable.js';
 import EntityAction from './EntityAction.js';
 import PACKETVER from 'Network/PacketVerManager.js';
 import JobConst from 'DB/Jobs/JobConst.js';
@@ -258,6 +258,20 @@ export function madogearArmorPath(path) {
 	return path.slice(0, cut) + name;
 }
 
+/**
+ * Whether a loaded body is still the one to draw: the effective job's, or the mount's. A Werewolf or
+ * Wereraptor on a cash mount draws the Druid's riding body (CPc::LoadEquip swaps in GetRidingJob of the
+ * form) while its effective job stays the form.
+ *
+ * @param {number} job the job the body was loaded for
+ * @param {number} effectiveJob getEffectiveJob now
+ * @param {number} costume the entity's costume (a mount's look) now
+ * @returns {boolean}
+ */
+export function isBodyToDraw(job, effectiveJob, costume) {
+	return job === effectiveJob || (!!costume && job === costume);
+}
+
 function UpdateBody(job) {
 	let baseJob;
 	// Capture sequence number for stale callback detection
@@ -311,6 +325,10 @@ function UpdateBody(job) {
 
 	if (this.costume) {
 		job = this.costume;
+	} else if (isTransformation) {
+		// a form (Werewolf, Wereraptor, a monster) still on: called with the base job, as getting off a cash mount
+		// does (EntityState's all-riding setter), the body is the form's, not the job's
+		job = this._effectiveJob;
 	}
 
 	// Resize character
@@ -451,7 +469,7 @@ function UpdateBody(job) {
 			const currentJob = getEffectiveJob.call(this);
 
 			// Only update if callback is valid
-			if (!isStaleCallback && job === currentJob) {
+			if (!isStaleCallback && isBodyToDraw(job, currentJob, this.costume)) {
 				this.files.body.spr = path + '.spr';
 				this.files.body.act = actPath + '.act';
 
@@ -624,7 +642,12 @@ function UpdateBodyStyle(look) {
 				}
 			}
 
-			if (this.costume) {
+			// a form still on (Werewolf, Wereraptor, a monster) draws no style, as UpdateBody draws it (this runs after
+			// it and would put the job's own body back): the form's body, or on a cash mount the form's mount
+			if (hasTransformation.call(this)) {
+				job = this.costume || this._effectiveJob;
+				look = 0;
+			} else if (this.costume) {
 				const mountValue = this._allRidingState ? AllMountTable[look] : MountTable[look];
 				if (
 					look > JobConst.COSTUME_SECOND_JOB_START &&
@@ -641,6 +664,10 @@ function UpdateBodyStyle(look) {
 			}
 
 			path = this.isAdmin ? DB.getAdminPath(this._sex) : DB.getBodyPath(job, this._sex, look, cashMountCostume);
+			// CPlayer::LoadEquip: the Mado armour's body, as UpdateBody draws it (this runs after it and replaces it)
+			if (path && !this.isAdmin && (this._madogearType | 0) === MADOGEAR_TYPE_ARMOR) {
+				path = madogearArmorPath(path);
+			}
 
 			// The job whose sprite getBodyPath picked, so the palette can be the one made for it: a
 			// body style draws the `costume_1` body of `look`, mounted or not, and that body has
@@ -679,6 +706,27 @@ function UpdateBodyStyle(look) {
 }
 
 /**
+ * The palette of a Werewolf or Wereraptor form (CPc::SetBodyPaletteName, ShapeShiftName): palette/몸/<form>_<n>.pal,
+ * without the sex, the form's name numbered for a Karnos (2) or an Alitea (3).
+ *
+ * @param {number} form the form's job (JobConst.WEREWOLF / WERERAPTOR), if any
+ * @param {number} job the rider's own job
+ * @param {number} pal the body palette
+ * @returns {string|null|undefined} the path, null for the form's own colours, undefined when not in a form
+ */
+export function shapeShiftPalPath(form, job, pal) {
+	const name = form === JobConst.WEREWOLF ? 'WEREWOLF' : form === JobConst.WERERAPTOR ? 'WERERAPTOR' : null;
+	if (!name) {
+		return undefined;
+	}
+	if (!(pal > 0)) {
+		return null;
+	}
+	const n = job === JobConst.KARNOS || job === JobConst.KARNOS_B ? '2' : job === JobConst.ALITEA ? '3' : '';
+	return 'data/palette/\xb8\xf6/' + name + n + '_' + pal + '.pal';
+}
+
+/**
  * Job ids of the halter-lead mounts, the values of AllMountTable.
  */
 const AllMountJobs = {};
@@ -694,7 +742,18 @@ for (const baseJob in AllMountTable) {
  */
 function UpdateBodyPalette(pal) {
 	this._bodypalette = pal;
+	// CPc::SetBodyPalette: the rider's own job decides first what the value means (GetBodyStyle)
 	pal = clientBodyPalette(this._job, pal, this._bodyStyleJob);
+
+	// CPc::SetBodyPaletteName: a Werewolf or Wereraptor, on a cash mount too, is dyed with the form's own
+	// palette, before any mount or style is looked at (a monster transformation is not a form)
+	if (!this._active_monster_transform && !this._monster_transform) {
+		const formPal = shapeShiftPalPath(this._job_transform, this._job, pal);
+		if (formPal !== undefined) {
+			this.files.body.pal = formPal;
+			return;
+		}
+	}
 
 	// Internal palette
 	if (pal <= 0) {
@@ -1013,6 +1072,11 @@ function UpdateGeneric(type, func, fallback) {
  */
 function onTransformationChange() {
 	this._transformationSeq++;
+
+	// A form taken or dropped on a cash mount changes the mount: the forms ride the Druid's
+	if (this._allRidingState && AllMountJobs[this.costume]) {
+		this.costume = getAllRidingJob(this._job, this._job_transform) || this.costume;
+	}
 
 	// Cache effective job
 	const oldEffectiveJob = this._effectiveJob;
