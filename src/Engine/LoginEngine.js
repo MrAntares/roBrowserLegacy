@@ -32,6 +32,8 @@ import Queue from 'Utils/Queue.js';
 import Background from 'UI/Background.js';
 import MD5 from 'Vendors/spark-md5.min.js';
 import Rijndael from 'Utils/Rijndael.js';
+import TOTP from 'Utils/TOTP.js';
+import InputBox from 'UI/Components/InputBox/InputBox.js';
 import WinLogin from 'UI/Components/WinLogin/WinLogin.js';
 
 /**
@@ -176,6 +178,8 @@ class LoginEngine {
 		} else {
 			Network.hookPacket(PACKET.AC.ACCEPT_LOGIN3, onConnectionAccepted);
 		}
+		Network.hookPacket(PACKET.AC.ACCEPT_LOGIN4, onConnectionAccepted);
+		Network.hookPacket(PACKET.AC.OTP_TOKEN, onOtpTokenReceived);
 
 		// Refuse login packets
 		Network.hookPacket(PACKET.AC.REFUSE_LOGIN, onConnectionRefused);
@@ -227,7 +231,11 @@ function onConnectionRequest(username, password) {
 	_loginID = username;
 
 	// Try to connect
-	Network.connect(_server.address, _server.port, success => {
+	const isTokenMode = Configs.get('loginMode') === 'token';
+	const connectHost = isTokenMode ? Configs.get('otpAddress', _server.address) : _server.address;
+	const connectPort = isTokenMode ? Configs.get('otpPort', 6951) : _server.port;
+
+	Network.connect(connectHost, connectPort, success => {
 		// Fail to connect...
 		if (!success) {
 			UIManager.showMessageBox(
@@ -296,7 +304,31 @@ function onConnectionRequest(username, password) {
 				Network.sendPacket(pkt);
 			}
 
-			if (Configs.get('loginMode') == 'han') {
+			if (Configs.get('loginMode') == 'token') {
+				const paddedPassword = new Uint8Array(32);
+				for (let i = 0; i < Math.min(password.length, 32); i++) {
+					paddedPassword[i] = password.charCodeAt(i);
+				}
+				const encryptedPassword = Rijndael.encrypt(
+					paddedPassword,
+					Configs.get('rijndaelKey'),
+					Configs.get('rijndaelChain'),
+					32,
+					'ecb'
+				);
+
+				if (!encryptedPassword) {
+					UIManager.showErrorBox('Rijndael encryption failed. Check rijndaelKey and rijndaelChain config.');
+					return;
+				}
+
+				pkt = new PACKET.CA.LOGIN_OTP();
+				pkt.game_code = Configs.get('otpGameCode', '\x00\x00\x00\x00');
+				pkt.ID = username;
+				pkt.Passwd = String.fromCharCode(...encryptedPassword);
+				pkt.flag = Configs.get('otpFlag', '\x00\x00\x00\x00\x00');
+				Network.sendPacket(pkt);
+			} else if (Configs.get('loginMode') == 'han') {
 				// password is encrypted with rijndael
 				const paddedPassword = new Uint8Array(24);
 				for (let i = 0; i < password.length; i++) {
@@ -338,6 +370,127 @@ function onConnectionRequest(username, password) {
 }
 
 /**
+ * Send 6-digit TOTP code to OTP server (0x0C23)
+ *
+ * @param {string} otp
+ */
+function sendOtpCode(otp) {
+	const pkt = new PACKET.CA.OTP_AUTH();
+	pkt.otp = String(otp).trim().slice(0, 6);
+	pkt.padding = 0;
+	Network.sendPacket(pkt);
+}
+
+/**
+ * Prompt user for 6-digit TOTP code via InputBox
+ */
+function promptOtpCode() {
+	WinLoading.remove();
+	InputBox.append();
+	InputBox.setType('text', true);
+	InputBox.onSubmitRequest = value => {
+		InputBox.remove();
+		WinLoading.append();
+		sendOtpCode(value);
+	};
+}
+
+/**
+ * Handle ROLA OTP Token / Challenge packet (0x0AE3)
+ *
+ * @param {object} pkt - PACKET.AC.OTP_TOKEN
+ */
+function onOtpTokenReceived(pkt) {
+	if (Configs.get('loginMode') !== 'token') {
+		console.warn('[LOGIN] Ignoring unexpected 0x0AE3 OTP packet outside token login mode');
+		return;
+	}
+
+	const loginType = pkt.login_type;
+
+	if (loginType === 0) {
+		// Stage 2: disconnect from OTP server and connect to Account server with token
+		Network.expectClose();
+		Network.close();
+
+		Network.connect(_server.address, _server.port, success => {
+			if (!success) {
+				UIManager.showMessageBox(
+					DB.getMessage(1),
+					'ok',
+					() => {
+						UIManager.removeComponents();
+						WinLogin.append();
+					},
+					true
+				);
+				return;
+			}
+
+			const mac = Configs.get('macAddress', 'E0-31-1E-00-00-01');
+			const ip = Configs.get('clientIP', '192.168.0.1');
+
+			const tokenPkt = new PACKET.CA.SSO_LOGIN_REQ();
+			tokenPkt.Version = parseInt(_server.version, 10) || 0;
+			tokenPkt.clienttype = parseInt(_server.langtype, 10) || 0;
+			tokenPkt.ID = _loginID;
+			tokenPkt.useExtendedID = true;
+			tokenPkt.MacAdress = mac;
+			tokenPkt.IP = ip;
+			tokenPkt.t1 = pkt.login_token;
+			Network.sendPacket(tokenPkt);
+		});
+	} else if (loginType === 400 || loginType === 1000) {
+		const otpSeed = Configs.get('otpSeed');
+		if (otpSeed) {
+			TOTP.generate(otpSeed)
+				.then(code => sendOtpCode(code))
+				.catch(err => {
+					console.error('[LOGIN] TOTP generation failed:', err);
+					promptOtpCode();
+				});
+		} else {
+			promptOtpCode();
+		}
+	} else if (loginType === 300 || loginType === 500) {
+		UIManager.showMessageBox(
+			loginType === 300 ? 'OTP token malformed. Please try again.' : 'Wrong OTP code. Please try again.',
+			'ok',
+			() => promptOtpCode(),
+			true
+		);
+	} else if (loginType === 600 || loginType === 900) {
+		const msg =
+			loginType === 600
+				? 'Invalid username or password.'
+				: 'You need to set up OTP (2FA) for this account before logging in.';
+		Network.expectClose();
+		Network.close();
+		UIManager.showMessageBox(
+			msg,
+			'ok',
+			() => {
+				UIManager.removeComponents();
+				WinLogin.append();
+			},
+			true
+		);
+	} else {
+		Network.expectClose();
+		Network.close();
+		UIManager.showMessageBox(
+			`Unknown OTP login response (${loginType}).`,
+			'ok',
+			() => {
+				UIManager.removeComponents();
+				WinLogin.append();
+			},
+			true
+		);
+	}
+}
+
+/**
  * Go back to intro window
  */
 function onExitRequest() {
@@ -374,7 +527,7 @@ function onConnectionAccepted(pkt) {
 	Session.AuthCode = pkt.AuthCode;
 	Session.AID = pkt.AID;
 	Session.UserLevel = pkt.userLevel;
-	Session.Sex = pkt.Sex;
+	Session.Sex = pkt.Sex % 2;
 
 	if (PACKETVER.value >= 20170315) {
 		Session.WebToken = pkt.webAuthToken;

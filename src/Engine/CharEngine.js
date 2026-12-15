@@ -77,7 +77,11 @@ class CharEngine {
 		// Connect to char server
 		const forceAddress = Configs.get('forceUseAddress');
 		const server_info = Configs.getServer();
-		const ip = forceAddress ? server_info.address : Network.utils.longToIP(server.ip);
+		const ip = forceAddress
+			? server_info.address
+			: typeof server.ip === 'string'
+				? server.ip
+				: Network.utils.longToIP(server.ip);
 		Network.connect(ip, server.port, success => {
 			// Fail to connect...
 			if (!success) {
@@ -116,6 +120,7 @@ class CharEngine {
 		Network.hookPacket(PACKET.HC.NOTIFY_ZONESVR, onReceiveMapInfo);
 		Network.hookPacket(PACKET.HC.NOTIFY_ZONESVR2, onReceiveMapInfo);
 		Network.hookPacket(PACKET.HC.ACCEPT_ENTER_NEO_UNION_HEADER, onConnectionAccepted);
+		Network.hookPacket(PACKET.HC.ACCEPT_ENTER_NEO_UNION_HEADER2, onConnectionAccepted);
 		Network.hookPacket(PACKET.HC.ACCEPT_ENTER_NEO_UNION_LIST, onCharacterListChunk);
 		Network.hookPacket(PACKET.HC.ACCEPT_ENTER_NEO_UNION_LIST2, onCharacterListChunk);
 		Network.hookPacket(PACKET.HC.NOTIFY_ACCESSIBLE_MAPNAME, onMapUnavailable);

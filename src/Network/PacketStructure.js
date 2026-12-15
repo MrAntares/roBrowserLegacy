@@ -3537,11 +3537,12 @@ PACKET.CZ.ENTER2 = function PACKET_CZ_ENTER2() {
 	this.AuthCode = 0;
 	this.clientTime = 0;
 	this.unknown = 0;
+	this.unknownFirst = false;
 	this.Sex = 0;
 };
 PACKET.CZ.ENTER2.prototype.build = function () {
 	let pkt_len = 2 + 4 + 4 + 4 + 4 + 1;
-	if (PACKETVER.value >= 20210630) {
+	if (PACKETVER.value >= 20210630 || this.unknownFirst) {
 		pkt_len += 4;
 	}
 	const pkt_buf = new BinaryWriter(pkt_len);
@@ -3550,9 +3551,14 @@ PACKET.CZ.ENTER2.prototype.build = function () {
 	pkt_buf.writeULong(this.AID);
 	pkt_buf.writeULong(this.GID);
 	pkt_buf.writeULong(this.AuthCode);
-	pkt_buf.writeULong(this.clientTime);
-	if (PACKETVER.value >= 20210630) {
+	if (this.unknownFirst) {
 		pkt_buf.writeULong(this.unknown);
+		pkt_buf.writeULong(this.clientTime);
+	} else {
+		pkt_buf.writeULong(this.clientTime);
+		if (PACKETVER.value >= 20210630) {
+			pkt_buf.writeULong(this.unknown);
+		}
 	}
 	pkt_buf.writeUChar(this.Sex);
 	return pkt_buf;
@@ -4286,6 +4292,7 @@ PACKET.CA.SSO_LOGIN_REQ = function PACKET_CA_SSO_LOGIN_REQ() {
 	this.clienttype = 0;
 	this.ID = '';
 	this.Passwd = '';
+	this.useExtendedID = false;
 	this.MacAdress = '';
 	this.IP = '';
 	this.t1 = '';
@@ -4298,8 +4305,12 @@ PACKET.CA.SSO_LOGIN_REQ.prototype.build = function () {
 	pkt_buf.writeShort(pkt_len);
 	pkt_buf.writeULong(this.Version);
 	pkt_buf.writeUChar(this.clienttype);
-	pkt_buf.writeString(this.ID, 24);
-	pkt_buf.writeString(this.Passwd, 27);
+	if (this.useExtendedID || (!this.Passwd && this.ID.length > 24)) {
+		pkt_buf.writeString(this.ID, 51);
+	} else {
+		pkt_buf.writeString(this.ID, 24);
+		pkt_buf.writeString(this.Passwd, 27);
+	}
 	pkt_buf.writeBinaryString(this.MacAdress, 17);
 	pkt_buf.writeBinaryString(this.IP, 15);
 	pkt_buf.writeBinaryString(this.t1);
@@ -10392,6 +10403,16 @@ PACKET.ZC.REASSEMBLY_AUTH09.size = 2;
 PACKET.ZC.REASSEMBLY_AUTH10 = function PACKET_ZC_REASSEMBLY_AUTH10(fp, end) {};
 PACKET.ZC.REASSEMBLY_AUTH10.size = 2;
 
+// 0x09cf
+PACKET.ZC.CSAUTH3 = function PACKET_ZC_CSAUTH3(fp, end) {
+	const len = end - fp.tell();
+	const payload = new Uint8Array(len);
+	for (let i = 0; i < len; i++) {
+		payload[i] = fp.readUByte();
+	}
+	this.payload = payload;
+};
+
 // 0x864
 PACKET.ZC.REASSEMBLY_AUTH11 = function PACKET_ZC_REASSEMBLY_AUTH11(fp, end) {};
 PACKET.ZC.REASSEMBLY_AUTH11.size = 2;
@@ -10598,6 +10619,21 @@ PACKET.CZ.REASSEMBLY_AUTH09.prototype.build = function () {
 	const pkt_len = 2;
 	const pkt_buf = new BinaryWriter(pkt_len);
 	pkt_buf.writeShort(this.constructor.id);
+	return pkt_buf;
+};
+
+// 0x09d0
+PACKET.CZ.CSAUTH3 = function PACKET_CZ_CSAUTH3(response) {
+	this.response = response;
+};
+PACKET.CZ.CSAUTH3.prototype.build = function () {
+	const pkt_len = 4 + this.response.length;
+	const pkt_buf = new BinaryWriter(pkt_len);
+	pkt_buf.writeShort(this.constructor.id);
+	pkt_buf.writeShort(pkt_len);
+	for (let i = 0; i < this.response.length; i++) {
+		pkt_buf.writeUByte(this.response[i]);
+	}
 	return pkt_buf;
 };
 
@@ -14012,10 +14048,16 @@ PACKET.HC.NOTIFY_ZONESVR2 = function PACKET_HC_NOTIFY_ZONESVR2(fp, end) {
 	if (PACKETVER.value >= 20170315) {
 		this.serverAddress = fp.readBinaryString(128);
 		if (this.serverAddress && this.serverAddress.includes(':')) {
-			[this.addr.ip, this.addr.port] = this.serverAddress.split(':');
-			this.addr.ip =
-				this.addr.ip.split('.').reduceRight((ip, octet, i) => ip + (parseInt(octet, 10) << (8 * i)), 0) >>> 0;
-			this.addr.port = parseInt(this.addr.port, 10);
+			const [host, portStr] = this.serverAddress.split(':');
+			const trimmedHost = host.trim();
+			if (/^\d+\.\d+\.\d+\.\d+$/.test(trimmedHost)) {
+				this.addr.ip =
+					trimmedHost.split('.').reduceRight((ip, octet, i) => ip + (parseInt(octet, 10) << (8 * i)), 0) >>>
+					0;
+			} else {
+				this.addr.ip = trimmedHost;
+			}
+			this.addr.port = parseInt(portStr, 10);
 		}
 	}
 };
@@ -14033,10 +14075,16 @@ PACKET.ZC.NPCACK_SERVERMOVE2 = function PACKET_ZC_NPCACK_SERVERMOVE2(fp, end) {
 	if (PACKETVER.value >= 20170315) {
 		this.serverAddress = fp.readBinaryString(128);
 		if (this.serverAddress && this.serverAddress.includes(':')) {
-			[this.addr.ip, this.addr.port] = this.serverAddress.split(':');
-			this.addr.ip =
-				this.addr.ip.split('.').reduceRight((ip, octet, i) => ip + (parseInt(octet, 10) << (8 * i)), 0) >>> 0;
-			this.addr.port = parseInt(this.addr.port, 10);
+			const [host, portStr] = this.serverAddress.split(':');
+			const trimmedHost = host.trim();
+			if (/^\d+\.\d+\.\d+\.\d+$/.test(trimmedHost)) {
+				this.addr.ip =
+					trimmedHost.split('.').reduceRight((ip, octet, i) => ip + (parseInt(octet, 10) << (8 * i)), 0) >>>
+					0;
+			} else {
+				this.addr.ip = trimmedHost;
+			}
+			this.addr.port = parseInt(portStr, 10);
 		}
 	}
 };
@@ -15997,6 +16045,123 @@ PACKET.CZ.SELECTCART.prototype.build = function () {
 	pkt_buf.writeUChar(this.type);
 	return pkt_buf;
 };
+
+// 0x0c26 - CA_LOGIN_OTP (ROLA Stage 1 OTP login)
+PACKET.CA.LOGIN_OTP = function PACKET_CA_LOGIN_OTP() {
+	this.game_code = '\x00\x00\x00\x00';
+	this.ID = '';
+	this.Passwd = '';
+	this.flag = '\x00\x00\x00\x00\x00';
+};
+PACKET.CA.LOGIN_OTP.prototype.build = function () {
+	const pkt_len = 2 + 4 + 51 + 32 + 5;
+	const pkt_buf = new BinaryWriter(pkt_len);
+
+	pkt_buf.writeShort(0x0c26);
+	pkt_buf.writeBinaryString(this.game_code, 4);
+	pkt_buf.writeString(this.ID, 51);
+	pkt_buf.writeBinaryString(this.Passwd, 32);
+	pkt_buf.writeBinaryString(this.flag, 5);
+	return pkt_buf;
+};
+
+// 0x0ae3 - AC_OTP_TOKEN (ROLA OTP challenge & login token)
+PACKET.AC.OTP_TOKEN = function PACKET_AC_OTP_TOKEN(fp, end) {
+	this.login_type = fp.readLong();
+	this.flag = fp.readBinaryString(20);
+	const remaining = Math.max(0, end - fp.tell());
+	this.login_token = remaining > 0 ? fp.readBinaryString(remaining) : '';
+};
+PACKET.AC.OTP_TOKEN.size = -1;
+
+// 0x0c23 - CA_OTP_AUTH (ROLA 6-digit TOTP code)
+PACKET.CA.OTP_AUTH = function PACKET_CA_OTP_AUTH() {
+	this.otp = '';
+	this.padding = 0;
+};
+PACKET.CA.OTP_AUTH.prototype.build = function () {
+	const pkt_len = 2 + 6 + 1;
+	const pkt_buf = new BinaryWriter(pkt_len);
+
+	pkt_buf.writeShort(0x0c23);
+	pkt_buf.writeBinaryString(this.otp, 6);
+	pkt_buf.writeUChar(this.padding);
+	return pkt_buf;
+};
+
+// 0x0c32 - AC_ACCEPT_LOGIN4 (ROLA account info + hostname-based server list)
+PACKET.AC.ACCEPT_LOGIN4 = function PACKET_AC_ACCEPT_LOGIN4(fp, end) {
+	this.AuthCode = fp.readLong();
+	this.AID = fp.readULong();
+	this.userLevel = fp.readULong();
+	this.lastLoginIP = fp.readULong();
+	this.lastLoginTime = fp.readBinaryString(26);
+	this.Sex = fp.readUChar();
+	this.webAuthToken = fp.readBinaryString(17);
+
+	const count = Math.floor((end - fp.tell()) / 165);
+	this.ServerList = new Array(count);
+
+	for (let i = 0; i < count; i++) {
+		const rawIp = fp.readULong();
+		const rawPort = fp.readUShort();
+		const name = fp.readString(20);
+		const usercount = fp.readUShort();
+		const state = fp.readUShort();
+		const property = fp.readUShort();
+		const ip_port = fp.readBinaryString(128);
+		const entryUnknown = fp.readBinaryString(5);
+
+		let ip = rawIp;
+		let port = rawPort;
+		if (ip_port && ip_port.includes(':')) {
+			const [host, portStr] = ip_port.split(':');
+			const trimmedHost = host.trim();
+			const parsedPort = parseInt(portStr.replace(/\D/g, ''), 10);
+			if (trimmedHost) {
+				ip = trimmedHost;
+			}
+			if (!isNaN(parsedPort)) {
+				port = parsedPort;
+			}
+		}
+
+		this.ServerList[i] = {
+			ip,
+			port,
+			name,
+			usercount,
+			state,
+			property,
+			ip_port,
+			unknown: entryUnknown
+		};
+	}
+};
+PACKET.AC.ACCEPT_LOGIN4.size = -1;
+
+// 0x0c05
+PACKET.HC.ACCEPT_ENTER_NEO_UNION_HEADER2 = function PACKET_HC_ACCEPT_ENTER_NEO_UNION_HEADER2(fp, end) {
+	this.PacketLength = fp.readUShort();
+	this.TotalSlotNum = fp.readUChar();
+	this.PremiumStartSlot = fp.readUChar();
+	this.PremiumEndSlot = fp.readUChar();
+	this.dummy1_beginbilling = fp.readChar();
+	this.code = fp.readChar();
+	this.extra = fp.readUChar();
+	fp.seek(20, SEEK_CUR);
+};
+PACKET.HC.ACCEPT_ENTER_NEO_UNION_HEADER2.size = 30;
+
+// 0x0bc9 - ZC_CONFIG_INFO_ALL (ROLA player settings on map enter)
+PACKET.ZC.CONFIG_INFO_ALL = function PACKET_ZC_CONFIG_INFO_ALL(fp, end) {
+	this.open_equip = fp.readUChar();
+	this.call_deny = fp.readUChar();
+	this.pet_autofeed = fp.readUChar();
+	this.homun_autofeed = fp.readUChar();
+	this.costume = fp.readULong();
+};
+PACKET.ZC.CONFIG_INFO_ALL.size = 10;
 
 /**
  * Export
