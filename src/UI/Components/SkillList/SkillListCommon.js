@@ -87,7 +87,8 @@ export function createSkillList({
 	let _justDragged = false;
 	/** Descriptions follow the mouse: View Skill Info, or the mini list's hover */
 	const isHoverMode = () => _preferences.skillInfo || (showDescOnMiniHover && _preferences.mini);
-	const isDescriptionPinned = () => SkillDescription.__active && SkillDescription.pinned;
+	// pinned by this list: the homunculus and mercenary lists share the window
+	const isDescriptionPinned = () => SkillDescription.__active && SkillDescription.pinned === Component;
 
 	/**
 	 * Closing the character's skill window closes its casting info too
@@ -192,7 +193,7 @@ export function createSkillList({
 				if (SkillDescription.uid === skillID) {
 					// A description the mouse opened stays open once right-clicked
 					if (isHoverMode() && !isDescriptionPinned()) {
-						SkillDescription.pinned = true;
+						SkillDescription.pinned = Component;
 						return;
 					}
 					SkillDescription.remove();
@@ -200,7 +201,7 @@ export function createSkillList({
 				}
 				SkillDescription.append();
 				SkillDescription.setSkill(skillID);
-				SkillDescription.pinned = true;
+				SkillDescription.pinned = Component;
 			}
 		});
 
