@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import SK from 'DB/Skills/SkillConst.js';
 import JobId from 'DB/Jobs/JobConst.js';
 import { CAST_MOTION, castMotion } from 'DB/Skills/CastAuraTable.js';
-import { statePose, TICK_MS } from 'DB/Skills/StatePose.js';
+import { statePose, skillClassPose, TICK_MS } from 'DB/Skills/StatePose.js';
 
 // CPc::SetState / CGameActor::SetState's pose for the states CGameMode::NotifySkillCasting sets on a caster
 // (GetSkillActionInfo's motion): the sprite action (WeaponActionBase / JobActionBase, as Entity.ACTION) and the
@@ -30,7 +30,7 @@ describe('cast pose', () => {
 
 	it("holds ATTACK2's frame 0 for the READYSHOT casts (Sharp Shooting, Arrow Shower, Arrow Vulcan)", () => {
 		for (const skill of [SK.SN_SHARPSHOOTING, SK.AC_SHOWER, SK.CG_ARROWVULCAN]) {
-			expect(castPose(skill)).toEqual({ action: 'ATTACK3', frames: [0], interval: 240, loop: false });
+			expect(castPose(skill)).toEqual({ action: 'ATTACK3', frames: [0], interval: 160, loop: false });
 		}
 	});
 
@@ -45,7 +45,7 @@ describe('cast pose', () => {
 		expect(castPose(SK.WM_LULLABY_DEEPSLEEP)).toEqual({
 			action: 'SKILL',
 			frames: [1, 2, 3, 2],
-			interval: 240,
+			interval: 160,
 			loop: true
 		});
 	});
@@ -55,15 +55,15 @@ describe('cast pose', () => {
 		expect(castPose(SK.KO_KYOUGAKU, JobId.KAGEROU, () => 1).frames).toEqual([3]);
 		expect(castPose(SK.GS_TRACKING, JobId.GUNSLINGER, () => 0).frames).toEqual([1]);
 		expect(castPose(SK.GS_TRACKING, JobId.GUNSLINGER, () => 1).frames).toEqual([2]);
-		expect(castPose(SK.GS_DUST)).toEqual({ action: 'ATTACK1', frames: [0], interval: 240, loop: false });
-		expect(castPose(SK.KO_BAKURETSU)).toEqual({ action: 'SKILL', frames: [2, 3, 4, 5], interval: 144, loop: false });
+		expect(castPose(SK.GS_DUST)).toEqual({ action: 'ATTACK1', frames: [0], interval: 160, loop: false });
+		expect(castPose(SK.KO_BAKURETSU)).toEqual({ action: 'SKILL', frames: [2, 3, 4, 5], interval: 96, loop: false });
 	});
 
 	it('jumps (ST_READYJUMP), falls (ST_RL_FALLEN_ANGEL) and holds the Doram cast (ST_SU_BEGIN_SKILL)', () => {
 		expect(castPose(SK.TK_HIGHJUMP).frames).toEqual([0, 0, 0, 1, 1]);
 		expect(castPose(SK.TK_HIGHJUMP).action).toBe('ATTACK1');
-		expect(castPose(SK.RL_FALLEN_ANGEL)).toEqual({ action: 'IDLE', frames: [0, 0, 0, 1, 1], interval: 480, loop: false });
-		expect(castPose(SK.SU_PICKYPECK)).toEqual({ action: 'ATTACK1', frames: [0], interval: 240, loop: false });
+		expect(castPose(SK.RL_FALLEN_ANGEL)).toEqual({ action: 'IDLE', frames: [0, 0, 0, 1, 1], interval: 320, loop: false });
+		expect(castPose(SK.SU_PICKYPECK)).toEqual({ action: 'ATTACK1', frames: [0], interval: 160, loop: false });
 	});
 
 	it("takes ST_SKILL's action by job (CPc::JobActionBase) and its frame sequence", () => {
@@ -72,6 +72,36 @@ describe('cast pose', () => {
 		expect(statePose(7, JobId.DO_SUMMONER)).toEqual({ action: 'ATTACK2' });
 		expect(statePose(7, JobId.MONK).frames).toEqual([0]);
 		expect(statePose(7, JobId.NINJA).frames).toEqual([2, 3, 4, 5]);
-		expect(statePose(7, JobId.GUNSLINGER)).toEqual({ action: 'SKILL', frames: [0, 1, 2, 3], interval: 96, loop: false });
+		expect(statePose(7, JobId.GUNSLINGER)).toEqual({ action: 'SKILL', frames: [0, 1, 2, 3], interval: 64, loop: false });
+	});
+});
+
+// CGameActor::SetState 60-81: the Druid / Karnos / Alitea skill classes' motions, a SetFrameSequence at
+// sequenceInterval 6 over 500 ms with no SetAction (so no SKILL action, whose frame 5 is the tree)
+describe('skill class pose', () => {
+	it("plays Ice Totem's ATTACK frames 1-7 for 500 ms (state 62)", () => {
+		expect(skillClassPose(62)).toEqual({
+			action: 'ATTACK2',
+			frames: [1, 2, 3, 4, 5, 6, 7],
+			interval: 6 * TICK_MS,
+			loop: false,
+			duration: 500
+		});
+	});
+
+	it('uses ATTACK2 (88) for the Werewolf states and loops the Wereraptor ones', () => {
+		expect(skillClassPose(70).action).toBe('ATTACK3');
+		expect(skillClassPose(73).frames).toEqual([3, 4, 5, 6, 7]);
+		expect(skillClassPose(78)).toMatchObject({ action: 'ATTACK2', frames: [1, 2, 3, 4], loop: true });
+		expect(skillClassPose(75)).toMatchObject({ action: 13, frames: [2, 3, 4, 5], loop: true });
+	});
+
+	it('holds the tree, SKILL frame 5, for Nature Protection (state 81) until it is lifted', () => {
+		expect(skillClassPose(81)).toMatchObject({ action: 'SKILL', frames: [5], duration: Infinity });
+	});
+
+	it('has no pose for other states', () => {
+		expect(skillClassPose(7)).toBeUndefined();
+		expect(skillClassPose(74)).toBeUndefined();
 	});
 });

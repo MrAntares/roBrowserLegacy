@@ -608,6 +608,14 @@ function UpdateBodyStyle(look) {
 	setTimeout(
 		function () {
 			this._body = look;
+
+			// A form or monster transformation draws its own body: the style is for the base job,
+			// and UpdateBody applies it again once the transformation ends. Loading it here would
+			// put the base body back over the form (UpdateBody ends by setting the style).
+			if (hasTransformation.call(this)) {
+				return;
+			}
+
 			let job = this._job;
 			let cashMountCostume = false;
 			if (PACKETVER.value <= 20231220) {
@@ -647,6 +655,11 @@ function UpdateBodyStyle(look) {
 			Client.loadFile(
 				path + '.spr',
 				function () {
+					// a transformation that began while the style loaded keeps its own body
+					if (hasTransformation.call(this)) {
+						return;
+					}
+
 					this.files.body.spr = path + '.spr';
 					this.files.body.act = path + '.act';
 

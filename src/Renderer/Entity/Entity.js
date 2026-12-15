@@ -503,6 +503,7 @@ class Entity {
 		this.preengageY = -1;
 		this.isMotionFreezed = false;
 		this.isNeverAnimation = false;
+		this.natureProtection = false;
 
 		// Remove
 		this.remove_tick = 0;

@@ -198,6 +198,10 @@ import DB from 'DB/DBManager.js';
 import StatusConst from 'DB/Status/StatusState.js';
 import Damage from 'Renderer/Effects/Damage.js';
 import Renderer from 'Renderer/Renderer.js';
+import { skillClassPose } from 'DB/Skills/StatePose.js';
+
+/** ActorEnums.h: ST_NATURE_PROTECTION, the tree */
+const ST_NATURE_PROTECTION = 81;
 
 /** the option bits of a mount (EntityState's RIDING): peco, dragons, warg, Madogear */
 const RIDING_STATES =
@@ -228,11 +232,10 @@ const SPRITE_SETTERS = Object.fromEntries(
 		'SetInstantValue',
 		// the level auras are roBrowser's (EntityAura.js)
 		'UpdateMaxLevelAura',
-		// the Druid / Alitea forms are roBrowser's (SkillActions.js applyAnimalForm)
+		// the Druid / Alitea forms are roBrowser's (SkillActions.js applyAnimalForm); Nature Protection's tree is
+		// the stand-in's own (ApplyNatureProtection)
 		'SetShapeShift',
-		'GetShapeShiftJob',
-		'ApplySavedShapeShift',
-		'ApplyNatureProtection'
+		'GetShapeShiftJob'
 	].map(name => [name, () => {}])
 );
 
@@ -373,6 +376,41 @@ const ACTOR_PROTOTYPE = Object.assign(
 			if (entity._job >= 0 && entity.files && entity.files.body) {
 				entity.job = entity.costume || entity._job;
 				entity.bodypalette = entity._bodypalette;
+			}
+		},
+
+		/**
+		 * CGameActor::ApplyNatureProtection (EFST_NATURE_PROTECTION): the actor held in ST_NATURE_PROTECTION, the
+		 * tree (the skill action's frame 5, StatePose's state 81), its motion locked (CPc::SetState leaves the state
+		 * only to die: Entity's natureProtection lock)
+		 */
+		ApplyNatureProtection() {
+			const entity = this.entity;
+			if (!entity || entity.natureProtection || !entity.ACTION) {
+				return;
+			}
+			const pose = skillClassPose(ST_NATURE_PROTECTION);
+			entity.natureProtection = false;
+			entity.setAction({
+				action: entity.ACTION[pose.action],
+				frame: pose.frames[0],
+				repeat: false,
+				play: true,
+				next: false,
+				sequence: { frames: pose.frames, interval: pose.interval, loop: false }
+			});
+			entity.natureProtection = true;
+		},
+
+		/** CGameActor::ApplySavedShapeShift (its end): unlocked, standing again unless dead */
+		ApplySavedShapeShift() {
+			const entity = this.entity;
+			if (!entity || !entity.natureProtection) {
+				return;
+			}
+			entity.natureProtection = false;
+			if (entity.ACTION && entity.action !== entity.ACTION.DIE) {
+				entity.setAction({ action: entity.ACTION.IDLE, frame: 0, repeat: true, play: true, next: false });
 			}
 		},
 
