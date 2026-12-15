@@ -1,0 +1,133 @@
+/**
+ * UI/GUI/TextWrap.js
+ *
+ * Text measured and wrapped as the client's windows do it: "Gulim" text at
+ * height 12, which an English client draws in Arial, each character's GDI
+ * advance a whole pixel.
+ */
+
+export const CLIENT_FONT = "12px Arial, 'Liberation Sans', Arimo, sans-serif";
+
+const COLOR_CODE = /^\^[0-9A-Fa-f]{6}/;
+const COLOR_CODES = /\^[0-9A-Fa-f]{6}/g;
+
+let _context = null;
+const _widths = new Map();
+
+/**
+ * One character's advance in whole pixels
+ *
+ * @param {string} char
+ * @return {number}
+ */
+function charWidth(char) {
+	let width = _widths.get(char);
+	if (width === undefined) {
+		if (!_context) {
+			_context = document.createElement('canvas').getContext('2d');
+		}
+		_context.font = CLIENT_FONT;
+		width = Math.round(_context.measureText(char).width);
+		_widths.set(char, width);
+	}
+	return width;
+}
+
+/**
+ * UIWindow::TextWidth: the sum of the characters' advances, markup included
+ *
+ * @param {string} text
+ * @return {number}
+ */
+export function textWidth(text) {
+	let width = 0;
+	for (const char of String(text)) {
+		width += charWidth(char);
+	}
+	return width;
+}
+
+/**
+ * UIWindow::ColoredTextWidth: the width without the ^RRGGBB codes
+ *
+ * @param {string} text
+ * @return {number}
+ */
+export function coloredTextWidth(text) {
+	return textWidth(String(text).replace(COLOR_CODES, ''));
+}
+
+/**
+ * UIWindow::WrapPixelText: break text into lines no wider than `width`,
+ * character by character (not at spaces), a [bracketed] run moved whole to
+ * the next line when it fits there, a colour code taking no room. A colour
+ * set on one line does not carry over to the next. English words are cut in
+ * two as well ("will be r" / "emoved"), as in the client.
+ *
+ * @param {string} text
+ * @param {number} width
+ * @param {object} [options]
+ * @param {function(string): number} [options.measure] - width of a run of text
+ * @return {string[]}
+ */
+export function wrapPixelText(text, width, { measure = textWidth } = {}) {
+	const lines = [];
+	text = String(text ?? '');
+	if (!text || measure(text) <= 0) {
+		return lines;
+	}
+
+	const chars = Array.from(text);
+	let offset = 0;
+	for (let row = 0; offset < chars.length && row <= 1000; ++row) {
+		let extent = 0;
+		let count = 0;
+		let newline = false;
+
+		for (let i = offset; i < chars.length; ++i) {
+			newline = false;
+			const previous = count;
+			const char = chars[i];
+			extent += measure(char);
+			count += 1;
+
+			if (char === '\r' || char === '\n') {
+				newline = true;
+				if (chars[i + 1] === '\n') {
+					count += 1;
+				}
+				break;
+			}
+
+			if (char === '^' && COLOR_CODE.test(chars.slice(i, i + 7).join(''))) {
+				extent -= measure('^000000');
+			}
+
+			if (char === '[') {
+				const close = chars.indexOf(']', i);
+				if (close !== -1) {
+					const bracketWidth = measure(chars.slice(i, close + 1).join(''));
+					if (extent + bracketWidth - measure(char) > width && bracketWidth <= width) {
+						count = previous;
+						break;
+					}
+				}
+			}
+
+			if (extent > width) {
+				count = previous;
+				break;
+			}
+		}
+
+		if (count <= 0) {
+			// a character wider than the line: the client gives up on it too
+			break;
+		}
+
+		const line = chars.slice(offset, offset + (newline ? count - 1 : count)).join('');
+		lines.push(newline && line === '' ? ' ' : line);
+		offset += count;
+	}
+	return lines;
+}

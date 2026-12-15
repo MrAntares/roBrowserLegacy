@@ -105,6 +105,8 @@ import PetEngine from './MapEngine/Pet.js';
 import HomunEngine from './MapEngine/Homun.js';
 import MercenaryEngine from './MapEngine/Mercenary.js';
 import ElementalEngine from './MapEngine/Elemental.js';
+import MemorialDungeonEngine from './MapEngine/MemorialDungeon.js';
+import MemorialDungeon from 'UI/Components/MemorialDungeon/MemorialDungeon.js';
 import StoreEngine from './MapEngine/Store.js';
 import SearchStoreEngine from './MapEngine/SearchStore.js';
 import TradeEngine from './MapEngine/Trade.js';
@@ -322,6 +324,7 @@ class MapEngine {
 			HomunEngine();
 			MercenaryEngine();
 			ElementalEngine();
+			MemorialDungeonEngine();
 			StoreEngine();
 			SearchStoreEngine.init();
 			TradeEngine();
@@ -797,6 +800,9 @@ function onMapChange(pkt) {
 		WinStats.append();
 
 		Quest.append();
+
+		// CGameMode::OnInit: the memorial dungeon window comes back if it was open
+		MemorialDungeon.onMapLoaded();
 
 		if (Configs.get('enableCashShop')) {
 			CashShopIcon.append();

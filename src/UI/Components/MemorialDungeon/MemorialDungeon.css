@@ -1,0 +1,105 @@
+/*
+ * UIMemorialDunWnd: 200x150 (UIWindowMgr::MakeWindow), white below the
+ * title bar and a 0x8E8E8E rim with cut corners, drawn over the title bar
+ * (its Paint).
+ */
+:host {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+#MemorialDungeon {
+	position: relative;
+	width: 200px;
+	height: 150px;
+	/* "Gulim" text, which an English client draws in Arial */
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	color: black;
+}
+
+#MemorialDungeon .titlebar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 200px;
+	height: 17px;
+}
+/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+#MemorialDungeon .titlebar .piece {
+	position: absolute;
+	top: 0;
+	width: 12px;
+	height: 17px;
+	background-repeat: repeat-x;
+}
+#MemorialDungeon .titlebar .left {
+	left: 0;
+}
+#MemorialDungeon .titlebar .mid {
+	left: 12px;
+	width: 176px;
+}
+#MemorialDungeon .titlebar .right {
+	left: 188px;
+}
+/* AddBaseButton at (3, 3), AddCloseButton at (width - 14, 3) */
+#MemorialDungeon .titlebar .base {
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 11px;
+	height: 11px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+#MemorialDungeon .titlebar .close {
+	left: 186px;
+}
+/* The title at (18, 3) in black over a white copy at (19, 4): its capitals
+   from y 6 to 14, as Ragexe draws them */
+#MemorialDungeon .titlebar .title {
+	position: absolute;
+	left: 18px;
+	top: 0;
+	width: 168px;
+	height: 17px;
+	line-height: 23px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-shadow: 1px 1px white;
+	pointer-events: none;
+}
+
+#MemorialDungeon .body {
+	position: absolute;
+	left: 0;
+	top: 17px;
+	width: 200px;
+	height: 133px;
+	background-color: white;
+	border-radius: 0 0 2px 2px;
+}
+
+#MemorialDungeon .frame {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 200px;
+	height: 150px;
+	box-sizing: border-box;
+	border: 1px solid #8e8e8e;
+	border-radius: 2px;
+	pointer-events: none;
+}
+
+/* DrawTextAt / DrawColoredText (x, y): the GDI cell's top at y, its
+   capitals from y + 3, as Ragexe draws them */
+#MemorialDungeon .line {
+	position: absolute;
+	height: 16px;
+	line-height: 16px;
+	white-space: pre;
+}

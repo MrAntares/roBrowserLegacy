@@ -372,6 +372,12 @@ ShortCuts.ClanChat = {
 	component: 'Clan',
 	cmd: 'TOGGLE'
 };
+ShortCuts.MemorialDungeon = {
+	init: { key: KEYS.B, alt: true, ctrl: false, shift: false },
+	cust: false,
+	component: 'MemorialDungeon',
+	cmd: 'TOGGLE'
+};
 ShortCuts.Achievement = {
 	init: { key: KEYS.K, alt: true, ctrl: false, shift: false },
 	cust: false,

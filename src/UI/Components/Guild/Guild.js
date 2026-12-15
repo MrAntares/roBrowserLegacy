@@ -33,6 +33,7 @@ import cssText from './Guild.css?raw';
 import WinStats from 'UI/Components/WinStats/WinStats.js';
 import Configs from 'Core/Configs.js';
 import UIPreferences from 'Preferences/UI.js';
+import { formatClientTime } from 'UI/GUI/Format.js';
 
 /**
  * Access mask not received yet, which is the client's own sentinel for it
@@ -387,14 +388,7 @@ function _asValue(cell, text, clips) {
  * @return {string} the date, localtime, like the client shows it
  */
 function _formatLastLogin(timestamp) {
-	const date = new Date(timestamp * 1000);
-	const pad = value => `${value}`.padStart(2, '0');
-
-	return DB.getMessage(3011, '%Y.%m.%d')
-		.replace('%Y', date.getFullYear())
-		.replace('%y', pad(date.getFullYear() % 100))
-		.replace('%m', pad(date.getMonth() + 1))
-		.replace('%d', pad(date.getDate()));
+	return formatClientTime(DB.getMessage(3011, '%Y.%m.%d'), timestamp);
 }
 
 /**
