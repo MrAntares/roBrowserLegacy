@@ -1533,7 +1533,7 @@ function onEntityViewChange(pkt) {
 					//Interchange UI depending on Job
 					if (PACKETVER.value >= 20200520) {
 						BasicInfo.remove();
-						BasicInfo.selectUIVersionWithJob(DB.getJobClass(pkt.value));
+						BasicInfo.selectUIVersionWithJob(DB.getJobClass(entity._job));
 						BasicInfo.prepare();
 						BasicInfo.update('blvl', Session.Entity.clevel);
 						BasicInfo.update('jlvl', Session.Entity.joblevel);
@@ -1542,8 +1542,9 @@ function onEntityViewChange(pkt) {
 						BasicInfo.update('bexp', BasicInfo.base_exp, BasicInfo.base_exp_next);
 						BasicInfo.append();
 					}
-					// Update UI for all client versions
-					BasicInfo.update('job', pkt.value);
+					// Update UI for all client versions: the character's own job, not a mount's look (the job setter maps
+					// MountTable / AllMountTable looks back to it), as CSession::GetDisplayJob reads m_job
+					BasicInfo.update('job', entity._job);
 				}
 				entity.aura.load(EffectManager);
 			}

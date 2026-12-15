@@ -211,6 +211,14 @@ JobNameTable[JobId.ELEMENTAL_MASTER_RIDING] = 'elemetal_master_riding'; // sic, 
 JobNameTable[JobId.INQUISITOR_RIDING] = 'inquisitor_riding';
 JobNameTable[JobId.TROUBADOUR_RIDING] = 'troubadour_riding';
 JobNameTable[JobId.TROUVERE_RIDING] = 'trouvere_riding';
+// the expanded 4th jobs' cash mounts (CSession's jobSpriteNames[359..365])
+JobNameTable[JobId.SKY_EMPEROR_RIDING] = 'sky_emperor_riding';
+JobNameTable[JobId.SOUL_ASCETIC_RIDING] = 'soul_ascetic_riding';
+JobNameTable[JobId.SHINKIRO_RIDING] = 'shinkiro_riding';
+JobNameTable[JobId.SHIRANUI_RIDING] = 'shiranui_riding';
+JobNameTable[JobId.NIGHT_WATCH_RIDING] = 'night_watch_riding';
+JobNameTable[JobId.HYPER_NOVICE_RIDING] = 'hyper_novice_riding';
+JobNameTable[JobId.SPIRIT_HANDLER_RIDING1] = 'spirit_handler_riding';
 
 JobNameTable[JobId.DRUID] = 'druid';
 JobNameTable[JobId.ALITEA] = 'alitea';
@@ -328,5 +336,9 @@ duplicateEntry(JobId.FROG_LINKER, JobId.FROG_LINKER_B);
 duplicateEntry(JobId.FROG_KAGEROU, JobId.FROG_KAGEROU_B);
 duplicateEntry(JobId.FROG_OBORO, JobId.FROG_OBORO_B);
 duplicateEntry(JobId.PECO_REBELLION, JobId.PECO_REBELLION_B);
+
+// jobSpriteNames[402] / [404]: the baby Druid and Karnos draw the Druid's and the Karnos' body
+duplicateEntry(JobId.DRUID, JobId.DRUID_B);
+duplicateEntry(JobId.KARNOS, JobId.KARNOS_B);
 
 export default JobNameTable;
