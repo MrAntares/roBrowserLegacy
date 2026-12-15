@@ -5231,6 +5231,21 @@ function init(packetver) {
 	// Packet: 0x0C44
 	length_list[0x0c44] = -1;
 
+	// Packet: 0x0C23
+	length_list[0x0c23] = 9;
+
+	// Packet: 0x0C26
+	length_list[0x0c26] = 94;
+
+	// Packet: 0x0C32
+	length_list[0x0c32] = -1;
+
+	// Packet: 0x0C05
+	length_list[0x0c05] = 30;
+
+	// Packet: 0x0BC9
+	length_list[0x0bc9] = 10;
+
 	// Packet: 0x26AC
 	length_list[0x26ac] = 23;
 
