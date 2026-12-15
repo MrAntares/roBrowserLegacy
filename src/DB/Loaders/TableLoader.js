@@ -45,8 +45,9 @@ export function createTableLoaders(getUserCharpage) {
 	 * @param {number} keyIndex - 0-based index of column to use as key
 	 * @param {number} valueIndex - 0-based index of column to use as value
 	 * @param {function} onEnd - callback when done
+	 * @param {object} [keyTable] - also fill this, by the key column
 	 */
-	function loadCSV(filename, targetTable, keyIndex, valueIndex, onEnd) {
+	function loadCSV(filename, targetTable, keyIndex, valueIndex, onEnd, keyTable) {
 		Client.loadFile(
 			filename,
 			function (data) {
@@ -86,6 +87,10 @@ export function createTableLoaders(getUserCharpage) {
 						// Decode columns from Base64
 						const value = isBase64 ? base64DecodeUtf8(parts[valueIndex].trim()) : parts[valueIndex].trim();
 						targetTable[index] = value;
+						if (keyTable) {
+							const key = isBase64 ? base64DecodeUtf8(parts[keyIndex].trim()) : parts[keyIndex].trim();
+							keyTable[key] = value;
+						}
 						index++;
 					} catch (e) {
 						console.error('Base64 decode failed on line', i + 1, ':', line, e);

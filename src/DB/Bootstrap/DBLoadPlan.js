@@ -20,6 +20,7 @@ export function createDBLoadPlan(DB, context) {
 		mergeMonsterNames,
 		MsgEmotionCSV,
 		MsgStringTable,
+		MsgStringNames,
 		setMsgStringTable,
 		mergeSkillIds,
 		NaviLinkDistanceTable,
@@ -117,7 +118,7 @@ export function createDBLoadPlan(DB, context) {
 			true
 		);
 		if (PACKETVER.value >= 20230302) {
-			loadCSV('data/msgstringtable.csv', MsgStringTable, 0, 1, onLoad());
+			loadCSV('data/msgstringtable.csv', MsgStringTable, 0, 1, onLoad(), MsgStringNames);
 		} else {
 			loadTable(
 				'data/msgstringtable.txt',

@@ -28,11 +28,22 @@ import cssText from './SkillDelayInfo.css?raw';
  * Client message ids (MSGSTRINGID.h)
  */
 const MSI = {
-	SECOND: 1808,
-	DISABLE_FIXEDCASTING_REDUCTION: 4329,
-	NOREDUCT: 4330,
-	SO_EL_ACTION: 4335
+	SECOND: ['MSI_SECOND', 1808],
+	DISABLE_FIXEDCASTING_REDUCTION: ['MSI_SKILL_DELAY_FLAG_DISABLE_FIXEDCASTING_REDUCTION', 4329],
+	NOREDUCT: ['MSI_SKILL_DELAY_FLAG_NOREDUCT', 4330],
+	SO_EL_ACTION: ['MSI_SKILL_DELAY_INFO_SO_EL_ACTION', 4335]
 };
+
+/**
+ * A message by name, as the client finds msgstringtable.csv rows
+ *
+ * @param {[string, number]} message - name and msgstringtable.txt id
+ * @param {string} defaultText
+ * @return {string}
+ */
+function msg([name, id], defaultText) {
+	return DB.getClientMessage(name, id, defaultText);
+}
 
 const LIST_TOP = 104;
 const ROW_HEIGHT = 22;
@@ -54,7 +65,7 @@ SkillDelayInfo.skillId = -1;
  * @return {string}
  */
 function formatDelay(ms) {
-	return formatDecimal(ms / 1000, 3, true) + DB.getMessage(MSI.SECOND, ' sec');
+	return formatDecimal(ms / 1000, 3, true) + msg(MSI.SECOND, ' sec');
 }
 
 /**
@@ -124,16 +135,16 @@ SkillDelayInfo.setSkill = function setSkill(skillId) {
 
 	const lines = [];
 	if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) {
-		lines.push(DB.getMessage(MSI.DISABLE_FIXEDCASTING_REDUCTION, ''));
+		lines.push(msg(MSI.DISABLE_FIXEDCASTING_REDUCTION, ''));
 	}
 	if (flag & SKILL_DELAY_FLAG.NOREDUCT) {
 		if (lines.length) {
 			lines.push('');
 		}
-		lines.push(DB.getMessage(MSI.NOREDUCT, ''));
+		lines.push(msg(MSI.NOREDUCT, ''));
 	}
 	if (skillId === SKID.SO_EL_ACTION) {
-		const text = DB.getMessage(MSI.SO_EL_ACTION, '');
+		const text = msg(MSI.SO_EL_ACTION, '');
 		if (text) {
 			lines.push(text);
 		}
