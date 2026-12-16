@@ -467702,7 +467702,7 @@ function createCharSelect(config) {
 			_slots[character.CharNum] = character;
 			_entitySlots[character.CharNum] = new Entity();
 			_entitySlots[character.CharNum].set(character);
-			_entitySlots[character.CharNum].effectState = _entitySlots[character.CharNum]._effectState & ~StatusState_default.EffectState.INVISIBLE;
+			_entitySlots[character.CharNum].effectState = 0;
 			_entitySlots[character.CharNum].hideShadow = true;
 			Component.updateCharSlot(character.CharNum);
 			return;
