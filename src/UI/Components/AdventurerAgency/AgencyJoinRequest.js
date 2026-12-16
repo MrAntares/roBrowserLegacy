@@ -194,10 +194,12 @@ AgencyJoinRequest.onKeyDown = function onKeyDown(event) {
 };
 
 /**
- * Leaving the map drops what is waiting
+ * Leaving the game (character select or login) drops what is waiting and
+ * the accounts blocked this session
  */
 AgencyJoinRequest.clean = function clean() {
 	_pending.length = 0;
+	_blocked.clear();
 	_request = null;
 	if (this.__active) {
 		this.remove();

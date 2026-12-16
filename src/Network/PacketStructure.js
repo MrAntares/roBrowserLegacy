@@ -14469,6 +14469,11 @@ PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN.prototype.build = function () {
 
 // 0xae7
 PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN = function PACKET_ZC_PARTY_REQ_MASTER_TO_JOIN(fp, end) {
+	// Clients before 2019-12-04 had shorter layouts (30 and 34 bytes); skip them
+	if (end - fp.tell() < 36) {
+		this.legacy = true;
+		return;
+	}
 	this.CID = fp.readULong(); // who asks to join
 	this.AID = fp.readULong();
 	this.name = fp.readString(NAME_LENGTH);
@@ -14494,6 +14499,11 @@ PACKET.CZ.PARTY_REQ_ACK_MASTER_TO_JOIN.prototype.build = function () {
 
 // 0xafa
 PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER = function PACKET_ZC_PARTY_JOIN_REQ_ACK_FROM_MASTER(fp, end) {
+	// Clients before 2019-12-04 had a 54-byte layout; skip it
+	if (end - fp.tell() < 56) {
+		this.legacy = true;
+		return;
+	}
 	this.playerName = fp.readString(NAME_LENGTH); // the party leader
 	this.partyName = fp.readString(NAME_LENGTH);
 	this.AID = fp.readULong(); // the party leader

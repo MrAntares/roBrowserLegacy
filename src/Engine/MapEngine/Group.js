@@ -535,6 +535,9 @@ function onPartyInvitationAnswer(pkt) {
  * @param {object} pkt - PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN
  */
 function onAgencyJoinRequest(pkt) {
+	if (pkt.legacy) {
+		return;
+	}
 	AgencyJoinRequest.add({ CID: pkt.CID, AID: pkt.AID, name: pkt.name, level: pkt.level, job: pkt.job });
 }
 
@@ -547,6 +550,9 @@ function onAgencyJoinRequest(pkt) {
  * @param {object} pkt - PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER
  */
 function onAgencyJoinResult(pkt) {
+	if (pkt.legacy) {
+		return;
+	}
 	const RED = ChatBox.TYPE.ERROR;
 	const text = (id, name) =>
 		DB.getMessage(id)

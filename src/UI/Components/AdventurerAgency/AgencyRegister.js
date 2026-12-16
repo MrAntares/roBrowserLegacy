@@ -84,8 +84,13 @@ AgencyRegister.init = function init() {
 		input.addEventListener('mousedown', event => event.stopPropagation());
 		input.addEventListener('keydown', event => {
 			event.stopPropagation();
+			if (event.isComposing || event.keyCode === 229) {
+				return;
+			}
 			if (event.key === 'Enter') {
 				this.submit();
+			} else if (event.key === 'Escape') {
+				this.remove();
 			}
 		});
 	});

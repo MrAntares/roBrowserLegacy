@@ -235,6 +235,15 @@ describe('Adventurer’s Agency packets', () => {
 		expect(pkt).toMatchObject({ playerName: 'FxTest', partyName: 'CmpTest', AID: 2000002, result: 1 });
 		expect(PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER.size).toBe(58);
 	});
+
+	it('skips the shorter layouts of older clients', () => {
+		const request = new PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN(new BinaryReader(new ArrayBuffer(28)), 28);
+		expect(request.legacy).toBe(true);
+		expect(request.CID).toBeUndefined();
+		const result = new PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER(new BinaryReader(new ArrayBuffer(52)), 52);
+		expect(result.legacy).toBe(true);
+		expect(result.result).toBeUndefined();
+	});
 });
 
 describe('Adventurer’s Agency forms', () => {

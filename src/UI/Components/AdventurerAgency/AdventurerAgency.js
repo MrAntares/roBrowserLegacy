@@ -72,6 +72,11 @@ let _totalPages = 1;
 let _searching = false;
 
 /**
+ * @var {object|null} the filter of the search on show, for the arrows
+ */
+let _filter = null;
+
+/**
  * The listing in each row, and the player's own
  */
 const _rows = [];
@@ -118,8 +123,12 @@ AdventurerAgency.init = function init() {
 	root.querySelectorAll('input').forEach(input => {
 		input.addEventListener('mousedown', event => event.stopPropagation());
 		input.addEventListener('keydown', event => {
+			// Escape goes on to the windows, which close the one on top
+			if (event.key === 'Escape') {
+				return;
+			}
 			event.stopPropagation();
-			if (event.key === 'Enter') {
+			if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) {
 				this.search(false);
 			}
 		});
@@ -140,6 +149,7 @@ AdventurerAgency.init = function init() {
 	const refresh = bitmapButton(root.querySelector('.refresh'), agencyImages('btn_refresh'), () => {
 		_page = 1;
 		_searching = false;
+		_filter = null;
 		this.loadPage(1);
 	});
 
@@ -326,6 +336,7 @@ AdventurerAgency.open = function open() {
 	_page = 1;
 	_totalPages = 1;
 	_searching = false;
+	_filter = null;
 	this.resetSearch();
 	this.setOwn(null);
 	this.registration(false, true);
@@ -375,6 +386,11 @@ AdventurerAgency.requestOwn = function requestOwn() {
  * @param {boolean} paging - asked by the arrows
  */
 AdventurerAgency.search = function search(paging) {
+	// The arrows page through what was searched, not what the bar holds now
+	if (paging && _filter) {
+		this.requestFiltered(_filter);
+		return;
+	}
 	const root = this.getRoot();
 	const minimum = root.querySelector('.minimum');
 	const maximum = root.querySelector('.maximum');
@@ -383,7 +399,7 @@ AdventurerAgency.search = function search(paging) {
 	if (!isDigits(maximum.value)) maximum.value = high;
 
 	_searching = true;
-	const filter = {
+	_filter = {
 		tanker: _controls.roles[0].selected(),
 		healer: _controls.roles[1].selected(),
 		dealer: _controls.roles[2].selected(),
@@ -394,12 +410,19 @@ AdventurerAgency.search = function search(paging) {
 		memo: root.querySelector('.memo').value
 	};
 
+	_page = 1;
+	this.requestFiltered(_filter);
+};
+
+/**
+ * One page of a search
+ *
+ * @param {object} filter - as it was submitted
+ */
+AdventurerAgency.requestFiltered = function requestFiltered(filter) {
 	_controls.previous.setDisabled(true);
 	_controls.next.setDisabled(true);
 	_controls.refresh.setDisabled(true);
-	if (!paging) {
-		_page = 1;
-	}
 	AgencyService.requestList(_page, filter).then(pages => this.onList(pages));
 };
 
@@ -414,7 +437,8 @@ AdventurerAgency.resetSearch = function resetSearch() {
 	root.querySelector('.memo').value = '';
 	_controls.types.select(0);
 	_controls.roles.forEach(role => role.setSelected(false));
-	_searching = false;
+	// The listings on show stay until the next search or refresh, and so does
+	// the filter the arrows page through
 };
 
 /**
@@ -579,6 +603,7 @@ AdventurerAgency.refresh = function refresh() {
 	}
 	_page = 1;
 	_searching = false;
+	_filter = null;
 	this.loadPage(1);
 };
 
@@ -607,6 +632,10 @@ AdventurerAgency.updateListing = function updateListing(info) {
  * @return {boolean}
  */
 AdventurerAgency.onKeyDown = function onKeyDown(event) {
+	// A listing or the register form on top takes Escape first
+	if (AgencyApply.__active || AgencyRegister.__active) {
+		return true;
+	}
 	if ((event.which || event.keyCode) === KEYS.ESCAPE && this.__active) {
 		this.remove();
 		event.stopImmediatePropagation();
