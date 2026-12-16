@@ -472,4 +472,88 @@ describe('DB/Items/ItemDatabase real Wasmoon customItemInfo rollback', () => {
 		expect(ItemTable[501].identifiedDescriptionName).toEqual(['Restores HP cleanly.']);
 		expect(doFileSpy).toHaveBeenCalledTimes(2);
 	});
+
+	it('preserves callback wrappers installed by a successful script across later files even when an intervening script overrides and fails', async () => {
+		const files = new Map([
+			[
+				'System/base_wrapper.lua',
+				makeBytes(`
+					local origAddIdentifiedDesc = AddItemIdentifiedDesc
+					function AddItemIdentifiedDesc(itemId, line)
+						return origAddIdentifiedDesc(itemId, "[Server] " .. line)
+					end
+					tbl = {
+						[99701] = {
+							unidentifiedDisplayName = "Wrapped Base",
+							unidentifiedResourceName = "base_wrap",
+							unidentifiedDescriptionName = { "Unid Base" },
+							identifiedDisplayName = "Wrapped Base",
+							identifiedResourceName = "base_wrap",
+							identifiedDescriptionName = { "Base line" },
+							slotCount = 0,
+							ClassNum = 0
+						}
+					}
+				`)
+			],
+			[
+				'System/intervening_fail_override.lua',
+				makeBytes(`
+					function AddItemIdentifiedDesc()
+						error("poisoned intervening override")
+					end
+					error("intervening file failed")
+				`)
+			],
+			[
+				'System/extra_uses_wrapper.lua',
+				makeBytes(`
+					tbl[99702] = {
+						unidentifiedDisplayName = "Wrapped Extra",
+						unidentifiedResourceName = "extra_wrap",
+						unidentifiedDescriptionName = { "Unid Extra" },
+						identifiedDisplayName = "Wrapped Extra",
+						identifiedResourceName = "extra_wrap",
+						identifiedDescriptionName = { "Extra line" },
+						slotCount = 0,
+						ClassNum = 0
+					}
+				`)
+			]
+		]);
+
+		Client.loadFile = vi.fn((filename, onLoad, onError) => {
+			if (files.has(filename)) {
+				onLoad(files.get(filename));
+			} else if (onError) {
+				onError();
+			}
+		});
+
+		const runList = list =>
+			new Promise(resolve => {
+				itemDb.loadItemInfoList(list, null, resolve);
+			});
+
+		const doFileSpy = vi.spyOn(lua, 'doFile');
+
+		// Cold run: base_wrapper installs a prefix wrapper, intervening_fail_override poisons it and fails
+		// (rolling back to base_wrapper's wrapper), and extra_uses_wrapper gets the prefix.
+		await runList(['base_wrapper.lua', 'intervening_fail_override.lua', 'extra_uses_wrapper.lua']);
+		await ParsedTableCache.flush();
+
+		expect(ItemTable[99701].identifiedDisplayName).toBe('Wrapped Base');
+		expect(ItemTable[99701].identifiedDescriptionName).toEqual(['[Server] Base line']);
+		expect(ItemTable[99702].identifiedDisplayName).toBe('Wrapped Extra');
+		expect(ItemTable[99702].identifiedDescriptionName).toEqual(['[Server] Extra line']);
+		expect(doFileSpy).toHaveBeenCalledTimes(3);
+
+		// Warm cached run preserves both prefixed descriptions
+		itemDb.resetItemData();
+		await runList(['base_wrapper.lua', 'intervening_fail_override.lua', 'extra_uses_wrapper.lua']);
+
+		expect(ItemTable[99701].identifiedDescriptionName).toEqual(['[Server] Base line']);
+		expect(ItemTable[99702].identifiedDescriptionName).toEqual(['[Server] Extra line']);
+		expect(doFileSpy).toHaveBeenCalledTimes(3);
+	});
 });

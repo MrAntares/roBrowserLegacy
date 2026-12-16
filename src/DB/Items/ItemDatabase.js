@@ -5,7 +5,7 @@ import ItemTable from 'DB/Items/ItemTable.js';
 import RandomOption from 'DB/Items/ItemRandomOptionTable.js';
 import Client from 'Core/Client.js';
 
-const ITEM_INFO_PARSER_VERSION = 11;
+const ITEM_INFO_PARSER_VERSION = 12;
 
 function buildMainItemLua(allowMissingTbl) {
 	const missingTblAction = allowMissingTbl ? 'return true, "direct"' : 'error("tbl not defined")';
@@ -70,6 +70,14 @@ const SNAPSHOT_TBL_LUA = `
 	_roSavedTblRef = nil
 	_roSavedTblEntries = nil
 	_roSavedTblMt = nil
+	_roSavedCallbacks = {
+		AddItem = rawget(_G, "AddItem"),
+		AddItemUnidentifiedDesc = rawget(_G, "AddItemUnidentifiedDesc"),
+		AddItemIdentifiedDesc = rawget(_G, "AddItemIdentifiedDesc"),
+		AddItemEffectInfo = rawget(_G, "AddItemEffectInfo"),
+		AddItemIsCostume = rawget(_G, "AddItemIsCostume"),
+		AddItemPackageID = rawget(_G, "AddItemPackageID")
+	}
 	if type(tbl) == "table" then
 		_roSavedTblRef = tbl
 		local _getmt = (debug and debug.getmetatable) or getmetatable
@@ -84,6 +92,14 @@ const SNAPSHOT_TBL_LUA = `
 `;
 
 const RESTORE_TBL_LUA = `
+	if _roSavedCallbacks ~= nil then
+		rawset(_G, "AddItem", _roSavedCallbacks.AddItem)
+		rawset(_G, "AddItemUnidentifiedDesc", _roSavedCallbacks.AddItemUnidentifiedDesc)
+		rawset(_G, "AddItemIdentifiedDesc", _roSavedCallbacks.AddItemIdentifiedDesc)
+		rawset(_G, "AddItemEffectInfo", _roSavedCallbacks.AddItemEffectInfo)
+		rawset(_G, "AddItemIsCostume", _roSavedCallbacks.AddItemIsCostume)
+		rawset(_G, "AddItemPackageID", _roSavedCallbacks.AddItemPackageID)
+	end
 	if _roSavedTblRef ~= nil then
 		local _setmt = (debug and debug.setmetatable) or setmetatable
 		pcall(_setmt, _roSavedTblRef, nil)
@@ -108,6 +124,7 @@ const RESTORE_TBL_LUA = `
 	_roSavedTblRef = nil
 	_roSavedTblEntries = nil
 	_roSavedTblMt = nil
+	_roSavedCallbacks = nil
 `;
 
 function normalizeItemInfoPath(filename) {
@@ -445,12 +462,7 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 						parse: async () => {
 							const combinedItems = {};
 							const stagingState = { current: null };
-							const restoreCallbacks = bindItemInfoLuaContext(
-								lua.ctx,
-								stagingState,
-								userCharpage,
-								combinedItems
-							);
+							bindItemInfoLuaContext(lua.ctx, stagingState, userCharpage, combinedItems);
 
 							let anySucceeded = false;
 							try {
@@ -465,7 +477,6 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 									console.log('Loading file "' + path + '"...');
 									const fileItems = {};
 									stagingState.current = fileItems;
-									restoreCallbacks();
 									let mounted = false;
 									try {
 										try {
@@ -527,7 +538,7 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 								stagingState.current = null;
 								try {
 									lua.doStringSync(
-										'tbl = nil; _roItemInfoProcessed = nil; _roSavedTblRef = nil; _roSavedTblEntries = nil; _roSavedTblMt = nil'
+										'tbl = nil; _roItemInfoProcessed = nil; _roSavedTblRef = nil; _roSavedTblEntries = nil; _roSavedTblMt = nil; _roSavedCallbacks = nil'
 									);
 								} catch (_e) {
 									// ignore cleanup error
