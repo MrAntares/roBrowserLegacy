@@ -14454,6 +14454,53 @@ PACKET.ZC.ACK_REQNAME_BYGID2 = function PACKET_ZC_ACK_REQNAME_BYGID2(fp, end) {
 };
 PACKET.ZC.ACK_REQNAME_BYGID2.size = 32;
 
+// 0xae6
+PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN = function PACKET_CZ_PARTY_REQ_MASTER_TO_JOIN() {
+	this.CID = 0; // the party leader
+	this.AID = 0;
+};
+PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN.prototype.build = function () {
+	const pkt = new BinaryWriter(10);
+	pkt.writeShort(0xae6);
+	pkt.writeULong(this.CID);
+	pkt.writeULong(this.AID);
+	return pkt;
+};
+
+// 0xae7
+PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN = function PACKET_ZC_PARTY_REQ_MASTER_TO_JOIN(fp, end) {
+	this.CID = fp.readULong(); // who asks to join
+	this.AID = fp.readULong();
+	this.name = fp.readString(NAME_LENGTH);
+	this.level = fp.readUShort();
+	this.job = fp.readUShort();
+};
+PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN.size = 38;
+
+// 0xaf8
+PACKET.CZ.PARTY_REQ_ACK_MASTER_TO_JOIN = function PACKET_CZ_PARTY_REQ_ACK_MASTER_TO_JOIN() {
+	this.CID = 0; // who asked to join
+	this.AID = 0;
+	this.accept = 0;
+};
+PACKET.CZ.PARTY_REQ_ACK_MASTER_TO_JOIN.prototype.build = function () {
+	const pkt = new BinaryWriter(11);
+	pkt.writeShort(0xaf8);
+	pkt.writeULong(this.CID);
+	pkt.writeULong(this.AID);
+	pkt.writeUChar(this.accept);
+	return pkt;
+};
+
+// 0xafa
+PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER = function PACKET_ZC_PARTY_JOIN_REQ_ACK_FROM_MASTER(fp, end) {
+	this.playerName = fp.readString(NAME_LENGTH); // the party leader
+	this.partyName = fp.readString(NAME_LENGTH);
+	this.AID = fp.readULong(); // the party leader
+	this.result = fp.readULong();
+};
+PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER.size = 58;
+
 // 0xafb
 PACKET.ZC.AUTOSPELLLIST2 = function PACKET_ZC_AUTOSPELLLIST2(fp, end) {
 	const count = (end - fp.tell()) >> 2;

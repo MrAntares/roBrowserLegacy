@@ -1,0 +1,150 @@
+/*
+ * CUIAdvenPartyBoardWnd: 480x340 on bg_agencyList, controls placed by
+ * OnCreate.
+ */
+#AdventurerAgency {
+	width: 480px;
+	height: 340px;
+}
+
+/* The search bar */
+#AdventurerAgency .minimum,
+#AdventurerAgency .maximum {
+	top: 24px;
+	width: 25px;
+	height: 14px;
+	background: #f2f2f2;
+}
+#AdventurerAgency .minimum {
+	left: 10px;
+}
+#AdventurerAgency .maximum {
+	left: 46px;
+}
+#AdventurerAgency .tilde {
+	left: 36px;
+	top: 25px;
+}
+#AdventurerAgency .types {
+	left: 76px;
+	top: 22px;
+	width: 76px;
+}
+#AdventurerAgency .role {
+	top: 23px;
+}
+#AdventurerAgency .role[data-role='0'] {
+	left: 160px;
+}
+#AdventurerAgency .role[data-role='1'] {
+	left: 178px;
+}
+#AdventurerAgency .role[data-role='2'] {
+	left: 196px;
+}
+#AdventurerAgency .role[data-role='3'] {
+	left: 214px;
+}
+#AdventurerAgency .memo {
+	left: 238px;
+	top: 24px;
+	width: 116px;
+	height: 14px;
+	background: white;
+}
+#AdventurerAgency .search {
+	left: 354px;
+	top: 22px;
+	width: 40px;
+	height: 18px;
+}
+#AdventurerAgency .reset {
+	left: 401px;
+	top: 22px;
+	width: 44px;
+	height: 18px;
+}
+#AdventurerAgency .search .label,
+#AdventurerAgency .reset .label {
+	line-height: 19px;
+}
+#AdventurerAgency .refresh {
+	left: 452px;
+	top: 22px;
+	width: 18px;
+	height: 18px;
+}
+
+/* The player's own listing, or the button to list the party, at (1, 49);
+   the others below, 24px apart */
+#AdventurerAgency .recruit {
+	left: 1px;
+	top: 49px;
+	width: 478px;
+	height: 22px;
+}
+#AdventurerAgency .rows {
+	position: absolute;
+	left: 1px;
+	top: 73px;
+}
+#AdventurerAgency .row {
+	position: relative;
+	width: 478px;
+	height: 22px;
+	margin-bottom: 2px;
+	background-repeat: no-repeat;
+	cursor: pointer;
+}
+#AdventurerAgency .row.own {
+	position: absolute;
+	left: 1px;
+	top: 49px;
+}
+#AdventurerAgency .row.empty {
+	background: none !important;
+	cursor: default;
+}
+
+/* UIPartyInfoWnd::Paint: levels at (11, 5), the purpose at (64, 5), the
+   roles from (109, 3), the leader at (192, 5) cut to 119, the note at (315, 5) */
+#AdventurerAgency .row .text {
+	top: 5px;
+}
+#AdventurerAgency .row .levels {
+	left: 11px;
+}
+#AdventurerAgency .row .purpose {
+	left: 64px;
+}
+#AdventurerAgency .row .role {
+	top: 3px;
+}
+#AdventurerAgency .row .name {
+	left: 192px;
+	width: 119px;
+}
+#AdventurerAgency .row .note {
+	left: 315px;
+	width: 160px;
+}
+
+/* Pages, centred on the window at y 319, the arrows 3px off the text */
+#AdventurerAgency .previous,
+#AdventurerAgency .next {
+	top: 319px;
+	width: 16px;
+	height: 16px;
+}
+#AdventurerAgency .page {
+	top: 319px;
+	height: 16px;
+	line-height: 17px;
+}
+
+#AdventurerAgency .basic {
+	top: 317px;
+}
+#AdventurerAgency .closebutton {
+	right: 10px;
+}

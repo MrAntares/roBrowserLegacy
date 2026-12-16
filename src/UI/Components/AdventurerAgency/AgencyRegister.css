@@ -1,0 +1,92 @@
+/*
+ * UIRegisterPartyWnd: 220x215 (its bitmap is 190 high), controls placed by
+ * OnCreate.
+ */
+#AgencyRegister {
+	width: 220px;
+	height: 215px;
+}
+
+#AgencyRegister .leaderLabel {
+	left: 10px;
+	top: 23px;
+	width: 40px;
+}
+#AgencyRegister .leader {
+	left: 60px;
+	top: 23px;
+	width: 119px;
+}
+#AgencyRegister .levelLabel {
+	left: 10px;
+	top: 49px;
+	width: 40px;
+}
+#AgencyRegister .minimum,
+#AgencyRegister .maximum {
+	top: 47px;
+	width: 25px;
+	height: 16px;
+	background: #e8e8e8;
+}
+#AgencyRegister .minimum {
+	left: 60px;
+}
+#AgencyRegister .maximum {
+	left: 96px;
+}
+#AgencyRegister .tilde {
+	left: 86px;
+	top: 50px;
+}
+#AgencyRegister .purposeLabel {
+	left: 10px;
+	top: 73px;
+}
+#AgencyRegister .types {
+	left: 60px;
+	top: 70px;
+	width: 63px;
+}
+#AgencyRegister .jobLabel {
+	left: 10px;
+	top: 97px;
+}
+#AgencyRegister .role {
+	top: 95px;
+}
+#AgencyRegister .role[data-role='0'] {
+	left: 60px;
+}
+#AgencyRegister .role[data-role='1'] {
+	left: 78px;
+}
+#AgencyRegister .role[data-role='2'] {
+	left: 96px;
+}
+#AgencyRegister .role[data-role='3'] {
+	left: 114px;
+}
+#AgencyRegister .memoLabel {
+	left: 10px;
+	top: 121px;
+	width: 188px;
+}
+#AgencyRegister .memo {
+	left: 60px;
+	top: 119px;
+	width: 139px;
+	height: 14px;
+	background: #e8e8e8;
+}
+
+#AgencyRegister .register {
+	left: 108px;
+	top: 165px;
+}
+#AgencyRegister .closebutton {
+	left: 173px;
+	top: 165px;
+	width: 42px;
+	height: 20px;
+}
