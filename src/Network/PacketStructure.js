@@ -13466,6 +13466,48 @@ PACKET.ZC.GROUP_LIST2 = function PACKET_ZC_GROUP_LIST2(fp, end) {
 };
 PACKET.ZC.GROUP_LIST2.size = -1;
 
+// 0xa46 (0xafc from 2018-05-16, with the body style)
+PACKET.CZ.REQ_STYLE_CHANGE = function PACKET_CZ_REQ_STYLE_CHANGE() {
+	this.HeadPalette = 0;
+	this.HeadStyle = 0;
+	this.BodyPalette = 0;
+	this.TopAccessory = 0;
+	this.MidAccessory = 0;
+	this.BottomAccessory = 0;
+	this.BodyStyle = 0;
+};
+PACKET.CZ.REQ_STYLE_CHANGE.prototype.build = function () {
+	const withBody = PACKETVER.value >= 20180516;
+	const pkt_buf = new BinaryWriter(withBody ? 16 : 14);
+
+	pkt_buf.writeShort(withBody ? 0xafc : 0xa46);
+	pkt_buf.writeShort(this.HeadPalette);
+	pkt_buf.writeShort(this.HeadStyle);
+	pkt_buf.writeShort(this.BodyPalette);
+	pkt_buf.writeShort(this.TopAccessory);
+	pkt_buf.writeShort(this.MidAccessory);
+	pkt_buf.writeShort(this.BottomAccessory);
+	if (withBody) {
+		pkt_buf.writeShort(this.BodyStyle);
+	}
+	return pkt_buf;
+};
+
+// 0xa47
+PACKET.ZC.STYLE_CHANGE_RES = function PACKET_ZC_STYLE_CHANGE_RES(fp, end) {
+	this.flag = fp.readUChar();
+};
+PACKET.ZC.STYLE_CHANGE_RES.size = 3;
+
+// 0xa48
+PACKET.CZ.REQ_STYLE_CLOSE = function PACKET_CZ_REQ_STYLE_CLOSE() {};
+PACKET.CZ.REQ_STYLE_CLOSE.prototype.build = function () {
+	const pkt_buf = new BinaryWriter(2);
+
+	pkt_buf.writeShort(0xa48);
+	return pkt_buf;
+};
+
 // 0xa49
 PACKET.CZ.PRIVATE_AIRSHIP_REQUEST = function PACKET_CZ_PRIVATE_AIRSHIP_REQUEST() {
 	this.mapName = '';

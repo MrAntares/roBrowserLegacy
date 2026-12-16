@@ -62,7 +62,15 @@ class DB {
 	static isLoaded = false;
 	static count = 0;
 	static index = 0;
+
+	/**
+	 * @type {number} how many times the client's data was (re)loaded: after a server switch it
+	 * may come from another archive, so what was built from the previous one is stale
+	 */
+	static generation = 0;
+
 	static async lazyInit() {
+		DB.generation++;
 		return await bootstrap.lazyInit(...arguments);
 	}
 

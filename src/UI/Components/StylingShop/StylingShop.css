@@ -1,0 +1,229 @@
+/*
+ * UIStylingShopWnd: 480x330, bg_styling over the whole window (its own title bar and tab
+ * column), the tab pages at (48, 17), 440x283.
+ */
+:host {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+#StylingShop {
+	position: relative;
+	width: 480px;
+	height: 330px;
+	overflow: hidden;
+	background-color: white;
+	/* "Gulim" text, which an English client draws in Arial */
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	color: black;
+	user-select: none;
+}
+
+/* the confirmation of a purchase is open: nothing in the window takes a click */
+#StylingShop.busy::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: 1000;
+}
+
+#StylingShop .bmp,
+#StylingShop .btn,
+#StylingShop .icon,
+#StylingShop .check,
+#StylingShop .text {
+	position: absolute;
+	background-repeat: no-repeat;
+}
+#StylingShop .bmp,
+#StylingShop .icon,
+#StylingShop .text {
+	pointer-events: none;
+}
+
+#StylingShop .bg {
+	left: 0;
+	top: 0;
+	width: 480px;
+	height: 330px;
+}
+
+#StylingShop .titlebar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 480px;
+	height: 17px;
+}
+
+/* AddCloseButton at (width - 14, 3) */
+#StylingShop .close {
+	position: absolute;
+	left: 466px;
+	top: 3px;
+	width: 11px;
+	height: 11px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+
+#StylingShop .tab {
+	position: absolute;
+	left: 48px;
+	top: 17px;
+	width: 440px;
+	height: 283px;
+	overflow: hidden;
+	display: none;
+}
+#StylingShop .tab.visible {
+	display: block;
+}
+
+/* UIDisplayCharacter: 0.552 x 0.8 of the tab */
+#StylingShop .display {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 243px;
+	height: 226px;
+}
+#StylingShop .display canvas {
+	position: absolute;
+	left: 0;
+	top: 0;
+	pointer-events: none;
+}
+
+/* UIShowInfoWnd: right of the preview (hair, costume), under it (accessories) */
+#StylingShop .info {
+	position: absolute;
+}
+#StylingShop .info.wide {
+	left: 243px;
+	top: 13px;
+	width: 197px;
+	height: 283px;
+}
+#StylingShop .info.narrow {
+	left: 0;
+	top: 226px;
+	width: 243px;
+	height: 113px;
+}
+/* GDI draws text 1px lower than CSS line-height centring */
+#StylingShop .info .text {
+	margin-top: 1px;
+	white-space: nowrap;
+	line-height: 14px;
+	font-size: 12px;
+}
+#StylingShop .info.narrow .text,
+#StylingShop .slot .info .text {
+	font-size: 11px;
+}
+#StylingShop .info .strike {
+	position: absolute;
+	height: 1px;
+	background-color: #bfbfbf;
+}
+/*
+ * The opening comment, a line every 35px (WrapPixelText): the client breaks it mid-word about
+ * 160px in ("...choose the st" / "yle you want."); here it breaks between words at that width
+ */
+#StylingShop .info .comment {
+	position: absolute;
+	left: 20px;
+	top: 6px;
+	width: 162px;
+	font-size: 11px;
+	line-height: 35px;
+	margin-top: -10px;
+	white-space: normal;
+	pointer-events: none;
+}
+
+#StylingShop .jobname {
+	position: absolute;
+	left: 43px;
+	top: 249px;
+	width: 161px;
+	text-align: center;
+	font-size: 11px;
+	line-height: 13px;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+#StylingShop .showcase {
+	position: absolute;
+	left: 264px;
+	top: 13px;
+	width: 202px;
+	height: 283px;
+}
+
+#StylingShop .slot {
+	position: absolute;
+	top: 0;
+	width: 220px;
+	height: 308px;
+}
+#StylingShop .slot .display {
+	width: 218px;
+	height: 225px;
+}
+#StylingShop .slot .info {
+	left: 0;
+	top: 236px;
+	width: 220px;
+	height: 111px;
+}
+#StylingShop .select {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 440px;
+	height: 283px;
+}
+
+#StylingShop .btn.hidden {
+	display: none;
+}
+
+#StylingShop .buy {
+	left: 396px;
+	top: 306px;
+	width: 80px;
+	height: 20px;
+}
+
+/* UIStaticText at (9, 310), 11px, rgb(132, 90, 90) */
+#StylingShop .onhand {
+	position: absolute;
+	left: 9px;
+	top: 311px;
+	width: 200px;
+	font-size: 11px;
+	line-height: 13px;
+	color: rgb(132, 90, 90);
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+#StylingShop .tooltip {
+	position: absolute;
+	display: none;
+	padding: 2px 4px;
+	border: 1px solid #b5b5b5;
+	border-radius: 3px;
+	background-color: white;
+	font-size: 11px;
+	line-height: 13px;
+	white-space: nowrap;
+	pointer-events: none;
+	z-index: 10;
+}

@@ -30,6 +30,7 @@ function onOpenBank(pkt) {
 }
 
 function onBankInfo(pkt) {
+	Session.bankMoney = pkt.money;
 	if (!Bank.__active) {
 		Bank.append();
 		Bank.updateBankDisplay(pkt.money, Session.zeny);
@@ -50,6 +51,7 @@ function onBankDepoUpdate(pkt) {
 
 	switch (pkt.reason) {
 		case 0:
+			Session.bankMoney = pkt.money;
 			Bank.updateBankDisplay(pkt.money, Session.zeny);
 			Bank.clearError();
 			break;
@@ -77,6 +79,7 @@ function onBankWithdrawUpdate(pkt) {
 
 	switch (pkt.reason) {
 		case 0:
+			Session.bankMoney = pkt.money;
 			Bank.updateBankDisplay(pkt.money, Session.zeny);
 			Bank.clearError();
 			Bank.clearInput();
