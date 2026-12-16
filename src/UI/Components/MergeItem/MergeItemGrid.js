@@ -68,22 +68,25 @@ export function scrollMax(itemCount, columns, rows) {
 }
 
 /**
- * ItemAt: the item whose icon circle is under (x, y), in the window
+ * ItemAt: the item whose icon circle is under (x, y), in the window. Only
+ * the rows shown count: below them, the client's test would find the next
+ * row scrolled out of sight.
  *
  * @param {number} x
  * @param {number} y
  * @param {number} columns
+ * @param {number} rows - shown at once
  * @param {number} scrollRow
  * @param {number} itemCount
  * @return {number} position in the list, or -1
  */
-export function itemAt(x, y, columns, scrollRow, itemCount) {
+export function itemAt(x, y, columns, rows, scrollRow, itemCount) {
 	const { CELL, TOP, LEFT, SLOT_X, SLOT_Y, RADIUS } = GRID;
 	const column = Math.trunc((x - LEFT) / CELL);
 	const row = Math.trunc((y - TOP) / CELL);
 	const position = (scrollRow + row) * columns + column;
 
-	if (x < LEFT || y < TOP || column >= columns || position >= itemCount) {
+	if (x < LEFT || y < TOP || column >= columns || row >= rows || position >= itemCount) {
 		return -1;
 	}
 

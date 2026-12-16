@@ -42,19 +42,23 @@ describe('MergeItem hit test (ItemAt)', () => {
 	const centre = (column, row) => [LEFT + CELL * column + SLOT_X + RADIUS, TOP + CELL * row + SLOT_Y + RADIUS];
 
 	it('finds the item whose circle is under the mouse', () => {
-		expect(itemAt(...centre(0, 0), 5, 0, 4)).toBe(0);
-		expect(itemAt(...centre(3, 0), 5, 0, 4)).toBe(3);
+		expect(itemAt(...centre(0, 0), 5, 3, 0, 4)).toBe(0);
+		expect(itemAt(...centre(3, 0), 5, 3, 0, 4)).toBe(3);
 	});
 
 	it('counts the rows scrolled past', () => {
-		expect(itemAt(...centre(1, 0), 5, 2, 22)).toBe(11);
+		expect(itemAt(...centre(1, 0), 5, 3, 2, 22)).toBe(11);
+	});
+
+	it('only finds the rows shown, not the next one scrolled out of sight', () => {
+		expect(itemAt(...centre(0, 3), 5, 3, 0, 22)).toBe(-1);
 	});
 
 	it('misses outside the circle, past the items and in the margins', () => {
 		const [x, y] = centre(0, 0);
-		expect(itemAt(x + RADIUS, y, 5, 0, 4)).toBe(-1);
-		expect(itemAt(...centre(4, 0), 5, 0, 4)).toBe(-1);
-		expect(itemAt(LEFT - 3, y, 5, 0, 4)).toBe(-1);
+		expect(itemAt(x + RADIUS, y, 5, 3, 0, 4)).toBe(-1);
+		expect(itemAt(...centre(4, 0), 5, 3, 0, 4)).toBe(-1);
+		expect(itemAt(LEFT - 3, y, 5, 3, 0, 4)).toBe(-1);
 	});
 });
 
@@ -117,5 +121,9 @@ describe('MergeItem packets', () => {
 
 	it('reads ZC_ACK_MERGE_ITEM (0x96f)', () => {
 		expect(read(PACKET.ZC.ACK_MERGE_ITEM, [5, 0, 3, 0, 0])).toMatchObject({ index: 5, count: 3, result: 0 });
+	});
+
+	it('reads the 3-byte ZC_ACK_MERGE_ITEM of the early 2012 clients', () => {
+		expect(read(PACKET.ZC.ACK_MERGE_ITEM, [2])).toMatchObject({ index: 0, count: 0, result: 2 });
 	});
 });

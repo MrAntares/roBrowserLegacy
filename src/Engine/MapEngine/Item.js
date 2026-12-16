@@ -745,6 +745,10 @@ function onSwitchEquipRemove(pkt) {
  * @param {object} pkt - PACKET.ZC.MERGE_ITEM_OPEN
  */
 function onMergeItemOpen(pkt) {
+	// before 2012-02-28 the packet was 2 bytes, with no list: not this window
+	if (PACKETVER.value < 20120228) {
+		return;
+	}
 	if (!pkt.indexes.length) {
 		Network.sendPacket(new PACKET.CZ.CANCEL_MERGE_ITEM());
 		return;

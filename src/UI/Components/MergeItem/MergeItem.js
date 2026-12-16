@@ -87,8 +87,12 @@ MergeItem.init = function init() {
 	root.querySelector('.btn.cancel').addEventListener('click', () => this.cancel());
 	root.querySelector('.btn.ok').addEventListener('click', () => this.requestMerge());
 
+	// OnLBtnDown: the left button, on the window itself (its buttons are its children)
 	base.addEventListener('mousedown', event => {
 		event.stopPropagation();
+		if (event.button !== 0 || event.target.closest('ui-button')) {
+			return;
+		}
 		const { x, y } = localPoint(base, event);
 		if (y >= 17) {
 			this.onClick(x, y, event.ctrlKey);
@@ -100,15 +104,16 @@ MergeItem.init = function init() {
 		root.querySelector('.tooltip').style.display = 'none';
 	});
 
-	// OnWheel: up to three rows at a time
+	// OnWheel: up to three rows at a time, over the scroll bar too
 	base.addEventListener(
 		'wheel',
 		event => {
 			event.preventDefault();
+			event.stopPropagation();
 			const step = Math.min(_rows - 1, 3);
 			this.scrollTo(_scrollRow + (event.deltaY > 0 ? step : -step));
 		},
-		{ passive: false }
+		{ passive: false, capture: true }
 	);
 
 	const scroll = root.querySelector('.scroll');
@@ -145,6 +150,8 @@ MergeItem.open = function open(indexes) {
 		this.resize(1, 1);
 		this._host.style.left = Math.floor(Renderer.width * 0.5) + 'px';
 		this._host.style.top = Math.floor(Renderer.height * 0.5) + 'px';
+		// kept on a screen too small for it
+		this._fixPositionOverflow();
 	} else {
 		this.resize(_size.width, _size.height);
 	}
@@ -202,7 +209,7 @@ MergeItem.onResult = function onResult(pkt) {
 		case MERGE_ITEM_ACK.SUCCESS:
 			ChatBox.addText(DB.getMessage(MSI.MERGE_ITEM_SUCCESS), ChatBox.TYPE.INFO, ChatBox.FILTER.ITEM, '#FFFF64');
 			// UM_REFRESH
-			if (this.__active) {
+			if (this.__active && pkt.count > 0) {
 				Inventory.updateItem(pkt.index, pkt.count);
 			}
 			break;
@@ -228,7 +235,7 @@ MergeItem.onResult = function onResult(pkt) {
  * @param {boolean} ctrl
  */
 MergeItem.onClick = function onClick(x, y, ctrl) {
-	let position = itemAt(x, y, _columns, _scrollRow, _entries.length);
+	let position = itemAt(x, y, _columns, _rows, _scrollRow, _entries.length);
 	if (position < 0) {
 		position = checkAt(x, y);
 	}
@@ -272,7 +279,7 @@ MergeItem.onMouseHover = function onMouseHover(event) {
 	const root = this.getRoot();
 	const tooltip = root.querySelector('.tooltip');
 	const { x, y } = localPoint(root.querySelector('#MergeItem'), event);
-	const position = y >= 17 ? itemAt(x, y, _columns, _scrollRow, _entries.length) : -1;
+	const position = y >= 17 ? itemAt(x, y, _columns, _rows, _scrollRow, _entries.length) : -1;
 	const item = position >= 0 ? Inventory.getItemByIndex(_entries[position].index) : null;
 
 	if (!item) {

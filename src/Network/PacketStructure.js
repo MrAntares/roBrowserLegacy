@@ -11248,6 +11248,13 @@ PACKET.CZ.REQ_MERGE_ITEM.prototype.build = function () {
 
 // 0x96f
 PACKET.ZC.ACK_MERGE_ITEM = function PACKET_ZC_ACK_MERGE_ITEM(fp, end) {
+	// 3 bytes, the result alone, in the clients of 2012-02-14 to 02-20
+	if (end - fp.tell() < 5) {
+		this.index = 0;
+		this.count = 0;
+		this.result = fp.readUChar();
+		return;
+	}
 	this.index = fp.readUShort();
 	this.count = fp.readUShort();
 	this.result = fp.readUChar();
