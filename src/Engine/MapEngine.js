@@ -934,6 +934,8 @@ function cleanGameUI() {
 	// The dungeon belongs to this character's session (CLoginMode clears
 	// memorialWindowOpen when it connects to a zone server)
 	MemorialDungeon.close();
+	// an engine, not a UI component: it has no __loaded, so the task list below would skip it
+	EntryQueueEngine.clean();
 
 	const tasks = [
 		[BasicInfo, 'remove'],
@@ -943,8 +945,7 @@ function cleanGameUI() {
 		[ShortCut, 'clean'],
 		[Quest, 'clean'],
 		[PartyFriends, 'clean'],
-		[CashShop, 'clean'],
-		[EntryQueueEngine, 'clean']
+		[CashShop, 'clean']
 	];
 
 	for (const [target, method] of tasks) {
