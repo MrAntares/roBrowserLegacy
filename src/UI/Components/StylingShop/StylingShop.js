@@ -56,6 +56,8 @@ import cssText from './StylingShop.css?raw';
 const StylingShop = new GUIComponent('StylingShop', cssText);
 
 StylingShop.render = () => htmlText;
+// Escape closes the window before the game's Escape menu sees it
+StylingShop.captureKeyEvents = true;
 
 const TAB = Object.freeze({ BASE: 'base', ACCESSORY: 'accessory', COSTUME: 'costume', FAVORITE: 'favorite' });
 
@@ -354,10 +356,13 @@ StylingShop.init = function init() {
 };
 
 /**
- * ID_CLOSE: the window goes, the server is not told (CZ_REQ_STYLE_CLOSE follows a purchase only)
+ * ID_CLOSE. The 2026 client sends CZ_REQ_STYLE_CLOSE only after a purchase, but the server keeps
+ * the character busy (no NPC, skill or item) until it gets it, as Ragexe is left after closing
+ * without buying: it is sent whenever the window closes
  */
 StylingShop.close = function close() {
 	if (this.__active) {
+		Network.sendPacket(new PACKET.CZ.REQ_STYLE_CLOSE());
 		this.remove();
 	}
 };
@@ -376,7 +381,6 @@ StylingShop.onKeyDown = function onKeyDown(event) {
  */
 StylingShop.onResult = function onResult(flag) {
 	if (flag === 0) {
-		Network.sendPacket(new PACKET.CZ.REQ_STYLE_CLOSE());
 		// UIMyStyleWnd::RemoveSelectedStyle: the favourite bought is taken off the list, once it is
 		const bought = _purchase && _purchase.slot ? _slots.indexOf(_purchase.slot) : -1;
 		_purchase = null;
@@ -385,6 +389,7 @@ StylingShop.onResult = function onResult(flag) {
 		}
 		// msgstringtable writes the line break as \n, which the client unescapes when it loads the table
 		UIManager.showMessageBox(DB.getMessage(MSI.SUCCESS).replace(/\\n/g, '\n'), 'ok');
+		// with CZ_REQ_STYLE_CLOSE
 		this.close();
 	} else if (flag === 1 || flag === 2) {
 		_purchase = null;
@@ -1200,6 +1205,11 @@ StylingShop.onRemove = function onRemove() {
 	if (_prompt) {
 		_prompt.remove();
 		_prompt = null;
+	}
+	// the DOM is kept for the next opening: it must not keep blocking clicks
+	const ui = this.getRoot() && this.getRoot().querySelector('#StylingShop');
+	if (ui) {
+		ui.classList.remove('busy');
 	}
 	_purchase = null;
 	_session = null;
