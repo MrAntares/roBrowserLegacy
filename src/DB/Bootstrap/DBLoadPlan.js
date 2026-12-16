@@ -49,6 +49,7 @@ export function createDBLoadPlan(DB, context) {
 		loadHatEffectInfo,
 		loadItemDBTable,
 		loadItemInfo,
+		loadItemInfoList,
 		loadItemReformFile,
 		loadLaphineSysFile,
 		loadLaphineUpgFile,
@@ -155,7 +156,11 @@ export function createDBLoadPlan(DB, context) {
 			if (Array.isArray(customII) && customII.length > 0) {
 				// add custom client info table
 				iteminfoNames = iteminfoNames.concat(customII);
-				tryLoadLuaAliases(loadItemInfo, iteminfoNames, null, onLoad(), true);
+				if (typeof loadItemInfoList === 'function') {
+					loadItemInfoList(iteminfoNames, null, onLoad());
+				} else {
+					tryLoadLuaAliases(loadItemInfo, iteminfoNames, null, onLoad(), true);
+				}
 			} else {
 				iteminfoNames = iteminfoNames.concat(getSystemAliases('System/itemInfo.lub'));
 				tryLoadLuaAliases(loadItemInfo, iteminfoNames, null, onLoad());
@@ -239,7 +244,14 @@ export function createDBLoadPlan(DB, context) {
 				mergeRandomOptions,
 				onLoad()
 			);
-			loadItemDBTable(DB.LUA_PATH + 'ItemDBNameTbl.lub', null, onLoad());
+			const onItemDBEnd = onLoad();
+			loadItemDBTable(DB.LUA_PATH + 'ItemDBNameTbl.lub', null, () => {
+				if (PACKETVER.value >= 20200916) {
+					loadItemReformFile(DB.LUA_PATH + 'ItemReform/ItemReformSystem.lub', null, onItemDBEnd);
+				} else {
+					onItemDBEnd();
+				}
+			});
 
 			// Weapon tables
 			loadWeaponTable(DB.LUA_PATH + 'datainfo/weapontable.lub', null, onLoad());
@@ -367,11 +379,6 @@ export function createDBLoadPlan(DB, context) {
 			// LaphineUpg
 			if (PACKETVER.value >= 20170726) {
 				loadLaphineUpgFile(DB.LUA_PATH + 'datainfo/lapineupgradebox.lub', null, onLoad());
-			}
-
-			// ItemReform
-			if (PACKETVER.value >= 20200916) {
-				loadItemReformFile(DB.LUA_PATH + 'ItemReform/ItemReformSystem.lub', null, onLoad());
 			}
 
 			// EnchantList

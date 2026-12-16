@@ -446,4 +446,31 @@ describe('Core/ResourceCache', () => {
 		expect(stats.totalSize).toBe(10);
 		expect(await ResourceCache.getTrackedTotalSize()).toBe(10);
 	});
+
+	it('does not grant a fresh max-age window on CORS responses when Age and Date are hidden', () => {
+		const now = 1_700_000_000_000;
+
+		// CORS response with visible Cache-Control: max-age=3600 but hidden Age and Date -> unknown age -> null
+		expect(ResourceCache.computeExpiresAt('public, max-age=3600', null, now, null, null, true)).toBeNull();
+		expect(ResourceCache.computeExpiresAt('public, max-age=3600, immutable', null, now, null, null, true)).toBeNull();
+
+		// Same-origin response without Age/Date still receives the full max-age window
+		expect(ResourceCache.computeExpiresAt('public, max-age=3600', null, now, null, null, false)).toBe(
+			now + 3600 * 1000
+		);
+
+		// CORS response with exposed Age header uses the remaining freshness lifetime
+		expect(ResourceCache.computeExpiresAt('public, max-age=3600', null, now, '3500', null, true)).toBe(
+			now + 100 * 1000
+		);
+		expect(ResourceCache.computeExpiresAt('public, max-age=3600', null, now, '0', null, true)).toBe(
+			now + 3600 * 1000
+		);
+
+		// CORS response with exposed Date header computes apparent age from Date
+		const date3500sAgo = new Date(now - 3500 * 1000).toUTCString();
+		expect(ResourceCache.computeExpiresAt('public, max-age=3600', null, now, null, date3500sAgo, true)).toBe(
+			now + 100 * 1000
+		);
+	});
 });

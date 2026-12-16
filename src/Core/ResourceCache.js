@@ -264,24 +264,39 @@ class ResourceCache {
 	 * Compute the expiration timestamp (ms since epoch) from HTTP headers,
 	 * accounting for response age via HTTP `Age` and `Date` headers (RFC 9111).
 	 *
+	 * On CORS responses (`isCors = true`), browsers expose `Cache-Control` by default
+	 * while hiding `Age` and `Date` unless listed in `Access-Control-Expose-Headers`.
+	 * When both are absent on a CORS `max-age` response, the response's age is unknown,
+	 * so we return `null` rather than granting a fresh full `max-age` window in IndexedDB.
+	 *
 	 * @param {string|null|undefined} cacheControlHeader
 	 * @param {string|null|undefined} expiresHeader
 	 * @param {number} [now=Date.now()]
 	 * @param {string|number|null|undefined} [ageHeader=null]
 	 * @param {string|null|undefined} [dateHeader=null]
+	 * @param {boolean} [isCors=false]
 	 * @returns {number|null}
 	 */
-	static computeExpiresAt(cacheControlHeader, expiresHeader, now = Date.now(), ageHeader = null, dateHeader = null) {
+	static computeExpiresAt(
+		cacheControlHeader,
+		expiresHeader,
+		now = Date.now(),
+		ageHeader = null,
+		dateHeader = null,
+		isCors = false
+	) {
 		const cc = ResourceCache.parseCacheControl(cacheControlHeader);
 		if (cc.noStore || cc.noCache) {
 			return null;
 		}
 
+		let hasValidAge = false;
 		let ageSeconds = 0;
 		if (ageHeader !== null && ageHeader !== undefined && ageHeader !== '') {
 			const parsedAge = parseInt(String(ageHeader).trim(), 10);
-			if (!Number.isNaN(parsedAge) && parsedAge > 0) {
+			if (!Number.isNaN(parsedAge) && parsedAge >= 0) {
 				ageSeconds = parsedAge;
+				hasValidAge = true;
 			}
 		}
 
@@ -297,6 +312,9 @@ class ResourceCache {
 		}
 
 		if (cc.maxAge !== null) {
+			if (isCors && !hasValidAge && Number.isNaN(dateMs)) {
+				return null;
+			}
 			const remainingMs = Math.max(0, (cc.maxAge - ageSeconds) * 1000);
 			return now + remainingMs;
 		}
@@ -617,7 +635,8 @@ class ResourceCache {
 							metadata.expires,
 							now,
 							metadata.age,
-							metadata.date
+							metadata.date,
+							Boolean(metadata.isCors)
 						);
 
 			let hash = typeof metadata.hash === 'string' ? metadata.hash : null;
@@ -762,7 +781,8 @@ class ResourceCache {
 								metadata.expires,
 								now,
 								metadata.age,
-								metadata.date
+								metadata.date,
+								Boolean(metadata.isCors)
 							);
 
 				const updated = {

@@ -94,6 +94,7 @@ export function createDBServices(DB) {
 	const {
 		parseBuyingStoreItem,
 		loadItemInfo,
+		loadItemInfoList,
 		loadLaphineSysFile,
 		loadLaphineUpgFile,
 		loadItemDBTable,
@@ -162,6 +163,7 @@ export function createDBServices(DB) {
 		loadHatEffectInfo,
 		loadItemDBTable,
 		loadItemInfo,
+		loadItemInfoList,
 		loadItemReformFile,
 		loadLaphineSysFile,
 		loadLaphineUpgFile,

@@ -728,4 +728,202 @@ describe('DB/Items/ItemDatabase loadItemInfo parsed cache integration', () => {
 		expect(ItemTable[9201].identifiedDisplayName).toBe('BuiltInFallbackName');
 		expect(luaMocks.doFile).toHaveBeenCalledTimes(1);
 	});
+
+	it('preserves shared Lua tbl state and first-file-wins precedence for augmenting customItemInfo lists on cold, warm, and uncached loads', async () => {
+		const itemDb = createItemDatabase({}, () => 'windows-1252', {});
+		const baseBytes = makeBytes('tbl = { [501] = { identifiedDisplayName = "Red Potion" } }');
+		let supplementBytes = makeBytes('tbl[502] = { identifiedDisplayName = "Orange Potion v1" }');
+		let supplementName = 'Orange Potion v1';
+
+		// Simulate Lua global `tbl` and `_roItemInfoProcessed` state across doStringSync / doFile calls
+		let luaTbl = null;
+		let luaProcessed = null;
+
+		clientMocks.loadFile.mockImplementation((filename, onLoad, onError) => {
+			if (filename === 'System/base.lub') {
+				onLoad(baseBytes);
+			} else if (filename === 'System/supplement.lub') {
+				onLoad(supplementBytes);
+			} else if (onError) {
+				onError();
+			}
+		});
+
+		luaMocks.doFile.mockImplementation(async filename => {
+			if (filename === 'System/base.lub') {
+				luaTbl = {
+					501: { name: 'Red Potion', desc: 'Base red potion' }
+				};
+			} else if (filename === 'System/supplement.lub') {
+				// Augment existing `tbl` without recreating it — throws if `tbl` was cleared!
+				if (!luaTbl) {
+					throw new Error("attempt to index global 'tbl' (a nil value)");
+				}
+				luaTbl[501] = { name: 'Overwritten Red Potion', desc: 'Should not override' };
+				luaTbl[502] = { name: supplementName, desc: 'Supplemental orange potion' };
+			}
+		});
+
+		luaMocks.doStringSync.mockImplementation(code => {
+			if (code.includes('tbl = nil')) {
+				luaTbl = null;
+				luaProcessed = code.includes('_roItemInfoProcessed = {}') ? new Set() : null;
+				return;
+			}
+			if (code.includes('main_item()')) {
+				if (!luaTbl) {
+					throw new Error('tbl not defined');
+				}
+				for (const [id, entry] of Object.entries(luaTbl)) {
+					if (luaProcessed.has(id)) {
+						continue;
+					}
+					luaProcessed.add(id);
+					luaMocks.ctx.AddItem(
+						Number(id),
+						makeBytes(entry.name),
+						makeBytes('res_' + id),
+						makeBytes(entry.name),
+						makeBytes('res_' + id),
+						0,
+						0
+					);
+					luaMocks.ctx.AddItemIdentifiedDesc(Number(id), makeBytes(entry.desc));
+				}
+			}
+		});
+
+		const runList = files =>
+			new Promise(resolve => {
+				itemDb.loadItemInfoList(files, null, resolve);
+			});
+
+		// 1. Cold load: base creates tbl[501], supplement appends tbl[502] without recreating tbl
+		await runList(['base.lub', 'supplement.lub']);
+		await ParsedTableCache.flush();
+
+		expect(ItemTable[501].identifiedDisplayName).toBe('Red Potion');
+		expect(ItemTable[502].identifiedDisplayName).toBe('Orange Potion v1');
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(2);
+
+		// 2. Warm cached load: restores both items without running Lua again
+		itemDb.resetItemData();
+		await runList(['base.lub', 'supplement.lub']);
+
+		expect(ItemTable[501].identifiedDisplayName).toBe('Red Potion');
+		expect(ItemTable[502].identifiedDisplayName).toBe('Orange Potion v1');
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(2);
+
+		// 3. Updating only the supplemental file invalidates the combined cache entry and reparses both in order
+		itemDb.resetItemData();
+		supplementBytes = makeBytes('tbl[502] = { identifiedDisplayName = "Orange Potion v2" }');
+		supplementName = 'Orange Potion v2';
+		await runList(['base.lub', 'supplement.lub']);
+		await ParsedTableCache.flush();
+
+		expect(ItemTable[501].identifiedDisplayName).toBe('Red Potion');
+		expect(ItemTable[502].identifiedDisplayName).toBe('Orange Potion v2');
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(4);
+
+		// 4. With parsed caching disabled, augmenting second file still sees base `tbl`
+		ParsedTableCache.enabled = false;
+		itemDb.resetItemData();
+		await runList(['base.lub', 'supplement.lub']);
+
+		expect(ItemTable[501].identifiedDisplayName).toBe('Red Potion');
+		expect(ItemTable[502].identifiedDisplayName).toBe('Orange Potion v2');
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(6);
+	});
+
+	it('resolves ItemReform recipe IDs even when ItemDBNameTbl cache read is held until ItemReformSystem arrives', async () => {
+		const fakeDB = {};
+		const itemDb = createItemDatabase(fakeDB, () => 'windows-1252', {});
+		fakeDB.getItemIdfromBase = name => itemDb.ItemDatabase.getItemIdfromBase(name);
+		fakeDB.getReformInfo = id => itemDb.ItemDatabase.getReformInfo(id);
+
+		const nameTblBytes = makeBytes('ItemDBNameTbl = { Red_Potion = 501, Orange_Potion = 502, Jellopy = 909 }');
+		const reformBytes = makeBytes('ReformInfo = { [1] = { BaseItem = "Red_Potion", ResultItem = "Orange_Potion" } }');
+
+		clientMocks.loadFile.mockImplementation((filename, onLoad, onError) => {
+			if (filename === 'data/luafiles514/lua files/ItemDBNameTbl.lub') {
+				onLoad(nameTblBytes);
+			} else if (filename === 'data/luafiles514/lua files/ItemReform/ItemReformSystem.lub') {
+				onLoad(reformBytes);
+			} else if (onError) {
+				onError();
+			}
+		});
+
+		luaMocks.doStringSync.mockImplementation(code => {
+			if (code.includes('main_itemDBTable()')) {
+				luaMocks.ctx.AddDBItemName(makeBytes('Red_Potion'), 501);
+				luaMocks.ctx.AddDBItemName(makeBytes('Orange_Potion'), 502);
+				luaMocks.ctx.AddDBItemName(makeBytes('Jellopy'), 909);
+			} else if (code.includes('main_itemReform()')) {
+				luaMocks.ctx.AddReformInfo(
+					1,
+					makeBytes('Red_Potion'),
+					makeBytes('Orange_Potion'),
+					0,
+					0,
+					0,
+					0,
+					0,
+					makeBytes(''),
+					0,
+					0
+				);
+				luaMocks.ctx.ReformInfoAddMaterial(1, makeBytes('Jellopy'), 5);
+			}
+		});
+
+		// 1. Prime parsed cache for ItemDBNameTbl.lub
+		await new Promise(resolve => {
+			itemDb.loadItemDBTable('data/luafiles514/lua files/ItemDBNameTbl.lub', null, resolve);
+		});
+		await ParsedTableCache.flush();
+		itemDb.resetItemData();
+
+		// 2. Hold ItemDBNameTbl's IndexedDB read until ItemReformSystem arrives and finishes
+		let releaseNameCacheRead;
+		const origGet = ParsedTableCache.get.bind(ParsedTableCache);
+		const getSpy = vi.spyOn(ParsedTableCache, 'get').mockImplementation(async (...args) => {
+			await new Promise(resolve => {
+				releaseNameCacheRead = resolve;
+			});
+			return origGet(...args);
+		});
+
+		const nameDone = new Promise(resolve => {
+			itemDb.loadItemDBTable('data/luafiles514/lua files/ItemDBNameTbl.lub', null, resolve);
+		});
+		// Wait a tick so loadItemDBTable enters ParsedTableCache.get and blocks on the held read
+		await new Promise(r => setTimeout(r, 10));
+
+		// Now ItemReformSystem arrives and finishes while ItemDBNameTbl is still waiting on IndexedDB
+		await new Promise(resolve => {
+			itemDb.loadItemReformFile('data/luafiles514/lua files/ItemReform/ItemReformSystem.lub', null, resolve);
+		});
+
+		// Release the held ItemDBNameTbl cache read and wait for it to complete
+		releaseNameCacheRead();
+		await nameDone;
+		getSpy.mockRestore();
+
+		const info = itemDb.ItemDatabase.getReformInfo(1);
+		expect(info).not.toBeNull();
+		expect(info.BaseItemId).toBe(501);
+		expect(info.ResultItemId).toBe(502);
+		expect(info.Materials[0].MaterialItemID).toBe(909);
+
+		// 3. Also verify missing ItemDBNameTbl.lub still invokes onEnd so chained reform loading proceeds
+		let missingCallbackFired = false;
+		await new Promise(resolve => {
+			itemDb.loadItemDBTable('data/luafiles514/lua files/MissingItemDBNameTbl.lub', null, () => {
+				missingCallbackFired = true;
+				resolve();
+			});
+		});
+		expect(missingCallbackFired).toBe(true);
+	});
 });

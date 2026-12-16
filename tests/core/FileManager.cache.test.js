@@ -19,7 +19,7 @@ function bufferToString(buffer) {
 	return String.fromCharCode(...new Uint8Array(buffer));
 }
 
-function makeResponse({ status = 200, body = '', headers = {} }) {
+function makeResponse({ status = 200, body = '', headers = {}, type = 'basic' }) {
 	const normalized = new Map();
 	for (const [k, v] of Object.entries(headers)) {
 		normalized.set(k.toLowerCase(), v);
@@ -27,6 +27,7 @@ function makeResponse({ status = 200, body = '', headers = {} }) {
 	const buf = typeof body === 'string' ? makeBuffer(body) : body;
 	return {
 		status,
+		type,
 		ok: status >= 200 && status < 300,
 		headers: {
 			get: name => normalized.get(name.toLowerCase()) ?? null
@@ -598,5 +599,81 @@ describe('Core/FileManager persistent resource cache integration', () => {
 			{ skipHttpCache: false }
 		);
 		expect(saveFileSpy).toHaveBeenCalledTimes(1);
+	});
+
+	it('17. does not grant a fresh IndexedDB window for CORS max-age responses with hidden Age and Date', async () => {
+		FileManager.remoteClient = 'https://cdn.example.com/remote/';
+
+		const fetchMock = vi
+			.fn()
+			// First load: CORS response with visible Cache-Control: max-age=3600 and ETag, but Age & Date hidden by CORS
+			.mockResolvedValueOnce(
+				makeResponse({
+					status: 200,
+					type: 'cors',
+					body: 'CDN-ASSET-V1',
+					headers: {
+						ETag: '"cdn-etag-1"',
+						'Cache-Control': 'public, max-age=3600',
+						'Content-Type': 'application/x-ro-spr'
+					}
+				})
+			)
+			// Second load: must revalidate via If-None-Match rather than serving fresh from IDB; 304 also hides Age & Date
+			.mockResolvedValueOnce(
+				makeResponse({
+					status: 304,
+					type: 'cors',
+					headers: {
+						ETag: '"cdn-etag-1"',
+						'Cache-Control': 'public, max-age=3600'
+					}
+				})
+			)
+			// Third load: still must revalidate because 304 also had unknown CORS age
+			.mockResolvedValueOnce(
+				makeResponse({
+					status: 200,
+					type: 'cors',
+					body: 'CDN-ASSET-V2',
+					headers: {
+						ETag: '"cdn-etag-2"',
+						'Cache-Control': 'public, max-age=3600',
+						Age: '3500',
+						'Content-Type': 'application/x-ro-spr'
+					}
+				})
+			);
+		globalThis.fetch = fetchMock;
+
+		const first = await getHTTPAsync('data/sprite/cdn_asset.spr');
+		expect(bufferToString(first.buffer)).toBe('CDN-ASSET-V1');
+		await new Promise(r => setTimeout(r, 20));
+
+		const ns = FileManager.getCacheNamespace();
+		const cached1 = await ResourceCache.get('data/sprite/cdn_asset.spr', ns);
+		expect(cached1).not.toBeNull();
+		expect(cached1.expiresAt).toBeNull();
+
+		// Second request revalidates with If-None-Match and receives 304
+		const second = await getHTTPAsync('data/sprite/cdn_asset.spr');
+		expect(bufferToString(second.buffer)).toBe('CDN-ASSET-V1');
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+		expect(fetchMock.mock.calls[1][1]).toEqual({ headers: { 'If-None-Match': '"cdn-etag-1"' } });
+		await new Promise(r => setTimeout(r, 20));
+
+		const cached2 = await ResourceCache.get('data/sprite/cdn_asset.spr', ns);
+		expect(cached2.expiresAt).toBeNull();
+
+		// Third request revalidates again and receives updated 200 with exposed Age: 3500 (100s remaining)
+		const third = await getHTTPAsync('data/sprite/cdn_asset.spr');
+		expect(bufferToString(third.buffer)).toBe('CDN-ASSET-V2');
+		expect(fetchMock).toHaveBeenCalledTimes(3);
+		await new Promise(r => setTimeout(r, 20));
+
+		// Fourth request can now use the remaining 100s fresh window without hitting network
+		const fourth = await getHTTPAsync('data/sprite/cdn_asset.spr');
+		expect(bufferToString(fourth.buffer)).toBe('CDN-ASSET-V2');
+		expect(fetchMock).toHaveBeenCalledTimes(3);
 	});
 });

@@ -71,21 +71,47 @@ function extractFetchHeaders(headers) {
 }
 
 /**
+ * Determine whether a target URL is cross-origin relative to the current execution context.
+ *
+ * @param {string} url
+ * @returns {boolean}
+ */
+function isCrossOriginUrl(url) {
+	try {
+		const base =
+			typeof self !== 'undefined' && self.location && self.location.href ? self.location.href : undefined;
+		if (!base) {
+			return false;
+		}
+		const current = new URL(base);
+		if (current.origin === 'null') {
+			return false;
+		}
+		const resolved = new URL(url, base);
+		return resolved.origin !== current.origin;
+	} catch (_e) {
+		return false;
+	}
+}
+
+/**
  * Perform an HTTP GET request using Fetch API (with XHR fallback),
  * supporting conditional If-None-Match requests and HTTP 304 responses.
  *
  * @param {string} url
  * @param {string|null} etag
- * @returns {Promise<{status: number, buffer: ArrayBuffer|null, headers: object}>}
+ * @returns {Promise<{status: number, buffer: ArrayBuffer|null, headers: object, isCors: boolean}>}
  */
 function fetchRemoteResource(url, etag) {
 	if (typeof fetch !== 'undefined') {
 		const options = etag ? { headers: { 'If-None-Match': etag } } : undefined;
 		return fetch(url, options).then(response => {
 			const headers = extractFetchHeaders(response.headers);
+			const isCors =
+				typeof response.type === 'string' ? response.type === 'cors' : isCrossOriginUrl(response.url || url);
 
 			if (response.status === 304) {
-				return { status: 304, buffer: null, headers };
+				return { status: 304, buffer: null, headers, isCors };
 			}
 
 			if (!response.ok) {
@@ -100,7 +126,8 @@ function fetchRemoteResource(url, etag) {
 			return response.arrayBuffer().then(buffer => ({
 				status: response.status,
 				buffer,
-				headers
+				headers,
+				isCors
 			}));
 		});
 	}
@@ -123,15 +150,16 @@ function fetchRemoteResource(url, etag) {
 				date: xhr.getResponseHeader('Date'),
 				contentType: xhr.getResponseHeader('Content-Type') || ''
 			};
+			const isCors = isCrossOriginUrl(xhr.responseURL || url);
 
 			if (xhr.status === 304) {
-				resolve({ status: 304, buffer: null, headers });
+				resolve({ status: 304, buffer: null, headers, isCors });
 			} else if (xhr.status === 200) {
 				if (headers.contentType.indexOf('text/html') !== -1) {
 					reject(new Error('Received HTML instead of binary data (likely 404 page)'));
 					return;
 				}
-				resolve({ status: 200, buffer: xhr.response, headers });
+				resolve({ status: 200, buffer: xhr.response, headers, isCors });
 			} else {
 				reject(new Error('HTTP ' + xhr.status));
 			}
@@ -515,7 +543,8 @@ class FileManager {
 							expires: response.headers.expires,
 							lastModified: response.headers.lastModified,
 							age: response.headers.age,
-							date: response.headers.date
+							date: response.headers.date,
+							isCors: response.isCors
 						},
 						namespace
 					);
@@ -543,6 +572,7 @@ class FileManager {
 						lastModified: response.headers.lastModified,
 						age: response.headers.age,
 						date: response.headers.date,
+						isCors: response.isCors,
 						source: 'remote'
 					},
 					namespace
