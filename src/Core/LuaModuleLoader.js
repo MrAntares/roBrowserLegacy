@@ -963,6 +963,39 @@ class LuaModuleLoader {
 	}
 
 	/**
+	 * When `usingEnglishProject` is enabled, prefer `SystemEN/` search templates
+	 * ahead of `System/` while preserving the relative order of all other entries.
+	 *
+	 * @param {string[]} searchPaths
+	 * @returns {string[]}
+	 */
+	static prioritizeEnglishProjectPaths(searchPaths) {
+		if (!Configs.get('usingEnglishProject', false)) {
+			return searchPaths;
+		}
+		const firstSystemIdx = searchPaths.findIndex(p => /^System\//i.test(p));
+		if (firstSystemIdx === -1) {
+			return searchPaths;
+		}
+		const systemEnPaths = [];
+		const remaining = [];
+		for (let i = 0; i < searchPaths.length; i++) {
+			const entry = searchPaths[i];
+			if (/^SystemEN\//i.test(entry)) {
+				systemEnPaths.push(entry);
+			} else {
+				remaining.push(entry);
+			}
+		}
+		if (systemEnPaths.length === 0) {
+			return searchPaths;
+		}
+		const insertIdx = remaining.findIndex(p => /^System\//i.test(p));
+		remaining.splice(insertIdx, 0, ...systemEnPaths);
+		return remaining;
+	}
+
+	/**
 	 * Resolve effective search paths for a Lua VM.
 	 * Distinguishes an omitted `overrideSearchPaths` (`undefined`/`null`) from an
 	 * explicitly empty path (`''` or `[]`), which returns `[]` to disable path-template lookups.
@@ -982,15 +1015,19 @@ class LuaModuleLoader {
 		if (lua && _vmState.has(lua)) {
 			const state = _vmState.get(lua);
 			if (state && Array.isArray(state.searchPaths)) {
-				return LuaModuleLoader.dedupeArray([...fromConfigs, ...state.searchPaths]);
+				return LuaModuleLoader.dedupeArray([
+					...fromConfigs,
+					...LuaModuleLoader.prioritizeEnglishProjectPaths(state.searchPaths)
+				]);
 			}
 		}
 
+		const basePaths = LuaModuleLoader.prioritizeEnglishProjectPaths([..._config.searchPaths]);
 		if (fromConfigs.length > 0) {
-			return LuaModuleLoader.dedupeArray([...fromConfigs, ..._config.searchPaths]);
+			return LuaModuleLoader.dedupeArray([...fromConfigs, ...basePaths]);
 		}
 
-		return [..._config.searchPaths];
+		return basePaths;
 	}
 
 	/**

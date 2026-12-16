@@ -11,10 +11,18 @@ export function createSignBoardDatabase(getUserCharpage) {
 	const resolveUserCharpage = typeof getUserCharpage === 'function' ? getUserCharpage : () => getUserCharpage;
 	const SignBoardTranslatedTable = {};
 	let SignBoardTable = {};
+
+	function resetSignBoardData() {
+		for (const key of Object.keys(SignBoardTranslatedTable)) {
+			delete SignBoardTranslatedTable[key];
+		}
+		SignBoardTable = {};
+	}
 	function loadSignBoardData(filename, callback, onEnd) {
 		Client.loadFile(
 			filename,
 			async function (file) {
+				let wasSuccessful = false;
 				try {
 					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
 					if (!buffer || !(buffer.byteLength > 0)) {
@@ -71,14 +79,21 @@ export function createSignBoardDatabase(getUserCharpage) {
 
 					if (parsed) {
 						Object.assign(SignBoardTranslatedTable, parsed);
+						wasSuccessful = true;
 					}
 				} catch (error) {
 					console.error('[loadSignBoardData] Error: ', error);
 				} finally {
-					onEnd();
+					if (typeof onEnd === 'function') {
+						onEnd(wasSuccessful);
+					}
 				}
 			},
-			onEnd
+			() => {
+				if (typeof onEnd === 'function') {
+					onEnd(false);
+				}
+			}
 		);
 	}
 
@@ -222,5 +237,5 @@ export function createSignBoardDatabase(getUserCharpage) {
 			return SignBoardTranslatedTable[description] || description;
 		}
 	}
-	return { SignBoardDatabase, loadSignBoardData, loadSignBoardList };
+	return { SignBoardDatabase, loadSignBoardData, loadSignBoardList, resetSignBoardData };
 }

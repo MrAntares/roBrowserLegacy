@@ -147,6 +147,11 @@
 		loadLua: false,
 
 		/**
+		 * @type {boolean} try English Translation Project (`SystemEN/`) files before `System/` ?
+		 */
+		usingEnglishProject: false,
+
+		/**
 		 * @type {function} callback to execute once roBrowser is ready
 		 */
 		onReady: null,

@@ -15,7 +15,13 @@ import * as legacyItemRows from 'DB/Items/LegacyItemRows.js';
 import { mergeAccessoryNames, mergeRobeNames, mergeRandomOptions } from 'DB/Items/ResourceTableRows.js';
 import { loadWeaponTable } from 'DB/Items/WeaponTableLoader.js';
 import { createMapLoaders } from 'DB/Map/MapLoaders.js';
-import { createMapDatabase, setLegacyMapMusic, setLegacyMapName, resetLoadedMapNames } from 'DB/Map/MapDatabase.js';
+import {
+	createMapDatabase,
+	setLegacyMapMusic,
+	setLegacyMapName,
+	resetLoadedMapNames,
+	resetLoadedTownInfo
+} from 'DB/Map/MapDatabase.js';
 import { createSignBoardDatabase } from 'DB/Map/SignBoardDatabase.js';
 import {
 	createNavigationSystem,
@@ -39,7 +45,12 @@ import ExternalSettings, { loadExternalSettings } from 'DB/System/ExternalSettin
 import { loadStateIconInfo } from 'DB/Status/StatusInfoLoader.js';
 import { createTableLoaders } from 'DB/Loaders/TableLoader.js';
 import loadFontFromClient from 'DB/Loaders/ClientFont.js';
-import { getSystemAliases, tryLoadLuaAliases } from 'DB/Loaders/LuaAliases.js';
+import {
+	getEnglishProjectAliases,
+	getSystemAliases,
+	getSystemFileCandidates,
+	tryLoadLuaAliases
+} from 'DB/Loaders/LuaAliases.js';
 import { createLuaTableLoaders } from 'DB/Loaders/LuaTableLoader.js';
 import { startLua } from 'DB/Loaders/LuaRuntime.js';
 
@@ -124,6 +135,8 @@ export function createDBServices(DB) {
 		resetClientData: () => {
 			itemDatabase.resetItemData();
 			resetSystemData();
+			resetLoadedTownInfo();
+			signBoards.resetSignBoardData();
 			resetMapSkyData();
 			ExternalSettings.reset();
 		},
@@ -155,7 +168,9 @@ export function createDBServices(DB) {
 		parseBuyingStoreItem,
 		clearNavigationMobIndex,
 		fillNaviTable,
+		getEnglishProjectAliases,
 		getSystemAliases,
+		getSystemFileCandidates,
 		loadAttendanceFile,
 		loadBSONFile,
 		loadCSV,

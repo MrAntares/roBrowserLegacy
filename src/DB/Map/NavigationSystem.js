@@ -1,6 +1,6 @@
 import Configs from 'Core/Configs.js';
 import WorldMap from 'DB/Map/WorldMap.js';
-import MapInfo from 'DB/Map/MapTable.js';
+import { getMapInfoEntry } from 'DB/Map/MapDatabase.js';
 import {
 	applyNavigationDistanceEra,
 	applyNavigationLinkEra,
@@ -152,7 +152,7 @@ function findWorldMapEntry(mapName) {
 
 function getNavigationMapDisplayName(mapName) {
 	const normalizedMap = normalizeNaviMapName(mapName);
-	const mapInfo = MapInfo[normalizedMap + '.rsw'] || MapInfo[normalizedMap] || null;
+	const mapInfo = getMapInfoEntry(normalizedMap + '.rsw') || getMapInfoEntry(normalizedMap);
 
 	if (mapInfo && mapInfo.displayName) {
 		return mapInfo.displayName;

@@ -6,12 +6,36 @@ import TownInfo from 'DB/TownInfo.js';
 
 export const MapTable = {};
 export const mapState = { mapalias: {} };
+export const LoadedMapInfo = {};
+export const LoadedTownInfo = {};
 const mapNames = new WeakMap();
 const loadedDisplayNames = new Set();
 const builtInDisplayNames = new Map(Object.entries(MapInfo).map(([key, info]) => [key, info.displayName]));
 
+export function getMapInfoEntry(mapname) {
+	if (Object.prototype.hasOwnProperty.call(LoadedMapInfo, mapname)) {
+		return LoadedMapInfo[mapname];
+	}
+	return MapInfo[mapname] || null;
+}
+
 export function resetLoadedMapNames() {
 	loadedDisplayNames.clear();
+	for (const key of Object.keys(LoadedMapInfo)) {
+		delete LoadedMapInfo[key];
+	}
+}
+
+export function mergeLoadedTownInfo(parsedTowns) {
+	if (parsedTowns && typeof parsedTowns === 'object') {
+		Object.assign(LoadedTownInfo, parsedTowns);
+	}
+}
+
+export function resetLoadedTownInfo() {
+	for (const key of Object.keys(LoadedTownInfo)) {
+		delete LoadedTownInfo[key];
+	}
 }
 
 function ensureMap(key) {
@@ -27,14 +51,14 @@ function attachMapName(key, map) {
 		configurable: true,
 		get() {
 			return (
-				(loadedDisplayNames.has(key) && MapInfo[key] && MapInfo[key].displayName) ||
+				(loadedDisplayNames.has(key) && LoadedMapInfo[key] && LoadedMapInfo[key].displayName) ||
 				state.legacyName ||
 				builtInDisplayNames.get(key)
 			);
 		},
 		set(value) {
-			if (loadedDisplayNames.has(key) && MapInfo[key] && MapInfo[key].displayName)
-				MapInfo[key].displayName = value;
+			if (loadedDisplayNames.has(key) && LoadedMapInfo[key] && LoadedMapInfo[key].displayName)
+				LoadedMapInfo[key].displayName = value;
 			else state.legacyName = value;
 		}
 	});
@@ -75,9 +99,32 @@ export function createMapDatabase(DB, getUserCharpage) {
 					const userCharpage = resolveUserCharpage();
 
 					// create mapInfo required functions in context
+					const parsedMapInfo = {};
+					const parsedDisplayNames = new Set();
+
+					function ensureParsedMapInfo(decodedName) {
+						if (parsedMapInfo[decodedName]) {
+							return parsedMapInfo[decodedName];
+						}
+						const existing = getMapInfoEntry(decodedName);
+						if (!existing) {
+							return null;
+						}
+						parsedMapInfo[decodedName] = {
+							...existing,
+							signName: existing.signName
+								? { ...existing.signName }
+								: {
+										subTitle: null,
+										mainTitle: null
+									}
+						};
+						return parsedMapInfo[decodedName];
+					}
+
 					ctx.AddMapDisplayName = (name, displayName, notify_enter) => {
 						const decoded_name = userStringDecoder.decode(name);
-						MapInfo[decoded_name] = {
+						parsedMapInfo[decoded_name] = {
 							displayName: userStringDecoder.decode(displayName, userCharpage),
 							notifyEnter: notify_enter,
 							signName: {
@@ -86,31 +133,37 @@ export function createMapDatabase(DB, getUserCharpage) {
 							},
 							backgroundBmp: null
 						};
-						loadedDisplayNames.add(decoded_name);
+						parsedDisplayNames.add(decoded_name);
 
 						return 1;
 					};
 
 					ctx.AddMapSignName = (name, subTitle, mainTitle) => {
 						const decoded_name = userStringDecoder.decode(name);
-						const decoded_subTitle =
-							subTitle && subTitle.length > 1 ? userStringDecoder.decode(subTitle, userCharpage) : null;
-						const decoded_mainTitle =
-							mainTitle && mainTitle.length > 1
-								? userStringDecoder.decode(mainTitle, userCharpage)
-								: null;
-						MapInfo[decoded_name].signName = {
-							subTitle: decoded_subTitle,
-							mainTitle: decoded_mainTitle
-						};
+						const entry = ensureParsedMapInfo(decoded_name);
+						if (entry) {
+							const decoded_subTitle =
+								subTitle && subTitle.length > 1
+									? userStringDecoder.decode(subTitle, userCharpage)
+									: null;
+							const decoded_mainTitle =
+								mainTitle && mainTitle.length > 1
+									? userStringDecoder.decode(mainTitle, userCharpage)
+									: null;
+							entry.signName = {
+								subTitle: decoded_subTitle,
+								mainTitle: decoded_mainTitle
+							};
+						}
 						return 1;
 					};
 
 					ctx.AddMapBackgroundBmp = (name, backgroundBmp) => {
 						const decoded_name = userStringDecoder.decode(name);
-						MapInfo[decoded_name].backgroundBmp = backgroundBmp
-							? userStringDecoder.decode(backgroundBmp)
-							: 'field';
+						const entry = ensureParsedMapInfo(decoded_name);
+						if (entry) {
+							entry.backgroundBmp = backgroundBmp ? userStringDecoder.decode(backgroundBmp) : 'field';
+						}
 						return 1;
 					};
 
@@ -122,6 +175,12 @@ export function createMapDatabase(DB, getUserCharpage) {
 
 					// execute main function
 					instance.doStringSync('main()');
+					for (const [key, info] of Object.entries(parsedMapInfo)) {
+						LoadedMapInfo[key] = info;
+					}
+					for (const key of parsedDisplayNames) {
+						loadedDisplayNames.add(key);
+					}
 					updateMapTable();
 					success = true;
 				} catch (error) {
@@ -170,6 +229,9 @@ export function createMapDatabase(DB, getUserCharpage) {
 	}
 	class MapDatabase {
 		static getTownInfo(mapname) {
+			if (Object.prototype.hasOwnProperty.call(LoadedTownInfo, mapname)) {
+				return LoadedTownInfo[mapname];
+			}
 			return TownInfo[mapname] || null;
 		}
 		static getMap(mapname) {
@@ -197,7 +259,7 @@ export function createMapDatabase(DB, getUserCharpage) {
 		}
 
 		static getMapInfo(mapname) {
-			return MapInfo[mapname] || null;
+			return getMapInfoEntry(mapname);
 		}
 
 		static isIndoor(mapname) {
