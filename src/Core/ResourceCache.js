@@ -671,7 +671,8 @@ class ResourceCache {
 
 	/**
 	 * Refresh HTTP metadata for an existing cached resource after an HTTP 304 Not Modified response.
-	 * Preserves the stored binary payload and hash.
+	 * Reads, validates, and updates (or deletes on `no-store` with byte accounting) in a single
+	 * atomic readwrite transaction so evicted or replaced entries are never resurrected.
 	 *
 	 * @param {string} path
 	 * @param {object} [metadata={}]
@@ -685,44 +686,92 @@ class ResourceCache {
 		}
 
 		const normalizedPath = ResourceCache.normalizePath(path);
-		const existing = await ResourceCache.get(normalizedPath, namespace);
-		if (!existing) {
+		if (!normalizedPath) {
 			return false;
 		}
 
-		const now = typeof metadata.cachedAt === 'number' ? metadata.cachedAt : Date.now();
-		const cacheControl =
-			metadata.cacheControl !== undefined && metadata.cacheControl !== null
-				? metadata.cacheControl
-				: existing.cacheControl;
-		const cc = ResourceCache.parseCacheControl(cacheControl);
-
-		if (cc.noStore) {
-			await ResourceCache.delete(normalizedPath, namespace);
-			return false;
-		}
-
-		const expiresAt =
-			typeof metadata.expiresAt === 'number'
-				? metadata.expiresAt
-				: ResourceCache.computeExpiresAt(cacheControl, metadata.expires, now, metadata.age, metadata.date);
-
-		const updated = {
-			...existing,
-			etag: typeof metadata.etag === 'string' && metadata.etag.trim() ? metadata.etag.trim() : existing.etag,
-			lastModified: metadata.lastModified || existing.lastModified,
-			cacheControl: cacheControl || null,
-			expiresAt,
-			immutable: cc.immutable,
-			noCache: cc.noCache,
-			mustRevalidate: cc.mustRevalidate,
-			cachedAt: now,
-			lastAccessed: now
-		};
+		const key = ResourceCache.makeKey(normalizedPath, namespace);
+		const expectedEtag =
+			typeof metadata.expectedEtag === 'string' && metadata.expectedEtag.trim()
+				? metadata.expectedEtag.trim()
+				: null;
 
 		try {
-			await ResourceCache._putRecord(db, updated);
-			return true;
+			const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
+			const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, 'readwrite');
+			const store = tx.objectStore(STORE_NAME);
+			const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
+			let updatedOk = false;
+
+			const getReq = store.get(key);
+			getReq.onsuccess = () => {
+				const existing = getReq.result;
+				if (!existing) {
+					return;
+				}
+				if (expectedEtag && existing.etag !== expectedEtag) {
+					return;
+				}
+
+				const now = typeof metadata.cachedAt === 'number' ? metadata.cachedAt : Date.now();
+				const cacheControl =
+					metadata.cacheControl !== undefined && metadata.cacheControl !== null
+						? metadata.cacheControl
+						: existing.cacheControl;
+				const cc = ResourceCache.parseCacheControl(cacheControl);
+
+				if (cc.noStore) {
+					const removedSize =
+						typeof existing.size === 'number' ? existing.size : existing.data?.byteLength || 0;
+					store.delete(key);
+					if (metaStore && removedSize > 0) {
+						const metaReq = metaStore.get(TOTAL_SIZE_KEY);
+						metaReq.onsuccess = () => {
+							const meta = metaReq.result;
+							if (meta && typeof meta.totalSize === 'number') {
+								metaStore.put({
+									key: TOTAL_SIZE_KEY,
+									totalSize: Math.max(0, meta.totalSize - removedSize)
+								});
+							}
+						};
+					}
+					return;
+				}
+
+				const expiresAt =
+					typeof metadata.expiresAt === 'number'
+						? metadata.expiresAt
+						: ResourceCache.computeExpiresAt(
+								cacheControl,
+								metadata.expires,
+								now,
+								metadata.age,
+								metadata.date
+							);
+
+				const updated = {
+					...existing,
+					etag:
+						typeof metadata.etag === 'string' && metadata.etag.trim()
+							? metadata.etag.trim()
+							: existing.etag,
+					lastModified: metadata.lastModified || existing.lastModified,
+					cacheControl: cacheControl || null,
+					expiresAt,
+					immutable: cc.immutable,
+					noCache: cc.noCache,
+					mustRevalidate: cc.mustRevalidate,
+					cachedAt: now,
+					lastAccessed: now
+				};
+
+				store.put(updated);
+				updatedOk = true;
+			};
+
+			await awaitTransaction(tx);
+			return updatedOk;
 		} catch (err) {
 			console.warn('[ResourceCache] Failed to refresh metadata for', normalizedPath, err?.message || err);
 			return false;
@@ -1027,20 +1076,6 @@ class ResourceCache {
 			};
 		};
 
-		await awaitTransaction(tx);
-	}
-
-	/**
-	 * Internal helper to write a record in a single readwrite transaction.
-	 *
-	 * @param {IDBDatabase} db
-	 * @param {object} record
-	 * @returns {Promise<void>}
-	 */
-	static async _putRecord(db, record) {
-		const tx = db.transaction(STORE_NAME, 'readwrite');
-		const store = tx.objectStore(STORE_NAME);
-		store.put(record);
 		await awaitTransaction(tx);
 	}
 

@@ -501,6 +501,7 @@ class FileManager {
 					ResourceCache.refreshMetadata(
 						normalizedPath,
 						{
+							expectedEtag: conditionalEtag,
 							etag: response.headers.etag,
 							cacheControl: response.headers.cacheControl,
 							expires: response.headers.expires,
