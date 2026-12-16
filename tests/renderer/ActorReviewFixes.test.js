@@ -27,6 +27,26 @@ describe("the Mado armour's body (CPlayer::LoadEquip)", () => {
 	});
 });
 
+describe("the Mado armour's palette (EquipmentResourceMgr::GetBodyPalName)", () => {
+	const PAL = 'data/palette/\xb8\xf6/';
+
+	it("swaps the Mechanic's 미케닉_마도기어_ palette for 미케닉_마도아머_", () => {
+		expect(madogearArmorPath(PAL + '\xb9\xcc\xc4\xc9\xb4\xd0_\xb8\xb6\xb5\xb5\xb1\xe2\xbe\xee_\xb3\xb2_3.pal')).toBe(
+			PAL + '\xb9\xcc\xc4\xc9\xb4\xd0_\xb8\xb6\xb5\xb5\xbe\xc6\xb8\xd3_\xb3\xb2_3.pal'
+		);
+	});
+
+	it("swaps the Meister's MEISTER_MADOGEAR1 palette, in either case", () => {
+		expect(madogearArmorPath(PAL + 'meister_madogear1_\xb3\xb2_3.pal')).toBe(PAL + 'meister_madogear2_\xb3\xb2_3.pal');
+		expect(madogearArmorPath(PAL + 'MEISTER_MADOGEAR1_\xb3\xb2_3.pal')).toBe(PAL + 'meister_madogear2_\xb3\xb2_3.pal');
+	});
+
+	it('leaves the folder alone', () => {
+		const dir = 'data/palette/\xb8\xb6\xb5\xb5\xb1\xe2\xbe\xee_/';
+		expect(madogearArmorPath(dir + 'knight_\xb3\xb2_3.pal')).toBe(dir + 'knight_\xb3\xb2_3.pal');
+	});
+});
+
 describe("the Mado armour's shadow (CPc::SetSprJob)", () => {
 	it('is 1.5 for the Mechanic and Meister armour, 1.12 for the baby', () => {
 		expect(madogearShadowSize(4086, 2, 2)).toBe(1.5);
