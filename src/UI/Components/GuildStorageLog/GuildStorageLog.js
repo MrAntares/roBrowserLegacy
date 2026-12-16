@@ -15,6 +15,7 @@ import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import KEYS from 'Controls/KeyEventHandler.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
+import PACKETVER from 'Network/PacketVerManager.js';
 import { CATEGORY, splitLogs, pageCount, pageRows, pageText } from './GuildStorageLogPages.js';
 import 'UI/Elements/Elements.js';
 import htmlText from './GuildStorageLog.html?raw';
@@ -38,6 +39,19 @@ export const GUILDSTORAGE_LOG = Object.freeze({
 	EMPTY: 2,
 	FAILED: 3
 });
+
+/**
+ * getItemName marks up a forged weapon's maker (<font color>); the client
+ * draws the whole row in one colour, so only its text is kept
+ *
+ * @param {string} html
+ * @return {string}
+ */
+function plainText(html) {
+	const template = document.createElement('template');
+	template.innerHTML = html;
+	return template.content.textContent;
+}
 
 const GuildStorageLog = new GUIComponent('GuildStorageLog', cssText);
 
@@ -81,6 +95,10 @@ GuildStorageLog.init = function init() {
  * @param {object} pkt - PACKET.ZC.ACK_GUILDSTORAGE_LOG
  */
 GuildStorageLog.onLog = function onLog(pkt) {
+	// Not this window before 2013-10-02 (see PACKET.ZC.ACK_GUILDSTORAGE_LOG)
+	if (PACKETVER.value < 20131002) {
+		return;
+	}
 	switch (pkt.result) {
 		case GUILDSTORAGE_LOG.SUCCESS:
 			_received.push(...pkt.logs);
@@ -186,7 +204,7 @@ GuildStorageLog.update = function update() {
 		row.appendChild(icon);
 
 		const cells = [
-			['item', DB.getItemName(log)],
+			['item', plainText(DB.getItemName(log))],
 			['count', String(Math.abs(log.count))],
 			['name', log.name],
 			['time', log.time]

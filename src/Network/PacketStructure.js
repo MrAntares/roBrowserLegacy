@@ -11794,10 +11794,16 @@ PACKET.ZC.USE_SKILL2.size = 17;
 // 0x9da
 PACKET.ZC.ACK_GUILDSTORAGE_LOG = function PACKET_ZC_ACK_GUILDSTORAGE_LOG(fp, end) {
 	const ids4 = PACKETVER.value >= 20181121; // item and card ids: uint32 or uint16
+	const size = ids4 ? 93 : 83; // one entry
+	this.logs = [];
+	// The 2013-09-11 to 10-01 clients had a 2- and a 10-byte packet here
+	if (end - fp.tell() < 4) {
+		this.result = -1;
+		return;
+	}
 	this.result = fp.readUShort();
 	const count = fp.readUShort();
-	this.logs = [];
-	for (let i = 0; i < count && fp.tell() < end; ++i) {
+	for (let i = 0; i < count && end - fp.tell() >= size; ++i) {
 		const log = {};
 		log.id = fp.readULong();
 		log.ITID = ids4 ? fp.readULong() : fp.readUShort();

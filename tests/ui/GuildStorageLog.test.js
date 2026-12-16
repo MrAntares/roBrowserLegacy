@@ -109,6 +109,19 @@ describe('ZC_ACK_GUILDSTORAGE_LOG (0x9da)', () => {
 		]);
 	});
 
+	it('reads nothing from the 2-byte packet of the 2013-09 clients', () => {
+		const pkt = read(new ArrayBuffer(0));
+		expect(pkt).toMatchObject({ result: -1, logs: [] });
+	});
+
+	it('stops at an entry the packet does not hold whole', () => {
+		const fp = new BinaryWriter(8);
+		fp.writeUShort(1);
+		fp.writeUShort(1);
+		fp.writeULong(7);
+		expect(read(fp.buffer)).toMatchObject({ result: 1, logs: [] });
+	});
+
 	it('reads 2-byte ids before', () => {
 		PACKETVER.value = 20150513;
 		const pkt = read(packet(false));
