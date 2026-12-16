@@ -6,6 +6,12 @@ import Client from 'Core/Client.js';
 const SYSTEM_LUA_PARSER_VERSION = 1;
 
 export const MsgStringTable = [];
+/**
+ * msgstringtable.csv rows by their message name (MSI_...), the way the
+ * client looks them up: the file's row order is its own client's, so a row's
+ * position is not this client's id
+ */
+export const MsgStringNames = {};
 export const JokeTable = [];
 export const ScreamTable = [];
 export const CheckAttendanceTable = { Config: {}, Rewards: [] };
@@ -20,6 +26,7 @@ export const CashShopBannerTable = [];
 export function resetSystemData() {
 	for (const table of [
 		MsgStringTable,
+		MsgStringNames,
 		JokeTable,
 		ScreamTable,
 		CheckAttendanceTable.Config,
@@ -35,6 +42,15 @@ export function resetSystemData() {
 		for (const key of Object.keys(table)) delete table[key];
 		if (Array.isArray(table)) table.length = 0;
 	}
+}
+
+function hasMessageNames() {
+	for (const name in MsgStringNames) {
+		if (name) {
+			return true;
+		}
+	}
+	return false;
 }
 
 export function setMsgStringTable(index, value) {
@@ -445,6 +461,26 @@ export function createSystemDatabase(DB, getUserCharpage) {
 			}
 
 			return MsgStringTable[id];
+		}
+
+		/**
+		 * A client message by name, as the client finds msgstringtable.csv
+		 * rows (InsertMessageRow -> FindMessageId); by id for a client with
+		 * msgstringtable.txt, which has no names
+		 *
+		 * @param {string} name - e.g. 'MSI_MEMORIAL_DUN'
+		 * @param {number} id - its id in msgstringtable.txt
+		 * @param {string} [defaultText]
+		 * @return {string}
+		 */
+		static getClientMessage(name, id, defaultText) {
+			if (!hasMessageNames()) {
+				return this.getMessage(id, defaultText);
+			}
+			if (name in MsgStringNames) {
+				return MsgStringNames[name];
+			}
+			return defaultText !== undefined ? defaultText : 'NO MSG ' + name;
 		}
 
 		static getMessageEmotionCSV(keyOrIndex) {

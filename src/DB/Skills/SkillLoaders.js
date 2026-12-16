@@ -8,14 +8,29 @@ import SkillTreeView from 'DB/Skills/SkillTreeView.js';
 import { resetSkillTree, keepBuiltInSkills } from 'DB/Skills/SkillTreeMerge.js';
 import Client from 'Core/Client.js';
 
-const SKILL_INFO_PARSER_VERSION = 2;
+const SKILL_INFO_PARSER_VERSION = 3;
 const SKILL_TREE_PARSER_VERSION = 2;
 
-function encodeSkidFingerprint(skidMap) {
+export function encodeSkidFingerprint(skidMap) {
 	const sorted = Object.keys(skidMap)
 		.sort()
 		.map(key => [key, skidMap[key]]);
 	return new TextEncoder().encode(JSON.stringify(sorted));
+}
+
+export async function bindSkidToLua(luaInstance, skidSnapshot) {
+	luaInstance.ctx.SKID = skidSnapshot;
+	await luaInstance.doString(`
+		if SKID then
+			__SKID_ORIGINAL = SKID
+			SKID = setmetatable({}, {
+				__index = function(t, k)
+					local id = __SKID_ORIGINAL[k]
+					return id ~= nil and id or 0
+				end
+			})
+		end
+	`);
 }
 
 export function createSkillLoaders(DB, getUserCharpage) {
@@ -100,6 +115,15 @@ export function createSkillLoaders(DB, getUserCharpage) {
 								return 1;
 							};
 
+							// IsPassiveSkill: the skill description hides its casting info
+							// button for these
+							ctx.SetSkillPassive = skillId => {
+								if (skills[skillId]) {
+									skills[skillId].IsPassive = true;
+								}
+								return 1;
+							};
+
 							ctx.AddSkillRequirement = (skillId, requiredSkillId, requiredLevel) => {
 								skills[skillId]._NeedSkillList.push([requiredSkillId, requiredLevel]);
 								return 1;
@@ -113,18 +137,7 @@ export function createSkillLoaders(DB, getUserCharpage) {
 								return 1;
 							};
 
-							ctx.SKID = skidSnapshot;
-							await lua.doString(`
-								if SKID then
-									__SKID_ORIGINAL = SKID
-									SKID = setmetatable({}, {
-										__index = function(t, k)
-											local id = __SKID_ORIGINAL[k]
-											return id ~= nil and id or 0
-										end
-									})
-								end
-							`);
+							await bindSkidToLua(lua, skidSnapshot);
 
 							try {
 								lua.mountFile('skillinfolist.lub', buffer);
@@ -147,6 +160,10 @@ export function createSkillLoaders(DB, getUserCharpage) {
 											result, msg = AddSkillInfo(skillId, resName, skillName, maxLv, spAmount, bSeperateLv, attackRange, skillScale)
 											if not result then
 												return false, msg
+											end
+
+											if skillData.IsPassive == true then
+												SetSkillPassive(skillId)
 											end
 
 											if skillData._NeedSkillList then

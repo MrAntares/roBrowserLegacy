@@ -104,6 +104,7 @@ import ChatRoomEngine from './MapEngine/ChatRoom.js';
 import PetEngine from './MapEngine/Pet.js';
 import HomunEngine from './MapEngine/Homun.js';
 import MercenaryEngine from './MapEngine/Mercenary.js';
+import ElementalEngine from './MapEngine/Elemental.js';
 import StoreEngine from './MapEngine/Store.js';
 import TradeEngine from './MapEngine/Trade.js';
 import FriendsEngine from './MapEngine/Friends.js';
@@ -319,6 +320,7 @@ class MapEngine {
 			PetEngine();
 			HomunEngine();
 			MercenaryEngine();
+			ElementalEngine();
 			StoreEngine();
 			TradeEngine();
 			FriendsEngine.init();

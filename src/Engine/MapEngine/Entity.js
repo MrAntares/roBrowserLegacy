@@ -101,6 +101,7 @@ import * as SkillActions from 'Renderer/Effects/RagEffect/SkillActions.js';
 import * as SkillDamage from 'Renderer/Effects/RagEffect/SkillDamage.js';
 import { statePose, skillClassPose, skillActionBase } from 'DB/Skills/StatePose.js';
 import { showPartyMemberEffect } from 'Engine/MapEngine/PartyMemberEffect.js';
+import { setElementalId } from './Elemental.js';
 
 /** ApplyActorSkillState: the skills whose cast freezes the caster's motion (KN_BRANDISHSPEAR, KN_BOWLINGBASH,
  * HN_DOUBLEBOWLINGBASH) */
@@ -408,6 +409,11 @@ function onEntitySpam(pkt) {
  * @param {object} pkt - PACKET.ZC.NOTIFY_VANISH
  */
 function onEntityVanish(pkt) {
+	// CGameMode::ReceiveActorDisappear: our elemental is gone
+	if (pkt.GID === Session.elementalId) {
+		setElementalId(-1);
+	}
+
 	const entity = EntityManager.get(pkt.GID);
 	if (entity) {
 		if (entity.objecttype === Entity.TYPE_PC && pkt.GID === Session.Entity.GID) {

@@ -150,7 +150,7 @@ export function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 	 *
 	 * @author guicaulada
 	 */
-	function loadLuaValue(file_path, variable_name, callback, onEnd) {
+	function loadLuaValue(file_path, variable_name, callback, onEnd, options = null) {
 		const instance = lua;
 		let settled = false;
 		try {
@@ -165,17 +165,24 @@ export function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 					try {
 						// Check if file is ArrayBuffer and convert to Uint8Array if necessary
 						const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+						const buffers = Array.isArray(options?.extraBuffers)
+							? [buffer, ...options.extraBuffers]
+							: [buffer];
 
 						const { data: result, fromCache } = await ParsedTableCache.getOrParseLua({
 							lua: instance,
 							tableId: 'luaValue:' + variable_name,
 							sourceKey: file_path,
-							buffers: [buffer],
+							buffers,
 							charpage: 'default',
 							parserVersion: LUA_VALUE_PARSER_VERSION,
 							parse: async () => {
 								let extracted = null;
 								try {
+									if (typeof options?.beforeParse === 'function') {
+										await options.beforeParse(instance);
+									}
+
 									// Mount file
 									instance.mountFile(file_path, buffer);
 									mounted = true;

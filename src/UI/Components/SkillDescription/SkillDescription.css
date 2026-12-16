@@ -29,3 +29,22 @@
 	background-repeat: no-repeat;
 	background-color: transparent;
 }
+
+/* The casting info button: 20x20 at (width - 24, 18), as UISkillDescribeWnd
+ * places it. The text's first lines stop short of it. */
+#SkillDescription .delay-info {
+	position: absolute;
+	right: 3px;
+	top: 17px;
+	width: 20px;
+	height: 20px;
+	border: none;
+	padding: 0;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+#SkillDescription .delay-gap {
+	float: right;
+	width: 22px;
+	height: 26px;
+}

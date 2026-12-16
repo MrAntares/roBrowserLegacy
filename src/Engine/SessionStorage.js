@@ -55,6 +55,9 @@ export default {
 	petId: 0,
 	pet: {},
 
+	// The summoned elemental's GID, -1 for none (CSession::elementalGid)
+	elementalId: -1,
+
 	hasParty: false,
 	isPartyLeader: false,
 
