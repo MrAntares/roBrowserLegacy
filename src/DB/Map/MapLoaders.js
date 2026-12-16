@@ -2,7 +2,7 @@ import TextEncoding from 'Utils/CodepageManager.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
 import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 import WorldMap from 'DB/Map/WorldMap.js';
-import TownInfo from 'DB/TownInfo.js';
+import { mergeLoadedTownInfo } from 'DB/Map/MapDatabase.js';
 import PrivateAirship from 'DB/Map/PrivateAirship.js';
 import Client from 'Core/Client.js';
 
@@ -257,7 +257,7 @@ export function createMapLoaders(getUserCharpage) {
 					}
 
 					if (parsedTowns) {
-						Object.assign(TownInfo, parsedTowns);
+						mergeLoadedTownInfo(parsedTowns);
 						wasSuccessful = true;
 					}
 				} catch (error) {

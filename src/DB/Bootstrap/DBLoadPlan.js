@@ -43,6 +43,7 @@ export function createDBLoadPlan(DB, context) {
 		setScreamRow,
 		parseBuyingStoreItem,
 		fillNaviTable,
+		getEnglishProjectAliases,
 		getSystemAliases,
 		getSystemFileCandidates,
 		loadAttendanceFile,
@@ -450,13 +451,18 @@ export function createDBLoadPlan(DB, context) {
 				);
 			}
 
-			// Quest
-			tryLoadLuaAliases(
-				loadQuestInfo,
-				getSystemAliases('System/OngoingQuestInfoList.lub', usingEnglishProject),
-				null,
-				onLoad()
-			);
+			// Quest: load standard rows first, then overlay English translations when enabled
+			// so server-specific or untranslated quest IDs are preserved under partial packs.
+			const onQuestEnd = onLoad();
+			const standardQuestAliases = getSystemAliases('System/OngoingQuestInfoList.lub', false);
+			if (usingEnglishProject) {
+				const englishQuestAliases = getEnglishProjectAliases('System/OngoingQuestInfoList.lub');
+				tryLoadLuaAliases(loadQuestInfo, standardQuestAliases, null, () => {
+					tryLoadLuaAliases(loadQuestInfo, englishQuestAliases, null, onQuestEnd);
+				});
+			} else {
+				tryLoadLuaAliases(loadQuestInfo, standardQuestAliases, null, onQuestEnd);
+			}
 
 			// TODO: System/RecommendedQuests.lub
 

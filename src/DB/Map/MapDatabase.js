@@ -6,12 +6,25 @@ import TownInfo from 'DB/TownInfo.js';
 
 export const MapTable = {};
 export const mapState = { mapalias: {} };
+export const LoadedTownInfo = {};
 const mapNames = new WeakMap();
 const loadedDisplayNames = new Set();
 const builtInDisplayNames = new Map(Object.entries(MapInfo).map(([key, info]) => [key, info.displayName]));
 
 export function resetLoadedMapNames() {
 	loadedDisplayNames.clear();
+}
+
+export function mergeLoadedTownInfo(parsedTowns) {
+	if (parsedTowns && typeof parsedTowns === 'object') {
+		Object.assign(LoadedTownInfo, parsedTowns);
+	}
+}
+
+export function resetLoadedTownInfo() {
+	for (const key of Object.keys(LoadedTownInfo)) {
+		delete LoadedTownInfo[key];
+	}
 }
 
 function ensureMap(key) {
@@ -170,6 +183,9 @@ export function createMapDatabase(DB, getUserCharpage) {
 	}
 	class MapDatabase {
 		static getTownInfo(mapname) {
+			if (Object.prototype.hasOwnProperty.call(LoadedTownInfo, mapname)) {
+				return LoadedTownInfo[mapname];
+			}
 			return TownInfo[mapname] || null;
 		}
 		static getMap(mapname) {

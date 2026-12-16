@@ -11,6 +11,13 @@ export function createSignBoardDatabase(getUserCharpage) {
 	const resolveUserCharpage = typeof getUserCharpage === 'function' ? getUserCharpage : () => getUserCharpage;
 	const SignBoardTranslatedTable = {};
 	let SignBoardTable = {};
+
+	function resetSignBoardData() {
+		for (const key of Object.keys(SignBoardTranslatedTable)) {
+			delete SignBoardTranslatedTable[key];
+		}
+		SignBoardTable = {};
+	}
 	function loadSignBoardData(filename, callback, onEnd) {
 		Client.loadFile(
 			filename,
@@ -230,5 +237,5 @@ export function createSignBoardDatabase(getUserCharpage) {
 			return SignBoardTranslatedTable[description] || description;
 		}
 	}
-	return { SignBoardDatabase, loadSignBoardData, loadSignBoardList };
+	return { SignBoardDatabase, loadSignBoardData, loadSignBoardList, resetSignBoardData };
 }

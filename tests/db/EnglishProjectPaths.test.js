@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Configs from 'Core/Configs.js';
 import LuaModuleLoader from 'Core/LuaModuleLoader.js';
+import Client from 'Core/Client.js';
 import {
 	ENGLISH_PROJECT_PATHS,
 	getEnglishProjectAliases,
@@ -9,6 +10,11 @@ import {
 	tryLoadLuaAliases
 } from 'DB/Loaders/LuaAliases.js';
 import { createDBLoadPlan } from 'DB/Bootstrap/DBLoadPlan.js';
+import TownInfo from 'DB/TownInfo.js';
+import { createMapDatabase, resetLoadedTownInfo } from 'DB/Map/MapDatabase.js';
+import { createMapLoaders } from 'DB/Map/MapLoaders.js';
+import { createSignBoardDatabase } from 'DB/Map/SignBoardDatabase.js';
+import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 
 vi.mock('Core/AIDriver.js', () => ({
 	default: {
@@ -36,6 +42,7 @@ vi.mock('DB/Map/ViewPointTable.js', () => ({
 afterEach(() => {
 	Configs.set('usingEnglishProject', false);
 	Configs.setServer({});
+	resetLoadedTownInfo();
 	vi.restoreAllMocks();
 });
 
@@ -129,7 +136,7 @@ describe('DB/Loaders/LuaAliases usingEnglishProject resolution', () => {
 });
 
 describe('DBLoadPlan usingEnglishProject integration', () => {
-	function runPlan({ config = {}, existingFiles = new Set() }) {
+	function runPlan({ config = {}, existingFiles = new Set(), overrides = {} }) {
 		const attempted = [];
 		const loaded = [];
 
@@ -195,6 +202,7 @@ describe('DBLoadPlan usingEnglishProject integration', () => {
 			setScreamRow: vi.fn(),
 			parseBuyingStoreItem: vi.fn(),
 			fillNaviTable: vi.fn(),
+			getEnglishProjectAliases,
 			getSystemAliases,
 			getSystemFileCandidates,
 			loadAttendanceFile: mockLoader,
@@ -248,7 +256,8 @@ describe('DBLoadPlan usingEnglishProject integration', () => {
 			setPetTalkTable: vi.fn(),
 			setSkillDescription: vi.fn(),
 			tryLoadLuaAliases,
-			getUserCharpage: () => 'windows-1252'
+			getUserCharpage: () => 'windows-1252',
+			...overrides
 		};
 
 		const plan = createDBLoadPlan(DB, context);
@@ -275,7 +284,49 @@ describe('DBLoadPlan usingEnglishProject integration', () => {
 		});
 
 		expect(new Set(loaded)).toEqual(enFiles);
-		expect(attempted.filter(p => p.startsWith('System/'))).toEqual([]);
+		// Non-quest System/ files are skipped once SystemEN/ loads; quests always check standard first to allow partial overlays
+		expect(
+			attempted.filter(p => p.startsWith('System/') && !p.startsWith('System/OngoingQuestInfoList'))
+		).toEqual([]);
+	});
+
+	it('overlays English quests onto standard quests so standard-only quest IDs are preserved', () => {
+		const questTable = {};
+		const questAttempted = [];
+		const questFixtures = {
+			'System/OngoingQuestInfoList.lub': {
+				1000: { Title: 'KR Official Quest', Description: ['KR desc'] },
+				90001: { Title: 'Custom Server Quest', Description: ['Server-only instructions'] }
+			},
+			'SystemEN/OngoingQuests.lub': {
+				1000: { Title: 'EN Official Quest', Description: ['EN desc'] }
+			}
+		};
+
+		const loadQuestInfo = (filename, _cb, onEnd) => {
+			questAttempted.push(filename);
+			if (Object.prototype.hasOwnProperty.call(questFixtures, filename)) {
+				Object.assign(questTable, questFixtures[filename]);
+				onEnd(true);
+			} else {
+				onEnd(false);
+			}
+		};
+
+		runPlan({
+			config: { usingEnglishProject: true },
+			existingFiles: new Set(Object.keys(questFixtures)),
+			overrides: { loadQuestInfo }
+		});
+
+		expect(questAttempted.indexOf('System/OngoingQuestInfoList.lub')).toBeLessThan(
+			questAttempted.indexOf('SystemEN/OngoingQuests.lub')
+		);
+		expect(questTable[1000]).toEqual({ Title: 'EN Official Quest', Description: ['EN desc'] });
+		expect(questTable[90001]).toEqual({
+			Title: 'Custom Server Quest',
+			Description: ['Server-only instructions']
+		});
 	});
 
 	it('falls back to System files when usingEnglishProject is true and SystemEN files are not found', () => {
@@ -297,7 +348,7 @@ describe('DBLoadPlan usingEnglishProject integration', () => {
 		});
 
 		expect(new Set(loaded)).toEqual(systemFiles);
-		// Every SystemEN primary path was tried before its System fallback
+		// Every non-quest SystemEN primary path was tried before its System fallback
 		expect(attempted.indexOf('SystemEN/iteminfo.lua')).toBeLessThan(attempted.indexOf('System/itemInfo.lub'));
 		expect(attempted.indexOf('SystemEN/PetEvolution.lub')).toBeLessThan(
 			attempted.indexOf('System/PetEvolutionCln.lub')
@@ -306,8 +357,8 @@ describe('DBLoadPlan usingEnglishProject integration', () => {
 		expect(attempted.indexOf('SystemEN/CheckAttendance.lub')).toBeLessThan(
 			attempted.indexOf('System/CheckAttendance.lub')
 		);
-		expect(attempted.indexOf('SystemEN/OngoingQuests.lub')).toBeLessThan(
-			attempted.indexOf('System/OngoingQuestInfoList.lub')
+		expect(attempted.indexOf('System/OngoingQuestInfoList.lub')).toBeLessThan(
+			attempted.indexOf('SystemEN/OngoingQuests.lub')
 		);
 		expect(attempted.indexOf('SystemEN/achievements.lub')).toBeLessThan(
 			attempted.indexOf('System/achievement_list.lub')
@@ -364,5 +415,83 @@ describe('Core/LuaModuleLoader usingEnglishProject search path priority', () => 
 		const enPaths = LuaModuleLoader.getSearchPaths();
 		expect(enPaths.indexOf('SystemEN/?.lub')).toBeLessThan(enPaths.indexOf('System/?.lub'));
 		expect(enPaths.indexOf('SystemEN/?.lua')).toBeLessThan(enPaths.indexOf('System/?.lub'));
+	});
+});
+
+describe('Server switch reset for TownInfo and SignBoard translations', () => {
+	it('clears English-only town markers and signboard translations when switching from enabled to disabled without reload', async () => {
+		const mapDb = createMapDatabase({ mapalias: {} }, () => 'windows-1252');
+		const { loadTownInfoFile } = createMapLoaders(() => 'windows-1252');
+		const signBoards = createSignBoardDatabase(() => 'windows-1252');
+
+		const vfsBytes = new Map([
+			['SystemEN/Towninfo.lub', new Uint8Array([1, 2, 3])],
+			['SystemEN/Sign_Data.lub', new Uint8Array([4, 5, 6])],
+			['System/Towninfo.lub', new Uint8Array([7, 8, 9])]
+		]);
+		const parsedBySource = new Map([
+			[
+				'SystemEN/Towninfo.lub',
+				{
+					en_only_town: [{ Name: 'English Kafra', X: 100, Y: 100, Type: 6 }],
+					prontera: [{ Name: 'English Prontera Guide', X: 50, Y: 50, Type: 4 }]
+				}
+			],
+			['SystemEN/Sign_Data.lub', { KR_SIGN: 'English Shop' }],
+			[
+				'System/Towninfo.lub',
+				{
+					prontera: [{ Name: 'Standard Prontera Guide', X: 60, Y: 60, Type: 4 }]
+				}
+			]
+		]);
+
+		vi.spyOn(Client, 'loadFile').mockImplementation((filename, onLoad, onError) => {
+			if (vfsBytes.has(filename)) {
+				onLoad(vfsBytes.get(filename));
+			} else if (typeof onError === 'function') {
+				onError();
+			}
+		});
+		vi.spyOn(ParsedTableCache, 'getOrParseLua').mockImplementation(async ({ sourceKey }) => ({
+			data: parsedBySource.get(sourceKey),
+			fromCache: false
+		}));
+
+		const loadWithAliases = (loader, files) =>
+			new Promise(resolve => {
+				tryLoadLuaAliases(loader, files, null, resolve);
+			});
+
+		// Server 1: usingEnglishProject = true
+		await loadWithAliases(loadTownInfoFile, getSystemFileCandidates('System/Towninfo.lub', true));
+		await loadWithAliases(signBoards.loadSignBoardData, getSystemFileCandidates('System/Sign_Data.lub', true));
+
+		expect(mapDb.MapDatabase.getTownInfo('en_only_town')).toEqual([
+			{ Name: 'English Kafra', X: 100, Y: 100, Type: 6 }
+		]);
+		expect(mapDb.MapDatabase.getTownInfo('prontera')).toEqual([
+			{ Name: 'English Prontera Guide', X: 50, Y: 50, Type: 4 }
+		]);
+		// Built-in TownInfo defaults must remain untouched
+		expect(TownInfo['en_only_town']).toBeUndefined();
+		expect(signBoards.SignBoardDatabase.getTranslatedSignBoard('KR_SIGN')).toBe('English Shop');
+
+		// Switch to Server 2: usingEnglishProject = false (reset without page reload)
+		resetLoadedTownInfo();
+		signBoards.resetSignBoardData();
+
+		await loadWithAliases(loadTownInfoFile, getSystemFileCandidates('System/Towninfo.lub', false));
+		await loadWithAliases(signBoards.loadSignBoardData, getSystemFileCandidates('System/Sign_Data.lub', false));
+
+		expect(mapDb.MapDatabase.getTownInfo('en_only_town')).toBeNull();
+		expect(mapDb.MapDatabase.getTownInfo('prontera')).toEqual([
+			{ Name: 'Standard Prontera Guide', X: 60, Y: 60, Type: 4 }
+		]);
+		expect(signBoards.SignBoardDatabase.getTranslatedSignBoard('KR_SIGN')).toBe('KR_SIGN');
+
+		// Switching to a server with no Towninfo.lub restores built-in defaults
+		resetLoadedTownInfo();
+		expect(mapDb.MapDatabase.getTownInfo('prontera')).toBe(TownInfo['prontera']);
 	});
 });
