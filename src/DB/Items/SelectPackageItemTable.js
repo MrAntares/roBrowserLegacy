@@ -57,9 +57,11 @@ const SelectPackageItemTable = {
 		}
 		const names = data.TabNameTbl || {};
 		for (const [packageId, tabs] of sortedEntries(data.PackageTbl)) {
+			// Keyed like the sets, whichever form the table came in
+			const tabNames = new Map(sortedEntries(names[packageId]));
 			const list = sortedEntries(tabs).map(([id, items]) => ({
 				id,
-				name: String((names[packageId] && names[packageId][id]) || ''),
+				name: String(tabNames.get(id) || ''),
 				items: sortedEntries(items).map(([, item]) => ({
 					ITID: Number(item.item) || 0,
 					count: Number(item.cnt) || 0,

@@ -66,6 +66,11 @@ let _tabs = [];
 let _selected = -1;
 
 /**
+ * The confirmation asked by Confirm, while it is open
+ */
+let _prompt = null;
+
+/**
  * Bitmaps loaded so far, by path
  */
 const _images = {};
@@ -196,13 +201,13 @@ SelectPackageItemBox.openItem = function openItem(item) {
  * @param {object} item - the box
  */
 SelectPackageItemBox.open = function open(item) {
-	_box = item;
-	_tabs = SelectPackageItemTable.get(item.ITID);
-	_selected = -1;
-
+	// Another box replaces the one open (onRemove clears the state first)
 	if (this.__active) {
 		this.remove();
 	}
+	_box = item;
+	_tabs = SelectPackageItemTable.get(item.ITID);
+	_selected = -1;
 	this.append();
 
 	const root = this.getRoot();
@@ -382,7 +387,22 @@ SelectPackageItemBox.confirm = function confirm() {
 	}
 	const box = _box;
 	const text = DB.getMessage(MSI.PACKAGEITEM_SELECT).replace('%s', tab.name);
-	UIManager.showPromptBox(text, 'ok', 'cancel', () => this.use(box, tab.id));
+	closePrompt();
+	_prompt = UIManager.showPromptBox(
+		text,
+		'ok',
+		'cancel',
+		() => {
+			_prompt = null;
+			// Only for the box still open
+			if (this.__active && _box === box) {
+				this.use(box, tab.id);
+			}
+		},
+		() => {
+			_prompt = null;
+		}
+	);
 };
 
 /**
@@ -438,6 +458,8 @@ SelectPackageItemBox.onKeyDown = function onKeyDown(event) {
 };
 
 SelectPackageItemBox.onRemove = function onRemove() {
+	// The client's Confirm is modal; here it goes with the window
+	closePrompt();
 	_box = null;
 	_tabs = [];
 	_selected = -1;
@@ -445,6 +467,16 @@ SelectPackageItemBox.onRemove = function onRemove() {
 		this.showName(null);
 	}
 };
+
+/**
+ * Close the confirmation if it is still open
+ */
+function closePrompt() {
+	if (_prompt && _prompt.__active) {
+		_prompt.remove();
+	}
+	_prompt = null;
+}
 
 /**
  * A set's entry as an identified item (CSelectPackageItemMgr::AddItem)

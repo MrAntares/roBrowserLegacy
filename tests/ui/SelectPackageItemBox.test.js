@@ -43,6 +43,20 @@ describe('SelectPackageItemTable', () => {
 		expect(SelectPackageItemTable.get(101060)).toEqual([]);
 	});
 
+	it('keeps names with their sets when both tables start at 1', () => {
+		// loadLuaValue turns {[1]=..., [2]=...} into a JS array
+		SelectPackageItemTable.fill({
+			TabNameTbl: { 900: ['First', 'Second'] },
+			PackageTbl: {
+				900: [[{ item: 501, cnt: 1 }], [{ item: 502, cnt: 2 }]]
+			}
+		});
+		expect(SelectPackageItemTable.get(900).map(tab => [tab.id, tab.name, tab.items[0].ITID])).toEqual([
+			[1, 'First', 501],
+			[2, 'Second', 502]
+		]);
+	});
+
 	it('is empty without the file', () => {
 		SelectPackageItemTable.fill(DATA);
 		SelectPackageItemTable.fill(null);
