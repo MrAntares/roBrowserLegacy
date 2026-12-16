@@ -52,6 +52,9 @@ export default {
 		}
 	},
 
+	/** @type {number} The bank's balance, as ZC_BANKING_CHECK and the deposits/withdrawals last told it */
+	bankMoney: 0,
+
 	petId: 0,
 	pet: {},
 
