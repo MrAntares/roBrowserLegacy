@@ -1,0 +1,249 @@
+/*
+ * UIGuild_Storage_Log: a 400x250 UIFrameWnd, its tabs and texts placed by
+ * OnCreate and Paint.
+ */
+:host {
+	top: 0;
+	left: 0;
+}
+
+#GuildStorageLog {
+	position: relative;
+	width: 400px;
+	height: 250px;
+	/* "Gulim" text, which an English client draws in Arial */
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	color: black;
+	user-select: none;
+}
+
+#GuildStorageLog .body {
+	position: absolute;
+	left: 0;
+	top: 17px;
+	right: 0;
+	bottom: 0;
+	background: white;
+}
+
+/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+#GuildStorageLog .titlebar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	height: 17px;
+}
+#GuildStorageLog .piece {
+	position: absolute;
+	top: 0;
+	background-repeat: repeat-x;
+}
+#GuildStorageLog .titlebar .piece {
+	width: 12px;
+	height: 17px;
+}
+#GuildStorageLog .titlebar .left {
+	left: 0;
+}
+#GuildStorageLog .titlebar .mid {
+	left: 12px;
+	right: 12px;
+	width: auto;
+}
+#GuildStorageLog .titlebar .right {
+	right: 0;
+}
+#GuildStorageLog .titlebar .base {
+	position: absolute;
+	left: 3px;
+	top: 3px;
+	width: 11px;
+	height: 11px;
+}
+/* The title at (18, 3) in black over a white copy at (19, 4) */
+#GuildStorageLog .titlebar .title {
+	position: absolute;
+	left: 18px;
+	top: 0;
+	right: 4px;
+	height: 17px;
+	line-height: 23px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-shadow: 1px 1px white;
+	pointer-events: none;
+}
+
+/* UITabControl at (0, 17): three tabs of the same width, 20 high, the chosen
+   one filled with 0x2396C8 and open at the bottom */
+#GuildStorageLog .tab {
+	position: absolute;
+	top: 18px;
+	width: 67px;
+	height: 18px;
+	border: 1px solid #c6c6c6;
+	border-radius: 2px 2px 0 0;
+	background: white;
+	text-align: center;
+	line-height: 23px;
+	cursor: pointer;
+}
+#GuildStorageLog .tab[data-category='0'] {
+	left: 0;
+}
+#GuildStorageLog .tab[data-category='1'] {
+	left: 68px;
+}
+#GuildStorageLog .tab[data-category='2'] {
+	left: 136px;
+}
+#GuildStorageLog .tab.on {
+	background: #2194ce;
+	border-bottom-color: #2194ce;
+}
+
+/* MSI_GUILD_STORAGE_LOG_CAUTION at (234, 23), red, 11px */
+#GuildStorageLog .caution {
+	position: absolute;
+	left: 234px;
+	top: 23px;
+	font-size: 11px;
+	color: red;
+	white-space: nowrap;
+}
+
+/* The column headings at y 47 */
+#GuildStorageLog .head {
+	position: absolute;
+	top: 48px;
+	white-space: nowrap;
+}
+#GuildStorageLog .head.inout {
+	left: 6px;
+}
+#GuildStorageLog .head.item {
+	left: 70px;
+}
+#GuildStorageLog .head.count {
+	left: 150px;
+}
+#GuildStorageLog .head.name {
+	left: 200px;
+}
+#GuildStorageLog .head.time {
+	left: 320px;
+}
+
+/* Ten rows from y 60, 15 apart: in.bmp or out.bmp at x 6, then the item
+   (x 50), the amount (x 150), who (x 190) and when (x 280), each cut to its
+   width */
+#GuildStorageLog .rows {
+	position: absolute;
+	left: 0;
+	top: 60px;
+	right: 0;
+	height: 150px;
+}
+#GuildStorageLog .row {
+	position: relative;
+	height: 15px;
+	line-height: 15px;
+}
+#GuildStorageLog .row.broken {
+	color: red;
+}
+#GuildStorageLog .row .icon {
+	position: absolute;
+	left: 6px;
+	top: 0;
+	width: 32px;
+	height: 11px;
+	background-repeat: no-repeat;
+}
+#GuildStorageLog .row .icon.out {
+	height: 10px;
+}
+#GuildStorageLog .row .cell {
+	position: absolute;
+	top: 1px;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+#GuildStorageLog .row .item {
+	left: 50px;
+	width: 100px;
+}
+/* The client gives the amount 20px, which cuts "120" to "1..."; it gets
+   the room up to the next column here */
+#GuildStorageLog .row .count {
+	left: 150px;
+	width: 40px;
+}
+#GuildStorageLog .row .name {
+	left: 190px;
+	width: 80px;
+}
+#GuildStorageLog .row .time {
+	left: 280px;
+	width: 120px;
+}
+
+/* DrawButtonBar(2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */
+#GuildStorageLog .btnbar {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 29px;
+}
+#GuildStorageLog .btnbar .piece {
+	width: 21px;
+	height: 29px;
+}
+#GuildStorageLog .btnbar .left {
+	left: 0;
+}
+#GuildStorageLog .btnbar .mid {
+	left: 21px;
+	right: 21px;
+	width: auto;
+}
+#GuildStorageLog .btnbar .right {
+	right: 0;
+}
+
+/* Previous at (160, 229), the page at (175, 228), next at (215, 229),
+   close at (350, 225) */
+#GuildStorageLog .btn {
+	position: absolute;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+#GuildStorageLog .btn.prev {
+	left: 160px;
+	top: 229px;
+	width: 14px;
+	height: 9px;
+}
+#GuildStorageLog .btn.next {
+	left: 215px;
+	top: 229px;
+	width: 14px;
+	height: 9px;
+}
+#GuildStorageLog .btn.close {
+	left: 350px;
+	top: 225px;
+	width: 42px;
+	height: 20px;
+}
+#GuildStorageLog .page {
+	position: absolute;
+	left: 175px;
+	top: 229px;
+	white-space: nowrap;
+}

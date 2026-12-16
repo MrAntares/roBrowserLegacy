@@ -11791,6 +11791,34 @@ PACKET.ZC.USE_SKILL2 = function PACKET_ZC_USE_SKILL2(fp, end) {
 };
 PACKET.ZC.USE_SKILL2.size = 17;
 
+// 0x9da
+PACKET.ZC.ACK_GUILDSTORAGE_LOG = function PACKET_ZC_ACK_GUILDSTORAGE_LOG(fp, end) {
+	const ids4 = PACKETVER.value >= 20181121; // item and card ids: uint32 or uint16
+	this.result = fp.readUShort();
+	const count = fp.readUShort();
+	this.logs = [];
+	for (let i = 0; i < count && fp.tell() < end; ++i) {
+		const log = {};
+		log.id = fp.readULong();
+		log.ITID = ids4 ? fp.readULong() : fp.readUShort();
+		log.count = fp.readLong();
+		log.action = fp.readUChar(); // 1: put in, 0: taken out
+		log.RefiningLevel = fp.readLong();
+		fp.seek(8, SEEK_CUR); // unique id
+		log.IsIdentified = fp.readUChar();
+		log.type = fp.readUShort();
+		log.slot = {};
+		for (let j = 1; j <= 4; ++j) {
+			log.slot['card' + j] = ids4 ? fp.readULong() : fp.readUShort();
+		}
+		log.name = fp.readString(24);
+		log.time = fp.readString(24);
+		log.attribute = fp.readUChar(); // broken
+		this.logs.push(log);
+	}
+};
+PACKET.ZC.ACK_GUILDSTORAGE_LOG.size = -1;
+
 // 0x9db
 PACKET.ZC.NOTIFY_MOVEENTRY10 = function PACKET_ZC_NOTIFY_MOVEENTRY10(fp, end) {
 	this.objecttype = fp.readUChar();
