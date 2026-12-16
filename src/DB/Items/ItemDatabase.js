@@ -1,45 +1,11 @@
 import TextEncoding from 'Utils/CodepageManager.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
 import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
-import LuaModuleLoader from 'Core/LuaModuleLoader.js';
 import ItemTable from 'DB/Items/ItemTable.js';
 import RandomOption from 'DB/Items/ItemRandomOptionTable.js';
 import Client from 'Core/Client.js';
 
 const ITEM_INFO_PARSER_VERSION = 1;
-
-/**
- * Load raw bytes for a tracked Lua dependency path (VFS or remote URL).
- *
- * @param {string} depPath
- * @returns {Promise<Uint8Array|null>}
- */
-async function loadDependencyBytes(depPath) {
-	if (!depPath) {
-		return null;
-	}
-	if (LuaModuleLoader.isRemoteUrl(depPath)) {
-		try {
-			return await LuaModuleLoader.loadCandidateData(depPath);
-		} catch (_err) {
-			return null;
-		}
-	}
-	return new Promise(resolve => {
-		Client.loadFile(
-			depPath,
-			file => {
-				if (!file) {
-					resolve(null);
-					return;
-				}
-				const bytes = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				resolve(bytes && bytes.byteLength > 0 ? bytes : null);
-			},
-			() => resolve(null)
-		);
-	});
-}
 
 const defaultItems = Object.fromEntries(Object.entries(ItemTable).map(([id, item]) => [id, { ...item }]));
 
@@ -108,32 +74,13 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 					}
 					const userCharpage = resolveUserCharpage();
 
-					let trackedDependencies = [];
-
-					const { data: parsedItems, fromCache } = await ParsedTableCache.getOrParse({
+					const { data: parsedItems, fromCache } = await ParsedTableCache.getOrParseLua({
+						lua,
 						tableId: 'itemInfo',
 						sourceKey: filename,
 						buffers: [buffer],
 						charpage: userCharpage,
 						parserVersion: ITEM_INFO_PARSER_VERSION,
-						getDependencies: () => trackedDependencies,
-						validateDependencies: async deps => {
-							for (let i = 0; i < deps.length; ++i) {
-								const dep = deps[i];
-								if (!dep || !dep.path || !dep.hash) {
-									return false;
-								}
-								const depBytes = await loadDependencyBytes(dep.path);
-								if (!depBytes) {
-									return false;
-								}
-								const currentHash = await ParsedTableCache.computeBytesHash(depBytes);
-								if (currentHash !== dep.hash) {
-									return false;
-								}
-							}
-							return true;
-						},
 						parse: async () => {
 							console.log('Loading file "' + filename + '"...');
 							const fileItems = {};
@@ -197,7 +144,6 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 							};
 
 							let mounted = false;
-							LuaModuleLoader.startDependencyTracking(lua);
 							try {
 								// Clear any stale global tbl left by a previous Lua file
 								try {
@@ -264,7 +210,6 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 									main_item()
 								`);
 							} finally {
-								const resolvedDeps = LuaModuleLoader.stopDependencyTracking(lua);
 								// release file from memory and clear global tbl
 								if (mounted) {
 									try {
@@ -277,17 +222,6 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 									lua.doStringSync('tbl = nil');
 								} catch (_e) {
 									// ignore cleanup error
-								}
-								if (resolvedDeps.length > 0) {
-									const hashedDeps = [];
-									for (let i = 0; i < resolvedDeps.length; ++i) {
-										const dep = resolvedDeps[i];
-										const depHash = await ParsedTableCache.computeBytesHash(dep.bytes);
-										hashedDeps.push({ path: dep.path, hash: depHash });
-									}
-									trackedDependencies = hashedDeps;
-								} else {
-									trackedDependencies = [];
 								}
 							}
 

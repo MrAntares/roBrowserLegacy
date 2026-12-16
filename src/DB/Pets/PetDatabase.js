@@ -8,7 +8,7 @@ import PetFriendlyState from 'DB/Pets/PetFriendlyState.js';
 import PetMessageConst from 'DB/Pets/PetMessageConst.js';
 import Client from 'Core/Client.js';
 
-const PET_INFO_PARSER_VERSION = 1;
+const PET_INFO_PARSER_VERSION = 2;
 const PET_EVOLUTION_PARSER_VERSION = 1;
 
 const userStringDecoder = TextEncoding;
@@ -30,91 +30,99 @@ export function loadPetInfo(filename, callback, onEnd) {
 					return;
 				}
 
-				const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
-					lua,
-					tableId: 'petInfo',
-					sourceKey: filename,
-					buffers: [buffer],
-					charpage: 'default',
-					parserVersion: PET_INFO_PARSER_VERSION,
-					parse: async () => {
-						console.log('Loading file "' + filename + '"...');
-						let npcIdentityMounted = false;
-						const npcIdentityPath = filename.replace(/[^/\\]+$/, 'npcidentity.lub');
-						try {
-							// Ensure jobtbl exists in Lua if npcidentity.lub + jobname.lub was served from cache
-							if (lua.doStringSync('return type(jobtbl) ~= "table"')) {
-								const npcBuf = await ParsedTableCache.loadLuaDependencyBytes(npcIdentityPath);
-								if (npcBuf) {
-									lua.mountFile(npcIdentityPath, npcBuf);
-									npcIdentityMounted = true;
-									await lua.doFile(npcIdentityPath);
-								}
-							}
+				const npcIdentityPath = filename.replace(/[^/\\]+$/, 'npcidentity.lub');
+				const npcIdentityBuf = await ParsedTableCache.loadLuaDependencyBytes(npcIdentityPath);
 
-							lua.mountFile(filename, buffer);
-							await lua.doFile(filename);
+				const parsePetInfo = async () => {
+					console.log('Loading file "' + filename + '"...');
+					let npcIdentityMounted = false;
+					try {
+						if (npcIdentityBuf) {
+							lua.mountFile(npcIdentityPath, npcIdentityBuf);
+							npcIdentityMounted = true;
+							await lua.doFile(npcIdentityPath);
+						}
 
-							const readLuaTable = tableName => {
-								const result = {};
-								const ctx = lua.ctx;
+						lua.mountFile(filename, buffer);
+						await lua.doFile(filename);
 
-								ctx.__push_kv = (k, v) => {
-									const key = k instanceof Uint8Array ? userStringDecoder.decode(k) : k;
-									const val = v instanceof Uint8Array ? userStringDecoder.decode(v) : v;
-									result[key] = val;
-									return 1;
-								};
+						const readLuaTable = tableName => {
+							const result = {};
+							const ctx = lua.ctx;
 
-								lua.doStringSync(`
-									for k, v in pairs(${tableName}) do
-										__push_kv(k, v)
-									end
-								`);
-
-								return result;
+							ctx.__push_kv = (k, v) => {
+								const key = k instanceof Uint8Array ? userStringDecoder.decode(k) : k;
+								const val = v instanceof Uint8Array ? userStringDecoder.decode(v) : v;
+								result[key] = val;
+								return 1;
 							};
 
-							const eggMap = readLuaTable('PetEggItemID_PetJobID');
-							const petNames = readLuaTable('PetNameTable');
-							const petStrings = readLuaTable('PetStringTable');
-							const petIllusts = readLuaTable('PetIllustNameTable_Eng');
-							const petAccIDs = readLuaTable('PetAccIDs');
-							const petAccNames = readLuaTable('PetAccActNameTable');
+							lua.doStringSync(`
+								for k, v in pairs(${tableName}) do
+									__push_kv(k, v)
+								end
+							`);
 
-							const dbTable = {};
-							for (const eggId in eggMap) {
-								const jobId = Number(eggMap[eggId]);
-								const petName = petNames[jobId] || null;
-								const accKey = petName ? `ACC_${petName.toUpperCase()}` : null;
-								const accId = accKey ? petAccIDs[accKey] || null : null;
+							return result;
+						};
 
-								dbTable[jobId] = {
-									PetJobID: jobId,
-									PetEggID: Number(eggId),
-									PetName: petName,
-									PetString: petStrings[jobId] || null,
-									PetIllust: petIllusts[jobId] || null,
-									PetAcc_ID: accId,
-									PetAcc_Name: accId ? petAccNames[accId] || null : null
-								};
-							}
+						const eggMap = readLuaTable('PetEggItemID_PetJobID');
+						const petNames = readLuaTable('PetNameTable');
+						const petStrings = readLuaTable('PetStringTable');
+						const petIllusts = readLuaTable('PetIllustNameTable_Eng');
+						const petAccIDs = readLuaTable('PetAccIDs');
+						const petAccNames = readLuaTable('PetAccActNameTable');
 
-							const eggToJob = {};
-							for (const jobID in dbTable) {
-								const pet = dbTable[jobID];
-								eggToJob[pet.PetEggID] = Number(jobID);
-							}
+						const dbTable = {};
+						for (const eggId in eggMap) {
+							const jobId = Number(eggMap[eggId]);
+							const petName = petNames[jobId] || null;
+							const accKey = petName ? `ACC_${petName.toUpperCase()}` : null;
+							const accId = accKey ? petAccIDs[accKey] || null : null;
 
-							return { dbTable, eggToJob };
-						} finally {
-							lua.unmountFile(filename);
-							if (npcIdentityMounted) {
-								lua.unmountFile(npcIdentityPath);
-							}
+							dbTable[jobId] = {
+								PetJobID: jobId,
+								PetEggID: Number(eggId),
+								PetName: petName,
+								PetString: petStrings[jobId] || null,
+								PetIllust: petIllusts[jobId] || null,
+								PetAcc_ID: accId,
+								PetAcc_Name: accId ? petAccNames[accId] || null : null
+							};
+						}
+
+						const eggToJob = {};
+						for (const jobID in dbTable) {
+							const pet = dbTable[jobID];
+							eggToJob[pet.PetEggID] = Number(jobID);
+						}
+
+						return { dbTable, eggToJob };
+					} finally {
+						lua.unmountFile(filename);
+						if (npcIdentityMounted) {
+							lua.unmountFile(npcIdentityPath);
 						}
 					}
-				});
+				};
+
+				let parsed;
+				let fromCache = false;
+				if (npcIdentityBuf) {
+					const result = await ParsedTableCache.getOrParseLua({
+						lua,
+						tableId: 'petInfo',
+						sourceKey: [npcIdentityPath, filename],
+						buffers: [npcIdentityBuf, buffer],
+						charpage: 'default',
+						parserVersion: PET_INFO_PARSER_VERSION,
+						parse: parsePetInfo
+					});
+					parsed = result.data;
+					fromCache = result.fromCache;
+				} else {
+					parsed = await parsePetInfo();
+				}
 
 				if (fromCache) {
 					console.log('Loaded "' + filename + '" from parsed cache.');

@@ -8,8 +8,15 @@ import SkillTreeView from 'DB/Skills/SkillTreeView.js';
 import { resetSkillTree, keepBuiltInSkills } from 'DB/Skills/SkillTreeMerge.js';
 import Client from 'Core/Client.js';
 
-const SKILL_INFO_PARSER_VERSION = 1;
-const SKILL_TREE_PARSER_VERSION = 1;
+const SKILL_INFO_PARSER_VERSION = 2;
+const SKILL_TREE_PARSER_VERSION = 2;
+
+function encodeSkidFingerprint(skidMap) {
+	const sorted = Object.keys(skidMap)
+		.sort()
+		.map(key => [key, skidMap[key]]);
+	return new TextEncoder().encode(JSON.stringify(sorted));
+}
 
 export function createSkillLoaders(DB, getUserCharpage) {
 	const userStringDecoder = TextEncoding;
@@ -26,11 +33,13 @@ export function createSkillLoaders(DB, getUserCharpage) {
 					}
 
 					const userCharpage = resolveUserCharpage();
+					const skidSnapshot = { ...SKID };
+					const skidBytes = encodeSkidFingerprint(skidSnapshot);
 					const { data: parsedSkills, fromCache } = await ParsedTableCache.getOrParseLua({
 						lua,
 						tableId: 'skillInfoList',
 						sourceKey: filename,
-						buffers: [buffer],
+						buffers: [buffer, skidBytes],
 						charpage: userCharpage,
 						parserVersion: SKILL_INFO_PARSER_VERSION,
 						parse: async () => {
@@ -104,7 +113,7 @@ export function createSkillLoaders(DB, getUserCharpage) {
 								return 1;
 							};
 
-							ctx.SKID = SKID;
+							ctx.SKID = skidSnapshot;
 							await lua.doString(`
 								if SKID then
 									__SKID_ORIGINAL = SKID
@@ -214,11 +223,13 @@ export function createSkillLoaders(DB, getUserCharpage) {
 						return;
 					}
 
+					const skidSnapshot = { ...SKID };
+					const skidBytes = encodeSkidFingerprint(skidSnapshot);
 					const { data: parsedTree, fromCache } = await ParsedTableCache.getOrParseLua({
 						lua,
 						tableId: 'skillTreeView',
 						sourceKey: [inheritFilename, filename],
-						buffers: [inheritBuffer, buffer],
+						buffers: [inheritBuffer, buffer, skidBytes],
 						charpage: 'default',
 						parserVersion: SKILL_TREE_PARSER_VERSION,
 						parse: async () => {
@@ -324,7 +335,7 @@ export function createSkillLoaders(DB, getUserCharpage) {
 									end
 								`);
 
-								ctx.SKID = SKID;
+								ctx.SKID = skidSnapshot;
 								await lua.doString(`
 									if SKID then
 										__SKID_ORIGINAL = SKID

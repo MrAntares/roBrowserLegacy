@@ -71,6 +71,8 @@ describe('DB/Items/ItemDatabase loadItemInfo parsed cache integration', () => {
 
 	afterEach(() => {
 		itemDb.resetItemData();
+		LuaModuleLoader.resetConfig();
+		Configs.set('luaSearchPaths', undefined);
 		ResourceCache.close();
 		globalThis.indexedDB = origIndexedDB;
 		globalThis.IDBKeyRange = origIDBKeyRange;
@@ -333,5 +335,339 @@ describe('DB/Items/ItemDatabase loadItemInfo parsed cache integration', () => {
 		await runLoadItemInfo(itemDb.loadItemInfo, 'System/custom.lua');
 		expect(luaMocks.doFile).toHaveBeenCalledTimes(2);
 		expect(ItemTable[7001].identifiedDescriptionName).toEqual(['Updated imported description']);
+	});
+
+	it('invalidates cached itemInfo when luaSearchPaths prioritizes a new override or a missing optional import becomes available', async () => {
+		const wrapperBytes = makeBytes('tbl = require("item_names")');
+		const defaultBytes = makeBytes('return { [7002] = "Default Name" }');
+		const overrideBytes = makeBytes('return { [7002] = "Override Name" }');
+		let optionalOverrideBytes = null;
+		let activeName = 'Default Name';
+
+		Configs.set('luaSearchPaths', ['Default/?.lua']);
+		LuaModuleLoader.resetConfig();
+
+		clientMocks.loadFile.mockImplementation((filename, onLoad, onError) => {
+			if (filename === 'System/custom.lua') {
+				onLoad(wrapperBytes);
+			} else if (filename === 'Default/item_names.lua') {
+				onLoad(defaultBytes);
+			} else if (filename === 'Overrides/item_names.lua') {
+				onLoad(overrideBytes);
+			} else if (filename === 'Default/optional_override.lua' && optionalOverrideBytes) {
+				onLoad(optionalOverrideBytes);
+			} else if (onError) {
+				onError();
+			}
+		});
+
+		luaMocks.doFile.mockImplementation(async () => {
+			const searchPaths = LuaModuleLoader.getSearchPaths();
+			const winner = searchPaths[0].startsWith('Overrides/')
+				? 'Overrides/item_names.lua'
+				: 'Default/item_names.lua';
+			LuaModuleLoader.recordLookup(luaMocks, {
+				kind: 'module',
+				target: 'item_names',
+				resolvedPath: winner,
+				bytes: winner.startsWith('Overrides/') ? overrideBytes : defaultBytes
+			});
+			LuaModuleLoader.recordLookup(luaMocks, {
+				kind: 'module',
+				target: 'optional_override',
+				resolvedPath: optionalOverrideBytes ? 'Default/optional_override.lua' : null,
+				bytes: optionalOverrideBytes
+			});
+		});
+
+		luaMocks.doStringSync.mockImplementation(code => {
+			if (!code.includes('main_item')) {
+				return;
+			}
+			luaMocks.ctx.AddItem(
+				7002,
+				makeBytes(activeName),
+				makeBytes('res'),
+				makeBytes(activeName),
+				makeBytes('res'),
+				0,
+				0
+			);
+			luaMocks.ctx.AddItemIdentifiedDesc(7002, makeBytes('desc'));
+		});
+
+		// 1. Cold load -> resolves to Default/item_names.lua, optional_override missing
+		await runLoadItemInfo(itemDb.loadItemInfo, 'System/custom.lua');
+		await ParsedTableCache.flush();
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(1);
+		expect(ItemTable[7002].identifiedDisplayName).toBe('Default Name');
+
+		// 2. Previously missing optional import becomes available -> must invalidate cache!
+		itemDb.resetItemData();
+		optionalOverrideBytes = makeBytes('return { extra = true }');
+		activeName = 'With Optional Override';
+		await runLoadItemInfo(itemDb.loadItemInfo, 'System/custom.lua');
+		await ParsedTableCache.flush();
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(2);
+		expect(ItemTable[7002].identifiedDisplayName).toBe('With Optional Override');
+
+		// 3. Operator prepends Overrides/?.lua to luaSearchPaths while Default/item_names.lua stays unchanged -> must invalidate!
+		itemDb.resetItemData();
+		Configs.set('luaSearchPaths', ['Overrides/?.lua', 'Default/?.lua']);
+		activeName = 'Override Name';
+		await runLoadItemInfo(itemDb.loadItemInfo, 'System/custom.lua');
+		await ParsedTableCache.flush();
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(3);
+		expect(ItemTable[7002].identifiedDisplayName).toBe('Override Name');
+	});
+
+	it('propagates shared package.loaded module provenance (including transitive deps) to subsequent scripts and skips caching unprovenanced modules', async () => {
+		const script1Bytes = makeBytes('local n = require("names"); tbl = { [8001] = n[8001] }');
+		const script2Bytes = makeBytes('local n = require("names"); tbl = { [8002] = n[8002] }');
+		const script3Bytes = makeBytes('local x = require("preload_only"); tbl = { [8003] = x }');
+		let namesBytes = makeBytes('local sub = require("subnames"); return { [8001] = "N1", [8002] = "N2" }');
+		let subNamesBytes = makeBytes('return { suffix = "v1" }');
+		let versionSuffix = 'v1';
+		let activeScript = null;
+
+		Configs.set('luaSearchPaths', ['./?.lua']);
+		LuaModuleLoader.resetConfig();
+
+		clientMocks.loadFile.mockImplementation((filename, onLoad, onError) => {
+			if (filename === 'System/custom1.lua') {
+				onLoad(script1Bytes);
+			} else if (filename === 'System/custom2.lua') {
+				onLoad(script2Bytes);
+			} else if (filename === 'System/custom3.lua') {
+				onLoad(script3Bytes);
+			} else if (filename === 'names.lua') {
+				onLoad(namesBytes);
+			} else if (filename === 'subnames.lua') {
+				onLoad(subNamesBytes);
+			} else if (onError) {
+				onError();
+			}
+		});
+
+		luaMocks.mountFile.mockImplementation(filename => {
+			activeScript = filename;
+		});
+
+		luaMocks.doFile.mockImplementation(async () => {
+			if (activeScript === 'System/custom1.lua') {
+				// First script loads 'names' which transitively requires 'subnames'
+				LuaModuleLoader.onRequireStart(luaMocks, 'names');
+				LuaModuleLoader.recordLookup(luaMocks, {
+					kind: 'module',
+					target: 'names',
+					resolvedPath: 'names.lua',
+					bytes: namesBytes
+				});
+				LuaModuleLoader.onRequireStart(luaMocks, 'subnames');
+				LuaModuleLoader.recordLookup(luaMocks, {
+					kind: 'module',
+					target: 'subnames',
+					resolvedPath: 'subnames.lua',
+					bytes: subNamesBytes
+				});
+				LuaModuleLoader.onRequireEnd(luaMocks, 'subnames', true);
+				LuaModuleLoader.onRequireEnd(luaMocks, 'names', true);
+			} else if (activeScript === 'System/custom2.lua') {
+				// Second script gets 'names' directly from package.loaded (resolver never called!)
+				LuaModuleLoader.onRequireCached(luaMocks, 'names');
+			} else if (activeScript === 'System/custom3.lua') {
+				// Third script requires an unprovenanced module
+				LuaModuleLoader.onRequireCached(luaMocks, 'preload_only');
+			}
+		});
+
+		luaMocks.doStringSync.mockImplementation(code => {
+			if (!code.includes('main_item')) {
+				return;
+			}
+			if (activeScript === 'System/custom1.lua') {
+				luaMocks.ctx.AddItem(
+					8001,
+					makeBytes('Item1-' + versionSuffix),
+					makeBytes('r1'),
+					makeBytes('Item1-' + versionSuffix),
+					makeBytes('r1'),
+					0,
+					0
+				);
+				luaMocks.ctx.AddItemIdentifiedDesc(8001, makeBytes('d1'));
+			} else if (activeScript === 'System/custom2.lua') {
+				luaMocks.ctx.AddItem(
+					8002,
+					makeBytes('Item2-' + versionSuffix),
+					makeBytes('r2'),
+					makeBytes('Item2-' + versionSuffix),
+					makeBytes('r2'),
+					0,
+					0
+				);
+				luaMocks.ctx.AddItemIdentifiedDesc(8002, makeBytes('d2'));
+			} else if (activeScript === 'System/custom3.lua') {
+				luaMocks.ctx.AddItem(
+					8003,
+					makeBytes('PreloadItem'),
+					makeBytes('r3'),
+					makeBytes('PreloadItem'),
+					makeBytes('r3'),
+					0,
+					0
+				);
+				luaMocks.ctx.AddItemIdentifiedDesc(8003, makeBytes('d3'));
+			}
+		});
+
+		// 1. Cold run for custom1, custom2, custom3
+		await runLoadItemInfo(itemDb.loadItemInfo, 'System/custom1.lua');
+		await runLoadItemInfo(itemDb.loadItemInfo, 'System/custom2.lua');
+		await runLoadItemInfo(itemDb.loadItemInfo, 'System/custom3.lua');
+		await ParsedTableCache.flush();
+
+		expect(ItemTable[8001].identifiedDisplayName).toBe('Item1-v1');
+		expect(ItemTable[8002].identifiedDisplayName).toBe('Item2-v1');
+		expect(ItemTable[8003].identifiedDisplayName).toBe('PreloadItem');
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(3);
+		// custom1 and custom2 are cached; custom3 (unprovenanced) is NOT cached!
+		expect((await ParsedTableCache.getStats('itemInfo')).count).toBe(2);
+
+		// 2. Reload with unchanged files -> custom1 & custom2 hit cache; custom3 re-runs Lua
+		itemDb.resetItemData();
+		await runLoadItemInfo(itemDb.loadItemInfo, 'System/custom1.lua');
+		await runLoadItemInfo(itemDb.loadItemInfo, 'System/custom2.lua');
+		await runLoadItemInfo(itemDb.loadItemInfo, 'System/custom3.lua');
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(4);
+
+		// 3. Update transitive dependency 'subnames.lua' -> BOTH custom1 AND custom2 must invalidate and re-parse!
+		itemDb.resetItemData();
+		subNamesBytes = makeBytes('return { suffix = "v2" }');
+		versionSuffix = 'v2';
+		await runLoadItemInfo(itemDb.loadItemInfo, 'System/custom1.lua');
+		await runLoadItemInfo(itemDb.loadItemInfo, 'System/custom2.lua');
+		await ParsedTableCache.flush();
+
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(6);
+		expect(ItemTable[8001].identifiedDisplayName).toBe('Item1-v2');
+		expect(ItemTable[8002].identifiedDisplayName).toBe('Item2-v2');
+	});
+
+	it('serializes concurrent Lua parses per VM so a parallel table load cannot clobber pending import tracking', async () => {
+		const itemDb = createItemDatabase({}, () => 'windows-1252', {});
+		const wrapperBytes = makeBytes('tbl = require("System/itemRows.lua")');
+		const weaponBytes = makeBytes('WeaponNameTable = { [1] = "_sword" }');
+		let rowsBytes = makeBytes('return { [9101] = { name = "Concurrent v1" } }');
+		let currentRowName = 'Concurrent v1';
+		let weaponParseCount = 0;
+
+		let releasePendingImport;
+		let importStarted;
+		const importStartedPromise = new Promise(resolve => {
+			importStarted = resolve;
+		});
+		const pendingImportPromise = new Promise(resolve => {
+			releasePendingImport = resolve;
+		});
+		let holdFirstImport = true;
+
+		clientMocks.loadFile.mockImplementation((filename, onLoad, onError) => {
+			if (filename === 'System/custom.lua') {
+				onLoad(wrapperBytes);
+			} else if (filename === 'System/itemRows.lua') {
+				onLoad(rowsBytes);
+			} else if (typeof onError === 'function') {
+				onError();
+			}
+		});
+
+		luaMocks.doFile.mockImplementation(async filename => {
+			if (filename === 'System/custom.lua') {
+				LuaModuleLoader.onRequireStart(luaMocks, 'System/itemRows.lua');
+				if (holdFirstImport) {
+					holdFirstImport = false;
+					importStarted();
+					await pendingImportPromise;
+				}
+				LuaModuleLoader.recordLookup(luaMocks, {
+					kind: 'module',
+					target: 'System/itemRows.lua',
+					searchPath: null,
+					resolvedPath: 'System/itemRows.lua',
+					bytes: rowsBytes
+				});
+				LuaModuleLoader.onRequireEnd(luaMocks, 'System/itemRows.lua', true);
+			}
+		});
+
+		luaMocks.doStringSync.mockImplementation(code => {
+			if (code.includes('main_item()')) {
+				luaMocks.ctx.AddItem(
+					9101,
+					makeBytes('Unknown'),
+					makeBytes('res'),
+					makeBytes(currentRowName),
+					makeBytes('res'),
+					0,
+					0
+				);
+				luaMocks.ctx.AddItemIdentifiedDesc(9101, makeBytes('desc'));
+			}
+		});
+
+		const runWeaponTable = () =>
+			ParsedTableCache.getOrParseLua({
+				lua: luaMocks,
+				tableId: 'weaponTable',
+				sourceKey: 'datainfo/weapontable.lub',
+				buffers: [weaponBytes],
+				charpage: 'default',
+				parserVersion: 1,
+				parse: async () => {
+					weaponParseCount++;
+					return { 1: '_sword' };
+				}
+			});
+
+		// 1. Start loadItemInfo and pause it while waiting on System/itemRows.lua
+		const itemPromise = runLoadItemInfo(itemDb.loadItemInfo, 'System/custom.lua');
+		await importStartedPromise;
+
+		// 2. Start a concurrent weaponTable parse on the SAME Lua VM while itemInfo's import is pending
+		const weaponPromise = runWeaponTable();
+		await Promise.resolve();
+		await Promise.resolve();
+		// weaponTable must wait for itemInfo's tracked parse to finish rather than clobbering its tracker
+		expect(weaponParseCount).toBe(0);
+
+		// 3. Release the pending import and await both startup loads
+		releasePendingImport();
+		const [itemOk, weaponRes] = await Promise.all([itemPromise, weaponPromise]);
+		await ParsedTableCache.flush();
+
+		expect(itemOk).toBe(true);
+		expect(ItemTable[9101].identifiedDisplayName).toBe('Concurrent v1');
+		expect(weaponRes.fromCache).toBe(false);
+		expect(weaponParseCount).toBe(1);
+
+		// 4. Change ONLY System/itemRows.lua while custom.lua and weapontable.lub stay unchanged
+		itemDb.resetItemData();
+		rowsBytes = makeBytes('return { [9101] = { name = "Concurrent v2" } }');
+		currentRowName = 'Concurrent v2';
+
+		const [itemReloadOk, weaponReloadRes] = await Promise.all([
+			runLoadItemInfo(itemDb.loadItemInfo, 'System/custom.lua'),
+			runWeaponTable()
+		]);
+		await ParsedTableCache.flush();
+
+		// itemInfo must invalidate and re-parse because its tracked dependency was preserved
+		expect(itemReloadOk).toBe(true);
+		expect(ItemTable[9101].identifiedDisplayName).toBe('Concurrent v2');
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(2);
+		// weaponTable must remain a cache hit
+		expect(weaponReloadRes.fromCache).toBe(true);
+		expect(weaponParseCount).toBe(1);
 	});
 });

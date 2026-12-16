@@ -5,7 +5,7 @@ import SC from 'DB/Status/StatusConst.js';
 import StatusInfo from 'DB/Status/StatusInfo.js';
 import Client from 'Core/Client.js';
 
-const STATE_ICON_PARSER_VERSION = 1;
+const STATE_ICON_PARSER_VERSION = 2;
 
 const userStringDecoder = TextEncoding;
 
@@ -108,7 +108,7 @@ export function loadStateIconInfo(basePath, callback, onEnd, getUserCharpage) {
 					ctx.SetStatusIcon = (id, iconName, priority) => {
 						const icon = userStringDecoder.decode(iconName);
 						if (!statusUpdates[id]) {
-							statusUpdates[id] = { descript: [] };
+							statusUpdates[id] = {};
 						}
 						statusUpdates[id].icon = icon;
 						if (typeof priority === 'number') {
@@ -211,10 +211,15 @@ export function loadStateIconInfo(basePath, callback, onEnd, getUserCharpage) {
 					SC.BLANK = -1;
 				}
 				for (const [id, info] of Object.entries(parsed.statusUpdates)) {
-					StatusInfo[id] = {
-						...(StatusInfo[id] || {}),
+					const existing = StatusInfo[id];
+					const merged = {
+						...(existing || {}),
 						...info
 					};
+					if (!merged.descript) {
+						merged.descript = [];
+					}
+					StatusInfo[id] = merged;
 				}
 			}
 		} catch (e) {
