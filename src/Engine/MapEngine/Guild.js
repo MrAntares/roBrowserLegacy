@@ -23,6 +23,7 @@ import EntityManager from 'Renderer/EntityManager.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import Guild from 'UI/Components/Guild/Guild.js';
 import GuildCompanion from 'UI/Components/GuildCompanion/GuildCompanion.js';
+import GuildStorageLog from 'UI/Components/GuildStorageLog/GuildStorageLog.js';
 import UIManager from 'UI/UIManager.js';
 import Configs from 'Core/Configs.js';
 import MiniMap from 'UI/Components/MiniMap/MiniMap.js';
@@ -114,6 +115,7 @@ class GuildEngine {
 		Network.hookPacket(PACKET.ZC.ACK_REQ_ALLY_GUILD, onGuildAllianceResult);
 		Network.hookPacket(PACKET.ZC.ACK_REQ_HOSTILE_GUILD, onGuildHostilityResult);
 		Network.hookPacket(PACKET.ZC.GUILD_AGIT_INFO, onGuildCastleInfo);
+		Network.hookPacket(PACKET.ZC.ACK_GUILDSTORAGE_LOG, pkt => GuildStorageLog.onLog(pkt));
 
 		// Hook UI
 		Guild.onGuildInfoRequest = GuildEngine.requestInfo;
