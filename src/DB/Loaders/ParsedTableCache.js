@@ -567,10 +567,11 @@ class ParsedTableCache {
 						return false;
 					}
 
+					const searchPathOverride = dep.searchPath ?? undefined;
 					const candidates =
 						dep.kind === 'file'
-							? LuaModuleLoader.resolveFileCandidates(dep.target, dep.searchPath || undefined)
-							: LuaModuleLoader.resolveCandidates(dep.target, dep.searchPath || undefined);
+							? LuaModuleLoader.resolveFileCandidates(dep.target, searchPathOverride)
+							: LuaModuleLoader.resolveCandidates(dep.target, searchPathOverride);
 
 					let currentWinner = null;
 					let currentBytes = null;
@@ -620,7 +621,7 @@ class ParsedTableCache {
 								recorded.push({
 									kind: dep.kind || 'module',
 									target: dep.target,
-									searchPath: dep.searchPath || null,
+									searchPath: dep.searchPath ?? null,
 									resolvedPath: dep.resolvedPath || null,
 									hash: depHash,
 									searchConfig

@@ -343,7 +343,13 @@ do
 		for i = 1, #searchers do
 			local searcher = searchers[i]
 			if type(searcher) == 'function' then
-				local res = searcher(modname)
+				local ok, res = pcall(searcher, modname)
+				if not ok then
+					if type(__ro_on_require_end) == 'function' then
+						__ro_on_require_end(modname, false)
+					end
+					error(res, 2)
+				end
 				if type(res) == 'function' then
 					loader = res
 					matched_searcher = searcher
@@ -563,10 +569,10 @@ class LuaModuleLoader {
 			return;
 		}
 		const kind = lookup.kind === 'file' ? 'file' : 'module';
-		const searchPath = lookup.searchPath || null;
+		const searchPath = lookup.searchPath ?? null;
 		const resolvedPath = lookup.resolvedPath || null;
 		const bytes = lookup.bytes ? LuaModuleLoader.toLocalUint8Array(lookup.bytes) : null;
-		const key = `${kind}::${lookup.target}::${searchPath || ''}`;
+		const key = `${kind}::${lookup.target}::${searchPath === null ? '<default>' : searchPath}`;
 		const entry = {
 			kind,
 			target: lookup.target,
@@ -655,7 +661,18 @@ class LuaModuleLoader {
 		if (!stack || stack.length === 0) {
 			return;
 		}
-		const frame = stack.pop();
+		const decoded = LuaModuleLoader.decodeLuaString(modname);
+		let matchIdx = stack.length - 1;
+		if (decoded) {
+			while (matchIdx >= 0 && stack[matchIdx].modname !== decoded) {
+				matchIdx--;
+			}
+		}
+		if (matchIdx < 0) {
+			return;
+		}
+		const frame = stack[matchIdx];
+		stack.length = matchIdx;
 		if (succeeded && frame && frame.modname) {
 			let provenanceMap = _vmProvenance.get(lua);
 			if (!provenanceMap) {
@@ -732,7 +749,7 @@ class LuaModuleLoader {
 		LuaModuleLoader.recordLookup(lua, {
 			kind: info.kind,
 			target: info.target,
-			searchPath: info.searchPath || null,
+			searchPath: info.searchPath ?? null,
 			resolvedPath: info.candidate || null,
 			bytes
 		});

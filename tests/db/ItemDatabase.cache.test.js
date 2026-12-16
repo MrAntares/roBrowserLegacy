@@ -670,4 +670,62 @@ describe('DB/Items/ItemDatabase loadItemInfo parsed cache integration', () => {
 		expect(weaponReloadRes.fromCache).toBe(true);
 		expect(weaponParseCount).toBe(1);
 	});
+
+	it('preserves explicitly empty package.path ("") so an existing default candidate does not defeat cache reuse', async () => {
+		const itemDb = createItemDatabase({}, () => 'windows-1252', {});
+		const customBytes = makeBytes('package.path = ""; pcall(require, "item_names"); tbl = { [9201] = {} }');
+		const defaultCandidateBytes = makeBytes('return { name = "Default Template Name" }');
+
+		Configs.set('luaSearchPaths', 'Default/?.lua');
+
+		clientMocks.loadFile.mockImplementation((filename, onLoad, onError) => {
+			if (filename === 'System/custom.lua') {
+				onLoad(customBytes);
+			} else if (filename === 'Default/item_names.lua' || filename === 'item_names.lua') {
+				onLoad(defaultCandidateBytes);
+			} else if (typeof onError === 'function') {
+				onError();
+			}
+		});
+
+		luaMocks.doFile.mockImplementation(async filename => {
+			if (filename === 'System/custom.lua') {
+				LuaModuleLoader.onRequireStart(luaMocks, 'item_names');
+				// Explicitly empty package.path disables template search -> resolves to missing (null)
+				const res = LuaModuleLoader.resolveModuleSync(luaMocks, 'item_names', '');
+				expect(res.found).toBe(false);
+				expect(res.candidates).toEqual([]);
+				LuaModuleLoader.onRequireEnd(luaMocks, 'item_names', false);
+			}
+		});
+
+		luaMocks.doStringSync.mockImplementation(code => {
+			if (code.includes('main_item()')) {
+				luaMocks.ctx.AddItem(
+					9201,
+					makeBytes('Unknown'),
+					makeBytes('res'),
+					makeBytes('BuiltInFallbackName'),
+					makeBytes('res'),
+					0,
+					0
+				);
+				luaMocks.ctx.AddItemIdentifiedDesc(9201, makeBytes('desc'));
+			}
+		});
+
+		// 1. Cold parse with package.path = '' while Default/item_names.lua exists
+		const ok1 = await runLoadItemInfo(itemDb.loadItemInfo, 'System/custom.lua');
+		await ParsedTableCache.flush();
+		expect(ok1).toBe(true);
+		expect(ItemTable[9201].identifiedDisplayName).toBe('BuiltInFallbackName');
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(1);
+
+		// 2. Warm reload: must hit parsed cache even though Default/item_names.lua exists in default search paths
+		itemDb.resetItemData();
+		const ok2 = await runLoadItemInfo(itemDb.loadItemInfo, 'System/custom.lua');
+		expect(ok2).toBe(true);
+		expect(ItemTable[9201].identifiedDisplayName).toBe('BuiltInFallbackName');
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(1);
+	});
 });
