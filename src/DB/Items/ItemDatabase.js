@@ -5,16 +5,17 @@ import ItemTable from 'DB/Items/ItemTable.js';
 import RandomOption from 'DB/Items/ItemRandomOptionTable.js';
 import Client from 'Core/Client.js';
 
-const ITEM_INFO_PARSER_VERSION = 2;
+const ITEM_INFO_PARSER_VERSION = 5;
 
 const MAIN_ITEM_LUA = `
 	function main_item()
 		if type(tbl) ~= "table" then
 			error("tbl not defined")
 		end
+		local _fileProcessed = {}
 		for ItemID, DESC in pairs(tbl) do
-			if not _roItemInfoProcessed[ItemID] and DESC.identifiedDescriptionName and #DESC.identifiedDescriptionName > 0 then
-				_roItemInfoProcessed[ItemID] = true
+			if not _roItemInfoProcessed[ItemID] and not _fileProcessed[ItemID] and DESC.identifiedDescriptionName and #DESC.identifiedDescriptionName > 0 then
+				_fileProcessed[ItemID] = true
 				result, msg = AddItem(ItemID, DESC.unidentifiedDisplayName, DESC.unidentifiedResourceName, DESC.identifiedDisplayName, DESC.identifiedResourceName, DESC.slotCount, DESC.ClassNum)
 				if not result then
 					error(msg or "AddItem failed")
@@ -51,9 +52,27 @@ const MAIN_ITEM_LUA = `
 				end
 			end
 		end
+		for ItemID, _ in pairs(_fileProcessed) do
+			_roItemInfoProcessed[ItemID] = true
+		end
 		return true, "good"
 	end
 	main_item()
+`;
+
+const SNAPSHOT_TBL_LUA = `
+	_roSavedTbl = nil
+	if type(tbl) == "table" then
+		_roSavedTbl = {}
+		for k, v in pairs(tbl) do
+			_roSavedTbl[k] = v
+		end
+	end
+`;
+
+const RESTORE_TBL_LUA = `
+	tbl = _roSavedTbl
+	_roSavedTbl = nil
 `;
 
 function normalizeItemInfoPath(filename) {
@@ -244,9 +263,17 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 								}
 							}
 
+							if (Object.keys(fileItems).length === 0) {
+								throw new Error('No usable item records found in "' + filename + '"');
+							}
+
 							return fileItems;
 						}
 					});
+
+					if (!parsedItems || typeof parsedItems !== 'object' || Object.keys(parsedItems).length === 0) {
+						return;
+					}
 
 					if (fromCache) {
 						console.log('Loaded "' + filename + '" from parsed cache.');
@@ -330,7 +357,6 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 						parserVersion: ITEM_INFO_PARSER_VERSION,
 						parse: async () => {
 							const combinedItems = {};
-							bindItemInfoLuaContext(lua.ctx, combinedItems, userCharpage);
 
 							let anySucceeded = false;
 							try {
@@ -343,15 +369,32 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 								for (let i = 0; i < loadedEntries.length; ++i) {
 									const { path, buffer } = loadedEntries[i];
 									console.log('Loading file "' + path + '"...');
+									const fileItems = {};
+									bindItemInfoLuaContext(lua.ctx, fileItems, userCharpage);
 									let mounted = false;
 									try {
+										try {
+											lua.doStringSync(SNAPSHOT_TBL_LUA);
+										} catch (_e) {
+											// ignore snapshot error
+										}
 										lua.mountFile(path, buffer);
 										mounted = true;
 										await lua.doFile(path);
 										lua.doStringSync(MAIN_ITEM_LUA);
+										for (const [itemId, item] of Object.entries(fileItems)) {
+											if (!Object.prototype.hasOwnProperty.call(combinedItems, itemId)) {
+												combinedItems[itemId] = item;
+											}
+										}
 										anySucceeded = true;
 									} catch (error) {
 										console.error('[loadItemInfo] Error loading ' + path + ': ', error);
+										try {
+											lua.doStringSync(RESTORE_TBL_LUA);
+										} catch (_e) {
+											// ignore restore error
+										}
 									} finally {
 										if (mounted) {
 											try {
@@ -368,7 +411,7 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 								}
 							} finally {
 								try {
-									lua.doStringSync('tbl = nil; _roItemInfoProcessed = nil');
+									lua.doStringSync('tbl = nil; _roItemInfoProcessed = nil; _roSavedTbl = nil');
 								} catch (_e) {
 									// ignore cleanup error
 								}

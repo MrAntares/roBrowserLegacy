@@ -26,6 +26,7 @@ import LuaModuleLoader from 'Core/LuaModuleLoader.js';
 import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 import ItemTable from 'DB/Items/ItemTable.js';
 import { createItemDatabase } from 'DB/Items/ItemDatabase.js';
+import { tryLoadLuaAliases } from 'DB/Loaders/LuaAliases.js';
 import { createFakeIndexedDB, FakeIDBKeyRange } from '../core/helpers/fakeIndexedDB.js';
 
 function makeBytes(str) {
@@ -925,5 +926,299 @@ describe('DB/Items/ItemDatabase loadItemInfo parsed cache integration', () => {
 			});
 		});
 		expect(missingCallbackFired).toBe(true);
+	});
+
+	it('treats an empty default itemInfo alias as a miss so alias fallback continues without caching the empty file', async () => {
+		const itemDb = createItemDatabase({}, () => 'windows-1252', {});
+		const incompleteBytes = makeBytes('tbl = { [501] = { identifiedDisplayName = "NoDesc" } }');
+		const completeBytes = makeBytes('tbl = { [501] = { identifiedDisplayName = "Complete Red Potion" } }');
+		let activeFile = null;
+
+		clientMocks.loadFile.mockImplementation((filename, onLoad, onError) => {
+			if (filename === 'System/itemInfo.lub') {
+				onLoad(incompleteBytes);
+			} else if (filename === 'System/itemInfo.lua') {
+				onLoad(completeBytes);
+			} else if (onError) {
+				onError();
+			}
+		});
+
+		luaMocks.mountFile.mockImplementation(filename => {
+			activeFile = filename;
+		});
+
+		luaMocks.doStringSync.mockImplementation(code => {
+			if (!code.includes('main_item()')) {
+				return;
+			}
+			// System/itemInfo.lub has rows without identifiedDescriptionName -> emits 0 AddItem calls
+			if (activeFile === 'System/itemInfo.lua') {
+				luaMocks.ctx.AddItem(
+					501,
+					makeBytes('Red Potion'),
+					makeBytes('red_potion'),
+					makeBytes('Complete Red Potion'),
+					makeBytes('red_potion'),
+					0,
+					0
+				);
+				luaMocks.ctx.AddItemIdentifiedDesc(501, makeBytes('Restores HP.'));
+			}
+		});
+
+		await new Promise(resolve => {
+			tryLoadLuaAliases(itemDb.loadItemInfo, ['System/itemInfo.lub', 'System/itemInfo.lua'], null, resolve);
+		});
+		await ParsedTableCache.flush();
+
+		// Alias fallback must have continued past the empty .lub and loaded the complete .lua
+		expect(ItemTable[501].identifiedDisplayName).toBe('Complete Red Potion');
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(2);
+		// Only System/itemInfo.lua should be cached (not the empty System/itemInfo.lub)
+		expect((await ParsedTableCache.getStats('itemInfo')).count).toBe(1);
+
+		// Reload: System/itemInfo.lub still misses without cache, System/itemInfo.lua hits cache
+		itemDb.resetItemData();
+		await new Promise(resolve => {
+			tryLoadLuaAliases(itemDb.loadItemInfo, ['System/itemInfo.lub', 'System/itemInfo.lua'], null, resolve);
+		});
+		expect(ItemTable[501].identifiedDisplayName).toBe('Complete Red Potion');
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(3);
+	});
+
+	it('prevents a later customItemInfo script calling AddItem directly from overwriting earlier preferred items', async () => {
+		const itemDb = createItemDatabase({}, () => 'windows-1252', {});
+		const preferredBytes = makeBytes('tbl = { [501] = { identifiedDisplayName = "Custom Potion" } }');
+		const fallbackBytes = makeBytes('AddItem(501, "Base Potion"); AddItem(503, "Direct Fallback Item")');
+		const failingBytes = makeBytes('AddItem(99504, "Partial Failing Item"); error("boom")');
+		let luaTbl = null;
+		let luaProcessed = null;
+
+		clientMocks.loadFile.mockImplementation((filename, onLoad, onError) => {
+			if (filename === 'System/preferred.lub') {
+				onLoad(preferredBytes);
+			} else if (filename === 'System/fallback.lub') {
+				onLoad(fallbackBytes);
+			} else if (filename === 'System/failing.lub') {
+				onLoad(failingBytes);
+			} else if (onError) {
+				onError();
+			}
+		});
+
+		luaMocks.doFile.mockImplementation(async filename => {
+			if (filename === 'System/preferred.lub') {
+				luaTbl = {
+					501: { name: 'Custom Potion', desc: 'Preferred description' }
+				};
+			} else if (filename === 'System/fallback.lub') {
+				// Later script invokes bound callbacks directly for duplicate ID 501 and new ID 503
+				luaMocks.ctx.AddItem(
+					501,
+					makeBytes('Base Potion'),
+					makeBytes('base_res'),
+					makeBytes('Base Potion'),
+					makeBytes('base_res'),
+					0,
+					0
+				);
+				luaMocks.ctx.AddItemIdentifiedDesc(501, makeBytes('Base description'));
+				luaMocks.ctx.AddItem(
+					503,
+					makeBytes('Direct Fallback Item'),
+					makeBytes('fb_res'),
+					makeBytes('Direct Fallback Item'),
+					makeBytes('fb_res'),
+					0,
+					0
+				);
+				luaMocks.ctx.AddItemIdentifiedDesc(503, makeBytes('Fallback direct description'));
+			} else if (filename === 'System/failing.lub') {
+				luaMocks.ctx.AddItem(
+					99504,
+					makeBytes('Partial Failing Item'),
+					makeBytes('fail_res'),
+					makeBytes('Partial Failing Item'),
+					makeBytes('fail_res'),
+					0,
+					0
+				);
+				throw new Error('boom');
+			}
+		});
+
+		luaMocks.doStringSync.mockImplementation(code => {
+			if (code.includes('tbl = nil')) {
+				luaTbl = null;
+				luaProcessed = code.includes('_roItemInfoProcessed = {}') ? new Set() : null;
+				return;
+			}
+			if (code.includes('main_item()')) {
+				if (!luaTbl) {
+					throw new Error('tbl not defined');
+				}
+				for (const [id, entry] of Object.entries(luaTbl)) {
+					if (luaProcessed.has(id)) {
+						continue;
+					}
+					luaProcessed.add(id);
+					luaMocks.ctx.AddItem(
+						Number(id),
+						makeBytes(entry.name),
+						makeBytes('res_' + id),
+						makeBytes(entry.name),
+						makeBytes('res_' + id),
+						0,
+						0
+					);
+					luaMocks.ctx.AddItemIdentifiedDesc(Number(id), makeBytes(entry.desc));
+				}
+			}
+		});
+
+		const runList = files =>
+			new Promise(resolve => {
+				itemDb.loadItemInfoList(files, null, resolve);
+			});
+
+		// Cold run
+		await runList(['preferred.lub', 'fallback.lub', 'failing.lub']);
+		await ParsedTableCache.flush();
+
+		expect(ItemTable[501].identifiedDisplayName).toBe('Custom Potion');
+		expect(ItemTable[501].identifiedDescriptionName).toEqual(['Preferred description']);
+		expect(ItemTable[503].identifiedDisplayName).toBe('Direct Fallback Item');
+		expect(ItemTable[99504]).toBeUndefined();
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(3);
+
+		// Warm cached run preserves exact same precedence
+		itemDb.resetItemData();
+		await runList(['preferred.lub', 'fallback.lub', 'failing.lub']);
+
+		expect(ItemTable[501].identifiedDisplayName).toBe('Custom Potion');
+		expect(ItemTable[501].identifiedDescriptionName).toEqual(['Preferred description']);
+		expect(ItemTable[503].identifiedDisplayName).toBe('Direct Fallback Item');
+		expect(ItemTable[99504]).toBeUndefined();
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(3);
+	});
+
+	it('rolls back incomplete item registrations, processed IDs, and tbl mutations when a file fails mid-extraction so a valid fallback succeeds on cold and warm loads', async () => {
+		const itemDb = createItemDatabase({}, () => 'windows-1252', {});
+		const malformedBytes = makeBytes('tbl = { [501] = { unidentifiedDescriptionName = nil, identifiedDescriptionName = { "x" } } }');
+		const validFallbackBytes = makeBytes('tbl = { [501] = { unidentifiedDescriptionName = { "Unid" }, identifiedDescriptionName = { "Valid Fallback Desc" } } }');
+
+		let luaTbl = null;
+		let luaSavedTbl = null;
+		let luaProcessed = null;
+
+		clientMocks.loadFile.mockImplementation((filename, onLoad, onError) => {
+			if (filename === 'System/malformed.lub') {
+				onLoad(malformedBytes);
+			} else if (filename === 'System/valid_fallback.lub') {
+				onLoad(validFallbackBytes);
+			} else if (onError) {
+				onError();
+			}
+		});
+
+		luaMocks.doFile.mockImplementation(async filename => {
+			if (filename === 'System/malformed.lub') {
+				luaTbl = {
+					501: {
+						name: 'Malformed Potion',
+						unidDesc: null, // missing array triggers pairs(nil) error after AddItem(501)
+						idDesc: ['Malformed Desc']
+					}
+				};
+			} else if (filename === 'System/valid_fallback.lub') {
+				luaTbl = {
+					...(luaTbl || {}),
+					501: {
+						name: 'Valid Fallback Potion',
+						unidDesc: ['Unid Desc'],
+						idDesc: ['Valid Fallback Desc']
+					}
+				};
+			}
+		});
+
+		luaMocks.doStringSync.mockImplementation(code => {
+			if (code.includes('_roSavedTbl = nil') && code.includes('type(tbl) == "table"')) {
+				luaSavedTbl = luaTbl ? { ...luaTbl } : null;
+				return;
+			}
+			if (code.includes('tbl = _roSavedTbl')) {
+				luaTbl = luaSavedTbl;
+				luaSavedTbl = null;
+				return;
+			}
+			if (code.includes('tbl = nil')) {
+				luaTbl = null;
+				luaSavedTbl = null;
+				luaProcessed = code.includes('_roItemInfoProcessed = {}') ? new Set() : null;
+				return;
+			}
+			if (code.includes('main_item()')) {
+				if (!luaTbl) {
+					throw new Error('tbl not defined');
+				}
+				// Mirror MAIN_ITEM_LUA's staged _fileProcessed commit
+				const fileProcessed = new Set();
+				for (const [id, entry] of Object.entries(luaTbl)) {
+					if (luaProcessed.has(id) || fileProcessed.has(id)) {
+						continue;
+					}
+					if (!entry.idDesc || entry.idDesc.length === 0) {
+						continue;
+					}
+					fileProcessed.add(id);
+					luaMocks.ctx.AddItem(
+						Number(id),
+						makeBytes(entry.name),
+						makeBytes('res_' + id),
+						makeBytes(entry.name),
+						makeBytes('res_' + id),
+						0,
+						0
+					);
+					if (!Array.isArray(entry.unidDesc)) {
+						throw new Error("bad argument #1 to 'pairs' (table expected, got nil)");
+					}
+					for (const line of entry.unidDesc) {
+						luaMocks.ctx.AddItemUnidentifiedDesc(Number(id), makeBytes(line));
+					}
+					for (const line of entry.idDesc) {
+						luaMocks.ctx.AddItemIdentifiedDesc(Number(id), makeBytes(line));
+					}
+				}
+				for (const id of fileProcessed) {
+					luaProcessed.add(id);
+				}
+			}
+		});
+
+		const runList = files =>
+			new Promise(resolve => {
+				itemDb.loadItemInfoList(files, null, resolve);
+			});
+
+		// Cold run: malformed.lub fails mid-extraction -> rolled back -> valid_fallback.lub supplies complete item 501
+		await runList(['malformed.lub', 'valid_fallback.lub']);
+		await ParsedTableCache.flush();
+
+		expect(ItemTable[501].identifiedDisplayName).toBe('Valid Fallback Potion');
+		expect(ItemTable[501].unidentifiedDescriptionName).toEqual(['Unid Desc']);
+		expect(ItemTable[501].identifiedDescriptionName).toEqual(['Valid Fallback Desc']);
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(2);
+
+		// Warm cached run: restores the complete valid fallback item 501 without re-running Lua
+		itemDb.resetItemData();
+		await runList(['malformed.lub', 'valid_fallback.lub']);
+
+		expect(ItemTable[501].identifiedDisplayName).toBe('Valid Fallback Potion');
+		expect(ItemTable[501].unidentifiedDescriptionName).toEqual(['Unid Desc']);
+		expect(ItemTable[501].identifiedDescriptionName).toEqual(['Valid Fallback Desc']);
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(2);
 	});
 });
