@@ -307,4 +307,169 @@ describe('DB/Items/ItemDatabase real Wasmoon customItemInfo rollback', () => {
 		expect(ItemTable[502].identifiedDisplayName).toBe('Base Orange');
 		expect(doFileSpy).toHaveBeenCalledTimes(2);
 	});
+
+	it('restores tbl metatable and uses raw rollback when a failing supplement installs a write hook on tbl', async () => {
+		const files = new Map([
+			[
+				'System/base_mt.lua',
+				makeBytes(`
+					tbl = {
+						[501] = {
+							unidentifiedDisplayName = "Base 501",
+							unidentifiedResourceName = "base_501",
+							unidentifiedDescriptionName = { "Unid 501" },
+							identifiedDisplayName = "Base 501",
+							identifiedResourceName = "base_501",
+							identifiedDescriptionName = { "Desc 501" },
+							slotCount = 0,
+							ClassNum = 0
+						}
+					}
+					local items = tbl
+					function add_mt_item(id, row)
+						items[id] = row
+					end
+				`)
+			],
+			[
+				'System/failing_hook.lua',
+				makeBytes(`
+					tbl[501] = nil
+					setmetatable(tbl, {
+						__metatable = "locked",
+						__newindex = function()
+							error("tbl writes blocked by failed hook")
+						end
+					})
+					error("supplement failed after installing write hook")
+				`)
+			],
+			[
+				'System/fallback_after_hook.lua',
+				makeBytes(`
+					tbl[502] = {
+						unidentifiedDisplayName = "Fallback 502",
+						unidentifiedResourceName = "fb_502",
+						unidentifiedDescriptionName = { "Unid 502" },
+						identifiedDisplayName = "Fallback 502",
+						identifiedResourceName = "fb_502",
+						identifiedDescriptionName = { "Desc 502" },
+						slotCount = 0,
+						ClassNum = 0
+					}
+					add_mt_item(503, {
+						unidentifiedDisplayName = "Helper 503",
+						unidentifiedResourceName = "h_503",
+						unidentifiedDescriptionName = { "Unid 503" },
+						identifiedDisplayName = "Helper 503",
+						identifiedResourceName = "h_503",
+						identifiedDescriptionName = { "Desc 503" },
+						slotCount = 0,
+						ClassNum = 0
+					})
+				`)
+			]
+		]);
+
+		Client.loadFile = vi.fn((filename, onLoad, onError) => {
+			if (files.has(filename)) {
+				onLoad(files.get(filename));
+			} else if (onError) {
+				onError();
+			}
+		});
+
+		const runList = list =>
+			new Promise(resolve => {
+				itemDb.loadItemInfoList(list, null, resolve);
+			});
+
+		const doFileSpy = vi.spyOn(lua, 'doFile');
+
+		// Cold run: failing_hook deletes tbl[501], locks tbl with a __newindex hook, and fails;
+		// rollback restores tbl[501] via rawset and removes the hook so fallback inserts 502 & 503.
+		await runList(['base_mt.lua', 'failing_hook.lua', 'fallback_after_hook.lua']);
+		await ParsedTableCache.flush();
+
+		expect(ItemTable[501].identifiedDisplayName).toBe('Base 501');
+		expect(ItemTable[502].identifiedDisplayName).toBe('Fallback 502');
+		expect(ItemTable[502].identifiedDescriptionName).toEqual(['Desc 502']);
+		expect(ItemTable[503].identifiedDisplayName).toBe('Helper 503');
+		expect(doFileSpy).toHaveBeenCalledTimes(3);
+
+		// Warm cached run
+		itemDb.resetItemData();
+		await runList(['base_mt.lua', 'failing_hook.lua', 'fallback_after_hook.lua']);
+
+		expect(ItemTable[501].identifiedDisplayName).toBe('Base 501');
+		expect(ItemTable[502].identifiedDisplayName).toBe('Fallback 502');
+		expect(ItemTable[503].identifiedDisplayName).toBe('Helper 503');
+		expect(doFileSpy).toHaveBeenCalledTimes(3);
+	});
+
+	it('restores standard callback globals before each file when an earlier script overrides AddItemIdentifiedDesc and fails', async () => {
+		const files = new Map([
+			[
+				'System/override_and_fail.lua',
+				makeBytes(`
+					function AddItemIdentifiedDesc()
+						error("poisoned AddItemIdentifiedDesc from failed script")
+					end
+					function AddItem()
+						error("poisoned AddItem from failed script")
+					end
+					error("preferred script failed after overriding callbacks")
+				`)
+			],
+			[
+				'System/valid_potion_fallback.lua',
+				makeBytes(`
+					tbl = {
+						[501] = {
+							unidentifiedDisplayName = "Valid Fallback Potion",
+							unidentifiedResourceName = "red_potion",
+							unidentifiedDescriptionName = { "Fallback Unid" },
+							identifiedDisplayName = "Valid Fallback Potion",
+							identifiedResourceName = "red_potion",
+							identifiedDescriptionName = { "Restores HP cleanly." },
+							slotCount = 0,
+							ClassNum = 0
+						}
+					}
+				`)
+			]
+		]);
+
+		Client.loadFile = vi.fn((filename, onLoad, onError) => {
+			if (files.has(filename)) {
+				onLoad(files.get(filename));
+			} else if (onError) {
+				onError();
+			}
+		});
+
+		const runList = list =>
+			new Promise(resolve => {
+				itemDb.loadItemInfoList(list, null, resolve);
+			});
+
+		const doFileSpy = vi.spyOn(lua, 'doFile');
+
+		// Cold run: first script overrides AddItem / AddItemIdentifiedDesc and fails;
+		// restoreCallbacks() restores standard globals before fallback runs.
+		await runList(['override_and_fail.lua', 'valid_potion_fallback.lua']);
+		await ParsedTableCache.flush();
+
+		expect(ItemTable[501].identifiedDisplayName).toBe('Valid Fallback Potion');
+		expect(ItemTable[501].identifiedDescriptionName).toEqual(['Restores HP cleanly.']);
+		expect(doFileSpy).toHaveBeenCalledTimes(2);
+
+		// Warm cached run
+		itemDb.resetItemData();
+		await runList(['override_and_fail.lua', 'valid_potion_fallback.lua']);
+
+		expect(ItemTable[501].identifiedDisplayName).toBe('Valid Fallback Potion');
+		expect(ItemTable[501].identifiedDescriptionName).toEqual(['Restores HP cleanly.']);
+		expect(doFileSpy).toHaveBeenCalledTimes(2);
+	});
 });
