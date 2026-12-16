@@ -66,6 +66,8 @@ const MAX_IDS = 20;
 const SearchStoreInfo = new GUIComponent('SearchStoreInfo', cssText);
 
 SearchStoreInfo.render = () => htmlText;
+// Escape closes the window before the game's Escape menu sees it
+SearchStoreInfo.captureKeyEvents = true;
 
 /**
  * The search, as CSession keeps it
@@ -207,8 +209,11 @@ SearchStoreInfo.open = function open() {
 	_statusText = '';
 
 	this.append();
-	this._host.style.left = '300px';
-	this._host.style.top = '100px';
+	// the client's (300, 100), kept on a screen too small for it
+	const width = this._host.offsetWidth;
+	const height = this._host.offsetHeight;
+	this._host.style.left = Math.max(0, Math.min(300, window.innerWidth - width)) + 'px';
+	this._host.style.top = Math.max(0, Math.min(100, window.innerHeight - height)) + 'px';
 
 	const root = this.getRoot();
 

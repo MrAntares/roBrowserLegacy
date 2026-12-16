@@ -208,6 +208,11 @@ describe('the price range of ID_FIND', () => {
 		expect(parsePrices('500', '')).toMatchObject({ valid: true, minPrice: 500 });
 	});
 
+	it('refuses a negative price, which the packet would send as billions', () => {
+		expect(parsePrices('-1', '1000').valid).toBe(false);
+		expect(parsePrices('', '-5').valid).toBe(false);
+	});
+
 	it('refuses leading zeros, signs, spaces and other text', () => {
 		expect(parsePrices('007', '').valid).toBe(false);
 		expect(parsePrices('+5', '').valid).toBe(false);

@@ -66,7 +66,10 @@ export function searchItemIds(query, cardsOnly, partial, table = ItemTable) {
 export function parsePrices(minText, maxText) {
 	const minPrice = atoi(minText);
 	const maxPrice = atoi(maxText);
+	// the packet carries the prices unsigned: a negative one would be read as billions
 	const valid = !(
+		minPrice < 0 ||
+		maxPrice < 0 ||
 		(maxText.length && minPrice > maxPrice) ||
 		(minText.length && String(minPrice) !== minText) ||
 		(maxText.length && String(maxPrice) !== maxText)
