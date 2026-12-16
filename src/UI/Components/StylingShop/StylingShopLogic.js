@@ -407,7 +407,8 @@ export function updateChangedStyles(call, info, display, session) {
 		info.changed[5] = true;
 	}
 
-	if (!info.costumeChanged && display.job !== session.bodyCostume) {
+	// the costume tab still previews another body where the packet cannot buy it
+	if (!info.costumeChanged && session.buysBodyStyle && display.job !== session.bodyCostume) {
 		add(STYLE.BODY_STYLE);
 		info.costumeChanged = true;
 	}
@@ -499,9 +500,9 @@ export function paymentRows(call, info, display, session) {
 		}
 
 		if (entry.payable) {
-			if (info.checks[row]) {
-				totalZeny += zeny;
-			}
+			// the client adds the cost only for a row already checked, so a row that has just
+			// become payable did not count towards the next ones
+			totalZeny += zeny;
 			info.checks[row] = true;
 		} else {
 			info.buyable = false;

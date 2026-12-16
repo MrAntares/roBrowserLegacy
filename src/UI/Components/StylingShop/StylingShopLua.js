@@ -14,6 +14,7 @@ const FILES = ['stylingshop/stylingshopinfo_f.lub', 'stylingshop/stylingshopinfo
 
 let _vm = null;
 let _loading = null;
+let _generation = -1; // DB.generation the lua was loaded from
 
 function fetchFile(path) {
 	return new Promise(resolve => {
@@ -32,34 +33,47 @@ async function createVm() {
 }
 
 /**
- * Load the lua once
+ * Load the lua once for the client's data, again after a server switch reloads it
  *
  * @returns {Promise<boolean>} whether the functions are there
  */
 export function load() {
-	if (!_loading) {
-		_loading = (async () => {
-			const vm = await createVm();
-			for (const file of FILES) {
-				const path = DB.LUA_PATH + file;
-				const data = await fetchFile(path);
-				if (!data) {
-					console.warn(`[StylingShop] ${path} not found`);
-					continue;
-				}
-				vm.mountFile(path, data);
-				try {
-					await vm.doFile(path);
-				} catch (error) {
-					console.warn(`[StylingShop] ${path}: `, error);
-				} finally {
-					vm.unmountFile(path);
-				}
-			}
-			_vm = vm;
-			return typeof vm.global.get('StylingShop_GetSizeInTable') === 'function';
-		})();
+	if (_loading && _generation === DB.generation) {
+		return _loading;
 	}
+	// another server's client data: its stylist tables may differ
+	if (_vm) {
+		_vm.global.close();
+		_vm = null;
+	}
+	const generation = DB.generation;
+	_generation = generation;
+	_loading = (async () => {
+		const vm = await createVm();
+		for (const file of FILES) {
+			const path = DB.LUA_PATH + file;
+			const data = await fetchFile(path);
+			if (!data) {
+				console.warn(`[StylingShop] ${path} not found`);
+				continue;
+			}
+			vm.mountFile(path, data);
+			try {
+				await vm.doFile(path);
+			} catch (error) {
+				console.warn(`[StylingShop] ${path}: `, error);
+			} finally {
+				vm.unmountFile(path);
+			}
+		}
+		if (generation !== _generation) {
+			// reloaded meanwhile: the newer load keeps the VM
+			vm.global.close();
+			return false;
+		}
+		_vm = vm;
+		return typeof vm.global.get('StylingShop_GetSizeInTable') === 'function';
+	})();
 	return _loading;
 }
 

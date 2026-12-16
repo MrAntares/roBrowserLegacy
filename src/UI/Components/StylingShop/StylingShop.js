@@ -75,7 +75,13 @@ const TABS = [
 	{ id: TAB.FAVORITE, bmp: ['tab_favorite_off', 'tab_favorite_off_over', 'tab_favorite_on'], tip: MSI.LIKELISTWND }
 ];
 
-const LIKE_LIST_KEY = 'StylingShop.LikeListInfoFile';
+/**
+ * The client keeps one LikeListInfoFile per install, which is one server; the browser keeps one
+ * per server, so that characters of the same name on two servers keep their own looks
+ */
+function likeListKey() {
+	return 'StylingShop.LikeListInfoFile' + (Session.ServerName ? '.' + Session.ServerName : '');
+}
 
 const ARROW = ['arrow_chr_l_upper_out', 'arrow_chr_l_upper_over', 'arrow_chr_l_upper_over'];
 const ARROW_R = ['arrow_chr_r_upper_out', 'arrow_chr_r_upper_over', 'arrow_chr_r_upper_over'];
@@ -92,6 +98,7 @@ let _selectedSlot = 0;
 let _paletteSelected = -2; // the pressed colour button, -1 the default one, -2 none
 let _accessorySelected = -1;
 let _buyEnabled = false;
+let _boughtSlot = null; // the favourite whose look was sent to be bought, until the result
 let _opening = false;
 
 /**
@@ -225,10 +232,15 @@ function setPressed(el, pressed) {
 function sessionLook() {
 	const entity = Session.Entity;
 	const job = entity._job;
-	let bodyCostume = entity.body;
-	// CPc's body costume: 0 or 1 is the job's own body
-	if (!(bodyCostume > 1)) {
-		bodyCostume = job;
+	// CPc's body costume. Up to PACKETVER 20231220 LOOK_BODY2 is a flag, the body drawn for 1 the
+	// job's 2nd costume (the one the entity view loaded); after it, the costume's job, 0 or 1 none
+	let bodyCostume = job;
+	if (PACKETVER.value <= 20231220) {
+		if (entity.body > 0 && entity._bodyStyleJob) {
+			bodyCostume = entity._bodyStyleJob;
+		}
+	} else if (entity.body > 1) {
+		bodyCostume = entity.body;
 	}
 	return {
 		name: entity.display.name,
@@ -243,6 +255,8 @@ function sessionLook() {
 		mid: entity.accessory3,
 		bottom: entity.accessory,
 		robe: entity.robe,
+		// CZ_REQ_STYLE_CHANGE (before CZ_REQ_STYLE_CHANGE2) has no body style to buy
+		buysBodyStyle: PACKETVER.value >= 20180516,
 		// read when the costs are worked out, as CheckPayment reads g_session
 		get zeny() {
 			return Session.zeny;
@@ -360,10 +374,17 @@ StylingShop.onKeyDown = function onKeyDown(event) {
 StylingShop.onResult = function onResult(flag) {
 	if (flag === 0) {
 		Network.sendPacket(new PACKET.CZ.REQ_STYLE_CLOSE());
+		// UIMyStyleWnd::RemoveSelectedStyle: the favourite bought is taken off the list, once it is
+		const bought = _slots.indexOf(_boughtSlot);
+		if (_boughtSlot && bought >= 0) {
+			removeSlot(bought);
+		}
+		_boughtSlot = null;
 		// msgstringtable writes the line break as \n, which the client unescapes when it loads the table
 		UIManager.showMessageBox(DB.getMessage(MSI.SUCCESS).replace(/\\n/g, '\n'), 'ok');
 		this.close();
 	} else if (flag === 1 || flag === 2) {
+		_boughtSlot = null;
 		UIManager.showMessageBox(DB.getMessage(MSI.SKILL_FAIL), 'ok');
 	}
 };
@@ -375,34 +396,24 @@ StylingShop.buy = function buy() {
 	if (!_buyEnabled) {
 		return;
 	}
+	// what is bought is what the question was asked about, whatever is clicked while it is open
+	const slot = _visible === TAB.FAVORITE ? _slots[_selectedSlot] : null;
+	const source = _visible === TAB.FAVORITE ? slot : _tabs[_visible];
+	const fields = source && styleChange(call, source.info, source.display, _session);
+	if (!fields) {
+		return;
+	}
 	UIManager.showPromptBox(DB.getMessage(MSI.ADJUST_NEW_CHAR_STYLE), 'ok', 'cancel', () => {
 		if (!this.__active) {
 			return;
 		}
-		if (_visible === TAB.FAVORITE) {
-			// UIMyStyleWnd::RemoveSelectedStyle: the favourite bought is taken off the list
-			const slot = _slots[_selectedSlot];
-			if (slot && sendStyleChange(slot.info, slot.display)) {
-				removeSlot(_selectedSlot);
-			}
-		} else {
-			const tab = _tabs[_visible];
-			sendStyleChange(tab.info, tab.display);
-		}
+		const pkt = new PACKET.CZ.REQ_STYLE_CHANGE();
+		Object.assign(pkt, fields);
+		Network.sendPacket(pkt);
+		_boughtSlot = slot;
 		refresh();
 	});
 };
-
-function sendStyleChange(info, display) {
-	const fields = styleChange(call, info, display, _session);
-	if (!fields) {
-		return false;
-	}
-	const pkt = new PACKET.CZ.REQ_STYLE_CHANGE();
-	Object.assign(pkt, fields);
-	Network.sendPacket(pkt);
-	return true;
-}
 
 /**
  * The tab buttons (UIStylingShopWnd::AddTab) and their pages
@@ -698,7 +709,7 @@ function createFavorites(root) {
 
 	let saved = '';
 	try {
-		saved = localStorage.getItem(LIKE_LIST_KEY) || '';
+		saved = localStorage.getItem(likeListKey()) || '';
 	} catch {
 		saved = '';
 	}
@@ -867,9 +878,9 @@ function saveFavorites() {
 		return;
 	}
 	try {
-		const saved = localStorage.getItem(LIKE_LIST_KEY) || '';
+		const saved = localStorage.getItem(likeListKey()) || '';
 		localStorage.setItem(
-			LIKE_LIST_KEY,
+			likeListKey(),
 			saveLikeList(
 				saved,
 				_session.name,
@@ -1153,6 +1164,7 @@ StylingShop.onRemove = function onRemove() {
 	_entities.clear();
 	_tabs = {};
 	_slots = [null, null];
+	_boughtSlot = null;
 	_session = null;
 };
 

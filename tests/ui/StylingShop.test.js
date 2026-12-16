@@ -73,6 +73,7 @@ function session(overrides = {}) {
 			headPalette: 8,
 			bodyPalette: 0,
 			bodyCostume: 4258,
+			buysBodyStyle: true,
 			top: 0,
 			mid: 0,
 			bottom: 0,
@@ -192,6 +193,24 @@ describe('StylingShop costs', () => {
 		expect(rows[1].tooltip).toBe(MSI.SUGGEST_TO_GO_TO_BANK);
 		expect(info.checks.slice(0, 3)).toEqual([true, false, false]);
 		expect(info.buyable).toBe(false);
+	});
+
+	it('counts a row that has just become payable towards the next ones', () => {
+		const s = session({ zeny: 150000 });
+		const { display, info } = changed(s, { head: 23 });
+		// the hair alone is payable; a colour more is not
+		display.headPalette = 3;
+		Logic.updateChangedStyles(call, info, display, s);
+		info.checks.fill(false);
+		const rows = Logic.paymentRows(call, info, display, s);
+		expect(rows.map(row => row.payable)).toEqual([true, false]);
+		expect(info.buyable).toBe(false);
+	});
+
+	it('does not sell another body where the packet has no body style', () => {
+		const { info, rows } = changed(session({ zeny: 1000000, buysBodyStyle: false }), { head: 23, job: 4338 });
+		expect(info.list).toEqual([STYLE.HEAD_STYLE]);
+		expect(rows.map(row => row.type)).toEqual([STYLE.HEAD_STYLE]);
 	});
 
 	it('says the zeny is not enough when the bank does not cover it either', () => {
