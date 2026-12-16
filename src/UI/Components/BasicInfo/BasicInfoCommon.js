@@ -28,6 +28,7 @@ import PartyFriends from 'UI/Components/PartyFriends/PartyFriends.js';
 import Guild from 'UI/Components/Guild/Guild.js';
 import Bank from 'UI/Components/Bank/Bank.js';
 import Escape from 'UI/Components/Escape/Escape.js';
+import HotkeyGuide from 'UI/Components/HotkeyGuide/HotkeyGuide.js';
 import WorldMap from 'UI/Components/WorldMap/WorldMap.js';
 import CheckAttendance from 'UI/Components/CheckAttendance/CheckAttendance.js';
 import ChatRoomCreate from 'UI/Components/ChatRoomCreate/ChatRoomCreate.js';
@@ -114,6 +115,9 @@ export function createBasicInfo(config) {
 				break;
 			case 'option':
 				Escape.ui.toggle();
+				break;
+			case 'shortcut':
+				HotkeyGuide.toggle();
 				break;
 			case 'party':
 				PartyFriends.toggle();
