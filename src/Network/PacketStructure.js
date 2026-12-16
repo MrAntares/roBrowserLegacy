@@ -15725,6 +15725,24 @@ PACKET.ZC.HO_PAR_CHANGE2 = function PACKET_ZC_HO_PAR_CHANGE2(fp, end) {
 };
 PACKET.ZC.HO_PAR_CHANGE2.size = 10;
 
+// 0xbaf
+PACKET.CZ.USE_PACKAGEITEM = function PACKET_CZ_USE_PACKAGEITEM() {
+	this.index = 0;
+	this.AID = 0;
+	this.itemID = 0; // the box
+	this.BoxIndex = 0; // the tab chosen
+};
+PACKET.CZ.USE_PACKAGEITEM.prototype.build = function () {
+	const pkt_buf = new BinaryWriter(16);
+
+	pkt_buf.writeShort(0xbaf);
+	pkt_buf.writeUShort(this.index);
+	pkt_buf.writeULong(this.AID);
+	pkt_buf.writeULong(this.itemID);
+	pkt_buf.writeULong(this.BoxIndex);
+	return pkt_buf;
+};
+
 /**
  * GM COMMANDS
  */

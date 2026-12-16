@@ -6,6 +6,7 @@ import ViewPointTable from 'DB/Map/ViewPointTable.js';
 import { setSkillDelayList, SKILL_DELAY_LUA_GLOBALS } from 'DB/Skills/SkillDelayList.js';
 import SKID from 'DB/Skills/SkillConst.js';
 import { encodeSkidFingerprint, bindSkidToLua } from 'DB/Skills/SkillLoaders.js';
+import SelectPackageItemTable from 'DB/Items/SelectPackageItemTable.js';
 
 export function createDBLoadPlan(DB, context) {
 	const {
@@ -524,6 +525,17 @@ export function createDBLoadPlan(DB, context) {
 		// ExternalSettings (max level & aura tables from service_korea/externalsettings_kr.lub)
 		ExternalSettings.reset();
 		loadExternalSettings(DB.LUA_PATH + 'service_korea/externalsettings_kr.lub', null, onLoad());
+
+		// Selectable package boxes (CSelectPackageItemMgr::LoadScript), sent back with CZ_USE_PACKAGEITEM
+		SelectPackageItemTable.fill(null);
+		if (PACKETVER.value >= 20220216) {
+			loadLuaValue(
+				DB.LUA_PATH + 'SelectPackage/SelectPackageItem_Cln.lub',
+				'SelectPackageItemData',
+				json => SelectPackageItemTable.fill(json),
+				onLoad()
+			);
+		}
 
 		// Private Airship: where a flight may start and land, and what pays for it.
 		// Cleared first, so a server without the file never keeps the last one's.
