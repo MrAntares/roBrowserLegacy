@@ -243,18 +243,31 @@ export function madogearShadowSize(job, madogearType, size) {
 }
 
 /**
- * CPlayer::LoadEquip: with the Mado armour the Madogear's body is the armour's, the sprite name's
- * MEISTER_MADOGEAR1 made MEISTER_MADOGEAR2 (the Meister) and 마도기어_ made 마도아머_ (the Mechanic)
+ * Replaces the last `from` in a file name (std::string::rfind, as the client renames), case-insensitively.
  *
- * @param {string} path body path
- * @returns {string} the armour's body path, or the same path for any other body
+ * @param {string} name
+ * @param {string} from
+ * @param {string} to
+ * @returns {string}
+ */
+function replaceLast(name, from, to) {
+	const at = name.toLowerCase().lastIndexOf(from.toLowerCase());
+	return at === -1 ? name : name.slice(0, at) + to + name.slice(at + from.length);
+}
+
+/**
+ * CPlayer::LoadEquip and EquipmentResourceMgr::GetBodyPalName: with the Mado armour the Madogear's body and
+ * its palette are the armour's, MEISTER_MADOGEAR1 made MEISTER_MADOGEAR2 (the Meister) and 마도기어_ made
+ * 마도아머_ (the Mechanic) wherever the name has it (the Mechanic's palette is 미케닉_마도기어_<sex>_<n>)
+ *
+ * @param {string} path body or body palette path
+ * @returns {string} the armour's path, or the same path for any other body
  */
 export function madogearArmorPath(path) {
 	const cut = path.lastIndexOf('/') + 1;
-	const name = path
-		.slice(cut)
-		.replace(/^meister_madogear1/i, 'meister_madogear2')
-		.replace(/^\xb8\xb6\xb5\xb5\xb1\xe2\xbe\xee_/, '\xb8\xb6\xb5\xb5\xbe\xc6\xb8\xd3_');
+	let name = path.slice(cut);
+	name = replaceLast(name, 'meister_madogear1', 'meister_madogear2');
+	name = replaceLast(name, '\xb8\xb6\xb5\xb5\xb1\xe2\xbe\xee_', '\xb8\xb6\xb5\xb5\xbe\xc6\xb8\xd3_');
 	return path.slice(0, cut) + name;
 }
 
@@ -774,7 +787,9 @@ function UpdateBodyPalette(pal) {
 	// and for a body style, which draws the `costume_1` body (see UpdateBodyStyle).
 	const job = this._bodyStyleJob && !hasTransformation.call(this) ? this._bodyStyleJob : getEffectiveJob.call(this);
 	if (!AllMountJobs[job]) {
-		this.files.body.pal = DB.getBodyPalPath(job, pal, this._sex);
+		const path = DB.getBodyPalPath(job, pal, this._sex);
+		// GetBodyPalName: the Mado armour is dyed with the armour's palette, as its body is drawn (UpdateBody)
+		this.files.body.pal = path && (this._madogearType | 0) === MADOGEAR_TYPE_ARMOR ? madogearArmorPath(path) : path;
 		return;
 	}
 
