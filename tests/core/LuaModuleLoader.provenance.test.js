@@ -161,4 +161,26 @@ describe('Core/LuaModuleLoader real Wasmoon provenance tracking', () => {
 		expect(updated2.data).toEqual({ label: 'FixedLabel-2' });
 		expect(parseCalls).toBe(4);
 	});
+
+	it('supports native C searchers (e.g. loadstring) inside async Lua scripts', async () => {
+		Client.loadFile = (_filename, _onLoad, onError) => {
+			if (typeof onError === 'function') {
+				onError();
+			}
+		};
+
+		const scriptPath = 'System/native_searcher_test.lua';
+		const scriptBytes = makeBytes(`
+			table.insert(package.loaders, loadstring)
+			NATIVE_RESULT = require('return 42')
+		`);
+
+		lua.mountFile(scriptPath, scriptBytes);
+		try {
+			await lua.doFile(scriptPath);
+			expect(lua.doStringSync('return NATIVE_RESULT')).toBe(42);
+		} finally {
+			lua.unmountFile(scriptPath);
+		}
+	});
 });
