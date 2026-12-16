@@ -11413,7 +11413,7 @@ var init_MemoryManager = __esmMin((() => {
 }));
 // src/Network/Packets/packets2003_len_main.js
 var packets2003_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2003_len_main_default });
-function init$39(packetver) {
+function init$40(packetver) {
 	length_list$22[100] = 55;
 	length_list$22[101] = 17;
 	length_list$22[102] = 3;
@@ -11821,11 +11821,11 @@ function init$39(packetver) {
 var length_list$22, packets2003_len_main_default;
 var init_packets2003_len_main = __esmMin((() => {
 	length_list$22 = new Array();
-	packets2003_len_main_default = { init: init$39 };
+	packets2003_len_main_default = { init: init$40 };
 }));
 // src/Network/Packets/packets2004_len_main.js
 var packets2004_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2004_len_main_default });
-function init$38(packetver) {
+function init$39(packetver) {
 	length_list$21[100] = 55;
 	length_list$21[101] = 17;
 	length_list$21[102] = 3;
@@ -12433,11 +12433,11 @@ function init$38(packetver) {
 var length_list$21, packets2004_len_main_default;
 var init_packets2004_len_main = __esmMin((() => {
 	length_list$21 = new Array();
-	packets2004_len_main_default = { init: init$38 };
+	packets2004_len_main_default = { init: init$39 };
 }));
 // src/Network/Packets/packets2005_len_main.js
 var packets2005_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2005_len_main_default });
-function init$37(packetver) {
+function init$38(packetver) {
 	length_list$20[100] = 55;
 	length_list$20[101] = 17;
 	length_list$20[102] = 3;
@@ -13062,11 +13062,11 @@ function init$37(packetver) {
 var length_list$20, packets2005_len_main_default;
 var init_packets2005_len_main = __esmMin((() => {
 	length_list$20 = new Array();
-	packets2005_len_main_default = { init: init$37 };
+	packets2005_len_main_default = { init: init$38 };
 }));
 // src/Network/Packets/packets2006_len_main.js
 var packets2006_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2006_len_main_default });
-function init$36(packetver) {
+function init$37(packetver) {
 	length_list$19[100] = 55;
 	length_list$19[101] = 17;
 	length_list$19[102] = 3;
@@ -13660,11 +13660,11 @@ function init$36(packetver) {
 var length_list$19, packets2006_len_main_default;
 var init_packets2006_len_main = __esmMin((() => {
 	length_list$19 = new Array();
-	packets2006_len_main_default = { init: init$36 };
+	packets2006_len_main_default = { init: init$37 };
 }));
 // src/Network/Packets/packets2007_len_main.js
 var packets2007_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2007_len_main_default });
-function init$35(packetver) {
+function init$36(packetver) {
 	length_list$18[100] = 55;
 	length_list$18[101] = 17;
 	length_list$18[102] = 3;
@@ -14351,11 +14351,11 @@ function init$35(packetver) {
 var length_list$18, packets2007_len_main_default;
 var init_packets2007_len_main = __esmMin((() => {
 	length_list$18 = new Array();
-	packets2007_len_main_default = { init: init$35 };
+	packets2007_len_main_default = { init: init$36 };
 }));
 // src/Network/Packets/packets2008_len_main.js
 var packets2008_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2008_len_main_default });
-function init$34(packetver) {
+function init$35(packetver) {
 	length_list$17[100] = 55;
 	length_list$17[101] = 17;
 	length_list$17[102] = 3;
@@ -32539,11 +32539,11 @@ function init$34(packetver) {
 var length_list$17, packets2008_len_main_default;
 var init_packets2008_len_main = __esmMin((() => {
 	length_list$17 = new Array();
-	packets2008_len_main_default = { init: init$34 };
+	packets2008_len_main_default = { init: init$35 };
 }));
 // src/Network/Packets/packets2009_len_main.js
 var packets2009_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2009_len_main_default });
-function init$33(packetver) {
+function init$34(packetver) {
 	length_list$16[100] = 55;
 	length_list$16[101] = 17;
 	length_list$16[102] = 3;
@@ -38780,11 +38780,11 @@ function init$33(packetver) {
 var length_list$16, packets2009_len_main_default;
 var init_packets2009_len_main = __esmMin((() => {
 	length_list$16 = new Array();
-	packets2009_len_main_default = { init: init$33 };
+	packets2009_len_main_default = { init: init$34 };
 }));
 // src/Network/Packets/packets2010_len_main.js
 var packets2010_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2010_len_main_default });
-function init$32(packetver) {
+function init$33(packetver) {
 	length_list$15[100] = 55;
 	length_list$15[101] = 17;
 	length_list$15[102] = 3;
@@ -40258,11 +40258,11 @@ function init$32(packetver) {
 var length_list$15, packets2010_len_main_default;
 var init_packets2010_len_main = __esmMin((() => {
 	length_list$15 = new Array();
-	packets2010_len_main_default = { init: init$32 };
+	packets2010_len_main_default = { init: init$33 };
 }));
 // src/Network/Packets/packets2011_len_main.js
 var packets2011_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2011_len_main_default });
-function init$31(packetver) {
+function init$32(packetver) {
 	length_list$14[100] = 55;
 	length_list$14[101] = 17;
 	length_list$14[102] = 3;
@@ -43192,11 +43192,11 @@ function init$31(packetver) {
 var length_list$14, packets2011_len_main_default;
 var init_packets2011_len_main = __esmMin((() => {
 	length_list$14 = new Array();
-	packets2011_len_main_default = { init: init$31 };
+	packets2011_len_main_default = { init: init$32 };
 }));
 // src/Network/Packets/packets2012_len_main.js
 var packets2012_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2012_len_main_default });
-function init$30(packetver) {
+function init$31(packetver) {
 	length_list$13[100] = 55;
 	length_list$13[101] = 17;
 	length_list$13[102] = 3;
@@ -46611,11 +46611,11 @@ function init$30(packetver) {
 var length_list$13, packets2012_len_main_default;
 var init_packets2012_len_main = __esmMin((() => {
 	length_list$13 = new Array();
-	packets2012_len_main_default = { init: init$30 };
+	packets2012_len_main_default = { init: init$31 };
 }));
 // src/Network/Packets/packets2013_len_main.js
 var packets2013_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2013_len_main_default });
-function init$29(packetver) {
+function init$30(packetver) {
 	length_list$12[100] = 55;
 	length_list$12[101] = 17;
 	length_list$12[102] = 3;
@@ -50104,11 +50104,11 @@ function init$29(packetver) {
 var length_list$12, packets2013_len_main_default;
 var init_packets2013_len_main = __esmMin((() => {
 	length_list$12 = new Array();
-	packets2013_len_main_default = { init: init$29 };
+	packets2013_len_main_default = { init: init$30 };
 }));
 // src/Network/Packets/packets2014_len_main.js
 var packets2014_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2014_len_main_default });
-function init$28(packetver) {
+function init$29(packetver) {
 	length_list$11[100] = 55;
 	length_list$11[101] = 17;
 	length_list$11[102] = 3;
@@ -53688,11 +53688,11 @@ function init$28(packetver) {
 var length_list$11, packets2014_len_main_default;
 var init_packets2014_len_main = __esmMin((() => {
 	length_list$11 = new Array();
-	packets2014_len_main_default = { init: init$28 };
+	packets2014_len_main_default = { init: init$29 };
 }));
 // src/Network/Packets/packets2015_len_main.js
 var packets2015_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2015_len_main_default });
-function init$27(packetver) {
+function init$28(packetver) {
 	length_list$10[100] = 55;
 	length_list$10[101] = 17;
 	length_list$10[102] = 3;
@@ -57124,11 +57124,11 @@ function init$27(packetver) {
 var length_list$10, packets2015_len_main_default;
 var init_packets2015_len_main = __esmMin((() => {
 	length_list$10 = new Array();
-	packets2015_len_main_default = { init: init$27 };
+	packets2015_len_main_default = { init: init$28 };
 }));
 // src/Network/Packets/packets2016_len_main.js
 var packets2016_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2016_len_main_default });
-function init$26(packetver) {
+function init$27(packetver) {
 	length_list$9[100] = 55;
 	length_list$9[101] = 17;
 	length_list$9[102] = 3;
@@ -60726,11 +60726,11 @@ function init$26(packetver) {
 var length_list$9, packets2016_len_main_default;
 var init_packets2016_len_main = __esmMin((() => {
 	length_list$9 = new Array();
-	packets2016_len_main_default = { init: init$26 };
+	packets2016_len_main_default = { init: init$27 };
 }));
 // src/Network/Packets/packets2017_len_main.js
 var packets2017_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2017_len_main_default });
-function init$25(packetver) {
+function init$26(packetver) {
 	length_list$8[100] = 55;
 	length_list$8[101] = 17;
 	length_list$8[102] = 3;
@@ -64308,11 +64308,11 @@ function init$25(packetver) {
 var length_list$8, packets2017_len_main_default;
 var init_packets2017_len_main = __esmMin((() => {
 	length_list$8 = new Array();
-	packets2017_len_main_default = { init: init$25 };
+	packets2017_len_main_default = { init: init$26 };
 }));
 // src/Network/Packets/packets2018_len_main.js
 var packets2018_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2018_len_main_default });
-function init$24(packetver) {
+function init$25(packetver) {
 	length_list$7[100] = 55;
 	length_list$7[101] = 17;
 	length_list$7[102] = 3;
@@ -66216,11 +66216,11 @@ function init$24(packetver) {
 var length_list$7, packets2018_len_main_default;
 var init_packets2018_len_main = __esmMin((() => {
 	length_list$7 = new Array();
-	packets2018_len_main_default = { init: init$24 };
+	packets2018_len_main_default = { init: init$25 };
 }));
 // src/Network/Packets/packets2019_len_main.js
 var packets2019_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2019_len_main_default });
-function init$23(packetver) {
+function init$24(packetver) {
 	length_list$6[100] = 55;
 	length_list$6[101] = 17;
 	length_list$6[102] = 3;
@@ -67798,11 +67798,11 @@ function init$23(packetver) {
 var length_list$6, packets2019_len_main_default;
 var init_packets2019_len_main = __esmMin((() => {
 	length_list$6 = new Array();
-	packets2019_len_main_default = { init: init$23 };
+	packets2019_len_main_default = { init: init$24 };
 }));
 // src/Network/Packets/packets2020_len_main.js
 var packets2020_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2020_len_main_default });
-function init$22(packetver) {
+function init$23(packetver) {
 	length_list$5[100] = 55;
 	length_list$5[101] = 17;
 	length_list$5[102] = 3;
@@ -69387,11 +69387,11 @@ function init$22(packetver) {
 var length_list$5, packets2020_len_main_default;
 var init_packets2020_len_main = __esmMin((() => {
 	length_list$5 = new Array();
-	packets2020_len_main_default = { init: init$22 };
+	packets2020_len_main_default = { init: init$23 };
 }));
 // src/Network/Packets/packets2021_len_main.js
 var packets2021_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2021_len_main_default });
-function init$21(packetver) {
+function init$22(packetver) {
 	length_list$4[100] = 55;
 	length_list$4[101] = 17;
 	length_list$4[102] = 3;
@@ -70997,11 +70997,11 @@ function init$21(packetver) {
 var length_list$4, packets2021_len_main_default;
 var init_packets2021_len_main = __esmMin((() => {
 	length_list$4 = new Array();
-	packets2021_len_main_default = { init: init$21 };
+	packets2021_len_main_default = { init: init$22 };
 }));
 // src/Network/Packets/packets2022_len_main.js
 var packets2022_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2022_len_main_default });
-function init$20(packetver) {
+function init$21(packetver) {
 	length_list$3[100] = 55;
 	length_list$3[101] = 17;
 	length_list$3[102] = 3;
@@ -72613,11 +72613,11 @@ function init$20(packetver) {
 var length_list$3, packets2022_len_main_default;
 var init_packets2022_len_main = __esmMin((() => {
 	length_list$3 = new Array();
-	packets2022_len_main_default = { init: init$20 };
+	packets2022_len_main_default = { init: init$21 };
 }));
 // src/Network/Packets/packets2023_len_main.js
 var packets2023_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2023_len_main_default });
-function init$19(packetver) {
+function init$20(packetver) {
 	length_list$2[100] = 55;
 	length_list$2[101] = 17;
 	length_list$2[102] = 3;
@@ -74283,11 +74283,11 @@ function init$19(packetver) {
 var length_list$2, packets2023_len_main_default;
 var init_packets2023_len_main = __esmMin((() => {
 	length_list$2 = new Array();
-	packets2023_len_main_default = { init: init$19 };
+	packets2023_len_main_default = { init: init$20 };
 }));
 // src/Network/Packets/packets2024_len_main.js
 var packets2024_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2024_len_main_default });
-function init$18(packetver) {
+function init$19(packetver) {
 	length_list$1[100] = 55;
 	length_list$1[101] = 17;
 	length_list$1[102] = 3;
@@ -75993,11 +75993,11 @@ function init$18(packetver) {
 var length_list$1, packets2024_len_main_default;
 var init_packets2024_len_main = __esmMin((() => {
 	length_list$1 = new Array();
-	packets2024_len_main_default = { init: init$18 };
+	packets2024_len_main_default = { init: init$19 };
 }));
 // src/Network/Packets/packets2025_len_main.js
 var packets2025_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2025_len_main_default });
-function init$17(packetver) {
+function init$18(packetver) {
 	length_list[100] = 55;
 	length_list[101] = 17;
 	length_list[102] = 3;
@@ -77748,7 +77748,7 @@ function init$17(packetver) {
 var length_list, packets2025_len_main_default;
 var init_packets2025_len_main = __esmMin((() => {
 	length_list = new Array();
-	packets2025_len_main_default = { init: init$17 };
+	packets2025_len_main_default = { init: init$18 };
 }));
 // src/Network/PacketLength.js
 /**
@@ -77756,7 +77756,7 @@ var init_packets2025_len_main = __esmMin((() => {
 *
 * @param {number} packetver - packet version (clientdate)
 */
-function init$16(packetver) {
+function init$17(packetver) {
 	packetver = parseInt(packetver);
 	const years = [
 		2025,
@@ -77859,7 +77859,7 @@ var init_PacketLength = __esmMin((() => {
 	};
 	packets_len = new Array();
 	PacketLength_default = {
-		init: init$16,
+		init: init$17,
 		getPacketLength
 	};
 }));
@@ -79776,6 +79776,10 @@ var init_SessionStorage = __esmMin((() => {
 			showBFCounter: false,
 			isBattleField: false
 		},
+		/** CSession::playerTeam: our battleground team (ZC_BATTLEFIELD_NOTIFY_CAMPINFO) */
+		battleTeam: 0,
+		/** CSession::battleChat: /battlechat sends what is typed to the battleground team */
+		battleChat: false,
 		requestCashShop: true,
 		captchaGetIdOnEntityClick: false,
 		captchaGetIdOnFloorClick: false,
@@ -80668,7 +80672,7 @@ var init_Controls = __esmMin((() => {
 	}, 1);
 }));
 // src/Vendors/gl-matrix.js
-var exports$3, GLMAT_EPSILON, GLMAT_ARRAY_TYPE, GLMAT_RANDOM, glMatrix, vec2$4, vec3$10, vec4$10, mat2$1, mat2d, mat3$6, mat4$27, quat$2;
+var exports$3, GLMAT_EPSILON, GLMAT_ARRAY_TYPE, GLMAT_RANDOM, glMatrix, vec2$4, vec3$10, vec4$11, mat2$1, mat2d, mat3$6, mat4$27, quat$2;
 var init_gl_matrix$1 = __esmMin((() => {
 	exports$3 = {};
 	if (!GLMAT_EPSILON) GLMAT_EPSILON = 1e-6;
@@ -81546,13 +81550,13 @@ var init_gl_matrix$1 = __esmMin((() => {
 		return "vec3(" + a[0] + ", " + a[1] + ", " + a[2] + ")";
 	};
 	if (typeof exports$3 !== "undefined") exports$3.vec3 = vec3$10;
-	vec4$10 = {};
+	vec4$11 = {};
 	/**
 	* Creates a new, empty vec4
 	*
 	* @returns {vec4} a new 4D vector
 	*/
-	vec4$10.create = function() {
+	vec4$11.create = function() {
 		var out = new GLMAT_ARRAY_TYPE(4);
 		out[0] = 0;
 		out[1] = 0;
@@ -81566,7 +81570,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} a vector to clone
 	* @returns {vec4} a new 4D vector
 	*/
-	vec4$10.clone = function(a) {
+	vec4$11.clone = function(a) {
 		var out = new GLMAT_ARRAY_TYPE(4);
 		out[0] = a[0];
 		out[1] = a[1];
@@ -81583,7 +81587,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} w W component
 	* @returns {vec4} a new 4D vector
 	*/
-	vec4$10.fromValues = function(x, y, z, w) {
+	vec4$11.fromValues = function(x, y, z, w) {
 		var out = new GLMAT_ARRAY_TYPE(4);
 		out[0] = x;
 		out[1] = y;
@@ -81598,7 +81602,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} a the source vector
 	* @returns {vec4} out
 	*/
-	vec4$10.copy = function(out, a) {
+	vec4$11.copy = function(out, a) {
 		out[0] = a[0];
 		out[1] = a[1];
 		out[2] = a[2];
@@ -81615,7 +81619,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} w W component
 	* @returns {vec4} out
 	*/
-	vec4$10.set = function(out, x, y, z, w) {
+	vec4$11.set = function(out, x, y, z, w) {
 		out[0] = x;
 		out[1] = y;
 		out[2] = z;
@@ -81630,7 +81634,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {vec4} out
 	*/
-	vec4$10.add = function(out, a, b) {
+	vec4$11.add = function(out, a, b) {
 		out[0] = a[0] + b[0];
 		out[1] = a[1] + b[1];
 		out[2] = a[2] + b[2];
@@ -81645,7 +81649,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {vec4} out
 	*/
-	vec4$10.subtract = function(out, a, b) {
+	vec4$11.subtract = function(out, a, b) {
 		out[0] = a[0] - b[0];
 		out[1] = a[1] - b[1];
 		out[2] = a[2] - b[2];
@@ -81656,7 +81660,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.subtract}
 	* @function
 	*/
-	vec4$10.sub = vec4$10.subtract;
+	vec4$11.sub = vec4$11.subtract;
 	/**
 	* Multiplies two vec4's
 	*
@@ -81665,7 +81669,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {vec4} out
 	*/
-	vec4$10.multiply = function(out, a, b) {
+	vec4$11.multiply = function(out, a, b) {
 		out[0] = a[0] * b[0];
 		out[1] = a[1] * b[1];
 		out[2] = a[2] * b[2];
@@ -81676,7 +81680,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.multiply}
 	* @function
 	*/
-	vec4$10.mul = vec4$10.multiply;
+	vec4$11.mul = vec4$11.multiply;
 	/**
 	* Divides two vec4's
 	*
@@ -81685,7 +81689,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {vec4} out
 	*/
-	vec4$10.divide = function(out, a, b) {
+	vec4$11.divide = function(out, a, b) {
 		out[0] = a[0] / b[0];
 		out[1] = a[1] / b[1];
 		out[2] = a[2] / b[2];
@@ -81696,7 +81700,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.divide}
 	* @function
 	*/
-	vec4$10.div = vec4$10.divide;
+	vec4$11.div = vec4$11.divide;
 	/**
 	* Returns the minimum of two vec4's
 	*
@@ -81705,7 +81709,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {vec4} out
 	*/
-	vec4$10.min = function(out, a, b) {
+	vec4$11.min = function(out, a, b) {
 		out[0] = Math.min(a[0], b[0]);
 		out[1] = Math.min(a[1], b[1]);
 		out[2] = Math.min(a[2], b[2]);
@@ -81720,7 +81724,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {vec4} out
 	*/
-	vec4$10.max = function(out, a, b) {
+	vec4$11.max = function(out, a, b) {
 		out[0] = Math.max(a[0], b[0]);
 		out[1] = Math.max(a[1], b[1]);
 		out[2] = Math.max(a[2], b[2]);
@@ -81735,7 +81739,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} b amount to scale the vector by
 	* @returns {vec4} out
 	*/
-	vec4$10.scale = function(out, a, b) {
+	vec4$11.scale = function(out, a, b) {
 		out[0] = a[0] * b;
 		out[1] = a[1] * b;
 		out[2] = a[2] * b;
@@ -81751,7 +81755,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} scale the amount to scale b by before adding
 	* @returns {vec4} out
 	*/
-	vec4$10.scaleAndAdd = function(out, a, b, scale) {
+	vec4$11.scaleAndAdd = function(out, a, b, scale) {
 		out[0] = a[0] + b[0] * scale;
 		out[1] = a[1] + b[1] * scale;
 		out[2] = a[2] + b[2] * scale;
@@ -81765,7 +81769,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {Number} distance between a and b
 	*/
-	vec4$10.distance = function(a, b) {
+	vec4$11.distance = function(a, b) {
 		var x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], w = b[3] - a[3];
 		return Math.sqrt(x * x + y * y + z * z + w * w);
 	};
@@ -81773,7 +81777,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.distance}
 	* @function
 	*/
-	vec4$10.dist = vec4$10.distance;
+	vec4$11.dist = vec4$11.distance;
 	/**
 	* Calculates the squared euclidian distance between two vec4's
 	*
@@ -81781,7 +81785,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {Number} squared distance between a and b
 	*/
-	vec4$10.squaredDistance = function(a, b) {
+	vec4$11.squaredDistance = function(a, b) {
 		var x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], w = b[3] - a[3];
 		return x * x + y * y + z * z + w * w;
 	};
@@ -81789,14 +81793,14 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.squaredDistance}
 	* @function
 	*/
-	vec4$10.sqrDist = vec4$10.squaredDistance;
+	vec4$11.sqrDist = vec4$11.squaredDistance;
 	/**
 	* Calculates the length of a vec4
 	*
 	* @param {vec4} a vector to calculate length of
 	* @returns {Number} length of a
 	*/
-	vec4$10.length = function(a) {
+	vec4$11.length = function(a) {
 		var x = a[0], y = a[1], z = a[2], w = a[3];
 		return Math.sqrt(x * x + y * y + z * z + w * w);
 	};
@@ -81804,14 +81808,14 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.length}
 	* @function
 	*/
-	vec4$10.len = vec4$10.length;
+	vec4$11.len = vec4$11.length;
 	/**
 	* Calculates the squared length of a vec4
 	*
 	* @param {vec4} a vector to calculate squared length of
 	* @returns {Number} squared length of a
 	*/
-	vec4$10.squaredLength = function(a) {
+	vec4$11.squaredLength = function(a) {
 		var x = a[0], y = a[1], z = a[2], w = a[3];
 		return x * x + y * y + z * z + w * w;
 	};
@@ -81819,7 +81823,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.squaredLength}
 	* @function
 	*/
-	vec4$10.sqrLen = vec4$10.squaredLength;
+	vec4$11.sqrLen = vec4$11.squaredLength;
 	/**
 	* Negates the components of a vec4
 	*
@@ -81827,7 +81831,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} a vector to negate
 	* @returns {vec4} out
 	*/
-	vec4$10.negate = function(out, a) {
+	vec4$11.negate = function(out, a) {
 		out[0] = -a[0];
 		out[1] = -a[1];
 		out[2] = -a[2];
@@ -81841,7 +81845,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} a vector to normalize
 	* @returns {vec4} out
 	*/
-	vec4$10.normalize = function(out, a) {
+	vec4$11.normalize = function(out, a) {
 		var x = a[0], y = a[1], z = a[2], w = a[3];
 		var len = x * x + y * y + z * z + w * w;
 		if (len > 0) {
@@ -81860,7 +81864,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {Number} dot product of a and b
 	*/
-	vec4$10.dot = function(a, b) {
+	vec4$11.dot = function(a, b) {
 		return a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
 	};
 	/**
@@ -81872,7 +81876,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} t interpolation amount between the two inputs
 	* @returns {vec4} out
 	*/
-	vec4$10.lerp = function(out, a, b, t) {
+	vec4$11.lerp = function(out, a, b, t) {
 		var ax = a[0], ay = a[1], az = a[2], aw = a[3];
 		out[0] = ax + t * (b[0] - ax);
 		out[1] = ay + t * (b[1] - ay);
@@ -81887,14 +81891,14 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} [scale] Length of the resulting vector. If ommitted, a unit vector will be returned
 	* @returns {vec4} out
 	*/
-	vec4$10.random = function(out, scale) {
+	vec4$11.random = function(out, scale) {
 		scale = scale || 1;
 		out[0] = GLMAT_RANDOM();
 		out[1] = GLMAT_RANDOM();
 		out[2] = GLMAT_RANDOM();
 		out[3] = GLMAT_RANDOM();
-		vec4$10.normalize(out, out);
-		vec4$10.scale(out, out, scale);
+		vec4$11.normalize(out, out);
+		vec4$11.scale(out, out, scale);
 		return out;
 	};
 	/**
@@ -81905,7 +81909,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {mat4} m matrix to transform with
 	* @returns {vec4} out
 	*/
-	vec4$10.transformMat4 = function(out, a, m) {
+	vec4$11.transformMat4 = function(out, a, m) {
 		var x = a[0], y = a[1], z = a[2], w = a[3];
 		out[0] = m[0] * x + m[4] * y + m[8] * z + m[12] * w;
 		out[1] = m[1] * x + m[5] * y + m[9] * z + m[13] * w;
@@ -81921,7 +81925,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {quat} q quaternion to transform with
 	* @returns {vec4} out
 	*/
-	vec4$10.transformQuat = function(out, a, q) {
+	vec4$11.transformQuat = function(out, a, q) {
 		var x = a[0], y = a[1], z = a[2], qx = q[0], qy = q[1], qz = q[2], qw = q[3], ix = qw * x + qy * z - qz * y, iy = qw * y + qz * x - qx * z, iz = qw * z + qx * y - qy * x, iw = -qx * x - qy * y - qz * z;
 		out[0] = ix * qw + iw * -qx + iy * -qz - iz * -qy;
 		out[1] = iy * qw + iw * -qy + iz * -qx - ix * -qz;
@@ -81940,8 +81944,8 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {Array} a
 	* @function
 	*/
-	vec4$10.forEach = (function() {
-		var vec = vec4$10.create();
+	vec4$11.forEach = (function() {
+		var vec = vec4$11.create();
 		return function(a, stride, offset, count, fn, arg) {
 			var i, l;
 			if (!stride) stride = 4;
@@ -81968,10 +81972,10 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} vec vector to represent as a string
 	* @returns {String} string representation of the vector
 	*/
-	vec4$10.str = function(a) {
+	vec4$11.str = function(a) {
 		return "vec4(" + a[0] + ", " + a[1] + ", " + a[2] + ", " + a[3] + ")";
 	};
-	if (typeof exports$3 !== "undefined") exports$3.vec4 = vec4$10;
+	if (typeof exports$3 !== "undefined") exports$3.vec4 = vec4$11;
 	mat2$1 = {};
 	/**
 	* Creates a new identity mat2
@@ -83466,7 +83470,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} a new quaternion
 	* @function
 	*/
-	quat$2.clone = vec4$10.clone;
+	quat$2.clone = vec4$11.clone;
 	/**
 	* Creates a new quat initialized with the given values
 	*
@@ -83477,7 +83481,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} a new quaternion
 	* @function
 	*/
-	quat$2.fromValues = vec4$10.fromValues;
+	quat$2.fromValues = vec4$11.fromValues;
 	/**
 	* Copy the values from one quat to another
 	*
@@ -83486,7 +83490,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} out
 	* @function
 	*/
-	quat$2.copy = vec4$10.copy;
+	quat$2.copy = vec4$11.copy;
 	/**
 	* Set the components of a quat to the given values
 	*
@@ -83498,7 +83502,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} out
 	* @function
 	*/
-	quat$2.set = vec4$10.set;
+	quat$2.set = vec4$11.set;
 	/**
 	* Set a quat to the identity quaternion
 	*
@@ -83539,7 +83543,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} out
 	* @function
 	*/
-	quat$2.add = vec4$10.add;
+	quat$2.add = vec4$11.add;
 	/**
 	* Multiplies two quat's
 	*
@@ -83570,7 +83574,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} out
 	* @function
 	*/
-	quat$2.scale = vec4$10.scale;
+	quat$2.scale = vec4$11.scale;
 	/**
 	* Rotates a quaternion by the given angle about the X axis
 	*
@@ -83647,7 +83651,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {Number} dot product of a and b
 	* @function
 	*/
-	quat$2.dot = vec4$10.dot;
+	quat$2.dot = vec4$11.dot;
 	/**
 	* Performs a linear interpolation between two quat's
 	*
@@ -83658,7 +83662,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} out
 	* @function
 	*/
-	quat$2.lerp = vec4$10.lerp;
+	quat$2.lerp = vec4$11.lerp;
 	/**
 	* Performs a spherical linear interpolation between two quat
 	*
@@ -83730,7 +83734,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {Number} length of a
 	* @function
 	*/
-	quat$2.length = vec4$10.length;
+	quat$2.length = vec4$11.length;
 	/**
 	* Alias for {@link quat.length}
 	* @function
@@ -83743,7 +83747,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {Number} squared length of a
 	* @function
 	*/
-	quat$2.squaredLength = vec4$10.squaredLength;
+	quat$2.squaredLength = vec4$11.squaredLength;
 	/**
 	* Alias for {@link quat.squaredLength}
 	* @function
@@ -83757,7 +83761,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} out
 	* @function
 	*/
-	quat$2.normalize = vec4$10.normalize;
+	quat$2.normalize = vec4$11.normalize;
 	/**
 	* Creates a quaternion from the given 3x3 rotation matrix.
 	*
@@ -85983,7 +85987,7 @@ function rayHitsCell(o, d, x, y) {
 	c[3][2] = y + 1;
 	return rayHitsTriangle(o, d, c[0], c[1], c[2]) || rayHitsTriangle(o, d, c[1], c[3], c[2]);
 }
-var _cells, _types$1, mat4$26, vec3$9, vec4$9, _from, _to, _unit, _matrix$8, buffer1x1, buffer5x5, buffer7x7, buffer13x13, tmp$1, _cell, _corners$1, Altitude, TYPE_TABLE;
+var _cells, _types$1, mat4$26, vec3$9, vec4$10, _from, _to, _unit, _matrix$8, buffer1x1, buffer5x5, buffer7x7, buffer13x13, tmp$1, _cell, _corners$1, Altitude, TYPE_TABLE;
 var init_Altitude$1 = __esmMin((() => {
 	init_gl_matrix$1();
 	init_PathFinding();
@@ -85991,9 +85995,9 @@ var init_Altitude$1 = __esmMin((() => {
 	init_VerticalFlip();
 	_cells = null;
 	_types$1 = null;
-	({mat4: mat4$26, vec3: vec3$9, vec4: vec4$9} = exports$3);
+	({mat4: mat4$26, vec3: vec3$9, vec4: vec4$10} = exports$3);
 	_from = vec3$9.create();
-	_to = vec4$9.create();
+	_to = vec4$10.create();
 	_unit = vec3$9.create();
 	_matrix$8 = mat4$26.create();
 	buffer1x1 = /* @__PURE__ */ new Float32Array(30);
@@ -86108,7 +86112,7 @@ var init_Altitude$1 = __esmMin((() => {
 			_to[3] = 1;
 			mat4$26.multiply(_matrix$8, projection, modelView);
 			mat4$26.invert(_matrix$8, _matrix$8);
-			vec4$9.transformMat4(_to, _to, _matrix$8);
+			vec4$10.transformMat4(_to, _to, _matrix$8);
 			_to[0] /= _to[3];
 			_to[1] /= _to[3];
 			_to[2] /= _to[3];
@@ -145049,7 +145053,7 @@ function modulateGridCursor(data) {
 *
 * @param {object} gl context
 */
-function init$15(gl) {
+function init$16(gl) {
 	Client.loadFile("data/texture/grid.tga", function(buffer) {
 		Texture.load(buffer, function(success) {
 			if (!success) return;
@@ -145177,7 +145181,7 @@ var init_GridSelector = __esmMin((() => {
 		1
 	]);
 	GridSelector_default = {
-		init: init$15,
+		init: init$16,
 		free: free$9,
 		render: render$14
 	};
@@ -145427,7 +145431,7 @@ function onTextureAtlasComplete(gl, atlas) {
 * @param {object} gl context
 * @param {object} data - ground
 */
-function init$14(gl, data) {
+function init$15(gl, data) {
 	_vertCount$1 = data.meshVertCount;
 	_width = data.width;
 	_height = data.height;
@@ -145529,7 +145533,7 @@ var init_Ground$1 = __esmMin((() => {
 	_width = 0;
 	_height = 0;
 	Ground_default = {
-		init: init$14,
+		init: init$15,
 		free: free$8,
 		render: render$13,
 		getShadowFactor,
@@ -145915,7 +145919,7 @@ var init_SpriteBatch$1 = __esmMin((() => {
 *
 * @param {WebGL2RenderingContext} gl
 */
-function init$13(gl) {
+function init$14(gl) {
 	_gl$6 = gl;
 	_program$40 = WebGL_default.createShaderProgram(gl, SpriteBatch_default$1, SpriteBatch_default);
 	_quad = gl.createBuffer();
@@ -146112,7 +146116,7 @@ var init_SpriteBatch = __esmMin((() => {
 		*/
 		static open(gl, state) {
 			if (!SpriteBatch.enabled || _active$4 || typeof gl.drawArraysInstanced !== "function") return false;
-			if (!_program$40 || _gl$6 !== gl) init$13(gl);
+			if (!_program$40 || _gl$6 !== gl) init$14(gl);
 			SpriteAtlas.init(gl);
 			SpriteAtlas.recyclePalettes();
 			_glState.depthTest = state.depthTest;
@@ -146613,7 +146617,7 @@ function syncAfterBatch() {
 	_texture$7 = null;
 	_groupId++;
 }
-var mat4$24, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$39, _buffer$22, _ctx$4, _gl$5, _groupId, _lastGroupId, _shadow, _unlit, _litColor, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$7, _usepal, _pos$8, _matrix$7, _size$8, _offset, SpriteRenderer;
+var mat4$24, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$39, _buffer$22, _ctx$4, _gl$5, _groupId, _lastGroupId, _shadow, _unlit, _litColor, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$7, _usepal, _pos$9, _matrix$7, _size$8, _offset, SpriteRenderer;
 var init_SpriteRenderer = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -146631,8 +146635,8 @@ var init_SpriteRenderer = __esmMin((() => {
 			let scale_x, scale_y;
 			scale_x = 1;
 			scale_y = 1;
-			const _x = _pos$8[0] + this.offset[0];
-			const _y = _pos$8[1] + this.offset[1] - 17.5;
+			const _x = _pos$9[0] + this.offset[0];
+			const _y = _pos$9[1] + this.offset[1] - 17.5;
 			const pal = this.palette;
 			const frame = this.sprite;
 			const width = frame.width;
@@ -146676,7 +146680,7 @@ var init_SpriteRenderer = __esmMin((() => {
 	_blendOne = null;
 	_texture$7 = null;
 	_usepal = null;
-	_pos$8 = /* @__PURE__ */ new Int16Array(2);
+	_pos$9 = /* @__PURE__ */ new Int16Array(2);
 	_matrix$7 = /* @__PURE__ */ new Float32Array(16);
 	_size$8 = /* @__PURE__ */ new Float32Array(2);
 	_offset = /* @__PURE__ */ new Float32Array(2);
@@ -146690,7 +146694,7 @@ var init_SpriteRenderer = __esmMin((() => {
 		static renderCanvas(canvas) {
 			if (this.render !== RenderCanvas2D) return false;
 			_ctx$4.save();
-			_ctx$4.translate(_pos$8[0] + this.offset[0], _pos$8[1] + this.offset[1] - 17.5);
+			_ctx$4.translate(_pos$9[0] + this.offset[0], _pos$9[1] + this.offset[1] - 17.5);
 			_ctx$4.rotate(this.angle / 180 * Math.PI);
 			_ctx$4.scale(Math.sign(this.size[0]) || 1, Math.sign(this.size[1]) || 1);
 			_ctx$4.drawImage(canvas, -Math.abs(this.size[0]) / 2, -Math.abs(this.size[1]) / 2, Math.abs(this.size[0]), Math.abs(this.size[1]));
@@ -146886,8 +146890,8 @@ var init_SpriteRenderer = __esmMin((() => {
 		*/
 		static bind2DContext(ctx, x, y) {
 			_ctx$4 = ctx;
-			_pos$8[0] = x;
-			_pos$8[1] = y;
+			_pos$9[0] = x;
+			_pos$9[1] = y;
 			this.render = RenderCanvas2D;
 			this.xSize = 5;
 			this.ySize = 5;
@@ -146998,7 +147002,7 @@ function zoneState(zone, updates) {
 * @param {object} gl context
 * @param {object} water data: zones, types, images (32 for each type), mesh, vertCount, ranges
 */
-function init$12(gl, water) {
+function init$13(gl, water) {
 	_vertCount = water.vertCount;
 	_ambientLit = !!water.ambientLit;
 	if (!_vertCount) return;
@@ -147115,7 +147119,7 @@ var init_Water = __esmMin((() => {
 	_ambientLit = false;
 	_textures$8 = [];
 	Water_default = {
-		init: init$12,
+		init: init$13,
 		free: free$7,
 		render: render$12,
 		zoneState
@@ -147485,7 +147489,7 @@ function buildBatches() {
 * @param {object} gl context
 * @param {object} data ( models )
 */
-function init$11(gl, data) {
+function init$12(gl, data) {
 	const count = data.infos.length;
 	_objects.length = count;
 	_batchesReady = false;
@@ -147737,7 +147741,7 @@ var init_Models = __esmMin((() => {
 		}
 	};
 	Models_default = {
-		init: init$11,
+		init: init$12,
 		render: render$11,
 		renderAlpha: renderAlpha$1,
 		collectAlpha: collectAlpha$1,
@@ -149778,7 +149782,7 @@ var init_RsmEffect = __esmMin((() => {
 /**
 * Initialize shader program
 */
-function init$10(gl) {
+function init$11(gl) {
 	_program$35 = WebGL_default.createShaderProgram(gl, AnimatedModels_default$2, OccluderFade.injectShader(AnimatedModels_default$1));
 	_program$35.uniform = {
 		uModelViewMat: gl.getUniformLocation(_program$35, "uModelViewMat"),
@@ -149914,7 +149918,7 @@ function isNodeStatic(node) {
 */
 function add$2(gl, modelData) {
 	if (!modelData || !modelData.nodes || modelData.nodes.length === 0) return;
-	if (!_program$35) init$10(gl);
+	if (!_program$35) init$11(gl);
 	const instances = [];
 	for (let i = 0; i < modelData.instances.length; i++) {
 		const instArray = modelData.instances[i];
@@ -150619,7 +150623,7 @@ function drawModels(gl, filter) {
 */
 function render$10(gl, modelView, projection, normalMat, fog, light, tick) {
 	if (_animatedModels.length === 0) return;
-	if (!_program$35) init$10(gl);
+	if (!_program$35) init$11(gl);
 	bind(gl, modelView, projection, normalMat, fog, light);
 	for (let m = 0; m < _animatedModels.length; m++) updateModelBuffer(gl, _animatedModels[m], tick, false);
 	setAlphaTest(gl, _program$35.uniform, 207, false, true);
@@ -150768,7 +150772,7 @@ var init_AnimatedModels = __esmMin((() => {
 		sampleTextureChannels,
 		rsm2NodeTransform,
 		transformUV,
-		init: init$10,
+		init: init$11,
 		free: free$5,
 		add: add$2,
 		render: render$10,
@@ -154459,7 +154463,7 @@ function grayBroadcast(src, out) {
 /**
 * Initialize the shader program.
 */
-function init$9(gl) {
+function init$10(gl) {
 	_program$34 = WebGL_default.createShaderProgram(gl, GR2Model_default$1, GR2Model_default);
 	_program$34.uniform = {
 		uModelViewMat: gl.getUniformLocation(_program$34, "uModelViewMat"),
@@ -154762,7 +154766,7 @@ function normalize3(v) {
 function render$9(gl, modelView, projection, normalMat, fog, light, tick) {
 	_gl$4 = gl;
 	if (_instances.length === 0 || !light) return;
-	if (!_program$34) init$9(gl);
+	if (!_program$34) init$10(gl);
 	for (const path in _types) {
 		const type = _types[path];
 		if (type.cpuReady && !type.glReady) buildTypeGL(gl, type);
@@ -155138,7 +155142,7 @@ function spawnMany(path, n, opts) {
 * clear() — dev: drop every instance (GL type resources stay cached for re-spawn; the map
 * unload frees them via free(gl)).
 */
-function clear() {
+function clear$1() {
 	const insts = _instances.slice();
 	for (let i = 0; i < insts.length; i++) detach(insts[i]);
 	_poseCache = {};
@@ -155278,7 +155282,7 @@ var init_GR2ModelRenderer = __esmMin((() => {
 		}
 	];
 	GR2ModelRenderer_default = {
-		init: init$9,
+		init: init$10,
 		free: free$4,
 		render: render$9,
 		attach: attach$1,
@@ -155291,7 +155295,7 @@ var init_GR2ModelRenderer = __esmMin((() => {
 		},
 		spawn: spawn$4,
 		spawnMany,
-		clear,
+		clear: clear$1,
 		FADE: FADE$5,
 		get debugCell() {
 			return _debugCell;
@@ -163203,7 +163207,7 @@ var init_PacketStructure = __esmMin((() => {
 		this.msg = "";
 	};
 	PACKET.CZ.BATTLEFIELD_CHAT.prototype.build = function() {
-		const pkt_len = 4 + this.msg.length;
+		const pkt_len = 4 + this.msg.length + 1;
 		const pkt_buf = new BinaryWriter(pkt_len);
 		pkt_buf.writeShort(731);
 		pkt_buf.writeShort(pkt_len);
@@ -171024,6 +171028,12 @@ var init_PacketStructure = __esmMin((() => {
 		})();
 	};
 	PACKET.ZC.CART_EQUIPMENT_ITEMLIST5.size = -1;
+	PACKET.ZC.BATTLEFIELD_NOTIFY_HP2 = function PACKET_ZC_BATTLEFIELD_NOTIFY_HP2(fp, end) {
+		this.accountID = fp.readULong();
+		this.hp = fp.readLong();
+		this.maxHp = fp.readLong();
+	};
+	PACKET.ZC.BATTLEFIELD_NOTIFY_HP2.size = 14;
 	PACKET.ZC.STORE_EQUIPMENT_ITEMLIST5 = function PACKET_ZC_STORE_EQUIPMENT_ITEMLIST5(fp, end) {
 		const option = new Struct("short index", "short value", "char param");
 		this.Name = fp.readString(NAME_LENGTH);
@@ -207481,6 +207491,7 @@ var init_PacketRegister = __esmMin((() => {
 		2570: PACKET.ZC.ADD_ITEM_TO_STORE3,
 		2572: PACKET.ZC.ITEM_PICKUP_ACK6,
 		2573: PACKET.ZC.EQUIPMENT_ITEMLIST5,
+		2574: PACKET.ZC.BATTLEFIELD_NOTIFY_HP2,
 		2575: PACKET.ZC.CART_EQUIPMENT_ITEMLIST5,
 		2576: PACKET.ZC.STORE_EQUIPMENT_ITEMLIST5,
 		2578: PACKET.ZC.ACK_OPEN_WRITE_RODEX,
@@ -207703,7 +207714,7 @@ var init_PacketRegister = __esmMin((() => {
 /**
 * Initialize to get keys for packet encryption
 */
-function Init$12() {
+function Init$13() {
 	_available$1 = false;
 	const packetKeys = Configs.get("packetKeys");
 	if (!packetKeys) return;
@@ -210004,7 +210015,7 @@ var init_PacketCrypt = __esmMin((() => {
 		return al * bl + (ah * bl + al * bh << 16 >>> 0) | 0;
 	};
 	PacketCrypt_default = {
-		init: Init$12,
+		init: Init$13,
 		process: Process,
 		reset: Reset
 	};
@@ -214183,7 +214194,7 @@ var init_ChatBoxSettings = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$19() {
+function _root$20() {
 	return ChatBox._shadow || ChatBox._host;
 }
 /**
@@ -214227,7 +214238,7 @@ function extractChatMessage$1(inputEl) {
 */
 function flushMessageBuffer() {
 	if (_messageBuffer.length === 0) return;
-	const root = _root$19();
+	const root = _root$20();
 	const messages = _messageBuffer.slice();
 	_messageBuffer = [];
 	const messagesByTab = {};
@@ -214363,7 +214374,7 @@ function stopPropagation$12(event) {
 */
 function onPrivateMessageUserSelection(name) {
 	return function onPrivateMessageUserSelectionClosure() {
-		const nickBox = _root$19().querySelector(".input .username");
+		const nickBox = _root$20().querySelector(".input .username");
 		if (nickBox) nickBox.value = name;
 	};
 }
@@ -214372,7 +214383,7 @@ function onPrivateMessageUserSelection(name) {
 */
 function onChangeTargetMessage(type) {
 	return function onChangeTargetMessageClosure() {
-		const $input = _root$19().querySelector(".input-chatbox");
+		const $input = _root$20().querySelector(".input-chatbox");
 		if ($input) {
 			$input.classList.remove("guild", "party", "clan");
 			if (type & ChatBox.TYPE.PARTY) $input.classList.add("party");
@@ -214418,7 +214429,7 @@ function getScrollLineHeightPx(element) {
 	return 14;
 }
 function makeResizableDiv() {
-	const root = _root$19();
+	const root = _root$20();
 	const resizer = root.querySelector(".event_add_cursor");
 	if (!resizer) return;
 	let originalHeight = 0;
@@ -214563,7 +214574,7 @@ var init_ChatBox = __esmMin((() => {
 	* Initialize UI
 	*/
 	ChatBox.init = function init() {
-		const root = _root$19();
+		const root = _root$20();
 		if (!ContextMenu_default.__loaded) ContextMenu_default.prepare();
 		_heightIndex = _preferences$41.height - 1;
 		ChatBox.updateHeight();
@@ -214926,7 +214937,7 @@ var init_ChatBox = __esmMin((() => {
 	* Clean up the box
 	*/
 	ChatBox.clean = function Clean() {
-		const root = _root$19();
+		const root = _root$20();
 		root.querySelectorAll(".content").forEach((content) => {
 			const matches = content.innerHTML.match(/(blob:[^"]+)/g);
 			if (matches) for (let i = 0, count = matches.length; i < count; ++i) window.URL.revokeObjectURL(matches[i]);
@@ -214940,13 +214951,13 @@ var init_ChatBox = __esmMin((() => {
 		_historyNickName.clear();
 	};
 	ChatBox.toggleChatBattleOption = function toggleChatBattleOption() {
-		const onInput = _root$19().querySelector(".header tr td div.on input");
+		const onInput = _root$20().querySelector(".header tr td div.on input");
 		const tabName = onInput ? onInput.value : "";
 		ChatBoxSettings_default.toggle();
 		ChatBoxSettings_default.updateTab(this.activeTab, tabName);
 	};
 	ChatBox.removeTab = function removeTab() {
-		const root = _root$19();
+		const root = _root$20();
 		const tabEl = root.querySelector(`table.header tr td.tab[data-tab="${this.activeTab}"]`);
 		if (tabEl) tabEl.remove();
 		const contentEl = root.querySelector(`.body .content[data-content="${this.activeTab}"]`);
@@ -214962,7 +214973,7 @@ var init_ChatBox = __esmMin((() => {
 		ChatBoxSettings_default.updateTab(this.activeTab, tabName);
 	};
 	ChatBox.addNewTab = function addNewTab(name, settings) {
-		const root = _root$19();
+		const root = _root$20();
 		if (!name) name = "New Tab";
 		if (!settings) settings = [
 			ChatBox.FILTER.PUBLIC_LOG,
@@ -215015,7 +215026,7 @@ var init_ChatBox = __esmMin((() => {
 		return tabID;
 	};
 	ChatBox.switchTab = function switchTab(tabID) {
-		const root = _root$19();
+		const root = _root$20();
 		root.querySelectorAll("table.header tr td.tab div").forEach((el) => el.classList.remove("on"));
 		root.querySelectorAll(".body .content").forEach((el) => el.classList.remove("active"));
 		this.activeTab = tabID;
@@ -215034,7 +215045,7 @@ var init_ChatBox = __esmMin((() => {
 	* Once append to HTML
 	*/
 	ChatBox.onAppend = function OnAppend() {
-		const root = _root$19();
+		const root = _root$20();
 		const inputEl = root.querySelector(".input");
 		if (inputEl) inputEl.style.display = "none";
 		const bmEl = root.querySelector(".battlemode");
@@ -215063,7 +215074,7 @@ var init_ChatBox = __esmMin((() => {
 	* @return {boolean} found a shortcut ?
 	*/
 	ChatBox.processBattleMode = function processBattleMode(keyId) {
-		const bmEl = _root$19().querySelector(".battlemode");
+		const bmEl = _root$20().querySelector(".battlemode");
 		if (bmEl && bmEl.style.display !== "none" || KEYS.ALT || KEYS.SHIFT || KEYS.CTRL || keyId >= KEYS.F1 && keyId <= KEYS.F24 || KEYS.INSERT) return BattleMode.process(keyId);
 		return false;
 	};
@@ -215071,7 +215082,7 @@ var init_ChatBox = __esmMin((() => {
 	* Key Event Handler
 	*/
 	ChatBox.onKeyDown = function OnKeyDown(event) {
-		const root = _root$19();
+		const root = _root$20();
 		const messageBox = root.querySelector(".input-chatbox");
 		const nickBox = root.querySelector(".input .username");
 		const activeElement = KEYS.getDeepActiveElement();
@@ -215210,7 +215221,7 @@ var init_ChatBox = __esmMin((() => {
 		return false;
 	};
 	ChatBox.toggleChat = function toggleChat() {
-		const messageBox = _root$19().querySelector(".input-chatbox");
+		const messageBox = _root$20().querySelector(".input-chatbox");
 		const activeElement = KEYS.getDeepActiveElement();
 		if (activeElement.tagName === "INPUT" && activeElement !== messageBox) return true;
 		if (document.querySelector("#NpcMenu, #NpcBox")) return true;
@@ -215221,7 +215232,7 @@ var init_ChatBox = __esmMin((() => {
 	* Process ChatBox message
 	*/
 	ChatBox.submit = function Submit() {
-		const root = _root$19();
+		const root = _root$20();
 		const inputEl = root.querySelector(".input");
 		const $user = root.querySelector(".input .username");
 		const $text = root.querySelector(".input-chatbox");
@@ -215316,7 +215327,7 @@ var init_ChatBox = __esmMin((() => {
 	* Change chatbox's height
 	*/
 	ChatBox.updateHeight = function changeHeight(AlwaysVisible) {
-		const root = _root$19();
+		const root = _root$20();
 		const HeightList = [
 			0,
 			0,
@@ -215373,7 +215384,7 @@ var init_ChatBox = __esmMin((() => {
 	* Save chat from current tab into a file.
 	*/
 	ChatBox.saveCurrentTabChat = function saveCurrentTabChat() {
-		const root = _root$19();
+		const root = _root$20();
 		let data;
 		const tzoffset = (/* @__PURE__ */ new Date()).getTimezoneOffset() * 6e4;
 		let localISOTime = new Date(Date.now() - tzoffset).toISOString().slice(0, -1);
@@ -215389,7 +215400,7 @@ var init_ChatBox = __esmMin((() => {
 		ChatBox.addText(`Chat History [${name}] ${date} can be saved by <a style="color:#F88" download="ChatHistory [${name}] (${date.replace("/", "-")}).html" href="${url}" target="_blank">clicking here</a>.`, ChatBox.TYPE.PUBLIC, ChatBox.FILTER.PUBLIC_LOG, null, true);
 	};
 	ChatBox.applyFontScale = function applyFontScale() {
-		const root = _root$19();
+		const root = _root$20();
 		const scale = clampChatFontScale(_preferences$41.fontScale || 1);
 		const baseFont = 12;
 		const baseLineHeight = 14;
@@ -215410,7 +215421,7 @@ var init_ChatBox = __esmMin((() => {
 		if (message) message.style.lineHeight = `${inputLineHeight}px`;
 	};
 	ChatBox._setupItemLinkHandler = function _setupItemLinkHandler() {
-		const root = _root$19();
+		const root = _root$20();
 		if (!root) return;
 		root.addEventListener("click", (event) => {
 			const link = event.target.closest(".item-link");
@@ -215441,7 +215452,7 @@ var init_ChatBox = __esmMin((() => {
 		ItemInfo.setItem(item);
 	});
 	ChatBox.insertText = function(text) {
-		const input = _root$19().querySelector(".input-chatbox");
+		const input = _root$20().querySelector(".input-chatbox");
 		if (!input) return;
 		input.appendChild(document.createTextNode(text));
 		input.focus();
@@ -224046,7 +224057,7 @@ function initialPermutation(src, index) {
 		if (src[index + (j >> 3 & 7)] & mask[j & 7]) tmp[i >> 3 & 7] |= mask[i & 7];
 	}
 	src.set(tmp, index);
-	tmp.set(clean$1);
+	tmp.set(clean$2);
 }
 /**
 * Final permutation (IP^-1).
@@ -224061,7 +224072,7 @@ function finalPermutation(src, index) {
 		if (src[index + (j >> 3 & 7)] & mask[j & 7]) tmp[i >> 3 & 7] |= mask[i & 7];
 	}
 	src.set(tmp, index);
-	tmp.set(clean$1);
+	tmp.set(clean$2);
 }
 /**
 * Transposition (P-BOX).
@@ -224076,7 +224087,7 @@ function transposition(src, index) {
 		if (src[index + (j >> 3)] & mask[j & 7]) tmp[(i >> 3) + 4] |= mask[i & 7];
 	}
 	src.set(tmp, index);
-	tmp.set(clean$1);
+	tmp.set(clean$2);
 }
 /**
 * Expansion (E).
@@ -224095,7 +224106,7 @@ function expansion(src, index) {
 	tmp[6] = (src[index + 6] << 5 | src[index + 7] >> 3) & 63;
 	tmp[7] = (src[index + 7] << 1 | src[index + 4] >> 7) & 63;
 	src.set(tmp, index);
-	tmp.set(clean$1);
+	tmp.set(clean$2);
 }
 /**
 * Substitution boxes (S-boxes).
@@ -224108,7 +224119,7 @@ function substitutionBox(src, index) {
 	let i = 0;
 	for (; i < 4; ++i) tmp[i] = substitutionBox.table[i][src[i * 2 + 0 + index]] & 240 | substitutionBox.table[i][src[i * 2 + 1 + index]] & 15;
 	src.set(tmp, index);
-	tmp.set(clean$1);
+	tmp.set(clean$2);
 }
 /**
 * DES round function.
@@ -224154,9 +224165,9 @@ function shuffleDec(src, index) {
 	tmp[6] = src[index + 5];
 	tmp[7] = shuffleDec.table[src[index + 7]];
 	src.set(tmp, index);
-	tmp.set(clean$1);
+	tmp.set(clean$2);
 }
-var WASM_DATA_OFFSET, mask, tmp, tmp2, clean$1, GameFileDecrypt;
+var WASM_DATA_OFFSET, mask, tmp, tmp2, clean$2, GameFileDecrypt;
 var init_GameFileDecrypt = __esmMin((() => {
 	init_gameFileDecrypt();
 	WASM_DATA_OFFSET = 704;
@@ -224172,7 +224183,7 @@ var init_GameFileDecrypt = __esmMin((() => {
 	]);
 	tmp = /* @__PURE__ */ new Uint8Array(8);
 	tmp2 = /* @__PURE__ */ new Uint8Array(8);
-	clean$1 = /* @__PURE__ */ new Uint8Array(8);
+	clean$2 = /* @__PURE__ */ new Uint8Array(8);
 	initialPermutation.table = new Uint8Array([
 		58,
 		50,
@@ -226013,11 +226024,11 @@ var init_World = __esmMin((() => {
 function lightmapTexel(value) {
 	return (value >> 4) * 17;
 }
-var vec3$4, vec4$8, GND;
+var vec3$4, vec4$9, GND;
 var init_Ground = __esmMin((() => {
 	init_BinaryReader();
 	init_gl_matrix();
-	({vec3: vec3$4, vec4: vec4$8} = gl_matrix_default);
+	({vec3: vec3$4, vec4: vec4$9} = gl_matrix_default);
 	GND = class {
 		constructor(data) {
 			if (data) this.load(data);
@@ -226383,7 +226394,7 @@ var init_Ground = __esmMin((() => {
 					d[0] = (x + 0) * 2;
 					d[1] = cell.height[2];
 					d[2] = (y + 1) * 2;
-					vec4$8.calcNormal(a, b, c, d, tmp[x + y * width]);
+					vec4$9.calcNormal(a, b, c, d, tmp[x + y * width]);
 				}
 			}
 			for (y = 0; y < height; ++y) for (x = 0; x < width; ++x) {
@@ -233006,14 +233017,14 @@ var init_WhisperBox = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$18() {
+function _root$19() {
 	return PartyHelper._shadow || PartyHelper._host;
 }
 /**
 * Validate and process form data
 */
 function onValidate$1() {
-	const root = _root$18();
+	const root = _root$19();
 	const PartyFriends = UIManager.getComponent("PartyFriends");
 	switch (_type$5) {
 		case PartyHelper.Type.CREATE: {
@@ -233076,7 +233087,7 @@ var init_PartyHelper = __esmMin((() => {
 	* Initialize component event listeners
 	*/
 	PartyHelper.init = function init() {
-		const root = _root$18();
+		const root = _root$19();
 		const baseBtn = root.querySelector(".base");
 		if (baseBtn) baseBtn.addEventListener("mousedown", (e) => {
 			e.stopImmediatePropagation();
@@ -233112,7 +233123,7 @@ var init_PartyHelper = __esmMin((() => {
 				off.classList.remove("off");
 				off.classList.add("on");
 				const prefs = WhisperBox.preferences;
-				const rootEl = _root$18();
+				const rootEl = _root$19();
 				const strangerOn = rootEl.querySelector(".open1to1Stranger .on");
 				const friendOn = rootEl.querySelector(".open1to1Friend .on");
 				const alarmOn = rootEl.querySelector(".alarm1to1 .on");
@@ -233175,7 +233186,7 @@ var init_PartyHelper = __esmMin((() => {
 	*/
 	PartyHelper.onAppend = function onAppend() {
 		const base = UIManager.getComponent("PartyFriends");
-		const root = _root$18();
+		const root = _root$19();
 		const partyContent = root.querySelector(".party-content");
 		const friendContent = root.querySelector(".friend-content");
 		if (partyContent) partyContent.style.display = "none";
@@ -233192,7 +233203,7 @@ var init_PartyHelper = __esmMin((() => {
 	* Cleanup on window removal
 	*/
 	PartyHelper.onRemove = function onRemove() {
-		const root = _root$18();
+		const root = _root$19();
 		const partyContent = root.querySelector(".party-content");
 		const friendContent = root.querySelector(".friend-content");
 		if (partyContent) partyContent.style.display = "none";
@@ -233206,7 +233217,7 @@ var init_PartyHelper = __esmMin((() => {
 	* @param {number} type
 	*/
 	PartyHelper.setType = function setType(type) {
-		const root = _root$18();
+		const root = _root$19();
 		root.querySelectorAll(".content").forEach((el) => el.classList.remove("disabled"));
 		const footer = root.querySelector(".footer");
 		if (footer) footer.style.display = "block";
@@ -233291,7 +233302,7 @@ var init_PartyHelper = __esmMin((() => {
 	* @param {boolean} editable
 	*/
 	PartyHelper.setOptions = function setOptions(options, editable) {
-		const root = _root$18();
+		const root = _root$19();
 		function swap(off) {
 			const on = off.parentNode.querySelector(".on");
 			const tmp = on.style.backgroundImage;
@@ -233322,7 +233333,7 @@ var init_PartyHelper = __esmMin((() => {
 	* @param {object} options
 	*/
 	PartyHelper.setFriendOptions = function setFriendOptions(options) {
-		const root = _root$18();
+		const root = _root$19();
 		function swap(off) {
 			const on = off.parentNode.querySelector(".on");
 			on.className = "off";
@@ -233696,7 +233707,7 @@ var init_Rodex$2 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$17() {
+function _root$18() {
 	return Rodex._shadow || Rodex._host;
 }
 function onClickClose$2(e) {
@@ -233746,7 +233757,7 @@ function onClickTab(e) {
 	Rodex.page = 0;
 	const element = e.currentTarget;
 	const id = element.id.replace("tab_", "");
-	const root = _root$17();
+	const root = _root$18();
 	root.querySelectorAll(".nav-item.active").forEach((el) => el.classList.remove("active"));
 	element.classList.add("active");
 	if (id >= 0 && id <= 2) {
@@ -233757,7 +233768,7 @@ function onClickTab(e) {
 function onClickSearchTitle(e) {
 	e.stopImmediatePropagation();
 	Rodex.searchType = 1;
-	const root = _root$17();
+	const root = _root$18();
 	Client.loadFile(DB.INTERFACE_PATH + "basic_interface/rodexsystem/renewal/checkbox_search_off.bmp", (data) => {
 		const el = root.querySelector(".search-sender");
 		if (el) el.style.backgroundImage = `url(${data})`;
@@ -233770,7 +233781,7 @@ function onClickSearchTitle(e) {
 function onClickSearchSender(e) {
 	e.stopImmediatePropagation();
 	Rodex.searchType = 2;
-	const root = _root$17();
+	const root = _root$18();
 	Client.loadFile(DB.INTERFACE_PATH + "basic_interface/rodexsystem/renewal/checkbox_search_on.bmp", (data) => {
 		const el = root.querySelector(".search-sender");
 		if (el) el.style.backgroundImage = `url(${data})`;
@@ -233782,7 +233793,7 @@ function onClickSearchSender(e) {
 }
 function onClickSearchButton(e) {
 	e.stopImmediatePropagation();
-	const root = _root$17();
+	const root = _root$18();
 	const search = root.querySelector(".search").value;
 	root.querySelectorAll(".nav-item.active").forEach((el) => el.classList.remove("active"));
 	root.querySelector("#tab_3").classList.add("active");
@@ -233858,7 +233869,7 @@ var init_Rodex$1 = __esmMin((() => {
 	* Bind the window controls once
 	*/
 	Rodex.init = function init() {
-		const root = _root$17();
+		const root = _root$18();
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".close").addEventListener("click", onClickClose$2);
 		root.querySelector(".refresh").addEventListener("click", onClickRefresh);
@@ -233876,7 +233887,7 @@ var init_Rodex$1 = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	Rodex.onAppend = function OnAppend() {
-		const root = _root$17();
+		const root = _root$18();
 		this._host.style.top = `${Math.min(Math.max(0, _preferences$37.y), Renderer.height - this._host.offsetHeight)}px`;
 		this._host.style.left = `${Math.min(Math.max(0, _preferences$37.x), Renderer.width - this._host.offsetWidth)}px`;
 		root.querySelector(".search").value = "";
@@ -233911,7 +233922,7 @@ var init_Rodex$1 = __esmMin((() => {
 		this.focus();
 	};
 	Rodex.createRodexList = function createRodexList(tabID = 0, search = false, term = "") {
-		const root = _root$17();
+		const root = _root$18();
 		const content = root.querySelector(".mail-list");
 		content.innerHTML = "";
 		let mail_list = [];
@@ -233981,7 +233992,7 @@ var init_Rodex$1 = __esmMin((() => {
 		}
 	};
 	Rodex.updateDeletedMailContent = function updateDeletedMailContent(openType, MailID) {
-		const root = _root$17();
+		const root = _root$18();
 		const mailEl = root.querySelector(`#mail_${MailID}`);
 		if (mailEl) {
 			mailEl.textContent = DB.getMessage(2907);
@@ -234013,7 +234024,7 @@ var init_Rodex$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$16(comp) {
+function _root$17(comp) {
 	return comp._shadow || comp._host;
 }
 /**
@@ -234104,7 +234115,7 @@ var init_PartyMemberExternal = __esmMin((() => {
 	*/
 	PartyMemberExternal.init = function init() {
 		const self = this;
-		const root = _root$16(this);
+		const root = _root$17(this);
 		root.addEventListener("mousedown", (event) => {
 			self._lastPos = {
 				top: self._host.offsetTop,
@@ -234197,7 +234208,7 @@ var init_PartyMemberExternal = __esmMin((() => {
 	* @param {object} player
 	*/
 	PartyMemberExternal.update = function update(player) {
-		const root = _root$16(this);
+		const root = _root$17(this);
 		if (!root) return;
 		const level = player.baseLevel || player.level || player.Level || 0;
 		const jobID = player.class_ || player.job || player.Job || 0;
@@ -234249,7 +234260,7 @@ var init_PartyMemberExternal = __esmMin((() => {
 	* @param {number} maxhp
 	*/
 	PartyMemberExternal.updateMemberLife = function updateMemberLife(hp, maxhp) {
-		const root = _root$16(this);
+		const root = _root$17(this);
 		if (root) updateCanvasLife(root, hp, maxhp);
 	};
 	PartyMemberExternal_default = UIManager.addComponent(PartyMemberExternal);
@@ -234268,11 +234279,11 @@ var init_Mail$2 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$15() {
+function _root$16() {
 	return Mail._shadow || Mail._host;
 }
 function updatePageMailItems() {
-	const root = _root$15();
+	const root = _root$16();
 	const nextBtn = root.querySelector(".next");
 	if (nextBtn) nextBtn.addEventListener("click", (e) => {
 		e.stopImmediatePropagation();
@@ -234297,7 +234308,7 @@ function updatePageMailItems() {
 * Create messages window size
 */
 function onWindowMailbox() {
-	const root = _root$15();
+	const root = _root$16();
 	Mail.parseMailrefreshinbox();
 	const sendBtn = root.querySelector("#create_mail_send");
 	if (sendBtn) sendBtn.disabled = false;
@@ -234325,7 +234336,7 @@ function onWindowMailbox() {
 	if (title) title.textContent = DB.getMessage(1025);
 }
 function createMailList() {
-	const root = _root$15();
+	const root = _root$16();
 	const content = root.querySelector(".list_item_mail");
 	root.querySelectorAll(".item_mail").forEach((el) => el.remove());
 	if (Mail.list.length == 0) return;
@@ -234380,7 +234391,7 @@ function createMailList() {
 	adjustButtons();
 }
 function adjustButtons() {
-	const root = _root$15();
+	const root = _root$16();
 	if (Mail.list.length == 0) return;
 	const mailLength = Mail.list.mailList.length;
 	if (!(Mail.page > mailLength / Mail.pageSize - 1)) addEventNextAndPrevAdd("next");
@@ -234393,7 +234404,7 @@ function adjustButtons() {
 	if (prevSpan) prevSpan.disabled = mailLength <= Mail.pageSize || Mail.page == 0;
 }
 function addEventNextAndPrevAdd(eventName) {
-	const root = _root$15();
+	const root = _root$16();
 	const overlay = root.querySelector(`.prev_next .overlay_${eventName}`);
 	const text = root.querySelector(`.prev_next .${eventName} span`);
 	if (text) text.classList.add("event_add_cursor");
@@ -234409,7 +234420,7 @@ function addEventNextAndPrevAdd(eventName) {
 	}
 }
 function addEventNextAndPrevRemove(eventName) {
-	const root = _root$15();
+	const root = _root$16();
 	const overlay = root.querySelector(`.prev_next .overlay_${eventName}`);
 	const text = root.querySelector(`.prev_next .${eventName} span`);
 	if (overlay) overlay.style.display = "none";
@@ -234421,7 +234432,7 @@ function offCreateMessagesOnWindowMailbox(event) {
 	removeCreateAllItem();
 }
 function sendCreateMessagesMail(event) {
-	const root = _root$15();
+	const root = _root$16();
 	event.stopImmediatePropagation();
 	const zenyOk = root.querySelector("#zeny_ok");
 	if (zenyOk && window.getComputedStyle(zenyOk).display !== "none") {
@@ -234456,7 +234467,7 @@ function openWindowCreateMessages(event) {
 * Open Create messages window size
 */
 function onWindowCreateMessages() {
-	const root = _root$15();
+	const root = _root$16();
 	removeCreateAllItem();
 	offWindowListMail();
 	Client.loadFile(DB.INTERFACE_PATH + "basic_interface/maillist2_bg.bmp", (url) => {
@@ -234467,7 +234478,7 @@ function onWindowCreateMessages() {
 	if (title) title.textContent = DB.getMessage(1026);
 }
 function offWindowListMail() {
-	const root = _root$15();
+	const root = _root$16();
 	const prevNext = root.querySelector(".prev_next");
 	if (prevNext) prevNext.style.display = "none";
 	const blockMail = root.querySelector(".block_mail");
@@ -234478,7 +234489,7 @@ function offWindowListMail() {
 	if (textarea) textarea.focus();
 }
 function onAddZenyInput(event) {
-	const root = _root$15();
+	const root = _root$16();
 	event.stopImmediatePropagation();
 	const zenyAmt = root.querySelector("#zeny_amt");
 	if (zenyAmt) zenyAmt.style.display = "none";
@@ -234493,7 +234504,7 @@ function onAddZenyInput(event) {
 	Mail.parseMailWinopen(2);
 }
 function onValidZenyInput(event) {
-	const root = _root$15();
+	const root = _root$16();
 	event.stopImmediatePropagation();
 	const zenyAmt = root.querySelector("#zeny_amt");
 	if (zenyAmt) zenyAmt.style.display = "inline-block";
@@ -234555,7 +234566,7 @@ function onDrop$11(event) {
 * Show item name when mouse is over
 */
 function onItemOver$13() {
-	const root = _root$15();
+	const root = _root$16();
 	const idx = parseInt(this.getAttribute("data-index"), 10);
 	const item = Mail.getItemByIndex(idx);
 	if (!item) return;
@@ -234571,7 +234582,7 @@ function onItemOver$13() {
 * Hide the item name
 */
 function onItemOut$14() {
-	const overlay = _root$15().querySelector(".container_item .overlay");
+	const overlay = _root$16().querySelector(".container_item .overlay");
 	if (overlay) overlay.style.display = "none";
 }
 /**
@@ -234717,7 +234728,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	Mail.onAppend = function OnAppend() {
-		const root = _root$15();
+		const root = _root$16();
 		const closeBtn = root.querySelector(".close");
 		if (closeBtn) closeBtn.addEventListener("click", this.onClosePressed.bind(this));
 		const inboxBtn = root.querySelector("#inbox");
@@ -234778,7 +234789,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Add item to inventory
 	*/
 	Mail.addItemSub = function AddItemSub(Index) {
-		const root = _root$15();
+		const root = _root$16();
 		const item = _preferences$36.item_add_email;
 		if (item.index !== Index) return false;
 		if (item.WearState && item.type !== ItemType_default.AMMO && item.type !== ItemType_default.CARD) return false;
@@ -234799,14 +234810,14 @@ var init_Mail$1 = __esmMin((() => {
 	* Send from mail to inventory - Remove item
 	*/
 	Mail.removeItem = function removeItem() {
-		const item = _root$15().querySelector(".item");
+		const item = _root$16().querySelector(".item");
 		if (item) item.remove();
 	};
 	/**
 	* Send from mail to inventory - Remove zenys
 	*/
 	Mail.removeZeny = function removeZeny() {
-		const input = _root$15().querySelector(".input_zeny_amt");
+		const input = _root$16().querySelector(".input_zeny_amt");
 		if (input) input.value = "0";
 	};
 	/**
@@ -234828,7 +234839,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Extend Mail window size
 	*/
 	Mail.resize = function Resize(width, height) {
-		const root = _root$15();
+		const root = _root$16();
 		width = Math.min(Math.max(width, 6), 9);
 		height = Math.min(Math.max(height, 2), 6);
 		const mailEl = root.querySelector("#Mail");
@@ -234880,7 +234891,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Responder to a mail.
 	*/
 	Mail.replyNewMail = function replyNewMail(fromName) {
-		const root = _root$15();
+		const root = _root$16();
 		onWindowCreateMessages();
 		const textTo = root.querySelector(".text_to");
 		if (textTo) textTo.value = fromName.replace(/^(\$|\%)/, "").replace(/\t/g, "");
@@ -234889,7 +234900,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Responder to a mail from friends.
 	*/
 	Mail.replyNewMailFriends = async function replyNewMailFriends(fromName) {
-		const root = _root$15();
+		const root = _root$16();
 		Mail.append();
 		sleep(1).then(() => {
 			onWindowCreateMessages();
@@ -234914,7 +234925,7 @@ var init_Mail$1 = __esmMin((() => {
 		});
 	};
 	Mail.clearFieldsItemZeny = function clearFieldsItemZeny() {
-		const root = _root$15();
+		const root = _root$16();
 		const item = root.querySelector(".item");
 		if (item) item.remove();
 		const zenyInput = root.querySelector(".input_zeny_amt");
@@ -236461,13 +236472,13 @@ var init_GuildCompanion$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$14() {
+function _root$15() {
 	return GuildCompanion.getRoot();
 }
 function open(mode) {
 	_mode = mode;
 	if (!GuildCompanion.__active) GuildCompanion.append();
-	const root = _root$14();
+	const root = _root$15();
 	const companion = root.querySelector(".win.companion");
 	const nameWin = root.querySelector(".win.namebox");
 	const input = root.querySelector(".guildname");
@@ -236521,7 +236532,7 @@ var init_GuildCompanion = __esmMin((() => {
 		}
 	};
 	GuildCompanion.init = function init() {
-		const root = _root$14();
+		const root = _root$15();
 		const nameWin = root.querySelector(".win.namebox");
 		const input = root.querySelector(".guildname");
 		this.draggable(root.querySelector(".companion .titlebar"));
@@ -237608,7 +237619,7 @@ function _showsTaxPoint() {
 /**
 * Helper: query inside shadow root
 */
-function _root$13(comp) {
+function _root$14(comp) {
 	return comp.getRoot();
 }
 /**
@@ -237621,7 +237632,7 @@ function _root$13(comp) {
 */
 function _dropPendingPositions() {
 	_pendingPositions = {};
-	const root = _root$13(Guild);
+	const root = _root$14(Guild);
 	if (!root) return;
 	for (const row of root.querySelectorAll(".content.members .MemberView.pending")) row.classList.remove("pending");
 }
@@ -237646,7 +237657,7 @@ function _hasPendingPositions() {
 * @see docs/reference/guild/grade-change.md
 */
 function _clearPendingPositions() {
-	const root = _root$13(Guild);
+	const root = _root$14(Guild);
 	if (root) for (const GID in _pendingPositions) {
 		const pending = _pendingPositions[GID];
 		for (let i = 0, count = _members.length; i < count; ++i) {
@@ -237673,7 +237684,7 @@ function _resetPositionsTab() {
 	_clearPendingPositions();
 	_positionsDirty = false;
 	_positionsSelected = 0;
-	if (_root$13(Guild)) {
+	if (_root$14(Guild)) {
 		_hideApplyButton();
 		Guild.updatePositionView();
 	}
@@ -237709,14 +237720,14 @@ function _clearInfoTab(root) {
 * Helper: reveal the Apply button, the affordance for a pending change
 */
 function _showApplyButton() {
-	const btnOk = _root$13(Guild).querySelector(".footer .btn_ok");
+	const btnOk = _root$14(Guild).querySelector(".footer .btn_ok");
 	if (btnOk) btnOk.style.display = "block";
 }
 /**
 * Helper: take the Apply button back, there being nothing left to send
 */
 function _hideApplyButton() {
-	const btnOk = _root$13(Guild).querySelector(".footer .btn_ok");
+	const btnOk = _root$14(Guild).querySelector(".footer .btn_ok");
 	if (btnOk) btnOk.style.display = "none";
 }
 /**
@@ -237954,7 +237965,7 @@ function onRequestSkillInfo() {
 	SkillDescription_default.setSkill(skill.SKID);
 }
 function onSkillFocus() {
-	const root = _root$13(Guild);
+	const root = _root$14(Guild);
 	for (const el of root.querySelectorAll(".skill")) el.classList.remove("selected");
 	this.classList.add("selected");
 }
@@ -238021,7 +238032,7 @@ function updateTabAccess(root) {
 }
 function onChangeTab(event) {
 	const tab = parseInt(this.getAttribute("data-flag"), 10);
-	const root = _root$13(Guild);
+	const root = _root$14(Guild);
 	if (this.classList.contains("active") || tab && !(_guildAccess & AccessTypeBit[tab])) return false;
 	if (tab !== TAB_MEMBERS && tab !== TAB_POSITIONS || !_hasPendingPositions()) Guild.onGuildInfoRequest(tab);
 	for (const btn of root.querySelectorAll(".tabs button")) btn.classList.remove("active");
@@ -238062,7 +238073,7 @@ function tendencyMarker(honor, virtue) {
 * @see docs/reference/guild/info-tab-legacy.md
 */
 function renderTendency(honor, virtue) {
-	const canvas = _root$13(Guild).querySelector(".content.info .tendency canvas");
+	const canvas = _root$14(Guild).querySelector(".content.info .tendency canvas");
 	if (!canvas) return;
 	const ctx = canvas.getContext("2d");
 	ctx.fillStyle = "#c8c8c8";
@@ -238102,7 +238113,7 @@ function opaqueBounds(ctx, side) {
 	};
 }
 function onValidate() {
-	const root = _root$13(Guild);
+	const root = _root$14(Guild);
 	const visibleContent = Array.from(root.querySelectorAll(".content")).find((el) => {
 		return el.style.display !== "none" && getComputedStyle(el).display !== "none";
 	});
@@ -238317,7 +238328,7 @@ var init_Guild$1 = __esmMin((() => {
 	* Initialize component
 	*/
 	Guild.init = function init() {
-		const root = _root$13(this);
+		const root = _root$14(this);
 		_memberViewTemplate = root.querySelector(".MemberView");
 		if (_memberViewTemplate) _memberViewTemplate.remove();
 		_positionViewTemplate = root.querySelector(".PositionView");
@@ -238412,7 +238423,7 @@ var init_Guild$1 = __esmMin((() => {
 				if (isSelf && !SessionStorage_default.isGuildMaster) ContextMenu_default.addElement(DB.getMessage(508), () => {
 					InputBox_default.append();
 					InputBox_default.setType("text");
-					const textEl = (_root$13(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
+					const textEl = (_root$14(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
 					if (textEl) textEl.textContent = DB.getMessage(523);
 					else InputBox_default.ui.find(".text").text(DB.getMessage(523));
 					InputBox_default.onSubmitRequest = (reason) => {
@@ -238434,7 +238445,7 @@ var init_Guild$1 = __esmMin((() => {
 				if (SessionStorage_default.guildPermission & 16 && !isSelf) ContextMenu_default.addElement(DB.getMessage(509), () => {
 					InputBox_default.append();
 					InputBox_default.setType("text");
-					const textEl = (_root$13(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
+					const textEl = (_root$14(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
 					if (textEl) textEl.textContent = DB.getMessage(524);
 					else InputBox_default.ui.find(".text").text(DB.getMessage(524));
 					InputBox_default.onSubmitRequest = (reason) => {
@@ -238539,7 +238550,7 @@ var init_Guild$1 = __esmMin((() => {
 	* @see docs/reference/guild/member-view.md
 	*/
 	Guild.reset = function reset() {
-		const root = _root$13(this);
+		const root = _root$14(this);
 		if (!root) return;
 		_members.length = 0;
 		_positions.length = 0;
@@ -238586,7 +238597,7 @@ var init_Guild$1 = __esmMin((() => {
 		this.focus();
 		if (this.ui.is(":visible")) return;
 		this.ui.show();
-		const root = _root$13(this);
+		const root = _root$14(this);
 		updateInfoOptions(root);
 		if (!root.querySelector(".tabs .active")) {
 			const infoBtn = root.querySelector(".tabs .info");
@@ -238602,7 +238613,7 @@ var init_Guild$1 = __esmMin((() => {
 		_resetPositionsTab();
 	};
 	Guild.setGuildInformations = function setGuildInformations(info) {
-		const root = _root$13(this);
+		const root = _root$14(this);
 		const general = root.querySelector(".content.info");
 		if (!general) return;
 		general.querySelector(".name .value").textContent = info.guildname;
@@ -238627,12 +238638,12 @@ var init_Guild$1 = __esmMin((() => {
 		if (_showsTendency()) renderTendency(info.honor, info.virtue);
 	};
 	Guild.setEmblem = function setEmblem(image) {
-		const root = _root$13(this);
+		const root = _root$14(this);
 		const el = root ? root.querySelector(".content.info .emblem_container") : null;
 		if (el) el.style.backgroundImage = `url(${image.src})`;
 	};
 	Guild.setRelations = function setRelations(guilds) {
-		const root = _root$13(this);
+		const root = _root$14(this);
 		const allyList = root.querySelector(".ally_list");
 		const hostileList = root.querySelector(".hostile_list");
 		if (allyList) allyList.innerHTML = "";
@@ -238640,7 +238651,7 @@ var init_Guild$1 = __esmMin((() => {
 		for (let i = 0, count = guilds.length; i < count; ++i) this.addRelation(guilds[i]);
 	};
 	Guild.addRelation = function addRelation(guild) {
-		const list = _root$13(this).querySelector(`.${guild.relation === 0 ? "ally" : "hostile"}_list`);
+		const list = _root$14(this).querySelector(`.${guild.relation === 0 ? "ally" : "hostile"}_list`);
 		if (!list) return;
 		const div = document.createElement("div");
 		div.setAttribute("data-guild-id", guild.GDID);
@@ -238648,7 +238659,7 @@ var init_Guild$1 = __esmMin((() => {
 		list.appendChild(div);
 	};
 	Guild.removeRelation = function removeRelation(guildId, relation) {
-		const list = _root$13(this).querySelector(`.content.info .${relation === 0 ? "ally" : "hostile"}_list`);
+		const list = _root$14(this).querySelector(`.content.info .${relation === 0 ? "ally" : "hostile"}_list`);
 		if (!list) return;
 		const el = list.querySelector(`div[data-guild-id="${guildId}"]`);
 		if (el) el.remove();
@@ -238660,7 +238671,7 @@ var init_Guild$1 = __esmMin((() => {
 		_totalExp = 0;
 		if (_hasPendingPositions()) ChatBox_default.addText("The guild member list changed. The grade waiting to be applied was dropped.", ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.GUILD);
 		_clearPendingPositions();
-		const root = _root$13(this);
+		const root = _root$14(this);
 		_hasMemo = !!hasMemo;
 		const membersContent = root.querySelector(".content.members");
 		if (membersContent) {
@@ -238684,7 +238695,7 @@ var init_Guild$1 = __esmMin((() => {
 	};
 	Guild.setMember = function setMember(member) {
 		let i, count;
-		const root = _root$13(this);
+		const root = _root$14(this);
 		for (i = 0, count = _members.length; i < count; ++i) if (_members[i].AID === member.AID && _members[i].GID === member.GID) break;
 		let view;
 		if (i < count) {
@@ -238785,7 +238796,7 @@ var init_Guild$1 = __esmMin((() => {
 	Guild.updateMemberStatus = function updateMemberStatus(member) {
 		let i, count;
 		let online = 0;
-		const root = _root$13(this);
+		const root = _root$14(this);
 		for (i = 0, count = _members.length; i < count; ++i) if (_members[i].AID === member.AID && _members[i].GID === member.GID) break;
 		if (i >= count) return;
 		const view = root.querySelector(`.MemberView[data-index="${i}"]`);
@@ -238895,7 +238906,7 @@ var init_Guild$1 = __esmMin((() => {
 		Guild.updatePositionView();
 	};
 	Guild.updatePositionView = function updatePositionView() {
-		const container = _root$13(this).querySelector(".content.positions tbody");
+		const container = _root$14(this).querySelector(".content.positions tbody");
 		if (!container) return;
 		const isMaster = SessionStorage_default.isGuildMaster;
 		if (_positionsDirty) {
@@ -238936,7 +238947,7 @@ var init_Guild$1 = __esmMin((() => {
 		}
 	};
 	Guild.setSkills = function setSkills(skills) {
-		const root = _root$13(this);
+		const root = _root$14(this);
 		for (let i = 0, count = _skills.length; i < count; ++i) this.onUpdateSkill(_skills[i].SKID, 0);
 		_skills.length = 0;
 		const list = root.querySelector(".content.skills .skill_list");
@@ -238945,7 +238956,7 @@ var init_Guild$1 = __esmMin((() => {
 	};
 	Guild.addSkill = function addSkill(skill) {
 		if (!(skill.SKID in SkillInfo)) return;
-		const root = _root$13(this);
+		const root = _root$14(this);
 		if (root.querySelector(`.skill.id${skill.SKID}`)) {
 			this.updateSkill(skill);
 			return;
@@ -238982,7 +238993,7 @@ var init_Guild$1 = __esmMin((() => {
 		target.attackRange = skill.attackRange;
 		target.upgradable = skill.upgradable;
 		if (Number.isInteger(skill.type)) target.type = skill.type;
-		const element = _root$13(this).querySelector(`.skill.id${skill.SKID}`);
+		const element = _root$14(this).querySelector(`.skill.id${skill.SKID}`);
 		if (!element) return;
 		for (const el of element.querySelectorAll(".level .current")) el.textContent = skill.level;
 		const spcost = element.querySelector(".spcost");
@@ -239007,7 +239018,7 @@ var init_Guild$1 = __esmMin((() => {
 		}
 	};
 	Guild.setPoints = function setPoints(amount) {
-		const root = _root$13(this);
+		const root = _root$14(this);
 		const el = root.querySelector(".skpoints_count");
 		if (el) el.textContent = amount;
 		if (!_skpoints === !amount) {
@@ -239024,7 +239035,7 @@ var init_Guild$1 = __esmMin((() => {
 		_notice.subject = subject;
 		_notice.body = notice;
 		Guild.updateNoticeView();
-		_writeNotice(_root$13(this)?.querySelector(".content.notice"));
+		_writeNotice(_root$14(this)?.querySelector(".content.notice"));
 	};
 	/**
 	* Draw the Notice tab for whoever is looking at it
@@ -239033,7 +239044,7 @@ var init_Guild$1 = __esmMin((() => {
 	* @see docs/reference/guild/member-view.md
 	*/
 	Guild.updateNoticeView = function updateNoticeView() {
-		const root = _root$13(this);
+		const root = _root$14(this);
 		if (!root) return;
 		const content = root.querySelector(".content.notice");
 		if (!content || !_noticeSubjectTemplate || !_noticeBodyTemplate) return;
@@ -239063,7 +239074,7 @@ var init_Guild$1 = __esmMin((() => {
 	* @see docs/reference/guild/member-view.md
 	*/
 	Guild.updateMasterView = function updateMasterView() {
-		const root = _root$13(this);
+		const root = _root$14(this);
 		if (!root) return;
 		Guild.updatePositionView();
 		Guild.updateNoticeView();
@@ -239075,7 +239086,7 @@ var init_Guild$1 = __esmMin((() => {
 		if (_members.length) Guild.setMembers([..._members], _hasMemo);
 	};
 	Guild.setExpelList = function setExpelList(list) {
-		const container = _root$13(this).querySelector(".content.history tbody");
+		const container = _root$14(this).querySelector(".content.history tbody");
 		if (!container) return;
 		container.innerHTML = "";
 		for (let i = 0, count = list.length; i < count; ++i) {
@@ -239090,7 +239101,7 @@ var init_Guild$1 = __esmMin((() => {
 	Guild.setAccess = function setAccess(access) {
 		_guildAccess = access;
 		_accessRequested = false;
-		updateTabAccess(_root$13(this));
+		updateTabAccess(_root$14(this));
 	};
 	/**
 	* Ask which tabs this character may open, once
@@ -239120,7 +239131,7 @@ var init_Guild$1 = __esmMin((() => {
 		return function renderMemberFace(tick) {
 			if (tick < lastTick + 1e3) return;
 			lastTick = tick;
-			const root = _root$13(Guild);
+			const root = _root$14(Guild);
 			if (!scratch) {
 				scratch = document.createElement("canvas");
 				scratch.width = scratch.height = PORTRAIT_BOX;
@@ -243687,14 +243698,14 @@ var init_Reputation$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$12() {
+function _root$13() {
 	return Reputation._shadow || Reputation._host;
 }
 /**
 * Build the group selector based on the ReputeGroupTable in DB
 */
 function buildGroupSelector() {
-	const groupSelector = _root$12().querySelector("#repute_groups");
+	const groupSelector = _root$13().querySelector("#repute_groups");
 	if (!groupSelector) return;
 	const ReputeGroupTable = DB.getReputeGroup();
 	Object.entries(ReputeGroupTable).forEach(([groupIndex, group]) => {
@@ -243709,7 +243720,7 @@ function buildGroupSelector() {
 * Bind the group selector with the reputation page
 */
 function bindGroupSelector() {
-	const root = _root$12();
+	const root = _root$13();
 	const groupSelector = root.querySelector("#repute_groups");
 	if (!groupSelector) return;
 	groupSelector.addEventListener("change", function() {
@@ -243724,7 +243735,7 @@ function bindGroupSelector() {
 * Bind search functionality to the input field and button
 */
 function bindSearch() {
-	const root = _root$12();
+	const root = _root$13();
 	const input = root.querySelector(".rep_group_searchbar");
 	const button = root.querySelector(".search");
 	if (input) input.addEventListener("keydown", function(e) {
@@ -243738,7 +243749,7 @@ function bindSearch() {
 * Build all reputation entries once
 */
 function buildAllReputeEntries() {
-	const content = _root$12().querySelector(".content");
+	const content = _root$13().querySelector(".content");
 	if (!content) return;
 	const reputeIds = Object.keys(DB.getReputeInfo()).map(Number);
 	Reputation.page.reputeIds = reputeIds;
@@ -243758,7 +243769,7 @@ function buildAllReputeEntries() {
 * @param {string} groupId
 */
 function updateGroupTotalPoints(groupId) {
-	const wrapper = _root$12().querySelector(".rep_group_total_points_wrapper");
+	const wrapper = _root$13().querySelector(".rep_group_total_points_wrapper");
 	if (!wrapper) return;
 	const indicator = wrapper.querySelector(".rep_indicator");
 	const pointsValue = wrapper.querySelector(".rep_group_total_points_value");
@@ -243803,7 +243814,7 @@ function isReputeVisible(info, points) {
 * @param {string} groupId
 */
 function filterByGroup(groupId) {
-	const root = _root$12();
+	const root = _root$13();
 	const items = root.querySelectorAll(".rep_group_wrapper");
 	const totalWrapper = root.querySelector(".rep_group_total_points_wrapper");
 	if (groupId === "all") {
@@ -243837,7 +243848,7 @@ function filterByGroup(groupId) {
 * Update the reputation pager UI.
 */
 function updateReputePager() {
-	const root = _root$12();
+	const root = _root$13();
 	const total = Reputation.page.reputeIds.length;
 	const perPage = Reputation.page.perPage;
 	const totalPages = Math.max(1, Math.ceil(total / perPage));
@@ -243858,7 +243869,7 @@ function updateReputePager() {
 * @param {number} pageIndex
 */
 function renderReputePage(pageIndex) {
-	const root = _root$12();
+	const root = _root$13();
 	const { perPage } = Reputation.page;
 	const items = root.querySelectorAll(".rep_group_wrapper");
 	Reputation.page.current = pageIndex;
@@ -243926,7 +243937,7 @@ function createReputeEntry(reputeId, info) {
 * @param {number} points
 */
 function updateReputeUI(reputeId, points) {
-	const wrapper = _root$12().querySelector(`.rep_group_wrapper[data-repute-id="${reputeId}"]`);
+	const wrapper = _root$13().querySelector(`.rep_group_wrapper[data-repute-id="${reputeId}"]`);
 	if (!wrapper) return;
 	const indicators = wrapper.querySelectorAll(".rep_group_indicator");
 	const absPoints = Math.abs(points);
@@ -243949,7 +243960,7 @@ function updateReputeUI(reputeId, points) {
 * @param {string} query
 */
 function performSearch(query) {
-	const root = _root$12();
+	const root = _root$13();
 	const items = root.querySelectorAll(".rep_group_wrapper");
 	const totalWrapper = root.querySelector(".rep_group_total_points_wrapper");
 	const groupSelector = root.querySelector("#repute_groups");
@@ -243989,7 +244000,7 @@ function onReputeInfo(pkt) {
 		Reputation.append();
 		Reputation._host.style.display = "none";
 	}
-	const groupSelector = _root$12().querySelector("#repute_groups");
+	const groupSelector = _root$13().querySelector("#repute_groups");
 	const selectedGroup = groupSelector ? groupSelector.value : "all";
 	let updateSelectedGroup = false;
 	pkt.reputeInfo.forEach((entry) => {
@@ -244013,7 +244024,7 @@ function onReputeOpen(pkt) {
 	Reputation.highlight.reputeId = highlightId;
 	Reputation.highlight.active = !!highlightId;
 	Reputation.highlight.consumed = false;
-	const groupSelector = _root$12().querySelector("#repute_groups");
+	const groupSelector = _root$13().querySelector("#repute_groups");
 	if (groupSelector) groupSelector.value = groupId;
 	filterByGroup(groupId);
 	Reputation._host.style.display = "";
@@ -244022,7 +244033,7 @@ function onReputeOpen(pkt) {
 * Clears all highlight effects from the reputation entries.
 */
 function clearHighlights() {
-	_root$12().querySelectorAll(".rep_group_wrapper").forEach((el) => {
+	_root$13().querySelectorAll(".rep_group_wrapper").forEach((el) => {
 		el.style.backgroundImage = `url(${bg})`;
 		el.dataset.highlight = "false";
 	});
@@ -244080,7 +244091,7 @@ var init_Reputation = __esmMin((() => {
 	* Initialize component
 	*/
 	Reputation.init = function init() {
-		const root = _root$12();
+		const root = _root$13();
 		Client.loadFile(DB.INTERFACE_PATH + "reputation/bg_info.bmp", (d) => bg = d);
 		Client.loadFile(DB.INTERFACE_PATH + "reputation/bg_highlight.bmp", (d) => bg_highlight = d);
 		Client.loadFile(DB.INTERFACE_PATH + "reputation/light_empty.bmp", (d) => indicator_empty = d);
@@ -244144,7 +244155,7 @@ var init_Reputation = __esmMin((() => {
 	* Request to toggle open/close reputation
 	*/
 	Reputation.toggle = function toggle() {
-		const root = _root$12();
+		const root = _root$13();
 		const selector = root.querySelector("#repute_groups");
 		const searchInput = root.querySelector(".rep_group_searchbar");
 		if (this._host.style.display !== "none" && this._host.offsetParent !== null) {
@@ -244772,7 +244783,7 @@ var Refine_exports = /* @__PURE__ */ __exportAll({ default: () => Refine_default
 /**
 * Helper: query inside shadow root
 */
-function _root$11() {
+function _root$12() {
 	return Refine._shadow || Refine._host;
 }
 /**
@@ -244844,7 +244855,7 @@ function controlPhase$1(phase, shouldLoop, interval, callback) {
 	}
 	function showImages() {
 		Client.loadFile(DB.INTERFACE_PATH + "refining_renewal/" + imageArray[currentImageIndex], function(data) {
-			const container = _root$11().querySelector(".image-container");
+			const container = _root$12().querySelector(".image-container");
 			if (container) container.style.backgroundImage = `url(${data})`;
 			currentImageIndex++;
 			if (currentImageIndex >= imageArray.length) {
@@ -244884,7 +244895,7 @@ function onRefineUIUpdateMaterials(pkt) {
 		console.warn("Renewal Refine is enabled in your server. Please enable refine UI in your configs.");
 		return false;
 	}
-	const root = _root$11();
+	const root = _root$12();
 	if (pkt && pkt.MaterialInfo.length > 0) {
 		if (root.querySelector(".item_to_refine .item")) onRemoveItem$1(false);
 		refine_item_index = pkt.itemIndex;
@@ -244943,7 +244954,7 @@ function onRefineUIUpdateMaterials(pkt) {
 * Handles populating materials needed for refining
 */
 function onPopulateMaterials$1() {
-	const root = _root$11();
+	const root = _root$12();
 	root.querySelectorAll(".materials .mat_overlay .material_0, .materials .mat_overlay .material_1, .materials .mat_overlay .material_2, .materials .mat_overlay .material_3").forEach((el) => {
 		el.innerHTML = "";
 	});
@@ -245053,7 +245064,7 @@ function onPopulateMaterials$1() {
 * Handles update of variables for UI changes based on Refine result
 */
 function selectMaterial(material, item) {
-	const root = _root$11();
+	const root = _root$12();
 	const count = item ? item.count || 0 : 0;
 	refine_can_cont = 1;
 	if (count) refine_no_mats = 0;
@@ -245095,7 +245106,7 @@ function selectMaterial(material, item) {
 * Show item name when mouse is over
 */
 function onItemOver$12(event) {
-	const root = _root$11();
+	const root = _root$12();
 	const idx = parseInt(this.getAttribute("data-index"), 10);
 	const it = DB.getItemInfo(idx);
 	if (!idx) return;
@@ -245124,14 +245135,14 @@ function onItemOver$12(event) {
 * Hide the item name
 */
 function onItemOut$13() {
-	const overlay = _root$11().querySelector(".overlay");
+	const overlay = _root$12().querySelector(".overlay");
 	if (overlay) overlay.style.display = "none";
 }
 /**
 * Handles clearance of variables and UI components when changing Item
 */
 function onRemoveItem$1(backtowait) {
-	const root = _root$11();
+	const root = _root$12();
 	refiningMaterials = [];
 	blacksmithBlessing = 0;
 	const itemToRefine = root.querySelector(".item_to_refine");
@@ -245181,7 +245192,7 @@ function onRemoveItem$1(backtowait) {
 * Handles clearing of material components after requesting to refine
 */
 function clearMaterials() {
-	const root = _root$11();
+	const root = _root$12();
 	const successEl = root.querySelector(".success");
 	if (successEl) {
 		successEl.innerHTML = "";
@@ -245211,7 +245222,7 @@ function clearMaterials() {
 * @param {string} type - The type of message ('error' or 'info')
 */
 function showMessage$3(messageID, timeout, type) {
-	const root = _root$11();
+	const root = _root$12();
 	const message = DB.getMessage(messageID);
 	let messageClass;
 	switch (type) {
@@ -245241,7 +245252,7 @@ function showMessage$3(messageID, timeout, type) {
 * Send the server request to refine the item
 */
 function onRequestRefine() {
-	const root = _root$11();
+	const root = _root$12();
 	const item = InventoryController.getItemByIndex(refine_item_index);
 	const material = InventoryController.getItemById(refine_item_mat);
 	if (!item) return;
@@ -245328,7 +245339,7 @@ function stopCurrentLoop() {
 * Handles how the UI changes depending on Refine result
 */
 function onUpdateRefineUI(result) {
-	const root = _root$11();
+	const root = _root$12();
 	onHideContRefineButtons();
 	switch (result) {
 		case "success": {
@@ -245407,7 +245418,7 @@ function onUpdateRefineUI(result) {
 * Handles hiding all buttons used in Continous Refine
 */
 function onHideContRefineButtons() {
-	const root = _root$11();
+	const root = _root$12();
 	const backButton = root.querySelector(".back_button");
 	if (backButton) backButton.style.display = "none";
 	const refineCont = root.querySelector(".refine_cont");
@@ -245435,7 +245446,7 @@ function onHideContRefineButtons() {
 * Check if the item being refined is broken
 */
 function onCheckItemBroken() {
-	const root = _root$11();
+	const root = _root$12();
 	if (!InventoryController.getItemByIndex(refine_item_index)) {
 		refine_result_div = "fail_refine_cont_disabled";
 		const itemToRefineName = root.querySelector(".item_to_refine_name");
@@ -245451,7 +245462,7 @@ function onCheckItemBroken() {
 * Handles event when Back button was pressed during Continous Refine
 */
 function onCancelContRefine() {
-	const root = _root$11();
+	const root = _root$12();
 	Refine.hammer = 0;
 	onHideContRefineButtons();
 	stopCurrentLoop();
@@ -245691,7 +245702,7 @@ var init_Refine = __esmMin((() => {
 	* Initialize UI
 	*/
 	Refine.init = function init() {
-		const root = _root$11();
+		const root = _root$12();
 		this._host.style.top = "200px";
 		this._host.style.left = "300px";
 		const titlebarBase = root.querySelector(".titlebar .base");
@@ -245767,7 +245778,7 @@ var init_Refine = __esmMin((() => {
 	* Append to body
 	*/
 	Refine.onAppend = function onAppend() {
-		const root = _root$11();
+		const root = _root$12();
 		Refine.hammer = 0;
 		const refineButton = root.querySelector(".refine_button");
 		if (refineButton) refineButton.style.display = "block";
@@ -245797,7 +245808,7 @@ var init_Refine = __esmMin((() => {
 	* @param {pkt} - PACKET.ZC.ACK_ITEMREFINING
 	*/
 	Refine.onRefineResult = function onRefineResult(pkt) {
-		const root = _root$11();
+		const root = _root$12();
 		if (pkt) {
 			const backButton = root.querySelector(".back_button");
 			if (backButton) backButton.style.display = "none";
@@ -245854,7 +245865,7 @@ var init_EnchantGrade$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$10() {
+function _root$11() {
 	return EnchantGrade._shadow || EnchantGrade._host;
 }
 /**
@@ -245907,7 +245918,7 @@ function controlPhase(phase, shouldLoop, interval, targetdiv, callback) {
 	}
 	function showImages() {
 		Client.loadFile(DB.INTERFACE_PATH + "grade_enchant/" + imageArray[currentImageIndex], function(data) {
-			const target = _root$10().querySelector(targetdiv);
+			const target = _root$11().querySelector(targetdiv);
 			if (target) {
 				target.style.backgroundImage = `url(${data})`;
 				target.style.visibility = "visible";
@@ -245957,7 +245968,7 @@ function onItemDrop(event) {
 * Enables the item drop proxy to add dropped items in the EnchantGrade window
 */
 function enableDropProxy() {
-	const root = _root$10();
+	const root = _root$11();
 	const proxy = root.querySelector(".enchant_drop_proxy");
 	if (proxy) proxy.style.display = "block";
 	const container = root.querySelector(".enchant_container");
@@ -245967,7 +245978,7 @@ function enableDropProxy() {
 * Disable the item drop proxy to add dropped items in the EnchantGrade window
 */
 function disableDropProxy() {
-	const root = _root$10();
+	const root = _root$11();
 	const proxy = root.querySelector(".enchant_drop_proxy");
 	if (proxy) proxy.style.display = "none";
 	const container = root.querySelector(".enchant_container");
@@ -245978,7 +245989,7 @@ function disableDropProxy() {
 * @param {pkt} - PACKET.ZC.REFINING_MATERIAL_LIST
 */
 function onEnchantGradeUIUpdateMaterials(pkt) {
-	const root = _root$10();
+	const root = _root$11();
 	if (pkt && pkt.materialList.length > 0) {
 		disableDropProxy();
 		if (root.querySelector(".enchant_container .item")) onRemoveItem();
@@ -246086,7 +246097,7 @@ function onEnchantGradeUIUpdateMaterials(pkt) {
 * Controls for selecting and de-selecting materials
 */
 function onPopulateMaterials() {
-	const root = _root$10();
+	const root = _root$11();
 	root.querySelectorAll(".material_slot").forEach((slot) => {
 		slot.innerHTML = "";
 	});
@@ -246172,7 +246183,7 @@ function onPopulateMaterials() {
 * Update the UI accordingly.
 */
 function onResetBlessing() {
-	const root = _root$10();
+	const root = _root$11();
 	EnchantGrade_blessing_used = false;
 	EnchantGrade_currentBlessing = 0;
 	const prob = root.querySelector(".probability");
@@ -246184,7 +246195,7 @@ function onResetBlessing() {
 * Handles clearance of variables and UI components when changing Item
 */
 function onRemoveItem() {
-	const root = _root$10();
+	const root = _root$11();
 	gradingMaterials = [];
 	if (EnchantGrade.imageLoopTimeout) Object.keys(EnchantGrade.imageLoopTimeout).forEach(stopPhase);
 	const tankContainer = root.querySelector(".grade_tank_container");
@@ -246287,7 +246298,7 @@ function onEnchantGradeResult(pkt) {
 * @param {...scenarioKeys} The keys of the messages to be displayed.
 */
 function setMessages(...scenarioKeys) {
-	const root = _root$10();
+	const root = _root$11();
 	const messages = [].concat(...scenarioKeys.map((key) => scenarioMsgMapping[key] || []));
 	const notificationArea = root.querySelector(".notification_container");
 	if (!notificationArea) return;
@@ -246471,7 +246482,7 @@ var init_EnchantGrade = __esmMin((() => {
 	* Initialize UI
 	*/
 	EnchantGrade.init = function init() {
-		const root = _root$10();
+		const root = _root$11();
 		this._host.style.top = "200px";
 		this._host.style.left = "300px";
 		const closeBtn = root.querySelector(".close_btn");
@@ -246527,7 +246538,7 @@ var init_EnchantGrade = __esmMin((() => {
 	* Append to body
 	*/
 	EnchantGrade.onAppend = function onAppend() {
-		const root = _root$10();
+		const root = _root$11();
 		EnchantGrade.hammer = 0;
 		const enchantGradeButton = root.querySelector(".EnchantGrade_button");
 		if (enchantGradeButton) enchantGradeButton.style.display = "block";
@@ -247151,7 +247162,7 @@ var init_Enchant$1 = __esmMin((() => {
 	Enchant_default$1 = ":host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 690px;\r\n	height: 470px;\r\n}\r\n\r\n#Enchant {\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n\r\n	color: #2d3a55;\r\n	box-sizing: border-box;\r\n	--enchant-scroll-up: none;\r\n	--enchant-scroll-down: none;\r\n	--enchant-scroll-track: none;\r\n	--enchant-scroll-thumb: none;\r\n}\r\n\r\n#Enchant .container {\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n}\r\n\r\n#Enchant .titlebar {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 100%;\r\n	height: 17px;\r\n	background-image: none !important;\r\n	z-index: 5;\r\n}\r\n\r\n#Enchant .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#Enchant .titlebar .base.close {\r\n	width: 13px;\r\n	height: 13px;\r\n}\r\n\r\n#Enchant .titlebar .text {\r\n	display: none;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#Enchant .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n\r\n#Enchant .titlebar .right {\r\n	position: absolute;\r\n	right: 6px;\r\n	top: 2px;\r\n}\r\n\r\n#Enchant .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#Enchant .overlay {\r\n	position: absolute;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	border-radius: 3px;\r\n	padding: 4px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: #ffffff;\r\n	text-shadow: 1px 1px #000000;\r\n}\r\n\r\n#Enchant .overlay.grey {\r\n	color: #aaaaaa;\r\n}\r\n\r\n#Enchant .panel {\r\n	position: absolute;\r\n	inset: 0;\r\n	z-index: 1;\r\n}\r\n\r\n#Enchant .left_panel {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 10px;\r\n	width: 220px;\r\n	height: 405px;\r\n}\r\n\r\n#Enchant .item_list {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 8px;\r\n	width: 200px;\r\n	height: 389px;\r\n	overflow-y: auto;\r\n}\r\n\r\n#Enchant .enchant_list::-webkit-scrollbar,\r\n#Enchant .item_list::-webkit-scrollbar {\r\n	width: 16px;\r\n	height: 0;\r\n}\r\n\r\n#Enchant .enchant_list::-webkit-scrollbar-corner,\r\n#Enchant .item_list::-webkit-scrollbar-corner {\r\n	display: none;\r\n}\r\n\r\n#Enchant .enchant_list::-webkit-scrollbar-button:vertical:increment,\r\n#Enchant .item_list::-webkit-scrollbar-button:vertical:increment {\r\n	background: var(--enchant-scroll-down) center center no-repeat;\r\n	height: 16px;\r\n	width: 16px;\r\n	background-color: transparent;\r\n}\r\n\r\n#Enchant .enchant_list::-webkit-scrollbar-button:vertical:decrement,\r\n#Enchant .item_list::-webkit-scrollbar-button:vertical:decrement {\r\n	background: var(--enchant-scroll-up) center center no-repeat;\r\n	height: 16px;\r\n	width: 16px;\r\n	background-color: transparent;\r\n}\r\n\r\n#Enchant .enchant_list::-webkit-scrollbar-track-piece:vertical,\r\n#Enchant .item_list::-webkit-scrollbar-track-piece:vertical {\r\n	background: var(--enchant-scroll-track) center repeat-y;\r\n}\r\n\r\n#Enchant .enchant_list::-webkit-scrollbar-thumb:vertical,\r\n#Enchant .item_list::-webkit-scrollbar-thumb:vertical {\r\n	background: var(--enchant-scroll-thumb) center no-repeat;\r\n}\r\n\r\n#Enchant .enchant_list::-webkit-scrollbar-thumb:vertical:hover,\r\n#Enchant .item_list::-webkit-scrollbar-thumb:vertical:hover {\r\n	background: var(--enchant-scroll-thumb) center no-repeat;\r\n}\r\n\r\n#Enchant .enchant_list::-webkit-scrollbar-thumb:vertical:active,\r\n#Enchant .item_list::-webkit-scrollbar-thumb:vertical:active {\r\n	background: var(--enchant-scroll-thumb) center no-repeat;\r\n}\r\n\r\n#Enchant .enchant_list::-webkit-scrollbar-thumb:vertical,\r\n#Enchant .item_list::-webkit-scrollbar-thumb:vertical {\r\n	-webkit-border-image: none;\r\n}\r\n\r\n#Enchant .item_list_empty {\r\n	padding: 10px;\r\n\r\n	color: #6b7893;\r\n	text-align: center;\r\n}\r\n\r\n#Enchant .item_entry {\r\n	position: relative;\r\n	width: 200px;\r\n	height: 50px;\r\n	border: none;\r\n	padding: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n	cursor: pointer;\r\n}\r\n\r\n#Enchant .item_entry + .item_entry {\r\n	margin-top: 4px;\r\n}\r\n\r\n#Enchant .item_entry:focus {\r\n	outline: none;\r\n}\r\n\r\n#Enchant .item_entry.active {\r\n	filter: brightness(1.02);\r\n}\r\n\r\n#Enchant .item_entry .item_slot {\r\n	position: absolute;\r\n	left: 6px;\r\n	top: 13px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n	background-position: center;\r\n}\r\n\r\n#Enchant .item_entry .item_grade {\r\n	position: absolute;\r\n	top: -13px;\r\n	left: 130px;\r\n	width: 12px;\r\n	height: 12px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n	pointer-events: none;\r\n}\r\n\r\n#Enchant .item_entry .item_info {\r\n	position: absolute;\r\n	left: 36px;\r\n	top: 20px;\r\n}\r\n\r\n#Enchant .item_entry .item_name {\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	color: #2d3a55;\r\n}\r\n\r\n#Enchant .main_panel {\r\n	position: absolute;\r\n	left: 220px;\r\n	top: 40px;\r\n	width: 470px;\r\n	height: 377px;\r\n}\r\n\r\n#Enchant .subpage {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 470px;\r\n	height: 377px;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n	pointer-events: none;\r\n}\r\n\r\n#Enchant .action_tabs {\r\n	position: absolute;\r\n	left: 20px;\r\n	top: -23px;\r\n	width: 260px;\r\n	height: 23px;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n}\r\n\r\n#Enchant .action_tabs .tab {\r\n	position: absolute;\r\n	top: 2px;\r\n	width: 65px;\r\n	height: 23px;\r\n	border: none;\r\n	background-color: transparent;\r\n	padding: 0;\r\n	cursor: pointer;\r\n	font-weight: bold;\r\n	color: #aeaeae;\r\n}\r\n\r\n#Enchant .action_tabs .tab.active {\r\n	color: #375d9d;\r\n}\r\n\r\n#Enchant .action_tabs .tab[data-action='reset'] {\r\n	left: 192px;\r\n}\r\n\r\n#Enchant .action_tabs .tab[data-action='upgrade'] {\r\n	left: 131px;\r\n}\r\n\r\n#Enchant .action_tabs .tab[data-action='perfect'] {\r\n	left: 68px;\r\n}\r\n\r\n#Enchant .action_tabs .tab[data-action='random'] {\r\n	left: 0;\r\n}\r\n\r\n#Enchant .action_tabs .tab[data-action='perfect'] {\r\n	left: 65px;\r\n}\r\n\r\n#Enchant .action_tabs .tab[data-action='upgrade'] {\r\n	left: 130px;\r\n}\r\n\r\n#Enchant .action_tabs .tab[data-action='reset'] {\r\n	left: 195px;\r\n}\r\n\r\n#Enchant .action_tabs .tab.disabled {\r\n	opacity: 0.55;\r\n	pointer-events: none;\r\n}\r\n\r\n#Enchant .action_content {\r\n	display: none;\r\n}\r\n\r\n#Enchant .slot_board {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 300px;\r\n	height: 190px;\r\n}\r\n\r\n#Enchant .preview_item {\r\n	position: absolute;\r\n	left: 116px;\r\n	top: 9px;\r\n	width: 70px;\r\n	height: 94px;\r\n	background-repeat: no-repeat;\r\n	background-position: center;\r\n	background-size: contain;\r\n}\r\n\r\n#Enchant .slot_list {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 300px;\r\n	height: 190px;\r\n}\r\n\r\n#Enchant .slot_empty {\r\n	position: absolute;\r\n	inset: 0;\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n\r\n	color: #6b7893;\r\n	pointer-events: none;\r\n}\r\n\r\n#Enchant .slot_list .slot_entry {\r\n	position: absolute;\r\n	width: 44px;\r\n	height: 44px;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n	cursor: pointer;\r\n}\r\n\r\n#Enchant .slot_entry.empty {\r\n	background-image: none !important;\r\n}\r\n\r\n#Enchant .slot_list .slot_entry[data-slot='3'] {\r\n	top: 25px;\r\n	left: 190px;\r\n}\r\n\r\n#Enchant .slot_list .slot_entry[data-slot='2'] {\r\n	top: 110px;\r\n	left: 168px;\r\n}\r\n\r\n#Enchant .slot_list .slot_entry[data-slot='1'] {\r\n	top: 110px;\r\n	left: 88px;\r\n}\r\n\r\n#Enchant .slot_list .slot_entry[data-slot='0'] {\r\n	top: 24px;\r\n	left: 66px;\r\n}\r\n\r\n#Enchant .slot_entry.locked {\r\n	opacity: 0.55;\r\n	pointer-events: none;\r\n}\r\n\r\n#Enchant .slot_entry .slot_ring,\r\n#Enchant .slot_entry .slot_label,\r\n#Enchant .slot_markers {\r\n	display: none;\r\n}\r\n\r\n#Enchant .slot_entry .slot_icon {\r\n	position: absolute;\r\n	left: 12px;\r\n	top: 12px;\r\n	width: 20px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-position: center;\r\n}\r\n\r\n#Enchant .enchant_list {\r\n	position: absolute;\r\n	left: 305px;\r\n	top: 0;\r\n	width: 165px;\r\n	height: 373px;\r\n	overflow: hidden auto;\r\n}\r\n\r\n#Enchant .enchant_entry {\r\n	width: 150px;\r\n	height: 30px;\r\n	display: flex;\r\n	align-items: center;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n	cursor: pointer;\r\n}\r\n\r\n#Enchant .enchant_entry + .enchant_entry {\r\n	margin-top: 4px;\r\n}\r\n\r\n#Enchant .enchant_entry.active {\r\n	filter: brightness(1.02);\r\n}\r\n\r\n#Enchant .enchant_entry.disabled {\r\n	opacity: 0.6;\r\n}\r\n\r\n#Enchant .enchant_entry .entry_icon {\r\n	width: 22px;\r\n	height: 22px;\r\n	margin-left: 2px;\r\n	background-repeat: no-repeat;\r\n	background-position: center;\r\n	background-size: contain;\r\n}\r\n\r\n#Enchant .enchant_entry .entry_text {\r\n	margin-left: 6px;\r\n	width: 110px;\r\n	display: flex;\r\n	flex-direction: column;\r\n	line-height: 1.1;\r\n}\r\n\r\n#Enchant .enchant_entry .entry_name {\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	color: #2d3a55;\r\n}\r\n\r\n#Enchant .enchant_entry .entry_sub {\r\n	color: #6b7893;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n#Enchant .materials_panel {\r\n	position: absolute;\r\n	left: 20px;\r\n	top: 200px;\r\n	width: 260px;\r\n	height: 60px;\r\n}\r\n\r\n#Enchant .material_list {\r\n	display: flex;\r\n	gap: 6px;\r\n	flex-wrap: wrap;\r\n}\r\n\r\n#Enchant .material {\r\n	position: relative;\r\n	width: 70px;\r\n	height: 50px;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n}\r\n\r\n#Enchant .material .icon {\r\n	position: absolute;\r\n	left: 6px;\r\n	top: 6px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n	background-position: center;\r\n}\r\n\r\n#Enchant .material .name {\r\n	display: none;\r\n}\r\n\r\n#Enchant .material .count {\r\n	position: absolute;\r\n	right: 6px;\r\n	bottom: 6px;\r\n\r\n	color: #2d3a55;\r\n	text-shadow: 1px 1px 0 #ffffff;\r\n}\r\n\r\n#Enchant .tax_panel {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 305px;\r\n	width: 300px;\r\n	height: 70px;\r\n}\r\n\r\n#Enchant .cost_panel {\r\n	position: absolute;\r\n	left: 108px;\r\n	top: 4px;\r\n	width: 144px;\r\n	height: 16px;\r\n}\r\n\r\n#Enchant .zeny_label {\r\n	display: none;\r\n}\r\n\r\n#Enchant .zeny_cost {\r\n	width: 100%;\r\n	text-align: right;\r\n\r\n	font-weight: bold;\r\n	color: #2d3a55;\r\n}\r\n\r\n#Enchant .action_btn {\r\n	position: absolute;\r\n	left: 80px;\r\n	top: 26px;\r\n	width: 140px;\r\n	height: 40px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n	cursor: pointer;\r\n}\r\n\r\n#Enchant .action_btn:focus {\r\n	outline: none;\r\n}\r\n\r\n#Enchant .action_btn.disabled {\r\n	cursor: default;\r\n}\r\n\r\n#Enchant .log_panel {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 417px;\r\n	width: 690px;\r\n	height: 53px;\r\n	padding: 6px 10px;\r\n	box-sizing: border-box;\r\n	overflow: hidden auto;\r\n}\r\n\r\n#Enchant .caution,\r\n#Enchant .status {\r\n	color: #b13b3b;\r\n	line-height: 1.2;\r\n}\r\n\r\n#Enchant .status.error {\r\n	color: #b13b3b;\r\n}\r\n";
 }));
 // src/UI/Components/Enchant/Enchant.js
-function _root$9() {
+function _root$10() {
 	return Enchant._shadow || Enchant._host;
 }
 function clearState() {
@@ -247248,7 +247259,7 @@ function getUpgradeCandidates(item, group) {
 	return candidates;
 }
 function setStatus(message, isError) {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const status = root.querySelector(".status");
 	if (!status) return;
@@ -247256,13 +247267,13 @@ function setStatus(message, isError) {
 	status.classList.toggle("error", !!isError);
 }
 function setCaution(message) {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const caution = root.querySelector(".caution");
 	if (caution) caution.textContent = message || "";
 }
 function showHoverOverlay(text, identified, target) {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root || !text) return;
 	const overlay = root.querySelector(".overlay");
 	if (!overlay) return;
@@ -247277,7 +247288,7 @@ function showHoverOverlay(text, identified, target) {
 	overlay.style.display = "block";
 }
 function hideHoverOverlay() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const overlay = root.querySelector(".overlay");
 	if (overlay) overlay.style.display = "none";
@@ -247294,7 +247305,7 @@ function showItemInfo(item) {
 	return false;
 }
 function updateSubpageSkin() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const target = root.querySelector(".subpage");
 	if (!target) return;
@@ -247304,7 +247315,7 @@ function updateSubpageSkin() {
 	if (skin) target.style.backgroundImage = `url(${skin})`;
 }
 function updateMenuSkin() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const target = root.querySelector(".action_tabs");
 	if (!target) return;
@@ -247321,7 +247332,7 @@ function updateActionButtonSkin(button, enabled) {
 	button.style.backgroundImage = `url(${EnchantAssets.actionButton.normal})`;
 }
 function bindActionButtonSkin() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const button = root.querySelector(".action_btn");
 	if (!button) return;
@@ -247344,7 +247355,7 @@ function bindActionButtonSkin() {
 	});
 }
 function applyScrollSkin(up, down, bg, thumb) {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const inner = root.querySelector("#Enchant");
 	if (!inner) return;
@@ -247636,7 +247647,7 @@ function canAffordCost(zeny, materials) {
 	return hasEnoughZeny(zeny) && hasEnoughMaterials(materials);
 }
 function renderMaterials(materials) {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const list = root.querySelector(".material_list");
 	if (!list) return;
@@ -247675,7 +247686,7 @@ function renderMaterials(materials) {
 	});
 }
 function renderEnchantList(entries, selectedKey) {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const list = root.querySelector(".enchant_list");
 	if (!list) return;
@@ -247716,7 +247727,7 @@ function renderEnchantList(entries, selectedKey) {
 	});
 }
 function renderItemList() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const list = root.querySelector(".item_list");
 	if (!list) return;
@@ -247789,7 +247800,7 @@ function renderItemList() {
 	});
 }
 function renderItemPreview() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const preview = root.querySelector(".preview_item");
 	if (!preview) return;
@@ -247798,7 +247809,7 @@ function renderItemPreview() {
 	loadItemCollection(preview, EnchantState.item.ITID, EnchantState.item.IsIdentified);
 }
 function renderSlots() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const list = root.querySelector(".slot_list");
 	if (!list) return;
@@ -247825,7 +247836,7 @@ function renderSlots() {
 	});
 }
 function updateTabs(availability) {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	root.querySelectorAll(".action_tabs .tab").forEach((tab) => {
 		const action = tab.dataset.action;
@@ -247836,7 +247847,7 @@ function updateTabs(availability) {
 	updateMenuSkin();
 }
 function updateActionSections() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	root.querySelectorAll(".action_section").forEach((section) => {
 		section.classList.remove("active");
@@ -247845,7 +247856,7 @@ function updateActionSections() {
 	if (activeSection) activeSection.classList.add("active");
 }
 function updateActionButton(enabled) {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const button = root.querySelector(".action_btn");
 	if (!button) return;
@@ -247856,7 +247867,7 @@ function updateActionButton(enabled) {
 	updateActionButtonSkin(button, enabled);
 }
 function renderCosts(rate, zeny, materials) {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const zenyText = zeny != null ? formatZeny(zeny) : "";
 	const zenyCost = root.querySelector(".zeny_cost");
@@ -247864,7 +247875,7 @@ function renderCosts(rate, zeny, materials) {
 	renderMaterials(materials);
 }
 function refreshActionContent() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const group = EnchantState.group;
 	const item = EnchantState.item;
@@ -248187,7 +248198,7 @@ function onItemSelect$2(event) {
 	Enchant.onRequestItemEnchant(item);
 }
 function onRequestAction() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const actionBtn = root.querySelector(".action_btn");
 	if (actionBtn && actionBtn.classList.contains("disabled")) return;
@@ -248407,7 +248418,7 @@ var init_Enchant = __esmMin((() => {
 		if ((event.which === KEYS.ESCAPE || event.key === "Escape") && Enchant.ui.is(":visible")) onRequestClose();
 	};
 	Enchant.init = function init() {
-		const root = _root$9();
+		const root = _root$10();
 		this.ui.css({
 			top: 200,
 			left: 360
@@ -248447,7 +248458,7 @@ var init_Enchant = __esmMin((() => {
 			EnchantAssets.actionButton.down = down;
 			EnchantAssets.actionButton.disabled = disabled;
 			bindActionButtonSkin();
-			const actionBtn = _root$9() ? _root$9().querySelector(".action_btn") : null;
+			const actionBtn = _root$10() ? _root$10().querySelector(".action_btn") : null;
 			if (actionBtn) updateActionButtonSkin(actionBtn, !actionBtn.classList.contains("disabled"));
 		});
 		Client.loadFiles([
@@ -248550,7 +248561,7 @@ var init_Enchant = __esmMin((() => {
 		refreshUI();
 	};
 	Enchant.onRemove = function onRemove() {
-		const root = _root$9();
+		const root = _root$10();
 		clearState();
 		if (root) {
 			root.querySelectorAll(".close, .close_btn").forEach((btn) => {
@@ -248627,12 +248638,12 @@ var init_WriteRodex$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$8() {
+function _root$9() {
 	return WriteRodex._shadow || WriteRodex._host;
 }
 function onClickClose$1(e) {
 	e.stopImmediatePropagation();
-	const root = _root$8();
+	const root = _root$9();
 	WriteRodex.receiver = null;
 	root.querySelector(".name").value = "";
 	root.querySelector(".title-text").value = "";
@@ -248649,7 +248660,7 @@ function onClickClose$1(e) {
 }
 function onClickSend(e) {
 	e.stopImmediatePropagation();
-	const root = _root$8();
+	const root = _root$9();
 	if (WriteRodex.receiver == null || typeof WriteRodex.receiver === "string" && WriteRodex.receiver.trim().length === 0) {
 		ChatBox_default.addText(DB.getMessage(2611), ChatBox_default.TYPE.INFO_MAIL, ChatBox_default.FILTER.PUBLIC_LOG);
 		return;
@@ -248685,7 +248696,7 @@ function prettifyZeny$3(value) {
 }
 function onClickValidateName(e) {
 	e.stopImmediatePropagation();
-	const name = _root$8().querySelector(".name").value;
+	const name = _root$9().querySelector(".name").value;
 	WriteRodex.validateName(name.replace(/^(\$|\%)/, "").replace(/\t/g, ""));
 }
 /**
@@ -248734,7 +248745,7 @@ function onItemOver$11(event) {
 	const idx = parseInt(el.getAttribute("data-index"), 10);
 	const item = WriteRodex.getItemByIndex(idx);
 	if (!item) return;
-	const root = _root$8();
+	const root = _root$9();
 	const pos = {
 		top: el.offsetTop,
 		left: el.offsetLeft
@@ -248751,7 +248762,7 @@ function onItemOver$11(event) {
 * Hide the item name
 */
 function onItemOut$12() {
-	const overlay = _root$8().querySelector(".overlay");
+	const overlay = _root$9().querySelector(".overlay");
 	if (overlay) overlay.style.display = "none";
 }
 /**
@@ -248829,7 +248840,7 @@ var init_WriteRodex = __esmMin((() => {
 	* Initialize Component
 	*/
 	WriteRodex.onAppend = function onAppend() {
-		const root = _root$8();
+		const root = _root$9();
 		root.querySelector(".right .close").addEventListener("click", onClickClose$1);
 		root.querySelector(".send").addEventListener("click", onClickSend);
 		root.querySelector(".value").addEventListener("input", WriteRodex.updateTax);
@@ -248840,7 +248851,7 @@ var init_WriteRodex = __esmMin((() => {
 		this.draggable(root.querySelector(".titlebar"));
 	};
 	WriteRodex.initData = function initData(pkt) {
-		const root = _root$8();
+		const root = _root$9();
 		WriteRodex.receiver = null;
 		WriteRodex.CharID = 0;
 		WriteRodex.list = [];
@@ -248869,7 +248880,7 @@ var init_WriteRodex = __esmMin((() => {
 		this.focus();
 	};
 	WriteRodex.characterInfo = function characterInfo(pkt) {
-		const root = _root$8();
+		const root = _root$9();
 		const text = `Lv${pkt.level}<br>${MonsterTable_default[pkt.Job]}<br>${pkt.CharID}`;
 		root.querySelector(".validate-name").style.display = "none";
 		const baloon = root.querySelector(".baloon");
@@ -248892,7 +248903,7 @@ var init_WriteRodex = __esmMin((() => {
 		return null;
 	};
 	WriteRodex.addItem = function addItem(item) {
-		const root = _root$8();
+		const root = _root$9();
 		let object = WriteRodex.getItemByIndex(item.index);
 		if (object) {
 			object.count += item.count;
@@ -248926,7 +248937,7 @@ var init_WriteRodex = __esmMin((() => {
 	* @param {number} count
 	*/
 	WriteRodex.removeItem = function RemoveItem(index, count, weight) {
-		const root = _root$8();
+		const root = _root$9();
 		const item = WriteRodex.getItemByIndex(index);
 		if (!item || count <= 0) return null;
 		if (item.count) {
@@ -248944,11 +248955,11 @@ var init_WriteRodex = __esmMin((() => {
 		WriteRodex.updateTax();
 	};
 	WriteRodex.updateWeight = function updateWeight(weight) {
-		const el = _root$8().querySelector(".weigth-text");
+		const el = _root$9().querySelector(".weigth-text");
 		if (el) el.textContent = `${weight}  2000`;
 	};
 	WriteRodex.updateTax = function updateTax() {
-		const root = _root$8();
+		const root = _root$9();
 		let tax = WriteRodex.list.length * 2500;
 		let zeny = parseInt(root.querySelector(".value").value, 10);
 		zeny = isNaN(zeny) ? 0 : zeny;
@@ -260438,6 +260449,13 @@ var init_ProcessCommand = __esmMin((() => {
 				this.addText(DB.getMessage(319 + Camera_default.smooth), this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
 				Camera_default.smooth = !Camera_default.smooth;
 				Camera_default.save();
+			}
+		},
+		battlechat: {
+			description: "Sends what you type to your battleground team",
+			callback: function() {
+				SessionStorage_default.battleChat = !SessionStorage_default.battleChat;
+				this.addText(DB.getMessage(SessionStorage_default.battleChat ? 1365 : 1366), this.TYPE.INFO, this.FILTER.PUBLIC_LOG, "#FFFF64");
 			}
 		},
 		quake: {
@@ -283680,7 +283698,7 @@ function clampedRandom$1(range) {
 	return value >= 0 ? value : 0;
 }
 /** a value of a kind's, drawn when it is a function */
-function draw(value) {
+function draw$1(value) {
 	return typeof value === "function" ? value() : value;
 }
 /**
@@ -284465,13 +284483,13 @@ var init_SpriteEffect = __esmMin((() => {
 			if ("repeatAnim" in kind) s.repeatAnim = kind.repeatAnim;
 			if ("pattern" in kind) s.pattern = kind.pattern;
 			if ("color" in kind) [s.red, s.green, s.blue] = kind.color;
-			if ("animSpeed" in kind) s.animSpeed = draw(kind.animSpeed);
-			if ("alpha" in kind) s.alpha = draw(kind.alpha);
-			if ("size" in kind) s.size = draw(kind.size);
+			if ("animSpeed" in kind) s.animSpeed = draw$1(kind.animSpeed);
+			if ("alpha" in kind) s.alpha = draw$1(kind.alpha);
+			if ("size" in kind) s.size = draw$1(kind.size);
 			this.SetSpriteName(`${kind.sprite}.spr`);
 			this.SetActionName(`${kind.sprite}.act`);
 			if (kind.facing) this.SetAction(facingAction(kind.facing, master), 16, 1);
-			else if ("action" in kind) this.SetAction(draw(kind.action), 16, 1);
+			else if ("action" in kind) this.SetAction(draw$1(kind.action), 16, 1);
 			this.shown = {
 				position: { ...this.render.position },
 				scale: s.size,
@@ -289146,7 +289164,7 @@ function overheadLift(actor) {
 	const lift = cell ? f$125(cell.y * f$125(.29)) : 0;
 	return lift === 0 ? -30 : f$125(lift - 4);
 }
-var f$125, SOURCE_BLEND$30, ADDED$23, BLENDED$11, SQUARE, KITE, DART, FALL_THROUGH, LIT, MARK, PASSES, RED$4, OVERHEAD, FADES, SWELLS, BRIGHTENS, RISES, KINDS$12, Glow$1, SPHERE$1, STATUS, TAROT, GLOW_AURAS, GlowAuraEffect;
+var f$125, SOURCE_BLEND$30, ADDED$23, BLENDED$11, SQUARE, KITE, DART, FALL_THROUGH, LIT, MARK$1, PASSES, RED$4, OVERHEAD, FADES, SWELLS, BRIGHTENS, RISES, KINDS$12, Glow$1, SPHERE$1, STATUS, TAROT, GLOW_AURAS, GlowAuraEffect;
 var init_GlowAura = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -289213,7 +289231,7 @@ var init_GlowAura = __esmMin((() => {
 			255
 		]]
 	};
-	MARK = {
+	MARK$1 = {
 		lit: true,
 		colors: [[
 			255,
@@ -289271,7 +289289,7 @@ var init_GlowAura = __esmMin((() => {
 			size: 8,
 			below: 30,
 			corners: DART,
-			look: MARK,
+			look: MARK$1,
 			angle: 155,
 			shows: FADES
 		}],
@@ -299535,7 +299553,7 @@ function sine$54(degrees) {
 function cosine$59(degrees) {
 	return g_angleTables[1508 + degrees];
 }
-var f$85, SIZE$3, ABOVE, BOB$1, ALPHA$6, NUDGES, WHITE$6, BLUE$1, Note, MelodyEffect, MELODY, MELODIES$2;
+var f$85, SIZE$4, ABOVE, BOB$1, ALPHA$6, NUDGES, WHITE$6, BLUE$1, Note, MelodyEffect, MELODY, MELODIES$2;
 var init_Melody = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -299545,7 +299563,7 @@ var init_Melody = __esmMin((() => {
 	init_TeiRect();
 	init_CastRing$1();
 	f$85 = Math.fround;
-	SIZE$3 = 6;
+	SIZE$4 = 6;
 	ABOVE = 6;
 	BOB$1 = 3;
 	ALPHA$6 = 120;
@@ -299614,7 +299632,7 @@ var init_Melody = __esmMin((() => {
 				view: cameraView().values,
 				count: 0
 			};
-			const radius = f$85(f$85(f$85(SIZE$3 * sine$54(toInt(this.breath))) * f$85(.05)) + SIZE$3);
+			const radius = f$85(f$85(f$85(SIZE$4 * sine$54(toInt(this.breath))) * f$85(.05)) + SIZE$4);
 			let angle = 45;
 			const [first, second, third, fourth] = [
 				0,
@@ -301254,7 +301272,7 @@ function cosine$50(degrees) {
 function random$31(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$76, SIZE$2, COLOR$6, Sparkle, FirstAidEffect, FIRST_AID;
+var f$76, SIZE$3, COLOR$6, Sparkle, FirstAidEffect, FIRST_AID;
 var init_FirstAid = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -301263,7 +301281,7 @@ var init_FirstAid = __esmMin((() => {
 	init_RisingFan();
 	init_TeiRect();
 	f$76 = Math.fround;
-	SIZE$2 = 10;
+	SIZE$3 = 10;
 	COLOR$6 = [
 		150,
 		150,
@@ -301308,7 +301326,7 @@ var init_FirstAid = __esmMin((() => {
 				view: cameraView().values,
 				count: 0
 			};
-			const radius = f$76(f$76(f$76(SIZE$2 * sine$45(toInt(this.breath))) * f$76(.05)) + SIZE$2);
+			const radius = f$76(f$76(f$76(SIZE$3 * sine$45(toInt(this.breath))) * f$76(.05)) + SIZE$3);
 			let angle = this.turn;
 			const corners = [
 				0,
@@ -305863,7 +305881,7 @@ function cosine$27(degrees) {
 function random$19(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$47, SIZE$1, HEIGHT$3, BLUES, SpinningBox, HermodeCubeEffect;
+var f$47, SIZE$2, HEIGHT$3, BLUES, SpinningBox, HermodeCubeEffect;
 var init_HermodeCube = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -305871,7 +305889,7 @@ var init_HermodeCube = __esmMin((() => {
 	init_CppRuntime();
 	init_TeiRect();
 	f$47 = Math.fround;
-	SIZE$1 = f$47(1.6);
+	SIZE$2 = f$47(1.6);
 	HEIGHT$3 = -12;
 	BLUES = [
 		250,
@@ -305919,8 +305937,8 @@ var init_HermodeCube = __esmMin((() => {
 				count: 0
 			};
 			const at = this.render.position;
-			const breath = f$47(f$47(SIZE$1 * f$47(.1)) * f$47(sine$20(this.phase) + 1));
-			const radius = SIZE$1 * .8 + breath;
+			const breath = f$47(f$47(SIZE$2 * f$47(.1)) * f$47(sine$20(this.phase) + 1));
+			const radius = SIZE$2 * .8 + breath;
 			const top = f$47(HEIGHT$3 + f$47(sine$20(this.turn) * 2));
 			const [a, b, c, d] = [
 				0,
@@ -305933,7 +305951,7 @@ var init_HermodeCube = __esmMin((() => {
 				const z = f$47(f$47(sine$20(angle) * radius) + at.z);
 				return {
 					high: vec3$3(x, f$47(top + at.y), z),
-					low: vec3$3(x, f$47(f$47(top - SIZE$1) + at.y), z)
+					low: vec3$3(x, f$47(f$47(top - SIZE$2) + at.y), z)
 				};
 			});
 			[
@@ -342077,7 +342095,7 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 /**
 * Export
 */
-function Init$11() {
+function Init$12() {
 	this.render = render$7;
 	this.renderLayer = renderLayer;
 	this.renderEntity = renderEntity;
@@ -342160,6 +342178,7 @@ var init_EntityRender = __esmMin((() => {
 			entity.depth = _vector[3];
 			if (entity.life.display) entity.life.render(_matrix);
 			if (entity.emblem.display) entity.emblem.render(_matrix);
+			if (entity.battleMark.display) entity.battleMark.render(_matrix);
 			if (entity.display.display) entity.display.render(_matrix);
 			if (entity.dialog.display) entity.dialog.render(_matrix);
 			if (entity.cast.display) entity.cast.render(_matrix);
@@ -354417,7 +354436,7 @@ function toScreen(position, matrix, width, height) {
 	_point[1] = -position[2];
 	_point[2] = position[1] + .5;
 	_point[3] = 1;
-	vec4$7.transformMat4(_point, _point, matrix);
+	vec4$8.transformMat4(_point, _point, matrix);
 	const w = _point[3] === 0 ? 1 : 1 / _point[3];
 	return [_point[0] * w * width / 2, -_point[1] * w * height / 2];
 }
@@ -354464,14 +354483,14 @@ function screenSector(angle) {
 function screenSide(angle) {
 	return angle <= 90 || angle >= 270 ? "right" : "left";
 }
-var mat4$16, vec4$7, _matrix$5, _point;
+var mat4$16, vec4$8, _matrix$5, _point;
 var init_ScreenDirection = __esmMin((() => {
 	init_gl_matrix();
 	init_Camera();
 	init_Renderer();
-	({mat4: mat4$16, vec4: vec4$7} = gl_matrix_default);
+	({mat4: mat4$16, vec4: vec4$8} = gl_matrix_default);
 	_matrix$5 = mat4$16.create();
-	_point = vec4$7.create();
+	_point = vec4$8.create();
 }));
 // src/Renderer/Effects/ShuffledGrid.js
 /**
@@ -355457,7 +355476,7 @@ function repeatEffect(effect) {
 	}
 	return 0;
 }
-function clean(name, AID, effectID) {
+function clean$1(name, AID, effectID) {
 	const effectIdList = Array.isArray(effectID) ? effectID : [effectID];
 	let i, count;
 	const list = _list$2[name];
@@ -356032,7 +356051,7 @@ var init_EffectManager = __esmMin((() => {
 			const entity = EntityManager.get(uid);
 			if (entity && drawsSkillObject(entity.skillUnitId)) {
 				onSkillObjectRemove(entity.skillUnitId, actorFor(entity));
-				if (_list$2.SkillObjectProcess) clean("SkillObjectProcess", uid);
+				if (_list$2.SkillObjectProcess) clean$1("SkillObjectProcess", uid);
 				releaseActor(entity);
 				return;
 			}
@@ -356534,8 +356553,8 @@ var init_EffectManager = __esmMin((() => {
 		* @param {mixed} effect owner ID
 		*/
 		static remove(effect, AID, effectID) {
-			if (!effect || !(effect.name in _list$2)) Object.keys(_list$2).forEach((key) => clean(key, AID, effectID));
-			else clean(effect.name, AID, effectID);
+			if (!effect || !(effect.name in _list$2)) Object.keys(_list$2).forEach((key) => clean$1(key, AID, effectID));
+			else clean$1(effect.name, AID, effectID);
 			if (!(AID == null)) {
 				const entity = EntityManager.get(AID);
 				if (entity) {
@@ -357494,7 +357513,7 @@ function randomBelow$4(range) {
 	const value = rand$3() % range;
 	return value >= 0 ? value : 0;
 }
-var f$10, GHOST, BAT, TYPE_OF_ID, LAUNCHES, SIZE, RADIUS, BOB, FADE_IN$1, FADE_OUT$1, MAX_ALPHA, TICKS_PER_FRAME, RENDER_FLAGS, AWAY, PAST, FLAP, Ghost, MapGhost;
+var f$10, GHOST, BAT, TYPE_OF_ID, LAUNCHES, SIZE$1, RADIUS, BOB, FADE_IN$1, FADE_OUT$1, MAX_ALPHA, TICKS_PER_FRAME, RENDER_FLAGS, AWAY, PAST, FLAP, Ghost, MapGhost;
 var init_MapGhost = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -357510,7 +357529,7 @@ var init_MapGhost = __esmMin((() => {
 		[EF.EF_BAT2, 2]
 	]);
 	LAUNCHES = 10;
-	SIZE = 1.5;
+	SIZE$1 = 1.5;
 	RADIUS = 16;
 	BOB = 4;
 	FADE_IN$1 = 250;
@@ -357641,7 +357660,7 @@ var init_MapGhost = __esmMin((() => {
 		/** submit the sprite's cells for the camera's view, in its own alpha */
 		draw() {
 			if (!g_session.IsEffectRenderEnabled() || !this.IsPartyVisible()) return;
-			drawSpriteCells(this, this.drawnAt, SIZE, () => this.color);
+			drawSpriteCells(this, this.drawnAt, SIZE$1, () => this.color);
 		}
 	};
 	MapGhost = class extends Effect {
@@ -360908,7 +360927,7 @@ var init_EntitySignboard = __esmMin((() => {
 	EntitySignboard_default = UIManager.addComponent(EntitySignboard);
 }));
 // src/Renderer/SignboardManager.js
-var signboards, mat4$13, vec4$6, _matrix$3, _vector, _pos$7, _size$7, SignboardManager;
+var signboards, mat4$13, vec4$7, _matrix$3, _vector, _pos$8, _size$7, SignboardManager;
 var init_SignboardManager = __esmMin((() => {
 	init_gl_matrix();
 	init_Renderer();
@@ -360918,10 +360937,10 @@ var init_SignboardManager = __esmMin((() => {
 	init_VerticalFlip();
 	signboards = [];
 	mat4$13 = gl_matrix_default.mat4;
-	vec4$6 = gl_matrix_default.vec4;
+	vec4$7 = gl_matrix_default.vec4;
 	_matrix$3 = mat4$13.create();
-	_vector = vec4$6.create();
-	_pos$7 = /* @__PURE__ */ new Float32Array(4);
+	_vector = vec4$7.create();
+	_pos$8 = /* @__PURE__ */ new Float32Array(4);
 	_size$7 = /* @__PURE__ */ new Float32Array(2);
 	SignboardManager = class {
 		/**
@@ -360969,21 +360988,21 @@ var init_SignboardManager = __esmMin((() => {
 				_matrix$3[9] = 0;
 				_matrix$3[10] = 1;
 				mat4$13.multiply(_matrix$3, projection, _matrix$3);
-				_pos$7[0] = 0;
-				_pos$7[1] = signboard.posX / 35;
-				_pos$7[2] = 0;
-				_pos$7[3] = 1;
-				vec4$6.transformMat4(_pos$7, _pos$7, _matrix$3);
-				if (_pos$7[3] <= 0) {
+				_pos$8[0] = 0;
+				_pos$8[1] = signboard.posX / 35;
+				_pos$8[2] = 0;
+				_pos$8[3] = 1;
+				vec4$7.transformMat4(_pos$8, _pos$8, _matrix$3);
+				if (_pos$8[3] <= 0) {
 					ui.style.display = "none";
 					return;
 				}
-				const z = 1 / _pos$7[3];
-				_pos$7[0] = _size$7[0] + Math.round(_size$7[0] * (_pos$7[0] * z));
-				_pos$7[1] = _size$7[1] - Math.round(_size$7[1] * (_pos$7[1] * z));
-				if (VerticalFlip.isActive()) _pos$7[1] = Renderer.height - _pos$7[1];
-				const left = _pos$7[0] - signboard.posY | 0;
-				const top = _pos$7[1] | 0;
+				const z = 1 / _pos$8[3];
+				_pos$8[0] = _size$7[0] + Math.round(_size$7[0] * (_pos$8[0] * z));
+				_pos$8[1] = _size$7[1] - Math.round(_size$7[1] * (_pos$8[1] * z));
+				if (VerticalFlip.isActive()) _pos$8[1] = Renderer.height - _pos$8[1];
+				const left = _pos$8[0] - signboard.posY | 0;
+				const top = _pos$8[1] | 0;
 				if (left + 200 < 0 || left > Renderer.width + 50 || top + 60 < 0 || top > Renderer.height + 50) {
 					ui.style.display = "none";
 					return;
@@ -361019,7 +361038,7 @@ function weatherEffect(sky) {
 * @param {object} gl context
 * @param {string} mapname
 */
-function init$8(gl, mapname, fog) {
+function init$9(gl, mapname, fog) {
 	let i;
 	const sky = MapSkyData_default.get(mapname);
 	_sky = sky || null;
@@ -361263,7 +361282,7 @@ var init_Sky = __esmMin((() => {
 		15: 1145
 	};
 	Sky_default = {
-		init: init$8,
+		init: init$9,
 		applyClearColor,
 		setUpCloudData,
 		render: render$6,
@@ -362437,7 +362456,7 @@ function distance(entity1, entity2) {
 /**
 * Initialize and export methods
 */
-function Init$10() {
+function Init$11() {
 	this.onWalkEnd = function onWalkEnd() {};
 	this._preserveDirection = false;
 	this.isFastMoving = false;
@@ -364966,7 +364985,7 @@ function onMapComplete(success, error) {
 		}
 	});
 }
-var mat4$12, _gridCursor, _alphaQueue, _pos$6, _revealing, _nextMap, MapRenderer;
+var mat4$12, _gridCursor, _alphaQueue, _pos$7, _revealing, _nextMap, MapRenderer;
 var init_MapRenderer = __esmMin((() => {
 	init_Thread();
 	init_SoundManager();
@@ -365025,7 +365044,7 @@ var init_MapRenderer = __esmMin((() => {
 		shown: false
 	};
 	_alphaQueue = [];
-	_pos$6 = /* @__PURE__ */ new Uint16Array(2);
+	_pos$7 = /* @__PURE__ */ new Uint16Array(2);
 	_revealing = false;
 	_nextMap = null;
 	MapRenderer = class MapRenderer {
@@ -365211,9 +365230,9 @@ var init_MapRenderer = __esmMin((() => {
 			const normalMat = Camera.normalMat;
 			Ground_default.render(gl, modelView, projection, normalMat, fog, light);
 			Effects_default.spam(SessionStorage_default.Entity.position, tick);
-			if (Mouse.intersect && Altitude.intersect(modelView, projection, _pos$6)) {
-				x = _pos$6[0];
-				y = _pos$6[1];
+			if (Mouse.intersect && Altitude.intersect(modelView, projection, _pos$7)) {
+				x = _pos$7[0];
+				y = _pos$7[1];
 				const isWalkable = Altitude.getCellType(x, y) & Altitude.TYPE.WALKABLE;
 				Mouse.world.x = x;
 				Mouse.world.y = y;
@@ -430908,7 +430927,7 @@ var init_Trade$1 = __esmMin((() => {
 /**
 * Export
 */
-function Init$9() {
+function Init$10() {
 	this.onMouseOver = EntityControl.onMouseOver;
 	this.onMouseOut = EntityControl.onMouseOut;
 	this.onMouseDown = EntityControl.onMouseDown;
@@ -431301,6 +431320,7 @@ var init_EntityControl = __esmMin((() => {
 		}
 		static canAttackEntity() {
 			if (this === SessionStorage_default.Entity) return false;
+			else if (SessionStorage_default.mapState.showBFCounter || SessionStorage_default.mapState.isBattleField) return (this.battleTeam || 0) !== SessionStorage_default.battleTeam;
 			else if (SessionStorage_default.mapState.isPVP) {
 				if (SessionStorage_default.hasParty && controller.isGroupMember(this.display.name)) return false;
 				return true;
@@ -431651,7 +431671,7 @@ function setState(state, resetPosition = true, option = null) {
 /**
 * Initialize Entity action
 */
-function Init$8() {
+function Init$9() {
 	this.ACTION = new Action();
 	this.animation = new Animation();
 	this.setAction = setAction;
@@ -431834,15 +431854,15 @@ var init_EntityOverlay = __esmMin((() => {
 /**
 * Export
 */
-function Init$7() {
+function Init$8() {
 	this.cast = new Cast();
 }
-var vec4$5, _pos$5, _size$6, Cast;
+var vec4$6, _pos$6, _size$6, Cast;
 var init_EntityCast = __esmMin((() => {
 	init_gl_matrix();
 	init_EntityOverlay();
-	vec4$5 = gl_matrix_default.vec4;
-	_pos$5 = /* @__PURE__ */ new Float32Array(4);
+	vec4$6 = gl_matrix_default.vec4;
+	_pos$6 = /* @__PURE__ */ new Float32Array(4);
 	_size$6 = /* @__PURE__ */ new Float32Array(2);
 	Cast = class {
 		constructor() {
@@ -431922,18 +431942,18 @@ var init_EntityCast = __esmMin((() => {
 				this.update(percent);
 				this.percent = percent;
 			}
-			_pos$5[0] = 0;
-			_pos$5[1] = 90 / 35;
-			_pos$5[2] = 0;
-			_pos$5[3] = 1;
+			_pos$6[0] = 0;
+			_pos$6[1] = 90 / 35;
+			_pos$6[2] = 0;
+			_pos$6[3] = 1;
 			_size$6[0] = window.innerWidth / 2;
 			_size$6[1] = window.innerHeight / 2;
-			vec4$5.transformMat4(_pos$5, _pos$5, matrix);
-			const z = _pos$5[3] === 0 ? 1 : 1 / _pos$5[3];
-			_pos$5[0] = _size$6[0] + Math.round(_size$6[0] * (_pos$5[0] * z));
-			_pos$5[1] = _size$6[1] - Math.round(_size$6[1] * (_pos$5[1] * z));
-			canvas.style.top = (_pos$5[1] | 0) + "px";
-			canvas.style.left = (_pos$5[0] - canvas.width / 2 | 0) + "px";
+			vec4$6.transformMat4(_pos$6, _pos$6, matrix);
+			const z = _pos$6[3] === 0 ? 1 : 1 / _pos$6[3];
+			_pos$6[0] = _size$6[0] + Math.round(_size$6[0] * (_pos$6[0] * z));
+			_pos$6[1] = _size$6[1] - Math.round(_size$6[1] * (_pos$6[1] * z));
+			canvas.style.top = (_pos$6[1] | 0) + "px";
+			canvas.style.left = (_pos$6[0] - canvas.width / 2 | 0) + "px";
 			EntityOverlay.append(canvas);
 		}
 	};
@@ -431942,17 +431962,17 @@ var init_EntityCast = __esmMin((() => {
 /**
 * Export
 */
-function Init$6() {
+function Init$7() {
 	this.life = new Life();
 	this.life.entity = this;
 }
-var vec4$4, _pos$4, _size$5, Life;
+var vec4$5, _pos$5, _size$5, Life;
 var init_EntityLife = __esmMin((() => {
 	init_gl_matrix();
 	init_JobClassification();
 	init_EntityOverlay();
-	vec4$4 = gl_matrix_default.vec4;
-	_pos$4 = /* @__PURE__ */ new Float32Array(4);
+	vec4$5 = gl_matrix_default.vec4;
+	_pos$5 = /* @__PURE__ */ new Float32Array(4);
 	_size$5 = /* @__PURE__ */ new Float32Array(2);
 	Life = class {
 		constructor() {
@@ -432045,22 +432065,22 @@ var init_EntityLife = __esmMin((() => {
 		*/
 		render(matrix) {
 			const canvas = this.canvas;
-			_pos$4[0] = 0;
-			_pos$4[1] = 0;
-			_pos$4[2] = 0;
-			_pos$4[3] = 1;
+			_pos$5[0] = 0;
+			_pos$5[1] = 0;
+			_pos$5[2] = 0;
+			_pos$5[3] = 1;
 			_size$5[0] = window.innerWidth / 2;
 			_size$5[1] = window.innerHeight / 2;
-			vec4$4.transformMat4(_pos$4, _pos$4, matrix);
-			const z = _pos$4[3] === 0 ? 1 : 1 / _pos$4[3];
-			_pos$4[0] = Math.trunc(_size$5[0] + _size$5[0] * (_pos$4[0] * z));
-			_pos$4[1] = Math.trunc(_size$5[1] - _size$5[1] * (_pos$4[1] * z));
+			vec4$5.transformMat4(_pos$5, _pos$5, matrix);
+			const z = _pos$5[3] === 0 ? 1 : 1 / _pos$5[3];
+			_pos$5[0] = Math.trunc(_size$5[0] + _size$5[0] * (_pos$5[0] * z));
+			_pos$5[1] = Math.trunc(_size$5[1] - _size$5[1] * (_pos$5[1] * z));
 			const rows = window.innerHeight;
 			const distanceScale = _size$5[1] / Math.tan(7.5 * Math.PI / 180) * (z / 5 / 7) / (rows * 1.34 / 768);
-			_pos$4[1] = Math.trunc(Math.trunc(rows * 12 / 480) * distanceScale + _pos$4[1]);
-			if (window.VerticalFlip && window.VerticalFlip.isActive()) _pos$4[1] = window.innerHeight - _pos$4[1];
-			canvas.style.top = (_pos$4[1] | 0) + "px";
-			canvas.style.left = (_pos$4[0] - canvas.width / 2 | 0) + "px";
+			_pos$5[1] = Math.trunc(Math.trunc(rows * 12 / 480) * distanceScale + _pos$5[1]);
+			if (window.VerticalFlip && window.VerticalFlip.isActive()) _pos$5[1] = window.innerHeight - _pos$5[1];
+			canvas.style.top = (_pos$5[1] | 0) + "px";
+			canvas.style.left = (_pos$5[0] - canvas.width / 2 | 0) + "px";
 			EntityOverlay.append(canvas);
 		}
 	};
@@ -432138,17 +432158,17 @@ function drawCrispOutlinedText(ctx, text, x, y, color, outline) {
 /**
 * Export ing
 */
-function Init$5() {
+function Init$6() {
 	this.display = new Display();
 }
-var vec4$3, _pos$3, _size$4, dpr, procCanvas, procCtx, CRISP_THRESHOLD, _crispCanvas, _crispCtx, _colorCtx, _segmenter, _isUglyShadow, Display;
+var vec4$4, _pos$4, _size$4, dpr, procCanvas, procCtx, CRISP_THRESHOLD, _crispCanvas, _crispCtx, _colorCtx, _segmenter, _isUglyShadow, Display;
 var init_EntityDisplay = __esmMin((() => {
 	init_gl_matrix();
 	init_Map();
 	init_EntityOverlay();
 	init_Configs();
-	vec4$3 = gl_matrix_default.vec4;
-	_pos$3 = /* @__PURE__ */ new Float32Array(4);
+	vec4$4 = gl_matrix_default.vec4;
+	_pos$4 = /* @__PURE__ */ new Float32Array(4);
 	_size$4 = /* @__PURE__ */ new Float32Array(2);
 	dpr = window.devicePixelRatio || 1;
 	procCanvas = document.createElement("canvas");
@@ -432357,18 +432377,18 @@ var init_EntityDisplay = __esmMin((() => {
 				}
 			}
 			const canvas = this.canvas;
-			_pos$3[0] = 0;
-			_pos$3[1] = -.5;
-			_pos$3[2] = 0;
-			_pos$3[3] = 1;
+			_pos$4[0] = 0;
+			_pos$4[1] = -.5;
+			_pos$4[2] = 0;
+			_pos$4[3] = 1;
 			_size$4[0] = window.innerWidth / 2;
 			_size$4[1] = window.innerHeight / 2;
-			vec4$3.transformMat4(_pos$3, _pos$3, matrix);
-			const z = _pos$3[3] === 0 ? 1 : 1 / _pos$3[3];
-			_pos$3[0] = _size$4[0] + Math.round(_size$4[0] * (_pos$3[0] * z));
-			_pos$3[1] = _size$4[1] - Math.round(_size$4[1] * (_pos$3[1] * z));
-			canvas.style.top = (_pos$3[1] + 13 | 0) + "px";
-			canvas.style.left = (_pos$3[0] - canvas.width / dpr / 2 | 0) + "px";
+			vec4$4.transformMat4(_pos$4, _pos$4, matrix);
+			const z = _pos$4[3] === 0 ? 1 : 1 / _pos$4[3];
+			_pos$4[0] = _size$4[0] + Math.round(_size$4[0] * (_pos$4[0] * z));
+			_pos$4[1] = _size$4[1] - Math.round(_size$4[1] * (_pos$4[1] * z));
+			canvas.style.top = (_pos$4[1] + 13 | 0) + "px";
+			canvas.style.left = (_pos$4[0] - canvas.width / dpr / 2 | 0) + "px";
 			canvas.style.width = canvas.width / dpr + "px";
 			canvas.style.height = canvas.height / dpr + "px";
 			EntityOverlay.append(canvas);
@@ -432392,16 +432412,16 @@ function roundRect(ctx, x, y, width, height, radius) {
 /**
 * Export
 */
-function Init$4() {
+function Init$5() {
 	this.dialog = new Dialog();
 }
-var vec4$2, _pos$2, _size$3, Dialog;
+var vec4$3, _pos$3, _size$3, Dialog;
 var init_EntityDialog = __esmMin((() => {
 	init_gl_matrix();
 	init_Events();
 	init_EntityOverlay();
-	vec4$2 = gl_matrix_default.vec4;
-	_pos$2 = /* @__PURE__ */ new Float32Array(4);
+	vec4$3 = gl_matrix_default.vec4;
+	_pos$3 = /* @__PURE__ */ new Float32Array(4);
 	_size$3 = /* @__PURE__ */ new Float32Array(2);
 	Dialog = class {
 		constructor() {
@@ -432487,18 +432507,18 @@ var init_EntityDialog = __esmMin((() => {
 		*/
 		render(matrix) {
 			const canvas = this.canvas;
-			_pos$2[0] = 0;
-			_pos$2[1] = 90 / 35;
-			_pos$2[2] = 0;
-			_pos$2[3] = 1;
+			_pos$3[0] = 0;
+			_pos$3[1] = 90 / 35;
+			_pos$3[2] = 0;
+			_pos$3[3] = 1;
 			_size$3[0] = window.innerWidth / 2;
 			_size$3[1] = window.innerHeight / 2;
-			vec4$2.transformMat4(_pos$2, _pos$2, matrix);
-			const z = _pos$2[3] === 0 ? 1 : 1 / _pos$2[3];
-			_pos$2[0] = _size$3[0] + Math.round(_size$3[0] * (_pos$2[0] * z));
-			_pos$2[1] = _size$3[1] - Math.round(_size$3[1] * (_pos$2[1] * z));
-			canvas.style.top = (_pos$2[1] - canvas.height - 2 | 0) + "px";
-			canvas.style.left = (_pos$2[0] - canvas.width / 2 | 0) + "px";
+			vec4$3.transformMat4(_pos$3, _pos$3, matrix);
+			const z = _pos$3[3] === 0 ? 1 : 1 / _pos$3[3];
+			_pos$3[0] = _size$3[0] + Math.round(_size$3[0] * (_pos$3[0] * z));
+			_pos$3[1] = _size$3[1] - Math.round(_size$3[1] * (_pos$3[1] * z));
+			canvas.style.top = (_pos$3[1] - canvas.height - 2 | 0) + "px";
+			canvas.style.left = (_pos$3[0] - canvas.width / 2 | 0) + "px";
 			EntityOverlay.append(canvas);
 		}
 	};
@@ -432507,7 +432527,7 @@ var init_EntityDialog = __esmMin((() => {
 /**
 * Initialize and export methods
 */
-function init$7() {
+function init$8() {
 	this.sound = new Sound();
 	this.sound.entity = this;
 }
@@ -433077,7 +433097,7 @@ function UpdateBody(job) {
 		}
 		if (objecttype !== this.objecttype) {
 			this.objecttype = objecttype;
-			Init$8.call(this);
+			Init$9.call(this);
 		}
 	}
 	if (job === 111 || job === 139 || job === 45) {
@@ -433517,7 +433537,7 @@ function onTransformationChange() {
 /**
 * Hooking, export
 */
-function Init$3() {
+function Init$4() {
 	this.files = new View();
 	Object.defineProperty(this, "sex", {
 		get: function() {
@@ -433780,17 +433800,17 @@ var init_EntityRoom$1 = __esmMin((() => {
 /**
 * Export
 */
-function Init$2() {
+function Init$3() {
 	this.room = new Room(this);
 }
-var vec4$1, _pos$1, _size$2, Room;
+var vec4$2, _pos$2, _size$2, Room;
 var init_EntityRoom = __esmMin((() => {
 	init_gl_matrix();
 	init_Client();
 	init_DBManager();
 	init_EntityRoom$1();
-	vec4$1 = gl_matrix_default.vec4;
-	_pos$1 = /* @__PURE__ */ new Float32Array(4);
+	vec4$2 = gl_matrix_default.vec4;
+	_pos$2 = /* @__PURE__ */ new Float32Array(4);
 	_size$2 = /* @__PURE__ */ new Float32Array(2);
 	Room = class Room {
 		/**
@@ -433896,18 +433916,18 @@ var init_EntityRoom = __esmMin((() => {
 		*/
 		render(matrix) {
 			const ui = this.node.ui[0];
-			_pos$1[0] = 0;
-			_pos$1[1] = 120 / 35;
-			_pos$1[2] = 0;
-			_pos$1[3] = 1;
+			_pos$2[0] = 0;
+			_pos$2[1] = 120 / 35;
+			_pos$2[2] = 0;
+			_pos$2[3] = 1;
 			_size$2[0] = window.innerWidth / 2;
 			_size$2[1] = window.innerHeight / 2;
-			vec4$1.transformMat4(_pos$1, _pos$1, matrix);
-			const z = _pos$1[3] === 0 ? 1 : 1 / _pos$1[3];
-			_pos$1[0] = _size$2[0] + Math.round(_size$2[0] * (_pos$1[0] * z));
-			_pos$1[1] = _size$2[1] - Math.round(_size$2[1] * (_pos$1[1] * z));
-			ui.style.top = (_pos$1[1] | 0) + "px";
-			ui.style.left = (_pos$1[0] - ui.clientWidth / 2 | 0) + "px";
+			vec4$2.transformMat4(_pos$2, _pos$2, matrix);
+			const z = _pos$2[3] === 0 ? 1 : 1 / _pos$2[3];
+			_pos$2[0] = _size$2[0] + Math.round(_size$2[0] * (_pos$2[0] * z));
+			_pos$2[1] = _size$2[1] - Math.round(_size$2[1] * (_pos$2[1] * z));
+			ui.style.top = (_pos$2[1] | 0) + "px";
+			ui.style.left = (_pos$2[0] - ui.clientWidth / 2 | 0) + "px";
 		}
 	};
 }));
@@ -434232,7 +434252,7 @@ function breakIce() {
 function breakIceIfFrozen() {
 	if (this._bodyState === StatusState_default.BodyState.FREEZE) breakIce.call(this);
 }
-function Init$1() {
+function Init$2() {
 	this._bodyStateColor = new Float32Array([
 		1,
 		1,
@@ -434367,7 +434387,7 @@ var init_EntityState = __esmMin((() => {
 /**
 * Export
 */
-function init$6() {
+function init$7() {
 	this.attachments = new AttachmentManager(this);
 }
 var _defaultFog, _effectColor, _position, AttachmentManager;
@@ -434619,7 +434639,7 @@ var init_EntityAttachments = __esmMin((() => {
 	};
 }));
 // src/Renderer/Entity/EntityAnimations.js
-function init$5() {
+function init$6() {
 	this.animations = new Animations(this);
 }
 var Animations;
@@ -434719,7 +434739,7 @@ function level99(job, s) {
 /**
 * Export
 */
-function init$4() {
+function init$5() {
 	this.aura = new Aura(this);
 }
 var DEFAULT_SETTINGS, JT, TREE_GROUP_TWO, EXPANDED, DORAM, BABY, isTreeGroupTwo$1, isTreeGroupThree, isSuperNovice2, isSuperNovice, isMercenary, isNewMercenary, isBaby, isMonsterClass, pick, Aura;
@@ -434969,7 +434989,7 @@ var init_EntityAura = __esmMin((() => {
 /**
 * Export
 */
-function init$3() {
+function init$4() {
 	this.dropEffect = new DropEffect(this);
 }
 var dropEffects, DropEffect;
@@ -435035,16 +435055,16 @@ var init_EntityDropEffect = __esmMin((() => {
 /**
 * Export
 */
-function Init() {
+function Init$1() {
 	this.emblem = new Emblem();
 	this.emblem.entity = this;
 }
-var vec4, _pos, _size$1, Emblem;
+var vec4$1, _pos$1, _size$1, Emblem;
 var init_EntityEmblem = __esmMin((() => {
 	init_gl_matrix();
 	init_EntityOverlay();
-	vec4 = gl_matrix_default.vec4;
-	_pos = /* @__PURE__ */ new Float32Array(4);
+	vec4$1 = gl_matrix_default.vec4;
+	_pos$1 = /* @__PURE__ */ new Float32Array(4);
 	_size$1 = /* @__PURE__ */ new Float32Array(2);
 	Emblem = class {
 		constructor() {
@@ -435087,19 +435107,126 @@ var init_EntityEmblem = __esmMin((() => {
 		*/
 		render(matrix) {
 			const canvas = this.canvas;
-			_pos[0] = 0;
-			_pos[1] = 4;
-			_pos[2] = 0;
-			_pos[3] = 1;
+			_pos$1[0] = 0;
+			_pos$1[1] = 4;
+			_pos$1[2] = 0;
+			_pos$1[3] = 1;
 			_size$1[0] = window.innerWidth / 2;
 			_size$1[1] = window.innerHeight / 2;
+			vec4$1.transformMat4(_pos$1, _pos$1, matrix);
+			const z = _pos$1[3] === 0 ? 1 : 1 / _pos$1[3];
+			_pos$1[0] = _size$1[0] + Math.round(_size$1[0] * (_pos$1[0] * z));
+			_pos$1[1] = _size$1[1] - Math.round(_size$1[1] * (_pos$1[1] * z));
+			canvas.style.top = (_pos$1[1] | 0) + "px";
+			canvas.style.left = (_pos$1[0] - canvas.width / 2 | 0) + "px";
+			EntityOverlay.append(canvas);
+		}
+	};
+}));
+// src/Renderer/Entity/EntityBattleMark.js
+/**
+* The image, loaded once for every mark
+*
+* @param {function} callback url
+*/
+function loadMark(callback) {
+	if (_url) {
+		callback(_url);
+		return;
+	}
+	_waiting.push(callback);
+	if (_waiting.length === 1) Client.loadFile(DB.INTERFACE_PATH + MARK, (url) => {
+		_url = url;
+		_waiting.splice(0).forEach((cb) => cb(url));
+	});
+}
+/**
+* Export
+*/
+function Init() {
+	this.battleMark = new BattleMark();
+	this.battleMark.entity = this;
+}
+var vec4, _pos, MARK, SIZE, _url, _waiting, BattleMark;
+var init_EntityBattleMark = __esmMin((() => {
+	init_gl_matrix();
+	init_DBManager();
+	init_Client();
+	init_EntityOverlay();
+	vec4 = gl_matrix_default.vec4;
+	_pos = /* @__PURE__ */ new Float32Array(4);
+	MARK = "ÀüÀåÀûÇ¥½Ã.bmp";
+	SIZE = 24;
+	_url = null;
+	_waiting = [];
+	BattleMark = class {
+		constructor() {
+			this.display = false;
+			this.canvas = document.createElement("img");
+			this.canvas.className = "entity-battlemark";
+			Object.assign(this.canvas.style, {
+				position: "absolute",
+				width: "24px",
+				height: "24px",
+				zIndex: 1
+			});
+			this.canvas.width = SIZE;
+			this.canvas.height = SIZE;
+			this.entity = null;
+		}
+		/**
+		* Show it (another team) or take it away (our team)
+		*
+		* @param {boolean} enemy
+		*/
+		setEnemy(enemy) {
+			if (!enemy) {
+				this.remove();
+				return;
+			}
+			if (this.display) return;
+			this.display = true;
+			loadMark((url) => {
+				this.canvas.src = url;
+			});
+		}
+		/**
+		* Remove the mark
+		*/
+		remove() {
+			this.display = false;
+			this.canvas.remove();
+		}
+		/**
+		* Clean up (the entity leaves)
+		*/
+		clean() {
+			this.remove();
+		}
+		/**
+		* Place it over the actor
+		*
+		* @param {mat4} matrix
+		*/
+		render(matrix) {
+			_pos[0] = 0;
+			_pos[1] = 0;
+			_pos[2] = 0;
+			_pos[3] = 1;
+			const halfWidth = window.innerWidth / 2;
+			const halfHeight = window.innerHeight / 2;
 			vec4.transformMat4(_pos, _pos, matrix);
 			const z = _pos[3] === 0 ? 1 : 1 / _pos[3];
-			_pos[0] = _size$1[0] + Math.round(_size$1[0] * (_pos[0] * z));
-			_pos[1] = _size$1[1] - Math.round(_size$1[1] * (_pos[1] * z));
-			canvas.style.top = (_pos[1] | 0) + "px";
-			canvas.style.left = (_pos[0] - canvas.width / 2 | 0) + "px";
-			EntityOverlay.append(canvas);
+			const screenX = Math.trunc(halfWidth + halfWidth * (_pos[0] * z));
+			const screenY = Math.trunc(halfHeight - halfHeight * (_pos[1] * z));
+			const rows = window.innerHeight;
+			const distanceScale = halfHeight / Math.tan(7.5 * Math.PI / 180) * (z / 5 / 7) / (rows * 1.34 / 768);
+			const x = screenX - SIZE / 2;
+			let y = Math.trunc(screenY - Math.trunc(rows * 100 / 480) * distanceScale);
+			if (window.VerticalFlip && window.VerticalFlip.isActive()) y = rows - y - SIZE;
+			this.canvas.style.left = x + "px";
+			this.canvas.style.top = y + "px";
+			EntityOverlay.append(this.canvas);
 		}
 	};
 }));
@@ -435128,6 +435255,7 @@ var init_Entity$1 = __esmMin((() => {
 	init_EntityAura();
 	init_EntityDropEffect();
 	init_EntityEmblem();
+	init_EntityBattleMark();
 	init_EntityManager();
 	vec3 = gl_matrix_default.vec3;
 	mat4$1 = gl_matrix_default.mat4;
@@ -435226,22 +435354,23 @@ var init_Entity$1 = __esmMin((() => {
 			this.gr2 = null;
 			this.gr2Model = null;
 			this.culled = false;
+			Init$10.call(this);
 			Init$9.call(this);
 			Init$8.call(this);
 			Init$7.call(this);
 			Init$6.call(this);
 			Init$5.call(this);
+			init$8.call(this);
 			Init$4.call(this);
-			init$7.call(this);
-			Init$3.call(this);
-			Init$10.call(this);
 			Init$11.call(this);
+			Init$12.call(this);
+			Init$3.call(this);
 			Init$2.call(this);
-			Init$1.call(this);
+			init$7.call(this);
 			init$6.call(this);
 			init$5.call(this);
 			init$4.call(this);
-			init$3.call(this);
+			Init$1.call(this);
 			Init.call(this);
 			if (data) {
 				this.clean();
@@ -435289,7 +435418,7 @@ var init_Entity$1 = __esmMin((() => {
 			for (i = 0; i < count; ++i) switch (keys[i]) {
 				case "objecttype":
 					this.objecttype = unit.job === 45 ? Entity.TYPE_WARP : unit.objecttype;
-					Init$8.call(this);
+					Init$9.call(this);
 					break;
 				case "sex":
 				case "job": break;
@@ -435405,6 +435534,8 @@ var init_Entity$1 = __esmMin((() => {
 		clean() {
 			this.life.clean();
 			this.emblem.clean();
+			this.battleMark.clean();
+			this.battleTeam = void 0;
 			this.display.clean();
 			this.dialog.clean();
 			this.cast.clean();
@@ -436044,6 +436175,7 @@ function setCulled(entity, culled) {
 	const display = culled ? "none" : "";
 	entity.life.canvas.style.display = display;
 	entity.emblem.canvas.style.display = display;
+	entity.battleMark.canvas.style.display = display;
 	entity.display.canvas.style.display = display;
 	entity.dialog.canvas.style.display = display;
 	entity.cast.canvas.style.display = display;
@@ -442747,7 +442879,7 @@ var init_VendingReport$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$7() {
+function _root$8() {
 	return VendingReport._shadow || VendingReport._host;
 }
 /**
@@ -442811,7 +442943,7 @@ function onItemOver$6() {
 	const idx = parseInt(this.getAttribute("data-id"), 10);
 	const item = VendingReport.getItemByIndex(idx);
 	if (!item) return;
-	const root = _root$7();
+	const root = _root$8();
 	const overlay = root.querySelector(".overlay");
 	const innerRoot = root.querySelector("#VendingReport");
 	if (!overlay || !innerRoot) return;
@@ -442827,7 +442959,7 @@ function onItemOver$6() {
 * Hide the item name
 */
 function onItemOut$7() {
-	const overlay = _root$7().querySelector(".overlay");
+	const overlay = _root$8().querySelector(".overlay");
 	if (overlay) overlay.style.display = "none";
 }
 /**
@@ -442897,7 +443029,7 @@ var init_VendingReport = __esmMin((() => {
 	* Initialize UI
 	*/
 	VendingReport.init = function Init() {
-		const root = _root$7();
+		const root = _root$8();
 		const closeBtn = root.querySelector(".btn.close");
 		if (closeBtn) closeBtn.addEventListener("click", () => {
 			VendingReport.onClose();
@@ -442953,7 +443085,7 @@ var init_VendingReport = __esmMin((() => {
 	VendingReport.reset = function reset() {
 		VendingReportTable.list.length = 0;
 		VendingReportTable._nextIndex = 0;
-		const content = _root$7().querySelector(".container .content");
+		const content = _root$8().querySelector(".container .content");
 		if (content) content.querySelectorAll(".item").forEach((el) => el.remove());
 	};
 	/**
@@ -442966,7 +443098,7 @@ var init_VendingReport = __esmMin((() => {
 		const deltaY = e.clientY - this._startY;
 		let newHeight = this._startHeight + deltaY;
 		newHeight = Math.min(Math.max(newHeight, MIN_HEIGHT), MAX_HEIGHT);
-		const content = _root$7().querySelector(".container .content");
+		const content = _root$8().querySelector(".container .content");
 		if (content) content.style.height = `${newHeight}px`;
 		this._host.style.height = `${newHeight + 31 + 19}px`;
 	};
@@ -443023,7 +443155,7 @@ var init_VendingReport = __esmMin((() => {
 	*/
 	VendingReport.addItemSub = function addItemSub(item) {
 		const it = DB.getItemInfo(item.ITID);
-		const content = _root$7().querySelector(".container .content");
+		const content = _root$8().querySelector(".container .content");
 		if (!content) return false;
 		content.insertAdjacentHTML("beforeend", `<div class="item" data-ITID="${item.ITID}" data-index="${item.shopindex}" data-id="${item.reportId}"><div class="icon"></div><div class="info"><div class="count">${item.count}</div><div class="buyer">${item.buyer}</div><div class="zeny">${prettyZeny$1(item.zeny, false)} Zeny</div><div class="date">${item.date}</div></div></div>`);
 		Client.loadFile(`${DB.INTERFACE_PATH}item/${item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName}.bmp`, (data) => {
@@ -443893,7 +444025,7 @@ var init_CashShop$2 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$6() {
+function _root$7() {
 	return CashShop._shadow || CashShop._host;
 }
 /**
@@ -443905,7 +444037,7 @@ function _processContent(container) {
 	container.querySelectorAll(selector).forEach((node) => GUIComponent.processDataAttrs(node));
 }
 function onClickPagination(target) {
-	const root = _root$6();
+	const root = _root$7();
 	const index = parseInt(target.dataset.index);
 	const items = CashShop.isSearch ? CashShop.csListItemSearchResult : CashShop.cashShopListItem[CashShop.activeCashMenu]?.items || [];
 	if (items.length === 0) return;
@@ -443960,7 +444092,7 @@ function onClickPagination(target) {
 	CashShop.renderCashShopItems(CashShop.paginate(items, CashShop.pageOffset, CashShop.pageEnd));
 }
 function onClickSearch() {
-	const root = _root$6();
+	const root = _root$7();
 	const searchInput = root.querySelector(".cashshop-search");
 	const val = searchInput ? searchInput.value.toLowerCase() : "";
 	const newList = [];
@@ -444018,14 +444150,14 @@ function onClickDeleteItemInCart(target) {
 	updateCartTotal();
 }
 function updateCartTotal() {
-	const root = _root$6();
+	const root = _root$7();
 	if (CashShop.cartItem.length === 0) CashShop.cartItemTotalPrice = 0;
 	else CashShop.cartItemTotalPrice = CashShop.cartItem.reduce((total, item) => total + item.price * item.amount, 0);
 	const totalPriceEl = root.querySelector(".cart-footer-action .total-price span");
 	if (totalPriceEl) totalPriceEl.textContent = CashShop.cartItemTotalPrice + " C";
 }
 function onResetCartListCashShop() {
-	const root = _root$6();
+	const root = _root$7();
 	CashShop.cartItem = [];
 	CashShop.cartItemTotalPrice = 0;
 	const totalPriceEl = root.querySelector(".cart-footer-action .total-price span");
@@ -444054,7 +444186,7 @@ function onDropToCart(event) {
 	return false;
 }
 function addItemToCart(itemId, amount = 1) {
-	const root = _root$6();
+	const root = _root$7();
 	const it = DB.getItemInfo(itemId);
 	const cartContainer = root.querySelector(".panel-cart");
 	const itemCart = CashShop.cartItem.find((i) => i.itemId === itemId);
@@ -444128,7 +444260,7 @@ function onClickActionAddCartItem(e) {
 * purchase item list in cart
 */
 function onClickActionBuyItem() {
-	const root = _root$6();
+	const root = _root$7();
 	const itemlist = CashShop.cartItem;
 	CashShop.cartItemLen = itemlist.length;
 	UIManager.showPromptBox("Are you sure you want to buy this items?", "ok", "cancel", () => {
@@ -444148,7 +444280,7 @@ function onClickActionBuyItem() {
 * Menu navigation
 */
 function onClickMenu(target) {
-	const root = _root$6();
+	const root = _root$7();
 	const selectedMenu = parseInt(target.dataset.index, 10);
 	const searchInput = root.querySelector("#cashshop-search");
 	if (searchInput) searchInput.value = "";
@@ -444168,11 +444300,11 @@ function onClickMenu(target) {
 * Hide the item name
 */
 function onItemOut$6() {
-	const overlay = _root$6().querySelector(".overlay");
+	const overlay = _root$7().querySelector(".overlay");
 	if (overlay) overlay.style.display = "none";
 }
 function onMouseMoveTab(event) {
-	const overlay = _root$6().querySelector(".overlay");
+	const overlay = _root$7().querySelector(".overlay");
 	if (!overlay) return;
 	const hostRect = CashShop._host.getBoundingClientRect();
 	const x = event.clientX - hostRect.left;
@@ -444184,14 +444316,14 @@ function onMouseMoveTab(event) {
 }
 function onMouseOverTab(target) {
 	const title = target.getAttribute("data-title");
-	const overlay = _root$6().querySelector(".overlay");
+	const overlay = _root$7().querySelector(".overlay");
 	if (overlay) {
 		overlay.textContent = title;
 		overlay.style.display = "block";
 	}
 }
 function onMouseOutTab() {
-	const overlay = _root$6().querySelector(".overlay");
+	const overlay = _root$7().querySelector(".overlay");
 	if (overlay) overlay.style.display = "none";
 }
 /**
@@ -444341,7 +444473,7 @@ var init_CashShop$1 = __esmMin((() => {
 	*/
 	CashShop.render = () => CashShop_default$2;
 	CashShop.init = function init() {
-		const root = _root$6();
+		const root = _root$7();
 		root.querySelectorAll(".titlebar .base").forEach((btn) => {
 			btn.addEventListener("mousedown", stopPropagation$6);
 		});
@@ -444471,17 +444603,17 @@ var init_CashShop$1 = __esmMin((() => {
 		CashShop.stopBannerRotation();
 		CashShop.csListItemSearchResult = [];
 		CashShop.cashShopBannerTable = [];
-		const panelItems = _root$6().querySelector(".panel-items");
+		const panelItems = _root$7().querySelector(".panel-items");
 		if (panelItems) panelItems.innerHTML = "";
 		CashShop.cartItem = [];
 		CashShop.cartItemTotalPrice = 0;
 		CashShop.cartItemLen = 0;
 		CashShop.checkCartItemLen = 0;
-		const cartListItems = _root$6().querySelector(".cart-list .items");
+		const cartListItems = _root$7().querySelector(".cart-list .items");
 		if (cartListItems) cartListItems.innerHTML = "";
-		const totalPrice = _root$6().querySelector(".cart-footer-action .total-price span");
+		const totalPrice = _root$7().querySelector(".cart-footer-action .total-price span");
 		if (totalPrice) totalPrice.textContent = "0 C";
-		const freePoints = _root$6().querySelector("#use-free-points");
+		const freePoints = _root$7().querySelector("#use-free-points");
 		if (freePoints) freePoints.value = "0";
 	};
 	CashShop.clean = function clean() {
@@ -444496,7 +444628,7 @@ var init_CashShop$1 = __esmMin((() => {
 	};
 	CashShop.loadCashShopBanner = function loadCashShopBanner() {
 		this.cashShopBannerTable = DB.getCashShopBannerTable();
-		const root = _root$6();
+		const root = _root$7();
 		if (CashShop.cashShopBannerTable?.length > 0) {
 			const banners = CashShop.cashShopBannerTable;
 			const slidesContainer = root.querySelector(".banner-slides");
@@ -444534,7 +444666,7 @@ var init_CashShop$1 = __esmMin((() => {
 		}
 	};
 	CashShop.readPoints = function readPoints(cashPoint, kafraPoints, tab) {
-		const root = _root$6();
+		const root = _root$7();
 		this.cashPoint = cashPoint;
 		this.kafraPoints = kafraPoints;
 		this.activeCashMenu = tab || 0;
@@ -444619,7 +444751,7 @@ var init_CashShop$1 = __esmMin((() => {
 	* Load Cash Shop Components
 	*/
 	CashShop.loadComponentCashShop = function loadComponentCashShop() {
-		const root = _root$6();
+		const root = _root$7();
 		if (CashShop.cashShopBannerTable?.length > 0) CashShop.startBannerRotation();
 		CashShop.isSearch = false;
 		root.querySelectorAll("#panel-menu .tab").forEach((el) => el.classList.remove("active"));
@@ -444648,7 +444780,7 @@ var init_CashShop$1 = __esmMin((() => {
 	};
 	CashShop.goToBanner = function(index) {
 		if (index === this.currentBannerIndex) return;
-		const root = _root$6();
+		const root = _root$7();
 		const slides = root.querySelectorAll(".banner-slide");
 		const dots = root.querySelectorAll(".banner-dot");
 		slides.forEach((s) => s.classList.remove("active"));
@@ -444659,7 +444791,7 @@ var init_CashShop$1 = __esmMin((() => {
 		this.startBannerRotation();
 	};
 	CashShop.renderCashShopItems = function renderCashShopItems(items) {
-		const content = _root$6().querySelector("#panel-items");
+		const content = _root$7().querySelector("#panel-items");
 		if (!content) return;
 		content.innerHTML = "";
 		for (let i = 0; i < items.length; i++) {
@@ -444685,7 +444817,7 @@ var init_CashShop$1 = __esmMin((() => {
 		_processContent(content);
 	};
 	CashShop.initPagination = function initPagination(items) {
-		const root = _root$6();
+		const root = _root$7();
 		CashShop.currentPage = 1;
 		CashShop.pageOffset = 0;
 		CashShop.pageEnd = CashShop.pageLimit;
@@ -444740,7 +444872,7 @@ var init_ItemReform$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$5() {
+function _root$6() {
 	return ItemReform._shadow || ItemReform._host;
 }
 function resetReformUIState() {
@@ -444777,7 +444909,7 @@ function onOpenReformUI(pkt) {
 			ReformInfo = DB.getAllReformInfos(reformids);
 			checkReformCriteria();
 			ItemReform.append();
-			const itemText = _root$5().querySelector(".item_text");
+			const itemText = _root$6().querySelector(".item_text");
 			if (itemText) itemText.textContent = DB.getItemName(item);
 		} else console.warn("Item with ID", pkt.itemId, "not found in Reform List.");
 	}
@@ -444786,7 +444918,7 @@ function onOpenReformUI(pkt) {
 * Checks inventory items against reform criteria.
 */
 function checkReformCriteria() {
-	const availableMatList = _root$5().querySelector(".available_material_list");
+	const availableMatList = _root$6().querySelector(".available_material_list");
 	if (!availableMatList) return;
 	availableMatList.innerHTML = "";
 	let availableMats = 0;
@@ -444807,7 +444939,7 @@ function checkReformCriteria() {
 * Handles the addition of an item in the UI from the available materials list.
 */
 function onAddMaterialItem$2(item) {
-	const availableMatList = _root$5().querySelector(".available_material_list");
+	const availableMatList = _root$6().querySelector(".available_material_list");
 	if (!availableMatList) return;
 	const it = DB.getItemInfo(item.ITID);
 	const newItem = document.createElement("div");
@@ -444838,7 +444970,7 @@ function onMaterialSelect(element) {
 	SelectedReformInfo = ReformInfo.find((info) => info.BaseItemId === item.ITID);
 	if (!SelectedReformInfo) return;
 	UpdatePossibleReformUI(item, SelectedReformInfo);
-	const availableMatList = _root$5().querySelector(".available_material_list");
+	const availableMatList = _root$6().querySelector(".available_material_list");
 	if (!availableMatList) return;
 	availableMatList.querySelectorAll(".item").forEach((el) => {
 		el.classList.remove("selected");
@@ -444864,7 +444996,7 @@ function onHoverContainer(element) {
 	const idx = parseInt(element.getAttribute("data-index"), 10);
 	const item = InventoryController.getItemByIndex(idx);
 	if (!item) return;
-	const availableMatList = _root$5().querySelector(".available_material_list");
+	const availableMatList = _root$6().querySelector(".available_material_list");
 	if (!availableMatList) return;
 	Client.loadFile(DB.INTERFACE_PATH + "itemreform/btn_reform_item_over.bmp", function(data) {
 		const target = availableMatList.querySelector(`.item[data-index="${item.index}"]`);
@@ -444879,7 +445011,7 @@ function onHoverOutContainer(element) {
 	const idx = parseInt(element.getAttribute("data-index"), 10);
 	const item = InventoryController.getItemByIndex(idx);
 	if (!item) return;
-	const availableMatList = _root$5().querySelector(".available_material_list");
+	const availableMatList = _root$6().querySelector(".available_material_list");
 	if (!availableMatList) return;
 	Client.loadFile(DB.INTERFACE_PATH + "itemreform/btn_reform_item.bmp", function(data) {
 		const target = availableMatList.querySelector(`.item[data-index="${item.index}"]`);
@@ -444893,7 +445025,7 @@ function onHoverOutContainer(element) {
 * @param {Object} info - The reform info object.
 */
 function UpdatePossibleReformUI(item, info) {
-	const root = _root$5();
+	const root = _root$6();
 	const details = root.querySelector(".information_details");
 	if (details) details.style.display = "";
 	const resultItem = { ...item };
@@ -445023,7 +445155,7 @@ function onRequestReformClose() {
 * Handles showing of message for notifications.
 */
 function showMessage$2(message) {
-	const root = _root$5();
+	const root = _root$6();
 	const infoMsg = root.querySelector(".info_msg");
 	const someNotifs = root.querySelector(".some_notifs");
 	if (infoMsg) infoMsg.textContent = message;
@@ -445050,7 +445182,7 @@ function onItemOver$5(event, element) {
 	};
 	else if (element.classList.contains("resultitem")) item = ReformUIState.resultItem;
 	else item = InventoryController.getItemByIndex(idx);
-	const overlay = _root$5().querySelector(".overlay");
+	const overlay = _root$6().querySelector(".overlay");
 	if (!overlay) return;
 	overlay.style.display = "block";
 	overlay.textContent = DB.getItemName(item, { showItemOptions: false });
@@ -445080,7 +445212,7 @@ function onItemOver$5(event, element) {
 * Hide the item name
 */
 function onItemOut$5() {
-	const overlay = _root$5().querySelector(".overlay");
+	const overlay = _root$6().querySelector(".overlay");
 	if (overlay) overlay.style.display = "none";
 }
 /**
@@ -445173,7 +445305,7 @@ var init_ItemReform = __esmMin((() => {
 	* Once append
 	*/
 	ItemReform.onAppend = function onAppend() {
-		const root = _root$5();
+		const root = _root$6();
 		const details = root.querySelector(".information_details");
 		const reformEnabled = root.querySelector(".reform_enabled");
 		const reformDisabled = root.querySelector(".reform_disabled");
@@ -445185,7 +445317,7 @@ var init_ItemReform = __esmMin((() => {
 	* Once removed from html
 	*/
 	ItemReform.onRemove = function onRemove() {
-		const root = _root$5();
+		const root = _root$6();
 		ReformInfo = {};
 		SelectedReformInfo = {};
 		const availableMatList = root.querySelector(".available_material_list");
@@ -445219,7 +445351,7 @@ var init_ItemReform = __esmMin((() => {
 	* Initialize UI
 	*/
 	ItemReform.init = function init() {
-		const root = _root$5();
+		const root = _root$6();
 		Object.assign(this._host.style, {
 			top: "200px",
 			left: "480px"
@@ -445294,7 +445426,7 @@ var init_LaphineSys$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$4() {
+function _root$5() {
 	return LaphineSys._shadow || LaphineSys._host;
 }
 /**
@@ -445323,7 +445455,7 @@ function onOpenLaphineUI(pkt) {
 function onUpdateLaphineUI() {
 	const item = InventoryController.getItemById(LaphineUIState.itemId);
 	if (!item) return false;
-	const root = _root$4();
+	const root = _root$5();
 	root.querySelector(".item_text").textContent = DB.getItemName(item);
 	root.querySelector(".mat_info_list").textContent = LaphineUIState.needSourceString;
 	root.querySelector(".mat_count_needed").textContent = LaphineUIState.needCount;
@@ -445344,7 +445476,7 @@ function GetInventoryItemsById$1(id) {
 * Populates the list of available materials.
 */
 function populateAvailableMatList() {
-	const availableMatList = _root$4().querySelector(".available_mat_list");
+	const availableMatList = _root$5().querySelector(".available_mat_list");
 	availableMatList.innerHTML = "";
 	LaphineUIState.sourceItems.forEach((sourceItem) => {
 		GetInventoryItemsById$1(sourceItem.id).forEach((inventoryItem) => {
@@ -445356,7 +445488,7 @@ function populateAvailableMatList() {
 * Handles the addition of an item in the UI from the available materials list.
 */
 function onAddMaterialItem$1(item, inventory_count, source_needcount, source_iconname) {
-	const availableMatList = _root$4().querySelector(".available_mat_list");
+	const availableMatList = _root$5().querySelector(".available_mat_list");
 	let isSelectable;
 	if (item.type === ItemType_default.WEAPON || item.type === ItemType_default.ARMOR) isSelectable = item.RefiningLevel >= LaphineUIState.needRefineMin && item.RefiningLevel <= LaphineUIState.needRefineMax;
 	else isSelectable = inventory_count >= source_needcount;
@@ -445406,7 +445538,7 @@ function onItemSelect$1(e) {
 		e.stopImmediatePropagation();
 		return;
 	}
-	const root = _root$4();
+	const root = _root$5();
 	root.querySelectorAll(".name").forEach((el) => el.classList.remove("selected"));
 	const nameEl = root.querySelector(`.item[data-index="${item.index}"] .name`);
 	if (nameEl) nameEl.classList.add("selected");
@@ -445415,7 +445547,7 @@ function onItemSelect$1(e) {
 * Submits a selected item and updates the UI accordingly.
 */
 function onSubmitItem$1() {
-	const root = _root$4();
+	const root = _root$5();
 	if (parseInt(root.querySelector(".mat_count_submitted").textContent, 10) >= parseInt(root.querySelector(".mat_count_needed").textContent, 10)) return;
 	const selectedItem = root.querySelector(".item .name.selected");
 	let idx;
@@ -445446,7 +445578,7 @@ function onSubmitItem$1() {
 }
 function onUpdateSubmitList$1(item) {
 	const it = DB.getItemInfo(item.ITID);
-	const root = _root$4();
+	const root = _root$5();
 	const submittedMatList = root.querySelector(".submitted_mat_list");
 	const sourceItem = LaphineUIState.sourceItems.find((si) => si.id === item.ITID);
 	const itemCount = item.type === ItemType_default.WEAPON || item.type === ItemType_default.ARMOR ? 1 : sourceItem.count;
@@ -445481,7 +445613,7 @@ function onUpdateSubmitList$1(item) {
 * Adjusts the layout of the submitted materials list.
 */
 function adjustSubmittedMatList() {
-	const submittedMatList = _root$4().querySelector(".submitted_mat_list");
+	const submittedMatList = _root$5().querySelector(".submitted_mat_list");
 	const numItems = submittedMatList.querySelectorAll(".item").length;
 	const numRows = Math.ceil(numItems / 5);
 	submittedMatList.style.top = `${145 - (numRows - 1) * 28}px`;
@@ -445495,7 +445627,7 @@ function onItemRemove$1() {
 	if (item) onRemoveItemSubmitList$1(item, this);
 }
 function onRemoveItemSubmitList$1(item, element = null) {
-	const root = _root$4();
+	const root = _root$5();
 	const itemIndex = LaphineSys.submittedItems.findIndex((submittedItem) => submittedItem.index === item.index);
 	if (itemIndex !== -1) {
 		LaphineSys.submittedItems.splice(itemIndex, 1);
@@ -445515,7 +445647,7 @@ function onRemoveItemSubmitList$1(item, element = null) {
 * Handles the changes in UI when submitting and removing item from submitted list.
 */
 function updateAvailableMatList$1(itemId, itemIndex, countChange, increase) {
-	const availableMatList = _root$4().querySelector(".available_mat_list");
+	const availableMatList = _root$5().querySelector(".available_mat_list");
 	let itemExists = false;
 	availableMatList.querySelectorAll(".item").forEach((el) => {
 		const idx = parseInt(el.getAttribute("data-index"), 10);
@@ -445555,7 +445687,7 @@ function updateAvailableMatList$1(itemId, itemIndex, countChange, increase) {
 * Handles showing of message for notifications.
 */
 function showMessage$1(message) {
-	const root = _root$4();
+	const root = _root$5();
 	const infoMsg = root.querySelector(".info_msg");
 	if (infoMsg) {
 		infoMsg.textContent = "";
@@ -445591,7 +445723,7 @@ function onItemOver$4() {
 	const idx = parseInt(this.getAttribute("data-index"), 10);
 	const item = InventoryController.getItemByIndex(idx);
 	if (!item) return;
-	const root = _root$4();
+	const root = _root$5();
 	const overlay = root.querySelector(".overlay");
 	const parentContainer = this.closest(".available_mat_list") || this.closest(".submitted_mat_list");
 	if (!parentContainer) return;
@@ -445612,7 +445744,7 @@ function onItemOver$4() {
 * Hide the item name
 */
 function onItemOut$4() {
-	const root = _root$4();
+	const root = _root$5();
 	root.querySelector(".overlay").style.display = "none";
 }
 /**
@@ -445665,7 +445797,7 @@ function onSubmitItemDrop$1(event) {
 		return;
 	}
 	if (data.type !== "item") return;
-	const root = _root$4();
+	const root = _root$5();
 	if (parseInt(root.querySelector(".mat_count_submitted").textContent, 10) >= parseInt(root.querySelector(".mat_count_needed").textContent, 10)) return;
 	if (LaphineSys.submittedItems.some((submittedItem) => submittedItem.index === item.index)) return;
 	if (!LaphineUIState.sourceItems.find((si) => si.id === item.ITID)) return;
@@ -445686,7 +445818,7 @@ function onRemoveSubmitDrop$1(event) {
 	}
 	if (data.type !== "item") return;
 	if (!item) return;
-	const element = _root$4().querySelector(`.submitted_mat_list .item[data-index="${item.index}"]`);
+	const element = _root$5().querySelector(`.submitted_mat_list .item[data-index="${item.index}"]`);
 	onRemoveItemSubmitList$1(item, element);
 }
 /**
@@ -445757,7 +445889,7 @@ var init_LaphineSys = __esmMin((() => {
 	* Once append
 	*/
 	LaphineSys.onAppend = function onAppend() {
-		const root = _root$4();
+		const root = _root$5();
 		root.querySelector(".some_notifs").style.display = "none";
 		root.querySelector(".make_enabled").style.display = "none";
 		root.querySelector(".make_disabled").style.display = "block";
@@ -445766,7 +445898,7 @@ var init_LaphineSys = __esmMin((() => {
 	* Once removed from html
 	*/
 	LaphineSys.onRemove = function onRemove() {
-		const root = _root$4();
+		const root = _root$5();
 		LaphineSys.submittedItems.length = 0;
 		root.querySelector(".submit_button_enabled").style.display = "block";
 		root.querySelector(".submit_button_disabled").style.display = "none";
@@ -445778,7 +445910,7 @@ var init_LaphineSys = __esmMin((() => {
 	* Initialize UI
 	*/
 	LaphineSys.init = function init() {
-		const root = _root$4();
+		const root = _root$5();
 		root.querySelector(".mat_count_submitted").textContent = "0";
 		root.querySelector(".submit_button_disabled").style.display = "none";
 		root.querySelector(".some_notifs").style.display = "none";
@@ -445890,7 +446022,7 @@ var init_LaphineUpg$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$3() {
+function _root$4() {
 	return LaphineUpg._shadow || LaphineUpg._host;
 }
 /**
@@ -445930,7 +446062,7 @@ function onOpenLaphineUpgUI(pkt) {
 function onUpdateLaphineUpgUI() {
 	const item = InventoryController.getItemById(LaphineUpgUIState.itemId);
 	if (!item) return false;
-	const root = _root$3();
+	const root = _root$4();
 	root.querySelector(".item_text").textContent = DB.getItemName(item);
 	root.querySelector(".mat_info_list").textContent = LaphineUpgUIState.needSourceString;
 }
@@ -445950,7 +446082,7 @@ function GetInventoryItemsById(id) {
 * Populates the list of available materials.
 */
 function populateAvailableUpgMatList() {
-	const availableMatList = _root$3().querySelector(".available_mat_list");
+	const availableMatList = _root$4().querySelector(".available_mat_list");
 	availableMatList.innerHTML = "";
 	LaphineUpgUIState.targetItems.forEach((targetItem) => {
 		GetInventoryItemsById(targetItem.id).forEach((inventoryItem) => {
@@ -445975,7 +446107,7 @@ function populateAvailableUpgMatList() {
 * Handles the addition of an item in the UI from the available materials list.
 */
 function onAddMaterialItem(item, target_iconname) {
-	const availableMatList = _root$3().querySelector(".available_mat_list");
+	const availableMatList = _root$4().querySelector(".available_mat_list");
 	const newItemHTML = `<div class="item" data-index="${item.index}" draggable="true"><div class="icon"></div><div class="name">${DB.getItemName(item, {
 		showItemGrade: false,
 		showItemSlots: false
@@ -446019,7 +446151,7 @@ function onItemSelect(e) {
 		e.stopImmediatePropagation();
 		return;
 	}
-	const root = _root$3();
+	const root = _root$4();
 	root.querySelectorAll(".name").forEach((el) => el.classList.remove("selected"));
 	const nameEl = root.querySelector(`.item[data-index="${item.index}"] .name`);
 	if (nameEl) nameEl.classList.add("selected");
@@ -446028,7 +446160,7 @@ function onItemSelect(e) {
 * Submits a selected item and updates the UI accordingly.
 */
 function onSubmitItem() {
-	const root = _root$3();
+	const root = _root$4();
 	const selectedItem = root.querySelector(".item .name.selected");
 	let idx;
 	if (selectedItem) idx = parseInt(selectedItem.closest(".item").getAttribute("data-index"), 10);
@@ -446045,7 +446177,7 @@ function onSubmitItem() {
 */
 function onUpdateSubmitList(item) {
 	const it = DB.getItemInfo(item.ITID);
-	const root = _root$3();
+	const root = _root$4();
 	const submittedMatList = root.querySelector(".submitted_mat_list");
 	const newItemHTML = `<div class="item" data-index="${item.index}" draggable="true"><div class="icon"></div></div>`;
 	submittedMatList.insertAdjacentHTML("beforeend", newItemHTML);
@@ -446083,7 +446215,7 @@ function onItemRemove() {
 * Removes an item from the submitted items list and updates the UI accordingly.
 */
 function onRemoveItemSubmitList(item, element = null) {
-	const root = _root$3();
+	const root = _root$4();
 	if (LaphineUpg.submittedIndex !== -1) {
 		LaphineUpg.submittedIndex = 0;
 		if (!element) element = root.querySelector(`.submitted_mat_list .item[data-index="${item.index}"]`);
@@ -446099,7 +446231,7 @@ function onRemoveItemSubmitList(item, element = null) {
 * Handles the changes in UI when submitting and removing item from submitted list.
 */
 function updateAvailableMatList(itemId, itemIndex, remove) {
-	const availableMatList = _root$3().querySelector(".available_mat_list");
+	const availableMatList = _root$4().querySelector(".available_mat_list");
 	let itemExists = false;
 	availableMatList.querySelectorAll(".item").forEach((el) => {
 		const idx = parseInt(el.getAttribute("data-index"), 10);
@@ -446124,7 +446256,7 @@ function updateAvailableMatList(itemId, itemIndex, remove) {
 * Handles showing of message for notifications.
 */
 function showMessage(message) {
-	const root = _root$3();
+	const root = _root$4();
 	const infoMsg = root.querySelector(".info_msg");
 	if (infoMsg) {
 		infoMsg.textContent = "";
@@ -446142,7 +446274,7 @@ function onRequestLaphineUpg() {
 	pkt.itemId = LaphineUpgUIState.itemId;
 	pkt.item_index = LaphineUpg.submittedIndex;
 	Network.sendPacket(pkt);
-	const root = _root$3();
+	const root = _root$4();
 	root.querySelector(".make_enabled").style.display = "none";
 	root.querySelector(".make_disabled").style.display = "block";
 }
@@ -446153,7 +446285,7 @@ function onItemOver$3() {
 	const idx = parseInt(this.getAttribute("data-index"), 10);
 	const item = InventoryController.getItemByIndex(idx);
 	if (!item) return;
-	const root = _root$3();
+	const root = _root$4();
 	const overlay = root.querySelector(".overlay");
 	const parentContainer = this.closest(".available_mat_list") || this.closest(".submitted_mat_list");
 	if (!parentContainer) return;
@@ -446177,7 +446309,7 @@ function onItemOver$3() {
 * Hide the item name
 */
 function onItemOut$3() {
-	const root = _root$3();
+	const root = _root$4();
 	root.querySelector(".overlay").style.display = "none";
 }
 /**
@@ -446231,7 +446363,7 @@ function onSubmitItemDrop(event) {
 	}
 	if (data.type !== "item") return;
 	if (!item) return;
-	const root = _root$3();
+	const root = _root$4();
 	if (LaphineUpg.submittedIndex !== 0) return;
 	if (root.querySelector(".submitted_mat_list .item")) return;
 	if (!LaphineUpgUIState.targetItems.find((si) => si.id === item.ITID)) return;
@@ -446252,7 +446384,7 @@ function onRemoveSubmitDrop(event) {
 	}
 	if (data.type !== "item") return;
 	if (!item) return;
-	const element = _root$3().querySelector(`.submitted_mat_list .item[data-index="${item.index}"]`);
+	const element = _root$4().querySelector(`.submitted_mat_list .item[data-index="${item.index}"]`);
 	onRemoveItemSubmitList(item, element);
 }
 /**
@@ -446324,7 +446456,7 @@ var init_LaphineUpg = __esmMin((() => {
 	* Once append
 	*/
 	LaphineUpg.onAppend = function onAppend() {
-		const root = _root$3();
+		const root = _root$4();
 		root.querySelector(".some_notifs").style.display = "none";
 		root.querySelector(".make_enabled").style.display = "none";
 		root.querySelector(".make_disabled").style.display = "block";
@@ -446333,7 +446465,7 @@ var init_LaphineUpg = __esmMin((() => {
 	* Once removed from html
 	*/
 	LaphineUpg.onRemove = function onRemove() {
-		const root = _root$3();
+		const root = _root$4();
 		LaphineUpg.submittedIndex = 0;
 		root.querySelector(".submit_button_enabled").style.display = "block";
 		root.querySelector(".submit_button_disabled").style.display = "none";
@@ -446345,7 +446477,7 @@ var init_LaphineUpg = __esmMin((() => {
 	* Initialize UI
 	*/
 	LaphineUpg.init = function init() {
-		const root = _root$3();
+		const root = _root$4();
 		root.querySelector(".submit_button_disabled").style.display = "none";
 		root.querySelector(".some_notifs").style.display = "none";
 		this._host.style.top = "200px";
@@ -446860,7 +446992,7 @@ var init_RodexIcon$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$2() {
+function _root$3() {
 	return RodexIcon._shadow || RodexIcon._host;
 }
 function onClickRodexIcon() {
@@ -446885,7 +447017,7 @@ var init_RodexIcon = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	RodexIcon.onAppend = function OnAppend() {
-		_root$2().querySelector(".rodex-icon").addEventListener("click", onClickRodexIcon);
+		_root$3().querySelector(".rodex-icon").addEventListener("click", onClickRodexIcon);
 	};
 	RodexIcon.toggle = function toggle() {
 		if (this._host.style.display === "none") {
@@ -462033,11 +462165,11 @@ var init_ReadMail$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$1() {
+function _root$2() {
 	return ReadMail._shadow || ReadMail._host;
 }
 function addItemSub(itemMail) {
-	const root = _root$1();
+	const root = _root$2();
 	removeValueItemZeny();
 	const zenyItemContainer = root.querySelector(".zeny_item_container");
 	if (itemMail.ITID != 0 && itemMail.count > 0) {
@@ -462104,7 +462236,7 @@ function addItemSub(itemMail) {
 * Hide the item name
 */
 function onItemOut(event) {
-	const root = _root$1();
+	const root = _root$2();
 	event.stopImmediatePropagation();
 	const overlay = root.querySelector(".container_item .overlay");
 	if (overlay) overlay.style.display = "none";
@@ -462113,7 +462245,7 @@ function onItemOut(event) {
 * Show item name when mouse is over
 */
 function onItemOver(event) {
-	const root = _root$1();
+	const root = _root$2();
 	event.stopImmediatePropagation();
 	const item = _preferences$3.item_add_email;
 	if (!item) return;
@@ -462141,14 +462273,14 @@ function onItemInfo$1(event) {
 	ItemInfo_default.setItem(item);
 }
 function replyMail(event) {
-	const root = _root$1();
+	const root = _root$2();
 	event.stopImmediatePropagation();
 	const senderEl = root.querySelector(".text_sender");
 	const textSender = senderEl ? senderEl.textContent : "";
 	Mail_default.replyNewMail(textSender);
 }
 function deleteMail(event) {
-	const root = _root$1();
+	const root = _root$2();
 	event.stopImmediatePropagation();
 	if (validItemMoneyExists()) {
 		const btnContainer = root.querySelector(".btn_return_reply_remove");
@@ -462164,7 +462296,7 @@ function validItemMoneyExists() {
 	return validItem && validMoney;
 }
 function returnMail(event) {
-	const root = _root$1();
+	const root = _root$2();
 	event.stopImmediatePropagation();
 	const btnContainer = root.querySelector(".btn_return_reply_remove");
 	const mailID = btnContainer ? btnContainer.dataset.mailID : null;
@@ -462188,7 +462320,7 @@ function prettifyZeny$1(value) {
 	return out;
 }
 function removeValueItemZeny() {
-	const root = _root$1();
+	const root = _root$2();
 	const item = root.querySelector(".item");
 	if (item) item.remove();
 	const zenyInput = root.querySelector(".input_zeny_amt");
@@ -462235,7 +462367,7 @@ var init_ReadMail = __esmMin((() => {
 	* Initialize Component
 	*/
 	ReadMail.onAppend = function onAppend() {
-		const root = _root$1();
+		const root = _root$2();
 		const closeBtn = root.querySelector(".close");
 		if (closeBtn) closeBtn.addEventListener("click", (event) => {
 			event.stopImmediatePropagation();
@@ -462274,7 +462406,7 @@ var init_ReadMail = __esmMin((() => {
 	ReadMail.openEmail = function openEmail(inforMail) {
 		ReadMail.remove();
 		ReadMail.append();
-		const freshRoot = _root$1();
+		const freshRoot = _root$2();
 		const textSender = inforMail.FromName;
 		const textTitle = inforMail.Header;
 		const textMessage = inforMail.msg === "(no message)" ? "" : inforMail.msg;
@@ -462290,7 +462422,7 @@ var init_ReadMail = __esmMin((() => {
 		else this.resetItemZeny();
 	};
 	ReadMail.resetItemZeny = function resetItemZeny() {
-		const root = _root$1();
+		const root = _root$2();
 		_preferences$3.item_add_email = {};
 		_preferences$3.save();
 		removeValueItemZeny();
@@ -467443,7 +467575,7 @@ function close() {
 /**
 * Initialize
 */
-function init$2() {
+function init$3() {
 	SearchStoreInfo_default.onTargetChange = onTargetChange;
 	Network.hookPacket(PACKET.ZC.OPEN_SEARCH_STORE_INFO, onOpen);
 	Network.hookPacket(PACKET.ZC.SEARCH_STORE_INFO_ACK, onResults);
@@ -467460,7 +467592,7 @@ var init_SearchStore = __esmMin((() => {
 	init_MiniMap();
 	init_SearchStoreInfo();
 	SearchStore_default = {
-		init: init$2,
+		init: init$3,
 		close
 	};
 }));
@@ -469575,7 +469707,7 @@ var init_ReadRodex$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root() {
+function _root$1() {
 	return ReadRodex._shadow || ReadRodex._host;
 }
 function onClickClose(e) {
@@ -469644,7 +469776,7 @@ var init_ReadRodex = __esmMin((() => {
 	* Initialize Component
 	*/
 	ReadRodex.onAppend = function onAppend() {
-		const root = _root();
+		const root = _root$1();
 		root.querySelector(".right .close").addEventListener("click", onClickClose);
 		const rodexTop = Rodex_default._host ? parseInt(Rodex_default._host.style.top, 10) || 0 : 0;
 		const rodexLeft = Rodex_default._host ? parseInt(Rodex_default._host.style.left, 10) || 0 : 0;
@@ -469660,7 +469792,7 @@ var init_ReadRodex = __esmMin((() => {
 		_preferences$1.save();
 	};
 	ReadRodex.initData = function initData(data, mail) {
-		const root = _root();
+		const root = _root$1();
 		ReadRodex.MailID = mail.MailID;
 		ReadRodex.openType = mail.openType;
 		ReadRodex.SenderName = mail.SenderName;
@@ -469697,11 +469829,11 @@ var init_ReadRodex = __esmMin((() => {
 		this.focus();
 	};
 	ReadRodex.clearItemList = function clearItemList() {
-		const itemList = _root().querySelector(".item-list");
+		const itemList = _root$1().querySelector(".item-list");
 		if (itemList) itemList.innerHTML = "";
 	};
 	ReadRodex.clearZeny = function clearZeny() {
-		const valueEl = _root().querySelector(".value");
+		const valueEl = _root$1().querySelector(".value");
 		if (valueEl) valueEl.textContent = "";
 	};
 	ReadRodex.close = function close() {
@@ -470464,6 +470596,296 @@ var init_Captcha = __esmMin((() => {
 		timeout: 0
 	};
 }));
+// src/UI/Components/BattleFieldScore/BattleFieldScore.js
+/**
+* CActRes::ReCalcClipXY: a layer at (0, 0) puts the image's top left at minus half its size, rounded up
+*
+* @param {number} extent
+* @return {number}
+*/
+function half(extent) {
+	return Math.trunc(extent / 2) + extent % 2;
+}
+/**
+* Digits as canvases, from RankFont's actions 0-9 (one layer each)
+*
+* @param {ArrayBuffer} sprData
+* @param {ArrayBuffer} actData
+*/
+function buildDigits(sprData, actData) {
+	const spr = new SPR(sprData);
+	const act = new ACT(actData);
+	const out = [];
+	for (let i = 0; i < 10; ++i) {
+		const layer = act.actions[i]?.animations[0]?.layers[0];
+		const canvas = spr.getCanvasFromFrame(layer ? layer.index : i);
+		out.push({
+			canvas,
+			width: canvas.width,
+			height: canvas.height
+		});
+	}
+	return out;
+}
+/**
+* Create the elements and load the images, once
+*/
+function create() {
+	if (_root) return;
+	_root = document.createElement("div");
+	_root.className = "battlefield-score";
+	Object.assign(_root.style, {
+		position: "absolute",
+		top: "0px",
+		right: "0px",
+		pointerEvents: "none"
+	});
+	[LION, EAGLE].forEach((path, team) => {
+		const img = document.createElement("img");
+		img.className = "icon";
+		Object.assign(img.style, {
+			position: "absolute",
+			top: ICON_TOP[team] + "px",
+			right: "232px",
+			width: "48px",
+			height: "48px",
+			opacity: String(205 / 255),
+			imageRendering: "pixelated"
+		});
+		Client.loadFile(path, (url) => {
+			img.src = url;
+		});
+		_root.appendChild(img);
+	});
+	Client.getFiles([RANK_FONT + ".spr", RANK_FONT + ".act"], (spr, act) => {
+		try {
+			_digits = buildDigits(spr, act);
+		} catch (e) {
+			console.error("BattleFieldScore: " + e.message);
+			return;
+		}
+		draw();
+	});
+}
+/**
+* Lay the digits out for the current scores
+*/
+function draw() {
+	if (!_root) return;
+	_root.querySelectorAll("canvas").forEach((canvas) => canvas.remove());
+	if (!_scores || !_digits) return;
+	const wide = _scores[0] > 9 || _scores[1] > 9;
+	_scores.forEach((value, team) => {
+		let score = Math.max(0, value);
+		const count = score > 9 ? 2 : 1;
+		for (let i = 0; i < count; ++i) {
+			const digit = _digits[score % 10];
+			score = Math.trunc(score / 10);
+			const fromRight = wide ? ONES_FROM_RIGHT + i * DIGIT_STEP : SINGLE_FROM_RIGHT;
+			const canvas = document.createElement("canvas");
+			canvas.width = digit.width;
+			canvas.height = digit.height;
+			canvas.getContext("2d").drawImage(digit.canvas, 0, 0);
+			Object.assign(canvas.style, {
+				position: "absolute",
+				top: DIGIT_Y[team] - half(digit.height) + "px",
+				right: fromRight + half(digit.width) - digit.width + "px"
+			});
+			_root.appendChild(canvas);
+		}
+	});
+}
+/**
+* ZC_BATTLEFIELD_NOTIFY_POINT
+*
+* @param {number} scoreA
+* @param {number} scoreB
+* @param {boolean} battleField the map is a battlefield
+*/
+function set(scoreA, scoreB, battleField) {
+	_scores = scoreA < 0 || scoreB < 0 ? null : [scoreA, scoreB];
+	if (!battleField || !_scores) {
+		if (_root) _root.remove();
+		return;
+	}
+	create();
+	EntityOverlay.append(_root);
+	draw();
+}
+/**
+* Forget the score (new map, logout)
+*/
+function clear() {
+	_scores = null;
+	if (_root) {
+		_root.remove();
+		draw();
+	}
+}
+var LION, EAGLE, RANK_FONT, ICON_TOP, DIGIT_Y, ONES_FROM_RIGHT, DIGIT_STEP, SINGLE_FROM_RIGHT, _root, _digits, _scores, BattleFieldScore_default;
+var init_BattleFieldScore = __esmMin((() => {
+	init_Client();
+	init_Sprite();
+	init_Action();
+	init_EntityOverlay();
+	LION = "data/texture/effect/»çÀÚ(a).bmp";
+	EAGLE = "data/texture/effect/µ¶¼ö¸®(b).bmp";
+	RANK_FONT = "data/sprite/ÀÌÆÑÆ®/rankfont";
+	ICON_TOP = [26, 84];
+	DIGIT_Y = [50, 108];
+	ONES_FROM_RIGHT = 175;
+	DIGIT_STEP = 32;
+	SINGLE_FROM_RIGHT = 207;
+	_root = null;
+	_digits = null;
+	_scores = null;
+	BattleFieldScore_default = {
+		set,
+		clear,
+		/** For tests */
+		_half: half
+	};
+}));
+// src/Engine/MapEngine/Battleground.js
+/**
+* CSession::GetBattleFieldMode: CWorld::isBattleFieldMode, set by the battlefield map flag
+* (ZC_NOTIFY_MAPPROPERTY2) or the battlefield map type
+*
+* @return {boolean}
+*/
+function isBattleFieldMode() {
+	return !!(SessionStorage_default.mapState && (SessionStorage_default.mapState.showBFCounter || SessionStorage_default.mapState.isBattleField));
+}
+/**
+* Show or hide an actor's enemy mark (OpenWordDisplay / UIWordDisplayWnd)
+*
+* @param {Entity} entity
+*/
+function updateMark(entity) {
+	if (!entity || entity === SessionStorage_default.Entity || entity.battleTeam === void 0) return;
+	entity.battleMark.setEnemy(entity.battleTeam !== SessionStorage_default.battleTeam);
+}
+/**
+* ZC_BATTLEFIELD_NOTIFY_CAMPINFO: a player's team. Our own sets Session.battleTeam; any other player on
+* another team gets the enemy mark, and a teammate loses it.
+*
+* @param {object} pkt
+*/
+function onCampInfo(pkt) {
+	if (pkt.accountID === SessionStorage_default.AID) {
+		SessionStorage_default.battleTeam = pkt.camp;
+		EntityManager.forEach(updateMark);
+		return;
+	}
+	const entity = EntityManager.get(pkt.accountID);
+	if (entity) {
+		entity.battleTeam = pkt.camp;
+		updateMark(entity);
+	}
+}
+/**
+* ZC_BATTLEFIELD_NOTIFY_POINT: the two teams' scores (CSession::m_score1 / m_score2)
+*
+* @param {object} pkt
+*/
+function onScore(pkt) {
+	BattleFieldScore_default.set(pkt.pointCampA, pkt.pointCampB, isBattleFieldMode());
+}
+/**
+* ZC_BATTLEFIELD_NOTIFY_POSITION: a teammate on the minimap (MM_ADDPARTYPOS); the server sends -1, -1
+* when one leaves
+*
+* @param {object} pkt
+*/
+function onPosition(pkt) {
+	if (pkt.accountID === SessionStorage_default.AID) return;
+	if (pkt.x < 0 || pkt.y < 0) Controller$5.removePartyMemberMark(pkt.accountID);
+	else Controller$5.addPartyMemberMark(pkt.accountID, pkt.x, pkt.y);
+}
+/**
+* ZC_BATTLEFIELD_NOTIFY_HP / HP2: a teammate's HP bar (AM_UPDATEGAGE)
+*
+* @param {object} pkt
+*/
+function onLife(pkt) {
+	EntityManager.storeLife(pkt.accountID, {
+		hp: pkt.hp,
+		hp_max: pkt.maxHp
+	});
+	const entity = EntityManager.get(pkt.accountID);
+	if (entity) {
+		entity.life.hp = pkt.hp;
+		entity.life.hp_max = pkt.maxHp;
+		entity.life.update();
+		entity.life.display = true;
+	}
+}
+/**
+* ZC_BATTLEFIELD_CHAT (CGameMode::ReceiveActorBroadcastText): "name : message" in the chat, and over the
+* speaker's head
+*
+* @param {object} pkt
+*/
+function onChat(pkt) {
+	const text = pkt.msg.replace(/\0+$/, "");
+	if (!text.length) return;
+	ChatBox_default.addText(text, ChatBox_default.TYPE.PUBLIC, ChatBox_default.FILTER.BATTLEFIELD, CHAT_COLOR);
+	const entity = EntityManager.get(pkt.accountID);
+	if (entity) entity.dialog.set(text);
+}
+/**
+* Send what was typed to the team (MM_CHAT_BATTLEFIELD)
+*
+* @param {string} text
+*/
+function sendChat(text) {
+	const pkt = new PACKET.CZ.BATTLEFIELD_CHAT();
+	pkt.msg = SessionStorage_default.Entity.display.name + " : " + text;
+	Network.sendPacket(pkt);
+}
+/**
+* A new map: no score until the server sends one (CWorld's constructor sets m_score1/2 to -1)
+*/
+function onMapChange$1() {
+	BattleFieldScore_default.clear();
+}
+/**
+* Logout / character change
+*/
+function clean() {
+	BattleFieldScore_default.clear();
+	SessionStorage_default.battleTeam = 0;
+	SessionStorage_default.battleChat = false;
+}
+/**
+* Hook the packets
+*/
+function init$2() {
+	Network.hookPacket(PACKET.ZC.BATTLEFIELD_NOTIFY_CAMPINFO, onCampInfo);
+	Network.hookPacket(PACKET.ZC.BATTLEFIELD_NOTIFY_POINT, onScore);
+	Network.hookPacket(PACKET.ZC.BATTLEFIELD_NOTIFY_POSITION, onPosition);
+	Network.hookPacket(PACKET.ZC.BATTLEFIELD_NOTIFY_HP, onLife);
+	Network.hookPacket(PACKET.ZC.BATTLEFIELD_NOTIFY_HP2, onLife);
+	Network.hookPacket(PACKET.ZC.BATTLEFIELD_CHAT, onChat);
+}
+var CHAT_COLOR, Battleground_default;
+var init_Battleground = __esmMin((() => {
+	init_SessionStorage();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_EntityManager();
+	init_ChatBox();
+	init_MiniMap();
+	init_BattleFieldScore();
+	CHAT_COLOR = "#FF009B";
+	Battleground_default = {
+		init: init$2,
+		clean,
+		onMapChange: onMapChange$1,
+		sendChat,
+		isBattleFieldMode
+	};
+}));
 // src/Engine/MapEngine/Clan.js
 /**
 * Reset clan data
@@ -470883,6 +471305,7 @@ function onConnectionRefused$2(pkt) {
 */
 function onMapChange(pkt) {
 	SearchStore_default.close();
+	Battleground_default.onMapChange();
 	SessionStorage_default.mapState.partyRestricted = false;
 	MapRenderer.onLoad = () => {
 		SessionStorage_default.Entity.set({
@@ -471057,6 +471480,7 @@ function cleanGameUI() {
 		[CashShop_default, "clean"]
 	];
 	for (const [target, method] of tasks) if (target && target.__loaded && typeof target[method] === "function") target[method]();
+	Battleground_default.clean();
 }
 /**
 * Ask the server to disconnect
@@ -471171,6 +471595,10 @@ function onRequestTalk(user, text, target) {
 		Network.sendPacket(pkt);
 		ChatBox_default.PrivateMessageStorage.nick = user;
 		ChatBox_default.PrivateMessageStorage.msg = text;
+		return;
+	}
+	if (SessionStorage_default.battleChat && target !== void 0) {
+		Battleground_default.sendChat(text);
 		return;
 	}
 	if (flag_party) target = target & ~ChatBox_default.TYPE.PARTY | ~target & ChatBox_default.TYPE.PARTY;
@@ -471502,6 +471930,7 @@ var init_MapEngine = __esmMin((() => {
 	init_Roulette();
 	init_PCGoldTimer();
 	init_Captcha();
+	init_Battleground();
 	init_Clan();
 	init_CashShop();
 	init_Bank();
@@ -471642,6 +472071,7 @@ var init_MapEngine = __esmMin((() => {
 				RouletteEngine();
 				MainEngine$4();
 				MainEngine$3();
+				Battleground_default.init();
 				MainEngine$2();
 				if (Configs.get("enableCashShop")) MainEngine$1();
 				if (Configs.get("enableAchievements") && PacketVerManager_default.value >= 20150513) MainEngine();
