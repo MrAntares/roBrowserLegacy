@@ -1,0 +1,276 @@
+/*
+ * CUISelectPackageItemBox: a 387x283 frame, its lists and buttons placed by
+ * OnCreate.
+ */
+:host {
+	top: 0;
+	left: 0;
+}
+
+#SelectPackageItemBox {
+	position: relative;
+	width: 387px;
+	height: 283px;
+	/* "Gulim" text, which an English client draws in Arial */
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	color: black;
+	user-select: none;
+}
+
+#SelectPackageItemBox .body {
+	position: absolute;
+	left: 0;
+	top: 17px;
+	right: 0;
+	bottom: 0;
+	background: white;
+}
+
+/* Title bar: titlebar_left, titlebar_mid tiled, titlebar_right; the system
+   button at (3, 3), the box's name at (18, 0), close at (373, 3) */
+#SelectPackageItemBox .titlebar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	height: 17px;
+}
+#SelectPackageItemBox .piece {
+	position: absolute;
+	top: 0;
+	background-repeat: repeat-x;
+}
+#SelectPackageItemBox .titlebar .piece {
+	width: 12px;
+	height: 17px;
+}
+#SelectPackageItemBox .titlebar .left {
+	left: 0;
+}
+#SelectPackageItemBox .titlebar .mid {
+	left: 12px;
+	right: 12px;
+	width: auto;
+}
+#SelectPackageItemBox .titlebar .right {
+	right: 0;
+}
+#SelectPackageItemBox .titlebar .base {
+	position: absolute;
+	left: 3px;
+	top: 3px;
+	width: 11px;
+	height: 11px;
+}
+#SelectPackageItemBox .titlebar .title {
+	position: absolute;
+	left: 18px;
+	top: 0;
+	width: 250px;
+	height: 17px;
+	line-height: 19px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-shadow: 1px 1px white;
+	pointer-events: none;
+}
+#SelectPackageItemBox .titlebar .close {
+	position: absolute;
+	left: 373px;
+	top: 3px;
+	width: 11px;
+	height: 11px;
+	border: none;
+	background-color: transparent;
+}
+
+/* Two CUIListBoxEx, rows 34 high: the tabs at (1, 17), 172x238, their
+   scroll bar on the left; the items at (173, 17), 213x238, the scroll bar
+   on the right */
+#SelectPackageItemBox .list {
+	position: absolute;
+	top: 17px;
+	height: 238px;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+#SelectPackageItemBox .list.tabs {
+	left: 1px;
+	width: 172px;
+	/* the tabs stay at x 13, with or without the bar */
+	padding-right: 0 !important;
+}
+#SelectPackageItemBox .list.tabs > .ro-custom-scrollbar {
+	left: 0;
+	right: auto;
+}
+#SelectPackageItemBox .list.items {
+	left: 173px;
+	width: 213px;
+}
+
+/* A tab: btn_set_list, or btn_set_press when chosen or under the mouse; its
+   name at (11, 0) in 148x34, centred on the row */
+#SelectPackageItemBox .tab {
+	position: relative;
+	width: 159px;
+	height: 34px;
+	margin-left: 13px;
+	background-repeat: no-repeat;
+}
+#SelectPackageItemBox .tab .name {
+	position: absolute;
+	left: 11px;
+	top: 0;
+	width: 148px;
+	height: 34px;
+	line-height: 36px;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+/* An item: item_list (_time, _ranop, _timeran), the item at (6, 5), its
+   name at (45, 5) in 148x24, centred and cut to fit */
+#SelectPackageItemBox .item {
+	position: relative;
+	width: 200px;
+	height: 34px;
+	background-repeat: no-repeat;
+}
+#SelectPackageItemBox .item .icon {
+	position: absolute;
+	left: 6px;
+	top: 5px;
+	width: 24px;
+	height: 24px;
+	background-repeat: no-repeat;
+}
+#SelectPackageItemBox .item .grade {
+	position: absolute;
+	left: 0;
+	top: 12px;
+	width: 12px;
+	height: 12px;
+	background-repeat: no-repeat;
+}
+#SelectPackageItemBox .item .count {
+	position: absolute;
+	right: -1px;
+	bottom: -1px;
+	font-size: 11px;
+	line-height: 11px;
+	text-shadow:
+		1px 0 white,
+		-1px 0 white,
+		0 1px white,
+		0 -1px white;
+}
+#SelectPackageItemBox .item .name {
+	position: absolute;
+	left: 45px;
+	top: 5px;
+	width: 148px;
+	height: 24px;
+	line-height: 26px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	text-shadow: 1px 1px #e7e7e7;
+}
+
+/* DrawButtonBar(2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */
+#SelectPackageItemBox .btnbar {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 29px;
+}
+#SelectPackageItemBox .btnbar .piece {
+	width: 21px;
+	height: 29px;
+}
+#SelectPackageItemBox .btnbar .left {
+	left: 0;
+}
+#SelectPackageItemBox .btnbar .mid {
+	left: 21px;
+	right: 21px;
+	width: auto;
+}
+#SelectPackageItemBox .btnbar .right {
+	right: 0;
+}
+
+/* CUIBasicButton: btn_<state>_left, _mid tiled, _right, 42x20 (SetAutoWidth
+   widens it only past the width of its label in Gulim, so "Confirm" in Arial
+   runs over its edges); the label centred, in black over a lighter copy one
+   pixel down and right (white under black when hovered) */
+#SelectPackageItemBox .button {
+	position: absolute;
+	top: 259px;
+	width: 42px;
+	height: 20px;
+	cursor: pointer;
+}
+#SelectPackageItemBox .button.ok {
+	left: 279px;
+}
+#SelectPackageItemBox .button.cancel {
+	left: 331px;
+}
+#SelectPackageItemBox .button .face {
+	position: absolute;
+	inset: 0;
+	background-repeat: no-repeat, no-repeat, repeat-x;
+	background-position:
+		left top,
+		right top,
+		6px top;
+	background-size:
+		6px 20px,
+		6px 20px,
+		calc(100% - 12px) 20px;
+}
+#SelectPackageItemBox .button .label {
+	position: absolute;
+	left: 50%;
+	top: 0;
+	transform: translateX(-50%);
+	height: 20px;
+	line-height: 20px;
+	text-align: center;
+	white-space: nowrap;
+	text-shadow: 1px 1px #d7d7d7;
+}
+#SelectPackageItemBox .button.hover .label {
+	text-shadow: -1px -1px white;
+	transform: translate(calc(1px - 50%), 1px);
+}
+#SelectPackageItemBox .button.down .label {
+	text-shadow: 1px 1px #c7a796;
+}
+#SelectPackageItemBox .button.disabled {
+	cursor: default;
+}
+#SelectPackageItemBox .button.disabled .label {
+	color: #6f6f6f;
+	text-shadow: 1px 1px #e2e2e2;
+}
+
+/* The item's name under the mouse */
+#SelectPackageItemBox .overlay {
+	position: absolute;
+	display: none;
+	white-space: nowrap;
+	z-index: 900;
+	height: 15px;
+	line-height: 15px;
+	border-radius: 3px;
+	padding: 4px;
+	background: rgba(0, 0, 0, 0.7);
+	color: white;
+	text-shadow: 1px 1px black;
+	pointer-events: none;
+}

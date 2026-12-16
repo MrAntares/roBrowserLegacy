@@ -59,6 +59,7 @@ import Bank from 'UI/Components/Bank/Bank.js';
 import ItemReform from 'UI/Components/ItemReform/ItemReform.js';
 import LaphineSys from 'UI/Components/LaphineSys/LaphineSys.js';
 import LaphineUpg from 'UI/Components/LaphineUpg/LaphineUpg.js';
+import SelectPackageItemBox from 'UI/Components/SelectPackageItemBox/SelectPackageItemBox.js';
 import Rodex from 'UI/Components/Rodex/Rodex.js';
 import RodexIcon from 'UI/Components/Rodex/RodexIcon.js';
 import Roulette from 'UI/Components/Roulette/Roulette.js';
@@ -1283,6 +1284,11 @@ function onUseItem(index) {
 		(LaphineUpg.__loaded && LaphineUpg.__active && LaphineUpg.ui.is(':visible')) ||
 		(ItemReform.__loaded && ItemReform.__active && ItemReform.ui.is(':visible'))
 	) {
+		return false;
+	}
+
+	// A selectable package box opens its chooser instead (CSelectPackageItemMgr::OpenItem)
+	if (SelectPackageItemBox.openItem(Inventory.getItemByIndex(index))) {
 		return false;
 	}
 
