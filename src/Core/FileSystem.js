@@ -50,6 +50,13 @@ const _available = !!(self.requestFileSystemSync || self.webkitRequestFileSystem
 let _save = false;
 
 /**
+ * Marker written to FileSystem root when a FullClient upload completes,
+ * distinguishing uploaded local FullClient files from legacy HTTP downloads.
+ */
+const _fullClientMarker = '.fullclient-uploaded';
+let _hasUploadedFullClient = false;
+
+/**
  * Chromium's FileSystem may refuse a name outside printable ASCII
  * (SecurityError), as the client's Korean folders: those characters and `%`
  * are stored percent-encoded. A surrogate pair is encoded as one character.
@@ -198,6 +205,13 @@ function processUpload(index) {
 		tmpDir.removeRecursively();
 		_files.length = 0;
 
+		try {
+			_fs_sync.root.getFile(_fullClientMarker, { create: true });
+			_hasUploadedFullClient = true;
+		} catch (_e) {
+			// Best-effort marker write
+		}
+
 		trigger('onuploaded');
 		return;
 	}
@@ -295,6 +309,16 @@ function trigger(eventname) {
 	}
 }
 class FileSystem {
+	/**
+	 * Check whether FileSystem holds user-uploaded FullClient files (as opposed to
+	 * legacy HTTP downloads saved via saveFiles).
+	 *
+	 * @returns {boolean}
+	 */
+	static hasFullClient() {
+		return _files.length > 0 || _hasUploadedFullClient;
+	}
+
 	/**
 	 * Bind an event
 	 *
@@ -517,6 +541,7 @@ class FileSystem {
 		let i, count;
 		const dirReader = _fs_sync.root.createReader();
 		const entries = dirReader.readEntries();
+		_hasUploadedFullClient = false;
 		let retryCount = 0;
 		const maxRetries = 3;
 
@@ -581,6 +606,13 @@ class FileSystem {
 					FileSystem.cleanup();
 					buildHierarchy();
 					processUpload(0);
+				} else {
+					try {
+						const marker = _fs_sync.root.getFile(_fullClientMarker, { create: false });
+						_hasUploadedFullClient = !!(marker && marker.isFile);
+					} catch (_e) {
+						_hasUploadedFullClient = false;
+					}
 				}
 
 				_save = save;

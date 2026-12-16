@@ -153,7 +153,8 @@ class ResourceCache {
 	static computeSha256 = true;
 
 	/**
-	 * Normalize a game resource path for consistent cache lookup.
+	 * Normalize a game resource path for consistent cache lookup while preserving path case
+	 * (required for case-sensitive HTTP hosts).
 	 *
 	 * @param {string} filename
 	 * @returns {string}
@@ -166,23 +167,37 @@ class ResourceCache {
 			.trim()
 			.replace(/\\/g, '/')
 			.replace(/^(\.\/|\/)+/, '')
-			.replace(/\/{2,}/g, '/')
-			.toLowerCase();
+			.replace(/\/{2,}/g, '/');
 	}
 
 	/**
 	 * Build a cache namespace from the remote client URL and optional version/scope.
+	 * Resolves relative asset bases against the active worker/window location so
+	 * separate installations on the same origin do not share a namespace.
 	 *
 	 * @param {string} [remoteClient='']
 	 * @param {string|number} [version='']
+	 * @param {string} [baseHref]
 	 * @returns {string}
 	 */
-	static buildNamespace(remoteClient = '', version = '') {
+	static buildNamespace(
+		remoteClient = '',
+		version = '',
+		baseHref = typeof self !== 'undefined' && self.location ? self.location.href : undefined
+	) {
 		let base = typeof remoteClient === 'string' ? remoteClient.trim() : '';
 		if (!base) {
 			base = '/client/';
 		} else if (!base.endsWith('/')) {
 			base += '/';
+		}
+
+		if (baseHref && typeof URL !== 'undefined') {
+			try {
+				base = new URL(base, baseHref).href;
+			} catch (_e) {
+				// Keep normalized base when baseHref cannot resolve relative URLs (e.g. about:blank)
+			}
 		}
 
 		const ver = version !== undefined && version !== null ? String(version).trim() : '';

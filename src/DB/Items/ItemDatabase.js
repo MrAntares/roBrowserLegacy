@@ -74,17 +74,23 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 					}
 					const userCharpage = resolveUserCharpage();
 
+					let hasExternalDeps = false;
+
 					const { data: parsedItems, fromCache } = await ParsedTableCache.getOrParse({
 						tableId: 'itemInfo',
 						sourceKey: filename,
 						buffers: [buffer],
 						charpage: userCharpage,
 						parserVersion: ITEM_INFO_PARSER_VERSION,
+						shouldCache: () => !hasExternalDeps,
 						parse: async () => {
 							console.log('Loading file "' + filename + '"...');
 							const fileItems = {};
 							// get context, a proxy. It will be used to interact with lua conveniently
 							const ctx = lua.ctx;
+							ctx.MarkItemInfoHasDeps = () => {
+								hasExternalDeps = true;
+							};
 
 							// create itemInfo required functions in context
 							ctx.AddItem = (
@@ -143,12 +149,39 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 							};
 
 							let mounted = false;
+							let loadersWrapped = false;
 							try {
-								// Clear any stale global tbl left by a previous Lua file
+								// Clear any stale global tbl left by a previous Lua file and
+								// instrument require/dofile/loadfile so scripts importing external
+								// Lua modules are not cached solely by entry-file bytes.
 								try {
-									lua.doStringSync('tbl = nil');
+									lua.doStringSync(`
+										tbl = nil
+										__ro_orig_require = require
+										__ro_orig_dofile = dofile
+										__ro_orig_loadfile = loadfile
+										if type(__ro_orig_require) == "function" then
+											require = function(...)
+												MarkItemInfoHasDeps()
+												return __ro_orig_require(...)
+											end
+										end
+										if type(__ro_orig_dofile) == "function" then
+											dofile = function(...)
+												MarkItemInfoHasDeps()
+												return __ro_orig_dofile(...)
+											end
+										end
+										if type(__ro_orig_loadfile) == "function" then
+											loadfile = function(...)
+												MarkItemInfoHasDeps()
+												return __ro_orig_loadfile(...)
+											end
+										end
+									`);
+									loadersWrapped = true;
 								} catch (_e) {
-									// ignore pre-cleanup error
+									// ignore pre-cleanup/instrumentation error
 								}
 								// mount file
 								lua.mountFile(filename, buffer);
@@ -209,7 +242,7 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 									main_item()
 								`);
 							} finally {
-								// release file from memory and clear global tbl
+								// release file from memory, restore Lua loader globals, and clear global tbl
 								if (mounted) {
 									try {
 										lua.unmountFile(filename);
@@ -218,7 +251,19 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 									}
 								}
 								try {
-									lua.doStringSync('tbl = nil');
+									if (loadersWrapped) {
+										lua.doStringSync(`
+											if __ro_orig_require ~= nil then require = __ro_orig_require end
+											if __ro_orig_dofile ~= nil then dofile = __ro_orig_dofile end
+											if __ro_orig_loadfile ~= nil then loadfile = __ro_orig_loadfile end
+											__ro_orig_require = nil
+											__ro_orig_dofile = nil
+											__ro_orig_loadfile = nil
+											tbl = nil
+										`);
+									} else {
+										lua.doStringSync('tbl = nil');
+									}
 								} catch (_e) {
 									// ignore cleanup error
 								}

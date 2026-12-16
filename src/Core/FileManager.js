@@ -355,6 +355,34 @@ class FileManager {
 			return;
 		}
 
+		const searchGameFilesOrRemote = () => {
+			const path = filename.replace(/\//g, '\\');
+			const fileList = FileManager.gameFiles;
+			const count = fileList.length;
+
+			for (let i = 0; i < count; ++i) {
+				if (fileList[i].getFile(path, callback)) {
+					return;
+				}
+			}
+
+			// Not in GRFs ? Try to load it from
+			// remote client host
+			FileManager.getHTTP(filename, callback);
+		};
+
+		// When IndexedDB resource caching is active and no local FullClient/GRFs are present,
+		// bypass legacy FileSystem lookups so unversioned pre-PR HTTP downloads on disk
+		// cannot shadow IndexedDB invalidation, version bumps, or freshness checks.
+		const usePersistentCache = FileManager.enableResourceCache && ResourceCache.isAvailable();
+		const shouldCheckFileSystem =
+			!usePersistentCache || FileSystem.hasFullClient() || FileManager.gameFiles.length > 0;
+
+		if (!shouldCheckFileSystem) {
+			searchGameFilesOrRemote();
+			return;
+		}
+
 		// Search in filesystem
 		FileSystem.getFile(
 			filename,
@@ -369,21 +397,7 @@ class FileManager {
 			},
 
 			// Not found, fetching files
-			function onNotFound() {
-				const path = filename.replace(/\//g, '\\');
-				const fileList = FileManager.gameFiles;
-				const count = fileList.length;
-
-				for (let i = 0; i < count; ++i) {
-					if (fileList[i].getFile(path, callback)) {
-						return;
-					}
-				}
-
-				// Not in GRFs ? Try to load it from
-				// remote client host
-				FileManager.getHTTP(filename, callback);
-			}
+			searchGameFilesOrRemote
 		);
 	}
 
@@ -539,8 +553,10 @@ class FileManager {
 					},
 					namespace
 				);
+			} else {
+				// Preserve legacy FileSystem fallback only when IndexedDB caching is disabled or unavailable
+				FileSystem.saveFile(filename, response.buffer);
 			}
-			FileSystem.saveFile(filename, response.buffer);
 			return { buffer: response.buffer };
 		}
 

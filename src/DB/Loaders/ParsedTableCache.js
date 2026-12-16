@@ -170,9 +170,9 @@ class ParsedTableCache {
 	 */
 	static normalizeSourceKey(sourceKey) {
 		if (Array.isArray(sourceKey)) {
-			return sourceKey.map(p => ResourceCache.normalizePath(p)).join('|');
+			return sourceKey.map(p => ResourceCache.normalizePath(p).toLowerCase()).join('|');
 		}
-		return ResourceCache.normalizePath(sourceKey);
+		return ResourceCache.normalizePath(sourceKey).toLowerCase();
 	}
 
 	/**
@@ -351,6 +351,7 @@ class ParsedTableCache {
 	 * @param {number} [options.parserVersion=1] - Bump when parser output schema changes
 	 * @param {string} [options.namespace] - Cache namespace (defaults to remoteClient + cacheVersion)
 	 * @param {function(): Promise<any>|any} options.parse - Parser callback invoked on cache miss
+	 * @param {function(any): boolean} [options.shouldCache] - Optional predicate; returning false skips caching and removes any stale entry
 	 * @returns {Promise<{data: any, fromCache: boolean, hash: string|null}>}
 	 */
 	static async getOrParse({
@@ -360,7 +361,8 @@ class ParsedTableCache {
 		charpage = 'default',
 		parserVersion = 1,
 		namespace = ParsedTableCache.getDefaultNamespace(),
-		parse
+		parse,
+		shouldCache
 	}) {
 		if (!ParsedTableCache.isEnabled()) {
 			const data = await parse();
@@ -386,8 +388,11 @@ class ParsedTableCache {
 		}
 
 		const data = await parse();
+		const allowCache = typeof shouldCache === 'function' ? !!shouldCache(data) : true;
 
-		if (hash && data !== null && data !== undefined) {
+		if (!allowCache) {
+			ParsedTableCache.delete(tableId, sourceKey, charpage, namespace);
+		} else if (hash && data !== null && data !== undefined) {
 			ParsedTableCache.set({
 				tableId,
 				sourceKey,
@@ -412,6 +417,39 @@ class ParsedTableCache {
 			return;
 		}
 		await Promise.allSettled(Array.from(_pendingWrites.values(), entry => entry.promise));
+	}
+
+	/**
+	 * Delete a single cached parsed table entry.
+	 *
+	 * @param {string} tableId
+	 * @param {string|string[]} sourceKey
+	 * @param {string} [charpage='default']
+	 * @param {string} [namespace]
+	 * @returns {Promise<boolean>}
+	 */
+	static async delete(tableId, sourceKey, charpage = 'default', namespace = ParsedTableCache.getDefaultNamespace()) {
+		const db = await ResourceCache.open();
+		if (!db) {
+			return false;
+		}
+
+		const storeName = ResourceCache.parsedTablesStoreName;
+		if (!db.objectStoreNames.contains(storeName)) {
+			return false;
+		}
+
+		const key = ParsedTableCache.makeKey(tableId, namespace, sourceKey, charpage);
+		try {
+			const tx = db.transaction(storeName, 'readwrite');
+			const store = tx.objectStore(storeName);
+			store.delete(key);
+			await awaitTransaction(tx);
+			return true;
+		} catch (err) {
+			console.warn('[ParsedTableCache] Delete failed for', tableId, err?.message || err);
+			return false;
+		}
 	}
 
 	/**

@@ -51,7 +51,7 @@ onmessage = function receive(event) {
 		// Save full client and use it
 		case 'CLIENT_INIT':
 			if (msg.data.cacheVersion !== undefined) {
-				FileManager.cacheVersion = msg.data.cacheVersion || '';
+				FileManager.cacheVersion = msg.data.cacheVersion ?? '';
 			}
 			if (msg.data.enableResourceCache !== undefined) {
 				FileManager.enableResourceCache = !!msg.data.enableResourceCache;
@@ -96,7 +96,7 @@ onmessage = function receive(event) {
 
 		// Update persistent resource cache version scope
 		case 'SET_CACHE_VERSION':
-			FileManager.cacheVersion = msg.data || '';
+			FileManager.cacheVersion = msg.data ?? '';
 			break;
 
 		// Clear persistent resource cache

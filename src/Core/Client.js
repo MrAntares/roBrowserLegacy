@@ -229,7 +229,7 @@ class Client {
 	 * @param {string|number} version
 	 */
 	static setCacheVersion(version) {
-		Thread.send('SET_CACHE_VERSION', version || '');
+		Thread.send('SET_CACHE_VERSION', version ?? '');
 	}
 
 	/**
@@ -356,7 +356,7 @@ function savingFiles(files) {
 				grfList: Configs.get('grfList') || 'DATA.INI',
 				save: !!Configs.get('saveFiles'),
 				quota: quota,
-				cacheVersion: Configs.get('cacheVersion') || '',
+				cacheVersion: Configs.get('cacheVersion') ?? '',
 				enableResourceCache: Configs.get('resourceCache', true)
 			},
 			(...args) => Client.onFilesLoaded(...args)
