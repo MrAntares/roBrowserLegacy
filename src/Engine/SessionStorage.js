@@ -318,6 +318,12 @@ export default {
 		isBattleField: false
 	},
 
+	/** CSession::playerTeam: our battleground team (ZC_BATTLEFIELD_NOTIFY_CAMPINFO) */
+	battleTeam: 0,
+
+	/** CSession::battleChat: /battlechat sends what is typed to the battleground team */
+	battleChat: false,
+
 	requestCashShop: true,
 
 	captchaGetIdOnEntityClick: false,

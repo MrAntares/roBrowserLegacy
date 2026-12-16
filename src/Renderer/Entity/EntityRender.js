@@ -230,6 +230,9 @@ const renderGUI = (function renderGUIClosure() {
 		if (entity.emblem.display) {
 			entity.emblem.render(_matrix);
 		}
+		if (entity.battleMark.display) {
+			entity.battleMark.render(_matrix);
+		}
 		if (entity.display.display) {
 			entity.display.render(_matrix);
 		}

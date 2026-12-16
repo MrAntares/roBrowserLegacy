@@ -3333,7 +3333,8 @@ PACKET.CZ.BATTLEFIELD_CHAT = function PACKET_CZ_BATTLEFIELD_CHAT() {
 	this.msg = '';
 };
 PACKET.CZ.BATTLEFIELD_CHAT.prototype.build = function () {
-	const pkt_len = 2 + 2 + this.msg.length;
+	// with its terminating 0, as the client sends it (length + 5)
+	const pkt_len = 2 + 2 + this.msg.length + 1;
 	const pkt_buf = new BinaryWriter(pkt_len);
 
 	pkt_buf.writeShort(0x2db);
@@ -13282,6 +13283,14 @@ PACKET.ZC.CART_EQUIPMENT_ITEMLIST5 = function PACKET_ZC_CART_EQUIPMENT_ITEMLIST5
 	})();
 };
 PACKET.ZC.CART_EQUIPMENT_ITEMLIST5.size = -1;
+
+// 0xa0e
+PACKET.ZC.BATTLEFIELD_NOTIFY_HP2 = function PACKET_ZC_BATTLEFIELD_NOTIFY_HP2(fp, end) {
+	this.accountID = fp.readULong();
+	this.hp = fp.readLong();
+	this.maxHp = fp.readLong();
+};
+PACKET.ZC.BATTLEFIELD_NOTIFY_HP2.size = 14;
 
 // 0xa10
 PACKET.ZC.STORE_EQUIPMENT_ITEMLIST5 = function PACKET_ZC_STORE_EQUIPMENT_ITEMLIST5(fp, end) {

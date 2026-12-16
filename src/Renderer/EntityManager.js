@@ -469,6 +469,7 @@ function setCulled(entity, culled) {
 	const display = culled ? 'none' : '';
 	entity.life.canvas.style.display = display;
 	entity.emblem.canvas.style.display = display;
+	entity.battleMark.canvas.style.display = display;
 	entity.display.canvas.style.display = display;
 	entity.dialog.canvas.style.display = display;
 	entity.cast.canvas.style.display = display;

@@ -190,6 +190,21 @@ const CommandStore = {
 		}
 	},
 
+	battlechat: {
+		description: 'Sends what you type to your battleground team',
+		callback: function () {
+			// TT_BATTLECHAT_ON_OFF: MSI_BATTLECHAT_ON / MSI_BATTLECHAT_OFF
+			Session.battleChat = !Session.battleChat;
+			this.addText(
+				DB.getMessage(Session.battleChat ? 1365 : 1366),
+				this.TYPE.INFO,
+				this.FILTER.PUBLIC_LOG,
+				'#FFFF64'
+			);
+			return;
+		}
+	},
+
 	quake: {
 		description: 'Turns screen quakes on and off',
 		callback: function () {
