@@ -623,6 +623,19 @@ class DB {
 	}
 
 	/**
+	 * Get a client message by its MSI_ name (msgstringtable.csv), or by id
+	 * for clients with msgstringtable.txt
+	 *
+	 * @param {string} name
+	 * @param {number} id
+	 * @param {string} [defaultText]
+	 * @return {string}
+	 */
+	static getClientMessage(name, id, defaultText) {
+		return systemDatabase.SystemDatabase.getClientMessage(...arguments);
+	}
+
+	/**
 	 * Get a message string from the MsgEmotionCSV
 	 *
 	 * @param {string} key - The key to search for

@@ -3,6 +3,8 @@ import RobeLayer from 'DB/Items/RobeLayer.js';
 import DoramItemOffset from 'DB/Items/DoramItemOffset.js';
 import ShadowFactor from 'DB/Monsters/ShadowFactor.js';
 import ViewPointTable from 'DB/Map/ViewPointTable.js';
+import { setSkillDelayList, SKILL_DELAY_LUA_GLOBALS } from 'DB/Skills/SkillDelayList.js';
+import { lua } from 'DB/Loaders/LuaRuntime.js';
 
 export function createDBLoadPlan(DB, context) {
 	const {
@@ -18,6 +20,7 @@ export function createDBLoadPlan(DB, context) {
 		mergeMonsterNames,
 		MsgEmotionCSV,
 		MsgStringTable,
+		MsgStringNames,
 		setMsgStringTable,
 		mergeSkillIds,
 		NaviLinkDistanceTable,
@@ -115,7 +118,7 @@ export function createDBLoadPlan(DB, context) {
 			true
 		);
 		if (PACKETVER.value >= 20230302) {
-			loadCSV('data/msgstringtable.csv', MsgStringTable, 0, 1, onLoad());
+			loadCSV('data/msgstringtable.csv', MsgStringTable, 0, 1, onLoad(), MsgStringNames);
 		} else {
 			loadTable(
 				'data/msgstringtable.txt',
@@ -146,6 +149,8 @@ export function createDBLoadPlan(DB, context) {
 		RobeLayer.reset();
 		DoramItemOffset.reset();
 		ShadowFactor.reset();
+		// so is the delay list: a server without it shows no casting info
+		setSkillDelayList(null);
 		// TODO: load these load files by PACKETVER
 		if (Configs.get('loadLua')) {
 			// Item
@@ -250,7 +255,22 @@ export function createDBLoadPlan(DB, context) {
 			}
 
 			// Skill - load skillid.lub to populate SKID, then load description
-			const onSkillEnd = onLoad();
+			const onSkillLuaEnd = onLoad();
+			// Last, once SKID and the skill list are in: the skill casting info
+			// window's table, which clients ship from their 2025-07-16 build on.
+			const onSkillEnd = () => {
+				if (PACKETVER.value < 20250716) {
+					onSkillLuaEnd();
+					return;
+				}
+				Object.assign(lua.ctx, SKILL_DELAY_LUA_GLOBALS);
+				loadLuaValue(
+					DB.LUA_PATH + 'skillinfoz/skilldelaylist.lub',
+					'SKILL_DELAY_LIST',
+					setSkillDelayList,
+					onSkillLuaEnd
+				);
+			};
 			loadLuaValue(DB.LUA_PATH + 'skillinfoz/skillid.lub', 'SKID', json => {
 				mergeSkillIds(json);
 				// Load description - skillid.lub is re-executed harmlessly (Lua just repopulates globals)

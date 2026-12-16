@@ -1,0 +1,249 @@
+/*
+ * CUISkillDelayInfo: 345px wide, everything placed where the client's
+ * OnCreate puts it. The fill (#dde7f9) and rim (#aab1d1) are colorchip.bmp
+ * cells (0, 2) and (6, 2), read in its Paint.
+ */
+:host {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+#SkillDelayInfo {
+	position: relative;
+	width: 345px;
+	height: 114px;
+	background-color: white;
+	border-radius: 3px;
+	/* Every text here is set as "Gulim", which an English client draws in
+	   Arial (TextContext::SetFont family 0 -> 1). SCDream is only the
+	   client's font family 29, so the page font must not reach this window. */
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	--fill: #dde7f9;
+	--rim: #aab1d1;
+}
+
+#SkillDelayInfo .titlebar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 345px;
+	height: 17px;
+}
+/* CUITitleBar::Paint: titlebar_left (12x17) at 0, titlebar_mid tiled up to
+ * titlebar_right at width - 12 */
+#SkillDelayInfo .titlebar .piece {
+	position: absolute;
+	top: 0;
+	width: 12px;
+	height: 17px;
+	background-repeat: repeat-x;
+}
+#SkillDelayInfo .titlebar .left {
+	left: 0;
+}
+#SkillDelayInfo .titlebar .mid {
+	left: 12px;
+	width: 321px;
+}
+#SkillDelayInfo .titlebar .right {
+	left: 333px;
+}
+#SkillDelayInfo .titlebar .base {
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 11px;
+	height: 11px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+#SkillDelayInfo .titlebar .close {
+	left: 331px;
+}
+#SkillDelayInfo .titlebar .title {
+	position: absolute;
+	left: 18px;
+	top: 0;
+	/* The client's box is 100px, sized for the Korean title; translations
+	   outgrow it ("Casting Informatio"), so it runs up to the close button */
+	width: 311px;
+	height: 17px;
+	line-height: 19px;
+	font-size: 12px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-shadow: 1px 1px white;
+}
+
+/* The skill name's box: rim at (10, 27) 325x25, filled inside */
+#SkillDelayInfo .skill-name {
+	position: absolute;
+	left: 10px;
+	top: 27px;
+	width: 323px;
+	height: 23px;
+	border: 1px solid var(--rim);
+	background-color: var(--fill);
+	font-size: 13px;
+	font-weight: bold;
+	line-height: 25px;
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+/* The table head: rim at (10, 58) 325x46 */
+#SkillDelayInfo .head {
+	position: absolute;
+	left: 10px;
+	top: 58px;
+	width: 323px;
+	height: 44px;
+	border: 1px solid var(--rim);
+	background-color: var(--fill);
+}
+#SkillDelayInfo .head .line {
+	position: absolute;
+	background-color: var(--rim);
+}
+/* (11, 81) 323x1 */
+#SkillDelayInfo .head .line.h {
+	left: 0;
+	top: 22px;
+	width: 323px;
+	height: 1px;
+}
+#SkillDelayInfo .head .line.v {
+	top: 0;
+	width: 1px;
+	height: 44px;
+}
+/* (124, 83) and (264, 83), 1x21: only under the column names */
+#SkillDelayInfo .head .line.v.short {
+	top: 24px;
+	height: 21px;
+}
+#SkillDelayInfo .head .x54 {
+	left: 43px;
+}
+#SkillDelayInfo .head .x124 {
+	left: 113px;
+}
+#SkillDelayInfo .head .x194 {
+	left: 183px;
+}
+#SkillDelayInfo .head .x264 {
+	left: 253px;
+}
+/* GDI centres a line 1px lower than CSS does: every line box here is 2px
+ * taller than its cell, which moves the text down 1px (measured against
+ * the exe, cell by cell) */
+#SkillDelayInfo .head .label,
+#SkillDelayInfo .head .column {
+	position: absolute;
+	height: 22px;
+	line-height: 24px;
+	text-align: center;
+	font-weight: bold;
+	white-space: nowrap;
+	overflow: hidden;
+}
+#SkillDelayInfo .head .label {
+	top: -1px;
+	width: 140px;
+	font-size: 13px;
+}
+#SkillDelayInfo .head .casting {
+	left: 43px;
+}
+#SkillDelayInfo .head .cooltime {
+	left: 183px;
+}
+#SkillDelayInfo .head .column {
+	top: 23px;
+	width: 70px;
+	font-size: 12px;
+}
+#SkillDelayInfo .head .level {
+	left: -1px;
+	width: 44px;
+}
+#SkillDelayInfo .head .c0 {
+	left: 43px;
+}
+#SkillDelayInfo .head .c1 {
+	left: 113px;
+}
+#SkillDelayInfo .head .c2 {
+	left: 183px;
+}
+#SkillDelayInfo .head .c3 {
+	left: 253px;
+}
+
+/* The level rows from (10, 104), 22px apart: CUIDelayItem::Paint */
+#SkillDelayInfo .rows {
+	position: absolute;
+	left: 10px;
+	top: 104px;
+	width: 325px;
+}
+/* CUIDelayItem::Paint outlines 325x22, then fills from y 0 for 21px, which
+ * paints over the outline's top edge: a row keeps its sides and bottom only */
+#SkillDelayInfo .row {
+	position: relative;
+	width: 323px;
+	height: 21px;
+	border: 1px solid var(--rim);
+	border-top: none;
+	background-color: white;
+	font-size: 12px;
+	line-height: 23px;
+}
+#SkillDelayInfo .row .level-cell {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 43px;
+	height: 21px;
+	background-color: var(--fill);
+	text-align: center;
+}
+#SkillDelayInfo .row .time {
+	position: absolute;
+	top: 0;
+	width: 69px;
+	height: 21px;
+	border-left: 1px solid var(--rim);
+	text-align: center;
+	white-space: nowrap;
+}
+#SkillDelayInfo .row .t0 {
+	left: 43px;
+}
+#SkillDelayInfo .row .t1 {
+	left: 113px;
+}
+#SkillDelayInfo .row .t2 {
+	left: 183px;
+}
+#SkillDelayInfo .row .t3 {
+	left: 253px;
+}
+
+/* The notes under the table: a text viewer 330px wide, 3px padding, 11px red
+ * text with 6px between lines */
+#SkillDelayInfo .description {
+	position: absolute;
+	left: 11px;
+	width: 324px;
+	padding: 3px;
+	background-color: white;
+	color: #ff0000;
+	font-size: 11px;
+	line-height: 17px;
+	white-space: pre-wrap;
+	display: none;
+}
