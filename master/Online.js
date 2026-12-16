@@ -138208,6 +138208,28 @@ end
 			return LuaModuleLoader.parseSearchPathsInput(searchPaths).join(";");
 		}
 		/**
+		* When `usingEnglishProject` is enabled, prefer `SystemEN/` search templates
+		* ahead of `System/` while preserving the relative order of all other entries.
+		*
+		* @param {string[]} searchPaths
+		* @returns {string[]}
+		*/
+		static prioritizeEnglishProjectPaths(searchPaths) {
+			if (!Configs.get("usingEnglishProject", false)) return searchPaths;
+			if (searchPaths.findIndex((p) => /^System\//i.test(p)) === -1) return searchPaths;
+			const systemEnPaths = [];
+			const remaining = [];
+			for (let i = 0; i < searchPaths.length; i++) {
+				const entry = searchPaths[i];
+				if (/^SystemEN\//i.test(entry)) systemEnPaths.push(entry);
+				else remaining.push(entry);
+			}
+			if (systemEnPaths.length === 0) return searchPaths;
+			const insertIdx = remaining.findIndex((p) => /^System\//i.test(p));
+			remaining.splice(insertIdx, 0, ...systemEnPaths);
+			return remaining;
+		}
+		/**
 		* Resolve effective search paths for a Lua VM.
 		* Distinguishes an omitted `overrideSearchPaths` (`undefined`/`null`) from an
 		* explicitly empty path (`''` or `[]`), which returns `[]` to disable path-template lookups.
@@ -138222,10 +138244,11 @@ end
 			const fromConfigs = configPaths ? LuaModuleLoader.parseSearchPathsInput(configPaths) : [];
 			if (lua && _vmState.has(lua)) {
 				const state = _vmState.get(lua);
-				if (state && Array.isArray(state.searchPaths)) return LuaModuleLoader.dedupeArray([...fromConfigs, ...state.searchPaths]);
+				if (state && Array.isArray(state.searchPaths)) return LuaModuleLoader.dedupeArray([...fromConfigs, ...LuaModuleLoader.prioritizeEnglishProjectPaths(state.searchPaths)]);
 			}
-			if (fromConfigs.length > 0) return LuaModuleLoader.dedupeArray([...fromConfigs, ..._config$1.searchPaths]);
-			return [..._config$1.searchPaths];
+			const basePaths = LuaModuleLoader.prioritizeEnglishProjectPaths([..._config$1.searchPaths]);
+			if (fromConfigs.length > 0) return LuaModuleLoader.dedupeArray([...fromConfigs, ...basePaths]);
+			return basePaths;
 		}
 		/**
 		* Read the live `package.path` from a Lua VM (or format an explicit override if provided).
@@ -367580,6 +367603,7 @@ function createSystemDatabase(DB, getUserCharpage) {
 	const resolveUserCharpage = typeof getUserCharpage === "function" ? getUserCharpage : () => getUserCharpage;
 	function loadAttendanceFile(filename, callback, onEnd) {
 		Client.loadFile(filename, async function(file) {
+			let wasSuccessful = false;
 			try {
 				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
 				if (!buffer || !(buffer.byteLength > 0)) return;
@@ -367625,13 +367649,16 @@ function createSystemDatabase(DB, getUserCharpage) {
 					Object.assign(CheckAttendanceTable.Config, parsed.Config);
 					CheckAttendanceTable.Rewards.length = 0;
 					for (let i = 0; i < parsed.Rewards.length; ++i) CheckAttendanceTable.Rewards[i] = parsed.Rewards[i];
+					wasSuccessful = true;
 				}
 			} catch (error) {
 				console.error("[loadAttendanceFile] Error: ", error);
 			} finally {
-				onEnd();
+				if (typeof onEnd === "function") onEnd(wasSuccessful);
 			}
-		}, onEnd);
+		}, () => {
+			if (typeof onEnd === "function") onEnd(false);
+		});
 	}
 	function loadTitleTable(filename, callback, onEnd) {
 		Client.loadFile(filename, async function(file) {
@@ -367690,6 +367717,7 @@ function createSystemDatabase(DB, getUserCharpage) {
 		new Promise((resolve, reject) => {
 			Client.loadFile(filename, resolve, reject);
 		}).then(async (file) => {
+			let wasSuccessful = false;
 			try {
 				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
 				if (!buffer || !(buffer.byteLength > 0)) return;
@@ -367733,6 +367761,9 @@ function createSystemDatabase(DB, getUserCharpage) {
 							return 1;
 						};
 						try {
+							try {
+								lua.doStringSync("QuestInfoList = nil");
+							} catch (_e) {}
 							lua.mountFile(filename, buffer);
 							await lua.doFile(filename);
 							lua.doStringSync(`
@@ -367781,20 +367812,29 @@ function createSystemDatabase(DB, getUserCharpage) {
 										end
 										return true, "good"
 									end
-									main_quest()
+									local ok, err = main_quest()
+									if not ok then
+										error(err)
+									end
 								`);
 						} finally {
 							lua.unmountFile(filename);
+							try {
+								lua.doStringSync("QuestInfoList = nil");
+							} catch (_e) {}
 						}
 						return quests;
 					}
 				});
 				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
-				if (parsed) Object.assign(QuestInfo, parsed);
+				if (parsed) {
+					Object.assign(QuestInfo, parsed);
+					wasSuccessful = true;
+				}
 			} catch (error) {
 				console.error("[loadQuestInfo] Error: ", error);
 			} finally {
-				onEnd(true);
+				if (typeof onEnd === "function") onEnd(wasSuccessful);
 			}
 		}).catch((_error) => {
 			if (typeof onEnd === "function") onEnd(false);
@@ -393597,9 +393637,10 @@ var init_EffectTable = __esmMin((() => {
 }));
 // src/DB/Bootstrap/DBLoadPlan.js
 function createDBLoadPlan(DB, context) {
-	const { mergeAchievements, Configs, Ez2streffect, mergeAccessoryNames, legacyItemRows, setJokeRow, setLegacyMapMusic, setLegacyMapName, setMapAlias, mergeMonsterNames, MsgEmotionCSV, MsgStringTable, MsgStringNames, setMsgStringTable, mergeSkillIds, NaviLinkDistanceTable, NaviLinkTable, NaviMapTable, NaviMobTable, NaviNpcDistanceTable, NaviNpcTable, Network, PACKET, PACKETVER, PrivateAirship, ExternalSettings, loadExternalSettings, mergeRandomOptions, ReputeGroup, ReputeInfo, mergeRobeNames, setScreamRow, parseBuyingStoreItem, fillNaviTable, getSystemAliases, loadAttendanceFile, loadBSONFile, loadCSV, loadCashShopBanner, loadEnchantListFile, loadFontFromClient, loadHatEffectInfo, loadItemDBTable, loadItemInfo, loadItemInfoList, loadItemReformFile, loadLaphineSysFile, loadLaphineUpgFile, loadLuaTable, loadLuaValue, loadMapTbl, loadMoveInfoTable, loadPetEvolution, loadPetInfo, loadPrivateAirship, loadQuestInfo, loadSignBoardData, loadSignBoardList, loadSkillInfoList, loadSkillTreeView, loadStateIconInfo, loadTable, loadTitleTable, loadTownInfoFile, loadWeaponTable, loadWorldMapInfo, loadXMLFile, mergeEz2Effects, mergeMapSkyData, ownerNames, parseFogEntry, parseIndoorEntry, parseQuestEntry, parseLegacySkillDescription, setPetTalkTable, setSkillDescription, tryLoadLuaAliases, getUserCharpage, userCharpage } = context;
+	const { mergeAchievements, Configs, Ez2streffect, mergeAccessoryNames, legacyItemRows, setJokeRow, setLegacyMapMusic, setLegacyMapName, setMapAlias, mergeMonsterNames, MsgEmotionCSV, MsgStringTable, MsgStringNames, setMsgStringTable, mergeSkillIds, NaviLinkDistanceTable, NaviLinkTable, NaviMapTable, NaviMobTable, NaviNpcDistanceTable, NaviNpcTable, Network, PACKET, PACKETVER, PrivateAirship, ExternalSettings, loadExternalSettings, mergeRandomOptions, ReputeGroup, ReputeInfo, mergeRobeNames, setScreamRow, parseBuyingStoreItem, fillNaviTable, getEnglishProjectAliases, getSystemAliases, getSystemFileCandidates, loadAttendanceFile, loadBSONFile, loadCSV, loadCashShopBanner, loadEnchantListFile, loadFontFromClient, loadHatEffectInfo, loadItemDBTable, loadItemInfo, loadItemInfoList, loadItemReformFile, loadLaphineSysFile, loadLaphineUpgFile, loadLuaTable, loadLuaValue, loadMapTbl, loadMoveInfoTable, loadPetEvolution, loadPetInfo, loadPrivateAirship, loadQuestInfo, loadSignBoardData, loadSignBoardList, loadSkillInfoList, loadSkillTreeView, loadStateIconInfo, loadTable, loadTitleTable, loadTownInfoFile, loadWeaponTable, loadWorldMapInfo, loadXMLFile, mergeEz2Effects, mergeMapSkyData, ownerNames, parseFogEntry, parseIndoorEntry, parseQuestEntry, parseLegacySkillDescription, setPetTalkTable, setSkillDescription, tryLoadLuaAliases, getUserCharpage, userCharpage } = context;
 	const resolveUserCharpage = getUserCharpage ?? userCharpage;
 	function loadLazy(onLoad) {
+		const usingEnglishProject = Boolean(Configs.get("usingEnglishProject", false));
 		loadFontFromClient("System/Font/");
 		loadTable("data/mp3nametable.txt", "#", 2, function(_index, key, val) {
 			setLegacyMapMusic(_index, key, val);
@@ -393629,7 +393670,7 @@ function createDBLoadPlan(DB, context) {
 				if (typeof loadItemInfoList === "function") loadItemInfoList(iteminfoNames, null, onLoad());
 				else tryLoadLuaAliases(loadItemInfo, iteminfoNames, null, onLoad(), true);
 			} else {
-				iteminfoNames = iteminfoNames.concat(getSystemAliases("System/itemInfo.lub"));
+				iteminfoNames = iteminfoNames.concat(getSystemAliases("System/itemInfo.lub", usingEnglishProject));
 				tryLoadLuaAliases(loadItemInfo, iteminfoNames, null, onLoad());
 			}
 			loadLuaTable([DB.LUA_PATH + "datainfo/accessoryid.lub", DB.LUA_PATH + "datainfo/accname.lub"], "AccNameTable", mergeAccessoryNames, onLoad(), null, false);
@@ -393650,7 +393691,7 @@ function createDBLoadPlan(DB, context) {
 						return;
 					}
 					loadPetInfo(DB.LUA_PATH + "datainfo/petinfo.lub", null, function() {
-						tryLoadLuaAliases(loadPetEvolution, getSystemAliases("System/PetEvolutionCln.lub"), null, onMonsterEnd);
+						tryLoadLuaAliases(loadPetEvolution, getSystemAliases("System/PetEvolutionCln.lub", usingEnglishProject), null, onMonsterEnd);
 					});
 				}, null, false);
 			} else loadLuaTable([DB.LUA_PATH + "datainfo/npcidentity.lub", DB.LUA_PATH + "datainfo/jobname.lub"], "JobNameTable", mergeMonsterNames, onLoad(), null, false);
@@ -393732,17 +393773,21 @@ function createDBLoadPlan(DB, context) {
 			if (PACKETVER.value >= 20160601) loadLaphineSysFile(DB.LUA_PATH + "datainfo/lapineddukddakbox.lub", null, onLoad());
 			if (PACKETVER.value >= 20170726) loadLaphineUpgFile(DB.LUA_PATH + "datainfo/lapineupgradebox.lub", null, onLoad());
 			if (PACKETVER.value >= 20211103) loadEnchantListFile(DB.LUA_PATH + "Enchant/EnchantList", onLoad());
-			if (Configs.get("enableMapName")) tryLoadLuaAliases(loadMapTbl, getSystemAliases("System/mapInfo.lub"), null, onLoad());
+			if (Configs.get("enableMapName")) tryLoadLuaAliases(loadMapTbl, getSystemAliases("System/mapInfo.lub", usingEnglishProject), null, onLoad());
 			const onSignBoardEnd = onLoad();
 			loadSignBoardList(DB.LUA_PATH + "SignBoardList.lub", null, () => {
-				loadSignBoardData("SystemEN/Sign_Data.lub", null, onSignBoardEnd);
+				tryLoadLuaAliases(loadSignBoardData, getSystemFileCandidates("System/Sign_Data.lub", usingEnglishProject), null, onSignBoardEnd);
 			});
-			if (Configs.get("enableCheckAttendance") && PACKETVER.value >= 20180307) loadAttendanceFile("System/CheckAttendance.lub", null, onLoad());
+			if (Configs.get("enableCheckAttendance") && PACKETVER.value >= 20180307) tryLoadLuaAliases(loadAttendanceFile, getSystemFileCandidates("System/CheckAttendance.lub", usingEnglishProject), null, onLoad());
 			const onQuestEnd = onLoad();
-			tryLoadLuaAliases(loadQuestInfo, getSystemAliases("System/OngoingQuestInfoList.lub"), null, () => {
-				loadQuestInfo("SystemEN/OngoingQuests.lub", null, onQuestEnd);
-			});
-			if (Configs.get("enableAchievements") && PACKETVER.value >= 20150513) loadLuaValue("System/achievement_list.lub", "achievement_tbl", mergeAchievements, onLoad());
+			const standardQuestAliases = getSystemAliases("System/OngoingQuestInfoList.lub", false);
+			if (usingEnglishProject) {
+				const englishQuestAliases = getEnglishProjectAliases("System/OngoingQuestInfoList.lub");
+				tryLoadLuaAliases(loadQuestInfo, standardQuestAliases, null, () => {
+					tryLoadLuaAliases(loadQuestInfo, englishQuestAliases, null, onQuestEnd);
+				});
+			} else tryLoadLuaAliases(loadQuestInfo, standardQuestAliases, null, onQuestEnd);
+			if (Configs.get("enableAchievements") && PACKETVER.value >= 20150513) tryLoadLuaAliases((filename, cb, done) => loadLuaValue(filename, "achievement_tbl", cb, done), getSystemFileCandidates("System/achievement_list.lub", usingEnglishProject), mergeAchievements, onLoad());
 			if (Configs.get("enableCashShop") && PACKETVER.value >= 2018e4) loadCashShopBanner(DB.LUA_PATH + "datainfo/tb_cashshop_banner.lub", null, onLoad());
 		} else {
 			loadTable("data/num2itemdisplaynametable.txt", "#", 2, legacyItemRows.unidentifiedDisplayName, onLoad(), true);
@@ -393760,11 +393805,15 @@ function createDBLoadPlan(DB, context) {
 		ExternalSettings.reset();
 		loadExternalSettings(DB.LUA_PATH + "service_korea/externalsettings_kr.lub", null, onLoad());
 		PrivateAirship.reset();
-		if (PACKETVER.value >= 20180321) tryLoadLuaAliases(loadPrivateAirship, ["System/PrivateAirplane_True.lub", ...getSystemAliases("System/PrivateAirplane.lub")], null, onLoad());
+		if (PACKETVER.value >= 20180321) tryLoadLuaAliases(loadPrivateAirship, getSystemAliases("System/PrivateAirplane.lub", usingEnglishProject, ["System/PrivateAirplane_True.lub"]), null, onLoad());
 		const onTownInfoEnd = onLoad();
-		loadTownInfoFile("System/Towninfo.lub", null, () => {
-			loadTownInfoFile("SystemEN/Towninfo.lub", null, onTownInfoEnd);
-		});
+		const standardTownFiles = getSystemFileCandidates("System/Towninfo.lub", false);
+		if (usingEnglishProject) {
+			const englishTownFiles = getEnglishProjectAliases("System/Towninfo.lub");
+			tryLoadLuaAliases(loadTownInfoFile, standardTownFiles, null, () => {
+				tryLoadLuaAliases(loadTownInfoFile, englishTownFiles, null, onTownInfoEnd);
+			});
+		} else tryLoadLuaAliases(loadTownInfoFile, standardTownFiles, null, onTownInfoEnd);
 		loadTable("data/metalprocessitemlist.txt", "#", 2, legacyItemRows.processitemlist, onLoad(), true);
 		loadTable("data/num2cardillustnametable.txt", "#", 2, legacyItemRows.illustResourcesName, onLoad());
 		loadTable("data/cardprefixnametable.txt", "#", 2, legacyItemRows.prefixName, onLoad(), true);
@@ -412100,1593 +412149,6 @@ var init_WeaponTableLoader = __esmMin((() => {
 	WEAPON_TABLE_PARSER_VERSION = 1;
 	userStringDecoder$2 = CodepageManager;
 }));
-// src/DB/TownInfo.js
-var exports$1;
-var init_TownInfo = __esmMin((() => {
-	exports$1 = {};
-	exports$1["einbech"] = [
-		{
-			Name: "Kafra Employee",
-			X: 181,
-			Y: 132,
-			Type: 6
-		},
-		{
-			Name: "Guide",
-			X: 67,
-			Y: 37,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 48,
-			Y: 214,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 176,
-			Y: 136,
-			Type: 0
-		}
-	];
-	exports$1["morocc"] = [
-		{
-			Name: "Kafra Employee",
-			X: 160,
-			Y: 258,
-			Type: 6
-		},
-		{
-			Name: "Kafra Employee",
-			X: 156,
-			Y: 97,
-			Type: 6
-		},
-		{
-			Name: "Guide",
-			X: 153,
-			Y: 286,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 154,
-			Y: 38,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 296,
-			Y: 213,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 28,
-			Y: 170,
-			Type: 4
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 253,
-			Y: 56,
-			Type: 1
-		},
-		{
-			Name: "Blacksmith",
-			X: 47,
-			Y: 47,
-			Type: 3
-		},
-		{
-			Name: "Inn",
-			X: 197,
-			Y: 66,
-			Type: 5
-		},
-		{
-			Name: "Inn",
-			X: 273,
-			Y: 269,
-			Type: 5
-		}
-	];
-	exports$1["pay_arche"] = [
-		{
-			Name: "Kafra Employee",
-			X: 55,
-			Y: 123,
-			Type: 6
-		},
-		{
-			Name: "Guide",
-			X: 86,
-			Y: 33,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 71,
-			Y: 156,
-			Type: 0
-		}
-	];
-	exports$1["aldebaran"] = [
-		{
-			Name: "Kafra Employee",
-			X: 143,
-			Y: 119,
-			Type: 6
-		},
-		{
-			Name: "Soldier",
-			X: 139,
-			Y: 63,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 243,
-			Y: 143,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 135,
-			Y: 243,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 36,
-			Y: 135,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 197,
-			Y: 70,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 72,
-			Y: 197,
-			Type: 1
-		}
-	];
-	exports$1["xmas"] = [
-		{
-			Name: "Lutie Guide",
-			X: 140,
-			Y: 137,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 122,
-			Y: 131,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 171,
-			Y: 158,
-			Type: 1
-		}
-	];
-	exports$1["gef_fild10"] = [{
-		Name: "Kafra Employee",
-		X: 73,
-		Y: 340,
-		Type: 6
-	}];
-	exports$1["mjolnir_02"] = [{
-		Name: "Kafra Employee",
-		X: 82,
-		Y: 362,
-		Type: 6
-	}];
-	exports$1["comodo"] = [
-		{
-			Name: "Kafra Employee",
-			X: 195,
-			Y: 150,
-			Type: 6
-		},
-		{
-			Name: "Comodo Tour Leader",
-			X: 322,
-			Y: 178,
-			Type: 4
-		},
-		{
-			Name: "Comodo Guide",
-			X: 197,
-			Y: 149,
-			Type: 4
-		},
-		{
-			Name: "Comodo Tour Leader",
-			X: 37,
-			Y: 219,
-			Type: 4
-		},
-		{
-			Name: "Comodo Guide",
-			X: 181,
-			Y: 347,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 92,
-			Y: 128,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 266,
-			Y: 74,
-			Type: 1
-		}
-	];
-	exports$1["gonryun"] = [
-		{
-			Name: "Kafra Employee",
-			X: 159,
-			Y: 122,
-			Type: 6
-		},
-		{
-			Name: "Kunroon Guide",
-			X: 163,
-			Y: 60,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 147,
-			Y: 84,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 174,
-			Y: 101,
-			Type: 1
-		},
-		{
-			Name: "Armor Dealer",
-			X: 173,
-			Y: 84,
-			Type: 2
-		}
-	];
-	exports$1["payon"] = [
-		{
-			Name: "Kafra Employee",
-			X: 181,
-			Y: 104,
-			Type: 6
-		},
-		{
-			Name: "Kafra Employee",
-			X: 175,
-			Y: 226,
-			Type: 6
-		},
-		{
-			Name: "Guide",
-			X: 160,
-			Y: 67,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 151,
-			Y: 182,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 221,
-			Y: 85,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 233,
-			Y: 324,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 144,
-			Y: 85,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 139,
-			Y: 159,
-			Type: 1
-		},
-		{
-			Name: "Antonio",
-			X: 144,
-			Y: 173,
-			Type: 3
-		},
-		{
-			Name: "Inn",
-			X: 220,
-			Y: 117,
-			Type: 5
-		}
-	];
-	exports$1["hugel"] = [
-		{
-			Name: "Cool Event Corp. Staff",
-			X: 88,
-			Y: 168,
-			Type: 6
-		},
-		{
-			Name: "Hugel Guide Granny",
-			X: 98,
-			Y: 56,
-			Type: 4
-		},
-		{
-			Name: "Guide Rich King",
-			X: 187,
-			Y: 172,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 93,
-			Y: 167,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 70,
-			Y: 158,
-			Type: 1
-		},
-		{
-			Name: "Inn",
-			X: 104,
-			Y: 79,
-			Type: 5
-		}
-	];
-	exports$1["moc_ruins"] = [
-		{
-			Name: "Kafra Employee",
-			X: 59,
-			Y: 157,
-			Type: 6
-		},
-		{
-			Name: "Guide",
-			X: 159,
-			Y: 53,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 70,
-			Y: 164,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 65,
-			Y: 44,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 91,
-			Y: 128,
-			Type: 0
-		},
-		{
-			Name: "Tool Dealer",
-			X: 114,
-			Y: 63,
-			Type: 0
-		}
-	];
-	exports$1["umbala"] = [
-		{
-			Name: "Kafra Employee",
-			X: 87,
-			Y: 160,
-			Type: 6
-		},
-		{
-			Name: "Explorer",
-			X: 128,
-			Y: 94,
-			Type: 4
-		},
-		{
-			Name: "Umbala Guide",
-			X: 99,
-			Y: 158,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 136,
-			Y: 127,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 126,
-			Y: 154,
-			Type: 1
-		}
-	];
-	exports$1["brasilis"] = [
-		{
-			Name: "Kafra Employee",
-			X: 197,
-			Y: 221,
-			Type: 6
-		},
-		{
-			Name: "Guide",
-			X: 219,
-			Y: 97,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 252,
-			Y: 257,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 244,
-			Y: 243,
-			Type: 1
-		},
-		{
-			Name: "Inn",
-			X: 274,
-			Y: 151,
-			Type: 5
-		}
-	];
-	exports$1["veins"] = [
-		{
-			Name: "Cool Event Corp. Staff",
-			X: 208,
-			Y: 128,
-			Type: 6
-		},
-		{
-			Name: "Veins Guide",
-			X: 210,
-			Y: 345,
-			Type: 4
-		},
-		{
-			Name: "Veins Guide",
-			X: 189,
-			Y: 101,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 230,
-			Y: 165,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 149,
-			Y: 180,
-			Type: 1
-		},
-		{
-			Name: "Inn",
-			X: 131,
-			Y: 280,
-			Type: 5
-		}
-	];
-	exports$1["izlu2dun"] = [{
-		Name: "Kafra Employee",
-		X: 106,
-		Y: 58,
-		Type: 6
-	}];
-	exports$1["malangdo"] = [
-		{
-			Name: "Kafra Employee",
-			X: 184,
-			Y: 138,
-			Type: 6
-		},
-		{
-			Name: "Guide",
-			X: 218,
-			Y: 101,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 232,
-			Y: 163,
-			Type: 0
-		},
-		{
-			Name: "Inn",
-			X: 147,
-			Y: 120,
-			Type: 5
-		}
-	];
-	exports$1["prt_fild05"] = [{
-		Name: "Kafra Employee",
-		X: 290,
-		Y: 224,
-		Type: 6
-	}, {
-		Name: "Tool Dealer",
-		X: 290,
-		Y: 221,
-		Type: 0
-	}];
-	exports$1["amatsu"] = [
-		{
-			Name: "Kafra Employee",
-			X: 102,
-			Y: 149,
-			Type: 6
-		},
-		{
-			Name: "Amatsu Guide",
-			X: 202,
-			Y: 91,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 96,
-			Y: 118,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 129,
-			Y: 117,
-			Type: 1
-		}
-	];
-	exports$1["yuno"] = [
-		{
-			Name: "Kafra Employee",
-			X: 327,
-			Y: 108,
-			Type: 6
-		},
-		{
-			Name: "Kafra Employee",
-			X: 277,
-			Y: 221,
-			Type: 6
-		},
-		{
-			Name: "Kafra Employee",
-			X: 152,
-			Y: 187,
-			Type: 6
-		},
-		{
-			Name: "Juno Guide",
-			X: 153,
-			Y: 47,
-			Type: 4
-		},
-		{
-			Name: "Yuno Guide",
-			X: 59,
-			Y: 212,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 193,
-			Y: 142,
-			Type: 0
-		},
-		{
-			Name: "Blacksmith",
-			X: 120,
-			Y: 138,
-			Type: 3
-		}
-	];
-	exports$1["einbroch"] = [
-		{
-			Name: "Kafra Employee",
-			X: 59,
-			Y: 203,
-			Type: 6
-		},
-		{
-			Name: "Kafra Employee",
-			X: 242,
-			Y: 205,
-			Type: 6
-		},
-		{
-			Name: "Guide",
-			X: 72,
-			Y: 202,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 155,
-			Y: 43,
-			Type: 4
-		},
-		{
-			Name: "Einbroch Guide",
-			X: 252,
-			Y: 320,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 162,
-			Y: 317,
-			Type: 4
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 215,
-			Y: 212,
-			Type: 1
-		},
-		{
-			Name: "Blacksmith",
-			X: 255,
-			Y: 109,
-			Type: 3
-		},
-		{
-			Name: "Inn",
-			X: 260,
-			Y: 201,
-			Type: 5
-		}
-	];
-	exports$1["alb2trea"] = [{
-		Name: "Kafra Employee",
-		X: 59,
-		Y: 69,
-		Type: 6
-	}];
-	exports$1["malaya"] = [
-		{
-			Name: "Kafra Employee",
-			X: 71,
-			Y: 79,
-			Type: 6
-		},
-		{
-			Name: "Kafra Employee",
-			X: 234,
-			Y: 204,
-			Type: 6
-		},
-		{
-			Name: "Guide",
-			X: 71,
-			Y: 72,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 250,
-			Y: 83,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 224,
-			Y: 204,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 298,
-			Y: 167,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 114,
-			Y: 212,
-			Type: 1
-		},
-		{
-			Name: "Inn",
-			X: 178,
-			Y: 211,
-			Type: 5
-		}
-	];
-	exports$1["dicastes01"] = [{
-		Name: "Kafra Employee",
-		X: 136,
-		Y: 106,
-		Type: 6
-	}, {
-		Name: "Traveler Ichack",
-		X: 189,
-		Y: 191,
-		Type: 4
-	}];
-	exports$1["mora"] = [
-		{
-			Name: "Kafra Employee",
-			X: 48,
-			Y: 127,
-			Type: 6
-		},
-		{
-			Name: "Raffle Guide",
-			X: 115,
-			Y: 138,
-			Type: 4
-		},
-		{
-			Name: "Raffle Guide",
-			X: 72,
-			Y: 51,
-			Type: 4
-		},
-		{
-			Name: "Raffle Guide",
-			X: 25,
-			Y: 158,
-			Type: 4
-		},
-		{
-			Name: "Raffle Guide",
-			X: 167,
-			Y: 76,
-			Type: 4
-		},
-		{
-			Name: "Raffle Guide",
-			X: 167,
-			Y: 76,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 112,
-			Y: 110,
-			Type: 0
-		},
-		{
-			Name: "Inn",
-			X: 44,
-			Y: 127,
-			Type: 5
-		}
-	];
-	exports$1["lighthalzen"] = [
-		{
-			Name: "Kafra Employee",
-			X: 191,
-			Y: 320,
-			Type: 6
-		},
-		{
-			Name: "Kafra Employee",
-			X: 164,
-			Y: 100,
-			Type: 6
-		},
-		{
-			Name: "Cool Event Corp. Staff",
-			X: 94,
-			Y: 248,
-			Type: 6
-		},
-		{
-			Name: "Guide",
-			X: 207,
-			Y: 310,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 220,
-			Y: 311,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 154,
-			Y: 100,
-			Type: 4
-		},
-		{
-			Name: "Lighthalzen Guide",
-			X: 247,
-			Y: 82,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 307,
-			Y: 224,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 199,
-			Y: 163,
-			Type: 0
-		},
-		{
-			Name: "Tool Dealer",
-			X: 324,
-			Y: 301,
-			Type: 0
-		},
-		{
-			Name: "Inn",
-			X: 159,
-			Y: 133,
-			Type: 5
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 196,
-			Y: 46,
-			Type: 1
-		}
-	];
-	exports$1["geffen"] = [
-		{
-			Name: "Kafra Employee",
-			X: 120,
-			Y: 62,
-			Type: 6
-		},
-		{
-			Name: "Kafra Employee",
-			X: 203,
-			Y: 123,
-			Type: 6
-		},
-		{
-			Name: "Guide",
-			X: 203,
-			Y: 116,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 118,
-			Y: 62,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 36,
-			Y: 123,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 123,
-			Y: 203,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 44,
-			Y: 86,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 99,
-			Y: 140,
-			Type: 1
-		},
-		{
-			Name: "Blacksmith",
-			X: 182,
-			Y: 59,
-			Type: 3
-		},
-		{
-			Name: "Inn",
-			X: 172,
-			Y: 174,
-			Type: 5
-		}
-	];
-	exports$1["moscovia"] = [
-		{
-			Name: "Kafra Staff",
-			X: 223,
-			Y: 191,
-			Type: 6
-		},
-		{
-			Name: "Moscovia Guide",
-			X: 161,
-			Y: 76,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 223,
-			Y: 174,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 185,
-			Y: 189,
-			Type: 1
-		},
-		{
-			Name: "Inn",
-			X: 229,
-			Y: 208,
-			Type: 5
-		},
-		{
-			Name: "Armor Dealer",
-			X: 203,
-			Y: 170,
-			Type: 2
-		}
-	];
-	exports$1["ayothaya"] = [
-		{
-			Name: "Kafra Employee",
-			X: 212,
-			Y: 169,
-			Type: 6
-		},
-		{
-			Name: "Noi",
-			X: 203,
-			Y: 169,
-			Type: 4
-		},
-		{
-			Name: "Ayothaya Guide Noa",
-			X: 146,
-			Y: 86,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 131,
-			Y: 86,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 165,
-			Y: 90,
-			Type: 1
-		}
-	];
-	exports$1["alberta"] = [
-		{
-			Name: "Kafra Employee",
-			X: 28,
-			Y: 229,
-			Type: 6
-		},
-		{
-			Name: "Kafra Employee",
-			X: 113,
-			Y: 60,
-			Type: 6
-		},
-		{
-			Name: "Guide",
-			X: 23,
-			Y: 238,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 184,
-			Y: 143,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 120,
-			Y: 60,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 98,
-			Y: 154,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 117,
-			Y: 37,
-			Type: 1
-		},
-		{
-			Name: "Blacksmith",
-			X: 35,
-			Y: 41,
-			Type: 3
-		},
-		{
-			Name: "Inn",
-			X: 65,
-			Y: 233,
-			Type: 5
-		}
-	];
-	exports$1["louyang"] = [
-		{
-			Name: "Kafra Employee",
-			X: 210,
-			Y: 104,
-			Type: 6
-		},
-		{
-			Name: "Information Envoy",
-			X: 224,
-			Y: 104,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 135,
-			Y: 98,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 145,
-			Y: 172,
-			Type: 1
-		}
-	];
-	exports$1["dewata"] = [
-		{
-			Name: "Kafra Employee",
-			X: 202,
-			Y: 184,
-			Type: 6
-		},
-		{
-			Name: "Dewata Guide",
-			X: 202,
-			Y: 106,
-			Type: 4
-		},
-		{
-			Name: "Dewata Guide",
-			X: 197,
-			Y: 184,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 182,
-			Y: 164,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 218,
-			Y: 164,
-			Type: 1
-		},
-		{
-			Name: "Armor Dealer",
-			X: 158,
-			Y: 182,
-			Type: 2
-		}
-	];
-	exports$1["prontera"] = [
-		{
-			Name: "Kafra Employee",
-			X: 146,
-			Y: 89,
-			Type: 6
-		},
-		{
-			Name: "Kafra Employee",
-			X: 151,
-			Y: 29,
-			Type: 6
-		},
-		{
-			Name: "Kafra Employee",
-			X: 282,
-			Y: 200,
-			Type: 6
-		},
-		{
-			Name: "Kafra Employee",
-			X: 29,
-			Y: 207,
-			Type: 6
-		},
-		{
-			Name: "Kafra Employee",
-			X: 152,
-			Y: 326,
-			Type: 6
-		},
-		{
-			Name: "Guide",
-			X: 154,
-			Y: 187,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 282,
-			Y: 208,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 29,
-			Y: 200,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 160,
-			Y: 29,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 151,
-			Y: 330,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 134,
-			Y: 221,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 175,
-			Y: 220,
-			Type: 1
-		},
-		{
-			Name: "Blacksmith",
-			X: 179,
-			Y: 184,
-			Type: 3
-		},
-		{
-			Name: "Inn",
-			X: 204,
-			Y: 191,
-			Type: 5
-		},
-		{
-			Name: "Inn",
-			X: 107,
-			Y: 218,
-			Type: 5
-		}
-	];
-	exports$1["rachel"] = [
-		{
-			Name: "Cool Event Corp. Staff",
-			X: 109,
-			Y: 138,
-			Type: 6
-		},
-		{
-			Name: "Rachel Guide",
-			X: 138,
-			Y: 146,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 83,
-			Y: 78,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 42,
-			Y: 87,
-			Type: 1
-		},
-		{
-			Name: "Inn",
-			X: 115,
-			Y: 149,
-			Type: 5
-		}
-	];
-	exports$1["niflheim"] = [
-		{
-			Name: "Kafra Employee",
-			X: 202,
-			Y: 180,
-			Type: 6
-		},
-		{
-			Name: "Niflheim Guide",
-			X: 201,
-			Y: 187,
-			Type: 4
-		},
-		{
-			Name: "Tool Dealer",
-			X: 217,
-			Y: 196,
-			Type: 0
-		},
-		{
-			Name: "Weapon Dealer",
-			X: 216,
-			Y: 171,
-			Type: 1
-		}
-	];
-	exports$1["izlude"] = [
-		{
-			Name: "Kafra Employee",
-			X: 128,
-			Y: 148,
-			Type: 6
-		},
-		{
-			Name: "Guide",
-			X: 129,
-			Y: 175,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 133,
-			Y: 113,
-			Type: 4
-		},
-		{
-			Name: "Guide",
-			X: 120,
-			Y: 206,
-			Type: 4
-		},
-		{
-			Name: "Store",
-			X: 112,
-			Y: 179,
-			Type: 0
-		},
-		{
-			Name: "Blacksmith",
-			X: 162,
-			Y: 125,
-			Type: 3
-		}
-	];
-}));
-// src/DB/Map/MapLoaders.js
-function createMapLoaders(getUserCharpage) {
-	const userStringDecoder = CodepageManager;
-	const resolveUserCharpage = typeof getUserCharpage === "function" ? getUserCharpage : () => getUserCharpage;
-	function loadWorldMapInfo(basePath, onEnd) {
-		const files = [
-			"worldviewdata_language.lub",
-			"worldviewdata_list.lub",
-			"worldviewdata_table.lub"
-		];
-		const dirPath = basePath.endsWith("/") ? basePath : basePath + "/";
-		const loadedBuffers = [];
-		function loadNext(index) {
-			if (index >= files.length) {
-				processWorldMapLua();
-				return;
-			}
-			const fullPath = dirPath + files[index];
-			console.log("Loading file \"" + fullPath + "\"...");
-			Client.loadFile(fullPath, function(data) {
-				loadedBuffers.push({
-					name: files[index],
-					data
-				});
-				loadNext(index + 1);
-			}, function() {
-				console.error("[loadWorldMapInfo] - Failed to load " + fullPath);
-				if (onEnd) onEnd();
-			});
-		}
-		async function processWorldMapLua() {
-			try {
-				const userCharpage = resolveUserCharpage();
-				const sourceKeys = loadedBuffers.map((f) => dirPath + f.name);
-				const rawBuffers = loadedBuffers.map((f) => f.data instanceof ArrayBuffer ? new Uint8Array(f.data) : f.data);
-				const { data: parsedWorlds, fromCache } = await ParsedTableCache.getOrParseLua({
-					lua,
-					tableId: "worldMapInfo",
-					sourceKey: sourceKeys,
-					buffers: rawBuffers,
-					charpage: userCharpage,
-					parserVersion: MAP_LUA_PARSER_VERSION,
-					parse: async () => {
-						const worlds = [];
-						const ctx = lua.ctx;
-						ctx.AddWorldMapCategory = (id, name, tableKey) => {
-							const decodedName = userStringDecoder.decode(name);
-							const decodedId = userStringDecoder.decode(id);
-							const decodedTableKey = userStringDecoder.decode(tableKey);
-							worlds.push({
-								id: decodedId || decodedTableKey,
-								ep_from: 0,
-								ep_to: 99,
-								name: decodedName,
-								maps: [],
-								_tableKey: decodedTableKey
-							});
-							return 1;
-						};
-						ctx.AddMapToWorld = (dgIndex, worldTableKey, rswName, left, top, right, bottom, nameDisplay, level, mapType) => {
-							const decodedTableKey = userStringDecoder.decode(worldTableKey);
-							let decodedRsw = userStringDecoder.decode(rswName);
-							const decodedName = userStringDecoder.decode(nameDisplay, userCharpage);
-							const decodedLevel = level ? userStringDecoder.decode(level) : "";
-							const world = worlds.find((w) => w._tableKey === decodedTableKey);
-							if (mapType === 1 && world) {
-								const originalMap = world.maps.find((m) => m.index === dgIndex && m.type === 0);
-								if (originalMap) decodedRsw = originalMap.id;
-							}
-							if (world) {
-								const mapId = decodedRsw.toLowerCase().replace(".rsw", "").replace(".gat", "");
-								world.maps.push({
-									index: dgIndex,
-									id: mapId,
-									ep_from: 0,
-									ep_to: 99,
-									name: decodedName,
-									top,
-									left,
-									width: right - left,
-									height: bottom - top,
-									moblevel: decodedLevel,
-									type: mapType
-								});
-							}
-							return 1;
-						};
-						try {
-							for (let i = 0; i < loadedBuffers.length; i++) {
-								lua.mountFile(loadedBuffers[i].name, rawBuffers[i]);
-								await lua.doFile(loadedBuffers[i].name);
-							}
-							lua.doStringSync(`
-								function main_worldmap_process()
-									if World_List == nil then return end
-
-									for _, worldData in ipairs(World_List) do
-										local worldName = worldData[1]
-										local mainTableStr = worldData[2]
-										local dgTableStr = worldData[3]
-										local resourceStr = worldData[4]
-
-										AddWorldMapCategory(resourceStr, worldName, mainTableStr)
-
-										local mapTable = _G[mainTableStr]
-
-										if mapTable ~= nil then
-											for _, mapEntry in ipairs(mapTable) do
-												local index = mapEntry[1]
-												local rswName = mapEntry[2]
-												local left = mapEntry[3]
-												local top = mapEntry[4]
-												local right = mapEntry[5]
-												local bottom = mapEntry[6]
-												local nameDisplay = mapEntry[7] or ""
-												local level = mapEntry[8] or 0
-
-												AddMapToWorld(index, mainTableStr, rswName, left, top, right, bottom, nameDisplay, level, 0)
-											end
-										end
-
-										mapTable = _G[dgTableStr]
-
-										if mapTable ~= nil then
-											for _, mapEntry in ipairs(mapTable) do
-												local index = mapEntry[1]
-												local left = mapEntry[2]
-												local top = mapEntry[3]
-												local right = mapEntry[4]
-												local bottom = mapEntry[5]
-												local nameDisplay = mapEntry[6] or ""
-												local level = mapEntry[7] or 0
-
-												AddMapToWorld(index, mainTableStr, "", left, top, right, bottom, nameDisplay, level, 1)
-											end
-										end
-
-									end
-								end
-								main_worldmap_process()
-							`);
-						} finally {
-							loadedBuffers.forEach((f) => lua.unmountFile(f.name));
-						}
-						worlds.forEach((w) => delete w._tableKey);
-						return worlds;
-					}
-				});
-				if (fromCache) console.log("Loaded \"" + dirPath + "worldviewdata_*.lub\" from parsed cache.");
-				if (Array.isArray(parsedWorlds)) WorldMap_default$3.splice(0, WorldMap_default$3.length, ...parsedWorlds);
-			} catch (e) {
-				console.error("[loadWorldMapInfo] Lua Error:", e);
-			} finally {
-				if (onEnd) onEnd();
-			}
-		}
-		loadNext(0);
-	}
-	function loadTownInfoFile(filename, callback, onEnd) {
-		Client.loadFile(filename, async function(file) {
-			try {
-				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				if (!buffer || !(buffer.byteLength > 0)) return;
-				const userCharpage = resolveUserCharpage();
-				const { data: parsedTowns, fromCache } = await ParsedTableCache.getOrParseLua({
-					lua,
-					tableId: "townInfo",
-					sourceKey: filename,
-					buffers: [buffer],
-					charpage: userCharpage,
-					parserVersion: MAP_LUA_PARSER_VERSION,
-					parse: async () => {
-						console.log("Loading file \"" + filename + "\"...");
-						const towns = {};
-						const ctx = lua.ctx;
-						ctx.AddTownInfo = function AddTownInfo(mapName, name, X, Y, TYPE) {
-							mapName = userStringDecoder.decode(mapName);
-							towns[mapName] = [];
-							towns[mapName].push({
-								Name: userStringDecoder.decode(name, userCharpage),
-								X,
-								Y,
-								Type: TYPE
-							});
-						};
-						try {
-							lua.mountFile(filename, buffer);
-							await lua.doFile(filename);
-							lua.doStringSync("main()");
-						} finally {
-							lua.unmountFile(filename);
-						}
-						return towns;
-					}
-				});
-				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
-				if (parsedTowns) Object.assign(exports$1, parsedTowns);
-			} catch (error) {
-				console.error("[loadTownInfoFile] Error: ", error);
-			} finally {
-				onEnd();
-			}
-		}, onEnd);
-	}
-	function loadPrivateAirship(filename, callback, onEnd) {
-		Client.loadFile(filename, async function(file) {
-			let success = false;
-			try {
-				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				if (!buffer || !(buffer.byteLength > 0)) return;
-				const { data: parsedAirship, fromCache } = await ParsedTableCache.getOrParseLua({
-					lua,
-					tableId: "privateAirship",
-					sourceKey: filename,
-					buffers: [buffer],
-					charpage: "default",
-					parserVersion: MAP_LUA_PARSER_VERSION,
-					parse: async () => {
-						console.log("Loading file \"" + filename + "\"...");
-						const startable = [];
-						const endable = [];
-						const needItems = [];
-						const ctx = lua.ctx;
-						ctx.InsertStartableMap = (mapName) => {
-							startable.push(userStringDecoder.decode(mapName));
-							return 1;
-						};
-						ctx.InsertEndableMap = (mapName) => {
-							endable.push(userStringDecoder.decode(mapName));
-							return 1;
-						};
-						ctx.InsertNeedItem = (itemId) => {
-							needItems.push(itemId);
-							return 1;
-						};
-						try {
-							lua.mountFile(filename, buffer);
-							await lua.doFile(filename);
-							lua.doStringSync("main()");
-						} finally {
-							lua.unmountFile(filename);
-						}
-						return {
-							startable,
-							endable,
-							needItems
-						};
-					}
-				});
-				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
-				PrivateAirship$1.reset();
-				if (parsedAirship) {
-					for (let i = 0; i < parsedAirship.startable.length; ++i) PrivateAirship$1.addStartableMap(parsedAirship.startable[i]);
-					for (let i = 0; i < parsedAirship.endable.length; ++i) PrivateAirship$1.addEndableMap(parsedAirship.endable[i]);
-					for (let i = 0; i < parsedAirship.needItems.length; ++i) PrivateAirship$1.addNeedItem(parsedAirship.needItems[i]);
-				}
-				success = PrivateAirship$1.isLoaded();
-			} catch (error) {
-				console.error("[loadPrivateAirship] Error: ", error);
-				PrivateAirship$1.reset();
-			} finally {
-				onEnd(success);
-			}
-		}, () => onEnd(false));
-	}
-	return {
-		loadWorldMapInfo,
-		loadTownInfoFile,
-		loadPrivateAirship
-	};
-}
-var MAP_LUA_PARSER_VERSION;
-var init_MapLoaders = __esmMin((() => {
-	init_CodepageManager();
-	init_LuaRuntime();
-	init_ParsedTableCache();
-	init_WorldMap$3();
-	init_TownInfo();
-	init_PrivateAirship$3();
-	init_Client();
-	MAP_LUA_PARSER_VERSION = 1;
-}));
 // src/DB/Map/MapTable.js
 var MapInfo;
 var init_MapTable = __esmMin((() => {
@@ -420602,9 +419064,1325 @@ var init_MapTable = __esmMin((() => {
 		"que_dan01.rsw": { displayName: "Hugel Field" }
 	};
 }));
+// src/DB/TownInfo.js
+var exports$1;
+var init_TownInfo = __esmMin((() => {
+	exports$1 = {};
+	exports$1["einbech"] = [
+		{
+			Name: "Kafra Employee",
+			X: 181,
+			Y: 132,
+			Type: 6
+		},
+		{
+			Name: "Guide",
+			X: 67,
+			Y: 37,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 48,
+			Y: 214,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 176,
+			Y: 136,
+			Type: 0
+		}
+	];
+	exports$1["morocc"] = [
+		{
+			Name: "Kafra Employee",
+			X: 160,
+			Y: 258,
+			Type: 6
+		},
+		{
+			Name: "Kafra Employee",
+			X: 156,
+			Y: 97,
+			Type: 6
+		},
+		{
+			Name: "Guide",
+			X: 153,
+			Y: 286,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 154,
+			Y: 38,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 296,
+			Y: 213,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 28,
+			Y: 170,
+			Type: 4
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 253,
+			Y: 56,
+			Type: 1
+		},
+		{
+			Name: "Blacksmith",
+			X: 47,
+			Y: 47,
+			Type: 3
+		},
+		{
+			Name: "Inn",
+			X: 197,
+			Y: 66,
+			Type: 5
+		},
+		{
+			Name: "Inn",
+			X: 273,
+			Y: 269,
+			Type: 5
+		}
+	];
+	exports$1["pay_arche"] = [
+		{
+			Name: "Kafra Employee",
+			X: 55,
+			Y: 123,
+			Type: 6
+		},
+		{
+			Name: "Guide",
+			X: 86,
+			Y: 33,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 71,
+			Y: 156,
+			Type: 0
+		}
+	];
+	exports$1["aldebaran"] = [
+		{
+			Name: "Kafra Employee",
+			X: 143,
+			Y: 119,
+			Type: 6
+		},
+		{
+			Name: "Soldier",
+			X: 139,
+			Y: 63,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 243,
+			Y: 143,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 135,
+			Y: 243,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 36,
+			Y: 135,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 197,
+			Y: 70,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 72,
+			Y: 197,
+			Type: 1
+		}
+	];
+	exports$1["xmas"] = [
+		{
+			Name: "Lutie Guide",
+			X: 140,
+			Y: 137,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 122,
+			Y: 131,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 171,
+			Y: 158,
+			Type: 1
+		}
+	];
+	exports$1["gef_fild10"] = [{
+		Name: "Kafra Employee",
+		X: 73,
+		Y: 340,
+		Type: 6
+	}];
+	exports$1["mjolnir_02"] = [{
+		Name: "Kafra Employee",
+		X: 82,
+		Y: 362,
+		Type: 6
+	}];
+	exports$1["comodo"] = [
+		{
+			Name: "Kafra Employee",
+			X: 195,
+			Y: 150,
+			Type: 6
+		},
+		{
+			Name: "Comodo Tour Leader",
+			X: 322,
+			Y: 178,
+			Type: 4
+		},
+		{
+			Name: "Comodo Guide",
+			X: 197,
+			Y: 149,
+			Type: 4
+		},
+		{
+			Name: "Comodo Tour Leader",
+			X: 37,
+			Y: 219,
+			Type: 4
+		},
+		{
+			Name: "Comodo Guide",
+			X: 181,
+			Y: 347,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 92,
+			Y: 128,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 266,
+			Y: 74,
+			Type: 1
+		}
+	];
+	exports$1["gonryun"] = [
+		{
+			Name: "Kafra Employee",
+			X: 159,
+			Y: 122,
+			Type: 6
+		},
+		{
+			Name: "Kunroon Guide",
+			X: 163,
+			Y: 60,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 147,
+			Y: 84,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 174,
+			Y: 101,
+			Type: 1
+		},
+		{
+			Name: "Armor Dealer",
+			X: 173,
+			Y: 84,
+			Type: 2
+		}
+	];
+	exports$1["payon"] = [
+		{
+			Name: "Kafra Employee",
+			X: 181,
+			Y: 104,
+			Type: 6
+		},
+		{
+			Name: "Kafra Employee",
+			X: 175,
+			Y: 226,
+			Type: 6
+		},
+		{
+			Name: "Guide",
+			X: 160,
+			Y: 67,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 151,
+			Y: 182,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 221,
+			Y: 85,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 233,
+			Y: 324,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 144,
+			Y: 85,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 139,
+			Y: 159,
+			Type: 1
+		},
+		{
+			Name: "Antonio",
+			X: 144,
+			Y: 173,
+			Type: 3
+		},
+		{
+			Name: "Inn",
+			X: 220,
+			Y: 117,
+			Type: 5
+		}
+	];
+	exports$1["hugel"] = [
+		{
+			Name: "Cool Event Corp. Staff",
+			X: 88,
+			Y: 168,
+			Type: 6
+		},
+		{
+			Name: "Hugel Guide Granny",
+			X: 98,
+			Y: 56,
+			Type: 4
+		},
+		{
+			Name: "Guide Rich King",
+			X: 187,
+			Y: 172,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 93,
+			Y: 167,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 70,
+			Y: 158,
+			Type: 1
+		},
+		{
+			Name: "Inn",
+			X: 104,
+			Y: 79,
+			Type: 5
+		}
+	];
+	exports$1["moc_ruins"] = [
+		{
+			Name: "Kafra Employee",
+			X: 59,
+			Y: 157,
+			Type: 6
+		},
+		{
+			Name: "Guide",
+			X: 159,
+			Y: 53,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 70,
+			Y: 164,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 65,
+			Y: 44,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 91,
+			Y: 128,
+			Type: 0
+		},
+		{
+			Name: "Tool Dealer",
+			X: 114,
+			Y: 63,
+			Type: 0
+		}
+	];
+	exports$1["umbala"] = [
+		{
+			Name: "Kafra Employee",
+			X: 87,
+			Y: 160,
+			Type: 6
+		},
+		{
+			Name: "Explorer",
+			X: 128,
+			Y: 94,
+			Type: 4
+		},
+		{
+			Name: "Umbala Guide",
+			X: 99,
+			Y: 158,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 136,
+			Y: 127,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 126,
+			Y: 154,
+			Type: 1
+		}
+	];
+	exports$1["brasilis"] = [
+		{
+			Name: "Kafra Employee",
+			X: 197,
+			Y: 221,
+			Type: 6
+		},
+		{
+			Name: "Guide",
+			X: 219,
+			Y: 97,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 252,
+			Y: 257,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 244,
+			Y: 243,
+			Type: 1
+		},
+		{
+			Name: "Inn",
+			X: 274,
+			Y: 151,
+			Type: 5
+		}
+	];
+	exports$1["veins"] = [
+		{
+			Name: "Cool Event Corp. Staff",
+			X: 208,
+			Y: 128,
+			Type: 6
+		},
+		{
+			Name: "Veins Guide",
+			X: 210,
+			Y: 345,
+			Type: 4
+		},
+		{
+			Name: "Veins Guide",
+			X: 189,
+			Y: 101,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 230,
+			Y: 165,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 149,
+			Y: 180,
+			Type: 1
+		},
+		{
+			Name: "Inn",
+			X: 131,
+			Y: 280,
+			Type: 5
+		}
+	];
+	exports$1["izlu2dun"] = [{
+		Name: "Kafra Employee",
+		X: 106,
+		Y: 58,
+		Type: 6
+	}];
+	exports$1["malangdo"] = [
+		{
+			Name: "Kafra Employee",
+			X: 184,
+			Y: 138,
+			Type: 6
+		},
+		{
+			Name: "Guide",
+			X: 218,
+			Y: 101,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 232,
+			Y: 163,
+			Type: 0
+		},
+		{
+			Name: "Inn",
+			X: 147,
+			Y: 120,
+			Type: 5
+		}
+	];
+	exports$1["prt_fild05"] = [{
+		Name: "Kafra Employee",
+		X: 290,
+		Y: 224,
+		Type: 6
+	}, {
+		Name: "Tool Dealer",
+		X: 290,
+		Y: 221,
+		Type: 0
+	}];
+	exports$1["amatsu"] = [
+		{
+			Name: "Kafra Employee",
+			X: 102,
+			Y: 149,
+			Type: 6
+		},
+		{
+			Name: "Amatsu Guide",
+			X: 202,
+			Y: 91,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 96,
+			Y: 118,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 129,
+			Y: 117,
+			Type: 1
+		}
+	];
+	exports$1["yuno"] = [
+		{
+			Name: "Kafra Employee",
+			X: 327,
+			Y: 108,
+			Type: 6
+		},
+		{
+			Name: "Kafra Employee",
+			X: 277,
+			Y: 221,
+			Type: 6
+		},
+		{
+			Name: "Kafra Employee",
+			X: 152,
+			Y: 187,
+			Type: 6
+		},
+		{
+			Name: "Juno Guide",
+			X: 153,
+			Y: 47,
+			Type: 4
+		},
+		{
+			Name: "Yuno Guide",
+			X: 59,
+			Y: 212,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 193,
+			Y: 142,
+			Type: 0
+		},
+		{
+			Name: "Blacksmith",
+			X: 120,
+			Y: 138,
+			Type: 3
+		}
+	];
+	exports$1["einbroch"] = [
+		{
+			Name: "Kafra Employee",
+			X: 59,
+			Y: 203,
+			Type: 6
+		},
+		{
+			Name: "Kafra Employee",
+			X: 242,
+			Y: 205,
+			Type: 6
+		},
+		{
+			Name: "Guide",
+			X: 72,
+			Y: 202,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 155,
+			Y: 43,
+			Type: 4
+		},
+		{
+			Name: "Einbroch Guide",
+			X: 252,
+			Y: 320,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 162,
+			Y: 317,
+			Type: 4
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 215,
+			Y: 212,
+			Type: 1
+		},
+		{
+			Name: "Blacksmith",
+			X: 255,
+			Y: 109,
+			Type: 3
+		},
+		{
+			Name: "Inn",
+			X: 260,
+			Y: 201,
+			Type: 5
+		}
+	];
+	exports$1["alb2trea"] = [{
+		Name: "Kafra Employee",
+		X: 59,
+		Y: 69,
+		Type: 6
+	}];
+	exports$1["malaya"] = [
+		{
+			Name: "Kafra Employee",
+			X: 71,
+			Y: 79,
+			Type: 6
+		},
+		{
+			Name: "Kafra Employee",
+			X: 234,
+			Y: 204,
+			Type: 6
+		},
+		{
+			Name: "Guide",
+			X: 71,
+			Y: 72,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 250,
+			Y: 83,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 224,
+			Y: 204,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 298,
+			Y: 167,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 114,
+			Y: 212,
+			Type: 1
+		},
+		{
+			Name: "Inn",
+			X: 178,
+			Y: 211,
+			Type: 5
+		}
+	];
+	exports$1["dicastes01"] = [{
+		Name: "Kafra Employee",
+		X: 136,
+		Y: 106,
+		Type: 6
+	}, {
+		Name: "Traveler Ichack",
+		X: 189,
+		Y: 191,
+		Type: 4
+	}];
+	exports$1["mora"] = [
+		{
+			Name: "Kafra Employee",
+			X: 48,
+			Y: 127,
+			Type: 6
+		},
+		{
+			Name: "Raffle Guide",
+			X: 115,
+			Y: 138,
+			Type: 4
+		},
+		{
+			Name: "Raffle Guide",
+			X: 72,
+			Y: 51,
+			Type: 4
+		},
+		{
+			Name: "Raffle Guide",
+			X: 25,
+			Y: 158,
+			Type: 4
+		},
+		{
+			Name: "Raffle Guide",
+			X: 167,
+			Y: 76,
+			Type: 4
+		},
+		{
+			Name: "Raffle Guide",
+			X: 167,
+			Y: 76,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 112,
+			Y: 110,
+			Type: 0
+		},
+		{
+			Name: "Inn",
+			X: 44,
+			Y: 127,
+			Type: 5
+		}
+	];
+	exports$1["lighthalzen"] = [
+		{
+			Name: "Kafra Employee",
+			X: 191,
+			Y: 320,
+			Type: 6
+		},
+		{
+			Name: "Kafra Employee",
+			X: 164,
+			Y: 100,
+			Type: 6
+		},
+		{
+			Name: "Cool Event Corp. Staff",
+			X: 94,
+			Y: 248,
+			Type: 6
+		},
+		{
+			Name: "Guide",
+			X: 207,
+			Y: 310,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 220,
+			Y: 311,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 154,
+			Y: 100,
+			Type: 4
+		},
+		{
+			Name: "Lighthalzen Guide",
+			X: 247,
+			Y: 82,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 307,
+			Y: 224,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 199,
+			Y: 163,
+			Type: 0
+		},
+		{
+			Name: "Tool Dealer",
+			X: 324,
+			Y: 301,
+			Type: 0
+		},
+		{
+			Name: "Inn",
+			X: 159,
+			Y: 133,
+			Type: 5
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 196,
+			Y: 46,
+			Type: 1
+		}
+	];
+	exports$1["geffen"] = [
+		{
+			Name: "Kafra Employee",
+			X: 120,
+			Y: 62,
+			Type: 6
+		},
+		{
+			Name: "Kafra Employee",
+			X: 203,
+			Y: 123,
+			Type: 6
+		},
+		{
+			Name: "Guide",
+			X: 203,
+			Y: 116,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 118,
+			Y: 62,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 36,
+			Y: 123,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 123,
+			Y: 203,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 44,
+			Y: 86,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 99,
+			Y: 140,
+			Type: 1
+		},
+		{
+			Name: "Blacksmith",
+			X: 182,
+			Y: 59,
+			Type: 3
+		},
+		{
+			Name: "Inn",
+			X: 172,
+			Y: 174,
+			Type: 5
+		}
+	];
+	exports$1["moscovia"] = [
+		{
+			Name: "Kafra Staff",
+			X: 223,
+			Y: 191,
+			Type: 6
+		},
+		{
+			Name: "Moscovia Guide",
+			X: 161,
+			Y: 76,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 223,
+			Y: 174,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 185,
+			Y: 189,
+			Type: 1
+		},
+		{
+			Name: "Inn",
+			X: 229,
+			Y: 208,
+			Type: 5
+		},
+		{
+			Name: "Armor Dealer",
+			X: 203,
+			Y: 170,
+			Type: 2
+		}
+	];
+	exports$1["ayothaya"] = [
+		{
+			Name: "Kafra Employee",
+			X: 212,
+			Y: 169,
+			Type: 6
+		},
+		{
+			Name: "Noi",
+			X: 203,
+			Y: 169,
+			Type: 4
+		},
+		{
+			Name: "Ayothaya Guide Noa",
+			X: 146,
+			Y: 86,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 131,
+			Y: 86,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 165,
+			Y: 90,
+			Type: 1
+		}
+	];
+	exports$1["alberta"] = [
+		{
+			Name: "Kafra Employee",
+			X: 28,
+			Y: 229,
+			Type: 6
+		},
+		{
+			Name: "Kafra Employee",
+			X: 113,
+			Y: 60,
+			Type: 6
+		},
+		{
+			Name: "Guide",
+			X: 23,
+			Y: 238,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 184,
+			Y: 143,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 120,
+			Y: 60,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 98,
+			Y: 154,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 117,
+			Y: 37,
+			Type: 1
+		},
+		{
+			Name: "Blacksmith",
+			X: 35,
+			Y: 41,
+			Type: 3
+		},
+		{
+			Name: "Inn",
+			X: 65,
+			Y: 233,
+			Type: 5
+		}
+	];
+	exports$1["louyang"] = [
+		{
+			Name: "Kafra Employee",
+			X: 210,
+			Y: 104,
+			Type: 6
+		},
+		{
+			Name: "Information Envoy",
+			X: 224,
+			Y: 104,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 135,
+			Y: 98,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 145,
+			Y: 172,
+			Type: 1
+		}
+	];
+	exports$1["dewata"] = [
+		{
+			Name: "Kafra Employee",
+			X: 202,
+			Y: 184,
+			Type: 6
+		},
+		{
+			Name: "Dewata Guide",
+			X: 202,
+			Y: 106,
+			Type: 4
+		},
+		{
+			Name: "Dewata Guide",
+			X: 197,
+			Y: 184,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 182,
+			Y: 164,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 218,
+			Y: 164,
+			Type: 1
+		},
+		{
+			Name: "Armor Dealer",
+			X: 158,
+			Y: 182,
+			Type: 2
+		}
+	];
+	exports$1["prontera"] = [
+		{
+			Name: "Kafra Employee",
+			X: 146,
+			Y: 89,
+			Type: 6
+		},
+		{
+			Name: "Kafra Employee",
+			X: 151,
+			Y: 29,
+			Type: 6
+		},
+		{
+			Name: "Kafra Employee",
+			X: 282,
+			Y: 200,
+			Type: 6
+		},
+		{
+			Name: "Kafra Employee",
+			X: 29,
+			Y: 207,
+			Type: 6
+		},
+		{
+			Name: "Kafra Employee",
+			X: 152,
+			Y: 326,
+			Type: 6
+		},
+		{
+			Name: "Guide",
+			X: 154,
+			Y: 187,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 282,
+			Y: 208,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 29,
+			Y: 200,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 160,
+			Y: 29,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 151,
+			Y: 330,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 134,
+			Y: 221,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 175,
+			Y: 220,
+			Type: 1
+		},
+		{
+			Name: "Blacksmith",
+			X: 179,
+			Y: 184,
+			Type: 3
+		},
+		{
+			Name: "Inn",
+			X: 204,
+			Y: 191,
+			Type: 5
+		},
+		{
+			Name: "Inn",
+			X: 107,
+			Y: 218,
+			Type: 5
+		}
+	];
+	exports$1["rachel"] = [
+		{
+			Name: "Cool Event Corp. Staff",
+			X: 109,
+			Y: 138,
+			Type: 6
+		},
+		{
+			Name: "Rachel Guide",
+			X: 138,
+			Y: 146,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 83,
+			Y: 78,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 42,
+			Y: 87,
+			Type: 1
+		},
+		{
+			Name: "Inn",
+			X: 115,
+			Y: 149,
+			Type: 5
+		}
+	];
+	exports$1["niflheim"] = [
+		{
+			Name: "Kafra Employee",
+			X: 202,
+			Y: 180,
+			Type: 6
+		},
+		{
+			Name: "Niflheim Guide",
+			X: 201,
+			Y: 187,
+			Type: 4
+		},
+		{
+			Name: "Tool Dealer",
+			X: 217,
+			Y: 196,
+			Type: 0
+		},
+		{
+			Name: "Weapon Dealer",
+			X: 216,
+			Y: 171,
+			Type: 1
+		}
+	];
+	exports$1["izlude"] = [
+		{
+			Name: "Kafra Employee",
+			X: 128,
+			Y: 148,
+			Type: 6
+		},
+		{
+			Name: "Guide",
+			X: 129,
+			Y: 175,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 133,
+			Y: 113,
+			Type: 4
+		},
+		{
+			Name: "Guide",
+			X: 120,
+			Y: 206,
+			Type: 4
+		},
+		{
+			Name: "Store",
+			X: 112,
+			Y: 179,
+			Type: 0
+		},
+		{
+			Name: "Blacksmith",
+			X: 162,
+			Y: 125,
+			Type: 3
+		}
+	];
+}));
 // src/DB/Map/MapDatabase.js
+function getMapInfoEntry(mapname) {
+	if (Object.prototype.hasOwnProperty.call(LoadedMapInfo, mapname)) return LoadedMapInfo[mapname];
+	return MapInfo[mapname] || null;
+}
 function resetLoadedMapNames() {
 	loadedDisplayNames.clear();
+	for (const key of Object.keys(LoadedMapInfo)) delete LoadedMapInfo[key];
+}
+function mergeLoadedTownInfo(parsedTowns) {
+	if (parsedTowns && typeof parsedTowns === "object") Object.assign(LoadedTownInfo, parsedTowns);
+}
+function resetLoadedTownInfo() {
+	for (const key of Object.keys(LoadedTownInfo)) delete LoadedTownInfo[key];
 }
 function ensureMap(key) {
 	return MapTable[key] || (MapTable[key] = {});
@@ -420617,10 +420395,10 @@ function attachMapName(key, map) {
 		enumerable: true,
 		configurable: true,
 		get() {
-			return loadedDisplayNames.has(key) && MapInfo[key] && MapInfo[key].displayName || state.legacyName || builtInDisplayNames.get(key);
+			return loadedDisplayNames.has(key) && LoadedMapInfo[key] && LoadedMapInfo[key].displayName || state.legacyName || builtInDisplayNames.get(key);
 		},
 		set(value) {
-			if (loadedDisplayNames.has(key) && MapInfo[key] && MapInfo[key].displayName) MapInfo[key].displayName = value;
+			if (loadedDisplayNames.has(key) && LoadedMapInfo[key] && LoadedMapInfo[key].displayName) LoadedMapInfo[key].displayName = value;
 			else state.legacyName = value;
 		}
 	});
@@ -420650,9 +420428,24 @@ function createMapDatabase(DB, getUserCharpage) {
 				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
 				const ctx = instance.ctx;
 				const userCharpage = resolveUserCharpage();
+				const parsedMapInfo = {};
+				const parsedDisplayNames = /* @__PURE__ */ new Set();
+				function ensureParsedMapInfo(decodedName) {
+					if (parsedMapInfo[decodedName]) return parsedMapInfo[decodedName];
+					const existing = getMapInfoEntry(decodedName);
+					if (!existing) return null;
+					parsedMapInfo[decodedName] = {
+						...existing,
+						signName: existing.signName ? { ...existing.signName } : {
+							subTitle: null,
+							mainTitle: null
+						}
+					};
+					return parsedMapInfo[decodedName];
+				}
 				ctx.AddMapDisplayName = (name, displayName, notify_enter) => {
 					const decoded_name = userStringDecoder.decode(name);
-					MapInfo[decoded_name] = {
+					parsedMapInfo[decoded_name] = {
 						displayName: userStringDecoder.decode(displayName, userCharpage),
 						notifyEnter: notify_enter,
 						signName: {
@@ -420661,27 +420454,27 @@ function createMapDatabase(DB, getUserCharpage) {
 						},
 						backgroundBmp: null
 					};
-					loadedDisplayNames.add(decoded_name);
+					parsedDisplayNames.add(decoded_name);
 					return 1;
 				};
 				ctx.AddMapSignName = (name, subTitle, mainTitle) => {
-					const decoded_name = userStringDecoder.decode(name);
-					const decoded_subTitle = subTitle && subTitle.length > 1 ? userStringDecoder.decode(subTitle, userCharpage) : null;
-					const decoded_mainTitle = mainTitle && mainTitle.length > 1 ? userStringDecoder.decode(mainTitle, userCharpage) : null;
-					MapInfo[decoded_name].signName = {
-						subTitle: decoded_subTitle,
-						mainTitle: decoded_mainTitle
+					const entry = ensureParsedMapInfo(userStringDecoder.decode(name));
+					if (entry) entry.signName = {
+						subTitle: subTitle && subTitle.length > 1 ? userStringDecoder.decode(subTitle, userCharpage) : null,
+						mainTitle: mainTitle && mainTitle.length > 1 ? userStringDecoder.decode(mainTitle, userCharpage) : null
 					};
 					return 1;
 				};
 				ctx.AddMapBackgroundBmp = (name, backgroundBmp) => {
-					const decoded_name = userStringDecoder.decode(name);
-					MapInfo[decoded_name].backgroundBmp = backgroundBmp ? userStringDecoder.decode(backgroundBmp) : "field";
+					const entry = ensureParsedMapInfo(userStringDecoder.decode(name));
+					if (entry) entry.backgroundBmp = backgroundBmp ? userStringDecoder.decode(backgroundBmp) : "field";
 					return 1;
 				};
 				instance.mountFile(filename, buffer);
 				await instance.doFile(filename);
 				instance.doStringSync("main()");
+				for (const [key, info] of Object.entries(parsedMapInfo)) LoadedMapInfo[key] = info;
+				for (const key of parsedDisplayNames) loadedDisplayNames.add(key);
 				updateMapTable();
 				success = true;
 			} catch (error) {
@@ -420719,6 +420512,7 @@ function createMapDatabase(DB, getUserCharpage) {
 	}
 	class MapDatabase {
 		static getTownInfo(mapname) {
+			if (Object.prototype.hasOwnProperty.call(LoadedTownInfo, mapname)) return LoadedTownInfo[mapname];
 			return exports$1[mapname] || null;
 		}
 		static getMap(mapname) {
@@ -420737,7 +420531,7 @@ function createMapDatabase(DB, getUserCharpage) {
 			return name;
 		}
 		static getMapInfo(mapname) {
-			return MapInfo[mapname] || null;
+			return getMapInfoEntry(mapname);
 		}
 		static isIndoor(mapname) {
 			if (mapname === void 0) return -1;
@@ -420757,7 +420551,7 @@ function createMapDatabase(DB, getUserCharpage) {
 		setMapAlias
 	};
 }
-var MapTable, mapNames, loadedDisplayNames, builtInDisplayNames;
+var MapTable, LoadedMapInfo, LoadedTownInfo, mapNames, loadedDisplayNames, builtInDisplayNames;
 var init_MapDatabase = __esmMin((() => {
 	init_Client();
 	init_CodepageManager();
@@ -420765,9 +420559,299 @@ var init_MapDatabase = __esmMin((() => {
 	init_MapTable();
 	init_TownInfo();
 	MapTable = {};
+	LoadedMapInfo = {};
+	LoadedTownInfo = {};
 	mapNames = /* @__PURE__ */ new WeakMap();
 	loadedDisplayNames = /* @__PURE__ */ new Set();
 	builtInDisplayNames = new Map(Object.entries(MapInfo).map(([key, info]) => [key, info.displayName]));
+}));
+// src/DB/Map/MapLoaders.js
+function createMapLoaders(getUserCharpage) {
+	const userStringDecoder = CodepageManager;
+	const resolveUserCharpage = typeof getUserCharpage === "function" ? getUserCharpage : () => getUserCharpage;
+	function loadWorldMapInfo(basePath, onEnd) {
+		const files = [
+			"worldviewdata_language.lub",
+			"worldviewdata_list.lub",
+			"worldviewdata_table.lub"
+		];
+		const dirPath = basePath.endsWith("/") ? basePath : basePath + "/";
+		const loadedBuffers = [];
+		function loadNext(index) {
+			if (index >= files.length) {
+				processWorldMapLua();
+				return;
+			}
+			const fullPath = dirPath + files[index];
+			console.log("Loading file \"" + fullPath + "\"...");
+			Client.loadFile(fullPath, function(data) {
+				loadedBuffers.push({
+					name: files[index],
+					data
+				});
+				loadNext(index + 1);
+			}, function() {
+				console.error("[loadWorldMapInfo] - Failed to load " + fullPath);
+				if (onEnd) onEnd();
+			});
+		}
+		async function processWorldMapLua() {
+			try {
+				const userCharpage = resolveUserCharpage();
+				const sourceKeys = loadedBuffers.map((f) => dirPath + f.name);
+				const rawBuffers = loadedBuffers.map((f) => f.data instanceof ArrayBuffer ? new Uint8Array(f.data) : f.data);
+				const { data: parsedWorlds, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "worldMapInfo",
+					sourceKey: sourceKeys,
+					buffers: rawBuffers,
+					charpage: userCharpage,
+					parserVersion: MAP_LUA_PARSER_VERSION,
+					parse: async () => {
+						const worlds = [];
+						const ctx = lua.ctx;
+						ctx.AddWorldMapCategory = (id, name, tableKey) => {
+							const decodedName = userStringDecoder.decode(name);
+							const decodedId = userStringDecoder.decode(id);
+							const decodedTableKey = userStringDecoder.decode(tableKey);
+							worlds.push({
+								id: decodedId || decodedTableKey,
+								ep_from: 0,
+								ep_to: 99,
+								name: decodedName,
+								maps: [],
+								_tableKey: decodedTableKey
+							});
+							return 1;
+						};
+						ctx.AddMapToWorld = (dgIndex, worldTableKey, rswName, left, top, right, bottom, nameDisplay, level, mapType) => {
+							const decodedTableKey = userStringDecoder.decode(worldTableKey);
+							let decodedRsw = userStringDecoder.decode(rswName);
+							const decodedName = userStringDecoder.decode(nameDisplay, userCharpage);
+							const decodedLevel = level ? userStringDecoder.decode(level) : "";
+							const world = worlds.find((w) => w._tableKey === decodedTableKey);
+							if (mapType === 1 && world) {
+								const originalMap = world.maps.find((m) => m.index === dgIndex && m.type === 0);
+								if (originalMap) decodedRsw = originalMap.id;
+							}
+							if (world) {
+								const mapId = decodedRsw.toLowerCase().replace(".rsw", "").replace(".gat", "");
+								world.maps.push({
+									index: dgIndex,
+									id: mapId,
+									ep_from: 0,
+									ep_to: 99,
+									name: decodedName,
+									top,
+									left,
+									width: right - left,
+									height: bottom - top,
+									moblevel: decodedLevel,
+									type: mapType
+								});
+							}
+							return 1;
+						};
+						try {
+							for (let i = 0; i < loadedBuffers.length; i++) {
+								lua.mountFile(loadedBuffers[i].name, rawBuffers[i]);
+								await lua.doFile(loadedBuffers[i].name);
+							}
+							lua.doStringSync(`
+								function main_worldmap_process()
+									if World_List == nil then return end
+
+									for _, worldData in ipairs(World_List) do
+										local worldName = worldData[1]
+										local mainTableStr = worldData[2]
+										local dgTableStr = worldData[3]
+										local resourceStr = worldData[4]
+
+										AddWorldMapCategory(resourceStr, worldName, mainTableStr)
+
+										local mapTable = _G[mainTableStr]
+
+										if mapTable ~= nil then
+											for _, mapEntry in ipairs(mapTable) do
+												local index = mapEntry[1]
+												local rswName = mapEntry[2]
+												local left = mapEntry[3]
+												local top = mapEntry[4]
+												local right = mapEntry[5]
+												local bottom = mapEntry[6]
+												local nameDisplay = mapEntry[7] or ""
+												local level = mapEntry[8] or 0
+
+												AddMapToWorld(index, mainTableStr, rswName, left, top, right, bottom, nameDisplay, level, 0)
+											end
+										end
+
+										mapTable = _G[dgTableStr]
+
+										if mapTable ~= nil then
+											for _, mapEntry in ipairs(mapTable) do
+												local index = mapEntry[1]
+												local left = mapEntry[2]
+												local top = mapEntry[3]
+												local right = mapEntry[4]
+												local bottom = mapEntry[5]
+												local nameDisplay = mapEntry[6] or ""
+												local level = mapEntry[7] or 0
+
+												AddMapToWorld(index, mainTableStr, "", left, top, right, bottom, nameDisplay, level, 1)
+											end
+										end
+
+									end
+								end
+								main_worldmap_process()
+							`);
+						} finally {
+							loadedBuffers.forEach((f) => lua.unmountFile(f.name));
+						}
+						worlds.forEach((w) => delete w._tableKey);
+						return worlds;
+					}
+				});
+				if (fromCache) console.log("Loaded \"" + dirPath + "worldviewdata_*.lub\" from parsed cache.");
+				if (Array.isArray(parsedWorlds)) WorldMap_default$3.splice(0, WorldMap_default$3.length, ...parsedWorlds);
+			} catch (e) {
+				console.error("[loadWorldMapInfo] Lua Error:", e);
+			} finally {
+				if (onEnd) onEnd();
+			}
+		}
+		loadNext(0);
+	}
+	function loadTownInfoFile(filename, callback, onEnd) {
+		Client.loadFile(filename, async function(file) {
+			let wasSuccessful = false;
+			try {
+				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+				if (!buffer || !(buffer.byteLength > 0)) return;
+				const userCharpage = resolveUserCharpage();
+				const { data: parsedTowns, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "townInfo",
+					sourceKey: filename,
+					buffers: [buffer],
+					charpage: userCharpage,
+					parserVersion: MAP_LUA_PARSER_VERSION,
+					parse: async () => {
+						console.log("Loading file \"" + filename + "\"...");
+						const towns = {};
+						const ctx = lua.ctx;
+						ctx.AddTownInfo = function AddTownInfo(mapName, name, X, Y, TYPE) {
+							mapName = userStringDecoder.decode(mapName);
+							towns[mapName] = [];
+							towns[mapName].push({
+								Name: userStringDecoder.decode(name, userCharpage),
+								X,
+								Y,
+								Type: TYPE
+							});
+						};
+						try {
+							lua.mountFile(filename, buffer);
+							await lua.doFile(filename);
+							lua.doStringSync("main()");
+						} finally {
+							lua.unmountFile(filename);
+						}
+						return towns;
+					}
+				});
+				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
+				if (parsedTowns) {
+					mergeLoadedTownInfo(parsedTowns);
+					wasSuccessful = true;
+				}
+			} catch (error) {
+				console.error("[loadTownInfoFile] Error: ", error);
+			} finally {
+				if (typeof onEnd === "function") onEnd(wasSuccessful);
+			}
+		}, () => {
+			if (typeof onEnd === "function") onEnd(false);
+		});
+	}
+	function loadPrivateAirship(filename, callback, onEnd) {
+		Client.loadFile(filename, async function(file) {
+			let success = false;
+			try {
+				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+				if (!buffer || !(buffer.byteLength > 0)) return;
+				const { data: parsedAirship, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "privateAirship",
+					sourceKey: filename,
+					buffers: [buffer],
+					charpage: "default",
+					parserVersion: MAP_LUA_PARSER_VERSION,
+					parse: async () => {
+						console.log("Loading file \"" + filename + "\"...");
+						const startable = [];
+						const endable = [];
+						const needItems = [];
+						const ctx = lua.ctx;
+						ctx.InsertStartableMap = (mapName) => {
+							startable.push(userStringDecoder.decode(mapName));
+							return 1;
+						};
+						ctx.InsertEndableMap = (mapName) => {
+							endable.push(userStringDecoder.decode(mapName));
+							return 1;
+						};
+						ctx.InsertNeedItem = (itemId) => {
+							needItems.push(itemId);
+							return 1;
+						};
+						try {
+							lua.mountFile(filename, buffer);
+							await lua.doFile(filename);
+							lua.doStringSync("main()");
+						} finally {
+							lua.unmountFile(filename);
+						}
+						return {
+							startable,
+							endable,
+							needItems
+						};
+					}
+				});
+				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
+				PrivateAirship$1.reset();
+				if (parsedAirship) {
+					for (let i = 0; i < parsedAirship.startable.length; ++i) PrivateAirship$1.addStartableMap(parsedAirship.startable[i]);
+					for (let i = 0; i < parsedAirship.endable.length; ++i) PrivateAirship$1.addEndableMap(parsedAirship.endable[i]);
+					for (let i = 0; i < parsedAirship.needItems.length; ++i) PrivateAirship$1.addNeedItem(parsedAirship.needItems[i]);
+				}
+				success = PrivateAirship$1.isLoaded();
+			} catch (error) {
+				console.error("[loadPrivateAirship] Error: ", error);
+				PrivateAirship$1.reset();
+			} finally {
+				onEnd(success);
+			}
+		}, () => onEnd(false));
+	}
+	return {
+		loadWorldMapInfo,
+		loadTownInfoFile,
+		loadPrivateAirship
+	};
+}
+var MAP_LUA_PARSER_VERSION;
+var init_MapLoaders = __esmMin((() => {
+	init_CodepageManager();
+	init_LuaRuntime();
+	init_ParsedTableCache();
+	init_WorldMap$3();
+	init_MapDatabase();
+	init_PrivateAirship$3();
+	init_Client();
+	MAP_LUA_PARSER_VERSION = 1;
 }));
 // src/DB/Map/SignBoardDatabase.js
 function createSignBoardDatabase(getUserCharpage) {
@@ -420775,8 +420859,13 @@ function createSignBoardDatabase(getUserCharpage) {
 	const resolveUserCharpage = typeof getUserCharpage === "function" ? getUserCharpage : () => getUserCharpage;
 	const SignBoardTranslatedTable = {};
 	let SignBoardTable = {};
+	function resetSignBoardData() {
+		for (const key of Object.keys(SignBoardTranslatedTable)) delete SignBoardTranslatedTable[key];
+		SignBoardTable = {};
+	}
 	function loadSignBoardData(filename, callback, onEnd) {
 		Client.loadFile(filename, async function(file) {
+			let wasSuccessful = false;
 			try {
 				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
 				if (!buffer || !(buffer.byteLength > 0)) return;
@@ -420818,13 +420907,18 @@ function createSignBoardDatabase(getUserCharpage) {
 					}
 				});
 				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
-				if (parsed) Object.assign(SignBoardTranslatedTable, parsed);
+				if (parsed) {
+					Object.assign(SignBoardTranslatedTable, parsed);
+					wasSuccessful = true;
+				}
 			} catch (error) {
 				console.error("[loadSignBoardData] Error: ", error);
 			} finally {
-				onEnd();
+				if (typeof onEnd === "function") onEnd(wasSuccessful);
 			}
-		}, onEnd);
+		}, () => {
+			if (typeof onEnd === "function") onEnd(false);
+		});
 	}
 	function loadSignBoardList(filename, callback, onEnd) {
 		Client.loadFile(filename, async function(file) {
@@ -420928,7 +421022,8 @@ function createSignBoardDatabase(getUserCharpage) {
 	return {
 		SignBoardDatabase,
 		loadSignBoardData,
-		loadSignBoardList
+		loadSignBoardList,
+		resetSignBoardData
 	};
 }
 var SIGNBOARD_DATA_PARSER_VERSION, SIGNBOARD_LIST_PARSER_VERSION;
@@ -421015,7 +421110,7 @@ function findWorldMapEntry(mapName) {
 }
 function getNavigationMapDisplayName(mapName) {
 	const normalizedMap = normalizeNaviMapName(mapName);
-	const mapInfo = MapInfo[normalizedMap + ".rsw"] || MapInfo[normalizedMap] || null;
+	const mapInfo = getMapInfoEntry(normalizedMap + ".rsw") || getMapInfoEntry(normalizedMap);
 	if (mapInfo && mapInfo.displayName) return mapInfo.displayName;
 	const worldMapEntry = findWorldMapEntry(normalizedMap);
 	if (worldMapEntry && worldMapEntry.name) return worldMapEntry.name;
@@ -421345,7 +421440,7 @@ var NaviMapTable, NaviMobTable, navigationMobRowsByMap, NaviNpcTable, NaviLinkTa
 var init_NavigationSystem = __esmMin((() => {
 	init_Configs();
 	init_WorldMap$3();
-	init_MapTable();
+	init_MapDatabase();
 	init_NavigationEra();
 	NaviMapTable = [];
 	NaviMobTable = [];
@@ -426441,8 +426536,39 @@ var init_ClientFont = __esmMin((() => {
 	init_Client();
 }));
 // src/DB/Loaders/LuaAliases.js
-function getSystemAliases(basePath) {
-	basePath = basePath.replace(/\.(lub|lua)$/i, "");
+function expandExtensionPair(path) {
+	if (/\.lua$/i.test(path)) return [path, path.replace(/\.lua$/i, ".lub")];
+	if (/\.lub$/i.test(path)) return [path, path.replace(/\.lub$/i, ".lua")];
+	return [path + ".lub", path + ".lua"];
+}
+function dedupePaths(paths) {
+	const seen = /* @__PURE__ */ new Set();
+	const result = [];
+	for (let i = 0; i < paths.length; i++) {
+		const p = paths[i];
+		if (p && !seen.has(p)) {
+			seen.add(p);
+			result.push(p);
+		}
+	}
+	return result;
+}
+function getEnglishProjectAliases(basePath) {
+	const normalized = basePath.replace(/\\/g, "/");
+	const withoutExt = normalized.replace(/\.(lub|lua)$/i, "");
+	const mapped = ENGLISH_PROJECT_PATHS[withoutExt.toLowerCase()];
+	if (mapped) return expandExtensionPair(mapped);
+	if (/^system\//i.test(normalized)) return expandExtensionPair(normalized.replace(/^system\//i, "SystemEN/"));
+	return [];
+}
+function getSystemFileCandidates(basePath, useEnglishProject = false) {
+	const normalized = basePath.replace(/\\/g, "/");
+	const standard = expandExtensionPair(normalized);
+	if (useEnglishProject) return dedupePaths([...getEnglishProjectAliases(normalized), ...standard]);
+	return standard;
+}
+function getSystemAliases(basePath, useEnglishProject = false, extraFallbacks = []) {
+	const normalizedBase = basePath.replace(/\\/g, "/").replace(/\.(lub|lua)$/i, "");
 	const suffixes = [
 		"",
 		"_true",
@@ -426451,8 +426577,10 @@ function getSystemAliases(basePath) {
 	];
 	const extensions = [".lub", ".lua"];
 	const fileList = [];
-	for (let s = 0; s < suffixes.length; s++) for (let e = 0; e < extensions.length; e++) fileList.push(basePath + suffixes[s] + extensions[e]);
-	return fileList;
+	if (useEnglishProject) fileList.push(...getEnglishProjectAliases(basePath));
+	if (Array.isArray(extraFallbacks) && extraFallbacks.length > 0) fileList.push(...extraFallbacks);
+	for (let s = 0; s < suffixes.length; s++) for (let e = 0; e < extensions.length; e++) fileList.push(normalizedBase + suffixes[s] + extensions[e]);
+	return dedupePaths(fileList);
 }
 function tryLoadLuaAliases(rFunc, files, callBack, onEnd, loadAll = false) {
 	const totalFiles = files.length;
@@ -426460,26 +426588,56 @@ function tryLoadLuaAliases(rFunc, files, callBack, onEnd, loadAll = false) {
 		if (typeof onEnd === "function") onEnd();
 		return;
 	}
+	const normalizedFiles = files.slice();
 	let finishedCount = 0;
 	let failedCount = 0;
 	const trackedOnEnd = (isSuccess) => {
 		finishedCount++;
 		if (!isSuccess) failedCount++;
 		if (finishedCount === totalFiles || isSuccess && !loadAll) {
-			if (failedCount === totalFiles) console.error(`[tryLoadLuaAliases] ERROR: All ${totalFiles} tryes to find ${files[0]} failed. Verify your ${files[0]} filename.`);
+			if (failedCount === totalFiles) console.error(`[tryLoadLuaAliases] ERROR: All ${totalFiles} tryes to find ${normalizedFiles[0]} failed. Verify your ${normalizedFiles[0]} filename.`);
 			if (typeof onEnd === "function") onEnd();
 		}
 	};
 	function tryNext(index) {
 		if (index >= totalFiles) return;
-		if (files[index].indexOf("System/") !== 0 && files[index].indexOf("SystemEN/") !== 0 && files[index].indexOf("System\\") !== 0 && files[index].indexOf("SystemEN\\") !== 0) files[index] = "System/" + files[index];
-		rFunc(files[index], callBack, (isSuccess) => {
+		if (normalizedFiles[index].indexOf("System/") !== 0 && normalizedFiles[index].indexOf("SystemEN/") !== 0 && normalizedFiles[index].indexOf("System\\") !== 0 && normalizedFiles[index].indexOf("SystemEN\\") !== 0) normalizedFiles[index] = "System/" + normalizedFiles[index];
+		rFunc(normalizedFiles[index], callBack, (isSuccess) => {
 			trackedOnEnd(isSuccess);
 			if (isSuccess && loadAll || !isSuccess) tryNext(index + 1);
 		});
 	}
 	tryNext(0);
 }
+var ENGLISH_PROJECT_PATHS;
+var init_LuaAliases = __esmMin((() => {
+	ENGLISH_PROJECT_PATHS = Object.freeze({
+		"system/iteminfo": "SystemEN/iteminfo.lua",
+		"system/achievement_list": "SystemEN/achievements.lub",
+		"system/monster_size_effect": "SystemEN/monster_size_effect.lub",
+		"system/towninfo": "SystemEN/Towninfo.lub",
+		"system/petevolutioncln": "SystemEN/PetEvolution.lub",
+		"system/tipbox": "SystemEN/tipbox.lub",
+		"system/checkattendance": "SystemEN/CheckAttendance.lub",
+		"system/privateairplane": "SystemEN/PrivateAirplane.lub",
+		"system/mapinfo": "SystemEN/mapInfo.lub",
+		"system/ongoingquestinfolist": "SystemEN/OngoingQuests",
+		"system/recommendedquestinfolist": "SystemEN/RecommendedQuests",
+		"system/spopup": "SystemEN/spopup.lub",
+		"system/changematerial": "SystemEN/ChangeMaterial.lub",
+		"system/questclassificationinfo": "SystemEN/QuestClassificationInfo.lub",
+		"system/sign_data": "SystemEN/Sign_Data.lub",
+		"system/rune/rune_desc": "SystemEN/Rune/desc.lub",
+		"system/rune/runeset_desc": "SystemEN/Rune/set_desc.lub",
+		"system/rune/itemdecom": "SystemEN/Rune/itemDecom.lub",
+		"system/rune/rune_info": "SystemEN/Rune/info.lub",
+		"system/rune/runeset_info": "SystemEN/Rune/set_info.lub",
+		"system/rune/runesystem_table": "SystemEN/Rune/System_table.lub",
+		"system/rune/runesystemid": "SystemEN/Rune/systemid.lub",
+		"system/rune/runesysteminfo": "SystemEN/Rune/systemInfo",
+		"system/rune/runeset_reward": "SystemEN/Rune/set_reward.lub"
+	});
+}));
 // src/DB/Loaders/LuaTableLoader.js
 function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 	const userStringDecoder = CodepageManager;
@@ -426606,6 +426764,7 @@ function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 				settled = true;
 				let mounted = false;
 				let called = false;
+				let success = false;
 				try {
 					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
 					const buffers = Array.isArray(options?.extraBuffers) ? [buffer, ...options.extraBuffers] : [buffer];
@@ -426688,6 +426847,7 @@ function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 					});
 					if (fromCache) console.log("Loaded \"" + file_path + "\" from parsed cache.");
 					called = true;
+					success = result !== null && result !== void 0;
 					callback.call(null, result);
 				} catch (hException) {
 					console.error(`(${file_path}) error: `, hException);
@@ -426697,20 +426857,20 @@ function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 					}
 				} finally {
 					if (mounted) instance.unmountFile(file_path);
-					if (onEnd) onEnd.call();
+					if (onEnd) onEnd.call(null, success);
 				}
 			}, function() {
 				if (settled) return;
 				settled = true;
 				callback.call(null, null);
-				if (onEnd) onEnd.call();
+				if (onEnd) onEnd.call(null, false);
 			});
 		} catch (e) {
 			if (settled) return;
 			settled = true;
 			console.error("error: ", e);
 			callback.call(null, null);
-			if (onEnd) onEnd.call();
+			if (onEnd) onEnd.call(null, false);
 		}
 	}
 	return {
@@ -427559,6 +427719,8 @@ function createDBServices(DB) {
 			resetClientData: () => {
 				itemDatabase.resetItemData();
 				resetSystemData();
+				resetLoadedTownInfo();
+				signBoards.resetSignBoardData();
 				resetMapSkyData();
 				ExternalSettings.reset();
 			},
@@ -427590,7 +427752,9 @@ function createDBServices(DB) {
 			parseBuyingStoreItem,
 			clearNavigationMobIndex,
 			fillNaviTable,
+			getEnglishProjectAliases,
 			getSystemAliases,
+			getSystemFileCandidates,
 			loadAttendanceFile,
 			loadBSONFile,
 			loadCSV,
@@ -427668,6 +427832,7 @@ var init_DBServices = __esmMin((() => {
 	init_StatusInfoLoader();
 	init_TableLoader();
 	init_ClientFont();
+	init_LuaAliases();
 	init_LuaTableLoader();
 	init_LuaRuntime();
 	init_OwnerNameResolver();
