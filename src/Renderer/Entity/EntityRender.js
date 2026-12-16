@@ -50,6 +50,9 @@ const WALK_DIST_TO_MOTION = WALK_CELL_SIZE * 0.37 * 4.0; // = 7.4
 const CART_DIST_TO_MOTION = WALK_CELL_SIZE * 0.23 * 4.0; // = 4.6
 // Desktop CRenderObject::ProcessMotion runs on 24ms ACT ticks (RenderObject.cpp:168)
 const ACT_TICK_MS = 24.0;
+
+// Jobs CNpc::Render draws without a shadow: warp, effect launcher, hidden NPC, hidden warp NPC
+const NO_SHADOW_JOBS = new Set([45, 104, 111, 139]);
 // Desktop CMsgEffect runs on 16ms ticks (InitTimer(60) -> 1000/60 = 16ms)
 const MSGEFFECT_TICK_MS = 16.0;
 
@@ -451,12 +454,14 @@ const renderEntity = (function renderEntityClosure() {
 		// Render shadow. A hidden, cloaked or invisible actor drops it (CGameActor::SetState clears
 		// render.shadowVisible, RenderObject.cpp). A player has none sitting or dead (CPc::Render); a monster or NPC
 		// keeps it while dying and as a corpse (CCorpse::Render) but has none while its sprite is not fully opaque
-		// (CNpc::Render checks render.color's alpha), so a fading NPC loses it at once.
+		// (CNpc::Render checks render.color's alpha), so a fading NPC loses it at once. CNpc::Render draws no shadow for
+		// the invisible NPCs: JT_HIDDEN_NPC (111), JT_EFFECTLAUNCHER (104) and JT_HIDDEN_WARP_NPC (139), the markers
+		// scripts place on maps (the KvM steps on bat_c01); a warp (45) has one only with /effect off.
 		const isPc = this.objecttype === this.constructor.TYPE_PC;
 		const shadowShown = isPc
 			? action !== this.ACTION.DIE && action !== this.ACTION.SIT
 			: action === this.ACTION.DIE || (!this.remove_tick && this.effectColor[3] >= 1);
-		if (shadowShown && this.job !== 45 && !this.hideShadow && this._effectStateColor[3] !== 0) {
+		if (shadowShown && !NO_SHADOW_JOBS.has(this.job) && !this.hideShadow && this._effectStateColor[3] !== 0) {
 			SpriteRenderer.zIndex = -1;
 			// Shadow is base on gat height
 			SpriteRenderer.position[0] = this.position[0];
