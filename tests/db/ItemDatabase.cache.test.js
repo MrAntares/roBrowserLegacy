@@ -1144,11 +1144,11 @@ describe('DB/Items/ItemDatabase loadItemInfo parsed cache integration', () => {
 		});
 
 		luaMocks.doStringSync.mockImplementation(code => {
-			if (code.includes('_roSavedTbl = nil') && code.includes('type(tbl) == "table"')) {
+			if (code.includes('_roSavedTblRef = nil') && code.includes('type(tbl) == "table"')) {
 				luaSavedTbl = luaTbl ? { ...luaTbl } : null;
 				return;
 			}
-			if (code.includes('tbl = _roSavedTbl')) {
+			if (code.includes('tbl = _roSavedTblRef')) {
 				luaTbl = luaSavedTbl;
 				luaSavedTbl = null;
 				return;
@@ -1220,5 +1220,298 @@ describe('DB/Items/ItemDatabase loadItemInfo parsed cache integration', () => {
 		expect(ItemTable[501].unidentifiedDescriptionName).toEqual(['Unid Desc']);
 		expect(ItemTable[501].identifiedDescriptionName).toEqual(['Valid Fallback Desc']);
 		expect(luaMocks.doFile).toHaveBeenCalledTimes(2);
+	});
+
+	it('skips metadata callback updates to earlier committed items without aborting unrelated items or mutating earlier items on failure', async () => {
+		const itemDb = createItemDatabase({}, () => 'windows-1252', {});
+		const baseBytes = makeBytes('tbl = { [90001] = { identifiedDisplayName = "Base 90001" } }');
+		const supplementBytes = makeBytes('AddItemIdentifiedDesc(90001, "Extra"); tbl[90002] = { ... }');
+		const failingSuppBytes = makeBytes('AddItemIdentifiedDesc(90001, "FailExtra"); AddItem(90003, ...); error("fail")');
+
+		let luaTbl = null;
+		let luaSavedTbl = null;
+		let luaProcessed = null;
+
+		clientMocks.loadFile.mockImplementation((filename, onLoad, onError) => {
+			if (filename === 'System/base90k.lub') {
+				onLoad(baseBytes);
+			} else if (filename === 'System/supp90k.lub') {
+				onLoad(supplementBytes);
+			} else if (filename === 'System/fail_supp90k.lub') {
+				onLoad(failingSuppBytes);
+			} else if (onError) {
+				onError();
+			}
+		});
+
+		luaMocks.doFile.mockImplementation(async filename => {
+			if (filename === 'System/base90k.lub') {
+				luaTbl = {
+					90001: {
+						name: 'Base 90001',
+						unidDesc: ['Base Unid 90001'],
+						idDesc: ['Base Desc 90001']
+					}
+				};
+			} else if (filename === 'System/supp90k.lub') {
+				// Metadata callbacks targeting already-committed item 90001 must not throw or mutate 90001
+				luaMocks.ctx.AddItemUnidentifiedDesc(90001, makeBytes('Supplement Unid'));
+				luaMocks.ctx.AddItemIdentifiedDesc(90001, makeBytes('Supplement Desc'));
+				luaMocks.ctx.AddItemEffectInfo(90001, 777);
+				luaMocks.ctx.AddItemIsCostume(90001, true);
+				luaMocks.ctx.AddItemPackageID(90001, 42);
+				// Unrelated item 90002 in the same supplement must still load
+				luaTbl[90002] = {
+					name: 'Supplement 90002',
+					unidDesc: ['Unid 90002'],
+					idDesc: ['Desc 90002']
+				};
+			} else if (filename === 'System/fail_supp90k.lub') {
+				luaMocks.ctx.AddItemIdentifiedDesc(90001, makeBytes('Failing Desc'));
+				luaMocks.ctx.AddItem(
+					90003,
+					makeBytes('Failed 90003'),
+					makeBytes('res_90003'),
+					makeBytes('Failed 90003'),
+					makeBytes('res_90003'),
+					0,
+					0
+				);
+				throw new Error('supplement boom');
+			}
+		});
+
+		luaMocks.doStringSync.mockImplementation(code => {
+			if (code.includes('_roSavedTblRef = nil') && code.includes('type(tbl) == "table"')) {
+				luaSavedTbl = luaTbl ? { ...luaTbl } : null;
+				return;
+			}
+			if (code.includes('tbl = _roSavedTblRef')) {
+				luaTbl = luaSavedTbl;
+				luaSavedTbl = null;
+				return;
+			}
+			if (code.includes('tbl = nil')) {
+				luaTbl = null;
+				luaSavedTbl = null;
+				luaProcessed = code.includes('_roItemInfoProcessed = {}') ? new Set() : null;
+				return;
+			}
+			if (code.includes('main_item()')) {
+				if (!luaTbl) {
+					throw new Error('tbl not defined');
+				}
+				const fileProcessed = new Set();
+				for (const [id, entry] of Object.entries(luaTbl)) {
+					if (luaProcessed.has(id) || fileProcessed.has(id)) {
+						continue;
+					}
+					fileProcessed.add(id);
+					luaMocks.ctx.AddItem(
+						Number(id),
+						makeBytes(entry.name),
+						makeBytes('res_' + id),
+						makeBytes(entry.name),
+						makeBytes('res_' + id),
+						0,
+						0
+					);
+					for (const line of entry.unidDesc) {
+						luaMocks.ctx.AddItemUnidentifiedDesc(Number(id), makeBytes(line));
+					}
+					for (const line of entry.idDesc) {
+						luaMocks.ctx.AddItemIdentifiedDesc(Number(id), makeBytes(line));
+					}
+				}
+				for (const id of fileProcessed) {
+					luaProcessed.add(id);
+				}
+			}
+		});
+
+		const runList = files =>
+			new Promise(resolve => {
+				itemDb.loadItemInfoList(files, null, resolve);
+			});
+
+		// Cold run
+		await runList(['base90k.lub', 'supp90k.lub', 'fail_supp90k.lub']);
+		await ParsedTableCache.flush();
+
+		expect(ItemTable[90001].identifiedDisplayName).toBe('Base 90001');
+		expect(ItemTable[90001].unidentifiedDescriptionName).toEqual(['Base Unid 90001']);
+		expect(ItemTable[90001].identifiedDescriptionName).toEqual(['Base Desc 90001']);
+		expect(ItemTable[90001].EffectID).toBeNull();
+		expect(ItemTable[90001].costume).toBeNull();
+		expect(ItemTable[90001].PackageID).toBeNull();
+		expect(ItemTable[90002].identifiedDisplayName).toBe('Supplement 90002');
+		expect(ItemTable[90002].identifiedDescriptionName).toEqual(['Desc 90002']);
+		expect(ItemTable[90003]).toBeUndefined();
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(3);
+
+		// Warm cached run
+		itemDb.resetItemData();
+		await runList(['base90k.lub', 'supp90k.lub', 'fail_supp90k.lub']);
+
+		expect(ItemTable[90001].identifiedDescriptionName).toEqual(['Base Desc 90001']);
+		expect(ItemTable[90002].identifiedDisplayName).toBe('Supplement 90002');
+		expect(ItemTable[90003]).toBeUndefined();
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(3);
+	});
+
+	it('commits direct AddItem registrations when a custom script has no tbl, followed by a table-based fallback, while rolling back genuine extraction errors', async () => {
+		const itemDb = createItemDatabase({}, () => 'windows-1252', {});
+		const directFirstBytes = makeBytes('AddItem(90001, "Direct Custom Item"); AddItemIdentifiedDesc(90001, "Direct Desc")');
+		const tableFallbackBytes = makeBytes('tbl = { [90001] = { ... }, [90002] = { ... } }');
+		const badExtractBytes = makeBytes('AddItem(90003, "Rolled Back"); tbl = { [90004] = { unidentifiedDescriptionName = nil } }');
+
+		let luaTbl = null;
+		let luaSavedTbl = null;
+		let luaProcessed = null;
+
+		clientMocks.loadFile.mockImplementation((filename, onLoad, onError) => {
+			if (filename === 'System/direct_first.lub') {
+				onLoad(directFirstBytes);
+			} else if (filename === 'System/table_fallback.lub') {
+				onLoad(tableFallbackBytes);
+			} else if (filename === 'System/direct_with_bad_tbl.lub') {
+				onLoad(badExtractBytes);
+			} else if (onError) {
+				onError();
+			}
+		});
+
+		luaMocks.doFile.mockImplementation(async filename => {
+			if (filename === 'System/direct_first.lub') {
+				// Direct callback registration without setting tbl
+				luaMocks.ctx.AddItem(
+					90001,
+					makeBytes('Direct Custom Item'),
+					makeBytes('direct_res'),
+					makeBytes('Direct Custom Item'),
+					makeBytes('direct_res'),
+					1,
+					0
+				);
+				luaMocks.ctx.AddItemIdentifiedDesc(90001, makeBytes('Direct Desc'));
+			} else if (filename === 'System/table_fallback.lub') {
+				luaTbl = {
+					90001: {
+						name: 'Fallback 90001 Should Not Win',
+						unidDesc: ['Fallback Unid'],
+						idDesc: ['Fallback Desc']
+					},
+					90002: {
+						name: 'Table Fallback Item',
+						unidDesc: ['Unid 90002'],
+						idDesc: ['Table Desc 90002']
+					}
+				};
+			} else if (filename === 'System/direct_with_bad_tbl.lub') {
+				luaMocks.ctx.AddItem(
+					90003,
+					makeBytes('Rolled Back Direct'),
+					makeBytes('rb_res'),
+					makeBytes('Rolled Back Direct'),
+					makeBytes('rb_res'),
+					0,
+					0
+				);
+				luaTbl = {
+					90004: {
+						name: 'Bad Extract Row',
+						unidDesc: null,
+						idDesc: ['Will throw on pairs(nil)']
+					}
+				};
+			}
+		});
+
+		luaMocks.doStringSync.mockImplementation(code => {
+			if (code.includes('_roSavedTblRef = nil') && code.includes('type(tbl) == "table"')) {
+				luaSavedTbl = luaTbl ? { ...luaTbl } : null;
+				return;
+			}
+			if (code.includes('tbl = _roSavedTblRef')) {
+				luaTbl = luaSavedTbl;
+				luaSavedTbl = null;
+				return;
+			}
+			if (code.includes('tbl = nil')) {
+				luaTbl = null;
+				luaSavedTbl = null;
+				luaProcessed = code.includes('_roItemInfoProcessed = {}') ? new Set() : null;
+				return;
+			}
+			const markMatches = code.matchAll(/_roItemInfoProcessed\[(\d+)\]\s*=\s*true/g);
+			for (const m of markMatches) {
+				if (luaProcessed) {
+					luaProcessed.add(m[1]);
+				}
+			}
+			if (code.includes('main_item()')) {
+				if (!luaTbl) {
+					if (code.includes('return true, "direct"')) {
+						return;
+					}
+					throw new Error('tbl not defined');
+				}
+				const fileProcessed = new Set();
+				for (const [id, entry] of Object.entries(luaTbl)) {
+					if (luaProcessed.has(id) || fileProcessed.has(id)) {
+						continue;
+					}
+					fileProcessed.add(id);
+					luaMocks.ctx.AddItem(
+						Number(id),
+						makeBytes(entry.name),
+						makeBytes('res_' + id),
+						makeBytes(entry.name),
+						makeBytes('res_' + id),
+						0,
+						0
+					);
+					if (!Array.isArray(entry.unidDesc)) {
+						throw new Error("bad argument #1 to 'pairs' (table expected, got nil)");
+					}
+					for (const line of entry.unidDesc) {
+						luaMocks.ctx.AddItemUnidentifiedDesc(Number(id), makeBytes(line));
+					}
+					for (const line of entry.idDesc) {
+						luaMocks.ctx.AddItemIdentifiedDesc(Number(id), makeBytes(line));
+					}
+				}
+				for (const id of fileProcessed) {
+					luaProcessed.add(id);
+				}
+			}
+		});
+
+		const runList = files =>
+			new Promise(resolve => {
+				itemDb.loadItemInfoList(files, null, resolve);
+			});
+
+		// Cold run
+		await runList(['direct_first.lub', 'table_fallback.lub', 'direct_with_bad_tbl.lub']);
+		await ParsedTableCache.flush();
+
+		expect(ItemTable[90001].identifiedDisplayName).toBe('Direct Custom Item');
+		expect(ItemTable[90001].identifiedDescriptionName).toEqual(['Direct Desc']);
+		expect(ItemTable[90002].identifiedDisplayName).toBe('Table Fallback Item');
+		expect(ItemTable[90002].identifiedDescriptionName).toEqual(['Table Desc 90002']);
+		expect(ItemTable[90003]).toBeUndefined();
+		expect(ItemTable[90004]).toBeUndefined();
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(3);
+
+		// Warm cached run
+		itemDb.resetItemData();
+		await runList(['direct_first.lub', 'table_fallback.lub', 'direct_with_bad_tbl.lub']);
+
+		expect(ItemTable[90001].identifiedDisplayName).toBe('Direct Custom Item');
+		expect(ItemTable[90001].identifiedDescriptionName).toEqual(['Direct Desc']);
+		expect(ItemTable[90002].identifiedDisplayName).toBe('Table Fallback Item');
+		expect(ItemTable[90003]).toBeUndefined();
+		expect(luaMocks.doFile).toHaveBeenCalledTimes(3);
 	});
 });

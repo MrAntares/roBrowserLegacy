@@ -5,12 +5,14 @@ import ItemTable from 'DB/Items/ItemTable.js';
 import RandomOption from 'DB/Items/ItemRandomOptionTable.js';
 import Client from 'Core/Client.js';
 
-const ITEM_INFO_PARSER_VERSION = 5;
+const ITEM_INFO_PARSER_VERSION = 9;
 
-const MAIN_ITEM_LUA = `
+function buildMainItemLua(allowMissingTbl) {
+	const missingTblAction = allowMissingTbl ? 'return true, "direct"' : 'error("tbl not defined")';
+	return `
 	function main_item()
 		if type(tbl) ~= "table" then
-			error("tbl not defined")
+			${missingTblAction}
 		end
 		local _fileProcessed = {}
 		for ItemID, DESC in pairs(tbl) do
@@ -59,20 +61,39 @@ const MAIN_ITEM_LUA = `
 	end
 	main_item()
 `;
+}
+
+const MAIN_ITEM_LUA = buildMainItemLua(false);
+const MAIN_ITEM_ALLOW_NO_TBL_LUA = buildMainItemLua(true);
 
 const SNAPSHOT_TBL_LUA = `
-	_roSavedTbl = nil
+	_roSavedTblRef = nil
+	_roSavedTblEntries = nil
 	if type(tbl) == "table" then
-		_roSavedTbl = {}
+		_roSavedTblRef = tbl
+		_roSavedTblEntries = {}
 		for k, v in pairs(tbl) do
-			_roSavedTbl[k] = v
+			_roSavedTblEntries[k] = v
 		end
 	end
 `;
 
 const RESTORE_TBL_LUA = `
-	tbl = _roSavedTbl
-	_roSavedTbl = nil
+	if _roSavedTblRef ~= nil then
+		for k in pairs(_roSavedTblRef) do
+			if _roSavedTblEntries[k] == nil then
+				_roSavedTblRef[k] = nil
+			end
+		end
+		for k, v in pairs(_roSavedTblEntries) do
+			_roSavedTblRef[k] = v
+		end
+		tbl = _roSavedTblRef
+	else
+		tbl = nil
+	end
+	_roSavedTblRef = nil
+	_roSavedTblEntries = nil
 `;
 
 function normalizeItemInfoPath(filename) {
@@ -138,7 +159,23 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 		])
 			clearTable(table);
 	}
-	function bindItemInfoLuaContext(ctx, targetItems, userCharpage) {
+	function bindItemInfoLuaContext(ctx, stagingState, userCharpage, committedItems = null) {
+		// First-file-wins precedence: metadata callbacks targeting an item already committed by
+		// an earlier file in a customItemInfo list are skipped without aborting the current file.
+		// All callbacks read `stagingState.current` dynamically so Lua helpers that cache callback
+		// references across files always write to the active file's staging map and never mutate
+		// already-committed records.
+		function getMutableItem(ItemID) {
+			const targetItems = stagingState.current;
+			if (targetItems && Object.prototype.hasOwnProperty.call(targetItems, ItemID)) {
+				return targetItems[ItemID];
+			}
+			if (committedItems && Object.prototype.hasOwnProperty.call(committedItems, ItemID)) {
+				return null;
+			}
+			throw new Error('Item ' + ItemID + ' was not registered before metadata callback');
+		}
+
 		ctx.AddItem = (
 			ItemID,
 			unidentifiedDisplayName,
@@ -148,6 +185,10 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 			slotCount,
 			ClassNum
 		) => {
+			const targetItems = stagingState.current;
+			if (!targetItems) {
+				throw new Error('Item registration callback called outside active parse');
+			}
 			targetItems[ItemID] = {
 				unidentifiedDisplayName: userStringDecoder.decode(unidentifiedDisplayName, userCharpage),
 				unidentifiedResourceName: userStringDecoder.decode(unidentifiedResourceName),
@@ -164,23 +205,38 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 			return 1;
 		};
 		ctx.AddItemUnidentifiedDesc = (ItemID, v) => {
-			targetItems[ItemID].unidentifiedDescriptionName.push(userStringDecoder.decode(v, userCharpage));
+			const item = getMutableItem(ItemID);
+			if (item) {
+				item.unidentifiedDescriptionName.push(userStringDecoder.decode(v, userCharpage));
+			}
 			return 1;
 		};
 		ctx.AddItemIdentifiedDesc = (ItemID, v) => {
-			targetItems[ItemID].identifiedDescriptionName.push(userStringDecoder.decode(v, userCharpage));
+			const item = getMutableItem(ItemID);
+			if (item) {
+				item.identifiedDescriptionName.push(userStringDecoder.decode(v, userCharpage));
+			}
 			return 1;
 		};
 		ctx.AddItemEffectInfo = (ItemID, EffectID) => {
-			targetItems[ItemID].EffectID = EffectID;
+			const item = getMutableItem(ItemID);
+			if (item) {
+				item.EffectID = EffectID;
+			}
 			return 1;
 		};
 		ctx.AddItemIsCostume = (ItemID, costume) => {
-			targetItems[ItemID].costume = costume;
+			const item = getMutableItem(ItemID);
+			if (item) {
+				item.costume = costume;
+			}
 			return 1;
 		};
 		ctx.AddItemPackageID = (ItemID, PackageID) => {
-			targetItems[ItemID].PackageID = PackageID;
+			const item = getMutableItem(ItemID);
+			if (item) {
+				item.PackageID = PackageID;
+			}
 			return 1;
 		};
 	}
@@ -226,8 +282,9 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 						parse: async () => {
 							console.log('Loading file "' + filename + '"...');
 							const fileItems = {};
+							const stagingState = { current: fileItems };
 							// get context, a proxy. It will be used to interact with lua conveniently
-							bindItemInfoLuaContext(lua.ctx, fileItems, userCharpage);
+							bindItemInfoLuaContext(lua.ctx, stagingState, userCharpage);
 
 							let mounted = false;
 							try {
@@ -242,12 +299,14 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 								mounted = true;
 								// execute file
 								await lua.doFile(filename);
+								const hasDirectRegistrations = Object.keys(fileItems).length > 0;
 								// create and execute our own main function
 								// this is necessary because some servers has main function on itemInfo.lub and others load it from itemInfo_f.lub
 								// doing this way we avoid to have to load the other file
 								// on my tests dont care if the main() is on itemInfo.lub or itemInfo_f.lub the content is always the same
-								lua.doStringSync(MAIN_ITEM_LUA);
+								lua.doStringSync(hasDirectRegistrations ? MAIN_ITEM_ALLOW_NO_TBL_LUA : MAIN_ITEM_LUA);
 							} finally {
+								stagingState.current = null;
 								// release file from memory and clear global tbl
 								if (mounted) {
 									try {
@@ -357,6 +416,8 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 						parserVersion: ITEM_INFO_PARSER_VERSION,
 						parse: async () => {
 							const combinedItems = {};
+							const stagingState = { current: null };
+							bindItemInfoLuaContext(lua.ctx, stagingState, userCharpage, combinedItems);
 
 							let anySucceeded = false;
 							try {
@@ -370,7 +431,7 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 									const { path, buffer } = loadedEntries[i];
 									console.log('Loading file "' + path + '"...');
 									const fileItems = {};
-									bindItemInfoLuaContext(lua.ctx, fileItems, userCharpage);
+									stagingState.current = fileItems;
 									let mounted = false;
 									try {
 										try {
@@ -381,10 +442,28 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 										lua.mountFile(path, buffer);
 										mounted = true;
 										await lua.doFile(path);
-										lua.doStringSync(MAIN_ITEM_LUA);
+										const hasDirectRegistrations = Object.keys(fileItems).length > 0;
+										lua.doStringSync(
+											hasDirectRegistrations ? MAIN_ITEM_ALLOW_NO_TBL_LUA : MAIN_ITEM_LUA
+										);
+										const newlyCommittedDirectIds = [];
 										for (const [itemId, item] of Object.entries(fileItems)) {
 											if (!Object.prototype.hasOwnProperty.call(combinedItems, itemId)) {
 												combinedItems[itemId] = item;
+												if (hasDirectRegistrations && /^\d+$/.test(itemId)) {
+													newlyCommittedDirectIds.push(itemId);
+												}
+											}
+										}
+										if (newlyCommittedDirectIds.length > 0) {
+											try {
+												lua.doStringSync(
+													newlyCommittedDirectIds
+														.map(id => `_roItemInfoProcessed[${id}] = true`)
+														.join('\n')
+												);
+											} catch (_e) {
+												// ignore processed-id sync error
 											}
 										}
 										anySucceeded = true;
@@ -396,6 +475,7 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 											// ignore restore error
 										}
 									} finally {
+										stagingState.current = null;
 										if (mounted) {
 											try {
 												lua.unmountFile(path);
@@ -410,8 +490,11 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 									throw new Error('All custom itemInfo files failed to parse');
 								}
 							} finally {
+								stagingState.current = null;
 								try {
-									lua.doStringSync('tbl = nil; _roItemInfoProcessed = nil; _roSavedTbl = nil');
+									lua.doStringSync(
+										'tbl = nil; _roItemInfoProcessed = nil; _roSavedTblRef = nil; _roSavedTblEntries = nil'
+									);
 								} catch (_e) {
 									// ignore cleanup error
 								}
