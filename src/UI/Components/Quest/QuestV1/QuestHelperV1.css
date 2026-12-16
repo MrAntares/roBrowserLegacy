@@ -63,22 +63,3 @@
 	top: 343px;
 	left: 290px;
 }
-
-.item-link {
-	color: #0070c0;
-	cursor: pointer;
-}
-
-.item-link:hover {
-	color: #00a0ff;
-}
-
-.navi-link {
-	color: #c00000;
-	cursor: pointer;
-	text-decoration: underline;
-}
-
-.navi-link:hover {
-	color: #ff0000;
-}

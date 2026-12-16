@@ -673,6 +673,17 @@ export function createQuest(config) {
 			return;
 		}
 
+		selectQuestRow(root, id, toggleEl);
+	}
+
+	/**
+	 * The quest View opens: the old row unmarked, this one marked
+	 *
+	 * @param {ShadowRoot} root
+	 * @param {number|string} id
+	 * @param {?HTMLElement} row
+	 */
+	function selectQuestRow(root, id, row) {
 		if (_index > -1) {
 			root.querySelectorAll(`.qid${_index}`).forEach(el => {
 				el.style.backgroundColor = 'white';
@@ -683,7 +694,9 @@ export function createQuest(config) {
 			}
 		}
 		_index = id;
-		toggleEl.style.backgroundColor = 'lightgray';
+		if (row) {
+			row.style.backgroundColor = 'lightgray';
+		}
 	}
 
 	function onClickQuestToggle(e) {
@@ -780,6 +793,52 @@ export function createQuest(config) {
 	function onClose() {
 		Quest.ui.hide();
 	}
+
+	/**
+	 * Open the window on one quest, as a quest link does
+	 * (CRenewQuestMgr::ShowQuestInfo): show the window, go to the tab that
+	 * lists the quest and show it. A quest in no list gets the client's
+	 * "Not found Quest Info" box.
+	 *
+	 * @param {number} questID
+	 */
+	Quest.showQuestInfo = function showQuestInfo(questID) {
+		const quest = _questList[questID];
+		if (!quest) {
+			UIManager.showMessageBox(`Not found Quest Info = ${questID}`, 'ok');
+			return;
+		}
+
+		Quest.ui.show();
+		Quest.focus();
+
+		const root = Quest.getRoot();
+		let menuId = quest.active == 1 ? 'active' : 'inactive';
+		if (renewLayout) {
+			// A quest goes into a tab when the lists are built: build them again,
+			// so a cooldown that has run out is where the tab below looks for it
+			refreshQuestUI();
+			if (quest.end_time > 0 && quest.end_time > Date.now() / 1000) {
+				menuId = 'cooldown';
+			}
+		}
+		const menuItem = root && root.querySelector(`#${menuId}`);
+		if (menuItem) {
+			onClickMenu({ currentTarget: menuItem });
+		}
+
+		if (renewLayout) {
+			_index = questID;
+		} else {
+			// the classic window's View opens the marked row: mark this one
+			selectQuestRow(root, questID, root?.querySelector(`#${menuId}-quest-list .qid${questID}`));
+		}
+		questHelper.clearQuestDesc();
+		questHelper.setQuestInfo(quest);
+		questHelper.prepare();
+		questHelper.append();
+		questHelper.ui.show();
+	};
 
 	/**
 	 * Export
