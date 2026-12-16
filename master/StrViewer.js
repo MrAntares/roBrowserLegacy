@@ -85322,9 +85322,7 @@ var require_lodash = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) =>
 		/** Used to ensure capturing order of template delimiters. */
 		var reNoMatch = /($^)/;
 		/** Used to match unescaped characters in compiled string literals. */
-		var reUnescapedString = /['\n\r\u2028\u2029\\]/g;
-		/** Used to compose unicode character classes. */
-		var rsAstralRange = "\\ud800-\\udfff", rsComboRange = "\\u0300-\\u036f\\ufe20-\\ufe2f\\u20d0-\\u20ff", rsDingbatRange = "\\u2700-\\u27bf", rsLowerRange = "a-z\\xdf-\\xf6\\xf8-\\xff", rsMathOpRange = "\\xac\\xb1\\xd7\\xf7", rsNonCharRange = "\\x00-\\x2f\\x3a-\\x40\\x5b-\\x60\\x7b-\\xbf", rsPunctuationRange = "\\u2000-\\u206f", rsSpaceRange = " \\t\\x0b\\f\\xa0\\ufeff\\n\\r\\u2028\\u2029\\u1680\\u180e\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u202f\\u205f\\u3000", rsUpperRange = "A-Z\\xc0-\\xd6\\xd8-\\xde", rsVarRange = "\\ufe0e\\ufe0f", rsBreakRange = rsMathOpRange + rsNonCharRange + rsPunctuationRange + rsSpaceRange;
+		var reUnescapedString = /['\n\r\u2028\u2029\\]/g, rsAstralRange = "\\ud800-\\udfff", rsComboRange = "\\u0300-\\u036f\\ufe20-\\ufe2f\\u20d0-\\u20ff", rsDingbatRange = "\\u2700-\\u27bf", rsLowerRange = "a-z\\xdf-\\xf6\\xf8-\\xff", rsUpperRange = "A-Z\\xc0-\\xd6\\xd8-\\xde", rsVarRange = "\\ufe0e\\ufe0f", rsBreakRange = "\\xac\\xb1\\xd7\\xf7\\x00-\\x2f\\x3a-\\x40\\x5b-\\x60\\x7b-\\xbf\\u2000-\\u206f \\t\\x0b\\f\\xa0\\ufeff\\n\\r\\u2028\\u2029\\u1680\\u180e\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u202f\\u205f\\u3000";
 		/** Used to compose unicode capture groups. */
 		var rsApos = "['’]", rsAstral = "[" + rsAstralRange + "]", rsBreak = "[" + rsBreakRange + "]", rsCombo = "[" + rsComboRange + "]", rsDigits = "\\d+", rsDingbat = "[" + rsDingbatRange + "]", rsLower = "[" + rsLowerRange + "]", rsMisc = "[^" + rsAstralRange + rsBreakRange + rsDigits + rsDingbatRange + rsLowerRange + rsUpperRange + "]", rsFitz = "\\ud83c[\\udffb-\\udfff]", rsModifier = "(?:" + rsCombo + "|" + rsFitz + ")", rsNonAstral = "[^" + rsAstralRange + "]", rsRegional = "(?:\\ud83c[\\udde6-\\uddff]){2}", rsSurrPair = "[\\ud800-\\udbff][\\udc00-\\udfff]", rsUpper = "[" + rsUpperRange + "]", rsZWJ = "\\u200d";
 		/** Used to compose unicode regexes. */
@@ -89189,7 +89187,7 @@ var require_lodash = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) =>
 					while (++index < length) {
 						func = funcs[index];
 						var funcName = getFuncName(func), data = funcName == "wrapper" ? getData(func) : undefined;
-						if (data && isLaziable(data[0]) && data[1] == (WRAP_ARY_FLAG | WRAP_CURRY_FLAG | WRAP_PARTIAL_FLAG | WRAP_REARG_FLAG) && !data[4].length && data[9] == 1) wrapper = wrapper[getFuncName(data[0])].apply(wrapper, data[3]);
+						if (data && isLaziable(data[0]) && data[1] == 424 && !data[4].length && data[9] == 1) wrapper = wrapper[getFuncName(data[0])].apply(wrapper, data[3]);
 						else wrapper = func.length == 1 && isLaziable(func) ? wrapper[funcName]() : wrapper.thru(func);
 					}
 					return function() {
@@ -89221,7 +89219,7 @@ var require_lodash = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) =>
 			* @returns {Function} Returns the new wrapped function.
 			*/
 			function createHybrid(func, bitmask, thisArg, partials, holders, partialsRight, holdersRight, argPos, ary, arity) {
-				var isAry = bitmask & WRAP_ARY_FLAG, isBind = bitmask & WRAP_BIND_FLAG, isBindKey = bitmask & WRAP_BIND_KEY_FLAG, isCurried = bitmask & (WRAP_CURRY_FLAG | WRAP_CURRY_RIGHT_FLAG), isFlip = bitmask & WRAP_FLIP_FLAG, Ctor = isBindKey ? undefined : createCtor(func);
+				var isAry = bitmask & WRAP_ARY_FLAG, isBind = bitmask & WRAP_BIND_FLAG, isBindKey = bitmask & WRAP_BIND_KEY_FLAG, isCurried = bitmask & 24, isFlip = bitmask & WRAP_FLIP_FLAG, Ctor = isBindKey ? undefined : createCtor(func);
 				function wrapper() {
 					var length = arguments.length, args = Array(length), index = length;
 					while (index--) args[index] = arguments[index];
@@ -89395,7 +89393,7 @@ var require_lodash = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) =>
 				var isCurry = bitmask & WRAP_CURRY_FLAG, newHolders = isCurry ? holders : undefined, newHoldersRight = isCurry ? undefined : holders, newPartials = isCurry ? partials : undefined, newPartialsRight = isCurry ? undefined : partials;
 				bitmask |= isCurry ? WRAP_PARTIAL_FLAG : WRAP_PARTIAL_RIGHT_FLAG;
 				bitmask &= ~(isCurry ? WRAP_PARTIAL_RIGHT_FLAG : WRAP_PARTIAL_FLAG);
-				if (!(bitmask & WRAP_CURRY_BOUND_FLAG)) bitmask &= ~(WRAP_BIND_FLAG | WRAP_BIND_KEY_FLAG);
+				if (!(bitmask & WRAP_CURRY_BOUND_FLAG)) bitmask &= -4;
 				var newData = [
 					func,
 					bitmask,
@@ -89488,7 +89486,7 @@ var require_lodash = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) =>
 				if (!isBindKey && typeof func != "function") throw new TypeError(FUNC_ERROR_TEXT);
 				var length = partials ? partials.length : 0;
 				if (!length) {
-					bitmask &= ~(WRAP_PARTIAL_FLAG | WRAP_PARTIAL_RIGHT_FLAG);
+					bitmask &= -97;
 					partials = holders = undefined;
 				}
 				ary = ary === undefined ? ary : nativeMax(toInteger(ary), 0);
@@ -89518,10 +89516,10 @@ var require_lodash = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) =>
 				partials = newData[3];
 				holders = newData[4];
 				arity = newData[9] = newData[9] === undefined ? isBindKey ? 0 : func.length : nativeMax(newData[9] - length, 0);
-				if (!arity && bitmask & (WRAP_CURRY_FLAG | WRAP_CURRY_RIGHT_FLAG)) bitmask &= ~(WRAP_CURRY_FLAG | WRAP_CURRY_RIGHT_FLAG);
+				if (!arity && bitmask & 24) bitmask &= -25;
 				if (!bitmask || bitmask == WRAP_BIND_FLAG) var result = createBind(func, bitmask, thisArg);
 				else if (bitmask == WRAP_CURRY_FLAG || bitmask == WRAP_CURRY_RIGHT_FLAG) result = createCurry(func, bitmask, arity);
-				else if ((bitmask == WRAP_PARTIAL_FLAG || bitmask == (WRAP_BIND_FLAG | WRAP_PARTIAL_FLAG)) && !holders.length) result = createPartial(func, bitmask, thisArg, partials);
+				else if ((bitmask == WRAP_PARTIAL_FLAG || bitmask == 33) && !holders.length) result = createPartial(func, bitmask, thisArg, partials);
 				else result = createHybrid.apply(undefined, newData);
 				return setWrapToString((data ? baseSetData : setData)(result, newData), func, bitmask);
 			}
@@ -90216,8 +90214,8 @@ var require_lodash = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) =>
 			* @returns {Array} Returns `data`.
 			*/
 			function mergeData(data, source) {
-				var bitmask = data[1], srcBitmask = source[1], newBitmask = bitmask | srcBitmask, isCommon = newBitmask < (WRAP_BIND_FLAG | WRAP_BIND_KEY_FLAG | WRAP_ARY_FLAG);
-				var isCombo = srcBitmask == WRAP_ARY_FLAG && bitmask == WRAP_CURRY_FLAG || srcBitmask == WRAP_ARY_FLAG && bitmask == WRAP_REARG_FLAG && data[7].length <= source[8] || srcBitmask == (WRAP_ARY_FLAG | WRAP_REARG_FLAG) && source[7].length <= source[8] && bitmask == WRAP_CURRY_FLAG;
+				var bitmask = data[1], srcBitmask = source[1], newBitmask = bitmask | srcBitmask, isCommon = newBitmask < 131;
+				var isCombo = srcBitmask == WRAP_ARY_FLAG && bitmask == WRAP_CURRY_FLAG || srcBitmask == WRAP_ARY_FLAG && bitmask == WRAP_REARG_FLAG && data[7].length <= source[8] || srcBitmask == 384 && source[7].length <= source[8] && bitmask == WRAP_CURRY_FLAG;
 				if (!(isCommon || isCombo)) return data;
 				if (srcBitmask & WRAP_BIND_FLAG) {
 					data[2] = source[2];
@@ -93510,7 +93508,7 @@ var require_lodash = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) =>
 			* // => 'hiya fred!'
 			*/
 			var bindKey = baseRest(function(object, key, partials) {
-				var bitmask = WRAP_BIND_FLAG | WRAP_BIND_KEY_FLAG;
+				var bitmask = 3;
 				if (partials.length) {
 					var holders = replaceHolders(partials, getHolder(bindKey));
 					bitmask |= WRAP_PARTIAL_FLAG;
@@ -99957,7 +99955,7 @@ function formatProperty(ctx, value, recurseTimes, visibleKeys, key, array) {
 }
 function reduceToSingleString(output, base, braces) {
 	if (output.reduce(function(prev, cur) {
-		if (cur.indexOf("\n") >= 0);
+		cur.indexOf("\n");
 		return prev + cur.replace(/\u001b\[\d\d?m/g, "").length + 1;
 	}, 0) > 60) return braces[0] + (base === "" ? "" : base + "\n ") + " " + output.join(",\n  ") + " " + braces[1];
 	return braces[0] + base + " " + output.join(", ") + " " + braces[1];
@@ -124272,7 +124270,7 @@ var init_BinaryWriter = __esmMin((() => {
 		if (len) str = String(str).substr(0, len);
 		let i, count;
 		const data = CodepageManager.encode(str, "utf-8");
-		if (!len && data.length > str.length) {}
+		!len && (data.length, str.length);
 		for (i = 0, count = len || data.length; i < count; ++i) this.setUint8(offset + i, data[i]);
 	};
 	/**
@@ -237360,7 +237358,7 @@ function createQuest(config) {
 				item.addEventListener("click", (e) => onClickMenu(e));
 			});
 			const activeList = root.querySelector("#active-quest-list");
-			if (activeList) activeList.style.display = "";
+			if (activeList) activeList.style.display = "block";
 			const toggleBtn = root.querySelector(".toggle-quest-list");
 			if (toggleBtn) toggleBtn.addEventListener("click", () => onClickQuestCheckbox());
 			this.ui.hide();
@@ -237372,7 +237370,7 @@ function createQuest(config) {
 				item.addEventListener("click", (e) => onClickMenu(e));
 			});
 			const activeList = root.querySelector("#active-quest-list");
-			if (activeList) activeList.style.display = "";
+			if (activeList) activeList.style.display = "block";
 			this.draggable(".titlebar");
 		}
 	};
@@ -237404,7 +237402,7 @@ function createQuest(config) {
 				const el = root.querySelector(".quest-menu");
 				if (el) el.style.backgroundImage = `url(${data})`;
 			});
-			root.querySelector("#active-quest-list").style.display = "";
+			root.querySelector("#active-quest-list").style.display = "block";
 			root.querySelector("#inactive-quest-list").style.display = "none";
 			root.querySelector("#all-quest-list").style.display = "none";
 			if (!_preferences.show) this.ui.hide();
@@ -237420,7 +237418,7 @@ function createQuest(config) {
 		if (root) {
 			if (renewLayout) {
 				const activeList = root.querySelector("#active-quest-list");
-				if (activeList) activeList.style.display = "";
+				if (activeList) activeList.style.display = "block";
 				const inactiveList = root.querySelector("#inactive-quest-list");
 				if (inactiveList) inactiveList.style.display = "none";
 				const featureList = root.querySelector("#feature-quest-list");
@@ -237682,19 +237680,19 @@ function createQuest(config) {
 			switch (_active_menu) {
 				case "feature":
 					background_image = "bg_quest2";
-					root.querySelector("#feature-quest-list").style.display = "";
+					root.querySelector("#feature-quest-list").style.display = "block";
 					break;
 				case "inactive":
 					background_image = "bg_quest3";
-					root.querySelector("#inactive-quest-list").style.display = "";
+					root.querySelector("#inactive-quest-list").style.display = "block";
 					break;
 				case "cooldown":
 					background_image = "bg_quest4";
-					root.querySelector("#cooldown-quest-list").style.display = "";
+					root.querySelector("#cooldown-quest-list").style.display = "block";
 					break;
 				default:
 					background_image = "bg_quest1";
-					root.querySelector("#active-quest-list").style.display = "";
+					root.querySelector("#active-quest-list").style.display = "block";
 			}
 			Client.loadFile(`${DB.INTERFACE_PATH}renew_questui/${background_image}.bmp`, (data) => {
 				const titlebar = root.querySelector(".titlebar");
@@ -237708,15 +237706,15 @@ function createQuest(config) {
 			switch (_active_menu) {
 				case "inactive":
 					background_image = "tab_que_02";
-					root.querySelector("#inactive-quest-list").style.display = "";
+					root.querySelector("#inactive-quest-list").style.display = "block";
 					break;
 				case "all":
 					background_image = "tab_que_03";
-					root.querySelector("#all-quest-list").style.display = "";
+					root.querySelector("#all-quest-list").style.display = "block";
 					break;
 				default:
 					background_image = "tab_que_01";
-					root.querySelector("#active-quest-list").style.display = "";
+					root.querySelector("#active-quest-list").style.display = "block";
 			}
 			Client.loadFile(`${DB.INTERFACE_PATH}basic_interface/${background_image}.bmp`, (data) => {
 				const el = root.querySelector(".quest-menu");
@@ -420413,7 +420411,7 @@ function deserializeStream(data, startIndex, numberOfDocuments, documents, docSt
 	}
 	return index;
 }
-var TypedArrayPrototypeGetSymbolToStringTag, BSON_MAJOR_VERSION, BSON_VERSION_SYMBOL, BSON_INT32_MAX, BSON_INT32_MIN, BSON_INT64_MAX, BSON_INT64_MIN, JS_INT_MAX, JS_INT_MIN, BSON_DATA_NUMBER, BSON_DATA_STRING, BSON_DATA_OBJECT, BSON_DATA_ARRAY, BSON_DATA_BINARY, BSON_DATA_UNDEFINED, BSON_DATA_OID, BSON_DATA_BOOLEAN, BSON_DATA_DATE, BSON_DATA_NULL, BSON_DATA_REGEXP, BSON_DATA_DBPOINTER, BSON_DATA_CODE, BSON_DATA_SYMBOL, BSON_DATA_CODE_W_SCOPE, BSON_DATA_INT, BSON_DATA_TIMESTAMP, BSON_DATA_LONG, BSON_DATA_DECIMAL128, BSON_DATA_MIN_KEY, BSON_DATA_MAX_KEY, BSON_BINARY_SUBTYPE_DEFAULT, BSON_BINARY_SUBTYPE_UUID_NEW, BSONType, BSONError, BSONVersionError, BSONRuntimeError, BSONOffsetError, TextDecoderFatal, TextDecoderNonFatal, nodeJsByteUtils, webRandomBytes, HEX_DIGIT, webByteUtils, ByteUtils, bsonType, BSONValue, FLOAT, FLOAT_BYTES, isBigEndian, NumberUtils, Binary, UUID_BYTE_LENGTH, UUID_WITHOUT_DASHES, UUID_WITH_DASHES, UUID, Code, DBRef, wasm, TWO_PWR_16_DBL, TWO_PWR_24_DBL, TWO_PWR_32_DBL, TWO_PWR_64_DBL, TWO_PWR_63_DBL, INT_CACHE, UINT_CACHE, MAX_INT64_STRING_LENGTH, DECIMAL_REG_EX, Long, PARSE_STRING_REGEXP, PARSE_INF_REGEXP, PARSE_NAN_REGEXP, EXPONENT_MAX, EXPONENT_MIN, EXPONENT_BIAS, MAX_DIGITS, NAN_BUFFER, INF_NEGATIVE_BUFFER, INF_POSITIVE_BUFFER, EXPONENT_REGEX, COMBINATION_MASK, EXPONENT_MASK, COMBINATION_INFINITY, COMBINATION_NAN, Decimal128, Double, Int32, MaxKey, MinKey, __idCache, byteToHex, hexCharCodeToNibble, ObjectId, BSONRegExp, BSONSymbol, LongWithoutOverridesClass, Timestamp, JS_INT_MAX_LONG, JS_INT_MIN_LONG, allowedDBRefKeys, regexp, ignoreKeys, keysToCodecs, BSON_TYPE_MAPPINGS, EJSON, BSONElementType, onDemand, MAXSIZE, buffer, bson;
+var TypedArrayPrototypeGetSymbolToStringTag, BSON_MAJOR_VERSION, BSON_VERSION_SYMBOL, BSON_INT32_MAX, BSON_INT32_MIN, BSON_INT64_MAX, BSON_INT64_MIN, JS_INT_MAX, JS_INT_MIN, BSON_DATA_NUMBER, BSON_DATA_STRING, BSON_DATA_OBJECT, BSON_DATA_ARRAY, BSON_DATA_BINARY, BSON_DATA_UNDEFINED, BSON_DATA_OID, BSON_DATA_BOOLEAN, BSON_DATA_DATE, BSON_DATA_NULL, BSON_DATA_REGEXP, BSON_DATA_DBPOINTER, BSON_DATA_CODE, BSON_DATA_SYMBOL, BSON_DATA_CODE_W_SCOPE, BSON_DATA_INT, BSON_DATA_TIMESTAMP, BSON_DATA_LONG, BSON_DATA_DECIMAL128, BSON_DATA_MIN_KEY, BSON_DATA_MAX_KEY, BSON_BINARY_SUBTYPE_DEFAULT, BSON_BINARY_SUBTYPE_UUID_NEW, BSONType, BSONError, BSONVersionError, BSONRuntimeError, BSONOffsetError, TextDecoderFatal, TextDecoderNonFatal, nodeJsByteUtils, webRandomBytes, HEX_DIGIT, webByteUtils, ByteUtils, bsonType, BSONValue, FLOAT, INT64, BYTES, isBigEndian, NumberUtils, Binary, UUID_BYTE_LENGTH, UUID_WITHOUT_DASHES, UUID_WITH_DASHES, UUID, Code, DBRef, wasm, TWO_PWR_16_DBL, TWO_PWR_24_DBL, TWO_PWR_32_DBL, TWO_PWR_64_DBL, TWO_PWR_63_DBL, INT_CACHE, UINT_CACHE, MAX_INT64_STRING_LENGTH, DECIMAL_REG_EX, Long, PARSE_STRING_REGEXP, PARSE_INF_REGEXP, PARSE_NAN_REGEXP, EXPONENT_MAX, EXPONENT_MIN, EXPONENT_BIAS, MAX_DIGITS, NAN_BUFFER, INF_NEGATIVE_BUFFER, INF_POSITIVE_BUFFER, EXPONENT_REGEX, COMBINATION_MASK, EXPONENT_MASK, COMBINATION_INFINITY, COMBINATION_NAN, Decimal128, Double, Int32, MaxKey, MinKey, __idCache, byteToHex, hexCharCodeToNibble, ObjectId, BSONRegExp, BSONSymbol, LongWithoutOverridesClass, Timestamp, JS_INT_MAX_LONG, JS_INT_MIN_LONG, allowedDBRefKeys, regexp, ignoreKeys, keysToCodecs, BSON_TYPE_MAPPINGS, EJSON, BSONElementType, onDemand, MAXSIZE, buffer, bson;
 var init_bson = __esmMin((() => {
 	TypedArrayPrototypeGetSymbolToStringTag = (() => {
 		const g = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), Symbol.toStringTag).get;
@@ -420741,9 +420739,10 @@ var init_bson = __esmMin((() => {
 		}
 	};
 	FLOAT = /* @__PURE__ */ new Float64Array(1);
-	FLOAT_BYTES = new Uint8Array(FLOAT.buffer, 0, 8);
-	FLOAT[0] = -1;
-	isBigEndian = FLOAT_BYTES[7] === 0;
+	INT64 = new BigInt64Array(FLOAT.buffer, 0, 1);
+	BYTES = new Uint8Array(FLOAT.buffer, 0, 8);
+	INT64[0] = 72623859790382856n;
+	isBigEndian = BYTES[7] === 8;
 	NumberUtils = {
 		isBigEndian,
 		getNonnegativeInt32LE(source, offset) {
@@ -420759,30 +420758,52 @@ var init_bson = __esmMin((() => {
 		getUint32BE(source, offset) {
 			return source[offset + 3] + source[offset + 2] * 256 + source[offset + 1] * 65536 + source[offset] * 16777216;
 		},
-		getBigInt64LE(source, offset) {
-			const hi = BigInt(source[offset + 4] + source[offset + 5] * 256 + source[offset + 6] * 65536 + (source[offset + 7] << 24));
-			const lo = BigInt(source[offset] + source[offset + 1] * 256 + source[offset + 2] * 65536 + source[offset + 3] * 16777216);
-			return (hi << 32n) + lo;
+		getBigInt64LE: isBigEndian ? (source, offset) => {
+			const first = source[offset];
+			const final = source[offset + 7];
+			if (first === void 0 || final === void 0) throw new BSONError("Attempt to access memory outside buffer bounds");
+			BYTES[7] = first;
+			BYTES[6] = source[offset + 1];
+			BYTES[5] = source[offset + 2];
+			BYTES[4] = source[offset + 3];
+			BYTES[3] = source[offset + 4];
+			BYTES[2] = source[offset + 5];
+			BYTES[1] = source[offset + 6];
+			BYTES[0] = final;
+			return INT64[0];
+		} : (source, offset) => {
+			const first = source[offset];
+			const final = source[offset + 7];
+			if (first === void 0 || final === void 0) throw new BSONError("Attempt to access memory outside buffer bounds");
+			BYTES[0] = first;
+			BYTES[1] = source[offset + 1];
+			BYTES[2] = source[offset + 2];
+			BYTES[3] = source[offset + 3];
+			BYTES[4] = source[offset + 4];
+			BYTES[5] = source[offset + 5];
+			BYTES[6] = source[offset + 6];
+			BYTES[7] = final;
+			return INT64[0];
 		},
 		getFloat64LE: isBigEndian ? (source, offset) => {
-			FLOAT_BYTES[7] = source[offset];
-			FLOAT_BYTES[6] = source[offset + 1];
-			FLOAT_BYTES[5] = source[offset + 2];
-			FLOAT_BYTES[4] = source[offset + 3];
-			FLOAT_BYTES[3] = source[offset + 4];
-			FLOAT_BYTES[2] = source[offset + 5];
-			FLOAT_BYTES[1] = source[offset + 6];
-			FLOAT_BYTES[0] = source[offset + 7];
+			BYTES[7] = source[offset];
+			BYTES[6] = source[offset + 1];
+			BYTES[5] = source[offset + 2];
+			BYTES[4] = source[offset + 3];
+			BYTES[3] = source[offset + 4];
+			BYTES[2] = source[offset + 5];
+			BYTES[1] = source[offset + 6];
+			BYTES[0] = source[offset + 7];
 			return FLOAT[0];
 		} : (source, offset) => {
-			FLOAT_BYTES[0] = source[offset];
-			FLOAT_BYTES[1] = source[offset + 1];
-			FLOAT_BYTES[2] = source[offset + 2];
-			FLOAT_BYTES[3] = source[offset + 3];
-			FLOAT_BYTES[4] = source[offset + 4];
-			FLOAT_BYTES[5] = source[offset + 5];
-			FLOAT_BYTES[6] = source[offset + 6];
-			FLOAT_BYTES[7] = source[offset + 7];
+			BYTES[0] = source[offset];
+			BYTES[1] = source[offset + 1];
+			BYTES[2] = source[offset + 2];
+			BYTES[3] = source[offset + 3];
+			BYTES[4] = source[offset + 4];
+			BYTES[5] = source[offset + 5];
+			BYTES[6] = source[offset + 6];
+			BYTES[7] = source[offset + 7];
 			return FLOAT[0];
 		},
 		setInt32BE(destination, offset, value) {
@@ -420805,47 +420826,50 @@ var init_bson = __esmMin((() => {
 			destination[offset + 3] = value;
 			return 4;
 		},
-		setBigInt64LE(destination, offset, value) {
-			const mask32bits = 4294967295n;
-			let lo = Number(value & mask32bits);
-			destination[offset] = lo;
-			lo >>= 8;
-			destination[offset + 1] = lo;
-			lo >>= 8;
-			destination[offset + 2] = lo;
-			lo >>= 8;
-			destination[offset + 3] = lo;
-			let hi = Number(value >> 32n & mask32bits);
-			destination[offset + 4] = hi;
-			hi >>= 8;
-			destination[offset + 5] = hi;
-			hi >>= 8;
-			destination[offset + 6] = hi;
-			hi >>= 8;
-			destination[offset + 7] = hi;
+		setBigInt64LE: isBigEndian ? (destination, offset, value) => {
+			INT64[0] = value;
+			destination[offset] = BYTES[7];
+			destination[offset + 1] = BYTES[6];
+			destination[offset + 2] = BYTES[5];
+			destination[offset + 3] = BYTES[4];
+			destination[offset + 4] = BYTES[3];
+			destination[offset + 5] = BYTES[2];
+			destination[offset + 6] = BYTES[1];
+			destination[offset + 7] = BYTES[0];
+			return 8;
+		} : (destination, offset, value) => {
+			INT64[0] = value;
+			destination[offset] = BYTES[0];
+			destination[offset + 1] = BYTES[1];
+			destination[offset + 2] = BYTES[2];
+			destination[offset + 3] = BYTES[3];
+			destination[offset + 4] = BYTES[4];
+			destination[offset + 5] = BYTES[5];
+			destination[offset + 6] = BYTES[6];
+			destination[offset + 7] = BYTES[7];
 			return 8;
 		},
 		setFloat64LE: isBigEndian ? (destination, offset, value) => {
 			FLOAT[0] = value;
-			destination[offset] = FLOAT_BYTES[7];
-			destination[offset + 1] = FLOAT_BYTES[6];
-			destination[offset + 2] = FLOAT_BYTES[5];
-			destination[offset + 3] = FLOAT_BYTES[4];
-			destination[offset + 4] = FLOAT_BYTES[3];
-			destination[offset + 5] = FLOAT_BYTES[2];
-			destination[offset + 6] = FLOAT_BYTES[1];
-			destination[offset + 7] = FLOAT_BYTES[0];
+			destination[offset] = BYTES[7];
+			destination[offset + 1] = BYTES[6];
+			destination[offset + 2] = BYTES[5];
+			destination[offset + 3] = BYTES[4];
+			destination[offset + 4] = BYTES[3];
+			destination[offset + 5] = BYTES[2];
+			destination[offset + 6] = BYTES[1];
+			destination[offset + 7] = BYTES[0];
 			return 8;
 		} : (destination, offset, value) => {
 			FLOAT[0] = value;
-			destination[offset] = FLOAT_BYTES[0];
-			destination[offset + 1] = FLOAT_BYTES[1];
-			destination[offset + 2] = FLOAT_BYTES[2];
-			destination[offset + 3] = FLOAT_BYTES[3];
-			destination[offset + 4] = FLOAT_BYTES[4];
-			destination[offset + 5] = FLOAT_BYTES[5];
-			destination[offset + 6] = FLOAT_BYTES[6];
-			destination[offset + 7] = FLOAT_BYTES[7];
+			destination[offset] = BYTES[0];
+			destination[offset + 1] = BYTES[1];
+			destination[offset + 2] = BYTES[2];
+			destination[offset + 3] = BYTES[3];
+			destination[offset + 4] = BYTES[4];
+			destination[offset + 5] = BYTES[5];
+			destination[offset + 6] = BYTES[6];
+			destination[offset + 7] = BYTES[7];
 			return 8;
 		}
 	};
@@ -438091,7 +438115,7 @@ var init_VendingShop = __esmMin((() => {
 				if (e.target.closest(".item")) onItemOut$8(root);
 			});
 			content.addEventListener("dragstart", (e) => {
-				if (e.target.closest(".item"));
+				e.target.closest(".item");
 			});
 			content.addEventListener("dragend", (e) => {
 				if (e.target.closest(".item")) onItemDragEnd$5();
@@ -466949,7 +466973,7 @@ var init_spark_md5_min = __esmMin((() => {
 			for (; i < x.length; i += 1) x[i] = rhex(x[i]);
 			return x.join("");
 		}
-		if (hex(md51("hello")) !== "5d41402abc4b2a76b9719d911017c592");
+		hex(md51("hello"));
 		if (typeof ArrayBuffer !== "undefined" && !ArrayBuffer.prototype.slice) (function() {
 			function clamp(val, length) {
 				val = val | 0 || 0;
