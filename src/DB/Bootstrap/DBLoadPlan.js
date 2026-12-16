@@ -44,6 +44,7 @@ export function createDBLoadPlan(DB, context) {
 		parseBuyingStoreItem,
 		fillNaviTable,
 		getSystemAliases,
+		getSystemFileCandidates,
 		loadAttendanceFile,
 		loadBSONFile,
 		loadCSV,
@@ -91,6 +92,7 @@ export function createDBLoadPlan(DB, context) {
 	} = context;
 	const resolveUserCharpage = getUserCharpage ?? userCharpage;
 	function loadLazy(onLoad) {
+		const usingEnglishProject = Boolean(Configs.get('usingEnglishProject', false));
 		loadFontFromClient('System/Font/');
 
 		// Loading TXT Tables
@@ -168,7 +170,7 @@ export function createDBLoadPlan(DB, context) {
 					tryLoadLuaAliases(loadItemInfo, iteminfoNames, null, onLoad(), true);
 				}
 			} else {
-				iteminfoNames = iteminfoNames.concat(getSystemAliases('System/itemInfo.lub'));
+				iteminfoNames = iteminfoNames.concat(getSystemAliases('System/itemInfo.lub', usingEnglishProject));
 				tryLoadLuaAliases(loadItemInfo, iteminfoNames, null, onLoad());
 			}
 
@@ -224,7 +226,7 @@ export function createDBLoadPlan(DB, context) {
 						loadPetInfo(DB.LUA_PATH + 'datainfo/petinfo.lub', null, function () {
 							tryLoadLuaAliases(
 								loadPetEvolution,
-								getSystemAliases('System/PetEvolutionCln.lub'),
+								getSystemAliases('System/PetEvolutionCln.lub', usingEnglishProject),
 								null,
 								onMonsterEnd
 							);
@@ -418,33 +420,54 @@ export function createDBLoadPlan(DB, context) {
 			// MapName
 			if (Configs.get('enableMapName') /*PACKETVER.value >= 20190605*/) {
 				// We allow this feature to be enabled on any version due to popular demand
-				tryLoadLuaAliases(loadMapTbl, getSystemAliases('System/mapInfo.lub'), null, onLoad());
+				tryLoadLuaAliases(
+					loadMapTbl,
+					getSystemAliases('System/mapInfo.lub', usingEnglishProject),
+					null,
+					onLoad()
+				);
 			}
 
 			// EntitySignBoard
 			const onSignBoardEnd = onLoad();
 			loadSignBoardList(DB.LUA_PATH + 'SignBoardList.lub', null, () => {
 				// this is not official, its a translation file
-				loadSignBoardData('SystemEN/Sign_Data.lub', null, onSignBoardEnd);
+				tryLoadLuaAliases(
+					loadSignBoardData,
+					getSystemFileCandidates('System/Sign_Data.lub', usingEnglishProject),
+					null,
+					onSignBoardEnd
+				);
 			});
 
 			// CheckAttendance
 			if (Configs.get('enableCheckAttendance') && PACKETVER.value >= 20180307) {
-				loadAttendanceFile('System/CheckAttendance.lub', null, onLoad());
+				tryLoadLuaAliases(
+					loadAttendanceFile,
+					getSystemFileCandidates('System/CheckAttendance.lub', usingEnglishProject),
+					null,
+					onLoad()
+				);
 			}
 
 			// Quest
-			const onQuestEnd = onLoad();
-			tryLoadLuaAliases(loadQuestInfo, getSystemAliases('System/OngoingQuestInfoList.lub'), null, () => {
-				// this is not official, its a translation file
-				loadQuestInfo('SystemEN/OngoingQuests.lub', null, onQuestEnd);
-			});
+			tryLoadLuaAliases(
+				loadQuestInfo,
+				getSystemAliases('System/OngoingQuestInfoList.lub', usingEnglishProject),
+				null,
+				onLoad()
+			);
 
 			// TODO: System/RecommendedQuests.lub
 
 			// Achievements
 			if (Configs.get('enableAchievements') && PACKETVER.value >= 20150513) {
-				loadLuaValue('System/achievement_list.lub', 'achievement_tbl', mergeAchievements, onLoad());
+				tryLoadLuaAliases(
+					(filename, cb, done) => loadLuaValue(filename, 'achievement_tbl', cb, done),
+					getSystemFileCandidates('System/achievement_list.lub', usingEnglishProject),
+					mergeAchievements,
+					onLoad()
+				);
 			}
 
 			// Cash Shop Banner - implemented early 2018
@@ -502,18 +525,21 @@ export function createDBLoadPlan(DB, context) {
 		if (PACKETVER.value >= 20180321) {
 			tryLoadLuaAliases(
 				loadPrivateAirship,
-				['System/PrivateAirplane_True.lub', ...getSystemAliases('System/PrivateAirplane.lub')],
+				getSystemAliases('System/PrivateAirplane.lub', usingEnglishProject, [
+					'System/PrivateAirplane_True.lub'
+				]),
 				null,
 				onLoad()
 			);
 		}
 
 		// Town Info
-		const onTownInfoEnd = onLoad();
-		loadTownInfoFile('System/Towninfo.lub', null, () => {
-			// this is not official, its a translation file
-			loadTownInfoFile('SystemEN/Towninfo.lub', null, onTownInfoEnd);
-		});
+		tryLoadLuaAliases(
+			loadTownInfoFile,
+			getSystemFileCandidates('System/Towninfo.lub', usingEnglishProject),
+			null,
+			onLoad()
+		);
 
 		// Forging/Creation
 		loadTable('data/metalprocessitemlist.txt', '#', 2, legacyItemRows.processitemlist, onLoad(), true);

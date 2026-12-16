@@ -212,6 +212,7 @@ export function createMapLoaders(getUserCharpage) {
 		Client.loadFile(
 			filename,
 			async function (file) {
+				let wasSuccessful = false;
 				try {
 					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
 					if (!buffer || !(buffer.byteLength > 0)) {
@@ -257,14 +258,21 @@ export function createMapLoaders(getUserCharpage) {
 
 					if (parsedTowns) {
 						Object.assign(TownInfo, parsedTowns);
+						wasSuccessful = true;
 					}
 				} catch (error) {
 					console.error('[loadTownInfoFile] Error: ', error);
 				} finally {
-					onEnd();
+					if (typeof onEnd === 'function') {
+						onEnd(wasSuccessful);
+					}
 				}
 			},
-			onEnd
+			() => {
+				if (typeof onEnd === 'function') {
+					onEnd(false);
+				}
+			}
 		);
 	}
 

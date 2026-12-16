@@ -39,7 +39,7 @@ import ExternalSettings, { loadExternalSettings } from 'DB/System/ExternalSettin
 import { loadStateIconInfo } from 'DB/Status/StatusInfoLoader.js';
 import { createTableLoaders } from 'DB/Loaders/TableLoader.js';
 import loadFontFromClient from 'DB/Loaders/ClientFont.js';
-import { getSystemAliases, tryLoadLuaAliases } from 'DB/Loaders/LuaAliases.js';
+import { getSystemAliases, getSystemFileCandidates, tryLoadLuaAliases } from 'DB/Loaders/LuaAliases.js';
 import { createLuaTableLoaders } from 'DB/Loaders/LuaTableLoader.js';
 import { startLua } from 'DB/Loaders/LuaRuntime.js';
 
@@ -156,6 +156,7 @@ export function createDBServices(DB) {
 		clearNavigationMobIndex,
 		fillNaviTable,
 		getSystemAliases,
+		getSystemFileCandidates,
 		loadAttendanceFile,
 		loadBSONFile,
 		loadCSV,

@@ -162,6 +162,7 @@ export function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 					settled = true;
 					let mounted = false;
 					let called = false;
+					let success = false;
 					try {
 						// Check if file is ArrayBuffer and convert to Uint8Array if necessary
 						const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
@@ -267,6 +268,7 @@ export function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 						}
 
 						called = true;
+						success = result !== null && result !== undefined;
 						// Return the extracted value
 						callback.call(null, result);
 					} catch (hException) {
@@ -278,7 +280,7 @@ export function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 					} finally {
 						if (mounted) instance.unmountFile(file_path);
 						if (onEnd) {
-							onEnd.call();
+							onEnd.call(null, success);
 						}
 					}
 				},
@@ -286,7 +288,7 @@ export function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 					if (settled) return;
 					settled = true;
 					callback.call(null, null);
-					if (onEnd) onEnd.call();
+					if (onEnd) onEnd.call(null, false);
 				}
 			);
 		} catch (e) {
@@ -295,7 +297,7 @@ export function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 			console.error('error: ', e);
 			callback.call(null, null);
 			if (onEnd) {
-				onEnd.call();
+				onEnd.call(null, false);
 			}
 		}
 	}

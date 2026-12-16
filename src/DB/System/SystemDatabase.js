@@ -96,6 +96,7 @@ export function createSystemDatabase(DB, getUserCharpage) {
 		Client.loadFile(
 			filename,
 			async function (file) {
+				let wasSuccessful = false;
 				try {
 					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
 					if (!buffer || !(buffer.byteLength > 0)) {
@@ -143,14 +144,21 @@ export function createSystemDatabase(DB, getUserCharpage) {
 						for (let i = 0; i < parsed.Rewards.length; ++i) {
 							CheckAttendanceTable.Rewards[i] = parsed.Rewards[i];
 						}
+						wasSuccessful = true;
 					}
 				} catch (error) {
 					console.error('[loadAttendanceFile] Error: ', error);
 				} finally {
-					onEnd();
+					if (typeof onEnd === 'function') {
+						onEnd(wasSuccessful);
+					}
 				}
 			},
-			onEnd
+			() => {
+				if (typeof onEnd === 'function') {
+					onEnd(false);
+				}
+			}
 		);
 	}
 
@@ -228,6 +236,7 @@ export function createSystemDatabase(DB, getUserCharpage) {
 
 		loadPromise
 			.then(async file => {
+				let wasSuccessful = false;
 				try {
 					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
 					if (!buffer || !(buffer.byteLength > 0)) {
@@ -352,11 +361,14 @@ export function createSystemDatabase(DB, getUserCharpage) {
 
 					if (parsed) {
 						Object.assign(QuestInfo, parsed);
+						wasSuccessful = true;
 					}
 				} catch (error) {
 					console.error('[loadQuestInfo] Error: ', error);
 				} finally {
-					onEnd(true);
+					if (typeof onEnd === 'function') {
+						onEnd(wasSuccessful);
+					}
 				}
 			})
 			.catch(_error => {

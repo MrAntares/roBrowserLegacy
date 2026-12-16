@@ -15,6 +15,7 @@ export function createSignBoardDatabase(getUserCharpage) {
 		Client.loadFile(
 			filename,
 			async function (file) {
+				let wasSuccessful = false;
 				try {
 					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
 					if (!buffer || !(buffer.byteLength > 0)) {
@@ -71,14 +72,21 @@ export function createSignBoardDatabase(getUserCharpage) {
 
 					if (parsed) {
 						Object.assign(SignBoardTranslatedTable, parsed);
+						wasSuccessful = true;
 					}
 				} catch (error) {
 					console.error('[loadSignBoardData] Error: ', error);
 				} finally {
-					onEnd();
+					if (typeof onEnd === 'function') {
+						onEnd(wasSuccessful);
+					}
 				}
 			},
-			onEnd
+			() => {
+				if (typeof onEnd === 'function') {
+					onEnd(false);
+				}
+			}
 		);
 	}
 
