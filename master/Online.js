@@ -168350,6 +168350,35 @@ var init_PacketStructure = __esmMin((() => {
 		this.result = fp.readUChar();
 	};
 	PACKET.ZC.USE_SKILL2.size = 17;
+	PACKET.ZC.ACK_GUILDSTORAGE_LOG = function PACKET_ZC_ACK_GUILDSTORAGE_LOG(fp, end) {
+		const ids4 = PacketVerManager_default.value >= 20181121;
+		const size = ids4 ? 93 : 83;
+		this.logs = [];
+		if (end - fp.tell() < 4) {
+			this.result = -1;
+			return;
+		}
+		this.result = fp.readUShort();
+		const count = fp.readUShort();
+		for (let i = 0; i < count && end - fp.tell() >= size; ++i) {
+			const log = {};
+			log.id = fp.readULong();
+			log.ITID = ids4 ? fp.readULong() : fp.readUShort();
+			log.count = fp.readLong();
+			log.action = fp.readUChar();
+			log.RefiningLevel = fp.readLong();
+			fp.seek(8, SEEK_CUR);
+			log.IsIdentified = fp.readUChar();
+			log.type = fp.readUShort();
+			log.slot = {};
+			for (let j = 1; j <= 4; ++j) log.slot["card" + j] = ids4 ? fp.readULong() : fp.readUShort();
+			log.name = fp.readString(24);
+			log.time = fp.readString(24);
+			log.attribute = fp.readUChar();
+			this.logs.push(log);
+		}
+	};
+	PACKET.ZC.ACK_GUILDSTORAGE_LOG.size = -1;
 	PACKET.ZC.NOTIFY_MOVEENTRY10 = function PACKET_ZC_NOTIFY_MOVEENTRY10(fp, end) {
 		this.objecttype = fp.readUChar();
 		this.GID = fp.readULong();
@@ -205879,6 +205908,7 @@ var init_PacketRegister = __esmMin((() => {
 		2518: PACKET.CZ.NPC_MARKET_PURCHASE,
 		2519: PACKET.ZC.NPC_MARKET_PURCHASE_RESULT,
 		2520: PACKET.CZ.NPC_MARKET_CLOSE,
+		2522: PACKET.ZC.ACK_GUILDSTORAGE_LOG,
 		2523: PACKET.ZC.NOTIFY_MOVEENTRY10,
 		2524: PACKET.ZC.NOTIFY_NEWENTRY10,
 		2525: PACKET.ZC.NOTIFY_STANDENTRY10,
@@ -236090,7 +236120,7 @@ function msg$1([name, id], defaultText) {
 * @return {string}
 */
 function formatDelay(ms) {
-	return formatDecimal(ms / 1e3, 3, true) + msg$1(MSI$3.SECOND, " sec");
+	return formatDecimal(ms / 1e3, 3, true) + msg$1(MSI$4.SECOND, " sec");
 }
 /**
 * The skill's name: the first line of its description, as the client takes it
@@ -236102,7 +236132,7 @@ function formatDelay(ms) {
 function skillTitle(skillId) {
 	return (String(DB.getSkillDescription(skillId) || "").split(/\r?\n/)[0] || "").replace(/\^[0-9a-fA-F]{6}/g, "").trim() || DB.getSkillName(skillId) || "";
 }
-var MSI$3, LIST_TOP, ROW_HEIGHT$1, SkillDelayInfo, SkillDelayInfo_default;
+var MSI$4, LIST_TOP, ROW_HEIGHT$1, SkillDelayInfo, SkillDelayInfo_default;
 var init_SkillDelayInfo = __esmMin((() => {
 	init_DBManager();
 	init_SkillConst();
@@ -236116,7 +236146,7 @@ var init_SkillDelayInfo = __esmMin((() => {
 	init_Elements();
 	init_SkillDelayInfo$2();
 	init_SkillDelayInfo$1();
-	MSI$3 = {
+	MSI$4 = {
 		SECOND: ["MSI_SECOND", 1808],
 		DISABLE_FIXEDCASTING_REDUCTION: ["MSI_SKILL_DELAY_FLAG_DISABLE_FIXEDCASTING_REDUCTION", 4329],
 		NOREDUCT: ["MSI_SKILL_DELAY_FLAG_NOREDUCT", 4330],
@@ -236175,13 +236205,13 @@ var init_SkillDelayInfo = __esmMin((() => {
 			list.appendChild(el);
 		});
 		const lines = [];
-		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$1(MSI$3.DISABLE_FIXEDCASTING_REDUCTION, ""));
+		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$1(MSI$4.DISABLE_FIXEDCASTING_REDUCTION, ""));
 		if (flag & SKILL_DELAY_FLAG.NOREDUCT) {
 			if (lines.length) lines.push("");
-			lines.push(msg$1(MSI$3.NOREDUCT, ""));
+			lines.push(msg$1(MSI$4.NOREDUCT, ""));
 		}
 		if (skillId === SkillConst_default.SO_EL_ACTION) {
-			const text = msg$1(MSI$3.SO_EL_ACTION, "");
+			const text = msg$1(MSI$4.SO_EL_ACTION, "");
 			if (text) lines.push(text);
 		}
 		const listBottom = LIST_TOP + rows.length * ROW_HEIGHT$1;
@@ -253753,6 +253783,239 @@ var init_Group = __esmMin((() => {
 		}
 	};
 }));
+// src/UI/Components/GuildStorageLog/GuildStorageLogPages.js
+/**
+* Newest first, by the time the server wrote ("YYYY-MM-DD hh:mm:ss"), then
+* the entries put in (action 1) and those taken out (anything else)
+*
+* @param {Array<object>} logs - { action, time, ... }
+* @return {Array<Array<object>>} indexed by CATEGORY
+*/
+function splitLogs(logs) {
+	const all = logs.slice().sort((a, b) => a.time < b.time ? 1 : a.time > b.time ? -1 : 0);
+	return [
+		all,
+		all.filter((log) => log.action === 1),
+		all.filter((log) => log.action !== 1)
+	];
+}
+/**
+* @param {number} count - entries in a tab
+* @return {number} its pages, one at least ("01 / 01" for an empty tab)
+*/
+function pageCount(count) {
+	return Math.max(1, Math.ceil(count / 10));
+}
+/**
+* The client counts its way through the rows as it paints them, so from the
+* second page on it can show a row twice; here a page is just its slice.
+*
+* @param {Array<object>} list
+* @param {number} page - from 1
+* @return {Array<object>}
+*/
+function pageRows(list, page) {
+	return list.slice((page - 1) * 10, page * 10);
+}
+/**
+* @param {number} page
+* @param {number} pages
+* @return {string} "%02d / %02d"
+*/
+function pageText(page, pages) {
+	const two = (n) => String(n).padStart(2, "0");
+	return two(page) + " / " + two(pages);
+}
+var CATEGORY;
+var init_GuildStorageLogPages = __esmMin((() => {
+	CATEGORY = Object.freeze({
+		ALL: 0,
+		IN: 1,
+		OUT: 2
+	});
+}));
+// src/UI/Components/GuildStorageLog/GuildStorageLog.html?raw
+var GuildStorageLog_default$2;
+var init_GuildStorageLog$2 = __esmMin((() => {
+	GuildStorageLog_default$2 = "<div id=\"GuildStorageLog\">\r\n	<div class=\"body\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<ui-text class=\"title\" msg=\"2547\">Guild Storage Logs</ui-text>\r\n	</div>\r\n\r\n	<div class=\"tabs\">\r\n		<div class=\"tab on\" data-category=\"0\"><ui-text msg=\"2544\">All</ui-text></div>\r\n		<div class=\"tab\" data-category=\"1\"><ui-text msg=\"2545\">In</ui-text></div>\r\n		<div class=\"tab\" data-category=\"2\"><ui-text msg=\"2546\">Out</ui-text></div>\r\n	</div>\r\n	<ui-text class=\"caution\" msg=\"2548\">Last 100 entries will be displayed.</ui-text>\r\n\r\n	<div class=\"head inout\"></div>\r\n	<ui-text class=\"head item\" msg=\"2538\">Item</ui-text>\r\n	<ui-text class=\"head count\" msg=\"2539\">Qty</ui-text>\r\n	<ui-text class=\"head name\" msg=\"2540\">Name</ui-text>\r\n	<ui-text class=\"head time\" msg=\"2541\">Time</ui-text>\r\n\r\n	<div class=\"rows\"></div>\r\n\r\n	<div class=\"btnbar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/btnbar_left2.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/btnbar_right2.bmp\"></ui-image></div>\r\n	</div>\r\n	<ui-button\r\n		class=\"btn prev\"\r\n		bg=\"basic_interface/stickon.bmp\"\r\n		hover=\"basic_interface/stickon_a.bmp\"\r\n		down=\"basic_interface/stickon_b.bmp\"\r\n	></ui-button>\r\n	<div class=\"page\">01 / 01</div>\r\n	<ui-button\r\n		class=\"btn next\"\r\n		bg=\"basic_interface/stickoff.bmp\"\r\n		hover=\"basic_interface/stickoff_a.bmp\"\r\n		down=\"basic_interface/stickoff_b.bmp\"\r\n	></ui-button>\r\n	<ui-button\r\n		class=\"btn close\"\r\n		bg=\"basic_interface/btn_close.bmp\"\r\n		hover=\"basic_interface/btn_close_a.bmp\"\r\n		down=\"basic_interface/btn_close_b.bmp\"\r\n	></ui-button>\r\n</div>\r\n";
+}));
+// src/UI/Components/GuildStorageLog/GuildStorageLog.css?raw
+var GuildStorageLog_default$1;
+var init_GuildStorageLog$1 = __esmMin((() => {
+	GuildStorageLog_default$1 = "/*\r\n * UIGuild_Storage_Log: a 400x250 UIFrameWnd, its tabs and texts placed by\r\n * OnCreate and Paint.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#GuildStorageLog {\r\n	position: relative;\r\n	width: 400px;\r\n	height: 250px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#GuildStorageLog .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#GuildStorageLog .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#GuildStorageLog .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	background-repeat: repeat-x;\r\n}\r\n#GuildStorageLog .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#GuildStorageLog .titlebar .left {\r\n	left: 0;\r\n}\r\n#GuildStorageLog .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#GuildStorageLog .titlebar .right {\r\n	right: 0;\r\n}\r\n#GuildStorageLog .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#GuildStorageLog .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 4px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* UITabControl at (0, 17): three tabs of the same width, 20 high, the chosen\r\n   one filled with 0x2396C8 and open at the bottom */\r\n#GuildStorageLog .tab {\r\n	position: absolute;\r\n	top: 18px;\r\n	width: 67px;\r\n	height: 18px;\r\n	border: 1px solid #c6c6c6;\r\n	border-radius: 2px 2px 0 0;\r\n	background: white;\r\n	text-align: center;\r\n	line-height: 23px;\r\n	cursor: pointer;\r\n}\r\n#GuildStorageLog .tab[data-category='0'] {\r\n	left: 0;\r\n}\r\n#GuildStorageLog .tab[data-category='1'] {\r\n	left: 68px;\r\n}\r\n#GuildStorageLog .tab[data-category='2'] {\r\n	left: 136px;\r\n}\r\n#GuildStorageLog .tab.on {\r\n	background: #2194ce;\r\n	border-bottom-color: #2194ce;\r\n}\r\n\r\n/* MSI_GUILD_STORAGE_LOG_CAUTION at (234, 23), red, 11px */\r\n#GuildStorageLog .caution {\r\n	position: absolute;\r\n	left: 234px;\r\n	top: 23px;\r\n	font-size: 11px;\r\n	color: red;\r\n	white-space: nowrap;\r\n}\r\n\r\n/* The column headings at y 47 */\r\n#GuildStorageLog .head {\r\n	position: absolute;\r\n	top: 48px;\r\n	white-space: nowrap;\r\n}\r\n#GuildStorageLog .head.inout {\r\n	left: 6px;\r\n}\r\n#GuildStorageLog .head.item {\r\n	left: 70px;\r\n}\r\n#GuildStorageLog .head.count {\r\n	left: 150px;\r\n}\r\n#GuildStorageLog .head.name {\r\n	left: 200px;\r\n}\r\n#GuildStorageLog .head.time {\r\n	left: 320px;\r\n}\r\n\r\n/* Ten rows from y 60, 15 apart: in.bmp or out.bmp at x 6, then the item\r\n   (x 50), the amount (x 150), who (x 190) and when (x 280), each cut to its\r\n   width */\r\n#GuildStorageLog .rows {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 60px;\r\n	right: 0;\r\n	height: 150px;\r\n}\r\n#GuildStorageLog .row {\r\n	position: relative;\r\n	height: 15px;\r\n	line-height: 15px;\r\n}\r\n#GuildStorageLog .row.broken {\r\n	color: red;\r\n}\r\n#GuildStorageLog .row .icon {\r\n	position: absolute;\r\n	left: 6px;\r\n	top: 0;\r\n	width: 32px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n#GuildStorageLog .row .icon.out {\r\n	height: 10px;\r\n}\r\n#GuildStorageLog .row .cell {\r\n	position: absolute;\r\n	top: 1px;\r\n	overflow: hidden;\r\n	white-space: nowrap;\r\n	text-overflow: ellipsis;\r\n}\r\n#GuildStorageLog .row .item {\r\n	left: 50px;\r\n	width: 100px;\r\n}\r\n/* The client gives the amount 20px, which cuts \"120\" to \"1...\"; it gets\r\n   the room up to the next column here */\r\n#GuildStorageLog .row .count {\r\n	left: 150px;\r\n	width: 40px;\r\n}\r\n#GuildStorageLog .row .name {\r\n	left: 190px;\r\n	width: 80px;\r\n}\r\n#GuildStorageLog .row .time {\r\n	left: 280px;\r\n	width: 120px;\r\n}\r\n\r\n/* DrawButtonBar(2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#GuildStorageLog .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#GuildStorageLog .btnbar .piece {\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#GuildStorageLog .btnbar .left {\r\n	left: 0;\r\n}\r\n#GuildStorageLog .btnbar .mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n#GuildStorageLog .btnbar .right {\r\n	right: 0;\r\n}\r\n\r\n/* Previous at (160, 229), the page at (175, 228), next at (215, 229),\r\n   close at (350, 225) */\r\n#GuildStorageLog .btn {\r\n	position: absolute;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#GuildStorageLog .btn.prev {\r\n	left: 160px;\r\n	top: 229px;\r\n	width: 14px;\r\n	height: 9px;\r\n}\r\n#GuildStorageLog .btn.next {\r\n	left: 215px;\r\n	top: 229px;\r\n	width: 14px;\r\n	height: 9px;\r\n}\r\n#GuildStorageLog .btn.close {\r\n	left: 350px;\r\n	top: 225px;\r\n	width: 42px;\r\n	height: 20px;\r\n}\r\n#GuildStorageLog .page {\r\n	position: absolute;\r\n	left: 175px;\r\n	top: 229px;\r\n	white-space: nowrap;\r\n}\r\n";
+}));
+// src/UI/Components/GuildStorageLog/GuildStorageLog.js
+/**
+* getItemName marks up a forged weapon's maker (<font color>); the client
+* draws the whole row in one colour, so only its text is kept
+*
+* @param {string} html
+* @return {string}
+*/
+function plainText(html) {
+	const template = document.createElement("template");
+	template.innerHTML = html;
+	return template.content.textContent;
+}
+var MSI$3, GUILDSTORAGE_LOG, GuildStorageLog, _received, _lists, _category, _page$2, GuildStorageLog_default;
+var init_GuildStorageLog = __esmMin((() => {
+	init_DBManager();
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_ChatBox();
+	init_PacketVerManager();
+	init_GuildStorageLogPages();
+	init_Elements();
+	init_GuildStorageLog$2();
+	init_GuildStorageLog$1();
+	MSI$3 = {
+		ITEM_IN_OUT: 2542,
+		LOG_FINISH: 2543,
+		UNKNOWN_ERROR: 2571
+	};
+	GUILDSTORAGE_LOG = Object.freeze({
+		SUCCESS: 0,
+		FINAL_SUCCESS: 1,
+		EMPTY: 2,
+		FAILED: 3
+	});
+	GuildStorageLog = new GUIComponent("GuildStorageLog", GuildStorageLog_default$1);
+	GuildStorageLog.render = () => GuildStorageLog_default$2;
+	GuildStorageLog.captureKeyEvents = true;
+	_received = [];
+	_lists = [
+		[],
+		[],
+		[]
+	];
+	_category = CATEGORY.ALL;
+	_page$2 = 1;
+	GuildStorageLog.init = function init() {
+		const root = this.getRoot();
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelector(".head.inout").textContent = DB.getMessage(MSI$3.ITEM_IN_OUT, "") || "In/Out";
+		root.querySelectorAll(".tab").forEach((tab) => {
+			tab.addEventListener("mousedown", (event) => {
+				event.stopPropagation();
+				if (event.button === 0) this.select(Number(tab.dataset.category));
+			});
+		});
+		root.querySelector(".btn.prev").addEventListener("click", () => this.turn(-1));
+		root.querySelector(".btn.next").addEventListener("click", () => this.turn(1));
+		root.querySelector(".btn.close").addEventListener("click", () => this.remove());
+	};
+	/**
+	* CGameMode::ReceiveGuildStorageLog: entries come until a final packet,
+	* which opens the window on them
+	*
+	* @param {object} pkt - PACKET.ZC.ACK_GUILDSTORAGE_LOG
+	*/
+	GuildStorageLog.onLog = function onLog(pkt) {
+		if (PacketVerManager_default.value < 20131002) return;
+		switch (pkt.result) {
+			case GUILDSTORAGE_LOG.SUCCESS:
+				_received.push(...pkt.logs);
+				return;
+			case GUILDSTORAGE_LOG.FINAL_SUCCESS:
+				_received.push(...pkt.logs);
+				this.open(_received);
+				_received = [];
+				return;
+			case GUILDSTORAGE_LOG.EMPTY:
+				_received = [];
+				ChatBox_default.addText(DB.getMessage(MSI$3.LOG_FINISH), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				return;
+			default:
+				_received = [];
+				ChatBox_default.addText(DB.getMessage(MSI$3.UNKNOWN_ERROR), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+		}
+	};
+	/**
+	* EnsureWindow(WID_GUILD_STORAGE_LOG): at (middle - 300, middle - 225), on
+	* the All tab's first page
+	*
+	* @param {Array<object>} logs
+	*/
+	GuildStorageLog.open = function open(logs) {
+		_lists = splitLogs(logs);
+		_category = CATEGORY.ALL;
+		_page$2 = 1;
+		if (!this.__active) {
+			this.append();
+			this._host.style.left = Math.floor(Renderer.width * .5 - 300) + "px";
+			this._host.style.top = Math.floor(Renderer.height * .5 - 225) + "px";
+			this._fixPositionOverflow();
+		}
+		this.update();
+	};
+	/**
+	* UM_TAB: a tab, from its first page
+	*
+	* @param {number} category
+	*/
+	GuildStorageLog.select = function select(category) {
+		_category = category;
+		_page$2 = 1;
+		this.update();
+	};
+	/**
+	* ID_PREV, ID_NEXT: within the tab's pages
+	*
+	* @param {number} step - -1 or 1
+	*/
+	GuildStorageLog.turn = function turn(step) {
+		const page = _page$2 + step;
+		if (page < 1 || page > pageCount(_lists[_category].length)) return;
+		_page$2 = page;
+		this.update();
+	};
+	GuildStorageLog.onKeyDown = function onKeyDown(event) {
+		if (event.which === KEYS.ESCAPE && this.__active) {
+			this.remove();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	/**
+	* Paint: the chosen tab, the page number and the page's rows
+	*/
+	GuildStorageLog.update = function update() {
+		const root = this.getRoot();
+		const list = _lists[_category];
+		root.querySelectorAll(".tab").forEach((tab) => {
+			tab.classList.toggle("on", Number(tab.dataset.category) === _category);
+		});
+		root.querySelector(".page").textContent = pageText(_page$2, pageCount(list.length));
+		const rows = root.querySelector(".rows");
+		rows.textContent = "";
+		pageRows(list, _page$2).forEach((log) => {
+			const row = document.createElement("div");
+			row.className = "row" + (log.attribute ? " broken" : "");
+			const icon = document.createElement("div");
+			const image = document.createElement("ui-image");
+			icon.className = "icon " + (log.action === 1 ? "in" : "out");
+			image.setAttribute("src", log.action === 1 ? "basic_interface/in.bmp" : "basic_interface/out.bmp");
+			icon.appendChild(image);
+			row.appendChild(icon);
+			[
+				["item", plainText(DB.getItemName(log))],
+				["count", String(Math.abs(log.count))],
+				["name", log.name],
+				["time", log.time]
+			].forEach(([name, text]) => {
+				const cell = document.createElement("div");
+				cell.className = "cell " + name;
+				cell.textContent = text;
+				row.appendChild(cell);
+			});
+			rows.appendChild(row);
+		});
+	};
+	GuildStorageLog_default = UIManager.addComponent(GuildStorageLog);
+}));
 // src/UI/Components/SkillListMH/SkillListMH.js
 /**
 * Build a Homunculus/Mercenary skill window on top of the shared SkillList
@@ -255148,6 +255411,7 @@ var init_Guild = __esmMin((() => {
 	init_ChatBox();
 	init_Guild$1();
 	init_GuildCompanion();
+	init_GuildStorageLog();
 	init_UIManager();
 	init_Configs();
 	init_MiniMap();
@@ -255212,6 +255476,7 @@ var init_Guild = __esmMin((() => {
 			Network.hookPacket(PACKET.ZC.ACK_REQ_ALLY_GUILD, onGuildAllianceResult);
 			Network.hookPacket(PACKET.ZC.ACK_REQ_HOSTILE_GUILD, onGuildHostilityResult);
 			Network.hookPacket(PACKET.ZC.GUILD_AGIT_INFO, onGuildCastleInfo);
+			Network.hookPacket(PACKET.ZC.ACK_GUILDSTORAGE_LOG, (pkt) => GuildStorageLog_default.onLog(pkt));
 			Guild_default.onGuildInfoRequest = GuildEngine.requestInfo;
 			Guild_default.onPositionUpdateRequest = GuildEngine.requestPositionUpdate;
 			Guild_default.onChangeMemberPosRequest = GuildEngine.requestChangeMemberPos;
