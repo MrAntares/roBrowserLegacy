@@ -19082,6 +19082,12 @@ var _available = !!(self.requestFileSystemSync || self.webkitRequestFileSystemSy
 */
 var _save = false;
 /**
+* Marker written to FileSystem root when a FullClient upload completes,
+* distinguishing uploaded local FullClient files from legacy HTTP downloads.
+*/
+var _fullClientMarker = ".fullclient-uploaded";
+var _hasUploadedFullClient = false;
+/**
 * Chromium's FileSystem may refuse a name outside printable ASCII
 * (SecurityError), as the client's Korean folders: those characters and `%`
 * are stored percent-encoded. A surrogate pair is encoded as one character.
@@ -19090,6 +19096,11 @@ var _save = false;
 * match: those are still read, under their raw name.
 */
 var _storeDir = "cache-v2/";
+/**
+* Separate directory for legacy HTTP fallback downloads saved via `saveFile()`,
+* keeping them isolated from user-uploaded FullClient files in `_storeDir`.
+*/
+var _httpCacheDir = "http-cache-v1/";
 /**
 * A file is written here first, then moved over its name: a failed write
 * never leaves an empty or half-replaced file under that name.
@@ -19115,6 +19126,13 @@ function encodeChar(char) {
 */
 function toStoredPath(path) {
 	return _storeDir + path.replace(_unsafeChars, encodeChar);
+}
+/**
+* @param {string} path
+* @returns {string} the name an HTTP fallback download is stored under
+*/
+function toHttpCachePath(path) {
+	return _httpCacheDir + path.replace(_unsafeChars, encodeChar);
 }
 /**
 * @param {string} name
@@ -19201,6 +19219,10 @@ function processUpload(index) {
 		for (i = 0, count = entries.length; i < count; ++i) entries[i].moveTo(_fs_sync.root, entries[i].name);
 		tmpDir.removeRecursively();
 		_files.length = 0;
+		try {
+			_fs_sync.root.getFile(_fullClientMarker, { create: true });
+			_hasUploadedFullClient = true;
+		} catch (_e) {}
 		trigger("onuploaded");
 		return;
 	}
@@ -19272,6 +19294,15 @@ function trigger(eventname) {
 }
 var FileSystem = class FileSystem {
 	/**
+	* Check whether FileSystem holds user-uploaded FullClient files (as opposed to
+	* legacy HTTP downloads saved via saveFiles).
+	*
+	* @returns {boolean}
+	*/
+	static hasFullClient() {
+		return _files.length > 0 || _hasUploadedFullClient;
+	}
+	/**
 	* Bind an event
 	*
 	* @param {string} eventname
@@ -19310,10 +19341,12 @@ var FileSystem = class FileSystem {
 	* Get a file in FileSystem (async)
 	*
 	* @param {string} filename
-	* @param {function} once loaded
-	* @param {function} callback if not found
+	* @param {function} onload - once loaded
+	* @param {function} onerror - callback if not found
+	* @param {object} [options={}]
+	* @param {boolean} [options.skipHttpCache=false] - Bypass HTTP fallback directory (`http-cache-v1/`)
 	*/
-	static getFile(filename, onload, onerror) {
+	static getFile(filename, onload, onerror, options = {}) {
 		filename = filename.replace(/\\/g, "/");
 		if (!_available || _files.length) {
 			let i;
@@ -19325,7 +19358,11 @@ var FileSystem = class FileSystem {
 			onerror();
 			return;
 		}
-		const paths = [toStoredPath(filename), filename];
+		const paths = options && options.skipHttpCache ? [toStoredPath(filename), filename] : [
+			toStoredPath(filename),
+			filename,
+			toHttpCachePath(filename)
+		];
 		function tryPath(i) {
 			if (i >= paths.length) {
 				onerror();
@@ -19352,7 +19389,7 @@ var FileSystem = class FileSystem {
 	*/
 	static saveFile(filePath, buffer) {
 		if (!_save || !_available) return;
-		const filename = toStoredPath(filePath.replace(/\\/g, "/"));
+		const filename = toHttpCachePath(filePath.replace(/\\/g, "/"));
 		const directories = filename.split("/");
 		const name = directories.pop();
 		let path = "";
@@ -19412,6 +19449,7 @@ var FileSystem = class FileSystem {
 	static cleanup() {
 		let i, count;
 		const entries = _fs_sync.root.createReader().readEntries();
+		_hasUploadedFullClient = false;
 		let retryCount = 0;
 		const maxRetries = 3;
 		function removeWithRetry(entry, callback) {
@@ -19455,10 +19493,864 @@ var FileSystem = class FileSystem {
 				FileSystem.cleanup();
 				buildHierarchy();
 				processUpload(0);
+			} else try {
+				const marker = _fs_sync.root.getFile(_fullClientMarker, { create: false });
+				_hasUploadedFullClient = !!(marker && marker.isFile);
+			} catch (_e) {
+				_hasUploadedFullClient = false;
 			}
 			_save = save;
 			trigger("onready");
 		}, errorHandler);
+	}
+};
+// src/Core/ResourceCache.js
+/**
+* Core/ResourceCache.js
+*
+* Persistent IndexedDB-backed resource cache for remote game assets.
+* Stores raw resource bytes alongside HTTP caching metadata (ETag, Cache-Control,
+* Last-Modified) and namespaces entries by remote client URL and optional cache version.
+*
+* This file is part of ROBrowser, (http://www.robrowser.com/).
+*/
+var DB_VERSION = 3;
+var STORE_NAME = "resources";
+var PARSED_TABLES_STORE = "parsedTables";
+var META_STORE_NAME = "metadata";
+var TOTAL_SIZE_KEY = "resourcesTotalSize";
+var DEFAULT_MAX_CACHE_SIZE = 536870912;
+var TOUCH_THROTTLE_MS = 6e4;
+var BLOCKED_OPEN_TIMEOUT_MS = 3e3;
+var _db = null;
+var _openPromise = null;
+var _disabled = false;
+var _pendingWrites = /* @__PURE__ */ new Map();
+/**
+* Convert ArrayBuffer or ArrayBufferView into a standalone ArrayBuffer.
+*
+* @param {ArrayBuffer|ArrayBufferView} data
+* @returns {ArrayBuffer|null}
+*/
+function toArrayBuffer(data) {
+	if (data instanceof ArrayBuffer) return data;
+	if (ArrayBuffer.isView(data)) return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
+	return null;
+}
+/**
+* Check whether an error indicates IndexedDB storage quota exhaustion.
+*
+* @param {Error|DOMException} err
+* @returns {boolean}
+*/
+function isQuotaError(err) {
+	if (!err) return false;
+	const name = err.name || "";
+	return name === "QuotaExceededError" || name === "NS_ERROR_DOM_QUOTA_REACHED" || err.code === 22 || err.code === 1014;
+}
+/**
+* Compute optional SHA-256 hex digest ("sha256:...") using Web Crypto API.
+* Returns null if Web Crypto is unavailable (e.g. non-secure HTTP context).
+*
+* @param {ArrayBuffer} buffer
+* @returns {Promise<string|null>}
+*/
+async function computeSha256Hash(buffer) {
+	try {
+		if (typeof crypto === "undefined" || !crypto || !crypto.subtle || typeof crypto.subtle.digest !== "function") return null;
+		const digest = await crypto.subtle.digest("SHA-256", buffer);
+		const bytes = new Uint8Array(digest);
+		let hex = "";
+		for (let i = 0; i < bytes.length; ++i) hex += bytes[i].toString(16).padStart(2, "0");
+		return "sha256:" + hex;
+	} catch (_e) {
+		return null;
+	}
+}
+/**
+* Wrap an IDBRequest in a Promise.
+*
+* @param {IDBRequest} request
+* @returns {Promise<any>}
+*/
+function promisifyRequest(request) {
+	return new Promise((resolve, reject) => {
+		request.onsuccess = () => resolve(request.result);
+		request.onerror = () => reject(request.error || /* @__PURE__ */ new Error("IndexedDB request failed"));
+	});
+}
+/**
+* Wait for an IDBTransaction to complete or abort.
+* Captures request errors from bubbling `onerror` without rejecting early,
+* so IndexedDB can abort the transaction and expose `tx.error` (e.g. QuotaExceededError).
+*
+* @param {IDBTransaction} tx
+* @returns {Promise<void>}
+*/
+function awaitTransaction(tx) {
+	return new Promise((resolve, reject) => {
+		let capturedError = null;
+		tx.oncomplete = () => resolve();
+		tx.onerror = (event) => {
+			capturedError = event?.target?.error || tx.error || capturedError;
+		};
+		tx.onabort = () => {
+			reject(tx.error || capturedError || /* @__PURE__ */ new Error("IndexedDB transaction aborted"));
+		};
+	});
+}
+var ResourceCache = class ResourceCache {
+	/**
+	* IndexedDB database name.
+	* @var {string}
+	*/
+	static dbName = "roBrowserResourceCache";
+	/**
+	* IndexedDB schema version.
+	* @var {number}
+	*/
+	static dbVersion = DB_VERSION;
+	/**
+	* Object store name for parsed DB tables.
+	* @var {string}
+	*/
+	static parsedTablesStoreName = PARSED_TABLES_STORE;
+	/**
+	* Soft maximum cache size in bytes before LRU eviction is triggered.
+	* @var {number}
+	*/
+	static maxCacheSize = DEFAULT_MAX_CACHE_SIZE;
+	/**
+	* Revalidation policy:
+	* - 'respect-headers': Trust Cache-Control max-age/immutable freshness before sending conditional requests.
+	* - 'always-validate': Always revalidate via If-None-Match when an ETag is present.
+	* @var {string}
+	*/
+	static revalidationMode = "respect-headers";
+	/**
+	* Whether to compute a SHA-256 hash when initially storing a resource.
+	* Never computed on cache reads.
+	* @var {boolean}
+	*/
+	static computeSha256 = true;
+	/**
+	* Normalize a game resource path for consistent cache lookup while preserving path case
+	* (required for case-sensitive HTTP hosts).
+	*
+	* @param {string} filename
+	* @returns {string}
+	*/
+	static normalizePath(filename) {
+		if (typeof filename !== "string") return "";
+		return filename.trim().replace(/\\/g, "/").replace(/^(\.\/|\/)+/, "").replace(/\/{2,}/g, "/");
+	}
+	/**
+	* Build a cache namespace from the remote client URL and optional version/scope.
+	* Resolves relative asset bases against the active worker/window location so
+	* separate installations on the same origin do not share a namespace.
+	*
+	* @param {string} [remoteClient='']
+	* @param {string|number} [version='']
+	* @param {string} [baseHref]
+	* @returns {string}
+	*/
+	static buildNamespace(remoteClient = "", version = "", baseHref = typeof self !== "undefined" && self.location ? self.location.href : void 0) {
+		let base = typeof remoteClient === "string" ? remoteClient.trim() : "";
+		if (!base) base = "/client/";
+		else if (!base.endsWith("/")) base += "/";
+		if (baseHref && typeof URL !== "undefined") try {
+			base = new URL(base, baseHref).href;
+		} catch (_e) {}
+		const ver = version !== void 0 && version !== null ? String(version).trim() : "";
+		return ver ? `${base}|v=${ver}` : base;
+	}
+	/**
+	* Build the composite primary key for IndexedDB storage.
+	*
+	* @param {string} path
+	* @param {string} namespace
+	* @returns {string}
+	*/
+	static makeKey(path, namespace) {
+		return `${namespace}::${ResourceCache.normalizePath(path)}`;
+	}
+	/**
+	* Parse an HTTP Cache-Control header into structured directives.
+	*
+	* @param {string|null|undefined} header
+	* @returns {{noStore: boolean, noCache: boolean, mustRevalidate: boolean, immutable: boolean, maxAge: number|null}}
+	*/
+	static parseCacheControl(header) {
+		const result = {
+			noStore: false,
+			noCache: false,
+			mustRevalidate: false,
+			immutable: false,
+			maxAge: null
+		};
+		if (!header || typeof header !== "string") return result;
+		const directives = header.toLowerCase().split(",");
+		for (let i = 0; i < directives.length; ++i) {
+			const part = directives[i].trim();
+			if (!part) continue;
+			if (part === "no-store") result.noStore = true;
+			else if (part === "no-cache" || part.startsWith("no-cache=")) result.noCache = true;
+			else if (part === "must-revalidate") result.mustRevalidate = true;
+			else if (part === "immutable") result.immutable = true;
+			else if (part.startsWith("max-age=")) {
+				const raw = part.slice(8).replace(/^"|"$/g, "");
+				const parsed = parseInt(raw, 10);
+				if (!Number.isNaN(parsed) && parsed >= 0) result.maxAge = parsed;
+			}
+		}
+		return result;
+	}
+	/**
+	* Compute the expiration timestamp (ms since epoch) from HTTP headers,
+	* accounting for response age via HTTP `Age` and `Date` headers (RFC 9111).
+	*
+	* On CORS responses (`isCors = true`), browsers expose `Cache-Control` by default
+	* while hiding `Age` and `Date` unless listed in `Access-Control-Expose-Headers`.
+	* When both are absent on a CORS `max-age` response, the response's age is unknown,
+	* so we return `null` rather than granting a fresh full `max-age` window in IndexedDB.
+	*
+	* @param {string|null|undefined} cacheControlHeader
+	* @param {string|null|undefined} expiresHeader
+	* @param {number} [now=Date.now()]
+	* @param {string|number|null|undefined} [ageHeader=null]
+	* @param {string|null|undefined} [dateHeader=null]
+	* @param {boolean} [isCors=false]
+	* @returns {number|null}
+	*/
+	static computeExpiresAt(cacheControlHeader, expiresHeader, now = Date.now(), ageHeader = null, dateHeader = null, isCors = false) {
+		const cc = ResourceCache.parseCacheControl(cacheControlHeader);
+		if (cc.noStore || cc.noCache) return null;
+		let hasValidAge = false;
+		let ageSeconds = 0;
+		if (ageHeader !== null && ageHeader !== void 0 && ageHeader !== "") {
+			const parsedAge = parseInt(String(ageHeader).trim(), 10);
+			if (!Number.isNaN(parsedAge) && parsedAge >= 0) {
+				ageSeconds = parsedAge;
+				hasValidAge = true;
+			}
+		}
+		let dateMs = NaN;
+		if (dateHeader && typeof dateHeader === "string") {
+			dateMs = Date.parse(dateHeader);
+			if (!Number.isNaN(dateMs)) {
+				const apparentAgeSeconds = Math.max(0, (now - dateMs) / 1e3);
+				if (apparentAgeSeconds > ageSeconds) ageSeconds = apparentAgeSeconds;
+			}
+		}
+		if (cc.maxAge !== null) {
+			if (isCors && !hasValidAge && Number.isNaN(dateMs)) return null;
+			return now + Math.max(0, (cc.maxAge - ageSeconds) * 1e3);
+		}
+		if (expiresHeader && typeof expiresHeader === "string") {
+			const parsedExpires = Date.parse(expiresHeader);
+			if (!Number.isNaN(parsedExpires)) {
+				if (!Number.isNaN(dateMs)) {
+					const freshnessLifetimeMs = Math.max(0, parsedExpires - dateMs);
+					return now + Math.max(0, freshnessLifetimeMs - ageSeconds * 1e3);
+				}
+				return parsedExpires;
+			}
+		}
+		return null;
+	}
+	/**
+	* Determine whether a response is allowed to be persisted based on Cache-Control.
+	*
+	* @param {string|null|undefined} cacheControlHeader
+	* @returns {boolean}
+	*/
+	static shouldStore(cacheControlHeader) {
+		return !ResourceCache.parseCacheControl(cacheControlHeader).noStore;
+	}
+	/**
+	* Evaluate a cached entry to decide whether it can be served directly,
+	* should be revalidated via ETag, or must be refetched.
+	*
+	* @param {object|null} entry
+	* @param {number} [now=Date.now()]
+	* @returns {'fresh'|'revalidate'|'stale'|'miss'}
+	*/
+	static evaluateEntry(entry, now = Date.now()) {
+		if (!entry || !entry.data || !(entry.data.byteLength > 0)) return "miss";
+		const hasEtag = typeof entry.etag === "string" && entry.etag.trim().length > 0;
+		if (ResourceCache.revalidationMode === "always-validate") return hasEtag ? "revalidate" : "stale";
+		if (entry.noCache) return hasEtag ? "revalidate" : "stale";
+		if (typeof entry.expiresAt === "number" && now < entry.expiresAt) return "fresh";
+		if (hasEtag) return "revalidate";
+		return "stale";
+	}
+	/**
+	* Check if IndexedDB is available and not disabled after an open error.
+	*
+	* @returns {boolean}
+	*/
+	static isAvailable() {
+		return !_disabled && typeof indexedDB !== "undefined" && indexedDB !== null;
+	}
+	/**
+	* Open (or return the already open) IndexedDB database.
+	* Resolves to null if IndexedDB is unavailable or fails to open.
+	*
+	* @returns {Promise<IDBDatabase|null>}
+	*/
+	static open() {
+		if (!ResourceCache.isAvailable()) return Promise.resolve(null);
+		if (_db) return Promise.resolve(_db);
+		if (_openPromise) return _openPromise;
+		_openPromise = new Promise((resolve) => {
+			let settled = false;
+			let blockedTimer = null;
+			const finish = (db) => {
+				if (settled) return;
+				settled = true;
+				if (blockedTimer) {
+					clearTimeout(blockedTimer);
+					blockedTimer = null;
+				}
+				resolve(db);
+			};
+			let request;
+			try {
+				request = indexedDB.open(ResourceCache.dbName, ResourceCache.dbVersion);
+			} catch (err) {
+				console.warn("[ResourceCache] IndexedDB unavailable:", err?.message || err);
+				_disabled = true;
+				_openPromise = null;
+				finish(null);
+				return;
+			}
+			request.onupgradeneeded = (event) => {
+				const db = event.target.result;
+				let store;
+				if (!db.objectStoreNames.contains(STORE_NAME)) store = db.createObjectStore(STORE_NAME, { keyPath: "key" });
+				else store = event.target.transaction.objectStore(STORE_NAME);
+				if (!store.indexNames.contains("byNamespace")) store.createIndex("byNamespace", "namespace", { unique: false });
+				if (!store.indexNames.contains("byCachedAt")) store.createIndex("byCachedAt", "cachedAt", { unique: false });
+				if (!store.indexNames.contains("byLastAccessed")) store.createIndex("byLastAccessed", "lastAccessed", { unique: false });
+				let parsedStore;
+				if (!db.objectStoreNames.contains(PARSED_TABLES_STORE)) parsedStore = db.createObjectStore(PARSED_TABLES_STORE, { keyPath: "key" });
+				else parsedStore = event.target.transaction.objectStore(PARSED_TABLES_STORE);
+				if (!parsedStore.indexNames.contains("byTableId")) parsedStore.createIndex("byTableId", "tableId", { unique: false });
+				if (!parsedStore.indexNames.contains("byNamespace")) parsedStore.createIndex("byNamespace", "namespace", { unique: false });
+				if (!parsedStore.indexNames.contains("byLastAccessed")) parsedStore.createIndex("byLastAccessed", "lastAccessed", { unique: false });
+				if (!db.objectStoreNames.contains(META_STORE_NAME)) db.createObjectStore(META_STORE_NAME, { keyPath: "key" });
+			};
+			request.onsuccess = (event) => {
+				const openedDb = event.target.result;
+				if (settled) {
+					try {
+						openedDb.close();
+					} catch (_e) {}
+					return;
+				}
+				_db = openedDb;
+				_db.onversionchange = () => {
+					if (_db) {
+						_db.close();
+						_db = null;
+						_openPromise = null;
+					}
+				};
+				_db.onclose = () => {
+					_db = null;
+					_openPromise = null;
+				};
+				finish(_db);
+			};
+			request.onerror = () => {
+				console.warn("[ResourceCache] Failed to open IndexedDB:", request.error?.message || request.error);
+				_disabled = true;
+				_openPromise = null;
+				finish(null);
+			};
+			request.onblocked = () => {
+				console.warn("[ResourceCache] IndexedDB open blocked by another connection");
+				if (!blockedTimer && !settled) blockedTimer = setTimeout(() => {
+					if (!settled) {
+						_openPromise = null;
+						finish(null);
+					}
+				}, BLOCKED_OPEN_TIMEOUT_MS);
+			};
+		});
+		return _openPromise;
+	}
+	/**
+	* Retrieve a cached record by normalized path and namespace.
+	*
+	* @param {string} path
+	* @param {string} [namespace='/client/']
+	* @returns {Promise<object|null>}
+	*/
+	static async get(path, namespace = "/client/") {
+		const db = await ResourceCache.open();
+		if (!db) return null;
+		const key = ResourceCache.makeKey(path, namespace);
+		try {
+			return await promisifyRequest(db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(key)) || null;
+		} catch (err) {
+			console.warn("[ResourceCache] Read failed for", path, err?.message || err);
+			return null;
+		}
+	}
+	/**
+	* Update lastAccessed timestamp lazily to support LRU eviction without write thrashing.
+	*
+	* @param {object} entry
+	* @param {number} [now=Date.now()]
+	* @returns {Promise<void>}
+	*/
+	static async touch(entry, now = Date.now()) {
+		if (!entry || !entry.key) return;
+		if (typeof entry.lastAccessed === "number" && now - entry.lastAccessed < TOUCH_THROTTLE_MS) return;
+		if (_pendingWrites.has(entry.key)) return;
+		const db = await ResourceCache.open();
+		if (!db) return;
+		try {
+			const tx = db.transaction(STORE_NAME, "readwrite");
+			const store = tx.objectStore(STORE_NAME);
+			const current = await promisifyRequest(store.get(entry.key));
+			if (current && current.cachedAt === entry.cachedAt) store.put({
+				...current,
+				lastAccessed: now
+			});
+			await awaitTransaction(tx);
+		} catch (_err) {}
+	}
+	/**
+	* Store a resource and its HTTP metadata in IndexedDB.
+	* Deduplicates concurrent writes for the same key and handles quota errors via LRU eviction.
+	*
+	* @param {string} path
+	* @param {ArrayBuffer|ArrayBufferView} data
+	* @param {object} [metadata={}]
+	* @param {string} [namespace='/client/']
+	* @returns {Promise<boolean>}
+	*/
+	static set(path, data, metadata = {}, namespace = "/client/") {
+		const normalizedPath = ResourceCache.normalizePath(path);
+		if (!normalizedPath) return Promise.resolve(false);
+		const buffer = toArrayBuffer(data);
+		if (!buffer || buffer.byteLength === 0) return Promise.resolve(false);
+		if (!ResourceCache.shouldStore(metadata.cacheControl)) return Promise.resolve(false);
+		const key = ResourceCache.makeKey(normalizedPath, namespace);
+		const normalizedEtag = typeof metadata.etag === "string" && metadata.etag.trim() ? metadata.etag.trim() : null;
+		const existingPending = _pendingWrites.get(key);
+		if (existingPending && normalizedEtag && existingPending.etag === normalizedEtag) return existingPending.promise;
+		const writePromise = (async () => {
+			if (existingPending) await existingPending.promise.catch(() => {});
+			const db = await ResourceCache.open();
+			if (!db) return false;
+			const now = typeof metadata.cachedAt === "number" ? metadata.cachedAt : Date.now();
+			const cc = ResourceCache.parseCacheControl(metadata.cacheControl);
+			const expiresAt = typeof metadata.expiresAt === "number" ? metadata.expiresAt : ResourceCache.computeExpiresAt(metadata.cacheControl, metadata.expires, now, metadata.age, metadata.date, Boolean(metadata.isCors));
+			let hash = typeof metadata.hash === "string" ? metadata.hash : null;
+			if (!hash && ResourceCache.computeSha256) hash = await computeSha256Hash(buffer);
+			const record = {
+				key,
+				namespace,
+				path: normalizedPath,
+				data: buffer,
+				etag: normalizedEtag,
+				hash,
+				size: buffer.byteLength,
+				source: metadata.source || "remote",
+				lastModified: metadata.lastModified || null,
+				cacheControl: metadata.cacheControl || null,
+				expiresAt,
+				immutable: cc.immutable,
+				noCache: cc.noCache,
+				mustRevalidate: cc.mustRevalidate,
+				cachedAt: now,
+				lastAccessed: now
+			};
+			try {
+				await ResourceCache._writeWithAccounting(db, record, ResourceCache.maxCacheSize);
+				return true;
+			} catch (err) {
+				if (isQuotaError(err)) {
+					const targetBytes = Math.max(record.size * 2, 1048576);
+					if (await ResourceCache._evictOldest(db, targetBytes, key) > 0) try {
+						await ResourceCache._writeWithAccounting(db, record, ResourceCache.maxCacheSize);
+						return true;
+					} catch (retryErr) {
+						console.warn("[ResourceCache] Quota exceeded even after eviction for", normalizedPath, retryErr?.message || retryErr);
+						return false;
+					}
+					console.warn("[ResourceCache] Quota exceeded for", normalizedPath);
+					return false;
+				}
+				console.warn("[ResourceCache] Write failed for", normalizedPath, err?.message || err);
+				return false;
+			}
+		})();
+		const pendingEntry = {
+			promise: writePromise,
+			etag: normalizedEtag
+		};
+		_pendingWrites.set(key, pendingEntry);
+		writePromise.finally(() => {
+			if (_pendingWrites.get(key) === pendingEntry) _pendingWrites.delete(key);
+		});
+		return writePromise;
+	}
+	/**
+	* Refresh HTTP metadata for an existing cached resource after an HTTP 304 Not Modified response.
+	* Reads, validates, and updates (or deletes on `no-store` with byte accounting) in a single
+	* atomic readwrite transaction so evicted or replaced entries are never resurrected.
+	*
+	* @param {string} path
+	* @param {object} [metadata={}]
+	* @param {string} [namespace='/client/']
+	* @returns {Promise<boolean>}
+	*/
+	static async refreshMetadata(path, metadata = {}, namespace = "/client/") {
+		const db = await ResourceCache.open();
+		if (!db) return false;
+		const normalizedPath = ResourceCache.normalizePath(path);
+		if (!normalizedPath) return false;
+		const key = ResourceCache.makeKey(normalizedPath, namespace);
+		const expectedEtag = typeof metadata.expectedEtag === "string" && metadata.expectedEtag.trim() ? metadata.expectedEtag.trim() : null;
+		try {
+			const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
+			const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
+			const store = tx.objectStore(STORE_NAME);
+			const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
+			let updatedOk = false;
+			const getReq = store.get(key);
+			getReq.onsuccess = () => {
+				const existing = getReq.result;
+				if (!existing) return;
+				if (expectedEtag && existing.etag !== expectedEtag) return;
+				const now = typeof metadata.cachedAt === "number" ? metadata.cachedAt : Date.now();
+				const cacheControl = metadata.cacheControl !== void 0 && metadata.cacheControl !== null ? metadata.cacheControl : existing.cacheControl;
+				const cc = ResourceCache.parseCacheControl(cacheControl);
+				if (cc.noStore) {
+					const removedSize = typeof existing.size === "number" ? existing.size : existing.data?.byteLength || 0;
+					store.delete(key);
+					if (metaStore && removedSize > 0) {
+						const metaReq = metaStore.get(TOTAL_SIZE_KEY);
+						metaReq.onsuccess = () => {
+							const meta = metaReq.result;
+							if (meta && typeof meta.totalSize === "number") metaStore.put({
+								key: TOTAL_SIZE_KEY,
+								totalSize: Math.max(0, meta.totalSize - removedSize)
+							});
+						};
+					}
+					return;
+				}
+				const expiresAt = typeof metadata.expiresAt === "number" ? metadata.expiresAt : ResourceCache.computeExpiresAt(cacheControl, metadata.expires, now, metadata.age, metadata.date, Boolean(metadata.isCors));
+				const updated = {
+					...existing,
+					etag: typeof metadata.etag === "string" && metadata.etag.trim() ? metadata.etag.trim() : existing.etag,
+					lastModified: metadata.lastModified || existing.lastModified,
+					cacheControl: cacheControl || null,
+					expiresAt,
+					immutable: cc.immutable,
+					noCache: cc.noCache,
+					mustRevalidate: cc.mustRevalidate,
+					cachedAt: now,
+					lastAccessed: now
+				};
+				store.put(updated);
+				updatedOk = true;
+			};
+			await awaitTransaction(tx);
+			return updatedOk;
+		} catch (err) {
+			console.warn("[ResourceCache] Failed to refresh metadata for", normalizedPath, err?.message || err);
+			return false;
+		}
+	}
+	/**
+	* Delete a single cached resource.
+	*
+	* @param {string} path
+	* @param {string} [namespace='/client/']
+	* @returns {Promise<boolean>}
+	*/
+	static async delete(path, namespace = "/client/") {
+		const db = await ResourceCache.open();
+		if (!db) return false;
+		const key = ResourceCache.makeKey(path, namespace);
+		try {
+			const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
+			const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
+			const store = tx.objectStore(STORE_NAME);
+			const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
+			const getReq = store.get(key);
+			getReq.onsuccess = () => {
+				const existing = getReq.result;
+				if (!existing) return;
+				const removedSize = typeof existing.size === "number" ? existing.size : existing.data?.byteLength || 0;
+				store.delete(key);
+				if (metaStore && removedSize > 0) {
+					const metaReq = metaStore.get(TOTAL_SIZE_KEY);
+					metaReq.onsuccess = () => {
+						const meta = metaReq.result;
+						if (meta && typeof meta.totalSize === "number") metaStore.put({
+							key: TOTAL_SIZE_KEY,
+							totalSize: Math.max(0, meta.totalSize - removedSize)
+						});
+					};
+				}
+			};
+			await awaitTransaction(tx);
+			return true;
+		} catch (err) {
+			console.warn("[ResourceCache] Delete failed for", path, err?.message || err);
+			return false;
+		}
+	}
+	/**
+	* Clear cached resources for a specific namespace, or all namespaces if omitted.
+	*
+	* @param {string|null} [namespace=null]
+	* @returns {Promise<boolean>}
+	*/
+	static async clear(namespace = null) {
+		const db = await ResourceCache.open();
+		if (!db) return false;
+		try {
+			const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
+			const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
+			const store = tx.objectStore(STORE_NAME);
+			const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
+			if (!namespace) {
+				store.clear();
+				if (metaStore) metaStore.put({
+					key: TOTAL_SIZE_KEY,
+					totalSize: 0
+				});
+				await awaitTransaction(tx);
+				return true;
+			}
+			let removedBytes = 0;
+			const index = store.index("byNamespace");
+			const range = typeof IDBKeyRange !== "undefined" && IDBKeyRange.only ? IDBKeyRange.only(namespace) : namespace;
+			const cursorReq = index.openCursor(range);
+			cursorReq.onsuccess = (event) => {
+				const cursor = event.target.result;
+				if (cursor) {
+					const val = cursor.value;
+					removedBytes += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
+					cursor.delete();
+					cursor.continue();
+				} else if (metaStore && removedBytes > 0) {
+					const metaReq = metaStore.get(TOTAL_SIZE_KEY);
+					metaReq.onsuccess = () => {
+						const meta = metaReq.result;
+						if (meta && typeof meta.totalSize === "number") metaStore.put({
+							key: TOTAL_SIZE_KEY,
+							totalSize: Math.max(0, meta.totalSize - removedBytes)
+						});
+					};
+				}
+			};
+			await awaitTransaction(tx);
+			return true;
+		} catch (err) {
+			console.warn("[ResourceCache] Clear failed:", err?.message || err);
+			return false;
+		}
+	}
+	/**
+	* Gather cache usage statistics (item count and total size in bytes).
+	*
+	* @param {string|null} [namespace=null]
+	* @returns {Promise<{available: boolean, count: number, totalSize: number, namespace: string|null}>}
+	*/
+	static async getStats(namespace = null) {
+		const db = await ResourceCache.open();
+		if (!db) return {
+			available: false,
+			count: 0,
+			totalSize: 0,
+			namespace
+		};
+		try {
+			const store = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME);
+			const source = namespace ? store.index("byNamespace") : store;
+			const range = namespace && typeof IDBKeyRange !== "undefined" && IDBKeyRange.only ? IDBKeyRange.only(namespace) : namespace || void 0;
+			let count = 0;
+			let totalSize = 0;
+			await new Promise((resolve, reject) => {
+				const cursorReq = range !== void 0 ? source.openCursor(range) : source.openCursor();
+				cursorReq.onsuccess = (event) => {
+					const cursor = event.target.result;
+					if (cursor) {
+						count++;
+						const val = cursor.value;
+						totalSize += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
+						cursor.continue();
+					} else resolve();
+				};
+				cursorReq.onerror = () => reject(cursorReq.error || /* @__PURE__ */ new Error("Cursor failed"));
+			});
+			return {
+				available: true,
+				count,
+				totalSize,
+				namespace
+			};
+		} catch (err) {
+			console.warn("[ResourceCache] getStats failed:", err?.message || err);
+			return {
+				available: false,
+				count: 0,
+				totalSize: 0,
+				namespace
+			};
+		}
+	}
+	/**
+	* Read the shared tracked total byte size from IndexedDB metadata.
+	*
+	* @returns {Promise<number|null>}
+	*/
+	static async getTrackedTotalSize() {
+		const db = await ResourceCache.open();
+		if (!db || !db.objectStoreNames.contains(META_STORE_NAME)) return null;
+		try {
+			const meta = await promisifyRequest(db.transaction(META_STORE_NAME, "readonly").objectStore(META_STORE_NAME).get(TOTAL_SIZE_KEY));
+			return meta && typeof meta.totalSize === "number" ? meta.totalSize : null;
+		} catch (_err) {
+			return null;
+		}
+	}
+	/**
+	* Close the IndexedDB connection and reset internal state.
+	*/
+	static close() {
+		if (_db) {
+			try {
+				_db.close();
+			} catch (_e) {}
+			_db = null;
+		}
+		_openPromise = null;
+		_disabled = false;
+		_pendingWrites.clear();
+	}
+	/**
+	* Atomically look up any existing record, read (or initialize) the shared byte total,
+	* evict least-recently-accessed records if `maxCacheSize` would be exceeded,
+	* write the new record, and persist the updated byte total — all in one readwrite transaction.
+	*
+	* @param {IDBDatabase} db
+	* @param {object} record
+	* @param {number} maxCacheSize
+	* @returns {Promise<void>}
+	*/
+	static async _writeWithAccounting(db, record, maxCacheSize) {
+		const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
+		const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
+		const store = tx.objectStore(STORE_NAME);
+		const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
+		const finishWrite = (currentTotal, prevSize) => {
+			const projected = Math.max(0, currentTotal - prevSize) + record.size;
+			const commitRecord = (finalTotal) => {
+				store.put(record);
+				if (metaStore) metaStore.put({
+					key: TOTAL_SIZE_KEY,
+					totalSize: Math.max(0, finalTotal)
+				});
+			};
+			if (maxCacheSize > 0 && projected > maxCacheSize) {
+				const excess = projected - maxCacheSize;
+				let freed = 0;
+				const evictReq = store.index("byLastAccessed").openCursor();
+				evictReq.onsuccess = (event) => {
+					const cursor = event.target.result;
+					if (cursor && freed < excess) {
+						const val = cursor.value;
+						if (val.key === record.key) {
+							cursor.continue();
+							return;
+						}
+						freed += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
+						cursor.delete();
+						cursor.continue();
+					} else commitRecord(projected - freed);
+				};
+			} else commitRecord(projected);
+		};
+		const existingReq = store.get(record.key);
+		existingReq.onsuccess = () => {
+			const existing = existingReq.result;
+			const prevSize = existing ? typeof existing.size === "number" ? existing.size : existing.data?.byteLength || 0 : 0;
+			if (!metaStore) {
+				finishWrite(prevSize, prevSize);
+				return;
+			}
+			const metaReq = metaStore.get(TOTAL_SIZE_KEY);
+			metaReq.onsuccess = () => {
+				const meta = metaReq.result;
+				if (meta && typeof meta.totalSize === "number") {
+					finishWrite(meta.totalSize, prevSize);
+					return;
+				}
+				let scannedTotal = 0;
+				const scanReq = store.openCursor();
+				scanReq.onsuccess = (event) => {
+					const cursor = event.target.result;
+					if (cursor) {
+						const val = cursor.value;
+						scannedTotal += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
+						cursor.continue();
+					} else finishWrite(scannedTotal, prevSize);
+				};
+			};
+		};
+		await awaitTransaction(tx);
+	}
+	/**
+	* Evict least-recently-accessed records until at least targetBytes are freed.
+	*
+	* @param {IDBDatabase} db
+	* @param {number} targetBytes
+	* @param {string|null} [excludeKey=null]
+	* @returns {Promise<number>} number of evicted bytes
+	*/
+	static async _evictOldest(db, targetBytes, excludeKey = null) {
+		let freed = 0;
+		try {
+			const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
+			const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
+			const store = tx.objectStore(STORE_NAME);
+			const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
+			const cursorReq = store.index("byLastAccessed").openCursor();
+			cursorReq.onsuccess = (event) => {
+				const cursor = event.target.result;
+				if (cursor && freed < targetBytes) {
+					const val = cursor.value;
+					if (excludeKey && val.key === excludeKey) {
+						cursor.continue();
+						return;
+					}
+					freed += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
+					cursor.delete();
+					cursor.continue();
+				} else if (metaStore && freed > 0) {
+					const metaReq = metaStore.get(TOTAL_SIZE_KEY);
+					metaReq.onsuccess = () => {
+						const meta = metaReq.result;
+						if (meta && typeof meta.totalSize === "number") metaStore.put({
+							key: TOTAL_SIZE_KEY,
+							totalSize: Math.max(0, meta.totalSize - freed)
+						});
+					};
+				}
+			};
+			await awaitTransaction(tx);
+		} catch (_err) {}
+		return freed;
 	}
 };
 // src/Core/FileManager.js
@@ -19482,6 +20374,118 @@ if (typeof process !== "undefined" && process.versions?.electron) try {
 var _batchQueue = [];
 var _batchTimer = null;
 /**
+* In-flight remote resource requests keyed by "<namespace>::<normalizedPath>"
+* Used to deduplicate concurrent requests for the same uncached/revalidating resource.
+*/
+var _inFlightRequests = /* @__PURE__ */ new Map();
+/**
+* Extract HTTP caching headers from a Fetch Headers object.
+*
+* @param {Headers} headers
+* @returns {object}
+*/
+function extractFetchHeaders(headers) {
+	if (!headers || typeof headers.get !== "function") return {};
+	return {
+		etag: headers.get("etag"),
+		cacheControl: headers.get("cache-control"),
+		expires: headers.get("expires"),
+		lastModified: headers.get("last-modified"),
+		age: headers.get("age"),
+		date: headers.get("date"),
+		contentType: headers.get("content-type") || ""
+	};
+}
+/**
+* Determine whether a target URL is cross-origin relative to the current execution context.
+*
+* @param {string} url
+* @returns {boolean}
+*/
+function isCrossOriginUrl(url) {
+	try {
+		const base = typeof self !== "undefined" && self.location && self.location.href ? self.location.href : void 0;
+		if (!base) return false;
+		const current = new URL(base);
+		if (current.origin === "null") return false;
+		return new URL(url, base).origin !== current.origin;
+	} catch (_e) {
+		return false;
+	}
+}
+/**
+* Perform an HTTP GET request using Fetch API (with XHR fallback),
+* supporting conditional If-None-Match requests and HTTP 304 responses.
+*
+* @param {string} url
+* @param {string|null} etag
+* @returns {Promise<{status: number, buffer: ArrayBuffer|null, headers: object, isCors: boolean}>}
+*/
+function fetchRemoteResource(url, etag) {
+	if (typeof fetch !== "undefined") return fetch(url, etag ? { headers: { "If-None-Match": etag } } : void 0).then((response) => {
+		const headers = extractFetchHeaders(response.headers);
+		const isCors = typeof response.type === "string" ? response.type === "cors" : isCrossOriginUrl(response.url || url);
+		if (response.status === 304) return {
+			status: 304,
+			buffer: null,
+			headers,
+			isCors
+		};
+		if (!response.ok) throw new Error("HTTP " + response.status);
+		if (headers.contentType.indexOf("text/html") !== -1) throw new Error("Received HTML instead of binary data (likely 404 page)");
+		return response.arrayBuffer().then((buffer) => ({
+			status: response.status,
+			buffer,
+			headers,
+			isCors
+		}));
+	});
+	return new Promise((resolve, reject) => {
+		const xhr = new XMLHttpRequest();
+		xhr.open("GET", url, true);
+		xhr.responseType = "arraybuffer";
+		if (etag) xhr.setRequestHeader("If-None-Match", etag);
+		xhr.onload = () => {
+			const headers = {
+				etag: xhr.getResponseHeader("ETag"),
+				cacheControl: xhr.getResponseHeader("Cache-Control"),
+				expires: xhr.getResponseHeader("Expires"),
+				lastModified: xhr.getResponseHeader("Last-Modified"),
+				age: xhr.getResponseHeader("Age"),
+				date: xhr.getResponseHeader("Date"),
+				contentType: xhr.getResponseHeader("Content-Type") || ""
+			};
+			const isCors = isCrossOriginUrl(xhr.responseURL || url);
+			if (xhr.status === 304) resolve({
+				status: 304,
+				buffer: null,
+				headers,
+				isCors
+			});
+			else if (xhr.status === 200) {
+				if (headers.contentType.indexOf("text/html") !== -1) {
+					reject(/* @__PURE__ */ new Error("Received HTML instead of binary data (likely 404 page)"));
+					return;
+				}
+				resolve({
+					status: 200,
+					buffer: xhr.response,
+					headers,
+					isCors
+				});
+			} else reject(/* @__PURE__ */ new Error("HTTP " + xhr.status));
+		};
+		xhr.onerror = () => {
+			reject(/* @__PURE__ */ new Error("Network error"));
+		};
+		try {
+			xhr.send(null);
+		} catch (e) {
+			reject(e);
+		}
+	});
+}
+/**
 * FileManager namespace
 */
 var FileManager = class FileManager {
@@ -19490,6 +20494,44 @@ var FileManager = class FileManager {
 	* @var {string} http
 	*/
 	static remoteClient = "";
+	/**
+	* Optional client/data version identifier used to scope persistent cache entries.
+	* @var {string}
+	*/
+	static cacheVersion = "";
+	/**
+	* Whether the persistent IndexedDB resource cache is enabled for remote fetches.
+	* @var {boolean}
+	*/
+	static enableResourceCache = true;
+	/**
+	* Get the active persistent cache namespace for the current remoteClient and cacheVersion.
+	*
+	* @returns {string}
+	*/
+	static getCacheNamespace() {
+		return ResourceCache.buildNamespace(FileManager.remoteClient, FileManager.cacheVersion);
+	}
+	/**
+	* Clear persistent cached remote resources.
+	*
+	* @param {boolean} [currentNamespaceOnly=false]
+	* @returns {Promise<boolean>}
+	*/
+	static clearCache(currentNamespaceOnly = false) {
+		const namespace = currentNamespaceOnly ? FileManager.getCacheNamespace() : null;
+		return ResourceCache.clear(namespace);
+	}
+	/**
+	* Retrieve persistent cache usage statistics.
+	*
+	* @param {boolean} [currentNamespaceOnly=false]
+	* @returns {Promise<{available: boolean, count: number, totalSize: number, namespace: string|null}>}
+	*/
+	static getCacheStats(currentNamespaceOnly = false) {
+		const namespace = currentNamespaceOnly ? FileManager.getCacheNamespace() : null;
+		return ResourceCache.getStats(namespace);
+	}
 	/**
 	* List of Game Archives loads
 	* @var {array} GameFile[]
@@ -19598,19 +20640,21 @@ var FileManager = class FileManager {
 			callback(fs.readFileSync(filename));
 			return;
 		}
+		const searchGameFilesOrRemote = () => {
+			const path = filename.replace(/\//g, "\\");
+			const fileList = FileManager.gameFiles;
+			const count = fileList.length;
+			for (let i = 0; i < count; ++i) if (fileList[i].getFile(path, callback)) return;
+			FileManager.getHTTP(filename, callback);
+		};
+		const usePersistentCache = FileManager.enableResourceCache && ResourceCache.isAvailable();
 		FileSystem.getFile(filename, function onFound(file) {
 			const reader = new FileReader();
 			reader.onloadend = function onLoad(event) {
 				callback(event.target.result);
 			};
 			reader.readAsArrayBuffer(file);
-		}, function onNotFound() {
-			const path = filename.replace(/\//g, "\\");
-			const fileList = FileManager.gameFiles;
-			const count = fileList.length;
-			for (let i = 0; i < count; ++i) if (fileList[i].getFile(path, callback)) return;
-			FileManager.getHTTP(filename, callback);
-		});
+		}, searchGameFilesOrRemote, { skipHttpCache: usePersistentCache });
 	}
 	/**
 	* Trying to load a file from the remote host
@@ -19629,36 +20673,111 @@ var FileManager = class FileManager {
 			callback(url);
 			return;
 		}
-		if (typeof fetch !== "undefined") {
-			fetch(url).then(function(response) {
-				if (!response.ok) throw new Error("HTTP " + response.status);
-				if ((response.headers.get("content-type") || "").indexOf("text/html") !== -1) throw new Error("Received HTML instead of binary data (likely 404 page)");
-				return response.arrayBuffer();
-			}).then((buffer) => {
-				callback(buffer);
-				FileSystem.saveFile(filename, buffer);
-			}).catch(() => {
-				callback(null, "Can't get file");
-			});
+		const namespace = FileManager.getCacheNamespace();
+		const normalizedPath = ResourceCache.normalizePath(filename);
+		const inflightKey = `${namespace}::${normalizedPath}`;
+		const existingWaiters = _inFlightRequests.get(inflightKey);
+		if (existingWaiters) {
+			existingWaiters.push(callback);
 			return;
 		}
-		const xhr = new XMLHttpRequest();
-		xhr.open("GET", url, true);
-		xhr.responseType = "arraybuffer";
-		xhr.onload = () => {
-			if (xhr.status == 200) {
-				callback(xhr.response);
-				FileSystem.saveFile(filename, xhr.response);
-			} else callback(null, "Can't get file");
+		const waiters = [callback];
+		_inFlightRequests.set(inflightKey, waiters);
+		const finish = (buffer, error) => {
+			_inFlightRequests.delete(inflightKey);
+			for (let i = 0; i < waiters.length; ++i) try {
+				if (error !== void 0) waiters[i](buffer, error);
+				else waiters[i](buffer);
+			} catch (cbErr) {
+				console.error("[FileManager] Callback error for", filename, cbErr);
+			}
 		};
-		xhr.onerror = () => {
-			callback(null, "Can't get file");
-		};
-		try {
-			xhr.send(null);
-		} catch (_e) {
-			callback(null, "Can't get file");
+		FileManager._resolveRemoteResource(filename, normalizedPath, url, namespace).then((result) => {
+			finish(result.buffer, result.error);
+		}).catch(() => {
+			finish(null, "Can't get file");
+		});
+	}
+	/**
+	* Resolve a remote resource using the persistent cache and HTTP ETag validation.
+	*
+	* @param {string} filename
+	* @param {string} normalizedPath
+	* @param {string} url
+	* @param {string} namespace
+	* @returns {Promise<{buffer: ArrayBuffer|null, error?: string}>}
+	*/
+	static async _resolveRemoteResource(filename, normalizedPath, url, namespace) {
+		const useCache = FileManager.enableResourceCache && ResourceCache.isAvailable();
+		let cachedEntry = null;
+		let cacheStatus = "miss";
+		if (useCache) {
+			cachedEntry = await ResourceCache.get(normalizedPath, namespace);
+			cacheStatus = ResourceCache.evaluateEntry(cachedEntry);
+			if (cacheStatus === "fresh") {
+				ResourceCache.touch(cachedEntry);
+				return { buffer: cachedEntry.data };
+			}
 		}
+		const conditionalEtag = cacheStatus === "revalidate" && cachedEntry?.etag ? cachedEntry.etag : null;
+		let response;
+		try {
+			response = await fetchRemoteResource(url, conditionalEtag);
+		} catch (err) {
+			if (conditionalEtag && err instanceof TypeError) try {
+				response = await fetchRemoteResource(url, null);
+			} catch (_retryErr) {
+				return {
+					buffer: null,
+					error: "Can't get file"
+				};
+			}
+			else return {
+				buffer: null,
+				error: "Can't get file"
+			};
+		}
+		if (response.status === 304) {
+			if (cachedEntry && cachedEntry.data && cachedEntry.data.byteLength > 0) {
+				if (useCache) ResourceCache.refreshMetadata(normalizedPath, {
+					expectedEtag: conditionalEtag,
+					etag: response.headers.etag,
+					cacheControl: response.headers.cacheControl,
+					expires: response.headers.expires,
+					lastModified: response.headers.lastModified,
+					age: response.headers.age,
+					date: response.headers.date,
+					isCors: response.isCors
+				}, namespace);
+				return { buffer: cachedEntry.data };
+			}
+			try {
+				response = await fetchRemoteResource(url, null);
+			} catch (_e) {
+				return {
+					buffer: null,
+					error: "Can't get file"
+				};
+			}
+		}
+		if (response.buffer) {
+			if (useCache) ResourceCache.set(normalizedPath, response.buffer, {
+				etag: response.headers.etag,
+				cacheControl: response.headers.cacheControl,
+				expires: response.headers.expires,
+				lastModified: response.headers.lastModified,
+				age: response.headers.age,
+				date: response.headers.date,
+				isCors: response.isCors,
+				source: "remote"
+			}, namespace);
+			else FileSystem.saveFile(filename, response.buffer);
+			return { buffer: response.buffer };
+		}
+		return {
+			buffer: null,
+			error: "Can't get file"
+		};
 	}
 	static getBatchHTTP(filename, callback) {
 		if (!FileManager.remoteClient) {
@@ -20503,6 +21622,8 @@ onmessage = function receive(event) {
 			FileManager.remoteClient = msg.data;
 			break;
 		case "CLIENT_INIT":
+			if (msg.data.cacheVersion !== void 0) FileManager.cacheVersion = msg.data.cacheVersion ?? "";
+			if (msg.data.enableResourceCache !== void 0) FileManager.enableResourceCache = !!msg.data.enableResourceCache;
 			FileSystem.bind("onprogress", function(progress) {
 				postMessage({
 					type: "CLIENT_SAVE_PROGRESS",
@@ -20534,6 +21655,33 @@ onmessage = function receive(event) {
 			break;
 		case "CLIENT_FILES_ALIAS":
 			FileManager.filesAlias = msg.data;
+			break;
+		case "SET_CACHE_VERSION":
+			FileManager.cacheVersion = msg.data ?? "";
+			break;
+		case "CLEAR_RESOURCE_CACHE":
+			FileManager.clearCache(!!msg.data?.currentNamespaceOnly).then((result) => {
+				if (msg.uid) postMessage({
+					uid: msg.uid,
+					arguments: [
+						result,
+						null,
+						msg.data
+					]
+				});
+			});
+			break;
+		case "GET_RESOURCE_CACHE_STATS":
+			FileManager.getCacheStats(!!msg.data?.currentNamespaceOnly).then((stats) => {
+				if (msg.uid) postMessage({
+					uid: msg.uid,
+					arguments: [
+						stats,
+						null,
+						msg.data
+					]
+				});
+			});
 			break;
 		case "GET_FILE":
 			FileManager.get(msg.data.filename, function(result, error) {

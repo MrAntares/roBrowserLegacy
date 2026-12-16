@@ -137486,7 +137486,7 @@ var init_SkillDelayList = __esmMin((() => {
 	_list$6 = null;
 }));
 // src/Core/LuaModuleLoader.js
-var DEFAULT_SEARCH_PATHS, OPTIONAL_RUNTIME_PATTERNS, _bufferCache, _inflight, _failureReasons, _vfsGeneration, _remoteGeneration, _lastClientLoadFile, _vmState, _config$1, LUA_BOOTSTRAP_SCRIPT, LuaModuleLoader;
+var DEFAULT_SEARCH_PATHS, OPTIONAL_RUNTIME_PATTERNS, _bufferCache, _inflight, _failureReasons, _vfsGeneration, _remoteGeneration, _lastClientLoadFile, _vmState, _dependencyTrackers, _vmProvenance, _requireStacks, BUILTIN_LUA_MODULES, _config$1, LUA_BOOTSTRAP_SCRIPT, LuaModuleLoader;
 var init_LuaModuleLoader = __esmMin((() => {
 	init_Client();
 	init_Configs();
@@ -137516,6 +137516,22 @@ var init_LuaModuleLoader = __esmMin((() => {
 	_remoteGeneration = 0;
 	_lastClientLoadFile = Client.loadFile;
 	_vmState = /* @__PURE__ */ new WeakMap();
+	_dependencyTrackers = /* @__PURE__ */ new WeakMap();
+	_vmProvenance = /* @__PURE__ */ new WeakMap();
+	_requireStacks = /* @__PURE__ */ new WeakMap();
+	BUILTIN_LUA_MODULES = /* @__PURE__ */ new Set([
+		"_G",
+		"base",
+		"package",
+		"coroutine",
+		"string",
+		"table",
+		"math",
+		"io",
+		"os",
+		"debug",
+		"bit"
+	]);
 	_config$1 = {
 		searchPaths: [...DEFAULT_SEARCH_PATHS],
 		vfsLoader: null,
@@ -137561,7 +137577,13 @@ do
 				return callable(...)
 			end
 		end
-		local co = coroutine.create(fn)
+		local ok_co, co = _raw_pcall(coroutine.create, fn)
+		if not ok_co then
+			local native_fn = fn
+			co = coroutine.create(function(...)
+				return native_fn(...)
+			end)
+		end
 		local args = pack_vararg(...)
 		while true do
 			local res = pack_vararg(coroutine.resume(co, unpack(args, 1, args.n)))
@@ -137672,6 +137694,9 @@ do
 			error("loop or previous error loading module '" .. modname .. "'", 2)
 		end
 		if current ~= nil and current ~= false then
+			if type(__ro_on_require_cached) == 'function' then
+				__ro_on_require_cached(modname)
+			end
 			return current
 		end
 
@@ -137680,14 +137705,28 @@ do
 			error("'package.loaders' must be a table", 2)
 		end
 
+		if type(__ro_on_require_start) == 'function' then
+			__ro_on_require_start(modname)
+		end
+
 		local errors = {}
 		local loader = nil
+		local matched_searcher = nil
 		for i = 1, #searchers do
 			local searcher = searchers[i]
 			if type(searcher) == 'function' then
-				local res = searcher(modname)
+				local ok, res = pcall(function()
+					return searcher(modname)
+				end)
+				if not ok then
+					if type(__ro_on_require_end) == 'function' then
+						__ro_on_require_end(modname, false)
+					end
+					error(res, 2)
+				end
 				if type(res) == 'function' then
 					loader = res
+					matched_searcher = searcher
 					break
 				elseif type(res) == 'string' then
 					table.insert(errors, res)
@@ -137696,14 +137735,26 @@ do
 		end
 
 		if loader == nil then
+			if type(__ro_on_require_end) == 'function' then
+				__ro_on_require_end(modname, false)
+			end
 			error("module '" .. modname .. "' not found:" .. table.concat(errors), 2)
 		end
 
+		if matched_searcher ~= vfs_searcher and type(__ro_on_require_untracked) == 'function' then
+			__ro_on_require_untracked(modname)
+		end
+
 		package.loaded[modname] = _sentinel
-		local ok, result = pcall(loader, modname)
+		local ok, result = pcall(function()
+			return loader(modname)
+		end)
 		if not ok then
 			if package.loaded[modname] == _sentinel then
 				package.loaded[modname] = nil
+			end
+			if type(__ro_on_require_end) == 'function' then
+				__ro_on_require_end(modname, false)
 			end
 			error(result, 2)
 		end
@@ -137712,6 +137763,10 @@ do
 			package.loaded[modname] = result
 		elseif package.loaded[modname] == nil or package.loaded[modname] == _sentinel then
 			package.loaded[modname] = true
+		end
+
+		if type(__ro_on_require_end) == 'function' then
+			__ro_on_require_end(modname, true)
 		end
 
 		return package.loaded[modname]
@@ -137807,6 +137862,200 @@ end
 			_remoteGeneration++;
 			_inflight.clear();
 			_failureReasons.clear();
+		}
+		/**
+		* Start recording resolved Lua module/file dependencies for a VM.
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		*/
+		static startDependencyTracking(lua) {
+			if (!lua || typeof lua !== "object") return;
+			_dependencyTrackers.set(lua, {
+				lookups: /* @__PURE__ */ new Map(),
+				untracked: false
+			});
+		}
+		/**
+		* Mark the active dependency tracker and any in-progress require frames as having
+		* an unprovenanced dependency (preventing persistent parsed-table caching).
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		*/
+		static markUntrackedDependency(lua) {
+			if (!lua || typeof lua !== "object") return;
+			const tracker = _dependencyTrackers.get(lua);
+			if (tracker) tracker.untracked = true;
+			const stack = _requireStacks.get(lua);
+			if (stack) for (let i = 0; i < stack.length; ++i) stack[i].untracked = true;
+		}
+		/**
+		* Record a resolved (or missing) Lua module/file lookup outcome into any active
+		* dependency tracker and in-progress `require()` provenance frames.
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		* @param {object} lookup
+		* @param {'module'|'file'} [lookup.kind='module']
+		* @param {string} lookup.target - Original requested module name or filename
+		* @param {string|null} [lookup.searchPath=null] - Active Lua `package.path` when resolved
+		* @param {string|null} [lookup.resolvedPath=null] - Winning candidate path/URL, or null if not found
+		* @param {Uint8Array|ArrayBuffer|null} [lookup.bytes=null] - Raw bytes of the winning candidate
+		*/
+		static recordLookup(lua, lookup) {
+			if (!lua || !lookup || !lookup.target) return;
+			const tracker = _dependencyTrackers.get(lua);
+			const stack = _requireStacks.get(lua);
+			if (!tracker && (!stack || stack.length === 0)) return;
+			const kind = lookup.kind === "file" ? "file" : "module";
+			const searchPath = lookup.searchPath ?? null;
+			const resolvedPath = lookup.resolvedPath || null;
+			const bytes = lookup.bytes ? LuaModuleLoader.toLocalUint8Array(lookup.bytes) : null;
+			const key = `${kind}::${lookup.target}::${searchPath === null ? "<default>" : searchPath}`;
+			const entry = {
+				kind,
+				target: lookup.target,
+				searchPath,
+				resolvedPath,
+				bytes: bytes && bytes.byteLength > 0 ? bytes : null
+			};
+			if (tracker) tracker.lookups.set(key, entry);
+			if (stack) for (let i = 0; i < stack.length; ++i) stack[i].lookups.set(key, entry);
+		}
+		/**
+		* Called at the Lua `require()` boundary when a module is returned from `package.loaded`.
+		* Propagates the module's recorded provenance (including transitive lookups) into the
+		* active tracker and any enclosing `require()` frames, or marks untracked if provenance
+		* is unavailable for a non-builtin module.
+		*
+		* @param {object} lua
+		* @param {string|Uint8Array} modname
+		*/
+		static onRequireCached(lua, modname) {
+			const decoded = LuaModuleLoader.decodeLuaString(modname);
+			if (!decoded || BUILTIN_LUA_MODULES.has(decoded)) return;
+			const provenanceMap = _vmProvenance.get(lua);
+			const prov = provenanceMap ? provenanceMap.get(decoded) : null;
+			if (!prov) {
+				LuaModuleLoader.markUntrackedDependency(lua);
+				return;
+			}
+			const tracker = _dependencyTrackers.get(lua);
+			const stack = _requireStacks.get(lua);
+			if (prov.untracked) LuaModuleLoader.markUntrackedDependency(lua);
+			for (const [key, entry] of prov.lookups.entries()) {
+				if (tracker) tracker.lookups.set(key, entry);
+				if (stack) for (let i = 0; i < stack.length; ++i) stack[i].lookups.set(key, entry);
+			}
+		}
+		/**
+		* Called at the start of a new `require(modname)` load in Lua.
+		*
+		* @param {object} lua
+		* @param {string|Uint8Array} modname
+		*/
+		static onRequireStart(lua, modname) {
+			if (!lua || typeof lua !== "object") return;
+			const decoded = LuaModuleLoader.decodeLuaString(modname);
+			let stack = _requireStacks.get(lua);
+			if (!stack) {
+				stack = [];
+				_requireStacks.set(lua, stack);
+			}
+			stack.push({
+				modname: decoded,
+				lookups: /* @__PURE__ */ new Map(),
+				untracked: false
+			});
+		}
+		/**
+		* Called at the end of a `require(modname)` load in Lua.
+		*
+		* @param {object} lua
+		* @param {string|Uint8Array} modname
+		* @param {boolean} succeeded
+		*/
+		static onRequireEnd(lua, modname, succeeded) {
+			if (!lua || typeof lua !== "object") return;
+			const stack = _requireStacks.get(lua);
+			if (!stack || stack.length === 0) return;
+			const decoded = LuaModuleLoader.decodeLuaString(modname);
+			let matchIdx = stack.length - 1;
+			if (decoded) while (matchIdx >= 0 && stack[matchIdx].modname !== decoded) matchIdx--;
+			if (matchIdx < 0) return;
+			const frame = stack[matchIdx];
+			stack.length = matchIdx;
+			if (succeeded && frame && frame.modname) {
+				let provenanceMap = _vmProvenance.get(lua);
+				if (!provenanceMap) {
+					provenanceMap = /* @__PURE__ */ new Map();
+					_vmProvenance.set(lua, provenanceMap);
+				}
+				provenanceMap.set(frame.modname, {
+					lookups: frame.lookups,
+					untracked: frame.untracked
+				});
+			}
+		}
+		/**
+		* Record a resolved dependency path and its raw bytes if tracking is active for `lua`.
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		* @param {string} candidate - Resolved module/file path or URL
+		* @param {Uint8Array|ArrayBuffer|null} data - Raw file bytes
+		*/
+		static recordDependency(lua, candidate, data) {
+			if (!lua || !candidate) return;
+			LuaModuleLoader.recordLookup(lua, {
+				kind: "file",
+				target: candidate,
+				searchPath: null,
+				resolvedPath: candidate,
+				bytes: data
+			});
+		}
+		/**
+		* Stop recording dependencies for `lua` and return `{ lookups, untracked }`.
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		* @returns {{ lookups: Array<{kind: 'module'|'file', target: string, searchPath: string|null, resolvedPath: string|null, bytes: Uint8Array|null}>, untracked: boolean }}
+		*/
+		static stopDependencyTracking(lua) {
+			if (!lua || typeof lua !== "object") return {
+				lookups: [],
+				untracked: false
+			};
+			const tracker = _dependencyTrackers.get(lua);
+			_dependencyTrackers.delete(lua);
+			if (!tracker) return {
+				lookups: [],
+				untracked: false
+			};
+			return {
+				lookups: Array.from(tracker.lookups.entries()).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0).map(([, entry]) => entry),
+				untracked: tracker.untracked
+			};
+		}
+		/**
+		* Read bytes for a synchronously resolved candidate and record its lookup outcome when tracking is active.
+		*
+		* @param {object} lua
+		* @param {{ kind: 'module'|'file', target: string, searchPath?: string|null, candidate?: string, memfsPath?: string }} info
+		*/
+		static _trackSyncResolution(lua, info) {
+			const stack = _requireStacks.get(lua);
+			if (!lua || !info || !info.target || !_dependencyTrackers.has(lua) && (!stack || stack.length === 0)) return;
+			let bytes = info.candidate ? _bufferCache.get(info.candidate) || null : null;
+			if (!bytes && info.candidate && lua?.luaApi?.module?.FS && info.memfsPath) try {
+				bytes = lua.luaApi.module.FS.readFile(info.memfsPath);
+			} catch (_err) {
+				bytes = null;
+			}
+			LuaModuleLoader.recordLookup(lua, {
+				kind: info.kind,
+				target: info.target,
+				searchPath: info.searchPath ?? null,
+				resolvedPath: info.candidate || null,
+				bytes
+			});
 		}
 		/**
 		* Clear internal module buffer, in-flight, and negative-lookup caches.
@@ -138272,14 +138521,23 @@ end
 			const asyncMode = Boolean(options && options.asyncMode);
 			for (const candidate of candidates) {
 				const res = LuaModuleLoader.resolveCandidateSync(lua, candidate);
-				if (res.found) return {
-					found: true,
-					needsAsync: false,
-					memfsPath: res.memfsPath,
-					candidate: res.candidate,
-					source: res.source,
-					candidates
-				};
+				if (res.found) {
+					LuaModuleLoader._trackSyncResolution(lua, {
+						kind: "module",
+						target: decodedMod,
+						searchPath: decodedSearch,
+						candidate: res.candidate,
+						memfsPath: res.memfsPath
+					});
+					return {
+						found: true,
+						needsAsync: false,
+						memfsPath: res.memfsPath,
+						candidate: res.candidate,
+						source: res.source,
+						candidates
+					};
+				}
 				if (asyncMode && !LuaModuleLoader.isKnownMissing(lua, candidate)) return {
 					found: false,
 					needsAsync: true,
@@ -138287,6 +138545,12 @@ end
 					triedMessage: LuaModuleLoader.formatTriedMessage(candidates)
 				};
 			}
+			LuaModuleLoader._trackSyncResolution(lua, {
+				kind: "module",
+				target: decodedMod,
+				searchPath: decodedSearch,
+				candidate: null
+			});
 			return {
 				found: false,
 				needsAsync: false,
@@ -138313,14 +138577,23 @@ end
 			const asyncMode = Boolean(options && options.asyncMode);
 			for (const candidate of candidates) {
 				const res = LuaModuleLoader.resolveCandidateSync(lua, candidate);
-				if (res.found) return {
-					found: true,
-					needsAsync: false,
-					memfsPath: res.memfsPath,
-					candidate: res.candidate,
-					source: res.source,
-					candidates
-				};
+				if (res.found) {
+					LuaModuleLoader._trackSyncResolution(lua, {
+						kind: "file",
+						target: decodedFile,
+						searchPath: decodedSearch,
+						candidate: res.candidate,
+						memfsPath: res.memfsPath
+					});
+					return {
+						found: true,
+						needsAsync: false,
+						memfsPath: res.memfsPath,
+						candidate: res.candidate,
+						source: res.source,
+						candidates
+					};
+				}
 				if (asyncMode && !LuaModuleLoader.isKnownMissing(lua, candidate)) return {
 					found: false,
 					needsAsync: true,
@@ -138328,6 +138601,12 @@ end
 					triedMessage: LuaModuleLoader.formatTriedMessage(candidates)
 				};
 			}
+			LuaModuleLoader._trackSyncResolution(lua, {
+				kind: "file",
+				target: decodedFile,
+				searchPath: decodedSearch,
+				candidate: null
+			});
 			return {
 				found: false,
 				needsAsync: false,
@@ -138506,6 +138785,13 @@ end
 			for (const candidate of candidates) {
 				const syncRes = LuaModuleLoader.resolveCandidateSync(lua, candidate);
 				if (syncRes.found) {
+					LuaModuleLoader._trackSyncResolution(lua, {
+						kind: isFile ? "file" : "module",
+						target: decodedTarget,
+						searchPath: decodedSearch,
+						candidate: syncRes.candidate,
+						memfsPath: syncRes.memfsPath
+					});
 					if (preloadNested && !visited.has(candidate)) {
 						visited.add(candidate);
 						let cachedBytes = _bufferCache.get(candidate);
@@ -138532,6 +138818,13 @@ end
 					const bytes = await LuaModuleLoader.loadCandidateData(candidate, options);
 					const memfsPath = LuaModuleLoader.toMemfsPath(candidate);
 					const mountedPath = LuaModuleLoader.mountBuffer(lua, memfsPath, bytes);
+					LuaModuleLoader.recordLookup(lua, {
+						kind: isFile ? "file" : "module",
+						target: decodedTarget,
+						searchPath: decodedSearch,
+						resolvedPath: candidate,
+						bytes
+					});
 					if (Configs.get("debugAI", false)) console.log(`[LuaModuleLoader] Loaded "${candidate}" -> "${mountedPath}"`);
 					if (preloadNested && !visited.has(candidate)) {
 						visited.add(candidate);
@@ -138549,6 +138842,13 @@ end
 					};
 				} catch (_err) {}
 			}
+			LuaModuleLoader.recordLookup(lua, {
+				kind: isFile ? "file" : "module",
+				target: decodedTarget,
+				searchPath: decodedSearch,
+				resolvedPath: null,
+				bytes: null
+			});
 			return {
 				found: false,
 				candidates,
@@ -138699,6 +138999,18 @@ end
 					isFile: true
 				}).then(() => true);
 			};
+			ctx.__ro_on_require_cached = (modname) => {
+				LuaModuleLoader.onRequireCached(lua, modname);
+			};
+			ctx.__ro_on_require_start = (modname) => {
+				LuaModuleLoader.onRequireStart(lua, modname);
+			};
+			ctx.__ro_on_require_untracked = () => {
+				LuaModuleLoader.markUntrackedDependency(lua);
+			};
+			ctx.__ro_on_require_end = (modname, succeeded) => {
+				LuaModuleLoader.onRequireEnd(lua, modname, Boolean(succeeded));
+			};
 			if (!existingState || !existingState.initialized || hasExplicitSearchPaths) {
 				ctx.__ro_initial_package_path = configuredPackagePath;
 				lua.doStringSync(`
@@ -138829,6 +139141,3649 @@ var lua, HO_AI, MER_AI, default_HO_AI, default_MER_AI;
 var init_LuaRuntime = __esmMin((() => {
 	init_LuaModuleLoader();
 	init_preload_helper();
+}));
+// src/Core/ResourceCache.js
+/**
+* Convert ArrayBuffer or ArrayBufferView into a standalone ArrayBuffer.
+*
+* @param {ArrayBuffer|ArrayBufferView} data
+* @returns {ArrayBuffer|null}
+*/
+function toArrayBuffer(data) {
+	if (data instanceof ArrayBuffer) return data;
+	if (ArrayBuffer.isView(data)) return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
+	return null;
+}
+/**
+* Check whether an error indicates IndexedDB storage quota exhaustion.
+*
+* @param {Error|DOMException} err
+* @returns {boolean}
+*/
+function isQuotaError$1(err) {
+	if (!err) return false;
+	const name = err.name || "";
+	return name === "QuotaExceededError" || name === "NS_ERROR_DOM_QUOTA_REACHED" || err.code === 22 || err.code === 1014;
+}
+/**
+* Compute optional SHA-256 hex digest ("sha256:...") using Web Crypto API.
+* Returns null if Web Crypto is unavailable (e.g. non-secure HTTP context).
+*
+* @param {ArrayBuffer} buffer
+* @returns {Promise<string|null>}
+*/
+async function computeSha256Hash(buffer) {
+	try {
+		if (typeof crypto === "undefined" || !crypto || !crypto.subtle || typeof crypto.subtle.digest !== "function") return null;
+		const digest = await crypto.subtle.digest("SHA-256", buffer);
+		const bytes = new Uint8Array(digest);
+		let hex = "";
+		for (let i = 0; i < bytes.length; ++i) hex += bytes[i].toString(16).padStart(2, "0");
+		return "sha256:" + hex;
+	} catch (_e) {
+		return null;
+	}
+}
+/**
+* Wrap an IDBRequest in a Promise.
+*
+* @param {IDBRequest} request
+* @returns {Promise<any>}
+*/
+function promisifyRequest$1(request) {
+	return new Promise((resolve, reject) => {
+		request.onsuccess = () => resolve(request.result);
+		request.onerror = () => reject(request.error || /* @__PURE__ */ new Error("IndexedDB request failed"));
+	});
+}
+/**
+* Wait for an IDBTransaction to complete or abort.
+* Captures request errors from bubbling `onerror` without rejecting early,
+* so IndexedDB can abort the transaction and expose `tx.error` (e.g. QuotaExceededError).
+*
+* @param {IDBTransaction} tx
+* @returns {Promise<void>}
+*/
+function awaitTransaction$1(tx) {
+	return new Promise((resolve, reject) => {
+		let capturedError = null;
+		tx.oncomplete = () => resolve();
+		tx.onerror = (event) => {
+			capturedError = event?.target?.error || tx.error || capturedError;
+		};
+		tx.onabort = () => {
+			reject(tx.error || capturedError || /* @__PURE__ */ new Error("IndexedDB transaction aborted"));
+		};
+	});
+}
+var DB_VERSION, STORE_NAME, PARSED_TABLES_STORE, META_STORE_NAME, TOTAL_SIZE_KEY, DEFAULT_MAX_CACHE_SIZE, TOUCH_THROTTLE_MS$1, BLOCKED_OPEN_TIMEOUT_MS, _db, _openPromise, _disabled, _pendingWrites$1, ResourceCache;
+var init_ResourceCache = __esmMin((() => {
+	DB_VERSION = 3;
+	STORE_NAME = "resources";
+	PARSED_TABLES_STORE = "parsedTables";
+	META_STORE_NAME = "metadata";
+	TOTAL_SIZE_KEY = "resourcesTotalSize";
+	DEFAULT_MAX_CACHE_SIZE = 536870912;
+	TOUCH_THROTTLE_MS$1 = 6e4;
+	BLOCKED_OPEN_TIMEOUT_MS = 3e3;
+	_db = null;
+	_openPromise = null;
+	_disabled = false;
+	_pendingWrites$1 = /* @__PURE__ */ new Map();
+	ResourceCache = class ResourceCache {
+		/**
+		* IndexedDB database name.
+		* @var {string}
+		*/
+		static dbName = "roBrowserResourceCache";
+		/**
+		* IndexedDB schema version.
+		* @var {number}
+		*/
+		static dbVersion = DB_VERSION;
+		/**
+		* Object store name for parsed DB tables.
+		* @var {string}
+		*/
+		static parsedTablesStoreName = PARSED_TABLES_STORE;
+		/**
+		* Soft maximum cache size in bytes before LRU eviction is triggered.
+		* @var {number}
+		*/
+		static maxCacheSize = DEFAULT_MAX_CACHE_SIZE;
+		/**
+		* Revalidation policy:
+		* - 'respect-headers': Trust Cache-Control max-age/immutable freshness before sending conditional requests.
+		* - 'always-validate': Always revalidate via If-None-Match when an ETag is present.
+		* @var {string}
+		*/
+		static revalidationMode = "respect-headers";
+		/**
+		* Whether to compute a SHA-256 hash when initially storing a resource.
+		* Never computed on cache reads.
+		* @var {boolean}
+		*/
+		static computeSha256 = true;
+		/**
+		* Normalize a game resource path for consistent cache lookup while preserving path case
+		* (required for case-sensitive HTTP hosts).
+		*
+		* @param {string} filename
+		* @returns {string}
+		*/
+		static normalizePath(filename) {
+			if (typeof filename !== "string") return "";
+			return filename.trim().replace(/\\/g, "/").replace(/^(\.\/|\/)+/, "").replace(/\/{2,}/g, "/");
+		}
+		/**
+		* Build a cache namespace from the remote client URL and optional version/scope.
+		* Resolves relative asset bases against the active worker/window location so
+		* separate installations on the same origin do not share a namespace.
+		*
+		* @param {string} [remoteClient='']
+		* @param {string|number} [version='']
+		* @param {string} [baseHref]
+		* @returns {string}
+		*/
+		static buildNamespace(remoteClient = "", version = "", baseHref = typeof self !== "undefined" && self.location ? self.location.href : void 0) {
+			let base = typeof remoteClient === "string" ? remoteClient.trim() : "";
+			if (!base) base = "/client/";
+			else if (!base.endsWith("/")) base += "/";
+			if (baseHref && typeof URL !== "undefined") try {
+				base = new URL(base, baseHref).href;
+			} catch (_e) {}
+			const ver = version !== void 0 && version !== null ? String(version).trim() : "";
+			return ver ? `${base}|v=${ver}` : base;
+		}
+		/**
+		* Build the composite primary key for IndexedDB storage.
+		*
+		* @param {string} path
+		* @param {string} namespace
+		* @returns {string}
+		*/
+		static makeKey(path, namespace) {
+			return `${namespace}::${ResourceCache.normalizePath(path)}`;
+		}
+		/**
+		* Parse an HTTP Cache-Control header into structured directives.
+		*
+		* @param {string|null|undefined} header
+		* @returns {{noStore: boolean, noCache: boolean, mustRevalidate: boolean, immutable: boolean, maxAge: number|null}}
+		*/
+		static parseCacheControl(header) {
+			const result = {
+				noStore: false,
+				noCache: false,
+				mustRevalidate: false,
+				immutable: false,
+				maxAge: null
+			};
+			if (!header || typeof header !== "string") return result;
+			const directives = header.toLowerCase().split(",");
+			for (let i = 0; i < directives.length; ++i) {
+				const part = directives[i].trim();
+				if (!part) continue;
+				if (part === "no-store") result.noStore = true;
+				else if (part === "no-cache" || part.startsWith("no-cache=")) result.noCache = true;
+				else if (part === "must-revalidate") result.mustRevalidate = true;
+				else if (part === "immutable") result.immutable = true;
+				else if (part.startsWith("max-age=")) {
+					const raw = part.slice(8).replace(/^"|"$/g, "");
+					const parsed = parseInt(raw, 10);
+					if (!Number.isNaN(parsed) && parsed >= 0) result.maxAge = parsed;
+				}
+			}
+			return result;
+		}
+		/**
+		* Compute the expiration timestamp (ms since epoch) from HTTP headers,
+		* accounting for response age via HTTP `Age` and `Date` headers (RFC 9111).
+		*
+		* On CORS responses (`isCors = true`), browsers expose `Cache-Control` by default
+		* while hiding `Age` and `Date` unless listed in `Access-Control-Expose-Headers`.
+		* When both are absent on a CORS `max-age` response, the response's age is unknown,
+		* so we return `null` rather than granting a fresh full `max-age` window in IndexedDB.
+		*
+		* @param {string|null|undefined} cacheControlHeader
+		* @param {string|null|undefined} expiresHeader
+		* @param {number} [now=Date.now()]
+		* @param {string|number|null|undefined} [ageHeader=null]
+		* @param {string|null|undefined} [dateHeader=null]
+		* @param {boolean} [isCors=false]
+		* @returns {number|null}
+		*/
+		static computeExpiresAt(cacheControlHeader, expiresHeader, now = Date.now(), ageHeader = null, dateHeader = null, isCors = false) {
+			const cc = ResourceCache.parseCacheControl(cacheControlHeader);
+			if (cc.noStore || cc.noCache) return null;
+			let hasValidAge = false;
+			let ageSeconds = 0;
+			if (ageHeader !== null && ageHeader !== void 0 && ageHeader !== "") {
+				const parsedAge = parseInt(String(ageHeader).trim(), 10);
+				if (!Number.isNaN(parsedAge) && parsedAge >= 0) {
+					ageSeconds = parsedAge;
+					hasValidAge = true;
+				}
+			}
+			let dateMs = NaN;
+			if (dateHeader && typeof dateHeader === "string") {
+				dateMs = Date.parse(dateHeader);
+				if (!Number.isNaN(dateMs)) {
+					const apparentAgeSeconds = Math.max(0, (now - dateMs) / 1e3);
+					if (apparentAgeSeconds > ageSeconds) ageSeconds = apparentAgeSeconds;
+				}
+			}
+			if (cc.maxAge !== null) {
+				if (isCors && !hasValidAge && Number.isNaN(dateMs)) return null;
+				return now + Math.max(0, (cc.maxAge - ageSeconds) * 1e3);
+			}
+			if (expiresHeader && typeof expiresHeader === "string") {
+				const parsedExpires = Date.parse(expiresHeader);
+				if (!Number.isNaN(parsedExpires)) {
+					if (!Number.isNaN(dateMs)) {
+						const freshnessLifetimeMs = Math.max(0, parsedExpires - dateMs);
+						return now + Math.max(0, freshnessLifetimeMs - ageSeconds * 1e3);
+					}
+					return parsedExpires;
+				}
+			}
+			return null;
+		}
+		/**
+		* Determine whether a response is allowed to be persisted based on Cache-Control.
+		*
+		* @param {string|null|undefined} cacheControlHeader
+		* @returns {boolean}
+		*/
+		static shouldStore(cacheControlHeader) {
+			return !ResourceCache.parseCacheControl(cacheControlHeader).noStore;
+		}
+		/**
+		* Evaluate a cached entry to decide whether it can be served directly,
+		* should be revalidated via ETag, or must be refetched.
+		*
+		* @param {object|null} entry
+		* @param {number} [now=Date.now()]
+		* @returns {'fresh'|'revalidate'|'stale'|'miss'}
+		*/
+		static evaluateEntry(entry, now = Date.now()) {
+			if (!entry || !entry.data || !(entry.data.byteLength > 0)) return "miss";
+			const hasEtag = typeof entry.etag === "string" && entry.etag.trim().length > 0;
+			if (ResourceCache.revalidationMode === "always-validate") return hasEtag ? "revalidate" : "stale";
+			if (entry.noCache) return hasEtag ? "revalidate" : "stale";
+			if (typeof entry.expiresAt === "number" && now < entry.expiresAt) return "fresh";
+			if (hasEtag) return "revalidate";
+			return "stale";
+		}
+		/**
+		* Check if IndexedDB is available and not disabled after an open error.
+		*
+		* @returns {boolean}
+		*/
+		static isAvailable() {
+			return !_disabled && typeof indexedDB !== "undefined" && indexedDB !== null;
+		}
+		/**
+		* Open (or return the already open) IndexedDB database.
+		* Resolves to null if IndexedDB is unavailable or fails to open.
+		*
+		* @returns {Promise<IDBDatabase|null>}
+		*/
+		static open() {
+			if (!ResourceCache.isAvailable()) return Promise.resolve(null);
+			if (_db) return Promise.resolve(_db);
+			if (_openPromise) return _openPromise;
+			_openPromise = new Promise((resolve) => {
+				let settled = false;
+				let blockedTimer = null;
+				const finish = (db) => {
+					if (settled) return;
+					settled = true;
+					if (blockedTimer) {
+						clearTimeout(blockedTimer);
+						blockedTimer = null;
+					}
+					resolve(db);
+				};
+				let request;
+				try {
+					request = indexedDB.open(ResourceCache.dbName, ResourceCache.dbVersion);
+				} catch (err) {
+					console.warn("[ResourceCache] IndexedDB unavailable:", err?.message || err);
+					_disabled = true;
+					_openPromise = null;
+					finish(null);
+					return;
+				}
+				request.onupgradeneeded = (event) => {
+					const db = event.target.result;
+					let store;
+					if (!db.objectStoreNames.contains(STORE_NAME)) store = db.createObjectStore(STORE_NAME, { keyPath: "key" });
+					else store = event.target.transaction.objectStore(STORE_NAME);
+					if (!store.indexNames.contains("byNamespace")) store.createIndex("byNamespace", "namespace", { unique: false });
+					if (!store.indexNames.contains("byCachedAt")) store.createIndex("byCachedAt", "cachedAt", { unique: false });
+					if (!store.indexNames.contains("byLastAccessed")) store.createIndex("byLastAccessed", "lastAccessed", { unique: false });
+					let parsedStore;
+					if (!db.objectStoreNames.contains(PARSED_TABLES_STORE)) parsedStore = db.createObjectStore(PARSED_TABLES_STORE, { keyPath: "key" });
+					else parsedStore = event.target.transaction.objectStore(PARSED_TABLES_STORE);
+					if (!parsedStore.indexNames.contains("byTableId")) parsedStore.createIndex("byTableId", "tableId", { unique: false });
+					if (!parsedStore.indexNames.contains("byNamespace")) parsedStore.createIndex("byNamespace", "namespace", { unique: false });
+					if (!parsedStore.indexNames.contains("byLastAccessed")) parsedStore.createIndex("byLastAccessed", "lastAccessed", { unique: false });
+					if (!db.objectStoreNames.contains(META_STORE_NAME)) db.createObjectStore(META_STORE_NAME, { keyPath: "key" });
+				};
+				request.onsuccess = (event) => {
+					const openedDb = event.target.result;
+					if (settled) {
+						try {
+							openedDb.close();
+						} catch (_e) {}
+						return;
+					}
+					_db = openedDb;
+					_db.onversionchange = () => {
+						if (_db) {
+							_db.close();
+							_db = null;
+							_openPromise = null;
+						}
+					};
+					_db.onclose = () => {
+						_db = null;
+						_openPromise = null;
+					};
+					finish(_db);
+				};
+				request.onerror = () => {
+					console.warn("[ResourceCache] Failed to open IndexedDB:", request.error?.message || request.error);
+					_disabled = true;
+					_openPromise = null;
+					finish(null);
+				};
+				request.onblocked = () => {
+					console.warn("[ResourceCache] IndexedDB open blocked by another connection");
+					if (!blockedTimer && !settled) blockedTimer = setTimeout(() => {
+						if (!settled) {
+							_openPromise = null;
+							finish(null);
+						}
+					}, BLOCKED_OPEN_TIMEOUT_MS);
+				};
+			});
+			return _openPromise;
+		}
+		/**
+		* Retrieve a cached record by normalized path and namespace.
+		*
+		* @param {string} path
+		* @param {string} [namespace='/client/']
+		* @returns {Promise<object|null>}
+		*/
+		static async get(path, namespace = "/client/") {
+			const db = await ResourceCache.open();
+			if (!db) return null;
+			const key = ResourceCache.makeKey(path, namespace);
+			try {
+				return await promisifyRequest$1(db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(key)) || null;
+			} catch (err) {
+				console.warn("[ResourceCache] Read failed for", path, err?.message || err);
+				return null;
+			}
+		}
+		/**
+		* Update lastAccessed timestamp lazily to support LRU eviction without write thrashing.
+		*
+		* @param {object} entry
+		* @param {number} [now=Date.now()]
+		* @returns {Promise<void>}
+		*/
+		static async touch(entry, now = Date.now()) {
+			if (!entry || !entry.key) return;
+			if (typeof entry.lastAccessed === "number" && now - entry.lastAccessed < TOUCH_THROTTLE_MS$1) return;
+			if (_pendingWrites$1.has(entry.key)) return;
+			const db = await ResourceCache.open();
+			if (!db) return;
+			try {
+				const tx = db.transaction(STORE_NAME, "readwrite");
+				const store = tx.objectStore(STORE_NAME);
+				const current = await promisifyRequest$1(store.get(entry.key));
+				if (current && current.cachedAt === entry.cachedAt) store.put({
+					...current,
+					lastAccessed: now
+				});
+				await awaitTransaction$1(tx);
+			} catch (_err) {}
+		}
+		/**
+		* Store a resource and its HTTP metadata in IndexedDB.
+		* Deduplicates concurrent writes for the same key and handles quota errors via LRU eviction.
+		*
+		* @param {string} path
+		* @param {ArrayBuffer|ArrayBufferView} data
+		* @param {object} [metadata={}]
+		* @param {string} [namespace='/client/']
+		* @returns {Promise<boolean>}
+		*/
+		static set(path, data, metadata = {}, namespace = "/client/") {
+			const normalizedPath = ResourceCache.normalizePath(path);
+			if (!normalizedPath) return Promise.resolve(false);
+			const buffer = toArrayBuffer(data);
+			if (!buffer || buffer.byteLength === 0) return Promise.resolve(false);
+			if (!ResourceCache.shouldStore(metadata.cacheControl)) return Promise.resolve(false);
+			const key = ResourceCache.makeKey(normalizedPath, namespace);
+			const normalizedEtag = typeof metadata.etag === "string" && metadata.etag.trim() ? metadata.etag.trim() : null;
+			const existingPending = _pendingWrites$1.get(key);
+			if (existingPending && normalizedEtag && existingPending.etag === normalizedEtag) return existingPending.promise;
+			const writePromise = (async () => {
+				if (existingPending) await existingPending.promise.catch(() => {});
+				const db = await ResourceCache.open();
+				if (!db) return false;
+				const now = typeof metadata.cachedAt === "number" ? metadata.cachedAt : Date.now();
+				const cc = ResourceCache.parseCacheControl(metadata.cacheControl);
+				const expiresAt = typeof metadata.expiresAt === "number" ? metadata.expiresAt : ResourceCache.computeExpiresAt(metadata.cacheControl, metadata.expires, now, metadata.age, metadata.date, Boolean(metadata.isCors));
+				let hash = typeof metadata.hash === "string" ? metadata.hash : null;
+				if (!hash && ResourceCache.computeSha256) hash = await computeSha256Hash(buffer);
+				const record = {
+					key,
+					namespace,
+					path: normalizedPath,
+					data: buffer,
+					etag: normalizedEtag,
+					hash,
+					size: buffer.byteLength,
+					source: metadata.source || "remote",
+					lastModified: metadata.lastModified || null,
+					cacheControl: metadata.cacheControl || null,
+					expiresAt,
+					immutable: cc.immutable,
+					noCache: cc.noCache,
+					mustRevalidate: cc.mustRevalidate,
+					cachedAt: now,
+					lastAccessed: now
+				};
+				try {
+					await ResourceCache._writeWithAccounting(db, record, ResourceCache.maxCacheSize);
+					return true;
+				} catch (err) {
+					if (isQuotaError$1(err)) {
+						const targetBytes = Math.max(record.size * 2, 1048576);
+						if (await ResourceCache._evictOldest(db, targetBytes, key) > 0) try {
+							await ResourceCache._writeWithAccounting(db, record, ResourceCache.maxCacheSize);
+							return true;
+						} catch (retryErr) {
+							console.warn("[ResourceCache] Quota exceeded even after eviction for", normalizedPath, retryErr?.message || retryErr);
+							return false;
+						}
+						console.warn("[ResourceCache] Quota exceeded for", normalizedPath);
+						return false;
+					}
+					console.warn("[ResourceCache] Write failed for", normalizedPath, err?.message || err);
+					return false;
+				}
+			})();
+			const pendingEntry = {
+				promise: writePromise,
+				etag: normalizedEtag
+			};
+			_pendingWrites$1.set(key, pendingEntry);
+			writePromise.finally(() => {
+				if (_pendingWrites$1.get(key) === pendingEntry) _pendingWrites$1.delete(key);
+			});
+			return writePromise;
+		}
+		/**
+		* Refresh HTTP metadata for an existing cached resource after an HTTP 304 Not Modified response.
+		* Reads, validates, and updates (or deletes on `no-store` with byte accounting) in a single
+		* atomic readwrite transaction so evicted or replaced entries are never resurrected.
+		*
+		* @param {string} path
+		* @param {object} [metadata={}]
+		* @param {string} [namespace='/client/']
+		* @returns {Promise<boolean>}
+		*/
+		static async refreshMetadata(path, metadata = {}, namespace = "/client/") {
+			const db = await ResourceCache.open();
+			if (!db) return false;
+			const normalizedPath = ResourceCache.normalizePath(path);
+			if (!normalizedPath) return false;
+			const key = ResourceCache.makeKey(normalizedPath, namespace);
+			const expectedEtag = typeof metadata.expectedEtag === "string" && metadata.expectedEtag.trim() ? metadata.expectedEtag.trim() : null;
+			try {
+				const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
+				const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
+				const store = tx.objectStore(STORE_NAME);
+				const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
+				let updatedOk = false;
+				const getReq = store.get(key);
+				getReq.onsuccess = () => {
+					const existing = getReq.result;
+					if (!existing) return;
+					if (expectedEtag && existing.etag !== expectedEtag) return;
+					const now = typeof metadata.cachedAt === "number" ? metadata.cachedAt : Date.now();
+					const cacheControl = metadata.cacheControl !== void 0 && metadata.cacheControl !== null ? metadata.cacheControl : existing.cacheControl;
+					const cc = ResourceCache.parseCacheControl(cacheControl);
+					if (cc.noStore) {
+						const removedSize = typeof existing.size === "number" ? existing.size : existing.data?.byteLength || 0;
+						store.delete(key);
+						if (metaStore && removedSize > 0) {
+							const metaReq = metaStore.get(TOTAL_SIZE_KEY);
+							metaReq.onsuccess = () => {
+								const meta = metaReq.result;
+								if (meta && typeof meta.totalSize === "number") metaStore.put({
+									key: TOTAL_SIZE_KEY,
+									totalSize: Math.max(0, meta.totalSize - removedSize)
+								});
+							};
+						}
+						return;
+					}
+					const expiresAt = typeof metadata.expiresAt === "number" ? metadata.expiresAt : ResourceCache.computeExpiresAt(cacheControl, metadata.expires, now, metadata.age, metadata.date, Boolean(metadata.isCors));
+					const updated = {
+						...existing,
+						etag: typeof metadata.etag === "string" && metadata.etag.trim() ? metadata.etag.trim() : existing.etag,
+						lastModified: metadata.lastModified || existing.lastModified,
+						cacheControl: cacheControl || null,
+						expiresAt,
+						immutable: cc.immutable,
+						noCache: cc.noCache,
+						mustRevalidate: cc.mustRevalidate,
+						cachedAt: now,
+						lastAccessed: now
+					};
+					store.put(updated);
+					updatedOk = true;
+				};
+				await awaitTransaction$1(tx);
+				return updatedOk;
+			} catch (err) {
+				console.warn("[ResourceCache] Failed to refresh metadata for", normalizedPath, err?.message || err);
+				return false;
+			}
+		}
+		/**
+		* Delete a single cached resource.
+		*
+		* @param {string} path
+		* @param {string} [namespace='/client/']
+		* @returns {Promise<boolean>}
+		*/
+		static async delete(path, namespace = "/client/") {
+			const db = await ResourceCache.open();
+			if (!db) return false;
+			const key = ResourceCache.makeKey(path, namespace);
+			try {
+				const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
+				const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
+				const store = tx.objectStore(STORE_NAME);
+				const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
+				const getReq = store.get(key);
+				getReq.onsuccess = () => {
+					const existing = getReq.result;
+					if (!existing) return;
+					const removedSize = typeof existing.size === "number" ? existing.size : existing.data?.byteLength || 0;
+					store.delete(key);
+					if (metaStore && removedSize > 0) {
+						const metaReq = metaStore.get(TOTAL_SIZE_KEY);
+						metaReq.onsuccess = () => {
+							const meta = metaReq.result;
+							if (meta && typeof meta.totalSize === "number") metaStore.put({
+								key: TOTAL_SIZE_KEY,
+								totalSize: Math.max(0, meta.totalSize - removedSize)
+							});
+						};
+					}
+				};
+				await awaitTransaction$1(tx);
+				return true;
+			} catch (err) {
+				console.warn("[ResourceCache] Delete failed for", path, err?.message || err);
+				return false;
+			}
+		}
+		/**
+		* Clear cached resources for a specific namespace, or all namespaces if omitted.
+		*
+		* @param {string|null} [namespace=null]
+		* @returns {Promise<boolean>}
+		*/
+		static async clear(namespace = null) {
+			const db = await ResourceCache.open();
+			if (!db) return false;
+			try {
+				const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
+				const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
+				const store = tx.objectStore(STORE_NAME);
+				const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
+				if (!namespace) {
+					store.clear();
+					if (metaStore) metaStore.put({
+						key: TOTAL_SIZE_KEY,
+						totalSize: 0
+					});
+					await awaitTransaction$1(tx);
+					return true;
+				}
+				let removedBytes = 0;
+				const index = store.index("byNamespace");
+				const range = typeof IDBKeyRange !== "undefined" && IDBKeyRange.only ? IDBKeyRange.only(namespace) : namespace;
+				const cursorReq = index.openCursor(range);
+				cursorReq.onsuccess = (event) => {
+					const cursor = event.target.result;
+					if (cursor) {
+						const val = cursor.value;
+						removedBytes += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
+						cursor.delete();
+						cursor.continue();
+					} else if (metaStore && removedBytes > 0) {
+						const metaReq = metaStore.get(TOTAL_SIZE_KEY);
+						metaReq.onsuccess = () => {
+							const meta = metaReq.result;
+							if (meta && typeof meta.totalSize === "number") metaStore.put({
+								key: TOTAL_SIZE_KEY,
+								totalSize: Math.max(0, meta.totalSize - removedBytes)
+							});
+						};
+					}
+				};
+				await awaitTransaction$1(tx);
+				return true;
+			} catch (err) {
+				console.warn("[ResourceCache] Clear failed:", err?.message || err);
+				return false;
+			}
+		}
+		/**
+		* Gather cache usage statistics (item count and total size in bytes).
+		*
+		* @param {string|null} [namespace=null]
+		* @returns {Promise<{available: boolean, count: number, totalSize: number, namespace: string|null}>}
+		*/
+		static async getStats(namespace = null) {
+			const db = await ResourceCache.open();
+			if (!db) return {
+				available: false,
+				count: 0,
+				totalSize: 0,
+				namespace
+			};
+			try {
+				const store = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME);
+				const source = namespace ? store.index("byNamespace") : store;
+				const range = namespace && typeof IDBKeyRange !== "undefined" && IDBKeyRange.only ? IDBKeyRange.only(namespace) : namespace || void 0;
+				let count = 0;
+				let totalSize = 0;
+				await new Promise((resolve, reject) => {
+					const cursorReq = range !== void 0 ? source.openCursor(range) : source.openCursor();
+					cursorReq.onsuccess = (event) => {
+						const cursor = event.target.result;
+						if (cursor) {
+							count++;
+							const val = cursor.value;
+							totalSize += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
+							cursor.continue();
+						} else resolve();
+					};
+					cursorReq.onerror = () => reject(cursorReq.error || /* @__PURE__ */ new Error("Cursor failed"));
+				});
+				return {
+					available: true,
+					count,
+					totalSize,
+					namespace
+				};
+			} catch (err) {
+				console.warn("[ResourceCache] getStats failed:", err?.message || err);
+				return {
+					available: false,
+					count: 0,
+					totalSize: 0,
+					namespace
+				};
+			}
+		}
+		/**
+		* Read the shared tracked total byte size from IndexedDB metadata.
+		*
+		* @returns {Promise<number|null>}
+		*/
+		static async getTrackedTotalSize() {
+			const db = await ResourceCache.open();
+			if (!db || !db.objectStoreNames.contains(META_STORE_NAME)) return null;
+			try {
+				const meta = await promisifyRequest$1(db.transaction(META_STORE_NAME, "readonly").objectStore(META_STORE_NAME).get(TOTAL_SIZE_KEY));
+				return meta && typeof meta.totalSize === "number" ? meta.totalSize : null;
+			} catch (_err) {
+				return null;
+			}
+		}
+		/**
+		* Close the IndexedDB connection and reset internal state.
+		*/
+		static close() {
+			if (_db) {
+				try {
+					_db.close();
+				} catch (_e) {}
+				_db = null;
+			}
+			_openPromise = null;
+			_disabled = false;
+			_pendingWrites$1.clear();
+		}
+		/**
+		* Atomically look up any existing record, read (or initialize) the shared byte total,
+		* evict least-recently-accessed records if `maxCacheSize` would be exceeded,
+		* write the new record, and persist the updated byte total — all in one readwrite transaction.
+		*
+		* @param {IDBDatabase} db
+		* @param {object} record
+		* @param {number} maxCacheSize
+		* @returns {Promise<void>}
+		*/
+		static async _writeWithAccounting(db, record, maxCacheSize) {
+			const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
+			const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
+			const store = tx.objectStore(STORE_NAME);
+			const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
+			const finishWrite = (currentTotal, prevSize) => {
+				const projected = Math.max(0, currentTotal - prevSize) + record.size;
+				const commitRecord = (finalTotal) => {
+					store.put(record);
+					if (metaStore) metaStore.put({
+						key: TOTAL_SIZE_KEY,
+						totalSize: Math.max(0, finalTotal)
+					});
+				};
+				if (maxCacheSize > 0 && projected > maxCacheSize) {
+					const excess = projected - maxCacheSize;
+					let freed = 0;
+					const evictReq = store.index("byLastAccessed").openCursor();
+					evictReq.onsuccess = (event) => {
+						const cursor = event.target.result;
+						if (cursor && freed < excess) {
+							const val = cursor.value;
+							if (val.key === record.key) {
+								cursor.continue();
+								return;
+							}
+							freed += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
+							cursor.delete();
+							cursor.continue();
+						} else commitRecord(projected - freed);
+					};
+				} else commitRecord(projected);
+			};
+			const existingReq = store.get(record.key);
+			existingReq.onsuccess = () => {
+				const existing = existingReq.result;
+				const prevSize = existing ? typeof existing.size === "number" ? existing.size : existing.data?.byteLength || 0 : 0;
+				if (!metaStore) {
+					finishWrite(prevSize, prevSize);
+					return;
+				}
+				const metaReq = metaStore.get(TOTAL_SIZE_KEY);
+				metaReq.onsuccess = () => {
+					const meta = metaReq.result;
+					if (meta && typeof meta.totalSize === "number") {
+						finishWrite(meta.totalSize, prevSize);
+						return;
+					}
+					let scannedTotal = 0;
+					const scanReq = store.openCursor();
+					scanReq.onsuccess = (event) => {
+						const cursor = event.target.result;
+						if (cursor) {
+							const val = cursor.value;
+							scannedTotal += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
+							cursor.continue();
+						} else finishWrite(scannedTotal, prevSize);
+					};
+				};
+			};
+			await awaitTransaction$1(tx);
+		}
+		/**
+		* Evict least-recently-accessed records until at least targetBytes are freed.
+		*
+		* @param {IDBDatabase} db
+		* @param {number} targetBytes
+		* @param {string|null} [excludeKey=null]
+		* @returns {Promise<number>} number of evicted bytes
+		*/
+		static async _evictOldest(db, targetBytes, excludeKey = null) {
+			let freed = 0;
+			try {
+				const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
+				const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
+				const store = tx.objectStore(STORE_NAME);
+				const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
+				const cursorReq = store.index("byLastAccessed").openCursor();
+				cursorReq.onsuccess = (event) => {
+					const cursor = event.target.result;
+					if (cursor && freed < targetBytes) {
+						const val = cursor.value;
+						if (excludeKey && val.key === excludeKey) {
+							cursor.continue();
+							return;
+						}
+						freed += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
+						cursor.delete();
+						cursor.continue();
+					} else if (metaStore && freed > 0) {
+						const metaReq = metaStore.get(TOTAL_SIZE_KEY);
+						metaReq.onsuccess = () => {
+							const meta = metaReq.result;
+							if (meta && typeof meta.totalSize === "number") metaStore.put({
+								key: TOTAL_SIZE_KEY,
+								totalSize: Math.max(0, meta.totalSize - freed)
+							});
+						};
+					}
+				};
+				await awaitTransaction$1(tx);
+			} catch (_err) {}
+			return freed;
+		}
+	};
+}));
+// src/DB/Loaders/ParsedTableCache.js
+/**
+* Serialize tracked Lua parses per VM instance so concurrent DB startup loads
+* cannot overwrite or drain each other's dependency tracker or Lua globals.
+*
+* @param {object} lua - Wasmoon Lua instance
+* @param {function(): Promise<any>} task
+* @returns {Promise<any>}
+*/
+function runSerializedForLuaVm(lua, task) {
+	if (!lua || typeof lua !== "object" && typeof lua !== "function") return task();
+	const run = (_luaVmQueues.get(lua) || Promise.resolve()).then(task, task);
+	const settled = run.then(() => void 0, () => void 0);
+	_luaVmQueues.set(lua, settled);
+	settled.finally(() => {
+		if (_luaVmQueues.get(lua) === settled) _luaVmQueues.delete(lua);
+	});
+	return run;
+}
+/**
+* Normalize an ArrayBuffer or ArrayBufferView into a Uint8Array view.
+*
+* @param {ArrayBuffer|ArrayBufferView} input
+* @returns {Uint8Array}
+*/
+function toUint8Array(input) {
+	if (input instanceof Uint8Array) return input;
+	if (input instanceof ArrayBuffer) return new Uint8Array(input);
+	if (ArrayBuffer.isView(input)) return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+	return /* @__PURE__ */ new Uint8Array(0);
+}
+/**
+* Fast non-cryptographic fallback hash (64-bit split FNV-1a + byteLength)
+* used only when Web Crypto `crypto.subtle` is unavailable (e.g. plain HTTP).
+*
+* @param {Uint8Array} bytes
+* @returns {string}
+*/
+function computeFallbackHash(bytes) {
+	let h1 = 0x811c9dc5;
+	let h2 = 16777619;
+	for (let i = 0, len = bytes.length; i < len; ++i) {
+		const b = bytes[i];
+		h1 ^= b;
+		h1 = Math.imul(h1, 16777619) >>> 0;
+		h2 ^= b ^ i & 255;
+		h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+	}
+	return "fnv1a:" + h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0") + "-" + bytes.length;
+}
+/**
+* Compute SHA-256 hex digest for a single Uint8Array, falling back to FNV-1a.
+*
+* @param {Uint8Array} bytes
+* @returns {Promise<string>}
+*/
+async function hashSingleBuffer(bytes) {
+	try {
+		if (typeof crypto !== "undefined" && crypto && crypto.subtle && typeof crypto.subtle.digest === "function") {
+			const digest = await crypto.subtle.digest("SHA-256", bytes);
+			const out = new Uint8Array(digest);
+			let hex = "";
+			for (let i = 0; i < out.length; ++i) hex += out[i].toString(16).padStart(2, "0");
+			return "sha256:" + hex;
+		}
+	} catch (_err) {}
+	return computeFallbackHash(bytes);
+}
+/**
+* Check whether an error indicates IndexedDB storage quota exhaustion.
+*
+* @param {Error|DOMException} err
+* @returns {boolean}
+*/
+function isQuotaError(err) {
+	if (!err) return false;
+	const name = err.name || "";
+	return name === "QuotaExceededError" || name === "NS_ERROR_DOM_QUOTA_REACHED" || err.code === 22 || err.code === 1014;
+}
+/**
+* Wrap an IDBRequest in a Promise.
+*
+* @param {IDBRequest} request
+* @returns {Promise<any>}
+*/
+function promisifyRequest(request) {
+	return new Promise((resolve, reject) => {
+		request.onsuccess = () => resolve(request.result);
+		request.onerror = () => reject(request.error || /* @__PURE__ */ new Error("IndexedDB request failed"));
+	});
+}
+/**
+* Wait for an IDBTransaction to complete or abort.
+* Captures request errors from bubbling `onerror` without rejecting early,
+* so IndexedDB can abort the transaction and expose `tx.error` (e.g. QuotaExceededError).
+*
+* @param {IDBTransaction} tx
+* @returns {Promise<void>}
+*/
+function awaitTransaction(tx) {
+	return new Promise((resolve, reject) => {
+		let capturedError = null;
+		tx.oncomplete = () => resolve();
+		tx.onerror = (event) => {
+			capturedError = event?.target?.error || tx.error || capturedError;
+		};
+		tx.onabort = () => {
+			reject(tx.error || capturedError || /* @__PURE__ */ new Error("IndexedDB transaction aborted"));
+		};
+	});
+}
+var TOUCH_THROTTLE_MS, _pendingWrites, _luaVmQueues, ParsedTableCache;
+var init_ParsedTableCache = __esmMin((() => {
+	init_Configs();
+	init_Client();
+	init_LuaModuleLoader();
+	init_ResourceCache();
+	TOUCH_THROTTLE_MS = 6e4;
+	_pendingWrites = /* @__PURE__ */ new Map();
+	_luaVmQueues = /* @__PURE__ */ new WeakMap();
+	ParsedTableCache = class ParsedTableCache {
+		/**
+		* Whether parsed table caching is enabled.
+		* Also respects `ROConfig.parsedTableCache` (default: true).
+		* @var {boolean}
+		*/
+		static enabled = true;
+		/**
+		* Check if caching is active and IndexedDB is available.
+		*
+		* @returns {boolean}
+		*/
+		static isEnabled() {
+			if (!ParsedTableCache.enabled) return false;
+			if (Configs.get("parsedTableCache", true) === false) return false;
+			return ResourceCache.isAvailable();
+		}
+		/**
+		* Resolve the active namespace from runtime Configs.
+		*
+		* @returns {string}
+		*/
+		static getDefaultNamespace() {
+			return ResourceCache.buildNamespace(Configs.get("remoteClient", ""), Configs.get("cacheVersion", ""));
+		}
+		/**
+		* Normalize a source key (single filename or array of filenames).
+		*
+		* @param {string|string[]} sourceKey
+		* @returns {string}
+		*/
+		static normalizeSourceKey(sourceKey) {
+			if (Array.isArray(sourceKey)) return sourceKey.map((p) => ResourceCache.normalizePath(p).toLowerCase()).join("|");
+			return ResourceCache.normalizePath(sourceKey).toLowerCase();
+		}
+		/**
+		* Build the primary IndexedDB key for a parsed table entry.
+		* Overwriting the same key when file content changes prevents orphaned stale entries.
+		*
+		* @param {string} tableId
+		* @param {string} namespace
+		* @param {string|string[]} sourceKey
+		* @param {string} [charpage='default']
+		* @returns {string}
+		*/
+		static makeKey(tableId, namespace, sourceKey, charpage = "default") {
+			return `${tableId}::${namespace}::${ParsedTableCache.normalizeSourceKey(sourceKey)}::${charpage ? String(charpage).toLowerCase() : "default"}`;
+		}
+		/**
+		* Compute a deterministic content hash for one or more raw file buffers.
+		*
+		* @param {ArrayBuffer|ArrayBufferView|Array<ArrayBuffer|ArrayBufferView>} buffers
+		* @returns {Promise<string>}
+		*/
+		static async computeBytesHash(buffers) {
+			const list = Array.isArray(buffers) ? buffers : [buffers];
+			const parts = new Array(list.length);
+			for (let i = 0; i < list.length; ++i) parts[i] = await hashSingleBuffer(toUint8Array(list[i]));
+			return parts.join("+");
+		}
+		/**
+		* Retrieve a cached parsed table record.
+		*
+		* @param {string} tableId
+		* @param {string|string[]} sourceKey
+		* @param {string} [charpage='default']
+		* @param {string} [namespace]
+		* @returns {Promise<object|null>}
+		*/
+		static async get(tableId, sourceKey, charpage = "default", namespace = ParsedTableCache.getDefaultNamespace()) {
+			const db = await ResourceCache.open();
+			if (!db) return null;
+			const storeName = ResourceCache.parsedTablesStoreName;
+			if (!db.objectStoreNames.contains(storeName)) return null;
+			const key = ParsedTableCache.makeKey(tableId, namespace, sourceKey, charpage);
+			try {
+				return await promisifyRequest(db.transaction(storeName, "readonly").objectStore(storeName).get(key)) || null;
+			} catch (err) {
+				console.warn("[ParsedTableCache] Read failed for", tableId, err?.message || err);
+				return null;
+			}
+		}
+		/**
+		* Store a parsed table payload with its source content hash and parser version.
+		*
+		* @param {object} options
+		* @param {string} options.tableId
+		* @param {string|string[]} options.sourceKey
+		* @param {string} [options.charpage='default']
+		* @param {string} options.hash
+		* @param {any} options.payload
+		* @param {number} [options.parserVersion=1]
+		* @param {string} [options.namespace]
+		* @param {Array<{path: string, hash: string}>} [options.dependencies=[]]
+		* @returns {Promise<boolean>}
+		*/
+		static set({ tableId, sourceKey, charpage = "default", hash, payload, parserVersion = 1, namespace = ParsedTableCache.getDefaultNamespace(), dependencies = [] }) {
+			if (!tableId || !hash || payload === void 0) return Promise.resolve(false);
+			const normalizedSource = ParsedTableCache.normalizeSourceKey(sourceKey);
+			const cp = charpage ? String(charpage).toLowerCase() : "default";
+			const key = ParsedTableCache.makeKey(tableId, namespace, sourceKey, cp);
+			const existingPending = _pendingWrites.get(key);
+			if (existingPending && existingPending.hash === hash) return existingPending.promise;
+			const writePromise = (async () => {
+				if (existingPending) await existingPending.promise.catch(() => {});
+				const db = await ResourceCache.open();
+				if (!db) return false;
+				const storeName = ResourceCache.parsedTablesStoreName;
+				if (!db.objectStoreNames.contains(storeName)) return false;
+				const now = Date.now();
+				const record = {
+					key,
+					tableId,
+					namespace,
+					sourceKey: normalizedSource,
+					charpage: cp,
+					parserVersion,
+					hash,
+					dependencies: Array.isArray(dependencies) ? dependencies : [],
+					cachedAt: now,
+					lastAccessed: now,
+					payload
+				};
+				try {
+					await ParsedTableCache._putRecord(db, storeName, record);
+					return true;
+				} catch (err) {
+					if (isQuotaError(err)) {
+						if (await ParsedTableCache._evictOldest(db, storeName, 5) > 0) try {
+							await ParsedTableCache._putRecord(db, storeName, record);
+							return true;
+						} catch (retryErr) {
+							console.warn("[ParsedTableCache] Quota exceeded even after eviction for", tableId, retryErr?.message || retryErr);
+							return false;
+						}
+						console.warn("[ParsedTableCache] Quota exceeded for", tableId);
+						return false;
+					}
+					console.warn("[ParsedTableCache] Write failed for", tableId, err?.message || err);
+					return false;
+				}
+			})();
+			const pendingEntry = {
+				promise: writePromise,
+				hash
+			};
+			_pendingWrites.set(key, pendingEntry);
+			writePromise.finally(() => {
+				if (_pendingWrites.get(key) === pendingEntry) _pendingWrites.delete(key);
+			});
+			return writePromise;
+		}
+		/**
+		* Declarative cache-or-parse helper designed for any DB table loader.
+		*
+		* @param {object} options
+		* @param {string} options.tableId - Logical table identifier (e.g. 'itemInfo')
+		* @param {string|string[]} options.sourceKey - Source file path(s)
+		* @param {ArrayBuffer|ArrayBufferView|Array<ArrayBuffer|ArrayBufferView>} options.buffers - Raw file bytes
+		* @param {string} [options.charpage='default'] - Encoding used while parsing
+		* @param {number} [options.parserVersion=1] - Bump when parser output schema changes
+		* @param {string} [options.namespace] - Cache namespace (defaults to remoteClient + cacheVersion)
+		* @param {function(): Promise<any>|any} options.parse - Parser callback invoked on cache miss
+		* @param {function(any): boolean} [options.shouldCache] - Optional predicate; returning false skips caching and removes any stale entry
+		* @param {function(): Promise<Array<{path: string, hash: string}>>|Array<{path: string, hash: string}>} [options.getDependencies] - Optional resolver returning tracked dependency hashes after parse
+		* @param {function(Array<{path: string, hash: string}>): Promise<boolean>|boolean} [options.validateDependencies] - Optional validator checked before serving a cached entry that has dependencies
+		* @returns {Promise<{data: any, fromCache: boolean, hash: string|null}>}
+		*/
+		static async getOrParse({ tableId, sourceKey, buffers, charpage = "default", parserVersion = 1, namespace = ParsedTableCache.getDefaultNamespace(), parse, shouldCache, getDependencies, validateDependencies }) {
+			if (!ParsedTableCache.isEnabled()) return {
+				data: await parse(),
+				fromCache: false,
+				hash: null
+			};
+			let hash = null;
+			try {
+				hash = await ParsedTableCache.computeBytesHash(buffers);
+				const cached = await ParsedTableCache.get(tableId, sourceKey, charpage, namespace);
+				if (cached && cached.hash === hash && cached.parserVersion === parserVersion && cached.payload !== void 0) {
+					let depsValid = true;
+					if (Array.isArray(cached.dependencies) && cached.dependencies.length > 0) {
+						if (typeof validateDependencies !== "function") depsValid = false;
+						else depsValid = Boolean(await validateDependencies(cached.dependencies));
+					}
+					if (depsValid) {
+						ParsedTableCache._touch(cached);
+						return {
+							data: cached.payload,
+							fromCache: true,
+							hash
+						};
+					}
+				}
+			} catch (err) {
+				console.warn("[ParsedTableCache] Lookup failed, falling back to parser:", err?.message || err);
+			}
+			const data = await parse();
+			if (!(typeof shouldCache === "function" ? !!shouldCache(data) : true)) ParsedTableCache.delete(tableId, sourceKey, charpage, namespace);
+			else if (hash && data !== null && data !== void 0) {
+				let dependencies = [];
+				if (typeof getDependencies === "function") try {
+					const resolvedDeps = await getDependencies();
+					if (Array.isArray(resolvedDeps)) dependencies = resolvedDeps;
+				} catch (_err) {
+					dependencies = [];
+				}
+				ParsedTableCache.set({
+					tableId,
+					sourceKey,
+					charpage,
+					hash,
+					payload: data,
+					parserVersion,
+					namespace,
+					dependencies
+				});
+			}
+			return {
+				data,
+				fromCache: false,
+				hash
+			};
+		}
+		/**
+		* Load raw bytes for a tracked Lua dependency path (VFS or remote URL).
+		*
+		* @param {string} depPath
+		* @returns {Promise<Uint8Array|null>}
+		*/
+		static async loadLuaDependencyBytes(depPath) {
+			if (!depPath) return null;
+			if (LuaModuleLoader.isRemoteUrl(depPath)) try {
+				return await LuaModuleLoader.loadCandidateData(depPath);
+			} catch (_err) {
+				return null;
+			}
+			return new Promise((resolve) => {
+				Client.loadFile(depPath, (file) => {
+					if (!file) {
+						resolve(null);
+						return;
+					}
+					const bytes = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+					resolve(bytes && bytes.byteLength > 0 ? bytes : null);
+				}, () => resolve(null));
+			});
+		}
+		/**
+		* Build a fingerprint of the active LuaModuleLoader search configuration.
+		*
+		* @returns {string}
+		*/
+		static getLuaSearchConfigFingerprint() {
+			const paths = LuaModuleLoader.getSearchPaths();
+			const remoteBase = Configs.get("luaRemoteBaseUrl", "") || "";
+			return `${paths.join(";")}|${remoteBase}`;
+		}
+		/**
+		* Convenience wrapper around `getOrParse` for Lua `.lub`/`.lua` table loaders.
+		* Automatically tracks resolved and missing Lua module/file lookups via `LuaModuleLoader`
+		* during `parse()`, and revalidates search configuration, candidate priority order,
+		* and winning-file hashes on subsequent cache lookups.
+		*
+		* @param {object} options
+		* @param {object} options.lua - Wasmoon Lua instance
+		* @param {string} options.tableId
+		* @param {string|string[]} options.sourceKey
+		* @param {ArrayBuffer|ArrayBufferView|Array<ArrayBuffer|ArrayBufferView>} options.buffers
+		* @param {string} [options.charpage='default']
+		* @param {number} [options.parserVersion=1]
+		* @param {string} [options.namespace]
+		* @param {function(): Promise<any>|any} options.parse
+		* @param {function(any): boolean} [options.shouldCache]
+		* @returns {Promise<{data: any, fromCache: boolean, hash: string|null}>}
+		*/
+		static async getOrParseLua({ lua, tableId, sourceKey, buffers, charpage = "default", parserVersion = 1, namespace = ParsedTableCache.getDefaultNamespace(), parse, shouldCache }) {
+			let trackedDependencies = [];
+			let hasUntrackedDeps = false;
+			return ParsedTableCache.getOrParse({
+				tableId,
+				sourceKey,
+				buffers,
+				charpage,
+				parserVersion,
+				namespace,
+				shouldCache: (data) => {
+					if (hasUntrackedDeps) return false;
+					return typeof shouldCache === "function" ? !!shouldCache(data) : true;
+				},
+				getDependencies: () => trackedDependencies,
+				validateDependencies: async (deps) => {
+					const currentSearchConfig = ParsedTableCache.getLuaSearchConfigFingerprint();
+					for (let i = 0; i < deps.length; ++i) {
+						const dep = deps[i];
+						if (!dep || !dep.target) return false;
+						if (dep.searchConfig !== void 0 && dep.searchConfig !== currentSearchConfig) return false;
+						const searchPathOverride = dep.searchPath ?? void 0;
+						const candidates = dep.kind === "file" ? LuaModuleLoader.resolveFileCandidates(dep.target, searchPathOverride) : LuaModuleLoader.resolveCandidates(dep.target, searchPathOverride);
+						let currentWinner = null;
+						let currentBytes = null;
+						for (let c = 0; c < candidates.length; ++c) {
+							const bytes = await ParsedTableCache.loadLuaDependencyBytes(candidates[c]);
+							if (bytes) {
+								currentWinner = candidates[c];
+								currentBytes = bytes;
+								break;
+							}
+						}
+						if (currentWinner !== dep.resolvedPath) return false;
+						if (currentWinner !== null) {
+							if (!dep.hash || !currentBytes) return false;
+							if (await ParsedTableCache.computeBytesHash(currentBytes) !== dep.hash) return false;
+						}
+					}
+					return true;
+				},
+				parse: () => runSerializedForLuaVm(lua, async () => {
+					const searchConfig = ParsedTableCache.getLuaSearchConfigFingerprint();
+					hasUntrackedDeps = false;
+					LuaModuleLoader.startDependencyTracking(lua);
+					try {
+						return await parse();
+					} finally {
+						const { lookups, untracked } = LuaModuleLoader.stopDependencyTracking(lua);
+						hasUntrackedDeps = untracked;
+						if (!untracked && lookups.length > 0) {
+							const recorded = [];
+							for (let i = 0; i < lookups.length; ++i) {
+								const dep = lookups[i];
+								const depHash = dep.resolvedPath && dep.bytes ? await ParsedTableCache.computeBytesHash(dep.bytes) : null;
+								recorded.push({
+									kind: dep.kind || "module",
+									target: dep.target,
+									searchPath: dep.searchPath ?? null,
+									resolvedPath: dep.resolvedPath || null,
+									hash: depHash,
+									searchConfig
+								});
+							}
+							trackedDependencies = recorded;
+						} else trackedDependencies = [];
+					}
+				})
+			});
+		}
+		/**
+		* Wait for all in-flight background writes to complete (useful for tests/diagnostics).
+		*
+		* @returns {Promise<void>}
+		*/
+		static async flush() {
+			if (_pendingWrites.size === 0) return;
+			await Promise.allSettled(Array.from(_pendingWrites.values(), (entry) => entry.promise));
+		}
+		/**
+		* Delete a single cached parsed table entry.
+		*
+		* @param {string} tableId
+		* @param {string|string[]} sourceKey
+		* @param {string} [charpage='default']
+		* @param {string} [namespace]
+		* @returns {Promise<boolean>}
+		*/
+		static async delete(tableId, sourceKey, charpage = "default", namespace = ParsedTableCache.getDefaultNamespace()) {
+			const db = await ResourceCache.open();
+			if (!db) return false;
+			const storeName = ResourceCache.parsedTablesStoreName;
+			if (!db.objectStoreNames.contains(storeName)) return false;
+			const key = ParsedTableCache.makeKey(tableId, namespace, sourceKey, charpage);
+			try {
+				const tx = db.transaction(storeName, "readwrite");
+				tx.objectStore(storeName).delete(key);
+				await awaitTransaction(tx);
+				return true;
+			} catch (err) {
+				console.warn("[ParsedTableCache] Delete failed for", tableId, err?.message || err);
+				return false;
+			}
+		}
+		/**
+		* Clear cached parsed tables for a specific tableId, or all parsed tables if omitted.
+		* Never touches the raw `resources` store.
+		*
+		* @param {string|null} [tableId=null]
+		* @returns {Promise<boolean>}
+		*/
+		static async clear(tableId = null) {
+			const db = await ResourceCache.open();
+			if (!db) return false;
+			const storeName = ResourceCache.parsedTablesStoreName;
+			if (!db.objectStoreNames.contains(storeName)) return false;
+			try {
+				const tx = db.transaction(storeName, "readwrite");
+				const store = tx.objectStore(storeName);
+				if (!tableId) {
+					store.clear();
+					await awaitTransaction(tx);
+					return true;
+				}
+				const index = store.index("byTableId");
+				const range = typeof IDBKeyRange !== "undefined" && IDBKeyRange.only ? IDBKeyRange.only(tableId) : tableId;
+				await new Promise((resolve, reject) => {
+					const cursorReq = index.openCursor(range);
+					cursorReq.onsuccess = (event) => {
+						const cursor = event.target.result;
+						if (cursor) {
+							cursor.delete();
+							cursor.continue();
+						} else resolve();
+					};
+					cursorReq.onerror = () => reject(cursorReq.error || /* @__PURE__ */ new Error("Cursor failed"));
+				});
+				await awaitTransaction(tx);
+				return true;
+			} catch (err) {
+				console.warn("[ParsedTableCache] Clear failed:", err?.message || err);
+				return false;
+			}
+		}
+		/**
+		* Retrieve parsed table cache statistics.
+		*
+		* @param {string|null} [tableId=null]
+		* @returns {Promise<{available: boolean, count: number, tableId: string|null}>}
+		*/
+		static async getStats(tableId = null) {
+			const db = await ResourceCache.open();
+			if (!db) return {
+				available: false,
+				count: 0,
+				tableId
+			};
+			const storeName = ResourceCache.parsedTablesStoreName;
+			if (!db.objectStoreNames.contains(storeName)) return {
+				available: false,
+				count: 0,
+				tableId
+			};
+			try {
+				const store = db.transaction(storeName, "readonly").objectStore(storeName);
+				const source = tableId ? store.index("byTableId") : store;
+				const range = tableId && typeof IDBKeyRange !== "undefined" && IDBKeyRange.only ? IDBKeyRange.only(tableId) : tableId || void 0;
+				let count = 0;
+				await new Promise((resolve, reject) => {
+					const cursorReq = range !== void 0 ? source.openCursor(range) : source.openCursor();
+					cursorReq.onsuccess = (event) => {
+						const cursor = event.target.result;
+						if (cursor) {
+							count++;
+							cursor.continue();
+						} else resolve();
+					};
+					cursorReq.onerror = () => reject(cursorReq.error || /* @__PURE__ */ new Error("Cursor failed"));
+				});
+				return {
+					available: true,
+					count,
+					tableId
+				};
+			} catch (err) {
+				console.warn("[ParsedTableCache] getStats failed:", err?.message || err);
+				return {
+					available: false,
+					count: 0,
+					tableId
+				};
+			}
+		}
+		/**
+		* Lazily update lastAccessed timestamp for LRU eviction.
+		*
+		* @param {object} entry
+		* @param {number} [now=Date.now()]
+		* @returns {Promise<void>}
+		*/
+		static async _touch(entry, now = Date.now()) {
+			if (!entry || !entry.key) return;
+			if (typeof entry.lastAccessed === "number" && now - entry.lastAccessed < TOUCH_THROTTLE_MS) return;
+			if (_pendingWrites.has(entry.key)) return;
+			const db = await ResourceCache.open();
+			if (!db) return;
+			const storeName = ResourceCache.parsedTablesStoreName;
+			if (!db.objectStoreNames.contains(storeName)) return;
+			try {
+				const tx = db.transaction(storeName, "readwrite");
+				const store = tx.objectStore(storeName);
+				const current = await promisifyRequest(store.get(entry.key));
+				if (current && current.hash === entry.hash) store.put({
+					...current,
+					lastAccessed: now
+				});
+				await awaitTransaction(tx);
+			} catch (_err) {}
+		}
+		static async _putRecord(db, storeName, record) {
+			const tx = db.transaction(storeName, "readwrite");
+			tx.objectStore(storeName).put(record);
+			await awaitTransaction(tx);
+		}
+		static async _evictOldest(db, storeName, maxEntries) {
+			let evicted = 0;
+			try {
+				const tx = db.transaction(storeName, "readwrite");
+				const index = tx.objectStore(storeName).index("byLastAccessed");
+				await new Promise((resolve, reject) => {
+					const cursorReq = index.openCursor();
+					cursorReq.onsuccess = (event) => {
+						const cursor = event.target.result;
+						if (cursor && evicted < maxEntries) {
+							cursor.delete();
+							evicted++;
+							cursor.continue();
+						} else resolve();
+					};
+					cursorReq.onerror = () => reject(cursorReq.error || /* @__PURE__ */ new Error("Eviction cursor failed"));
+				});
+				await awaitTransaction(tx);
+			} catch (_err) {}
+			return evicted;
+		}
+	};
+}));
+// src/DB/Skills/SkillTreeView.js
+function duplicateEntry$6(origin) {
+	const value = SkillTreeView[origin];
+	for (let i = 1, count = arguments.length; i < count; ++i) SkillTreeView[arguments[i]] = value;
+}
+var SkillTreeView;
+var init_SkillTreeView = __esmMin((() => {
+	init_SkillConst();
+	init_JobConst();
+	SkillTreeView = {};
+	SkillTreeView[JobConst_default.NOVICE] = {
+		list: 1,
+		beforeJob: null,
+		[SkillConst_default.NV_BASIC]: 0,
+		[SkillConst_default.NV_FIRSTAID]: 7,
+		[SkillConst_default.NV_TRICKDEAD]: 14
+	};
+	SkillTreeView[JobConst_default.SWORDMAN] = {
+		list: 1,
+		beforeJob: JobConst_default.NOVICE,
+		[SkillConst_default.SM_SWORD]: 1,
+		[SkillConst_default.SM_RECOVERY]: 2,
+		[SkillConst_default.SM_BASH]: 3,
+		[SkillConst_default.SM_PROVOKE]: 4,
+		[SkillConst_default.SM_AUTOBERSERK]: 5,
+		[SkillConst_default.SM_MOVINGRECOVERY]: 6,
+		[SkillConst_default.SM_TWOHAND]: 8,
+		[SkillConst_default.SM_MAGNUM]: 10,
+		[SkillConst_default.SM_ENDURE]: 11,
+		[SkillConst_default.SM_FATALBLOW]: 12
+	};
+	SkillTreeView[JobConst_default.MAGICIAN] = {
+		list: 1,
+		beforeJob: JobConst_default.NOVICE,
+		[SkillConst_default.MG_STONECURSE]: 1,
+		[SkillConst_default.MG_COLDBOLT]: 2,
+		[SkillConst_default.MG_LIGHTNINGBOLT]: 3,
+		[SkillConst_default.MG_NAPALMBEAT]: 4,
+		[SkillConst_default.MG_FIREBOLT]: 5,
+		[SkillConst_default.MG_SIGHT]: 6,
+		[SkillConst_default.MG_SRECOVERY]: 8,
+		[SkillConst_default.MG_FROSTDIVER]: 9,
+		[SkillConst_default.MG_THUNDERSTORM]: 10,
+		[SkillConst_default.MG_SOULSTRIKE]: 11,
+		[SkillConst_default.MG_FIREBALL]: 12,
+		[SkillConst_default.MG_ENERGYCOAT]: 13,
+		[SkillConst_default.MG_SAFETYWALL]: 18,
+		[SkillConst_default.MG_FIREWALL]: 19
+	};
+	SkillTreeView[JobConst_default.ARCHER] = {
+		list: 1,
+		beforeJob: JobConst_default.NOVICE,
+		[SkillConst_default.AC_DOUBLE]: 2,
+		[SkillConst_default.AC_OWL]: 3,
+		[SkillConst_default.AC_CHARGEARROW]: 5,
+		[SkillConst_default.AC_SHOWER]: 9,
+		[SkillConst_default.AC_VULTURE]: 10,
+		[SkillConst_default.AC_MAKINGARROW]: 12,
+		[SkillConst_default.AC_CONCENTRATION]: 17
+	};
+	SkillTreeView[JobConst_default.ACOLYTE] = {
+		list: 1,
+		beforeJob: JobConst_default.NOVICE,
+		[SkillConst_default.AL_RUWACH]: 1,
+		[SkillConst_default.AL_HEAL]: 2,
+		[SkillConst_default.AL_HOLYWATER]: 3,
+		[SkillConst_default.AL_DP]: 5,
+		[SkillConst_default.AL_HOLYLIGHT]: 6,
+		[SkillConst_default.AL_TELEPORT]: 8,
+		[SkillConst_default.AL_CURE]: 9,
+		[SkillConst_default.AL_INCAGI]: 10,
+		[SkillConst_default.AL_BLESSING]: 11,
+		[SkillConst_default.AL_DEMONBANE]: 12,
+		[SkillConst_default.AL_ANGELUS]: 13,
+		[SkillConst_default.AL_WARP]: 15,
+		[SkillConst_default.AL_DECAGI]: 17,
+		[SkillConst_default.AL_CRUCIS]: 19,
+		[SkillConst_default.AL_PNEUMA]: 22
+	};
+	SkillTreeView[JobConst_default.MERCHANT] = {
+		list: 1,
+		beforeJob: JobConst_default.NOVICE,
+		[SkillConst_default.MC_INCCARRY]: 1,
+		[SkillConst_default.MC_MAMMONITE]: 3,
+		[SkillConst_default.MC_IDENTIFY]: 4,
+		[SkillConst_default.MC_LOUD]: 5,
+		[SkillConst_default.MC_DISCOUNT]: 8,
+		[SkillConst_default.MC_PUSHCART]: 9,
+		[SkillConst_default.MC_CHANGECART]: 12,
+		[SkillConst_default.MC_CARTDECORATE]: 13,
+		[SkillConst_default.MC_OVERCHARGE]: 15,
+		[SkillConst_default.MC_VENDING]: 16,
+		[SkillConst_default.MC_CARTREVOLUTION]: 19
+	};
+	SkillTreeView[JobConst_default.THIEF] = {
+		list: 1,
+		beforeJob: JobConst_default.NOVICE,
+		[SkillConst_default.TF_DOUBLE]: 1,
+		[SkillConst_default.TF_STEAL]: 2,
+		[SkillConst_default.TF_POISON]: 3,
+		[SkillConst_default.TF_SPRINKLESAND]: 4,
+		[SkillConst_default.TF_THROWSTONE]: 5,
+		[SkillConst_default.TF_MISS]: 8,
+		[SkillConst_default.TF_HIDING]: 9,
+		[SkillConst_default.TF_DETOXIFY]: 10,
+		[SkillConst_default.TF_BACKSLIDING]: 11,
+		[SkillConst_default.TF_PICKSTONE]: 12
+	};
+	SkillTreeView[JobConst_default.KNIGHT] = {
+		list: 2,
+		beforeJob: JobConst_default.SWORDMAN,
+		[SkillConst_default.KN_TWOHANDQUICKEN]: 0,
+		[SkillConst_default.KN_AUTOCOUNTER]: 1,
+		[SkillConst_default.KN_RIDING]: 2,
+		[SkillConst_default.KN_SPEARMASTERY]: 3,
+		[SkillConst_default.KN_CHARGEATK]: 6,
+		[SkillConst_default.KN_BOWLINGBASH]: 8,
+		[SkillConst_default.KN_CAVALIERMASTERY]: 9,
+		[SkillConst_default.KN_PIERCE]: 10,
+		[SkillConst_default.KN_ONEHAND]: 13,
+		[SkillConst_default.KN_SPEARBOOMERANG]: 16,
+		[SkillConst_default.KN_SPEARSTAB]: 17,
+		[SkillConst_default.KN_BRANDISHSPEAR]: 24
+	};
+	SkillTreeView[JobConst_default.PRIEST] = {
+		list: 2,
+		beforeJob: JobConst_default.ACOLYTE,
+		[SkillConst_default.PR_KYRIE]: 0,
+		[SkillConst_default.PR_MAGNIFICAT]: 1,
+		[SkillConst_default.PR_STRECOVERY]: 2,
+		[SkillConst_default.MG_SRECOVERY]: 3,
+		[SkillConst_default.PR_LEXDIVINA]: 4,
+		[SkillConst_default.PR_IMPOSITIO]: 5,
+		[SkillConst_default.PR_SANCTUARY]: 6,
+		[SkillConst_default.PR_GLORIA]: 7,
+		[SkillConst_default.PR_SLOWPOISON]: 8,
+		[SkillConst_default.ALL_RESURRECTION]: 9,
+		[SkillConst_default.PR_LEXAETERNA]: 11,
+		[SkillConst_default.PR_SUFFRAGIUM]: 12,
+		[SkillConst_default.PR_ASPERSIO]: 13,
+		[SkillConst_default.PR_BENEDICTIO]: 14,
+		[SkillConst_default.PR_MACEMASTERY]: 15,
+		[SkillConst_default.PR_TURNUNDEAD]: 16,
+		[SkillConst_default.MG_SAFETYWALL]: 20,
+		[SkillConst_default.PR_MAGNUS]: 25,
+		[SkillConst_default.PR_REDEMPTIO]: 27
+	};
+	SkillTreeView[JobConst_default.WIZARD] = {
+		list: 2,
+		beforeJob: JobConst_default.MAGICIAN,
+		[SkillConst_default.WZ_ESTIMATION]: 0,
+		[SkillConst_default.WZ_ICEWALL]: 1,
+		[SkillConst_default.WZ_JUPITEL]: 2,
+		[SkillConst_default.WZ_EARTHSPIKE]: 3,
+		[SkillConst_default.WZ_SIGHTRASHER]: 4,
+		[SkillConst_default.WZ_FIREPILLAR]: 5,
+		[SkillConst_default.WZ_SIGHTBLASTER]: 6,
+		[SkillConst_default.WZ_FROSTNOVA]: 8,
+		[SkillConst_default.WZ_VERMILION]: 9,
+		[SkillConst_default.WZ_HEAVENDRIVE]: 10,
+		[SkillConst_default.WZ_METEOR]: 11,
+		[SkillConst_default.WZ_WATERBALL]: 15,
+		[SkillConst_default.WZ_QUAGMIRE]: 17,
+		[SkillConst_default.WZ_STORMGUST]: 22
+	};
+	SkillTreeView[JobConst_default.BLACKSMITH] = {
+		list: 2,
+		beforeJob: JobConst_default.MERCHANT,
+		[SkillConst_default.BS_IRON]: 0,
+		[SkillConst_default.BS_HILTBINDING]: 1,
+		[SkillConst_default.BS_SKINTEMPER]: 2,
+		[SkillConst_default.BS_HAMMERFALL]: 3,
+		[SkillConst_default.BS_DAGGER]: 5,
+		[SkillConst_default.BS_STEEL]: 7,
+		[SkillConst_default.BS_ENCHANTEDSTONE]: 8,
+		[SkillConst_default.BS_WEAPONRESEARCH]: 9,
+		[SkillConst_default.BS_ADRENALINE]: 10,
+		[SkillConst_default.BS_SPEAR]: 11,
+		[SkillConst_default.BS_SWORD]: 12,
+		[SkillConst_default.BS_KNUCKLE]: 13,
+		[SkillConst_default.BS_FINDINGORE]: 14,
+		[SkillConst_default.BS_ORIDEOCON]: 15,
+		[SkillConst_default.BS_REPAIRWEAPON]: 16,
+		[SkillConst_default.BS_WEAPONPERFECT]: 17,
+		[SkillConst_default.BS_OVERTHRUST]: 18,
+		[SkillConst_default.BS_TWOHANDSWORD]: 19,
+		[SkillConst_default.BS_MACE]: 20,
+		[SkillConst_default.BS_MAXIMIZE]: 24,
+		[SkillConst_default.BS_AXE]: 26,
+		[SkillConst_default.BS_ADRENALINE2]: 31,
+		[SkillConst_default.BS_GREED]: 33,
+		[SkillConst_default.BS_UNFAIRLYTRICK]: 34
+	};
+	SkillTreeView[JobConst_default.HUNTER] = {
+		list: 2,
+		beforeJob: JobConst_default.ARCHER,
+		[SkillConst_default.HT_BEASTBANE]: 0,
+		[SkillConst_default.HT_SKIDTRAP]: 2,
+		[SkillConst_default.HT_LANDMINE]: 4,
+		[SkillConst_default.HT_POWER]: 6,
+		[SkillConst_default.HT_FALCON]: 7,
+		[SkillConst_default.HT_FLASHER]: 9,
+		[SkillConst_default.HT_ANKLESNARE]: 10,
+		[SkillConst_default.HT_REMOVETRAP]: 11,
+		[SkillConst_default.HT_PHANTASMIC]: 13,
+		[SkillConst_default.HT_BLITZBEAT]: 14,
+		[SkillConst_default.HT_SANDMAN]: 15,
+		[SkillConst_default.HT_FREEZINGTRAP]: 16,
+		[SkillConst_default.HT_SHOCKWAVE]: 17,
+		[SkillConst_default.HT_SPRINGTRAP]: 18,
+		[SkillConst_default.HT_DETECTING]: 19,
+		[SkillConst_default.HT_STEELCROW]: 21,
+		[SkillConst_default.HT_BLASTMINE]: 22,
+		[SkillConst_default.HT_TALKIEBOX]: 24,
+		[SkillConst_default.HT_CLAYMORETRAP]: 29
+	};
+	SkillTreeView[JobConst_default.ASSASSIN] = {
+		list: 2,
+		beforeJob: JobConst_default.THIEF,
+		[SkillConst_default.AS_RIGHT]: 0,
+		[SkillConst_default.AS_KATAR]: 1,
+		[SkillConst_default.AS_CLOAKING]: 2,
+		[SkillConst_default.AS_ENCHANTPOISON]: 3,
+		[SkillConst_default.AS_VENOMKNIFE]: 6,
+		[SkillConst_default.AS_LEFT]: 7,
+		[SkillConst_default.AS_SONICBLOW]: 8,
+		[SkillConst_default.AS_VENOMDUST]: 10,
+		[SkillConst_default.AS_POISONREACT]: 11,
+		[SkillConst_default.AS_SONICACCEL]: 13,
+		[SkillConst_default.AS_GRIMTOOTH]: 15,
+		[SkillConst_default.AS_SPLASHER]: 17
+	};
+	SkillTreeView[JobConst_default.CRUSADER] = {
+		list: 2,
+		beforeJob: JobConst_default.SWORDMAN,
+		[SkillConst_default.CR_TRUST]: 0,
+		[SkillConst_default.CR_AUTOGUARD]: 2,
+		[SkillConst_default.KN_SPEARMASTERY]: 4,
+		[SkillConst_default.KN_RIDING]: 5,
+		[SkillConst_default.CR_SHRINK]: 6,
+		[SkillConst_default.AL_CURE]: 7,
+		[SkillConst_default.CR_HOLYCROSS]: 8,
+		[SkillConst_default.CR_SHIELDCHARGE]: 9,
+		[SkillConst_default.CR_SPEARQUICKEN]: 11,
+		[SkillConst_default.KN_CAVALIERMASTERY]: 12,
+		[SkillConst_default.AL_DP]: 14,
+		[SkillConst_default.CR_GRANDCROSS]: 15,
+		[SkillConst_default.CR_SHIELDBOOMERANG]: 16,
+		[SkillConst_default.AL_DEMONBANE]: 21,
+		[SkillConst_default.CR_REFLECTSHIELD]: 23,
+		[SkillConst_default.CR_DEFENDER]: 24,
+		[SkillConst_default.AL_HEAL]: 28,
+		[SkillConst_default.CR_DEVOTION]: 29,
+		[SkillConst_default.CR_PROVIDENCE]: 35
+	};
+	SkillTreeView[JobConst_default.MONK] = {
+		list: 2,
+		beforeJob: JobConst_default.ACOLYTE,
+		[SkillConst_default.MO_IRONHAND]: 0,
+		[SkillConst_default.MO_CALLSPIRITS]: 1,
+		[SkillConst_default.MO_DODGE]: 2,
+		[SkillConst_default.MO_TRIPLEATTACK]: 3,
+		[SkillConst_default.MO_KITRANSLATION]: 5,
+		[SkillConst_default.MO_ABSORBSPIRITS]: 7,
+		[SkillConst_default.MO_INVESTIGATE]: 8,
+		[SkillConst_default.MO_BLADESTOP]: 9,
+		[SkillConst_default.MO_CHAINCOMBO]: 10,
+		[SkillConst_default.MO_BALKYOUNG]: 12,
+		[SkillConst_default.MO_EXPLOSIONSPIRITS]: 14,
+		[SkillConst_default.MO_FINGEROFFENSIVE]: 15,
+		[SkillConst_default.MO_SPIRITSRECOVERY]: 16,
+		[SkillConst_default.MO_COMBOFINISH]: 17,
+		[SkillConst_default.MO_EXTREMITYFIST]: 22,
+		[SkillConst_default.MO_STEELBODY]: 24,
+		[SkillConst_default.MO_BODYRELOCATION]: 30
+	};
+	SkillTreeView[JobConst_default.SAGE] = {
+		list: 2,
+		beforeJob: JobConst_default.MAGICIAN,
+		[SkillConst_default.SA_ADVANCEDBOOK]: 0,
+		[SkillConst_default.WZ_ESTIMATION]: 1,
+		[SkillConst_default.SA_ELEMENTWATER]: 2,
+		[SkillConst_default.SA_ELEMENTWIND]: 3,
+		[SkillConst_default.SA_ELEMENTGROUND]: 4,
+		[SkillConst_default.SA_ELEMENTFIRE]: 5,
+		[SkillConst_default.SA_CREATECON]: 6,
+		[SkillConst_default.SA_DRAGONOLOGY]: 7,
+		[SkillConst_default.SA_SEISMICWEAPON]: 8,
+		[SkillConst_default.SA_CASTCANCEL]: 9,
+		[SkillConst_default.SA_MAGICROD]: 10,
+		[SkillConst_default.SA_FROSTWEAPON]: 11,
+		[SkillConst_default.SA_LIGHTNINGLOADER]: 12,
+		[SkillConst_default.SA_FLAMELAUNCHER]: 13,
+		[SkillConst_default.WZ_EARTHSPIKE]: 15,
+		[SkillConst_default.SA_FREECAST]: 16,
+		[SkillConst_default.SA_SPELLBREAKER]: 17,
+		[SkillConst_default.SA_DELUGE]: 18,
+		[SkillConst_default.SA_VIOLENTGALE]: 19,
+		[SkillConst_default.SA_VOLCANO]: 20,
+		[SkillConst_default.WZ_HEAVENDRIVE]: 22,
+		[SkillConst_default.SA_AUTOSPELL]: 23,
+		[SkillConst_default.SA_DISPELL]: 24,
+		[SkillConst_default.SA_LANDPROTECTOR]: 26,
+		[SkillConst_default.SA_ABRACADABRA]: 33
+	};
+	SkillTreeView[JobConst_default.ROGUE] = {
+		list: 2,
+		beforeJob: JobConst_default.THIEF,
+		[SkillConst_default.AC_VULTURE]: 0,
+		[SkillConst_default.RG_TUNNELDRIVE]: 1,
+		[SkillConst_default.RG_SNATCHER]: 2,
+		[SkillConst_default.RG_STRIPHELM]: 3,
+		[SkillConst_default.SM_SWORD]: 4,
+		[SkillConst_default.RG_CLOSECONFINE]: 5,
+		[SkillConst_default.AC_DOUBLE]: 7,
+		[SkillConst_default.RG_STEALCOIN]: 9,
+		[SkillConst_default.RG_STRIPSHIELD]: 10,
+		[SkillConst_default.RG_GANGSTER]: 11,
+		[SkillConst_default.HT_REMOVETRAP]: 14,
+		[SkillConst_default.RG_BACKSTAP]: 16,
+		[SkillConst_default.RG_STRIPARMOR]: 17,
+		[SkillConst_default.RG_CLEANER]: 18,
+		[SkillConst_default.RG_COMPULSION]: 19,
+		[SkillConst_default.RG_RAID]: 22,
+		[SkillConst_default.RG_STRIPWEAPON]: 24,
+		[SkillConst_default.RG_FLAGGRAFFITI]: 25,
+		[SkillConst_default.RG_INTIMIDATE]: 29,
+		[SkillConst_default.RG_GRAFFITI]: 32,
+		[SkillConst_default.RG_PLAGIARISM]: 36
+	};
+	SkillTreeView[JobConst_default.ALCHEMIST] = {
+		list: 2,
+		beforeJob: JobConst_default.MERCHANT,
+		[SkillConst_default.AM_LEARNINGPOTION]: 0,
+		[SkillConst_default.AM_SPHEREMINE]: 1,
+		[SkillConst_default.AM_AXEMASTERY]: 2,
+		[SkillConst_default.AM_CP_HELM]: 3,
+		[SkillConst_default.AM_BIOETHICS]: 4,
+		[SkillConst_default.AM_TWILIGHT1]: 6,
+		[SkillConst_default.AM_PHARMACY]: 7,
+		[SkillConst_default.AM_POTIONPITCHER]: 8,
+		[SkillConst_default.AM_CP_SHIELD]: 10,
+		[SkillConst_default.AM_REST]: 11,
+		[SkillConst_default.AM_BERSERKPITCHER]: 12,
+		[SkillConst_default.AM_TWILIGHT2]: 13,
+		[SkillConst_default.AM_DEMONSTRATION]: 15,
+		[SkillConst_default.AM_CP_ARMOR]: 17,
+		[SkillConst_default.AM_CALLHOMUN]: 18,
+		[SkillConst_default.AM_TWILIGHT3]: 20,
+		[SkillConst_default.AM_ACIDTERROR]: 22,
+		[SkillConst_default.AM_CP_WEAPON]: 24,
+		[SkillConst_default.AM_RESURRECTHOMUN]: 25,
+		[SkillConst_default.AM_CANNIBALIZE]: 29
+	};
+	SkillTreeView[JobConst_default.BARD] = {
+		list: 2,
+		beforeJob: JobConst_default.ARCHER,
+		[SkillConst_default.BD_ADAPTATION]: 0,
+		[SkillConst_default.BA_MUSICALLESSON]: 1,
+		[SkillConst_default.BA_DISSONANCE]: 3,
+		[SkillConst_default.BA_PANGVOICE]: 5,
+		[SkillConst_default.BD_ENCORE]: 7,
+		[SkillConst_default.BA_MUSICALSTRIKE]: 8,
+		[SkillConst_default.BA_WHISTLE]: 9,
+		[SkillConst_default.BA_ASSASSINCROSS]: 10,
+		[SkillConst_default.BA_POEMBRAGI]: 11,
+		[SkillConst_default.BA_APPLEIDUN]: 12,
+		[SkillConst_default.BA_FROSTJOKE]: 14,
+		[SkillConst_default.BD_LULLABY]: 16,
+		[SkillConst_default.BD_ROKISWEIL]: 17,
+		[SkillConst_default.BD_SIEGFRIED]: 18,
+		[SkillConst_default.BD_DRUMBATTLEFIELD]: 19,
+		[SkillConst_default.BD_INTOABYSS]: 23,
+		[SkillConst_default.BD_ETERNALCHAOS]: 24,
+		[SkillConst_default.BD_RICHMANKIM]: 25,
+		[SkillConst_default.BD_RINGNIBELUNGEN]: 26
+	};
+	SkillTreeView[JobConst_default.DANCER] = {
+		list: 2,
+		beforeJob: JobConst_default.ARCHER,
+		[SkillConst_default.BD_ADAPTATION]: 0,
+		[SkillConst_default.DC_DANCINGLESSON]: 1,
+		[SkillConst_default.DC_UGLYDANCE]: 3,
+		[SkillConst_default.DC_WINKCHARM]: 5,
+		[SkillConst_default.BD_ENCORE]: 7,
+		[SkillConst_default.DC_THROWARROW]: 8,
+		[SkillConst_default.DC_HUMMING]: 9,
+		[SkillConst_default.DC_DONTFORGETME]: 10,
+		[SkillConst_default.DC_FORTUNEKISS]: 11,
+		[SkillConst_default.DC_SERVICEFORYOU]: 12,
+		[SkillConst_default.DC_SCREAM]: 14,
+		[SkillConst_default.BD_LULLABY]: 16,
+		[SkillConst_default.BD_ROKISWEIL]: 17,
+		[SkillConst_default.BD_SIEGFRIED]: 18,
+		[SkillConst_default.BD_DRUMBATTLEFIELD]: 19,
+		[SkillConst_default.BD_INTOABYSS]: 23,
+		[SkillConst_default.BD_ETERNALCHAOS]: 24,
+		[SkillConst_default.BD_RICHMANKIM]: 25,
+		[SkillConst_default.BD_RINGNIBELUNGEN]: 26
+	};
+	SkillTreeView[JobConst_default.SUPERNOVICE] = {
+		list: 1,
+		beforeJob: JobConst_default.NOVICE,
+		[SkillConst_default.SM_SWORD]: 1,
+		[SkillConst_default.SM_BASH]: 2,
+		[SkillConst_default.SM_PROVOKE]: 3,
+		[SkillConst_default.TF_DOUBLE]: 4,
+		[SkillConst_default.TF_STEAL]: 5,
+		[SkillConst_default.TF_POISON]: 6,
+		[SkillConst_default.SM_RECOVERY]: 8,
+		[SkillConst_default.SM_MAGNUM]: 9,
+		[SkillConst_default.SM_ENDURE]: 10,
+		[SkillConst_default.TF_MISS]: 11,
+		[SkillConst_default.TF_HIDING]: 12,
+		[SkillConst_default.TF_DETOXIFY]: 13,
+		[SkillConst_default.MG_STONECURSE]: 15,
+		[SkillConst_default.MG_COLDBOLT]: 16,
+		[SkillConst_default.MG_LIGHTNINGBOLT]: 17,
+		[SkillConst_default.MG_NAPALMBEAT]: 18,
+		[SkillConst_default.MG_FIREBOLT]: 19,
+		[SkillConst_default.MG_SIGHT]: 20,
+		[SkillConst_default.MG_SRECOVERY]: 22,
+		[SkillConst_default.MG_FROSTDIVER]: 23,
+		[SkillConst_default.MG_THUNDERSTORM]: 24,
+		[SkillConst_default.MG_SOULSTRIKE]: 25,
+		[SkillConst_default.MG_FIREBALL]: 26,
+		[SkillConst_default.AL_RUWACH]: 28,
+		[SkillConst_default.AL_HEAL]: 29,
+		[SkillConst_default.AL_HOLYWATER]: 30,
+		[SkillConst_default.AL_DP]: 31,
+		[SkillConst_default.MG_SAFETYWALL]: 32,
+		[SkillConst_default.MG_FIREWALL]: 33,
+		[SkillConst_default.AC_OWL]: 34,
+		[SkillConst_default.AL_TELEPORT]: 35,
+		[SkillConst_default.AL_CURE]: 36,
+		[SkillConst_default.AL_INCAGI]: 37,
+		[SkillConst_default.AL_BLESSING]: 38,
+		[SkillConst_default.AL_DEMONBANE]: 39,
+		[SkillConst_default.AL_ANGELUS]: 40,
+		[SkillConst_default.AC_VULTURE]: 41,
+		[SkillConst_default.AL_WARP]: 42,
+		[SkillConst_default.MC_INCCARRY]: 43,
+		[SkillConst_default.AL_DECAGI]: 44,
+		[SkillConst_default.MC_IDENTIFY]: 45,
+		[SkillConst_default.AL_CRUCIS]: 46,
+		[SkillConst_default.MC_MAMMONITE]: 47,
+		[SkillConst_default.AC_CONCENTRATION]: 48,
+		[SkillConst_default.AL_PNEUMA]: 49,
+		[SkillConst_default.MC_DISCOUNT]: 50,
+		[SkillConst_default.MC_OVERCHARGE]: 51,
+		[SkillConst_default.MC_PUSHCART]: 52,
+		[SkillConst_default.MC_VENDING]: 53
+	};
+	SkillTreeView[JobConst_default.GUNSLINGER] = {
+		list: 1,
+		beforeJob: JobConst_default.NOVICE,
+		[SkillConst_default.GS_GLITTERING]: 1,
+		[SkillConst_default.GS_SINGLEACTION]: 3,
+		[SkillConst_default.GS_CRACKER]: 8,
+		[SkillConst_default.GS_MAGICALBULLET]: 9,
+		[SkillConst_default.GS_CHAINACTION]: 10,
+		[SkillConst_default.GS_TRACKING]: 11,
+		[SkillConst_default.GS_DUST]: 12,
+		[SkillConst_default.GS_SPREADATTACK]: 13,
+		[SkillConst_default.GS_INCREASING]: 15,
+		[SkillConst_default.GS_FLING]: 16,
+		[SkillConst_default.GS_RAPIDSHOWER]: 17,
+		[SkillConst_default.GS_PIERCINGSHOT]: 18,
+		[SkillConst_default.GS_FULLBUSTER]: 19,
+		[SkillConst_default.GS_GROUNDDRIFT]: 20,
+		[SkillConst_default.GS_MADNESSCANCEL]: 22,
+		[SkillConst_default.GS_TRIPLEACTION]: 23,
+		[SkillConst_default.GS_DESPERADO]: 24,
+		[SkillConst_default.GS_DISARM]: 25,
+		[SkillConst_default.GS_ADJUSTMENT]: 29,
+		[SkillConst_default.GS_GATLINGFEVER]: 31,
+		[SkillConst_default.GS_SNAKEEYE]: 34,
+		[SkillConst_default.GS_BULLSEYE]: 36
+	};
+	SkillTreeView[JobConst_default.NINJA] = {
+		list: 1,
+		beforeJob: JobConst_default.NOVICE,
+		[SkillConst_default.NJ_TOBIDOUGU]: 1,
+		[SkillConst_default.NJ_TATAMIGAESHI]: 2,
+		[SkillConst_default.NJ_NINPOU]: 5,
+		[SkillConst_default.NJ_SYURIKEN]: 8,
+		[SkillConst_default.NJ_SHADOWJUMP]: 9,
+		[SkillConst_default.NJ_NEN]: 10,
+		[SkillConst_default.NJ_KOUENKA]: 11,
+		[SkillConst_default.NJ_HYOUSENSOU]: 12,
+		[SkillConst_default.NJ_HUUJIN]: 13,
+		[SkillConst_default.NJ_KUNAI]: 15,
+		[SkillConst_default.NJ_KASUMIKIRI]: 16,
+		[SkillConst_default.NJ_UTSUSEMI]: 17,
+		[SkillConst_default.NJ_KAENSIN]: 18,
+		[SkillConst_default.NJ_SUITON]: 19,
+		[SkillConst_default.NJ_RAIGEKISAI]: 20,
+		[SkillConst_default.NJ_HUUMA]: 22,
+		[SkillConst_default.NJ_KIRIKAGE]: 23,
+		[SkillConst_default.NJ_BAKUENRYU]: 25,
+		[SkillConst_default.NJ_HYOUSYOURAKU]: 26,
+		[SkillConst_default.NJ_KAMAITACHI]: 27,
+		[SkillConst_default.NJ_ZENYNAGE]: 29,
+		[SkillConst_default.NJ_BUNSINJYUTSU]: 30,
+		[SkillConst_default.NJ_ISSEN]: 31
+	};
+	SkillTreeView[JobConst_default.PRIEST_H] = {
+		list: 2,
+		beforeJob: JobConst_default.PRIEST,
+		[SkillConst_default.HP_ASSUMPTIO]: 10,
+		[SkillConst_default.HP_BASILICA]: 17,
+		[SkillConst_default.HP_MANARECHARGE]: 22,
+		[SkillConst_default.HP_MEDITATIO]: 19
+	};
+	SkillTreeView[JobConst_default.BLACKSMITH_H] = {
+		list: 2,
+		beforeJob: JobConst_default.BLACKSMITH,
+		[SkillConst_default.WS_CARTBOOST]: 21,
+		[SkillConst_default.WS_CARTTERMINATION]: 28,
+		[SkillConst_default.WS_MELTDOWN]: 22,
+		[SkillConst_default.WS_OVERTHRUSTMAX]: 25,
+		[SkillConst_default.WS_WEAPONREFINE]: 23
+	};
+	SkillTreeView[JobConst_default.ASSASSIN_H] = {
+		list: 2,
+		beforeJob: JobConst_default.ASSASSIN,
+		[SkillConst_default.ASC_BREAKER]: 18,
+		[SkillConst_default.ASC_CDP]: 12,
+		[SkillConst_default.ASC_EDP]: 19,
+		[SkillConst_default.ASC_KATAR]: 9,
+		[SkillConst_default.ASC_METEORASSAULT]: 25
+	};
+	SkillTreeView[JobConst_default.TAEKWON] = {
+		list: 1,
+		beforeJob: JobConst_default.NOVICE,
+		[SkillConst_default.TK_RUN]: 1,
+		[SkillConst_default.TK_STORMKICK]: 2,
+		[SkillConst_default.TK_DOWNKICK]: 3,
+		[SkillConst_default.TK_TURNKICK]: 4,
+		[SkillConst_default.TK_COUNTER]: 5,
+		[SkillConst_default.TK_JUMPKICK]: 6,
+		[SkillConst_default.TK_HIGHJUMP]: 8,
+		[SkillConst_default.TK_READYSTORM]: 9,
+		[SkillConst_default.TK_READYDOWN]: 10,
+		[SkillConst_default.TK_READYTURN]: 11,
+		[SkillConst_default.TK_READYCOUNTER]: 12,
+		[SkillConst_default.TK_DODGE]: 13,
+		[SkillConst_default.TK_HPTIME]: 16,
+		[SkillConst_default.TK_SPTIME]: 17,
+		[SkillConst_default.TK_POWER]: 18,
+		[SkillConst_default.TK_SEVENWIND]: 24,
+		[SkillConst_default.TK_MISSION]: 25
+	};
+	SkillTreeView[JobConst_default.SAGE_H] = {
+		list: 2,
+		beforeJob: JobConst_default.SAGE,
+		[SkillConst_default.PF_SPIDERWEB]: 14,
+		[SkillConst_default.PF_SOULCHANGE]: 21,
+		[SkillConst_default.PF_FOGWALL]: 25,
+		[SkillConst_default.PF_HPCONVERSION]: 28,
+		[SkillConst_default.PF_DOUBLECASTING]: 29,
+		[SkillConst_default.PF_MEMORIZE]: 30,
+		[SkillConst_default.PF_SOULBURN]: 31,
+		[SkillConst_default.PF_MINDBREAKER]: 32
+	};
+	SkillTreeView[JobConst_default.ALCHEMIST_H] = {
+		list: 2,
+		beforeJob: JobConst_default.ALCHEMIST,
+		[SkillConst_default.CR_SLIMPITCHER]: 9,
+		[SkillConst_default.CR_ACIDDEMONSTRATION]: 23,
+		[SkillConst_default.CR_FULLPROTECTION]: 31
+	};
+	SkillTreeView[JobConst_default.DANCER_H] = {
+		list: 2,
+		beforeJob: JobConst_default.DANCER,
+		[SkillConst_default.CG_ARROWVULCAN]: 29,
+		[SkillConst_default.CG_MOONLIT]: 30,
+		[SkillConst_default.CG_MARIONETTE]: 31,
+		[SkillConst_default.CG_HERMODE]: 32,
+		[SkillConst_default.CG_LONGINGFREEDOM]: 38,
+		[SkillConst_default.CG_SPECIALSINGER]: 38,
+		[SkillConst_default.CG_TAROTCARD]: 39
+	};
+	SkillTreeView[JobConst_default.RUNE_KNIGHT] = {
+		list: 3,
+		beforeJob: JobConst_default.KNIGHT_H,
+		[SkillConst_default.RK_RUNEMASTERY]: 1,
+		[SkillConst_default.RK_PHANTOMTHRUST]: 3,
+		[SkillConst_default.RK_DRAGONTRAINING]: 4,
+		[SkillConst_default.RK_ENCHANTBLADE]: 8,
+		[SkillConst_default.RK_HUNDREDSPEAR]: 10,
+		[SkillConst_default.RK_DRAGONHOWLING]: 11,
+		[SkillConst_default.RK_DRAGONBREATH]: 12,
+		[SkillConst_default.RK_DEATHBOUND]: 14,
+		[SkillConst_default.RK_SONICWAVE]: 15,
+		[SkillConst_default.RK_WINDCUTTER]: 16,
+		[SkillConst_default.RK_DRAGONBREATH_WATER]: 19,
+		[SkillConst_default.RK_IGNITIONBREAK]: 23,
+		[SkillConst_default.ALL_FULL_THROTTLE]: 41
+	};
+	SkillTreeView[JobConst_default.RANGER] = {
+		list: 3,
+		beforeJob: JobConst_default.HUNTER_H,
+		[SkillConst_default.RA_AIMEDBOLT]: 0,
+		[SkillConst_default.RA_RESEARCHTRAP]: 1,
+		[SkillConst_default.RA_RANGERMAIN]: 3,
+		[SkillConst_default.RA_ELECTRICSHOCKER]: 4,
+		[SkillConst_default.RA_WUGMASTERY]: 5,
+		[SkillConst_default.RA_ARROWSTORM]: 7,
+		[SkillConst_default.RA_CLUSTERBOMB]: 8,
+		[SkillConst_default.RA_DETONATOR]: 9,
+		[SkillConst_default.RA_CAMOUFLAGE]: 10,
+		[SkillConst_default.RA_TOOTHOFWUG]: 12,
+		[SkillConst_default.RA_WUGRIDER]: 13,
+		[SkillConst_default.RA_FEARBREEZE]: 14,
+		[SkillConst_default.RA_MAGENTATRAP]: 15,
+		[SkillConst_default.RA_FIRINGTRAP]: 16,
+		[SkillConst_default.RA_ICEBOUNDTRAP]: 17,
+		[SkillConst_default.RA_SENSITIVEKEEN]: 18,
+		[SkillConst_default.RA_WUGSTRIKE]: 19,
+		[SkillConst_default.RA_WUGDASH]: 20,
+		[SkillConst_default.RA_UNLIMIT]: 21,
+		[SkillConst_default.RA_COBALTTRAP]: 22,
+		[SkillConst_default.RA_WUGBITE]: 26,
+		[SkillConst_default.RA_MAIZETRAP]: 29,
+		[SkillConst_default.RA_VERDURETRAP]: 36,
+		[SkillConst_default.ALL_FULL_THROTTLE]: 41
+	};
+	SkillTreeView[JobConst_default.MECHANIC] = {
+		list: 3,
+		beforeJob: JobConst_default.BLACKSMITH_H,
+		[SkillConst_default.NC_MADOLICENCE]: 2,
+		[SkillConst_default.NC_TRAININGAXE]: 5,
+		[SkillConst_default.NC_RESEARCHFE]: 6,
+		[SkillConst_default.NC_REPAIR]: 7,
+		[SkillConst_default.NC_BOOSTKNUCKLE]: 8,
+		[SkillConst_default.NC_ACCELERATION]: 9,
+		[SkillConst_default.NC_MAINFRAME]: 10,
+		[SkillConst_default.NC_AXETORNADO]: 11,
+		[SkillConst_default.NC_AXEBOOMERANG]: 12,
+		[SkillConst_default.NC_SILVERSNIPER]: 13,
+		[SkillConst_default.NC_PILEBUNKER]: 14,
+		[SkillConst_default.NC_VULCANARM]: 15,
+		[SkillConst_default.NC_HOVERING]: 16,
+		[SkillConst_default.NC_SHAPESHIFT]: 17,
+		[SkillConst_default.NC_SELFDESTRUCTION]: 18,
+		[SkillConst_default.NC_POWERSWING]: 19,
+		[SkillConst_default.NC_MAGICDECOY]: 20,
+		[SkillConst_default.NC_FLAMELAUNCHER]: 21,
+		[SkillConst_default.NC_COLDSLOWER]: 22,
+		[SkillConst_default.NC_F_SIDESLIDE]: 23,
+		[SkillConst_default.NC_INFRAREDSCAN]: 24,
+		[SkillConst_default.NC_EMERGENCYCOOL]: 25,
+		[SkillConst_default.NC_DISJOINT]: 26,
+		[SkillConst_default.NC_MAGMA_ERUPTION]: 27,
+		[SkillConst_default.NC_ARMSCANNON]: 29,
+		[SkillConst_default.NC_B_SIDESLIDE]: 30,
+		[SkillConst_default.NC_ANALYZE]: 31,
+		[SkillConst_default.NC_MAGNETICFIELD]: 32,
+		[SkillConst_default.NC_NEUTRALBARRIER]: 39,
+		[SkillConst_default.NC_STEALTHFIELD]: 40,
+		[SkillConst_default.ALL_FULL_THROTTLE]: 41
+	};
+	SkillTreeView[JobConst_default.SHADOW_CHASER] = {
+		list: 3,
+		beforeJob: JobConst_default.ROGUE_H,
+		[SkillConst_default.SC_REPRODUCE]: 0,
+		[SkillConst_default.SC_SHADOWFORM]: 1,
+		[SkillConst_default.SC_FATALMENACE]: 2,
+		[SkillConst_default.SC_BODYPAINT]: 3,
+		[SkillConst_default.SC_TRIANGLESHOT]: 4,
+		[SkillConst_default.SC_MANHOLE]: 5,
+		[SkillConst_default.SC_STRIPACCESSARY]: 6,
+		[SkillConst_default.SC_AUTOSHADOWSPELL]: 7,
+		[SkillConst_default.SC_ENERVATION]: 9,
+		[SkillConst_default.SC_GROOMY]: 10,
+		[SkillConst_default.SC_IGNORANCE]: 11,
+		[SkillConst_default.SC_CHAOSPANIC]: 12,
+		[SkillConst_default.SC_DIMENSIONDOOR]: 13,
+		[SkillConst_default.SC_DEADLYINFECT]: 15,
+		[SkillConst_default.SC_LAZINESS]: 16,
+		[SkillConst_default.SC_WEAKNESS]: 17,
+		[SkillConst_default.SC_ESCAPE]: 18,
+		[SkillConst_default.SC_FEINTBOMB]: 19,
+		[SkillConst_default.SC_BLOODYLUST]: 20,
+		[SkillConst_default.SC_UNLUCKY]: 24,
+		[SkillConst_default.SC_INVISIBILITY]: 29,
+		[SkillConst_default.SC_MAELSTROM]: 33,
+		[SkillConst_default.ALL_FULL_THROTTLE]: 41
+	};
+	SkillTreeView[JobConst_default.ROYAL_GUARD] = {
+		list: 3,
+		beforeJob: JobConst_default.CRUSADER_H,
+		[SkillConst_default.LG_MOONSLASHER]: 0,
+		[SkillConst_default.LG_BANISHINGPOINT]: 1,
+		[SkillConst_default.LG_FORCEOFVANGUARD]: 2,
+		[SkillConst_default.LG_TRAMPLE]: 3,
+		[SkillConst_default.LG_PIETY]: 4,
+		[SkillConst_default.LG_REFLECTDAMAGE]: 5,
+		[SkillConst_default.LG_SHIELDPRESS]: 6,
+		[SkillConst_default.LG_EXEEDBREAK]: 7,
+		[SkillConst_default.LG_PINPOINTATTACK]: 8,
+		[SkillConst_default.LG_RAGEBURST]: 9,
+		[SkillConst_default.LG_PRESTIGE]: 10,
+		[SkillConst_default.LG_RAYOFGENESIS]: 11,
+		[SkillConst_default.LG_EARTHDRIVE]: 12,
+		[SkillConst_default.LG_KINGS_GRACE]: 13,
+		[SkillConst_default.LG_CANNONSPEAR]: 14,
+		[SkillConst_default.LG_OVERBRAND]: 15,
+		[SkillConst_default.LG_BANDING]: 16,
+		[SkillConst_default.LG_SHIELDSPELL]: 19,
+		[SkillConst_default.LG_HESPERUSLIT]: 24,
+		[SkillConst_default.LG_INSPIRATION]: 26,
+		[SkillConst_default.ALL_FULL_THROTTLE]: 41
+	};
+	SkillTreeView[JobConst_default.MINSTREL] = {
+		list: 3,
+		beforeJob: JobConst_default.BARD_H,
+		[SkillConst_default.WM_SEVERE_RAINSTORM]: 0,
+		[SkillConst_default.WM_REVERBERATION]: 1,
+		[SkillConst_default.WM_LESSON]: 3,
+		[SkillConst_default.WM_DOMINION_IMPULSE]: 8,
+		[SkillConst_default.WM_SIRCLEOFNATURE]: 9,
+		[SkillConst_default.WM_LULLABY_DEEPSLEEP]: 10,
+		[SkillConst_default.WM_POEMOFNETHERWORLD]: 11,
+		[SkillConst_default.WM_FRIGG_SONG]: 12,
+		[SkillConst_default.WM_METALICSOUND]: 15,
+		[SkillConst_default.WM_DEADHILLHERE]: 16,
+		[SkillConst_default.WM_VOICEOFSIREN]: 18,
+		[SkillConst_default.WM_RANDOMIZESPELL]: 19,
+		[SkillConst_default.WM_GREAT_ECHO]: 22,
+		[SkillConst_default.MI_HARMONIZE]: 23,
+		[SkillConst_default.MI_RUSH_WINDMILL]: 24,
+		[SkillConst_default.MI_ECHOSONG]: 25,
+		[SkillConst_default.WM_GLOOMYDAY]: 26,
+		[SkillConst_default.WM_DANCE_WITH_WUG]: 30,
+		[SkillConst_default.WM_SONG_OF_MANA]: 31,
+		[SkillConst_default.WM_LERADS_DEW]: 32,
+		[SkillConst_default.WM_SATURDAY_NIGHT_FEVER]: 37,
+		[SkillConst_default.WM_MELODYOFSINK]: 38,
+		[SkillConst_default.WM_BEYOND_OF_WARCRY]: 39,
+		[SkillConst_default.ALL_FULL_THROTTLE]: 41,
+		[SkillConst_default.WM_SOUND_OF_DESTRUCTION]: 45,
+		[SkillConst_default.WM_UNLIMITED_HUMMING_VOICE]: 46
+	};
+	SkillTreeView[JobConst_default.KNIGHT_H] = {
+		list: 2,
+		beforeJob: JobConst_default.KNIGHT,
+		[SkillConst_default.LK_BERSERK]: 4,
+		[SkillConst_default.LK_TENSIONRELAX]: 5,
+		[SkillConst_default.LK_PARRYING]: 7,
+		[SkillConst_default.LK_AURABLADE]: 11,
+		[SkillConst_default.LK_CONCENTRATION]: 12,
+		[SkillConst_default.LK_HEADCRUSH]: 19,
+		[SkillConst_default.LK_SPIRALPIERCE]: 25,
+		[SkillConst_default.LK_JOINTBEAT]: 26
+	};
+	SkillTreeView[JobConst_default.WIZARD_H] = {
+		list: 2,
+		beforeJob: JobConst_default.WIZARD,
+		[SkillConst_default.HW_GANBANTEIN]: 7,
+		[SkillConst_default.HW_MAGICCRASHER]: 12,
+		[SkillConst_default.HW_SOULDRAIN]: 13,
+		[SkillConst_default.HW_NAPALMVULCAN]: 19,
+		[SkillConst_default.HW_MAGICPOWER]: 20,
+		[SkillConst_default.HW_GRAVITATION]: 24
+	};
+	SkillTreeView[JobConst_default.HUNTER_H] = {
+		list: 2,
+		beforeJob: JobConst_default.HUNTER,
+		[SkillConst_default.SN_FALCONASSAULT]: 28,
+		[SkillConst_default.SN_SHARPSHOOTING]: 5,
+		[SkillConst_default.SN_SIGHT]: 26,
+		[SkillConst_default.SN_WINDWALK]: 12
+	};
+	SkillTreeView[JobConst_default.GENETIC] = {
+		list: 3,
+		beforeJob: JobConst_default.ALCHEMIST_H,
+		[SkillConst_default.GN_CHANGEMATERIAL]: 0,
+		[SkillConst_default.GN_TRAINING_SWORD]: 1,
+		[SkillConst_default.GN_S_PHARMACY]: 2,
+		[SkillConst_default.GN_REMODELING_CART]: 5,
+		[SkillConst_default.GN_MIX_COOKING]: 8,
+		[SkillConst_default.GN_THORNS_TRAP]: 9,
+		[SkillConst_default.GN_BLOOD_SUCKER]: 10,
+		[SkillConst_default.GN_SPORE_EXPLOSION]: 11,
+		[SkillConst_default.GN_CART_TORNADO]: 12,
+		[SkillConst_default.GN_WALLOFTHORN]: 16,
+		[SkillConst_default.GN_HELLS_PLANT]: 17,
+		[SkillConst_default.GN_DEMONIC_FIRE]: 18,
+		[SkillConst_default.GN_CARTCANNON]: 19,
+		[SkillConst_default.GN_CRAZYWEED]: 23,
+		[SkillConst_default.GN_MANDRAGORA]: 24,
+		[SkillConst_default.GN_FIRE_EXPANSION]: 25,
+		[SkillConst_default.GN_CARTBOOST]: 26,
+		[SkillConst_default.GN_ILLUSIONDOPING]: 30,
+		[SkillConst_default.ALL_FULL_THROTTLE]: 41
+	};
+	SkillTreeView[JobConst_default.MONK_H] = {
+		list: 2,
+		beforeJob: JobConst_default.MONK,
+		[SkillConst_default.CH_PALMSTRIKE]: 11,
+		[SkillConst_default.CH_SOULCOLLECT]: 21,
+		[SkillConst_default.CH_TIGERFIST]: 25,
+		[SkillConst_default.CH_CHAINCRUSH]: 32
+	};
+	SkillTreeView[JobConst_default.ROGUE_H] = {
+		list: 2,
+		beforeJob: JobConst_default.ROGUE,
+		[SkillConst_default.ST_CHASEWALK]: 8,
+		[SkillConst_default.ST_FULLSTRIP]: 30,
+		[SkillConst_default.ST_PRESERVE]: 38,
+		[SkillConst_default.ST_REJECTSWORD]: 31
+	};
+	SkillTreeView[JobConst_default.BARD_H] = {
+		list: 2,
+		beforeJob: JobConst_default.BARD,
+		[SkillConst_default.CG_ARROWVULCAN]: 29,
+		[SkillConst_default.CG_MOONLIT]: 30,
+		[SkillConst_default.CG_MARIONETTE]: 31,
+		[SkillConst_default.CG_HERMODE]: 32,
+		[SkillConst_default.CG_LONGINGFREEDOM]: 38,
+		[SkillConst_default.CG_SPECIALSINGER]: 38,
+		[SkillConst_default.CG_TAROTCARD]: 39
+	};
+	SkillTreeView[JobConst_default.SURA] = {
+		list: 3,
+		beforeJob: JobConst_default.MONK_H,
+		[SkillConst_default.SR_POWERVELOCITY]: 0,
+		[SkillConst_default.SR_RIDEINLIGHTNING]: 1,
+		[SkillConst_default.SR_DRAGONCOMBO]: 2,
+		[SkillConst_default.SR_SKYNETBLOW]: 3,
+		[SkillConst_default.SR_CURSEDCIRCLE]: 4,
+		[SkillConst_default.SR_GENTLETOUCH_QUIET]: 6,
+		[SkillConst_default.SR_ASSIMILATEPOWER]: 7,
+		[SkillConst_default.SR_RAISINGDRAGON]: 8,
+		[SkillConst_default.SR_FALLENEMPIRE]: 9,
+		[SkillConst_default.SR_EARTHSHAKER]: 10,
+		[SkillConst_default.SR_WINDMILL]: 11,
+		[SkillConst_default.SR_GENTLETOUCH_CURE]: 13,
+		[SkillConst_default.SR_HOWLINGOFLION]: 14,
+		[SkillConst_default.SR_TIGERCANNON]: 16,
+		[SkillConst_default.SR_RAMPAGEBLASTER]: 17,
+		[SkillConst_default.SR_LIGHTNINGWALK]: 18,
+		[SkillConst_default.SR_CRESCENTELBOW]: 19,
+		[SkillConst_default.SR_GENTLETOUCH_ENERGYGAIN]: 20,
+		[SkillConst_default.SR_KNUCKLEARROW]: 25,
+		[SkillConst_default.SR_GENTLETOUCH_REVITALIZE]: 26,
+		[SkillConst_default.SR_GENTLETOUCH_CHANGE]: 27,
+		[SkillConst_default.SR_FLASHCOMBO]: 23,
+		[SkillConst_default.SR_GATEOFHELL]: 31,
+		[SkillConst_default.ALL_FULL_THROTTLE]: 41
+	};
+	SkillTreeView[JobConst_default.WARLOCK] = {
+		list: 3,
+		beforeJob: JobConst_default.WIZARD_H,
+		[SkillConst_default.WL_MARSHOFABYSS]: 0,
+		[SkillConst_default.WL_RADIUS]: 1,
+		[SkillConst_default.WL_RELEASE]: 2,
+		[SkillConst_default.WL_SUMMONFB]: 3,
+		[SkillConst_default.WL_SUMMONWB]: 4,
+		[SkillConst_default.WL_SUMMONBL]: 5,
+		[SkillConst_default.WL_SUMMONSTONE]: 6,
+		[SkillConst_default.WL_FREEZE_SP]: 7,
+		[SkillConst_default.WL_DRAINLIFE]: 8,
+		[SkillConst_default.WL_READING_SB]: 9,
+		[SkillConst_default.WL_CRIMSONROCK]: 10,
+		[SkillConst_default.WL_FROSTMISTY]: 11,
+		[SkillConst_default.WL_CHAINLIGHTNING]: 12,
+		[SkillConst_default.WL_SIENNAEXECRATE]: 13,
+		[SkillConst_default.WL_SOULEXPANSION]: 14,
+		[SkillConst_default.WL_STASIS]: 15,
+		[SkillConst_default.WL_HELLINFERNO]: 17,
+		[SkillConst_default.WL_JACKFROST]: 18,
+		[SkillConst_default.WL_EARTHSTRAIN]: 20,
+		[SkillConst_default.WL_WHITEIMPRISON]: 21,
+		[SkillConst_default.WL_COMET]: 25,
+		[SkillConst_default.WL_TELEKINESIS_INTENSE]: 28,
+		[SkillConst_default.WL_RECOGNIZEDSPELL]: 30,
+		[SkillConst_default.WL_TETRAVORTEX]: 32,
+		[SkillConst_default.ALL_FULL_THROTTLE]: 41
+	};
+	SkillTreeView[JobConst_default.ARCHBISHOP] = {
+		list: 3,
+		beforeJob: JobConst_default.PRIEST_H,
+		[SkillConst_default.AB_JUDEX]: 0,
+		[SkillConst_default.AB_CHEAL]: 1,
+		[SkillConst_default.AB_CLEMENTIA]: 2,
+		[SkillConst_default.AB_PRAEFATIO]: 3,
+		[SkillConst_default.AB_DUPLELIGHT]: 4,
+		[SkillConst_default.AB_LAUDAAGNUS]: 5,
+		[SkillConst_default.AB_CANTO]: 6,
+		[SkillConst_default.AB_RENOVATIO]: 8,
+		[SkillConst_default.AB_ANCILLA]: 9,
+		[SkillConst_default.AB_ORATIO]: 10,
+		[SkillConst_default.AB_LAUDARAMUS]: 12,
+		[SkillConst_default.AB_ADORAMUS]: 14,
+		[SkillConst_default.AB_HIGHNESSHEAL]: 15,
+		[SkillConst_default.AB_CONVENIO]: 17,
+		[SkillConst_default.AB_EXPIATIO]: 18,
+		[SkillConst_default.AB_CLEARANCE]: 19,
+		[SkillConst_default.AB_OFFERTORIUM]: 22,
+		[SkillConst_default.AB_EPICLESIS]: 23,
+		[SkillConst_default.AB_SILENTIUM]: 26,
+		[SkillConst_default.AB_VITUPERATUM]: 30,
+		[SkillConst_default.AB_SECRAMENT]: 32,
+		[SkillConst_default.ALL_FULL_THROTTLE]: 41
+	};
+	SkillTreeView[JobConst_default.GUILLOTINE_CROSS] = {
+		list: 3,
+		beforeJob: JobConst_default.ASSASSIN_H,
+		[SkillConst_default.GC_CROSSIMPACT]: 0,
+		[SkillConst_default.GC_CLOAKINGEXCEED]: 1,
+		[SkillConst_default.GC_ROLLINGCUTTER]: 2,
+		[SkillConst_default.GC_WEAPONBLOCKING]: 3,
+		[SkillConst_default.GC_VENOMIMPRESS]: 4,
+		[SkillConst_default.GC_RESEARCHNEWPOISON]: 5,
+		[SkillConst_default.GC_DARKILLUSION]: 7,
+		[SkillConst_default.GC_CROSSRIPPERSLASHER]: 9,
+		[SkillConst_default.GC_WEAPONCRUSH]: 10,
+		[SkillConst_default.GC_COUNTERSLASH]: 11,
+		[SkillConst_default.GC_CREATENEWPOISON]: 12,
+		[SkillConst_default.GC_ANTIDOTE]: 13,
+		[SkillConst_default.GC_DARKCROW]: 14,
+		[SkillConst_default.GC_PHANTOMMENACE]: 15,
+		[SkillConst_default.GC_POISONINGWEAPON]: 19,
+		[SkillConst_default.GC_HALLUCINATIONWALK]: 22,
+		[SkillConst_default.GC_VENOMPRESSURE]: 25,
+		[SkillConst_default.GC_POISONSMOKE]: 26,
+		[SkillConst_default.ALL_FULL_THROTTLE]: 41
+	};
+	SkillTreeView[JobConst_default.STAR] = {
+		list: 2,
+		beforeJob: JobConst_default.TAEKWON,
+		[SkillConst_default.SG_FEEL]: 0,
+		[SkillConst_default.SG_HATE]: 2,
+		[SkillConst_default.SG_DEVIL]: 4,
+		[SkillConst_default.SG_KNOWLEDGE]: 5,
+		[SkillConst_default.SG_SUN_WARM]: 7,
+		[SkillConst_default.SG_SUN_COMFORT]: 8,
+		[SkillConst_default.SG_SUN_ANGER]: 9,
+		[SkillConst_default.SG_SUN_BLESS]: 10,
+		[SkillConst_default.SG_FRIEND]: 11,
+		[SkillConst_default.SG_FUSION]: 12,
+		[SkillConst_default.SG_MOON_WARM]: 14,
+		[SkillConst_default.SG_MOON_COMFORT]: 15,
+		[SkillConst_default.SG_MOON_ANGER]: 16,
+		[SkillConst_default.SG_MOON_BLESS]: 17,
+		[SkillConst_default.SG_STAR_WARM]: 21,
+		[SkillConst_default.SG_STAR_COMFORT]: 22,
+		[SkillConst_default.SG_STAR_ANGER]: 23,
+		[SkillConst_default.SG_STAR_BLESS]: 24
+	};
+	SkillTreeView[JobConst_default.LINKER] = {
+		list: 2,
+		beforeJob: JobConst_default.TAEKWON,
+		[SkillConst_default.SL_ALCHEMIST]: 0,
+		[SkillConst_default.SL_STAR]: 1,
+		[SkillConst_default.SL_ASSASIN]: 2,
+		[SkillConst_default.SL_CRUSADER]: 3,
+		[SkillConst_default.SL_BARDDANCER]: 4,
+		[SkillConst_default.SL_SUPERNOVICE]: 5,
+		[SkillConst_default.SL_BLACKSMITH]: 7,
+		[SkillConst_default.SL_SOULLINKER]: 8,
+		[SkillConst_default.SL_ROGUE]: 9,
+		[SkillConst_default.SL_KNIGHT]: 10,
+		[SkillConst_default.SL_HUNTER]: 11,
+		[SkillConst_default.SL_HIGH]: 12,
+		[SkillConst_default.SL_MONK]: 14,
+		[SkillConst_default.SL_KAUPE]: 16,
+		[SkillConst_default.SL_SKE]: 17,
+		[SkillConst_default.SL_SAGE]: 18,
+		[SkillConst_default.SL_KAINA]: 19,
+		[SkillConst_default.SL_PRIEST]: 21,
+		[SkillConst_default.SL_SKA]: 22,
+		[SkillConst_default.SL_WIZARD]: 25,
+		[SkillConst_default.SL_KAITE]: 26,
+		[SkillConst_default.SL_KAAHI]: 28,
+		[SkillConst_default.SL_KAIZEL]: 29,
+		[SkillConst_default.SL_SWOO]: 30,
+		[SkillConst_default.SL_STIN]: 31,
+		[SkillConst_default.SL_STUN]: 32,
+		[SkillConst_default.SL_SMA]: 33
+	};
+	SkillTreeView[JobConst_default.SORCERER] = {
+		list: 3,
+		beforeJob: JobConst_default.SAGE_H,
+		[SkillConst_default.SO_VACUUM_EXTREME]: 0,
+		[SkillConst_default.SO_STRIKING]: 1,
+		[SkillConst_default.SO_ELECTRICWALK]: 2,
+		[SkillConst_default.SO_EL_ANALYSIS]: 3,
+		[SkillConst_default.SO_CLOUD_KILL]: 4,
+		[SkillConst_default.SO_WARMER]: 5,
+		[SkillConst_default.SO_EARTHGRAVE]: 6,
+		[SkillConst_default.SO_SPELLFIST]: 7,
+		[SkillConst_default.SO_DIAMONDDUST]: 8,
+		[SkillConst_default.SO_VARETYR_SPEAR]: 9,
+		[SkillConst_default.SO_EL_CONTROL]: 10,
+		[SkillConst_default.SO_POISON_BUSTER]: 11,
+		[SkillConst_default.SO_FIREWALK]: 12,
+		[SkillConst_default.SO_ARRULLO]: 13,
+		[SkillConst_default.SO_PSYCHIC_WAVE]: 14,
+		[SkillConst_default.SO_SUMMON_AQUA]: 15,
+		[SkillConst_default.SO_SUMMON_VENTUS]: 16,
+		[SkillConst_default.SO_EL_SYMPATHY]: 17,
+		[SkillConst_default.SO_EL_ACTION]: 18,
+		[SkillConst_default.SO_SUMMON_AGNI]: 19,
+		[SkillConst_default.SO_SUMMON_TERA]: 20,
+		[SkillConst_default.SO_WATER_INSIGNIA]: 22,
+		[SkillConst_default.SO_WIND_INSIGNIA]: 23,
+		[SkillConst_default.SO_EL_CURE]: 24,
+		[SkillConst_default.SO_FIRE_INSIGNIA]: 26,
+		[SkillConst_default.SO_EARTH_INSIGNIA]: 27,
+		[SkillConst_default.SO_ELEMENTAL_SHIELD]: 31,
+		[SkillConst_default.ALL_FULL_THROTTLE]: 41
+	};
+	SkillTreeView[JobConst_default.WANDERER] = {
+		list: 3,
+		beforeJob: JobConst_default.DANCER_H,
+		[SkillConst_default.WM_SEVERE_RAINSTORM]: 0,
+		[SkillConst_default.WM_REVERBERATION]: 1,
+		[SkillConst_default.WM_LESSON]: 3,
+		[SkillConst_default.WM_DOMINION_IMPULSE]: 8,
+		[SkillConst_default.WM_SIRCLEOFNATURE]: 9,
+		[SkillConst_default.WM_LULLABY_DEEPSLEEP]: 10,
+		[SkillConst_default.WM_POEMOFNETHERWORLD]: 11,
+		[SkillConst_default.WM_FRIGG_SONG]: 12,
+		[SkillConst_default.WM_METALICSOUND]: 15,
+		[SkillConst_default.WM_DEADHILLHERE]: 16,
+		[SkillConst_default.WM_VOICEOFSIREN]: 18,
+		[SkillConst_default.WM_RANDOMIZESPELL]: 19,
+		[SkillConst_default.WM_GREAT_ECHO]: 22,
+		[SkillConst_default.WA_SWING_DANCE]: 23,
+		[SkillConst_default.WA_SYMPHONY_OF_LOVER]: 24,
+		[SkillConst_default.WA_MOONLIT_SERENADE]: 25,
+		[SkillConst_default.WM_GLOOMYDAY]: 26,
+		[SkillConst_default.WM_DANCE_WITH_WUG]: 30,
+		[SkillConst_default.WM_SONG_OF_MANA]: 31,
+		[SkillConst_default.WM_LERADS_DEW]: 32,
+		[SkillConst_default.WM_SATURDAY_NIGHT_FEVER]: 37,
+		[SkillConst_default.WM_MELODYOFSINK]: 38,
+		[SkillConst_default.WM_BEYOND_OF_WARCRY]: 39,
+		[SkillConst_default.ALL_FULL_THROTTLE]: 41,
+		[SkillConst_default.WM_SOUND_OF_DESTRUCTION]: 45,
+		[SkillConst_default.WM_UNLIMITED_HUMMING_VOICE]: 46
+	};
+	SkillTreeView[JobConst_default.CRUSADER_H] = {
+		list: 2,
+		beforeJob: JobConst_default.CRUSADER,
+		[SkillConst_default.PA_PRESSURE]: 17,
+		[SkillConst_default.PA_SHIELDCHAIN]: 25,
+		[SkillConst_default.PA_GOSPEL]: 30,
+		[SkillConst_default.PA_SACRIFICE]: 36
+	};
+	SkillTreeView[JobConst_default.SUPERNOVICE2] = {
+		list: 2,
+		beforeJob: JobConst_default.SUPERNOVICE,
+		[SkillConst_default.MO_IRONHAND]: 0,
+		[SkillConst_default.CR_TRUST]: 1,
+		[SkillConst_default.CR_HOLYCROSS]: 2,
+		[SkillConst_default.PR_IMPOSITIO]: 3,
+		[SkillConst_default.RG_TUNNELDRIVE]: 4,
+		[SkillConst_default.RG_SNATCHER]: 5,
+		[SkillConst_default.AS_ENCHANTPOISON]: 6,
+		[SkillConst_default.MO_CALLSPIRITS]: 7,
+		[SkillConst_default.CR_AUTOGUARD]: 8,
+		[SkillConst_default.PR_SANCTUARY]: 9,
+		[SkillConst_default.PR_STRECOVERY]: 10,
+		[SkillConst_default.RG_BACKSTAP]: 11,
+		[SkillConst_default.RG_STEALCOIN]: 12,
+		[SkillConst_default.AS_POISONREACT]: 13,
+		[SkillConst_default.MO_ABSORBSPIRITS]: 14,
+		[SkillConst_default.CR_SHIELDCHARGE]: 15,
+		[SkillConst_default.PR_GLORIA]: 16,
+		[SkillConst_default.PR_ASPERSIO]: 17,
+		[SkillConst_default.RG_RAID]: 18,
+		[SkillConst_default.HW_MAGICCRASHER]: 19,
+		[SkillConst_default.AS_VENOMDUST]: 20,
+		[SkillConst_default.MO_EXPLOSIONSPIRITS]: 21,
+		[SkillConst_default.CR_SHIELDBOOMERANG]: 22,
+		[SkillConst_default.PR_MAGNIFICAT]: 23,
+		[SkillConst_default.AS_SPLASHER]: 27,
+		[SkillConst_default.CH_SOULCOLLECT]: 28,
+		[SkillConst_default.WZ_WATERBALL]: 29,
+		[SkillConst_default.WZ_JUPITEL]: 30,
+		[SkillConst_default.WZ_EARTHSPIKE]: 31,
+		[SkillConst_default.WZ_SIGHTRASHER]: 32,
+		[SkillConst_default.HT_SKIDTRAP]: 33,
+		[SkillConst_default.AM_AXEMASTERY]: 34,
+		[SkillConst_default.WZ_ICEWALL]: 36,
+		[SkillConst_default.WZ_VERMILION]: 37,
+		[SkillConst_default.WZ_HEAVENDRIVE]: 38,
+		[SkillConst_default.WZ_FIREPILLAR]: 39,
+		[SkillConst_default.HT_LANDMINE]: 40,
+		[SkillConst_default.BS_HILTBINDING]: 41,
+		[SkillConst_default.WZ_FROSTNOVA]: 43,
+		[SkillConst_default.WZ_STORMGUST]: 44,
+		[SkillConst_default.WZ_QUAGMIRE]: 45,
+		[SkillConst_default.WZ_METEOR]: 46,
+		[SkillConst_default.HT_BEASTBANE]: 47,
+		[SkillConst_default.BS_WEAPONRESEARCH]: 48,
+		[SkillConst_default.WZ_ESTIMATION]: 54,
+		[SkillConst_default.BS_REPAIRWEAPON]: 55,
+		[SkillConst_default.NV_BREAKTHROUGH]: 56,
+		[SkillConst_default.NV_HELPANGEL]: 57,
+		[SkillConst_default.NV_TRANSCENDENCE]: 58
+	};
+	SkillTreeView[JobConst_default.KAGEROU] = {
+		list: 2,
+		beforeJob: JobConst_default.NINJA,
+		[SkillConst_default.KO_YAMIKUMO]: 0,
+		[SkillConst_default.KO_ZANZOU]: 1,
+		[SkillConst_default.KO_GENWAKU]: 2,
+		[SkillConst_default.KO_KYOUGAKU]: 3,
+		[SkillConst_default.KO_JYUSATSU]: 4,
+		[SkillConst_default.KO_JYUMONJIKIRI]: 7,
+		[SkillConst_default.KG_KAGEHUMI]: 8,
+		[SkillConst_default.KO_KAHU_ENTEN]: 10,
+		[SkillConst_default.KO_HYOUHU_HUBUKI]: 11,
+		[SkillConst_default.KO_KAZEHU_SEIRAN]: 12,
+		[SkillConst_default.KO_DOHU_KOUKAI]: 13,
+		[SkillConst_default.KO_SETSUDAN]: 14,
+		[SkillConst_default.KG_KYOMU]: 15,
+		[SkillConst_default.KO_KAIHOU]: 17,
+		[SkillConst_default.KO_BAKURETSU]: 21,
+		[SkillConst_default.KG_KAGEMUSYA]: 22,
+		[SkillConst_default.KO_ZENKAI]: 24,
+		[SkillConst_default.KO_IZAYOI]: 25,
+		[SkillConst_default.KO_MEIKYOUSISUI]: 26,
+		[SkillConst_default.KO_HAPPOKUNAI]: 28,
+		[SkillConst_default.KO_MAKIBISHI]: 30,
+		[SkillConst_default.KO_RIGHT]: 33,
+		[SkillConst_default.KO_LEFT]: 34,
+		[SkillConst_default.KO_HUUMARANKA]: 36,
+		[SkillConst_default.KO_MUCHANAGE]: 37
+	};
+	SkillTreeView[JobConst_default.OBORO] = {
+		list: 2,
+		beforeJob: JobConst_default.NINJA,
+		[SkillConst_default.KO_YAMIKUMO]: 0,
+		[SkillConst_default.KO_ZANZOU]: 1,
+		[SkillConst_default.KO_GENWAKU]: 2,
+		[SkillConst_default.KO_KYOUGAKU]: 3,
+		[SkillConst_default.KO_JYUSATSU]: 4,
+		[SkillConst_default.KO_JYUMONJIKIRI]: 7,
+		[SkillConst_default.OB_ZANGETSU]: 9,
+		[SkillConst_default.KO_KAHU_ENTEN]: 10,
+		[SkillConst_default.KO_HYOUHU_HUBUKI]: 11,
+		[SkillConst_default.KO_KAZEHU_SEIRAN]: 12,
+		[SkillConst_default.KO_DOHU_KOUKAI]: 13,
+		[SkillConst_default.KO_SETSUDAN]: 14,
+		[SkillConst_default.OB_AKAITSUKI]: 16,
+		[SkillConst_default.KO_KAIHOU]: 17,
+		[SkillConst_default.KO_BAKURETSU]: 21,
+		[SkillConst_default.OB_OBOROGENSOU]: 23,
+		[SkillConst_default.KO_ZENKAI]: 24,
+		[SkillConst_default.KO_IZAYOI]: 25,
+		[SkillConst_default.KO_MEIKYOUSISUI]: 26,
+		[SkillConst_default.KO_HAPPOKUNAI]: 28,
+		[SkillConst_default.KO_MAKIBISHI]: 30,
+		[SkillConst_default.KO_RIGHT]: 33,
+		[SkillConst_default.KO_LEFT]: 34,
+		[SkillConst_default.KO_HUUMARANKA]: 36,
+		[SkillConst_default.KO_MUCHANAGE]: 37
+	};
+	SkillTreeView[JobConst_default.REBELLION] = {
+		list: 2,
+		beforeJob: JobConst_default.GUNSLINGER,
+		[SkillConst_default.RL_RICHS_COIN]: 0,
+		[SkillConst_default.RL_FLICKER]: 1,
+		[SkillConst_default.RL_S_STORM]: 2,
+		[SkillConst_default.RL_MASS_SPIRAL]: 3,
+		[SkillConst_default.RL_FALLEN_ANGEL]: 4,
+		[SkillConst_default.RL_H_MINE]: 5,
+		[SkillConst_default.RL_FIRE_RAIN]: 6,
+		[SkillConst_default.RL_P_ALTER]: 7,
+		[SkillConst_default.RL_B_TRAP]: 8,
+		[SkillConst_default.RL_BANISHING_BUSTER]: 9,
+		[SkillConst_default.RL_AM_BLAST]: 10,
+		[SkillConst_default.RL_FIREDANCE]: 11,
+		[SkillConst_default.RL_D_TAIL]: 12,
+		[SkillConst_default.RL_R_TRIP]: 13,
+		[SkillConst_default.RL_HEAT_BARREL]: 14,
+		[SkillConst_default.RL_SLUGSHOT]: 16,
+		[SkillConst_default.RL_HAMMER_OF_GOD]: 17,
+		[SkillConst_default.RL_C_MARKER]: 30,
+		[SkillConst_default.RL_QD_SHOT]: 31,
+		[SkillConst_default.RL_E_CHAIN]: 32
+	};
+	SkillTreeView[JobConst_default.DO_SUMMONER] = {
+		list: 1,
+		beforeJob: null,
+		[SkillConst_default.SU_BASIC_SKILL]: 0,
+		[SkillConst_default.SU_BITE]: 1,
+		[SkillConst_default.SU_HIDE]: 2,
+		[SkillConst_default.SU_SCRATCH]: 3,
+		[SkillConst_default.SU_STOOP]: 4,
+		[SkillConst_default.SU_LOPE]: 5,
+		[SkillConst_default.SU_SPRITEMABLE]: 6,
+		[SkillConst_default.SU_FRESHSHRIMP]: 8,
+		[SkillConst_default.SU_SV_STEMSPEAR]: 9,
+		[SkillConst_default.SU_PICKYPECK]: 10,
+		[SkillConst_default.SU_SOULATTACK]: 13,
+		[SkillConst_default.SU_BUNCHOFSHRIMP]: 15,
+		[SkillConst_default.SU_SV_ROOTTWIST]: 16,
+		[SkillConst_default.SU_ARCLOUSEDASH]: 17,
+		[SkillConst_default.SU_TUNABELLY]: 22,
+		[SkillConst_default.SU_CN_METEOR]: 23,
+		[SkillConst_default.SU_SCAROFTAROU]: 24,
+		[SkillConst_default.SU_TUNAPARTY]: 29,
+		[SkillConst_default.SU_CN_POWDERING]: 30,
+		[SkillConst_default.SU_LUNATICCARROTBEAT]: 31,
+		[SkillConst_default.SU_POWEROFSEA]: 36,
+		[SkillConst_default.SU_POWEROFLAND]: 37,
+		[SkillConst_default.SU_POWEROFLIFE]: 38,
+		[SkillConst_default.SU_GROOMING]: 43,
+		[SkillConst_default.SU_CHATTERING]: 44,
+		[SkillConst_default.SU_HISS]: 45,
+		[SkillConst_default.SU_PURRING]: 50,
+		[SkillConst_default.SU_MEOWMEOW]: 51,
+		[SkillConst_default.SU_POWEROFFLOCK]: 52,
+		[SkillConst_default.SU_SHRIMPARTY]: 57,
+		[SkillConst_default.SU_NYANGGRASS]: 58,
+		[SkillConst_default.SU_SVG_SPIRIT]: 59,
+		[SkillConst_default.SU_SPIRITOFSEA]: 64,
+		[SkillConst_default.SU_SPIRITOFLAND]: 65,
+		[SkillConst_default.SU_SPIRITOFLIFE]: 66
+	};
+	SkillTreeView[JobConst_default.STAR_EMPEROR] = {
+		list: 2,
+		beforeJob: JobConst_default.STAR,
+		[SkillConst_default.SJ_DOCUMENT]: 1,
+		[SkillConst_default.SJ_PURIFY]: 4,
+		[SkillConst_default.SJ_SUNSTANCE]: 7,
+		[SkillConst_default.SJ_LUNARSTANCE]: 8,
+		[SkillConst_default.SJ_STARSTANCE]: 9,
+		[SkillConst_default.SJ_UNIVERSESTANCE]: 11,
+		[SkillConst_default.SJ_PROMINENCEKICK]: 14,
+		[SkillConst_default.SJ_NEWMOONKICK]: 15,
+		[SkillConst_default.SJ_FLASHKICK]: 16,
+		[SkillConst_default.SJ_NOVAEXPLOSING]: 18,
+		[SkillConst_default.SJ_GRAVITYCONTROL]: 19,
+		[SkillConst_default.SJ_SOLARBURST]: 21,
+		[SkillConst_default.SJ_FULLMOONKICK]: 22,
+		[SkillConst_default.SJ_FALLINGSTAR]: 23,
+		[SkillConst_default.SJ_STAREMPEROR]: 25,
+		[SkillConst_default.SJ_LIGHTOFSUN]: 28,
+		[SkillConst_default.SJ_LIGHTOFMOON]: 29,
+		[SkillConst_default.SJ_LIGHTOFSTAR]: 30,
+		[SkillConst_default.SJ_BOOKOFCREATINGSTAR]: 32,
+		[SkillConst_default.SJ_BOOKOFDIMENSION]: 33
+	};
+	SkillTreeView[JobConst_default.SOUL_REAPER] = {
+		list: 2,
+		beforeJob: JobConst_default.LINKER,
+		[SkillConst_default.SP_SOULCOLLECT]: 3,
+		[SkillConst_default.SP_SOULREAPER]: 7,
+		[SkillConst_default.SP_SOULCURSE]: 9,
+		[SkillConst_default.SP_SOULENERGY]: 10,
+		[SkillConst_default.SP_KAUTE]: 12,
+		[SkillConst_default.SP_SHA]: 14,
+		[SkillConst_default.SP_CURSEEXPLOSION]: 16,
+		[SkillConst_default.SP_SOULUNITY]: 17,
+		[SkillConst_default.SP_SOULREVOLVE]: 19,
+		[SkillConst_default.SP_SPA]: 21,
+		[SkillConst_default.SP_SOULSHADOW]: 24,
+		[SkillConst_default.SP_SOULFAIRY]: 25,
+		[SkillConst_default.SP_SOULFALCON]: 26,
+		[SkillConst_default.SP_SOULGOLEM]: 27,
+		[SkillConst_default.SP_SWHOO]: 28,
+		[SkillConst_default.SP_SOULDIVISION]: 29,
+		[SkillConst_default.SP_SOULEXPLOSION]: 32
+	};
+	SkillTreeView[JobConst_default.DRAGON_KNIGHT] = {
+		list: 4,
+		beforeJob: JobConst_default.RUNE_KNIGHT,
+		[SkillConst_default.DK_SERVANTWEAPON]: 1,
+		[SkillConst_default.DK_TWOHANDDEF]: 3,
+		[SkillConst_default.DK_CHARGINGPIERCE]: 5,
+		[SkillConst_default.DK_SERVANT_W_SIGN]: 8,
+		[SkillConst_default.DK_HACKANDSLASHER]: 11,
+		[SkillConst_default.DK_DRAGONIC_BREATH]: 13,
+		[SkillConst_default.DK_SERVANT_W_PHANTOM]: 15,
+		[SkillConst_default.DK_STORMSLASH]: 17,
+		[SkillConst_default.DK_MADNESS_CRUSHER]: 19,
+		[SkillConst_default.DK_SERVANT_W_DEMOL]: 22,
+		[SkillConst_default.DK_VIGOR]: 24,
+		[SkillConst_default.DK_DRAGONIC_AURA]: 26,
+		[SkillConst_default.DK_DRAGONIC_PIERCE]: 28
+	};
+	SkillTreeView[JobConst_default.ARCH_MAGE] = {
+		list: 4,
+		beforeJob: JobConst_default.WARLOCK,
+		[SkillConst_default.AG_TWOHANDSTAFF]: 0,
+		[SkillConst_default.AG_FLORAL_FLARE_ROAD]: 3,
+		[SkillConst_default.AG_RAIN_OF_CRYSTAL]: 4,
+		[SkillConst_default.AG_TORNADO_STORM]: 5,
+		[SkillConst_default.AG_STRANTUM_TREMOR]: 6,
+		[SkillConst_default.AG_SOUL_VC_STRIKE]: 7,
+		[SkillConst_default.AG_CLIMAX]: 9,
+		[SkillConst_default.AG_CRIMSON_ARROW]: 10,
+		[SkillConst_default.AG_FROZEN_SLASH]: 11,
+		[SkillConst_default.AG_STORM_CANNON]: 12,
+		[SkillConst_default.AG_ROCK_DOWN]: 13,
+		[SkillConst_default.AG_MYSTERY_ILLUSION]: 14,
+		[SkillConst_default.AG_DEADLY_PROJECTION]: 15,
+		[SkillConst_default.AG_ALL_BLOOM]: 17,
+		[SkillConst_default.AG_CRYSTAL_IMPACT]: 18,
+		[SkillConst_default.AG_DESTRUCTIVE_HURRICANE]: 19,
+		[SkillConst_default.AG_VIOLENT_QUAKE]: 20,
+		[SkillConst_default.AG_ASTRAL_STRIKE]: 22,
+		[SkillConst_default.AG_ENERGY_CONVERSION]: 28
+	};
+	SkillTreeView[JobConst_default.INQUISITOR] = {
+		list: 4,
+		beforeJob: JobConst_default.SURA,
+		[SkillConst_default.IQ_WILL_OF_FAITH]: 1,
+		[SkillConst_default.IQ_SINCERE_FAITH]: 7,
+		[SkillConst_default.IQ_FIRM_FAITH]: 8,
+		[SkillConst_default.IQ_POWERFUL_FAITH]: 9,
+		[SkillConst_default.IQ_FIRST_BRAND]: 10,
+		[SkillConst_default.IQ_OLEUM_SANCTUM]: 13,
+		[SkillConst_default.IQ_FIRST_FAITH_POWER]: 17,
+		[SkillConst_default.IQ_JUDGE]: 18,
+		[SkillConst_default.IQ_THIRD_EXOR_FLAME]: 19,
+		[SkillConst_default.IQ_EXPOSION_BLASTER]: 20,
+		[SkillConst_default.IQ_SECOND_FAITH]: 24,
+		[SkillConst_default.IQ_SECOND_JUDGEMENT]: 25,
+		[SkillConst_default.IQ_SECOND_FLAME]: 26,
+		[SkillConst_default.IQ_MASSIVE_F_BLASTER]: 27,
+		[SkillConst_default.IQ_THIRD_PUNISH]: 31,
+		[SkillConst_default.IQ_THIRD_CONSECRATION]: 32,
+		[SkillConst_default.IQ_THIRD_FLAME_BOMB]: 33,
+		[SkillConst_default.IQ_BLAZING_FLAME_BLAST]: 35
+	};
+	SkillTreeView[JobConst_default.IMPERIAL_GUARD] = {
+		list: 4,
+		beforeJob: JobConst_default.ROYAL_GUARD,
+		[SkillConst_default.IG_SPEAR_SWORD_M]: 1,
+		[SkillConst_default.IG_SHIELD_MASTERY]: 4,
+		[SkillConst_default.IG_ATTACK_STANCE]: 8,
+		[SkillConst_default.IG_GUARD_STANCE]: 11,
+		[SkillConst_default.IG_CROSS_RAIN]: 12,
+		[SkillConst_default.IG_OVERSLASH]: 15,
+		[SkillConst_default.IG_SHIELD_SHOOTING]: 16,
+		[SkillConst_default.IG_REBOUND_SHIELD]: 17,
+		[SkillConst_default.IG_GUARDIAN_SHIELD]: 18,
+		[SkillConst_default.IG_HOLY_SHIELD]: 19,
+		[SkillConst_default.IG_GRAND_JUDGEMENT]: 22,
+		[SkillConst_default.IG_ULTIMATE_SACRIFICE]: 25,
+		[SkillConst_default.IG_JUDGEMENT_CROSS]: 26,
+		[SkillConst_default.IG_RADIANT_SPEAR]: 28,
+		[SkillConst_default.IG_IMPERIAL_CROSS]: 29,
+		[SkillConst_default.IG_IMPERIAL_PRESSURE]: 30
+	};
+	SkillTreeView[JobConst_default.SHADOW_CROSS] = {
+		list: 4,
+		beforeJob: JobConst_default.GUILLOTINE_CROSS,
+		[SkillConst_default.SHC_SHADOW_SENSE]: 0,
+		[SkillConst_default.SHC_DANCING_KNIFE]: 8,
+		[SkillConst_default.SHC_SAVAGE_IMPACT]: 10,
+		[SkillConst_default.SHC_ENCHANTING_SHADOW]: 12,
+		[SkillConst_default.SHC_ETERNAL_SLASH]: 15,
+		[SkillConst_default.SHC_IMPACT_CRATER]: 17,
+		[SkillConst_default.SHC_POTENT_VENOM]: 19,
+		[SkillConst_default.SHC_SHADOW_STAB]: 22,
+		[SkillConst_default.SHC_SHADOW_EXCEED]: 25,
+		[SkillConst_default.SHC_FATAL_SHADOW_CROW]: 30,
+		[SkillConst_default.SHC_CROSS_SLASH]: 35
+	};
+	SkillTreeView[JobConst_default.CARDINAL] = {
+		list: 4,
+		beforeJob: JobConst_default.ARCHBISHOP,
+		[SkillConst_default.CD_DILECTIO_HEAL]: 1,
+		[SkillConst_default.CD_FIDUS_ANIMUS]: 4,
+		[SkillConst_default.CD_MACE_BOOK_M]: 6,
+		[SkillConst_default.CD_MEDIALE_VOTUM]: 8,
+		[SkillConst_default.CD_BENEDICTUM]: 9,
+		[SkillConst_default.CD_RELIGIO]: 10,
+		[SkillConst_default.CD_FRAMEN]: 11,
+		[SkillConst_default.CD_PETITIO]: 13,
+		[SkillConst_default.CD_REPARATIO]: 15,
+		[SkillConst_default.CD_ARBITRIUM]: 18,
+		[SkillConst_default.CD_EFFLIGO]: 20,
+		[SkillConst_default.CD_PRESENS_ACIES]: 21,
+		[SkillConst_default.CD_ARGUTUS_TELUM]: 22,
+		[SkillConst_default.CD_ARGUTUS_VITA]: 23,
+		[SkillConst_default.CD_PNEUMATICUS_PROCELLA]: 25,
+		[SkillConst_default.CD_COMPETENTIA]: 29,
+		[SkillConst_default.CD_DIVINUS_FLOS]: 35
+	};
+	SkillTreeView[JobConst_default.BIOLO] = {
+		list: 4,
+		beforeJob: JobConst_default.GENETIC,
+		[SkillConst_default.BO_BIONIC_PHARMACY]: 0,
+		[SkillConst_default.BO_BIONICS_M]: 2,
+		[SkillConst_default.BO_THE_WHOLE_PROTECTION]: 7,
+		[SkillConst_default.BO_EXPLOSIVE_POWDER]: 8,
+		[SkillConst_default.BO_ACIDIFIED_ZONE_GROUND]: 9,
+		[SkillConst_default.BO_ACIDIFIED_ZONE_WIND]: 10,
+		[SkillConst_default.BO_CREEPER]: 12,
+		[SkillConst_default.BO_ADVANCE_PROTECTION]: 14,
+		[SkillConst_default.BO_MAYHEMIC_THORNS]: 15,
+		[SkillConst_default.BO_ACIDIFIED_ZONE_FIRE]: 16,
+		[SkillConst_default.BO_ACIDIFIED_ZONE_WATER]: 17,
+		[SkillConst_default.BO_WOODENWARRIOR]: 18,
+		[SkillConst_default.BO_WOODEN_FAIRY]: 19,
+		[SkillConst_default.BO_RESEARCHREPORT]: 24,
+		[SkillConst_default.BO_HELLTREE]: 25,
+		[SkillConst_default.BO_MYSTERY_POWDER]: 28,
+		[SkillConst_default.BO_DUST_EXPLOSION]: 29
+	};
+	SkillTreeView[JobConst_default.WINDHAWK] = {
+		list: 4,
+		beforeJob: JobConst_default.RANGER,
+		[SkillConst_default.WH_CRESCIVE_BOLT]: 0,
+		[SkillConst_default.WH_NATUREFRIENDLY]: 1,
+		[SkillConst_default.WH_ADVANCED_TRAP]: 3,
+		[SkillConst_default.WH_HAWK_M]: 5,
+		[SkillConst_default.WH_GALESTORM]: 7,
+		[SkillConst_default.WH_WIND_SIGN]: 8,
+		[SkillConst_default.WH_SOLIDTRAP]: 10,
+		[SkillConst_default.WH_DEEPBLINDTRAP]: 11,
+		[SkillConst_default.WH_HAWKRUSH]: 12,
+		[SkillConst_default.WH_FLAMETRAP]: 17,
+		[SkillConst_default.WH_SWIFTTRAP]: 18,
+		[SkillConst_default.WH_CALAMITYGALE]: 21,
+		[SkillConst_default.WH_HAWKBOOMERANG]: 26,
+		[SkillConst_default.WH_WILD_WALK]: 28
+	};
+	SkillTreeView[JobConst_default.TROUBADOUR] = {
+		list: 4,
+		beforeJob: JobConst_default.MINSTREL,
+		[SkillConst_default.TR_RHYTHMSHOOTING]: 1,
+		[SkillConst_default.TR_STAGE_MANNER]: 3,
+		[SkillConst_default.TR_SOUNDBLEND]: 7,
+		[SkillConst_default.TR_RETROSPECTION]: 9,
+		[SkillConst_default.TR_GEF_NOCTURN]: 10,
+		[SkillConst_default.TR_AIN_RHAPSODY]: 11,
+		[SkillConst_default.TR_METALIC_FURY]: 14,
+		[SkillConst_default.TR_ROSEBLOSSOM]: 15,
+		[SkillConst_default.TR_JAWAII_SERENADE]: 17,
+		[SkillConst_default.TR_MUSICAL_INTERLUDE]: 18,
+		[SkillConst_default.TR_PRON_MARCH]: 19,
+		[SkillConst_default.TR_MYSTIC_SYMPHONY]: 22,
+		[SkillConst_default.TR_ROKI_CAPRICCIO]: 24,
+		[SkillConst_default.TR_NIPELHEIM_REQUIEM]: 25,
+		[SkillConst_default.TR_KVASIR_SONATA]: 31,
+		[SkillConst_default.TR_RHYTHMICAL_WAVE]: 35
+	};
+	SkillTreeView[JobConst_default.TROUVERE] = {
+		list: 4,
+		beforeJob: JobConst_default.WANDERER,
+		[SkillConst_default.TR_RHYTHMSHOOTING]: 1,
+		[SkillConst_default.TR_STAGE_MANNER]: 3,
+		[SkillConst_default.TR_SOUNDBLEND]: 7,
+		[SkillConst_default.TR_RETROSPECTION]: 9,
+		[SkillConst_default.TR_GEF_NOCTURN]: 10,
+		[SkillConst_default.TR_AIN_RHAPSODY]: 11,
+		[SkillConst_default.TR_METALIC_FURY]: 14,
+		[SkillConst_default.TR_ROSEBLOSSOM]: 15,
+		[SkillConst_default.TR_JAWAII_SERENADE]: 17,
+		[SkillConst_default.TR_MUSICAL_INTERLUDE]: 18,
+		[SkillConst_default.TR_PRON_MARCH]: 19,
+		[SkillConst_default.TR_MYSTIC_SYMPHONY]: 22,
+		[SkillConst_default.TR_ROKI_CAPRICCIO]: 24,
+		[SkillConst_default.TR_NIPELHEIM_REQUIEM]: 25,
+		[SkillConst_default.TR_KVASIR_SONATA]: 31,
+		[SkillConst_default.TR_RHYTHMICAL_WAVE]: 35
+	};
+	SkillTreeView[JobConst_default.ABYSS_CHASER] = {
+		list: 4,
+		beforeJob: JobConst_default.SHADOW_CHASER,
+		[SkillConst_default.ABC_DAGGER_AND_BOW_M]: 1,
+		[SkillConst_default.ABC_MAGIC_SWORD_M]: 5,
+		[SkillConst_default.ABC_ABYSS_DAGGER]: 8,
+		[SkillConst_default.ABC_CHAIN_REACTION_SHOT]: 10,
+		[SkillConst_default.ABC_FROM_THE_ABYSS]: 12,
+		[SkillConst_default.ABC_STRIP_SHADOW]: 14,
+		[SkillConst_default.ABC_UNLUCKY_RUSH]: 15,
+		[SkillConst_default.ABC_DEFT_STAB]: 16,
+		[SkillConst_default.ABC_FRENZY_SHOT]: 17,
+		[SkillConst_default.ABC_ABYSS_SQUARE]: 19,
+		[SkillConst_default.ABC_ABYSS_SLAYER]: 23,
+		[SkillConst_default.ABC_ABYSS_STRIKE]: 26,
+		[SkillConst_default.ABC_HIT_AND_SLIDING]: 28,
+		[SkillConst_default.ABC_CHASING_BREAK]: 29,
+		[SkillConst_default.ABC_CHASING_SHOT]: 30,
+		[SkillConst_default.ABC_ABYSS_FLAME]: 31
+	};
+	SkillTreeView[JobConst_default.MEISTER] = {
+		list: 4,
+		beforeJob: JobConst_default.MECHANIC,
+		[SkillConst_default.MT_TWOAXEDEF]: 1,
+		[SkillConst_default.MT_M_MACHINE]: 3,
+		[SkillConst_default.MT_AXE_STOMP]: 8,
+		[SkillConst_default.MT_A_MACHINE]: 9,
+		[SkillConst_default.MT_D_MACHINE]: 10,
+		[SkillConst_default.MT_ABR_M]: 11,
+		[SkillConst_default.MT_SPARK_BLASTER]: 13,
+		[SkillConst_default.MT_MIGHTY_SMASH]: 14,
+		[SkillConst_default.MT_RUSH_QUAKE]: 15,
+		[SkillConst_default.MT_SUMMON_ABR_BATTLE_WARIOR]: 18,
+		[SkillConst_default.MT_SUMMON_ABR_DUAL_CANNON]: 19,
+		[SkillConst_default.MT_TRIPLE_LASER]: 20,
+		[SkillConst_default.MT_SUMMON_ABR_MOTHER_NET]: 26,
+		[SkillConst_default.MT_SUMMON_ABR_INFINITY]: 33,
+		[SkillConst_default.MT_RUSH_STRIKE]: 35,
+		[SkillConst_default.MT_POWERFUL_SWING]: 36,
+		[SkillConst_default.MT_ENERGY_CANNONADE]: 37
+	};
+	SkillTreeView[JobConst_default.ELEMENTAL_MASTER] = {
+		list: 4,
+		beforeJob: JobConst_default.SORCERER,
+		[SkillConst_default.EM_MAGIC_BOOK_M]: 2,
+		[SkillConst_default.EM_ELEMENTAL_SPIRIT_M]: 5,
+		[SkillConst_default.EM_DIAMOND_STORM]: 7,
+		[SkillConst_default.EM_CONFLAGRATION]: 8,
+		[SkillConst_default.EM_LIGHTNING_LAND]: 9,
+		[SkillConst_default.EM_SPELL_ENCHANTING]: 10,
+		[SkillConst_default.EM_ELEMENTAL_VEIL]: 12,
+		[SkillConst_default.EM_TERRA_DRIVE]: 15,
+		[SkillConst_default.EM_VENOM_SWAMP]: 16,
+		[SkillConst_default.EM_ACTIVITY_BURN]: 17,
+		[SkillConst_default.EM_SUMMON_ELEMENTAL_DILUVIO]: 18,
+		[SkillConst_default.EM_SUMMON_ELEMENTAL_ARDOR]: 19,
+		[SkillConst_default.EM_SUMMON_ELEMENTAL_PROCELLA]: 20,
+		[SkillConst_default.EM_INCREASING_ACTIVITY]: 24,
+		[SkillConst_default.EM_SUMMON_ELEMENTAL_SERPENS]: 26,
+		[SkillConst_default.EM_SUMMON_ELEMENTAL_TERREMOTUS]: 27,
+		[SkillConst_default.EM_ELEMENTAL_BUSTER]: 33,
+		[SkillConst_default.EM_PSYCHIC_STREAM]: 35
+	};
+	SkillTreeView[JobConst_default.SKY_EMPEROR] = {
+		list: 3,
+		beforeJob: JobConst_default.STAR_EMPEROR,
+		[SkillConst_default.SKE_WAR_BOOK_MASTERY]: 1,
+		[SkillConst_default.SKE_SKY_MASTERY]: 3,
+		[SkillConst_default.SKE_RISING_SUN]: 8,
+		[SkillConst_default.SKE_RISING_MOON]: 10,
+		[SkillConst_default.SKE_TWINKLING_GALAXY]: 12,
+		[SkillConst_default.SKE_NOON_BLAST]: 15,
+		[SkillConst_default.SKE_MIDNIGHT_KICK]: 17,
+		[SkillConst_default.SKE_STAR_BURST]: 19,
+		[SkillConst_default.SKE_SUNSET_BLAST]: 22,
+		[SkillConst_default.SKE_DAWN_BREAK]: 24,
+		[SkillConst_default.SKE_STAR_CANNON]: 26,
+		[SkillConst_default.SKE_ALL_IN_THE_SKY]: 30,
+		[SkillConst_default.SKE_ENCHANTING_SKY]: 32,
+		[SkillConst_default.SKE_SKY_SUN]: 35,
+		[SkillConst_default.SKE_SKY_MOON]: 36,
+		[SkillConst_default.SKE_STAR_LIGHT_KICK]: 37
+	};
+	SkillTreeView[JobConst_default.SOUL_ASCETIC] = {
+		list: 3,
+		beforeJob: JobConst_default.SOUL_REAPER,
+		[SkillConst_default.SOA_SOUL_MASTERY]: 2,
+		[SkillConst_default.SOA_TALISMAN_MASTERY]: 4,
+		[SkillConst_default.SOA_SOUL_GATHERING]: 8,
+		[SkillConst_default.SOA_TALISMAN_OF_PROTECTION]: 11,
+		[SkillConst_default.SOA_TALISMAN_OF_WARRIOR]: 12,
+		[SkillConst_default.SOA_TALISMAN_OF_MAGICIAN]: 13,
+		[SkillConst_default.SOA_EXORCISM_OF_MALICIOUS_SOUL]: 14,
+		[SkillConst_default.SOA_TALISMAN_OF_SOUL_STEALING]: 16,
+		[SkillConst_default.SOA_TOTEM_OF_TUTELARY]: 17,
+		[SkillConst_default.SOA_TALISMAN_OF_FIVE_ELEMENTS]: 19,
+		[SkillConst_default.SOA_TALISMAN_OF_BLUE_DRAGON]: 22,
+		[SkillConst_default.SOA_TALISMAN_OF_WHITE_TIGER]: 23,
+		[SkillConst_default.SOA_TALISMAN_OF_RED_PHOENIX]: 24,
+		[SkillConst_default.SOA_TALISMAN_OF_BLACK_TORTOISE]: 25,
+		[SkillConst_default.SOA_TALISMAN_OF_FOUR_BEARING_GOD]: 31,
+		[SkillConst_default.SOA_CIRCLE_OF_DIRECTIONS_AND_ELEMENTALS]: 38,
+		[SkillConst_default.SOA_SOUL_OF_HEAVEN_AND_EARTH]: 40
+	};
+	SkillTreeView[JobConst_default.NIGHT_WATCH] = {
+		list: 3,
+		beforeJob: JobConst_default.REBELLION,
+		[SkillConst_default.NW_P_F_I]: 2,
+		[SkillConst_default.NW_GRENADE_MASTERY]: 5,
+		[SkillConst_default.NW_INTENSIVE_AIM]: 9,
+		[SkillConst_default.NW_HIDDEN_CARD]: 10,
+		[SkillConst_default.NW_BASIC_GRENADE]: 12,
+		[SkillConst_default.NW_GRENADE_FRAGMENT]: 13,
+		[SkillConst_default.NW_THE_VIGILANTE_AT_NIGHT]: 14,
+		[SkillConst_default.NW_ONLY_ONE_BULLET]: 15,
+		[SkillConst_default.NW_SPIRAL_SHOOTING]: 16,
+		[SkillConst_default.NW_MAGAZINE_FOR_ONE]: 17,
+		[SkillConst_default.NW_WILD_FIRE]: 18,
+		[SkillConst_default.NW_HASTY_FIRE_IN_THE_HOLE]: 19,
+		[SkillConst_default.NW_GRENADES_DROPPING]: 26,
+		[SkillConst_default.NW_AUTO_FIRING_LAUNCHER]: 27,
+		[SkillConst_default.NW_MISSION_BOMBARD]: 33,
+		[SkillConst_default.NW_WILD_SHOT]: 35,
+		[SkillConst_default.NW_MIDNIGHT_FALLEN]: 36
+	};
+	SkillTreeView[JobConst_default.HYPER_NOVICE] = {
+		list: 3,
+		beforeJob: JobConst_default.SUPERNOVICE2,
+		[SkillConst_default.HN_SELFSTUDY_TATICS]: 0,
+		[SkillConst_default.HN_SELFSTUDY_SOCERY]: 3,
+		[SkillConst_default.HN_DOUBLEBOWLINGBASH]: 7,
+		[SkillConst_default.HN_SHIELD_CHAIN_RUSH]: 8,
+		[SkillConst_default.HN_METEOR_STORM_BUSTER]: 10,
+		[SkillConst_default.HN_JUPITEL_THUNDER_STORM]: 11,
+		[SkillConst_default.HN_JACK_FROST_NOVA]: 12,
+		[SkillConst_default.HN_HELLS_DRIVE]: 13,
+		[SkillConst_default.HN_MEGA_SONIC_BLOW]: 14,
+		[SkillConst_default.HN_SPIRAL_PIERCE_MAX]: 15,
+		[SkillConst_default.HN_GROUND_GRAVITATION]: 17,
+		[SkillConst_default.HN_NAPALM_VULCAN_STRIKE]: 18,
+		[SkillConst_default.HN_BREAKINGLIMIT]: 21,
+		[SkillConst_default.HN_RULEBREAK]: 24,
+		[SkillConst_default.HN_OVERCOMING_CRISIS]: 28
+	};
+	SkillTreeView[JobConst_default.SPIRIT_HANDLER] = {
+		list: 2,
+		beforeJob: JobConst_default.DO_SUMMONER,
+		[SkillConst_default.SH_MYSTICAL_CREATURE_MASTERY]: 3,
+		[SkillConst_default.SH_CHUL_HO_SONIC_CLAW]: 8,
+		[SkillConst_default.SH_KI_SUL_WATER_SPRAYING]: 10,
+		[SkillConst_default.SH_COLORS_OF_HYUN_ROK]: 12,
+		[SkillConst_default.SH_HOWLING_OF_CHUL_HO]: 15,
+		[SkillConst_default.SH_MARINE_FESTIVAL_OF_KI_SUL]: 17,
+		[SkillConst_default.SH_SANDY_FESTIVAL_OF_KI_SUL]: 18,
+		[SkillConst_default.SH_HYUN_ROKS_BREEZE]: 19,
+		[SkillConst_default.SH_HOGOGONG_STRIKE]: 22,
+		[SkillConst_default.SH_KI_SUL_RAMPAGE]: 24,
+		[SkillConst_default.SH_HYUN_ROK_CANNON]: 26,
+		[SkillConst_default.SH_COMMUNE_WITH_CHUL_HO]: 29,
+		[SkillConst_default.SH_COMMUNE_WITH_KI_SUL]: 31,
+		[SkillConst_default.SH_COMMUNE_WITH_HYUN_ROK]: 33,
+		[SkillConst_default.SH_TEMPORARY_COMMUNION]: 37,
+		[SkillConst_default.SH_BLESSING_OF_MYSTICAL_CREATURES]: 39,
+		[SkillConst_default.SH_CHUL_HO_BATTERING]: 42,
+		[SkillConst_default.SH_HYUN_ROK_SPIRIT_POWER]: 43
+	};
+	SkillTreeView[JobConst_default.SHIRANUI] = {
+		list: 3,
+		beforeJob: JobConst_default.OBORO,
+		[SkillConst_default.SS_SHINKIROU]: 0,
+		[SkillConst_default.SS_SEKIENHOU]: 6,
+		[SkillConst_default.SS_SHIMIRU]: 7,
+		[SkillConst_default.SS_KUNAIWAIKYOKU]: 9,
+		[SkillConst_default.SS_KAGEGARI]: 11,
+		[SkillConst_default.SS_REIKETSUHOU]: 13,
+		[SkillConst_default.SS_TOKEDASU]: 14,
+		[SkillConst_default.SS_KUNAIKAITEN]: 16,
+		[SkillConst_default.SS_FUUMASHOUAKU]: 17,
+		[SkillConst_default.SS_KAGENOMAI]: 18,
+		[SkillConst_default.SS_RAIDENPOU]: 20,
+		[SkillConst_default.SS_AKUMUKESU]: 21,
+		[SkillConst_default.SS_KUNAIKUSSETSU]: 23,
+		[SkillConst_default.SS_FUUMAKOUCHIKU]: 24,
+		[SkillConst_default.SS_KAGEGISSEN]: 25,
+		[SkillConst_default.SS_KINRYUUHOU]: 27,
+		[SkillConst_default.SS_HITOUAKUMU]: 30,
+		[SkillConst_default.SS_KAGEAKUMU]: 32,
+		[SkillConst_default.SS_ANTENPOU]: 34,
+		[SkillConst_default.SS_ANKOKURYUUAKUMU]: 41,
+		[SkillConst_default.SS_FOUR_CHARM]: 42
+	};
+	SkillTreeView[JobConst_default.SHINKIRO] = {
+		list: 3,
+		beforeJob: JobConst_default.KAGEROU,
+		[SkillConst_default.SS_SHINKIROU]: 0,
+		[SkillConst_default.SS_SEKIENHOU]: 6,
+		[SkillConst_default.SS_SHIMIRU]: 7,
+		[SkillConst_default.SS_KUNAIWAIKYOKU]: 9,
+		[SkillConst_default.SS_KAGEGARI]: 11,
+		[SkillConst_default.SS_REIKETSUHOU]: 13,
+		[SkillConst_default.SS_TOKEDASU]: 14,
+		[SkillConst_default.SS_KUNAIKAITEN]: 16,
+		[SkillConst_default.SS_FUUMASHOUAKU]: 17,
+		[SkillConst_default.SS_KAGENOMAI]: 18,
+		[SkillConst_default.SS_RAIDENPOU]: 20,
+		[SkillConst_default.SS_AKUMUKESU]: 21,
+		[SkillConst_default.SS_KUNAIKUSSETSU]: 23,
+		[SkillConst_default.SS_FUUMAKOUCHIKU]: 24,
+		[SkillConst_default.SS_KAGEGISSEN]: 25,
+		[SkillConst_default.SS_KINRYUUHOU]: 27,
+		[SkillConst_default.SS_HITOUAKUMU]: 30,
+		[SkillConst_default.SS_KAGEAKUMU]: 32,
+		[SkillConst_default.SS_ANTENPOU]: 34,
+		[SkillConst_default.SS_ANKOKURYUUAKUMU]: 41,
+		[SkillConst_default.SS_FOUR_CHARM]: 42
+	};
+	duplicateEntry$6(JobConst_default.NOVICE, JobConst_default.NOVICE_B);
+	duplicateEntry$6(JobConst_default.SWORDMAN, JobConst_default.SWORDMAN_B);
+	duplicateEntry$6(JobConst_default.MAGICIAN, JobConst_default.MAGICIAN_B);
+	duplicateEntry$6(JobConst_default.ARCHER, JobConst_default.ARCHER_B);
+	duplicateEntry$6(JobConst_default.ACOLYTE, JobConst_default.ACOLYTE_B);
+	duplicateEntry$6(JobConst_default.MERCHANT, JobConst_default.MERCHANT_B);
+	duplicateEntry$6(JobConst_default.THIEF, JobConst_default.THIEF_B);
+	duplicateEntry$6(JobConst_default.KNIGHT, JobConst_default.KNIGHT_B);
+	duplicateEntry$6(JobConst_default.KNIGHT2, JobConst_default.KNIGHT2_B);
+	duplicateEntry$6(JobConst_default.PRIEST, JobConst_default.PRIEST_B);
+	duplicateEntry$6(JobConst_default.WIZARD, JobConst_default.WIZARD_B);
+	duplicateEntry$6(JobConst_default.BLACKSMITH, JobConst_default.BLACKSMITH_B);
+	duplicateEntry$6(JobConst_default.HUNTER, JobConst_default.HUNTER_B);
+	duplicateEntry$6(JobConst_default.ASSASSIN, JobConst_default.ASSASSIN_B);
+	duplicateEntry$6(JobConst_default.CRUSADER, JobConst_default.CRUSADER_B);
+	duplicateEntry$6(JobConst_default.CRUSADER2, JobConst_default.CRUSADER2_B);
+	duplicateEntry$6(JobConst_default.MONK, JobConst_default.MONK_B);
+	duplicateEntry$6(JobConst_default.SAGE, JobConst_default.SAGE_B);
+	duplicateEntry$6(JobConst_default.ROGUE, JobConst_default.ROGUE_B);
+	duplicateEntry$6(JobConst_default.ALCHEMIST, JobConst_default.ALCHEMIST_B);
+	duplicateEntry$6(JobConst_default.BARD, JobConst_default.BARD_B);
+	duplicateEntry$6(JobConst_default.DANCER, JobConst_default.DANCER_B);
+	duplicateEntry$6(JobConst_default.NINJA, JobConst_default.NINJA_B);
+	duplicateEntry$6(JobConst_default.KAGEROU, JobConst_default.KAGEROU_B);
+	duplicateEntry$6(JobConst_default.OBORO, JobConst_default.OBORO_B);
+	duplicateEntry$6(JobConst_default.TAEKWON, JobConst_default.TAEKWON_B);
+	duplicateEntry$6(JobConst_default.STAR_B, JobConst_default.STAR_B);
+	duplicateEntry$6(JobConst_default.STAR2_B, JobConst_default.STAR2_B);
+	duplicateEntry$6(JobConst_default.LINKER, JobConst_default.LINKER_B);
+	duplicateEntry$6(JobConst_default.GUNSLINGER, JobConst_default.GUNSLINGER_B);
+	duplicateEntry$6(JobConst_default.REBELLION, JobConst_default.REBELLION_B);
+	duplicateEntry$6(JobConst_default.STAR_EMPEROR, JobConst_default.EMPEROR_B);
+	duplicateEntry$6(JobConst_default.STAR_EMPEROR, JobConst_default.EMPEROR2_B);
+	duplicateEntry$6(JobConst_default.SOUL_REAPER, JobConst_default.REAPER_B);
+	duplicateEntry$6(JobConst_default.NOVICE, JobConst_default.NOVICE_H);
+	duplicateEntry$6(JobConst_default.SWORDMAN, JobConst_default.SWORDMAN_H);
+	duplicateEntry$6(JobConst_default.MAGICIAN, JobConst_default.MAGICIAN_H);
+	duplicateEntry$6(JobConst_default.ARCHER, JobConst_default.ARCHER_H);
+	duplicateEntry$6(JobConst_default.ACOLYTE, JobConst_default.ACOLYTE_H);
+	duplicateEntry$6(JobConst_default.MERCHANT, JobConst_default.MERCHANT_H);
+	duplicateEntry$6(JobConst_default.THIEF, JobConst_default.THIEF_H);
+	duplicateEntry$6(JobConst_default.RUNE_KNIGHT, JobConst_default.RUNE_KNIGHT_H, JobConst_default.RUNE_KNIGHT_B);
+	duplicateEntry$6(JobConst_default.RUNE_KNIGHT, JobConst_default.RUNE_KNIGHT2, JobConst_default.RUNE_KNIGHT2_H, JobConst_default.RUNE_KNIGHT2_B);
+	duplicateEntry$6(JobConst_default.WARLOCK, JobConst_default.WARLOCK_H, JobConst_default.WARLOCK_B);
+	duplicateEntry$6(JobConst_default.RANGER, JobConst_default.RANGER_H, JobConst_default.RANGER_B);
+	duplicateEntry$6(JobConst_default.RANGER, JobConst_default.RANGER2, JobConst_default.RANGER2_H, JobConst_default.RANGER2_B);
+	duplicateEntry$6(JobConst_default.ARCHBISHOP, JobConst_default.ARCHBISHOP_H, JobConst_default.ARCHBISHOP_B);
+	duplicateEntry$6(JobConst_default.MECHANIC, JobConst_default.MECHANIC_H, JobConst_default.MECHANIC_B);
+	duplicateEntry$6(JobConst_default.MECHANIC, JobConst_default.MECHANIC2, JobConst_default.MECHANIC2_H, JobConst_default.MECHANIC2_B);
+	duplicateEntry$6(JobConst_default.GUILLOTINE_CROSS, JobConst_default.GUILLOTINE_CROSS_H, JobConst_default.GUILLOTINE_CROSS_B);
+	duplicateEntry$6(JobConst_default.ROYAL_GUARD, JobConst_default.ROYAL_GUARD_H, JobConst_default.ROYAL_GUARD_B);
+	duplicateEntry$6(JobConst_default.ROYAL_GUARD, JobConst_default.ROYAL_GUARD2, JobConst_default.ROYAL_GUARD2_H, JobConst_default.ROYAL_GUARD2_B);
+	duplicateEntry$6(JobConst_default.SORCERER, JobConst_default.SORCERER_H, JobConst_default.SORCERER_B);
+	duplicateEntry$6(JobConst_default.MINSTREL, JobConst_default.MINSTREL_H, JobConst_default.MINSTREL_B);
+	duplicateEntry$6(JobConst_default.WANDERER, JobConst_default.WANDERER_H, JobConst_default.WANDERER_B);
+	duplicateEntry$6(JobConst_default.SURA, JobConst_default.SURA_H, JobConst_default.SURA_B);
+	duplicateEntry$6(JobConst_default.GENETIC, JobConst_default.GENETIC_H, JobConst_default.GENETIC_B);
+	duplicateEntry$6(JobConst_default.SHADOW_CHASER, JobConst_default.SHADOW_CHASER_H, JobConst_default.SHADOW_CHASER_B);
+	duplicateEntry$6(JobConst_default.DO_SUMMONER, JobConst_default.DO_SUMMONER_B);
+	duplicateEntry$6(JobConst_default.NOVICE, JobConst_default.PORING_NOVICE, JobConst_default.PORING_NOVICE_H, JobConst_default.PORING_NOVICE_B);
+	duplicateEntry$6(JobConst_default.ACOLYTE, JobConst_default.SHEEP_ACO, JobConst_default.SHEEP_ACO_H, JobConst_default.SHEEP_ACO_B);
+	duplicateEntry$6(JobConst_default.ARCHER, JobConst_default.OSTRICH_ARCHER, JobConst_default.OSTRICH_ARCHER_H, JobConst_default.OSTRICH_ARCHER_B);
+	duplicateEntry$6(JobConst_default.MAGICIAN, JobConst_default.FOX_MAGICIAN, JobConst_default.FOX_MAGICIAN_H, JobConst_default.FOX_MAGICIAN_B);
+	duplicateEntry$6(JobConst_default.MERCHANT, JobConst_default.PIG_MERCHANT, JobConst_default.PIG_MERCHANT_H, JobConst_default.PIG_MERCHANT_B);
+	duplicateEntry$6(JobConst_default.SWORDMAN, JobConst_default.PECO_SWORD, JobConst_default.PECO_SWORD_H, JobConst_default.PECO_SWORD_B);
+	duplicateEntry$6(JobConst_default.THIEF, JobConst_default.DOG_THIEF, JobConst_default.DOG_THIEF_H, JobConst_default.DOG_THIEF_B);
+	duplicateEntry$6(JobConst_default.PRIEST, JobConst_default.SHEEP_PRIEST, JobConst_default.SHEEP_PRIEST_B);
+	duplicateEntry$6(JobConst_default.HUNTER, JobConst_default.OSTRICH_HUNTER, JobConst_default.OSTRICH_HUNTER_B);
+	duplicateEntry$6(JobConst_default.WIZARD, JobConst_default.FOX_WIZ, JobConst_default.FOX_WIZ_B);
+	duplicateEntry$6(JobConst_default.BLACKSMITH, JobConst_default.PIG_BLACKSMITH, JobConst_default.PIG_BLACKSMITH_B);
+	duplicateEntry$6(JobConst_default.KNIGHT, JobConst_default.LION_KNIGHT, JobConst_default.LION_KNIGHT_B);
+	duplicateEntry$6(JobConst_default.ASSASSIN, JobConst_default.DOG_ASSASSIN, JobConst_default.DOG_ASSASSIN_B);
+	duplicateEntry$6(JobConst_default.MONK, JobConst_default.SHEEP_MONK, JobConst_default.SHEEP_MONK_B);
+	duplicateEntry$6(JobConst_default.BARD, JobConst_default.OSTRICH_BARD, JobConst_default.OSTRICH_BARD_B);
+	duplicateEntry$6(JobConst_default.DANCER, JobConst_default.OSTRICH_DANCER, JobConst_default.OSTRICH_DANCER_B);
+	duplicateEntry$6(JobConst_default.SAGE, JobConst_default.FOX_SAGE, JobConst_default.FOX_SAGE_B);
+	duplicateEntry$6(JobConst_default.ALCHEMIST, JobConst_default.PIG_ALCHE, JobConst_default.PIG_ALCHE_B);
+	duplicateEntry$6(JobConst_default.CRUSADER, JobConst_default.LION_CRUSADER, JobConst_default.LION_CRUSADER_B);
+	duplicateEntry$6(JobConst_default.ROGUE, JobConst_default.DOG_ROGUE, JobConst_default.DOG_ROGUE_B);
+	duplicateEntry$6(JobConst_default.ARCHBISHOP, JobConst_default.SHEEP_ARCB, JobConst_default.SHEEP_ARCB_B);
+	duplicateEntry$6(JobConst_default.RANGER, JobConst_default.OSTRICH_RANGER, JobConst_default.OSTRICH_RANGER_B);
+	duplicateEntry$6(JobConst_default.WARLOCK, JobConst_default.FOX_WARLOCK, JobConst_default.FOX_WARLOCK_B);
+	duplicateEntry$6(JobConst_default.MECHANIC, JobConst_default.PIG_MECHANIC, JobConst_default.PIG_MECHANIC_B);
+	duplicateEntry$6(JobConst_default.KNIGHT, JobConst_default.LION_RUNE_KNIGHT, JobConst_default.LION_RUNE_KNIGHT_B);
+	duplicateEntry$6(JobConst_default.GUILLOTINE_CROSS, JobConst_default.DOG_G_CROSS, JobConst_default.DOG_G_CROSS_B);
+	duplicateEntry$6(JobConst_default.SURA, JobConst_default.SHEEP_SURA, JobConst_default.SHEEP_SURA_B);
+	duplicateEntry$6(JobConst_default.MINSTREL, JobConst_default.OSTRICH_MINSTREL, JobConst_default.OSTRICH_MINSTREL_B);
+	duplicateEntry$6(JobConst_default.WANDER, JobConst_default.OSTRICH_WANDER, JobConst_default.OSTRICH_WANDER_B);
+	duplicateEntry$6(JobConst_default.SORCERER, JobConst_default.FOX_SORCERER, JobConst_default.FOX_SORCERER_B);
+	duplicateEntry$6(JobConst_default.GENETIC, JobConst_default.PIG_GENETIC, JobConst_default.PIG_GENETIC_B);
+	duplicateEntry$6(JobConst_default.ROYAL_GUARD, JobConst_default.LION_ROYAL_GUARD, JobConst_default.LION_ROYAL_GUARD_B);
+	duplicateEntry$6(JobConst_default.SHADOW_CHASER, JobConst_default.DOG_CHASER, JobConst_default.DOG_CHASER_B);
+	duplicateEntry$6(JobConst_default.SUPERNOVICE, JobConst_default.PORING_SNOVICE, JobConst_default.PORING_SNOVICE_B, JobConst_default.PORING_SNOVICE2, JobConst_default.PORING_SNOVICE2_B);
+	duplicateEntry$6(JobConst_default.NINJA, JobConst_default.FROG_NINJA, JobConst_default.FROG_NINJA_B);
+	duplicateEntry$6(JobConst_default.GUNSLINGER, JobConst_default.PECO_GUNNER, JobConst_default.PECO_GUNNER_B);
+	duplicateEntry$6(JobConst_default.TAEKWON, JobConst_default.PORING_TAEKWON, JobConst_default.PORING_TAEKWON_B);
+	duplicateEntry$6(JobConst_default.STAR, JobConst_default.PORING_STAR, JobConst_default.PORING_STAR_B);
+	duplicateEntry$6(JobConst_default.LINKER, JobConst_default.FROG_LINKER, JobConst_default.FROG_LINKER_B);
+	duplicateEntry$6(JobConst_default.KAGEROU, JobConst_default.FROG_KAGEROU, JobConst_default.FROG_KAGEROU_B);
+	duplicateEntry$6(JobConst_default.OBORO, JobConst_default.FROG_OBORO, JobConst_default.FROG_OBORO_B);
+	duplicateEntry$6(JobConst_default.REBELLION, JobConst_default.PECO_REBELLION, JobConst_default.PECO_REBELLION_B);
+	duplicateEntry$6(JobConst_default.WINDHAWK, JobConst_default.WINDHAWK2);
+	duplicateEntry$6(JobConst_default.MEISTER, JobConst_default.MEISTER2);
+	duplicateEntry$6(JobConst_default.DRAGON_KNIGHT, JobConst_default.DRAGON_KNIGHT2);
+	duplicateEntry$6(JobConst_default.IMPERIAL_GUARD, JobConst_default.IMPERIAL_GUARD2);
+	duplicateEntry$6(JobConst_default.SKY_EMPEROR, JobConst_default.SKY_EMPEROR2);
+}));
+// src/DB/Skills/SkillTreeMerge.js
+/**
+* Put the tree back to the built-in layout, dropping every job and position a
+* previously loaded client file added.
+*
+* @param {object} tree - SkillTreeView, changed in place
+* @param {object} [builtIn] - the layout to restore
+*/
+function resetSkillTree(tree, builtIn = BuiltInSkillTreeView) {
+	for (const jobId of Object.keys(tree)) if (!(jobId in builtIn)) delete tree[jobId];
+	for (const [jobId, entry] of Object.entries(builtIn)) tree[jobId] = { ...entry };
+}
+/**
+* For each job a client file defined, put back the built-in position of any
+* skill the file leaves out, or the next free slot when the file has taken
+* that one. Positions the file set are never moved.
+*
+* @param {object} tree - SkillTreeView after the file was read, changed in place
+* @param {Iterable} jobIds - the jobs the file defined
+* @param {object} [builtIn] - the built-in layout
+*/
+function keepBuiltInSkills(tree, jobIds, builtIn = BuiltInSkillTreeView) {
+	for (const jobId of jobIds) {
+		const entry = tree[jobId];
+		const base = builtIn[jobId];
+		if (!entry || !base) continue;
+		const taken = new Set(Object.keys(entry).filter(isSkill).map((key) => entry[key]));
+		let next = Math.max(-1, ...taken) + 1;
+		for (const [skillId, pos] of Object.entries(base)) {
+			if (!isSkill(skillId) || skillId in entry) continue;
+			let slot = pos;
+			if (taken.has(slot)) {
+				while (taken.has(next)) next++;
+				slot = next;
+			}
+			entry[skillId] = slot;
+			taken.add(slot);
+		}
+	}
+}
+var isSkill, BuiltInSkillTreeView, BuiltInTreeGroup;
+var init_SkillTreeMerge = __esmMin((() => {
+	init_SkillTreeView();
+	isSkill = (key) => /^\d+$/.test(key);
+	BuiltInSkillTreeView = Object.freeze(Object.fromEntries(Object.entries(SkillTreeView).map(([jobId, entry]) => [jobId, Object.freeze({ ...entry })])));
+	BuiltInTreeGroup = (() => {
+		const first = /* @__PURE__ */ new Map();
+		const group = {};
+		for (const [jobId, entry] of Object.entries(SkillTreeView)) {
+			if (!first.has(entry)) first.set(entry, jobId);
+			group[jobId] = first.get(entry);
+		}
+		return Object.freeze(group);
+	})();
+}));
+// src/DB/Skills/SkillLoaders.js
+function encodeSkidFingerprint(skidMap) {
+	const sorted = Object.keys(skidMap).sort().map((key) => [key, skidMap[key]]);
+	return new TextEncoder().encode(JSON.stringify(sorted));
+}
+async function bindSkidToLua(luaInstance, skidSnapshot) {
+	luaInstance.ctx.SKID = skidSnapshot;
+	await luaInstance.doString(`
+		if SKID then
+			__SKID_ORIGINAL = SKID
+			SKID = setmetatable({}, {
+				__index = function(t, k)
+					local id = __SKID_ORIGINAL[k]
+					return id ~= nil and id or 0
+				end
+			})
+		end
+	`);
+}
+function createSkillLoaders(DB, getUserCharpage) {
+	const userStringDecoder = CodepageManager;
+	const resolveUserCharpage = typeof getUserCharpage === "function" ? getUserCharpage : () => getUserCharpage;
+	function loadSkillInfoList(filename, callback, onEnd) {
+		Client.loadFile(filename, async function(file) {
+			try {
+				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+				if (!buffer || !(buffer.byteLength > 0)) return;
+				const userCharpage = resolveUserCharpage();
+				const skidSnapshot = { ...SkillConst_default };
+				const skidBytes = encodeSkidFingerprint(skidSnapshot);
+				const { data: parsedSkills, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "skillInfoList",
+					sourceKey: filename,
+					buffers: [buffer, skidBytes],
+					charpage: userCharpage,
+					parserVersion: SKILL_INFO_PARSER_VERSION,
+					parse: async () => {
+						console.log("Loading file \"" + filename + "\"...");
+						const skills = {};
+						const ctx = lua.ctx;
+						const jobIdWithJT = { ...JobConst_default };
+						for (const [key, value] of Object.entries(JobConst_default)) jobIdWithJT[`JT_${key}`] = value;
+						ctx.JOBID = jobIdWithJT;
+						await lua.doString(`
+								if JOBID then
+									__JOBID_ORIGINAL = JOBID
+									JOBID = setmetatable({}, {
+										__index = function(t, k)
+											local id = __JOBID_ORIGINAL[k]
+											return id ~= nil and id or 0
+										end
+									})
+								end
+							`);
+						ctx.AddSkillInfo = (skillId, resName, skillName, maxLv, spAmount, bSeperateLv, attackRange, skillScale) => {
+							const toArray = (v) => {
+								if (Array.isArray(v)) return v;
+								if (typeof v === "object" && v !== null) return Object.keys(v).map(Number).sort((a, b) => a - b).map((k) => v[k]);
+								return [];
+							};
+							skills[skillId] = {
+								Name: userStringDecoder.decode(resName),
+								SkillName: userStringDecoder.decode(skillName, userCharpage),
+								MaxLv: maxLv,
+								SpAmount: toArray(spAmount),
+								bSeperateLv,
+								AttackRange: toArray(attackRange),
+								SkillScale: skillScale,
+								NeedSkillList: {},
+								_NeedSkillList: []
+							};
+							return 1;
+						};
+						ctx.SetSkillPassive = (skillId) => {
+							if (skills[skillId]) skills[skillId].IsPassive = true;
+							return 1;
+						};
+						ctx.AddSkillRequirement = (skillId, requiredSkillId, requiredLevel) => {
+							skills[skillId]._NeedSkillList.push([requiredSkillId, requiredLevel]);
+							return 1;
+						};
+						ctx.AddJobSkillRequirement = (skillId, jobId, requiredSkillId, requiredLevel) => {
+							if (!skills[skillId].NeedSkillList[jobId]) skills[skillId].NeedSkillList[jobId] = [];
+							skills[skillId].NeedSkillList[jobId].push([requiredSkillId, requiredLevel]);
+							return 1;
+						};
+						await bindSkidToLua(lua, skidSnapshot);
+						try {
+							lua.mountFile("skillinfolist.lub", buffer);
+							await lua.doFile("skillinfolist.lub");
+							lua.doStringSync(`
+									function main_skillInfoList()
+										if not SKILL_INFO_LIST then
+											return false, "Error: SKILL_INFO_LIST is nil or not a table"
+										end
+
+										for skillId, skillData in pairs(SKILL_INFO_LIST) do
+											local resName = skillData[1] or ""
+											local skillName = skillData.SkillName or ""
+											local maxLv = skillData.MaxLv or 1
+											local spAmount = skillData.SpAmount or {}
+											local bSeperateLv = skillData.bSeperateLv or false
+											local attackRange = skillData.AttackRange or {}
+											local skillScale = skillData.SkillScale or {}
+
+											result, msg = AddSkillInfo(skillId, resName, skillName, maxLv, spAmount, bSeperateLv, attackRange, skillScale)
+											if not result then
+												return false, msg
+											end
+
+											if skillData.IsPassive == true then
+												SetSkillPassive(skillId)
+											end
+
+											if skillData._NeedSkillList then
+												for _, req in ipairs(skillData._NeedSkillList) do
+													if req[1] and req[2] then
+														AddSkillRequirement(skillId, req[1], req[2])
+													end
+												end
+											end
+
+											if skillData.NeedSkillList then
+												for jobId, reqList in pairs(skillData.NeedSkillList) do
+													if reqList then
+														for _, req in ipairs(reqList) do
+															if req[1] and req[2] then
+																AddJobSkillRequirement(skillId, jobId, req[1], req[2])
+															end
+														end
+													end
+												end
+											end
+										end
+										return true, "good"
+									end
+									main_skillInfoList()
+								`);
+						} finally {
+							lua.unmountFile("skillinfolist.lub");
+						}
+						return skills;
+					}
+				});
+				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
+				if (parsedSkills) Object.assign(SkillInfo, parsedSkills);
+			} catch (error) {
+				console.error("[loadSkillInfoList] Error: ", error);
+			} finally {
+				onEnd();
+			}
+		}, onEnd);
+	}
+	function loadSkillTreeView(filename, callback, onEnd) {
+		const inheritFilename = DB.LUA_PATH + "skillinfoz/jobinheritlist.lub";
+		Client.loadFile(inheritFilename, function(inheritFile) {
+			const inheritBuffer = inheritFile instanceof ArrayBuffer ? new Uint8Array(inheritFile) : inheritFile;
+			loadSkillTreeViewData(filename, inheritFilename, inheritBuffer, callback, onEnd);
+		}, onEnd);
+	}
+	function loadSkillTreeViewData(filename, inheritFilename, inheritBuffer, callback, onEnd) {
+		resetSkillTree(SkillTreeView);
+		Client.loadFile(filename, async function(file) {
+			try {
+				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+				if (!buffer || !(buffer.byteLength > 0)) return;
+				const skidSnapshot = { ...SkillConst_default };
+				const skidBytes = encodeSkidFingerprint(skidSnapshot);
+				const { data: parsedTree, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "skillTreeView",
+					sourceKey: [inheritFilename, filename],
+					buffers: [
+						inheritBuffer,
+						buffer,
+						skidBytes
+					],
+					charpage: "default",
+					parserVersion: SKILL_TREE_PARSER_VERSION,
+					parse: async () => {
+						console.log(`Loading file "${inheritFilename}"...`);
+						console.log("Loading file \"" + filename + "\"...");
+						const jobs = {};
+						const fileJobs = [];
+						const ctx = lua.ctx;
+						const jobIdWithJT = { ...JobConst_default };
+						for (const [key, value] of Object.entries(JobConst_default)) jobIdWithJT[`JT_${key}`] = value;
+						ctx.JOBID = jobIdWithJT;
+						ctx.AddSkillTreeView = function(jobId, beforeJob) {
+							let list = 1;
+							if (jobId === JobConst_default.NOVICE) list = 1;
+							else if (jobId < JobConst_default.KNIGHT || jobId === JobConst_default.TAEKWON || jobId >= JobConst_default.SUPERNOVICE && jobId <= JobConst_default.NINJA || jobId == JobConst_default.DO_SUMMONER || jobId == JobConst_default.DRUID) list = 1;
+							else if (jobId < JobConst_default.NOVICE_H || jobId == JobConst_default.STAR || jobId == JobConst_default.LINKER || jobId >= JobConst_default.KAGEROU && jobId <= JobConst_default.REBELLION || jobId == JobConst_default.SUPERNOVICE2 || jobId == JobConst_default.SPIRIT_HANDLER || jobId == JobConst_default.KARNOS) list = 2;
+							else if (jobId <= JobConst_default.THIEF_H && jobId >= JobConst_default.NOVICE_H || jobId >= JobConst_default.NOVICE_B && jobId <= JobConst_default.THIEF_B || jobId == JobConst_default.DO_SUMMONER_B || jobId == JobConst_default.NINJA_B || jobId == JobConst_default.TAEKWON_B || jobId == JobConst_default.GUNSLINGER_B) list = 1;
+							else if (jobId < JobConst_default.RUNE_KNIGHT || jobId >= JobConst_default.KNIGHT_B && jobId <= JobConst_default.DANCER_B || jobId >= JobConst_default.KAGEROU_B && jobId <= JobConst_default.REBELLION_B) list = 2;
+							else if (jobId < JobConst_default.DRAGON_KNIGHT || jobId == JobConst_default.STAR_EMPEROR || jobId == JobConst_default.SOUL_REAPER || jobId >= JobConst_default.RUNE_KNIGHT_B && jobId <= JobConst_default.SHADOW_CHASER_B || jobId === JobConst_default.EMPEROR_B || jobId === JobConst_default.REAPER_B || jobId == JobConst_default.ALITEA) list = 3;
+							else if (jobId <= JobConst_default.TROUVERE || jobId >= JobConst_default.SKY_EMPEROR && jobId <= JobConst_default.HYPER_NOVICE) list = 4;
+							else {
+								list = 1;
+								console.error(`[loadSkillTreeViewData] Failed to find inherith list job: (${jobId})`);
+							}
+							fileJobs.push(jobId);
+							jobs[jobId] = {
+								list,
+								beforeJob
+							};
+							return 1;
+						};
+						ctx.AddSkillToJob = function(jobId, pos, skillId) {
+							if (jobs[jobId]) jobs[jobId][skillId] = Number(pos);
+							return 1;
+						};
+						try {
+							lua.mountFile("jobinheritlist.lub", inheritBuffer);
+							await lua.doFile("jobinheritlist.lub");
+							lua.doStringSync(`
+									JobSkillTab = {}
+
+									function JobSkillTab.ChangeSkillTabName(in_job, in_1sttab, in_2ndtab, in_3rdtab, in_4thtab)
+										local tbl = {
+											job = in_job,
+											TabName1st = in_1sttab,
+											TabName2nd = in_2ndtab,
+											TabName3rd = in_3rdtab,
+											TabName4th = in_4thtab
+										}
+										JobSkillTab[#JobSkillTab + 1] = tbl
+										return true
+									end
+								`);
+							ctx.SKID = skidSnapshot;
+							await lua.doString(`
+									if SKID then
+										__SKID_ORIGINAL = SKID
+										SKID = setmetatable({}, {
+											__index = function(t, k)
+												local id = __SKID_ORIGINAL[k]
+												return id ~= nil and id or 0
+											end
+										})
+									end
+								`);
+							lua.mountFile("skilltreeview.lub", buffer);
+							await lua.doFile("skilltreeview.lub");
+							lua.doStringSync(`
+									function main_skillTreeView()
+										if not SKILL_TREEVIEW_FOR_JOB then
+											return false, "Error: SKILL_TREEVIEW_FOR_JOB is nil or not a table"
+										end
+
+										for jobId, skillData in pairs(SKILL_TREEVIEW_FOR_JOB) do
+											local beforeJob = JOB_INHERIT_LIST[jobId] or nil
+											result, msg = AddSkillTreeView(jobId, beforeJob)
+											if not result then
+												return false, msg
+											end
+
+											for pos, skillId in pairs(skillData) do
+												result, msg = AddSkillToJob(jobId, pos, skillId)
+												if not result then
+													return false, msg
+												end
+											end
+										end
+										return true, "good"
+									end
+									main_skillTreeView()
+								`);
+						} finally {
+							lua.unmountFile("skilltreeview.lub");
+							lua.unmountFile("jobinheritlist.lub");
+						}
+						return {
+							jobs,
+							fileJobs
+						};
+					}
+				});
+				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
+				if (parsedTree) {
+					Object.assign(SkillTreeView, parsedTree.jobs);
+					keepBuiltInSkills(SkillTreeView, new Set(parsedTree.fileJobs));
+				}
+			} catch (error) {
+				console.error("[loadSkillTreeView] Error: ", error);
+			} finally {
+				onEnd();
+			}
+		}, onEnd);
+	}
+	return {
+		loadSkillInfoList,
+		loadSkillTreeView
+	};
+}
+var SKILL_INFO_PARSER_VERSION, SKILL_TREE_PARSER_VERSION;
+var init_SkillLoaders = __esmMin((() => {
+	init_CodepageManager();
+	init_LuaRuntime();
+	init_ParsedTableCache();
+	init_JobConst();
+	init_SkillConst();
+	init_SkillInfo();
+	init_SkillTreeView();
+	init_SkillTreeMerge();
+	init_Client();
+	SKILL_INFO_PARSER_VERSION = 3;
+	SKILL_TREE_PARSER_VERSION = 2;
 }));
 // src/Core/Events.js
 var _events$1, _tick$1, _uid, Events;
@@ -222007,6 +225962,13 @@ function toStoredPath(path) {
 	return _storeDir + path.replace(_unsafeChars, encodeChar);
 }
 /**
+* @param {string} path
+* @returns {string} the name an HTTP fallback download is stored under
+*/
+function toHttpCachePath(path) {
+	return _httpCacheDir + path.replace(_unsafeChars, encodeChar);
+}
+/**
 * @param {string} name
 * @returns {string} the name it was stored for
 */
@@ -222091,6 +226053,10 @@ function processUpload(index) {
 		for (i = 0, count = entries.length; i < count; ++i) entries[i].moveTo(_fs_sync.root, entries[i].name);
 		tmpDir.removeRecursively();
 		_files.length = 0;
+		try {
+			_fs_sync.root.getFile(_fullClientMarker, { create: true });
+			_hasUploadedFullClient = true;
+		} catch (_e) {}
 		trigger("onuploaded");
 		return;
 	}
@@ -222160,7 +226126,7 @@ function buildHierarchy() {
 function trigger(eventname) {
 	if (_events[eventname]) _events[eventname].apply(null, Array.prototype.slice.call(arguments, 1));
 }
-var _files, _clientSize, _streamOffset, _events, _fs_sync, _fs$1, _available, _save, _storeDir, _writeDir, _writeCount, _unsafeChars, FileSystem;
+var _files, _clientSize, _streamOffset, _events, _fs_sync, _fs$1, _available, _save, _fullClientMarker, _hasUploadedFullClient, _storeDir, _httpCacheDir, _writeDir, _writeCount, _unsafeChars, FileSystem;
 var init_FileSystem$1 = __esmMin((() => {
 	_files = [];
 	_clientSize = 0;
@@ -222168,11 +226134,23 @@ var init_FileSystem$1 = __esmMin((() => {
 	_events = {};
 	_available = !!(self.requestFileSystemSync || self.webkitRequestFileSystemSync);
 	_save = false;
+	_fullClientMarker = ".fullclient-uploaded";
+	_hasUploadedFullClient = false;
 	_storeDir = "cache-v2/";
+	_httpCacheDir = "http-cache-v1/";
 	_writeDir = "cache-write/";
 	_writeCount = 0;
 	_unsafeChars = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\x20-\x7e]|%/g;
 	FileSystem = class FileSystem {
+		/**
+		* Check whether FileSystem holds user-uploaded FullClient files (as opposed to
+		* legacy HTTP downloads saved via saveFiles).
+		*
+		* @returns {boolean}
+		*/
+		static hasFullClient() {
+			return _files.length > 0 || _hasUploadedFullClient;
+		}
 		/**
 		* Bind an event
 		*
@@ -222212,10 +226190,12 @@ var init_FileSystem$1 = __esmMin((() => {
 		* Get a file in FileSystem (async)
 		*
 		* @param {string} filename
-		* @param {function} once loaded
-		* @param {function} callback if not found
+		* @param {function} onload - once loaded
+		* @param {function} onerror - callback if not found
+		* @param {object} [options={}]
+		* @param {boolean} [options.skipHttpCache=false] - Bypass HTTP fallback directory (`http-cache-v1/`)
 		*/
-		static getFile(filename, onload, onerror) {
+		static getFile(filename, onload, onerror, options = {}) {
 			filename = filename.replace(/\\/g, "/");
 			if (!_available || _files.length) {
 				let i;
@@ -222227,7 +226207,11 @@ var init_FileSystem$1 = __esmMin((() => {
 				onerror();
 				return;
 			}
-			const paths = [toStoredPath(filename), filename];
+			const paths = options && options.skipHttpCache ? [toStoredPath(filename), filename] : [
+				toStoredPath(filename),
+				filename,
+				toHttpCachePath(filename)
+			];
 			function tryPath(i) {
 				if (i >= paths.length) {
 					onerror();
@@ -222254,7 +226238,7 @@ var init_FileSystem$1 = __esmMin((() => {
 		*/
 		static saveFile(filePath, buffer) {
 			if (!_save || !_available) return;
-			const filename = toStoredPath(filePath.replace(/\\/g, "/"));
+			const filename = toHttpCachePath(filePath.replace(/\\/g, "/"));
 			const directories = filename.split("/");
 			const name = directories.pop();
 			let path = "";
@@ -222314,6 +226298,7 @@ var init_FileSystem$1 = __esmMin((() => {
 		static cleanup() {
 			let i, count;
 			const entries = _fs_sync.root.createReader().readEntries();
+			_hasUploadedFullClient = false;
 			let retryCount = 0;
 			const maxRetries = 3;
 			function removeWithRetry(entry, callback) {
@@ -222357,6 +226342,11 @@ var init_FileSystem$1 = __esmMin((() => {
 					FileSystem.cleanup();
 					buildHierarchy();
 					processUpload(0);
+				} else try {
+					const marker = _fs_sync.root.getFile(_fullClientMarker, { create: false });
+					_hasUploadedFullClient = !!(marker && marker.isFile);
+				} catch (_e) {
+					_hasUploadedFullClient = false;
 				}
 				_save = save;
 				trigger("onready");
@@ -222365,7 +226355,114 @@ var init_FileSystem$1 = __esmMin((() => {
 	};
 }));
 // src/Core/FileManager.js
-var fs, _batchQueue, _batchTimer, FileManager;
+/**
+* Extract HTTP caching headers from a Fetch Headers object.
+*
+* @param {Headers} headers
+* @returns {object}
+*/
+function extractFetchHeaders(headers) {
+	if (!headers || typeof headers.get !== "function") return {};
+	return {
+		etag: headers.get("etag"),
+		cacheControl: headers.get("cache-control"),
+		expires: headers.get("expires"),
+		lastModified: headers.get("last-modified"),
+		age: headers.get("age"),
+		date: headers.get("date"),
+		contentType: headers.get("content-type") || ""
+	};
+}
+/**
+* Determine whether a target URL is cross-origin relative to the current execution context.
+*
+* @param {string} url
+* @returns {boolean}
+*/
+function isCrossOriginUrl(url) {
+	try {
+		const base = typeof self !== "undefined" && self.location && self.location.href ? self.location.href : void 0;
+		if (!base) return false;
+		const current = new URL(base);
+		if (current.origin === "null") return false;
+		return new URL(url, base).origin !== current.origin;
+	} catch (_e) {
+		return false;
+	}
+}
+/**
+* Perform an HTTP GET request using Fetch API (with XHR fallback),
+* supporting conditional If-None-Match requests and HTTP 304 responses.
+*
+* @param {string} url
+* @param {string|null} etag
+* @returns {Promise<{status: number, buffer: ArrayBuffer|null, headers: object, isCors: boolean}>}
+*/
+function fetchRemoteResource(url, etag) {
+	if (typeof fetch !== "undefined") return fetch(url, etag ? { headers: { "If-None-Match": etag } } : void 0).then((response) => {
+		const headers = extractFetchHeaders(response.headers);
+		const isCors = typeof response.type === "string" ? response.type === "cors" : isCrossOriginUrl(response.url || url);
+		if (response.status === 304) return {
+			status: 304,
+			buffer: null,
+			headers,
+			isCors
+		};
+		if (!response.ok) throw new Error("HTTP " + response.status);
+		if (headers.contentType.indexOf("text/html") !== -1) throw new Error("Received HTML instead of binary data (likely 404 page)");
+		return response.arrayBuffer().then((buffer) => ({
+			status: response.status,
+			buffer,
+			headers,
+			isCors
+		}));
+	});
+	return new Promise((resolve, reject) => {
+		const xhr = new XMLHttpRequest();
+		xhr.open("GET", url, true);
+		xhr.responseType = "arraybuffer";
+		if (etag) xhr.setRequestHeader("If-None-Match", etag);
+		xhr.onload = () => {
+			const headers = {
+				etag: xhr.getResponseHeader("ETag"),
+				cacheControl: xhr.getResponseHeader("Cache-Control"),
+				expires: xhr.getResponseHeader("Expires"),
+				lastModified: xhr.getResponseHeader("Last-Modified"),
+				age: xhr.getResponseHeader("Age"),
+				date: xhr.getResponseHeader("Date"),
+				contentType: xhr.getResponseHeader("Content-Type") || ""
+			};
+			const isCors = isCrossOriginUrl(xhr.responseURL || url);
+			if (xhr.status === 304) resolve({
+				status: 304,
+				buffer: null,
+				headers,
+				isCors
+			});
+			else if (xhr.status === 200) {
+				if (headers.contentType.indexOf("text/html") !== -1) {
+					reject(/* @__PURE__ */ new Error("Received HTML instead of binary data (likely 404 page)"));
+					return;
+				}
+				resolve({
+					status: 200,
+					buffer: xhr.response,
+					headers,
+					isCors
+				});
+			} else reject(/* @__PURE__ */ new Error("HTTP " + xhr.status));
+		};
+		xhr.onerror = () => {
+			reject(/* @__PURE__ */ new Error("Network error"));
+		};
+		try {
+			xhr.send(null);
+		} catch (e) {
+			reject(e);
+		}
+	});
+}
+var fs, _batchQueue, _batchTimer, _inFlightRequests, FileManager;
 var init_FileManager = __esmMin((() => {
 	init_GameFile();
 	init_World();
@@ -222377,18 +226474,58 @@ var init_FileManager = __esmMin((() => {
 	init_Str();
 	init_Imf();
 	init_FileSystem$1();
+	init_ResourceCache();
 	fs = null;
 	if (typeof process !== "undefined" && process.versions?.electron) try {
 		fs = Function("return require")()("fs");
 	} catch {}
 	_batchQueue = [];
 	_batchTimer = null;
+	_inFlightRequests = /* @__PURE__ */ new Map();
 	FileManager = class FileManager {
 		/**
 		* Where is the remote client located ?
 		* @var {string} http
 		*/
 		static remoteClient = "";
+		/**
+		* Optional client/data version identifier used to scope persistent cache entries.
+		* @var {string}
+		*/
+		static cacheVersion = "";
+		/**
+		* Whether the persistent IndexedDB resource cache is enabled for remote fetches.
+		* @var {boolean}
+		*/
+		static enableResourceCache = true;
+		/**
+		* Get the active persistent cache namespace for the current remoteClient and cacheVersion.
+		*
+		* @returns {string}
+		*/
+		static getCacheNamespace() {
+			return ResourceCache.buildNamespace(FileManager.remoteClient, FileManager.cacheVersion);
+		}
+		/**
+		* Clear persistent cached remote resources.
+		*
+		* @param {boolean} [currentNamespaceOnly=false]
+		* @returns {Promise<boolean>}
+		*/
+		static clearCache(currentNamespaceOnly = false) {
+			const namespace = currentNamespaceOnly ? FileManager.getCacheNamespace() : null;
+			return ResourceCache.clear(namespace);
+		}
+		/**
+		* Retrieve persistent cache usage statistics.
+		*
+		* @param {boolean} [currentNamespaceOnly=false]
+		* @returns {Promise<{available: boolean, count: number, totalSize: number, namespace: string|null}>}
+		*/
+		static getCacheStats(currentNamespaceOnly = false) {
+			const namespace = currentNamespaceOnly ? FileManager.getCacheNamespace() : null;
+			return ResourceCache.getStats(namespace);
+		}
 		/**
 		* List of Game Archives loads
 		* @var {array} GameFile[]
@@ -222497,19 +226634,21 @@ var init_FileManager = __esmMin((() => {
 				callback(fs.readFileSync(filename));
 				return;
 			}
+			const searchGameFilesOrRemote = () => {
+				const path = filename.replace(/\//g, "\\");
+				const fileList = FileManager.gameFiles;
+				const count = fileList.length;
+				for (let i = 0; i < count; ++i) if (fileList[i].getFile(path, callback)) return;
+				FileManager.getHTTP(filename, callback);
+			};
+			const usePersistentCache = FileManager.enableResourceCache && ResourceCache.isAvailable();
 			FileSystem.getFile(filename, function onFound(file) {
 				const reader = new FileReader();
 				reader.onloadend = function onLoad(event) {
 					callback(event.target.result);
 				};
 				reader.readAsArrayBuffer(file);
-			}, function onNotFound() {
-				const path = filename.replace(/\//g, "\\");
-				const fileList = FileManager.gameFiles;
-				const count = fileList.length;
-				for (let i = 0; i < count; ++i) if (fileList[i].getFile(path, callback)) return;
-				FileManager.getHTTP(filename, callback);
-			});
+			}, searchGameFilesOrRemote, { skipHttpCache: usePersistentCache });
 		}
 		/**
 		* Trying to load a file from the remote host
@@ -222528,36 +226667,111 @@ var init_FileManager = __esmMin((() => {
 				callback(url);
 				return;
 			}
-			if (typeof fetch !== "undefined") {
-				fetch(url).then(function(response) {
-					if (!response.ok) throw new Error("HTTP " + response.status);
-					if ((response.headers.get("content-type") || "").indexOf("text/html") !== -1) throw new Error("Received HTML instead of binary data (likely 404 page)");
-					return response.arrayBuffer();
-				}).then((buffer) => {
-					callback(buffer);
-					FileSystem.saveFile(filename, buffer);
-				}).catch(() => {
-					callback(null, "Can't get file");
-				});
+			const namespace = FileManager.getCacheNamespace();
+			const normalizedPath = ResourceCache.normalizePath(filename);
+			const inflightKey = `${namespace}::${normalizedPath}`;
+			const existingWaiters = _inFlightRequests.get(inflightKey);
+			if (existingWaiters) {
+				existingWaiters.push(callback);
 				return;
 			}
-			const xhr = new XMLHttpRequest();
-			xhr.open("GET", url, true);
-			xhr.responseType = "arraybuffer";
-			xhr.onload = () => {
-				if (xhr.status == 200) {
-					callback(xhr.response);
-					FileSystem.saveFile(filename, xhr.response);
-				} else callback(null, "Can't get file");
+			const waiters = [callback];
+			_inFlightRequests.set(inflightKey, waiters);
+			const finish = (buffer, error) => {
+				_inFlightRequests.delete(inflightKey);
+				for (let i = 0; i < waiters.length; ++i) try {
+					if (error !== void 0) waiters[i](buffer, error);
+					else waiters[i](buffer);
+				} catch (cbErr) {
+					console.error("[FileManager] Callback error for", filename, cbErr);
+				}
 			};
-			xhr.onerror = () => {
-				callback(null, "Can't get file");
-			};
-			try {
-				xhr.send(null);
-			} catch (_e) {
-				callback(null, "Can't get file");
+			FileManager._resolveRemoteResource(filename, normalizedPath, url, namespace).then((result) => {
+				finish(result.buffer, result.error);
+			}).catch(() => {
+				finish(null, "Can't get file");
+			});
+		}
+		/**
+		* Resolve a remote resource using the persistent cache and HTTP ETag validation.
+		*
+		* @param {string} filename
+		* @param {string} normalizedPath
+		* @param {string} url
+		* @param {string} namespace
+		* @returns {Promise<{buffer: ArrayBuffer|null, error?: string}>}
+		*/
+		static async _resolveRemoteResource(filename, normalizedPath, url, namespace) {
+			const useCache = FileManager.enableResourceCache && ResourceCache.isAvailable();
+			let cachedEntry = null;
+			let cacheStatus = "miss";
+			if (useCache) {
+				cachedEntry = await ResourceCache.get(normalizedPath, namespace);
+				cacheStatus = ResourceCache.evaluateEntry(cachedEntry);
+				if (cacheStatus === "fresh") {
+					ResourceCache.touch(cachedEntry);
+					return { buffer: cachedEntry.data };
+				}
 			}
+			const conditionalEtag = cacheStatus === "revalidate" && cachedEntry?.etag ? cachedEntry.etag : null;
+			let response;
+			try {
+				response = await fetchRemoteResource(url, conditionalEtag);
+			} catch (err) {
+				if (conditionalEtag && err instanceof TypeError) try {
+					response = await fetchRemoteResource(url, null);
+				} catch (_retryErr) {
+					return {
+						buffer: null,
+						error: "Can't get file"
+					};
+				}
+				else return {
+					buffer: null,
+					error: "Can't get file"
+				};
+			}
+			if (response.status === 304) {
+				if (cachedEntry && cachedEntry.data && cachedEntry.data.byteLength > 0) {
+					if (useCache) ResourceCache.refreshMetadata(normalizedPath, {
+						expectedEtag: conditionalEtag,
+						etag: response.headers.etag,
+						cacheControl: response.headers.cacheControl,
+						expires: response.headers.expires,
+						lastModified: response.headers.lastModified,
+						age: response.headers.age,
+						date: response.headers.date,
+						isCors: response.isCors
+					}, namespace);
+					return { buffer: cachedEntry.data };
+				}
+				try {
+					response = await fetchRemoteResource(url, null);
+				} catch (_e) {
+					return {
+						buffer: null,
+						error: "Can't get file"
+					};
+				}
+			}
+			if (response.buffer) {
+				if (useCache) ResourceCache.set(normalizedPath, response.buffer, {
+					etag: response.headers.etag,
+					cacheControl: response.headers.cacheControl,
+					expires: response.headers.expires,
+					lastModified: response.headers.lastModified,
+					age: response.headers.age,
+					date: response.headers.date,
+					isCors: response.isCors,
+					source: "remote"
+				}, namespace);
+				else FileSystem.saveFile(filename, response.buffer);
+				return { buffer: response.buffer };
+			}
+			return {
+				buffer: null,
+				error: "Can't get file"
+			};
 		}
 		static getBatchHTTP(filename, callback) {
 			if (!FileManager.remoteClient) {
@@ -232084,1854 +236298,6 @@ var init_ButtonTooltip = __esmMin((() => {
 	EDGE$1 = 3;
 	_box = null;
 	_owner = null;
-}));
-// src/DB/Skills/SkillTreeView.js
-function duplicateEntry$6(origin) {
-	const value = SkillTreeView[origin];
-	for (let i = 1, count = arguments.length; i < count; ++i) SkillTreeView[arguments[i]] = value;
-}
-var SkillTreeView;
-var init_SkillTreeView = __esmMin((() => {
-	init_SkillConst();
-	init_JobConst();
-	SkillTreeView = {};
-	SkillTreeView[JobConst_default.NOVICE] = {
-		list: 1,
-		beforeJob: null,
-		[SkillConst_default.NV_BASIC]: 0,
-		[SkillConst_default.NV_FIRSTAID]: 7,
-		[SkillConst_default.NV_TRICKDEAD]: 14
-	};
-	SkillTreeView[JobConst_default.SWORDMAN] = {
-		list: 1,
-		beforeJob: JobConst_default.NOVICE,
-		[SkillConst_default.SM_SWORD]: 1,
-		[SkillConst_default.SM_RECOVERY]: 2,
-		[SkillConst_default.SM_BASH]: 3,
-		[SkillConst_default.SM_PROVOKE]: 4,
-		[SkillConst_default.SM_AUTOBERSERK]: 5,
-		[SkillConst_default.SM_MOVINGRECOVERY]: 6,
-		[SkillConst_default.SM_TWOHAND]: 8,
-		[SkillConst_default.SM_MAGNUM]: 10,
-		[SkillConst_default.SM_ENDURE]: 11,
-		[SkillConst_default.SM_FATALBLOW]: 12
-	};
-	SkillTreeView[JobConst_default.MAGICIAN] = {
-		list: 1,
-		beforeJob: JobConst_default.NOVICE,
-		[SkillConst_default.MG_STONECURSE]: 1,
-		[SkillConst_default.MG_COLDBOLT]: 2,
-		[SkillConst_default.MG_LIGHTNINGBOLT]: 3,
-		[SkillConst_default.MG_NAPALMBEAT]: 4,
-		[SkillConst_default.MG_FIREBOLT]: 5,
-		[SkillConst_default.MG_SIGHT]: 6,
-		[SkillConst_default.MG_SRECOVERY]: 8,
-		[SkillConst_default.MG_FROSTDIVER]: 9,
-		[SkillConst_default.MG_THUNDERSTORM]: 10,
-		[SkillConst_default.MG_SOULSTRIKE]: 11,
-		[SkillConst_default.MG_FIREBALL]: 12,
-		[SkillConst_default.MG_ENERGYCOAT]: 13,
-		[SkillConst_default.MG_SAFETYWALL]: 18,
-		[SkillConst_default.MG_FIREWALL]: 19
-	};
-	SkillTreeView[JobConst_default.ARCHER] = {
-		list: 1,
-		beforeJob: JobConst_default.NOVICE,
-		[SkillConst_default.AC_DOUBLE]: 2,
-		[SkillConst_default.AC_OWL]: 3,
-		[SkillConst_default.AC_CHARGEARROW]: 5,
-		[SkillConst_default.AC_SHOWER]: 9,
-		[SkillConst_default.AC_VULTURE]: 10,
-		[SkillConst_default.AC_MAKINGARROW]: 12,
-		[SkillConst_default.AC_CONCENTRATION]: 17
-	};
-	SkillTreeView[JobConst_default.ACOLYTE] = {
-		list: 1,
-		beforeJob: JobConst_default.NOVICE,
-		[SkillConst_default.AL_RUWACH]: 1,
-		[SkillConst_default.AL_HEAL]: 2,
-		[SkillConst_default.AL_HOLYWATER]: 3,
-		[SkillConst_default.AL_DP]: 5,
-		[SkillConst_default.AL_HOLYLIGHT]: 6,
-		[SkillConst_default.AL_TELEPORT]: 8,
-		[SkillConst_default.AL_CURE]: 9,
-		[SkillConst_default.AL_INCAGI]: 10,
-		[SkillConst_default.AL_BLESSING]: 11,
-		[SkillConst_default.AL_DEMONBANE]: 12,
-		[SkillConst_default.AL_ANGELUS]: 13,
-		[SkillConst_default.AL_WARP]: 15,
-		[SkillConst_default.AL_DECAGI]: 17,
-		[SkillConst_default.AL_CRUCIS]: 19,
-		[SkillConst_default.AL_PNEUMA]: 22
-	};
-	SkillTreeView[JobConst_default.MERCHANT] = {
-		list: 1,
-		beforeJob: JobConst_default.NOVICE,
-		[SkillConst_default.MC_INCCARRY]: 1,
-		[SkillConst_default.MC_MAMMONITE]: 3,
-		[SkillConst_default.MC_IDENTIFY]: 4,
-		[SkillConst_default.MC_LOUD]: 5,
-		[SkillConst_default.MC_DISCOUNT]: 8,
-		[SkillConst_default.MC_PUSHCART]: 9,
-		[SkillConst_default.MC_CHANGECART]: 12,
-		[SkillConst_default.MC_CARTDECORATE]: 13,
-		[SkillConst_default.MC_OVERCHARGE]: 15,
-		[SkillConst_default.MC_VENDING]: 16,
-		[SkillConst_default.MC_CARTREVOLUTION]: 19
-	};
-	SkillTreeView[JobConst_default.THIEF] = {
-		list: 1,
-		beforeJob: JobConst_default.NOVICE,
-		[SkillConst_default.TF_DOUBLE]: 1,
-		[SkillConst_default.TF_STEAL]: 2,
-		[SkillConst_default.TF_POISON]: 3,
-		[SkillConst_default.TF_SPRINKLESAND]: 4,
-		[SkillConst_default.TF_THROWSTONE]: 5,
-		[SkillConst_default.TF_MISS]: 8,
-		[SkillConst_default.TF_HIDING]: 9,
-		[SkillConst_default.TF_DETOXIFY]: 10,
-		[SkillConst_default.TF_BACKSLIDING]: 11,
-		[SkillConst_default.TF_PICKSTONE]: 12
-	};
-	SkillTreeView[JobConst_default.KNIGHT] = {
-		list: 2,
-		beforeJob: JobConst_default.SWORDMAN,
-		[SkillConst_default.KN_TWOHANDQUICKEN]: 0,
-		[SkillConst_default.KN_AUTOCOUNTER]: 1,
-		[SkillConst_default.KN_RIDING]: 2,
-		[SkillConst_default.KN_SPEARMASTERY]: 3,
-		[SkillConst_default.KN_CHARGEATK]: 6,
-		[SkillConst_default.KN_BOWLINGBASH]: 8,
-		[SkillConst_default.KN_CAVALIERMASTERY]: 9,
-		[SkillConst_default.KN_PIERCE]: 10,
-		[SkillConst_default.KN_ONEHAND]: 13,
-		[SkillConst_default.KN_SPEARBOOMERANG]: 16,
-		[SkillConst_default.KN_SPEARSTAB]: 17,
-		[SkillConst_default.KN_BRANDISHSPEAR]: 24
-	};
-	SkillTreeView[JobConst_default.PRIEST] = {
-		list: 2,
-		beforeJob: JobConst_default.ACOLYTE,
-		[SkillConst_default.PR_KYRIE]: 0,
-		[SkillConst_default.PR_MAGNIFICAT]: 1,
-		[SkillConst_default.PR_STRECOVERY]: 2,
-		[SkillConst_default.MG_SRECOVERY]: 3,
-		[SkillConst_default.PR_LEXDIVINA]: 4,
-		[SkillConst_default.PR_IMPOSITIO]: 5,
-		[SkillConst_default.PR_SANCTUARY]: 6,
-		[SkillConst_default.PR_GLORIA]: 7,
-		[SkillConst_default.PR_SLOWPOISON]: 8,
-		[SkillConst_default.ALL_RESURRECTION]: 9,
-		[SkillConst_default.PR_LEXAETERNA]: 11,
-		[SkillConst_default.PR_SUFFRAGIUM]: 12,
-		[SkillConst_default.PR_ASPERSIO]: 13,
-		[SkillConst_default.PR_BENEDICTIO]: 14,
-		[SkillConst_default.PR_MACEMASTERY]: 15,
-		[SkillConst_default.PR_TURNUNDEAD]: 16,
-		[SkillConst_default.MG_SAFETYWALL]: 20,
-		[SkillConst_default.PR_MAGNUS]: 25,
-		[SkillConst_default.PR_REDEMPTIO]: 27
-	};
-	SkillTreeView[JobConst_default.WIZARD] = {
-		list: 2,
-		beforeJob: JobConst_default.MAGICIAN,
-		[SkillConst_default.WZ_ESTIMATION]: 0,
-		[SkillConst_default.WZ_ICEWALL]: 1,
-		[SkillConst_default.WZ_JUPITEL]: 2,
-		[SkillConst_default.WZ_EARTHSPIKE]: 3,
-		[SkillConst_default.WZ_SIGHTRASHER]: 4,
-		[SkillConst_default.WZ_FIREPILLAR]: 5,
-		[SkillConst_default.WZ_SIGHTBLASTER]: 6,
-		[SkillConst_default.WZ_FROSTNOVA]: 8,
-		[SkillConst_default.WZ_VERMILION]: 9,
-		[SkillConst_default.WZ_HEAVENDRIVE]: 10,
-		[SkillConst_default.WZ_METEOR]: 11,
-		[SkillConst_default.WZ_WATERBALL]: 15,
-		[SkillConst_default.WZ_QUAGMIRE]: 17,
-		[SkillConst_default.WZ_STORMGUST]: 22
-	};
-	SkillTreeView[JobConst_default.BLACKSMITH] = {
-		list: 2,
-		beforeJob: JobConst_default.MERCHANT,
-		[SkillConst_default.BS_IRON]: 0,
-		[SkillConst_default.BS_HILTBINDING]: 1,
-		[SkillConst_default.BS_SKINTEMPER]: 2,
-		[SkillConst_default.BS_HAMMERFALL]: 3,
-		[SkillConst_default.BS_DAGGER]: 5,
-		[SkillConst_default.BS_STEEL]: 7,
-		[SkillConst_default.BS_ENCHANTEDSTONE]: 8,
-		[SkillConst_default.BS_WEAPONRESEARCH]: 9,
-		[SkillConst_default.BS_ADRENALINE]: 10,
-		[SkillConst_default.BS_SPEAR]: 11,
-		[SkillConst_default.BS_SWORD]: 12,
-		[SkillConst_default.BS_KNUCKLE]: 13,
-		[SkillConst_default.BS_FINDINGORE]: 14,
-		[SkillConst_default.BS_ORIDEOCON]: 15,
-		[SkillConst_default.BS_REPAIRWEAPON]: 16,
-		[SkillConst_default.BS_WEAPONPERFECT]: 17,
-		[SkillConst_default.BS_OVERTHRUST]: 18,
-		[SkillConst_default.BS_TWOHANDSWORD]: 19,
-		[SkillConst_default.BS_MACE]: 20,
-		[SkillConst_default.BS_MAXIMIZE]: 24,
-		[SkillConst_default.BS_AXE]: 26,
-		[SkillConst_default.BS_ADRENALINE2]: 31,
-		[SkillConst_default.BS_GREED]: 33,
-		[SkillConst_default.BS_UNFAIRLYTRICK]: 34
-	};
-	SkillTreeView[JobConst_default.HUNTER] = {
-		list: 2,
-		beforeJob: JobConst_default.ARCHER,
-		[SkillConst_default.HT_BEASTBANE]: 0,
-		[SkillConst_default.HT_SKIDTRAP]: 2,
-		[SkillConst_default.HT_LANDMINE]: 4,
-		[SkillConst_default.HT_POWER]: 6,
-		[SkillConst_default.HT_FALCON]: 7,
-		[SkillConst_default.HT_FLASHER]: 9,
-		[SkillConst_default.HT_ANKLESNARE]: 10,
-		[SkillConst_default.HT_REMOVETRAP]: 11,
-		[SkillConst_default.HT_PHANTASMIC]: 13,
-		[SkillConst_default.HT_BLITZBEAT]: 14,
-		[SkillConst_default.HT_SANDMAN]: 15,
-		[SkillConst_default.HT_FREEZINGTRAP]: 16,
-		[SkillConst_default.HT_SHOCKWAVE]: 17,
-		[SkillConst_default.HT_SPRINGTRAP]: 18,
-		[SkillConst_default.HT_DETECTING]: 19,
-		[SkillConst_default.HT_STEELCROW]: 21,
-		[SkillConst_default.HT_BLASTMINE]: 22,
-		[SkillConst_default.HT_TALKIEBOX]: 24,
-		[SkillConst_default.HT_CLAYMORETRAP]: 29
-	};
-	SkillTreeView[JobConst_default.ASSASSIN] = {
-		list: 2,
-		beforeJob: JobConst_default.THIEF,
-		[SkillConst_default.AS_RIGHT]: 0,
-		[SkillConst_default.AS_KATAR]: 1,
-		[SkillConst_default.AS_CLOAKING]: 2,
-		[SkillConst_default.AS_ENCHANTPOISON]: 3,
-		[SkillConst_default.AS_VENOMKNIFE]: 6,
-		[SkillConst_default.AS_LEFT]: 7,
-		[SkillConst_default.AS_SONICBLOW]: 8,
-		[SkillConst_default.AS_VENOMDUST]: 10,
-		[SkillConst_default.AS_POISONREACT]: 11,
-		[SkillConst_default.AS_SONICACCEL]: 13,
-		[SkillConst_default.AS_GRIMTOOTH]: 15,
-		[SkillConst_default.AS_SPLASHER]: 17
-	};
-	SkillTreeView[JobConst_default.CRUSADER] = {
-		list: 2,
-		beforeJob: JobConst_default.SWORDMAN,
-		[SkillConst_default.CR_TRUST]: 0,
-		[SkillConst_default.CR_AUTOGUARD]: 2,
-		[SkillConst_default.KN_SPEARMASTERY]: 4,
-		[SkillConst_default.KN_RIDING]: 5,
-		[SkillConst_default.CR_SHRINK]: 6,
-		[SkillConst_default.AL_CURE]: 7,
-		[SkillConst_default.CR_HOLYCROSS]: 8,
-		[SkillConst_default.CR_SHIELDCHARGE]: 9,
-		[SkillConst_default.CR_SPEARQUICKEN]: 11,
-		[SkillConst_default.KN_CAVALIERMASTERY]: 12,
-		[SkillConst_default.AL_DP]: 14,
-		[SkillConst_default.CR_GRANDCROSS]: 15,
-		[SkillConst_default.CR_SHIELDBOOMERANG]: 16,
-		[SkillConst_default.AL_DEMONBANE]: 21,
-		[SkillConst_default.CR_REFLECTSHIELD]: 23,
-		[SkillConst_default.CR_DEFENDER]: 24,
-		[SkillConst_default.AL_HEAL]: 28,
-		[SkillConst_default.CR_DEVOTION]: 29,
-		[SkillConst_default.CR_PROVIDENCE]: 35
-	};
-	SkillTreeView[JobConst_default.MONK] = {
-		list: 2,
-		beforeJob: JobConst_default.ACOLYTE,
-		[SkillConst_default.MO_IRONHAND]: 0,
-		[SkillConst_default.MO_CALLSPIRITS]: 1,
-		[SkillConst_default.MO_DODGE]: 2,
-		[SkillConst_default.MO_TRIPLEATTACK]: 3,
-		[SkillConst_default.MO_KITRANSLATION]: 5,
-		[SkillConst_default.MO_ABSORBSPIRITS]: 7,
-		[SkillConst_default.MO_INVESTIGATE]: 8,
-		[SkillConst_default.MO_BLADESTOP]: 9,
-		[SkillConst_default.MO_CHAINCOMBO]: 10,
-		[SkillConst_default.MO_BALKYOUNG]: 12,
-		[SkillConst_default.MO_EXPLOSIONSPIRITS]: 14,
-		[SkillConst_default.MO_FINGEROFFENSIVE]: 15,
-		[SkillConst_default.MO_SPIRITSRECOVERY]: 16,
-		[SkillConst_default.MO_COMBOFINISH]: 17,
-		[SkillConst_default.MO_EXTREMITYFIST]: 22,
-		[SkillConst_default.MO_STEELBODY]: 24,
-		[SkillConst_default.MO_BODYRELOCATION]: 30
-	};
-	SkillTreeView[JobConst_default.SAGE] = {
-		list: 2,
-		beforeJob: JobConst_default.MAGICIAN,
-		[SkillConst_default.SA_ADVANCEDBOOK]: 0,
-		[SkillConst_default.WZ_ESTIMATION]: 1,
-		[SkillConst_default.SA_ELEMENTWATER]: 2,
-		[SkillConst_default.SA_ELEMENTWIND]: 3,
-		[SkillConst_default.SA_ELEMENTGROUND]: 4,
-		[SkillConst_default.SA_ELEMENTFIRE]: 5,
-		[SkillConst_default.SA_CREATECON]: 6,
-		[SkillConst_default.SA_DRAGONOLOGY]: 7,
-		[SkillConst_default.SA_SEISMICWEAPON]: 8,
-		[SkillConst_default.SA_CASTCANCEL]: 9,
-		[SkillConst_default.SA_MAGICROD]: 10,
-		[SkillConst_default.SA_FROSTWEAPON]: 11,
-		[SkillConst_default.SA_LIGHTNINGLOADER]: 12,
-		[SkillConst_default.SA_FLAMELAUNCHER]: 13,
-		[SkillConst_default.WZ_EARTHSPIKE]: 15,
-		[SkillConst_default.SA_FREECAST]: 16,
-		[SkillConst_default.SA_SPELLBREAKER]: 17,
-		[SkillConst_default.SA_DELUGE]: 18,
-		[SkillConst_default.SA_VIOLENTGALE]: 19,
-		[SkillConst_default.SA_VOLCANO]: 20,
-		[SkillConst_default.WZ_HEAVENDRIVE]: 22,
-		[SkillConst_default.SA_AUTOSPELL]: 23,
-		[SkillConst_default.SA_DISPELL]: 24,
-		[SkillConst_default.SA_LANDPROTECTOR]: 26,
-		[SkillConst_default.SA_ABRACADABRA]: 33
-	};
-	SkillTreeView[JobConst_default.ROGUE] = {
-		list: 2,
-		beforeJob: JobConst_default.THIEF,
-		[SkillConst_default.AC_VULTURE]: 0,
-		[SkillConst_default.RG_TUNNELDRIVE]: 1,
-		[SkillConst_default.RG_SNATCHER]: 2,
-		[SkillConst_default.RG_STRIPHELM]: 3,
-		[SkillConst_default.SM_SWORD]: 4,
-		[SkillConst_default.RG_CLOSECONFINE]: 5,
-		[SkillConst_default.AC_DOUBLE]: 7,
-		[SkillConst_default.RG_STEALCOIN]: 9,
-		[SkillConst_default.RG_STRIPSHIELD]: 10,
-		[SkillConst_default.RG_GANGSTER]: 11,
-		[SkillConst_default.HT_REMOVETRAP]: 14,
-		[SkillConst_default.RG_BACKSTAP]: 16,
-		[SkillConst_default.RG_STRIPARMOR]: 17,
-		[SkillConst_default.RG_CLEANER]: 18,
-		[SkillConst_default.RG_COMPULSION]: 19,
-		[SkillConst_default.RG_RAID]: 22,
-		[SkillConst_default.RG_STRIPWEAPON]: 24,
-		[SkillConst_default.RG_FLAGGRAFFITI]: 25,
-		[SkillConst_default.RG_INTIMIDATE]: 29,
-		[SkillConst_default.RG_GRAFFITI]: 32,
-		[SkillConst_default.RG_PLAGIARISM]: 36
-	};
-	SkillTreeView[JobConst_default.ALCHEMIST] = {
-		list: 2,
-		beforeJob: JobConst_default.MERCHANT,
-		[SkillConst_default.AM_LEARNINGPOTION]: 0,
-		[SkillConst_default.AM_SPHEREMINE]: 1,
-		[SkillConst_default.AM_AXEMASTERY]: 2,
-		[SkillConst_default.AM_CP_HELM]: 3,
-		[SkillConst_default.AM_BIOETHICS]: 4,
-		[SkillConst_default.AM_TWILIGHT1]: 6,
-		[SkillConst_default.AM_PHARMACY]: 7,
-		[SkillConst_default.AM_POTIONPITCHER]: 8,
-		[SkillConst_default.AM_CP_SHIELD]: 10,
-		[SkillConst_default.AM_REST]: 11,
-		[SkillConst_default.AM_BERSERKPITCHER]: 12,
-		[SkillConst_default.AM_TWILIGHT2]: 13,
-		[SkillConst_default.AM_DEMONSTRATION]: 15,
-		[SkillConst_default.AM_CP_ARMOR]: 17,
-		[SkillConst_default.AM_CALLHOMUN]: 18,
-		[SkillConst_default.AM_TWILIGHT3]: 20,
-		[SkillConst_default.AM_ACIDTERROR]: 22,
-		[SkillConst_default.AM_CP_WEAPON]: 24,
-		[SkillConst_default.AM_RESURRECTHOMUN]: 25,
-		[SkillConst_default.AM_CANNIBALIZE]: 29
-	};
-	SkillTreeView[JobConst_default.BARD] = {
-		list: 2,
-		beforeJob: JobConst_default.ARCHER,
-		[SkillConst_default.BD_ADAPTATION]: 0,
-		[SkillConst_default.BA_MUSICALLESSON]: 1,
-		[SkillConst_default.BA_DISSONANCE]: 3,
-		[SkillConst_default.BA_PANGVOICE]: 5,
-		[SkillConst_default.BD_ENCORE]: 7,
-		[SkillConst_default.BA_MUSICALSTRIKE]: 8,
-		[SkillConst_default.BA_WHISTLE]: 9,
-		[SkillConst_default.BA_ASSASSINCROSS]: 10,
-		[SkillConst_default.BA_POEMBRAGI]: 11,
-		[SkillConst_default.BA_APPLEIDUN]: 12,
-		[SkillConst_default.BA_FROSTJOKE]: 14,
-		[SkillConst_default.BD_LULLABY]: 16,
-		[SkillConst_default.BD_ROKISWEIL]: 17,
-		[SkillConst_default.BD_SIEGFRIED]: 18,
-		[SkillConst_default.BD_DRUMBATTLEFIELD]: 19,
-		[SkillConst_default.BD_INTOABYSS]: 23,
-		[SkillConst_default.BD_ETERNALCHAOS]: 24,
-		[SkillConst_default.BD_RICHMANKIM]: 25,
-		[SkillConst_default.BD_RINGNIBELUNGEN]: 26
-	};
-	SkillTreeView[JobConst_default.DANCER] = {
-		list: 2,
-		beforeJob: JobConst_default.ARCHER,
-		[SkillConst_default.BD_ADAPTATION]: 0,
-		[SkillConst_default.DC_DANCINGLESSON]: 1,
-		[SkillConst_default.DC_UGLYDANCE]: 3,
-		[SkillConst_default.DC_WINKCHARM]: 5,
-		[SkillConst_default.BD_ENCORE]: 7,
-		[SkillConst_default.DC_THROWARROW]: 8,
-		[SkillConst_default.DC_HUMMING]: 9,
-		[SkillConst_default.DC_DONTFORGETME]: 10,
-		[SkillConst_default.DC_FORTUNEKISS]: 11,
-		[SkillConst_default.DC_SERVICEFORYOU]: 12,
-		[SkillConst_default.DC_SCREAM]: 14,
-		[SkillConst_default.BD_LULLABY]: 16,
-		[SkillConst_default.BD_ROKISWEIL]: 17,
-		[SkillConst_default.BD_SIEGFRIED]: 18,
-		[SkillConst_default.BD_DRUMBATTLEFIELD]: 19,
-		[SkillConst_default.BD_INTOABYSS]: 23,
-		[SkillConst_default.BD_ETERNALCHAOS]: 24,
-		[SkillConst_default.BD_RICHMANKIM]: 25,
-		[SkillConst_default.BD_RINGNIBELUNGEN]: 26
-	};
-	SkillTreeView[JobConst_default.SUPERNOVICE] = {
-		list: 1,
-		beforeJob: JobConst_default.NOVICE,
-		[SkillConst_default.SM_SWORD]: 1,
-		[SkillConst_default.SM_BASH]: 2,
-		[SkillConst_default.SM_PROVOKE]: 3,
-		[SkillConst_default.TF_DOUBLE]: 4,
-		[SkillConst_default.TF_STEAL]: 5,
-		[SkillConst_default.TF_POISON]: 6,
-		[SkillConst_default.SM_RECOVERY]: 8,
-		[SkillConst_default.SM_MAGNUM]: 9,
-		[SkillConst_default.SM_ENDURE]: 10,
-		[SkillConst_default.TF_MISS]: 11,
-		[SkillConst_default.TF_HIDING]: 12,
-		[SkillConst_default.TF_DETOXIFY]: 13,
-		[SkillConst_default.MG_STONECURSE]: 15,
-		[SkillConst_default.MG_COLDBOLT]: 16,
-		[SkillConst_default.MG_LIGHTNINGBOLT]: 17,
-		[SkillConst_default.MG_NAPALMBEAT]: 18,
-		[SkillConst_default.MG_FIREBOLT]: 19,
-		[SkillConst_default.MG_SIGHT]: 20,
-		[SkillConst_default.MG_SRECOVERY]: 22,
-		[SkillConst_default.MG_FROSTDIVER]: 23,
-		[SkillConst_default.MG_THUNDERSTORM]: 24,
-		[SkillConst_default.MG_SOULSTRIKE]: 25,
-		[SkillConst_default.MG_FIREBALL]: 26,
-		[SkillConst_default.AL_RUWACH]: 28,
-		[SkillConst_default.AL_HEAL]: 29,
-		[SkillConst_default.AL_HOLYWATER]: 30,
-		[SkillConst_default.AL_DP]: 31,
-		[SkillConst_default.MG_SAFETYWALL]: 32,
-		[SkillConst_default.MG_FIREWALL]: 33,
-		[SkillConst_default.AC_OWL]: 34,
-		[SkillConst_default.AL_TELEPORT]: 35,
-		[SkillConst_default.AL_CURE]: 36,
-		[SkillConst_default.AL_INCAGI]: 37,
-		[SkillConst_default.AL_BLESSING]: 38,
-		[SkillConst_default.AL_DEMONBANE]: 39,
-		[SkillConst_default.AL_ANGELUS]: 40,
-		[SkillConst_default.AC_VULTURE]: 41,
-		[SkillConst_default.AL_WARP]: 42,
-		[SkillConst_default.MC_INCCARRY]: 43,
-		[SkillConst_default.AL_DECAGI]: 44,
-		[SkillConst_default.MC_IDENTIFY]: 45,
-		[SkillConst_default.AL_CRUCIS]: 46,
-		[SkillConst_default.MC_MAMMONITE]: 47,
-		[SkillConst_default.AC_CONCENTRATION]: 48,
-		[SkillConst_default.AL_PNEUMA]: 49,
-		[SkillConst_default.MC_DISCOUNT]: 50,
-		[SkillConst_default.MC_OVERCHARGE]: 51,
-		[SkillConst_default.MC_PUSHCART]: 52,
-		[SkillConst_default.MC_VENDING]: 53
-	};
-	SkillTreeView[JobConst_default.GUNSLINGER] = {
-		list: 1,
-		beforeJob: JobConst_default.NOVICE,
-		[SkillConst_default.GS_GLITTERING]: 1,
-		[SkillConst_default.GS_SINGLEACTION]: 3,
-		[SkillConst_default.GS_CRACKER]: 8,
-		[SkillConst_default.GS_MAGICALBULLET]: 9,
-		[SkillConst_default.GS_CHAINACTION]: 10,
-		[SkillConst_default.GS_TRACKING]: 11,
-		[SkillConst_default.GS_DUST]: 12,
-		[SkillConst_default.GS_SPREADATTACK]: 13,
-		[SkillConst_default.GS_INCREASING]: 15,
-		[SkillConst_default.GS_FLING]: 16,
-		[SkillConst_default.GS_RAPIDSHOWER]: 17,
-		[SkillConst_default.GS_PIERCINGSHOT]: 18,
-		[SkillConst_default.GS_FULLBUSTER]: 19,
-		[SkillConst_default.GS_GROUNDDRIFT]: 20,
-		[SkillConst_default.GS_MADNESSCANCEL]: 22,
-		[SkillConst_default.GS_TRIPLEACTION]: 23,
-		[SkillConst_default.GS_DESPERADO]: 24,
-		[SkillConst_default.GS_DISARM]: 25,
-		[SkillConst_default.GS_ADJUSTMENT]: 29,
-		[SkillConst_default.GS_GATLINGFEVER]: 31,
-		[SkillConst_default.GS_SNAKEEYE]: 34,
-		[SkillConst_default.GS_BULLSEYE]: 36
-	};
-	SkillTreeView[JobConst_default.NINJA] = {
-		list: 1,
-		beforeJob: JobConst_default.NOVICE,
-		[SkillConst_default.NJ_TOBIDOUGU]: 1,
-		[SkillConst_default.NJ_TATAMIGAESHI]: 2,
-		[SkillConst_default.NJ_NINPOU]: 5,
-		[SkillConst_default.NJ_SYURIKEN]: 8,
-		[SkillConst_default.NJ_SHADOWJUMP]: 9,
-		[SkillConst_default.NJ_NEN]: 10,
-		[SkillConst_default.NJ_KOUENKA]: 11,
-		[SkillConst_default.NJ_HYOUSENSOU]: 12,
-		[SkillConst_default.NJ_HUUJIN]: 13,
-		[SkillConst_default.NJ_KUNAI]: 15,
-		[SkillConst_default.NJ_KASUMIKIRI]: 16,
-		[SkillConst_default.NJ_UTSUSEMI]: 17,
-		[SkillConst_default.NJ_KAENSIN]: 18,
-		[SkillConst_default.NJ_SUITON]: 19,
-		[SkillConst_default.NJ_RAIGEKISAI]: 20,
-		[SkillConst_default.NJ_HUUMA]: 22,
-		[SkillConst_default.NJ_KIRIKAGE]: 23,
-		[SkillConst_default.NJ_BAKUENRYU]: 25,
-		[SkillConst_default.NJ_HYOUSYOURAKU]: 26,
-		[SkillConst_default.NJ_KAMAITACHI]: 27,
-		[SkillConst_default.NJ_ZENYNAGE]: 29,
-		[SkillConst_default.NJ_BUNSINJYUTSU]: 30,
-		[SkillConst_default.NJ_ISSEN]: 31
-	};
-	SkillTreeView[JobConst_default.PRIEST_H] = {
-		list: 2,
-		beforeJob: JobConst_default.PRIEST,
-		[SkillConst_default.HP_ASSUMPTIO]: 10,
-		[SkillConst_default.HP_BASILICA]: 17,
-		[SkillConst_default.HP_MANARECHARGE]: 22,
-		[SkillConst_default.HP_MEDITATIO]: 19
-	};
-	SkillTreeView[JobConst_default.BLACKSMITH_H] = {
-		list: 2,
-		beforeJob: JobConst_default.BLACKSMITH,
-		[SkillConst_default.WS_CARTBOOST]: 21,
-		[SkillConst_default.WS_CARTTERMINATION]: 28,
-		[SkillConst_default.WS_MELTDOWN]: 22,
-		[SkillConst_default.WS_OVERTHRUSTMAX]: 25,
-		[SkillConst_default.WS_WEAPONREFINE]: 23
-	};
-	SkillTreeView[JobConst_default.ASSASSIN_H] = {
-		list: 2,
-		beforeJob: JobConst_default.ASSASSIN,
-		[SkillConst_default.ASC_BREAKER]: 18,
-		[SkillConst_default.ASC_CDP]: 12,
-		[SkillConst_default.ASC_EDP]: 19,
-		[SkillConst_default.ASC_KATAR]: 9,
-		[SkillConst_default.ASC_METEORASSAULT]: 25
-	};
-	SkillTreeView[JobConst_default.TAEKWON] = {
-		list: 1,
-		beforeJob: JobConst_default.NOVICE,
-		[SkillConst_default.TK_RUN]: 1,
-		[SkillConst_default.TK_STORMKICK]: 2,
-		[SkillConst_default.TK_DOWNKICK]: 3,
-		[SkillConst_default.TK_TURNKICK]: 4,
-		[SkillConst_default.TK_COUNTER]: 5,
-		[SkillConst_default.TK_JUMPKICK]: 6,
-		[SkillConst_default.TK_HIGHJUMP]: 8,
-		[SkillConst_default.TK_READYSTORM]: 9,
-		[SkillConst_default.TK_READYDOWN]: 10,
-		[SkillConst_default.TK_READYTURN]: 11,
-		[SkillConst_default.TK_READYCOUNTER]: 12,
-		[SkillConst_default.TK_DODGE]: 13,
-		[SkillConst_default.TK_HPTIME]: 16,
-		[SkillConst_default.TK_SPTIME]: 17,
-		[SkillConst_default.TK_POWER]: 18,
-		[SkillConst_default.TK_SEVENWIND]: 24,
-		[SkillConst_default.TK_MISSION]: 25
-	};
-	SkillTreeView[JobConst_default.SAGE_H] = {
-		list: 2,
-		beforeJob: JobConst_default.SAGE,
-		[SkillConst_default.PF_SPIDERWEB]: 14,
-		[SkillConst_default.PF_SOULCHANGE]: 21,
-		[SkillConst_default.PF_FOGWALL]: 25,
-		[SkillConst_default.PF_HPCONVERSION]: 28,
-		[SkillConst_default.PF_DOUBLECASTING]: 29,
-		[SkillConst_default.PF_MEMORIZE]: 30,
-		[SkillConst_default.PF_SOULBURN]: 31,
-		[SkillConst_default.PF_MINDBREAKER]: 32
-	};
-	SkillTreeView[JobConst_default.ALCHEMIST_H] = {
-		list: 2,
-		beforeJob: JobConst_default.ALCHEMIST,
-		[SkillConst_default.CR_SLIMPITCHER]: 9,
-		[SkillConst_default.CR_ACIDDEMONSTRATION]: 23,
-		[SkillConst_default.CR_FULLPROTECTION]: 31
-	};
-	SkillTreeView[JobConst_default.DANCER_H] = {
-		list: 2,
-		beforeJob: JobConst_default.DANCER,
-		[SkillConst_default.CG_ARROWVULCAN]: 29,
-		[SkillConst_default.CG_MOONLIT]: 30,
-		[SkillConst_default.CG_MARIONETTE]: 31,
-		[SkillConst_default.CG_HERMODE]: 32,
-		[SkillConst_default.CG_LONGINGFREEDOM]: 38,
-		[SkillConst_default.CG_SPECIALSINGER]: 38,
-		[SkillConst_default.CG_TAROTCARD]: 39
-	};
-	SkillTreeView[JobConst_default.RUNE_KNIGHT] = {
-		list: 3,
-		beforeJob: JobConst_default.KNIGHT_H,
-		[SkillConst_default.RK_RUNEMASTERY]: 1,
-		[SkillConst_default.RK_PHANTOMTHRUST]: 3,
-		[SkillConst_default.RK_DRAGONTRAINING]: 4,
-		[SkillConst_default.RK_ENCHANTBLADE]: 8,
-		[SkillConst_default.RK_HUNDREDSPEAR]: 10,
-		[SkillConst_default.RK_DRAGONHOWLING]: 11,
-		[SkillConst_default.RK_DRAGONBREATH]: 12,
-		[SkillConst_default.RK_DEATHBOUND]: 14,
-		[SkillConst_default.RK_SONICWAVE]: 15,
-		[SkillConst_default.RK_WINDCUTTER]: 16,
-		[SkillConst_default.RK_DRAGONBREATH_WATER]: 19,
-		[SkillConst_default.RK_IGNITIONBREAK]: 23,
-		[SkillConst_default.ALL_FULL_THROTTLE]: 41
-	};
-	SkillTreeView[JobConst_default.RANGER] = {
-		list: 3,
-		beforeJob: JobConst_default.HUNTER_H,
-		[SkillConst_default.RA_AIMEDBOLT]: 0,
-		[SkillConst_default.RA_RESEARCHTRAP]: 1,
-		[SkillConst_default.RA_RANGERMAIN]: 3,
-		[SkillConst_default.RA_ELECTRICSHOCKER]: 4,
-		[SkillConst_default.RA_WUGMASTERY]: 5,
-		[SkillConst_default.RA_ARROWSTORM]: 7,
-		[SkillConst_default.RA_CLUSTERBOMB]: 8,
-		[SkillConst_default.RA_DETONATOR]: 9,
-		[SkillConst_default.RA_CAMOUFLAGE]: 10,
-		[SkillConst_default.RA_TOOTHOFWUG]: 12,
-		[SkillConst_default.RA_WUGRIDER]: 13,
-		[SkillConst_default.RA_FEARBREEZE]: 14,
-		[SkillConst_default.RA_MAGENTATRAP]: 15,
-		[SkillConst_default.RA_FIRINGTRAP]: 16,
-		[SkillConst_default.RA_ICEBOUNDTRAP]: 17,
-		[SkillConst_default.RA_SENSITIVEKEEN]: 18,
-		[SkillConst_default.RA_WUGSTRIKE]: 19,
-		[SkillConst_default.RA_WUGDASH]: 20,
-		[SkillConst_default.RA_UNLIMIT]: 21,
-		[SkillConst_default.RA_COBALTTRAP]: 22,
-		[SkillConst_default.RA_WUGBITE]: 26,
-		[SkillConst_default.RA_MAIZETRAP]: 29,
-		[SkillConst_default.RA_VERDURETRAP]: 36,
-		[SkillConst_default.ALL_FULL_THROTTLE]: 41
-	};
-	SkillTreeView[JobConst_default.MECHANIC] = {
-		list: 3,
-		beforeJob: JobConst_default.BLACKSMITH_H,
-		[SkillConst_default.NC_MADOLICENCE]: 2,
-		[SkillConst_default.NC_TRAININGAXE]: 5,
-		[SkillConst_default.NC_RESEARCHFE]: 6,
-		[SkillConst_default.NC_REPAIR]: 7,
-		[SkillConst_default.NC_BOOSTKNUCKLE]: 8,
-		[SkillConst_default.NC_ACCELERATION]: 9,
-		[SkillConst_default.NC_MAINFRAME]: 10,
-		[SkillConst_default.NC_AXETORNADO]: 11,
-		[SkillConst_default.NC_AXEBOOMERANG]: 12,
-		[SkillConst_default.NC_SILVERSNIPER]: 13,
-		[SkillConst_default.NC_PILEBUNKER]: 14,
-		[SkillConst_default.NC_VULCANARM]: 15,
-		[SkillConst_default.NC_HOVERING]: 16,
-		[SkillConst_default.NC_SHAPESHIFT]: 17,
-		[SkillConst_default.NC_SELFDESTRUCTION]: 18,
-		[SkillConst_default.NC_POWERSWING]: 19,
-		[SkillConst_default.NC_MAGICDECOY]: 20,
-		[SkillConst_default.NC_FLAMELAUNCHER]: 21,
-		[SkillConst_default.NC_COLDSLOWER]: 22,
-		[SkillConst_default.NC_F_SIDESLIDE]: 23,
-		[SkillConst_default.NC_INFRAREDSCAN]: 24,
-		[SkillConst_default.NC_EMERGENCYCOOL]: 25,
-		[SkillConst_default.NC_DISJOINT]: 26,
-		[SkillConst_default.NC_MAGMA_ERUPTION]: 27,
-		[SkillConst_default.NC_ARMSCANNON]: 29,
-		[SkillConst_default.NC_B_SIDESLIDE]: 30,
-		[SkillConst_default.NC_ANALYZE]: 31,
-		[SkillConst_default.NC_MAGNETICFIELD]: 32,
-		[SkillConst_default.NC_NEUTRALBARRIER]: 39,
-		[SkillConst_default.NC_STEALTHFIELD]: 40,
-		[SkillConst_default.ALL_FULL_THROTTLE]: 41
-	};
-	SkillTreeView[JobConst_default.SHADOW_CHASER] = {
-		list: 3,
-		beforeJob: JobConst_default.ROGUE_H,
-		[SkillConst_default.SC_REPRODUCE]: 0,
-		[SkillConst_default.SC_SHADOWFORM]: 1,
-		[SkillConst_default.SC_FATALMENACE]: 2,
-		[SkillConst_default.SC_BODYPAINT]: 3,
-		[SkillConst_default.SC_TRIANGLESHOT]: 4,
-		[SkillConst_default.SC_MANHOLE]: 5,
-		[SkillConst_default.SC_STRIPACCESSARY]: 6,
-		[SkillConst_default.SC_AUTOSHADOWSPELL]: 7,
-		[SkillConst_default.SC_ENERVATION]: 9,
-		[SkillConst_default.SC_GROOMY]: 10,
-		[SkillConst_default.SC_IGNORANCE]: 11,
-		[SkillConst_default.SC_CHAOSPANIC]: 12,
-		[SkillConst_default.SC_DIMENSIONDOOR]: 13,
-		[SkillConst_default.SC_DEADLYINFECT]: 15,
-		[SkillConst_default.SC_LAZINESS]: 16,
-		[SkillConst_default.SC_WEAKNESS]: 17,
-		[SkillConst_default.SC_ESCAPE]: 18,
-		[SkillConst_default.SC_FEINTBOMB]: 19,
-		[SkillConst_default.SC_BLOODYLUST]: 20,
-		[SkillConst_default.SC_UNLUCKY]: 24,
-		[SkillConst_default.SC_INVISIBILITY]: 29,
-		[SkillConst_default.SC_MAELSTROM]: 33,
-		[SkillConst_default.ALL_FULL_THROTTLE]: 41
-	};
-	SkillTreeView[JobConst_default.ROYAL_GUARD] = {
-		list: 3,
-		beforeJob: JobConst_default.CRUSADER_H,
-		[SkillConst_default.LG_MOONSLASHER]: 0,
-		[SkillConst_default.LG_BANISHINGPOINT]: 1,
-		[SkillConst_default.LG_FORCEOFVANGUARD]: 2,
-		[SkillConst_default.LG_TRAMPLE]: 3,
-		[SkillConst_default.LG_PIETY]: 4,
-		[SkillConst_default.LG_REFLECTDAMAGE]: 5,
-		[SkillConst_default.LG_SHIELDPRESS]: 6,
-		[SkillConst_default.LG_EXEEDBREAK]: 7,
-		[SkillConst_default.LG_PINPOINTATTACK]: 8,
-		[SkillConst_default.LG_RAGEBURST]: 9,
-		[SkillConst_default.LG_PRESTIGE]: 10,
-		[SkillConst_default.LG_RAYOFGENESIS]: 11,
-		[SkillConst_default.LG_EARTHDRIVE]: 12,
-		[SkillConst_default.LG_KINGS_GRACE]: 13,
-		[SkillConst_default.LG_CANNONSPEAR]: 14,
-		[SkillConst_default.LG_OVERBRAND]: 15,
-		[SkillConst_default.LG_BANDING]: 16,
-		[SkillConst_default.LG_SHIELDSPELL]: 19,
-		[SkillConst_default.LG_HESPERUSLIT]: 24,
-		[SkillConst_default.LG_INSPIRATION]: 26,
-		[SkillConst_default.ALL_FULL_THROTTLE]: 41
-	};
-	SkillTreeView[JobConst_default.MINSTREL] = {
-		list: 3,
-		beforeJob: JobConst_default.BARD_H,
-		[SkillConst_default.WM_SEVERE_RAINSTORM]: 0,
-		[SkillConst_default.WM_REVERBERATION]: 1,
-		[SkillConst_default.WM_LESSON]: 3,
-		[SkillConst_default.WM_DOMINION_IMPULSE]: 8,
-		[SkillConst_default.WM_SIRCLEOFNATURE]: 9,
-		[SkillConst_default.WM_LULLABY_DEEPSLEEP]: 10,
-		[SkillConst_default.WM_POEMOFNETHERWORLD]: 11,
-		[SkillConst_default.WM_FRIGG_SONG]: 12,
-		[SkillConst_default.WM_METALICSOUND]: 15,
-		[SkillConst_default.WM_DEADHILLHERE]: 16,
-		[SkillConst_default.WM_VOICEOFSIREN]: 18,
-		[SkillConst_default.WM_RANDOMIZESPELL]: 19,
-		[SkillConst_default.WM_GREAT_ECHO]: 22,
-		[SkillConst_default.MI_HARMONIZE]: 23,
-		[SkillConst_default.MI_RUSH_WINDMILL]: 24,
-		[SkillConst_default.MI_ECHOSONG]: 25,
-		[SkillConst_default.WM_GLOOMYDAY]: 26,
-		[SkillConst_default.WM_DANCE_WITH_WUG]: 30,
-		[SkillConst_default.WM_SONG_OF_MANA]: 31,
-		[SkillConst_default.WM_LERADS_DEW]: 32,
-		[SkillConst_default.WM_SATURDAY_NIGHT_FEVER]: 37,
-		[SkillConst_default.WM_MELODYOFSINK]: 38,
-		[SkillConst_default.WM_BEYOND_OF_WARCRY]: 39,
-		[SkillConst_default.ALL_FULL_THROTTLE]: 41,
-		[SkillConst_default.WM_SOUND_OF_DESTRUCTION]: 45,
-		[SkillConst_default.WM_UNLIMITED_HUMMING_VOICE]: 46
-	};
-	SkillTreeView[JobConst_default.KNIGHT_H] = {
-		list: 2,
-		beforeJob: JobConst_default.KNIGHT,
-		[SkillConst_default.LK_BERSERK]: 4,
-		[SkillConst_default.LK_TENSIONRELAX]: 5,
-		[SkillConst_default.LK_PARRYING]: 7,
-		[SkillConst_default.LK_AURABLADE]: 11,
-		[SkillConst_default.LK_CONCENTRATION]: 12,
-		[SkillConst_default.LK_HEADCRUSH]: 19,
-		[SkillConst_default.LK_SPIRALPIERCE]: 25,
-		[SkillConst_default.LK_JOINTBEAT]: 26
-	};
-	SkillTreeView[JobConst_default.WIZARD_H] = {
-		list: 2,
-		beforeJob: JobConst_default.WIZARD,
-		[SkillConst_default.HW_GANBANTEIN]: 7,
-		[SkillConst_default.HW_MAGICCRASHER]: 12,
-		[SkillConst_default.HW_SOULDRAIN]: 13,
-		[SkillConst_default.HW_NAPALMVULCAN]: 19,
-		[SkillConst_default.HW_MAGICPOWER]: 20,
-		[SkillConst_default.HW_GRAVITATION]: 24
-	};
-	SkillTreeView[JobConst_default.HUNTER_H] = {
-		list: 2,
-		beforeJob: JobConst_default.HUNTER,
-		[SkillConst_default.SN_FALCONASSAULT]: 28,
-		[SkillConst_default.SN_SHARPSHOOTING]: 5,
-		[SkillConst_default.SN_SIGHT]: 26,
-		[SkillConst_default.SN_WINDWALK]: 12
-	};
-	SkillTreeView[JobConst_default.GENETIC] = {
-		list: 3,
-		beforeJob: JobConst_default.ALCHEMIST_H,
-		[SkillConst_default.GN_CHANGEMATERIAL]: 0,
-		[SkillConst_default.GN_TRAINING_SWORD]: 1,
-		[SkillConst_default.GN_S_PHARMACY]: 2,
-		[SkillConst_default.GN_REMODELING_CART]: 5,
-		[SkillConst_default.GN_MIX_COOKING]: 8,
-		[SkillConst_default.GN_THORNS_TRAP]: 9,
-		[SkillConst_default.GN_BLOOD_SUCKER]: 10,
-		[SkillConst_default.GN_SPORE_EXPLOSION]: 11,
-		[SkillConst_default.GN_CART_TORNADO]: 12,
-		[SkillConst_default.GN_WALLOFTHORN]: 16,
-		[SkillConst_default.GN_HELLS_PLANT]: 17,
-		[SkillConst_default.GN_DEMONIC_FIRE]: 18,
-		[SkillConst_default.GN_CARTCANNON]: 19,
-		[SkillConst_default.GN_CRAZYWEED]: 23,
-		[SkillConst_default.GN_MANDRAGORA]: 24,
-		[SkillConst_default.GN_FIRE_EXPANSION]: 25,
-		[SkillConst_default.GN_CARTBOOST]: 26,
-		[SkillConst_default.GN_ILLUSIONDOPING]: 30,
-		[SkillConst_default.ALL_FULL_THROTTLE]: 41
-	};
-	SkillTreeView[JobConst_default.MONK_H] = {
-		list: 2,
-		beforeJob: JobConst_default.MONK,
-		[SkillConst_default.CH_PALMSTRIKE]: 11,
-		[SkillConst_default.CH_SOULCOLLECT]: 21,
-		[SkillConst_default.CH_TIGERFIST]: 25,
-		[SkillConst_default.CH_CHAINCRUSH]: 32
-	};
-	SkillTreeView[JobConst_default.ROGUE_H] = {
-		list: 2,
-		beforeJob: JobConst_default.ROGUE,
-		[SkillConst_default.ST_CHASEWALK]: 8,
-		[SkillConst_default.ST_FULLSTRIP]: 30,
-		[SkillConst_default.ST_PRESERVE]: 38,
-		[SkillConst_default.ST_REJECTSWORD]: 31
-	};
-	SkillTreeView[JobConst_default.BARD_H] = {
-		list: 2,
-		beforeJob: JobConst_default.BARD,
-		[SkillConst_default.CG_ARROWVULCAN]: 29,
-		[SkillConst_default.CG_MOONLIT]: 30,
-		[SkillConst_default.CG_MARIONETTE]: 31,
-		[SkillConst_default.CG_HERMODE]: 32,
-		[SkillConst_default.CG_LONGINGFREEDOM]: 38,
-		[SkillConst_default.CG_SPECIALSINGER]: 38,
-		[SkillConst_default.CG_TAROTCARD]: 39
-	};
-	SkillTreeView[JobConst_default.SURA] = {
-		list: 3,
-		beforeJob: JobConst_default.MONK_H,
-		[SkillConst_default.SR_POWERVELOCITY]: 0,
-		[SkillConst_default.SR_RIDEINLIGHTNING]: 1,
-		[SkillConst_default.SR_DRAGONCOMBO]: 2,
-		[SkillConst_default.SR_SKYNETBLOW]: 3,
-		[SkillConst_default.SR_CURSEDCIRCLE]: 4,
-		[SkillConst_default.SR_GENTLETOUCH_QUIET]: 6,
-		[SkillConst_default.SR_ASSIMILATEPOWER]: 7,
-		[SkillConst_default.SR_RAISINGDRAGON]: 8,
-		[SkillConst_default.SR_FALLENEMPIRE]: 9,
-		[SkillConst_default.SR_EARTHSHAKER]: 10,
-		[SkillConst_default.SR_WINDMILL]: 11,
-		[SkillConst_default.SR_GENTLETOUCH_CURE]: 13,
-		[SkillConst_default.SR_HOWLINGOFLION]: 14,
-		[SkillConst_default.SR_TIGERCANNON]: 16,
-		[SkillConst_default.SR_RAMPAGEBLASTER]: 17,
-		[SkillConst_default.SR_LIGHTNINGWALK]: 18,
-		[SkillConst_default.SR_CRESCENTELBOW]: 19,
-		[SkillConst_default.SR_GENTLETOUCH_ENERGYGAIN]: 20,
-		[SkillConst_default.SR_KNUCKLEARROW]: 25,
-		[SkillConst_default.SR_GENTLETOUCH_REVITALIZE]: 26,
-		[SkillConst_default.SR_GENTLETOUCH_CHANGE]: 27,
-		[SkillConst_default.SR_FLASHCOMBO]: 23,
-		[SkillConst_default.SR_GATEOFHELL]: 31,
-		[SkillConst_default.ALL_FULL_THROTTLE]: 41
-	};
-	SkillTreeView[JobConst_default.WARLOCK] = {
-		list: 3,
-		beforeJob: JobConst_default.WIZARD_H,
-		[SkillConst_default.WL_MARSHOFABYSS]: 0,
-		[SkillConst_default.WL_RADIUS]: 1,
-		[SkillConst_default.WL_RELEASE]: 2,
-		[SkillConst_default.WL_SUMMONFB]: 3,
-		[SkillConst_default.WL_SUMMONWB]: 4,
-		[SkillConst_default.WL_SUMMONBL]: 5,
-		[SkillConst_default.WL_SUMMONSTONE]: 6,
-		[SkillConst_default.WL_FREEZE_SP]: 7,
-		[SkillConst_default.WL_DRAINLIFE]: 8,
-		[SkillConst_default.WL_READING_SB]: 9,
-		[SkillConst_default.WL_CRIMSONROCK]: 10,
-		[SkillConst_default.WL_FROSTMISTY]: 11,
-		[SkillConst_default.WL_CHAINLIGHTNING]: 12,
-		[SkillConst_default.WL_SIENNAEXECRATE]: 13,
-		[SkillConst_default.WL_SOULEXPANSION]: 14,
-		[SkillConst_default.WL_STASIS]: 15,
-		[SkillConst_default.WL_HELLINFERNO]: 17,
-		[SkillConst_default.WL_JACKFROST]: 18,
-		[SkillConst_default.WL_EARTHSTRAIN]: 20,
-		[SkillConst_default.WL_WHITEIMPRISON]: 21,
-		[SkillConst_default.WL_COMET]: 25,
-		[SkillConst_default.WL_TELEKINESIS_INTENSE]: 28,
-		[SkillConst_default.WL_RECOGNIZEDSPELL]: 30,
-		[SkillConst_default.WL_TETRAVORTEX]: 32,
-		[SkillConst_default.ALL_FULL_THROTTLE]: 41
-	};
-	SkillTreeView[JobConst_default.ARCHBISHOP] = {
-		list: 3,
-		beforeJob: JobConst_default.PRIEST_H,
-		[SkillConst_default.AB_JUDEX]: 0,
-		[SkillConst_default.AB_CHEAL]: 1,
-		[SkillConst_default.AB_CLEMENTIA]: 2,
-		[SkillConst_default.AB_PRAEFATIO]: 3,
-		[SkillConst_default.AB_DUPLELIGHT]: 4,
-		[SkillConst_default.AB_LAUDAAGNUS]: 5,
-		[SkillConst_default.AB_CANTO]: 6,
-		[SkillConst_default.AB_RENOVATIO]: 8,
-		[SkillConst_default.AB_ANCILLA]: 9,
-		[SkillConst_default.AB_ORATIO]: 10,
-		[SkillConst_default.AB_LAUDARAMUS]: 12,
-		[SkillConst_default.AB_ADORAMUS]: 14,
-		[SkillConst_default.AB_HIGHNESSHEAL]: 15,
-		[SkillConst_default.AB_CONVENIO]: 17,
-		[SkillConst_default.AB_EXPIATIO]: 18,
-		[SkillConst_default.AB_CLEARANCE]: 19,
-		[SkillConst_default.AB_OFFERTORIUM]: 22,
-		[SkillConst_default.AB_EPICLESIS]: 23,
-		[SkillConst_default.AB_SILENTIUM]: 26,
-		[SkillConst_default.AB_VITUPERATUM]: 30,
-		[SkillConst_default.AB_SECRAMENT]: 32,
-		[SkillConst_default.ALL_FULL_THROTTLE]: 41
-	};
-	SkillTreeView[JobConst_default.GUILLOTINE_CROSS] = {
-		list: 3,
-		beforeJob: JobConst_default.ASSASSIN_H,
-		[SkillConst_default.GC_CROSSIMPACT]: 0,
-		[SkillConst_default.GC_CLOAKINGEXCEED]: 1,
-		[SkillConst_default.GC_ROLLINGCUTTER]: 2,
-		[SkillConst_default.GC_WEAPONBLOCKING]: 3,
-		[SkillConst_default.GC_VENOMIMPRESS]: 4,
-		[SkillConst_default.GC_RESEARCHNEWPOISON]: 5,
-		[SkillConst_default.GC_DARKILLUSION]: 7,
-		[SkillConst_default.GC_CROSSRIPPERSLASHER]: 9,
-		[SkillConst_default.GC_WEAPONCRUSH]: 10,
-		[SkillConst_default.GC_COUNTERSLASH]: 11,
-		[SkillConst_default.GC_CREATENEWPOISON]: 12,
-		[SkillConst_default.GC_ANTIDOTE]: 13,
-		[SkillConst_default.GC_DARKCROW]: 14,
-		[SkillConst_default.GC_PHANTOMMENACE]: 15,
-		[SkillConst_default.GC_POISONINGWEAPON]: 19,
-		[SkillConst_default.GC_HALLUCINATIONWALK]: 22,
-		[SkillConst_default.GC_VENOMPRESSURE]: 25,
-		[SkillConst_default.GC_POISONSMOKE]: 26,
-		[SkillConst_default.ALL_FULL_THROTTLE]: 41
-	};
-	SkillTreeView[JobConst_default.STAR] = {
-		list: 2,
-		beforeJob: JobConst_default.TAEKWON,
-		[SkillConst_default.SG_FEEL]: 0,
-		[SkillConst_default.SG_HATE]: 2,
-		[SkillConst_default.SG_DEVIL]: 4,
-		[SkillConst_default.SG_KNOWLEDGE]: 5,
-		[SkillConst_default.SG_SUN_WARM]: 7,
-		[SkillConst_default.SG_SUN_COMFORT]: 8,
-		[SkillConst_default.SG_SUN_ANGER]: 9,
-		[SkillConst_default.SG_SUN_BLESS]: 10,
-		[SkillConst_default.SG_FRIEND]: 11,
-		[SkillConst_default.SG_FUSION]: 12,
-		[SkillConst_default.SG_MOON_WARM]: 14,
-		[SkillConst_default.SG_MOON_COMFORT]: 15,
-		[SkillConst_default.SG_MOON_ANGER]: 16,
-		[SkillConst_default.SG_MOON_BLESS]: 17,
-		[SkillConst_default.SG_STAR_WARM]: 21,
-		[SkillConst_default.SG_STAR_COMFORT]: 22,
-		[SkillConst_default.SG_STAR_ANGER]: 23,
-		[SkillConst_default.SG_STAR_BLESS]: 24
-	};
-	SkillTreeView[JobConst_default.LINKER] = {
-		list: 2,
-		beforeJob: JobConst_default.TAEKWON,
-		[SkillConst_default.SL_ALCHEMIST]: 0,
-		[SkillConst_default.SL_STAR]: 1,
-		[SkillConst_default.SL_ASSASIN]: 2,
-		[SkillConst_default.SL_CRUSADER]: 3,
-		[SkillConst_default.SL_BARDDANCER]: 4,
-		[SkillConst_default.SL_SUPERNOVICE]: 5,
-		[SkillConst_default.SL_BLACKSMITH]: 7,
-		[SkillConst_default.SL_SOULLINKER]: 8,
-		[SkillConst_default.SL_ROGUE]: 9,
-		[SkillConst_default.SL_KNIGHT]: 10,
-		[SkillConst_default.SL_HUNTER]: 11,
-		[SkillConst_default.SL_HIGH]: 12,
-		[SkillConst_default.SL_MONK]: 14,
-		[SkillConst_default.SL_KAUPE]: 16,
-		[SkillConst_default.SL_SKE]: 17,
-		[SkillConst_default.SL_SAGE]: 18,
-		[SkillConst_default.SL_KAINA]: 19,
-		[SkillConst_default.SL_PRIEST]: 21,
-		[SkillConst_default.SL_SKA]: 22,
-		[SkillConst_default.SL_WIZARD]: 25,
-		[SkillConst_default.SL_KAITE]: 26,
-		[SkillConst_default.SL_KAAHI]: 28,
-		[SkillConst_default.SL_KAIZEL]: 29,
-		[SkillConst_default.SL_SWOO]: 30,
-		[SkillConst_default.SL_STIN]: 31,
-		[SkillConst_default.SL_STUN]: 32,
-		[SkillConst_default.SL_SMA]: 33
-	};
-	SkillTreeView[JobConst_default.SORCERER] = {
-		list: 3,
-		beforeJob: JobConst_default.SAGE_H,
-		[SkillConst_default.SO_VACUUM_EXTREME]: 0,
-		[SkillConst_default.SO_STRIKING]: 1,
-		[SkillConst_default.SO_ELECTRICWALK]: 2,
-		[SkillConst_default.SO_EL_ANALYSIS]: 3,
-		[SkillConst_default.SO_CLOUD_KILL]: 4,
-		[SkillConst_default.SO_WARMER]: 5,
-		[SkillConst_default.SO_EARTHGRAVE]: 6,
-		[SkillConst_default.SO_SPELLFIST]: 7,
-		[SkillConst_default.SO_DIAMONDDUST]: 8,
-		[SkillConst_default.SO_VARETYR_SPEAR]: 9,
-		[SkillConst_default.SO_EL_CONTROL]: 10,
-		[SkillConst_default.SO_POISON_BUSTER]: 11,
-		[SkillConst_default.SO_FIREWALK]: 12,
-		[SkillConst_default.SO_ARRULLO]: 13,
-		[SkillConst_default.SO_PSYCHIC_WAVE]: 14,
-		[SkillConst_default.SO_SUMMON_AQUA]: 15,
-		[SkillConst_default.SO_SUMMON_VENTUS]: 16,
-		[SkillConst_default.SO_EL_SYMPATHY]: 17,
-		[SkillConst_default.SO_EL_ACTION]: 18,
-		[SkillConst_default.SO_SUMMON_AGNI]: 19,
-		[SkillConst_default.SO_SUMMON_TERA]: 20,
-		[SkillConst_default.SO_WATER_INSIGNIA]: 22,
-		[SkillConst_default.SO_WIND_INSIGNIA]: 23,
-		[SkillConst_default.SO_EL_CURE]: 24,
-		[SkillConst_default.SO_FIRE_INSIGNIA]: 26,
-		[SkillConst_default.SO_EARTH_INSIGNIA]: 27,
-		[SkillConst_default.SO_ELEMENTAL_SHIELD]: 31,
-		[SkillConst_default.ALL_FULL_THROTTLE]: 41
-	};
-	SkillTreeView[JobConst_default.WANDERER] = {
-		list: 3,
-		beforeJob: JobConst_default.DANCER_H,
-		[SkillConst_default.WM_SEVERE_RAINSTORM]: 0,
-		[SkillConst_default.WM_REVERBERATION]: 1,
-		[SkillConst_default.WM_LESSON]: 3,
-		[SkillConst_default.WM_DOMINION_IMPULSE]: 8,
-		[SkillConst_default.WM_SIRCLEOFNATURE]: 9,
-		[SkillConst_default.WM_LULLABY_DEEPSLEEP]: 10,
-		[SkillConst_default.WM_POEMOFNETHERWORLD]: 11,
-		[SkillConst_default.WM_FRIGG_SONG]: 12,
-		[SkillConst_default.WM_METALICSOUND]: 15,
-		[SkillConst_default.WM_DEADHILLHERE]: 16,
-		[SkillConst_default.WM_VOICEOFSIREN]: 18,
-		[SkillConst_default.WM_RANDOMIZESPELL]: 19,
-		[SkillConst_default.WM_GREAT_ECHO]: 22,
-		[SkillConst_default.WA_SWING_DANCE]: 23,
-		[SkillConst_default.WA_SYMPHONY_OF_LOVER]: 24,
-		[SkillConst_default.WA_MOONLIT_SERENADE]: 25,
-		[SkillConst_default.WM_GLOOMYDAY]: 26,
-		[SkillConst_default.WM_DANCE_WITH_WUG]: 30,
-		[SkillConst_default.WM_SONG_OF_MANA]: 31,
-		[SkillConst_default.WM_LERADS_DEW]: 32,
-		[SkillConst_default.WM_SATURDAY_NIGHT_FEVER]: 37,
-		[SkillConst_default.WM_MELODYOFSINK]: 38,
-		[SkillConst_default.WM_BEYOND_OF_WARCRY]: 39,
-		[SkillConst_default.ALL_FULL_THROTTLE]: 41,
-		[SkillConst_default.WM_SOUND_OF_DESTRUCTION]: 45,
-		[SkillConst_default.WM_UNLIMITED_HUMMING_VOICE]: 46
-	};
-	SkillTreeView[JobConst_default.CRUSADER_H] = {
-		list: 2,
-		beforeJob: JobConst_default.CRUSADER,
-		[SkillConst_default.PA_PRESSURE]: 17,
-		[SkillConst_default.PA_SHIELDCHAIN]: 25,
-		[SkillConst_default.PA_GOSPEL]: 30,
-		[SkillConst_default.PA_SACRIFICE]: 36
-	};
-	SkillTreeView[JobConst_default.SUPERNOVICE2] = {
-		list: 2,
-		beforeJob: JobConst_default.SUPERNOVICE,
-		[SkillConst_default.MO_IRONHAND]: 0,
-		[SkillConst_default.CR_TRUST]: 1,
-		[SkillConst_default.CR_HOLYCROSS]: 2,
-		[SkillConst_default.PR_IMPOSITIO]: 3,
-		[SkillConst_default.RG_TUNNELDRIVE]: 4,
-		[SkillConst_default.RG_SNATCHER]: 5,
-		[SkillConst_default.AS_ENCHANTPOISON]: 6,
-		[SkillConst_default.MO_CALLSPIRITS]: 7,
-		[SkillConst_default.CR_AUTOGUARD]: 8,
-		[SkillConst_default.PR_SANCTUARY]: 9,
-		[SkillConst_default.PR_STRECOVERY]: 10,
-		[SkillConst_default.RG_BACKSTAP]: 11,
-		[SkillConst_default.RG_STEALCOIN]: 12,
-		[SkillConst_default.AS_POISONREACT]: 13,
-		[SkillConst_default.MO_ABSORBSPIRITS]: 14,
-		[SkillConst_default.CR_SHIELDCHARGE]: 15,
-		[SkillConst_default.PR_GLORIA]: 16,
-		[SkillConst_default.PR_ASPERSIO]: 17,
-		[SkillConst_default.RG_RAID]: 18,
-		[SkillConst_default.HW_MAGICCRASHER]: 19,
-		[SkillConst_default.AS_VENOMDUST]: 20,
-		[SkillConst_default.MO_EXPLOSIONSPIRITS]: 21,
-		[SkillConst_default.CR_SHIELDBOOMERANG]: 22,
-		[SkillConst_default.PR_MAGNIFICAT]: 23,
-		[SkillConst_default.AS_SPLASHER]: 27,
-		[SkillConst_default.CH_SOULCOLLECT]: 28,
-		[SkillConst_default.WZ_WATERBALL]: 29,
-		[SkillConst_default.WZ_JUPITEL]: 30,
-		[SkillConst_default.WZ_EARTHSPIKE]: 31,
-		[SkillConst_default.WZ_SIGHTRASHER]: 32,
-		[SkillConst_default.HT_SKIDTRAP]: 33,
-		[SkillConst_default.AM_AXEMASTERY]: 34,
-		[SkillConst_default.WZ_ICEWALL]: 36,
-		[SkillConst_default.WZ_VERMILION]: 37,
-		[SkillConst_default.WZ_HEAVENDRIVE]: 38,
-		[SkillConst_default.WZ_FIREPILLAR]: 39,
-		[SkillConst_default.HT_LANDMINE]: 40,
-		[SkillConst_default.BS_HILTBINDING]: 41,
-		[SkillConst_default.WZ_FROSTNOVA]: 43,
-		[SkillConst_default.WZ_STORMGUST]: 44,
-		[SkillConst_default.WZ_QUAGMIRE]: 45,
-		[SkillConst_default.WZ_METEOR]: 46,
-		[SkillConst_default.HT_BEASTBANE]: 47,
-		[SkillConst_default.BS_WEAPONRESEARCH]: 48,
-		[SkillConst_default.WZ_ESTIMATION]: 54,
-		[SkillConst_default.BS_REPAIRWEAPON]: 55,
-		[SkillConst_default.NV_BREAKTHROUGH]: 56,
-		[SkillConst_default.NV_HELPANGEL]: 57,
-		[SkillConst_default.NV_TRANSCENDENCE]: 58
-	};
-	SkillTreeView[JobConst_default.KAGEROU] = {
-		list: 2,
-		beforeJob: JobConst_default.NINJA,
-		[SkillConst_default.KO_YAMIKUMO]: 0,
-		[SkillConst_default.KO_ZANZOU]: 1,
-		[SkillConst_default.KO_GENWAKU]: 2,
-		[SkillConst_default.KO_KYOUGAKU]: 3,
-		[SkillConst_default.KO_JYUSATSU]: 4,
-		[SkillConst_default.KO_JYUMONJIKIRI]: 7,
-		[SkillConst_default.KG_KAGEHUMI]: 8,
-		[SkillConst_default.KO_KAHU_ENTEN]: 10,
-		[SkillConst_default.KO_HYOUHU_HUBUKI]: 11,
-		[SkillConst_default.KO_KAZEHU_SEIRAN]: 12,
-		[SkillConst_default.KO_DOHU_KOUKAI]: 13,
-		[SkillConst_default.KO_SETSUDAN]: 14,
-		[SkillConst_default.KG_KYOMU]: 15,
-		[SkillConst_default.KO_KAIHOU]: 17,
-		[SkillConst_default.KO_BAKURETSU]: 21,
-		[SkillConst_default.KG_KAGEMUSYA]: 22,
-		[SkillConst_default.KO_ZENKAI]: 24,
-		[SkillConst_default.KO_IZAYOI]: 25,
-		[SkillConst_default.KO_MEIKYOUSISUI]: 26,
-		[SkillConst_default.KO_HAPPOKUNAI]: 28,
-		[SkillConst_default.KO_MAKIBISHI]: 30,
-		[SkillConst_default.KO_RIGHT]: 33,
-		[SkillConst_default.KO_LEFT]: 34,
-		[SkillConst_default.KO_HUUMARANKA]: 36,
-		[SkillConst_default.KO_MUCHANAGE]: 37
-	};
-	SkillTreeView[JobConst_default.OBORO] = {
-		list: 2,
-		beforeJob: JobConst_default.NINJA,
-		[SkillConst_default.KO_YAMIKUMO]: 0,
-		[SkillConst_default.KO_ZANZOU]: 1,
-		[SkillConst_default.KO_GENWAKU]: 2,
-		[SkillConst_default.KO_KYOUGAKU]: 3,
-		[SkillConst_default.KO_JYUSATSU]: 4,
-		[SkillConst_default.KO_JYUMONJIKIRI]: 7,
-		[SkillConst_default.OB_ZANGETSU]: 9,
-		[SkillConst_default.KO_KAHU_ENTEN]: 10,
-		[SkillConst_default.KO_HYOUHU_HUBUKI]: 11,
-		[SkillConst_default.KO_KAZEHU_SEIRAN]: 12,
-		[SkillConst_default.KO_DOHU_KOUKAI]: 13,
-		[SkillConst_default.KO_SETSUDAN]: 14,
-		[SkillConst_default.OB_AKAITSUKI]: 16,
-		[SkillConst_default.KO_KAIHOU]: 17,
-		[SkillConst_default.KO_BAKURETSU]: 21,
-		[SkillConst_default.OB_OBOROGENSOU]: 23,
-		[SkillConst_default.KO_ZENKAI]: 24,
-		[SkillConst_default.KO_IZAYOI]: 25,
-		[SkillConst_default.KO_MEIKYOUSISUI]: 26,
-		[SkillConst_default.KO_HAPPOKUNAI]: 28,
-		[SkillConst_default.KO_MAKIBISHI]: 30,
-		[SkillConst_default.KO_RIGHT]: 33,
-		[SkillConst_default.KO_LEFT]: 34,
-		[SkillConst_default.KO_HUUMARANKA]: 36,
-		[SkillConst_default.KO_MUCHANAGE]: 37
-	};
-	SkillTreeView[JobConst_default.REBELLION] = {
-		list: 2,
-		beforeJob: JobConst_default.GUNSLINGER,
-		[SkillConst_default.RL_RICHS_COIN]: 0,
-		[SkillConst_default.RL_FLICKER]: 1,
-		[SkillConst_default.RL_S_STORM]: 2,
-		[SkillConst_default.RL_MASS_SPIRAL]: 3,
-		[SkillConst_default.RL_FALLEN_ANGEL]: 4,
-		[SkillConst_default.RL_H_MINE]: 5,
-		[SkillConst_default.RL_FIRE_RAIN]: 6,
-		[SkillConst_default.RL_P_ALTER]: 7,
-		[SkillConst_default.RL_B_TRAP]: 8,
-		[SkillConst_default.RL_BANISHING_BUSTER]: 9,
-		[SkillConst_default.RL_AM_BLAST]: 10,
-		[SkillConst_default.RL_FIREDANCE]: 11,
-		[SkillConst_default.RL_D_TAIL]: 12,
-		[SkillConst_default.RL_R_TRIP]: 13,
-		[SkillConst_default.RL_HEAT_BARREL]: 14,
-		[SkillConst_default.RL_SLUGSHOT]: 16,
-		[SkillConst_default.RL_HAMMER_OF_GOD]: 17,
-		[SkillConst_default.RL_C_MARKER]: 30,
-		[SkillConst_default.RL_QD_SHOT]: 31,
-		[SkillConst_default.RL_E_CHAIN]: 32
-	};
-	SkillTreeView[JobConst_default.DO_SUMMONER] = {
-		list: 1,
-		beforeJob: null,
-		[SkillConst_default.SU_BASIC_SKILL]: 0,
-		[SkillConst_default.SU_BITE]: 1,
-		[SkillConst_default.SU_HIDE]: 2,
-		[SkillConst_default.SU_SCRATCH]: 3,
-		[SkillConst_default.SU_STOOP]: 4,
-		[SkillConst_default.SU_LOPE]: 5,
-		[SkillConst_default.SU_SPRITEMABLE]: 6,
-		[SkillConst_default.SU_FRESHSHRIMP]: 8,
-		[SkillConst_default.SU_SV_STEMSPEAR]: 9,
-		[SkillConst_default.SU_PICKYPECK]: 10,
-		[SkillConst_default.SU_SOULATTACK]: 13,
-		[SkillConst_default.SU_BUNCHOFSHRIMP]: 15,
-		[SkillConst_default.SU_SV_ROOTTWIST]: 16,
-		[SkillConst_default.SU_ARCLOUSEDASH]: 17,
-		[SkillConst_default.SU_TUNABELLY]: 22,
-		[SkillConst_default.SU_CN_METEOR]: 23,
-		[SkillConst_default.SU_SCAROFTAROU]: 24,
-		[SkillConst_default.SU_TUNAPARTY]: 29,
-		[SkillConst_default.SU_CN_POWDERING]: 30,
-		[SkillConst_default.SU_LUNATICCARROTBEAT]: 31,
-		[SkillConst_default.SU_POWEROFSEA]: 36,
-		[SkillConst_default.SU_POWEROFLAND]: 37,
-		[SkillConst_default.SU_POWEROFLIFE]: 38,
-		[SkillConst_default.SU_GROOMING]: 43,
-		[SkillConst_default.SU_CHATTERING]: 44,
-		[SkillConst_default.SU_HISS]: 45,
-		[SkillConst_default.SU_PURRING]: 50,
-		[SkillConst_default.SU_MEOWMEOW]: 51,
-		[SkillConst_default.SU_POWEROFFLOCK]: 52,
-		[SkillConst_default.SU_SHRIMPARTY]: 57,
-		[SkillConst_default.SU_NYANGGRASS]: 58,
-		[SkillConst_default.SU_SVG_SPIRIT]: 59,
-		[SkillConst_default.SU_SPIRITOFSEA]: 64,
-		[SkillConst_default.SU_SPIRITOFLAND]: 65,
-		[SkillConst_default.SU_SPIRITOFLIFE]: 66
-	};
-	SkillTreeView[JobConst_default.STAR_EMPEROR] = {
-		list: 2,
-		beforeJob: JobConst_default.STAR,
-		[SkillConst_default.SJ_DOCUMENT]: 1,
-		[SkillConst_default.SJ_PURIFY]: 4,
-		[SkillConst_default.SJ_SUNSTANCE]: 7,
-		[SkillConst_default.SJ_LUNARSTANCE]: 8,
-		[SkillConst_default.SJ_STARSTANCE]: 9,
-		[SkillConst_default.SJ_UNIVERSESTANCE]: 11,
-		[SkillConst_default.SJ_PROMINENCEKICK]: 14,
-		[SkillConst_default.SJ_NEWMOONKICK]: 15,
-		[SkillConst_default.SJ_FLASHKICK]: 16,
-		[SkillConst_default.SJ_NOVAEXPLOSING]: 18,
-		[SkillConst_default.SJ_GRAVITYCONTROL]: 19,
-		[SkillConst_default.SJ_SOLARBURST]: 21,
-		[SkillConst_default.SJ_FULLMOONKICK]: 22,
-		[SkillConst_default.SJ_FALLINGSTAR]: 23,
-		[SkillConst_default.SJ_STAREMPEROR]: 25,
-		[SkillConst_default.SJ_LIGHTOFSUN]: 28,
-		[SkillConst_default.SJ_LIGHTOFMOON]: 29,
-		[SkillConst_default.SJ_LIGHTOFSTAR]: 30,
-		[SkillConst_default.SJ_BOOKOFCREATINGSTAR]: 32,
-		[SkillConst_default.SJ_BOOKOFDIMENSION]: 33
-	};
-	SkillTreeView[JobConst_default.SOUL_REAPER] = {
-		list: 2,
-		beforeJob: JobConst_default.LINKER,
-		[SkillConst_default.SP_SOULCOLLECT]: 3,
-		[SkillConst_default.SP_SOULREAPER]: 7,
-		[SkillConst_default.SP_SOULCURSE]: 9,
-		[SkillConst_default.SP_SOULENERGY]: 10,
-		[SkillConst_default.SP_KAUTE]: 12,
-		[SkillConst_default.SP_SHA]: 14,
-		[SkillConst_default.SP_CURSEEXPLOSION]: 16,
-		[SkillConst_default.SP_SOULUNITY]: 17,
-		[SkillConst_default.SP_SOULREVOLVE]: 19,
-		[SkillConst_default.SP_SPA]: 21,
-		[SkillConst_default.SP_SOULSHADOW]: 24,
-		[SkillConst_default.SP_SOULFAIRY]: 25,
-		[SkillConst_default.SP_SOULFALCON]: 26,
-		[SkillConst_default.SP_SOULGOLEM]: 27,
-		[SkillConst_default.SP_SWHOO]: 28,
-		[SkillConst_default.SP_SOULDIVISION]: 29,
-		[SkillConst_default.SP_SOULEXPLOSION]: 32
-	};
-	SkillTreeView[JobConst_default.DRAGON_KNIGHT] = {
-		list: 4,
-		beforeJob: JobConst_default.RUNE_KNIGHT,
-		[SkillConst_default.DK_SERVANTWEAPON]: 1,
-		[SkillConst_default.DK_TWOHANDDEF]: 3,
-		[SkillConst_default.DK_CHARGINGPIERCE]: 5,
-		[SkillConst_default.DK_SERVANT_W_SIGN]: 8,
-		[SkillConst_default.DK_HACKANDSLASHER]: 11,
-		[SkillConst_default.DK_DRAGONIC_BREATH]: 13,
-		[SkillConst_default.DK_SERVANT_W_PHANTOM]: 15,
-		[SkillConst_default.DK_STORMSLASH]: 17,
-		[SkillConst_default.DK_MADNESS_CRUSHER]: 19,
-		[SkillConst_default.DK_SERVANT_W_DEMOL]: 22,
-		[SkillConst_default.DK_VIGOR]: 24,
-		[SkillConst_default.DK_DRAGONIC_AURA]: 26,
-		[SkillConst_default.DK_DRAGONIC_PIERCE]: 28
-	};
-	SkillTreeView[JobConst_default.ARCH_MAGE] = {
-		list: 4,
-		beforeJob: JobConst_default.WARLOCK,
-		[SkillConst_default.AG_TWOHANDSTAFF]: 0,
-		[SkillConst_default.AG_FLORAL_FLARE_ROAD]: 3,
-		[SkillConst_default.AG_RAIN_OF_CRYSTAL]: 4,
-		[SkillConst_default.AG_TORNADO_STORM]: 5,
-		[SkillConst_default.AG_STRANTUM_TREMOR]: 6,
-		[SkillConst_default.AG_SOUL_VC_STRIKE]: 7,
-		[SkillConst_default.AG_CLIMAX]: 9,
-		[SkillConst_default.AG_CRIMSON_ARROW]: 10,
-		[SkillConst_default.AG_FROZEN_SLASH]: 11,
-		[SkillConst_default.AG_STORM_CANNON]: 12,
-		[SkillConst_default.AG_ROCK_DOWN]: 13,
-		[SkillConst_default.AG_MYSTERY_ILLUSION]: 14,
-		[SkillConst_default.AG_DEADLY_PROJECTION]: 15,
-		[SkillConst_default.AG_ALL_BLOOM]: 17,
-		[SkillConst_default.AG_CRYSTAL_IMPACT]: 18,
-		[SkillConst_default.AG_DESTRUCTIVE_HURRICANE]: 19,
-		[SkillConst_default.AG_VIOLENT_QUAKE]: 20,
-		[SkillConst_default.AG_ASTRAL_STRIKE]: 22,
-		[SkillConst_default.AG_ENERGY_CONVERSION]: 28
-	};
-	SkillTreeView[JobConst_default.INQUISITOR] = {
-		list: 4,
-		beforeJob: JobConst_default.SURA,
-		[SkillConst_default.IQ_WILL_OF_FAITH]: 1,
-		[SkillConst_default.IQ_SINCERE_FAITH]: 7,
-		[SkillConst_default.IQ_FIRM_FAITH]: 8,
-		[SkillConst_default.IQ_POWERFUL_FAITH]: 9,
-		[SkillConst_default.IQ_FIRST_BRAND]: 10,
-		[SkillConst_default.IQ_OLEUM_SANCTUM]: 13,
-		[SkillConst_default.IQ_FIRST_FAITH_POWER]: 17,
-		[SkillConst_default.IQ_JUDGE]: 18,
-		[SkillConst_default.IQ_THIRD_EXOR_FLAME]: 19,
-		[SkillConst_default.IQ_EXPOSION_BLASTER]: 20,
-		[SkillConst_default.IQ_SECOND_FAITH]: 24,
-		[SkillConst_default.IQ_SECOND_JUDGEMENT]: 25,
-		[SkillConst_default.IQ_SECOND_FLAME]: 26,
-		[SkillConst_default.IQ_MASSIVE_F_BLASTER]: 27,
-		[SkillConst_default.IQ_THIRD_PUNISH]: 31,
-		[SkillConst_default.IQ_THIRD_CONSECRATION]: 32,
-		[SkillConst_default.IQ_THIRD_FLAME_BOMB]: 33,
-		[SkillConst_default.IQ_BLAZING_FLAME_BLAST]: 35
-	};
-	SkillTreeView[JobConst_default.IMPERIAL_GUARD] = {
-		list: 4,
-		beforeJob: JobConst_default.ROYAL_GUARD,
-		[SkillConst_default.IG_SPEAR_SWORD_M]: 1,
-		[SkillConst_default.IG_SHIELD_MASTERY]: 4,
-		[SkillConst_default.IG_ATTACK_STANCE]: 8,
-		[SkillConst_default.IG_GUARD_STANCE]: 11,
-		[SkillConst_default.IG_CROSS_RAIN]: 12,
-		[SkillConst_default.IG_OVERSLASH]: 15,
-		[SkillConst_default.IG_SHIELD_SHOOTING]: 16,
-		[SkillConst_default.IG_REBOUND_SHIELD]: 17,
-		[SkillConst_default.IG_GUARDIAN_SHIELD]: 18,
-		[SkillConst_default.IG_HOLY_SHIELD]: 19,
-		[SkillConst_default.IG_GRAND_JUDGEMENT]: 22,
-		[SkillConst_default.IG_ULTIMATE_SACRIFICE]: 25,
-		[SkillConst_default.IG_JUDGEMENT_CROSS]: 26,
-		[SkillConst_default.IG_RADIANT_SPEAR]: 28,
-		[SkillConst_default.IG_IMPERIAL_CROSS]: 29,
-		[SkillConst_default.IG_IMPERIAL_PRESSURE]: 30
-	};
-	SkillTreeView[JobConst_default.SHADOW_CROSS] = {
-		list: 4,
-		beforeJob: JobConst_default.GUILLOTINE_CROSS,
-		[SkillConst_default.SHC_SHADOW_SENSE]: 0,
-		[SkillConst_default.SHC_DANCING_KNIFE]: 8,
-		[SkillConst_default.SHC_SAVAGE_IMPACT]: 10,
-		[SkillConst_default.SHC_ENCHANTING_SHADOW]: 12,
-		[SkillConst_default.SHC_ETERNAL_SLASH]: 15,
-		[SkillConst_default.SHC_IMPACT_CRATER]: 17,
-		[SkillConst_default.SHC_POTENT_VENOM]: 19,
-		[SkillConst_default.SHC_SHADOW_STAB]: 22,
-		[SkillConst_default.SHC_SHADOW_EXCEED]: 25,
-		[SkillConst_default.SHC_FATAL_SHADOW_CROW]: 30,
-		[SkillConst_default.SHC_CROSS_SLASH]: 35
-	};
-	SkillTreeView[JobConst_default.CARDINAL] = {
-		list: 4,
-		beforeJob: JobConst_default.ARCHBISHOP,
-		[SkillConst_default.CD_DILECTIO_HEAL]: 1,
-		[SkillConst_default.CD_FIDUS_ANIMUS]: 4,
-		[SkillConst_default.CD_MACE_BOOK_M]: 6,
-		[SkillConst_default.CD_MEDIALE_VOTUM]: 8,
-		[SkillConst_default.CD_BENEDICTUM]: 9,
-		[SkillConst_default.CD_RELIGIO]: 10,
-		[SkillConst_default.CD_FRAMEN]: 11,
-		[SkillConst_default.CD_PETITIO]: 13,
-		[SkillConst_default.CD_REPARATIO]: 15,
-		[SkillConst_default.CD_ARBITRIUM]: 18,
-		[SkillConst_default.CD_EFFLIGO]: 20,
-		[SkillConst_default.CD_PRESENS_ACIES]: 21,
-		[SkillConst_default.CD_ARGUTUS_TELUM]: 22,
-		[SkillConst_default.CD_ARGUTUS_VITA]: 23,
-		[SkillConst_default.CD_PNEUMATICUS_PROCELLA]: 25,
-		[SkillConst_default.CD_COMPETENTIA]: 29,
-		[SkillConst_default.CD_DIVINUS_FLOS]: 35
-	};
-	SkillTreeView[JobConst_default.BIOLO] = {
-		list: 4,
-		beforeJob: JobConst_default.GENETIC,
-		[SkillConst_default.BO_BIONIC_PHARMACY]: 0,
-		[SkillConst_default.BO_BIONICS_M]: 2,
-		[SkillConst_default.BO_THE_WHOLE_PROTECTION]: 7,
-		[SkillConst_default.BO_EXPLOSIVE_POWDER]: 8,
-		[SkillConst_default.BO_ACIDIFIED_ZONE_GROUND]: 9,
-		[SkillConst_default.BO_ACIDIFIED_ZONE_WIND]: 10,
-		[SkillConst_default.BO_CREEPER]: 12,
-		[SkillConst_default.BO_ADVANCE_PROTECTION]: 14,
-		[SkillConst_default.BO_MAYHEMIC_THORNS]: 15,
-		[SkillConst_default.BO_ACIDIFIED_ZONE_FIRE]: 16,
-		[SkillConst_default.BO_ACIDIFIED_ZONE_WATER]: 17,
-		[SkillConst_default.BO_WOODENWARRIOR]: 18,
-		[SkillConst_default.BO_WOODEN_FAIRY]: 19,
-		[SkillConst_default.BO_RESEARCHREPORT]: 24,
-		[SkillConst_default.BO_HELLTREE]: 25,
-		[SkillConst_default.BO_MYSTERY_POWDER]: 28,
-		[SkillConst_default.BO_DUST_EXPLOSION]: 29
-	};
-	SkillTreeView[JobConst_default.WINDHAWK] = {
-		list: 4,
-		beforeJob: JobConst_default.RANGER,
-		[SkillConst_default.WH_CRESCIVE_BOLT]: 0,
-		[SkillConst_default.WH_NATUREFRIENDLY]: 1,
-		[SkillConst_default.WH_ADVANCED_TRAP]: 3,
-		[SkillConst_default.WH_HAWK_M]: 5,
-		[SkillConst_default.WH_GALESTORM]: 7,
-		[SkillConst_default.WH_WIND_SIGN]: 8,
-		[SkillConst_default.WH_SOLIDTRAP]: 10,
-		[SkillConst_default.WH_DEEPBLINDTRAP]: 11,
-		[SkillConst_default.WH_HAWKRUSH]: 12,
-		[SkillConst_default.WH_FLAMETRAP]: 17,
-		[SkillConst_default.WH_SWIFTTRAP]: 18,
-		[SkillConst_default.WH_CALAMITYGALE]: 21,
-		[SkillConst_default.WH_HAWKBOOMERANG]: 26,
-		[SkillConst_default.WH_WILD_WALK]: 28
-	};
-	SkillTreeView[JobConst_default.TROUBADOUR] = {
-		list: 4,
-		beforeJob: JobConst_default.MINSTREL,
-		[SkillConst_default.TR_RHYTHMSHOOTING]: 1,
-		[SkillConst_default.TR_STAGE_MANNER]: 3,
-		[SkillConst_default.TR_SOUNDBLEND]: 7,
-		[SkillConst_default.TR_RETROSPECTION]: 9,
-		[SkillConst_default.TR_GEF_NOCTURN]: 10,
-		[SkillConst_default.TR_AIN_RHAPSODY]: 11,
-		[SkillConst_default.TR_METALIC_FURY]: 14,
-		[SkillConst_default.TR_ROSEBLOSSOM]: 15,
-		[SkillConst_default.TR_JAWAII_SERENADE]: 17,
-		[SkillConst_default.TR_MUSICAL_INTERLUDE]: 18,
-		[SkillConst_default.TR_PRON_MARCH]: 19,
-		[SkillConst_default.TR_MYSTIC_SYMPHONY]: 22,
-		[SkillConst_default.TR_ROKI_CAPRICCIO]: 24,
-		[SkillConst_default.TR_NIPELHEIM_REQUIEM]: 25,
-		[SkillConst_default.TR_KVASIR_SONATA]: 31,
-		[SkillConst_default.TR_RHYTHMICAL_WAVE]: 35
-	};
-	SkillTreeView[JobConst_default.TROUVERE] = {
-		list: 4,
-		beforeJob: JobConst_default.WANDERER,
-		[SkillConst_default.TR_RHYTHMSHOOTING]: 1,
-		[SkillConst_default.TR_STAGE_MANNER]: 3,
-		[SkillConst_default.TR_SOUNDBLEND]: 7,
-		[SkillConst_default.TR_RETROSPECTION]: 9,
-		[SkillConst_default.TR_GEF_NOCTURN]: 10,
-		[SkillConst_default.TR_AIN_RHAPSODY]: 11,
-		[SkillConst_default.TR_METALIC_FURY]: 14,
-		[SkillConst_default.TR_ROSEBLOSSOM]: 15,
-		[SkillConst_default.TR_JAWAII_SERENADE]: 17,
-		[SkillConst_default.TR_MUSICAL_INTERLUDE]: 18,
-		[SkillConst_default.TR_PRON_MARCH]: 19,
-		[SkillConst_default.TR_MYSTIC_SYMPHONY]: 22,
-		[SkillConst_default.TR_ROKI_CAPRICCIO]: 24,
-		[SkillConst_default.TR_NIPELHEIM_REQUIEM]: 25,
-		[SkillConst_default.TR_KVASIR_SONATA]: 31,
-		[SkillConst_default.TR_RHYTHMICAL_WAVE]: 35
-	};
-	SkillTreeView[JobConst_default.ABYSS_CHASER] = {
-		list: 4,
-		beforeJob: JobConst_default.SHADOW_CHASER,
-		[SkillConst_default.ABC_DAGGER_AND_BOW_M]: 1,
-		[SkillConst_default.ABC_MAGIC_SWORD_M]: 5,
-		[SkillConst_default.ABC_ABYSS_DAGGER]: 8,
-		[SkillConst_default.ABC_CHAIN_REACTION_SHOT]: 10,
-		[SkillConst_default.ABC_FROM_THE_ABYSS]: 12,
-		[SkillConst_default.ABC_STRIP_SHADOW]: 14,
-		[SkillConst_default.ABC_UNLUCKY_RUSH]: 15,
-		[SkillConst_default.ABC_DEFT_STAB]: 16,
-		[SkillConst_default.ABC_FRENZY_SHOT]: 17,
-		[SkillConst_default.ABC_ABYSS_SQUARE]: 19,
-		[SkillConst_default.ABC_ABYSS_SLAYER]: 23,
-		[SkillConst_default.ABC_ABYSS_STRIKE]: 26,
-		[SkillConst_default.ABC_HIT_AND_SLIDING]: 28,
-		[SkillConst_default.ABC_CHASING_BREAK]: 29,
-		[SkillConst_default.ABC_CHASING_SHOT]: 30,
-		[SkillConst_default.ABC_ABYSS_FLAME]: 31
-	};
-	SkillTreeView[JobConst_default.MEISTER] = {
-		list: 4,
-		beforeJob: JobConst_default.MECHANIC,
-		[SkillConst_default.MT_TWOAXEDEF]: 1,
-		[SkillConst_default.MT_M_MACHINE]: 3,
-		[SkillConst_default.MT_AXE_STOMP]: 8,
-		[SkillConst_default.MT_A_MACHINE]: 9,
-		[SkillConst_default.MT_D_MACHINE]: 10,
-		[SkillConst_default.MT_ABR_M]: 11,
-		[SkillConst_default.MT_SPARK_BLASTER]: 13,
-		[SkillConst_default.MT_MIGHTY_SMASH]: 14,
-		[SkillConst_default.MT_RUSH_QUAKE]: 15,
-		[SkillConst_default.MT_SUMMON_ABR_BATTLE_WARIOR]: 18,
-		[SkillConst_default.MT_SUMMON_ABR_DUAL_CANNON]: 19,
-		[SkillConst_default.MT_TRIPLE_LASER]: 20,
-		[SkillConst_default.MT_SUMMON_ABR_MOTHER_NET]: 26,
-		[SkillConst_default.MT_SUMMON_ABR_INFINITY]: 33,
-		[SkillConst_default.MT_RUSH_STRIKE]: 35,
-		[SkillConst_default.MT_POWERFUL_SWING]: 36,
-		[SkillConst_default.MT_ENERGY_CANNONADE]: 37
-	};
-	SkillTreeView[JobConst_default.ELEMENTAL_MASTER] = {
-		list: 4,
-		beforeJob: JobConst_default.SORCERER,
-		[SkillConst_default.EM_MAGIC_BOOK_M]: 2,
-		[SkillConst_default.EM_ELEMENTAL_SPIRIT_M]: 5,
-		[SkillConst_default.EM_DIAMOND_STORM]: 7,
-		[SkillConst_default.EM_CONFLAGRATION]: 8,
-		[SkillConst_default.EM_LIGHTNING_LAND]: 9,
-		[SkillConst_default.EM_SPELL_ENCHANTING]: 10,
-		[SkillConst_default.EM_ELEMENTAL_VEIL]: 12,
-		[SkillConst_default.EM_TERRA_DRIVE]: 15,
-		[SkillConst_default.EM_VENOM_SWAMP]: 16,
-		[SkillConst_default.EM_ACTIVITY_BURN]: 17,
-		[SkillConst_default.EM_SUMMON_ELEMENTAL_DILUVIO]: 18,
-		[SkillConst_default.EM_SUMMON_ELEMENTAL_ARDOR]: 19,
-		[SkillConst_default.EM_SUMMON_ELEMENTAL_PROCELLA]: 20,
-		[SkillConst_default.EM_INCREASING_ACTIVITY]: 24,
-		[SkillConst_default.EM_SUMMON_ELEMENTAL_SERPENS]: 26,
-		[SkillConst_default.EM_SUMMON_ELEMENTAL_TERREMOTUS]: 27,
-		[SkillConst_default.EM_ELEMENTAL_BUSTER]: 33,
-		[SkillConst_default.EM_PSYCHIC_STREAM]: 35
-	};
-	SkillTreeView[JobConst_default.SKY_EMPEROR] = {
-		list: 3,
-		beforeJob: JobConst_default.STAR_EMPEROR,
-		[SkillConst_default.SKE_WAR_BOOK_MASTERY]: 1,
-		[SkillConst_default.SKE_SKY_MASTERY]: 3,
-		[SkillConst_default.SKE_RISING_SUN]: 8,
-		[SkillConst_default.SKE_RISING_MOON]: 10,
-		[SkillConst_default.SKE_TWINKLING_GALAXY]: 12,
-		[SkillConst_default.SKE_NOON_BLAST]: 15,
-		[SkillConst_default.SKE_MIDNIGHT_KICK]: 17,
-		[SkillConst_default.SKE_STAR_BURST]: 19,
-		[SkillConst_default.SKE_SUNSET_BLAST]: 22,
-		[SkillConst_default.SKE_DAWN_BREAK]: 24,
-		[SkillConst_default.SKE_STAR_CANNON]: 26,
-		[SkillConst_default.SKE_ALL_IN_THE_SKY]: 30,
-		[SkillConst_default.SKE_ENCHANTING_SKY]: 32,
-		[SkillConst_default.SKE_SKY_SUN]: 35,
-		[SkillConst_default.SKE_SKY_MOON]: 36,
-		[SkillConst_default.SKE_STAR_LIGHT_KICK]: 37
-	};
-	SkillTreeView[JobConst_default.SOUL_ASCETIC] = {
-		list: 3,
-		beforeJob: JobConst_default.SOUL_REAPER,
-		[SkillConst_default.SOA_SOUL_MASTERY]: 2,
-		[SkillConst_default.SOA_TALISMAN_MASTERY]: 4,
-		[SkillConst_default.SOA_SOUL_GATHERING]: 8,
-		[SkillConst_default.SOA_TALISMAN_OF_PROTECTION]: 11,
-		[SkillConst_default.SOA_TALISMAN_OF_WARRIOR]: 12,
-		[SkillConst_default.SOA_TALISMAN_OF_MAGICIAN]: 13,
-		[SkillConst_default.SOA_EXORCISM_OF_MALICIOUS_SOUL]: 14,
-		[SkillConst_default.SOA_TALISMAN_OF_SOUL_STEALING]: 16,
-		[SkillConst_default.SOA_TOTEM_OF_TUTELARY]: 17,
-		[SkillConst_default.SOA_TALISMAN_OF_FIVE_ELEMENTS]: 19,
-		[SkillConst_default.SOA_TALISMAN_OF_BLUE_DRAGON]: 22,
-		[SkillConst_default.SOA_TALISMAN_OF_WHITE_TIGER]: 23,
-		[SkillConst_default.SOA_TALISMAN_OF_RED_PHOENIX]: 24,
-		[SkillConst_default.SOA_TALISMAN_OF_BLACK_TORTOISE]: 25,
-		[SkillConst_default.SOA_TALISMAN_OF_FOUR_BEARING_GOD]: 31,
-		[SkillConst_default.SOA_CIRCLE_OF_DIRECTIONS_AND_ELEMENTALS]: 38,
-		[SkillConst_default.SOA_SOUL_OF_HEAVEN_AND_EARTH]: 40
-	};
-	SkillTreeView[JobConst_default.NIGHT_WATCH] = {
-		list: 3,
-		beforeJob: JobConst_default.REBELLION,
-		[SkillConst_default.NW_P_F_I]: 2,
-		[SkillConst_default.NW_GRENADE_MASTERY]: 5,
-		[SkillConst_default.NW_INTENSIVE_AIM]: 9,
-		[SkillConst_default.NW_HIDDEN_CARD]: 10,
-		[SkillConst_default.NW_BASIC_GRENADE]: 12,
-		[SkillConst_default.NW_GRENADE_FRAGMENT]: 13,
-		[SkillConst_default.NW_THE_VIGILANTE_AT_NIGHT]: 14,
-		[SkillConst_default.NW_ONLY_ONE_BULLET]: 15,
-		[SkillConst_default.NW_SPIRAL_SHOOTING]: 16,
-		[SkillConst_default.NW_MAGAZINE_FOR_ONE]: 17,
-		[SkillConst_default.NW_WILD_FIRE]: 18,
-		[SkillConst_default.NW_HASTY_FIRE_IN_THE_HOLE]: 19,
-		[SkillConst_default.NW_GRENADES_DROPPING]: 26,
-		[SkillConst_default.NW_AUTO_FIRING_LAUNCHER]: 27,
-		[SkillConst_default.NW_MISSION_BOMBARD]: 33,
-		[SkillConst_default.NW_WILD_SHOT]: 35,
-		[SkillConst_default.NW_MIDNIGHT_FALLEN]: 36
-	};
-	SkillTreeView[JobConst_default.HYPER_NOVICE] = {
-		list: 3,
-		beforeJob: JobConst_default.SUPERNOVICE2,
-		[SkillConst_default.HN_SELFSTUDY_TATICS]: 0,
-		[SkillConst_default.HN_SELFSTUDY_SOCERY]: 3,
-		[SkillConst_default.HN_DOUBLEBOWLINGBASH]: 7,
-		[SkillConst_default.HN_SHIELD_CHAIN_RUSH]: 8,
-		[SkillConst_default.HN_METEOR_STORM_BUSTER]: 10,
-		[SkillConst_default.HN_JUPITEL_THUNDER_STORM]: 11,
-		[SkillConst_default.HN_JACK_FROST_NOVA]: 12,
-		[SkillConst_default.HN_HELLS_DRIVE]: 13,
-		[SkillConst_default.HN_MEGA_SONIC_BLOW]: 14,
-		[SkillConst_default.HN_SPIRAL_PIERCE_MAX]: 15,
-		[SkillConst_default.HN_GROUND_GRAVITATION]: 17,
-		[SkillConst_default.HN_NAPALM_VULCAN_STRIKE]: 18,
-		[SkillConst_default.HN_BREAKINGLIMIT]: 21,
-		[SkillConst_default.HN_RULEBREAK]: 24,
-		[SkillConst_default.HN_OVERCOMING_CRISIS]: 28
-	};
-	SkillTreeView[JobConst_default.SPIRIT_HANDLER] = {
-		list: 2,
-		beforeJob: JobConst_default.DO_SUMMONER,
-		[SkillConst_default.SH_MYSTICAL_CREATURE_MASTERY]: 3,
-		[SkillConst_default.SH_CHUL_HO_SONIC_CLAW]: 8,
-		[SkillConst_default.SH_KI_SUL_WATER_SPRAYING]: 10,
-		[SkillConst_default.SH_COLORS_OF_HYUN_ROK]: 12,
-		[SkillConst_default.SH_HOWLING_OF_CHUL_HO]: 15,
-		[SkillConst_default.SH_MARINE_FESTIVAL_OF_KI_SUL]: 17,
-		[SkillConst_default.SH_SANDY_FESTIVAL_OF_KI_SUL]: 18,
-		[SkillConst_default.SH_HYUN_ROKS_BREEZE]: 19,
-		[SkillConst_default.SH_HOGOGONG_STRIKE]: 22,
-		[SkillConst_default.SH_KI_SUL_RAMPAGE]: 24,
-		[SkillConst_default.SH_HYUN_ROK_CANNON]: 26,
-		[SkillConst_default.SH_COMMUNE_WITH_CHUL_HO]: 29,
-		[SkillConst_default.SH_COMMUNE_WITH_KI_SUL]: 31,
-		[SkillConst_default.SH_COMMUNE_WITH_HYUN_ROK]: 33,
-		[SkillConst_default.SH_TEMPORARY_COMMUNION]: 37,
-		[SkillConst_default.SH_BLESSING_OF_MYSTICAL_CREATURES]: 39,
-		[SkillConst_default.SH_CHUL_HO_BATTERING]: 42,
-		[SkillConst_default.SH_HYUN_ROK_SPIRIT_POWER]: 43
-	};
-	SkillTreeView[JobConst_default.SHIRANUI] = {
-		list: 3,
-		beforeJob: JobConst_default.OBORO,
-		[SkillConst_default.SS_SHINKIROU]: 0,
-		[SkillConst_default.SS_SEKIENHOU]: 6,
-		[SkillConst_default.SS_SHIMIRU]: 7,
-		[SkillConst_default.SS_KUNAIWAIKYOKU]: 9,
-		[SkillConst_default.SS_KAGEGARI]: 11,
-		[SkillConst_default.SS_REIKETSUHOU]: 13,
-		[SkillConst_default.SS_TOKEDASU]: 14,
-		[SkillConst_default.SS_KUNAIKAITEN]: 16,
-		[SkillConst_default.SS_FUUMASHOUAKU]: 17,
-		[SkillConst_default.SS_KAGENOMAI]: 18,
-		[SkillConst_default.SS_RAIDENPOU]: 20,
-		[SkillConst_default.SS_AKUMUKESU]: 21,
-		[SkillConst_default.SS_KUNAIKUSSETSU]: 23,
-		[SkillConst_default.SS_FUUMAKOUCHIKU]: 24,
-		[SkillConst_default.SS_KAGEGISSEN]: 25,
-		[SkillConst_default.SS_KINRYUUHOU]: 27,
-		[SkillConst_default.SS_HITOUAKUMU]: 30,
-		[SkillConst_default.SS_KAGEAKUMU]: 32,
-		[SkillConst_default.SS_ANTENPOU]: 34,
-		[SkillConst_default.SS_ANKOKURYUUAKUMU]: 41,
-		[SkillConst_default.SS_FOUR_CHARM]: 42
-	};
-	SkillTreeView[JobConst_default.SHINKIRO] = {
-		list: 3,
-		beforeJob: JobConst_default.KAGEROU,
-		[SkillConst_default.SS_SHINKIROU]: 0,
-		[SkillConst_default.SS_SEKIENHOU]: 6,
-		[SkillConst_default.SS_SHIMIRU]: 7,
-		[SkillConst_default.SS_KUNAIWAIKYOKU]: 9,
-		[SkillConst_default.SS_KAGEGARI]: 11,
-		[SkillConst_default.SS_REIKETSUHOU]: 13,
-		[SkillConst_default.SS_TOKEDASU]: 14,
-		[SkillConst_default.SS_KUNAIKAITEN]: 16,
-		[SkillConst_default.SS_FUUMASHOUAKU]: 17,
-		[SkillConst_default.SS_KAGENOMAI]: 18,
-		[SkillConst_default.SS_RAIDENPOU]: 20,
-		[SkillConst_default.SS_AKUMUKESU]: 21,
-		[SkillConst_default.SS_KUNAIKUSSETSU]: 23,
-		[SkillConst_default.SS_FUUMAKOUCHIKU]: 24,
-		[SkillConst_default.SS_KAGEGISSEN]: 25,
-		[SkillConst_default.SS_KINRYUUHOU]: 27,
-		[SkillConst_default.SS_HITOUAKUMU]: 30,
-		[SkillConst_default.SS_KAGEAKUMU]: 32,
-		[SkillConst_default.SS_ANTENPOU]: 34,
-		[SkillConst_default.SS_ANKOKURYUUAKUMU]: 41,
-		[SkillConst_default.SS_FOUR_CHARM]: 42
-	};
-	duplicateEntry$6(JobConst_default.NOVICE, JobConst_default.NOVICE_B);
-	duplicateEntry$6(JobConst_default.SWORDMAN, JobConst_default.SWORDMAN_B);
-	duplicateEntry$6(JobConst_default.MAGICIAN, JobConst_default.MAGICIAN_B);
-	duplicateEntry$6(JobConst_default.ARCHER, JobConst_default.ARCHER_B);
-	duplicateEntry$6(JobConst_default.ACOLYTE, JobConst_default.ACOLYTE_B);
-	duplicateEntry$6(JobConst_default.MERCHANT, JobConst_default.MERCHANT_B);
-	duplicateEntry$6(JobConst_default.THIEF, JobConst_default.THIEF_B);
-	duplicateEntry$6(JobConst_default.KNIGHT, JobConst_default.KNIGHT_B);
-	duplicateEntry$6(JobConst_default.KNIGHT2, JobConst_default.KNIGHT2_B);
-	duplicateEntry$6(JobConst_default.PRIEST, JobConst_default.PRIEST_B);
-	duplicateEntry$6(JobConst_default.WIZARD, JobConst_default.WIZARD_B);
-	duplicateEntry$6(JobConst_default.BLACKSMITH, JobConst_default.BLACKSMITH_B);
-	duplicateEntry$6(JobConst_default.HUNTER, JobConst_default.HUNTER_B);
-	duplicateEntry$6(JobConst_default.ASSASSIN, JobConst_default.ASSASSIN_B);
-	duplicateEntry$6(JobConst_default.CRUSADER, JobConst_default.CRUSADER_B);
-	duplicateEntry$6(JobConst_default.CRUSADER2, JobConst_default.CRUSADER2_B);
-	duplicateEntry$6(JobConst_default.MONK, JobConst_default.MONK_B);
-	duplicateEntry$6(JobConst_default.SAGE, JobConst_default.SAGE_B);
-	duplicateEntry$6(JobConst_default.ROGUE, JobConst_default.ROGUE_B);
-	duplicateEntry$6(JobConst_default.ALCHEMIST, JobConst_default.ALCHEMIST_B);
-	duplicateEntry$6(JobConst_default.BARD, JobConst_default.BARD_B);
-	duplicateEntry$6(JobConst_default.DANCER, JobConst_default.DANCER_B);
-	duplicateEntry$6(JobConst_default.NINJA, JobConst_default.NINJA_B);
-	duplicateEntry$6(JobConst_default.KAGEROU, JobConst_default.KAGEROU_B);
-	duplicateEntry$6(JobConst_default.OBORO, JobConst_default.OBORO_B);
-	duplicateEntry$6(JobConst_default.TAEKWON, JobConst_default.TAEKWON_B);
-	duplicateEntry$6(JobConst_default.STAR_B, JobConst_default.STAR_B);
-	duplicateEntry$6(JobConst_default.STAR2_B, JobConst_default.STAR2_B);
-	duplicateEntry$6(JobConst_default.LINKER, JobConst_default.LINKER_B);
-	duplicateEntry$6(JobConst_default.GUNSLINGER, JobConst_default.GUNSLINGER_B);
-	duplicateEntry$6(JobConst_default.REBELLION, JobConst_default.REBELLION_B);
-	duplicateEntry$6(JobConst_default.STAR_EMPEROR, JobConst_default.EMPEROR_B);
-	duplicateEntry$6(JobConst_default.STAR_EMPEROR, JobConst_default.EMPEROR2_B);
-	duplicateEntry$6(JobConst_default.SOUL_REAPER, JobConst_default.REAPER_B);
-	duplicateEntry$6(JobConst_default.NOVICE, JobConst_default.NOVICE_H);
-	duplicateEntry$6(JobConst_default.SWORDMAN, JobConst_default.SWORDMAN_H);
-	duplicateEntry$6(JobConst_default.MAGICIAN, JobConst_default.MAGICIAN_H);
-	duplicateEntry$6(JobConst_default.ARCHER, JobConst_default.ARCHER_H);
-	duplicateEntry$6(JobConst_default.ACOLYTE, JobConst_default.ACOLYTE_H);
-	duplicateEntry$6(JobConst_default.MERCHANT, JobConst_default.MERCHANT_H);
-	duplicateEntry$6(JobConst_default.THIEF, JobConst_default.THIEF_H);
-	duplicateEntry$6(JobConst_default.RUNE_KNIGHT, JobConst_default.RUNE_KNIGHT_H, JobConst_default.RUNE_KNIGHT_B);
-	duplicateEntry$6(JobConst_default.RUNE_KNIGHT, JobConst_default.RUNE_KNIGHT2, JobConst_default.RUNE_KNIGHT2_H, JobConst_default.RUNE_KNIGHT2_B);
-	duplicateEntry$6(JobConst_default.WARLOCK, JobConst_default.WARLOCK_H, JobConst_default.WARLOCK_B);
-	duplicateEntry$6(JobConst_default.RANGER, JobConst_default.RANGER_H, JobConst_default.RANGER_B);
-	duplicateEntry$6(JobConst_default.RANGER, JobConst_default.RANGER2, JobConst_default.RANGER2_H, JobConst_default.RANGER2_B);
-	duplicateEntry$6(JobConst_default.ARCHBISHOP, JobConst_default.ARCHBISHOP_H, JobConst_default.ARCHBISHOP_B);
-	duplicateEntry$6(JobConst_default.MECHANIC, JobConst_default.MECHANIC_H, JobConst_default.MECHANIC_B);
-	duplicateEntry$6(JobConst_default.MECHANIC, JobConst_default.MECHANIC2, JobConst_default.MECHANIC2_H, JobConst_default.MECHANIC2_B);
-	duplicateEntry$6(JobConst_default.GUILLOTINE_CROSS, JobConst_default.GUILLOTINE_CROSS_H, JobConst_default.GUILLOTINE_CROSS_B);
-	duplicateEntry$6(JobConst_default.ROYAL_GUARD, JobConst_default.ROYAL_GUARD_H, JobConst_default.ROYAL_GUARD_B);
-	duplicateEntry$6(JobConst_default.ROYAL_GUARD, JobConst_default.ROYAL_GUARD2, JobConst_default.ROYAL_GUARD2_H, JobConst_default.ROYAL_GUARD2_B);
-	duplicateEntry$6(JobConst_default.SORCERER, JobConst_default.SORCERER_H, JobConst_default.SORCERER_B);
-	duplicateEntry$6(JobConst_default.MINSTREL, JobConst_default.MINSTREL_H, JobConst_default.MINSTREL_B);
-	duplicateEntry$6(JobConst_default.WANDERER, JobConst_default.WANDERER_H, JobConst_default.WANDERER_B);
-	duplicateEntry$6(JobConst_default.SURA, JobConst_default.SURA_H, JobConst_default.SURA_B);
-	duplicateEntry$6(JobConst_default.GENETIC, JobConst_default.GENETIC_H, JobConst_default.GENETIC_B);
-	duplicateEntry$6(JobConst_default.SHADOW_CHASER, JobConst_default.SHADOW_CHASER_H, JobConst_default.SHADOW_CHASER_B);
-	duplicateEntry$6(JobConst_default.DO_SUMMONER, JobConst_default.DO_SUMMONER_B);
-	duplicateEntry$6(JobConst_default.NOVICE, JobConst_default.PORING_NOVICE, JobConst_default.PORING_NOVICE_H, JobConst_default.PORING_NOVICE_B);
-	duplicateEntry$6(JobConst_default.ACOLYTE, JobConst_default.SHEEP_ACO, JobConst_default.SHEEP_ACO_H, JobConst_default.SHEEP_ACO_B);
-	duplicateEntry$6(JobConst_default.ARCHER, JobConst_default.OSTRICH_ARCHER, JobConst_default.OSTRICH_ARCHER_H, JobConst_default.OSTRICH_ARCHER_B);
-	duplicateEntry$6(JobConst_default.MAGICIAN, JobConst_default.FOX_MAGICIAN, JobConst_default.FOX_MAGICIAN_H, JobConst_default.FOX_MAGICIAN_B);
-	duplicateEntry$6(JobConst_default.MERCHANT, JobConst_default.PIG_MERCHANT, JobConst_default.PIG_MERCHANT_H, JobConst_default.PIG_MERCHANT_B);
-	duplicateEntry$6(JobConst_default.SWORDMAN, JobConst_default.PECO_SWORD, JobConst_default.PECO_SWORD_H, JobConst_default.PECO_SWORD_B);
-	duplicateEntry$6(JobConst_default.THIEF, JobConst_default.DOG_THIEF, JobConst_default.DOG_THIEF_H, JobConst_default.DOG_THIEF_B);
-	duplicateEntry$6(JobConst_default.PRIEST, JobConst_default.SHEEP_PRIEST, JobConst_default.SHEEP_PRIEST_B);
-	duplicateEntry$6(JobConst_default.HUNTER, JobConst_default.OSTRICH_HUNTER, JobConst_default.OSTRICH_HUNTER_B);
-	duplicateEntry$6(JobConst_default.WIZARD, JobConst_default.FOX_WIZ, JobConst_default.FOX_WIZ_B);
-	duplicateEntry$6(JobConst_default.BLACKSMITH, JobConst_default.PIG_BLACKSMITH, JobConst_default.PIG_BLACKSMITH_B);
-	duplicateEntry$6(JobConst_default.KNIGHT, JobConst_default.LION_KNIGHT, JobConst_default.LION_KNIGHT_B);
-	duplicateEntry$6(JobConst_default.ASSASSIN, JobConst_default.DOG_ASSASSIN, JobConst_default.DOG_ASSASSIN_B);
-	duplicateEntry$6(JobConst_default.MONK, JobConst_default.SHEEP_MONK, JobConst_default.SHEEP_MONK_B);
-	duplicateEntry$6(JobConst_default.BARD, JobConst_default.OSTRICH_BARD, JobConst_default.OSTRICH_BARD_B);
-	duplicateEntry$6(JobConst_default.DANCER, JobConst_default.OSTRICH_DANCER, JobConst_default.OSTRICH_DANCER_B);
-	duplicateEntry$6(JobConst_default.SAGE, JobConst_default.FOX_SAGE, JobConst_default.FOX_SAGE_B);
-	duplicateEntry$6(JobConst_default.ALCHEMIST, JobConst_default.PIG_ALCHE, JobConst_default.PIG_ALCHE_B);
-	duplicateEntry$6(JobConst_default.CRUSADER, JobConst_default.LION_CRUSADER, JobConst_default.LION_CRUSADER_B);
-	duplicateEntry$6(JobConst_default.ROGUE, JobConst_default.DOG_ROGUE, JobConst_default.DOG_ROGUE_B);
-	duplicateEntry$6(JobConst_default.ARCHBISHOP, JobConst_default.SHEEP_ARCB, JobConst_default.SHEEP_ARCB_B);
-	duplicateEntry$6(JobConst_default.RANGER, JobConst_default.OSTRICH_RANGER, JobConst_default.OSTRICH_RANGER_B);
-	duplicateEntry$6(JobConst_default.WARLOCK, JobConst_default.FOX_WARLOCK, JobConst_default.FOX_WARLOCK_B);
-	duplicateEntry$6(JobConst_default.MECHANIC, JobConst_default.PIG_MECHANIC, JobConst_default.PIG_MECHANIC_B);
-	duplicateEntry$6(JobConst_default.KNIGHT, JobConst_default.LION_RUNE_KNIGHT, JobConst_default.LION_RUNE_KNIGHT_B);
-	duplicateEntry$6(JobConst_default.GUILLOTINE_CROSS, JobConst_default.DOG_G_CROSS, JobConst_default.DOG_G_CROSS_B);
-	duplicateEntry$6(JobConst_default.SURA, JobConst_default.SHEEP_SURA, JobConst_default.SHEEP_SURA_B);
-	duplicateEntry$6(JobConst_default.MINSTREL, JobConst_default.OSTRICH_MINSTREL, JobConst_default.OSTRICH_MINSTREL_B);
-	duplicateEntry$6(JobConst_default.WANDER, JobConst_default.OSTRICH_WANDER, JobConst_default.OSTRICH_WANDER_B);
-	duplicateEntry$6(JobConst_default.SORCERER, JobConst_default.FOX_SORCERER, JobConst_default.FOX_SORCERER_B);
-	duplicateEntry$6(JobConst_default.GENETIC, JobConst_default.PIG_GENETIC, JobConst_default.PIG_GENETIC_B);
-	duplicateEntry$6(JobConst_default.ROYAL_GUARD, JobConst_default.LION_ROYAL_GUARD, JobConst_default.LION_ROYAL_GUARD_B);
-	duplicateEntry$6(JobConst_default.SHADOW_CHASER, JobConst_default.DOG_CHASER, JobConst_default.DOG_CHASER_B);
-	duplicateEntry$6(JobConst_default.SUPERNOVICE, JobConst_default.PORING_SNOVICE, JobConst_default.PORING_SNOVICE_B, JobConst_default.PORING_SNOVICE2, JobConst_default.PORING_SNOVICE2_B);
-	duplicateEntry$6(JobConst_default.NINJA, JobConst_default.FROG_NINJA, JobConst_default.FROG_NINJA_B);
-	duplicateEntry$6(JobConst_default.GUNSLINGER, JobConst_default.PECO_GUNNER, JobConst_default.PECO_GUNNER_B);
-	duplicateEntry$6(JobConst_default.TAEKWON, JobConst_default.PORING_TAEKWON, JobConst_default.PORING_TAEKWON_B);
-	duplicateEntry$6(JobConst_default.STAR, JobConst_default.PORING_STAR, JobConst_default.PORING_STAR_B);
-	duplicateEntry$6(JobConst_default.LINKER, JobConst_default.FROG_LINKER, JobConst_default.FROG_LINKER_B);
-	duplicateEntry$6(JobConst_default.KAGEROU, JobConst_default.FROG_KAGEROU, JobConst_default.FROG_KAGEROU_B);
-	duplicateEntry$6(JobConst_default.OBORO, JobConst_default.FROG_OBORO, JobConst_default.FROG_OBORO_B);
-	duplicateEntry$6(JobConst_default.REBELLION, JobConst_default.PECO_REBELLION, JobConst_default.PECO_REBELLION_B);
-	duplicateEntry$6(JobConst_default.WINDHAWK, JobConst_default.WINDHAWK2);
-	duplicateEntry$6(JobConst_default.MEISTER, JobConst_default.MEISTER2);
-	duplicateEntry$6(JobConst_default.DRAGON_KNIGHT, JobConst_default.DRAGON_KNIGHT2);
-	duplicateEntry$6(JobConst_default.IMPERIAL_GUARD, JobConst_default.IMPERIAL_GUARD2);
-	duplicateEntry$6(JobConst_default.SKY_EMPEROR, JobConst_default.SKY_EMPEROR2);
-}));
-// src/DB/Skills/SkillTreeMerge.js
-/**
-* Put the tree back to the built-in layout, dropping every job and position a
-* previously loaded client file added.
-*
-* @param {object} tree - SkillTreeView, changed in place
-* @param {object} [builtIn] - the layout to restore
-*/
-function resetSkillTree(tree, builtIn = BuiltInSkillTreeView) {
-	for (const jobId of Object.keys(tree)) if (!(jobId in builtIn)) delete tree[jobId];
-	for (const [jobId, entry] of Object.entries(builtIn)) tree[jobId] = { ...entry };
-}
-/**
-* For each job a client file defined, put back the built-in position of any
-* skill the file leaves out, or the next free slot when the file has taken
-* that one. Positions the file set are never moved.
-*
-* @param {object} tree - SkillTreeView after the file was read, changed in place
-* @param {Iterable} jobIds - the jobs the file defined
-* @param {object} [builtIn] - the built-in layout
-*/
-function keepBuiltInSkills(tree, jobIds, builtIn = BuiltInSkillTreeView) {
-	for (const jobId of jobIds) {
-		const entry = tree[jobId];
-		const base = builtIn[jobId];
-		if (!entry || !base) continue;
-		const taken = new Set(Object.keys(entry).filter(isSkill).map((key) => entry[key]));
-		let next = Math.max(-1, ...taken) + 1;
-		for (const [skillId, pos] of Object.entries(base)) {
-			if (!isSkill(skillId) || skillId in entry) continue;
-			let slot = pos;
-			if (taken.has(slot)) {
-				while (taken.has(next)) next++;
-				slot = next;
-			}
-			entry[skillId] = slot;
-			taken.add(slot);
-		}
-	}
-}
-var isSkill, BuiltInSkillTreeView, BuiltInTreeGroup;
-var init_SkillTreeMerge = __esmMin((() => {
-	init_SkillTreeView();
-	isSkill = (key) => /^\d+$/.test(key);
-	BuiltInSkillTreeView = Object.freeze(Object.fromEntries(Object.entries(SkillTreeView).map(([jobId, entry]) => [jobId, Object.freeze({ ...entry })])));
-	BuiltInTreeGroup = (() => {
-		const first = /* @__PURE__ */ new Map();
-		const group = {};
-		for (const [jobId, entry] of Object.entries(SkillTreeView)) {
-			if (!first.has(entry)) first.set(entry, jobId);
-			group[jobId] = first.get(entry);
-		}
-		return Object.freeze(group);
-	})();
 }));
 // src/UI/Components/SkillList/SkillRequirements.js
 function getOwnedSkill(ownedSkills, skillId) {
@@ -365384,28 +367750,54 @@ function createSystemDatabase(DB, getUserCharpage) {
 	function loadAttendanceFile(filename, callback, onEnd) {
 		Client.loadFile(filename, async function(file) {
 			try {
-				const buffer = new Uint8Array(file);
-				const ctx = lua.ctx;
-				ctx.InsertCheckAttendanceConfig = (EvendOnOff, StartDate, EndDate) => {
-					CheckAttendanceTable.Config.StartDate = StartDate;
-					CheckAttendanceTable.Config.EndDate = EndDate;
-					return 1;
-				};
-				ctx.InsertCheckAttendanceReward = (day, item_id, quantity) => {
-					CheckAttendanceTable.Rewards[day - 1] = {
-						day,
-						item_id,
-						quantity
-					};
-					return 1;
-				};
-				lua.mountFile("CheckAttendance.lub", buffer);
-				await lua.doFile("CheckAttendance.lub");
-				lua.doStringSync("main()");
+				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+				if (!buffer || !(buffer.byteLength > 0)) return;
+				const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "checkAttendance",
+					sourceKey: filename,
+					buffers: [buffer],
+					charpage: "default",
+					parserVersion: SYSTEM_LUA_PARSER_VERSION,
+					parse: async () => {
+						console.log("Loading file \"" + filename + "\"...");
+						const result = {
+							Config: {},
+							Rewards: []
+						};
+						const ctx = lua.ctx;
+						ctx.InsertCheckAttendanceConfig = (EvendOnOff, StartDate, EndDate) => {
+							result.Config.StartDate = StartDate;
+							result.Config.EndDate = EndDate;
+							return 1;
+						};
+						ctx.InsertCheckAttendanceReward = (day, item_id, quantity) => {
+							result.Rewards[day - 1] = {
+								day,
+								item_id,
+								quantity
+							};
+							return 1;
+						};
+						try {
+							lua.mountFile("CheckAttendance.lub", buffer);
+							await lua.doFile("CheckAttendance.lub");
+							lua.doStringSync("main()");
+						} finally {
+							lua.unmountFile("CheckAttendance.lub");
+						}
+						return result;
+					}
+				});
+				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
+				if (parsed) {
+					Object.assign(CheckAttendanceTable.Config, parsed.Config);
+					CheckAttendanceTable.Rewards.length = 0;
+					for (let i = 0; i < parsed.Rewards.length; ++i) CheckAttendanceTable.Rewards[i] = parsed.Rewards[i];
+				}
 			} catch (error) {
 				console.error("[loadAttendanceFile] Error: ", error);
 			} finally {
-				lua.unmountFile("CheckAttendance.lub");
 				onEnd();
 			}
 		}, onEnd);
@@ -365413,33 +367805,52 @@ function createSystemDatabase(DB, getUserCharpage) {
 	function loadTitleTable(filename, callback, onEnd) {
 		Client.loadFile(filename, async function(file) {
 			try {
-				console.log("Loading file \"" + filename + "\"...");
 				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				const ctx = lua.ctx;
-				ctx.AddTitle = function(titleID, titleName) {
-					TitleTable[titleID] = userStringDecoder.decode(titleName, resolveUserCharpage());
-					return 1;
-				};
-				lua.mountFile(filename, buffer);
-				await lua.doFile(filename);
-				lua.doStringSync(`  
-						function main_title()  
-							if title_tbl then  
-								for titleID, titleName in pairs(title_tbl) do  
-									result, msg = AddTitle(titleID, titleName)  
-									if not result then  
-										return false, msg  
-									end  
-								end  
-							end  
-						return true, "success"  
-						end
-						main_title()  
-					`);
+				if (!buffer || !(buffer.byteLength > 0)) return;
+				const userCharpage = resolveUserCharpage();
+				const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "titleTable",
+					sourceKey: filename,
+					buffers: [buffer],
+					charpage: userCharpage,
+					parserVersion: SYSTEM_LUA_PARSER_VERSION,
+					parse: async () => {
+						console.log("Loading file \"" + filename + "\"...");
+						const titles = {};
+						const ctx = lua.ctx;
+						ctx.AddTitle = function(titleID, titleName) {
+							titles[titleID] = userStringDecoder.decode(titleName, userCharpage);
+							return 1;
+						};
+						try {
+							lua.mountFile(filename, buffer);
+							await lua.doFile(filename);
+							lua.doStringSync(`
+									function main_title()
+										if title_tbl then
+											for titleID, titleName in pairs(title_tbl) do
+												result, msg = AddTitle(titleID, titleName)
+												if not result then
+													return false, msg
+												end
+											end
+										end
+										return true, "success"
+									end
+									main_title()
+								`);
+						} finally {
+							lua.unmountFile(filename);
+						}
+						return titles;
+					}
+				});
+				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
+				if (parsed) Object.assign(TitleTable, parsed);
 			} catch (error) {
 				console.error("[loadTitleTable] Error: ", error);
 			} finally {
-				lua.unmountFile(filename);
 				onEnd();
 			}
 		}, onEnd);
@@ -365448,103 +367859,113 @@ function createSystemDatabase(DB, getUserCharpage) {
 		new Promise((resolve, reject) => {
 			Client.loadFile(filename, resolve, reject);
 		}).then(async (file) => {
-			console.log("Loading file \"" + filename + "\"...");
 			try {
 				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				const ctx = lua.ctx;
-				ctx.AddQuestInfo = (QuestID, Title, Summary, IconName, NpcSpr, NpcNavi, NpcPosX, NpcPosY, RewardEXP, RewardJEXP) => {
-					const userCharpage = resolveUserCharpage();
-					QuestInfo[QuestID] = {
-						Title: userStringDecoder.decode(Title, userCharpage),
-						Summary: userStringDecoder.decode(Summary, userCharpage),
-						IconName: userStringDecoder.decode(IconName),
-						Description: [],
-						NpcSpr: NpcSpr instanceof Uint8Array ? userStringDecoder.decode(NpcSpr) : null,
-						NpcNavi: NpcNavi instanceof Uint8Array ? userStringDecoder.decode(NpcNavi) : null,
-						NpcPosX,
-						NpcPosY,
-						RewardItemList: [],
-						RewardEXP,
-						RewardJEXP
-					};
-					return 1;
-				};
-				ctx.AddQuestDescription = (QuestID, QuestDescription) => {
-					QuestInfo[QuestID].Description.push(userStringDecoder.decode(QuestDescription, resolveUserCharpage()));
-					return 1;
-				};
-				ctx.AddQuestRewardItem = (QuestID, ItemID, ItemNum) => {
-					QuestInfo[QuestID].RewardItemList.push({
-						ItemID,
-						ItemNum
-					});
-					return 1;
-				};
-				lua.mountFile(filename, buffer);
-				await lua.doFile(filename);
-				lua.doStringSync(`
-					function main_quest()
-					-- Check if QuestInfoList is a table and not nil
-					if type(QuestInfoList) ~= "table" or QuestInfoList == nil then
-						return false, "Error: Quest table is nil or not a table"
-					end
+				if (!buffer || !(buffer.byteLength > 0)) return;
+				const userCharpage = resolveUserCharpage();
+				const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "questInfo",
+					sourceKey: filename,
+					buffers: [buffer],
+					charpage: userCharpage,
+					parserVersion: SYSTEM_LUA_PARSER_VERSION,
+					parse: async () => {
+						console.log("Loading file \"" + filename + "\"...");
+						const quests = {};
+						const ctx = lua.ctx;
+						ctx.AddQuestInfo = (QuestID, Title, Summary, IconName, NpcSpr, NpcNavi, NpcPosX, NpcPosY, RewardEXP, RewardJEXP) => {
+							quests[QuestID] = {
+								Title: userStringDecoder.decode(Title, userCharpage),
+								Summary: userStringDecoder.decode(Summary, userCharpage),
+								IconName: userStringDecoder.decode(IconName),
+								Description: [],
+								NpcSpr: NpcSpr instanceof Uint8Array ? userStringDecoder.decode(NpcSpr) : null,
+								NpcNavi: NpcNavi instanceof Uint8Array ? userStringDecoder.decode(NpcNavi) : null,
+								NpcPosX,
+								NpcPosY,
+								RewardItemList: [],
+								RewardEXP,
+								RewardJEXP
+							};
+							return 1;
+						};
+						ctx.AddQuestDescription = (QuestID, QuestDescription) => {
+							quests[QuestID].Description.push(userStringDecoder.decode(QuestDescription, userCharpage));
+							return 1;
+						};
+						ctx.AddQuestRewardItem = (QuestID, ItemID, ItemNum) => {
+							quests[QuestID].RewardItemList.push({
+								ItemID,
+								ItemNum
+							});
+							return 1;
+						};
+						try {
+							lua.mountFile(filename, buffer);
+							await lua.doFile(filename);
+							lua.doStringSync(`
+									function main_quest()
+										if type(QuestInfoList) ~= "table" or QuestInfoList == nil then
+											return false, "Error: Quest table is nil or not a table"
+										end
 
-					for QuestID, DESC in pairs(QuestInfoList) do
-						-- Ensure DESC is a table, use empty table if nil
-						DESC = type(DESC) == "table" and DESC or {}
+										for QuestID, DESC in pairs(QuestInfoList) do
+											DESC = type(DESC) == "table" and DESC or {}
+											local questData = {
+												Title = DESC.Title or "Unknown Quest",
+												Summary = DESC.Summary or "Unknown Quest",
+												IconName = DESC.IconName or "",
+												NpcSpr = DESC.NpcSpr or "",
+												NpcNavi = DESC.NpcNavi or "",
+												NpcPosX = DESC.NpcPosX or 0,
+												NpcPosY = DESC.NpcPosY or 0,
+												RewardItemList = DESC.RewardItemList or {},
+												RewardEXP = tonumber(DESC.RewardEXP) or 0,
+												RewardJEXP = tonumber(DESC.RewardJEXP) or 0,
+												Description = type(DESC.Description) == "table" and DESC.Description or {}
+											}
 
-						-- Provide default values for DESC fields if they are nil
-						local questData = {
-							Title = DESC.Title or "Unknown Quest",
-							Summary = DESC.Summary or "Unknown Quest",
-							IconName = DESC.IconName or "",
-							NpcSpr = DESC.NpcSpr or "",
-							NpcNavi = DESC.NpcNavi or "",
-							NpcPosX = DESC.NpcPosX or 0,
-							NpcPosY = DESC.NpcPosY or 0,
-							RewardItemList = DESC.RewardItemList or {},
-							RewardEXP = tonumber(DESC.RewardEXP) or 0,
-							RewardJEXP = tonumber(DESC.RewardJEXP) or 0,
-
-							Description = type(DESC.Description) == "table" and DESC.Description or {}
-						}
-
-						result, msg = AddQuestInfo(QuestID, questData.Title, questData.Summary, questData.IconName, 
-												questData.NpcSpr, questData.NpcNavi, questData.NpcPosX, 
-												questData.NpcPosY, questData.RewardEXP, 
+											result, msg = AddQuestInfo(QuestID, questData.Title, questData.Summary, questData.IconName,
+												questData.NpcSpr, questData.NpcNavi, questData.NpcPosX,
+												questData.NpcPosY, questData.RewardEXP,
 												questData.RewardJEXP)
-						if not result then
-							return false, msg
-						end
+											if not result then
+												return false, msg
+											end
 
-						-- Iterate over RewardItemList table, use empty table if nil
-						for k, v in pairs(questData.RewardItemList) do
-							result, msg = AddQuestRewardItem(QuestID, v.ItemID, v.ItemNum)
-							if not result then
-								return false, msg
-							end
-						end
+											for k, v in pairs(questData.RewardItemList) do
+												result, msg = AddQuestRewardItem(QuestID, v.ItemID, v.ItemNum)
+												if not result then
+													return false, msg
+												end
+											end
 
-						-- Iterate over Description table, use empty table if nil
-						for k, v in pairs(questData.Description) do
-							result, msg = AddQuestDescription(QuestID, v or "No description available")
-							if not result then
-								return false, msg
-							end
-						end
-					end
-					return true, "good"
-				end
-
-				main_quest()
-					`);
+											for k, v in pairs(questData.Description) do
+												result, msg = AddQuestDescription(QuestID, v or "No description available")
+												if not result then
+													return false, msg
+												end
+											end
+										end
+										return true, "good"
+									end
+									main_quest()
+								`);
+						} finally {
+							lua.unmountFile(filename);
+						}
+						return quests;
+					}
+				});
+				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
+				if (parsed) Object.assign(QuestInfo, parsed);
 			} catch (error) {
 				console.error("[loadQuestInfo] Error: ", error);
 			} finally {
-				lua.unmountFile(filename);
 				onEnd(true);
 			}
-		}).catch((error) => {
+		}).catch((_error) => {
 			if (typeof onEnd === "function") onEnd(false);
 		});
 	}
@@ -365559,29 +367980,45 @@ function createSystemDatabase(DB, getUserCharpage) {
 	function loadCashShopBanner(filename, callback, onEnd) {
 		Client.loadFile(filename, async function(file) {
 			try {
-				console.log("Loading file \"" + filename + "\"...");
 				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				const ctx = lua.ctx;
-				ctx.add_cashshop_banner = function(bitmap_name, url) {
-					const decoded_bmp = userStringDecoder.decode(bitmap_name);
-					const decoded_url = userStringDecoder.decode(url);
-					CashShopBannerTable.push({
-						bmp: decoded_bmp,
-						url: decoded_url
-					});
-					return 1;
-				};
-				lua.mountFile(filename, buffer);
-				await lua.doFile(filename);
-				lua.doStringSync(`
-						if set_cashshop_banner then
-							set_cashshop_banner()
-						end
-					`);
+				if (!buffer || !(buffer.byteLength > 0)) return;
+				const { data: banners, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "cashShopBanner",
+					sourceKey: filename,
+					buffers: [buffer],
+					charpage: "default",
+					parserVersion: SYSTEM_LUA_PARSER_VERSION,
+					parse: async () => {
+						console.log("Loading file \"" + filename + "\"...");
+						const list = [];
+						const ctx = lua.ctx;
+						ctx.add_cashshop_banner = function(bitmap_name, url) {
+							list.push({
+								bmp: userStringDecoder.decode(bitmap_name),
+								url: userStringDecoder.decode(url)
+							});
+							return 1;
+						};
+						try {
+							lua.mountFile(filename, buffer);
+							await lua.doFile(filename);
+							lua.doStringSync(`
+									if set_cashshop_banner then
+										set_cashshop_banner()
+									end
+								`);
+						} finally {
+							lua.unmountFile(filename);
+						}
+						return list;
+					}
+				});
+				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
+				if (Array.isArray(banners)) for (let i = 0; i < banners.length; ++i) CashShopBannerTable.push(banners[i]);
 			} catch (error) {
 				console.error("[loadCashShopBanner] Error: ", error);
 			} finally {
-				lua.unmountFile(filename);
 				onEnd(true);
 			}
 		}, function() {
@@ -365674,11 +368111,13 @@ function createSystemDatabase(DB, getUserCharpage) {
 		loadCashShopBanner
 	};
 }
-var MsgStringTable, MsgStringNames, JokeTable, ScreamTable, CheckAttendanceTable, QuestInfo, TitleTable, ReputeGroup, ReputeInfo, AchievementTable, MsgEmotionCSV, CashShopBannerTable, effectJokeResolver, effectScreamResolver;
+var SYSTEM_LUA_PARSER_VERSION, MsgStringTable, MsgStringNames, JokeTable, ScreamTable, CheckAttendanceTable, QuestInfo, TitleTable, ReputeGroup, ReputeInfo, AchievementTable, MsgEmotionCSV, CashShopBannerTable, effectJokeResolver, effectScreamResolver;
 var init_SystemDatabase = __esmMin((() => {
 	init_CodepageManager();
 	init_LuaRuntime();
+	init_ParsedTableCache();
 	init_Client();
+	SYSTEM_LUA_PARSER_VERSION = 1;
 	MsgStringTable = [];
 	MsgStringNames = {};
 	JokeTable = [];
@@ -391327,7 +393766,7 @@ var init_EffectTable = __esmMin((() => {
 }));
 // src/DB/Bootstrap/DBLoadPlan.js
 function createDBLoadPlan(DB, context) {
-	const { mergeAchievements, Configs, Ez2streffect, mergeAccessoryNames, legacyItemRows, setJokeRow, setLegacyMapMusic, setLegacyMapName, setMapAlias, mergeMonsterNames, MsgEmotionCSV, MsgStringTable, MsgStringNames, setMsgStringTable, mergeSkillIds, NaviLinkDistanceTable, NaviLinkTable, NaviMapTable, NaviMobTable, NaviNpcDistanceTable, NaviNpcTable, Network, PACKET, PACKETVER, PrivateAirship, ExternalSettings, loadExternalSettings, mergeRandomOptions, ReputeGroup, ReputeInfo, mergeRobeNames, setScreamRow, parseBuyingStoreItem, fillNaviTable, getSystemAliases, loadAttendanceFile, loadBSONFile, loadCSV, loadCashShopBanner, loadEnchantListFile, loadFontFromClient, loadHatEffectInfo, loadItemDBTable, loadItemInfo, loadItemReformFile, loadLaphineSysFile, loadLaphineUpgFile, loadLuaTable, loadLuaValue, loadMapTbl, loadMoveInfoTable, loadPetEvolution, loadPetInfo, loadPrivateAirship, loadQuestInfo, loadSignBoardData, loadSignBoardList, loadSkillInfoList, loadSkillTreeView, loadStateIconInfo, loadTable, loadTitleTable, loadTownInfoFile, loadWeaponTable, loadWorldMapInfo, loadXMLFile, mergeEz2Effects, mergeMapSkyData, ownerNames, parseFogEntry, parseIndoorEntry, parseQuestEntry, parseLegacySkillDescription, setPetTalkTable, setSkillDescription, tryLoadLuaAliases, getUserCharpage, userCharpage } = context;
+	const { mergeAchievements, Configs, Ez2streffect, mergeAccessoryNames, legacyItemRows, setJokeRow, setLegacyMapMusic, setLegacyMapName, setMapAlias, mergeMonsterNames, MsgEmotionCSV, MsgStringTable, MsgStringNames, setMsgStringTable, mergeSkillIds, NaviLinkDistanceTable, NaviLinkTable, NaviMapTable, NaviMobTable, NaviNpcDistanceTable, NaviNpcTable, Network, PACKET, PACKETVER, PrivateAirship, ExternalSettings, loadExternalSettings, mergeRandomOptions, ReputeGroup, ReputeInfo, mergeRobeNames, setScreamRow, parseBuyingStoreItem, fillNaviTable, getSystemAliases, loadAttendanceFile, loadBSONFile, loadCSV, loadCashShopBanner, loadEnchantListFile, loadFontFromClient, loadHatEffectInfo, loadItemDBTable, loadItemInfo, loadItemInfoList, loadItemReformFile, loadLaphineSysFile, loadLaphineUpgFile, loadLuaTable, loadLuaValue, loadMapTbl, loadMoveInfoTable, loadPetEvolution, loadPetInfo, loadPrivateAirship, loadQuestInfo, loadSignBoardData, loadSignBoardList, loadSkillInfoList, loadSkillTreeView, loadStateIconInfo, loadTable, loadTitleTable, loadTownInfoFile, loadWeaponTable, loadWorldMapInfo, loadXMLFile, mergeEz2Effects, mergeMapSkyData, ownerNames, parseFogEntry, parseIndoorEntry, parseQuestEntry, parseLegacySkillDescription, setPetTalkTable, setSkillDescription, tryLoadLuaAliases, getUserCharpage, userCharpage } = context;
 	const resolveUserCharpage = getUserCharpage ?? userCharpage;
 	function loadLazy(onLoad) {
 		loadFontFromClient("System/Font/");
@@ -391356,7 +393795,8 @@ function createDBLoadPlan(DB, context) {
 			const customII = Configs.get("customItemInfo", []);
 			if (Array.isArray(customII) && customII.length > 0) {
 				iteminfoNames = iteminfoNames.concat(customII);
-				tryLoadLuaAliases(loadItemInfo, iteminfoNames, null, onLoad(), true);
+				if (typeof loadItemInfoList === "function") loadItemInfoList(iteminfoNames, null, onLoad());
+				else tryLoadLuaAliases(loadItemInfo, iteminfoNames, null, onLoad(), true);
 			} else {
 				iteminfoNames = iteminfoNames.concat(getSystemAliases("System/itemInfo.lub"));
 				tryLoadLuaAliases(loadItemInfo, iteminfoNames, null, onLoad());
@@ -391384,7 +393824,11 @@ function createDBLoadPlan(DB, context) {
 				}, null, false);
 			} else loadLuaTable([DB.LUA_PATH + "datainfo/npcidentity.lub", DB.LUA_PATH + "datainfo/jobname.lub"], "JobNameTable", mergeMonsterNames, onLoad(), null, false);
 			loadLuaTable([DB.LUA_PATH + "datainfo/enumvar.lub", DB.LUA_PATH + "datainfo/addrandomoptionnametable.lub"], "NameTable_VAR", mergeRandomOptions, onLoad());
-			loadItemDBTable(DB.LUA_PATH + "ItemDBNameTbl.lub", null, onLoad());
+			const onItemDBEnd = onLoad();
+			loadItemDBTable(DB.LUA_PATH + "ItemDBNameTbl.lub", null, () => {
+				if (PACKETVER.value >= 20200916) loadItemReformFile(DB.LUA_PATH + "ItemReform/ItemReformSystem.lub", null, onItemDBEnd);
+				else onItemDBEnd();
+			});
 			loadWeaponTable(DB.LUA_PATH + "datainfo/weapontable.lub", null, onLoad());
 			if (PACKETVER.value >= 20170208) loadTitleTable(DB.LUA_PATH + "datainfo/titletable.lub", null, onLoad());
 			const onSkillLuaEnd = onLoad();
@@ -391393,8 +393837,15 @@ function createDBLoadPlan(DB, context) {
 					onSkillLuaEnd();
 					return;
 				}
-				Object.assign(lua.ctx, SKILL_DELAY_LUA_GLOBALS);
-				loadLuaValue(DB.LUA_PATH + "skillinfoz/skilldelaylist.lub", "SKILL_DELAY_LIST", setSkillDelayList, onSkillLuaEnd);
+				const skidSnapshot = { ...SkillConst_default };
+				const skidBytes = encodeSkidFingerprint(skidSnapshot);
+				loadLuaValue(DB.LUA_PATH + "skillinfoz/skilldelaylist.lub", "SKILL_DELAY_LIST", setSkillDelayList, onSkillLuaEnd, {
+					extraBuffers: [skidBytes],
+					beforeParse: async (instance) => {
+						Object.assign(instance.ctx, SKILL_DELAY_LUA_GLOBALS);
+						await bindSkidToLua(instance, skidSnapshot);
+					}
+				});
 			};
 			loadLuaValue(DB.LUA_PATH + "skillinfoz/skillid.lub", "SKID", (json) => {
 				mergeSkillIds(json);
@@ -391449,7 +393900,6 @@ function createDBLoadPlan(DB, context) {
 			if (PACKETVER.value >= 20150507) loadHatEffectInfo(DB.LUA_PATH, onLoad());
 			if (PACKETVER.value >= 20160601) loadLaphineSysFile(DB.LUA_PATH + "datainfo/lapineddukddakbox.lub", null, onLoad());
 			if (PACKETVER.value >= 20170726) loadLaphineUpgFile(DB.LUA_PATH + "datainfo/lapineupgradebox.lub", null, onLoad());
-			if (PACKETVER.value >= 20200916) loadItemReformFile(DB.LUA_PATH + "ItemReform/ItemReformSystem.lub", null, onLoad());
 			if (PACKETVER.value >= 20211103) loadEnchantListFile(DB.LUA_PATH + "Enchant/EnchantList", onLoad());
 			if (Configs.get("enableMapName")) tryLoadLuaAliases(loadMapTbl, getSystemAliases("System/mapInfo.lub"), null, onLoad());
 			const onSignBoardEnd = onLoad();
@@ -391520,7 +393970,8 @@ var init_DBLoadPlan = __esmMin((() => {
 	init_ShadowFactor();
 	init_ViewPointTable();
 	init_SkillDelayList();
-	init_LuaRuntime();
+	init_SkillConst();
+	init_SkillLoaders();
 	init_preload_helper();
 }));
 // src/DB/Bootstrap/DBBootstrap.js
@@ -405895,6 +408346,64 @@ var init_ItemRandomOptionTable = __esmMin((() => {
 	};
 }));
 // src/DB/Items/ItemDatabase.js
+function buildMainItemLua(allowMissingTbl) {
+	return `
+	function main_item()
+		if type(tbl) ~= "table" then
+			${allowMissingTbl ? "return true, \"direct\"" : "error(\"tbl not defined\")"}
+		end
+		local _fileProcessed = {}
+		for ItemID, DESC in pairs(tbl) do
+			if not _roItemInfoProcessed[ItemID] and not _fileProcessed[ItemID] and DESC.identifiedDescriptionName and #DESC.identifiedDescriptionName > 0 then
+				_fileProcessed[ItemID] = true
+				result, msg = AddItem(ItemID, DESC.unidentifiedDisplayName, DESC.unidentifiedResourceName, DESC.identifiedDisplayName, DESC.identifiedResourceName, DESC.slotCount, DESC.ClassNum)
+				if not result then
+					error(msg or "AddItem failed")
+				end
+				for k, v in pairs(DESC.unidentifiedDescriptionName) do
+					result, msg = AddItemUnidentifiedDesc(ItemID, v)
+					if not result then
+						error(msg or "AddItemUnidentifiedDesc failed")
+					end
+				end
+				for k, v in pairs(DESC.identifiedDescriptionName) do
+					result, msg = AddItemIdentifiedDesc(ItemID, v)
+					if not result then
+						error(msg or "AddItemIdentifiedDesc failed")
+					end
+				end
+				if nil ~= DESC.EffectID then
+					result, msg = AddItemEffectInfo(ItemID, DESC.EffectID)
+					if not result then
+						error(msg or "AddItemEffectInfo failed")
+					end
+				end
+				if nil ~= DESC.costume then
+					result, msg = AddItemIsCostume(ItemID, DESC.costume)
+					if not result then
+						error(msg or "AddItemIsCostume failed")
+					end
+				end
+				if nil ~= DESC.PackageID then
+					result, msg = AddItemPackageID(ItemID, DESC.PackageID)
+					if not result then
+						error(msg or "AddItemPackageID failed")
+					end
+				end
+			end
+		end
+		for ItemID, _ in pairs(_fileProcessed) do
+			_roItemInfoProcessed[ItemID] = true
+		end
+		return true, "good"
+	end
+	main_item()
+`;
+}
+function normalizeItemInfoPath(filename) {
+	if (filename.indexOf("System/") !== 0 && filename.indexOf("SystemEN/") !== 0 && filename.indexOf("System\\") !== 0 && filename.indexOf("SystemEN\\") !== 0) return "System/" + filename;
+	return filename;
+}
 function clearTable(table) {
 	for (const key of Object.keys(table)) delete table[key];
 	if (Array.isArray(table)) table.length = 0;
@@ -405914,6 +408423,7 @@ function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 		ReformItemList: {}
 	};
 	const EnchantListTable = {};
+	const processedItemIds = /* @__PURE__ */ new Set();
 	const unknownItem = {
 		unidentifiedDisplayName: "Unknown Item",
 		unidentifiedResourceName: "»ç°ú",
@@ -405931,6 +408441,7 @@ function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 			clearTable(ItemTable_default[id]);
 			Object.assign(ItemTable_default[id], defaults);
 		}
+		processedItemIds.clear();
 		for (const table of [
 			buyingStoreItemList,
 			LaphineSysTable,
@@ -405941,166 +408452,313 @@ function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 			EnchantListTable
 		]) clearTable(table);
 	}
+	function bindItemInfoLuaContext(ctx, stagingState, userCharpage, committedItems = null) {
+		function getMutableItem(ItemID) {
+			const targetItems = stagingState.current;
+			if (targetItems && Object.prototype.hasOwnProperty.call(targetItems, ItemID)) return targetItems[ItemID];
+			if (committedItems && Object.prototype.hasOwnProperty.call(committedItems, ItemID)) return null;
+			throw new Error("Item " + ItemID + " was not registered before metadata callback");
+		}
+		const callbacks = {
+			AddItem: (ItemID, unidentifiedDisplayName, unidentifiedResourceName, identifiedDisplayName, identifiedResourceName, slotCount, ClassNum) => {
+				const targetItems = stagingState.current;
+				if (!targetItems) throw new Error("Item registration callback called outside active parse");
+				targetItems[ItemID] = {
+					unidentifiedDisplayName: userStringDecoder.decode(unidentifiedDisplayName, userCharpage),
+					unidentifiedResourceName: userStringDecoder.decode(unidentifiedResourceName),
+					identifiedDisplayName: userStringDecoder.decode(identifiedDisplayName, userCharpage),
+					identifiedResourceName: userStringDecoder.decode(identifiedResourceName),
+					unidentifiedDescriptionName: [],
+					identifiedDescriptionName: [],
+					EffectID: null,
+					costume: null,
+					PackageID: null,
+					slotCount,
+					ClassNum
+				};
+				return 1;
+			},
+			AddItemUnidentifiedDesc: (ItemID, v) => {
+				const item = getMutableItem(ItemID);
+				if (item) item.unidentifiedDescriptionName.push(userStringDecoder.decode(v, userCharpage));
+				return 1;
+			},
+			AddItemIdentifiedDesc: (ItemID, v) => {
+				const item = getMutableItem(ItemID);
+				if (item) item.identifiedDescriptionName.push(userStringDecoder.decode(v, userCharpage));
+				return 1;
+			},
+			AddItemEffectInfo: (ItemID, EffectID) => {
+				const item = getMutableItem(ItemID);
+				if (item) item.EffectID = EffectID;
+				return 1;
+			},
+			AddItemIsCostume: (ItemID, costume) => {
+				const item = getMutableItem(ItemID);
+				if (item) item.costume = costume;
+				return 1;
+			},
+			AddItemPackageID: (ItemID, PackageID) => {
+				const item = getMutableItem(ItemID);
+				if (item) item.PackageID = PackageID;
+				return 1;
+			}
+		};
+		function restoreCallbacks() {
+			ctx.AddItem = callbacks.AddItem;
+			ctx.AddItemUnidentifiedDesc = callbacks.AddItemUnidentifiedDesc;
+			ctx.AddItemIdentifiedDesc = callbacks.AddItemIdentifiedDesc;
+			ctx.AddItemEffectInfo = callbacks.AddItemEffectInfo;
+			ctx.AddItemIsCostume = callbacks.AddItemIsCostume;
+			ctx.AddItemPackageID = callbacks.AddItemPackageID;
+		}
+		restoreCallbacks();
+		return restoreCallbacks;
+	}
+	function applyParsedItemMap(parsedItems) {
+		if (parsedItems && typeof parsedItems === "object") for (const [itemId, item] of Object.entries(parsedItems)) {
+			if (processedItemIds.has(itemId)) continue;
+			processedItemIds.add(itemId);
+			ItemTable_default[itemId] = {
+				...typeof ItemTable_default[itemId] === "object" && ItemTable_default[itemId],
+				...item
+			};
+		}
+	}
 	function loadItemInfo(filename, callback, onEnd) {
 		new Promise((resolve, reject) => {
 			Client.loadFile(filename, resolve, reject);
 		}).then(async (file) => {
 			let wasSuccessful = false;
 			try {
-				console.log("Loading file \"" + filename + "\"...");
 				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				const ctx = lua.ctx;
+				if (!buffer || !(buffer.byteLength > 0)) return;
 				const userCharpage = resolveUserCharpage();
-				ctx.AddItem = (ItemID, unidentifiedDisplayName, unidentifiedResourceName, identifiedDisplayName, identifiedResourceName, slotCount, ClassNum) => {
-					ItemTable_default[ItemID] = {
-						...typeof ItemTable_default[ItemID] === "object" && ItemTable_default[ItemID],
-						unidentifiedDisplayName: userStringDecoder.decode(unidentifiedDisplayName, userCharpage),
-						unidentifiedResourceName: userStringDecoder.decode(unidentifiedResourceName),
-						identifiedDisplayName: userStringDecoder.decode(identifiedDisplayName, userCharpage),
-						identifiedResourceName: userStringDecoder.decode(identifiedResourceName),
-						unidentifiedDescriptionName: [],
-						identifiedDescriptionName: [],
-						EffectID: null,
-						costume: null,
-						PackageID: null,
-						slotCount,
-						ClassNum
-					};
-					return 1;
-				};
-				ctx.AddItemUnidentifiedDesc = (ItemID, v) => {
-					ItemTable_default[ItemID].unidentifiedDescriptionName.push(userStringDecoder.decode(v, userCharpage));
-					return 1;
-				};
-				ctx.AddItemIdentifiedDesc = (ItemID, v) => {
-					ItemTable_default[ItemID].identifiedDescriptionName.push(userStringDecoder.decode(v, userCharpage));
-					return 1;
-				};
-				ctx.AddItemEffectInfo = (ItemID, EffectID) => {
-					ItemTable_default[ItemID].EffectID = EffectID;
-					return 1;
-				};
-				ctx.AddItemIsCostume = (ItemID, costume) => {
-					ItemTable_default[ItemID].costume = costume;
-					return 1;
-				};
-				ctx.AddItemPackageID = (ItemID, PackageID) => {
-					ItemTable_default[ItemID].PackageID = PackageID;
-					return 1;
-				};
-				lua.mountFile(filename, buffer);
-				await lua.doFile(filename);
-				lua.doStringSync(`
-						function main_item()
-							_processedItems = _processedItems or {} 
-							for ItemID, DESC in pairs(tbl) do
-								if not _processedItems[ItemID] and #DESC.identifiedDescriptionName > 0 then
-									_processedItems[ItemID] = true 
-									result, msg = AddItem(ItemID, DESC.unidentifiedDisplayName, DESC.unidentifiedResourceName, DESC.identifiedDisplayName, DESC.identifiedResourceName, DESC.slotCount, DESC.ClassNum)
-									if not result then
-										return false, msg
-									end
-									for k, v in pairs(DESC.unidentifiedDescriptionName) do
-										result, msg = AddItemUnidentifiedDesc(ItemID, v)
-										if not result then
-											return false, msg
-										end
-									end
-									for k, v in pairs(DESC.identifiedDescriptionName) do
-										result, msg = AddItemIdentifiedDesc(ItemID, v)
-										if not result then
-											return false, msg
-										end
-									end
-									if nil ~= DESC.EffectID then
-										result, msg = AddItemEffectInfo(ItemID, DESC.EffectID)
-										if not result then
-											return false, msg
-										end
-									end
-									if nil ~= DESC.costume then
-										result, msg = AddItemIsCostume(ItemID, DESC.costume)
-										if not result then
-											return false, msg
-										end
-									end
-									if nil ~= DESC.PackageID then
-										result, msg = AddItemPackageID(ItemID, DESC.PackageID)
-										if not result then
-											return false, msg
-										end
-									end
-								end
-							end
-							return true, "good"
-							end
-						main_item()
-						`);
+				const { data: parsedItems, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "itemInfo",
+					sourceKey: filename,
+					buffers: [buffer],
+					charpage: userCharpage,
+					parserVersion: ITEM_INFO_PARSER_VERSION,
+					parse: async () => {
+						console.log("Loading file \"" + filename + "\"...");
+						const fileItems = {};
+						const stagingState = { current: fileItems };
+						bindItemInfoLuaContext(lua.ctx, stagingState, userCharpage);
+						let mounted = false;
+						try {
+							try {
+								lua.doStringSync("tbl = nil; _roItemInfoProcessed = {}");
+							} catch (_e) {}
+							lua.mountFile(filename, buffer);
+							mounted = true;
+							await lua.doFile(filename);
+							const hasDirectRegistrations = Object.keys(fileItems).length > 0;
+							lua.doStringSync(hasDirectRegistrations ? MAIN_ITEM_ALLOW_NO_TBL_LUA : MAIN_ITEM_LUA);
+						} finally {
+							stagingState.current = null;
+							if (mounted) try {
+								lua.unmountFile(filename);
+							} catch (_e) {}
+							try {
+								lua.doStringSync("tbl = nil; _roItemInfoProcessed = nil");
+							} catch (_e) {}
+						}
+						if (Object.keys(fileItems).length === 0) throw new Error("No usable item records found in \"" + filename + "\"");
+						return fileItems;
+					}
+				});
+				if (!parsedItems || typeof parsedItems !== "object" || Object.keys(parsedItems).length === 0) return;
+				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
+				applyParsedItemMap(parsedItems);
 				wasSuccessful = true;
 			} catch (error) {
 				console.error("[loadItemInfo] Error: ", error);
 			} finally {
-				lua.unmountFile(filename);
-				onEnd(wasSuccessful);
+				if (typeof onEnd === "function") onEnd(wasSuccessful);
 			}
-		}).catch((error) => {
+		}).catch((_error) => {
 			if (typeof onEnd === "function") onEnd(false);
+		});
+	}
+	/**
+	* Load an ordered list of custom item-info Lua files as a single cacheable unit,
+	* preserving shared Lua `tbl` state and first-file-wins precedence across the list.
+	*
+	* @param {string[]} files
+	* @param {Function|null} _callback
+	* @param {Function} [onEnd]
+	*/
+	function loadItemInfoList(files, _callback, onEnd) {
+		if (!Array.isArray(files) || files.length === 0) {
+			if (typeof onEnd === "function") onEnd();
+			return;
+		}
+		const normalizedFiles = files.map(normalizeItemInfoPath);
+		Promise.all(normalizedFiles.map((path) => new Promise((resolve) => {
+			Client.loadFile(path, (file) => {
+				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+				resolve({
+					path,
+					buffer: buffer && buffer.byteLength > 0 ? buffer : null
+				});
+			}, () => resolve({
+				path,
+				buffer: null
+			}));
+		}))).then(async (entries) => {
+			const loadedEntries = entries.filter((entry) => entry.buffer);
+			if (loadedEntries.length === 0) {
+				console.error(`[tryLoadLuaAliases] ERROR: All ${normalizedFiles.length} tryes to find ${normalizedFiles[0]} failed. Verify your ${normalizedFiles[0]} filename.`);
+				return;
+			}
+			const userCharpage = resolveUserCharpage();
+			const sourceKey = entries.map((entry) => entry.buffer ? entry.path : entry.path + "#missing");
+			const buffers = loadedEntries.map((entry) => entry.buffer);
+			try {
+				const { data: parsedItems, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "itemInfo",
+					sourceKey,
+					buffers,
+					charpage: userCharpage,
+					parserVersion: ITEM_INFO_PARSER_VERSION,
+					parse: async () => {
+						const combinedItems = {};
+						const stagingState = { current: null };
+						bindItemInfoLuaContext(lua.ctx, stagingState, userCharpage, combinedItems);
+						let anySucceeded = false;
+						try {
+							try {
+								lua.doStringSync(INIT_ITEM_LIST_LUA);
+							} catch (_e) {}
+							for (let i = 0; i < loadedEntries.length; ++i) {
+								const { path, buffer } = loadedEntries[i];
+								console.log("Loading file \"" + path + "\"...");
+								const fileItems = {};
+								stagingState.current = fileItems;
+								let mounted = false;
+								try {
+									try {
+										lua.doStringSync(SNAPSHOT_TBL_LUA);
+									} catch (_e) {}
+									lua.mountFile(path, buffer);
+									mounted = true;
+									await lua.doFile(path);
+									const hasDirectRegistrations = Object.keys(fileItems).length > 0;
+									lua.doStringSync(hasDirectRegistrations ? MAIN_ITEM_ALLOW_NO_TBL_LUA : MAIN_ITEM_LUA);
+									const newlyCommittedDirectIds = [];
+									for (const [itemId, item] of Object.entries(fileItems)) if (!Object.prototype.hasOwnProperty.call(combinedItems, itemId)) {
+										combinedItems[itemId] = item;
+										if (hasDirectRegistrations && /^\d+$/.test(itemId)) newlyCommittedDirectIds.push(itemId);
+									}
+									if (newlyCommittedDirectIds.length > 0) try {
+										lua.doStringSync(newlyCommittedDirectIds.map((id) => `_roItemInfoProcessed[${id}] = true`).join("\n"));
+									} catch (_e) {}
+									anySucceeded = true;
+								} catch (error) {
+									console.error("[loadItemInfo] Error loading " + path + ": ", error);
+									try {
+										lua.doStringSync(RESTORE_TBL_LUA);
+									} catch (_e) {}
+								} finally {
+									stagingState.current = null;
+									if (mounted) try {
+										lua.unmountFile(path);
+									} catch (_e) {}
+								}
+							}
+							if (!anySucceeded) throw new Error("All custom itemInfo files failed to parse");
+						} finally {
+							stagingState.current = null;
+							try {
+								lua.doStringSync("tbl = nil; _roItemInfoProcessed = nil; _roSavedTblRef = nil; _roSavedTblEntries = nil; _roSavedTblMt = nil; _roSavedCallbacks = nil; _roNativeCallbacks = nil");
+							} catch (_e) {}
+						}
+						return combinedItems;
+					}
+				});
+				if (fromCache) console.log("Loaded \"" + loadedEntries.map((e) => e.path).join(", ") + "\" from parsed cache.");
+				applyParsedItemMap(parsedItems);
+			} catch (error) {
+				console.error("[loadItemInfo] Error: ", error);
+			}
+		}).finally(() => {
+			if (typeof onEnd === "function") onEnd();
 		});
 	}
 	function loadLaphineSysFile(filename, callback, onEnd) {
 		Client.loadFile(filename, async function(file) {
 			try {
-				console.log("Loading file \"" + filename + "\"...");
 				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				const ctx = lua.ctx;
+				if (!buffer || !(buffer.byteLength > 0)) return;
 				const userCharpage = resolveUserCharpage();
-				ctx.AddLaphineSysItem = (key, ItemID, NeedCount, NeedRefineMin, NeedRefineMax, NeedSource_String) => {
-					const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
-					const decoded_NeedSource_String = NeedSource_String && NeedSource_String.length > 1 ? userStringDecoder.decode(NeedSource_String, userCharpage) : "";
-					LaphineSysTable[decoded_key] = {
-						ItemID,
-						NeedCount,
-						NeedRefineMin,
-						NeedRefineMax,
-						SourceItems: new Array(),
-						NeedSource_String: decoded_NeedSource_String
-					};
-					return 1;
-				};
-				ctx.AddLaphineSysSourceItem = (key, name, count, ItemID) => {
-					const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
-					const decoded_name = name && name.length > 1 ? userStringDecoder.decode(name) : "";
-					LaphineSysTable[decoded_key].SourceItems.push({
-						name: decoded_name,
-						count,
-						id: ItemID
-					});
-					return 1;
-				};
-				lua.mountFile("lapineddukddakbox.lub", buffer);
-				await lua.doFile("lapineddukddakbox.lub");
-				lua.doStringSync(`
-						function main_laphynesys()
-                            for key, value in pairs(tblLapineDdukddakBox.sources) do
-                                result, msg = AddLaphineSysItem(key, value.ItemID, value.NeedCount, value.NeedRefineMin, value.NeedRefineMax, value.NeedSource_String)
-                                if not result then
-                                    return false, msg
-                                end
-                                for _, item in ipairs(value.SourceItems) do
-                                    result, msg = AddLaphineSysSourceItem(key, item[1], item[2], item[3])
-                                    if not result then
-                                        return false, msg
-                                    end
-
-                                end
-                            end
-                        end
-                        main_laphynesys()
-					`);
+				const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "laphineSys",
+					sourceKey: filename,
+					buffers: [buffer],
+					charpage: userCharpage,
+					parserVersion: ITEM_INFO_PARSER_VERSION,
+					parse: async () => {
+						console.log("Loading file \"" + filename + "\"...");
+						const result = {};
+						const ctx = lua.ctx;
+						ctx.AddLaphineSysItem = (key, ItemID, NeedCount, NeedRefineMin, NeedRefineMax, NeedSource_String) => {
+							const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
+							const decoded_NeedSource_String = NeedSource_String && NeedSource_String.length > 1 ? userStringDecoder.decode(NeedSource_String, userCharpage) : "";
+							result[decoded_key] = {
+								ItemID,
+								NeedCount,
+								NeedRefineMin,
+								NeedRefineMax,
+								SourceItems: [],
+								NeedSource_String: decoded_NeedSource_String
+							};
+							return 1;
+						};
+						ctx.AddLaphineSysSourceItem = (key, name, count, ItemID) => {
+							const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
+							const decoded_name = name && name.length > 1 ? userStringDecoder.decode(name) : "";
+							result[decoded_key].SourceItems.push({
+								name: decoded_name,
+								count,
+								id: ItemID
+							});
+							return 1;
+						};
+						try {
+							lua.mountFile("lapineddukddakbox.lub", buffer);
+							await lua.doFile("lapineddukddakbox.lub");
+							lua.doStringSync(`
+									function main_laphynesys()
+										for key, value in pairs(tblLapineDdukddakBox.sources) do
+											result, msg = AddLaphineSysItem(key, value.ItemID, value.NeedCount, value.NeedRefineMin, value.NeedRefineMax, value.NeedSource_String)
+											if not result then
+												return false, msg
+											end
+											for _, item in ipairs(value.SourceItems) do
+												result, msg = AddLaphineSysSourceItem(key, item[1], item[2], item[3])
+												if not result then
+													return false, msg
+												end
+											end
+										end
+									end
+									main_laphynesys()
+								`);
+						} finally {
+							lua.unmountFile("lapineddukddakbox.lub");
+						}
+						return result;
+					}
+				});
+				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
+				if (parsed) Object.assign(LaphineSysTable, parsed);
 			} catch (error) {
 				console.error("[loadLaphineSysFile] Error: ", error);
 			} finally {
-				lua.unmountFile("lapineddukddakbox.lub");
 				onEnd();
 			}
 		}, onEnd);
@@ -406108,91 +408766,140 @@ function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 	function loadLaphineUpgFile(filename, callback, onEnd) {
 		Client.loadFile(filename, async function(file) {
 			try {
-				console.log("Loading file \"" + filename + "\"...");
 				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				const ctx = lua.ctx;
+				if (!buffer || !(buffer.byteLength > 0)) return;
 				const userCharpage = resolveUserCharpage();
-				ctx.AddLaphineUpgradeItem = (key, ItemID, NeedCount, NeedRefineMin, NeedRefineMax, NeedSource_String, NeedOptionNumMin, NotSocketEnchantItem) => {
-					const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
-					const decoded_NeedSource_String = NeedSource_String && NeedSource_String.length > 1 ? userStringDecoder.decode(NeedSource_String, userCharpage) : "";
-					LaphineUpgTable[decoded_key] = {
-						ItemID,
-						NeedCount,
-						NeedRefineMin,
-						NeedRefineMax,
-						NeedOptionNumMin,
-						NotSocketEnchantItem,
-						TargetItems: new Array(),
-						NeedSource_String: decoded_NeedSource_String
-					};
-					return 1;
-				};
-				ctx.AddLaphineUpgradeTargetItem = (key, name, ItemID) => {
-					const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
-					const decoded_name = name && name.length > 1 ? userStringDecoder.decode(name) : "";
-					LaphineUpgTable[decoded_key].TargetItems.push({
-						name: decoded_name,
-						id: ItemID
-					});
-					return 1;
-				};
-				lua.mountFile("lapineupgradebox.lub", buffer);
-				await lua.doFile("lapineupgradebox.lub");
-				lua.doStringSync(`
-						function main_laphyneupg()
-                            for key, value in pairs(tblLapineUpgradeBox.targets) do
-                                result, msg = AddLaphineUpgradeItem(key, value.ItemID, value.NeedCount, value.NeedRefineMin, value.NeedRefineMax, value.NeedSource_String, value.NeedOptionNumMin, value.NotSocketEnchantItem)
-                                if not result then
-                                    return false, msg
-                                end
-                                for _, item in ipairs(value.TargetItems) do
-                                    result, msg = AddLaphineUpgradeTargetItem(key, item[1], item[2])
-                                    if not result then
-                                        return false, msg
-                                    end
-
-                                end
-                            end
-                        end
-                        main_laphyneupg()
-					`);
+				const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "laphineUpg",
+					sourceKey: filename,
+					buffers: [buffer],
+					charpage: userCharpage,
+					parserVersion: ITEM_INFO_PARSER_VERSION,
+					parse: async () => {
+						console.log("Loading file \"" + filename + "\"...");
+						const result = {};
+						const ctx = lua.ctx;
+						ctx.AddLaphineUpgradeItem = (key, ItemID, NeedCount, NeedRefineMin, NeedRefineMax, NeedSource_String, NeedOptionNumMin, NotSocketEnchantItem) => {
+							const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
+							const decoded_NeedSource_String = NeedSource_String && NeedSource_String.length > 1 ? userStringDecoder.decode(NeedSource_String, userCharpage) : "";
+							result[decoded_key] = {
+								ItemID,
+								NeedCount,
+								NeedRefineMin,
+								NeedRefineMax,
+								NeedOptionNumMin,
+								NotSocketEnchantItem,
+								TargetItems: [],
+								NeedSource_String: decoded_NeedSource_String
+							};
+							return 1;
+						};
+						ctx.AddLaphineUpgradeTargetItem = (key, name, ItemID) => {
+							const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
+							const decoded_name = name && name.length > 1 ? userStringDecoder.decode(name) : "";
+							result[decoded_key].TargetItems.push({
+								name: decoded_name,
+								id: ItemID
+							});
+							return 1;
+						};
+						try {
+							lua.mountFile("lapineupgradebox.lub", buffer);
+							await lua.doFile("lapineupgradebox.lub");
+							lua.doStringSync(`
+									function main_laphyneupg()
+										for key, value in pairs(tblLapineUpgradeBox.targets) do
+											result, msg = AddLaphineUpgradeItem(key, value.ItemID, value.NeedCount, value.NeedRefineMin, value.NeedRefineMax, value.NeedSource_String, value.NeedOptionNumMin, value.NotSocketEnchantItem)
+											if not result then
+												return false, msg
+											end
+											for _, item in ipairs(value.TargetItems) do
+												result, msg = AddLaphineUpgradeTargetItem(key, item[1], item[2])
+												if not result then
+													return false, msg
+												end
+											end
+										end
+									end
+									main_laphyneupg()
+								`);
+						} finally {
+							lua.unmountFile("lapineupgradebox.lub");
+						}
+						return result;
+					}
+				});
+				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
+				if (parsed) Object.assign(LaphineUpgTable, parsed);
 			} catch (error) {
 				console.error("[loadLaphineUpgFile] Error: ", error);
 			} finally {
-				lua.unmountFile("lapineupgradebox.lub");
 				onEnd();
 			}
 		}, onEnd);
 	}
+	function refreshItemReformIds() {
+		for (const info of Object.values(ItemReformTable.ReformInfo)) {
+			if (!info || typeof info !== "object") continue;
+			if (info.BaseItem && info.BaseItemId === void 0) info.BaseItemId = DB.getItemIdfromBase(info.BaseItem);
+			if (info.ResultItem && info.ResultItemId === void 0) info.ResultItemId = DB.getItemIdfromBase(info.ResultItem);
+			if (Array.isArray(info.Materials)) for (let i = 0; i < info.Materials.length; ++i) {
+				const mat = info.Materials[i];
+				if (mat && mat.Material && mat.MaterialItemID === void 0) mat.MaterialItemID = DB.getItemIdfromBase(mat.Material);
+			}
+		}
+	}
 	function loadItemDBTable(filename, callback, onEnd) {
 		Client.loadFile(filename, async function(file) {
 			try {
-				console.log("Loading file \"" + filename + "\"...");
 				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				const ctx = lua.ctx;
-				ctx.AddDBItemName = (baseItem, itemID) => {
-					const decoded_baseItem = baseItem && baseItem.length > 1 ? userStringDecoder.decode(baseItem) : null;
-					ItemDBNameTbl[decoded_baseItem] = itemID;
-					return 1;
-				};
-				lua.mountFile("ItemDBNameTbl.lub", buffer);
-				await lua.doFile("ItemDBNameTbl.lub");
-				lua.doStringSync(`
-						function main_itemDBTable()
-                            for key, value in pairs(ItemDBNameTbl) do
-                                result, msg = AddDBItemName(key, value)
-                                if not result then
-                                    return false, msg
-                                end
-                        	end
-						end
-                        main_itemDBTable()
-					`);
+				if (!buffer || !(buffer.byteLength > 0)) return;
+				const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "itemDBNameTbl",
+					sourceKey: filename,
+					buffers: [buffer],
+					charpage: "default",
+					parserVersion: ITEM_INFO_PARSER_VERSION,
+					parse: async () => {
+						console.log("Loading file \"" + filename + "\"...");
+						const names = {};
+						const ctx = lua.ctx;
+						ctx.AddDBItemName = (baseItem, itemID) => {
+							const decoded_baseItem = baseItem && baseItem.length > 1 ? userStringDecoder.decode(baseItem) : null;
+							names[decoded_baseItem] = itemID;
+							return 1;
+						};
+						try {
+							lua.mountFile("ItemDBNameTbl.lub", buffer);
+							await lua.doFile("ItemDBNameTbl.lub");
+							lua.doStringSync(`
+									function main_itemDBTable()
+										for key, value in pairs(ItemDBNameTbl) do
+											result, msg = AddDBItemName(key, value)
+											if not result then
+												return false, msg
+											end
+										end
+									end
+									main_itemDBTable()
+								`);
+						} finally {
+							lua.unmountFile("ItemDBNameTbl.lub");
+						}
+						return names;
+					}
+				});
+				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
+				if (parsed) {
+					Object.assign(ItemDBNameTbl, parsed);
+					refreshItemReformIds();
+				}
 			} catch (error) {
 				console.error("[loadItemDBTable] Error: ", error);
 			} finally {
-				lua.unmountFile("ItemDBNameTbl.lub");
-				onEnd();
+				if (typeof onEnd === "function") onEnd();
 			}
 		}, onEnd);
 	}
@@ -406841,6 +409548,7 @@ function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 		buyingStoreItemList,
 		parseBuyingStoreItem,
 		loadItemInfo,
+		loadItemInfoList,
 		loadLaphineSysFile,
 		loadLaphineUpgFile,
 		loadItemDBTable,
@@ -406848,13 +409556,97 @@ function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 		loadEnchantListFile
 	};
 }
-var defaultItems;
+var ITEM_INFO_PARSER_VERSION, MAIN_ITEM_LUA, MAIN_ITEM_ALLOW_NO_TBL_LUA, INIT_ITEM_LIST_LUA, SNAPSHOT_TBL_LUA, RESTORE_TBL_LUA, defaultItems;
 var init_ItemDatabase = __esmMin((() => {
 	init_CodepageManager();
 	init_LuaRuntime();
+	init_ParsedTableCache();
 	init_ItemTable();
 	init_ItemRandomOptionTable();
 	init_Client();
+	ITEM_INFO_PARSER_VERSION = 13;
+	MAIN_ITEM_LUA = buildMainItemLua(false);
+	MAIN_ITEM_ALLOW_NO_TBL_LUA = buildMainItemLua(true);
+	INIT_ITEM_LIST_LUA = `
+	tbl = nil
+	_roItemInfoProcessed = {}
+	_roNativeCallbacks = {
+		AddItem = rawget(_G, "AddItem"),
+		AddItemUnidentifiedDesc = rawget(_G, "AddItemUnidentifiedDesc"),
+		AddItemIdentifiedDesc = rawget(_G, "AddItemIdentifiedDesc"),
+		AddItemEffectInfo = rawget(_G, "AddItemEffectInfo"),
+		AddItemIsCostume = rawget(_G, "AddItemIsCostume"),
+		AddItemPackageID = rawget(_G, "AddItemPackageID")
+	}
+`;
+	SNAPSHOT_TBL_LUA = `
+	_roSavedTblRef = nil
+	_roSavedTblEntries = nil
+	_roSavedTblMt = nil
+	if _roNativeCallbacks ~= nil then
+		local cbName, cbFn = next(_roNativeCallbacks, nil)
+		while cbName ~= nil do
+			if rawget(_G, cbName) == nil then
+				rawset(_G, cbName, cbFn)
+			end
+			cbName, cbFn = next(_roNativeCallbacks, cbName)
+		end
+	end
+	_roSavedCallbacks = {
+		AddItem = rawget(_G, "AddItem"),
+		AddItemUnidentifiedDesc = rawget(_G, "AddItemUnidentifiedDesc"),
+		AddItemIdentifiedDesc = rawget(_G, "AddItemIdentifiedDesc"),
+		AddItemEffectInfo = rawget(_G, "AddItemEffectInfo"),
+		AddItemIsCostume = rawget(_G, "AddItemIsCostume"),
+		AddItemPackageID = rawget(_G, "AddItemPackageID")
+	}
+	if type(tbl) == "table" then
+		_roSavedTblRef = tbl
+		local _getmt = (debug and debug.getmetatable) or getmetatable
+		_roSavedTblMt = _getmt(tbl)
+		_roSavedTblEntries = {}
+		local k, v = next(tbl, nil)
+		while k ~= nil do
+			rawset(_roSavedTblEntries, k, v)
+			k, v = next(tbl, k)
+		end
+	end
+`;
+	RESTORE_TBL_LUA = `
+	if _roSavedCallbacks ~= nil then
+		rawset(_G, "AddItem", _roSavedCallbacks.AddItem)
+		rawset(_G, "AddItemUnidentifiedDesc", _roSavedCallbacks.AddItemUnidentifiedDesc)
+		rawset(_G, "AddItemIdentifiedDesc", _roSavedCallbacks.AddItemIdentifiedDesc)
+		rawset(_G, "AddItemEffectInfo", _roSavedCallbacks.AddItemEffectInfo)
+		rawset(_G, "AddItemIsCostume", _roSavedCallbacks.AddItemIsCostume)
+		rawset(_G, "AddItemPackageID", _roSavedCallbacks.AddItemPackageID)
+	end
+	if _roSavedTblRef ~= nil then
+		local _setmt = (debug and debug.setmetatable) or setmetatable
+		pcall(_setmt, _roSavedTblRef, nil)
+		local k = next(_roSavedTblRef, nil)
+		while k ~= nil do
+			local nextK = next(_roSavedTblRef, k)
+			if rawget(_roSavedTblEntries, k) == nil then
+				rawset(_roSavedTblRef, k, nil)
+			end
+			k = nextK
+		end
+		local sk, sv = next(_roSavedTblEntries, nil)
+		while sk ~= nil do
+			rawset(_roSavedTblRef, sk, sv)
+			sk, sv = next(_roSavedTblEntries, sk)
+		end
+		pcall(_setmt, _roSavedTblRef, _roSavedTblMt)
+		tbl = _roSavedTblRef
+	else
+		tbl = nil
+	end
+	_roSavedTblRef = nil
+	_roSavedTblEntries = nil
+	_roSavedTblMt = nil
+	_roSavedCallbacks = nil
+`;
 	defaultItems = Object.fromEntries(Object.entries(ItemTable_default).map(([id, item]) => [id, { ...item }]));
 }));
 // src/DB/Monsters/MonsterNameTable.js
@@ -409388,78 +412180,93 @@ var init_ResourceTableRows = __esmMin((() => {
 function loadWeaponTable(filename, callback, onEnd) {
 	Client.loadFile(filename, async function(file) {
 		try {
-			console.log("Loading file \"" + filename + "\"...");
 			const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-			const ctx = lua.ctx;
-			ctx.AddWeaponName = (weaponID, weaponName) => {
-				const decoded_weaponName = weaponName && weaponName.length > 0 ? userStringDecoder$2.decode(weaponName) : "";
-				WeaponName[weaponID] = decoded_weaponName;
-				return 1;
-			};
-			ctx.AddWeaponHitSound = (weaponID, soundFile) => {
-				const decoded_soundFile = soundFile && soundFile.length > 0 ? userStringDecoder$2.decode(soundFile) : "";
-				WeaponSound[weaponID] = decoded_soundFile;
-				return 1;
-			};
-			ctx.AddExpansionWeapon = (weaponID, expansionWeaponID) => {
-				WeaponTypeExpansion[weaponID] = expansionWeaponID;
-				return 1;
-			};
-			lua.mountFile("weapontable.lub", buffer);
-			await lua.doFile("weapontable.lub");
-			lua.doStringSync(`  
-						function main_weapontable()  
-							-- Process WeaponNameTable  
-							if type(WeaponNameTable) == "table" then  
-								for weaponID, weaponName in pairs(WeaponNameTable) do  
-									result, msg = AddWeaponName(weaponID, weaponName)  
-									if not result then  
-										return false, msg  
-									end  
-								end  
-							end  
-							
-							-- Process WeaponHitWaveNameTable  (seems like gravity is still using the hardcoded sound files)
-							-- uncomment this if you want to use the custom sound files
-							--if type(WeaponHitWaveNameTable) == "table" then  
-							--	for weaponID, soundFile in pairs(WeaponHitWaveNameTable) do  
-							--		result, msg = AddWeaponHitSound(weaponID, soundFile)  
-							--		if not result then  
-							--			return false, msg  
-							--		end  
-							--	end  
-							--end  
+			if (!buffer || !(buffer.byteLength > 0)) return;
+			const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+				lua,
+				tableId: "weaponTable",
+				sourceKey: filename,
+				buffers: [buffer],
+				charpage: "default",
+				parserVersion: WEAPON_TABLE_PARSER_VERSION,
+				parse: async () => {
+					console.log("Loading file \"" + filename + "\"...");
+					const weapons = {};
+					const hitSounds = {};
+					const expansions = {};
+					const ctx = lua.ctx;
+					ctx.AddWeaponName = (weaponID, weaponName) => {
+						weapons[weaponID] = weaponName && weaponName.length > 0 ? userStringDecoder$2.decode(weaponName) : "";
+						return 1;
+					};
+					ctx.AddWeaponHitSound = (weaponID, soundFile) => {
+						hitSounds[weaponID] = soundFile && soundFile.length > 0 ? userStringDecoder$2.decode(soundFile) : "";
+						return 1;
+					};
+					ctx.AddExpansionWeapon = (weaponID, expansionWeaponID) => {
+						expansions[weaponID] = expansionWeaponID;
+						return 1;
+					};
+					try {
+						lua.mountFile("weapontable.lub", buffer);
+						await lua.doFile("weapontable.lub");
+						lua.doStringSync(`
+								function main_weapontable()
+									if type(WeaponNameTable) == "table" then
+										for weaponID, weaponName in pairs(WeaponNameTable) do
+											result, msg = AddWeaponName(weaponID, weaponName)
+											if not result then
+												return false, msg
+											end
+										end
+									end
 
-							-- Process WeaponTypeExpansionTable
-							if type(Expansion_Weapon_IDs) == "table" then  
-								for weaponID, expansionWeaponID in pairs(Expansion_Weapon_IDs) do  
-									result, msg = AddExpansionWeapon(weaponID, expansionWeaponID)  
-									if not result then  
-										return false, msg  
-									end  
-								end  
-							end  
-							
-							return true, "success"  
-						end  
-						main_weapontable()  
-					`);
+									if type(Expansion_Weapon_IDs) == "table" then
+										for weaponID, expansionWeaponID in pairs(Expansion_Weapon_IDs) do
+											result, msg = AddExpansionWeapon(weaponID, expansionWeaponID)
+											if not result then
+												return false, msg
+											end
+										end
+									end
+
+									return true, "success"
+								end
+								main_weapontable()
+							`);
+					} finally {
+						lua.unmountFile("weapontable.lub");
+					}
+					return {
+						weapons,
+						hitSounds,
+						expansions
+					};
+				}
+			});
+			if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
+			if (parsed) {
+				Object.assign(WeaponName, parsed.weapons);
+				Object.assign(WeaponSound, parsed.hitSounds);
+				Object.assign(WeaponTypeExpansion, parsed.expansions);
+			}
 		} catch (error) {
 			console.error("[loadWeaponTable] Error: ", error);
 		} finally {
-			lua.unmountFile("weapontable.lub");
 			onEnd();
 		}
 	}, onEnd);
 }
-var userStringDecoder$2;
+var WEAPON_TABLE_PARSER_VERSION, userStringDecoder$2;
 var init_WeaponTableLoader = __esmMin((() => {
 	init_CodepageManager();
 	init_LuaRuntime();
+	init_ParsedTableCache();
 	init_WeaponTable();
 	init_WeaponHitSoundTable();
 	init_WeaponTypeExpansion();
 	init_Client();
+	WEAPON_TABLE_PARSER_VERSION = 1;
 	userStringDecoder$2 = CodepageManager;
 }));
 // src/DB/TownInfo.js
@@ -410799,114 +413606,127 @@ function createMapLoaders(getUserCharpage) {
 		}
 		async function processWorldMapLua() {
 			try {
-				const ctx = lua.ctx;
-				ctx.AddWorldMapCategory = (id, name, tableKey) => {
-					const decodedName = userStringDecoder.decode(name);
-					const decodedId = userStringDecoder.decode(id);
-					const decodedTableKey = userStringDecoder.decode(tableKey);
-					WorldMap_default$3.push({
-						id: decodedId || decodedTableKey,
-						ep_from: 0,
-						ep_to: 99,
-						name: decodedName,
-						maps: [],
-						_tableKey: decodedTableKey
-					});
-					return 1;
-				};
-				ctx.AddMapToWorld = (dgIndex, worldTableKey, rswName, left, top, right, bottom, nameDisplay, level, mapType) => {
-					const decodedTableKey = userStringDecoder.decode(worldTableKey);
-					let decodedRsw = userStringDecoder.decode(rswName);
-					const decodedName = userStringDecoder.decode(nameDisplay, resolveUserCharpage());
-					const decodedLevel = level ? userStringDecoder.decode(level) : "";
-					const world = WorldMap_default$3.find((w) => w._tableKey === decodedTableKey);
-					if (mapType === 1) {
-						const originalMap = world.maps.find((m) => m.index === dgIndex && m.type === 0);
-						if (originalMap) decodedRsw = originalMap.id;
-					}
-					if (world) {
-						const mapId = decodedRsw.toLowerCase().replace(".rsw", "").replace(".gat", "");
-						world.maps.push({
-							index: dgIndex,
-							id: mapId,
-							ep_from: 0,
-							ep_to: 99,
-							name: decodedName,
-							top,
-							left,
-							width: right - left,
-							height: bottom - top,
-							moblevel: decodedLevel,
-							type: mapType
-						});
-					}
-					return 1;
-				};
-				for (let i = 0; i < loadedBuffers.length; i++) {
-					const f = loadedBuffers[i];
-					const buffer = f.data instanceof ArrayBuffer ? new Uint8Array(f.data) : f.data;
-					lua.mountFile(f.name, buffer);
-					await lua.doFile(f.name);
-				}
-				WorldMap_default$3.splice(0, WorldMap_default$3.length);
-				lua.doStringSync(`
-					function main_worldmap_process()
-						if World_List == nil then return end
+				const userCharpage = resolveUserCharpage();
+				const sourceKeys = loadedBuffers.map((f) => dirPath + f.name);
+				const rawBuffers = loadedBuffers.map((f) => f.data instanceof ArrayBuffer ? new Uint8Array(f.data) : f.data);
+				const { data: parsedWorlds, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "worldMapInfo",
+					sourceKey: sourceKeys,
+					buffers: rawBuffers,
+					charpage: userCharpage,
+					parserVersion: MAP_LUA_PARSER_VERSION,
+					parse: async () => {
+						const worlds = [];
+						const ctx = lua.ctx;
+						ctx.AddWorldMapCategory = (id, name, tableKey) => {
+							const decodedName = userStringDecoder.decode(name);
+							const decodedId = userStringDecoder.decode(id);
+							const decodedTableKey = userStringDecoder.decode(tableKey);
+							worlds.push({
+								id: decodedId || decodedTableKey,
+								ep_from: 0,
+								ep_to: 99,
+								name: decodedName,
+								maps: [],
+								_tableKey: decodedTableKey
+							});
+							return 1;
+						};
+						ctx.AddMapToWorld = (dgIndex, worldTableKey, rswName, left, top, right, bottom, nameDisplay, level, mapType) => {
+							const decodedTableKey = userStringDecoder.decode(worldTableKey);
+							let decodedRsw = userStringDecoder.decode(rswName);
+							const decodedName = userStringDecoder.decode(nameDisplay, userCharpage);
+							const decodedLevel = level ? userStringDecoder.decode(level) : "";
+							const world = worlds.find((w) => w._tableKey === decodedTableKey);
+							if (mapType === 1 && world) {
+								const originalMap = world.maps.find((m) => m.index === dgIndex && m.type === 0);
+								if (originalMap) decodedRsw = originalMap.id;
+							}
+							if (world) {
+								const mapId = decodedRsw.toLowerCase().replace(".rsw", "").replace(".gat", "");
+								world.maps.push({
+									index: dgIndex,
+									id: mapId,
+									ep_from: 0,
+									ep_to: 99,
+									name: decodedName,
+									top,
+									left,
+									width: right - left,
+									height: bottom - top,
+									moblevel: decodedLevel,
+									type: mapType
+								});
+							}
+							return 1;
+						};
+						try {
+							for (let i = 0; i < loadedBuffers.length; i++) {
+								lua.mountFile(loadedBuffers[i].name, rawBuffers[i]);
+								await lua.doFile(loadedBuffers[i].name);
+							}
+							lua.doStringSync(`
+								function main_worldmap_process()
+									if World_List == nil then return end
 
-						for _, worldData in ipairs(World_List) do
-							-- worldData structure: { Name, MainTableName, DungeonTableName, BgImage }
-							local worldName = worldData[1]
-							local mainTableStr = worldData[2]
-							local dgTableStr = worldData[3]
-							local resourceStr = worldData[4]
+									for _, worldData in ipairs(World_List) do
+										local worldName = worldData[1]
+										local mainTableStr = worldData[2]
+										local dgTableStr = worldData[3]
+										local resourceStr = worldData[4]
 
-							-- Add the world category
-							AddWorldMapCategory(resourceStr, worldName, mainTableStr)
+										AddWorldMapCategory(resourceStr, worldName, mainTableStr)
 
-							-- Fetch the actual table using the string name (global variable)
-							local mapTable = _G[mainTableStr]
+										local mapTable = _G[mainTableStr]
 
-							if mapTable ~= nil then
-								for _, mapEntry in ipairs(mapTable) do
-									-- mapEntry structure: { Index, "map.rsw", left, top, right, bottom, LocalizedName, ... }
-									local index = mapEntry[1]
-									local rswName = mapEntry[2]
-									local left = mapEntry[3]
-									local top = mapEntry[4]
-									local right = mapEntry[5]
-									local bottom = mapEntry[6]
-									local nameDisplay = mapEntry[7] or "" -- This is resolved from WORLD_MSGID by Lua automatically
-									local level = mapEntry[8] or 0
+										if mapTable ~= nil then
+											for _, mapEntry in ipairs(mapTable) do
+												local index = mapEntry[1]
+												local rswName = mapEntry[2]
+												local left = mapEntry[3]
+												local top = mapEntry[4]
+												local right = mapEntry[5]
+												local bottom = mapEntry[6]
+												local nameDisplay = mapEntry[7] or ""
+												local level = mapEntry[8] or 0
 
-									AddMapToWorld(index, mainTableStr, rswName, left, top, right, bottom, nameDisplay, level, 0)
+												AddMapToWorld(index, mainTableStr, rswName, left, top, right, bottom, nameDisplay, level, 0)
+											end
+										end
+
+										mapTable = _G[dgTableStr]
+
+										if mapTable ~= nil then
+											for _, mapEntry in ipairs(mapTable) do
+												local index = mapEntry[1]
+												local left = mapEntry[2]
+												local top = mapEntry[3]
+												local right = mapEntry[4]
+												local bottom = mapEntry[5]
+												local nameDisplay = mapEntry[6] or ""
+												local level = mapEntry[7] or 0
+
+												AddMapToWorld(index, mainTableStr, "", left, top, right, bottom, nameDisplay, level, 1)
+											end
+										end
+
+									end
 								end
-							end
-
-							mapTable = _G[dgTableStr]
-
-							if mapTable ~= nil then
-								for _, mapEntry in ipairs(mapTable) do
-									local index = mapEntry[1]
-									local left = mapEntry[2]
-									local top = mapEntry[3]
-									local right = mapEntry[4]
-									local bottom = mapEntry[5]
-									local nameDisplay = mapEntry[6] or ""
-									local level = mapEntry[7] or 0
-
-									AddMapToWorld(index, mainTableStr, "", left, top, right, bottom, nameDisplay, level, 1)
-								end
-							end
-
-						end
-					end
-					main_worldmap_process()
-				`);
-				WorldMap_default$3.forEach((w) => delete w._tableKey);
+								main_worldmap_process()
+							`);
+						} finally {
+							loadedBuffers.forEach((f) => lua.unmountFile(f.name));
+						}
+						worlds.forEach((w) => delete w._tableKey);
+						return worlds;
+					}
+				});
+				if (fromCache) console.log("Loaded \"" + dirPath + "worldviewdata_*.lub\" from parsed cache.");
+				if (Array.isArray(parsedWorlds)) WorldMap_default$3.splice(0, WorldMap_default$3.length, ...parsedWorlds);
 			} catch (e) {
 				console.error("[loadWorldMapInfo] Lua Error:", e);
 			} finally {
-				loadedBuffers.forEach((f) => lua.unmountFile(f.name));
 				if (onEnd) onEnd();
 			}
 		}
@@ -410914,60 +413734,107 @@ function createMapLoaders(getUserCharpage) {
 	}
 	function loadTownInfoFile(filename, callback, onEnd) {
 		Client.loadFile(filename, async function(file) {
-			console.log("Loading file \"" + filename + "\"...");
 			try {
 				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				const ctx = lua.ctx;
-				ctx.AddTownInfo = function AddTownInfo(mapName, name, X, Y, TYPE) {
-					mapName = userStringDecoder.decode(mapName);
-					exports$1[mapName] = [];
-					exports$1[mapName].push({
-						Name: userStringDecoder.decode(name, resolveUserCharpage()),
-						X,
-						Y,
-						Type: TYPE
-					});
-				};
-				lua.mountFile(filename, buffer);
-				await lua.doFile(filename);
-				lua.doStringSync("main()");
+				if (!buffer || !(buffer.byteLength > 0)) return;
+				const userCharpage = resolveUserCharpage();
+				const { data: parsedTowns, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "townInfo",
+					sourceKey: filename,
+					buffers: [buffer],
+					charpage: userCharpage,
+					parserVersion: MAP_LUA_PARSER_VERSION,
+					parse: async () => {
+						console.log("Loading file \"" + filename + "\"...");
+						const towns = {};
+						const ctx = lua.ctx;
+						ctx.AddTownInfo = function AddTownInfo(mapName, name, X, Y, TYPE) {
+							mapName = userStringDecoder.decode(mapName);
+							towns[mapName] = [];
+							towns[mapName].push({
+								Name: userStringDecoder.decode(name, userCharpage),
+								X,
+								Y,
+								Type: TYPE
+							});
+						};
+						try {
+							lua.mountFile(filename, buffer);
+							await lua.doFile(filename);
+							lua.doStringSync("main()");
+						} finally {
+							lua.unmountFile(filename);
+						}
+						return towns;
+					}
+				});
+				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
+				if (parsedTowns) Object.assign(exports$1, parsedTowns);
 			} catch (error) {
 				console.error("[loadTownInfoFile] Error: ", error);
 			} finally {
-				lua.unmountFile(filename);
 				onEnd();
 			}
 		}, onEnd);
 	}
 	function loadPrivateAirship(filename, callback, onEnd) {
 		Client.loadFile(filename, async function(file) {
-			console.log("Loading file \"" + filename + "\"...");
 			let success = false;
 			try {
 				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				const ctx = lua.ctx;
+				if (!buffer || !(buffer.byteLength > 0)) return;
+				const { data: parsedAirship, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "privateAirship",
+					sourceKey: filename,
+					buffers: [buffer],
+					charpage: "default",
+					parserVersion: MAP_LUA_PARSER_VERSION,
+					parse: async () => {
+						console.log("Loading file \"" + filename + "\"...");
+						const startable = [];
+						const endable = [];
+						const needItems = [];
+						const ctx = lua.ctx;
+						ctx.InsertStartableMap = (mapName) => {
+							startable.push(userStringDecoder.decode(mapName));
+							return 1;
+						};
+						ctx.InsertEndableMap = (mapName) => {
+							endable.push(userStringDecoder.decode(mapName));
+							return 1;
+						};
+						ctx.InsertNeedItem = (itemId) => {
+							needItems.push(itemId);
+							return 1;
+						};
+						try {
+							lua.mountFile(filename, buffer);
+							await lua.doFile(filename);
+							lua.doStringSync("main()");
+						} finally {
+							lua.unmountFile(filename);
+						}
+						return {
+							startable,
+							endable,
+							needItems
+						};
+					}
+				});
+				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
 				PrivateAirship$1.reset();
-				ctx.InsertStartableMap = (mapName) => {
-					PrivateAirship$1.addStartableMap(userStringDecoder.decode(mapName));
-					return 1;
-				};
-				ctx.InsertEndableMap = (mapName) => {
-					PrivateAirship$1.addEndableMap(userStringDecoder.decode(mapName));
-					return 1;
-				};
-				ctx.InsertNeedItem = (itemId) => {
-					PrivateAirship$1.addNeedItem(itemId);
-					return 1;
-				};
-				lua.mountFile(filename, buffer);
-				await lua.doFile(filename);
-				lua.doStringSync("main()");
+				if (parsedAirship) {
+					for (let i = 0; i < parsedAirship.startable.length; ++i) PrivateAirship$1.addStartableMap(parsedAirship.startable[i]);
+					for (let i = 0; i < parsedAirship.endable.length; ++i) PrivateAirship$1.addEndableMap(parsedAirship.endable[i]);
+					for (let i = 0; i < parsedAirship.needItems.length; ++i) PrivateAirship$1.addNeedItem(parsedAirship.needItems[i]);
+				}
 				success = PrivateAirship$1.isLoaded();
 			} catch (error) {
 				console.error("[loadPrivateAirship] Error: ", error);
 				PrivateAirship$1.reset();
 			} finally {
-				lua.unmountFile(filename);
 				onEnd(success);
 			}
 		}, () => onEnd(false));
@@ -410978,13 +413845,16 @@ function createMapLoaders(getUserCharpage) {
 		loadPrivateAirship
 	};
 }
+var MAP_LUA_PARSER_VERSION;
 var init_MapLoaders = __esmMin((() => {
 	init_CodepageManager();
 	init_LuaRuntime();
+	init_ParsedTableCache();
 	init_WorldMap$3();
 	init_TownInfo();
 	init_PrivateAirship$3();
 	init_Client();
+	MAP_LUA_PARSER_VERSION = 1;
 }));
 // src/DB/Map/MapTable.js
 var MapInfo;
@@ -418077,32 +420947,50 @@ function createSignBoardDatabase(getUserCharpage) {
 	function loadSignBoardData(filename, callback, onEnd) {
 		Client.loadFile(filename, async function(file) {
 			try {
-				console.log("Loading file \"" + filename + "\"...");
 				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				const ctx = lua.ctx;
-				ctx.AddSignBoardData = (key, translation) => {
-					const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
-					const decoded_translation = translation && translation.length > 1 ? userStringDecoder.decode(translation) : null;
-					SignBoardTranslatedTable[decoded_key] = decoded_translation;
-					return 1;
-				};
-				lua.mountFile("Sign_Data.lub", buffer);
-				await lua.doFile("Sign_Data.lub");
-				lua.doStringSync(`
-						function main_SignBoardData()
-                            for key, value in pairs(SignBoardData) do
-                                result, msg = AddSignBoardData(key, value)
-                                if not result then
-                                    return false, msg
-                                end
-                        	end
-						end
-                        main_SignBoardData()
-					`);
+				if (!buffer || !(buffer.byteLength > 0)) return;
+				const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "signBoardData",
+					sourceKey: filename,
+					buffers: [buffer],
+					charpage: "default",
+					parserVersion: SIGNBOARD_DATA_PARSER_VERSION,
+					parse: async () => {
+						console.log("Loading file \"" + filename + "\"...");
+						const result = {};
+						const ctx = lua.ctx;
+						ctx.AddSignBoardData = (key, translation) => {
+							const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
+							const decoded_translation = translation && translation.length > 1 ? userStringDecoder.decode(translation) : null;
+							result[decoded_key] = decoded_translation;
+							return 1;
+						};
+						try {
+							lua.mountFile("Sign_Data.lub", buffer);
+							await lua.doFile("Sign_Data.lub");
+							lua.doStringSync(`
+									function main_SignBoardData()
+										for key, value in pairs(SignBoardData) do
+											result, msg = AddSignBoardData(key, value)
+											if not result then
+												return false, msg
+											end
+										end
+									end
+									main_SignBoardData()
+								`);
+						} finally {
+							lua.unmountFile("Sign_Data.lub");
+						}
+						return result;
+					}
+				});
+				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
+				if (parsed) Object.assign(SignBoardTranslatedTable, parsed);
 			} catch (error) {
 				console.error("[loadSignBoardData] Error: ", error);
 			} finally {
-				lua.unmountFile("Sign_Data.lub");
 				onEnd();
 			}
 		}, onEnd);
@@ -418110,53 +420998,70 @@ function createSignBoardDatabase(getUserCharpage) {
 	function loadSignBoardList(filename, callback, onEnd) {
 		Client.loadFile(filename, async function(file) {
 			try {
-				console.log("Loading file \"" + filename + "\"...");
-				const signBoardList = [];
 				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				const ctx = lua.ctx;
-				ctx.AddSignBoard = (mapname, x, y, height, type, icon_location, description, color) => {
-					const decoded_mapname = mapname && mapname.length > 1 ? userStringDecoder.decode(mapname) : null;
-					const decoded_icon_location = icon_location && icon_location.length > 1 ? userStringDecoder.decode(icon_location) : null;
-					const decoded_description = description && description.length > 1 ? userStringDecoder.decode(description, resolveUserCharpage()) : null;
-					const decoded_color = color && color.length > 1 ? userStringDecoder.decode(color) : null;
-					signBoardList.push({
-						mapname: decoded_mapname,
-						x,
-						y,
-						height,
-						type,
-						icon_location: decoded_icon_location,
-						description: decoded_description,
-						color: decoded_color
-					});
-					return 1;
-				};
-				lua.mountFile("SignBoardList.lub", buffer);
-				await lua.doFile("SignBoardList.lub");
-				lua.doStringSync(`
-						function main_SignBoardList()
-                            for key, value in pairs(SignBoardList) do
-								local description = "";
-								local color = "";
-								if value[7] ~= nil then
-									description = value[7];
-								end
-								if value[8] ~= nil then
-									color = value[8];
-								end
-                                result, msg = AddSignBoard(value[1], value[2], value[3], value[4], value[5], value[6], description, color)
-                                if not result then
-                                    return false, msg
-                                end
-                        	end
-						end
-                        main_SignBoardList()
-					`);
-				SignBoardTable = preprocessSignboardData(signBoardList);
+				if (!buffer || !(buffer.byteLength > 0)) return;
+				const userCharpage = resolveUserCharpage();
+				const { data: parsedTable, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "signBoardList",
+					sourceKey: filename,
+					buffers: [buffer],
+					charpage: userCharpage,
+					parserVersion: SIGNBOARD_LIST_PARSER_VERSION,
+					parse: async () => {
+						console.log("Loading file \"" + filename + "\"...");
+						const signBoardList = [];
+						const ctx = lua.ctx;
+						ctx.AddSignBoard = (mapname, x, y, height, type, icon_location, description, color) => {
+							const decoded_mapname = mapname && mapname.length > 1 ? userStringDecoder.decode(mapname) : null;
+							const decoded_icon_location = icon_location && icon_location.length > 1 ? userStringDecoder.decode(icon_location) : null;
+							const decoded_description = description && description.length > 1 ? userStringDecoder.decode(description, userCharpage) : null;
+							const decoded_color = color && color.length > 1 ? userStringDecoder.decode(color) : null;
+							signBoardList.push({
+								mapname: decoded_mapname,
+								x,
+								y,
+								height,
+								type,
+								icon_location: decoded_icon_location,
+								description: decoded_description,
+								color: decoded_color
+							});
+							return 1;
+						};
+						try {
+							lua.mountFile("SignBoardList.lub", buffer);
+							await lua.doFile("SignBoardList.lub");
+							lua.doStringSync(`
+									function main_SignBoardList()
+										for key, value in pairs(SignBoardList) do
+											local description = "";
+											local color = "";
+											if value[7] ~= nil then
+												description = value[7];
+											end
+											if value[8] ~= nil then
+												color = value[8];
+											end
+											result, msg = AddSignBoard(value[1], value[2], value[3], value[4], value[5], value[6], description, color)
+											if not result then
+												return false, msg
+											end
+										end
+									end
+									main_SignBoardList()
+								`);
+						} finally {
+							lua.unmountFile("SignBoardList.lub");
+						}
+						return preprocessSignboardData(signBoardList);
+					}
+				});
+				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
+				if (parsedTable) SignBoardTable = parsedTable;
 			} catch (error) {
 				console.error("[loadSignBoardList] Error: ", error);
 			} finally {
-				lua.unmountFile("SignBoardList.lub");
 				onEnd();
 			}
 		}, onEnd);
@@ -418195,10 +421100,14 @@ function createSignBoardDatabase(getUserCharpage) {
 		loadSignBoardList
 	};
 }
+var SIGNBOARD_DATA_PARSER_VERSION, SIGNBOARD_LIST_PARSER_VERSION;
 var init_SignBoardDatabase = __esmMin((() => {
 	init_CodepageManager();
 	init_LuaRuntime();
+	init_ParsedTableCache();
 	init_Client();
+	SIGNBOARD_DATA_PARSER_VERSION = 1;
+	SIGNBOARD_LIST_PARSER_VERSION = 1;
 }));
 // src/DB/Map/NavigationSystem.js
 /**
@@ -418644,264 +421553,6 @@ var init_SkillDescriptions = __esmMin((() => {
 	init_SkillConst();
 	SkillDescription = {};
 }));
-// src/DB/Skills/SkillLoaders.js
-function createSkillLoaders(DB, getUserCharpage) {
-	const userStringDecoder = CodepageManager;
-	const resolveUserCharpage = typeof getUserCharpage === "function" ? getUserCharpage : () => getUserCharpage;
-	function loadSkillInfoList(filename, callback, onEnd) {
-		Client.loadFile(filename, async function(file) {
-			try {
-				console.log("Loading file \"" + filename + "\"...");
-				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				const ctx = lua.ctx;
-				const jobIdWithJT = { ...JobConst_default };
-				for (const [key, value] of Object.entries(JobConst_default)) jobIdWithJT[`JT_${key}`] = value;
-				ctx.JOBID = jobIdWithJT;
-				await lua.doString(`
-						if JOBID then
-							__JOBID_ORIGINAL = JOBID
-							JOBID = setmetatable({}, {
-								__index = function(t, k)
-									local id = __JOBID_ORIGINAL[k]
-									return id ~= nil and id or 0
-								end
-							})
-						end
-					`);
-				ctx.AddSkillInfo = (skillId, resName, skillName, maxLv, spAmount, bSeperateLv, attackRange, skillScale) => {
-					const toArray = (v) => {
-						if (Array.isArray(v)) return v;
-						if (typeof v === "object" && v !== null) return Object.keys(v).map(Number).sort((a, b) => a - b).map((k) => v[k]);
-						return [];
-					};
-					SkillInfo[skillId] = {
-						Name: userStringDecoder.decode(resName),
-						SkillName: userStringDecoder.decode(skillName, resolveUserCharpage()),
-						MaxLv: maxLv,
-						SpAmount: toArray(spAmount),
-						bSeperateLv,
-						AttackRange: toArray(attackRange),
-						SkillScale: skillScale,
-						NeedSkillList: {},
-						_NeedSkillList: []
-					};
-					return 1;
-				};
-				ctx.SetSkillPassive = (skillId) => {
-					if (SkillInfo[skillId]) SkillInfo[skillId].IsPassive = true;
-					return 1;
-				};
-				ctx.AddSkillRequirement = (skillId, requiredSkillId, requiredLevel) => {
-					SkillInfo[skillId]._NeedSkillList.push([requiredSkillId, requiredLevel]);
-					return 1;
-				};
-				ctx.AddJobSkillRequirement = (skillId, jobId, requiredSkillId, requiredLevel) => {
-					if (!SkillInfo[skillId].NeedSkillList[jobId]) SkillInfo[skillId].NeedSkillList[jobId] = [];
-					SkillInfo[skillId].NeedSkillList[jobId].push([requiredSkillId, requiredLevel]);
-					return 1;
-				};
-				ctx.SKID = SkillConst_default;
-				await lua.doString(`
-						if SKID then
-							__SKID_ORIGINAL = SKID 
-
-							SKID = setmetatable({}, {
-								__index = function(t, k)
-								local id = __SKID_ORIGINAL[k]
-								return id ~= nil and id or 0 
-								end
-							})
-						end
-					`);
-				lua.mountFile("skillinfolist.lub", buffer);
-				await lua.doFile("skillinfolist.lub");
-				lua.doStringSync(`  
-						function main_skillInfoList()  
-							if not SKILL_INFO_LIST then  
-								return false, "Error: SKILL_INFO_LIST is nil or not a table"  
-							end  
-						
-							for skillId, skillData in pairs(SKILL_INFO_LIST) do 
-								local resName = skillData[1] or "" 
-								local skillName = skillData.SkillName or ""  
-								local maxLv = skillData.MaxLv or 1  
-								local spAmount = skillData.SpAmount or {}  
-								local bSeperateLv = skillData.bSeperateLv or false  
-								local attackRange = skillData.AttackRange or {}  
-								local skillScale = skillData.SkillScale or {}  
-
-								result, msg = AddSkillInfo(skillId, resName, skillName, maxLv, spAmount, bSeperateLv, attackRange, skillScale)  
-								if not result then  
-									return false, msg  
-								end
-
-								if skillData.IsPassive == true then
-									SetSkillPassive(skillId)
-								end
-								
-								if skillData._NeedSkillList then  
-									for _, req in ipairs(skillData._NeedSkillList) do  
-										if req[1] and req[2] then  
-											AddSkillRequirement(skillId, req[1], req[2])  
-										end  
-									end  
-								end  
-								
-								if skillData.NeedSkillList then  
-									for jobId, reqList in pairs(skillData.NeedSkillList) do  
-										if reqList then  
-											for _, req in ipairs(reqList) do  
-												if req[1] and req[2] then  
-													AddJobSkillRequirement(skillId, jobId, req[1], req[2])  
-												end  
-											end  
-										end  
-									end  
-								end 
-
-							end  
-							return true, "good"  
-							end
-						main_skillInfoList()  
-					`);
-			} catch (error) {
-				console.error("[loadSkillInfoList] Error: ", error);
-			} finally {
-				lua.unmountFile("skillinfolist.lub");
-				onEnd();
-			}
-		}, onEnd);
-	}
-	function loadSkillTreeView(filename, callback, onEnd) {
-		Client.loadFile(DB.LUA_PATH + "skillinfoz/jobinheritlist.lub", async function(file) {
-			try {
-				console.log(`Loading file "${DB.LUA_PATH}skillinfoz/jobinheritlist.lub"...`);
-				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				lua.mountFile("jobinheritlist.lub", buffer);
-				await lua.doFile("jobinheritlist.lub");
-				loadSkillTreeViewData(filename, callback, onEnd);
-			} catch (error) {
-				console.error("[loadSkillTreeView - jobinheritlist] Error: ", error);
-				onEnd();
-			}
-		}, onEnd);
-	}
-	function loadSkillTreeViewData(filename, callback, onEnd) {
-		resetSkillTree(SkillTreeView);
-		const fileJobs = /* @__PURE__ */ new Set();
-		Client.loadFile(filename, async function(file) {
-			try {
-				console.log("Loading file \"" + filename + "\"...");
-				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				const ctx = lua.ctx;
-				const jobIdWithJT = { ...JobConst_default };
-				for (const [key, value] of Object.entries(JobConst_default)) jobIdWithJT[`JT_${key}`] = value;
-				ctx.JOBID = jobIdWithJT;
-				ctx.AddSkillTreeView = function(jobId, beforeJob) {
-					let list = 1;
-					if (jobId === JobConst_default.NOVICE) list = 1;
-					else if (jobId < JobConst_default.KNIGHT || jobId === JobConst_default.TAEKWON || jobId >= JobConst_default.SUPERNOVICE && jobId <= JobConst_default.NINJA || jobId == JobConst_default.DO_SUMMONER || jobId == JobConst_default.DRUID) list = 1;
-					else if (jobId < JobConst_default.NOVICE_H || jobId == JobConst_default.STAR || jobId == JobConst_default.LINKER || jobId >= JobConst_default.KAGEROU && jobId <= JobConst_default.REBELLION || jobId == JobConst_default.SUPERNOVICE2 || jobId == JobConst_default.SPIRIT_HANDLER || jobId == JobConst_default.KARNOS) list = 2;
-					else if (jobId <= JobConst_default.THIEF_H && jobId >= JobConst_default.NOVICE_H || jobId >= JobConst_default.NOVICE_B && jobId <= JobConst_default.THIEF_B || jobId == JobConst_default.DO_SUMMONER_B || jobId == JobConst_default.NINJA_B || jobId == JobConst_default.TAEKWON_B || jobId == JobConst_default.GUNSLINGER_B) list = 1;
-					else if (jobId < JobConst_default.RUNE_KNIGHT || jobId >= JobConst_default.KNIGHT_B && jobId <= JobConst_default.DANCER_B || jobId >= JobConst_default.KAGEROU_B && jobId <= JobConst_default.REBELLION_B) list = 2;
-					else if (jobId < JobConst_default.DRAGON_KNIGHT || jobId == JobConst_default.STAR_EMPEROR || jobId == JobConst_default.SOUL_REAPER || jobId >= JobConst_default.RUNE_KNIGHT_B && jobId <= JobConst_default.SHADOW_CHASER_B || jobId === JobConst_default.EMPEROR_B || jobId === JobConst_default.REAPER_B || jobId == JobConst_default.ALITEA) list = 3;
-					else if (jobId <= JobConst_default.TROUVERE || jobId >= JobConst_default.SKY_EMPEROR && jobId <= JobConst_default.HYPER_NOVICE) list = 4;
-					else {
-						list = 1;
-						console.error(`[loadSkillTreeViewData] Failed to find inherith list job: (${jobId})`);
-					}
-					const entry = {
-						list,
-						beforeJob
-					};
-					fileJobs.add(jobId);
-					SkillTreeView[jobId] = entry;
-					return 1;
-				};
-				ctx.AddSkillToJob = function(jobId, pos, skillId) {
-					if (SkillTreeView[jobId]) SkillTreeView[jobId][skillId] = Number(pos);
-					return 1;
-				};
-				lua.doStringSync(`
-						JobSkillTab = {}
-					
-						function JobSkillTab.ChangeSkillTabName(in_job, in_1sttab, in_2ndtab, in_3rdtab, in_4thtab)
-							local tbl = {
-								job = in_job,
-								TabName1st = in_1sttab,
-								TabName2nd = in_2ndtab,
-								TabName3rd = in_3rdtab,
-								TabName4th = in_4thtab
-							}
-							JobSkillTab[#JobSkillTab + 1] = tbl
-							return true
-						end
-					`);
-				ctx.SKID = SkillConst_default;
-				await lua.doString(`
-						if SKID then
-							__SKID_ORIGINAL = SKID 
-
-							SKID = setmetatable({}, {
-								__index = function(t, k)
-								local id = __SKID_ORIGINAL[k]
-								return id ~= nil and id or 0 
-								end
-							})
-						end
-					`);
-				lua.mountFile("skilltreeview.lub", buffer);
-				await lua.doFile("skilltreeview.lub");
-				lua.doStringSync(`    
-						function main_skillTreeView()    
-							if not SKILL_TREEVIEW_FOR_JOB then    
-								return false, "Error: SKILL_TREEVIEW_FOR_JOB is nil or not a table"    
-							end    
-					
-							for jobId, skillData in pairs(SKILL_TREEVIEW_FOR_JOB) do      
-								local beforeJob = JOB_INHERIT_LIST[jobId] or nil  
-								result, msg = AddSkillTreeView(jobId, beforeJob)      
-								if not result then      
-									return false, msg      
-								end   
-								
-								for pos, skillId in pairs(skillData) do    
-									result, msg = AddSkillToJob(jobId, pos, skillId)    
-									if not result then    
-										return false, msg    
-									end    
-								end  
-							end    
-							return true, "good"    
-						end    
-						
-						main_skillTreeView()    
-					`);
-				keepBuiltInSkills(SkillTreeView, fileJobs);
-			} catch (error) {
-				console.error("[loadSkillTreeView] Error: ", error);
-			} finally {
-				lua.unmountFile("skilltreeview.lub");
-				lua.unmountFile("jobinheritlist.lub");
-				onEnd();
-			}
-		}, onEnd);
-	}
-	return {
-		loadSkillInfoList,
-		loadSkillTreeView
-	};
-}
-var init_SkillLoaders = __esmMin((() => {
-	init_CodepageManager();
-	init_LuaRuntime();
-	init_JobConst();
-	init_SkillConst();
-	init_SkillInfo();
-	init_SkillTreeView();
-	init_SkillTreeMerge();
-	init_Client();
-}));
 // src/DB/Status/StatusEffectTable.js
 var StatusEffectTable_default;
 var init_StatusEffectTable = __esmMin((() => {
@@ -419183,22 +421834,41 @@ function loadExternalSettings(filenames, callback, onEnd) {
 		}
 		const filename = candidates[index];
 		Client.loadFile(filename, async function(file) {
-			console.log("Loading file \"" + filename + "\"...");
 			let success = false;
-			let mounted = false;
 			try {
 				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				lua.mountFile(filename, buffer);
-				mounted = true;
-				await lua.doFile(filename);
-				const parsed = ExternalSettings.extractFromLua(lua);
-				success = !!parsed;
-				if (success) console.log("[ExternalSettings] Loaded MaxLevelTable:", _maxLevelTable);
-				if (typeof callback === "function") callback(parsed);
+				if (buffer && buffer.byteLength > 0) {
+					const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+						lua,
+						tableId: "externalSettings",
+						sourceKey: filename,
+						buffers: [buffer],
+						charpage: "default",
+						parserVersion: EXTERNAL_SETTINGS_PARSER_VERSION,
+						shouldCache: (data) => !!data,
+						parse: async () => {
+							console.log("Loading file \"" + filename + "\"...");
+							let mounted = false;
+							try {
+								lua.mountFile(filename, buffer);
+								mounted = true;
+								await lua.doFile(filename);
+								return ExternalSettings.extractFromLua(lua);
+							} finally {
+								if (mounted) lua.unmountFile(filename);
+							}
+						}
+					});
+					if (fromCache) {
+						console.log("Loaded \"" + filename + "\" from parsed cache.");
+						if (parsed) ExternalSettings.apply(parsed);
+					}
+					success = !!parsed;
+					if (success) console.log("[ExternalSettings] Loaded MaxLevelTable:", _maxLevelTable);
+					if (typeof callback === "function") callback(parsed);
+				}
 			} catch (error) {
 				console.error("[ExternalSettings] Error loading \"" + filename + "\":", error);
-			} finally {
-				if (mounted) lua.unmountFile(filename);
 			}
 			if (success) {
 				if (typeof onEnd === "function") onEnd(true);
@@ -419207,11 +421877,13 @@ function loadExternalSettings(filenames, callback, onEnd) {
 	}
 	tryNext(0);
 }
-var DEFAULT_MAX_LEVEL, DEFAULT_LEVEL99_AURA, DEFAULT_MAX_LEVEL_AURA, DEFAULT_MAKEABLE_RACE, _maxLevelTable, _level99AuraTable, _maxLevelAuraTable, _makeableRace, _loaded, ExternalSettings;
+var EXTERNAL_SETTINGS_PARSER_VERSION, DEFAULT_MAX_LEVEL, DEFAULT_LEVEL99_AURA, DEFAULT_MAX_LEVEL_AURA, DEFAULT_MAKEABLE_RACE, _maxLevelTable, _level99AuraTable, _maxLevelAuraTable, _makeableRace, _loaded, ExternalSettings;
 var init_ExternalSettings = __esmMin((() => {
 	init_Client();
 	init_CodepageManager();
+	init_ParsedTableCache();
 	init_LuaRuntime();
+	EXTERNAL_SETTINGS_PARSER_VERSION = 1;
 	DEFAULT_MAX_LEVEL = Object.freeze({
 		BaseLevel: 99,
 		BaseLevel3rd: 200,
@@ -419411,129 +422083,161 @@ function loadStateIconInfo(basePath, callback, onEnd, getUserCharpage) {
 	}
 	async function processLuaData() {
 		try {
-			const ctx = lua.ctx;
-			ctx.mergeSC = (key, value) => {
-				const safeKey = typeof key === "string" ? key : key instanceof Uint8Array ? userStringDecoder$1.decode(key) : key;
-				if (typeof safeKey === "string" && typeof value === "number" && value >= 0 && safeKey.startsWith("EFST_")) {
-					const jsKey = safeKey.replace("EFST_", "");
-					StatusConst_default[jsKey] = value;
-				}
-				if (!StatusConst_default.BLANK) StatusConst_default.BLANK = -1;
-				return 1;
-			};
-			ctx.SetStatusInfo = (id, haveTimeLimit, posTimeLimitStr) => {
-				if (!StatusInfo[id]) StatusInfo[id] = {};
-				StatusInfo[id].haveTimeLimit = haveTimeLimit;
-				StatusInfo[id].posTimeLimitStr = posTimeLimitStr;
-				StatusInfo[id].descript = [];
-				return 1;
-			};
-			ctx.AddStatusDesc = (id, desc, r, g, b) => {
-				if (!StatusInfo[id]) return 0;
-				const text = userStringDecoder$1.decode(desc, resolveUserCharpage());
-				let color = null;
-				if (r >= 0 && g >= 0 && b >= 0) color = `rgb(${r}, ${g}, ${b})`;
-				StatusInfo[id].descript.push([text, color]);
-				return 1;
-			};
-			ctx.SetStatusIcon = (id, iconName, priority) => {
-				const icon = userStringDecoder$1.decode(iconName);
-				if (!StatusInfo[id]) StatusInfo[id] = { descript: [] };
-				StatusInfo[id].icon = icon;
-				if (typeof priority === "number") StatusInfo[id].iconPriority = priority;
-				return 1;
-			};
-			for (let i = 0; i < loadedBuffers.length; i++) {
-				const f = loadedBuffers[i];
-				const buffer = f.data instanceof ArrayBuffer ? new Uint8Array(f.data) : f.data;
-				lua.mountFile(f.name, buffer);
-				await lua.doFile(f.name);
-				if (f.name === "efstids.lub") await lua.doString(`
-							if EFST_IDs then
-								__EFST_IDS_ORIGINAL = EFST_IDs 
+			const userCharpage = resolveUserCharpage();
+			const sourceKeys = loadedBuffers.map((f) => dirPath + f.name);
+			const rawBuffers = loadedBuffers.map((f) => f.data instanceof ArrayBuffer ? new Uint8Array(f.data) : f.data);
+			const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+				lua,
+				tableId: "stateIconInfo",
+				sourceKey: sourceKeys,
+				buffers: rawBuffers,
+				charpage: userCharpage,
+				parserVersion: STATE_ICON_PARSER_VERSION,
+				parse: async () => {
+					const scUpdates = {};
+					const statusUpdates = {};
+					const ctx = lua.ctx;
+					ctx.mergeSC = (key, value) => {
+						const safeKey = typeof key === "string" ? key : key instanceof Uint8Array ? userStringDecoder$1.decode(key) : key;
+						if (typeof safeKey === "string" && typeof value === "number" && value >= 0 && safeKey.startsWith("EFST_")) {
+							const jsKey = safeKey.replace("EFST_", "");
+							scUpdates[jsKey] = value;
+						}
+						return 1;
+					};
+					ctx.SetStatusInfo = (id, haveTimeLimit, posTimeLimitStr) => {
+						if (!statusUpdates[id]) statusUpdates[id] = {};
+						statusUpdates[id].haveTimeLimit = haveTimeLimit;
+						statusUpdates[id].posTimeLimitStr = posTimeLimitStr;
+						statusUpdates[id].descript = [];
+						return 1;
+					};
+					ctx.AddStatusDesc = (id, desc, r, g, b) => {
+						if (!statusUpdates[id]) return 0;
+						const text = userStringDecoder$1.decode(desc, userCharpage);
+						let color = null;
+						if (r >= 0 && g >= 0 && b >= 0) color = `rgb(${r}, ${g}, ${b})`;
+						statusUpdates[id].descript.push([text, color]);
+						return 1;
+					};
+					ctx.SetStatusIcon = (id, iconName, priority) => {
+						const icon = userStringDecoder$1.decode(iconName);
+						if (!statusUpdates[id]) statusUpdates[id] = {};
+						statusUpdates[id].icon = icon;
+						if (typeof priority === "number") statusUpdates[id].iconPriority = priority;
+						return 1;
+					};
+					try {
+						for (let i = 0; i < loadedBuffers.length; i++) {
+							const f = loadedBuffers[i];
+							lua.mountFile(f.name, rawBuffers[i]);
+							await lua.doFile(f.name);
+							if (f.name === "efstids.lub") await lua.doString(`
+									if EFST_IDs then
+										__EFST_IDS_ORIGINAL = EFST_IDs
 
-								EFST_IDs = setmetatable({}, {
-									__index = function(t, k)
-										local id = __EFST_IDS_ORIGINAL[k]
-										return id ~= nil and id or -1
+										EFST_IDs = setmetatable({}, {
+											__index = function(t, k)
+												local id = __EFST_IDS_ORIGINAL[k]
+												return id ~= nil and id or -1
+											end
+										})
 									end
-								})
-							end
-						`);
-			}
-			lua.doStringSync(`
-					function extract_status_info()
-						-- Sync StatusConst (SC) with the full list of EFST_IDs from the original table
-						if type(__EFST_IDS_ORIGINAL) == "table" then
-							for k, v in pairs(__EFST_IDS_ORIGINAL) do
-								if type(k) == "string" and type(v) == "number" then
-									mergeSC(k, v)
-								end
-							end
-							
-							local mt = getmetatable(__EFST_IDS_ORIGINAL)
-							if mt and type(mt.__index) == "table" then
-								for k, v in pairs(mt.__index) do
-									if type(k) == "string" and type(v) == "number" then
-										mergeSC(k, v)
-									end
-								end
-							end
-						end
-
-						-- Process Basic Info & Descriptions
-						if StateIconList ~= nil then
-							for id, info in pairs(StateIconList) do
-								SetStatusInfo(id, info.haveTimeLimit, info.posTimeLimitStr)
-
-								if info.descript ~= nil then
-									for _, descLine in ipairs(info.descript) do
-										local text = descLine[1]
-										local colorData = descLine[2]
-										local r, g, b = -1, -1, -1
-
-										if type(colorData) == "table" and #colorData >= 3 then
-											r = colorData[1]
-											g = colorData[2]
-											b = colorData[3]
+								`);
+						}
+						lua.doStringSync(`
+							function extract_status_info()
+								if type(__EFST_IDS_ORIGINAL) == "table" then
+									for k, v in pairs(__EFST_IDS_ORIGINAL) do
+										if type(k) == "string" and type(v) == "number" then
+											mergeSC(k, v)
 										end
+									end
 
-										AddStatusDesc(id, text, r, g, b)
+									local mt = getmetatable(__EFST_IDS_ORIGINAL)
+									if mt and type(mt.__index) == "table" then
+										for k, v in pairs(mt.__index) do
+											if type(k) == "string" and type(v) == "number" then
+												mergeSC(k, v)
+											end
+										end
+									end
+								end
+
+								if StateIconList ~= nil then
+									for id, info in pairs(StateIconList) do
+										SetStatusInfo(id, info.haveTimeLimit, info.posTimeLimitStr)
+
+										if info.descript ~= nil then
+											for _, descLine in ipairs(info.descript) do
+												local text = descLine[1]
+												local colorData = descLine[2]
+												local r, g, b = -1, -1, -1
+
+												if type(colorData) == "table" and #colorData >= 3 then
+													r = colorData[1]
+													g = colorData[2]
+													b = colorData[3]
+												end
+
+												AddStatusDesc(id, text, r, g, b)
+											end
+										end
+									end
+								end
+
+								if StateIconImgList ~= nil then
+									for priorityId, list in pairs(StateIconImgList) do
+										if type(list) == "table" then
+											for id, iconName in pairs(list) do
+												SetStatusIcon(id, iconName, priorityId)
+											end
+										end
 									end
 								end
 							end
-						end
 
-						-- Process Icons 
-						if StateIconImgList ~= nil then
-							for priorityId, list in pairs(StateIconImgList) do 
-								if type(list) == "table" then
-									for id, iconName in pairs(list) do
-										SetStatusIcon(id, iconName, priorityId)
-									end
-								end
-							end
-						end
-					end
-
-					extract_status_info()
-				`);
+							extract_status_info()
+						`);
+					} finally {
+						loadedBuffers.forEach((f) => lua.unmountFile(f.name));
+					}
+					return {
+						scUpdates,
+						statusUpdates
+					};
+				}
+			});
+			if (fromCache) console.log("Loaded \"" + dirPath + "stateiconinfo.lub\" from parsed cache.");
+			if (parsed) {
+				Object.assign(StatusConst_default, parsed.scUpdates);
+				if (!StatusConst_default.BLANK) StatusConst_default.BLANK = -1;
+				for (const [id, info] of Object.entries(parsed.statusUpdates)) {
+					const merged = {
+						...StatusInfo[id] || {},
+						...info
+					};
+					if (!merged.descript) merged.descript = [];
+					StatusInfo[id] = merged;
+				}
+			}
 		} catch (e) {
 			console.error("[loadStateIconInfo] Lua Error:", e);
 		} finally {
-			loadedBuffers.forEach((f) => lua.unmountFile(f.name));
 			if (onEnd) onEnd();
 		}
 	}
 	loadNext(0);
 }
-var userStringDecoder$1;
+var STATE_ICON_PARSER_VERSION, userStringDecoder$1;
 var init_StatusInfoLoader = __esmMin((() => {
 	init_CodepageManager();
 	init_LuaRuntime();
+	init_ParsedTableCache();
 	init_StatusConst();
 	init_StatusInfo();
 	init_Client();
+	STATE_ICON_PARSER_VERSION = 2;
 	userStringDecoder$1 = CodepageManager;
 }));
 // src/Vendors/xmlparse.js
@@ -423672,21 +426376,46 @@ var init_bson = __esmMin((() => {
 function createTableLoaders(getUserCharpage) {
 	const resolveUserCharpage = typeof getUserCharpage === "function" ? getUserCharpage : () => getUserCharpage;
 	function loadTable(filename, separator, size, callback, onEnd, useCharPage = false) {
-		Client.loadFile(filename, function(buffer) {
-			console.log("Loading file \"" + filename + "\"...");
-			let data = buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer;
-			data = CodepageManager.decode(data, useCharPage ? resolveUserCharpage() : null);
-			const elements = ("\n" + data).replace(/\n(\/\/[^\n]+)/g, "").split(separator);
-			const count = elements.length;
-			const args = new Array(size + 1);
-			for (let i = 0; i < count; i++) {
-				if (i % size === 0) {
-					if (i) callback.apply(null, args);
-					args[i % size] = i;
+		Client.loadFile(filename, async function(buffer) {
+			try {
+				const rawBytes = buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer;
+				if (!rawBytes || !(rawBytes.byteLength > 0)) {
+					onEnd();
+					return;
 				}
-				args[i % size + 1] = elements[i].replace(/^\s+|\s+$/g, "");
+				const charpage = useCharPage ? resolveUserCharpage() : "default";
+				const { data: rows, fromCache } = await ParsedTableCache.getOrParse({
+					tableId: "txtTable",
+					sourceKey: `${filename}|sep=${separator}|size=${size}`,
+					buffers: [rawBytes],
+					charpage,
+					parserVersion: TXT_TABLE_PARSER_VERSION,
+					parse: () => {
+						console.log("Loading file \"" + filename + "\"...");
+						const elements = ("\n" + CodepageManager.decode(rawBytes, useCharPage ? charpage : null)).replace(/\n(\/\/[^\n]+)/g, "").split(separator);
+						const count = elements.length;
+						const parsedRows = [];
+						let args = new Array(size + 1);
+						for (let i = 0; i < count; i++) {
+							if (i % size === 0) {
+								if (i) {
+									parsedRows.push(args);
+									args = new Array(size + 1);
+								}
+								args[i % size] = i;
+							}
+							args[i % size + 1] = elements[i].replace(/^\s+|\s+$/g, "");
+						}
+						return parsedRows;
+					}
+				});
+				if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
+				if (Array.isArray(rows)) for (let r = 0; r < rows.length; ++r) callback.apply(null, rows[r]);
+			} catch (err) {
+				console.error("[loadTable] Error loading \"" + filename + "\":", err);
+			} finally {
+				onEnd();
 			}
-			onEnd();
 		}, onEnd);
 	}
 	/**
@@ -423802,11 +426531,14 @@ function createTableLoaders(getUserCharpage) {
 		loadBSONFile
 	};
 }
+var TXT_TABLE_PARSER_VERSION;
 var init_TableLoader = __esmMin((() => {
 	init_Client();
 	init_CodepageManager();
+	init_ParsedTableCache();
 	init_xmlparse();
 	init_bson();
+	TXT_TABLE_PARSER_VERSION = 1;
 }));
 // src/DB/Loaders/ClientFont.js
 function loadFontFromClient(fontPath) {
@@ -423936,71 +426668,89 @@ function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 			if (onEnd) onEnd(success);
 		}
 		try {
-			console.log("Loading file \"" + id_filename + "\"...");
-			Client.loadFile(id_filename, async function(file) {
+			Client.loadFile(id_filename, function(idFile) {
 				if (finished) return;
-				try {
-					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-					instance.mountFile(id_filename, buffer);
-					idMounted = true;
-					await instance.doFile(id_filename);
-					loadValueTable();
-				} catch (hException) {
-					console.error(`(${id_filename}) error: `, hException);
-					finish(false);
-				}
-			}, () => finish(false));
-			function loadValueTable() {
-				console.log("Loading file \"" + value_table_filename + "\"...");
-				Client.loadFile(value_table_filename, async function(file) {
+				const idBuffer = idFile instanceof ArrayBuffer ? new Uint8Array(idFile) : idFile;
+				Client.loadFile(value_table_filename, async function(valFile) {
 					if (finished) return;
 					try {
-						const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-						instance.mountFile(value_table_filename, buffer);
-						valueMounted = true;
-						await instance.doFile(value_table_filename);
-						parseTable();
+						const valBuffer = valFile instanceof ArrayBuffer ? new Uint8Array(valFile) : valFile;
+						const charpage = useCharPage ? resolveUserCharpage() : grfCharpage;
+						const runLuaParse = async () => {
+							console.log("Loading file \"" + id_filename + "\"...");
+							console.log("Loading file \"" + value_table_filename + "\"...");
+							try {
+								instance.mountFile(id_filename, idBuffer);
+								idMounted = true;
+								await instance.doFile(id_filename);
+								instance.mountFile(value_table_filename, valBuffer);
+								valueMounted = true;
+								await instance.doFile(value_table_filename);
+								const table = {};
+								const ctx = instance.ctx;
+								ctx.addKeyAndValueToTable = (key, value) => {
+									table[key] = userStringDecoder.decode(value, charpage);
+									return 1;
+								};
+								ctx.addKeyAndMoreValuesToTable = (key, value) => {
+									if (!table[key]) table[key] = "";
+									table[key] += userStringDecoder.decode(value, charpage) + "\n";
+									return 1;
+								};
+								instance.doStringSync(`
+											function main_table()
+												for key, value in pairs(${table_name}) do
+													if type(value) == "table" then
+														for k, v in pairs(value) do
+															result, msg = addKeyAndMoreValuesToTable(key, v)
+														end
+													else
+														result, msg = addKeyAndValueToTable(key, value)
+													end
+													if not result then
+														return false, msg
+													end
+												end
+												return true, "good"
+											end
+											main_table()
+										`);
+								if (typeof contextFunc === "function") contextFunc();
+								return table;
+							} finally {
+								if (valueMounted) {
+									instance.unmountFile(value_table_filename);
+									valueMounted = false;
+								}
+								if (idMounted) {
+									instance.unmountFile(id_filename);
+									idMounted = false;
+								}
+							}
+						};
+						let table;
+						if (typeof contextFunc === "function") table = await runLuaParse();
+						else {
+							const { data, fromCache } = await ParsedTableCache.getOrParseLua({
+								lua: instance,
+								tableId: "luaTable:" + table_name,
+								sourceKey: [id_filename, value_table_filename],
+								buffers: [idBuffer, valBuffer],
+								charpage,
+								parserVersion: LUA_TABLE_PARSER_VERSION,
+								parse: runLuaParse
+							});
+							if (fromCache) console.log("Loaded \"" + value_table_filename + "\" from parsed cache.");
+							table = data;
+						}
+						callback.call(null, table);
+						finish(true);
 					} catch (hException) {
 						console.error(`(${value_table_filename}) error: `, hException);
 						finish(false);
 					}
 				}, () => finish(false));
-			}
-			function parseTable() {
-				const table = {};
-				const ctx = instance.ctx;
-				const charpage = useCharPage ? resolveUserCharpage() : grfCharpage;
-				ctx.addKeyAndValueToTable = (key, value) => {
-					table[key] = userStringDecoder.decode(value, charpage);
-					return 1;
-				};
-				ctx.addKeyAndMoreValuesToTable = (key, value) => {
-					if (!table[key]) table[key] = "";
-					table[key] += userStringDecoder.decode(value, charpage) + "\n";
-					return 1;
-				};
-				instance.doStringSync(`
-							function main_table()
-								for key, value in pairs(${table_name}) do
-									if type(value) == "table" then
-										for k, v in pairs(value) do
-											result, msg = addKeyAndMoreValuesToTable(key, v)
-										end
-									else
-										result, msg = addKeyAndValueToTable(key, value)
-									end
-									if not result then
-										return false, msg
-									end
-								end
-								return true, "good"
-							end
-							main_table()
-						`);
-				if (typeof contextFunc === "function") contextFunc();
-				callback.call(null, table);
-				finish(true);
-			}
+			}, () => finish(false));
 		} catch (e) {
 			console.error("error: ", e);
 			finish(false);
@@ -424015,7 +426765,7 @@ function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 	*
 	* @author guicaulada
 	*/
-	function loadLuaValue(file_path, variable_name, callback, onEnd) {
+	function loadLuaValue(file_path, variable_name, callback, onEnd, options = null) {
 		const instance = lua;
 		let settled = false;
 		try {
@@ -424027,66 +426777,85 @@ function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 				let called = false;
 				try {
 					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-					instance.mountFile(file_path, buffer);
-					mounted = true;
-					await instance.doFile(file_path);
-					const ctx = instance.ctx;
-					let result = null;
-					ctx.extractValue = (value) => {
-						result = JSON.parse(userStringDecoder.decode(value));
-					};
-					instance.doStringSync(String.raw`
-								local function escape_str(str)
-									return str:gsub("\\", "\\\\"):gsub("\"", "\\\"")
-								end
-
-								local function to_json(value)
-									if type(value) == "boolean" then
-										return tostring(value)
-									elseif type(value) == "number" then
-										return value
-									elseif type(value) == "string" then
-										return "\"" .. escape_str(value) .. "\""
-									elseif type(value) == "table" then
-										-- pairs() visits keys in no set order, so count them rather than
-										-- expect 1, 2, 3...: an array is keys 1..n with none missing
-										local is_array = true
-										local count, highest = 0, 0
-										for k, _ in pairs(value) do
-											if type(k) ~= "number" or k < 1 or k % 1 ~= 0 then
-												is_array = false
-												break
+					const buffers = Array.isArray(options?.extraBuffers) ? [buffer, ...options.extraBuffers] : [buffer];
+					const { data: result, fromCache } = await ParsedTableCache.getOrParseLua({
+						lua: instance,
+						tableId: "luaValue:" + variable_name,
+						sourceKey: file_path,
+						buffers,
+						charpage: "default",
+						parserVersion: LUA_VALUE_PARSER_VERSION,
+						parse: async () => {
+							let extracted = null;
+							try {
+								if (typeof options?.beforeParse === "function") await options.beforeParse(instance);
+								instance.mountFile(file_path, buffer);
+								mounted = true;
+								await instance.doFile(file_path);
+								const ctx = instance.ctx;
+								ctx.extractValue = (value) => {
+									extracted = JSON.parse(userStringDecoder.decode(value));
+								};
+								instance.doStringSync(String.raw`
+											local function escape_str(str)
+												return str:gsub("\\", "\\\\"):gsub("\"", "\\\"")
 											end
-											count = count + 1
-											highest = math.max(highest, k)
-										end
-										is_array = is_array and count == highest
 
-										local result = {}
-										if is_array then
-											for _, v in ipairs(value) do
-												table.insert(result, to_json(v))
-											end
-											return "[" .. table.concat(result, ",") .. "]"
-										else
-											for k, v in pairs(value) do
-												if type(k) == "string" then
-													table.insert(result, "\"" .. escape_str(k) .. "\":" .. to_json(v))
-												elseif type(k) == "number" then
-													table.insert(result, "\"" .. tostring(k) .. "\":" .. to_json(v))
+											local function to_json(value)
+												if type(value) == "boolean" then
+													return tostring(value)
+												elseif type(value) == "number" then
+													return value
+												elseif type(value) == "string" then
+													return "\"" .. escape_str(value) .. "\""
+												elseif type(value) == "table" then
+													-- pairs() visits keys in no set order, so count them rather than
+													-- expect 1, 2, 3...: an array is keys 1..n with none missing
+													local is_array = true
+													local count, highest = 0, 0
+													for k, _ in pairs(value) do
+														if type(k) ~= "number" or k < 1 or k % 1 ~= 0 then
+															is_array = false
+															break
+														end
+														count = count + 1
+														highest = math.max(highest, k)
+													end
+													is_array = is_array and count == highest
+
+													local result = {}
+													if is_array then
+														for _, v in ipairs(value) do
+															table.insert(result, to_json(v))
+														end
+														return "[" .. table.concat(result, ",") .. "]"
+													else
+														for k, v in pairs(value) do
+															if type(k) == "string" then
+																table.insert(result, "\"" .. escape_str(k) .. "\":" .. to_json(v))
+															elseif type(k) == "number" then
+																table.insert(result, "\"" .. tostring(k) .. "\":" .. to_json(v))
+															end
+														end
+														return "{" .. table.concat(result, ",") .. "}"
+													end
+												else
+													return "null"
 												end
 											end
-											return "{" .. table.concat(result, ",") .. "}"
-										end
-									else
-										return "null"
-									end
-								end
-							` + `
-								extractValue(to_json(${variable_name}))
-							`);
-					instance.unmountFile(file_path);
-					mounted = false;
+										` + `
+											extractValue(to_json(${variable_name}))
+										`);
+							} finally {
+								if (mounted) {
+									instance.unmountFile(file_path);
+									mounted = false;
+								}
+							}
+							return extracted;
+						}
+					});
+					if (fromCache) console.log("Loaded \"" + file_path + "\" from parsed cache.");
 					called = true;
 					callback.call(null, result);
 				} catch (hException) {
@@ -424118,10 +426887,14 @@ function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 		loadLuaValue
 	};
 }
+var LUA_TABLE_PARSER_VERSION, LUA_VALUE_PARSER_VERSION;
 var init_LuaTableLoader = __esmMin((() => {
 	init_Client();
 	init_CodepageManager();
 	init_LuaRuntime();
+	init_ParsedTableCache();
+	LUA_TABLE_PARSER_VERSION = 1;
+	LUA_VALUE_PARSER_VERSION = 1;
 }));
 // src/DB/System/OwnerNameResolver.js
 function createOwnerNameResolver(DB) {
@@ -424607,57 +427380,96 @@ function setPetTalkTable(table) {
 function loadPetInfo(filename, callback, onEnd) {
 	Client.loadFile(filename, async function(file) {
 		try {
-			console.log("Loading file \"" + filename + "\"...");
 			const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-			lua.mountFile(filename, buffer);
-			await lua.doFile(filename);
-			const readLuaTable = (tableName) => {
-				const result = {};
-				const ctx = lua.ctx;
-				ctx.__push_kv = (k, v) => {
-					const key = k instanceof Uint8Array ? userStringDecoder.decode(k) : k;
-					const val = v instanceof Uint8Array ? userStringDecoder.decode(v) : v;
-					result[key] = val;
-					return 1;
-				};
-				lua.doStringSync(`
-							for k, v in pairs(${tableName}) do
-								__push_kv(k, v)
-							end
-						`);
-				return result;
+			if (!buffer || !(buffer.byteLength > 0)) return;
+			const npcIdentityPath = filename.replace(/[^/\\]+$/, "npcidentity.lub");
+			const npcIdentityBuf = await ParsedTableCache.loadLuaDependencyBytes(npcIdentityPath);
+			const parsePetInfo = async () => {
+				console.log("Loading file \"" + filename + "\"...");
+				let npcIdentityMounted = false;
+				try {
+					if (npcIdentityBuf) {
+						lua.mountFile(npcIdentityPath, npcIdentityBuf);
+						npcIdentityMounted = true;
+						await lua.doFile(npcIdentityPath);
+					}
+					lua.mountFile(filename, buffer);
+					await lua.doFile(filename);
+					const readLuaTable = (tableName) => {
+						const result = {};
+						const ctx = lua.ctx;
+						ctx.__push_kv = (k, v) => {
+							const key = k instanceof Uint8Array ? userStringDecoder.decode(k) : k;
+							const val = v instanceof Uint8Array ? userStringDecoder.decode(v) : v;
+							result[key] = val;
+							return 1;
+						};
+						lua.doStringSync(`
+								for k, v in pairs(${tableName}) do
+									__push_kv(k, v)
+								end
+							`);
+						return result;
+					};
+					const eggMap = readLuaTable("PetEggItemID_PetJobID");
+					const petNames = readLuaTable("PetNameTable");
+					const petStrings = readLuaTable("PetStringTable");
+					const petIllusts = readLuaTable("PetIllustNameTable_Eng");
+					const petAccIDs = readLuaTable("PetAccIDs");
+					const petAccNames = readLuaTable("PetAccActNameTable");
+					const dbTable = {};
+					for (const eggId in eggMap) {
+						const jobId = Number(eggMap[eggId]);
+						const petName = petNames[jobId] || null;
+						const accKey = petName ? `ACC_${petName.toUpperCase()}` : null;
+						const accId = accKey ? petAccIDs[accKey] || null : null;
+						dbTable[jobId] = {
+							PetJobID: jobId,
+							PetEggID: Number(eggId),
+							PetName: petName,
+							PetString: petStrings[jobId] || null,
+							PetIllust: petIllusts[jobId] || null,
+							PetAcc_ID: accId,
+							PetAcc_Name: accId ? petAccNames[accId] || null : null
+						};
+					}
+					const eggToJob = {};
+					for (const jobID in dbTable) {
+						const pet = dbTable[jobID];
+						eggToJob[pet.PetEggID] = Number(jobID);
+					}
+					return {
+						dbTable,
+						eggToJob
+					};
+				} finally {
+					lua.unmountFile(filename);
+					if (npcIdentityMounted) lua.unmountFile(npcIdentityPath);
+				}
 			};
-			const eggMap = readLuaTable("PetEggItemID_PetJobID");
-			const petNames = readLuaTable("PetNameTable");
-			const petStrings = readLuaTable("PetStringTable");
-			const petIllusts = readLuaTable("PetIllustNameTable_Eng");
-			const petAccIDs = readLuaTable("PetAccIDs");
-			const petAccNames = readLuaTable("PetAccActNameTable");
-			PetDBTable = {};
-			for (const eggId in eggMap) {
-				const jobId = Number(eggMap[eggId]);
-				const petName = petNames[jobId] || null;
-				const accKey = petName ? `ACC_${petName.toUpperCase()}` : null;
-				const accId = accKey ? petAccIDs[accKey] || null : null;
-				PetDBTable[jobId] = {
-					PetJobID: jobId,
-					PetEggID: Number(eggId),
-					PetName: petName,
-					PetString: petStrings[jobId] || null,
-					PetIllust: petIllusts[jobId] || null,
-					PetAcc_ID: accId,
-					PetAcc_Name: accId ? petAccNames[accId] || null : null
-				};
-			}
-			EggIDToJobID = {};
-			for (const jobID in PetDBTable) {
-				const pet = PetDBTable[jobID];
-				EggIDToJobID[pet.PetEggID] = Number(jobID);
+			let parsed;
+			let fromCache = false;
+			if (npcIdentityBuf) {
+				const result = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: "petInfo",
+					sourceKey: [npcIdentityPath, filename],
+					buffers: [npcIdentityBuf, buffer],
+					charpage: "default",
+					parserVersion: PET_INFO_PARSER_VERSION,
+					parse: parsePetInfo
+				});
+				parsed = result.data;
+				fromCache = result.fromCache;
+			} else parsed = await parsePetInfo();
+			if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
+			if (parsed) {
+				PetDBTable = parsed.dbTable;
+				EggIDToJobID = parsed.eggToJob;
 			}
 		} catch (error) {
 			console.error("[loadPetInfo] Error: ", error);
 		} finally {
-			lua.unmountFile(filename);
 			onEnd();
 		}
 	}, onEnd);
@@ -424668,44 +427480,80 @@ function loadPetEvolution(filename, callback, onEnd) {
 	}).then(async (file) => {
 		let wasSuccessful = false;
 		try {
-			console.log("Loading file \"" + filename + "\"...");
 			const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-			lua.mountFile(filename, buffer);
-			const ctx = lua.ctx;
-			ctx.InsertEvolutionRecipeLGU = (baseEggID, targetEggID, matID, amt) => {
-				const baseJobID = EggIDToJobID[baseEggID];
-				if (!baseJobID || !PetDBTable[baseJobID]) {
-					console.warn(`[PetEvolution] Unknown base EggID ${baseEggID}`);
-					return 1;
+			if (!buffer || !(buffer.byteLength > 0)) return;
+			const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+				lua,
+				tableId: "petEvolution",
+				sourceKey: filename,
+				buffers: [buffer],
+				charpage: "default",
+				parserVersion: PET_EVOLUTION_PARSER_VERSION,
+				parse: async () => {
+					console.log("Loading file \"" + filename + "\"...");
+					const recipes = [];
+					const autoFeeding = [];
+					const ctx = lua.ctx;
+					ctx.InsertEvolutionRecipeLGU = (baseEggID, targetEggID, matID, amt) => {
+						recipes.push([
+							baseEggID,
+							targetEggID,
+							Number(matID),
+							Number(amt)
+						]);
+						return 1;
+					};
+					ctx.InsertPetAutoFeeding = (eggID) => {
+						autoFeeding.push(eggID);
+						return 1;
+					};
+					try {
+						lua.mountFile(filename, buffer);
+						await lua.doFile(filename);
+						lua.doStringSync("main()");
+					} finally {
+						lua.unmountFile(filename);
+					}
+					return {
+						recipes,
+						autoFeeding
+					};
 				}
-				const pet = PetDBTable[baseJobID];
-				if (!pet.Evolution) pet.Evolution = {};
-				if (!pet.Evolution[targetEggID]) pet.Evolution[targetEggID] = [];
-				pet.Evolution[targetEggID].push({
-					MaterialID: Number(matID),
-					Amount: Number(amt)
-				});
-				return 1;
-			};
-			ctx.InsertPetAutoFeeding = (eggID) => {
-				const jobID = EggIDToJobID[eggID];
-				if (!jobID || !PetDBTable[jobID]) {
-					console.warn(`[PetAutoFeeding] Unknown EggID ${eggID}`);
-					return 1;
+			});
+			if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
+			if (parsed) {
+				for (let i = 0; i < parsed.recipes.length; ++i) {
+					const [baseEggID, targetEggID, matID, amt] = parsed.recipes[i];
+					const baseJobID = EggIDToJobID[baseEggID];
+					if (!baseJobID || !PetDBTable[baseJobID]) {
+						console.warn(`[PetEvolution] Unknown base EggID ${baseEggID}`);
+						continue;
+					}
+					const pet = PetDBTable[baseJobID];
+					if (!pet.Evolution) pet.Evolution = {};
+					if (!pet.Evolution[targetEggID]) pet.Evolution[targetEggID] = [];
+					pet.Evolution[targetEggID].push({
+						MaterialID: matID,
+						Amount: amt
+					});
 				}
-				PetDBTable[jobID].AutoFeeding = true;
-				return 1;
-			};
-			await lua.doFile(filename);
-			lua.doStringSync("main()");
+				for (let i = 0; i < parsed.autoFeeding.length; ++i) {
+					const eggID = parsed.autoFeeding[i];
+					const jobID = EggIDToJobID[eggID];
+					if (!jobID || !PetDBTable[jobID]) {
+						console.warn(`[PetAutoFeeding] Unknown EggID ${eggID}`);
+						continue;
+					}
+					PetDBTable[jobID].AutoFeeding = true;
+				}
+			}
 			wasSuccessful = true;
 		} catch (error) {
 			console.error("[loadPetEvolutionFile] Error: ", error);
 		} finally {
-			lua.unmountFile(filename);
 			onEnd(wasSuccessful);
 		}
-	}).catch((error) => {
+	}).catch((_error) => {
 		if (typeof onEnd === "function") onEnd(false);
 	});
 }
@@ -424804,16 +427652,19 @@ function createPetDatabase(DB) {
 		}
 	};
 }
-var userStringDecoder, PetTalkTable, PetDBTable, EggIDToJobID;
+var PET_INFO_PARSER_VERSION, PET_EVOLUTION_PARSER_VERSION, userStringDecoder, PetTalkTable, PetDBTable, EggIDToJobID;
 var init_PetDatabase = __esmMin((() => {
 	init_CodepageManager();
 	init_LuaRuntime();
+	init_ParsedTableCache();
 	init_MonsterTable();
 	init_PetEmotionTable();
 	init_PetHungryState();
 	init_PetFriendlyState();
 	init_PetMessageConst();
 	init_Client();
+	PET_INFO_PARSER_VERSION = 2;
+	PET_EVOLUTION_PARSER_VERSION = 1;
 	userStringDecoder = CodepageManager;
 	PetTalkTable = {};
 	PetDBTable = {};
@@ -424843,7 +427694,7 @@ function createDBServices(DB) {
 	const systemDatabase = createSystemDatabase(DB, getUserCharpage);
 	const { loadAttendanceFile, loadTitleTable, loadQuestInfo, parseQuestEntry, loadCashShopBanner } = systemDatabase;
 	const itemDatabase = createItemDatabase(DB, getUserCharpage, MsgStringTable);
-	const { parseBuyingStoreItem, loadItemInfo, loadLaphineSysFile, loadLaphineUpgFile, loadItemDBTable, loadItemReformFile, loadEnchantListFile } = itemDatabase;
+	const { parseBuyingStoreItem, loadItemInfo, loadItemInfoList, loadLaphineSysFile, loadLaphineUpgFile, loadItemDBTable, loadItemReformFile, loadEnchantListFile } = itemDatabase;
 	const mapDatabase = createMapDatabase(DB, getUserCharpage);
 	const { loadMapTbl, parseFogEntry, parseIndoorEntry, setMapAlias } = mapDatabase;
 	const ownerNames = createOwnerNameResolver(DB);
@@ -424918,6 +427769,7 @@ function createDBServices(DB) {
 			loadHatEffectInfo,
 			loadItemDBTable,
 			loadItemInfo,
+			loadItemInfoList,
 			loadItemReformFile,
 			loadLaphineSysFile,
 			loadLaphineUpgFile,
@@ -425389,6 +428241,7 @@ var init_DBManager = __esmMin((() => {
 	init_SkillDescriptions();
 	init_ItemLink();
 	init_ExternalSettings();
+	init_ParsedTableCache();
 	initialJobGroups = createJobGroups();
 	DB = class DB {
 		/**
@@ -425416,6 +428269,12 @@ var init_DBManager = __esmMin((() => {
 		static index = 0;
 		static async lazyInit() {
 			return await bootstrap.lazyInit(...arguments);
+		}
+		static clearParsedTableCache(tableId = null) {
+			return ParsedTableCache.clear(tableId);
+		}
+		static getParsedTableCacheStats(tableId = null) {
+			return ParsedTableCache.getStats(tableId);
 		}
 		static getAllTitles() {
 			return systemDatabase.SystemDatabase.getAllTitles(...arguments);
@@ -475064,7 +477923,9 @@ function savingFiles(files) {
 			files: list,
 			grfList: Configs.get("grfList") || "DATA.INI",
 			save: !!Configs.get("saveFiles"),
-			quota
+			quota,
+			cacheVersion: Configs.get("cacheVersion") ?? "",
+			enableResourceCache: Configs.get("resourceCache", true)
 		}, (...args) => Client.onFilesLoaded(...args));
 	});
 }
@@ -475316,6 +478177,32 @@ var init_Client = __esmMin((() => {
 		*/
 		static search(regex, callback) {
 			Thread.send("SEARCH_FILE", regex, callback);
+		}
+		/**
+		* Update the persistent resource cache version scope.
+		*
+		* @param {string|number} version
+		*/
+		static setCacheVersion(version) {
+			Thread.send("SET_CACHE_VERSION", version ?? "");
+		}
+		/**
+		* Clear persistent cached remote resources.
+		*
+		* @param {boolean} [currentNamespaceOnly=false]
+		* @param {function} [callback]
+		*/
+		static clearResourceCache(currentNamespaceOnly = false, callback) {
+			Thread.send("CLEAR_RESOURCE_CACHE", { currentNamespaceOnly: !!currentNamespaceOnly }, callback);
+		}
+		/**
+		* Retrieve persistent resource cache statistics.
+		*
+		* @param {boolean} [currentNamespaceOnly=false]
+		* @param {function} [callback]
+		*/
+		static getResourceCacheStats(currentNamespaceOnly = false, callback) {
+			Thread.send("GET_RESOURCE_CACHE_STATS", { currentNamespaceOnly: !!currentNamespaceOnly }, callback);
 		}
 		static onFilesLoaded = () => {};
 	};
