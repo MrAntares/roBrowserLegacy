@@ -687,6 +687,8 @@ function onMemberMove(pkt) {
  * @param {object} pkt - PACKET.ZC.GUILD_INFO
  */
 function onGuildInfo(pkt) {
+	// The members online, which the battleground queue checks
+	Session.guildOnlineCount = pkt.userNum;
 	Guild.setGuildInformations(pkt);
 }
 

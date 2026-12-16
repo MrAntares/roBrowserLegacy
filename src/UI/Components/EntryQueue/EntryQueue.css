@@ -1,0 +1,106 @@
+/*
+ * UIEntryQueueWnd (WID_JOINTO_BATTLEFIELDWND), 350x350
+ */
+
+/* "Battleground List": DrawShadowedText(10, 23), black over #c0c0c0 at (11, 24) */
+#EntryQueue .caption {
+	position: absolute;
+	left: 10px;
+	top: 23px;
+	line-height: 16px;
+	white-space: nowrap;
+	text-shadow: 1px 1px #c0c0c0;
+}
+
+/* UIEntryQueueListBox at (10, 40), 130x270, rows 16px, text at x 3; its
+   background measures (247, 247, 247) in the client */
+#EntryQueue .list {
+	position: absolute;
+	left: 10px;
+	top: 40px;
+	width: 130px;
+	height: 270px;
+	background: #f7f7f7;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+#EntryQueue .list .row {
+	position: relative;
+	height: 16px;
+	line-height: 16px;
+	padding-left: 3px;
+	white-space: pre;
+	overflow: hidden;
+	cursor: pointer;
+}
+/* The selection fills lineHeight - 1 rows in the skin's selection colour */
+#EntryQueue .list .row.selected {
+	background: linear-gradient(#cedeff, #cedeff) 0 0 / 100% 15px no-repeat;
+}
+
+/* The queue's minimap file under battle_field\, at (157, 25) */
+#EntryQueue .map {
+	position: absolute;
+	left: 157px;
+	top: 25px;
+}
+
+/* SelectQueue: labels at (157, 165 + 20 * row), each value 5px after its
+   label; the window cuts what runs past its edge */
+#EntryQueue .detail {
+	position: absolute;
+	line-height: 16px;
+	white-space: pre;
+}
+
+/* DrawButtonBar(2, 0, 1): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */
+#EntryQueue .btnbar {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 29px;
+}
+#EntryQueue .btnbar .piece {
+	position: absolute;
+	top: 0;
+	width: 21px;
+	height: 29px;
+}
+#EntryQueue .btnbar .left {
+	left: 0;
+}
+#EntryQueue .btnbar .mid {
+	left: 21px;
+	right: 21px;
+	width: auto;
+}
+#EntryQueue .btnbar .mid ui-image {
+	width: 100%;
+}
+#EntryQueue .btnbar .right {
+	right: 0;
+}
+
+/* The apply buttons at x 8, 101 and 194, help at width - 62; height - 24 */
+#EntryQueue .apply,
+#EntryQueue .help {
+	top: 326px;
+	height: 20px;
+}
+#EntryQueue .apply {
+	width: 85px;
+}
+#EntryQueue .apply[data-type='1'] {
+	left: 8px;
+}
+#EntryQueue .apply[data-type='2'] {
+	left: 101px;
+}
+#EntryQueue .apply[data-type='4'] {
+	left: 194px;
+}
+#EntryQueue .help {
+	left: 288px;
+	width: 54px;
+}

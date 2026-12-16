@@ -122,6 +122,7 @@ import BattlegroundEngine from './MapEngine/Battleground.js';
 import ClanEngine from './MapEngine/Clan.js';
 import CashShopEngine from './MapEngine/CashShop.js';
 import BankEngine from './MapEngine/Bank.js';
+import EntryQueueEngine from './MapEngine/EntryQueue.js';
 import AchievementEngine from './MapEngine/Achievement.js';
 import MovementController from './MapEngine/MovementController.js';
 import ChatRoom from 'UI/Components/ChatRoom/ChatRoom.js';
@@ -358,6 +359,10 @@ class MapEngine {
 
 			if (Configs.get('enableBank')) {
 				BankEngine.init();
+			}
+
+			if (PACKETVER.value >= 20111004) {
+				EntryQueueEngine.init();
 			}
 
 			// Prepare UI
@@ -642,6 +647,7 @@ function onConnectionAccepted(pkt) {
 	Session.isPartyLeader = false;
 	Session.hasGuild = false;
 	Session.guildPermission = 0;
+	Session.guildOnlineCount = 0;
 	GuildEngine.resetForNewCharacter();
 
 	// No reply comes for an /ex or /in sent on the previous connection
@@ -937,7 +943,8 @@ function cleanGameUI() {
 		[ShortCut, 'clean'],
 		[Quest, 'clean'],
 		[PartyFriends, 'clean'],
-		[CashShop, 'clean']
+		[CashShop, 'clean'],
+		[EntryQueueEngine, 'clean']
 	];
 
 	for (const [target, method] of tasks) {
