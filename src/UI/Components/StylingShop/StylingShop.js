@@ -98,7 +98,10 @@ let _selectedSlot = 0;
 let _paletteSelected = -2; // the pressed colour button, -1 the default one, -2 none
 let _accessorySelected = -1;
 let _buyEnabled = false;
-let _boughtSlot = null; // the favourite whose look was sent to be bought, until the result
+// The purchase being made, one at a time as in the client: { slot } (the favourite bought, if
+// it is one) from Buy until the confirmation is answered and, once sent, until the result
+let _purchase = null;
+let _prompt = null; // its confirmation, while open
 let _opening = false;
 
 /**
@@ -375,16 +378,17 @@ StylingShop.onResult = function onResult(flag) {
 	if (flag === 0) {
 		Network.sendPacket(new PACKET.CZ.REQ_STYLE_CLOSE());
 		// UIMyStyleWnd::RemoveSelectedStyle: the favourite bought is taken off the list, once it is
-		const bought = _slots.indexOf(_boughtSlot);
-		if (_boughtSlot && bought >= 0) {
+		const bought = _purchase && _purchase.slot ? _slots.indexOf(_purchase.slot) : -1;
+		_purchase = null;
+		if (bought >= 0) {
 			removeSlot(bought);
 		}
-		_boughtSlot = null;
 		// msgstringtable writes the line break as \n, which the client unescapes when it loads the table
 		UIManager.showMessageBox(DB.getMessage(MSI.SUCCESS).replace(/\\n/g, '\n'), 'ok');
 		this.close();
 	} else if (flag === 1 || flag === 2) {
-		_boughtSlot = null;
+		_purchase = null;
+		refresh();
 		UIManager.showMessageBox(DB.getMessage(MSI.SKILL_FAIL), 'ok');
 	}
 };
@@ -393,7 +397,7 @@ StylingShop.onResult = function onResult(flag) {
  * ID_BUY: ask, then buy what the visible tab lists
  */
 StylingShop.buy = function buy() {
-	if (!_buyEnabled) {
+	if (!_buyEnabled || _purchase) {
 		return;
 	}
 	// what is bought is what the question was asked about, whatever is clicked while it is open
@@ -403,17 +407,44 @@ StylingShop.buy = function buy() {
 	if (!fields) {
 		return;
 	}
-	UIManager.showPromptBox(DB.getMessage(MSI.ADJUST_NEW_CHAR_STYLE), 'ok', 'cancel', () => {
-		if (!this.__active) {
-			return;
+	// the client's confirmation is modal: the window takes no clicks while it asks
+	const purchase = { slot };
+	_purchase = purchase;
+	setBusy(true);
+	_prompt = UIManager.showPromptBox(
+		DB.getMessage(MSI.ADJUST_NEW_CHAR_STYLE),
+		'ok',
+		'cancel',
+		() => {
+			if (!this.__active || _purchase !== purchase) {
+				return;
+			}
+			_prompt = null;
+			setBusy(false);
+			const pkt = new PACKET.CZ.REQ_STYLE_CHANGE();
+			Object.assign(pkt, fields);
+			Network.sendPacket(pkt);
+			// Buy stays off until ZC_STYLE_CHANGE_RES
+			refresh();
+		},
+		() => {
+			if (_purchase === purchase) {
+				_prompt = null;
+				_purchase = null;
+				setBusy(false);
+				refresh();
+			}
 		}
-		const pkt = new PACKET.CZ.REQ_STYLE_CHANGE();
-		Object.assign(pkt, fields);
-		Network.sendPacket(pkt);
-		_boughtSlot = slot;
-		refresh();
-	});
+	);
 };
+
+function setBusy(busy) {
+	const root = StylingShop.__active ? StylingShop.getRoot() : null;
+	const ui = root && root.querySelector('#StylingShop');
+	if (ui) {
+		ui.classList.toggle('busy', busy);
+	}
+}
 
 /**
  * The tab buttons (UIStylingShopWnd::AddTab) and their pages
@@ -952,6 +983,7 @@ function refreshFavoriteButton() {
 }
 
 function setBuyEnabled(root, enabled) {
+	enabled = enabled && !_purchase;
 	_buyEnabled = enabled;
 	skinButton(
 		root.querySelector('.buy'),
@@ -1164,7 +1196,12 @@ StylingShop.onRemove = function onRemove() {
 	_entities.clear();
 	_tabs = {};
 	_slots = [null, null];
-	_boughtSlot = null;
+	// the window closed while it asked: the question goes with it
+	if (_prompt) {
+		_prompt.remove();
+		_prompt = null;
+	}
+	_purchase = null;
 	_session = null;
 };
 

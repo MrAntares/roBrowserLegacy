@@ -21,6 +21,14 @@
 	user-select: none;
 }
 
+/* the confirmation of a purchase is open: nothing in the window takes a click */
+#StylingShop.busy::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: 1000;
+}
+
 #StylingShop .bmp,
 #StylingShop .btn,
 #StylingShop .icon,
