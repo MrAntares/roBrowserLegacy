@@ -33,6 +33,7 @@ import entityAnimations from './EntityAnimations.js';
 import entityAura from './EntityAura.js';
 import entityDropEffect from './EntityDropEffect.js';
 import entityEmblem from './EntityEmblem.js';
+import entityBattleMark from './EntityBattleMark.js';
 import EntityManager from 'Renderer/EntityManager.js';
 
 const vec3 = glMatrix.vec3;
@@ -213,6 +214,7 @@ class Entity {
 		entityAura.call(this);
 		entityDropEffect.call(this);
 		entityEmblem.call(this);
+		entityBattleMark.call(this);
 
 		// Bind data
 		if (data) {
@@ -479,6 +481,8 @@ class Entity {
 		// Remove UI elements
 		this.life.clean();
 		this.emblem.clean();
+		this.battleMark.clean();
+		this.battleTeam = undefined;
 		this.display.clean();
 		this.dialog.clean();
 		this.cast.clean();

@@ -118,6 +118,7 @@ import RodexEngine from './MapEngine/Rodex.js';
 import RouletteEngine from './MapEngine/Roulette.js';
 import PCGoldTimerEngine from './MapEngine/PCGoldTimer.js';
 import CaptchaEngine from './MapEngine/Captcha.js';
+import BattlegroundEngine from './MapEngine/Battleground.js';
 import ClanEngine from './MapEngine/Clan.js';
 import CashShopEngine from './MapEngine/CashShop.js';
 import BankEngine from './MapEngine/Bank.js';
@@ -336,6 +337,7 @@ class MapEngine {
 			RouletteEngine();
 			PCGoldTimerEngine();
 			CaptchaEngine();
+			BattlegroundEngine.init();
 			ClanEngine();
 			if (Configs.get('enableCashShop')) {
 				CashShopEngine();
@@ -669,6 +671,8 @@ function onConnectionRefused(pkt) {
 function onMapChange(pkt) {
 	// the vendor search window closes with the map
 	SearchStoreEngine.close();
+	// a new world has no score until the server sends one
+	BattlegroundEngine.onMapChange();
 	// a new world: not party-restricted until ZC_NOTIFY_MAPPROPERTY2 says so (CWorld's constructor)
 	Session.mapState.partyRestricted = false;
 	MapRenderer.onLoad = () => {
@@ -909,6 +913,9 @@ function cleanGameUI() {
 			target[method]();
 		}
 	}
+
+	// score, team and /battlechat (an engine, so not in the __loaded task list above)
+	BattlegroundEngine.clean();
 }
 
 /**
@@ -1067,6 +1074,13 @@ function onRequestTalk(user, text, target) {
 		Network.sendPacket(pkt);
 		ChatBox.PrivateMessageStorage.nick = user;
 		ChatBox.PrivateMessageStorage.msg = text;
+		return;
+	}
+
+	// /battlechat: everything typed goes to the battleground team, except in a chat room
+	// (CGameMode TT_NORMAL: MM_CHAT_BATTLEFIELD before any other target; ChatRoom calls without a target)
+	if (Session.battleChat && target !== undefined) {
+		BattlegroundEngine.sendChat(text);
 		return;
 	}
 

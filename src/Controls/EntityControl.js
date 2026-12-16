@@ -569,6 +569,10 @@ class EntityControl {
 		if (this === Session.Entity) {
 			return false;
 		}
+		// On a battlefield, anyone of another team (CGameMode: playerTeam != actor's battleTeam)
+		else if (Session.mapState.showBFCounter || Session.mapState.isBattleField) {
+			return (this.battleTeam || 0) !== Session.battleTeam;
+		}
 		// Show attack cursor on non-party members (PvP)
 		else if (Session.mapState.isPVP) {
 			if (Session.hasParty && PartyFriends.isGroupMember(this.display.name)) {
