@@ -334,82 +334,97 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 			filename,
 			async function (file) {
 				try {
-					console.log('Loading file "' + filename + '"...');
-
-					// check if file is ArrayBuffer and convert to Uint8Array if necessary
 					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+					if (!buffer || !(buffer.byteLength > 0)) {
+						return;
+					}
 
-					// get context, a proxy. It will be used to interact with lua conveniently
-					const ctx = lua.ctx;
 					const userCharpage = resolveUserCharpage();
+					const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+						lua,
+						tableId: 'laphineSys',
+						sourceKey: filename,
+						buffers: [buffer],
+						charpage: userCharpage,
+						parserVersion: ITEM_INFO_PARSER_VERSION,
+						parse: async () => {
+							console.log('Loading file "' + filename + '"...');
+							const result = {};
+							const ctx = lua.ctx;
 
-					// create required functions in context
-					ctx.AddLaphineSysItem = (
-						key,
-						ItemID,
-						NeedCount,
-						NeedRefineMin,
-						NeedRefineMax,
-						NeedSource_String
-					) => {
-						const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
-						const decoded_NeedSource_String =
-							NeedSource_String && NeedSource_String.length > 1
-								? userStringDecoder.decode(NeedSource_String, userCharpage)
-								: '';
-						LaphineSysTable[decoded_key] = {
-							ItemID: ItemID,
-							NeedCount: NeedCount,
-							NeedRefineMin: NeedRefineMin,
-							NeedRefineMax: NeedRefineMax,
-							SourceItems: new Array(),
-							NeedSource_String: decoded_NeedSource_String
-						};
-						return 1;
-					};
+							ctx.AddLaphineSysItem = (
+								key,
+								ItemID,
+								NeedCount,
+								NeedRefineMin,
+								NeedRefineMax,
+								NeedSource_String
+							) => {
+								const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
+								const decoded_NeedSource_String =
+									NeedSource_String && NeedSource_String.length > 1
+										? userStringDecoder.decode(NeedSource_String, userCharpage)
+										: '';
+								result[decoded_key] = {
+									ItemID: ItemID,
+									NeedCount: NeedCount,
+									NeedRefineMin: NeedRefineMin,
+									NeedRefineMax: NeedRefineMax,
+									SourceItems: [],
+									NeedSource_String: decoded_NeedSource_String
+								};
+								return 1;
+							};
 
-					ctx.AddLaphineSysSourceItem = (key, name, count, ItemID) => {
-						const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
-						const decoded_name = name && name.length > 1 ? userStringDecoder.decode(name) : '';
-						LaphineSysTable[decoded_key].SourceItems.push({
-							name: decoded_name,
-							count: count,
-							id: ItemID
-						});
-						return 1;
-					};
+							ctx.AddLaphineSysSourceItem = (key, name, count, ItemID) => {
+								const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
+								const decoded_name = name && name.length > 1 ? userStringDecoder.decode(name) : '';
+								result[decoded_key].SourceItems.push({
+									name: decoded_name,
+									count: count,
+									id: ItemID
+								});
+								return 1;
+							};
 
-					// mount file
-					lua.mountFile('lapineddukddakbox.lub', buffer);
+							try {
+								lua.mountFile('lapineddukddakbox.lub', buffer);
+								await lua.doFile('lapineddukddakbox.lub');
+								lua.doStringSync(`
+									function main_laphynesys()
+										for key, value in pairs(tblLapineDdukddakBox.sources) do
+											result, msg = AddLaphineSysItem(key, value.ItemID, value.NeedCount, value.NeedRefineMin, value.NeedRefineMax, value.NeedSource_String)
+											if not result then
+												return false, msg
+											end
+											for _, item in ipairs(value.SourceItems) do
+												result, msg = AddLaphineSysSourceItem(key, item[1], item[2], item[3])
+												if not result then
+													return false, msg
+												end
+											end
+										end
+									end
+									main_laphynesys()
+								`);
+							} finally {
+								lua.unmountFile('lapineddukddakbox.lub');
+							}
 
-					// execute file
-					await lua.doFile('lapineddukddakbox.lub');
+							return result;
+						}
+					});
 
-					// create and execute our own main function
-					lua.doStringSync(`
-						function main_laphynesys()
-                            for key, value in pairs(tblLapineDdukddakBox.sources) do
-                                result, msg = AddLaphineSysItem(key, value.ItemID, value.NeedCount, value.NeedRefineMin, value.NeedRefineMax, value.NeedSource_String)
-                                if not result then
-                                    return false, msg
-                                end
-                                for _, item in ipairs(value.SourceItems) do
-                                    result, msg = AddLaphineSysSourceItem(key, item[1], item[2], item[3])
-                                    if not result then
-                                        return false, msg
-                                    end
+					if (fromCache) {
+						console.log('Loaded "' + filename + '" from parsed cache.');
+					}
 
-                                end
-                            end
-                        end
-                        main_laphynesys()
-					`);
+					if (parsed) {
+						Object.assign(LaphineSysTable, parsed);
+					}
 				} catch (error) {
 					console.error('[loadLaphineSysFile] Error: ', error);
 				} finally {
-					// release file from memmory
-					lua.unmountFile('lapineddukddakbox.lub');
-					// call onEnd
 					onEnd();
 				}
 			},
@@ -422,86 +437,101 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 			filename,
 			async function (file) {
 				try {
-					console.log('Loading file "' + filename + '"...');
-
-					// check if file is ArrayBuffer and convert to Uint8Array if necessary
 					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+					if (!buffer || !(buffer.byteLength > 0)) {
+						return;
+					}
 
-					// get context, a proxy. It will be used to interact with lua conveniently
-					const ctx = lua.ctx;
 					const userCharpage = resolveUserCharpage();
+					const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+						lua,
+						tableId: 'laphineUpg',
+						sourceKey: filename,
+						buffers: [buffer],
+						charpage: userCharpage,
+						parserVersion: ITEM_INFO_PARSER_VERSION,
+						parse: async () => {
+							console.log('Loading file "' + filename + '"...');
+							const result = {};
+							const ctx = lua.ctx;
 
-					// create required functions in context
-					ctx.AddLaphineUpgradeItem = (
-						key,
-						ItemID,
-						NeedCount,
-						NeedRefineMin,
-						NeedRefineMax,
-						NeedSource_String,
-						NeedOptionNumMin,
-						NotSocketEnchantItem
-					) => {
-						const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
-						const decoded_NeedSource_String =
-							NeedSource_String && NeedSource_String.length > 1
-								? userStringDecoder.decode(NeedSource_String, userCharpage)
-								: '';
+							ctx.AddLaphineUpgradeItem = (
+								key,
+								ItemID,
+								NeedCount,
+								NeedRefineMin,
+								NeedRefineMax,
+								NeedSource_String,
+								NeedOptionNumMin,
+								NotSocketEnchantItem
+							) => {
+								const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
+								const decoded_NeedSource_String =
+									NeedSource_String && NeedSource_String.length > 1
+										? userStringDecoder.decode(NeedSource_String, userCharpage)
+										: '';
 
-						LaphineUpgTable[decoded_key] = {
-							ItemID: ItemID,
-							NeedCount: NeedCount,
-							NeedRefineMin: NeedRefineMin,
-							NeedRefineMax: NeedRefineMax,
-							NeedOptionNumMin: NeedOptionNumMin,
-							NotSocketEnchantItem: NotSocketEnchantItem,
-							TargetItems: new Array(),
-							NeedSource_String: decoded_NeedSource_String
-						};
-						return 1;
-					};
+								result[decoded_key] = {
+									ItemID: ItemID,
+									NeedCount: NeedCount,
+									NeedRefineMin: NeedRefineMin,
+									NeedRefineMax: NeedRefineMax,
+									NeedOptionNumMin: NeedOptionNumMin,
+									NotSocketEnchantItem: NotSocketEnchantItem,
+									TargetItems: [],
+									NeedSource_String: decoded_NeedSource_String
+								};
+								return 1;
+							};
 
-					ctx.AddLaphineUpgradeTargetItem = (key, name, ItemID) => {
-						const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
-						const decoded_name = name && name.length > 1 ? userStringDecoder.decode(name) : '';
-						LaphineUpgTable[decoded_key].TargetItems.push({
-							name: decoded_name,
-							id: ItemID
-						});
-						return 1;
-					};
+							ctx.AddLaphineUpgradeTargetItem = (key, name, ItemID) => {
+								const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
+								const decoded_name = name && name.length > 1 ? userStringDecoder.decode(name) : '';
+								result[decoded_key].TargetItems.push({
+									name: decoded_name,
+									id: ItemID
+								});
+								return 1;
+							};
 
-					// mount file
-					lua.mountFile('lapineupgradebox.lub', buffer);
+							try {
+								lua.mountFile('lapineupgradebox.lub', buffer);
+								await lua.doFile('lapineupgradebox.lub');
+								lua.doStringSync(`
+									function main_laphyneupg()
+										for key, value in pairs(tblLapineUpgradeBox.targets) do
+											result, msg = AddLaphineUpgradeItem(key, value.ItemID, value.NeedCount, value.NeedRefineMin, value.NeedRefineMax, value.NeedSource_String, value.NeedOptionNumMin, value.NotSocketEnchantItem)
+											if not result then
+												return false, msg
+											end
+											for _, item in ipairs(value.TargetItems) do
+												result, msg = AddLaphineUpgradeTargetItem(key, item[1], item[2])
+												if not result then
+													return false, msg
+												end
+											end
+										end
+									end
+									main_laphyneupg()
+								`);
+							} finally {
+								lua.unmountFile('lapineupgradebox.lub');
+							}
 
-					// execute file
-					await lua.doFile('lapineupgradebox.lub');
+							return result;
+						}
+					});
 
-					// create and execute our own main function
-					lua.doStringSync(`
-						function main_laphyneupg()
-                            for key, value in pairs(tblLapineUpgradeBox.targets) do
-                                result, msg = AddLaphineUpgradeItem(key, value.ItemID, value.NeedCount, value.NeedRefineMin, value.NeedRefineMax, value.NeedSource_String, value.NeedOptionNumMin, value.NotSocketEnchantItem)
-                                if not result then
-                                    return false, msg
-                                end
-                                for _, item in ipairs(value.TargetItems) do
-                                    result, msg = AddLaphineUpgradeTargetItem(key, item[1], item[2])
-                                    if not result then
-                                        return false, msg
-                                    end
+					if (fromCache) {
+						console.log('Loaded "' + filename + '" from parsed cache.');
+					}
 
-                                end
-                            end
-                        end
-                        main_laphyneupg()
-					`);
+					if (parsed) {
+						Object.assign(LaphineUpgTable, parsed);
+					}
 				} catch (error) {
 					console.error('[loadLaphineUpgFile] Error: ', error);
 				} finally {
-					// release file from memmory
-					lua.unmountFile('lapineupgradebox.lub');
-					// call onEnd
 					onEnd();
 				}
 			},
@@ -514,46 +544,59 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 			filename,
 			async function (file) {
 				try {
-					console.log('Loading file "' + filename + '"...');
-
-					// check if file is ArrayBuffer and convert to Uint8Array if necessary
 					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+					if (!buffer || !(buffer.byteLength > 0)) {
+						return;
+					}
 
-					// get context, a proxy. It will be used to interact with lua conveniently
-					const ctx = lua.ctx;
+					const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+						lua,
+						tableId: 'itemDBNameTbl',
+						sourceKey: filename,
+						buffers: [buffer],
+						charpage: 'default',
+						parserVersion: ITEM_INFO_PARSER_VERSION,
+						parse: async () => {
+							console.log('Loading file "' + filename + '"...');
+							const names = {};
+							const ctx = lua.ctx;
+							ctx.AddDBItemName = (baseItem, itemID) => {
+								const decoded_baseItem =
+									baseItem && baseItem.length > 1 ? userStringDecoder.decode(baseItem) : null;
+								names[decoded_baseItem] = itemID;
+								return 1;
+							};
+							try {
+								lua.mountFile('ItemDBNameTbl.lub', buffer);
+								await lua.doFile('ItemDBNameTbl.lub');
+								lua.doStringSync(`
+									function main_itemDBTable()
+										for key, value in pairs(ItemDBNameTbl) do
+											result, msg = AddDBItemName(key, value)
+											if not result then
+												return false, msg
+											end
+										end
+									end
+									main_itemDBTable()
+								`);
+							} finally {
+								lua.unmountFile('ItemDBNameTbl.lub');
+							}
+							return names;
+						}
+					});
 
-					// create required functions in context
-					ctx.AddDBItemName = (baseItem, itemID) => {
-						const decoded_baseItem =
-							baseItem && baseItem.length > 1 ? userStringDecoder.decode(baseItem) : null;
-						ItemDBNameTbl[decoded_baseItem] = itemID;
-						return 1;
-					};
+					if (fromCache) {
+						console.log('Loaded "' + filename + '" from parsed cache.');
+					}
 
-					// mount file
-					lua.mountFile('ItemDBNameTbl.lub', buffer);
-
-					// execute file
-					await lua.doFile('ItemDBNameTbl.lub');
-
-					// create and execute our own main function
-					lua.doStringSync(`
-						function main_itemDBTable()
-                            for key, value in pairs(ItemDBNameTbl) do
-                                result, msg = AddDBItemName(key, value)
-                                if not result then
-                                    return false, msg
-                                end
-                        	end
-						end
-                        main_itemDBTable()
-					`);
+					if (parsed) {
+						Object.assign(ItemDBNameTbl, parsed);
+					}
 				} catch (error) {
 					console.error('[loadItemDBTable] Error: ', error);
 				} finally {
-					// release file from memmory
-					lua.unmountFile('ItemDBNameTbl.lub');
-					// call onEnd
 					onEnd();
 				}
 			},

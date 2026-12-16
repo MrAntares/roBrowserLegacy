@@ -13,6 +13,9 @@
 
 import Client from 'Core/Client.js';
 import TextEncoding from 'Utils/CodepageManager.js';
+import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
+
+const EXTERNAL_SETTINGS_PARSER_VERSION = 1;
 import { lua } from 'DB/Loaders/LuaRuntime.js';
 
 const DEFAULT_MAX_LEVEL = Object.freeze({
@@ -259,28 +262,51 @@ export function loadExternalSettings(filenames, callback, onEnd) {
 		Client.loadFile(
 			filename,
 			async function (file) {
-				console.log('Loading file "' + filename + '"...');
 				let success = false;
-				let mounted = false;
 				try {
 					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-					lua.mountFile(filename, buffer);
-					mounted = true;
-					await lua.doFile(filename);
-					const parsed = ExternalSettings.extractFromLua(lua);
-					success = !!parsed;
-					if (success) {
-						console.log('[ExternalSettings] Loaded MaxLevelTable:', _maxLevelTable);
-					}
-					if (typeof callback === 'function') {
-						callback(parsed);
+					if (buffer && buffer.byteLength > 0) {
+						const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+							lua,
+							tableId: 'externalSettings',
+							sourceKey: filename,
+							buffers: [buffer],
+							charpage: 'default',
+							parserVersion: EXTERNAL_SETTINGS_PARSER_VERSION,
+							shouldCache: data => !!data,
+							parse: async () => {
+								console.log('Loading file "' + filename + '"...');
+								let mounted = false;
+								try {
+									lua.mountFile(filename, buffer);
+									mounted = true;
+									await lua.doFile(filename);
+									return ExternalSettings.extractFromLua(lua);
+								} finally {
+									if (mounted) {
+										lua.unmountFile(filename);
+									}
+								}
+							}
+						});
+
+						if (fromCache) {
+							console.log('Loaded "' + filename + '" from parsed cache.');
+							if (parsed) {
+								ExternalSettings.apply(parsed);
+							}
+						}
+
+						success = !!parsed;
+						if (success) {
+							console.log('[ExternalSettings] Loaded MaxLevelTable:', _maxLevelTable);
+						}
+						if (typeof callback === 'function') {
+							callback(parsed);
+						}
 					}
 				} catch (error) {
 					console.error('[ExternalSettings] Error loading "' + filename + '":', error);
-				} finally {
-					if (mounted) {
-						lua.unmountFile(filename);
-					}
 				}
 				if (success) {
 					if (typeof onEnd === 'function') {

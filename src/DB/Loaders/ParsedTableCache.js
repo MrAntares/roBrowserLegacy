@@ -13,6 +13,8 @@
  */
 
 import Configs from 'Core/Configs.js';
+import Client from 'Core/Client.js';
+import LuaModuleLoader from 'Core/LuaModuleLoader.js';
 import ResourceCache from 'Core/ResourceCache.js';
 
 const TOUCH_THROTTLE_MS = 60 * 1000;
@@ -434,6 +436,118 @@ class ParsedTableCache {
 		}
 
 		return { data, fromCache: false, hash };
+	}
+
+	/**
+	 * Load raw bytes for a tracked Lua dependency path (VFS or remote URL).
+	 *
+	 * @param {string} depPath
+	 * @returns {Promise<Uint8Array|null>}
+	 */
+	static async loadLuaDependencyBytes(depPath) {
+		if (!depPath) {
+			return null;
+		}
+		if (LuaModuleLoader.isRemoteUrl(depPath)) {
+			try {
+				return await LuaModuleLoader.loadCandidateData(depPath);
+			} catch (_err) {
+				return null;
+			}
+		}
+		return new Promise(resolve => {
+			Client.loadFile(
+				depPath,
+				file => {
+					if (!file) {
+						resolve(null);
+						return;
+					}
+					const bytes = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+					resolve(bytes && bytes.byteLength > 0 ? bytes : null);
+				},
+				() => resolve(null)
+			);
+		});
+	}
+
+	/**
+	 * Convenience wrapper around `getOrParse` for Lua `.lub`/`.lua` table loaders.
+	 * Automatically tracks resolved Lua module/file dependencies via `LuaModuleLoader`
+	 * during `parse()` and revalidates their hashes on subsequent cache lookups.
+	 *
+	 * @param {object} options
+	 * @param {object} options.lua - Wasmoon Lua instance
+	 * @param {string} options.tableId
+	 * @param {string|string[]} options.sourceKey
+	 * @param {ArrayBuffer|ArrayBufferView|Array<ArrayBuffer|ArrayBufferView>} options.buffers
+	 * @param {string} [options.charpage='default']
+	 * @param {number} [options.parserVersion=1]
+	 * @param {string} [options.namespace]
+	 * @param {function(): Promise<any>|any} options.parse
+	 * @param {function(any): boolean} [options.shouldCache]
+	 * @returns {Promise<{data: any, fromCache: boolean, hash: string|null}>}
+	 */
+	static async getOrParseLua({
+		lua,
+		tableId,
+		sourceKey,
+		buffers,
+		charpage = 'default',
+		parserVersion = 1,
+		namespace = ParsedTableCache.getDefaultNamespace(),
+		parse,
+		shouldCache
+	}) {
+		let trackedDependencies = [];
+
+		return ParsedTableCache.getOrParse({
+			tableId,
+			sourceKey,
+			buffers,
+			charpage,
+			parserVersion,
+			namespace,
+			shouldCache,
+			getDependencies: () => trackedDependencies,
+			validateDependencies: async deps => {
+				for (let i = 0; i < deps.length; ++i) {
+					const dep = deps[i];
+					if (!dep || !dep.path || !dep.hash) {
+						return false;
+					}
+					const depBytes = await ParsedTableCache.loadLuaDependencyBytes(dep.path);
+					if (!depBytes) {
+						return false;
+					}
+					const currentHash = await ParsedTableCache.computeBytesHash(depBytes);
+					if (currentHash !== dep.hash) {
+						return false;
+					}
+				}
+				return true;
+			},
+			parse: async () => {
+				LuaModuleLoader.startDependencyTracking(lua);
+				let resolvedDeps = [];
+				try {
+					return await parse();
+				} finally {
+					resolvedDeps = LuaModuleLoader.stopDependencyTracking(lua);
+					if (resolvedDeps.length > 0) {
+						const hashedDeps = [];
+						for (let i = 0; i < resolvedDeps.length; ++i) {
+							const dep = resolvedDeps[i];
+							const depHash = await ParsedTableCache.computeBytesHash(dep.bytes);
+							hashedDeps.push({ path: dep.path, hash: depHash });
+						}
+						trackedDependencies = hashedDeps;
+					} else {
+						trackedDependencies = [];
+					}
+				}
+			}
+		});
 	}
 
 	/**
