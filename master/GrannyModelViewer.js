@@ -77978,6 +77978,1511 @@ var Common_default$1;
 var init_Common$1 = __esmMin((() => {
 	Common_default$1 = "/* Avoid input focus border */\r\n:focus {\r\n	outline: none;\r\n}\r\n::-moz-focus-inner {\r\n	border: 0;\r\n}\r\n\r\n* {\r\n	-moz-user-select: none;\r\n}\r\n\r\nhtml,\r\nbody {\r\n	touch-action: manipulation;\r\n	margin: 0;\r\n}\r\n\r\n/* Reference for the viewport sized body below */\r\nhtml {\r\n	height: 100%;\r\n}\r\n\r\n/* Prevent mobile browser auto-zoom on input focus and double-tap */\r\n:host {\r\n	touch-action: manipulation;\r\n}\r\n\r\ninput,\r\ntextarea,\r\nselect {\r\n	touch-action: manipulation;\r\n}\r\n\r\ncanvas {\r\n	touch-action: none;\r\n}\r\n\r\n/* Page zoomed in (browser pinch / input focus zoom, tracked by Core/Mobile.js): hand the\r\n   touches back to the browser so the user can pan and pinch the page back out */\r\nbody.ro-page-zoomed canvas {\r\n	touch-action: auto;\r\n}\r\n\r\nbody {\r\n	background-color: black;\r\n	font-size: 12px;\r\n	/* 'SCDream' first: wins only when the server actually serves the client font (loaded via\r\n	   @font-face in DBManager). When it isn't served it resolves to Arial — the official client's\r\n	   window UI font for intl/america servicetype (Ragexe draws window text with CreateFontA on the\r\n	   Gulim/Arial face table). Liberation Sans / Arimo provide Arial metrics on Linux. */\r\n	font-family: 'SCDream', Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	/* Normalize any resolved font's x-height to Arial's (sxHeight 1062 / unitsPerEm 2048 = 0.5186),\r\n	   so text keeps Arial's apparent size on every OS/font. It's inherited and crosses Shadow DOM\r\n	   hosts, so it also rescales elements that use a non-Arial face; those opt out with\r\n	   `font-size-adjust: none` on the selector declaring that font (Intro, GrfViewer, JoystickUI\r\n	   header). SCDream, when a server serves it, is normalized to Arial on purpose.\r\n	   Progressive enhancement: engines that don't support the numeric form ignore it\r\n	   and render at the resolved font's native x-height (no JS fallback needed — Arial\r\n	   / Liberation Sans already carry correct metrics, only annex fonts degrade). */\r\n	font-size-adjust: 0.5186;\r\n	overflow: hidden;\r\n	-webkit-user-select: none;\r\n	user-select: none;\r\n	min-width: 100vw;\r\n	min-height: 100vh;\r\n	letter-spacing: 0;\r\n	line-height: 1.2;\r\n}\r\n\r\n/* Apps owning the 3D viewport (set by Renderer.init) are a fixed viewport: size the body to it and\r\n   contain it. `overflow: hidden` alone doesn't clip the body box — it propagates to the viewport —\r\n   so content positioned off screen (entity overlays, signboards, dragged windows) still extends the\r\n   document's scrollable area, and the browser scrolls, or on mobile lays the page out at its\r\n   fallback width and scales it down, to reveal it. Paint containment clips the box for real. */\r\nbody.ro-viewport {\r\n	width: 100%;\r\n	height: 100%;\r\n	min-width: 0;\r\n	min-height: 0;\r\n	contain: paint;\r\n}\r\n\r\n.title {\r\n	font-size: 12px;\r\n}\r\n\r\nbutton,\r\nui-button {\r\n	padding: 0;\r\n}\r\n\r\nui-button {\r\n	display: inline-block;\r\n}\r\n\r\n.ui-btn {\r\n	-webkit-appearance: none;\r\n	appearance: none;\r\n	display: inline-flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n\r\n	height: 20px;\r\n	min-width: 52px;\r\n	padding: 0 10px;\r\n\r\n	font-size: 12px;\r\n	line-height: 1;\r\n	color: #3f3f3f;\r\n	text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.85);\r\n\r\n	border-radius: 4px;\r\n	border: 1px solid;\r\n\r\n	/* 3D border: top right bottom left */\r\n	border-color: #cfcfcf #a9a9a9 #5f5f5f #bdbdbd;\r\n\r\n	/* glossy + subtle depth */\r\n	background: linear-gradient(to bottom, #ffffff 0%, #f2f2f2 35%, #dcdcdc 55%, #f9f9f9 100%);\r\n\r\n	box-shadow:\r\n		inset 0 1px 0 rgba(255, 255, 255, 0.95),\r\n		/* top highlight */ inset 0 -1px 0 rgba(0, 0, 0, 0.12),\r\n		/* bottom inner edge */ 0 1px 0 rgba(0, 0, 0, 0.12); /* outer bottom shadow */\r\n\r\n	cursor: pointer;\r\n}\r\n\r\n/* Hover: hơi xanh nhẹ giống button Reset */\r\n.ui-btn:hover {\r\n	border-color: #c9d1dd #8ea2c4 #4d5f86 #b1bfd5;\r\n	background: linear-gradient(to bottom, #f7fbff 0%, #dfe8f6 35%, #c0d0ee 55%, #f0f6ff 100%);\r\n\r\n	box-shadow:\r\n		inset 0 1px 0 rgba(255, 255, 255, 0.95),\r\n		inset 0 -1px 0 rgba(0, 0, 0, 0.12),\r\n		0 1px 0 rgba(0, 0, 0, 0.12);\r\n}\r\n\r\n/* Active: giống \"ấn xuống\" */\r\n.ui-btn:active {\r\n	border-color: #9fb0c9 #6f86a6 #3b4b67 #7f96b6;\r\n\r\n	background: linear-gradient(to bottom, #cdd8eb 0%, #b7c8e5 45%, #dfe9fb 100%);\r\n\r\n	box-shadow:\r\n		inset 0 2px 3px rgba(0, 0, 0, 0.18),\r\n		inset 0 1px 0 rgba(255, 255, 255, 0.35);\r\n\r\n	transform: translateY(1px); /* cảm giác bị nhấn */\r\n}\r\n\r\n/* Disabled */\r\n.ui-btn:disabled,\r\n.ui-btn.is-disabled {\r\n	cursor: default;\r\n	color: #8f8f8f;\r\n	text-shadow: none;\r\n\r\n	border-color: #d3d3d3 #bdbdbd #9b9b9b #c9c9c9;\r\n\r\n	background: linear-gradient(to bottom, #f6f6f6 0%, #e7e7e7 55%, #fafafa 100%);\r\n\r\n	box-shadow:\r\n		inset 0 1px 0 rgba(255, 255, 255, 0.9),\r\n		inset 0 -1px 0 rgba(0, 0, 0, 0.08),\r\n		0 1px 0 rgba(0, 0, 0, 0.08);\r\n\r\n	transform: none;\r\n}\r\n\r\n/* Hide native cursor inside Shadow DOM when custom cursor is active */\r\n@container style(--ro-game-cursor: on) {\r\n	* {\r\n		cursor: none !important;\r\n	}\r\n}\r\n";
 }));
+// src/Controls/KeyEventHandler.js
+var KEYS, onKeyEvent;
+var init_KeyEventHandler = __esmMin((() => {
+	KEYS = {
+		CTRL: false,
+		SHIFT: false,
+		ALT: false,
+		MB_L: 1,
+		MB_R: 2,
+		MB_C: 4,
+		BACK: 8,
+		TAB: 9,
+		CLEAR: 12,
+		ENTER: 13,
+		PAUSE: 19,
+		CAPS: 20,
+		HANGUL: 21,
+		HANJA: 25,
+		ESCAPE: 27,
+		SPACE: 32,
+		PAGEDOWN: 33,
+		PAGEUP: 34,
+		HOME: 35,
+		END: 36,
+		LEFT: 37,
+		UP: 38,
+		RIGHT: 39,
+		DOWN: 40,
+		SELECT: 41,
+		EXECUTE: 43,
+		SNAPSHOT: 44,
+		INSERT: 45,
+		SUPR: 46,
+		HELP: 47,
+		0: 48,
+		1: 49,
+		2: 50,
+		3: 51,
+		4: 52,
+		5: 53,
+		6: 54,
+		7: 55,
+		8: 56,
+		9: 57,
+		A: 65,
+		B: 66,
+		C: 67,
+		D: 68,
+		E: 69,
+		F: 70,
+		G: 71,
+		H: 72,
+		I: 73,
+		J: 74,
+		K: 75,
+		L: 76,
+		M: 77,
+		N: 78,
+		O: 79,
+		P: 80,
+		Q: 81,
+		R: 82,
+		S: 83,
+		T: 84,
+		U: 85,
+		V: 86,
+		W: 87,
+		X: 88,
+		Y: 89,
+		Z: 90,
+		APPS: 93,
+		Num_0: 96,
+		Num_1: 97,
+		Num_2: 98,
+		Num_3: 99,
+		Num_4: 100,
+		Num_5: 101,
+		Num_6: 102,
+		Num_7: 103,
+		Num_8: 104,
+		Num_9: 105,
+		MULTIPLY: 106,
+		ADD: 107,
+		SEP: 108,
+		SUB: 109,
+		DECIMAL: 110,
+		DEVIDE: 111,
+		F1: 112,
+		F2: 113,
+		F3: 114,
+		F4: 115,
+		F5: 116,
+		F6: 117,
+		F7: 118,
+		F8: 119,
+		F9: 120,
+		F10: 121,
+		F11: 122,
+		F12: 123,
+		F13: 124,
+		F14: 125,
+		F15: 126,
+		F16: 127,
+		F17: 128,
+		F18: 129,
+		F19: 130,
+		F20: 131,
+		F21: 132,
+		F22: 133,
+		F23: 134,
+		F24: 135,
+		NUM: 144,
+		SCROLL: 145,
+		";": 186,
+		"=": 187,
+		",": 188,
+		"-": 189,
+		".": 190,
+		"/": 191,
+		"`": 192,
+		"[": 219,
+		"\\": 220,
+		"]": 221,
+		"'": 222
+	};
+	/**
+	* Get Key name from id
+	*
+	* @param {number} key id
+	* @param {string} readable key nam
+	*/
+	Object.defineProperty(KEYS, "toReadableKey", {
+		writable: false,
+		enumerable: false,
+		value: function toReadableKey(keyId) {
+			let i;
+			const keys = Object.keys(this);
+			const count = keys.length;
+			for (i = 0; i < count; ++i) if (this[keys[i]] === keyId) return keys[i];
+			return "";
+		}
+	});
+	/**
+	* Get Key name from id
+	*
+	* @param {number} key id
+	* @param {string} readable key nam
+	*/
+	Object.defineProperty(KEYS, "getKeyIdString", {
+		writable: false,
+		enumerable: false,
+		value: function getKeyIdString(shortcut) {
+			const str = [];
+			const tmp = this.toReadableKey(parseInt(shortcut.key, 10));
+			if (shortcut.alt) str.push("ALT");
+			if (shortcut.shift) str.push("SHIFT");
+			if (shortcut.ctrl) str.push("CTRL");
+			if (tmp) str.push(tmp);
+			return str.join(" + ");
+		}
+	});
+	onKeyEvent = (event) => {
+		KEYS.SHIFT = !!event.shiftKey;
+		KEYS.CTRL = !!event.ctrlKey;
+		KEYS.ALT = !!event.altKey;
+	};
+	window.addEventListener("keydown", onKeyEvent);
+	window.addEventListener("keyup", onKeyEvent);
+	/**
+	* Reset keys state when window got focused
+	*/
+	window.addEventListener("focus", () => {
+		KEYS.SHIFT = false;
+		KEYS.CTRL = false;
+		KEYS.ALT = false;
+	});
+	/**
+	* Get the actual focused element, piercing through Shadow DOM boundaries.
+	* In Light DOM, document.activeElement returns the focused element directly.
+	* In Shadow DOM, it returns the host element; this helper traverses into
+	* shadow roots to find the real focused element (e.g., an <input> inside
+	* a GUIComponent's shadow root).
+	*/
+	Object.defineProperty(KEYS, "getDeepActiveElement", {
+		writable: false,
+		enumerable: false,
+		value: function getDeepActiveElement() {
+			let el = document.activeElement;
+			while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+			return el;
+		}
+	});
+}));
+// src/Core/Preferences.js
+/**
+* Save from object
+*/
+function selfSave() {
+	Preferences.save(this);
+}
+var Storage, Preferences;
+var init_Preferences$1 = __esmMin((() => {
+	Storage = {
+		get: function Get(key, fn) {
+			const out = {};
+			out[key] = localStorage.getItem(key);
+			fn(out);
+		},
+		set: function Set(obj, fn) {
+			const keys = Object.keys(obj);
+			let i, count;
+			for (i = 0, count = keys.length; i < count; ++i) localStorage.setItem(keys[i], obj[keys[i]]);
+			if (fn) fn();
+		}
+	};
+	Preferences = class Preferences {
+		/**
+		* Get back values
+		*
+		* @param {string} key
+		* @param {mixed} default value
+		* @param {number} optional version
+		*/
+		static get(key, def, version) {
+			Storage.get(key, function(value) {
+				version = version || 0;
+				if (!value[key] || JSON.parse(value[key])._version !== version) {
+					Preferences.save(def);
+					return;
+				}
+				const data = JSON.parse(value[key]);
+				data._key = key;
+				data._version = version;
+				data.save = selfSave;
+				const keys = Object.keys(data);
+				const count = keys.length;
+				for (let i = 0; i < count; ++i) def[keys[i]] = data[keys[i]];
+			});
+			def._key = key;
+			def._version = version;
+			def.save = selfSave;
+			return def;
+		}
+		/**
+		* Save value in storage
+		*
+		* @param {string} key
+		* @param {object} value to store
+		*/
+		static save(data) {
+			const key = data._key;
+			delete data._key;
+			delete data.save;
+			const store = {};
+			store[key] = JSON.stringify(data);
+			Storage.set(store);
+			data._key = key;
+			data.save = selfSave;
+		}
+	};
+}));
+// src/Preferences/ShortCutControls.js
+/**
+* Give a saved table the shortcuts added since it was saved, keeping the
+* player's keys. A new shortcut whose key the player already uses elsewhere
+* is added unbound.
+*
+* @param {object} saved - the stored ShortCuts table
+* @param {object} defaults - this file's ShortCuts
+*/
+function addMissingShortCuts(saved, defaults) {
+	if (!saved || saved === defaults) return;
+	const comboOf = (sc) => {
+		const key = sc?.cust || sc?.init;
+		return key?.key ? `${key.key}-${!!key.alt}-${!!key.ctrl}-${!!key.shift}` : null;
+	};
+	const used = new Set(Object.values(saved).map(comboOf).filter(Boolean));
+	for (const [name, sc] of Object.entries(defaults)) {
+		if (name in saved) continue;
+		const combo = comboOf(sc);
+		saved[name] = used.has(combo) ? {
+			...sc,
+			cust: {
+				key: 0,
+				alt: false,
+				ctrl: false,
+				shift: false
+			}
+		} : { ...sc };
+		if (combo && !used.has(combo)) used.add(combo);
+	}
+}
+var ShortCuts$2, ShortCutControls, ShortCutPreferences;
+var init_ShortCutControls = __esmMin((() => {
+	init_Preferences$1();
+	init_KeyEventHandler();
+	ShortCuts$2 = {};
+	ShortCuts$2.F1_1 = {
+		init: {
+			key: KEYS.F1,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE0"
+	};
+	ShortCuts$2.F1_2 = {
+		init: {
+			key: KEYS.F2,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE1"
+	};
+	ShortCuts$2.F1_3 = {
+		init: {
+			key: KEYS.F3,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE2"
+	};
+	ShortCuts$2.F1_4 = {
+		init: {
+			key: KEYS.F4,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE3"
+	};
+	ShortCuts$2.F1_5 = {
+		init: {
+			key: KEYS.F5,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE4"
+	};
+	ShortCuts$2.F1_6 = {
+		init: {
+			key: KEYS.F6,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE5"
+	};
+	ShortCuts$2.F1_7 = {
+		init: {
+			key: KEYS.F7,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE6"
+	};
+	ShortCuts$2.F1_8 = {
+		init: {
+			key: KEYS.F8,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE7"
+	};
+	ShortCuts$2.F1_9 = {
+		init: {
+			key: KEYS.F9,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE8"
+	};
+	ShortCuts$2.F2_1 = {
+		init: {
+			key: KEYS[1],
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE9"
+	};
+	ShortCuts$2.F2_2 = {
+		init: {
+			key: KEYS[2],
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE10"
+	};
+	ShortCuts$2.F2_3 = {
+		init: {
+			key: KEYS[3],
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE11"
+	};
+	ShortCuts$2.F2_4 = {
+		init: {
+			key: KEYS[4],
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE12"
+	};
+	ShortCuts$2.F2_5 = {
+		init: {
+			key: KEYS[5],
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE13"
+	};
+	ShortCuts$2.F2_6 = {
+		init: {
+			key: KEYS[6],
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE14"
+	};
+	ShortCuts$2.F2_7 = {
+		init: {
+			key: KEYS[7],
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE15"
+	};
+	ShortCuts$2.F2_8 = {
+		init: {
+			key: KEYS[8],
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE16"
+	};
+	ShortCuts$2.F2_9 = {
+		init: {
+			key: KEYS[9],
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE17"
+	};
+	ShortCuts$2.F3_1 = {
+		init: {
+			key: KEYS.Q,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE18"
+	};
+	ShortCuts$2.F3_2 = {
+		init: {
+			key: KEYS.W,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE19"
+	};
+	ShortCuts$2.F3_3 = {
+		init: {
+			key: KEYS.E,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE20"
+	};
+	ShortCuts$2.F3_4 = {
+		init: {
+			key: KEYS.R,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE21"
+	};
+	ShortCuts$2.F3_5 = {
+		init: {
+			key: KEYS.T,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE22"
+	};
+	ShortCuts$2.F3_6 = {
+		init: {
+			key: KEYS.Y,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE23"
+	};
+	ShortCuts$2.F3_7 = {
+		init: {
+			key: KEYS.U,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE24"
+	};
+	ShortCuts$2.F3_8 = {
+		init: {
+			key: KEYS.I,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE25"
+	};
+	ShortCuts$2.F3_9 = {
+		init: {
+			key: KEYS.O,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE26"
+	};
+	ShortCuts$2.F4_1 = {
+		init: {
+			key: KEYS.A,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE27"
+	};
+	ShortCuts$2.F4_2 = {
+		init: {
+			key: KEYS.S,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE28"
+	};
+	ShortCuts$2.F4_3 = {
+		init: {
+			key: KEYS.D,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE29"
+	};
+	ShortCuts$2.F4_4 = {
+		init: {
+			key: KEYS.F,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE30"
+	};
+	ShortCuts$2.F4_5 = {
+		init: {
+			key: KEYS.G,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE31"
+	};
+	ShortCuts$2.F4_6 = {
+		init: {
+			key: KEYS.H,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE32"
+	};
+	ShortCuts$2.F4_7 = {
+		init: {
+			key: KEYS.J,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE33"
+	};
+	ShortCuts$2.F4_8 = {
+		init: {
+			key: KEYS.K,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE34"
+	};
+	ShortCuts$2.F4_9 = {
+		init: {
+			key: KEYS.L,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE35"
+	};
+	ShortCuts$2.ChatRoom = {
+		init: {
+			key: KEYS.C,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ChatRoomCreate",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.Inventory = {
+		init: {
+			key: KEYS.E,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "Inventory",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.PushCart = {
+		init: {
+			key: KEYS.W,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "CartItems",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.Guild = {
+		init: {
+			key: KEYS.G,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "Guild",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.PetInfo = {
+		init: {
+			key: KEYS.J,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "PetInformations",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.Emotions = {
+		init: {
+			key: KEYS.L,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "Emoticons",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.WorldMap = {
+		init: {
+			key: KEYS[0],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "WorldMap",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.Equipment = {
+		init: {
+			key: KEYS.Q,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "Equipment",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.WinStats = {
+		init: {
+			key: KEYS.A,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "WinStats",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.ShortCuts = {
+		init: {
+			key: KEYS.M,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.SkillList = {
+		init: {
+			key: KEYS.S,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "SkillList",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.BasicInfo = {
+		init: {
+			key: KEYS.V,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "BasicInfo",
+		cmd: "EXTEND"
+	};
+	ShortCuts$2.Friends = {
+		init: {
+			key: KEYS.H,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "PartyFriends",
+		cmd: "FRIEND"
+	};
+	ShortCuts$2.Party = {
+		init: {
+			key: KEYS.Z,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "PartyFriends",
+		cmd: "PARTY"
+	};
+	ShortCuts$2.HomunInfo = {
+		init: {
+			key: KEYS.R,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "HomunInformations",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.HomunState = {
+		init: {
+			key: KEYS.T,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "HomunInformations",
+		cmd: "AGGRESSIVE"
+	};
+	ShortCuts$2.MercInfo = {
+		init: {
+			key: KEYS.R,
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "MercenaryInformations",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.MercState = {
+		init: {
+			key: KEYS.T,
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "MercenaryInformations",
+		cmd: "AGGRESSIVE"
+	};
+	ShortCuts$2.Quest = {
+		init: {
+			key: KEYS.U,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "Quest",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.Sit = {
+		init: {
+			key: KEYS.INSERT,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "_SLASHCOMMAND",
+		cmd: "sit"
+	};
+	ShortCuts$2.ChatSize = {
+		init: {
+			key: KEYS.F10,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ChatBox",
+		cmd: "updateHeight"
+	};
+	ShortCuts$2.SkillBarSize = {
+		init: {
+			key: KEYS.F12,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXTEND"
+	};
+	ShortCuts$2.Bank = {
+		init: {
+			key: KEYS.B,
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "Bank",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.ClanChat = {
+		init: {
+			key: KEYS.G,
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "Clan",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.MemorialDungeon = {
+		init: {
+			key: KEYS.B,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "MemorialDungeon",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.Achievement = {
+		init: {
+			key: KEYS.K,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "Achievement",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.Macro1 = {
+		init: {
+			key: KEYS[1],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_1"
+	};
+	ShortCuts$2.Macro2 = {
+		init: {
+			key: KEYS[2],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_2"
+	};
+	ShortCuts$2.Macro3 = {
+		init: {
+			key: KEYS[3],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_3"
+	};
+	ShortCuts$2.Macro4 = {
+		init: {
+			key: KEYS[4],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_4"
+	};
+	ShortCuts$2.Macro5 = {
+		init: {
+			key: KEYS[5],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_5"
+	};
+	ShortCuts$2.Macro6 = {
+		init: {
+			key: KEYS[6],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_6"
+	};
+	ShortCuts$2.Macro7 = {
+		init: {
+			key: KEYS[7],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_7"
+	};
+	ShortCuts$2.Macro8 = {
+		init: {
+			key: KEYS[8],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_8"
+	};
+	ShortCuts$2.Macro9 = {
+		init: {
+			key: KEYS[9],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_9"
+	};
+	ShortCuts$2.Macro10 = {
+		init: {
+			key: KEYS[0],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_0"
+	};
+	ShortCuts$2.Flag1 = {
+		init: {
+			key: KEYS[1],
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_FLAG_1"
+	};
+	ShortCuts$2.Flag2 = {
+		init: {
+			key: KEYS[2],
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_FLAG_2"
+	};
+	ShortCuts$2.Flag3 = {
+		init: {
+			key: KEYS[3],
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_FLAG_3"
+	};
+	ShortCuts$2.Flag4 = {
+		init: {
+			key: KEYS[4],
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_FLAG_4"
+	};
+	ShortCuts$2.Flag5 = {
+		init: {
+			key: KEYS[5],
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_FLAG_5"
+	};
+	ShortCuts$2.Flag6 = {
+		init: {
+			key: KEYS[6],
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_FLAG_6"
+	};
+	ShortCuts$2.Flag7 = {
+		init: {
+			key: KEYS[7],
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_FLAG_7"
+	};
+	ShortCuts$2.Flag8 = {
+		init: {
+			key: KEYS[8],
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_FLAG_8"
+	};
+	ShortCuts$2.Flag9 = {
+		init: {
+			key: KEYS[9],
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_FLAG_9"
+	};
+	ShortCutControls = { ShortCuts: ShortCuts$2 };
+	ShortCutPreferences = Preferences.get("ShortCutControls", ShortCutControls, 1.2);
+	addMissingShortCuts(ShortCutPreferences.ShortCuts, ShortCuts$2);
+}));
+// src/UI/UIVersionManager.js
+var _UIAliases, UIVersionManager;
+var init_UIVersionManager = __esmMin((() => {
+	init_Configs();
+	init_PacketVerManager();
+	_UIAliases = {};
+	UIVersionManager = class UIVersionManager {
+		static getUIAlias(name) {
+			return name in _UIAliases ? _UIAliases[name] : false;
+		}
+		/**
+		* The public name a selected version answers to ('InventoryV3' -> 'Inventory')
+		*
+		* @param {string} name
+		* @return {string|false}
+		*/
+		static getPublicName(name) {
+			for (const [publicName, alias] of Object.entries(_UIAliases)) if (alias === name) return publicName;
+			return false;
+		}
+		static selectUIVersion(publicName, versionInfo) {
+			let SelectedUI = versionInfo.default;
+			let _maxDate = 0;
+			function getUIbyGameMode(gameMode) {
+				if (typeof gameMode === "object" && Object.keys(gameMode).length > 0) for (const [keydate, UI] of Object.entries(gameMode)) {
+					const dateNum = parseInt(keydate);
+					if (PacketVerManager_default.value >= dateNum && dateNum > _maxDate) {
+						SelectedUI = UI;
+						_maxDate = dateNum;
+					}
+				}
+			}
+			getUIbyGameMode(versionInfo.common);
+			if (Configs.get("renewal")) getUIbyGameMode(versionInfo.re);
+			else getUIbyGameMode(versionInfo.prere);
+			_UIAliases[publicName] = SelectedUI.name;
+			console.log("%c[UIVersion] " + publicName + ": ", "color:#007000", SelectedUI.name);
+			return SelectedUI;
+		}
+		static getUIController(publicName, versionInfo, options = {}) {
+			const CONTROLLER_OWN = /* @__PURE__ */ new Set([
+				"selectUIVersion",
+				"selectUIVersionWithJob",
+				"selectSpecificUIVersion",
+				"selectUIVersionDefault",
+				"getUI"
+			]);
+			let _selectedUI;
+			const _pending = Object.create(null);
+			function _applyPending() {
+				if (_selectedUI) for (const prop in _pending) _selectedUI[prop] = _pending[prop];
+			}
+			const UIController = {
+				selectUIVersion() {
+					_selectedUI = UIVersionManager.selectUIVersion(publicName, versionInfo);
+					_applyPending();
+				},
+				selectUIVersionWithJob(job) {
+					_selectedUI = versionInfo.job[job] || versionInfo.job.default;
+					_UIAliases[publicName] = _selectedUI.name;
+					console.log("[UIVersion] " + publicName + ": ", _selectedUI.name);
+					_applyPending();
+				},
+				selectSpecificUIVersion(version) {
+					_selectedUI = versionInfo.common[version] || versionInfo.default;
+					_UIAliases[publicName] = _selectedUI.name;
+					console.log("[UIVersion] " + publicName + ": ", _selectedUI.name);
+					_applyPending();
+				},
+				selectUIVersionDefault() {
+					_selectedUI = versionInfo.default;
+					_UIAliases[publicName] = _selectedUI.name;
+					_applyPending();
+				},
+				getUI() {
+					return _selectedUI;
+				}
+			};
+			const proxy = new Proxy(UIController, {
+				get(target, prop, receiver) {
+					if (CONTROLLER_OWN.has(prop) || Object.prototype.hasOwnProperty.call(target, prop)) return Reflect.get(target, prop, receiver);
+					if (!_selectedUI) return prop in _pending ? _pending[prop] : void 0;
+					const val = _selectedUI[prop];
+					return typeof val === "function" ? val.bind(_selectedUI) : val;
+				},
+				set(target, prop, value) {
+					if (CONTROLLER_OWN.has(prop) || Object.prototype.hasOwnProperty.call(target, prop)) return Reflect.set(target, prop, value);
+					_pending[prop] = value;
+					if (_selectedUI) _selectedUI[prop] = value;
+					return true;
+				},
+				has(target, prop) {
+					return prop in target || prop in _pending || _selectedUI !== void 0 && prop in _selectedUI;
+				}
+			});
+			UIVersionManager._registry.push({
+				proxy,
+				controller: UIController,
+				versionInfo,
+				publicName,
+				phase: options.phase || null
+			});
+			return proxy;
+		}
+		/**
+		* Select the correct UI version for all map-phase controllers.
+		* Skips job-based controllers (versionInfo.job defined) — those are
+		* selected later via selectUIVersionWithJob() when the job is known.
+		* Also skips char-phase controllers registered via selectAllChar().
+		*/
+		static selectAll() {
+			for (const entry of UIVersionManager._registry) if (!entry.versionInfo.job && entry.phase !== "char") entry.proxy.selectUIVersion();
+		}
+		/**
+		* Select the correct UI version for char-phase controllers
+		* (CharSelect, CharCreate). Called from CharEngine.
+		*/
+		static selectAllChar() {
+			for (const entry of UIVersionManager._registry) if (entry.phase === "char") entry.controller.selectUIVersion();
+		}
+		/**
+		* Select versionInfo.default for every registered controller.
+		* Test-only helper: bypasses PACKETVER/renewal so components work
+		* without a server selection. Not called by the game runtime.
+		*/
+		static selectAllDefaults() {
+			for (const entry of UIVersionManager._registry) entry.controller.selectUIVersionDefault();
+		}
+		static getEquipmentVersion() {
+			if (Configs.get("clientVersionMode") === "PacketVer") {
+				if (PacketVerManager_default.value >= 20090601) return 1;
+				else return 0;
+			}
+			if (Configs.get("clientVersionMode") === "PreRenewal") return 0;
+			return 1;
+		}
+		static getWinStatsVersion() {
+			if (Configs.get("clientVersionMode") === "PacketVer") {
+				if (PacketVerManager_default.value >= 20090601) return 1;
+				else return 0;
+			}
+			if (Configs.get("clientVersionMode") === "PreRenewal") return 0;
+			return 1;
+		}
+		static getInventoryVersion() {
+			if (Configs.get("clientVersionMode") === "PacketVer") {
+				if (PacketVerManager_default.value >= 20090601) return 1;
+				else return 0;
+			}
+			if (Configs.get("clientVersionMode") === "PreRenewal") return 0;
+			return 1;
+		}
+	};
+	UIVersionManager._registry = [];
+}));
+// src/UI/GUI/ButtonTooltip.js
+function box() {
+	if (!_box$1 || !_box$1.isConnected) {
+		_box$1 = document.createElement("div");
+		_box$1.className = "ro-button-tooltip";
+		Object.assign(_box$1.style, BOX_STYLE);
+		document.body.appendChild(_box$1);
+	}
+	return _box$1;
+}
+/**
+* Show the tooltip with its top-left at x, y (page pixels), kept on screen
+*
+* @param {string} text
+* @param {number} x
+* @param {number} y
+* @return {HTMLElement|null}
+*/
+function showButtonTooltip(text, x, y) {
+	if (!text) {
+		hideButtonTooltip();
+		return null;
+	}
+	const el = box();
+	el.textContent = text;
+	el.style.display = "block";
+	const maxX = window.innerWidth - el.offsetWidth + EDGE$2;
+	const maxY = window.innerHeight - el.offsetHeight + EDGE$2;
+	el.style.left = `${Math.min(Math.max(x, -3), maxX)}px`;
+	el.style.top = `${Math.min(Math.max(y, -3), maxY)}px`;
+	return el;
+}
+function hideButtonTooltip() {
+	_owner = null;
+	if (_box$1) _box$1.style.display = "none";
+}
+/**
+* A window removed or hidden under the mouse sends its button no mouseleave:
+* while a tooltip shows, drop it once its button is gone from the screen
+*/
+function watchOwner() {
+	if (!_owner) return;
+	if (!_owner.isConnected || _owner.getClientRects().length === 0) {
+		hideButtonTooltip();
+		return;
+	}
+	requestAnimationFrame(watchOwner);
+}
+/**
+* Show a tooltip over a button while the mouse is on it
+*
+* @param {Element} button
+* @param {string|function():string} text the text, or a function asked on each hover
+*/
+function attachButtonTooltip(button, text) {
+	if (!button || button.__roTooltip) return;
+	button.__roTooltip = true;
+	button.addEventListener("mouseenter", () => {
+		const value = typeof text === "function" ? text() : text;
+		const rect = button.getBoundingClientRect();
+		if (showButtonTooltip(value, rect.left, rect.top - LIFT$2)) {
+			const watching = _owner !== null;
+			_owner = button;
+			if (!watching) requestAnimationFrame(watchOwner);
+		}
+	});
+	button.addEventListener("mouseleave", hideButtonTooltip);
+	button.addEventListener("mousedown", hideButtonTooltip);
+}
+/**
+* A key and its modifiers, as one string
+*
+* @param {?object} key - {key, alt, ctrl, shift}
+* @return {string}
+*/
+function comboOf(key) {
+	return key && key.key ? `${key.key}-${!!key.alt}-${!!key.ctrl}-${!!key.shift}` : "";
+}
+/**
+* The key bound to a window command, as the client writes it ("Alt + E")
+*
+* @param {string} component public name ('Inventory', not 'InventoryV3')
+* @param {string} cmd
+* @return {string} '' when no key is bound
+*/
+function shortcutText(component, cmd) {
+	const shortcuts = Object.values(ShortCutPreferences.ShortCuts || {});
+	for (const shortcut of shortcuts) {
+		if (!shortcut || shortcut.component !== component || shortcut.cmd !== cmd) continue;
+		const key = shortcut.cust || shortcut.init;
+		if (!key) return "";
+		const combo = comboOf(key);
+		let owner = null;
+		for (const other of shortcuts) if (other && comboOf(other.cust || other.init) === combo) owner = other;
+		if (owner && (owner.component !== component || owner.cmd !== cmd)) return "";
+		const name = KEYS.toReadableKey(parseInt(key.key, 10));
+		if (!name) return "";
+		const parts = [];
+		if (key.ctrl) parts.push("Ctrl");
+		if (key.alt) parts.push("Alt");
+		if (key.shift) parts.push("Shift");
+		parts.push(name);
+		return parts.join(" + ");
+	}
+	return "";
+}
+/**
+* The public name a versioned window answers to ('InventoryV3' -> 'Inventory')
+*
+* @param {string} name
+* @return {string}
+*/
+function publicName$13(name) {
+	return UIVersionManager.getPublicName(name) || name;
+}
+/**
+* Give a window's close button (and the basic info window's minimize button)
+* the key that does the same
+*
+* @param {object} component a GUIComponent
+*/
+function attachFrameTooltips(component) {
+	const root = component.getRoot && component.getRoot();
+	if (!root) return;
+	const name = () => publicName$13(component.name);
+	root.querySelectorAll(".close").forEach((button) => {
+		attachButtonTooltip(button, () => shortcutText(name(), "TOGGLE"));
+	});
+	root.querySelectorAll(".mini, .topbar > .right").forEach((button) => {
+		attachButtonTooltip(button, () => name() === "BasicInfo" ? shortcutText("BasicInfo", "EXTEND") : "");
+	});
+}
+var BOX_STYLE, LIFT$2, EDGE$2, _box$1, _owner;
+var init_ButtonTooltip = __esmMin((() => {
+	init_KeyEventHandler();
+	init_ShortCutControls();
+	init_UIVersionManager();
+	BOX_STYLE = {
+		position: "fixed",
+		zIndex: "2147483000",
+		pointerEvents: "none",
+		display: "none",
+		whiteSpace: "nowrap",
+		fontFamily: "Arial, \"Liberation Sans\", Arimo, sans-serif",
+		fontSize: "12px",
+		lineHeight: "15px",
+		color: "#ffffff",
+		textShadow: "1px 1px 0 #000000",
+		background: "rgba(0, 0, 0, 0.533)",
+		border: "1px solid #5c5c5c",
+		borderRadius: "3px",
+		padding: "4px 5px 2px"
+	};
+	LIFT$2 = 20;
+	EDGE$2 = 3;
+	_box$1 = null;
+	_owner = null;
+}));
 // src/Controls/MouseEventHandler.js
 var Mouse, trackPointer;
 var init_MouseEventHandler = __esmMin((() => {
@@ -78386,74 +79891,6 @@ var init_WhenDrawn = __esmMin((() => {
 	whenDrawn.resume = function resume(host) {
 		if (!_observer || !host) return;
 		for (const element of pendingWithin(host)) _observer.observe(element);
-	};
-}));
-// src/Core/Preferences.js
-/**
-* Save from object
-*/
-function selfSave() {
-	Preferences.save(this);
-}
-var Storage, Preferences;
-var init_Preferences$1 = __esmMin((() => {
-	Storage = {
-		get: function Get(key, fn) {
-			const out = {};
-			out[key] = localStorage.getItem(key);
-			fn(out);
-		},
-		set: function Set(obj, fn) {
-			const keys = Object.keys(obj);
-			let i, count;
-			for (i = 0, count = keys.length; i < count; ++i) localStorage.setItem(keys[i], obj[keys[i]]);
-			if (fn) fn();
-		}
-	};
-	Preferences = class Preferences {
-		/**
-		* Get back values
-		*
-		* @param {string} key
-		* @param {mixed} default value
-		* @param {number} optional version
-		*/
-		static get(key, def, version) {
-			Storage.get(key, function(value) {
-				version = version || 0;
-				if (!value[key] || JSON.parse(value[key])._version !== version) {
-					Preferences.save(def);
-					return;
-				}
-				const data = JSON.parse(value[key]);
-				data._key = key;
-				data._version = version;
-				data.save = selfSave;
-				const keys = Object.keys(data);
-				const count = keys.length;
-				for (let i = 0; i < count; ++i) def[keys[i]] = data[keys[i]];
-			});
-			def._key = key;
-			def._version = version;
-			def.save = selfSave;
-			return def;
-		}
-		/**
-		* Save value in storage
-		*
-		* @param {string} key
-		* @param {object} value to store
-		*/
-		static save(data) {
-			const key = data._key;
-			delete data._key;
-			delete data.save;
-			const store = {};
-			store[key] = JSON.stringify(data);
-			Storage.set(store);
-			data._key = key;
-			data.save = selfSave;
-		}
 	};
 }));
 // src/Preferences/Graphics.js
@@ -142788,6 +144225,64 @@ var init_SkillLoaders = __esmMin((() => {
 	SKILL_INFO_PARSER_VERSION = 3;
 	SKILL_TREE_PARSER_VERSION = 2;
 }));
+// src/DB/Items/SelectPackageItemTable.js
+/**
+* Lua tables keyed from 0 come out as objects: their entries in key order
+*
+* @param {object|Array} table
+* @return {Array<[number, *]>}
+*/
+function sortedEntries(table) {
+	if (!table || typeof table !== "object") return [];
+	return (Array.isArray(table) ? table.map((value, i) => [i + 1, value]) : Object.entries(table)).map(([key, value]) => [Number(key), value]).filter(([key, value]) => Number.isInteger(key) && value).sort((a, b) => a[0] - b[0]);
+}
+var _packages, SelectPackageItemTable;
+var init_SelectPackageItemTable = __esmMin((() => {
+	_packages = /* @__PURE__ */ new Map();
+	SelectPackageItemTable = {
+		/**
+		* LoadTable: one tab per PackageTbl[box][tab], named by TabNameTbl
+		*
+		* @param {object} data - SelectPackageItemData
+		*/
+		fill(data) {
+			_packages.clear();
+			if (!data || typeof data !== "object") return;
+			const names = data.TabNameTbl || {};
+			for (const [packageId, tabs] of sortedEntries(data.PackageTbl)) {
+				const tabNames = new Map(sortedEntries(names[packageId]));
+				const list = sortedEntries(tabs).map(([id, items]) => ({
+					id,
+					name: String(tabNames.get(id) || ""),
+					items: sortedEntries(items).map(([, item]) => ({
+						ITID: Number(item.item) || 0,
+						count: Number(item.cnt) || 0,
+						hours: Number(item.hour) || 0,
+						RefiningLevel: Number(item.refine) || 0,
+						randomOption: item.randomOption === true,
+						enchantgrade: Number(item.grade) || 0,
+						type: Number(item.type) || 0
+					}))
+				}));
+				_packages.set(packageId, list);
+			}
+		},
+		/**
+		* @param {number} itemId
+		* @return {boolean} the item opens a package box
+		*/
+		has(itemId) {
+			return _packages.has(itemId);
+		},
+		/**
+		* @param {number} itemId
+		* @return {PackageTab[]}
+		*/
+		get(itemId) {
+			return _packages.get(itemId) || [];
+		}
+	};
+}));
 // src/Core/Events.js
 var _events$1, _tick$1, _uid, Events;
 var init_Events = __esmMin((() => {
@@ -143205,199 +144700,6 @@ var init_Background = __esmMin((() => {
 		}
 	};
 }));
-// src/Controls/KeyEventHandler.js
-var KEYS, onKeyEvent;
-var init_KeyEventHandler = __esmMin((() => {
-	KEYS = {
-		CTRL: false,
-		SHIFT: false,
-		ALT: false,
-		MB_L: 1,
-		MB_R: 2,
-		MB_C: 4,
-		BACK: 8,
-		TAB: 9,
-		CLEAR: 12,
-		ENTER: 13,
-		PAUSE: 19,
-		CAPS: 20,
-		HANGUL: 21,
-		HANJA: 25,
-		ESCAPE: 27,
-		SPACE: 32,
-		PAGEDOWN: 33,
-		PAGEUP: 34,
-		HOME: 35,
-		END: 36,
-		LEFT: 37,
-		UP: 38,
-		RIGHT: 39,
-		DOWN: 40,
-		SELECT: 41,
-		EXECUTE: 43,
-		SNAPSHOT: 44,
-		INSERT: 45,
-		SUPR: 46,
-		HELP: 47,
-		0: 48,
-		1: 49,
-		2: 50,
-		3: 51,
-		4: 52,
-		5: 53,
-		6: 54,
-		7: 55,
-		8: 56,
-		9: 57,
-		A: 65,
-		B: 66,
-		C: 67,
-		D: 68,
-		E: 69,
-		F: 70,
-		G: 71,
-		H: 72,
-		I: 73,
-		J: 74,
-		K: 75,
-		L: 76,
-		M: 77,
-		N: 78,
-		O: 79,
-		P: 80,
-		Q: 81,
-		R: 82,
-		S: 83,
-		T: 84,
-		U: 85,
-		V: 86,
-		W: 87,
-		X: 88,
-		Y: 89,
-		Z: 90,
-		APPS: 93,
-		Num_0: 96,
-		Num_1: 97,
-		Num_2: 98,
-		Num_3: 99,
-		Num_4: 100,
-		Num_5: 101,
-		Num_6: 102,
-		Num_7: 103,
-		Num_8: 104,
-		Num_9: 105,
-		MULTIPLY: 106,
-		ADD: 107,
-		SEP: 108,
-		SUB: 109,
-		DECIMAL: 110,
-		DEVIDE: 111,
-		F1: 112,
-		F2: 113,
-		F3: 114,
-		F4: 115,
-		F5: 116,
-		F6: 117,
-		F7: 118,
-		F8: 119,
-		F9: 120,
-		F10: 121,
-		F11: 122,
-		F12: 123,
-		F13: 124,
-		F14: 125,
-		F15: 126,
-		F16: 127,
-		F17: 128,
-		F18: 129,
-		F19: 130,
-		F20: 131,
-		F21: 132,
-		F22: 133,
-		F23: 134,
-		F24: 135,
-		NUM: 144,
-		SCROLL: 145,
-		";": 186,
-		"=": 187,
-		",": 188,
-		"-": 189,
-		".": 190,
-		"/": 191,
-		"`": 192,
-		"[": 219,
-		"\\": 220,
-		"]": 221,
-		"'": 222
-	};
-	/**
-	* Get Key name from id
-	*
-	* @param {number} key id
-	* @param {string} readable key nam
-	*/
-	Object.defineProperty(KEYS, "toReadableKey", {
-		writable: false,
-		enumerable: false,
-		value: function toReadableKey(keyId) {
-			let i;
-			const keys = Object.keys(this);
-			const count = keys.length;
-			for (i = 0; i < count; ++i) if (this[keys[i]] === keyId) return keys[i];
-			return "";
-		}
-	});
-	/**
-	* Get Key name from id
-	*
-	* @param {number} key id
-	* @param {string} readable key nam
-	*/
-	Object.defineProperty(KEYS, "getKeyIdString", {
-		writable: false,
-		enumerable: false,
-		value: function getKeyIdString(shortcut) {
-			const str = [];
-			const tmp = this.toReadableKey(parseInt(shortcut.key, 10));
-			if (shortcut.alt) str.push("ALT");
-			if (shortcut.shift) str.push("SHIFT");
-			if (shortcut.ctrl) str.push("CTRL");
-			if (tmp) str.push(tmp);
-			return str.join(" + ");
-		}
-	});
-	onKeyEvent = (event) => {
-		KEYS.SHIFT = !!event.shiftKey;
-		KEYS.CTRL = !!event.ctrlKey;
-		KEYS.ALT = !!event.altKey;
-	};
-	window.addEventListener("keydown", onKeyEvent);
-	window.addEventListener("keyup", onKeyEvent);
-	/**
-	* Reset keys state when window got focused
-	*/
-	window.addEventListener("focus", () => {
-		KEYS.SHIFT = false;
-		KEYS.CTRL = false;
-		KEYS.ALT = false;
-	});
-	/**
-	* Get the actual focused element, piercing through Shadow DOM boundaries.
-	* In Light DOM, document.activeElement returns the focused element directly.
-	* In Shadow DOM, it returns the host element; this helper traverses into
-	* shadow roots to find the real focused element (e.g., an <input> inside
-	* a GUIComponent's shadow root).
-	*/
-	Object.defineProperty(KEYS, "getDeepActiveElement", {
-		writable: false,
-		enumerable: false,
-		value: function getDeepActiveElement() {
-			let el = document.activeElement;
-			while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
-			return el;
-		}
-	});
-}));
 // src/Preferences/Camera.js
 var Camera_default;
 var init_Camera$1 = __esmMin((() => {
@@ -143425,12 +144727,12 @@ var init_Audio = __esmMin((() => {
 }));
 // src/Audio/SoundManager.js
 function getContext() {
-	if (!_context) {
+	if (!_context$1) {
 		const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 		if (!AudioContextClass) return null;
-		_context = new AudioContextClass();
+		_context$1 = new AudioContextClass();
 		const resume = () => {
-			if (_context.state !== "running") _context.resume().catch(() => {});
+			if (_context$1.state !== "running") _context$1.resume().catch(() => {});
 		};
 		[
 			"pointerdown",
@@ -143443,7 +144745,7 @@ function getContext() {
 			});
 		});
 	}
-	return _context;
+	return _context$1;
 }
 /**
 * Load and decode a sound (once per filename)
@@ -143484,7 +144786,7 @@ function stopInstances(instances) {
 		instance.gain.disconnect();
 	}
 }
-var C_MAX_SOUND_INSTANCES, C_SAME_SOUND_DELAY, _sounds, _buffers, _playGen, _fileGen, _context, SoundManager;
+var C_MAX_SOUND_INSTANCES, C_SAME_SOUND_DELAY, _sounds, _buffers, _playGen, _fileGen, _context$1, SoundManager;
 var init_SoundManager = __esmMin((() => {
 	init_Client();
 	init_Audio();
@@ -143497,7 +144799,7 @@ var init_SoundManager = __esmMin((() => {
 	_buffers = {};
 	_playGen = 0;
 	_fileGen = {};
-	_context = null;
+	_context$1 = null;
 	SoundManager = class SoundManager {
 		/**
 		* @var {float} sound volume
@@ -171683,6 +172985,21 @@ var init_PacketStructure = __esmMin((() => {
 		this.value = fp.readUInt64();
 	};
 	PACKET.ZC.HO_PAR_CHANGE2.size = 10;
+	PACKET.CZ.USE_PACKAGEITEM = function PACKET_CZ_USE_PACKAGEITEM() {
+		this.index = 0;
+		this.AID = 0;
+		this.itemID = 0;
+		this.BoxIndex = 0;
+	};
+	PACKET.CZ.USE_PACKAGEITEM.prototype.build = function() {
+		const pkt_buf = new BinaryWriter(16);
+		pkt_buf.writeShort(2991);
+		pkt_buf.writeUShort(this.index);
+		pkt_buf.writeULong(this.AID);
+		pkt_buf.writeULong(this.itemID);
+		pkt_buf.writeULong(this.BoxIndex);
+		return pkt_buf;
+	};
 	/**
 	* GM COMMANDS
 	*/
@@ -211677,6 +212994,446 @@ var init_Elements = __esmMin((() => {
 	init_UIText();
 	init_UIImage();
 }));
+// src/UI/Components/NpcBox/NpcBox.html?raw
+var NpcBox_default$2;
+var init_NpcBox$2 = __esmMin((() => {
+	NpcBox_default$2 = "<div id=\"NpcBox\">\r\n	<div class=\"border\">\r\n		<div class=\"content\"></div>\r\n		<div class=\"btns\">\r\n			<ui-button class=\"btn close\" bg=\"btn_close.bmp\" hover=\"btn_close_a.bmp\" down=\"btn_close_b.bmp\"></ui-button>\r\n			<ui-button class=\"btn next\" bg=\"btn_next.bmp\" hover=\"btn_next_a.bmp\" down=\"btn_next_b.bmp\"></ui-button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
+}));
+// src/UI/Components/NpcBox/NpcBox.css?raw
+var NpcBox_default$1;
+var init_NpcBox$1 = __esmMin((() => {
+	NpcBox_default$1 = ":host {\r\n	width: 276px;\r\n	height: 176px;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n\r\n#NpcBox {\r\n	position: absolute;\r\n	width: 276px;\r\n	height: 176px;\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	line-height: 18px;\r\n	letter-spacing: 0px;\r\n}\r\n#NpcBox .border {\r\n	border: 1px solid #c1c6c2;\r\n	width: 264px;\r\n	height: 164px;\r\n	padding: 5px;\r\n	border-radius: 5px;\r\n}\r\n#NpcBox .content {\r\n	white-space: pre-wrap;\r\n	background-color: #eff4f0;\r\n	width: 254px;\r\n	height: 130px;\r\n	overflow-y: auto;\r\n	padding: 5px;\r\n}\r\n#NpcBox .btns {\r\n	position: absolute;\r\n	bottom: 2px;\r\n	right: 8px;\r\n}\r\n#NpcBox .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	bottom: 4px;\r\n	display: none;\r\n}\r\n";
+}));
+// src/UI/Components/NpcMenu/NpcMenu.html?raw
+var NpcMenu_default$2;
+var init_NpcMenu$2 = __esmMin((() => {
+	NpcMenu_default$2 = "<div id=\"NpcMenu\">\r\n	<div class=\"container\">\r\n		<div class=\"middle\">\r\n			<span class=\"title\"></span>\r\n			<div class=\"content\"></div>\r\n		</div>\r\n		<ui-button class=\"btn cancel\" bg=\"btn_cancel.bmp\" hover=\"btn_cancel_a.bmp\" down=\"btn_cancel_b.bmp\"></ui-button>\r\n		<ui-button class=\"btn ok\" bg=\"btn_ok.bmp\" hover=\"btn_ok_a.bmp\" down=\"btn_ok_b.bmp\"></ui-button>\r\n	</div>\r\n</div>\r\n";
+}));
+// src/UI/Components/NpcMenu/NpcMenu.css?raw
+var NpcMenu_default$1;
+var init_NpcMenu$1 = __esmMin((() => {
+	NpcMenu_default$1 = ":host {\r\n	width: 276px;\r\n	height: 116px;\r\n	top: 285px;\r\n	left: 100px;\r\n}\r\n\r\n#NpcMenu {\r\n	position: absolute;\r\n	border-radius: 5px;\r\n	width: 276px;\r\n	height: 116px;\r\n	background-color: white;\r\n	padding: 2px;\r\n}\r\n\r\n#NpcMenu .title {\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	display: block;\r\n	width: 260px;\r\n	padding-left: 3px;\r\n	padding-top: 3px;\r\n}\r\n\r\n#NpcMenu .container {\r\n	border-radius: 5px;\r\n	border: 1px solid #c1c6c2;\r\n	width: 269px;\r\n	height: 109px;\r\n	padding-left: 5px;\r\n	padding-top: 5px;\r\n}\r\n\r\n#NpcMenu .middle {\r\n	overflow-x: hidden;\r\n	overflow-y: scroll;\r\n}\r\n\r\n#NpcMenu .content {\r\n	white-space: pre-wrap;\r\n	background-color: #f9f9f9;\r\n	width: 260px;\r\n	height: 80px;\r\n	padding-left: 3px;\r\n	margin-top: 5px;\r\n}\r\n\r\n#NpcMenu .content div {\r\n	width: auto;\r\n	height: 17px;\r\n	display: block;\r\n	padding-top: 3px;\r\n	padding-left: 5px;\r\n}\r\n\r\n#NpcMenu .content div.selected {\r\n	background-color: #cde0ff;\r\n}\r\n\r\n#NpcMenu .btn {\r\n	position: absolute;\r\n	width: 42px;\r\n	height: 20px;\r\n	bottom: 5px;\r\n}\r\n\r\n#NpcMenu .cancel {\r\n	right: 4px;\r\n}\r\n\r\n#NpcMenu .ok {\r\n	right: 50px;\r\n}\r\n";
+}));
+// src/UI/Components/InputBox/InputBox.html?raw
+var InputBox_default$2;
+var init_InputBox$2 = __esmMin((() => {
+	InputBox_default$2 = "<div id=\"inputbox\">\r\n	<div class=\"border\">\r\n		<div class=\"text\">Input number</div>\r\n		<input type=\"text\" value=\"\" />\r\n		<ui-button bg=\"btn_ok.bmp\" hover=\"btn_ok_b.bmp\" down=\"btn_ok_a.bmp\"></ui-button>\r\n	</div>\r\n</div>\r\n";
+}));
+// src/UI/Components/InputBox/InputBox.css?raw
+var InputBox_default$1;
+var init_InputBox$1 = __esmMin((() => {
+	InputBox_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n	z-index: 1000;\r\n}\r\n\r\n#inputbox {\r\n	position: relative;\r\n	width: 274px;\r\n	height: 44px;\r\n	border-radius: 5px;\r\n	background-color: white;\r\n	padding: 2px;\r\n}\r\n#inputbox .border {\r\n	border-radius: 5px;\r\n	border: 1px solid #c1c6c2;\r\n	width: 262px;\r\n	height: 37px;\r\n	padding-top: 5px;\r\n	padding-left: 10px;\r\n}\r\n#inputbox .text {\r\n	border-radius: 5px;\r\n	width: 270px;\r\n	height: 13px;\r\n	overflow: hidden;\r\n}\r\n#inputbox input {\r\n	border: 0;\r\n	background-color: #efefef;\r\n	width: 203px;\r\n	height: 16px;\r\n	margin-top: 3px;\r\n}\r\n#inputbox ui-button {\r\n	width: 42px;\r\n	height: 20px;\r\n	position: absolute;\r\n	bottom: 13px;\r\n	right: 10px;\r\n}\r\n\r\n#inputbox.number {\r\n	width: 174px;\r\n}\r\n#inputbox.number .border {\r\n	width: 162px;\r\n}\r\n#inputbox.number .text {\r\n	width: 170px;\r\n}\r\n#inputbox.number input {\r\n	width: 103px;\r\n}\r\n";
+}));
+// src/UI/Components/InputBox/InputBox.js
+/**
+* Validate input
+*/
+function validate$1() {
+	const root = InputBox.getRoot();
+	const input = root.querySelector("input");
+	let text = input ? input.value : "";
+	if (!InputBox.isPersistent || text.length) {
+		const innerRoot = root.querySelector("#inputbox");
+		if (innerRoot && innerRoot.classList.contains("number")) text = parseInt(text, 10) | 0;
+		InputBox.onSubmitRequest(text);
+	}
+}
+var InputBox, InputBox_default;
+var init_InputBox = __esmMin((() => {
+	init_Renderer();
+	init_KeyEventHandler();
+	init_DBManager();
+	init_UIManager();
+	init_GUIComponent();
+	init_Elements();
+	init_InputBox$2();
+	init_InputBox$1();
+	InputBox = new GUIComponent("InputBox", InputBox_default$1);
+	InputBox.render = () => InputBox_default$2;
+	/**
+	* Freeze mouse — modal dialog
+	*/
+	InputBox.mouseMode = GUIComponent.MouseMode.FREEZE;
+	/**
+	* Capture key events to allow typing in the input
+	*/
+	InputBox.captureKeyEvents = true;
+	/**
+	* Initialize GUI
+	*/
+	InputBox.init = function init() {
+		this.draggable();
+		this._host.style.top = `${(Renderer.height - 120) / 1.5 - 49}px`;
+		this._host.style.left = `${(Renderer.width - 280) / 2 + 1}px`;
+		const root = InputBox.getRoot();
+		const btn = root.querySelector("ui-button");
+		if (btn) btn.addEventListener("click", () => validate$1());
+		const input = root.querySelector("input");
+		if (input) input.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
+		this._overlay = document.createElement("div");
+		this._overlay.className = "win_popup_overlay";
+		this._overlay.style.zIndex = "30";
+		this._overlay.style.position = "fixed";
+		this._overlay.style.top = "0";
+		this._overlay.style.left = "0";
+		this._overlay.style.width = "100%";
+		this._overlay.style.height = "100%";
+		this._overlay.addEventListener("click", () => {
+			InputBox.remove();
+		});
+	};
+	/**
+	* Input Post-Render callback
+	*/
+	InputBox.onAppend = function onAppend() {
+		const input = InputBox.getRoot().querySelector("input");
+		if (input) {
+			input.focus();
+			if (input.value) input.select();
+		}
+	};
+	/**
+	* Remove data from UI
+	*/
+	InputBox.onRemove = function onRemove() {
+		const root = InputBox.getRoot();
+		const input = root.querySelector("input");
+		if (input) {
+			input.value = "";
+			input.removeEventListener("keydown", null);
+		}
+		const text = root.querySelector(".text");
+		if (text) text.textContent = "";
+		if (this._overlay && this._overlay.parentNode) this._overlay.remove();
+	};
+	/**
+	* Key Listener
+	*
+	* @param {object} event
+	* @return {boolean}
+	*/
+	InputBox.onKeyDown = function onKeyDown(event) {
+		if (event.which === KEYS.ENTER) {
+			validate$1();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		if (this.isEditableFocused()) {
+			event.stopImmediatePropagation();
+			return true;
+		}
+		return true;
+	};
+	/**
+	* Set input type
+	*
+	* @param {string} type (number or text)
+	* @param {boolean} isPersistent
+	* @param {string|number} defaultVal
+	* @param {number} itemId
+	*/
+	InputBox.setType = function setType(type, isPersistent, defaultVal, itemId = null) {
+		this.isPersistent = !!isPersistent;
+		const root = InputBox.getRoot();
+		const innerRoot = root.querySelector("#inputbox");
+		const textEl = root.querySelector(".text");
+		const input = root.querySelector("input");
+		if (!this.isPersistent) document.body.appendChild(this._overlay);
+		switch (type) {
+			case "number":
+				innerRoot.classList.add("number");
+				if (textEl) textEl.textContent = DB.getMessage(1259);
+				if (input) input.type = "text";
+				defaultVal = defaultVal || 0;
+				break;
+			case "price":
+				innerRoot.classList.add("number");
+				if (textEl) textEl.textContent = "Input Price";
+				if (input) input.type = "text";
+				defaultVal = defaultVal || 0;
+				break;
+			case "text":
+				innerRoot.classList.remove("number");
+				if (textEl) textEl.textContent = "";
+				if (input) input.type = "text";
+				break;
+			case "shopname":
+				innerRoot.classList.remove("number");
+				if (textEl) textEl.textContent = "Input your Shop Name";
+				if (input) input.type = "text";
+				break;
+			case "pass":
+				innerRoot.classList.remove("number");
+				if (textEl) textEl.textContent = "";
+				if (input) input.type = "password";
+				break;
+			case "mail":
+				innerRoot.classList.remove("number");
+				if (textEl) textEl.textContent = DB.getMessage(300);
+				if (input) input.type = "password";
+				break;
+			case "birthdate":
+				innerRoot.classList.remove("number");
+				if (textEl) textEl.textContent = DB.getMessage(1815);
+				if (input) input.type = "text";
+				break;
+			case "item":
+				innerRoot.classList.add("number");
+				if (textEl) textEl.textContent = DB.getItemInfo(itemId).identifiedDisplayName;
+				if (input) input.type = "text";
+				defaultVal = defaultVal || 0;
+		}
+		if (typeof defaultVal !== "undefined" && input) {
+			input.value = defaultVal;
+			input.select();
+		}
+	};
+	/**
+	* Callback to define
+	*/
+	InputBox.onSubmitRequest = function onSubmitRequest() {};
+	InputBox_default = UIManager.addComponent(InputBox);
+}));
+// src/UI/Components/NpcMenu/NpcMenu.js
+/**
+* Helper: escape HTML
+*/
+function _escapeHTML$5(text) {
+	const div = document.createElement("div");
+	div.textContent = text;
+	return div.innerHTML;
+}
+/**
+* Submit an index
+*/
+function validate() {
+	if (!Number.isInteger(_index) || _index < 0) return;
+	NpcMenu.onSelectMenu(_ownerID, _index + 1);
+}
+/**
+* Pressed cancel, client send "255" as value
+*/
+function cancel$1() {
+	NpcMenu.onSelectMenu(_ownerID, 255);
+}
+/**
+* Select an index, change background color
+*/
+function selectIndex(div) {
+	NpcMenu.getRoot().querySelector(".content").querySelectorAll("div[data-index]").forEach((d) => d.classList.remove("selected"));
+	div.classList.add("selected");
+	_index = parseInt(div.dataset.index, 10);
+}
+var NpcMenu, _index, _ownerID, NpcMenu_default;
+var init_NpcMenu = __esmMin((() => {
+	init_KeyEventHandler();
+	init_DBManager();
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_Elements();
+	init_NpcMenu$2();
+	init_NpcMenu$1();
+	init_InputBox();
+	NpcMenu = new GUIComponent("NpcMenu", NpcMenu_default$1);
+	NpcMenu.render = () => NpcMenu_default$2;
+	/**
+	* Freeze mouse — NPC menu blocks interaction
+	*/
+	NpcMenu.mouseMode = GUIComponent.MouseMode.FREEZE;
+	_index = 0;
+	_ownerID = 0;
+	/**
+	* Initialize component
+	*/
+	NpcMenu.init = function init() {
+		const root = NpcMenu.getRoot();
+		const okBtn = root.querySelector(".ok");
+		if (okBtn) okBtn.addEventListener("click", () => validate());
+		const cancelBtn = root.querySelector(".cancel");
+		if (cancelBtn) cancelBtn.addEventListener("click", () => cancel$1());
+		this._host.style.top = `${Math.max(376, Renderer.height / 2 + 76)}px`;
+		this._host.style.left = `${Math.max(Renderer.width / 3, 20)}px`;
+		this.draggable();
+		const content = root.querySelector(".content");
+		if (content) {
+			content.addEventListener("mousedown", (e) => {
+				const div = e.target.closest("div[data-index]");
+				if (div && content.contains(div)) selectIndex(div);
+				e.stopImmediatePropagation();
+			});
+			content.addEventListener("dblclick", (e) => {
+				const div = e.target.closest("div[data-index]");
+				if (div && content.contains(div)) validate();
+			});
+		}
+	};
+	/**
+	* Clean up events
+	*/
+	NpcMenu.onRemove = function onRemove() {
+		const content = NpcMenu.getRoot().querySelector(".content");
+		if (content) content.innerHTML = "";
+	};
+	/**
+	* Bind KeyDown event
+	*/
+	NpcMenu.onKeyDown = function onKeyDown(event) {
+		if (InputBox_default._host && InputBox_default._host.style.display !== "none" && InputBox_default.__active) return true;
+		if (this._host.style.display === "none") return true;
+		const content = NpcMenu.getRoot().querySelector(".content");
+		switch (event.which) {
+			case KEYS.SPACE:
+			case KEYS.ENTER:
+				validate();
+				break;
+			case KEYS.ESCAPE:
+				cancel$1();
+				break;
+			case KEYS.UP: {
+				const divs = content.querySelectorAll("div[data-index]");
+				_index = Math.max(_index - 1, 0);
+				divs.forEach((d) => d.classList.remove("selected"));
+				if (divs[_index]) {
+					divs[_index].classList.add("selected");
+					divs[_index].scrollIntoView({ block: "nearest" });
+				}
+				break;
+			}
+			case KEYS.DOWN: {
+				const divs = content.querySelectorAll("div[data-index]");
+				_index = Math.min(_index + 1, divs.length - 1);
+				divs.forEach((d) => d.classList.remove("selected"));
+				if (divs[_index]) {
+					divs[_index].classList.add("selected");
+					divs[_index].scrollIntoView({ block: "nearest" });
+				}
+				break;
+			}
+			default: return true;
+		}
+		event.stopImmediatePropagation();
+		return false;
+	};
+	/**
+	* Initialize menu
+	*
+	* @param {string} menu
+	* @param {number} gid - npc id
+	*/
+	NpcMenu.setMenu = function setMenu(menu, gid) {
+		const content = NpcMenu.getRoot().querySelector(".content");
+		const list = menu.split(":");
+		_ownerID = gid;
+		_index = 0;
+		content.innerHTML = "";
+		let j = 0;
+		for (let i = 0, count = list.length; i < count; ++i) if (list[i].length) {
+			const div = document.createElement("div");
+			div.innerHTML = DB.formatMsgToHtml(_escapeHTML$5(list[i]));
+			div.dataset.index = j++;
+			content.appendChild(div);
+		}
+		const first = content.querySelector("div[data-index]");
+		if (first) first.classList.add("selected");
+	};
+	/**
+	* Abstract callback to define
+	*/
+	NpcMenu.onSelectMenu = function onSelectMenu() {};
+	NpcMenu_default = UIManager.addComponent(NpcMenu);
+}));
+// src/DB/System/Formatting.js
+function formatUnixDate$1(unixTimestamp) {
+	const d = /* @__PURE__ */ new Date(unixTimestamp * 1e3);
+	return String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getDate()).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+function formatMsgToHtml(msg) {
+	let hasOpenSpan = false;
+	msg = msg.replace(/\^([0-9a-fA-F]{6})/g, (_, color) => {
+		const close = hasOpenSpan ? "</span>" : "";
+		hasOpenSpan = true;
+		return close + `<span style="color:#${color}">`;
+	});
+	if (hasOpenSpan) msg += "</span>";
+	return msg;
+}
+// src/UI/GUI/TextMarkup.js
+function escapeAttribute(value) {
+	return String(value).replace(/[&"<>]/g, (c) => ATTR_ESCAPES[c]);
+}
+/**
+* Drop the colour codes (chat lines have one colour)
+*
+* @param {string} text
+* @return {string}
+*/
+function stripColorCodes(text) {
+	return String(text).replace(COLOR_CODE$1, "");
+}
+/**
+* Colour codes to spans, each closing the one before
+*
+* @param {string} text
+* @return {string}
+*/
+function colorCodesToHtml(text) {
+	return formatMsgToHtml(String(text));
+}
+/**
+* One link: span.ro-link.<kind>-link, its <INFO> arguments in data-link-info
+*
+* @param {string} tag - ITEM, NAVI, QUEST, TIPBOX, URL or ITEMLINK
+* @param {string} name - the text shown
+* @param {string} info - the <INFO> arguments, comma separated
+* @return {string}
+*/
+function linkHtml(tag, name, info = "") {
+	const kind = LINK_KIND[tag];
+	const text = stripColorCodes(name);
+	return `<span class="ro-link ${kind}-link" data-link="${kind}" data-link-info="${escapeAttribute(info)}" data-link-name="${escapeAttribute(text)}">${text}</span>`;
+}
+/**
+* All of the markup: links, then colours, with each link kept out of the
+* colour around it
+*
+* @param {string} text
+* @return {string}
+*/
+function markupToHtml(text) {
+	if (!text) return "";
+	const links = [];
+	return colorCodesToHtml(String(text).replace(LINK_TAG, (match, tag, name, info) => {
+		links.push(linkHtml(tag, name, info));
+		return `\uE000${links.length - 1}\uE001`;
+	})).replace(LINK_MARK, (match, index) => links[index]);
+}
+var COLOR_CODE$1, LINK_TAG, LINK_KIND, LINK_MARK, LINK_CSS, ATTR_ESCAPES;
+var init_TextMarkup = __esmMin((() => {
+	COLOR_CODE$1 = /\^[0-9A-Fa-f]{6}/g;
+	LINK_TAG = /<(ITEMLINK|ITEM|NAVI|QUEST|TIPBOX|URL)>([\s\S]*?)(?:<INFO>([\s\S]*?)<\/INFO>)?<\/\1>/g;
+	LINK_KIND = {
+		ITEMLINK: "item",
+		ITEM: "item",
+		NAVI: "navi",
+		QUEST: "quest",
+		TIPBOX: "tip",
+		URL: "url"
+	};
+	LINK_MARK = /\uE000(\d+)\uE001/g;
+	LINK_CSS = `
+.ro-link { color: #4a93f4; text-decoration: underline; cursor: pointer; }
+.ro-link:hover { color: #6478ff; }
+.ro-link.url-link { color: #00a3e6; }
+.ro-link.url-link:hover { color: #00b7ef; }
+`;
+	ATTR_ESCAPES = {
+		"&": "&amp;",
+		"\"": "&quot;",
+		"<": "&lt;",
+		">": "&gt;"
+	};
+}));
 // src/DB/Items/ItemType.js
 var ItemType_default;
 var init_ItemType = __esmMin((() => {
@@ -211907,902 +213664,13 @@ var init_Announce = __esmMin((() => {
 	};
 	Announce_default = UIManager.addComponent(Announce);
 }));
-// src/Preferences/ShortCutControls.js
-var ShortCuts$2, ShortCutControls, ShortCutControls_default;
-var init_ShortCutControls = __esmMin((() => {
-	init_Preferences$1();
-	init_KeyEventHandler();
-	ShortCuts$2 = {};
-	ShortCuts$2.F1_1 = {
-		init: {
-			key: KEYS.F1,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE0"
-	};
-	ShortCuts$2.F1_2 = {
-		init: {
-			key: KEYS.F2,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE1"
-	};
-	ShortCuts$2.F1_3 = {
-		init: {
-			key: KEYS.F3,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE2"
-	};
-	ShortCuts$2.F1_4 = {
-		init: {
-			key: KEYS.F4,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE3"
-	};
-	ShortCuts$2.F1_5 = {
-		init: {
-			key: KEYS.F5,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE4"
-	};
-	ShortCuts$2.F1_6 = {
-		init: {
-			key: KEYS.F6,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE5"
-	};
-	ShortCuts$2.F1_7 = {
-		init: {
-			key: KEYS.F7,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE6"
-	};
-	ShortCuts$2.F1_8 = {
-		init: {
-			key: KEYS.F8,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE7"
-	};
-	ShortCuts$2.F1_9 = {
-		init: {
-			key: KEYS.F9,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE8"
-	};
-	ShortCuts$2.F2_1 = {
-		init: {
-			key: KEYS[1],
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE9"
-	};
-	ShortCuts$2.F2_2 = {
-		init: {
-			key: KEYS[2],
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE10"
-	};
-	ShortCuts$2.F2_3 = {
-		init: {
-			key: KEYS[3],
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE11"
-	};
-	ShortCuts$2.F2_4 = {
-		init: {
-			key: KEYS[4],
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE12"
-	};
-	ShortCuts$2.F2_5 = {
-		init: {
-			key: KEYS[5],
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE13"
-	};
-	ShortCuts$2.F2_6 = {
-		init: {
-			key: KEYS[6],
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE14"
-	};
-	ShortCuts$2.F2_7 = {
-		init: {
-			key: KEYS[7],
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE15"
-	};
-	ShortCuts$2.F2_8 = {
-		init: {
-			key: KEYS[8],
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE16"
-	};
-	ShortCuts$2.F2_9 = {
-		init: {
-			key: KEYS[9],
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE17"
-	};
-	ShortCuts$2.F3_1 = {
-		init: {
-			key: KEYS.Q,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE18"
-	};
-	ShortCuts$2.F3_2 = {
-		init: {
-			key: KEYS.W,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE19"
-	};
-	ShortCuts$2.F3_3 = {
-		init: {
-			key: KEYS.E,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE20"
-	};
-	ShortCuts$2.F3_4 = {
-		init: {
-			key: KEYS.R,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE21"
-	};
-	ShortCuts$2.F3_5 = {
-		init: {
-			key: KEYS.T,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE22"
-	};
-	ShortCuts$2.F3_6 = {
-		init: {
-			key: KEYS.Y,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE23"
-	};
-	ShortCuts$2.F3_7 = {
-		init: {
-			key: KEYS.U,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE24"
-	};
-	ShortCuts$2.F3_8 = {
-		init: {
-			key: KEYS.I,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE25"
-	};
-	ShortCuts$2.F3_9 = {
-		init: {
-			key: KEYS.O,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE26"
-	};
-	ShortCuts$2.F4_1 = {
-		init: {
-			key: KEYS.A,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE27"
-	};
-	ShortCuts$2.F4_2 = {
-		init: {
-			key: KEYS.S,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE28"
-	};
-	ShortCuts$2.F4_3 = {
-		init: {
-			key: KEYS.D,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE29"
-	};
-	ShortCuts$2.F4_4 = {
-		init: {
-			key: KEYS.F,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE30"
-	};
-	ShortCuts$2.F4_5 = {
-		init: {
-			key: KEYS.G,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE31"
-	};
-	ShortCuts$2.F4_6 = {
-		init: {
-			key: KEYS.H,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE32"
-	};
-	ShortCuts$2.F4_7 = {
-		init: {
-			key: KEYS.J,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE33"
-	};
-	ShortCuts$2.F4_8 = {
-		init: {
-			key: KEYS.K,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE34"
-	};
-	ShortCuts$2.F4_9 = {
-		init: {
-			key: KEYS.L,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE35"
-	};
-	ShortCuts$2.ChatRoom = {
-		init: {
-			key: KEYS.C,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ChatRoomCreate",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.Inventory = {
-		init: {
-			key: KEYS.E,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "Inventory",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.PushCart = {
-		init: {
-			key: KEYS.W,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "CartItems",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.Guild = {
-		init: {
-			key: KEYS.G,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "Guild",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.PetInfo = {
-		init: {
-			key: KEYS.J,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "PetInformations",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.Emotions = {
-		init: {
-			key: KEYS.L,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "Emoticons",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.WorldMap = {
-		init: {
-			key: KEYS[0],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "WorldMap",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.Equipment = {
-		init: {
-			key: KEYS.Q,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "Equipment",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.WinStats = {
-		init: {
-			key: KEYS.A,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "WinStats",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.ShortCuts = {
-		init: {
-			key: KEYS.M,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.SkillList = {
-		init: {
-			key: KEYS.S,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "SkillList",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.BasicInfo = {
-		init: {
-			key: KEYS.V,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "BasicInfo",
-		cmd: "EXTEND"
-	};
-	ShortCuts$2.Friends = {
-		init: {
-			key: KEYS.H,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "PartyFriends",
-		cmd: "FRIEND"
-	};
-	ShortCuts$2.Party = {
-		init: {
-			key: KEYS.Z,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "PartyFriends",
-		cmd: "PARTY"
-	};
-	ShortCuts$2.HomunInfo = {
-		init: {
-			key: KEYS.R,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "HomunInformations",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.HomunState = {
-		init: {
-			key: KEYS.T,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "HomunInformations",
-		cmd: "AGGRESSIVE"
-	};
-	ShortCuts$2.MercInfo = {
-		init: {
-			key: KEYS.R,
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "MercenaryInformations",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.MercState = {
-		init: {
-			key: KEYS.T,
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "MercenaryInformations",
-		cmd: "AGGRESSIVE"
-	};
-	ShortCuts$2.Quest = {
-		init: {
-			key: KEYS.U,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "Quest",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.Sit = {
-		init: {
-			key: KEYS.INSERT,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "_SLASHCOMMAND",
-		cmd: "sit"
-	};
-	ShortCuts$2.ChatSize = {
-		init: {
-			key: KEYS.F10,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ChatBox",
-		cmd: "updateHeight"
-	};
-	ShortCuts$2.SkillBarSize = {
-		init: {
-			key: KEYS.F12,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXTEND"
-	};
-	ShortCuts$2.Bank = {
-		init: {
-			key: KEYS.B,
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "Bank",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.ClanChat = {
-		init: {
-			key: KEYS.G,
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "Clan",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.Achievement = {
-		init: {
-			key: KEYS.K,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "Achievement",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.Macro1 = {
-		init: {
-			key: KEYS[1],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_1"
-	};
-	ShortCuts$2.Macro2 = {
-		init: {
-			key: KEYS[2],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_2"
-	};
-	ShortCuts$2.Macro3 = {
-		init: {
-			key: KEYS[3],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_3"
-	};
-	ShortCuts$2.Macro4 = {
-		init: {
-			key: KEYS[4],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_4"
-	};
-	ShortCuts$2.Macro5 = {
-		init: {
-			key: KEYS[5],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_5"
-	};
-	ShortCuts$2.Macro6 = {
-		init: {
-			key: KEYS[6],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_6"
-	};
-	ShortCuts$2.Macro7 = {
-		init: {
-			key: KEYS[7],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_7"
-	};
-	ShortCuts$2.Macro8 = {
-		init: {
-			key: KEYS[8],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_8"
-	};
-	ShortCuts$2.Macro9 = {
-		init: {
-			key: KEYS[9],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_9"
-	};
-	ShortCuts$2.Macro10 = {
-		init: {
-			key: KEYS[0],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_0"
-	};
-	ShortCuts$2.Flag1 = {
-		init: {
-			key: KEYS[1],
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_FLAG_1"
-	};
-	ShortCuts$2.Flag2 = {
-		init: {
-			key: KEYS[2],
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_FLAG_2"
-	};
-	ShortCuts$2.Flag3 = {
-		init: {
-			key: KEYS[3],
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_FLAG_3"
-	};
-	ShortCuts$2.Flag4 = {
-		init: {
-			key: KEYS[4],
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_FLAG_4"
-	};
-	ShortCuts$2.Flag5 = {
-		init: {
-			key: KEYS[5],
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_FLAG_5"
-	};
-	ShortCuts$2.Flag6 = {
-		init: {
-			key: KEYS[6],
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_FLAG_6"
-	};
-	ShortCuts$2.Flag7 = {
-		init: {
-			key: KEYS[7],
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_FLAG_7"
-	};
-	ShortCuts$2.Flag8 = {
-		init: {
-			key: KEYS[8],
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_FLAG_8"
-	};
-	ShortCuts$2.Flag9 = {
-		init: {
-			key: KEYS[9],
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_FLAG_9"
-	};
-	ShortCutControls = { ShortCuts: ShortCuts$2 };
-	ShortCutControls_default = Preferences.get("ShortCutControls", ShortCutControls, 1.2);
-}));
 // src/Controls/BattleMode.js
 /**
 *	Translates the shortcut table into directly indexable format for event processing
 */
 function getKeyTable() {
 	const keySettings = {};
-	const ShortCuts = ShortCutControls_default.ShortCuts;
+	const ShortCuts = ShortCutPreferences.ShortCuts;
 	if (ShortCuts) Object.keys(ShortCuts).forEach((SC) => {
 		let key = ShortCuts[SC].init.key;
 		let shift = ShortCuts[SC].init.shift;
@@ -213549,6 +214417,7 @@ var init_ChatBox = __esmMin((() => {
 	init_ChatBoxSettings();
 	init_Configs();
 	init_EntityManager();
+	init_TextMarkup();
 	MAX_MSG = 400;
 	MAX_LENGTH = 100;
 	MAGIC_NUMBER = 42;
@@ -214356,7 +215225,7 @@ var init_ChatBox = __esmMin((() => {
 	* @see docs/reference/chat/text-parsing.md
 	*/
 	ChatBox.messageToHTML = function messageToHTML(text) {
-		return text.replace(/\^[0-9A-Fa-f]{6}/g, "").split(ITEM_LINK).map((part, i) => {
+		return stripColorCodes(text).split(ITEM_LINK).map((part, i) => {
 			if (!(i % 2)) return ChatBox.escapeHTML(part);
 			const item = DB.parseItemLink(part);
 			return `<span data-item="${ChatBox.escapeHTML(part)}" class="item-link" style="color:#FFFF63; cursor:pointer;">&lt;${ChatBox.escapeHTML(item.name)}&gt;</span>`;
@@ -214368,7 +215237,7 @@ var init_ChatBox = __esmMin((() => {
 	* @see docs/reference/chat/text-parsing.md
 	*/
 	ChatBox.addText = function addText(text, colorType, filterType, color, override) {
-		text = text.replace(/\^[0-9A-Fa-f]{6}/g, "");
+		text = stripColorCodes(text);
 		if (!override && ITEM_LINK.test(text)) {
 			text = ChatBox.messageToHTML(text);
 			override = true;
@@ -214835,7 +215704,7 @@ var init_ItemCompare$1 = __esmMin((() => {
 /**
 * Helper: escape HTML
 */
-function _escapeHTML$5(text) {
+function _escapeHTML$4(text) {
 	const div = document.createElement("div");
 	div.textContent = text;
 	return div.innerHTML;
@@ -214853,7 +215722,7 @@ function addCard$1(cardList, itemId, index, slotCount) {
 	const card = DB.getItemInfo(itemId);
 	if (itemId && card) {
 		file = "item/" + card.identifiedResourceName + ".bmp";
-		name = `<div class="name">${_escapeHTML$5(card.identifiedDisplayName)}</div>`;
+		name = `<div class="name">${_escapeHTML$4(card.identifiedDisplayName)}</div>`;
 	} else if (index < slotCount) file = "empty_card_slot.bmp";
 	else file = "basic_interface/coparison_disable_card_slot.bmp";
 	if (!cardList) return;
@@ -215145,7 +216014,7 @@ var init_ItemCompare = __esmMin((() => {
 		}
 		if (descInner) {
 			const rawDesc = item.IsIdentified ? it.identifiedDescriptionName : it.unidentifiedDescriptionName;
-			descInner.innerHTML = DB.formatMsgToHtml(_escapeHTML$5(rawDesc));
+			descInner.innerHTML = DB.formatMsgToHtml(_escapeHTML$4(rawDesc));
 			resize$4(descInner.offsetHeight + 45);
 		}
 	};
@@ -215391,331 +216260,6 @@ var init_ItemInfo$2 = __esmMin((() => {
 var ItemInfo_default$1;
 var init_ItemInfo$1 = __esmMin((() => {
 	ItemInfo_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n\r\n.ItemInfo {\r\n	position: relative;\r\n	width: 280px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .container {\r\n	height: 140px;\r\n	position: relative;\r\n	box-shadow:\r\n		white 0px 0px 0px 3px inset,\r\n		rgb(192, 192, 192) 0px 0px 0px 4px inset;\r\n	background-repeat: no-repeat;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .event_view {\r\n	position: absolute;\r\n}\r\n.ItemInfo .event_view .view {\r\n	position: absolute;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	top: 6px;\r\n	left: 6px;\r\n}\r\n.ItemInfo .collection {\r\n	position: absolute;\r\n	top: 11px;\r\n	left: 10px;\r\n	width: 75px;\r\n	height: 100px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .title {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 86px;\r\n	width: 185px;\r\n	height: 14px;\r\n	padding-left: 4px;\r\n	padding-top: 6px;\r\n	text-shadow: 1px 1px 0px white;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n.ItemInfo .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	display: block;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n}\r\n.ItemInfo .description {\r\n	position: absolute;\r\n	top: 35px;\r\n	left: 100px;\r\n	line-height: 18px;\r\n	width: 170px;\r\n	height: 75px;\r\n	overflow-y: auto;\r\n}\r\n.ItemInfo .description .description-inner {\r\n	width: 150px;\r\n	white-space: pre-wrap;\r\n}\r\n.ItemInfo .extend {\r\n	position: absolute;\r\n	right: 4px;\r\n	bottom: 3px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n.ItemInfo .cardlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .cardlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .cardlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .cardlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .cardlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .cardlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .book_open {\r\n	margin-top: 6px;\r\n	margin-left: 7px;\r\n}\r\n.ItemInfo .book_read {\r\n	position: absolute;\r\n	margin-top: 7px;\r\n}\r\n\r\n.ItemInfo .overlay_open {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 7px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n.ItemInfo .overlay_read {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 27px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n\r\n.ItemInfo .optionlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .optionlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .optionlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .optionlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .optionlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .optionlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .title.damaged {\r\n	text-shadow: red 1px 1px 0px;\r\n}\r\n\r\n.ItemInfo .preview-action {\r\n	padding-top: 115px;\r\n	padding-left: 9px;\r\n}\r\n\r\n.moveinfo-label {\r\n	color: #000000;\r\n	display: block;\r\n	text-decoration: underline;\r\n}\r\n\r\n#moveinfo-tooltip {\r\n	position: absolute;\r\n	display: none;\r\n	pointer-events: none;\r\n	z-index: 9999;\r\n	background: #e6e7ef;\r\n	border: 2px solid #bdbdee;\r\n	padding: 6px 8px;\r\n	color: #183984;\r\n	white-space: nowrap;\r\n	border-radius: 8px;\r\n}\r\n\r\n.ItemInfo .btn_mounting {\r\n	border: 0;\r\n	width: 80px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n";
-}));
-// src/UI/UIVersionManager.js
-var _UIAliases, UIVersionManager;
-var init_UIVersionManager = __esmMin((() => {
-	init_Configs();
-	init_PacketVerManager();
-	_UIAliases = {};
-	UIVersionManager = class UIVersionManager {
-		static getUIAlias(name) {
-			return name in _UIAliases ? _UIAliases[name] : false;
-		}
-		static selectUIVersion(publicName, versionInfo) {
-			let SelectedUI = versionInfo.default;
-			let _maxDate = 0;
-			function getUIbyGameMode(gameMode) {
-				if (typeof gameMode === "object" && Object.keys(gameMode).length > 0) for (const [keydate, UI] of Object.entries(gameMode)) {
-					const dateNum = parseInt(keydate);
-					if (PacketVerManager_default.value >= dateNum && dateNum > _maxDate) {
-						SelectedUI = UI;
-						_maxDate = dateNum;
-					}
-				}
-			}
-			getUIbyGameMode(versionInfo.common);
-			if (Configs.get("renewal")) getUIbyGameMode(versionInfo.re);
-			else getUIbyGameMode(versionInfo.prere);
-			_UIAliases[publicName] = SelectedUI.name;
-			console.log("%c[UIVersion] " + publicName + ": ", "color:#007000", SelectedUI.name);
-			return SelectedUI;
-		}
-		static getUIController(publicName, versionInfo, options = {}) {
-			const CONTROLLER_OWN = /* @__PURE__ */ new Set([
-				"selectUIVersion",
-				"selectUIVersionWithJob",
-				"selectSpecificUIVersion",
-				"selectUIVersionDefault",
-				"getUI"
-			]);
-			let _selectedUI;
-			const _pending = Object.create(null);
-			function _applyPending() {
-				if (_selectedUI) for (const prop in _pending) _selectedUI[prop] = _pending[prop];
-			}
-			const UIController = {
-				selectUIVersion() {
-					_selectedUI = UIVersionManager.selectUIVersion(publicName, versionInfo);
-					_applyPending();
-				},
-				selectUIVersionWithJob(job) {
-					_selectedUI = versionInfo.job[job] || versionInfo.job.default;
-					_UIAliases[publicName] = _selectedUI.name;
-					console.log("[UIVersion] " + publicName + ": ", _selectedUI.name);
-					_applyPending();
-				},
-				selectSpecificUIVersion(version) {
-					_selectedUI = versionInfo.common[version] || versionInfo.default;
-					_UIAliases[publicName] = _selectedUI.name;
-					console.log("[UIVersion] " + publicName + ": ", _selectedUI.name);
-					_applyPending();
-				},
-				selectUIVersionDefault() {
-					_selectedUI = versionInfo.default;
-					_UIAliases[publicName] = _selectedUI.name;
-					_applyPending();
-				},
-				getUI() {
-					return _selectedUI;
-				}
-			};
-			const proxy = new Proxy(UIController, {
-				get(target, prop, receiver) {
-					if (CONTROLLER_OWN.has(prop) || Object.prototype.hasOwnProperty.call(target, prop)) return Reflect.get(target, prop, receiver);
-					if (!_selectedUI) return prop in _pending ? _pending[prop] : void 0;
-					const val = _selectedUI[prop];
-					return typeof val === "function" ? val.bind(_selectedUI) : val;
-				},
-				set(target, prop, value) {
-					if (CONTROLLER_OWN.has(prop) || Object.prototype.hasOwnProperty.call(target, prop)) return Reflect.set(target, prop, value);
-					_pending[prop] = value;
-					if (_selectedUI) _selectedUI[prop] = value;
-					return true;
-				},
-				has(target, prop) {
-					return prop in target || prop in _pending || _selectedUI !== void 0 && prop in _selectedUI;
-				}
-			});
-			UIVersionManager._registry.push({
-				proxy,
-				controller: UIController,
-				versionInfo,
-				publicName,
-				phase: options.phase || null
-			});
-			return proxy;
-		}
-		/**
-		* Select the correct UI version for all map-phase controllers.
-		* Skips job-based controllers (versionInfo.job defined) — those are
-		* selected later via selectUIVersionWithJob() when the job is known.
-		* Also skips char-phase controllers registered via selectAllChar().
-		*/
-		static selectAll() {
-			for (const entry of UIVersionManager._registry) if (!entry.versionInfo.job && entry.phase !== "char") entry.proxy.selectUIVersion();
-		}
-		/**
-		* Select the correct UI version for char-phase controllers
-		* (CharSelect, CharCreate). Called from CharEngine.
-		*/
-		static selectAllChar() {
-			for (const entry of UIVersionManager._registry) if (entry.phase === "char") entry.controller.selectUIVersion();
-		}
-		/**
-		* Select versionInfo.default for every registered controller.
-		* Test-only helper: bypasses PACKETVER/renewal so components work
-		* without a server selection. Not called by the game runtime.
-		*/
-		static selectAllDefaults() {
-			for (const entry of UIVersionManager._registry) entry.controller.selectUIVersionDefault();
-		}
-		static getEquipmentVersion() {
-			if (Configs.get("clientVersionMode") === "PacketVer") {
-				if (PacketVerManager_default.value >= 20090601) return 1;
-				else return 0;
-			}
-			if (Configs.get("clientVersionMode") === "PreRenewal") return 0;
-			return 1;
-		}
-		static getWinStatsVersion() {
-			if (Configs.get("clientVersionMode") === "PacketVer") {
-				if (PacketVerManager_default.value >= 20090601) return 1;
-				else return 0;
-			}
-			if (Configs.get("clientVersionMode") === "PreRenewal") return 0;
-			return 1;
-		}
-		static getInventoryVersion() {
-			if (Configs.get("clientVersionMode") === "PacketVer") {
-				if (PacketVerManager_default.value >= 20090601) return 1;
-				else return 0;
-			}
-			if (Configs.get("clientVersionMode") === "PreRenewal") return 0;
-			return 1;
-		}
-	};
-	UIVersionManager._registry = [];
-}));
-// src/UI/Components/InputBox/InputBox.html?raw
-var InputBox_default$2;
-var init_InputBox$2 = __esmMin((() => {
-	InputBox_default$2 = "<div id=\"inputbox\">\r\n	<div class=\"border\">\r\n		<div class=\"text\">Input number</div>\r\n		<input type=\"text\" value=\"\" />\r\n		<ui-button bg=\"btn_ok.bmp\" hover=\"btn_ok_b.bmp\" down=\"btn_ok_a.bmp\"></ui-button>\r\n	</div>\r\n</div>\r\n";
-}));
-// src/UI/Components/InputBox/InputBox.css?raw
-var InputBox_default$1;
-var init_InputBox$1 = __esmMin((() => {
-	InputBox_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n	z-index: 1000;\r\n}\r\n\r\n#inputbox {\r\n	position: relative;\r\n	width: 274px;\r\n	height: 44px;\r\n	border-radius: 5px;\r\n	background-color: white;\r\n	padding: 2px;\r\n}\r\n#inputbox .border {\r\n	border-radius: 5px;\r\n	border: 1px solid #c1c6c2;\r\n	width: 262px;\r\n	height: 37px;\r\n	padding-top: 5px;\r\n	padding-left: 10px;\r\n}\r\n#inputbox .text {\r\n	border-radius: 5px;\r\n	width: 270px;\r\n	height: 13px;\r\n	overflow: hidden;\r\n}\r\n#inputbox input {\r\n	border: 0;\r\n	background-color: #efefef;\r\n	width: 203px;\r\n	height: 16px;\r\n	margin-top: 3px;\r\n}\r\n#inputbox ui-button {\r\n	width: 42px;\r\n	height: 20px;\r\n	position: absolute;\r\n	bottom: 13px;\r\n	right: 10px;\r\n}\r\n\r\n#inputbox.number {\r\n	width: 174px;\r\n}\r\n#inputbox.number .border {\r\n	width: 162px;\r\n}\r\n#inputbox.number .text {\r\n	width: 170px;\r\n}\r\n#inputbox.number input {\r\n	width: 103px;\r\n}\r\n";
-}));
-// src/UI/Components/InputBox/InputBox.js
-/**
-* Validate input
-*/
-function validate$1() {
-	const root = InputBox.getRoot();
-	const input = root.querySelector("input");
-	let text = input ? input.value : "";
-	if (!InputBox.isPersistent || text.length) {
-		const innerRoot = root.querySelector("#inputbox");
-		if (innerRoot && innerRoot.classList.contains("number")) text = parseInt(text, 10) | 0;
-		InputBox.onSubmitRequest(text);
-	}
-}
-var InputBox, InputBox_default;
-var init_InputBox = __esmMin((() => {
-	init_Renderer();
-	init_KeyEventHandler();
-	init_DBManager();
-	init_UIManager();
-	init_GUIComponent();
-	init_Elements();
-	init_InputBox$2();
-	init_InputBox$1();
-	InputBox = new GUIComponent("InputBox", InputBox_default$1);
-	InputBox.render = () => InputBox_default$2;
-	/**
-	* Freeze mouse — modal dialog
-	*/
-	InputBox.mouseMode = GUIComponent.MouseMode.FREEZE;
-	/**
-	* Capture key events to allow typing in the input
-	*/
-	InputBox.captureKeyEvents = true;
-	/**
-	* Initialize GUI
-	*/
-	InputBox.init = function init() {
-		this.draggable();
-		this._host.style.top = `${(Renderer.height - 120) / 1.5 - 49}px`;
-		this._host.style.left = `${(Renderer.width - 280) / 2 + 1}px`;
-		const root = InputBox.getRoot();
-		const btn = root.querySelector("ui-button");
-		if (btn) btn.addEventListener("click", () => validate$1());
-		const input = root.querySelector("input");
-		if (input) input.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
-		this._overlay = document.createElement("div");
-		this._overlay.className = "win_popup_overlay";
-		this._overlay.style.zIndex = "30";
-		this._overlay.style.position = "fixed";
-		this._overlay.style.top = "0";
-		this._overlay.style.left = "0";
-		this._overlay.style.width = "100%";
-		this._overlay.style.height = "100%";
-		this._overlay.addEventListener("click", () => {
-			InputBox.remove();
-		});
-	};
-	/**
-	* Input Post-Render callback
-	*/
-	InputBox.onAppend = function onAppend() {
-		const input = InputBox.getRoot().querySelector("input");
-		if (input) {
-			input.focus();
-			if (input.value) input.select();
-		}
-	};
-	/**
-	* Remove data from UI
-	*/
-	InputBox.onRemove = function onRemove() {
-		const root = InputBox.getRoot();
-		const input = root.querySelector("input");
-		if (input) {
-			input.value = "";
-			input.removeEventListener("keydown", null);
-		}
-		const text = root.querySelector(".text");
-		if (text) text.textContent = "";
-		if (this._overlay && this._overlay.parentNode) this._overlay.remove();
-	};
-	/**
-	* Key Listener
-	*
-	* @param {object} event
-	* @return {boolean}
-	*/
-	InputBox.onKeyDown = function onKeyDown(event) {
-		if (event.which === KEYS.ENTER) {
-			validate$1();
-			event.stopImmediatePropagation();
-			return false;
-		}
-		if (this.isEditableFocused()) {
-			event.stopImmediatePropagation();
-			return true;
-		}
-		return true;
-	};
-	/**
-	* Set input type
-	*
-	* @param {string} type (number or text)
-	* @param {boolean} isPersistent
-	* @param {string|number} defaultVal
-	* @param {number} itemId
-	*/
-	InputBox.setType = function setType(type, isPersistent, defaultVal, itemId = null) {
-		this.isPersistent = !!isPersistent;
-		const root = InputBox.getRoot();
-		const innerRoot = root.querySelector("#inputbox");
-		const textEl = root.querySelector(".text");
-		const input = root.querySelector("input");
-		if (!this.isPersistent) document.body.appendChild(this._overlay);
-		switch (type) {
-			case "number":
-				innerRoot.classList.add("number");
-				if (textEl) textEl.textContent = DB.getMessage(1259);
-				if (input) input.type = "text";
-				defaultVal = defaultVal || 0;
-				break;
-			case "price":
-				innerRoot.classList.add("number");
-				if (textEl) textEl.textContent = "Input Price";
-				if (input) input.type = "text";
-				defaultVal = defaultVal || 0;
-				break;
-			case "text":
-				innerRoot.classList.remove("number");
-				if (textEl) textEl.textContent = "";
-				if (input) input.type = "text";
-				break;
-			case "shopname":
-				innerRoot.classList.remove("number");
-				if (textEl) textEl.textContent = "Input your Shop Name";
-				if (input) input.type = "text";
-				break;
-			case "pass":
-				innerRoot.classList.remove("number");
-				if (textEl) textEl.textContent = "";
-				if (input) input.type = "password";
-				break;
-			case "mail":
-				innerRoot.classList.remove("number");
-				if (textEl) textEl.textContent = DB.getMessage(300);
-				if (input) input.type = "password";
-				break;
-			case "birthdate":
-				innerRoot.classList.remove("number");
-				if (textEl) textEl.textContent = DB.getMessage(1815);
-				if (input) input.type = "text";
-				break;
-			case "item":
-				innerRoot.classList.add("number");
-				if (textEl) textEl.textContent = DB.getItemInfo(itemId).identifiedDisplayName;
-				if (input) input.type = "text";
-				defaultVal = defaultVal || 0;
-		}
-		if (typeof defaultVal !== "undefined" && input) {
-			input.value = defaultVal;
-			input.select();
-		}
-	};
-	/**
-	* Callback to define
-	*/
-	InputBox.onSubmitRequest = function onSubmitRequest() {};
-	InputBox_default = UIManager.addComponent(InputBox);
 }));
 // src/UI/Components/CartItems/CartItems.html?raw
 var CartItems_default$2;
@@ -227692,7 +228236,7 @@ function isPending() {
 * @return {string}
 */
 function message$2(id) {
-	return String(DB.getMessage(id, FALLBACK[id] || "")).replace(/\^[0-9a-fA-F]{6}/g, "");
+	return stripColorCodes(DB.getMessage(id, FALLBACK[id] || ""));
 }
 /**
 * Item name, or '' when the client does not know the item.
@@ -227728,6 +228272,7 @@ var init_PrivateAirship = __esmMin((() => {
 	init_Elements();
 	init_PrivateAirship$2();
 	init_PrivateAirship$1();
+	init_TextMarkup();
 	MSG$1 = {
 		PAYMENT: 3330,
 		USE_ITEM: 3329,
@@ -231939,165 +232484,6 @@ var WhisperBox_default;
 var init_WhisperBox$1 = __esmMin((() => {
 	WhisperBox_default = ":host {\r\n	width: 280px;\r\n	height: 156px;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n\r\n.whisper-container {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 156px;\r\n	border: 1px solid white;\r\n	border-radius: 5px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	display: flex;\r\n	flex-direction: column;\r\n	overflow: hidden;\r\n	color: #ffffff;\r\n	min-width: 150px;\r\n	min-height: 100px;\r\n}\r\n\r\n.whisper-header {\r\n	background: rgba(255, 255, 255, 0.2);\r\n	height: 18px;\r\n	padding: 0 5px;\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: space-between;\r\n	color: #ffffff;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n	cursor: move;\r\n}\r\n\r\n.whisper-header .close {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n.whisper-body {\r\n	flex: 1;\r\n	padding: 0 2px 2px 5px;\r\n	overflow: hidden;\r\n	border-bottom: 1px solid white;\r\n}\r\n\r\n.whisper-body .contentwrapper {\r\n	height: 100%;\r\n}\r\n\r\n.whisper-body .content {\r\n	height: 100%;\r\n	overflow-y: auto;\r\n	font-size: 12px;\r\n	text-shadow: 1px 1px 0px #000;\r\n	word-break: break-all;\r\n	line-height: 14px;\r\n}\r\n\r\n.whisper-footer {\r\n	height: 25px;\r\n	position: relative;\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n\r\n.whisper-footer .input-wrapper {\r\n	display: flex;\r\n	align-items: center;\r\n	height: 23px;\r\n	width: calc(100% - 25px);\r\n	overflow: hidden;\r\n}\r\n\r\n.whisper-footer .message {\r\n	width: 100%;\r\n	padding-left: 2px;\r\n	line-height: 18px;\r\n	outline: none;\r\n	white-space: nowrap;\r\n	overflow-x: hidden;\r\n	overflow-y: hidden;\r\n	color: #ffffff;\r\n	font-size: 12px;\r\n	display: inline-block;\r\n}\r\n\r\n.whisper-container img {\r\n	max-height: 1.25em;\r\n	width: auto;\r\n	vertical-align: middle;\r\n	background: transparent !important;\r\n}\r\n\r\n.whisper-footer .resizer {\r\n	position: absolute;\r\n	right: 0px;\r\n	bottom: 1px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n";
 }));
-// src/UI/Components/NpcMenu/NpcMenu.html?raw
-var NpcMenu_default$2;
-var init_NpcMenu$2 = __esmMin((() => {
-	NpcMenu_default$2 = "<div id=\"NpcMenu\">\r\n	<div class=\"container\">\r\n		<div class=\"middle\">\r\n			<span class=\"title\"></span>\r\n			<div class=\"content\"></div>\r\n		</div>\r\n		<ui-button class=\"btn cancel\" bg=\"btn_cancel.bmp\" hover=\"btn_cancel_a.bmp\" down=\"btn_cancel_b.bmp\"></ui-button>\r\n		<ui-button class=\"btn ok\" bg=\"btn_ok.bmp\" hover=\"btn_ok_a.bmp\" down=\"btn_ok_b.bmp\"></ui-button>\r\n	</div>\r\n</div>\r\n";
-}));
-// src/UI/Components/NpcMenu/NpcMenu.css?raw
-var NpcMenu_default$1;
-var init_NpcMenu$1 = __esmMin((() => {
-	NpcMenu_default$1 = ":host {\r\n	width: 276px;\r\n	height: 116px;\r\n	top: 285px;\r\n	left: 100px;\r\n}\r\n\r\n#NpcMenu {\r\n	position: absolute;\r\n	border-radius: 5px;\r\n	width: 276px;\r\n	height: 116px;\r\n	background-color: white;\r\n	padding: 2px;\r\n}\r\n\r\n#NpcMenu .title {\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	display: block;\r\n	width: 260px;\r\n	padding-left: 3px;\r\n	padding-top: 3px;\r\n}\r\n\r\n#NpcMenu .container {\r\n	border-radius: 5px;\r\n	border: 1px solid #c1c6c2;\r\n	width: 269px;\r\n	height: 109px;\r\n	padding-left: 5px;\r\n	padding-top: 5px;\r\n}\r\n\r\n#NpcMenu .middle {\r\n	overflow-x: hidden;\r\n	overflow-y: scroll;\r\n}\r\n\r\n#NpcMenu .content {\r\n	white-space: pre-wrap;\r\n	background-color: #f9f9f9;\r\n	width: 260px;\r\n	height: 80px;\r\n	padding-left: 3px;\r\n	margin-top: 5px;\r\n}\r\n\r\n#NpcMenu .content div {\r\n	width: auto;\r\n	height: 17px;\r\n	display: block;\r\n	padding-top: 3px;\r\n	padding-left: 5px;\r\n}\r\n\r\n#NpcMenu .content div.selected {\r\n	background-color: #cde0ff;\r\n}\r\n\r\n#NpcMenu .btn {\r\n	position: absolute;\r\n	width: 42px;\r\n	height: 20px;\r\n	bottom: 5px;\r\n}\r\n\r\n#NpcMenu .cancel {\r\n	right: 4px;\r\n}\r\n\r\n#NpcMenu .ok {\r\n	right: 50px;\r\n}\r\n";
-}));
-// src/UI/Components/NpcMenu/NpcMenu.js
-/**
-* Helper: escape HTML
-*/
-function _escapeHTML$4(text) {
-	const div = document.createElement("div");
-	div.textContent = text;
-	return div.innerHTML;
-}
-/**
-* Submit an index
-*/
-function validate() {
-	if (!Number.isInteger(_index) || _index < 0) return;
-	NpcMenu.onSelectMenu(_ownerID, _index + 1);
-}
-/**
-* Pressed cancel, client send "255" as value
-*/
-function cancel$1() {
-	NpcMenu.onSelectMenu(_ownerID, 255);
-}
-/**
-* Select an index, change background color
-*/
-function selectIndex(div) {
-	NpcMenu.getRoot().querySelector(".content").querySelectorAll("div[data-index]").forEach((d) => d.classList.remove("selected"));
-	div.classList.add("selected");
-	_index = parseInt(div.dataset.index, 10);
-}
-var NpcMenu, _index, _ownerID, NpcMenu_default;
-var init_NpcMenu = __esmMin((() => {
-	init_KeyEventHandler();
-	init_DBManager();
-	init_Renderer();
-	init_UIManager();
-	init_GUIComponent();
-	init_Elements();
-	init_NpcMenu$2();
-	init_NpcMenu$1();
-	init_InputBox();
-	NpcMenu = new GUIComponent("NpcMenu", NpcMenu_default$1);
-	NpcMenu.render = () => NpcMenu_default$2;
-	/**
-	* Freeze mouse — NPC menu blocks interaction
-	*/
-	NpcMenu.mouseMode = GUIComponent.MouseMode.FREEZE;
-	_index = 0;
-	_ownerID = 0;
-	/**
-	* Initialize component
-	*/
-	NpcMenu.init = function init() {
-		const root = NpcMenu.getRoot();
-		const okBtn = root.querySelector(".ok");
-		if (okBtn) okBtn.addEventListener("click", () => validate());
-		const cancelBtn = root.querySelector(".cancel");
-		if (cancelBtn) cancelBtn.addEventListener("click", () => cancel$1());
-		this._host.style.top = `${Math.max(376, Renderer.height / 2 + 76)}px`;
-		this._host.style.left = `${Math.max(Renderer.width / 3, 20)}px`;
-		this.draggable();
-		const content = root.querySelector(".content");
-		if (content) {
-			content.addEventListener("mousedown", (e) => {
-				const div = e.target.closest("div[data-index]");
-				if (div && content.contains(div)) selectIndex(div);
-				e.stopImmediatePropagation();
-			});
-			content.addEventListener("dblclick", (e) => {
-				const div = e.target.closest("div[data-index]");
-				if (div && content.contains(div)) validate();
-			});
-		}
-	};
-	/**
-	* Clean up events
-	*/
-	NpcMenu.onRemove = function onRemove() {
-		const content = NpcMenu.getRoot().querySelector(".content");
-		if (content) content.innerHTML = "";
-	};
-	/**
-	* Bind KeyDown event
-	*/
-	NpcMenu.onKeyDown = function onKeyDown(event) {
-		if (InputBox_default._host && InputBox_default._host.style.display !== "none" && InputBox_default.__active) return true;
-		if (this._host.style.display === "none") return true;
-		const content = NpcMenu.getRoot().querySelector(".content");
-		switch (event.which) {
-			case KEYS.SPACE:
-			case KEYS.ENTER:
-				validate();
-				break;
-			case KEYS.ESCAPE:
-				cancel$1();
-				break;
-			case KEYS.UP: {
-				const divs = content.querySelectorAll("div[data-index]");
-				_index = Math.max(_index - 1, 0);
-				divs.forEach((d) => d.classList.remove("selected"));
-				if (divs[_index]) {
-					divs[_index].classList.add("selected");
-					divs[_index].scrollIntoView({ block: "nearest" });
-				}
-				break;
-			}
-			case KEYS.DOWN: {
-				const divs = content.querySelectorAll("div[data-index]");
-				_index = Math.min(_index + 1, divs.length - 1);
-				divs.forEach((d) => d.classList.remove("selected"));
-				if (divs[_index]) {
-					divs[_index].classList.add("selected");
-					divs[_index].scrollIntoView({ block: "nearest" });
-				}
-				break;
-			}
-			default: return true;
-		}
-		event.stopImmediatePropagation();
-		return false;
-	};
-	/**
-	* Initialize menu
-	*
-	* @param {string} menu
-	* @param {number} gid - npc id
-	*/
-	NpcMenu.setMenu = function setMenu(menu, gid) {
-		const content = NpcMenu.getRoot().querySelector(".content");
-		const list = menu.split(":");
-		_ownerID = gid;
-		_index = 0;
-		content.innerHTML = "";
-		let j = 0;
-		for (let i = 0, count = list.length; i < count; ++i) if (list[i].length) {
-			const div = document.createElement("div");
-			div.innerHTML = DB.formatMsgToHtml(_escapeHTML$4(list[i]));
-			div.dataset.index = j++;
-			content.appendChild(div);
-		}
-		const first = content.querySelector("div[data-index]");
-		if (first) first.classList.add("selected");
-	};
-	/**
-	* Abstract callback to define
-	*/
-	NpcMenu.onSelectMenu = function onSelectMenu() {};
-	NpcMenu_default = UIManager.addComponent(NpcMenu);
-}));
 // src/Engine/MapEngine/Friends.js
 var Friends_exports = /* @__PURE__ */ __exportAll({ default: () => FriendEngine });
 /**
@@ -236232,7 +236618,7 @@ function placeBeside(host, anchorElement, screenWidth, screenHeight) {
 /**
 * UI/GUI/Format.js
 *
-* Number formatting the client's windows share (Utility/Text/StringUtil).
+* Formatting the client's windows share (Utility/Text/StringUtil).
 */
 /**
 * FormatDecimal: round to `precision` decimals and, with trimZeros, drop the
@@ -236248,6 +236634,29 @@ function formatDecimal(value, precision, trimZeros = false) {
 	let text = (Math.round(value * scale) / scale).toFixed(precision);
 	if (trimZeros && text.includes(".")) text = text.replace(/0+$/, "").replace(/\.$/, "");
 	return text;
+}
+/**
+* strftime with the fields the client's msgstringtable formats use
+* (%Y %y %m %d %H %M %S %%), in local time
+*
+* @param {string} format - e.g. MSI_TIME_TYPE2, "%m/%d %H:%M"
+* @param {Date|number} date - a Date, or seconds since the epoch as packets send it
+* @return {string}
+*/
+function formatClientTime(format, date) {
+	const d = date instanceof Date ? date : /* @__PURE__ */ new Date(Number(date) * 1e3);
+	const pad = (value) => String(value).padStart(2, "0");
+	const fields = {
+		Y: String(d.getFullYear()),
+		y: pad(d.getFullYear() % 100),
+		m: pad(d.getMonth() + 1),
+		d: pad(d.getDate()),
+		H: pad(d.getHours()),
+		M: pad(d.getMinutes()),
+		S: pad(d.getSeconds()),
+		"%": "%"
+	};
+	return String(format).replace(/%([YymdHMS%])/g, (_, field) => fields[field]);
 }
 // src/UI/Components/SkillDelayInfo/SkillDelayInfo.html?raw
 var SkillDelayInfo_default$2;
@@ -236267,7 +236676,7 @@ var init_SkillDelayInfo$1 = __esmMin((() => {
 * @param {string} defaultText
 * @return {string}
 */
-function msg$1([name, id], defaultText) {
+function msg$2([name, id], defaultText) {
 	return DB.getClientMessage(name, id, defaultText);
 }
 /**
@@ -236278,7 +236687,7 @@ function msg$1([name, id], defaultText) {
 * @return {string}
 */
 function formatDelay(ms) {
-	return formatDecimal(ms / 1e3, 3, true) + msg$1(MSI$4.SECOND, " sec");
+	return formatDecimal(ms / 1e3, 3, true) + msg$2(MSI$7.SECOND, " sec");
 }
 /**
 * The skill's name: the first line of its description, as the client takes it
@@ -236290,7 +236699,7 @@ function formatDelay(ms) {
 function skillTitle(skillId) {
 	return (String(DB.getSkillDescription(skillId) || "").split(/\r?\n/)[0] || "").replace(/\^[0-9a-fA-F]{6}/g, "").trim() || DB.getSkillName(skillId) || "";
 }
-var MSI$4, LIST_TOP, ROW_HEIGHT$1, SkillDelayInfo, SkillDelayInfo_default;
+var MSI$7, LIST_TOP, ROW_HEIGHT$1, SkillDelayInfo, SkillDelayInfo_default;
 var init_SkillDelayInfo = __esmMin((() => {
 	init_DBManager();
 	init_SkillConst();
@@ -236304,7 +236713,7 @@ var init_SkillDelayInfo = __esmMin((() => {
 	init_Elements();
 	init_SkillDelayInfo$2();
 	init_SkillDelayInfo$1();
-	MSI$4 = {
+	MSI$7 = {
 		SECOND: ["MSI_SECOND", 1808],
 		DISABLE_FIXEDCASTING_REDUCTION: ["MSI_SKILL_DELAY_FLAG_DISABLE_FIXEDCASTING_REDUCTION", 4329],
 		NOREDUCT: ["MSI_SKILL_DELAY_FLAG_NOREDUCT", 4330],
@@ -236363,13 +236772,13 @@ var init_SkillDelayInfo = __esmMin((() => {
 			list.appendChild(el);
 		});
 		const lines = [];
-		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$1(MSI$4.DISABLE_FIXEDCASTING_REDUCTION, ""));
+		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$2(MSI$7.DISABLE_FIXEDCASTING_REDUCTION, ""));
 		if (flag & SKILL_DELAY_FLAG.NOREDUCT) {
 			if (lines.length) lines.push("");
-			lines.push(msg$1(MSI$4.NOREDUCT, ""));
+			lines.push(msg$2(MSI$7.NOREDUCT, ""));
 		}
 		if (skillId === SkillConst_default.SO_EL_ACTION) {
-			const text = msg$1(MSI$4.SO_EL_ACTION, "");
+			const text = msg$2(MSI$7.SO_EL_ACTION, "");
 			if (text) lines.push(text);
 		}
 		const listBottom = LIST_TOP + rows.length * ROW_HEIGHT$1;
@@ -236405,98 +236814,6 @@ var init_SkillDelayInfo = __esmMin((() => {
 		this.focus();
 	};
 	SkillDelayInfo_default = UIManager.addComponent(SkillDelayInfo);
-}));
-// src/UI/GUI/ButtonTooltip.js
-function box() {
-	if (!_box || !_box.isConnected) {
-		_box = document.createElement("div");
-		_box.className = "ro-button-tooltip";
-		Object.assign(_box.style, BOX_STYLE);
-		document.body.appendChild(_box);
-	}
-	return _box;
-}
-/**
-* Show the tooltip with its top-left at x, y (page pixels), kept on screen
-*
-* @param {string} text
-* @param {number} x
-* @param {number} y
-* @return {HTMLElement|null}
-*/
-function showButtonTooltip(text, x, y) {
-	if (!text) {
-		hideButtonTooltip();
-		return null;
-	}
-	const el = box();
-	el.textContent = text;
-	el.style.display = "block";
-	const maxX = window.innerWidth - el.offsetWidth + EDGE$1;
-	const maxY = window.innerHeight - el.offsetHeight + EDGE$1;
-	el.style.left = `${Math.min(Math.max(x, -3), maxX)}px`;
-	el.style.top = `${Math.min(Math.max(y, -3), maxY)}px`;
-	return el;
-}
-function hideButtonTooltip() {
-	_owner = null;
-	if (_box) _box.style.display = "none";
-}
-/**
-* A window removed or hidden under the mouse sends its button no mouseleave:
-* while a tooltip shows, drop it once its button is gone from the screen
-*/
-function watchOwner() {
-	if (!_owner) return;
-	if (!_owner.isConnected || _owner.getClientRects().length === 0) {
-		hideButtonTooltip();
-		return;
-	}
-	requestAnimationFrame(watchOwner);
-}
-/**
-* Show a tooltip over a button while the mouse is on it
-*
-* @param {Element} button
-* @param {string|function():string} text the text, or a function asked on each hover
-*/
-function attachButtonTooltip(button, text) {
-	if (!button || button.__roTooltip) return;
-	button.__roTooltip = true;
-	button.addEventListener("mouseenter", () => {
-		const value = typeof text === "function" ? text() : text;
-		const rect = button.getBoundingClientRect();
-		if (showButtonTooltip(value, rect.left, rect.top - LIFT$2)) {
-			const watching = _owner !== null;
-			_owner = button;
-			if (!watching) requestAnimationFrame(watchOwner);
-		}
-	});
-	button.addEventListener("mouseleave", hideButtonTooltip);
-	button.addEventListener("mousedown", hideButtonTooltip);
-}
-var BOX_STYLE, LIFT$2, EDGE$1, _box, _owner;
-var init_ButtonTooltip = __esmMin((() => {
-	BOX_STYLE = {
-		position: "fixed",
-		zIndex: "2147483000",
-		pointerEvents: "none",
-		display: "none",
-		whiteSpace: "nowrap",
-		fontFamily: "Arial, \"Liberation Sans\", Arimo, sans-serif",
-		fontSize: "12px",
-		lineHeight: "15px",
-		color: "#ffffff",
-		textShadow: "1px 1px 0 #000000",
-		background: "rgba(0, 0, 0, 0.533)",
-		border: "1px solid #5c5c5c",
-		borderRadius: "3px",
-		padding: "4px 5px 2px"
-	};
-	LIFT$2 = 20;
-	EDGE$1 = 3;
-	_box = null;
-	_owner = null;
 }));
 // src/UI/Components/SkillList/SkillRequirements.js
 function getOwnedSkill(ownedSkills, skillId) {
@@ -236693,9 +237010,8 @@ function _formatROText(value, jobId = null) {
 		if (!_allowedTags.has(el.tagName.toLowerCase())) el.replaceWith(...el.childNodes);
 	});
 	let txt = _resolveJobLines(tmp.innerHTML, jobId);
+	txt = colorCodesToHtml(txt);
 	let result;
-	const colorReg = /\^([a-fA-F0-9]{6})/;
-	while (result = colorReg.exec(txt)) txt = txt.replace(result[0], `<span style="color:#${result[1]}">`) + "</span>";
 	const itemReg = /\^nItemID\^(\d+)/g;
 	while (result = itemReg.exec(txt)) txt = txt.replace(result[0], DB.getItemInfo(result[1]).identifiedDisplayName);
 	txt = txt.replace(/\n/g, "<br/>");
@@ -236735,6 +237051,7 @@ var init_SkillDescription = __esmMin((() => {
 	init_SkillDescription$2();
 	init_SkillDescription$1();
 	init_Elements();
+	init_TextMarkup();
 	_allowedTags = /* @__PURE__ */ new Set([
 		"font",
 		"i",
@@ -237389,9 +237706,7 @@ function _asValue(cell, text, clips) {
 * @return {string} the date, localtime, like the client shows it
 */
 function _formatLastLogin(timestamp) {
-	const date = /* @__PURE__ */ new Date(timestamp * 1e3);
-	const pad = (value) => `${value}`.padStart(2, "0");
-	return DB.getMessage(3011, "%Y.%m.%d").replace("%Y", date.getFullYear()).replace("%y", pad(date.getFullYear() % 100)).replace("%m", pad(date.getMonth() + 1)).replace("%d", pad(date.getDate()));
+	return formatClientTime(DB.getMessage(3011, "%Y.%m.%d"), timestamp);
 }
 /**
 * Helper: this window's settings, with the defaults above filled in
@@ -239890,7 +240205,7 @@ var init_GraphicsOption = __esmMin((() => {
 // src/UI/Components/ShortCutOption/ShortCutOption.html?raw
 var ShortCutOption_default$2;
 var init_ShortCutOption$2 = __esmMin((() => {
-	ShortCutOption_default$2 = "<div id=\"ShortCutOption\" class=\"pt-page-fadeIn1\">\r\n	<div class=\"border\">\r\n		<div class=\"titlebar\" data-background=\"basic_interface/titlebar_mid.bmp\">\r\n			<div class=\"left\"><span class=\"text\">Shortcut key setting window</span></div>\r\n\r\n			<div class=\"right\">\r\n				<button\r\n					class=\"base close\"\r\n					data-background=\"basic_interface/sys_close_off.bmp\"\r\n					data-hover=\"basic_interface/sys_close_on.bmp\"\r\n				></button>\r\n			</div>\r\n\r\n			<div class=\"clear\"></div>\r\n		</div>\r\n\r\n		<div class=\"tabs\">\r\n			<button class=\"t_skillbar selectedtab\" data-index=\"t_skillbar\">Skill Bar</button\r\n			><button class=\"t_ui\" data-index=\"t_ui\">Interface</button\r\n			><button class=\"t_macro\" data-index=\"t_macro\">Macros</button\r\n			><button class=\"t_gamepad\" data-index=\"t_gamepad\">Gamepad</button>\r\n		</div>\r\n		<div class=\"panel\">\r\n			<div class=\"content t_skillbar selectedtab\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Skill bar 1-1</td>\r\n							<td data-button=\"F1_1\" class=\"customize\"></td>\r\n							<td>Skill bar 2-1</td>\r\n							<td data-button=\"F2_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-2</td>\r\n							<td data-button=\"F1_2\" class=\"customize\"></td>\r\n							<td>Skill bar 2-2</td>\r\n							<td data-button=\"F2_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-3</td>\r\n							<td data-button=\"F1_3\" class=\"customize\"></td>\r\n							<td>Skill bar 2-3</td>\r\n							<td data-button=\"F2_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-4</td>\r\n							<td data-button=\"F1_4\" class=\"customize\"></td>\r\n							<td>Skill bar 2-4</td>\r\n							<td data-button=\"F2_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-5</td>\r\n							<td data-button=\"F1_5\" class=\"customize\"></td>\r\n							<td>Skill bar 2-5</td>\r\n							<td data-button=\"F2_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-6</td>\r\n							<td data-button=\"F1_6\" class=\"customize\"></td>\r\n							<td>Skill bar 2-6</td>\r\n							<td data-button=\"F2_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-7</td>\r\n							<td data-button=\"F1_7\" class=\"customize\"></td>\r\n							<td>Skill bar 2-7</td>\r\n							<td data-button=\"F2_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-8</td>\r\n							<td data-button=\"F1_8\" class=\"customize\"></td>\r\n							<td>Skill bar 2-8</td>\r\n							<td data-button=\"F2_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-9</td>\r\n							<td data-button=\"F1_9\" class=\"customize\"></td>\r\n							<td>Skill bar 2-9</td>\r\n							<td data-button=\"F2_9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-1</td>\r\n							<td data-button=\"F3_1\" class=\"customize\"></td>\r\n							<td>Skill bar 4-1</td>\r\n							<td data-button=\"F4_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-2</td>\r\n							<td data-button=\"F3_2\" class=\"customize\"></td>\r\n							<td>Skill bar 4-2</td>\r\n							<td data-button=\"F4_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-3</td>\r\n							<td data-button=\"F3_3\" class=\"customize\"></td>\r\n							<td>Skill bar 4-3</td>\r\n							<td data-button=\"F4_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-4</td>\r\n							<td data-button=\"F3_4\" class=\"customize\"></td>\r\n							<td>Skill bar 4-4</td>\r\n							<td data-button=\"F4_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-5</td>\r\n							<td data-button=\"F3_5\" class=\"customize\"></td>\r\n							<td>Skill bar 4-5</td>\r\n							<td data-button=\"F4_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-6</td>\r\n							<td data-button=\"F3_6\" class=\"customize\"></td>\r\n							<td>Skill bar 4-6</td>\r\n							<td data-button=\"F4_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-7</td>\r\n							<td data-button=\"F3_7\" class=\"customize\"></td>\r\n							<td>Skill bar 4-7</td>\r\n							<td data-button=\"F4_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-8</td>\r\n							<td data-button=\"F3_8\" class=\"customize\"></td>\r\n							<td>Skill bar 4-8</td>\r\n							<td data-button=\"F4_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-9</td>\r\n							<td data-button=\"F3_9\" class=\"customize\"></td>\r\n							<td>Skill bar 4-9</td>\r\n							<td data-button=\"F4_9\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_ui\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Basic Info</td>\r\n							<td data-button=\"BasicInfo\" class=\"customize\"></td>\r\n							<td>Character Info</td>\r\n							<td data-button=\"Equipment\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill List</td>\r\n							<td data-button=\"SkillList\" class=\"customize\"></td>\r\n							<td>Emotion List</td>\r\n							<td data-button=\"Emotions\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Friends List</td>\r\n							<td data-button=\"Friends\" class=\"customize\"></td>\r\n							<td>Party Window</td>\r\n							<td data-button=\"Party\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Pet Info</td>\r\n							<td data-button=\"PetInfo\" class=\"customize\"></td>\r\n							<td>Chat Room</td>\r\n							<td data-button=\"ChatRoom\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Cart Window</td>\r\n							<td data-button=\"PushCart\" class=\"customize\"></td>\r\n							<td>Item Window</td>\r\n							<td data-button=\"Inventory\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>World Map</td>\r\n							<td data-button=\"WorldMap\" class=\"customize\"></td>\r\n							<td>Guild Info</td>\r\n							<td data-button=\"Guild\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus Info</td>\r\n							<td data-button=\"HomunInfo\" class=\"customize\"></td>\r\n							<td>Mercenary Info</td>\r\n							<td data-button=\"MercInfo\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus State</td>\r\n							<td data-button=\"HomunState\" class=\"customize\"></td>\r\n							<td>Mercenary State</td>\r\n							<td data-button=\"MercState\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Sit/Stand</td>\r\n							<td data-button=\"Sit\" class=\"customize\"></td>\r\n							<td>Short Cuts</td>\r\n							<td data-button=\"ShortCuts\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Chat Bar Size</td>\r\n							<td data-button=\"ChatSize\" class=\"customize\"></td>\r\n							<td>Skill Bar Size</td>\r\n							<td data-button=\"SkillBarSize\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Quest</td>\r\n							<td data-button=\"Quest\" class=\"customize\"></td>\r\n							<td>Bank</td>\r\n							<td data-button=\"Bank\" class=\"customize\"></td>\r\n						</tr>\r\n						<!--<tr>\r\n                     <td>MobileUI</td>\r\n                     <td data-button=\"M_UI\" class=\"customize\"></td>\r\n                     <td>MUi-Toggle</td>\r\n                     <td data-button=\"M_Toggle\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-TG</td>\r\n                     <td data-button=\"M_Targeting\" class=\"customize\"></td>\r\n                     <td>MUi-AT</td>\r\n                     <td data-button=\"M_AutoTarget\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-ATK</td>\r\n                     <td data-button=\"M_Attack\" class=\"customize\"></td>\r\n                  </tr>-->\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_macro\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Macro 1</td>\r\n							<td data-button=\"Macro1\" class=\"customize\"></td>\r\n							<td>Flag 1</td>\r\n							<td data-button=\"Flag1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 2</td>\r\n							<td data-button=\"Macro2\" class=\"customize\"></td>\r\n							<td>Flag 2</td>\r\n							<td data-button=\"Flag2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 3</td>\r\n							<td data-button=\"Macro3\" class=\"customize\"></td>\r\n							<td>Flag 3</td>\r\n							<td data-button=\"Flag3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 4</td>\r\n							<td data-button=\"Macro4\" class=\"customize\"></td>\r\n							<td>Flag 4</td>\r\n							<td data-button=\"Flag4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 5</td>\r\n							<td data-button=\"Macro5\" class=\"customize\"></td>\r\n							<td>Flag 5</td>\r\n							<td data-button=\"Flag5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 6</td>\r\n							<td data-button=\"Macro6\" class=\"customize\"></td>\r\n							<td>Flag 6</td>\r\n							<td data-button=\"Flag6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 7</td>\r\n							<td data-button=\"Macro7\" class=\"customize\"></td>\r\n							<td>Flag 7</td>\r\n							<td data-button=\"Flag7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 8</td>\r\n							<td data-button=\"Macro8\" class=\"customize\"></td>\r\n							<td>Flag 8</td>\r\n							<td data-button=\"Flag8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 9</td>\r\n							<td data-button=\"Macro9\" class=\"customize\"></td>\r\n							<td>Flag 9</td>\r\n							<td data-button=\"Flag9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 10</td>\r\n							<td data-button=\"Macro10\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_gamepad\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr title=\"Define how targets are selected in combat\">\r\n							<td>Attack Target Mode</td>\r\n							<td>\r\n								<select class=\"attackTargetMode\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Lowest HP</option>\r\n									<option value=\"2\">Closest</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Choose how skills are cast with gamepad\">\r\n							<td>Quick-Cast Mode</td>\r\n							<td>\r\n								<select class=\"joyQuick\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Release Mode</option>\r\n									<option value=\"2\">Instant Mode</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Adjust mouse movement sensitivity for R3 stick\">\r\n							<td>Mouse Move</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Sensitivity:\r\n									<input\r\n										class=\"joySense\"\r\n										type=\"range\"\r\n										value=\"25.0\"\r\n										min=\"1.0\"\r\n										max=\"100.0\"\r\n										step=\"1.0\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Disable mouse input from gamepad for UI interaction\">\r\n							<td>Disable Virtual Mouse</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyDisableVirtualMouse\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Swap L3 and R3 stick functions\">\r\n							<td>Swap L3-R3 Sticks</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyReverseStick\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Automatically hide UI during gameplay mouse movement\">\r\n							<td>Auto Hide UI</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyAutoHide\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Set deadzone threshold for analog sticks\">\r\n							<td>Axis Threshold</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Deadline:\r\n									<input\r\n										class=\"joyDeadline\"\r\n										type=\"range\"\r\n										value=\"0.10\"\r\n										min=\"0.0\"\r\n										max=\"1.0\"\r\n										step=\"0.1\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<button\r\n				class=\"button reset left\"\r\n				data-background=\"btn_reset.bmp\"\r\n				data-hover=\"btn_reset_a.bmp\"\r\n				data-down=\"btn_reset_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button ok right\"\r\n				data-background=\"btn_ok.bmp\"\r\n				data-hover=\"btn_ok_a.bmp\"\r\n				data-down=\"btn_ok_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button cancel right\"\r\n				data-background=\"btn_cancel.bmp\"\r\n				data-hover=\"btn_cancel_a.bmp\"\r\n				data-down=\"btn_cancel_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button close right\"\r\n				data-background=\"btn_close.bmp\"\r\n				data-hover=\"btn_close_a.bmp\"\r\n				data-down=\"btn_close_b.bmp\"\r\n			></button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
+	ShortCutOption_default$2 = "<div id=\"ShortCutOption\" class=\"pt-page-fadeIn1\">\r\n	<div class=\"border\">\r\n		<div class=\"titlebar\" data-background=\"basic_interface/titlebar_mid.bmp\">\r\n			<div class=\"left\"><span class=\"text\">Shortcut key setting window</span></div>\r\n\r\n			<div class=\"right\">\r\n				<button\r\n					class=\"base close\"\r\n					data-background=\"basic_interface/sys_close_off.bmp\"\r\n					data-hover=\"basic_interface/sys_close_on.bmp\"\r\n				></button>\r\n			</div>\r\n\r\n			<div class=\"clear\"></div>\r\n		</div>\r\n\r\n		<div class=\"tabs\">\r\n			<button class=\"t_skillbar selectedtab\" data-index=\"t_skillbar\">Skill Bar</button\r\n			><button class=\"t_ui\" data-index=\"t_ui\">Interface</button\r\n			><button class=\"t_macro\" data-index=\"t_macro\">Macros</button\r\n			><button class=\"t_gamepad\" data-index=\"t_gamepad\">Gamepad</button>\r\n		</div>\r\n		<div class=\"panel\">\r\n			<div class=\"content t_skillbar selectedtab\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Skill bar 1-1</td>\r\n							<td data-button=\"F1_1\" class=\"customize\"></td>\r\n							<td>Skill bar 2-1</td>\r\n							<td data-button=\"F2_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-2</td>\r\n							<td data-button=\"F1_2\" class=\"customize\"></td>\r\n							<td>Skill bar 2-2</td>\r\n							<td data-button=\"F2_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-3</td>\r\n							<td data-button=\"F1_3\" class=\"customize\"></td>\r\n							<td>Skill bar 2-3</td>\r\n							<td data-button=\"F2_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-4</td>\r\n							<td data-button=\"F1_4\" class=\"customize\"></td>\r\n							<td>Skill bar 2-4</td>\r\n							<td data-button=\"F2_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-5</td>\r\n							<td data-button=\"F1_5\" class=\"customize\"></td>\r\n							<td>Skill bar 2-5</td>\r\n							<td data-button=\"F2_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-6</td>\r\n							<td data-button=\"F1_6\" class=\"customize\"></td>\r\n							<td>Skill bar 2-6</td>\r\n							<td data-button=\"F2_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-7</td>\r\n							<td data-button=\"F1_7\" class=\"customize\"></td>\r\n							<td>Skill bar 2-7</td>\r\n							<td data-button=\"F2_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-8</td>\r\n							<td data-button=\"F1_8\" class=\"customize\"></td>\r\n							<td>Skill bar 2-8</td>\r\n							<td data-button=\"F2_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-9</td>\r\n							<td data-button=\"F1_9\" class=\"customize\"></td>\r\n							<td>Skill bar 2-9</td>\r\n							<td data-button=\"F2_9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-1</td>\r\n							<td data-button=\"F3_1\" class=\"customize\"></td>\r\n							<td>Skill bar 4-1</td>\r\n							<td data-button=\"F4_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-2</td>\r\n							<td data-button=\"F3_2\" class=\"customize\"></td>\r\n							<td>Skill bar 4-2</td>\r\n							<td data-button=\"F4_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-3</td>\r\n							<td data-button=\"F3_3\" class=\"customize\"></td>\r\n							<td>Skill bar 4-3</td>\r\n							<td data-button=\"F4_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-4</td>\r\n							<td data-button=\"F3_4\" class=\"customize\"></td>\r\n							<td>Skill bar 4-4</td>\r\n							<td data-button=\"F4_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-5</td>\r\n							<td data-button=\"F3_5\" class=\"customize\"></td>\r\n							<td>Skill bar 4-5</td>\r\n							<td data-button=\"F4_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-6</td>\r\n							<td data-button=\"F3_6\" class=\"customize\"></td>\r\n							<td>Skill bar 4-6</td>\r\n							<td data-button=\"F4_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-7</td>\r\n							<td data-button=\"F3_7\" class=\"customize\"></td>\r\n							<td>Skill bar 4-7</td>\r\n							<td data-button=\"F4_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-8</td>\r\n							<td data-button=\"F3_8\" class=\"customize\"></td>\r\n							<td>Skill bar 4-8</td>\r\n							<td data-button=\"F4_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-9</td>\r\n							<td data-button=\"F3_9\" class=\"customize\"></td>\r\n							<td>Skill bar 4-9</td>\r\n							<td data-button=\"F4_9\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_ui\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Basic Info</td>\r\n							<td data-button=\"BasicInfo\" class=\"customize\"></td>\r\n							<td>Character Info</td>\r\n							<td data-button=\"Equipment\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill List</td>\r\n							<td data-button=\"SkillList\" class=\"customize\"></td>\r\n							<td>Emotion List</td>\r\n							<td data-button=\"Emotions\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Friends List</td>\r\n							<td data-button=\"Friends\" class=\"customize\"></td>\r\n							<td>Party Window</td>\r\n							<td data-button=\"Party\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Pet Info</td>\r\n							<td data-button=\"PetInfo\" class=\"customize\"></td>\r\n							<td>Chat Room</td>\r\n							<td data-button=\"ChatRoom\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Cart Window</td>\r\n							<td data-button=\"PushCart\" class=\"customize\"></td>\r\n							<td>Item Window</td>\r\n							<td data-button=\"Inventory\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>World Map</td>\r\n							<td data-button=\"WorldMap\" class=\"customize\"></td>\r\n							<td>Guild Info</td>\r\n							<td data-button=\"Guild\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus Info</td>\r\n							<td data-button=\"HomunInfo\" class=\"customize\"></td>\r\n							<td>Mercenary Info</td>\r\n							<td data-button=\"MercInfo\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus State</td>\r\n							<td data-button=\"HomunState\" class=\"customize\"></td>\r\n							<td>Mercenary State</td>\r\n							<td data-button=\"MercState\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Sit/Stand</td>\r\n							<td data-button=\"Sit\" class=\"customize\"></td>\r\n							<td>Short Cuts</td>\r\n							<td data-button=\"ShortCuts\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Chat Bar Size</td>\r\n							<td data-button=\"ChatSize\" class=\"customize\"></td>\r\n							<td>Skill Bar Size</td>\r\n							<td data-button=\"SkillBarSize\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Quest</td>\r\n							<td data-button=\"Quest\" class=\"customize\"></td>\r\n							<td>Bank</td>\r\n							<td data-button=\"Bank\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Memorial Dungeon</td>\r\n							<td data-button=\"MemorialDungeon\" class=\"customize\"></td>\r\n						</tr>\r\n						<!--<tr>\r\n                     <td>MobileUI</td>\r\n                     <td data-button=\"M_UI\" class=\"customize\"></td>\r\n                     <td>MUi-Toggle</td>\r\n                     <td data-button=\"M_Toggle\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-TG</td>\r\n                     <td data-button=\"M_Targeting\" class=\"customize\"></td>\r\n                     <td>MUi-AT</td>\r\n                     <td data-button=\"M_AutoTarget\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-ATK</td>\r\n                     <td data-button=\"M_Attack\" class=\"customize\"></td>\r\n                  </tr>-->\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_macro\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Macro 1</td>\r\n							<td data-button=\"Macro1\" class=\"customize\"></td>\r\n							<td>Flag 1</td>\r\n							<td data-button=\"Flag1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 2</td>\r\n							<td data-button=\"Macro2\" class=\"customize\"></td>\r\n							<td>Flag 2</td>\r\n							<td data-button=\"Flag2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 3</td>\r\n							<td data-button=\"Macro3\" class=\"customize\"></td>\r\n							<td>Flag 3</td>\r\n							<td data-button=\"Flag3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 4</td>\r\n							<td data-button=\"Macro4\" class=\"customize\"></td>\r\n							<td>Flag 4</td>\r\n							<td data-button=\"Flag4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 5</td>\r\n							<td data-button=\"Macro5\" class=\"customize\"></td>\r\n							<td>Flag 5</td>\r\n							<td data-button=\"Flag5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 6</td>\r\n							<td data-button=\"Macro6\" class=\"customize\"></td>\r\n							<td>Flag 6</td>\r\n							<td data-button=\"Flag6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 7</td>\r\n							<td data-button=\"Macro7\" class=\"customize\"></td>\r\n							<td>Flag 7</td>\r\n							<td data-button=\"Flag7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 8</td>\r\n							<td data-button=\"Macro8\" class=\"customize\"></td>\r\n							<td>Flag 8</td>\r\n							<td data-button=\"Flag8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 9</td>\r\n							<td data-button=\"Macro9\" class=\"customize\"></td>\r\n							<td>Flag 9</td>\r\n							<td data-button=\"Flag9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 10</td>\r\n							<td data-button=\"Macro10\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_gamepad\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr title=\"Define how targets are selected in combat\">\r\n							<td>Attack Target Mode</td>\r\n							<td>\r\n								<select class=\"attackTargetMode\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Lowest HP</option>\r\n									<option value=\"2\">Closest</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Choose how skills are cast with gamepad\">\r\n							<td>Quick-Cast Mode</td>\r\n							<td>\r\n								<select class=\"joyQuick\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Release Mode</option>\r\n									<option value=\"2\">Instant Mode</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Adjust mouse movement sensitivity for R3 stick\">\r\n							<td>Mouse Move</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Sensitivity:\r\n									<input\r\n										class=\"joySense\"\r\n										type=\"range\"\r\n										value=\"25.0\"\r\n										min=\"1.0\"\r\n										max=\"100.0\"\r\n										step=\"1.0\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Disable mouse input from gamepad for UI interaction\">\r\n							<td>Disable Virtual Mouse</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyDisableVirtualMouse\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Swap L3 and R3 stick functions\">\r\n							<td>Swap L3-R3 Sticks</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyReverseStick\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Automatically hide UI during gameplay mouse movement\">\r\n							<td>Auto Hide UI</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyAutoHide\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Set deadzone threshold for analog sticks\">\r\n							<td>Axis Threshold</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Deadline:\r\n									<input\r\n										class=\"joyDeadline\"\r\n										type=\"range\"\r\n										value=\"0.10\"\r\n										min=\"0.0\"\r\n										max=\"1.0\"\r\n										step=\"0.1\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<button\r\n				class=\"button reset left\"\r\n				data-background=\"btn_reset.bmp\"\r\n				data-hover=\"btn_reset_a.bmp\"\r\n				data-down=\"btn_reset_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button ok right\"\r\n				data-background=\"btn_ok.bmp\"\r\n				data-hover=\"btn_ok_a.bmp\"\r\n				data-down=\"btn_ok_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button cancel right\"\r\n				data-background=\"btn_cancel.bmp\"\r\n				data-hover=\"btn_cancel_a.bmp\"\r\n				data-down=\"btn_cancel_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button close right\"\r\n				data-background=\"btn_close.bmp\"\r\n				data-hover=\"btn_close_a.bmp\"\r\n				data-down=\"btn_close_b.bmp\"\r\n			></button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
 }));
 // src/UI/Components/ShortCutOption/ShortCutOption.css?raw
 var ShortCutOption_default$1;
@@ -239985,7 +240300,7 @@ function applySettings() {
 			ShortCuts$1[SC].cust.shift = ShortCutsTemp[SC].cust.shift;
 		} else ShortCuts$1[SC].cust = false;
 	});
-	ShortCutControls_default.save();
+	ShortCutPreferences.save();
 	BattleMode.reload();
 	ShortCutsTemp = {};
 	updateKeyList();
@@ -240078,7 +240393,7 @@ var init_ShortCutOption = __esmMin((() => {
 	init_ShortCutOption$1();
 	init_Controls();
 	ShortCutOption = new GUIComponent("ShortCutOption", ShortCutOption_default$1);
-	ShortCuts$1 = ShortCutControls_default.ShortCuts;
+	ShortCuts$1 = ShortCutPreferences.ShortCuts;
 	ShortCutsTemp = {};
 	ShortCutOption.isCapturing = false;
 	_preferences$31 = Preferences.get("ShortCutOption", {
@@ -242153,6 +242468,16 @@ function createQuest(config) {
 		const tid = toggleEl.id || toggleEl.className.match(/qid(\d+)/)?.[0];
 		const id = tid ? tid.replace("qid", "") : null;
 		if (!id) return;
+		selectQuestRow(root, id, toggleEl);
+	}
+	/**
+	* The quest View opens: the old row unmarked, this one marked
+	*
+	* @param {ShadowRoot} root
+	* @param {number|string} id
+	* @param {?HTMLElement} row
+	*/
+	function selectQuestRow(root, id, row) {
 		if (_index > -1) {
 			root.querySelectorAll(`.qid${_index}`).forEach((el) => {
 				el.style.backgroundColor = "white";
@@ -242161,7 +242486,7 @@ function createQuest(config) {
 			if (prevById) prevById.style.backgroundColor = "white";
 		}
 		_index = id;
-		toggleEl.style.backgroundColor = "lightgray";
+		if (row) row.style.backgroundColor = "lightgray";
 	}
 	function onClickQuestToggle(e) {
 		const id = e.currentTarget.id.replace("qid", "");
@@ -242239,6 +242564,38 @@ function createQuest(config) {
 		Quest.ui.hide();
 	}
 	/**
+	* Open the window on one quest, as a quest link does
+	* (CRenewQuestMgr::ShowQuestInfo): show the window, go to the tab that
+	* lists the quest and show it. A quest in no list gets the client's
+	* "Not found Quest Info" box.
+	*
+	* @param {number} questID
+	*/
+	Quest.showQuestInfo = function showQuestInfo(questID) {
+		const quest = _questList[questID];
+		if (!quest) {
+			UIManager.showMessageBox(`Not found Quest Info = ${questID}`, "ok");
+			return;
+		}
+		Quest.ui.show();
+		Quest.focus();
+		const root = Quest.getRoot();
+		let menuId = quest.active == 1 ? "active" : "inactive";
+		if (renewLayout) {
+			refreshQuestUI();
+			if (quest.end_time > 0 && quest.end_time > Date.now() / 1e3) menuId = "cooldown";
+		}
+		const menuItem = root && root.querySelector(`#${menuId}`);
+		if (menuItem) onClickMenu({ currentTarget: menuItem });
+		if (renewLayout) _index = questID;
+		else selectQuestRow(root, questID, root?.querySelector(`#${menuId}-quest-list .qid${questID}`));
+		questHelper.clearQuestDesc();
+		questHelper.setQuestInfo(quest);
+		questHelper.prepare();
+		questHelper.append();
+		questHelper.ui.show();
+	};
+	/**
 	* Export
 	*/
 	return UIManager.addComponent(Quest);
@@ -242258,52 +242615,6 @@ var init_QuestCommon = __esmMin((() => {
 }));
 // src/UI/Components/Quest/QuestHelperCommon.js
 /**
-* Process text with color codes (^RRGGBB)
-* @param {string} text - The text to process
-* @returns {string} HTML with color spans
-*/
-function processColorCodes$1(text) {
-	if (!text) return "";
-	text = String(text);
-	return text.replace(/\^([0-9A-Fa-f]{6})/g, (match, color) => `<span style="color:#${color}">`).replace(/\^000000/g, "</span>");
-}
-/**
-* Process item tags in text (<ITEM>Name<INFO>ID</INFO></ITEM>)
-* @param {string} text - The text to process
-* @returns {string} HTML with processed item tags
-*/
-function processItemTags$1(text) {
-	if (!text) return "";
-	text = String(text);
-	return text.replace(/<ITEM>([^<]+)<INFO>(\d+)<\/INFO><\/ITEM>/g, (match, itemName, itemId) => {
-		return `<span class="item-link" data-item-id="${itemId}">${itemName}</span>`;
-	});
-}
-/**
-* Process NAVI tags in text (<NAVI>Display Name<INFO>mapname,x,y,0,000,flag</INFO></NAVI>)
-* @param {string} text - The text to process
-* @returns {string} HTML with processed NAVI tags
-*/
-function processNAVITags$1(text) {
-	if (!text) return "";
-	text = String(text);
-	return text.replace(/<NAVI>([^<]+)<INFO>([^<]+)<\/INFO><\/NAVI>/g, (match, displayName, naviInfo) => {
-		return `<span class="navi-link" data-navi-info="${naviInfo}" data-navi-name="${displayName}">${displayName}</span>`;
-	});
-}
-/**
-* Process all text formatting (color codes and item tags)
-* @param {string} text - The text to process
-* @returns {string} Fully processed HTML
-*/
-function processText$1(text) {
-	if (!text) return "";
-	text = processItemTags$1(text);
-	text = processNAVITags$1(text);
-	text = processColorCodes$1(text);
-	return text;
-}
-/**
 * Create a QuestHelper component from a version-specific configuration.
 *
 * @param {object} config
@@ -242318,7 +242629,7 @@ function createQuestHelper(config) {
 	/**
 	* Create Component
 	*/
-	const QuestHelper = new GUIComponent(name, cssText);
+	const QuestHelper = new GUIComponent(name, cssText + LINK_CSS);
 	QuestHelper.render = () => htmlText;
 	/**
 	* @var {Preferences} structure
@@ -242338,38 +242649,7 @@ function createQuestHelper(config) {
 			closeBtn.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
 			closeBtn.addEventListener("click", () => onClickClose());
 		}
-		root.addEventListener("click", (event) => {
-			const itemLink = event.target.closest(".item-link");
-			if (itemLink) {
-				const itemId = parseInt(itemLink.dataset.itemId, 10);
-				if (!itemId) return;
-				if (ItemInfo_default.uid === itemId) {
-					ItemInfo_default.remove();
-					return;
-				}
-				ItemInfo_default.append();
-				ItemInfo_default.uid = itemId;
-				ItemInfo_default.setItem({
-					ITID: itemId,
-					IsIdentified: true
-				});
-				return;
-			}
-			const naviLink = event.target.closest(".navi-link");
-			if (naviLink) {
-				const naviInfo = naviLink.dataset.naviInfo;
-				const displayName = naviLink.dataset.naviName;
-				if (!naviInfo) return;
-				const navHostDisplay = Navigation_default._host ? getComputedStyle(Navigation_default._host).display : "none";
-				if (Navigation_default.uid === naviInfo && navHostDisplay !== "none") {
-					Navigation_default.hide();
-					return;
-				}
-				Navigation_default.show();
-				Navigation_default.uid = naviInfo;
-				Navigation_default.setNaviInfo(naviInfo, displayName);
-			}
-		});
+		root.addEventListener("click", onLinkClick);
 		this.draggable(".titlebar");
 		if (renewLayout) {
 			root.querySelectorAll(".quest-ui-img-poring").forEach((el) => {
@@ -242402,11 +242682,11 @@ function createQuestHelper(config) {
 		const root = QuestHelper.getRoot();
 		if (!root) return;
 		const titleEl = root.querySelector(".quest-info-title-panel-text");
-		if (titleEl) titleEl.innerHTML = processText$1(quest.title);
+		if (titleEl) titleEl.innerHTML = markupToHtml(quest.title);
 		const descEl = root.querySelector(".quest-info-description-panel-text .quest-ui-text-span");
-		if (descEl) descEl.innerHTML = processText$1(quest.description);
+		if (descEl) descEl.innerHTML = markupToHtml(quest.description);
 		let list = "";
-		for (const huntID in quest.hunt_list) list += `<li>${processText$1(quest.hunt_list[huntID].mobName)} ( ${quest.hunt_list[huntID].huntCount} / ${quest.hunt_list[huntID].maxCount} )</li>`;
+		for (const huntID in quest.hunt_list) list += `<li>${markupToHtml(quest.hunt_list[huntID].mobName)} ( ${quest.hunt_list[huntID].huntCount} / ${quest.hunt_list[huntID].maxCount} )</li>`;
 		const monsterEl = root.querySelector(".quest-info-monster-panel-text .quest-ui-text-span");
 		if (monsterEl) monsterEl.innerHTML = `<ul class="quest-ui-monster-list">${list}<ul>`;
 		if (quest.reward_exp_base > 0) {
@@ -242419,7 +242699,7 @@ function createQuestHelper(config) {
 		}
 		for (let i = 0; i < quest.reward_item_list.length; i++) {
 			const it = DB.getItemInfo(quest.reward_item_list[i].ItemID);
-			const item_li = `<li class="quest-reward-item-li"><div class="quest-reward-item" data-index="${quest.reward_item_list[i].ItemID}"><div class="quest-icon"></div></div><div class="quest-reward-item-info"><span class="quest-reward-item-name">${processText$1(it.identifiedDisplayName)}</span><br><span>${quest.reward_item_list[i].ItemNum}</span></div></li>`;
+			const item_li = `<li class="quest-reward-item-li"><div class="quest-reward-item" data-index="${quest.reward_item_list[i].ItemID}"><div class="quest-icon"></div></div><div class="quest-reward-item-info"><span class="quest-reward-item-name">${markupToHtml(it.identifiedDisplayName)}</span><br><span>${quest.reward_item_list[i].ItemNum}</span></div></li>`;
 			const itemListEl = root.querySelector(".quest-info-reward-li-item-list");
 			if (itemListEl) itemListEl.insertAdjacentHTML("beforeend", item_li);
 			Client.loadFile(`${DB.INTERFACE_PATH}renew_questui/img_questiocn.bmp`, (data) => {
@@ -242441,11 +242721,11 @@ function createQuestHelper(config) {
 		const root = QuestHelper.getRoot();
 		if (!root) return;
 		const titleEl = root.querySelector(".title");
-		if (titleEl) titleEl.innerHTML = processText$1(quest.title);
+		if (titleEl) titleEl.innerHTML = markupToHtml(quest.title);
 		const summaryEl = root.querySelector(".summary");
-		if (summaryEl) summaryEl.innerHTML = processText$1(quest.summary);
+		if (summaryEl) summaryEl.innerHTML = markupToHtml(quest.summary);
 		const objectiveEl = root.querySelector(".objective");
-		if (objectiveEl) objectiveEl.innerHTML = processText$1(quest.description);
+		if (objectiveEl) objectiveEl.innerHTML = markupToHtml(quest.description);
 		let list = "<select class=\"monster-select\">";
 		let first = true;
 		for (const huntID in quest.hunt_list) {
@@ -242456,7 +242736,7 @@ function createQuestHelper(config) {
 				if (limitedEl) limitedEl.textContent = quest.hunt_list[huntID].maxCount;
 				first = false;
 			}
-			list += `<option current="${quest.hunt_list[huntID].huntCount}" max="${quest.hunt_list[huntID].maxCount}">${processText$1(quest.hunt_list[huntID].mobName)}</option>`;
+			list += `<option current="${quest.hunt_list[huntID].huntCount}" max="${quest.hunt_list[huntID].maxCount}">${markupToHtml(quest.hunt_list[huntID].mobName)}</option>`;
 		}
 		list += "</select>";
 		const monsterEl = root.querySelector(".monster");
@@ -242545,8 +242825,8 @@ var init_QuestHelperCommon = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
 	init_Elements();
-	init_ItemInfo();
-	init_Navigation();
+	init_TextMarkup();
+	init_TextLinks();
 }));
 // src/UI/Components/Quest/Quest/QuestHelper.html?raw
 var QuestHelper_default$2;
@@ -242556,7 +242836,7 @@ var init_QuestHelper$2 = __esmMin((() => {
 // src/UI/Components/Quest/Quest/QuestHelper.css?raw
 var QuestHelper_default$1;
 var init_QuestHelper$1 = __esmMin((() => {
-	QuestHelper_default$1 = ":host {\r\n	top: 200px;\r\n	left: 582px;\r\n}\r\n\r\n#QuestInfo {\r\n	width: 342px;\r\n	height: 412px;\r\n}\r\n\r\n#QuestInfo .titlebar {\r\n	width: 342px;\r\n	height: 412px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-top-panel {\r\n	float: left;\r\n	width: 342px;\r\n	height: 16px;\r\n	display: flex;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-top-panel .quest-info-top-panel-title {\r\n	width: 342px;\r\n	margin-left: 15px;\r\n	margin-top: 2px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel {\r\n	float: left;\r\n	width: 342px;\r\n	height: 370px;\r\n	display: block;\r\n	overflow: auto;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-title-panel {\r\n	display: flex;\r\n	text-align: center;\r\n	align-items: center;\r\n	width: 342px;\r\n	height: 45px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-title-panel .quest-info-title-panel-text {\r\n	width: 342px;\r\n	font-weight: bold;\r\n	color: rgb(0, 0, 145);\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-description-panel {\r\n	width: 342px;\r\n	height: 110px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-description-panel .quest-info-description-panel-title {\r\n	display: table;\r\n	width: 342px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-description-panel .quest-info-description-panel-text {\r\n	width: 342px;\r\n	margin: 10px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-monster-panel {\r\n	border-top: lightblue dashed 1px;\r\n	width: 342px;\r\n	height: 90px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-monster-panel .quest-info-monster-panel-title {\r\n	width: 342px;\r\n	display: table;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-monster-panel .quest-info-monster-panel-text {\r\n	width: 342px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel {\r\n	border-top: lightblue dashed 1px;\r\n	width: 342px;\r\n	height: 100px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel .npc-sprite {\r\n	position: absolute;\r\n	top: 0px;\r\n	right: 0px;\r\n	width: 200px;\r\n	height: 200px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel .quest-info-reward-panel-title {\r\n	width: 342px;\r\n	display: table;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel .quest-info-reward-panel-text {\r\n	width: 342px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-bottom-panel {\r\n	float: left;\r\n	width: 342px;\r\n	height: 25px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-bottom-panel .quest-info-bottom-text {\r\n	width: 52px;\r\n	height: 25px;\r\n	float: left;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-bottom-panel .quest-info-bottom-text .quest-info-bottom-btn {\r\n	margin-top: 5px;\r\n	width: 42px;\r\n	height: 20px;\r\n	bottom: 4px;\r\n}\r\n\r\n.quest-ui-img-poring {\r\n	width: 10px;\r\n	height: 9px;\r\n	float: left;\r\n	margin: 5px;\r\n}\r\n\r\n.quest-ui-title-span {\r\n	float: left;\r\n	margin: 5px;\r\n	font-size: 0.65rem;\r\n}\r\n\r\n.quest-ui-text-span {\r\n	margin-top: 10px;\r\n}\r\n\r\n.quest-info-reward-ul {\r\n	list-style: none;\r\n}\r\n\r\n.quest-info-bottom-deadline-info-text {\r\n	color: red;\r\n	font-weight: bold;\r\n	display: table;\r\n	margin: 5px;\r\n}\r\n\r\n.quest-info-bottom-deadline-info {\r\n	width: 290px;\r\n	height: 25px;\r\n	float: left;\r\n	display: flex;\r\n}\r\n\r\n.quest-info-reward-li-base {\r\n	margin-left: 30px;\r\n}\r\n\r\n.quest-info-reward-li-job {\r\n	margin-left: 26px;\r\n}\r\n\r\n.quest-reward-item {\r\n	width: 38px;\r\n	height: 38px;\r\n	float: left;\r\n}\r\n\r\n.quest-icon {\r\n	width: 24px;\r\n	height: 24px;\r\n	margin: 7px;\r\n}\r\n\r\n.quest-reward-item-li {\r\n	margin-bottom: 5px;\r\n	display: table;\r\n}\r\n\r\n.quest-reward-item-name {\r\n	color: rgb(0, 0, 150);\r\n}\r\n\r\n.quest-reward-item-info {\r\n	float: left;\r\n	margin-left: 5px;\r\n}\r\n\r\n.quest-ui-monster-list {\r\n	list-style: none;\r\n	padding-left: 20px;\r\n}\r\n\r\n.item-link {\r\n	color: #0070c0;\r\n	cursor: pointer;\r\n}\r\n\r\n.item-link:hover {\r\n	color: #00a0ff;\r\n}\r\n\r\n.navi-link {\r\n	color: #c00000;\r\n	cursor: pointer;\r\n	text-decoration: underline;\r\n}\r\n\r\n.navi-link:hover {\r\n	color: #ff0000;\r\n}\r\n";
+	QuestHelper_default$1 = ":host {\r\n	top: 200px;\r\n	left: 582px;\r\n}\r\n\r\n#QuestInfo {\r\n	width: 342px;\r\n	height: 412px;\r\n}\r\n\r\n#QuestInfo .titlebar {\r\n	width: 342px;\r\n	height: 412px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-top-panel {\r\n	float: left;\r\n	width: 342px;\r\n	height: 16px;\r\n	display: flex;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-top-panel .quest-info-top-panel-title {\r\n	width: 342px;\r\n	margin-left: 15px;\r\n	margin-top: 2px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel {\r\n	float: left;\r\n	width: 342px;\r\n	height: 370px;\r\n	display: block;\r\n	overflow: auto;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-title-panel {\r\n	display: flex;\r\n	text-align: center;\r\n	align-items: center;\r\n	width: 342px;\r\n	height: 45px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-title-panel .quest-info-title-panel-text {\r\n	width: 342px;\r\n	font-weight: bold;\r\n	color: rgb(0, 0, 145);\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-description-panel {\r\n	width: 342px;\r\n	height: 110px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-description-panel .quest-info-description-panel-title {\r\n	display: table;\r\n	width: 342px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-description-panel .quest-info-description-panel-text {\r\n	width: 342px;\r\n	margin: 10px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-monster-panel {\r\n	border-top: lightblue dashed 1px;\r\n	width: 342px;\r\n	height: 90px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-monster-panel .quest-info-monster-panel-title {\r\n	width: 342px;\r\n	display: table;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-monster-panel .quest-info-monster-panel-text {\r\n	width: 342px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel {\r\n	border-top: lightblue dashed 1px;\r\n	width: 342px;\r\n	height: 100px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel .npc-sprite {\r\n	position: absolute;\r\n	top: 0px;\r\n	right: 0px;\r\n	width: 200px;\r\n	height: 200px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel .quest-info-reward-panel-title {\r\n	width: 342px;\r\n	display: table;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel .quest-info-reward-panel-text {\r\n	width: 342px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-bottom-panel {\r\n	float: left;\r\n	width: 342px;\r\n	height: 25px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-bottom-panel .quest-info-bottom-text {\r\n	width: 52px;\r\n	height: 25px;\r\n	float: left;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-bottom-panel .quest-info-bottom-text .quest-info-bottom-btn {\r\n	margin-top: 5px;\r\n	width: 42px;\r\n	height: 20px;\r\n	bottom: 4px;\r\n}\r\n\r\n.quest-ui-img-poring {\r\n	width: 10px;\r\n	height: 9px;\r\n	float: left;\r\n	margin: 5px;\r\n}\r\n\r\n.quest-ui-title-span {\r\n	float: left;\r\n	margin: 5px;\r\n	font-size: 0.65rem;\r\n}\r\n\r\n.quest-ui-text-span {\r\n	margin-top: 10px;\r\n}\r\n\r\n.quest-info-reward-ul {\r\n	list-style: none;\r\n}\r\n\r\n.quest-info-bottom-deadline-info-text {\r\n	color: red;\r\n	font-weight: bold;\r\n	display: table;\r\n	margin: 5px;\r\n}\r\n\r\n.quest-info-bottom-deadline-info {\r\n	width: 290px;\r\n	height: 25px;\r\n	float: left;\r\n	display: flex;\r\n}\r\n\r\n.quest-info-reward-li-base {\r\n	margin-left: 30px;\r\n}\r\n\r\n.quest-info-reward-li-job {\r\n	margin-left: 26px;\r\n}\r\n\r\n.quest-reward-item {\r\n	width: 38px;\r\n	height: 38px;\r\n	float: left;\r\n}\r\n\r\n.quest-icon {\r\n	width: 24px;\r\n	height: 24px;\r\n	margin: 7px;\r\n}\r\n\r\n.quest-reward-item-li {\r\n	margin-bottom: 5px;\r\n	display: table;\r\n}\r\n\r\n.quest-reward-item-name {\r\n	color: rgb(0, 0, 150);\r\n}\r\n\r\n.quest-reward-item-info {\r\n	float: left;\r\n	margin-left: 5px;\r\n}\r\n\r\n.quest-ui-monster-list {\r\n	list-style: none;\r\n	padding-left: 20px;\r\n}\r\n";
 }));
 // src/UI/Components/Quest/Quest/QuestHelper.js
 var QuestHelper_default;
@@ -242693,7 +242973,7 @@ var init_QuestHelperV1$2 = __esmMin((() => {
 // src/UI/Components/Quest/QuestV1/QuestHelperV1.css?raw
 var QuestHelperV1_default$1;
 var init_QuestHelperV1$1 = __esmMin((() => {
-	QuestHelperV1_default$1 = ":host {\r\n	top: 200px;\r\n	left: 582px;\r\n}\r\n\r\n#QuestInfoV1 {\r\n	width: 350px;\r\n	height: 375px;\r\n	overflow: hidden;\r\n}\r\n\r\n#QuestInfoV1 .titlebar {\r\n	width: 350px;\r\n	height: 375px;\r\n}\r\n\r\n#QuestInfoV1 .titlebar .content {\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#QuestInfoV1 .titlebar .content .quest-info-close-btn {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 2px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#QuestInfoV1 .titlebar .content .title {\r\n	position: absolute;\r\n	top: 60px;\r\n	left: 120px;\r\n}\r\n#QuestInfoV1 .titlebar .content .summary {\r\n	position: absolute;\r\n	top: 135px;\r\n	left: 25px;\r\n}\r\n#QuestInfoV1 .titlebar .content .objective {\r\n	position: absolute;\r\n	top: 283px;\r\n	left: 25px;\r\n	max-width: 300px;\r\n}\r\n#QuestInfoV1 .titlebar .content .monster {\r\n	position: absolute;\r\n	top: 341px;\r\n	left: 50px;\r\n}\r\n#QuestInfoV1 .titlebar .content .monster .monster-select {\r\n	border: none;\r\n	min-width: 110px;\r\n	max-width: 160px;\r\n}\r\n#QuestInfoV1 .titlebar .content .killed {\r\n	position: absolute;\r\n	top: 343px;\r\n	left: 215px;\r\n}\r\n#QuestInfoV1 .titlebar .content .limited {\r\n	position: absolute;\r\n	top: 343px;\r\n	left: 290px;\r\n}\r\n\r\n.item-link {\r\n	color: #0070c0;\r\n	cursor: pointer;\r\n}\r\n\r\n.item-link:hover {\r\n	color: #00a0ff;\r\n}\r\n\r\n.navi-link {\r\n	color: #c00000;\r\n	cursor: pointer;\r\n	text-decoration: underline;\r\n}\r\n\r\n.navi-link:hover {\r\n	color: #ff0000;\r\n}\r\n";
+	QuestHelperV1_default$1 = ":host {\r\n	top: 200px;\r\n	left: 582px;\r\n}\r\n\r\n#QuestInfoV1 {\r\n	width: 350px;\r\n	height: 375px;\r\n	overflow: hidden;\r\n}\r\n\r\n#QuestInfoV1 .titlebar {\r\n	width: 350px;\r\n	height: 375px;\r\n}\r\n\r\n#QuestInfoV1 .titlebar .content {\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#QuestInfoV1 .titlebar .content .quest-info-close-btn {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 2px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#QuestInfoV1 .titlebar .content .title {\r\n	position: absolute;\r\n	top: 60px;\r\n	left: 120px;\r\n}\r\n#QuestInfoV1 .titlebar .content .summary {\r\n	position: absolute;\r\n	top: 135px;\r\n	left: 25px;\r\n}\r\n#QuestInfoV1 .titlebar .content .objective {\r\n	position: absolute;\r\n	top: 283px;\r\n	left: 25px;\r\n	max-width: 300px;\r\n}\r\n#QuestInfoV1 .titlebar .content .monster {\r\n	position: absolute;\r\n	top: 341px;\r\n	left: 50px;\r\n}\r\n#QuestInfoV1 .titlebar .content .monster .monster-select {\r\n	border: none;\r\n	min-width: 110px;\r\n	max-width: 160px;\r\n}\r\n#QuestInfoV1 .titlebar .content .killed {\r\n	position: absolute;\r\n	top: 343px;\r\n	left: 215px;\r\n}\r\n#QuestInfoV1 .titlebar .content .limited {\r\n	position: absolute;\r\n	top: 343px;\r\n	left: 290px;\r\n}\r\n";
 }));
 // src/UI/Components/Quest/QuestV1/QuestHelperV1.js
 var QuestHelperV1_default;
@@ -252743,57 +253023,99 @@ var init_ItemInfo = __esmMin((() => {
 	Network.hookPacket(PACKET.ZC.CHANGE_ITEM_OPTION, onItemPreview);
 	ItemInfo_default = UIManager.addComponent(ItemInfo);
 }));
-// src/UI/Components/NpcBox/NpcBox.html?raw
-var NpcBox_default$2;
-var init_NpcBox$2 = __esmMin((() => {
-	NpcBox_default$2 = "<div id=\"NpcBox\">\r\n	<div class=\"border\">\r\n		<div class=\"content\"></div>\r\n		<div class=\"btns\">\r\n			<ui-button class=\"btn close\" bg=\"btn_close.bmp\" hover=\"btn_close_a.bmp\" down=\"btn_close_b.bmp\"></ui-button>\r\n			<ui-button class=\"btn next\" bg=\"btn_next.bmp\" hover=\"btn_next_a.bmp\" down=\"btn_next_b.bmp\"></ui-button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
-}));
-// src/UI/Components/NpcBox/NpcBox.css?raw
-var NpcBox_default$1;
-var init_NpcBox$1 = __esmMin((() => {
-	NpcBox_default$1 = ":host {\r\n	width: 276px;\r\n	height: 176px;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n\r\n#NpcBox {\r\n	position: absolute;\r\n	width: 276px;\r\n	height: 176px;\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	line-height: 18px;\r\n	letter-spacing: 0px;\r\n}\r\n#NpcBox .border {\r\n	border: 1px solid #c1c6c2;\r\n	width: 264px;\r\n	height: 164px;\r\n	padding: 5px;\r\n	border-radius: 5px;\r\n}\r\n#NpcBox .content {\r\n	white-space: pre-wrap;\r\n	background-color: #eff4f0;\r\n	width: 254px;\r\n	height: 130px;\r\n	overflow-y: auto;\r\n	padding: 5px;\r\n}\r\n#NpcBox .btns {\r\n	position: absolute;\r\n	bottom: 2px;\r\n	right: 8px;\r\n}\r\n#NpcBox .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	bottom: 4px;\r\n	display: none;\r\n}\r\n\r\n.item-link {\r\n	color: #0070c0;\r\n	cursor: pointer;\r\n}\r\n\r\n.item-link:hover {\r\n	color: #00a0ff;\r\n}\r\n\r\n.navi-link {\r\n	color: #c00000;\r\n	cursor: pointer;\r\n	text-decoration: underline;\r\n}\r\n\r\n.navi-link:hover {\r\n	color: #ff0000;\r\n}\r\n";
+// src/UI/GUI/TextLinks.js
+/**
+* Item: its description (the client's item collection window), the
+* <INFO> arguments being "itemId[,identity]"
+*
+* @param {string} info
+*/
+function openItem(info) {
+	const itemId = parseInt(info, 10);
+	if (!itemId) return;
+	if (ItemInfo_default.uid === itemId) {
+		ItemInfo_default.remove();
+		return;
+	}
+	ItemInfo_default.append();
+	ItemInfo_default.uid = itemId;
+	ItemInfo_default.setItem({
+		ITID: itemId,
+		IsIdentified: true
+	});
+}
+/**
+* Navigation: "map,x,y[,type,policy,option,target]"
+*
+* @param {string} info
+* @param {string} name
+*/
+function openNavigation(info, name) {
+	if (!info) return;
+	const shown = Navigation_default._host && getComputedStyle(Navigation_default._host).display !== "none";
+	if (Navigation_default.uid === info && shown) {
+		Navigation_default.hide();
+		return;
+	}
+	Navigation_default.show();
+	Navigation_default.uid = info;
+	Navigation_default.setNaviInfo(info, name);
+}
+/**
+* URL: the client opens it with the system's browser; here a new tab,
+* web addresses only. The client splits the link's info at its commas
+* (SplitTextLinkArguments) and opens the first part (Activate: GetLine(0)),
+* so a comma ends the address there too.
+*
+* @param {string} info
+*/
+function openUrl(info) {
+	const url = String(info).split(",")[0].trim();
+	if (/^https?:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");
+}
+/**
+* Quest: the quest window on that quest (CRenewQuestMgr::ShowQuestInfo).
+* Looked up when clicked: the quest window imports the windows that use
+* these links.
+*
+* @param {string} info - the quest id
+*/
+function openQuest(info) {
+	const questID = parseInt(info, 10);
+	if (!questID) return;
+	const Quest = UIManager.getComponent("Quest");
+	if (typeof Quest.showQuestInfo === "function") Quest.showQuestInfo(questID);
+}
+/**
+* Handle a click on a markup link
+*
+* @param {MouseEvent} event
+* @return {boolean} whether the click was on a link
+*/
+function onLinkClick(event) {
+	const link = event.target && event.target.closest && event.target.closest(".ro-link");
+	if (!link) return false;
+	const info = link.dataset.linkInfo || "";
+	switch (link.dataset.link) {
+		case "item":
+			openItem(info);
+			break;
+		case "navi":
+			openNavigation(info, link.dataset.linkName);
+			break;
+		case "quest":
+			openQuest(info);
+			break;
+		case "url": openUrl(info);
+	}
+	return true;
+}
+var init_TextLinks = __esmMin((() => {
+	init_ItemInfo();
+	init_Navigation();
+	init_UIManager();
 }));
 // src/UI/Components/NpcBox/NpcBox.js
-/**
-* Process NAVI tags in text
-*/
-function processNAVITags(text) {
-	if (!text) return "";
-	text = String(text);
-	return text.replace(/<NAVI>([^<]+)<INFO>([^<]+)<\/INFO><\/NAVI>/g, (match, displayName, naviInfo) => {
-		return `<span class="navi-link" data-navi-info="${naviInfo}" data-navi-name="${displayName}">${displayName}</span>`;
-	});
-}
-/**
-* Process ITEM tags in text
-*/
-function processItemTags(text) {
-	if (!text) return "";
-	if (typeof text !== "string") text = String(text);
-	return text.replace(/<(ITEMLINK|ITEM)>([\s\S]*?)<INFO>([\s\S]*?)<\/INFO><\/\1>/g, (match, tag, itemName, itemId) => {
-		return `<span class="item-link" data-item-id="${itemId}">${itemName}</span>`;
-	});
-}
-/**
-* Process color codes in text (^RRGGBB)
-*/
-function processColorCodes(text) {
-	if (!text) return "";
-	text = String(text);
-	return text.replace(/\^([0-9A-Fa-f]{6})/g, (match, color) => {
-		return `<span style="color:#${color}">`;
-	}).replace(/\^000000/g, "</span>");
-}
-/**
-* Process all text formatting
-*/
-function processText(text) {
-	if (!text) return "";
-	text = processItemTags(text);
-	text = processNAVITags(text);
-	text = processColorCodes(text);
-	return text;
-}
 function _isVisible$1(el) {
 	return !!el && getComputedStyle(el).display !== "none";
 }
@@ -252804,13 +253126,13 @@ var init_NpcBox = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
 	init_Elements();
-	init_ItemInfo();
-	init_Navigation();
 	init_NpcBox$2();
 	init_NpcBox$1();
 	init_NpcMenu();
 	init_InputBox();
-	NpcBox = new GUIComponent("NpcBox", NpcBox_default$1);
+	init_TextMarkup();
+	init_TextLinks();
+	NpcBox = new GUIComponent("NpcBox", NpcBox_default$1 + LINK_CSS);
 	NpcBox.render = () => NpcBox_default$2;
 	/**
 	* Freeze mouse — NPC dialog blocks interaction
@@ -252834,37 +253156,7 @@ var init_NpcBox = __esmMin((() => {
 		if (closeBtn) closeBtn.addEventListener("click", () => NpcBox.close());
 		const content = root.querySelector(".content");
 		if (content) content.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
-		root.addEventListener("click", (e) => {
-			const itemLink = e.target.closest(".item-link");
-			if (itemLink) {
-				const itemId = parseInt(itemLink.dataset.itemId, 10);
-				if (!itemId) return;
-				if (ItemInfo_default.uid === itemId) {
-					ItemInfo_default.remove();
-					return;
-				}
-				ItemInfo_default.append();
-				ItemInfo_default.uid = itemId;
-				ItemInfo_default.setItem({
-					ITID: itemId,
-					IsIdentified: true
-				});
-				return;
-			}
-			const naviLink = e.target.closest(".navi-link");
-			if (naviLink) {
-				const naviInfo = naviLink.dataset.naviInfo;
-				const displayName = naviLink.dataset.naviName;
-				if (!naviInfo) return;
-				if (Navigation_default.uid === naviInfo && Navigation_default._host && Navigation_default._host.style.display !== "none") {
-					Navigation_default.hide();
-					return;
-				}
-				Navigation_default.show();
-				Navigation_default.uid = naviInfo;
-				Navigation_default.setNaviInfo(naviInfo, displayName);
-			}
-		});
+		root.addEventListener("click", onLinkClick);
 		this.draggable();
 	};
 	/**
@@ -252928,7 +253220,7 @@ var init_NpcBox = __esmMin((() => {
 			content.textContent = "";
 		}
 		const div = document.createElement("div");
-		div.innerHTML = processText(text);
+		div.innerHTML = markupToHtml(text);
 		content.appendChild(div);
 	};
 	/**
@@ -254010,12 +254302,12 @@ var init_GuildStorageLog$1 = __esmMin((() => {
 * @param {string} html
 * @return {string}
 */
-function plainText(html) {
+function plainText$1(html) {
 	const template = document.createElement("template");
 	template.innerHTML = html;
 	return template.content.textContent;
 }
-var MSI$3, GUILDSTORAGE_LOG, GuildStorageLog, _received, _lists, _category, _page$2, GuildStorageLog_default;
+var MSI$6, GUILDSTORAGE_LOG, GuildStorageLog, _received, _lists, _category, _page$2, GuildStorageLog_default;
 var init_GuildStorageLog = __esmMin((() => {
 	init_DBManager();
 	init_Renderer();
@@ -254028,7 +254320,7 @@ var init_GuildStorageLog = __esmMin((() => {
 	init_Elements();
 	init_GuildStorageLog$2();
 	init_GuildStorageLog$1();
-	MSI$3 = {
+	MSI$6 = {
 		ITEM_IN_OUT: 2542,
 		LOG_FINISH: 2543,
 		UNKNOWN_ERROR: 2571
@@ -254053,7 +254345,7 @@ var init_GuildStorageLog = __esmMin((() => {
 	GuildStorageLog.init = function init() {
 		const root = this.getRoot();
 		this.draggable(root.querySelector(".titlebar"));
-		root.querySelector(".head.inout").textContent = DB.getMessage(MSI$3.ITEM_IN_OUT, "") || "In/Out";
+		root.querySelector(".head.inout").textContent = DB.getMessage(MSI$6.ITEM_IN_OUT, "") || "In/Out";
 		root.querySelectorAll(".tab").forEach((tab) => {
 			tab.addEventListener("mousedown", (event) => {
 				event.stopPropagation();
@@ -254083,11 +254375,11 @@ var init_GuildStorageLog = __esmMin((() => {
 				return;
 			case GUILDSTORAGE_LOG.EMPTY:
 				_received = [];
-				ChatBox_default.addText(DB.getMessage(MSI$3.LOG_FINISH), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(DB.getMessage(MSI$6.LOG_FINISH), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			default:
 				_received = [];
-				ChatBox_default.addText(DB.getMessage(MSI$3.UNKNOWN_ERROR), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(DB.getMessage(MSI$6.UNKNOWN_ERROR), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 		}
 	};
 	/**
@@ -254159,7 +254451,7 @@ var init_GuildStorageLog = __esmMin((() => {
 			icon.appendChild(image);
 			row.appendChild(icon);
 			[
-				["item", plainText(DB.getItemName(log))],
+				["item", plainText$1(DB.getItemName(log))],
 				["count", String(Math.abs(log.count))],
 				["name", log.name],
 				["time", log.time]
@@ -254294,7 +254586,7 @@ function getHotKeyString(index) {
 	];
 	if (index < 0 || index >= shortcutKeys.length) return "";
 	const scKey = shortcutKeys[index];
-	const shortcut = ShortCutControls_default.ShortCuts[scKey];
+	const shortcut = ShortCutPreferences.ShortCuts[scKey];
 	if (!shortcut) return "";
 	const key = shortcut.cust ? shortcut.cust.key : shortcut.init.key;
 	const alt = shortcut.cust ? shortcut.cust.alt : shortcut.init.alt;
@@ -254586,7 +254878,7 @@ function convertHotkeysToServerFormat() {
 		"Macro9",
 		"Macro10"
 	].forEach((key, index) => {
-		const shortcut = ShortCutControls_default.ShortCuts[key];
+		const shortcut = ShortCutPreferences.ShortCuts[key];
 		if (shortcut && shortcut.cust && shortcut.cust.emotion) serverData.data.EmotionHotkey[index] = shortcut.cust.emotion;
 	});
 	[
@@ -254627,7 +254919,7 @@ function convertHotkeysToServerFormat() {
 		"F4_8",
 		"F4_9"
 	].forEach((key, index) => {
-		const shortcut = ShortCutControls_default.ShortCuts[key];
+		const shortcut = ShortCutPreferences.ShortCuts[key];
 		if (shortcut) {
 			const keyData = shortcut.cust || shortcut.init;
 			serverData.data.UserHotkey_V2.SkillBar_1Tab.push({
@@ -254657,8 +254949,8 @@ function convertHotkeysFromServerFormat(serverData) {
 		];
 		serverData.data.EmotionHotkey.forEach((emotion, index) => {
 			if (emotion && emotionKeys[index]) {
-				if (!ShortCutControls_default.ShortCuts[emotionKeys[index]].cust) ShortCutControls_default.ShortCuts[emotionKeys[index]].cust = {};
-				ShortCutControls_default.ShortCuts[emotionKeys[index]].cust.emotion = emotion;
+				if (!ShortCutPreferences.ShortCuts[emotionKeys[index]].cust) ShortCutPreferences.ShortCuts[emotionKeys[index]].cust = {};
+				ShortCutPreferences.ShortCuts[emotionKeys[index]].cust.emotion = emotion;
 			}
 		});
 	}
@@ -254705,8 +254997,8 @@ function convertHotkeysFromServerFormat(serverData) {
 			if (skillData && skillData.index < shortcutKeys.length) {
 				const key = shortcutKeys[skillData.index];
 				if (key && skillData.key1) {
-					if (!ShortCutControls_default.ShortCuts[key].cust) ShortCutControls_default.ShortCuts[key].cust = {};
-					ShortCutControls_default.ShortCuts[key].cust.key = skillData.key1;
+					if (!ShortCutPreferences.ShortCuts[key].cust) ShortCutPreferences.ShortCuts[key].cust = {};
+					ShortCutPreferences.ShortCuts[key].cust.key = skillData.key1;
 				}
 			}
 		});
@@ -256068,7 +256360,7 @@ var init_Guild = __esmMin((() => {
 }));
 // src/Core/AIDriver.js
 var AIDriver_exports = /* @__PURE__ */ __exportAll({ default: () => AIDriver });
-var msg, resMsg, AIDriver;
+var msg$1, resMsg, AIDriver;
 var init_AIDriver = __esmMin((() => {
 	init_SessionStorage();
 	init_NetworkManager();
@@ -256081,7 +256373,7 @@ var init_AIDriver = __esmMin((() => {
 	init_UIManager();
 	init_CodepageManager();
 	init_LuaRuntime();
-	msg = {};
+	msg$1 = {};
 	resMsg = {};
 	AIDriver = class AIDriver {
 		static HOM_AGGRESSIVE = false;
@@ -256093,7 +256385,7 @@ var init_AIDriver = __esmMin((() => {
 		};
 		static init() {}
 		static setmsg(homId, str) {
-			if (!msg[homId]) msg[homId] = str;
+			if (!msg$1[homId]) msg$1[homId] = str;
 			else resMsg[homId] = str;
 		}
 		static addCTX() {
@@ -256228,9 +256520,9 @@ var init_AIDriver = __esmMin((() => {
 				ctx.GetTick = () => Date.now() - scriptStartTime;
 				ctx.GetMsgJS = (id) => {
 					let raw = "0";
-					if (id in msg) {
-						raw = msg[id];
-						delete msg[id];
+					if (id in msg$1) {
+						raw = msg$1[id];
+						delete msg$1[id];
 					}
 					return raw.split(",").map(Number);
 				};
@@ -264444,7 +264736,7 @@ function loadTexture$7(name, onSize) {
 		if (size) onSize(size[0], size[1]);
 		else _sizeWaiters.set(name, [..._sizeWaiters.get(name) || [], onSize]);
 	}
-	if (!name || _textures$8.has(name) || _images.has(name)) return name;
+	if (!name || _textures$8.has(name) || _images$2.has(name)) return name;
 	if (!_gl$1) {
 		_deferred.add(name);
 		return name;
@@ -264477,7 +264769,7 @@ function loadTexture$7(name, onSize) {
 * @param {HTMLCanvasElement|ImageData} image
 */
 function registerTexture(name, image) {
-	_images.set(name, image);
+	_images$2.set(name, image);
 	_sizes.set(name, [image.width, image.height]);
 	if (_gl$1) uploadImage(name);
 }
@@ -264492,7 +264784,7 @@ function uploadImage(name) {
 	const texture = gl.createTexture();
 	gl.bindTexture(gl.TEXTURE_2D, texture);
 	gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-	const image = _images.get(name);
+	const image = _images$2.get(name);
 	const width = powerOfTwo$1(image.width);
 	const height = powerOfTwo$1(image.height);
 	if (image.pixels) {
@@ -264525,7 +264817,7 @@ function initQueue(gl) {
 	const deferred = [..._deferred];
 	_deferred.clear();
 	deferred.forEach((name) => loadTexture$7(name));
-	for (const name of _images.keys()) if (!_textures$8.get(name)) uploadImage(name);
+	for (const name of _images$2.keys()) if (!_textures$8.get(name)) uploadImage(name);
 }
 /**
 * Drop every queued triangle without drawing it
@@ -264870,7 +265162,7 @@ function drawQueue(gl, queue, mode) {
 	if (mode.wrap && gl.bindSampler) gl.bindSampler(0, null);
 	if (!mode.keep) queue.clear();
 }
-var VERTEX_SHADER, FRAGMENT_SHADER, Queue$1, LIGHTMAP_STRIDE, _auxiliary, _queues, WHITE_TEXTURE, _textures$8, _sizes, _sizeWaiters, _gl$1, _generation$3, _deferred, _images, _program$30, _buffer$17, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
+var VERTEX_SHADER, FRAGMENT_SHADER, Queue$1, LIGHTMAP_STRIDE, _auxiliary, _queues, WHITE_TEXTURE, _textures$8, _sizes, _sizeWaiters, _gl$1, _generation$3, _deferred, _images$2, _program$30, _buffer$17, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
 var init_PrimRenderQueue = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -265015,7 +265307,7 @@ void main(void) {
 	_gl$1 = null;
 	_generation$3 = 0;
 	_deferred = /* @__PURE__ */ new Set();
-	_images = /* @__PURE__ */ new Map([[WHITE_TEXTURE, {
+	_images$2 = /* @__PURE__ */ new Map([[WHITE_TEXTURE, {
 		width: 1,
 		height: 1,
 		pixels: new Uint8Array([
@@ -287569,7 +287861,7 @@ var init_StrEffect = __esmMin((() => {
 	for (const id of STR_EFFECTS.keys()) registerRagEffect(id, StrEffect);
 }));
 // src/Renderer/Effects/Rag/Blind.js
-var f$129, SOURCE_BLEND$34, BLENDED$15, FRAME, HOLE, EDGE, Darkness, BLIND_EFFECTS, BlindEffect;
+var f$129, SOURCE_BLEND$34, BLENDED$15, FRAME, HOLE, EDGE$1, Darkness, BLIND_EFFECTS, BlindEffect;
 var init_Blind$2 = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -287581,7 +287873,7 @@ var init_Blind$2 = __esmMin((() => {
 	BLENDED$15 = 6;
 	FRAME = 100;
 	HOLE = 0;
-	EDGE = 1;
+	EDGE$1 = 1;
 	Darkness = class extends Primitive {
 		constructor() {
 			super();
@@ -287642,25 +287934,25 @@ var init_Blind$2 = __esmMin((() => {
 				vec3$3(far, 0, -near),
 				vec3$3(far, 0, far),
 				vec3$3(near, 0, far)
-			], EDGE, out);
+			], EDGE$1, out);
 			this.quad([
 				vec3$3(near, 0, near),
 				vec3$3(near, 0, far),
 				vec3$3(-far, 0, far),
 				vec3$3(-far, 0, near)
-			], EDGE, out);
+			], EDGE$1, out);
 			this.quad([
 				vec3$3(-near, 0, near),
 				vec3$3(-far, 0, near),
 				vec3$3(-far, 0, -far),
 				vec3$3(-near, 0, -far)
-			], EDGE, out);
+			], EDGE$1, out);
 			this.quad([
 				vec3$3(-near, 0, -near),
 				vec3$3(-near, 0, -far),
 				vec3$3(far, 0, -far),
 				vec3$3(far, 0, -near)
-			], EDGE, out);
+			], EDGE$1, out);
 		}
 		/** a quad of a texture, its four corners in turn, faced to the camera */
 		quad(corners, texture, out) {
@@ -289926,7 +290218,7 @@ function sheetsOf(id) {
 	if (!halo.looks) return halo.sheets;
 	return (g_serviceOptions.Get(229) ? halo.mine : halo.sheets).map((texture, index) => [texture, halo.looks[index]]);
 }
-var f$122, SOURCE_BLEND$27, ADDED$22, HEIGHT$6, WHITE$9, LOOKS$5, HaloSheet, MAELSTROM, MAELSTROM_MINE, GROUND_HALOS, GroundHaloEffect;
+var f$122, SOURCE_BLEND$27, ADDED$22, HEIGHT$8, WHITE$9, LOOKS$5, HaloSheet, MAELSTROM, MAELSTROM_MINE, GROUND_HALOS, GroundHaloEffect;
 var init_GroundHalo = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -289937,7 +290229,7 @@ var init_GroundHalo = __esmMin((() => {
 	f$122 = Math.fround;
 	SOURCE_BLEND$27 = 5;
 	ADDED$22 = 2;
-	HEIGHT$6 = -2;
+	HEIGHT$8 = -2;
 	WHITE$9 = [
 		255,
 		255,
@@ -290054,7 +290346,7 @@ var init_GroundHalo = __esmMin((() => {
 				270
 			].map((quarter) => {
 				const angle = (turn + quarter) % 360;
-				return vec3$3(f$122(f$122(g_angleTables[1508 + angle] * radius) + at.x), f$122(HEIGHT$6 + at.y), f$122(f$122(g_angleTables[786 + angle] * radius) + at.z));
+				return vec3$3(f$122(f$122(g_angleTables[1508 + angle] * radius) + at.x), f$122(HEIGHT$8 + at.y), f$122(f$122(g_angleTables[786 + angle] * radius) + at.z));
 			});
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -292199,7 +292491,7 @@ function swirls(folder, mine, plain, colored) {
 function crossImpact(kind) {
 	return ["line_pitch.tga", "line_red.tga"].flatMap((name) => [[kind, [CROSS_IMPACT_MINE + name, CROSS_IMPACT + name]], [kind + 1, [CROSS_IMPACT_MINE + name, CROSS_IMPACT + name]]]);
 }
-var f$116, SOURCE_BLEND$22, ADDED$16, BLENDED$7, HEIGHT$5, HALF$1, COLORS$3, Streaks$1, LINE, LINE_YELLOW, LAYERS$3, CROSS_IMPACT, CROSS_IMPACT_MINE, CHASING, CRUEL_BITE, QUILL_SPEAR, LINE_STREAKS, LineStreakEffect;
+var f$116, SOURCE_BLEND$22, ADDED$16, BLENDED$7, HEIGHT$7, HALF$1, COLORS$3, Streaks$1, LINE, LINE_YELLOW, LAYERS$3, CROSS_IMPACT, CROSS_IMPACT_MINE, CHASING, CRUEL_BITE, QUILL_SPEAR, LINE_STREAKS, LineStreakEffect;
 var init_LineStreak = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -292209,7 +292501,7 @@ var init_LineStreak = __esmMin((() => {
 	SOURCE_BLEND$22 = 5;
 	ADDED$16 = 2;
 	BLENDED$7 = 6;
-	HEIGHT$5 = -6;
+	HEIGHT$7 = -6;
 	HALF$1 = 100;
 	COLORS$3 = {
 		0: [
@@ -292442,7 +292734,7 @@ var init_LineStreak = __esmMin((() => {
 			const [startX, startZ] = along$2(angle, streak.position);
 			const [endX, endZ] = along$2(angle, f$116(streak.position + streak.length));
 			const at = this.render.position;
-			const point = (x, z) => vec3$3(f$116(x + at.x), f$116(HEIGHT$5 + at.y), f$116(z + at.z));
+			const point = (x, z) => vec3$3(f$116(x + at.x), f$116(HEIGHT$7 + at.y), f$116(z + at.z));
 			const corners = [
 				point(f$116(nearX + endX), f$116(nearZ + endZ)),
 				point(f$116(nearX + startX), f$116(nearZ + startZ)),
@@ -300371,7 +300663,7 @@ function heading$4(x, y) {
 	for (let angle = 0; angle <= 180; angle++) if (normalX >= cosine$53(angle)) return normalY >= 0 ? angle : 360 - angle;
 	return 180;
 }
-var f$79, SHADES$2, TEXTURES$4, HEIGHT$4, Flakes, ColdThrowEffect, COLD_THROWS;
+var f$79, SHADES$2, TEXTURES$4, HEIGHT$6, Flakes, ColdThrowEffect, COLD_THROWS;
 var init_ColdThrow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -300408,7 +300700,7 @@ var init_ColdThrow = __esmMin((() => {
 		"effect\\E9_snow02.tga",
 		"effect\\E9_snow03.tga"
 	];
-	HEIGHT$4 = 12;
+	HEIGHT$6 = 12;
 	Flakes = class extends Primitive {
 		constructor() {
 			super();
@@ -300489,7 +300781,7 @@ var init_ColdThrow = __esmMin((() => {
 				});
 				for (let trail = 0; trail < 5; trail++) {
 					const along = Math.max(f$79(f$79(f$79(length / this.ticks) * flake.age) - trail * 2), 0);
-					const base = vec3$3(f$79(f$79(along * cosine$53(flake.way)) + at.x), f$79(at.y - HEIGHT$4), f$79(f$79(along * sine$48(flake.way)) + at.z));
+					const base = vec3$3(f$79(f$79(along * cosine$53(flake.way)) + at.x), f$79(at.y - HEIGHT$6), f$79(f$79(along * sine$48(flake.way)) + at.z));
 					const [one, two, three, four] = square.map((point) => vec3$3(f$79(base.x + point.x), f$79(base.y + point.y), f$79(base.z + point.z)));
 					const alpha = trail > 0 ? Math.max(0, toInt16(flake.alpha - 20 * (5 + trail))) : flake.alpha;
 					teiRect(this, [
@@ -303745,7 +304037,7 @@ function corner$8(point, view, color, u, v) {
 	vertex.v = v;
 	return vertex;
 }
-var f$57, FRAMES$2, TICKS_PER_FRAME$2, ALPHA$3, HEIGHT$3, SOURCE_BLEND$10, DESTINATION_BLEND$8, DEFAULT_SIZE, SMALLEST, DEFAULT_TURN, WaterPool, MapWaterBelow;
+var f$57, FRAMES$2, TICKS_PER_FRAME$2, ALPHA$3, HEIGHT$5, SOURCE_BLEND$10, DESTINATION_BLEND$8, DEFAULT_SIZE, SMALLEST, DEFAULT_TURN, WaterPool, MapWaterBelow;
 var init_MapWaterBelow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -303756,7 +304048,7 @@ var init_MapWaterBelow = __esmMin((() => {
 	FRAMES$2 = 51;
 	TICKS_PER_FRAME$2 = 4;
 	ALPHA$3 = 200;
-	HEIGHT$3 = -2;
+	HEIGHT$5 = -2;
 	SOURCE_BLEND$10 = 5;
 	DESTINATION_BLEND$8 = 6;
 	DEFAULT_SIZE = 20;
@@ -303817,7 +304109,7 @@ var init_MapWaterBelow = __esmMin((() => {
 			const destinationBlend = (channels[3] !== -1 ? channels[3] : this.blend) >>> 0;
 			const radius = f$57(f$57(sine$78(this.swell) + 1) * f$57(this.size * .10000000149011612)) + this.size * .8;
 			const position = this.render.position;
-			const at = (angle) => vec3$3(f$57(f$57(cosine$37(angle) * radius) + position.x), f$57(HEIGHT$3 + position.y), f$57(f$57(sine$78(angle) * radius) + position.z));
+			const at = (angle) => vec3$3(f$57(f$57(cosine$37(angle) * radius) + position.x), f$57(HEIGHT$5 + position.y), f$57(f$57(sine$78(angle) * radius) + position.z));
 			const first = this.turn;
 			const second = first + (first < 270 ? 90 : -270);
 			const third = quarterOn$1(second);
@@ -304801,7 +305093,7 @@ function cosine$31(degrees) {
 function random$22(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$51, FRAMES$1, WIDTH, FlameJet, FireThrowEffect;
+var f$51, FRAMES$1, WIDTH$1, FlameJet, FireThrowEffect;
 var init_FireThrow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -304812,7 +305104,7 @@ var init_FireThrow = __esmMin((() => {
 	init_CloudTrail();
 	f$51 = Math.fround;
 	FRAMES$1 = 13;
-	WIDTH = 12;
+	WIDTH$1 = 12;
 	FlameJet = class extends Primitive {
 		constructor() {
 			super();
@@ -304863,7 +305155,7 @@ var init_FireThrow = __esmMin((() => {
 			const dz = f$51(this.target.z - at.z);
 			const twelfth = f$51(f$51(Math.sqrt(f$51(f$51(dx * dx) + f$51(dz * dz)))) / 12);
 			for (let step = 4; step < 18; step++) {
-				const radius = f$51(f$51(f$51(f$51(WIDTH * step) / 14) * (step + 46)) / 50);
+				const radius = f$51(f$51(f$51(f$51(WIDTH$1 * step) / 14) * (step + 46)) / 50);
 				const [first, second, third, fourth] = [
 					135,
 					45,
@@ -305151,7 +305443,7 @@ function place$1(angle) {
 		}
 	};
 }
-var f$49, RADIUS$3, HEIGHT$2, ROUND, STEP$6, COLOR$5, Dome, Burst, HalfSphereEffect;
+var f$49, RADIUS$3, HEIGHT$4, ROUND, STEP$6, COLOR$5, Dome, Burst, HalfSphereEffect;
 var init_HalfSphere = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -305161,7 +305453,7 @@ var init_HalfSphere = __esmMin((() => {
 	init_CastRing$1();
 	f$49 = Math.fround;
 	RADIUS$3 = 8;
-	HEIGHT$2 = 8;
+	HEIGHT$4 = 8;
 	ROUND = 180;
 	STEP$6 = 18;
 	COLOR$5 = [
@@ -305210,7 +305502,7 @@ var init_HalfSphere = __esmMin((() => {
 		point(down, round) {
 			const across = f$49(sine$22(down) * RADIUS$3);
 			const at = this.render.position;
-			return vec3$3(f$49(f$49(f$49(cosine$29(round) * across) + this.offset.x) + at.x), f$49(f$49(f$49(cosine$29(down) * RADIUS$3) - HEIGHT$2) + at.y), f$49(f$49(f$49(sine$22(round) * across) + this.offset.z) + at.z));
+			return vec3$3(f$49(f$49(f$49(cosine$29(round) * across) + this.offset.x) + at.x), f$49(f$49(f$49(cosine$29(down) * RADIUS$3) - HEIGHT$4) + at.y), f$49(f$49(f$49(sine$22(round) * across) + this.offset.z) + at.z));
 		}
 		draw() {
 			if (!g_session.IsEffectRenderEnabled() || !this.IsPartyVisible()) return;
@@ -305293,7 +305585,7 @@ var init_HalfSphere = __esmMin((() => {
 					const round = count === 360 ? ring.round : ring.round + count >= 360 ? ring.round + count - 360 : ring.round + count;
 					const edge = (distance, shift) => {
 						const reach = f$49(sine$22(round) * distance);
-						return vec3$3(f$49(f$49(across.x * reach) + shift.x), f$49(f$49(cosine$29(round) * distance) - HEIGHT$2), f$49(f$49(across.z * reach) + shift.z));
+						return vec3$3(f$49(f$49(across.x * reach) + shift.x), f$49(f$49(cosine$29(round) * distance) - HEIGHT$4), f$49(f$49(across.z * reach) + shift.z));
 					};
 					const current = {
 						foot: edge(RADIUS$3, this.offset),
@@ -305517,7 +305809,7 @@ function cosine$27(degrees) {
 function random$19(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$47, SIZE$1, HEIGHT$1, BLUES, SpinningBox, HermodeCubeEffect;
+var f$47, SIZE$1, HEIGHT$3, BLUES, SpinningBox, HermodeCubeEffect;
 var init_HermodeCube = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -305526,7 +305818,7 @@ var init_HermodeCube = __esmMin((() => {
 	init_TeiRect();
 	f$47 = Math.fround;
 	SIZE$1 = f$47(1.6);
-	HEIGHT$1 = -12;
+	HEIGHT$3 = -12;
 	BLUES = [
 		250,
 		220,
@@ -305575,7 +305867,7 @@ var init_HermodeCube = __esmMin((() => {
 			const at = this.render.position;
 			const breath = f$47(f$47(SIZE$1 * f$47(.1)) * f$47(sine$20(this.phase) + 1));
 			const radius = SIZE$1 * .8 + breath;
-			const top = f$47(HEIGHT$1 + f$47(sine$20(this.turn) * 2));
+			const top = f$47(HEIGHT$3 + f$47(sine$20(this.turn) * 2));
 			const [a, b, c, d] = [
 				0,
 				90,
@@ -341736,7 +342028,7 @@ function Init$11() {
 	this.renderLayer = renderLayer;
 	this.renderEntity = renderEntity;
 }
-var WALK_CELL_SIZE, WALK_DIST_TO_MOTION, CART_DIST_TO_MOTION, ACT_TICK_MS$2, MSGEFFECT_TICK_MS, _snapshotPool, _scratchPosition, _scratchColor, _footprints, renderGUI, SPRITE_LIFT, calculateBoundingRect, MADOGEAR_JOBS, renderEntity, OUTLINE_FORM_SHIFTS, OUTLINE_LAYER_SHIFTS, renderElement;
+var WALK_CELL_SIZE, WALK_DIST_TO_MOTION, CART_DIST_TO_MOTION, ACT_TICK_MS$2, NO_SHADOW_JOBS, MSGEFFECT_TICK_MS, _snapshotPool, _scratchPosition, _scratchColor, _footprints, renderGUI, SPRITE_LIFT, calculateBoundingRect, MADOGEAR_JOBS, renderEntity, OUTLINE_FORM_SHIFTS, OUTLINE_LAYER_SHIFTS, renderElement;
 var init_EntityRender = __esmMin((() => {
 	init_gl_matrix();
 	init_Camera();
@@ -341757,6 +342049,12 @@ var init_EntityRender = __esmMin((() => {
 	WALK_DIST_TO_MOTION = WALK_CELL_SIZE * .37 * 4;
 	CART_DIST_TO_MOTION = WALK_CELL_SIZE * .23 * 4;
 	ACT_TICK_MS$2 = 24;
+	NO_SHADOW_JOBS = /* @__PURE__ */ new Set([
+		45,
+		104,
+		111,
+		139
+	]);
 	MSGEFFECT_TICK_MS = 16;
 	_snapshotPool = [];
 	_scratchPosition = /* @__PURE__ */ new Float32Array(3);
@@ -341903,7 +342201,7 @@ var init_EntityRender = __esmMin((() => {
 			const direction = (Camera.direction + this.direction + 8) % 8;
 			const behind = direction > 1 && direction < 6;
 			const self = this;
-			if ((this.objecttype === this.constructor.TYPE_PC ? action !== this.ACTION.DIE && action !== this.ACTION.SIT : action === this.ACTION.DIE || !this.remove_tick && this.effectColor[3] >= 1) && this.job !== 45 && !this.hideShadow && this._effectStateColor[3] !== 0) {
+			if ((this.objecttype === this.constructor.TYPE_PC ? action !== this.ACTION.DIE && action !== this.ACTION.SIT : action === this.ACTION.DIE || !this.remove_tick && this.effectColor[3] >= 1) && !NO_SHADOW_JOBS.has(this.job) && !this.hideShadow && this._effectStateColor[3] !== 0) {
 				SpriteRenderer.zIndex = -1;
 				SpriteRenderer.position[0] = this.position[0];
 				SpriteRenderer.position[1] = this.position[1];
@@ -349197,7 +349495,7 @@ function onSkillHit(skillId, srcEntity, dstEntity) {
 */
 function onNotifySkill(skillId, level, srcEntity, dstEntity) {
 	if (!dstEntity) return false;
-	if (!NOTIFY.has(skillId)) return false;
+	if (!NOTIFY$1.has(skillId)) return false;
 	try {
 		NotifySkillEffectMethods.NotifySkillEffect.call(g_modeMgr.GetGameMode(), skillId, level, actorOf(srcEntity), actorOf(dstEntity));
 	} catch (error) {
@@ -349462,7 +349760,7 @@ function drawsCastEffects(skillId) {
 	else return false;
 	return effectLists.HasAllocator(id);
 }
-var PREFIX_4TH, TT_MIN_EFFECT_ON_OFF$4, AM_SETPOS$3, FEATHER_OFFSETS, SONIC_CLAW_WAVES, ON_SKILL_EFFECT, ON_SKILL_HIT, ON_SKILL_DAMAGE, ON_GROUND_SKILL_EFFECT, ON_SKILL_CAST, CAST_DEFAULT_MAP, CLASS_SKILL_CAST, SKILL_ACTION_IDS, CAST_SOUND, CAST_ON_CELL, REPLACED, _classMethods, _failed$1, skillActionMgr, SKILL_USE, NOTIFY, JT_DRAGON_KNIGHTS, JT_ABYSS_CHASER, JT_COIN_JOBS, AM_SET_DURATION, MAGIC_TARGET_IDS, HANDLED;
+var PREFIX_4TH, TT_MIN_EFFECT_ON_OFF$4, AM_SETPOS$3, FEATHER_OFFSETS, SONIC_CLAW_WAVES, ON_SKILL_EFFECT, ON_SKILL_HIT, ON_SKILL_DAMAGE, ON_GROUND_SKILL_EFFECT, ON_SKILL_CAST, CAST_DEFAULT_MAP, CLASS_SKILL_CAST, SKILL_ACTION_IDS, CAST_SOUND, CAST_ON_CELL, REPLACED, _classMethods, _failed$1, skillActionMgr, SKILL_USE, NOTIFY$1, JT_DRAGON_KNIGHTS, JT_ABYSS_CHASER, JT_COIN_JOBS, AM_SET_DURATION, MAGIC_TARGET_IDS, HANDLED;
 var init_SkillActions = __esmMin((() => {
 	init_CppRuntime();
 	init_RagEffectData();
@@ -351314,7 +351612,7 @@ var init_SkillActions = __esmMin((() => {
 	Object.assign(g_skillActionMgr, skillActionMgr);
 	g_modeMgr.GetGameMode().LaunchTargetEffect = SkillUseEffectMethods.LaunchTargetEffect;
 	SKILL_USE = new Set(SKILL_USE_EFFECT_IDS);
-	NOTIFY = new Set(NOTIFY_SKILL_EFFECT_IDS);
+	NOTIFY$1 = new Set(NOTIFY_SKILL_EFFECT_IDS);
 	JT_DRAGON_KNIGHTS = [
 		4252,
 		4265,
@@ -351338,7 +351636,7 @@ var init_SkillActions = __esmMin((() => {
 		damage: [.../* @__PURE__ */ new Set([...Object.keys(ON_SKILL_DAMAGE).map(Number), ...classSkills("OnSkillDamage")])],
 		ground: [.../* @__PURE__ */ new Set([...Object.keys(ON_GROUND_SKILL_EFFECT).map(Number), ...classSkills("OnGroundSkillEffect")])],
 		groundCast: classSkills("OnGroundSkillCast"),
-		notify: [...NOTIFY],
+		notify: [...NOTIFY$1],
 		cast: [
 			...Object.keys(ON_SKILL_CAST).map(Number),
 			SkillConst_default.NC_ARMSCANNON,
@@ -359863,7 +360161,7 @@ function corner(point, view, color, u, v) {
 	vertex.v = v;
 	return vertex;
 }
-var f, KINDS, RINGS, RING_STEP, PANELS, PANEL_DEGREES, PANELS_TEXTURE, STAGGER, QUARTER, RISE, SINK, HEIGHT, LEAN, SOURCE_BLEND, DESTINATION_BLEND, BOTTOM_V, PillarRings, MapPillar;
+var f, KINDS, RINGS, RING_STEP, PANELS, PANEL_DEGREES, PANELS_TEXTURE, STAGGER, QUARTER, RISE, SINK, HEIGHT$2, LEAN, SOURCE_BLEND, DESTINATION_BLEND, BOTTOM_V, PillarRings, MapPillar;
 var init_MapPillar = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -359922,7 +360220,7 @@ var init_MapPillar = __esmMin((() => {
 	QUARTER = 90;
 	RISE = 200;
 	SINK = 800;
-	HEIGHT = 120;
+	HEIGHT$2 = 120;
 	LEAN = 89;
 	SOURCE_BLEND = 5;
 	DESTINATION_BLEND = 2;
@@ -359951,7 +360249,7 @@ var init_MapPillar = __esmMin((() => {
 				/** the angle of its first panel's edge, in degrees */
 				turn: index * QUARTER,
 				distance: f(f(index * RING_STEP) + kind.inner),
-				top: HEIGHT,
+				top: HEIGHT$2,
 				height: 0
 			}));
 		}
@@ -394384,6 +394682,8 @@ function createDBLoadPlan(DB, context) {
 		loadWorldMapInfo(DB.LUA_PATH + "worldviewdata/", onLoad());
 		ExternalSettings.reset();
 		loadExternalSettings(DB.LUA_PATH + "service_korea/externalsettings_kr.lub", null, onLoad());
+		SelectPackageItemTable.fill(null);
+		if (PACKETVER.value >= 20220216) loadLuaValue(DB.LUA_PATH + "SelectPackage/SelectPackageItem_Cln.lub", "SelectPackageItemData", (json) => SelectPackageItemTable.fill(json), onLoad());
 		PrivateAirship.reset();
 		if (PACKETVER.value >= 20180321) tryLoadLuaAliases(loadPrivateAirship, getSystemAliases("System/PrivateAirplane.lub", usingEnglishProject, ["System/PrivateAirplane_True.lub"]), null, onLoad());
 		const onTownInfoEnd = onLoad();
@@ -394432,6 +394732,7 @@ var init_DBLoadPlan = __esmMin((() => {
 	init_SkillDelayList();
 	init_SkillConst();
 	init_SkillLoaders();
+	init_SelectPackageItemTable();
 	init_preload_helper();
 }));
 // src/DB/Bootstrap/DBBootstrap.js
@@ -428791,21 +429092,6 @@ var init_ItemLink = __esmMin((() => {
 	init_PacketVerManager();
 	init_Base62();
 }));
-// src/DB/System/Formatting.js
-function formatUnixDate$1(unixTimestamp) {
-	const d = /* @__PURE__ */ new Date(unixTimestamp * 1e3);
-	return String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getDate()).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-}
-function formatMsgToHtml(msg) {
-	let hasOpenSpan = false;
-	msg = msg.replace(/\^([0-9a-fA-F]{6})/g, (_, color) => {
-		const close = hasOpenSpan ? "</span>" : "";
-		hasOpenSpan = true;
-		return close + `<span style="color:#${color}">`;
-	});
-	if (hasOpenSpan) msg += "</span>";
-	return msg;
-}
 // src/DB/DBManager.js
 var DBManager_exports = /* @__PURE__ */ __exportAll({ default: () => DB });
 var initialJobGroups, DB, EquipmentRules, NavigationSystem, ActorResourcePaths, PetDatabase, signBoards, systemDatabase, itemDatabase, mapDatabase, ownerNames, emblemLoader, bootstrap;
@@ -437517,6 +437803,7 @@ var init_UIProxy = __esmMin((() => {
 var GUIComponent;
 var init_GUIComponent = __esmMin((() => {
 	init_Common$1();
+	init_ButtonTooltip();
 	init_MouseEventHandler();
 	init_SessionStorage();
 	init_WhenDrawn();
@@ -437604,6 +437891,7 @@ var init_GUIComponent = __esmMin((() => {
 			document.body.appendChild(this._host);
 			if (this.init) this.init();
 			this._setupMouseMode();
+			attachFrameTooltips(this);
 			this._host.remove();
 			whenDrawn.suspend(this._host);
 		}
@@ -446099,6 +446387,410 @@ var init_LaphineUpg = __esmMin((() => {
 	Network.hookPacket(PACKET.ZC.RANDOM_UPGRADE_ITEM_UI_OPEN, onOpenLaphineUpgUI);
 	Network.hookPacket(PACKET.ZC.ACK_RANDOM_UPGRADE_ITEM, onLaphineUpgResult);
 	LaphineUpg_default = UIManager.addComponent(LaphineUpg);
+}));
+// src/UI/Components/SelectPackageItemBox/SelectPackageItemBox.html?raw
+var SelectPackageItemBox_default$2;
+var init_SelectPackageItemBox$2 = __esmMin((() => {
+	SelectPackageItemBox_default$2 = "<div id=\"SelectPackageItemBox\">\r\n	<div class=\"body\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<div class=\"title\"></div>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n			down=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<div class=\"list tabs\"></div>\r\n	<div class=\"list items\"></div>\r\n\r\n	<div class=\"btnbar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/btnbar_left2.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/btnbar_right2.bmp\"></ui-image></div>\r\n	</div>\r\n	<div class=\"button ok disabled\">\r\n		<div class=\"face\"></div>\r\n		<span class=\"label\"></span>\r\n	</div>\r\n	<div class=\"button cancel\">\r\n		<div class=\"face\"></div>\r\n		<span class=\"label\"></span>\r\n	</div>\r\n\r\n	<div class=\"overlay\"></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/SelectPackageItemBox/SelectPackageItemBox.css?raw
+var SelectPackageItemBox_default$1;
+var init_SelectPackageItemBox$1 = __esmMin((() => {
+	SelectPackageItemBox_default$1 = "/*\r\n * CUISelectPackageItemBox: a 387x283 frame, its lists and buttons placed by\r\n * OnCreate.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#SelectPackageItemBox {\r\n	position: relative;\r\n	width: 387px;\r\n	height: 283px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#SelectPackageItemBox .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n}\r\n\r\n/* Title bar: titlebar_left, titlebar_mid tiled, titlebar_right; the system\r\n   button at (3, 3), the box's name at (18, 0), close at (373, 3) */\r\n#SelectPackageItemBox .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#SelectPackageItemBox .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	background-repeat: repeat-x;\r\n}\r\n#SelectPackageItemBox .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#SelectPackageItemBox .titlebar .left {\r\n	left: 0;\r\n}\r\n#SelectPackageItemBox .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#SelectPackageItemBox .titlebar .right {\r\n	right: 0;\r\n}\r\n#SelectPackageItemBox .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#SelectPackageItemBox .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 250px;\r\n	height: 17px;\r\n	line-height: 19px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n#SelectPackageItemBox .titlebar .close {\r\n	position: absolute;\r\n	left: 373px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n}\r\n\r\n/* Two CUIListBoxEx, rows 34 high: the tabs at (1, 17), 172x238, their\r\n   scroll bar on the left; the items at (173, 17), 213x238, the scroll bar\r\n   on the right */\r\n#SelectPackageItemBox .list {\r\n	position: absolute;\r\n	top: 17px;\r\n	height: 238px;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#SelectPackageItemBox .list.tabs {\r\n	left: 1px;\r\n	width: 172px;\r\n	/* the tabs stay at x 13, with or without the bar */\r\n	padding-right: 0 !important;\r\n}\r\n#SelectPackageItemBox .list.tabs > .ro-custom-scrollbar {\r\n	left: 0;\r\n	right: auto;\r\n}\r\n#SelectPackageItemBox .list.items {\r\n	left: 173px;\r\n	width: 213px;\r\n}\r\n\r\n/* A tab: btn_set_list, or btn_set_press when chosen or under the mouse; its\r\n   name at (11, 0) in 148x34, centred on the row */\r\n#SelectPackageItemBox .tab {\r\n	position: relative;\r\n	width: 159px;\r\n	height: 34px;\r\n	margin-left: 13px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SelectPackageItemBox .tab .name {\r\n	position: absolute;\r\n	left: 11px;\r\n	top: 0;\r\n	width: 148px;\r\n	height: 34px;\r\n	line-height: 36px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n\r\n/* An item: item_list (_time, _ranop, _timeran), the item at (6, 5), its\r\n   name at (45, 5) in 148x24, centred and cut to fit */\r\n#SelectPackageItemBox .item {\r\n	position: relative;\r\n	width: 200px;\r\n	height: 34px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SelectPackageItemBox .item .icon {\r\n	position: absolute;\r\n	left: 6px;\r\n	top: 5px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SelectPackageItemBox .item .grade {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 12px;\r\n	width: 12px;\r\n	height: 12px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SelectPackageItemBox .item .count {\r\n	position: absolute;\r\n	right: -1px;\r\n	bottom: -1px;\r\n	font-size: 11px;\r\n	line-height: 11px;\r\n	text-shadow:\r\n		1px 0 white,\r\n		-1px 0 white,\r\n		0 1px white,\r\n		0 -1px white;\r\n}\r\n#SelectPackageItemBox .item .name {\r\n	position: absolute;\r\n	left: 45px;\r\n	top: 5px;\r\n	width: 148px;\r\n	height: 24px;\r\n	line-height: 26px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	text-shadow: 1px 1px #e7e7e7;\r\n}\r\n\r\n/* DrawButtonBar(2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#SelectPackageItemBox .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#SelectPackageItemBox .btnbar .piece {\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#SelectPackageItemBox .btnbar .left {\r\n	left: 0;\r\n}\r\n#SelectPackageItemBox .btnbar .mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n#SelectPackageItemBox .btnbar .right {\r\n	right: 0;\r\n}\r\n\r\n/* CUIBasicButton: btn_<state>_left, _mid tiled, _right, 42x20 (SetAutoWidth\r\n   widens it only past the width of its label in Gulim, so \"Confirm\" in Arial\r\n   runs over its edges); the label centred, in black over a lighter copy one\r\n   pixel down and right (white under black when hovered) */\r\n#SelectPackageItemBox .button {\r\n	position: absolute;\r\n	top: 259px;\r\n	width: 42px;\r\n	height: 20px;\r\n	cursor: pointer;\r\n}\r\n#SelectPackageItemBox .button.ok {\r\n	left: 279px;\r\n}\r\n#SelectPackageItemBox .button.cancel {\r\n	left: 331px;\r\n}\r\n#SelectPackageItemBox .button .face {\r\n	position: absolute;\r\n	inset: 0;\r\n	background-repeat: no-repeat, no-repeat, repeat-x;\r\n	background-position:\r\n		left top,\r\n		right top,\r\n		6px top;\r\n	background-size:\r\n		6px 20px,\r\n		6px 20px,\r\n		calc(100% - 12px) 20px;\r\n}\r\n#SelectPackageItemBox .button .label {\r\n	position: absolute;\r\n	left: 50%;\r\n	top: 0;\r\n	transform: translateX(-50%);\r\n	height: 20px;\r\n	line-height: 20px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n}\r\n#SelectPackageItemBox .button.hover .label {\r\n	text-shadow: -1px -1px white;\r\n	transform: translate(calc(1px - 50%), 1px);\r\n}\r\n#SelectPackageItemBox .button.down .label {\r\n	text-shadow: 1px 1px #c7a796;\r\n}\r\n#SelectPackageItemBox .button.disabled {\r\n	cursor: default;\r\n}\r\n#SelectPackageItemBox .button.disabled .label {\r\n	color: #6f6f6f;\r\n	text-shadow: 1px 1px #e2e2e2;\r\n}\r\n\r\n/* The item's name under the mouse */\r\n#SelectPackageItemBox .overlay {\r\n	position: absolute;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	border-radius: 3px;\r\n	padding: 4px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n	pointer-events: none;\r\n}\r\n";
+}));
+// src/UI/Components/SelectPackageItemBox/SelectPackageItemBox.js
+/**
+* Load an interface bitmap once, then hand its URL over
+*
+* @param {string} path - under the interface folder
+* @param {function} callback
+*/
+function loadImage$1(path, callback) {
+	if (_images$1[path]) {
+		callback(_images$1[path]);
+		return;
+	}
+	Client.loadFile(DB.INTERFACE_PATH + path, (url) => {
+		_images$1[path] = url;
+		callback(url);
+	});
+}
+/**
+* CUIBasicButton::Paint: left, right and the middle tiled between them
+*
+* @param {HTMLElement} button
+* @param {string} state - normal, hover, down or disabled
+*/
+function paintButton$1(button, state) {
+	const face = button.querySelector(".face");
+	const name = BUTTON_FACES[state];
+	const parts = [
+		"left",
+		"right",
+		"mid"
+	].map((part) => `basic_interface/btn_${name}_${part}.bmp`);
+	const urls = [];
+	parts.forEach((path, i) => {
+		loadImage$1(path, (url) => {
+			urls[i] = url;
+			if (urls.filter(Boolean).length === parts.length && button.dataset.state === state) face.style.backgroundImage = urls.map((u) => `url(${u})`).join(", ");
+		});
+	});
+	button.dataset.state = state;
+	button.classList.toggle("hover", state === "hover");
+	button.classList.toggle("down", state === "down");
+}
+/**
+* A basic button: its label, its states and what a click does
+*
+* @param {HTMLElement} button
+* @param {string} label
+* @param {function} onClick
+*/
+function setupButton(button, label, onClick) {
+	button.querySelector(".label").textContent = label;
+	const state = () => button.classList.contains("disabled") ? "disabled" : "normal";
+	paintButton$1(button, state());
+	button.addEventListener("mouseenter", () => !button.classList.contains("disabled") && paintButton$1(button, "hover"));
+	button.addEventListener("mouseleave", () => paintButton$1(button, state()));
+	button.addEventListener("mousedown", (event) => {
+		event.stopPropagation();
+		if (event.button === 0 && !button.classList.contains("disabled")) paintButton$1(button, "down");
+	});
+	button.addEventListener("mouseup", (event) => {
+		if (event.button !== 0 || button.dataset.state !== "down") return;
+		paintButton$1(button, "hover");
+		onClick();
+	});
+}
+/**
+* Close the confirmation if it is still open
+*/
+function closePrompt() {
+	if (_prompt$1 && _prompt$1.__active) _prompt$1.remove();
+	_prompt$1 = null;
+}
+/**
+* A set's entry as an identified item (CSelectPackageItemMgr::AddItem)
+*
+* @param {object} entry
+* @return {object}
+*/
+function toItem(entry) {
+	return {
+		ITID: entry.ITID,
+		count: entry.count,
+		IsIdentified: 1,
+		RefiningLevel: entry.RefiningLevel,
+		enchantgrade: entry.enchantgrade,
+		type: entry.type,
+		slot: {
+			card1: 0,
+			card2: 0,
+			card3: 0,
+			card4: 0
+		},
+		Options: []
+	};
+}
+/**
+* getItemName marks up a forged weapon's maker (<font color>); only its text
+* is drawn
+*
+* @param {string} html
+* @return {string}
+*/
+function plainText(html) {
+	const template = document.createElement("template");
+	template.innerHTML = html;
+	return template.content.textContent;
+}
+var MSI$5, BUTTON_FACES, SelectPackageItemBox, _box, _tabs$1, _selected, _prompt$1, _images$1, SelectPackageItemBox_default;
+var init_SelectPackageItemBox = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	init_SessionStorage();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_PacketVerManager();
+	init_StatusState();
+	init_SelectPackageItemTable();
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_ChatBox();
+	init_Trade$1();
+	init_ItemInfo();
+	init_Elements();
+	init_SelectPackageItemBox$2();
+	init_SelectPackageItemBox$1();
+	MSI$5 = {
+		CANT_USE_WHEN_OPENED_EXCHANGEWND: 1699,
+		SWAP_EQUIPITEM_FAIL_DEAD: 2999,
+		CLOSE: 3045,
+		OK: 3384,
+		PACKAGEITEM_SLEEPSTONECURSEFAIL: 3970,
+		PACKAGEITEM_BURROWFAIL: 3971,
+		PACKAGEITEM_SELECT: 3975
+	};
+	BUTTON_FACES = {
+		normal: "out",
+		hover: "over",
+		down: "press",
+		disabled: "disable"
+	};
+	SelectPackageItemBox = new GUIComponent("SelectPackageItemBox", SelectPackageItemBox_default$1);
+	SelectPackageItemBox.render = () => SelectPackageItemBox_default$2;
+	SelectPackageItemBox.captureKeyEvents = true;
+	_box = null;
+	_tabs$1 = [];
+	_selected = -1;
+	_prompt$1 = null;
+	_images$1 = {};
+	SelectPackageItemBox.init = function init() {
+		const root = this.getRoot();
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
+		setupButton(root.querySelector(".button.ok"), DB.getMessage(MSI$5.OK, "OK"), () => this.confirm());
+		setupButton(root.querySelector(".button.cancel"), DB.getMessage(MSI$5.CLOSE, "Close"), () => this.remove());
+		root.querySelectorAll(".list").forEach((list) => {
+			list.addEventListener("wheel", (event) => {
+				event.preventDefault();
+				event.stopPropagation();
+				list.scrollTop += event.deltaY > 0 ? 34 : -34;
+			}, {
+				capture: true,
+				passive: false
+			});
+			list.addEventListener("mousedown", (event) => event.stopPropagation());
+		});
+		const items = root.querySelector(".list.items");
+		items.addEventListener("mouseover", (event) => this.showName(event.target.closest(".item")));
+		items.addEventListener("mouseleave", () => this.showName(null));
+		items.addEventListener("contextmenu", (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			const row = event.target.closest(".item");
+			if (row) this.showInfo(_tabs$1[_selected].items[Number(row.dataset.index)]);
+		});
+	};
+	/**
+	* CSelectPackageItemMgr::OpenItem: a box from the table opens here
+	*
+	* @param {object} item - the box, from the inventory
+	* @return {boolean} the box was opened, so the use is not sent
+	*/
+	SelectPackageItemBox.openItem = function openItem(item) {
+		if (PacketVerManager_default.value < 20220216 || !item || !SelectPackageItemTable.has(item.ITID)) return false;
+		this.open(item);
+		return true;
+	};
+	/**
+	* CUISelectPackageItemBox::Open: the box's sets, none chosen
+	*
+	* @param {object} item - the box
+	*/
+	SelectPackageItemBox.open = function open(item) {
+		if (this.__active) this.remove();
+		_box = item;
+		_tabs$1 = SelectPackageItemTable.get(item.ITID);
+		_selected = -1;
+		this.append();
+		const root = this.getRoot();
+		const it = DB.getItemInfo(item.ITID);
+		root.querySelector(".title").textContent = it && it.identifiedDisplayName || "";
+		root.querySelector(".list.tabs").scrollTop = 0;
+		this.ui.css({
+			left: Math.floor((Renderer.width - 387) / 2),
+			top: Math.floor((Renderer.height - 283) / 2)
+		});
+		this._fixPositionOverflow();
+		const ok = root.querySelector(".button.ok");
+		ok.classList.remove("disabled");
+		paintButton$1(ok, "normal");
+		this.renderTabs();
+		this.renderItems();
+	};
+	/**
+	* The sets, the chosen one (or the one under the mouse) on btn_set_press
+	*/
+	SelectPackageItemBox.renderTabs = function renderTabs() {
+		const list = this.getRoot().querySelector(".list.tabs");
+		list.textContent = "";
+		_tabs$1.forEach((tab, index) => {
+			const row = document.createElement("div");
+			row.className = "tab";
+			const name = document.createElement("div");
+			name.className = "name";
+			name.textContent = tab.name;
+			row.appendChild(name);
+			const paint = (hover) => {
+				loadImage$1(`selectpackage/btn_set_${hover || index === _selected ? "press" : "list"}.bmp`, (url) => row.style.backgroundImage = `url(${url})`);
+			};
+			paint(false);
+			row.addEventListener("mouseenter", () => paint(true));
+			row.addEventListener("mouseleave", () => paint(false));
+			row.addEventListener("mousedown", (event) => {
+				if (event.button === 0) this.select(index);
+			});
+			list.appendChild(row);
+		});
+	};
+	/**
+	* OnSelectTab: the items of the chosen set
+	*
+	* @param {number} index
+	*/
+	SelectPackageItemBox.select = function select(index) {
+		if (index === _selected) return;
+		_selected = index;
+		this.renderTabs();
+		this.getRoot().querySelector(".list.items").scrollTop = 0;
+		this.renderItems();
+	};
+	/**
+	* BindItem: item_list, item_list_time (rented), item_list_ranop (random
+	* options) or item_list_timeran, the item with its grade and amount, and
+	* its name
+	*/
+	SelectPackageItemBox.renderItems = function renderItems() {
+		const list = this.getRoot().querySelector(".list.items");
+		list.textContent = "";
+		this.showName(null);
+		const tab = _tabs$1[_selected];
+		if (!tab) return;
+		tab.items.forEach((entry, index) => {
+			const item = toItem(entry);
+			const row = document.createElement("div");
+			row.className = "item";
+			row.dataset.index = String(index);
+			let background = "item_list";
+			if (entry.hours > 0) background = entry.randomOption ? "item_list_timeran" : "item_list_time";
+			else if (entry.randomOption) background = "item_list_ranop";
+			loadImage$1(`selectpackage/${background}.bmp`, (url) => row.style.backgroundImage = `url(${url})`);
+			const icon = document.createElement("div");
+			icon.className = "icon";
+			const it = DB.getItemInfo(item.ITID);
+			if (it) Client.loadFile(DB.INTERFACE_PATH + "item/" + it.identifiedResourceName + ".bmp", (url) => icon.style.backgroundImage = `url(${url})`);
+			if (item.enchantgrade) {
+				const grade = document.createElement("div");
+				grade.className = "grade";
+				loadImage$1(`grade_enchant/grade_icon${item.enchantgrade}.bmp`, (url) => grade.style.backgroundImage = `url(${url})`);
+				icon.appendChild(grade);
+			}
+			const count = document.createElement("div");
+			count.className = "count";
+			count.textContent = String(item.count);
+			icon.appendChild(count);
+			row.appendChild(icon);
+			const name = document.createElement("div");
+			name.className = "name";
+			name.textContent = plainText(DB.getItemName(item));
+			row.appendChild(name);
+			list.appendChild(row);
+		});
+	};
+	/**
+	* The item's name by the mouse (showNameTooltip)
+	*
+	* @param {HTMLElement|null} row
+	*/
+	SelectPackageItemBox.showName = function showName(row) {
+		const overlay = this.getRoot().querySelector(".overlay");
+		const tab = _tabs$1[_selected];
+		if (!row || !tab) {
+			overlay.style.display = "none";
+			return;
+		}
+		const item = toItem(tab.items[Number(row.dataset.index)]);
+		overlay.textContent = plainText(DB.getItemName(item));
+		overlay.style.display = "block";
+		const box = this.getRoot().querySelector("#SelectPackageItemBox").getBoundingClientRect();
+		const rect = row.querySelector(".icon").getBoundingClientRect();
+		overlay.style.left = `${rect.right - box.left + 4}px`;
+		overlay.style.top = `${rect.top - box.top - 2}px`;
+	};
+	/**
+	* Right click: the item's description (allowItemInfo)
+	*
+	* @param {object} entry
+	*/
+	SelectPackageItemBox.showInfo = function showInfo(entry) {
+		if (!entry) return;
+		const item = toItem(entry);
+		if (ItemInfo_default.uid === item.ITID) {
+			ItemInfo_default.remove();
+			return;
+		}
+		ItemInfo_default.append();
+		ItemInfo_default.uid = item.ITID;
+		ItemInfo_default.setItem(item);
+	};
+	/**
+	* OnOk: ask, then send the chosen set
+	*/
+	SelectPackageItemBox.confirm = function confirm() {
+		const tab = _tabs$1[_selected];
+		if (!tab || !_box) return;
+		const box = _box;
+		const text = DB.getMessage(MSI$5.PACKAGEITEM_SELECT).replace("%s", tab.name);
+		closePrompt();
+		_prompt$1 = UIManager.showPromptBox(text, "ok", "cancel", () => {
+			_prompt$1 = null;
+			if (this.__active && _box === box) this.use(box, tab.id);
+		}, () => {
+			_prompt$1 = null;
+		});
+	};
+	/**
+	* CGameMode MM_USE_PACKAGEITEM: refused while trading, dead, hidden,
+	* asleep or stoned; otherwise sent, and the window closed
+	*
+	* @param {object} box - the box
+	* @param {number} group - the set's group
+	*/
+	SelectPackageItemBox.use = function use(box, group) {
+		const entity = SessionStorage_default.Entity;
+		let message = 0;
+		if (Trade_default.__active) message = MSI$5.CANT_USE_WHEN_OPENED_EXCHANGEWND;
+		else if (entity && entity.action === entity.ACTION.DIE) message = MSI$5.SWAP_EQUIPITEM_FAIL_DEAD;
+		else if (entity && entity.effectState & StatusState_default.EffectState.HIDE) message = MSI$5.PACKAGEITEM_BURROWFAIL;
+		else if (entity && (entity.bodyState === StatusState_default.BodyState.SLEEP || entity.bodyState === StatusState_default.BodyState.STONE)) message = MSI$5.PACKAGEITEM_SLEEPSTONECURSEFAIL;
+		if (message) {
+			ChatBox_default.addText(DB.getMessage(message), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			return;
+		}
+		const pkt = new PACKET.CZ.USE_PACKAGEITEM();
+		pkt.index = box.index;
+		pkt.AID = SessionStorage_default.AID;
+		pkt.itemID = box.ITID;
+		pkt.BoxIndex = group;
+		Network.sendPacket(pkt);
+		this.remove();
+	};
+	/**
+	* Escape closes the window
+	*
+	* @param {object} event
+	* @return {boolean}
+	*/
+	SelectPackageItemBox.onKeyDown = function onKeyDown(event) {
+		if ((event.which || event.keyCode) === KEYS.ESCAPE) {
+			this.remove();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	SelectPackageItemBox.onRemove = function onRemove() {
+		closePrompt();
+		_box = null;
+		_tabs$1 = [];
+		_selected = -1;
+		if (this.__loaded) this.showName(null);
+	};
+	SelectPackageItemBox_default = UIManager.addComponent(SelectPackageItemBox);
 }));
 // src/UI/Components/Rodex/RodexIcon.html?raw
 var RodexIcon_default$2;
@@ -460344,7 +461036,7 @@ function localPoint(base, event) {
 		y: Math.floor(event.clientY - rect.top)
 	};
 }
-var MSI$2, MERGE_ITEM_ACK, MergeItem, _entries, _columns, _rows, _scrollRow, _size, _bitmaps, MergeItem_default;
+var MSI$4, MERGE_ITEM_ACK, MergeItem, _entries, _columns, _rows, _scrollRow, _size, _bitmaps, MergeItem_default;
 var init_MergeItem = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -460360,7 +461052,7 @@ var init_MergeItem = __esmMin((() => {
 	init_Elements();
 	init_MergeItem$2();
 	init_MergeItem$1();
-	MSI$2 = {
+	MSI$4 = {
 		EA2: 183,
 		SELECT_ITEM_TO_MERGE: 2170,
 		MERGE_ITEM_SUCCESS: 2171,
@@ -460474,7 +461166,7 @@ var init_MergeItem = __esmMin((() => {
 	MergeItem.requestMerge = function requestMerge() {
 		const indexes = _entries.filter((entry) => entry.checked).map((entry) => entry.index);
 		if (indexes.length < GRID.MIN_SELECTION) {
-			ChatBox_default.addText(DB.getMessage(MSI$2.SELECT_ITEM_TO_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+			ChatBox_default.addText(DB.getMessage(MSI$4.SELECT_ITEM_TO_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
 			return false;
 		}
 		const pkt = new PACKET.CZ.REQ_MERGE_ITEM();
@@ -460491,13 +461183,13 @@ var init_MergeItem = __esmMin((() => {
 	MergeItem.onResult = function onResult(pkt) {
 		switch (pkt.result) {
 			case MERGE_ITEM_ACK.SUCCESS:
-				ChatBox_default.addText(DB.getMessage(MSI$2.MERGE_ITEM_SUCCESS), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.ITEM, "#FFFF64");
+				ChatBox_default.addText(DB.getMessage(MSI$4.MERGE_ITEM_SUCCESS), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.ITEM, "#FFFF64");
 				if (this.__active && pkt.count > 0) InventoryController.updateItem(pkt.index, pkt.count);
 				break;
 			case MERGE_ITEM_ACK.FAILED_NOT_MERGE:
-				ChatBox_default.addText(DB.getMessage(MSI$2.MERGE_ITEM_FAILED_NOT_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+				ChatBox_default.addText(DB.getMessage(MSI$4.MERGE_ITEM_FAILED_NOT_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
 				break;
-			case MERGE_ITEM_ACK.FAILED_MAX_COUNT: ChatBox_default.addText(DB.getMessage(MSI$2.MERGE_ITEM_FAILED_MAX_COUNT), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+			case MERGE_ITEM_ACK.FAILED_MAX_COUNT: ChatBox_default.addText(DB.getMessage(MSI$4.MERGE_ITEM_FAILED_MAX_COUNT), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
 		}
 		if (this.__active) this.remove();
 	};
@@ -460531,7 +461223,7 @@ var init_MergeItem = __esmMin((() => {
 			tooltip.style.display = "none";
 			return;
 		}
-		tooltip.textContent = DB.getMessage(MSI$2.EA2).replace("%s", DB.getItemName(item)).replace("%d", item.count || 1);
+		tooltip.textContent = DB.getMessage(MSI$4.EA2).replace("%s", DB.getItemName(item)).replace("%d", item.count || 1);
 		tooltip.style.color = item.IsIdentified ? "white" : "#AAAAAA";
 		tooltip.style.display = "block";
 		const left = Math.max(-3, Math.min(event.clientX, Renderer.width - tooltip.offsetWidth + 3));
@@ -464109,6 +464801,562 @@ var init_Mercenary = __esmMin((() => {
 		pkt.dest[0] = x > 0 ? x : Mouse.world.x;
 		pkt.dest[1] = y > 0 ? y : Mouse.world.y;
 		Network.sendPacket(pkt);
+	};
+}));
+// src/UI/GUI/TextWrap.js
+/**
+* One character's advance in whole pixels
+*
+* @param {string} char
+* @return {number}
+*/
+function charWidth(char) {
+	let width = _widths.get(char);
+	if (width === void 0) {
+		if (!_context) _context = document.createElement("canvas").getContext("2d");
+		_context.font = CLIENT_FONT;
+		width = Math.round(_context.measureText(char).width);
+		_widths.set(char, width);
+	}
+	return width;
+}
+/**
+* UIWindow::TextWidth: the sum of the characters' advances, markup included
+*
+* @param {string} text
+* @return {number}
+*/
+function textWidth(text) {
+	let width = 0;
+	for (const char of String(text)) width += charWidth(char);
+	return width;
+}
+/**
+* UIWindow::ColoredTextWidth: the width without the ^RRGGBB codes
+*
+* @param {string} text
+* @return {number}
+*/
+function coloredTextWidth(text) {
+	return textWidth(String(text).replace(COLOR_CODES, ""));
+}
+/**
+* UIWindow::WrapPixelText: break text into lines no wider than `width`,
+* character by character (not at spaces), a [bracketed] run moved whole to
+* the next line when it fits there, a colour code taking no room. A colour
+* set on one line does not carry over to the next. English words are cut in
+* two as well ("will be r" / "emoved"), as in the client.
+*
+* @param {string} text
+* @param {number} width
+* @param {object} [options]
+* @param {function(string): number} [options.measure] - width of a run of text
+* @return {string[]}
+*/
+function wrapPixelText(text, width, { measure = textWidth } = {}) {
+	const lines = [];
+	text = String(text ?? "");
+	if (!text || measure(text) <= 0) return lines;
+	const chars = Array.from(text);
+	let offset = 0;
+	for (let row = 0; offset < chars.length && row <= 1e3; ++row) {
+		let extent = 0;
+		let count = 0;
+		let newline = false;
+		for (let i = offset; i < chars.length; ++i) {
+			newline = false;
+			const previous = count;
+			const char = chars[i];
+			extent += measure(char);
+			count += 1;
+			if (char === "\r" || char === "\n") {
+				newline = true;
+				if (chars[i + 1] === "\n") count += 1;
+				break;
+			}
+			if (char === "^" && COLOR_CODE.test(chars.slice(i, i + 7).join(""))) extent -= measure("^000000");
+			if (char === "[") {
+				const close = chars.indexOf("]", i);
+				if (close !== -1) {
+					const bracketWidth = measure(chars.slice(i, close + 1).join(""));
+					if (extent + bracketWidth - measure(char) > width && bracketWidth <= width) {
+						count = previous;
+						break;
+					}
+				}
+			}
+			if (extent > width) {
+				count = previous;
+				break;
+			}
+		}
+		if (count <= 0) break;
+		const line = chars.slice(offset, offset + (newline ? count - 1 : count)).join("");
+		lines.push(newline && line === "" ? " " : line);
+		offset += count;
+	}
+	return lines;
+}
+var CLIENT_FONT, COLOR_CODE, COLOR_CODES, _context, _widths;
+var init_TextWrap = __esmMin((() => {
+	CLIENT_FONT = "12px Arial, 'Liberation Sans', Arimo, sans-serif";
+	COLOR_CODE = /^\^[0-9A-Fa-f]{6}/;
+	COLOR_CODES = /\^[0-9A-Fa-f]{6}/g;
+	_context = null;
+	_widths = /* @__PURE__ */ new Map();
+}));
+// src/UI/GUI/BasicButton.js
+function loadImage(name) {
+	if (!_images.has(name)) _images.set(name, new Promise((resolve) => {
+		Client.loadFile(`${DB.INTERFACE_PATH}basic_interface/${name}.bmp`, (data) => resolve(typeof data === "string" ? data : null), () => resolve(null));
+	}));
+	return _images.get(name);
+}
+function piece(left, width) {
+	const el = document.createElement("div");
+	el.style.cssText = `position:absolute;top:0;left:${left}px;width:${width}px;height:${HEIGHT$1}px;background-repeat:repeat-x;`;
+	return el;
+}
+function caption() {
+	const el = document.createElement("span");
+	el.style.cssText = `position:absolute;white-space:pre;line-height:14px;font:${CLIENT_FONT};`;
+	return el;
+}
+/**
+* @param {object} options
+* @param {string} options.text
+* @param {number} options.width
+* @param {function(MouseEvent)} [options.onClick]
+* @return {{element: HTMLElement, setText: function(string), setDisabled: function(boolean)}}
+*/
+function createBasicButton({ text, width, onClick }) {
+	const element = document.createElement("div");
+	element.className = "basic-button";
+	element.style.cssText = `position:absolute;width:${width}px;height:${HEIGHT$1}px;cursor:pointer;`;
+	const left = piece(0, EDGE);
+	const mid = piece(EDGE, Math.max(width - 12, 0));
+	const right = piece(width - EDGE, EDGE);
+	const back = caption();
+	const front = caption();
+	element.append(left, mid, right, back, front);
+	let label = "";
+	let state = "normal";
+	let disabled = false;
+	function paint() {
+		const look = STATES[disabled ? "disabled" : state];
+		const x = Math.trunc((width - textWidth(label)) / 2);
+		const y = Math.trunc(3);
+		[[back, look.back], [front, look.front]].forEach(([el, [color, shift]]) => {
+			el.textContent = label;
+			el.style.color = color;
+			el.style.left = `${x + shift}px`;
+			el.style.top = `${y + shift}px`;
+		});
+		[
+			[left, "left"],
+			[mid, "mid"],
+			[right, "right"]
+		].forEach(([el, part]) => {
+			const name = `${look.skin}_${part}`;
+			el.dataset.skin = name;
+			loadImage(name).then((url) => {
+				if (url && el.dataset.skin === name) el.style.backgroundImage = `url(${url})`;
+			});
+		});
+	}
+	function setState(next) {
+		if (state !== next) {
+			state = next;
+			paint();
+		}
+	}
+	element.addEventListener("mouseenter", () => setState("hover"));
+	element.addEventListener("mouseleave", () => setState("normal"));
+	element.addEventListener("mousedown", (event) => {
+		if (event.button === 0) setState("pressed");
+	});
+	element.addEventListener("mouseup", () => setState("hover"));
+	element.addEventListener("click", (event) => {
+		if (!disabled && onClick) onClick(event);
+	});
+	label = String(text ?? "");
+	paint();
+	return {
+		element,
+		setText(value) {
+			label = String(value ?? "");
+			paint();
+		},
+		setDisabled(value) {
+			disabled = !!value;
+			element.style.cursor = disabled ? "default" : "pointer";
+			paint();
+		}
+	};
+}
+var HEIGHT$1, EDGE, STATES, _images;
+var init_BasicButton = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	init_TextWrap();
+	HEIGHT$1 = 20;
+	EDGE = 6;
+	STATES = {
+		normal: {
+			skin: "btn_out",
+			back: ["#d7d7d7", 1],
+			front: ["#000000", 0]
+		},
+		hover: {
+			skin: "btn_over",
+			back: ["#96a7c7", 1],
+			front: ["#000000", 0]
+		},
+		pressed: {
+			skin: "btn_press",
+			back: ["#ffffff", 0],
+			front: ["#000000", 1]
+		},
+		disabled: {
+			skin: "btn_disable",
+			back: ["#e2e2e2", 0],
+			front: ["#6f6f6f", 1]
+		}
+	};
+	_images = /* @__PURE__ */ new Map();
+}));
+// src/UI/Components/MemorialDungeon/MemorialDungeon.html?raw
+var MemorialDungeon_default$2;
+var init_MemorialDungeon$3 = __esmMin((() => {
+	MemorialDungeon_default$2 = "<div id=\"MemorialDungeon\">\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<ui-button\r\n			class=\"base\"\r\n			bg=\"basic_interface/sys_base_off.bmp\"\r\n			hover=\"basic_interface/sys_base_on.bmp\"\r\n		></ui-button>\r\n		<ui-text class=\"title\" msg=\"1336\">Memorial Dungeon</ui-text>\r\n		<ui-button\r\n			class=\"base close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"body\"></div>\r\n	<div class=\"frame\"></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/MemorialDungeon/MemorialDungeon.css?raw
+var MemorialDungeon_default$1;
+var init_MemorialDungeon$2 = __esmMin((() => {
+	MemorialDungeon_default$1 = "/*\r\n * UIMemorialDunWnd: 200x150 (UIWindowMgr::MakeWindow), white below the\r\n * title bar and a 0x8E8E8E rim with cut corners, drawn over the title bar\r\n * (its Paint).\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#MemorialDungeon {\r\n	position: relative;\r\n	width: 200px;\r\n	height: 150px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n}\r\n\r\n#MemorialDungeon .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 200px;\r\n	height: 17px;\r\n}\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#MemorialDungeon .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#MemorialDungeon .titlebar .left {\r\n	left: 0;\r\n}\r\n#MemorialDungeon .titlebar .mid {\r\n	left: 12px;\r\n	width: 176px;\r\n}\r\n#MemorialDungeon .titlebar .right {\r\n	left: 188px;\r\n}\r\n/* AddBaseButton at (3, 3), AddCloseButton at (width - 14, 3) */\r\n#MemorialDungeon .titlebar .base {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#MemorialDungeon .titlebar .close {\r\n	left: 186px;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4): its capitals\r\n   from y 6 to 14, as Ragexe draws them */\r\n#MemorialDungeon .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 168px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#MemorialDungeon .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 200px;\r\n	height: 133px;\r\n	background-color: white;\r\n	border-radius: 0 0 2px 2px;\r\n}\r\n\r\n#MemorialDungeon .frame {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 200px;\r\n	height: 150px;\r\n	box-sizing: border-box;\r\n	border: 1px solid #8e8e8e;\r\n	border-radius: 2px;\r\n	pointer-events: none;\r\n}\r\n\r\n/* DrawTextAt / DrawColoredText (x, y): the GDI cell's top at y, its\r\n   capitals from y + 3, as Ragexe draws them */\r\n#MemorialDungeon .line {\r\n	position: absolute;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	white-space: pre;\r\n}\r\n";
+}));
+// src/UI/Components/MemorialDungeon/MemorialDungeon.js
+/**
+* A message by name, as the client finds msgstringtable.csv rows
+*
+* @param {[string, number]} message - name and msgstringtable.txt id
+* @param {string} defaultText
+* @return {string}
+*/
+function msg([name, id], defaultText) {
+	return DB.getClientMessage(name, id, defaultText);
+}
+/**
+* One line of text at (x, y), its ^RRGGBB codes as colours
+*/
+function drawText(body, x, y, text, markup = true) {
+	const line = document.createElement("div");
+	line.className = "line";
+	line.style.left = `${x}px`;
+	line.style.top = `${y - BODY_TOP}px`;
+	if (markup) line.innerHTML = formatMsgToHtml(escapeHtml$3(text));
+	else line.textContent = text;
+	body.appendChild(line);
+}
+/**
+* A line centred across the window
+*/
+function drawCentered(body, y, text) {
+	drawText(body, Math.trunc((WIDTH - coloredTextWidth(text)) / 2), y, text);
+}
+var MSI$3, MEMORIAL_STATE, WIDTH, HEIGHT, BODY_TOP, COMMAND_DESTROY, MemorialDungeon, _destroyButton, MemorialDungeon_default;
+var init_MemorialDungeon$1 = __esmMin((() => {
+	init_DBManager();
+	init_SessionStorage();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_UIManager();
+	init_GUIComponent();
+	init_BasicButton();
+	init_HtmlHelper();
+	init_TextWrap();
+	init_Elements();
+	init_MemorialDungeon$3();
+	init_MemorialDungeon$2();
+	MSI$3 = {
+		TIME_TYPE2: ["MSI_TIME_TYPE2", 1260],
+		STATE: [
+			["MSI_MEMORIAL_DUN_WAITING", 1337],
+			["MSI_MEMORIAL_DUN_READY", 1338],
+			["MSI_MEMORIAL_DUN_IN", 1339]
+		],
+		PRIORITY: ["MSI_MEMORIAL_DUN_PRIORITY", 1342],
+		NOTIFY: ["MSI_MEMORIAL_DUN_NOTIFY", 1343],
+		NOTIFY2: ["MSI_MEMORIAL_DUN_NOTIFY2", 1344],
+		DESTROY: ["MSI_MEMORIAL_DUN_DESTROY", 3270]
+	};
+	MEMORIAL_STATE = Object.freeze({
+		WAITING: 0,
+		READY: 1,
+		IN_PROGRESS: 2
+	});
+	WIDTH = 200;
+	HEIGHT = 150;
+	BODY_TOP = 17;
+	COMMAND_DESTROY = 3;
+	MemorialDungeon = new GUIComponent("MemorialDungeon", MemorialDungeon_default$1);
+	MemorialDungeon.render = () => MemorialDungeon_default$2;
+	/**
+	* The dungeon, as CSession keeps it
+	*/
+	MemorialDungeon.info = {
+		name: "",
+		queue: 0,
+		destroyTime: 0,
+		enterLimitTime: 0,
+		state: MEMORIAL_STATE.WAITING
+	};
+	/**
+	* g_session.memorialWindowOpen: shown again after a map change
+	*/
+	MemorialDungeon.windowOpen = false;
+	/**
+	* The window exists (shown or hidden by its close button), as the client's
+	* g_windowMgr.memorialDunWnd
+	*/
+	MemorialDungeon.created = false;
+	/**
+	* g_session.memorialWindowX/Y, null until moved
+	*/
+	MemorialDungeon.position = null;
+	_destroyButton = null;
+	MemorialDungeon.init = function init() {
+		const root = this.getRoot();
+		root.querySelector(".titlebar .close").addEventListener("click", () => this.hide());
+		this.draggable(root.querySelector(".titlebar"));
+		_destroyButton = createBasicButton({
+			text: msg(MSI$3.DESTROY, "Destroy instance"),
+			width: 125,
+			onClick: () => {
+				if (SessionStorage_default.isPartyLeader) {
+					const pkt = new PACKET.CZ.MEMORIALDUNGEON_COMMAND();
+					pkt.Command = COMMAND_DESTROY;
+					Network.sendPacket(pkt);
+				}
+			}
+		});
+		_destroyButton.element.style.left = "41px";
+		_destroyButton.element.style.top = "115px";
+		_destroyButton.element.style.display = "none";
+		root.querySelector("#MemorialDungeon").appendChild(_destroyButton.element);
+	};
+	MemorialDungeon.onAppend = function onAppend() {
+		this.refresh();
+	};
+	/**
+	* UIMemorialDunWnd::Move: remember where it was left
+	*/
+	MemorialDungeon.onDragEnd = function onDragEnd() {
+		this.position = {
+			x: parseInt(this._host.style.left, 10) || 0,
+			y: parseInt(this._host.style.top, 10) || 0
+		};
+	};
+	/**
+	* UIWindowMgr::MakeWindow(WID_MEMORIALDUNWND): no window without a dungeon;
+	* placed where it was left, or at (0, 310), when first made
+	*
+	* @return {object|null} the window, null when there is no dungeon
+	*/
+	MemorialDungeon.ensure = function ensure() {
+		if (!this.info.name) return null;
+		if (!this.created) {
+			this.created = true;
+			const { x, y } = this.position || {
+				x: 0,
+				y: 310
+			};
+			this.append();
+			this._host.style.left = `${x}px`;
+			this._host.style.top = `${y}px`;
+			this._fixPositionOverflow();
+		} else if (!this.__active) this.append();
+		this.windowOpen = true;
+		return this;
+	};
+	/**
+	* The close button (ID_CLOSE): hidden, not destroyed. Once the dungeon runs it
+	* stays hidden across map changes.
+	*/
+	MemorialDungeon.hide = function hide() {
+		this.remove();
+		if (this.info.state === MEMORIAL_STATE.IN_PROGRESS) this.windowOpen = false;
+	};
+	/**
+	* CloseWindow(WID_MEMORIALDUNWND): destroyed, its dungeon forgotten
+	* (ResetDungeonInfo), and not made again on the next map
+	*/
+	MemorialDungeon.close = function close() {
+		this.windowOpen = false;
+		this.info.name = "";
+		this.info.queue = 0;
+		this.info.destroyTime = 0;
+		this.info.enterLimitTime = 0;
+		this.info.state = MEMORIAL_STATE.WAITING;
+		this.created = false;
+		this.remove();
+	};
+	/**
+	* A map change destroys every window; the client makes this one again when
+	* it was open (CGameMode::OnInit)
+	*/
+	MemorialDungeon.onMapLoaded = function onMapLoaded() {
+		this.created = false;
+		if (this.windowOpen) this.ensure();
+	};
+	/**
+	* HK_MEMORIALWND_ONOFF: show or hide the window, or make it
+	*
+	* @param {object} key
+	*/
+	MemorialDungeon.onShortCut = function onShortCut(key) {
+		if (key.cmd !== "TOGGLE") return;
+		if (!this.created) this.ensure();
+		else if (this.__active) this.remove();
+		else this.append();
+	};
+	/**
+	* UM_REFRESH: UIMemorialDunWnd::ArrangeButtons, then its Paint
+	*/
+	MemorialDungeon.refresh = function refresh() {
+		if (!this.__active) return;
+		const { name, queue, destroyTime, enterLimitTime, state } = this.info;
+		const body = this.getRoot().querySelector(".body");
+		body.textContent = "";
+		_destroyButton.element.style.display = SessionStorage_default.isPartyLeader && state === MEMORIAL_STATE.READY ? "" : "none";
+		const label = `^4169E1[${name}]^000000`;
+		drawCentered(body, 30, msg(MSI$3.STATE[state], "%s").replace("%s", label));
+		if (state === MEMORIAL_STATE.WAITING) drawCentered(body, Math.trunc(66.5), msg(MSI$3.PRIORITY, "%d").replace("%d", queue));
+		else if (state === MEMORIAL_STATE.READY) {
+			if (enterLimitTime) {
+				const time = formatClientTime(msg(MSI$3.TIME_TYPE2, "%m/%d %H:%M"), enterLimitTime);
+				const text = msg(MSI$3.NOTIFY, "%s").replace("%s", time);
+				const lines = wrapPixelText(text, 180);
+				if (lines.length > 1) {
+					let y = Math.trunc((HEIGHT - lines.length * 17 - 72) / 2) + 40;
+					lines.forEach((line) => {
+						drawText(body, 10, y, line);
+						y += 17;
+					});
+				} else if (lines.length) drawText(body, Math.trunc((WIDTH - coloredTextWidth(text)) / 2), 55, lines[0]);
+			}
+		} else if (state === MEMORIAL_STATE.IN_PROGRESS) {
+			if (destroyTime) {
+				drawText(body, 10, 55, msg(MSI$3.NOTIFY2, ""), false);
+				drawCentered(body, 75, `^ff0000${formatClientTime(msg(MSI$3.TIME_TYPE2, "%m/%d %H:%M"), destroyTime)}^ffffff`);
+			}
+		}
+	};
+	MemorialDungeon_default = UIManager.addComponent(MemorialDungeon);
+}));
+// src/Engine/MapEngine/MemorialDungeon.js
+/**
+* UIM_PUSHINTOCHATHISTORY with 0x64FFFF
+*/
+function notice([name, id]) {
+	ChatBox_default.addText(DB.getClientMessage(name, id, ""), null, ChatBox_default.FILTER.PUBLIC_LOG, "#FFFF64");
+}
+function refresh$1() {
+	if (MemorialDungeon_default.ensure()) MemorialDungeon_default.refresh();
+}
+/**
+* CGameMode::ReceiveMemorialDungeonSubscriptionInfo: queued
+*
+* @param {object} pkt - PACKET.ZC.MEMORIALDUNGEON_SUBSCRIPTION_INFO
+*/
+function onSubscriptionInfo(pkt) {
+	const info = MemorialDungeon_default.info;
+	info.name = pkt.MemorialDungeonName;
+	info.queue = pkt.PriorityOrderNum;
+	info.state = MEMORIAL_STATE.WAITING;
+	refresh$1();
+}
+/**
+* CGameMode::ReceiveMemorialDungeonSubscriptionNotify: a new place in the
+* queue, or the reservation cancelled (below 0)
+*
+* @param {object} pkt - PACKET.ZC.MEMORIALDUNGEON_SUBSCRIPTION_NOTIFY
+*/
+function onSubscriptionNotify(pkt) {
+	const info = MemorialDungeon_default.info;
+	info.queue = pkt.PriorityOrderNum;
+	if (!MemorialDungeon_default.ensure()) return;
+	if (pkt.PriorityOrderNum > -1) {
+		info.state = MEMORIAL_STATE.WAITING;
+		MemorialDungeon_default.refresh();
+		return;
+	}
+	MemorialDungeon_default.close();
+	notice(MSI$2.CANCEL);
+}
+/**
+* CGameMode::ReceiveMemorialDungeonInfo: ready to enter until the entry
+* deadline, or running until it is destroyed
+*
+* @param {object} pkt - PACKET.ZC.MEMORIALDUNGEON_INFO
+*/
+function onInfo(pkt) {
+	const info = MemorialDungeon_default.info;
+	info.name = pkt.MemorialDungeonName;
+	info.destroyTime = pkt.DestroyDate;
+	info.enterLimitTime = pkt.EnterTimeOutDate;
+	const previous = info.state;
+	info.state = pkt.EnterTimeOutDate ? MEMORIAL_STATE.READY : MEMORIAL_STATE.IN_PROGRESS;
+	if (info.state !== previous || previous !== MEMORIAL_STATE.IN_PROGRESS || MemorialDungeon_default.windowOpen) refresh$1();
+}
+/**
+* CGameMode::ReceiveMemorialDungeonNotify: a new entry deadline, or the end
+* of the dungeon
+*
+* @param {object} pkt - PACKET.ZC.MEMORIALDUNGEON_NOTIFY
+*/
+function onNotify(pkt) {
+	const info = MemorialDungeon_default.info;
+	const previous = info.state;
+	const time = pkt.EnterLimitDate;
+	info.enterLimitTime = time;
+	info.state = time ? MEMORIAL_STATE.READY : MEMORIAL_STATE.IN_PROGRESS;
+	if (pkt.Type === NOTIFY.NOTIFY) {
+		if (previous !== info.state || time || MemorialDungeon_default.windowOpen) refresh$1();
+		return;
+	}
+	MemorialDungeon_default.close();
+	if (pkt.Type === NOTIFY.LIVE_TIMEOUT) notice(MSI$2.LIVE_TIME_OUT);
+	else if (pkt.Type === NOTIFY.ENTER_TIMEOUT) notice(MSI$2.ENTER_TIME_OUT);
+	else if (pkt.Type === NOTIFY.DESTROY_REQUEST) notice(MSI$2.DESTROY_REQUEST);
+}
+/**
+* Initialize
+*/
+function MemorialDungeonEngine() {
+	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_SUBSCRIPTION_INFO, onSubscriptionInfo);
+	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_SUBSCRIPTION_NOTIFY, onSubscriptionNotify);
+	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_INFO, onInfo);
+	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_NOTIFY, onNotify);
+}
+var MSI$2, NOTIFY;
+var init_MemorialDungeon = __esmMin((() => {
+	init_DBManager();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_ChatBox();
+	init_MemorialDungeon$1();
+	MSI$2 = {
+		CANCEL: ["MSI_MEMORIAL_DUN_CANCEL", 1345],
+		LIVE_TIME_OUT: ["MSI_MEMORIAL_DUN_LIVE_TIME_OUT", 1346],
+		ENTER_TIME_OUT: ["MSI_MEMORIAL_DUN_ENTER_TIME_OUT", 1347],
+		DESTROY_REQUEST: ["MSI_MEMORIAL_DUN_DESTROY_REQUEST", 1348]
+	};
+	NOTIFY = {
+		NOTIFY: 0,
+		LIVE_TIMEOUT: 1,
+		ENTER_TIMEOUT: 2,
+		DESTROY_REQUEST: 3
 	};
 }));
 // src/UI/Components/NpcStore/NpcStore.html?raw
@@ -469690,6 +470938,7 @@ function onMapChange(pkt) {
 		if (SessionStorage_default.PCGoldTimer) PCGoldTimer_default.append();
 		WinStatsController.append();
 		Controller$3.append();
+		MemorialDungeon_default.onMapLoaded();
 		if (Configs.get("enableCashShop")) CashShopIcon_default.append();
 		if (Configs.get("enableCheckAttendance") && PacketVerManager_default.value >= 20180307) CheckAttendance_default.append();
 		Plugins.init();
@@ -469742,6 +470991,7 @@ function cleanGameUI() {
 	clearNavigationForMapExit();
 	SearchStore_default.close();
 	WhisperBox.clearAll();
+	MemorialDungeon_default.close();
 	const tasks = [
 		[BasicInfoController, "remove"],
 		[PlayerViewEquipController, "remove"],
@@ -470008,6 +471258,7 @@ function onDropItem(index, count) {
 */
 function onUseItem(index) {
 	if (LaphineSys_default.__loaded && LaphineSys_default.__active && LaphineSys_default.ui.is(":visible") || LaphineUpg_default.__loaded && LaphineUpg_default.__active && LaphineUpg_default.ui.is(":visible") || ItemReform_default.__loaded && ItemReform_default.__active && ItemReform_default.ui.is(":visible")) return false;
+	if (SelectPackageItemBox_default.openItem(InventoryController.getItemByIndex(index))) return false;
 	let pkt;
 	if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.USE_ITEM2();
 	else pkt = new PACKET.CZ.USE_ITEM();
@@ -470139,6 +471390,7 @@ var init_MapEngine = __esmMin((() => {
 	init_ItemReform();
 	init_LaphineSys();
 	init_LaphineUpg();
+	init_SelectPackageItemBox();
 	init_Rodex$1();
 	init_RodexIcon();
 	init_Roulette$1();
@@ -470184,6 +471436,8 @@ var init_MapEngine = __esmMin((() => {
 	init_Homun();
 	init_Mercenary();
 	init_Elemental();
+	init_MemorialDungeon();
+	init_MemorialDungeon$1();
 	init_Store();
 	init_SearchStore();
 	init_Trade();
@@ -470323,6 +471577,7 @@ var init_MapEngine = __esmMin((() => {
 				NPCEngine();
 				MercenaryEngine();
 				ElementalEngine();
+				MemorialDungeonEngine();
 				MainEngine$9();
 				SearchStore_default.init();
 				MainEngine$8();
