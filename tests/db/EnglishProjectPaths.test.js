@@ -11,10 +11,28 @@ import {
 } from 'DB/Loaders/LuaAliases.js';
 import { createDBLoadPlan } from 'DB/Bootstrap/DBLoadPlan.js';
 import TownInfo from 'DB/TownInfo.js';
-import { createMapDatabase, resetLoadedTownInfo } from 'DB/Map/MapDatabase.js';
+import MapInfo from 'DB/Map/MapTable.js';
+import {
+	createMapDatabase,
+	mergeLoadedTownInfo,
+	resetLoadedMapNames,
+	resetLoadedTownInfo
+} from 'DB/Map/MapDatabase.js';
 import { createMapLoaders } from 'DB/Map/MapLoaders.js';
 import { createSignBoardDatabase } from 'DB/Map/SignBoardDatabase.js';
 import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
+
+const luaMocks = vi.hoisted(() => ({
+	ctx: {},
+	mountFile: vi.fn(),
+	unmountFile: vi.fn(),
+	doFile: vi.fn(async () => {}),
+	doStringSync: vi.fn()
+}));
+
+vi.mock('DB/Loaders/LuaRuntime.js', () => ({
+	lua: luaMocks
+}));
 
 vi.mock('Core/AIDriver.js', () => ({
 	default: {
@@ -42,7 +60,13 @@ vi.mock('DB/Map/ViewPointTable.js', () => ({
 afterEach(() => {
 	Configs.set('usingEnglishProject', false);
 	Configs.setServer({});
+	resetLoadedMapNames();
 	resetLoadedTownInfo();
+	luaMocks.ctx = {};
+	luaMocks.mountFile.mockReset();
+	luaMocks.unmountFile.mockReset();
+	luaMocks.doFile.mockReset();
+	luaMocks.doStringSync.mockReset();
 	vi.restoreAllMocks();
 });
 
@@ -284,10 +308,56 @@ describe('DBLoadPlan usingEnglishProject integration', () => {
 		});
 
 		expect(new Set(loaded)).toEqual(enFiles);
-		// Non-quest System/ files are skipped once SystemEN/ loads; quests always check standard first to allow partial overlays
+		// Non-overlay System/ files are skipped once SystemEN/ loads; quests and towns check standard first to allow partial overlays
 		expect(
-			attempted.filter(p => p.startsWith('System/') && !p.startsWith('System/OngoingQuestInfoList'))
+			attempted.filter(
+				p =>
+					p.startsWith('System/') &&
+					!p.startsWith('System/OngoingQuestInfoList') &&
+					!p.startsWith('System/Towninfo')
+			)
 		).toEqual([]);
+	});
+
+	it('overlays English towns onto standard towns so standard-only town markers are preserved', () => {
+		const mapDb = createMapDatabase({ mapalias: {} }, () => 'windows-1252');
+		const townAttempted = [];
+		const townFixtures = {
+			'System/Towninfo.lub': {
+				prontera: [{ Name: 'KR Prontera Kafra', X: 150, Y: 150, Type: 6 }],
+				custom_town: [{ Name: 'Custom Town Kafra', X: 80, Y: 90, Type: 6 }]
+			},
+			'SystemEN/Towninfo.lub': {
+				prontera: [{ Name: 'EN Prontera Kafra', X: 150, Y: 150, Type: 6 }]
+			}
+		};
+
+		const loadTownInfoFile = (filename, _cb, onEnd) => {
+			townAttempted.push(filename);
+			if (Object.prototype.hasOwnProperty.call(townFixtures, filename)) {
+				mergeLoadedTownInfo(townFixtures[filename]);
+				onEnd(true);
+			} else {
+				onEnd(false);
+			}
+		};
+
+		runPlan({
+			config: { usingEnglishProject: true },
+			existingFiles: new Set(Object.keys(townFixtures)),
+			overrides: { loadTownInfoFile }
+		});
+
+		expect(townAttempted.indexOf('System/Towninfo.lub')).toBeLessThan(
+			townAttempted.indexOf('SystemEN/Towninfo.lub')
+		);
+		expect(mapDb.MapDatabase.getTownInfo('prontera')).toEqual([
+			{ Name: 'EN Prontera Kafra', X: 150, Y: 150, Type: 6 }
+		]);
+		expect(mapDb.MapDatabase.getTownInfo('custom_town')).toEqual([
+			{ Name: 'Custom Town Kafra', X: 80, Y: 90, Type: 6 }
+		]);
+		expect(TownInfo['custom_town']).toBeUndefined();
 	});
 
 	it('overlays English quests onto standard quests so standard-only quest IDs are preserved', () => {
@@ -366,7 +436,7 @@ describe('DBLoadPlan usingEnglishProject integration', () => {
 		expect(attempted.indexOf('SystemEN/PrivateAirplane.lub')).toBeLessThan(
 			attempted.indexOf('System/PrivateAirplane_True.lub')
 		);
-		expect(attempted.indexOf('SystemEN/Towninfo.lub')).toBeLessThan(attempted.indexOf('System/Towninfo.lub'));
+		expect(attempted.indexOf('System/Towninfo.lub')).toBeLessThan(attempted.indexOf('SystemEN/Towninfo.lub'));
 	});
 
 	it('only tries System files when usingEnglishProject is false', () => {
@@ -493,5 +563,74 @@ describe('Server switch reset for TownInfo and SignBoard translations', () => {
 		// Switching to a server with no Towninfo.lub restores built-in defaults
 		resetLoadedTownInfo();
 		expect(mapDb.MapDatabase.getTownInfo('prontera')).toBe(TownInfo['prontera']);
+	});
+
+	it('clears stale MapInfo banners and display names across server switches and falls back to built-in MapInfo', async () => {
+		const mapDb = createMapDatabase({ mapalias: {} }, () => 'windows-1252');
+		const builtInProntera = MapInfo['prontera.rsw'];
+		const enc = str => new Uint8Array(Array.from(str, ch => ch.charCodeAt(0)));
+
+		const mapFiles = new Map([
+			['SystemEN/mapInfo.lub', enc('en')],
+			['System/mapInfo.lub', enc('std')]
+		]);
+		let activeMapFile = null;
+
+		vi.spyOn(Client, 'loadFile').mockImplementation((filename, onLoad, onError) => {
+			if (mapFiles.has(filename)) {
+				onLoad(mapFiles.get(filename));
+			} else if (typeof onError === 'function') {
+				onError();
+			}
+		});
+		luaMocks.doFile.mockImplementation(async filename => {
+			activeMapFile = filename;
+		});
+		luaMocks.doStringSync.mockImplementation(() => {
+			if (activeMapFile === 'SystemEN/mapInfo.lub') {
+				luaMocks.ctx.AddMapDisplayName(enc('prontera.rsw'), enc('English Prontera'), true);
+				luaMocks.ctx.AddMapSignName(enc('prontera.rsw'), enc('Capital Sub'), enc('Capital Main'));
+				luaMocks.ctx.AddMapBackgroundBmp(enc('prontera.rsw'), enc('village'));
+				luaMocks.ctx.AddMapDisplayName(enc('server_a_only.rsw'), enc('Server A Banner'), true);
+				luaMocks.ctx.AddMapSignName(enc('server_a_only.rsw'), enc('Sub A'), enc('Main A'));
+				luaMocks.ctx.AddMapBackgroundBmp(enc('server_a_only.rsw'), enc('field'));
+			} else if (activeMapFile === 'System/mapInfo.lub') {
+				luaMocks.ctx.AddMapDisplayName(enc('geffen.rsw'), enc('Standard Geffen'), true);
+			}
+		});
+
+		const loadMap = files =>
+			new Promise(resolve => {
+				tryLoadLuaAliases(mapDb.loadMapTbl, files, null, resolve);
+			});
+
+		// Server A: usingEnglishProject = true
+		await loadMap(getSystemAliases('System/mapInfo.lub', true));
+		expect(mapDb.MapDatabase.getMapInfo('prontera.rsw')).toEqual({
+			displayName: 'English Prontera',
+			notifyEnter: true,
+			signName: { subTitle: 'Capital Sub', mainTitle: 'Capital Main' },
+			backgroundBmp: 'village'
+		});
+		expect(mapDb.MapDatabase.getMapName('prontera.rsw')).toBe('English Prontera');
+		expect(mapDb.MapDatabase.getMapInfo('server_a_only.rsw')).toMatchObject({
+			displayName: 'Server A Banner',
+			notifyEnter: true
+		});
+		// Built-in MapTable defaults must remain untouched
+		expect(MapInfo['prontera.rsw']).toBe(builtInProntera);
+		expect(MapInfo['server_a_only.rsw']).toBeUndefined();
+
+		// Switch to Server B: usingEnglishProject = false (standard table omits prontera.rsw and server_a_only.rsw)
+		resetLoadedMapNames();
+		await loadMap(getSystemAliases('System/mapInfo.lub', false));
+
+		expect(mapDb.MapDatabase.getMapInfo('server_a_only.rsw')).toBeNull();
+		expect(mapDb.MapDatabase.getMapInfo('prontera.rsw')).toBe(builtInProntera);
+		expect(mapDb.MapDatabase.getMapName('prontera.rsw')).toBe(builtInProntera.displayName);
+		expect(mapDb.MapDatabase.getMapInfo('geffen.rsw')).toMatchObject({
+			displayName: 'Standard Geffen',
+			notifyEnter: true
+		});
 	});
 });

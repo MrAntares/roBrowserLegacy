@@ -539,13 +539,18 @@ export function createDBLoadPlan(DB, context) {
 			);
 		}
 
-		// Town Info
-		tryLoadLuaAliases(
-			loadTownInfoFile,
-			getSystemFileCandidates('System/Towninfo.lub', usingEnglishProject),
-			null,
-			onLoad()
-		);
+		// Town Info: load standard rows first, then overlay English translations when enabled
+		// so server-specific or untranslated towns keep their service markers under partial packs.
+		const onTownInfoEnd = onLoad();
+		const standardTownFiles = getSystemFileCandidates('System/Towninfo.lub', false);
+		if (usingEnglishProject) {
+			const englishTownFiles = getEnglishProjectAliases('System/Towninfo.lub');
+			tryLoadLuaAliases(loadTownInfoFile, standardTownFiles, null, () => {
+				tryLoadLuaAliases(loadTownInfoFile, englishTownFiles, null, onTownInfoEnd);
+			});
+		} else {
+			tryLoadLuaAliases(loadTownInfoFile, standardTownFiles, null, onTownInfoEnd);
+		}
 
 		// Forging/Creation
 		loadTable('data/metalprocessitemlist.txt', '#', 2, legacyItemRows.processitemlist, onLoad(), true);
