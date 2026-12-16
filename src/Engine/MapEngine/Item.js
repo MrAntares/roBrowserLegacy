@@ -30,6 +30,7 @@ import Storage from 'UI/Components/Storage/Storage.js';
 import MakeItemSelection from 'UI/Components/MakeItemSelection/MakeItemSelection.js';
 import ItemListWindowSelection from 'UI/Components/MakeItemSelection/ItemListWindowSelection.js';
 import EffectManager from 'Renderer/EffectManager.js';
+import MergeItem from 'UI/Components/MergeItem/MergeItem.js';
 
 /**
  * Spam an item on the map
@@ -738,6 +739,29 @@ function onSwitchEquipRemove(pkt) {
 }
 
 /**
+ * The stacks that can be merged (CGameMode::ReceiveWindow227Entries): none
+ * gives up at once, else the merge window opens on them
+ *
+ * @param {object} pkt - PACKET.ZC.MERGE_ITEM_OPEN
+ */
+function onMergeItemOpen(pkt) {
+	if (!pkt.indexes.length) {
+		Network.sendPacket(new PACKET.CZ.CANCEL_MERGE_ITEM());
+		return;
+	}
+	MergeItem.open(pkt.indexes);
+}
+
+/**
+ * The merge's result (CGameMode::ReceiveWindow227Result)
+ *
+ * @param {object} pkt - PACKET.ZC.ACK_MERGE_ITEM
+ */
+function onMergeItemResult(pkt) {
+	MergeItem.onResult(pkt);
+}
+
+/**
  * Initialize
  */
 export default function ItemEngine() {
@@ -813,6 +837,8 @@ export default function ItemEngine() {
 	Network.hookPacket(PACKET.ZC.SEND_SWAP_EQUIPITEM_INFO, onSwitchEquipList);
 	Network.hookPacket(PACKET.ZC.REQ_WEAR_SWITCHEQUIP_ADD_RESULT, onSwitchEquipAdd);
 	Network.hookPacket(PACKET.ZC.REQ_WEAR_SWITCHEQUIP_REMOVE_RESULT, onSwitchEquipRemove);
+	Network.hookPacket(PACKET.ZC.MERGE_ITEM_OPEN, onMergeItemOpen);
+	Network.hookPacket(PACKET.ZC.ACK_MERGE_ITEM, onMergeItemResult);
 
 	Inventory.onUseCard = onUseCard;
 	Inventory.reqMoveItemToCart = reqMoveItemToCart;
