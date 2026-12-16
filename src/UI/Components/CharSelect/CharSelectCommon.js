@@ -548,8 +548,9 @@ export function createCharSelect(config) {
 
 			_entitySlots[character.CharNum] = new Entity();
 			_entitySlots[character.CharNum].set(character);
-			_entitySlots[character.CharNum].effectState =
-				_entitySlots[character.CharNum]._effectState & ~StatusConst.EffectState.INVISIBLE;
+			// UINewSelectCharWnd draws a slot from the character's job alone (body, head, headgear, robe):
+			// its effect state is never read, so a Mado Gear, a mount or a cart is not shown.
+			_entitySlots[character.CharNum].effectState = 0;
 			_entitySlots[character.CharNum].hideShadow = true;
 
 			Component.updateCharSlot(character.CharNum);
