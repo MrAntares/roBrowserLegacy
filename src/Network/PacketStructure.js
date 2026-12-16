@@ -4359,41 +4359,35 @@ PACKET.CH.DELETE_CHAR3_CANCEL.prototype.build = function () {
 };
 
 // 0x835
-/// 0835 <packet len>.W <type>.B <max price>.L <min price>.L <name id count>.B <card count>.B { <name id>.W }* { <card>.W }*
+/// 0835 <packet len>.W <type>.B <max price>.L <min price>.L <name id count>.B <card count>.B { <name id>.W/L }* { <card>.W/L }*
+/// (item ids are 4 bytes from 2018-11-21)
 PACKET.CZ.SEARCH_STORE_INFO = function PACKET_CZ_SEARCH_STORE_INFO() {
 	this.StoreType = 0;
 	this.maxPrice = 0;
 	this.minPrice = 0;
-	this.ItemIDList = 0;
-	this.CardIDList = 0;
+	this.ItemIDList = [];
+	this.CardIDList = [];
 };
 PACKET.CZ.SEARCH_STORE_INFO.prototype.build = function () {
-	let i, count, offset;
 	const ver = this.getPacketVersion();
-	const pkt = new BinaryWriter(ver[2]);
+	const idSize = PACKETVER.value >= 20181121 ? 4 : 2;
+	const ids = this.ItemIDList.concat(this.CardIDList);
+	const pkt = new BinaryWriter(15 + ids.length * idSize);
 
 	pkt.writeShort(ver[1]);
-	pkt.view.setInt16(
-		ver[3],
-		2 + 2 + 1 + 4 + 4 + 1 + 1 + this.ItemIDList.length * 2 + this.CardIDList.length * 2,
-		true
-	);
-	pkt.view.setUint8(ver[4], this.StoreType, true);
-	pkt.view.setUint32(ver[5], this.maxPrice, true);
-	pkt.view.setUint32(ver[6], this.minPrice, true);
-	pkt.view.setUint8(ver[7], this.ItemIDList.length, true);
-	pkt.view.setUint8(ver[8], this.CardIDList.length, true);
+	pkt.writeShort(15 + ids.length * idSize);
+	pkt.writeUChar(this.StoreType);
+	pkt.writeULong(this.maxPrice);
+	pkt.writeULong(this.minPrice);
+	pkt.writeUChar(this.ItemIDList.length);
+	pkt.writeUChar(this.CardIDList.length);
 
-	offset = ver[9];
-
-	for (i = 0, count = this.ItemIDList.length; i < count; ++i) {
-		pkt.view.setUint16(offset, this.ItemIDList[i], true);
-		offset += 2;
-	}
-
-	for (i = 0, count = this.CardIDList.length; i < count; ++i) {
-		pkt.view.setUint16(offset, this.CardIDList[i], true);
-		offset += 2;
+	for (let i = 0; i < ids.length; ++i) {
+		if (idSize === 4) {
+			pkt.writeULong(ids[i]);
+		} else {
+			pkt.writeUShort(ids[i]);
+		}
 	}
 
 	return pkt;
@@ -4427,12 +4421,17 @@ PACKET.CZ.SSILIST_ITEM_CLICK = function PACKET_CZ_SSILIST_ITEM_CLICK() {
 };
 PACKET.CZ.SSILIST_ITEM_CLICK.prototype.build = function () {
 	const ver = this.getPacketVersion();
-	const pkt = new BinaryWriter(ver[2]);
+	const idSize = PACKETVER.value >= 20181121 ? 4 : 2;
+	const pkt = new BinaryWriter(10 + idSize);
 
 	pkt.writeShort(ver[1]);
-	pkt.view.setUint32(ver[3], this.AID, true);
-	pkt.view.setULong(ver[4], this.SSI_ID, true);
-	pkt.view.setUShort(ver[5], this.ITID, true);
+	pkt.writeULong(this.AID);
+	pkt.writeULong(this.SSI_ID);
+	if (idSize === 4) {
+		pkt.writeULong(this.ITID);
+	} else {
+		pkt.writeUShort(this.ITID);
+	}
 
 	return pkt;
 };
@@ -10126,33 +10125,82 @@ PACKET.HC.DELETE_CHAR3_CANCEL = function PACKET_HC_DELETE_CHAR3_CANCEL(fp, end) 
 };
 PACKET.HC.DELETE_CHAR3_CANCEL.size = 10;
 
+/**
+ * One store search result (PACKET_ZC_SEARCH_STORE_INFO_ACK_sub): item ids and
+ * cards are 4 bytes from 2018-11-21, the five random options follow from
+ * 2015-02-26; ZC_SEARCH_STORE_INFO_ACK2 moves the refine after the options
+ * and adds the grade.
+ *
+ * @param {BinaryReader} fp
+ * @param {boolean} second - ZC_SEARCH_STORE_INFO_ACK2's layout
+ * @return {object}
+ */
+function readSearchStoreItem(fp, second) {
+	const wide = PACKETVER.value >= 20181121;
+	const readId = () => (wide ? fp.readULong() : fp.readUShort());
+	const item = {};
+	item.SSI_ID = fp.readULong();
+	item.AID = fp.readULong();
+	item.StoreName = fp.readString(80);
+	item.ITID = readId();
+	item.ItemType = fp.readUChar();
+	item.price = fp.readULong();
+	item.count = fp.readUShort();
+	if (!second) {
+		item.RefiningLevel = fp.readUChar();
+	}
+	item.slot = { card1: readId(), card2: readId(), card3: readId(), card4: readId() };
+	if (second || PACKETVER.value >= 20150226) {
+		const option = new Struct('short index', 'short value', 'char param');
+		item.Options = [];
+		for (let i = 1; i <= 5; ++i) {
+			item.Options[i] = fp.readStruct(option);
+		}
+	}
+	if (second) {
+		item.RefiningLevel = fp.readUChar();
+		item.enchantgrade = fp.readUChar();
+	}
+	return item;
+}
+
+/**
+ * The size of one search result in bytes
+ *
+ * @param {boolean} second - ZC_SEARCH_STORE_INFO_ACK2's layout
+ * @return {number}
+ */
+function searchStoreItemSize(second) {
+	const idSize = PACKETVER.value >= 20181121 ? 4 : 2;
+	const options = second || PACKETVER.value >= 20150226 ? 25 : 0;
+	return 4 + 4 + 80 + idSize + 1 + 4 + 2 + 1 + idSize * 4 + options + (second ? 1 : 0);
+}
+
 // 0x836
 PACKET.ZC.SEARCH_STORE_INFO_ACK = function PACKET_ZC_SEARCH_STORE_INFO_ACK(fp, end) {
 	this.IsFirstPage = fp.readUChar();
 	this.IsNexPage = fp.readUChar();
 	this.RemainedSearchCnt = fp.readUChar();
-	this.SSI_List = (function () {
-		const count = ((end - fp.tell()) / 106) | 0;
-		const out = new Array(count);
-		for (let i = 0; i < count; ++i) {
-			out[i] = {};
-			out[i].SSI_ID = fp.readULong();
-			out[i].AID = fp.readULong();
-			out[i].StoreName = fp.readString(80);
-			out[i].ITID = fp.readUShort();
-			out[i].ItemType = fp.readUChar();
-			out[i].price = fp.readLong();
-			out[i].count = fp.readUShort();
-			out[i].RefiningLevel = fp.readUChar();
-			out[i].card1 = fp.readUShort();
-			out[i].card2 = fp.readUShort();
-			out[i].card3 = fp.readUShort();
-			out[i].card4 = fp.readUShort();
-		}
-		return out;
-	})();
+	const count = ((end - fp.tell()) / searchStoreItemSize(false)) | 0;
+	this.SSI_List = new Array(count);
+	for (let i = 0; i < count; ++i) {
+		this.SSI_List[i] = readSearchStoreItem(fp, false);
+	}
 };
 PACKET.ZC.SEARCH_STORE_INFO_ACK.size = -1;
+
+// 0xb64
+PACKET.ZC.SEARCH_STORE_INFO_ACK2 = function PACKET_ZC_SEARCH_STORE_INFO_ACK2(fp, end) {
+	this.IsFirstPage = fp.readUChar();
+	this.IsNexPage = fp.readUChar();
+	this.RemainedSearchCnt = fp.readUChar();
+	const count = ((end - fp.tell()) / searchStoreItemSize(true)) | 0;
+	this.SSI_List = new Array(count);
+	for (let i = 0; i < count; ++i) {
+		this.SSI_List[i] = readSearchStoreItem(fp, true);
+	}
+};
+PACKET.ZC.SEARCH_STORE_INFO_ACK2.size = -1;
 
 // 0x837
 PACKET.ZC.SEARCH_STORE_INFO_FAILED = function PACKET_ZC_SEARCH_STORE_INFO_FAILED(fp, end) {

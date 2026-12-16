@@ -34,7 +34,7 @@ const _size = new Float32Array(2);
  * @property {number} count Member / item count
  * @property {number} maxcount Maximum allowed members / items
  */
-class Room {
+export class Room {
 	/**
 	 * Constants
 	 */
@@ -44,6 +44,12 @@ class Room {
 		PUBLIC_CHAT: 2,
 		PRIVATE_CHAT: 3
 	};
+
+	/**
+	 * g_session.storeSearchOwnerAid: the vendor the store search pointed
+	 * to, whose shop title is drawn yellow (UIMerchantShopTitle::Paint)
+	 */
+	static highlightedAID = -1;
 
 	/**
 	 * @Constructor Room
@@ -98,6 +104,7 @@ class Room {
 
 				if (self.node) {
 					self.node.setTitle(title, url);
+					self.updateHighlight();
 				}
 			});
 		}
@@ -116,6 +123,16 @@ class Room {
 		// Out of the view area: hidden until the entity is drawn again
 		if (this.owner.culled) {
 			this.node.ui[0].style.display = 'none';
+		}
+	}
+
+	/**
+	 * Draw a shop's title yellow while the store search points to its vendor
+	 */
+	updateHighlight() {
+		if (this.node) {
+			const shop = this.type === Room.Type.SELL_SHOP || this.type === Room.Type.BUY_SHOP;
+			this.node.setHighlight(shop && this.id === Room.highlightedAID);
 		}
 	}
 

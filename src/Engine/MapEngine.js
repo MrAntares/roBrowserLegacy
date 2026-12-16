@@ -106,6 +106,7 @@ import HomunEngine from './MapEngine/Homun.js';
 import MercenaryEngine from './MapEngine/Mercenary.js';
 import ElementalEngine from './MapEngine/Elemental.js';
 import StoreEngine from './MapEngine/Store.js';
+import SearchStoreEngine from './MapEngine/SearchStore.js';
 import TradeEngine from './MapEngine/Trade.js';
 import FriendsEngine from './MapEngine/Friends.js';
 import UIOpenEngine from './MapEngine/UIOpen.js';
@@ -322,6 +323,7 @@ class MapEngine {
 			MercenaryEngine();
 			ElementalEngine();
 			StoreEngine();
+			SearchStoreEngine.init();
 			TradeEngine();
 			FriendsEngine.init();
 			UIOpenEngine();
@@ -661,6 +663,8 @@ function onConnectionRefused(pkt) {
  * @param {object} pkt - PACKET.ZC.NPCACK_MAPMOVE
  */
 function onMapChange(pkt) {
+	// the vendor search window closes with the map
+	SearchStoreEngine.close();
 	// a new world: not party-restricted until ZC_NOTIFY_MAPPROPERTY2 says so (CWorld's constructor)
 	Session.mapState.partyRestricted = false;
 	MapRenderer.onLoad = () => {
@@ -876,6 +880,7 @@ function clearNavigationForMapExit() {
 
 function cleanGameUI() {
 	clearNavigationForMapExit();
+	SearchStoreEngine.close();
 	WhisperBox.clearAll();
 
 	const tasks = [
