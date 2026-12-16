@@ -1,4 +1,5 @@
 import TextEncoding from 'Utils/CodepageManager.js';
+import LuaModuleLoader from 'Core/LuaModuleLoader.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
 import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 import WorldMap from 'DB/Map/WorldMap.js';
@@ -124,9 +125,12 @@ export function createMapLoaders(getUserCharpage) {
 							return 1;
 						};
 
+						const mountedFiles = [];
 						try {
 							for (let i = 0; i < loadedBuffers.length; i++) {
-								lua.mountFile(loadedBuffers[i].name, rawBuffers[i]);
+								const normalizedBuffer = LuaModuleLoader.normalizeBuffer(rawBuffers[i]);
+								lua.mountFile(loadedBuffers[i].name, normalizedBuffer);
+								mountedFiles.push(loadedBuffers[i].name);
 								await lua.doFile(loadedBuffers[i].name);
 							}
 
@@ -180,7 +184,13 @@ export function createMapLoaders(getUserCharpage) {
 								main_worldmap_process()
 							`);
 						} finally {
-							loadedBuffers.forEach(f => lua.unmountFile(f.name));
+							for (let i = mountedFiles.length - 1; i >= 0; i--) {
+								try {
+									lua.unmountFile(mountedFiles[i]);
+								} catch (_err) {
+									// Ignore cleanup errors so original Lua error is never masked
+								}
+							}
 						}
 
 						worlds.forEach(w => delete w._tableKey);

@@ -106,7 +106,7 @@ export function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 
 								let table;
 								if (typeof contextFunc === 'function') {
-									table = await runLuaParse();
+									table = await ParsedTableCache.runSerializedForLuaVm(instance, runLuaParse);
 								} else {
 									const { data, fromCache } = await ParsedTableCache.getOrParseLua({
 										lua: instance,

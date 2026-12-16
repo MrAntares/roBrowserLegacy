@@ -36,6 +36,7 @@ export function loadPetInfo(filename, callback, onEnd) {
 				const parsePetInfo = async () => {
 					console.log('Loading file "' + filename + '"...');
 					let npcIdentityMounted = false;
+					let filenameMounted = false;
 					try {
 						if (npcIdentityBuf) {
 							lua.mountFile(npcIdentityPath, npcIdentityBuf);
@@ -44,6 +45,7 @@ export function loadPetInfo(filename, callback, onEnd) {
 						}
 
 						lua.mountFile(filename, buffer);
+						filenameMounted = true;
 						await lua.doFile(filename);
 
 						const readLuaTable = tableName => {
@@ -99,9 +101,19 @@ export function loadPetInfo(filename, callback, onEnd) {
 
 						return { dbTable, eggToJob };
 					} finally {
-						lua.unmountFile(filename);
+						if (filenameMounted) {
+							try {
+								lua.unmountFile(filename);
+							} catch (_err) {
+								// Ignore cleanup errors so original Lua error is never masked
+							}
+						}
 						if (npcIdentityMounted) {
-							lua.unmountFile(npcIdentityPath);
+							try {
+								lua.unmountFile(npcIdentityPath);
+							} catch (_err) {
+								// Ignore cleanup errors so original Lua error is never masked
+							}
 						}
 					}
 				};
@@ -121,7 +133,7 @@ export function loadPetInfo(filename, callback, onEnd) {
 					parsed = result.data;
 					fromCache = result.fromCache;
 				} else {
-					parsed = await parsePetInfo();
+					parsed = await ParsedTableCache.runSerializedForLuaVm(lua, parsePetInfo);
 				}
 
 				if (fromCache) {
