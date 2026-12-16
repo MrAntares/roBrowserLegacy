@@ -467539,6 +467539,7 @@ function clearNavigationForMapExit() {
 function cleanGameUI() {
 	clearNavigationForMapExit();
 	WhisperBox.clearAll();
+	EntryQueueEngine.clean();
 	const tasks = [
 		[BasicInfoController, "remove"],
 		[PlayerViewEquipController, "remove"],
@@ -467547,8 +467548,7 @@ function cleanGameUI() {
 		[ShortCut_default, "clean"],
 		[Controller$3, "clean"],
 		[controller, "clean"],
-		[CashShop_default, "clean"],
-		[EntryQueueEngine, "clean"]
+		[CashShop_default, "clean"]
 	];
 	for (const [target, method] of tasks) if (target && target.__loaded && typeof target[method] === "function") target[method]();
 }
