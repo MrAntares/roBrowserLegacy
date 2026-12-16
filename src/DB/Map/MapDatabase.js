@@ -100,6 +100,28 @@ export function createMapDatabase(DB, getUserCharpage) {
 
 					// create mapInfo required functions in context
 					const parsedMapInfo = {};
+					const parsedDisplayNames = new Set();
+
+					function ensureParsedMapInfo(decodedName) {
+						if (parsedMapInfo[decodedName]) {
+							return parsedMapInfo[decodedName];
+						}
+						const existing = getMapInfoEntry(decodedName);
+						if (!existing) {
+							return null;
+						}
+						parsedMapInfo[decodedName] = {
+							...existing,
+							signName: existing.signName
+								? { ...existing.signName }
+								: {
+										subTitle: null,
+										mainTitle: null
+									}
+						};
+						return parsedMapInfo[decodedName];
+					}
+
 					ctx.AddMapDisplayName = (name, displayName, notify_enter) => {
 						const decoded_name = userStringDecoder.decode(name);
 						parsedMapInfo[decoded_name] = {
@@ -111,20 +133,24 @@ export function createMapDatabase(DB, getUserCharpage) {
 							},
 							backgroundBmp: null
 						};
+						parsedDisplayNames.add(decoded_name);
 
 						return 1;
 					};
 
 					ctx.AddMapSignName = (name, subTitle, mainTitle) => {
 						const decoded_name = userStringDecoder.decode(name);
-						const decoded_subTitle =
-							subTitle && subTitle.length > 1 ? userStringDecoder.decode(subTitle, userCharpage) : null;
-						const decoded_mainTitle =
-							mainTitle && mainTitle.length > 1
-								? userStringDecoder.decode(mainTitle, userCharpage)
-								: null;
-						if (parsedMapInfo[decoded_name]) {
-							parsedMapInfo[decoded_name].signName = {
+						const entry = ensureParsedMapInfo(decoded_name);
+						if (entry) {
+							const decoded_subTitle =
+								subTitle && subTitle.length > 1
+									? userStringDecoder.decode(subTitle, userCharpage)
+									: null;
+							const decoded_mainTitle =
+								mainTitle && mainTitle.length > 1
+									? userStringDecoder.decode(mainTitle, userCharpage)
+									: null;
+							entry.signName = {
 								subTitle: decoded_subTitle,
 								mainTitle: decoded_mainTitle
 							};
@@ -134,10 +160,9 @@ export function createMapDatabase(DB, getUserCharpage) {
 
 					ctx.AddMapBackgroundBmp = (name, backgroundBmp) => {
 						const decoded_name = userStringDecoder.decode(name);
-						if (parsedMapInfo[decoded_name]) {
-							parsedMapInfo[decoded_name].backgroundBmp = backgroundBmp
-								? userStringDecoder.decode(backgroundBmp)
-								: 'field';
+						const entry = ensureParsedMapInfo(decoded_name);
+						if (entry) {
+							entry.backgroundBmp = backgroundBmp ? userStringDecoder.decode(backgroundBmp) : 'field';
 						}
 						return 1;
 					};
@@ -152,6 +177,8 @@ export function createMapDatabase(DB, getUserCharpage) {
 					instance.doStringSync('main()');
 					for (const [key, info] of Object.entries(parsedMapInfo)) {
 						LoadedMapInfo[key] = info;
+					}
+					for (const key of parsedDisplayNames) {
 						loadedDisplayNames.add(key);
 					}
 					updateMapTable();

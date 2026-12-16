@@ -13,10 +13,12 @@ import { createDBLoadPlan } from 'DB/Bootstrap/DBLoadPlan.js';
 import TownInfo from 'DB/TownInfo.js';
 import MapInfo from 'DB/Map/MapTable.js';
 import {
+	MapTable,
 	createMapDatabase,
 	mergeLoadedTownInfo,
 	resetLoadedMapNames,
-	resetLoadedTownInfo
+	resetLoadedTownInfo,
+	setLegacyMapName
 } from 'DB/Map/MapDatabase.js';
 import { createMapLoaders } from 'DB/Map/MapLoaders.js';
 import { createSignBoardDatabase } from 'DB/Map/SignBoardDatabase.js';
@@ -632,5 +634,47 @@ describe('Server switch reset for TownInfo and SignBoard translations', () => {
 			displayName: 'Standard Geffen',
 			notifyEnter: true
 		});
+	});
+
+	it('applies banner-only MapInfo overrides without altering legacy map-name precedence and restores defaults on reset', async () => {
+		const mapDb = createMapDatabase({ mapalias: {} }, () => 'windows-1252');
+		const builtInProntera = MapInfo['prontera.rsw'];
+		const originalSignName = { ...builtInProntera.signName };
+		const originalBg = builtInProntera.backgroundBmp;
+		const enc = str => new Uint8Array(Array.from(str, ch => ch.charCodeAt(0)));
+
+		setLegacyMapName(0, 'prontera.rsw', 'Legacy Prontera Name');
+
+		vi.spyOn(Client, 'loadFile').mockImplementation((filename, onLoad, onError) => {
+			if (filename === 'System/mapInfo.lub') {
+				onLoad(enc('banner-only'));
+			} else if (typeof onError === 'function') {
+				onError();
+			}
+		});
+		luaMocks.doStringSync.mockImplementation(() => {
+			luaMocks.ctx.AddMapSignName(enc('prontera.rsw'), enc('Custom Sub'), enc('Custom Title'));
+			luaMocks.ctx.AddMapBackgroundBmp(enc('prontera.rsw'), enc('field'));
+		});
+
+		await new Promise(resolve => {
+			tryLoadLuaAliases(mapDb.loadMapTbl, ['System/mapInfo.lub'], null, resolve);
+		});
+
+		expect(mapDb.MapDatabase.getMapInfo('prontera.rsw')).toEqual({
+			...builtInProntera,
+			signName: { subTitle: 'Custom Sub', mainTitle: 'Custom Title' },
+			backgroundBmp: 'field'
+		});
+		// Banner-only override must not override legacy mapnametable.txt precedence
+		expect(mapDb.MapDatabase.getMapName('prontera.rsw')).toBe('Legacy Prontera Name');
+		// Built-in entry must remain untouched
+		expect(MapInfo['prontera.rsw'].signName).toEqual(originalSignName);
+		expect(MapInfo['prontera.rsw'].backgroundBmp).toBe(originalBg);
+
+		// Reset restores the untouched built-in entry
+		resetLoadedMapNames();
+		expect(mapDb.MapDatabase.getMapInfo('prontera.rsw')).toBe(builtInProntera);
+		delete MapTable['prontera.rsw'];
 	});
 });
