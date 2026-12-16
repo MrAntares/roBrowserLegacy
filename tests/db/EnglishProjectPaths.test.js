@@ -22,6 +22,7 @@ import {
 } from 'DB/Map/MapDatabase.js';
 import { createMapLoaders } from 'DB/Map/MapLoaders.js';
 import { createSignBoardDatabase } from 'DB/Map/SignBoardDatabase.js';
+import { createSystemDatabase, resetSystemData } from 'DB/System/SystemDatabase.js';
 import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 
 const luaMocks = vi.hoisted(() => ({
@@ -62,6 +63,7 @@ vi.mock('DB/Map/ViewPointTable.js', () => ({
 afterEach(() => {
 	Configs.set('usingEnglishProject', false);
 	Configs.setServer({});
+	resetSystemData();
 	resetLoadedMapNames();
 	resetLoadedTownInfo();
 	luaMocks.ctx = {};
@@ -676,5 +678,61 @@ describe('Server switch reset for TownInfo and SignBoard translations', () => {
 		resetLoadedMapNames();
 		expect(mapDb.MapDatabase.getMapInfo('prontera.rsw')).toBe(builtInProntera);
 		delete MapTable['prontera.rsw'];
+	});
+
+	it('preserves standard-only quests in SystemDatabase.getQuestInfo when overlaid by a partial English quest file', async () => {
+		const systemDb = createSystemDatabase({}, () => 'windows-1252');
+		const enc = str => new Uint8Array(Array.from(str, ch => ch.charCodeAt(0)));
+
+		const vfsBytes = new Map([
+			['System/OngoingQuestInfoList.lub', enc('std-quests')],
+			['SystemEN/OngoingQuests.lub', enc('en-quests')]
+		]);
+		const parsedBySource = new Map([
+			[
+				'System/OngoingQuestInfoList.lub',
+				{
+					1000: { Title: 'KR Official Quest', Summary: 'KR summary', Description: ['KR line'] },
+					90001: { Title: 'Custom Server Quest', Summary: 'Custom summary', Description: ['Step 1'] }
+				}
+			],
+			[
+				'SystemEN/OngoingQuests.lub',
+				{
+					1000: { Title: 'EN Official Quest', Summary: 'EN summary', Description: ['EN line'] }
+				}
+			]
+		]);
+
+		vi.spyOn(Client, 'loadFile').mockImplementation((filename, onLoad, onError) => {
+			if (vfsBytes.has(filename)) {
+				onLoad(vfsBytes.get(filename));
+			} else if (typeof onError === 'function') {
+				onError();
+			}
+		});
+		vi.spyOn(ParsedTableCache, 'getOrParseLua').mockImplementation(async ({ sourceKey }) => ({
+			data: parsedBySource.get(sourceKey),
+			fromCache: false
+		}));
+
+		const loadGroup = files =>
+			new Promise(resolve => {
+				tryLoadLuaAliases(systemDb.loadQuestInfo, files, null, resolve);
+			});
+
+		await loadGroup(getSystemAliases('System/OngoingQuestInfoList.lub', false));
+		await loadGroup(getEnglishProjectAliases('System/OngoingQuestInfoList.lub'));
+
+		expect(systemDb.SystemDatabase.getQuestInfo(1000)).toEqual({
+			Title: 'EN Official Quest',
+			Summary: 'EN summary',
+			Description: ['EN line']
+		});
+		expect(systemDb.SystemDatabase.getQuestInfo(90001)).toEqual({
+			Title: 'Custom Server Quest',
+			Summary: 'Custom summary',
+			Description: ['Step 1']
+		});
 	});
 });

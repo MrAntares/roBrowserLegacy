@@ -297,6 +297,11 @@ export function createSystemDatabase(DB, getUserCharpage) {
 							};
 
 							try {
+								try {
+									lua.doStringSync('QuestInfoList = nil');
+								} catch (_e) {
+									// ignore pre-cleanup error
+								}
 								lua.mountFile(filename, buffer);
 								await lua.doFile(filename);
 								lua.doStringSync(`
@@ -345,10 +350,18 @@ export function createSystemDatabase(DB, getUserCharpage) {
 										end
 										return true, "good"
 									end
-									main_quest()
+									local ok, err = main_quest()
+									if not ok then
+										error(err)
+									end
 								`);
 							} finally {
 								lua.unmountFile(filename);
+								try {
+									lua.doStringSync('QuestInfoList = nil');
+								} catch (_e) {
+									// ignore cleanup error
+								}
 							}
 
 							return quests;
