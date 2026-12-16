@@ -556,4 +556,69 @@ describe('DB/Items/ItemDatabase real Wasmoon customItemInfo rollback', () => {
 		expect(ItemTable[99702].identifiedDescriptionName).toEqual(['[Server] Extra line']);
 		expect(doFileSpy).toHaveBeenCalledTimes(3);
 	});
+
+	it('reinstalls unset native callbacks before the next file when a successful callback-only script clears AddItemIdentifiedDesc', async () => {
+		const files = new Map([
+			[
+				'System/cb_clears_global.lua',
+				makeBytes(`
+					AddItem(99801, "Direct Item", "direct_99801", "Direct Item", "direct_99801", 0, 0)
+					AddItemIdentifiedDesc(99801, "Direct Item Desc")
+					AddItemIdentifiedDesc = nil
+				`)
+			],
+			[
+				'System/tbl_after_clear.lua',
+				makeBytes(`
+					tbl = {
+						[99802] = {
+							unidentifiedDisplayName = "Fallback Table Item",
+							unidentifiedResourceName = "fb_99802",
+							unidentifiedDescriptionName = { "Unid 99802" },
+							identifiedDisplayName = "Fallback Table Item",
+							identifiedResourceName = "fb_99802",
+							identifiedDescriptionName = { "Fallback Table Desc" },
+							slotCount = 0,
+							ClassNum = 0
+						}
+					}
+				`)
+			]
+		]);
+
+		Client.loadFile = vi.fn((filename, onLoad, onError) => {
+			if (files.has(filename)) {
+				onLoad(files.get(filename));
+			} else if (onError) {
+				onError();
+			}
+		});
+
+		const runList = list =>
+			new Promise(resolve => {
+				itemDb.loadItemInfoList(list, null, resolve);
+			});
+
+		const doFileSpy = vi.spyOn(lua, 'doFile');
+
+		// Cold run: cb_clears_global registers 99801 and clears AddItemIdentifiedDesc = nil;
+		// native callback is reinstalled before tbl_after_clear runs so 99802 loads cleanly.
+		await runList(['cb_clears_global.lua', 'tbl_after_clear.lua']);
+		await ParsedTableCache.flush();
+
+		expect(ItemTable[99801].identifiedDisplayName).toBe('Direct Item');
+		expect(ItemTable[99801].identifiedDescriptionName).toEqual(['Direct Item Desc']);
+		expect(ItemTable[99802].identifiedDisplayName).toBe('Fallback Table Item');
+		expect(ItemTable[99802].identifiedDescriptionName).toEqual(['Fallback Table Desc']);
+		expect(doFileSpy).toHaveBeenCalledTimes(2);
+
+		// Warm cached run
+		itemDb.resetItemData();
+		await runList(['cb_clears_global.lua', 'tbl_after_clear.lua']);
+
+		expect(ItemTable[99801].identifiedDisplayName).toBe('Direct Item');
+		expect(ItemTable[99802].identifiedDisplayName).toBe('Fallback Table Item');
+		expect(ItemTable[99802].identifiedDescriptionName).toEqual(['Fallback Table Desc']);
+		expect(doFileSpy).toHaveBeenCalledTimes(2);
+	});
 });
