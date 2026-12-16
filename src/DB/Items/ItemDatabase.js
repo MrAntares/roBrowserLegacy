@@ -1,11 +1,45 @@
 import TextEncoding from 'Utils/CodepageManager.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
 import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
+import LuaModuleLoader from 'Core/LuaModuleLoader.js';
 import ItemTable from 'DB/Items/ItemTable.js';
 import RandomOption from 'DB/Items/ItemRandomOptionTable.js';
 import Client from 'Core/Client.js';
 
 const ITEM_INFO_PARSER_VERSION = 1;
+
+/**
+ * Load raw bytes for a tracked Lua dependency path (VFS or remote URL).
+ *
+ * @param {string} depPath
+ * @returns {Promise<Uint8Array|null>}
+ */
+async function loadDependencyBytes(depPath) {
+	if (!depPath) {
+		return null;
+	}
+	if (LuaModuleLoader.isRemoteUrl(depPath)) {
+		try {
+			return await LuaModuleLoader.loadCandidateData(depPath);
+		} catch (_err) {
+			return null;
+		}
+	}
+	return new Promise(resolve => {
+		Client.loadFile(
+			depPath,
+			file => {
+				if (!file) {
+					resolve(null);
+					return;
+				}
+				const bytes = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+				resolve(bytes && bytes.byteLength > 0 ? bytes : null);
+			},
+			() => resolve(null)
+		);
+	});
+}
 
 const defaultItems = Object.fromEntries(Object.entries(ItemTable).map(([id, item]) => [id, { ...item }]));
 
@@ -74,7 +108,7 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 					}
 					const userCharpage = resolveUserCharpage();
 
-					let hasExternalDeps = false;
+					let trackedDependencies = [];
 
 					const { data: parsedItems, fromCache } = await ParsedTableCache.getOrParse({
 						tableId: 'itemInfo',
@@ -82,15 +116,29 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 						buffers: [buffer],
 						charpage: userCharpage,
 						parserVersion: ITEM_INFO_PARSER_VERSION,
-						shouldCache: () => !hasExternalDeps,
+						getDependencies: () => trackedDependencies,
+						validateDependencies: async deps => {
+							for (let i = 0; i < deps.length; ++i) {
+								const dep = deps[i];
+								if (!dep || !dep.path || !dep.hash) {
+									return false;
+								}
+								const depBytes = await loadDependencyBytes(dep.path);
+								if (!depBytes) {
+									return false;
+								}
+								const currentHash = await ParsedTableCache.computeBytesHash(depBytes);
+								if (currentHash !== dep.hash) {
+									return false;
+								}
+							}
+							return true;
+						},
 						parse: async () => {
 							console.log('Loading file "' + filename + '"...');
 							const fileItems = {};
 							// get context, a proxy. It will be used to interact with lua conveniently
 							const ctx = lua.ctx;
-							ctx.MarkItemInfoHasDeps = () => {
-								hasExternalDeps = true;
-							};
 
 							// create itemInfo required functions in context
 							ctx.AddItem = (
@@ -149,39 +197,13 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 							};
 
 							let mounted = false;
-							let loadersWrapped = false;
+							LuaModuleLoader.startDependencyTracking(lua);
 							try {
-								// Clear any stale global tbl left by a previous Lua file and
-								// instrument require/dofile/loadfile so scripts importing external
-								// Lua modules are not cached solely by entry-file bytes.
+								// Clear any stale global tbl left by a previous Lua file
 								try {
-									lua.doStringSync(`
-										tbl = nil
-										__ro_orig_require = require
-										__ro_orig_dofile = dofile
-										__ro_orig_loadfile = loadfile
-										if type(__ro_orig_require) == "function" then
-											require = function(...)
-												MarkItemInfoHasDeps()
-												return __ro_orig_require(...)
-											end
-										end
-										if type(__ro_orig_dofile) == "function" then
-											dofile = function(...)
-												MarkItemInfoHasDeps()
-												return __ro_orig_dofile(...)
-											end
-										end
-										if type(__ro_orig_loadfile) == "function" then
-											loadfile = function(...)
-												MarkItemInfoHasDeps()
-												return __ro_orig_loadfile(...)
-											end
-										end
-									`);
-									loadersWrapped = true;
+									lua.doStringSync('tbl = nil');
 								} catch (_e) {
-									// ignore pre-cleanup/instrumentation error
+									// ignore pre-cleanup error
 								}
 								// mount file
 								lua.mountFile(filename, buffer);
@@ -242,7 +264,8 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 									main_item()
 								`);
 							} finally {
-								// release file from memory, restore Lua loader globals, and clear global tbl
+								const resolvedDeps = LuaModuleLoader.stopDependencyTracking(lua);
+								// release file from memory and clear global tbl
 								if (mounted) {
 									try {
 										lua.unmountFile(filename);
@@ -251,21 +274,20 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 									}
 								}
 								try {
-									if (loadersWrapped) {
-										lua.doStringSync(`
-											if __ro_orig_require ~= nil then require = __ro_orig_require end
-											if __ro_orig_dofile ~= nil then dofile = __ro_orig_dofile end
-											if __ro_orig_loadfile ~= nil then loadfile = __ro_orig_loadfile end
-											__ro_orig_require = nil
-											__ro_orig_dofile = nil
-											__ro_orig_loadfile = nil
-											tbl = nil
-										`);
-									} else {
-										lua.doStringSync('tbl = nil');
-									}
+									lua.doStringSync('tbl = nil');
 								} catch (_e) {
 									// ignore cleanup error
+								}
+								if (resolvedDeps.length > 0) {
+									const hashedDeps = [];
+									for (let i = 0; i < resolvedDeps.length; ++i) {
+										const dep = resolvedDeps[i];
+										const depHash = await ParsedTableCache.computeBytesHash(dep.bytes);
+										hashedDeps.push({ path: dep.path, hash: depHash });
+									}
+									trackedDependencies = hashedDeps;
+								} else {
+									trackedDependencies = [];
 								}
 							}
 

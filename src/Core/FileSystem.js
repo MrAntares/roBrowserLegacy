@@ -67,6 +67,12 @@ let _hasUploadedFullClient = false;
 const _storeDir = 'cache-v2/';
 
 /**
+ * Separate directory for legacy HTTP fallback downloads saved via `saveFile()`,
+ * keeping them isolated from user-uploaded FullClient files in `_storeDir`.
+ */
+const _httpCacheDir = 'http-cache-v1/';
+
+/**
  * A file is written here first, then moved over its name: a failed write
  * never leaves an empty or half-replaced file under that name.
  */
@@ -93,6 +99,14 @@ function encodeChar(char) {
  */
 function toStoredPath(path) {
 	return _storeDir + path.replace(_unsafeChars, encodeChar);
+}
+
+/**
+ * @param {string} path
+ * @returns {string} the name an HTTP fallback download is stored under
+ */
+function toHttpCachePath(path) {
+	return _httpCacheDir + path.replace(_unsafeChars, encodeChar);
 }
 
 /**
@@ -376,10 +390,12 @@ class FileSystem {
 	 * Get a file in FileSystem (async)
 	 *
 	 * @param {string} filename
-	 * @param {function} once loaded
-	 * @param {function} callback if not found
+	 * @param {function} onload - once loaded
+	 * @param {function} onerror - callback if not found
+	 * @param {object} [options={}]
+	 * @param {boolean} [options.skipHttpCache=false] - Bypass HTTP fallback directory (`http-cache-v1/`)
 	 */
-	static getFile(filename, onload, onerror) {
+	static getFile(filename, onload, onerror, options = {}) {
 		filename = filename.replace(/\\/g, '/');
 
 		if (!_available || _files.length) {
@@ -398,7 +414,10 @@ class FileSystem {
 			return;
 		}
 
-		const paths = [toStoredPath(filename), filename];
+		const paths =
+			options && options.skipHttpCache
+				? [toStoredPath(filename), filename]
+				: [toStoredPath(filename), filename, toHttpCachePath(filename)];
 
 		function tryPath(i) {
 			if (i >= paths.length) {
@@ -442,7 +461,7 @@ class FileSystem {
 			return;
 		}
 
-		const filename = toStoredPath(filePath.replace(/\\/g, '/'));
+		const filename = toHttpCachePath(filePath.replace(/\\/g, '/'));
 		const directories = filename.split('/');
 		const name = directories.pop();
 		let path = '';

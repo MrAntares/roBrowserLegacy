@@ -371,17 +371,10 @@ class FileManager {
 			FileManager.getHTTP(filename, callback);
 		};
 
-		// When IndexedDB resource caching is active and no local FullClient/GRFs are present,
-		// bypass legacy FileSystem lookups so unversioned pre-PR HTTP downloads on disk
-		// cannot shadow IndexedDB invalidation, version bumps, or freshness checks.
+		// Preserve uploaded FullClient files and unmarked legacy loose client files,
+		// while bypassing the separate HTTP fallback directory (`http-cache-v1/`) when
+		// IndexedDB resource caching is active.
 		const usePersistentCache = FileManager.enableResourceCache && ResourceCache.isAvailable();
-		const shouldCheckFileSystem =
-			!usePersistentCache || FileSystem.hasFullClient() || FileManager.gameFiles.length > 0;
-
-		if (!shouldCheckFileSystem) {
-			searchGameFilesOrRemote();
-			return;
-		}
 
 		// Search in filesystem
 		FileSystem.getFile(
@@ -397,7 +390,8 @@ class FileManager {
 			},
 
 			// Not found, fetching files
-			searchGameFilesOrRemote
+			searchGameFilesOrRemote,
+			{ skipHttpCache: usePersistentCache }
 		);
 	}
 

@@ -106,6 +106,14 @@ let _lastClientLoadFile = Client.loadFile;
 const _vmState = new WeakMap();
 
 /**
+ * Active per-VM dependency trackers keyed by Wasmoon Lua instance.
+ * Each tracker maps resolved candidate path -> Uint8Array bytes.
+ *
+ * @type {WeakMap<object, Map<string, Uint8Array>>}
+ */
+const _dependencyTrackers = new WeakMap();
+
+/**
  * Global loader configuration state.
  */
 const _config = {
@@ -442,6 +450,82 @@ class LuaModuleLoader {
 		_remoteGeneration++;
 		_inflight.clear();
 		_failureReasons.clear();
+	}
+
+	/**
+	 * Start recording resolved Lua module/file dependencies for a VM.
+	 *
+	 * @param {object} lua - Wasmoon Lua instance
+	 */
+	static startDependencyTracking(lua) {
+		if (!lua || typeof lua !== 'object') {
+			return;
+		}
+		_dependencyTrackers.set(lua, new Map());
+	}
+
+	/**
+	 * Record a resolved dependency path and its raw bytes if tracking is active for `lua`.
+	 *
+	 * @param {object} lua - Wasmoon Lua instance
+	 * @param {string} candidate - Resolved module/file path or URL
+	 * @param {Uint8Array|ArrayBuffer|null} data - Raw file bytes
+	 */
+	static recordDependency(lua, candidate, data) {
+		if (!lua || !candidate) {
+			return;
+		}
+		const tracker = _dependencyTrackers.get(lua);
+		if (!tracker) {
+			return;
+		}
+		const bytes = data ? LuaModuleLoader.toLocalUint8Array(data) : null;
+		if (bytes && bytes.byteLength > 0) {
+			tracker.set(candidate, bytes);
+		}
+	}
+
+	/**
+	 * Stop recording dependencies for `lua` and return the sorted list of resolved dependencies.
+	 *
+	 * @param {object} lua - Wasmoon Lua instance
+	 * @returns {Array<{path: string, bytes: Uint8Array}>}
+	 */
+	static stopDependencyTracking(lua) {
+		if (!lua || typeof lua !== 'object') {
+			return [];
+		}
+		const tracker = _dependencyTrackers.get(lua);
+		_dependencyTrackers.delete(lua);
+		if (!tracker || tracker.size === 0) {
+			return [];
+		}
+		return Array.from(tracker.entries())
+			.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+			.map(([path, bytes]) => ({ path, bytes }));
+	}
+
+	/**
+	 * Read bytes for a synchronously resolved candidate and record it when tracking is active.
+	 *
+	 * @param {object} lua
+	 * @param {{ candidate?: string, memfsPath?: string }} res
+	 */
+	static _trackSyncResolution(lua, res) {
+		if (!lua || !res || !res.candidate || !_dependencyTrackers.has(lua)) {
+			return;
+		}
+		let bytes = _bufferCache.get(res.candidate) || null;
+		if (!bytes && lua?.luaApi?.module?.FS && res.memfsPath) {
+			try {
+				bytes = lua.luaApi.module.FS.readFile(res.memfsPath);
+			} catch (_err) {
+				bytes = null;
+			}
+		}
+		if (bytes) {
+			LuaModuleLoader.recordDependency(lua, res.candidate, bytes);
+		}
 	}
 
 	/**
@@ -1079,6 +1163,7 @@ class LuaModuleLoader {
 		for (const candidate of candidates) {
 			const res = LuaModuleLoader.resolveCandidateSync(lua, candidate);
 			if (res.found) {
+				LuaModuleLoader._trackSyncResolution(lua, res);
 				return {
 					found: true,
 					needsAsync: false,
@@ -1130,6 +1215,7 @@ class LuaModuleLoader {
 		for (const candidate of candidates) {
 			const res = LuaModuleLoader.resolveCandidateSync(lua, candidate);
 			if (res.found) {
+				LuaModuleLoader._trackSyncResolution(lua, res);
 				return {
 					found: true,
 					needsAsync: false,
@@ -1404,6 +1490,7 @@ class LuaModuleLoader {
 			// 1. Check if this candidate is already available synchronously (MEMFS, cache, MemoryManager)
 			const syncRes = LuaModuleLoader.resolveCandidateSync(lua, candidate);
 			if (syncRes.found) {
+				LuaModuleLoader._trackSyncResolution(lua, syncRes);
 				if (preloadNested && !visited.has(candidate)) {
 					visited.add(candidate);
 					let cachedBytes = _bufferCache.get(candidate);
@@ -1444,6 +1531,7 @@ class LuaModuleLoader {
 				const bytes = await LuaModuleLoader.loadCandidateData(candidate, options);
 				const memfsPath = LuaModuleLoader.toMemfsPath(candidate);
 				const mountedPath = LuaModuleLoader.mountBuffer(lua, memfsPath, bytes);
+				LuaModuleLoader.recordDependency(lua, candidate, bytes);
 
 				if (Configs.get('debugAI', false)) {
 					console.log(`[LuaModuleLoader] Loaded "${candidate}" -> "${mountedPath}"`);

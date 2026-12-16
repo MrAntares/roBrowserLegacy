@@ -249,6 +249,7 @@ class ParsedTableCache {
 	 * @param {any} options.payload
 	 * @param {number} [options.parserVersion=1]
 	 * @param {string} [options.namespace]
+	 * @param {Array<{path: string, hash: string}>} [options.dependencies=[]]
 	 * @returns {Promise<boolean>}
 	 */
 	static set({
@@ -258,7 +259,8 @@ class ParsedTableCache {
 		hash,
 		payload,
 		parserVersion = 1,
-		namespace = ParsedTableCache.getDefaultNamespace()
+		namespace = ParsedTableCache.getDefaultNamespace(),
+		dependencies = []
 	}) {
 		if (!tableId || !hash || payload === undefined) {
 			return Promise.resolve(false);
@@ -297,6 +299,7 @@ class ParsedTableCache {
 				charpage: cp,
 				parserVersion,
 				hash,
+				dependencies: Array.isArray(dependencies) ? dependencies : [],
 				cachedAt: now,
 				lastAccessed: now,
 				payload
@@ -352,6 +355,8 @@ class ParsedTableCache {
 	 * @param {string} [options.namespace] - Cache namespace (defaults to remoteClient + cacheVersion)
 	 * @param {function(): Promise<any>|any} options.parse - Parser callback invoked on cache miss
 	 * @param {function(any): boolean} [options.shouldCache] - Optional predicate; returning false skips caching and removes any stale entry
+	 * @param {function(): Promise<Array<{path: string, hash: string}>>|Array<{path: string, hash: string}>} [options.getDependencies] - Optional resolver returning tracked dependency hashes after parse
+	 * @param {function(Array<{path: string, hash: string}>): Promise<boolean>|boolean} [options.validateDependencies] - Optional validator checked before serving a cached entry that has dependencies
 	 * @returns {Promise<{data: any, fromCache: boolean, hash: string|null}>}
 	 */
 	static async getOrParse({
@@ -362,7 +367,9 @@ class ParsedTableCache {
 		parserVersion = 1,
 		namespace = ParsedTableCache.getDefaultNamespace(),
 		parse,
-		shouldCache
+		shouldCache,
+		getDependencies,
+		validateDependencies
 	}) {
 		if (!ParsedTableCache.isEnabled()) {
 			const data = await parse();
@@ -380,8 +387,18 @@ class ParsedTableCache {
 				cached.parserVersion === parserVersion &&
 				cached.payload !== undefined
 			) {
-				ParsedTableCache._touch(cached);
-				return { data: cached.payload, fromCache: true, hash };
+				let depsValid = true;
+				if (Array.isArray(cached.dependencies) && cached.dependencies.length > 0) {
+					if (typeof validateDependencies !== 'function') {
+						depsValid = false;
+					} else {
+						depsValid = Boolean(await validateDependencies(cached.dependencies));
+					}
+				}
+				if (depsValid) {
+					ParsedTableCache._touch(cached);
+					return { data: cached.payload, fromCache: true, hash };
+				}
 			}
 		} catch (err) {
 			console.warn('[ParsedTableCache] Lookup failed, falling back to parser:', err?.message || err);
@@ -393,6 +410,17 @@ class ParsedTableCache {
 		if (!allowCache) {
 			ParsedTableCache.delete(tableId, sourceKey, charpage, namespace);
 		} else if (hash && data !== null && data !== undefined) {
+			let dependencies = [];
+			if (typeof getDependencies === 'function') {
+				try {
+					const resolvedDeps = await getDependencies();
+					if (Array.isArray(resolvedDeps)) {
+						dependencies = resolvedDeps;
+					}
+				} catch (_err) {
+					dependencies = [];
+				}
+			}
 			ParsedTableCache.set({
 				tableId,
 				sourceKey,
@@ -400,7 +428,8 @@ class ParsedTableCache {
 				hash,
 				payload: data,
 				parserVersion,
-				namespace
+				namespace,
+				dependencies
 			});
 		}
 
