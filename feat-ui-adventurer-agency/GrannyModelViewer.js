@@ -135587,6 +135587,10 @@ var init_PacketStructure = __esmMin((() => {
 		return pkt;
 	};
 	PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN = function PACKET_ZC_PARTY_REQ_MASTER_TO_JOIN(fp, end) {
+		if (end - fp.tell() < 36) {
+			this.legacy = true;
+			return;
+		}
 		this.CID = fp.readULong();
 		this.AID = fp.readULong();
 		this.name = fp.readString(NAME_LENGTH);
@@ -135608,6 +135612,10 @@ var init_PacketStructure = __esmMin((() => {
 		return pkt;
 	};
 	PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER = function PACKET_ZC_PARTY_JOIN_REQ_ACK_FROM_MASTER(fp, end) {
+		if (end - fp.tell() < 56) {
+			this.legacy = true;
+			return;
+		}
 		this.playerName = fp.readString(NAME_LENGTH);
 		this.partyName = fp.readString(NAME_LENGTH);
 		this.AID = fp.readULong();
@@ -229321,7 +229329,9 @@ var init_AgencyRegister = __esmMin((() => {
 			input.addEventListener("mousedown", (event) => event.stopPropagation());
 			input.addEventListener("keydown", (event) => {
 				event.stopPropagation();
+				if (event.isComposing || event.keyCode === 229) return;
 				if (event.key === "Enter") this.submit();
+				else if (event.key === "Escape") this.remove();
 			});
 		});
 		const roles = ROLES.map((role, index) => jobSlot(root.querySelector(`.role[data-role="${index}"]`), role, true));
@@ -229691,7 +229701,7 @@ function fillRow(row, info) {
 	text("note", info.memo);
 	row.repaint();
 }
-var MSI$1, WIDTH$2, HEIGHT$8, ROWS$1, AdventurerAgency, _page$1, _totalPages, _searching, _rows, _own, _controls, _position$2, AdventurerAgency_default;
+var MSI$1, WIDTH$2, HEIGHT$8, ROWS$1, AdventurerAgency, _page$1, _totalPages, _searching, _filter, _rows, _own, _controls, _position$2, AdventurerAgency_default;
 var init_AdventurerAgency = __esmMin((() => {
 	init_SessionStorage();
 	init_Renderer();
@@ -229727,6 +229737,7 @@ var init_AdventurerAgency = __esmMin((() => {
 	_page$1 = 1;
 	_totalPages = 1;
 	_searching = false;
+	_filter = null;
 	_rows = [];
 	_own = null;
 	_controls = null;
@@ -229741,8 +229752,9 @@ var init_AdventurerAgency = __esmMin((() => {
 		root.querySelectorAll("input").forEach((input) => {
 			input.addEventListener("mousedown", (event) => event.stopPropagation());
 			input.addEventListener("keydown", (event) => {
+				if (event.key === "Escape") return;
 				event.stopPropagation();
-				if (event.key === "Enter") this.search(false);
+				if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) this.search(false);
 			});
 		});
 		root.querySelector(".memo").placeholder = message$2(MSI$1.INPUT_SEARCH_TEXT);
@@ -229757,6 +229769,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		const refresh = bitmapButton(root.querySelector(".refresh"), agencyImages("btn_refresh"), () => {
 			_page$1 = 1;
 			_searching = false;
+			_filter = null;
 			this.loadPage(1);
 		});
 		const arrow = (name) => ({
@@ -229833,6 +229846,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		_page$1 = 1;
 		_totalPages = 1;
 		_searching = false;
+		_filter = null;
 		this.resetSearch();
 		this.setOwn(null);
 		this.registration(false, true);
@@ -229871,6 +229885,10 @@ var init_AdventurerAgency = __esmMin((() => {
 	* @param {boolean} paging - asked by the arrows
 	*/
 	AdventurerAgency.search = function search(paging) {
+		if (paging && _filter) {
+			this.requestFiltered(_filter);
+			return;
+		}
 		const root = this.getRoot();
 		const minimum = root.querySelector(".minimum");
 		const maximum = root.querySelector(".maximum");
@@ -229878,7 +229896,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (!isDigits(minimum.value)) minimum.value = low;
 		if (!isDigits(maximum.value)) maximum.value = high;
 		_searching = true;
-		const filter = {
+		_filter = {
 			tanker: _controls.roles[0].selected(),
 			healer: _controls.roles[1].selected(),
 			dealer: _controls.roles[2].selected(),
@@ -229888,10 +229906,18 @@ var init_AdventurerAgency = __esmMin((() => {
 			type: _controls.types.selected(),
 			memo: root.querySelector(".memo").value
 		};
+		_page$1 = 1;
+		this.requestFiltered(_filter);
+	};
+	/**
+	* One page of a search
+	*
+	* @param {object} filter - as it was submitted
+	*/
+	AdventurerAgency.requestFiltered = function requestFiltered(filter) {
 		_controls.previous.setDisabled(true);
 		_controls.next.setDisabled(true);
 		_controls.refresh.setDisabled(true);
-		if (!paging) _page$1 = 1;
 		AgencyService.requestList(_page$1, filter).then((pages) => this.onList(pages));
 	};
 	/**
@@ -229905,7 +229931,6 @@ var init_AdventurerAgency = __esmMin((() => {
 		root.querySelector(".memo").value = "";
 		_controls.types.select(0);
 		_controls.roles.forEach((role) => role.setSelected(false));
-		_searching = false;
 	};
 	/**
 	* CompleteList: the listings, then RefreshRows and UpdatePagination
@@ -230032,6 +230057,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (!this.__active) return;
 		_page$1 = 1;
 		_searching = false;
+		_filter = null;
 		this.loadPage(1);
 	};
 	/**
@@ -230056,6 +230082,7 @@ var init_AdventurerAgency = __esmMin((() => {
 	* @return {boolean}
 	*/
 	AdventurerAgency.onKeyDown = function onKeyDown(event) {
+		if (AgencyApply_default.__active || AgencyRegister_default.__active) return true;
 		if ((event.which || event.keyCode) === KEYS.ESCAPE && this.__active) {
 			this.remove();
 			event.stopImmediatePropagation();
@@ -250701,10 +250728,12 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		return true;
 	};
 	/**
-	* Leaving the map drops what is waiting
+	* Leaving the game (character select or login) drops what is waiting and
+	* the accounts blocked this session
 	*/
 	AgencyJoinRequest.clean = function clean() {
 		_pending$3.length = 0;
+		_blocked.clear();
 		_request = null;
 		if (this.__active) this.remove();
 	};
@@ -250983,6 +251012,7 @@ function onPartyInvitationAnswer(pkt) {
 * @param {object} pkt - PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN
 */
 function onAgencyJoinRequest(pkt) {
+	if (pkt.legacy) return;
 	AgencyJoinRequest_default.add({
 		CID: pkt.CID,
 		AID: pkt.AID,
@@ -251000,6 +251030,7 @@ function onAgencyJoinRequest(pkt) {
 * @param {object} pkt - PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER
 */
 function onAgencyJoinResult(pkt) {
+	if (pkt.legacy) return;
 	const RED = ChatBox_default.TYPE.ERROR;
 	const text = (id, name) => DB.getMessage(id).replace(/\\'/g, "'").replace("%s", name || "");
 	const leader = !!SessionStorage_default.isPartyLeader;
@@ -464463,6 +464494,7 @@ function clearNavigationForMapExit() {
 function cleanGameUI() {
 	clearNavigationForMapExit();
 	WhisperBox.clearAll();
+	AgencyJoinRequest_default.clean();
 	const tasks = [
 		[BasicInfoController, "remove"],
 		[PlayerViewEquipController, "remove"],
@@ -464919,6 +464951,7 @@ var init_MapEngine = __esmMin((() => {
 	init_Achievement();
 	init_MovementController();
 	init_ChatRoom$1();
+	init_AgencyJoinRequest();
 	init_StatusChange();
 	init_preload_helper();
 	_mapName = "";
