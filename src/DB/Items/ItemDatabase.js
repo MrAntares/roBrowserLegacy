@@ -1,8 +1,165 @@
 import TextEncoding from 'Utils/CodepageManager.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
+import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 import ItemTable from 'DB/Items/ItemTable.js';
 import RandomOption from 'DB/Items/ItemRandomOptionTable.js';
 import Client from 'Core/Client.js';
+
+const ITEM_INFO_PARSER_VERSION = 13;
+
+function buildMainItemLua(allowMissingTbl) {
+	const missingTblAction = allowMissingTbl ? 'return true, "direct"' : 'error("tbl not defined")';
+	return `
+	function main_item()
+		if type(tbl) ~= "table" then
+			${missingTblAction}
+		end
+		local _fileProcessed = {}
+		for ItemID, DESC in pairs(tbl) do
+			if not _roItemInfoProcessed[ItemID] and not _fileProcessed[ItemID] and DESC.identifiedDescriptionName and #DESC.identifiedDescriptionName > 0 then
+				_fileProcessed[ItemID] = true
+				result, msg = AddItem(ItemID, DESC.unidentifiedDisplayName, DESC.unidentifiedResourceName, DESC.identifiedDisplayName, DESC.identifiedResourceName, DESC.slotCount, DESC.ClassNum)
+				if not result then
+					error(msg or "AddItem failed")
+				end
+				for k, v in pairs(DESC.unidentifiedDescriptionName) do
+					result, msg = AddItemUnidentifiedDesc(ItemID, v)
+					if not result then
+						error(msg or "AddItemUnidentifiedDesc failed")
+					end
+				end
+				for k, v in pairs(DESC.identifiedDescriptionName) do
+					result, msg = AddItemIdentifiedDesc(ItemID, v)
+					if not result then
+						error(msg or "AddItemIdentifiedDesc failed")
+					end
+				end
+				if nil ~= DESC.EffectID then
+					result, msg = AddItemEffectInfo(ItemID, DESC.EffectID)
+					if not result then
+						error(msg or "AddItemEffectInfo failed")
+					end
+				end
+				if nil ~= DESC.costume then
+					result, msg = AddItemIsCostume(ItemID, DESC.costume)
+					if not result then
+						error(msg or "AddItemIsCostume failed")
+					end
+				end
+				if nil ~= DESC.PackageID then
+					result, msg = AddItemPackageID(ItemID, DESC.PackageID)
+					if not result then
+						error(msg or "AddItemPackageID failed")
+					end
+				end
+			end
+		end
+		for ItemID, _ in pairs(_fileProcessed) do
+			_roItemInfoProcessed[ItemID] = true
+		end
+		return true, "good"
+	end
+	main_item()
+`;
+}
+
+const MAIN_ITEM_LUA = buildMainItemLua(false);
+const MAIN_ITEM_ALLOW_NO_TBL_LUA = buildMainItemLua(true);
+
+const INIT_ITEM_LIST_LUA = `
+	tbl = nil
+	_roItemInfoProcessed = {}
+	_roNativeCallbacks = {
+		AddItem = rawget(_G, "AddItem"),
+		AddItemUnidentifiedDesc = rawget(_G, "AddItemUnidentifiedDesc"),
+		AddItemIdentifiedDesc = rawget(_G, "AddItemIdentifiedDesc"),
+		AddItemEffectInfo = rawget(_G, "AddItemEffectInfo"),
+		AddItemIsCostume = rawget(_G, "AddItemIsCostume"),
+		AddItemPackageID = rawget(_G, "AddItemPackageID")
+	}
+`;
+
+const SNAPSHOT_TBL_LUA = `
+	_roSavedTblRef = nil
+	_roSavedTblEntries = nil
+	_roSavedTblMt = nil
+	if _roNativeCallbacks ~= nil then
+		local cbName, cbFn = next(_roNativeCallbacks, nil)
+		while cbName ~= nil do
+			if rawget(_G, cbName) == nil then
+				rawset(_G, cbName, cbFn)
+			end
+			cbName, cbFn = next(_roNativeCallbacks, cbName)
+		end
+	end
+	_roSavedCallbacks = {
+		AddItem = rawget(_G, "AddItem"),
+		AddItemUnidentifiedDesc = rawget(_G, "AddItemUnidentifiedDesc"),
+		AddItemIdentifiedDesc = rawget(_G, "AddItemIdentifiedDesc"),
+		AddItemEffectInfo = rawget(_G, "AddItemEffectInfo"),
+		AddItemIsCostume = rawget(_G, "AddItemIsCostume"),
+		AddItemPackageID = rawget(_G, "AddItemPackageID")
+	}
+	if type(tbl) == "table" then
+		_roSavedTblRef = tbl
+		local _getmt = (debug and debug.getmetatable) or getmetatable
+		_roSavedTblMt = _getmt(tbl)
+		_roSavedTblEntries = {}
+		local k, v = next(tbl, nil)
+		while k ~= nil do
+			rawset(_roSavedTblEntries, k, v)
+			k, v = next(tbl, k)
+		end
+	end
+`;
+
+const RESTORE_TBL_LUA = `
+	if _roSavedCallbacks ~= nil then
+		rawset(_G, "AddItem", _roSavedCallbacks.AddItem)
+		rawset(_G, "AddItemUnidentifiedDesc", _roSavedCallbacks.AddItemUnidentifiedDesc)
+		rawset(_G, "AddItemIdentifiedDesc", _roSavedCallbacks.AddItemIdentifiedDesc)
+		rawset(_G, "AddItemEffectInfo", _roSavedCallbacks.AddItemEffectInfo)
+		rawset(_G, "AddItemIsCostume", _roSavedCallbacks.AddItemIsCostume)
+		rawset(_G, "AddItemPackageID", _roSavedCallbacks.AddItemPackageID)
+	end
+	if _roSavedTblRef ~= nil then
+		local _setmt = (debug and debug.setmetatable) or setmetatable
+		pcall(_setmt, _roSavedTblRef, nil)
+		local k = next(_roSavedTblRef, nil)
+		while k ~= nil do
+			local nextK = next(_roSavedTblRef, k)
+			if rawget(_roSavedTblEntries, k) == nil then
+				rawset(_roSavedTblRef, k, nil)
+			end
+			k = nextK
+		end
+		local sk, sv = next(_roSavedTblEntries, nil)
+		while sk ~= nil do
+			rawset(_roSavedTblRef, sk, sv)
+			sk, sv = next(_roSavedTblEntries, sk)
+		end
+		pcall(_setmt, _roSavedTblRef, _roSavedTblMt)
+		tbl = _roSavedTblRef
+	else
+		tbl = nil
+	end
+	_roSavedTblRef = nil
+	_roSavedTblEntries = nil
+	_roSavedTblMt = nil
+	_roSavedCallbacks = nil
+`;
+
+function normalizeItemInfoPath(filename) {
+	if (
+		filename.indexOf('System/') !== 0 &&
+		filename.indexOf('SystemEN/') !== 0 &&
+		filename.indexOf('System\\') !== 0 &&
+		filename.indexOf('SystemEN\\') !== 0
+	) {
+		return 'System/' + filename;
+	}
+	return filename;
+}
 
 const defaultItems = Object.fromEntries(Object.entries(ItemTable).map(([id, item]) => [id, { ...item }]));
 
@@ -23,6 +180,7 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 	const ItemDBNameTbl = {};
 	const ItemReformTable = { ReformInfo: {}, ReformItemList: {} };
 	const EnchantListTable = {};
+	const processedItemIds = new Set();
 	const unknownItem = {
 		unidentifiedDisplayName: 'Unknown Item',
 		unidentifiedResourceName: '\xbb\xe7\xb0\xfa',
@@ -42,6 +200,7 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 			clearTable(ItemTable[id]);
 			Object.assign(ItemTable[id], defaults);
 		}
+		processedItemIds.clear();
 		for (const table of [
 			buyingStoreItemList,
 			LaphineSysTable,
@@ -53,6 +212,117 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 		])
 			clearTable(table);
 	}
+	function bindItemInfoLuaContext(ctx, stagingState, userCharpage, committedItems = null) {
+		// First-file-wins precedence: metadata callbacks targeting an item already committed by
+		// an earlier file in a customItemInfo list are skipped without aborting the current file.
+		// All callbacks read `stagingState.current` dynamically so Lua helpers that cache callback
+		// references across files always write to the active file's staging map and never mutate
+		// already-committed records.
+		function getMutableItem(ItemID) {
+			const targetItems = stagingState.current;
+			if (targetItems && Object.prototype.hasOwnProperty.call(targetItems, ItemID)) {
+				return targetItems[ItemID];
+			}
+			if (committedItems && Object.prototype.hasOwnProperty.call(committedItems, ItemID)) {
+				return null;
+			}
+			throw new Error('Item ' + ItemID + ' was not registered before metadata callback');
+		}
+
+		const callbacks = {
+			AddItem: (
+				ItemID,
+				unidentifiedDisplayName,
+				unidentifiedResourceName,
+				identifiedDisplayName,
+				identifiedResourceName,
+				slotCount,
+				ClassNum
+			) => {
+				const targetItems = stagingState.current;
+				if (!targetItems) {
+					throw new Error('Item registration callback called outside active parse');
+				}
+				targetItems[ItemID] = {
+					unidentifiedDisplayName: userStringDecoder.decode(unidentifiedDisplayName, userCharpage),
+					unidentifiedResourceName: userStringDecoder.decode(unidentifiedResourceName),
+					identifiedDisplayName: userStringDecoder.decode(identifiedDisplayName, userCharpage),
+					identifiedResourceName: userStringDecoder.decode(identifiedResourceName),
+					unidentifiedDescriptionName: [],
+					identifiedDescriptionName: [],
+					EffectID: null,
+					costume: null,
+					PackageID: null,
+					slotCount: slotCount,
+					ClassNum: ClassNum
+				};
+				return 1;
+			},
+			AddItemUnidentifiedDesc: (ItemID, v) => {
+				const item = getMutableItem(ItemID);
+				if (item) {
+					item.unidentifiedDescriptionName.push(userStringDecoder.decode(v, userCharpage));
+				}
+				return 1;
+			},
+			AddItemIdentifiedDesc: (ItemID, v) => {
+				const item = getMutableItem(ItemID);
+				if (item) {
+					item.identifiedDescriptionName.push(userStringDecoder.decode(v, userCharpage));
+				}
+				return 1;
+			},
+			AddItemEffectInfo: (ItemID, EffectID) => {
+				const item = getMutableItem(ItemID);
+				if (item) {
+					item.EffectID = EffectID;
+				}
+				return 1;
+			},
+			AddItemIsCostume: (ItemID, costume) => {
+				const item = getMutableItem(ItemID);
+				if (item) {
+					item.costume = costume;
+				}
+				return 1;
+			},
+			AddItemPackageID: (ItemID, PackageID) => {
+				const item = getMutableItem(ItemID);
+				if (item) {
+					item.PackageID = PackageID;
+				}
+				return 1;
+			}
+		};
+
+		function restoreCallbacks() {
+			ctx.AddItem = callbacks.AddItem;
+			ctx.AddItemUnidentifiedDesc = callbacks.AddItemUnidentifiedDesc;
+			ctx.AddItemIdentifiedDesc = callbacks.AddItemIdentifiedDesc;
+			ctx.AddItemEffectInfo = callbacks.AddItemEffectInfo;
+			ctx.AddItemIsCostume = callbacks.AddItemIsCostume;
+			ctx.AddItemPackageID = callbacks.AddItemPackageID;
+		}
+
+		restoreCallbacks();
+		return restoreCallbacks;
+	}
+
+	function applyParsedItemMap(parsedItems) {
+		if (parsedItems && typeof parsedItems === 'object') {
+			for (const [itemId, item] of Object.entries(parsedItems)) {
+				if (processedItemIds.has(itemId)) {
+					continue;
+				}
+				processedItemIds.add(itemId);
+				ItemTable[itemId] = {
+					...(typeof ItemTable[itemId] === 'object' && ItemTable[itemId]),
+					...item
+				};
+			}
+		}
+	}
+
 	function loadItemInfo(filename, callback, onEnd) {
 		const loadPromise = new Promise((resolve, reject) => {
 			Client.loadFile(filename, resolve, reject);
@@ -62,126 +332,257 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 			.then(async file => {
 				let wasSuccessful = false;
 				try {
-					console.log('Loading file "' + filename + '"...');
 					// check if file is ArrayBuffer and convert to Uint8Array if necessary
 					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-					// get context, a proxy. It will be used to interact with lua conveniently
-					const ctx = lua.ctx;
+					if (!buffer || !(buffer.byteLength > 0)) {
+						return;
+					}
 					const userCharpage = resolveUserCharpage();
 
-					// create itemInfo required functions in context
-					ctx.AddItem = (
-						ItemID,
-						unidentifiedDisplayName,
-						unidentifiedResourceName,
-						identifiedDisplayName,
-						identifiedResourceName,
-						slotCount,
-						ClassNum
-					) => {
-						ItemTable[ItemID] = {
-							...(typeof ItemTable[ItemID] === 'object' && ItemTable[ItemID]),
-							unidentifiedDisplayName: userStringDecoder.decode(unidentifiedDisplayName, userCharpage),
-							unidentifiedResourceName: userStringDecoder.decode(unidentifiedResourceName),
-							identifiedDisplayName: userStringDecoder.decode(identifiedDisplayName, userCharpage),
-							identifiedResourceName: userStringDecoder.decode(identifiedResourceName),
-							unidentifiedDescriptionName: [],
-							identifiedDescriptionName: [],
-							EffectID: null,
-							costume: null,
-							PackageID: null,
-							slotCount: slotCount,
-							ClassNum: ClassNum
-						};
-						return 1;
-					};
-					ctx.AddItemUnidentifiedDesc = (ItemID, v) => {
-						ItemTable[ItemID].unidentifiedDescriptionName.push(userStringDecoder.decode(v, userCharpage));
-						return 1;
-					};
-					ctx.AddItemIdentifiedDesc = (ItemID, v) => {
-						ItemTable[ItemID].identifiedDescriptionName.push(userStringDecoder.decode(v, userCharpage));
-						return 1;
-					};
-					ctx.AddItemEffectInfo = (ItemID, EffectID) => {
-						ItemTable[ItemID].EffectID = EffectID;
-						return 1;
-					};
-					ctx.AddItemIsCostume = (ItemID, costume) => {
-						ItemTable[ItemID].costume = costume;
-						return 1;
-					};
-					ctx.AddItemPackageID = (ItemID, PackageID) => {
-						ItemTable[ItemID].PackageID = PackageID;
-						return 1;
-					};
-					// mount file
-					lua.mountFile(filename, buffer);
-					// execute file
-					await lua.doFile(filename);
-					// create and execute our own main function
-					// this is necessary because some servers has main function on itemInfo.lub and others load it from itemInfo_f.lub
-					// doing this way we avoid to have to load the other file
-					// on my tests dont care if the main() is on itemInfo.lub or itemInfo_f.lub the content is always the same
-					lua.doStringSync(`
-						function main_item()
-							_processedItems = _processedItems or {} 
-							for ItemID, DESC in pairs(tbl) do
-								if not _processedItems[ItemID] and #DESC.identifiedDescriptionName > 0 then
-									_processedItems[ItemID] = true 
-									result, msg = AddItem(ItemID, DESC.unidentifiedDisplayName, DESC.unidentifiedResourceName, DESC.identifiedDisplayName, DESC.identifiedResourceName, DESC.slotCount, DESC.ClassNum)
-									if not result then
-										return false, msg
-									end
-									for k, v in pairs(DESC.unidentifiedDescriptionName) do
-										result, msg = AddItemUnidentifiedDesc(ItemID, v)
-										if not result then
-											return false, msg
-										end
-									end
-									for k, v in pairs(DESC.identifiedDescriptionName) do
-										result, msg = AddItemIdentifiedDesc(ItemID, v)
-										if not result then
-											return false, msg
-										end
-									end
-									if nil ~= DESC.EffectID then
-										result, msg = AddItemEffectInfo(ItemID, DESC.EffectID)
-										if not result then
-											return false, msg
-										end
-									end
-									if nil ~= DESC.costume then
-										result, msg = AddItemIsCostume(ItemID, DESC.costume)
-										if not result then
-											return false, msg
-										end
-									end
-									if nil ~= DESC.PackageID then
-										result, msg = AddItemPackageID(ItemID, DESC.PackageID)
-										if not result then
-											return false, msg
-										end
-									end
-								end
-							end
-							return true, "good"
-							end
-						main_item()
-						`);
+					const { data: parsedItems, fromCache } = await ParsedTableCache.getOrParseLua({
+						lua,
+						tableId: 'itemInfo',
+						sourceKey: filename,
+						buffers: [buffer],
+						charpage: userCharpage,
+						parserVersion: ITEM_INFO_PARSER_VERSION,
+						parse: async () => {
+							console.log('Loading file "' + filename + '"...');
+							const fileItems = {};
+							const stagingState = { current: fileItems };
+							// get context, a proxy. It will be used to interact with lua conveniently
+							bindItemInfoLuaContext(lua.ctx, stagingState, userCharpage);
+
+							let mounted = false;
+							try {
+								// Clear any stale global tbl left by a previous Lua file
+								try {
+									lua.doStringSync('tbl = nil; _roItemInfoProcessed = {}');
+								} catch (_e) {
+									// ignore pre-cleanup error
+								}
+								// mount file
+								lua.mountFile(filename, buffer);
+								mounted = true;
+								// execute file
+								await lua.doFile(filename);
+								const hasDirectRegistrations = Object.keys(fileItems).length > 0;
+								// create and execute our own main function
+								// this is necessary because some servers has main function on itemInfo.lub and others load it from itemInfo_f.lub
+								// doing this way we avoid to have to load the other file
+								// on my tests dont care if the main() is on itemInfo.lub or itemInfo_f.lub the content is always the same
+								lua.doStringSync(hasDirectRegistrations ? MAIN_ITEM_ALLOW_NO_TBL_LUA : MAIN_ITEM_LUA);
+							} finally {
+								stagingState.current = null;
+								// release file from memory and clear global tbl
+								if (mounted) {
+									try {
+										lua.unmountFile(filename);
+									} catch (_e) {
+										// ignore unmount error
+									}
+								}
+								try {
+									lua.doStringSync('tbl = nil; _roItemInfoProcessed = nil');
+								} catch (_e) {
+									// ignore cleanup error
+								}
+							}
+
+							if (Object.keys(fileItems).length === 0) {
+								throw new Error('No usable item records found in "' + filename + '"');
+							}
+
+							return fileItems;
+						}
+					});
+
+					if (!parsedItems || typeof parsedItems !== 'object' || Object.keys(parsedItems).length === 0) {
+						return;
+					}
+
+					if (fromCache) {
+						console.log('Loaded "' + filename + '" from parsed cache.');
+					}
+
+					applyParsedItemMap(parsedItems);
+
 					wasSuccessful = true;
 				} catch (error) {
 					console.error('[loadItemInfo] Error: ', error);
 				} finally {
-					// release file from memmory
-					lua.unmountFile(filename);
 					// call onEnd
-					onEnd(wasSuccessful);
+					if (typeof onEnd === 'function') {
+						onEnd(wasSuccessful);
+					}
 				}
 			})
-			.catch(error => {
+			.catch(_error => {
 				if (typeof onEnd === 'function') {
 					onEnd(false);
+				}
+			});
+	}
+
+	/**
+	 * Load an ordered list of custom item-info Lua files as a single cacheable unit,
+	 * preserving shared Lua `tbl` state and first-file-wins precedence across the list.
+	 *
+	 * @param {string[]} files
+	 * @param {Function|null} _callback
+	 * @param {Function} [onEnd]
+	 */
+	function loadItemInfoList(files, _callback, onEnd) {
+		if (!Array.isArray(files) || files.length === 0) {
+			if (typeof onEnd === 'function') {
+				onEnd();
+			}
+			return;
+		}
+
+		const normalizedFiles = files.map(normalizeItemInfoPath);
+
+		Promise.all(
+			normalizedFiles.map(
+				path =>
+					new Promise(resolve => {
+						Client.loadFile(
+							path,
+							file => {
+								const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+								resolve({
+									path,
+									buffer: buffer && buffer.byteLength > 0 ? buffer : null
+								});
+							},
+							() => resolve({ path, buffer: null })
+						);
+					})
+			)
+		)
+			.then(async entries => {
+				const loadedEntries = entries.filter(entry => entry.buffer);
+				if (loadedEntries.length === 0) {
+					console.error(
+						`[tryLoadLuaAliases] ERROR: All ${normalizedFiles.length} tryes to find ${normalizedFiles[0]} failed. Verify your ${normalizedFiles[0]} filename.`
+					);
+					return;
+				}
+
+				const userCharpage = resolveUserCharpage();
+				const sourceKey = entries.map(entry => (entry.buffer ? entry.path : entry.path + '#missing'));
+				const buffers = loadedEntries.map(entry => entry.buffer);
+
+				try {
+					const { data: parsedItems, fromCache } = await ParsedTableCache.getOrParseLua({
+						lua,
+						tableId: 'itemInfo',
+						sourceKey,
+						buffers,
+						charpage: userCharpage,
+						parserVersion: ITEM_INFO_PARSER_VERSION,
+						parse: async () => {
+							const combinedItems = {};
+							const stagingState = { current: null };
+							bindItemInfoLuaContext(lua.ctx, stagingState, userCharpage, combinedItems);
+
+							let anySucceeded = false;
+							try {
+								try {
+									lua.doStringSync(INIT_ITEM_LIST_LUA);
+								} catch (_e) {
+									// ignore pre-cleanup error
+								}
+
+								for (let i = 0; i < loadedEntries.length; ++i) {
+									const { path, buffer } = loadedEntries[i];
+									console.log('Loading file "' + path + '"...');
+									const fileItems = {};
+									stagingState.current = fileItems;
+									let mounted = false;
+									try {
+										try {
+											lua.doStringSync(SNAPSHOT_TBL_LUA);
+										} catch (_e) {
+											// ignore snapshot error
+										}
+										lua.mountFile(path, buffer);
+										mounted = true;
+										await lua.doFile(path);
+										const hasDirectRegistrations = Object.keys(fileItems).length > 0;
+										lua.doStringSync(
+											hasDirectRegistrations ? MAIN_ITEM_ALLOW_NO_TBL_LUA : MAIN_ITEM_LUA
+										);
+										const newlyCommittedDirectIds = [];
+										for (const [itemId, item] of Object.entries(fileItems)) {
+											if (!Object.prototype.hasOwnProperty.call(combinedItems, itemId)) {
+												combinedItems[itemId] = item;
+												if (hasDirectRegistrations && /^\d+$/.test(itemId)) {
+													newlyCommittedDirectIds.push(itemId);
+												}
+											}
+										}
+										if (newlyCommittedDirectIds.length > 0) {
+											try {
+												lua.doStringSync(
+													newlyCommittedDirectIds
+														.map(id => `_roItemInfoProcessed[${id}] = true`)
+														.join('\n')
+												);
+											} catch (_e) {
+												// ignore processed-id sync error
+											}
+										}
+										anySucceeded = true;
+									} catch (error) {
+										console.error('[loadItemInfo] Error loading ' + path + ': ', error);
+										try {
+											lua.doStringSync(RESTORE_TBL_LUA);
+										} catch (_e) {
+											// ignore restore error
+										}
+									} finally {
+										stagingState.current = null;
+										if (mounted) {
+											try {
+												lua.unmountFile(path);
+											} catch (_e) {
+												// ignore unmount error
+											}
+										}
+									}
+								}
+
+								if (!anySucceeded) {
+									throw new Error('All custom itemInfo files failed to parse');
+								}
+							} finally {
+								stagingState.current = null;
+								try {
+									lua.doStringSync(
+										'tbl = nil; _roItemInfoProcessed = nil; _roSavedTblRef = nil; _roSavedTblEntries = nil; _roSavedTblMt = nil; _roSavedCallbacks = nil; _roNativeCallbacks = nil'
+									);
+								} catch (_e) {
+									// ignore cleanup error
+								}
+							}
+
+							return combinedItems;
+						}
+					});
+
+					if (fromCache) {
+						console.log('Loaded "' + loadedEntries.map(e => e.path).join(', ') + '" from parsed cache.');
+					}
+
+					applyParsedItemMap(parsedItems);
+				} catch (error) {
+					console.error('[loadItemInfo] Error: ', error);
+				}
+			})
+			.finally(() => {
+				if (typeof onEnd === 'function') {
+					onEnd();
 				}
 			});
 	}
@@ -191,82 +592,97 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 			filename,
 			async function (file) {
 				try {
-					console.log('Loading file "' + filename + '"...');
-
-					// check if file is ArrayBuffer and convert to Uint8Array if necessary
 					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+					if (!buffer || !(buffer.byteLength > 0)) {
+						return;
+					}
 
-					// get context, a proxy. It will be used to interact with lua conveniently
-					const ctx = lua.ctx;
 					const userCharpage = resolveUserCharpage();
+					const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+						lua,
+						tableId: 'laphineSys',
+						sourceKey: filename,
+						buffers: [buffer],
+						charpage: userCharpage,
+						parserVersion: ITEM_INFO_PARSER_VERSION,
+						parse: async () => {
+							console.log('Loading file "' + filename + '"...');
+							const result = {};
+							const ctx = lua.ctx;
 
-					// create required functions in context
-					ctx.AddLaphineSysItem = (
-						key,
-						ItemID,
-						NeedCount,
-						NeedRefineMin,
-						NeedRefineMax,
-						NeedSource_String
-					) => {
-						const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
-						const decoded_NeedSource_String =
-							NeedSource_String && NeedSource_String.length > 1
-								? userStringDecoder.decode(NeedSource_String, userCharpage)
-								: '';
-						LaphineSysTable[decoded_key] = {
-							ItemID: ItemID,
-							NeedCount: NeedCount,
-							NeedRefineMin: NeedRefineMin,
-							NeedRefineMax: NeedRefineMax,
-							SourceItems: new Array(),
-							NeedSource_String: decoded_NeedSource_String
-						};
-						return 1;
-					};
+							ctx.AddLaphineSysItem = (
+								key,
+								ItemID,
+								NeedCount,
+								NeedRefineMin,
+								NeedRefineMax,
+								NeedSource_String
+							) => {
+								const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
+								const decoded_NeedSource_String =
+									NeedSource_String && NeedSource_String.length > 1
+										? userStringDecoder.decode(NeedSource_String, userCharpage)
+										: '';
+								result[decoded_key] = {
+									ItemID: ItemID,
+									NeedCount: NeedCount,
+									NeedRefineMin: NeedRefineMin,
+									NeedRefineMax: NeedRefineMax,
+									SourceItems: [],
+									NeedSource_String: decoded_NeedSource_String
+								};
+								return 1;
+							};
 
-					ctx.AddLaphineSysSourceItem = (key, name, count, ItemID) => {
-						const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
-						const decoded_name = name && name.length > 1 ? userStringDecoder.decode(name) : '';
-						LaphineSysTable[decoded_key].SourceItems.push({
-							name: decoded_name,
-							count: count,
-							id: ItemID
-						});
-						return 1;
-					};
+							ctx.AddLaphineSysSourceItem = (key, name, count, ItemID) => {
+								const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
+								const decoded_name = name && name.length > 1 ? userStringDecoder.decode(name) : '';
+								result[decoded_key].SourceItems.push({
+									name: decoded_name,
+									count: count,
+									id: ItemID
+								});
+								return 1;
+							};
 
-					// mount file
-					lua.mountFile('lapineddukddakbox.lub', buffer);
+							try {
+								lua.mountFile('lapineddukddakbox.lub', buffer);
+								await lua.doFile('lapineddukddakbox.lub');
+								lua.doStringSync(`
+									function main_laphynesys()
+										for key, value in pairs(tblLapineDdukddakBox.sources) do
+											result, msg = AddLaphineSysItem(key, value.ItemID, value.NeedCount, value.NeedRefineMin, value.NeedRefineMax, value.NeedSource_String)
+											if not result then
+												return false, msg
+											end
+											for _, item in ipairs(value.SourceItems) do
+												result, msg = AddLaphineSysSourceItem(key, item[1], item[2], item[3])
+												if not result then
+													return false, msg
+												end
+											end
+										end
+									end
+									main_laphynesys()
+								`);
+							} finally {
+								lua.unmountFile('lapineddukddakbox.lub');
+							}
 
-					// execute file
-					await lua.doFile('lapineddukddakbox.lub');
+							return result;
+						}
+					});
 
-					// create and execute our own main function
-					lua.doStringSync(`
-						function main_laphynesys()
-                            for key, value in pairs(tblLapineDdukddakBox.sources) do
-                                result, msg = AddLaphineSysItem(key, value.ItemID, value.NeedCount, value.NeedRefineMin, value.NeedRefineMax, value.NeedSource_String)
-                                if not result then
-                                    return false, msg
-                                end
-                                for _, item in ipairs(value.SourceItems) do
-                                    result, msg = AddLaphineSysSourceItem(key, item[1], item[2], item[3])
-                                    if not result then
-                                        return false, msg
-                                    end
+					if (fromCache) {
+						console.log('Loaded "' + filename + '" from parsed cache.');
+					}
 
-                                end
-                            end
-                        end
-                        main_laphynesys()
-					`);
+					if (parsed) {
+						Object.assign(LaphineSysTable, parsed);
+					}
 				} catch (error) {
 					console.error('[loadLaphineSysFile] Error: ', error);
 				} finally {
-					// release file from memmory
-					lua.unmountFile('lapineddukddakbox.lub');
-					// call onEnd
 					onEnd();
 				}
 			},
@@ -279,86 +695,101 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 			filename,
 			async function (file) {
 				try {
-					console.log('Loading file "' + filename + '"...');
-
-					// check if file is ArrayBuffer and convert to Uint8Array if necessary
 					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+					if (!buffer || !(buffer.byteLength > 0)) {
+						return;
+					}
 
-					// get context, a proxy. It will be used to interact with lua conveniently
-					const ctx = lua.ctx;
 					const userCharpage = resolveUserCharpage();
+					const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+						lua,
+						tableId: 'laphineUpg',
+						sourceKey: filename,
+						buffers: [buffer],
+						charpage: userCharpage,
+						parserVersion: ITEM_INFO_PARSER_VERSION,
+						parse: async () => {
+							console.log('Loading file "' + filename + '"...');
+							const result = {};
+							const ctx = lua.ctx;
 
-					// create required functions in context
-					ctx.AddLaphineUpgradeItem = (
-						key,
-						ItemID,
-						NeedCount,
-						NeedRefineMin,
-						NeedRefineMax,
-						NeedSource_String,
-						NeedOptionNumMin,
-						NotSocketEnchantItem
-					) => {
-						const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
-						const decoded_NeedSource_String =
-							NeedSource_String && NeedSource_String.length > 1
-								? userStringDecoder.decode(NeedSource_String, userCharpage)
-								: '';
+							ctx.AddLaphineUpgradeItem = (
+								key,
+								ItemID,
+								NeedCount,
+								NeedRefineMin,
+								NeedRefineMax,
+								NeedSource_String,
+								NeedOptionNumMin,
+								NotSocketEnchantItem
+							) => {
+								const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
+								const decoded_NeedSource_String =
+									NeedSource_String && NeedSource_String.length > 1
+										? userStringDecoder.decode(NeedSource_String, userCharpage)
+										: '';
 
-						LaphineUpgTable[decoded_key] = {
-							ItemID: ItemID,
-							NeedCount: NeedCount,
-							NeedRefineMin: NeedRefineMin,
-							NeedRefineMax: NeedRefineMax,
-							NeedOptionNumMin: NeedOptionNumMin,
-							NotSocketEnchantItem: NotSocketEnchantItem,
-							TargetItems: new Array(),
-							NeedSource_String: decoded_NeedSource_String
-						};
-						return 1;
-					};
+								result[decoded_key] = {
+									ItemID: ItemID,
+									NeedCount: NeedCount,
+									NeedRefineMin: NeedRefineMin,
+									NeedRefineMax: NeedRefineMax,
+									NeedOptionNumMin: NeedOptionNumMin,
+									NotSocketEnchantItem: NotSocketEnchantItem,
+									TargetItems: [],
+									NeedSource_String: decoded_NeedSource_String
+								};
+								return 1;
+							};
 
-					ctx.AddLaphineUpgradeTargetItem = (key, name, ItemID) => {
-						const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
-						const decoded_name = name && name.length > 1 ? userStringDecoder.decode(name) : '';
-						LaphineUpgTable[decoded_key].TargetItems.push({
-							name: decoded_name,
-							id: ItemID
-						});
-						return 1;
-					};
+							ctx.AddLaphineUpgradeTargetItem = (key, name, ItemID) => {
+								const decoded_key = key && key.length > 1 ? userStringDecoder.decode(key) : null;
+								const decoded_name = name && name.length > 1 ? userStringDecoder.decode(name) : '';
+								result[decoded_key].TargetItems.push({
+									name: decoded_name,
+									id: ItemID
+								});
+								return 1;
+							};
 
-					// mount file
-					lua.mountFile('lapineupgradebox.lub', buffer);
+							try {
+								lua.mountFile('lapineupgradebox.lub', buffer);
+								await lua.doFile('lapineupgradebox.lub');
+								lua.doStringSync(`
+									function main_laphyneupg()
+										for key, value in pairs(tblLapineUpgradeBox.targets) do
+											result, msg = AddLaphineUpgradeItem(key, value.ItemID, value.NeedCount, value.NeedRefineMin, value.NeedRefineMax, value.NeedSource_String, value.NeedOptionNumMin, value.NotSocketEnchantItem)
+											if not result then
+												return false, msg
+											end
+											for _, item in ipairs(value.TargetItems) do
+												result, msg = AddLaphineUpgradeTargetItem(key, item[1], item[2])
+												if not result then
+													return false, msg
+												end
+											end
+										end
+									end
+									main_laphyneupg()
+								`);
+							} finally {
+								lua.unmountFile('lapineupgradebox.lub');
+							}
 
-					// execute file
-					await lua.doFile('lapineupgradebox.lub');
+							return result;
+						}
+					});
 
-					// create and execute our own main function
-					lua.doStringSync(`
-						function main_laphyneupg()
-                            for key, value in pairs(tblLapineUpgradeBox.targets) do
-                                result, msg = AddLaphineUpgradeItem(key, value.ItemID, value.NeedCount, value.NeedRefineMin, value.NeedRefineMax, value.NeedSource_String, value.NeedOptionNumMin, value.NotSocketEnchantItem)
-                                if not result then
-                                    return false, msg
-                                end
-                                for _, item in ipairs(value.TargetItems) do
-                                    result, msg = AddLaphineUpgradeTargetItem(key, item[1], item[2])
-                                    if not result then
-                                        return false, msg
-                                    end
+					if (fromCache) {
+						console.log('Loaded "' + filename + '" from parsed cache.');
+					}
 
-                                end
-                            end
-                        end
-                        main_laphyneupg()
-					`);
+					if (parsed) {
+						Object.assign(LaphineUpgTable, parsed);
+					}
 				} catch (error) {
 					console.error('[loadLaphineUpgFile] Error: ', error);
 				} finally {
-					// release file from memmory
-					lua.unmountFile('lapineupgradebox.lub');
-					// call onEnd
 					onEnd();
 				}
 			},
@@ -366,52 +797,90 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 		);
 	}
 
+	function refreshItemReformIds() {
+		for (const info of Object.values(ItemReformTable.ReformInfo)) {
+			if (!info || typeof info !== 'object') {
+				continue;
+			}
+			if (info.BaseItem && info.BaseItemId === undefined) {
+				info.BaseItemId = DB.getItemIdfromBase(info.BaseItem);
+			}
+			if (info.ResultItem && info.ResultItemId === undefined) {
+				info.ResultItemId = DB.getItemIdfromBase(info.ResultItem);
+			}
+			if (Array.isArray(info.Materials)) {
+				for (let i = 0; i < info.Materials.length; ++i) {
+					const mat = info.Materials[i];
+					if (mat && mat.Material && mat.MaterialItemID === undefined) {
+						mat.MaterialItemID = DB.getItemIdfromBase(mat.Material);
+					}
+				}
+			}
+		}
+	}
+
 	function loadItemDBTable(filename, callback, onEnd) {
 		Client.loadFile(
 			filename,
 			async function (file) {
 				try {
-					console.log('Loading file "' + filename + '"...');
-
-					// check if file is ArrayBuffer and convert to Uint8Array if necessary
 					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+					if (!buffer || !(buffer.byteLength > 0)) {
+						return;
+					}
 
-					// get context, a proxy. It will be used to interact with lua conveniently
-					const ctx = lua.ctx;
+					const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+						lua,
+						tableId: 'itemDBNameTbl',
+						sourceKey: filename,
+						buffers: [buffer],
+						charpage: 'default',
+						parserVersion: ITEM_INFO_PARSER_VERSION,
+						parse: async () => {
+							console.log('Loading file "' + filename + '"...');
+							const names = {};
+							const ctx = lua.ctx;
+							ctx.AddDBItemName = (baseItem, itemID) => {
+								const decoded_baseItem =
+									baseItem && baseItem.length > 1 ? userStringDecoder.decode(baseItem) : null;
+								names[decoded_baseItem] = itemID;
+								return 1;
+							};
+							try {
+								lua.mountFile('ItemDBNameTbl.lub', buffer);
+								await lua.doFile('ItemDBNameTbl.lub');
+								lua.doStringSync(`
+									function main_itemDBTable()
+										for key, value in pairs(ItemDBNameTbl) do
+											result, msg = AddDBItemName(key, value)
+											if not result then
+												return false, msg
+											end
+										end
+									end
+									main_itemDBTable()
+								`);
+							} finally {
+								lua.unmountFile('ItemDBNameTbl.lub');
+							}
+							return names;
+						}
+					});
 
-					// create required functions in context
-					ctx.AddDBItemName = (baseItem, itemID) => {
-						const decoded_baseItem =
-							baseItem && baseItem.length > 1 ? userStringDecoder.decode(baseItem) : null;
-						ItemDBNameTbl[decoded_baseItem] = itemID;
-						return 1;
-					};
+					if (fromCache) {
+						console.log('Loaded "' + filename + '" from parsed cache.');
+					}
 
-					// mount file
-					lua.mountFile('ItemDBNameTbl.lub', buffer);
-
-					// execute file
-					await lua.doFile('ItemDBNameTbl.lub');
-
-					// create and execute our own main function
-					lua.doStringSync(`
-						function main_itemDBTable()
-                            for key, value in pairs(ItemDBNameTbl) do
-                                result, msg = AddDBItemName(key, value)
-                                if not result then
-                                    return false, msg
-                                end
-                        	end
-						end
-                        main_itemDBTable()
-					`);
+					if (parsed) {
+						Object.assign(ItemDBNameTbl, parsed);
+						refreshItemReformIds();
+					}
 				} catch (error) {
 					console.error('[loadItemDBTable] Error: ', error);
 				} finally {
-					// release file from memmory
-					lua.unmountFile('ItemDBNameTbl.lub');
-					// call onEnd
-					onEnd();
+					if (typeof onEnd === 'function') {
+						onEnd();
+					}
 				}
 			},
 			onEnd
@@ -1216,6 +1685,7 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 		buyingStoreItemList,
 		parseBuyingStoreItem,
 		loadItemInfo,
+		loadItemInfoList,
 		loadLaphineSysFile,
 		loadLaphineUpgFile,
 		loadItemDBTable,

@@ -1,37 +1,72 @@
 import Client from 'Core/Client.js';
 import TextEncoding from 'Utils/CodepageManager.js';
+import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 import XmlParse from 'Vendors/xmlparse.js';
 import { BSON } from 'bson';
+
+const TXT_TABLE_PARSER_VERSION = 1;
 
 export function createTableLoaders(getUserCharpage) {
 	const resolveUserCharpage = typeof getUserCharpage === 'function' ? getUserCharpage : () => getUserCharpage;
 	function loadTable(filename, separator, size, callback, onEnd, useCharPage = false) {
 		Client.loadFile(
 			filename,
-			function (buffer) {
-				console.log('Loading file "' + filename + '"...');
-
-				let data = buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer;
-				data = TextEncoding.decode(data, useCharPage ? resolveUserCharpage() : null);
-
-				// Remove commented lines
-				const content = ('\n' + data).replace(/\n(\/\/[^\n]+)/g, '');
-				const elements = content.split(separator);
-				const count = elements.length;
-				const args = new Array(size + 1);
-
-				for (let i = 0; i < count; i++) {
-					if (i % size === 0) {
-						if (i) {
-							callback.apply(null, args);
-						}
-						args[i % size] = i;
+			async function (buffer) {
+				try {
+					const rawBytes = buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer;
+					if (!rawBytes || !(rawBytes.byteLength > 0)) {
+						onEnd();
+						return;
 					}
 
-					args[(i % size) + 1] = elements[i].replace(/^\s+|\s+$/g, ''); // trim
-				}
+					const charpage = useCharPage ? resolveUserCharpage() : 'default';
+					const { data: rows, fromCache } = await ParsedTableCache.getOrParse({
+						tableId: 'txtTable',
+						sourceKey: `${filename}|sep=${separator}|size=${size}`,
+						buffers: [rawBytes],
+						charpage,
+						parserVersion: TXT_TABLE_PARSER_VERSION,
+						parse: () => {
+							console.log('Loading file "' + filename + '"...');
+							const decoded = TextEncoding.decode(rawBytes, useCharPage ? charpage : null);
 
-				onEnd();
+							// Remove commented lines
+							const content = ('\n' + decoded).replace(/\n(\/\/[^\n]+)/g, '');
+							const elements = content.split(separator);
+							const count = elements.length;
+							const parsedRows = [];
+							let args = new Array(size + 1);
+
+							for (let i = 0; i < count; i++) {
+								if (i % size === 0) {
+									if (i) {
+										parsedRows.push(args);
+										args = new Array(size + 1);
+									}
+									args[i % size] = i;
+								}
+
+								args[(i % size) + 1] = elements[i].replace(/^\s+|\s+$/g, ''); // trim
+							}
+
+							return parsedRows;
+						}
+					});
+
+					if (fromCache) {
+						console.log('Loaded "' + filename + '" from parsed cache.');
+					}
+
+					if (Array.isArray(rows)) {
+						for (let r = 0; r < rows.length; ++r) {
+							callback.apply(null, rows[r]);
+						}
+					}
+				} catch (err) {
+					console.error('[loadTable] Error loading "' + filename + '":', err);
+				} finally {
+					onEnd();
+				}
 			},
 			onEnd
 		);

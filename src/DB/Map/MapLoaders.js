@@ -1,9 +1,12 @@
 import TextEncoding from 'Utils/CodepageManager.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
+import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 import WorldMap from 'DB/Map/WorldMap.js';
 import TownInfo from 'DB/TownInfo.js';
 import PrivateAirship from 'DB/Map/PrivateAirship.js';
 import Client from 'Core/Client.js';
+
+const MAP_LUA_PARSER_VERSION = 1;
 
 export function createMapLoaders(getUserCharpage) {
 	const userStringDecoder = TextEncoding;
@@ -42,148 +45,159 @@ export function createMapLoaders(getUserCharpage) {
 
 		async function processWorldMapLua() {
 			try {
-				const ctx = lua.ctx;
+				const userCharpage = resolveUserCharpage();
+				const sourceKeys = loadedBuffers.map(f => dirPath + f.name);
+				const rawBuffers = loadedBuffers.map(f =>
+					f.data instanceof ArrayBuffer ? new Uint8Array(f.data) : f.data
+				);
 
-				// Function to add a World Category (e.g., Midgard)
-				ctx.AddWorldMapCategory = (id, name, tableKey) => {
-					const decodedName = userStringDecoder.decode(name);
-					const decodedId = userStringDecoder.decode(id);
-					const decodedTableKey = userStringDecoder.decode(tableKey);
+				const { data: parsedWorlds, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: 'worldMapInfo',
+					sourceKey: sourceKeys,
+					buffers: rawBuffers,
+					charpage: userCharpage,
+					parserVersion: MAP_LUA_PARSER_VERSION,
+					parse: async () => {
+						const worlds = [];
+						const ctx = lua.ctx;
 
-					WorldMap.push({
-						id: decodedId || decodedTableKey, // fallback to table name if id missing
-						ep_from: 0,
-						ep_to: 99,
-						name: decodedName,
-						maps: [],
-						_tableKey: decodedTableKey // Internal use for mapping maps to this world
-					});
-					return 1;
-				};
+						ctx.AddWorldMapCategory = (id, name, tableKey) => {
+							const decodedName = userStringDecoder.decode(name);
+							const decodedId = userStringDecoder.decode(id);
+							const decodedTableKey = userStringDecoder.decode(tableKey);
 
-				// Function to add a Map to a specific World
-				ctx.AddMapToWorld = (
-					dgIndex,
-					worldTableKey,
-					rswName,
-					left,
-					top,
-					right,
-					bottom,
-					nameDisplay,
-					level,
-					mapType
-				) => {
-					const decodedTableKey = userStringDecoder.decode(worldTableKey);
-					let decodedRsw = userStringDecoder.decode(rswName);
-					const decodedName = userStringDecoder.decode(nameDisplay, resolveUserCharpage());
-					const decodedLevel = level ? userStringDecoder.decode(level) : '';
+							worlds.push({
+								id: decodedId || decodedTableKey,
+								ep_from: 0,
+								ep_to: 99,
+								name: decodedName,
+								maps: [],
+								_tableKey: decodedTableKey
+							});
+							return 1;
+						};
 
-					// Find the world this map belongs to
-					const world = WorldMap.find(w => w._tableKey === decodedTableKey);
+						ctx.AddMapToWorld = (
+							dgIndex,
+							worldTableKey,
+							rswName,
+							left,
+							top,
+							right,
+							bottom,
+							nameDisplay,
+							level,
+							mapType
+						) => {
+							const decodedTableKey = userStringDecoder.decode(worldTableKey);
+							let decodedRsw = userStringDecoder.decode(rswName);
+							const decodedName = userStringDecoder.decode(nameDisplay, userCharpage);
+							const decodedLevel = level ? userStringDecoder.decode(level) : '';
 
-					if (mapType === 1) {
-						const originalMap = world.maps.find(m => m.index === dgIndex && m.type === 0);
-						if (originalMap) {
-							decodedRsw = originalMap.id;
-						} // Copy rsw name
+							const world = worlds.find(w => w._tableKey === decodedTableKey);
+
+							if (mapType === 1 && world) {
+								const originalMap = world.maps.find(m => m.index === dgIndex && m.type === 0);
+								if (originalMap) {
+									decodedRsw = originalMap.id;
+								}
+							}
+
+							if (world) {
+								const mapId = decodedRsw.toLowerCase().replace('.rsw', '').replace('.gat', '');
+
+								world.maps.push({
+									index: dgIndex,
+									id: mapId,
+									ep_from: 0,
+									ep_to: 99,
+									name: decodedName,
+									top: top,
+									left: left,
+									width: right - left,
+									height: bottom - top,
+									moblevel: decodedLevel,
+									type: mapType
+								});
+							}
+							return 1;
+						};
+
+						try {
+							for (let i = 0; i < loadedBuffers.length; i++) {
+								lua.mountFile(loadedBuffers[i].name, rawBuffers[i]);
+								await lua.doFile(loadedBuffers[i].name);
+							}
+
+							lua.doStringSync(`
+								function main_worldmap_process()
+									if World_List == nil then return end
+
+									for _, worldData in ipairs(World_List) do
+										local worldName = worldData[1]
+										local mainTableStr = worldData[2]
+										local dgTableStr = worldData[3]
+										local resourceStr = worldData[4]
+
+										AddWorldMapCategory(resourceStr, worldName, mainTableStr)
+
+										local mapTable = _G[mainTableStr]
+
+										if mapTable ~= nil then
+											for _, mapEntry in ipairs(mapTable) do
+												local index = mapEntry[1]
+												local rswName = mapEntry[2]
+												local left = mapEntry[3]
+												local top = mapEntry[4]
+												local right = mapEntry[5]
+												local bottom = mapEntry[6]
+												local nameDisplay = mapEntry[7] or ""
+												local level = mapEntry[8] or 0
+
+												AddMapToWorld(index, mainTableStr, rswName, left, top, right, bottom, nameDisplay, level, 0)
+											end
+										end
+
+										mapTable = _G[dgTableStr]
+
+										if mapTable ~= nil then
+											for _, mapEntry in ipairs(mapTable) do
+												local index = mapEntry[1]
+												local left = mapEntry[2]
+												local top = mapEntry[3]
+												local right = mapEntry[4]
+												local bottom = mapEntry[5]
+												local nameDisplay = mapEntry[6] or ""
+												local level = mapEntry[7] or 0
+
+												AddMapToWorld(index, mainTableStr, "", left, top, right, bottom, nameDisplay, level, 1)
+											end
+										end
+
+									end
+								end
+								main_worldmap_process()
+							`);
+						} finally {
+							loadedBuffers.forEach(f => lua.unmountFile(f.name));
+						}
+
+						worlds.forEach(w => delete w._tableKey);
+						return worlds;
 					}
+				});
 
-					if (world) {
-						// clean .rsw extension for ID
-						const mapId = decodedRsw.toLowerCase().replace('.rsw', '').replace('.gat', '');
-
-						world.maps.push({
-							index: dgIndex,
-							id: mapId,
-							ep_from: 0,
-							ep_to: 99,
-							name: decodedName,
-							top: top,
-							left: left,
-							width: right - left, // Calculate width
-							height: bottom - top, // Calculate height
-							moblevel: decodedLevel,
-							type: mapType
-						});
-					}
-					return 1;
-				};
-
-				// Mount and execute all files
-				for (let i = 0; i < loadedBuffers.length; i++) {
-					const f = loadedBuffers[i];
-					const buffer = f.data instanceof ArrayBuffer ? new Uint8Array(f.data) : f.data;
-					lua.mountFile(f.name, buffer);
-					await lua.doFile(f.name);
+				if (fromCache) {
+					console.log('Loaded "' + dirPath + 'worldviewdata_*.lub" from parsed cache.');
 				}
 
-				// Clean Hardcoded DB Safely
-				WorldMap.splice(0, WorldMap.length);
-
-				// Execute the processing script
-				// Logic: Iterate over World_List -> Get Table Name -> Iterate over that Table -> Extract Data
-				lua.doStringSync(`
-					function main_worldmap_process()
-						if World_List == nil then return end
-
-						for _, worldData in ipairs(World_List) do
-							-- worldData structure: { Name, MainTableName, DungeonTableName, BgImage }
-							local worldName = worldData[1]
-							local mainTableStr = worldData[2]
-							local dgTableStr = worldData[3]
-							local resourceStr = worldData[4]
-
-							-- Add the world category
-							AddWorldMapCategory(resourceStr, worldName, mainTableStr)
-
-							-- Fetch the actual table using the string name (global variable)
-							local mapTable = _G[mainTableStr]
-
-							if mapTable ~= nil then
-								for _, mapEntry in ipairs(mapTable) do
-									-- mapEntry structure: { Index, "map.rsw", left, top, right, bottom, LocalizedName, ... }
-									local index = mapEntry[1]
-									local rswName = mapEntry[2]
-									local left = mapEntry[3]
-									local top = mapEntry[4]
-									local right = mapEntry[5]
-									local bottom = mapEntry[6]
-									local nameDisplay = mapEntry[7] or "" -- This is resolved from WORLD_MSGID by Lua automatically
-									local level = mapEntry[8] or 0
-
-									AddMapToWorld(index, mainTableStr, rswName, left, top, right, bottom, nameDisplay, level, 0)
-								end
-							end
-
-							mapTable = _G[dgTableStr]
-
-							if mapTable ~= nil then
-								for _, mapEntry in ipairs(mapTable) do
-									local index = mapEntry[1]
-									local left = mapEntry[2]
-									local top = mapEntry[3]
-									local right = mapEntry[4]
-									local bottom = mapEntry[5]
-									local nameDisplay = mapEntry[6] or ""
-									local level = mapEntry[7] or 0
-
-									AddMapToWorld(index, mainTableStr, "", left, top, right, bottom, nameDisplay, level, 1)
-								end
-							end
-
-						end
-					end
-					main_worldmap_process()
-				`);
-
-				// Clean up internal keys
-				WorldMap.forEach(w => delete w._tableKey);
+				if (Array.isArray(parsedWorlds)) {
+					WorldMap.splice(0, WorldMap.length, ...parsedWorlds);
+				}
 			} catch (e) {
 				console.error('[loadWorldMapInfo] Lua Error:', e);
 			} finally {
-				// Unmount files
-				loadedBuffers.forEach(f => lua.unmountFile(f.name));
 				if (onEnd) {
 					onEnd();
 				}
@@ -198,35 +212,55 @@ export function createMapLoaders(getUserCharpage) {
 		Client.loadFile(
 			filename,
 			async function (file) {
-				console.log('Loading file "' + filename + '"...');
 				try {
 					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-					// get context, a proxy. It will be used to interact with lua conveniently
-					const ctx = lua.ctx;
+					if (!buffer || !(buffer.byteLength > 0)) {
+						return;
+					}
 
-					// create AddTownInfo required functions in context
-					ctx.AddTownInfo = function AddTownInfo(mapName, name, X, Y, TYPE) {
-						mapName = userStringDecoder.decode(mapName);
-						TownInfo[mapName] = [];
-						TownInfo[mapName].push({
-							Name: userStringDecoder.decode(name, resolveUserCharpage()),
-							X: X,
-							Y: Y,
-							Type: TYPE
-						});
-					};
-					// mount file
-					lua.mountFile(filename, buffer);
-					// execute file
-					await lua.doFile(filename);
-					// execute main lua function
-					lua.doStringSync('main()');
+					const userCharpage = resolveUserCharpage();
+					const { data: parsedTowns, fromCache } = await ParsedTableCache.getOrParseLua({
+						lua,
+						tableId: 'townInfo',
+						sourceKey: filename,
+						buffers: [buffer],
+						charpage: userCharpage,
+						parserVersion: MAP_LUA_PARSER_VERSION,
+						parse: async () => {
+							console.log('Loading file "' + filename + '"...');
+							const towns = {};
+							const ctx = lua.ctx;
+							ctx.AddTownInfo = function AddTownInfo(mapName, name, X, Y, TYPE) {
+								mapName = userStringDecoder.decode(mapName);
+								towns[mapName] = [];
+								towns[mapName].push({
+									Name: userStringDecoder.decode(name, userCharpage),
+									X: X,
+									Y: Y,
+									Type: TYPE
+								});
+							};
+							try {
+								lua.mountFile(filename, buffer);
+								await lua.doFile(filename);
+								lua.doStringSync('main()');
+							} finally {
+								lua.unmountFile(filename);
+							}
+							return towns;
+						}
+					});
+
+					if (fromCache) {
+						console.log('Loaded "' + filename + '" from parsed cache.');
+					}
+
+					if (parsedTowns) {
+						Object.assign(TownInfo, parsedTowns);
+					}
 				} catch (error) {
 					console.error('[loadTownInfoFile] Error: ', error);
 				} finally {
-					// release file from memmory
-					lua.unmountFile(filename);
-					// call onEnd
 					onEnd();
 				}
 			},
@@ -238,33 +272,70 @@ export function createMapLoaders(getUserCharpage) {
 		Client.loadFile(
 			filename,
 			async function (file) {
-				console.log('Loading file "' + filename + '"...');
 				let success = false;
 				try {
 					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-					const ctx = lua.ctx;
+					if (!buffer || !(buffer.byteLength > 0)) {
+						return;
+					}
+
+					const { data: parsedAirship, fromCache } = await ParsedTableCache.getOrParseLua({
+						lua,
+						tableId: 'privateAirship',
+						sourceKey: filename,
+						buffers: [buffer],
+						charpage: 'default',
+						parserVersion: MAP_LUA_PARSER_VERSION,
+						parse: async () => {
+							console.log('Loading file "' + filename + '"...');
+							const startable = [];
+							const endable = [];
+							const needItems = [];
+							const ctx = lua.ctx;
+							ctx.InsertStartableMap = mapName => {
+								startable.push(userStringDecoder.decode(mapName));
+								return 1;
+							};
+							ctx.InsertEndableMap = mapName => {
+								endable.push(userStringDecoder.decode(mapName));
+								return 1;
+							};
+							ctx.InsertNeedItem = itemId => {
+								needItems.push(itemId);
+								return 1;
+							};
+							try {
+								lua.mountFile(filename, buffer);
+								await lua.doFile(filename);
+								lua.doStringSync('main()');
+							} finally {
+								lua.unmountFile(filename);
+							}
+							return { startable, endable, needItems };
+						}
+					});
+
+					if (fromCache) {
+						console.log('Loaded "' + filename + '" from parsed cache.');
+					}
+
 					PrivateAirship.reset();
-					ctx.InsertStartableMap = mapName => {
-						PrivateAirship.addStartableMap(userStringDecoder.decode(mapName));
-						return 1;
-					};
-					ctx.InsertEndableMap = mapName => {
-						PrivateAirship.addEndableMap(userStringDecoder.decode(mapName));
-						return 1;
-					};
-					ctx.InsertNeedItem = itemId => {
-						PrivateAirship.addNeedItem(itemId);
-						return 1;
-					};
-					lua.mountFile(filename, buffer);
-					await lua.doFile(filename);
-					lua.doStringSync('main()');
+					if (parsedAirship) {
+						for (let i = 0; i < parsedAirship.startable.length; ++i) {
+							PrivateAirship.addStartableMap(parsedAirship.startable[i]);
+						}
+						for (let i = 0; i < parsedAirship.endable.length; ++i) {
+							PrivateAirship.addEndableMap(parsedAirship.endable[i]);
+						}
+						for (let i = 0; i < parsedAirship.needItems.length; ++i) {
+							PrivateAirship.addNeedItem(parsedAirship.needItems[i]);
+						}
+					}
 					success = PrivateAirship.isLoaded();
 				} catch (error) {
 					console.error('[loadPrivateAirship] Error: ', error);
 					PrivateAirship.reset();
 				} finally {
-					lua.unmountFile(filename);
 					onEnd(success);
 				}
 			},

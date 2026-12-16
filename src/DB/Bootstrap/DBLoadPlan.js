@@ -4,7 +4,8 @@ import DoramItemOffset from 'DB/Items/DoramItemOffset.js';
 import ShadowFactor from 'DB/Monsters/ShadowFactor.js';
 import ViewPointTable from 'DB/Map/ViewPointTable.js';
 import { setSkillDelayList, SKILL_DELAY_LUA_GLOBALS } from 'DB/Skills/SkillDelayList.js';
-import { lua } from 'DB/Loaders/LuaRuntime.js';
+import SKID from 'DB/Skills/SkillConst.js';
+import { encodeSkidFingerprint, bindSkidToLua } from 'DB/Skills/SkillLoaders.js';
 
 export function createDBLoadPlan(DB, context) {
 	const {
@@ -52,6 +53,7 @@ export function createDBLoadPlan(DB, context) {
 		loadHatEffectInfo,
 		loadItemDBTable,
 		loadItemInfo,
+		loadItemInfoList,
 		loadItemReformFile,
 		loadLaphineSysFile,
 		loadLaphineUpgFile,
@@ -160,7 +162,11 @@ export function createDBLoadPlan(DB, context) {
 			if (Array.isArray(customII) && customII.length > 0) {
 				// add custom client info table
 				iteminfoNames = iteminfoNames.concat(customII);
-				tryLoadLuaAliases(loadItemInfo, iteminfoNames, null, onLoad(), true);
+				if (typeof loadItemInfoList === 'function') {
+					loadItemInfoList(iteminfoNames, null, onLoad());
+				} else {
+					tryLoadLuaAliases(loadItemInfo, iteminfoNames, null, onLoad(), true);
+				}
 			} else {
 				iteminfoNames = iteminfoNames.concat(getSystemAliases('System/itemInfo.lub'));
 				tryLoadLuaAliases(loadItemInfo, iteminfoNames, null, onLoad());
@@ -244,7 +250,14 @@ export function createDBLoadPlan(DB, context) {
 				mergeRandomOptions,
 				onLoad()
 			);
-			loadItemDBTable(DB.LUA_PATH + 'ItemDBNameTbl.lub', null, onLoad());
+			const onItemDBEnd = onLoad();
+			loadItemDBTable(DB.LUA_PATH + 'ItemDBNameTbl.lub', null, () => {
+				if (PACKETVER.value >= 20200916) {
+					loadItemReformFile(DB.LUA_PATH + 'ItemReform/ItemReformSystem.lub', null, onItemDBEnd);
+				} else {
+					onItemDBEnd();
+				}
+			});
 
 			// Weapon tables
 			loadWeaponTable(DB.LUA_PATH + 'datainfo/weapontable.lub', null, onLoad());
@@ -263,12 +276,20 @@ export function createDBLoadPlan(DB, context) {
 					onSkillLuaEnd();
 					return;
 				}
-				Object.assign(lua.ctx, SKILL_DELAY_LUA_GLOBALS);
+				const skidSnapshot = { ...SKID };
+				const skidBytes = encodeSkidFingerprint(skidSnapshot);
 				loadLuaValue(
 					DB.LUA_PATH + 'skillinfoz/skilldelaylist.lub',
 					'SKILL_DELAY_LIST',
 					setSkillDelayList,
-					onSkillLuaEnd
+					onSkillLuaEnd,
+					{
+						extraBuffers: [skidBytes],
+						beforeParse: async instance => {
+							Object.assign(instance.ctx, SKILL_DELAY_LUA_GLOBALS);
+							await bindSkidToLua(instance, skidSnapshot);
+						}
+					}
 				);
 			};
 			loadLuaValue(DB.LUA_PATH + 'skillinfoz/skillid.lub', 'SKID', json => {
@@ -387,11 +408,6 @@ export function createDBLoadPlan(DB, context) {
 			// LaphineUpg
 			if (PACKETVER.value >= 20170726) {
 				loadLaphineUpgFile(DB.LUA_PATH + 'datainfo/lapineupgradebox.lub', null, onLoad());
-			}
-
-			// ItemReform
-			if (PACKETVER.value >= 20200916) {
-				loadItemReformFile(DB.LUA_PATH + 'ItemReform/ItemReformSystem.lub', null, onLoad());
 			}
 
 			// EnchantList

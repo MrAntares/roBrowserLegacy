@@ -106,6 +106,46 @@ let _lastClientLoadFile = Client.loadFile;
 const _vmState = new WeakMap();
 
 /**
+ * Active per-VM dependency trackers keyed by Wasmoon Lua instance.
+ * Each tracker stores `{ lookups: Map<string, object>, untracked: boolean }`.
+ *
+ * @type {WeakMap<object, { lookups: Map<string, object>, untracked: boolean }>}
+ */
+const _dependencyTrackers = new WeakMap();
+
+/**
+ * Per-VM provenance for modules loaded via `require(modname)`.
+ * Maps `modname` -> `{ lookups: Map<string, object>, untracked: boolean }`.
+ *
+ * @type {WeakMap<object, Map<string, { lookups: Map<string, object>, untracked: boolean }>>}
+ */
+const _vmProvenance = new WeakMap();
+
+/**
+ * Per-VM stack of in-progress `require(modname)` frames to propagate transitive lookups.
+ *
+ * @type {WeakMap<object, Array<{ modname: string, lookups: Map<string, object>, untracked: boolean }>>}
+ */
+const _requireStacks = new WeakMap();
+
+/**
+ * Built-in Lua 5.1 standard library modules that are immutable across sessions.
+ */
+const BUILTIN_LUA_MODULES = new Set([
+	'_G',
+	'base',
+	'package',
+	'coroutine',
+	'string',
+	'table',
+	'math',
+	'io',
+	'os',
+	'debug',
+	'bit'
+]);
+
+/**
  * Global loader configuration state.
  */
 const _config = {
@@ -171,7 +211,13 @@ do
 				return callable(...)
 			end
 		end
-		local co = coroutine.create(fn)
+		local ok_co, co = _raw_pcall(coroutine.create, fn)
+		if not ok_co then
+			local native_fn = fn
+			co = coroutine.create(function(...)
+				return native_fn(...)
+			end)
+		end
 		local args = pack_vararg(...)
 		while true do
 			local res = pack_vararg(coroutine.resume(co, unpack(args, 1, args.n)))
@@ -282,6 +328,9 @@ do
 			error("loop or previous error loading module '" .. modname .. "'", 2)
 		end
 		if current ~= nil and current ~= false then
+			if type(__ro_on_require_cached) == 'function' then
+				__ro_on_require_cached(modname)
+			end
 			return current
 		end
 
@@ -290,14 +339,28 @@ do
 			error("'package.loaders' must be a table", 2)
 		end
 
+		if type(__ro_on_require_start) == 'function' then
+			__ro_on_require_start(modname)
+		end
+
 		local errors = {}
 		local loader = nil
+		local matched_searcher = nil
 		for i = 1, #searchers do
 			local searcher = searchers[i]
 			if type(searcher) == 'function' then
-				local res = searcher(modname)
+				local ok, res = pcall(function()
+					return searcher(modname)
+				end)
+				if not ok then
+					if type(__ro_on_require_end) == 'function' then
+						__ro_on_require_end(modname, false)
+					end
+					error(res, 2)
+				end
 				if type(res) == 'function' then
 					loader = res
+					matched_searcher = searcher
 					break
 				elseif type(res) == 'string' then
 					table.insert(errors, res)
@@ -306,14 +369,26 @@ do
 		end
 
 		if loader == nil then
+			if type(__ro_on_require_end) == 'function' then
+				__ro_on_require_end(modname, false)
+			end
 			error("module '" .. modname .. "' not found:" .. table.concat(errors), 2)
 		end
 
+		if matched_searcher ~= vfs_searcher and type(__ro_on_require_untracked) == 'function' then
+			__ro_on_require_untracked(modname)
+		end
+
 		package.loaded[modname] = _sentinel
-		local ok, result = pcall(loader, modname)
+		local ok, result = pcall(function()
+			return loader(modname)
+		end)
 		if not ok then
 			if package.loaded[modname] == _sentinel then
 				package.loaded[modname] = nil
+			end
+			if type(__ro_on_require_end) == 'function' then
+				__ro_on_require_end(modname, false)
 			end
 			error(result, 2)
 		end
@@ -322,6 +397,10 @@ do
 			package.loaded[modname] = result
 		elseif package.loaded[modname] == nil or package.loaded[modname] == _sentinel then
 			package.loaded[modname] = true
+		end
+
+		if type(__ro_on_require_end) == 'function' then
+			__ro_on_require_end(modname, true)
 		end
 
 		return package.loaded[modname]
@@ -442,6 +521,248 @@ class LuaModuleLoader {
 		_remoteGeneration++;
 		_inflight.clear();
 		_failureReasons.clear();
+	}
+
+	/**
+	 * Start recording resolved Lua module/file dependencies for a VM.
+	 *
+	 * @param {object} lua - Wasmoon Lua instance
+	 */
+	static startDependencyTracking(lua) {
+		if (!lua || typeof lua !== 'object') {
+			return;
+		}
+		_dependencyTrackers.set(lua, { lookups: new Map(), untracked: false });
+	}
+
+	/**
+	 * Mark the active dependency tracker and any in-progress require frames as having
+	 * an unprovenanced dependency (preventing persistent parsed-table caching).
+	 *
+	 * @param {object} lua - Wasmoon Lua instance
+	 */
+	static markUntrackedDependency(lua) {
+		if (!lua || typeof lua !== 'object') {
+			return;
+		}
+		const tracker = _dependencyTrackers.get(lua);
+		if (tracker) {
+			tracker.untracked = true;
+		}
+		const stack = _requireStacks.get(lua);
+		if (stack) {
+			for (let i = 0; i < stack.length; ++i) {
+				stack[i].untracked = true;
+			}
+		}
+	}
+
+	/**
+	 * Record a resolved (or missing) Lua module/file lookup outcome into any active
+	 * dependency tracker and in-progress `require()` provenance frames.
+	 *
+	 * @param {object} lua - Wasmoon Lua instance
+	 * @param {object} lookup
+	 * @param {'module'|'file'} [lookup.kind='module']
+	 * @param {string} lookup.target - Original requested module name or filename
+	 * @param {string|null} [lookup.searchPath=null] - Active Lua `package.path` when resolved
+	 * @param {string|null} [lookup.resolvedPath=null] - Winning candidate path/URL, or null if not found
+	 * @param {Uint8Array|ArrayBuffer|null} [lookup.bytes=null] - Raw bytes of the winning candidate
+	 */
+	static recordLookup(lua, lookup) {
+		if (!lua || !lookup || !lookup.target) {
+			return;
+		}
+		const tracker = _dependencyTrackers.get(lua);
+		const stack = _requireStacks.get(lua);
+		if (!tracker && (!stack || stack.length === 0)) {
+			return;
+		}
+		const kind = lookup.kind === 'file' ? 'file' : 'module';
+		const searchPath = lookup.searchPath ?? null;
+		const resolvedPath = lookup.resolvedPath || null;
+		const bytes = lookup.bytes ? LuaModuleLoader.toLocalUint8Array(lookup.bytes) : null;
+		const key = `${kind}::${lookup.target}::${searchPath === null ? '<default>' : searchPath}`;
+		const entry = {
+			kind,
+			target: lookup.target,
+			searchPath,
+			resolvedPath,
+			bytes: bytes && bytes.byteLength > 0 ? bytes : null
+		};
+		if (tracker) {
+			tracker.lookups.set(key, entry);
+		}
+		if (stack) {
+			for (let i = 0; i < stack.length; ++i) {
+				stack[i].lookups.set(key, entry);
+			}
+		}
+	}
+
+	/**
+	 * Called at the Lua `require()` boundary when a module is returned from `package.loaded`.
+	 * Propagates the module's recorded provenance (including transitive lookups) into the
+	 * active tracker and any enclosing `require()` frames, or marks untracked if provenance
+	 * is unavailable for a non-builtin module.
+	 *
+	 * @param {object} lua
+	 * @param {string|Uint8Array} modname
+	 */
+	static onRequireCached(lua, modname) {
+		const decoded = LuaModuleLoader.decodeLuaString(modname);
+		if (!decoded || BUILTIN_LUA_MODULES.has(decoded)) {
+			return;
+		}
+		const provenanceMap = _vmProvenance.get(lua);
+		const prov = provenanceMap ? provenanceMap.get(decoded) : null;
+		if (!prov) {
+			LuaModuleLoader.markUntrackedDependency(lua);
+			return;
+		}
+		const tracker = _dependencyTrackers.get(lua);
+		const stack = _requireStacks.get(lua);
+		if (prov.untracked) {
+			LuaModuleLoader.markUntrackedDependency(lua);
+		}
+		for (const [key, entry] of prov.lookups.entries()) {
+			if (tracker) {
+				tracker.lookups.set(key, entry);
+			}
+			if (stack) {
+				for (let i = 0; i < stack.length; ++i) {
+					stack[i].lookups.set(key, entry);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Called at the start of a new `require(modname)` load in Lua.
+	 *
+	 * @param {object} lua
+	 * @param {string|Uint8Array} modname
+	 */
+	static onRequireStart(lua, modname) {
+		if (!lua || typeof lua !== 'object') {
+			return;
+		}
+		const decoded = LuaModuleLoader.decodeLuaString(modname);
+		let stack = _requireStacks.get(lua);
+		if (!stack) {
+			stack = [];
+			_requireStacks.set(lua, stack);
+		}
+		stack.push({ modname: decoded, lookups: new Map(), untracked: false });
+	}
+
+	/**
+	 * Called at the end of a `require(modname)` load in Lua.
+	 *
+	 * @param {object} lua
+	 * @param {string|Uint8Array} modname
+	 * @param {boolean} succeeded
+	 */
+	static onRequireEnd(lua, modname, succeeded) {
+		if (!lua || typeof lua !== 'object') {
+			return;
+		}
+		const stack = _requireStacks.get(lua);
+		if (!stack || stack.length === 0) {
+			return;
+		}
+		const decoded = LuaModuleLoader.decodeLuaString(modname);
+		let matchIdx = stack.length - 1;
+		if (decoded) {
+			while (matchIdx >= 0 && stack[matchIdx].modname !== decoded) {
+				matchIdx--;
+			}
+		}
+		if (matchIdx < 0) {
+			return;
+		}
+		const frame = stack[matchIdx];
+		stack.length = matchIdx;
+		if (succeeded && frame && frame.modname) {
+			let provenanceMap = _vmProvenance.get(lua);
+			if (!provenanceMap) {
+				provenanceMap = new Map();
+				_vmProvenance.set(lua, provenanceMap);
+			}
+			provenanceMap.set(frame.modname, {
+				lookups: frame.lookups,
+				untracked: frame.untracked
+			});
+		}
+	}
+
+	/**
+	 * Record a resolved dependency path and its raw bytes if tracking is active for `lua`.
+	 *
+	 * @param {object} lua - Wasmoon Lua instance
+	 * @param {string} candidate - Resolved module/file path or URL
+	 * @param {Uint8Array|ArrayBuffer|null} data - Raw file bytes
+	 */
+	static recordDependency(lua, candidate, data) {
+		if (!lua || !candidate) {
+			return;
+		}
+		LuaModuleLoader.recordLookup(lua, {
+			kind: 'file',
+			target: candidate,
+			searchPath: null,
+			resolvedPath: candidate,
+			bytes: data
+		});
+	}
+
+	/**
+	 * Stop recording dependencies for `lua` and return `{ lookups, untracked }`.
+	 *
+	 * @param {object} lua - Wasmoon Lua instance
+	 * @returns {{ lookups: Array<{kind: 'module'|'file', target: string, searchPath: string|null, resolvedPath: string|null, bytes: Uint8Array|null}>, untracked: boolean }}
+	 */
+	static stopDependencyTracking(lua) {
+		if (!lua || typeof lua !== 'object') {
+			return { lookups: [], untracked: false };
+		}
+		const tracker = _dependencyTrackers.get(lua);
+		_dependencyTrackers.delete(lua);
+		if (!tracker) {
+			return { lookups: [], untracked: false };
+		}
+		const lookups = Array.from(tracker.lookups.entries())
+			.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+			.map(([, entry]) => entry);
+		return { lookups, untracked: tracker.untracked };
+	}
+
+	/**
+	 * Read bytes for a synchronously resolved candidate and record its lookup outcome when tracking is active.
+	 *
+	 * @param {object} lua
+	 * @param {{ kind: 'module'|'file', target: string, searchPath?: string|null, candidate?: string, memfsPath?: string }} info
+	 */
+	static _trackSyncResolution(lua, info) {
+		const stack = _requireStacks.get(lua);
+		if (!lua || !info || !info.target || (!_dependencyTrackers.has(lua) && (!stack || stack.length === 0))) {
+			return;
+		}
+		let bytes = info.candidate ? _bufferCache.get(info.candidate) || null : null;
+		if (!bytes && info.candidate && lua?.luaApi?.module?.FS && info.memfsPath) {
+			try {
+				bytes = lua.luaApi.module.FS.readFile(info.memfsPath);
+			} catch (_err) {
+				bytes = null;
+			}
+		}
+		LuaModuleLoader.recordLookup(lua, {
+			kind: info.kind,
+			target: info.target,
+			searchPath: info.searchPath ?? null,
+			resolvedPath: info.candidate || null,
+			bytes
+		});
 	}
 
 	/**
@@ -1079,6 +1400,13 @@ class LuaModuleLoader {
 		for (const candidate of candidates) {
 			const res = LuaModuleLoader.resolveCandidateSync(lua, candidate);
 			if (res.found) {
+				LuaModuleLoader._trackSyncResolution(lua, {
+					kind: 'module',
+					target: decodedMod,
+					searchPath: decodedSearch,
+					candidate: res.candidate,
+					memfsPath: res.memfsPath
+				});
 				return {
 					found: true,
 					needsAsync: false,
@@ -1097,6 +1425,13 @@ class LuaModuleLoader {
 				};
 			}
 		}
+
+		LuaModuleLoader._trackSyncResolution(lua, {
+			kind: 'module',
+			target: decodedMod,
+			searchPath: decodedSearch,
+			candidate: null
+		});
 
 		return {
 			found: false,
@@ -1130,6 +1465,13 @@ class LuaModuleLoader {
 		for (const candidate of candidates) {
 			const res = LuaModuleLoader.resolveCandidateSync(lua, candidate);
 			if (res.found) {
+				LuaModuleLoader._trackSyncResolution(lua, {
+					kind: 'file',
+					target: decodedFile,
+					searchPath: decodedSearch,
+					candidate: res.candidate,
+					memfsPath: res.memfsPath
+				});
 				return {
 					found: true,
 					needsAsync: false,
@@ -1148,6 +1490,13 @@ class LuaModuleLoader {
 				};
 			}
 		}
+
+		LuaModuleLoader._trackSyncResolution(lua, {
+			kind: 'file',
+			target: decodedFile,
+			searchPath: decodedSearch,
+			candidate: null
+		});
 
 		return {
 			found: false,
@@ -1404,6 +1753,13 @@ class LuaModuleLoader {
 			// 1. Check if this candidate is already available synchronously (MEMFS, cache, MemoryManager)
 			const syncRes = LuaModuleLoader.resolveCandidateSync(lua, candidate);
 			if (syncRes.found) {
+				LuaModuleLoader._trackSyncResolution(lua, {
+					kind: isFile ? 'file' : 'module',
+					target: decodedTarget,
+					searchPath: decodedSearch,
+					candidate: syncRes.candidate,
+					memfsPath: syncRes.memfsPath
+				});
 				if (preloadNested && !visited.has(candidate)) {
 					visited.add(candidate);
 					let cachedBytes = _bufferCache.get(candidate);
@@ -1444,6 +1800,13 @@ class LuaModuleLoader {
 				const bytes = await LuaModuleLoader.loadCandidateData(candidate, options);
 				const memfsPath = LuaModuleLoader.toMemfsPath(candidate);
 				const mountedPath = LuaModuleLoader.mountBuffer(lua, memfsPath, bytes);
+				LuaModuleLoader.recordLookup(lua, {
+					kind: isFile ? 'file' : 'module',
+					target: decodedTarget,
+					searchPath: decodedSearch,
+					resolvedPath: candidate,
+					bytes
+				});
 
 				if (Configs.get('debugAI', false)) {
 					console.log(`[LuaModuleLoader] Loaded "${candidate}" -> "${mountedPath}"`);
@@ -1470,6 +1833,14 @@ class LuaModuleLoader {
 				// Candidate not found or failed; continue to next candidate in search path order
 			}
 		}
+
+		LuaModuleLoader.recordLookup(lua, {
+			kind: isFile ? 'file' : 'module',
+			target: decodedTarget,
+			searchPath: decodedSearch,
+			resolvedPath: null,
+			bytes: null
+		});
 
 		return {
 			found: false,
@@ -1681,6 +2052,22 @@ class LuaModuleLoader {
 				...options,
 				isFile: true
 			}).then(() => true);
+		};
+
+		ctx.__ro_on_require_cached = modname => {
+			LuaModuleLoader.onRequireCached(lua, modname);
+		};
+
+		ctx.__ro_on_require_start = modname => {
+			LuaModuleLoader.onRequireStart(lua, modname);
+		};
+
+		ctx.__ro_on_require_untracked = () => {
+			LuaModuleLoader.markUntrackedDependency(lua);
+		};
+
+		ctx.__ro_on_require_end = (modname, succeeded) => {
+			LuaModuleLoader.onRequireEnd(lua, modname, Boolean(succeeded));
 		};
 
 		// Set `package.path` on first init or when explicit searchPaths are provided to setup()

@@ -18,6 +18,7 @@ import Action from 'Loaders/Action.js';
 import Str from 'Loaders/Str.js';
 import Imf from 'Loaders/Imf.js';
 import FileSystem from 'Core/FileSystem.js';
+import ResourceCache from 'Core/ResourceCache.js';
 
 // Load dependencies
 /* global process */
@@ -43,6 +44,139 @@ const _batchQueue = [];
 let _batchTimer = null;
 
 /**
+ * In-flight remote resource requests keyed by "<namespace>::<normalizedPath>"
+ * Used to deduplicate concurrent requests for the same uncached/revalidating resource.
+ */
+const _inFlightRequests = new Map();
+
+/**
+ * Extract HTTP caching headers from a Fetch Headers object.
+ *
+ * @param {Headers} headers
+ * @returns {object}
+ */
+function extractFetchHeaders(headers) {
+	if (!headers || typeof headers.get !== 'function') {
+		return {};
+	}
+	return {
+		etag: headers.get('etag'),
+		cacheControl: headers.get('cache-control'),
+		expires: headers.get('expires'),
+		lastModified: headers.get('last-modified'),
+		age: headers.get('age'),
+		date: headers.get('date'),
+		contentType: headers.get('content-type') || ''
+	};
+}
+
+/**
+ * Determine whether a target URL is cross-origin relative to the current execution context.
+ *
+ * @param {string} url
+ * @returns {boolean}
+ */
+function isCrossOriginUrl(url) {
+	try {
+		const base =
+			typeof self !== 'undefined' && self.location && self.location.href ? self.location.href : undefined;
+		if (!base) {
+			return false;
+		}
+		const current = new URL(base);
+		if (current.origin === 'null') {
+			return false;
+		}
+		const resolved = new URL(url, base);
+		return resolved.origin !== current.origin;
+	} catch (_e) {
+		return false;
+	}
+}
+
+/**
+ * Perform an HTTP GET request using Fetch API (with XHR fallback),
+ * supporting conditional If-None-Match requests and HTTP 304 responses.
+ *
+ * @param {string} url
+ * @param {string|null} etag
+ * @returns {Promise<{status: number, buffer: ArrayBuffer|null, headers: object, isCors: boolean}>}
+ */
+function fetchRemoteResource(url, etag) {
+	if (typeof fetch !== 'undefined') {
+		const options = etag ? { headers: { 'If-None-Match': etag } } : undefined;
+		return fetch(url, options).then(response => {
+			const headers = extractFetchHeaders(response.headers);
+			const isCors =
+				typeof response.type === 'string' ? response.type === 'cors' : isCrossOriginUrl(response.url || url);
+
+			if (response.status === 304) {
+				return { status: 304, buffer: null, headers, isCors };
+			}
+
+			if (!response.ok) {
+				throw new Error('HTTP ' + response.status);
+			}
+
+			// Detect HTML error pages returned with 200 status
+			if (headers.contentType.indexOf('text/html') !== -1) {
+				throw new Error('Received HTML instead of binary data (likely 404 page)');
+			}
+
+			return response.arrayBuffer().then(buffer => ({
+				status: response.status,
+				buffer,
+				headers,
+				isCors
+			}));
+		});
+	}
+
+	// Fallback to XMLHttpRequest for older environments
+	return new Promise((resolve, reject) => {
+		const xhr = new XMLHttpRequest();
+		xhr.open('GET', url, true);
+		xhr.responseType = 'arraybuffer';
+		if (etag) {
+			xhr.setRequestHeader('If-None-Match', etag);
+		}
+		xhr.onload = () => {
+			const headers = {
+				etag: xhr.getResponseHeader('ETag'),
+				cacheControl: xhr.getResponseHeader('Cache-Control'),
+				expires: xhr.getResponseHeader('Expires'),
+				lastModified: xhr.getResponseHeader('Last-Modified'),
+				age: xhr.getResponseHeader('Age'),
+				date: xhr.getResponseHeader('Date'),
+				contentType: xhr.getResponseHeader('Content-Type') || ''
+			};
+			const isCors = isCrossOriginUrl(xhr.responseURL || url);
+
+			if (xhr.status === 304) {
+				resolve({ status: 304, buffer: null, headers, isCors });
+			} else if (xhr.status === 200) {
+				if (headers.contentType.indexOf('text/html') !== -1) {
+					reject(new Error('Received HTML instead of binary data (likely 404 page)'));
+					return;
+				}
+				resolve({ status: 200, buffer: xhr.response, headers, isCors });
+			} else {
+				reject(new Error('HTTP ' + xhr.status));
+			}
+		};
+		xhr.onerror = () => {
+			reject(new Error('Network error'));
+		};
+
+		try {
+			xhr.send(null);
+		} catch (e) {
+			reject(e);
+		}
+	});
+}
+
+/**
  * FileManager namespace
  */
 class FileManager {
@@ -51,6 +185,49 @@ class FileManager {
 	 * @var {string} http
 	 */
 	static remoteClient = '';
+
+	/**
+	 * Optional client/data version identifier used to scope persistent cache entries.
+	 * @var {string}
+	 */
+	static cacheVersion = '';
+
+	/**
+	 * Whether the persistent IndexedDB resource cache is enabled for remote fetches.
+	 * @var {boolean}
+	 */
+	static enableResourceCache = true;
+
+	/**
+	 * Get the active persistent cache namespace for the current remoteClient and cacheVersion.
+	 *
+	 * @returns {string}
+	 */
+	static getCacheNamespace() {
+		return ResourceCache.buildNamespace(FileManager.remoteClient, FileManager.cacheVersion);
+	}
+
+	/**
+	 * Clear persistent cached remote resources.
+	 *
+	 * @param {boolean} [currentNamespaceOnly=false]
+	 * @returns {Promise<boolean>}
+	 */
+	static clearCache(currentNamespaceOnly = false) {
+		const namespace = currentNamespaceOnly ? FileManager.getCacheNamespace() : null;
+		return ResourceCache.clear(namespace);
+	}
+
+	/**
+	 * Retrieve persistent cache usage statistics.
+	 *
+	 * @param {boolean} [currentNamespaceOnly=false]
+	 * @returns {Promise<{available: boolean, count: number, totalSize: number, namespace: string|null}>}
+	 */
+	static getCacheStats(currentNamespaceOnly = false) {
+		const namespace = currentNamespaceOnly ? FileManager.getCacheNamespace() : null;
+		return ResourceCache.getStats(namespace);
+	}
 
 	/**
 	 * List of Game Archives loads
@@ -95,7 +272,7 @@ class FileManager {
 				}
 
 				// Remove empty slot from list
-				for (i = 0, count = list.length; i < count;) {
+				for (i = 0, count = list.length; i < count; ) {
 					if (list[i] === undefined) {
 						list.splice(i, 1);
 						count--;
@@ -206,6 +383,27 @@ class FileManager {
 			return;
 		}
 
+		const searchGameFilesOrRemote = () => {
+			const path = filename.replace(/\//g, '\\');
+			const fileList = FileManager.gameFiles;
+			const count = fileList.length;
+
+			for (let i = 0; i < count; ++i) {
+				if (fileList[i].getFile(path, callback)) {
+					return;
+				}
+			}
+
+			// Not in GRFs ? Try to load it from
+			// remote client host
+			FileManager.getHTTP(filename, callback);
+		};
+
+		// Preserve uploaded FullClient files and unmarked legacy loose client files,
+		// while bypassing the separate HTTP fallback directory (`http-cache-v1/`) when
+		// IndexedDB resource caching is active.
+		const usePersistentCache = FileManager.enableResourceCache && ResourceCache.isAvailable();
+
 		// Search in filesystem
 		FileSystem.getFile(
 			filename,
@@ -220,21 +418,8 @@ class FileManager {
 			},
 
 			// Not found, fetching files
-			function onNotFound() {
-				const path = filename.replace(/\//g, '\\');
-				const fileList = FileManager.gameFiles;
-				const count = fileList.length;
-
-				for (let i = 0; i < count; ++i) {
-					if (fileList[i].getFile(path, callback)) {
-						return;
-					}
-				}
-
-				// Not in GRFs ? Try to load it from
-				// remote client host
-				FileManager.getHTTP(filename, callback);
-			}
+			searchGameFilesOrRemote,
+			{ skipHttpCache: usePersistentCache }
 		);
 	}
 
@@ -264,54 +449,142 @@ class FileManager {
 			return;
 		}
 
-		// Use Fetch API for better performance and HTTP/2 multiplexing support
-		if (typeof fetch !== 'undefined') {
-			fetch(url)
-				.then(function (response) {
-					if (!response.ok) {
-						throw new Error('HTTP ' + response.status);
-					}
+		const namespace = FileManager.getCacheNamespace();
+		const normalizedPath = ResourceCache.normalizePath(filename);
+		const inflightKey = `${namespace}::${normalizedPath}`;
 
-					// Detect HTML error pages returned with 200 status
-					const contentType = response.headers.get('content-type') || '';
-					if (contentType.indexOf('text/html') !== -1) {
-						throw new Error('Received HTML instead of binary data (likely 404 page)');
-					}
-
-					return response.arrayBuffer();
-				})
-				.then(buffer => {
-					callback(buffer);
-					FileSystem.saveFile(filename, buffer);
-				})
-				.catch(() => {
-					callback(null, "Can't get file");
-				});
+		// Deduplicate concurrent requests for the same resource
+		const existingWaiters = _inFlightRequests.get(inflightKey);
+		if (existingWaiters) {
+			existingWaiters.push(callback);
 			return;
 		}
 
-		// Fallback to XMLHttpRequest for older environments
-		const xhr = new XMLHttpRequest();
-		xhr.open('GET', url, true);
-		xhr.responseType = 'arraybuffer';
-		xhr.onload = () => {
-			if (xhr.status == 200) {
-				callback(xhr.response);
-				FileSystem.saveFile(filename, xhr.response);
-			} else {
-				callback(null, "Can't get file");
+		const waiters = [callback];
+		_inFlightRequests.set(inflightKey, waiters);
+
+		const finish = (buffer, error) => {
+			_inFlightRequests.delete(inflightKey);
+			for (let i = 0; i < waiters.length; ++i) {
+				try {
+					if (error !== undefined) {
+						waiters[i](buffer, error);
+					} else {
+						waiters[i](buffer);
+					}
+				} catch (cbErr) {
+					console.error('[FileManager] Callback error for', filename, cbErr);
+				}
 			}
 		};
-		xhr.onerror = () => {
-			callback(null, "Can't get file");
-		};
 
-		// Can throw an error if not connected to internet
-		try {
-			xhr.send(null);
-		} catch (_e) {
-			callback(null, "Can't get file");
+		FileManager._resolveRemoteResource(filename, normalizedPath, url, namespace)
+			.then(result => {
+				finish(result.buffer, result.error);
+			})
+			.catch(() => {
+				finish(null, "Can't get file");
+			});
+	}
+
+	/**
+	 * Resolve a remote resource using the persistent cache and HTTP ETag validation.
+	 *
+	 * @param {string} filename
+	 * @param {string} normalizedPath
+	 * @param {string} url
+	 * @param {string} namespace
+	 * @returns {Promise<{buffer: ArrayBuffer|null, error?: string}>}
+	 */
+	static async _resolveRemoteResource(filename, normalizedPath, url, namespace) {
+		const useCache = FileManager.enableResourceCache && ResourceCache.isAvailable();
+		let cachedEntry = null;
+		let cacheStatus = 'miss';
+
+		if (useCache) {
+			cachedEntry = await ResourceCache.get(normalizedPath, namespace);
+			cacheStatus = ResourceCache.evaluateEntry(cachedEntry);
+
+			if (cacheStatus === 'fresh') {
+				ResourceCache.touch(cachedEntry);
+				return { buffer: cachedEntry.data };
+			}
 		}
+
+		const conditionalEtag = cacheStatus === 'revalidate' && cachedEntry?.etag ? cachedEntry.etag : null;
+
+		let response;
+		try {
+			response = await fetchRemoteResource(url, conditionalEtag);
+		} catch (err) {
+			// If a conditional request failed due to network/CORS (e.g. server does not allow
+			// If-None-Match in Access-Control-Allow-Headers), retry once unconditionally
+			// without corrupting the existing cached entry.
+			if (conditionalEtag && err instanceof TypeError) {
+				try {
+					response = await fetchRemoteResource(url, null);
+				} catch (_retryErr) {
+					return { buffer: null, error: "Can't get file" };
+				}
+			} else {
+				return { buffer: null, error: "Can't get file" };
+			}
+		}
+
+		if (response.status === 304) {
+			if (cachedEntry && cachedEntry.data && cachedEntry.data.byteLength > 0) {
+				if (useCache) {
+					ResourceCache.refreshMetadata(
+						normalizedPath,
+						{
+							expectedEtag: conditionalEtag,
+							etag: response.headers.etag,
+							cacheControl: response.headers.cacheControl,
+							expires: response.headers.expires,
+							lastModified: response.headers.lastModified,
+							age: response.headers.age,
+							date: response.headers.date,
+							isCors: response.isCors
+						},
+						namespace
+					);
+				}
+				return { buffer: cachedEntry.data };
+			}
+
+			// Unexpected 304 without cached bytes: fetch unconditionally
+			try {
+				response = await fetchRemoteResource(url, null);
+			} catch (_e) {
+				return { buffer: null, error: "Can't get file" };
+			}
+		}
+
+		if (response.buffer) {
+			if (useCache) {
+				ResourceCache.set(
+					normalizedPath,
+					response.buffer,
+					{
+						etag: response.headers.etag,
+						cacheControl: response.headers.cacheControl,
+						expires: response.headers.expires,
+						lastModified: response.headers.lastModified,
+						age: response.headers.age,
+						date: response.headers.date,
+						isCors: response.isCors,
+						source: 'remote'
+					},
+					namespace
+				);
+			} else {
+				// Preserve legacy FileSystem fallback only when IndexedDB caching is disabled or unavailable
+				FileSystem.saveFile(filename, response.buffer);
+			}
+			return { buffer: response.buffer };
+		}
+
+		return { buffer: null, error: "Can't get file" };
 	}
 
 	static getBatchHTTP(filename, callback) {

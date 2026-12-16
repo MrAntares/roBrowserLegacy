@@ -50,6 +50,13 @@ const _available = !!(self.requestFileSystemSync || self.webkitRequestFileSystem
 let _save = false;
 
 /**
+ * Marker written to FileSystem root when a FullClient upload completes,
+ * distinguishing uploaded local FullClient files from legacy HTTP downloads.
+ */
+const _fullClientMarker = '.fullclient-uploaded';
+let _hasUploadedFullClient = false;
+
+/**
  * Chromium's FileSystem may refuse a name outside printable ASCII
  * (SecurityError), as the client's Korean folders: those characters and `%`
  * are stored percent-encoded. A surrogate pair is encoded as one character.
@@ -58,6 +65,12 @@ let _save = false;
  * match: those are still read, under their raw name.
  */
 const _storeDir = 'cache-v2/';
+
+/**
+ * Separate directory for legacy HTTP fallback downloads saved via `saveFile()`,
+ * keeping them isolated from user-uploaded FullClient files in `_storeDir`.
+ */
+const _httpCacheDir = 'http-cache-v1/';
 
 /**
  * A file is written here first, then moved over its name: a failed write
@@ -86,6 +99,14 @@ function encodeChar(char) {
  */
 function toStoredPath(path) {
 	return _storeDir + path.replace(_unsafeChars, encodeChar);
+}
+
+/**
+ * @param {string} path
+ * @returns {string} the name an HTTP fallback download is stored under
+ */
+function toHttpCachePath(path) {
+	return _httpCacheDir + path.replace(_unsafeChars, encodeChar);
 }
 
 /**
@@ -198,6 +219,13 @@ function processUpload(index) {
 		tmpDir.removeRecursively();
 		_files.length = 0;
 
+		try {
+			_fs_sync.root.getFile(_fullClientMarker, { create: true });
+			_hasUploadedFullClient = true;
+		} catch (_e) {
+			// Best-effort marker write
+		}
+
 		trigger('onuploaded');
 		return;
 	}
@@ -296,6 +324,16 @@ function trigger(eventname) {
 }
 class FileSystem {
 	/**
+	 * Check whether FileSystem holds user-uploaded FullClient files (as opposed to
+	 * legacy HTTP downloads saved via saveFiles).
+	 *
+	 * @returns {boolean}
+	 */
+	static hasFullClient() {
+		return _files.length > 0 || _hasUploadedFullClient;
+	}
+
+	/**
 	 * Bind an event
 	 *
 	 * @param {string} eventname
@@ -352,10 +390,12 @@ class FileSystem {
 	 * Get a file in FileSystem (async)
 	 *
 	 * @param {string} filename
-	 * @param {function} once loaded
-	 * @param {function} callback if not found
+	 * @param {function} onload - once loaded
+	 * @param {function} onerror - callback if not found
+	 * @param {object} [options={}]
+	 * @param {boolean} [options.skipHttpCache=false] - Bypass HTTP fallback directory (`http-cache-v1/`)
 	 */
-	static getFile(filename, onload, onerror) {
+	static getFile(filename, onload, onerror, options = {}) {
 		filename = filename.replace(/\\/g, '/');
 
 		if (!_available || _files.length) {
@@ -374,7 +414,10 @@ class FileSystem {
 			return;
 		}
 
-		const paths = [toStoredPath(filename), filename];
+		const paths =
+			options && options.skipHttpCache
+				? [toStoredPath(filename), filename]
+				: [toStoredPath(filename), filename, toHttpCachePath(filename)];
 
 		function tryPath(i) {
 			if (i >= paths.length) {
@@ -418,7 +461,7 @@ class FileSystem {
 			return;
 		}
 
-		const filename = toStoredPath(filePath.replace(/\\/g, '/'));
+		const filename = toHttpCachePath(filePath.replace(/\\/g, '/'));
 		const directories = filename.split('/');
 		const name = directories.pop();
 		let path = '';
@@ -517,6 +560,7 @@ class FileSystem {
 		let i, count;
 		const dirReader = _fs_sync.root.createReader();
 		const entries = dirReader.readEntries();
+		_hasUploadedFullClient = false;
 		let retryCount = 0;
 		const maxRetries = 3;
 
@@ -581,6 +625,13 @@ class FileSystem {
 					FileSystem.cleanup();
 					buildHierarchy();
 					processUpload(0);
+				} else {
+					try {
+						const marker = _fs_sync.root.getFile(_fullClientMarker, { create: false });
+						_hasUploadedFullClient = !!(marker && marker.isFile);
+					} catch (_e) {
+						_hasUploadedFullClient = false;
+					}
 				}
 
 				_save = save;

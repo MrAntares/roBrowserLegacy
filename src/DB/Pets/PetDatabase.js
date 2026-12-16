@@ -1,11 +1,15 @@
 import TextEncoding from 'Utils/CodepageManager.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
+import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 import MonsterTable from 'DB/Monsters/MonsterTable.js';
 import PetEmotionTable from 'DB/Pets/PetEmotionTable.js';
 import PetHungryState from 'DB/Pets/PetHungryState.js';
 import PetFriendlyState from 'DB/Pets/PetFriendlyState.js';
 import PetMessageConst from 'DB/Pets/PetMessageConst.js';
 import Client from 'Core/Client.js';
+
+const PET_INFO_PARSER_VERSION = 2;
+const PET_EVOLUTION_PARSER_VERSION = 1;
 
 const userStringDecoder = TextEncoding;
 let PetTalkTable = {};
@@ -21,74 +25,116 @@ export function loadPetInfo(filename, callback, onEnd) {
 		filename,
 		async function (file) {
 			try {
-				console.log('Loading file "' + filename + '"...');
-
-				// check if file is ArrayBuffer and convert to Uint8Array if necessary
 				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-
-				lua.mountFile(filename, buffer);
-				await lua.doFile(filename);
-
-				// Read Lua table
-				const readLuaTable = tableName => {
-					const result = {};
-					const ctx = lua.ctx;
-
-					ctx.__push_kv = (k, v) => {
-						const key = k instanceof Uint8Array ? userStringDecoder.decode(k) : k;
-						const val = v instanceof Uint8Array ? userStringDecoder.decode(v) : v;
-						result[key] = val;
-						return 1;
-					};
-
-					lua.doStringSync(`
-							for k, v in pairs(${tableName}) do
-								__push_kv(k, v)
-							end
-						`);
-
-					return result;
-				};
-
-				// Read all pet tables
-				const eggMap = readLuaTable('PetEggItemID_PetJobID');
-				const petNames = readLuaTable('PetNameTable');
-				const petStrings = readLuaTable('PetStringTable');
-				const petIllusts = readLuaTable('PetIllustNameTable_Eng');
-				const petAccIDs = readLuaTable('PetAccIDs');
-				const petAccNames = readLuaTable('PetAccActNameTable');
-
-				PetDBTable = {};
-
-				for (const eggId in eggMap) {
-					const jobId = Number(eggMap[eggId]);
-					const petName = petNames[jobId] || null;
-					const accKey = petName ? `ACC_${petName.toUpperCase()}` : null;
-					const accId = accKey ? petAccIDs[accKey] || null : null;
-
-					PetDBTable[jobId] = {
-						PetJobID: jobId,
-						PetEggID: Number(eggId),
-						PetName: petName,
-						PetString: petStrings[jobId] || null,
-						PetIllust: petIllusts[jobId] || null,
-						PetAcc_ID: accId,
-						PetAcc_Name: accId ? petAccNames[accId] || null : null
-					};
+				if (!buffer || !(buffer.byteLength > 0)) {
+					return;
 				}
 
-				EggIDToJobID = {};
+				const npcIdentityPath = filename.replace(/[^/\\]+$/, 'npcidentity.lub');
+				const npcIdentityBuf = await ParsedTableCache.loadLuaDependencyBytes(npcIdentityPath);
 
-				for (const jobID in PetDBTable) {
-					const pet = PetDBTable[jobID];
-					EggIDToJobID[pet.PetEggID] = Number(jobID);
+				const parsePetInfo = async () => {
+					console.log('Loading file "' + filename + '"...');
+					let npcIdentityMounted = false;
+					try {
+						if (npcIdentityBuf) {
+							lua.mountFile(npcIdentityPath, npcIdentityBuf);
+							npcIdentityMounted = true;
+							await lua.doFile(npcIdentityPath);
+						}
+
+						lua.mountFile(filename, buffer);
+						await lua.doFile(filename);
+
+						const readLuaTable = tableName => {
+							const result = {};
+							const ctx = lua.ctx;
+
+							ctx.__push_kv = (k, v) => {
+								const key = k instanceof Uint8Array ? userStringDecoder.decode(k) : k;
+								const val = v instanceof Uint8Array ? userStringDecoder.decode(v) : v;
+								result[key] = val;
+								return 1;
+							};
+
+							lua.doStringSync(`
+								for k, v in pairs(${tableName}) do
+									__push_kv(k, v)
+								end
+							`);
+
+							return result;
+						};
+
+						const eggMap = readLuaTable('PetEggItemID_PetJobID');
+						const petNames = readLuaTable('PetNameTable');
+						const petStrings = readLuaTable('PetStringTable');
+						const petIllusts = readLuaTable('PetIllustNameTable_Eng');
+						const petAccIDs = readLuaTable('PetAccIDs');
+						const petAccNames = readLuaTable('PetAccActNameTable');
+
+						const dbTable = {};
+						for (const eggId in eggMap) {
+							const jobId = Number(eggMap[eggId]);
+							const petName = petNames[jobId] || null;
+							const accKey = petName ? `ACC_${petName.toUpperCase()}` : null;
+							const accId = accKey ? petAccIDs[accKey] || null : null;
+
+							dbTable[jobId] = {
+								PetJobID: jobId,
+								PetEggID: Number(eggId),
+								PetName: petName,
+								PetString: petStrings[jobId] || null,
+								PetIllust: petIllusts[jobId] || null,
+								PetAcc_ID: accId,
+								PetAcc_Name: accId ? petAccNames[accId] || null : null
+							};
+						}
+
+						const eggToJob = {};
+						for (const jobID in dbTable) {
+							const pet = dbTable[jobID];
+							eggToJob[pet.PetEggID] = Number(jobID);
+						}
+
+						return { dbTable, eggToJob };
+					} finally {
+						lua.unmountFile(filename);
+						if (npcIdentityMounted) {
+							lua.unmountFile(npcIdentityPath);
+						}
+					}
+				};
+
+				let parsed;
+				let fromCache = false;
+				if (npcIdentityBuf) {
+					const result = await ParsedTableCache.getOrParseLua({
+						lua,
+						tableId: 'petInfo',
+						sourceKey: [npcIdentityPath, filename],
+						buffers: [npcIdentityBuf, buffer],
+						charpage: 'default',
+						parserVersion: PET_INFO_PARSER_VERSION,
+						parse: parsePetInfo
+					});
+					parsed = result.data;
+					fromCache = result.fromCache;
+				} else {
+					parsed = await parsePetInfo();
+				}
+
+				if (fromCache) {
+					console.log('Loaded "' + filename + '" from parsed cache.');
+				}
+
+				if (parsed) {
+					PetDBTable = parsed.dbTable;
+					EggIDToJobID = parsed.eggToJob;
 				}
 			} catch (error) {
 				console.error('[loadPetInfo] Error: ', error);
 			} finally {
-				// release file from memmory
-				lua.unmountFile(filename);
-				// call onEnd
 				onEnd();
 			}
 		},
@@ -105,64 +151,88 @@ export function loadPetEvolution(filename, callback, onEnd) {
 		.then(async file => {
 			let wasSuccessful = false;
 			try {
-				console.log('Loading file "' + filename + '"...');
 				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				lua.mountFile(filename, buffer);
+				if (!buffer || !(buffer.byteLength > 0)) {
+					return;
+				}
 
-				const ctx = lua.ctx;
+				const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+					lua,
+					tableId: 'petEvolution',
+					sourceKey: filename,
+					buffers: [buffer],
+					charpage: 'default',
+					parserVersion: PET_EVOLUTION_PARSER_VERSION,
+					parse: async () => {
+						console.log('Loading file "' + filename + '"...');
+						const recipes = [];
+						const autoFeeding = [];
+						const ctx = lua.ctx;
 
-				// InsertEvolutionRecipeLGU(BaseEggID, TargetEggID, MaterialID, Amount)
-				ctx.InsertEvolutionRecipeLGU = (baseEggID, targetEggID, matID, amt) => {
-					const baseJobID = EggIDToJobID[baseEggID];
-					if (!baseJobID || !PetDBTable[baseJobID]) {
-						console.warn(`[PetEvolution] Unknown base EggID ${baseEggID}`);
-						return 1;
+						ctx.InsertEvolutionRecipeLGU = (baseEggID, targetEggID, matID, amt) => {
+							recipes.push([baseEggID, targetEggID, Number(matID), Number(amt)]);
+							return 1;
+						};
+
+						ctx.InsertPetAutoFeeding = eggID => {
+							autoFeeding.push(eggID);
+							return 1;
+						};
+
+						try {
+							lua.mountFile(filename, buffer);
+							await lua.doFile(filename);
+							lua.doStringSync('main()');
+						} finally {
+							lua.unmountFile(filename);
+						}
+
+						return { recipes, autoFeeding };
 					}
+				});
 
-					const pet = PetDBTable[baseJobID];
+				if (fromCache) {
+					console.log('Loaded "' + filename + '" from parsed cache.');
+				}
 
-					if (!pet.Evolution) {
-						pet.Evolution = {};
+				if (parsed) {
+					for (let i = 0; i < parsed.recipes.length; ++i) {
+						const [baseEggID, targetEggID, matID, amt] = parsed.recipes[i];
+						const baseJobID = EggIDToJobID[baseEggID];
+						if (!baseJobID || !PetDBTable[baseJobID]) {
+							console.warn(`[PetEvolution] Unknown base EggID ${baseEggID}`);
+							continue;
+						}
+						const pet = PetDBTable[baseJobID];
+						if (!pet.Evolution) {
+							pet.Evolution = {};
+						}
+						if (!pet.Evolution[targetEggID]) {
+							pet.Evolution[targetEggID] = [];
+						}
+						pet.Evolution[targetEggID].push({
+							MaterialID: matID,
+							Amount: amt
+						});
 					}
-					if (!pet.Evolution[targetEggID]) {
-						pet.Evolution[targetEggID] = [];
+					for (let i = 0; i < parsed.autoFeeding.length; ++i) {
+						const eggID = parsed.autoFeeding[i];
+						const jobID = EggIDToJobID[eggID];
+						if (!jobID || !PetDBTable[jobID]) {
+							console.warn(`[PetAutoFeeding] Unknown EggID ${eggID}`);
+							continue;
+						}
+						PetDBTable[jobID].AutoFeeding = true;
 					}
-
-					pet.Evolution[targetEggID].push({
-						MaterialID: Number(matID),
-						Amount: Number(amt)
-					});
-
-					return 1;
-				};
-
-				// InsertPetAutoFeeding(PetID)
-				ctx.InsertPetAutoFeeding = eggID => {
-					const jobID = EggIDToJobID[eggID];
-
-					if (!jobID || !PetDBTable[jobID]) {
-						console.warn(`[PetAutoFeeding] Unknown EggID ${eggID}`);
-						return 1;
-					}
-
-					PetDBTable[jobID].AutoFeeding = true;
-					return 1;
-				};
-
-				// Execute Lua
-				await lua.doFile(filename);
-				lua.doStringSync('main()');
+				}
 				wasSuccessful = true;
 			} catch (error) {
 				console.error('[loadPetEvolutionFile] Error: ', error);
 			} finally {
-				// release file from memmory
-				lua.unmountFile(filename);
-				// call onEnd
 				onEnd(wasSuccessful);
 			}
 		})
-		.catch(error => {
+		.catch(_error => {
 			if (typeof onEnd === 'function') {
 				onEnd(false);
 			}
