@@ -11450,7 +11450,7 @@ var init_MemoryManager = __esmMin((() => {
 }));
 // src/Network/Packets/packets2003_len_main.js
 var packets2003_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2003_len_main_default });
-function init$37(packetver) {
+function init$39(packetver) {
 	length_list$22[100] = 55;
 	length_list$22[101] = 17;
 	length_list$22[102] = 3;
@@ -11858,11 +11858,11 @@ function init$37(packetver) {
 var length_list$22, packets2003_len_main_default;
 var init_packets2003_len_main = __esmMin((() => {
 	length_list$22 = new Array();
-	packets2003_len_main_default = { init: init$37 };
+	packets2003_len_main_default = { init: init$39 };
 }));
 // src/Network/Packets/packets2004_len_main.js
 var packets2004_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2004_len_main_default });
-function init$36(packetver) {
+function init$38(packetver) {
 	length_list$21[100] = 55;
 	length_list$21[101] = 17;
 	length_list$21[102] = 3;
@@ -12470,11 +12470,11 @@ function init$36(packetver) {
 var length_list$21, packets2004_len_main_default;
 var init_packets2004_len_main = __esmMin((() => {
 	length_list$21 = new Array();
-	packets2004_len_main_default = { init: init$36 };
+	packets2004_len_main_default = { init: init$38 };
 }));
 // src/Network/Packets/packets2005_len_main.js
 var packets2005_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2005_len_main_default });
-function init$35(packetver) {
+function init$37(packetver) {
 	length_list$20[100] = 55;
 	length_list$20[101] = 17;
 	length_list$20[102] = 3;
@@ -13099,11 +13099,11 @@ function init$35(packetver) {
 var length_list$20, packets2005_len_main_default;
 var init_packets2005_len_main = __esmMin((() => {
 	length_list$20 = new Array();
-	packets2005_len_main_default = { init: init$35 };
+	packets2005_len_main_default = { init: init$37 };
 }));
 // src/Network/Packets/packets2006_len_main.js
 var packets2006_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2006_len_main_default });
-function init$34(packetver) {
+function init$36(packetver) {
 	length_list$19[100] = 55;
 	length_list$19[101] = 17;
 	length_list$19[102] = 3;
@@ -13697,11 +13697,11 @@ function init$34(packetver) {
 var length_list$19, packets2006_len_main_default;
 var init_packets2006_len_main = __esmMin((() => {
 	length_list$19 = new Array();
-	packets2006_len_main_default = { init: init$34 };
+	packets2006_len_main_default = { init: init$36 };
 }));
 // src/Network/Packets/packets2007_len_main.js
 var packets2007_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2007_len_main_default });
-function init$33(packetver) {
+function init$35(packetver) {
 	length_list$18[100] = 55;
 	length_list$18[101] = 17;
 	length_list$18[102] = 3;
@@ -14388,11 +14388,11 @@ function init$33(packetver) {
 var length_list$18, packets2007_len_main_default;
 var init_packets2007_len_main = __esmMin((() => {
 	length_list$18 = new Array();
-	packets2007_len_main_default = { init: init$33 };
+	packets2007_len_main_default = { init: init$35 };
 }));
 // src/Network/Packets/packets2008_len_main.js
 var packets2008_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2008_len_main_default });
-function init$32(packetver) {
+function init$34(packetver) {
 	length_list$17[100] = 55;
 	length_list$17[101] = 17;
 	length_list$17[102] = 3;
@@ -32576,11 +32576,11 @@ function init$32(packetver) {
 var length_list$17, packets2008_len_main_default;
 var init_packets2008_len_main = __esmMin((() => {
 	length_list$17 = new Array();
-	packets2008_len_main_default = { init: init$32 };
+	packets2008_len_main_default = { init: init$34 };
 }));
 // src/Network/Packets/packets2009_len_main.js
 var packets2009_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2009_len_main_default });
-function init$31(packetver) {
+function init$33(packetver) {
 	length_list$16[100] = 55;
 	length_list$16[101] = 17;
 	length_list$16[102] = 3;
@@ -38817,11 +38817,11 @@ function init$31(packetver) {
 var length_list$16, packets2009_len_main_default;
 var init_packets2009_len_main = __esmMin((() => {
 	length_list$16 = new Array();
-	packets2009_len_main_default = { init: init$31 };
+	packets2009_len_main_default = { init: init$33 };
 }));
 // src/Network/Packets/packets2010_len_main.js
 var packets2010_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2010_len_main_default });
-function init$30(packetver) {
+function init$32(packetver) {
 	length_list$15[100] = 55;
 	length_list$15[101] = 17;
 	length_list$15[102] = 3;
@@ -40295,11 +40295,11 @@ function init$30(packetver) {
 var length_list$15, packets2010_len_main_default;
 var init_packets2010_len_main = __esmMin((() => {
 	length_list$15 = new Array();
-	packets2010_len_main_default = { init: init$30 };
+	packets2010_len_main_default = { init: init$32 };
 }));
 // src/Network/Packets/packets2011_len_main.js
 var packets2011_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2011_len_main_default });
-function init$29(packetver) {
+function init$31(packetver) {
 	length_list$14[100] = 55;
 	length_list$14[101] = 17;
 	length_list$14[102] = 3;
@@ -43229,11 +43229,11 @@ function init$29(packetver) {
 var length_list$14, packets2011_len_main_default;
 var init_packets2011_len_main = __esmMin((() => {
 	length_list$14 = new Array();
-	packets2011_len_main_default = { init: init$29 };
+	packets2011_len_main_default = { init: init$31 };
 }));
 // src/Network/Packets/packets2012_len_main.js
 var packets2012_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2012_len_main_default });
-function init$28(packetver) {
+function init$30(packetver) {
 	length_list$13[100] = 55;
 	length_list$13[101] = 17;
 	length_list$13[102] = 3;
@@ -46648,11 +46648,11 @@ function init$28(packetver) {
 var length_list$13, packets2012_len_main_default;
 var init_packets2012_len_main = __esmMin((() => {
 	length_list$13 = new Array();
-	packets2012_len_main_default = { init: init$28 };
+	packets2012_len_main_default = { init: init$30 };
 }));
 // src/Network/Packets/packets2013_len_main.js
 var packets2013_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2013_len_main_default });
-function init$27(packetver) {
+function init$29(packetver) {
 	length_list$12[100] = 55;
 	length_list$12[101] = 17;
 	length_list$12[102] = 3;
@@ -50141,11 +50141,11 @@ function init$27(packetver) {
 var length_list$12, packets2013_len_main_default;
 var init_packets2013_len_main = __esmMin((() => {
 	length_list$12 = new Array();
-	packets2013_len_main_default = { init: init$27 };
+	packets2013_len_main_default = { init: init$29 };
 }));
 // src/Network/Packets/packets2014_len_main.js
 var packets2014_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2014_len_main_default });
-function init$26(packetver) {
+function init$28(packetver) {
 	length_list$11[100] = 55;
 	length_list$11[101] = 17;
 	length_list$11[102] = 3;
@@ -53725,11 +53725,11 @@ function init$26(packetver) {
 var length_list$11, packets2014_len_main_default;
 var init_packets2014_len_main = __esmMin((() => {
 	length_list$11 = new Array();
-	packets2014_len_main_default = { init: init$26 };
+	packets2014_len_main_default = { init: init$28 };
 }));
 // src/Network/Packets/packets2015_len_main.js
 var packets2015_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2015_len_main_default });
-function init$25(packetver) {
+function init$27(packetver) {
 	length_list$10[100] = 55;
 	length_list$10[101] = 17;
 	length_list$10[102] = 3;
@@ -57161,11 +57161,11 @@ function init$25(packetver) {
 var length_list$10, packets2015_len_main_default;
 var init_packets2015_len_main = __esmMin((() => {
 	length_list$10 = new Array();
-	packets2015_len_main_default = { init: init$25 };
+	packets2015_len_main_default = { init: init$27 };
 }));
 // src/Network/Packets/packets2016_len_main.js
 var packets2016_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2016_len_main_default });
-function init$24(packetver) {
+function init$26(packetver) {
 	length_list$9[100] = 55;
 	length_list$9[101] = 17;
 	length_list$9[102] = 3;
@@ -60763,11 +60763,11 @@ function init$24(packetver) {
 var length_list$9, packets2016_len_main_default;
 var init_packets2016_len_main = __esmMin((() => {
 	length_list$9 = new Array();
-	packets2016_len_main_default = { init: init$24 };
+	packets2016_len_main_default = { init: init$26 };
 }));
 // src/Network/Packets/packets2017_len_main.js
 var packets2017_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2017_len_main_default });
-function init$23(packetver) {
+function init$25(packetver) {
 	length_list$8[100] = 55;
 	length_list$8[101] = 17;
 	length_list$8[102] = 3;
@@ -64345,11 +64345,11 @@ function init$23(packetver) {
 var length_list$8, packets2017_len_main_default;
 var init_packets2017_len_main = __esmMin((() => {
 	length_list$8 = new Array();
-	packets2017_len_main_default = { init: init$23 };
+	packets2017_len_main_default = { init: init$25 };
 }));
 // src/Network/Packets/packets2018_len_main.js
 var packets2018_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2018_len_main_default });
-function init$22(packetver) {
+function init$24(packetver) {
 	length_list$7[100] = 55;
 	length_list$7[101] = 17;
 	length_list$7[102] = 3;
@@ -66253,11 +66253,11 @@ function init$22(packetver) {
 var length_list$7, packets2018_len_main_default;
 var init_packets2018_len_main = __esmMin((() => {
 	length_list$7 = new Array();
-	packets2018_len_main_default = { init: init$22 };
+	packets2018_len_main_default = { init: init$24 };
 }));
 // src/Network/Packets/packets2019_len_main.js
 var packets2019_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2019_len_main_default });
-function init$21(packetver) {
+function init$23(packetver) {
 	length_list$6[100] = 55;
 	length_list$6[101] = 17;
 	length_list$6[102] = 3;
@@ -67835,11 +67835,11 @@ function init$21(packetver) {
 var length_list$6, packets2019_len_main_default;
 var init_packets2019_len_main = __esmMin((() => {
 	length_list$6 = new Array();
-	packets2019_len_main_default = { init: init$21 };
+	packets2019_len_main_default = { init: init$23 };
 }));
 // src/Network/Packets/packets2020_len_main.js
 var packets2020_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2020_len_main_default });
-function init$20(packetver) {
+function init$22(packetver) {
 	length_list$5[100] = 55;
 	length_list$5[101] = 17;
 	length_list$5[102] = 3;
@@ -69424,11 +69424,11 @@ function init$20(packetver) {
 var length_list$5, packets2020_len_main_default;
 var init_packets2020_len_main = __esmMin((() => {
 	length_list$5 = new Array();
-	packets2020_len_main_default = { init: init$20 };
+	packets2020_len_main_default = { init: init$22 };
 }));
 // src/Network/Packets/packets2021_len_main.js
 var packets2021_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2021_len_main_default });
-function init$19(packetver) {
+function init$21(packetver) {
 	length_list$4[100] = 55;
 	length_list$4[101] = 17;
 	length_list$4[102] = 3;
@@ -71034,11 +71034,11 @@ function init$19(packetver) {
 var length_list$4, packets2021_len_main_default;
 var init_packets2021_len_main = __esmMin((() => {
 	length_list$4 = new Array();
-	packets2021_len_main_default = { init: init$19 };
+	packets2021_len_main_default = { init: init$21 };
 }));
 // src/Network/Packets/packets2022_len_main.js
 var packets2022_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2022_len_main_default });
-function init$18(packetver) {
+function init$20(packetver) {
 	length_list$3[100] = 55;
 	length_list$3[101] = 17;
 	length_list$3[102] = 3;
@@ -72650,11 +72650,11 @@ function init$18(packetver) {
 var length_list$3, packets2022_len_main_default;
 var init_packets2022_len_main = __esmMin((() => {
 	length_list$3 = new Array();
-	packets2022_len_main_default = { init: init$18 };
+	packets2022_len_main_default = { init: init$20 };
 }));
 // src/Network/Packets/packets2023_len_main.js
 var packets2023_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2023_len_main_default });
-function init$17(packetver) {
+function init$19(packetver) {
 	length_list$2[100] = 55;
 	length_list$2[101] = 17;
 	length_list$2[102] = 3;
@@ -74320,11 +74320,11 @@ function init$17(packetver) {
 var length_list$2, packets2023_len_main_default;
 var init_packets2023_len_main = __esmMin((() => {
 	length_list$2 = new Array();
-	packets2023_len_main_default = { init: init$17 };
+	packets2023_len_main_default = { init: init$19 };
 }));
 // src/Network/Packets/packets2024_len_main.js
 var packets2024_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2024_len_main_default });
-function init$16(packetver) {
+function init$18(packetver) {
 	length_list$1[100] = 55;
 	length_list$1[101] = 17;
 	length_list$1[102] = 3;
@@ -76030,11 +76030,11 @@ function init$16(packetver) {
 var length_list$1, packets2024_len_main_default;
 var init_packets2024_len_main = __esmMin((() => {
 	length_list$1 = new Array();
-	packets2024_len_main_default = { init: init$16 };
+	packets2024_len_main_default = { init: init$18 };
 }));
 // src/Network/Packets/packets2025_len_main.js
 var packets2025_len_main_exports = /* @__PURE__ */ __exportAll({ default: () => packets2025_len_main_default });
-function init$15(packetver) {
+function init$17(packetver) {
 	length_list[100] = 55;
 	length_list[101] = 17;
 	length_list[102] = 3;
@@ -77785,7 +77785,7 @@ function init$15(packetver) {
 var length_list, packets2025_len_main_default;
 var init_packets2025_len_main = __esmMin((() => {
 	length_list = new Array();
-	packets2025_len_main_default = { init: init$15 };
+	packets2025_len_main_default = { init: init$17 };
 }));
 // src/Network/PacketLength.js
 /**
@@ -77793,7 +77793,7 @@ var init_packets2025_len_main = __esmMin((() => {
 *
 * @param {number} packetver - packet version (clientdate)
 */
-function init$14(packetver) {
+function init$16(packetver) {
 	packetver = parseInt(packetver);
 	const years = [
 		2025,
@@ -77896,7 +77896,7 @@ var init_PacketLength = __esmMin((() => {
 	};
 	packets_len = new Array();
 	PacketLength_default = {
-		init: init$14,
+		init: init$16,
 		getPacketLength
 	};
 }));
@@ -78015,6 +78015,1511 @@ var Common_default$1;
 var init_Common$1 = __esmMin((() => {
 	Common_default$1 = "/* Avoid input focus border */\r\n:focus {\r\n	outline: none;\r\n}\r\n::-moz-focus-inner {\r\n	border: 0;\r\n}\r\n\r\n* {\r\n	-moz-user-select: none;\r\n}\r\n\r\nhtml,\r\nbody {\r\n	touch-action: manipulation;\r\n	margin: 0;\r\n}\r\n\r\n/* Reference for the viewport sized body below */\r\nhtml {\r\n	height: 100%;\r\n}\r\n\r\n/* Prevent mobile browser auto-zoom on input focus and double-tap */\r\n:host {\r\n	touch-action: manipulation;\r\n}\r\n\r\ninput,\r\ntextarea,\r\nselect {\r\n	touch-action: manipulation;\r\n}\r\n\r\ncanvas {\r\n	touch-action: none;\r\n}\r\n\r\n/* Page zoomed in (browser pinch / input focus zoom, tracked by Core/Mobile.js): hand the\r\n   touches back to the browser so the user can pan and pinch the page back out */\r\nbody.ro-page-zoomed canvas {\r\n	touch-action: auto;\r\n}\r\n\r\nbody {\r\n	background-color: black;\r\n	font-size: 12px;\r\n	/* 'SCDream' first: wins only when the server actually serves the client font (loaded via\r\n	   @font-face in DBManager). When it isn't served it resolves to Arial — the official client's\r\n	   window UI font for intl/america servicetype (Ragexe draws window text with CreateFontA on the\r\n	   Gulim/Arial face table). Liberation Sans / Arimo provide Arial metrics on Linux. */\r\n	font-family: 'SCDream', Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	/* Normalize any resolved font's x-height to Arial's (sxHeight 1062 / unitsPerEm 2048 = 0.5186),\r\n	   so text keeps Arial's apparent size on every OS/font. It's inherited and crosses Shadow DOM\r\n	   hosts, so it also rescales elements that use a non-Arial face; those opt out with\r\n	   `font-size-adjust: none` on the selector declaring that font (Intro, GrfViewer, JoystickUI\r\n	   header). SCDream, when a server serves it, is normalized to Arial on purpose.\r\n	   Progressive enhancement: engines that don't support the numeric form ignore it\r\n	   and render at the resolved font's native x-height (no JS fallback needed — Arial\r\n	   / Liberation Sans already carry correct metrics, only annex fonts degrade). */\r\n	font-size-adjust: 0.5186;\r\n	overflow: hidden;\r\n	-webkit-user-select: none;\r\n	user-select: none;\r\n	min-width: 100vw;\r\n	min-height: 100vh;\r\n	letter-spacing: 0;\r\n	line-height: 1.2;\r\n}\r\n\r\n/* Apps owning the 3D viewport (set by Renderer.init) are a fixed viewport: size the body to it and\r\n   contain it. `overflow: hidden` alone doesn't clip the body box — it propagates to the viewport —\r\n   so content positioned off screen (entity overlays, signboards, dragged windows) still extends the\r\n   document's scrollable area, and the browser scrolls, or on mobile lays the page out at its\r\n   fallback width and scales it down, to reveal it. Paint containment clips the box for real. */\r\nbody.ro-viewport {\r\n	width: 100%;\r\n	height: 100%;\r\n	min-width: 0;\r\n	min-height: 0;\r\n	contain: paint;\r\n}\r\n\r\n.title {\r\n	font-size: 12px;\r\n}\r\n\r\nbutton,\r\nui-button {\r\n	padding: 0;\r\n}\r\n\r\nui-button {\r\n	display: inline-block;\r\n}\r\n\r\n.ui-btn {\r\n	-webkit-appearance: none;\r\n	appearance: none;\r\n	display: inline-flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n\r\n	height: 20px;\r\n	min-width: 52px;\r\n	padding: 0 10px;\r\n\r\n	font-size: 12px;\r\n	line-height: 1;\r\n	color: #3f3f3f;\r\n	text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.85);\r\n\r\n	border-radius: 4px;\r\n	border: 1px solid;\r\n\r\n	/* 3D border: top right bottom left */\r\n	border-color: #cfcfcf #a9a9a9 #5f5f5f #bdbdbd;\r\n\r\n	/* glossy + subtle depth */\r\n	background: linear-gradient(to bottom, #ffffff 0%, #f2f2f2 35%, #dcdcdc 55%, #f9f9f9 100%);\r\n\r\n	box-shadow:\r\n		inset 0 1px 0 rgba(255, 255, 255, 0.95),\r\n		/* top highlight */ inset 0 -1px 0 rgba(0, 0, 0, 0.12),\r\n		/* bottom inner edge */ 0 1px 0 rgba(0, 0, 0, 0.12); /* outer bottom shadow */\r\n\r\n	cursor: pointer;\r\n}\r\n\r\n/* Hover: hơi xanh nhẹ giống button Reset */\r\n.ui-btn:hover {\r\n	border-color: #c9d1dd #8ea2c4 #4d5f86 #b1bfd5;\r\n	background: linear-gradient(to bottom, #f7fbff 0%, #dfe8f6 35%, #c0d0ee 55%, #f0f6ff 100%);\r\n\r\n	box-shadow:\r\n		inset 0 1px 0 rgba(255, 255, 255, 0.95),\r\n		inset 0 -1px 0 rgba(0, 0, 0, 0.12),\r\n		0 1px 0 rgba(0, 0, 0, 0.12);\r\n}\r\n\r\n/* Active: giống \"ấn xuống\" */\r\n.ui-btn:active {\r\n	border-color: #9fb0c9 #6f86a6 #3b4b67 #7f96b6;\r\n\r\n	background: linear-gradient(to bottom, #cdd8eb 0%, #b7c8e5 45%, #dfe9fb 100%);\r\n\r\n	box-shadow:\r\n		inset 0 2px 3px rgba(0, 0, 0, 0.18),\r\n		inset 0 1px 0 rgba(255, 255, 255, 0.35);\r\n\r\n	transform: translateY(1px); /* cảm giác bị nhấn */\r\n}\r\n\r\n/* Disabled */\r\n.ui-btn:disabled,\r\n.ui-btn.is-disabled {\r\n	cursor: default;\r\n	color: #8f8f8f;\r\n	text-shadow: none;\r\n\r\n	border-color: #d3d3d3 #bdbdbd #9b9b9b #c9c9c9;\r\n\r\n	background: linear-gradient(to bottom, #f6f6f6 0%, #e7e7e7 55%, #fafafa 100%);\r\n\r\n	box-shadow:\r\n		inset 0 1px 0 rgba(255, 255, 255, 0.9),\r\n		inset 0 -1px 0 rgba(0, 0, 0, 0.08),\r\n		0 1px 0 rgba(0, 0, 0, 0.08);\r\n\r\n	transform: none;\r\n}\r\n\r\n/* Hide native cursor inside Shadow DOM when custom cursor is active */\r\n@container style(--ro-game-cursor: on) {\r\n	* {\r\n		cursor: none !important;\r\n	}\r\n}\r\n";
 }));
+// src/Controls/KeyEventHandler.js
+var KEYS, onKeyEvent;
+var init_KeyEventHandler = __esmMin((() => {
+	KEYS = {
+		CTRL: false,
+		SHIFT: false,
+		ALT: false,
+		MB_L: 1,
+		MB_R: 2,
+		MB_C: 4,
+		BACK: 8,
+		TAB: 9,
+		CLEAR: 12,
+		ENTER: 13,
+		PAUSE: 19,
+		CAPS: 20,
+		HANGUL: 21,
+		HANJA: 25,
+		ESCAPE: 27,
+		SPACE: 32,
+		PAGEDOWN: 33,
+		PAGEUP: 34,
+		HOME: 35,
+		END: 36,
+		LEFT: 37,
+		UP: 38,
+		RIGHT: 39,
+		DOWN: 40,
+		SELECT: 41,
+		EXECUTE: 43,
+		SNAPSHOT: 44,
+		INSERT: 45,
+		SUPR: 46,
+		HELP: 47,
+		0: 48,
+		1: 49,
+		2: 50,
+		3: 51,
+		4: 52,
+		5: 53,
+		6: 54,
+		7: 55,
+		8: 56,
+		9: 57,
+		A: 65,
+		B: 66,
+		C: 67,
+		D: 68,
+		E: 69,
+		F: 70,
+		G: 71,
+		H: 72,
+		I: 73,
+		J: 74,
+		K: 75,
+		L: 76,
+		M: 77,
+		N: 78,
+		O: 79,
+		P: 80,
+		Q: 81,
+		R: 82,
+		S: 83,
+		T: 84,
+		U: 85,
+		V: 86,
+		W: 87,
+		X: 88,
+		Y: 89,
+		Z: 90,
+		APPS: 93,
+		Num_0: 96,
+		Num_1: 97,
+		Num_2: 98,
+		Num_3: 99,
+		Num_4: 100,
+		Num_5: 101,
+		Num_6: 102,
+		Num_7: 103,
+		Num_8: 104,
+		Num_9: 105,
+		MULTIPLY: 106,
+		ADD: 107,
+		SEP: 108,
+		SUB: 109,
+		DECIMAL: 110,
+		DEVIDE: 111,
+		F1: 112,
+		F2: 113,
+		F3: 114,
+		F4: 115,
+		F5: 116,
+		F6: 117,
+		F7: 118,
+		F8: 119,
+		F9: 120,
+		F10: 121,
+		F11: 122,
+		F12: 123,
+		F13: 124,
+		F14: 125,
+		F15: 126,
+		F16: 127,
+		F17: 128,
+		F18: 129,
+		F19: 130,
+		F20: 131,
+		F21: 132,
+		F22: 133,
+		F23: 134,
+		F24: 135,
+		NUM: 144,
+		SCROLL: 145,
+		";": 186,
+		"=": 187,
+		",": 188,
+		"-": 189,
+		".": 190,
+		"/": 191,
+		"`": 192,
+		"[": 219,
+		"\\": 220,
+		"]": 221,
+		"'": 222
+	};
+	/**
+	* Get Key name from id
+	*
+	* @param {number} key id
+	* @param {string} readable key nam
+	*/
+	Object.defineProperty(KEYS, "toReadableKey", {
+		writable: false,
+		enumerable: false,
+		value: function toReadableKey(keyId) {
+			let i;
+			const keys = Object.keys(this);
+			const count = keys.length;
+			for (i = 0; i < count; ++i) if (this[keys[i]] === keyId) return keys[i];
+			return "";
+		}
+	});
+	/**
+	* Get Key name from id
+	*
+	* @param {number} key id
+	* @param {string} readable key nam
+	*/
+	Object.defineProperty(KEYS, "getKeyIdString", {
+		writable: false,
+		enumerable: false,
+		value: function getKeyIdString(shortcut) {
+			const str = [];
+			const tmp = this.toReadableKey(parseInt(shortcut.key, 10));
+			if (shortcut.alt) str.push("ALT");
+			if (shortcut.shift) str.push("SHIFT");
+			if (shortcut.ctrl) str.push("CTRL");
+			if (tmp) str.push(tmp);
+			return str.join(" + ");
+		}
+	});
+	onKeyEvent = (event) => {
+		KEYS.SHIFT = !!event.shiftKey;
+		KEYS.CTRL = !!event.ctrlKey;
+		KEYS.ALT = !!event.altKey;
+	};
+	window.addEventListener("keydown", onKeyEvent);
+	window.addEventListener("keyup", onKeyEvent);
+	/**
+	* Reset keys state when window got focused
+	*/
+	window.addEventListener("focus", () => {
+		KEYS.SHIFT = false;
+		KEYS.CTRL = false;
+		KEYS.ALT = false;
+	});
+	/**
+	* Get the actual focused element, piercing through Shadow DOM boundaries.
+	* In Light DOM, document.activeElement returns the focused element directly.
+	* In Shadow DOM, it returns the host element; this helper traverses into
+	* shadow roots to find the real focused element (e.g., an <input> inside
+	* a GUIComponent's shadow root).
+	*/
+	Object.defineProperty(KEYS, "getDeepActiveElement", {
+		writable: false,
+		enumerable: false,
+		value: function getDeepActiveElement() {
+			let el = document.activeElement;
+			while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+			return el;
+		}
+	});
+}));
+// src/Core/Preferences.js
+/**
+* Save from object
+*/
+function selfSave() {
+	Preferences.save(this);
+}
+var Storage, Preferences;
+var init_Preferences$1 = __esmMin((() => {
+	Storage = {
+		get: function Get(key, fn) {
+			const out = {};
+			out[key] = localStorage.getItem(key);
+			fn(out);
+		},
+		set: function Set(obj, fn) {
+			const keys = Object.keys(obj);
+			let i, count;
+			for (i = 0, count = keys.length; i < count; ++i) localStorage.setItem(keys[i], obj[keys[i]]);
+			if (fn) fn();
+		}
+	};
+	Preferences = class Preferences {
+		/**
+		* Get back values
+		*
+		* @param {string} key
+		* @param {mixed} default value
+		* @param {number} optional version
+		*/
+		static get(key, def, version) {
+			Storage.get(key, function(value) {
+				version = version || 0;
+				if (!value[key] || JSON.parse(value[key])._version !== version) {
+					Preferences.save(def);
+					return;
+				}
+				const data = JSON.parse(value[key]);
+				data._key = key;
+				data._version = version;
+				data.save = selfSave;
+				const keys = Object.keys(data);
+				const count = keys.length;
+				for (let i = 0; i < count; ++i) def[keys[i]] = data[keys[i]];
+			});
+			def._key = key;
+			def._version = version;
+			def.save = selfSave;
+			return def;
+		}
+		/**
+		* Save value in storage
+		*
+		* @param {string} key
+		* @param {object} value to store
+		*/
+		static save(data) {
+			const key = data._key;
+			delete data._key;
+			delete data.save;
+			const store = {};
+			store[key] = JSON.stringify(data);
+			Storage.set(store);
+			data._key = key;
+			data.save = selfSave;
+		}
+	};
+}));
+// src/Preferences/ShortCutControls.js
+/**
+* Give a saved table the shortcuts added since it was saved, keeping the
+* player's keys. A new shortcut whose key the player already uses elsewhere
+* is added unbound.
+*
+* @param {object} saved - the stored ShortCuts table
+* @param {object} defaults - this file's ShortCuts
+*/
+function addMissingShortCuts(saved, defaults) {
+	if (!saved || saved === defaults) return;
+	const comboOf = (sc) => {
+		const key = sc?.cust || sc?.init;
+		return key?.key ? `${key.key}-${!!key.alt}-${!!key.ctrl}-${!!key.shift}` : null;
+	};
+	const used = new Set(Object.values(saved).map(comboOf).filter(Boolean));
+	for (const [name, sc] of Object.entries(defaults)) {
+		if (name in saved) continue;
+		const combo = comboOf(sc);
+		saved[name] = used.has(combo) ? {
+			...sc,
+			cust: {
+				key: 0,
+				alt: false,
+				ctrl: false,
+				shift: false
+			}
+		} : { ...sc };
+		if (combo && !used.has(combo)) used.add(combo);
+	}
+}
+var ShortCuts$2, ShortCutControls, ShortCutPreferences;
+var init_ShortCutControls = __esmMin((() => {
+	init_Preferences$1();
+	init_KeyEventHandler();
+	ShortCuts$2 = {};
+	ShortCuts$2.F1_1 = {
+		init: {
+			key: KEYS.F1,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE0"
+	};
+	ShortCuts$2.F1_2 = {
+		init: {
+			key: KEYS.F2,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE1"
+	};
+	ShortCuts$2.F1_3 = {
+		init: {
+			key: KEYS.F3,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE2"
+	};
+	ShortCuts$2.F1_4 = {
+		init: {
+			key: KEYS.F4,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE3"
+	};
+	ShortCuts$2.F1_5 = {
+		init: {
+			key: KEYS.F5,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE4"
+	};
+	ShortCuts$2.F1_6 = {
+		init: {
+			key: KEYS.F6,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE5"
+	};
+	ShortCuts$2.F1_7 = {
+		init: {
+			key: KEYS.F7,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE6"
+	};
+	ShortCuts$2.F1_8 = {
+		init: {
+			key: KEYS.F8,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE7"
+	};
+	ShortCuts$2.F1_9 = {
+		init: {
+			key: KEYS.F9,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE8"
+	};
+	ShortCuts$2.F2_1 = {
+		init: {
+			key: KEYS[1],
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE9"
+	};
+	ShortCuts$2.F2_2 = {
+		init: {
+			key: KEYS[2],
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE10"
+	};
+	ShortCuts$2.F2_3 = {
+		init: {
+			key: KEYS[3],
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE11"
+	};
+	ShortCuts$2.F2_4 = {
+		init: {
+			key: KEYS[4],
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE12"
+	};
+	ShortCuts$2.F2_5 = {
+		init: {
+			key: KEYS[5],
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE13"
+	};
+	ShortCuts$2.F2_6 = {
+		init: {
+			key: KEYS[6],
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE14"
+	};
+	ShortCuts$2.F2_7 = {
+		init: {
+			key: KEYS[7],
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE15"
+	};
+	ShortCuts$2.F2_8 = {
+		init: {
+			key: KEYS[8],
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE16"
+	};
+	ShortCuts$2.F2_9 = {
+		init: {
+			key: KEYS[9],
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE17"
+	};
+	ShortCuts$2.F3_1 = {
+		init: {
+			key: KEYS.Q,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE18"
+	};
+	ShortCuts$2.F3_2 = {
+		init: {
+			key: KEYS.W,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE19"
+	};
+	ShortCuts$2.F3_3 = {
+		init: {
+			key: KEYS.E,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE20"
+	};
+	ShortCuts$2.F3_4 = {
+		init: {
+			key: KEYS.R,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE21"
+	};
+	ShortCuts$2.F3_5 = {
+		init: {
+			key: KEYS.T,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE22"
+	};
+	ShortCuts$2.F3_6 = {
+		init: {
+			key: KEYS.Y,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE23"
+	};
+	ShortCuts$2.F3_7 = {
+		init: {
+			key: KEYS.U,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE24"
+	};
+	ShortCuts$2.F3_8 = {
+		init: {
+			key: KEYS.I,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE25"
+	};
+	ShortCuts$2.F3_9 = {
+		init: {
+			key: KEYS.O,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE26"
+	};
+	ShortCuts$2.F4_1 = {
+		init: {
+			key: KEYS.A,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE27"
+	};
+	ShortCuts$2.F4_2 = {
+		init: {
+			key: KEYS.S,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE28"
+	};
+	ShortCuts$2.F4_3 = {
+		init: {
+			key: KEYS.D,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE29"
+	};
+	ShortCuts$2.F4_4 = {
+		init: {
+			key: KEYS.F,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE30"
+	};
+	ShortCuts$2.F4_5 = {
+		init: {
+			key: KEYS.G,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE31"
+	};
+	ShortCuts$2.F4_6 = {
+		init: {
+			key: KEYS.H,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE32"
+	};
+	ShortCuts$2.F4_7 = {
+		init: {
+			key: KEYS.J,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE33"
+	};
+	ShortCuts$2.F4_8 = {
+		init: {
+			key: KEYS.K,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE34"
+	};
+	ShortCuts$2.F4_9 = {
+		init: {
+			key: KEYS.L,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXECUTE35"
+	};
+	ShortCuts$2.ChatRoom = {
+		init: {
+			key: KEYS.C,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ChatRoomCreate",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.Inventory = {
+		init: {
+			key: KEYS.E,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "Inventory",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.PushCart = {
+		init: {
+			key: KEYS.W,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "CartItems",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.Guild = {
+		init: {
+			key: KEYS.G,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "Guild",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.PetInfo = {
+		init: {
+			key: KEYS.J,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "PetInformations",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.Emotions = {
+		init: {
+			key: KEYS.L,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "Emoticons",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.WorldMap = {
+		init: {
+			key: KEYS[0],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "WorldMap",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.Equipment = {
+		init: {
+			key: KEYS.Q,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "Equipment",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.WinStats = {
+		init: {
+			key: KEYS.A,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "WinStats",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.ShortCuts = {
+		init: {
+			key: KEYS.M,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.SkillList = {
+		init: {
+			key: KEYS.S,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "SkillList",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.BasicInfo = {
+		init: {
+			key: KEYS.V,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "BasicInfo",
+		cmd: "EXTEND"
+	};
+	ShortCuts$2.Friends = {
+		init: {
+			key: KEYS.H,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "PartyFriends",
+		cmd: "FRIEND"
+	};
+	ShortCuts$2.Party = {
+		init: {
+			key: KEYS.Z,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "PartyFriends",
+		cmd: "PARTY"
+	};
+	ShortCuts$2.HomunInfo = {
+		init: {
+			key: KEYS.R,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "HomunInformations",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.HomunState = {
+		init: {
+			key: KEYS.T,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "HomunInformations",
+		cmd: "AGGRESSIVE"
+	};
+	ShortCuts$2.MercInfo = {
+		init: {
+			key: KEYS.R,
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "MercenaryInformations",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.MercState = {
+		init: {
+			key: KEYS.T,
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "MercenaryInformations",
+		cmd: "AGGRESSIVE"
+	};
+	ShortCuts$2.Quest = {
+		init: {
+			key: KEYS.U,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "Quest",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.Sit = {
+		init: {
+			key: KEYS.INSERT,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "_SLASHCOMMAND",
+		cmd: "sit"
+	};
+	ShortCuts$2.ChatSize = {
+		init: {
+			key: KEYS.F10,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ChatBox",
+		cmd: "updateHeight"
+	};
+	ShortCuts$2.SkillBarSize = {
+		init: {
+			key: KEYS.F12,
+			alt: false,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "EXTEND"
+	};
+	ShortCuts$2.Bank = {
+		init: {
+			key: KEYS.B,
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "Bank",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.ClanChat = {
+		init: {
+			key: KEYS.G,
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "Clan",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.MemorialDungeon = {
+		init: {
+			key: KEYS.B,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "MemorialDungeon",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.Achievement = {
+		init: {
+			key: KEYS.K,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "Achievement",
+		cmd: "TOGGLE"
+	};
+	ShortCuts$2.Macro1 = {
+		init: {
+			key: KEYS[1],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_1"
+	};
+	ShortCuts$2.Macro2 = {
+		init: {
+			key: KEYS[2],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_2"
+	};
+	ShortCuts$2.Macro3 = {
+		init: {
+			key: KEYS[3],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_3"
+	};
+	ShortCuts$2.Macro4 = {
+		init: {
+			key: KEYS[4],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_4"
+	};
+	ShortCuts$2.Macro5 = {
+		init: {
+			key: KEYS[5],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_5"
+	};
+	ShortCuts$2.Macro6 = {
+		init: {
+			key: KEYS[6],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_6"
+	};
+	ShortCuts$2.Macro7 = {
+		init: {
+			key: KEYS[7],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_7"
+	};
+	ShortCuts$2.Macro8 = {
+		init: {
+			key: KEYS[8],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_8"
+	};
+	ShortCuts$2.Macro9 = {
+		init: {
+			key: KEYS[9],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_9"
+	};
+	ShortCuts$2.Macro10 = {
+		init: {
+			key: KEYS[0],
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_MACRO_0"
+	};
+	ShortCuts$2.Flag1 = {
+		init: {
+			key: KEYS[1],
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_FLAG_1"
+	};
+	ShortCuts$2.Flag2 = {
+		init: {
+			key: KEYS[2],
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_FLAG_2"
+	};
+	ShortCuts$2.Flag3 = {
+		init: {
+			key: KEYS[3],
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_FLAG_3"
+	};
+	ShortCuts$2.Flag4 = {
+		init: {
+			key: KEYS[4],
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_FLAG_4"
+	};
+	ShortCuts$2.Flag5 = {
+		init: {
+			key: KEYS[5],
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_FLAG_5"
+	};
+	ShortCuts$2.Flag6 = {
+		init: {
+			key: KEYS[6],
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_FLAG_6"
+	};
+	ShortCuts$2.Flag7 = {
+		init: {
+			key: KEYS[7],
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_FLAG_7"
+	};
+	ShortCuts$2.Flag8 = {
+		init: {
+			key: KEYS[8],
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_FLAG_8"
+	};
+	ShortCuts$2.Flag9 = {
+		init: {
+			key: KEYS[9],
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCuts",
+		cmd: "EXECUTE_FLAG_9"
+	};
+	ShortCutControls = { ShortCuts: ShortCuts$2 };
+	ShortCutPreferences = Preferences.get("ShortCutControls", ShortCutControls, 1.2);
+	addMissingShortCuts(ShortCutPreferences.ShortCuts, ShortCuts$2);
+}));
+// src/UI/UIVersionManager.js
+var _UIAliases, UIVersionManager;
+var init_UIVersionManager = __esmMin((() => {
+	init_Configs();
+	init_PacketVerManager();
+	_UIAliases = {};
+	UIVersionManager = class UIVersionManager {
+		static getUIAlias(name) {
+			return name in _UIAliases ? _UIAliases[name] : false;
+		}
+		/**
+		* The public name a selected version answers to ('InventoryV3' -> 'Inventory')
+		*
+		* @param {string} name
+		* @return {string|false}
+		*/
+		static getPublicName(name) {
+			for (const [publicName, alias] of Object.entries(_UIAliases)) if (alias === name) return publicName;
+			return false;
+		}
+		static selectUIVersion(publicName, versionInfo) {
+			let SelectedUI = versionInfo.default;
+			let _maxDate = 0;
+			function getUIbyGameMode(gameMode) {
+				if (typeof gameMode === "object" && Object.keys(gameMode).length > 0) for (const [keydate, UI] of Object.entries(gameMode)) {
+					const dateNum = parseInt(keydate);
+					if (PacketVerManager_default.value >= dateNum && dateNum > _maxDate) {
+						SelectedUI = UI;
+						_maxDate = dateNum;
+					}
+				}
+			}
+			getUIbyGameMode(versionInfo.common);
+			if (Configs.get("renewal")) getUIbyGameMode(versionInfo.re);
+			else getUIbyGameMode(versionInfo.prere);
+			_UIAliases[publicName] = SelectedUI.name;
+			console.log("%c[UIVersion] " + publicName + ": ", "color:#007000", SelectedUI.name);
+			return SelectedUI;
+		}
+		static getUIController(publicName, versionInfo, options = {}) {
+			const CONTROLLER_OWN = /* @__PURE__ */ new Set([
+				"selectUIVersion",
+				"selectUIVersionWithJob",
+				"selectSpecificUIVersion",
+				"selectUIVersionDefault",
+				"getUI"
+			]);
+			let _selectedUI;
+			const _pending = Object.create(null);
+			function _applyPending() {
+				if (_selectedUI) for (const prop in _pending) _selectedUI[prop] = _pending[prop];
+			}
+			const UIController = {
+				selectUIVersion() {
+					_selectedUI = UIVersionManager.selectUIVersion(publicName, versionInfo);
+					_applyPending();
+				},
+				selectUIVersionWithJob(job) {
+					_selectedUI = versionInfo.job[job] || versionInfo.job.default;
+					_UIAliases[publicName] = _selectedUI.name;
+					console.log("[UIVersion] " + publicName + ": ", _selectedUI.name);
+					_applyPending();
+				},
+				selectSpecificUIVersion(version) {
+					_selectedUI = versionInfo.common[version] || versionInfo.default;
+					_UIAliases[publicName] = _selectedUI.name;
+					console.log("[UIVersion] " + publicName + ": ", _selectedUI.name);
+					_applyPending();
+				},
+				selectUIVersionDefault() {
+					_selectedUI = versionInfo.default;
+					_UIAliases[publicName] = _selectedUI.name;
+					_applyPending();
+				},
+				getUI() {
+					return _selectedUI;
+				}
+			};
+			const proxy = new Proxy(UIController, {
+				get(target, prop, receiver) {
+					if (CONTROLLER_OWN.has(prop) || Object.prototype.hasOwnProperty.call(target, prop)) return Reflect.get(target, prop, receiver);
+					if (!_selectedUI) return prop in _pending ? _pending[prop] : void 0;
+					const val = _selectedUI[prop];
+					return typeof val === "function" ? val.bind(_selectedUI) : val;
+				},
+				set(target, prop, value) {
+					if (CONTROLLER_OWN.has(prop) || Object.prototype.hasOwnProperty.call(target, prop)) return Reflect.set(target, prop, value);
+					_pending[prop] = value;
+					if (_selectedUI) _selectedUI[prop] = value;
+					return true;
+				},
+				has(target, prop) {
+					return prop in target || prop in _pending || _selectedUI !== void 0 && prop in _selectedUI;
+				}
+			});
+			UIVersionManager._registry.push({
+				proxy,
+				controller: UIController,
+				versionInfo,
+				publicName,
+				phase: options.phase || null
+			});
+			return proxy;
+		}
+		/**
+		* Select the correct UI version for all map-phase controllers.
+		* Skips job-based controllers (versionInfo.job defined) — those are
+		* selected later via selectUIVersionWithJob() when the job is known.
+		* Also skips char-phase controllers registered via selectAllChar().
+		*/
+		static selectAll() {
+			for (const entry of UIVersionManager._registry) if (!entry.versionInfo.job && entry.phase !== "char") entry.proxy.selectUIVersion();
+		}
+		/**
+		* Select the correct UI version for char-phase controllers
+		* (CharSelect, CharCreate). Called from CharEngine.
+		*/
+		static selectAllChar() {
+			for (const entry of UIVersionManager._registry) if (entry.phase === "char") entry.controller.selectUIVersion();
+		}
+		/**
+		* Select versionInfo.default for every registered controller.
+		* Test-only helper: bypasses PACKETVER/renewal so components work
+		* without a server selection. Not called by the game runtime.
+		*/
+		static selectAllDefaults() {
+			for (const entry of UIVersionManager._registry) entry.controller.selectUIVersionDefault();
+		}
+		static getEquipmentVersion() {
+			if (Configs.get("clientVersionMode") === "PacketVer") {
+				if (PacketVerManager_default.value >= 20090601) return 1;
+				else return 0;
+			}
+			if (Configs.get("clientVersionMode") === "PreRenewal") return 0;
+			return 1;
+		}
+		static getWinStatsVersion() {
+			if (Configs.get("clientVersionMode") === "PacketVer") {
+				if (PacketVerManager_default.value >= 20090601) return 1;
+				else return 0;
+			}
+			if (Configs.get("clientVersionMode") === "PreRenewal") return 0;
+			return 1;
+		}
+		static getInventoryVersion() {
+			if (Configs.get("clientVersionMode") === "PacketVer") {
+				if (PacketVerManager_default.value >= 20090601) return 1;
+				else return 0;
+			}
+			if (Configs.get("clientVersionMode") === "PreRenewal") return 0;
+			return 1;
+		}
+	};
+	UIVersionManager._registry = [];
+}));
+// src/UI/GUI/ButtonTooltip.js
+function box() {
+	if (!_box$1 || !_box$1.isConnected) {
+		_box$1 = document.createElement("div");
+		_box$1.className = "ro-button-tooltip";
+		Object.assign(_box$1.style, BOX_STYLE);
+		document.body.appendChild(_box$1);
+	}
+	return _box$1;
+}
+/**
+* Show the tooltip with its top-left at x, y (page pixels), kept on screen
+*
+* @param {string} text
+* @param {number} x
+* @param {number} y
+* @return {HTMLElement|null}
+*/
+function showButtonTooltip(text, x, y) {
+	if (!text) {
+		hideButtonTooltip();
+		return null;
+	}
+	const el = box();
+	el.textContent = text;
+	el.style.display = "block";
+	const maxX = window.innerWidth - el.offsetWidth + EDGE$2;
+	const maxY = window.innerHeight - el.offsetHeight + EDGE$2;
+	el.style.left = `${Math.min(Math.max(x, -3), maxX)}px`;
+	el.style.top = `${Math.min(Math.max(y, -3), maxY)}px`;
+	return el;
+}
+function hideButtonTooltip() {
+	_owner = null;
+	if (_box$1) _box$1.style.display = "none";
+}
+/**
+* A window removed or hidden under the mouse sends its button no mouseleave:
+* while a tooltip shows, drop it once its button is gone from the screen
+*/
+function watchOwner() {
+	if (!_owner) return;
+	if (!_owner.isConnected || _owner.getClientRects().length === 0) {
+		hideButtonTooltip();
+		return;
+	}
+	requestAnimationFrame(watchOwner);
+}
+/**
+* Show a tooltip over a button while the mouse is on it
+*
+* @param {Element} button
+* @param {string|function():string} text the text, or a function asked on each hover
+*/
+function attachButtonTooltip(button, text) {
+	if (!button || button.__roTooltip) return;
+	button.__roTooltip = true;
+	button.addEventListener("mouseenter", () => {
+		const value = typeof text === "function" ? text() : text;
+		const rect = button.getBoundingClientRect();
+		if (showButtonTooltip(value, rect.left, rect.top - LIFT$2)) {
+			const watching = _owner !== null;
+			_owner = button;
+			if (!watching) requestAnimationFrame(watchOwner);
+		}
+	});
+	button.addEventListener("mouseleave", hideButtonTooltip);
+	button.addEventListener("mousedown", hideButtonTooltip);
+}
+/**
+* A key and its modifiers, as one string
+*
+* @param {?object} key - {key, alt, ctrl, shift}
+* @return {string}
+*/
+function comboOf(key) {
+	return key && key.key ? `${key.key}-${!!key.alt}-${!!key.ctrl}-${!!key.shift}` : "";
+}
+/**
+* The key bound to a window command, as the client writes it ("Alt + E")
+*
+* @param {string} component public name ('Inventory', not 'InventoryV3')
+* @param {string} cmd
+* @return {string} '' when no key is bound
+*/
+function shortcutText(component, cmd) {
+	const shortcuts = Object.values(ShortCutPreferences.ShortCuts || {});
+	for (const shortcut of shortcuts) {
+		if (!shortcut || shortcut.component !== component || shortcut.cmd !== cmd) continue;
+		const key = shortcut.cust || shortcut.init;
+		if (!key) return "";
+		const combo = comboOf(key);
+		let owner = null;
+		for (const other of shortcuts) if (other && comboOf(other.cust || other.init) === combo) owner = other;
+		if (owner && (owner.component !== component || owner.cmd !== cmd)) return "";
+		const name = KEYS.toReadableKey(parseInt(key.key, 10));
+		if (!name) return "";
+		const parts = [];
+		if (key.ctrl) parts.push("Ctrl");
+		if (key.alt) parts.push("Alt");
+		if (key.shift) parts.push("Shift");
+		parts.push(name);
+		return parts.join(" + ");
+	}
+	return "";
+}
+/**
+* The public name a versioned window answers to ('InventoryV3' -> 'Inventory')
+*
+* @param {string} name
+* @return {string}
+*/
+function publicName$13(name) {
+	return UIVersionManager.getPublicName(name) || name;
+}
+/**
+* Give a window's close button (and the basic info window's minimize button)
+* the key that does the same
+*
+* @param {object} component a GUIComponent
+*/
+function attachFrameTooltips(component) {
+	const root = component.getRoot && component.getRoot();
+	if (!root) return;
+	const name = () => publicName$13(component.name);
+	root.querySelectorAll(".close").forEach((button) => {
+		attachButtonTooltip(button, () => shortcutText(name(), "TOGGLE"));
+	});
+	root.querySelectorAll(".mini, .topbar > .right").forEach((button) => {
+		attachButtonTooltip(button, () => name() === "BasicInfo" ? shortcutText("BasicInfo", "EXTEND") : "");
+	});
+}
+var BOX_STYLE, LIFT$2, EDGE$2, _box$1, _owner;
+var init_ButtonTooltip = __esmMin((() => {
+	init_KeyEventHandler();
+	init_ShortCutControls();
+	init_UIVersionManager();
+	BOX_STYLE = {
+		position: "fixed",
+		zIndex: "2147483000",
+		pointerEvents: "none",
+		display: "none",
+		whiteSpace: "nowrap",
+		fontFamily: "Arial, \"Liberation Sans\", Arimo, sans-serif",
+		fontSize: "12px",
+		lineHeight: "15px",
+		color: "#ffffff",
+		textShadow: "1px 1px 0 #000000",
+		background: "rgba(0, 0, 0, 0.533)",
+		border: "1px solid #5c5c5c",
+		borderRadius: "3px",
+		padding: "4px 5px 2px"
+	};
+	LIFT$2 = 20;
+	EDGE$2 = 3;
+	_box$1 = null;
+	_owner = null;
+}));
 // src/Controls/MouseEventHandler.js
 var Mouse, trackPointer;
 var init_MouseEventHandler = __esmMin((() => {
@@ -78092,6 +79597,8 @@ var init_SessionStorage = __esmMin((() => {
 		set zeny(value) {
 			if (this.Entity) this.Entity.money = value;
 		},
+		/** @type {number} The bank's balance, as ZC_BANKING_CHECK and the deposits/withdrawals last told it */
+		bankMoney: 0,
 		petId: 0,
 		pet: {},
 		elementalId: -1,
@@ -78307,6 +79814,10 @@ var init_SessionStorage = __esmMin((() => {
 			showBFCounter: false,
 			isBattleField: false
 		},
+		/** CSession::playerTeam: our battleground team (ZC_BATTLEFIELD_NOTIFY_CAMPINFO) */
+		battleTeam: 0,
+		/** CSession::battleChat: /battlechat sends what is typed to the battleground team */
+		battleChat: false,
 		requestCashShop: true,
 		captchaGetIdOnEntityClick: false,
 		captchaGetIdOnFloorClick: false,
@@ -78422,74 +79933,6 @@ var init_WhenDrawn = __esmMin((() => {
 	whenDrawn.resume = function resume(host) {
 		if (!_observer || !host) return;
 		for (const element of pendingWithin(host)) _observer.observe(element);
-	};
-}));
-// src/Core/Preferences.js
-/**
-* Save from object
-*/
-function selfSave() {
-	Preferences.save(this);
-}
-var Storage, Preferences;
-var init_Preferences$1 = __esmMin((() => {
-	Storage = {
-		get: function Get(key, fn) {
-			const out = {};
-			out[key] = localStorage.getItem(key);
-			fn(out);
-		},
-		set: function Set(obj, fn) {
-			const keys = Object.keys(obj);
-			let i, count;
-			for (i = 0, count = keys.length; i < count; ++i) localStorage.setItem(keys[i], obj[keys[i]]);
-			if (fn) fn();
-		}
-	};
-	Preferences = class Preferences {
-		/**
-		* Get back values
-		*
-		* @param {string} key
-		* @param {mixed} default value
-		* @param {number} optional version
-		*/
-		static get(key, def, version) {
-			Storage.get(key, function(value) {
-				version = version || 0;
-				if (!value[key] || JSON.parse(value[key])._version !== version) {
-					Preferences.save(def);
-					return;
-				}
-				const data = JSON.parse(value[key]);
-				data._key = key;
-				data._version = version;
-				data.save = selfSave;
-				const keys = Object.keys(data);
-				const count = keys.length;
-				for (let i = 0; i < count; ++i) def[keys[i]] = data[keys[i]];
-			});
-			def._key = key;
-			def._version = version;
-			def.save = selfSave;
-			return def;
-		}
-		/**
-		* Save value in storage
-		*
-		* @param {string} key
-		* @param {object} value to store
-		*/
-		static save(data) {
-			const key = data._key;
-			delete data._key;
-			delete data.save;
-			const store = {};
-			store[key] = JSON.stringify(data);
-			Storage.set(store);
-			data._key = key;
-			data.save = selfSave;
-		}
 	};
 }));
 // src/Preferences/Graphics.js
@@ -79267,7 +80710,7 @@ var init_Controls = __esmMin((() => {
 	}, 1);
 }));
 // src/Vendors/gl-matrix.js
-var exports$3, GLMAT_EPSILON, GLMAT_ARRAY_TYPE, GLMAT_RANDOM, glMatrix, vec2$4, vec3$10, vec4$10, mat2$1, mat2d, mat3$5, mat4$26, quat$2;
+var exports$3, GLMAT_EPSILON, GLMAT_ARRAY_TYPE, GLMAT_RANDOM, glMatrix, vec2$4, vec3$10, vec4$11, mat2$1, mat2d, mat3$5, mat4$26, quat$2;
 var init_gl_matrix$1 = __esmMin((() => {
 	exports$3 = {};
 	if (!GLMAT_EPSILON) GLMAT_EPSILON = 1e-6;
@@ -80145,13 +81588,13 @@ var init_gl_matrix$1 = __esmMin((() => {
 		return "vec3(" + a[0] + ", " + a[1] + ", " + a[2] + ")";
 	};
 	if (typeof exports$3 !== "undefined") exports$3.vec3 = vec3$10;
-	vec4$10 = {};
+	vec4$11 = {};
 	/**
 	* Creates a new, empty vec4
 	*
 	* @returns {vec4} a new 4D vector
 	*/
-	vec4$10.create = function() {
+	vec4$11.create = function() {
 		var out = new GLMAT_ARRAY_TYPE(4);
 		out[0] = 0;
 		out[1] = 0;
@@ -80165,7 +81608,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} a vector to clone
 	* @returns {vec4} a new 4D vector
 	*/
-	vec4$10.clone = function(a) {
+	vec4$11.clone = function(a) {
 		var out = new GLMAT_ARRAY_TYPE(4);
 		out[0] = a[0];
 		out[1] = a[1];
@@ -80182,7 +81625,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} w W component
 	* @returns {vec4} a new 4D vector
 	*/
-	vec4$10.fromValues = function(x, y, z, w) {
+	vec4$11.fromValues = function(x, y, z, w) {
 		var out = new GLMAT_ARRAY_TYPE(4);
 		out[0] = x;
 		out[1] = y;
@@ -80197,7 +81640,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} a the source vector
 	* @returns {vec4} out
 	*/
-	vec4$10.copy = function(out, a) {
+	vec4$11.copy = function(out, a) {
 		out[0] = a[0];
 		out[1] = a[1];
 		out[2] = a[2];
@@ -80214,7 +81657,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} w W component
 	* @returns {vec4} out
 	*/
-	vec4$10.set = function(out, x, y, z, w) {
+	vec4$11.set = function(out, x, y, z, w) {
 		out[0] = x;
 		out[1] = y;
 		out[2] = z;
@@ -80229,7 +81672,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {vec4} out
 	*/
-	vec4$10.add = function(out, a, b) {
+	vec4$11.add = function(out, a, b) {
 		out[0] = a[0] + b[0];
 		out[1] = a[1] + b[1];
 		out[2] = a[2] + b[2];
@@ -80244,7 +81687,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {vec4} out
 	*/
-	vec4$10.subtract = function(out, a, b) {
+	vec4$11.subtract = function(out, a, b) {
 		out[0] = a[0] - b[0];
 		out[1] = a[1] - b[1];
 		out[2] = a[2] - b[2];
@@ -80255,7 +81698,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.subtract}
 	* @function
 	*/
-	vec4$10.sub = vec4$10.subtract;
+	vec4$11.sub = vec4$11.subtract;
 	/**
 	* Multiplies two vec4's
 	*
@@ -80264,7 +81707,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {vec4} out
 	*/
-	vec4$10.multiply = function(out, a, b) {
+	vec4$11.multiply = function(out, a, b) {
 		out[0] = a[0] * b[0];
 		out[1] = a[1] * b[1];
 		out[2] = a[2] * b[2];
@@ -80275,7 +81718,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.multiply}
 	* @function
 	*/
-	vec4$10.mul = vec4$10.multiply;
+	vec4$11.mul = vec4$11.multiply;
 	/**
 	* Divides two vec4's
 	*
@@ -80284,7 +81727,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {vec4} out
 	*/
-	vec4$10.divide = function(out, a, b) {
+	vec4$11.divide = function(out, a, b) {
 		out[0] = a[0] / b[0];
 		out[1] = a[1] / b[1];
 		out[2] = a[2] / b[2];
@@ -80295,7 +81738,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.divide}
 	* @function
 	*/
-	vec4$10.div = vec4$10.divide;
+	vec4$11.div = vec4$11.divide;
 	/**
 	* Returns the minimum of two vec4's
 	*
@@ -80304,7 +81747,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {vec4} out
 	*/
-	vec4$10.min = function(out, a, b) {
+	vec4$11.min = function(out, a, b) {
 		out[0] = Math.min(a[0], b[0]);
 		out[1] = Math.min(a[1], b[1]);
 		out[2] = Math.min(a[2], b[2]);
@@ -80319,7 +81762,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {vec4} out
 	*/
-	vec4$10.max = function(out, a, b) {
+	vec4$11.max = function(out, a, b) {
 		out[0] = Math.max(a[0], b[0]);
 		out[1] = Math.max(a[1], b[1]);
 		out[2] = Math.max(a[2], b[2]);
@@ -80334,7 +81777,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} b amount to scale the vector by
 	* @returns {vec4} out
 	*/
-	vec4$10.scale = function(out, a, b) {
+	vec4$11.scale = function(out, a, b) {
 		out[0] = a[0] * b;
 		out[1] = a[1] * b;
 		out[2] = a[2] * b;
@@ -80350,7 +81793,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} scale the amount to scale b by before adding
 	* @returns {vec4} out
 	*/
-	vec4$10.scaleAndAdd = function(out, a, b, scale) {
+	vec4$11.scaleAndAdd = function(out, a, b, scale) {
 		out[0] = a[0] + b[0] * scale;
 		out[1] = a[1] + b[1] * scale;
 		out[2] = a[2] + b[2] * scale;
@@ -80364,7 +81807,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {Number} distance between a and b
 	*/
-	vec4$10.distance = function(a, b) {
+	vec4$11.distance = function(a, b) {
 		var x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], w = b[3] - a[3];
 		return Math.sqrt(x * x + y * y + z * z + w * w);
 	};
@@ -80372,7 +81815,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.distance}
 	* @function
 	*/
-	vec4$10.dist = vec4$10.distance;
+	vec4$11.dist = vec4$11.distance;
 	/**
 	* Calculates the squared euclidian distance between two vec4's
 	*
@@ -80380,7 +81823,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {Number} squared distance between a and b
 	*/
-	vec4$10.squaredDistance = function(a, b) {
+	vec4$11.squaredDistance = function(a, b) {
 		var x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], w = b[3] - a[3];
 		return x * x + y * y + z * z + w * w;
 	};
@@ -80388,14 +81831,14 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.squaredDistance}
 	* @function
 	*/
-	vec4$10.sqrDist = vec4$10.squaredDistance;
+	vec4$11.sqrDist = vec4$11.squaredDistance;
 	/**
 	* Calculates the length of a vec4
 	*
 	* @param {vec4} a vector to calculate length of
 	* @returns {Number} length of a
 	*/
-	vec4$10.length = function(a) {
+	vec4$11.length = function(a) {
 		var x = a[0], y = a[1], z = a[2], w = a[3];
 		return Math.sqrt(x * x + y * y + z * z + w * w);
 	};
@@ -80403,14 +81846,14 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.length}
 	* @function
 	*/
-	vec4$10.len = vec4$10.length;
+	vec4$11.len = vec4$11.length;
 	/**
 	* Calculates the squared length of a vec4
 	*
 	* @param {vec4} a vector to calculate squared length of
 	* @returns {Number} squared length of a
 	*/
-	vec4$10.squaredLength = function(a) {
+	vec4$11.squaredLength = function(a) {
 		var x = a[0], y = a[1], z = a[2], w = a[3];
 		return x * x + y * y + z * z + w * w;
 	};
@@ -80418,7 +81861,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.squaredLength}
 	* @function
 	*/
-	vec4$10.sqrLen = vec4$10.squaredLength;
+	vec4$11.sqrLen = vec4$11.squaredLength;
 	/**
 	* Negates the components of a vec4
 	*
@@ -80426,7 +81869,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} a vector to negate
 	* @returns {vec4} out
 	*/
-	vec4$10.negate = function(out, a) {
+	vec4$11.negate = function(out, a) {
 		out[0] = -a[0];
 		out[1] = -a[1];
 		out[2] = -a[2];
@@ -80440,7 +81883,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} a vector to normalize
 	* @returns {vec4} out
 	*/
-	vec4$10.normalize = function(out, a) {
+	vec4$11.normalize = function(out, a) {
 		var x = a[0], y = a[1], z = a[2], w = a[3];
 		var len = x * x + y * y + z * z + w * w;
 		if (len > 0) {
@@ -80459,7 +81902,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {Number} dot product of a and b
 	*/
-	vec4$10.dot = function(a, b) {
+	vec4$11.dot = function(a, b) {
 		return a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
 	};
 	/**
@@ -80471,7 +81914,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} t interpolation amount between the two inputs
 	* @returns {vec4} out
 	*/
-	vec4$10.lerp = function(out, a, b, t) {
+	vec4$11.lerp = function(out, a, b, t) {
 		var ax = a[0], ay = a[1], az = a[2], aw = a[3];
 		out[0] = ax + t * (b[0] - ax);
 		out[1] = ay + t * (b[1] - ay);
@@ -80486,14 +81929,14 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} [scale] Length of the resulting vector. If ommitted, a unit vector will be returned
 	* @returns {vec4} out
 	*/
-	vec4$10.random = function(out, scale) {
+	vec4$11.random = function(out, scale) {
 		scale = scale || 1;
 		out[0] = GLMAT_RANDOM();
 		out[1] = GLMAT_RANDOM();
 		out[2] = GLMAT_RANDOM();
 		out[3] = GLMAT_RANDOM();
-		vec4$10.normalize(out, out);
-		vec4$10.scale(out, out, scale);
+		vec4$11.normalize(out, out);
+		vec4$11.scale(out, out, scale);
 		return out;
 	};
 	/**
@@ -80504,7 +81947,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {mat4} m matrix to transform with
 	* @returns {vec4} out
 	*/
-	vec4$10.transformMat4 = function(out, a, m) {
+	vec4$11.transformMat4 = function(out, a, m) {
 		var x = a[0], y = a[1], z = a[2], w = a[3];
 		out[0] = m[0] * x + m[4] * y + m[8] * z + m[12] * w;
 		out[1] = m[1] * x + m[5] * y + m[9] * z + m[13] * w;
@@ -80520,7 +81963,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {quat} q quaternion to transform with
 	* @returns {vec4} out
 	*/
-	vec4$10.transformQuat = function(out, a, q) {
+	vec4$11.transformQuat = function(out, a, q) {
 		var x = a[0], y = a[1], z = a[2], qx = q[0], qy = q[1], qz = q[2], qw = q[3], ix = qw * x + qy * z - qz * y, iy = qw * y + qz * x - qx * z, iz = qw * z + qx * y - qy * x, iw = -qx * x - qy * y - qz * z;
 		out[0] = ix * qw + iw * -qx + iy * -qz - iz * -qy;
 		out[1] = iy * qw + iw * -qy + iz * -qx - ix * -qz;
@@ -80539,8 +81982,8 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {Array} a
 	* @function
 	*/
-	vec4$10.forEach = (function() {
-		var vec = vec4$10.create();
+	vec4$11.forEach = (function() {
+		var vec = vec4$11.create();
 		return function(a, stride, offset, count, fn, arg) {
 			var i, l;
 			if (!stride) stride = 4;
@@ -80567,10 +82010,10 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} vec vector to represent as a string
 	* @returns {String} string representation of the vector
 	*/
-	vec4$10.str = function(a) {
+	vec4$11.str = function(a) {
 		return "vec4(" + a[0] + ", " + a[1] + ", " + a[2] + ", " + a[3] + ")";
 	};
-	if (typeof exports$3 !== "undefined") exports$3.vec4 = vec4$10;
+	if (typeof exports$3 !== "undefined") exports$3.vec4 = vec4$11;
 	mat2$1 = {};
 	/**
 	* Creates a new identity mat2
@@ -82065,7 +83508,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} a new quaternion
 	* @function
 	*/
-	quat$2.clone = vec4$10.clone;
+	quat$2.clone = vec4$11.clone;
 	/**
 	* Creates a new quat initialized with the given values
 	*
@@ -82076,7 +83519,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} a new quaternion
 	* @function
 	*/
-	quat$2.fromValues = vec4$10.fromValues;
+	quat$2.fromValues = vec4$11.fromValues;
 	/**
 	* Copy the values from one quat to another
 	*
@@ -82085,7 +83528,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} out
 	* @function
 	*/
-	quat$2.copy = vec4$10.copy;
+	quat$2.copy = vec4$11.copy;
 	/**
 	* Set the components of a quat to the given values
 	*
@@ -82097,7 +83540,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} out
 	* @function
 	*/
-	quat$2.set = vec4$10.set;
+	quat$2.set = vec4$11.set;
 	/**
 	* Set a quat to the identity quaternion
 	*
@@ -82138,7 +83581,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} out
 	* @function
 	*/
-	quat$2.add = vec4$10.add;
+	quat$2.add = vec4$11.add;
 	/**
 	* Multiplies two quat's
 	*
@@ -82169,7 +83612,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} out
 	* @function
 	*/
-	quat$2.scale = vec4$10.scale;
+	quat$2.scale = vec4$11.scale;
 	/**
 	* Rotates a quaternion by the given angle about the X axis
 	*
@@ -82246,7 +83689,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {Number} dot product of a and b
 	* @function
 	*/
-	quat$2.dot = vec4$10.dot;
+	quat$2.dot = vec4$11.dot;
 	/**
 	* Performs a linear interpolation between two quat's
 	*
@@ -82257,7 +83700,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} out
 	* @function
 	*/
-	quat$2.lerp = vec4$10.lerp;
+	quat$2.lerp = vec4$11.lerp;
 	/**
 	* Performs a spherical linear interpolation between two quat
 	*
@@ -82329,7 +83772,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {Number} length of a
 	* @function
 	*/
-	quat$2.length = vec4$10.length;
+	quat$2.length = vec4$11.length;
 	/**
 	* Alias for {@link quat.length}
 	* @function
@@ -82342,7 +83785,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {Number} squared length of a
 	* @function
 	*/
-	quat$2.squaredLength = vec4$10.squaredLength;
+	quat$2.squaredLength = vec4$11.squaredLength;
 	/**
 	* Alias for {@link quat.squaredLength}
 	* @function
@@ -82356,7 +83799,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} out
 	* @function
 	*/
-	quat$2.normalize = vec4$10.normalize;
+	quat$2.normalize = vec4$11.normalize;
 	/**
 	* Creates a quaternion from the given 3x3 rotation matrix.
 	*
@@ -84582,7 +86025,7 @@ function rayHitsCell(o, d, x, y) {
 	c[3][2] = y + 1;
 	return rayHitsTriangle(o, d, c[0], c[1], c[2]) || rayHitsTriangle(o, d, c[1], c[3], c[2]);
 }
-var _cells, _types$1, mat4$25, vec3$9, vec4$9, _from, _to, _unit, _matrix$8, buffer1x1, buffer5x5, buffer7x7, buffer13x13, tmp$1, _cell, _corners$1, Altitude, TYPE_TABLE;
+var _cells, _types$1, mat4$25, vec3$9, vec4$10, _from, _to, _unit, _matrix$8, buffer1x1, buffer5x5, buffer7x7, buffer13x13, tmp$1, _cell, _corners$1, Altitude, TYPE_TABLE;
 var init_Altitude$1 = __esmMin((() => {
 	init_gl_matrix$1();
 	init_PathFinding();
@@ -84590,9 +86033,9 @@ var init_Altitude$1 = __esmMin((() => {
 	init_VerticalFlip();
 	_cells = null;
 	_types$1 = null;
-	({mat4: mat4$25, vec3: vec3$9, vec4: vec4$9} = exports$3);
+	({mat4: mat4$25, vec3: vec3$9, vec4: vec4$10} = exports$3);
 	_from = vec3$9.create();
-	_to = vec4$9.create();
+	_to = vec4$10.create();
 	_unit = vec3$9.create();
 	_matrix$8 = mat4$25.create();
 	buffer1x1 = /* @__PURE__ */ new Float32Array(30);
@@ -84707,7 +86150,7 @@ var init_Altitude$1 = __esmMin((() => {
 			_to[3] = 1;
 			mat4$25.multiply(_matrix$8, projection, modelView);
 			mat4$25.invert(_matrix$8, _matrix$8);
-			vec4$9.transformMat4(_to, _to, _matrix$8);
+			vec4$10.transformMat4(_to, _to, _matrix$8);
 			_to[0] /= _to[3];
 			_to[1] /= _to[3];
 			_to[2] /= _to[3];
@@ -104686,12 +106129,12 @@ var init_wasmoon_lua5_1 = __esmMin((() => {
 	};
 }));
 // src/DB/Effects/MapSkyData.js
-function fetchFile$3(path) {
+function fetchFile$4(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$3() {
+async function createVm$4() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -104734,11 +106177,11 @@ function parseDump$1(text) {
 * @param {string} luaPath - DB.LUA_PATH
 * @param {object} [vm] - lua engine, a new one by default
 */
-async function load$5(luaPath, vm) {
+async function load$6(luaPath, vm) {
 	const path = luaPath + "mapskydata/mapskydata.lub";
-	const data = await fetchFile$3(path);
+	const data = await fetchFile$4(path);
 	if (!data) return false;
-	vm = vm || await createVm$3();
+	vm = vm || await createVm$4();
 	vm.mountFile(path, data);
 	try {
 		await vm.doFile(path);
@@ -104823,14 +106266,14 @@ end
 return table.concat(lines, '\\n')
 `;
 	MapSkyData_default = {
-		load: load$5,
+		load: load$6,
 		get: get$3,
 		parseDump: parseDump$1,
 		names: names$1
 	};
 }));
 // src/DB/Items/RobeLayer.js
-function fetchFile$2(path) {
+function fetchFile$3(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
@@ -104840,8 +106283,8 @@ function fetchFile$2(path) {
 *
 * @returns {Promise<boolean>} whether it ran
 */
-async function runFile$1(vm, path) {
-	const data = await fetchFile$2(path);
+async function runFile(vm, path) {
+	const data = await fetchFile$3(path);
 	if (!data) return false;
 	vm.mountFile(path, data);
 	try {
@@ -104876,7 +106319,7 @@ function bind$2(vm, useNew) {
 	state$1.topCache.clear();
 	state$1.helmCache.clear();
 }
-async function createVm$2() {
+async function createVm$3() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -104904,14 +106347,14 @@ function reset$3() {
 * @param {string} luaPath - DB.LUA_PATH
 * @param {object} [vm] - lua engine, a new one by default
 */
-async function load$4(luaPath, vm) {
+async function load$5(luaPath, vm) {
 	reset$3();
-	vm = vm || await createVm$2();
-	for (const file of DATA_FILES) await runFile$1(vm, luaPath + file);
-	const useNew = await runFile$1(vm, luaPath + "spreditinfo/_new_2dlayerdir_f.lub");
-	if (useNew) for (const file of NEW_FILES) await runFile$1(vm, luaPath + file);
+	vm = vm || await createVm$3();
+	for (const file of DATA_FILES) await runFile(vm, luaPath + file);
+	const useNew = await runFile(vm, luaPath + "spreditinfo/_new_2dlayerdir_f.lub");
+	if (useNew) for (const file of NEW_FILES) await runFile(vm, luaPath + file);
 	bind$2(vm, useNew);
-	for (const file of ALPHA_FILES) await runFile$1(vm, luaPath + file);
+	for (const file of ALPHA_FILES) await runFile(vm, luaPath + file);
 	await loadRobeAlpha(vm);
 	return !!state$1.drawOnTop;
 }
@@ -104968,7 +106411,7 @@ function robeAlpha(robe, now) {
 	const value = Math.trunc(f(f(f(phase / half) * range) + base));
 	return Math.min(Math.max(value, 0), 255);
 }
-function call(fn, cache, key, args, fallback) {
+function call$2(fn, cache, key, args, fallback) {
 	let value = cache.get(key);
 	if (value === void 0) {
 		try {
@@ -104988,7 +106431,7 @@ function call(fn, cache, key, args, fallback) {
 function drawOnTop(robe, sex, job, action, frame) {
 	if (!state$1.drawOnTop) return null;
 	const key = `${robe}:${sex}:${job}:${action}:${frame}`;
-	return call(state$1.drawOnTop, state$1.onTopCache, key, [
+	return call$2(state$1.drawOnTop, state$1.onTopCache, key, [
 		robe,
 		sex,
 		job,
@@ -105001,14 +106444,14 @@ function drawOnTop(robe, sex, job, action, frame) {
 */
 function isTopLayer(robe) {
 	if (!state$1.isTopLayer) return false;
-	return call(state$1.isTopLayer, state$1.topCache, robe, [robe], false);
+	return call$2(state$1.isTopLayer, state$1.topCache, robe, [robe], false);
 }
 /**
 * @returns {boolean} the robe is drawn as a headgear
 */
 function isHelmRobe(robe) {
 	if (!state$1.isHelmRobe) return false;
-	return call(state$1.isHelmRobe, state$1.helmCache, robe, [robe], false);
+	return call$2(state$1.isHelmRobe, state$1.helmCache, robe, [robe], false);
 }
 /**
 * Where the robe goes this frame, as the client's SpriteLayerRenderer puts it
@@ -105057,7 +106500,7 @@ var init_RobeLayer = __esmMin((() => {
 		helmCache: /* @__PURE__ */ new Map()
 	};
 	RobeLayer_default = {
-		load: load$4,
+		load: load$5,
 		reset: reset$3,
 		bind: bind$2,
 		drawOnTop,
@@ -105070,12 +106513,12 @@ var init_RobeLayer = __esmMin((() => {
 	};
 }));
 // src/DB/Items/DoramItemOffset.js
-function fetchFile$1(path) {
+function fetchFile$2(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$1() {
+async function createVm$2() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -105108,11 +106551,11 @@ function setOffsets(list) {
 * @param {object} [vm] - lua engine, a new one by default
 * @return {Promise<number>} the offsets read
 */
-async function load$3(luaPath, vm) {
+async function load$4(luaPath, vm) {
 	reset$2();
-	vm = vm || await createVm$1();
-	for (const file of FILES$2) {
-		const data = await fetchFile$1(luaPath + file);
+	vm = vm || await createVm$2();
+	for (const file of FILES$3) {
+		const data = await fetchFile$2(luaPath + file);
 		if (!data) return 0;
 		vm.mountFile(file, data);
 		try {
@@ -105147,14 +106590,14 @@ function itemDirection(direction, headDir) {
 function offset(view, direction, sex) {
 	return offsets.get(`${view}:${direction}:${sex}`) || null;
 }
-var FILES$2, offsets, DoramItemOffset_default;
+var FILES$3, offsets, DoramItemOffset_default;
 var init_DoramItemOffset = __esmMin((() => {
 	init_Client();
 	init_preload_helper();
-	FILES$2 = ["offsetitempos/offsetitempos_f.lub", "offsetitempos/offsetitempos.lub"];
+	FILES$3 = ["offsetitempos/offsetitempos_f.lub", "offsetitempos/offsetitempos.lub"];
 	offsets = /* @__PURE__ */ new Map();
 	DoramItemOffset_default = {
-		load: load$3,
+		load: load$4,
 		reset: reset$2,
 		offset,
 		itemDirection,
@@ -105519,12 +106962,12 @@ var init_ShadowTable = __esmMin((() => {
 	};
 }));
 // src/DB/Monsters/ShadowFactor.js
-function fetchFile(path) {
+function fetchFile$1(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm() {
+async function createVm$1() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -105580,22 +107023,22 @@ function reset$1() {
 * @param {string} luaPath - DB.LUA_PATH
 * @param {object} [vm] - lua engine, a new one by default
 */
-async function load$2(luaPath, vm) {
+async function load$3(luaPath, vm) {
 	reset$1();
-	const files = await Promise.all(FILES$1.map((name) => fetchFile(luaPath + name)));
+	const files = await Promise.all(FILES$2.map((name) => fetchFile$1(luaPath + name)));
 	if (!files[4] || !files[5]) return false;
-	vm = vm || await createVm();
+	vm = vm || await createVm$1();
 	const mounted = [];
 	try {
-		for (let i = 0; i < FILES$1.length; i++) {
+		for (let i = 0; i < FILES$2.length; i++) {
 			if (!files[i]) continue;
-			const path = luaPath + FILES$1[i];
+			const path = luaPath + FILES$2[i];
 			vm.mountFile(path, files[i]);
 			mounted.push(path);
 			try {
 				await vm.doFile(path);
 			} catch (error) {
-				console.warn("[ShadowFactor] " + FILES$1[i], error);
+				console.warn("[ShadowFactor] " + FILES$2[i], error);
 			}
 		}
 		let text = await vm.doString(DUMP);
@@ -105619,12 +107062,12 @@ function get$2(job) {
 	if (radii[job]) return radii[job] * 2 + 1;
 	return job in factors ? factors[job] : 1;
 }
-var FILES$1, DUMP, factors, radii, loaded, ShadowFactor_default;
+var FILES$2, DUMP, factors, radii, loaded, ShadowFactor_default;
 var init_ShadowFactor = __esmMin((() => {
 	init_Client();
 	init_ShadowTable();
 	init_preload_helper();
-	FILES$1 = [
+	FILES$2 = [
 		"datainfo/npcidentity.lub",
 		"datainfo/jobidentity.lub",
 		"datainfo/npclocationradius.lub",
@@ -105646,7 +107089,7 @@ return table.concat(f, ',') .. '|' .. table.concat(r, ',')
 	radii = {};
 	loaded = false;
 	ShadowFactor_default = {
-		load: load$2,
+		load: load$3,
 		reset: reset$1,
 		get: get$2,
 		parseDump,
@@ -105732,7 +107175,7 @@ function get$1(mapname) {
 *
 * @returns {Promise<boolean>}
 */
-function load$1() {
+function load$2() {
 	table$2.clear();
 	return new Promise((resolve) => {
 		Client.loadFile("data/viewpointtable.txt", (data) => {
@@ -105750,7 +107193,7 @@ var init_ViewPointTable = __esmMin((() => {
 		parse: parse$1,
 		key,
 		get: get$1,
-		load: load$1
+		load: load$2
 	};
 }));
 // src/DB/Skills/SkillConst.js
@@ -140409,6 +141852,9 @@ var init_ParsedTableCache = __esmMin((() => {
 			const remoteBase = Configs.get("luaRemoteBaseUrl", "") || "";
 			return `${paths.join(";")}|${remoteBase}`;
 		}
+		static runSerializedForLuaVm(lua, task) {
+			return runSerializedForLuaVm(lua, task);
+		}
 		/**
 		* Convenience wrapper around `getOrParse` for Lua `.lub`/`.lua` table loaders.
 		* Automatically tracks resolved and missing Lua module/file lookups via `LuaModuleLoader`
@@ -142577,10 +144023,32 @@ function createSkillLoaders(DB, getUserCharpage) {
 									})
 								end
 							`);
+						const detachLuaValue = (value) => {
+							if (value === null || value === void 0) return value;
+							if (value instanceof Uint8Array) return userStringDecoder.decode(value, userCharpage);
+							if (typeof value !== "object") return value;
+							if (typeof value.$detach === "function") return detachLuaValue(value.$detach());
+							if (value instanceof Map) {
+								const entries = Array.from(value.entries()).map(([k, v]) => [detachLuaValue(k), detachLuaValue(v)]);
+								if (entries.length === 0) return {};
+								if (entries.every(([k]) => typeof k === "number" && Number.isInteger(k) && k >= 1)) {
+									entries.sort((a, b) => a[0] - b[0]);
+									if (entries.every(([k], idx) => k === idx + 1)) return entries.map(([, v]) => v);
+								}
+								const obj = {};
+								for (const [k, v] of entries) obj[k] = v;
+								return obj;
+							}
+							if (Array.isArray(value)) return value.map(detachLuaValue);
+							const obj = {};
+							for (const [k, v] of Object.entries(value)) obj[k] = detachLuaValue(v);
+							return obj;
+						};
 						ctx.AddSkillInfo = (skillId, resName, skillName, maxLv, spAmount, bSeperateLv, attackRange, skillScale) => {
 							const toArray = (v) => {
-								if (Array.isArray(v)) return v;
-								if (typeof v === "object" && v !== null) return Object.keys(v).map(Number).sort((a, b) => a - b).map((k) => v[k]);
+								const plain = detachLuaValue(v);
+								if (Array.isArray(plain)) return plain;
+								if (typeof plain === "object" && plain !== null) return Object.keys(plain).map(Number).filter((n) => !Number.isNaN(n)).sort((a, b) => a - b).map((k) => plain[k]);
 								return [];
 							};
 							skills[skillId] = {
@@ -142590,10 +144058,32 @@ function createSkillLoaders(DB, getUserCharpage) {
 								SpAmount: toArray(spAmount),
 								bSeperateLv,
 								AttackRange: toArray(attackRange),
-								SkillScale: skillScale,
+								SkillScale: detachLuaValue(skillScale) ?? {},
 								NeedSkillList: {},
 								_NeedSkillList: []
 							};
+							return 1;
+						};
+						ctx.AddSkillSpAmount = (skillId, sp) => {
+							if (skills[skillId]) skills[skillId].SpAmount.push(sp);
+							return 1;
+						};
+						ctx.AddSkillAttackRange = (skillId, range) => {
+							if (skills[skillId]) skills[skillId].AttackRange.push(range);
+							return 1;
+						};
+						const skillScaleEntries = /* @__PURE__ */ new Map();
+						ctx.AddSkillScale = (skillId, level, x, y, isNamed) => {
+							if (!skills[skillId]) return 1;
+							let list = skillScaleEntries.get(skillId);
+							if (!list) {
+								list = [];
+								skillScaleEntries.set(skillId, list);
+							}
+							list.push([level, isNamed ? {
+								x,
+								y
+							} : [x, y]]);
 							return 1;
 						};
 						ctx.SetSkillPassive = (skillId) => {
@@ -142610,10 +144100,29 @@ function createSkillLoaders(DB, getUserCharpage) {
 							return 1;
 						};
 						await bindSkidToLua(lua, skidSnapshot);
+						let skillInfoMounted = false;
 						try {
-							lua.mountFile("skillinfolist.lub", buffer);
+							lua.mountFile("skillinfolist.lub", LuaModuleLoader.normalizeBuffer(buffer));
+							skillInfoMounted = true;
 							await lua.doFile("skillinfolist.lub");
 							lua.doStringSync(`
+									local function sorted_numeric_keys(tbl)
+										local keys = {}
+										if type(tbl) ~= "table" then
+											return keys
+										end
+										for k in pairs(tbl) do
+											local n = tonumber(k)
+											if n ~= nil then
+												keys[#keys + 1] = k
+											end
+										end
+										table.sort(keys, function(a, b)
+											return tonumber(a) < tonumber(b)
+										end)
+										return keys
+									end
+
 									function main_skillInfoList()
 										if not SKILL_INFO_LIST then
 											return false, "Error: SKILL_INFO_LIST is nil or not a table"
@@ -142623,14 +144132,36 @@ function createSkillLoaders(DB, getUserCharpage) {
 											local resName = skillData[1] or ""
 											local skillName = skillData.SkillName or ""
 											local maxLv = skillData.MaxLv or 1
-											local spAmount = skillData.SpAmount or {}
 											local bSeperateLv = skillData.bSeperateLv or false
-											local attackRange = skillData.AttackRange or {}
-											local skillScale = skillData.SkillScale or {}
 
-											result, msg = AddSkillInfo(skillId, resName, skillName, maxLv, spAmount, bSeperateLv, attackRange, skillScale)
+											result, msg = AddSkillInfo(skillId, resName, skillName, maxLv, nil, bSeperateLv, nil, nil)
 											if not result then
 												return false, msg
+											end
+
+											if type(skillData.SpAmount) == "table" then
+												for _, k in ipairs(sorted_numeric_keys(skillData.SpAmount)) do
+													AddSkillSpAmount(skillId, skillData.SpAmount[k])
+												end
+											end
+
+											if type(skillData.AttackRange) == "table" then
+												for _, k in ipairs(sorted_numeric_keys(skillData.AttackRange)) do
+													AddSkillAttackRange(skillId, skillData.AttackRange[k])
+												end
+											end
+
+											if type(skillData.SkillScale) == "table" then
+												for _, k in ipairs(sorted_numeric_keys(skillData.SkillScale)) do
+													local scale = skillData.SkillScale[k]
+													if type(scale) == "table" then
+														if scale.x ~= nil or scale.y ~= nil then
+															AddSkillScale(skillId, tonumber(k), scale.x, scale.y, true)
+														elseif scale[1] ~= nil or scale[2] ~= nil then
+															AddSkillScale(skillId, tonumber(k), scale[1], scale[2], false)
+														end
+													end
+												end
 											end
 
 											if skillData.IsPassive == true then
@@ -142662,7 +144193,19 @@ function createSkillLoaders(DB, getUserCharpage) {
 									main_skillInfoList()
 								`);
 						} finally {
-							lua.unmountFile("skillinfolist.lub");
+							if (skillInfoMounted) try {
+								lua.unmountFile("skillinfolist.lub");
+							} catch (_err) {}
+						}
+						for (const [skillId, entries] of skillScaleEntries.entries()) {
+							if (!skills[skillId] || entries.length === 0) continue;
+							entries.sort((a, b) => a[0] - b[0]);
+							if (entries.every(([lvl], idx) => lvl === idx + 1)) skills[skillId].SkillScale = entries.map(([, val]) => val);
+							else {
+								const scaleObj = {};
+								for (const [lvl, val] of entries) scaleObj[lvl] = val;
+								skills[skillId].SkillScale = scaleObj;
+							}
 						}
 						return skills;
 					}
@@ -142735,8 +144278,11 @@ function createSkillLoaders(DB, getUserCharpage) {
 							if (jobs[jobId]) jobs[jobId][skillId] = Number(pos);
 							return 1;
 						};
+						let inheritMounted = false;
+						let treeMounted = false;
 						try {
 							lua.mountFile("jobinheritlist.lub", inheritBuffer);
+							inheritMounted = true;
 							await lua.doFile("jobinheritlist.lub");
 							lua.doStringSync(`
 									JobSkillTab = {}
@@ -142766,6 +144312,7 @@ function createSkillLoaders(DB, getUserCharpage) {
 									end
 								`);
 							lua.mountFile("skilltreeview.lub", buffer);
+							treeMounted = true;
 							await lua.doFile("skilltreeview.lub");
 							lua.doStringSync(`
 									function main_skillTreeView()
@@ -142792,8 +144339,12 @@ function createSkillLoaders(DB, getUserCharpage) {
 									main_skillTreeView()
 								`);
 						} finally {
-							lua.unmountFile("skilltreeview.lub");
-							lua.unmountFile("jobinheritlist.lub");
+							if (treeMounted) try {
+								lua.unmountFile("skilltreeview.lub");
+							} catch (_err) {}
+							if (inheritMounted) try {
+								lua.unmountFile("jobinheritlist.lub");
+							} catch (_err) {}
 						}
 						return {
 							jobs,
@@ -142821,6 +144372,7 @@ function createSkillLoaders(DB, getUserCharpage) {
 var SKILL_INFO_PARSER_VERSION, SKILL_TREE_PARSER_VERSION;
 var init_SkillLoaders = __esmMin((() => {
 	init_CodepageManager();
+	init_LuaModuleLoader();
 	init_LuaRuntime();
 	init_ParsedTableCache();
 	init_JobConst();
@@ -142829,8 +144381,66 @@ var init_SkillLoaders = __esmMin((() => {
 	init_SkillTreeView();
 	init_SkillTreeMerge();
 	init_Client();
-	SKILL_INFO_PARSER_VERSION = 3;
+	SKILL_INFO_PARSER_VERSION = 4;
 	SKILL_TREE_PARSER_VERSION = 2;
+}));
+// src/DB/Items/SelectPackageItemTable.js
+/**
+* Lua tables keyed from 0 come out as objects: their entries in key order
+*
+* @param {object|Array} table
+* @return {Array<[number, *]>}
+*/
+function sortedEntries(table) {
+	if (!table || typeof table !== "object") return [];
+	return (Array.isArray(table) ? table.map((value, i) => [i + 1, value]) : Object.entries(table)).map(([key, value]) => [Number(key), value]).filter(([key, value]) => Number.isInteger(key) && value).sort((a, b) => a[0] - b[0]);
+}
+var _packages, SelectPackageItemTable;
+var init_SelectPackageItemTable = __esmMin((() => {
+	_packages = /* @__PURE__ */ new Map();
+	SelectPackageItemTable = {
+		/**
+		* LoadTable: one tab per PackageTbl[box][tab], named by TabNameTbl
+		*
+		* @param {object} data - SelectPackageItemData
+		*/
+		fill(data) {
+			_packages.clear();
+			if (!data || typeof data !== "object") return;
+			const names = data.TabNameTbl || {};
+			for (const [packageId, tabs] of sortedEntries(data.PackageTbl)) {
+				const tabNames = new Map(sortedEntries(names[packageId]));
+				const list = sortedEntries(tabs).map(([id, items]) => ({
+					id,
+					name: String(tabNames.get(id) || ""),
+					items: sortedEntries(items).map(([, item]) => ({
+						ITID: Number(item.item) || 0,
+						count: Number(item.cnt) || 0,
+						hours: Number(item.hour) || 0,
+						RefiningLevel: Number(item.refine) || 0,
+						randomOption: item.randomOption === true,
+						enchantgrade: Number(item.grade) || 0,
+						type: Number(item.type) || 0
+					}))
+				}));
+				_packages.set(packageId, list);
+			}
+		},
+		/**
+		* @param {number} itemId
+		* @return {boolean} the item opens a package box
+		*/
+		has(itemId) {
+			return _packages.has(itemId);
+		},
+		/**
+		* @param {number} itemId
+		* @return {PackageTab[]}
+		*/
+		get(itemId) {
+			return _packages.get(itemId) || [];
+		}
+	};
 }));
 // src/Core/Events.js
 var _events$1, _tick$1, _uid, Events;
@@ -142912,7 +144522,7 @@ var init_Events = __esmMin((() => {
 * @param {string} text
 * @returns {string} escaped HTML string
 */
-function escapeHtml$2(text) {
+function escapeHtml$3(text) {
 	const div = document.createElement("div");
 	div.appendChild(document.createTextNode(text));
 	return div.innerHTML;
@@ -143249,199 +144859,6 @@ var init_Background = __esmMin((() => {
 		}
 	};
 }));
-// src/Controls/KeyEventHandler.js
-var KEYS, onKeyEvent;
-var init_KeyEventHandler = __esmMin((() => {
-	KEYS = {
-		CTRL: false,
-		SHIFT: false,
-		ALT: false,
-		MB_L: 1,
-		MB_R: 2,
-		MB_C: 4,
-		BACK: 8,
-		TAB: 9,
-		CLEAR: 12,
-		ENTER: 13,
-		PAUSE: 19,
-		CAPS: 20,
-		HANGUL: 21,
-		HANJA: 25,
-		ESCAPE: 27,
-		SPACE: 32,
-		PAGEDOWN: 33,
-		PAGEUP: 34,
-		HOME: 35,
-		END: 36,
-		LEFT: 37,
-		UP: 38,
-		RIGHT: 39,
-		DOWN: 40,
-		SELECT: 41,
-		EXECUTE: 43,
-		SNAPSHOT: 44,
-		INSERT: 45,
-		SUPR: 46,
-		HELP: 47,
-		0: 48,
-		1: 49,
-		2: 50,
-		3: 51,
-		4: 52,
-		5: 53,
-		6: 54,
-		7: 55,
-		8: 56,
-		9: 57,
-		A: 65,
-		B: 66,
-		C: 67,
-		D: 68,
-		E: 69,
-		F: 70,
-		G: 71,
-		H: 72,
-		I: 73,
-		J: 74,
-		K: 75,
-		L: 76,
-		M: 77,
-		N: 78,
-		O: 79,
-		P: 80,
-		Q: 81,
-		R: 82,
-		S: 83,
-		T: 84,
-		U: 85,
-		V: 86,
-		W: 87,
-		X: 88,
-		Y: 89,
-		Z: 90,
-		APPS: 93,
-		Num_0: 96,
-		Num_1: 97,
-		Num_2: 98,
-		Num_3: 99,
-		Num_4: 100,
-		Num_5: 101,
-		Num_6: 102,
-		Num_7: 103,
-		Num_8: 104,
-		Num_9: 105,
-		MULTIPLY: 106,
-		ADD: 107,
-		SEP: 108,
-		SUB: 109,
-		DECIMAL: 110,
-		DEVIDE: 111,
-		F1: 112,
-		F2: 113,
-		F3: 114,
-		F4: 115,
-		F5: 116,
-		F6: 117,
-		F7: 118,
-		F8: 119,
-		F9: 120,
-		F10: 121,
-		F11: 122,
-		F12: 123,
-		F13: 124,
-		F14: 125,
-		F15: 126,
-		F16: 127,
-		F17: 128,
-		F18: 129,
-		F19: 130,
-		F20: 131,
-		F21: 132,
-		F22: 133,
-		F23: 134,
-		F24: 135,
-		NUM: 144,
-		SCROLL: 145,
-		";": 186,
-		"=": 187,
-		",": 188,
-		"-": 189,
-		".": 190,
-		"/": 191,
-		"`": 192,
-		"[": 219,
-		"\\": 220,
-		"]": 221,
-		"'": 222
-	};
-	/**
-	* Get Key name from id
-	*
-	* @param {number} key id
-	* @param {string} readable key nam
-	*/
-	Object.defineProperty(KEYS, "toReadableKey", {
-		writable: false,
-		enumerable: false,
-		value: function toReadableKey(keyId) {
-			let i;
-			const keys = Object.keys(this);
-			const count = keys.length;
-			for (i = 0; i < count; ++i) if (this[keys[i]] === keyId) return keys[i];
-			return "";
-		}
-	});
-	/**
-	* Get Key name from id
-	*
-	* @param {number} key id
-	* @param {string} readable key nam
-	*/
-	Object.defineProperty(KEYS, "getKeyIdString", {
-		writable: false,
-		enumerable: false,
-		value: function getKeyIdString(shortcut) {
-			const str = [];
-			const tmp = this.toReadableKey(parseInt(shortcut.key, 10));
-			if (shortcut.alt) str.push("ALT");
-			if (shortcut.shift) str.push("SHIFT");
-			if (shortcut.ctrl) str.push("CTRL");
-			if (tmp) str.push(tmp);
-			return str.join(" + ");
-		}
-	});
-	onKeyEvent = (event) => {
-		KEYS.SHIFT = !!event.shiftKey;
-		KEYS.CTRL = !!event.ctrlKey;
-		KEYS.ALT = !!event.altKey;
-	};
-	window.addEventListener("keydown", onKeyEvent);
-	window.addEventListener("keyup", onKeyEvent);
-	/**
-	* Reset keys state when window got focused
-	*/
-	window.addEventListener("focus", () => {
-		KEYS.SHIFT = false;
-		KEYS.CTRL = false;
-		KEYS.ALT = false;
-	});
-	/**
-	* Get the actual focused element, piercing through Shadow DOM boundaries.
-	* In Light DOM, document.activeElement returns the focused element directly.
-	* In Shadow DOM, it returns the host element; this helper traverses into
-	* shadow roots to find the real focused element (e.g., an <input> inside
-	* a GUIComponent's shadow root).
-	*/
-	Object.defineProperty(KEYS, "getDeepActiveElement", {
-		writable: false,
-		enumerable: false,
-		value: function getDeepActiveElement() {
-			let el = document.activeElement;
-			while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
-			return el;
-		}
-	});
-}));
 // src/Preferences/Camera.js
 var Camera_default;
 var init_Camera$1 = __esmMin((() => {
@@ -143469,12 +144886,12 @@ var init_Audio = __esmMin((() => {
 }));
 // src/Audio/SoundManager.js
 function getContext() {
-	if (!_context) {
+	if (!_context$1) {
 		const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 		if (!AudioContextClass) return null;
-		_context = new AudioContextClass();
+		_context$1 = new AudioContextClass();
 		const resume = () => {
-			if (_context.state !== "running") _context.resume().catch(() => {});
+			if (_context$1.state !== "running") _context$1.resume().catch(() => {});
 		};
 		[
 			"pointerdown",
@@ -143487,7 +144904,7 @@ function getContext() {
 			});
 		});
 	}
-	return _context;
+	return _context$1;
 }
 /**
 * Load and decode a sound (once per filename)
@@ -143528,7 +144945,7 @@ function stopInstances(instances) {
 		instance.gain.disconnect();
 	}
 }
-var C_MAX_SOUND_INSTANCES, C_SAME_SOUND_DELAY, _sounds, _buffers, _playGen, _fileGen, _context, SoundManager;
+var C_MAX_SOUND_INSTANCES, C_SAME_SOUND_DELAY, _sounds, _buffers, _playGen, _fileGen, _context$1, SoundManager;
 var init_SoundManager = __esmMin((() => {
 	init_Client();
 	init_Audio();
@@ -143541,7 +144958,7 @@ var init_SoundManager = __esmMin((() => {
 	_buffers = {};
 	_playGen = 0;
 	_fileGen = {};
-	_context = null;
+	_context$1 = null;
 	SoundManager = class SoundManager {
 		/**
 		* @var {float} sound volume
@@ -143791,7 +145208,7 @@ function modulateGridCursor(data) {
 *
 * @param {object} gl context
 */
-function init$13(gl) {
+function init$15(gl) {
 	Client.loadFile("data/texture/grid.tga", function(buffer) {
 		Texture.load(buffer, function(success) {
 			if (!success) return;
@@ -143919,7 +145336,7 @@ var init_GridSelector = __esmMin((() => {
 		1
 	]);
 	GridSelector_default = {
-		init: init$13,
+		init: init$15,
 		free: free$9,
 		render: render$13
 	};
@@ -144169,7 +145586,7 @@ function onTextureAtlasComplete(gl, atlas) {
 * @param {object} gl context
 * @param {object} data - ground
 */
-function init$12(gl, data) {
+function init$14(gl, data) {
 	_vertCount$1 = data.meshVertCount;
 	_width = data.width;
 	_height = data.height;
@@ -144271,7 +145688,7 @@ var init_Ground$1 = __esmMin((() => {
 	_width = 0;
 	_height = 0;
 	Ground_default = {
-		init: init$12,
+		init: init$14,
 		free: free$8,
 		render: render$12,
 		getShadowFactor,
@@ -144283,7 +145700,7 @@ var init_Ground$1 = __esmMin((() => {
 * Pack every frame of a sprite file, tallest first, and upload it.
 */
 function pack(spr) {
-	spr._atlasGeneration = _generation$3;
+	spr._atlasGeneration = _generation$4;
 	const placed = [];
 	const owned = [];
 	for (const atlas of [_index$1, _rgba]) {
@@ -144324,16 +145741,16 @@ function pack(spr) {
 		});
 		placed.push(...spots);
 	}
-	const generation = _generation$3;
+	const generation = _generation$4;
 	spr._atlasRelease = () => {
 		spr._atlasRelease = null;
 		spr._atlasGeneration = 0;
-		if (generation !== _generation$3) return;
+		if (generation !== _generation$4) return;
 		for (const { atlas, layers } of owned) atlas.release(layers);
 		for (const spot of placed) spot.frame._atlas = null;
 	};
 }
-var PALETTE_ROWS, UNIT_INDEX, UNIT_RGBA, UNIT_PALETTES, ArrayAtlas, _gl$7, _generation$3, _index$1, _rgba, _palettes, _paletteRows, _paletteNext, SpriteAtlas;
+var PALETTE_ROWS, UNIT_INDEX, UNIT_RGBA, UNIT_PALETTES, ArrayAtlas, _gl$7, _generation$4, _index$1, _rgba, _palettes, _paletteRows, _paletteNext, SpriteAtlas;
 var init_SpriteAtlas = __esmMin((() => {
 	init_Graphics();
 	PALETTE_ROWS = 1024;
@@ -144528,7 +145945,7 @@ var init_SpriteAtlas = __esmMin((() => {
 		}
 	};
 	_gl$7 = null;
-	_generation$3 = 0;
+	_generation$4 = 0;
 	_index$1 = null;
 	_rgba = null;
 	_palettes = null;
@@ -144558,7 +145975,7 @@ var init_SpriteAtlas = __esmMin((() => {
 			}
 			if (_palettes) _gl$7.deleteTexture(_palettes);
 			_gl$7 = gl;
-			_generation$3++;
+			_generation$4++;
 			_index$1 = new ArrayAtlas(gl, false, 2048, 8, 32);
 			_rgba = new ArrayAtlas(gl, true, 1024, 4, 32);
 			_palettes = gl.createTexture();
@@ -144604,7 +146021,7 @@ var init_SpriteAtlas = __esmMin((() => {
 		* @returns {object|null} { rgba, layer, u0, v0, u1, v1 }, or null if it has no room
 		*/
 		static frame(spr, frame) {
-			if (spr._atlasGeneration !== _generation$3) pack(spr);
+			if (spr._atlasGeneration !== _generation$4) pack(spr);
 			return frame._atlas || null;
 		}
 		/**
@@ -144657,7 +146074,7 @@ var init_SpriteBatch$1 = __esmMin((() => {
 *
 * @param {WebGL2RenderingContext} gl
 */
-function init$11(gl) {
+function init$13(gl) {
 	_gl$6 = gl;
 	_program$40 = WebGL_default.createShaderProgram(gl, SpriteBatch_default$1, SpriteBatch_default);
 	_quad = gl.createBuffer();
@@ -144854,7 +146271,7 @@ var init_SpriteBatch = __esmMin((() => {
 		*/
 		static open(gl, state) {
 			if (!SpriteBatch.enabled || _active$4 || typeof gl.drawArraysInstanced !== "function") return false;
-			if (!_program$40 || _gl$6 !== gl) init$11(gl);
+			if (!_program$40 || _gl$6 !== gl) init$13(gl);
 			SpriteAtlas.init(gl);
 			SpriteAtlas.recyclePalettes();
 			_glState.depthTest = state.depthTest;
@@ -145118,14 +146535,14 @@ function RenderCanvas3D(isBlendModeOne) {
 	}
 	_offset[0] = this.offset[0] / 175 * this.xSize;
 	_offset[1] = this.offset[1] / 175 * this.ySize - .5;
-	_size$7[0] = this.size[0] / 175 * this.xSize;
-	_size$7[1] = this.size[1] / 175 * this.ySize;
+	_size$8[0] = this.size[0] / 175 * this.xSize;
+	_size$8[1] = this.size[1] / 175 * this.ySize;
 	_litColor[0] = this.color[0] * this.light[0];
 	_litColor[1] = this.color[1] * this.light[1];
 	_litColor[2] = this.color[2] * this.light[2];
 	_litColor[3] = this.color[3];
 	gl.uniform4fv(uniform.uSpriteRendererColor, _litColor);
-	gl.uniform2fv(uniform.uSpriteRendererSize, _size$7);
+	gl.uniform2fv(uniform.uSpriteRendererSize, _size$8);
 	gl.uniform2fv(uniform.uSpriteRendererOffset, _offset);
 	gl.uniform1i(uniform.uIsRGBA, this.sprite ? this.sprite.type : 1);
 	if (_groupId !== _lastGroupId || _texture$7 !== this.image.texture) {
@@ -145355,7 +146772,7 @@ function syncAfterBatch() {
 	_texture$7 = null;
 	_groupId++;
 }
-var mat4$23, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$39, _buffer$22, _ctx$4, _gl$5, _groupId, _lastGroupId, _shadow, _unlit, _litColor, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$7, _usepal, _pos$8, _matrix$7, _size$7, _offset, SpriteRenderer;
+var mat4$23, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$39, _buffer$22, _ctx$4, _gl$5, _groupId, _lastGroupId, _shadow, _unlit, _litColor, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$7, _usepal, _pos$9, _matrix$7, _size$8, _offset, SpriteRenderer;
 var init_SpriteRenderer = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -145373,27 +146790,27 @@ var init_SpriteRenderer = __esmMin((() => {
 			let scale_x, scale_y;
 			scale_x = 1;
 			scale_y = 1;
-			const _x = _pos$8[0] + this.offset[0];
-			const _y = _pos$8[1] + this.offset[1] - 17.5;
+			const _x = _pos$9[0] + this.offset[0];
+			const _y = _pos$9[1] + this.offset[1] - 17.5;
 			const pal = this.palette;
 			const frame = this.sprite;
 			const width = frame.width;
 			const height = frame.height;
-			_size$7.set(this.size);
-			if (_size$7[0] < 0) {
+			_size$8.set(this.size);
+			if (_size$8[0] < 0) {
 				scale_x *= -1;
-				_size$7[0] *= -1;
+				_size$8[0] *= -1;
 			}
-			if (_size$7[1] < 0) {
+			if (_size$8[1] < 0) {
 				scale_y *= -1;
-				_size$7[1] *= -1;
+				_size$8[1] *= -1;
 			}
 			const canvas = getFrameCanvas(_cache, frame, pal, this.color);
 			_ctx$4.save();
 			_ctx$4.translate(_x | 0, _y | 0);
 			_ctx$4.rotate(this.angle / 180 * Math.PI);
 			_ctx$4.scale(scale_x, scale_y);
-			_ctx$4.drawImage(canvas, 0, 0, width, height, -_size$7[0] >> 1, -_size$7[1] >> 1, _size$7[0] | 0, _size$7[1] | 0);
+			_ctx$4.drawImage(canvas, 0, 0, width, height, -_size$8[0] >> 1, -_size$8[1] >> 1, _size$8[0] | 0, _size$8[1] | 0);
 			_ctx$4.restore();
 		};
 	})();
@@ -145418,9 +146835,9 @@ var init_SpriteRenderer = __esmMin((() => {
 	_blendOne = null;
 	_texture$7 = null;
 	_usepal = null;
-	_pos$8 = /* @__PURE__ */ new Int16Array(2);
+	_pos$9 = /* @__PURE__ */ new Int16Array(2);
 	_matrix$7 = /* @__PURE__ */ new Float32Array(16);
-	_size$7 = /* @__PURE__ */ new Float32Array(2);
+	_size$8 = /* @__PURE__ */ new Float32Array(2);
 	_offset = /* @__PURE__ */ new Float32Array(2);
 	SpriteRenderer = class {
 		static get gl() {
@@ -145432,7 +146849,7 @@ var init_SpriteRenderer = __esmMin((() => {
 		static renderCanvas(canvas) {
 			if (this.render !== RenderCanvas2D) return false;
 			_ctx$4.save();
-			_ctx$4.translate(_pos$8[0] + this.offset[0], _pos$8[1] + this.offset[1] - 17.5);
+			_ctx$4.translate(_pos$9[0] + this.offset[0], _pos$9[1] + this.offset[1] - 17.5);
 			_ctx$4.rotate(this.angle / 180 * Math.PI);
 			_ctx$4.scale(Math.sign(this.size[0]) || 1, Math.sign(this.size[1]) || 1);
 			_ctx$4.drawImage(canvas, -Math.abs(this.size[0]) / 2, -Math.abs(this.size[1]) / 2, Math.abs(this.size[0]), Math.abs(this.size[1]));
@@ -145628,8 +147045,8 @@ var init_SpriteRenderer = __esmMin((() => {
 		*/
 		static bind2DContext(ctx, x, y) {
 			_ctx$4 = ctx;
-			_pos$8[0] = x;
-			_pos$8[1] = y;
+			_pos$9[0] = x;
+			_pos$9[1] = y;
 			this.render = RenderCanvas2D;
 			this.xSize = 5;
 			this.ySize = 5;
@@ -145740,7 +147157,7 @@ function zoneState(zone, updates) {
 * @param {object} gl context
 * @param {object} water data: zones, types, images (32 for each type), mesh, vertCount, ranges
 */
-function init$10(gl, water) {
+function init$12(gl, water) {
 	_vertCount = water.vertCount;
 	_ambientLit = !!water.ambientLit;
 	if (!_vertCount) return;
@@ -145857,7 +147274,7 @@ var init_Water = __esmMin((() => {
 	_ambientLit = false;
 	_textures$8 = [];
 	Water_default = {
-		init: init$10,
+		init: init$12,
 		free: free$7,
 		render: render$11,
 		zoneState
@@ -146227,7 +147644,7 @@ function buildBatches() {
 * @param {object} gl context
 * @param {object} data ( models )
 */
-function init$9(gl, data) {
+function init$11(gl, data) {
 	const count = data.infos.length;
 	_objects.length = count;
 	_batchesReady = false;
@@ -146479,7 +147896,7 @@ var init_Models = __esmMin((() => {
 		}
 	};
 	Models_default = {
-		init: init$9,
+		init: init$11,
 		render: render$10,
 		renderAlpha: renderAlpha$1,
 		collectAlpha: collectAlpha$1,
@@ -148455,7 +149872,7 @@ var init_RsmEffect = __esmMin((() => {
 /**
 * Initialize shader program
 */
-function init$8(gl) {
+function init$10(gl) {
 	_program$35 = WebGL_default.createShaderProgram(gl, AnimatedModels_default$2, OccluderFade.injectShader(AnimatedModels_default$1));
 	_program$35.uniform = {
 		uModelViewMat: gl.getUniformLocation(_program$35, "uModelViewMat"),
@@ -148591,7 +150008,7 @@ function isNodeStatic(node) {
 */
 function add$2(gl, modelData) {
 	if (!modelData || !modelData.nodes || modelData.nodes.length === 0) return;
-	if (!_program$35) init$8(gl);
+	if (!_program$35) init$10(gl);
 	const instances = [];
 	for (let i = 0; i < modelData.instances.length; i++) {
 		const instArray = modelData.instances[i];
@@ -149296,7 +150713,7 @@ function drawModels(gl, filter) {
 */
 function render$9(gl, modelView, projection, normalMat, fog, light, tick) {
 	if (_animatedModels.length === 0) return;
-	if (!_program$35) init$8(gl);
+	if (!_program$35) init$10(gl);
 	bind(gl, modelView, projection, normalMat, fog, light);
 	for (let m = 0; m < _animatedModels.length; m++) updateModelBuffer(gl, _animatedModels[m], tick, false);
 	setAlphaTest(gl, _program$35.uniform, 207, false, true);
@@ -149445,7 +150862,7 @@ var init_AnimatedModels = __esmMin((() => {
 		sampleTextureChannels,
 		rsm2NodeTransform,
 		transformUV,
-		init: init$8,
+		init: init$10,
 		free: free$5,
 		add: add$2,
 		render: render$9,
@@ -153136,7 +154553,7 @@ function grayBroadcast(src, out) {
 /**
 * Initialize the shader program.
 */
-function init$7(gl) {
+function init$9(gl) {
 	_program$34 = WebGL_default.createShaderProgram(gl, GR2Model_default$1, GR2Model_default);
 	_program$34.uniform = {
 		uModelViewMat: gl.getUniformLocation(_program$34, "uModelViewMat"),
@@ -153439,7 +154856,7 @@ function normalize3(v) {
 function render$8(gl, modelView, projection, normalMat, fog, light, tick) {
 	_gl$4 = gl;
 	if (_instances.length === 0 || !light) return;
-	if (!_program$34) init$7(gl);
+	if (!_program$34) init$9(gl);
 	for (const path in _types) {
 		const type = _types[path];
 		if (type.cpuReady && !type.glReady) buildTypeGL(gl, type);
@@ -153815,7 +155232,7 @@ function spawnMany(path, n, opts) {
 * clear() — dev: drop every instance (GL type resources stay cached for re-spawn; the map
 * unload frees them via free(gl)).
 */
-function clear() {
+function clear$1() {
 	const insts = _instances.slice();
 	for (let i = 0; i < insts.length; i++) detach(insts[i]);
 	_poseCache = {};
@@ -153955,7 +155372,7 @@ var init_GR2ModelRenderer = __esmMin((() => {
 		}
 	];
 	GR2ModelRenderer_default = {
-		init: init$7,
+		init: init$9,
 		free: free$4,
 		render: render$8,
 		attach: attach$1,
@@ -153968,7 +155385,7 @@ var init_GR2ModelRenderer = __esmMin((() => {
 		},
 		spawn: spawn$4,
 		spawnMany,
-		clear,
+		clear: clear$1,
 		FADE: FADE$5,
 		get debugCell() {
 			return _debugCell;
@@ -159426,6 +160843,56 @@ var init_BinaryWriter = __esmMin((() => {
 function readTrailingName(fp, end) {
 	return fp.readString(NAME_LENGTH);
 }
+/**
+* One store search result (PACKET_ZC_SEARCH_STORE_INFO_ACK_sub): item ids and
+* cards are 4 bytes from 2018-11-21, the five random options follow from
+* 2015-02-26; ZC_SEARCH_STORE_INFO_ACK2 moves the refine after the options
+* and adds the grade.
+*
+* @param {BinaryReader} fp
+* @param {boolean} second - ZC_SEARCH_STORE_INFO_ACK2's layout
+* @return {object}
+*/
+function readSearchStoreItem(fp, second) {
+	const wide = PacketVerManager_default.value >= 20181121;
+	const readId = () => wide ? fp.readULong() : fp.readUShort();
+	const item = {};
+	item.SSI_ID = fp.readULong();
+	item.AID = fp.readULong();
+	item.StoreName = fp.readString(80);
+	item.ITID = readId();
+	item.ItemType = fp.readUChar();
+	item.price = fp.readULong();
+	item.count = fp.readUShort();
+	if (!second) item.RefiningLevel = fp.readUChar();
+	item.slot = {
+		card1: readId(),
+		card2: readId(),
+		card3: readId(),
+		card4: readId()
+	};
+	if (second || PacketVerManager_default.value >= 20150226) {
+		const option = new Struct("short index", "short value", "char param");
+		item.Options = [];
+		for (let i = 1; i <= 5; ++i) item.Options[i] = fp.readStruct(option);
+	}
+	if (second) {
+		item.RefiningLevel = fp.readUChar();
+		item.enchantgrade = fp.readUChar();
+	}
+	return item;
+}
+/**
+* The size of one search result in bytes
+*
+* @param {boolean} second - ZC_SEARCH_STORE_INFO_ACK2's layout
+* @return {number}
+*/
+function searchStoreItemSize(second) {
+	const idSize = PacketVerManager_default.value >= 20181121 ? 4 : 2;
+	const options = second || PacketVerManager_default.value >= 20150226 ? 25 : 0;
+	return 88 + idSize + 1 + 4 + 2 + 1 + idSize * 4 + options + (second ? 1 : 0);
+}
 var NAME_LENGTH, MAP_NAME_LENGTH_EXT, PACKET, RENEWAL, CLASSIC, UNUSED_PACKET;
 var init_PacketStructure = __esmMin((() => {
 	init_BinaryWriter();
@@ -161830,7 +163297,7 @@ var init_PacketStructure = __esmMin((() => {
 		this.msg = "";
 	};
 	PACKET.CZ.BATTLEFIELD_CHAT.prototype.build = function() {
-		const pkt_len = 4 + this.msg.length;
+		const pkt_len = 4 + this.msg.length + 1;
 		const pkt_buf = new BinaryWriter(pkt_len);
 		pkt_buf.writeShort(731);
 		pkt_buf.writeShort(pkt_len);
@@ -162604,29 +164071,23 @@ var init_PacketStructure = __esmMin((() => {
 		this.StoreType = 0;
 		this.maxPrice = 0;
 		this.minPrice = 0;
-		this.ItemIDList = 0;
-		this.CardIDList = 0;
+		this.ItemIDList = [];
+		this.CardIDList = [];
 	};
 	PACKET.CZ.SEARCH_STORE_INFO.prototype.build = function() {
-		let i, count, offset;
 		const ver = this.getPacketVersion();
-		const pkt = new BinaryWriter(ver[2]);
+		const idSize = PacketVerManager_default.value >= 20181121 ? 4 : 2;
+		const ids = this.ItemIDList.concat(this.CardIDList);
+		const pkt = new BinaryWriter(15 + ids.length * idSize);
 		pkt.writeShort(ver[1]);
-		pkt.view.setInt16(ver[3], 15 + this.ItemIDList.length * 2 + this.CardIDList.length * 2, true);
-		pkt.view.setUint8(ver[4], this.StoreType, true);
-		pkt.view.setUint32(ver[5], this.maxPrice, true);
-		pkt.view.setUint32(ver[6], this.minPrice, true);
-		pkt.view.setUint8(ver[7], this.ItemIDList.length, true);
-		pkt.view.setUint8(ver[8], this.CardIDList.length, true);
-		offset = ver[9];
-		for (i = 0, count = this.ItemIDList.length; i < count; ++i) {
-			pkt.view.setUint16(offset, this.ItemIDList[i], true);
-			offset += 2;
-		}
-		for (i = 0, count = this.CardIDList.length; i < count; ++i) {
-			pkt.view.setUint16(offset, this.CardIDList[i], true);
-			offset += 2;
-		}
+		pkt.writeShort(15 + ids.length * idSize);
+		pkt.writeUChar(this.StoreType);
+		pkt.writeULong(this.maxPrice);
+		pkt.writeULong(this.minPrice);
+		pkt.writeUChar(this.ItemIDList.length);
+		pkt.writeUChar(this.CardIDList.length);
+		for (let i = 0; i < ids.length; ++i) if (idSize === 4) pkt.writeULong(ids[i]);
+		else pkt.writeUShort(ids[i]);
 		return pkt;
 	};
 	PACKET.CZ.SEARCH_STORE_INFO_NEXT_PAGE = function PACKET_CZ_SEARCH_STORE_INFO_NEXT_PAGE() {};
@@ -162650,11 +164111,13 @@ var init_PacketStructure = __esmMin((() => {
 	};
 	PACKET.CZ.SSILIST_ITEM_CLICK.prototype.build = function() {
 		const ver = this.getPacketVersion();
-		const pkt = new BinaryWriter(ver[2]);
+		const idSize = PacketVerManager_default.value >= 20181121 ? 4 : 2;
+		const pkt = new BinaryWriter(10 + idSize);
 		pkt.writeShort(ver[1]);
-		pkt.view.setUint32(ver[3], this.AID, true);
-		pkt.view.setULong(ver[4], this.SSI_ID, true);
-		pkt.view.setUShort(ver[5], this.ITID, true);
+		pkt.writeULong(this.AID);
+		pkt.writeULong(this.SSI_ID);
+		if (idSize === 4) pkt.writeULong(this.ITID);
+		else pkt.writeUShort(this.ITID);
 		return pkt;
 	};
 	PACKET.CH.SELECT_ACCESSIBLE_MAPNAME = function PACKET_CH_SELECT_ACCESSIBLE_MAPNAME() {
@@ -167206,28 +168669,20 @@ var init_PacketStructure = __esmMin((() => {
 		this.IsFirstPage = fp.readUChar();
 		this.IsNexPage = fp.readUChar();
 		this.RemainedSearchCnt = fp.readUChar();
-		this.SSI_List = (function() {
-			const count = (end - fp.tell()) / 106 | 0;
-			const out = new Array(count);
-			for (let i = 0; i < count; ++i) {
-				out[i] = {};
-				out[i].SSI_ID = fp.readULong();
-				out[i].AID = fp.readULong();
-				out[i].StoreName = fp.readString(80);
-				out[i].ITID = fp.readUShort();
-				out[i].ItemType = fp.readUChar();
-				out[i].price = fp.readLong();
-				out[i].count = fp.readUShort();
-				out[i].RefiningLevel = fp.readUChar();
-				out[i].card1 = fp.readUShort();
-				out[i].card2 = fp.readUShort();
-				out[i].card3 = fp.readUShort();
-				out[i].card4 = fp.readUShort();
-			}
-			return out;
-		})();
+		const count = (end - fp.tell()) / searchStoreItemSize(false) | 0;
+		this.SSI_List = new Array(count);
+		for (let i = 0; i < count; ++i) this.SSI_List[i] = readSearchStoreItem(fp, false);
 	};
 	PACKET.ZC.SEARCH_STORE_INFO_ACK.size = -1;
+	PACKET.ZC.SEARCH_STORE_INFO_ACK2 = function PACKET_ZC_SEARCH_STORE_INFO_ACK2(fp, end) {
+		this.IsFirstPage = fp.readUChar();
+		this.IsNexPage = fp.readUChar();
+		this.RemainedSearchCnt = fp.readUChar();
+		const count = (end - fp.tell()) / searchStoreItemSize(true) | 0;
+		this.SSI_List = new Array(count);
+		for (let i = 0; i < count; ++i) this.SSI_List[i] = readSearchStoreItem(fp, true);
+	};
+	PACKET.ZC.SEARCH_STORE_INFO_ACK2.size = -1;
 	PACKET.ZC.SEARCH_STORE_INFO_FAILED = function PACKET_ZC_SEARCH_STORE_INFO_FAILED(fp, end) {
 		this.Reason = fp.readUChar();
 	};
@@ -168084,6 +169539,40 @@ var init_PacketStructure = __esmMin((() => {
 		this.name = fp.readString(end - fp.tell());
 	};
 	PACKET.ZC.NOTIFY_STANDENTRY9.size = -1;
+	PACKET.ZC.MERGE_ITEM_OPEN = function PACKET_ZC_MERGE_ITEM_OPEN(fp, end) {
+		this.indexes = [];
+		while (fp.tell() < end) this.indexes.push(fp.readUShort());
+	};
+	PACKET.ZC.MERGE_ITEM_OPEN.size = -1;
+	PACKET.CZ.REQ_MERGE_ITEM = function PACKET_CZ_REQ_MERGE_ITEM() {
+		this.indexes = [];
+	};
+	PACKET.CZ.REQ_MERGE_ITEM.prototype.build = function() {
+		const size = 4 + this.indexes.length * 2;
+		const pkt_buf = new BinaryWriter(size);
+		pkt_buf.writeShort(2414);
+		pkt_buf.writeShort(size);
+		for (let i = 0; i < this.indexes.length; ++i) pkt_buf.writeUShort(this.indexes[i]);
+		return pkt_buf;
+	};
+	PACKET.ZC.ACK_MERGE_ITEM = function PACKET_ZC_ACK_MERGE_ITEM(fp, end) {
+		if (end - fp.tell() < 5) {
+			this.index = 0;
+			this.count = 0;
+			this.result = fp.readUChar();
+			return;
+		}
+		this.index = fp.readUShort();
+		this.count = fp.readUShort();
+		this.result = fp.readUChar();
+	};
+	PACKET.ZC.ACK_MERGE_ITEM.size = 7;
+	PACKET.CZ.CANCEL_MERGE_ITEM = function PACKET_CZ_CANCEL_MERGE_ITEM() {};
+	PACKET.CZ.CANCEL_MERGE_ITEM.prototype.build = function() {
+		const pkt_buf = new BinaryWriter(2);
+		pkt_buf.writeShort(2420);
+		return pkt_buf;
+	};
 	PACKET.ZC.NOTIFY_MONSTER_HP = function PACKET_ZC_NOTIFY_MONSTER_HP(fp, end) {
 		this.AID = fp.readULong();
 		this.hp = fp.readULong();
@@ -168548,6 +170037,35 @@ var init_PacketStructure = __esmMin((() => {
 		this.result = fp.readUChar();
 	};
 	PACKET.ZC.USE_SKILL2.size = 17;
+	PACKET.ZC.ACK_GUILDSTORAGE_LOG = function PACKET_ZC_ACK_GUILDSTORAGE_LOG(fp, end) {
+		const ids4 = PacketVerManager_default.value >= 20181121;
+		const size = ids4 ? 93 : 83;
+		this.logs = [];
+		if (end - fp.tell() < 4) {
+			this.result = -1;
+			return;
+		}
+		this.result = fp.readUShort();
+		const count = fp.readUShort();
+		for (let i = 0; i < count && end - fp.tell() >= size; ++i) {
+			const log = {};
+			log.id = fp.readULong();
+			log.ITID = ids4 ? fp.readULong() : fp.readUShort();
+			log.count = fp.readLong();
+			log.action = fp.readUChar();
+			log.RefiningLevel = fp.readLong();
+			fp.seek(8, SEEK_CUR);
+			log.IsIdentified = fp.readUChar();
+			log.type = fp.readUShort();
+			log.slot = {};
+			for (let j = 1; j <= 4; ++j) log.slot["card" + j] = ids4 ? fp.readULong() : fp.readUShort();
+			log.name = fp.readString(24);
+			log.time = fp.readString(24);
+			log.attribute = fp.readUChar();
+			this.logs.push(log);
+		}
+	};
+	PACKET.ZC.ACK_GUILDSTORAGE_LOG.size = -1;
 	PACKET.ZC.NOTIFY_MOVEENTRY10 = function PACKET_ZC_NOTIFY_MOVEENTRY10(fp, end) {
 		this.objecttype = fp.readUChar();
 		this.GID = fp.readULong();
@@ -169679,6 +171197,12 @@ var init_PacketStructure = __esmMin((() => {
 		})();
 	};
 	PACKET.ZC.CART_EQUIPMENT_ITEMLIST5.size = -1;
+	PACKET.ZC.BATTLEFIELD_NOTIFY_HP2 = function PACKET_ZC_BATTLEFIELD_NOTIFY_HP2(fp, end) {
+		this.accountID = fp.readULong();
+		this.hp = fp.readLong();
+		this.maxHp = fp.readLong();
+	};
+	PACKET.ZC.BATTLEFIELD_NOTIFY_HP2.size = 14;
 	PACKET.ZC.STORE_EQUIPMENT_ITEMLIST5 = function PACKET_ZC_STORE_EQUIPMENT_ITEMLIST5(fp, end) {
 		const option = new Struct("short index", "short value", "char param");
 		this.Name = fp.readString(NAME_LENGTH);
@@ -169963,6 +171487,38 @@ var init_PacketStructure = __esmMin((() => {
 		})();
 	};
 	PACKET.ZC.GROUP_LIST2.size = -1;
+	PACKET.CZ.REQ_STYLE_CHANGE = function PACKET_CZ_REQ_STYLE_CHANGE() {
+		this.HeadPalette = 0;
+		this.HeadStyle = 0;
+		this.BodyPalette = 0;
+		this.TopAccessory = 0;
+		this.MidAccessory = 0;
+		this.BottomAccessory = 0;
+		this.BodyStyle = 0;
+	};
+	PACKET.CZ.REQ_STYLE_CHANGE.prototype.build = function() {
+		const withBody = PacketVerManager_default.value >= 20180516;
+		const pkt_buf = new BinaryWriter(withBody ? 16 : 14);
+		pkt_buf.writeShort(withBody ? 2812 : 2630);
+		pkt_buf.writeShort(this.HeadPalette);
+		pkt_buf.writeShort(this.HeadStyle);
+		pkt_buf.writeShort(this.BodyPalette);
+		pkt_buf.writeShort(this.TopAccessory);
+		pkt_buf.writeShort(this.MidAccessory);
+		pkt_buf.writeShort(this.BottomAccessory);
+		if (withBody) pkt_buf.writeShort(this.BodyStyle);
+		return pkt_buf;
+	};
+	PACKET.ZC.STYLE_CHANGE_RES = function PACKET_ZC_STYLE_CHANGE_RES(fp, end) {
+		this.flag = fp.readUChar();
+	};
+	PACKET.ZC.STYLE_CHANGE_RES.size = 3;
+	PACKET.CZ.REQ_STYLE_CLOSE = function PACKET_CZ_REQ_STYLE_CLOSE() {};
+	PACKET.CZ.REQ_STYLE_CLOSE.prototype.build = function() {
+		const pkt_buf = new BinaryWriter(2);
+		pkt_buf.writeShort(2632);
+		return pkt_buf;
+	};
 	PACKET.CZ.PRIVATE_AIRSHIP_REQUEST = function PACKET_CZ_PRIVATE_AIRSHIP_REQUEST() {
 		this.mapName = "";
 		this.ItemID = 0;
@@ -171662,6 +173218,21 @@ var init_PacketStructure = __esmMin((() => {
 		this.value = fp.readUInt64();
 	};
 	PACKET.ZC.HO_PAR_CHANGE2.size = 10;
+	PACKET.CZ.USE_PACKAGEITEM = function PACKET_CZ_USE_PACKAGEITEM() {
+		this.index = 0;
+		this.AID = 0;
+		this.itemID = 0;
+		this.BoxIndex = 0;
+	};
+	PACKET.CZ.USE_PACKAGEITEM.prototype.build = function() {
+		const pkt_buf = new BinaryWriter(16);
+		pkt_buf.writeShort(2991);
+		pkt_buf.writeUShort(this.index);
+		pkt_buf.writeULong(this.AID);
+		pkt_buf.writeULong(this.itemID);
+		pkt_buf.writeULong(this.BoxIndex);
+		return pkt_buf;
+	};
 	/**
 	* GM COMMANDS
 	*/
@@ -174398,7 +175969,7 @@ var init_PacketVersions = __esmMin((() => {
 		]],
 		20100608: [
 			[
-				PACKET.CZ.SSILIST_ITEM_CLICK,
+				PACKET.CZ.SEARCH_STORE_INFO_NEXT_PAGE,
 				2104,
 				2,
 				0
@@ -174723,7 +176294,7 @@ var init_PacketVersions = __esmMin((() => {
 				15
 			],
 			[
-				PACKET.CZ.SSILIST_ITEM_CLICK,
+				PACKET.CZ.SEARCH_STORE_INFO_NEXT_PAGE,
 				2187,
 				2,
 				0
@@ -174924,7 +176495,7 @@ var init_PacketVersions = __esmMin((() => {
 				15
 			],
 			[
-				PACKET.CZ.SSILIST_ITEM_CLICK,
+				PACKET.CZ.SEARCH_STORE_INFO_NEXT_PAGE,
 				2101,
 				2,
 				0
@@ -175075,7 +176646,7 @@ var init_PacketVersions = __esmMin((() => {
 				15
 			],
 			[
-				PACKET.CZ.SSILIST_ITEM_CLICK,
+				PACKET.CZ.SEARCH_STORE_INFO_NEXT_PAGE,
 				2101,
 				2,
 				0
@@ -175530,7 +177101,7 @@ var init_PacketVersions = __esmMin((() => {
 				15
 			],
 			[
-				PACKET.CZ.SSILIST_ITEM_CLICK,
+				PACKET.CZ.SEARCH_STORE_INFO_NEXT_PAGE,
 				2101,
 				2,
 				0
@@ -175723,7 +177294,7 @@ var init_PacketVersions = __esmMin((() => {
 				10
 			],
 			[
-				PACKET.CZ.SSILIST_ITEM_CLICK,
+				PACKET.CZ.SEARCH_STORE_INFO_NEXT_PAGE,
 				2350,
 				2,
 				0
@@ -206010,6 +207581,10 @@ var init_PacketRegister = __esmMin((() => {
 		2319: PACKET.ZC.NOTIFY_NEWENTRY7,
 		2324: PACKET.ZC.NOTIFY_MOVEENTRY8,
 		2325: PACKET.ZC.NOTIFY_STANDENTRY9,
+		2413: PACKET.ZC.MERGE_ITEM_OPEN,
+		2414: PACKET.CZ.REQ_MERGE_ITEM,
+		2415: PACKET.ZC.ACK_MERGE_ITEM,
+		2420: PACKET.CZ.CANCEL_MERGE_ITEM,
 		2423: PACKET.ZC.NOTIFY_MONSTER_HP,
 		2429: PACKET.ZC.ACK_RANKING,
 		2431: PACKET.ZC.SELECTCART,
@@ -206053,6 +207628,7 @@ var init_PacketRegister = __esmMin((() => {
 		2518: PACKET.CZ.NPC_MARKET_PURCHASE,
 		2519: PACKET.ZC.NPC_MARKET_PURCHASE_RESULT,
 		2520: PACKET.CZ.NPC_MARKET_CLOSE,
+		2522: PACKET.ZC.ACK_GUILDSTORAGE_LOG,
 		2523: PACKET.ZC.NOTIFY_MOVEENTRY10,
 		2524: PACKET.ZC.NOTIFY_NEWENTRY10,
 		2525: PACKET.ZC.NOTIFY_STANDENTRY10,
@@ -206096,6 +207672,7 @@ var init_PacketRegister = __esmMin((() => {
 		2570: PACKET.ZC.ADD_ITEM_TO_STORE3,
 		2572: PACKET.ZC.ITEM_PICKUP_ACK6,
 		2573: PACKET.ZC.EQUIPMENT_ITEMLIST5,
+		2574: PACKET.ZC.BATTLEFIELD_NOTIFY_HP2,
 		2575: PACKET.ZC.CART_EQUIPMENT_ITEMLIST5,
 		2576: PACKET.ZC.STORE_EQUIPMENT_ITEMLIST5,
 		2578: PACKET.ZC.ACK_OPEN_WRITE_RODEX,
@@ -206125,6 +207702,9 @@ var init_PacketRegister = __esmMin((() => {
 		2625: PACKET.ZC.SKILL_SCALE,
 		2627: PACKET.ZC.ADD_MEMBER_TO_GROUP3,
 		2628: PACKET.ZC.GROUP_LIST2,
+		2630: PACKET.CZ.REQ_STYLE_CHANGE,
+		2631: PACKET.ZC.STYLE_CHANGE_RES,
+		2632: PACKET.CZ.REQ_STYLE_CLOSE,
 		2633: PACKET.CZ.PRIVATE_AIRSHIP_REQUEST,
 		2634: PACKET.ZC.PRIVATE_AIRSHIP_RESPONSE,
 		2638: PACKET.ZC.RANDOM_COMBINE_ITEM_UI_OPEN,
@@ -206254,6 +207834,7 @@ var init_PacketRegister = __esmMin((() => {
 		2910: PACKET.ZC.GRADE_ENCHANT_BROADCAST_RESULT,
 		2911: PACKET.ZC.ACK_RODEX_LIST4,
 		2915: PACKET.ZC.ACK_READ_RODEX2,
+		2916: PACKET.ZC.SEARCH_STORE_INFO_ACK2,
 		2917: PACKET.ZC.REPAIRITEMLIST2,
 		2919: PACKET.ZC.ITEM_PICKUP_PARTY2,
 		2938: PACKET.ZC.NPC_MARKET_OPEN2,
@@ -206314,7 +207895,7 @@ var init_PacketRegister = __esmMin((() => {
 /**
 * Initialize to get keys for packet encryption
 */
-function Init$12() {
+function Init$13() {
 	_available$1 = false;
 	const packetKeys = Configs.get("packetKeys");
 	if (!packetKeys) return;
@@ -208615,7 +210196,7 @@ var init_PacketCrypt = __esmMin((() => {
 		return al * bl + (ah * bl + al * bh << 16 >>> 0) | 0;
 	};
 	PacketCrypt_default = {
-		init: Init$12,
+		init: Init$13,
 		process: Process,
 		reset: Reset
 	};
@@ -209054,7 +210635,7 @@ function expectClose() {
 * Close connection with server
 * Is this needed ?
 */
-function close() {
+function close$1() {
 	let idx;
 	if (_socket) {
 		const s = _socket;
@@ -209187,7 +210768,7 @@ var init_NetworkManager = __esmMin((() => {
 			setPing,
 			connect,
 			hookPacket,
-			close,
+			close: close$1,
 			expectClose,
 			read: read$1,
 			set onDisconnect(callback) {
@@ -211659,6 +213240,446 @@ var init_Elements = __esmMin((() => {
 	init_UIText();
 	init_UIImage();
 }));
+// src/UI/Components/NpcBox/NpcBox.html?raw
+var NpcBox_default$2;
+var init_NpcBox$2 = __esmMin((() => {
+	NpcBox_default$2 = "<div id=\"NpcBox\">\r\n	<div class=\"border\">\r\n		<div class=\"content\"></div>\r\n		<div class=\"btns\">\r\n			<ui-button class=\"btn close\" bg=\"btn_close.bmp\" hover=\"btn_close_a.bmp\" down=\"btn_close_b.bmp\"></ui-button>\r\n			<ui-button class=\"btn next\" bg=\"btn_next.bmp\" hover=\"btn_next_a.bmp\" down=\"btn_next_b.bmp\"></ui-button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
+}));
+// src/UI/Components/NpcBox/NpcBox.css?raw
+var NpcBox_default$1;
+var init_NpcBox$1 = __esmMin((() => {
+	NpcBox_default$1 = ":host {\r\n	width: 276px;\r\n	height: 176px;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n\r\n#NpcBox {\r\n	position: absolute;\r\n	width: 276px;\r\n	height: 176px;\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	line-height: 18px;\r\n	letter-spacing: 0px;\r\n}\r\n#NpcBox .border {\r\n	border: 1px solid #c1c6c2;\r\n	width: 264px;\r\n	height: 164px;\r\n	padding: 5px;\r\n	border-radius: 5px;\r\n}\r\n#NpcBox .content {\r\n	white-space: pre-wrap;\r\n	background-color: #eff4f0;\r\n	width: 254px;\r\n	height: 130px;\r\n	overflow-y: auto;\r\n	padding: 5px;\r\n}\r\n#NpcBox .btns {\r\n	position: absolute;\r\n	bottom: 2px;\r\n	right: 8px;\r\n}\r\n#NpcBox .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	bottom: 4px;\r\n	display: none;\r\n}\r\n";
+}));
+// src/UI/Components/NpcMenu/NpcMenu.html?raw
+var NpcMenu_default$2;
+var init_NpcMenu$2 = __esmMin((() => {
+	NpcMenu_default$2 = "<div id=\"NpcMenu\">\r\n	<div class=\"container\">\r\n		<div class=\"middle\">\r\n			<span class=\"title\"></span>\r\n			<div class=\"content\"></div>\r\n		</div>\r\n		<ui-button class=\"btn cancel\" bg=\"btn_cancel.bmp\" hover=\"btn_cancel_a.bmp\" down=\"btn_cancel_b.bmp\"></ui-button>\r\n		<ui-button class=\"btn ok\" bg=\"btn_ok.bmp\" hover=\"btn_ok_a.bmp\" down=\"btn_ok_b.bmp\"></ui-button>\r\n	</div>\r\n</div>\r\n";
+}));
+// src/UI/Components/NpcMenu/NpcMenu.css?raw
+var NpcMenu_default$1;
+var init_NpcMenu$1 = __esmMin((() => {
+	NpcMenu_default$1 = ":host {\r\n	width: 276px;\r\n	height: 116px;\r\n	top: 285px;\r\n	left: 100px;\r\n}\r\n\r\n#NpcMenu {\r\n	position: absolute;\r\n	border-radius: 5px;\r\n	width: 276px;\r\n	height: 116px;\r\n	background-color: white;\r\n	padding: 2px;\r\n}\r\n\r\n#NpcMenu .title {\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	display: block;\r\n	width: 260px;\r\n	padding-left: 3px;\r\n	padding-top: 3px;\r\n}\r\n\r\n#NpcMenu .container {\r\n	border-radius: 5px;\r\n	border: 1px solid #c1c6c2;\r\n	width: 269px;\r\n	height: 109px;\r\n	padding-left: 5px;\r\n	padding-top: 5px;\r\n}\r\n\r\n#NpcMenu .middle {\r\n	overflow-x: hidden;\r\n	overflow-y: scroll;\r\n}\r\n\r\n#NpcMenu .content {\r\n	white-space: pre-wrap;\r\n	background-color: #f9f9f9;\r\n	width: 260px;\r\n	height: 80px;\r\n	padding-left: 3px;\r\n	margin-top: 5px;\r\n}\r\n\r\n#NpcMenu .content div {\r\n	width: auto;\r\n	height: 17px;\r\n	display: block;\r\n	padding-top: 3px;\r\n	padding-left: 5px;\r\n}\r\n\r\n#NpcMenu .content div.selected {\r\n	background-color: #cde0ff;\r\n}\r\n\r\n#NpcMenu .btn {\r\n	position: absolute;\r\n	width: 42px;\r\n	height: 20px;\r\n	bottom: 5px;\r\n}\r\n\r\n#NpcMenu .cancel {\r\n	right: 4px;\r\n}\r\n\r\n#NpcMenu .ok {\r\n	right: 50px;\r\n}\r\n";
+}));
+// src/UI/Components/InputBox/InputBox.html?raw
+var InputBox_default$2;
+var init_InputBox$2 = __esmMin((() => {
+	InputBox_default$2 = "<div id=\"inputbox\">\r\n	<div class=\"border\">\r\n		<div class=\"text\">Input number</div>\r\n		<input type=\"text\" value=\"\" />\r\n		<ui-button bg=\"btn_ok.bmp\" hover=\"btn_ok_b.bmp\" down=\"btn_ok_a.bmp\"></ui-button>\r\n	</div>\r\n</div>\r\n";
+}));
+// src/UI/Components/InputBox/InputBox.css?raw
+var InputBox_default$1;
+var init_InputBox$1 = __esmMin((() => {
+	InputBox_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n	z-index: 1000;\r\n}\r\n\r\n#inputbox {\r\n	position: relative;\r\n	width: 274px;\r\n	height: 44px;\r\n	border-radius: 5px;\r\n	background-color: white;\r\n	padding: 2px;\r\n}\r\n#inputbox .border {\r\n	border-radius: 5px;\r\n	border: 1px solid #c1c6c2;\r\n	width: 262px;\r\n	height: 37px;\r\n	padding-top: 5px;\r\n	padding-left: 10px;\r\n}\r\n#inputbox .text {\r\n	border-radius: 5px;\r\n	width: 270px;\r\n	height: 13px;\r\n	overflow: hidden;\r\n}\r\n#inputbox input {\r\n	border: 0;\r\n	background-color: #efefef;\r\n	width: 203px;\r\n	height: 16px;\r\n	margin-top: 3px;\r\n}\r\n#inputbox ui-button {\r\n	width: 42px;\r\n	height: 20px;\r\n	position: absolute;\r\n	bottom: 13px;\r\n	right: 10px;\r\n}\r\n\r\n#inputbox.number {\r\n	width: 174px;\r\n}\r\n#inputbox.number .border {\r\n	width: 162px;\r\n}\r\n#inputbox.number .text {\r\n	width: 170px;\r\n}\r\n#inputbox.number input {\r\n	width: 103px;\r\n}\r\n";
+}));
+// src/UI/Components/InputBox/InputBox.js
+/**
+* Validate input
+*/
+function validate$1() {
+	const root = InputBox.getRoot();
+	const input = root.querySelector("input");
+	let text = input ? input.value : "";
+	if (!InputBox.isPersistent || text.length) {
+		const innerRoot = root.querySelector("#inputbox");
+		if (innerRoot && innerRoot.classList.contains("number")) text = parseInt(text, 10) | 0;
+		InputBox.onSubmitRequest(text);
+	}
+}
+var InputBox, InputBox_default;
+var init_InputBox = __esmMin((() => {
+	init_Renderer();
+	init_KeyEventHandler();
+	init_DBManager();
+	init_UIManager();
+	init_GUIComponent();
+	init_Elements();
+	init_InputBox$2();
+	init_InputBox$1();
+	InputBox = new GUIComponent("InputBox", InputBox_default$1);
+	InputBox.render = () => InputBox_default$2;
+	/**
+	* Freeze mouse — modal dialog
+	*/
+	InputBox.mouseMode = GUIComponent.MouseMode.FREEZE;
+	/**
+	* Capture key events to allow typing in the input
+	*/
+	InputBox.captureKeyEvents = true;
+	/**
+	* Initialize GUI
+	*/
+	InputBox.init = function init() {
+		this.draggable();
+		this._host.style.top = `${(Renderer.height - 120) / 1.5 - 49}px`;
+		this._host.style.left = `${(Renderer.width - 280) / 2 + 1}px`;
+		const root = InputBox.getRoot();
+		const btn = root.querySelector("ui-button");
+		if (btn) btn.addEventListener("click", () => validate$1());
+		const input = root.querySelector("input");
+		if (input) input.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
+		this._overlay = document.createElement("div");
+		this._overlay.className = "win_popup_overlay";
+		this._overlay.style.zIndex = "30";
+		this._overlay.style.position = "fixed";
+		this._overlay.style.top = "0";
+		this._overlay.style.left = "0";
+		this._overlay.style.width = "100%";
+		this._overlay.style.height = "100%";
+		this._overlay.addEventListener("click", () => {
+			InputBox.remove();
+		});
+	};
+	/**
+	* Input Post-Render callback
+	*/
+	InputBox.onAppend = function onAppend() {
+		const input = InputBox.getRoot().querySelector("input");
+		if (input) {
+			input.focus();
+			if (input.value) input.select();
+		}
+	};
+	/**
+	* Remove data from UI
+	*/
+	InputBox.onRemove = function onRemove() {
+		const root = InputBox.getRoot();
+		const input = root.querySelector("input");
+		if (input) {
+			input.value = "";
+			input.removeEventListener("keydown", null);
+		}
+		const text = root.querySelector(".text");
+		if (text) text.textContent = "";
+		if (this._overlay && this._overlay.parentNode) this._overlay.remove();
+	};
+	/**
+	* Key Listener
+	*
+	* @param {object} event
+	* @return {boolean}
+	*/
+	InputBox.onKeyDown = function onKeyDown(event) {
+		if (event.which === KEYS.ENTER) {
+			validate$1();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		if (this.isEditableFocused()) {
+			event.stopImmediatePropagation();
+			return true;
+		}
+		return true;
+	};
+	/**
+	* Set input type
+	*
+	* @param {string} type (number or text)
+	* @param {boolean} isPersistent
+	* @param {string|number} defaultVal
+	* @param {number} itemId
+	*/
+	InputBox.setType = function setType(type, isPersistent, defaultVal, itemId = null) {
+		this.isPersistent = !!isPersistent;
+		const root = InputBox.getRoot();
+		const innerRoot = root.querySelector("#inputbox");
+		const textEl = root.querySelector(".text");
+		const input = root.querySelector("input");
+		if (!this.isPersistent) document.body.appendChild(this._overlay);
+		switch (type) {
+			case "number":
+				innerRoot.classList.add("number");
+				if (textEl) textEl.textContent = DB.getMessage(1259);
+				if (input) input.type = "text";
+				defaultVal = defaultVal || 0;
+				break;
+			case "price":
+				innerRoot.classList.add("number");
+				if (textEl) textEl.textContent = "Input Price";
+				if (input) input.type = "text";
+				defaultVal = defaultVal || 0;
+				break;
+			case "text":
+				innerRoot.classList.remove("number");
+				if (textEl) textEl.textContent = "";
+				if (input) input.type = "text";
+				break;
+			case "shopname":
+				innerRoot.classList.remove("number");
+				if (textEl) textEl.textContent = "Input your Shop Name";
+				if (input) input.type = "text";
+				break;
+			case "pass":
+				innerRoot.classList.remove("number");
+				if (textEl) textEl.textContent = "";
+				if (input) input.type = "password";
+				break;
+			case "mail":
+				innerRoot.classList.remove("number");
+				if (textEl) textEl.textContent = DB.getMessage(300);
+				if (input) input.type = "password";
+				break;
+			case "birthdate":
+				innerRoot.classList.remove("number");
+				if (textEl) textEl.textContent = DB.getMessage(1815);
+				if (input) input.type = "text";
+				break;
+			case "item":
+				innerRoot.classList.add("number");
+				if (textEl) textEl.textContent = DB.getItemInfo(itemId).identifiedDisplayName;
+				if (input) input.type = "text";
+				defaultVal = defaultVal || 0;
+		}
+		if (typeof defaultVal !== "undefined" && input) {
+			input.value = defaultVal;
+			input.select();
+		}
+	};
+	/**
+	* Callback to define
+	*/
+	InputBox.onSubmitRequest = function onSubmitRequest() {};
+	InputBox_default = UIManager.addComponent(InputBox);
+}));
+// src/UI/Components/NpcMenu/NpcMenu.js
+/**
+* Helper: escape HTML
+*/
+function _escapeHTML$5(text) {
+	const div = document.createElement("div");
+	div.textContent = text;
+	return div.innerHTML;
+}
+/**
+* Submit an index
+*/
+function validate() {
+	if (!Number.isInteger(_index) || _index < 0) return;
+	NpcMenu.onSelectMenu(_ownerID, _index + 1);
+}
+/**
+* Pressed cancel, client send "255" as value
+*/
+function cancel$1() {
+	NpcMenu.onSelectMenu(_ownerID, 255);
+}
+/**
+* Select an index, change background color
+*/
+function selectIndex(div) {
+	NpcMenu.getRoot().querySelector(".content").querySelectorAll("div[data-index]").forEach((d) => d.classList.remove("selected"));
+	div.classList.add("selected");
+	_index = parseInt(div.dataset.index, 10);
+}
+var NpcMenu, _index, _ownerID, NpcMenu_default;
+var init_NpcMenu = __esmMin((() => {
+	init_KeyEventHandler();
+	init_DBManager();
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_Elements();
+	init_NpcMenu$2();
+	init_NpcMenu$1();
+	init_InputBox();
+	NpcMenu = new GUIComponent("NpcMenu", NpcMenu_default$1);
+	NpcMenu.render = () => NpcMenu_default$2;
+	/**
+	* Freeze mouse — NPC menu blocks interaction
+	*/
+	NpcMenu.mouseMode = GUIComponent.MouseMode.FREEZE;
+	_index = 0;
+	_ownerID = 0;
+	/**
+	* Initialize component
+	*/
+	NpcMenu.init = function init() {
+		const root = NpcMenu.getRoot();
+		const okBtn = root.querySelector(".ok");
+		if (okBtn) okBtn.addEventListener("click", () => validate());
+		const cancelBtn = root.querySelector(".cancel");
+		if (cancelBtn) cancelBtn.addEventListener("click", () => cancel$1());
+		this._host.style.top = `${Math.max(376, Renderer.height / 2 + 76)}px`;
+		this._host.style.left = `${Math.max(Renderer.width / 3, 20)}px`;
+		this.draggable();
+		const content = root.querySelector(".content");
+		if (content) {
+			content.addEventListener("mousedown", (e) => {
+				const div = e.target.closest("div[data-index]");
+				if (div && content.contains(div)) selectIndex(div);
+				e.stopImmediatePropagation();
+			});
+			content.addEventListener("dblclick", (e) => {
+				const div = e.target.closest("div[data-index]");
+				if (div && content.contains(div)) validate();
+			});
+		}
+	};
+	/**
+	* Clean up events
+	*/
+	NpcMenu.onRemove = function onRemove() {
+		const content = NpcMenu.getRoot().querySelector(".content");
+		if (content) content.innerHTML = "";
+	};
+	/**
+	* Bind KeyDown event
+	*/
+	NpcMenu.onKeyDown = function onKeyDown(event) {
+		if (InputBox_default._host && InputBox_default._host.style.display !== "none" && InputBox_default.__active) return true;
+		if (this._host.style.display === "none") return true;
+		const content = NpcMenu.getRoot().querySelector(".content");
+		switch (event.which) {
+			case KEYS.SPACE:
+			case KEYS.ENTER:
+				validate();
+				break;
+			case KEYS.ESCAPE:
+				cancel$1();
+				break;
+			case KEYS.UP: {
+				const divs = content.querySelectorAll("div[data-index]");
+				_index = Math.max(_index - 1, 0);
+				divs.forEach((d) => d.classList.remove("selected"));
+				if (divs[_index]) {
+					divs[_index].classList.add("selected");
+					divs[_index].scrollIntoView({ block: "nearest" });
+				}
+				break;
+			}
+			case KEYS.DOWN: {
+				const divs = content.querySelectorAll("div[data-index]");
+				_index = Math.min(_index + 1, divs.length - 1);
+				divs.forEach((d) => d.classList.remove("selected"));
+				if (divs[_index]) {
+					divs[_index].classList.add("selected");
+					divs[_index].scrollIntoView({ block: "nearest" });
+				}
+				break;
+			}
+			default: return true;
+		}
+		event.stopImmediatePropagation();
+		return false;
+	};
+	/**
+	* Initialize menu
+	*
+	* @param {string} menu
+	* @param {number} gid - npc id
+	*/
+	NpcMenu.setMenu = function setMenu(menu, gid) {
+		const content = NpcMenu.getRoot().querySelector(".content");
+		const list = menu.split(":");
+		_ownerID = gid;
+		_index = 0;
+		content.innerHTML = "";
+		let j = 0;
+		for (let i = 0, count = list.length; i < count; ++i) if (list[i].length) {
+			const div = document.createElement("div");
+			div.innerHTML = DB.formatMsgToHtml(_escapeHTML$5(list[i]));
+			div.dataset.index = j++;
+			content.appendChild(div);
+		}
+		const first = content.querySelector("div[data-index]");
+		if (first) first.classList.add("selected");
+	};
+	/**
+	* Abstract callback to define
+	*/
+	NpcMenu.onSelectMenu = function onSelectMenu() {};
+	NpcMenu_default = UIManager.addComponent(NpcMenu);
+}));
+// src/DB/System/Formatting.js
+function formatUnixDate$1(unixTimestamp) {
+	const d = /* @__PURE__ */ new Date(unixTimestamp * 1e3);
+	return String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getDate()).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+function formatMsgToHtml(msg) {
+	let hasOpenSpan = false;
+	msg = msg.replace(/\^([0-9a-fA-F]{6})/g, (_, color) => {
+		const close = hasOpenSpan ? "</span>" : "";
+		hasOpenSpan = true;
+		return close + `<span style="color:#${color}">`;
+	});
+	if (hasOpenSpan) msg += "</span>";
+	return msg;
+}
+// src/UI/GUI/TextMarkup.js
+function escapeAttribute(value) {
+	return String(value).replace(/[&"<>]/g, (c) => ATTR_ESCAPES[c]);
+}
+/**
+* Drop the colour codes (chat lines have one colour)
+*
+* @param {string} text
+* @return {string}
+*/
+function stripColorCodes(text) {
+	return String(text).replace(COLOR_CODE$1, "");
+}
+/**
+* Colour codes to spans, each closing the one before
+*
+* @param {string} text
+* @return {string}
+*/
+function colorCodesToHtml(text) {
+	return formatMsgToHtml(String(text));
+}
+/**
+* One link: span.ro-link.<kind>-link, its <INFO> arguments in data-link-info
+*
+* @param {string} tag - ITEM, NAVI, QUEST, TIPBOX, URL or ITEMLINK
+* @param {string} name - the text shown
+* @param {string} info - the <INFO> arguments, comma separated
+* @return {string}
+*/
+function linkHtml(tag, name, info = "") {
+	const kind = LINK_KIND[tag];
+	const text = stripColorCodes(name);
+	return `<span class="ro-link ${kind}-link" data-link="${kind}" data-link-info="${escapeAttribute(info)}" data-link-name="${escapeAttribute(text)}">${text}</span>`;
+}
+/**
+* All of the markup: links, then colours, with each link kept out of the
+* colour around it
+*
+* @param {string} text
+* @return {string}
+*/
+function markupToHtml(text) {
+	if (!text) return "";
+	const links = [];
+	return colorCodesToHtml(String(text).replace(LINK_TAG, (match, tag, name, info) => {
+		links.push(linkHtml(tag, name, info));
+		return `\uE000${links.length - 1}\uE001`;
+	})).replace(LINK_MARK, (match, index) => links[index]);
+}
+var COLOR_CODE$1, LINK_TAG, LINK_KIND, LINK_MARK, LINK_CSS, ATTR_ESCAPES;
+var init_TextMarkup = __esmMin((() => {
+	COLOR_CODE$1 = /\^[0-9A-Fa-f]{6}/g;
+	LINK_TAG = /<(ITEMLINK|ITEM|NAVI|QUEST|TIPBOX|URL)>([\s\S]*?)(?:<INFO>([\s\S]*?)<\/INFO>)?<\/\1>/g;
+	LINK_KIND = {
+		ITEMLINK: "item",
+		ITEM: "item",
+		NAVI: "navi",
+		QUEST: "quest",
+		TIPBOX: "tip",
+		URL: "url"
+	};
+	LINK_MARK = /\uE000(\d+)\uE001/g;
+	LINK_CSS = `
+.ro-link { color: #4a93f4; text-decoration: underline; cursor: pointer; }
+.ro-link:hover { color: #6478ff; }
+.ro-link.url-link { color: #00a3e6; }
+.ro-link.url-link:hover { color: #00b7ef; }
+`;
+	ATTR_ESCAPES = {
+		"&": "&amp;",
+		"\"": "&quot;",
+		"<": "&lt;",
+		">": "&gt;"
+	};
+}));
 // src/DB/Items/ItemType.js
 var ItemType_default;
 var init_ItemType = __esmMin((() => {
@@ -211889,902 +213910,13 @@ var init_Announce = __esmMin((() => {
 	};
 	Announce_default = UIManager.addComponent(Announce);
 }));
-// src/Preferences/ShortCutControls.js
-var ShortCuts$2, ShortCutControls, ShortCutControls_default;
-var init_ShortCutControls = __esmMin((() => {
-	init_Preferences$1();
-	init_KeyEventHandler();
-	ShortCuts$2 = {};
-	ShortCuts$2.F1_1 = {
-		init: {
-			key: KEYS.F1,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE0"
-	};
-	ShortCuts$2.F1_2 = {
-		init: {
-			key: KEYS.F2,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE1"
-	};
-	ShortCuts$2.F1_3 = {
-		init: {
-			key: KEYS.F3,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE2"
-	};
-	ShortCuts$2.F1_4 = {
-		init: {
-			key: KEYS.F4,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE3"
-	};
-	ShortCuts$2.F1_5 = {
-		init: {
-			key: KEYS.F5,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE4"
-	};
-	ShortCuts$2.F1_6 = {
-		init: {
-			key: KEYS.F6,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE5"
-	};
-	ShortCuts$2.F1_7 = {
-		init: {
-			key: KEYS.F7,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE6"
-	};
-	ShortCuts$2.F1_8 = {
-		init: {
-			key: KEYS.F8,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE7"
-	};
-	ShortCuts$2.F1_9 = {
-		init: {
-			key: KEYS.F9,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE8"
-	};
-	ShortCuts$2.F2_1 = {
-		init: {
-			key: KEYS[1],
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE9"
-	};
-	ShortCuts$2.F2_2 = {
-		init: {
-			key: KEYS[2],
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE10"
-	};
-	ShortCuts$2.F2_3 = {
-		init: {
-			key: KEYS[3],
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE11"
-	};
-	ShortCuts$2.F2_4 = {
-		init: {
-			key: KEYS[4],
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE12"
-	};
-	ShortCuts$2.F2_5 = {
-		init: {
-			key: KEYS[5],
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE13"
-	};
-	ShortCuts$2.F2_6 = {
-		init: {
-			key: KEYS[6],
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE14"
-	};
-	ShortCuts$2.F2_7 = {
-		init: {
-			key: KEYS[7],
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE15"
-	};
-	ShortCuts$2.F2_8 = {
-		init: {
-			key: KEYS[8],
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE16"
-	};
-	ShortCuts$2.F2_9 = {
-		init: {
-			key: KEYS[9],
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE17"
-	};
-	ShortCuts$2.F3_1 = {
-		init: {
-			key: KEYS.Q,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE18"
-	};
-	ShortCuts$2.F3_2 = {
-		init: {
-			key: KEYS.W,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE19"
-	};
-	ShortCuts$2.F3_3 = {
-		init: {
-			key: KEYS.E,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE20"
-	};
-	ShortCuts$2.F3_4 = {
-		init: {
-			key: KEYS.R,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE21"
-	};
-	ShortCuts$2.F3_5 = {
-		init: {
-			key: KEYS.T,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE22"
-	};
-	ShortCuts$2.F3_6 = {
-		init: {
-			key: KEYS.Y,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE23"
-	};
-	ShortCuts$2.F3_7 = {
-		init: {
-			key: KEYS.U,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE24"
-	};
-	ShortCuts$2.F3_8 = {
-		init: {
-			key: KEYS.I,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE25"
-	};
-	ShortCuts$2.F3_9 = {
-		init: {
-			key: KEYS.O,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE26"
-	};
-	ShortCuts$2.F4_1 = {
-		init: {
-			key: KEYS.A,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE27"
-	};
-	ShortCuts$2.F4_2 = {
-		init: {
-			key: KEYS.S,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE28"
-	};
-	ShortCuts$2.F4_3 = {
-		init: {
-			key: KEYS.D,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE29"
-	};
-	ShortCuts$2.F4_4 = {
-		init: {
-			key: KEYS.F,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE30"
-	};
-	ShortCuts$2.F4_5 = {
-		init: {
-			key: KEYS.G,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE31"
-	};
-	ShortCuts$2.F4_6 = {
-		init: {
-			key: KEYS.H,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE32"
-	};
-	ShortCuts$2.F4_7 = {
-		init: {
-			key: KEYS.J,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE33"
-	};
-	ShortCuts$2.F4_8 = {
-		init: {
-			key: KEYS.K,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE34"
-	};
-	ShortCuts$2.F4_9 = {
-		init: {
-			key: KEYS.L,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXECUTE35"
-	};
-	ShortCuts$2.ChatRoom = {
-		init: {
-			key: KEYS.C,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ChatRoomCreate",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.Inventory = {
-		init: {
-			key: KEYS.E,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "Inventory",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.PushCart = {
-		init: {
-			key: KEYS.W,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "CartItems",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.Guild = {
-		init: {
-			key: KEYS.G,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "Guild",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.PetInfo = {
-		init: {
-			key: KEYS.J,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "PetInformations",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.Emotions = {
-		init: {
-			key: KEYS.L,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "Emoticons",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.WorldMap = {
-		init: {
-			key: KEYS[0],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "WorldMap",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.Equipment = {
-		init: {
-			key: KEYS.Q,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "Equipment",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.WinStats = {
-		init: {
-			key: KEYS.A,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "WinStats",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.ShortCuts = {
-		init: {
-			key: KEYS.M,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.SkillList = {
-		init: {
-			key: KEYS.S,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "SkillList",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.BasicInfo = {
-		init: {
-			key: KEYS.V,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "BasicInfo",
-		cmd: "EXTEND"
-	};
-	ShortCuts$2.Friends = {
-		init: {
-			key: KEYS.H,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "PartyFriends",
-		cmd: "FRIEND"
-	};
-	ShortCuts$2.Party = {
-		init: {
-			key: KEYS.Z,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "PartyFriends",
-		cmd: "PARTY"
-	};
-	ShortCuts$2.HomunInfo = {
-		init: {
-			key: KEYS.R,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "HomunInformations",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.HomunState = {
-		init: {
-			key: KEYS.T,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "HomunInformations",
-		cmd: "AGGRESSIVE"
-	};
-	ShortCuts$2.MercInfo = {
-		init: {
-			key: KEYS.R,
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "MercenaryInformations",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.MercState = {
-		init: {
-			key: KEYS.T,
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "MercenaryInformations",
-		cmd: "AGGRESSIVE"
-	};
-	ShortCuts$2.Quest = {
-		init: {
-			key: KEYS.U,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "Quest",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.Sit = {
-		init: {
-			key: KEYS.INSERT,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "_SLASHCOMMAND",
-		cmd: "sit"
-	};
-	ShortCuts$2.ChatSize = {
-		init: {
-			key: KEYS.F10,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ChatBox",
-		cmd: "updateHeight"
-	};
-	ShortCuts$2.SkillBarSize = {
-		init: {
-			key: KEYS.F12,
-			alt: false,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCut",
-		cmd: "EXTEND"
-	};
-	ShortCuts$2.Bank = {
-		init: {
-			key: KEYS.B,
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "Bank",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.ClanChat = {
-		init: {
-			key: KEYS.G,
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "Clan",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.Achievement = {
-		init: {
-			key: KEYS.K,
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "Achievement",
-		cmd: "TOGGLE"
-	};
-	ShortCuts$2.Macro1 = {
-		init: {
-			key: KEYS[1],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_1"
-	};
-	ShortCuts$2.Macro2 = {
-		init: {
-			key: KEYS[2],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_2"
-	};
-	ShortCuts$2.Macro3 = {
-		init: {
-			key: KEYS[3],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_3"
-	};
-	ShortCuts$2.Macro4 = {
-		init: {
-			key: KEYS[4],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_4"
-	};
-	ShortCuts$2.Macro5 = {
-		init: {
-			key: KEYS[5],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_5"
-	};
-	ShortCuts$2.Macro6 = {
-		init: {
-			key: KEYS[6],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_6"
-	};
-	ShortCuts$2.Macro7 = {
-		init: {
-			key: KEYS[7],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_7"
-	};
-	ShortCuts$2.Macro8 = {
-		init: {
-			key: KEYS[8],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_8"
-	};
-	ShortCuts$2.Macro9 = {
-		init: {
-			key: KEYS[9],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_9"
-	};
-	ShortCuts$2.Macro10 = {
-		init: {
-			key: KEYS[0],
-			alt: true,
-			ctrl: false,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_MACRO_0"
-	};
-	ShortCuts$2.Flag1 = {
-		init: {
-			key: KEYS[1],
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_FLAG_1"
-	};
-	ShortCuts$2.Flag2 = {
-		init: {
-			key: KEYS[2],
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_FLAG_2"
-	};
-	ShortCuts$2.Flag3 = {
-		init: {
-			key: KEYS[3],
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_FLAG_3"
-	};
-	ShortCuts$2.Flag4 = {
-		init: {
-			key: KEYS[4],
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_FLAG_4"
-	};
-	ShortCuts$2.Flag5 = {
-		init: {
-			key: KEYS[5],
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_FLAG_5"
-	};
-	ShortCuts$2.Flag6 = {
-		init: {
-			key: KEYS[6],
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_FLAG_6"
-	};
-	ShortCuts$2.Flag7 = {
-		init: {
-			key: KEYS[7],
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_FLAG_7"
-	};
-	ShortCuts$2.Flag8 = {
-		init: {
-			key: KEYS[8],
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_FLAG_8"
-	};
-	ShortCuts$2.Flag9 = {
-		init: {
-			key: KEYS[9],
-			alt: false,
-			ctrl: true,
-			shift: false
-		},
-		cust: false,
-		component: "ShortCuts",
-		cmd: "EXECUTE_FLAG_9"
-	};
-	ShortCutControls = { ShortCuts: ShortCuts$2 };
-	ShortCutControls_default = Preferences.get("ShortCutControls", ShortCutControls, 1.2);
-}));
 // src/Controls/BattleMode.js
 /**
 *	Translates the shortcut table into directly indexable format for event processing
 */
 function getKeyTable() {
 	const keySettings = {};
-	const ShortCuts = ShortCutControls_default.ShortCuts;
+	const ShortCuts = ShortCutPreferences.ShortCuts;
 	if (ShortCuts) Object.keys(ShortCuts).forEach((SC) => {
 		let key = ShortCuts[SC].init.key;
 		let shift = ShortCuts[SC].init.shift;
@@ -213243,7 +214375,7 @@ var init_ChatBoxSettings = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$19() {
+function _root$20() {
 	return ChatBox._shadow || ChatBox._host;
 }
 /**
@@ -213287,7 +214419,7 @@ function extractChatMessage$1(inputEl) {
 */
 function flushMessageBuffer() {
 	if (_messageBuffer.length === 0) return;
-	const root = _root$19();
+	const root = _root$20();
 	const messages = _messageBuffer.slice();
 	_messageBuffer = [];
 	const messagesByTab = {};
@@ -213423,7 +214555,7 @@ function stopPropagation$12(event) {
 */
 function onPrivateMessageUserSelection(name) {
 	return function onPrivateMessageUserSelectionClosure() {
-		const nickBox = _root$19().querySelector(".input .username");
+		const nickBox = _root$20().querySelector(".input .username");
 		if (nickBox) nickBox.value = name;
 	};
 }
@@ -213432,7 +214564,7 @@ function onPrivateMessageUserSelection(name) {
 */
 function onChangeTargetMessage(type) {
 	return function onChangeTargetMessageClosure() {
-		const $input = _root$19().querySelector(".input-chatbox");
+		const $input = _root$20().querySelector(".input-chatbox");
 		if ($input) {
 			$input.classList.remove("guild", "party", "clan");
 			if (type & ChatBox.TYPE.PARTY) $input.classList.add("party");
@@ -213478,7 +214610,7 @@ function getScrollLineHeightPx(element) {
 	return 14;
 }
 function makeResizableDiv() {
-	const root = _root$19();
+	const root = _root$20();
 	const resizer = root.querySelector(".event_add_cursor");
 	if (!resizer) return;
 	let originalHeight = 0;
@@ -213531,6 +214663,7 @@ var init_ChatBox = __esmMin((() => {
 	init_ChatBoxSettings();
 	init_Configs();
 	init_EntityManager();
+	init_TextMarkup();
 	MAX_MSG = 400;
 	MAX_LENGTH = 100;
 	MAGIC_NUMBER = 42;
@@ -213622,7 +214755,7 @@ var init_ChatBox = __esmMin((() => {
 	* Initialize UI
 	*/
 	ChatBox.init = function init() {
-		const root = _root$19();
+		const root = _root$20();
 		if (!ContextMenu_default.__loaded) ContextMenu_default.prepare();
 		_heightIndex = _preferences$41.height - 1;
 		ChatBox.updateHeight();
@@ -213985,7 +215118,7 @@ var init_ChatBox = __esmMin((() => {
 	* Clean up the box
 	*/
 	ChatBox.clean = function Clean() {
-		const root = _root$19();
+		const root = _root$20();
 		root.querySelectorAll(".content").forEach((content) => {
 			const matches = content.innerHTML.match(/(blob:[^"]+)/g);
 			if (matches) for (let i = 0, count = matches.length; i < count; ++i) window.URL.revokeObjectURL(matches[i]);
@@ -213999,13 +215132,13 @@ var init_ChatBox = __esmMin((() => {
 		_historyNickName.clear();
 	};
 	ChatBox.toggleChatBattleOption = function toggleChatBattleOption() {
-		const onInput = _root$19().querySelector(".header tr td div.on input");
+		const onInput = _root$20().querySelector(".header tr td div.on input");
 		const tabName = onInput ? onInput.value : "";
 		ChatBoxSettings_default.toggle();
 		ChatBoxSettings_default.updateTab(this.activeTab, tabName);
 	};
 	ChatBox.removeTab = function removeTab() {
-		const root = _root$19();
+		const root = _root$20();
 		const tabEl = root.querySelector(`table.header tr td.tab[data-tab="${this.activeTab}"]`);
 		if (tabEl) tabEl.remove();
 		const contentEl = root.querySelector(`.body .content[data-content="${this.activeTab}"]`);
@@ -214021,7 +215154,7 @@ var init_ChatBox = __esmMin((() => {
 		ChatBoxSettings_default.updateTab(this.activeTab, tabName);
 	};
 	ChatBox.addNewTab = function addNewTab(name, settings) {
-		const root = _root$19();
+		const root = _root$20();
 		if (!name) name = "New Tab";
 		if (!settings) settings = [
 			ChatBox.FILTER.PUBLIC_LOG,
@@ -214074,7 +215207,7 @@ var init_ChatBox = __esmMin((() => {
 		return tabID;
 	};
 	ChatBox.switchTab = function switchTab(tabID) {
-		const root = _root$19();
+		const root = _root$20();
 		root.querySelectorAll("table.header tr td.tab div").forEach((el) => el.classList.remove("on"));
 		root.querySelectorAll(".body .content").forEach((el) => el.classList.remove("active"));
 		this.activeTab = tabID;
@@ -214093,7 +215226,7 @@ var init_ChatBox = __esmMin((() => {
 	* Once append to HTML
 	*/
 	ChatBox.onAppend = function OnAppend() {
-		const root = _root$19();
+		const root = _root$20();
 		const inputEl = root.querySelector(".input");
 		if (inputEl) inputEl.style.display = "none";
 		const bmEl = root.querySelector(".battlemode");
@@ -214122,7 +215255,7 @@ var init_ChatBox = __esmMin((() => {
 	* @return {boolean} found a shortcut ?
 	*/
 	ChatBox.processBattleMode = function processBattleMode(keyId) {
-		const bmEl = _root$19().querySelector(".battlemode");
+		const bmEl = _root$20().querySelector(".battlemode");
 		if (bmEl && bmEl.style.display !== "none" || KEYS.ALT || KEYS.SHIFT || KEYS.CTRL || keyId >= KEYS.F1 && keyId <= KEYS.F24 || KEYS.INSERT) return BattleMode.process(keyId);
 		return false;
 	};
@@ -214130,7 +215263,7 @@ var init_ChatBox = __esmMin((() => {
 	* Key Event Handler
 	*/
 	ChatBox.onKeyDown = function OnKeyDown(event) {
-		const root = _root$19();
+		const root = _root$20();
 		const messageBox = root.querySelector(".input-chatbox");
 		const nickBox = root.querySelector(".input .username");
 		const activeElement = KEYS.getDeepActiveElement();
@@ -214269,7 +215402,7 @@ var init_ChatBox = __esmMin((() => {
 		return false;
 	};
 	ChatBox.toggleChat = function toggleChat() {
-		const messageBox = _root$19().querySelector(".input-chatbox");
+		const messageBox = _root$20().querySelector(".input-chatbox");
 		const activeElement = KEYS.getDeepActiveElement();
 		if (activeElement.tagName === "INPUT" && activeElement !== messageBox) return true;
 		if (document.querySelector("#NpcMenu, #NpcBox")) return true;
@@ -214280,7 +215413,7 @@ var init_ChatBox = __esmMin((() => {
 	* Process ChatBox message
 	*/
 	ChatBox.submit = function Submit() {
-		const root = _root$19();
+		const root = _root$20();
 		const inputEl = root.querySelector(".input");
 		const $user = root.querySelector(".input .username");
 		const $text = root.querySelector(".input-chatbox");
@@ -214338,7 +215471,7 @@ var init_ChatBox = __esmMin((() => {
 	* @see docs/reference/chat/text-parsing.md
 	*/
 	ChatBox.messageToHTML = function messageToHTML(text) {
-		return text.replace(/\^[0-9A-Fa-f]{6}/g, "").split(ITEM_LINK).map((part, i) => {
+		return stripColorCodes(text).split(ITEM_LINK).map((part, i) => {
 			if (!(i % 2)) return ChatBox.escapeHTML(part);
 			const item = DB.parseItemLink(part);
 			return `<span data-item="${ChatBox.escapeHTML(part)}" class="item-link" style="color:#FFFF63; cursor:pointer;">&lt;${ChatBox.escapeHTML(item.name)}&gt;</span>`;
@@ -214350,7 +215483,7 @@ var init_ChatBox = __esmMin((() => {
 	* @see docs/reference/chat/text-parsing.md
 	*/
 	ChatBox.addText = function addText(text, colorType, filterType, color, override) {
-		text = text.replace(/\^[0-9A-Fa-f]{6}/g, "");
+		text = stripColorCodes(text);
 		if (!override && ITEM_LINK.test(text)) {
 			text = ChatBox.messageToHTML(text);
 			override = true;
@@ -214375,7 +215508,7 @@ var init_ChatBox = __esmMin((() => {
 	* Change chatbox's height
 	*/
 	ChatBox.updateHeight = function changeHeight(AlwaysVisible) {
-		const root = _root$19();
+		const root = _root$20();
 		const HeightList = [
 			0,
 			0,
@@ -214432,7 +215565,7 @@ var init_ChatBox = __esmMin((() => {
 	* Save chat from current tab into a file.
 	*/
 	ChatBox.saveCurrentTabChat = function saveCurrentTabChat() {
-		const root = _root$19();
+		const root = _root$20();
 		let data;
 		const tzoffset = (/* @__PURE__ */ new Date()).getTimezoneOffset() * 6e4;
 		let localISOTime = new Date(Date.now() - tzoffset).toISOString().slice(0, -1);
@@ -214448,7 +215581,7 @@ var init_ChatBox = __esmMin((() => {
 		ChatBox.addText(`Chat History [${name}] ${date} can be saved by <a style="color:#F88" download="ChatHistory [${name}] (${date.replace("/", "-")}).html" href="${url}" target="_blank">clicking here</a>.`, ChatBox.TYPE.PUBLIC, ChatBox.FILTER.PUBLIC_LOG, null, true);
 	};
 	ChatBox.applyFontScale = function applyFontScale() {
-		const root = _root$19();
+		const root = _root$20();
 		const scale = clampChatFontScale(_preferences$41.fontScale || 1);
 		const baseFont = 12;
 		const baseLineHeight = 14;
@@ -214469,7 +215602,7 @@ var init_ChatBox = __esmMin((() => {
 		if (message) message.style.lineHeight = `${inputLineHeight}px`;
 	};
 	ChatBox._setupItemLinkHandler = function _setupItemLinkHandler() {
-		const root = _root$19();
+		const root = _root$20();
 		if (!root) return;
 		root.addEventListener("click", (event) => {
 			const link = event.target.closest(".item-link");
@@ -214500,7 +215633,7 @@ var init_ChatBox = __esmMin((() => {
 		ItemInfo.setItem(item);
 	});
 	ChatBox.insertText = function(text) {
-		const input = _root$19().querySelector(".input-chatbox");
+		const input = _root$20().querySelector(".input-chatbox");
 		if (!input) return;
 		input.appendChild(document.createTextNode(text));
 		input.focus();
@@ -214817,7 +215950,7 @@ var init_ItemCompare$1 = __esmMin((() => {
 /**
 * Helper: escape HTML
 */
-function _escapeHTML$5(text) {
+function _escapeHTML$4(text) {
 	const div = document.createElement("div");
 	div.textContent = text;
 	return div.innerHTML;
@@ -214835,7 +215968,7 @@ function addCard$1(cardList, itemId, index, slotCount) {
 	const card = DB.getItemInfo(itemId);
 	if (itemId && card) {
 		file = "item/" + card.identifiedResourceName + ".bmp";
-		name = `<div class="name">${_escapeHTML$5(card.identifiedDisplayName)}</div>`;
+		name = `<div class="name">${_escapeHTML$4(card.identifiedDisplayName)}</div>`;
 	} else if (index < slotCount) file = "empty_card_slot.bmp";
 	else file = "basic_interface/coparison_disable_card_slot.bmp";
 	if (!cardList) return;
@@ -215127,7 +216260,7 @@ var init_ItemCompare = __esmMin((() => {
 		}
 		if (descInner) {
 			const rawDesc = item.IsIdentified ? it.identifiedDescriptionName : it.unidentifiedDescriptionName;
-			descInner.innerHTML = DB.formatMsgToHtml(_escapeHTML$5(rawDesc));
+			descInner.innerHTML = DB.formatMsgToHtml(_escapeHTML$4(rawDesc));
 			resize$4(descInner.offsetHeight + 45);
 		}
 	};
@@ -215373,331 +216506,6 @@ var init_ItemInfo$2 = __esmMin((() => {
 var ItemInfo_default$1;
 var init_ItemInfo$1 = __esmMin((() => {
 	ItemInfo_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n\r\n.ItemInfo {\r\n	position: relative;\r\n	width: 280px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .container {\r\n	height: 140px;\r\n	position: relative;\r\n	box-shadow:\r\n		white 0px 0px 0px 3px inset,\r\n		rgb(192, 192, 192) 0px 0px 0px 4px inset;\r\n	background-repeat: no-repeat;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .event_view {\r\n	position: absolute;\r\n}\r\n.ItemInfo .event_view .view {\r\n	position: absolute;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	top: 6px;\r\n	left: 6px;\r\n}\r\n.ItemInfo .collection {\r\n	position: absolute;\r\n	top: 11px;\r\n	left: 10px;\r\n	width: 75px;\r\n	height: 100px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .title {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 86px;\r\n	width: 185px;\r\n	height: 14px;\r\n	padding-left: 4px;\r\n	padding-top: 6px;\r\n	text-shadow: 1px 1px 0px white;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n.ItemInfo .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	display: block;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n}\r\n.ItemInfo .description {\r\n	position: absolute;\r\n	top: 35px;\r\n	left: 100px;\r\n	line-height: 18px;\r\n	width: 170px;\r\n	height: 75px;\r\n	overflow-y: auto;\r\n}\r\n.ItemInfo .description .description-inner {\r\n	width: 150px;\r\n	white-space: pre-wrap;\r\n}\r\n.ItemInfo .extend {\r\n	position: absolute;\r\n	right: 4px;\r\n	bottom: 3px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n.ItemInfo .cardlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .cardlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .cardlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .cardlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .cardlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .cardlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .book_open {\r\n	margin-top: 6px;\r\n	margin-left: 7px;\r\n}\r\n.ItemInfo .book_read {\r\n	position: absolute;\r\n	margin-top: 7px;\r\n}\r\n\r\n.ItemInfo .overlay_open {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 7px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n.ItemInfo .overlay_read {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 27px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n\r\n.ItemInfo .optionlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .optionlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .optionlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .optionlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .optionlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .optionlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .title.damaged {\r\n	text-shadow: red 1px 1px 0px;\r\n}\r\n\r\n.ItemInfo .preview-action {\r\n	padding-top: 115px;\r\n	padding-left: 9px;\r\n}\r\n\r\n.moveinfo-label {\r\n	color: #000000;\r\n	display: block;\r\n	text-decoration: underline;\r\n}\r\n\r\n#moveinfo-tooltip {\r\n	position: absolute;\r\n	display: none;\r\n	pointer-events: none;\r\n	z-index: 9999;\r\n	background: #e6e7ef;\r\n	border: 2px solid #bdbdee;\r\n	padding: 6px 8px;\r\n	color: #183984;\r\n	white-space: nowrap;\r\n	border-radius: 8px;\r\n}\r\n\r\n.ItemInfo .btn_mounting {\r\n	border: 0;\r\n	width: 80px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n";
-}));
-// src/UI/UIVersionManager.js
-var _UIAliases, UIVersionManager;
-var init_UIVersionManager = __esmMin((() => {
-	init_Configs();
-	init_PacketVerManager();
-	_UIAliases = {};
-	UIVersionManager = class UIVersionManager {
-		static getUIAlias(name) {
-			return name in _UIAliases ? _UIAliases[name] : false;
-		}
-		static selectUIVersion(publicName, versionInfo) {
-			let SelectedUI = versionInfo.default;
-			let _maxDate = 0;
-			function getUIbyGameMode(gameMode) {
-				if (typeof gameMode === "object" && Object.keys(gameMode).length > 0) for (const [keydate, UI] of Object.entries(gameMode)) {
-					const dateNum = parseInt(keydate);
-					if (PacketVerManager_default.value >= dateNum && dateNum > _maxDate) {
-						SelectedUI = UI;
-						_maxDate = dateNum;
-					}
-				}
-			}
-			getUIbyGameMode(versionInfo.common);
-			if (Configs.get("renewal")) getUIbyGameMode(versionInfo.re);
-			else getUIbyGameMode(versionInfo.prere);
-			_UIAliases[publicName] = SelectedUI.name;
-			console.log("%c[UIVersion] " + publicName + ": ", "color:#007000", SelectedUI.name);
-			return SelectedUI;
-		}
-		static getUIController(publicName, versionInfo, options = {}) {
-			const CONTROLLER_OWN = /* @__PURE__ */ new Set([
-				"selectUIVersion",
-				"selectUIVersionWithJob",
-				"selectSpecificUIVersion",
-				"selectUIVersionDefault",
-				"getUI"
-			]);
-			let _selectedUI;
-			const _pending = Object.create(null);
-			function _applyPending() {
-				if (_selectedUI) for (const prop in _pending) _selectedUI[prop] = _pending[prop];
-			}
-			const UIController = {
-				selectUIVersion() {
-					_selectedUI = UIVersionManager.selectUIVersion(publicName, versionInfo);
-					_applyPending();
-				},
-				selectUIVersionWithJob(job) {
-					_selectedUI = versionInfo.job[job] || versionInfo.job.default;
-					_UIAliases[publicName] = _selectedUI.name;
-					console.log("[UIVersion] " + publicName + ": ", _selectedUI.name);
-					_applyPending();
-				},
-				selectSpecificUIVersion(version) {
-					_selectedUI = versionInfo.common[version] || versionInfo.default;
-					_UIAliases[publicName] = _selectedUI.name;
-					console.log("[UIVersion] " + publicName + ": ", _selectedUI.name);
-					_applyPending();
-				},
-				selectUIVersionDefault() {
-					_selectedUI = versionInfo.default;
-					_UIAliases[publicName] = _selectedUI.name;
-					_applyPending();
-				},
-				getUI() {
-					return _selectedUI;
-				}
-			};
-			const proxy = new Proxy(UIController, {
-				get(target, prop, receiver) {
-					if (CONTROLLER_OWN.has(prop) || Object.prototype.hasOwnProperty.call(target, prop)) return Reflect.get(target, prop, receiver);
-					if (!_selectedUI) return prop in _pending ? _pending[prop] : void 0;
-					const val = _selectedUI[prop];
-					return typeof val === "function" ? val.bind(_selectedUI) : val;
-				},
-				set(target, prop, value) {
-					if (CONTROLLER_OWN.has(prop) || Object.prototype.hasOwnProperty.call(target, prop)) return Reflect.set(target, prop, value);
-					_pending[prop] = value;
-					if (_selectedUI) _selectedUI[prop] = value;
-					return true;
-				},
-				has(target, prop) {
-					return prop in target || prop in _pending || _selectedUI !== void 0 && prop in _selectedUI;
-				}
-			});
-			UIVersionManager._registry.push({
-				proxy,
-				controller: UIController,
-				versionInfo,
-				publicName,
-				phase: options.phase || null
-			});
-			return proxy;
-		}
-		/**
-		* Select the correct UI version for all map-phase controllers.
-		* Skips job-based controllers (versionInfo.job defined) — those are
-		* selected later via selectUIVersionWithJob() when the job is known.
-		* Also skips char-phase controllers registered via selectAllChar().
-		*/
-		static selectAll() {
-			for (const entry of UIVersionManager._registry) if (!entry.versionInfo.job && entry.phase !== "char") entry.proxy.selectUIVersion();
-		}
-		/**
-		* Select the correct UI version for char-phase controllers
-		* (CharSelect, CharCreate). Called from CharEngine.
-		*/
-		static selectAllChar() {
-			for (const entry of UIVersionManager._registry) if (entry.phase === "char") entry.controller.selectUIVersion();
-		}
-		/**
-		* Select versionInfo.default for every registered controller.
-		* Test-only helper: bypasses PACKETVER/renewal so components work
-		* without a server selection. Not called by the game runtime.
-		*/
-		static selectAllDefaults() {
-			for (const entry of UIVersionManager._registry) entry.controller.selectUIVersionDefault();
-		}
-		static getEquipmentVersion() {
-			if (Configs.get("clientVersionMode") === "PacketVer") {
-				if (PacketVerManager_default.value >= 20090601) return 1;
-				else return 0;
-			}
-			if (Configs.get("clientVersionMode") === "PreRenewal") return 0;
-			return 1;
-		}
-		static getWinStatsVersion() {
-			if (Configs.get("clientVersionMode") === "PacketVer") {
-				if (PacketVerManager_default.value >= 20090601) return 1;
-				else return 0;
-			}
-			if (Configs.get("clientVersionMode") === "PreRenewal") return 0;
-			return 1;
-		}
-		static getInventoryVersion() {
-			if (Configs.get("clientVersionMode") === "PacketVer") {
-				if (PacketVerManager_default.value >= 20090601) return 1;
-				else return 0;
-			}
-			if (Configs.get("clientVersionMode") === "PreRenewal") return 0;
-			return 1;
-		}
-	};
-	UIVersionManager._registry = [];
-}));
-// src/UI/Components/InputBox/InputBox.html?raw
-var InputBox_default$2;
-var init_InputBox$2 = __esmMin((() => {
-	InputBox_default$2 = "<div id=\"inputbox\">\r\n	<div class=\"border\">\r\n		<div class=\"text\">Input number</div>\r\n		<input type=\"text\" value=\"\" />\r\n		<ui-button bg=\"btn_ok.bmp\" hover=\"btn_ok_b.bmp\" down=\"btn_ok_a.bmp\"></ui-button>\r\n	</div>\r\n</div>\r\n";
-}));
-// src/UI/Components/InputBox/InputBox.css?raw
-var InputBox_default$1;
-var init_InputBox$1 = __esmMin((() => {
-	InputBox_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n	z-index: 1000;\r\n}\r\n\r\n#inputbox {\r\n	position: relative;\r\n	width: 274px;\r\n	height: 44px;\r\n	border-radius: 5px;\r\n	background-color: white;\r\n	padding: 2px;\r\n}\r\n#inputbox .border {\r\n	border-radius: 5px;\r\n	border: 1px solid #c1c6c2;\r\n	width: 262px;\r\n	height: 37px;\r\n	padding-top: 5px;\r\n	padding-left: 10px;\r\n}\r\n#inputbox .text {\r\n	border-radius: 5px;\r\n	width: 270px;\r\n	height: 13px;\r\n	overflow: hidden;\r\n}\r\n#inputbox input {\r\n	border: 0;\r\n	background-color: #efefef;\r\n	width: 203px;\r\n	height: 16px;\r\n	margin-top: 3px;\r\n}\r\n#inputbox ui-button {\r\n	width: 42px;\r\n	height: 20px;\r\n	position: absolute;\r\n	bottom: 13px;\r\n	right: 10px;\r\n}\r\n\r\n#inputbox.number {\r\n	width: 174px;\r\n}\r\n#inputbox.number .border {\r\n	width: 162px;\r\n}\r\n#inputbox.number .text {\r\n	width: 170px;\r\n}\r\n#inputbox.number input {\r\n	width: 103px;\r\n}\r\n";
-}));
-// src/UI/Components/InputBox/InputBox.js
-/**
-* Validate input
-*/
-function validate$1() {
-	const root = InputBox.getRoot();
-	const input = root.querySelector("input");
-	let text = input ? input.value : "";
-	if (!InputBox.isPersistent || text.length) {
-		const innerRoot = root.querySelector("#inputbox");
-		if (innerRoot && innerRoot.classList.contains("number")) text = parseInt(text, 10) | 0;
-		InputBox.onSubmitRequest(text);
-	}
-}
-var InputBox, InputBox_default;
-var init_InputBox = __esmMin((() => {
-	init_Renderer();
-	init_KeyEventHandler();
-	init_DBManager();
-	init_UIManager();
-	init_GUIComponent();
-	init_Elements();
-	init_InputBox$2();
-	init_InputBox$1();
-	InputBox = new GUIComponent("InputBox", InputBox_default$1);
-	InputBox.render = () => InputBox_default$2;
-	/**
-	* Freeze mouse — modal dialog
-	*/
-	InputBox.mouseMode = GUIComponent.MouseMode.FREEZE;
-	/**
-	* Capture key events to allow typing in the input
-	*/
-	InputBox.captureKeyEvents = true;
-	/**
-	* Initialize GUI
-	*/
-	InputBox.init = function init() {
-		this.draggable();
-		this._host.style.top = `${(Renderer.height - 120) / 1.5 - 49}px`;
-		this._host.style.left = `${(Renderer.width - 280) / 2 + 1}px`;
-		const root = InputBox.getRoot();
-		const btn = root.querySelector("ui-button");
-		if (btn) btn.addEventListener("click", () => validate$1());
-		const input = root.querySelector("input");
-		if (input) input.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
-		this._overlay = document.createElement("div");
-		this._overlay.className = "win_popup_overlay";
-		this._overlay.style.zIndex = "30";
-		this._overlay.style.position = "fixed";
-		this._overlay.style.top = "0";
-		this._overlay.style.left = "0";
-		this._overlay.style.width = "100%";
-		this._overlay.style.height = "100%";
-		this._overlay.addEventListener("click", () => {
-			InputBox.remove();
-		});
-	};
-	/**
-	* Input Post-Render callback
-	*/
-	InputBox.onAppend = function onAppend() {
-		const input = InputBox.getRoot().querySelector("input");
-		if (input) {
-			input.focus();
-			if (input.value) input.select();
-		}
-	};
-	/**
-	* Remove data from UI
-	*/
-	InputBox.onRemove = function onRemove() {
-		const root = InputBox.getRoot();
-		const input = root.querySelector("input");
-		if (input) {
-			input.value = "";
-			input.removeEventListener("keydown", null);
-		}
-		const text = root.querySelector(".text");
-		if (text) text.textContent = "";
-		if (this._overlay && this._overlay.parentNode) this._overlay.remove();
-	};
-	/**
-	* Key Listener
-	*
-	* @param {object} event
-	* @return {boolean}
-	*/
-	InputBox.onKeyDown = function onKeyDown(event) {
-		if (event.which === KEYS.ENTER) {
-			validate$1();
-			event.stopImmediatePropagation();
-			return false;
-		}
-		if (this.isEditableFocused()) {
-			event.stopImmediatePropagation();
-			return true;
-		}
-		return true;
-	};
-	/**
-	* Set input type
-	*
-	* @param {string} type (number or text)
-	* @param {boolean} isPersistent
-	* @param {string|number} defaultVal
-	* @param {number} itemId
-	*/
-	InputBox.setType = function setType(type, isPersistent, defaultVal, itemId = null) {
-		this.isPersistent = !!isPersistent;
-		const root = InputBox.getRoot();
-		const innerRoot = root.querySelector("#inputbox");
-		const textEl = root.querySelector(".text");
-		const input = root.querySelector("input");
-		if (!this.isPersistent) document.body.appendChild(this._overlay);
-		switch (type) {
-			case "number":
-				innerRoot.classList.add("number");
-				if (textEl) textEl.textContent = DB.getMessage(1259);
-				if (input) input.type = "text";
-				defaultVal = defaultVal || 0;
-				break;
-			case "price":
-				innerRoot.classList.add("number");
-				if (textEl) textEl.textContent = "Input Price";
-				if (input) input.type = "text";
-				defaultVal = defaultVal || 0;
-				break;
-			case "text":
-				innerRoot.classList.remove("number");
-				if (textEl) textEl.textContent = "";
-				if (input) input.type = "text";
-				break;
-			case "shopname":
-				innerRoot.classList.remove("number");
-				if (textEl) textEl.textContent = "Input your Shop Name";
-				if (input) input.type = "text";
-				break;
-			case "pass":
-				innerRoot.classList.remove("number");
-				if (textEl) textEl.textContent = "";
-				if (input) input.type = "password";
-				break;
-			case "mail":
-				innerRoot.classList.remove("number");
-				if (textEl) textEl.textContent = DB.getMessage(300);
-				if (input) input.type = "password";
-				break;
-			case "birthdate":
-				innerRoot.classList.remove("number");
-				if (textEl) textEl.textContent = DB.getMessage(1815);
-				if (input) input.type = "text";
-				break;
-			case "item":
-				innerRoot.classList.add("number");
-				if (textEl) textEl.textContent = DB.getItemInfo(itemId).identifiedDisplayName;
-				if (input) input.type = "text";
-				defaultVal = defaultVal || 0;
-		}
-		if (typeof defaultVal !== "undefined" && input) {
-			input.value = defaultVal;
-			input.select();
-		}
-	};
-	/**
-	* Callback to define
-	*/
-	InputBox.onSubmitRequest = function onSubmitRequest() {};
-	InputBox_default = UIManager.addComponent(InputBox);
 }));
 // src/UI/Components/CartItems/CartItems.html?raw
 var CartItems_default$2;
@@ -220033,6 +220841,14 @@ function createMiniMap({ name, htmlText, cssText, worldMap = null, townInfoToggl
 	const _inn = createAsyncImage();
 	const _kafra = createAsyncImage();
 	/**
+	* @var {Image} the shop the store search pointed to (search_store.bmp)
+	*/
+	const _searchStore = createAsyncImage();
+	/**
+	* @var {object|null} its cell, as g_session.storeSearchX/Y
+	*/
+	let _searchStoreMark = null;
+	/**
 	* @var {Image} minimap image
 	*/
 	const _map = createAsyncImage();
@@ -220080,6 +220896,9 @@ function createMiniMap({ name, htmlText, cssText, worldMap = null, townInfoToggl
 		});
 		Client.loadFile(`${DB.INTERFACE_PATH}information/kafra.bmp`, (dataURI) => {
 			_kafra.src = dataURI;
+		});
+		Client.loadFile(`${DB.INTERFACE_PATH}basic_interface/search_store.bmp`, (dataURI) => {
+			_searchStore.src = dataURI;
 		});
 		root.querySelector(".plus").addEventListener("mousedown", (event) => {
 			MiniMap.updateZoom(1);
@@ -220250,6 +221069,19 @@ function createMiniMap({ name, htmlText, cssText, worldMap = null, townInfoToggl
 			color: `rgb(${color[0]},${color[1]},${color[2]})`,
 			tick: Renderer.tick + time
 		});
+	};
+	/**
+	* Mark the shop the store search pointed to (ZC_SSILIST_ITEM_CLICK_ACK);
+	* a negative cell removes the mark
+	*
+	* @param {number} x
+	* @param {number} y
+	*/
+	MiniMap.setSearchStoreMark = function setSearchStoreMark(x, y) {
+		_searchStoreMark = x > -1 && y > -1 ? {
+			x,
+			y
+		} : null;
 	};
 	/**
 	* Remove a NPC mark from minimap
@@ -220431,6 +221263,7 @@ function createMiniMap({ name, htmlText, cssText, worldMap = null, townInfoToggl
 				_ctx.stroke();
 				_ctx.fill();
 			}
+			if (_searchStoreMark && _searchStore.complete && _searchStore.width) _ctx.drawImage(_searchStore, Math.floor(projectX(_searchStoreMark.x) - 4), Math.floor(projectY(_searchStoreMark.y) - 4), 8, 8);
 		};
 	})();
 	/**
@@ -223405,7 +224238,7 @@ function initialPermutation(src, index) {
 		if (src[index + (j >> 3 & 7)] & mask[j & 7]) tmp[i >> 3 & 7] |= mask[i & 7];
 	}
 	src.set(tmp, index);
-	tmp.set(clean$2);
+	tmp.set(clean$3);
 }
 /**
 * Final permutation (IP^-1).
@@ -223420,7 +224253,7 @@ function finalPermutation(src, index) {
 		if (src[index + (j >> 3 & 7)] & mask[j & 7]) tmp[i >> 3 & 7] |= mask[i & 7];
 	}
 	src.set(tmp, index);
-	tmp.set(clean$2);
+	tmp.set(clean$3);
 }
 /**
 * Transposition (P-BOX).
@@ -223435,7 +224268,7 @@ function transposition(src, index) {
 		if (src[index + (j >> 3)] & mask[j & 7]) tmp[(i >> 3) + 4] |= mask[i & 7];
 	}
 	src.set(tmp, index);
-	tmp.set(clean$2);
+	tmp.set(clean$3);
 }
 /**
 * Expansion (E).
@@ -223454,7 +224287,7 @@ function expansion(src, index) {
 	tmp[6] = (src[index + 6] << 5 | src[index + 7] >> 3) & 63;
 	tmp[7] = (src[index + 7] << 1 | src[index + 4] >> 7) & 63;
 	src.set(tmp, index);
-	tmp.set(clean$2);
+	tmp.set(clean$3);
 }
 /**
 * Substitution boxes (S-boxes).
@@ -223467,7 +224300,7 @@ function substitutionBox(src, index) {
 	let i = 0;
 	for (; i < 4; ++i) tmp[i] = substitutionBox.table[i][src[i * 2 + 0 + index]] & 240 | substitutionBox.table[i][src[i * 2 + 1 + index]] & 15;
 	src.set(tmp, index);
-	tmp.set(clean$2);
+	tmp.set(clean$3);
 }
 /**
 * DES round function.
@@ -223513,9 +224346,9 @@ function shuffleDec(src, index) {
 	tmp[6] = src[index + 5];
 	tmp[7] = shuffleDec.table[src[index + 7]];
 	src.set(tmp, index);
-	tmp.set(clean$2);
+	tmp.set(clean$3);
 }
-var WASM_DATA_OFFSET, mask, tmp, tmp2, clean$2, GameFileDecrypt;
+var WASM_DATA_OFFSET, mask, tmp, tmp2, clean$3, GameFileDecrypt;
 var init_GameFileDecrypt = __esmMin((() => {
 	init_gameFileDecrypt();
 	WASM_DATA_OFFSET = 704;
@@ -223531,7 +224364,7 @@ var init_GameFileDecrypt = __esmMin((() => {
 	]);
 	tmp = /* @__PURE__ */ new Uint8Array(8);
 	tmp2 = /* @__PURE__ */ new Uint8Array(8);
-	clean$2 = /* @__PURE__ */ new Uint8Array(8);
+	clean$3 = /* @__PURE__ */ new Uint8Array(8);
 	initialPermutation.table = new Uint8Array([
 		58,
 		50,
@@ -225372,11 +226205,11 @@ var init_World = __esmMin((() => {
 function lightmapTexel(value) {
 	return (value >> 4) * 17;
 }
-var vec3$4, vec4$8, GND;
+var vec3$4, vec4$9, GND;
 var init_Ground = __esmMin((() => {
 	init_BinaryReader();
 	init_gl_matrix();
-	({vec3: vec3$4, vec4: vec4$8} = gl_matrix_default);
+	({vec3: vec3$4, vec4: vec4$9} = gl_matrix_default);
 	GND = class {
 		constructor(data) {
 			if (data) this.load(data);
@@ -225742,7 +226575,7 @@ var init_Ground = __esmMin((() => {
 					d[0] = (x + 0) * 2;
 					d[1] = cell.height[2];
 					d[2] = (y + 1) * 2;
-					vec4$8.calcNormal(a, b, c, d, tmp[x + y * width]);
+					vec4$9.calcNormal(a, b, c, d, tmp[x + y * width]);
 				}
 			}
 			for (y = 0; y < height; ++y) for (x = 0; x < width; ++x) {
@@ -227649,7 +228482,7 @@ function isPending() {
 * @return {string}
 */
 function message$2(id) {
-	return String(DB.getMessage(id, FALLBACK[id] || "")).replace(/\^[0-9a-fA-F]{6}/g, "");
+	return stripColorCodes(DB.getMessage(id, FALLBACK[id] || ""));
 }
 /**
 * Item name, or '' when the client does not know the item.
@@ -227657,7 +228490,7 @@ function message$2(id) {
 * @param {number} itemId
 * @return {string}
 */
-function itemName(itemId) {
+function itemName$1(itemId) {
 	const info = DB.getItemInfo(itemId);
 	if (!info || info === DB.getItemInfo(-1)) return "";
 	return info.identifiedDisplayName || "";
@@ -227685,6 +228518,7 @@ var init_PrivateAirship = __esmMin((() => {
 	init_Elements();
 	init_PrivateAirship$2();
 	init_PrivateAirship$1();
+	init_TextMarkup();
 	MSG$1 = {
 		PAYMENT: 3330,
 		USE_ITEM: 3329,
@@ -227804,7 +228638,7 @@ var init_PrivateAirship = __esmMin((() => {
 		let row = 0;
 		for (let i = 0; i < items.length; i++) {
 			const itemId = items[i];
-			const name = itemName(itemId);
+			const name = itemName$1(itemId);
 			if (!name) continue;
 			row++;
 			const button = document.createElement("div");
@@ -231896,165 +232730,6 @@ var WhisperBox_default;
 var init_WhisperBox$1 = __esmMin((() => {
 	WhisperBox_default = ":host {\r\n	width: 280px;\r\n	height: 156px;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n\r\n.whisper-container {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 156px;\r\n	border: 1px solid white;\r\n	border-radius: 5px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	display: flex;\r\n	flex-direction: column;\r\n	overflow: hidden;\r\n	color: #ffffff;\r\n	min-width: 150px;\r\n	min-height: 100px;\r\n}\r\n\r\n.whisper-header {\r\n	background: rgba(255, 255, 255, 0.2);\r\n	height: 18px;\r\n	padding: 0 5px;\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: space-between;\r\n	color: #ffffff;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n	cursor: move;\r\n}\r\n\r\n.whisper-header .close {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n.whisper-body {\r\n	flex: 1;\r\n	padding: 0 2px 2px 5px;\r\n	overflow: hidden;\r\n	border-bottom: 1px solid white;\r\n}\r\n\r\n.whisper-body .contentwrapper {\r\n	height: 100%;\r\n}\r\n\r\n.whisper-body .content {\r\n	height: 100%;\r\n	overflow-y: auto;\r\n	font-size: 12px;\r\n	text-shadow: 1px 1px 0px #000;\r\n	word-break: break-all;\r\n	line-height: 14px;\r\n}\r\n\r\n.whisper-footer {\r\n	height: 25px;\r\n	position: relative;\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n\r\n.whisper-footer .input-wrapper {\r\n	display: flex;\r\n	align-items: center;\r\n	height: 23px;\r\n	width: calc(100% - 25px);\r\n	overflow: hidden;\r\n}\r\n\r\n.whisper-footer .message {\r\n	width: 100%;\r\n	padding-left: 2px;\r\n	line-height: 18px;\r\n	outline: none;\r\n	white-space: nowrap;\r\n	overflow-x: hidden;\r\n	overflow-y: hidden;\r\n	color: #ffffff;\r\n	font-size: 12px;\r\n	display: inline-block;\r\n}\r\n\r\n.whisper-container img {\r\n	max-height: 1.25em;\r\n	width: auto;\r\n	vertical-align: middle;\r\n	background: transparent !important;\r\n}\r\n\r\n.whisper-footer .resizer {\r\n	position: absolute;\r\n	right: 0px;\r\n	bottom: 1px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n";
 }));
-// src/UI/Components/NpcMenu/NpcMenu.html?raw
-var NpcMenu_default$2;
-var init_NpcMenu$2 = __esmMin((() => {
-	NpcMenu_default$2 = "<div id=\"NpcMenu\">\r\n	<div class=\"container\">\r\n		<div class=\"middle\">\r\n			<span class=\"title\"></span>\r\n			<div class=\"content\"></div>\r\n		</div>\r\n		<ui-button class=\"btn cancel\" bg=\"btn_cancel.bmp\" hover=\"btn_cancel_a.bmp\" down=\"btn_cancel_b.bmp\"></ui-button>\r\n		<ui-button class=\"btn ok\" bg=\"btn_ok.bmp\" hover=\"btn_ok_a.bmp\" down=\"btn_ok_b.bmp\"></ui-button>\r\n	</div>\r\n</div>\r\n";
-}));
-// src/UI/Components/NpcMenu/NpcMenu.css?raw
-var NpcMenu_default$1;
-var init_NpcMenu$1 = __esmMin((() => {
-	NpcMenu_default$1 = ":host {\r\n	width: 276px;\r\n	height: 116px;\r\n	top: 285px;\r\n	left: 100px;\r\n}\r\n\r\n#NpcMenu {\r\n	position: absolute;\r\n	border-radius: 5px;\r\n	width: 276px;\r\n	height: 116px;\r\n	background-color: white;\r\n	padding: 2px;\r\n}\r\n\r\n#NpcMenu .title {\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	display: block;\r\n	width: 260px;\r\n	padding-left: 3px;\r\n	padding-top: 3px;\r\n}\r\n\r\n#NpcMenu .container {\r\n	border-radius: 5px;\r\n	border: 1px solid #c1c6c2;\r\n	width: 269px;\r\n	height: 109px;\r\n	padding-left: 5px;\r\n	padding-top: 5px;\r\n}\r\n\r\n#NpcMenu .middle {\r\n	overflow-x: hidden;\r\n	overflow-y: scroll;\r\n}\r\n\r\n#NpcMenu .content {\r\n	white-space: pre-wrap;\r\n	background-color: #f9f9f9;\r\n	width: 260px;\r\n	height: 80px;\r\n	padding-left: 3px;\r\n	margin-top: 5px;\r\n}\r\n\r\n#NpcMenu .content div {\r\n	width: auto;\r\n	height: 17px;\r\n	display: block;\r\n	padding-top: 3px;\r\n	padding-left: 5px;\r\n}\r\n\r\n#NpcMenu .content div.selected {\r\n	background-color: #cde0ff;\r\n}\r\n\r\n#NpcMenu .btn {\r\n	position: absolute;\r\n	width: 42px;\r\n	height: 20px;\r\n	bottom: 5px;\r\n}\r\n\r\n#NpcMenu .cancel {\r\n	right: 4px;\r\n}\r\n\r\n#NpcMenu .ok {\r\n	right: 50px;\r\n}\r\n";
-}));
-// src/UI/Components/NpcMenu/NpcMenu.js
-/**
-* Helper: escape HTML
-*/
-function _escapeHTML$4(text) {
-	const div = document.createElement("div");
-	div.textContent = text;
-	return div.innerHTML;
-}
-/**
-* Submit an index
-*/
-function validate() {
-	if (!Number.isInteger(_index) || _index < 0) return;
-	NpcMenu.onSelectMenu(_ownerID, _index + 1);
-}
-/**
-* Pressed cancel, client send "255" as value
-*/
-function cancel$1() {
-	NpcMenu.onSelectMenu(_ownerID, 255);
-}
-/**
-* Select an index, change background color
-*/
-function selectIndex(div) {
-	NpcMenu.getRoot().querySelector(".content").querySelectorAll("div[data-index]").forEach((d) => d.classList.remove("selected"));
-	div.classList.add("selected");
-	_index = parseInt(div.dataset.index, 10);
-}
-var NpcMenu, _index, _ownerID, NpcMenu_default;
-var init_NpcMenu = __esmMin((() => {
-	init_KeyEventHandler();
-	init_DBManager();
-	init_Renderer();
-	init_UIManager();
-	init_GUIComponent();
-	init_Elements();
-	init_NpcMenu$2();
-	init_NpcMenu$1();
-	init_InputBox();
-	NpcMenu = new GUIComponent("NpcMenu", NpcMenu_default$1);
-	NpcMenu.render = () => NpcMenu_default$2;
-	/**
-	* Freeze mouse — NPC menu blocks interaction
-	*/
-	NpcMenu.mouseMode = GUIComponent.MouseMode.FREEZE;
-	_index = 0;
-	_ownerID = 0;
-	/**
-	* Initialize component
-	*/
-	NpcMenu.init = function init() {
-		const root = NpcMenu.getRoot();
-		const okBtn = root.querySelector(".ok");
-		if (okBtn) okBtn.addEventListener("click", () => validate());
-		const cancelBtn = root.querySelector(".cancel");
-		if (cancelBtn) cancelBtn.addEventListener("click", () => cancel$1());
-		this._host.style.top = `${Math.max(376, Renderer.height / 2 + 76)}px`;
-		this._host.style.left = `${Math.max(Renderer.width / 3, 20)}px`;
-		this.draggable();
-		const content = root.querySelector(".content");
-		if (content) {
-			content.addEventListener("mousedown", (e) => {
-				const div = e.target.closest("div[data-index]");
-				if (div && content.contains(div)) selectIndex(div);
-				e.stopImmediatePropagation();
-			});
-			content.addEventListener("dblclick", (e) => {
-				const div = e.target.closest("div[data-index]");
-				if (div && content.contains(div)) validate();
-			});
-		}
-	};
-	/**
-	* Clean up events
-	*/
-	NpcMenu.onRemove = function onRemove() {
-		const content = NpcMenu.getRoot().querySelector(".content");
-		if (content) content.innerHTML = "";
-	};
-	/**
-	* Bind KeyDown event
-	*/
-	NpcMenu.onKeyDown = function onKeyDown(event) {
-		if (InputBox_default._host && InputBox_default._host.style.display !== "none" && InputBox_default.__active) return true;
-		if (this._host.style.display === "none") return true;
-		const content = NpcMenu.getRoot().querySelector(".content");
-		switch (event.which) {
-			case KEYS.SPACE:
-			case KEYS.ENTER:
-				validate();
-				break;
-			case KEYS.ESCAPE:
-				cancel$1();
-				break;
-			case KEYS.UP: {
-				const divs = content.querySelectorAll("div[data-index]");
-				_index = Math.max(_index - 1, 0);
-				divs.forEach((d) => d.classList.remove("selected"));
-				if (divs[_index]) {
-					divs[_index].classList.add("selected");
-					divs[_index].scrollIntoView({ block: "nearest" });
-				}
-				break;
-			}
-			case KEYS.DOWN: {
-				const divs = content.querySelectorAll("div[data-index]");
-				_index = Math.min(_index + 1, divs.length - 1);
-				divs.forEach((d) => d.classList.remove("selected"));
-				if (divs[_index]) {
-					divs[_index].classList.add("selected");
-					divs[_index].scrollIntoView({ block: "nearest" });
-				}
-				break;
-			}
-			default: return true;
-		}
-		event.stopImmediatePropagation();
-		return false;
-	};
-	/**
-	* Initialize menu
-	*
-	* @param {string} menu
-	* @param {number} gid - npc id
-	*/
-	NpcMenu.setMenu = function setMenu(menu, gid) {
-		const content = NpcMenu.getRoot().querySelector(".content");
-		const list = menu.split(":");
-		_ownerID = gid;
-		_index = 0;
-		content.innerHTML = "";
-		let j = 0;
-		for (let i = 0, count = list.length; i < count; ++i) if (list[i].length) {
-			const div = document.createElement("div");
-			div.innerHTML = DB.formatMsgToHtml(_escapeHTML$4(list[i]));
-			div.dataset.index = j++;
-			content.appendChild(div);
-		}
-		const first = content.querySelector("div[data-index]");
-		if (first) first.classList.add("selected");
-	};
-	/**
-	* Abstract callback to define
-	*/
-	NpcMenu.onSelectMenu = function onSelectMenu() {};
-	NpcMenu_default = UIManager.addComponent(NpcMenu);
-}));
 // src/Engine/MapEngine/Friends.js
 var Friends_exports = /* @__PURE__ */ __exportAll({ default: () => FriendEngine });
 /**
@@ -232523,14 +233198,14 @@ var init_WhisperBox = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$18() {
+function _root$19() {
 	return PartyHelper._shadow || PartyHelper._host;
 }
 /**
 * Validate and process form data
 */
 function onValidate$1() {
-	const root = _root$18();
+	const root = _root$19();
 	const PartyFriends = UIManager.getComponent("PartyFriends");
 	switch (_type$5) {
 		case PartyHelper.Type.CREATE: {
@@ -232593,7 +233268,7 @@ var init_PartyHelper = __esmMin((() => {
 	* Initialize component event listeners
 	*/
 	PartyHelper.init = function init() {
-		const root = _root$18();
+		const root = _root$19();
 		const baseBtn = root.querySelector(".base");
 		if (baseBtn) baseBtn.addEventListener("mousedown", (e) => {
 			e.stopImmediatePropagation();
@@ -232629,7 +233304,7 @@ var init_PartyHelper = __esmMin((() => {
 				off.classList.remove("off");
 				off.classList.add("on");
 				const prefs = WhisperBox.preferences;
-				const rootEl = _root$18();
+				const rootEl = _root$19();
 				const strangerOn = rootEl.querySelector(".open1to1Stranger .on");
 				const friendOn = rootEl.querySelector(".open1to1Friend .on");
 				const alarmOn = rootEl.querySelector(".alarm1to1 .on");
@@ -232692,7 +233367,7 @@ var init_PartyHelper = __esmMin((() => {
 	*/
 	PartyHelper.onAppend = function onAppend() {
 		const base = UIManager.getComponent("PartyFriends");
-		const root = _root$18();
+		const root = _root$19();
 		const partyContent = root.querySelector(".party-content");
 		const friendContent = root.querySelector(".friend-content");
 		if (partyContent) partyContent.style.display = "none";
@@ -232709,7 +233384,7 @@ var init_PartyHelper = __esmMin((() => {
 	* Cleanup on window removal
 	*/
 	PartyHelper.onRemove = function onRemove() {
-		const root = _root$18();
+		const root = _root$19();
 		const partyContent = root.querySelector(".party-content");
 		const friendContent = root.querySelector(".friend-content");
 		if (partyContent) partyContent.style.display = "none";
@@ -232723,7 +233398,7 @@ var init_PartyHelper = __esmMin((() => {
 	* @param {number} type
 	*/
 	PartyHelper.setType = function setType(type) {
-		const root = _root$18();
+		const root = _root$19();
 		root.querySelectorAll(".content").forEach((el) => el.classList.remove("disabled"));
 		const footer = root.querySelector(".footer");
 		if (footer) footer.style.display = "block";
@@ -232808,7 +233483,7 @@ var init_PartyHelper = __esmMin((() => {
 	* @param {boolean} editable
 	*/
 	PartyHelper.setOptions = function setOptions(options, editable) {
-		const root = _root$18();
+		const root = _root$19();
 		function swap(off) {
 			const on = off.parentNode.querySelector(".on");
 			const tmp = on.style.backgroundImage;
@@ -232839,7 +233514,7 @@ var init_PartyHelper = __esmMin((() => {
 	* @param {object} options
 	*/
 	PartyHelper.setFriendOptions = function setFriendOptions(options) {
-		const root = _root$18();
+		const root = _root$19();
 		function swap(off) {
 			const on = off.parentNode.querySelector(".on");
 			on.className = "off";
@@ -233213,7 +233888,7 @@ var init_Rodex$2 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$17() {
+function _root$18() {
 	return Rodex._shadow || Rodex._host;
 }
 function onClickClose$2(e) {
@@ -233263,7 +233938,7 @@ function onClickTab(e) {
 	Rodex.page = 0;
 	const element = e.currentTarget;
 	const id = element.id.replace("tab_", "");
-	const root = _root$17();
+	const root = _root$18();
 	root.querySelectorAll(".nav-item.active").forEach((el) => el.classList.remove("active"));
 	element.classList.add("active");
 	if (id >= 0 && id <= 2) {
@@ -233274,7 +233949,7 @@ function onClickTab(e) {
 function onClickSearchTitle(e) {
 	e.stopImmediatePropagation();
 	Rodex.searchType = 1;
-	const root = _root$17();
+	const root = _root$18();
 	Client.loadFile(DB.INTERFACE_PATH + "basic_interface/rodexsystem/renewal/checkbox_search_off.bmp", (data) => {
 		const el = root.querySelector(".search-sender");
 		if (el) el.style.backgroundImage = `url(${data})`;
@@ -233287,7 +233962,7 @@ function onClickSearchTitle(e) {
 function onClickSearchSender(e) {
 	e.stopImmediatePropagation();
 	Rodex.searchType = 2;
-	const root = _root$17();
+	const root = _root$18();
 	Client.loadFile(DB.INTERFACE_PATH + "basic_interface/rodexsystem/renewal/checkbox_search_on.bmp", (data) => {
 		const el = root.querySelector(".search-sender");
 		if (el) el.style.backgroundImage = `url(${data})`;
@@ -233299,7 +233974,7 @@ function onClickSearchSender(e) {
 }
 function onClickSearchButton(e) {
 	e.stopImmediatePropagation();
-	const root = _root$17();
+	const root = _root$18();
 	const search = root.querySelector(".search").value;
 	root.querySelectorAll(".nav-item.active").forEach((el) => el.classList.remove("active"));
 	root.querySelector("#tab_3").classList.add("active");
@@ -233375,7 +234050,7 @@ var init_Rodex$1 = __esmMin((() => {
 	* Bind the window controls once
 	*/
 	Rodex.init = function init() {
-		const root = _root$17();
+		const root = _root$18();
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".close").addEventListener("click", onClickClose$2);
 		root.querySelector(".refresh").addEventListener("click", onClickRefresh);
@@ -233393,7 +234068,7 @@ var init_Rodex$1 = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	Rodex.onAppend = function OnAppend() {
-		const root = _root$17();
+		const root = _root$18();
 		this._host.style.top = `${Math.min(Math.max(0, _preferences$37.y), Renderer.height - this._host.offsetHeight)}px`;
 		this._host.style.left = `${Math.min(Math.max(0, _preferences$37.x), Renderer.width - this._host.offsetWidth)}px`;
 		root.querySelector(".search").value = "";
@@ -233428,7 +234103,7 @@ var init_Rodex$1 = __esmMin((() => {
 		this.focus();
 	};
 	Rodex.createRodexList = function createRodexList(tabID = 0, search = false, term = "") {
-		const root = _root$17();
+		const root = _root$18();
 		const content = root.querySelector(".mail-list");
 		content.innerHTML = "";
 		let mail_list = [];
@@ -233498,7 +234173,7 @@ var init_Rodex$1 = __esmMin((() => {
 		}
 	};
 	Rodex.updateDeletedMailContent = function updateDeletedMailContent(openType, MailID) {
-		const root = _root$17();
+		const root = _root$18();
 		const mailEl = root.querySelector(`#mail_${MailID}`);
 		if (mailEl) {
 			mailEl.textContent = DB.getMessage(2907);
@@ -233530,7 +234205,7 @@ var init_Rodex$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$16(comp) {
+function _root$17(comp) {
 	return comp._shadow || comp._host;
 }
 /**
@@ -233621,7 +234296,7 @@ var init_PartyMemberExternal = __esmMin((() => {
 	*/
 	PartyMemberExternal.init = function init() {
 		const self = this;
-		const root = _root$16(this);
+		const root = _root$17(this);
 		root.addEventListener("mousedown", (event) => {
 			self._lastPos = {
 				top: self._host.offsetTop,
@@ -233714,7 +234389,7 @@ var init_PartyMemberExternal = __esmMin((() => {
 	* @param {object} player
 	*/
 	PartyMemberExternal.update = function update(player) {
-		const root = _root$16(this);
+		const root = _root$17(this);
 		if (!root) return;
 		const level = player.baseLevel || player.level || player.Level || 0;
 		const jobID = player.class_ || player.job || player.Job || 0;
@@ -233766,7 +234441,7 @@ var init_PartyMemberExternal = __esmMin((() => {
 	* @param {number} maxhp
 	*/
 	PartyMemberExternal.updateMemberLife = function updateMemberLife(hp, maxhp) {
-		const root = _root$16(this);
+		const root = _root$17(this);
 		if (root) updateCanvasLife(root, hp, maxhp);
 	};
 	PartyMemberExternal_default = UIManager.addComponent(PartyMemberExternal);
@@ -233785,11 +234460,11 @@ var init_Mail$2 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$15() {
+function _root$16() {
 	return Mail._shadow || Mail._host;
 }
 function updatePageMailItems() {
-	const root = _root$15();
+	const root = _root$16();
 	const nextBtn = root.querySelector(".next");
 	if (nextBtn) nextBtn.addEventListener("click", (e) => {
 		e.stopImmediatePropagation();
@@ -233814,7 +234489,7 @@ function updatePageMailItems() {
 * Create messages window size
 */
 function onWindowMailbox() {
-	const root = _root$15();
+	const root = _root$16();
 	Mail.parseMailrefreshinbox();
 	const sendBtn = root.querySelector("#create_mail_send");
 	if (sendBtn) sendBtn.disabled = false;
@@ -233842,7 +234517,7 @@ function onWindowMailbox() {
 	if (title) title.textContent = DB.getMessage(1025);
 }
 function createMailList() {
-	const root = _root$15();
+	const root = _root$16();
 	const content = root.querySelector(".list_item_mail");
 	root.querySelectorAll(".item_mail").forEach((el) => el.remove());
 	if (Mail.list.length == 0) return;
@@ -233897,7 +234572,7 @@ function createMailList() {
 	adjustButtons();
 }
 function adjustButtons() {
-	const root = _root$15();
+	const root = _root$16();
 	if (Mail.list.length == 0) return;
 	const mailLength = Mail.list.mailList.length;
 	if (!(Mail.page > mailLength / Mail.pageSize - 1)) addEventNextAndPrevAdd("next");
@@ -233910,7 +234585,7 @@ function adjustButtons() {
 	if (prevSpan) prevSpan.disabled = mailLength <= Mail.pageSize || Mail.page == 0;
 }
 function addEventNextAndPrevAdd(eventName) {
-	const root = _root$15();
+	const root = _root$16();
 	const overlay = root.querySelector(`.prev_next .overlay_${eventName}`);
 	const text = root.querySelector(`.prev_next .${eventName} span`);
 	if (text) text.classList.add("event_add_cursor");
@@ -233926,7 +234601,7 @@ function addEventNextAndPrevAdd(eventName) {
 	}
 }
 function addEventNextAndPrevRemove(eventName) {
-	const root = _root$15();
+	const root = _root$16();
 	const overlay = root.querySelector(`.prev_next .overlay_${eventName}`);
 	const text = root.querySelector(`.prev_next .${eventName} span`);
 	if (overlay) overlay.style.display = "none";
@@ -233938,7 +234613,7 @@ function offCreateMessagesOnWindowMailbox(event) {
 	removeCreateAllItem();
 }
 function sendCreateMessagesMail(event) {
-	const root = _root$15();
+	const root = _root$16();
 	event.stopImmediatePropagation();
 	const zenyOk = root.querySelector("#zeny_ok");
 	if (zenyOk && window.getComputedStyle(zenyOk).display !== "none") {
@@ -233973,7 +234648,7 @@ function openWindowCreateMessages(event) {
 * Open Create messages window size
 */
 function onWindowCreateMessages() {
-	const root = _root$15();
+	const root = _root$16();
 	removeCreateAllItem();
 	offWindowListMail();
 	Client.loadFile(DB.INTERFACE_PATH + "basic_interface/maillist2_bg.bmp", (url) => {
@@ -233984,7 +234659,7 @@ function onWindowCreateMessages() {
 	if (title) title.textContent = DB.getMessage(1026);
 }
 function offWindowListMail() {
-	const root = _root$15();
+	const root = _root$16();
 	const prevNext = root.querySelector(".prev_next");
 	if (prevNext) prevNext.style.display = "none";
 	const blockMail = root.querySelector(".block_mail");
@@ -233995,7 +234670,7 @@ function offWindowListMail() {
 	if (textarea) textarea.focus();
 }
 function onAddZenyInput(event) {
-	const root = _root$15();
+	const root = _root$16();
 	event.stopImmediatePropagation();
 	const zenyAmt = root.querySelector("#zeny_amt");
 	if (zenyAmt) zenyAmt.style.display = "none";
@@ -234010,7 +234685,7 @@ function onAddZenyInput(event) {
 	Mail.parseMailWinopen(2);
 }
 function onValidZenyInput(event) {
-	const root = _root$15();
+	const root = _root$16();
 	event.stopImmediatePropagation();
 	const zenyAmt = root.querySelector("#zeny_amt");
 	if (zenyAmt) zenyAmt.style.display = "inline-block";
@@ -234072,7 +234747,7 @@ function onDrop$11(event) {
 * Show item name when mouse is over
 */
 function onItemOver$13() {
-	const root = _root$15();
+	const root = _root$16();
 	const idx = parseInt(this.getAttribute("data-index"), 10);
 	const item = Mail.getItemByIndex(idx);
 	if (!item) return;
@@ -234088,7 +234763,7 @@ function onItemOver$13() {
 * Hide the item name
 */
 function onItemOut$14() {
-	const overlay = _root$15().querySelector(".container_item .overlay");
+	const overlay = _root$16().querySelector(".container_item .overlay");
 	if (overlay) overlay.style.display = "none";
 }
 /**
@@ -234234,7 +234909,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	Mail.onAppend = function OnAppend() {
-		const root = _root$15();
+		const root = _root$16();
 		const closeBtn = root.querySelector(".close");
 		if (closeBtn) closeBtn.addEventListener("click", this.onClosePressed.bind(this));
 		const inboxBtn = root.querySelector("#inbox");
@@ -234295,7 +234970,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Add item to inventory
 	*/
 	Mail.addItemSub = function AddItemSub(Index) {
-		const root = _root$15();
+		const root = _root$16();
 		const item = _preferences$36.item_add_email;
 		if (item.index !== Index) return false;
 		if (item.WearState && item.type !== ItemType_default.AMMO && item.type !== ItemType_default.CARD) return false;
@@ -234316,14 +234991,14 @@ var init_Mail$1 = __esmMin((() => {
 	* Send from mail to inventory - Remove item
 	*/
 	Mail.removeItem = function removeItem() {
-		const item = _root$15().querySelector(".item");
+		const item = _root$16().querySelector(".item");
 		if (item) item.remove();
 	};
 	/**
 	* Send from mail to inventory - Remove zenys
 	*/
 	Mail.removeZeny = function removeZeny() {
-		const input = _root$15().querySelector(".input_zeny_amt");
+		const input = _root$16().querySelector(".input_zeny_amt");
 		if (input) input.value = "0";
 	};
 	/**
@@ -234345,7 +235020,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Extend Mail window size
 	*/
 	Mail.resize = function Resize(width, height) {
-		const root = _root$15();
+		const root = _root$16();
 		width = Math.min(Math.max(width, 6), 9);
 		height = Math.min(Math.max(height, 2), 6);
 		const mailEl = root.querySelector("#Mail");
@@ -234397,7 +235072,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Responder to a mail.
 	*/
 	Mail.replyNewMail = function replyNewMail(fromName) {
-		const root = _root$15();
+		const root = _root$16();
 		onWindowCreateMessages();
 		const textTo = root.querySelector(".text_to");
 		if (textTo) textTo.value = fromName.replace(/^(\$|\%)/, "").replace(/\t/g, "");
@@ -234406,7 +235081,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Responder to a mail from friends.
 	*/
 	Mail.replyNewMailFriends = async function replyNewMailFriends(fromName) {
-		const root = _root$15();
+		const root = _root$16();
 		Mail.append();
 		sleep(1).then(() => {
 			onWindowCreateMessages();
@@ -234431,7 +235106,7 @@ var init_Mail$1 = __esmMin((() => {
 		});
 	};
 	Mail.clearFieldsItemZeny = function clearFieldsItemZeny() {
-		const root = _root$15();
+		const root = _root$16();
 		const item = root.querySelector(".item");
 		if (item) item.remove();
 		const zenyInput = root.querySelector(".input_zeny_amt");
@@ -235978,13 +236653,13 @@ var init_GuildCompanion$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$14() {
+function _root$15() {
 	return GuildCompanion.getRoot();
 }
 function open(mode) {
 	_mode = mode;
 	if (!GuildCompanion.__active) GuildCompanion.append();
-	const root = _root$14();
+	const root = _root$15();
 	const companion = root.querySelector(".win.companion");
 	const nameWin = root.querySelector(".win.namebox");
 	const input = root.querySelector(".guildname");
@@ -236038,7 +236713,7 @@ var init_GuildCompanion = __esmMin((() => {
 		}
 	};
 	GuildCompanion.init = function init() {
-		const root = _root$14();
+		const root = _root$15();
 		const nameWin = root.querySelector(".win.namebox");
 		const input = root.querySelector(".guildname");
 		this.draggable(root.querySelector(".companion .titlebar"));
@@ -236189,7 +236864,7 @@ function placeBeside(host, anchorElement, screenWidth, screenHeight) {
 /**
 * UI/GUI/Format.js
 *
-* Number formatting the client's windows share (Utility/Text/StringUtil).
+* Formatting the client's windows share (Utility/Text/StringUtil).
 */
 /**
 * FormatDecimal: round to `precision` decimals and, with trimZeros, drop the
@@ -236205,6 +236880,29 @@ function formatDecimal(value, precision, trimZeros = false) {
 	let text = (Math.round(value * scale) / scale).toFixed(precision);
 	if (trimZeros && text.includes(".")) text = text.replace(/0+$/, "").replace(/\.$/, "");
 	return text;
+}
+/**
+* strftime with the fields the client's msgstringtable formats use
+* (%Y %y %m %d %H %M %S %%), in local time
+*
+* @param {string} format - e.g. MSI_TIME_TYPE2, "%m/%d %H:%M"
+* @param {Date|number} date - a Date, or seconds since the epoch as packets send it
+* @return {string}
+*/
+function formatClientTime(format, date) {
+	const d = date instanceof Date ? date : /* @__PURE__ */ new Date(Number(date) * 1e3);
+	const pad = (value) => String(value).padStart(2, "0");
+	const fields = {
+		Y: String(d.getFullYear()),
+		y: pad(d.getFullYear() % 100),
+		m: pad(d.getMonth() + 1),
+		d: pad(d.getDate()),
+		H: pad(d.getHours()),
+		M: pad(d.getMinutes()),
+		S: pad(d.getSeconds()),
+		"%": "%"
+	};
+	return String(format).replace(/%([YymdHMS%])/g, (_, field) => fields[field]);
 }
 // src/UI/Components/SkillDelayInfo/SkillDelayInfo.html?raw
 var SkillDelayInfo_default$2;
@@ -236224,7 +236922,7 @@ var init_SkillDelayInfo$1 = __esmMin((() => {
 * @param {string} defaultText
 * @return {string}
 */
-function msg$1([name, id], defaultText) {
+function msg$2([name, id], defaultText) {
 	return DB.getClientMessage(name, id, defaultText);
 }
 /**
@@ -236235,7 +236933,7 @@ function msg$1([name, id], defaultText) {
 * @return {string}
 */
 function formatDelay(ms) {
-	return formatDecimal(ms / 1e3, 3, true) + msg$1(MSI$1.SECOND, " sec");
+	return formatDecimal(ms / 1e3, 3, true) + msg$2(MSI$8.SECOND, " sec");
 }
 /**
 * The skill's name: the first line of its description, as the client takes it
@@ -236247,7 +236945,7 @@ function formatDelay(ms) {
 function skillTitle(skillId) {
 	return (String(DB.getSkillDescription(skillId) || "").split(/\r?\n/)[0] || "").replace(/\^[0-9a-fA-F]{6}/g, "").trim() || DB.getSkillName(skillId) || "";
 }
-var MSI$1, LIST_TOP, ROW_HEIGHT, SkillDelayInfo, SkillDelayInfo_default;
+var MSI$8, LIST_TOP, ROW_HEIGHT$1, SkillDelayInfo, SkillDelayInfo_default;
 var init_SkillDelayInfo = __esmMin((() => {
 	init_DBManager();
 	init_SkillConst();
@@ -236261,14 +236959,14 @@ var init_SkillDelayInfo = __esmMin((() => {
 	init_Elements();
 	init_SkillDelayInfo$2();
 	init_SkillDelayInfo$1();
-	MSI$1 = {
+	MSI$8 = {
 		SECOND: ["MSI_SECOND", 1808],
 		DISABLE_FIXEDCASTING_REDUCTION: ["MSI_SKILL_DELAY_FLAG_DISABLE_FIXEDCASTING_REDUCTION", 4329],
 		NOREDUCT: ["MSI_SKILL_DELAY_FLAG_NOREDUCT", 4330],
 		SO_EL_ACTION: ["MSI_SKILL_DELAY_INFO_SO_EL_ACTION", 4335]
 	};
 	LIST_TOP = 104;
-	ROW_HEIGHT = 22;
+	ROW_HEIGHT$1 = 22;
 	SkillDelayInfo = new GUIComponent("SkillDelayInfo", SkillDelayInfo_default$1);
 	SkillDelayInfo.render = () => SkillDelayInfo_default$2;
 	/**
@@ -236320,16 +237018,16 @@ var init_SkillDelayInfo = __esmMin((() => {
 			list.appendChild(el);
 		});
 		const lines = [];
-		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$1(MSI$1.DISABLE_FIXEDCASTING_REDUCTION, ""));
+		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$2(MSI$8.DISABLE_FIXEDCASTING_REDUCTION, ""));
 		if (flag & SKILL_DELAY_FLAG.NOREDUCT) {
 			if (lines.length) lines.push("");
-			lines.push(msg$1(MSI$1.NOREDUCT, ""));
+			lines.push(msg$2(MSI$8.NOREDUCT, ""));
 		}
 		if (skillId === SkillConst_default.SO_EL_ACTION) {
-			const text = msg$1(MSI$1.SO_EL_ACTION, "");
+			const text = msg$2(MSI$8.SO_EL_ACTION, "");
 			if (text) lines.push(text);
 		}
-		const listBottom = LIST_TOP + rows.length * ROW_HEIGHT;
+		const listBottom = LIST_TOP + rows.length * ROW_HEIGHT$1;
 		const description = root.querySelector(".description");
 		const body = root.querySelector("#SkillDelayInfo");
 		if (!lines.length) {
@@ -236362,98 +237060,6 @@ var init_SkillDelayInfo = __esmMin((() => {
 		this.focus();
 	};
 	SkillDelayInfo_default = UIManager.addComponent(SkillDelayInfo);
-}));
-// src/UI/GUI/ButtonTooltip.js
-function box() {
-	if (!_box || !_box.isConnected) {
-		_box = document.createElement("div");
-		_box.className = "ro-button-tooltip";
-		Object.assign(_box.style, BOX_STYLE);
-		document.body.appendChild(_box);
-	}
-	return _box;
-}
-/**
-* Show the tooltip with its top-left at x, y (page pixels), kept on screen
-*
-* @param {string} text
-* @param {number} x
-* @param {number} y
-* @return {HTMLElement|null}
-*/
-function showButtonTooltip(text, x, y) {
-	if (!text) {
-		hideButtonTooltip();
-		return null;
-	}
-	const el = box();
-	el.textContent = text;
-	el.style.display = "block";
-	const maxX = window.innerWidth - el.offsetWidth + EDGE$1;
-	const maxY = window.innerHeight - el.offsetHeight + EDGE$1;
-	el.style.left = `${Math.min(Math.max(x, -3), maxX)}px`;
-	el.style.top = `${Math.min(Math.max(y, -3), maxY)}px`;
-	return el;
-}
-function hideButtonTooltip() {
-	_owner = null;
-	if (_box) _box.style.display = "none";
-}
-/**
-* A window removed or hidden under the mouse sends its button no mouseleave:
-* while a tooltip shows, drop it once its button is gone from the screen
-*/
-function watchOwner() {
-	if (!_owner) return;
-	if (!_owner.isConnected || _owner.getClientRects().length === 0) {
-		hideButtonTooltip();
-		return;
-	}
-	requestAnimationFrame(watchOwner);
-}
-/**
-* Show a tooltip over a button while the mouse is on it
-*
-* @param {Element} button
-* @param {string|function():string} text the text, or a function asked on each hover
-*/
-function attachButtonTooltip(button, text) {
-	if (!button || button.__roTooltip) return;
-	button.__roTooltip = true;
-	button.addEventListener("mouseenter", () => {
-		const value = typeof text === "function" ? text() : text;
-		const rect = button.getBoundingClientRect();
-		if (showButtonTooltip(value, rect.left, rect.top - LIFT$2)) {
-			const watching = _owner !== null;
-			_owner = button;
-			if (!watching) requestAnimationFrame(watchOwner);
-		}
-	});
-	button.addEventListener("mouseleave", hideButtonTooltip);
-	button.addEventListener("mousedown", hideButtonTooltip);
-}
-var BOX_STYLE, LIFT$2, EDGE$1, _box, _owner;
-var init_ButtonTooltip = __esmMin((() => {
-	BOX_STYLE = {
-		position: "fixed",
-		zIndex: "2147483000",
-		pointerEvents: "none",
-		display: "none",
-		whiteSpace: "nowrap",
-		fontFamily: "Arial, \"Liberation Sans\", Arimo, sans-serif",
-		fontSize: "12px",
-		lineHeight: "15px",
-		color: "#ffffff",
-		textShadow: "1px 1px 0 #000000",
-		background: "rgba(0, 0, 0, 0.533)",
-		border: "1px solid #5c5c5c",
-		borderRadius: "3px",
-		padding: "4px 5px 2px"
-	};
-	LIFT$2 = 20;
-	EDGE$1 = 3;
-	_box = null;
-	_owner = null;
 }));
 // src/UI/Components/SkillList/SkillRequirements.js
 function getOwnedSkill(ownedSkills, skillId) {
@@ -236650,9 +237256,8 @@ function _formatROText(value, jobId = null) {
 		if (!_allowedTags.has(el.tagName.toLowerCase())) el.replaceWith(...el.childNodes);
 	});
 	let txt = _resolveJobLines(tmp.innerHTML, jobId);
+	txt = colorCodesToHtml(txt);
 	let result;
-	const colorReg = /\^([a-fA-F0-9]{6})/;
-	while (result = colorReg.exec(txt)) txt = txt.replace(result[0], `<span style="color:#${result[1]}">`) + "</span>";
 	const itemReg = /\^nItemID\^(\d+)/g;
 	while (result = itemReg.exec(txt)) txt = txt.replace(result[0], DB.getItemInfo(result[1]).identifiedDisplayName);
 	txt = txt.replace(/\n/g, "<br/>");
@@ -236692,6 +237297,7 @@ var init_SkillDescription = __esmMin((() => {
 	init_SkillDescription$2();
 	init_SkillDescription$1();
 	init_Elements();
+	init_TextMarkup();
 	_allowedTags = /* @__PURE__ */ new Set([
 		"font",
 		"i",
@@ -237194,7 +237800,7 @@ function _showsTaxPoint() {
 /**
 * Helper: query inside shadow root
 */
-function _root$13(comp) {
+function _root$14(comp) {
 	return comp.getRoot();
 }
 /**
@@ -237207,7 +237813,7 @@ function _root$13(comp) {
 */
 function _dropPendingPositions() {
 	_pendingPositions = {};
-	const root = _root$13(Guild);
+	const root = _root$14(Guild);
 	if (!root) return;
 	for (const row of root.querySelectorAll(".content.members .MemberView.pending")) row.classList.remove("pending");
 }
@@ -237232,7 +237838,7 @@ function _hasPendingPositions() {
 * @see docs/reference/guild/grade-change.md
 */
 function _clearPendingPositions() {
-	const root = _root$13(Guild);
+	const root = _root$14(Guild);
 	if (root) for (const GID in _pendingPositions) {
 		const pending = _pendingPositions[GID];
 		for (let i = 0, count = _members.length; i < count; ++i) {
@@ -237259,7 +237865,7 @@ function _resetPositionsTab() {
 	_clearPendingPositions();
 	_positionsDirty = false;
 	_positionsSelected = 0;
-	if (_root$13(Guild)) {
+	if (_root$14(Guild)) {
 		_hideApplyButton();
 		Guild.updatePositionView();
 	}
@@ -237295,14 +237901,14 @@ function _clearInfoTab(root) {
 * Helper: reveal the Apply button, the affordance for a pending change
 */
 function _showApplyButton() {
-	const btnOk = _root$13(Guild).querySelector(".footer .btn_ok");
+	const btnOk = _root$14(Guild).querySelector(".footer .btn_ok");
 	if (btnOk) btnOk.style.display = "block";
 }
 /**
 * Helper: take the Apply button back, there being nothing left to send
 */
 function _hideApplyButton() {
-	const btnOk = _root$13(Guild).querySelector(".footer .btn_ok");
+	const btnOk = _root$14(Guild).querySelector(".footer .btn_ok");
 	if (btnOk) btnOk.style.display = "none";
 }
 /**
@@ -237346,9 +237952,7 @@ function _asValue(cell, text, clips) {
 * @return {string} the date, localtime, like the client shows it
 */
 function _formatLastLogin(timestamp) {
-	const date = /* @__PURE__ */ new Date(timestamp * 1e3);
-	const pad = (value) => `${value}`.padStart(2, "0");
-	return DB.getMessage(3011, "%Y.%m.%d").replace("%Y", date.getFullYear()).replace("%y", pad(date.getFullYear() % 100)).replace("%m", pad(date.getMonth() + 1)).replace("%d", pad(date.getDate()));
+	return formatClientTime(DB.getMessage(3011, "%Y.%m.%d"), timestamp);
 }
 /**
 * Helper: this window's settings, with the defaults above filled in
@@ -237542,7 +238146,7 @@ function onRequestSkillInfo() {
 	SkillDescription_default.setSkill(skill.SKID);
 }
 function onSkillFocus() {
-	const root = _root$13(Guild);
+	const root = _root$14(Guild);
 	for (const el of root.querySelectorAll(".skill")) el.classList.remove("selected");
 	this.classList.add("selected");
 }
@@ -237609,7 +238213,7 @@ function updateTabAccess(root) {
 }
 function onChangeTab(event) {
 	const tab = parseInt(this.getAttribute("data-flag"), 10);
-	const root = _root$13(Guild);
+	const root = _root$14(Guild);
 	if (this.classList.contains("active") || tab && !(_guildAccess & AccessTypeBit[tab])) return false;
 	if (tab !== TAB_MEMBERS && tab !== TAB_POSITIONS || !_hasPendingPositions()) Guild.onGuildInfoRequest(tab);
 	for (const btn of root.querySelectorAll(".tabs button")) btn.classList.remove("active");
@@ -237650,7 +238254,7 @@ function tendencyMarker(honor, virtue) {
 * @see docs/reference/guild/info-tab-legacy.md
 */
 function renderTendency(honor, virtue) {
-	const canvas = _root$13(Guild).querySelector(".content.info .tendency canvas");
+	const canvas = _root$14(Guild).querySelector(".content.info .tendency canvas");
 	if (!canvas) return;
 	const ctx = canvas.getContext("2d");
 	ctx.fillStyle = "#c8c8c8";
@@ -237690,7 +238294,7 @@ function opaqueBounds(ctx, side) {
 	};
 }
 function onValidate() {
-	const root = _root$13(Guild);
+	const root = _root$14(Guild);
 	const visibleContent = Array.from(root.querySelectorAll(".content")).find((el) => {
 		return el.style.display !== "none" && getComputedStyle(el).display !== "none";
 	});
@@ -237905,7 +238509,7 @@ var init_Guild$1 = __esmMin((() => {
 	* Initialize component
 	*/
 	Guild.init = function init() {
-		const root = _root$13(this);
+		const root = _root$14(this);
 		_memberViewTemplate = root.querySelector(".MemberView");
 		if (_memberViewTemplate) _memberViewTemplate.remove();
 		_positionViewTemplate = root.querySelector(".PositionView");
@@ -238000,7 +238604,7 @@ var init_Guild$1 = __esmMin((() => {
 				if (isSelf && !SessionStorage_default.isGuildMaster) ContextMenu_default.addElement(DB.getMessage(508), () => {
 					InputBox_default.append();
 					InputBox_default.setType("text");
-					const textEl = (_root$13(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
+					const textEl = (_root$14(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
 					if (textEl) textEl.textContent = DB.getMessage(523);
 					else InputBox_default.ui.find(".text").text(DB.getMessage(523));
 					InputBox_default.onSubmitRequest = (reason) => {
@@ -238022,7 +238626,7 @@ var init_Guild$1 = __esmMin((() => {
 				if (SessionStorage_default.guildPermission & 16 && !isSelf) ContextMenu_default.addElement(DB.getMessage(509), () => {
 					InputBox_default.append();
 					InputBox_default.setType("text");
-					const textEl = (_root$13(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
+					const textEl = (_root$14(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
 					if (textEl) textEl.textContent = DB.getMessage(524);
 					else InputBox_default.ui.find(".text").text(DB.getMessage(524));
 					InputBox_default.onSubmitRequest = (reason) => {
@@ -238127,7 +238731,7 @@ var init_Guild$1 = __esmMin((() => {
 	* @see docs/reference/guild/member-view.md
 	*/
 	Guild.reset = function reset() {
-		const root = _root$13(this);
+		const root = _root$14(this);
 		if (!root) return;
 		_members.length = 0;
 		_positions.length = 0;
@@ -238174,7 +238778,7 @@ var init_Guild$1 = __esmMin((() => {
 		this.focus();
 		if (this.ui.is(":visible")) return;
 		this.ui.show();
-		const root = _root$13(this);
+		const root = _root$14(this);
 		updateInfoOptions(root);
 		if (!root.querySelector(".tabs .active")) {
 			const infoBtn = root.querySelector(".tabs .info");
@@ -238190,7 +238794,7 @@ var init_Guild$1 = __esmMin((() => {
 		_resetPositionsTab();
 	};
 	Guild.setGuildInformations = function setGuildInformations(info) {
-		const root = _root$13(this);
+		const root = _root$14(this);
 		const general = root.querySelector(".content.info");
 		if (!general) return;
 		general.querySelector(".name .value").textContent = info.guildname;
@@ -238215,12 +238819,12 @@ var init_Guild$1 = __esmMin((() => {
 		if (_showsTendency()) renderTendency(info.honor, info.virtue);
 	};
 	Guild.setEmblem = function setEmblem(image) {
-		const root = _root$13(this);
+		const root = _root$14(this);
 		const el = root ? root.querySelector(".content.info .emblem_container") : null;
 		if (el) el.style.backgroundImage = `url(${image.src})`;
 	};
 	Guild.setRelations = function setRelations(guilds) {
-		const root = _root$13(this);
+		const root = _root$14(this);
 		const allyList = root.querySelector(".ally_list");
 		const hostileList = root.querySelector(".hostile_list");
 		if (allyList) allyList.innerHTML = "";
@@ -238228,7 +238832,7 @@ var init_Guild$1 = __esmMin((() => {
 		for (let i = 0, count = guilds.length; i < count; ++i) this.addRelation(guilds[i]);
 	};
 	Guild.addRelation = function addRelation(guild) {
-		const list = _root$13(this).querySelector(`.${guild.relation === 0 ? "ally" : "hostile"}_list`);
+		const list = _root$14(this).querySelector(`.${guild.relation === 0 ? "ally" : "hostile"}_list`);
 		if (!list) return;
 		const div = document.createElement("div");
 		div.setAttribute("data-guild-id", guild.GDID);
@@ -238236,7 +238840,7 @@ var init_Guild$1 = __esmMin((() => {
 		list.appendChild(div);
 	};
 	Guild.removeRelation = function removeRelation(guildId, relation) {
-		const list = _root$13(this).querySelector(`.content.info .${relation === 0 ? "ally" : "hostile"}_list`);
+		const list = _root$14(this).querySelector(`.content.info .${relation === 0 ? "ally" : "hostile"}_list`);
 		if (!list) return;
 		const el = list.querySelector(`div[data-guild-id="${guildId}"]`);
 		if (el) el.remove();
@@ -238248,7 +238852,7 @@ var init_Guild$1 = __esmMin((() => {
 		_totalExp = 0;
 		if (_hasPendingPositions()) ChatBox_default.addText("The guild member list changed. The grade waiting to be applied was dropped.", ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.GUILD);
 		_clearPendingPositions();
-		const root = _root$13(this);
+		const root = _root$14(this);
 		_hasMemo = !!hasMemo;
 		const membersContent = root.querySelector(".content.members");
 		if (membersContent) {
@@ -238272,7 +238876,7 @@ var init_Guild$1 = __esmMin((() => {
 	};
 	Guild.setMember = function setMember(member) {
 		let i, count;
-		const root = _root$13(this);
+		const root = _root$14(this);
 		for (i = 0, count = _members.length; i < count; ++i) if (_members[i].AID === member.AID && _members[i].GID === member.GID) break;
 		let view;
 		if (i < count) {
@@ -238373,7 +238977,7 @@ var init_Guild$1 = __esmMin((() => {
 	Guild.updateMemberStatus = function updateMemberStatus(member) {
 		let i, count;
 		let online = 0;
-		const root = _root$13(this);
+		const root = _root$14(this);
 		for (i = 0, count = _members.length; i < count; ++i) if (_members[i].AID === member.AID && _members[i].GID === member.GID) break;
 		if (i >= count) return;
 		const view = root.querySelector(`.MemberView[data-index="${i}"]`);
@@ -238483,7 +239087,7 @@ var init_Guild$1 = __esmMin((() => {
 		Guild.updatePositionView();
 	};
 	Guild.updatePositionView = function updatePositionView() {
-		const container = _root$13(this).querySelector(".content.positions tbody");
+		const container = _root$14(this).querySelector(".content.positions tbody");
 		if (!container) return;
 		const isMaster = SessionStorage_default.isGuildMaster;
 		if (_positionsDirty) {
@@ -238524,7 +239128,7 @@ var init_Guild$1 = __esmMin((() => {
 		}
 	};
 	Guild.setSkills = function setSkills(skills) {
-		const root = _root$13(this);
+		const root = _root$14(this);
 		for (let i = 0, count = _skills.length; i < count; ++i) this.onUpdateSkill(_skills[i].SKID, 0);
 		_skills.length = 0;
 		const list = root.querySelector(".content.skills .skill_list");
@@ -238533,7 +239137,7 @@ var init_Guild$1 = __esmMin((() => {
 	};
 	Guild.addSkill = function addSkill(skill) {
 		if (!(skill.SKID in SkillInfo)) return;
-		const root = _root$13(this);
+		const root = _root$14(this);
 		if (root.querySelector(`.skill.id${skill.SKID}`)) {
 			this.updateSkill(skill);
 			return;
@@ -238570,7 +239174,7 @@ var init_Guild$1 = __esmMin((() => {
 		target.attackRange = skill.attackRange;
 		target.upgradable = skill.upgradable;
 		if (Number.isInteger(skill.type)) target.type = skill.type;
-		const element = _root$13(this).querySelector(`.skill.id${skill.SKID}`);
+		const element = _root$14(this).querySelector(`.skill.id${skill.SKID}`);
 		if (!element) return;
 		for (const el of element.querySelectorAll(".level .current")) el.textContent = skill.level;
 		const spcost = element.querySelector(".spcost");
@@ -238595,7 +239199,7 @@ var init_Guild$1 = __esmMin((() => {
 		}
 	};
 	Guild.setPoints = function setPoints(amount) {
-		const root = _root$13(this);
+		const root = _root$14(this);
 		const el = root.querySelector(".skpoints_count");
 		if (el) el.textContent = amount;
 		if (!_skpoints === !amount) {
@@ -238612,7 +239216,7 @@ var init_Guild$1 = __esmMin((() => {
 		_notice.subject = subject;
 		_notice.body = notice;
 		Guild.updateNoticeView();
-		_writeNotice(_root$13(this)?.querySelector(".content.notice"));
+		_writeNotice(_root$14(this)?.querySelector(".content.notice"));
 	};
 	/**
 	* Draw the Notice tab for whoever is looking at it
@@ -238621,7 +239225,7 @@ var init_Guild$1 = __esmMin((() => {
 	* @see docs/reference/guild/member-view.md
 	*/
 	Guild.updateNoticeView = function updateNoticeView() {
-		const root = _root$13(this);
+		const root = _root$14(this);
 		if (!root) return;
 		const content = root.querySelector(".content.notice");
 		if (!content || !_noticeSubjectTemplate || !_noticeBodyTemplate) return;
@@ -238651,7 +239255,7 @@ var init_Guild$1 = __esmMin((() => {
 	* @see docs/reference/guild/member-view.md
 	*/
 	Guild.updateMasterView = function updateMasterView() {
-		const root = _root$13(this);
+		const root = _root$14(this);
 		if (!root) return;
 		Guild.updatePositionView();
 		Guild.updateNoticeView();
@@ -238663,7 +239267,7 @@ var init_Guild$1 = __esmMin((() => {
 		if (_members.length) Guild.setMembers([..._members], _hasMemo);
 	};
 	Guild.setExpelList = function setExpelList(list) {
-		const container = _root$13(this).querySelector(".content.history tbody");
+		const container = _root$14(this).querySelector(".content.history tbody");
 		if (!container) return;
 		container.innerHTML = "";
 		for (let i = 0, count = list.length; i < count; ++i) {
@@ -238678,7 +239282,7 @@ var init_Guild$1 = __esmMin((() => {
 	Guild.setAccess = function setAccess(access) {
 		_guildAccess = access;
 		_accessRequested = false;
-		updateTabAccess(_root$13(this));
+		updateTabAccess(_root$14(this));
 	};
 	/**
 	* Ask which tabs this character may open, once
@@ -238708,7 +239312,7 @@ var init_Guild$1 = __esmMin((() => {
 		return function renderMemberFace(tick) {
 			if (tick < lastTick + 1e3) return;
 			lastTick = tick;
-			const root = _root$13(Guild);
+			const root = _root$14(Guild);
 			if (!scratch) {
 				scratch = document.createElement("canvas");
 				scratch.width = scratch.height = PORTRAIT_BOX;
@@ -239847,7 +240451,7 @@ var init_GraphicsOption = __esmMin((() => {
 // src/UI/Components/ShortCutOption/ShortCutOption.html?raw
 var ShortCutOption_default$2;
 var init_ShortCutOption$2 = __esmMin((() => {
-	ShortCutOption_default$2 = "<div id=\"ShortCutOption\" class=\"pt-page-fadeIn1\">\r\n	<div class=\"border\">\r\n		<div class=\"titlebar\" data-background=\"basic_interface/titlebar_mid.bmp\">\r\n			<div class=\"left\"><span class=\"text\">Shortcut key setting window</span></div>\r\n\r\n			<div class=\"right\">\r\n				<button\r\n					class=\"base close\"\r\n					data-background=\"basic_interface/sys_close_off.bmp\"\r\n					data-hover=\"basic_interface/sys_close_on.bmp\"\r\n				></button>\r\n			</div>\r\n\r\n			<div class=\"clear\"></div>\r\n		</div>\r\n\r\n		<div class=\"tabs\">\r\n			<button class=\"t_skillbar selectedtab\" data-index=\"t_skillbar\">Skill Bar</button\r\n			><button class=\"t_ui\" data-index=\"t_ui\">Interface</button\r\n			><button class=\"t_macro\" data-index=\"t_macro\">Macros</button\r\n			><button class=\"t_gamepad\" data-index=\"t_gamepad\">Gamepad</button>\r\n		</div>\r\n		<div class=\"panel\">\r\n			<div class=\"content t_skillbar selectedtab\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Skill bar 1-1</td>\r\n							<td data-button=\"F1_1\" class=\"customize\"></td>\r\n							<td>Skill bar 2-1</td>\r\n							<td data-button=\"F2_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-2</td>\r\n							<td data-button=\"F1_2\" class=\"customize\"></td>\r\n							<td>Skill bar 2-2</td>\r\n							<td data-button=\"F2_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-3</td>\r\n							<td data-button=\"F1_3\" class=\"customize\"></td>\r\n							<td>Skill bar 2-3</td>\r\n							<td data-button=\"F2_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-4</td>\r\n							<td data-button=\"F1_4\" class=\"customize\"></td>\r\n							<td>Skill bar 2-4</td>\r\n							<td data-button=\"F2_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-5</td>\r\n							<td data-button=\"F1_5\" class=\"customize\"></td>\r\n							<td>Skill bar 2-5</td>\r\n							<td data-button=\"F2_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-6</td>\r\n							<td data-button=\"F1_6\" class=\"customize\"></td>\r\n							<td>Skill bar 2-6</td>\r\n							<td data-button=\"F2_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-7</td>\r\n							<td data-button=\"F1_7\" class=\"customize\"></td>\r\n							<td>Skill bar 2-7</td>\r\n							<td data-button=\"F2_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-8</td>\r\n							<td data-button=\"F1_8\" class=\"customize\"></td>\r\n							<td>Skill bar 2-8</td>\r\n							<td data-button=\"F2_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-9</td>\r\n							<td data-button=\"F1_9\" class=\"customize\"></td>\r\n							<td>Skill bar 2-9</td>\r\n							<td data-button=\"F2_9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-1</td>\r\n							<td data-button=\"F3_1\" class=\"customize\"></td>\r\n							<td>Skill bar 4-1</td>\r\n							<td data-button=\"F4_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-2</td>\r\n							<td data-button=\"F3_2\" class=\"customize\"></td>\r\n							<td>Skill bar 4-2</td>\r\n							<td data-button=\"F4_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-3</td>\r\n							<td data-button=\"F3_3\" class=\"customize\"></td>\r\n							<td>Skill bar 4-3</td>\r\n							<td data-button=\"F4_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-4</td>\r\n							<td data-button=\"F3_4\" class=\"customize\"></td>\r\n							<td>Skill bar 4-4</td>\r\n							<td data-button=\"F4_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-5</td>\r\n							<td data-button=\"F3_5\" class=\"customize\"></td>\r\n							<td>Skill bar 4-5</td>\r\n							<td data-button=\"F4_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-6</td>\r\n							<td data-button=\"F3_6\" class=\"customize\"></td>\r\n							<td>Skill bar 4-6</td>\r\n							<td data-button=\"F4_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-7</td>\r\n							<td data-button=\"F3_7\" class=\"customize\"></td>\r\n							<td>Skill bar 4-7</td>\r\n							<td data-button=\"F4_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-8</td>\r\n							<td data-button=\"F3_8\" class=\"customize\"></td>\r\n							<td>Skill bar 4-8</td>\r\n							<td data-button=\"F4_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-9</td>\r\n							<td data-button=\"F3_9\" class=\"customize\"></td>\r\n							<td>Skill bar 4-9</td>\r\n							<td data-button=\"F4_9\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_ui\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Basic Info</td>\r\n							<td data-button=\"BasicInfo\" class=\"customize\"></td>\r\n							<td>Character Info</td>\r\n							<td data-button=\"Equipment\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill List</td>\r\n							<td data-button=\"SkillList\" class=\"customize\"></td>\r\n							<td>Emotion List</td>\r\n							<td data-button=\"Emotions\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Friends List</td>\r\n							<td data-button=\"Friends\" class=\"customize\"></td>\r\n							<td>Party Window</td>\r\n							<td data-button=\"Party\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Pet Info</td>\r\n							<td data-button=\"PetInfo\" class=\"customize\"></td>\r\n							<td>Chat Room</td>\r\n							<td data-button=\"ChatRoom\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Cart Window</td>\r\n							<td data-button=\"PushCart\" class=\"customize\"></td>\r\n							<td>Item Window</td>\r\n							<td data-button=\"Inventory\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>World Map</td>\r\n							<td data-button=\"WorldMap\" class=\"customize\"></td>\r\n							<td>Guild Info</td>\r\n							<td data-button=\"Guild\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus Info</td>\r\n							<td data-button=\"HomunInfo\" class=\"customize\"></td>\r\n							<td>Mercenary Info</td>\r\n							<td data-button=\"MercInfo\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus State</td>\r\n							<td data-button=\"HomunState\" class=\"customize\"></td>\r\n							<td>Mercenary State</td>\r\n							<td data-button=\"MercState\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Sit/Stand</td>\r\n							<td data-button=\"Sit\" class=\"customize\"></td>\r\n							<td>Short Cuts</td>\r\n							<td data-button=\"ShortCuts\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Chat Bar Size</td>\r\n							<td data-button=\"ChatSize\" class=\"customize\"></td>\r\n							<td>Skill Bar Size</td>\r\n							<td data-button=\"SkillBarSize\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Quest</td>\r\n							<td data-button=\"Quest\" class=\"customize\"></td>\r\n							<td>Bank</td>\r\n							<td data-button=\"Bank\" class=\"customize\"></td>\r\n						</tr>\r\n						<!--<tr>\r\n                     <td>MobileUI</td>\r\n                     <td data-button=\"M_UI\" class=\"customize\"></td>\r\n                     <td>MUi-Toggle</td>\r\n                     <td data-button=\"M_Toggle\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-TG</td>\r\n                     <td data-button=\"M_Targeting\" class=\"customize\"></td>\r\n                     <td>MUi-AT</td>\r\n                     <td data-button=\"M_AutoTarget\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-ATK</td>\r\n                     <td data-button=\"M_Attack\" class=\"customize\"></td>\r\n                  </tr>-->\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_macro\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Macro 1</td>\r\n							<td data-button=\"Macro1\" class=\"customize\"></td>\r\n							<td>Flag 1</td>\r\n							<td data-button=\"Flag1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 2</td>\r\n							<td data-button=\"Macro2\" class=\"customize\"></td>\r\n							<td>Flag 2</td>\r\n							<td data-button=\"Flag2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 3</td>\r\n							<td data-button=\"Macro3\" class=\"customize\"></td>\r\n							<td>Flag 3</td>\r\n							<td data-button=\"Flag3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 4</td>\r\n							<td data-button=\"Macro4\" class=\"customize\"></td>\r\n							<td>Flag 4</td>\r\n							<td data-button=\"Flag4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 5</td>\r\n							<td data-button=\"Macro5\" class=\"customize\"></td>\r\n							<td>Flag 5</td>\r\n							<td data-button=\"Flag5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 6</td>\r\n							<td data-button=\"Macro6\" class=\"customize\"></td>\r\n							<td>Flag 6</td>\r\n							<td data-button=\"Flag6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 7</td>\r\n							<td data-button=\"Macro7\" class=\"customize\"></td>\r\n							<td>Flag 7</td>\r\n							<td data-button=\"Flag7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 8</td>\r\n							<td data-button=\"Macro8\" class=\"customize\"></td>\r\n							<td>Flag 8</td>\r\n							<td data-button=\"Flag8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 9</td>\r\n							<td data-button=\"Macro9\" class=\"customize\"></td>\r\n							<td>Flag 9</td>\r\n							<td data-button=\"Flag9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 10</td>\r\n							<td data-button=\"Macro10\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_gamepad\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr title=\"Define how targets are selected in combat\">\r\n							<td>Attack Target Mode</td>\r\n							<td>\r\n								<select class=\"attackTargetMode\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Lowest HP</option>\r\n									<option value=\"2\">Closest</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Choose how skills are cast with gamepad\">\r\n							<td>Quick-Cast Mode</td>\r\n							<td>\r\n								<select class=\"joyQuick\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Release Mode</option>\r\n									<option value=\"2\">Instant Mode</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Adjust mouse movement sensitivity for R3 stick\">\r\n							<td>Mouse Move</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Sensitivity:\r\n									<input\r\n										class=\"joySense\"\r\n										type=\"range\"\r\n										value=\"25.0\"\r\n										min=\"1.0\"\r\n										max=\"100.0\"\r\n										step=\"1.0\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Disable mouse input from gamepad for UI interaction\">\r\n							<td>Disable Virtual Mouse</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyDisableVirtualMouse\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Swap L3 and R3 stick functions\">\r\n							<td>Swap L3-R3 Sticks</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyReverseStick\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Automatically hide UI during gameplay mouse movement\">\r\n							<td>Auto Hide UI</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyAutoHide\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Set deadzone threshold for analog sticks\">\r\n							<td>Axis Threshold</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Deadline:\r\n									<input\r\n										class=\"joyDeadline\"\r\n										type=\"range\"\r\n										value=\"0.10\"\r\n										min=\"0.0\"\r\n										max=\"1.0\"\r\n										step=\"0.1\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<button\r\n				class=\"button reset left\"\r\n				data-background=\"btn_reset.bmp\"\r\n				data-hover=\"btn_reset_a.bmp\"\r\n				data-down=\"btn_reset_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button ok right\"\r\n				data-background=\"btn_ok.bmp\"\r\n				data-hover=\"btn_ok_a.bmp\"\r\n				data-down=\"btn_ok_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button cancel right\"\r\n				data-background=\"btn_cancel.bmp\"\r\n				data-hover=\"btn_cancel_a.bmp\"\r\n				data-down=\"btn_cancel_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button close right\"\r\n				data-background=\"btn_close.bmp\"\r\n				data-hover=\"btn_close_a.bmp\"\r\n				data-down=\"btn_close_b.bmp\"\r\n			></button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
+	ShortCutOption_default$2 = "<div id=\"ShortCutOption\" class=\"pt-page-fadeIn1\">\r\n	<div class=\"border\">\r\n		<div class=\"titlebar\" data-background=\"basic_interface/titlebar_mid.bmp\">\r\n			<div class=\"left\"><span class=\"text\">Shortcut key setting window</span></div>\r\n\r\n			<div class=\"right\">\r\n				<button\r\n					class=\"base close\"\r\n					data-background=\"basic_interface/sys_close_off.bmp\"\r\n					data-hover=\"basic_interface/sys_close_on.bmp\"\r\n				></button>\r\n			</div>\r\n\r\n			<div class=\"clear\"></div>\r\n		</div>\r\n\r\n		<div class=\"tabs\">\r\n			<button class=\"t_skillbar selectedtab\" data-index=\"t_skillbar\">Skill Bar</button\r\n			><button class=\"t_ui\" data-index=\"t_ui\">Interface</button\r\n			><button class=\"t_macro\" data-index=\"t_macro\">Macros</button\r\n			><button class=\"t_gamepad\" data-index=\"t_gamepad\">Gamepad</button>\r\n		</div>\r\n		<div class=\"panel\">\r\n			<div class=\"content t_skillbar selectedtab\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Skill bar 1-1</td>\r\n							<td data-button=\"F1_1\" class=\"customize\"></td>\r\n							<td>Skill bar 2-1</td>\r\n							<td data-button=\"F2_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-2</td>\r\n							<td data-button=\"F1_2\" class=\"customize\"></td>\r\n							<td>Skill bar 2-2</td>\r\n							<td data-button=\"F2_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-3</td>\r\n							<td data-button=\"F1_3\" class=\"customize\"></td>\r\n							<td>Skill bar 2-3</td>\r\n							<td data-button=\"F2_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-4</td>\r\n							<td data-button=\"F1_4\" class=\"customize\"></td>\r\n							<td>Skill bar 2-4</td>\r\n							<td data-button=\"F2_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-5</td>\r\n							<td data-button=\"F1_5\" class=\"customize\"></td>\r\n							<td>Skill bar 2-5</td>\r\n							<td data-button=\"F2_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-6</td>\r\n							<td data-button=\"F1_6\" class=\"customize\"></td>\r\n							<td>Skill bar 2-6</td>\r\n							<td data-button=\"F2_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-7</td>\r\n							<td data-button=\"F1_7\" class=\"customize\"></td>\r\n							<td>Skill bar 2-7</td>\r\n							<td data-button=\"F2_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-8</td>\r\n							<td data-button=\"F1_8\" class=\"customize\"></td>\r\n							<td>Skill bar 2-8</td>\r\n							<td data-button=\"F2_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-9</td>\r\n							<td data-button=\"F1_9\" class=\"customize\"></td>\r\n							<td>Skill bar 2-9</td>\r\n							<td data-button=\"F2_9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-1</td>\r\n							<td data-button=\"F3_1\" class=\"customize\"></td>\r\n							<td>Skill bar 4-1</td>\r\n							<td data-button=\"F4_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-2</td>\r\n							<td data-button=\"F3_2\" class=\"customize\"></td>\r\n							<td>Skill bar 4-2</td>\r\n							<td data-button=\"F4_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-3</td>\r\n							<td data-button=\"F3_3\" class=\"customize\"></td>\r\n							<td>Skill bar 4-3</td>\r\n							<td data-button=\"F4_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-4</td>\r\n							<td data-button=\"F3_4\" class=\"customize\"></td>\r\n							<td>Skill bar 4-4</td>\r\n							<td data-button=\"F4_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-5</td>\r\n							<td data-button=\"F3_5\" class=\"customize\"></td>\r\n							<td>Skill bar 4-5</td>\r\n							<td data-button=\"F4_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-6</td>\r\n							<td data-button=\"F3_6\" class=\"customize\"></td>\r\n							<td>Skill bar 4-6</td>\r\n							<td data-button=\"F4_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-7</td>\r\n							<td data-button=\"F3_7\" class=\"customize\"></td>\r\n							<td>Skill bar 4-7</td>\r\n							<td data-button=\"F4_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-8</td>\r\n							<td data-button=\"F3_8\" class=\"customize\"></td>\r\n							<td>Skill bar 4-8</td>\r\n							<td data-button=\"F4_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-9</td>\r\n							<td data-button=\"F3_9\" class=\"customize\"></td>\r\n							<td>Skill bar 4-9</td>\r\n							<td data-button=\"F4_9\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_ui\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Basic Info</td>\r\n							<td data-button=\"BasicInfo\" class=\"customize\"></td>\r\n							<td>Character Info</td>\r\n							<td data-button=\"Equipment\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill List</td>\r\n							<td data-button=\"SkillList\" class=\"customize\"></td>\r\n							<td>Emotion List</td>\r\n							<td data-button=\"Emotions\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Friends List</td>\r\n							<td data-button=\"Friends\" class=\"customize\"></td>\r\n							<td>Party Window</td>\r\n							<td data-button=\"Party\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Pet Info</td>\r\n							<td data-button=\"PetInfo\" class=\"customize\"></td>\r\n							<td>Chat Room</td>\r\n							<td data-button=\"ChatRoom\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Cart Window</td>\r\n							<td data-button=\"PushCart\" class=\"customize\"></td>\r\n							<td>Item Window</td>\r\n							<td data-button=\"Inventory\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>World Map</td>\r\n							<td data-button=\"WorldMap\" class=\"customize\"></td>\r\n							<td>Guild Info</td>\r\n							<td data-button=\"Guild\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus Info</td>\r\n							<td data-button=\"HomunInfo\" class=\"customize\"></td>\r\n							<td>Mercenary Info</td>\r\n							<td data-button=\"MercInfo\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus State</td>\r\n							<td data-button=\"HomunState\" class=\"customize\"></td>\r\n							<td>Mercenary State</td>\r\n							<td data-button=\"MercState\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Sit/Stand</td>\r\n							<td data-button=\"Sit\" class=\"customize\"></td>\r\n							<td>Short Cuts</td>\r\n							<td data-button=\"ShortCuts\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Chat Bar Size</td>\r\n							<td data-button=\"ChatSize\" class=\"customize\"></td>\r\n							<td>Skill Bar Size</td>\r\n							<td data-button=\"SkillBarSize\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Quest</td>\r\n							<td data-button=\"Quest\" class=\"customize\"></td>\r\n							<td>Bank</td>\r\n							<td data-button=\"Bank\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Memorial Dungeon</td>\r\n							<td data-button=\"MemorialDungeon\" class=\"customize\"></td>\r\n						</tr>\r\n						<!--<tr>\r\n                     <td>MobileUI</td>\r\n                     <td data-button=\"M_UI\" class=\"customize\"></td>\r\n                     <td>MUi-Toggle</td>\r\n                     <td data-button=\"M_Toggle\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-TG</td>\r\n                     <td data-button=\"M_Targeting\" class=\"customize\"></td>\r\n                     <td>MUi-AT</td>\r\n                     <td data-button=\"M_AutoTarget\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-ATK</td>\r\n                     <td data-button=\"M_Attack\" class=\"customize\"></td>\r\n                  </tr>-->\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_macro\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Macro 1</td>\r\n							<td data-button=\"Macro1\" class=\"customize\"></td>\r\n							<td>Flag 1</td>\r\n							<td data-button=\"Flag1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 2</td>\r\n							<td data-button=\"Macro2\" class=\"customize\"></td>\r\n							<td>Flag 2</td>\r\n							<td data-button=\"Flag2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 3</td>\r\n							<td data-button=\"Macro3\" class=\"customize\"></td>\r\n							<td>Flag 3</td>\r\n							<td data-button=\"Flag3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 4</td>\r\n							<td data-button=\"Macro4\" class=\"customize\"></td>\r\n							<td>Flag 4</td>\r\n							<td data-button=\"Flag4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 5</td>\r\n							<td data-button=\"Macro5\" class=\"customize\"></td>\r\n							<td>Flag 5</td>\r\n							<td data-button=\"Flag5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 6</td>\r\n							<td data-button=\"Macro6\" class=\"customize\"></td>\r\n							<td>Flag 6</td>\r\n							<td data-button=\"Flag6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 7</td>\r\n							<td data-button=\"Macro7\" class=\"customize\"></td>\r\n							<td>Flag 7</td>\r\n							<td data-button=\"Flag7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 8</td>\r\n							<td data-button=\"Macro8\" class=\"customize\"></td>\r\n							<td>Flag 8</td>\r\n							<td data-button=\"Flag8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 9</td>\r\n							<td data-button=\"Macro9\" class=\"customize\"></td>\r\n							<td>Flag 9</td>\r\n							<td data-button=\"Flag9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 10</td>\r\n							<td data-button=\"Macro10\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_gamepad\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr title=\"Define how targets are selected in combat\">\r\n							<td>Attack Target Mode</td>\r\n							<td>\r\n								<select class=\"attackTargetMode\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Lowest HP</option>\r\n									<option value=\"2\">Closest</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Choose how skills are cast with gamepad\">\r\n							<td>Quick-Cast Mode</td>\r\n							<td>\r\n								<select class=\"joyQuick\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Release Mode</option>\r\n									<option value=\"2\">Instant Mode</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Adjust mouse movement sensitivity for R3 stick\">\r\n							<td>Mouse Move</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Sensitivity:\r\n									<input\r\n										class=\"joySense\"\r\n										type=\"range\"\r\n										value=\"25.0\"\r\n										min=\"1.0\"\r\n										max=\"100.0\"\r\n										step=\"1.0\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Disable mouse input from gamepad for UI interaction\">\r\n							<td>Disable Virtual Mouse</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyDisableVirtualMouse\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Swap L3 and R3 stick functions\">\r\n							<td>Swap L3-R3 Sticks</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyReverseStick\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Automatically hide UI during gameplay mouse movement\">\r\n							<td>Auto Hide UI</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyAutoHide\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Set deadzone threshold for analog sticks\">\r\n							<td>Axis Threshold</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Deadline:\r\n									<input\r\n										class=\"joyDeadline\"\r\n										type=\"range\"\r\n										value=\"0.10\"\r\n										min=\"0.0\"\r\n										max=\"1.0\"\r\n										step=\"0.1\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<button\r\n				class=\"button reset left\"\r\n				data-background=\"btn_reset.bmp\"\r\n				data-hover=\"btn_reset_a.bmp\"\r\n				data-down=\"btn_reset_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button ok right\"\r\n				data-background=\"btn_ok.bmp\"\r\n				data-hover=\"btn_ok_a.bmp\"\r\n				data-down=\"btn_ok_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button cancel right\"\r\n				data-background=\"btn_cancel.bmp\"\r\n				data-hover=\"btn_cancel_a.bmp\"\r\n				data-down=\"btn_cancel_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button close right\"\r\n				data-background=\"btn_close.bmp\"\r\n				data-hover=\"btn_close_a.bmp\"\r\n				data-down=\"btn_close_b.bmp\"\r\n			></button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
 }));
 // src/UI/Components/ShortCutOption/ShortCutOption.css?raw
 var ShortCutOption_default$1;
@@ -239942,7 +240546,7 @@ function applySettings() {
 			ShortCuts$1[SC].cust.shift = ShortCutsTemp[SC].cust.shift;
 		} else ShortCuts$1[SC].cust = false;
 	});
-	ShortCutControls_default.save();
+	ShortCutPreferences.save();
 	BattleMode.reload();
 	ShortCutsTemp = {};
 	updateKeyList();
@@ -240035,7 +240639,7 @@ var init_ShortCutOption = __esmMin((() => {
 	init_ShortCutOption$1();
 	init_Controls();
 	ShortCutOption = new GUIComponent("ShortCutOption", ShortCutOption_default$1);
-	ShortCuts$1 = ShortCutControls_default.ShortCuts;
+	ShortCuts$1 = ShortCutPreferences.ShortCuts;
 	ShortCutsTemp = {};
 	ShortCutOption.isCapturing = false;
 	_preferences$31 = Preferences.get("ShortCutOption", {
@@ -242110,6 +242714,16 @@ function createQuest(config) {
 		const tid = toggleEl.id || toggleEl.className.match(/qid(\d+)/)?.[0];
 		const id = tid ? tid.replace("qid", "") : null;
 		if (!id) return;
+		selectQuestRow(root, id, toggleEl);
+	}
+	/**
+	* The quest View opens: the old row unmarked, this one marked
+	*
+	* @param {ShadowRoot} root
+	* @param {number|string} id
+	* @param {?HTMLElement} row
+	*/
+	function selectQuestRow(root, id, row) {
 		if (_index > -1) {
 			root.querySelectorAll(`.qid${_index}`).forEach((el) => {
 				el.style.backgroundColor = "white";
@@ -242118,7 +242732,7 @@ function createQuest(config) {
 			if (prevById) prevById.style.backgroundColor = "white";
 		}
 		_index = id;
-		toggleEl.style.backgroundColor = "lightgray";
+		if (row) row.style.backgroundColor = "lightgray";
 	}
 	function onClickQuestToggle(e) {
 		const id = e.currentTarget.id.replace("qid", "");
@@ -242196,6 +242810,38 @@ function createQuest(config) {
 		Quest.ui.hide();
 	}
 	/**
+	* Open the window on one quest, as a quest link does
+	* (CRenewQuestMgr::ShowQuestInfo): show the window, go to the tab that
+	* lists the quest and show it. A quest in no list gets the client's
+	* "Not found Quest Info" box.
+	*
+	* @param {number} questID
+	*/
+	Quest.showQuestInfo = function showQuestInfo(questID) {
+		const quest = _questList[questID];
+		if (!quest) {
+			UIManager.showMessageBox(`Not found Quest Info = ${questID}`, "ok");
+			return;
+		}
+		Quest.ui.show();
+		Quest.focus();
+		const root = Quest.getRoot();
+		let menuId = quest.active == 1 ? "active" : "inactive";
+		if (renewLayout) {
+			refreshQuestUI();
+			if (quest.end_time > 0 && quest.end_time > Date.now() / 1e3) menuId = "cooldown";
+		}
+		const menuItem = root && root.querySelector(`#${menuId}`);
+		if (menuItem) onClickMenu({ currentTarget: menuItem });
+		if (renewLayout) _index = questID;
+		else selectQuestRow(root, questID, root?.querySelector(`#${menuId}-quest-list .qid${questID}`));
+		questHelper.clearQuestDesc();
+		questHelper.setQuestInfo(quest);
+		questHelper.prepare();
+		questHelper.append();
+		questHelper.ui.show();
+	};
+	/**
 	* Export
 	*/
 	return UIManager.addComponent(Quest);
@@ -242215,52 +242861,6 @@ var init_QuestCommon = __esmMin((() => {
 }));
 // src/UI/Components/Quest/QuestHelperCommon.js
 /**
-* Process text with color codes (^RRGGBB)
-* @param {string} text - The text to process
-* @returns {string} HTML with color spans
-*/
-function processColorCodes$1(text) {
-	if (!text) return "";
-	text = String(text);
-	return text.replace(/\^([0-9A-Fa-f]{6})/g, (match, color) => `<span style="color:#${color}">`).replace(/\^000000/g, "</span>");
-}
-/**
-* Process item tags in text (<ITEM>Name<INFO>ID</INFO></ITEM>)
-* @param {string} text - The text to process
-* @returns {string} HTML with processed item tags
-*/
-function processItemTags$1(text) {
-	if (!text) return "";
-	text = String(text);
-	return text.replace(/<ITEM>([^<]+)<INFO>(\d+)<\/INFO><\/ITEM>/g, (match, itemName, itemId) => {
-		return `<span class="item-link" data-item-id="${itemId}">${itemName}</span>`;
-	});
-}
-/**
-* Process NAVI tags in text (<NAVI>Display Name<INFO>mapname,x,y,0,000,flag</INFO></NAVI>)
-* @param {string} text - The text to process
-* @returns {string} HTML with processed NAVI tags
-*/
-function processNAVITags$1(text) {
-	if (!text) return "";
-	text = String(text);
-	return text.replace(/<NAVI>([^<]+)<INFO>([^<]+)<\/INFO><\/NAVI>/g, (match, displayName, naviInfo) => {
-		return `<span class="navi-link" data-navi-info="${naviInfo}" data-navi-name="${displayName}">${displayName}</span>`;
-	});
-}
-/**
-* Process all text formatting (color codes and item tags)
-* @param {string} text - The text to process
-* @returns {string} Fully processed HTML
-*/
-function processText$1(text) {
-	if (!text) return "";
-	text = processItemTags$1(text);
-	text = processNAVITags$1(text);
-	text = processColorCodes$1(text);
-	return text;
-}
-/**
 * Create a QuestHelper component from a version-specific configuration.
 *
 * @param {object} config
@@ -242275,7 +242875,7 @@ function createQuestHelper(config) {
 	/**
 	* Create Component
 	*/
-	const QuestHelper = new GUIComponent(name, cssText);
+	const QuestHelper = new GUIComponent(name, cssText + LINK_CSS);
 	QuestHelper.render = () => htmlText;
 	/**
 	* @var {Preferences} structure
@@ -242295,38 +242895,7 @@ function createQuestHelper(config) {
 			closeBtn.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
 			closeBtn.addEventListener("click", () => onClickClose());
 		}
-		root.addEventListener("click", (event) => {
-			const itemLink = event.target.closest(".item-link");
-			if (itemLink) {
-				const itemId = parseInt(itemLink.dataset.itemId, 10);
-				if (!itemId) return;
-				if (ItemInfo_default.uid === itemId) {
-					ItemInfo_default.remove();
-					return;
-				}
-				ItemInfo_default.append();
-				ItemInfo_default.uid = itemId;
-				ItemInfo_default.setItem({
-					ITID: itemId,
-					IsIdentified: true
-				});
-				return;
-			}
-			const naviLink = event.target.closest(".navi-link");
-			if (naviLink) {
-				const naviInfo = naviLink.dataset.naviInfo;
-				const displayName = naviLink.dataset.naviName;
-				if (!naviInfo) return;
-				const navHostDisplay = Navigation_default._host ? getComputedStyle(Navigation_default._host).display : "none";
-				if (Navigation_default.uid === naviInfo && navHostDisplay !== "none") {
-					Navigation_default.hide();
-					return;
-				}
-				Navigation_default.show();
-				Navigation_default.uid = naviInfo;
-				Navigation_default.setNaviInfo(naviInfo, displayName);
-			}
-		});
+		root.addEventListener("click", onLinkClick);
 		this.draggable(".titlebar");
 		if (renewLayout) {
 			root.querySelectorAll(".quest-ui-img-poring").forEach((el) => {
@@ -242359,11 +242928,11 @@ function createQuestHelper(config) {
 		const root = QuestHelper.getRoot();
 		if (!root) return;
 		const titleEl = root.querySelector(".quest-info-title-panel-text");
-		if (titleEl) titleEl.innerHTML = processText$1(quest.title);
+		if (titleEl) titleEl.innerHTML = markupToHtml(quest.title);
 		const descEl = root.querySelector(".quest-info-description-panel-text .quest-ui-text-span");
-		if (descEl) descEl.innerHTML = processText$1(quest.description);
+		if (descEl) descEl.innerHTML = markupToHtml(quest.description);
 		let list = "";
-		for (const huntID in quest.hunt_list) list += `<li>${processText$1(quest.hunt_list[huntID].mobName)} ( ${quest.hunt_list[huntID].huntCount} / ${quest.hunt_list[huntID].maxCount} )</li>`;
+		for (const huntID in quest.hunt_list) list += `<li>${markupToHtml(quest.hunt_list[huntID].mobName)} ( ${quest.hunt_list[huntID].huntCount} / ${quest.hunt_list[huntID].maxCount} )</li>`;
 		const monsterEl = root.querySelector(".quest-info-monster-panel-text .quest-ui-text-span");
 		if (monsterEl) monsterEl.innerHTML = `<ul class="quest-ui-monster-list">${list}<ul>`;
 		if (quest.reward_exp_base > 0) {
@@ -242376,7 +242945,7 @@ function createQuestHelper(config) {
 		}
 		for (let i = 0; i < quest.reward_item_list.length; i++) {
 			const it = DB.getItemInfo(quest.reward_item_list[i].ItemID);
-			const item_li = `<li class="quest-reward-item-li"><div class="quest-reward-item" data-index="${quest.reward_item_list[i].ItemID}"><div class="quest-icon"></div></div><div class="quest-reward-item-info"><span class="quest-reward-item-name">${processText$1(it.identifiedDisplayName)}</span><br><span>${quest.reward_item_list[i].ItemNum}</span></div></li>`;
+			const item_li = `<li class="quest-reward-item-li"><div class="quest-reward-item" data-index="${quest.reward_item_list[i].ItemID}"><div class="quest-icon"></div></div><div class="quest-reward-item-info"><span class="quest-reward-item-name">${markupToHtml(it.identifiedDisplayName)}</span><br><span>${quest.reward_item_list[i].ItemNum}</span></div></li>`;
 			const itemListEl = root.querySelector(".quest-info-reward-li-item-list");
 			if (itemListEl) itemListEl.insertAdjacentHTML("beforeend", item_li);
 			Client.loadFile(`${DB.INTERFACE_PATH}renew_questui/img_questiocn.bmp`, (data) => {
@@ -242398,11 +242967,11 @@ function createQuestHelper(config) {
 		const root = QuestHelper.getRoot();
 		if (!root) return;
 		const titleEl = root.querySelector(".title");
-		if (titleEl) titleEl.innerHTML = processText$1(quest.title);
+		if (titleEl) titleEl.innerHTML = markupToHtml(quest.title);
 		const summaryEl = root.querySelector(".summary");
-		if (summaryEl) summaryEl.innerHTML = processText$1(quest.summary);
+		if (summaryEl) summaryEl.innerHTML = markupToHtml(quest.summary);
 		const objectiveEl = root.querySelector(".objective");
-		if (objectiveEl) objectiveEl.innerHTML = processText$1(quest.description);
+		if (objectiveEl) objectiveEl.innerHTML = markupToHtml(quest.description);
 		let list = "<select class=\"monster-select\">";
 		let first = true;
 		for (const huntID in quest.hunt_list) {
@@ -242413,7 +242982,7 @@ function createQuestHelper(config) {
 				if (limitedEl) limitedEl.textContent = quest.hunt_list[huntID].maxCount;
 				first = false;
 			}
-			list += `<option current="${quest.hunt_list[huntID].huntCount}" max="${quest.hunt_list[huntID].maxCount}">${processText$1(quest.hunt_list[huntID].mobName)}</option>`;
+			list += `<option current="${quest.hunt_list[huntID].huntCount}" max="${quest.hunt_list[huntID].maxCount}">${markupToHtml(quest.hunt_list[huntID].mobName)}</option>`;
 		}
 		list += "</select>";
 		const monsterEl = root.querySelector(".monster");
@@ -242502,8 +243071,8 @@ var init_QuestHelperCommon = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
 	init_Elements();
-	init_ItemInfo();
-	init_Navigation();
+	init_TextMarkup();
+	init_TextLinks();
 }));
 // src/UI/Components/Quest/Quest/QuestHelper.html?raw
 var QuestHelper_default$2;
@@ -242513,7 +243082,7 @@ var init_QuestHelper$2 = __esmMin((() => {
 // src/UI/Components/Quest/Quest/QuestHelper.css?raw
 var QuestHelper_default$1;
 var init_QuestHelper$1 = __esmMin((() => {
-	QuestHelper_default$1 = ":host {\r\n	top: 200px;\r\n	left: 582px;\r\n}\r\n\r\n#QuestInfo {\r\n	width: 342px;\r\n	height: 412px;\r\n}\r\n\r\n#QuestInfo .titlebar {\r\n	width: 342px;\r\n	height: 412px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-top-panel {\r\n	float: left;\r\n	width: 342px;\r\n	height: 16px;\r\n	display: flex;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-top-panel .quest-info-top-panel-title {\r\n	width: 342px;\r\n	margin-left: 15px;\r\n	margin-top: 2px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel {\r\n	float: left;\r\n	width: 342px;\r\n	height: 370px;\r\n	display: block;\r\n	overflow: auto;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-title-panel {\r\n	display: flex;\r\n	text-align: center;\r\n	align-items: center;\r\n	width: 342px;\r\n	height: 45px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-title-panel .quest-info-title-panel-text {\r\n	width: 342px;\r\n	font-weight: bold;\r\n	color: rgb(0, 0, 145);\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-description-panel {\r\n	width: 342px;\r\n	height: 110px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-description-panel .quest-info-description-panel-title {\r\n	display: table;\r\n	width: 342px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-description-panel .quest-info-description-panel-text {\r\n	width: 342px;\r\n	margin: 10px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-monster-panel {\r\n	border-top: lightblue dashed 1px;\r\n	width: 342px;\r\n	height: 90px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-monster-panel .quest-info-monster-panel-title {\r\n	width: 342px;\r\n	display: table;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-monster-panel .quest-info-monster-panel-text {\r\n	width: 342px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel {\r\n	border-top: lightblue dashed 1px;\r\n	width: 342px;\r\n	height: 100px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel .npc-sprite {\r\n	position: absolute;\r\n	top: 0px;\r\n	right: 0px;\r\n	width: 200px;\r\n	height: 200px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel .quest-info-reward-panel-title {\r\n	width: 342px;\r\n	display: table;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel .quest-info-reward-panel-text {\r\n	width: 342px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-bottom-panel {\r\n	float: left;\r\n	width: 342px;\r\n	height: 25px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-bottom-panel .quest-info-bottom-text {\r\n	width: 52px;\r\n	height: 25px;\r\n	float: left;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-bottom-panel .quest-info-bottom-text .quest-info-bottom-btn {\r\n	margin-top: 5px;\r\n	width: 42px;\r\n	height: 20px;\r\n	bottom: 4px;\r\n}\r\n\r\n.quest-ui-img-poring {\r\n	width: 10px;\r\n	height: 9px;\r\n	float: left;\r\n	margin: 5px;\r\n}\r\n\r\n.quest-ui-title-span {\r\n	float: left;\r\n	margin: 5px;\r\n	font-size: 0.65rem;\r\n}\r\n\r\n.quest-ui-text-span {\r\n	margin-top: 10px;\r\n}\r\n\r\n.quest-info-reward-ul {\r\n	list-style: none;\r\n}\r\n\r\n.quest-info-bottom-deadline-info-text {\r\n	color: red;\r\n	font-weight: bold;\r\n	display: table;\r\n	margin: 5px;\r\n}\r\n\r\n.quest-info-bottom-deadline-info {\r\n	width: 290px;\r\n	height: 25px;\r\n	float: left;\r\n	display: flex;\r\n}\r\n\r\n.quest-info-reward-li-base {\r\n	margin-left: 30px;\r\n}\r\n\r\n.quest-info-reward-li-job {\r\n	margin-left: 26px;\r\n}\r\n\r\n.quest-reward-item {\r\n	width: 38px;\r\n	height: 38px;\r\n	float: left;\r\n}\r\n\r\n.quest-icon {\r\n	width: 24px;\r\n	height: 24px;\r\n	margin: 7px;\r\n}\r\n\r\n.quest-reward-item-li {\r\n	margin-bottom: 5px;\r\n	display: table;\r\n}\r\n\r\n.quest-reward-item-name {\r\n	color: rgb(0, 0, 150);\r\n}\r\n\r\n.quest-reward-item-info {\r\n	float: left;\r\n	margin-left: 5px;\r\n}\r\n\r\n.quest-ui-monster-list {\r\n	list-style: none;\r\n	padding-left: 20px;\r\n}\r\n\r\n.item-link {\r\n	color: #0070c0;\r\n	cursor: pointer;\r\n}\r\n\r\n.item-link:hover {\r\n	color: #00a0ff;\r\n}\r\n\r\n.navi-link {\r\n	color: #c00000;\r\n	cursor: pointer;\r\n	text-decoration: underline;\r\n}\r\n\r\n.navi-link:hover {\r\n	color: #ff0000;\r\n}\r\n";
+	QuestHelper_default$1 = ":host {\r\n	top: 200px;\r\n	left: 582px;\r\n}\r\n\r\n#QuestInfo {\r\n	width: 342px;\r\n	height: 412px;\r\n}\r\n\r\n#QuestInfo .titlebar {\r\n	width: 342px;\r\n	height: 412px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-top-panel {\r\n	float: left;\r\n	width: 342px;\r\n	height: 16px;\r\n	display: flex;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-top-panel .quest-info-top-panel-title {\r\n	width: 342px;\r\n	margin-left: 15px;\r\n	margin-top: 2px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel {\r\n	float: left;\r\n	width: 342px;\r\n	height: 370px;\r\n	display: block;\r\n	overflow: auto;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-title-panel {\r\n	display: flex;\r\n	text-align: center;\r\n	align-items: center;\r\n	width: 342px;\r\n	height: 45px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-title-panel .quest-info-title-panel-text {\r\n	width: 342px;\r\n	font-weight: bold;\r\n	color: rgb(0, 0, 145);\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-description-panel {\r\n	width: 342px;\r\n	height: 110px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-description-panel .quest-info-description-panel-title {\r\n	display: table;\r\n	width: 342px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-description-panel .quest-info-description-panel-text {\r\n	width: 342px;\r\n	margin: 10px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-monster-panel {\r\n	border-top: lightblue dashed 1px;\r\n	width: 342px;\r\n	height: 90px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-monster-panel .quest-info-monster-panel-title {\r\n	width: 342px;\r\n	display: table;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-monster-panel .quest-info-monster-panel-text {\r\n	width: 342px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel {\r\n	border-top: lightblue dashed 1px;\r\n	width: 342px;\r\n	height: 100px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel .npc-sprite {\r\n	position: absolute;\r\n	top: 0px;\r\n	right: 0px;\r\n	width: 200px;\r\n	height: 200px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel .quest-info-reward-panel-title {\r\n	width: 342px;\r\n	display: table;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel .quest-info-reward-panel-text {\r\n	width: 342px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-bottom-panel {\r\n	float: left;\r\n	width: 342px;\r\n	height: 25px;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-bottom-panel .quest-info-bottom-text {\r\n	width: 52px;\r\n	height: 25px;\r\n	float: left;\r\n}\r\n\r\n#QuestInfo .titlebar .quest-info-bottom-panel .quest-info-bottom-text .quest-info-bottom-btn {\r\n	margin-top: 5px;\r\n	width: 42px;\r\n	height: 20px;\r\n	bottom: 4px;\r\n}\r\n\r\n.quest-ui-img-poring {\r\n	width: 10px;\r\n	height: 9px;\r\n	float: left;\r\n	margin: 5px;\r\n}\r\n\r\n.quest-ui-title-span {\r\n	float: left;\r\n	margin: 5px;\r\n	font-size: 0.65rem;\r\n}\r\n\r\n.quest-ui-text-span {\r\n	margin-top: 10px;\r\n}\r\n\r\n.quest-info-reward-ul {\r\n	list-style: none;\r\n}\r\n\r\n.quest-info-bottom-deadline-info-text {\r\n	color: red;\r\n	font-weight: bold;\r\n	display: table;\r\n	margin: 5px;\r\n}\r\n\r\n.quest-info-bottom-deadline-info {\r\n	width: 290px;\r\n	height: 25px;\r\n	float: left;\r\n	display: flex;\r\n}\r\n\r\n.quest-info-reward-li-base {\r\n	margin-left: 30px;\r\n}\r\n\r\n.quest-info-reward-li-job {\r\n	margin-left: 26px;\r\n}\r\n\r\n.quest-reward-item {\r\n	width: 38px;\r\n	height: 38px;\r\n	float: left;\r\n}\r\n\r\n.quest-icon {\r\n	width: 24px;\r\n	height: 24px;\r\n	margin: 7px;\r\n}\r\n\r\n.quest-reward-item-li {\r\n	margin-bottom: 5px;\r\n	display: table;\r\n}\r\n\r\n.quest-reward-item-name {\r\n	color: rgb(0, 0, 150);\r\n}\r\n\r\n.quest-reward-item-info {\r\n	float: left;\r\n	margin-left: 5px;\r\n}\r\n\r\n.quest-ui-monster-list {\r\n	list-style: none;\r\n	padding-left: 20px;\r\n}\r\n";
 }));
 // src/UI/Components/Quest/Quest/QuestHelper.js
 var QuestHelper_default;
@@ -242650,7 +243219,7 @@ var init_QuestHelperV1$2 = __esmMin((() => {
 // src/UI/Components/Quest/QuestV1/QuestHelperV1.css?raw
 var QuestHelperV1_default$1;
 var init_QuestHelperV1$1 = __esmMin((() => {
-	QuestHelperV1_default$1 = ":host {\r\n	top: 200px;\r\n	left: 582px;\r\n}\r\n\r\n#QuestInfoV1 {\r\n	width: 350px;\r\n	height: 375px;\r\n	overflow: hidden;\r\n}\r\n\r\n#QuestInfoV1 .titlebar {\r\n	width: 350px;\r\n	height: 375px;\r\n}\r\n\r\n#QuestInfoV1 .titlebar .content {\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#QuestInfoV1 .titlebar .content .quest-info-close-btn {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 2px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#QuestInfoV1 .titlebar .content .title {\r\n	position: absolute;\r\n	top: 60px;\r\n	left: 120px;\r\n}\r\n#QuestInfoV1 .titlebar .content .summary {\r\n	position: absolute;\r\n	top: 135px;\r\n	left: 25px;\r\n}\r\n#QuestInfoV1 .titlebar .content .objective {\r\n	position: absolute;\r\n	top: 283px;\r\n	left: 25px;\r\n	max-width: 300px;\r\n}\r\n#QuestInfoV1 .titlebar .content .monster {\r\n	position: absolute;\r\n	top: 341px;\r\n	left: 50px;\r\n}\r\n#QuestInfoV1 .titlebar .content .monster .monster-select {\r\n	border: none;\r\n	min-width: 110px;\r\n	max-width: 160px;\r\n}\r\n#QuestInfoV1 .titlebar .content .killed {\r\n	position: absolute;\r\n	top: 343px;\r\n	left: 215px;\r\n}\r\n#QuestInfoV1 .titlebar .content .limited {\r\n	position: absolute;\r\n	top: 343px;\r\n	left: 290px;\r\n}\r\n\r\n.item-link {\r\n	color: #0070c0;\r\n	cursor: pointer;\r\n}\r\n\r\n.item-link:hover {\r\n	color: #00a0ff;\r\n}\r\n\r\n.navi-link {\r\n	color: #c00000;\r\n	cursor: pointer;\r\n	text-decoration: underline;\r\n}\r\n\r\n.navi-link:hover {\r\n	color: #ff0000;\r\n}\r\n";
+	QuestHelperV1_default$1 = ":host {\r\n	top: 200px;\r\n	left: 582px;\r\n}\r\n\r\n#QuestInfoV1 {\r\n	width: 350px;\r\n	height: 375px;\r\n	overflow: hidden;\r\n}\r\n\r\n#QuestInfoV1 .titlebar {\r\n	width: 350px;\r\n	height: 375px;\r\n}\r\n\r\n#QuestInfoV1 .titlebar .content {\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#QuestInfoV1 .titlebar .content .quest-info-close-btn {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 2px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#QuestInfoV1 .titlebar .content .title {\r\n	position: absolute;\r\n	top: 60px;\r\n	left: 120px;\r\n}\r\n#QuestInfoV1 .titlebar .content .summary {\r\n	position: absolute;\r\n	top: 135px;\r\n	left: 25px;\r\n}\r\n#QuestInfoV1 .titlebar .content .objective {\r\n	position: absolute;\r\n	top: 283px;\r\n	left: 25px;\r\n	max-width: 300px;\r\n}\r\n#QuestInfoV1 .titlebar .content .monster {\r\n	position: absolute;\r\n	top: 341px;\r\n	left: 50px;\r\n}\r\n#QuestInfoV1 .titlebar .content .monster .monster-select {\r\n	border: none;\r\n	min-width: 110px;\r\n	max-width: 160px;\r\n}\r\n#QuestInfoV1 .titlebar .content .killed {\r\n	position: absolute;\r\n	top: 343px;\r\n	left: 215px;\r\n}\r\n#QuestInfoV1 .titlebar .content .limited {\r\n	position: absolute;\r\n	top: 343px;\r\n	left: 290px;\r\n}\r\n";
 }));
 // src/UI/Components/Quest/QuestV1/QuestHelperV1.js
 var QuestHelperV1_default;
@@ -243310,14 +243879,14 @@ var init_Reputation$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$12() {
+function _root$13() {
 	return Reputation._shadow || Reputation._host;
 }
 /**
 * Build the group selector based on the ReputeGroupTable in DB
 */
 function buildGroupSelector() {
-	const groupSelector = _root$12().querySelector("#repute_groups");
+	const groupSelector = _root$13().querySelector("#repute_groups");
 	if (!groupSelector) return;
 	const ReputeGroupTable = DB.getReputeGroup();
 	Object.entries(ReputeGroupTable).forEach(([groupIndex, group]) => {
@@ -243332,7 +243901,7 @@ function buildGroupSelector() {
 * Bind the group selector with the reputation page
 */
 function bindGroupSelector() {
-	const root = _root$12();
+	const root = _root$13();
 	const groupSelector = root.querySelector("#repute_groups");
 	if (!groupSelector) return;
 	groupSelector.addEventListener("change", function() {
@@ -243347,7 +243916,7 @@ function bindGroupSelector() {
 * Bind search functionality to the input field and button
 */
 function bindSearch() {
-	const root = _root$12();
+	const root = _root$13();
 	const input = root.querySelector(".rep_group_searchbar");
 	const button = root.querySelector(".search");
 	if (input) input.addEventListener("keydown", function(e) {
@@ -243361,7 +243930,7 @@ function bindSearch() {
 * Build all reputation entries once
 */
 function buildAllReputeEntries() {
-	const content = _root$12().querySelector(".content");
+	const content = _root$13().querySelector(".content");
 	if (!content) return;
 	const reputeIds = Object.keys(DB.getReputeInfo()).map(Number);
 	Reputation.page.reputeIds = reputeIds;
@@ -243381,7 +243950,7 @@ function buildAllReputeEntries() {
 * @param {string} groupId
 */
 function updateGroupTotalPoints(groupId) {
-	const wrapper = _root$12().querySelector(".rep_group_total_points_wrapper");
+	const wrapper = _root$13().querySelector(".rep_group_total_points_wrapper");
 	if (!wrapper) return;
 	const indicator = wrapper.querySelector(".rep_indicator");
 	const pointsValue = wrapper.querySelector(".rep_group_total_points_value");
@@ -243426,7 +243995,7 @@ function isReputeVisible(info, points) {
 * @param {string} groupId
 */
 function filterByGroup(groupId) {
-	const root = _root$12();
+	const root = _root$13();
 	const items = root.querySelectorAll(".rep_group_wrapper");
 	const totalWrapper = root.querySelector(".rep_group_total_points_wrapper");
 	if (groupId === "all") {
@@ -243460,7 +244029,7 @@ function filterByGroup(groupId) {
 * Update the reputation pager UI.
 */
 function updateReputePager() {
-	const root = _root$12();
+	const root = _root$13();
 	const total = Reputation.page.reputeIds.length;
 	const perPage = Reputation.page.perPage;
 	const totalPages = Math.max(1, Math.ceil(total / perPage));
@@ -243481,7 +244050,7 @@ function updateReputePager() {
 * @param {number} pageIndex
 */
 function renderReputePage(pageIndex) {
-	const root = _root$12();
+	const root = _root$13();
 	const { perPage } = Reputation.page;
 	const items = root.querySelectorAll(".rep_group_wrapper");
 	Reputation.page.current = pageIndex;
@@ -243549,7 +244118,7 @@ function createReputeEntry(reputeId, info) {
 * @param {number} points
 */
 function updateReputeUI(reputeId, points) {
-	const wrapper = _root$12().querySelector(`.rep_group_wrapper[data-repute-id="${reputeId}"]`);
+	const wrapper = _root$13().querySelector(`.rep_group_wrapper[data-repute-id="${reputeId}"]`);
 	if (!wrapper) return;
 	const indicators = wrapper.querySelectorAll(".rep_group_indicator");
 	const absPoints = Math.abs(points);
@@ -243572,7 +244141,7 @@ function updateReputeUI(reputeId, points) {
 * @param {string} query
 */
 function performSearch(query) {
-	const root = _root$12();
+	const root = _root$13();
 	const items = root.querySelectorAll(".rep_group_wrapper");
 	const totalWrapper = root.querySelector(".rep_group_total_points_wrapper");
 	const groupSelector = root.querySelector("#repute_groups");
@@ -243612,7 +244181,7 @@ function onReputeInfo(pkt) {
 		Reputation.append();
 		Reputation._host.style.display = "none";
 	}
-	const groupSelector = _root$12().querySelector("#repute_groups");
+	const groupSelector = _root$13().querySelector("#repute_groups");
 	const selectedGroup = groupSelector ? groupSelector.value : "all";
 	let updateSelectedGroup = false;
 	pkt.reputeInfo.forEach((entry) => {
@@ -243636,7 +244205,7 @@ function onReputeOpen(pkt) {
 	Reputation.highlight.reputeId = highlightId;
 	Reputation.highlight.active = !!highlightId;
 	Reputation.highlight.consumed = false;
-	const groupSelector = _root$12().querySelector("#repute_groups");
+	const groupSelector = _root$13().querySelector("#repute_groups");
 	if (groupSelector) groupSelector.value = groupId;
 	filterByGroup(groupId);
 	Reputation._host.style.display = "";
@@ -243645,7 +244214,7 @@ function onReputeOpen(pkt) {
 * Clears all highlight effects from the reputation entries.
 */
 function clearHighlights() {
-	_root$12().querySelectorAll(".rep_group_wrapper").forEach((el) => {
+	_root$13().querySelectorAll(".rep_group_wrapper").forEach((el) => {
 		el.style.backgroundImage = `url(${bg})`;
 		el.dataset.highlight = "false";
 	});
@@ -243703,7 +244272,7 @@ var init_Reputation = __esmMin((() => {
 	* Initialize component
 	*/
 	Reputation.init = function init() {
-		const root = _root$12();
+		const root = _root$13();
 		Client.loadFile(DB.INTERFACE_PATH + "reputation/bg_info.bmp", (d) => bg = d);
 		Client.loadFile(DB.INTERFACE_PATH + "reputation/bg_highlight.bmp", (d) => bg_highlight = d);
 		Client.loadFile(DB.INTERFACE_PATH + "reputation/light_empty.bmp", (d) => indicator_empty = d);
@@ -243767,7 +244336,7 @@ var init_Reputation = __esmMin((() => {
 	* Request to toggle open/close reputation
 	*/
 	Reputation.toggle = function toggle() {
-		const root = _root$12();
+		const root = _root$13();
 		const selector = root.querySelector("#repute_groups");
 		const searchInput = root.querySelector(".rep_group_searchbar");
 		if (this._host.style.display !== "none" && this._host.offsetParent !== null) {
@@ -250173,26 +250742,26 @@ function detailRows(queue) {
 	let level;
 	switch (queue.limitType) {
 		case LEVEL_LIMIT.MAX:
-			level = format(MSI.LEVELDOWN_D, queue.limitValue);
+			level = format(MSI$7.LEVELDOWN_D, queue.limitValue);
 			break;
 		case LEVEL_LIMIT.MIN:
-			level = format(MSI.LEVELUP_D, queue.limitValue);
+			level = format(MSI$7.LEVELUP_D, queue.limitValue);
 			break;
 		case LEVEL_LIMIT.RANGE:
-			level = format(MSI.LEVEL_D_D, queue.limitValue, queue.limitValueEnd);
+			level = format(MSI$7.LEVEL_D_D, queue.limitValue, queue.limitValueEnd);
 			break;
-		default: level = DB.getMessage(MSI.LIMITLESS);
+		default: level = DB.getMessage(MSI$7.LIMITLESS);
 	}
 	return [
 		queue.displayName,
 		queue.victory,
-		format(MSI.D_VS_D, queue.alliance, queue.enemy),
+		format(MSI$7.D_VS_D, queue.alliance, queue.enemy),
 		level,
 		queue.rewardWin,
 		queue.rewardDraw,
 		queue.rewardLose
 	].map((value, index) => ({
-		label: DB.getMessage(MSI.DP_TITLE + index),
+		label: DB.getMessage(MSI$7.DP_TITLE + index),
 		value
 	}));
 }
@@ -250206,18 +250775,18 @@ function detailRows(queue) {
 * @return {number} a message id, or 0 to ask whether to apply
 */
 function applyError(type, queue, state) {
-	if (state.battlefieldMap) return MSI.MSG_NOT_JOINMAP;
-	if (state.applyDelay) return MSI.MSG_WAIT_1MM;
+	if (state.battlefieldMap) return MSI$7.MSG_NOT_JOINMAP;
+	if (state.applyDelay) return MSI$7.MSG_WAIT_1MM;
 	switch (type) {
 		case APPLY_TYPE.PARTY:
-			if (!state.party.count) return MSI.MSG_PLZ_PALTYJOIN;
-			if (!state.party.leader) return MSI.MSG_NOT_PALTYBOSS;
-			if (queue.alliance < state.party.online) return MSI.MSG_OVER_PARTYMEMBER;
+			if (!state.party.count) return MSI$7.MSG_PLZ_PALTYJOIN;
+			if (!state.party.leader) return MSI$7.MSG_NOT_PALTYBOSS;
+			if (queue.alliance < state.party.online) return MSI$7.MSG_OVER_PARTYMEMBER;
 			return 0;
 		case APPLY_TYPE.GUILD:
-			if (state.guild.id < 1) return MSI.MSG_PLZ_GUILDJOIN;
-			if (!state.guild.master) return MSI.MSG_NOT_GUILDBOSS;
-			if (queue.alliance < state.guild.online) return MSI.MSG_OVER_GUILDMEMBER;
+			if (state.guild.id < 1) return MSI$7.MSG_PLZ_GUILDJOIN;
+			if (!state.guild.master) return MSI$7.MSG_NOT_GUILDBOSS;
+			if (queue.alliance < state.guild.online) return MSI$7.MSG_OVER_GUILDMEMBER;
 			return 0;
 		default: return 0;
 	}
@@ -250321,11 +250890,11 @@ async function readLuaList(filename) {
 	}
 	return table;
 }
-var MSI, APPLY_TYPE, LEVEL_LIMIT, queueState, _list$5;
+var MSI$7, APPLY_TYPE, LEVEL_LIMIT, queueState, _list$5;
 var init_EntryQueueData = __esmMin((() => {
 	init_DBManager();
 	init_preload_helper();
-	MSI = Object.freeze({
+	MSI$7 = Object.freeze({
 		MSG_REQUEST_JOINWAIT: 2099,
 		MSG_FULL: 2100,
 		MSG_UNKNOWN_NAME: 2101,
@@ -250429,7 +250998,7 @@ function frameHtml(id, { width, height, closeButton }, inner) {
 function setViewerText(viewer, texts) {
 	const lines = [];
 	texts.forEach((text) => lines.push(...wrapRichText(String(text || ""), 38)));
-	viewer.innerHTML = lines.map((line) => `<div class="line">${escapeHtml$2(line)}</div>`).join("");
+	viewer.innerHTML = lines.map((line) => `<div class="line">${escapeHtml$3(line)}</div>`).join("");
 	viewer.scrollTop = 0;
 	viewer.style.setProperty("--rows", 4 + Math.floor((viewer.clientHeight - 4) / 18) * 18 + "px");
 }
@@ -250499,7 +251068,7 @@ var init_EntryQueueHelp = __esmMin((() => {
 	EntryQueueHelp.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI.HELP10);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$7.HELP10);
 		root.querySelector(".close-button").addEventListener("click", () => this.remove());
 	};
 	EntryQueueHelp.toggle = function toggle() {
@@ -250510,7 +251079,7 @@ var init_EntryQueueHelp = __esmMin((() => {
 		this._host.style.left = "0px";
 		this._host.style.top = "0px";
 		const texts = [];
-		for (let i = 0; i < 9; ++i) texts.push(DB.getMessage(MSI.HELP1 + i));
+		for (let i = 0; i < 9; ++i) texts.push(DB.getMessage(MSI$7.HELP1 + i));
 		setViewerText(this.getRoot().querySelector(".viewer"), texts);
 	};
 	EntryQueueHelp.onKeyDown = function onKeyDown(event) {
@@ -250553,7 +251122,7 @@ function sessionState() {
 		}
 	};
 }
-var SIZE$4, EntryQueue, _queues$1, _position$2, EntryQueue_default;
+var SIZE$5, EntryQueue, _queues$1, _position$2, EntryQueue_default;
 var init_EntryQueue$1 = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -250570,14 +251139,14 @@ var init_EntryQueue$1 = __esmMin((() => {
 	init_EntryQueueFrame();
 	init_Elements();
 	init_EntryQueue$2();
-	SIZE$4 = {
+	SIZE$5 = {
 		width: 350,
 		height: 350,
 		closeButton: true
 	};
 	EntryQueue = new GUIComponent("EntryQueue", EntryQueueCommon_default + EntryQueue_default$1);
 	EntryQueue.captureKeyEvents = true;
-	EntryQueue.render = () => frameHtml("EntryQueue", SIZE$4, `<div class="caption"></div>
+	EntryQueue.render = () => frameHtml("EntryQueue", SIZE$5, `<div class="caption"></div>
 	<div class="list"></div>
 	<div class="map"><img alt=""></div>
 	<div class="details"></div>
@@ -250595,8 +251164,8 @@ var init_EntryQueue$1 = __esmMin((() => {
 	EntryQueue.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI.LIST);
-		root.querySelector(".caption").textContent = DB.getMessage(MSI.LIST2);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$7.LIST);
+		root.querySelector(".caption").textContent = DB.getMessage(MSI$7.LIST2);
 		root.querySelector(".list").addEventListener("mousedown", (event) => {
 			const row = event.target.closest(".row");
 			if (row && event.button === 0) this.select(Number(row.dataset.index));
@@ -250615,8 +251184,8 @@ var init_EntryQueue$1 = __esmMin((() => {
 		this.append();
 	};
 	EntryQueue.onAppend = function onAppend() {
-		const width = SIZE$4.width;
-		const height = SIZE$4.height;
+		const width = SIZE$5.width;
+		const height = SIZE$5.height;
 		const position = _position$2 && _position$2.left >= 0 && _position$2.top >= 0 && _position$2.left <= window.innerWidth - width && _position$2.top <= window.innerHeight - height ? _position$2 : {
 			left: 350,
 			top: 150
@@ -250635,7 +251204,7 @@ var init_EntryQueue$1 = __esmMin((() => {
 	*/
 	EntryQueue.fillList = function fillList() {
 		const list = this.getRoot().querySelector(".list");
-		list.innerHTML = _queues$1.map((queue, index) => `<div class="row" data-index="${index}" title="${escapeHtml$2(queue.displayName)}">${escapeHtml$2(queue.displayName)}</div>`).join("");
+		list.innerHTML = _queues$1.map((queue, index) => `<div class="row" data-index="${index}" title="${escapeHtml$3(queue.displayName)}">${escapeHtml$3(queue.displayName)}</div>`).join("");
 	};
 	/**
 	* SelectQueue: make it current and show its minimap and details
@@ -250657,7 +251226,7 @@ var init_EntryQueue$1 = __esmMin((() => {
 			}
 		}, () => {});
 		const details = root.querySelector(".details");
-		details.innerHTML = detailRows(queue).map((row, i) => `<div class="detail label" style="left:157px;top:${165 + 20 * i}px">${escapeHtml$2(row.label)}</div><div class="detail value" style="top:${165 + 20 * i}px" title="${escapeHtml$2(row.value)}">${escapeHtml$2(row.value)}</div>`).join("");
+		details.innerHTML = detailRows(queue).map((row, i) => `<div class="detail label" style="left:157px;top:${165 + 20 * i}px">${escapeHtml$3(row.label)}</div><div class="detail value" style="top:${165 + 20 * i}px" title="${escapeHtml$3(row.value)}">${escapeHtml$3(row.value)}</div>`).join("");
 		details.querySelectorAll(".label").forEach((label, i) => {
 			details.querySelectorAll(".value")[i].style.left = 157 + label.offsetWidth + 5 + "px";
 		});
@@ -250676,9 +251245,9 @@ var init_EntryQueue$1 = __esmMin((() => {
 			return;
 		}
 		const question = {
-			[APPLY_TYPE.INDIVIDUAL]: MSI.DOYOU_SINGLE,
-			[APPLY_TYPE.PARTY]: MSI.DOYOU_PALTY,
-			[APPLY_TYPE.GUILD]: MSI.DOYOU_GUILD
+			[APPLY_TYPE.INDIVIDUAL]: MSI$7.DOYOU_SINGLE,
+			[APPLY_TYPE.PARTY]: MSI$7.DOYOU_PALTY,
+			[APPLY_TYPE.GUILD]: MSI$7.DOYOU_GUILD
 		}[type];
 		UIManager.showPromptBox(`${queue.displayName} ${DB.getMessage(question)}`, "ok", "cancel", () => this.onApply(type, queue.name), () => {});
 	};
@@ -251320,7 +251889,7 @@ var Refine_exports = /* @__PURE__ */ __exportAll({ default: () => Refine_default
 /**
 * Helper: query inside shadow root
 */
-function _root$11() {
+function _root$12() {
 	return Refine._shadow || Refine._host;
 }
 /**
@@ -251392,7 +251961,7 @@ function controlPhase$1(phase, shouldLoop, interval, callback) {
 	}
 	function showImages() {
 		Client.loadFile(DB.INTERFACE_PATH + "refining_renewal/" + imageArray[currentImageIndex], function(data) {
-			const container = _root$11().querySelector(".image-container");
+			const container = _root$12().querySelector(".image-container");
 			if (container) container.style.backgroundImage = `url(${data})`;
 			currentImageIndex++;
 			if (currentImageIndex >= imageArray.length) {
@@ -251432,7 +252001,7 @@ function onRefineUIUpdateMaterials(pkt) {
 		console.warn("Renewal Refine is enabled in your server. Please enable refine UI in your configs.");
 		return false;
 	}
-	const root = _root$11();
+	const root = _root$12();
 	if (pkt && pkt.MaterialInfo.length > 0) {
 		if (root.querySelector(".item_to_refine .item")) onRemoveItem$1(false);
 		refine_item_index = pkt.itemIndex;
@@ -251491,7 +252060,7 @@ function onRefineUIUpdateMaterials(pkt) {
 * Handles populating materials needed for refining
 */
 function onPopulateMaterials$1() {
-	const root = _root$11();
+	const root = _root$12();
 	root.querySelectorAll(".materials .mat_overlay .material_0, .materials .mat_overlay .material_1, .materials .mat_overlay .material_2, .materials .mat_overlay .material_3").forEach((el) => {
 		el.innerHTML = "";
 	});
@@ -251601,7 +252170,7 @@ function onPopulateMaterials$1() {
 * Handles update of variables for UI changes based on Refine result
 */
 function selectMaterial(material, item) {
-	const root = _root$11();
+	const root = _root$12();
 	const count = item ? item.count || 0 : 0;
 	refine_can_cont = 1;
 	if (count) refine_no_mats = 0;
@@ -251643,7 +252212,7 @@ function selectMaterial(material, item) {
 * Show item name when mouse is over
 */
 function onItemOver$12(event) {
-	const root = _root$11();
+	const root = _root$12();
 	const idx = parseInt(this.getAttribute("data-index"), 10);
 	const it = DB.getItemInfo(idx);
 	if (!idx) return;
@@ -251672,14 +252241,14 @@ function onItemOver$12(event) {
 * Hide the item name
 */
 function onItemOut$13() {
-	const overlay = _root$11().querySelector(".overlay");
+	const overlay = _root$12().querySelector(".overlay");
 	if (overlay) overlay.style.display = "none";
 }
 /**
 * Handles clearance of variables and UI components when changing Item
 */
 function onRemoveItem$1(backtowait) {
-	const root = _root$11();
+	const root = _root$12();
 	refiningMaterials = [];
 	blacksmithBlessing = 0;
 	const itemToRefine = root.querySelector(".item_to_refine");
@@ -251729,7 +252298,7 @@ function onRemoveItem$1(backtowait) {
 * Handles clearing of material components after requesting to refine
 */
 function clearMaterials() {
-	const root = _root$11();
+	const root = _root$12();
 	const successEl = root.querySelector(".success");
 	if (successEl) {
 		successEl.innerHTML = "";
@@ -251759,7 +252328,7 @@ function clearMaterials() {
 * @param {string} type - The type of message ('error' or 'info')
 */
 function showMessage$3(messageID, timeout, type) {
-	const root = _root$11();
+	const root = _root$12();
 	const message = DB.getMessage(messageID);
 	let messageClass;
 	switch (type) {
@@ -251789,7 +252358,7 @@ function showMessage$3(messageID, timeout, type) {
 * Send the server request to refine the item
 */
 function onRequestRefine() {
-	const root = _root$11();
+	const root = _root$12();
 	const item = InventoryController.getItemByIndex(refine_item_index);
 	const material = InventoryController.getItemById(refine_item_mat);
 	if (!item) return;
@@ -251876,7 +252445,7 @@ function stopCurrentLoop() {
 * Handles how the UI changes depending on Refine result
 */
 function onUpdateRefineUI(result) {
-	const root = _root$11();
+	const root = _root$12();
 	onHideContRefineButtons();
 	switch (result) {
 		case "success": {
@@ -251955,7 +252524,7 @@ function onUpdateRefineUI(result) {
 * Handles hiding all buttons used in Continous Refine
 */
 function onHideContRefineButtons() {
-	const root = _root$11();
+	const root = _root$12();
 	const backButton = root.querySelector(".back_button");
 	if (backButton) backButton.style.display = "none";
 	const refineCont = root.querySelector(".refine_cont");
@@ -251983,7 +252552,7 @@ function onHideContRefineButtons() {
 * Check if the item being refined is broken
 */
 function onCheckItemBroken() {
-	const root = _root$11();
+	const root = _root$12();
 	if (!InventoryController.getItemByIndex(refine_item_index)) {
 		refine_result_div = "fail_refine_cont_disabled";
 		const itemToRefineName = root.querySelector(".item_to_refine_name");
@@ -251999,7 +252568,7 @@ function onCheckItemBroken() {
 * Handles event when Back button was pressed during Continous Refine
 */
 function onCancelContRefine() {
-	const root = _root$11();
+	const root = _root$12();
 	Refine.hammer = 0;
 	onHideContRefineButtons();
 	stopCurrentLoop();
@@ -252239,7 +252808,7 @@ var init_Refine = __esmMin((() => {
 	* Initialize UI
 	*/
 	Refine.init = function init() {
-		const root = _root$11();
+		const root = _root$12();
 		this._host.style.top = "200px";
 		this._host.style.left = "300px";
 		const titlebarBase = root.querySelector(".titlebar .base");
@@ -252315,7 +252884,7 @@ var init_Refine = __esmMin((() => {
 	* Append to body
 	*/
 	Refine.onAppend = function onAppend() {
-		const root = _root$11();
+		const root = _root$12();
 		Refine.hammer = 0;
 		const refineButton = root.querySelector(".refine_button");
 		if (refineButton) refineButton.style.display = "block";
@@ -252345,7 +252914,7 @@ var init_Refine = __esmMin((() => {
 	* @param {pkt} - PACKET.ZC.ACK_ITEMREFINING
 	*/
 	Refine.onRefineResult = function onRefineResult(pkt) {
-		const root = _root$11();
+		const root = _root$12();
 		if (pkt) {
 			const backButton = root.querySelector(".back_button");
 			if (backButton) backButton.style.display = "none";
@@ -252402,7 +252971,7 @@ var init_EnchantGrade$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$10() {
+function _root$11() {
 	return EnchantGrade._shadow || EnchantGrade._host;
 }
 /**
@@ -252455,7 +253024,7 @@ function controlPhase(phase, shouldLoop, interval, targetdiv, callback) {
 	}
 	function showImages() {
 		Client.loadFile(DB.INTERFACE_PATH + "grade_enchant/" + imageArray[currentImageIndex], function(data) {
-			const target = _root$10().querySelector(targetdiv);
+			const target = _root$11().querySelector(targetdiv);
 			if (target) {
 				target.style.backgroundImage = `url(${data})`;
 				target.style.visibility = "visible";
@@ -252505,7 +253074,7 @@ function onItemDrop(event) {
 * Enables the item drop proxy to add dropped items in the EnchantGrade window
 */
 function enableDropProxy() {
-	const root = _root$10();
+	const root = _root$11();
 	const proxy = root.querySelector(".enchant_drop_proxy");
 	if (proxy) proxy.style.display = "block";
 	const container = root.querySelector(".enchant_container");
@@ -252515,7 +253084,7 @@ function enableDropProxy() {
 * Disable the item drop proxy to add dropped items in the EnchantGrade window
 */
 function disableDropProxy() {
-	const root = _root$10();
+	const root = _root$11();
 	const proxy = root.querySelector(".enchant_drop_proxy");
 	if (proxy) proxy.style.display = "none";
 	const container = root.querySelector(".enchant_container");
@@ -252526,7 +253095,7 @@ function disableDropProxy() {
 * @param {pkt} - PACKET.ZC.REFINING_MATERIAL_LIST
 */
 function onEnchantGradeUIUpdateMaterials(pkt) {
-	const root = _root$10();
+	const root = _root$11();
 	if (pkt && pkt.materialList.length > 0) {
 		disableDropProxy();
 		if (root.querySelector(".enchant_container .item")) onRemoveItem();
@@ -252634,7 +253203,7 @@ function onEnchantGradeUIUpdateMaterials(pkt) {
 * Controls for selecting and de-selecting materials
 */
 function onPopulateMaterials() {
-	const root = _root$10();
+	const root = _root$11();
 	root.querySelectorAll(".material_slot").forEach((slot) => {
 		slot.innerHTML = "";
 	});
@@ -252720,7 +253289,7 @@ function onPopulateMaterials() {
 * Update the UI accordingly.
 */
 function onResetBlessing() {
-	const root = _root$10();
+	const root = _root$11();
 	EnchantGrade_blessing_used = false;
 	EnchantGrade_currentBlessing = 0;
 	const prob = root.querySelector(".probability");
@@ -252732,7 +253301,7 @@ function onResetBlessing() {
 * Handles clearance of variables and UI components when changing Item
 */
 function onRemoveItem() {
-	const root = _root$10();
+	const root = _root$11();
 	gradingMaterials = [];
 	if (EnchantGrade.imageLoopTimeout) Object.keys(EnchantGrade.imageLoopTimeout).forEach(stopPhase);
 	const tankContainer = root.querySelector(".grade_tank_container");
@@ -252835,7 +253404,7 @@ function onEnchantGradeResult(pkt) {
 * @param {...scenarioKeys} The keys of the messages to be displayed.
 */
 function setMessages(...scenarioKeys) {
-	const root = _root$10();
+	const root = _root$11();
 	const messages = [].concat(...scenarioKeys.map((key) => scenarioMsgMapping[key] || []));
 	const notificationArea = root.querySelector(".notification_container");
 	if (!notificationArea) return;
@@ -253019,7 +253588,7 @@ var init_EnchantGrade = __esmMin((() => {
 	* Initialize UI
 	*/
 	EnchantGrade.init = function init() {
-		const root = _root$10();
+		const root = _root$11();
 		this._host.style.top = "200px";
 		this._host.style.left = "300px";
 		const closeBtn = root.querySelector(".close_btn");
@@ -253075,7 +253644,7 @@ var init_EnchantGrade = __esmMin((() => {
 	* Append to body
 	*/
 	EnchantGrade.onAppend = function onAppend() {
-		const root = _root$10();
+		const root = _root$11();
 		EnchantGrade.hammer = 0;
 		const enchantGradeButton = root.querySelector(".EnchantGrade_button");
 		if (enchantGradeButton) enchantGradeButton.style.display = "block";
@@ -253699,7 +254268,7 @@ var init_Enchant$1 = __esmMin((() => {
 	Enchant_default$1 = ":host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 690px;\r\n	height: 470px;\r\n}\r\n\r\n#Enchant {\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n\r\n	color: #2d3a55;\r\n	box-sizing: border-box;\r\n	--enchant-scroll-up: none;\r\n	--enchant-scroll-down: none;\r\n	--enchant-scroll-track: none;\r\n	--enchant-scroll-thumb: none;\r\n}\r\n\r\n#Enchant .container {\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n}\r\n\r\n#Enchant .titlebar {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 100%;\r\n	height: 17px;\r\n	background-image: none !important;\r\n	z-index: 5;\r\n}\r\n\r\n#Enchant .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#Enchant .titlebar .base.close {\r\n	width: 13px;\r\n	height: 13px;\r\n}\r\n\r\n#Enchant .titlebar .text {\r\n	display: none;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#Enchant .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n\r\n#Enchant .titlebar .right {\r\n	position: absolute;\r\n	right: 6px;\r\n	top: 2px;\r\n}\r\n\r\n#Enchant .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#Enchant .overlay {\r\n	position: absolute;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	border-radius: 3px;\r\n	padding: 4px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: #ffffff;\r\n	text-shadow: 1px 1px #000000;\r\n}\r\n\r\n#Enchant .overlay.grey {\r\n	color: #aaaaaa;\r\n}\r\n\r\n#Enchant .panel {\r\n	position: absolute;\r\n	inset: 0;\r\n	z-index: 1;\r\n}\r\n\r\n#Enchant .left_panel {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 10px;\r\n	width: 220px;\r\n	height: 405px;\r\n}\r\n\r\n#Enchant .item_list {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 8px;\r\n	width: 200px;\r\n	height: 389px;\r\n	overflow-y: auto;\r\n}\r\n\r\n#Enchant .enchant_list::-webkit-scrollbar,\r\n#Enchant .item_list::-webkit-scrollbar {\r\n	width: 16px;\r\n	height: 0;\r\n}\r\n\r\n#Enchant .enchant_list::-webkit-scrollbar-corner,\r\n#Enchant .item_list::-webkit-scrollbar-corner {\r\n	display: none;\r\n}\r\n\r\n#Enchant .enchant_list::-webkit-scrollbar-button:vertical:increment,\r\n#Enchant .item_list::-webkit-scrollbar-button:vertical:increment {\r\n	background: var(--enchant-scroll-down) center center no-repeat;\r\n	height: 16px;\r\n	width: 16px;\r\n	background-color: transparent;\r\n}\r\n\r\n#Enchant .enchant_list::-webkit-scrollbar-button:vertical:decrement,\r\n#Enchant .item_list::-webkit-scrollbar-button:vertical:decrement {\r\n	background: var(--enchant-scroll-up) center center no-repeat;\r\n	height: 16px;\r\n	width: 16px;\r\n	background-color: transparent;\r\n}\r\n\r\n#Enchant .enchant_list::-webkit-scrollbar-track-piece:vertical,\r\n#Enchant .item_list::-webkit-scrollbar-track-piece:vertical {\r\n	background: var(--enchant-scroll-track) center repeat-y;\r\n}\r\n\r\n#Enchant .enchant_list::-webkit-scrollbar-thumb:vertical,\r\n#Enchant .item_list::-webkit-scrollbar-thumb:vertical {\r\n	background: var(--enchant-scroll-thumb) center no-repeat;\r\n}\r\n\r\n#Enchant .enchant_list::-webkit-scrollbar-thumb:vertical:hover,\r\n#Enchant .item_list::-webkit-scrollbar-thumb:vertical:hover {\r\n	background: var(--enchant-scroll-thumb) center no-repeat;\r\n}\r\n\r\n#Enchant .enchant_list::-webkit-scrollbar-thumb:vertical:active,\r\n#Enchant .item_list::-webkit-scrollbar-thumb:vertical:active {\r\n	background: var(--enchant-scroll-thumb) center no-repeat;\r\n}\r\n\r\n#Enchant .enchant_list::-webkit-scrollbar-thumb:vertical,\r\n#Enchant .item_list::-webkit-scrollbar-thumb:vertical {\r\n	-webkit-border-image: none;\r\n}\r\n\r\n#Enchant .item_list_empty {\r\n	padding: 10px;\r\n\r\n	color: #6b7893;\r\n	text-align: center;\r\n}\r\n\r\n#Enchant .item_entry {\r\n	position: relative;\r\n	width: 200px;\r\n	height: 50px;\r\n	border: none;\r\n	padding: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n	cursor: pointer;\r\n}\r\n\r\n#Enchant .item_entry + .item_entry {\r\n	margin-top: 4px;\r\n}\r\n\r\n#Enchant .item_entry:focus {\r\n	outline: none;\r\n}\r\n\r\n#Enchant .item_entry.active {\r\n	filter: brightness(1.02);\r\n}\r\n\r\n#Enchant .item_entry .item_slot {\r\n	position: absolute;\r\n	left: 6px;\r\n	top: 13px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n	background-position: center;\r\n}\r\n\r\n#Enchant .item_entry .item_grade {\r\n	position: absolute;\r\n	top: -13px;\r\n	left: 130px;\r\n	width: 12px;\r\n	height: 12px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n	pointer-events: none;\r\n}\r\n\r\n#Enchant .item_entry .item_info {\r\n	position: absolute;\r\n	left: 36px;\r\n	top: 20px;\r\n}\r\n\r\n#Enchant .item_entry .item_name {\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	color: #2d3a55;\r\n}\r\n\r\n#Enchant .main_panel {\r\n	position: absolute;\r\n	left: 220px;\r\n	top: 40px;\r\n	width: 470px;\r\n	height: 377px;\r\n}\r\n\r\n#Enchant .subpage {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 470px;\r\n	height: 377px;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n	pointer-events: none;\r\n}\r\n\r\n#Enchant .action_tabs {\r\n	position: absolute;\r\n	left: 20px;\r\n	top: -23px;\r\n	width: 260px;\r\n	height: 23px;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n}\r\n\r\n#Enchant .action_tabs .tab {\r\n	position: absolute;\r\n	top: 2px;\r\n	width: 65px;\r\n	height: 23px;\r\n	border: none;\r\n	background-color: transparent;\r\n	padding: 0;\r\n	cursor: pointer;\r\n	font-weight: bold;\r\n	color: #aeaeae;\r\n}\r\n\r\n#Enchant .action_tabs .tab.active {\r\n	color: #375d9d;\r\n}\r\n\r\n#Enchant .action_tabs .tab[data-action='reset'] {\r\n	left: 192px;\r\n}\r\n\r\n#Enchant .action_tabs .tab[data-action='upgrade'] {\r\n	left: 131px;\r\n}\r\n\r\n#Enchant .action_tabs .tab[data-action='perfect'] {\r\n	left: 68px;\r\n}\r\n\r\n#Enchant .action_tabs .tab[data-action='random'] {\r\n	left: 0;\r\n}\r\n\r\n#Enchant .action_tabs .tab[data-action='perfect'] {\r\n	left: 65px;\r\n}\r\n\r\n#Enchant .action_tabs .tab[data-action='upgrade'] {\r\n	left: 130px;\r\n}\r\n\r\n#Enchant .action_tabs .tab[data-action='reset'] {\r\n	left: 195px;\r\n}\r\n\r\n#Enchant .action_tabs .tab.disabled {\r\n	opacity: 0.55;\r\n	pointer-events: none;\r\n}\r\n\r\n#Enchant .action_content {\r\n	display: none;\r\n}\r\n\r\n#Enchant .slot_board {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 300px;\r\n	height: 190px;\r\n}\r\n\r\n#Enchant .preview_item {\r\n	position: absolute;\r\n	left: 116px;\r\n	top: 9px;\r\n	width: 70px;\r\n	height: 94px;\r\n	background-repeat: no-repeat;\r\n	background-position: center;\r\n	background-size: contain;\r\n}\r\n\r\n#Enchant .slot_list {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 300px;\r\n	height: 190px;\r\n}\r\n\r\n#Enchant .slot_empty {\r\n	position: absolute;\r\n	inset: 0;\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n\r\n	color: #6b7893;\r\n	pointer-events: none;\r\n}\r\n\r\n#Enchant .slot_list .slot_entry {\r\n	position: absolute;\r\n	width: 44px;\r\n	height: 44px;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n	cursor: pointer;\r\n}\r\n\r\n#Enchant .slot_entry.empty {\r\n	background-image: none !important;\r\n}\r\n\r\n#Enchant .slot_list .slot_entry[data-slot='3'] {\r\n	top: 25px;\r\n	left: 190px;\r\n}\r\n\r\n#Enchant .slot_list .slot_entry[data-slot='2'] {\r\n	top: 110px;\r\n	left: 168px;\r\n}\r\n\r\n#Enchant .slot_list .slot_entry[data-slot='1'] {\r\n	top: 110px;\r\n	left: 88px;\r\n}\r\n\r\n#Enchant .slot_list .slot_entry[data-slot='0'] {\r\n	top: 24px;\r\n	left: 66px;\r\n}\r\n\r\n#Enchant .slot_entry.locked {\r\n	opacity: 0.55;\r\n	pointer-events: none;\r\n}\r\n\r\n#Enchant .slot_entry .slot_ring,\r\n#Enchant .slot_entry .slot_label,\r\n#Enchant .slot_markers {\r\n	display: none;\r\n}\r\n\r\n#Enchant .slot_entry .slot_icon {\r\n	position: absolute;\r\n	left: 12px;\r\n	top: 12px;\r\n	width: 20px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-position: center;\r\n}\r\n\r\n#Enchant .enchant_list {\r\n	position: absolute;\r\n	left: 305px;\r\n	top: 0;\r\n	width: 165px;\r\n	height: 373px;\r\n	overflow: hidden auto;\r\n}\r\n\r\n#Enchant .enchant_entry {\r\n	width: 150px;\r\n	height: 30px;\r\n	display: flex;\r\n	align-items: center;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n	cursor: pointer;\r\n}\r\n\r\n#Enchant .enchant_entry + .enchant_entry {\r\n	margin-top: 4px;\r\n}\r\n\r\n#Enchant .enchant_entry.active {\r\n	filter: brightness(1.02);\r\n}\r\n\r\n#Enchant .enchant_entry.disabled {\r\n	opacity: 0.6;\r\n}\r\n\r\n#Enchant .enchant_entry .entry_icon {\r\n	width: 22px;\r\n	height: 22px;\r\n	margin-left: 2px;\r\n	background-repeat: no-repeat;\r\n	background-position: center;\r\n	background-size: contain;\r\n}\r\n\r\n#Enchant .enchant_entry .entry_text {\r\n	margin-left: 6px;\r\n	width: 110px;\r\n	display: flex;\r\n	flex-direction: column;\r\n	line-height: 1.1;\r\n}\r\n\r\n#Enchant .enchant_entry .entry_name {\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	color: #2d3a55;\r\n}\r\n\r\n#Enchant .enchant_entry .entry_sub {\r\n	color: #6b7893;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n#Enchant .materials_panel {\r\n	position: absolute;\r\n	left: 20px;\r\n	top: 200px;\r\n	width: 260px;\r\n	height: 60px;\r\n}\r\n\r\n#Enchant .material_list {\r\n	display: flex;\r\n	gap: 6px;\r\n	flex-wrap: wrap;\r\n}\r\n\r\n#Enchant .material {\r\n	position: relative;\r\n	width: 70px;\r\n	height: 50px;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n}\r\n\r\n#Enchant .material .icon {\r\n	position: absolute;\r\n	left: 6px;\r\n	top: 6px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n	background-position: center;\r\n}\r\n\r\n#Enchant .material .name {\r\n	display: none;\r\n}\r\n\r\n#Enchant .material .count {\r\n	position: absolute;\r\n	right: 6px;\r\n	bottom: 6px;\r\n\r\n	color: #2d3a55;\r\n	text-shadow: 1px 1px 0 #ffffff;\r\n}\r\n\r\n#Enchant .tax_panel {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 305px;\r\n	width: 300px;\r\n	height: 70px;\r\n}\r\n\r\n#Enchant .cost_panel {\r\n	position: absolute;\r\n	left: 108px;\r\n	top: 4px;\r\n	width: 144px;\r\n	height: 16px;\r\n}\r\n\r\n#Enchant .zeny_label {\r\n	display: none;\r\n}\r\n\r\n#Enchant .zeny_cost {\r\n	width: 100%;\r\n	text-align: right;\r\n\r\n	font-weight: bold;\r\n	color: #2d3a55;\r\n}\r\n\r\n#Enchant .action_btn {\r\n	position: absolute;\r\n	left: 80px;\r\n	top: 26px;\r\n	width: 140px;\r\n	height: 40px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n	cursor: pointer;\r\n}\r\n\r\n#Enchant .action_btn:focus {\r\n	outline: none;\r\n}\r\n\r\n#Enchant .action_btn.disabled {\r\n	cursor: default;\r\n}\r\n\r\n#Enchant .log_panel {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 417px;\r\n	width: 690px;\r\n	height: 53px;\r\n	padding: 6px 10px;\r\n	box-sizing: border-box;\r\n	overflow: hidden auto;\r\n}\r\n\r\n#Enchant .caution,\r\n#Enchant .status {\r\n	color: #b13b3b;\r\n	line-height: 1.2;\r\n}\r\n\r\n#Enchant .status.error {\r\n	color: #b13b3b;\r\n}\r\n";
 }));
 // src/UI/Components/Enchant/Enchant.js
-function _root$9() {
+function _root$10() {
 	return Enchant._shadow || Enchant._host;
 }
 function clearState() {
@@ -253796,7 +254365,7 @@ function getUpgradeCandidates(item, group) {
 	return candidates;
 }
 function setStatus(message, isError) {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const status = root.querySelector(".status");
 	if (!status) return;
@@ -253804,13 +254373,13 @@ function setStatus(message, isError) {
 	status.classList.toggle("error", !!isError);
 }
 function setCaution(message) {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const caution = root.querySelector(".caution");
 	if (caution) caution.textContent = message || "";
 }
 function showHoverOverlay(text, identified, target) {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root || !text) return;
 	const overlay = root.querySelector(".overlay");
 	if (!overlay) return;
@@ -253825,7 +254394,7 @@ function showHoverOverlay(text, identified, target) {
 	overlay.style.display = "block";
 }
 function hideHoverOverlay() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const overlay = root.querySelector(".overlay");
 	if (overlay) overlay.style.display = "none";
@@ -253842,7 +254411,7 @@ function showItemInfo(item) {
 	return false;
 }
 function updateSubpageSkin() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const target = root.querySelector(".subpage");
 	if (!target) return;
@@ -253852,7 +254421,7 @@ function updateSubpageSkin() {
 	if (skin) target.style.backgroundImage = `url(${skin})`;
 }
 function updateMenuSkin() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const target = root.querySelector(".action_tabs");
 	if (!target) return;
@@ -253869,7 +254438,7 @@ function updateActionButtonSkin(button, enabled) {
 	button.style.backgroundImage = `url(${EnchantAssets.actionButton.normal})`;
 }
 function bindActionButtonSkin() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const button = root.querySelector(".action_btn");
 	if (!button) return;
@@ -253892,7 +254461,7 @@ function bindActionButtonSkin() {
 	});
 }
 function applyScrollSkin(up, down, bg, thumb) {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const inner = root.querySelector("#Enchant");
 	if (!inner) return;
@@ -254184,7 +254753,7 @@ function canAffordCost(zeny, materials) {
 	return hasEnoughZeny(zeny) && hasEnoughMaterials(materials);
 }
 function renderMaterials(materials) {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const list = root.querySelector(".material_list");
 	if (!list) return;
@@ -254223,7 +254792,7 @@ function renderMaterials(materials) {
 	});
 }
 function renderEnchantList(entries, selectedKey) {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const list = root.querySelector(".enchant_list");
 	if (!list) return;
@@ -254264,7 +254833,7 @@ function renderEnchantList(entries, selectedKey) {
 	});
 }
 function renderItemList() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const list = root.querySelector(".item_list");
 	if (!list) return;
@@ -254337,7 +254906,7 @@ function renderItemList() {
 	});
 }
 function renderItemPreview() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const preview = root.querySelector(".preview_item");
 	if (!preview) return;
@@ -254346,7 +254915,7 @@ function renderItemPreview() {
 	loadItemCollection(preview, EnchantState.item.ITID, EnchantState.item.IsIdentified);
 }
 function renderSlots() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const list = root.querySelector(".slot_list");
 	if (!list) return;
@@ -254373,7 +254942,7 @@ function renderSlots() {
 	});
 }
 function updateTabs(availability) {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	root.querySelectorAll(".action_tabs .tab").forEach((tab) => {
 		const action = tab.dataset.action;
@@ -254384,7 +254953,7 @@ function updateTabs(availability) {
 	updateMenuSkin();
 }
 function updateActionSections() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	root.querySelectorAll(".action_section").forEach((section) => {
 		section.classList.remove("active");
@@ -254393,7 +254962,7 @@ function updateActionSections() {
 	if (activeSection) activeSection.classList.add("active");
 }
 function updateActionButton(enabled) {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const button = root.querySelector(".action_btn");
 	if (!button) return;
@@ -254404,7 +254973,7 @@ function updateActionButton(enabled) {
 	updateActionButtonSkin(button, enabled);
 }
 function renderCosts(rate, zeny, materials) {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const zenyText = zeny != null ? formatZeny(zeny) : "";
 	const zenyCost = root.querySelector(".zeny_cost");
@@ -254412,7 +254981,7 @@ function renderCosts(rate, zeny, materials) {
 	renderMaterials(materials);
 }
 function refreshActionContent() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const group = EnchantState.group;
 	const item = EnchantState.item;
@@ -254735,7 +255304,7 @@ function onItemSelect$2(event) {
 	Enchant.onRequestItemEnchant(item);
 }
 function onRequestAction() {
-	const root = _root$9();
+	const root = _root$10();
 	if (!root) return;
 	const actionBtn = root.querySelector(".action_btn");
 	if (actionBtn && actionBtn.classList.contains("disabled")) return;
@@ -254955,7 +255524,7 @@ var init_Enchant = __esmMin((() => {
 		if ((event.which === KEYS.ESCAPE || event.key === "Escape") && Enchant.ui.is(":visible")) onRequestClose();
 	};
 	Enchant.init = function init() {
-		const root = _root$9();
+		const root = _root$10();
 		this.ui.css({
 			top: 200,
 			left: 360
@@ -254995,7 +255564,7 @@ var init_Enchant = __esmMin((() => {
 			EnchantAssets.actionButton.down = down;
 			EnchantAssets.actionButton.disabled = disabled;
 			bindActionButtonSkin();
-			const actionBtn = _root$9() ? _root$9().querySelector(".action_btn") : null;
+			const actionBtn = _root$10() ? _root$10().querySelector(".action_btn") : null;
 			if (actionBtn) updateActionButtonSkin(actionBtn, !actionBtn.classList.contains("disabled"));
 		});
 		Client.loadFiles([
@@ -255098,7 +255667,7 @@ var init_Enchant = __esmMin((() => {
 		refreshUI();
 	};
 	Enchant.onRemove = function onRemove() {
-		const root = _root$9();
+		const root = _root$10();
 		clearState();
 		if (root) {
 			root.querySelectorAll(".close, .close_btn").forEach((btn) => {
@@ -255175,12 +255744,12 @@ var init_WriteRodex$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$8() {
+function _root$9() {
 	return WriteRodex._shadow || WriteRodex._host;
 }
 function onClickClose$1(e) {
 	e.stopImmediatePropagation();
-	const root = _root$8();
+	const root = _root$9();
 	WriteRodex.receiver = null;
 	root.querySelector(".name").value = "";
 	root.querySelector(".title-text").value = "";
@@ -255197,7 +255766,7 @@ function onClickClose$1(e) {
 }
 function onClickSend(e) {
 	e.stopImmediatePropagation();
-	const root = _root$8();
+	const root = _root$9();
 	if (WriteRodex.receiver == null || typeof WriteRodex.receiver === "string" && WriteRodex.receiver.trim().length === 0) {
 		ChatBox_default.addText(DB.getMessage(2611), ChatBox_default.TYPE.INFO_MAIL, ChatBox_default.FILTER.PUBLIC_LOG);
 		return;
@@ -255233,7 +255802,7 @@ function prettifyZeny$3(value) {
 }
 function onClickValidateName(e) {
 	e.stopImmediatePropagation();
-	const name = _root$8().querySelector(".name").value;
+	const name = _root$9().querySelector(".name").value;
 	WriteRodex.validateName(name.replace(/^(\$|\%)/, "").replace(/\t/g, ""));
 }
 /**
@@ -255282,7 +255851,7 @@ function onItemOver$11(event) {
 	const idx = parseInt(el.getAttribute("data-index"), 10);
 	const item = WriteRodex.getItemByIndex(idx);
 	if (!item) return;
-	const root = _root$8();
+	const root = _root$9();
 	const pos = {
 		top: el.offsetTop,
 		left: el.offsetLeft
@@ -255299,7 +255868,7 @@ function onItemOver$11(event) {
 * Hide the item name
 */
 function onItemOut$12() {
-	const overlay = _root$8().querySelector(".overlay");
+	const overlay = _root$9().querySelector(".overlay");
 	if (overlay) overlay.style.display = "none";
 }
 /**
@@ -255377,7 +255946,7 @@ var init_WriteRodex = __esmMin((() => {
 	* Initialize Component
 	*/
 	WriteRodex.onAppend = function onAppend() {
-		const root = _root$8();
+		const root = _root$9();
 		root.querySelector(".right .close").addEventListener("click", onClickClose$1);
 		root.querySelector(".send").addEventListener("click", onClickSend);
 		root.querySelector(".value").addEventListener("input", WriteRodex.updateTax);
@@ -255388,7 +255957,7 @@ var init_WriteRodex = __esmMin((() => {
 		this.draggable(root.querySelector(".titlebar"));
 	};
 	WriteRodex.initData = function initData(pkt) {
-		const root = _root$8();
+		const root = _root$9();
 		WriteRodex.receiver = null;
 		WriteRodex.CharID = 0;
 		WriteRodex.list = [];
@@ -255417,7 +255986,7 @@ var init_WriteRodex = __esmMin((() => {
 		this.focus();
 	};
 	WriteRodex.characterInfo = function characterInfo(pkt) {
-		const root = _root$8();
+		const root = _root$9();
 		const text = `Lv${pkt.level}<br>${MonsterTable_default[pkt.Job]}<br>${pkt.CharID}`;
 		root.querySelector(".validate-name").style.display = "none";
 		const baloon = root.querySelector(".baloon");
@@ -255440,7 +256009,7 @@ var init_WriteRodex = __esmMin((() => {
 		return null;
 	};
 	WriteRodex.addItem = function addItem(item) {
-		const root = _root$8();
+		const root = _root$9();
 		let object = WriteRodex.getItemByIndex(item.index);
 		if (object) {
 			object.count += item.count;
@@ -255474,7 +256043,7 @@ var init_WriteRodex = __esmMin((() => {
 	* @param {number} count
 	*/
 	WriteRodex.removeItem = function RemoveItem(index, count, weight) {
-		const root = _root$8();
+		const root = _root$9();
 		const item = WriteRodex.getItemByIndex(index);
 		if (!item || count <= 0) return null;
 		if (item.count) {
@@ -255492,11 +256061,11 @@ var init_WriteRodex = __esmMin((() => {
 		WriteRodex.updateTax();
 	};
 	WriteRodex.updateWeight = function updateWeight(weight) {
-		const el = _root$8().querySelector(".weigth-text");
+		const el = _root$9().querySelector(".weigth-text");
 		if (el) el.textContent = `${weight}  2000`;
 	};
 	WriteRodex.updateTax = function updateTax() {
-		const root = _root$8();
+		const root = _root$9();
 		let tax = WriteRodex.list.length * 2500;
 		let zeny = parseInt(root.querySelector(".value").value, 10);
 		zeny = isNaN(zeny) ? 0 : zeny;
@@ -259625,57 +260194,99 @@ var init_ItemInfo = __esmMin((() => {
 	Network.hookPacket(PACKET.ZC.CHANGE_ITEM_OPTION, onItemPreview);
 	ItemInfo_default = UIManager.addComponent(ItemInfo);
 }));
-// src/UI/Components/NpcBox/NpcBox.html?raw
-var NpcBox_default$2;
-var init_NpcBox$2 = __esmMin((() => {
-	NpcBox_default$2 = "<div id=\"NpcBox\">\r\n	<div class=\"border\">\r\n		<div class=\"content\"></div>\r\n		<div class=\"btns\">\r\n			<ui-button class=\"btn close\" bg=\"btn_close.bmp\" hover=\"btn_close_a.bmp\" down=\"btn_close_b.bmp\"></ui-button>\r\n			<ui-button class=\"btn next\" bg=\"btn_next.bmp\" hover=\"btn_next_a.bmp\" down=\"btn_next_b.bmp\"></ui-button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
-}));
-// src/UI/Components/NpcBox/NpcBox.css?raw
-var NpcBox_default$1;
-var init_NpcBox$1 = __esmMin((() => {
-	NpcBox_default$1 = ":host {\r\n	width: 276px;\r\n	height: 176px;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n\r\n#NpcBox {\r\n	position: absolute;\r\n	width: 276px;\r\n	height: 176px;\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	line-height: 18px;\r\n	letter-spacing: 0px;\r\n}\r\n#NpcBox .border {\r\n	border: 1px solid #c1c6c2;\r\n	width: 264px;\r\n	height: 164px;\r\n	padding: 5px;\r\n	border-radius: 5px;\r\n}\r\n#NpcBox .content {\r\n	white-space: pre-wrap;\r\n	background-color: #eff4f0;\r\n	width: 254px;\r\n	height: 130px;\r\n	overflow-y: auto;\r\n	padding: 5px;\r\n}\r\n#NpcBox .btns {\r\n	position: absolute;\r\n	bottom: 2px;\r\n	right: 8px;\r\n}\r\n#NpcBox .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	bottom: 4px;\r\n	display: none;\r\n}\r\n\r\n.item-link {\r\n	color: #0070c0;\r\n	cursor: pointer;\r\n}\r\n\r\n.item-link:hover {\r\n	color: #00a0ff;\r\n}\r\n\r\n.navi-link {\r\n	color: #c00000;\r\n	cursor: pointer;\r\n	text-decoration: underline;\r\n}\r\n\r\n.navi-link:hover {\r\n	color: #ff0000;\r\n}\r\n";
+// src/UI/GUI/TextLinks.js
+/**
+* Item: its description (the client's item collection window), the
+* <INFO> arguments being "itemId[,identity]"
+*
+* @param {string} info
+*/
+function openItem(info) {
+	const itemId = parseInt(info, 10);
+	if (!itemId) return;
+	if (ItemInfo_default.uid === itemId) {
+		ItemInfo_default.remove();
+		return;
+	}
+	ItemInfo_default.append();
+	ItemInfo_default.uid = itemId;
+	ItemInfo_default.setItem({
+		ITID: itemId,
+		IsIdentified: true
+	});
+}
+/**
+* Navigation: "map,x,y[,type,policy,option,target]"
+*
+* @param {string} info
+* @param {string} name
+*/
+function openNavigation(info, name) {
+	if (!info) return;
+	const shown = Navigation_default._host && getComputedStyle(Navigation_default._host).display !== "none";
+	if (Navigation_default.uid === info && shown) {
+		Navigation_default.hide();
+		return;
+	}
+	Navigation_default.show();
+	Navigation_default.uid = info;
+	Navigation_default.setNaviInfo(info, name);
+}
+/**
+* URL: the client opens it with the system's browser; here a new tab,
+* web addresses only. The client splits the link's info at its commas
+* (SplitTextLinkArguments) and opens the first part (Activate: GetLine(0)),
+* so a comma ends the address there too.
+*
+* @param {string} info
+*/
+function openUrl(info) {
+	const url = String(info).split(",")[0].trim();
+	if (/^https?:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");
+}
+/**
+* Quest: the quest window on that quest (CRenewQuestMgr::ShowQuestInfo).
+* Looked up when clicked: the quest window imports the windows that use
+* these links.
+*
+* @param {string} info - the quest id
+*/
+function openQuest(info) {
+	const questID = parseInt(info, 10);
+	if (!questID) return;
+	const Quest = UIManager.getComponent("Quest");
+	if (typeof Quest.showQuestInfo === "function") Quest.showQuestInfo(questID);
+}
+/**
+* Handle a click on a markup link
+*
+* @param {MouseEvent} event
+* @return {boolean} whether the click was on a link
+*/
+function onLinkClick(event) {
+	const link = event.target && event.target.closest && event.target.closest(".ro-link");
+	if (!link) return false;
+	const info = link.dataset.linkInfo || "";
+	switch (link.dataset.link) {
+		case "item":
+			openItem(info);
+			break;
+		case "navi":
+			openNavigation(info, link.dataset.linkName);
+			break;
+		case "quest":
+			openQuest(info);
+			break;
+		case "url": openUrl(info);
+	}
+	return true;
+}
+var init_TextLinks = __esmMin((() => {
+	init_ItemInfo();
+	init_Navigation();
+	init_UIManager();
 }));
 // src/UI/Components/NpcBox/NpcBox.js
-/**
-* Process NAVI tags in text
-*/
-function processNAVITags(text) {
-	if (!text) return "";
-	text = String(text);
-	return text.replace(/<NAVI>([^<]+)<INFO>([^<]+)<\/INFO><\/NAVI>/g, (match, displayName, naviInfo) => {
-		return `<span class="navi-link" data-navi-info="${naviInfo}" data-navi-name="${displayName}">${displayName}</span>`;
-	});
-}
-/**
-* Process ITEM tags in text
-*/
-function processItemTags(text) {
-	if (!text) return "";
-	if (typeof text !== "string") text = String(text);
-	return text.replace(/<(ITEMLINK|ITEM)>([\s\S]*?)<INFO>([\s\S]*?)<\/INFO><\/\1>/g, (match, tag, itemName, itemId) => {
-		return `<span class="item-link" data-item-id="${itemId}">${itemName}</span>`;
-	});
-}
-/**
-* Process color codes in text (^RRGGBB)
-*/
-function processColorCodes(text) {
-	if (!text) return "";
-	text = String(text);
-	return text.replace(/\^([0-9A-Fa-f]{6})/g, (match, color) => {
-		return `<span style="color:#${color}">`;
-	}).replace(/\^000000/g, "</span>");
-}
-/**
-* Process all text formatting
-*/
-function processText(text) {
-	if (!text) return "";
-	text = processItemTags(text);
-	text = processNAVITags(text);
-	text = processColorCodes(text);
-	return text;
-}
 function _isVisible$1(el) {
 	return !!el && getComputedStyle(el).display !== "none";
 }
@@ -259686,13 +260297,13 @@ var init_NpcBox = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
 	init_Elements();
-	init_ItemInfo();
-	init_Navigation();
 	init_NpcBox$2();
 	init_NpcBox$1();
 	init_NpcMenu();
 	init_InputBox();
-	NpcBox = new GUIComponent("NpcBox", NpcBox_default$1);
+	init_TextMarkup();
+	init_TextLinks();
+	NpcBox = new GUIComponent("NpcBox", NpcBox_default$1 + LINK_CSS);
 	NpcBox.render = () => NpcBox_default$2;
 	/**
 	* Freeze mouse — NPC dialog blocks interaction
@@ -259716,37 +260327,7 @@ var init_NpcBox = __esmMin((() => {
 		if (closeBtn) closeBtn.addEventListener("click", () => NpcBox.close());
 		const content = root.querySelector(".content");
 		if (content) content.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
-		root.addEventListener("click", (e) => {
-			const itemLink = e.target.closest(".item-link");
-			if (itemLink) {
-				const itemId = parseInt(itemLink.dataset.itemId, 10);
-				if (!itemId) return;
-				if (ItemInfo_default.uid === itemId) {
-					ItemInfo_default.remove();
-					return;
-				}
-				ItemInfo_default.append();
-				ItemInfo_default.uid = itemId;
-				ItemInfo_default.setItem({
-					ITID: itemId,
-					IsIdentified: true
-				});
-				return;
-			}
-			const naviLink = e.target.closest(".navi-link");
-			if (naviLink) {
-				const naviInfo = naviLink.dataset.naviInfo;
-				const displayName = naviLink.dataset.naviName;
-				if (!naviInfo) return;
-				if (Navigation_default.uid === naviInfo && Navigation_default._host && Navigation_default._host.style.display !== "none") {
-					Navigation_default.hide();
-					return;
-				}
-				Navigation_default.show();
-				Navigation_default.uid = naviInfo;
-				Navigation_default.setNaviInfo(naviInfo, displayName);
-			}
-		});
+		root.addEventListener("click", onLinkClick);
 		this.draggable();
 	};
 	/**
@@ -259810,7 +260391,7 @@ var init_NpcBox = __esmMin((() => {
 			content.textContent = "";
 		}
 		const div = document.createElement("div");
-		div.innerHTML = processText(text);
+		div.innerHTML = markupToHtml(text);
 		content.appendChild(div);
 	};
 	/**
@@ -260823,6 +261404,239 @@ var init_Group = __esmMin((() => {
 		}
 	};
 }));
+// src/UI/Components/GuildStorageLog/GuildStorageLogPages.js
+/**
+* Newest first, by the time the server wrote ("YYYY-MM-DD hh:mm:ss"), then
+* the entries put in (action 1) and those taken out (anything else)
+*
+* @param {Array<object>} logs - { action, time, ... }
+* @return {Array<Array<object>>} indexed by CATEGORY
+*/
+function splitLogs(logs) {
+	const all = logs.slice().sort((a, b) => a.time < b.time ? 1 : a.time > b.time ? -1 : 0);
+	return [
+		all,
+		all.filter((log) => log.action === 1),
+		all.filter((log) => log.action !== 1)
+	];
+}
+/**
+* @param {number} count - entries in a tab
+* @return {number} its pages, one at least ("01 / 01" for an empty tab)
+*/
+function pageCount(count) {
+	return Math.max(1, Math.ceil(count / 10));
+}
+/**
+* The client counts its way through the rows as it paints them, so from the
+* second page on it can show a row twice; here a page is just its slice.
+*
+* @param {Array<object>} list
+* @param {number} page - from 1
+* @return {Array<object>}
+*/
+function pageRows(list, page) {
+	return list.slice((page - 1) * 10, page * 10);
+}
+/**
+* @param {number} page
+* @param {number} pages
+* @return {string} "%02d / %02d"
+*/
+function pageText(page, pages) {
+	const two = (n) => String(n).padStart(2, "0");
+	return two(page) + " / " + two(pages);
+}
+var CATEGORY;
+var init_GuildStorageLogPages = __esmMin((() => {
+	CATEGORY = Object.freeze({
+		ALL: 0,
+		IN: 1,
+		OUT: 2
+	});
+}));
+// src/UI/Components/GuildStorageLog/GuildStorageLog.html?raw
+var GuildStorageLog_default$2;
+var init_GuildStorageLog$2 = __esmMin((() => {
+	GuildStorageLog_default$2 = "<div id=\"GuildStorageLog\">\r\n	<div class=\"body\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<ui-text class=\"title\" msg=\"2547\">Guild Storage Logs</ui-text>\r\n	</div>\r\n\r\n	<div class=\"tabs\">\r\n		<div class=\"tab on\" data-category=\"0\"><ui-text msg=\"2544\">All</ui-text></div>\r\n		<div class=\"tab\" data-category=\"1\"><ui-text msg=\"2545\">In</ui-text></div>\r\n		<div class=\"tab\" data-category=\"2\"><ui-text msg=\"2546\">Out</ui-text></div>\r\n	</div>\r\n	<ui-text class=\"caution\" msg=\"2548\">Last 100 entries will be displayed.</ui-text>\r\n\r\n	<div class=\"head inout\"></div>\r\n	<ui-text class=\"head item\" msg=\"2538\">Item</ui-text>\r\n	<ui-text class=\"head count\" msg=\"2539\">Qty</ui-text>\r\n	<ui-text class=\"head name\" msg=\"2540\">Name</ui-text>\r\n	<ui-text class=\"head time\" msg=\"2541\">Time</ui-text>\r\n\r\n	<div class=\"rows\"></div>\r\n\r\n	<div class=\"btnbar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/btnbar_left2.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/btnbar_right2.bmp\"></ui-image></div>\r\n	</div>\r\n	<ui-button\r\n		class=\"btn prev\"\r\n		bg=\"basic_interface/stickon.bmp\"\r\n		hover=\"basic_interface/stickon_a.bmp\"\r\n		down=\"basic_interface/stickon_b.bmp\"\r\n	></ui-button>\r\n	<div class=\"page\">01 / 01</div>\r\n	<ui-button\r\n		class=\"btn next\"\r\n		bg=\"basic_interface/stickoff.bmp\"\r\n		hover=\"basic_interface/stickoff_a.bmp\"\r\n		down=\"basic_interface/stickoff_b.bmp\"\r\n	></ui-button>\r\n	<ui-button\r\n		class=\"btn close\"\r\n		bg=\"basic_interface/btn_close.bmp\"\r\n		hover=\"basic_interface/btn_close_a.bmp\"\r\n		down=\"basic_interface/btn_close_b.bmp\"\r\n	></ui-button>\r\n</div>\r\n";
+}));
+// src/UI/Components/GuildStorageLog/GuildStorageLog.css?raw
+var GuildStorageLog_default$1;
+var init_GuildStorageLog$1 = __esmMin((() => {
+	GuildStorageLog_default$1 = "/*\r\n * UIGuild_Storage_Log: a 400x250 UIFrameWnd, its tabs and texts placed by\r\n * OnCreate and Paint.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#GuildStorageLog {\r\n	position: relative;\r\n	width: 400px;\r\n	height: 250px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#GuildStorageLog .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#GuildStorageLog .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#GuildStorageLog .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	background-repeat: repeat-x;\r\n}\r\n#GuildStorageLog .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#GuildStorageLog .titlebar .left {\r\n	left: 0;\r\n}\r\n#GuildStorageLog .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#GuildStorageLog .titlebar .right {\r\n	right: 0;\r\n}\r\n#GuildStorageLog .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#GuildStorageLog .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 4px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* UITabControl at (0, 17): three tabs of the same width, 20 high, the chosen\r\n   one filled with 0x2396C8 and open at the bottom */\r\n#GuildStorageLog .tab {\r\n	position: absolute;\r\n	top: 18px;\r\n	width: 67px;\r\n	height: 18px;\r\n	border: 1px solid #c6c6c6;\r\n	border-radius: 2px 2px 0 0;\r\n	background: white;\r\n	text-align: center;\r\n	line-height: 23px;\r\n	cursor: pointer;\r\n}\r\n#GuildStorageLog .tab[data-category='0'] {\r\n	left: 0;\r\n}\r\n#GuildStorageLog .tab[data-category='1'] {\r\n	left: 68px;\r\n}\r\n#GuildStorageLog .tab[data-category='2'] {\r\n	left: 136px;\r\n}\r\n#GuildStorageLog .tab.on {\r\n	background: #2194ce;\r\n	border-bottom-color: #2194ce;\r\n}\r\n\r\n/* MSI_GUILD_STORAGE_LOG_CAUTION at (234, 23), red, 11px */\r\n#GuildStorageLog .caution {\r\n	position: absolute;\r\n	left: 234px;\r\n	top: 23px;\r\n	font-size: 11px;\r\n	color: red;\r\n	white-space: nowrap;\r\n}\r\n\r\n/* The column headings at y 47 */\r\n#GuildStorageLog .head {\r\n	position: absolute;\r\n	top: 48px;\r\n	white-space: nowrap;\r\n}\r\n#GuildStorageLog .head.inout {\r\n	left: 6px;\r\n}\r\n#GuildStorageLog .head.item {\r\n	left: 70px;\r\n}\r\n#GuildStorageLog .head.count {\r\n	left: 150px;\r\n}\r\n#GuildStorageLog .head.name {\r\n	left: 200px;\r\n}\r\n#GuildStorageLog .head.time {\r\n	left: 320px;\r\n}\r\n\r\n/* Ten rows from y 60, 15 apart: in.bmp or out.bmp at x 6, then the item\r\n   (x 50), the amount (x 150), who (x 190) and when (x 280), each cut to its\r\n   width */\r\n#GuildStorageLog .rows {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 60px;\r\n	right: 0;\r\n	height: 150px;\r\n}\r\n#GuildStorageLog .row {\r\n	position: relative;\r\n	height: 15px;\r\n	line-height: 15px;\r\n}\r\n#GuildStorageLog .row.broken {\r\n	color: red;\r\n}\r\n#GuildStorageLog .row .icon {\r\n	position: absolute;\r\n	left: 6px;\r\n	top: 0;\r\n	width: 32px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n#GuildStorageLog .row .icon.out {\r\n	height: 10px;\r\n}\r\n#GuildStorageLog .row .cell {\r\n	position: absolute;\r\n	top: 1px;\r\n	overflow: hidden;\r\n	white-space: nowrap;\r\n	text-overflow: ellipsis;\r\n}\r\n#GuildStorageLog .row .item {\r\n	left: 50px;\r\n	width: 100px;\r\n}\r\n/* The client gives the amount 20px, which cuts \"120\" to \"1...\"; it gets\r\n   the room up to the next column here */\r\n#GuildStorageLog .row .count {\r\n	left: 150px;\r\n	width: 40px;\r\n}\r\n#GuildStorageLog .row .name {\r\n	left: 190px;\r\n	width: 80px;\r\n}\r\n#GuildStorageLog .row .time {\r\n	left: 280px;\r\n	width: 120px;\r\n}\r\n\r\n/* DrawButtonBar(2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#GuildStorageLog .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#GuildStorageLog .btnbar .piece {\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#GuildStorageLog .btnbar .left {\r\n	left: 0;\r\n}\r\n#GuildStorageLog .btnbar .mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n#GuildStorageLog .btnbar .right {\r\n	right: 0;\r\n}\r\n\r\n/* Previous at (160, 229), the page at (175, 228), next at (215, 229),\r\n   close at (350, 225) */\r\n#GuildStorageLog .btn {\r\n	position: absolute;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#GuildStorageLog .btn.prev {\r\n	left: 160px;\r\n	top: 229px;\r\n	width: 14px;\r\n	height: 9px;\r\n}\r\n#GuildStorageLog .btn.next {\r\n	left: 215px;\r\n	top: 229px;\r\n	width: 14px;\r\n	height: 9px;\r\n}\r\n#GuildStorageLog .btn.close {\r\n	left: 350px;\r\n	top: 225px;\r\n	width: 42px;\r\n	height: 20px;\r\n}\r\n#GuildStorageLog .page {\r\n	position: absolute;\r\n	left: 175px;\r\n	top: 229px;\r\n	white-space: nowrap;\r\n}\r\n";
+}));
+// src/UI/Components/GuildStorageLog/GuildStorageLog.js
+/**
+* getItemName marks up a forged weapon's maker (<font color>); the client
+* draws the whole row in one colour, so only its text is kept
+*
+* @param {string} html
+* @return {string}
+*/
+function plainText$1(html) {
+	const template = document.createElement("template");
+	template.innerHTML = html;
+	return template.content.textContent;
+}
+var MSI$6, GUILDSTORAGE_LOG, GuildStorageLog, _received, _lists, _category, _page$2, GuildStorageLog_default;
+var init_GuildStorageLog = __esmMin((() => {
+	init_DBManager();
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_ChatBox();
+	init_PacketVerManager();
+	init_GuildStorageLogPages();
+	init_Elements();
+	init_GuildStorageLog$2();
+	init_GuildStorageLog$1();
+	MSI$6 = {
+		ITEM_IN_OUT: 2542,
+		LOG_FINISH: 2543,
+		UNKNOWN_ERROR: 2571
+	};
+	GUILDSTORAGE_LOG = Object.freeze({
+		SUCCESS: 0,
+		FINAL_SUCCESS: 1,
+		EMPTY: 2,
+		FAILED: 3
+	});
+	GuildStorageLog = new GUIComponent("GuildStorageLog", GuildStorageLog_default$1);
+	GuildStorageLog.render = () => GuildStorageLog_default$2;
+	GuildStorageLog.captureKeyEvents = true;
+	_received = [];
+	_lists = [
+		[],
+		[],
+		[]
+	];
+	_category = CATEGORY.ALL;
+	_page$2 = 1;
+	GuildStorageLog.init = function init() {
+		const root = this.getRoot();
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelector(".head.inout").textContent = DB.getMessage(MSI$6.ITEM_IN_OUT, "") || "In/Out";
+		root.querySelectorAll(".tab").forEach((tab) => {
+			tab.addEventListener("mousedown", (event) => {
+				event.stopPropagation();
+				if (event.button === 0) this.select(Number(tab.dataset.category));
+			});
+		});
+		root.querySelector(".btn.prev").addEventListener("click", () => this.turn(-1));
+		root.querySelector(".btn.next").addEventListener("click", () => this.turn(1));
+		root.querySelector(".btn.close").addEventListener("click", () => this.remove());
+	};
+	/**
+	* CGameMode::ReceiveGuildStorageLog: entries come until a final packet,
+	* which opens the window on them
+	*
+	* @param {object} pkt - PACKET.ZC.ACK_GUILDSTORAGE_LOG
+	*/
+	GuildStorageLog.onLog = function onLog(pkt) {
+		if (PacketVerManager_default.value < 20131002) return;
+		switch (pkt.result) {
+			case GUILDSTORAGE_LOG.SUCCESS:
+				_received.push(...pkt.logs);
+				return;
+			case GUILDSTORAGE_LOG.FINAL_SUCCESS:
+				_received.push(...pkt.logs);
+				this.open(_received);
+				_received = [];
+				return;
+			case GUILDSTORAGE_LOG.EMPTY:
+				_received = [];
+				ChatBox_default.addText(DB.getMessage(MSI$6.LOG_FINISH), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				return;
+			default:
+				_received = [];
+				ChatBox_default.addText(DB.getMessage(MSI$6.UNKNOWN_ERROR), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+		}
+	};
+	/**
+	* EnsureWindow(WID_GUILD_STORAGE_LOG): at (middle - 300, middle - 225), on
+	* the All tab's first page
+	*
+	* @param {Array<object>} logs
+	*/
+	GuildStorageLog.open = function open(logs) {
+		_lists = splitLogs(logs);
+		_category = CATEGORY.ALL;
+		_page$2 = 1;
+		if (!this.__active) {
+			this.append();
+			this._host.style.left = Math.floor(Renderer.width * .5 - 300) + "px";
+			this._host.style.top = Math.floor(Renderer.height * .5 - 225) + "px";
+			this._fixPositionOverflow();
+		}
+		this.update();
+	};
+	/**
+	* UM_TAB: a tab, from its first page
+	*
+	* @param {number} category
+	*/
+	GuildStorageLog.select = function select(category) {
+		_category = category;
+		_page$2 = 1;
+		this.update();
+	};
+	/**
+	* ID_PREV, ID_NEXT: within the tab's pages
+	*
+	* @param {number} step - -1 or 1
+	*/
+	GuildStorageLog.turn = function turn(step) {
+		const page = _page$2 + step;
+		if (page < 1 || page > pageCount(_lists[_category].length)) return;
+		_page$2 = page;
+		this.update();
+	};
+	GuildStorageLog.onKeyDown = function onKeyDown(event) {
+		if (event.which === KEYS.ESCAPE && this.__active) {
+			this.remove();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	/**
+	* Paint: the chosen tab, the page number and the page's rows
+	*/
+	GuildStorageLog.update = function update() {
+		const root = this.getRoot();
+		const list = _lists[_category];
+		root.querySelectorAll(".tab").forEach((tab) => {
+			tab.classList.toggle("on", Number(tab.dataset.category) === _category);
+		});
+		root.querySelector(".page").textContent = pageText(_page$2, pageCount(list.length));
+		const rows = root.querySelector(".rows");
+		rows.textContent = "";
+		pageRows(list, _page$2).forEach((log) => {
+			const row = document.createElement("div");
+			row.className = "row" + (log.attribute ? " broken" : "");
+			const icon = document.createElement("div");
+			const image = document.createElement("ui-image");
+			icon.className = "icon " + (log.action === 1 ? "in" : "out");
+			image.setAttribute("src", log.action === 1 ? "basic_interface/in.bmp" : "basic_interface/out.bmp");
+			icon.appendChild(image);
+			row.appendChild(icon);
+			[
+				["item", plainText$1(DB.getItemName(log))],
+				["count", String(Math.abs(log.count))],
+				["name", log.name],
+				["time", log.time]
+			].forEach(([name, text]) => {
+				const cell = document.createElement("div");
+				cell.className = "cell " + name;
+				cell.textContent = text;
+				row.appendChild(cell);
+			});
+			rows.appendChild(row);
+		});
+	};
+	GuildStorageLog_default = UIManager.addComponent(GuildStorageLog);
+}));
 // src/UI/Components/SkillListMH/SkillListMH.js
 /**
 * Build a Homunculus/Mercenary skill window on top of the shared SkillList
@@ -260943,7 +261757,7 @@ function getHotKeyString(index) {
 	];
 	if (index < 0 || index >= shortcutKeys.length) return "";
 	const scKey = shortcutKeys[index];
-	const shortcut = ShortCutControls_default.ShortCuts[scKey];
+	const shortcut = ShortCutPreferences.ShortCuts[scKey];
 	if (!shortcut) return "";
 	const key = shortcut.cust ? shortcut.cust.key : shortcut.init.key;
 	const alt = shortcut.cust ? shortcut.cust.alt : shortcut.init.alt;
@@ -261235,7 +262049,7 @@ function convertHotkeysToServerFormat() {
 		"Macro9",
 		"Macro10"
 	].forEach((key, index) => {
-		const shortcut = ShortCutControls_default.ShortCuts[key];
+		const shortcut = ShortCutPreferences.ShortCuts[key];
 		if (shortcut && shortcut.cust && shortcut.cust.emotion) serverData.data.EmotionHotkey[index] = shortcut.cust.emotion;
 	});
 	[
@@ -261276,7 +262090,7 @@ function convertHotkeysToServerFormat() {
 		"F4_8",
 		"F4_9"
 	].forEach((key, index) => {
-		const shortcut = ShortCutControls_default.ShortCuts[key];
+		const shortcut = ShortCutPreferences.ShortCuts[key];
 		if (shortcut) {
 			const keyData = shortcut.cust || shortcut.init;
 			serverData.data.UserHotkey_V2.SkillBar_1Tab.push({
@@ -261306,8 +262120,8 @@ function convertHotkeysFromServerFormat(serverData) {
 		];
 		serverData.data.EmotionHotkey.forEach((emotion, index) => {
 			if (emotion && emotionKeys[index]) {
-				if (!ShortCutControls_default.ShortCuts[emotionKeys[index]].cust) ShortCutControls_default.ShortCuts[emotionKeys[index]].cust = {};
-				ShortCutControls_default.ShortCuts[emotionKeys[index]].cust.emotion = emotion;
+				if (!ShortCutPreferences.ShortCuts[emotionKeys[index]].cust) ShortCutPreferences.ShortCuts[emotionKeys[index]].cust = {};
+				ShortCutPreferences.ShortCuts[emotionKeys[index]].cust.emotion = emotion;
 			}
 		});
 	}
@@ -261354,8 +262168,8 @@ function convertHotkeysFromServerFormat(serverData) {
 			if (skillData && skillData.index < shortcutKeys.length) {
 				const key = shortcutKeys[skillData.index];
 				if (key && skillData.key1) {
-					if (!ShortCutControls_default.ShortCuts[key].cust) ShortCutControls_default.ShortCuts[key].cust = {};
-					ShortCutControls_default.ShortCuts[key].cust.key = skillData.key1;
+					if (!ShortCutPreferences.ShortCuts[key].cust) ShortCutPreferences.ShortCuts[key].cust = {};
+					ShortCutPreferences.ShortCuts[key].cust.key = skillData.key1;
 				}
 			}
 		});
@@ -262219,6 +263033,7 @@ var init_Guild = __esmMin((() => {
 	init_ChatBox();
 	init_Guild$1();
 	init_GuildCompanion();
+	init_GuildStorageLog();
 	init_UIManager();
 	init_Configs();
 	init_MiniMap();
@@ -262283,6 +263098,7 @@ var init_Guild = __esmMin((() => {
 			Network.hookPacket(PACKET.ZC.ACK_REQ_ALLY_GUILD, onGuildAllianceResult);
 			Network.hookPacket(PACKET.ZC.ACK_REQ_HOSTILE_GUILD, onGuildHostilityResult);
 			Network.hookPacket(PACKET.ZC.GUILD_AGIT_INFO, onGuildCastleInfo);
+			Network.hookPacket(PACKET.ZC.ACK_GUILDSTORAGE_LOG, (pkt) => GuildStorageLog_default.onLog(pkt));
 			Guild_default.onGuildInfoRequest = GuildEngine.requestInfo;
 			Guild_default.onPositionUpdateRequest = GuildEngine.requestPositionUpdate;
 			Guild_default.onChangeMemberPosRequest = GuildEngine.requestChangeMemberPos;
@@ -262716,7 +263532,7 @@ var init_Guild = __esmMin((() => {
 }));
 // src/Core/AIDriver.js
 var AIDriver_exports = /* @__PURE__ */ __exportAll({ default: () => AIDriver });
-var msg, resMsg, AIDriver;
+var msg$1, resMsg, AIDriver;
 var init_AIDriver = __esmMin((() => {
 	init_SessionStorage();
 	init_NetworkManager();
@@ -262729,7 +263545,7 @@ var init_AIDriver = __esmMin((() => {
 	init_UIManager();
 	init_CodepageManager();
 	init_LuaRuntime();
-	msg = {};
+	msg$1 = {};
 	resMsg = {};
 	AIDriver = class AIDriver {
 		static HOM_AGGRESSIVE = false;
@@ -262741,7 +263557,7 @@ var init_AIDriver = __esmMin((() => {
 		};
 		static init() {}
 		static setmsg(homId, str) {
-			if (!msg[homId]) msg[homId] = str;
+			if (!msg$1[homId]) msg$1[homId] = str;
 			else resMsg[homId] = str;
 		}
 		static addCTX() {
@@ -262876,9 +263692,9 @@ var init_AIDriver = __esmMin((() => {
 				ctx.GetTick = () => Date.now() - scriptStartTime;
 				ctx.GetMsgJS = (id) => {
 					let raw = "0";
-					if (id in msg) {
-						raw = msg[id];
-						delete msg[id];
+					if (id in msg$1) {
+						raw = msg$1[id];
+						delete msg$1[id];
 					}
 					return raw.split(",").map(Number);
 				};
@@ -264322,6 +265138,13 @@ var init_ProcessCommand = __esmMin((() => {
 				this.addText(DB.getMessage(319 + Camera_default.smooth), this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
 				Camera_default.smooth = !Camera_default.smooth;
 				Camera_default.save();
+			}
+		},
+		battlechat: {
+			description: "Sends what you type to your battleground team",
+			callback: function() {
+				SessionStorage_default.battleChat = !SessionStorage_default.battleChat;
+				this.addText(DB.getMessage(SessionStorage_default.battleChat ? 1365 : 1366), this.TYPE.INFO, this.FILTER.PUBLIC_LOG, "#FFFF64");
 			}
 		},
 		quake: {
@@ -268674,17 +269497,17 @@ function loadTexture$7(name, onSize) {
 		if (size) onSize(size[0], size[1]);
 		else _sizeWaiters.set(name, [..._sizeWaiters.get(name) || [], onSize]);
 	}
-	if (!name || _textures$7.has(name) || _images.has(name)) return name;
+	if (!name || _textures$7.has(name) || _images$2.has(name)) return name;
 	if (!_gl$1) {
 		_deferred.add(name);
 		return name;
 	}
 	const gl = _gl$1;
-	const generation = _generation$2;
+	const generation = _generation$3;
 	_textures$7.set(name, null);
 	Client.loadFile("data/texture/" + name.replace(/\\/g, "/"), (buffer) => {
 		WebGL_default.paddedTexture(gl, buffer, (texture, width, height) => {
-			if (generation !== _generation$2 || !_textures$7.has(name)) {
+			if (generation !== _generation$3 || !_textures$7.has(name)) {
 				gl.deleteTexture(texture);
 				return;
 			}
@@ -268707,7 +269530,7 @@ function loadTexture$7(name, onSize) {
 * @param {HTMLCanvasElement|ImageData} image
 */
 function registerTexture(name, image) {
-	_images.set(name, image);
+	_images$2.set(name, image);
 	_sizes.set(name, [image.width, image.height]);
 	if (_gl$1) uploadImage(name);
 }
@@ -268722,7 +269545,7 @@ function uploadImage(name) {
 	const texture = gl.createTexture();
 	gl.bindTexture(gl.TEXTURE_2D, texture);
 	gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-	const image = _images.get(name);
+	const image = _images$2.get(name);
 	const width = powerOfTwo$1(image.width);
 	const height = powerOfTwo$1(image.height);
 	if (image.pixels) {
@@ -268755,7 +269578,7 @@ function initQueue(gl) {
 	const deferred = [..._deferred];
 	_deferred.clear();
 	deferred.forEach((name) => loadTexture$7(name));
-	for (const name of _images.keys()) if (!_textures$7.get(name)) uploadImage(name);
+	for (const name of _images$2.keys()) if (!_textures$7.get(name)) uploadImage(name);
 }
 /**
 * Drop every queued triangle without drawing it
@@ -269100,7 +269923,7 @@ function drawQueue(gl, queue, mode) {
 	if (mode.wrap && gl.bindSampler) gl.bindSampler(0, null);
 	if (!mode.keep) queue.clear();
 }
-var VERTEX_SHADER, FRAGMENT_SHADER, Queue, LIGHTMAP_STRIDE, _auxiliary, _queues, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$1, _generation$2, _deferred, _images, _program$28, _buffer$16, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
+var VERTEX_SHADER, FRAGMENT_SHADER, Queue, LIGHTMAP_STRIDE, _auxiliary, _queues, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$1, _generation$3, _deferred, _images$2, _program$28, _buffer$16, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
 var init_PrimRenderQueue = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -269243,9 +270066,9 @@ void main(void) {
 	_sizes = /* @__PURE__ */ new Map();
 	_sizeWaiters = /* @__PURE__ */ new Map();
 	_gl$1 = null;
-	_generation$2 = 0;
+	_generation$3 = 0;
 	_deferred = /* @__PURE__ */ new Set();
-	_images = /* @__PURE__ */ new Map([[WHITE_TEXTURE, {
+	_images$2 = /* @__PURE__ */ new Map([[WHITE_TEXTURE, {
 		width: 1,
 		height: 1,
 		pixels: new Uint8Array([
@@ -269444,11 +270267,11 @@ function makeAction(act, sprite) {
 function request(map, name) {
 	if (map.has(name) || !_load) return map.get(name) || null;
 	map.set(name, null);
-	_loading$1.add(name);
+	_loading$2.add(name);
 	_pending$2.push(new Promise((resolve) => {
 		const done = (data) => {
 			map.set(name, data || null);
-			_loading$1.delete(name);
+			_loading$2.delete(name);
 			resolve();
 		};
 		_load("data/sprite/" + name.replace(/\\/g, "/"), done, () => done(null));
@@ -269467,7 +270290,7 @@ function pendingSprites() {
 * @return {boolean} whether the sprite or the action is still loading
 */
 function spriteLoading(actionName, spriteName) {
-	return _loading$1.has(actionName) || _loading$1.has(spriteName);
+	return _loading$2.has(actionName) || _loading$2.has(spriteName);
 }
 /**
 * CRenderObject::GetSprite
@@ -269507,7 +270330,7 @@ function getAction(actionName, spriteName) {
 	}
 	return null;
 }
-var PALETTE, _sprites, _actions, _load, _texture$5, _frameImage, TYPE_PAL, EMPTY_FRAME$1, _loading$1, _pending$2, LOADING_ACTION;
+var PALETTE, _sprites, _actions, _load, _texture$5, _frameImage, TYPE_PAL, EMPTY_FRAME$1, _loading$2, _pending$2, LOADING_ACTION;
 var init_SpriteResource = __esmMin((() => {
 	PALETTE = /* @__PURE__ */ new Uint32Array(256);
 	_sprites = /* @__PURE__ */ new Map();
@@ -269522,7 +270345,7 @@ var init_SpriteResource = __esmMin((() => {
 			return null;
 		}
 	};
-	_loading$1 = /* @__PURE__ */ new Set();
+	_loading$2 = /* @__PURE__ */ new Set();
 	_pending$2 = [];
 	LOADING_ACTION = {
 		animations: [],
@@ -287564,7 +288387,7 @@ function clampedRandom$1(range) {
 	return value >= 0 ? value : 0;
 }
 /** a value of a kind's, drawn when it is a function */
-function draw(value) {
+function draw$1(value) {
 	return typeof value === "function" ? value() : value;
 }
 /**
@@ -288349,13 +289172,13 @@ var init_SpriteEffect = __esmMin((() => {
 			if ("repeatAnim" in kind) s.repeatAnim = kind.repeatAnim;
 			if ("pattern" in kind) s.pattern = kind.pattern;
 			if ("color" in kind) [s.red, s.green, s.blue] = kind.color;
-			if ("animSpeed" in kind) s.animSpeed = draw(kind.animSpeed);
-			if ("alpha" in kind) s.alpha = draw(kind.alpha);
-			if ("size" in kind) s.size = draw(kind.size);
+			if ("animSpeed" in kind) s.animSpeed = draw$1(kind.animSpeed);
+			if ("alpha" in kind) s.alpha = draw$1(kind.alpha);
+			if ("size" in kind) s.size = draw$1(kind.size);
 			this.SetSpriteName(`${kind.sprite}.spr`);
 			this.SetActionName(`${kind.sprite}.act`);
 			if (kind.facing) this.SetAction(facingAction(kind.facing, master), 16, 1);
-			else if ("action" in kind) this.SetAction(draw(kind.action), 16, 1);
+			else if ("action" in kind) this.SetAction(draw$1(kind.action), 16, 1);
 			this.shown = {
 				position: { ...this.render.position },
 				scale: s.size,
@@ -291799,7 +292622,7 @@ var init_StrEffect = __esmMin((() => {
 	for (const id of STR_EFFECTS.keys()) registerRagEffect(id, StrEffect);
 }));
 // src/Renderer/Effects/Rag/Blind.js
-var f$129, SOURCE_BLEND$34, BLENDED$15, FRAME, HOLE, EDGE, Darkness, BLIND_EFFECTS, BlindEffect;
+var f$129, SOURCE_BLEND$34, BLENDED$15, FRAME, HOLE, EDGE$1, Darkness, BLIND_EFFECTS, BlindEffect;
 var init_Blind = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -291811,7 +292634,7 @@ var init_Blind = __esmMin((() => {
 	BLENDED$15 = 6;
 	FRAME = 100;
 	HOLE = 0;
-	EDGE = 1;
+	EDGE$1 = 1;
 	Darkness = class extends Primitive {
 		constructor() {
 			super();
@@ -291872,25 +292695,25 @@ var init_Blind = __esmMin((() => {
 				vec3$3(far, 0, -near),
 				vec3$3(far, 0, far),
 				vec3$3(near, 0, far)
-			], EDGE, out);
+			], EDGE$1, out);
 			this.quad([
 				vec3$3(near, 0, near),
 				vec3$3(near, 0, far),
 				vec3$3(-far, 0, far),
 				vec3$3(-far, 0, near)
-			], EDGE, out);
+			], EDGE$1, out);
 			this.quad([
 				vec3$3(-near, 0, near),
 				vec3$3(-far, 0, near),
 				vec3$3(-far, 0, -far),
 				vec3$3(-near, 0, -far)
-			], EDGE, out);
+			], EDGE$1, out);
 			this.quad([
 				vec3$3(-near, 0, -near),
 				vec3$3(-near, 0, -far),
 				vec3$3(far, 0, -far),
 				vec3$3(far, 0, -near)
-			], EDGE, out);
+			], EDGE$1, out);
 		}
 		/** a quad of a texture, its four corners in turn, faced to the camera */
 		quad(corners, texture, out) {
@@ -293030,7 +293853,7 @@ function overheadLift(actor) {
 	const lift = cell ? f$125(cell.y * f$125(.29)) : 0;
 	return lift === 0 ? -30 : f$125(lift - 4);
 }
-var f$125, SOURCE_BLEND$30, ADDED$23, BLENDED$11, SQUARE, KITE, DART, FALL_THROUGH, LIT, MARK, PASSES, RED$4, OVERHEAD, FADES, SWELLS, BRIGHTENS, RISES, KINDS$12, Glow$1, SPHERE$1, STATUS, TAROT, GLOW_AURAS, GlowAuraEffect;
+var f$125, SOURCE_BLEND$30, ADDED$23, BLENDED$11, SQUARE, KITE, DART, FALL_THROUGH, LIT, MARK$1, PASSES, RED$4, OVERHEAD, FADES, SWELLS, BRIGHTENS, RISES, KINDS$12, Glow$1, SPHERE$1, STATUS, TAROT, GLOW_AURAS, GlowAuraEffect;
 var init_GlowAura = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -293097,7 +293920,7 @@ var init_GlowAura = __esmMin((() => {
 			255
 		]]
 	};
-	MARK = {
+	MARK$1 = {
 		lit: true,
 		colors: [[
 			255,
@@ -293155,7 +293978,7 @@ var init_GlowAura = __esmMin((() => {
 			size: 8,
 			below: 30,
 			corners: DART,
-			look: MARK,
+			look: MARK$1,
 			angle: 155,
 			shows: FADES
 		}],
@@ -294156,7 +294979,7 @@ function sheetsOf(id) {
 	if (!halo.looks) return halo.sheets;
 	return (g_serviceOptions.Get(229) ? halo.mine : halo.sheets).map((texture, index) => [texture, halo.looks[index]]);
 }
-var f$122, SOURCE_BLEND$27, ADDED$22, HEIGHT$6, WHITE$9, LOOKS$5, HaloSheet, MAELSTROM, MAELSTROM_MINE, GROUND_HALOS, GroundHaloEffect;
+var f$122, SOURCE_BLEND$27, ADDED$22, HEIGHT$8, WHITE$9, LOOKS$5, HaloSheet, MAELSTROM, MAELSTROM_MINE, GROUND_HALOS, GroundHaloEffect;
 var init_GroundHalo = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -294167,7 +294990,7 @@ var init_GroundHalo = __esmMin((() => {
 	f$122 = Math.fround;
 	SOURCE_BLEND$27 = 5;
 	ADDED$22 = 2;
-	HEIGHT$6 = -2;
+	HEIGHT$8 = -2;
 	WHITE$9 = [
 		255,
 		255,
@@ -294284,7 +295107,7 @@ var init_GroundHalo = __esmMin((() => {
 				270
 			].map((quarter) => {
 				const angle = (turn + quarter) % 360;
-				return vec3$3(f$122(f$122(g_angleTables[1508 + angle] * radius) + at.x), f$122(HEIGHT$6 + at.y), f$122(f$122(g_angleTables[786 + angle] * radius) + at.z));
+				return vec3$3(f$122(f$122(g_angleTables[1508 + angle] * radius) + at.x), f$122(HEIGHT$8 + at.y), f$122(f$122(g_angleTables[786 + angle] * radius) + at.z));
 			});
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -296429,7 +297252,7 @@ function swirls(folder, mine, plain, colored) {
 function crossImpact(kind) {
 	return ["line_pitch.tga", "line_red.tga"].flatMap((name) => [[kind, [CROSS_IMPACT_MINE + name, CROSS_IMPACT + name]], [kind + 1, [CROSS_IMPACT_MINE + name, CROSS_IMPACT + name]]]);
 }
-var f$116, SOURCE_BLEND$22, ADDED$16, BLENDED$7, HEIGHT$5, HALF$1, COLORS$3, Streaks$1, LINE, LINE_YELLOW, LAYERS$3, CROSS_IMPACT, CROSS_IMPACT_MINE, CHASING, CRUEL_BITE, QUILL_SPEAR, LINE_STREAKS, LineStreakEffect;
+var f$116, SOURCE_BLEND$22, ADDED$16, BLENDED$7, HEIGHT$7, HALF$1, COLORS$3, Streaks$1, LINE, LINE_YELLOW, LAYERS$3, CROSS_IMPACT, CROSS_IMPACT_MINE, CHASING, CRUEL_BITE, QUILL_SPEAR, LINE_STREAKS, LineStreakEffect;
 var init_LineStreak = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -296439,7 +297262,7 @@ var init_LineStreak = __esmMin((() => {
 	SOURCE_BLEND$22 = 5;
 	ADDED$16 = 2;
 	BLENDED$7 = 6;
-	HEIGHT$5 = -6;
+	HEIGHT$7 = -6;
 	HALF$1 = 100;
 	COLORS$3 = {
 		0: [
@@ -296672,7 +297495,7 @@ var init_LineStreak = __esmMin((() => {
 			const [startX, startZ] = along$2(angle, streak.position);
 			const [endX, endZ] = along$2(angle, f$116(streak.position + streak.length));
 			const at = this.render.position;
-			const point = (x, z) => vec3$3(f$116(x + at.x), f$116(HEIGHT$5 + at.y), f$116(z + at.z));
+			const point = (x, z) => vec3$3(f$116(x + at.x), f$116(HEIGHT$7 + at.y), f$116(z + at.z));
 			const corners = [
 				point(f$116(nearX + endX), f$116(nearZ + endZ)),
 				point(f$116(nearX + startX), f$116(nearZ + startZ)),
@@ -303419,7 +304242,7 @@ function sine$54(degrees) {
 function cosine$59(degrees) {
 	return g_angleTables[1508 + degrees];
 }
-var f$85, SIZE$3, ABOVE, BOB$1, ALPHA$6, NUDGES, WHITE$6, BLUE$1, Note, MelodyEffect, MELODY, MELODIES$2;
+var f$85, SIZE$4, ABOVE, BOB$1, ALPHA$6, NUDGES, WHITE$6, BLUE$1, Note, MelodyEffect, MELODY, MELODIES$2;
 var init_Melody = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -303429,7 +304252,7 @@ var init_Melody = __esmMin((() => {
 	init_TeiRect();
 	init_CastRing$1();
 	f$85 = Math.fround;
-	SIZE$3 = 6;
+	SIZE$4 = 6;
 	ABOVE = 6;
 	BOB$1 = 3;
 	ALPHA$6 = 120;
@@ -303498,7 +304321,7 @@ var init_Melody = __esmMin((() => {
 				view: cameraView().values,
 				count: 0
 			};
-			const radius = f$85(f$85(f$85(SIZE$3 * sine$54(toInt(this.breath))) * f$85(.05)) + SIZE$3);
+			const radius = f$85(f$85(f$85(SIZE$4 * sine$54(toInt(this.breath))) * f$85(.05)) + SIZE$4);
 			let angle = 45;
 			const [first, second, third, fourth] = [
 				0,
@@ -304601,7 +305424,7 @@ function heading$4(x, y) {
 	for (let angle = 0; angle <= 180; angle++) if (normalX >= cosine$53(angle)) return normalY >= 0 ? angle : 360 - angle;
 	return 180;
 }
-var f$79, SHADES$2, TEXTURES$4, HEIGHT$4, Flakes, ColdThrowEffect, COLD_THROWS;
+var f$79, SHADES$2, TEXTURES$4, HEIGHT$6, Flakes, ColdThrowEffect, COLD_THROWS;
 var init_ColdThrow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -304638,7 +305461,7 @@ var init_ColdThrow = __esmMin((() => {
 		"effect\\E9_snow02.tga",
 		"effect\\E9_snow03.tga"
 	];
-	HEIGHT$4 = 12;
+	HEIGHT$6 = 12;
 	Flakes = class extends Primitive {
 		constructor() {
 			super();
@@ -304719,7 +305542,7 @@ var init_ColdThrow = __esmMin((() => {
 				});
 				for (let trail = 0; trail < 5; trail++) {
 					const along = Math.max(f$79(f$79(f$79(length / this.ticks) * flake.age) - trail * 2), 0);
-					const base = vec3$3(f$79(f$79(along * cosine$53(flake.way)) + at.x), f$79(at.y - HEIGHT$4), f$79(f$79(along * sine$48(flake.way)) + at.z));
+					const base = vec3$3(f$79(f$79(along * cosine$53(flake.way)) + at.x), f$79(at.y - HEIGHT$6), f$79(f$79(along * sine$48(flake.way)) + at.z));
 					const [one, two, three, four] = square.map((point) => vec3$3(f$79(base.x + point.x), f$79(base.y + point.y), f$79(base.z + point.z)));
 					const alpha = trail > 0 ? Math.max(0, toInt16(flake.alpha - 20 * (5 + trail))) : flake.alpha;
 					teiRect(this, [
@@ -305138,7 +305961,7 @@ function cosine$50(degrees) {
 function random$31(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$76, SIZE$2, COLOR$6, Sparkle, FirstAidEffect, FIRST_AID;
+var f$76, SIZE$3, COLOR$6, Sparkle, FirstAidEffect, FIRST_AID;
 var init_FirstAid = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -305147,7 +305970,7 @@ var init_FirstAid = __esmMin((() => {
 	init_RisingFan();
 	init_TeiRect();
 	f$76 = Math.fround;
-	SIZE$2 = 10;
+	SIZE$3 = 10;
 	COLOR$6 = [
 		150,
 		150,
@@ -305192,7 +306015,7 @@ var init_FirstAid = __esmMin((() => {
 				view: cameraView().values,
 				count: 0
 			};
-			const radius = f$76(f$76(f$76(SIZE$2 * sine$45(toInt(this.breath))) * f$76(.05)) + SIZE$2);
+			const radius = f$76(f$76(f$76(SIZE$3 * sine$45(toInt(this.breath))) * f$76(.05)) + SIZE$3);
 			let angle = this.turn;
 			const corners = [
 				0,
@@ -307975,7 +308798,7 @@ function corner$8(point, view, color, u, v) {
 	vertex.v = v;
 	return vertex;
 }
-var f$57, FRAMES$2, TICKS_PER_FRAME$2, ALPHA$3, HEIGHT$3, SOURCE_BLEND$10, DESTINATION_BLEND$8, DEFAULT_SIZE, SMALLEST, DEFAULT_TURN, WaterPool, MapWaterBelow;
+var f$57, FRAMES$2, TICKS_PER_FRAME$2, ALPHA$3, HEIGHT$5, SOURCE_BLEND$10, DESTINATION_BLEND$8, DEFAULT_SIZE, SMALLEST, DEFAULT_TURN, WaterPool, MapWaterBelow;
 var init_MapWaterBelow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -307986,7 +308809,7 @@ var init_MapWaterBelow = __esmMin((() => {
 	FRAMES$2 = 51;
 	TICKS_PER_FRAME$2 = 4;
 	ALPHA$3 = 200;
-	HEIGHT$3 = -2;
+	HEIGHT$5 = -2;
 	SOURCE_BLEND$10 = 5;
 	DESTINATION_BLEND$8 = 6;
 	DEFAULT_SIZE = 20;
@@ -308047,7 +308870,7 @@ var init_MapWaterBelow = __esmMin((() => {
 			const destinationBlend = (channels[3] !== -1 ? channels[3] : this.blend) >>> 0;
 			const radius = f$57(f$57(sine$78(this.swell) + 1) * f$57(this.size * .10000000149011612)) + this.size * .8;
 			const position = this.render.position;
-			const at = (angle) => vec3$3(f$57(f$57(cosine$37(angle) * radius) + position.x), f$57(HEIGHT$3 + position.y), f$57(f$57(sine$78(angle) * radius) + position.z));
+			const at = (angle) => vec3$3(f$57(f$57(cosine$37(angle) * radius) + position.x), f$57(HEIGHT$5 + position.y), f$57(f$57(sine$78(angle) * radius) + position.z));
 			const first = this.turn;
 			const second = first + (first < 270 ? 90 : -270);
 			const third = quarterOn$1(second);
@@ -309031,7 +309854,7 @@ function cosine$31(degrees) {
 function random$22(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$51, FRAMES$1, WIDTH, FlameJet, FireThrowEffect;
+var f$51, FRAMES$1, WIDTH$1, FlameJet, FireThrowEffect;
 var init_FireThrow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -309042,7 +309865,7 @@ var init_FireThrow = __esmMin((() => {
 	init_CloudTrail();
 	f$51 = Math.fround;
 	FRAMES$1 = 13;
-	WIDTH = 12;
+	WIDTH$1 = 12;
 	FlameJet = class extends Primitive {
 		constructor() {
 			super();
@@ -309093,7 +309916,7 @@ var init_FireThrow = __esmMin((() => {
 			const dz = f$51(this.target.z - at.z);
 			const twelfth = f$51(f$51(Math.sqrt(f$51(f$51(dx * dx) + f$51(dz * dz)))) / 12);
 			for (let step = 4; step < 18; step++) {
-				const radius = f$51(f$51(f$51(f$51(WIDTH * step) / 14) * (step + 46)) / 50);
+				const radius = f$51(f$51(f$51(f$51(WIDTH$1 * step) / 14) * (step + 46)) / 50);
 				const [first, second, third, fourth] = [
 					135,
 					45,
@@ -309381,7 +310204,7 @@ function place$1(angle) {
 		}
 	};
 }
-var f$49, RADIUS$3, HEIGHT$2, ROUND, STEP$6, COLOR$5, Dome, Burst, HalfSphereEffect;
+var f$49, RADIUS$3, HEIGHT$4, ROUND, STEP$6, COLOR$5, Dome, Burst, HalfSphereEffect;
 var init_HalfSphere = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -309391,7 +310214,7 @@ var init_HalfSphere = __esmMin((() => {
 	init_CastRing$1();
 	f$49 = Math.fround;
 	RADIUS$3 = 8;
-	HEIGHT$2 = 8;
+	HEIGHT$4 = 8;
 	ROUND = 180;
 	STEP$6 = 18;
 	COLOR$5 = [
@@ -309440,7 +310263,7 @@ var init_HalfSphere = __esmMin((() => {
 		point(down, round) {
 			const across = f$49(sine$22(down) * RADIUS$3);
 			const at = this.render.position;
-			return vec3$3(f$49(f$49(f$49(cosine$29(round) * across) + this.offset.x) + at.x), f$49(f$49(f$49(cosine$29(down) * RADIUS$3) - HEIGHT$2) + at.y), f$49(f$49(f$49(sine$22(round) * across) + this.offset.z) + at.z));
+			return vec3$3(f$49(f$49(f$49(cosine$29(round) * across) + this.offset.x) + at.x), f$49(f$49(f$49(cosine$29(down) * RADIUS$3) - HEIGHT$4) + at.y), f$49(f$49(f$49(sine$22(round) * across) + this.offset.z) + at.z));
 		}
 		draw() {
 			if (!g_session.IsEffectRenderEnabled() || !this.IsPartyVisible()) return;
@@ -309523,7 +310346,7 @@ var init_HalfSphere = __esmMin((() => {
 					const round = count === 360 ? ring.round : ring.round + count >= 360 ? ring.round + count - 360 : ring.round + count;
 					const edge = (distance, shift) => {
 						const reach = f$49(sine$22(round) * distance);
-						return vec3$3(f$49(f$49(across.x * reach) + shift.x), f$49(f$49(cosine$29(round) * distance) - HEIGHT$2), f$49(f$49(across.z * reach) + shift.z));
+						return vec3$3(f$49(f$49(across.x * reach) + shift.x), f$49(f$49(cosine$29(round) * distance) - HEIGHT$4), f$49(f$49(across.z * reach) + shift.z));
 					};
 					const current = {
 						foot: edge(RADIUS$3, this.offset),
@@ -309747,7 +310570,7 @@ function cosine$27(degrees) {
 function random$19(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$47, SIZE$1, HEIGHT$1, BLUES, SpinningBox, HermodeCubeEffect;
+var f$47, SIZE$2, HEIGHT$3, BLUES, SpinningBox, HermodeCubeEffect;
 var init_HermodeCube = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -309755,8 +310578,8 @@ var init_HermodeCube = __esmMin((() => {
 	init_CppRuntime();
 	init_TeiRect();
 	f$47 = Math.fround;
-	SIZE$1 = f$47(1.6);
-	HEIGHT$1 = -12;
+	SIZE$2 = f$47(1.6);
+	HEIGHT$3 = -12;
 	BLUES = [
 		250,
 		220,
@@ -309803,9 +310626,9 @@ var init_HermodeCube = __esmMin((() => {
 				count: 0
 			};
 			const at = this.render.position;
-			const breath = f$47(f$47(SIZE$1 * f$47(.1)) * f$47(sine$20(this.phase) + 1));
-			const radius = SIZE$1 * .8 + breath;
-			const top = f$47(HEIGHT$1 + f$47(sine$20(this.turn) * 2));
+			const breath = f$47(f$47(SIZE$2 * f$47(.1)) * f$47(sine$20(this.phase) + 1));
+			const radius = SIZE$2 * .8 + breath;
+			const top = f$47(HEIGHT$3 + f$47(sine$20(this.turn) * 2));
 			const [a, b, c, d] = [
 				0,
 				90,
@@ -309817,7 +310640,7 @@ var init_HermodeCube = __esmMin((() => {
 				const z = f$47(f$47(sine$20(angle) * radius) + at.z);
 				return {
 					high: vec3$3(x, f$47(top + at.y), z),
-					low: vec3$3(x, f$47(f$47(top - SIZE$1) + at.y), z)
+					low: vec3$3(x, f$47(f$47(top - SIZE$2) + at.y), z)
 				};
 			});
 			[
@@ -337563,7 +338386,7 @@ function screenAngle$4(from, to, sign) {
 	const dy = f32$14(to.y - from.y);
 	return f32$14(f32$14(f32$14(Math.acos(f32$14(sign * dx / f32$14(Math.sqrt(f32$14(f32$14(dy * dy) + f32$14(dx * dx))))))) / PI$10) * 180);
 }
-var f32$14, PI$10, byId, FILES, SOUNDS$1, OFFSETS_X, OFFSETS_Y, ON_HEAD, KEPT, HATS, LOOPING$1, RETAINED, DIM_SLOWLY, DIM_FAST, BEFORE_CHARACTER, Ez2ScreenEffect;
+var f32$14, PI$10, byId, FILES$1, SOUNDS$1, OFFSETS_X, OFFSETS_Y, ON_HEAD, KEPT, HATS, LOOPING$1, RETAINED, DIM_SLOWLY, DIM_FAST, BEFORE_CHARACTER, Ez2ScreenEffect;
 var init_Ez2ScreenEffect = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
@@ -337573,7 +338396,7 @@ var init_Ez2ScreenEffect = __esmMin((() => {
 	f32$14 = Math.fround;
 	PI$10 = 3.141592025756836;
 	byId = (table) => new Map(Object.entries(table).map(([id, value]) => [Number(id), value]));
-	FILES = byId(STR_FILES);
+	FILES$1 = byId(STR_FILES);
 	SOUNDS$1 = byId(EVENTS);
 	OFFSETS_X = byId(HAT_OFFSET_X);
 	OFFSETS_Y = byId(HAT_OFFSET_Y);
@@ -337637,8 +338460,8 @@ var init_Ez2ScreenEffect = __esmMin((() => {
 				const number = String(id - 1244).padStart(2, "0");
 				particle.Open(`test_effect\\${number}\\${number}.str`);
 			} else if (id === EF.EF_NEW_RANGEDATTACK) particle.Open(this.name);
-			else if (FILES.has(id)) {
-				let [kind, ...files] = FILES.get(id);
+			else if (FILES$1.has(id)) {
+				let [kind, ...files] = FILES$1.get(id);
 				const minimum = g_serviceOptions.Get(229);
 				if (kind === "m") [kind, files] = minimum ? [files[0][0], [files[0][1]]] : [files[1][0], [files[1][1]]];
 				else if (kind === "f") [kind, files] = minimum ? [null, []] : [files[0][0], [files[0][1]]];
@@ -340001,13 +340824,14 @@ function luaString(value) {
 function loadFile(path) {
 	return new Promise((resolve, reject) => Client.loadFile(path, resolve, reject));
 }
-async function runFile(path, name) {
-	const buffer = await loadFile(path + name);
+async function runBuffer(name, buffer) {
 	lua.mountFile(name, buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer);
 	try {
 		await lua.doFile(name);
 	} finally {
-		lua.unmountFile(name);
+		try {
+			lua.unmountFile(name);
+		} catch (_err) {}
 	}
 }
 /**
@@ -340019,19 +340843,31 @@ async function runFile(path, name) {
 async function loadHatEffectInfo(luaPath, onEnd) {
 	const path = luaPath + "hateffectinfo/";
 	try {
-		lua.ctx.MessageBox = (message) => {
-			console.warn("[HatEffect] " + luaString(message));
-			return 1;
-		};
-		for (const name of HAT_EFFECT_FILES) await runFile(path, name).catch((error) => console.warn("[HatEffect] " + name, error));
-		const keys = lua.doStringSync(`
-			local keys = {}
-			for id in pairs(hatEffectTable or {}) do
-				keys[#keys + 1] = id
-			end
-			return table.concat(keys, ',')
-		`);
-		for (const id of luaString(keys || "").split(",")) if (id !== "") hatEffectKeys.add(Number(id));
+		const loadedFiles = [];
+		for (const name of HAT_EFFECT_FILES) try {
+			const buffer = await loadFile(path + name);
+			loadedFiles.push({
+				name,
+				buffer
+			});
+		} catch (error) {
+			console.warn("[HatEffect] " + name, error);
+		}
+		await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+			lua.ctx.MessageBox = (message) => {
+				console.warn("[HatEffect] " + luaString(message));
+				return 1;
+			};
+			for (const { name, buffer } of loadedFiles) await runBuffer(name, buffer).catch((error) => console.warn("[HatEffect] " + name, error));
+			const keys = lua.doStringSync(`
+				local keys = {}
+				for id in pairs(hatEffectTable or {}) do
+					keys[#keys + 1] = id
+				end
+				return table.concat(keys, ',')
+			`);
+			for (const id of luaString(keys || "").split(",")) if (id !== "") hatEffectKeys.add(Number(id));
+		});
 		hatScriptLoaded = true;
 	} catch (error) {
 		console.error("[HatEffect] load error", error);
@@ -340046,6 +340882,7 @@ var HAT_SCRIPT_FUNCTIONS, HAT_EFFECT_FILES, hatScriptLoaded, hatEffectKeys, answ
 var init_HatEffectLoader = __esmMin((() => {
 	init_CodepageManager();
 	init_LuaRuntime();
+	init_ParsedTableCache();
 	init_Client();
 	HAT_SCRIPT_FUNCTIONS = /* @__PURE__ */ new Set([
 		"GetEffectType",
@@ -342050,12 +342887,12 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 /**
 * Export
 */
-function Init$11() {
+function Init$12() {
 	this.render = render$6;
 	this.renderLayer = renderLayer;
 	this.renderEntity = renderEntity;
 }
-var WALK_CELL_SIZE, WALK_DIST_TO_MOTION, CART_DIST_TO_MOTION, ACT_TICK_MS$2, MSGEFFECT_TICK_MS, _snapshotPool, _scratchPosition, _scratchColor, _footprints, renderGUI, SPRITE_LIFT, calculateBoundingRect, MADOGEAR_JOBS, renderEntity, OUTLINE_FORM_SHIFTS, OUTLINE_LAYER_SHIFTS, renderElement;
+var WALK_CELL_SIZE, WALK_DIST_TO_MOTION, CART_DIST_TO_MOTION, ACT_TICK_MS$2, NO_SHADOW_JOBS, MSGEFFECT_TICK_MS, _snapshotPool, _scratchPosition, _scratchColor, _footprints, renderGUI, SPRITE_LIFT, calculateBoundingRect, MADOGEAR_JOBS, renderEntity, OUTLINE_FORM_SHIFTS, OUTLINE_LAYER_SHIFTS, renderElement;
 var init_EntityRender = __esmMin((() => {
 	init_gl_matrix();
 	init_Camera();
@@ -342076,6 +342913,12 @@ var init_EntityRender = __esmMin((() => {
 	WALK_DIST_TO_MOTION = WALK_CELL_SIZE * .37 * 4;
 	CART_DIST_TO_MOTION = WALK_CELL_SIZE * .23 * 4;
 	ACT_TICK_MS$2 = 24;
+	NO_SHADOW_JOBS = /* @__PURE__ */ new Set([
+		45,
+		104,
+		111,
+		139
+	]);
 	MSGEFFECT_TICK_MS = 16;
 	_snapshotPool = [];
 	_scratchPosition = /* @__PURE__ */ new Float32Array(3);
@@ -342127,6 +342970,7 @@ var init_EntityRender = __esmMin((() => {
 			entity.depth = _vector[3];
 			if (entity.life.display) entity.life.render(_matrix);
 			if (entity.emblem.display) entity.emblem.render(_matrix);
+			if (entity.battleMark.display) entity.battleMark.render(_matrix);
 			if (entity.display.display) entity.display.render(_matrix);
 			if (entity.dialog.display) entity.dialog.render(_matrix);
 			if (entity.cast.display) entity.cast.render(_matrix);
@@ -342222,7 +343066,7 @@ var init_EntityRender = __esmMin((() => {
 			const direction = (Camera.direction + this.direction + 8) % 8;
 			const behind = direction > 1 && direction < 6;
 			const self = this;
-			if ((this.objecttype === this.constructor.TYPE_PC ? action !== this.ACTION.DIE && action !== this.ACTION.SIT : action === this.ACTION.DIE || !this.remove_tick && this.effectColor[3] >= 1) && this.job !== 45 && !this.hideShadow && this._effectStateColor[3] !== 0) {
+			if ((this.objecttype === this.constructor.TYPE_PC ? action !== this.ACTION.DIE && action !== this.ACTION.SIT : action === this.ACTION.DIE || !this.remove_tick && this.effectColor[3] >= 1) && !NO_SHADOW_JOBS.has(this.job) && !this.hideShadow && this._effectStateColor[3] !== 0) {
 				SpriteRenderer.zIndex = -1;
 				SpriteRenderer.position[0] = this.position[0];
 				SpriteRenderer.position[1] = this.position[1];
@@ -349516,7 +350360,7 @@ function onSkillHit(skillId, srcEntity, dstEntity) {
 */
 function onNotifySkill(skillId, level, srcEntity, dstEntity) {
 	if (!dstEntity) return false;
-	if (!NOTIFY.has(skillId)) return false;
+	if (!NOTIFY$1.has(skillId)) return false;
 	try {
 		NotifySkillEffectMethods.NotifySkillEffect.call(g_modeMgr.GetGameMode(), skillId, level, actorOf(srcEntity), actorOf(dstEntity));
 	} catch (error) {
@@ -349781,7 +350625,7 @@ function drawsCastEffects(skillId) {
 	else return false;
 	return effectLists.HasAllocator(id);
 }
-var PREFIX_4TH, TT_MIN_EFFECT_ON_OFF$4, AM_SETPOS$3, FEATHER_OFFSETS, SONIC_CLAW_WAVES, ON_SKILL_EFFECT, ON_SKILL_HIT, ON_SKILL_DAMAGE, ON_GROUND_SKILL_EFFECT, ON_SKILL_CAST, CAST_DEFAULT_MAP, CLASS_SKILL_CAST, SKILL_ACTION_IDS, CAST_SOUND, CAST_ON_CELL, REPLACED, _classMethods, _failed$1, skillActionMgr, SKILL_USE, NOTIFY, JT_DRAGON_KNIGHTS, JT_ABYSS_CHASER, JT_COIN_JOBS, AM_SET_DURATION, MAGIC_TARGET_IDS, HANDLED;
+var PREFIX_4TH, TT_MIN_EFFECT_ON_OFF$4, AM_SETPOS$3, FEATHER_OFFSETS, SONIC_CLAW_WAVES, ON_SKILL_EFFECT, ON_SKILL_HIT, ON_SKILL_DAMAGE, ON_GROUND_SKILL_EFFECT, ON_SKILL_CAST, CAST_DEFAULT_MAP, CLASS_SKILL_CAST, SKILL_ACTION_IDS, CAST_SOUND, CAST_ON_CELL, REPLACED, _classMethods, _failed$1, skillActionMgr, SKILL_USE, NOTIFY$1, JT_DRAGON_KNIGHTS, JT_ABYSS_CHASER, JT_COIN_JOBS, AM_SET_DURATION, MAGIC_TARGET_IDS, HANDLED;
 var init_SkillActions = __esmMin((() => {
 	init_CppRuntime();
 	init_RagEffectData();
@@ -351633,7 +352477,7 @@ var init_SkillActions = __esmMin((() => {
 	Object.assign(g_skillActionMgr, skillActionMgr);
 	g_modeMgr.GetGameMode().LaunchTargetEffect = SkillUseEffectMethods.LaunchTargetEffect;
 	SKILL_USE = new Set(SKILL_USE_EFFECT_IDS);
-	NOTIFY = new Set(NOTIFY_SKILL_EFFECT_IDS);
+	NOTIFY$1 = new Set(NOTIFY_SKILL_EFFECT_IDS);
 	JT_DRAGON_KNIGHTS = [
 		4252,
 		4265,
@@ -351657,7 +352501,7 @@ var init_SkillActions = __esmMin((() => {
 		damage: [.../* @__PURE__ */ new Set([...Object.keys(ON_SKILL_DAMAGE).map(Number), ...classSkills("OnSkillDamage")])],
 		ground: [.../* @__PURE__ */ new Set([...Object.keys(ON_GROUND_SKILL_EFFECT).map(Number), ...classSkills("OnGroundSkillEffect")])],
 		groundCast: classSkills("OnGroundSkillCast"),
-		notify: [...NOTIFY],
+		notify: [...NOTIFY$1],
 		cast: [
 			...Object.keys(ON_SKILL_CAST).map(Number),
 			SkillConst_default.NC_ARMSCANNON,
@@ -354384,7 +355228,7 @@ function toScreen(position, matrix, width, height) {
 	_point[1] = -position[2];
 	_point[2] = position[1] + .5;
 	_point[3] = 1;
-	vec4$7.transformMat4(_point, _point, matrix);
+	vec4$8.transformMat4(_point, _point, matrix);
 	const w = _point[3] === 0 ? 1 : 1 / _point[3];
 	return [_point[0] * w * width / 2, -_point[1] * w * height / 2];
 }
@@ -354431,14 +355275,14 @@ function screenSector(angle) {
 function screenSide(angle) {
 	return angle <= 90 || angle >= 270 ? "right" : "left";
 }
-var mat4$15, vec4$7, _matrix$5, _point;
+var mat4$15, vec4$8, _matrix$5, _point;
 var init_ScreenDirection = __esmMin((() => {
 	init_gl_matrix();
 	init_Camera();
 	init_Renderer();
-	({mat4: mat4$15, vec4: vec4$7} = gl_matrix_default);
+	({mat4: mat4$15, vec4: vec4$8} = gl_matrix_default);
 	_matrix$5 = mat4$15.create();
-	_point = vec4$7.create();
+	_point = vec4$8.create();
 }));
 // src/Renderer/Effects/ShuffledGrid.js
 /**
@@ -355424,7 +356268,7 @@ function repeatEffect(effect) {
 	}
 	return 0;
 }
-function clean$1(name, AID, effectID) {
+function clean$2(name, AID, effectID) {
 	const effectIdList = Array.isArray(effectID) ? effectID : [effectID];
 	let i, count;
 	const list = _list$2[name];
@@ -355999,7 +356843,7 @@ var init_EffectManager = __esmMin((() => {
 			const entity = EntityManager.get(uid);
 			if (entity && drawsSkillObject(entity.skillUnitId)) {
 				onSkillObjectRemove(entity.skillUnitId, actorFor(entity));
-				if (_list$2.SkillObjectProcess) clean$1("SkillObjectProcess", uid);
+				if (_list$2.SkillObjectProcess) clean$2("SkillObjectProcess", uid);
 				releaseActor(entity);
 				return;
 			}
@@ -356501,8 +357345,8 @@ var init_EffectManager = __esmMin((() => {
 		* @param {mixed} effect owner ID
 		*/
 		static remove(effect, AID, effectID) {
-			if (!effect || !(effect.name in _list$2)) Object.keys(_list$2).forEach((key) => clean$1(key, AID, effectID));
-			else clean$1(effect.name, AID, effectID);
+			if (!effect || !(effect.name in _list$2)) Object.keys(_list$2).forEach((key) => clean$2(key, AID, effectID));
+			else clean$2(effect.name, AID, effectID);
 			if (!(AID == null)) {
 				const entity = EntityManager.get(AID);
 				if (entity) {
@@ -356560,10 +357404,10 @@ function setEmitterCommon(effect, key, a) {
 			return true;
 		}
 		case MSG.COLOR:
-			effect.red = Math.min(int(a[0]), 255);
-			effect.green = Math.min(int(a[1]), 255);
-			effect.blue = Math.min(int(a[2]), 255);
-			effect.alpha = Math.min(int(a[3]), 255);
+			effect.red = Math.min(int$1(a[0]), 255);
+			effect.green = Math.min(int$1(a[1]), 255);
+			effect.blue = Math.min(int$1(a[2]), 255);
+			effect.alpha = Math.min(int$1(a[3]), 255);
 			return true;
 		case MSG.EMITRATE:
 		case MSG.SIZE:
@@ -356586,16 +357430,16 @@ function setEmitterCommon(effect, key, a) {
 			effect.SetParticleSpeed(float(a[0]));
 			return true;
 		case MSG.SRCMODE:
-			effect.sourceBlend = int(a[0]);
+			effect.sourceBlend = int$1(a[0]);
 			return true;
 		case MSG.DESTMODE:
-			effect.destinationBlend = int(a[0]);
+			effect.destinationBlend = int$1(a[0]);
 			return true;
 		case MSG.MAXPARTICLE:
-			effect.SetCount(int(a[0]));
+			effect.SetCount(int$1(a[0]));
 			return true;
 		case MSG.ZENABLE:
-			effect.depth = int(a[0]) !== 0 ? 1 : 0;
+			effect.depth = int$1(a[0]) !== 0 ? 1 : 0;
 			return true;
 	}
 	return false;
@@ -356613,18 +357457,18 @@ function setFloor(effect, key, a) {
 			effect.scaleParameter = float(a[0]);
 			break;
 		case MSG.ANGLE:
-			effect.baseAngle = int(a[0]);
+			effect.baseAngle = int$1(a[0]);
 			break;
 		case MSG.RISEANGLE:
-			effect.rotationParameter = f32$3(int(a[0]));
+			effect.rotationParameter = f32$3(int$1(a[0]));
 			break;
 		case MSG.ALPHA:
-			effect.baseAlpha = int(a[0]);
+			effect.baseAlpha = int$1(a[0]);
 			break;
 		case MSG.FDA:
-			effect.fadeAlpha = int(a[0]);
+			effect.fadeAlpha = int$1(a[0]);
 			break;
-		default: if (key >= MSG.HEIGHT0 && key <= MSG.HEIGHT20) effect.heights[key - MSG.HEIGHT0] = f32$3(int(a[0]));
+		default: if (key >= MSG.HEIGHT0 && key <= MSG.HEIGHT20) effect.heights[key - MSG.HEIGHT0] = f32$3(int$1(a[0]));
 	}
 }
 /** CurrentMapScriptName: the RSW's name, its instance number taken out, without extension */
@@ -356700,7 +357544,7 @@ async function createEffectToolScript(createLua, readFile) {
 		}
 	};
 }
-var MSG, f32$3, int, float, text, mapOrigin, EFFECT_TOOL_FUNCTIONS, SCRIPT_DIR, BASE_SCRIPTS;
+var MSG, f32$3, int$1, float, text, mapOrigin, EFFECT_TOOL_FUNCTIONS, SCRIPT_DIR, BASE_SCRIPTS;
 var init_EffectTool = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
@@ -356741,7 +357585,7 @@ var init_EffectTool = __esmMin((() => {
 		NUMBER: 53
 	};
 	f32$3 = Math.fround;
-	int = (value) => Math.trunc(Number(value)) | 0;
+	int$1 = (value) => Math.trunc(Number(value)) | 0;
 	float = (value) => f32$3(Number(value));
 	text = (value) => {
 		if (value instanceof Uint8Array) {
@@ -356757,13 +357601,13 @@ var init_EffectTool = __esmMin((() => {
 	};
 	EFFECT_TOOL_FUNCTIONS = {
 		SetEmitterInfo(index, key, ...a) {
-			const effect = effectLists.At(EF.EF_EMITTER, int(index));
+			const effect = effectLists.At(EF.EF_EMITTER, int$1(index));
 			if (!effect) return;
-			key = int(key);
+			key = int$1(key);
 			if (setEmitterCommon(effect, key, a)) return;
 			switch (key) {
 				case MSG.BILLBOARD_OFF:
-					effect.billboard = int(a[0]) !== 0 ? 1 : 0;
+					effect.billboard = int$1(a[0]) !== 0 ? 1 : 0;
 					break;
 				case MSG.ROTATE_ANGLE:
 					effect.rotation[0] = float(a[0]);
@@ -356771,7 +357615,7 @@ var init_EffectTool = __esmMin((() => {
 					effect.rotation[2] = float(a[2]);
 					break;
 				case MSG.ETERNITY:
-					effect.fixedAlpha = int(a[0]) === 1 ? 1 : 0;
+					effect.fixedAlpha = int$1(a[0]) === 1 ? 1 : 0;
 					break;
 				case MSG.SCALE:
 					effect.width = float(a[0]);
@@ -356779,21 +357623,21 @@ var init_EffectTool = __esmMin((() => {
 			}
 		},
 		SetAnimatedEmitterInfo(index, key, ...a) {
-			const effect = effectLists.At(EF.EF_ANIMATED_EMITTER, int(index));
-			if (effect) setEmitterCommon(effect, int(key), a);
+			const effect = effectLists.At(EF.EF_ANIMATED_EMITTER, int$1(index));
+			if (effect) setEmitterCommon(effect, int$1(key), a);
 		},
 		SetMagicFloorInfo(index, key, ...a) {
-			const effect = effectLists.At(EF.EF_MAGIC_FLOOR, int(index));
-			if (effect) setFloor(effect, int(key), a);
+			const effect = effectLists.At(EF.EF_MAGIC_FLOOR, int$1(index));
+			if (effect) setFloor(effect, int$1(key), a);
 		},
 		SetOtherEffectInfo(id, index, key, ...a) {
-			const effect = effectLists.At(int(id), int(index));
-			if (effect) setFloor(effect, int(key), a);
+			const effect = effectLists.At(int$1(id), int$1(index));
+			if (effect) setFloor(effect, int$1(key), a);
 		},
 		SetEvilsPawInfo(index, key, ...a) {
-			const effect = effectLists.At(EF.EF_EVILS_PAW, int(index));
+			const effect = effectLists.At(EF.EF_EVILS_PAW, int$1(index));
 			if (!effect) return;
-			switch (int(key)) {
+			switch (int$1(key)) {
 				case MSG.INIT:
 					effect.ResetParticles();
 					break;
@@ -356803,16 +357647,16 @@ var init_EffectTool = __esmMin((() => {
 					effect.offset.z = float(a[2]);
 					break;
 				case MSG.SIZE:
-					effect.size = int(float(a[0]));
+					effect.size = int$1(float(a[0]));
 					break;
-				case MSG.SPEED: effect.frameDelay = int(float(a[0]));
+				case MSG.SPEED: effect.frameDelay = int$1(float(a[0]));
 			}
 		},
 		/** a map's EF_NEW_RANGEDATTACK (CEZ2STRScreenEffect): its .str, flags, scale and alpha (ba_bath's splashes) */
 		SetEZ2STRInfo(index, key, ...a) {
-			const effect = effectLists.At(EF.EF_NEW_RANGEDATTACK, int(index));
+			const effect = effectLists.At(EF.EF_NEW_RANGEDATTACK, int$1(index));
 			if (!effect) return;
-			switch (int(key)) {
+			switch (int$1(key)) {
 				case MSG.STR_FILENAME:
 					effect.SetResource(text(a[0]));
 					break;
@@ -356830,9 +357674,9 @@ var init_EffectTool = __esmMin((() => {
 			}
 		},
 		SetWindEffectInfo(index, key, ...a) {
-			const effect = effectLists.At(EF.EF_WIND_EFFECT, int(index));
+			const effect = effectLists.At(EF.EF_WIND_EFFECT, int$1(index));
 			if (!effect) return;
-			switch (int(key)) {
+			switch (int$1(key)) {
 				case MSG.INIT:
 					effect.ResetParticles();
 					break;
@@ -356842,13 +357686,13 @@ var init_EffectTool = __esmMin((() => {
 					effect.position[2] = f32$3(float(a[2]) + mapOrigin.z);
 					break;
 				case MSG.NUMBER:
-					effect.ringCount = int(a[0]) & 65535;
+					effect.ringCount = int$1(a[0]) & 65535;
 					break;
 				case MSG.COLOR:
-					effect.maxAlpha = int(a[0]) & 255;
-					effect.red = int(a[1]) & 255;
-					effect.green = int(a[2]) & 255;
-					effect.blue = int(a[3]) & 255;
+					effect.maxAlpha = int$1(a[0]) & 255;
+					effect.red = int$1(a[1]) & 255;
+					effect.green = int$1(a[2]) & 255;
+					effect.blue = int$1(a[3]) & 255;
 					break;
 				case MSG.SIZE:
 					effect.particleScale = float(a[0]);
@@ -356863,7 +357707,7 @@ var init_EffectTool = __esmMin((() => {
 					effect.angleSpeed = float(a[0]);
 					break;
 				case MSG.FDA:
-					effect.arcLength = int(a[0]) & 65535;
+					effect.arcLength = int$1(a[0]) & 65535;
 					break;
 				case MSG.ROTATE_ANGLE:
 					effect.rotation.x = float(a[0]);
@@ -356871,10 +357715,10 @@ var init_EffectTool = __esmMin((() => {
 					effect.rotation.z = float(a[1]);
 					break;
 				case MSG.SRCMODE:
-					effect.sourceBlend = int(a[0]);
+					effect.sourceBlend = int$1(a[0]);
 					break;
 				case MSG.DESTMODE:
-					effect.destinationBlend = int(a[0]);
+					effect.destinationBlend = int$1(a[0]);
 					break;
 				case MSG.TEXTURE: effect.SetTexture(text(a[0]));
 			}
@@ -357461,7 +358305,7 @@ function randomBelow$4(range) {
 	const value = rand$3() % range;
 	return value >= 0 ? value : 0;
 }
-var f$10, GHOST, BAT, TYPE_OF_ID, LAUNCHES, SIZE, RADIUS, BOB, FADE_IN$1, FADE_OUT$1, MAX_ALPHA, TICKS_PER_FRAME, RENDER_FLAGS, AWAY, PAST, FLAP, Ghost, MapGhost;
+var f$10, GHOST, BAT, TYPE_OF_ID, LAUNCHES, SIZE$1, RADIUS, BOB, FADE_IN$1, FADE_OUT$1, MAX_ALPHA, TICKS_PER_FRAME, RENDER_FLAGS, AWAY, PAST, FLAP, Ghost, MapGhost;
 var init_MapGhost = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -357477,7 +358321,7 @@ var init_MapGhost = __esmMin((() => {
 		[EF.EF_BAT2, 2]
 	]);
 	LAUNCHES = 10;
-	SIZE = 1.5;
+	SIZE$1 = 1.5;
 	RADIUS = 16;
 	BOB = 4;
 	FADE_IN$1 = 250;
@@ -357608,7 +358452,7 @@ var init_MapGhost = __esmMin((() => {
 		/** submit the sprite's cells for the camera's view, in its own alpha */
 		draw() {
 			if (!g_session.IsEffectRenderEnabled() || !this.IsPartyVisible()) return;
-			drawSpriteCells(this, this.drawnAt, SIZE, () => this.color);
+			drawSpriteCells(this, this.drawnAt, SIZE$1, () => this.color);
 		}
 	};
 	MapGhost = class extends Effect {
@@ -358404,7 +359248,7 @@ function corner$5(point, view, color, u, v) {
 	vertex.v = v;
 	return vertex;
 }
-var f$6, TEXTURES$2, SHEETS$1, ROWS, ROW, ROW_SHARE, HALF_WIDTH, SLOW, FAST, ALPHA$1, COLOR$1, WALL_TEXTURE, WALL_ALPHA, WALL_COLOR, SOURCE_BLEND$5, DESTINATION_BLEND$3, BlueFallSheets, KINDS$3, MapBlueFall;
+var f$6, TEXTURES$2, SHEETS$1, ROWS$1, ROW, ROW_SHARE, HALF_WIDTH, SLOW, FAST, ALPHA$1, COLOR$1, WALL_TEXTURE, WALL_ALPHA, WALL_COLOR, SOURCE_BLEND$5, DESTINATION_BLEND$3, BlueFallSheets, KINDS$3, MapBlueFall;
 var init_MapBlueFall = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -358418,7 +359262,7 @@ var init_MapBlueFall = __esmMin((() => {
 		"effect\\waterfall13.tga"
 	];
 	SHEETS$1 = 4;
-	ROWS = 5;
+	ROWS$1 = 5;
 	ROW = 40;
 	ROW_SHARE = .02500000037252903;
 	HALF_WIDTH = 36;
@@ -358501,7 +359345,7 @@ var init_MapBlueFall = __esmMin((() => {
 				const right = f$6(halfWidth * g_depthAverageHalf);
 				const depth = f$6(f$6(sheet * .25) - 1);
 				const at = this.turned ? (across, up) => vec3$3(depth, up, across) : (across, up) => vec3$3(across, up, depth);
-				for (let row = 0; row < (this.still ? 1 : ROWS); ++row) {
+				for (let row = 0; row < (this.still ? 1 : ROWS$1); ++row) {
 					let top = f$6(scroll - row * ROW);
 					let bottom = f$6(scroll - (row + 1) * ROW);
 					let [vTop, vBottom] = [0, 1];
@@ -360182,7 +361026,7 @@ function corner(point, view, color, u, v) {
 	vertex.v = v;
 	return vertex;
 }
-var f, KINDS, RINGS, RING_STEP, PANELS, PANEL_DEGREES, PANELS_TEXTURE, STAGGER, QUARTER, RISE, SINK, HEIGHT, LEAN, SOURCE_BLEND, DESTINATION_BLEND, BOTTOM_V, PillarRings, MapPillar;
+var f, KINDS, RINGS, RING_STEP, PANELS, PANEL_DEGREES, PANELS_TEXTURE, STAGGER, QUARTER, RISE, SINK, HEIGHT$2, LEAN, SOURCE_BLEND, DESTINATION_BLEND, BOTTOM_V, PillarRings, MapPillar;
 var init_MapPillar = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -360241,7 +361085,7 @@ var init_MapPillar = __esmMin((() => {
 	QUARTER = 90;
 	RISE = 200;
 	SINK = 800;
-	HEIGHT = 120;
+	HEIGHT$2 = 120;
 	LEAN = 89;
 	SOURCE_BLEND = 5;
 	DESTINATION_BLEND = 2;
@@ -360270,7 +361114,7 @@ var init_MapPillar = __esmMin((() => {
 				/** the angle of its first panel's edge, in degrees */
 				turn: index * QUARTER,
 				distance: f(f(index * RING_STEP) + kind.inner),
-				top: HEIGHT,
+				top: HEIGHT$2,
 				height: 0
 			}));
 		}
@@ -360875,7 +361719,7 @@ var init_EntitySignboard = __esmMin((() => {
 	EntitySignboard_default = UIManager.addComponent(EntitySignboard);
 }));
 // src/Renderer/SignboardManager.js
-var signboards, mat4$12, vec4$6, _matrix$3, _vector, _pos$7, _size$6, SignboardManager;
+var signboards, mat4$12, vec4$7, _matrix$3, _vector, _pos$8, _size$7, SignboardManager;
 var init_SignboardManager = __esmMin((() => {
 	init_gl_matrix();
 	init_Renderer();
@@ -360885,11 +361729,11 @@ var init_SignboardManager = __esmMin((() => {
 	init_VerticalFlip();
 	signboards = [];
 	mat4$12 = gl_matrix_default.mat4;
-	vec4$6 = gl_matrix_default.vec4;
+	vec4$7 = gl_matrix_default.vec4;
 	_matrix$3 = mat4$12.create();
-	_vector = vec4$6.create();
-	_pos$7 = /* @__PURE__ */ new Float32Array(4);
-	_size$6 = /* @__PURE__ */ new Float32Array(2);
+	_vector = vec4$7.create();
+	_pos$8 = /* @__PURE__ */ new Float32Array(4);
+	_size$7 = /* @__PURE__ */ new Float32Array(2);
 	SignboardManager = class {
 		/**
 		* Adds a new signboard to the manager.
@@ -360918,8 +361762,8 @@ var init_SignboardManager = __esmMin((() => {
 		}
 		static render(gl, modelView, projection) {
 			if (!signboards.length || !Renderer.width || !Renderer.height) return;
-			_size$6[0] = Renderer.width / 2;
-			_size$6[1] = Renderer.height / 2;
+			_size$7[0] = Renderer.width / 2;
+			_size$7[1] = Renderer.height / 2;
 			signboards.forEach((signboard) => {
 				const ui = signboard.ui.ui[0];
 				_vector[0] = signboard.x + .5;
@@ -360936,21 +361780,21 @@ var init_SignboardManager = __esmMin((() => {
 				_matrix$3[9] = 0;
 				_matrix$3[10] = 1;
 				mat4$12.multiply(_matrix$3, projection, _matrix$3);
-				_pos$7[0] = 0;
-				_pos$7[1] = signboard.posX / 35;
-				_pos$7[2] = 0;
-				_pos$7[3] = 1;
-				vec4$6.transformMat4(_pos$7, _pos$7, _matrix$3);
-				if (_pos$7[3] <= 0) {
+				_pos$8[0] = 0;
+				_pos$8[1] = signboard.posX / 35;
+				_pos$8[2] = 0;
+				_pos$8[3] = 1;
+				vec4$7.transformMat4(_pos$8, _pos$8, _matrix$3);
+				if (_pos$8[3] <= 0) {
 					ui.style.display = "none";
 					return;
 				}
-				const z = 1 / _pos$7[3];
-				_pos$7[0] = _size$6[0] + Math.round(_size$6[0] * (_pos$7[0] * z));
-				_pos$7[1] = _size$6[1] - Math.round(_size$6[1] * (_pos$7[1] * z));
-				if (VerticalFlip.isActive()) _pos$7[1] = Renderer.height - _pos$7[1];
-				const left = _pos$7[0] - signboard.posY | 0;
-				const top = _pos$7[1] | 0;
+				const z = 1 / _pos$8[3];
+				_pos$8[0] = _size$7[0] + Math.round(_size$7[0] * (_pos$8[0] * z));
+				_pos$8[1] = _size$7[1] - Math.round(_size$7[1] * (_pos$8[1] * z));
+				if (VerticalFlip.isActive()) _pos$8[1] = Renderer.height - _pos$8[1];
+				const left = _pos$8[0] - signboard.posY | 0;
+				const top = _pos$8[1] | 0;
 				if (left + 200 < 0 || left > Renderer.width + 50 || top + 60 < 0 || top > Renderer.height + 50) {
 					ui.style.display = "none";
 					return;
@@ -360986,7 +361830,7 @@ function weatherEffect(sky) {
 * @param {object} gl context
 * @param {string} mapname
 */
-function init$6(gl, mapname, fog) {
+function init$8(gl, mapname, fog) {
 	let i;
 	const sky = MapSkyData_default.get(mapname);
 	_sky = sky || null;
@@ -361230,7 +362074,7 @@ var init_Sky = __esmMin((() => {
 		15: 1145
 	};
 	Sky_default = {
-		init: init$6,
+		init: init$8,
 		applyClearColor,
 		setUpCloudData,
 		render: render$5,
@@ -362404,7 +363248,7 @@ function distance(entity1, entity2) {
 /**
 * Initialize and export methods
 */
-function Init$10() {
+function Init$11() {
 	this.onWalkEnd = function onWalkEnd() {};
 	this._preserveDirection = false;
 	this.isFastMoving = false;
@@ -364933,7 +365777,7 @@ function onMapComplete(success, error) {
 		}
 	});
 }
-var mat4$11, _gridCursor, _alphaQueue, _pos$6, _revealing, _nextMap, MapRenderer;
+var mat4$11, _gridCursor, _alphaQueue, _pos$7, _revealing, _nextMap, MapRenderer;
 var init_MapRenderer = __esmMin((() => {
 	init_Thread();
 	init_SoundManager();
@@ -364992,7 +365836,7 @@ var init_MapRenderer = __esmMin((() => {
 		shown: false
 	};
 	_alphaQueue = [];
-	_pos$6 = /* @__PURE__ */ new Uint16Array(2);
+	_pos$7 = /* @__PURE__ */ new Uint16Array(2);
 	_revealing = false;
 	_nextMap = null;
 	MapRenderer = class MapRenderer {
@@ -365178,9 +366022,9 @@ var init_MapRenderer = __esmMin((() => {
 			const normalMat = Camera.normalMat;
 			Ground_default.render(gl, modelView, projection, normalMat, fog, light);
 			Effects_default.spam(SessionStorage_default.Entity.position, tick);
-			if (Mouse.intersect && Altitude.intersect(modelView, projection, _pos$6)) {
-				x = _pos$6[0];
-				y = _pos$6[1];
+			if (Mouse.intersect && Altitude.intersect(modelView, projection, _pos$7)) {
+				x = _pos$7[0];
+				y = _pos$7[1];
 				const isWalkable = Altitude.getCellType(x, y) & Altitude.TYPE.WALKABLE;
 				Mouse.world.x = x;
 				Mouse.world.y = y;
@@ -372784,10 +373628,10 @@ var init_BoltRainSim = __esmMin((() => {
 function loadTexture$2(gl, name) {
 	if (_textures$1.has(name)) return;
 	_textures$1.set(name, null);
-	const generation = _generation$1;
+	const generation = _generation$2;
 	Client.loadFile(`data/texture/effect/${name}`, (buffer) => {
 		WebGL_default.texture(gl, buffer, (texture) => {
-			if (generation !== _generation$1 || !_textures$1.has(name)) {
+			if (generation !== _generation$2 || !_textures$1.has(name)) {
 				gl.deleteTexture(texture);
 				return;
 			}
@@ -372795,7 +373639,7 @@ function loadTexture$2(gl, name) {
 		});
 	});
 }
-var _program$4, _textures$1, _generation$1, RING_VERTICES, BoltRain;
+var _program$4, _textures$1, _generation$2, RING_VERTICES, BoltRain;
 var init_BoltRain = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -372806,7 +373650,7 @@ var init_BoltRain = __esmMin((() => {
 	init_EffectPrim$1();
 	_program$4 = null;
 	_textures$1 = /* @__PURE__ */ new Map();
-	_generation$1 = 0;
+	_generation$2 = 0;
 	RING_VERTICES = primVertexCount(BOLT_RING);
 	BoltRain = class {
 		/**
@@ -372899,7 +373743,7 @@ var init_BoltRain = __esmMin((() => {
 			this.renderBeforeEntities = false;
 		}
 		static free(gl) {
-			_generation$1++;
+			_generation$2++;
 			if (_program$4) {
 				gl.deleteProgram(_program$4);
 				_program$4 = null;
@@ -373111,7 +373955,7 @@ var init_IceSpikesSim = __esmMin((() => {
 	];
 }));
 // src/Renderer/Effects/IceSpikes.js
-var TEXTURE$1, _program$3, _texture$2, _loading, _generation, IceSpikes;
+var TEXTURE$1, _program$3, _texture$2, _loading$1, _generation$1, IceSpikes;
 var init_IceSpikes = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -373122,8 +373966,8 @@ var init_IceSpikes = __esmMin((() => {
 	TEXTURE$1 = "ice.tga";
 	_program$3 = null;
 	_texture$2 = null;
-	_loading = false;
-	_generation = 0;
+	_loading$1 = false;
+	_generation$1 = 0;
 	IceSpikes = class {
 		/**
 		* @param {vec3} position effect position (kept by reference: a spike follows it)
@@ -373146,12 +373990,12 @@ var init_IceSpikes = __esmMin((() => {
 		}
 		init(gl) {
 			this.buffer = gl.createBuffer();
-			if (!_texture$2 && !_loading) {
-				_loading = true;
-				const generation = _generation;
+			if (!_texture$2 && !_loading$1) {
+				_loading$1 = true;
+				const generation = _generation$1;
 				Client.loadFile(`data/texture/effect/${TEXTURE$1}`, (buffer) => {
 					WebGL_default.texture(gl, buffer, (texture) => {
-						if (generation !== _generation) {
+						if (generation !== _generation$1) {
 							gl.deleteTexture(texture);
 							return;
 						}
@@ -373208,8 +374052,8 @@ var init_IceSpikes = __esmMin((() => {
 				gl.deleteTexture(_texture$2);
 				_texture$2 = null;
 			}
-			_loading = false;
-			_generation++;
+			_loading$1 = false;
+			_generation$1++;
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog) {
@@ -394703,6 +395547,8 @@ function createDBLoadPlan(DB, context) {
 		loadWorldMapInfo(DB.LUA_PATH + "worldviewdata/", onLoad());
 		ExternalSettings.reset();
 		loadExternalSettings(DB.LUA_PATH + "service_korea/externalsettings_kr.lub", null, onLoad());
+		SelectPackageItemTable.fill(null);
+		if (PACKETVER.value >= 20220216) loadLuaValue(DB.LUA_PATH + "SelectPackage/SelectPackageItem_Cln.lub", "SelectPackageItemData", (json) => SelectPackageItemTable.fill(json), onLoad());
 		PrivateAirship.reset();
 		if (PACKETVER.value >= 20180321) tryLoadLuaAliases(loadPrivateAirship, getSystemAliases("System/PrivateAirplane.lub", usingEnglishProject, ["System/PrivateAirplane_True.lub"]), null, onLoad());
 		const onTownInfoEnd = onLoad();
@@ -394751,6 +395597,7 @@ var init_DBLoadPlan = __esmMin((() => {
 	init_SkillDelayList();
 	init_SkillConst();
 	init_SkillLoaders();
+	init_SelectPackageItemTable();
 	init_preload_helper();
 }));
 // src/DB/Bootstrap/DBBootstrap.js
@@ -409685,54 +410532,58 @@ function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 	function loadItemReformFile(filename, callback, onEnd) {
 		Client.loadFile(filename, async function(file) {
 			try {
-				console.log("Loading file \"" + filename + "\"...");
-				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				const ctx = lua.ctx;
-				ctx.AddReformInfo = (key, BaseItem, ResultItem, NeedRefineMin, NeedRefineMax, NeedOptionNumMin, IsEmptySocket, ChangeRefineValue, RandomOptionCode, PreserveSocketItem, PreserveGrade) => {
-					const decoded_BaseItem = BaseItem && BaseItem.length > 1 ? userStringDecoder.decode(BaseItem) : null;
-					const decoded_ResultItem = ResultItem && ResultItem.length > 1 ? userStringDecoder.decode(ResultItem) : null;
-					const decoded_RandomOptionCode = RandomOptionCode && RandomOptionCode.length > 1 ? userStringDecoder.decode(RandomOptionCode) : null;
-					ItemReformTable.ReformInfo[key] = {
-						BaseItem: decoded_BaseItem,
-						BaseItemId: DB.getItemIdfromBase(decoded_BaseItem),
-						ResultItem: decoded_ResultItem,
-						ResultItemId: DB.getItemIdfromBase(decoded_ResultItem),
-						NeedRefineMin,
-						NeedRefineMax,
-						NeedOptionNumMin,
-						IsEmptySocket,
-						ChangeRefineValue,
-						RandomOptionCode: decoded_RandomOptionCode,
-						PreserveSocketItem,
-						PreserveGrade,
-						Materials: [],
-						InformationString: []
-					};
-					return 1;
-				};
-				ctx.ReformInfoAddInformationString = (key, string) => {
-					const decoded_string = string && string.length > 1 ? userStringDecoder.decode(string, resolveUserCharpage()) : null;
-					ItemReformTable.ReformInfo[key].InformationString.push(decoded_string);
-					return 1;
-				};
-				ctx.ReformInfoAddMaterial = (key, Material, Amount) => {
-					const decoded_Material = Material && Material.length > 1 ? userStringDecoder.decode(Material) : null;
-					ItemReformTable.ReformInfo[key].Materials.push({
-						Material: decoded_Material,
-						Amount,
-						MaterialItemID: DB.getItemIdfromBase(decoded_Material)
-					});
-					return 1;
-				};
-				ctx.AddReformItem = (baseItem, itemID) => {
-					const decoded_baseItem = baseItem && baseItem.length > 1 ? userStringDecoder.decode(baseItem) : null;
-					if (!ItemReformTable.ReformItemList[decoded_baseItem]) ItemReformTable.ReformItemList[decoded_baseItem] = [];
-					ItemReformTable.ReformItemList[decoded_baseItem].push(itemID);
-					return 1;
-				};
-				lua.mountFile("ItemReformSystem.lub", buffer);
-				await lua.doFile("ItemReformSystem.lub");
-				lua.doStringSync(`
+				await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+					let mounted = false;
+					try {
+						console.log("Loading file \"" + filename + "\"...");
+						const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+						const ctx = lua.ctx;
+						ctx.AddReformInfo = (key, BaseItem, ResultItem, NeedRefineMin, NeedRefineMax, NeedOptionNumMin, IsEmptySocket, ChangeRefineValue, RandomOptionCode, PreserveSocketItem, PreserveGrade) => {
+							const decoded_BaseItem = BaseItem && BaseItem.length > 1 ? userStringDecoder.decode(BaseItem) : null;
+							const decoded_ResultItem = ResultItem && ResultItem.length > 1 ? userStringDecoder.decode(ResultItem) : null;
+							const decoded_RandomOptionCode = RandomOptionCode && RandomOptionCode.length > 1 ? userStringDecoder.decode(RandomOptionCode) : null;
+							ItemReformTable.ReformInfo[key] = {
+								BaseItem: decoded_BaseItem,
+								BaseItemId: DB.getItemIdfromBase(decoded_BaseItem),
+								ResultItem: decoded_ResultItem,
+								ResultItemId: DB.getItemIdfromBase(decoded_ResultItem),
+								NeedRefineMin,
+								NeedRefineMax,
+								NeedOptionNumMin,
+								IsEmptySocket,
+								ChangeRefineValue,
+								RandomOptionCode: decoded_RandomOptionCode,
+								PreserveSocketItem,
+								PreserveGrade,
+								Materials: [],
+								InformationString: []
+							};
+							return 1;
+						};
+						ctx.ReformInfoAddInformationString = (key, string) => {
+							const decoded_string = string && string.length > 1 ? userStringDecoder.decode(string, resolveUserCharpage()) : null;
+							ItemReformTable.ReformInfo[key].InformationString.push(decoded_string);
+							return 1;
+						};
+						ctx.ReformInfoAddMaterial = (key, Material, Amount) => {
+							const decoded_Material = Material && Material.length > 1 ? userStringDecoder.decode(Material) : null;
+							ItemReformTable.ReformInfo[key].Materials.push({
+								Material: decoded_Material,
+								Amount,
+								MaterialItemID: DB.getItemIdfromBase(decoded_Material)
+							});
+							return 1;
+						};
+						ctx.AddReformItem = (baseItem, itemID) => {
+							const decoded_baseItem = baseItem && baseItem.length > 1 ? userStringDecoder.decode(baseItem) : null;
+							if (!ItemReformTable.ReformItemList[decoded_baseItem]) ItemReformTable.ReformItemList[decoded_baseItem] = [];
+							ItemReformTable.ReformItemList[decoded_baseItem].push(itemID);
+							return 1;
+						};
+						lua.mountFile("ItemReformSystem.lub", buffer);
+						mounted = true;
+						await lua.doFile("ItemReformSystem.lub");
+						lua.doStringSync(`
 						function main_itemReform()
 							for key, value in pairs(ReformInfo) do
 								result, msg = AddReformInfo(key, value.BaseItem, value.ResultItem, value.NeedRefineMin, value.NeedRefineMax, value.NeedOptionNumMin, value.IsEmptySocket, value.ChangeRefineValue, value.RandomOptionCode, value.PreserveSocketItem, value.PreserveGrade)
@@ -409767,10 +410618,15 @@ function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 						end
                         main_itemReform()
 					`);
+					} finally {
+						if (mounted) try {
+							lua.unmountFile("ItemReformSystem.lub");
+						} catch (_err) {}
+					}
+				});
 			} catch (error) {
 				console.error("[loadItemReformFile] Error: ", error);
 			} finally {
-				lua.unmountFile("ItemReformSystem.lub");
 				onEnd();
 			}
 		}, onEnd);
@@ -409779,246 +410635,251 @@ function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 		const normalizedBase = basePath.replace(/\.(lub|lua)$/i, "");
 		const defFile = normalizedBase + "_f.lub";
 		const listFile = normalizedBase + ".lub";
-		Client.loadFile(defFile, async function(file) {
-			try {
-				console.log("Loading file \"" + defFile + "\"...");
-				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				const ctx = lua.ctx;
-				clearTable(EnchantListTable);
-				const decodeLuaString = (value) => {
-					if (value == null) return null;
-					if (typeof value === "string") return value;
-					if (value instanceof Uint8Array) return userStringDecoder.decode(value);
-					if (value instanceof ArrayBuffer) return userStringDecoder.decode(new Uint8Array(value));
-					return String(value);
-				};
-				const resolveItem = (baseName) => ({
-					base: baseName,
-					id: DB.getItemIdfromBase(baseName) || 0
-				});
-				const ensureGroup = (id) => {
-					const key = Number(id);
-					if (!EnchantListTable[key]) EnchantListTable[key] = {
-						id: key,
-						slotOrder: [],
-						targetItems: [],
-						condition: {
-							minRefine: 0,
-							minGrade: 0
-						},
-						allowRandomOption: true,
-						reset: {
-							enabled: false,
-							rate: 0,
-							zeny: 0,
-							materials: []
-						},
-						caution: "",
-						slots: {}
-					};
-					return EnchantListTable[key];
-				};
-				const ensureSlot = (group, slotNum) => {
-					const key = Number(slotNum);
-					if (!group.slots[key]) group.slots[key] = {
-						slot: key,
-						require: {
-							zeny: 0,
-							materials: []
-						},
-						successRate: 0,
-						gradeBonus: {},
-						random: {},
-						perfect: {},
-						upgrade: {}
-					};
-					return group.slots[key];
-				};
-				ctx.MessageBox = (message) => {
-					console.error("[loadEnchantListFile] " + decodeLuaString(message));
-					return 1;
-				};
-				ctx.C_GetSlotCount = (itemDb) => {
-					const baseName = decodeLuaString(itemDb);
-					const itemId = DB.getItemIdfromBase(baseName);
-					const item = itemId ? ItemTable_default[itemId] : null;
-					return item && item.slotCount ? Number(item.slotCount) : 0;
-				};
-				ctx.MAX_SLOT_NUM = 4;
-				ctx.MAX_MATERIAL_NUM = 10;
-				ctx.MAX_REFINE_LEVEL = 20;
-				ctx.MAX_GRADE_LEVEL = 4;
-				ctx.IS_CLIENT = true;
-				ctx.AddEnchantGroup = (enchantId) => {
-					ensureGroup(enchantId);
-					return 1;
-				};
-				ctx.AddEnchantSlotOrder = (enchantId, slotNum) => {
-					ensureGroup(enchantId).slotOrder.push(Number(slotNum));
-					return 1;
-				};
-				ctx.AddEnchantTargetItem = (enchantId, itemDb) => {
-					const group = ensureGroup(enchantId);
-					const baseName = decodeLuaString(itemDb);
-					group.targetItems.push(resolveItem(baseName));
-					return 1;
-				};
-				ctx.SetEnchantCondition = (enchantId, minRefine, minGrade) => {
-					const group = ensureGroup(enchantId);
-					group.condition = {
-						minRefine,
-						minGrade
-					};
-					return 1;
-				};
-				ctx.SetEnchantRandomOption = (enchantId, allow) => {
-					const group = ensureGroup(enchantId);
-					group.allowRandomOption = !!allow;
-					return 1;
-				};
-				ctx.SetEnchantReset = (enchantId, enabled, rate, zeny) => {
-					const group = ensureGroup(enchantId);
-					group.reset = {
-						enabled: !!enabled,
-						rate,
-						zeny,
-						materials: []
-					};
-					return 1;
-				};
-				ctx.SetEnchantCaution = (enchantId, message) => {
-					const group = ensureGroup(enchantId);
-					group.caution = userStringDecoder.decode(message, resolveUserCharpage());
-					return 1;
-				};
-				ctx.AddEnchantResetMaterial = (enchantId, itemDb, count) => {
-					const group = ensureGroup(enchantId);
-					const baseName = decodeLuaString(itemDb);
-					if (!group.reset) group.reset = {
-						enabled: false,
-						rate: 0,
-						zeny: 0,
-						materials: []
-					};
-					group.reset.materials.push({
-						...resolveItem(baseName),
-						count
-					});
-					return 1;
-				};
-				ctx.AddEnchantSlot = (enchantId, slotNum) => {
-					const group = ensureGroup(enchantId);
-					ensureSlot(group, slotNum);
-					return 1;
-				};
-				ctx.SetEnchantRequire = (enchantId, slotNum, zeny) => {
-					const group = ensureGroup(enchantId);
-					const slot = ensureSlot(group, slotNum);
-					slot.require = {
-						zeny,
-						materials: []
-					};
-					return 1;
-				};
-				ctx.AddEnchantRequireMaterial = (enchantId, slotNum, itemDb, count) => {
-					const group = ensureGroup(enchantId);
-					const slot = ensureSlot(group, slotNum);
-					const baseName = decodeLuaString(itemDb);
-					slot.require.materials.push({
-						...resolveItem(baseName),
-						count
-					});
-					return 1;
-				};
-				ctx.SetEnchantSuccessRate = (enchantId, slotNum, rate) => {
-					const group = ensureGroup(enchantId);
-					const slot = ensureSlot(group, slotNum);
-					slot.successRate = rate;
-					return 1;
-				};
-				ctx.AddEnchantGradeBonus = (enchantId, slotNum, grade, bonus) => {
-					const group = ensureGroup(enchantId);
-					const slot = ensureSlot(group, slotNum);
-					slot.gradeBonus[grade] = bonus;
-					return 1;
-				};
-				ctx.AddEnchantRate = (enchantId, slotNum, grade, itemDb, rate) => {
-					const group = ensureGroup(enchantId);
-					const slot = ensureSlot(group, slotNum);
-					const baseName = decodeLuaString(itemDb);
-					if (!slot.random[grade]) slot.random[grade] = [];
-					slot.random[grade].push({
-						...resolveItem(baseName),
-						rate
-					});
-					return 1;
-				};
-				ctx.AddPerfectEnchant = (enchantId, slotNum, itemDb, zeny) => {
-					const group = ensureGroup(enchantId);
-					const slot = ensureSlot(group, slotNum);
-					const baseName = decodeLuaString(itemDb);
-					slot.perfect[baseName] = {
-						...resolveItem(baseName),
-						zeny,
-						materials: []
-					};
-					return 1;
-				};
-				ctx.AddPerfectEnchantMaterial = (enchantId, slotNum, itemDb, matDb, count) => {
-					const group = ensureGroup(enchantId);
-					const slot = ensureSlot(group, slotNum);
-					const baseName = decodeLuaString(itemDb);
-					const matName = decodeLuaString(matDb);
-					if (!slot.perfect[baseName]) slot.perfect[baseName] = {
-						...resolveItem(baseName),
-						zeny: 0,
-						materials: []
-					};
-					slot.perfect[baseName].materials.push({
-						...resolveItem(matName),
-						count
-					});
-					return 1;
-				};
-				ctx.AddUpgradeEnchant = (enchantId, slotNum, itemDb, resultDb, zeny) => {
-					const group = ensureGroup(enchantId);
-					const slot = ensureSlot(group, slotNum);
-					const baseName = decodeLuaString(itemDb);
-					const resultName = decodeLuaString(resultDb);
-					slot.upgrade[baseName] = {
-						...resolveItem(baseName),
-						result: resolveItem(resultName),
-						zeny,
-						materials: []
-					};
-					return 1;
-				};
-				ctx.AddUpgradeEnchantMaterial = (enchantId, slotNum, itemDb, matDb, count) => {
-					const group = ensureGroup(enchantId);
-					const slot = ensureSlot(group, slotNum);
-					const baseName = decodeLuaString(itemDb);
-					const matName = decodeLuaString(matDb);
-					if (!slot.upgrade[baseName]) slot.upgrade[baseName] = {
-						...resolveItem(baseName),
-						result: resolveItem(baseName),
-						zeny: 0,
-						materials: []
-					};
-					slot.upgrade[baseName].materials.push({
-						...resolveItem(matName),
-						count
-					});
-					return 1;
-				};
-				lua.mountFile("EnchantList_f.lub", buffer);
-				await lua.doFile("EnchantList_f.lub");
-				Client.loadFile(listFile, async function(fileList) {
-					try {
-						console.log("Loading file \"" + listFile + "\"...");
-						const listBuffer = fileList instanceof ArrayBuffer ? new Uint8Array(fileList) : fileList;
-						lua.mountFile("EnchantList.lub", listBuffer);
-						await lua.doFile("EnchantList.lub");
-						lua.doStringSync(`
+		Client.loadFile(defFile, function(file) {
+			Client.loadFile(listFile, async function(fileList) {
+				try {
+					await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+						let defMounted = false;
+						let listMounted = false;
+						try {
+							console.log("Loading file \"" + defFile + "\"...");
+							const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+							const ctx = lua.ctx;
+							clearTable(EnchantListTable);
+							const decodeLuaString = (value) => {
+								if (value == null) return null;
+								if (typeof value === "string") return value;
+								if (value instanceof Uint8Array) return userStringDecoder.decode(value);
+								if (value instanceof ArrayBuffer) return userStringDecoder.decode(new Uint8Array(value));
+								return String(value);
+							};
+							const resolveItem = (baseName) => ({
+								base: baseName,
+								id: DB.getItemIdfromBase(baseName) || 0
+							});
+							const ensureGroup = (id) => {
+								const key = Number(id);
+								if (!EnchantListTable[key]) EnchantListTable[key] = {
+									id: key,
+									slotOrder: [],
+									targetItems: [],
+									condition: {
+										minRefine: 0,
+										minGrade: 0
+									},
+									allowRandomOption: true,
+									reset: {
+										enabled: false,
+										rate: 0,
+										zeny: 0,
+										materials: []
+									},
+									caution: "",
+									slots: {}
+								};
+								return EnchantListTable[key];
+							};
+							const ensureSlot = (group, slotNum) => {
+								const key = Number(slotNum);
+								if (!group.slots[key]) group.slots[key] = {
+									slot: key,
+									require: {
+										zeny: 0,
+										materials: []
+									},
+									successRate: 0,
+									gradeBonus: {},
+									random: {},
+									perfect: {},
+									upgrade: {}
+								};
+								return group.slots[key];
+							};
+							ctx.MessageBox = (message) => {
+								console.error("[loadEnchantListFile] " + decodeLuaString(message));
+								return 1;
+							};
+							ctx.C_GetSlotCount = (itemDb) => {
+								const baseName = decodeLuaString(itemDb);
+								const itemId = DB.getItemIdfromBase(baseName);
+								const item = itemId ? ItemTable_default[itemId] : null;
+								return item && item.slotCount ? Number(item.slotCount) : 0;
+							};
+							ctx.MAX_SLOT_NUM = 4;
+							ctx.MAX_MATERIAL_NUM = 10;
+							ctx.MAX_REFINE_LEVEL = 20;
+							ctx.MAX_GRADE_LEVEL = 4;
+							ctx.IS_CLIENT = true;
+							ctx.AddEnchantGroup = (enchantId) => {
+								ensureGroup(enchantId);
+								return 1;
+							};
+							ctx.AddEnchantSlotOrder = (enchantId, slotNum) => {
+								ensureGroup(enchantId).slotOrder.push(Number(slotNum));
+								return 1;
+							};
+							ctx.AddEnchantTargetItem = (enchantId, itemDb) => {
+								const group = ensureGroup(enchantId);
+								const baseName = decodeLuaString(itemDb);
+								group.targetItems.push(resolveItem(baseName));
+								return 1;
+							};
+							ctx.SetEnchantCondition = (enchantId, minRefine, minGrade) => {
+								const group = ensureGroup(enchantId);
+								group.condition = {
+									minRefine,
+									minGrade
+								};
+								return 1;
+							};
+							ctx.SetEnchantRandomOption = (enchantId, allow) => {
+								const group = ensureGroup(enchantId);
+								group.allowRandomOption = !!allow;
+								return 1;
+							};
+							ctx.SetEnchantReset = (enchantId, enabled, rate, zeny) => {
+								const group = ensureGroup(enchantId);
+								group.reset = {
+									enabled: !!enabled,
+									rate,
+									zeny,
+									materials: []
+								};
+								return 1;
+							};
+							ctx.SetEnchantCaution = (enchantId, message) => {
+								const group = ensureGroup(enchantId);
+								group.caution = userStringDecoder.decode(message, resolveUserCharpage());
+								return 1;
+							};
+							ctx.AddEnchantResetMaterial = (enchantId, itemDb, count) => {
+								const group = ensureGroup(enchantId);
+								const baseName = decodeLuaString(itemDb);
+								if (!group.reset) group.reset = {
+									enabled: false,
+									rate: 0,
+									zeny: 0,
+									materials: []
+								};
+								group.reset.materials.push({
+									...resolveItem(baseName),
+									count
+								});
+								return 1;
+							};
+							ctx.AddEnchantSlot = (enchantId, slotNum) => {
+								const group = ensureGroup(enchantId);
+								ensureSlot(group, slotNum);
+								return 1;
+							};
+							ctx.SetEnchantRequire = (enchantId, slotNum, zeny) => {
+								const group = ensureGroup(enchantId);
+								const slot = ensureSlot(group, slotNum);
+								slot.require = {
+									zeny,
+									materials: []
+								};
+								return 1;
+							};
+							ctx.AddEnchantRequireMaterial = (enchantId, slotNum, itemDb, count) => {
+								const group = ensureGroup(enchantId);
+								const slot = ensureSlot(group, slotNum);
+								const baseName = decodeLuaString(itemDb);
+								slot.require.materials.push({
+									...resolveItem(baseName),
+									count
+								});
+								return 1;
+							};
+							ctx.SetEnchantSuccessRate = (enchantId, slotNum, rate) => {
+								const group = ensureGroup(enchantId);
+								const slot = ensureSlot(group, slotNum);
+								slot.successRate = rate;
+								return 1;
+							};
+							ctx.AddEnchantGradeBonus = (enchantId, slotNum, grade, bonus) => {
+								const group = ensureGroup(enchantId);
+								const slot = ensureSlot(group, slotNum);
+								slot.gradeBonus[grade] = bonus;
+								return 1;
+							};
+							ctx.AddEnchantRate = (enchantId, slotNum, grade, itemDb, rate) => {
+								const group = ensureGroup(enchantId);
+								const slot = ensureSlot(group, slotNum);
+								const baseName = decodeLuaString(itemDb);
+								if (!slot.random[grade]) slot.random[grade] = [];
+								slot.random[grade].push({
+									...resolveItem(baseName),
+									rate
+								});
+								return 1;
+							};
+							ctx.AddPerfectEnchant = (enchantId, slotNum, itemDb, zeny) => {
+								const group = ensureGroup(enchantId);
+								const slot = ensureSlot(group, slotNum);
+								const baseName = decodeLuaString(itemDb);
+								slot.perfect[baseName] = {
+									...resolveItem(baseName),
+									zeny,
+									materials: []
+								};
+								return 1;
+							};
+							ctx.AddPerfectEnchantMaterial = (enchantId, slotNum, itemDb, matDb, count) => {
+								const group = ensureGroup(enchantId);
+								const slot = ensureSlot(group, slotNum);
+								const baseName = decodeLuaString(itemDb);
+								const matName = decodeLuaString(matDb);
+								if (!slot.perfect[baseName]) slot.perfect[baseName] = {
+									...resolveItem(baseName),
+									zeny: 0,
+									materials: []
+								};
+								slot.perfect[baseName].materials.push({
+									...resolveItem(matName),
+									count
+								});
+								return 1;
+							};
+							ctx.AddUpgradeEnchant = (enchantId, slotNum, itemDb, resultDb, zeny) => {
+								const group = ensureGroup(enchantId);
+								const slot = ensureSlot(group, slotNum);
+								const baseName = decodeLuaString(itemDb);
+								const resultName = decodeLuaString(resultDb);
+								slot.upgrade[baseName] = {
+									...resolveItem(baseName),
+									result: resolveItem(resultName),
+									zeny,
+									materials: []
+								};
+								return 1;
+							};
+							ctx.AddUpgradeEnchantMaterial = (enchantId, slotNum, itemDb, matDb, count) => {
+								const group = ensureGroup(enchantId);
+								const slot = ensureSlot(group, slotNum);
+								const baseName = decodeLuaString(itemDb);
+								const matName = decodeLuaString(matDb);
+								if (!slot.upgrade[baseName]) slot.upgrade[baseName] = {
+									...resolveItem(baseName),
+									result: resolveItem(baseName),
+									zeny: 0,
+									materials: []
+								};
+								slot.upgrade[baseName].materials.push({
+									...resolveItem(matName),
+									count
+								});
+								return 1;
+							};
+							lua.mountFile("EnchantList_f.lub", buffer);
+							defMounted = true;
+							await lua.doFile("EnchantList_f.lub");
+							console.log("Loading file \"" + listFile + "\"...");
+							const listBuffer = fileList instanceof ArrayBuffer ? new Uint8Array(fileList) : fileList;
+							lua.mountFile("EnchantList.lub", listBuffer);
+							listMounted = true;
+							await lua.doFile("EnchantList.lub");
+							lua.doStringSync(`
 									function main_enchantlist()
 										for enchantNum, info in pairs(Table) do
 											AddEnchantGroup(enchantNum)
@@ -410101,23 +410962,24 @@ function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 									end
 									main_enchantlist()
 								`);
-					} catch (error) {
-						console.error("[loadEnchantListFile] Error: ", error);
-					} finally {
-						lua.unmountFile("EnchantList.lub");
-						lua.unmountFile("EnchantList_f.lub");
-						onEnd();
-					}
-				}, function() {
-					console.error("[loadEnchantListFile] Missing file: " + listFile);
-					lua.unmountFile("EnchantList_f.lub");
+						} finally {
+							if (listMounted) try {
+								lua.unmountFile("EnchantList.lub");
+							} catch (_err) {}
+							if (defMounted) try {
+								lua.unmountFile("EnchantList_f.lub");
+							} catch (_err) {}
+						}
+					});
+				} catch (error) {
+					console.error("[loadEnchantListFile] Error: ", error);
+				} finally {
 					onEnd();
-				});
-			} catch (error) {
-				console.error("[loadEnchantListFile] Error: ", error);
-				lua.unmountFile("EnchantList_f.lub");
+				}
+			}, function() {
+				console.error("[loadEnchantListFile] Missing file: " + listFile);
 				onEnd();
-			}
+			});
 		}, function() {
 			console.error("[loadEnchantListFile] Missing file: " + defFile);
 			onEnd();
@@ -421323,63 +422185,72 @@ function createMapDatabase(DB, getUserCharpage) {
 		}).then(async (file) => {
 			let success = false;
 			try {
-				console.log("Loading file \"" + filename + "\"...");
-				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				const ctx = instance.ctx;
-				const userCharpage = resolveUserCharpage();
-				const parsedMapInfo = {};
-				const parsedDisplayNames = /* @__PURE__ */ new Set();
-				function ensureParsedMapInfo(decodedName) {
-					if (parsedMapInfo[decodedName]) return parsedMapInfo[decodedName];
-					const existing = getMapInfoEntry(decodedName);
-					if (!existing) return null;
-					parsedMapInfo[decodedName] = {
-						...existing,
-						signName: existing.signName ? { ...existing.signName } : {
-							subTitle: null,
-							mainTitle: null
+				await ParsedTableCache.runSerializedForLuaVm(instance, async () => {
+					let mounted = false;
+					try {
+						console.log("Loading file \"" + filename + "\"...");
+						const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+						const ctx = instance.ctx;
+						const userCharpage = resolveUserCharpage();
+						const parsedMapInfo = {};
+						const parsedDisplayNames = /* @__PURE__ */ new Set();
+						function ensureParsedMapInfo(decodedName) {
+							if (parsedMapInfo[decodedName]) return parsedMapInfo[decodedName];
+							const existing = getMapInfoEntry(decodedName);
+							if (!existing) return null;
+							parsedMapInfo[decodedName] = {
+								...existing,
+								signName: existing.signName ? { ...existing.signName } : {
+									subTitle: null,
+									mainTitle: null
+								}
+							};
+							return parsedMapInfo[decodedName];
 						}
-					};
-					return parsedMapInfo[decodedName];
-				}
-				ctx.AddMapDisplayName = (name, displayName, notify_enter) => {
-					const decoded_name = userStringDecoder.decode(name);
-					parsedMapInfo[decoded_name] = {
-						displayName: userStringDecoder.decode(displayName, userCharpage),
-						notifyEnter: notify_enter,
-						signName: {
-							subTitle: null,
-							mainTitle: null
-						},
-						backgroundBmp: null
-					};
-					parsedDisplayNames.add(decoded_name);
-					return 1;
-				};
-				ctx.AddMapSignName = (name, subTitle, mainTitle) => {
-					const entry = ensureParsedMapInfo(userStringDecoder.decode(name));
-					if (entry) entry.signName = {
-						subTitle: subTitle && subTitle.length > 1 ? userStringDecoder.decode(subTitle, userCharpage) : null,
-						mainTitle: mainTitle && mainTitle.length > 1 ? userStringDecoder.decode(mainTitle, userCharpage) : null
-					};
-					return 1;
-				};
-				ctx.AddMapBackgroundBmp = (name, backgroundBmp) => {
-					const entry = ensureParsedMapInfo(userStringDecoder.decode(name));
-					if (entry) entry.backgroundBmp = backgroundBmp ? userStringDecoder.decode(backgroundBmp) : "field";
-					return 1;
-				};
-				instance.mountFile(filename, buffer);
-				await instance.doFile(filename);
-				instance.doStringSync("main()");
-				for (const [key, info] of Object.entries(parsedMapInfo)) LoadedMapInfo[key] = info;
-				for (const key of parsedDisplayNames) loadedDisplayNames.add(key);
-				updateMapTable();
-				success = true;
+						ctx.AddMapDisplayName = (name, displayName, notify_enter) => {
+							const decoded_name = userStringDecoder.decode(name);
+							parsedMapInfo[decoded_name] = {
+								displayName: userStringDecoder.decode(displayName, userCharpage),
+								notifyEnter: notify_enter,
+								signName: {
+									subTitle: null,
+									mainTitle: null
+								},
+								backgroundBmp: null
+							};
+							parsedDisplayNames.add(decoded_name);
+							return 1;
+						};
+						ctx.AddMapSignName = (name, subTitle, mainTitle) => {
+							const entry = ensureParsedMapInfo(userStringDecoder.decode(name));
+							if (entry) entry.signName = {
+								subTitle: subTitle && subTitle.length > 1 ? userStringDecoder.decode(subTitle, userCharpage) : null,
+								mainTitle: mainTitle && mainTitle.length > 1 ? userStringDecoder.decode(mainTitle, userCharpage) : null
+							};
+							return 1;
+						};
+						ctx.AddMapBackgroundBmp = (name, backgroundBmp) => {
+							const entry = ensureParsedMapInfo(userStringDecoder.decode(name));
+							if (entry) entry.backgroundBmp = backgroundBmp ? userStringDecoder.decode(backgroundBmp) : "field";
+							return 1;
+						};
+						instance.mountFile(filename, buffer);
+						mounted = true;
+						await instance.doFile(filename);
+						instance.doStringSync("main()");
+						for (const [key, info] of Object.entries(parsedMapInfo)) LoadedMapInfo[key] = info;
+						for (const key of parsedDisplayNames) loadedDisplayNames.add(key);
+						updateMapTable();
+						success = true;
+					} finally {
+						if (mounted) try {
+							instance.unmountFile(filename);
+						} catch (_err) {}
+					}
+				});
 			} catch (error) {
 				console.error("[loadMapTbl] Error: ", error);
 			} finally {
-				instance.unmountFile(filename);
 				onEnd(success);
 			}
 		}).catch((error) => {
@@ -421455,6 +422326,7 @@ var init_MapDatabase = __esmMin((() => {
 	init_Client();
 	init_CodepageManager();
 	init_LuaRuntime();
+	init_ParsedTableCache();
 	init_MapTable();
 	init_TownInfo();
 	MapTable = {};
@@ -421551,9 +422423,12 @@ function createMapLoaders(getUserCharpage) {
 							}
 							return 1;
 						};
+						const mountedFiles = [];
 						try {
 							for (let i = 0; i < loadedBuffers.length; i++) {
-								lua.mountFile(loadedBuffers[i].name, rawBuffers[i]);
+								const normalizedBuffer = LuaModuleLoader.normalizeBuffer(rawBuffers[i]);
+								lua.mountFile(loadedBuffers[i].name, normalizedBuffer);
+								mountedFiles.push(loadedBuffers[i].name);
 								await lua.doFile(loadedBuffers[i].name);
 							}
 							lua.doStringSync(`
@@ -421606,7 +422481,9 @@ function createMapLoaders(getUserCharpage) {
 								main_worldmap_process()
 							`);
 						} finally {
-							loadedBuffers.forEach((f) => lua.unmountFile(f.name));
+							for (let i = mountedFiles.length - 1; i >= 0; i--) try {
+								lua.unmountFile(mountedFiles[i]);
+							} catch (_err) {}
 						}
 						worlds.forEach((w) => delete w._tableKey);
 						return worlds;
@@ -421744,6 +422621,7 @@ function createMapLoaders(getUserCharpage) {
 var MAP_LUA_PARSER_VERSION;
 var init_MapLoaders = __esmMin((() => {
 	init_CodepageManager();
+	init_LuaModuleLoader();
 	init_LuaRuntime();
 	init_ParsedTableCache();
 	init_WorldMap$3();
@@ -422952,16 +423830,21 @@ function loadStateIconInfo(basePath, callback, onEnd, getUserCharpage) {
 						if (typeof priority === "number") statusUpdates[id].iconPriority = priority;
 						return 1;
 					};
+					const mountedFiles = [];
 					try {
 						for (let i = 0; i < loadedBuffers.length; i++) {
 							const f = loadedBuffers[i];
-							lua.mountFile(f.name, rawBuffers[i]);
+							const normalizedBuffer = LuaModuleLoader.normalizeBuffer(rawBuffers[i]);
+							lua.mountFile(f.name, normalizedBuffer);
+							mountedFiles.push(f.name);
 							await lua.doFile(f.name);
-							if (f.name === "efstids.lub") await lua.doString(`
-									if EFST_IDs then
+							if (f.name === "efstids.lub" || f.name === "stateiconimginfo.lub") await lua.doString(`
+									local mt = EFST_IDs and getmetatable(EFST_IDs)
+									if EFST_IDs and not (mt and mt.__ro_efst_wrapped) then
 										__EFST_IDS_ORIGINAL = EFST_IDs
 
 										EFST_IDs = setmetatable({}, {
+											__ro_efst_wrapped = true,
 											__index = function(t, k)
 												local id = __EFST_IDS_ORIGINAL[k]
 												return id ~= nil and id or -1
@@ -423025,7 +423908,9 @@ function loadStateIconInfo(basePath, callback, onEnd, getUserCharpage) {
 							extract_status_info()
 						`);
 					} finally {
-						loadedBuffers.forEach((f) => lua.unmountFile(f.name));
+						for (let i = mountedFiles.length - 1; i >= 0; i--) try {
+							lua.unmountFile(mountedFiles[i]);
+						} catch (_err) {}
 					}
 					return {
 						scUpdates,
@@ -423057,12 +423942,13 @@ function loadStateIconInfo(basePath, callback, onEnd, getUserCharpage) {
 var STATE_ICON_PARSER_VERSION, userStringDecoder$1;
 var init_StatusInfoLoader = __esmMin((() => {
 	init_CodepageManager();
+	init_LuaModuleLoader();
 	init_LuaRuntime();
 	init_ParsedTableCache();
 	init_StatusConst();
 	init_StatusInfo();
 	init_Client();
-	STATE_ICON_PARSER_VERSION = 2;
+	STATE_ICON_PARSER_VERSION = 3;
 	userStringDecoder$1 = CodepageManager;
 }));
 // src/Vendors/xmlparse.js
@@ -427617,7 +428503,7 @@ function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 							}
 						};
 						let table;
-						if (typeof contextFunc === "function") table = await runLuaParse();
+						if (typeof contextFunc === "function") table = await ParsedTableCache.runSerializedForLuaVm(instance, runLuaParse);
 						else {
 							const { data, fromCache } = await ParsedTableCache.getOrParseLua({
 								lua: instance,
@@ -428277,6 +429163,7 @@ function loadPetInfo(filename, callback, onEnd) {
 			const parsePetInfo = async () => {
 				console.log("Loading file \"" + filename + "\"...");
 				let npcIdentityMounted = false;
+				let filenameMounted = false;
 				try {
 					if (npcIdentityBuf) {
 						lua.mountFile(npcIdentityPath, npcIdentityBuf);
@@ -428284,6 +429171,7 @@ function loadPetInfo(filename, callback, onEnd) {
 						await lua.doFile(npcIdentityPath);
 					}
 					lua.mountFile(filename, buffer);
+					filenameMounted = true;
 					await lua.doFile(filename);
 					const readLuaTable = (tableName) => {
 						const result = {};
@@ -428333,8 +429221,12 @@ function loadPetInfo(filename, callback, onEnd) {
 						eggToJob
 					};
 				} finally {
-					lua.unmountFile(filename);
-					if (npcIdentityMounted) lua.unmountFile(npcIdentityPath);
+					if (filenameMounted) try {
+						lua.unmountFile(filename);
+					} catch (_err) {}
+					if (npcIdentityMounted) try {
+						lua.unmountFile(npcIdentityPath);
+					} catch (_err) {}
 				}
 			};
 			let parsed;
@@ -428351,7 +429243,7 @@ function loadPetInfo(filename, callback, onEnd) {
 				});
 				parsed = result.data;
 				fromCache = result.fromCache;
-			} else parsed = await parsePetInfo();
+			} else parsed = await ParsedTableCache.runSerializedForLuaVm(lua, parsePetInfo);
 			if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
 			if (parsed) {
 				PetDBTable = parsed.dbTable;
@@ -429110,21 +430002,6 @@ var init_ItemLink = __esmMin((() => {
 	init_PacketVerManager();
 	init_Base62();
 }));
-// src/DB/System/Formatting.js
-function formatUnixDate$1(unixTimestamp) {
-	const d = /* @__PURE__ */ new Date(unixTimestamp * 1e3);
-	return String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getDate()).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-}
-function formatMsgToHtml(msg) {
-	let hasOpenSpan = false;
-	msg = msg.replace(/\^([0-9a-fA-F]{6})/g, (_, color) => {
-		const close = hasOpenSpan ? "</span>" : "";
-		hasOpenSpan = true;
-		return close + `<span style="color:#${color}">`;
-	});
-	if (hasOpenSpan) msg += "</span>";
-	return msg;
-}
 // src/DB/DBManager.js
 var DBManager_exports = /* @__PURE__ */ __exportAll({ default: () => DB });
 var initialJobGroups, DB, EquipmentRules, NavigationSystem, ActorResourcePaths, PetDatabase, signBoards, systemDatabase, itemDatabase, mapDatabase, ownerNames, emblemLoader, bootstrap;
@@ -429162,7 +430039,13 @@ var init_DBManager = __esmMin((() => {
 		static isLoaded = false;
 		static count = 0;
 		static index = 0;
+		/**
+		* @type {number} how many times the client's data was (re)loaded: after a server switch it
+		* may come from another archive, so what was built from the previous one is stale
+		*/
+		static generation = 0;
 		static async lazyInit() {
+			DB.generation++;
 			return await bootstrap.lazyInit(...arguments);
 		}
 		static clearParsedTableCache(tableId = null) {
@@ -430496,7 +431379,7 @@ var init_Trade$2 = __esmMin((() => {
 * @param {string} text
 * @returns {string}
 */
-function escapeHtml$1(text) {
+function escapeHtml$2(text) {
 	const div = document.createElement("div");
 	div.appendChild(document.createTextNode(text));
 	return div.innerHTML;
@@ -430796,7 +431679,7 @@ var init_Trade$1 = __esmMin((() => {
 		const itemDiv = document.createElement("div");
 		itemDiv.className = "item";
 		itemDiv.setAttribute("data-index", idx);
-		itemDiv.innerHTML = `<div class="icon"></div><div class="amount"><span class="count">${_tmpCount[index] || 1}</span></div><span class="name">${escapeHtml$1(DB.getItemName(item))}</span>`;
+		itemDiv.innerHTML = `<div class="icon"></div><div class="amount"><span class="count">${_tmpCount[index] || 1}</span></div><span class="name">${escapeHtml$2(DB.getItemName(item))}</span>`;
 		box.appendChild(itemDiv);
 		Client.loadFile(`${DB.INTERFACE_PATH}item/${item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName}.bmp`, (data) => {
 			const icon = root.querySelector(`.item[data-index="${idx}"] .icon`);
@@ -430821,7 +431704,7 @@ var init_Trade$1 = __esmMin((() => {
 		const itemDiv = document.createElement("div");
 		itemDiv.className = "item";
 		itemDiv.setAttribute("data-index", idx);
-		itemDiv.innerHTML = `<div class="icon"></div><div class="amount">${item.count}</div><span class="name">${escapeHtml$1(DB.getItemName(item))}</span>`;
+		itemDiv.innerHTML = `<div class="icon"></div><div class="amount">${item.count}</div><span class="name">${escapeHtml$2(DB.getItemName(item))}</span>`;
 		box.appendChild(itemDiv);
 		Client.loadFile(`${DB.INTERFACE_PATH}item/${item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName}.bmp`, (data) => {
 			const icon = root.querySelector(`.item[data-index="${idx}"] .icon`);
@@ -430881,7 +431764,7 @@ var init_Trade$1 = __esmMin((() => {
 /**
 * Export
 */
-function Init$9() {
+function Init$10() {
 	this.onMouseOver = EntityControl.onMouseOver;
 	this.onMouseOut = EntityControl.onMouseOut;
 	this.onMouseDown = EntityControl.onMouseDown;
@@ -431274,6 +432157,7 @@ var init_EntityControl = __esmMin((() => {
 		}
 		static canAttackEntity() {
 			if (this === SessionStorage_default.Entity) return false;
+			else if (SessionStorage_default.mapState.showBFCounter || SessionStorage_default.mapState.isBattleField) return (this.battleTeam || 0) !== SessionStorage_default.battleTeam;
 			else if (SessionStorage_default.mapState.isPVP) {
 				if (SessionStorage_default.hasParty && controller.isGroupMember(this.display.name)) return false;
 				return true;
@@ -431624,7 +432508,7 @@ function setState(state, resetPosition = true, option = null) {
 /**
 * Initialize Entity action
 */
-function Init$8() {
+function Init$9() {
 	this.ACTION = new Action();
 	this.animation = new Animation();
 	this.setAction = setAction;
@@ -431807,16 +432691,16 @@ var init_EntityOverlay = __esmMin((() => {
 /**
 * Export
 */
-function Init$7() {
+function Init$8() {
 	this.cast = new Cast();
 }
-var vec4$5, _pos$5, _size$5, Cast;
+var vec4$6, _pos$6, _size$6, Cast;
 var init_EntityCast = __esmMin((() => {
 	init_gl_matrix();
 	init_EntityOverlay();
-	vec4$5 = gl_matrix_default.vec4;
-	_pos$5 = /* @__PURE__ */ new Float32Array(4);
-	_size$5 = /* @__PURE__ */ new Float32Array(2);
+	vec4$6 = gl_matrix_default.vec4;
+	_pos$6 = /* @__PURE__ */ new Float32Array(4);
+	_size$6 = /* @__PURE__ */ new Float32Array(2);
 	Cast = class {
 		constructor() {
 			this.tick = 0;
@@ -431895,18 +432779,18 @@ var init_EntityCast = __esmMin((() => {
 				this.update(percent);
 				this.percent = percent;
 			}
-			_pos$5[0] = 0;
-			_pos$5[1] = 90 / 35;
-			_pos$5[2] = 0;
-			_pos$5[3] = 1;
-			_size$5[0] = window.innerWidth / 2;
-			_size$5[1] = window.innerHeight / 2;
-			vec4$5.transformMat4(_pos$5, _pos$5, matrix);
-			const z = _pos$5[3] === 0 ? 1 : 1 / _pos$5[3];
-			_pos$5[0] = _size$5[0] + Math.round(_size$5[0] * (_pos$5[0] * z));
-			_pos$5[1] = _size$5[1] - Math.round(_size$5[1] * (_pos$5[1] * z));
-			canvas.style.top = (_pos$5[1] | 0) + "px";
-			canvas.style.left = (_pos$5[0] - canvas.width / 2 | 0) + "px";
+			_pos$6[0] = 0;
+			_pos$6[1] = 90 / 35;
+			_pos$6[2] = 0;
+			_pos$6[3] = 1;
+			_size$6[0] = window.innerWidth / 2;
+			_size$6[1] = window.innerHeight / 2;
+			vec4$6.transformMat4(_pos$6, _pos$6, matrix);
+			const z = _pos$6[3] === 0 ? 1 : 1 / _pos$6[3];
+			_pos$6[0] = _size$6[0] + Math.round(_size$6[0] * (_pos$6[0] * z));
+			_pos$6[1] = _size$6[1] - Math.round(_size$6[1] * (_pos$6[1] * z));
+			canvas.style.top = (_pos$6[1] | 0) + "px";
+			canvas.style.left = (_pos$6[0] - canvas.width / 2 | 0) + "px";
 			EntityOverlay.append(canvas);
 		}
 	};
@@ -431915,18 +432799,18 @@ var init_EntityCast = __esmMin((() => {
 /**
 * Export
 */
-function Init$6() {
+function Init$7() {
 	this.life = new Life();
 	this.life.entity = this;
 }
-var vec4$4, _pos$4, _size$4, Life;
+var vec4$5, _pos$5, _size$5, Life;
 var init_EntityLife = __esmMin((() => {
 	init_gl_matrix();
 	init_JobClassification();
 	init_EntityOverlay();
-	vec4$4 = gl_matrix_default.vec4;
-	_pos$4 = /* @__PURE__ */ new Float32Array(4);
-	_size$4 = /* @__PURE__ */ new Float32Array(2);
+	vec4$5 = gl_matrix_default.vec4;
+	_pos$5 = /* @__PURE__ */ new Float32Array(4);
+	_size$5 = /* @__PURE__ */ new Float32Array(2);
 	Life = class {
 		constructor() {
 			this.hp = -1;
@@ -432018,22 +432902,22 @@ var init_EntityLife = __esmMin((() => {
 		*/
 		render(matrix) {
 			const canvas = this.canvas;
-			_pos$4[0] = 0;
-			_pos$4[1] = 0;
-			_pos$4[2] = 0;
-			_pos$4[3] = 1;
-			_size$4[0] = window.innerWidth / 2;
-			_size$4[1] = window.innerHeight / 2;
-			vec4$4.transformMat4(_pos$4, _pos$4, matrix);
-			const z = _pos$4[3] === 0 ? 1 : 1 / _pos$4[3];
-			_pos$4[0] = Math.trunc(_size$4[0] + _size$4[0] * (_pos$4[0] * z));
-			_pos$4[1] = Math.trunc(_size$4[1] - _size$4[1] * (_pos$4[1] * z));
+			_pos$5[0] = 0;
+			_pos$5[1] = 0;
+			_pos$5[2] = 0;
+			_pos$5[3] = 1;
+			_size$5[0] = window.innerWidth / 2;
+			_size$5[1] = window.innerHeight / 2;
+			vec4$5.transformMat4(_pos$5, _pos$5, matrix);
+			const z = _pos$5[3] === 0 ? 1 : 1 / _pos$5[3];
+			_pos$5[0] = Math.trunc(_size$5[0] + _size$5[0] * (_pos$5[0] * z));
+			_pos$5[1] = Math.trunc(_size$5[1] - _size$5[1] * (_pos$5[1] * z));
 			const rows = window.innerHeight;
-			const distanceScale = _size$4[1] / Math.tan(7.5 * Math.PI / 180) * (z / 5 / 7) / (rows * 1.34 / 768);
-			_pos$4[1] = Math.trunc(Math.trunc(rows * 12 / 480) * distanceScale + _pos$4[1]);
-			if (window.VerticalFlip && window.VerticalFlip.isActive()) _pos$4[1] = window.innerHeight - _pos$4[1];
-			canvas.style.top = (_pos$4[1] | 0) + "px";
-			canvas.style.left = (_pos$4[0] - canvas.width / 2 | 0) + "px";
+			const distanceScale = _size$5[1] / Math.tan(7.5 * Math.PI / 180) * (z / 5 / 7) / (rows * 1.34 / 768);
+			_pos$5[1] = Math.trunc(Math.trunc(rows * 12 / 480) * distanceScale + _pos$5[1]);
+			if (window.VerticalFlip && window.VerticalFlip.isActive()) _pos$5[1] = window.innerHeight - _pos$5[1];
+			canvas.style.top = (_pos$5[1] | 0) + "px";
+			canvas.style.left = (_pos$5[0] - canvas.width / 2 | 0) + "px";
 			EntityOverlay.append(canvas);
 		}
 	};
@@ -432111,18 +432995,18 @@ function drawCrispOutlinedText(ctx, text, x, y, color, outline) {
 /**
 * Export ing
 */
-function Init$5() {
+function Init$6() {
 	this.display = new Display();
 }
-var vec4$3, _pos$3, _size$3, dpr, procCanvas, procCtx, CRISP_THRESHOLD, _crispCanvas, _crispCtx, _colorCtx, _segmenter, _isUglyShadow, Display;
+var vec4$4, _pos$4, _size$4, dpr, procCanvas, procCtx, CRISP_THRESHOLD, _crispCanvas, _crispCtx, _colorCtx, _segmenter, _isUglyShadow, Display;
 var init_EntityDisplay = __esmMin((() => {
 	init_gl_matrix();
 	init_Map();
 	init_EntityOverlay();
 	init_Configs();
-	vec4$3 = gl_matrix_default.vec4;
-	_pos$3 = /* @__PURE__ */ new Float32Array(4);
-	_size$3 = /* @__PURE__ */ new Float32Array(2);
+	vec4$4 = gl_matrix_default.vec4;
+	_pos$4 = /* @__PURE__ */ new Float32Array(4);
+	_size$4 = /* @__PURE__ */ new Float32Array(2);
 	dpr = window.devicePixelRatio || 1;
 	procCanvas = document.createElement("canvas");
 	procCtx = procCanvas.getContext("2d", { willReadFrequently: true });
@@ -432330,18 +433214,18 @@ var init_EntityDisplay = __esmMin((() => {
 				}
 			}
 			const canvas = this.canvas;
-			_pos$3[0] = 0;
-			_pos$3[1] = -.5;
-			_pos$3[2] = 0;
-			_pos$3[3] = 1;
-			_size$3[0] = window.innerWidth / 2;
-			_size$3[1] = window.innerHeight / 2;
-			vec4$3.transformMat4(_pos$3, _pos$3, matrix);
-			const z = _pos$3[3] === 0 ? 1 : 1 / _pos$3[3];
-			_pos$3[0] = _size$3[0] + Math.round(_size$3[0] * (_pos$3[0] * z));
-			_pos$3[1] = _size$3[1] - Math.round(_size$3[1] * (_pos$3[1] * z));
-			canvas.style.top = (_pos$3[1] + 13 | 0) + "px";
-			canvas.style.left = (_pos$3[0] - canvas.width / dpr / 2 | 0) + "px";
+			_pos$4[0] = 0;
+			_pos$4[1] = -.5;
+			_pos$4[2] = 0;
+			_pos$4[3] = 1;
+			_size$4[0] = window.innerWidth / 2;
+			_size$4[1] = window.innerHeight / 2;
+			vec4$4.transformMat4(_pos$4, _pos$4, matrix);
+			const z = _pos$4[3] === 0 ? 1 : 1 / _pos$4[3];
+			_pos$4[0] = _size$4[0] + Math.round(_size$4[0] * (_pos$4[0] * z));
+			_pos$4[1] = _size$4[1] - Math.round(_size$4[1] * (_pos$4[1] * z));
+			canvas.style.top = (_pos$4[1] + 13 | 0) + "px";
+			canvas.style.left = (_pos$4[0] - canvas.width / dpr / 2 | 0) + "px";
 			canvas.style.width = canvas.width / dpr + "px";
 			canvas.style.height = canvas.height / dpr + "px";
 			EntityOverlay.append(canvas);
@@ -432365,17 +433249,17 @@ function roundRect(ctx, x, y, width, height, radius) {
 /**
 * Export
 */
-function Init$4() {
+function Init$5() {
 	this.dialog = new Dialog();
 }
-var vec4$2, _pos$2, _size$2, Dialog;
+var vec4$3, _pos$3, _size$3, Dialog;
 var init_EntityDialog = __esmMin((() => {
 	init_gl_matrix();
 	init_Events();
 	init_EntityOverlay();
-	vec4$2 = gl_matrix_default.vec4;
-	_pos$2 = /* @__PURE__ */ new Float32Array(4);
-	_size$2 = /* @__PURE__ */ new Float32Array(2);
+	vec4$3 = gl_matrix_default.vec4;
+	_pos$3 = /* @__PURE__ */ new Float32Array(4);
+	_size$3 = /* @__PURE__ */ new Float32Array(2);
 	Dialog = class {
 		constructor() {
 			this.text = "";
@@ -432460,18 +433344,18 @@ var init_EntityDialog = __esmMin((() => {
 		*/
 		render(matrix) {
 			const canvas = this.canvas;
-			_pos$2[0] = 0;
-			_pos$2[1] = 90 / 35;
-			_pos$2[2] = 0;
-			_pos$2[3] = 1;
-			_size$2[0] = window.innerWidth / 2;
-			_size$2[1] = window.innerHeight / 2;
-			vec4$2.transformMat4(_pos$2, _pos$2, matrix);
-			const z = _pos$2[3] === 0 ? 1 : 1 / _pos$2[3];
-			_pos$2[0] = _size$2[0] + Math.round(_size$2[0] * (_pos$2[0] * z));
-			_pos$2[1] = _size$2[1] - Math.round(_size$2[1] * (_pos$2[1] * z));
-			canvas.style.top = (_pos$2[1] - canvas.height - 2 | 0) + "px";
-			canvas.style.left = (_pos$2[0] - canvas.width / 2 | 0) + "px";
+			_pos$3[0] = 0;
+			_pos$3[1] = 90 / 35;
+			_pos$3[2] = 0;
+			_pos$3[3] = 1;
+			_size$3[0] = window.innerWidth / 2;
+			_size$3[1] = window.innerHeight / 2;
+			vec4$3.transformMat4(_pos$3, _pos$3, matrix);
+			const z = _pos$3[3] === 0 ? 1 : 1 / _pos$3[3];
+			_pos$3[0] = _size$3[0] + Math.round(_size$3[0] * (_pos$3[0] * z));
+			_pos$3[1] = _size$3[1] - Math.round(_size$3[1] * (_pos$3[1] * z));
+			canvas.style.top = (_pos$3[1] - canvas.height - 2 | 0) + "px";
+			canvas.style.left = (_pos$3[0] - canvas.width / 2 | 0) + "px";
 			EntityOverlay.append(canvas);
 		}
 	};
@@ -432480,7 +433364,7 @@ var init_EntityDialog = __esmMin((() => {
 /**
 * Initialize and export methods
 */
-function init$5() {
+function init$7() {
 	this.sound = new Sound();
 	this.sound.entity = this;
 }
@@ -433050,7 +433934,7 @@ function UpdateBody(job) {
 		}
 		if (objecttype !== this.objecttype) {
 			this.objecttype = objecttype;
-			Init$8.call(this);
+			Init$9.call(this);
 		}
 	}
 	if (job === 111 || job === 139 || job === 45) {
@@ -433490,7 +434374,7 @@ function onTransformationChange() {
 /**
 * Hooking, export
 */
-function Init$3() {
+function Init$4() {
 	this.files = new View();
 	Object.defineProperty(this, "sex", {
 		get: function() {
@@ -433646,7 +434530,7 @@ var init_EntityRoom$3 = __esmMin((() => {
 // src/UI/Components/EntityRoom/EntityRoom.css?raw
 var EntityRoom_default$1;
 var init_EntityRoom$2 = __esmMin((() => {
-	EntityRoom_default$1 = ":host {\r\n	width: 140px;\r\n	height: 26px;\r\n}\r\n\r\n.EntityRoom {\r\n	box-sizing: border-box;\r\n	position: absolute;\r\n	z-index: 45;\r\n	width: 140px;\r\n	max-height: 26px;\r\n	border-radius: 5px;\r\n	background-color: white;\r\n	padding: 2px;\r\n	letter-spacing: 0px;\r\n}\r\n\r\n.EntityRoom button {\r\n	width: 100%;\r\n	text-align: left;\r\n	padding: 0px;\r\n	border-radius: 5px;\r\n	border: 1px solid #c1c6c2;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	background-position: left center;\r\n	white-space: nowrap;\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n\r\n.EntityRoom button::after {\r\n	content: '';\r\n	position: absolute;\r\n	bottom: -12px;\r\n	left: 50%;\r\n	margin-left: -10px;\r\n	z-index: -1;\r\n	width: 0;\r\n	height: 0;\r\n	border-style: solid;\r\n	border-width: 0 10.5px 26px 10.5px;\r\n	border-color: transparent transparent #fff transparent;\r\n	transform: rotate(220deg);\r\n}\r\n\r\n.EntityRoom .image {\r\n	width: 24px;\r\n	height: 24px;\r\n	margin-right: 5px;\r\n	margin-top: -1px;\r\n	margin-bottom: -3px;\r\n}\r\n\r\n.EntityRoom .title {\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	white-space: nowrap;\r\n	min-width: 0;\r\n	flex: 1;\r\n}\r\n\r\n.EntityRoom .overlay {\r\n	display: none;\r\n	position: absolute;\r\n	top: 0;\r\n	left: 26px;\r\n	z-index: 900;\r\n	padding: 5px;\r\n	background-color: rgba(0, 0, 0, 0.6);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n	border: 1px solid #5a5a5a;\r\n	white-space: nowrap;\r\n}\r\n";
+	EntityRoom_default$1 = ":host {\r\n	width: 140px;\r\n	height: 26px;\r\n}\r\n\r\n.EntityRoom {\r\n	box-sizing: border-box;\r\n	position: absolute;\r\n	z-index: 45;\r\n	width: 140px;\r\n	max-height: 26px;\r\n	border-radius: 5px;\r\n	background-color: white;\r\n	padding: 2px;\r\n	letter-spacing: 0px;\r\n}\r\n\r\n.EntityRoom button {\r\n	width: 100%;\r\n	text-align: left;\r\n	padding: 0px;\r\n	border-radius: 5px;\r\n	border: 1px solid #c1c6c2;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	background-position: left center;\r\n	white-space: nowrap;\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n\r\n.EntityRoom button::after {\r\n	content: '';\r\n	position: absolute;\r\n	bottom: -12px;\r\n	left: 50%;\r\n	margin-left: -10px;\r\n	z-index: -1;\r\n	width: 0;\r\n	height: 0;\r\n	border-style: solid;\r\n	border-width: 0 10.5px 26px 10.5px;\r\n	border-color: transparent transparent #fff transparent;\r\n	transform: rotate(220deg);\r\n}\r\n\r\n.EntityRoom .image {\r\n	width: 24px;\r\n	height: 24px;\r\n	margin-right: 5px;\r\n	margin-top: -1px;\r\n	margin-bottom: -3px;\r\n}\r\n\r\n.EntityRoom .title {\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	white-space: nowrap;\r\n	min-width: 0;\r\n	flex: 1;\r\n}\r\n\r\n.EntityRoom .overlay {\r\n	display: none;\r\n	position: absolute;\r\n	top: 0;\r\n	left: 26px;\r\n	z-index: 900;\r\n	padding: 5px;\r\n	background-color: rgba(0, 0, 0, 0.6);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n	border: 1px solid #5a5a5a;\r\n	white-space: nowrap;\r\n}\r\n\r\n/* the vendor the store search pointed to (UIMerchantShopTitle: 0x7DFAFF) */\r\n.EntityRoom.search-target {\r\n	background-color: #fffa7d;\r\n}\r\n\r\n.EntityRoom.search-target button::after {\r\n	border-color: transparent transparent #fffa7d transparent;\r\n}\r\n";
 }));
 // src/UI/Components/EntityRoom/EntityRoom.js
 var EntityRoom, EntityRoom_default;
@@ -433734,6 +434618,15 @@ var init_EntityRoom$1 = __esmMin((() => {
 		titleEl.addEventListener("mouseleave", this._hoverLeave);
 	};
 	/**
+	* The title of the shop the store search pointed to, 0x7DFAFF instead of
+	* white (UIMerchantShopTitle::Paint)
+	*
+	* @param {boolean} on
+	*/
+	EntityRoom.setHighlight = function setHighlight(on) {
+		this.getRoot().querySelector(".EntityRoom").classList.toggle("search-target", on);
+	};
+	/**
 	* function to be hooked
 	*/
 	EntityRoom.onEnter = function onEnter() {};
@@ -433744,18 +434637,18 @@ var init_EntityRoom$1 = __esmMin((() => {
 /**
 * Export
 */
-function Init$2() {
+function Init$3() {
 	this.room = new Room(this);
 }
-var vec4$1, _pos$1, _size$1, Room;
+var vec4$2, _pos$2, _size$2, Room;
 var init_EntityRoom = __esmMin((() => {
 	init_gl_matrix();
 	init_Client();
 	init_DBManager();
 	init_EntityRoom$1();
-	vec4$1 = gl_matrix_default.vec4;
-	_pos$1 = /* @__PURE__ */ new Float32Array(4);
-	_size$1 = /* @__PURE__ */ new Float32Array(2);
+	vec4$2 = gl_matrix_default.vec4;
+	_pos$2 = /* @__PURE__ */ new Float32Array(4);
+	_size$2 = /* @__PURE__ */ new Float32Array(2);
 	Room = class Room {
 		/**
 		* Constants
@@ -433766,6 +434659,11 @@ var init_EntityRoom = __esmMin((() => {
 			PUBLIC_CHAT: 2,
 			PRIVATE_CHAT: 3
 		};
+		/**
+		* g_session.storeSearchOwnerAid: the vendor the store search pointed
+		* to, whose shop title is drawn yellow (UIMerchantShopTitle::Paint)
+		*/
+		static highlightedAID = -1;
 		/**
 		* @Constructor Room
 		*/
@@ -433809,7 +434707,10 @@ var init_EntityRoom = __esmMin((() => {
 				self.node.onEnter = clickable ? self.owner.onRoomEnter.bind(self.owner) : null;
 				Client.loadFile(DB.INTERFACE_PATH + filename + ".bmp", function(url) {
 					self.display = true;
-					if (self.node) self.node.setTitle(title, url);
+					if (self.node) {
+						self.node.setTitle(title, url);
+						self.updateHighlight();
+					}
 				});
 			}
 			if (this.node) {
@@ -433821,6 +434722,15 @@ var init_EntityRoom = __esmMin((() => {
 			this.node.init = init;
 			this.node.append();
 			if (this.owner.culled) this.node.ui[0].style.display = "none";
+		}
+		/**
+		* Draw a shop's title yellow while the store search points to its vendor
+		*/
+		updateHighlight() {
+			if (this.node) {
+				const shop = this.type === Room.Type.SELL_SHOP || this.type === Room.Type.BUY_SHOP;
+				this.node.setHighlight(shop && this.id === Room.highlightedAID);
+			}
 		}
 		/**
 		* Remove Room
@@ -433843,18 +434753,18 @@ var init_EntityRoom = __esmMin((() => {
 		*/
 		render(matrix) {
 			const ui = this.node.ui[0];
-			_pos$1[0] = 0;
-			_pos$1[1] = 120 / 35;
-			_pos$1[2] = 0;
-			_pos$1[3] = 1;
-			_size$1[0] = window.innerWidth / 2;
-			_size$1[1] = window.innerHeight / 2;
-			vec4$1.transformMat4(_pos$1, _pos$1, matrix);
-			const z = _pos$1[3] === 0 ? 1 : 1 / _pos$1[3];
-			_pos$1[0] = _size$1[0] + Math.round(_size$1[0] * (_pos$1[0] * z));
-			_pos$1[1] = _size$1[1] - Math.round(_size$1[1] * (_pos$1[1] * z));
-			ui.style.top = (_pos$1[1] | 0) + "px";
-			ui.style.left = (_pos$1[0] - ui.clientWidth / 2 | 0) + "px";
+			_pos$2[0] = 0;
+			_pos$2[1] = 120 / 35;
+			_pos$2[2] = 0;
+			_pos$2[3] = 1;
+			_size$2[0] = window.innerWidth / 2;
+			_size$2[1] = window.innerHeight / 2;
+			vec4$2.transformMat4(_pos$2, _pos$2, matrix);
+			const z = _pos$2[3] === 0 ? 1 : 1 / _pos$2[3];
+			_pos$2[0] = _size$2[0] + Math.round(_size$2[0] * (_pos$2[0] * z));
+			_pos$2[1] = _size$2[1] - Math.round(_size$2[1] * (_pos$2[1] * z));
+			ui.style.top = (_pos$2[1] | 0) + "px";
+			ui.style.left = (_pos$2[0] - ui.clientWidth / 2 | 0) + "px";
 		}
 	};
 }));
@@ -434179,7 +435089,7 @@ function breakIce() {
 function breakIceIfFrozen() {
 	if (this._bodyState === StatusState_default.BodyState.FREEZE) breakIce.call(this);
 }
-function Init$1() {
+function Init$2() {
 	this._bodyStateColor = new Float32Array([
 		1,
 		1,
@@ -434314,7 +435224,7 @@ var init_EntityState = __esmMin((() => {
 /**
 * Export
 */
-function init$4() {
+function init$6() {
 	this.attachments = new AttachmentManager(this);
 }
 var _defaultFog, _effectColor, _position, AttachmentManager;
@@ -434566,7 +435476,7 @@ var init_EntityAttachments = __esmMin((() => {
 	};
 }));
 // src/Renderer/Entity/EntityAnimations.js
-function init$3() {
+function init$5() {
 	this.animations = new Animations(this);
 }
 var Animations;
@@ -434634,7 +435544,7 @@ function luaSettings() {
 function maxLevelAura(job, level, s = DEFAULT_SETTINGS) {
 	const level185 = () => [pick(s.Default185LvAura, EF.EF_LEVEL185), pick(s.Default185LvAura_sub, EF.EF_LEVEL185_SUB)];
 	const level160 = () => [pick(s.Default160LvAura, EF.EF_LEVEL160), pick(s.Default160LvAura_sub, EF.EF_LEVEL160_SUB)];
-	if (isTreeGroupTwo(job)) return level === s.BaseLevel3rd ? level185() : null;
+	if (isTreeGroupTwo$1(job)) return level === s.BaseLevel3rd ? level185() : null;
 	if (isTreeGroupThree(job)) return level === s.BaseLevel4th ? [s.MaxLevelEffect4th, s.MaxLevelEffect4th_sub] : null;
 	if (isSuperNovice2(job)) return level === s.BaseLevelExtend2 ? level160() : null;
 	if (EXPANDED.has(job)) return level === s.BaseLevelUpperJob ? level160() : null;
@@ -434666,10 +435576,10 @@ function level99(job, s) {
 /**
 * Export
 */
-function init$2() {
+function init$4() {
 	this.aura = new Aura(this);
 }
-var DEFAULT_SETTINGS, JT, TREE_GROUP_TWO, EXPANDED, DORAM, BABY, isTreeGroupTwo, isTreeGroupThree, isSuperNovice2, isSuperNovice, isMercenary, isNewMercenary, isBaby, isMonsterClass, pick, Aura;
+var DEFAULT_SETTINGS, JT, TREE_GROUP_TWO, EXPANDED, DORAM, BABY, isTreeGroupTwo$1, isTreeGroupThree, isSuperNovice2, isSuperNovice, isMercenary, isNewMercenary, isBaby, isMonsterClass, pick, Aura;
 var init_EntityAura = __esmMin((() => {
 	init_RagEffectData();
 	init_ClientEffectRenderer();
@@ -434843,7 +435753,7 @@ var init_EntityAura = __esmMin((() => {
 		4352,
 		4354
 	]);
-	isTreeGroupTwo = (job) => job >= JT.RUNE_KNIGHT && job <= JT.MADOGEAR_B || TREE_GROUP_TWO.has(job);
+	isTreeGroupTwo$1 = (job) => job >= JT.RUNE_KNIGHT && job <= JT.MADOGEAR_B || TREE_GROUP_TWO.has(job);
 	isTreeGroupThree = (job) => job >= JT.DRAGON_KNIGHT && job <= JT.FOURTH_JOB_END || job >= JT.SKY_EMPEROR && job <= JT.UPPER_EXTENDED_JOB2_END - 1 || job === JT.ALITEA || job === JT.ALITEA_RIDING;
 	isSuperNovice2 = (job) => job === JT.SUPERNOVICE2 || job === JT.SUPERNOVICE2_B || job === JT.PORING_SNOVICE2 || job === JT.PORING_SNOVICE2_B;
 	isSuperNovice = (job) => job === JT.SUPERNOVICE || job === JT.SUPERNOVICE_B || job === JT.PORING_SNOVICE || job === JT.PORING_SNOVICE_B;
@@ -434916,7 +435826,7 @@ var init_EntityAura = __esmMin((() => {
 /**
 * Export
 */
-function init$1() {
+function init$3() {
 	this.dropEffect = new DropEffect(this);
 }
 var dropEffects, DropEffect;
@@ -434982,17 +435892,17 @@ var init_EntityDropEffect = __esmMin((() => {
 /**
 * Export
 */
-function Init() {
+function Init$1() {
 	this.emblem = new Emblem();
 	this.emblem.entity = this;
 }
-var vec4, _pos, _size, Emblem;
+var vec4$1, _pos$1, _size$1, Emblem;
 var init_EntityEmblem = __esmMin((() => {
 	init_gl_matrix();
 	init_EntityOverlay();
-	vec4 = gl_matrix_default.vec4;
-	_pos = /* @__PURE__ */ new Float32Array(4);
-	_size = /* @__PURE__ */ new Float32Array(2);
+	vec4$1 = gl_matrix_default.vec4;
+	_pos$1 = /* @__PURE__ */ new Float32Array(4);
+	_size$1 = /* @__PURE__ */ new Float32Array(2);
 	Emblem = class {
 		constructor() {
 			this.emblem = null;
@@ -435034,19 +435944,126 @@ var init_EntityEmblem = __esmMin((() => {
 		*/
 		render(matrix) {
 			const canvas = this.canvas;
+			_pos$1[0] = 0;
+			_pos$1[1] = 4;
+			_pos$1[2] = 0;
+			_pos$1[3] = 1;
+			_size$1[0] = window.innerWidth / 2;
+			_size$1[1] = window.innerHeight / 2;
+			vec4$1.transformMat4(_pos$1, _pos$1, matrix);
+			const z = _pos$1[3] === 0 ? 1 : 1 / _pos$1[3];
+			_pos$1[0] = _size$1[0] + Math.round(_size$1[0] * (_pos$1[0] * z));
+			_pos$1[1] = _size$1[1] - Math.round(_size$1[1] * (_pos$1[1] * z));
+			canvas.style.top = (_pos$1[1] | 0) + "px";
+			canvas.style.left = (_pos$1[0] - canvas.width / 2 | 0) + "px";
+			EntityOverlay.append(canvas);
+		}
+	};
+}));
+// src/Renderer/Entity/EntityBattleMark.js
+/**
+* The image, loaded once for every mark
+*
+* @param {function} callback url
+*/
+function loadMark(callback) {
+	if (_url) {
+		callback(_url);
+		return;
+	}
+	_waiting.push(callback);
+	if (_waiting.length === 1) Client.loadFile(DB.INTERFACE_PATH + MARK, (url) => {
+		_url = url;
+		_waiting.splice(0).forEach((cb) => cb(url));
+	});
+}
+/**
+* Export
+*/
+function Init() {
+	this.battleMark = new BattleMark();
+	this.battleMark.entity = this;
+}
+var vec4, _pos, MARK, SIZE, _url, _waiting, BattleMark;
+var init_EntityBattleMark = __esmMin((() => {
+	init_gl_matrix();
+	init_DBManager();
+	init_Client();
+	init_EntityOverlay();
+	vec4 = gl_matrix_default.vec4;
+	_pos = /* @__PURE__ */ new Float32Array(4);
+	MARK = "ÀüÀåÀûÇ¥½Ã.bmp";
+	SIZE = 24;
+	_url = null;
+	_waiting = [];
+	BattleMark = class {
+		constructor() {
+			this.display = false;
+			this.canvas = document.createElement("img");
+			this.canvas.className = "entity-battlemark";
+			Object.assign(this.canvas.style, {
+				position: "absolute",
+				width: "24px",
+				height: "24px",
+				zIndex: 1
+			});
+			this.canvas.width = SIZE;
+			this.canvas.height = SIZE;
+			this.entity = null;
+		}
+		/**
+		* Show it (another team) or take it away (our team)
+		*
+		* @param {boolean} enemy
+		*/
+		setEnemy(enemy) {
+			if (!enemy) {
+				this.remove();
+				return;
+			}
+			if (this.display) return;
+			this.display = true;
+			loadMark((url) => {
+				this.canvas.src = url;
+			});
+		}
+		/**
+		* Remove the mark
+		*/
+		remove() {
+			this.display = false;
+			this.canvas.remove();
+		}
+		/**
+		* Clean up (the entity leaves)
+		*/
+		clean() {
+			this.remove();
+		}
+		/**
+		* Place it over the actor
+		*
+		* @param {mat4} matrix
+		*/
+		render(matrix) {
 			_pos[0] = 0;
-			_pos[1] = 4;
+			_pos[1] = 0;
 			_pos[2] = 0;
 			_pos[3] = 1;
-			_size[0] = window.innerWidth / 2;
-			_size[1] = window.innerHeight / 2;
+			const halfWidth = window.innerWidth / 2;
+			const halfHeight = window.innerHeight / 2;
 			vec4.transformMat4(_pos, _pos, matrix);
 			const z = _pos[3] === 0 ? 1 : 1 / _pos[3];
-			_pos[0] = _size[0] + Math.round(_size[0] * (_pos[0] * z));
-			_pos[1] = _size[1] - Math.round(_size[1] * (_pos[1] * z));
-			canvas.style.top = (_pos[1] | 0) + "px";
-			canvas.style.left = (_pos[0] - canvas.width / 2 | 0) + "px";
-			EntityOverlay.append(canvas);
+			const screenX = Math.trunc(halfWidth + halfWidth * (_pos[0] * z));
+			const screenY = Math.trunc(halfHeight - halfHeight * (_pos[1] * z));
+			const rows = window.innerHeight;
+			const distanceScale = halfHeight / Math.tan(7.5 * Math.PI / 180) * (z / 5 / 7) / (rows * 1.34 / 768);
+			const x = screenX - SIZE / 2;
+			let y = Math.trunc(screenY - Math.trunc(rows * 100 / 480) * distanceScale);
+			if (window.VerticalFlip && window.VerticalFlip.isActive()) y = rows - y - SIZE;
+			this.canvas.style.left = x + "px";
+			this.canvas.style.top = y + "px";
+			EntityOverlay.append(this.canvas);
 		}
 	};
 }));
@@ -435075,6 +436092,7 @@ var init_Entity$1 = __esmMin((() => {
 	init_EntityAura();
 	init_EntityDropEffect();
 	init_EntityEmblem();
+	init_EntityBattleMark();
 	init_EntityManager();
 	vec3 = gl_matrix_default.vec3;
 	mat4 = gl_matrix_default.mat4;
@@ -435173,22 +436191,23 @@ var init_Entity$1 = __esmMin((() => {
 			this.gr2 = null;
 			this.gr2Model = null;
 			this.culled = false;
+			Init$10.call(this);
 			Init$9.call(this);
 			Init$8.call(this);
 			Init$7.call(this);
 			Init$6.call(this);
 			Init$5.call(this);
+			init$7.call(this);
 			Init$4.call(this);
-			init$5.call(this);
-			Init$3.call(this);
-			Init$10.call(this);
 			Init$11.call(this);
+			Init$12.call(this);
+			Init$3.call(this);
 			Init$2.call(this);
-			Init$1.call(this);
+			init$6.call(this);
+			init$5.call(this);
 			init$4.call(this);
 			init$3.call(this);
-			init$2.call(this);
-			init$1.call(this);
+			Init$1.call(this);
 			Init.call(this);
 			if (data) {
 				this.clean();
@@ -435236,7 +436255,7 @@ var init_Entity$1 = __esmMin((() => {
 			for (i = 0; i < count; ++i) switch (keys[i]) {
 				case "objecttype":
 					this.objecttype = unit.job === 45 ? Entity.TYPE_WARP : unit.objecttype;
-					Init$8.call(this);
+					Init$9.call(this);
 					break;
 				case "sex":
 				case "job": break;
@@ -435352,6 +436371,8 @@ var init_Entity$1 = __esmMin((() => {
 		clean() {
 			this.life.clean();
 			this.emblem.clean();
+			this.battleMark.clean();
+			this.battleTeam = void 0;
 			this.display.clean();
 			this.dialog.clean();
 			this.cast.clean();
@@ -435991,6 +437012,7 @@ function setCulled(entity, culled) {
 	const display = culled ? "none" : "";
 	entity.life.canvas.style.display = display;
 	entity.emblem.canvas.style.display = display;
+	entity.battleMark.canvas.style.display = display;
 	entity.display.canvas.style.display = display;
 	entity.dialog.canvas.style.display = display;
 	entity.cast.canvas.style.display = display;
@@ -436465,7 +437487,7 @@ function createSpriteSheet() {
 	}
 	for (let i = 0; i < totalSprites; i++) drawSprite(i);
 }
-var _tick, _norepeat, _animation, _play, _lastStyleId, _lastX, _lastY, _compiledStyle, _sceneDriven, _loopId, _sprite$1, _action$1, _selector, Cursor, _type$3, ActionInformations;
+var _tick, _norepeat, _animation$1, _play, _lastStyleId, _lastX, _lastY, _compiledStyle, _sceneDriven, _loopId, _sprite$1, _action$1, _selector, Cursor, _type$3, ActionInformations;
 var init_CursorManager = __esmMin((() => {
 	init_Client();
 	init_MemoryManager();
@@ -436479,7 +437501,7 @@ var init_CursorManager = __esmMin((() => {
 	init_MouseEventHandler();
 	_tick = 0;
 	_norepeat = false;
-	_animation = 0;
+	_animation$1 = 0;
 	_play = true;
 	_lastStyleId = -1;
 	_lastX = 0;
@@ -436562,10 +437584,10 @@ var init_CursorManager = __esmMin((() => {
 			_tick = Date.now();
 			_norepeat = !!norepeat;
 			if (typeof animation !== "undefined") {
-				_animation = animation;
+				_animation$1 = animation;
 				_play = false;
 			} else {
-				_animation = 0;
+				_animation$1 = 0;
 				_play = true;
 			}
 		}
@@ -436600,7 +437622,7 @@ var init_CursorManager = __esmMin((() => {
 			if (_selector && _selector.style.display === "none") _selector.style.display = "block";
 			const info = ActionInformations[_type$3] || ActionInformations[Cursor.ACTION.DEFAULT];
 			const action = _action$1.actions[_type$3] || _action$1.actions[Cursor.ACTION.DEFAULT];
-			let anim = _animation;
+			let anim = _animation$1;
 			const delay = action.delay * info.delayMult;
 			let x = info.startX;
 			let y = info.startY;
@@ -437804,6 +438826,7 @@ var init_UIProxy = __esmMin((() => {
 var GUIComponent;
 var init_GUIComponent = __esmMin((() => {
 	init_Common$1();
+	init_ButtonTooltip();
 	init_MouseEventHandler();
 	init_SessionStorage();
 	init_WhenDrawn();
@@ -437891,6 +438914,7 @@ var init_GUIComponent = __esmMin((() => {
 			document.body.appendChild(this._host);
 			if (this.init) this.init();
 			this._setupMouseMode();
+			attachFrameTooltips(this);
 			this._host.remove();
 			whenDrawn.suspend(this._host);
 		}
@@ -441655,7 +442679,7 @@ var init_Vending$1 = __esmMin((() => {
 	Vending_default$1 = ":host {\r\n	width: 100%;\r\n	height: 100%;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#vending {\r\n	position: absolute;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n#vending .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n	text-shadow: 1px 1px white;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n#vending .titlebar .text {\r\n	position: relative;\r\n	top: 2px;\r\n	left: 15px;\r\n	white-space: nowrap;\r\n}\r\n#vending .footer {\r\n	width: 100%;\r\n	height: 27px;\r\n	background-repeat: repeat-x;\r\n	background-color: transparent;\r\n	position: relative;\r\n	border-radius: 0px 0px 3px 3px;\r\n}\r\n#vending .resize {\r\n	position: absolute;\r\n	right: 1px;\r\n	bottom: 1px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n#vending .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	border: none;\r\n	margin: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#vending .selectall {\r\n	vertical-align: 2px;\r\n	width: 10px;\r\n	height: 10px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#vending .ask_quantity {\r\n	padding-top: 7px;\r\n	padding-left: 20px;\r\n}\r\n\r\n#vending .nstore {\r\n	position: absolute;\r\n	top: 24px;\r\n	border: none;\r\n	padding-left: 2px;\r\n	outline: none;\r\n}\r\n#vending .limit {\r\n	position: absolute;\r\n	top: 8px;\r\n	border: none;\r\n	padding-left: 5px;\r\n	outline: none;\r\n}\r\n#vending input.shopname {\r\n	position: absolute;\r\n	left: 55px;\r\n	width: 310px;\r\n	border: none;\r\n	background-color: #e9e9e9;\r\n	padding-left: 2px;\r\n	outline: none;\r\n}\r\n#vending input.shopname {\r\n	top: 22px;\r\n}\r\n#vending input.limitZeny {\r\n	top: 6px;\r\n}\r\n#vending input.limitZeny {\r\n	position: absolute;\r\n	left: 120px;\r\n	width: 100px;\r\n	border: none;\r\n	background-color: #e9e9e9;\r\n	padding-left: 2px;\r\n	outline: none;\r\n}\r\n\r\n#vending .content .item-container {\r\n	width: 32px;\r\n	height: 32px;\r\n	display: block;\r\n	float: left;\r\n	clear: both;\r\n}\r\n#vending .content .damaged {\r\n	background-color: red;\r\n	background-blend-mode: luminosity;\r\n}\r\n#vending .container {\r\n	padding-left: 16px;\r\n	border-right: 1px solid #ccc;\r\n	background: white;\r\n	background-repeat: repeat-y;\r\n	padding-right: 2px;\r\n	padding-top: 5px;\r\n	padding-bottom: 5px;\r\n}\r\n#vending .container .overlay {\r\n	position: absolute;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	border-radius: 3px;\r\n	padding: 4px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n#vending .content {\r\n	overflow-y: auto;\r\n	width: 100%;\r\n	height: 100%;\r\n	min-height: 65px;\r\n	background-color: transparent;\r\n	background-repeat: repeat-y;\r\n}\r\n#vending .content .add_shop {\r\n	margin-top: 10px;\r\n}\r\n#vending .content .item {\r\n	display: block;\r\n	position: relative;\r\n	height: 28px;\r\n	padding-top: 4px;\r\n}\r\n#vending .content .item.selected {\r\n	background-color: #346ae180;\r\n}\r\n\r\n#vending .content.available {\r\n	width: 100%;\r\n	height: 100%;\r\n	min-height: 65px;\r\n	background-color: transparent;\r\n	background-repeat: repeat;\r\n}\r\n#vending .content.available .item {\r\n	display: block;\r\n	float: left;\r\n	width: 28px;\r\n	position: relative;\r\n	height: 28px;\r\n	padding-top: 4px;\r\n}\r\n#vending .content.available .item.selected {\r\n	background-color: transparent;\r\n}\r\n\r\n#vending .content .item .icon {\r\n	position: absolute;\r\n	top: 6px;\r\n	left: 4px;\r\n	width: 24px;\r\n	height: 24px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#vending .content .item .amount {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	top: 18px;\r\n	left: 18px;\r\n	text-align: left;\r\n	text-shadow: -1px -1px white;\r\n}\r\n#vending .content .item .amount_ {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	top: 13px;\r\n	left: 200px;\r\n	text-align: left;\r\n	text-shadow: -1px -1px white;\r\n}\r\n#vending .content .item .name {\r\n	position: absolute;\r\n	top: 13px;\r\n	left: 32px;\r\n	width: 115px;\r\n	white-space: nowrap;\r\n}\r\n#vending .content .item .price {\r\n	position: absolute;\r\n	top: 13px;\r\n	left: 260px;\r\n	white-space: nowrap;\r\n	text-align: right;\r\n}\r\n#vending .content .item .unity {\r\n	position: absolute;\r\n	top: 13px;\r\n	right: 2px;\r\n	width: 10px;\r\n}\r\n\r\n#vending .footer .total,\r\n#vending .footer .totalP,\r\n#vending .footer .cashuser {\r\n	padding-left: 10px;\r\n	padding-top: 8px;\r\n}\r\n#vending .footer .extend {\r\n	position: absolute;\r\n	right: 0px;\r\n	bottom: 1px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n#vending .InputWindow {\r\n	width: 280px;\r\n	position: absolute;\r\n	z-index: 50;\r\n}\r\n#vending .OutputWindow {\r\n	width: 400px;\r\n	position: absolute;\r\n	z-index: 50;\r\n}\r\n#vending .btn.buy,\r\n#vending .btn.sell {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 62px;\r\n}\r\n#vending .zeny {\r\n	position: absolute;\r\n	top: 8px;\r\n	left: 230px;\r\n}\r\n#vending .btn.cancel {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 15px;\r\n}\r\n#vending .zenyLabel,\r\n#vending .zenySpan,\r\n#vending .weightLabel,\r\n#vending .weightSpan {\r\n	position: absolute;\r\n	top: 10px;\r\n}\r\n#vending .zenyLabel {\r\n	left: 5px;\r\n}\r\n#vending .zenySpan {\r\n	left: 40px;\r\n}\r\n#vending .weightLabel {\r\n	left: 215px;\r\n}\r\n#vending .weightSpan {\r\n	left: 260px;\r\n}\r\n";
 }));
 // src/UI/Components/Vending/Vending.js
-function escapeHtml(text) {
+function escapeHtml$1(text) {
 	const div = document.createElement("div");
 	div.appendChild(document.createTextNode(text));
 	return div.innerHTML;
@@ -441716,7 +442740,7 @@ function addItem$1(content, item, isinput) {
 		container.className = "item-container";
 		const amountText = _type$2 === Vending.Type.BUYING_STORE ? item.total : item.IsStackable ? item.count : "";
 		const eaHtml = _type$2 === Vending.Type.BUYING_STORE ? `<div class="amount_">${item.count} ea</div>` : "";
-		container.innerHTML = `<div class="item output" draggable="true" data-index="${item.index}"><div class="icon"></div><div class="amount">${amountText}</div>` + eaHtml + `<div class="name">${escapeHtml(DB.getItemName(item))}</div><div class="price">${textPrice} ${price}</div></div>`;
+		container.innerHTML = `<div class="item output" draggable="true" data-index="${item.index}"><div class="icon"></div><div class="amount">${amountText}</div>` + eaHtml + `<div class="name">${escapeHtml$1(DB.getItemName(item))}</div><div class="price">${textPrice} ${price}</div></div>`;
 		itemObj = container;
 		if (_type$2 === Vending.Type.BUYING_STORE) {
 			const limitInput = Vending.getRoot().querySelector(".limitZeny");
@@ -441741,7 +442765,7 @@ function requestMoveItem$1(index, fromContent, toContent, isAdding) {
 	const item_price = 0;
 	const item = isAdding ? _input$1[index] : _output$1[index];
 	if (isAdding) {
-		if (!(countSlotsUsed() < _slots)) return false;
+		if (!(countSlotsUsed() < _slots$1)) return false;
 		count = _input$1[index].count;
 	} else count = _output$1[index].count;
 	if ((item.count === 1 || !item.IsStackable) && _type$2 === Vending.Type.VENDING_STORE) {
@@ -441899,7 +442923,7 @@ function onItemOut$9() {
 	const overlay = Vending.getRoot().querySelector(".overlay");
 	if (overlay) overlay.style.display = "none";
 }
-var Vending, _preferences$16, _input$1, _output$1, _slots, _type$2, transferItem$1, Vending_default;
+var Vending, _preferences$16, _input$1, _output$1, _slots$1, _type$2, transferItem$1, Vending_default;
 var init_Vending = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -441944,7 +442968,7 @@ var init_Vending = __esmMin((() => {
 	}, 1);
 	_input$1 = [];
 	_output$1 = [];
-	_slots = 0;
+	_slots$1 = 0;
 	Vending.captureKeyEvents = true;
 	Vending.init = function init() {
 		const root = Vending.getRoot();
@@ -442155,10 +443179,10 @@ var init_Vending = __esmMin((() => {
 	})();
 	Vending.onVendingSkill = function onVendingSkill(pkt) {
 		if (Vending.isOpen) return;
-		_slots = pkt.itemcount;
+		_slots$1 = pkt.itemcount;
 		this.setList(CartItems_default.list);
 		const root = Vending.getRoot();
-		root.querySelector(".add_shop").style.height = `${32 * _slots}px`;
+		root.querySelector(".add_shop").style.height = `${32 * _slots$1}px`;
 		root.querySelector(".shopname").value = "";
 		this._host.style.display = "";
 		this._fixPositionOverflow();
@@ -442166,7 +443190,7 @@ var init_Vending = __esmMin((() => {
 	};
 	Vending.onBuyingSkill = function onBuyingSkill(pkt) {
 		if (Vending.isOpen) return;
-		_slots = pkt.itemcount;
+		_slots$1 = pkt.itemcount;
 		const buyable = [];
 		for (const key in InventoryController.list) {
 			const item = InventoryController.list[key];
@@ -442174,7 +443198,7 @@ var init_Vending = __esmMin((() => {
 		}
 		this.setList(buyable);
 		const root = Vending.getRoot();
-		root.querySelector(".add_shop").style.height = `${32 * _slots}px`;
+		root.querySelector(".add_shop").style.height = `${32 * _slots$1}px`;
 		root.querySelector(".shopname").value = "";
 		this._host.style.display = "";
 		this._fixPositionOverflow();
@@ -442656,7 +443680,7 @@ var init_VendingReport$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$7() {
+function _root$8() {
 	return VendingReport._shadow || VendingReport._host;
 }
 /**
@@ -442720,7 +443744,7 @@ function onItemOver$6() {
 	const idx = parseInt(this.getAttribute("data-id"), 10);
 	const item = VendingReport.getItemByIndex(idx);
 	if (!item) return;
-	const root = _root$7();
+	const root = _root$8();
 	const overlay = root.querySelector(".overlay");
 	const innerRoot = root.querySelector("#VendingReport");
 	if (!overlay || !innerRoot) return;
@@ -442736,7 +443760,7 @@ function onItemOver$6() {
 * Hide the item name
 */
 function onItemOut$7() {
-	const overlay = _root$7().querySelector(".overlay");
+	const overlay = _root$8().querySelector(".overlay");
 	if (overlay) overlay.style.display = "none";
 }
 /**
@@ -442806,7 +443830,7 @@ var init_VendingReport = __esmMin((() => {
 	* Initialize UI
 	*/
 	VendingReport.init = function Init() {
-		const root = _root$7();
+		const root = _root$8();
 		const closeBtn = root.querySelector(".btn.close");
 		if (closeBtn) closeBtn.addEventListener("click", () => {
 			VendingReport.onClose();
@@ -442862,7 +443886,7 @@ var init_VendingReport = __esmMin((() => {
 	VendingReport.reset = function reset() {
 		VendingReportTable.list.length = 0;
 		VendingReportTable._nextIndex = 0;
-		const content = _root$7().querySelector(".container .content");
+		const content = _root$8().querySelector(".container .content");
 		if (content) content.querySelectorAll(".item").forEach((el) => el.remove());
 	};
 	/**
@@ -442875,7 +443899,7 @@ var init_VendingReport = __esmMin((() => {
 		const deltaY = e.clientY - this._startY;
 		let newHeight = this._startHeight + deltaY;
 		newHeight = Math.min(Math.max(newHeight, MIN_HEIGHT), MAX_HEIGHT);
-		const content = _root$7().querySelector(".container .content");
+		const content = _root$8().querySelector(".container .content");
 		if (content) content.style.height = `${newHeight}px`;
 		this._host.style.height = `${newHeight + 31 + 19}px`;
 	};
@@ -442932,7 +443956,7 @@ var init_VendingReport = __esmMin((() => {
 	*/
 	VendingReport.addItemSub = function addItemSub(item) {
 		const it = DB.getItemInfo(item.ITID);
-		const content = _root$7().querySelector(".container .content");
+		const content = _root$8().querySelector(".container .content");
 		if (!content) return false;
 		content.insertAdjacentHTML("beforeend", `<div class="item" data-ITID="${item.ITID}" data-index="${item.shopindex}" data-id="${item.reportId}"><div class="icon"></div><div class="info"><div class="count">${item.count}</div><div class="buyer">${item.buyer}</div><div class="zeny">${prettyZeny$1(item.zeny, false)} Zeny</div><div class="date">${item.date}</div></div></div>`);
 		Client.loadFile(`${DB.INTERFACE_PATH}item/${item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName}.bmp`, (data) => {
@@ -443348,7 +444372,7 @@ function onPlayEmoticon(canvas) {
 * @param {HTMLElement} contentEl
 */
 function refreshList(contentEl) {
-	let index = EMOTICONS_PER_PAGE * _page;
+	let index = EMOTICONS_PER_PAGE * _page$1;
 	const end = Math.min(EMOTICONS_COUNT, index + EMOTICONS_PER_PAGE);
 	const pos = [0, 0];
 	contentEl.innerHTML = "";
@@ -443370,7 +444394,7 @@ function refreshList(contentEl) {
 		index++;
 	}
 }
-var Emoticons, _page, EMOTICONS_PER_PAGE, TOTAL_PAGES, EMOTICONS_COUNT, _action, _sprite, _entity$1, _preferences$13, Emoticons_default;
+var Emoticons, _page$1, EMOTICONS_PER_PAGE, TOTAL_PAGES, EMOTICONS_COUNT, _action, _sprite, _entity$1, _preferences$13, Emoticons_default;
 var init_Emoticons = __esmMin((() => {
 	init_Emotions();
 	init_Client();
@@ -443390,7 +444414,7 @@ var init_Emoticons = __esmMin((() => {
 	* Render HTML
 	*/
 	Emoticons.render = () => Emoticons_default$2;
-	_page = 0;
+	_page$1 = 0;
 	EMOTICONS_PER_PAGE = 30;
 	TOTAL_PAGES = 0;
 	EMOTICONS_COUNT = Object.keys(Emotions_default.order).length;
@@ -443466,17 +444490,17 @@ var init_Emoticons = __esmMin((() => {
 		const nextBtn = root.querySelector(".next");
 		prevBtn.classList.remove("disabled");
 		nextBtn.classList.remove("disabled");
-		_page += direction;
-		if (_page <= 0) {
+		_page$1 += direction;
+		if (_page$1 <= 0) {
 			prevBtn.classList.add("disabled");
-			_page = 0;
+			_page$1 = 0;
 		}
-		if (_page >= TOTAL_PAGES) {
+		if (_page$1 >= TOTAL_PAGES) {
 			nextBtn.classList.add("disabled");
-			_page = TOTAL_PAGES;
+			_page$1 = TOTAL_PAGES;
 		}
 		const currentEl = root.querySelector(".current");
-		if (currentEl) currentEl.textContent = _page + 1;
+		if (currentEl) currentEl.textContent = _page$1 + 1;
 		refreshList(root.querySelector(".content"));
 	};
 	/**
@@ -443802,7 +444826,7 @@ var init_CashShop$2 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$6() {
+function _root$7() {
 	return CashShop._shadow || CashShop._host;
 }
 /**
@@ -443814,7 +444838,7 @@ function _processContent(container) {
 	container.querySelectorAll(selector).forEach((node) => GUIComponent.processDataAttrs(node));
 }
 function onClickPagination(target) {
-	const root = _root$6();
+	const root = _root$7();
 	const index = parseInt(target.dataset.index);
 	const items = CashShop.isSearch ? CashShop.csListItemSearchResult : CashShop.cashShopListItem[CashShop.activeCashMenu]?.items || [];
 	if (items.length === 0) return;
@@ -443869,7 +444893,7 @@ function onClickPagination(target) {
 	CashShop.renderCashShopItems(CashShop.paginate(items, CashShop.pageOffset, CashShop.pageEnd));
 }
 function onClickSearch() {
-	const root = _root$6();
+	const root = _root$7();
 	const searchInput = root.querySelector(".cashshop-search");
 	const val = searchInput ? searchInput.value.toLowerCase() : "";
 	const newList = [];
@@ -443927,14 +444951,14 @@ function onClickDeleteItemInCart(target) {
 	updateCartTotal();
 }
 function updateCartTotal() {
-	const root = _root$6();
+	const root = _root$7();
 	if (CashShop.cartItem.length === 0) CashShop.cartItemTotalPrice = 0;
 	else CashShop.cartItemTotalPrice = CashShop.cartItem.reduce((total, item) => total + item.price * item.amount, 0);
 	const totalPriceEl = root.querySelector(".cart-footer-action .total-price span");
 	if (totalPriceEl) totalPriceEl.textContent = CashShop.cartItemTotalPrice + " C";
 }
 function onResetCartListCashShop() {
-	const root = _root$6();
+	const root = _root$7();
 	CashShop.cartItem = [];
 	CashShop.cartItemTotalPrice = 0;
 	const totalPriceEl = root.querySelector(".cart-footer-action .total-price span");
@@ -443963,7 +444987,7 @@ function onDropToCart(event) {
 	return false;
 }
 function addItemToCart(itemId, amount = 1) {
-	const root = _root$6();
+	const root = _root$7();
 	const it = DB.getItemInfo(itemId);
 	const cartContainer = root.querySelector(".panel-cart");
 	const itemCart = CashShop.cartItem.find((i) => i.itemId === itemId);
@@ -444037,7 +445061,7 @@ function onClickActionAddCartItem(e) {
 * purchase item list in cart
 */
 function onClickActionBuyItem() {
-	const root = _root$6();
+	const root = _root$7();
 	const itemlist = CashShop.cartItem;
 	CashShop.cartItemLen = itemlist.length;
 	UIManager.showPromptBox("Are you sure you want to buy this items?", "ok", "cancel", () => {
@@ -444057,7 +445081,7 @@ function onClickActionBuyItem() {
 * Menu navigation
 */
 function onClickMenu(target) {
-	const root = _root$6();
+	const root = _root$7();
 	const selectedMenu = parseInt(target.dataset.index, 10);
 	const searchInput = root.querySelector("#cashshop-search");
 	if (searchInput) searchInput.value = "";
@@ -444077,11 +445101,11 @@ function onClickMenu(target) {
 * Hide the item name
 */
 function onItemOut$6() {
-	const overlay = _root$6().querySelector(".overlay");
+	const overlay = _root$7().querySelector(".overlay");
 	if (overlay) overlay.style.display = "none";
 }
 function onMouseMoveTab(event) {
-	const overlay = _root$6().querySelector(".overlay");
+	const overlay = _root$7().querySelector(".overlay");
 	if (!overlay) return;
 	const hostRect = CashShop._host.getBoundingClientRect();
 	const x = event.clientX - hostRect.left;
@@ -444093,14 +445117,14 @@ function onMouseMoveTab(event) {
 }
 function onMouseOverTab(target) {
 	const title = target.getAttribute("data-title");
-	const overlay = _root$6().querySelector(".overlay");
+	const overlay = _root$7().querySelector(".overlay");
 	if (overlay) {
 		overlay.textContent = title;
 		overlay.style.display = "block";
 	}
 }
 function onMouseOutTab() {
-	const overlay = _root$6().querySelector(".overlay");
+	const overlay = _root$7().querySelector(".overlay");
 	if (overlay) overlay.style.display = "none";
 }
 /**
@@ -444250,7 +445274,7 @@ var init_CashShop$1 = __esmMin((() => {
 	*/
 	CashShop.render = () => CashShop_default$2;
 	CashShop.init = function init() {
-		const root = _root$6();
+		const root = _root$7();
 		root.querySelectorAll(".titlebar .base").forEach((btn) => {
 			btn.addEventListener("mousedown", stopPropagation$6);
 		});
@@ -444380,17 +445404,17 @@ var init_CashShop$1 = __esmMin((() => {
 		CashShop.stopBannerRotation();
 		CashShop.csListItemSearchResult = [];
 		CashShop.cashShopBannerTable = [];
-		const panelItems = _root$6().querySelector(".panel-items");
+		const panelItems = _root$7().querySelector(".panel-items");
 		if (panelItems) panelItems.innerHTML = "";
 		CashShop.cartItem = [];
 		CashShop.cartItemTotalPrice = 0;
 		CashShop.cartItemLen = 0;
 		CashShop.checkCartItemLen = 0;
-		const cartListItems = _root$6().querySelector(".cart-list .items");
+		const cartListItems = _root$7().querySelector(".cart-list .items");
 		if (cartListItems) cartListItems.innerHTML = "";
-		const totalPrice = _root$6().querySelector(".cart-footer-action .total-price span");
+		const totalPrice = _root$7().querySelector(".cart-footer-action .total-price span");
 		if (totalPrice) totalPrice.textContent = "0 C";
-		const freePoints = _root$6().querySelector("#use-free-points");
+		const freePoints = _root$7().querySelector("#use-free-points");
 		if (freePoints) freePoints.value = "0";
 	};
 	CashShop.clean = function clean() {
@@ -444405,7 +445429,7 @@ var init_CashShop$1 = __esmMin((() => {
 	};
 	CashShop.loadCashShopBanner = function loadCashShopBanner() {
 		this.cashShopBannerTable = DB.getCashShopBannerTable();
-		const root = _root$6();
+		const root = _root$7();
 		if (CashShop.cashShopBannerTable?.length > 0) {
 			const banners = CashShop.cashShopBannerTable;
 			const slidesContainer = root.querySelector(".banner-slides");
@@ -444443,7 +445467,7 @@ var init_CashShop$1 = __esmMin((() => {
 		}
 	};
 	CashShop.readPoints = function readPoints(cashPoint, kafraPoints, tab) {
-		const root = _root$6();
+		const root = _root$7();
 		this.cashPoint = cashPoint;
 		this.kafraPoints = kafraPoints;
 		this.activeCashMenu = tab || 0;
@@ -444528,7 +445552,7 @@ var init_CashShop$1 = __esmMin((() => {
 	* Load Cash Shop Components
 	*/
 	CashShop.loadComponentCashShop = function loadComponentCashShop() {
-		const root = _root$6();
+		const root = _root$7();
 		if (CashShop.cashShopBannerTable?.length > 0) CashShop.startBannerRotation();
 		CashShop.isSearch = false;
 		root.querySelectorAll("#panel-menu .tab").forEach((el) => el.classList.remove("active"));
@@ -444557,7 +445581,7 @@ var init_CashShop$1 = __esmMin((() => {
 	};
 	CashShop.goToBanner = function(index) {
 		if (index === this.currentBannerIndex) return;
-		const root = _root$6();
+		const root = _root$7();
 		const slides = root.querySelectorAll(".banner-slide");
 		const dots = root.querySelectorAll(".banner-dot");
 		slides.forEach((s) => s.classList.remove("active"));
@@ -444568,7 +445592,7 @@ var init_CashShop$1 = __esmMin((() => {
 		this.startBannerRotation();
 	};
 	CashShop.renderCashShopItems = function renderCashShopItems(items) {
-		const content = _root$6().querySelector("#panel-items");
+		const content = _root$7().querySelector("#panel-items");
 		if (!content) return;
 		content.innerHTML = "";
 		for (let i = 0; i < items.length; i++) {
@@ -444594,7 +445618,7 @@ var init_CashShop$1 = __esmMin((() => {
 		_processContent(content);
 	};
 	CashShop.initPagination = function initPagination(items) {
-		const root = _root$6();
+		const root = _root$7();
 		CashShop.currentPage = 1;
 		CashShop.pageOffset = 0;
 		CashShop.pageEnd = CashShop.pageLimit;
@@ -444649,7 +445673,7 @@ var init_ItemReform$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$5() {
+function _root$6() {
 	return ItemReform._shadow || ItemReform._host;
 }
 function resetReformUIState() {
@@ -444686,7 +445710,7 @@ function onOpenReformUI(pkt) {
 			ReformInfo = DB.getAllReformInfos(reformids);
 			checkReformCriteria();
 			ItemReform.append();
-			const itemText = _root$5().querySelector(".item_text");
+			const itemText = _root$6().querySelector(".item_text");
 			if (itemText) itemText.textContent = DB.getItemName(item);
 		} else console.warn("Item with ID", pkt.itemId, "not found in Reform List.");
 	}
@@ -444695,7 +445719,7 @@ function onOpenReformUI(pkt) {
 * Checks inventory items against reform criteria.
 */
 function checkReformCriteria() {
-	const availableMatList = _root$5().querySelector(".available_material_list");
+	const availableMatList = _root$6().querySelector(".available_material_list");
 	if (!availableMatList) return;
 	availableMatList.innerHTML = "";
 	let availableMats = 0;
@@ -444716,7 +445740,7 @@ function checkReformCriteria() {
 * Handles the addition of an item in the UI from the available materials list.
 */
 function onAddMaterialItem$2(item) {
-	const availableMatList = _root$5().querySelector(".available_material_list");
+	const availableMatList = _root$6().querySelector(".available_material_list");
 	if (!availableMatList) return;
 	const it = DB.getItemInfo(item.ITID);
 	const newItem = document.createElement("div");
@@ -444747,7 +445771,7 @@ function onMaterialSelect(element) {
 	SelectedReformInfo = ReformInfo.find((info) => info.BaseItemId === item.ITID);
 	if (!SelectedReformInfo) return;
 	UpdatePossibleReformUI(item, SelectedReformInfo);
-	const availableMatList = _root$5().querySelector(".available_material_list");
+	const availableMatList = _root$6().querySelector(".available_material_list");
 	if (!availableMatList) return;
 	availableMatList.querySelectorAll(".item").forEach((el) => {
 		el.classList.remove("selected");
@@ -444773,7 +445797,7 @@ function onHoverContainer(element) {
 	const idx = parseInt(element.getAttribute("data-index"), 10);
 	const item = InventoryController.getItemByIndex(idx);
 	if (!item) return;
-	const availableMatList = _root$5().querySelector(".available_material_list");
+	const availableMatList = _root$6().querySelector(".available_material_list");
 	if (!availableMatList) return;
 	Client.loadFile(DB.INTERFACE_PATH + "itemreform/btn_reform_item_over.bmp", function(data) {
 		const target = availableMatList.querySelector(`.item[data-index="${item.index}"]`);
@@ -444788,7 +445812,7 @@ function onHoverOutContainer(element) {
 	const idx = parseInt(element.getAttribute("data-index"), 10);
 	const item = InventoryController.getItemByIndex(idx);
 	if (!item) return;
-	const availableMatList = _root$5().querySelector(".available_material_list");
+	const availableMatList = _root$6().querySelector(".available_material_list");
 	if (!availableMatList) return;
 	Client.loadFile(DB.INTERFACE_PATH + "itemreform/btn_reform_item.bmp", function(data) {
 		const target = availableMatList.querySelector(`.item[data-index="${item.index}"]`);
@@ -444802,7 +445826,7 @@ function onHoverOutContainer(element) {
 * @param {Object} info - The reform info object.
 */
 function UpdatePossibleReformUI(item, info) {
-	const root = _root$5();
+	const root = _root$6();
 	const details = root.querySelector(".information_details");
 	if (details) details.style.display = "";
 	const resultItem = { ...item };
@@ -444932,7 +445956,7 @@ function onRequestReformClose() {
 * Handles showing of message for notifications.
 */
 function showMessage$2(message) {
-	const root = _root$5();
+	const root = _root$6();
 	const infoMsg = root.querySelector(".info_msg");
 	const someNotifs = root.querySelector(".some_notifs");
 	if (infoMsg) infoMsg.textContent = message;
@@ -444959,7 +445983,7 @@ function onItemOver$5(event, element) {
 	};
 	else if (element.classList.contains("resultitem")) item = ReformUIState.resultItem;
 	else item = InventoryController.getItemByIndex(idx);
-	const overlay = _root$5().querySelector(".overlay");
+	const overlay = _root$6().querySelector(".overlay");
 	if (!overlay) return;
 	overlay.style.display = "block";
 	overlay.textContent = DB.getItemName(item, { showItemOptions: false });
@@ -444989,7 +446013,7 @@ function onItemOver$5(event, element) {
 * Hide the item name
 */
 function onItemOut$5() {
-	const overlay = _root$5().querySelector(".overlay");
+	const overlay = _root$6().querySelector(".overlay");
 	if (overlay) overlay.style.display = "none";
 }
 /**
@@ -445082,7 +446106,7 @@ var init_ItemReform = __esmMin((() => {
 	* Once append
 	*/
 	ItemReform.onAppend = function onAppend() {
-		const root = _root$5();
+		const root = _root$6();
 		const details = root.querySelector(".information_details");
 		const reformEnabled = root.querySelector(".reform_enabled");
 		const reformDisabled = root.querySelector(".reform_disabled");
@@ -445094,7 +446118,7 @@ var init_ItemReform = __esmMin((() => {
 	* Once removed from html
 	*/
 	ItemReform.onRemove = function onRemove() {
-		const root = _root$5();
+		const root = _root$6();
 		ReformInfo = {};
 		SelectedReformInfo = {};
 		const availableMatList = root.querySelector(".available_material_list");
@@ -445128,7 +446152,7 @@ var init_ItemReform = __esmMin((() => {
 	* Initialize UI
 	*/
 	ItemReform.init = function init() {
-		const root = _root$5();
+		const root = _root$6();
 		Object.assign(this._host.style, {
 			top: "200px",
 			left: "480px"
@@ -445203,7 +446227,7 @@ var init_LaphineSys$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$4() {
+function _root$5() {
 	return LaphineSys._shadow || LaphineSys._host;
 }
 /**
@@ -445232,7 +446256,7 @@ function onOpenLaphineUI(pkt) {
 function onUpdateLaphineUI() {
 	const item = InventoryController.getItemById(LaphineUIState.itemId);
 	if (!item) return false;
-	const root = _root$4();
+	const root = _root$5();
 	root.querySelector(".item_text").textContent = DB.getItemName(item);
 	root.querySelector(".mat_info_list").textContent = LaphineUIState.needSourceString;
 	root.querySelector(".mat_count_needed").textContent = LaphineUIState.needCount;
@@ -445253,7 +446277,7 @@ function GetInventoryItemsById$1(id) {
 * Populates the list of available materials.
 */
 function populateAvailableMatList() {
-	const availableMatList = _root$4().querySelector(".available_mat_list");
+	const availableMatList = _root$5().querySelector(".available_mat_list");
 	availableMatList.innerHTML = "";
 	LaphineUIState.sourceItems.forEach((sourceItem) => {
 		GetInventoryItemsById$1(sourceItem.id).forEach((inventoryItem) => {
@@ -445265,7 +446289,7 @@ function populateAvailableMatList() {
 * Handles the addition of an item in the UI from the available materials list.
 */
 function onAddMaterialItem$1(item, inventory_count, source_needcount, source_iconname) {
-	const availableMatList = _root$4().querySelector(".available_mat_list");
+	const availableMatList = _root$5().querySelector(".available_mat_list");
 	let isSelectable;
 	if (item.type === ItemType_default.WEAPON || item.type === ItemType_default.ARMOR) isSelectable = item.RefiningLevel >= LaphineUIState.needRefineMin && item.RefiningLevel <= LaphineUIState.needRefineMax;
 	else isSelectable = inventory_count >= source_needcount;
@@ -445315,7 +446339,7 @@ function onItemSelect$1(e) {
 		e.stopImmediatePropagation();
 		return;
 	}
-	const root = _root$4();
+	const root = _root$5();
 	root.querySelectorAll(".name").forEach((el) => el.classList.remove("selected"));
 	const nameEl = root.querySelector(`.item[data-index="${item.index}"] .name`);
 	if (nameEl) nameEl.classList.add("selected");
@@ -445324,7 +446348,7 @@ function onItemSelect$1(e) {
 * Submits a selected item and updates the UI accordingly.
 */
 function onSubmitItem$1() {
-	const root = _root$4();
+	const root = _root$5();
 	if (parseInt(root.querySelector(".mat_count_submitted").textContent, 10) >= parseInt(root.querySelector(".mat_count_needed").textContent, 10)) return;
 	const selectedItem = root.querySelector(".item .name.selected");
 	let idx;
@@ -445355,7 +446379,7 @@ function onSubmitItem$1() {
 }
 function onUpdateSubmitList$1(item) {
 	const it = DB.getItemInfo(item.ITID);
-	const root = _root$4();
+	const root = _root$5();
 	const submittedMatList = root.querySelector(".submitted_mat_list");
 	const sourceItem = LaphineUIState.sourceItems.find((si) => si.id === item.ITID);
 	const itemCount = item.type === ItemType_default.WEAPON || item.type === ItemType_default.ARMOR ? 1 : sourceItem.count;
@@ -445390,7 +446414,7 @@ function onUpdateSubmitList$1(item) {
 * Adjusts the layout of the submitted materials list.
 */
 function adjustSubmittedMatList() {
-	const submittedMatList = _root$4().querySelector(".submitted_mat_list");
+	const submittedMatList = _root$5().querySelector(".submitted_mat_list");
 	const numItems = submittedMatList.querySelectorAll(".item").length;
 	const numRows = Math.ceil(numItems / 5);
 	submittedMatList.style.top = `${145 - (numRows - 1) * 28}px`;
@@ -445404,7 +446428,7 @@ function onItemRemove$1() {
 	if (item) onRemoveItemSubmitList$1(item, this);
 }
 function onRemoveItemSubmitList$1(item, element = null) {
-	const root = _root$4();
+	const root = _root$5();
 	const itemIndex = LaphineSys.submittedItems.findIndex((submittedItem) => submittedItem.index === item.index);
 	if (itemIndex !== -1) {
 		LaphineSys.submittedItems.splice(itemIndex, 1);
@@ -445424,7 +446448,7 @@ function onRemoveItemSubmitList$1(item, element = null) {
 * Handles the changes in UI when submitting and removing item from submitted list.
 */
 function updateAvailableMatList$1(itemId, itemIndex, countChange, increase) {
-	const availableMatList = _root$4().querySelector(".available_mat_list");
+	const availableMatList = _root$5().querySelector(".available_mat_list");
 	let itemExists = false;
 	availableMatList.querySelectorAll(".item").forEach((el) => {
 		const idx = parseInt(el.getAttribute("data-index"), 10);
@@ -445464,7 +446488,7 @@ function updateAvailableMatList$1(itemId, itemIndex, countChange, increase) {
 * Handles showing of message for notifications.
 */
 function showMessage$1(message) {
-	const root = _root$4();
+	const root = _root$5();
 	const infoMsg = root.querySelector(".info_msg");
 	if (infoMsg) {
 		infoMsg.textContent = "";
@@ -445500,7 +446524,7 @@ function onItemOver$4() {
 	const idx = parseInt(this.getAttribute("data-index"), 10);
 	const item = InventoryController.getItemByIndex(idx);
 	if (!item) return;
-	const root = _root$4();
+	const root = _root$5();
 	const overlay = root.querySelector(".overlay");
 	const parentContainer = this.closest(".available_mat_list") || this.closest(".submitted_mat_list");
 	if (!parentContainer) return;
@@ -445521,7 +446545,7 @@ function onItemOver$4() {
 * Hide the item name
 */
 function onItemOut$4() {
-	const root = _root$4();
+	const root = _root$5();
 	root.querySelector(".overlay").style.display = "none";
 }
 /**
@@ -445574,7 +446598,7 @@ function onSubmitItemDrop$1(event) {
 		return;
 	}
 	if (data.type !== "item") return;
-	const root = _root$4();
+	const root = _root$5();
 	if (parseInt(root.querySelector(".mat_count_submitted").textContent, 10) >= parseInt(root.querySelector(".mat_count_needed").textContent, 10)) return;
 	if (LaphineSys.submittedItems.some((submittedItem) => submittedItem.index === item.index)) return;
 	if (!LaphineUIState.sourceItems.find((si) => si.id === item.ITID)) return;
@@ -445595,7 +446619,7 @@ function onRemoveSubmitDrop$1(event) {
 	}
 	if (data.type !== "item") return;
 	if (!item) return;
-	const element = _root$4().querySelector(`.submitted_mat_list .item[data-index="${item.index}"]`);
+	const element = _root$5().querySelector(`.submitted_mat_list .item[data-index="${item.index}"]`);
 	onRemoveItemSubmitList$1(item, element);
 }
 /**
@@ -445666,7 +446690,7 @@ var init_LaphineSys = __esmMin((() => {
 	* Once append
 	*/
 	LaphineSys.onAppend = function onAppend() {
-		const root = _root$4();
+		const root = _root$5();
 		root.querySelector(".some_notifs").style.display = "none";
 		root.querySelector(".make_enabled").style.display = "none";
 		root.querySelector(".make_disabled").style.display = "block";
@@ -445675,7 +446699,7 @@ var init_LaphineSys = __esmMin((() => {
 	* Once removed from html
 	*/
 	LaphineSys.onRemove = function onRemove() {
-		const root = _root$4();
+		const root = _root$5();
 		LaphineSys.submittedItems.length = 0;
 		root.querySelector(".submit_button_enabled").style.display = "block";
 		root.querySelector(".submit_button_disabled").style.display = "none";
@@ -445687,7 +446711,7 @@ var init_LaphineSys = __esmMin((() => {
 	* Initialize UI
 	*/
 	LaphineSys.init = function init() {
-		const root = _root$4();
+		const root = _root$5();
 		root.querySelector(".mat_count_submitted").textContent = "0";
 		root.querySelector(".submit_button_disabled").style.display = "none";
 		root.querySelector(".some_notifs").style.display = "none";
@@ -445799,7 +446823,7 @@ var init_LaphineUpg$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$3() {
+function _root$4() {
 	return LaphineUpg._shadow || LaphineUpg._host;
 }
 /**
@@ -445839,7 +446863,7 @@ function onOpenLaphineUpgUI(pkt) {
 function onUpdateLaphineUpgUI() {
 	const item = InventoryController.getItemById(LaphineUpgUIState.itemId);
 	if (!item) return false;
-	const root = _root$3();
+	const root = _root$4();
 	root.querySelector(".item_text").textContent = DB.getItemName(item);
 	root.querySelector(".mat_info_list").textContent = LaphineUpgUIState.needSourceString;
 }
@@ -445859,7 +446883,7 @@ function GetInventoryItemsById(id) {
 * Populates the list of available materials.
 */
 function populateAvailableUpgMatList() {
-	const availableMatList = _root$3().querySelector(".available_mat_list");
+	const availableMatList = _root$4().querySelector(".available_mat_list");
 	availableMatList.innerHTML = "";
 	LaphineUpgUIState.targetItems.forEach((targetItem) => {
 		GetInventoryItemsById(targetItem.id).forEach((inventoryItem) => {
@@ -445884,7 +446908,7 @@ function populateAvailableUpgMatList() {
 * Handles the addition of an item in the UI from the available materials list.
 */
 function onAddMaterialItem(item, target_iconname) {
-	const availableMatList = _root$3().querySelector(".available_mat_list");
+	const availableMatList = _root$4().querySelector(".available_mat_list");
 	const newItemHTML = `<div class="item" data-index="${item.index}" draggable="true"><div class="icon"></div><div class="name">${DB.getItemName(item, {
 		showItemGrade: false,
 		showItemSlots: false
@@ -445928,7 +446952,7 @@ function onItemSelect(e) {
 		e.stopImmediatePropagation();
 		return;
 	}
-	const root = _root$3();
+	const root = _root$4();
 	root.querySelectorAll(".name").forEach((el) => el.classList.remove("selected"));
 	const nameEl = root.querySelector(`.item[data-index="${item.index}"] .name`);
 	if (nameEl) nameEl.classList.add("selected");
@@ -445937,7 +446961,7 @@ function onItemSelect(e) {
 * Submits a selected item and updates the UI accordingly.
 */
 function onSubmitItem() {
-	const root = _root$3();
+	const root = _root$4();
 	const selectedItem = root.querySelector(".item .name.selected");
 	let idx;
 	if (selectedItem) idx = parseInt(selectedItem.closest(".item").getAttribute("data-index"), 10);
@@ -445954,7 +446978,7 @@ function onSubmitItem() {
 */
 function onUpdateSubmitList(item) {
 	const it = DB.getItemInfo(item.ITID);
-	const root = _root$3();
+	const root = _root$4();
 	const submittedMatList = root.querySelector(".submitted_mat_list");
 	const newItemHTML = `<div class="item" data-index="${item.index}" draggable="true"><div class="icon"></div></div>`;
 	submittedMatList.insertAdjacentHTML("beforeend", newItemHTML);
@@ -445992,7 +447016,7 @@ function onItemRemove() {
 * Removes an item from the submitted items list and updates the UI accordingly.
 */
 function onRemoveItemSubmitList(item, element = null) {
-	const root = _root$3();
+	const root = _root$4();
 	if (LaphineUpg.submittedIndex !== -1) {
 		LaphineUpg.submittedIndex = 0;
 		if (!element) element = root.querySelector(`.submitted_mat_list .item[data-index="${item.index}"]`);
@@ -446008,7 +447032,7 @@ function onRemoveItemSubmitList(item, element = null) {
 * Handles the changes in UI when submitting and removing item from submitted list.
 */
 function updateAvailableMatList(itemId, itemIndex, remove) {
-	const availableMatList = _root$3().querySelector(".available_mat_list");
+	const availableMatList = _root$4().querySelector(".available_mat_list");
 	let itemExists = false;
 	availableMatList.querySelectorAll(".item").forEach((el) => {
 		const idx = parseInt(el.getAttribute("data-index"), 10);
@@ -446033,7 +447057,7 @@ function updateAvailableMatList(itemId, itemIndex, remove) {
 * Handles showing of message for notifications.
 */
 function showMessage(message) {
-	const root = _root$3();
+	const root = _root$4();
 	const infoMsg = root.querySelector(".info_msg");
 	if (infoMsg) {
 		infoMsg.textContent = "";
@@ -446051,7 +447075,7 @@ function onRequestLaphineUpg() {
 	pkt.itemId = LaphineUpgUIState.itemId;
 	pkt.item_index = LaphineUpg.submittedIndex;
 	Network.sendPacket(pkt);
-	const root = _root$3();
+	const root = _root$4();
 	root.querySelector(".make_enabled").style.display = "none";
 	root.querySelector(".make_disabled").style.display = "block";
 }
@@ -446062,7 +447086,7 @@ function onItemOver$3() {
 	const idx = parseInt(this.getAttribute("data-index"), 10);
 	const item = InventoryController.getItemByIndex(idx);
 	if (!item) return;
-	const root = _root$3();
+	const root = _root$4();
 	const overlay = root.querySelector(".overlay");
 	const parentContainer = this.closest(".available_mat_list") || this.closest(".submitted_mat_list");
 	if (!parentContainer) return;
@@ -446086,7 +447110,7 @@ function onItemOver$3() {
 * Hide the item name
 */
 function onItemOut$3() {
-	const root = _root$3();
+	const root = _root$4();
 	root.querySelector(".overlay").style.display = "none";
 }
 /**
@@ -446140,7 +447164,7 @@ function onSubmitItemDrop(event) {
 	}
 	if (data.type !== "item") return;
 	if (!item) return;
-	const root = _root$3();
+	const root = _root$4();
 	if (LaphineUpg.submittedIndex !== 0) return;
 	if (root.querySelector(".submitted_mat_list .item")) return;
 	if (!LaphineUpgUIState.targetItems.find((si) => si.id === item.ITID)) return;
@@ -446161,7 +447185,7 @@ function onRemoveSubmitDrop(event) {
 	}
 	if (data.type !== "item") return;
 	if (!item) return;
-	const element = _root$3().querySelector(`.submitted_mat_list .item[data-index="${item.index}"]`);
+	const element = _root$4().querySelector(`.submitted_mat_list .item[data-index="${item.index}"]`);
 	onRemoveItemSubmitList(item, element);
 }
 /**
@@ -446233,7 +447257,7 @@ var init_LaphineUpg = __esmMin((() => {
 	* Once append
 	*/
 	LaphineUpg.onAppend = function onAppend() {
-		const root = _root$3();
+		const root = _root$4();
 		root.querySelector(".some_notifs").style.display = "none";
 		root.querySelector(".make_enabled").style.display = "none";
 		root.querySelector(".make_disabled").style.display = "block";
@@ -446242,7 +447266,7 @@ var init_LaphineUpg = __esmMin((() => {
 	* Once removed from html
 	*/
 	LaphineUpg.onRemove = function onRemove() {
-		const root = _root$3();
+		const root = _root$4();
 		LaphineUpg.submittedIndex = 0;
 		root.querySelector(".submit_button_enabled").style.display = "block";
 		root.querySelector(".submit_button_disabled").style.display = "none";
@@ -446254,7 +447278,7 @@ var init_LaphineUpg = __esmMin((() => {
 	* Initialize UI
 	*/
 	LaphineUpg.init = function init() {
-		const root = _root$3();
+		const root = _root$4();
 		root.querySelector(".submit_button_disabled").style.display = "none";
 		root.querySelector(".some_notifs").style.display = "none";
 		this._host.style.top = "200px";
@@ -446351,6 +447375,410 @@ var init_LaphineUpg = __esmMin((() => {
 	Network.hookPacket(PACKET.ZC.ACK_RANDOM_UPGRADE_ITEM, onLaphineUpgResult);
 	LaphineUpg_default = UIManager.addComponent(LaphineUpg);
 }));
+// src/UI/Components/SelectPackageItemBox/SelectPackageItemBox.html?raw
+var SelectPackageItemBox_default$2;
+var init_SelectPackageItemBox$2 = __esmMin((() => {
+	SelectPackageItemBox_default$2 = "<div id=\"SelectPackageItemBox\">\r\n	<div class=\"body\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<div class=\"title\"></div>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n			down=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<div class=\"list tabs\"></div>\r\n	<div class=\"list items\"></div>\r\n\r\n	<div class=\"btnbar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/btnbar_left2.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/btnbar_right2.bmp\"></ui-image></div>\r\n	</div>\r\n	<div class=\"button ok disabled\">\r\n		<div class=\"face\"></div>\r\n		<span class=\"label\"></span>\r\n	</div>\r\n	<div class=\"button cancel\">\r\n		<div class=\"face\"></div>\r\n		<span class=\"label\"></span>\r\n	</div>\r\n\r\n	<div class=\"overlay\"></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/SelectPackageItemBox/SelectPackageItemBox.css?raw
+var SelectPackageItemBox_default$1;
+var init_SelectPackageItemBox$1 = __esmMin((() => {
+	SelectPackageItemBox_default$1 = "/*\r\n * CUISelectPackageItemBox: a 387x283 frame, its lists and buttons placed by\r\n * OnCreate.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#SelectPackageItemBox {\r\n	position: relative;\r\n	width: 387px;\r\n	height: 283px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#SelectPackageItemBox .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n}\r\n\r\n/* Title bar: titlebar_left, titlebar_mid tiled, titlebar_right; the system\r\n   button at (3, 3), the box's name at (18, 0), close at (373, 3) */\r\n#SelectPackageItemBox .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#SelectPackageItemBox .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	background-repeat: repeat-x;\r\n}\r\n#SelectPackageItemBox .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#SelectPackageItemBox .titlebar .left {\r\n	left: 0;\r\n}\r\n#SelectPackageItemBox .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#SelectPackageItemBox .titlebar .right {\r\n	right: 0;\r\n}\r\n#SelectPackageItemBox .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#SelectPackageItemBox .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 250px;\r\n	height: 17px;\r\n	line-height: 19px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n#SelectPackageItemBox .titlebar .close {\r\n	position: absolute;\r\n	left: 373px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n}\r\n\r\n/* Two CUIListBoxEx, rows 34 high: the tabs at (1, 17), 172x238, their\r\n   scroll bar on the left; the items at (173, 17), 213x238, the scroll bar\r\n   on the right */\r\n#SelectPackageItemBox .list {\r\n	position: absolute;\r\n	top: 17px;\r\n	height: 238px;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#SelectPackageItemBox .list.tabs {\r\n	left: 1px;\r\n	width: 172px;\r\n	/* the tabs stay at x 13, with or without the bar */\r\n	padding-right: 0 !important;\r\n}\r\n#SelectPackageItemBox .list.tabs > .ro-custom-scrollbar {\r\n	left: 0;\r\n	right: auto;\r\n}\r\n#SelectPackageItemBox .list.items {\r\n	left: 173px;\r\n	width: 213px;\r\n}\r\n\r\n/* A tab: btn_set_list, or btn_set_press when chosen or under the mouse; its\r\n   name at (11, 0) in 148x34, centred on the row */\r\n#SelectPackageItemBox .tab {\r\n	position: relative;\r\n	width: 159px;\r\n	height: 34px;\r\n	margin-left: 13px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SelectPackageItemBox .tab .name {\r\n	position: absolute;\r\n	left: 11px;\r\n	top: 0;\r\n	width: 148px;\r\n	height: 34px;\r\n	line-height: 36px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n\r\n/* An item: item_list (_time, _ranop, _timeran), the item at (6, 5), its\r\n   name at (45, 5) in 148x24, centred and cut to fit */\r\n#SelectPackageItemBox .item {\r\n	position: relative;\r\n	width: 200px;\r\n	height: 34px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SelectPackageItemBox .item .icon {\r\n	position: absolute;\r\n	left: 6px;\r\n	top: 5px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SelectPackageItemBox .item .grade {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 12px;\r\n	width: 12px;\r\n	height: 12px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SelectPackageItemBox .item .count {\r\n	position: absolute;\r\n	right: -1px;\r\n	bottom: -1px;\r\n	font-size: 11px;\r\n	line-height: 11px;\r\n	text-shadow:\r\n		1px 0 white,\r\n		-1px 0 white,\r\n		0 1px white,\r\n		0 -1px white;\r\n}\r\n#SelectPackageItemBox .item .name {\r\n	position: absolute;\r\n	left: 45px;\r\n	top: 5px;\r\n	width: 148px;\r\n	height: 24px;\r\n	line-height: 26px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	text-shadow: 1px 1px #e7e7e7;\r\n}\r\n\r\n/* DrawButtonBar(2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#SelectPackageItemBox .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#SelectPackageItemBox .btnbar .piece {\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#SelectPackageItemBox .btnbar .left {\r\n	left: 0;\r\n}\r\n#SelectPackageItemBox .btnbar .mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n#SelectPackageItemBox .btnbar .right {\r\n	right: 0;\r\n}\r\n\r\n/* CUIBasicButton: btn_<state>_left, _mid tiled, _right, 42x20 (SetAutoWidth\r\n   widens it only past the width of its label in Gulim, so \"Confirm\" in Arial\r\n   runs over its edges); the label centred, in black over a lighter copy one\r\n   pixel down and right (white under black when hovered) */\r\n#SelectPackageItemBox .button {\r\n	position: absolute;\r\n	top: 259px;\r\n	width: 42px;\r\n	height: 20px;\r\n	cursor: pointer;\r\n}\r\n#SelectPackageItemBox .button.ok {\r\n	left: 279px;\r\n}\r\n#SelectPackageItemBox .button.cancel {\r\n	left: 331px;\r\n}\r\n#SelectPackageItemBox .button .face {\r\n	position: absolute;\r\n	inset: 0;\r\n	background-repeat: no-repeat, no-repeat, repeat-x;\r\n	background-position:\r\n		left top,\r\n		right top,\r\n		6px top;\r\n	background-size:\r\n		6px 20px,\r\n		6px 20px,\r\n		calc(100% - 12px) 20px;\r\n}\r\n#SelectPackageItemBox .button .label {\r\n	position: absolute;\r\n	left: 50%;\r\n	top: 0;\r\n	transform: translateX(-50%);\r\n	height: 20px;\r\n	line-height: 20px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n}\r\n#SelectPackageItemBox .button.hover .label {\r\n	text-shadow: -1px -1px white;\r\n	transform: translate(calc(1px - 50%), 1px);\r\n}\r\n#SelectPackageItemBox .button.down .label {\r\n	text-shadow: 1px 1px #c7a796;\r\n}\r\n#SelectPackageItemBox .button.disabled {\r\n	cursor: default;\r\n}\r\n#SelectPackageItemBox .button.disabled .label {\r\n	color: #6f6f6f;\r\n	text-shadow: 1px 1px #e2e2e2;\r\n}\r\n\r\n/* The item's name under the mouse */\r\n#SelectPackageItemBox .overlay {\r\n	position: absolute;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	border-radius: 3px;\r\n	padding: 4px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n	pointer-events: none;\r\n}\r\n";
+}));
+// src/UI/Components/SelectPackageItemBox/SelectPackageItemBox.js
+/**
+* Load an interface bitmap once, then hand its URL over
+*
+* @param {string} path - under the interface folder
+* @param {function} callback
+*/
+function loadImage$1(path, callback) {
+	if (_images$1[path]) {
+		callback(_images$1[path]);
+		return;
+	}
+	Client.loadFile(DB.INTERFACE_PATH + path, (url) => {
+		_images$1[path] = url;
+		callback(url);
+	});
+}
+/**
+* CUIBasicButton::Paint: left, right and the middle tiled between them
+*
+* @param {HTMLElement} button
+* @param {string} state - normal, hover, down or disabled
+*/
+function paintButton$1(button, state) {
+	const face = button.querySelector(".face");
+	const name = BUTTON_FACES[state];
+	const parts = [
+		"left",
+		"right",
+		"mid"
+	].map((part) => `basic_interface/btn_${name}_${part}.bmp`);
+	const urls = [];
+	parts.forEach((path, i) => {
+		loadImage$1(path, (url) => {
+			urls[i] = url;
+			if (urls.filter(Boolean).length === parts.length && button.dataset.state === state) face.style.backgroundImage = urls.map((u) => `url(${u})`).join(", ");
+		});
+	});
+	button.dataset.state = state;
+	button.classList.toggle("hover", state === "hover");
+	button.classList.toggle("down", state === "down");
+}
+/**
+* A basic button: its label, its states and what a click does
+*
+* @param {HTMLElement} button
+* @param {string} label
+* @param {function} onClick
+*/
+function setupButton(button, label, onClick) {
+	button.querySelector(".label").textContent = label;
+	const state = () => button.classList.contains("disabled") ? "disabled" : "normal";
+	paintButton$1(button, state());
+	button.addEventListener("mouseenter", () => !button.classList.contains("disabled") && paintButton$1(button, "hover"));
+	button.addEventListener("mouseleave", () => paintButton$1(button, state()));
+	button.addEventListener("mousedown", (event) => {
+		event.stopPropagation();
+		if (event.button === 0 && !button.classList.contains("disabled")) paintButton$1(button, "down");
+	});
+	button.addEventListener("mouseup", (event) => {
+		if (event.button !== 0 || button.dataset.state !== "down") return;
+		paintButton$1(button, "hover");
+		onClick();
+	});
+}
+/**
+* Close the confirmation if it is still open
+*/
+function closePrompt() {
+	if (_prompt$1 && _prompt$1.__active) _prompt$1.remove();
+	_prompt$1 = null;
+}
+/**
+* A set's entry as an identified item (CSelectPackageItemMgr::AddItem)
+*
+* @param {object} entry
+* @return {object}
+*/
+function toItem(entry) {
+	return {
+		ITID: entry.ITID,
+		count: entry.count,
+		IsIdentified: 1,
+		RefiningLevel: entry.RefiningLevel,
+		enchantgrade: entry.enchantgrade,
+		type: entry.type,
+		slot: {
+			card1: 0,
+			card2: 0,
+			card3: 0,
+			card4: 0
+		},
+		Options: []
+	};
+}
+/**
+* getItemName marks up a forged weapon's maker (<font color>); only its text
+* is drawn
+*
+* @param {string} html
+* @return {string}
+*/
+function plainText(html) {
+	const template = document.createElement("template");
+	template.innerHTML = html;
+	return template.content.textContent;
+}
+var MSI$5, BUTTON_FACES, SelectPackageItemBox, _box, _tabs$1, _selected, _prompt$1, _images$1, SelectPackageItemBox_default;
+var init_SelectPackageItemBox = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	init_SessionStorage();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_PacketVerManager();
+	init_StatusState();
+	init_SelectPackageItemTable();
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_ChatBox();
+	init_Trade$1();
+	init_ItemInfo();
+	init_Elements();
+	init_SelectPackageItemBox$2();
+	init_SelectPackageItemBox$1();
+	MSI$5 = {
+		CANT_USE_WHEN_OPENED_EXCHANGEWND: 1699,
+		SWAP_EQUIPITEM_FAIL_DEAD: 2999,
+		CLOSE: 3045,
+		OK: 3384,
+		PACKAGEITEM_SLEEPSTONECURSEFAIL: 3970,
+		PACKAGEITEM_BURROWFAIL: 3971,
+		PACKAGEITEM_SELECT: 3975
+	};
+	BUTTON_FACES = {
+		normal: "out",
+		hover: "over",
+		down: "press",
+		disabled: "disable"
+	};
+	SelectPackageItemBox = new GUIComponent("SelectPackageItemBox", SelectPackageItemBox_default$1);
+	SelectPackageItemBox.render = () => SelectPackageItemBox_default$2;
+	SelectPackageItemBox.captureKeyEvents = true;
+	_box = null;
+	_tabs$1 = [];
+	_selected = -1;
+	_prompt$1 = null;
+	_images$1 = {};
+	SelectPackageItemBox.init = function init() {
+		const root = this.getRoot();
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
+		setupButton(root.querySelector(".button.ok"), DB.getMessage(MSI$5.OK, "OK"), () => this.confirm());
+		setupButton(root.querySelector(".button.cancel"), DB.getMessage(MSI$5.CLOSE, "Close"), () => this.remove());
+		root.querySelectorAll(".list").forEach((list) => {
+			list.addEventListener("wheel", (event) => {
+				event.preventDefault();
+				event.stopPropagation();
+				list.scrollTop += event.deltaY > 0 ? 34 : -34;
+			}, {
+				capture: true,
+				passive: false
+			});
+			list.addEventListener("mousedown", (event) => event.stopPropagation());
+		});
+		const items = root.querySelector(".list.items");
+		items.addEventListener("mouseover", (event) => this.showName(event.target.closest(".item")));
+		items.addEventListener("mouseleave", () => this.showName(null));
+		items.addEventListener("contextmenu", (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			const row = event.target.closest(".item");
+			if (row) this.showInfo(_tabs$1[_selected].items[Number(row.dataset.index)]);
+		});
+	};
+	/**
+	* CSelectPackageItemMgr::OpenItem: a box from the table opens here
+	*
+	* @param {object} item - the box, from the inventory
+	* @return {boolean} the box was opened, so the use is not sent
+	*/
+	SelectPackageItemBox.openItem = function openItem(item) {
+		if (PacketVerManager_default.value < 20220216 || !item || !SelectPackageItemTable.has(item.ITID)) return false;
+		this.open(item);
+		return true;
+	};
+	/**
+	* CUISelectPackageItemBox::Open: the box's sets, none chosen
+	*
+	* @param {object} item - the box
+	*/
+	SelectPackageItemBox.open = function open(item) {
+		if (this.__active) this.remove();
+		_box = item;
+		_tabs$1 = SelectPackageItemTable.get(item.ITID);
+		_selected = -1;
+		this.append();
+		const root = this.getRoot();
+		const it = DB.getItemInfo(item.ITID);
+		root.querySelector(".title").textContent = it && it.identifiedDisplayName || "";
+		root.querySelector(".list.tabs").scrollTop = 0;
+		this.ui.css({
+			left: Math.floor((Renderer.width - 387) / 2),
+			top: Math.floor((Renderer.height - 283) / 2)
+		});
+		this._fixPositionOverflow();
+		const ok = root.querySelector(".button.ok");
+		ok.classList.remove("disabled");
+		paintButton$1(ok, "normal");
+		this.renderTabs();
+		this.renderItems();
+	};
+	/**
+	* The sets, the chosen one (or the one under the mouse) on btn_set_press
+	*/
+	SelectPackageItemBox.renderTabs = function renderTabs() {
+		const list = this.getRoot().querySelector(".list.tabs");
+		list.textContent = "";
+		_tabs$1.forEach((tab, index) => {
+			const row = document.createElement("div");
+			row.className = "tab";
+			const name = document.createElement("div");
+			name.className = "name";
+			name.textContent = tab.name;
+			row.appendChild(name);
+			const paint = (hover) => {
+				loadImage$1(`selectpackage/btn_set_${hover || index === _selected ? "press" : "list"}.bmp`, (url) => row.style.backgroundImage = `url(${url})`);
+			};
+			paint(false);
+			row.addEventListener("mouseenter", () => paint(true));
+			row.addEventListener("mouseleave", () => paint(false));
+			row.addEventListener("mousedown", (event) => {
+				if (event.button === 0) this.select(index);
+			});
+			list.appendChild(row);
+		});
+	};
+	/**
+	* OnSelectTab: the items of the chosen set
+	*
+	* @param {number} index
+	*/
+	SelectPackageItemBox.select = function select(index) {
+		if (index === _selected) return;
+		_selected = index;
+		this.renderTabs();
+		this.getRoot().querySelector(".list.items").scrollTop = 0;
+		this.renderItems();
+	};
+	/**
+	* BindItem: item_list, item_list_time (rented), item_list_ranop (random
+	* options) or item_list_timeran, the item with its grade and amount, and
+	* its name
+	*/
+	SelectPackageItemBox.renderItems = function renderItems() {
+		const list = this.getRoot().querySelector(".list.items");
+		list.textContent = "";
+		this.showName(null);
+		const tab = _tabs$1[_selected];
+		if (!tab) return;
+		tab.items.forEach((entry, index) => {
+			const item = toItem(entry);
+			const row = document.createElement("div");
+			row.className = "item";
+			row.dataset.index = String(index);
+			let background = "item_list";
+			if (entry.hours > 0) background = entry.randomOption ? "item_list_timeran" : "item_list_time";
+			else if (entry.randomOption) background = "item_list_ranop";
+			loadImage$1(`selectpackage/${background}.bmp`, (url) => row.style.backgroundImage = `url(${url})`);
+			const icon = document.createElement("div");
+			icon.className = "icon";
+			const it = DB.getItemInfo(item.ITID);
+			if (it) Client.loadFile(DB.INTERFACE_PATH + "item/" + it.identifiedResourceName + ".bmp", (url) => icon.style.backgroundImage = `url(${url})`);
+			if (item.enchantgrade) {
+				const grade = document.createElement("div");
+				grade.className = "grade";
+				loadImage$1(`grade_enchant/grade_icon${item.enchantgrade}.bmp`, (url) => grade.style.backgroundImage = `url(${url})`);
+				icon.appendChild(grade);
+			}
+			const count = document.createElement("div");
+			count.className = "count";
+			count.textContent = String(item.count);
+			icon.appendChild(count);
+			row.appendChild(icon);
+			const name = document.createElement("div");
+			name.className = "name";
+			name.textContent = plainText(DB.getItemName(item));
+			row.appendChild(name);
+			list.appendChild(row);
+		});
+	};
+	/**
+	* The item's name by the mouse (showNameTooltip)
+	*
+	* @param {HTMLElement|null} row
+	*/
+	SelectPackageItemBox.showName = function showName(row) {
+		const overlay = this.getRoot().querySelector(".overlay");
+		const tab = _tabs$1[_selected];
+		if (!row || !tab) {
+			overlay.style.display = "none";
+			return;
+		}
+		const item = toItem(tab.items[Number(row.dataset.index)]);
+		overlay.textContent = plainText(DB.getItemName(item));
+		overlay.style.display = "block";
+		const box = this.getRoot().querySelector("#SelectPackageItemBox").getBoundingClientRect();
+		const rect = row.querySelector(".icon").getBoundingClientRect();
+		overlay.style.left = `${rect.right - box.left + 4}px`;
+		overlay.style.top = `${rect.top - box.top - 2}px`;
+	};
+	/**
+	* Right click: the item's description (allowItemInfo)
+	*
+	* @param {object} entry
+	*/
+	SelectPackageItemBox.showInfo = function showInfo(entry) {
+		if (!entry) return;
+		const item = toItem(entry);
+		if (ItemInfo_default.uid === item.ITID) {
+			ItemInfo_default.remove();
+			return;
+		}
+		ItemInfo_default.append();
+		ItemInfo_default.uid = item.ITID;
+		ItemInfo_default.setItem(item);
+	};
+	/**
+	* OnOk: ask, then send the chosen set
+	*/
+	SelectPackageItemBox.confirm = function confirm() {
+		const tab = _tabs$1[_selected];
+		if (!tab || !_box) return;
+		const box = _box;
+		const text = DB.getMessage(MSI$5.PACKAGEITEM_SELECT).replace("%s", tab.name);
+		closePrompt();
+		_prompt$1 = UIManager.showPromptBox(text, "ok", "cancel", () => {
+			_prompt$1 = null;
+			if (this.__active && _box === box) this.use(box, tab.id);
+		}, () => {
+			_prompt$1 = null;
+		});
+	};
+	/**
+	* CGameMode MM_USE_PACKAGEITEM: refused while trading, dead, hidden,
+	* asleep or stoned; otherwise sent, and the window closed
+	*
+	* @param {object} box - the box
+	* @param {number} group - the set's group
+	*/
+	SelectPackageItemBox.use = function use(box, group) {
+		const entity = SessionStorage_default.Entity;
+		let message = 0;
+		if (Trade_default.__active) message = MSI$5.CANT_USE_WHEN_OPENED_EXCHANGEWND;
+		else if (entity && entity.action === entity.ACTION.DIE) message = MSI$5.SWAP_EQUIPITEM_FAIL_DEAD;
+		else if (entity && entity.effectState & StatusState_default.EffectState.HIDE) message = MSI$5.PACKAGEITEM_BURROWFAIL;
+		else if (entity && (entity.bodyState === StatusState_default.BodyState.SLEEP || entity.bodyState === StatusState_default.BodyState.STONE)) message = MSI$5.PACKAGEITEM_SLEEPSTONECURSEFAIL;
+		if (message) {
+			ChatBox_default.addText(DB.getMessage(message), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			return;
+		}
+		const pkt = new PACKET.CZ.USE_PACKAGEITEM();
+		pkt.index = box.index;
+		pkt.AID = SessionStorage_default.AID;
+		pkt.itemID = box.ITID;
+		pkt.BoxIndex = group;
+		Network.sendPacket(pkt);
+		this.remove();
+	};
+	/**
+	* Escape closes the window
+	*
+	* @param {object} event
+	* @return {boolean}
+	*/
+	SelectPackageItemBox.onKeyDown = function onKeyDown(event) {
+		if ((event.which || event.keyCode) === KEYS.ESCAPE) {
+			this.remove();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	SelectPackageItemBox.onRemove = function onRemove() {
+		closePrompt();
+		_box = null;
+		_tabs$1 = [];
+		_selected = -1;
+		if (this.__loaded) this.showName(null);
+	};
+	SelectPackageItemBox_default = UIManager.addComponent(SelectPackageItemBox);
+}));
 // src/UI/Components/Rodex/RodexIcon.html?raw
 var RodexIcon_default$2;
 var init_RodexIcon$2 = __esmMin((() => {
@@ -446365,7 +447793,7 @@ var init_RodexIcon$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$2() {
+function _root$3() {
 	return RodexIcon._shadow || RodexIcon._host;
 }
 function onClickRodexIcon() {
@@ -446390,7 +447818,7 @@ var init_RodexIcon = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	RodexIcon.onAppend = function OnAppend() {
-		_root$2().querySelector(".rodex-icon").addEventListener("click", onClickRodexIcon);
+		_root$3().querySelector(".rodex-icon").addEventListener("click", onClickRodexIcon);
 	};
 	RodexIcon.toggle = function toggle() {
 		if (this._host.style.display === "none") {
@@ -460446,6 +461874,474 @@ var init_ItemListWindowSelection = __esmMin((() => {
 	ItemListWindowSelection.onItemListWindowSelected = function onItemListWindowSelected() {};
 	ItemListWindowSelection_default = UIManager.addComponent(ItemListWindowSelection);
 }));
+// src/UI/Components/MergeItem/MergeItemGrid.js
+/**
+* FitToGrid: the window's size for the one asked, whole cells from 5 to 10
+* columns and 3 to 6 rows
+*
+* @param {number} width
+* @param {number} height
+* @return {{width: number, height: number, columns: number, rows: number}}
+*/
+function fitToGrid(width, height) {
+	const { CELL, TOP, LEFT, MARGIN_RIGHT, MARGIN_BOTTOM } = GRID;
+	let gridWidth = width - MARGIN_RIGHT - LEFT;
+	gridWidth -= gridWidth % CELL;
+	gridWidth = Math.min(Math.max(gridWidth, CELL * 5), CELL * 10);
+	let gridHeight = height - MARGIN_BOTTOM - TOP;
+	gridHeight = gridHeight - gridHeight % CELL + TOP;
+	gridHeight = Math.min(Math.max(gridHeight, TOP + CELL * 3), TOP + CELL * 6);
+	return {
+		width: gridWidth + LEFT + MARGIN_RIGHT,
+		height: gridHeight + MARGIN_BOTTOM,
+		columns: gridWidth / CELL,
+		rows: (gridHeight - TOP) / CELL
+	};
+}
+/**
+* UpdateScroll: the rows the grid can scroll by. The client counts
+* floor(items / columns) + 1 rows, one more than needed when the items fill
+* their last row, and none when they don't fill the first; here it's the
+* rows the items take.
+*
+* @param {number} itemCount
+* @param {number} columns
+* @param {number} rows - shown at once
+* @return {number}
+*/
+function scrollMax(itemCount, columns, rows) {
+	return Math.max(0, Math.ceil(itemCount / columns) - rows);
+}
+/**
+* ItemAt: the item whose icon circle is under (x, y), in the window. Only
+* the rows shown count: below them, the client's test would find the next
+* row scrolled out of sight.
+*
+* @param {number} x
+* @param {number} y
+* @param {number} columns
+* @param {number} rows - shown at once
+* @param {number} scrollRow
+* @param {number} itemCount
+* @return {number} position in the list, or -1
+*/
+function itemAt(x, y, columns, rows, scrollRow, itemCount) {
+	const { CELL, TOP, LEFT, SLOT_X, SLOT_Y, RADIUS } = GRID;
+	const column = Math.trunc((x - LEFT) / CELL);
+	const row = Math.trunc((y - TOP) / CELL);
+	const position = (scrollRow + row) * columns + column;
+	if (x < LEFT || y < TOP || column >= columns || row >= rows || position >= itemCount) return -1;
+	const dx = x - CELL * column - SLOT_X - RADIUS - LEFT;
+	const dy = y - CELL * row - SLOT_Y - RADIUS - TOP;
+	return Math.sqrt(dx * dx + dy * dy) < RADIUS ? position : -1;
+}
+/**
+* SelectSameItems (with Ctrl held), after the click toggled its box: every
+* stack of the clicked item is checked, unless the clicked one was just
+* unchecked and the others were all checked, then none are; the other items
+* are unchecked.
+*
+* @param {Array<{itemId: number, checked: boolean}>} entries - changed in place
+* @param {number} clicked - position in the list, or -1
+*/
+function selectSameItems(entries, clicked) {
+	const itemId = clicked >= 0 ? entries[clicked].itemId : 0;
+	let checked = false;
+	for (let i = 0; i < entries.length; ++i) {
+		const entry = entries[i];
+		if (entry.itemId !== itemId) continue;
+		if (i === clicked ? entry.checked : !entry.checked) {
+			checked = true;
+			break;
+		}
+	}
+	for (const entry of entries) entry.checked = entry.itemId === itemId ? checked : false;
+}
+var GRID;
+var init_MergeItemGrid = __esmMin((() => {
+	GRID = Object.freeze({
+		CELL: 35,
+		TOP: 20,
+		LEFT: 10,
+		MARGIN_RIGHT: 10,
+		MARGIN_BOTTOM: 30,
+		SLOT_X: 5,
+		SLOT_Y: 2,
+		CHECK_X: 0,
+		CHECK_Y: 20,
+		RADIUS: 10,
+		MIN_SELECTION: 2
+	});
+}));
+// src/UI/Components/MergeItem/MergeItem.html?raw
+var MergeItem_default$2;
+var init_MergeItem$2 = __esmMin((() => {
+	MergeItem_default$2 = "<div id=\"MergeItem\">\r\n	<div class=\"body\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<ui-text class=\"title\" msg=\"2169\">Item Merge</ui-text>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n			down=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<div class=\"slots\"></div>\r\n	<div class=\"items\"></div>\r\n\r\n	<div class=\"btnbar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/btnbar_left2.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/btnbar_right2.bmp\"></ui-image></div>\r\n	</div>\r\n	<ui-button class=\"btn ok\" bg=\"btn_ok.bmp\" hover=\"btn_ok_a.bmp\" down=\"btn_ok_b.bmp\"></ui-button>\r\n	<ui-button class=\"btn cancel\" bg=\"btn_cancel.bmp\" hover=\"btn_cancel_a.bmp\" down=\"btn_cancel_b.bmp\"></ui-button>\r\n\r\n	<div class=\"scroll\"><div class=\"spacer\"></div></div>\r\n	<div class=\"resizer\"><ui-image src=\"btn_resize.bmp\"></ui-image></div>\r\n	<div class=\"tooltip\"></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/MergeItem/MergeItem.css?raw
+var MergeItem_default$1;
+var init_MergeItem$1 = __esmMin((() => {
+	MergeItem_default$1 = "/*\r\n * CMergeItemWnd: a UIFrameWnd drawn by its Paint. The size follows the grid\r\n * of 35px cells (FitToGrid), so JS sets it and moves the pieces that hang\r\n * off the right and bottom edges.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#MergeItem {\r\n	position: relative;\r\n	width: 195px;\r\n	height: 155px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n/* FillRegion(0, 17, width, height) in colorchip.bmp (2, 2): white */\r\n#MergeItem .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#MergeItem .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#MergeItem .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	background-repeat: repeat-x;\r\n}\r\n#MergeItem .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#MergeItem .titlebar .left {\r\n	left: 0;\r\n}\r\n#MergeItem .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#MergeItem .titlebar .right {\r\n	right: 0;\r\n}\r\n/* sys_base_off drawn at (3, 3); AddCloseButton at (width - 14, 3) */\r\n#MergeItem .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#MergeItem .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#MergeItem .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* DrawItemSlotFrame: itemwin_mid.bmp at each cell of the grid */\r\n#MergeItem .slot {\r\n	position: absolute;\r\n	width: 32px;\r\n	height: 32px;\r\n	pointer-events: none;\r\n}\r\n\r\n/* DrawItemAndQuantity at (cell + 5, cell + 2) */\r\n#MergeItem .item {\r\n	position: absolute;\r\n	width: 35px;\r\n	height: 35px;\r\n	pointer-events: none;\r\n}\r\n#MergeItem .item .icon {\r\n	position: absolute;\r\n	left: 5px;\r\n	top: 2px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The amount in black over white copies one pixel around it, at x + 14\r\n   (x below 1000) and y + 15 from the icon */\r\n#MergeItem .item .amount {\r\n	position: absolute;\r\n	top: 17px;\r\n	font-size: 11px;\r\n	line-height: 13px;\r\n	white-space: nowrap;\r\n	text-shadow:\r\n		1px 0 white,\r\n		-1px 0 white,\r\n		0 1px white,\r\n		0 -1px white;\r\n}\r\n/* The check box, at (cell, cell + 20) */\r\n#MergeItem .item .check {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 20px;\r\n	width: 10px;\r\n	height: 10px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* DrawButtonBar(2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#MergeItem .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#MergeItem .btnbar .piece {\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#MergeItem .btnbar .left {\r\n	left: 0;\r\n}\r\n#MergeItem .btnbar .mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n#MergeItem .btnbar .right {\r\n	right: 0;\r\n}\r\n\r\n/* OK at (width - 110, height - 25), cancel at (width - 60, height - 25) */\r\n#MergeItem .btn {\r\n	position: absolute;\r\n	bottom: 5px;\r\n	width: 42px;\r\n	height: 20px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#MergeItem .btn.ok {\r\n	right: 68px;\r\n}\r\n#MergeItem .btn.cancel {\r\n	right: 18px;\r\n}\r\n\r\n/* The scroll bar at (width - 15, 17), height - 38 high, drawn only when the\r\n   items don't fit */\r\n#MergeItem .scroll {\r\n	position: absolute;\r\n	top: 17px;\r\n	right: 2px;\r\n	width: 13px;\r\n	bottom: 21px;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n	visibility: hidden;\r\n}\r\n#MergeItem .scroll.on {\r\n	visibility: visible;\r\n}\r\n#MergeItem .scroll .spacer {\r\n	width: 1px;\r\n}\r\n\r\n/* UIResizer at (width - 15, height - 15) */\r\n#MergeItem .resizer {\r\n	position: absolute;\r\n	right: -1px;\r\n	bottom: -1px;\r\n	width: 16px;\r\n	height: 16px;\r\n	background-repeat: no-repeat;\r\n	cursor: nwse-resize;\r\n}\r\n\r\n/* CMode::ShowTooltip: a UITransBalloonText, 0x88000000 behind a 0x5C5C5C\r\n   rim, the text with a black shadow */\r\n#MergeItem .tooltip {\r\n	position: fixed;\r\n	display: none;\r\n	z-index: 10;\r\n	line-height: 15px;\r\n	padding: 4px 5px 2px;\r\n	white-space: pre;\r\n	border: 1px solid #5c5c5c;\r\n	border-radius: 3px;\r\n	background: rgba(0, 0, 0, 0.533);\r\n	color: white;\r\n	text-shadow: 1px 1px 0 black;\r\n	pointer-events: none;\r\n}\r\n";
+}));
+// src/UI/Components/MergeItem/MergeItem.js
+/**
+* @param {string} path - under the interface folder
+* @return {Promise<string>} its data URI
+*/
+function loadBitmap(path) {
+	if (!_bitmaps[path]) _bitmaps[path] = new Promise((resolve) => {
+		Client.loadFile(DB.INTERFACE_PATH + path, resolve, () => resolve(""));
+	});
+	return _bitmaps[path];
+}
+/**
+* The check box under (x, y): the 12px strip at the bottom of its cell
+* (a UICheckBox 120x12, which later boxes cover from their own cell)
+*
+* @param {number} x
+* @param {number} y
+* @return {number} position in the list, or -1
+*/
+function checkAt(x, y) {
+	const { CELL, TOP, LEFT, CHECK_X, CHECK_Y } = GRID;
+	const column = Math.floor((x - LEFT - CHECK_X) / CELL);
+	const row = Math.floor((y - TOP - CHECK_Y) / CELL);
+	const inside = y - TOP - CHECK_Y - row * CELL < 12;
+	const position = (_scrollRow + row) * _columns + column;
+	if (!inside || column < 0 || column >= _columns || row < 0 || row >= _rows || position >= _entries.length) return -1;
+	return position;
+}
+/**
+* @param {HTMLElement} base
+* @param {MouseEvent} event
+* @return {{x: number, y: number}} the point in the window
+*/
+function localPoint(base, event) {
+	const rect = base.getBoundingClientRect();
+	return {
+		x: Math.floor(event.clientX - rect.left),
+		y: Math.floor(event.clientY - rect.top)
+	};
+}
+var MSI$4, MERGE_ITEM_ACK, MergeItem, _entries, _columns, _rows, _scrollRow, _size, _bitmaps, MergeItem_default;
+var init_MergeItem = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	init_Renderer();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_Inventory();
+	init_ChatBox();
+	init_MergeItemGrid();
+	init_Elements();
+	init_MergeItem$2();
+	init_MergeItem$1();
+	MSI$4 = {
+		EA2: 183,
+		SELECT_ITEM_TO_MERGE: 2170,
+		MERGE_ITEM_SUCCESS: 2171,
+		MERGE_ITEM_FAILED_NOT_MERGE: 2172,
+		MERGE_ITEM_FAILED_MAX_COUNT: 2173
+	};
+	MERGE_ITEM_ACK = Object.freeze({
+		SUCCESS: 0,
+		FAILED_NOT_MERGE: 1,
+		FAILED_MAX_COUNT: 2
+	});
+	MergeItem = new GUIComponent("MergeItem", MergeItem_default$1);
+	MergeItem.render = () => MergeItem_default$2;
+	MergeItem.captureKeyEvents = true;
+	_entries = [];
+	_columns = 5;
+	_rows = 3;
+	_scrollRow = 0;
+	_size = {
+		width: 195,
+		height: 155
+	};
+	_bitmaps = {};
+	MergeItem.init = function init() {
+		const root = this.getRoot();
+		const base = root.querySelector("#MergeItem");
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelector(".titlebar .close").addEventListener("click", () => this.cancel());
+		root.querySelector(".btn.cancel").addEventListener("click", () => this.cancel());
+		root.querySelector(".btn.ok").addEventListener("click", () => this.requestMerge());
+		base.addEventListener("mousedown", (event) => {
+			event.stopPropagation();
+			if (event.button !== 0 || event.target.closest("ui-button")) return;
+			const { x, y } = localPoint(base, event);
+			if (y >= 17) this.onClick(x, y, event.ctrlKey);
+		});
+		base.addEventListener("mousemove", (event) => this.onMouseHover(event));
+		base.addEventListener("mouseleave", () => {
+			root.querySelector(".tooltip").style.display = "none";
+		});
+		base.addEventListener("wheel", (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			const step = Math.min(_rows - 1, 3);
+			this.scrollTo(_scrollRow + (event.deltaY > 0 ? step : -step));
+		}, {
+			passive: false,
+			capture: true
+		});
+		const scroll = root.querySelector(".scroll");
+		scroll.addEventListener("scroll", () => {
+			const max = scrollMax(_entries.length, _columns, _rows);
+			const range = scroll.scrollHeight - scroll.clientHeight;
+			const row = range > 0 ? Math.round(scroll.scrollTop / range * max) : 0;
+			if (row !== _scrollRow) {
+				_scrollRow = row;
+				this.drawItems();
+			}
+		});
+		scroll.addEventListener("mousedown", (event) => event.stopPropagation());
+		this.bindResizer(root.querySelector(".resizer"));
+	};
+	/**
+	* Open the window on the server's list of inventory indexes
+	* (CGameMode::ReceiveWindow227Entries, UM_SETINFO)
+	*
+	* @param {Array<number>} indexes
+	*/
+	MergeItem.open = function open(indexes) {
+		_entries = indexes.map((index) => {
+			const item = InventoryController.getItemByIndex(index);
+			return {
+				index,
+				itemId: item ? item.ITID : 0,
+				checked: false
+			};
+		});
+		_scrollRow = 0;
+		if (!this.__active) {
+			this.append();
+			this.resize(1, 1);
+			this._host.style.left = Math.floor(Renderer.width * .5) + "px";
+			this._host.style.top = Math.floor(Renderer.height * .5) + "px";
+			this._fixPositionOverflow();
+		} else this.resize(_size.width, _size.height);
+	};
+	/**
+	* ID_CANCEL, ID_CLOSE: tell the server and close
+	*/
+	MergeItem.cancel = function cancel() {
+		Network.sendPacket(new PACKET.CZ.CANCEL_MERGE_ITEM());
+		this.remove();
+	};
+	MergeItem.onKeyDown = function onKeyDown(event) {
+		if (event.which === KEYS.ESCAPE && this.__active) {
+			this.cancel();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	MergeItem.onRemove = function onRemove() {
+		this.getRoot().querySelector(".tooltip").style.display = "none";
+		_entries = [];
+	};
+	/**
+	* RequestMerge: the checked stacks, at least two, in the server's order
+	*
+	* @return {boolean} sent
+	*/
+	MergeItem.requestMerge = function requestMerge() {
+		const indexes = _entries.filter((entry) => entry.checked).map((entry) => entry.index);
+		if (indexes.length < GRID.MIN_SELECTION) {
+			ChatBox_default.addText(DB.getMessage(MSI$4.SELECT_ITEM_TO_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+			return false;
+		}
+		const pkt = new PACKET.CZ.REQ_MERGE_ITEM();
+		pkt.indexes = indexes;
+		Network.sendPacket(pkt);
+		return true;
+	};
+	/**
+	* ZC_ACK_MERGE_ITEM (CGameMode::ReceiveWindow227Result): the merged stack
+	* takes the total, and the window closes whatever the result
+	*
+	* @param {object} pkt
+	*/
+	MergeItem.onResult = function onResult(pkt) {
+		switch (pkt.result) {
+			case MERGE_ITEM_ACK.SUCCESS:
+				ChatBox_default.addText(DB.getMessage(MSI$4.MERGE_ITEM_SUCCESS), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.ITEM, "#FFFF64");
+				if (this.__active && pkt.count > 0) InventoryController.updateItem(pkt.index, pkt.count);
+				break;
+			case MERGE_ITEM_ACK.FAILED_NOT_MERGE:
+				ChatBox_default.addText(DB.getMessage(MSI$4.MERGE_ITEM_FAILED_NOT_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+				break;
+			case MERGE_ITEM_ACK.FAILED_MAX_COUNT: ChatBox_default.addText(DB.getMessage(MSI$4.MERGE_ITEM_FAILED_MAX_COUNT), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+		}
+		if (this.__active) this.remove();
+	};
+	/**
+	* OnLBtnDown: the icon's circle toggles its box, as the box itself does;
+	* with Ctrl, SelectSameItems
+	*
+	* @param {number} x
+	* @param {number} y
+	* @param {boolean} ctrl
+	*/
+	MergeItem.onClick = function onClick(x, y, ctrl) {
+		let position = itemAt(x, y, _columns, _rows, _scrollRow, _entries.length);
+		if (position < 0) position = checkAt(x, y);
+		if (position >= 0) _entries[position].checked = !_entries[position].checked;
+		if (ctrl) selectSameItems(_entries, position);
+		this.drawChecks();
+	};
+	/**
+	* OnMouseHover: "<name> : <amount> ea" over the icon
+	*
+	* @param {MouseEvent} event
+	*/
+	MergeItem.onMouseHover = function onMouseHover(event) {
+		const root = this.getRoot();
+		const tooltip = root.querySelector(".tooltip");
+		const { x, y } = localPoint(root.querySelector("#MergeItem"), event);
+		const position = y >= 17 ? itemAt(x, y, _columns, _rows, _scrollRow, _entries.length) : -1;
+		const item = position >= 0 ? InventoryController.getItemByIndex(_entries[position].index) : null;
+		if (!item) {
+			tooltip.style.display = "none";
+			return;
+		}
+		tooltip.textContent = DB.getMessage(MSI$4.EA2).replace("%s", DB.getItemName(item)).replace("%d", item.count || 1);
+		tooltip.style.color = item.IsIdentified ? "white" : "#AAAAAA";
+		tooltip.style.display = "block";
+		const left = Math.max(-3, Math.min(event.clientX, Renderer.width - tooltip.offsetWidth + 3));
+		const top = Math.max(-3, Math.min(event.clientY, Renderer.height - tooltip.offsetHeight + 3));
+		tooltip.style.left = left + "px";
+		tooltip.style.top = top + "px";
+	};
+	/**
+	* FitToGrid, then Resize: the size snaps to whole cells
+	*
+	* @param {number} width
+	* @param {number} height
+	*/
+	MergeItem.resize = function resize(width, height) {
+		const fit = fitToGrid(width, height);
+		_size = {
+			width: fit.width,
+			height: fit.height
+		};
+		_columns = fit.columns;
+		_rows = fit.rows;
+		const base = this.getRoot().querySelector("#MergeItem");
+		base.style.width = fit.width + "px";
+		base.style.height = fit.height + "px";
+		this.drawSlots();
+		this.scrollTo(_scrollRow);
+	};
+	/**
+	* UIResizer: drag the corner, the window snaps to the grid as it goes
+	*
+	* @param {HTMLElement} handle
+	*/
+	MergeItem.bindResizer = function bindResizer(handle) {
+		handle.addEventListener("mousedown", (event) => {
+			event.stopPropagation();
+			event.preventDefault();
+			const startX = event.clientX;
+			const startY = event.clientY;
+			const start = { ..._size };
+			const onMove = (moveEvent) => {
+				this.resize(start.width + moveEvent.clientX - startX, start.height + moveEvent.clientY - startY);
+			};
+			const onUp = () => {
+				window.removeEventListener("mousemove", onMove, true);
+				window.removeEventListener("mouseup", onUp, true);
+			};
+			window.addEventListener("mousemove", onMove, true);
+			window.addEventListener("mouseup", onUp, true);
+		});
+	};
+	/**
+	* UpdateScroll: keep the first row shown in range and the bar in step
+	*
+	* @param {number} row
+	*/
+	MergeItem.scrollTo = function scrollTo(row) {
+		const max = scrollMax(_entries.length, _columns, _rows);
+		_scrollRow = Math.max(0, Math.min(row, max));
+		const scroll = this.getRoot().querySelector(".scroll");
+		scroll.classList.toggle("on", max > 0);
+		scroll.querySelector(".spacer").style.height = Math.round(scroll.clientHeight * (max + _rows) / Math.max(_rows, 1)) + "px";
+		const range = scroll.scrollHeight - scroll.clientHeight;
+		scroll.scrollTop = max > 0 ? Math.round(range * _scrollRow / max) : 0;
+		this.drawItems();
+	};
+	/**
+	* Paint: an empty slot at every cell shown
+	*/
+	MergeItem.drawSlots = function drawSlots() {
+		const slots = this.getRoot().querySelector(".slots");
+		const { CELL, TOP, LEFT } = GRID;
+		let html = "";
+		for (let i = 0; i < _columns * _rows; ++i) {
+			const x = CELL * (i % _columns) + LEFT;
+			const y = CELL * Math.floor(i / _columns) + TOP;
+			html += `<div class="slot" style="left:${x}px;top:${y}px"></div>`;
+		}
+		slots.innerHTML = html;
+		loadBitmap("basic_interface/itemwin_mid.bmp").then((uri) => {
+			slots.querySelectorAll(".slot").forEach((slot) => slot.style.backgroundImage = `url(${uri})`);
+		});
+	};
+	/**
+	* Paint: the stacks from the first row shown, each with its amount and box
+	*/
+	MergeItem.drawItems = function drawItems() {
+		const container = this.getRoot().querySelector(".items");
+		const { CELL, TOP, LEFT } = GRID;
+		const first = _scrollRow * _columns;
+		container.textContent = "";
+		for (let i = 0; i < _columns * _rows && first + i < _entries.length; ++i) {
+			const entry = _entries[first + i];
+			const item = InventoryController.getItemByIndex(entry.index);
+			if (!item) continue;
+			const cell = document.createElement("div");
+			cell.className = "item";
+			cell.dataset.position = first + i;
+			cell.style.left = CELL * (i % _columns) + LEFT + "px";
+			cell.style.top = CELL * Math.floor(i / _columns) + TOP + "px";
+			const icon = document.createElement("div");
+			icon.className = "icon";
+			cell.appendChild(icon);
+			const count = item.count || 1;
+			const amount = document.createElement("div");
+			amount.className = "amount";
+			amount.style.left = GRID.SLOT_X + (count < 1e3 ? 14 : 0) + "px";
+			amount.textContent = count;
+			cell.appendChild(amount);
+			const check = document.createElement("div");
+			check.className = "check";
+			cell.appendChild(check);
+			container.appendChild(cell);
+			const it = DB.getItemInfo(item.ITID);
+			loadBitmap("item/" + (item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName) + ".bmp").then((uri) => icon.style.backgroundImage = `url(${uri})`);
+		}
+		this.drawChecks();
+	};
+	/**
+	* The boxes' state: checkbox_1 checked, checkbox_0 not
+	*/
+	MergeItem.drawChecks = function drawChecks() {
+		const root = this.getRoot();
+		Promise.all([loadBitmap("checkbox_1.bmp"), loadBitmap("checkbox_0.bmp")]).then(([on, off]) => {
+			root.querySelectorAll(".item").forEach((cell) => {
+				const entry = _entries[parseInt(cell.dataset.position, 10)];
+				if (entry) cell.querySelector(".check").style.backgroundImage = `url(${entry.checked ? on : off})`;
+			});
+		});
+	};
+	MergeItem_default = UIManager.addComponent(MergeItem);
+}));
 // src/Engine/MapEngine/Item.js
 /**
 * Spam an item on the map
@@ -460895,6 +462791,28 @@ function onSwitchEquipRemove(pkt) {
 	}
 }
 /**
+* The stacks that can be merged (CGameMode::ReceiveWindow227Entries): none
+* gives up at once, else the merge window opens on them
+*
+* @param {object} pkt - PACKET.ZC.MERGE_ITEM_OPEN
+*/
+function onMergeItemOpen(pkt) {
+	if (PacketVerManager_default.value < 20120228) return;
+	if (!pkt.indexes.length) {
+		Network.sendPacket(new PACKET.CZ.CANCEL_MERGE_ITEM());
+		return;
+	}
+	MergeItem_default.open(pkt.indexes);
+}
+/**
+* The merge's result (CGameMode::ReceiveWindow227Result)
+*
+* @param {object} pkt - PACKET.ZC.ACK_MERGE_ITEM
+*/
+function onMergeItemResult(pkt) {
+	MergeItem_default.onResult(pkt);
+}
+/**
 * Initialize
 */
 function ItemEngine() {
@@ -460965,6 +462883,8 @@ function ItemEngine() {
 	Network.hookPacket(PACKET.ZC.SEND_SWAP_EQUIPITEM_INFO, onSwitchEquipList);
 	Network.hookPacket(PACKET.ZC.REQ_WEAR_SWITCHEQUIP_ADD_RESULT, onSwitchEquipAdd);
 	Network.hookPacket(PACKET.ZC.REQ_WEAR_SWITCHEQUIP_REMOVE_RESULT, onSwitchEquipRemove);
+	Network.hookPacket(PACKET.ZC.MERGE_ITEM_OPEN, onMergeItemOpen);
+	Network.hookPacket(PACKET.ZC.ACK_MERGE_ITEM, onMergeItemResult);
 	InventoryController.onUseCard = onUseCard;
 	InventoryController.reqMoveItemToCart = reqMoveItemToCart;
 }
@@ -460992,6 +462912,7 @@ var init_Item = __esmMin((() => {
 	init_MakeItemSelection();
 	init_ItemListWindowSelection();
 	init_EffectManager();
+	init_MergeItem();
 	init_preload_helper();
 	/**
 	* View other player's equipment - CZ_EQUIPWIN_MICROSCOPE
@@ -461045,11 +462966,11 @@ var init_ReadMail$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$1() {
+function _root$2() {
 	return ReadMail._shadow || ReadMail._host;
 }
 function addItemSub(itemMail) {
-	const root = _root$1();
+	const root = _root$2();
 	removeValueItemZeny();
 	const zenyItemContainer = root.querySelector(".zeny_item_container");
 	if (itemMail.ITID != 0 && itemMail.count > 0) {
@@ -461116,7 +463037,7 @@ function addItemSub(itemMail) {
 * Hide the item name
 */
 function onItemOut(event) {
-	const root = _root$1();
+	const root = _root$2();
 	event.stopImmediatePropagation();
 	const overlay = root.querySelector(".container_item .overlay");
 	if (overlay) overlay.style.display = "none";
@@ -461125,7 +463046,7 @@ function onItemOut(event) {
 * Show item name when mouse is over
 */
 function onItemOver(event) {
-	const root = _root$1();
+	const root = _root$2();
 	event.stopImmediatePropagation();
 	const item = _preferences$3.item_add_email;
 	if (!item) return;
@@ -461153,14 +463074,14 @@ function onItemInfo$1(event) {
 	ItemInfo_default.setItem(item);
 }
 function replyMail(event) {
-	const root = _root$1();
+	const root = _root$2();
 	event.stopImmediatePropagation();
 	const senderEl = root.querySelector(".text_sender");
 	const textSender = senderEl ? senderEl.textContent : "";
 	Mail_default.replyNewMail(textSender);
 }
 function deleteMail(event) {
-	const root = _root$1();
+	const root = _root$2();
 	event.stopImmediatePropagation();
 	if (validItemMoneyExists()) {
 		const btnContainer = root.querySelector(".btn_return_reply_remove");
@@ -461176,7 +463097,7 @@ function validItemMoneyExists() {
 	return validItem && validMoney;
 }
 function returnMail(event) {
-	const root = _root$1();
+	const root = _root$2();
 	event.stopImmediatePropagation();
 	const btnContainer = root.querySelector(".btn_return_reply_remove");
 	const mailID = btnContainer ? btnContainer.dataset.mailID : null;
@@ -461200,7 +463121,7 @@ function prettifyZeny$1(value) {
 	return out;
 }
 function removeValueItemZeny() {
-	const root = _root$1();
+	const root = _root$2();
 	const item = root.querySelector(".item");
 	if (item) item.remove();
 	const zenyInput = root.querySelector(".input_zeny_amt");
@@ -461247,7 +463168,7 @@ var init_ReadMail = __esmMin((() => {
 	* Initialize Component
 	*/
 	ReadMail.onAppend = function onAppend() {
-		const root = _root$1();
+		const root = _root$2();
 		const closeBtn = root.querySelector(".close");
 		if (closeBtn) closeBtn.addEventListener("click", (event) => {
 			event.stopImmediatePropagation();
@@ -461286,7 +463207,7 @@ var init_ReadMail = __esmMin((() => {
 	ReadMail.openEmail = function openEmail(inforMail) {
 		ReadMail.remove();
 		ReadMail.append();
-		const freshRoot = _root$1();
+		const freshRoot = _root$2();
 		const textSender = inforMail.FromName;
 		const textTitle = inforMail.Header;
 		const textMessage = inforMail.msg === "(no message)" ? "" : inforMail.msg;
@@ -461302,7 +463223,7 @@ var init_ReadMail = __esmMin((() => {
 		else this.resetItemZeny();
 	};
 	ReadMail.resetItemZeny = function resetItemZeny() {
-		const root = _root$1();
+		const root = _root$2();
 		_preferences$3.item_add_email = {};
 		_preferences$3.save();
 		removeValueItemZeny();
@@ -463869,6 +465790,562 @@ var init_Mercenary = __esmMin((() => {
 		Network.sendPacket(pkt);
 	};
 }));
+// src/UI/GUI/TextWrap.js
+/**
+* One character's advance in whole pixels
+*
+* @param {string} char
+* @return {number}
+*/
+function charWidth(char) {
+	let width = _widths.get(char);
+	if (width === void 0) {
+		if (!_context) _context = document.createElement("canvas").getContext("2d");
+		_context.font = CLIENT_FONT;
+		width = Math.round(_context.measureText(char).width);
+		_widths.set(char, width);
+	}
+	return width;
+}
+/**
+* UIWindow::TextWidth: the sum of the characters' advances, markup included
+*
+* @param {string} text
+* @return {number}
+*/
+function textWidth(text) {
+	let width = 0;
+	for (const char of String(text)) width += charWidth(char);
+	return width;
+}
+/**
+* UIWindow::ColoredTextWidth: the width without the ^RRGGBB codes
+*
+* @param {string} text
+* @return {number}
+*/
+function coloredTextWidth(text) {
+	return textWidth(String(text).replace(COLOR_CODES, ""));
+}
+/**
+* UIWindow::WrapPixelText: break text into lines no wider than `width`,
+* character by character (not at spaces), a [bracketed] run moved whole to
+* the next line when it fits there, a colour code taking no room. A colour
+* set on one line does not carry over to the next. English words are cut in
+* two as well ("will be r" / "emoved"), as in the client.
+*
+* @param {string} text
+* @param {number} width
+* @param {object} [options]
+* @param {function(string): number} [options.measure] - width of a run of text
+* @return {string[]}
+*/
+function wrapPixelText(text, width, { measure = textWidth } = {}) {
+	const lines = [];
+	text = String(text ?? "");
+	if (!text || measure(text) <= 0) return lines;
+	const chars = Array.from(text);
+	let offset = 0;
+	for (let row = 0; offset < chars.length && row <= 1e3; ++row) {
+		let extent = 0;
+		let count = 0;
+		let newline = false;
+		for (let i = offset; i < chars.length; ++i) {
+			newline = false;
+			const previous = count;
+			const char = chars[i];
+			extent += measure(char);
+			count += 1;
+			if (char === "\r" || char === "\n") {
+				newline = true;
+				if (chars[i + 1] === "\n") count += 1;
+				break;
+			}
+			if (char === "^" && COLOR_CODE.test(chars.slice(i, i + 7).join(""))) extent -= measure("^000000");
+			if (char === "[") {
+				const close = chars.indexOf("]", i);
+				if (close !== -1) {
+					const bracketWidth = measure(chars.slice(i, close + 1).join(""));
+					if (extent + bracketWidth - measure(char) > width && bracketWidth <= width) {
+						count = previous;
+						break;
+					}
+				}
+			}
+			if (extent > width) {
+				count = previous;
+				break;
+			}
+		}
+		if (count <= 0) break;
+		const line = chars.slice(offset, offset + (newline ? count - 1 : count)).join("");
+		lines.push(newline && line === "" ? " " : line);
+		offset += count;
+	}
+	return lines;
+}
+var CLIENT_FONT, COLOR_CODE, COLOR_CODES, _context, _widths;
+var init_TextWrap = __esmMin((() => {
+	CLIENT_FONT = "12px Arial, 'Liberation Sans', Arimo, sans-serif";
+	COLOR_CODE = /^\^[0-9A-Fa-f]{6}/;
+	COLOR_CODES = /\^[0-9A-Fa-f]{6}/g;
+	_context = null;
+	_widths = /* @__PURE__ */ new Map();
+}));
+// src/UI/GUI/BasicButton.js
+function loadImage(name) {
+	if (!_images.has(name)) _images.set(name, new Promise((resolve) => {
+		Client.loadFile(`${DB.INTERFACE_PATH}basic_interface/${name}.bmp`, (data) => resolve(typeof data === "string" ? data : null), () => resolve(null));
+	}));
+	return _images.get(name);
+}
+function piece(left, width) {
+	const el = document.createElement("div");
+	el.style.cssText = `position:absolute;top:0;left:${left}px;width:${width}px;height:${HEIGHT$1}px;background-repeat:repeat-x;`;
+	return el;
+}
+function caption() {
+	const el = document.createElement("span");
+	el.style.cssText = `position:absolute;white-space:pre;line-height:14px;font:${CLIENT_FONT};`;
+	return el;
+}
+/**
+* @param {object} options
+* @param {string} options.text
+* @param {number} options.width
+* @param {function(MouseEvent)} [options.onClick]
+* @return {{element: HTMLElement, setText: function(string), setDisabled: function(boolean)}}
+*/
+function createBasicButton({ text, width, onClick }) {
+	const element = document.createElement("div");
+	element.className = "basic-button";
+	element.style.cssText = `position:absolute;width:${width}px;height:${HEIGHT$1}px;cursor:pointer;`;
+	const left = piece(0, EDGE);
+	const mid = piece(EDGE, Math.max(width - 12, 0));
+	const right = piece(width - EDGE, EDGE);
+	const back = caption();
+	const front = caption();
+	element.append(left, mid, right, back, front);
+	let label = "";
+	let state = "normal";
+	let disabled = false;
+	function paint() {
+		const look = STATES[disabled ? "disabled" : state];
+		const x = Math.trunc((width - textWidth(label)) / 2);
+		const y = Math.trunc(3);
+		[[back, look.back], [front, look.front]].forEach(([el, [color, shift]]) => {
+			el.textContent = label;
+			el.style.color = color;
+			el.style.left = `${x + shift}px`;
+			el.style.top = `${y + shift}px`;
+		});
+		[
+			[left, "left"],
+			[mid, "mid"],
+			[right, "right"]
+		].forEach(([el, part]) => {
+			const name = `${look.skin}_${part}`;
+			el.dataset.skin = name;
+			loadImage(name).then((url) => {
+				if (url && el.dataset.skin === name) el.style.backgroundImage = `url(${url})`;
+			});
+		});
+	}
+	function setState(next) {
+		if (state !== next) {
+			state = next;
+			paint();
+		}
+	}
+	element.addEventListener("mouseenter", () => setState("hover"));
+	element.addEventListener("mouseleave", () => setState("normal"));
+	element.addEventListener("mousedown", (event) => {
+		if (event.button === 0) setState("pressed");
+	});
+	element.addEventListener("mouseup", () => setState("hover"));
+	element.addEventListener("click", (event) => {
+		if (!disabled && onClick) onClick(event);
+	});
+	label = String(text ?? "");
+	paint();
+	return {
+		element,
+		setText(value) {
+			label = String(value ?? "");
+			paint();
+		},
+		setDisabled(value) {
+			disabled = !!value;
+			element.style.cursor = disabled ? "default" : "pointer";
+			paint();
+		}
+	};
+}
+var HEIGHT$1, EDGE, STATES, _images;
+var init_BasicButton = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	init_TextWrap();
+	HEIGHT$1 = 20;
+	EDGE = 6;
+	STATES = {
+		normal: {
+			skin: "btn_out",
+			back: ["#d7d7d7", 1],
+			front: ["#000000", 0]
+		},
+		hover: {
+			skin: "btn_over",
+			back: ["#96a7c7", 1],
+			front: ["#000000", 0]
+		},
+		pressed: {
+			skin: "btn_press",
+			back: ["#ffffff", 0],
+			front: ["#000000", 1]
+		},
+		disabled: {
+			skin: "btn_disable",
+			back: ["#e2e2e2", 0],
+			front: ["#6f6f6f", 1]
+		}
+	};
+	_images = /* @__PURE__ */ new Map();
+}));
+// src/UI/Components/MemorialDungeon/MemorialDungeon.html?raw
+var MemorialDungeon_default$2;
+var init_MemorialDungeon$3 = __esmMin((() => {
+	MemorialDungeon_default$2 = "<div id=\"MemorialDungeon\">\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<ui-button\r\n			class=\"base\"\r\n			bg=\"basic_interface/sys_base_off.bmp\"\r\n			hover=\"basic_interface/sys_base_on.bmp\"\r\n		></ui-button>\r\n		<ui-text class=\"title\" msg=\"1336\">Memorial Dungeon</ui-text>\r\n		<ui-button\r\n			class=\"base close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"body\"></div>\r\n	<div class=\"frame\"></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/MemorialDungeon/MemorialDungeon.css?raw
+var MemorialDungeon_default$1;
+var init_MemorialDungeon$2 = __esmMin((() => {
+	MemorialDungeon_default$1 = "/*\r\n * UIMemorialDunWnd: 200x150 (UIWindowMgr::MakeWindow), white below the\r\n * title bar and a 0x8E8E8E rim with cut corners, drawn over the title bar\r\n * (its Paint).\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#MemorialDungeon {\r\n	position: relative;\r\n	width: 200px;\r\n	height: 150px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n}\r\n\r\n#MemorialDungeon .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 200px;\r\n	height: 17px;\r\n}\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#MemorialDungeon .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#MemorialDungeon .titlebar .left {\r\n	left: 0;\r\n}\r\n#MemorialDungeon .titlebar .mid {\r\n	left: 12px;\r\n	width: 176px;\r\n}\r\n#MemorialDungeon .titlebar .right {\r\n	left: 188px;\r\n}\r\n/* AddBaseButton at (3, 3), AddCloseButton at (width - 14, 3) */\r\n#MemorialDungeon .titlebar .base {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#MemorialDungeon .titlebar .close {\r\n	left: 186px;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4): its capitals\r\n   from y 6 to 14, as Ragexe draws them */\r\n#MemorialDungeon .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 168px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#MemorialDungeon .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 200px;\r\n	height: 133px;\r\n	background-color: white;\r\n	border-radius: 0 0 2px 2px;\r\n}\r\n\r\n#MemorialDungeon .frame {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 200px;\r\n	height: 150px;\r\n	box-sizing: border-box;\r\n	border: 1px solid #8e8e8e;\r\n	border-radius: 2px;\r\n	pointer-events: none;\r\n}\r\n\r\n/* DrawTextAt / DrawColoredText (x, y): the GDI cell's top at y, its\r\n   capitals from y + 3, as Ragexe draws them */\r\n#MemorialDungeon .line {\r\n	position: absolute;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	white-space: pre;\r\n}\r\n";
+}));
+// src/UI/Components/MemorialDungeon/MemorialDungeon.js
+/**
+* A message by name, as the client finds msgstringtable.csv rows
+*
+* @param {[string, number]} message - name and msgstringtable.txt id
+* @param {string} defaultText
+* @return {string}
+*/
+function msg([name, id], defaultText) {
+	return DB.getClientMessage(name, id, defaultText);
+}
+/**
+* One line of text at (x, y), its ^RRGGBB codes as colours
+*/
+function drawText(body, x, y, text, markup = true) {
+	const line = document.createElement("div");
+	line.className = "line";
+	line.style.left = `${x}px`;
+	line.style.top = `${y - BODY_TOP}px`;
+	if (markup) line.innerHTML = formatMsgToHtml(escapeHtml$3(text));
+	else line.textContent = text;
+	body.appendChild(line);
+}
+/**
+* A line centred across the window
+*/
+function drawCentered(body, y, text) {
+	drawText(body, Math.trunc((WIDTH - coloredTextWidth(text)) / 2), y, text);
+}
+var MSI$3, MEMORIAL_STATE, WIDTH, HEIGHT, BODY_TOP, COMMAND_DESTROY, MemorialDungeon, _destroyButton, MemorialDungeon_default;
+var init_MemorialDungeon$1 = __esmMin((() => {
+	init_DBManager();
+	init_SessionStorage();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_UIManager();
+	init_GUIComponent();
+	init_BasicButton();
+	init_HtmlHelper();
+	init_TextWrap();
+	init_Elements();
+	init_MemorialDungeon$3();
+	init_MemorialDungeon$2();
+	MSI$3 = {
+		TIME_TYPE2: ["MSI_TIME_TYPE2", 1260],
+		STATE: [
+			["MSI_MEMORIAL_DUN_WAITING", 1337],
+			["MSI_MEMORIAL_DUN_READY", 1338],
+			["MSI_MEMORIAL_DUN_IN", 1339]
+		],
+		PRIORITY: ["MSI_MEMORIAL_DUN_PRIORITY", 1342],
+		NOTIFY: ["MSI_MEMORIAL_DUN_NOTIFY", 1343],
+		NOTIFY2: ["MSI_MEMORIAL_DUN_NOTIFY2", 1344],
+		DESTROY: ["MSI_MEMORIAL_DUN_DESTROY", 3270]
+	};
+	MEMORIAL_STATE = Object.freeze({
+		WAITING: 0,
+		READY: 1,
+		IN_PROGRESS: 2
+	});
+	WIDTH = 200;
+	HEIGHT = 150;
+	BODY_TOP = 17;
+	COMMAND_DESTROY = 3;
+	MemorialDungeon = new GUIComponent("MemorialDungeon", MemorialDungeon_default$1);
+	MemorialDungeon.render = () => MemorialDungeon_default$2;
+	/**
+	* The dungeon, as CSession keeps it
+	*/
+	MemorialDungeon.info = {
+		name: "",
+		queue: 0,
+		destroyTime: 0,
+		enterLimitTime: 0,
+		state: MEMORIAL_STATE.WAITING
+	};
+	/**
+	* g_session.memorialWindowOpen: shown again after a map change
+	*/
+	MemorialDungeon.windowOpen = false;
+	/**
+	* The window exists (shown or hidden by its close button), as the client's
+	* g_windowMgr.memorialDunWnd
+	*/
+	MemorialDungeon.created = false;
+	/**
+	* g_session.memorialWindowX/Y, null until moved
+	*/
+	MemorialDungeon.position = null;
+	_destroyButton = null;
+	MemorialDungeon.init = function init() {
+		const root = this.getRoot();
+		root.querySelector(".titlebar .close").addEventListener("click", () => this.hide());
+		this.draggable(root.querySelector(".titlebar"));
+		_destroyButton = createBasicButton({
+			text: msg(MSI$3.DESTROY, "Destroy instance"),
+			width: 125,
+			onClick: () => {
+				if (SessionStorage_default.isPartyLeader) {
+					const pkt = new PACKET.CZ.MEMORIALDUNGEON_COMMAND();
+					pkt.Command = COMMAND_DESTROY;
+					Network.sendPacket(pkt);
+				}
+			}
+		});
+		_destroyButton.element.style.left = "41px";
+		_destroyButton.element.style.top = "115px";
+		_destroyButton.element.style.display = "none";
+		root.querySelector("#MemorialDungeon").appendChild(_destroyButton.element);
+	};
+	MemorialDungeon.onAppend = function onAppend() {
+		this.refresh();
+	};
+	/**
+	* UIMemorialDunWnd::Move: remember where it was left
+	*/
+	MemorialDungeon.onDragEnd = function onDragEnd() {
+		this.position = {
+			x: parseInt(this._host.style.left, 10) || 0,
+			y: parseInt(this._host.style.top, 10) || 0
+		};
+	};
+	/**
+	* UIWindowMgr::MakeWindow(WID_MEMORIALDUNWND): no window without a dungeon;
+	* placed where it was left, or at (0, 310), when first made
+	*
+	* @return {object|null} the window, null when there is no dungeon
+	*/
+	MemorialDungeon.ensure = function ensure() {
+		if (!this.info.name) return null;
+		if (!this.created) {
+			this.created = true;
+			const { x, y } = this.position || {
+				x: 0,
+				y: 310
+			};
+			this.append();
+			this._host.style.left = `${x}px`;
+			this._host.style.top = `${y}px`;
+			this._fixPositionOverflow();
+		} else if (!this.__active) this.append();
+		this.windowOpen = true;
+		return this;
+	};
+	/**
+	* The close button (ID_CLOSE): hidden, not destroyed. Once the dungeon runs it
+	* stays hidden across map changes.
+	*/
+	MemorialDungeon.hide = function hide() {
+		this.remove();
+		if (this.info.state === MEMORIAL_STATE.IN_PROGRESS) this.windowOpen = false;
+	};
+	/**
+	* CloseWindow(WID_MEMORIALDUNWND): destroyed, its dungeon forgotten
+	* (ResetDungeonInfo), and not made again on the next map
+	*/
+	MemorialDungeon.close = function close() {
+		this.windowOpen = false;
+		this.info.name = "";
+		this.info.queue = 0;
+		this.info.destroyTime = 0;
+		this.info.enterLimitTime = 0;
+		this.info.state = MEMORIAL_STATE.WAITING;
+		this.created = false;
+		this.remove();
+	};
+	/**
+	* A map change destroys every window; the client makes this one again when
+	* it was open (CGameMode::OnInit)
+	*/
+	MemorialDungeon.onMapLoaded = function onMapLoaded() {
+		this.created = false;
+		if (this.windowOpen) this.ensure();
+	};
+	/**
+	* HK_MEMORIALWND_ONOFF: show or hide the window, or make it
+	*
+	* @param {object} key
+	*/
+	MemorialDungeon.onShortCut = function onShortCut(key) {
+		if (key.cmd !== "TOGGLE") return;
+		if (!this.created) this.ensure();
+		else if (this.__active) this.remove();
+		else this.append();
+	};
+	/**
+	* UM_REFRESH: UIMemorialDunWnd::ArrangeButtons, then its Paint
+	*/
+	MemorialDungeon.refresh = function refresh() {
+		if (!this.__active) return;
+		const { name, queue, destroyTime, enterLimitTime, state } = this.info;
+		const body = this.getRoot().querySelector(".body");
+		body.textContent = "";
+		_destroyButton.element.style.display = SessionStorage_default.isPartyLeader && state === MEMORIAL_STATE.READY ? "" : "none";
+		const label = `^4169E1[${name}]^000000`;
+		drawCentered(body, 30, msg(MSI$3.STATE[state], "%s").replace("%s", label));
+		if (state === MEMORIAL_STATE.WAITING) drawCentered(body, Math.trunc(66.5), msg(MSI$3.PRIORITY, "%d").replace("%d", queue));
+		else if (state === MEMORIAL_STATE.READY) {
+			if (enterLimitTime) {
+				const time = formatClientTime(msg(MSI$3.TIME_TYPE2, "%m/%d %H:%M"), enterLimitTime);
+				const text = msg(MSI$3.NOTIFY, "%s").replace("%s", time);
+				const lines = wrapPixelText(text, 180);
+				if (lines.length > 1) {
+					let y = Math.trunc((HEIGHT - lines.length * 17 - 72) / 2) + 40;
+					lines.forEach((line) => {
+						drawText(body, 10, y, line);
+						y += 17;
+					});
+				} else if (lines.length) drawText(body, Math.trunc((WIDTH - coloredTextWidth(text)) / 2), 55, lines[0]);
+			}
+		} else if (state === MEMORIAL_STATE.IN_PROGRESS) {
+			if (destroyTime) {
+				drawText(body, 10, 55, msg(MSI$3.NOTIFY2, ""), false);
+				drawCentered(body, 75, `^ff0000${formatClientTime(msg(MSI$3.TIME_TYPE2, "%m/%d %H:%M"), destroyTime)}^ffffff`);
+			}
+		}
+	};
+	MemorialDungeon_default = UIManager.addComponent(MemorialDungeon);
+}));
+// src/Engine/MapEngine/MemorialDungeon.js
+/**
+* UIM_PUSHINTOCHATHISTORY with 0x64FFFF
+*/
+function notice([name, id]) {
+	ChatBox_default.addText(DB.getClientMessage(name, id, ""), null, ChatBox_default.FILTER.PUBLIC_LOG, "#FFFF64");
+}
+function refresh$1() {
+	if (MemorialDungeon_default.ensure()) MemorialDungeon_default.refresh();
+}
+/**
+* CGameMode::ReceiveMemorialDungeonSubscriptionInfo: queued
+*
+* @param {object} pkt - PACKET.ZC.MEMORIALDUNGEON_SUBSCRIPTION_INFO
+*/
+function onSubscriptionInfo(pkt) {
+	const info = MemorialDungeon_default.info;
+	info.name = pkt.MemorialDungeonName;
+	info.queue = pkt.PriorityOrderNum;
+	info.state = MEMORIAL_STATE.WAITING;
+	refresh$1();
+}
+/**
+* CGameMode::ReceiveMemorialDungeonSubscriptionNotify: a new place in the
+* queue, or the reservation cancelled (below 0)
+*
+* @param {object} pkt - PACKET.ZC.MEMORIALDUNGEON_SUBSCRIPTION_NOTIFY
+*/
+function onSubscriptionNotify(pkt) {
+	const info = MemorialDungeon_default.info;
+	info.queue = pkt.PriorityOrderNum;
+	if (!MemorialDungeon_default.ensure()) return;
+	if (pkt.PriorityOrderNum > -1) {
+		info.state = MEMORIAL_STATE.WAITING;
+		MemorialDungeon_default.refresh();
+		return;
+	}
+	MemorialDungeon_default.close();
+	notice(MSI$2.CANCEL);
+}
+/**
+* CGameMode::ReceiveMemorialDungeonInfo: ready to enter until the entry
+* deadline, or running until it is destroyed
+*
+* @param {object} pkt - PACKET.ZC.MEMORIALDUNGEON_INFO
+*/
+function onInfo(pkt) {
+	const info = MemorialDungeon_default.info;
+	info.name = pkt.MemorialDungeonName;
+	info.destroyTime = pkt.DestroyDate;
+	info.enterLimitTime = pkt.EnterTimeOutDate;
+	const previous = info.state;
+	info.state = pkt.EnterTimeOutDate ? MEMORIAL_STATE.READY : MEMORIAL_STATE.IN_PROGRESS;
+	if (info.state !== previous || previous !== MEMORIAL_STATE.IN_PROGRESS || MemorialDungeon_default.windowOpen) refresh$1();
+}
+/**
+* CGameMode::ReceiveMemorialDungeonNotify: a new entry deadline, or the end
+* of the dungeon
+*
+* @param {object} pkt - PACKET.ZC.MEMORIALDUNGEON_NOTIFY
+*/
+function onNotify$1(pkt) {
+	const info = MemorialDungeon_default.info;
+	const previous = info.state;
+	const time = pkt.EnterLimitDate;
+	info.enterLimitTime = time;
+	info.state = time ? MEMORIAL_STATE.READY : MEMORIAL_STATE.IN_PROGRESS;
+	if (pkt.Type === NOTIFY.NOTIFY) {
+		if (previous !== info.state || time || MemorialDungeon_default.windowOpen) refresh$1();
+		return;
+	}
+	MemorialDungeon_default.close();
+	if (pkt.Type === NOTIFY.LIVE_TIMEOUT) notice(MSI$2.LIVE_TIME_OUT);
+	else if (pkt.Type === NOTIFY.ENTER_TIMEOUT) notice(MSI$2.ENTER_TIME_OUT);
+	else if (pkt.Type === NOTIFY.DESTROY_REQUEST) notice(MSI$2.DESTROY_REQUEST);
+}
+/**
+* Initialize
+*/
+function MemorialDungeonEngine() {
+	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_SUBSCRIPTION_INFO, onSubscriptionInfo);
+	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_SUBSCRIPTION_NOTIFY, onSubscriptionNotify);
+	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_INFO, onInfo);
+	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_NOTIFY, onNotify$1);
+}
+var MSI$2, NOTIFY;
+var init_MemorialDungeon = __esmMin((() => {
+	init_DBManager();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_ChatBox();
+	init_MemorialDungeon$1();
+	MSI$2 = {
+		CANCEL: ["MSI_MEMORIAL_DUN_CANCEL", 1345],
+		LIVE_TIME_OUT: ["MSI_MEMORIAL_DUN_LIVE_TIME_OUT", 1346],
+		ENTER_TIME_OUT: ["MSI_MEMORIAL_DUN_ENTER_TIME_OUT", 1347],
+		DESTROY_REQUEST: ["MSI_MEMORIAL_DUN_DESTROY_REQUEST", 1348]
+	};
+	NOTIFY = {
+		NOTIFY: 0,
+		LIVE_TIMEOUT: 1,
+		ENTER_TIMEOUT: 2,
+		DESTROY_REQUEST: 3
+	};
+}));
 // src/UI/Components/NpcStore/NpcStore.html?raw
 var NpcStore_default$2;
 var init_NpcStore$2 = __esmMin((() => {
@@ -465213,6 +467690,713 @@ var init_Store = __esmMin((() => {
 	init_VendingShop();
 	init_ChatBox();
 }));
+// src/UI/Components/SearchStoreInfo/SearchStoreQuery.js
+/**
+* atoi: the leading integer, 0 without one
+*
+* @param {string} text
+* @return {number}
+*/
+function atoi(text) {
+	const match = /^\s*[+-]?\d+/.exec(text);
+	return match ? parseInt(match[0], 10) | 0 : 0;
+}
+/**
+* SearchItemIds: the items, by ascending id, whose name contains the query
+* (or is the query, without "Include similar items?"), and also those whose
+* card name (cardprefixnametable) does; with cardsOnly, only items that
+* have a card name
+*
+* @param {string} query
+* @param {boolean} cardsOnly
+* @param {boolean} partial
+* @param {object} [table] - ItemTable
+* @return {Array<number>}
+*/
+function searchItemIds(query, cardsOnly, partial, table = ItemTable_default) {
+	const result = [];
+	const match = (name) => partial && name.indexOf(query) !== -1 || name === query;
+	for (const key of Object.keys(table)) {
+		const item = table[key];
+		const cardName = item.prefixName || "";
+		if (cardsOnly && !cardName) continue;
+		if (!item.identifiedDisplayName) continue;
+		if (match(item.identifiedDisplayName) || cardName && match(cardName)) result.push(parseInt(key, 10));
+	}
+	return result;
+}
+/**
+* The price range as ID_FIND takes it: each price typed must read back the
+* same as "%d", and the lowest must not be over the highest
+*
+* @param {string} minText
+* @param {string} maxText
+* @return {{valid: boolean, minPrice: number, maxPrice: number}}
+*/
+function parsePrices(minText, maxText) {
+	const minPrice = atoi(minText);
+	const maxPrice = atoi(maxText);
+	return {
+		valid: !(minPrice < 0 || maxPrice < 0 || maxText.length && minPrice > maxPrice || minText.length && String(minPrice) !== minText || maxText.length && String(maxPrice) !== maxText),
+		minPrice,
+		maxPrice
+	};
+}
+/**
+* FormatGroupedInteger + " Z"
+*
+* @param {number} price
+* @return {string}
+*/
+function formatPrice(price) {
+	return `${String(price).replace(/\B(?=(\d{3})+(?!\d))/g, ",")} Z`;
+}
+/**
+* UIWindow::DrawAmount: the colour by amount. An outlined amount is drawn
+* at x in its first colour, then at x - 1 in its second: here the second
+* colour with a shadow 1px right in the first.
+*
+* @param {number} price
+* @return {{color: string, shadow: string}}
+*/
+function priceStyle(price) {
+	const [, first, second] = [
+		[
+			1e9,
+			"#ff007f",
+			"#ff0000"
+		],
+		[
+			1e8,
+			"#c8c864",
+			"#000000"
+		],
+		[
+			1e7,
+			"#ff0000",
+			null
+		],
+		[
+			1e6,
+			"#00ff00",
+			"#000000"
+		],
+		[
+			1e5,
+			"#0000ff",
+			null
+		],
+		[
+			1e4,
+			"#ff1eff",
+			null
+		],
+		[
+			1e3,
+			"#ffff00",
+			"#ff0000"
+		],
+		[
+			100,
+			"#00ffff",
+			"#0000ff"
+		],
+		[
+			10,
+			"#c800c8",
+			"#0000ff"
+		],
+		[
+			-1e400,
+			"#00ffff",
+			"#000000"
+		]
+	].find(([min]) => price >= min);
+	return second ? {
+		color: second,
+		shadow: `1px 0 0 ${first}`
+	} : {
+		color: first,
+		shadow: "none"
+	};
+}
+var init_SearchStoreQuery = __esmMin((() => {
+	init_ItemTable();
+}));
+// src/UI/Components/SearchStoreInfo/SearchStoreInfo.html?raw
+var SearchStoreInfo_default$2;
+var init_SearchStoreInfo$2 = __esmMin((() => {
+	SearchStoreInfo_default$2 = "<div id=\"SearchStoreInfo\">\r\n	<div class=\"body\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<ui-button\r\n			class=\"base\"\r\n			bg=\"basic_interface/sys_base_off.bmp\"\r\n			hover=\"basic_interface/sys_base_on.bmp\"\r\n		></ui-button>\r\n		<ui-text class=\"title\" msg=\"1780\">Search for Venders</ui-text>\r\n		<ui-button\r\n			class=\"base close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<div class=\"text label\" style=\"left: 5px\">Type</div>\r\n	<div class=\"text label\" style=\"left: 98px\">Item</div>\r\n	<div class=\"text label\" style=\"left: 185px\">Card</div>\r\n	<div class=\"text label\" style=\"left: 273px\">Zeny</div>\r\n\r\n	<div class=\"radio\" data-type=\"0\" style=\"left: 10px\">\r\n		<div class=\"bmp\"><ui-image src=\"radiobtn_on.bmp\"></ui-image></div>\r\n		<ui-text class=\"text\" msg=\"1778\">Sell</ui-text>\r\n	</div>\r\n	<div class=\"radio\" data-type=\"1\" style=\"left: 50px\">\r\n		<div class=\"bmp\"><ui-image src=\"radiobtn_off.bmp\"></ui-image></div>\r\n		<ui-text class=\"text\" msg=\"1779\">Buy</ui-text>\r\n	</div>\r\n\r\n	<input class=\"item\" type=\"text\" maxlength=\"50\" style=\"left: 100px\" />\r\n	<input class=\"card\" type=\"text\" maxlength=\"50\" style=\"left: 187px\" disabled />\r\n	<input class=\"min\" type=\"text\" maxlength=\"50\" style=\"left: 275px\" disabled />\r\n	<div class=\"text\" style=\"left: 353px; top: 38px\">~</div>\r\n	<input class=\"max\" type=\"text\" maxlength=\"50\" style=\"left: 364px\" disabled />\r\n\r\n	<div class=\"check\">\r\n		<div class=\"bmp\"><ui-image src=\"checkbox_1.bmp\"></ui-image></div>\r\n		<ui-text class=\"text\" msg=\"1788\">Include similar items?</ui-text>\r\n	</div>\r\n	<div class=\"text attempts\" style=\"right: 60px; top: 60px\"></div>\r\n	<ui-button class=\"find\" bg=\"btn_find.bmp\" hover=\"btn_find_a.bmp\" down=\"btn_find_b.bmp\"></ui-button>\r\n\r\n	<div class=\"table\">\r\n		<div class=\"header\">\r\n			<div class=\"col shop\"></div>\r\n			<div class=\"col qty\"></div>\r\n			<ui-text class=\"text head shop\" msg=\"1781\">Shop Name</ui-text>\r\n			<ui-text class=\"text head item\" msg=\"1060\">Item</ui-text>\r\n			<ui-text class=\"text head qty\" msg=\"1782\">Qty</ui-text>\r\n			<ui-text class=\"text head price\" msg=\"1783\">Price</ui-text>\r\n		</div>\r\n		<div class=\"rows\"></div>\r\n	</div>\r\n\r\n	<div class=\"text status\"></div>\r\n	<div class=\"text page\"></div>\r\n	<ui-text class=\"text pager prev\" msg=\"1053\">Prev</ui-text>\r\n	<ui-text class=\"text pager next\" msg=\"1054\">Next</ui-text>\r\n\r\n	<div class=\"tooltip\"></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/SearchStoreInfo/SearchStoreInfo.css?raw
+var SearchStoreInfo_default$1;
+var init_SearchStoreInfo$1 = __esmMin((() => {
+	SearchStoreInfo_default$1 = "/*\r\n * UISerachStoreInfoWnd: 445x380, DrawPanelBackground (white, a 0xCECECE rim)\r\n * under the title bar, everything else drawn by its Paint at fixed\r\n * positions.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#SearchStoreInfo {\r\n	position: relative;\r\n	width: 445px;\r\n	height: 380px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#SearchStoreInfo .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 445px;\r\n	height: 17px;\r\n}\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#SearchStoreInfo .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#SearchStoreInfo .titlebar .left {\r\n	left: 0;\r\n}\r\n#SearchStoreInfo .titlebar .mid {\r\n	left: 12px;\r\n	width: 421px;\r\n}\r\n#SearchStoreInfo .titlebar .right {\r\n	left: 433px;\r\n}\r\n/* AddBaseButton at (3, 3), AddCloseButton at (width - 14, 3) */\r\n#SearchStoreInfo .titlebar .base {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#SearchStoreInfo .titlebar .close {\r\n	left: 431px;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#SearchStoreInfo .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 400px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#SearchStoreInfo .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 445px;\r\n	height: 363px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n	border-radius: 0 0 3px 3px;\r\n}\r\n\r\n/* DrawTextAt (x, y): the GDI cell's top at y, its capitals from y + 3 */\r\n#SearchStoreInfo .text {\r\n	position: absolute;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	white-space: pre;\r\n}\r\n\r\n/* DrawOutlinedText(x, 20, ..., 0x7F3CFF, 0xFFFFFF, 11px bold): its capitals\r\n   from y 23, as Ragexe draws them */\r\n#SearchStoreInfo .label {\r\n	top: 19px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n	color: #ff3c7f;\r\n	text-shadow:\r\n		-1px 0 white,\r\n		1px 0 white,\r\n		0 -1px white,\r\n		0 1px white;\r\n}\r\n\r\n/* UIRadioBtn: radiobtn_off / radiobtn_on / radiobtn_on1 at (0, 0), the text at (13, 0) */\r\n#SearchStoreInfo .radio {\r\n	position: absolute;\r\n	top: 40px;\r\n	height: 12px;\r\n	cursor: pointer;\r\n}\r\n#SearchStoreInfo .bmp {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 12px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SearchStoreInfo .radio .text {\r\n	left: 13px;\r\n	top: 0;\r\n}\r\n\r\n/* UIEditCtrl 76x16: 0xC0C0C0 border, 0xE8E8E8 inside, 30 darker when disabled */\r\n#SearchStoreInfo input {\r\n	position: absolute;\r\n	top: 36px;\r\n	width: 76px;\r\n	height: 16px;\r\n	box-sizing: border-box;\r\n	margin: 0;\r\n	padding: 0 1px;\r\n	border: 1px solid #c0c0c0;\r\n	border-radius: 0;\r\n	outline: none;\r\n	background-color: #e8e8e8;\r\n	font-family: inherit;\r\n	font-size: 12px;\r\n	line-height: 14px;\r\n	color: black;\r\n}\r\n#SearchStoreInfo input:disabled {\r\n	background-color: #cacaca;\r\n}\r\n\r\n/* UICheckBox 160x12 at (100, 60): the bitmap centred, the text at its width + 3 */\r\n#SearchStoreInfo .check {\r\n	position: absolute;\r\n	left: 100px;\r\n	top: 60px;\r\n	width: 160px;\r\n	height: 12px;\r\n	cursor: pointer;\r\n}\r\n/* checkbox_0/1 are 10x10: at y 1, the text at x 13 */\r\n#SearchStoreInfo .check .bmp {\r\n	top: 1px;\r\n	width: 10px;\r\n	height: 10px;\r\n}\r\n#SearchStoreInfo .check .text {\r\n	left: 13px;\r\n	top: 0;\r\n}\r\n\r\n/* btn_find at (width - 45, 56) */\r\n#SearchStoreInfo .find {\r\n	position: absolute;\r\n	left: 400px;\r\n	top: 56px;\r\n	width: 42px;\r\n	height: 20px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The list: a 0xFEFFDF header from y 80, 10 rows of 25 below it */\r\n#SearchStoreInfo .table {\r\n	position: absolute;\r\n	left: 5px;\r\n	top: 80px;\r\n	width: 435px;\r\n	height: 271px;\r\n	box-sizing: border-box;\r\n	border: 1px solid #c0c0c0;\r\n	border-radius: 3px;\r\n	overflow: hidden;\r\n}\r\n/* Inside the outline, (6, 81) in the window: the header fill to y 99, the\r\n   line at y 100, the row of the result r from y 101 + 25r and its line at\r\n   y 125 + 25r */\r\n#SearchStoreInfo .table .header {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 433px;\r\n	height: 19px;\r\n	background-color: #feffdf;\r\n	border-bottom: 1px solid #c0c0c0;\r\n}\r\n/* DrawRectOutline(50, ..., 110, ...) and (330, ..., 30, ...) */\r\n#SearchStoreInfo .col {\r\n	position: absolute;\r\n	top: 0;\r\n	height: 100%;\r\n	box-sizing: border-box;\r\n	border-left: 1px solid #c0c0c0;\r\n	border-right: 1px solid #c0c0c0;\r\n}\r\n#SearchStoreInfo .col.shop {\r\n	left: 44px;\r\n	width: 110px;\r\n}\r\n#SearchStoreInfo .col.qty {\r\n	left: 324px;\r\n	width: 30px;\r\n}\r\n/* The headings centred in 50-160, 160-330, 330-360 and 360-435, at y 85 */\r\n#SearchStoreInfo .head {\r\n	top: 4px;\r\n	text-align: center;\r\n}\r\n#SearchStoreInfo .head.shop {\r\n	left: 44px;\r\n	width: 110px;\r\n}\r\n#SearchStoreInfo .head.item {\r\n	left: 154px;\r\n	width: 170px;\r\n}\r\n#SearchStoreInfo .head.qty {\r\n	left: 324px;\r\n	width: 30px;\r\n}\r\n#SearchStoreInfo .head.price {\r\n	left: 354px;\r\n	width: 75px;\r\n}\r\n\r\n#SearchStoreInfo .row {\r\n	position: absolute;\r\n	left: 0;\r\n	width: 433px;\r\n	height: 24px;\r\n}\r\n#SearchStoreInfo .row.hover {\r\n	background-color: #cadffb;\r\n}\r\n#SearchStoreInfo .row.lined {\r\n	border-bottom: 1px solid #c0c0c0;\r\n}\r\n#SearchStoreInfo .row .col {\r\n	height: 25px;\r\n}\r\n/* DrawItemIcon(13, top) and the grade icon at (13, top + 12) */\r\n#SearchStoreInfo .row .icon {\r\n	position: absolute;\r\n	left: 7px;\r\n	top: -1px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SearchStoreInfo .row .grade {\r\n	position: absolute;\r\n	left: 7px;\r\n	top: 11px;\r\n	width: 12px;\r\n	height: 12px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The texts at y top + 7: the shop name at x 55 in 100 pixels, the item at\r\n   165 in 160, the amount centred in 330-360, the price ending at 435 */\r\n#SearchStoreInfo .row .text {\r\n	top: 6px;\r\n}\r\n#SearchStoreInfo .row .shop {\r\n	left: 49px;\r\n	width: 100px;\r\n}\r\n#SearchStoreInfo .row .name {\r\n	left: 159px;\r\n	width: 160px;\r\n}\r\n#SearchStoreInfo .row .clip {\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n#SearchStoreInfo .row .qty {\r\n	left: 324px;\r\n	width: 30px;\r\n	text-align: center;\r\n}\r\n/* The client lets a long price run left over the amount column; here it\r\n   keeps to its own column and is narrowed to fit */\r\n#SearchStoreInfo .row .price {\r\n	left: 355px;\r\n	right: 5px;\r\n	text-align: right;\r\n}\r\n#SearchStoreInfo .row .price span {\r\n	display: inline-block;\r\n	/* a wider span overflows from the left edge, so it narrows towards it */\r\n	transform-origin: left center;\r\n}\r\n\r\n#SearchStoreInfo .status {\r\n	left: 5px;\r\n	top: 360px;\r\n	color: #ff0000;\r\n}\r\n\r\n#SearchStoreInfo .page {\r\n	left: 0;\r\n	top: 360px;\r\n	width: 445px;\r\n	text-align: center;\r\n}\r\n\r\n/* UITextButton: 0x8E8E8E, 0xEFB700 under the mouse, its text at (1, 1) */\r\n#SearchStoreInfo .pager {\r\n	top: 360px;\r\n	color: #8e8e8e;\r\n	cursor: pointer;\r\n}\r\n#SearchStoreInfo .pager:hover {\r\n	color: #00b7ef;\r\n}\r\n#SearchStoreInfo .pager.prev {\r\n	right: 242px;\r\n}\r\n#SearchStoreInfo .pager.next {\r\n	left: 243px;\r\n}\r\n\r\n/* CMode::ShowTooltip: a UITransBalloonText, 0x88000000 behind a 0x5C5C5C\r\n   rim, white text with a black shadow at (6, 4), the box the text's size\r\n   + 12 by + 8 */\r\n#SearchStoreInfo .tooltip {\r\n	position: absolute;\r\n	display: none;\r\n	z-index: 10;\r\n	line-height: 15px;\r\n	padding: 4px 5px 2px;\r\n	white-space: pre;\r\n	border: 1px solid #5c5c5c;\r\n	border-radius: 3px;\r\n	background: rgba(0, 0, 0, 0.533);\r\n	color: white;\r\n	text-shadow: 1px 1px 0 black;\r\n	pointer-events: none;\r\n}\r\n";
+}));
+// src/UI/Components/SearchStoreInfo/SearchStoreInfo.js
+/**
+* Draw the radios' state
+*/
+function updateRadios(root) {
+	root.querySelectorAll(".radio").forEach((radio) => {
+		const on = parseInt(radio.dataset.type, 10) === _searchType;
+		radio.querySelector("ui-image").setAttribute("src", on ? "radiobtn_on.bmp" : "radiobtn_off.bmp");
+	});
+}
+/**
+* UISerachStoreInfoWnd::Paint: the card and price boxes and the find button
+* work once an item name is typed
+*/
+function updateEdits(root) {
+	const empty = root.querySelector("input.item").value.length === 0;
+	root.querySelector("input.card").disabled = empty;
+	root.querySelector("input.min").disabled = empty;
+	root.querySelector("input.max").disabled = empty;
+	root.querySelector(".find").classList.toggle("disabled", empty);
+}
+/**
+* Narrow a price wider than its column (1,000,000,000 Z and up) to fit it
+*
+* @param {HTMLElement} cell - a row's .price
+*/
+function fitPrice(cell) {
+	const text = cell.firstElementChild;
+	const room = cell.clientWidth;
+	const width = text.offsetWidth;
+	text.style.transform = width > room && room > 0 ? `scaleX(${room / width})` : "";
+}
+/**
+* One result
+*
+* @param {object} entry - a ZC_SEARCH_STORE_INFO_ACK item
+* @param {number} row
+* @return {HTMLElement}
+*/
+function drawRow(entry, row) {
+	const element = document.createElement("div");
+	element.className = "row";
+	element.style.top = `${19 + row * ROW_HEIGHT + 1}px`;
+	element.classList.toggle("hover", row === _hoverRow);
+	element.classList.toggle("lined", row + 1 < ROWS);
+	const item = resultItem(entry);
+	const price = priceStyle(entry.price);
+	element.innerHTML = `<div class="col shop"></div><div class="col qty"></div><div class="icon"></div><div class="text clip shop">${escapeHtml$3(shopName(entry))}</div><div class="text clip name">${escapeHtml$3(DB.getItemName(item))}</div><div class="text qty">${entry.count}</div><div class="text price"><span style="color: ${price.color}; text-shadow: ${price.shadow}">${formatPrice(entry.price)}</span></div>`;
+	const it = DB.getItemInfo(entry.ITID);
+	Client.loadFile(`${DB.INTERFACE_PATH}item/${it.identifiedResourceName}.bmp`, (data) => {
+		element.querySelector(".icon").style.backgroundImage = `url(${data})`;
+	});
+	if (entry.enchantgrade > 0) {
+		const grade = document.createElement("div");
+		grade.className = "grade";
+		grade.innerHTML = `<ui-image src="grade_enchant/grade_icon${entry.enchantgrade}.bmp"></ui-image>`;
+		element.appendChild(grade);
+	}
+	return element;
+}
+/**
+* The shop's name up to its first line break
+*
+* @param {object} entry
+* @return {string}
+*/
+function shopName(entry) {
+	const end = entry.StoreName.indexOf("\r");
+	return end === -1 ? entry.StoreName : entry.StoreName.substring(0, end);
+}
+/**
+* The result as an item, for its name and ItemInfo
+*
+* @param {object} entry
+* @return {object}
+*/
+function resultItem(entry) {
+	return {
+		ITID: entry.ITID,
+		type: entry.ItemType,
+		count: entry.count,
+		IsIdentified: 1,
+		RefiningLevel: entry.RefiningLevel,
+		slot: entry.slot,
+		Options: entry.Options,
+		enchantgrade: entry.enchantgrade || 0
+	};
+}
+var MSI$1, SSI_REFRESH, ROW_HEIGHT, ROWS, MAX_IDS, SearchStoreInfo, _page, _hoverRow, _searchType, _searchPending, _matchOption, _statusText, SearchStoreInfo_default;
+var init_SearchStoreInfo = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_ItemInfo();
+	init_HtmlHelper();
+	init_SearchStoreQuery();
+	init_Elements();
+	init_SearchStoreInfo$2();
+	init_SearchStoreInfo$1();
+	MSI$1 = {
+		REST_OF_SEARCHES: 1802,
+		ENTER_ITEM_NAME: 1809,
+		ITEM_DOES_NOT_EXIST: 1799,
+		CARD_DOES_NOT_EXIST: 1812,
+		OVER_MAXCOUNT: 1784,
+		PRICE_INVALID: 1804,
+		NOTHING_FOUND: 1803,
+		SEARCH_CNT: 1798,
+		LIMIT_SEARCH_TIME: 1800,
+		FAIL_OPEN_STORE: 1797,
+		OPEN_SEARCH_STORE: 1785,
+		SEARCHING: 1102,
+		CARD_TOOLTIP: 1801
+	};
+	SSI_REFRESH = Object.freeze({
+		NOTHING_SEARCH_ITEM: 0,
+		OVER_MAXCOUNT: 1,
+		SEARCH_CNT: 2,
+		LIMIT_SEARCH_TIME: 3,
+		SSILIST_CLICK_TO_OPEN_STORE: 4,
+		RESULTS: 184,
+		FIRST_PAGE: 387
+	});
+	ROW_HEIGHT = 25;
+	ROWS = 10;
+	MAX_IDS = 20;
+	SearchStoreInfo = new GUIComponent("SearchStoreInfo", SearchStoreInfo_default$1);
+	SearchStoreInfo.render = () => SearchStoreInfo_default$2;
+	SearchStoreInfo.captureKeyEvents = true;
+	/**
+	* The search, as CSession keeps it
+	*/
+	SearchStoreInfo.state = {
+		results: [],
+		hasNext: false,
+		count: 0,
+		effect: 0,
+		x: -1,
+		y: -1,
+		ownerAID: -1
+	};
+	/**
+	* Called when the shop the server points to changes (the minimap mark, the
+	* vendor's title)
+	*/
+	SearchStoreInfo.onTargetChange = function onTargetChange() {};
+	_page = 1;
+	_hoverRow = -1;
+	_searchType = 0;
+	_searchPending = false;
+	_matchOption = true;
+	_statusText = "";
+	/**
+	* CSession::ClearStoreSearchResults, when the window is closed
+	*/
+	SearchStoreInfo.clearState = function clearState() {
+		const state = this.state;
+		state.results.length = 0;
+		state.hasNext = false;
+		state.count = 0;
+		this.setTarget(-1, -1, -1);
+	};
+	/**
+	* Point to a shop (ZC_SSILIST_ITEM_CLICK_ACK) or stop pointing to it
+	*
+	* @param {number} x
+	* @param {number} y
+	* @param {number} [ownerAID] - left as it is when not given
+	*/
+	SearchStoreInfo.setTarget = function setTarget(x, y, ownerAID) {
+		const state = this.state;
+		state.x = x;
+		state.y = y;
+		if (ownerAID !== void 0) state.ownerAID = ownerAID;
+		this.onTargetChange();
+	};
+	SearchStoreInfo.init = function init() {
+		const root = this.getRoot();
+		const base = root.querySelector("#SearchStoreInfo");
+		root.querySelector(".titlebar .close").addEventListener("click", () => this.close());
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelectorAll(".radio").forEach((radio) => {
+			radio.addEventListener("mousedown", (event) => {
+				event.stopPropagation();
+				_searchType = parseInt(radio.dataset.type, 10);
+				updateRadios(root);
+			});
+		});
+		root.querySelector(".check").addEventListener("mousedown", (event) => {
+			event.stopPropagation();
+			_matchOption = !_matchOption;
+			root.querySelector(".check ui-image").setAttribute("src", _matchOption ? "checkbox_1.bmp" : "checkbox_0.bmp");
+		});
+		root.querySelector(".find").addEventListener("click", (event) => {
+			if (!event.currentTarget.classList.contains("disabled")) this.find();
+		});
+		const card = root.querySelector("input.card");
+		card.title = DB.getMessage(MSI$1.CARD_TOOLTIP, "");
+		root.querySelectorAll("input").forEach((input) => {
+			input.addEventListener("input", () => updateEdits(root));
+			input.addEventListener("keydown", (event) => {
+				if (event.which === KEYS.ENTER) {
+					event.preventDefault();
+					event.stopImmediatePropagation();
+					this.find();
+				}
+			});
+			input.addEventListener("mousedown", (event) => event.stopPropagation());
+		});
+		root.querySelector(".pager.prev").addEventListener("click", () => {
+			if (_page > 1) {
+				_hoverRow = -1;
+				--_page;
+				this.refresh(0);
+			}
+		});
+		root.querySelector(".pager.next").addEventListener("click", () => this.nextPage());
+		const table = root.querySelector(".table");
+		base.addEventListener("mousemove", (event) => this.onMouseHover(event));
+		base.addEventListener("mouseleave", () => {
+			root.querySelector(".tooltip").style.display = "none";
+		});
+		table.addEventListener("dblclick", (event) => this.onDoubleClick(event));
+		table.addEventListener("contextmenu", (event) => {
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			this.onRightClick(event);
+		});
+	};
+	/**
+	* Open the window (CGameMode::ReceiveSearchStoreOpen: EnsureWindow)
+	*/
+	SearchStoreInfo.open = function open() {
+		if (this.__active) return;
+		_page = 1;
+		_hoverRow = -1;
+		_searchType = 0;
+		_searchPending = false;
+		_matchOption = true;
+		_statusText = "";
+		this.append();
+		const width = this._host.offsetWidth;
+		const height = this._host.offsetHeight;
+		this._host.style.left = Math.max(0, Math.min(300, window.innerWidth - width)) + "px";
+		this._host.style.top = Math.max(0, Math.min(100, window.innerHeight - height)) + "px";
+		const root = this.getRoot();
+		root.querySelectorAll("input").forEach((input) => input.value = "");
+		root.querySelector(".check ui-image").setAttribute("src", "checkbox_1.bmp");
+		updateRadios(root);
+		updateEdits(root);
+		this.refresh(0);
+		root.querySelector("input.item").focus();
+	};
+	/**
+	* ID_CLOSE: tell the server, forget the results and close
+	*/
+	SearchStoreInfo.close = function close() {
+		Network.sendPacket(new PACKET.CZ.CLOSE_SEARCH_STORE_INFO());
+		this.clearState();
+		this.remove();
+	};
+	SearchStoreInfo.onKeyDown = function onKeyDown(event) {
+		if (event.which === KEYS.ESCAPE && this.__active) {
+			this.close();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	/**
+	* ID_FIND: check what was typed and send CZ_SEARCH_STORE_INFO
+	*/
+	SearchStoreInfo.find = function find() {
+		const root = this.getRoot();
+		const itemName = root.querySelector("input.item").value;
+		const cardName = root.querySelector("input.card").value;
+		const minText = root.querySelector("input.min").value;
+		const maxText = root.querySelector("input.max").value;
+		const fail = (message) => {
+			_searchPending = false;
+			_statusText = DB.getMessage(message, "");
+			this.refresh(0);
+		};
+		_searchPending = true;
+		if (!itemName.length) {
+			fail(MSI$1.ENTER_ITEM_NAME);
+			return;
+		}
+		const itemIds = searchItemIds(itemName, false, _matchOption);
+		let cardIds = [];
+		if (!itemIds.length) {
+			fail(MSI$1.ITEM_DOES_NOT_EXIST);
+			return;
+		}
+		if (cardName.length) {
+			cardIds = searchItemIds(cardName, true, _matchOption);
+			if (!cardIds.length) {
+				fail(MSI$1.CARD_DOES_NOT_EXIST);
+				return;
+			}
+		}
+		if (itemIds.length + cardIds.length > MAX_IDS) {
+			this.refresh(1, SSI_REFRESH.OVER_MAXCOUNT);
+			return;
+		}
+		const { valid, minPrice, maxPrice } = parsePrices(minText, maxText);
+		if (!valid) {
+			fail(MSI$1.PRICE_INVALID);
+			return;
+		}
+		const pkt = new PACKET.CZ.SEARCH_STORE_INFO();
+		pkt.StoreType = _searchType;
+		pkt.maxPrice = maxPrice;
+		pkt.minPrice = minPrice;
+		pkt.ItemIDList = itemIds;
+		pkt.CardIDList = cardIds;
+		Network.sendPacket(pkt);
+		this.refresh(0);
+	};
+	/**
+	* Next: a page already received, or the next one from the server
+	*/
+	SearchStoreInfo.nextPage = function nextPage() {
+		const state = this.state;
+		_hoverRow = -1;
+		if (_page * ROWS < state.results.length) {
+			++_page;
+			this.refresh(0);
+			return;
+		}
+		if (state.hasNext) {
+			++_page;
+			Network.sendPacket(new PACKET.CZ.SEARCH_STORE_INFO_NEXT_PAGE());
+		}
+	};
+	/**
+	* UM_REFRESH: with a reason from the server (or the window), and a redraw
+	*
+	* @param {number} fromServer - 0 for a redraw only
+	* @param {number} [reason] - SSI_REFRESH
+	*/
+	SearchStoreInfo.refresh = function refresh(fromServer, reason) {
+		if (!this.__active) return;
+		const state = this.state;
+		if (fromServer) {
+			_statusText = "";
+			switch (reason) {
+				case SSI_REFRESH.FIRST_PAGE:
+					_page = 1;
+					break;
+				case SSI_REFRESH.NOTHING_SEARCH_ITEM:
+					_page = 1;
+					state.results.length = 0;
+					state.hasNext = false;
+					_statusText = DB.getMessage(MSI$1.NOTHING_FOUND, "");
+					--state.count;
+					break;
+				case SSI_REFRESH.OVER_MAXCOUNT:
+					_statusText = DB.getMessage(MSI$1.OVER_MAXCOUNT, "");
+					break;
+				case SSI_REFRESH.SEARCH_CNT:
+					_statusText = DB.getMessage(MSI$1.SEARCH_CNT, "");
+					break;
+				case SSI_REFRESH.LIMIT_SEARCH_TIME:
+					UIManager.showMessageBox(DB.getMessage(MSI$1.LIMIT_SEARCH_TIME, ""), "ok");
+					return;
+				case SSI_REFRESH.SSILIST_CLICK_TO_OPEN_STORE:
+					this.setTarget(-1, -1, -1);
+					UIManager.showMessageBox(DB.getMessage(MSI$1.FAIL_OPEN_STORE, ""), "ok");
+					return;
+			}
+			_searchPending = false;
+		} else if (!state.results.length && _searchPending) _statusText = DB.getMessage(MSI$1.SEARCHING, "");
+		this.draw();
+	};
+	/**
+	* UISerachStoreInfoWnd::Paint
+	*/
+	SearchStoreInfo.draw = function draw() {
+		const root = this.getRoot();
+		const state = this.state;
+		const results = state.results;
+		root.querySelector(".attempts").textContent = DB.getMessage(MSI$1.REST_OF_SEARCHES, "Attempts: %d").replace("%d", state.count);
+		root.querySelector(".status").textContent = _statusText;
+		root.querySelector(".page").textContent = ` ${_page} `;
+		root.querySelector(".pager.prev").style.display = _page > 1 ? "" : "none";
+		root.querySelector(".pager.next").style.display = state.hasNext || _page * ROWS < results.length ? "" : "none";
+		const rows = root.querySelector(".rows");
+		rows.textContent = "";
+		const first = (_page - 1) * ROWS;
+		for (let row = 0; row < ROWS && first + row < results.length; ++row) rows.appendChild(drawRow(results[first + row], row));
+		rows.querySelectorAll(".price").forEach(fitPrice);
+	};
+	/**
+	* ItemAt: the row under the mouse, and its result
+	*
+	* @param {MouseEvent} event
+	* @return {{x: number, y: number, entry: object|null}}
+	*/
+	SearchStoreInfo.itemAt = function itemAt(event) {
+		const rect = this.getRoot().querySelector("#SearchStoreInfo").getBoundingClientRect();
+		const x = Math.floor(event.clientX - rect.left);
+		const y = Math.floor(event.clientY - rect.top);
+		const results = this.state.results;
+		let entry = null;
+		_hoverRow = -1;
+		if (results.length && x > 5 && x < 435 && y > 100 && y < 350) {
+			const row = Math.floor((y - 100) / ROW_HEIGHT);
+			_hoverRow = row;
+			entry = results[row + (_page - 1) * ROWS] || null;
+		}
+		return {
+			x,
+			y,
+			entry
+		};
+	};
+	/**
+	* OnMouseHover: highlight the row; the shop's name or the item's as a tooltip
+	*/
+	SearchStoreInfo.onMouseHover = function onMouseHover(event) {
+		const previous = _hoverRow;
+		const { x, y, entry } = this.itemAt(event);
+		const tooltip = this.getRoot().querySelector(".tooltip");
+		tooltip.style.display = "none";
+		if (entry && (x > 160 && x < 330 || x > 5 && x < 50 || x >= 51 && x <= 159)) {
+			const text = x >= 51 && x <= 159 ? shopName(entry) : DB.getItemName(resultItem(entry));
+			if (text) {
+				tooltip.textContent = text;
+				tooltip.style.left = `${Math.floor((x - 40) / 32) * 32 + 40}px`;
+				tooltip.style.top = `${Math.floor((y - 17) / 32) * 32 + 1}px`;
+				tooltip.style.display = "block";
+			}
+		}
+		if (previous !== _hoverRow) this.draw();
+	};
+	/**
+	* OnLBtnDblClk on a shop's name: ask the server where the shop is
+	* (CZ_SSILIST_ITEM_CLICK); a catalog that opens shops from afar asks first
+	*/
+	SearchStoreInfo.onDoubleClick = function onDoubleClick(event) {
+		const { x, entry } = this.itemAt(event);
+		if (!entry || x < 51 || x > 159) return;
+		const send = () => {
+			this.setTarget(-1, -1, -1);
+			const pkt = new PACKET.CZ.SSILIST_ITEM_CLICK();
+			pkt.AID = entry.AID;
+			pkt.SSI_ID = entry.SSI_ID;
+			pkt.ITID = entry.ITID;
+			Network.sendPacket(pkt);
+			this.setTarget(-1, -1, entry.AID);
+		};
+		if (this.state.effect) {
+			UIManager.showPromptBox(DB.getMessage(MSI$1.OPEN_SEARCH_STORE, ""), "ok", "cancel", send);
+			return;
+		}
+		send();
+	};
+	/**
+	* OnRBtnDown on an item: its description
+	*/
+	SearchStoreInfo.onRightClick = function onRightClick(event) {
+		const { x, entry } = this.itemAt(event);
+		if (!entry || !(x > 160 && x < 330 || x >= 6 && x <= 49)) return;
+		const item = resultItem(entry);
+		ItemInfo_default.append();
+		ItemInfo_default.uid = item.ITID;
+		ItemInfo_default.setItem(item);
+	};
+	SearchStoreInfo_default = UIManager.addComponent(SearchStoreInfo);
+}));
+// src/Engine/MapEngine/SearchStore.js
+/**
+* The window opens (CGameMode::ReceiveSearchStoreOpen)
+*
+* @param {object} pkt - PACKET.ZC.OPEN_SEARCH_STORE_INFO
+*/
+function onOpen(pkt) {
+	SearchStoreInfo_default.state.count = pkt.SearchCntMax;
+	SearchStoreInfo_default.state.effect = pkt.openType;
+	SearchStoreInfo_default.open();
+	SearchStoreInfo_default.refresh(0);
+}
+/**
+* A page of results (CGameMode::ReceiveSearchStoreItems / ...Old)
+*
+* @param {object} pkt - PACKET.ZC.SEARCH_STORE_INFO_ACK / ACK2
+*/
+function onResults(pkt) {
+	const state = SearchStoreInfo_default.state;
+	if (pkt.IsFirstPage) {
+		SearchStoreInfo_default.refresh(1, SSI_REFRESH.FIRST_PAGE);
+		state.results.length = 0;
+	}
+	state.hasNext = !!pkt.IsNexPage;
+	state.count = pkt.RemainedSearchCnt;
+	state.results.push(...pkt.SSI_List);
+	SearchStoreInfo_default.refresh(1, SSI_REFRESH.RESULTS);
+}
+/**
+* The search failed (CGameMode::ReceiveWindow181Message)
+*
+* @param {object} pkt - PACKET.ZC.SEARCH_STORE_INFO_FAILED
+*/
+function onFailed(pkt) {
+	SearchStoreInfo_default.refresh(1, pkt.Reason);
+}
+/**
+* Where the shop asked for is
+*
+* @param {object} pkt - PACKET.ZC.SSILIST_ITEM_CLICK_ACK
+*/
+function onClickAck(pkt) {
+	SearchStoreInfo_default.setTarget(pkt.x, pkt.y);
+}
+/**
+* The minimap mark and the vendor's title follow the shop pointed to
+*/
+function onTargetChange() {
+	const state = SearchStoreInfo_default.state;
+	Controller$5.setSearchStoreMark(state.x, state.y);
+	if (Room.highlightedAID !== state.ownerAID) {
+		Room.highlightedAID = state.ownerAID;
+		EntityManager.forEach((entity) => {
+			if (entity.room) entity.room.updateHighlight();
+		});
+	}
+}
+/**
+* The window closes on a map change, and the server forgets the search
+* when the player leaves the map (searchstore_close)
+*/
+function close() {
+	if (SearchStoreInfo_default.__active) SearchStoreInfo_default.remove();
+	SearchStoreInfo_default.clearState();
+}
+/**
+* Initialize
+*/
+function init$2() {
+	SearchStoreInfo_default.onTargetChange = onTargetChange;
+	Network.hookPacket(PACKET.ZC.OPEN_SEARCH_STORE_INFO, onOpen);
+	Network.hookPacket(PACKET.ZC.SEARCH_STORE_INFO_ACK, onResults);
+	Network.hookPacket(PACKET.ZC.SEARCH_STORE_INFO_ACK2, onResults);
+	Network.hookPacket(PACKET.ZC.SEARCH_STORE_INFO_FAILED, onFailed);
+	Network.hookPacket(PACKET.ZC.SSILIST_ITEM_CLICK_ACK, onClickAck);
+}
+var SearchStore_default;
+var init_SearchStore = __esmMin((() => {
+	init_NetworkManager();
+	init_PacketStructure();
+	init_EntityManager();
+	init_EntityRoom();
+	init_MiniMap();
+	init_SearchStoreInfo();
+	SearchStore_default = {
+		init: init$2,
+		close
+	};
+}));
 // src/Engine/MapEngine/Trade.js
 /**
 * Convert GID to a random string
@@ -465392,6 +468576,1667 @@ var init_Trade = __esmMin((() => {
 		Trade_default.title = name;
 	};
 }));
+// src/UI/Components/StylingShop/StylingShopLua.js
+function fetchFile(path) {
+	return new Promise((resolve) => {
+		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
+	});
+}
+async function createVm() {
+	const wasmUrl = (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default;
+	return (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
+}
+/**
+* Load the lua once for the client's data, again after a server switch reloads it
+*
+* @returns {Promise<boolean>} whether the functions are there
+*/
+function load$1() {
+	if (_loading && _generation === DB.generation) return _loading;
+	if (_vm) {
+		_vm.global.close();
+		_vm = null;
+	}
+	const generation = DB.generation;
+	_generation = generation;
+	_loading = (async () => {
+		const vm = await createVm();
+		for (const file of FILES) {
+			const path = DB.LUA_PATH + file;
+			const data = await fetchFile(path);
+			if (!data) {
+				console.warn(`[StylingShop] ${path} not found`);
+				continue;
+			}
+			vm.mountFile(path, data);
+			try {
+				await vm.doFile(path);
+			} catch (error) {
+				console.warn(`[StylingShop] ${path}: `, error);
+			} finally {
+				vm.unmountFile(path);
+			}
+		}
+		if (generation !== _generation) {
+			vm.global.close();
+			return false;
+		}
+		_vm = vm;
+		return typeof vm.global.get("StylingShop_GetSizeInTable") === "function";
+	})();
+	return _loading;
+}
+function luaValue(value) {
+	if (typeof value === "number") return String(value | 0);
+	return "\"" + String(value).replace(/[^\w]/g, "") + "\"";
+}
+function jsValue(text) {
+	if (text === "nil") return null;
+	if (text === "true" || text === "false") return text === "true";
+	const number = Number(text);
+	return Number.isNaN(number) ? text : number;
+}
+/**
+* Run one of the StylingShop_* functions, as CLuaScript::Call does
+*
+* @param {string} name
+* @param {...(number|string)} args
+* @returns {Array} its results (lua's nil as null), none if the lua is not there
+*/
+function call$1(name, ...args) {
+	if (!_vm || !/^StylingShop_\w+$/.test(name)) return [];
+	const code = `local r = {${name}(${args.map(luaValue).join(",")})} local o = {} for i = 1, table.maxn(r) do o[i] = tostring(r[i]) end return table.concat(o, "\\1")`;
+	try {
+		let text = _vm.doStringSync(code);
+		if (text instanceof Uint8Array) text = new TextDecoder().decode(text);
+		return text ? String(text).split("").map(jsValue) : [];
+	} catch (error) {
+		console.warn(`[StylingShop] ${name}: `, error);
+		return [];
+	}
+}
+var FILES, _vm, _loading, _generation, StylingShopLua_default;
+var init_StylingShopLua = __esmMin((() => {
+	init_Client();
+	init_DBManager();
+	init_preload_helper();
+	FILES = ["stylingshop/stylingshopinfo_f.lub", "stylingshop/stylingshopinfo.lub"];
+	_vm = null;
+	_loading = null;
+	_generation = -1;
+	StylingShopLua_default = {
+		load: load$1,
+		call: call$1
+	};
+}));
+// src/UI/Components/StylingShop/StylingShopLogic.js
+/**
+* CSession::IsTreeGroupTwo: the 3rd classes and their mounts, without the 2nd-costume bodies
+*/
+function isTreeGroupTwo(job) {
+	return isThirdJob(job) && !(job >= 4332 && job <= 4348);
+}
+/**
+* CSession::IsThirdJobOrHigher
+*/
+function isThirdJobOrHigher(job) {
+	return isTreeGroupThree$1(job) || isTreeGroupTwo(job) || THIRD_OR_HIGHER.has(job);
+}
+/**
+* Whether the costume tab works for this job (UIStylingShopWnd::OnCreate, SendMsg)
+*/
+function hasCostumeTab(job) {
+	return isTreeGroupThree$1(job) || isTreeGroupTwo(job);
+}
+/**
+* UIDisplayCharacter::GetStyleTable: the lua table of a style kind, a Doram's own for hair and body
+*/
+function styleTable(type, displayJob) {
+	const name = {
+		[STYLE.HEAD_PALETTE]: "HeadPalette",
+		[STYLE.HEAD_STYLE]: "HeadStyle",
+		[STYLE.BODY_PALETTE]: "BodyPalette",
+		[STYLE.BODY_STYLE]: "BodyStyle",
+		[STYLE.TOP_ACCESSORY]: "TopAccessory",
+		[STYLE.MID_ACCESSORY]: "MidAccessory",
+		[STYLE.BOTTOM_ACCESSORY]: "BottomAccessory"
+	}[type];
+	switch (type) {
+		case STYLE.HEAD_PALETTE:
+		case STYLE.TOP_ACCESSORY:
+		case STYLE.MID_ACCESSORY:
+		case STYLE.BOTTOM_ACCESSORY: return name;
+		default: return isDoram(displayJob) ? "Doram" + name : name;
+	}
+}
+/**
+* The look a preview starts from (UIDisplayCharacter::LoadSessionStyle)
+*
+* @param {object} session - the character's look (see the component's sessionLook)
+*/
+function sessionStyle(session) {
+	return {
+		robe: session.robe,
+		head: session.head,
+		job: session.bodyCostume,
+		headPalette: session.headPalette,
+		bodyStyle: session.bodyPalette,
+		topAccessory: session.top,
+		middleAccessory: session.mid,
+		bottomAccessory: session.bottom
+	};
+}
+/**
+* A preview (UIDisplayCharacter)
+*/
+function createDisplay(session) {
+	return Object.assign({
+		slotNumber: 0,
+		direction: 0,
+		topAccessoryItemId: 0,
+		middleAccessoryItemId: 0,
+		bottomAccessoryItemId: 0,
+		jobs: []
+	}, sessionStyle(session));
+}
+/**
+* UIDisplayCharacter::CopyStyle
+*/
+function copyStyle(to, from) {
+	for (const key of [
+		"slotNumber",
+		"direction",
+		"robe",
+		"head",
+		"job",
+		"headPalette",
+		"bodyStyle",
+		"topAccessory",
+		"middleAccessory",
+		"bottomAccessory",
+		"topAccessoryItemId",
+		"middleAccessoryItemId",
+		"bottomAccessoryItemId"
+	]) to[key] = from[key];
+}
+/**
+* UIDisplayCharacter::LoadCostumes: the bodies the character's job can wear, kept by job
+* (a std::map, so walked in job order)
+*/
+function loadCostumes(call, display, session) {
+	display.job = session.bodyCostume;
+	const jobs = /* @__PURE__ */ new Map();
+	const count = int(call("StylingShop_GetCostumeSize", session.job)[0]);
+	let value = 0;
+	for (let i = 0; i < count; ++i) {
+		const result = call("StylingShop_GetChangeCostume", session.job, value);
+		const key = int(result[0]);
+		value = int(result[1]);
+		if (!jobs.has(key)) jobs.set(key, value);
+	}
+	display.jobs = [...jobs.entries()].sort((a, b) => a[0] - b[0]);
+}
+/**
+* The 1st-class High Novice to High Thief draw body palettes 0 and 1 the same: there the arrows
+* step over 0 when the character wears 1
+*/
+function isHighFirstClass(job) {
+	return job > 4e3 && job <= 4007;
+}
+/**
+* UIDisplayCharacter::SelectNextStyle
+*
+* @returns {number} the next goods
+*/
+function selectNextStyle(call, table, goods, session) {
+	let size = int(call("StylingShop_GetSizeInTable", table)[0]);
+	if (size === 0) return goods;
+	if (!isThirdJobOrHigher(session.displayJob) && (table === "BodyPalette" || table === "DoramBodyPalette")) size = 3;
+	const high = isHighFirstClass(session.displayJob) && session.bodyPalette === 1;
+	if (high && goods === 1 && table === "BodyPalette") goods = 0;
+	let sequence = int(call("StylingShop_GetSeqnumber_by_goods", table, goods)[0]);
+	++sequence;
+	if (size < sequence) sequence = 1;
+	goods = int(call("StylingShop_GetSeqnumber_by_goods", table, sequence)[0]);
+	if (high && goods === 0) goods = 1;
+	return goods;
+}
+/**
+* UIDisplayCharacter::SelectPreviousStyle
+*
+* @returns {number} the previous goods
+*/
+function selectPreviousStyle(call, table, goods, session) {
+	let size = int(call("StylingShop_GetSizeInTable", table)[0]);
+	if (size === 0) return goods;
+	if (!isThirdJobOrHigher(session.displayJob) && (table === "BodyPalette" || table === "DoramBodyPalette")) size = 3;
+	const high = isHighFirstClass(session.displayJob) && session.bodyPalette === 1;
+	if (high && goods === 1) goods = 0;
+	let sequence = int(call("StylingShop_GetSeqnumber_by_goods", table, goods)[0]);
+	--sequence;
+	if (sequence < 1) sequence = size;
+	if (sequence <= 0) sequence = 1;
+	goods = int(call("StylingShop_GetGoods", table, sequence)[0]);
+	if (high && goods === 0) goods = 1;
+	return goods;
+}
+/**
+* Step through the costume bodies (UICostumeChangeWnd::SendMsg, STYLINGSHOP_BUTTON_JOB_PREV/NEXT)
+*/
+function stepCostume(display, forward) {
+	const jobs = display.jobs;
+	if (jobs.length < 2) return;
+	let index = jobs.findIndex((entry) => entry[0] === display.job);
+	if (forward) index = index < 0 ? 0 : (index + 1) % jobs.length;
+	else index = index <= 0 ? jobs.length - 1 : index - 1;
+	display.job = jobs[index][0];
+}
+/**
+* The cost list's state (UIShowInfoWnd)
+*/
+function createInfo() {
+	return {
+		list: [],
+		changed: [
+			false,
+			false,
+			false,
+			false,
+			false,
+			false
+		],
+		costumeChanged: false,
+		checks: [
+			false,
+			false,
+			false,
+			false,
+			false,
+			false,
+			false,
+			false
+		],
+		buyable: false
+	};
+}
+/**
+* UIShowInfoWnd::ResetCheckBoxes / the reset in CheckColoringGoods
+*/
+function clearInfo(info) {
+	info.list.length = 0;
+	info.changed.fill(false);
+	info.costumeChanged = false;
+	info.checks.fill(false);
+}
+/**
+* UIShowInfoWnd::CheckColoringGoods: the list starts again once a style is put back
+*/
+function checkColoringGoods(call, info, display, session) {
+	let coloring = true;
+	if (isDoram(session.displayJob)) coloring = bool(call("StylingShop_GetIsColoring_by_goods", display.head)[0]);
+	const c = info.changed;
+	if (coloring && !(c[0] && display.headPalette === session.headPalette || c[1] && display.head === session.head || info.costumeChanged && display.job === session.bodyCostume || c[2] && display.bodyStyle === session.bodyPalette || c[3] && (display.topAccessory === session.top || display.topAccessory === 0) || c[4] && (display.middleAccessory === session.mid || display.middleAccessory === 0) || c[5] && (display.bottomAccessory === session.bottom || display.middleAccessory === 0))) return coloring;
+	clearInfo(info);
+	return coloring;
+}
+/**
+* UIShowInfoWnd::UpdateChangedStyles: add the styles that differ from the character's
+*/
+function updateChangedStyles(call, info, display, session) {
+	const coloring = checkColoringGoods(call, info, display, session);
+	const add = (type) => {
+		info.checks[info.list.length] = true;
+		info.list.push(type);
+	};
+	if (!info.changed[0] && display.headPalette !== session.headPalette && coloring) {
+		add(STYLE.HEAD_PALETTE);
+		info.changed[0] = true;
+	}
+	if (!info.changed[1] && display.head !== session.head) {
+		add(STYLE.HEAD_STYLE);
+		info.changed[1] = true;
+	}
+	if (!info.changed[2] && display.bodyStyle !== session.bodyPalette) {
+		add(STYLE.BODY_PALETTE);
+		info.changed[2] = true;
+	}
+	let sequence = int(call("StylingShop_GetSeqnumber_by_goods", "TopAccessory", display.topAccessoryItemId)[0]);
+	if (!info.changed[3] && display.topAccessory !== session.top && display.topAccessory !== 0 && sequence !== 0) {
+		add(STYLE.TOP_ACCESSORY);
+		info.changed[3] = true;
+	}
+	sequence = int(call("StylingShop_GetSeqnumber_by_goods", "MidAccessory", display.middleAccessoryItemId)[0]);
+	if (!info.changed[4] && display.middleAccessory !== session.mid && display.middleAccessory !== 0 && sequence !== 0) {
+		add(STYLE.MID_ACCESSORY);
+		info.changed[4] = true;
+	}
+	sequence = int(call("StylingShop_GetSeqnumber_by_goods", "BottomAccessory", display.bottomAccessoryItemId)[0]);
+	if (!info.changed[5] && display.bottomAccessory !== session.bottom && display.bottomAccessory !== 0 && sequence !== 0) {
+		add(STYLE.BOTTOM_ACCESSORY);
+		info.changed[5] = true;
+	}
+	if (!info.costumeChanged && session.buysBodyStyle && display.job !== session.bodyCostume) {
+		add(STYLE.BODY_STYLE);
+		info.costumeChanged = true;
+	}
+}
+/**
+* The goods a row's cost is looked up by
+*/
+function paymentGoods(type, display) {
+	switch (type) {
+		case STYLE.HEAD_PALETTE: return display.headPalette;
+		case STYLE.HEAD_STYLE: return display.head;
+		case STYLE.BODY_PALETTE: return display.bodyStyle;
+		case STYLE.TOP_ACCESSORY: return display.topAccessoryItemId;
+		case STYLE.MID_ACCESSORY: return display.middleAccessoryItemId;
+		case STYLE.BOTTOM_ACCESSORY: return display.bottomAccessoryItemId;
+	}
+	return 0;
+}
+/**
+* UIShowInfoWnd::GetPayment: zeny, or the coupon, and the box the coupon comes in
+*/
+function getPayment(call, type, display, session) {
+	const result = type === STYLE.BODY_STYLE ? call("StylingShop_GetPaymentChangeCostume", session.job, display.job) : call("StylingShop_GetPayment_by_goods", styleTable(type, session.displayJob), paymentGoods(type, display));
+	return {
+		zeny: int(result[0]),
+		itemId: int(result[1]),
+		costumeItemId: int(result[2])
+	};
+}
+/**
+* The item a row pays for or with, for its icon (UIShowInfoWnd::DrawPaymentItem)
+*/
+function rowIconItem(type, display, itemId) {
+	switch (type) {
+		case STYLE.TOP_ACCESSORY: return display.topAccessoryItemId;
+		case STYLE.MID_ACCESSORY: return display.middleAccessoryItemId;
+		case STYLE.BOTTOM_ACCESSORY: return display.bottomAccessoryItemId;
+	}
+	return itemId;
+}
+/**
+* UIShowInfoWnd::DrawPayments, without the drawing: each row's cost and whether it is paid, and
+* whether the whole list can be bought
+*
+* @param {Function} call - lua
+* @param {object} info - the list (UIShowInfoWnd)
+* @param {object} display - its preview
+* @param {object} session - the character (zeny, bank, hasItem)
+* @returns {Array<object>} rows: {type, zeny, itemId, costumeItemId, payable, kind, iconItem, tooltip}
+*   kind 'zeny' (struck through when not payable), 'item' (a coupon, struck through when not payable),
+*   'item icon' (a missing coupon without a box: its icon only), 'coupon box' (the box is there),
+*   'reset' (dye removal), 'costume' (a free body) or 'free' (nothing drawn)
+*/
+function paymentRows(call, info, display, session) {
+	const rows = [];
+	info.buyable = true;
+	let totalZeny = 0;
+	info.list.forEach((type, row) => {
+		const { zeny, itemId, costumeItemId } = getPayment(call, type, display, session);
+		const entry = {
+			type,
+			zeny,
+			itemId,
+			costumeItemId,
+			payable: false,
+			kind: "free",
+			iconItem: 0,
+			tooltip: ""
+		};
+		if (zeny) {
+			const total = zeny + totalZeny;
+			if (session.zeny >= total) entry.payable = true;
+			else entry.tooltip = session.zeny + session.bank >= total ? MSI.SUGGEST_TO_GO_TO_BANK : MSI.BANK_0_MINI;
+		} else entry.payable = !itemId || session.hasItem(itemId);
+		if (entry.payable) {
+			totalZeny += zeny;
+			info.checks[row] = true;
+		} else {
+			info.buyable = false;
+			info.checks[row] = false;
+		}
+		if (zeny) {
+			entry.kind = "zeny";
+			entry.iconItem = rowIconItem(type, display, 0);
+		} else if (itemId) {
+			entry.kind = "item";
+			entry.iconItem = rowIconItem(type, display, itemId);
+			if (!entry.payable) {
+				entry.tooltip = MSI.NEED_COUPON;
+				if (!costumeItemId) entry.kind = "item icon";
+				else if (session.hasItem(costumeItemId)) {
+					entry.kind = "coupon box";
+					entry.tooltip = MSI.OPEN_COUPON;
+				}
+			}
+		} else if (type === STYLE.HEAD_PALETTE) entry.kind = "reset";
+		else if (type === STYLE.BODY_STYLE) entry.kind = "costume";
+		rows.push(entry);
+	});
+	for (let i = info.list.length; i < 8; ++i) info.checks[i] = false;
+	if (!info.list.length) info.buyable = false;
+	return rows;
+}
+/**
+* UIShowInfoWnd::SendStyleChange: what to buy, as the lua's sequence numbers (0 for none). The
+* 2026 client sends them as CZ_REQ_STYLE_CHANGE_V3 kind/value pairs; servers take them in
+* CZ_REQ_STYLE_CHANGE(2)'s fields.
+*
+* @returns {object|null} the fields, or null when nothing is checked
+*/
+function styleChange(call, info, display, session) {
+	const fields = {
+		HeadPalette: 0,
+		HeadStyle: 0,
+		BodyPalette: 0,
+		TopAccessory: 0,
+		MidAccessory: 0,
+		BottomAccessory: 0,
+		BodyStyle: 0
+	};
+	const seq = (type, goods) => int(call("StylingShop_GetSeqnumber_by_goods", styleTable(type, session.displayJob), goods)[0]);
+	let changed = false;
+	info.list.forEach((type, index) => {
+		if (!info.checks[index]) return;
+		changed = true;
+		switch (type) {
+			case STYLE.HEAD_PALETTE:
+				fields.HeadPalette = seq(type, display.headPalette);
+				break;
+			case STYLE.HEAD_STYLE:
+				fields.HeadStyle = seq(type, display.head);
+				break;
+			case STYLE.BODY_PALETTE:
+				fields.BodyPalette = seq(type, display.bodyStyle);
+				break;
+			case STYLE.TOP_ACCESSORY:
+				fields.TopAccessory = seq(type, display.topAccessoryItemId);
+				break;
+			case STYLE.MID_ACCESSORY:
+				fields.MidAccessory = seq(type, display.middleAccessoryItemId);
+				break;
+			case STYLE.BOTTOM_ACCESSORY:
+				fields.BottomAccessory = seq(type, display.bottomAccessoryItemId);
+				break;
+			case STYLE.BODY_STYLE: {
+				const entry = display.jobs.find((job) => job[0] === display.job);
+				fields.BodyStyle = entry ? entry[1] : 0;
+				break;
+			}
+		}
+	});
+	return changed ? fields : null;
+}
+/**
+* Whether a favourite holds this look (IsSavedStyle)
+*/
+function isSavedStyle(slots, display) {
+	return slots.some((saved) => saved && saved.head === display.head && saved.headPalette === display.headPalette && saved.bodyStyle === display.bodyStyle && saved.topAccessory === display.topAccessory && saved.middleAccessory === display.middleAccessory && saved.bottomAccessory === display.bottomAccessory && saved.job === display.job);
+}
+/**
+* The favourites as the client saves them (savedata\LikeListInfoFile.lua, UIMyStyleWnd::SaveLikeList),
+* the other characters' kept as they are
+*
+* @param {string} text - what was saved before
+* @param {string} name - this character
+* @param {Array<object|null>} slots - this character's two favourites
+*/
+function saveLikeList(text, name, slots) {
+	let out = "";
+	for (const style of parseLikeList(text)) if (style.characterName !== name && style.slotNum <= 2) out += formatLikeStyle(style.characterName, style);
+	slots.forEach((display) => {
+		if (display) out += formatLikeStyle(name, {
+			slotNum: display.slotNumber,
+			headPaletteNum: display.headPalette,
+			headStyle: display.head,
+			bodyStyle: display.job,
+			bodyPaletteNum: display.bodyStyle,
+			topAccNum: display.topAccessory,
+			midAccNum: display.middleAccessory,
+			bottomAccNum: display.bottomAccessory,
+			robe: display.robe
+		});
+	});
+	return out;
+}
+function formatLikeStyle(name, s) {
+	return `characterName:${name}\nslotNum:${s.slotNum}\nheadPaletteNum:${s.headPaletteNum}\nheadStyle:${s.headStyle}\nbodyStyle:${s.bodyStyle}\nbodyPaletteNum:${s.bodyPaletteNum}\ntopAccNum:${s.topAccNum}\nmidAccNum:${s.midAccNum}\nbottomAccNum:${s.bottomAccNum}\nRobe:${s.robe}\n*\n`;
+}
+/**
+* Read the saved favourites (UIMyStyleWnd::LoadLikeList): "key:value" lines, each style ended by "*"
+*
+* @returns {Array<object>} styles
+*/
+function parseLikeList(text) {
+	const styles = [];
+	let style = { slotNum: 0 };
+	let name = "";
+	for (const raw of String(text || "").split(/\r?\n|\r/)) {
+		const line = raw.trim();
+		if (line === "*") {
+			styles.push(Object.assign({ characterName: name }, style));
+			style = { slotNum: 3 };
+			continue;
+		}
+		const colon = line.indexOf(":");
+		if (colon < 0) continue;
+		const key = line.slice(0, colon);
+		const value = line.slice(colon + 1);
+		if (key === "characterName") name = value;
+		else style[key === "Robe" ? "robe" : key] = parseInt(value, 10) || 0;
+	}
+	return styles;
+}
+var STYLE, MSI, int, bool, THIRD_OR_HIGHER;
+var init_StylingShopLogic = __esmMin((() => {
+	init_JobClassification();
+	STYLE = Object.freeze({
+		HEAD_PALETTE: 1,
+		HEAD_STYLE: 2,
+		BODY_PALETTE: 3,
+		TOP_ACCESSORY: 4,
+		MID_ACCESSORY: 5,
+		BOTTOM_ACCESSORY: 6,
+		BODY_STYLE: 7
+	});
+	MSI = Object.freeze({
+		SKILL_FAIL: 1575,
+		BANK_3: 2773,
+		BANK_0_MINI: 2780,
+		STYLING_SHOP: 2813,
+		NEED_COUPON: 2814,
+		OPEN_COUPON: 2815,
+		DELETE_CHAR: 2816,
+		FAIL_TO_ADD_CHAR_TO_LIKE: 2817,
+		ADJUST_NEW_CHAR_STYLE: 2818,
+		REGISTER_BOOKMARK: 2819,
+		SUGGEST_TO_GO_TO_BANK: 2820,
+		ACCESSORYWND: 2831,
+		SECOND_COSTUMEWND: 2832,
+		LIKELISTWND: 2833,
+		IS_NOT_COLORING_HEAD: 2834,
+		OPENING_COMMENT: 2835,
+		SUCCESS: 2836,
+		BASICSTYLE: 2837,
+		COLOR_RESET: 3912
+	});
+	int = (value) => typeof value === "number" ? value | 0 : 0;
+	bool = (value) => value === true;
+	THIRD_OR_HIGHER = /* @__PURE__ */ new Set([
+		4190,
+		4191,
+		4192,
+		4193,
+		4211,
+		4212,
+		4213,
+		4214,
+		4223,
+		4224,
+		4215,
+		4216,
+		4229,
+		4237,
+		4218,
+		4219,
+		4220,
+		4221,
+		4239,
+		4240,
+		4241,
+		4242,
+		4243,
+		4244,
+		4245,
+		4246,
+		4247,
+		4248,
+		4353,
+		4354
+	]);
+}));
+// src/UI/Components/StylingShop/StylingShop.html?raw
+var StylingShop_default$2;
+var init_StylingShop$2 = __esmMin((() => {
+	StylingShop_default$2 = "<div id=\"StylingShop\">\r\n	<div class=\"bg bmp\" data-bmp=\"bg_styling.bmp\"></div>\r\n	<div class=\"titlebar\"></div>\r\n	<ui-button\r\n		class=\"close\"\r\n		bg=\"basic_interface/sys_close_off.bmp\"\r\n		hover=\"basic_interface/sys_close_on.bmp\"\r\n	></ui-button>\r\n\r\n	<div class=\"tabs\"></div>\r\n\r\n	<!-- UIBasicStylingWnd -->\r\n	<div class=\"tab base\">\r\n		<div class=\"bmp\" data-bmp=\"line_dotted_2px.bmp\" style=\"left: 249px; top: 5px\"></div>\r\n		<div class=\"bmp\" data-bmp=\"bg_styling_color.bmp\" style=\"left: 71px; top: 233px\"></div>\r\n		<div class=\"display\"></div>\r\n		<div class=\"palettes\"></div>\r\n		<div class=\"info wide\"></div>\r\n	</div>\r\n\r\n	<!-- UIAccessoryCusWnd -->\r\n	<div class=\"tab accessory\">\r\n		<div class=\"bmp\" data-bmp=\"line_dotted_2px.bmp\" style=\"left: 249px; top: 5px\"></div>\r\n		<div class=\"display\"></div>\r\n		<div class=\"info narrow\"></div>\r\n		<div class=\"showcase\"></div>\r\n	</div>\r\n\r\n	<!-- UICostumeChangeWnd -->\r\n	<div class=\"tab costume\">\r\n		<div class=\"bmp\" data-bmp=\"line_dotted_2px.bmp\" style=\"left: 249px; top: 0px\"></div>\r\n		<div class=\"display\"></div>\r\n		<div class=\"jobname\"></div>\r\n		<div class=\"btn job prev\" style=\"left: 19px; top: 248px\"></div>\r\n		<div class=\"btn job next\" style=\"left: 220px; top: 248px\"></div>\r\n		<div class=\"info wide\"></div>\r\n	</div>\r\n\r\n	<!-- UIMyStyleWnd -->\r\n	<div class=\"tab favorite\">\r\n		<div class=\"bmp\" data-bmp=\"line_dotted_2px.bmp\" style=\"left: 218px; top: 0px\"></div>\r\n		<div class=\"slots\"></div>\r\n		<div class=\"select\"></div>\r\n		<div class=\"btn delete\" data-slot=\"0\" style=\"left: 7px; top: 4px\"></div>\r\n		<div class=\"btn delete\" data-slot=\"1\" style=\"left: 227px; top: 4px\"></div>\r\n		<div class=\"btn rotate left\" data-slot=\"0\" style=\"left: 89px; top: 213px\"></div>\r\n		<div class=\"btn rotate right\" data-slot=\"0\" style=\"left: 110px; top: 213px\"></div>\r\n		<div class=\"btn rotate left\" data-slot=\"1\" style=\"left: 309px; top: 213px\"></div>\r\n		<div class=\"btn rotate right\" data-slot=\"1\" style=\"left: 330px; top: 213px\"></div>\r\n	</div>\r\n\r\n	<div class=\"btn buy\"></div>\r\n	<div class=\"onhand\"></div>\r\n	<div class=\"tooltip\"></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/StylingShop/StylingShop.css?raw
+var StylingShop_default$1;
+var init_StylingShop$1 = __esmMin((() => {
+	StylingShop_default$1 = "/*\r\n * UIStylingShopWnd: 480x330, bg_styling over the whole window (its own title bar and tab\r\n * column), the tab pages at (48, 17), 440x283.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#StylingShop {\r\n	position: relative;\r\n	width: 480px;\r\n	height: 330px;\r\n	overflow: hidden;\r\n	background-color: white;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n/* the confirmation of a purchase is open: nothing in the window takes a click */\r\n#StylingShop.busy::after {\r\n	content: '';\r\n	position: absolute;\r\n	inset: 0;\r\n	z-index: 1000;\r\n}\r\n\r\n#StylingShop .bmp,\r\n#StylingShop .btn,\r\n#StylingShop .icon,\r\n#StylingShop .check,\r\n#StylingShop .text {\r\n	position: absolute;\r\n	background-repeat: no-repeat;\r\n}\r\n#StylingShop .bmp,\r\n#StylingShop .icon,\r\n#StylingShop .text {\r\n	pointer-events: none;\r\n}\r\n\r\n#StylingShop .bg {\r\n	left: 0;\r\n	top: 0;\r\n	width: 480px;\r\n	height: 330px;\r\n}\r\n\r\n#StylingShop .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 480px;\r\n	height: 17px;\r\n}\r\n\r\n/* AddCloseButton at (width - 14, 3) */\r\n#StylingShop .close {\r\n	position: absolute;\r\n	left: 466px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#StylingShop .tab {\r\n	position: absolute;\r\n	left: 48px;\r\n	top: 17px;\r\n	width: 440px;\r\n	height: 283px;\r\n	overflow: hidden;\r\n	display: none;\r\n}\r\n#StylingShop .tab.visible {\r\n	display: block;\r\n}\r\n\r\n/* UIDisplayCharacter: 0.552 x 0.8 of the tab */\r\n#StylingShop .display {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 243px;\r\n	height: 226px;\r\n}\r\n#StylingShop .display canvas {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	pointer-events: none;\r\n}\r\n\r\n/* UIShowInfoWnd: right of the preview (hair, costume), under it (accessories) */\r\n#StylingShop .info {\r\n	position: absolute;\r\n}\r\n#StylingShop .info.wide {\r\n	left: 243px;\r\n	top: 13px;\r\n	width: 197px;\r\n	height: 283px;\r\n}\r\n#StylingShop .info.narrow {\r\n	left: 0;\r\n	top: 226px;\r\n	width: 243px;\r\n	height: 113px;\r\n}\r\n/* GDI draws text 1px lower than CSS line-height centring */\r\n#StylingShop .info .text {\r\n	margin-top: 1px;\r\n	white-space: nowrap;\r\n	line-height: 14px;\r\n	font-size: 12px;\r\n}\r\n#StylingShop .info.narrow .text,\r\n#StylingShop .slot .info .text {\r\n	font-size: 11px;\r\n}\r\n#StylingShop .info .strike {\r\n	position: absolute;\r\n	height: 1px;\r\n	background-color: #bfbfbf;\r\n}\r\n/*\r\n * The opening comment, a line every 35px (WrapPixelText): the client breaks it mid-word about\r\n * 160px in (\"...choose the st\" / \"yle you want.\"); here it breaks between words at that width\r\n */\r\n#StylingShop .info .comment {\r\n	position: absolute;\r\n	left: 20px;\r\n	top: 6px;\r\n	width: 162px;\r\n	font-size: 11px;\r\n	line-height: 35px;\r\n	margin-top: -10px;\r\n	white-space: normal;\r\n	pointer-events: none;\r\n}\r\n\r\n#StylingShop .jobname {\r\n	position: absolute;\r\n	left: 43px;\r\n	top: 249px;\r\n	width: 161px;\r\n	text-align: center;\r\n	font-size: 11px;\r\n	line-height: 13px;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n\r\n#StylingShop .showcase {\r\n	position: absolute;\r\n	left: 264px;\r\n	top: 13px;\r\n	width: 202px;\r\n	height: 283px;\r\n}\r\n\r\n#StylingShop .slot {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 220px;\r\n	height: 308px;\r\n}\r\n#StylingShop .slot .display {\r\n	width: 218px;\r\n	height: 225px;\r\n}\r\n#StylingShop .slot .info {\r\n	left: 0;\r\n	top: 236px;\r\n	width: 220px;\r\n	height: 111px;\r\n}\r\n#StylingShop .select {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 440px;\r\n	height: 283px;\r\n}\r\n\r\n#StylingShop .btn.hidden {\r\n	display: none;\r\n}\r\n\r\n#StylingShop .buy {\r\n	left: 396px;\r\n	top: 306px;\r\n	width: 80px;\r\n	height: 20px;\r\n}\r\n\r\n/* UIStaticText at (9, 310), 11px, rgb(132, 90, 90) */\r\n#StylingShop .onhand {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 311px;\r\n	width: 200px;\r\n	font-size: 11px;\r\n	line-height: 13px;\r\n	color: rgb(132, 90, 90);\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n\r\n#StylingShop .tooltip {\r\n	position: absolute;\r\n	display: none;\r\n	padding: 2px 4px;\r\n	border: 1px solid #b5b5b5;\r\n	border-radius: 3px;\r\n	background-color: white;\r\n	font-size: 11px;\r\n	line-height: 13px;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n	z-index: 10;\r\n}\r\n";
+}));
+// src/UI/Components/StylingShop/StylingShop.js
+/**
+* The client keeps one LikeListInfoFile per install, which is one server; the browser keeps one
+* per server, so that characters of the same name on two servers keep their own looks
+*/
+function likeListKey() {
+	return "StylingShop.LikeListInfoFile" + (SessionStorage_default.ServerName ? "." + SessionStorage_default.ServerName : "");
+}
+function loadBmp(path) {
+	if (!_bmpCache.has(path)) _bmpCache.set(path, new Promise((resolve) => {
+		Client.loadFile(DB.INTERFACE_PATH + path, (data) => resolve(typeof data === "string" ? data : null), () => resolve(null));
+	}));
+	return _bmpCache.get(path);
+}
+/**
+* A bitmap greyed as the client draws a disabled icon (CBitmapRes::CreateAuxiliary, grayscale):
+* each opaque pixel the mean of its channels, at least 120
+*/
+function loadGreyBmp(path) {
+	const key = "grey:" + path;
+	if (!_bmpCache.has(key)) _bmpCache.set(key, loadBmp(path).then((uri) => uri && new Promise((resolve) => {
+		const image = new Image();
+		image.onload = () => {
+			const canvas = document.createElement("canvas");
+			canvas.width = image.width;
+			canvas.height = image.height;
+			const ctx = canvas.getContext("2d");
+			ctx.drawImage(image, 0, 0);
+			const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+			const px = data.data;
+			for (let i = 0; i < px.length; i += 4) {
+				const value = Math.max(120, Math.floor((px[i] + px[i + 1] + px[i + 2]) / 3));
+				px[i] = px[i + 1] = px[i + 2] = value;
+			}
+			ctx.putImageData(data, 0, 0);
+			resolve(canvas.toDataURL());
+		};
+		image.onerror = () => resolve(null);
+		image.src = uri;
+	})));
+	return _bmpCache.get(key);
+}
+/**
+* Draw a bitmap as an element's background, sized to it
+*/
+function setBmp(el, path, sized = true, grey = false) {
+	el.dataset.src = path;
+	(grey ? loadGreyBmp(path) : loadBmp(path)).then((uri) => {
+		if (!uri || el.dataset.src !== path) return;
+		el.style.backgroundImage = `url(${uri})`;
+		if (sized) {
+			const image = new Image();
+			image.onload = () => {
+				if (el.dataset.src === path) {
+					el.style.width = image.width + "px";
+					el.style.height = image.height + "px";
+				}
+			};
+			image.src = uri;
+		}
+	});
+}
+/**
+* A bitmap button (UIBitmapButton): out, over and pressed bitmaps; a sticky one keeps its
+* pressed bitmap after a click, until set back
+*/
+function skinButton(el, bitmaps) {
+	el._bitmaps = bitmaps.map((name) => name.includes("/") ? name : "styleshop/" + name + ".bmp");
+	if (!el._bound) {
+		el._bound = true;
+		el._hover = false;
+		el._down = false;
+		el.addEventListener("mouseenter", () => {
+			el._hover = true;
+			paintButton(el);
+		});
+		el.addEventListener("mouseleave", () => {
+			el._hover = false;
+			el._down = false;
+			paintButton(el);
+		});
+		el.addEventListener("mousedown", (event) => {
+			if (event.button === 0) {
+				el._down = true;
+				paintButton(el);
+			}
+		});
+		el.addEventListener("mouseup", () => {
+			el._down = false;
+			paintButton(el);
+		});
+	}
+	paintButton(el);
+}
+function paintButton(el) {
+	const [out, over, down] = el._bitmaps;
+	setBmp(el, el._pressed || el._down ? down || out : el._hover ? over || out : out);
+}
+function setPressed(el, pressed) {
+	el._pressed = pressed;
+	paintButton(el);
+}
+/**
+* The character's look, as CSession keeps it
+*/
+function sessionLook() {
+	const entity = SessionStorage_default.Entity;
+	const job = entity._job;
+	let bodyCostume = job;
+	if (PacketVerManager_default.value <= 20231220) {
+		if (entity.body > 0 && entity._bodyStyleJob) bodyCostume = entity._bodyStyleJob;
+	} else if (entity.body > 1) bodyCostume = entity.body;
+	return {
+		name: entity.display.name,
+		job,
+		displayJob: entity.job,
+		sex: entity.sex,
+		head: entity.head,
+		headPalette: entity.headpalette,
+		bodyPalette: entity.bodypalette,
+		bodyCostume,
+		top: entity.accessory2,
+		mid: entity.accessory3,
+		bottom: entity.accessory,
+		robe: entity.robe,
+		buysBodyStyle: PacketVerManager_default.value >= 20180516,
+		get zeny() {
+			return SessionStorage_default.zeny;
+		},
+		get bank() {
+			return SessionStorage_default.bankMoney || 0;
+		},
+		hasItem: (id) => !!(InventoryController.getItemById && InventoryController.getItemById(id))
+	};
+}
+function setBusy(busy) {
+	const root = StylingShop.__active ? StylingShop.getRoot() : null;
+	const ui = root && root.querySelector("#StylingShop");
+	if (ui) ui.classList.toggle("busy", busy);
+}
+/**
+* The tab buttons (UIStylingShopWnd::AddTab) and their pages
+*/
+function createTabs(root) {
+	const column = root.querySelector(".tabs");
+	column.innerHTML = "";
+	const costume = hasCostumeTab(_session.displayJob);
+	TABS.forEach((tab, index) => {
+		const button = document.createElement("div");
+		button.className = "btn tabbtn " + tab.id;
+		button.style.left = "3px";
+		button.style.top = 21 + index * 40 + "px";
+		button.dataset.tip = DB.getMessage(tab.tip);
+		skinButton(button, tab.id === TAB.COSTUME && !costume ? [
+			tab.bmp[0],
+			tab.bmp[0],
+			tab.bmp[0]
+		] : tab.bmp);
+		button.addEventListener("click", () => showTab(tab.id));
+		column.appendChild(button);
+		_tabs[tab.id] = {
+			el: root.querySelector(".tab." + tab.id),
+			button
+		};
+	});
+}
+/**
+* UIStylingShopWnd::SendMsg ID_BASE..: the look carries over to the tab opened
+*/
+function showTab(id) {
+	if (id === TAB.COSTUME && !hasCostumeTab(_session.displayJob)) return;
+	if (_visible !== TAB.FAVORITE && _tabs[_visible].display && _tabs[_visible].el.classList.contains("visible")) copyStyle(_preview, _tabs[_visible].display);
+	for (const tab of TABS) {
+		const page = _tabs[tab.id];
+		if (tab.id === id) {
+			if (id !== TAB.FAVORITE) copyStyle(page.display, _preview);
+			page.el.classList.add("visible");
+			setPressed(page.button, true);
+		} else {
+			page.el.classList.remove("visible");
+			setPressed(page.button, false);
+		}
+	}
+	_visible = id;
+	refresh();
+}
+/**
+* A preview: its canvas, shadow and, outside the favourites, its buttons (UIDisplayCharacter::CreateButtons)
+*/
+function createDisplayElements(container, width, height, withButtons, display) {
+	container.innerHTML = "";
+	const shadow = document.createElement("div");
+	shadow.className = "bmp shadow";
+	shadow.style.left = Math.round(width * .55) - 40 + "px";
+	shadow.style.top = Math.round(height * .877) - 17 + "px";
+	setBmp(shadow, "styleshop/shadow_chr_off.bmp");
+	container.appendChild(shadow);
+	const canvas = document.createElement("canvas");
+	canvas.width = width;
+	canvas.height = height;
+	container.appendChild(canvas);
+	if (!withButtons) return {
+		canvas,
+		shadow
+	};
+	const button = (x, y, bitmaps, action, name) => {
+		const el = document.createElement("div");
+		el.className = "btn " + (name || "");
+		el.style.left = x + "px";
+		el.style.top = y + "px";
+		skinButton(el, bitmaps);
+		el.addEventListener("click", () => {
+			action();
+			refresh();
+		});
+		container.appendChild(el);
+		return el;
+	};
+	const tableOf = (type) => styleTable(type, _session.displayJob);
+	button(11, 90, ARROW, () => {
+		display.head = selectPreviousStyle(call, tableOf(STYLE.HEAD_STYLE), display.head, _session);
+	});
+	button(231, 90, ARROW_R, () => {
+		display.head = selectNextStyle(call, tableOf(STYLE.HEAD_STYLE), display.head, _session);
+	});
+	button(11, 117, ARROW, () => {
+		display.bodyStyle = selectPreviousStyle(call, tableOf(STYLE.BODY_PALETTE), display.bodyStyle, _session);
+	});
+	button(231, 117, ARROW_R, () => {
+		display.bodyStyle = selectNextStyle(call, tableOf(STYLE.BODY_PALETTE), display.bodyStyle, _session);
+	});
+	const favorite = button(7, 174, [
+		"btn_favorite_off",
+		"btn_favorite_off_over",
+		"btn_favorite_on"
+	], () => addFavorite(display, favorite), "favorite");
+	button(7, 193, [
+		"btn_refresh_out",
+		"btn_refresh_over",
+		"btn_refresh_press"
+	], () => {
+		Object.assign(display, sessionStyle(_session));
+	});
+	const half = Math.floor(width * .5);
+	button(half - 21, 212, [
+		"btn_rotatearrow_l_out",
+		"btn_rotatearrow_l_over",
+		"btn_rotatearrow_l_press"
+	], () => {
+		display.direction = display.direction >= 7 ? 0 : display.direction + 1;
+	});
+	button(half, 212, [
+		"btn_rotatearrow_r_out",
+		"btn_rotatearrow_r_over",
+		"btn_rotatearrow_r_press"
+	], () => {
+		display.direction = display.direction <= 0 ? 7 : display.direction - 1;
+	});
+	return {
+		canvas,
+		shadow,
+		favorite
+	};
+}
+function createDisplays(root) {
+	for (const id of [
+		TAB.BASE,
+		TAB.ACCESSORY,
+		TAB.COSTUME
+	]) {
+		const page = _tabs[id];
+		const display = createDisplay(_session);
+		loadCostumes(call, display, _session);
+		page.display = display;
+		page.info = createInfo();
+		page.view = createDisplayElements(page.el.querySelector(".display"), 243, 226, true, display);
+		page.infoEl = page.el.querySelector(".info");
+	}
+	const costume = _tabs[TAB.COSTUME];
+	const step = (forward) => () => {
+		stepCostume(costume.display, forward);
+		refresh();
+	};
+	const prev = costume.el.querySelector(".job.prev");
+	const next = costume.el.querySelector(".job.next");
+	skinButton(prev, ARROW);
+	skinButton(next, ARROW_R);
+	prev.onclick = step(false);
+	next.onclick = step(true);
+}
+/**
+* The hair colours (UIBasicStylingWnd::OnCreate): one button per HeadPalette goods, and the
+* default colour
+*/
+function createPalettes(root) {
+	const page = _tabs[TAB.BASE];
+	const container = page.el.querySelector(".palettes");
+	container.innerHTML = "";
+	const count = call("StylingShop_GetSizeInTable", styleTable(STYLE.HEAD_PALETTE, _session.displayJob))[0] | 0;
+	const buttons = [];
+	const choose = (index) => {
+		const display = page.display;
+		if (index >= 0) {
+			let coloring = true;
+			if (isDoram(_session.displayJob)) coloring = call("StylingShop_GetIsColoring_by_goods", display.head)[0] === true;
+			if (coloring) display.headPalette = index + 1;
+			else UIManager.showMessageBox(DB.getMessage(MSI.IS_NOT_COLORING_HEAD), "ok");
+		} else display.headPalette = 0;
+		buttons.forEach((button, i) => setPressed(button, i === index));
+		setPressed(defaultButton, index === -1);
+		refresh();
+	};
+	for (let i = 0; i < count; ++i) {
+		const button = document.createElement("div");
+		const name = "color" + String(i + 1).padStart(2, "0");
+		button.className = "btn palette";
+		button.style.left = 18 * (i % 4) + 108 + "px";
+		button.style.top = 18 * Math.floor(i / 4) + 237 + "px";
+		skinButton(button, [
+			name + "_off",
+			name + "_off_over",
+			name + "_on"
+		]);
+		button.addEventListener("click", () => choose(i));
+		container.appendChild(button);
+		buttons.push(button);
+	}
+	const defaultButton = document.createElement("div");
+	defaultButton.className = "btn palette default";
+	defaultButton.style.left = "77px";
+	defaultButton.style.top = "256px";
+	skinButton(defaultButton, [
+		"color00_off",
+		"color00_off",
+		"color00_on"
+	]);
+	defaultButton.addEventListener("click", () => choose(-1));
+	container.appendChild(defaultButton);
+}
+/**
+* The accessories on sale (UIAccessoryShowCase::LoadAccessories): five to a row, top, middle
+* then lower headgear
+*/
+function createShowcase(root) {
+	const page = _tabs[TAB.ACCESSORY];
+	const container = page.el.querySelector(".showcase");
+	container.innerHTML = "";
+	const frames = [];
+	let shown = 0;
+	[
+		["TopAccessory", "top"],
+		["MidAccessory", "middle"],
+		["BottomAccessory", "bottom"]
+	].forEach(([table, slot]) => {
+		const count = call("StylingShop_GetSizeInTable", table)[0] | 0;
+		for (let order = 1; order <= count; ++order) {
+			const itemId = call("StylingShop_GetGoods", table, order)[0] | 0;
+			if (isDoram(_session.displayJob) && call("StylingShop_GetIsDoram_by_goods", table, itemId)[0] !== true) continue;
+			const index = shown++;
+			const column = index % 5;
+			const row = Math.floor(index / 5);
+			const it = DB.getItemInfo(itemId);
+			const frame = document.createElement("div");
+			frame.className = "bmp";
+			frame.style.left = 31 * column + 6 + "px";
+			frame.style.top = 31 * row + 18 + "px";
+			setBmp(frame, "styleshop/shadow_item_off.bmp");
+			container.appendChild(frame);
+			frames.push(frame);
+			const button = document.createElement("div");
+			button.className = "btn accessory";
+			button.style.left = 31 * column + 8 + "px";
+			button.style.top = 31 * row + 8 + "px";
+			button.style.width = "24px";
+			button.style.height = "24px";
+			button.dataset.tip = it.identifiedDisplayName || "";
+			if (it.identifiedResourceName) setBmp(button, "item/" + it.identifiedResourceName + ".bmp");
+			button.addEventListener("click", () => {
+				frames.forEach((el, i) => setBmp(el, "styleshop/" + (i === index ? "shadow_item_on.bmp" : "shadow_item_off.bmp")));
+				toggleAccessory(page.display, itemId, slot);
+				refresh();
+			});
+			button.addEventListener("contextmenu", (event) => {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				ItemInfo_default.append();
+				ItemInfo_default.uid = itemId;
+				ItemInfo_default.setItem({
+					ITID: itemId,
+					IsIdentified: 1,
+					count: 1
+				});
+			});
+			container.appendChild(button);
+		}
+	});
+}
+/**
+* UIAccessoryShowCase::ToggleStylingAccessory: put it on, or off again
+*/
+function toggleAccessory(display, itemId, slot) {
+	const view = DB.getItemInfo(itemId).ClassNum | 0;
+	const keys = {
+		top: ["topAccessory", "topAccessoryItemId"],
+		middle: ["middleAccessory", "middleAccessoryItemId"],
+		bottom: ["bottomAccessory", "bottomAccessoryItemId"]
+	}[slot];
+	if (view !== display[keys[0]]) {
+		display[keys[1]] = itemId;
+		display[keys[0]] = view;
+	} else {
+		display[keys[1]] = 0;
+		display[keys[0]] = 0;
+	}
+}
+/**
+* The favourites (UIMyStyleWnd::OnCreate, LoadLikeList)
+*/
+function createFavorites(root) {
+	const page = _tabs[TAB.FAVORITE];
+	page.el.querySelector(".slots").innerHTML = "";
+	_slots = [null, null];
+	let saved = "";
+	try {
+		saved = localStorage.getItem(likeListKey()) || "";
+	} catch {
+		saved = "";
+	}
+	for (const style of parseLikeList(saved)) {
+		if (style.characterName !== _session.name || style.slotNum > 1) continue;
+		const display = createDisplay(_session);
+		Object.assign(display, {
+			slotNumber: style.slotNum,
+			robe: style.robe | 0,
+			head: style.headStyle | 0,
+			job: style.bodyStyle | 0,
+			headPalette: style.headPaletteNum | 0,
+			bodyStyle: style.bodyPaletteNum | 0,
+			topAccessory: style.topAccNum | 0,
+			middleAccessory: style.midAccNum | 0,
+			bottomAccessory: style.bottomAccNum | 0,
+			topAccessoryItemId: accessoryItemId("TopAccessory", style.topAccNum | 0),
+			middleAccessoryItemId: accessoryItemId("MidAccessory", style.midAccNum | 0),
+			bottomAccessoryItemId: accessoryItemId("BottomAccessory", style.bottomAccNum | 0)
+		});
+		addSlot(style.slotNum, display);
+	}
+	const select = page.el.querySelector(".select");
+	select.onmousedown = (event) => {
+		if (event.button !== 0) return;
+		_selectedSlot = event.offsetX < 220 ? 0 : 1;
+		_slots.forEach((slot, i) => {
+			if (slot) setBmp(slot.view.shadow, "styleshop/" + (i === _selectedSlot ? "shadow_chr_on.bmp" : "shadow_chr_off.bmp"));
+		});
+		refresh();
+	};
+	select.ondblclick = () => {
+		const slot = _slots[_selectedSlot];
+		if (slot) {
+			copyStyle(_preview, slot.display);
+			showTab(TAB.BASE);
+		}
+	};
+	page.el.querySelectorAll(".btn.delete").forEach((button) => {
+		skinButton(button, [
+			"btn_delete_out",
+			"btn_delete_over",
+			"btn_delete_press"
+		]);
+		button.onclick = () => {
+			const index = Number(button.dataset.slot);
+			UIManager.showPromptBox(DB.getMessage(MSI.DELETE_CHAR), "ok", "cancel", () => {
+				removeSlot(index);
+				refresh();
+			});
+		};
+	});
+	page.el.querySelectorAll(".btn.rotate").forEach((button) => {
+		const left = button.classList.contains("left");
+		skinButton(button, left ? [
+			"btn_rotatearrow_l_out",
+			"btn_rotatearrow_l_over",
+			"btn_rotatearrow_l_press"
+		] : [
+			"btn_rotatearrow_r_out",
+			"btn_rotatearrow_r_over",
+			"btn_rotatearrow_r_press"
+		]);
+		button.onclick = () => {
+			const slot = _slots[Number(button.dataset.slot)];
+			if (slot) {
+				const d = slot.display;
+				d.direction = left ? d.direction >= 7 ? 0 : d.direction + 1 : d.direction <= 0 ? 7 : d.direction - 1;
+			}
+		};
+	});
+	updateSlotButtons();
+}
+/**
+* The accessory a saved view id was bought as (LoadLikeList)
+*/
+function accessoryItemId(table, view) {
+	if (!view) return 0;
+	const count = call("StylingShop_GetSizeInTable", table)[0] | 0;
+	for (let index = 1; index <= count; ++index) {
+		const goods = call("StylingShop_GetGoods", table, index)[0] | 0;
+		if ((DB.getItemInfo(goods).ClassNum | 0) === view) return goods;
+	}
+	return 0;
+}
+/**
+* A favourite's page (UISlotOfMyStyleWnd): its preview, and its costs under it
+*/
+function addSlot(index, from) {
+	const page = _tabs[TAB.FAVORITE];
+	const el = document.createElement("div");
+	el.className = "slot";
+	el.style.left = 220 * index + "px";
+	el.innerHTML = "<div class=\"display\"></div><div class=\"info narrow\"></div>";
+	page.el.querySelector(".slots").appendChild(el);
+	const display = createDisplay(_session);
+	loadCostumes(call, display, _session);
+	copyStyle(display, from);
+	display.slotNumber = index;
+	_slots[index] = {
+		el,
+		display,
+		info: createInfo(),
+		infoEl: el.querySelector(".info"),
+		view: createDisplayElements(el.querySelector(".display"), 218, 225, false, display)
+	};
+}
+function removeSlot(index) {
+	const slot = _slots[index];
+	if (slot) {
+		slot.el.remove();
+		_slots[index] = null;
+	}
+	updateSlotButtons();
+	saveFavorites();
+}
+function updateSlotButtons() {
+	const page = _tabs[TAB.FAVORITE];
+	if (!page) return;
+	page.el.querySelectorAll(".btn[data-slot]").forEach((button) => {
+		button.classList.toggle("hidden", !_slots[Number(button.dataset.slot)]);
+	});
+}
+/**
+* ID_BOOKMARK (UIStylingShopWnd::AddToMyStyle): keep the look in the first free slot
+*/
+function addFavorite(display, button) {
+	if (button._favorite) return;
+	const index = _slots.findIndex((slot) => !slot);
+	if (index < 0) {
+		button.dataset.tip = DB.getMessage(MSI.FAIL_TO_ADD_CHAR_TO_LIKE);
+		return;
+	}
+	display.slotNumber = index;
+	addSlot(index, display);
+	updateSlotButtons();
+	saveFavorites();
+	UIManager.showMessageBox(DB.getMessage(MSI.REGISTER_BOOKMARK), "ok");
+}
+/**
+* UIMyStyleWnd::SaveLikeList, kept in the browser instead of savedata\LikeListInfoFile.lua
+*/
+function saveFavorites() {
+	if (!_session) return;
+	try {
+		const saved = localStorage.getItem(likeListKey()) || "";
+		localStorage.setItem(likeListKey(), saveLikeList(saved, _session.name, _slots.map((slot) => slot ? slot.display : null)));
+	} catch {}
+}
+/**
+* Bring every visible part up to date, as the client's Paint does each frame
+*/
+function refresh() {
+	const root = StylingShop.getRoot && StylingShop.__active ? StylingShop.getRoot() : null;
+	if (!root || !_tabs[TAB.BASE] || !_tabs[TAB.BASE].display) return;
+	refreshFavoriteButton();
+	if (_visible === TAB.FAVORITE) {
+		_slots.forEach((slot) => {
+			if (slot) drawInfo(slot.infoEl, slot.info, slot.display, "narrow", 13);
+		});
+		const slot = _slots[_selectedSlot];
+		setBuyEnabled(root, !!(slot && slot.info.buyable));
+	} else {
+		const page = _tabs[_visible];
+		const narrow = _visible === TAB.ACCESSORY;
+		drawInfo(page.infoEl, page.info, page.display, narrow ? "narrow" : "wide", narrow ? 14 : 35);
+		setBuyEnabled(root, page.info.buyable);
+	}
+	if (_visible === TAB.COSTUME) {
+		const job = _tabs[TAB.COSTUME].display.job;
+		_tabs[TAB.COSTUME].el.querySelector(".jobname").textContent = MonsterTable_default[job] || "";
+	}
+}
+/**
+* UIStylingShopWnd::RefreshFavoriteButton: the heart is full for a look already kept
+*/
+function refreshFavoriteButton() {
+	if (_visible === TAB.FAVORITE) return;
+	const page = _tabs[_visible];
+	const button = page.view.favorite;
+	const favorite = isSavedStyle(_slots.map((slot) => slot ? slot.display : null), page.display);
+	if (!_slots.every(Boolean)) button.dataset.tip = "";
+	button._favorite = favorite;
+	skinButton(button, favorite ? [
+		"btn_favorite_on",
+		"btn_favorite_on",
+		"btn_favorite_on"
+	] : [
+		"btn_favorite_off",
+		"btn_favorite_off",
+		"btn_favorite_off"
+	]);
+}
+function setBuyEnabled(root, enabled) {
+	enabled = enabled && !_purchase;
+	_buyEnabled = enabled;
+	skinButton(root.querySelector(".buy"), enabled ? [
+		"btn_buy_out",
+		"btn_buy_over",
+		"btn_buy_down"
+	] : [
+		"btn_buy_disable",
+		"btn_buy_disable",
+		"btn_buy_disable"
+	]);
+}
+/**
+* UIShowInfoWnd::Paint: the changed styles, their costs and the check boxes
+*
+* @param {HTMLElement} el
+* @param {object} info
+* @param {object} display
+* @param {string} layout - 'wide' (a row each, icons, dotted lines) or 'narrow' (two columns)
+* @param {number} rowHeight - the window's height / 8
+*/
+function drawInfo(el, info, display, layout, rowHeight) {
+	updateChangedStyles(call, info, display, _session);
+	const rows = paymentRows(call, info, display, _session);
+	const wide = layout === "wide";
+	let html = "";
+	const checkPos = (index) => wide ? [20, rowHeight * index + 6] : [index % 2 * 105 + 7, rowHeight * Math.floor(index / 2) + 1];
+	const textPos = (index) => wide ? [71, rowHeight * index + 6] : [index % 2 ? 125 : 20, rowHeight * Math.floor(index / 2)];
+	const bmp = (name) => `data-bmp="styleshop/${name}.bmp"`;
+	if (wide) for (let i = 0; i < 8; ++i) {
+		const [x, y] = checkPos(i);
+		html += `<div class="bmp" ${bmp("line_dotted_1px_light")} style="left:${x}px;top:${y + 17}px"></div>`;
+	}
+	rows.forEach((row, index) => {
+		const [cx, cy] = checkPos(index);
+		const [x, y] = textPos(index);
+		const tip = row.tooltip ? ` data-tip="${escapeAttr(DB.getMessage(row.tooltip))}"` : "";
+		html += `<div class="bmp" ${bmp(wide ? "checkbox_off" : "checkbox_mini_off")} style="left:${cx}px;top:${cy}px"></div>`;
+		if (info.checks[index]) html += `<div class="bmp" ${bmp(wide ? "check_able" : "checkbox_mini_on")} style="left:${cx}px;top:${cy}px"></div>`;
+		html += `<div class="check" style="left:${cx}px;top:${cy}px;width:17px;height:13px"${tip}></div>`;
+		const color = row.payable ? "#5a5a84" : "#bfbfbf";
+		const iconY = rowHeight * index - 2;
+		const icon = (path, enabled) => wide ? `<div class="icon" data-icon="${path}" ${enabled ? "" : " data-grey=\"1\""} style="left:41px;top:${iconY}px"></div>` : "";
+		const text = (value, strike, textColor) => `<div class="text" style="left:${x}px;top:${y}px;color:${textColor || color}"${strike ? " data-strike=\"1\"" : ""}>${escapeHtml(value)}</div>`;
+		switch (row.kind) {
+			case "zeny":
+				html += icon(row.iconItem ? itemIcon(row.iconItem) : "styleshop/icon_zeny.bmp", row.payable);
+				html += text(row.zeny + "Zeny", !row.payable);
+				break;
+			case "item":
+				html += icon(itemIcon(row.iconItem), row.payable);
+				html += text(itemName(row.itemId), !row.payable);
+				break;
+			case "item icon":
+				html += icon(itemIcon(row.iconItem), false);
+				break;
+			case "coupon box":
+				html += icon(itemIcon(row.iconItem), true);
+				html += text(itemName(row.costumeItemId), false);
+				break;
+			case "reset":
+				html += icon("styleshop/icon_color_off.bmp", true);
+				html += text(DB.getMessage(MSI.COLOR_RESET), false, "#5a5a84");
+				break;
+			case "costume":
+				html += icon("styleshop/icon_zeny.bmp", true);
+				html += text("0Zeny", false, "#5a5a84");
+		}
+	});
+	if (!rows.length && wide) html += `<div class="comment">${escapeHtml(DB.getMessage(MSI.OPENING_COMMENT))}</div>`;
+	el.innerHTML = html;
+	el.querySelectorAll("[data-bmp]").forEach((node) => setBmp(node, node.dataset.bmp));
+	el.querySelectorAll("[data-icon]").forEach((node) => setBmp(node, node.dataset.icon, true, !!node.dataset.grey));
+	el.querySelectorAll("[data-strike]").forEach((node) => {
+		const line = document.createElement("div");
+		line.className = "strike";
+		line.style.left = node.offsetLeft - 2 + "px";
+		line.style.top = node.offsetTop + 4 + "px";
+		line.style.width = node.offsetWidth + 2 + "px";
+		el.appendChild(line);
+	});
+}
+function itemIcon(itemId) {
+	return "item/" + (DB.getItemInfo(itemId).identifiedResourceName || "") + ".bmp";
+}
+function itemName(itemId) {
+	return DB.getItemInfo(itemId).identifiedDisplayName || "";
+}
+function escapeHtml(text) {
+	return String(text).replace(/[&<>"]/g, (c) => ({
+		"&": "&amp;",
+		"<": "&lt;",
+		">": "&gt;",
+		"\"": "&quot;"
+	})[c]);
+}
+function previewEntity(key, display) {
+	let entity = _entities.get(key);
+	if (!entity) {
+		entity = new Entity();
+		entity.set({
+			GID: "STYLINGSHOP_" + key,
+			objecttype: Entity.TYPE_PC,
+			job: _session.displayJob,
+			sex: _session.sex,
+			name: "",
+			hideShadow: true
+		});
+		entity._look = {};
+		_entities.set(key, entity);
+	}
+	const body = display.job === _session.job ? 0 : PacketVerManager_default.value > 20231220 ? display.job : display.job > 1 ? 1 : 0;
+	const look = {
+		head: display.head,
+		headpalette: display.headPalette,
+		body,
+		bodypalette: display.bodyStyle,
+		accessory: display.bottomAccessory,
+		accessory2: display.topAccessory,
+		accessory3: display.middleAccessory,
+		robe: display.robe
+	};
+	for (const field of Object.keys(look)) if (entity._look[field] !== look[field]) {
+		entity._look[field] = look[field];
+		entity[field] = look[field];
+	}
+	return entity;
+}
+function drawPreview(key, canvas, display) {
+	const ctx = canvas.getContext("2d");
+	ctx.clearRect(0, 0, canvas.width, canvas.height);
+	const entity = previewEntity(key, display);
+	_savedColor.set(entity.effectColor);
+	entity.effectColor.set(_cleanColor);
+	Camera.direction = 0;
+	entity.direction = display.direction;
+	entity.headDir = 0;
+	entity.action = entity.ACTION.IDLE;
+	entity.animation = _animation;
+	SpriteRenderer.bind2DContext(ctx, Math.floor(canvas.width / 2), canvas.height - 33 + 18);
+	entity.renderEntity(ctx);
+	entity.effectColor.set(_savedColor);
+}
+function renderDisplays() {
+	if (!StylingShop.__active || !_session) return;
+	if (_visible === TAB.FAVORITE) _slots.forEach((slot, index) => {
+		if (slot) drawPreview("slot" + index, slot.view.canvas, slot.display);
+	});
+	else {
+		const page = _tabs[_visible];
+		drawPreview(_visible, page.view.canvas, page.display);
+	}
+}
+var StylingShop, TAB, TABS, ARROW, ARROW_R, _session, _tabs, _visible, _preview, _slots, _selectedSlot, _buyEnabled, _purchase, _prompt, _opening, _bmpCache, call, escapeAttr, _entities, _animation, _cleanColor, _savedColor, StylingShop_default;
+var init_StylingShop = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_PacketVerManager();
+	init_Renderer();
+	init_SpriteRenderer();
+	init_Camera();
+	init_Entity$1();
+	init_SessionStorage();
+	init_MonsterTable();
+	init_JobClassification();
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_Inventory();
+	init_ItemInfo();
+	init_StylingShopLua();
+	init_StylingShopLogic();
+	init_Elements();
+	init_StylingShop$2();
+	init_StylingShop$1();
+	StylingShop = new GUIComponent("StylingShop", StylingShop_default$1);
+	StylingShop.render = () => StylingShop_default$2;
+	StylingShop.captureKeyEvents = true;
+	TAB = Object.freeze({
+		BASE: "base",
+		ACCESSORY: "accessory",
+		COSTUME: "costume",
+		FAVORITE: "favorite"
+	});
+	TABS = [
+		{
+			id: TAB.BASE,
+			bmp: [
+				"tab_hair_off",
+				"tab_hair_off",
+				"tab_hair_on"
+			],
+			tip: MSI.BASICSTYLE
+		},
+		{
+			id: TAB.ACCESSORY,
+			bmp: [
+				"tab_accessories_off",
+				"tab_accessories_off_over",
+				"tab_accessories_on"
+			],
+			tip: MSI.ACCESSORYWND
+		},
+		{
+			id: TAB.COSTUME,
+			bmp: [
+				"tab_2ndcostume_off",
+				"tab_2ndcostume_on_over",
+				"tab_2ndcostume_on"
+			],
+			tip: MSI.SECOND_COSTUMEWND
+		},
+		{
+			id: TAB.FAVORITE,
+			bmp: [
+				"tab_favorite_off",
+				"tab_favorite_off_over",
+				"tab_favorite_on"
+			],
+			tip: MSI.LIKELISTWND
+		}
+	];
+	ARROW = [
+		"arrow_chr_l_upper_out",
+		"arrow_chr_l_upper_over",
+		"arrow_chr_l_upper_over"
+	];
+	ARROW_R = [
+		"arrow_chr_r_upper_out",
+		"arrow_chr_r_upper_over",
+		"arrow_chr_r_upper_over"
+	];
+	_session = null;
+	_tabs = {};
+	_visible = TAB.BASE;
+	_preview = null;
+	_slots = [null, null];
+	_selectedSlot = 0;
+	_buyEnabled = false;
+	_purchase = null;
+	_prompt = null;
+	_opening = false;
+	_bmpCache = /* @__PURE__ */ new Map();
+	call = (name, ...args) => StylingShopLua_default.call(name, ...args);
+	/**
+	* Open the window (ZC_UI_OPEN type 1): the lua first, the first time
+	*/
+	StylingShop.open = function open() {
+		if (this.__active || _opening) return;
+		_opening = true;
+		StylingShopLua_default.load().then(() => {
+			_opening = false;
+			if (!this.__active && SessionStorage_default.Entity) this.create();
+		}).catch((error) => {
+			_opening = false;
+			console.error("[StylingShop] ", error);
+		});
+	};
+	/**
+	* UIStylingShopWnd::OnCreate and its tabs'
+	*/
+	StylingShop.create = function create() {
+		_session = sessionLook();
+		_visible = TAB.BASE;
+		_selectedSlot = 0;
+		this.append();
+		this._host.style.left = Math.max(0, Math.floor((window.innerWidth - 480) / 2)) + "px";
+		this._host.style.top = Math.max(0, Math.floor((window.innerHeight - 330) / 2)) + "px";
+		const root = this.getRoot();
+		root.querySelectorAll(".bmp[data-bmp]").forEach((el) => setBmp(el, "styleshop/" + el.dataset.bmp));
+		createTabs(root);
+		createDisplays(root);
+		createPalettes(root);
+		createShowcase(root);
+		createFavorites(root);
+		const zeny = DB.getMessage(MSI.BANK_3) + " " + Number(_session.zeny).toLocaleString("en-US") + "z";
+		root.querySelector(".onhand").textContent = zeny;
+		_preview = createDisplay(_session);
+		showTab(TAB.BASE);
+		Renderer.render(renderDisplays);
+	};
+	StylingShop.init = function init() {
+		const root = this.getRoot();
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelector(".close").addEventListener("click", () => this.close());
+		root.querySelector(".buy").addEventListener("click", () => this.buy());
+		const base = root.querySelector("#StylingShop");
+		const tooltip = root.querySelector(".tooltip");
+		base.addEventListener("mousemove", (event) => {
+			const target = event.composedPath().find((el) => el.dataset && el.dataset.tip);
+			if (!target) {
+				tooltip.style.display = "none";
+				return;
+			}
+			const rect = base.getBoundingClientRect();
+			tooltip.textContent = target.dataset.tip;
+			tooltip.style.display = "block";
+			tooltip.style.left = Math.min(event.clientX - rect.left + 12, 480 - tooltip.offsetWidth) + "px";
+			tooltip.style.top = event.clientY - rect.top + 16 + "px";
+		});
+		base.addEventListener("mouseleave", () => {
+			tooltip.style.display = "none";
+		});
+	};
+	/**
+	* ID_CLOSE. The 2026 client sends CZ_REQ_STYLE_CLOSE only after a purchase, but the server keeps
+	* the character busy (no NPC, skill or item) until it gets it, as Ragexe is left after closing
+	* without buying: it is sent whenever the window closes
+	*/
+	StylingShop.close = function close() {
+		if (this.__active) {
+			Network.sendPacket(new PACKET.CZ.REQ_STYLE_CLOSE());
+			this.remove();
+		}
+	};
+	StylingShop.onKeyDown = function onKeyDown(event) {
+		if (event.which === KEYS.ESCAPE && this.__active) {
+			this.close();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	/**
+	* ZC_STYLE_CHANGE_RES (CGameMode::ReceiveCharacterRenameResult)
+	*/
+	StylingShop.onResult = function onResult(flag) {
+		if (flag === 0) {
+			const bought = _purchase && _purchase.slot ? _slots.indexOf(_purchase.slot) : -1;
+			_purchase = null;
+			if (bought >= 0) removeSlot(bought);
+			UIManager.showMessageBox(DB.getMessage(MSI.SUCCESS).replace(/\\n/g, "\n"), "ok");
+			this.close();
+		} else if (flag === 1 || flag === 2) {
+			_purchase = null;
+			refresh();
+			UIManager.showMessageBox(DB.getMessage(MSI.SKILL_FAIL), "ok");
+		}
+	};
+	/**
+	* ID_BUY: ask, then buy what the visible tab lists
+	*/
+	StylingShop.buy = function buy() {
+		if (!_buyEnabled || _purchase) return;
+		const slot = _visible === TAB.FAVORITE ? _slots[_selectedSlot] : null;
+		const source = _visible === TAB.FAVORITE ? slot : _tabs[_visible];
+		const fields = source && styleChange(call, source.info, source.display, _session);
+		if (!fields) return;
+		const purchase = { slot };
+		_purchase = purchase;
+		setBusy(true);
+		_prompt = UIManager.showPromptBox(DB.getMessage(MSI.ADJUST_NEW_CHAR_STYLE), "ok", "cancel", () => {
+			if (!this.__active || _purchase !== purchase) return;
+			_prompt = null;
+			setBusy(false);
+			const pkt = new PACKET.CZ.REQ_STYLE_CHANGE();
+			Object.assign(pkt, fields);
+			Network.sendPacket(pkt);
+			refresh();
+		}, () => {
+			if (_purchase === purchase) {
+				_prompt = null;
+				_purchase = null;
+				setBusy(false);
+				refresh();
+			}
+		});
+	};
+	escapeAttr = escapeHtml;
+	_entities = /* @__PURE__ */ new Map();
+	_animation = {
+		tick: 0,
+		frame: 0,
+		repeat: true,
+		play: true,
+		next: false,
+		delay: 0,
+		save: false
+	};
+	_cleanColor = new Float32Array([
+		1,
+		1,
+		1,
+		1
+	]);
+	_savedColor = /* @__PURE__ */ new Float32Array(4);
+	StylingShop.onRemove = function onRemove() {
+		saveFavorites();
+		Renderer.stop(renderDisplays);
+		_entities.clear();
+		_tabs = {};
+		_slots = [null, null];
+		if (_prompt) {
+			_prompt.remove();
+			_prompt = null;
+		}
+		const ui = this.getRoot() && this.getRoot().querySelector("#StylingShop");
+		if (ui) ui.classList.remove("busy");
+		_purchase = null;
+		_session = null;
+	};
+	StylingShop_default = UIManager.addComponent(StylingShop);
+}));
 // src/Engine/MapEngine/UIOpen.js
 /**
 * Received data and request to open a specific UI
@@ -465400,6 +470245,15 @@ var init_Trade = __esmMin((() => {
 */
 function onUIOpen(pkt) {
 	switch (pkt.ui_type) {
+		case 1:
+			if (PacketVerManager_default.value >= 20151104) {
+				if (NpcBox_default.__active) {
+					NpcBox_default.remove();
+					NpcMenu_default.remove();
+				}
+				StylingShop_default.open();
+			}
+			break;
 		case 7:
 			if (Configs.get("enableCheckAttendance") && PacketVerManager_default.value >= 20180307) {
 				CheckAttendance_default.prepare();
@@ -465426,11 +470280,20 @@ function onUIOpen(pkt) {
 	}
 }
 /**
+* The stylist's answer to a purchase
+*
+* @param {object} pkt - PACKET.ZC.STYLE_CHANGE_RES
+*/
+function onStyleChangeResult(pkt) {
+	StylingShop_default.onResult(pkt.flag);
+}
+/**
 * Initialize
 */
 function MainEngine$7() {
 	Network.hookPacket(PACKET.ZC.UI_OPEN, onUIOpen);
 	Network.hookPacket(PACKET.ZC.UI_OPEN_V3, onUIOpen);
+	Network.hookPacket(PACKET.ZC.STYLE_CHANGE_RES, onStyleChangeResult);
 }
 var init_UIOpen = __esmMin((() => {
 	init_Configs();
@@ -465440,6 +470303,9 @@ var init_UIOpen = __esmMin((() => {
 	init_CheckAttendance();
 	init_EnchantGrade();
 	init_Enchant();
+	init_NpcBox();
+	init_NpcMenu();
+	init_StylingShop();
 }));
 // src/Engine/MapEngine/Quest.js
 /**
@@ -465642,7 +470508,7 @@ var init_ReadRodex$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root() {
+function _root$1() {
 	return ReadRodex._shadow || ReadRodex._host;
 }
 function onClickClose(e) {
@@ -465711,7 +470577,7 @@ var init_ReadRodex = __esmMin((() => {
 	* Initialize Component
 	*/
 	ReadRodex.onAppend = function onAppend() {
-		const root = _root();
+		const root = _root$1();
 		root.querySelector(".right .close").addEventListener("click", onClickClose);
 		const rodexTop = Rodex_default._host ? parseInt(Rodex_default._host.style.top, 10) || 0 : 0;
 		const rodexLeft = Rodex_default._host ? parseInt(Rodex_default._host.style.left, 10) || 0 : 0;
@@ -465727,7 +470593,7 @@ var init_ReadRodex = __esmMin((() => {
 		_preferences$1.save();
 	};
 	ReadRodex.initData = function initData(data, mail) {
-		const root = _root();
+		const root = _root$1();
 		ReadRodex.MailID = mail.MailID;
 		ReadRodex.openType = mail.openType;
 		ReadRodex.SenderName = mail.SenderName;
@@ -465764,11 +470630,11 @@ var init_ReadRodex = __esmMin((() => {
 		this.focus();
 	};
 	ReadRodex.clearItemList = function clearItemList() {
-		const itemList = _root().querySelector(".item-list");
+		const itemList = _root$1().querySelector(".item-list");
 		if (itemList) itemList.innerHTML = "";
 	};
 	ReadRodex.clearZeny = function clearZeny() {
-		const valueEl = _root().querySelector(".value");
+		const valueEl = _root$1().querySelector(".value");
 		if (valueEl) valueEl.textContent = "";
 	};
 	ReadRodex.close = function close() {
@@ -466531,6 +471397,296 @@ var init_Captcha = __esmMin((() => {
 		timeout: 0
 	};
 }));
+// src/UI/Components/BattleFieldScore/BattleFieldScore.js
+/**
+* CActRes::ReCalcClipXY: a layer at (0, 0) puts the image's top left at minus half its size, rounded up
+*
+* @param {number} extent
+* @return {number}
+*/
+function half(extent) {
+	return Math.trunc(extent / 2) + extent % 2;
+}
+/**
+* Digits as canvases, from RankFont's actions 0-9 (one layer each)
+*
+* @param {ArrayBuffer} sprData
+* @param {ArrayBuffer} actData
+*/
+function buildDigits(sprData, actData) {
+	const spr = new SPR(sprData);
+	const act = new ACT(actData);
+	const out = [];
+	for (let i = 0; i < 10; ++i) {
+		const layer = act.actions[i]?.animations[0]?.layers[0];
+		const canvas = spr.getCanvasFromFrame(layer ? layer.index : i);
+		out.push({
+			canvas,
+			width: canvas.width,
+			height: canvas.height
+		});
+	}
+	return out;
+}
+/**
+* Create the elements and load the images, once
+*/
+function create() {
+	if (_root) return;
+	_root = document.createElement("div");
+	_root.className = "battlefield-score";
+	Object.assign(_root.style, {
+		position: "absolute",
+		top: "0px",
+		right: "0px",
+		pointerEvents: "none"
+	});
+	[LION, EAGLE].forEach((path, team) => {
+		const img = document.createElement("img");
+		img.className = "icon";
+		Object.assign(img.style, {
+			position: "absolute",
+			top: ICON_TOP[team] + "px",
+			right: "232px",
+			width: "48px",
+			height: "48px",
+			opacity: String(205 / 255),
+			imageRendering: "pixelated"
+		});
+		Client.loadFile(path, (url) => {
+			img.src = url;
+		});
+		_root.appendChild(img);
+	});
+	Client.getFiles([RANK_FONT + ".spr", RANK_FONT + ".act"], (spr, act) => {
+		try {
+			_digits = buildDigits(spr, act);
+		} catch (e) {
+			console.error("BattleFieldScore: " + e.message);
+			return;
+		}
+		draw();
+	});
+}
+/**
+* Lay the digits out for the current scores
+*/
+function draw() {
+	if (!_root) return;
+	_root.querySelectorAll("canvas").forEach((canvas) => canvas.remove());
+	if (!_scores || !_digits) return;
+	const wide = _scores[0] > 9 || _scores[1] > 9;
+	_scores.forEach((value, team) => {
+		let score = Math.max(0, value);
+		const count = score > 9 ? 2 : 1;
+		for (let i = 0; i < count; ++i) {
+			const digit = _digits[score % 10];
+			score = Math.trunc(score / 10);
+			const fromRight = wide ? ONES_FROM_RIGHT + i * DIGIT_STEP : SINGLE_FROM_RIGHT;
+			const canvas = document.createElement("canvas");
+			canvas.width = digit.width;
+			canvas.height = digit.height;
+			canvas.getContext("2d").drawImage(digit.canvas, 0, 0);
+			Object.assign(canvas.style, {
+				position: "absolute",
+				top: DIGIT_Y[team] - half(digit.height) + "px",
+				right: fromRight + half(digit.width) - digit.width + "px"
+			});
+			_root.appendChild(canvas);
+		}
+	});
+}
+/**
+* ZC_BATTLEFIELD_NOTIFY_POINT
+*
+* @param {number} scoreA
+* @param {number} scoreB
+* @param {boolean} battleField the map is a battlefield
+*/
+function set(scoreA, scoreB, battleField) {
+	_scores = scoreA < 0 || scoreB < 0 ? null : [scoreA, scoreB];
+	if (!battleField || !_scores) {
+		if (_root) _root.remove();
+		return;
+	}
+	create();
+	EntityOverlay.append(_root);
+	draw();
+}
+/**
+* Forget the score (new map, logout)
+*/
+function clear() {
+	_scores = null;
+	if (_root) {
+		_root.remove();
+		draw();
+	}
+}
+var LION, EAGLE, RANK_FONT, ICON_TOP, DIGIT_Y, ONES_FROM_RIGHT, DIGIT_STEP, SINGLE_FROM_RIGHT, _root, _digits, _scores, BattleFieldScore_default;
+var init_BattleFieldScore = __esmMin((() => {
+	init_Client();
+	init_Sprite();
+	init_Action();
+	init_EntityOverlay();
+	LION = "data/texture/effect/»çÀÚ(a).bmp";
+	EAGLE = "data/texture/effect/µ¶¼ö¸®(b).bmp";
+	RANK_FONT = "data/sprite/ÀÌÆÑÆ®/rankfont";
+	ICON_TOP = [26, 84];
+	DIGIT_Y = [50, 108];
+	ONES_FROM_RIGHT = 175;
+	DIGIT_STEP = 32;
+	SINGLE_FROM_RIGHT = 207;
+	_root = null;
+	_digits = null;
+	_scores = null;
+	BattleFieldScore_default = {
+		set,
+		clear,
+		/** For tests */
+		_half: half
+	};
+}));
+// src/Engine/MapEngine/Battleground.js
+/**
+* CSession::GetBattleFieldMode: CWorld::isBattleFieldMode, set by the battlefield map flag
+* (ZC_NOTIFY_MAPPROPERTY2) or the battlefield map type
+*
+* @return {boolean}
+*/
+function isBattleFieldMode() {
+	return !!(SessionStorage_default.mapState && (SessionStorage_default.mapState.showBFCounter || SessionStorage_default.mapState.isBattleField));
+}
+/**
+* Show or hide an actor's enemy mark (OpenWordDisplay / UIWordDisplayWnd)
+*
+* @param {Entity} entity
+*/
+function updateMark(entity) {
+	if (!entity || entity === SessionStorage_default.Entity || entity.battleTeam === void 0) return;
+	entity.battleMark.setEnemy(entity.battleTeam !== SessionStorage_default.battleTeam);
+}
+/**
+* ZC_BATTLEFIELD_NOTIFY_CAMPINFO: a player's team. Our own sets Session.battleTeam; any other player on
+* another team gets the enemy mark, and a teammate loses it.
+*
+* @param {object} pkt
+*/
+function onCampInfo(pkt) {
+	if (pkt.accountID === SessionStorage_default.AID) {
+		SessionStorage_default.battleTeam = pkt.camp;
+		EntityManager.forEach(updateMark);
+		return;
+	}
+	const entity = EntityManager.get(pkt.accountID);
+	if (entity) {
+		entity.battleTeam = pkt.camp;
+		updateMark(entity);
+	}
+}
+/**
+* ZC_BATTLEFIELD_NOTIFY_POINT: the two teams' scores (CSession::m_score1 / m_score2)
+*
+* @param {object} pkt
+*/
+function onScore(pkt) {
+	BattleFieldScore_default.set(pkt.pointCampA, pkt.pointCampB, isBattleFieldMode());
+}
+/**
+* ZC_BATTLEFIELD_NOTIFY_POSITION: a teammate on the minimap (MM_ADDPARTYPOS); the server sends -1, -1
+* when one leaves
+*
+* @param {object} pkt
+*/
+function onPosition(pkt) {
+	if (pkt.accountID === SessionStorage_default.AID) return;
+	if (pkt.x < 0 || pkt.y < 0) Controller$5.removePartyMemberMark(pkt.accountID);
+	else Controller$5.addPartyMemberMark(pkt.accountID, pkt.x, pkt.y);
+}
+/**
+* ZC_BATTLEFIELD_NOTIFY_HP / HP2: a teammate's HP bar (AM_UPDATEGAGE)
+*
+* @param {object} pkt
+*/
+function onLife(pkt) {
+	EntityManager.storeLife(pkt.accountID, {
+		hp: pkt.hp,
+		hp_max: pkt.maxHp
+	});
+	const entity = EntityManager.get(pkt.accountID);
+	if (entity) {
+		entity.life.hp = pkt.hp;
+		entity.life.hp_max = pkt.maxHp;
+		entity.life.update();
+		entity.life.display = true;
+	}
+}
+/**
+* ZC_BATTLEFIELD_CHAT (CGameMode::ReceiveActorBroadcastText): "name : message" in the chat, and over the
+* speaker's head
+*
+* @param {object} pkt
+*/
+function onChat(pkt) {
+	const text = pkt.msg.replace(/\0+$/, "");
+	if (!text.length) return;
+	ChatBox_default.addText(text, ChatBox_default.TYPE.PUBLIC, ChatBox_default.FILTER.BATTLEFIELD, CHAT_COLOR);
+	const entity = EntityManager.get(pkt.accountID);
+	if (entity) entity.dialog.set(text);
+}
+/**
+* Send what was typed to the team (MM_CHAT_BATTLEFIELD)
+*
+* @param {string} text
+*/
+function sendChat(text) {
+	const pkt = new PACKET.CZ.BATTLEFIELD_CHAT();
+	pkt.msg = SessionStorage_default.Entity.display.name + " : " + text;
+	Network.sendPacket(pkt);
+}
+/**
+* A new map: no score until the server sends one (CWorld's constructor sets m_score1/2 to -1)
+*/
+function onMapChange$1() {
+	BattleFieldScore_default.clear();
+}
+/**
+* Logout / character change
+*/
+function clean$1() {
+	BattleFieldScore_default.clear();
+	SessionStorage_default.battleTeam = 0;
+	SessionStorage_default.battleChat = false;
+}
+/**
+* Hook the packets
+*/
+function init$1() {
+	Network.hookPacket(PACKET.ZC.BATTLEFIELD_NOTIFY_CAMPINFO, onCampInfo);
+	Network.hookPacket(PACKET.ZC.BATTLEFIELD_NOTIFY_POINT, onScore);
+	Network.hookPacket(PACKET.ZC.BATTLEFIELD_NOTIFY_POSITION, onPosition);
+	Network.hookPacket(PACKET.ZC.BATTLEFIELD_NOTIFY_HP, onLife);
+	Network.hookPacket(PACKET.ZC.BATTLEFIELD_NOTIFY_HP2, onLife);
+	Network.hookPacket(PACKET.ZC.BATTLEFIELD_CHAT, onChat);
+}
+var CHAT_COLOR, Battleground_default;
+var init_Battleground = __esmMin((() => {
+	init_SessionStorage();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_EntityManager();
+	init_ChatBox();
+	init_MiniMap();
+	init_BattleFieldScore();
+	CHAT_COLOR = "#FF009B";
+	Battleground_default = {
+		init: init$1,
+		clean: clean$1,
+		onMapChange: onMapChange$1,
+		sendChat,
+		isBattleFieldMode
+	};
+}));
 // src/Engine/MapEngine/Clan.js
 /**
 * Reset clan data
@@ -466655,6 +471811,7 @@ function onOpenBank(pkt) {
 	Network.sendPacket(send_pkt);
 }
 function onBankInfo(pkt) {
+	SessionStorage_default.bankMoney = pkt.money;
 	if (!Bank_default.__active) {
 		Bank_default.append();
 		Bank_default.updateBankDisplay(pkt.money, SessionStorage_default.zeny);
@@ -466668,6 +471825,7 @@ function onBankDepoUpdate(pkt) {
 	if (!pkt) return;
 	switch (pkt.reason) {
 		case 0:
+			SessionStorage_default.bankMoney = pkt.money;
 			Bank_default.updateBankDisplay(pkt.money, SessionStorage_default.zeny);
 			Bank_default.clearError();
 			break;
@@ -466686,6 +471844,7 @@ function onBankWithdrawUpdate(pkt) {
 	if (!pkt) return;
 	switch (pkt.reason) {
 		case 0:
+			SessionStorage_default.bankMoney = pkt.money;
 			Bank_default.updateBankDisplay(pkt.money, SessionStorage_default.zeny);
 			Bank_default.clearError();
 			Bank_default.clearInput();
@@ -466754,7 +471913,7 @@ var init_EntryQueueStandby = __esmMin((() => {
 	EntryQueueStandby.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI.STATE_JOINWAIT);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$7.STATE_JOINWAIT);
 		root.querySelector(".cancel").addEventListener("click", () => this.onCancel());
 		root.querySelector(".close-button").addEventListener("click", () => this.remove());
 	};
@@ -466773,9 +471932,9 @@ var init_EntryQueueStandby = __esmMin((() => {
 	EntryQueueStandby.setInfo = function setInfo(name, waiting, ranking) {
 		if (!this.__active) return;
 		setViewerText(this.getRoot().querySelector(".viewer"), [
-			format(MSI.NAME_S, name),
-			format(MSI.MEMBER_D, waiting),
-			format(MSI.MYRANK_D, ranking)
+			format(MSI$7.NAME_S, name),
+			format(MSI$7.MEMBER_D, waiting),
+			format(MSI$7.MYRANK_D, ranking)
 		]);
 	};
 	/**
@@ -466841,7 +472000,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 	EntryQueueRequest.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI.REQUEST_JOIN);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$7.REQUEST_JOIN);
 		root.querySelector(".ok").addEventListener("click", () => this.answer(true));
 		root.querySelector(".cancel").addEventListener("click", () => this.answer(false));
 	};
@@ -466851,13 +472010,13 @@ var init_EntryQueueRequest = __esmMin((() => {
 		this._host.style.top = top + "px";
 		const current = queueState.current;
 		setViewerText(this.getRoot().querySelector(".viewer"), [
-			current ? format(MSI.START, current.displayName) : "",
-			DB.getMessage(MSI.DOYOU_MOVE),
+			current ? format(MSI$7.START, current.displayName) : "",
+			DB.getMessage(MSI$7.DOYOU_MOVE),
 			"",
-			DB.getMessage(MSI.WARNINGMSG1),
-			DB.getMessage(MSI.WARNINGMSG1 + 1),
-			DB.getMessage(MSI.WARNINGMSG1 + 2),
-			DB.getMessage(MSI.WARNINGMSG1 + 3)
+			DB.getMessage(MSI$7.WARNINGMSG1),
+			DB.getMessage(MSI$7.WARNINGMSG1 + 1),
+			DB.getMessage(MSI$7.WARNINGMSG1 + 2),
+			DB.getMessage(MSI$7.WARNINGMSG1 + 3)
 		]);
 		_start = Date.now();
 		this.tick();
@@ -466873,7 +472032,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 			this.answer(false);
 			return;
 		}
-		this.getRoot().querySelector(".countdown").textContent = format(MSI.WAITTIME_D, remaining);
+		this.getRoot().querySelector(".countdown").textContent = format(MSI$7.WAITTIME_D, remaining);
 	};
 	/**
 	* OK goes to the battle, cancel declines; both close the waiting window too
@@ -466938,7 +472097,7 @@ function onApplyResult(pkt) {
 		queueState.ready = 1;
 		if (!EntryQueueStandby_default.__active) EntryQueueStandby_default.append();
 		SoundManager.play("se_btg_request.wav");
-		queueNotice(MSI.MSG_REQUEST_JOINWAIT, COLOR_QUEUE);
+		queueNotice(MSI$7.MSG_REQUEST_JOINWAIT, COLOR_QUEUE);
 		return;
 	}
 	if (APPLY_ERRORS[pkt.result]) messageBox(APPLY_ERRORS[pkt.result]);
@@ -466964,22 +472123,22 @@ function onStatus(pkt) {
 function onCancelResult(pkt) {
 	switch (pkt.result) {
 		case NOTICE.CANCELLED:
-			messageBox(MSI.MSG_CANCEL_JOINWAIT);
+			messageBox(MSI$7.MSG_CANCEL_JOINWAIT);
 			EntryQueueStandby_default.remove();
 			queueState.ready = 0;
 			break;
 		case NOTICE.WRONG_NAME:
-			messageBox(MSI.MSG_WRONG_NAME);
+			messageBox(MSI$7.MSG_WRONG_NAME);
 			break;
 		case NOTICE.NOT_RANKED:
-			messageBox(MSI.MSG_NOTRANK);
+			messageBox(MSI$7.MSG_NOTRANK);
 			break;
 		case NOTICE.FAIL_CHOICE:
-			messageBox(MSI.MSG_FAIL_CHOICE);
+			messageBox(MSI$7.MSG_FAIL_CHOICE);
 			EntryQueueStandby_default.remove();
 			queueState.ready = 0;
 	}
-	queueNotice(MSI.MSG_CANCEL_JOIN, COLOR_CANCEL);
+	queueNotice(MSI$7.MSG_CANCEL_JOIN, COLOR_CANCEL);
 	queueState.current = null;
 }
 /**
@@ -466988,8 +472147,8 @@ function onCancelResult(pkt) {
 * @param {object} pkt - PACKET.ZC.REPLY_ACK_ENTRY_QUEUE_ADMISSION
 */
 function onResultNotice(pkt) {
-	if (pkt.result === NOTICE.WRONG_NAME) messageBox(MSI.MSG_WRONG_NAME);
-	else if (pkt.result === NOTICE.NOT_RANKED) messageBox(MSI.MSG_NOTRANK);
+	if (pkt.result === NOTICE.WRONG_NAME) messageBox(MSI$7.MSG_WRONG_NAME);
+	else if (pkt.result === NOTICE.NOT_RANKED) messageBox(MSI$7.MSG_NOTRANK);
 }
 /**
 * OnReady: the battleground is ready, go now?
@@ -467003,7 +472162,7 @@ function onReady(pkt) {
 		if (EntryQueueRequest_default.__active) return;
 		EntryQueueRequest_default.append();
 		SoundManager.play("se_btg_ready.wav");
-		queueNotice(MSI.MSG_DOYOU_JOIN, COLOR_QUEUE);
+		queueNotice(MSI$7.MSG_DOYOU_JOIN, COLOR_QUEUE);
 	});
 }
 /**
@@ -467049,7 +472208,7 @@ function sendCancel() {
 */
 function sendAdmissionReply(accept) {
 	EntryQueueStandby_default.remove();
-	if (accept) ChatBox_default.addText(DB.getMessage(MSI.WAIT_PLAYER), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, COLOR_WAIT);
+	if (accept) ChatBox_default.addText(DB.getMessage(MSI$7.WAIT_PLAYER), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, COLOR_WAIT);
 	else queueState.ready = 0;
 	if (!queueState.current) return;
 	const pkt = new PACKET.CZ.REPLY_LOBBY_ADMISSION();
@@ -467083,16 +472242,16 @@ var init_EntryQueue = __esmMin((() => {
 	init_EntryQueueData();
 	APPLY_ACCEPT = 1;
 	APPLY_ERRORS = {
-		2: MSI.MSG_FULL,
-		3: MSI.MSG_UNKNOWN_NAME,
-		4: MSI.MSG_UNKNOWN_TYPE,
-		5: MSI.MSG_MAXOVER,
-		6: MSI.MSG_JOIN_NOTLEVEL,
-		7: MSI.MSG_JOIN_OVERLAP,
-		8: MSI.MSG_RESTART,
-		9: MSI.MSG_JOIN_ONLYBOSS,
-		10: MSI.MSG_NOTJOB,
-		15: MSI.MSG_BUSY_PARTYMEMBER
+		2: MSI$7.MSG_FULL,
+		3: MSI$7.MSG_UNKNOWN_NAME,
+		4: MSI$7.MSG_UNKNOWN_TYPE,
+		5: MSI$7.MSG_MAXOVER,
+		6: MSI$7.MSG_JOIN_NOTLEVEL,
+		7: MSI$7.MSG_JOIN_OVERLAP,
+		8: MSI$7.MSG_RESTART,
+		9: MSI$7.MSG_JOIN_ONLYBOSS,
+		10: MSI$7.MSG_NOTJOB,
+		15: MSI$7.MSG_BUSY_PARTYMEMBER
 	};
 	NOTICE = {
 		CANCELLED: 1,
@@ -467233,6 +472392,18 @@ function onPingLive(pkt) {
 	Network.sendPacket(pong_pkt);
 }
 /**
+* Player settings received on map enter (0x0BC9)
+*
+* @param {object} pkt - PACKET_ZC_CONFIG_INFO_ALL
+*/
+function onConfigInfoAll(pkt) {
+	if (EquipmentController && typeof EquipmentController.setEquipConfig === "function") EquipmentController.setEquipConfig(pkt.open_equip);
+	if (SessionStorage_default.Entity) SessionStorage_default.Entity.call_flag = pkt.call_deny;
+	if (PetInformations_default && typeof PetInformations_default.setFeedConfig === "function") PetInformations_default.setFeedConfig(pkt.pet_autofeed);
+	if (HomunInformations_default && typeof HomunInformations_default.setFeedConfig === "function") HomunInformations_default.setFeedConfig(pkt.homun_autofeed);
+	if (EquipmentController && typeof EquipmentController.setCostumeConfig === "function") EquipmentController.setCostumeConfig(pkt.costume);
+}
+/**
 * Receive user config from server
 *
 * @param {object} pkt - PACKET_ZC_CONFIG
@@ -467357,6 +472528,8 @@ function onConnectionRefused$2(pkt) {
 * @param {object} pkt - PACKET.ZC.NPCACK_MAPMOVE
 */
 function onMapChange(pkt) {
+	SearchStore_default.close();
+	Battleground_default.onMapChange();
 	SessionStorage_default.mapState.partyRestricted = false;
 	MapRenderer.onLoad = () => {
 		SessionStorage_default.Entity.set({
@@ -467466,6 +472639,7 @@ function onMapChange(pkt) {
 		if (SessionStorage_default.PCGoldTimer) PCGoldTimer_default.append();
 		WinStatsController.append();
 		Controller$3.append();
+		MemorialDungeon_default.onMapLoaded();
 		if (Configs.get("enableCashShop")) CashShopIcon_default.append();
 		if (Configs.get("enableCheckAttendance") && PacketVerManager_default.value >= 20180307) CheckAttendance_default.append();
 		Plugins.init();
@@ -467516,7 +472690,9 @@ function clearNavigationForMapExit() {
 }
 function cleanGameUI() {
 	clearNavigationForMapExit();
+	SearchStore_default.close();
 	WhisperBox.clearAll();
+	MemorialDungeon_default.close();
 	EntryQueueEngine.clean();
 	const tasks = [
 		[BasicInfoController, "remove"],
@@ -467529,6 +472705,7 @@ function cleanGameUI() {
 		[CashShop_default, "clean"]
 	];
 	for (const [target, method] of tasks) if (target && target.__loaded && typeof target[method] === "function") target[method]();
+	Battleground_default.clean();
 }
 /**
 * Ask the server to disconnect
@@ -467643,6 +472820,10 @@ function onRequestTalk(user, text, target) {
 		Network.sendPacket(pkt);
 		ChatBox_default.PrivateMessageStorage.nick = user;
 		ChatBox_default.PrivateMessageStorage.msg = text;
+		return;
+	}
+	if (SessionStorage_default.battleChat && target !== void 0) {
+		Battleground_default.sendChat(text);
 		return;
 	}
 	if (flag_party) target = target & ~ChatBox_default.TYPE.PARTY | ~target & ChatBox_default.TYPE.PARTY;
@@ -467784,6 +472965,7 @@ function onDropItem(index, count) {
 */
 function onUseItem(index) {
 	if (LaphineSys_default.__loaded && LaphineSys_default.__active && LaphineSys_default.ui.is(":visible") || LaphineUpg_default.__loaded && LaphineUpg_default.__active && LaphineUpg_default.ui.is(":visible") || ItemReform_default.__loaded && ItemReform_default.__active && ItemReform_default.ui.is(":visible")) return false;
+	if (SelectPackageItemBox_default.openItem(InventoryController.getItemByIndex(index))) return false;
 	let pkt;
 	if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.USE_ITEM2();
 	else pkt = new PACKET.CZ.USE_ITEM();
@@ -467915,6 +473097,7 @@ var init_MapEngine = __esmMin((() => {
 	init_ItemReform();
 	init_LaphineSys();
 	init_LaphineUpg();
+	init_SelectPackageItemBox();
 	init_Rodex$1();
 	init_RodexIcon();
 	init_Roulette$1();
@@ -467960,7 +473143,10 @@ var init_MapEngine = __esmMin((() => {
 	init_Homun();
 	init_Mercenary();
 	init_Elemental();
+	init_MemorialDungeon();
+	init_MemorialDungeon$1();
 	init_Store();
+	init_SearchStore();
 	init_Trade();
 	init_Friends();
 	init_UIOpen();
@@ -467969,6 +473155,7 @@ var init_MapEngine = __esmMin((() => {
 	init_Roulette();
 	init_PCGoldTimer();
 	init_Captcha();
+	init_Battleground();
 	init_Clan();
 	init_CashShop();
 	init_Bank();
@@ -468010,6 +473197,7 @@ var init_MapEngine = __esmMin((() => {
 					UIManager.showErrorBox(DB.getMessage(1));
 					return;
 				}
+				if (Configs.get("sendInitialPing")) Network.sendPacket(new PACKET.CZ.PING_LIVE());
 				let pkt;
 				if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.ENTER2();
 				else pkt = new PACKET.CZ.ENTER();
@@ -468017,6 +473205,10 @@ var init_MapEngine = __esmMin((() => {
 				pkt.GID = SessionStorage_default.GID;
 				pkt.AuthCode = SessionStorage_default.AuthCode;
 				pkt.clientTime = Date.now();
+				if (Configs.get("sendInitialPing")) {
+					pkt.unknown = 0xef140019;
+					pkt.unknownFirst = true;
+				}
 				pkt.Sex = SessionStorage_default.Sex;
 				Network.sendPacket(pkt);
 				Network.read((fp) => {
@@ -468075,6 +473267,7 @@ var init_MapEngine = __esmMin((() => {
 				Network.hookPacket(PACKET.ZC.CONFIG_NOTIFY3, onConfigNotify);
 				Network.hookPacket(PACKET.ZC.CONFIG_NOTIFY4, onConfigNotify);
 				Network.hookPacket(PACKET.ZC.CONFIG, onConfig);
+				Network.hookPacket(PACKET.ZC.CONFIG_INFO_ALL, onConfigInfoAll);
 				Network.hookPacket(PACKET.ZC.REFUSE_ENTER, onConnectionRefused$2);
 				for (let i = 1; i <= 42; i++) {
 					const id = String(i).padStart(2, "0");
@@ -468099,7 +473292,9 @@ var init_MapEngine = __esmMin((() => {
 				NPCEngine();
 				MercenaryEngine();
 				ElementalEngine();
+				MemorialDungeonEngine();
 				MainEngine$9();
+				SearchStore_default.init();
 				MainEngine$8();
 				FriendEngine.init();
 				MainEngine$7();
@@ -468108,6 +473303,7 @@ var init_MapEngine = __esmMin((() => {
 				RouletteEngine();
 				MainEngine$4();
 				MainEngine$3();
+				Battleground_default.init();
 				MainEngine$2();
 				if (Configs.get("enableCashShop")) MainEngine$1();
 				if (Configs.get("enableAchievements") && PacketVerManager_default.value >= 20150513) MainEngine();
