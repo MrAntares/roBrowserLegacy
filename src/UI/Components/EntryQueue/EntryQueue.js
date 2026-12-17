@@ -20,6 +20,7 @@ import { escapeHtml } from 'Utils/HtmlHelper.js';
 import StatusIcons from 'UI/Components/StatusIcons/StatusIcons.js';
 import PartyFriends from 'UI/Components/PartyFriends/PartyFriends.js';
 import EntryQueueHelp from './EntryQueueHelp.js';
+import EntryQueueStandby from './EntryQueueStandby.js';
 import { MSI, APPLY_TYPE, queueState, loadQueues, detailRows, applyError } from './EntryQueueData.js';
 import { commonCss, frameHtml, bindFrame } from './EntryQueueFrame.js';
 import 'UI/Elements/Elements.js';
@@ -84,11 +85,18 @@ EntryQueue.init = function init() {
 };
 
 /**
- * Open the list, or bring it back (the menu's battle button)
+ * Open the list, or bring it back (the menu's battle button). While an
+ * application stands and its waiting window was closed, the button brings
+ * that back instead: the client has no other way to it, and it holds the
+ * only Cancel.
  */
 EntryQueue.toggle = function toggle() {
 	if (this.__active) {
 		this.remove();
+		return;
+	}
+	if (queueState.ready && queueState.queueName && !EntryQueueStandby.__active) {
+		this.onShowStandby();
 		return;
 	}
 	this.append();
@@ -256,5 +264,10 @@ EntryQueue.onRemove = function onRemove() {
  * @param {string} name - the queue's BattleFieldName
  */
 EntryQueue.onApply = function onApply(type, name) {};
+
+/**
+ * Callback, set by the engine: show the waiting window again
+ */
+EntryQueue.onShowStandby = function onShowStandby() {};
 
 export default UIManager.addComponent(EntryQueue);

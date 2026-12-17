@@ -197,6 +197,16 @@ describe('loadQueues', () => {
 		error.mockRestore();
 		resetQueues();
 	});
+
+	it('reads the file again after a failed read', async () => {
+		resetQueues();
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+		await loadQueues(() => Promise.reject(new Error('missing')));
+		error.mockRestore();
+		const queues = await loadQueues(() => Promise.resolve({ 3: KVM_ROW }));
+		expect(queues.map(queue => queue.id)).toEqual([3]);
+		resetQueues();
+	});
 });
 
 describe('queue packets', async () => {

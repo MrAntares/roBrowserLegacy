@@ -82,7 +82,7 @@ EntryQueueRequest.onAppend = function onAppend() {
 	this._host.style.left = left + 'px';
 	this._host.style.top = top + 'px';
 
-	const current = queueState.current;
+	const current = queueState.applied;
 	setViewerText(this.getRoot().querySelector('.viewer'), [
 		current ? format(MSI.START, current.displayName) : '',
 		DB.getMessage(MSI.DOYOU_MOVE),

@@ -361,9 +361,8 @@ class MapEngine {
 				BankEngine.init();
 			}
 
-			if (PACKETVER.value >= 20111004) {
-				EntryQueueEngine.init();
-			}
+			// Every server: the battle button checks the current one's version
+			EntryQueueEngine.init();
 
 			// Prepare UI
 			Escape.prepare();

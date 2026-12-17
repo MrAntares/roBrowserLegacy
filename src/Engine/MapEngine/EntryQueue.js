@@ -17,7 +17,7 @@ import EntryQueue from 'UI/Components/EntryQueue/EntryQueue.js';
 import EntryQueueStandby from 'UI/Components/EntryQueue/EntryQueueStandby.js';
 import EntryQueueRequest from 'UI/Components/EntryQueue/EntryQueueRequest.js';
 import EntryQueueHelp from 'UI/Components/EntryQueue/EntryQueueHelp.js';
-import { MSI, queueState, loadQueues } from 'UI/Components/EntryQueue/EntryQueueData.js';
+import { MSI, queueState, loadQueues, resetQueues } from 'UI/Components/EntryQueue/EntryQueueData.js';
 
 /**
  * ZC_ACK_ENTRY_QUEUE_APPLY results (e_bg_queue_apply_ack) and their messages
@@ -63,7 +63,7 @@ const COLOR_CANCEL = '#FF0000';
  * @param {string} color
  */
 function queueNotice(id, color) {
-	const name = queueState.current ? queueState.current.displayName : '';
+	const name = queueState.applied ? queueState.applied.displayName : queueState.queueName;
 	ChatBox.addText(`[${name}]${DB.getMessage(id)}`, ChatBox.TYPE.INFO, ChatBox.FILTER.BATTLEFIELD, color);
 }
 
@@ -75,21 +75,47 @@ function messageBox(id) {
 }
 
 /**
- * The battleground a packet names, when none is current (logged in queued)
+ * The catalog lookup for the battleground applied to, shared by the packets
+ * that name it
+ */
+let _lookup = null;
+
+/**
+ * The battleground the server names becomes the application's; the list's
+ * selection is the list's own. A name EntryQueueList does not have is
+ * still shown, as it is.
  *
  * @param {string} name - BattleFieldName
- * @return {Promise}
+ * @return {Promise<object>}
  */
-function findCurrent(name) {
-	if (queueState.current) {
-		return Promise.resolve(queueState.current);
+function setApplied(name) {
+	queueState.queueName = name;
+	if (_lookup && _lookup.name === name) {
+		return _lookup.promise;
 	}
-	return loadQueues().then(queues => {
-		if (!queueState.current) {
-			queueState.current = queues.find(queue => queue.name === name) || null;
+	queueState.applied = { name, displayName: name, alliance: 0, enemy: 0 };
+	const promise = loadQueues().then(queues => {
+		const found = queues.find(queue => queue.name === name);
+		if (found && queueState.queueName === name) {
+			queueState.applied = found;
 		}
-		return queueState.current;
+		return queueState.applied;
 	});
+	_lookup = { name, promise };
+	return promise;
+}
+
+/**
+ * The waiting window, with what it showed last
+ */
+function showStandby() {
+	if (!EntryQueueStandby.__active) {
+		EntryQueueStandby.append();
+	}
+	const info = queueState.standby;
+	if (info) {
+		EntryQueueStandby.setInfo(info.name, info.waiting, info.ranking);
+	}
 }
 
 /**
@@ -99,11 +125,9 @@ function findCurrent(name) {
  */
 function onApplyResult(pkt) {
 	if (pkt.result === APPLY_ACCEPT) {
-		queueState.queueName = pkt.name;
 		queueState.ready = 1;
-		if (!EntryQueueStandby.__active) {
-			EntryQueueStandby.append();
-		}
+		setApplied(pkt.name);
+		showStandby();
 		Sound.play('se_btg_request.wav');
 		queueNotice(MSI.MSG_REQUEST_JOINWAIT, COLOR_QUEUE);
 		return;
@@ -120,13 +144,13 @@ function onApplyResult(pkt) {
  */
 function onStatus(pkt) {
 	queueState.ready = 1;
-	if (!EntryQueueStandby.__active) {
-		EntryQueueStandby.append();
-	}
-	findCurrent(pkt.name).then(current => {
-		if (current) {
-			EntryQueueStandby.setInfo(pkt.name, current.alliance + current.enemy, pkt.ranking);
+	showStandby();
+	setApplied(pkt.name).then(applied => {
+		if (queueState.queueName !== pkt.name) {
+			return;
 		}
+		queueState.standby = { name: pkt.name, waiting: applied.alliance + applied.enemy, ranking: pkt.ranking };
+		EntryQueueStandby.setInfo(pkt.name, applied.alliance + applied.enemy, pkt.ranking);
 	});
 	if (EntryQueue.__active) {
 		EntryQueue.remove();
@@ -158,7 +182,9 @@ function onCancelResult(pkt) {
 			break;
 	}
 	queueNotice(MSI.MSG_CANCEL_JOIN, COLOR_CANCEL);
-	queueState.current = null;
+	if (!queueState.ready) {
+		forgetApplication();
+	}
 }
 
 /**
@@ -180,10 +206,9 @@ function onResultNotice(pkt) {
  * @param {object} pkt - PACKET.ZC.NOTIFY_LOBBY_ADMISSION
  */
 function onReady(pkt) {
-	queueState.queueName = pkt.name;
 	queueState.lobbyName = pkt.lobbyName;
-	findCurrent(pkt.name).then(() => {
-		if (EntryQueueRequest.__active) {
+	setApplied(pkt.name).then(() => {
+		if (EntryQueueRequest.__active || queueState.queueName !== pkt.name) {
 			return;
 		}
 		EntryQueueRequest.append();
@@ -204,11 +229,26 @@ function onNotify(pkt) {
 }
 
 /**
- * ResetCurrent: the queue is over (in the battleground, or declined)
+ * The application is over: nothing is waited for any more
+ */
+function forgetApplication() {
+	_lookup = null;
+	queueState.ready = 0;
+	queueState.applied = null;
+	queueState.queueName = '';
+	queueState.lobbyName = '';
+	queueState.standby = null;
+}
+
+/**
+ * ResetCurrent: the queue is over (in the battleground, declined, or the
+ * server let it expire). The client leaves the waiting window up, where
+ * Cancel then does nothing; here it closes with the call to the battle.
  */
 function onReset() {
-	queueState.current = null;
-	queueState.ready = 0;
+	EntryQueueStandby.remove();
+	EntryQueueRequest.remove();
+	forgetApplication();
 }
 
 /**
@@ -228,11 +268,11 @@ function sendApply(type, name) {
  * SendCancel: leave the current queue
  */
 function sendCancel() {
-	if (!queueState.current) {
+	if (!queueState.queueName) {
 		return;
 	}
 	const pkt = new PACKET.CZ.REQ_ENTRY_QUEUE_CANCEL();
-	pkt.name = queueState.current.name;
+	pkt.name = queueState.queueName;
 	Network.sendPacket(pkt);
 }
 
@@ -248,12 +288,12 @@ function sendAdmissionReply(accept) {
 	} else {
 		queueState.ready = 0;
 	}
-	if (!queueState.current) {
+	if (!queueState.queueName) {
 		return;
 	}
 	const pkt = new PACKET.CZ.REPLY_LOBBY_ADMISSION();
 	pkt.result = accept ? LOBBY_ACCEPT : LOBBY_DECLINE;
-	pkt.name = queueState.current.name;
+	pkt.name = queueState.queueName;
 	pkt.lobbyName = queueState.lobbyName;
 	Network.sendPacket(pkt);
 }
@@ -267,6 +307,8 @@ function clean() {
 	EntryQueueRequest.remove();
 	EntryQueueHelp.remove();
 	onReset();
+	queueState.current = null;
+	resetQueues();
 }
 
 export default class EntryQueueEngine {
@@ -281,6 +323,7 @@ export default class EntryQueueEngine {
 		// ZC_NOTIFY_ENTRY_QUEUE_ADMISSION: the client ignores it
 
 		EntryQueue.onApply = sendApply;
+		EntryQueue.onShowStandby = showStandby;
 		EntryQueueStandby.onCancel = sendCancel;
 		EntryQueueRequest.onAnswer = sendAdmissionReply;
 	}

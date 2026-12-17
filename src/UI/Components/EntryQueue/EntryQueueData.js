@@ -88,15 +88,22 @@ export function format(id, ...values) {
 }
 
 /**
- * CEntryQueueMgr's state: the queue picked in the list (or the one applied
- * to), whether an application stands, and the names of the last call to
- * the battle (ZC_NOTIFY_LOBBY_ADMISSION)
+ * CEntryQueueMgr's state: the queue picked in the list, whether an
+ * application stands, the battleground the server says it stands for and
+ * what its waiting window showed, and the lobby of the last call to the
+ * battle (ZC_NOTIFY_LOBBY_ADMISSION).
+ *
+ * The client keeps one `current` for both the list's selection and the
+ * application, so looking at another battleground while waiting renamed the
+ * one being waited for; here the application keeps its own.
  */
 export const queueState = {
 	current: null,
 	ready: 0,
+	applied: null,
 	queueName: '',
-	lobbyName: ''
+	lobbyName: '',
+	standby: null
 };
 
 /**
@@ -291,6 +298,8 @@ export function loadQueues(loader = readLuaList) {
 			)
 			.catch(error => {
 				console.error('[EntryQueue] cannot read EntryQueueList', error);
+				// Read it again next time rather than keep an empty list
+				_list = null;
 				return [];
 			});
 	}
@@ -298,7 +307,8 @@ export function loadQueues(loader = readLuaList) {
 }
 
 /**
- * For tests: forget the list read
+ * Forget the list read: on leaving the map server, as the next server may
+ * bring other client files
  */
 export function resetQueues() {
 	_list = null;
