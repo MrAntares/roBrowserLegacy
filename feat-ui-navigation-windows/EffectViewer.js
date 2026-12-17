@@ -226711,6 +226711,7 @@ function getNaviInfos() {
 	const tables = DB.getNaviTables();
 	const names = tables.names;
 	const key = [
+		tables.revision,
 		tables.maps.length,
 		tables.npcs.length,
 		tables.mobs.length,
@@ -227021,7 +227022,7 @@ function selectNodeState() {
 	const path = _paths[_selectedPath];
 	if (path && _selectedPathNode >= 0 && _selectedPathNode < path.length) {
 		_currentState = _states[path[_selectedPathNode]];
-		publishWorldMapSearchResult(legacyResultOf(_currentState), []);
+		publishWorldMapSearchResult(legacyResultOf(_currentState), path.map((index) => legacyResultOf(_states[index])).filter(Boolean));
 		return true;
 	}
 	_currentState = null;
@@ -227139,7 +227140,10 @@ function initSearchType(root) {
 		_paths = selectNodePath(buildNodePaths(_states, _searchType$1), _states, _searchText);
 		_selectedPath = -1;
 		_selectedPathNode = -1;
+		_currentState = null;
+		publishWorldMapSearchResult(null);
 		renderSearchView();
+		Navigation.updateAirshipButton();
 	}
 }
 function getSpawnRateLabel(amount) {
@@ -227180,7 +227184,8 @@ function publishWorldMapSearchResult(result, allResults) {
 		return;
 	}
 	if (result.type === "MOB" && Array.isArray(result.spawns) && result.spawns.length) {
-		const targetSpawns = result.spawns.map((spawn) => ({
+		const group = (Array.isArray(allResults) ? allResults : []).filter((candidate) => candidate && candidate.type === "MOB" && candidate.id === result.id);
+		const targetSpawns = (group.length ? group.flatMap((candidate) => candidate.spawns || []) : result.spawns).map((spawn) => ({
 			mapName: normalizeMapName(spawn.mapName || result.mapName || ""),
 			amount: Number(spawn.amount) || 0,
 			rateLabel: spawn.rateLabel || getSpawnRateLabel(spawn.amount)
@@ -227214,7 +227219,8 @@ function publishWorldMapSearchResult(result, allResults) {
 		return;
 	}
 	if (result.type === "NPC") {
-		const npcEntries = Array.isArray(result.spawns) && result.spawns.length ? result.spawns : (Array.isArray(allResults) && allResults.length ? allResults : [result]).filter((candidate) => candidate && candidate.type === "NPC");
+		const groupNpcs = (Array.isArray(allResults) ? allResults : []).filter((candidate) => candidate && candidate.type === "NPC");
+		const npcEntries = groupNpcs.length ? groupNpcs : Array.isArray(result.spawns) && result.spawns.length ? result.spawns : [result];
 		const seen = {};
 		const targetEntries = [];
 		for (let i = 0; i < npcEntries.length; i++) {
@@ -228145,6 +228151,8 @@ var init_Navigation = __esmMin((() => {
 			clearWorldFootsteps();
 			refreshRouteTexts();
 			if (isNewGuide) printRouteResult(this.targetResult && this.targetResult.type === "MOB" ? ROUTE_RESULT.MOB_TO_MAP_SUCCESS : ROUTE_RESULT.MAP_TO_MAP_SUCCESS);
+			this.resetNavigationState({ keepSearch: true });
+			this.updateAirshipButton();
 			return;
 		}
 		if (isNewGuide) {
@@ -422888,6 +422896,7 @@ var init_SignBoardDatabase = __esmMin((() => {
 * @param {Object|null} json {npc, map, mob, link}
 */
 function fillNaviData(json) {
+	naviTablesRevision++;
 	for (const key of Object.keys(NaviDataTable)) {
 		const names = json && json[key];
 		NaviDataTable[key] = names && typeof names === "object" && !Array.isArray(names) ? names : {};
@@ -422902,6 +422911,7 @@ function fillNaviData(json) {
 * @param {Array|Object|null} json
 */
 function fillNaviTable(table, json) {
+	naviTablesRevision++;
 	table.length = 0;
 	if (json) Object.assign(table, normalizeLuaTable(json));
 	if (table === NaviMobTable) {
@@ -423297,7 +423307,8 @@ function createNavigationSystem(DB) {
 				maps: applyNavigationMapEra(normalizeLuaTable(NaviMapTable), Configs.get("worldMapSettings", { episode: 98 })),
 				npcs: NaviNpcTable,
 				mobs: NaviMobTable,
-				names: NaviDataTable
+				names: NaviDataTable,
+				revision: naviTablesRevision
 			};
 		}
 	};
@@ -423305,7 +423316,7 @@ function createNavigationSystem(DB) {
 function clearNavigationMobIndex() {
 	navigationMobRowsByMap.clear();
 }
-var NaviMapTable, NaviMobTable, navigationMobRowsByMap, NaviNpcTable, NaviLinkTable, NaviLinkDistanceTable, NaviNpcDistanceTable, NaviDataTable;
+var NaviMapTable, NaviMobTable, navigationMobRowsByMap, NaviNpcTable, NaviLinkTable, NaviLinkDistanceTable, NaviNpcDistanceTable, NaviDataTable, naviTablesRevision;
 var init_NavigationSystem = __esmMin((() => {
 	init_Configs();
 	init_WorldMap$3();
@@ -423324,6 +423335,7 @@ var init_NavigationSystem = __esmMin((() => {
 		mob: {},
 		link: {}
 	};
+	naviTablesRevision = 0;
 }));
 // src/DB/Skills/SkillDescriptions.js
 function setSkillDescription(value) {
