@@ -39,6 +39,7 @@ import PACKETVER from 'Network/PacketVerManager.js';
 import JobConst from 'DB/Jobs/JobConst.js';
 import GR2ModelRenderer from 'Renderer/GR2/GR2ModelRenderer.js';
 import { clientBodyPalette } from 'DB/Jobs/ClientBodyPalette.js';
+import MonsterSizeEffect from 'DB/Monsters/MonsterSizeEffect.js';
 
 // Client directory the GR2 3D-mob models resolve against (GR2ModelRenderer fetches from here).
 const GR2_MODEL_ROOT = 'data/model/3dmob/';
@@ -347,7 +348,9 @@ function UpdateBody(job) {
 	// Resize character
 	// The client's sprite scale for this job (CSession::GetSkillFactor): 0.75, 0.8 or 0.82 for babies
 	this._jobSpriteScale = spriteScale(job);
-	this.xSize = this.ySize = 5 * this._jobSpriteScale;
+	// a champion's size multiplies the sprite's distance scale (CRenderObject::DrawSprite: 0 changes nothing)
+	this._championSize = MonsterSizeEffect.getSize(job) || 1;
+	this.xSize = this.ySize = 5 * this._jobSpriteScale * this._championSize;
 
 	this.files.shadow.size = madogearShadowSize(job, this._madogearType, ShadowFactor.get(job));
 	// Don't force the GM/admin sprite when the entity is displaying a monster

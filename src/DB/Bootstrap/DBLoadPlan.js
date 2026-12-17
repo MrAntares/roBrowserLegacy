@@ -2,6 +2,7 @@ import MapSkyData from 'DB/Effects/MapSkyData.js';
 import RobeLayer from 'DB/Items/RobeLayer.js';
 import DoramItemOffset from 'DB/Items/DoramItemOffset.js';
 import ShadowFactor from 'DB/Monsters/ShadowFactor.js';
+import MonsterSizeEffect from 'DB/Monsters/MonsterSizeEffect.js';
 import ViewPointTable from 'DB/Map/ViewPointTable.js';
 import { setSkillDelayList, SKILL_DELAY_LUA_GLOBALS } from 'DB/Skills/SkillDelayList.js';
 import SKID from 'DB/Skills/SkillConst.js';
@@ -155,6 +156,7 @@ export function createDBLoadPlan(DB, context) {
 		RobeLayer.reset();
 		DoramItemOffset.reset();
 		ShadowFactor.reset();
+		MonsterSizeEffect.reset();
 		// so is the delay list: a server without it shows no casting info
 		setSkillDelayList(null);
 		// TODO: load these load files by PACKETVER
@@ -213,6 +215,12 @@ export function createDBLoadPlan(DB, context) {
 			ShadowFactor.load(DB.LUA_PATH)
 				.catch(error => console.warn('[ShadowFactor] ', error))
 				.finally(() => onShadow());
+
+			// Champion monsters' sizes and effects (CChampionMonsterMgr::Load: System\monster_size_effect_new.lub)
+			const onMonsterSize = onLoad();
+			MonsterSizeEffect.load()
+				.catch(error => console.warn('[MonsterSizeEffect] ', error))
+				.finally(() => onMonsterSize());
 
 			if (PACKETVER.value >= 20141008) {
 				const onMonsterEnd = onLoad();
