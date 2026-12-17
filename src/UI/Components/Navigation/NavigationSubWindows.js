@@ -139,7 +139,9 @@ export const ROUTE_ICONS = {
 /**
  * The route list's rows, as UINavigationRuideWnd::RefreshRoute writes them:
  * every link of the route as "map (x y)", the first with the start icon,
- * then the destination, with its cell when it has one.
+ * then the destination, with its cell when it has one. A map (or a monster's map)
+ * has none: its destination cell is -1 -1 (RouteToSavedTarget), whatever point
+ * the route was drawn to (route.mapOnly).
  *
  * roBrowser's route (NavigationRouteState) lists the links to take, each on
  * the map it is on, and ends with the destination.
@@ -162,7 +164,7 @@ export function routeRows(route) {
 	const name = route.endMap || destination.map;
 	rows.push({
 		icon: 'target',
-		text: destination.x > 0 ? `${name} (${destination.x} ${destination.y})` : name
+		text: destination.x > 0 && !route.mapOnly ? `${name} (${destination.x} ${destination.y})` : name
 	});
 
 	return rows;

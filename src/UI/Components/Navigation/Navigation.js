@@ -1612,8 +1612,17 @@ function publishNavigationRoute(active, routePath, startMap, endMap, displayName
 			)
 		)
 		.join('>');
+	// a map (or a mob's map) has no destination cell (RouteToSavedTarget: SetDestination(info, -1, -1))
+	const mapOnly = !!(active && _finalTargetData && _finalTargetData.mapOnly);
 	const key = active
-		? ['active', normalizeMapName(startMap), normalizeMapName(endMap), routeMaps.join('>'), pointsKey].join(':')
+		? [
+				'active',
+				normalizeMapName(startMap),
+				normalizeMapName(endMap),
+				routeMaps.join('>'),
+				pointsKey,
+				mapOnly ? 'map' : 'cell'
+			].join(':')
 		: 'inactive';
 
 	if (key === _lastPublishedNavigationRouteKey) {
@@ -1664,7 +1673,8 @@ function publishNavigationRoute(active, routePath, startMap, endMap, displayName
 		targetSpawns: targetSpawns,
 		targetEntries: targetEntries,
 		routeMaps: routeMaps,
-		points: points
+		points: points,
+		mapOnly: mapOnly
 	};
 
 	setNavigationRoute(detail);
