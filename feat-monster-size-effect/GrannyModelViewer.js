@@ -108729,7 +108729,117 @@ return table.concat(f, ',') .. '|' .. table.concat(r, ',')
 		apply: apply$1
 	};
 }));
+// src/DB/Loaders/LuaAliases.js
+function expandExtensionPair(path) {
+	if (/\.lua$/i.test(path)) return [path, path.replace(/\.lua$/i, ".lub")];
+	if (/\.lub$/i.test(path)) return [path, path.replace(/\.lub$/i, ".lua")];
+	return [path + ".lub", path + ".lua"];
+}
+function dedupePaths(paths) {
+	const seen = /* @__PURE__ */ new Set();
+	const result = [];
+	for (let i = 0; i < paths.length; i++) {
+		const p = paths[i];
+		if (p && !seen.has(p)) {
+			seen.add(p);
+			result.push(p);
+		}
+	}
+	return result;
+}
+function getEnglishProjectAliases(basePath) {
+	const normalized = basePath.replace(/\\/g, "/");
+	const withoutExt = normalized.replace(/\.(lub|lua)$/i, "");
+	const mapped = ENGLISH_PROJECT_PATHS[withoutExt.toLowerCase()];
+	if (mapped) return expandExtensionPair(mapped);
+	if (/^system\//i.test(normalized)) return expandExtensionPair(normalized.replace(/^system\//i, "SystemEN/"));
+	return [];
+}
+function getSystemFileCandidates(basePath, useEnglishProject = false) {
+	const normalized = basePath.replace(/\\/g, "/");
+	const standard = expandExtensionPair(normalized);
+	if (useEnglishProject) return dedupePaths([...getEnglishProjectAliases(normalized), ...standard]);
+	return standard;
+}
+function getSystemAliases(basePath, useEnglishProject = false, extraFallbacks = []) {
+	const normalizedBase = basePath.replace(/\\/g, "/").replace(/\.(lub|lua)$/i, "");
+	const suffixes = [
+		"",
+		"_true",
+		"_sak",
+		"_Sakray"
+	];
+	const extensions = [".lub", ".lua"];
+	const fileList = [];
+	if (useEnglishProject) fileList.push(...getEnglishProjectAliases(basePath));
+	if (Array.isArray(extraFallbacks) && extraFallbacks.length > 0) fileList.push(...extraFallbacks);
+	for (let s = 0; s < suffixes.length; s++) for (let e = 0; e < extensions.length; e++) fileList.push(normalizedBase + suffixes[s] + extensions[e]);
+	return dedupePaths(fileList);
+}
+function tryLoadLuaAliases(rFunc, files, callBack, onEnd, loadAll = false) {
+	const totalFiles = files.length;
+	if (totalFiles === 0) {
+		if (typeof onEnd === "function") onEnd();
+		return;
+	}
+	const normalizedFiles = files.slice();
+	let finishedCount = 0;
+	let failedCount = 0;
+	const trackedOnEnd = (isSuccess) => {
+		finishedCount++;
+		if (!isSuccess) failedCount++;
+		if (finishedCount === totalFiles || isSuccess && !loadAll) {
+			if (failedCount === totalFiles) console.error(`[tryLoadLuaAliases] ERROR: All ${totalFiles} tryes to find ${normalizedFiles[0]} failed. Verify your ${normalizedFiles[0]} filename.`);
+			if (typeof onEnd === "function") onEnd();
+		}
+	};
+	function tryNext(index) {
+		if (index >= totalFiles) return;
+		if (normalizedFiles[index].indexOf("System/") !== 0 && normalizedFiles[index].indexOf("SystemEN/") !== 0 && normalizedFiles[index].indexOf("System\\") !== 0 && normalizedFiles[index].indexOf("SystemEN\\") !== 0) normalizedFiles[index] = "System/" + normalizedFiles[index];
+		rFunc(normalizedFiles[index], callBack, (isSuccess) => {
+			trackedOnEnd(isSuccess);
+			if (isSuccess && loadAll || !isSuccess) tryNext(index + 1);
+		});
+	}
+	tryNext(0);
+}
+var ENGLISH_PROJECT_PATHS;
+var init_LuaAliases = __esmMin((() => {
+	ENGLISH_PROJECT_PATHS = Object.freeze({
+		"system/iteminfo": "SystemEN/iteminfo.lua",
+		"system/achievement_list": "SystemEN/achievements.lub",
+		"system/monster_size_effect": "SystemEN/monster_size_effect.lub",
+		"system/towninfo": "SystemEN/Towninfo.lub",
+		"system/petevolutioncln": "SystemEN/PetEvolution.lub",
+		"system/tipbox": "SystemEN/tipbox.lub",
+		"system/checkattendance": "SystemEN/CheckAttendance.lub",
+		"system/privateairplane": "SystemEN/PrivateAirplane.lub",
+		"system/mapinfo": "SystemEN/mapInfo.lub",
+		"system/ongoingquestinfolist": "SystemEN/OngoingQuests",
+		"system/recommendedquestinfolist": "SystemEN/RecommendedQuests",
+		"system/spopup": "SystemEN/spopup.lub",
+		"system/changematerial": "SystemEN/ChangeMaterial.lub",
+		"system/questclassificationinfo": "SystemEN/QuestClassificationInfo.lub",
+		"system/sign_data": "SystemEN/Sign_Data.lub",
+		"system/rune/rune_desc": "SystemEN/Rune/desc.lub",
+		"system/rune/runeset_desc": "SystemEN/Rune/set_desc.lub",
+		"system/rune/itemdecom": "SystemEN/Rune/itemDecom.lub",
+		"system/rune/rune_info": "SystemEN/Rune/info.lub",
+		"system/rune/runeset_info": "SystemEN/Rune/set_info.lub",
+		"system/rune/runesystem_table": "SystemEN/Rune/System_table.lub",
+		"system/rune/runesystemid": "SystemEN/Rune/systemid.lub",
+		"system/rune/runesysteminfo": "SystemEN/Rune/systemInfo",
+		"system/rune/runeset_reward": "SystemEN/Rune/set_reward.lub"
+	});
+}));
 // src/DB/Monsters/MonsterSizeEffect.js
+/**
+* The client's file first, then the one older clients read; with the English
+* Translation Project, each SystemEN copy before its System one
+*/
+function getFiles(usingEnglishProject = false) {
+	return [...getSystemFileCandidates("System/monster_size_effect_new.lub", usingEnglishProject), ...getSystemFileCandidates("System/monster_size_effect.lub", usingEnglishProject)];
+}
 function fetchFile$2(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
@@ -108780,11 +108890,11 @@ function reset$1() {
 * @param {object} [vm] - lua engine, a new one by default
 * @returns {Promise<boolean>} whether a file was read
 */
-async function load$4(vm) {
+async function load$4(vm, files = FILES$3) {
 	reset$1();
 	let file = null;
 	let path = null;
-	for (const name of FILES$3) {
+	for (const name of files) {
 		file = await fetchFile$2(name);
 		if (file) {
 			path = "/" + name;
@@ -108867,23 +108977,27 @@ function applyEffects(job, entity, effectManager, shown) {
 		});
 	}
 }
+/**
+* Takes a champion's effects off with it (the client's effects die with their
+* actor): a dead monster's are not left at the spot where it fell
+*/
+function removeEffects(job, gid, effectManager) {
+	for (const effectId of getEffects(job)) if (effectId >= 0) effectManager.remove(null, gid, effectId);
+}
 function isLoaded() {
 	return loaded;
 }
 var FILES$3, items, loaded, MonsterSizeEffect_default;
 var init_MonsterSizeEffect = __esmMin((() => {
 	init_Client();
+	init_LuaAliases();
 	init_preload_helper();
-	FILES$3 = [
-		"System/monster_size_effect_new.lub",
-		"System/monster_size_effect_new.lua",
-		"System/monster_size_effect.lub",
-		"System/monster_size_effect.lua"
-	];
+	FILES$3 = getFiles(false);
 	items = /* @__PURE__ */ new Map();
 	loaded = false;
 	MonsterSizeEffect_default = {
 		FILES: FILES$3,
+		getFiles,
 		load: load$4,
 		reset: reset$1,
 		addItem: addItem$2,
@@ -108892,6 +109006,7 @@ var init_MonsterSizeEffect = __esmMin((() => {
 		getSize: getSize$2,
 		getEffects,
 		applyEffects,
+		removeEffects,
 		isLoaded
 	};
 }));
@@ -402040,7 +402155,7 @@ function createDBLoadPlan(DB, context) {
 			const onShadow = onLoad();
 			ShadowFactor_default.load(DB.LUA_PATH).catch((error) => console.warn("[ShadowFactor] ", error)).finally(() => onShadow());
 			const onMonsterSize = onLoad();
-			MonsterSizeEffect_default.load().catch((error) => console.warn("[MonsterSizeEffect] ", error)).finally(() => onMonsterSize());
+			MonsterSizeEffect_default.load(void 0, MonsterSizeEffect_default.getFiles(usingEnglishProject)).catch((error) => console.warn("[MonsterSizeEffect] ", error)).finally(() => onMonsterSize());
 			if (PACKETVER.value >= 20141008) {
 				const onMonsterEnd = onLoad();
 				loadLuaTable([DB.LUA_PATH + "datainfo/npcidentity.lub", DB.LUA_PATH + "datainfo/jobname.lub"], "JobNameTable", mergeMonsterNames, function(success) {
@@ -434936,109 +435051,6 @@ function arrayBufferToBase64(buffer) {
 var init_ClientFont = __esmMin((() => {
 	init_Client();
 }));
-// src/DB/Loaders/LuaAliases.js
-function expandExtensionPair(path) {
-	if (/\.lua$/i.test(path)) return [path, path.replace(/\.lua$/i, ".lub")];
-	if (/\.lub$/i.test(path)) return [path, path.replace(/\.lub$/i, ".lua")];
-	return [path + ".lub", path + ".lua"];
-}
-function dedupePaths(paths) {
-	const seen = /* @__PURE__ */ new Set();
-	const result = [];
-	for (let i = 0; i < paths.length; i++) {
-		const p = paths[i];
-		if (p && !seen.has(p)) {
-			seen.add(p);
-			result.push(p);
-		}
-	}
-	return result;
-}
-function getEnglishProjectAliases(basePath) {
-	const normalized = basePath.replace(/\\/g, "/");
-	const withoutExt = normalized.replace(/\.(lub|lua)$/i, "");
-	const mapped = ENGLISH_PROJECT_PATHS[withoutExt.toLowerCase()];
-	if (mapped) return expandExtensionPair(mapped);
-	if (/^system\//i.test(normalized)) return expandExtensionPair(normalized.replace(/^system\//i, "SystemEN/"));
-	return [];
-}
-function getSystemFileCandidates(basePath, useEnglishProject = false) {
-	const normalized = basePath.replace(/\\/g, "/");
-	const standard = expandExtensionPair(normalized);
-	if (useEnglishProject) return dedupePaths([...getEnglishProjectAliases(normalized), ...standard]);
-	return standard;
-}
-function getSystemAliases(basePath, useEnglishProject = false, extraFallbacks = []) {
-	const normalizedBase = basePath.replace(/\\/g, "/").replace(/\.(lub|lua)$/i, "");
-	const suffixes = [
-		"",
-		"_true",
-		"_sak",
-		"_Sakray"
-	];
-	const extensions = [".lub", ".lua"];
-	const fileList = [];
-	if (useEnglishProject) fileList.push(...getEnglishProjectAliases(basePath));
-	if (Array.isArray(extraFallbacks) && extraFallbacks.length > 0) fileList.push(...extraFallbacks);
-	for (let s = 0; s < suffixes.length; s++) for (let e = 0; e < extensions.length; e++) fileList.push(normalizedBase + suffixes[s] + extensions[e]);
-	return dedupePaths(fileList);
-}
-function tryLoadLuaAliases(rFunc, files, callBack, onEnd, loadAll = false) {
-	const totalFiles = files.length;
-	if (totalFiles === 0) {
-		if (typeof onEnd === "function") onEnd();
-		return;
-	}
-	const normalizedFiles = files.slice();
-	let finishedCount = 0;
-	let failedCount = 0;
-	const trackedOnEnd = (isSuccess) => {
-		finishedCount++;
-		if (!isSuccess) failedCount++;
-		if (finishedCount === totalFiles || isSuccess && !loadAll) {
-			if (failedCount === totalFiles) console.error(`[tryLoadLuaAliases] ERROR: All ${totalFiles} tryes to find ${normalizedFiles[0]} failed. Verify your ${normalizedFiles[0]} filename.`);
-			if (typeof onEnd === "function") onEnd();
-		}
-	};
-	function tryNext(index) {
-		if (index >= totalFiles) return;
-		if (normalizedFiles[index].indexOf("System/") !== 0 && normalizedFiles[index].indexOf("SystemEN/") !== 0 && normalizedFiles[index].indexOf("System\\") !== 0 && normalizedFiles[index].indexOf("SystemEN\\") !== 0) normalizedFiles[index] = "System/" + normalizedFiles[index];
-		rFunc(normalizedFiles[index], callBack, (isSuccess) => {
-			trackedOnEnd(isSuccess);
-			if (isSuccess && loadAll || !isSuccess) tryNext(index + 1);
-		});
-	}
-	tryNext(0);
-}
-var ENGLISH_PROJECT_PATHS;
-var init_LuaAliases = __esmMin((() => {
-	ENGLISH_PROJECT_PATHS = Object.freeze({
-		"system/iteminfo": "SystemEN/iteminfo.lua",
-		"system/achievement_list": "SystemEN/achievements.lub",
-		"system/monster_size_effect": "SystemEN/monster_size_effect.lub",
-		"system/towninfo": "SystemEN/Towninfo.lub",
-		"system/petevolutioncln": "SystemEN/PetEvolution.lub",
-		"system/tipbox": "SystemEN/tipbox.lub",
-		"system/checkattendance": "SystemEN/CheckAttendance.lub",
-		"system/privateairplane": "SystemEN/PrivateAirplane.lub",
-		"system/mapinfo": "SystemEN/mapInfo.lub",
-		"system/ongoingquestinfolist": "SystemEN/OngoingQuests",
-		"system/recommendedquestinfolist": "SystemEN/RecommendedQuests",
-		"system/spopup": "SystemEN/spopup.lub",
-		"system/changematerial": "SystemEN/ChangeMaterial.lub",
-		"system/questclassificationinfo": "SystemEN/QuestClassificationInfo.lub",
-		"system/sign_data": "SystemEN/Sign_Data.lub",
-		"system/rune/rune_desc": "SystemEN/Rune/desc.lub",
-		"system/rune/runeset_desc": "SystemEN/Rune/set_desc.lub",
-		"system/rune/itemdecom": "SystemEN/Rune/itemDecom.lub",
-		"system/rune/rune_info": "SystemEN/Rune/info.lub",
-		"system/rune/runeset_info": "SystemEN/Rune/set_info.lub",
-		"system/rune/runesystem_table": "SystemEN/Rune/System_table.lub",
-		"system/rune/runesystemid": "SystemEN/Rune/systemid.lub",
-		"system/rune/runesysteminfo": "SystemEN/Rune/systemInfo",
-		"system/rune/runeset_reward": "SystemEN/Rune/set_reward.lub"
-	});
-}));
 // src/DB/Loaders/LuaTableLoader.js
 function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 	const userStringDecoder = CodepageManager;
@@ -465991,7 +466003,10 @@ function onEntityVanish(pkt) {
 					entity.wug = null;
 				}
 			case Entity.VT.DEAD:
-				if (entity.objecttype !== Entity.TYPE_PC) entity.aura.remove(EffectManager);
+				if (entity.objecttype !== Entity.TYPE_PC) {
+					entity.aura.remove(EffectManager);
+					MonsterSizeEffect_default.removeEffects(entity._effectiveJob || entity._job, pkt.GID, EffectManager);
+				}
 				if (pkt.type === Entity.VT.DEAD) EntityManager.removeLife(pkt.GID);
 		}
 		if (SessionStorage_default.Entity && pkt.GID === SessionStorage_default.Entity.GID && pkt.type === Entity.VT.DEAD) {
