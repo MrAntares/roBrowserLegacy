@@ -253,4 +253,107 @@ describe('DB/Status/StatusInfoLoader real Wasmoon behavior', () => {
 			}
 		}
 	});
+
+	it('invalidates version-2 cached payloads so replaced EFST_IDs from stateiconimginfo.lub are extracted', async () => {
+		const baseId = 99877;
+		const addedId = 99878;
+		const origBaseSc = SC.TEST_V2_BASE;
+		const origAddedSc = SC.TEST_V2_REPLACED;
+		const origBaseStatus = StatusInfo[baseId];
+		const origAddedStatus = StatusInfo[addedId];
+
+		const basePath = 'data/luafiles514/lua files/stateicon/';
+		const efstBytes = makeBytes(`EFST_IDs = { EFST_TEST_V2_BASE = ${baseId} }`);
+		const imgBytes = makeBytes(`
+			EFST_IDs = {
+				EFST_TEST_V2_BASE = ${baseId},
+				EFST_TEST_V2_REPLACED = ${addedId}
+			}
+			StateIconImgList = {
+				[1] = {
+					[EFST_IDs.EFST_TEST_V2_BASE] = "base.tga",
+					[EFST_IDs.EFST_TEST_V2_REPLACED] = "replaced.tga"
+				}
+			}
+		`);
+		const infoBytes = makeBytes(`
+			StateIconList = {
+				[EFST_IDs.EFST_TEST_V2_REPLACED] = {
+					haveTimeLimit = 0,
+					posTimeLimitStr = 0,
+					descript = { { "Replaced ID Status" } }
+				}
+			}
+		`);
+
+		const sourceKeys = [basePath + 'efstids.lub', basePath + 'stateiconimginfo.lub', basePath + 'stateiconinfo.lub'];
+		const buffers = [efstBytes, imgBytes, infoBytes];
+		const hash = await ParsedTableCache.computeBytesHash(buffers);
+
+		// Seed a stale parserVersion: 2 cache entry that omitted TEST_V2_REPLACED
+		await ParsedTableCache.set({
+			tableId: 'stateIconInfo',
+			sourceKey: sourceKeys,
+			charpage: 'windows-1252',
+			hash,
+			parserVersion: 2,
+			payload: {
+				scUpdates: { TEST_V2_BASE: baseId },
+				statusUpdates: {
+					[baseId]: { icon: 'base.tga', iconPriority: 1 }
+				}
+			}
+		});
+
+		const files = new Map([
+			[sourceKeys[0], efstBytes],
+			[sourceKeys[1], imgBytes],
+			[sourceKeys[2], infoBytes]
+		]);
+
+		Client.loadFile = (filename, onLoad, onError) => {
+			if (files.has(filename)) {
+				onLoad(files.get(filename));
+			} else if (onError) {
+				onError();
+			}
+		};
+
+		try {
+			await new Promise(resolve => {
+				loadStateIconInfo(basePath, null, resolve, () => 'windows-1252');
+			});
+			await ParsedTableCache.flush();
+
+			expect(SC.TEST_V2_BASE).toBe(baseId);
+			expect(SC.TEST_V2_REPLACED).toBe(addedId);
+			expect(StatusInfo[addedId]?.icon).toBe('replaced.tga');
+			expect(StatusInfo[addedId]?.descript).toEqual([['Replaced ID Status', null]]);
+
+			const updatedCache = await ParsedTableCache.get('stateIconInfo', sourceKeys, 'windows-1252');
+			expect(updatedCache?.parserVersion).toBe(3);
+			expect(updatedCache?.payload?.scUpdates?.TEST_V2_REPLACED).toBe(addedId);
+		} finally {
+			if (origBaseSc !== undefined) {
+				SC.TEST_V2_BASE = origBaseSc;
+			} else {
+				delete SC.TEST_V2_BASE;
+			}
+			if (origAddedSc !== undefined) {
+				SC.TEST_V2_REPLACED = origAddedSc;
+			} else {
+				delete SC.TEST_V2_REPLACED;
+			}
+			if (origBaseStatus !== undefined) {
+				StatusInfo[baseId] = origBaseStatus;
+			} else {
+				delete StatusInfo[baseId];
+			}
+			if (origAddedStatus !== undefined) {
+				StatusInfo[addedId] = origAddedStatus;
+			} else {
+				delete StatusInfo[addedId];
+			}
+		}
+	});
 });

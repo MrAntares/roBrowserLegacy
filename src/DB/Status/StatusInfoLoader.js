@@ -6,7 +6,7 @@ import SC from 'DB/Status/StatusConst.js';
 import StatusInfo from 'DB/Status/StatusInfo.js';
 import Client from 'Core/Client.js';
 
-const STATE_ICON_PARSER_VERSION = 2;
+const STATE_ICON_PARSER_VERSION = 3;
 
 const userStringDecoder = TextEncoding;
 
