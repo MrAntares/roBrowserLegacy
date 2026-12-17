@@ -48,6 +48,7 @@ export function setupShadowCursorEvents(component) {
 		// EquipmentV4's carry the class on a <button> and already matched.
 		'.checkbox',
 		'.item-link',
+		'.tip-link',
 		'.draggable',
 		'.ro-custom-scrollbar',
 		'.ro-custom-scrollbar *'
