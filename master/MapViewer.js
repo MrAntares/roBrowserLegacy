@@ -107798,12 +107798,12 @@ var init_wasmoon_lua5_1 = __esmMin((() => {
 	};
 }));
 // src/DB/Effects/MapSkyData.js
-function fetchFile$4(path) {
+function fetchFile$5(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$4() {
+async function createVm$5() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -107846,11 +107846,11 @@ function parseDump$1(text) {
 * @param {string} luaPath - DB.LUA_PATH
 * @param {object} [vm] - lua engine, a new one by default
 */
-async function load$6(luaPath, vm) {
+async function load$7(luaPath, vm) {
 	const path = luaPath + "mapskydata/mapskydata.lub";
-	const data = await fetchFile$4(path);
+	const data = await fetchFile$5(path);
 	if (!data) return false;
-	vm = vm || await createVm$4();
+	vm = vm || await createVm$5();
 	vm.mountFile(path, data);
 	try {
 		await vm.doFile(path);
@@ -107935,14 +107935,14 @@ end
 return table.concat(lines, '\\n')
 `;
 	MapSkyData_default = {
-		load: load$6,
+		load: load$7,
 		get: get$3,
 		parseDump: parseDump$1,
 		names: names$1
 	};
 }));
 // src/DB/Items/RobeLayer.js
-function fetchFile$3(path) {
+function fetchFile$4(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
@@ -107953,7 +107953,7 @@ function fetchFile$3(path) {
 * @returns {Promise<boolean>} whether it ran
 */
 async function runFile(vm, path) {
-	const data = await fetchFile$3(path);
+	const data = await fetchFile$4(path);
 	if (!data) return false;
 	vm.mountFile(path, data);
 	try {
@@ -107988,7 +107988,7 @@ function bind$2(vm, useNew) {
 	state$1.topCache.clear();
 	state$1.helmCache.clear();
 }
-async function createVm$3() {
+async function createVm$4() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -108016,9 +108016,9 @@ function reset$3() {
 * @param {string} luaPath - DB.LUA_PATH
 * @param {object} [vm] - lua engine, a new one by default
 */
-async function load$5(luaPath, vm) {
+async function load$6(luaPath, vm) {
 	reset$3();
-	vm = vm || await createVm$3();
+	vm = vm || await createVm$4();
 	for (const file of DATA_FILES) await runFile(vm, luaPath + file);
 	const useNew = await runFile(vm, luaPath + "spreditinfo/_new_2dlayerdir_f.lub");
 	if (useNew) for (const file of NEW_FILES) await runFile(vm, luaPath + file);
@@ -108169,7 +108169,7 @@ var init_RobeLayer = __esmMin((() => {
 		helmCache: /* @__PURE__ */ new Map()
 	};
 	RobeLayer_default = {
-		load: load$5,
+		load: load$6,
 		reset: reset$3,
 		bind: bind$2,
 		drawOnTop,
@@ -108182,12 +108182,12 @@ var init_RobeLayer = __esmMin((() => {
 	};
 }));
 // src/DB/Items/DoramItemOffset.js
-function fetchFile$2(path) {
+function fetchFile$3(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$2() {
+async function createVm$3() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -108220,11 +108220,11 @@ function setOffsets(list) {
 * @param {object} [vm] - lua engine, a new one by default
 * @return {Promise<number>} the offsets read
 */
-async function load$4(luaPath, vm) {
+async function load$5(luaPath, vm) {
 	reset$2();
-	vm = vm || await createVm$2();
-	for (const file of FILES$3) {
-		const data = await fetchFile$2(luaPath + file);
+	vm = vm || await createVm$3();
+	for (const file of FILES$4) {
+		const data = await fetchFile$3(luaPath + file);
 		if (!data) return 0;
 		vm.mountFile(file, data);
 		try {
@@ -108259,14 +108259,14 @@ function itemDirection(direction, headDir) {
 function offset(view, direction, sex) {
 	return offsets.get(`${view}:${direction}:${sex}`) || null;
 }
-var FILES$3, offsets, DoramItemOffset_default;
+var FILES$4, offsets, DoramItemOffset_default;
 var init_DoramItemOffset = __esmMin((() => {
 	init_Client();
 	init_preload_helper();
-	FILES$3 = ["offsetitempos/offsetitempos_f.lub", "offsetitempos/offsetitempos.lub"];
+	FILES$4 = ["offsetitempos/offsetitempos_f.lub", "offsetitempos/offsetitempos.lub"];
 	offsets = /* @__PURE__ */ new Map();
 	DoramItemOffset_default = {
-		load: load$4,
+		load: load$5,
 		reset: reset$2,
 		offset,
 		itemDirection,
@@ -108631,12 +108631,12 @@ var init_ShadowTable = __esmMin((() => {
 	};
 }));
 // src/DB/Monsters/ShadowFactor.js
-function fetchFile$1(path) {
+function fetchFile$2(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$1() {
+async function createVm$2() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -108692,22 +108692,22 @@ function reset$1() {
 * @param {string} luaPath - DB.LUA_PATH
 * @param {object} [vm] - lua engine, a new one by default
 */
-async function load$3(luaPath, vm) {
+async function load$4(luaPath, vm) {
 	reset$1();
-	const files = await Promise.all(FILES$2.map((name) => fetchFile$1(luaPath + name)));
+	const files = await Promise.all(FILES$3.map((name) => fetchFile$2(luaPath + name)));
 	if (!files[4] || !files[5]) return false;
-	vm = vm || await createVm$1();
+	vm = vm || await createVm$2();
 	const mounted = [];
 	try {
-		for (let i = 0; i < FILES$2.length; i++) {
+		for (let i = 0; i < FILES$3.length; i++) {
 			if (!files[i]) continue;
-			const path = luaPath + FILES$2[i];
+			const path = luaPath + FILES$3[i];
 			vm.mountFile(path, files[i]);
 			mounted.push(path);
 			try {
 				await vm.doFile(path);
 			} catch (error) {
-				console.warn("[ShadowFactor] " + FILES$2[i], error);
+				console.warn("[ShadowFactor] " + FILES$3[i], error);
 			}
 		}
 		let text = await vm.doString(DUMP);
@@ -108731,12 +108731,12 @@ function get$2(job) {
 	if (radii[job]) return radii[job] * 2 + 1;
 	return job in factors ? factors[job] : 1;
 }
-var FILES$2, DUMP, factors, radii, loaded, ShadowFactor_default;
+var FILES$3, DUMP, factors, radii, loaded, ShadowFactor_default;
 var init_ShadowFactor = __esmMin((() => {
 	init_Client();
 	init_ShadowTable();
 	init_preload_helper();
-	FILES$2 = [
+	FILES$3 = [
 		"datainfo/npcidentity.lub",
 		"datainfo/jobidentity.lub",
 		"datainfo/npclocationradius.lub",
@@ -108758,7 +108758,7 @@ return table.concat(f, ',') .. '|' .. table.concat(r, ',')
 	radii = {};
 	loaded = false;
 	ShadowFactor_default = {
-		load: load$3,
+		load: load$4,
 		reset: reset$1,
 		get: get$2,
 		parseDump,
@@ -108844,7 +108844,7 @@ function get$1(mapname) {
 *
 * @returns {Promise<boolean>}
 */
-function load$2() {
+function load$3() {
 	table$2.clear();
 	return new Promise((resolve) => {
 		Client.loadFile("data/viewpointtable.txt", (data) => {
@@ -108862,7 +108862,7 @@ var init_ViewPointTable = __esmMin((() => {
 		parse: parse$1,
 		key,
 		get: get$1,
-		load: load$2
+		load: load$3
 	};
 }));
 // src/DB/Skills/SkillConst.js
@@ -147377,7 +147377,7 @@ var init_Ground$1 = __esmMin((() => {
 * animation frames when an idle merchant only renders a handful of frames).
 */
 function packFrame(spr, frame) {
-	const generation = _generation$4;
+	const generation = _generation$5;
 	if (!frame || !frame.data || frame.width <= 0 || frame.height <= 0) {
 		if (frame) {
 			frame._atlas = null;
@@ -147399,7 +147399,7 @@ function packFrame(spr, frame) {
 			spr._atlasRelease = null;
 			spr._atlasState = null;
 			spr._atlasGeneration = 0;
-			if (generation !== _generation$4) return;
+			if (generation !== _generation$5) return;
 			if (state.indexLayers.size && _index$1) _index$1.release(state.indexLayers);
 			if (state.rgbaLayers.size && _rgba) _rgba.release(state.rgbaLayers);
 			for (let i = 0; i < state.frames.length; ++i) {
@@ -147431,7 +147431,7 @@ function packFrame(spr, frame) {
 	state.frames.push(frame);
 	return rect;
 }
-var PALETTE_ROWS, UNIT_INDEX, UNIT_RGBA, UNIT_PALETTES, SHELF_BUCKETS, _uploadIndexBuf, _uploadRgbaBuf, ArrayAtlas, _gl$6, _generation$4, _index$1, _rgba, _palettes, _paletteRows, _paletteNext, SpriteAtlas;
+var PALETTE_ROWS, UNIT_INDEX, UNIT_RGBA, UNIT_PALETTES, SHELF_BUCKETS, _uploadIndexBuf, _uploadRgbaBuf, ArrayAtlas, _gl$6, _generation$5, _index$1, _rgba, _palettes, _paletteRows, _paletteNext, SpriteAtlas;
 var init_SpriteAtlas = __esmMin((() => {
 	init_Graphics();
 	init_PerfProbe();
@@ -147670,7 +147670,7 @@ var init_SpriteAtlas = __esmMin((() => {
 		}
 	};
 	_gl$6 = null;
-	_generation$4 = 0;
+	_generation$5 = 0;
 	_index$1 = null;
 	_rgba = null;
 	_palettes = null;
@@ -147700,7 +147700,7 @@ var init_SpriteAtlas = __esmMin((() => {
 			}
 			if (_palettes) _gl$6.deleteTexture(_palettes);
 			_gl$6 = gl;
-			_generation$4++;
+			_generation$5++;
 			_index$1 = new ArrayAtlas(gl, false, 2048, 8, 32);
 			_rgba = new ArrayAtlas(gl, true, 2048, 4, 32);
 			_palettes = gl.createTexture();
@@ -147746,7 +147746,7 @@ var init_SpriteAtlas = __esmMin((() => {
 		* @returns {object|null} { rgba, layer, u0, v0, u1, v1 }, or null if it has no room
 		*/
 		static frame(spr, frame) {
-			if (frame._atlasGen === _generation$4) return frame._atlas;
+			if (frame._atlasGen === _generation$5) return frame._atlas;
 			const packT0 = PerfProbe.enabled ? performance.now() : 0;
 			const rect = packFrame(spr, frame);
 			if (PerfProbe.enabled) {
@@ -172355,6 +172355,10 @@ var init_PacketStructure = __esmMin((() => {
 		pkt_buf.writeULong(0);
 		return pkt_buf;
 	};
+	PACKET.ZC.DRESSROOM_OPEN = function PACKET_ZC_DRESSROOM_OPEN(fp, end) {
+		this.view = fp.readUShort();
+	};
+	PACKET.ZC.DRESSROOM_OPEN.size = 4;
 	PACKET.CZ.REQ_CANCEL_WRITE_RODEX = function PACKET_CZ_REQ_CANCEL_WRITE_RODEX() {};
 	PACKET.CZ.REQ_CANCEL_WRITE_RODEX.prototype.build = function() {
 		const pkt_buf = new BinaryWriter(2);
@@ -209480,6 +209484,7 @@ var init_PacketRegister = __esmMin((() => {
 		2558: PACKET.ZC.NOTIFY_NEWENTRY11,
 		2559: PACKET.ZC.NOTIFY_STANDENTRY11,
 		2560: PACKET.ZC.SHORTCUT_KEY_LIST_V3,
+		2562: PACKET.ZC.DRESSROOM_OPEN,
 		2563: PACKET.CZ.REQ_CANCEL_WRITE_RODEX,
 		2564: PACKET.CZ.REQ_ADD_ITEM_RODEX,
 		2565: PACKET.ZC.ACK_ADD_ITEM_RODEX,
@@ -214352,14 +214357,14 @@ var init_ItemPreview$1 = __esmMin((() => {
 * @param {number} delta
 */
 function rotatePreview(delta) {
-	_direction = (_direction + delta + 8) % 8;
+	_direction$1 = (_direction$1 + delta + 8) % 8;
 }
 /**
 * Reset preview direction
 */
 function resetPreview() {
 	_remove = !_remove;
-	_direction = 0;
+	_direction$1 = 0;
 }
 /**
 * Get preview item location
@@ -214400,7 +214405,7 @@ function applyPreviewItem(entity) {
 	if (_previewLocation & EquipmentLocation_default.COSTUME_HEAD_TOP) entity.accessory2 = _previewSpriteId;
 	if (_previewLocation & EquipmentLocation_default.COSTUME_ROBE) entity.robe = _previewSpriteId;
 }
-var ItemPreview, _ctx$2, _direction, _previewLocation, _previewSpriteId, _rendering, _remove, renderPreview, ItemPreview_default;
+var ItemPreview, _ctx$2, _direction$1, _previewLocation, _previewSpriteId, _rendering, _remove, renderPreview$1, ItemPreview_default;
 var init_ItemPreview = __esmMin((() => {
 	init_DBManager();
 	init_EquipmentLocation();
@@ -214420,7 +214425,7 @@ var init_ItemPreview = __esmMin((() => {
 	* Render HTML
 	*/
 	ItemPreview.render = () => ItemPreview_default$2;
-	_direction = 0;
+	_direction$1 = 0;
 	_previewLocation = 0;
 	_previewSpriteId = 0;
 	_rendering = false;
@@ -214471,7 +214476,7 @@ var init_ItemPreview = __esmMin((() => {
 			});
 		}
 		if (!_rendering) {
-			Renderer.render(renderPreview);
+			Renderer.render(renderPreview$1);
 			_rendering = true;
 		}
 	};
@@ -214482,9 +214487,9 @@ var init_ItemPreview = __esmMin((() => {
 		this.uid = -1;
 		_previewLocation = 0;
 		_previewSpriteId = 0;
-		_direction = 0;
+		_direction$1 = 0;
 		if (_rendering) {
-			Renderer.stop(renderPreview);
+			Renderer.stop(renderPreview$1);
 			_rendering = false;
 		}
 	};
@@ -214498,9 +214503,9 @@ var init_ItemPreview = __esmMin((() => {
 		this.item = item;
 		_previewLocation = getItemLocation(item);
 		_previewSpriteId = getPreviewSpriteId$1(item, it);
-		_direction = 0;
+		_direction$1 = 0;
 	};
-	renderPreview = (function renderPreviewClosure() {
+	renderPreview$1 = (function renderPreviewClosure() {
 		const _cleanColor = new Float32Array([
 			1,
 			1,
@@ -214541,7 +214546,7 @@ var init_ItemPreview = __esmMin((() => {
 			_savedColor.set(previewCharacter.effectColor);
 			previewCharacter.effectColor.set(_cleanColor);
 			Camera.direction = 0;
-			previewCharacter.direction = _direction;
+			previewCharacter.direction = _direction$1;
 			previewCharacter.headDir = 0;
 			previewCharacter.action = previewCharacter.ACTION.IDLE;
 			previewCharacter.animation = _animation;
@@ -267403,7 +267408,7 @@ function plainText$1(html) {
 	template.innerHTML = html;
 	return template.content.textContent;
 }
-var MSI$8, GUILDSTORAGE_LOG, GuildStorageLog, _received, _lists, _category, _page$2, GuildStorageLog_default;
+var MSI$8, GUILDSTORAGE_LOG, GuildStorageLog, _received, _lists$1, _category, _page$2, GuildStorageLog_default;
 var init_GuildStorageLog = __esmMin((() => {
 	init_DBManager();
 	init_Renderer();
@@ -267431,7 +267436,7 @@ var init_GuildStorageLog = __esmMin((() => {
 	GuildStorageLog.render = () => GuildStorageLog_default$2;
 	GuildStorageLog.captureKeyEvents = true;
 	_received = [];
-	_lists = [
+	_lists$1 = [
 		[],
 		[],
 		[]
@@ -267485,7 +267490,7 @@ var init_GuildStorageLog = __esmMin((() => {
 	* @param {Array<object>} logs
 	*/
 	GuildStorageLog.open = function open(logs) {
-		_lists = splitLogs(logs);
+		_lists$1 = splitLogs(logs);
 		_category = CATEGORY.ALL;
 		_page$2 = 1;
 		if (!this.__active) {
@@ -267513,7 +267518,7 @@ var init_GuildStorageLog = __esmMin((() => {
 	*/
 	GuildStorageLog.turn = function turn(step) {
 		const page = _page$2 + step;
-		if (page < 1 || page > pageCount(_lists[_category].length)) return;
+		if (page < 1 || page > pageCount(_lists$1[_category].length)) return;
 		_page$2 = page;
 		this.update();
 	};
@@ -267530,7 +267535,7 @@ var init_GuildStorageLog = __esmMin((() => {
 	*/
 	GuildStorageLog.update = function update() {
 		const root = this.getRoot();
-		const list = _lists[_category];
+		const list = _lists$1[_category];
 		root.querySelectorAll(".tab").forEach((tab) => {
 			tab.classList.toggle("on", Number(tab.dataset.category) === _category);
 		});
@@ -275569,11 +275574,11 @@ function loadTexture$7(name, onSize) {
 		return name;
 	}
 	const gl = _gl$1;
-	const generation = _generation$3;
+	const generation = _generation$4;
 	_textures$7.set(name, null);
 	Client.loadFile("data/texture/" + name.replace(/\\/g, "/"), (buffer) => {
 		WebGL_default.paddedTexture(gl, buffer, (texture, width, height) => {
-			if (generation !== _generation$3 || !_textures$7.has(name)) {
+			if (generation !== _generation$4 || !_textures$7.has(name)) {
 				gl.deleteTexture(texture);
 				return;
 			}
@@ -276031,7 +276036,7 @@ function drawQueue(gl, queue, mode) {
 	if (mode.wrap && gl.bindSampler) gl.bindSampler(0, null);
 	if (!mode.keep) queue.clear();
 }
-var VERTEX_SHADER, FRAGMENT_SHADER, MAX_ENTRY_POOL, _entryPool, _drawBuf, _drawRuns, Queue, LIGHTMAP_STRIDE, _auxiliary, _queues, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$1, _generation$3, _deferred$1, _images$2, _program$28, _buffer$16, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
+var VERTEX_SHADER, FRAGMENT_SHADER, MAX_ENTRY_POOL, _entryPool, _drawBuf, _drawRuns, Queue, LIGHTMAP_STRIDE, _auxiliary, _queues, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$1, _generation$4, _deferred$1, _images$2, _program$28, _buffer$16, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
 var init_PrimRenderQueue = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -276189,7 +276194,7 @@ void main(void) {
 	_sizes = /* @__PURE__ */ new Map();
 	_sizeWaiters = /* @__PURE__ */ new Map();
 	_gl$1 = null;
-	_generation$3 = 0;
+	_generation$4 = 0;
 	_deferred$1 = /* @__PURE__ */ new Set();
 	_images$2 = /* @__PURE__ */ new Map([[WHITE_TEXTURE, {
 		width: 1,
@@ -276390,11 +276395,11 @@ function makeAction(act, sprite) {
 function request(map, name) {
 	if (map.has(name) || !_load) return map.get(name) || null;
 	map.set(name, null);
-	_loading$2.add(name);
+	_loading$3.add(name);
 	_pending$2.push(new Promise((resolve) => {
 		const done = (data) => {
 			map.set(name, data || null);
-			_loading$2.delete(name);
+			_loading$3.delete(name);
 			resolve();
 		};
 		_load("data/sprite/" + name.replace(/\\/g, "/"), done, () => done(null));
@@ -276413,7 +276418,7 @@ function pendingSprites() {
 * @return {boolean} whether the sprite or the action is still loading
 */
 function spriteLoading(actionName, spriteName) {
-	return _loading$2.has(actionName) || _loading$2.has(spriteName);
+	return _loading$3.has(actionName) || _loading$3.has(spriteName);
 }
 /**
 * CRenderObject::GetSprite
@@ -276453,7 +276458,7 @@ function getAction(actionName, spriteName) {
 	}
 	return null;
 }
-var PALETTE, _sprites, _actions, _load, _texture$5, _frameImage, TYPE_PAL, EMPTY_FRAME$1, _loading$2, _pending$2, LOADING_ACTION;
+var PALETTE, _sprites, _actions, _load, _texture$5, _frameImage, TYPE_PAL, EMPTY_FRAME$1, _loading$3, _pending$2, LOADING_ACTION;
 var init_SpriteResource = __esmMin((() => {
 	PALETTE = /* @__PURE__ */ new Uint32Array(256);
 	_sprites = /* @__PURE__ */ new Map();
@@ -276468,7 +276473,7 @@ var init_SpriteResource = __esmMin((() => {
 			return null;
 		}
 	};
-	_loading$2 = /* @__PURE__ */ new Set();
+	_loading$3 = /* @__PURE__ */ new Set();
 	_pending$2 = [];
 	LOADING_ACTION = {
 		animations: [],
@@ -289545,7 +289550,7 @@ function mark$1(render, bit) {
 	return true;
 }
 /** turns the character by so many degrees, back past a full turn */
-function turn$3(render, degrees) {
+function turn$4(render, degrees) {
 	render.angle = f$149(render.angle + degrees);
 	if (render.angle > 360) render.angle = f$149(render.angle - 360);
 }
@@ -289610,7 +289615,7 @@ var init_Body = __esmMin((() => {
 	};
 	castSpin = (spins) => (effect, actor, tick) => {
 		if (tick === 0) effect.soundHere(BEGIN_SPELL$1);
-		if (spins(actor.render)) turn$3(actor.render, tick <= 15 ? 12 : tick <= 30 ? 18 : tick <= 40 ? 24 : 48);
+		if (spins(actor.render)) turn$4(actor.render, tick <= 15 ? 12 : tick <= 30 ? 18 : tick <= 40 ? 24 : 48);
 	};
 	soundAt = (at, wave, stays = false) => (effect, actor, tick) => {
 		if (tick === at) {
@@ -289790,11 +289795,11 @@ var init_Body = __esmMin((() => {
 		[EF.EF_AUTOSHADOWSPELL_ACTIVE, castSpin((render) => render.enabled !== 0 && render.state === 0)],
 		[EF.EF_NEW_CART_TORNADO, (effect, actor, tick) => {
 			if (tick === 5) effect.soundHere("effect\\T_È¸¿À¸®Â÷±â.wav");
-			if (tick <= 47) turn$3(actor.render, 30);
+			if (tick <= 47) turn$4(actor.render, 30);
 		}],
 		[EF.EF_FALCONASSAULT, (effect, actor, tick) => {
 			if (tick === 30) g_modeMgr.GetGameMode().SendMsg(QUAKE$6, 0, 0, 0, 0);
-			if (tick >= 30 && tick <= 54) turn$3(actor.render, 30);
+			if (tick >= 30 && tick <= 54) turn$4(actor.render, 30);
 			if (tick >= 30 && tick <= 50 && tick % 10 < 5) mark$1(actor.render, 1);
 		}],
 		[EF.EF_AURABLADE2, (effect, actor) => mark$1(actor.render, 2)],
@@ -300494,7 +300499,7 @@ function cosine$83(degrees) {
 	return g_angleTables[1508 + degrees];
 }
 /** a point turned about the x axis, then the y axis (to face a camera) */
-function turn$2(point, aboutX, aboutY) {
+function turn$3(point, aboutX, aboutY) {
 	const { y, z } = point;
 	point.z = f$124(f$124(z * cosine$83(aboutX)) - f$124(y * sine$78(aboutX)));
 	point.y = f$124(f$124(y * cosine$83(aboutX)) + f$124(z * sine$78(aboutX)));
@@ -300538,7 +300543,7 @@ function drawFacingSquare({ size, angle, aboutX, aboutY, offset, base, alpha, te
 	].map((step) => {
 		const degrees = (angle - step + 360) % 360;
 		const point = vec3$3(f$124(size * cosine$83(degrees)), 0, f$124(size * sine$78(degrees)));
-		turn$2(point, aboutX, aboutY);
+		turn$3(point, aboutX, aboutY);
 		if (offset) {
 			point.x = f$124(offset.x + point.x);
 			point.y = f$124(offset.y + point.y);
@@ -306137,7 +306142,7 @@ function random$48(range) {
 	return Math.max(rand$3() % range, 0);
 }
 /** (x, y) turned by an angle's cosine and sine, as the client rounds it */
-function turn$1(x, y, cos, sin) {
+function turn$2(x, y, cos, sin) {
 	return [f$107(f$107(x * cos) - f$107(y * sin)), f$107(f$107(x * sin) + f$107(y * cos))];
 }
 var f$107, SOURCE_BLEND$15, ADDED$10, PLATES, HIT_PLATES, Plates, HitPlatesEffect;
@@ -306257,8 +306262,8 @@ var init_HitPlates = __esmMin((() => {
 			const headingCos = cosine$69(plate.heading);
 			const headingSin = sine$64(plate.heading);
 			const corner = (along, across) => {
-				const [out1, y] = turn$1(along, across, tiltCos, tiltSin);
-				const [x, z] = turn$1(out1, 0, headingCos, headingSin);
+				const [out1, y] = turn$2(along, across, tiltCos, tiltSin);
+				const [x, z] = turn$2(out1, 0, headingCos, headingSin);
 				return vec3$3(x, y, z);
 			};
 			const { width, length } = this.kind.plates || PLATES;
@@ -322790,7 +322795,7 @@ function noteSkillUnit(unitId) {
 	if (!drawsSongGlow()) {
 		for (const glow of glows) {
 			const actor = glow.actor.deref();
-			if (actor && lists(actor, glow.effect)) endInstance(actor, glow.effect);
+			if (actor && lists$1(actor, glow.effect)) endInstance(actor, glow.effect);
 		}
 		glows.clear();
 	}
@@ -322811,7 +322816,7 @@ function drawsSongGlow() {
 	}
 }
 /** CGameActor's effect list holds that very instance (RagEffectRenderer: effectList, one renderer an effect) */
-function lists(actor, effect) {
+function lists$1(actor, effect) {
 	return (actor.effectList || []).some((renderer) => renderer.effect === effect);
 }
 /** that very instance ends, not the first of its id: AM_MASTER_DEAD to it, out of the actor's list */
@@ -322827,7 +322832,7 @@ function endInstance(actor, effect) {
 function prune() {
 	for (const glow of glows) {
 		const actor = glow.actor.deref();
-		if (!actor || !lists(actor, glow.effect)) glows.delete(glow);
+		if (!actor || !lists$1(actor, glow.effect)) glows.delete(glow);
 	}
 }
 /**
@@ -322855,7 +322860,7 @@ function setSongGlow(actor, effectId, on, launch, deleteOne) {
 		return;
 	}
 	deleteOne();
-	if (own && !lists(actor, own.effect)) glows.delete(own);
+	if (own && !lists$1(actor, own.effect)) glows.delete(own);
 	if (on) {
 		const effect = launch();
 		if (effect) glows.add({
@@ -344509,7 +344514,7 @@ function screenAngle$4(from, to, sign) {
 	const dy = f32$14(to.y - from.y);
 	return f32$14(f32$14(f32$14(Math.acos(f32$14(sign * dx / f32$14(Math.sqrt(f32$14(f32$14(dy * dy) + f32$14(dx * dx))))))) / PI$10) * 180);
 }
-var f32$14, PI$10, byId, FILES$1, SOUNDS$1, OFFSETS_X, OFFSETS_Y, ON_HEAD, KEPT, HATS, LOOPING$1, RETAINED, DIM_SLOWLY, DIM_FAST, BEFORE_CHARACTER, Ez2ScreenEffect;
+var f32$14, PI$10, byId, FILES$2, SOUNDS$1, OFFSETS_X, OFFSETS_Y, ON_HEAD, KEPT, HATS, LOOPING$1, RETAINED, DIM_SLOWLY, DIM_FAST, BEFORE_CHARACTER, Ez2ScreenEffect;
 var init_Ez2ScreenEffect = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
@@ -344519,7 +344524,7 @@ var init_Ez2ScreenEffect = __esmMin((() => {
 	f32$14 = Math.fround;
 	PI$10 = 3.141592025756836;
 	byId = (table) => new Map(Object.entries(table).map(([id, value]) => [Number(id), value]));
-	FILES$1 = byId(STR_FILES);
+	FILES$2 = byId(STR_FILES);
 	SOUNDS$1 = byId(EVENTS);
 	OFFSETS_X = byId(HAT_OFFSET_X);
 	OFFSETS_Y = byId(HAT_OFFSET_Y);
@@ -344583,8 +344588,8 @@ var init_Ez2ScreenEffect = __esmMin((() => {
 				const number = String(id - 1244).padStart(2, "0");
 				particle.Open(`test_effect\\${number}\\${number}.str`);
 			} else if (id === EF.EF_NEW_RANGEDATTACK) particle.Open(this.name);
-			else if (FILES$1.has(id)) {
-				let [kind, ...files] = FILES$1.get(id);
+			else if (FILES$2.has(id)) {
+				let [kind, ...files] = FILES$2.get(id);
 				const minimum = g_serviceOptions.Get(229);
 				if (kind === "m") [kind, files] = minimum ? [files[0][0], [files[0][1]]] : [files[1][0], [files[1][1]]];
 				else if (kind === "f") [kind, files] = minimum ? [null, []] : [files[0][0], [files[0][1]]];
@@ -366508,7 +366513,7 @@ function cosine$2(degrees) {
 	return g_angleTables[1508 + degrees];
 }
 /** a point turned about the x axis, then the y axis (to face a camera) */
-function turn(point, aboutX, aboutY) {
+function turn$1(point, aboutX, aboutY) {
 	const { y, z } = point;
 	point.z = f$2(f$2(z * cosine$2(aboutX)) - f$2(y * sine$78(aboutX)));
 	point.y = f$2(f$2(y * cosine$2(aboutX)) + f$2(z * sine$78(aboutX)));
@@ -366962,7 +366967,7 @@ var init_MapMagicZone = __esmMin((() => {
 					315
 				].map((degrees) => {
 					const point = vec3$3(f$2(cosine$2(degrees)), 0, f$2(sine$78(degrees)));
-					turn(point, this.aboutX, this.aboutY);
+					turn$1(point, this.aboutX, this.aboutY);
 					return point;
 				});
 				for (const mote of motes) {
@@ -380085,10 +380090,10 @@ var init_BoltRainSim = __esmMin((() => {
 function loadTexture$2(gl, name) {
 	if (_textures$1.has(name)) return;
 	_textures$1.set(name, null);
-	const generation = _generation$2;
+	const generation = _generation$3;
 	Client.loadFile(`data/texture/effect/${name}`, (buffer) => {
 		WebGL_default.texture(gl, buffer, (texture) => {
-			if (generation !== _generation$2 || !_textures$1.has(name)) {
+			if (generation !== _generation$3 || !_textures$1.has(name)) {
 				gl.deleteTexture(texture);
 				return;
 			}
@@ -380096,7 +380101,7 @@ function loadTexture$2(gl, name) {
 		});
 	});
 }
-var _program$4, _textures$1, _generation$2, RING_VERTICES, BoltRain;
+var _program$4, _textures$1, _generation$3, RING_VERTICES, BoltRain;
 var init_BoltRain = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -380107,7 +380112,7 @@ var init_BoltRain = __esmMin((() => {
 	init_EffectPrim$1();
 	_program$4 = null;
 	_textures$1 = /* @__PURE__ */ new Map();
-	_generation$2 = 0;
+	_generation$3 = 0;
 	RING_VERTICES = primVertexCount(BOLT_RING);
 	BoltRain = class {
 		/**
@@ -380200,7 +380205,7 @@ var init_BoltRain = __esmMin((() => {
 			this.renderBeforeEntities = false;
 		}
 		static free(gl) {
-			_generation$2++;
+			_generation$3++;
 			if (_program$4) {
 				gl.deleteProgram(_program$4);
 				_program$4 = null;
@@ -380412,7 +380417,7 @@ var init_IceSpikesSim = __esmMin((() => {
 	];
 }));
 // src/Renderer/Effects/IceSpikes.js
-var TEXTURE$1, _program$3, _texture$2, _loading$1, _generation$1, IceSpikes;
+var TEXTURE$1, _program$3, _texture$2, _loading$2, _generation$2, IceSpikes;
 var init_IceSpikes = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -380423,8 +380428,8 @@ var init_IceSpikes = __esmMin((() => {
 	TEXTURE$1 = "ice.tga";
 	_program$3 = null;
 	_texture$2 = null;
-	_loading$1 = false;
-	_generation$1 = 0;
+	_loading$2 = false;
+	_generation$2 = 0;
 	IceSpikes = class {
 		/**
 		* @param {vec3} position effect position (kept by reference: a spike follows it)
@@ -380447,12 +380452,12 @@ var init_IceSpikes = __esmMin((() => {
 		}
 		init(gl) {
 			this.buffer = gl.createBuffer();
-			if (!_texture$2 && !_loading$1) {
-				_loading$1 = true;
-				const generation = _generation$1;
+			if (!_texture$2 && !_loading$2) {
+				_loading$2 = true;
+				const generation = _generation$2;
 				Client.loadFile(`data/texture/effect/${TEXTURE$1}`, (buffer) => {
 					WebGL_default.texture(gl, buffer, (texture) => {
-						if (generation !== _generation$1) {
+						if (generation !== _generation$2) {
 							gl.deleteTexture(texture);
 							return;
 						}
@@ -380509,8 +380514,8 @@ var init_IceSpikes = __esmMin((() => {
 				gl.deleteTexture(_texture$2);
 				_texture$2 = null;
 			}
-			_loading$1 = false;
-			_generation$1++;
+			_loading$2 = false;
+			_generation$2++;
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog) {
@@ -440577,12 +440582,14 @@ function UpdateBody(job) {
 	if (PacketVerManager_default.value > 20141022 && this._body > 0) this.body = this._body;
 }
 /**
-* Get body value
-* @returns {number} body value
+* The job whose body a job's second costume draws (the job itself when it has none)
+*
+* @param {number} baseJob
+* @returns {number}
 */
-function getBodyVal() {
+function secondCostumeJob(baseJob) {
 	let job;
-	switch (this._job) {
+	switch (baseJob) {
 		case JobConst_default.DRAGON_KNIGHT:
 		case JobConst_default.DRAGON_KNIGHT_H:
 		case JobConst_default.DRAGON_KNIGHT_B:
@@ -440686,7 +440693,14 @@ function getBodyVal() {
 		case JobConst_default.WANDERER_H:
 		case JobConst_default.WANDERER_B: job = JobConst_default.WANDERER_2ND;
 	}
-	return job || this._job;
+	return job || baseJob;
+}
+/**
+* Get body value
+* @returns {number} body value
+*/
+function getBodyVal() {
+	return secondCostumeJob(this._job);
 }
 /**
 * Updating BodyStyle
@@ -444201,7 +444215,7 @@ function createSpriteSheet() {
 	}
 	for (let i = 0; i < totalSprites; i++) drawSprite(i);
 }
-var _tick, _norepeat, _animation$1, _play, _lastStyleId, _lastX, _lastY, _compiledStyle, _sceneDriven, _loopId, _sprite$1, _action$1, _selector, Cursor, _type$3, ActionInformations;
+var _tick, _norepeat, _animation$2, _play, _lastStyleId, _lastX, _lastY, _compiledStyle, _sceneDriven, _loopId, _sprite$1, _action$1, _selector, Cursor, _type$3, ActionInformations;
 var init_CursorManager = __esmMin((() => {
 	init_Client();
 	init_MemoryManager();
@@ -444215,7 +444229,7 @@ var init_CursorManager = __esmMin((() => {
 	init_MouseEventHandler();
 	_tick = 0;
 	_norepeat = false;
-	_animation$1 = 0;
+	_animation$2 = 0;
 	_play = true;
 	_lastStyleId = -1;
 	_lastX = 0;
@@ -444298,10 +444312,10 @@ var init_CursorManager = __esmMin((() => {
 			_tick = Date.now();
 			_norepeat = !!norepeat;
 			if (typeof animation !== "undefined") {
-				_animation$1 = animation;
+				_animation$2 = animation;
 				_play = false;
 			} else {
-				_animation$1 = 0;
+				_animation$2 = 0;
 				_play = true;
 			}
 		}
@@ -444336,7 +444350,7 @@ var init_CursorManager = __esmMin((() => {
 			if (_selector && _selector.style.display === "none") _selector.style.display = "block";
 			const info = ActionInformations[_type$3] || ActionInformations[Cursor.ACTION.DEFAULT];
 			const action = _action$1.actions[_type$3] || _action$1.actions[Cursor.ACTION.DEFAULT];
-			let anim = _animation$1;
+			let anim = _animation$2;
 			const delay = action.delay * info.delayMult;
 			let x = info.startX;
 			let y = info.startY;
@@ -451751,12 +451765,12 @@ function refreshList(contentEl) {
 		const layers = animations[Math.floor(animations.length / 5)].layers;
 		const count = layers.length;
 		SpriteRenderer.bind2DContext(ctx, 20 - layers[0].pos[0], 40 - layers[0].pos[1]);
-		for (let i = 0; i < count; ++i) _entity$1.renderLayer(layers[i], _sprite, _sprite, 1, pos, false);
+		for (let i = 0; i < count; ++i) _entity$2.renderLayer(layers[i], _sprite, _sprite, 1, pos, false);
 		contentEl.appendChild(canvas);
 		index++;
 	}
 }
-var Emoticons, _page$1, EMOTICONS_PER_PAGE, TOTAL_PAGES, EMOTICONS_COUNT, _action, _sprite, _entity$1, _preferences$13, Emoticons_default;
+var Emoticons, _page$1, EMOTICONS_PER_PAGE, TOTAL_PAGES, EMOTICONS_COUNT, _action, _sprite, _entity$2, _preferences$13, Emoticons_default;
 var init_Emoticons = __esmMin((() => {
 	init_Emotions();
 	init_Client();
@@ -451780,7 +451794,7 @@ var init_Emoticons = __esmMin((() => {
 	EMOTICONS_PER_PAGE = 30;
 	TOTAL_PAGES = 0;
 	EMOTICONS_COUNT = Object.keys(Emotions_default.order).length;
-	_entity$1 = new Entity();
+	_entity$2 = new Entity();
 	_preferences$13 = Preferences.get("Emoticons", {
 		x: 600,
 		y: 200,
@@ -454854,7 +454868,7 @@ function plainText(html) {
 	template.innerHTML = html;
 	return template.content.textContent;
 }
-var MSI$6, BUTTON_FACES, SelectPackageItemBox, _box, _tabs$1, _selected, _prompt$1, _images$1, SelectPackageItemBox_default;
+var MSI$6, BUTTON_FACES, SelectPackageItemBox, _box, _tabs$1, _selected$1, _prompt$1, _images$1, SelectPackageItemBox_default;
 var init_SelectPackageItemBox = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -454894,7 +454908,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	SelectPackageItemBox.captureKeyEvents = true;
 	_box = null;
 	_tabs$1 = [];
-	_selected = -1;
+	_selected$1 = -1;
 	_prompt$1 = null;
 	_images$1 = {};
 	SelectPackageItemBox.init = function init() {
@@ -454921,7 +454935,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 			event.preventDefault();
 			event.stopPropagation();
 			const row = event.target.closest(".item");
-			if (row) this.showInfo(_tabs$1[_selected].items[Number(row.dataset.index)]);
+			if (row) this.showInfo(_tabs$1[_selected$1].items[Number(row.dataset.index)]);
 		});
 	};
 	/**
@@ -454944,7 +454958,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 		if (this.__active) this.remove();
 		_box = item;
 		_tabs$1 = SelectPackageItemTable.get(item.ITID);
-		_selected = -1;
+		_selected$1 = -1;
 		this.append();
 		const root = this.getRoot();
 		const it = DB.getItemInfo(item.ITID);
@@ -454975,7 +454989,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 			name.textContent = tab.name;
 			row.appendChild(name);
 			const paint = (hover) => {
-				loadImage$1(`selectpackage/btn_set_${hover || index === _selected ? "press" : "list"}.bmp`, (url) => row.style.backgroundImage = `url(${url})`);
+				loadImage$1(`selectpackage/btn_set_${hover || index === _selected$1 ? "press" : "list"}.bmp`, (url) => row.style.backgroundImage = `url(${url})`);
 			};
 			paint(false);
 			row.addEventListener("mouseenter", () => paint(true));
@@ -454992,8 +455006,8 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	* @param {number} index
 	*/
 	SelectPackageItemBox.select = function select(index) {
-		if (index === _selected) return;
-		_selected = index;
+		if (index === _selected$1) return;
+		_selected$1 = index;
 		this.renderTabs();
 		this.getRoot().querySelector(".list.items").scrollTop = 0;
 		this.renderItems();
@@ -455007,7 +455021,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 		const list = this.getRoot().querySelector(".list.items");
 		list.textContent = "";
 		this.showName(null);
-		const tab = _tabs$1[_selected];
+		const tab = _tabs$1[_selected$1];
 		if (!tab) return;
 		tab.items.forEach((entry, index) => {
 			const item = toItem(entry);
@@ -455047,7 +455061,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	*/
 	SelectPackageItemBox.showName = function showName(row) {
 		const overlay = this.getRoot().querySelector(".overlay");
-		const tab = _tabs$1[_selected];
+		const tab = _tabs$1[_selected$1];
 		if (!row || !tab) {
 			overlay.style.display = "none";
 			return;
@@ -455080,7 +455094,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	* OnOk: ask, then send the chosen set
 	*/
 	SelectPackageItemBox.confirm = function confirm() {
-		const tab = _tabs$1[_selected];
+		const tab = _tabs$1[_selected$1];
 		if (!tab || !_box) return;
 		const box = _box;
 		const text = DB.getMessage(MSI$6.PACKAGEITEM_SELECT).replace("%s", tab.name);
@@ -455136,7 +455150,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 		closePrompt();
 		_box = null;
 		_tabs$1 = [];
-		_selected = -1;
+		_selected$1 = -1;
 		if (this.__loaded) this.showName(null);
 	};
 	SelectPackageItemBox_default = UIManager.addComponent(SelectPackageItemBox);
@@ -457215,7 +457229,7 @@ var init_SlotMachine$1 = __esmMin((() => {
 	SlotMachine_default$1 = ":host {\r\n	width: 270px;\r\n	height: 260px;\r\n}\r\n\r\n#SlotMachine {\r\n	position: absolute;\r\n	width: 270px;\r\n	height: 260px;\r\n}\r\n\r\n#SlotMachine canvas {\r\n	display: block;\r\n	width: 270px;\r\n	height: 260px;\r\n}\r\n";
 }));
 // src/UI/Components/SlotMachine/SlotMachine.js
-var SlotMachine, _entity, rendering, SlotMachine_default;
+var SlotMachine, _entity$1, rendering, SlotMachine_default;
 var init_SlotMachine = __esmMin((() => {
 	init_GUIComponent();
 	init_UIManager();
@@ -457249,7 +457263,7 @@ var init_SlotMachine = __esmMin((() => {
 	* @var {CanvasRenderingContext2D}
 	*/
 	SlotMachine._ctx = null;
-	_entity = new Entity();
+	_entity$1 = new Entity();
 	/**
 	* @var {number} start tick
 	*/
@@ -457342,7 +457356,7 @@ var init_SlotMachine = __esmMin((() => {
 			const animation = action.animations[anim % action.animations.length];
 			SpriteRenderer.bind2DContext(SlotMachine._ctx, 140, 165);
 			SlotMachine._ctx.clearRect(0, 0, SlotMachine._ctx.canvas.width, SlotMachine._ctx.canvas.height);
-			for (let i = 0, count = animation.layers.length; i < count; ++i) _entity.renderLayer(animation.layers[i], SlotMachine._sprite, SlotMachine._sprite, 1, position, false);
+			for (let i = 0, count = animation.layers.length; i < count; ++i) _entity$1.renderLayer(animation.layers[i], SlotMachine._sprite, SlotMachine._sprite, 1, position, false);
 		};
 	})();
 	/**
@@ -475947,12 +475961,12 @@ var init_Trade = __esmMin((() => {
 	};
 }));
 // src/UI/Components/StylingShop/StylingShopLua.js
-function fetchFile(path) {
+function fetchFile$1(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm() {
+async function createVm$1() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -475967,19 +475981,19 @@ async function createVm() {
 *
 * @returns {Promise<boolean>} whether the functions are there
 */
-function load$1() {
-	if (_loading && _generation === DB.generation) return _loading;
-	if (_vm) {
-		_vm.global.close();
-		_vm = null;
+function load$2() {
+	if (_loading$1 && _generation$1 === DB.generation) return _loading$1;
+	if (_vm$1) {
+		_vm$1.global.close();
+		_vm$1 = null;
 	}
 	const generation = DB.generation;
-	_generation = generation;
-	_loading = (async () => {
-		const vm = await createVm();
-		for (const file of FILES) {
+	_generation$1 = generation;
+	_loading$1 = (async () => {
+		const vm = await createVm$1();
+		for (const file of FILES$1) {
 			const path = DB.LUA_PATH + file;
-			const data = await fetchFile(path);
+			const data = await fetchFile$1(path);
 			if (!data) {
 				console.warn(`[StylingShop] ${path} not found`);
 				continue;
@@ -475993,14 +476007,14 @@ function load$1() {
 				vm.unmountFile(path);
 			}
 		}
-		if (generation !== _generation) {
+		if (generation !== _generation$1) {
 			vm.global.close();
 			return false;
 		}
-		_vm = vm;
+		_vm$1 = vm;
 		return typeof vm.global.get("StylingShop_GetSizeInTable") === "function";
 	})();
-	return _loading;
+	return _loading$1;
 }
 function luaValue(value) {
 	if (typeof value === "number") return String(value | 0);
@@ -476020,10 +476034,10 @@ function jsValue(text) {
 * @returns {Array} its results (lua's nil as null), none if the lua is not there
 */
 function call$1(name, ...args) {
-	if (!_vm || !/^StylingShop_\w+$/.test(name)) return [];
+	if (!_vm$1 || !/^StylingShop_\w+$/.test(name)) return [];
 	const code = `local r = {${name}(${args.map(luaValue).join(",")})} local o = {} for i = 1, table.maxn(r) do o[i] = tostring(r[i]) end return table.concat(o, "\\1")`;
 	try {
-		let text = _vm.doStringSync(code);
+		let text = _vm$1.doStringSync(code);
 		if (text instanceof Uint8Array) text = new TextDecoder().decode(text);
 		return text ? String(text).split("").map(jsValue) : [];
 	} catch (error) {
@@ -476031,17 +476045,17 @@ function call$1(name, ...args) {
 		return [];
 	}
 }
-var FILES, _vm, _loading, _generation, StylingShopLua_default;
+var FILES$1, _vm$1, _loading$1, _generation$1, StylingShopLua_default;
 var init_StylingShopLua = __esmMin((() => {
 	init_Client();
 	init_DBManager();
 	init_preload_helper();
-	FILES = ["stylingshop/stylingshopinfo_f.lub", "stylingshop/stylingshopinfo.lub"];
-	_vm = null;
-	_loading = null;
-	_generation = -1;
+	FILES$1 = ["stylingshop/stylingshopinfo_f.lub", "stylingshop/stylingshopinfo.lub"];
+	_vm$1 = null;
+	_loading$1 = null;
+	_generation$1 = -1;
 	StylingShopLua_default = {
-		load: load$1,
+		load: load$2,
 		call: call$1
 	};
 }));
@@ -476688,7 +476702,7 @@ function setPressed(el, pressed) {
 /**
 * The character's look, as CSession keeps it
 */
-function sessionLook() {
+function sessionLook$1() {
 	const entity = SessionStorage_default.Entity;
 	const job = entity._job;
 	let bodyCostume = job;
@@ -476730,7 +476744,7 @@ function createTabs(root) {
 	const column = root.querySelector(".tabs");
 	column.innerHTML = "";
 	const costume = hasCostumeTab(_session.displayJob);
-	TABS.forEach((tab, index) => {
+	TABS$1.forEach((tab, index) => {
 		const button = document.createElement("div");
 		button.className = "btn tabbtn " + tab.id;
 		button.style.left = "3px";
@@ -476741,7 +476755,7 @@ function createTabs(root) {
 			tab.bmp[0],
 			tab.bmp[0]
 		] : tab.bmp);
-		button.addEventListener("click", () => showTab(tab.id));
+		button.addEventListener("click", () => showTab$1(tab.id));
 		column.appendChild(button);
 		_tabs[tab.id] = {
 			el: root.querySelector(".tab." + tab.id),
@@ -476752,10 +476766,10 @@ function createTabs(root) {
 /**
 * UIStylingShopWnd::SendMsg ID_BASE..: the look carries over to the tab opened
 */
-function showTab(id) {
+function showTab$1(id) {
 	if (id === TAB.COSTUME && !hasCostumeTab(_session.displayJob)) return;
 	if (_visible !== TAB.FAVORITE && _tabs[_visible].display && _tabs[_visible].el.classList.contains("visible")) copyStyle(_preview, _tabs[_visible].display);
-	for (const tab of TABS) {
+	for (const tab of TABS$1) {
 		const page = _tabs[tab.id];
 		if (tab.id === id) {
 			if (id !== TAB.FAVORITE) copyStyle(page.display, _preview);
@@ -477043,7 +477057,7 @@ function createFavorites(root) {
 		const slot = _slots[_selectedSlot];
 		if (slot) {
 			copyStyle(_preview, slot.display);
-			showTab(TAB.BASE);
+			showTab$1(TAB.BASE);
 		}
 	};
 	page.el.querySelectorAll(".btn.delete").forEach((button) => {
@@ -477298,7 +477312,7 @@ function escapeHtml(text) {
 		"\"": "&quot;"
 	})[c]);
 }
-function previewEntity(key, display) {
+function previewEntity$1(key, display) {
 	let entity = _entities.get(key);
 	if (!entity) {
 		entity = new Entity();
@@ -477333,17 +477347,17 @@ function previewEntity(key, display) {
 function drawPreview(key, canvas, display) {
 	const ctx = canvas.getContext("2d");
 	ctx.clearRect(0, 0, canvas.width, canvas.height);
-	const entity = previewEntity(key, display);
-	_savedColor.set(entity.effectColor);
-	entity.effectColor.set(_cleanColor);
+	const entity = previewEntity$1(key, display);
+	_savedColor$1.set(entity.effectColor);
+	entity.effectColor.set(_cleanColor$1);
 	Camera.direction = 0;
 	entity.direction = display.direction;
 	entity.headDir = 0;
 	entity.action = entity.ACTION.IDLE;
-	entity.animation = _animation;
+	entity.animation = _animation$1;
 	SpriteRenderer.bind2DContext(ctx, Math.floor(canvas.width / 2), canvas.height - 33 + 18);
 	entity.renderEntity(ctx);
-	entity.effectColor.set(_savedColor);
+	entity.effectColor.set(_savedColor$1);
 }
 function renderDisplays() {
 	if (!StylingShop.__active || !_session) return;
@@ -477355,7 +477369,7 @@ function renderDisplays() {
 		drawPreview(_visible, page.view.canvas, page.display);
 	}
 }
-var StylingShop, TAB, TABS, ARROW, ARROW_R, _session, _tabs, _visible, _preview, _slots, _selectedSlot, _buyEnabled, _purchase, _prompt, _opening, _bmpCache, call, escapeAttr, _entities, _animation, _cleanColor, _savedColor, StylingShop_default;
+var StylingShop, TAB, TABS$1, ARROW, ARROW_R, _session, _tabs, _visible, _preview, _slots, _selectedSlot, _buyEnabled, _purchase, _prompt, _opening$1, _bmpCache, call, escapeAttr, _entities, _animation$1, _cleanColor$1, _savedColor$1, StylingShop_default;
 var init_StylingShop = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -477388,7 +477402,7 @@ var init_StylingShop = __esmMin((() => {
 		COSTUME: "costume",
 		FAVORITE: "favorite"
 	});
-	TABS = [
+	TABS$1 = [
 		{
 			id: TAB.BASE,
 			bmp: [
@@ -477445,20 +477459,20 @@ var init_StylingShop = __esmMin((() => {
 	_buyEnabled = false;
 	_purchase = null;
 	_prompt = null;
-	_opening = false;
+	_opening$1 = false;
 	_bmpCache = /* @__PURE__ */ new Map();
 	call = (name, ...args) => StylingShopLua_default.call(name, ...args);
 	/**
 	* Open the window (ZC_UI_OPEN type 1): the lua first, the first time
 	*/
 	StylingShop.open = function open() {
-		if (this.__active || _opening) return;
-		_opening = true;
+		if (this.__active || _opening$1) return;
+		_opening$1 = true;
 		StylingShopLua_default.load().then(() => {
-			_opening = false;
+			_opening$1 = false;
 			if (!this.__active && SessionStorage_default.Entity) this.create();
 		}).catch((error) => {
-			_opening = false;
+			_opening$1 = false;
 			console.error("[StylingShop] ", error);
 		});
 	};
@@ -477466,7 +477480,7 @@ var init_StylingShop = __esmMin((() => {
 	* UIStylingShopWnd::OnCreate and its tabs'
 	*/
 	StylingShop.create = function create() {
-		_session = sessionLook();
+		_session = sessionLook$1();
 		_visible = TAB.BASE;
 		_selectedSlot = 0;
 		this.append();
@@ -477482,7 +477496,7 @@ var init_StylingShop = __esmMin((() => {
 		const zeny = DB.getMessage(MSI$1.BANK_3) + " " + Number(_session.zeny).toLocaleString("en-US") + "z";
 		root.querySelector(".onhand").textContent = zeny;
 		_preview = createDisplay(_session);
-		showTab(TAB.BASE);
+		showTab$1(TAB.BASE);
 		Renderer.render(renderDisplays);
 	};
 	StylingShop.init = function init() {
@@ -477574,7 +477588,7 @@ var init_StylingShop = __esmMin((() => {
 	};
 	escapeAttr = escapeHtml;
 	_entities = /* @__PURE__ */ new Map();
-	_animation = {
+	_animation$1 = {
 		tick: 0,
 		frame: 0,
 		repeat: true,
@@ -477583,13 +477597,13 @@ var init_StylingShop = __esmMin((() => {
 		delay: 0,
 		save: false
 	};
-	_cleanColor = new Float32Array([
+	_cleanColor$1 = new Float32Array([
 		1,
 		1,
 		1,
 		1
 	]);
-	_savedColor = /* @__PURE__ */ new Float32Array(4);
+	_savedColor$1 = /* @__PURE__ */ new Float32Array(4);
 	StylingShop.onRemove = function onRemove() {
 		saveFavorites();
 		Renderer.stop(renderDisplays);
@@ -477606,6 +477620,506 @@ var init_StylingShop = __esmMin((() => {
 		_session = null;
 	};
 	StylingShop_default = UIManager.addComponent(StylingShop);
+}));
+// src/UI/Components/DressRoom/DressRoomData.js
+/**
+* The table of a sex: `_f` for 0 (female), `_m` for 1, as CSession::GetCurrentSex counts
+*
+* @param {string} table
+* @param {number} sex
+* @return {string}
+*/
+function tableName(table, sex) {
+	return table + (sex === 0 ? "_f" : "_m");
+}
+/**
+* A lua list of {name, value} pairs, indexed from 1, as plain entries
+*
+* @param {object|Map|Array} list - what wasmoon gives for the table
+* @return {Array<{name: string, value: number}>}
+*/
+function readEntries(list) {
+	const entries = [];
+	if (!list || typeof list !== "object") return entries;
+	const at = (key) => list instanceof Map ? list.get(key) : list[key];
+	for (let index = 1;; index++) {
+		const pair = at(index);
+		if (!pair) break;
+		const name = pair instanceof Map ? pair.get(1) : pair[1];
+		const value = pair instanceof Map ? pair.get(2) : pair[2];
+		if (name === void 0 || name === null) break;
+		entries.push({
+			name: String(name),
+			value: Number(value) || 0
+		});
+	}
+	return entries;
+}
+/**
+* UISecondCostumeWnd::FindEntryIndex: the row holding a value, the first one when none does
+*
+* @param {Array<{value: number}>} entries
+* @param {number} value
+* @return {number}
+*/
+function findEntryIndex(entries, value) {
+	const index = entries.findIndex((entry) => entry.value === value);
+	return index < 0 ? 0 : index;
+}
+/**
+* UISecondCostumeWnd::SelectedEntryValue: the selected row's value, 0 without one
+* (a job missing from _DressList wears its own clothes)
+*
+* @param {Array<{value: number}>} entries
+* @param {number} selected
+* @return {number}
+*/
+function selectedValue(entries, selected) {
+	return selected >= 0 && selected < entries.length ? entries[selected].value : 0;
+}
+/**
+* Filter a tab's entries to values the job's sprites can render.
+* Client dressroom lua has no separate Doram hairstyle table, so the shared
+* list is filtered to supported Doram IDs before matching or displaying.
+*
+* @param {Array<{name: string, value: number}>} entries
+* @param {{look: string}} tab
+* @param {boolean} isDoram
+* @return {Array<{name: string, value: number}>}
+*/
+function filterTabEntries(entries, tab, isDoram) {
+	if (isDoram && tab.look === "head") return entries.filter((entry) => entry.value >= 1 && entry.value <= 10);
+	return entries;
+}
+/**
+* The ◀ and ▶ buttons (ID_LEFT, ID_RIGHT): the preview turns through the 8 directions
+*
+* @param {number} direction
+* @param {number} step - +1 for ◀, -1 for ▶
+* @return {number}
+*/
+function turn(direction, step) {
+	return (direction + step + 8) % 8;
+}
+var TABS;
+var init_DressRoomData = __esmMin((() => {
+	TABS = Object.freeze([
+		Object.freeze({
+			table: "_DressHeadPaletteList",
+			msg: 2763,
+			look: "headPalette"
+		}),
+		Object.freeze({
+			table: "_DressHeadstyleList",
+			msg: 2764,
+			look: "head"
+		}),
+		Object.freeze({
+			table: "_DressBodyPaletteList",
+			msg: 2765,
+			look: "bodyPalette"
+		}),
+		Object.freeze({
+			table: "_DressList",
+			msg: 2766,
+			look: "body",
+			byJob: true
+		})
+	]);
+}));
+// src/UI/Components/DressRoom/DressRoomLua.js
+function fetchFile(path) {
+	return new Promise((resolve) => {
+		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
+	});
+}
+async function createVm() {
+	const wasmUrl = (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default;
+	return (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
+}
+/**
+* Load the lua once for the client's data, again after a server switch reloads it
+*
+* @returns {Promise<boolean>} whether the lua is there
+*/
+function load$1() {
+	if (_loading && _generation === DB.generation) return _loading;
+	if (_vm) {
+		_vm.global.close();
+		_vm = null;
+	}
+	const generation = DB.generation;
+	_generation = generation;
+	_loading = (async () => {
+		const vm = await createVm();
+		let ran = 0;
+		for (const file of FILES) {
+			const path = DB.LUA_PATH + file;
+			const data = await fetchFile(path);
+			if (!data) {
+				console.warn(`[DressRoom] ${path} not found`);
+				continue;
+			}
+			vm.mountFile(path, data);
+			try {
+				await vm.doFile(path);
+				ran++;
+			} catch (error) {
+				console.warn(`[DressRoom] ${path}: `, error);
+			} finally {
+				vm.unmountFile(path);
+			}
+		}
+		if (generation !== _generation) {
+			vm.global.close();
+			return false;
+		}
+		_vm = vm;
+		return ran > 0;
+	})();
+	return _loading;
+}
+/**
+* One table's {name, value} rows, flattened in lua so the names keep their bytes
+*
+* @param {string} name - a global table
+* @param {number} [job] - its sub-table, for the body styles
+* @return {Array<{name: string, value: number}>}
+*/
+function readTable(name, job) {
+	if (!_vm || !/^\w+$/.test(name)) return [];
+	const code = `local t = ${job === void 0 ? name : `(${name} or {})[${job | 0}]`} local o = {} if type(t) == "table" then for i = 1, table.maxn(t) do local p = t[i] if type(p) ~= "table" or p[1] == nil then break end o[#o + 1] = tostring(p[1]) .. "\\2" .. tostring(p[2] or 0) end end return table.concat(o, "\\1")`;
+	try {
+		const bytes = _vm.doStringSync(code);
+		const text = bytes instanceof Uint8Array ? CodepageManager.decode(bytes) : String(bytes || "");
+		if (!text) return [];
+		const table = {};
+		text.split("").forEach((row, index) => {
+			const [label, value] = row.split("");
+			table[index + 1] = {
+				1: label,
+				2: Number(value)
+			};
+		});
+		return readEntries(table);
+	} catch (error) {
+		console.warn(`[DressRoom] ${name}: `, error);
+		return [];
+	}
+}
+/**
+* UISecondCostumeWnd::LoadLists for a character
+*
+* @param {number} sex - 0 female, 1 male
+* @param {number} job - the job shown (CSession::GetDisplayJob)
+* @return {Array<Array<{name: string, value: number}>>} one list per tab
+*/
+function lists(sex, job) {
+	const doram = DB.isDoram(job);
+	return TABS.map((tab) => filterTabEntries(readTable(tableName(tab.table, sex), tab.byJob ? job : void 0), tab, doram));
+}
+var FILES, _vm, _loading, _generation, DressRoomLua_default;
+var init_DressRoomLua = __esmMin((() => {
+	init_Client();
+	init_DBManager();
+	init_CodepageManager();
+	init_DressRoomData();
+	init_preload_helper();
+	FILES = ["dressroom/dress_f.lub", "dressroom/jobdresslist.lub"];
+	_vm = null;
+	_loading = null;
+	_generation = -1;
+	DressRoomLua_default = {
+		load: load$1,
+		lists
+	};
+}));
+// src/UI/Components/DressRoom/DressRoom.html?raw
+var DressRoom_default$2;
+var init_DressRoom$2 = __esmMin((() => {
+	DressRoom_default$2 = "<div id=\"DressRoom\">\r\n	<div class=\"body\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<div class=\"title\">Dress Room</div>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n			down=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<div class=\"list\"></div>\r\n\r\n	<div class=\"stage\">\r\n		<ui-image class=\"back\" src=\"basic_interface/dressroomback.bmp\"></ui-image>\r\n		<canvas width=\"200\" height=\"180\"></canvas>\r\n	</div>\r\n	<ui-button class=\"turn left\" bg=\"scroll1left.bmp\" hover=\"scroll1left.bmp\" down=\"scroll1left.bmp\"></ui-button>\r\n	<ui-button class=\"turn right\" bg=\"scroll1right.bmp\" hover=\"scroll1right.bmp\" down=\"scroll1right.bmp\"></ui-button>\r\n\r\n	<div class=\"combo\">\r\n		<div class=\"label\"></div>\r\n		<ui-button\r\n			class=\"open\"\r\n			bg=\"basic_interface/txtbox_btn_a.bmp\"\r\n			hover=\"basic_interface/txtbox_btn_b.bmp\"\r\n			down=\"basic_interface/txtbox_btn_c.bmp\"\r\n		></ui-button>\r\n		<div class=\"options\">\r\n			<div class=\"corner lu\"></div>\r\n			<div class=\"corner ru\"></div>\r\n			<div class=\"corner ld\"></div>\r\n			<div class=\"corner rd\"></div>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
+}));
+// src/UI/Components/DressRoom/DressRoom.css?raw
+var DressRoom_default$1;
+var init_DressRoom$1 = __esmMin((() => {
+	DressRoom_default$1 = "/*\r\n * UISecondCostumeWnd (WID_SECONDCOSTUMEWND): 395x205, drawn by its Paint,\r\n * with a type combo box, a list and the character on dressroomback.bmp.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#DressRoom {\r\n	position: relative;\r\n	width: 395px;\r\n	height: 205px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n/* DrawPanelBackground(17): white, framed in the skin's grey on three sides */\r\n#DressRoom .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#DressRoom .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#DressRoom .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#DressRoom .titlebar .left {\r\n	left: 0;\r\n}\r\n#DressRoom .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#DressRoom .titlebar .right {\r\n	right: 0;\r\n}\r\n#DressRoom .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#DressRoom .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#DressRoom .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* UIListBoxNavi at (4, 40), width - 212 by 160, background (210, 210, 210), 16px lines */\r\n#DressRoom .list {\r\n	position: absolute;\r\n	left: 4px;\r\n	top: 40px;\r\n	width: 183px;\r\n	height: 160px;\r\n	background: #d2d2d2;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#DressRoom .list .row {\r\n	height: 15px;\r\n	margin-bottom: 1px;\r\n	padding-left: 3px;\r\n	line-height: 15px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n/* the selection: colorchip cell (3, 2) */\r\n#DressRoom .list .row.selected {\r\n	background: #cadffb;\r\n}\r\n\r\n/* dressroomback.bmp at (width - 204, title + 3); the character stands at (x + 100, height - 35) */\r\n#DressRoom .stage {\r\n	position: absolute;\r\n	left: 191px;\r\n	top: 20px;\r\n	width: 200px;\r\n	height: 180px;\r\n	overflow: hidden;\r\n}\r\n#DressRoom .stage .back,\r\n#DressRoom .stage canvas {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n}\r\n#DressRoom .stage canvas {\r\n	pointer-events: none;\r\n}\r\n\r\n/* scroll1left at (width - 202, 110), scroll1right at (width - 19, 110) */\r\n#DressRoom .turn {\r\n	position: absolute;\r\n	top: 110px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#DressRoom .turn.left {\r\n	left: 193px;\r\n}\r\n#DressRoom .turn.right {\r\n	left: 376px;\r\n}\r\n\r\n/* UIComboBoxDefWnd at (4, 20), width - 212 by 18: border (100, 100, 100), colour (232, 232, 232) */\r\n#DressRoom .combo {\r\n	position: absolute;\r\n	left: 4px;\r\n	top: 20px;\r\n	width: 183px;\r\n	z-index: 2;\r\n}\r\n#DressRoom .combo .label {\r\n	box-sizing: border-box;\r\n	height: 18px;\r\n	padding: 3px 0 0 2px;\r\n	line-height: 14px;\r\n	background: #e8e8e8;\r\n	border: 1px solid #646464;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n#DressRoom .combo .open {\r\n	position: absolute;\r\n	right: 0;\r\n	top: 0;\r\n	width: 18px;\r\n	height: 18px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* its list (UIComboBoxEx), 67px high under the button: white, sysboxs_* corners over the combo's grey */\r\n#DressRoom .combo .options {\r\n	display: none;\r\n	position: relative;\r\n	height: 67px;\r\n	background: white;\r\n	overflow: hidden;\r\n}\r\n#DressRoom .combo.expanded .options {\r\n	display: block;\r\n}\r\n/* Open, the combo is one box down to the list's bottom: no line under the label */\r\n#DressRoom .combo.expanded .label {\r\n	border-bottom: none;\r\n}\r\n#DressRoom .combo .corner {\r\n	position: absolute;\r\n	width: 7px;\r\n	height: 7px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n#DressRoom .combo .corner.lu {\r\n	left: 0;\r\n	top: 0;\r\n}\r\n#DressRoom .combo .corner.ru {\r\n	right: 0;\r\n	top: 0;\r\n}\r\n#DressRoom .combo .corner.ld {\r\n	left: 0;\r\n	bottom: 0;\r\n}\r\n#DressRoom .combo .corner.rd {\r\n	right: 0;\r\n	bottom: 0;\r\n}\r\n/* rows of 16px, text at (3, 2); the row under the mouse filled at (3, 1), width - 6 by 14 */\r\n#DressRoom .combo .option {\r\n	position: relative;\r\n	height: 16px;\r\n	padding-left: 4px;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n#DressRoom .combo .option.hover::before {\r\n	content: '';\r\n	position: absolute;\r\n	left: 3px;\r\n	right: 3px;\r\n	top: 1px;\r\n	height: 14px;\r\n	background: #739cef;\r\n}\r\n#DressRoom .combo .option span {\r\n	position: relative;\r\n}\r\n";
+}));
+// src/UI/Components/DressRoom/DressRoom.js
+/**
+* The character as the session has it
+*/
+function sessionLook() {
+	const entity = SessionStorage_default.Entity;
+	return {
+		job: entity._job,
+		displayJob: entity.job,
+		sex: entity.sex,
+		headPalette: entity.headpalette,
+		head: entity.head,
+		bodyPalette: entity.bodypalette,
+		body: entity.body > 0 ? 1 : 0,
+		accessory: entity.accessory,
+		accessory2: entity.accessory2,
+		accessory3: entity.accessory3,
+		robe: entity.robe
+	};
+}
+/**
+* UIComboBoxEx::Paint's sysboxs_* corners. Their see-through pixels show the
+* combo box under the list: its grey edge on the outer column (and bottom
+* row), its fill elsewhere.
+*
+* @param {HTMLElement} combo
+*/
+function loadCorners(combo) {
+	const EDGE = "#646464";
+	const FILL = "#e8e8e8";
+	const under = {
+		lu: `linear-gradient(to right, ${EDGE} 1px, ${FILL} 1px)`,
+		ru: `linear-gradient(to left, ${EDGE} 1px, ${FILL} 1px)`,
+		ld: `linear-gradient(to right, ${EDGE} 1px, transparent 1px), linear-gradient(to top, ${EDGE} 1px, ${FILL} 1px)`,
+		rd: `linear-gradient(to left, ${EDGE} 1px, transparent 1px), linear-gradient(to top, ${EDGE} 1px, ${FILL} 1px)`
+	};
+	for (const corner of Object.keys(under)) Client.loadFile(`${DB.INTERFACE_PATH}basic_interface/sysboxs_${corner}.bmp`, (url) => {
+		combo.querySelector(`.corner.${corner}`).style.backgroundImage = `url(${url}), ${under[corner]}`;
+	});
+}
+/**
+* The combo box's four lists (MSI_DRESSROOM_*)
+*/
+function fillCombo() {
+	const options = DressRoom.getRoot().querySelector(".combo .options");
+	options.querySelectorAll(".option").forEach((option) => option.remove());
+	TABS.forEach((tab, index) => {
+		const option = document.createElement("div");
+		option.className = "option";
+		option.dataset.index = String(index);
+		const text = document.createElement("span");
+		text.textContent = DB.getMessage(tab.msg);
+		option.appendChild(text);
+		options.appendChild(option);
+	});
+	hoverOption(0);
+}
+/**
+* @param {number} index - the combo row to fill
+*/
+function hoverOption(index) {
+	DressRoom.getRoot().querySelectorAll(".combo .option").forEach((option) => option.classList.toggle("hover", Number(option.dataset.index) === index));
+}
+/**
+* UM_COMBOBOX_SELECTED and RefreshList
+*
+* @param {number} tab
+*/
+function showTab(tab) {
+	_tab = tab;
+	const root = DressRoom.getRoot();
+	root.querySelector(".combo .label").textContent = DB.getMessage(TABS[tab].msg);
+	const list = root.querySelector(".list");
+	list.textContent = "";
+	_lists[tab].forEach((entry, index) => {
+		const row = document.createElement("div");
+		row.className = "row" + (index === _selected[tab] ? " selected" : "");
+		row.dataset.index = String(index);
+		row.textContent = entry.name;
+		list.appendChild(row);
+	});
+	list.scrollTop = 0;
+}
+/**
+* What the preview wears (DrawCharacterPreview)
+*/
+function previewLook() {
+	const value = (index) => selectedValue(_lists[index], _selected[index]);
+	const costume = value(3);
+	let body = 0;
+	if (costume > 0) body = PacketVerManager_default.value > 20231220 ? secondCostumeJob(_look.job) : 1;
+	return {
+		headpalette: value(0),
+		head: value(1),
+		bodypalette: value(2),
+		body,
+		accessory: _look.accessory,
+		accessory2: _look.accessory2,
+		accessory3: _look.accessory3,
+		robe: _look.robe
+	};
+}
+function previewEntity() {
+	if (!_entity) {
+		_entity = new Entity();
+		_entity.set({
+			GID: "DRESSROOM",
+			objecttype: Entity.TYPE_PC,
+			job: _look.displayJob,
+			sex: _look.sex,
+			name: "",
+			hideShadow: true
+		});
+		_entity._look = {};
+	}
+	const look = previewLook();
+	for (const field of Object.keys(look)) if (_entity._look[field] !== look[field]) {
+		_entity._look[field] = look[field];
+		_entity[field] = look[field];
+	}
+	return _entity;
+}
+/**
+* Paint: the character on the stage, each frame
+*/
+function renderPreview() {
+	if (!DressRoom.__active || !_look) return;
+	const canvas = DressRoom.getRoot().querySelector(".stage canvas");
+	const ctx = canvas.getContext("2d");
+	ctx.clearRect(0, 0, canvas.width, canvas.height);
+	const entity = previewEntity();
+	_savedColor.set(entity.effectColor);
+	entity.effectColor.set(_cleanColor);
+	entity.direction = (_direction - Camera.direction + 8) % 8;
+	entity.headDir = 0;
+	entity.action = entity.ACTION.IDLE;
+	entity.animation = _animation;
+	SpriteRenderer.bind2DContext(ctx, 100, 168);
+	entity.renderEntity(ctx);
+	entity.effectColor.set(_savedColor);
+}
+var DressRoom, _look, _lists, _selected, _tab, _direction, _entity, _opening, _animation, _cleanColor, _savedColor, DressRoom_default;
+var init_DressRoom = __esmMin((() => {
+	init_Client();
+	init_DBManager();
+	init_PacketVerManager();
+	init_Renderer();
+	init_SpriteRenderer();
+	init_Camera();
+	init_Entity$1();
+	init_EntityView();
+	init_SessionStorage();
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_DressRoomLua();
+	init_DressRoomData();
+	init_Elements();
+	init_DressRoom$2();
+	init_DressRoom$1();
+	DressRoom = new GUIComponent("DressRoom", DressRoom_default$1);
+	DressRoom.render = () => DressRoom_default$2;
+	DressRoom.captureKeyEvents = true;
+	_look = null;
+	_lists = [
+		[],
+		[],
+		[],
+		[]
+	];
+	_selected = [
+		0,
+		0,
+		0,
+		0
+	];
+	_tab = 0;
+	_direction = 0;
+	_entity = null;
+	_opening = 0;
+	_animation = {
+		tick: 0,
+		frame: 0,
+		repeat: true,
+		play: true,
+		next: false,
+		delay: 0,
+		save: false
+	};
+	_cleanColor = new Float32Array([
+		1,
+		1,
+		1,
+		1
+	]);
+	_savedColor = /* @__PURE__ */ new Float32Array(4);
+	/**
+	* Open it (CGameMode's ZC_DRESSROOM_OPEN: EnsureWindow, kept if already open)
+	*/
+	DressRoom.open = function open() {
+		if (this.__active || !SessionStorage_default.Entity) return;
+		const opening = ++_opening;
+		DressRoomLua_default.load().then(() => {
+			if (opening !== _opening || this.__active || !SessionStorage_default.Entity) return;
+			_look = sessionLook();
+			_lists = DressRoomLua_default.lists(_look.sex, _look.displayJob);
+			_selected = TABS.map((tab, index) => findEntryIndex(_lists[index], _look[tab.look]));
+			_tab = 0;
+			_direction = 0;
+			this.append();
+			this._host.style.left = Math.max(0, Math.floor((Renderer.width - 640) / 2) + 200) + "px";
+			this._host.style.top = Math.max(0, Math.floor(Renderer.height * 200 / 480) + 46) + "px";
+			this._fixPositionOverflow();
+			fillCombo();
+			showTab(0);
+			Renderer.render(renderPreview);
+		});
+	};
+	DressRoom.init = function init() {
+		const root = this.getRoot();
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelector(".close").addEventListener("click", () => this.remove());
+		root.querySelector(".turn.left").addEventListener("click", () => {
+			_direction = turn(_direction, 1);
+		});
+		root.querySelector(".turn.right").addEventListener("click", () => {
+			_direction = turn(_direction, -1);
+		});
+		const combo = root.querySelector(".combo");
+		combo.addEventListener("mouseup", (event) => {
+			if (event.button === 0 && !event.target.closest(".options")) combo.classList.toggle("expanded");
+		});
+		loadCorners(combo);
+		const options = combo.querySelector(".options");
+		options.addEventListener("mouseover", (event) => {
+			const option = event.target.closest(".option");
+			if (option) hoverOption(Number(option.dataset.index));
+		});
+		options.addEventListener("mouseup", (event) => {
+			const option = event.target.closest(".option");
+			if (option) {
+				combo.classList.remove("expanded");
+				showTab(Number(option.dataset.index));
+			}
+		});
+		root.querySelector(".list").addEventListener("mousedown", (event) => {
+			const row = event.target.closest(".row");
+			if (row) {
+				_selected[_tab] = Number(row.dataset.index);
+				root.querySelectorAll(".list .row.selected").forEach((el) => el.classList.remove("selected"));
+				row.classList.add("selected");
+			}
+		});
+	};
+	DressRoom.onKeyDown = function onKeyDown(event) {
+		if ((event.which || event.keyCode) === KEYS.ESCAPE) {
+			this.remove();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	DressRoom.onRemove = function onRemove() {
+		_opening++;
+		Renderer.stop(renderPreview);
+		_entity = null;
+		_look = null;
+		(this.getRoot()?.querySelector(".combo"))?.classList.remove("expanded");
+	};
+	DressRoom_default = UIManager.addComponent(DressRoom);
 }));
 // src/Engine/MapEngine/UIOpen.js
 /**
@@ -477661,12 +478175,19 @@ function onStyleChangeResult(pkt) {
 	StylingShop_default.onResult(pkt.flag);
 }
 /**
+* CGameMode's ZC_DRESSROOM_OPEN: the dress room (script command opendressroom)
+*/
+function onDressRoomOpen() {
+	DressRoom_default.open();
+}
+/**
 * Initialize
 */
 function MainEngine$7() {
 	Network.hookPacket(PACKET.ZC.UI_OPEN, onUIOpen);
 	Network.hookPacket(PACKET.ZC.UI_OPEN_V3, onUIOpen);
 	Network.hookPacket(PACKET.ZC.STYLE_CHANGE_RES, onStyleChangeResult);
+	Network.hookPacket(PACKET.ZC.DRESSROOM_OPEN, onDressRoomOpen);
 }
 var init_UIOpen = __esmMin((() => {
 	init_Configs();
@@ -477679,6 +478200,7 @@ var init_UIOpen = __esmMin((() => {
 	init_NpcBox();
 	init_NpcMenu();
 	init_StylingShop();
+	init_DressRoom();
 	init_TipBox();
 }));
 // src/Engine/MapEngine/Quest.js
