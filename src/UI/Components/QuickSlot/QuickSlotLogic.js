@@ -39,6 +39,42 @@ export function slotX(slot) {
 }
 
 /**
+ * LookupClientItem(id, requireIdentified): the first identified copy of an
+ * item in the inventory, so an unidentified one does not hide it
+ *
+ * @param {Array<object>} list - inventory items
+ * @param {number} id
+ * @return {?object}
+ */
+export function identifiedItem(list, id) {
+	return (list || []).find(item => item && item.ITID === id && item.IsIdentified) || null;
+}
+
+/**
+ * Where the bar goes until it is moved: right of the skill bar, or left of
+ * it when the screen is too narrow, so it never covers the skill bar's
+ * buttons; wndInfo.lub's place without a skill bar
+ *
+ * @param {?{left: number, right: number, top: number, width: number}} bar - the skill bar's rect
+ * @param {number} screenWidth
+ * @return {{x: number, y: number}}
+ */
+export function defaultPosition(bar, screenWidth) {
+	if (!bar || !bar.width) {
+		return { x: DEFAULT_X, y: DEFAULT_Y };
+	}
+	const right = Math.round(bar.right) + DEFAULT_GAP;
+	if (right + WIDTH <= screenWidth) {
+		return { x: right, y: Math.round(bar.top) };
+	}
+	const left = Math.round(bar.left) - DEFAULT_GAP - WIDTH;
+	if (left >= 0) {
+		return { x: left, y: Math.round(bar.top) };
+	}
+	return { x: DEFAULT_X, y: DEFAULT_Y };
+}
+
+/**
  * The items DragAndDrop takes: identified, and usable, ammunition or
  * equipment that has a place to be worn
  *

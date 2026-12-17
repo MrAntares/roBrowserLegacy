@@ -27,14 +27,13 @@ import { showButtonTooltip, hideButtonTooltip } from 'UI/GUI/ButtonTooltip.js';
 import { TT } from 'Renderer/Effects/RagEffect/gen/TalkType.gen.js';
 import { serviceOption } from 'Renderer/Effects/RagEffect/ServiceOptions.js';
 import {
-	DEFAULT_GAP,
-	DEFAULT_X,
-	DEFAULT_Y,
 	FIRST_INDEX,
 	HEIGHT,
 	SLOTS,
 	WIDTH,
 	acceptsItem,
+	defaultPosition,
+	identifiedItem,
 	setEntry,
 	skillText,
 	slotX
@@ -65,6 +64,9 @@ const _animations = [0, 0];
 
 /** @var {boolean} the skill bar is on screen */
 let _shortCutShown = true;
+
+/** @var {?{slot: number, ID: number, isSkill: boolean}} the slot being dragged, from this bar */
+let _drag = null;
 
 /** @var {boolean} the server's list has the two quick slots (from 2009-06-17) */
 let _available = false;
@@ -104,6 +106,7 @@ QuickSlot.init = function init() {
 
 		slot.addEventListener('dragstart', event => onDragStart(event, index));
 		slot.addEventListener('dragend', () => {
+			_drag = null;
 			delete window._OBJ_DRAG_;
 			slot.classList.remove('dragging');
 		});
@@ -140,11 +143,12 @@ QuickSlot.onAppend = function onAppend() {
 	let y = _preferences.y;
 	if (x === null || y === null) {
 		// wndInfo.lub puts it at (900, 0), on the minimap of a 1024 screen:
-		// until it is moved, it sits right of the skill bar instead
+		// until it is moved, it sits beside the skill bar instead
 		const bar = ShortCut._host ? ShortCut._host.getBoundingClientRect() : null;
-		x = bar && bar.width ? Math.round(bar.right) + DEFAULT_GAP : DEFAULT_X;
-		y = bar && bar.width ? Math.round(bar.top) : DEFAULT_Y;
+		({ x, y } = defaultPosition(bar, Renderer.width));
 	}
+	// The skill bar was appended first: whether it was left closed
+	_shortCutShown = ShortCut.getSize() > 0;
 	const left = Math.min(Math.max(0, x), Renderer.width - WIDTH);
 	const top = Math.min(Math.max(0, y), Renderer.height - HEIGHT);
 	this._host.style.left = `${left}px`;
@@ -268,8 +272,8 @@ function shownEntry(index) {
 		const level = usesLevel(entry.ID) ? entry.count : skill.level;
 		return { file: SkillInfo[entry.ID].Name, text: level ? String(level) : '', grade: 0, skill: true };
 	}
-	const item = Inventory.getItemById(entry.ID);
-	if (!item || !item.IsIdentified) {
+	const item = identifiedItem(Inventory.list, entry.ID);
+	if (!item) {
 		return null;
 	}
 	const info = DB.getItemInfo(entry.ID);
@@ -340,22 +344,23 @@ function onDrop(event, index) {
 	}
 
 	if (data.type === 'item') {
-		let id;
+		// the dragged item itself (LookupClientItemByIdentity), or its first identified copy
+		let item;
 		switch (data.from) {
 			case 'Inventory':
-				id = element.ITID;
+				item = Inventory.getItemByIndex(element.index);
 				break;
 			case 'ShortCut':
 			case 'QuickSlot':
-				id = element.ID;
+				item = identifiedItem(Inventory.list, element.ID);
 				break;
 			default:
 				return;
 		}
-		if (!acceptsItem(Inventory.getItemById(id))) {
+		if (!acceptsItem(item)) {
 			return;
 		}
-		change(false, id, 0, index);
+		change(false, item.ITID, 0, index);
 	}
 }
 
@@ -385,8 +390,18 @@ function change(isSkill, id, count, index) {
  * @param {object} data - the drag's data
  */
 QuickSlot.onDropOnMap = function onDropOnMap(data) {
-	if (data.type === 'skill') {
-		change(false, 0, 0, data.data.slot);
+	// only a drag this bar started: a drop from elsewhere only claims to come from it
+	const drag = _drag;
+	_drag = null;
+	if (!drag || !data || !data.data || data.data.slot !== drag.slot) {
+		return;
+	}
+	const entry = _entries[drag.slot];
+	if (!entry || entry.ID !== drag.ID || entry.isSkill !== drag.isSkill) {
+		return;
+	}
+	if (drag.isSkill) {
+		change(false, 0, 0, drag.slot);
 	} else {
 		ChatBox.addText(DB.getMessage(MSI.CAN_DROP_ITEM_TO_ITEMWND), ChatBox.TYPE.ERROR, ChatBox.FILTER.ITEM);
 	}
@@ -407,6 +422,7 @@ function onDragStart(event, index) {
 	}
 	hideButtonTooltip();
 	slot.classList.add('dragging');
+	_drag = { slot: index, ID: entry.ID, isSkill: entry.isSkill };
 
 	const img = new Image();
 	img.decoding = 'async';
@@ -443,7 +459,7 @@ function use(index) {
 		ShortCut.useSkill(entry.ID, usesLevel(entry.ID) ? entry.count : skill.level);
 		return;
 	}
-	const item = Inventory.getItemById(entry.ID);
+	const item = identifiedItem(Inventory.list, entry.ID);
 	if (item) {
 		Inventory.useItem(item);
 	}
@@ -474,7 +490,7 @@ function showInfo(index) {
 	}
 	ItemInfo.append();
 	ItemInfo.uid = entry.ID;
-	ItemInfo.setItem(Inventory.getItemById(entry.ID));
+	ItemInfo.setItem(identifiedItem(Inventory.list, entry.ID));
 }
 
 /**
@@ -497,7 +513,7 @@ function showTooltip(index) {
 		const sp = table && table[level - 1] !== undefined ? table[level - 1] : skill.spcost || 0;
 		text = skillText(SkillInfo[entry.ID].SkillName, level, sp);
 	} else {
-		const item = Inventory.getItemById(entry.ID);
+		const item = identifiedItem(Inventory.list, entry.ID);
 		text = DB.getMessage(MSI.EA2).replace('%s', DB.getItemName(item)).replace('%d', item.count);
 	}
 	const rect = QuickSlot._host.getBoundingClientRect();
@@ -511,10 +527,10 @@ function showTooltip(index) {
  * @param {number} delay - in ms, 0 to clear
  */
 function setDelay(index, delay) {
-	cancelAnimationFrame(_animations[index]);
 	const root = QuickSlot.__loaded ? QuickSlot.getRoot() : null;
 	const overlay = root ? root.querySelectorAll('.slot .cooldown')[index] : null;
 	if (!delay || delay <= 0) {
+		cancelAnimationFrame(_animations[index]);
 		_delays[index] = 0;
 		if (overlay) {
 			overlay.style.background = '';
@@ -522,9 +538,11 @@ function setDelay(index, delay) {
 		return;
 	}
 	const end = Renderer.tick + delay;
+	// a shorter delay leaves the running one, and its animation, alone
 	if (_delays[index] >= end) {
 		return;
 	}
+	cancelAnimationFrame(_animations[index]);
 	_delays[index] = end;
 
 	const step = () => {

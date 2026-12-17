@@ -1,6 +1,17 @@
 import { describe, it, expect } from 'vitest';
 
-const { FIRST_INDEX, SLOTS, WIDTH, HEIGHT, acceptsItem, setEntry, skillText, slotX } = await import(
+const {
+	FIRST_INDEX,
+	SLOTS,
+	WIDTH,
+	HEIGHT,
+	acceptsItem,
+	defaultPosition,
+	identifiedItem,
+	setEntry,
+	skillText,
+	slotX
+} = await import(
 	'UI/Components/QuickSlot/QuickSlotLogic.js'
 );
 const ItemType = (await import('DB/Items/ItemType.js')).default;
@@ -68,6 +79,27 @@ describe('QuickSlot', () => {
 		setEntry(entries, true, 28, 10, 0);
 		expect(setEntry(entries, false, 0, 0, 0)).toEqual([0]);
 		expect(entries[0]).toEqual({ isSkill: false, ID: 0, count: 0 });
+	});
+
+	it('finds the first identified copy of an item (LookupClientItem)', () => {
+		const list = [
+			{ ITID: 1101, IsIdentified: false, index: 2 },
+			{ ITID: 501, IsIdentified: true, index: 3 },
+			{ ITID: 1101, IsIdentified: true, index: 4 }
+		];
+		expect(identifiedItem(list, 1101).index).toBe(4);
+		expect(identifiedItem(list, 501).index).toBe(3);
+		expect(identifiedItem(list, 999)).toBe(null);
+		expect(identifiedItem(undefined, 501)).toBe(null);
+	});
+
+	it('sits beside the skill bar without covering it', () => {
+		const bar = { left: 480, right: 760, top: 0, width: 280 };
+		expect(defaultPosition(bar, 1024)).toEqual({ x: 764, y: 0 });
+		// 800 wide: no room on the right, so on the left
+		expect(defaultPosition(bar, 800)).toEqual({ x: 480 - 4 - WIDTH, y: 0 });
+		expect(defaultPosition({ left: 10, right: 290, top: 5, width: 280 }, 300)).toEqual({ x: 900, y: 0 });
+		expect(defaultPosition(null, 800)).toEqual({ x: 900, y: 0 });
 	});
 
 	it('writes a skill as SkillUseTextFlat does', () => {

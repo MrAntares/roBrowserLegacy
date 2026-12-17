@@ -525,6 +525,15 @@ ShortCut.setElement = function setElement(isSkill, ID, count) {
 };
 
 /**
+ * The bar's number of rows, 0 when it is closed
+ *
+ * @return {number}
+ */
+ShortCut.getSize = function getSize() {
+	return _preferences.size;
+};
+
+/**
  * Hook: a skill or an item the bars may show changed (set by QuickSlot)
  *
  * @param {boolean} isSkill
