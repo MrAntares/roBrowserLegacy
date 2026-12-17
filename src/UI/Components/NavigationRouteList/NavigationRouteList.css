@@ -132,8 +132,11 @@
 	box-sizing: border-box;
 	background-color: white;
 	border-right: 1px solid #dedeeb;
-	overflow-x: hidden;
-	overflow-y: auto;
+	overflow: hidden;
+}
+/* UIScrollBar_Navi (NaviScrollBar.js), over the list's last 7 columns */
+#NavigationRouteList .navi-scrollbar {
+	z-index: 1;
 }
 #NavigationRouteList .row {
 	position: relative;

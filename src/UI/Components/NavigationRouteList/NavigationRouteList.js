@@ -15,6 +15,7 @@ import Renderer from 'Renderer/Renderer.js';
 import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import { getNavigationRoute } from 'UI/Components/Navigation/NavigationRouteState.js';
+import { attachNaviScrollBar } from 'UI/Components/Navigation/NaviScrollBar.js';
 import {
 	ROUTE_ICONS,
 	ROUTE_LIST_SIZE,
@@ -109,6 +110,12 @@ NavigationRouteList.refresh = function refresh() {
 		row.appendChild(document.createTextNode(text));
 		list.appendChild(row);
 	});
+
+	// routeList->Clear() puts it back at the top
+	if (!list._naviScroll) {
+		list._naviScroll = attachNaviScrollBar(list);
+	}
+	list._naviScroll.scrollTo(0);
 };
 
 /**

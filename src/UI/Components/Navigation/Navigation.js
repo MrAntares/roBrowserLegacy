@@ -39,6 +39,7 @@ import Client from 'Core/Client.js';
 
 import DB from 'DB/DBManager.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
+import { attachNaviScrollBar } from './NaviScrollBar.js';
 
 import Entity from 'Renderer/Entity/Entity.js';
 
@@ -250,6 +251,8 @@ const SPRITE_BOX = 116;
 const SPRITE_INTERVAL = 1500;
 const SPRITE_ORIGIN_X = 200;
 const SPRITE_ORIGIN_Y = 260;
+// SpriteRenderer's RenderCanvas2D lift (translate ... - 17.5)
+const SPRITE_2D_LIFT = 17.5;
 
 function stopAnimatedSpritePreview(holder) {
 	if (!holder) {
@@ -282,7 +285,9 @@ function renderActorPreviewFrame(runtime, animation, offscreen, offCtx, originX,
 	offCtx.setTransform(1, 0, 0, 1, 0, 0);
 	offCtx.clearRect(0, 0, offscreen.width, offscreen.height);
 	offCtx.imageSmoothingEnabled = false;
-	SpriteRenderer.bind2DContext(offCtx, originX, originY);
+	// RenderCanvas2D draws 17.5px above the point it is given: give it the point below, so the
+	// sprite's origin is (originX, originY), where DrawActionSprite centres Anibackground
+	SpriteRenderer.bind2DContext(offCtx, originX, originY + SPRITE_2D_LIFT);
 	for (let i = 0; i < animation.layers.length; i++) {
 		runtime.entity.renderLayer(animation.layers[i], runtime.sprite, runtime.sprite, 1.0, runtime.position, false);
 	}
@@ -1112,7 +1117,10 @@ function renderSearchView() {
  * UIListBox_NaviSearch rows: the icon, then the text
  */
 function fillNaviList(list, rows, selected, onSelect) {
-	const top = list.scrollTop;
+	// other rows: UIListBox::Clear, back to the top
+	const key = rows.map(row => row.icon + ':' + row.text).join('\n');
+	const changed = list._naviRowsKey !== key;
+	list._naviRowsKey = key;
 	list.textContent = '';
 	rows.forEach((row, index) => {
 		const element = document.createElement('div');
@@ -1128,7 +1136,14 @@ function fillNaviList(list, rows, selected, onSelect) {
 		element.addEventListener('click', () => onSelect(index));
 		list.appendChild(element);
 	});
-	list.scrollTop = top;
+	if (!list._naviScroll) {
+		list._naviScroll = attachNaviScrollBar(list);
+	}
+	if (changed) {
+		list._naviScroll.scrollTo(0);
+	} else {
+		list._naviScroll.refresh();
+	}
 }
 
 /**

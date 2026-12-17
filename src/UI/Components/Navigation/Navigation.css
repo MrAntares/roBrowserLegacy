@@ -327,18 +327,11 @@
 .Navigation .navi-list {
 	box-sizing: border-box;
 	border-right: 1px solid #dedeef;
-	overflow-x: hidden;
-	overflow-y: auto;
+	overflow: hidden;
 }
-.Navigation .navi-list::-webkit-scrollbar {
-	width: 7px;
-}
-.Navigation .navi-list::-webkit-scrollbar-track {
-	background-color: #efeff7;
-	border-left: 1px solid #dedeef;
-}
-.Navigation .navi-list::-webkit-scrollbar-thumb {
-	background-color: #c6cee7;
+/* UIScrollBar_Navi (NaviScrollBar.js), over the list's last 7 columns */
+.Navigation .navi-scrollbar {
+	z-index: 1;
 }
 .Navigation .road-list {
 	left: 1px;
