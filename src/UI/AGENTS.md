@@ -31,7 +31,7 @@ The following index groups component names by functional area; it is a navigatio
 
 | Functional area       | Components                                                                                                            |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Login and entry       | `Intro`, `WinList`, `WinLogin`                                                                                        |
+| Login and entry       | `Intro`, `WinList`, `WinLogin`, `WinLoginOTP`                                                                         |
 | Inventory and items   | `Inventory`, `Equipment`, `Storage`, `Bank`, `CashShop`, `CartItems`                                                  |
 | Communication         | `ChatBox`, `ChatRoom`, `ChatRoomCreate`, `WhisperBox`, `ChatBoxSettings`                                              |
 | NPC interactions      | `NpcBox`, `NpcStore`, `NpcMenu`                                                                                       |
@@ -110,7 +110,7 @@ Low-level UI building blocks shared by components across versions. These modules
 
 ### Component Categories (`src/UI/Components/`, 100 directories)
 
-- **Entry & Auth:** `Intro`, `WinList`, `WinLogin`, `CharCreate`, `CharSelect`, `PincodeWindow`.
+- **Entry & Auth:** `Intro`, `WinList`, `WinLogin`, `WinLoginOTP`, `CharCreate`, `CharSelect`, `PincodeWindow`.
 - **Character & Status:** `BasicInfo`, `WinStats`, `StatusIcons`, `Sense`.
 - **Items & Storage:** `Inventory`, `Equipment`, `SwitchEquip`, `PlayerViewEquip`, `Storage`, `Bank`, `CashShop`, `CashShopIcon`, `CartItems`, `ChangeCart`, `CartDecoration`, `CardIllustration`, `ItemInfo`, `ItemObtain`, `ItemPreview`, `ItemSelection`, `ItemCompare`.
 - **Crafting & Upgrade:** `Refine`, `RefineWeaponSelection`, `Enchant`, `EnchantGrade`, `ItemReform`, `LaphineSys`, `LaphineUpg`, `MakeArrowSelection`, `MakeItemSelection`, `MakeReadBook`.
