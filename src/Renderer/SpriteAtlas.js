@@ -19,6 +19,7 @@
  */
 
 import GraphicsSettings from 'Preferences/Graphics.js';
+import PerfProbe from 'Core/PerfProbe.js';
 
 /**
  * Rows of the palette texture.
@@ -34,7 +35,17 @@ const UNIT_RGBA = 6;
 const UNIT_PALETTES = 7;
 
 /**
- * One texture array, its layers packed in shelves.
+ * Height buckets for shelf packing (px). Keeps small frames and tall frames on
+ * separate shelves so on-demand per-frame packing does not waste vertical space.
+ */
+const SHELF_BUCKETS = [32, 64, 128, 256, 512, 2048];
+
+/** Reusable scratch buffers for single-frame atlas uploads (avoids per-pack allocations) */
+let _uploadIndexBuf = new Uint8Array(256 * 256);
+let _uploadRgbaBuf = new Uint32Array(256 * 256);
+
+/**
+ * One texture array, its layers packed in height-bucketed shelves.
  */
 class ArrayAtlas {
 	/**
@@ -56,11 +67,12 @@ class ArrayAtlas {
 		// Sprite files living on each layer
 		this.use = [];
 
-		// Where the next frame goes
+		// Where the next new shelf strip goes on the active layer
 		this.layer = -1;
-		this.x = 0;
 		this.y = 0;
-		this.shelf = 0;
+
+		// Active open shelf per height bucket: { layer, x, y, height } | null
+		this.shelves = new Array(SHELF_BUCKETS.length).fill(null);
 
 		this.allocate(Math.min(layers, this.maxLayers));
 	}
@@ -103,6 +115,7 @@ class ArrayAtlas {
 		this.updateFilter();
 
 		if (old) {
+			const growT0 = PerfProbe.enabled ? performance.now() : 0;
 			const framebuffer = gl.createFramebuffer();
 			const previous = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);
 			gl.bindFramebuffer(gl.READ_FRAMEBUFFER, framebuffer);
@@ -113,6 +126,10 @@ class ArrayAtlas {
 			gl.bindFramebuffer(gl.READ_FRAMEBUFFER, previous);
 			gl.deleteFramebuffer(framebuffer);
 			gl.deleteTexture(old);
+			if (PerfProbe.enabled) {
+				PerfProbe.endPhase(PerfProbe.PHASE.ATLAS_GROW, growT0);
+				PerfProbe.inc(PerfProbe.COUNTER.ATLAS_GROWS);
+			}
 		}
 
 		for (let i = this.capacity; i < layers; i++) {
@@ -165,14 +182,12 @@ class ArrayAtlas {
 			layer = newLayer;
 		}
 		this.layer = layer;
-		this.x = 0;
 		this.y = 0;
-		this.shelf = 0;
 		return true;
 	}
 
 	/**
-	 * Find room for a w x h rectangle.
+	 * Find room for a w x h rectangle using height-bucketed shelves.
 	 *
 	 * @param {Set} layers - the layers the file being packed is on; a layer
 	 *   joins it (and is counted as used) as soon as the file has a frame on it
@@ -182,29 +197,47 @@ class ArrayAtlas {
 		if (w > this.size || h > this.size) {
 			return null;
 		}
-		if (this.layer < 0 && !this.nextLayer()) {
-			return null;
+
+		// Pick smallest height bucket >= h
+		let bucket = SHELF_BUCKETS.length - 1;
+		for (let i = 0; i < SHELF_BUCKETS.length; ++i) {
+			if (h <= SHELF_BUCKETS[i]) {
+				bucket = i;
+				break;
+			}
 		}
-		if (this.x + w > this.size) {
-			this.y += this.shelf;
-			this.x = 0;
-			this.shelf = 0;
+		const stripH = Math.min(this.size, Math.max(h, Math.min(SHELF_BUCKETS[bucket], this.size)));
+
+		let shelf = this.shelves[bucket];
+		if (shelf && shelf.x + w <= this.size && h <= shelf.height) {
+			const spotLayer = shelf.layer;
+			const spotX = shelf.x;
+			const spotY = shelf.y;
+			shelf.x += w;
+			if (!layers.has(spotLayer)) {
+				layers.add(spotLayer);
+				this.use[spotLayer]++;
+			}
+			return { layer: spotLayer, x: spotX, y: spotY };
 		}
-		if (this.y + h > this.size) {
+
+		// Need a new shelf strip of height stripH
+		if (this.layer < 0 || this.y + stripH > this.size) {
 			if (!this.nextLayer()) {
 				return null;
 			}
 		}
 
-		if (!layers.has(this.layer)) {
-			layers.add(this.layer);
-			this.use[this.layer]++;
+		shelf = { layer: this.layer, x: w, y: this.y, height: stripH };
+		this.y += stripH;
+		this.shelves[bucket] = shelf;
+
+		if (!layers.has(shelf.layer)) {
+			layers.add(shelf.layer);
+			this.use[shelf.layer]++;
 		}
 
-		const spot = { layer: this.layer, x: this.x, y: this.y };
-		this.x += w;
-		this.shelf = Math.max(this.shelf, h);
-		return spot;
+		return { layer: shelf.layer, x: 0, y: shelf.y };
 	}
 
 	/**
@@ -212,48 +245,66 @@ class ArrayAtlas {
 	 */
 	release(layers) {
 		for (const layer of layers) {
-			if (--this.use[layer] === 0 && layer === this.layer) {
-				// Nothing left on the layer being filled: start it over
-				this.x = 0;
-				this.y = 0;
-				this.shelf = 0;
+			if (--this.use[layer] === 0) {
+				for (let i = 0; i < this.shelves.length; ++i) {
+					if (this.shelves[i] && this.shelves[i].layer === layer) {
+						this.shelves[i] = null;
+					}
+				}
+				if (layer === this.layer) {
+					// Nothing left on the layer being filled: start it over
+					this.y = 0;
+				}
 			}
 		}
 	}
 
 	/**
-	 * Copy one shelf of a file's frames to the GPU, with a copy of each
-	 * frame's edge pixels around it, so sampling past its edge reads what
-	 * CLAMP_TO_EDGE read on its own texture.
+	 * Copy one frame to the GPU with a 1-px clamped border around it so sampling
+	 * past its edge reads what CLAMP_TO_EDGE read on its own texture.
 	 *
-	 * @param {Array} spots - { frame, layer, x, y } on one shelf, left to right
+	 * @param {object} frame
+	 * @param {number} layer
+	 * @param {number} x
+	 * @param {number} y
 	 */
-	upload(spots) {
+	uploadFrame(frame, layer, x, y) {
 		const gl = this.gl;
-		const first = spots[0];
-		const last = spots[spots.length - 1];
-		const left = first.x;
-		const width = last.x + last.frame.width + 2 - left;
-		let height = 0;
-		for (const spot of spots) {
-			height = Math.max(height, spot.frame.height + 2);
+		const fw = frame.width;
+		const fh = frame.height;
+		const width = fw + 2;
+		const height = fh + 2;
+		const needed = width * height;
+
+		let pixels;
+		if (this.rgba) {
+			if (_uploadRgbaBuf.length < needed) {
+				let cap = _uploadRgbaBuf.length;
+				while (cap < needed) {
+					cap *= 2;
+				}
+				_uploadRgbaBuf = new Uint32Array(cap);
+			}
+			pixels = _uploadRgbaBuf;
+		} else {
+			if (_uploadIndexBuf.length < needed) {
+				let cap = _uploadIndexBuf.length;
+				while (cap < needed) {
+					cap *= 2;
+				}
+				_uploadIndexBuf = new Uint8Array(cap);
+			}
+			pixels = _uploadIndexBuf;
 		}
 
-		const pixels = this.rgba ? new Uint32Array(width * height) : new Uint8Array(width * height);
+		const src = this.rgba ? new Uint32Array(frame.data.buffer, frame.data.byteOffset, fw * fh) : frame.data;
 
-		for (const { frame, x } of spots) {
-			const fw = frame.width;
-			const fh = frame.height;
-			const src = this.rgba ? new Uint32Array(frame.data.buffer, frame.data.byteOffset, fw * fh) : frame.data;
-			const dx = x - left + 1;
-
-			for (let row = -1; row <= fh; row++) {
-				const srcRow = Math.min(Math.max(row, 0), fh - 1) * fw;
-				const dst = (row + 1) * width + dx;
-				pixels[dst - 1] = src[srcRow];
-				pixels.set(src.subarray(srcRow, srcRow + fw), dst);
-				pixels[dst + fw] = src[srcRow + fw - 1];
-			}
+		for (let row = -1; row <= fh; row++) {
+			const srcRow = Math.min(Math.max(row, 0), fh - 1) * fw;
+			const dst = (row + 1) * width + 1;
+			pixels[dst - 1] = src[srcRow];
+			pixels.set(src.subarray(srcRow, srcRow + fw), dst);
+			pixels[dst + fw] = src[srcRow + fw - 1];
 		}
 
 		gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
@@ -261,15 +312,15 @@ class ArrayAtlas {
 		gl.texSubImage3D(
 			gl.TEXTURE_2D_ARRAY,
 			0,
-			left,
-			first.y,
-			first.layer,
+			x,
+			y,
+			layer,
 			width,
 			height,
 			1,
 			this.rgba ? gl.RGBA : gl.RED,
 			gl.UNSIGNED_BYTE,
-			this.rgba ? new Uint8Array(pixels.buffer) : pixels
+			this.rgba ? new Uint8Array(pixels.buffer, 0, needed * 4) : pixels.subarray(0, needed)
 		);
 	}
 
@@ -325,7 +376,7 @@ class SpriteAtlas {
 		_gl = gl;
 		_generation++;
 		_index = new ArrayAtlas(gl, false, 2048, 8, 32);
-		_rgba = new ArrayAtlas(gl, true, 1024, 4, 32);
+		_rgba = new ArrayAtlas(gl, true, 2048, 4, 32);
 
 		_palettes = gl.createTexture();
 		gl.activeTexture(gl.TEXTURE0 + UNIT_PALETTES);
@@ -366,17 +417,23 @@ class SpriteAtlas {
 	}
 
 	/**
-	 * Where a frame is in the atlas, packing its sprite file on first use.
+	 * Where a frame is in the atlas, packing just this frame on first use.
 	 *
 	 * @param {object} spr - compiled sprite file
 	 * @param {object} frame - one of spr.frames
 	 * @returns {object|null} { rgba, layer, u0, v0, u1, v1 }, or null if it has no room
 	 */
 	static frame(spr, frame) {
-		if (spr._atlasGeneration !== _generation) {
-			pack(spr);
+		if (frame._atlasGen === _generation) {
+			return frame._atlas;
 		}
-		return frame._atlas || null;
+		const packT0 = PerfProbe.enabled ? performance.now() : 0;
+		const rect = packFrame(spr, frame);
+		if (PerfProbe.enabled) {
+			PerfProbe.endPhase(PerfProbe.PHASE.ATLAS_PACK, packT0);
+			PerfProbe.inc(PerfProbe.COUNTER.ATLAS_PACKS);
+		}
+		return rect;
 	}
 
 	/**
@@ -395,6 +452,7 @@ class SpriteAtlas {
 			return -1;
 		}
 
+		const palT0 = PerfProbe.enabled ? performance.now() : 0;
 		const gl = _gl;
 		const row = _paletteNext++;
 		gl.activeTexture(gl.TEXTURE0 + UNIT_PALETTES);
@@ -412,6 +470,9 @@ class SpriteAtlas {
 		);
 		gl.activeTexture(gl.TEXTURE0);
 		_paletteRows.set(texture, row);
+		if (PerfProbe.enabled) {
+			PerfProbe.endPhase(PerfProbe.PHASE.ATLAS_PALETTE, palT0);
+		}
 		return row;
 	}
 
@@ -428,82 +489,73 @@ class SpriteAtlas {
 }
 
 /**
- * Pack every frame of a sprite file, tallest first, and upload it.
+ * Pack a single sprite frame on demand (avoiding uploading 100-300 unused
+ * animation frames when an idle merchant only renders a handful of frames).
  */
-function pack(spr) {
-	spr._atlasGeneration = _generation;
-
-	const placed = [];
-	const owned = [];
-
-	for (const atlas of [_index, _rgba]) {
-		const frames = [];
-		for (let i = 0; i < spr.frames.length; i++) {
-			const frame = spr.frames[i];
-			if (!frame || !!frame.type !== atlas.rgba) {
-				continue;
-			}
+function packFrame(spr, frame) {
+	const generation = _generation;
+	if (!frame || !frame.data || frame.width <= 0 || frame.height <= 0) {
+		if (frame) {
 			frame._atlas = null;
-			if (frame.data && frame.width > 0 && frame.height > 0) {
-				frames.push(frame);
-			}
+			frame._atlasGen = generation;
 		}
-		if (!frames.length) {
-			continue;
-		}
-
-		frames.sort((a, b) => b.height - a.height || b.width - a.width);
-
-		const layers = new Set();
-		const spots = [];
-		for (const frame of frames) {
-			const spot = atlas.place(frame.width + 2, frame.height + 2, layers);
-			if (!spot) {
-				continue;
-			}
-			spot.frame = frame;
-			spots.push(spot);
-
-			const size = atlas.size;
-			frame._atlas = {
-				rgba: atlas.rgba,
-				layer: spot.layer,
-				u0: (spot.x + 1) / size,
-				v0: (spot.y + 1) / size,
-				u1: (spot.x + 1 + frame.width) / size,
-				v1: (spot.y + 1 + frame.height) / size
-			};
-		}
-
-		// One upload per shelf
-		let start = 0;
-		for (let i = 1; i <= spots.length; i++) {
-			if (i === spots.length || spots[i].layer !== spots[start].layer || spots[i].y !== spots[start].y) {
-				atlas.upload(spots.slice(start, i));
-				start = i;
-			}
-		}
-
-		if (layers.size) {
-			owned.push({ atlas, layers });
-		}
-		placed.push(...spots);
+		return null;
 	}
 
-	const generation = _generation;
-	spr._atlasRelease = () => {
-		spr._atlasRelease = null;
-		spr._atlasGeneration = 0;
-		if (generation !== _generation) {
-			return;
-		}
-		for (const { atlas, layers } of owned) {
-			atlas.release(layers);
-		}
-		for (const spot of placed) {
-			spot.frame._atlas = null;
-		}
+	let state = spr._atlasState;
+	if (!state || state.generation !== generation) {
+		state = {
+			generation,
+			indexLayers: new Set(),
+			rgbaLayers: new Set(),
+			frames: []
+		};
+		spr._atlasState = state;
+		spr._atlasGeneration = generation;
+		spr._atlasRelease = () => {
+			spr._atlasRelease = null;
+			spr._atlasState = null;
+			spr._atlasGeneration = 0;
+			if (generation !== _generation) {
+				return;
+			}
+			if (state.indexLayers.size && _index) {
+				_index.release(state.indexLayers);
+			}
+			if (state.rgbaLayers.size && _rgba) {
+				_rgba.release(state.rgbaLayers);
+			}
+			for (let i = 0; i < state.frames.length; ++i) {
+				state.frames[i]._atlas = null;
+				state.frames[i]._atlasGen = 0;
+			}
+		};
+	}
+
+	const atlas = frame.type ? _rgba : _index;
+	const layers = frame.type ? state.rgbaLayers : state.indexLayers;
+	const spot = atlas.place(frame.width + 2, frame.height + 2, layers);
+	if (!spot) {
+		frame._atlas = null;
+		frame._atlasGen = generation;
+		return null;
+	}
+
+	atlas.uploadFrame(frame, spot.layer, spot.x, spot.y);
+
+	const size = atlas.size;
+	const rect = {
+		rgba: atlas.rgba,
+		layer: spot.layer,
+		u0: (spot.x + 1) / size,
+		v0: (spot.y + 1) / size,
+		u1: (spot.x + 1 + frame.width) / size,
+		v1: (spot.y + 1 + frame.height) / size
 	};
+	frame._atlas = rect;
+	frame._atlasGen = generation;
+	state.frames.push(frame);
+	return rect;
 }
 
 /**

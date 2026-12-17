@@ -47,6 +47,7 @@ import PokJukWeatherEffect from 'Renderer/Effects/PokJukWeatherEffect.js';
 import CloudWeatherEffect from 'Renderer/Effects/CloudWeatherEffect.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import Navigation from 'UI/Components/Navigation/Navigation.js';
+import TipBox from 'UI/Components/TipBox/TipBox.js';
 import AdventurerAgency from 'UI/Components/AdventurerAgency/AdventurerAgency.js';
 import RankingTypes from 'DB/Jobs/RankingTypes.js';
 
@@ -921,6 +922,12 @@ const CommandStore = {
 			}
 		}
 	},
+	tip: {
+		description: 'Open or close the tip box.',
+		callback: function () {
+			TipBox.toggle();
+		}
+	},
 	agency: {
 		description: "Toggles the Adventurer's Agency.",
 		callback: function () {
@@ -1092,7 +1099,8 @@ if (Configs.get('development')) {
 // Performance probe readout, when the configuration switches the probe on (Core/PerfProbe.js)
 if (Configs.get('perfProbe')) {
 	CommandStore.perf = {
-		description: 'Performance probe. Usage: /perf [reset|slow|overlay on|off]',
+		description:
+			'Performance probe. Usage: /perf [stats|breakdown|counters|effects|packets|callbacks|slow|loaf|live [ms|off]|report|download [name]|reset|overlay [full|compact|on|off]]',
 		callback: function (text) {
 			const args = text.trim().split(/\s+/).slice(1);
 			const mode = (args[0] || '').toLowerCase();
@@ -1105,12 +1113,119 @@ if (Configs.get('perfProbe')) {
 			if (!mode || mode === 'stats') {
 				const stats = PerfProbe.stats();
 				console.log('[PerfProbe] stats', stats);
+				const top3 = stats.topPhases
+					.slice(0, 3)
+					.map(p => `${p.phase} ${p.avgMs}ms`)
+					.join(', ');
 				this.addText(
-					`${stats.fps} fps over ${stats.drawingSeconds} s of drawing: frame p50 ${stats.frameMs.p50} / p99 ${stats.frameMs.p99} ms, ` +
-						`work ${stats.workMs.avg} ms, ${stats.drawCalls.avg} draws, ${stats.hitches} hitches`,
+					`${stats.fps} fps over ${stats.drawingSeconds} s: frame p50 ${stats.frameMs.p50} / p99 ${stats.frameMs.p99} ms, ` +
+						`work ${stats.workMs.avg} ms, outside ${stats.outsideMs.avg} ms, ${stats.drawCalls.avg} draws, ${stats.hitches} hitches` +
+						(top3 ? ` | top: ${top3}` : ''),
 					this.TYPE.INFO,
 					this.FILTER.PUBLIC_LOG
 				);
+				return;
+			}
+
+			if (mode === 'breakdown' || mode === 'phases') {
+				const rows = PerfProbe.breakdown(args[1] === 'all');
+				console.table(rows);
+				const top5 = rows
+					.slice(0, 5)
+					.map(r => `${r.phase} ${r.avgMs}ms (max ${r.maxMs})`)
+					.join(', ');
+				this.addText(
+					top5 ? `Top phases: ${top5} (full table in console)` : 'No phase data recorded yet.',
+					this.TYPE.INFO,
+					this.FILTER.PUBLIC_LOG
+				);
+				return;
+			}
+
+			if (mode === 'counters') {
+				const rows = PerfProbe.counters(args[1] === 'all');
+				console.table(rows);
+				this.addText(
+					`Logged ${rows.length} frame counters to console.`,
+					this.TYPE.INFO,
+					this.FILTER.PUBLIC_LOG
+				);
+				return;
+			}
+
+			if (mode === 'effects') {
+				const rows = PerfProbe.effects();
+				console.table(rows);
+				this.addText(
+					`Logged ${rows.length} effect classes to console.`,
+					this.TYPE.INFO,
+					this.FILTER.PUBLIC_LOG
+				);
+				return;
+			}
+
+			if (mode === 'packets') {
+				const rows = PerfProbe.packets();
+				console.table(rows);
+				this.addText(`Logged ${rows.length} packet types to console.`, this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+
+			if (mode === 'callbacks') {
+				const rows = PerfProbe.callbacks();
+				console.table(rows);
+				this.addText(
+					`Logged ${rows.length} render callbacks to console.`,
+					this.TYPE.INFO,
+					this.FILTER.PUBLIC_LOG
+				);
+				return;
+			}
+
+			if (mode === 'loaf') {
+				const loaf = PerfProbe.loaf();
+				console.log('[PerfProbe] Long Animation Frames', loaf);
+				if (loaf.recent.length) {
+					console.table(loaf.recent);
+				}
+				this.addText(
+					`${loaf.total} long animation frames (avg blocking ${loaf.avgBlockingMs} ms, style/layout ${loaf.avgStyleLayoutMs} ms).`,
+					this.TYPE.INFO,
+					this.FILTER.PUBLIC_LOG
+				);
+				return;
+			}
+
+			if (mode === 'report') {
+				PerfProbe.report(true);
+				this.addText('Full diagnostic report logged to console.', this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+
+			if (mode === 'download' || mode === 'save' || mode === 'export') {
+				const res = PerfProbe.download(args[1]);
+				this.addText(
+					`Downloaded performance report: ${res.filename} (${(res.bytes / 1024).toFixed(1)} KB)`,
+					this.TYPE.INFO,
+					this.FILTER.PUBLIC_LOG
+				);
+				return;
+			}
+
+			if (mode === 'live') {
+				const arg = (args[1] || '').toLowerCase();
+				if (arg === 'off' || arg === '0') {
+					PerfProbe.live(0);
+					this.addText('Performance live logging OFF.', this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				} else {
+					const ms = parseInt(arg, 10) || 2000;
+					PerfProbe.live(ms);
+					this.addText(
+						`Performance live logging ON (every ${Math.max(500, ms)} ms in console).`,
+						this.TYPE.INFO,
+						this.FILTER.PUBLIC_LOG
+					);
+				}
 				return;
 			}
 
@@ -1135,11 +1250,15 @@ if (Configs.get('perfProbe')) {
 			}
 
 			if (mode === 'overlay') {
-				PerfProbe.overlay((args[1] || 'on').toLowerCase() !== 'off');
+				PerfProbe.overlay((args[1] || 'full').toLowerCase());
 				return;
 			}
 
-			this.addText('Usage: /perf [reset|slow|overlay on|off]', this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+			this.addText(
+				'Usage: /perf [stats|breakdown|counters|effects|packets|callbacks|slow|loaf|live [ms|off]|report|download [name]|reset|overlay [full|compact|on|off]]',
+				this.TYPE.INFO,
+				this.FILTER.PUBLIC_LOG
+			);
 		}
 	};
 }

@@ -17,7 +17,7 @@
 
 - Set `development: true` in ROConfig to enable console output
 - Set `enableConsole: true` for console without full dev mode
-- Set `perfProbe: true` to measure frame times, draw calls, map loads and startup (`src/Core/PerfProbe.js`); read it in game with `/perf`
+- Set `perfProbe: true` to measure frame times, work vs outside-rAF time, per-phase render/entity/overlay/effect/network/asset timings, WebGL call & upload counters, Long Animation Frames, map loads and startup (`src/Core/PerfProbe.js`); read it in game with `/perf [stats|breakdown|counters|effects|packets|callbacks|slow|loaf|live|report|download|reset|overlay]` or `window.PerfProbe.download()` in DevTools
 - ConsoleManager (`src/Utils/ConsoleManager.js`) silences ALL console
   output in production — if you see no logs, check these flags first
 

@@ -26,6 +26,6 @@ export default createBasicInfo({
 	buttonsEvent: 'click',
 	buttonKeyBy: 'id',
 	hasToolbarToggle: true,
-	hideIds: ['replay', 'tipbox'],
+	hideIds: ['replay'],
 	barScale: 1.27
 });

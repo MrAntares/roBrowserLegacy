@@ -29,6 +29,16 @@ EntityRoom.render = () => htmlText;
 EntityRoom.needFocus = false;
 
 /**
+ * @var {boolean} no scrollable regions inside EntityRoom (skips staggered getComputedStyle + MutationObserver)
+ */
+EntityRoom.hasScrollbars = false;
+
+/**
+ * @var {boolean} avoid redundant document.body attach/detach during prepare()
+ */
+EntityRoom.prepareDetached = true;
+
+/**
  * Initialize events
  */
 EntityRoom.init = function init() {};

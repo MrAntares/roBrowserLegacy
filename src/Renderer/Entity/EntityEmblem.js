@@ -10,6 +10,7 @@
 
 import glMatrix from 'Utils/gl-matrix.js';
 import EntityOverlay from 'Renderer/Entity/EntityOverlay.js';
+import Mouse from 'Controls/MouseEventHandler.js';
 
 /**
  * Global methods
@@ -32,12 +33,34 @@ class Emblem {
 	constructor() {
 		this.emblem = null;
 		this.display = false;
-		this.canvas = document.createElement('canvas');
-		this.canvas.className = 'entity-emblem';
-		this.ctx = this.canvas.getContext('2d');
-		this.canvas.style.position = 'absolute';
-		this.canvas.style.zIndex = 1;
+		this._canvas = null;
+		this._ctx = null;
 		this.entity = null;
+		this._lastX = NaN;
+		this._lastY = NaN;
+	}
+
+	_ensureCanvas() {
+		if (!this._canvas) {
+			const canvas = document.createElement('canvas');
+			canvas.className = 'entity-emblem';
+			canvas.style.position = 'absolute';
+			canvas.style.top = '0px';
+			canvas.style.left = '0px';
+			canvas.style.zIndex = 1;
+			this._canvas = canvas;
+			this._ctx = canvas.getContext('2d');
+		}
+		return this._canvas;
+	}
+
+	get canvas() {
+		return this._ensureCanvas();
+	}
+
+	get ctx() {
+		this._ensureCanvas();
+		return this._ctx;
 	}
 
 	/**
@@ -45,7 +68,11 @@ class Emblem {
 	 */
 	remove() {
 		this.display = false;
-		this.canvas.remove();
+		this._lastX = NaN;
+		this._lastY = NaN;
+		if (this._canvas) {
+			this._canvas.remove();
+		}
 	}
 
 	/**
@@ -83,7 +110,7 @@ class Emblem {
 	 * @param {mat4} matrix
 	 */
 	render(matrix) {
-		const canvas = this.canvas;
+		const canvas = this._ensureCanvas();
 
 		// Cast position
 		_pos[0] = 0.0;
@@ -92,19 +119,24 @@ class Emblem {
 		_pos[3] = 1.0;
 
 		// Set the viewport
-		_size[0] = window.innerWidth / 2;
-		_size[1] = window.innerHeight / 2;
+		_size[0] = (Mouse.screen.width || window.innerWidth) * 0.5;
+		_size[1] = (Mouse.screen.height || window.innerHeight) * 0.5;
 
 		// Project point to scene
 		vec4.transformMat4(_pos, _pos, matrix);
 
 		// Calculate position
 		const z = _pos[3] === 0.0 ? 1.0 : 1.0 / _pos[3];
-		_pos[0] = _size[0] + Math.round(_size[0] * (_pos[0] * z));
-		_pos[1] = _size[1] - Math.round(_size[1] * (_pos[1] * z));
+		const px = _size[0] + Math.round(_size[0] * (_pos[0] * z));
+		const py = _size[1] - Math.round(_size[1] * (_pos[1] * z));
 
-		canvas.style.top = (_pos[1] | 0) + 'px';
-		canvas.style.left = ((_pos[0] - canvas.width / 2) | 0) + 'px';
+		const x = (px - canvas.width / 2) | 0;
+		const y = py | 0;
+		if (x !== this._lastX || y !== this._lastY) {
+			this._lastX = x;
+			this._lastY = y;
+			canvas.style.transform = `translate3d(${x}px,${y}px,0)`;
+		}
 
 		// Append to the clipped overlay layer
 		EntityOverlay.append(canvas);

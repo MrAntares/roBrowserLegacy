@@ -93,7 +93,7 @@ Instructions for working on the WebGL renderer, Entity composition system (`src/
 
 **Sprite composition and lifecycle:**
 
-`EntityRender` delegates layered player-sprite capture and composition to `EntityComposer`. The composer caches the combined texture for `SpriteBatch` rendering.
+`EntityRender` draws player layers directly into `SpriteBatch` + `SpriteAtlas` by default on WebGL2 (using the client's per-layer depth slope and two-pass alpha queue), and delegates to `EntityComposer` on non-batched paths or when `ROConfig.entityComposer` is enabled (`true` or `'translucent'`). `EntityComposer.defer()` still queues post-layer additive passes (pulse glow, soul-link outline) regardless of compositing mode.
 
 - `EntityManager` releases cached composites when entities are removed and after batch rendering.
 - `Renderer` resets composites after WebGL context loss.

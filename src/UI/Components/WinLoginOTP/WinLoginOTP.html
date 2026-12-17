@@ -1,0 +1,35 @@
+<div id="WinLoginOTP">
+	<ui-image src="login_interface/bg_newotp1.bmp"></ui-image>
+	<div class="titlebar">
+		<div class="piece left"><ui-image src="basic_interface/titlebar_left.bmp"></ui-image></div>
+		<div class="piece mid"><ui-image src="basic_interface/titlebar_mid.bmp"></ui-image></div>
+		<div class="piece right"><ui-image src="basic_interface/titlebar_right.bmp"></ui-image></div>
+		<div class="base"><ui-image src="basic_interface/sys_base_off.bmp"></ui-image></div>
+		<span class="title">OTP</span>
+		<ui-button
+			class="close"
+			bg="basic_interface/sys_close_off.bmp"
+			hover="basic_interface/sys_close_on.bmp"
+		></ui-button>
+	</div>
+	<div class="desc desc1"></div>
+	<div class="desc desc2"></div>
+	<div class="timer-label"></div>
+	<div class="timer-value">01 : 00</div>
+	<div class="code-label"></div>
+	<input
+		class="otp-code"
+		type="text"
+		maxlength="6"
+		inputmode="numeric"
+		autocomplete="one-time-code"
+		spellcheck="false"
+		value=""
+	/>
+	<ui-button
+		class="btn confirm"
+		bg="login_interface/bt_otp_normal.bmp"
+		hover="login_interface/bt_otp_over.bmp"
+		down="login_interface/bt_otp_press.bmp"
+	></ui-button>
+</div>

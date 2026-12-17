@@ -9,6 +9,8 @@
  * @author Vincent Thibault
  */
 
+import PerfProbe from 'Core/PerfProbe.js';
+
 /**
  * Memory to get back data
  * @var List
@@ -83,9 +85,11 @@ class Thread {
 		}
 
 		const start = performance.now();
+		let processed = 0;
 
 		while (_queueHead < _queue.length) {
 			const item = _queue[_queueHead++];
+			processed++;
 			try {
 				item.fn.apply(null, item.args);
 			} catch (error) {
@@ -94,6 +98,11 @@ class Thread {
 			if (performance.now() - start >= budgetMs) {
 				break;
 			}
+		}
+
+		if (PerfProbe.enabled) {
+			PerfProbe.inc(PerfProbe.COUNTER.THREAD_CALLBACKS, processed);
+			PerfProbe.set(PerfProbe.COUNTER.THREAD_QUEUED, Math.max(0, _queue.length - _queueHead));
 		}
 
 		if (_queueHead >= _queue.length) {
@@ -139,6 +148,8 @@ class Thread {
 	 * @param {object} event
 	 */
 	static receive = event => {
+		const perfOn = PerfProbe.enabled;
+		const perfT0 = perfOn ? performance.now() : 0;
 		const uid = event.data.uid;
 		const type = event.data.type;
 
@@ -158,6 +169,11 @@ class Thread {
 		// Hook Feature
 		if (type && _hook[type]) {
 			_hook[type].call(null, event.data.data, event.data.request);
+		}
+
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.THREAD_RECEIVE, perfT0);
+			PerfProbe.inc(PerfProbe.COUNTER.THREAD_MESSAGES);
 		}
 	};
 

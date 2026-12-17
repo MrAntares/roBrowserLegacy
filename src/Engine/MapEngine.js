@@ -42,6 +42,7 @@ import VendingReport from 'UI/Components/VendingReport/VendingReport.js';
 import ChangeCart from 'UI/Components/ChangeCart/ChangeCart.js';
 import CartDecoration from 'UI/Components/CartDecoration/CartDecoration.js';
 import ShortCut from 'UI/Components/ShortCut/ShortCut.js';
+import QuickSlot from 'UI/Components/QuickSlot/QuickSlot.js';
 import Equipment from 'UI/Components/Equipment/Equipment.js';
 import SwitchEquip from 'UI/Components/SwitchEquip/SwitchEquip.js';
 import ShortCuts from 'UI/Components/ShortCuts/ShortCuts.js';
@@ -85,6 +86,7 @@ import BasicInfo from 'UI/Components/BasicInfo/BasicInfo.js';
 import MiniMap from 'UI/Components/MiniMap/MiniMap.js';
 import SkillList from 'UI/Components/SkillList/SkillList.js';
 import Quest from 'UI/Components/Quest/Quest.js';
+import TipBox from 'UI/Components/TipBox/TipBox.js';
 import PlayerViewEquip from 'UI/Components/PlayerViewEquip/PlayerViewEquip.js';
 import JoystickUI from 'UI/Components/JoystickUI/JoystickUI.js';
 import CashShopIcon from 'UI/Components/CashShopIcon/CashShopIcon.js';
@@ -819,6 +821,7 @@ function onMapChange(pkt) {
 		ShortCuts.append();
 		StatusIcons.append();
 		ShortCut.append();
+		QuickSlot.append();
 		ChatRoomCreate.append();
 		Emoticons.append();
 		SkillList.append();
@@ -857,6 +860,9 @@ function onMapChange(pkt) {
 
 		// Reload plugins
 		PluginManager.init();
+
+		// The tip box, on the first map, when it is shown at start-up (CGameMode::OnInit)
+		TipBox.onFirstMap();
 
 		// Map loaded
 		Network.sendPacket(new PACKET.CZ.NOTIFY_ACTORINIT());
@@ -944,6 +950,7 @@ function cleanGameUI() {
 		[StatusIcons, 'clean'],
 		[ChatBox, 'clean'],
 		[ShortCut, 'clean'],
+		[QuickSlot, 'clean'],
 		[Quest, 'clean'],
 		[PartyFriends, 'clean'],
 		[CashShop, 'clean']
