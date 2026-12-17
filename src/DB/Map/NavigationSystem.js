@@ -46,11 +46,19 @@ export const NaviNpcDistanceTable = [];
 export const NaviDataTable = { npc: {}, map: {}, mob: {}, link: {} };
 
 /**
+ * Goes up every time a navigation table is filled again, so what was built
+ * from the last ones (the window's search index) is known to be stale even
+ * when the new tables have as many rows
+ */
+let naviTablesRevision = 0;
+
+/**
  * Fill NaviDataTable from Navi_Data.lub's Navi_Data_NPC, _Map, _Mob and _Link
  *
  * @param {Object|null} json {npc, map, mob, link}
  */
 export function fillNaviData(json) {
+	naviTablesRevision++;
 	for (const key of Object.keys(NaviDataTable)) {
 		const names = json && json[key];
 		NaviDataTable[key] = names && typeof names === 'object' && !Array.isArray(names) ? names : {};
@@ -66,6 +74,7 @@ export function fillNaviData(json) {
  * @param {Array|Object|null} json
  */
 export function fillNaviTable(table, json) {
+	naviTablesRevision++;
 	table.length = 0;
 	if (json) {
 		Object.assign(table, normalizeLuaTable(json));
@@ -635,7 +644,8 @@ export function createNavigationSystem(DB) {
 				),
 				npcs: NaviNpcTable,
 				mobs: NaviMobTable,
-				names: NaviDataTable
+				names: NaviDataTable,
+				revision: naviTablesRevision
 			};
 		}
 	};
