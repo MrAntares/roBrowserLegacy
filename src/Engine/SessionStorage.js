@@ -68,6 +68,7 @@ export default {
 	guildPermission: 0,
 	guildName: '',
 	isGuildMaster: false,
+	guildOnlineCount: 0, // GuildInfo::onlineMemberCount, from ZC_GUILD_INFO
 
 	Playing: false,
 	hasCart: false,

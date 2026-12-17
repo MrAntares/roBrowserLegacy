@@ -124,6 +124,7 @@ import BattlegroundEngine from './MapEngine/Battleground.js';
 import ClanEngine from './MapEngine/Clan.js';
 import CashShopEngine from './MapEngine/CashShop.js';
 import BankEngine from './MapEngine/Bank.js';
+import EntryQueueEngine from './MapEngine/EntryQueue.js';
 import AchievementEngine from './MapEngine/Achievement.js';
 import MovementController from './MapEngine/MovementController.js';
 import ChatRoom from 'UI/Components/ChatRoom/ChatRoom.js';
@@ -362,6 +363,9 @@ class MapEngine {
 			if (Configs.get('enableBank')) {
 				BankEngine.init();
 			}
+
+			// Every server: the battle button checks the current one's version
+			EntryQueueEngine.init();
 
 			// Prepare UI
 			Escape.prepare();
@@ -645,6 +649,7 @@ function onConnectionAccepted(pkt) {
 	Session.isPartyLeader = false;
 	Session.hasGuild = false;
 	Session.guildPermission = 0;
+	Session.guildOnlineCount = 0;
 	GuildEngine.resetForNewCharacter();
 
 	// No reply comes for an /ex or /in sent on the previous connection
@@ -935,6 +940,8 @@ function cleanGameUI() {
 	// The dungeon belongs to this character's session (CLoginMode clears
 	// memorialWindowOpen when it connects to a zone server)
 	MemorialDungeon.close();
+	// an engine, not a UI component: it has no __loaded, so the task list below would skip it
+	EntryQueueEngine.clean();
 	AgencyJoinRequest.clean();
 
 	const tasks = [
