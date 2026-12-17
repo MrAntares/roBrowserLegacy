@@ -28,13 +28,22 @@ const MAX_COLORS_PER_PALETTE = 8;
  */
 function RenderCanvas3D(isBlendModeOne) {
 	// Nothing to render ?
-	if (!this.image.texture || !this.color[3]) {
+	if (!this.color[3]) {
 		return;
 	}
 
-	// Inside a batch (the entity pass): record it, SpriteBatch draws it later
+	// Inside a batch (the entity pass): record it, SpriteBatch draws it later.
+	// Allow texture === null when image.frame && image.spr are provided so
+	// SpriteAtlas can pack the frame without triggering lazy standalone GL uploads.
 	if (SpriteBatch.active) {
+		if (!this.image.texture && !(this.image.frame && this.image.spr)) {
+			return;
+		}
 		RecordCanvas3D.call(this, isBlendModeOne);
+		return;
+	}
+
+	if (!this.image.texture) {
 		return;
 	}
 
@@ -163,13 +172,17 @@ function RecordCanvas3D(isBlendModeOne) {
 					palette = null;
 				}
 			}
-		} else if (texture === null) {
+		} else if (texture === null && image.frame.width > 0 && image.frame.height > 0) {
 			// Fallback outside the atlas: trigger lazy per-frame WebGLTexture upload
 			texture = image.frame.texture;
 		}
 	}
 	image.frame = null;
 	image.spr = null;
+
+	if (source === SpriteBatch.SOURCE_OWN && !texture) {
+		return;
+	}
 
 	const data = SpriteBatch.record(
 		this.shadowQueue ? SpriteBatch.SHADOW : SpriteBatch.MAIN,
