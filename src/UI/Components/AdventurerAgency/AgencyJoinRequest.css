@@ -1,0 +1,72 @@
+/*
+ * UIRequestJoinPartyWnd: 220x160 on bg_agency_admit, controls placed by
+ * OnCreate.
+ */
+#AgencyJoinRequest {
+	width: 220px;
+	height: 160px;
+}
+
+/* The job's icon, its name as tooltip, the level centred under it */
+#AgencyJoinRequest .job {
+	position: absolute;
+	left: 12px;
+	top: 29px;
+	width: 25px;
+	height: 25px;
+	background-repeat: no-repeat;
+}
+#AgencyJoinRequest .level {
+	top: 56px;
+	height: 14px;
+	line-height: 14px;
+}
+
+/* UITextViewer: lines 18px apart from (3, 4) */
+#AgencyJoinRequest .details,
+#AgencyJoinRequest .blockText {
+	position: absolute;
+	box-sizing: border-box;
+	padding: 2px 3px 0;
+	overflow: hidden;
+	word-wrap: break-word;
+}
+#AgencyJoinRequest .details {
+	left: 43px;
+	top: 30px;
+	width: 167px;
+	height: 60px;
+	line-height: 18px;
+}
+#AgencyJoinRequest .details.wrapped {
+	top: 20px;
+}
+#AgencyJoinRequest .blockText {
+	left: 31px;
+	top: 81px;
+	width: 182px;
+	height: 47px;
+	line-height: 15px;
+	background: #bcc6d7;
+}
+
+/* UICheckBox: btn_block_on / _off */
+#AgencyJoinRequest .block {
+	position: absolute;
+	left: 7px;
+	top: 81px;
+	width: 24px;
+	height: 47px;
+	background-repeat: no-repeat;
+	cursor: pointer;
+}
+
+#AgencyJoinRequest .basic {
+	top: 136px;
+}
+#AgencyJoinRequest .accept {
+	left: 122px;
+}
+#AgencyJoinRequest .refuse {
+	left: 169px;
+}

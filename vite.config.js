@@ -34,6 +34,12 @@ const _proxy = {
 		secure: false,
 		ws: false
 	},
+	'/party': {
+		target: webTarget,
+		changeOrigin: true,
+		secure: false,
+		ws: false
+	},
 	'/userconfig': {
 		target: webTarget,
 		changeOrigin: true,

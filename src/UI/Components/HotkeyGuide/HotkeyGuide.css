@@ -1,0 +1,235 @@
+/*
+ * UIHotkeyGuideWnd: a 934x498 UIFrameWnd over bg_shortcuts.bmp, its
+ * buttons placed by OnCreate and its texts by Paint.
+ */
+:host {
+	top: 0;
+	left: 0;
+}
+
+#HotkeyGuide {
+	position: relative;
+	width: 934px;
+	height: 498px;
+	/* "Gulim" text, which an English client draws in Arial */
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	/* GDI puts a 12px capital 3px under the text's y; a 16px line does too */
+	line-height: 16px;
+	color: #25262b;
+	user-select: none;
+}
+
+#HotkeyGuide .bg {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 934px;
+	height: 498px;
+}
+
+/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+#HotkeyGuide .titlebar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	height: 17px;
+}
+#HotkeyGuide .titlebar .piece {
+	position: absolute;
+	top: 0;
+	width: 12px;
+	height: 17px;
+	background-repeat: repeat-x;
+}
+#HotkeyGuide .titlebar .left {
+	left: 0;
+}
+#HotkeyGuide .titlebar .mid {
+	left: 12px;
+	right: 12px;
+	width: auto;
+}
+#HotkeyGuide .titlebar .right {
+	right: 0;
+}
+/* The title at (18, 3) in black over a white copy at (19, 4) */
+#HotkeyGuide .titlebar .title {
+	position: absolute;
+	left: 18px;
+	top: 0;
+	right: 20px;
+	height: 17px;
+	line-height: 23px;
+	white-space: nowrap;
+	overflow: hidden;
+	color: black;
+	text-shadow: 1px 1px white;
+	pointer-events: none;
+}
+
+/* AddBaseButton at (3, 3), AddCloseButton at (width - 14, 3) */
+#HotkeyGuide .sys {
+	position: absolute;
+	top: 3px;
+	width: 11px;
+	height: 11px;
+}
+#HotkeyGuide .sys.base {
+	left: 3px;
+}
+#HotkeyGuide .sys.close {
+	left: 920px;
+}
+
+/* The lit keys (DrawKey), under the labels */
+#HotkeyGuide .lit .piece {
+	position: absolute;
+	background-repeat: repeat-x;
+	pointer-events: none;
+}
+
+/* DrawKeyLabel: 12px, 0x2B2625, centred unless the key says otherwise */
+#HotkeyGuide .label {
+	position: absolute;
+	box-sizing: border-box;
+	height: 16px;
+	text-align: center;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+/* Paint's captions: DrawCenteredText at (x, y) across a width */
+#HotkeyGuide .caption {
+	position: absolute;
+	height: 16px;
+	text-align: center;
+	white-space: nowrap;
+	pointer-events: none;
+}
+#HotkeyGuide .caption.option {
+	left: 4px;
+	top: 32px;
+	width: 75px;
+}
+#HotkeyGuide .caption.skills {
+	left: 207px;
+	top: 34px;
+	width: 159px;
+	font-size: 11px;
+	line-height: 14px;
+	color: #242c5b;
+}
+#HotkeyGuide .caption.capture {
+	left: 604px;
+	top: 32px;
+	width: 75px;
+}
+#HotkeyGuide .caption.zoom {
+	left: 791px;
+	top: 313px;
+	width: 102px;
+}
+#HotkeyGuide .caption.move {
+	left: 770px;
+	top: 346px;
+	width: 55px;
+}
+#HotkeyGuide .caption.rotate {
+	left: 859px;
+	top: 346px;
+	width: 55px;
+}
+
+/* UIBasicButton (118x20): btn_*_left, btn_*_mid tiled, btn_*_right; the
+   text centred, with a shadow at (+1, +1) */
+#HotkeyGuide .tab {
+	position: absolute;
+	box-sizing: border-box;
+	width: 118px;
+	height: 20px;
+	padding: 0 6px;
+	line-height: 20px;
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+	touch-action: none;
+	color: black;
+	text-shadow: 1px 1px #d7d7d7;
+	background-image: var(--out-mid);
+	background-repeat: repeat-x;
+	background-clip: content-box;
+	background-origin: content-box;
+}
+#HotkeyGuide .tab::before,
+#HotkeyGuide .tab::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	width: 6px;
+	height: 20px;
+}
+#HotkeyGuide .tab::before {
+	left: 0;
+	background-image: var(--out-left);
+}
+#HotkeyGuide .tab::after {
+	right: 0;
+	background-image: var(--out-right);
+}
+#HotkeyGuide .tab:hover {
+	text-shadow: 1px 1px #96a7c7;
+	background-image: var(--over-mid);
+}
+#HotkeyGuide .tab:hover::before {
+	background-image: var(--over-left);
+}
+#HotkeyGuide .tab:hover::after {
+	background-image: var(--over-right);
+}
+/* Pressed: white at (x, y) under black at (x + 1, y + 1) */
+#HotkeyGuide .tab.pressed {
+	color: white;
+	text-shadow: 1px 1px black;
+	background-image: var(--press-mid);
+}
+#HotkeyGuide .tab.pressed::before {
+	background-image: var(--press-left);
+}
+#HotkeyGuide .tab.pressed::after {
+	background-image: var(--press-right);
+}
+
+/* Each action's key: bold, 0x3951A5, centred in 100px at (156, 315) */
+#HotkeyGuide .entries .key {
+	position: absolute;
+	width: 100px;
+	height: 16px;
+	text-align: center;
+	white-space: nowrap;
+	font-weight: bold;
+	color: #3951a5;
+	pointer-events: none;
+}
+
+/* ID_HOTKEY_SETTINGS (UIBmpTextButton) at (763, 462) */
+#HotkeyGuide .settings {
+	position: absolute;
+	left: 763px;
+	top: 462px;
+	width: 156px;
+	height: 25px;
+	line-height: 26px;
+	text-align: center;
+	white-space: nowrap;
+	color: black;
+	text-shadow: 1px 1px #d7d7d7;
+}
+#HotkeyGuide .settings:hover {
+	text-shadow: 1px 1px #96a7c7;
+}
+#HotkeyGuide .settings:active {
+	color: white;
+	text-shadow: 1px 1px black;
+}

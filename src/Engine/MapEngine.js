@@ -126,6 +126,7 @@ import EntryQueueEngine from './MapEngine/EntryQueue.js';
 import AchievementEngine from './MapEngine/Achievement.js';
 import MovementController from './MapEngine/MovementController.js';
 import ChatRoom from 'UI/Components/ChatRoom/ChatRoom.js';
+import AgencyJoinRequest from 'UI/Components/AdventurerAgency/AgencyJoinRequest.js';
 import { reapplyPlayerStatuses } from 'Renderer/Effects/RagEffect/StatusChange.js';
 
 /**
@@ -935,6 +936,7 @@ function cleanGameUI() {
 	MemorialDungeon.close();
 	// an engine, not a UI component: it has no __loaded, so the task list below would skip it
 	EntryQueueEngine.clean();
+	AgencyJoinRequest.clean();
 
 	const tasks = [
 		[BasicInfo, 'remove'],
