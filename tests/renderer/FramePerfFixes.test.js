@@ -196,23 +196,3 @@ describe('EntityComposer WebGL2 SpriteBatch bypass', () => {
 		EntityComposer.end();
 	});
 });
-
-describe('Texture retained blob ownership', () => {
-	it('tracks and releases retained blob URLs without revoking unknown URLs', async () => {
-		const Texture = (await import('Utils/Texture.js')).default;
-		const revokeSpy = vi.fn();
-		const origRevoke = URL.revokeObjectURL;
-		URL.revokeObjectURL = revokeSpy;
-		try {
-			Texture.retainBlob('blob:cached-bmp');
-			expect(Texture.releaseBlob('blob:other')).toBe(false);
-			expect(revokeSpy).not.toHaveBeenCalled();
-
-			expect(Texture.releaseBlob('blob:cached-bmp')).toBe(true);
-			expect(revokeSpy).toHaveBeenCalledWith('blob:cached-bmp');
-			expect(Texture.releaseBlob('blob:cached-bmp')).toBe(false);
-		} finally {
-			URL.revokeObjectURL = origRevoke;
-		}
-	});
-});

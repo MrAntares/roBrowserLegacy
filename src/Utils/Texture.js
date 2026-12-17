@@ -19,26 +19,6 @@ import GIF from 'Vendors/libgif.js';
 const Texture = {};
 
 /**
- * Blob URLs owned by MemoryManager (must not be auto-revoked by Texture.load
- * when a consumer passes a cached BMP URL back into Texture.load).
- */
-const _retainedBlobs = new Set();
-
-Texture.retainBlob = function retainBlob(url) {
-	if (typeof url === 'string' && url.startsWith('blob:')) {
-		_retainedBlobs.add(url);
-	}
-};
-
-Texture.releaseBlob = function releaseBlob(url) {
-	if (typeof url === 'string' && _retainedBlobs.delete(url)) {
-		URL.revokeObjectURL(url);
-		return true;
-	}
-	return false;
-};
-
-/**
  * Texture Constructor
  *
  * @param {string|object} data
@@ -74,8 +54,8 @@ Texture.load = function load(data, oncomplete) {
 	img.decoding = 'async';
 	img.src = data;
 	img.onload = function OnLoadClosure() {
-		// Clean up transient worker blob (keep MemoryManager-retained blobs intact)
-		if (typeof data === 'string' && data.startsWith('blob:') && !_retainedBlobs.has(data)) {
+		// Clean up Blob
+		if (typeof data === 'string' && data.startsWith('blob:')) {
 			URL.revokeObjectURL(data);
 		}
 
@@ -92,7 +72,7 @@ Texture.load = function load(data, oncomplete) {
 		oncomplete.apply(canvas, args);
 	};
 	img.onerror = function OnErrorClosure() {
-		if (typeof data === 'string' && data.startsWith('blob:') && !_retainedBlobs.has(data)) {
+		if (typeof data === 'string' && data.startsWith('blob:')) {
 			URL.revokeObjectURL(data);
 		}
 

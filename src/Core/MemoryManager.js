@@ -13,7 +13,6 @@
 import MemoryItem from 'Core/MemoryItem.js';
 import Configs from 'Core/Configs.js';
 import PerfProbe from 'Core/PerfProbe.js';
-import Texture from 'Utils/Texture.js';
 
 /**
  * List of files in memory
@@ -300,12 +299,10 @@ class MemoryManager {
 					}
 					break;
 
-				// If file is a blob, remove it (wav, mp3, lua, lub, txt, bmp, ...)
+				// If file is a blob, remove it (wav, mp3, lua, lub, txt, ...)
 				default:
 					if (file.match && file.match(/^blob:/)) {
-						if (!Texture.releaseBlob(file)) {
-							URL.revokeObjectURL(file);
-						}
+						URL.revokeObjectURL(file);
 					}
 					break;
 			}

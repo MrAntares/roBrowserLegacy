@@ -108,11 +108,9 @@ export default class ClientEffectRenderer {
 		if (tick < this.startTick) {
 			return;
 		}
-		const due = Math.min(Math.floor((tick - this.startTick) / RAG_TICK_MS) + 1, this.ticks + MAX_CATCH_UP);
-		if (due - this.ticks >= MAX_CATCH_UP) {
-			// a long stall (hidden tab): no catching up on what nobody saw
-			this.startTick = tick - this.ticks * RAG_TICK_MS;
-		}
+		const target = Math.floor((tick - this.startTick) / RAG_TICK_MS) + 1;
+		const due = Math.min(target, this.ticks + MAX_CATCH_UP);
+		const discarded = target > due;
 		while (this.ticks < due) {
 			this.ticks++;
 			// EffectLists::Update: an effect whose actor is gone retires
@@ -121,6 +119,10 @@ export default class ClientEffectRenderer {
 				return;
 			}
 			this.effect.Update(this.aid);
+		}
+		if (discarded) {
+			// a long stall (hidden tab): align clock to completed ticks so the next frame resumes cleanly
+			this.startTick = tick - (this.ticks - 1) * RAG_TICK_MS;
 		}
 		_ticked.add(this.effect);
 	}
@@ -179,15 +181,17 @@ export class ClientEffectGroupRenderer extends ClientEffectRenderer {
 		if (tick < this.startTick) {
 			return;
 		}
-		const due = Math.min(Math.floor((tick - this.startTick) / RAG_TICK_MS) + 1, this.ticks + MAX_CATCH_UP);
-		if (due - this.ticks >= MAX_CATCH_UP) {
-			this.startTick = tick - this.ticks * RAG_TICK_MS;
-		}
+		const target = Math.floor((tick - this.startTick) / RAG_TICK_MS) + 1;
+		const due = Math.min(target, this.ticks + MAX_CATCH_UP);
+		const discarded = target > due;
 		while (this.ticks < due) {
 			this.ticks++;
 			for (const effect of this.effects) {
 				effect.Update(0);
 			}
+		}
+		if (discarded) {
+			this.startTick = tick - (this.ticks - 1) * RAG_TICK_MS;
 		}
 		for (const effect of this.effects) {
 			_ticked.add(effect);

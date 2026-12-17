@@ -424,23 +424,7 @@ async function onFileLoaded(data, error, input) {
 						}
 						return;
 					}
-					if (
-						typeof this.toBlob === 'function' &&
-						typeof URL !== 'undefined' &&
-						typeof URL.createObjectURL === 'function'
-					) {
-						this.toBlob(blob => {
-							if (blob) {
-								const url = URL.createObjectURL(blob);
-								Texture.retainBlob(url);
-								Memory.set(input.filename, url, error);
-							} else {
-								Memory.set(input.filename, this.toDataURL(), error);
-							}
-						}, 'image/png');
-					} else {
-						Memory.set(input.filename, this.toDataURL(), error);
-					}
+					Memory.set(input.filename, this.toDataURL(), error);
 					if (PerfProbe.enabled) {
 						PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_BMP, t0);
 					}

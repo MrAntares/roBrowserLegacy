@@ -277,3 +277,108 @@ describe('PrimRenderQueue queues (CRenderer::Submit, CRendererDX9::DrawQueues)',
 		]);
 	});
 });
+
+describe('ClientEffectRenderer & ClientEffectGroupRenderer catch-up clock', () => {
+	it('preserves every tick at steady 20 FPS (50 ms frames) without dropping the frame after a 4-tick catch-up', async () => {
+		const { default: ClientEffectRenderer, ClientEffectGroupRenderer } =
+			await import('Renderer/Effects/RagEffect/ClientEffectRenderer.js');
+
+		const singleUpdates = [];
+		const single = Object.create(ClientEffectRenderer.prototype);
+		single.aid = 1;
+		single.startTick = 0;
+		single.ticks = 0;
+		single.needCleanUp = false;
+		single.effect = {
+			retiredFromList: false,
+			IsAlive: () => true,
+			Update: () => {
+				singleUpdates[singleUpdates.length - 1]++;
+			}
+		};
+
+		const groupUpdates = [];
+		const group = Object.create(ClientEffectGroupRenderer.prototype);
+		group.startTick = 0;
+		group.ticks = 0;
+		group.needCleanUp = false;
+		group.effects = [
+			{
+				Update: () => {
+					groupUpdates[groupUpdates.length - 1]++;
+				}
+			}
+		];
+
+		for (let t = 0; t <= 450; t += 50) {
+			singleUpdates.push(0);
+			groupUpdates.push(0);
+			single.render(gl, t);
+			group.render(gl, t);
+		}
+
+		// t=0: 1, t=50..350: 3 each (x7), t=400: 4 (fits MAX_CATCH_UP), t=450: 3 (not 0)
+		expect(singleUpdates).toEqual([1, 3, 3, 3, 3, 3, 3, 3, 4, 3]);
+		expect(groupUpdates).toEqual([1, 3, 3, 3, 3, 3, 3, 3, 4, 3]);
+		expect(single.startTick).toBe(0);
+		expect(group.startTick).toBe(0);
+	});
+
+	it('caps catch-up after a hidden-tab stall and aligns the clock to completed ticks for the next frame', async () => {
+		const { default: ClientEffectRenderer, ClientEffectGroupRenderer } =
+			await import('Renderer/Effects/RagEffect/ClientEffectRenderer.js');
+
+		const makeSingle = () => {
+			let updates = 0;
+			const inst = Object.create(ClientEffectRenderer.prototype);
+			inst.aid = 1;
+			inst.startTick = 0;
+			inst.ticks = 0;
+			inst.needCleanUp = false;
+			inst.effect = {
+				retiredFromList: false,
+				IsAlive: () => true,
+				Update: () => {
+					updates++;
+				}
+			};
+			return { inst, take: () => { const n = updates; updates = 0; return n; } };
+		};
+
+		const makeGroup = () => {
+			let updates = 0;
+			const inst = Object.create(ClientEffectGroupRenderer.prototype);
+			inst.startTick = 0;
+			inst.ticks = 0;
+			inst.needCleanUp = false;
+			inst.effects = [
+				{
+					Update: () => {
+						updates++;
+					}
+				}
+			];
+			return { inst, take: () => { const n = updates; updates = 0; return n; } };
+		};
+
+		for (const { inst, take } of [makeSingle(), makeGroup()]) {
+			inst.render(gl, 0);
+			expect(take()).toBe(1);
+			inst.render(gl, 16);
+			expect(take()).toBe(1);
+
+			// 5-second hidden-tab stall: capped to 4 updates and clock rebased to completed ticks
+			inst.render(gl, 5016);
+			expect(take()).toBe(4);
+			expect(inst.ticks).toBe(6);
+
+			// Next frame 16 ms later advances cleanly by 1 tick
+			inst.render(gl, 5032);
+			expect(take()).toBe(1);
+
+			// Next frame 50 ms later advances cleanly by 3 ticks
+			inst.render(gl, 5082);
+			expect(take()).toBe(3);
+		}
+	});
+});
