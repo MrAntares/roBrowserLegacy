@@ -11,7 +11,7 @@
 import Client from 'Core/Client.js';
 import DB from 'DB/DBManager.js';
 import TextEncoding from 'Utils/CodepageManager.js';
-import { TABS, readEntries, tableName } from './DressRoomData.js';
+import { TABS, filterTabEntries, readEntries, tableName } from './DressRoomData.js';
 
 const FILES = ['dressroom/dress_f.lub', 'dressroom/jobdresslist.lub'];
 
@@ -123,7 +123,10 @@ function readTable(name, job) {
  * @return {Array<Array<{name: string, value: number}>>} one list per tab
  */
 export function lists(sex, job) {
-	return TABS.map(tab => readTable(tableName(tab.table, sex), tab.byJob ? job : undefined));
+	const doram = DB.isDoram(job);
+	return TABS.map(tab =>
+		filterTabEntries(readTable(tableName(tab.table, sex), tab.byJob ? job : undefined), tab, doram)
+	);
 }
 
 export default { load, lists };

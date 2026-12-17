@@ -88,6 +88,30 @@ export function selectedValue(entries, selected) {
 }
 
 /**
+ * EquipmentResourceMgr::GetHeadName / GetHeadPalName: Doram sprites only cover
+ * hairstyles 1..10 (anything outside draws style 10).
+ */
+export const DORAM_HEAD_MIN = 1;
+export const DORAM_HEAD_MAX = 10;
+
+/**
+ * Filter a tab's entries to values the job's sprites can render.
+ * Client dressroom lua has no separate Doram hairstyle table, so the shared
+ * list is filtered to supported Doram IDs before matching or displaying.
+ *
+ * @param {Array<{name: string, value: number}>} entries
+ * @param {{look: string}} tab
+ * @param {boolean} isDoram
+ * @return {Array<{name: string, value: number}>}
+ */
+export function filterTabEntries(entries, tab, isDoram) {
+	if (isDoram && tab.look === 'head') {
+		return entries.filter(entry => entry.value >= DORAM_HEAD_MIN && entry.value <= DORAM_HEAD_MAX);
+	}
+	return entries;
+}
+
+/**
  * The ◀ and ▶ buttons (ID_LEFT, ID_RIGHT): the preview turns through the 8 directions
  *
  * @param {number} direction

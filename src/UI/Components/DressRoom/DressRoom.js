@@ -99,6 +99,7 @@ DressRoom.open = function open() {
 		// UIWindowMgr::EnsureWindow: CenterOnViewportX(200), ScaleByScreenHeight(200) + 46
 		this._host.style.left = Math.max(0, Math.floor((Renderer.width - 640) / 2) + 200) + 'px';
 		this._host.style.top = Math.max(0, Math.floor((Renderer.height * 200) / 480) + 46) + 'px';
+		this._fixPositionOverflow();
 
 		fillCombo();
 		showTab(0);
@@ -288,8 +289,7 @@ function renderPreview() {
 
 	_savedColor.set(entity.effectColor);
 	entity.effectColor.set(_cleanColor);
-	Camera.direction = 0;
-	entity.direction = _direction;
+	entity.direction = (_direction - Camera.direction + 8) % 8;
 	entity.headDir = 0;
 	entity.action = entity.ACTION.IDLE;
 	entity.animation = _animation;
