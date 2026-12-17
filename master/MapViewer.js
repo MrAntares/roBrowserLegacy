@@ -10592,6 +10592,7 @@ safe-buffer/index.js:
 (*! safe-buffer. MIT License. Feross Aboukhadijeh <https://feross.org/opensource> *)
 */
 // src/Utils/CodepageManager.js
+var CodepageManager_exports = /* @__PURE__ */ __exportAll({ default: () => CodepageManager });
 /**
 * Smart decode helper.
 *
@@ -81275,6 +81276,7 @@ var init_SessionStorage = __esmMin((() => {
 		guildPermission: 0,
 		guildName: "",
 		isGuildMaster: false,
+		guildOnlineCount: 0,
 		Playing: false,
 		hasCart: false,
 		CartNum: 0,
@@ -140525,7 +140527,7 @@ var init_SkillInfo = __esmMin((() => {
 * @param {?Object} json - SKILL_DELAY_LIST as JSON, keyed by skill id
 */
 function setSkillDelayList(json) {
-	_list$6 = json && typeof json === "object" ? json : null;
+	_list$7 = json && typeof json === "object" ? json : null;
 }
 /**
 * Whether the client data has a delay list at all.
@@ -140533,7 +140535,7 @@ function setSkillDelayList(json) {
 * @returns {boolean}
 */
 function hasSkillDelayList() {
-	return _list$6 !== null;
+	return _list$7 !== null;
 }
 /**
 * Lua tables keyed 1..n come back as arrays, others as objects: give
@@ -140558,7 +140560,7 @@ function getSkillDelayList(skillId, { elementalSize = 0 } = {}) {
 	const maxLv = SkillInfo[skillId]?.MaxLv | 0;
 	const rows = Array.from({ length: Math.max(maxLv, 0) }, () => ({}));
 	let flag = 0;
-	const entry = _list$6?.[skillId];
+	const entry = _list$7?.[skillId];
 	if (entry && typeof entry === "object") {
 		for (const [, v] of _levelEntries(entry.SkillFlag)) flag += Number(v) || 0;
 		SKILL_DELAY_FIELDS.forEach((name, type) => {
@@ -140589,7 +140591,7 @@ function getElementalSize(job) {
 	if (job >= 20816 && job <= 20820) return 3;
 	return 0;
 }
-var SKILL_DELAY_FIELDS, SKILL_DELAY_FLAG, SKILL_DELAY_LUA_GLOBALS, _list$6;
+var SKILL_DELAY_FIELDS, SKILL_DELAY_FLAG, SKILL_DELAY_LUA_GLOBALS, _list$7;
 var init_SkillDelayList = __esmMin((() => {
 	init_SkillInfo();
 	init_SkillConst();
@@ -140607,7 +140609,7 @@ var init_SkillDelayList = __esmMin((() => {
 		SKFLAG_NOREDUCT: SKILL_DELAY_FLAG.NOREDUCT,
 		SKFLAG_DISABLE_FIXEDCASTING_REDUCTION: SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION
 	});
-	_list$6 = null;
+	_list$7 = null;
 }));
 // src/Core/LuaModuleLoader.js
 var DEFAULT_SEARCH_PATHS, OPTIONAL_RUNTIME_PATTERNS, _bufferCache, _inflight, _failureReasons, _vfsGeneration, _remoteGeneration, _lastClientLoadFile, _vmState, _dependencyTrackers, _vmProvenance, _requireStacks, BUILTIN_LUA_MODULES, _config$1, LUA_BOOTSTRAP_SCRIPT, LuaModuleLoader;
@@ -142258,6 +142260,14 @@ end
 	};
 }));
 // src/DB/Loaders/LuaRuntime.js
+var LuaRuntime_exports = /* @__PURE__ */ __exportAll({
+	HO_AI: () => HO_AI,
+	MER_AI: () => MER_AI,
+	default_HO_AI: () => default_HO_AI,
+	default_MER_AI: () => default_MER_AI,
+	lua: () => lua,
+	startLua: () => startLua
+});
 async function createLuaVMs() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
@@ -147859,7 +147869,7 @@ function pointInstances(first) {
 	gl.vertexAttribPointer(attribute.aAngleDepthShadowCap, 4, gl.FLOAT, false, STRIDE$1, base + 64);
 	gl.vertexAttribPointer(attribute.aSource, 3, gl.FLOAT, false, STRIDE$1, base + 80);
 }
-var mat4$24, FLOATS, STRIDE$1, SOURCE_OWN, SOURCE_INDEX, SOURCE_RGBA, PALETTE_NONE, PALETTE_OWN, QUEUE_SHADOW, QUEUE_MAIN, Queue$1, Run, _gl$5, _program$40, _vao, _quad, _instanceBuffer$3, _upload, _active$4, _queues$1, _modelView$2, _viewModel, _projection, _fogColor, _frame$1, _glState, SpriteBatch;
+var mat4$24, FLOATS, STRIDE$1, SOURCE_OWN, SOURCE_INDEX, SOURCE_RGBA, PALETTE_NONE, PALETTE_OWN, QUEUE_SHADOW, QUEUE_MAIN, Queue$1, Run, _gl$5, _program$40, _vao, _quad, _instanceBuffer$3, _upload, _active$4, _queues$2, _modelView$2, _viewModel, _projection, _fogColor, _frame$1, _glState, SpriteBatch;
 var init_SpriteBatch = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -147918,7 +147928,7 @@ var init_SpriteBatch = __esmMin((() => {
 	_instanceBuffer$3 = null;
 	_upload = /* @__PURE__ */ new Float32Array(0);
 	_active$4 = false;
-	_queues$1 = [new Queue$1(), new Queue$1()];
+	_queues$2 = [new Queue$1(), new Queue$1()];
 	_modelView$2 = /* @__PURE__ */ new Float32Array(16);
 	_viewModel = /* @__PURE__ */ new Float32Array(16);
 	_projection = /* @__PURE__ */ new Float32Array(16);
@@ -148052,8 +148062,8 @@ var init_SpriteBatch = __esmMin((() => {
 			_quad = null;
 			_instanceBuffer$3 = null;
 			_active$4 = false;
-			_queues$1[QUEUE_SHADOW].clear();
-			_queues$1[QUEUE_MAIN].clear();
+			_queues$2[QUEUE_SHADOW].clear();
+			_queues$2[QUEUE_MAIN].clear();
 			SpriteAtlas.contextRestored();
 		}
 		/**
@@ -148072,7 +148082,7 @@ var init_SpriteBatch = __esmMin((() => {
 		* @returns {Float32Array} data; write the sprite at SpriteBatch.offset
 		*/
 		static record(queue, texture, palette, textSizeX, textSizeY, blendOne, depthTest, depthMask, noCorrection) {
-			const q = _queues$1[queue];
+			const q = _queues$2[queue];
 			let run = q.runCount ? q.runs[q.runCount - 1] : null;
 			if (!run || run.texture !== texture || run.palette !== palette || texture && palette && (run.textSizeX !== textSizeX || run.textSizeY !== textSizeY) || run.blendOne !== blendOne || run.depthTest !== depthTest || run.depthMask !== depthMask || run.noCorrection !== noCorrection) {
 				run = q.runs[q.runCount] || (q.runs[q.runCount] = new Run());
@@ -148103,8 +148113,8 @@ var init_SpriteBatch = __esmMin((() => {
 		* @returns {number} draw calls made
 		*/
 		static flush(state) {
-			const shadow = _queues$1[QUEUE_SHADOW];
-			const main = _queues$1[QUEUE_MAIN];
+			const shadow = _queues$2[QUEUE_SHADOW];
+			const main = _queues$2[QUEUE_MAIN];
 			const total = shadow.count + main.count;
 			if (!_active$4 || !total) return 0;
 			const gl = _gl$5;
@@ -157138,13 +157148,13 @@ var init_GR2ModelRenderer = __esmMin((() => {
 * Add 3D sound to the list
 */
 function add$1(sound) {
-	_list$5.push(sound);
+	_list$6.push(sound);
 }
 /**
 * Remove data from memory
 */
 function free$3() {
-	_list$5.length = 0;
+	_list$6.length = 0;
 }
 /**
 * Rendering sounds
@@ -157152,7 +157162,7 @@ function free$3() {
 * @param {vec2} position
 */
 function render$7(position, tick) {
-	_list$5.forEach((sound) => {
+	_list$6.forEach((sound) => {
 		const dist = Math.floor(vec2$3.dist(sound.pos, position));
 		if (sound.tick < tick && dist <= sound.range) {
 			SoundManager.playPosition(sound.file, sound.pos);
@@ -157160,12 +157170,12 @@ function render$7(position, tick) {
 		}
 	});
 }
-var vec2$3, _list$5, Sounds_default;
+var vec2$3, _list$6, Sounds_default;
 var init_Sounds = __esmMin((() => {
 	init_gl_matrix();
 	init_SoundManager();
 	vec2$3 = gl_matrix_default.vec2;
-	_list$5 = [];
+	_list$6 = [];
 	Sounds_default = {
 		add: add$1,
 		free: free$3,
@@ -171041,6 +171051,85 @@ var init_PacketStructure = __esmMin((() => {
 		})();
 	};
 	PACKET.ZC.MSG_STATE_CHANGE3.size = 24;
+	PACKET.CZ.REQ_ENTRY_QUEUE_APPLY = function PACKET_CZ_REQ_ENTRY_QUEUE_APPLY() {
+		this.type = 0;
+		this.name = "";
+	};
+	PACKET.CZ.REQ_ENTRY_QUEUE_APPLY.prototype.build = function() {
+		const pkt = new BinaryWriter(28);
+		pkt.writeShort(2263);
+		pkt.writeUShort(this.type);
+		pkt.writeString(this.name.substring(0, 23), NAME_LENGTH);
+		return pkt;
+	};
+	PACKET.ZC.ACK_ENTRY_QUEUE_APPLY = function PACKET_ZC_ACK_ENTRY_QUEUE_APPLY(fp, end) {
+		this.result = fp.readUChar();
+		this.name = fp.readString(NAME_LENGTH);
+	};
+	PACKET.ZC.ACK_ENTRY_QUEUE_APPLY.size = 27;
+	PACKET.ZC.NOTIFY_ENTRY_QUEUE_APPLY = function PACKET_ZC_NOTIFY_ENTRY_QUEUE_APPLY(fp, end) {
+		this.name = fp.readString(NAME_LENGTH);
+		this.ranking = fp.readLong();
+	};
+	PACKET.ZC.NOTIFY_ENTRY_QUEUE_APPLY.size = 30;
+	PACKET.CZ.REQ_ENTRY_QUEUE_CANCEL = function PACKET_CZ_REQ_ENTRY_QUEUE_CANCEL() {
+		this.name = "";
+	};
+	PACKET.CZ.REQ_ENTRY_QUEUE_CANCEL.prototype.build = function() {
+		const pkt = new BinaryWriter(26);
+		pkt.writeShort(2266);
+		pkt.writeString(this.name.substring(0, 23), NAME_LENGTH);
+		return pkt;
+	};
+	PACKET.ZC.ACK_ENTRY_QUEUE_CANCEL = function PACKET_ZC_ACK_ENTRY_QUEUE_CANCEL(fp, end) {
+		this.result = fp.readUChar();
+		this.name = fp.readString(NAME_LENGTH);
+	};
+	PACKET.ZC.ACK_ENTRY_QUEUE_CANCEL.size = 27;
+	PACKET.ZC.NOTIFY_ENTRY_QUEUE_ADMISSION = function PACKET_ZC_NOTIFY_ENTRY_QUEUE_ADMISSION(fp, end) {
+		this.name = fp.readString(NAME_LENGTH);
+	};
+	PACKET.ZC.NOTIFY_ENTRY_QUEUE_ADMISSION.size = 26;
+	PACKET.ZC.REPLY_ACK_ENTRY_QUEUE_ADMISSION = function PACKET_ZC_REPLY_ACK_ENTRY_QUEUE_ADMISSION(fp, end) {
+		this.result = fp.readUChar();
+		this.name = fp.readString(NAME_LENGTH);
+	};
+	PACKET.ZC.REPLY_ACK_ENTRY_QUEUE_ADMISSION.size = 27;
+	PACKET.ZC.NOTIFY_LOBBY_ADMISSION = function PACKET_ZC_NOTIFY_LOBBY_ADMISSION(fp, end) {
+		this.name = fp.readString(NAME_LENGTH);
+		this.lobbyName = fp.readString(NAME_LENGTH);
+	};
+	PACKET.ZC.NOTIFY_LOBBY_ADMISSION.size = 50;
+	PACKET.CZ.REPLY_LOBBY_ADMISSION = function PACKET_CZ_REPLY_LOBBY_ADMISSION() {
+		this.result = 0;
+		this.name = "";
+		this.lobbyName = "";
+	};
+	PACKET.CZ.REPLY_LOBBY_ADMISSION.prototype.build = function() {
+		const pkt = new BinaryWriter(51);
+		pkt.writeShort(2272);
+		pkt.writeUChar(this.result);
+		pkt.writeString(this.name.substring(0, 23), NAME_LENGTH);
+		pkt.writeString(this.lobbyName.substring(0, 23), NAME_LENGTH);
+		return pkt;
+	};
+	PACKET.ZC.REPLY_ACK_LOBBY_ADMISSION = function PACKET_ZC_REPLY_ACK_LOBBY_ADMISSION(fp, end) {
+		this.result = fp.readUChar();
+		this.name = fp.readString(NAME_LENGTH);
+		this.lobbyName = fp.readString(NAME_LENGTH);
+	};
+	PACKET.ZC.REPLY_ACK_LOBBY_ADMISSION.size = 51;
+	PACKET.CZ.REQ_ENTRY_QUEUE_RANKING = function PACKET_CZ_REQ_ENTRY_QUEUE_RANKING() {
+		this.name = "";
+	};
+	PACKET.CZ.REQ_ENTRY_QUEUE_RANKING.prototype.build = function() {
+		const pkt = new BinaryWriter(26);
+		pkt.writeShort(2314);
+		pkt.writeString(this.name.substring(0, 23), NAME_LENGTH);
+		return pkt;
+	};
+	PACKET.ZC.ENTRY_QUEUE_INIT = function PACKET_ZC_ENTRY_QUEUE_INIT(fp, end) {};
+	PACKET.ZC.ENTRY_QUEUE_INIT.size = 2;
 	PACKET.ZC.EQUIPWIN_MICROSCOPE_V3 = function PACKET_ZC_EQUIPWIN_MICROSCOPEV3(fp, end) {
 		this.characterName = fp.readString(NAME_LENGTH);
 		this.job = fp.readShort();
@@ -209267,11 +209356,23 @@ var init_PacketRegister = __esmMin((() => {
 		2257: PACKET.ZC.REQ_TAKEOFF_EQUIP_ACK2,
 		2258: PACKET.ZC.FASTMOVE,
 		2262: PACKET.ZC.CLOSE_SCRIPT,
+		2263: PACKET.CZ.REQ_ENTRY_QUEUE_APPLY,
+		2264: PACKET.ZC.ACK_ENTRY_QUEUE_APPLY,
+		2265: PACKET.ZC.NOTIFY_ENTRY_QUEUE_APPLY,
+		2266: PACKET.CZ.REQ_ENTRY_QUEUE_CANCEL,
+		2267: PACKET.ZC.ACK_ENTRY_QUEUE_CANCEL,
+		2268: PACKET.ZC.NOTIFY_ENTRY_QUEUE_ADMISSION,
+		2270: PACKET.ZC.REPLY_ACK_ENTRY_QUEUE_ADMISSION,
+		2271: PACKET.ZC.NOTIFY_LOBBY_ADMISSION,
+		2272: PACKET.CZ.REPLY_LOBBY_ADMISSION,
+		2273: PACKET.ZC.REPLY_ACK_LOBBY_ADMISSION,
 		2302: PACKET.ZC.UPDATE_MISSION_HUNT2,
 		2303: PACKET.ZC.MSG_STATE_CHANGE3,
 		2310: PACKET.ZC.EQUIPWIN_MICROSCOPE_V3,
 		2311: PACKET.CZ.INVENTORY_TAB,
 		2312: PACKET.ZC.ITEM_FAVORITE,
+		2314: PACKET.CZ.REQ_ENTRY_QUEUE_RANKING,
+		2318: PACKET.ZC.ENTRY_QUEUE_INIT,
 		2319: PACKET.ZC.NOTIFY_NEWENTRY7,
 		2324: PACKET.ZC.NOTIFY_MOVEENTRY8,
 		2325: PACKET.ZC.NOTIFY_STANDENTRY9,
@@ -215179,7 +215280,7 @@ var init_Announce$1 = __esmMin((() => {
 	Announce_default$1 = ":host {\r\n	top: 40px;\r\n	left: 0px;\r\n}\r\n\r\n#Announce canvas {\r\n	display: block;\r\n}\r\n";
 }));
 // src/UI/Components/Announce/Announce.js
-var Announce, _timer$2, _life$1, Announce_default;
+var Announce, _timer$3, _life$1, Announce_default;
 var init_Announce = __esmMin((() => {
 	init_Events();
 	init_Renderer();
@@ -215196,7 +215297,7 @@ var init_Announce = __esmMin((() => {
 	* @var {boolean} do not focus this UI
 	*/
 	Announce.needFocus = false;
-	_timer$2 = 0;
+	_timer$3 = 0;
 	_life$1 = 2e4;
 	Announce.render = () => Announce_default$2;
 	/**
@@ -215211,9 +215312,9 @@ var init_Announce = __esmMin((() => {
 	* Once removed from HTML, clean timer
 	*/
 	Announce.onRemove = function onRemove() {
-		if (_timer$2) {
-			Events.clearTimeout(_timer$2);
-			_timer$2 = 0;
+		if (_timer$3) {
+			Events.clearTimeout(_timer$3);
+			_timer$3 = 0;
 		}
 	};
 	/**
@@ -215286,8 +215387,8 @@ var init_Announce = __esmMin((() => {
 				this.ctx.fillText(line, 10, 5 + fontSize + (fontSize + 5) * index);
 			});
 		}
-		if (_timer$2) Events.clearTimeout(_timer$2);
-		_timer$2 = Events.setTimeout(this.timeEnd.bind(this), life);
+		if (_timer$3) Events.clearTimeout(_timer$3);
+		_timer$3 = Events.setTimeout(this.timeEnd.bind(this), life);
 	};
 	Announce_default = UIManager.addComponent(Announce);
 }));
@@ -218025,7 +218126,7 @@ function validateFieldsExist$1(event) {
 	if (!event.querySelector("button")) event.insertAdjacentHTML("beforeend", "<button class=\"view\" data-background=\"btn_view.bmp\" data-down=\"btn_view_a.bmp\" data-hover=\"btn_view_b.bmp\"></button>");
 	return true;
 }
-var _sprite$3, _action$3, _ctx$3, _type$6, _start$1, ItemCompare, rendering$3, ItemCompare_default;
+var _sprite$3, _action$3, _ctx$3, _type$6, _start$2, ItemCompare, rendering$3, ItemCompare_default;
 var init_ItemCompare = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -218045,7 +218146,7 @@ var init_ItemCompare = __esmMin((() => {
 	init_ItemInfo();
 	init_Entity$1();
 	_type$6 = 0;
-	_start$1 = 0;
+	_start$2 = 0;
 	ItemCompare = new GUIComponent("ItemCompare", ItemCompare_default$1);
 	ItemCompare.render = () => ItemCompare_default$2;
 	/**
@@ -218165,7 +218266,7 @@ var init_ItemCompare = __esmMin((() => {
 		return function render() {
 			const _entity = new Entity();
 			const action = _action$3.actions[_type$6];
-			const anim = Math.floor((Renderer.tick - _start$1) / action.delay);
+			const anim = Math.floor((Renderer.tick - _start$2) / action.delay);
 			const animation = action.animations[anim % action.animations.length];
 			let i, count;
 			count = animation.layers.length;
@@ -226134,7 +226235,7 @@ function initialPermutation(src, index) {
 		if (src[index + (j >> 3 & 7)] & mask[j & 7]) tmp[i >> 3 & 7] |= mask[i & 7];
 	}
 	src.set(tmp, index);
-	tmp.set(clean$2);
+	tmp.set(clean$3);
 }
 /**
 * Final permutation (IP^-1).
@@ -226149,7 +226250,7 @@ function finalPermutation(src, index) {
 		if (src[index + (j >> 3 & 7)] & mask[j & 7]) tmp[i >> 3 & 7] |= mask[i & 7];
 	}
 	src.set(tmp, index);
-	tmp.set(clean$2);
+	tmp.set(clean$3);
 }
 /**
 * Transposition (P-BOX).
@@ -226164,7 +226265,7 @@ function transposition(src, index) {
 		if (src[index + (j >> 3)] & mask[j & 7]) tmp[(i >> 3) + 4] |= mask[i & 7];
 	}
 	src.set(tmp, index);
-	tmp.set(clean$2);
+	tmp.set(clean$3);
 }
 /**
 * Expansion (E).
@@ -226183,7 +226284,7 @@ function expansion(src, index) {
 	tmp[6] = (src[index + 6] << 5 | src[index + 7] >> 3) & 63;
 	tmp[7] = (src[index + 7] << 1 | src[index + 4] >> 7) & 63;
 	src.set(tmp, index);
-	tmp.set(clean$2);
+	tmp.set(clean$3);
 }
 /**
 * Substitution boxes (S-boxes).
@@ -226196,7 +226297,7 @@ function substitutionBox(src, index) {
 	let i = 0;
 	for (; i < 4; ++i) tmp[i] = substitutionBox.table[i][src[i * 2 + 0 + index]] & 240 | substitutionBox.table[i][src[i * 2 + 1 + index]] & 15;
 	src.set(tmp, index);
-	tmp.set(clean$2);
+	tmp.set(clean$3);
 }
 /**
 * DES round function.
@@ -226242,9 +226343,9 @@ function shuffleDec(src, index) {
 	tmp[6] = src[index + 5];
 	tmp[7] = shuffleDec.table[src[index + 7]];
 	src.set(tmp, index);
-	tmp.set(clean$2);
+	tmp.set(clean$3);
 }
-var WASM_DATA_OFFSET, mask, tmp, tmp2, clean$2, GameFileDecrypt;
+var WASM_DATA_OFFSET, mask, tmp, tmp2, clean$3, GameFileDecrypt;
 var init_GameFileDecrypt = __esmMin((() => {
 	init_gameFileDecrypt();
 	WASM_DATA_OFFSET = 704;
@@ -226260,7 +226361,7 @@ var init_GameFileDecrypt = __esmMin((() => {
 	]);
 	tmp = /* @__PURE__ */ new Uint8Array(8);
 	tmp2 = /* @__PURE__ */ new Uint8Array(8);
-	clean$2 = /* @__PURE__ */ new Uint8Array(8);
+	clean$3 = /* @__PURE__ */ new Uint8Array(8);
 	initialPermutation.table = new Uint8Array([
 		58,
 		50,
@@ -237622,7 +237723,7 @@ function resetButton(element) {
 	element.replaceWith(copy);
 	return copy;
 }
-var MSI$15, AgencyRegister, _controls$1, _position$4, AgencyRegister_default;
+var MSI$16, AgencyRegister, _controls$1, _position$5, AgencyRegister_default;
 var init_AgencyRegister = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -237635,7 +237736,7 @@ var init_AgencyRegister = __esmMin((() => {
 	init_AgencyRegister$2();
 	init_AgencyCommon();
 	init_AgencyRegister$1();
-	MSI$15 = {
+	MSI$16 = {
 		LEVEL: 408,
 		JOB: 504,
 		REGISTER_ADVENTURER_AGENCY: 3356,
@@ -237652,19 +237753,19 @@ var init_AgencyRegister = __esmMin((() => {
 	AgencyRegister = new GUIComponent("AgencyRegister", AgencyCommon_default + AgencyRegister_default$1);
 	AgencyRegister.render = () => AgencyRegister_default$2;
 	_controls$1 = null;
-	_position$4 = null;
+	_position$5 = null;
 	AgencyRegister.init = function init() {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyRegister");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$15.REGISTER_ADVENTURER_AGENCY);
+		root.querySelector(".title").textContent = message$3(MSI$16.REGISTER_ADVENTURER_AGENCY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$3(MSI$15.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$3(MSI$15.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$3(MSI$15.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$3(MSI$15.JOB);
-		root.querySelector(".memoLabel").textContent = message$3(MSI$15.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$3(MSI$16.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$3(MSI$16.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$3(MSI$16.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$3(MSI$16.JOB);
+		root.querySelector(".memoLabel").textContent = message$3(MSI$16.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll("input").forEach((input) => {
 			input.addEventListener("mousedown", (event) => event.stopPropagation());
@@ -237696,7 +237797,7 @@ var init_AgencyRegister = __esmMin((() => {
 	AgencyRegister.open = function open(info) {
 		if (this.__active) this.remove();
 		this.append();
-		this.ui.css(_position$4 || {
+		this.ui.css(_position$5 || {
 			left: 200,
 			top: 200
 		});
@@ -237710,7 +237811,7 @@ var init_AgencyRegister = __esmMin((() => {
 		_controls$1.types.select(0);
 		_controls$1.roles.forEach((role) => role.setSelected(true));
 		const registered = AgencyService.registered;
-		this.button = basicButton(resetButton(root.querySelector(".register")), message$3(registered ? MSI$15.ADVEN_REWRITE : MSI$15.ADVEN_REGISTER), null, () => this.submit());
+		this.button = basicButton(resetButton(root.querySelector(".register")), message$3(registered ? MSI$16.ADVEN_REWRITE : MSI$16.ADVEN_REGISTER), null, () => this.submit());
 		if (info) {
 			_controls$1.roles.forEach((role, index) => role.setSelected(info[ROLES[index].key]));
 			root.querySelector(".minimum").value = String(info.minimumLevel);
@@ -237727,7 +237828,7 @@ var init_AgencyRegister = __esmMin((() => {
 	AgencyRegister.submit = function submit() {
 		const root = this.getRoot();
 		if (!(SessionStorage_default.hasParty && SessionStorage_default.isPartyLeader)) {
-			ChatBox_default.addText(message$3(MSI$15.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$3(MSI$16.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			this.remove();
 			return;
 		}
@@ -237737,7 +237838,7 @@ var init_AgencyRegister = __esmMin((() => {
 		if (!isDigits(minimum.value)) minimum.value = low;
 		if (!isDigits(maximum.value)) maximum.value = high;
 		if (Number(minimum.value) > Number(maximum.value)) {
-			ChatBox_default.addText(message$3(MSI$15.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$3(MSI$16.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			return;
 		}
 		const info = {
@@ -237753,10 +237854,10 @@ var init_AgencyRegister = __esmMin((() => {
 		};
 		AgencyService.requestRegistration(info).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$3(MSI$15.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$3(MSI$16.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$3(MSI$15.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$3(MSI$16.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			const board = UIManager.getComponent("AdventurerAgency");
 			if (board.__active) board.refresh();
 			else board.open();
@@ -237778,7 +237879,7 @@ var init_AgencyRegister = __esmMin((() => {
 		return true;
 	};
 	AgencyRegister.onRemove = function onRemove() {
-		if (this.ui) _position$4 = {
+		if (this.ui) _position$5 = {
 			left: parseInt(this.ui.css("left"), 10),
 			top: parseInt(this.ui.css("top"), 10)
 		};
@@ -237797,7 +237898,7 @@ var init_AgencyApply$1 = __esmMin((() => {
 	AgencyApply_default$1 = "/*\r\n * UIApplyForPartyWnd: 220x190 on bg_agency_register, drawn by Paint.\r\n */\r\n#AgencyApply {\r\n	width: 220px;\r\n	height: 190px;\r\n}\r\n\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .leader {\r\n	top: 25px;\r\n}\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .levels {\r\n	top: 49px;\r\n}\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .purpose {\r\n	top: 73px;\r\n}\r\n#AgencyApply .jobLabel {\r\n	top: 97px;\r\n}\r\n#AgencyApply .memoLabel,\r\n#AgencyApply .memo {\r\n	top: 121px;\r\n}\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .jobLabel,\r\n#AgencyApply .memoLabel {\r\n	left: 10px;\r\n	width: 48px;\r\n}\r\n#AgencyApply .leader {\r\n	left: 60px;\r\n	width: 119px;\r\n}\r\n#AgencyApply .levels,\r\n#AgencyApply .purpose,\r\n#AgencyApply .memo {\r\n	left: 60px;\r\n	width: 156px;\r\n}\r\n#AgencyApply .role {\r\n	top: 95px;\r\n}\r\n#AgencyApply .role[data-role='0'] {\r\n	left: 60px;\r\n}\r\n#AgencyApply .role[data-role='1'] {\r\n	left: 78px;\r\n}\r\n#AgencyApply .role[data-role='2'] {\r\n	left: 96px;\r\n}\r\n#AgencyApply .role[data-role='3'] {\r\n	left: 114px;\r\n}\r\n\r\n#AgencyApply .basic {\r\n	top: 165px;\r\n}\r\n#AgencyApply .whisper {\r\n	left: 51px;\r\n}\r\n#AgencyApply .join {\r\n	left: 108px;\r\n}\r\n#AgencyApply .closebutton {\r\n	left: 173px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyApply.js
-var MSI$14, AgencyApply, _info, _position$3, AgencyApply_default;
+var MSI$15, AgencyApply, _info, _position$4, AgencyApply_default;
 var init_AgencyApply = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -237813,7 +237914,7 @@ var init_AgencyApply = __esmMin((() => {
 	init_AgencyApply$2();
 	init_AgencyCommon();
 	init_AgencyApply$1();
-	MSI$14 = {
+	MSI$15 = {
 		YOU_ARE_ALREADY_IN_PARTY: 79,
 		LEVEL: 408,
 		JOB: 504,
@@ -237830,28 +237931,28 @@ var init_AgencyApply = __esmMin((() => {
 	AgencyApply = new GUIComponent("AgencyApply", AgencyCommon_default + AgencyApply_default$1);
 	AgencyApply.render = () => AgencyApply_default$2;
 	_info = null;
-	_position$3 = null;
+	_position$4 = null;
 	AgencyApply.init = function init() {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyApply");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$14.ADVEN_JOIN_PARTY);
+		root.querySelector(".title").textContent = message$3(MSI$15.ADVEN_JOIN_PARTY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$3(MSI$14.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$3(MSI$14.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$3(MSI$14.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$3(MSI$14.JOB);
-		root.querySelector(".memoLabel").textContent = message$3(MSI$14.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$3(MSI$15.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$3(MSI$15.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$3(MSI$15.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$3(MSI$15.JOB);
+		root.querySelector(".memoLabel").textContent = message$3(MSI$15.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll(".role").forEach((element, index) => {
 			element.dataset.tooltip = message$3(ROLES[index].msg);
 		});
-		basicButton(root.querySelector(".whisper"), message$3(MSI$14.CHAT_WITH_PARTYMASTER), null, () => {
+		basicButton(root.querySelector(".whisper"), message$3(MSI$15.CHAT_WITH_PARTYMASTER), null, () => {
 			if (_info) WhisperBox.show(_info.characterName);
 		});
-		basicButton(root.querySelector(".join"), message$3(MSI$14.ASK_JOIN), null, () => this.join());
-		basicButton(root.querySelector(".closebutton"), message$3(MSI$14.CLOSE), null, () => this.remove());
+		basicButton(root.querySelector(".join"), message$3(MSI$15.ASK_JOIN), null, () => this.join());
+		basicButton(root.querySelector(".closebutton"), message$3(MSI$15.CLOSE), null, () => this.remove());
 		tooltips(frame, root.querySelector(".overlay"));
 	};
 	/**
@@ -237862,7 +237963,7 @@ var init_AgencyApply = __esmMin((() => {
 	AgencyApply.open = function open(info) {
 		if (!this.__active) {
 			this.append();
-			this.ui.css(_position$3 || {
+			this.ui.css(_position$4 || {
 				left: 200,
 				top: 200
 			});
@@ -237898,15 +237999,15 @@ var init_AgencyApply = __esmMin((() => {
 		AgencyService.requestInfo(_info.accountId).then((info) => {
 			if (info === void 0) return;
 			if (info === null) {
-				error(MSI$14.NO_PARTY_FOUND);
+				error(MSI$15.NO_PARTY_FOUND);
 				this.remove();
 				return;
 			}
 			UIManager.getComponent("AdventurerAgency").updateListing(info);
 			if (this.__active) this.setInfo(info);
 			const level = SessionStorage_default.Entity && SessionStorage_default.Entity.clevel || 1;
-			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$14.CANNOT_APPLY_LEVEL);
-			else if (SessionStorage_default.hasParty) error(MSI$14.YOU_ARE_ALREADY_IN_PARTY);
+			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$15.CANNOT_APPLY_LEVEL);
+			else if (SessionStorage_default.hasParty) error(MSI$15.YOU_ARE_ALREADY_IN_PARTY);
 			else {
 				const pkt = new PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN();
 				pkt.CID = info.characterId;
@@ -237931,7 +238032,7 @@ var init_AgencyApply = __esmMin((() => {
 		return true;
 	};
 	AgencyApply.onRemove = function onRemove() {
-		if (this.ui) _position$3 = {
+		if (this.ui) _position$4 = {
 			left: parseInt(this.ui.css("left"), 10),
 			top: parseInt(this.ui.css("top"), 10)
 		};
@@ -238042,7 +238143,7 @@ function fillRow(row, info) {
 	text("note", info.memo);
 	row.repaint();
 }
-var MSI$13, WIDTH$6, HEIGHT$13, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$1, _own, _controls, _position$2, AdventurerAgency_default;
+var MSI$14, WIDTH$6, HEIGHT$13, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$1, _own, _controls, _position$3, AdventurerAgency_default;
 var init_AdventurerAgency = __esmMin((() => {
 	init_SessionStorage();
 	init_Renderer();
@@ -238059,7 +238160,7 @@ var init_AdventurerAgency = __esmMin((() => {
 	init_AdventurerAgency$2();
 	init_AgencyCommon();
 	init_AdventurerAgency$1();
-	MSI$13 = {
+	MSI$14 = {
 		PARTY_RECRUIT_ERROR: 2047,
 		CLOSE: 3045,
 		ADVEN_SEARCH: 3366,
@@ -238082,12 +238183,12 @@ var init_AdventurerAgency = __esmMin((() => {
 	_rows$1 = [];
 	_own = null;
 	_controls = null;
-	_position$2 = null;
+	_position$3 = null;
 	AdventurerAgency.init = function init() {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AdventurerAgency");
 		paintImage(frame, `${AGENCY_PATH}bg_agencylist.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$13.ADVENTURER_AGENCY_LIST);
+		root.querySelector(".title").textContent = message$3(MSI$14.ADVENTURER_AGENCY_LIST);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
 		root.querySelectorAll("input").forEach((input) => {
@@ -238098,14 +238199,14 @@ var init_AdventurerAgency = __esmMin((() => {
 				if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) this.search(false);
 			});
 		});
-		root.querySelector(".memo").placeholder = message$3(MSI$13.INPUT_SEARCH_TEXT);
+		root.querySelector(".memo").placeholder = message$3(MSI$14.INPUT_SEARCH_TEXT);
 		const roles = ROLES.map((role, index) => jobSlot(root.querySelector(`.role[data-role="${index}"]`), role, false));
 		const types = comboBox(root.querySelector(".types"), () => {});
 		const search = root.querySelector(".search");
-		search.querySelector(".label").textContent = message$3(MSI$13.ADVEN_SEARCH);
+		search.querySelector(".label").textContent = message$3(MSI$14.ADVEN_SEARCH);
 		bitmapButton(search, agencyImages("btn_search"), () => this.search(false));
 		const reset = root.querySelector(".reset");
-		reset.querySelector(".label").textContent = message$3(MSI$13.ADVEN_RESET);
+		reset.querySelector(".label").textContent = message$3(MSI$14.ADVEN_RESET);
 		bitmapButton(reset, agencyImages("btn_initialize", "btn_initialize"), () => this.resetSearch());
 		const refresh = bitmapButton(root.querySelector(".refresh"), agencyImages("btn_refresh"), () => {
 			_page$3 = 1;
@@ -238146,9 +238247,9 @@ var init_AdventurerAgency = __esmMin((() => {
 			down: `${AGENCY_PATH}btn_recruiting_press.bmp`,
 			disabled: `${AGENCY_PATH}btn_recruiting_disable.bmp`
 		}, () => _own, (info) => this.openRegister(info));
-		basicButton(root.querySelector(".closebutton"), message$3(MSI$13.CLOSE), 42, () => this.remove());
+		basicButton(root.querySelector(".closebutton"), message$3(MSI$14.CLOSE), 42, () => this.remove());
 		const stopElement = root.querySelector(".stop");
-		const stop = basicButton(stopElement, message$3(MSI$13.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
+		const stop = basicButton(stopElement, message$3(MSI$14.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
 		stopElement.style.right = `57px`;
 		tooltips(frame, root.querySelector(".overlay"));
 		_controls = {
@@ -238178,7 +238279,7 @@ var init_AdventurerAgency = __esmMin((() => {
 	AdventurerAgency.open = function open() {
 		if (this.__active) return;
 		this.append();
-		const position = _position$2 || {
+		const position = _position$3 || {
 			left: Math.floor((Renderer.width - WIDTH$6) / 2),
 			top: Math.floor((Renderer.height - HEIGHT$13) / 2)
 		};
@@ -238332,7 +238433,7 @@ var init_AdventurerAgency = __esmMin((() => {
 			show(stopElement, registered);
 			stop.setDisabled(!registered);
 		} else {
-			recruitElement.dataset.tooltip = message$3(MSI$13.PARTY_RECRUIT_ERROR);
+			recruitElement.dataset.tooltip = message$3(MSI$14.PARTY_RECRUIT_ERROR);
 			show(ownElement, false);
 			show(recruitElement, true);
 			recruit.setDisabled(true);
@@ -238381,10 +238482,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (!AgencyService.registered) return;
 		AgencyService.requestStop(SessionStorage_default.AID).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$3(MSI$13.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$3(MSI$14.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$3(MSI$13.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$3(MSI$14.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			if (this.__active) {
 				_controls.stop.setDisabled(true);
 				this.refresh();
@@ -238432,7 +238533,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		return true;
 	};
 	AdventurerAgency.onRemove = function onRemove() {
-		if (this.ui) _position$2 = {
+		if (this.ui) _position$3 = {
 			left: parseInt(this.ui.css("left"), 10),
 			top: parseInt(this.ui.css("top"), 10)
 		};
@@ -240233,7 +240334,7 @@ function msg$4([name, id], defaultText) {
 * @return {string}
 */
 function formatDelay(ms) {
-	return formatDecimal(ms / 1e3, 3, true) + msg$4(MSI$12.SECOND, " sec");
+	return formatDecimal(ms / 1e3, 3, true) + msg$4(MSI$13.SECOND, " sec");
 }
 /**
 * The skill's name: the first line of its description, as the client takes it
@@ -240245,7 +240346,7 @@ function formatDelay(ms) {
 function skillTitle(skillId) {
 	return (String(DB.getSkillDescription(skillId) || "").split(/\r?\n/)[0] || "").replace(/\^[0-9a-fA-F]{6}/g, "").trim() || DB.getSkillName(skillId) || "";
 }
-var MSI$12, LIST_TOP, ROW_HEIGHT$1, SkillDelayInfo, SkillDelayInfo_default;
+var MSI$13, LIST_TOP, ROW_HEIGHT$1, SkillDelayInfo, SkillDelayInfo_default;
 var init_SkillDelayInfo = __esmMin((() => {
 	init_DBManager();
 	init_SkillConst();
@@ -240259,7 +240360,7 @@ var init_SkillDelayInfo = __esmMin((() => {
 	init_Elements();
 	init_SkillDelayInfo$2();
 	init_SkillDelayInfo$1();
-	MSI$12 = {
+	MSI$13 = {
 		SECOND: ["MSI_SECOND", 1808],
 		DISABLE_FIXEDCASTING_REDUCTION: ["MSI_SKILL_DELAY_FLAG_DISABLE_FIXEDCASTING_REDUCTION", 4329],
 		NOREDUCT: ["MSI_SKILL_DELAY_FLAG_NOREDUCT", 4330],
@@ -240318,13 +240419,13 @@ var init_SkillDelayInfo = __esmMin((() => {
 			list.appendChild(el);
 		});
 		const lines = [];
-		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$4(MSI$12.DISABLE_FIXEDCASTING_REDUCTION, ""));
+		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$4(MSI$13.DISABLE_FIXEDCASTING_REDUCTION, ""));
 		if (flag & SKILL_DELAY_FLAG.NOREDUCT) {
 			if (lines.length) lines.push("");
-			lines.push(msg$4(MSI$12.NOREDUCT, ""));
+			lines.push(msg$4(MSI$13.NOREDUCT, ""));
 		}
 		if (skillId === SkillConst_default.SO_EL_ACTION) {
-			const text = msg$4(MSI$12.SO_EL_ACTION, "");
+			const text = msg$4(MSI$13.SO_EL_ACTION, "");
 			if (text) lines.push(text);
 		}
 		const listBottom = LIST_TOP + rows.length * ROW_HEIGHT$1;
@@ -242273,6 +242374,14 @@ var init_Guild$1 = __esmMin((() => {
 			break;
 		}
 		return name || DB.getMessage(581, "Nameless");
+	};
+	/**
+	* GuildInfo::UpdateOnlineMemberCount: the members online, from the list
+	*
+	* @return {number|null} null before the list came
+	*/
+	Guild.countOnline = function countOnline() {
+		return _members.length ? _members.filter((member) => member.CurrentState).length : null;
 	};
 	Guild.updateMemberStatus = function updateMemberStatus(member) {
 		let i, count;
@@ -245352,7 +245461,7 @@ function keyLabel(text, place) {
 	}
 	return label;
 }
-var MSI$11, WIDTH$5, HEIGHT$12, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$2, _bitmaps$2, HotkeyGuide_default;
+var MSI$12, WIDTH$5, HEIGHT$12, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$2, _bitmaps$2, HotkeyGuide_default;
 var init_HotkeyGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -245366,7 +245475,7 @@ var init_HotkeyGuide = __esmMin((() => {
 	init_Elements();
 	init_HotkeyGuide$2();
 	init_HotkeyGuide$1();
-	MSI$11 = {
+	MSI$12 = {
 		OPTION: 3129,
 		CLOSE: 3045,
 		ZOOM_IN: 3132,
@@ -245433,8 +245542,8 @@ var init_HotkeyGuide = __esmMin((() => {
 			const text = message$2(Number(element.dataset.msg));
 			if (text) element.textContent = text;
 		});
-		root.querySelector(".caption.option").textContent = `${message$2(MSI$11.OPTION)} / ${message$2(MSI$11.CLOSE)}`;
-		root.querySelector(".caption.zoom").textContent = `${message$2(MSI$11.ZOOM_IN)} / ${message$2(MSI$11.ZOOM_OUT)}`;
+		root.querySelector(".caption.option").textContent = `${message$2(MSI$12.OPTION)} / ${message$2(MSI$12.CLOSE)}`;
+		root.querySelector(".caption.zoom").textContent = `${message$2(MSI$12.ZOOM_IN)} / ${message$2(MSI$12.ZOOM_OUT)}`;
 		const entries = root.querySelector(".entries");
 		ENTRIES.forEach(([id], index) => {
 			const left = Math.floor(index / 6) * 246;
@@ -248948,6 +249057,7022 @@ var init_Reputation = __esmMin((() => {
 	Network.hookPacket(PACKET.ZC_REPUTE_OPEN, onReputeOpen);
 	Reputation_default = UIManager.addComponent(Reputation);
 }));
+// src/DB/Status/StatusInfo.js
+var COLOR_TITLE_BUFF, COLOR_TITLE_DEBUFF, COLOR_TITLE_TOGGLE, COLOR_SYSTEM, COLOR_TIME, StatusInfo;
+var init_StatusInfo = __esmMin((() => {
+	init_StatusConst();
+	COLOR_TITLE_BUFF = "rgb(155, 202, 155)";
+	COLOR_TITLE_DEBUFF = "rgb(250, 100, 100)";
+	COLOR_TITLE_TOGGLE = "rgb(190, 190, 250)";
+	COLOR_SYSTEM = "rgb(255, 255,   0)";
+	COLOR_TIME = "rgb(255, 176,  98)";
+	StatusInfo = {};
+	StatusInfo[StatusConst_default.OVERTHRUSTMAX] = {
+		icon: "i_¿À¹ö¸Æ½º.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Maximum Over Thrust", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases weapon damage."],
+			["Increases the possibility of breaking the weapon."]
+		]
+	};
+	StatusInfo[StatusConst_default.SUFFRAGIUM] = {
+		icon: "¼öÁÝÀºÇÏ·çÀÇ¿ì¿ï.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Suffragium", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Reduces cast time."]
+		]
+	};
+	StatusInfo[StatusConst_default.OVERTHRUST] = {
+		icon: "¿À¹öÆ®·¯½ºÆ®.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Over Thrust", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases weapon damage."],
+			["Increases the possibility of breaking the weapon."]
+		]
+	};
+	StatusInfo[StatusConst_default.AUTOBERSERK] = {
+		icon: "±Ý°­ºÒ±«.tga",
+		descript: [["Auto Berserk", COLOR_TITLE_BUFF], ["Rage when close to death"]]
+	};
+	StatusInfo[StatusConst_default.BEYOND_OF_WARCRY] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Warcry of Beyond", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases physical attack power"],
+			["Decreases magic attack power"]
+		]
+	};
+	StatusInfo[StatusConst_default.SWORDREJECT] = {
+		icon: "icon04.tga",
+		descript: [
+			["Sword Reject", COLOR_TITLE_BUFF],
+			["Reflects damage back to attacking monsters"],
+			["(for all monster attacks)"],
+			["Damage received is reduced by 1/2"],
+			["You receive the other 1/2 of damage"]
+		]
+	};
+	StatusInfo[StatusConst_default.MANU_DEF] = {
+		icon: "efst_def.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Manuk's Will", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Decrease physical/magical damage"],
+			["from the monsters in Manuk field"]
+		]
+	};
+	StatusInfo[StatusConst_default.CONCENTRATION] = {
+		icon: "ÁýÁß·ÂÇâ»ó.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Attention Concentration", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases DEX, AGI"],
+			["Reveals nearby hidden enemies"]
+		]
+	};
+	StatusInfo[StatusConst_default.GRIFFON] = {
+		icon: "¶óÀÌµù.tga",
+		descript: [["Riding Griffon", COLOR_TITLE_TOGGLE]]
+	};
+	StatusInfo[StatusConst_default.GS_MADNESSCANCEL] = {
+		icon: "i_madness.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Madness Canceller (Last Stand)", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases ATK"],
+			["Increases Attack Speed"],
+			["Immobilized"]
+		]
+	};
+	StatusInfo[StatusConst_default.GS_ACCURACY] = {
+		icon: "i_accuracy",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Increasing Accuracy (Increase Accuracy)", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Accuracy"],
+			["Increases DEX"],
+			["Increases AGI"]
+		]
+	};
+	StatusInfo[StatusConst_default.FOOD_STR] = {
+		icon: "str_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases STR"]]
+	};
+	StatusInfo[StatusConst_default.HALLUCINATIONWALK] = {
+		icon: "ÇÒ·ç½Ã³×ÀÌ¼Ç¿öÅ©.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Hallucination Walk", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Improves Evasion Rate"],
+			["Chance to evade Magical Damage."]
+		]
+	};
+	StatusInfo[StatusConst_default.STORMKICK_ON] = {
+		icon: "i_stormkick.tga",
+		descript: [
+			["Whirlwind Kick (Tornado Kick)", COLOR_TITLE_BUFF],
+			["When attacking an enemy"],
+			["there is a chance to prepare a Whirlwind Kick"]
+		]
+	};
+	StatusInfo[StatusConst_default.KAUPE] = {
+		icon: "i_kaupe.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Kaupe", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Chance to evade an enemy attack."]
+		]
+	};
+	StatusInfo[StatusConst_default.SHIELDSPELL_DEF] = {
+		icon: "lg_shieldspell_¹æ.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Shield Spell (DEF)", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Invokes a magical spell based on DEF"]
+		]
+	};
+	StatusInfo[StatusConst_default.WARMER] = {
+		icon: "¿ö¸Ó.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Warmer", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Removes Frozen/Freezing status"],
+			["Immunity to Frozen/Freezing status"],
+			["Recovers HP every 3 seconds"]
+		]
+	};
+	StatusInfo[StatusConst_default.PROTECT_MDEF] = {
+		icon: "¸¶¹ý¹æ¾îÆ÷¼Ç.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Magic Armor Potions", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases resistance to magical attacks"]
+		]
+	};
+	StatusInfo[StatusConst_default.STAR_COMFORT] = {
+		icon: "i_starcomfort.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Comfort of the Stars", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases ASPD"]
+		]
+	};
+	StatusInfo[StatusConst_default.FOOD_CRITICALSUCCESSVALUE] = {
+		icon: "gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Improves CRIT"]]
+	};
+	StatusInfo[StatusConst_default.PROPERTYTELEKINESIS] = {
+		icon: "i_p_tele.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [
+			["Warm Wind", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Enchants Weapon with Ghost Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.GLOOMYDAY] = {
+		icon: "¼öÁÝÀºÇÏ·çÀÇ¿ì¿ï.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Gloomy Day", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases the damage of specific skills"],
+			["Reduces FLEE, ASPD"]
+		]
+	};
+	StatusInfo[StatusConst_default.SIRCLEOFNATURE] = {
+		icon: "¼øÈ¯ÇÏ´ÂÀÚ¿¬ÀÇ¼Ò¸®.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Circle of Nature's Sound", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Consumes SP and recovers HP"]
+		]
+	};
+	StatusInfo[StatusConst_default.DEADLYINFECT] = {
+		icon: "µ¥µé¸®ÀÎÆåÆ®.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Deadly Infect", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["When attacking"],
+			["or being attacked"],
+			["your status effects are applies to them"]
+		]
+	};
+	StatusInfo[StatusConst_default.SYMPHONY_LOVE] = {
+		icon: "¿¬ÀÎµéÀ»À§ÇÑ½ÉÆ÷´Ï.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Symphony of Love", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases MDEF"]
+		]
+	};
+	StatusInfo[StatusConst_default.BANDING] = {
+		icon: "lg_banding.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Banding", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Banding status"]
+		]
+	};
+	StatusInfo[StatusConst_default.NJ_BUNSINJYUTSU] = {
+		icon: "i_bunsin.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Illusionary Shadow", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Avoids a certain number of physical attacks"],
+			["Magical attacks cannot be avoided"]
+		]
+	};
+	StatusInfo[StatusConst_default.WUGRIDER] = {
+		icon: "wolfmount.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Warg Rider", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Bows are Disabled"],
+			["Warg Skills are only allowed"]
+		]
+	};
+	StatusInfo[StatusConst_default.ATKER_BLOOD] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["SP Consumption Reduction Potion", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Reduced SP Consumption of skills by 15%"]
+		]
+	};
+	StatusInfo[StatusConst_default.BODYPAINT] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Body Painting", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Reveals hidden enemies"],
+			["Chance to inflict Blind to enemies"],
+			["Reduces Enemy ASPD"]
+		]
+	};
+	StatusInfo[StatusConst_default.NJ_UTSUSEMI] = {
+		icon: "i_maemi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Cicada Skin Shedding", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Avoids a certain number of physical attacks"],
+			["When avoiding, move in the opposite direction of the attacker"]
+		]
+	};
+	StatusInfo[StatusConst_default.POISONINGWEAPON] = {
+		icon: "Æ÷ÀÌÁî´×¿þÆù.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Poisoning Weapon", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Applies the poison coated on your weapon to the target"]
+		]
+	};
+	StatusInfo[StatusConst_default.CASH_DEATHPENALTY] = {
+		icon: "death.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [
+			["Life Insurance", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["No EXP loss upon death"]
+		]
+	};
+	StatusInfo[StatusConst_default.GS_ADJUSTMENT] = {
+		icon: "i_adjustment.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Adjustment", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Reduces HIT"],
+			["Increases FLEE"],
+			["Reduces damage of incoming ranged physical attacks"]
+		]
+	};
+	StatusInfo[StatusConst_default.AUTOSPELL] = {
+		icon: "¿ÀÅä½ºÆç.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Auto Spell", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["When physically attacking"],
+			["the selected skill will automatically cast without casting time."],
+			["SP consumed is 2/3 the regular amount"],
+			["Skill will not cast without sufficient SP"]
+		]
+	};
+	StatusInfo[StatusConst_default.DEC_AGI] = {
+		icon: "¹ÎÃ¸¼º°¨¼Ò.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Decrease Agility", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Reduces Movement Speed"],
+			["Reduces ASPD"]
+		]
+	};
+	StatusInfo[StatusConst_default.NOEQUIPWEAPON] = {
+		icon: "½ºÆ®¸³¿þÆù.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Weapon Off Status", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Weapons cannot be worn"]
+		]
+	};
+	StatusInfo[StatusConst_default.SHIELDSPELL_MDEF] = {
+		icon: "lg_shieldspell_¸¶.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Shield Spell (MDEF)", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Invokes a magical spell based on MDEF"]
+		]
+	};
+	StatusInfo[StatusConst_default.AUTOGUARD] = {
+		icon: "¿ÀÅä°¡µå.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Auto Guard", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Has a chance to block physical attacks"]
+		]
+	};
+	StatusInfo[StatusConst_default.TAROTCARD] = {
+		icon: "i_Å¸·ÎÄ«µå.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Tarot Card of Fate", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Applies one of 14 cards and their effects"]
+		]
+	};
+	StatusInfo[StatusConst_default.FEARBREEZE] = {
+		icon: "ra_fearbreeze.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Fear Breeze", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["When attacking with a bow"],
+			["there is a chance to cause additional attacks"]
+		]
+	};
+	StatusInfo[StatusConst_default.GN_CARTBOOST] = {
+		icon: "icon07.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Cart Boost", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Movement Speed"]
+		]
+	};
+	StatusInfo[StatusConst_default.SHIELDSPELL_REF] = {
+		icon: "lg_shieldspell_¿¬.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Shield Spell (Refine)", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Invokes a magical effect based on refine"]
+		]
+	};
+	StatusInfo[StatusConst_default.FOOD_INT_CASH] = {
+		icon: "int_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases INT"]]
+	};
+	StatusInfo[StatusConst_default.NOEQUIPSHIELD] = {
+		icon: "½ºÆ®¸³½¯µå.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Shield Off Status", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Shields cannot be worn"]
+		]
+	};
+	StatusInfo[StatusConst_default.MELTDOWN] = {
+		icon: "icon03.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Meltdown", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["When attacking a player"],
+			["there is a chance to destroy his/her weapon/armor"],
+			["When attacking a monster"],
+			["the monster's attack and defense are reduced"]
+		]
+	};
+	StatusInfo[StatusConst_default.QUAGMIRE] = {
+		icon: "Äâ±×¸¶ÀÌ¾î.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Quagmire", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Reduces Movement Speed"],
+			["Reduces AGI/DEX"]
+		]
+	};
+	StatusInfo[StatusConst_default.KAIZEL] = {
+		icon: "i_kaizel.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Kaizel", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Cast time not affected by DEX"],
+			["Upon death, you will revive with Kyrie Eleison for 2 seconds"]
+		]
+	};
+	StatusInfo[StatusConst_default.CR_SHRINK] = {
+		icon: "i_shrink.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Shrink", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["When Autoguarding attacks"],
+			["there is a chance to push the attack back"]
+		]
+	};
+	StatusInfo[StatusConst_default.FOOD_VIT] = {
+		icon: "vit_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases VIT"]]
+	};
+	StatusInfo[StatusConst_default.PARRYING] = {
+		icon: "icon10.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Parrying", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Blocks physical attacks by chance"]
+		]
+	};
+	StatusInfo[StatusConst_default.PROTECTWEAPON] = {
+		icon: "ÄÉ¹ÌÄÃÇÁ·ÎÅØ¼Ç[¿þÆù].tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Chemical Protection (Weapon)", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Prevents weapon from being stripped/broken"]
+		]
+	};
+	StatusInfo[StatusConst_default.FOOD_AGI] = {
+		icon: "agi_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases AGI"]]
+	};
+	StatusInfo[StatusConst_default.INC_AGI] = {
+		icon: "¹ÎÃ¸¼ºÁõ°¡.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Increase agility", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Movement Speed"],
+			["Increases Attack Speed"]
+		]
+	};
+	StatusInfo[StatusConst_default.SHOUT] = {
+		icon: "°í¼ºÁö¸£±â.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Loud Exclamation (Crazy Uproar)", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases STR"]
+		]
+	};
+	StatusInfo[StatusConst_default.CASH_RECEIVEITEM] = {
+		icon: "item.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [
+			["%s", COLOR_TIME],
+			["When killing monsters"],
+			["the drop chance is doubled"]
+		]
+	};
+	StatusInfo[StatusConst_default.SPL_DEF] = {
+		icon: "efst_def.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Honey Jam", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Decrease Physical, Magical damage received"],
+			["from the monsters in Splendid field"]
+		]
+	};
+	StatusInfo[StatusConst_default.ILLUSION] = {
+		icon: "È¯°¢.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Illusion", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Screen distortion"],
+			["Shows more damage"],
+			["Randomly interrupts casting"]
+		]
+	};
+	StatusInfo[StatusConst_default.HOVERING] = {
+		icon: "È£¹ö¸µ.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Hovering", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Traps and some ground skills do not have any effect"]
+		]
+	};
+	StatusInfo[StatusConst_default.BENEDICTIO] = {
+		icon: "¼ºÃ¼°­º¹.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Enchants Armor with Holy Property"]]
+	};
+	StatusInfo[StatusConst_default.WEAPONBLOCKING] = {
+		icon: "¿þÆùºí·ÎÅ·.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Weapon Blocking", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["When hit by close range physical attacks"],
+			["there is a chance to nullify the damage"]
+		]
+	};
+	StatusInfo[StatusConst_default.ANGELUS] = {
+		icon: "¾ÈÁ©·ç½º.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Angelus", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases VIT DEF"]
+		]
+	};
+	StatusInfo[StatusConst_default.MARSHOFABYSS] = {
+		icon: "marshofabyss.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Marsh of Abyss", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Slows Movement"],
+			["Reduces DEF, Flee"]
+		]
+	};
+	StatusInfo[StatusConst_default.STEALTHFIELD] = {
+		icon: "½ºÅÚ½ºÇÊµå.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Stealth Field", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Cloaks everyone in a radius around caster"],
+			["Consumes SP while active"],
+			["Reduces Movement Speed"]
+		]
+	};
+	StatusInfo[StatusConst_default.ADRENALINE2] = {
+		icon: "¾Æµå·¹³¯¸°·¯½¬.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Full Adrenaline Rush", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Weapon ASPD except Bows"]
+		]
+	};
+	StatusInfo[StatusConst_default.MANU_MATK] = {
+		icon: "efst_matk.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Manuk's Faith", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increase Magical attack against"],
+			["all monsters in Manuk Field"]
+		]
+	};
+	StatusInfo[StatusConst_default.NOEQUIPARMOR] = {
+		icon: "½ºÆ®¸³¾Æ¸Ó.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Armor Off Status", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Armor cannot be worn"]
+		]
+	};
+	StatusInfo[StatusConst_default.RENOVATIO] = {
+		icon: "·¹³ë¹ÙÆ¼¿À.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Renovatio", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Recovers HP every 5 seconds"],
+			["When used on Undead monsters"],
+			["it deals high damage according to skill level"]
+		]
+	};
+	StatusInfo[StatusConst_default.HIDING] = {
+		icon: "ÇÏÀÌµù.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Hiding", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Avoids enemy attacks by hiding in the ground"],
+			["Can be discovered with detection skills"]
+		]
+	};
+	StatusInfo[StatusConst_default.WEIGHTOVER50] = {
+		icon: "¹«°Ô50ÀÌ»ó.tga",
+		descript: [["Overweight 50%", COLOR_TITLE_DEBUFF], ["HP/SP will not be restored"]]
+	};
+	StatusInfo[StatusConst_default.STRUP] = {
+		icon: "i_run.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Spurt", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases STR"],
+			["if the user is unequipped"],
+			["and the skill level is high enough"]
+		]
+	};
+	StatusInfo[StatusConst_default.NOEQUIPHELM] = {
+		icon: "½ºÆ®¸³Çï¸§.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Headgear Off Status", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Headgear cannot be worn"]
+		]
+	};
+	StatusInfo[StatusConst_default.ATTHASTE_POTION3] = {
+		icon: "°ø¼Ó¹°¾à.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [
+			["Berserk Potion", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases ASPD"]
+		]
+	};
+	StatusInfo[StatusConst_default.ENDURE] = {
+		icon: "ÀÎµà¾î.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Endure", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Enables attacking and movement"],
+			["while receiving damage"]
+		]
+	};
+	StatusInfo[StatusConst_default.TURNKICK_ON] = {
+		icon: "i_turnkick.tga",
+		descript: [
+			["Ready Turn Kick", COLOR_TITLE_BUFF],
+			["When attacking,"],
+			["there's a chance to prepare a Turn Kick"]
+		]
+	};
+	StatusInfo[StatusConst_default.ENCHANTPOISON] = {
+		icon: "ÀÎÂùÆ®Æ÷ÀÌÁð.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Enchant Poison", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Enchants Weapon with Poison Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.SPL_ATK] = {
+		icon: "efst_atk.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Pinguicula's Pickled Fruit", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increase physical ATK against"],
+			["all monsters in Splendid fields"]
+		]
+	};
+	StatusInfo[StatusConst_default.BLESSING] = {
+		icon: "ºí·¹½Ì.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Blessing", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases DEX, INT and STR"],
+			["Recovers from a few status effects"]
+		]
+	};
+	StatusInfo[StatusConst_default.ONEHANDQUICKEN] = {
+		icon: "i_onehand.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["One-hand Quicken", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Using One-handed Weapon"],
+			["Increases ASPD"]
+		]
+	};
+	StatusInfo[StatusConst_default.SPEARQUICKEN] = {
+		icon: "½ºÇÇ¾îÄûÅ«.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Spear Quicken", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increase ASPD when using Spear"],
+			["Increase Critical rate"],
+			["Increase Flee"]
+		]
+	};
+	StatusInfo[StatusConst_default.BROKENWEAPON] = {
+		icon: "¹«±âÆÄ±«.tga",
+		descript: [["Weapon is damaged.", COLOR_TITLE_DEBUFF]]
+	};
+	StatusInfo[StatusConst_default.ASSUMPTIO] = {
+		icon: "icon05.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Assumptio", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Reduces damage taken"]
+		]
+	};
+	StatusInfo[StatusConst_default.MAXIMIZE] = {
+		icon: "¸Æ½Ã¸¶ÀÌÁîÆÄ¿ö.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Maximize Power", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases damage to the maximum"],
+			["Drains SP over time"]
+		]
+	};
+	StatusInfo[StatusConst_default.PROTECTSHIELD] = {
+		icon: "ÄÉ¹ÌÄÃÇÁ·ÎÅØ¼Ç[½¯µå].tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Chemical Protection (Shield)", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Prevents shield from being stripped/broken"]
+		]
+	};
+	StatusInfo[StatusConst_default.MAGNIFICAT] = {
+		icon: "¸¶´ÏÇÇÄ±.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Magnificat", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases natural SP Recovery Speed"]
+		]
+	};
+	StatusInfo[StatusConst_default.ATTHASTE_POTION1] = {
+		icon: "°ø¼Ó¹°¾à.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Concentration Potion", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases ASPD"]
+		]
+	};
+	StatusInfo[StatusConst_default.POISONREACT] = {
+		icon: "Æ÷ÀÌÁð¸®¾×Æ®.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Poison React", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Counters a Poison attack with a one-time attack"],
+			["When hit by a physical non-poison attack,"],
+			["there is a chance to cast Envenom on target"]
+		]
+	};
+	StatusInfo[StatusConst_default.MOVHASTE_HORSE] = {
+		icon: "¹ÎÃ¸¼ºÁõ°¡.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases Movement Speed"]]
+	};
+	StatusInfo[StatusConst_default.CRESCENTELBOW] = {
+		icon: "±â¸®¿¡¿¤·¹ÀÌ¼Õ.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Crescent Elbow", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Attempts to counter opponent's attack"],
+			["Knocks back opponent and deals damage"],
+			["You still take some of the damage"],
+			["Does not affect boss monsters", COLOR_SYSTEM]
+		]
+	};
+	StatusInfo[StatusConst_default.SONG_OF_MANA] = {
+		icon: "¸¶³ªÀÇ³ë·¡.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Song of Mana", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Recovers SP every 5 seconds"]
+		]
+	};
+	StatusInfo[StatusConst_default.KAAHI] = {
+		icon: "i_kaahi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Kaahi", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Whenever you are hit by non-skills"],
+			["SP is consumed and HP is recovered"]
+		]
+	};
+	StatusInfo[StatusConst_default.ECHOSONG] = {
+		icon: "¸¶½ºÄ¿·¹ÀÌµå.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Echo Song", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases DEF"]
+		]
+	};
+	StatusInfo[StatusConst_default.PRESERVE] = {
+		icon: "i_ÇÁ¸®Àúºê.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Preserve", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Allows you to keep copied skill"]
+		]
+	};
+	StatusInfo[StatusConst_default.WEAPONPERFECT] = {
+		icon: "¿þÆùÆÛÆå¼Ç.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Weapon Perfection", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Applies 100% damage to"],
+			["small, medium and large monsters"]
+		]
+	};
+	StatusInfo[StatusConst_default.PROVOKE] = {
+		icon: "ÇÁ·Îº¸Å©.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Provoke", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Reduces VIT DEF"],
+			["Increases ATK"]
+		]
+	};
+	StatusInfo[StatusConst_default.MOVHASTE_POTION] = {
+		icon: "¹ÎÃ¸¼ºÁõ°¡.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases Movement Speed"]]
+	};
+	StatusInfo[StatusConst_default.EDP] = {
+		icon: "i_Ä¡µ¶.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Enchant Deadly Poison", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Applies a deadly poison to weapon"],
+			["Damage increase does not apply to boss monsters", COLOR_SYSTEM]
+		]
+	};
+	StatusInfo[StatusConst_default.JOINTBEAT] = {
+		icon: "°üÀý°ø°Ý.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Joint Beat", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Applies various status effects"],
+			["due to joint damage."]
+		]
+	};
+	StatusInfo[StatusConst_default.PROVIDENCE] = {
+		icon: "½ÅÀÇ¶æ.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Providence", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increased resistance"],
+			["to undead and demon monsters"]
+		]
+	};
+	StatusInfo[StatusConst_default.FIGHTINGSPIRIT] = {
+		icon: "rk_eisir.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Rune Stone: Fighting Spirit", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases ATK"],
+			["Increases ASPD of caster"]
+		]
+	};
+	StatusInfo[StatusConst_default.FOOD_VIT_CASH] = {
+		icon: "vit_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases VIT"]]
+	};
+	StatusInfo[StatusConst_default.SATURDAY_NIGHT_FEVER] = {
+		icon: "»õÅÍµ¥ÀÌ³ªÀÌÆ®ÇÇ¹ö.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [
+			["Wild", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Decreases HP/SP per 3 seconds"],
+			["Damage increased, Defense and Evasion dropped"],
+			["Skills and items cannot be used."]
+		]
+	};
+	StatusInfo[StatusConst_default.TRUESIGHT] = {
+		icon: "icon09.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["True Sight", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases all stats"],
+			["Increases ATK, HIT, CRIT"]
+		]
+	};
+	StatusInfo[StatusConst_default.CASH_PLUSONLYJOBEXP] = {
+		icon: "job.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases Job EXP acquired."]]
+	};
+	StatusInfo[StatusConst_default.ARMOR_PROPERTY] = {
+		icon: "Ä³½Ã°©¿Ê¼Ó¼ººÎ¿©.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Armor Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Changes your Elemental Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.TENSIONRELAX] = {
+		icon: "icon08.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Tension Relax", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases natural HP recovery"]
+		]
+	};
+	StatusInfo[StatusConst_default.DEATHHURT] = {
+		icon: "»óÃ³¿À¿°µ¶.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Death Hurt (Contaminated Wound Poison)", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Reduces effects of healing skills"]
+		]
+	};
+	StatusInfo[StatusConst_default.IMPOSITIO] = {
+		icon: "ÀÓÆ÷½ÃÆ¼¿À¸¶´©½º.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Impositio Manus", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Weapon damage"]
+		]
+	};
+	StatusInfo[StatusConst_default.LEECHESEND] = {
+		icon: "°Å¸Ó¸®.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Leech End", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Drains HP every second"]
+		]
+	};
+	StatusInfo[StatusConst_default.REPRODUCE] = {
+		icon: "¸®ÇÁ·Îµà½º.tga",
+		descript: [
+			["Reproduce", COLOR_TITLE_BUFF],
+			["Activates when targetted by a skill"],
+			["Only one skill can be learnt"]
+		]
+	};
+	StatusInfo[StatusConst_default.ACCELERATION] = {
+		icon: "¿¢¼¿·¹ÀÌ¼Ç.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Acceleration", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases movement speed of the Magic Gear"]
+		]
+	};
+	StatusInfo[StatusConst_default.NJ_NEN] = {
+		icon: "i_nen.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Soul", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases INT, STR"]
+		]
+	};
+	StatusInfo[StatusConst_default.FORCEOFVANGUARD] = {
+		icon: "Æ÷½º¿Àºê¹ð°¡µå.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Force of Vanguard", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Max HP, Defense increased"],
+			["When physicalled attacked there is a chance to earn a rage counter"],
+			["SP consumed while active"]
+		]
+	};
+	StatusInfo[StatusConst_default.RG_CCONFINE_M] = {
+		icon: "i_closeconfine.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Close Confine", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Both Players cannot Move"],
+			["Increases FLEE"],
+			["Does not affect boss monsters", COLOR_SYSTEM]
+		]
+	};
+	StatusInfo[StatusConst_default.TRICKDEAD] = {
+		icon: "Á×ÀºÃ´ÇÏ±â.tga",
+		descript: [["Trick Dead (Play Dead)", COLOR_TITLE_TOGGLE], ["Pretend Dead Status"]]
+	};
+	StatusInfo[StatusConst_default.PROPERTYWATER] = {
+		icon: "ÇÁ·Î½ºÆ®¿þÆù.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Frost Weapon (Endow Tsunami)", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Enchants Weapon with Water Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.ADORAMUS] = {
+		icon: "¹ÎÃ¸¼º°¨¼Ò.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Adoramus", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Blinds and reduces Movement Speed"]
+		]
+	};
+	StatusInfo[StatusConst_default.GENTLETOUCH_ENERGYGAIN] = {
+		icon: "Á¡Ç÷±¸.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Gentle Touch - Energy Gain", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["When attacked or when attacking, there is a chance to"],
+			["earn a Spirit Sphere"]
+		]
+	};
+	StatusInfo[StatusConst_default.NEUTRALBARRIER] = {
+		icon: "´ºÆ®·²¹è¸®¾î.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Neutral Barrier", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["DEF/MDEF up"],
+			["Neutralizes ranged attacks"]
+		]
+	};
+	StatusInfo[StatusConst_default.EARTHSCROLL] = {
+		icon: "±Û·Î¸®¾Æ.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Happy Break (Enjoyable Rest)", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["When sitting with another Taekwon"],
+			["A certain amount of SP is regained"],
+			["Chance for Earth Spike scrolls to not be destroyed when used"]
+		]
+	};
+	StatusInfo[StatusConst_default.FALCON] = {
+		icon: "ÆÈÄÜ.tga",
+		descript: [["Falconry Mastery", COLOR_TITLE_TOGGLE], ["Falcon Rental"]]
+	};
+	StatusInfo[StatusConst_default.TWOHANDQUICKEN] = {
+		icon: "ÅõÇÚµåÄûÅ«.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Two Hand Quicken", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["When using two handed weapons,"],
+			["increases ASPD"]
+		]
+	};
+	StatusInfo[StatusConst_default.SUN_COMFORT] = {
+		icon: "i_suncomfort.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Comfort of the Sun", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Improves VIT DEF"]
+		]
+	};
+	StatusInfo[StatusConst_default.KYRIE] = {
+		icon: "±â¸®¿¡¿¤·¹ÀÌ¼Õ.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Kyrie Eleison", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["A defensive barrier that blocks a certain number of attacks"]
+		]
+	};
+	StatusInfo[StatusConst_default.PROTECTARMOR] = {
+		icon: "ÄÉ¹ÌÄÃÇÁ·ÎÅØ¼Ç[¾Æ¸Ó].tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Chemical Protection (Armor)", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Prevents body Armor from being stripped/broken"]
+		]
+	};
+	StatusInfo[StatusConst_default.GIANTGROWTH] = {
+		icon: "rk_turisuss.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Rune Stone: Giant Growth", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases STR"],
+			["There is a chance to vastly increase damage"],
+			["of close range physical attacks"],
+			["Chance to destroy weapon with each hit"]
+		]
+	};
+	StatusInfo[StatusConst_default.STR_SCROLL] = {
+		icon: "str_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases STR"]]
+	};
+	StatusInfo[StatusConst_default.AB_SECRAMENT] = {
+		icon: "¼¼Å©¶ó¸àÆ®.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Sacrament", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Reduces fixed casting time"]
+		]
+	};
+	StatusInfo[StatusConst_default.PARALYSE] = {
+		icon: "°¨°¢¸¶ºñµ¶.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Paralyze", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Reduces Attack Speed"],
+			["Reduces FLEE"],
+			["Reduces Movement Speed"]
+		]
+	};
+	StatusInfo[StatusConst_default.PROPERTYGROUND] = {
+		icon: "»çÀÌÁî¹Í¿þÆù.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Seismic Weapon", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Enchants Weapon with Earth Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.DOUBLECASTING] = {
+		icon: "i_´õºíÄ³½ºÆÃ.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Double Casting", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["When casting a Bolt Skill"],
+			["there is a chance to cast another automatically"]
+		]
+	};
+	StatusInfo[StatusConst_default.RG_CCONFINE_S] = {
+		icon: "i_closeconfine.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Close Confine", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Both Players cannot Move"],
+			["Increases FLEE"],
+			["Does not affect Boss"]
+		]
+	};
+	StatusInfo[StatusConst_default.OVERHEAT] = {
+		icon: "¿À¹öÈ÷Æ®.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [
+			["Over Heat", COLOR_TITLE_BUFF],
+			["Heating caused by skill use"],
+			["Drains HP every second"]
+		]
+	};
+	StatusInfo[StatusConst_default.SPL_MATK] = {
+		icon: "efst_matk.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Cornus's Tear", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increase Magical attack against"],
+			["all monsters in Splendide fields"]
+		]
+	};
+	StatusInfo[StatusConst_default.DEEP_SLEEP] = {
+		icon: "¾È½ÄÀÇÀÚÀå°¡.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Deep Sleep Status", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Damage Received by 1.5 times"],
+			["Recovers HP/SP every 2 seconds"]
+		]
+	};
+	StatusInfo[StatusConst_default.RECOGNIZEDSPELL] = {
+		icon: "recognizespell.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Recognized Spell", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Magic Skills deals Max Damage"],
+			["All skills consumes more SP"]
+		]
+	};
+	StatusInfo[StatusConst_default.TARGET_ASPD] = {
+		icon: "plusmagicpower.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Max SP increased, SP consumption reduced"]]
+	};
+	StatusInfo[StatusConst_default.FOOD_BASICAVOIDANCE] = {
+		icon: "gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Improves FLEE"]]
+	};
+	StatusInfo[StatusConst_default.DEFENDER] = {
+		icon: "µðÆæ´õ.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Defender (Defending Aura)", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Reduce Damage from Ranged Physical Attack"],
+			["Reduces Movement Speed and Attack Speed"]
+		]
+	};
+	StatusInfo[StatusConst_default.WEAPONPROPERTY] = {
+		icon: "¿¬¸¶Á¦.tga",
+		haveTimeLimit: 0,
+		descript: [["Granted a weapon property"]]
+	};
+	StatusInfo[StatusConst_default.S_LIFEPOTION] = {
+		icon: "¼ÒÇü»ý¸í¼ö.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Small Life Potion", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Recoverys HP every 5 seconds"],
+			["No effect if Berserk State is active"]
+		]
+	};
+	StatusInfo[StatusConst_default.FOOD_LUK] = {
+		icon: "luk_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases LUK"]]
+	};
+	StatusInfo[StatusConst_default.BLOODING] = {
+		icon: "ÃâÇ÷»óÅÂ.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Bleeding", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["HP, SP recovery disabled"],
+			["HP lost every 10 seconds"]
+		]
+	};
+	StatusInfo[StatusConst_default.REFRESH] = {
+		icon: "rk_nauthiz.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Rune Stone: Refresh", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Removes all debuffs when cast"],
+			["Grants immunity to debuffs"],
+			["Recovers a certain amount of HP"]
+		]
+	};
+	StatusInfo[StatusConst_default.FOOD_LUK_CASH] = {
+		icon: "luk_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases LUK"]]
+	};
+	StatusInfo[StatusConst_default.BROKENARMOR] = {
+		icon: "°©¿ÊÆÄ±«.tga",
+		descript: [["Armor is damaged", COLOR_TITLE_DEBUFF]]
+	};
+	StatusInfo[StatusConst_default.DODGE_ON] = {
+		icon: "i_dodge.tga",
+		descript: [
+			["Dodge", COLOR_TITLE_BUFF],
+			["Allows Flying Kick to be used as a counter"],
+			["When receiving enemy magic attack"],
+			["there is a chance of completely avoiding it"],
+			["If Spurt is also active"],
+			["chance of avoiding physical attacks as well"]
+		]
+	};
+	StatusInfo[StatusConst_default.TARGET_BLOOD] = {
+		icon: "¼ÒÇü»ý¸í¼ö.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Resistance Potion", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases resistance to"],
+			["Stun, Frozen, Stone, Sleep, Silence"],
+			["Blind, Curse, Poison, Bleeding, Confusion"]
+		]
+	};
+	StatusInfo[StatusConst_default.MELODYOFSINK] = {
+		icon: "¸á·Îµð¿Àºê½ÌÅ©.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Melody of Sink", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Magical Damage"],
+			["Decreases Physical Damage"]
+		]
+	};
+	StatusInfo[StatusConst_default.CRUCIS] = {
+		icon: "½Ã±×³ÑÅ©·ç½Ã½º.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Signum Crucis", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Reduces Undead and Demon monsters DEF"]
+		]
+	};
+	StatusInfo[StatusConst_default.SLOWCAST] = {
+		icon: "slowcast.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Slow Cast", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Increases Casting Time"]
+		]
+	};
+	StatusInfo[StatusConst_default.PROPERTYWIND] = {
+		icon: "¶óÀÌÆ®´×·Î´õ.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Lightning Loader", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Enchants Weapon with Wind Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.ENCHANTBLADE] = {
+		icon: "rk_enchant.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Enchant Blade", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Adds magic damage to physical attacks"]
+		]
+	};
+	StatusInfo[StatusConst_default.ADRENALINE] = {
+		icon: "¾Æµå·¹³¯¸°·¯½¬.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Adrenaline Rush", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Attack Speed of"],
+			["Axes and Mace weapons"]
+		]
+	};
+	StatusInfo[StatusConst_default.MAGICMUSHROOM] = {
+		icon: "¿ôÀ½¹ö¼¸.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Magic Mushroom (Laughing Poison Mushroom)", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Uses Smile Emoticon"],
+			["Casts random spells every 4 seconds"],
+			["Drains HP every 4 seconds"]
+		]
+	};
+	StatusInfo[StatusConst_default.CASH_PLUSEXP] = {
+		icon: "exp.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases acquired EXP"]]
+	};
+	StatusInfo[StatusConst_default.ATTHASTE_POTION2] = {
+		icon: "°ø¼Ó¹°¾à.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Awakening Potion", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases ASPD"]
+		]
+	};
+	StatusInfo[StatusConst_default.TOXIN] = {
+		icon: "½Å°æ¸¶ºñµ¶.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Toxin", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Interferes with skills every 10 seconds"],
+			["Phen card is ignored"],
+			["Every 10 seconds, SP is consumed"]
+		]
+	};
+	StatusInfo[StatusConst_default.RAISINGDRAGON] = {
+		icon: "Àá·æ½ÂÃµ.tga",
+		descript: [
+			["Rising Dragon", COLOR_TITLE_BUFF],
+			["Maximum Spheres Increased"],
+			["Increases Maximum HP/SP"],
+			["Increases Attack Speed"],
+			["Maintains Fury State"],
+			["Slowly Drains HP per seconds"]
+		]
+	};
+	StatusInfo[StatusConst_default.HARMONIZE] = {
+		icon: "ÇÏ¸ð³ªÀÌÁî.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Harmonize", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases all Stats"]
+		]
+	};
+	StatusInfo[StatusConst_default.CHASEWALK2] = {
+		icon: "i_Ã¼ÀÌ½ºÈû.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases STR"]]
+	};
+	StatusInfo[StatusConst_default.FOOD_STR_CASH] = {
+		icon: "str_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases STR"]]
+	};
+	StatusInfo[StatusConst_default.CLOAKINGEXCEED] = {
+		icon: "Æ÷ÀÌÁî´×¿þÆù.tga",
+		descript: [
+			["Cloaking Exceed", COLOR_TITLE_BUFF],
+			["Hides from Insects and Demon types too."],
+			["Remains hidden until a certain number of hits received."],
+			["Increases Movement Speed"]
+		]
+	};
+	StatusInfo[StatusConst_default.ASSUMPTIO2] = {
+		icon: "icon05.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Assumptio", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Defense"]
+		]
+	};
+	StatusInfo[StatusConst_default.THORNS_TRAP] = {
+		icon: "°¡½Ã³ª¹«µ£.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Thorn Trap", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Periodically applies damage"]
+		]
+	};
+	StatusInfo[StatusConst_default.SLOWPOISON] = {
+		icon: "½½·Î¿ìÆ÷ÀÌÁð.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Slow Poison", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Temporarily stops Poison Damage"]
+		]
+	};
+	StatusInfo[StatusConst_default.CLOAKING] = {
+		icon: "Å¬·ÎÅ·.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Cloaking", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Invisible"]
+		]
+	};
+	StatusInfo[StatusConst_default.PARTYFLEE] = {
+		icon: "icon06.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases Flee Rate"]]
+	};
+	StatusInfo[StatusConst_default.CRITICALPERCENT] = {
+		icon: "½ºÆ®¶óÀÌÅ·.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Varnish", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Critical"]
+		]
+	};
+	StatusInfo[StatusConst_default.INSPIRATION] = {
+		icon: "lg_inspiration.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Inspiration", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Hit rate, Stats, Damage, Max HP increased"],
+			["All buffs and status effects removed"],
+			["Drains HP, SP over time"],
+			["Cannot receive status effects"],
+			["Lose a percentage of your EXP"]
+		]
+	};
+	StatusInfo[StatusConst_default.UNLIMITED_HUMMING_VOICE] = {
+		icon: "¾ð¸®¹ÌÆ¼µåÇã¹Öº¸ÀÌ½º.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Unlimited Humming Voice", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Affected target's skills"],
+			["increase their SP consumption"]
+		]
+	};
+	StatusInfo[StatusConst_default.FOOD_DEX] = {
+		icon: "dex_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases DEX"]]
+	};
+	StatusInfo[StatusConst_default.ANALYZE] = {
+		icon: "¾Ö³Î¶óÀÌÁî.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Analyze", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Reduces Physical and Magical Defense"]
+		]
+	};
+	StatusInfo[StatusConst_default.GENTLETOUCH_REVITALIZE] = {
+		icon: "Á¡Ç÷È°.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Gentle Touch - Revitalize", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases VIT, Max HP"],
+			["Increases DEF"],
+			["Increases natural HP Recovery"],
+			["Movement speed increased"]
+		]
+	};
+	StatusInfo[StatusConst_default.COUNTER_ON] = {
+		icon: "i_counter.tga",
+		descript: [
+			["Prepare Counter Kick", COLOR_TITLE_BUFF],
+			["Hit an enemy"],
+			["to be ready for a counter kick"]
+		]
+	};
+	StatusInfo[StatusConst_default.GLORIA] = {
+		icon: "±Û·Î¸®¾Æ.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Gloria", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases LUK"]
+		]
+	};
+	StatusInfo[StatusConst_default.RUSH_WINDMILL] = {
+		icon: "Ç³Â÷¸¦ÇâÇØµ¹°Ý.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Rush Windmill Attack", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Damage"]
+		]
+	};
+	StatusInfo[StatusConst_default.PYREXIA] = {
+		icon: "¿­º´µ¶.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Pyrexia", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Dark and Hallucinating state"]
+		]
+	};
+	StatusInfo[StatusConst_default.DANCE_WITH_WUG] = {
+		icon: "¿ö±×¿ÍÇÔ²²ÃãÀ».tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Dance With Warg", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases ASPD"],
+			["Reduces Fixed casting time"]
+		]
+	};
+	StatusInfo[StatusConst_default.SWING] = {
+		icon: "½ºÀ®´í½º.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Swing Dance", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Movement Speed"],
+			["Increases ASPD"]
+		]
+	};
+	StatusInfo[StatusConst_default.MOON_COMFORT] = {
+		icon: "i_mooncomfort.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Comfort of the Moon", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Improves FLEE"]
+		]
+	};
+	StatusInfo[StatusConst_default.MOONLIT_SERENADE] = {
+		icon: "´ÞºûÀÇ¼¼·¹³ªµ¥.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Moonlit Serenade", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases damage of magic skills"]
+		]
+	};
+	StatusInfo[StatusConst_default.GENTLETOUCH_CHANGE] = {
+		icon: "Á¡Ç÷¹Ý.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Gentle Touch - Change", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Reduces DEF and MDEF"],
+			["Increases Damage and ASPD"]
+		]
+	};
+	StatusInfo[StatusConst_default.STRIPACCESSARY] = {
+		icon: "½ºÆ®¸³¾×¼¼¼­¸®.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Accessory Off Status", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Cannot Equip Accessories"]
+		]
+	};
+	StatusInfo[StatusConst_default.PROPERTYUNDEAD] = {
+		icon: "bd_undead.tga",
+		haveTimeLimit: 1,
+		descript: [["Enchants Armor with Undead Property"]]
+	};
+	StatusInfo[StatusConst_default.INVISIBILITY] = {
+		icon: "ÀÎºñÁöºô¸®Æ¼.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Invisibility", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Conceals yourself from view"],
+			["All attacks become Ghost Lvl 1 property"],
+			["Drains SP"],
+			["Skills and items cannot be used"]
+		]
+	};
+	StatusInfo[StatusConst_default.ABUNDANCE] = {
+		icon: "rk_uruz.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Rune Stone: Abundance", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Recovers SP every 10 seconds"]
+		]
+	};
+	StatusInfo[StatusConst_default.FOOD_BASICHIT] = {
+		icon: "gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Improves HIT"]]
+	};
+	StatusInfo[StatusConst_default.FOOD_AGI_CASH] = {
+		icon: "agi_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases AGI"]]
+	};
+	StatusInfo[StatusConst_default.SHADOWFORM] = {
+		icon: "½¦µµ¿ìÆû.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Shadow Form", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["For a certain number of hits"],
+			["have a target take the damage instead"]
+		]
+	};
+	StatusInfo[StatusConst_default.AUTOSHADOWSPELL] = {
+		icon: "¿ÀÅä½¦µµ¿ì½ºÆç.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Auto Shadow Spell", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Automatically casts"],
+			["an available magic spell"]
+		]
+	};
+	StatusInfo[StatusConst_default.SHAPESHIFT] = {
+		icon: "¼ÎÀÌÇÁ½¬ÇÁÆ®.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Shape Shift", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Changes your Mado Gear elemental property"]
+		]
+	};
+	StatusInfo[StatusConst_default.MANU_ATK] = {
+		icon: "efst_atk.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Manuk's Golden Chance", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increase physical attack against"],
+			["all monsters in Manuk fields"]
+		]
+	};
+	StatusInfo[StatusConst_default.MARIONETTE_MASTER] = {
+		icon: "icon01.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Marionette Control (caster)", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Passes the stats"],
+			["to a Player"]
+		]
+	};
+	StatusInfo[StatusConst_default.MARIONETTE] = {
+		icon: "icon01.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Marionette Control (target)", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Target Player"],
+			["who receives the stats"]
+		]
+	};
+	StatusInfo[StatusConst_default.WZ_SIGHTBLASTER] = {
+		icon: "i_sightblaster.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Sight Blaster", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Attacks an enemy with a single attack"],
+			["that ventures too close"]
+		]
+	};
+	StatusInfo[StatusConst_default.LEXAETERNA] = {
+		icon: "·º½º¿¡Å×¸£³ª.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Lex Aeterna", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Doubles damage of the next attack"]
+		]
+	};
+	StatusInfo[StatusConst_default.INFRAREDSCAN] = {
+		icon: "ÀÎÇÁ¶ó·¹µå½ºÄµ.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Infrared Scan", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Discovers targets in hiding"],
+			["Chance to Reduce FLEE of nearby enemy"]
+		]
+	};
+	StatusInfo[StatusConst_default.INT_SCROLL] = {
+		icon: "int_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases INT"]]
+	};
+	StatusInfo[StatusConst_default.ASPERSIO] = {
+		icon: "¾Æ½ºÆä¸£½Ã¿À.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Aspersio", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Enchants Weapon with Holy Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.MOVHASTE_INFINITY] = {
+		icon: "¹ÎÃ¸¼ºÁõ°¡.tga",
+		descript: [["Increases Movement Speed"]]
+	};
+	StatusInfo[StatusConst_default.LERADS_DEW] = {
+		icon: "·¹¶óµåÀÇÀÌ½½.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Lerad's Dew", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Max HP"]
+		]
+	};
+	StatusInfo[StatusConst_default.FOOD_INT] = {
+		icon: "int_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases INT"]]
+	};
+	StatusInfo[StatusConst_default.VENOMBLEED] = {
+		icon: "¼è¾àµ¶.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Venom Bleed", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Reduces Max HP"]
+		]
+	};
+	StatusInfo[StatusConst_default.GS_GATLINGFEVER] = {
+		icon: "i_fever.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Gatling Fever", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Damage and ASPD"],
+			["Reduces Movement Speed"]
+		]
+	};
+	StatusInfo[StatusConst_default.VITALITYACTIVATION] = {
+		icon: "rk_isha.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Rune Stone: Vitality Activation", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["To the caster,"],
+			["Increases Healing skills and Item effects"],
+			["Stops SP regeneration"],
+			["Reduces SP recovery item effects"]
+		]
+	};
+	StatusInfo[StatusConst_default.STONEHARDSKIN] = {
+		icon: "rk_hagalaz.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Rune Stone: Stone Hard Skin", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Resists damage equal to the HP consumed when casting"],
+			["Players that attack you with weapons"],
+			["will break them by chance."],
+			["On monsters, they will have reduced ATK for 10 seconds"]
+		]
+	};
+	StatusInfo[StatusConst_default.WEIGHTOVER90] = {
+		icon: "¹«°Ô90ÀÌ»ó.tga",
+		descript: [
+			["Overweight 90%", COLOR_TITLE_DEBUFF],
+			["HP/SP will not be restored"],
+			["Attacks/Skills are disabled"]
+		]
+	};
+	StatusInfo[StatusConst_default.PROTECTHELM] = {
+		icon: "ÄÉ¹ÌÄÃÇÁ·ÎÅØ¼Ç[Çï¸§].tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Chemical Protection Helm (Biochemical Helm)", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Protect helm from being destroyed"]
+		]
+	};
+	StatusInfo[StatusConst_default.PLUSAVOIDVALUE] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Cup of Welcome", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increase Perfect Dodge by 20"]
+		]
+	};
+	StatusInfo[StatusConst_default.OBLIVIONCURSE] = {
+		icon: "¸Á°¢ÀÇÀç.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Oblivion Curse", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Oblivion status"]
+		]
+	};
+	StatusInfo[StatusConst_default.HEALPLUS] = {
+		icon: "ÁßÇü»ý¸í¼ö.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Enhanced Healing Potion", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["When healing via recovery items"],
+			["the healing effect is increased"]
+		]
+	};
+	StatusInfo[StatusConst_default.PROTECT_DEF] = {
+		icon: "gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Defense Protection", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases physical DEF"]
+		]
+	};
+	StatusInfo[StatusConst_default.CRITICALWOUND] = {
+		icon: "criticalwound.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Critical Wounds", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Reduces effects of healing skills"]
+		]
+	};
+	StatusInfo[StatusConst_default.PRESTIGE] = {
+		icon: "lg_prestige.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Prestige", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Chance to evade Magical Attacks"],
+			["Defense Up"]
+		]
+	};
+	StatusInfo[StatusConst_default.FOOD_DEX_CASH] = {
+		icon: "dex_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases DEX"]]
+	};
+	StatusInfo[StatusConst_default.CARTBOOST] = {
+		icon: "icon07.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Cart Boost", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Movement Speed"]
+		]
+	};
+	StatusInfo[StatusConst_default.L_LIFEPOTION] = {
+		icon: "ÁßÇü»ý¸í¼ö.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Medium Life Potion", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Recovers HP every 4 seconds"],
+			["No effect if Berserk State is active"]
+		]
+	};
+	StatusInfo[StatusConst_default.WINDWALK] = {
+		icon: "icon06.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Wind Walk", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Movement Speed/Evasion"]
+		]
+	};
+	StatusInfo[StatusConst_default.PROPERTYFIRE] = {
+		icon: "ÇÁ·¹ÀÓ·±ÃÄ.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Flame Launcher", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Enchants Weapon with Fire Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.STRIKING] = {
+		icon: "½ºÆ®¶óÀÌÅ·.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Striking", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Weapon damage and chance of critical"]
+		]
+	};
+	StatusInfo[StatusConst_default.DOWNKICK_ON] = {
+		icon: "i_downkick.tga",
+		descript: [
+			["Prepare Down Kick", COLOR_TITLE_BUFF],
+			["Hit an enemy"],
+			["for a chance to preform a kick"]
+		]
+	};
+	StatusInfo[StatusConst_default.PROPERTYDARK] = {
+		icon: "Ä³½Ã°©¿Ê¼Ó¼ººÎ¿©.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Enchants Armor with Shadow Property"]]
+	};
+	StatusInfo[StatusConst_default.REFLECTSHIELD] = {
+		icon: "¸®ÇÃ·ºÆ®½¯µå.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Reflect Shield", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["When attacked with physical short range attacks"],
+			["reflect a portion of the damage"]
+		]
+	};
+	StatusInfo[StatusConst_default.DEVOTION] = {
+		icon: "Çå½Å.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Devotion", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["A Crusader is taking damage for you"]
+		]
+	};
+	StatusInfo[StatusConst_default.RIDING] = {
+		icon: "¶óÀÌµù.tga",
+		descript: [["Riding Vehicle", COLOR_TITLE_TOGGLE]]
+	};
+	StatusInfo[StatusConst_default.LIGHTNINGWALK] = {
+		icon: "icon02.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Lightning Walk", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["When targetted by a magic attack,"],
+			["after a chance to avoid"],
+			["move straight to the caster"]
+		]
+	};
+	StatusInfo[StatusConst_default.FROSTMISTY] = {
+		icon: "frostmisty.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Freezing Status", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Decreases Defense, ASPD and Movement speed"],
+			["Increases Fixed Cast time."]
+		]
+	};
+	StatusInfo[StatusConst_default.COLD] = {
+		icon: "´ÙÀÌ¾Æ¸óµå´õ½ºÆ®.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Frozen", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Movement, Attack, Skill and Items are not available"],
+			["Drains SP and HP continuously"],
+			["Increases the damage taken caused by Maces, Axes and 2H Axes"],
+			["Increases the damage taken caused by Wind Property spells"],
+			["Reduces the damage taken caused by Daggers, Swords, 2H Swords and Arrows"]
+		]
+	};
+	StatusInfo[StatusConst_default.GROUNDMAGIC] = {
+		icon: "i_ÀåÆÇ.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Ground skill effect"]]
+	};
+	StatusInfo[StatusConst_default.HELLPOWER] = {
+		icon: "npc_hellpower.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Hell Power", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Can not be revived"],
+			["Sacrifice is Disabled"],
+			["Token of Siegfried disabled"]
+		]
+	};
+	StatusInfo[StatusConst_default.SAVAGE_STEAK] = {
+		icon: "str_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Savage Roast", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases STR"]
+		]
+	};
+	StatusInfo[StatusConst_default.COCKTAIL_WARG_BLOOD] = {
+		icon: "int_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Wolf Blood Cocktail", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases INT"]
+		]
+	};
+	StatusInfo[StatusConst_default.MINOR_BBQ] = {
+		icon: "vit_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Minorous Beef Stew", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases VIT"]
+		]
+	};
+	StatusInfo[StatusConst_default.SIROMA_ICE_TEA] = {
+		icon: "dex_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Siroma Iced Tea", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases DEX"]
+		]
+	};
+	StatusInfo[StatusConst_default.DROCERA_HERB_STEAMED] = {
+		icon: "agi_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Drosera Herb Salad", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases AGI"]
+		]
+	};
+	StatusInfo[StatusConst_default.PUTTI_TAILS_NOODLES] = {
+		icon: "luk_gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Petite Tail Noodle", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases LUK"]
+		]
+	};
+	StatusInfo[StatusConst_default.STOMACHACHE] = {
+		icon: "¾ÈÆ¼¸ÅÅÍ¸®¾ó.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Stomachache", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Reduces All Stats"],
+			["Reduces Movement Speed"],
+			["Forced to sit down once in every 10 sec"],
+			["Consume certain amount of SP for 10 sec"]
+		]
+	};
+	StatusInfo[StatusConst_default.PROTECTEXP] = {
+		icon: "¾ö¸¶¾Æºü»ç¶ûÇØ¿ä.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Mom and Dad I Love You", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["No EXP loss upon death"]
+		]
+	};
+	StatusInfo[StatusConst_default.ANGEL_PROTECT] = {
+		icon: "death.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Guardian Angel", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["No EXP loss upon death"]
+		]
+	};
+	StatusInfo[StatusConst_default.MORA_BUFF] = {
+		icon: "gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Mora Berry", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Resistance to every monsters"],
+			["in the fields near the town of Mora."]
+		]
+	};
+	StatusInfo[StatusConst_default.POPECOOKIE] = {
+		icon: "gogi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Pope Cookie", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases ATK and MATK"],
+			["Increases Resistance to all property."]
+		]
+	};
+	StatusInfo[StatusConst_default.VITALIZE_POTION] = {
+		icon: "¿¡ÀÌ¶ó1.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Vitalize Potion", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases ATK and MATK"],
+			["Increase effects of heal and healing items"]
+		]
+	};
+	StatusInfo[StatusConst_default.G_LIFEPOTION] = {
+		icon: "ÁßÇü»ý¸í¼ö.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Rapid Life-giving Water", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Recovers HP every 3 seconds"],
+			["No effect if Berserk State is active"]
+		]
+	};
+	StatusInfo[StatusConst_default.ODINS_POWER] = {
+		icon: "all_odins_power.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Odin's Power", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases ATK and MATK"],
+			["Decreases DEF and MDEF"]
+		]
+	};
+	StatusInfo[StatusConst_default.MAGIC_CANDY] = {
+		icon: "plusmagicpower.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Magic Candy", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases MATK"],
+			["Reduced fixed casting time."],
+			["Casting cannot be interrupted."],
+			["Drains SP every 10 seconds"]
+		]
+	};
+	StatusInfo[StatusConst_default.ENERGYCOAT] = {
+		icon: "¿¡³ÊÁöÄÚÆ®.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Energy Coat", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Reduces damage in proportion"],
+			["to the amount of SP remaining"]
+		]
+	};
+	StatusInfo[StatusConst_default.PAIN_KILLER] = {
+		icon: "¼¼¶ó4.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Pain Killer", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["No movement delay in receiving damage"],
+			["Reduced damage taken"]
+		]
+	};
+	StatusInfo[StatusConst_default.LIGHT_OF_REGENE] = {
+		icon: "¿¡ÀÌ¶ó1.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Light Of Regeneration", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["When the summoner died"],
+			["Homunculus will sacrifice to revive the summoner"]
+		]
+	};
+	StatusInfo[StatusConst_default.OVERED_BOOST] = {
+		icon: "¿¡ÀÌ¶ó2.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Overed Boost", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases ASPD and Evasion"],
+			["to a fixed amount"]
+		]
+	};
+	StatusInfo[StatusConst_default.STYLE_CHANGE] = {
+		icon: "efst_atk.tga",
+		haveTimeLimit: 0,
+		descript: [["Style Change", COLOR_TITLE_TOGGLE], ["Homunculus in Fighter Style"]]
+	};
+	StatusInfo[StatusConst_default.MAGMA_FLOW] = {
+		icon: "µðÀÌÅÍ1.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Magma Flow", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["When receiving damage"],
+			["there is a chance to eject magma around it"]
+		]
+	};
+	StatusInfo[StatusConst_default.GRANITIC_ARMOR] = {
+		icon: "µðÀÌÅÍ2.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Granitic Armor", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Reduced damage taken"],
+			["Lose some HP when the status ends."]
+		]
+	};
+	StatusInfo[StatusConst_default.PYROCLASTIC] = {
+		icon: "µðÀÌÅÍ4.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Pyroclastic", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Weapon of Deeter and Owner"],
+			["Change to Fire Property"],
+			["Increased weapon damage"]
+		]
+	};
+	StatusInfo[StatusConst_default.VOLCANIC_ASH] = {
+		icon: "µðÀÌÅÍ5.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Volcanic Ash", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Reduced hit rate"],
+			["Skill has a chance of failing"],
+			["Increases fire damage taken"]
+		]
+	};
+	StatusInfo[StatusConst_default.ATKER_ASPD] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Great Phantom", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Max HP"],
+			["Increases HP recovery"]
+		]
+	};
+	StatusInfo[StatusConst_default.ATKER_MOVESPEED] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["ÅÂÃ»´Ü", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Max SP"],
+			["Increases SP recovery"]
+		]
+	};
+	StatusInfo[StatusConst_default.OVERLAPEXPUP] = {
+		icon: "item.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Maldango Canned Cat", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["When killing monsters in Maldango"],
+			["Increases Base and Job EXP"],
+			["Increases Item drop rate"]
+		]
+	};
+	StatusInfo[StatusConst_default.PLUSATTACKPOWER] = {
+		icon: "plusattackpower.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases ATK"]]
+	};
+	StatusInfo[StatusConst_default.PLUSMAGICPOWER] = {
+		icon: "plusmagicpower.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases MATK"]]
+	};
+	StatusInfo[StatusConst_default.MACRO_PERMIT] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Using Macros", COLOR_SYSTEM],
+			["%s", COLOR_TIME],
+			["Macro is activated"]
+		]
+	};
+	StatusInfo[StatusConst_default.MACRO_POSTDELAY] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Macros Disabled", COLOR_SYSTEM],
+			["%s", COLOR_TIME],
+			["Macro is deactivated."]
+		]
+	};
+	StatusInfo[StatusConst_default.MONSTER_TRANSFORM] = {
+		icon: "º¯½Å.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Monster Transformation", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Transformed into monster."]
+		]
+	};
+	StatusInfo[StatusConst_default.SIT] = {
+		icon: "¾É±â.tga",
+		descript: [["Sit", COLOR_TITLE_TOGGLE]]
+	};
+	StatusInfo[StatusConst_default.ALL_RIDING] = {
+		icon: "¶óÀÌµù.tga",
+		descript: [["Riding", COLOR_TITLE_TOGGLE]]
+	};
+	StatusInfo[StatusConst_default.SKF_MATK] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases MATK"]]
+	};
+	StatusInfo[StatusConst_default.SKF_ATK] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases ATK"]]
+	};
+	StatusInfo[StatusConst_default.SKF_ASPD] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases ASPD"]]
+	};
+	StatusInfo[StatusConst_default.SKF_CAST] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Reduces casting time"]]
+	};
+	StatusInfo[StatusConst_default.REWARD_PLUSONLYJOBEXP] = {
+		icon: "job.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["Increases gained Job experience"]]
+	};
+	StatusInfo[StatusConst_default.ENERVATION] = {
+		icon: "masquerade_enervation.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Masquerade: Enervation", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Reduces ATK"],
+			["Removes Spirit Spheres"]
+		]
+	};
+	StatusInfo[StatusConst_default.GROOMY] = {
+		icon: "masquerade_groomy.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Masquerade: Gloomy", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Decreases ASPD and HIT"],
+			["Forced to release mounts and any related animals."],
+			["Mounts and any related animals are disabled."]
+		]
+	};
+	StatusInfo[StatusConst_default.IGNORANCE] = {
+		icon: "masquerade_ignorance.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Masquerade: Ignorance", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Lost a certain amount of SP"],
+			["Skills and Magics are disabled"]
+		]
+	};
+	StatusInfo[StatusConst_default.LAZINESS] = {
+		icon: "masquerade_laziness.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Masquerade: Laziness", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Reduces Movement Speed and FLEE"],
+			["Increases casting time"],
+			["Adds a certain amount of SP when using a skill"]
+		]
+	};
+	StatusInfo[StatusConst_default.UNLUCKY] = {
+		icon: "masquerade_unlucky.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Masquerade: Unlucky", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Reduces critical rate"],
+			["Reduces perfect dodge"],
+			["Using skills costs zeny"],
+			["Damage over time causes a certain status ailments."]
+		]
+	};
+	StatusInfo[StatusConst_default.WEAKNESS] = {
+		icon: "masquerade_weakness.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Masquerade: Weakness", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Reduces Max HP"],
+			["When evaded, weapon, shield is taken off."],
+			["Cannot equip weapons and shield"]
+		]
+	};
+	StatusInfo[StatusConst_default.STEELBODY] = {
+		icon: "steelbody.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Steel Body", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Sets DEF and MDEF to a fixed amount."],
+			["Reduces Movement Speed and ASPD"],
+			["Skills are disabled"]
+		]
+	};
+	StatusInfo[StatusConst_default.LG_REFLECTDAMAGE] = {
+		icon: "lg_reflectdamage.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Reflect Damage", COLOR_TITLE_TOGGLE],
+			["%s", COLOR_TIME],
+			["Reflects some of the damages received to all enemies in an area"],
+			["Consumes SP every second"]
+		]
+	};
+	StatusInfo[StatusConst_default.MVPCARD_TAOGUNKA] = {
+		icon: "mvpcard_taogunka.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Tao Gunka Scroll", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases Max HP"],
+			["Reduces DEF/MDEF"]
+		]
+	};
+	StatusInfo[StatusConst_default.MVPCARD_MISTRESS] = {
+		icon: "mvpcard_mistress.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Mistress Scroll", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Nullify the Gemstone requirement of certain spells"],
+			["Increases SP consumption"]
+		]
+	};
+	StatusInfo[StatusConst_default.MVPCARD_ORCHERO] = {
+		icon: "mvpcard_orchero.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Orc Hero Scroll", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Immunity to stun status"]
+		]
+	};
+	StatusInfo[StatusConst_default.MVPCARD_ORCLORD] = {
+		icon: "mvpcard_orclord.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Orc Lord Scroll", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Reflects a part of physical damage taken"]
+		]
+	};
+	StatusInfo[StatusConst_default.HANDICAPSTATE_NORECOVER] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Recovery disabled status", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["HP and SP recovery are disabled"]
+		]
+	};
+	StatusInfo[StatusConst_default.SET_NUM_DEF] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["DEF amount is set."]]
+	};
+	StatusInfo[StatusConst_default.SET_NUM_MDEF] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 1,
+		descript: [["%s", COLOR_TIME], ["MDEF amount is set."]]
+	};
+	StatusInfo[StatusConst_default.SET_PER_DEF] = { descript: [["DEF amount is fixed at certain percentage."]] };
+	StatusInfo[StatusConst_default.SET_PER_MDEF] = { descript: [["MDEF amount is fixed at certain percentage."]] };
+	StatusInfo[StatusConst_default.EXTREMITYFIST] = {
+		icon: "extremityfist.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Asura Strike (Guillotine Fist)", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["SP recovery is disabled"]
+		]
+	};
+	StatusInfo[StatusConst_default.ATTHASTE_CASH] = {
+		icon: "aspdcash.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["ASPD Reinforce Potion", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increase Attack Speed"]
+		]
+	};
+	StatusInfo[StatusConst_default.RWC2011] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Firecracker", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases all stats"],
+			["Increases ATK, MATK"]
+		]
+	};
+	StatusInfo[StatusConst_default.PHI_DEMON] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Godfather's Ancient Spirit", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Gives Demon type monster"],
+			["Increases Physical and Magic damage"]
+		]
+	};
+	StatusInfo[StatusConst_default.GM_BATTLE] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["ÀüÅõ¾à", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases ATK and MATK"],
+			["Reduced MHP and MSP"]
+		]
+	};
+	StatusInfo[StatusConst_default.GM_BATTLE2] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["°í±ÞÀüÅõ¾à", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases ATK and MATK"],
+			["Reduces MHP and MSP"]
+		]
+	};
+	StatusInfo[StatusConst_default.RWC_SCROLL2011] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Red Booster", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases ATK and MATK"],
+			["Increases ASPD"],
+			["Reduced variable casting time"],
+			["When receiving Physical and Magical damage"],
+			["there is a chance to cast Improve Concentration skill"]
+		]
+	};
+	StatusInfo[StatusConst_default.MEIKYOUSISUI] = {
+		icon: "meikyousisui.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Pure Soul", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Recovers a certain amount of HP"],
+			["Recovers a certain amount of SP"],
+			["Unable to move"],
+			["Chance to ignore damage when attacked"],
+			["Effect wears off by chance when hit."]
+		]
+	};
+	StatusInfo[StatusConst_default.IZAYOI] = {
+		icon: "izayoi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["16th Night", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Removes Fixed casting time"],
+			["Reduced variable casting time"],
+			["Increases MATK"],
+			["Drains SP per second"]
+		]
+	};
+	StatusInfo[StatusConst_default.KG_KAGEHUMI] = {
+		icon: "kg_kagehumi.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Shadow Step", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Unable to move"],
+			["Cannot use certain skills or item"],
+			["Stealth or teleport skills and items are disabled."],
+			["Unable to use Emergency Call skill"]
+		]
+	};
+	StatusInfo[StatusConst_default.KYOMU] = {
+		icon: "kyomu.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Kyomu", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["Reflects wont take effect when hit by Physical or Magical Attacks"],
+			["Chance the skill will fail when casting"]
+		]
+	};
+	StatusInfo[StatusConst_default.KAGEMUSYA] = {
+		icon: "kagemusya.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Shadow Warrior", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Enchanted with Double Attack effect"],
+			["Drains SP per second"],
+			["Status ends when received a certain number of hits."]
+		]
+	};
+	StatusInfo[StatusConst_default.ZANGETSU] = {
+		icon: "zangetsu.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Distorted Crescent Moon", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["ATK and MATK changed, depending on HP and SP"]
+		]
+	};
+	StatusInfo[StatusConst_default.GENSOU] = {
+		icon: "gensou.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Oboro Gensou", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Randomly increase/decrease HP and SP"],
+			["When hit by Magical Attacks half of the damage"],
+			["will be distributed around the area"]
+		]
+	};
+	StatusInfo[StatusConst_default.AKAITSUKI] = {
+		icon: "akaitsuki.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Ominous Crimson Moonlight", COLOR_TITLE_DEBUFF],
+			["%s", COLOR_TIME],
+			["When receiving recovery skills"],
+			["healed amount will be converted to damage."]
+		]
+	};
+	StatusInfo[StatusConst_default.MYSTICPOWDER] = {
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Mystic Powder", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases FLEE and LUK"]
+		]
+	};
+	StatusInfo[StatusConst_default.ACARAJE] = {
+		icon: "°ø¼Ó¹°¾à.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Acaraje", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases HIT and ASPD"]
+		]
+	};
+	StatusInfo[StatusConst_default.M_LIFEPOTION] = {
+		icon: "ÁßÇü»ý¸í¼ö.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Mysterious Life Potion", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Recovers a certain amount of HP every 3 seconds"],
+			["No effect on Berserk status."]
+		]
+	};
+	StatusInfo[StatusConst_default.FLOWER_LEAF] = {
+		icon: "flower_leaf.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Ç³¼ºÇÑ ²É°¡Áö", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases FLEE"],
+			["Increases perfect dodge"]
+		]
+	};
+	StatusInfo[StatusConst_default.BDPLAYING] = { icon: "¹Ùµå³ë·¡.tga" };
+	StatusInfo[StatusConst_default.RUN] = { icon: "i_run.tga" };
+	StatusInfo[StatusConst_default.CLIENT_ONLY_EQUIP_ARROW] = { icon: "ArrowN.tga" };
+	StatusInfo[StatusConst_default.RAY_OF_PROTECTION] = { icon: "all_ray_of_protection.tga" };
+	StatusInfo[StatusConst_default.DARKCROW] = { icon: "darkcrow.tga" };
+	StatusInfo[StatusConst_default.FRIGG_SONG] = { icon: "frigg_song.tga" };
+	StatusInfo[StatusConst_default.FULL_THROTTLE] = { icon: "full_throttle.tga" };
+	StatusInfo[StatusConst_default.GLASTHEIM_ATK] = { icon: "glastheim_atk.tga" };
+	StatusInfo[StatusConst_default.GLASTHEIM_DEF] = { icon: "glastheim_def.tga" };
+	StatusInfo[StatusConst_default.GLASTHEIM_HEAL] = { icon: "glastheim_heal.tga" };
+	StatusInfo[StatusConst_default.ATTACK_PROPERTY_NOTHING] = {
+		icon: "weapon_property.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Weapon Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Enchants Weapon with Neutral Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.ATTACK_PROPERTY_WATER] = {
+		icon: "weapon_property_water.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Weapon Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Enchants Weapon with Water Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.ATTACK_PROPERTY_GROUND] = {
+		icon: "weapon_property_ground.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Weapon Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Enchants Weapon with Earth Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.ATTACK_PROPERTY_FIRE] = {
+		icon: "weapon_property_fire.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Weapon Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Enchants Weapon with Fire Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.ATTACK_PROPERTY_WIND] = {
+		icon: "weapon_property_wind.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Weapon Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Enchants Weapon with Wind Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.ATTACK_PROPERTY_POISON] = {
+		icon: "weapon_property.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Weapon Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Enchants Weapon with Poison Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.ATTACK_PROPERTY_SAINT] = {
+		icon: "weapon_property.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Weapon Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Enchants Weapon with Holy Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.ATTACK_PROPERTY_DARKNESS] = {
+		icon: "weapon_property.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Weapon Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Enchants Weapon with Dark Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.ATTACK_PROPERTY_TELEKINESIS] = {
+		icon: "weapon_property.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Weapon Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Enchants Weapon with Ghost Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.ATTACK_PROPERTY_UNDEAD] = {
+		icon: "weapon_property.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Weapon Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Enchants Weapon with Undead Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.RESIST_PROPERTY_NOTHING] = {
+		icon: "resist_elemental_nothing.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Resist Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases your resistance to the Neutral Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.RESIST_PROPERTY_WATER] = {
+		icon: "resist_elemental_water.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Resist Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases your resistance to the Water Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.RESIST_PROPERTY_GROUND] = {
+		icon: "resist_elemental_ground.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Resist Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases your resistance to the Earth Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.RESIST_PROPERTY_FIRE] = {
+		icon: "resist_elemental_fire.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Resist Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases your resistance to the Fire Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.RESIST_PROPERTY_WIND] = {
+		icon: "resist_elemental_wind.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Resist Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases your resistance to the Wind Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.RESIST_PROPERTY_POISON] = {
+		icon: "resist_elemental_poison.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Resist Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases your resistance to the Poison Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.RESIST_PROPERTY_SAINT] = {
+		icon: "resist_elemental_saint.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Resist Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases your resistance to the Holy Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.RESIST_PROPERTY_DARKNESS] = {
+		icon: "resist_elemental_darkness.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Resist Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases your resistance to the Dark Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.RESIST_PROPERTY_TELEKINESIS] = {
+		icon: "resist_elemental_telekinesis.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Resist Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases your resistance to the Ghost Property"]
+		]
+	};
+	StatusInfo[StatusConst_default.RESIST_PROPERTY_UNDEAD] = {
+		icon: "resist_elemental_undead.tga",
+		haveTimeLimit: 1,
+		posTimeLimitStr: 2,
+		descript: [
+			["Resist Property", COLOR_TITLE_BUFF],
+			["%s", COLOR_TIME],
+			["Increases your resistance to the Undead Property"]
+		]
+	};
+}));
+// src/DB/Effects/WeatherEffect.js
+function toRgbArray(color) {
+	const arr = Array.isArray(color) ? color : color && typeof color === "object" ? Object.values(color) : null;
+	if (!arr || arr.length < 3) return [
+		255,
+		255,
+		255
+	];
+	return [
+		Number(arr[0]) || 0,
+		Number(arr[1]) || 0,
+		Number(arr[2]) || 0
+	];
+}
+function toList(value) {
+	if (Array.isArray(value)) return value;
+	if (value && typeof value === "object") return Object.keys(value).sort((a, b) => Number(a) - Number(b)).map((k) => value[k]);
+	return [];
+}
+/**
+* Build a Cloud_Effect layer object with the shared MapSkyData defaults.
+*
+* @param {object} params
+* @returns {object}
+*/
+function makeCloudLayer(params) {
+	return {
+		Num: Number(params.Num) || 0,
+		CullDist: params.CullDist !== void 0 ? Number(params.CullDist) : 130,
+		Color: toRgbArray(params.Color),
+		Size: Number(params.Size) || 0,
+		Size_Extra: Number(params.Size_Extra) || 0,
+		Expand_Rate: params.Expand_Rate !== void 0 ? Number(params.Expand_Rate) : .05,
+		Alpha_Inc_Time: params.Alpha_Inc_Time !== void 0 ? Number(params.Alpha_Inc_Time) : 80,
+		Alpha_Inc_Time_Extra: params.Alpha_Inc_Time_Extra !== void 0 ? Number(params.Alpha_Inc_Time_Extra) : 50,
+		Alpha_Inc_Speed: params.Alpha_Inc_Speed !== void 0 ? Number(params.Alpha_Inc_Speed) : 1,
+		Alpha_Dec_Time: params.Alpha_Dec_Time !== void 0 ? Number(params.Alpha_Dec_Time) : 300,
+		Alpha_Dec_Time_Extra: params.Alpha_Dec_Time_Extra !== void 0 ? Number(params.Alpha_Dec_Time_Extra) : 200,
+		Alpha_Dec_Speed: params.Alpha_Dec_Speed !== void 0 ? Number(params.Alpha_Dec_Speed) : .5,
+		Height: Number(params.Height) || 0,
+		Height_Extra: params.Height_Extra !== void 0 ? Number(params.Height_Extra) : 0
+	};
+}
+/**
+* Build the recurring 2-layer dark-night cloud configuration.
+*
+* @param {number[]} color1
+* @param {number} height1
+* @param {number} height2
+* @returns {Array<object>}
+*/
+function darkNightClouds(color1 = [
+	24,
+	16,
+	43
+], height1 = 50, height2 = 50) {
+	return [makeCloudLayer({
+		Num: 400,
+		CullDist: 400,
+		Color: color1,
+		Size: 20,
+		Size_Extra: 20,
+		Height: height1
+	}), makeCloudLayer({
+		Num: 200,
+		CullDist: 400,
+		Color: [
+			13,
+			22,
+			35
+		],
+		Size: 25,
+		Size_Extra: 20,
+		Height: height2
+	})];
+}
+/**
+* Build the recurring 1-layer white daytime cloud configuration.
+*
+* @param {number} height
+* @returns {Array<object>}
+*/
+function whiteSkyClouds(height) {
+	return [makeCloudLayer({
+		Num: 500,
+		CullDist: 200,
+		Color: [
+			255,
+			255,
+			255
+		],
+		Size: 20,
+		Size_Extra: 20,
+		Height: height,
+		Height_Extra: 10
+	})];
+}
+function normalizeSkyEntry(rawEntry) {
+	if (!rawEntry || typeof rawEntry !== "object") return null;
+	const entry = {};
+	if (rawEntry.BG_Color !== void 0) entry.BG_Color = toRgbArray(rawEntry.BG_Color);
+	if (rawEntry.Star_Effect !== void 0) entry.Star_Effect = Boolean(rawEntry.Star_Effect);
+	if (rawEntry.BG_Fog !== void 0) entry.BG_Fog = Boolean(rawEntry.BG_Fog);
+	if (rawEntry.Old_Cloud_Effect !== void 0) entry.Old_Cloud_Effect = toList(rawEntry.Old_Cloud_Effect).map((v) => Number(v)).filter((v) => !Number.isNaN(v));
+	if (rawEntry.Cloud_Effect !== void 0) entry.Cloud_Effect = toList(rawEntry.Cloud_Effect).filter((layer) => layer && typeof layer === "object").map((layer) => makeCloudLayer(layer));
+	return entry;
+}
+/**
+* Reset Weather.sky in-place to the built-in defaults (single source of truth).
+*/
+function resetMapSkyData() {
+	for (const key of Object.keys(Weather.sky)) delete Weather.sky[key];
+	for (const [key, entry] of Object.entries(DEFAULT_SKY)) Weather.sky[key] = normalizeSkyEntry(entry);
+}
+/**
+* Merge parsed Lua MapSkyData entries into Weather.sky in-place (adding or replacing keys),
+* so every module importing WeatherEffect.js shares the same single source of truth.
+*
+* @param {object|null} luaTable
+*/
+function mergeMapSkyData(luaTable) {
+	if (!luaTable || typeof luaTable !== "object") return;
+	for (const [rawKey, rawEntry] of Object.entries(luaTable)) {
+		const mapKey = String(rawKey).trim().replace(/\.gat$/i, ".rsw").toLowerCase();
+		if (!mapKey) continue;
+		const normalized = normalizeSkyEntry(rawEntry);
+		if (normalized) Weather.sky[mapKey] = normalized;
+	}
+}
+var WEATHER_EFFECT, DEFAULT_SKY, Weather;
+var init_WeatherEffect = __esmMin((() => {
+	WEATHER_EFFECT = {
+		CLOUD: 0,
+		CLOUD2: 1,
+		CLOUD3: 2,
+		CLOUD4: 3,
+		CLOUD5: 4,
+		CLOUD6: 5,
+		CLOUD7: 7,
+		CLOUD8: 8,
+		STARS: 9,
+		CLOUD10: 10,
+		CN_METEOR: 11,
+		HAMMER_OF_GOD: 15
+	};
+	DEFAULT_SKY = {
+		"uknw_ruin2.rsw": {
+			BG_Color: [
+				140,
+				60,
+				50
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: [makeCloudLayer({
+				Num: 400,
+				CullDist: 400,
+				Color: [
+					150,
+					90,
+					60
+				],
+				Size: 30,
+				Size_Extra: 30,
+				Height: 80
+			}), makeCloudLayer({
+				Num: 200,
+				CullDist: 400,
+				Color: [
+					160,
+					100,
+					90
+				],
+				Size: 30,
+				Size_Extra: 30,
+				Height: 50
+			})]
+		},
+		"ch1_sf02.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: true,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds([
+				24,
+				16,
+				42
+			])
+		},
+		"uknw_ruin.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: true,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"1@ch1a.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: [makeCloudLayer({
+				Num: 400,
+				CullDist: 400,
+				Color: [
+					24,
+					16,
+					43
+				],
+				Size: 20,
+				Size_Extra: 20,
+				Height: 80,
+				Height_Extra: 10
+			})]
+		},
+		"ygg_edge.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: whiteSkyClouds(270)
+		},
+		"moc_akhet.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: true,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"jor_crk_p.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: true,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"jor_crk.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: true,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"t_garden.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: true,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"bl_depth1.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds([
+				24,
+				16,
+				43
+			], 80, 90)
+		},
+		"bl_depth2.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"1@twas.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"1@twbs.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"hero_tra.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: whiteSkyClouds(40)
+		},
+		"herosria.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"hero_ent3.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"hero_out1.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: whiteSkyClouds(40)
+		},
+		"hero_lb.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: whiteSkyClouds(40)
+		},
+		"1@exhn.rsw": {
+			BG_Color: [
+				18,
+				18,
+				30
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: [makeCloudLayer({
+				Num: 1e3,
+				CullDist: 400,
+				Color: [
+					30,
+					30,
+					80
+				],
+				Size: 20,
+				Size_Extra: 20,
+				Height: 100
+			})]
+		},
+		"1@exds.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: whiteSkyClouds(40)
+		},
+		"2@exds.rsw": {
+			BG_Color: [
+				18,
+				18,
+				30
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: [makeCloudLayer({
+				Num: 400,
+				CullDist: 400,
+				Color: [
+					60,
+					60,
+					75
+				],
+				Size: 20,
+				Size_Extra: 20,
+				Height: 50
+			}), makeCloudLayer({
+				Num: 200,
+				CullDist: 400,
+				Color: [
+					80,
+					80,
+					95
+				],
+				Size: 25,
+				Size_Extra: 20,
+				Height: 50
+			})]
+		},
+		"yuno.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"valkyrie.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"rwc01.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"himinn.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"airplane.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [4]
+		},
+		"airplane_01.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [4]
+		},
+		"sch_gld.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"bat_fild02.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"gld2_ald.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"que_qsch01.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qsch02.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qsch03.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qsch04.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qsch05.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qaru01.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qaru02.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qaru03.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qaru04.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qaru05.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"bat_b01.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"bat_b02.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"bat_b03.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"bat_b04.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"bat_b05.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"2009rwc_03.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"2009rwc_07.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"air_evt.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"1@pdb.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"gonryun.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"gon_dun02.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"ra_temsky.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"que_temsky.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"sky1.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"defence02.rsw": { BG_Color: [
+			102,
+			153,
+			204
+		] },
+		"1@def02.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"1@dth1.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"1@colo.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"1@air1.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"thana_boss.rsw": {
+			BG_Color: [
+				224,
+				213,
+				194
+			],
+			Old_Cloud_Effect: [5]
+		},
+		"1@tnm2.rsw": {
+			BG_Color: [
+				224,
+				213,
+				194
+			],
+			Old_Cloud_Effect: [5]
+		},
+		"8@thts.rsw": {
+			BG_Color: [
+				224,
+				213,
+				194
+			],
+			Old_Cloud_Effect: [5]
+		},
+		"1@mist.rsw": {
+			BG_Color: [
+				41,
+				0,
+				134
+			],
+			Star_Effect: true
+		},
+		"bif_dun01.rsw": {
+			BG_Color: [
+				41,
+				0,
+				134
+			],
+			Star_Effect: true
+		},
+		"bif_fild01.rsw": {
+			BG_Color: [
+				15,
+				58,
+				147
+			],
+			Star_Effect: true
+		},
+		"1@dth3.rsw": {
+			BG_Color: [
+				15,
+				15,
+				98
+			],
+			Old_Cloud_Effect: [1],
+			Star_Effect: true
+		},
+		"1@air2.rsw": {
+			BG_Color: [
+				15,
+				15,
+				98
+			],
+			Old_Cloud_Effect: [1],
+			Star_Effect: true
+		},
+		"ecl_fild01.rsw": {
+			BG_Color: [
+				6,
+				21,
+				35
+			],
+			Star_Effect: true
+		},
+		"dali.rsw": {
+			BG_Color: [
+				6,
+				21,
+				35
+			],
+			Star_Effect: true
+		},
+		"dali02.rsw": {
+			BG_Color: [
+				6,
+				21,
+				35
+			],
+			Star_Effect: true
+		},
+		"1@infi.rsw": {
+			BG_Color: [
+				6,
+				21,
+				35
+			],
+			Star_Effect: true
+		},
+		"bif_fild02.rsw": {
+			BG_Color: [
+				19,
+				0,
+				59
+			],
+			Star_Effect: true
+		},
+		"1@dth2.rsw": {
+			BG_Color: [
+				255,
+				170,
+				70
+			],
+			Old_Cloud_Effect: [1],
+			Star_Effect: true
+		},
+		"5@tower.rsw": {
+			BG_Color: [
+				51,
+				0,
+				51
+			],
+			Old_Cloud_Effect: [8]
+		},
+		"t_crack.rsw": {
+			BG_Color: [
+				23,
+				42,
+				72
+			],
+			Old_Cloud_Effect: [11],
+			Star_Effect: true
+		},
+		"1@eom.rsw": {
+			BG_Color: [
+				25,
+				10,
+				8
+			],
+			Old_Cloud_Effect: [10]
+		},
+		"1@sthd.rsw": {
+			BG_Color: [
+				25,
+				10,
+				8
+			],
+			Old_Cloud_Effect: [10]
+		},
+		"gef_fild07.rsw": { Old_Cloud_Effect: [0] },
+		"mjolnir_01.rsw": { Old_Cloud_Effect: [0] },
+		"einbroch.rsw": { Old_Cloud_Effect: [3] },
+		"moc_fild22.rsw": { Old_Cloud_Effect: [5] },
+		"moc_fild22b.rsw": { Old_Cloud_Effect: [5] },
+		"d_mond03.rsw": { Star_Effect: true },
+		"first_sp.rsw": { Old_Cloud_Effect: [15] },
+		"6@tower.rsw": { Old_Cloud_Effect: [7] }
+	};
+	Weather = {
+		sky: {},
+		effects: {}
+	};
+	resetMapSkyData();
+	Weather.effects["xmas.rsw"] = { weather: "snow" };
+	Weather.effects["comodo.rsw"] = { weather: "fireworks" };
+}));
+// src/Renderer/Effects/SnowWeather.js
+/**
+* Render a single layer from the snow sprite.
+*/
+function renderLayer$2(layer, spr, pal, sizeScale, pos, alpha) {
+	if (layer.index < 0) return;
+	SpriteRenderer.image.palette = null;
+	SpriteRenderer.sprite = spr.frames[layer.index];
+	SpriteRenderer.palette = pal.palette;
+	let index = layer.index;
+	if (!(layer.spr_type === 1 || spr.rgba_index === 0)) {
+		SpriteRenderer.image.palette = pal.texture;
+		SpriteRenderer.image.size[0] = 2 * spr.frames[index].width;
+		SpriteRenderer.image.size[1] = 2 * spr.frames[index].height;
+	} else if (layer.spr_type === 1) index += spr.old_rgba_index;
+	const frame = spr.frames[index];
+	let width = frame.width * layer.scale[0] * sizeScale;
+	const height = frame.height * layer.scale[1] * sizeScale;
+	if (layer.is_mirror) width = -width;
+	SpriteRenderer.color.set([
+		layer.color[0],
+		layer.color[1],
+		layer.color[2],
+		layer.color[3] * alpha
+	]);
+	SpriteRenderer.angle = layer.angle;
+	SpriteRenderer.size[0] = width;
+	SpriteRenderer.size[1] = height;
+	SpriteRenderer.offset[0] = layer.pos[0] + pos[0];
+	SpriteRenderer.offset[1] = layer.pos[1] + pos[1];
+	SpriteRenderer.xSize = 5;
+	SpriteRenderer.ySize = 5;
+	SpriteRenderer.image.texture = frame.texture;
+	SpriteRenderer.render(false);
+}
+var RAG_TICK_MS$3, FADEOUT_TAIL_MS$3, EMIT_STOP_BEFORE_END_MS$2, FLAKE_LIFE_MS, FLAKE_FADEIN_MS, FLAKE_FADEOUT_START_MS, SCATTER_RADIUS_CELLS$2, SPAWN_HEIGHT_MIN_CELLS$2, FALL_SPEED_CELLS_PER_MS, SPR_PATH, _instance$4, _mapName$5, _isStopping$2, SnowWeatherEffect;
+var init_SnowWeather = __esmMin((() => {
+	init_Client();
+	init_Renderer();
+	init_MapRenderer();
+	init_SpriteRenderer();
+	init_Altitude$1();
+	init_SessionStorage();
+	RAG_TICK_MS$3 = 25;
+	FADEOUT_TAIL_MS$3 = 1e3 * RAG_TICK_MS$3;
+	EMIT_STOP_BEFORE_END_MS$2 = 4e3;
+	FLAKE_LIFE_MS = 320 * RAG_TICK_MS$3;
+	FLAKE_FADEIN_MS = 250;
+	FLAKE_FADEOUT_START_MS = FLAKE_LIFE_MS * 4 / 5;
+	SCATTER_RADIUS_CELLS$2 = 60;
+	SPAWN_HEIGHT_MIN_CELLS$2 = 18;
+	FALL_SPEED_CELLS_PER_MS = .1 / RAG_TICK_MS$3;
+	SPR_PATH = "data/sprite/ÀÌÆÑÆ®/ef_snow";
+	_instance$4 = null;
+	_mapName$5 = "";
+	_isStopping$2 = false;
+	SnowWeatherEffect = class SnowWeatherEffect {
+		constructor(Params) {
+			this.effectID = Params.Inst.effectID;
+			this.ownerAID = Params.Init.ownerAID;
+			this.startTick = Params.Inst.startTick;
+			this.endTick = Params.Inst.endTick;
+			this.lastEmitTick = this.startTick;
+			this.flakes = [];
+			this.spr = null;
+			this.act = null;
+			this.needCleanUp = false;
+		}
+		static isActive() {
+			return _instance$4;
+		}
+		/**
+		* Prepare SpriteRenderer state for snow flakes.
+		* EffectManager calls this once per constructor list each frame.
+		*/
+		static beforeRender(gl, modelView, projection, fog) {
+			SpriteRenderer.shadow = 1;
+			SpriteRenderer.angle = 0;
+			SpriteRenderer.offset[0] = 0;
+			SpriteRenderer.offset[1] = 0;
+			SpriteRenderer.image.palette = null;
+			SpriteRenderer.color.set([
+				1,
+				1,
+				1,
+				1
+			]);
+			SpriteRenderer.depth = 0;
+			SpriteRenderer.zIndex = 0;
+		}
+		static afterRender(gl) {
+			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+		}
+		/**
+		* Start snow for an owner, or reuse/restart an existing one.
+		*
+		* Matches the official client behavior: don't restart while the previous
+		* snow is still running, but if it is in its 300‑tick fade‑out tail, revive it.
+		*/
+		static startOrRestart(Params) {
+			const now = Params.Inst.startTick || Renderer.tick;
+			const currentMap = MapRenderer.currentMap;
+			if (_mapName$5 !== currentMap) {
+				_instance$4 = null;
+				_mapName$5 = currentMap;
+			}
+			_isStopping$2 = false;
+			if (_instance$4 && !_instance$4.needCleanUp) {
+				if (_instance$4.endTick > 0) {
+					_instance$4.endTick = -1;
+					_instance$4.lastEmitTick = now;
+				}
+				return _instance$4;
+			}
+			_instance$4 = new SnowWeatherEffect(Params);
+			_mapName$5 = currentMap;
+			return _instance$4;
+		}
+		static renderAll(gl, modelView, projection, fog, tick) {
+			if (!_instance$4) return;
+			if (_mapName$5 !== MapRenderer.currentMap) {
+				_instance$4 = null;
+				return;
+			}
+			this.beforeRender(gl, modelView, projection, fog);
+			SpriteRenderer.runWithDepth(false, false, true, () => {
+				_instance$4.render(gl, tick);
+			});
+			if (_instance$4.needCleanUp) {
+				_instance$4.free();
+				_instance$4 = null;
+			}
+			this.afterRender(gl);
+		}
+		/**
+		* Fade out snow over the official ~300 ticks.
+		*/
+		static stop(ownerAID, tick) {
+			if (!_instance$4) return;
+			const now = tick || Renderer.tick;
+			if (_instance$4.endTick === -1) {
+				_instance$4.endTick = now + FADEOUT_TAIL_MS$3;
+				_isStopping$2 = true;
+			}
+		}
+		/**
+		* Spawn a single snowflake around the player.
+		*/
+		spawnFlake(spawnTick) {
+			if (!SessionStorage_default.Entity) return;
+			const px = SessionStorage_default.Entity.position[0];
+			const py = SessionStorage_default.Entity.position[1];
+			const theta = Math.random() * Math.PI * 2;
+			const radius = Math.random() * SCATTER_RADIUS_CELLS$2;
+			const ox = Math.cos(theta) * radius;
+			const oy = Math.sin(theta) * radius;
+			const x = px + ox;
+			const y = py + oy;
+			const z = Altitude.getCellHeight(x, y) + (SPAWN_HEIGHT_MIN_CELLS$2 + Math.random() * 4);
+			this.flakes.push({
+				spawnTick,
+				x,
+				y,
+				z,
+				size: .5 + Math.random() * .3
+			});
+		}
+		render(gl, tick) {
+			if (!SessionStorage_default.Entity) return;
+			const spr = Client.loadFile(SPR_PATH + ".spr", null, null, { to_rgba: true });
+			const act = Client.loadFile(SPR_PATH + ".act");
+			if (!spr || !act) return;
+			this.spr = spr;
+			this.act = act;
+			let remaining = 1e400;
+			if (this.endTick > 0) {
+				remaining = this.endTick - tick;
+				if (remaining <= 0) {
+					this.needCleanUp = true;
+					return;
+				}
+			}
+			if (remaining > EMIT_STOP_BEFORE_END_MS$2) {
+				const ticksToEmit = Math.floor((tick - this.lastEmitTick) / RAG_TICK_MS$3);
+				if (ticksToEmit > 0) {
+					for (let i = 0; i < ticksToEmit; i++) {
+						if (_isStopping$2) break;
+						const emitTick = this.lastEmitTick + i * RAG_TICK_MS$3;
+						this.spawnFlake(emitTick);
+						this.spawnFlake(emitTick);
+					}
+					this.lastEmitTick += ticksToEmit * RAG_TICK_MS$3;
+				}
+			}
+			const action = act.actions[0];
+			const frameDelay = Math.max(action.delay || 150, 1);
+			const frameCount = action.animations.length || 1;
+			for (let f = this.flakes.length - 1; f >= 0; f--) {
+				const flake = this.flakes[f];
+				const age = tick - flake.spawnTick;
+				if (age >= FLAKE_LIFE_MS) {
+					this.flakes.splice(f, 1);
+					continue;
+				}
+				flake.z -= FALL_SPEED_CELLS_PER_MS * (tick - (flake._lastTick || flake.spawnTick));
+				flake._lastTick = tick;
+				let alpha = 1;
+				if (age < FLAKE_FADEIN_MS) alpha = age / FLAKE_FADEIN_MS;
+				else if (age > FLAKE_FADEOUT_START_MS) alpha = Math.max(0, 1 - (age - FLAKE_FADEOUT_START_MS) / 1600);
+				SpriteRenderer.position[0] = flake.x;
+				SpriteRenderer.position[1] = flake.y;
+				SpriteRenderer.position[2] = flake.z;
+				SpriteRenderer.zIndex = 0;
+				const frameIndex = Math.floor(age / frameDelay) % frameCount;
+				const layers = action.animations[frameIndex].layers;
+				const pal = spr;
+				const pos = [0, 0];
+				for (let l = 0; l < layers.length; l++) renderLayer$2(layers[l], spr, pal, flake.size, pos, alpha);
+			}
+		}
+		free() {
+			this.flakes = [];
+		}
+	};
+}));
+// src/Renderer/Effects/SakuraWeatherEffect.js
+function updateSwayAngle(current, target) {
+	if (target > current) {
+		current += 3;
+		if (current > 359) current = 359;
+		if (current > target) target = Math.random() * current;
+	} else {
+		current -= 2;
+		if (current < 0) current = 0;
+		if (current <= target) target = 359 - Math.random() * current;
+	}
+	return {
+		c: current,
+		t: target
+	};
+}
+function renderLayer$1(layer, spr, pal, sizeScale, pos, alpha) {
+	if (layer.index < 0) return;
+	SpriteRenderer.image.palette = null;
+	SpriteRenderer.sprite = spr.frames[layer.index];
+	SpriteRenderer.palette = pal.palette;
+	let index = layer.index;
+	if (!(layer.spr_type === 1 || spr.rgba_index === 0)) {
+		SpriteRenderer.image.palette = pal.texture;
+		SpriteRenderer.image.size[0] = 2 * spr.frames[index].width;
+		SpriteRenderer.image.size[1] = 2 * spr.frames[index].height;
+	} else if (layer.spr_type === 1) index += spr.old_rgba_index;
+	const frame = spr.frames[index];
+	let width = frame.width * layer.scale[0] * sizeScale;
+	const height = frame.height * layer.scale[1] * sizeScale;
+	if (layer.is_mirror) width = -width;
+	SpriteRenderer.color.set([
+		layer.color[0],
+		layer.color[1],
+		layer.color[2],
+		layer.color[3] * alpha
+	]);
+	SpriteRenderer.angle = layer.angle;
+	SpriteRenderer.size[0] = width;
+	SpriteRenderer.size[1] = height;
+	SpriteRenderer.offset[0] = layer.pos[0] + pos[0];
+	SpriteRenderer.offset[1] = layer.pos[1] + pos[1];
+	SpriteRenderer.xSize = 5;
+	SpriteRenderer.ySize = 5;
+	SpriteRenderer.image.texture = frame.texture;
+	SpriteRenderer.render(false);
+}
+var RAG_TICK_MS$2, FADEOUT_TAIL_MS$2, EMIT_INTERVAL_MS, EMIT_STOP_BEFORE_END_MS$1, LEAVE_LIFE_MS, LEAVE_FADEIN_MS, LEAVE_FADEOUT_START_MS, SCATTER_RADIUS_CELLS$1, SPAWN_HEIGHT_MIN_CELLS$1, EF_MAPLE, PATH_SAKURA, PATH_MAPLE, _instance$3, _mapName$4, _isStopping$1, SakuraWeatherEffect;
+var init_SakuraWeatherEffect = __esmMin((() => {
+	init_Client();
+	init_Renderer();
+	init_MapRenderer();
+	init_SpriteRenderer();
+	init_Altitude$1();
+	init_SessionStorage();
+	RAG_TICK_MS$2 = 25;
+	FADEOUT_TAIL_MS$2 = 1e3 * RAG_TICK_MS$2;
+	EMIT_INTERVAL_MS = 150;
+	EMIT_STOP_BEFORE_END_MS$1 = 4e3;
+	LEAVE_LIFE_MS = 600 * RAG_TICK_MS$2;
+	LEAVE_FADEIN_MS = 500;
+	LEAVE_FADEOUT_START_MS = LEAVE_LIFE_MS * 4 / 5;
+	SCATTER_RADIUS_CELLS$1 = 70;
+	SPAWN_HEIGHT_MIN_CELLS$1 = 32;
+	EF_MAPLE = 333;
+	PATH_SAKURA = "data/sprite/ÀÌÆÑÆ®/sakura01";
+	PATH_MAPLE = "data/sprite/ÀÌÆÑÆ®/´ÜÇ³";
+	_instance$3 = null;
+	_mapName$4 = "";
+	_isStopping$1 = false;
+	SakuraWeatherEffect = class SakuraWeatherEffect {
+		constructor(Params) {
+			this.effectID = Params.Inst.effectID;
+			this.startTick = Params.Inst.startTick;
+			this.endTick = Params.Inst.endTick;
+			this.lastEmitTick = this.startTick;
+			this.leaves = [];
+			this.isMaple = this.effectID === EF_MAPLE;
+			this.spr = null;
+			this.act = null;
+			this.ready = true;
+			this.needCleanUp = false;
+		}
+		static isActive() {
+			return _instance$3;
+		}
+		static beforeRender(gl, modelView, projection, fog) {
+			SpriteRenderer.shadow = 1;
+			SpriteRenderer.angle = 0;
+			SpriteRenderer.offset[0] = 0;
+			SpriteRenderer.offset[1] = 0;
+			SpriteRenderer.image.palette = null;
+			SpriteRenderer.color.set([
+				1,
+				1,
+				1,
+				1
+			]);
+			SpriteRenderer.depth = 0;
+			SpriteRenderer.zIndex = 0;
+		}
+		static afterRender(gl) {
+			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+		}
+		static startOrRestart(Params) {
+			const now = Params.Inst.startTick || Renderer.tick;
+			const currentMap = MapRenderer.currentMap;
+			if (_mapName$4 !== currentMap) {
+				_instance$3 = null;
+				_mapName$4 = currentMap;
+			}
+			_isStopping$1 = false;
+			if (_instance$3 && !_instance$3.needCleanUp) {
+				const isNewMaple = Params.Inst.effectID === EF_MAPLE;
+				if (_instance$3.isMaple !== isNewMaple) _instance$3 = null;
+				else {
+					if (_instance$3.endTick > 0) {
+						_instance$3.endTick = -1;
+						_instance$3.lastEmitTick = now;
+					}
+					return _instance$3;
+				}
+			}
+			_instance$3 = new SakuraWeatherEffect(Params);
+			_mapName$4 = currentMap;
+			return _instance$3;
+		}
+		static renderAll(gl, modelView, projection, fog, tick) {
+			if (!_instance$3) return;
+			if (_mapName$4 !== MapRenderer.currentMap) {
+				_instance$3 = null;
+				return;
+			}
+			this.beforeRender(gl, modelView, projection, fog);
+			SpriteRenderer.runWithDepth(false, false, true, () => {
+				_instance$3.render(gl, tick);
+			});
+			if (_instance$3.needCleanUp) {
+				_instance$3.free();
+				_instance$3 = null;
+			}
+			this.afterRender(gl);
+		}
+		static stop(ownerAID, tick) {
+			if (!_instance$3) return;
+			const now = tick || Renderer.tick;
+			if (_instance$3.endTick === -1) {
+				_instance$3.endTick = now + FADEOUT_TAIL_MS$2;
+				_isStopping$1 = true;
+			}
+		}
+		spawnLeave(spawnTick) {
+			if (!SessionStorage_default.Entity) return;
+			const px = SessionStorage_default.Entity.position[0];
+			const py = SessionStorage_default.Entity.position[1];
+			const theta = Math.random() * Math.PI * 2;
+			const radius = Math.random() * SCATTER_RADIUS_CELLS$1;
+			const x = px + Math.cos(theta) * radius;
+			const y = py + Math.sin(theta) * radius;
+			const z = Altitude.getCellHeight(x, y) + (SPAWN_HEIGHT_MIN_CELLS$1 + Math.random() * 10);
+			const fallSpeed = (this.isMaple ? (2 + Math.random() * 4) * .03 : (2 + Math.random() * 2) * .1) * .5;
+			const swayFactorX = this.isMaple ? .12 : .24;
+			const swayFactorY = this.isMaple ? .15 : .3;
+			this.leaves.push({
+				spawnTick,
+				x,
+				y,
+				z,
+				baseX: x,
+				baseY: y,
+				size: .5 + Math.random() * .3,
+				speed: fallSpeed,
+				swayFacX: swayFactorX,
+				swayFacY: swayFactorY,
+				angX: Math.random() * 360,
+				targetX: Math.random() * 360,
+				angY: Math.random() * 360,
+				targetY: Math.random() * 360,
+				_lastTick: spawnTick
+			});
+		}
+		render(gl, tick) {
+			if (!SessionStorage_default.Entity) return;
+			const path = this.isMaple ? PATH_MAPLE : PATH_SAKURA;
+			const spr = Client.loadFile(path + ".spr", null, null, { to_rgba: true });
+			const act = Client.loadFile(path + ".act");
+			if (!spr || !act) return;
+			let remaining = 1e400;
+			if (this.endTick > 0) {
+				remaining = this.endTick - tick;
+				if (remaining <= 0) {
+					this.needCleanUp = true;
+					return;
+				}
+			}
+			if (remaining > EMIT_STOP_BEFORE_END_MS$1) {
+				if (tick - this.lastEmitTick >= EMIT_INTERVAL_MS) {
+					if (!_isStopping$1) this.spawnLeave(tick);
+					this.lastEmitTick = tick;
+				}
+			}
+			const action = act.actions[0];
+			const frameDelay = Math.max(action.delay || 150, 1);
+			const frameCount = action.animations.length || 1;
+			for (let f = this.leaves.length - 1; f >= 0; f--) {
+				const leave = this.leaves[f];
+				const age = tick - leave.spawnTick;
+				if (age >= LEAVE_LIFE_MS) {
+					this.leaves.splice(f, 1);
+					continue;
+				}
+				const resX = updateSwayAngle(leave.angX, leave.targetX);
+				leave.angX = resX.c;
+				leave.targetX = resX.t;
+				const resY = updateSwayAngle(leave.angY, leave.targetY);
+				leave.angY = resY.c;
+				leave.targetY = resY.t;
+				const dt = tick - leave._lastTick;
+				leave.z -= leave.speed * (dt / RAG_TICK_MS$2);
+				const radX = leave.angX * Math.PI / 180;
+				const radY = leave.angY * Math.PI / 180;
+				const driftX = leave.swayFacX * Math.sin(radX);
+				const driftY = leave.swayFacY * Math.sin(radY);
+				const driftScale = dt / RAG_TICK_MS$2;
+				leave.x += driftX * .1 * driftScale;
+				leave.y += driftY * .1 * driftScale;
+				leave._lastTick = tick;
+				let alpha = 1;
+				let alphaCap = 1;
+				if (!this.isMaple) alphaCap = .5;
+				if (age < LEAVE_FADEIN_MS) alpha = age / LEAVE_FADEIN_MS * alphaCap;
+				else if (age > LEAVE_FADEOUT_START_MS) alpha = Math.max(0, (1 - (age - LEAVE_FADEOUT_START_MS) / 3e3) * alphaCap);
+				SpriteRenderer.position[0] = leave.x;
+				SpriteRenderer.position[1] = leave.y;
+				SpriteRenderer.position[2] = leave.z;
+				SpriteRenderer.zIndex = 0;
+				const frameIndex = Math.floor(age / frameDelay) % frameCount;
+				const layers = action.animations[frameIndex].layers;
+				const pal = spr;
+				const pos = [0, 0];
+				for (let l = 0; l < layers.length; l++) renderLayer$1(layers[l], spr, pal, leave.size, pos, alpha);
+			}
+		}
+		free() {
+			this.ready = false;
+			this.leaves = [];
+		}
+	};
+}));
+// src/Renderer/Effects/PokJukWeatherEffect.js
+var _instance$2, _mapName$3, _whiteTexture, EXPLOSION_ALTITUDE, PARTICLE_SIZE$1, FIRE_LIFE_MS, EXPLOSION_LIFE_MS, PokJukWeatherEffect;
+var init_PokJukWeatherEffect = __esmMin((() => {
+	init_MapRenderer();
+	init_SpriteRenderer();
+	init_SessionStorage();
+	init_SoundManager();
+	_instance$2 = null;
+	_mapName$3 = "";
+	_whiteTexture = null;
+	EXPLOSION_ALTITUDE = 8;
+	PARTICLE_SIZE$1 = 6;
+	FIRE_LIFE_MS = 50;
+	EXPLOSION_LIFE_MS = 1e3;
+	PokJukWeatherEffect = class PokJukWeatherEffect {
+		constructor(Params) {
+			this.fireworks = [];
+			this.init(Params);
+		}
+		static isActive() {
+			return _instance$2;
+		}
+		static renderAll(gl, modelView, projection, fog, tick) {
+			if (!_instance$2) return;
+			if (_mapName$3 !== MapRenderer.currentMap) {
+				_instance$2 = null;
+				return;
+			}
+			_instance$2.createInternalTexture(gl);
+			gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+			SpriteRenderer.runWithDepth(false, false, true, function() {
+				_instance$2.render(gl, tick);
+			});
+			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+		}
+		static startOrRestart(Params) {
+			const currentMap = MapRenderer.currentMap;
+			if (_mapName$3 !== currentMap || !_instance$2) {
+				_instance$2 = new PokJukWeatherEffect(Params);
+				_mapName$3 = currentMap;
+			}
+			return _instance$2;
+		}
+		createInternalTexture(gl) {
+			if (_whiteTexture) return;
+			const canvas = document.createElement("canvas");
+			canvas.width = PARTICLE_SIZE$1;
+			canvas.height = PARTICLE_SIZE$1;
+			const ctx = canvas.getContext("2d");
+			const center = PARTICLE_SIZE$1 / 2;
+			const radius = 2;
+			ctx.clearRect(0, 0, PARTICLE_SIZE$1, PARTICLE_SIZE$1);
+			const gradient = ctx.createRadialGradient(center, center, 0, center, center, radius);
+			gradient.addColorStop(0, "rgba(255, 255, 255, 1)");
+			gradient.addColorStop(.7, "rgba(255, 255, 255, 0.8)");
+			gradient.addColorStop(1, "rgba(255, 255, 255, 0)");
+			ctx.beginPath();
+			ctx.arc(center, center, radius, 0, Math.PI * 2);
+			ctx.fillStyle = gradient;
+			ctx.fill();
+			_whiteTexture = gl.createTexture();
+			gl.bindTexture(gl.TEXTURE_2D, _whiteTexture);
+			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+		}
+		init(Params) {
+			if (!SessionStorage_default.Entity) return;
+			const pPos = SessionStorage_default.Entity.position;
+			const numFireworks = Math.floor(Math.random() * 3) + 1;
+			for (let ec = 0; ec < numFireworks; ec++) {
+				const firework = this.createFirework(pPos);
+				firework.process -= ec * 100;
+				this.fireworks.push(firework);
+			}
+		}
+		createFirework() {
+			const pPos = SessionStorage_default.Entity.position;
+			return {
+				process: -(600 + Math.floor(Math.random() * 400)),
+				posNow: [
+					pPos[0] + (Math.random() * 20 - 10),
+					pPos[1] + (Math.random() * 20 - 10),
+					pPos[2]
+				],
+				horizontalDrift: [Math.random() * .02 - .01, Math.random() * .02 - .01],
+				startAlt: pPos[2],
+				alpha: 0,
+				colorType: Math.floor(Math.random() * 5),
+				state: 0,
+				particles: [],
+				size: PARTICLE_SIZE$1,
+				arcDirection: Math.random() > .5 ? 1 : -1,
+				arcAmplitude: 3 + Math.random() * 2,
+				arcPhase: 0,
+				explosionTimer: 0,
+				lastWaveTime: 0,
+				isExploding: false
+			};
+		}
+		render(gl, tick) {
+			const dt = Math.min(tick - (this._lastTick || tick), 250);
+			this._lastTick = tick;
+			this._accumTime = (this._accumTime || 0) + dt;
+			while (this._accumTime >= 16) {
+				this._accumTime -= 16;
+				for (let i = 0; i < this.fireworks.length; i++) this.updateFirework(this.fireworks[i]);
+			}
+			for (let i = 0; i < this.fireworks.length; i++) this.drawFirework(this.fireworks[i]);
+		}
+		updateFirework(fw) {
+			fw.process++;
+			if (fw.process === 1) SoundManager.play("effect/ÆøÁ×.wav");
+			if (fw.process > 0) {
+				if (fw.state === 0) {
+					fw.posNow[2] += .04;
+					const ascentProgress = Math.max(0, Math.min(1, (fw.posNow[2] - fw.startAlt) / EXPLOSION_ALTITUDE));
+					const arcProgress = Math.pow(Math.max(0, (ascentProgress - .3) / .7), 2);
+					fw.posNow[0] += arcProgress * fw.arcAmplitude * fw.arcDirection * .02;
+					fw.alpha = Math.floor(Math.min(ascentProgress * 255 * 2, 255));
+					if (fw.posNow[2] - fw.startAlt > EXPLOSION_ALTITUDE) {
+						fw.state = 1;
+						fw.isExploding = true;
+						fw.explosionTimer = 0;
+						fw.lastWaveTime = -50;
+						for (let p = 0; p < 30; p++) this.addParticleWave(fw, true);
+					}
+				} else if (fw.state === 1) {
+					fw.explosionTimer += 16;
+					if (fw.explosionTimer < EXPLOSION_LIFE_MS) {
+						if (fw.explosionTimer - fw.lastWaveTime >= FIRE_LIFE_MS) {
+							const colorType = Math.floor(Math.random() * 5);
+							for (let i = 0; i < 15; i++) this.addParticleWave(fw, false, colorType);
+							for (let i = 0; i < 60; i++) this.addParticleWave(fw, true, colorType);
+							fw.lastWaveTime = fw.explosionTimer;
+						}
+					}
+					let active = 0;
+					for (let j = 0; j < fw.particles.length; j++) {
+						const p = fw.particles[j];
+						if (p.alpha <= 0) continue;
+						p.pos[0] += p.vel[0];
+						p.pos[1] += p.vel[1];
+						p.pos[2] += p.vel[2];
+						p.vel[2] -= .003;
+						p.alpha -= p.fadeSpeed || 2;
+						active++;
+					}
+					if (active === 0 && fw.explosionTimer > EXPLOSION_LIFE_MS) Object.assign(fw, this.createFirework());
+				}
+			}
+		}
+		addParticleWave(fw, isGunpowder, colorType) {
+			const phi = Math.random() * Math.PI * 2;
+			const theta = Math.random() * Math.PI;
+			const speed = isGunpowder ? .02 + Math.random() * .04 : .08 + Math.random() * .07;
+			const zOffset = isGunpowder ? .5 : 0;
+			fw.particles.push({
+				pos: [
+					fw.posNow[0],
+					fw.posNow[1],
+					fw.posNow[2] + zOffset
+				],
+				vel: [
+					Math.sin(theta) * Math.cos(phi) * speed,
+					Math.sin(theta) * Math.sin(phi) * speed,
+					Math.cos(theta) * speed
+				],
+				alpha: 255,
+				size: isGunpowder ? fw.size * .4 : fw.size * (.6 + Math.random() * .6),
+				colorType: isGunpowder ? -1 : colorType,
+				fadeSpeed: isGunpowder ? 6 : 3
+			});
+		}
+		drawFirework(fw) {
+			if (fw.process <= 0) return;
+			if (fw.state === 0) this.renderParticle(fw.posNow, fw.alpha, 255, 255, 255, fw.size);
+			else for (let i = 0; i < fw.particles.length; i++) {
+				const p = fw.particles[i];
+				if (p.alpha > 0) {
+					let r, g, b;
+					switch (p.colorType) {
+						case 0:
+							r = 100;
+							g = 160;
+							b = 255;
+							break;
+						case 1:
+							r = 255;
+							g = 100;
+							b = 100;
+							break;
+						case 2:
+							r = 100;
+							g = 255;
+							b = 100;
+							break;
+						case 3:
+							r = 255;
+							g = 255;
+							b = 130;
+							break;
+						case 4:
+							r = 255;
+							g = 130;
+							b = 255;
+							break;
+						default:
+							r = 255;
+							g = 255;
+							b = 255;
+					}
+					this.renderParticle(p.pos, p.alpha, r, g, b, fw.size);
+				}
+			}
+		}
+		renderParticle(pos, alpha, r, g, b, size) {
+			SpriteRenderer.position[0] = pos[0];
+			SpriteRenderer.position[1] = pos[1];
+			SpriteRenderer.position[2] = pos[2];
+			SpriteRenderer.color.set([
+				r / 255,
+				g / 255,
+				b / 255,
+				alpha / 255
+			]);
+			SpriteRenderer.size[0] = size;
+			SpriteRenderer.size[1] = size;
+			SpriteRenderer.image.texture = _whiteTexture;
+			SpriteRenderer.render(false);
+		}
+		static stop() {
+			_instance$2 = null;
+			_mapName$3 = "";
+		}
+	};
+}));
+// src/Renderer/Effects/SkySim.js
+/**
+* Integer random in [0, range - 1], matching ClampedRandom(int range).
+*
+* @param {number} range
+* @param {function(): number} [rng]
+* @returns {number}
+*/
+function clampedRandom$2(range, rng = Math.random) {
+	const n = range | 0;
+	if (n <= 0) return 0;
+	const val = Math.floor(rng() * n);
+	return val >= 0 ? val < n ? val : n - 1 : 0;
+}
+/**
+* Normalize a map name the same way as ScriptMapName() in File/MapName.cpp.
+* Converts .gat -> .rsw, lowercases, and strips 3-digit instance prefixes
+* (e.g. "0011@ch1a.rsw" -> "1@ch1a.rsw").
+*
+* @param {string} mapName
+* @returns {string}
+*/
+function scriptMapName(mapName) {
+	if (!mapName) return "";
+	let name = String(mapName).trim().replace(/\.gat$/i, ".rsw").toLowerCase();
+	const marker = name.lastIndexOf("@");
+	if (marker >= 4) name = name.slice(0, marker - 4) + name.slice(marker - 1);
+	return name;
+}
+/**
+* Step a drifting angle and target in [0, 359] (CCloud::Drift / PrimFieldFireflies).
+*
+* @param {number} angle
+* @param {number} target
+* @param {function(): number} rng
+* @returns {[number, number]}
+*/
+function stepDrift$1(angle, target, rng) {
+	let a = angle;
+	let t = target;
+	if (t > a) {
+		a = Math.min(359, a + 1);
+		if (t < a) t = clampedRandom$2(a, rng);
+	} else {
+		a = Math.max(0, a - 1);
+		if (t >= a) t = 359 - clampedRandom$2(a, rng);
+	}
+	return [a, t];
+}
+/**
+* Return the CRagEffect::SkyCloud sub-kind list and prim count for a WeatherEffectKind.
+*
+* @param {number} kind - WEATHER_EFFECT value
+* @returns {Array<{ subKind: number, primCount: number }>}
+*/
+function getSkyCloudSpawns(kind) {
+	switch (kind) {
+		case WEATHER_EFFECT.CLOUD: return [{
+			subKind: 0,
+			primCount: 40
+		}];
+		case WEATHER_EFFECT.CLOUD2: return [{
+			subKind: 1,
+			primCount: 60
+		}];
+		case WEATHER_EFFECT.CLOUD3: return [{
+			subKind: 2,
+			primCount: 40
+		}];
+		case WEATHER_EFFECT.CLOUD4: return [{
+			subKind: 3,
+			primCount: 80
+		}];
+		case WEATHER_EFFECT.CLOUD5: return [{
+			subKind: 4,
+			primCount: 80
+		}];
+		case WEATHER_EFFECT.CLOUD6: return [{
+			subKind: 5,
+			primCount: 80
+		}];
+		case WEATHER_EFFECT.CLOUD7: return [{
+			subKind: 7,
+			primCount: 80
+		}];
+		case WEATHER_EFFECT.CLOUD8: return [{
+			subKind: 8,
+			primCount: 80
+		}];
+		case WEATHER_EFFECT.STARS: return [{
+			subKind: 9,
+			primCount: 65
+		}];
+		case WEATHER_EFFECT.CLOUD10: return [{
+			subKind: 5,
+			primCount: 30
+		}];
+		case WEATHER_EFFECT.CN_METEOR: return [
+			{
+				subKind: 11,
+				primCount: 40
+			},
+			{
+				subKind: 12,
+				primCount: 40
+			},
+			{
+				subKind: 13,
+				primCount: 40
+			},
+			{
+				subKind: 14,
+				primCount: 40
+			}
+		];
+		case WEATHER_EFFECT.HAMMER_OF_GOD: return [{
+			subKind: 15,
+			primCount: 65
+		}];
+		default: return [];
+	}
+}
+/**
+* Visual & behavioral profile for each SkyCloud sub-kind (RagEffect.cpp + EffectPrimitiveRendering.cpp).
+*
+* @param {number} subKind
+* @returns {object}
+*/
+function getSkyCloudProfile(subKind) {
+	switch (subKind) {
+		case 0: return {
+			color: [
+				1,
+				1,
+				1
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 2,
+			alphaEnd: 80,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 2: return {
+			color: [
+				1,
+				1,
+				1
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 2,
+			alphaEnd: 80,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 3: return {
+			color: [
+				252 / 255,
+				171 / 255,
+				143 / 255
+			],
+			additive: false,
+			animated: false,
+			textures: FOG_TEXTURES,
+			alphaInc: 1,
+			alphaEnd: 170,
+			driftX: .015,
+			driftZ: .015,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 4: return {
+			color: [
+				1,
+				1,
+				1
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 3,
+			alphaEnd: 80,
+			driftX: .2,
+			driftZ: .05,
+			unidirectionalX: true,
+			yOffset: 0
+		};
+		case 5: return {
+			color: [
+				94 / 255,
+				0,
+				0
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 2,
+			alphaEnd: 80,
+			driftX: .035,
+			driftZ: .035,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 7: return {
+			color: [
+				0,
+				0,
+				0
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 3,
+			alphaEnd: 80,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 8: return {
+			color: [
+				1,
+				180 / 255,
+				180 / 255
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 3,
+			alphaEnd: 80,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 9: return {
+			color: [
+				1,
+				1,
+				1
+			],
+			additive: true,
+			animated: true,
+			textures: STAR_TEXTURES,
+			alphaInc: 3,
+			alphaEnd: 80,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 11: return {
+			color: [
+				94 / 255,
+				0,
+				0
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 1,
+			alphaEnd: 70,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 12: return {
+			color: [
+				0,
+				0,
+				0
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 1,
+			alphaEnd: 70,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 13: return {
+			color: [
+				1,
+				180 / 255,
+				180 / 255
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 1,
+			alphaEnd: 70,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 14: return {
+			color: [
+				63 / 255,
+				72 / 255,
+				.8
+			],
+			additive: true,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 1,
+			alphaEnd: 70,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+		case 15: return {
+			color: [
+				1,
+				1,
+				1
+			],
+			additive: true,
+			animated: false,
+			textures: STAR_TEXTURES,
+			alphaInc: 3,
+			alphaEnd: 80,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: -110
+		};
+		default: return {
+			color: [
+				1,
+				1,
+				1
+			],
+			additive: false,
+			animated: false,
+			textures: CLOUD_TEXTURES,
+			alphaInc: 3,
+			alphaEnd: 80,
+			driftX: .05,
+			driftZ: .05,
+			unidirectionalX: false,
+			yOffset: 0
+		};
+	}
+}
+/**
+* Respawn horizontal offsets of a PP_CLOUD particle around playerClientPos.
+*
+* @param {object} p
+* @param {number} playerClientX
+* @param {number} playerClientZ
+* @param {boolean} isEclFild01
+* @param {function(number, number): number} [getTerrainClientY] - (clientX, clientZ) => clientY
+* @param {function(): number} [rng]
+*/
+function placeSkyCloudXZ(p, playerClientX, playerClientZ, isEclFild01, getTerrainClientY, rng) {
+	const k = p.subKind;
+	let offX, offZ;
+	if (k === 0 || k === 2 || k === 3 || k === 5) {
+		offX = clampedRandom$2(300, rng) - 150;
+		offZ = clampedRandom$2(300, rng) - 150;
+	} else {
+		const spread = (k === 9 || k === 15) && isEclFild01 ? 400 : 200;
+		offX = clampedRandom$2(spread, rng) + 25;
+		offZ = clampedRandom$2(spread, rng) + 25;
+		if (clampedRandom$2(2, rng) === 0) offX = -offX;
+		if (clampedRandom$2(2, rng) === 0) offZ = -offZ;
+	}
+	p.x = playerClientX + offX;
+	p.z = playerClientZ + offZ;
+	if (k === 3 && getTerrainClientY) p.y = getTerrainClientY(p.x, p.z) - 20 - clampedRandom$2(5, rng);
+}
+/**
+* Create PP_CLOUD particles for a list of WeatherEffectKind values (e.g. Old_Cloud_Effect + Star_Effect).
+*
+* @param {number[]} kinds - array of WEATHER_EFFECT values
+* @param {object} opts
+* @param {number} opts.playerClientX
+* @param {number} opts.playerClientY
+* @param {number} opts.playerClientZ
+* @param {string} [opts.mapName]
+* @param {function(number, number): number} [opts.getTerrainClientY]
+* @param {function(): number} [opts.rng]
+* @returns {Array<object>}
+*/
+function createSkyCloudParticles(kinds, opts) {
+	const particles = [];
+	if (!Array.isArray(kinds) || !kinds.length) return particles;
+	const rng = opts.rng || Math.random;
+	const playerClientX = opts.playerClientX || 0;
+	const playerClientY = opts.playerClientY || 0;
+	const playerClientZ = opts.playerClientZ || 0;
+	const isEclFild01 = scriptMapName(opts.mapName || "") === "ecl_fild01.rsw";
+	const getTerrainClientY = opts.getTerrainClientY;
+	for (let ki = 0; ki < kinds.length; ki++) {
+		const spawns = getSkyCloudSpawns(kinds[ki]);
+		for (let si = 0; si < spawns.length; si++) {
+			const { subKind, primCount } = spawns[si];
+			const profile = getSkyCloudProfile(subKind);
+			for (let pi = 0; pi < primCount; pi++) {
+				const baseTexIdx = subKind === 9 || subKind === 15 ? 0 : clampedRandom$2(3, rng);
+				for (let slot = 0; slot < 4; slot++) {
+					let y;
+					if (subKind === 0) y = clampedRandom$2(10, rng) - 125;
+					else if (subKind === 2) y = clampedRandom$2(10, rng);
+					else if (subKind === 3) y = 0;
+					else if (subKind === 5) y = clampedRandom$2(10, rng) + 20;
+					else if (subKind === 9 || subKind === 15) y = clampedRandom$2(10, rng) + 80;
+					else y = clampedRandom$2(10, rng) + 40;
+					const distance = subKind === 3 ? clampedRandom$2(10, rng) + 35 : clampedRandom$2(20, rng) + 30;
+					const p = {
+						subKind,
+						x: 0,
+						y,
+						z: 0,
+						yOffset: profile.yOffset,
+						gateY: -152,
+						process: subKind === 0 && playerClientY > -152 ? 300 : 0,
+						alpha: 0,
+						rotStart: clampedRandom$2(200, rng) + 300,
+						driftX: clampedRandom$2(360, rng),
+						driftTargetX: clampedRandom$2(360, rng),
+						driftZ: clampedRandom$2(360, rng),
+						driftTargetZ: clampedRandom$2(360, rng),
+						distance,
+						phase: clampedRandom$2(360, rng),
+						scale: distance,
+						texIdx: baseTexIdx,
+						textures: profile.textures,
+						texture: profile.textures[baseTexIdx],
+						r: profile.color[0],
+						g: profile.color[1],
+						b: profile.color[2],
+						additive: profile.additive,
+						animated: profile.animated,
+						alphaInc: profile.alphaInc,
+						alphaEnd: profile.alphaEnd,
+						driftSpeedX: profile.driftX,
+						driftSpeedZ: profile.driftZ,
+						unidirectionalX: profile.unidirectionalX
+					};
+					placeSkyCloudXZ(p, playerClientX, playerClientZ, isEclFild01, getTerrainClientY, rng);
+					particles.push(p);
+				}
+			}
+		}
+	}
+	return particles;
+}
+/**
+* Advance one PP_CLOUD particle by one 60 Hz tick (PrimFieldFireflies + RenderFieldPanel size).
+*
+* @param {object} p
+* @param {object} opts
+* @param {number} opts.playerClientX
+* @param {number} opts.playerClientY
+* @param {number} opts.playerClientZ
+* @param {boolean} [opts.isEclFild01]
+* @param {function(number, number): number} [opts.getTerrainClientY]
+* @param {function(): number} [opts.rng]
+*/
+function stepSkyCloudParticle(p, opts) {
+	const rng = opts.rng || Math.random;
+	const playerClientX = opts.playerClientX || 0;
+	const playerClientY = opts.playerClientY || 0;
+	const playerClientZ = opts.playerClientZ || 0;
+	const isEclFild01 = !!opts.isEclFild01;
+	p.process++;
+	if (p.animated && p.process % 14 === 0) {
+		p.texIdx = (p.texIdx + 1) % 6;
+		p.texture = p.textures[p.texIdx];
+	}
+	if (p.subKind === 0) {
+		if (p.process < p.alphaEnd && playerClientY < p.gateY) p.alpha += p.alphaInc;
+	} else if (p.process < p.alphaEnd) p.alpha += p.alphaInc;
+	if (p.process > p.rotStart) {
+		p.alpha -= 1;
+		if (p.alpha <= 0) {
+			p.process = p.subKind === 0 && playerClientY > p.gateY ? 300 : 0;
+			p.alpha = 0;
+			placeSkyCloudXZ(p, playerClientX, playerClientZ, isEclFild01, opts.getTerrainClientY, rng);
+		}
+	}
+	if (isEclFild01 && p.alpha > 100) p.alpha = 100;
+	const [dx, tx] = stepDrift$1(p.driftX, p.driftTargetX, rng);
+	p.driftX = dx;
+	p.driftTargetX = tx;
+	const [dz, tz] = stepDrift$1(p.driftZ, p.driftTargetZ, rng);
+	p.driftZ = dz;
+	p.driftTargetZ = tz;
+	const sx = SIN_TABLE$2[dx];
+	if (p.unidirectionalX) p.x += Math.abs(sx) * p.driftSpeedX;
+	else p.x += sx * p.driftSpeedX;
+	p.z += SIN_TABLE$2[dz] * p.driftSpeedZ;
+	p.phase = (p.phase + 1) % 360;
+	p.scale = p.distance * SIN_TABLE$2[p.phase] * .05 + p.distance;
+}
+var SKY_TICK_MS, DEG2RAD, SIN_TABLE$2, CLOUD_TEXTURES, FOG_TEXTURES, STAR_TEXTURES;
+var init_SkySim = __esmMin((() => {
+	init_WeatherEffect();
+	SKY_TICK_MS = 1e3 / 60;
+	DEG2RAD = Math.PI / 180;
+	SIN_TABLE$2 = /* @__PURE__ */ new Float32Array(360);
+	for (let i = 0; i < 360; i++) SIN_TABLE$2[i] = Math.sin(i * DEG2RAD);
+	CLOUD_TEXTURES = [
+		"cloud4",
+		"cloud1",
+		"cloud2"
+	];
+	FOG_TEXTURES = [
+		"fog1",
+		"fog2",
+		"fog3"
+	];
+	STAR_TEXTURES = [
+		"star01",
+		"star02",
+		"star03",
+		"star04",
+		"star05",
+		"star06"
+	];
+}));
+// src/Renderer/Effects/CloudWeatherEffect.js
+function getTerrainClientY(clientX, clientZ) {
+	const cellX = clientX / 5 + (Altitude.width || 0) * .5 - .5;
+	const cellZ = clientZ / 5 + (Altitude.height || 0) * .5 - .5;
+	return -Altitude.getCellHeight(cellX, cellZ) * 5;
+}
+function getPlayerClientPos() {
+	const pos = SessionStorage_default.Entity && SessionStorage_default.Entity.position;
+	const halfW = (Altitude.width || 0) * .5;
+	const halfH = (Altitude.height || 0) * .5;
+	if (!pos) return [
+		0,
+		0,
+		0
+	];
+	return [
+		(pos[0] + .5 - halfW) * 5,
+		-pos[2] * 5,
+		(pos[1] + .5 - halfH) * 5
+	];
+}
+function resolveEffectId(params) {
+	const inst = params && params.Inst;
+	if (!inst) return;
+	return inst.effectID ?? inst.effectId;
+}
+var FADEOUT_TAIL_MS$1, MAX_STEPS_PER_FRAME, _instance$1, _mapName$2, EFFECT_TO_WEATHER_KIND, CLOUD_WEATHER_EFFECT_IDS, TEXTURE_PATHS, CloudWeatherEffect;
+var init_CloudWeatherEffect = __esmMin((() => {
+	init_WebGL();
+	init_Client();
+	init_SessionStorage();
+	init_SpriteRenderer();
+	init_Renderer();
+	init_MapRenderer();
+	init_Altitude$1();
+	init_WeatherEffect();
+	init_SkySim();
+	FADEOUT_TAIL_MS$1 = 2e3;
+	MAX_STEPS_PER_FRAME = 15;
+	_instance$1 = null;
+	_mapName$2 = "";
+	EFFECT_TO_WEATHER_KIND = {
+		229: WEATHER_EFFECT.CLOUD,
+		230: WEATHER_EFFECT.CLOUD2,
+		233: WEATHER_EFFECT.CLOUD3,
+		515: WEATHER_EFFECT.CLOUD4,
+		516: WEATHER_EFFECT.CLOUD5,
+		592: WEATHER_EFFECT.CLOUD6,
+		697: WEATHER_EFFECT.CLOUD7,
+		698: WEATHER_EFFECT.CLOUD8,
+		945: WEATHER_EFFECT.STARS,
+		1045: WEATHER_EFFECT.CLOUD10,
+		1115: WEATHER_EFFECT.CN_METEOR,
+		1145: WEATHER_EFFECT.HAMMER_OF_GOD
+	};
+	CLOUD_WEATHER_EFFECT_IDS = new Set(Object.keys(EFFECT_TO_WEATHER_KIND).map(Number));
+	TEXTURE_PATHS = {
+		cloud1: "data/texture/effect/cloud1.tga",
+		cloud2: "data/texture/effect/cloud2.tga",
+		cloud4: "data/texture/effect/cloud4.tga",
+		fog1: "data/texture/effect/fog1.tga",
+		fog2: "data/texture/effect/fog2.tga",
+		fog3: "data/texture/effect/fog3.tga",
+		star01: "data/texture/effect/star01.bmp",
+		star02: "data/texture/effect/star02.bmp",
+		star03: "data/texture/effect/star03.bmp",
+		star04: "data/texture/effect/star04.bmp",
+		star05: "data/texture/effect/star05.bmp",
+		star06: "data/texture/effect/star06.bmp"
+	};
+	CloudWeatherEffect = class CloudWeatherEffect {
+		constructor(Params) {
+			this.effectID = resolveEffectId(Params);
+			this.ownerAID = Params.Init.ownerAID;
+			this.startTick = Params.Inst.startTick;
+			this.endTick = Params.Inst.endTick ?? -1;
+			this._weatherKind = EFFECT_TO_WEATHER_KIND[this.effectID] ?? WEATHER_EFFECT.CLOUD;
+			this._particles = [];
+			this._textures = Object.create(null);
+			this._texGen = 0;
+			this._lastTick = 0;
+			this._accumulator = 0;
+			this._stepOpts = {
+				playerClientX: 0,
+				playerClientY: 0,
+				playerClientZ: 0,
+				isEclFild01: false,
+				getTerrainClientY
+			};
+			this.needCleanUp = false;
+		}
+		static isActive() {
+			return _instance$1;
+		}
+		static supportsEffect(effectId) {
+			return CLOUD_WEATHER_EFFECT_IDS.has(effectId);
+		}
+		static reset(gl) {
+			if (!_instance$1) return;
+			_instance$1._texGen++;
+			_instance$1._textures = Object.create(null);
+			if (gl) _instance$1.loadNeededTextures(gl);
+		}
+		static beforeRender() {
+			SpriteRenderer.shadow = 1;
+			SpriteRenderer.angle = 0;
+			SpriteRenderer.offset[0] = 0;
+			SpriteRenderer.offset[1] = 0;
+			SpriteRenderer.image.palette = null;
+			SpriteRenderer.color.set([
+				1,
+				1,
+				1,
+				1
+			]);
+			SpriteRenderer.depth = 0;
+			SpriteRenderer.zIndex = 0;
+		}
+		static afterRender(gl) {
+			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+		}
+		static startOrRestart(Params) {
+			const now = Params.Inst.startTick || Renderer.tick;
+			const currentMap = MapRenderer.currentMap;
+			const effectId = resolveEffectId(Params);
+			if (_mapName$2 !== currentMap) {
+				if (_instance$1) _instance$1.free();
+				_instance$1 = null;
+				_mapName$2 = currentMap;
+			}
+			if (_instance$1 && !_instance$1.needCleanUp) {
+				if (_instance$1.effectID !== effectId) {
+					_instance$1.free();
+					_instance$1 = null;
+				} else {
+					if (_instance$1.endTick > 0) _instance$1.endTick = -1;
+					return _instance$1;
+				}
+			}
+			_instance$1 = new CloudWeatherEffect(Params);
+			_mapName$2 = currentMap;
+			_instance$1.init(now);
+			return _instance$1;
+		}
+		static renderAll(gl, modelView, projection, fog, tick) {
+			if (!_instance$1) return;
+			if (_mapName$2 !== MapRenderer.currentMap) {
+				_instance$1.free();
+				_instance$1 = null;
+				return;
+			}
+			this.beforeRender(gl, modelView, projection, fog);
+			_instance$1.render(gl, tick);
+			if (_instance$1.needCleanUp) {
+				_instance$1.free();
+				_instance$1 = null;
+			}
+			this.afterRender(gl);
+		}
+		static stop(ownerAID, tick, effectId = null) {
+			if (!_instance$1) return;
+			if (effectId !== null && effectId !== void 0 && _instance$1.effectID !== effectId) return;
+			const now = tick || Renderer.tick;
+			if (_instance$1.endTick === -1) _instance$1.endTick = now + FADEOUT_TAIL_MS$1;
+		}
+		init(now) {
+			const gl = Renderer.getContext();
+			const [px, py, pz] = getPlayerClientPos();
+			this._lastTick = now || 0;
+			this._accumulator = 0;
+			this._particles = createSkyCloudParticles([this._weatherKind], {
+				playerClientX: px,
+				playerClientY: py,
+				playerClientZ: pz,
+				mapName: _mapName$2,
+				getTerrainClientY
+			});
+			this.loadNeededTextures(gl);
+		}
+		loadNeededTextures(gl) {
+			if (!gl || !this._particles.length) return;
+			const gen = this._texGen;
+			const neededTextures = /* @__PURE__ */ new Set();
+			for (let i = 0; i < this._particles.length; i++) {
+				const texList = this._particles[i].textures;
+				for (let t = 0; t < texList.length; t++) neededTextures.add(texList[t]);
+			}
+			neededTextures.forEach((name) => {
+				if (TEXTURE_PATHS[name]) this.loadCloudTexture(gl, name, TEXTURE_PATHS[name], gen);
+			});
+		}
+		loadCloudTexture(gl, name, path, gen) {
+			Client.loadFile(path, (buffer) => {
+				WebGL_default.texture(gl, buffer, (texture) => {
+					if (!this._textures || gen !== this._texGen) {
+						if (!gl.isContextLost()) gl.deleteTexture(texture);
+						return;
+					}
+					this._textures[name] = texture;
+				});
+			});
+		}
+		render(gl, tick) {
+			if (!this._particles.length) return;
+			if (this.endTick > 0 && tick >= this.endTick) {
+				this.needCleanUp = true;
+				return;
+			}
+			let fadeFactor = 1;
+			if (this.endTick > 0) fadeFactor = Math.max(0, (this.endTick - tick) / FADEOUT_TAIL_MS$1);
+			const [px, py, pz] = getPlayerClientPos();
+			if (this._lastTick === 0) this._lastTick = tick;
+			const dt = Math.min(Math.max(tick - this._lastTick, 0), 250);
+			this._lastTick = tick;
+			this._accumulator += dt;
+			let steps = 0;
+			while (this._accumulator >= 16.666666666666668 && steps < MAX_STEPS_PER_FRAME) {
+				this._accumulator -= SKY_TICK_MS;
+				steps++;
+				this._stepOpts.playerClientX = px;
+				this._stepOpts.playerClientY = py;
+				this._stepOpts.playerClientZ = pz;
+				this._stepOpts.isEclFild01 = _mapName$2.toLowerCase().endsWith("ecl_fild01.rsw");
+				for (let i = 0; i < this._particles.length; i++) stepSkyCloudParticle(this._particles[i], this._stepOpts);
+			}
+			if (steps === MAX_STEPS_PER_FRAME) this._accumulator = 0;
+			const halfW = (Altitude.width || 0) * .5;
+			const halfH = (Altitude.height || 0) * .5;
+			SpriteRenderer.shadow = 1;
+			SpriteRenderer.angle = 0;
+			SpriteRenderer.offset[0] = 0;
+			SpriteRenderer.offset[1] = 0;
+			SpriteRenderer.image.palette = null;
+			SpriteRenderer.depth = 0;
+			SpriteRenderer.zIndex = 0;
+			for (let i = 0; i < this._particles.length; i++) {
+				const p = this._particles[i];
+				if (p.alpha <= 0) continue;
+				const texture = this._textures[p.texture];
+				if (!texture) continue;
+				const wx = p.x / 5 + halfW;
+				const wy = (p.y + p.yOffset) / 5;
+				const wz = p.z / 5 + halfH;
+				const spriteSize = p.scale * Math.SQRT2 * 7;
+				SpriteRenderer.color[0] = p.r;
+				SpriteRenderer.color[1] = p.g;
+				SpriteRenderer.color[2] = p.b;
+				SpriteRenderer.color[3] = Math.min(1, p.alpha / 255) * fadeFactor;
+				SpriteRenderer.size[0] = spriteSize;
+				SpriteRenderer.size[1] = spriteSize;
+				SpriteRenderer.image.texture = texture;
+				SpriteRenderer.position[0] = wx - .5;
+				SpriteRenderer.position[1] = wz - .5;
+				SpriteRenderer.position[2] = -wy;
+				SpriteRenderer.runWithDepth(true, false, true, () => {
+					SpriteRenderer.render(p.additive);
+				});
+			}
+		}
+		/**
+		* Cleanup
+		*/
+		free() {
+			const gl = Renderer.getContext();
+			if (gl && this._textures && !gl.isContextLost()) {
+				const keys = Object.keys(this._textures);
+				for (let i = 0; i < keys.length; i++) {
+					const tex = this._textures[keys[i]];
+					if (tex) gl.deleteTexture(tex);
+				}
+			}
+			this._particles = [];
+			this._textures = null;
+		}
+	};
+}));
+// src/Renderer/Effects/PoisonEffect.js
+function ensureFilterFrame(gl) {
+	if (_filterFrame && _filterFrame.texture && gl.isTexture(_filterFrame.texture)) return;
+	const tex = gl.createTexture();
+	gl.bindTexture(gl.TEXTURE_2D, tex);
+	gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([
+		255,
+		255,
+		255,
+		255
+	]));
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+	_filterFrame = {
+		texture: tex,
+		width: 1,
+		height: 1,
+		type: 1
+	};
+}
+var _filterFrame, _active$3, PoisonEffect;
+var init_PoisonEffect = __esmMin((() => {
+	init_SpriteRenderer();
+	init_SessionStorage();
+	_filterFrame = null;
+	_active$3 = false;
+	PoisonEffect = class {
+		static render(gl, modelView, projection, fog) {
+			if (!_active$3 || !SessionStorage_default.Entity) return;
+			ensureFilterFrame(gl);
+			SpriteRenderer.sprite = _filterFrame;
+			SpriteRenderer.image.texture = _filterFrame.texture;
+			SpriteRenderer.position[0] = SessionStorage_default.Entity.position[0];
+			SpriteRenderer.position[1] = SessionStorage_default.Entity.position[1];
+			SpriteRenderer.position[2] = SessionStorage_default.Entity.position[2];
+			SpriteRenderer.color[0] = .5;
+			SpriteRenderer.color[1] = 0;
+			SpriteRenderer.color[2] = .5;
+			SpriteRenderer.color[3] = .15;
+			SpriteRenderer.size[0] = 4e3;
+			SpriteRenderer.size[1] = 4e3;
+			SpriteRenderer.runWithDepth(false, false, true, () => {
+				SpriteRenderer.render(false);
+			});
+		}
+		static setActive(bool) {
+			_active$3 = bool;
+		}
+		static isActive() {
+			return _active$3;
+		}
+	};
+}));
+// src/Renderer/Effects/Shaders/GLSL/Common.vs?raw
+var Common_default;
+var init_Common = __esmMin((() => {
+	Common_default = "#version 300 es\r\nprecision highp float;\r\nin vec2 aPosition;\r\nout vec2 vUv;\r\n\r\nvoid main() {\r\n	vUv = aPosition * 0.5 + 0.5;\r\n	gl_Position = vec4(aPosition, 0.0, 1.0);\r\n}";
+}));
+// src/Renderer/Effects/Shaders/GLSL/Blind.fs?raw
+var Blind_default;
+var init_Blind$2 = __esmMin((() => {
+	Blind_default = "#version 300 es\r\nprecision mediump float;\r\n\r\nuniform sampler2D uTexture;\r\nuniform float uFocusRadius;\r\nuniform float uFocusFalloff;\r\nuniform vec2 uAspectRatio;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec2 uv = (vUv - 0.5) * uAspectRatio;  \r\n	float dist = length(uv); \r\n	vec3 original = texture(uTexture, vUv).rgb;\r\n	float effectMask = smoothstep(uFocusRadius, uFocusRadius + uFocusFalloff, dist);\r\n\r\n	if (effectMask <= 0.01) {\r\n		fragColor = texture(uTexture, vUv);\r\n		return;\r\n	}\r\n	vec3 finalColor = mix(original, vec3(0.0), effectMask);  \r\n	fragColor = vec4(finalColor, 1.0);\r\n}";
+}));
+// src/Renderer/Effects/Shaders/Blind.js
+var _program$32, _buffer$18, _active$2, Blind;
+var init_Blind$1 = __esmMin((() => {
+	init_WebGL();
+	init_Camera();
+	init_Common();
+	init_Blind$2();
+	init_PostProcess();
+	_active$2 = false;
+	Blind = class Blind {
+		/**
+		* Renders the Blind effect
+		* @param {WebGLRenderingContext} gl
+		* @param {WebGLTexture} inputTexture - Texture from previous pass
+		* @param {WebGLFramebuffer} outputFbo - Target buffer
+		*/
+		static render(gl, inputTexture, outputFbo) {
+			if (!_buffer$18 || !_program$32 || !Blind.isActive()) return;
+			PostProcess.beforeRenderPass(gl, outputFbo);
+			gl.useProgram(_program$32);
+			const baseRadius = .2;
+			const baseFalloff = .5;
+			const zoom = Camera.zoomFinal;
+			const focusRadius = baseRadius + (63 - zoom) / 1e3;
+			const focusFalloff = baseFalloff + (63 - zoom) / 1e3;
+			gl.uniform1f(_program$32.uniform.uFocusRadius, focusRadius);
+			gl.uniform1f(_program$32.uniform.uFocusFalloff, focusFalloff);
+			gl.uniform2f(_program$32.uniform.uAspectRatio, gl.canvas.width / gl.canvas.height, 1);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$18);
+			const posLoc = _program$32.attribute.aPosition;
+			gl.enableVertexAttribArray(posLoc);
+			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+			gl.activeTexture(gl.TEXTURE0);
+			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
+			gl.uniform1i(_program$32.uniform.uTexture, 0);
+			gl.drawArrays(gl.TRIANGLES, 0, 6);
+			PostProcess.afterRenderPass(gl);
+		}
+		static init(gl) {
+			if (!gl) return;
+			try {
+				_program$32 = WebGL_default.createShaderProgram(gl, Common_default, Blind_default);
+			} catch (e) {
+				console.error("Error compiling Blind shader.", e);
+				return;
+			}
+			const quadVertices = new Float32Array([
+				-1,
+				-1,
+				1,
+				-1,
+				-1,
+				1,
+				-1,
+				1,
+				1,
+				-1,
+				1,
+				1
+			]);
+			_buffer$18 = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$18);
+			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
+		}
+		static isActive() {
+			return _active$2;
+		}
+		static setActive(bool) {
+			_active$2 = bool;
+		}
+		static program() {
+			return _program$32;
+		}
+		static clean(gl) {
+			if (_buffer$18) gl.deleteBuffer(_buffer$18);
+			_program$32 = _buffer$18 = null;
+		}
+	};
+}));
+// src/Renderer/ScreenEffectManager.js
+function beforeRender(gl, modelView, projection, fog, tick) {
+	SpriteRenderer.bind3DContext(gl, modelView, projection, fog);
+}
+function afterRender(gl, modelView, projection, fog, tick) {
+	SpriteRenderer.unbind(gl);
+}
+var isMapflagEffect, weatherColor, ScreenEffectManager;
+var init_ScreenEffectManager = __esmMin((() => {
+	init_EffectConst();
+	init_Renderer();
+	init_WeatherEffect();
+	init_SnowWeather();
+	init_RainWeather();
+	init_SakuraWeatherEffect();
+	init_PokJukWeatherEffect();
+	init_CloudWeatherEffect();
+	init_PoisonEffect();
+	init_Blind$1();
+	init_VerticalFlip();
+	init_StatusConst();
+	init_SessionStorage();
+	init_SpriteRenderer();
+	init_MapRenderer();
+	isMapflagEffect = false;
+	weatherColor = new Float32Array([
+		1,
+		1,
+		1
+	]);
+	ScreenEffectManager = class ScreenEffectManager {
+		/**
+		* @var {number} _nightInterval
+		*/
+		static _nightInterval = null;
+		/**
+		* @param {object} gl context
+		* @param {string} mapname
+		*/
+		static init(gl, mapname) {
+			if (Weather.effects && Weather.effects[mapname]) isMapflagEffect = true;
+		}
+		static hasAnyActiveEffect() {
+			if (SnowWeatherEffect.isActive()) return true;
+			if (RainWeatherEffect.isActive()) return true;
+			if (SakuraWeatherEffect.isActive()) return true;
+			if (PokJukWeatherEffect.isActive()) return true;
+			if (CloudWeatherEffect.isActive()) return true;
+			if (SessionStorage_default.Entity && PoisonEffect.isActive()) return true;
+			if (SessionStorage_default.Entity && Blind.isActive()) return true;
+			if (SessionStorage_default.Entity && VerticalFlip.isActive()) return true;
+			return false;
+		}
+		static startMapflagEffect(mapname) {
+			if (!isMapflagEffect) return;
+			isMapflagEffect = false;
+			const Params = {
+				Inst: {
+					startTick: Renderer.tick,
+					endTick: -1
+				},
+				Init: {
+					ownerAID: -1,
+					position: null
+				}
+			};
+			const weather = Weather.effects[mapname].weather;
+			if (weather === "snow") {
+				Params.Inst.effectId = EffectConst_default.EF_SNOW;
+				SnowWeatherEffect.startOrRestart(Params);
+			} else if (weather === "rain") {
+				Params.Inst.effectId = EffectConst_default.EF_RAIN;
+				RainWeatherEffect.startOrRestart(Params);
+			} else if (weather === "fireworks") {
+				Params.Inst.effectId = EffectConst_default.EF_POKJUK;
+				PokJukWeatherEffect.startOrRestart(Params);
+			} else if (weather === "leaves") {
+				Params.Inst.effectId = EffectConst_default.EF_MAPLE;
+				SakuraWeatherEffect.startOrRestart(Params);
+			} else if (weather === "sakura") {
+				Params.Inst.effectId = EffectConst_default.EF_SAKURA;
+				SakuraWeatherEffect.startOrRestart(Params);
+			} else if (weather === "cloud") {
+				Params.Inst.effectId = EffectConst_default.EF_CLOUD;
+				CloudWeatherEffect.startOrRestart(Params);
+			} else if (weather === "cloud2") {
+				Params.Inst.effectId = EffectConst_default.EF_CLOUD2;
+				CloudWeatherEffect.startOrRestart(Params);
+			} else if (weather === "cloud3") {
+				Params.Inst.effectId = EffectConst_default.EF_CLOUD3;
+				CloudWeatherEffect.startOrRestart(Params);
+			} else if (weather === "cloud4") {
+				Params.Inst.effectId = EffectConst_default.EF_CLOUD4;
+				CloudWeatherEffect.startOrRestart(Params);
+			} else if (weather === "cloud5") {
+				Params.Inst.effectId = EffectConst_default.EF_CLOUD5;
+				CloudWeatherEffect.startOrRestart(Params);
+			} else if (weather === "cloud6") {
+				Params.Inst.effectId = EffectConst_default.EF_CLOUD6;
+				CloudWeatherEffect.startOrRestart(Params);
+			} else if (weather === "cloud7") {
+				Params.Inst.effectId = EffectConst_default.EF_CLOUD7;
+				CloudWeatherEffect.startOrRestart(Params);
+			} else if (weather === "cloud8") {
+				Params.Inst.effectId = EffectConst_default.EF_CLOUD8;
+				CloudWeatherEffect.startOrRestart(Params);
+			} else if (weather === "stars" || weather === "cloud9") {
+				Params.Inst.effectId = EffectConst_default.EF_CLOUD9;
+				CloudWeatherEffect.startOrRestart(Params);
+			} else if (weather === "cloud10") {
+				Params.Inst.effectId = EffectConst_default.EF_CLOUD10;
+				CloudWeatherEffect.startOrRestart(Params);
+			} else if (weather === "cn_meteor") {
+				Params.Inst.effectId = 1115;
+				CloudWeatherEffect.startOrRestart(Params);
+			} else if (weather === "hammer_of_god") {
+				Params.Inst.effectId = 1145;
+				CloudWeatherEffect.startOrRestart(Params);
+			}
+		}
+		static renderStatusEffects(gl, modelView, projection, fog) {
+			if (!SessionStorage_default.Entity) return;
+			if (PoisonEffect.isActive()) PoisonEffect.render(gl, modelView, projection, fog);
+		}
+		static parseStatus(efstConst) {
+			if (!SessionStorage_default.Entity) return;
+			if (efstConst == StatusConst_default.HEALTHSTATE_POISON) PoisonEffect.setActive(true);
+			if (efstConst == StatusConst_default.HEALTHSTATE_BLIND) Blind.setActive(true);
+			if (efstConst == StatusConst_default.ILLUSION) VerticalFlip.setActive(true);
+		}
+		static cleanStatusEffect(efstConst) {
+			if (!SessionStorage_default.Entity) return;
+			if (efstConst == StatusConst_default.HEALTHSTATE_POISON) PoisonEffect.setActive(false);
+			if (efstConst == StatusConst_default.HEALTHSTATE_BLIND) Blind.setActive(false);
+			if (efstConst == StatusConst_default.ILLUSION) VerticalFlip.setActive(false);
+		}
+		static clean() {
+			PoisonEffect.setActive(false);
+			Blind.setActive(false);
+			VerticalFlip.setActive(false);
+		}
+		static renderBeforeEntities(gl, modelView, projection, fog, tick) {
+			RainWeatherEffect.renderPuddles(gl, modelView, projection, fog, tick);
+		}
+		/**
+		* Rendering self screen effects
+		*
+		* @param {object} gl context
+		* @param {mat4} modelView
+		* @param {mat4} projection
+		* @param {object} fog structure
+		* @param {number} tick - game tick
+		* @param {boolean} beforeEntities - render before entities
+		*/
+		static render(gl, modelView, projection, fog, tick, beforeEntities = false) {
+			if (!ScreenEffectManager.hasAnyActiveEffect()) return;
+			if (beforeEntities) {
+				ScreenEffectManager.renderBeforeEntities(gl, modelView, projection, fog, tick);
+				return;
+			}
+			beforeRender(gl, modelView, projection, fog, tick);
+			SnowWeatherEffect.renderAll(gl, modelView, projection, fog, tick);
+			RainWeatherEffect.renderAll(gl, modelView, projection, fog, tick);
+			SakuraWeatherEffect.renderAll(gl, modelView, projection, fog, tick);
+			PokJukWeatherEffect.renderAll(gl, modelView, projection, fog, tick);
+			CloudWeatherEffect.renderAll(gl, modelView, projection, fog, tick);
+			ScreenEffectManager.renderStatusEffects(gl, modelView, projection, fog);
+			afterRender(gl, modelView, projection, fog, tick);
+		}
+		/**
+		* CWeatherEffect::StartDarken / StopDarken (soul link, the souls, SKE on the player). Each frame (60 a second)
+		* of darkening takes red and green 0.005 lower, down to 0.5; the light colour the ground and models are lit
+		* by is 1 - (1 - fog) * (1 - color) with fog 0 (CWeatherEffect::Process). Stopping only stops the
+		* darkening: the client climbs back only below its target colour, which it leaves at 0, so the world stays
+		* as dark as it got, on every map, until the game restarts (seen in the client).
+		*
+		* @param {boolean} night - darkening on or off
+		*/
+		static setNight(night) {
+			if (ScreenEffectManager._nightInterval) {
+				clearInterval(ScreenEffectManager._nightInterval);
+				ScreenEffectManager._nightInterval = null;
+			}
+			if (!night) return;
+			ScreenEffectManager._nightInterval = setInterval(function() {
+				const color = weatherColor;
+				const step = .005;
+				if (color[0] > .5) color[0] = Math.fround(color[0] - step);
+				if (color[1] > .5) color[1] = Math.fround(color[1] - step);
+				if (MapRenderer.light && MapRenderer.light.env) MapRenderer.light.env.set(color);
+			}, 1e3 / 60);
+		}
+		/**
+		* @return {Float32Array} CWeatherEffect::color: kept for the whole session, as the client keeps it
+		*/
+		static get weatherColor() {
+			return weatherColor;
+		}
+	};
+}));
+// src/UI/Components/StatusIcons/StatusIcons.html?raw
+var StatusIcons_default$2;
+var init_StatusIcons$2 = __esmMin((() => {
+	StatusIcons_default$2 = "<div id=\"StatusIcons\"></div>\r\n";
+}));
+// src/UI/Components/StatusIcons/StatusIcons.css?raw
+var StatusIcons_default$1;
+var init_StatusIcons$1 = __esmMin((() => {
+	StatusIcons_default$1 = ":host {\r\n	top: 166px;\r\n	right: 20px;\r\n	overflow: visible;\r\n}\r\n\r\n#StatusIcons {\r\n	display: block;\r\n}\r\n\r\n#StatusIcons .state {\r\n	position: absolute;\r\n	width: 32px;\r\n	height: 32px;\r\n}\r\n\r\n#StatusIcons .state .pie {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 32px;\r\n	height: 32px;\r\n	pointer-events: none;\r\n	contain: strict;\r\n}\r\n\r\n#StatusIcons .state .description {\r\n	display: none;\r\n	z-index: 51;\r\n	position: absolute;\r\n	right: 33px;\r\n	top: 0px;\r\n	padding: 0px 5px 0px 5px;\r\n	background-color: rgba(0, 0, 0, 0.5);\r\n	border: 1px solid #c6c6c6;\r\n	border-radius: 3px;\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n	white-space: nowrap;\r\n	line-height: 16px;\r\n}\r\n\r\n#StatusIcons .state:hover .description {\r\n	display: block;\r\n}\r\n\r\n#StatusIcons .state canvas {\r\n	width: 32px;\r\n	height: 32px;\r\n}\r\n";
+}));
+// src/UI/Components/StatusIcons/StatusIcons.js
+function loadStatusIcon(index) {
+	const tkmVariant = SessionStorage_default.Entity && DB.isTaeKwon(SessionStorage_default.Entity._job) && TKM_ICON_OVERRIDE[index] || null;
+	const iconName = tkmVariant || StatusInfo[index].icon;
+	_status[index].tkmVariant = tkmVariant;
+	Client.loadFile(`data/texture/effect/${iconName}`, (data) => {
+		Texture.load(data, function() {
+			if (_status[index] && !_status[index].img) addResizedStatusIcon(this, index);
+		});
+	});
+}
+function addResizedStatusIcon(img, index) {
+	if (img.width < 33 && img.height < 33) {
+		_status[index].img = img;
+		addElement$4(_status[index].element);
+		return;
+	}
+	const canvas = document.createElement("canvas");
+	canvas.width = 32;
+	canvas.height = 32;
+	const ctx = canvas.getContext("2d");
+	ctx.save();
+	ctx.translate(0, 32);
+	ctx.scale(1, -1);
+	const scale = Math.min(32 / img.width, 32 / img.height);
+	const width = img.width * scale;
+	const height = img.height * scale;
+	const x = (32 - width) / 2;
+	const y = (32 - height) / 2;
+	ctx.drawImage(img, x, y, width, height);
+	ctx.restore();
+	const resizedImg = new Image();
+	resizedImg.src = canvas.toDataURL();
+	resizedImg.onload = () => {
+		_status[index].img = resizedImg;
+		addElement$4(_status[index].element);
+	};
+}
+/**
+* Reset elements position.
+*
+* Used when one element is removed.
+*/
+function resetElementsPosition() {
+	const elements = StatusIcons.getRoot().querySelectorAll(".state");
+	const count = elements.length;
+	let x = 0;
+	let y = 0;
+	for (let i = 0; i < count; ++i, y += 36) {
+		if (y > Renderer.height - 166) {
+			y = 0;
+			x += 45;
+		}
+		const element = elements[i];
+		element.style.top = `${y}px`;
+		element.style.right = `${x}px`;
+	}
+}
+/**
+* Remove an element from list and DOM
+*
+* @param {number} index
+*/
+function removeElementIndex(index) {
+	if (!(index in _status)) return;
+	const item = _status[index];
+	const element = item.element;
+	if (element && element.parentNode) element.parentNode.removeChild(element);
+	if (_hoveredStatus === item) _hoveredStatus = null;
+	const listIdx = _statusList.indexOf(item);
+	if (listIdx !== -1) {
+		_statusList.splice(listIdx, 1);
+		if (_cursor > listIdx) _cursor--;
+	}
+	ScreenEffectManager.cleanStatusEffect(index);
+	delete _status[index];
+}
+/**
+* Create an element
+*
+* @param {number} index
+*/
+function createElement(index) {
+	const state = document.createElement("div");
+	state.className = "state";
+	const canvas = document.createElement("canvas");
+	canvas.width = 32;
+	canvas.height = 32;
+	const pie = document.createElement("div");
+	pie.className = "pie";
+	pie.style.display = "none";
+	state.appendChild(canvas);
+	state.appendChild(pie);
+	const item = {};
+	_status[index] = item;
+	_statusList.push(item);
+	item.element = state;
+	item.ctx = canvas.getContext("2d");
+	item.pie = pie;
+	item._iconDrawn = false;
+	item._lastCheck = 0;
+	item._lastStep = -1;
+	item._lastColor = null;
+	item._lastText = null;
+	item._hovered = false;
+	if (StatusInfo[index].descript) {
+		const info = document.createElement("div");
+		info.className = "description";
+		const lines = StatusInfo[index].descript;
+		const count = lines.length;
+		for (let i = 0; i < count; ++i) {
+			const line = document.createElement("div");
+			line.textContent = lines[i][0];
+			if (lines[i][1]) line.style.color = lines[i][1];
+			line.innerHTML = line.innerHTML.replace("%s", "<span class=\"time\">0</span>");
+			info.appendChild(line);
+		}
+		const time = info.getElementsByClassName("time");
+		if (time.length) {
+			_status[index].time = time[0];
+			_status[index].timeTick = 0;
+			state.addEventListener("mouseenter", () => {
+				if (_status[index]) {
+					_status[index]._hovered = true;
+					_hoveredStatus = _status[index];
+					updateStatusTime(_status[index], Renderer.tick);
+				}
+			});
+			state.addEventListener("mouseleave", () => {
+				if (_status[index]) _status[index]._hovered = false;
+				if (_hoveredStatus === _status[index]) _hoveredStatus = null;
+			});
+		}
+		state.appendChild(info);
+	}
+}
+/**
+* Add element to the list, helper for multi-column
+*
+* @param {CanvasElement}
+*/
+function addElement$4(element) {
+	const root = StatusIcons.getRoot();
+	const elements = root.querySelectorAll(".state");
+	const max = (Renderer.height - 166) / 36 | 0;
+	const count = elements.length;
+	const x = (count / max | 0) * 45;
+	const y = count % max * 36;
+	element.style.top = `${y}px`;
+	element.style.right = `${x}px`;
+	const container = root.querySelector("#StatusIcons");
+	if (container) container.appendChild(element);
+}
+/**
+* Update the tooltip remaining-time text for a hovered status icon.
+*
+* @param {object} status
+* @param {number} now
+*/
+function updateStatusTime(status, now) {
+	if (!status.time) return;
+	const end = Math.max(now, status.end);
+	const tick = (end - now) / 1e3 | 0;
+	const seconds = tick % 60;
+	const minutes = tick / 60 | 0;
+	const text = now >= end || status.end === 1e400 ? "" : (minutes ? `${minutes} ${DB.getMessage(1807, "minute")} ` : "") + `${seconds} ${DB.getMessage(1808, "second")}`;
+	if (text !== status._lastText) {
+		status._lastText = text;
+		status.time.textContent = text;
+	}
+}
+/**
+* Rendering a status icon
+*
+* @param {object} status
+* @param {number} now
+*/
+function renderStatus(status, now) {
+	if (!status.img) return;
+	if (!status._iconDrawn) {
+		status._iconDrawn = true;
+		status.ctx.clearRect(0, 0, 32, 32);
+		status.ctx.drawImage(status.img, 0, 0);
+	}
+	const start = status.start;
+	let end = status.end;
+	let color, perc;
+	if (now > end) end = now;
+	if (end < now + 6e4) {
+		color = "rgba(255,150,50,0.65)";
+		perc = 1 - (end - now) / 6e4;
+	} else {
+		color = "rgba(255,255,255,0.65)";
+		perc = end === 1e400 ? 0 : (now - start) / (end - 6e4 - start);
+	}
+	const step = Math.round(Math.max(0, Math.min(1, perc)) * 64);
+	if (step !== status._lastStep || color !== status._lastColor) {
+		status._lastStep = step;
+		status._lastColor = color;
+		if (step <= 0) status.pie.style.display = "none";
+		else {
+			const deg = Math.round(step / 64 * 360);
+			status.pie.style.display = "";
+			status.pie.style.background = `conic-gradient(${color} ${deg}deg, transparent 0)`;
+		}
+	}
+}
+/**
+* Rendering status icons progressbar (staggered across frames for 100+ buffs)
+*
+* @param {number} tick
+*/
+function rendering$2(tick) {
+	if (_hoveredStatus && _hoveredStatus.time && _hoveredStatus.timeTick + 1e3 < tick) {
+		_hoveredStatus.timeTick = tick;
+		updateStatusTime(_hoveredStatus, tick);
+	}
+	const len = _statusList.length;
+	if (!len) return;
+	const count = Math.min(len, MAX_PER_FRAME);
+	for (let i = 0; i < count; ++i) {
+		if (_cursor >= len) _cursor = 0;
+		const status = _statusList[_cursor++];
+		if (tick - status._lastCheck >= _render_time) {
+			status._lastCheck = tick;
+			renderStatus(status, tick);
+		}
+	}
+}
+var StatusIcons, _status, _statusList, _cursor, _hoveredStatus, _render_time, MAX_PER_FRAME, TKM_ICON_OVERRIDE, StatusIcons_default;
+var init_StatusIcons = __esmMin((() => {
+	init_StatusInfo();
+	init_StatusConst();
+	init_DBManager();
+	init_Texture();
+	init_Client();
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_ScreenEffectManager();
+	init_SessionStorage();
+	init_StatusIcons$2();
+	init_StatusIcons$1();
+	StatusIcons = new GUIComponent("StatusIcons", StatusIcons_default$1);
+	StatusIcons.render = () => StatusIcons_default$2;
+	/**
+	* Mouse can cross this UI
+	*/
+	StatusIcons.mouseMode = GUIComponent.MouseMode.CROSS;
+	/**
+	* @var {boolean} do not focus this UI
+	*/
+	StatusIcons.needFocus = false;
+	_status = {};
+	_statusList = [];
+	_cursor = 0;
+	_hoveredStatus = null;
+	_render_time = 500;
+	MAX_PER_FRAME = 10;
+	TKM_ICON_OVERRIDE = {
+		[StatusConst_default.ASPERSIO]: "i_p_SAINT.tga",
+		[StatusConst_default.PROPERTYFIRE]: "i_p_FIRE.tga",
+		[StatusConst_default.PROPERTYWATER]: "i_p_WATER.tga",
+		[StatusConst_default.PROPERTYWIND]: "i_p_WIND.tga",
+		[StatusConst_default.PROPERTYGROUND]: "i_p_EARTH.tga",
+		[StatusConst_default.PROPERTYDARK]: "i_p_DARK.tga",
+		[StatusConst_default.PROPERTYTELEKINESIS]: "i_p_TELE.tga"
+	};
+	/**
+	* Start rendering icons
+	*/
+	StatusIcons.onAppend = function onAppend() {
+		Renderer.render(rendering$2);
+	};
+	/**
+	* Stop rendering icons
+	*/
+	StatusIcons.onRemove = function onRemove() {
+		Renderer.stop(rendering$2);
+	};
+	/**
+	* The statuses shown, as the client keeps them (g_activeSkillEffects): the
+	* converted status column (RagEffect EF_STATUS_STATE) reads them.
+	*
+	* @return {Array<{id: number, start: number, end: number, total: number}>} end Infinity when it has none
+	*/
+	StatusIcons.getActive = function getActive() {
+		return Object.keys(_status).map((index) => ({
+			id: Number(index),
+			start: _status[index].start,
+			end: _status[index].end,
+			total: _status[index].total
+		}));
+	};
+	/**
+	* Clean up component
+	*/
+	StatusIcons.clean = function clean() {
+		const container = StatusIcons.getRoot().querySelector("#StatusIcons");
+		if (container) container.innerHTML = "";
+		_status = {};
+		_statusList.length = 0;
+		_cursor = 0;
+		_hoveredStatus = null;
+		ScreenEffectManager.clean();
+	};
+	/**
+	* Update icon on screen
+	*
+	* @param {number} status id
+	* @param {number} enable/disable
+	* @param {number} life time
+	* @param {number} [total] whole duration (MSG_STATE_CHANGE TotalMS), for the client's cooldown clock
+	*/
+	StatusIcons.update = function update(index, state, life, total) {
+		if (!(index in StatusInfo) || !StatusInfo[index].icon) return;
+		if (!state && (!life || life <= 0)) {
+			removeElementIndex(index);
+			resetElementsPosition();
+			return;
+		}
+		if (!(index in _status)) createElement(index);
+		_status[index].start = Renderer.tick;
+		_status[index].end = Renderer.tick + life;
+		_status[index].total = total > 0 ? total : life;
+		if (life === 9999) _status[index].end = 1e400;
+		_status[index]._lastStep = -1;
+		_status[index]._lastColor = null;
+		_status[index]._lastText = null;
+		if (_status[index].img) {
+			if (TKM_ICON_OVERRIDE[index]) {
+				const wantVariant = SessionStorage_default.Entity && DB.isTaeKwon(SessionStorage_default.Entity._job) && TKM_ICON_OVERRIDE[index] || null;
+				if (_status[index].tkmVariant !== wantVariant) {
+					_status[index].img = null;
+					_status[index]._iconDrawn = false;
+				} else return;
+			} else return;
+		}
+		loadStatusIcon(index);
+		ScreenEffectManager.parseStatus(index);
+	};
+	StatusIcons_default = UIManager.addComponent(StatusIcons);
+}));
+// src/UI/Components/EntryQueue/EntryQueueData.js
+/**
+* A message with its printf arguments, as the client's sprintf fills them
+*
+* @param {number} id
+* @param {...(string|number)} values
+* @return {string}
+*/
+function format(id, ...values) {
+	let index = 0;
+	return DB.getMessage(id).replace(/%[ds]/g, () => String(values[index++] ?? ""));
+}
+/**
+* EntryQueueList's fields, under the names AddEntryQueue gives them in
+* EntryQueueInfo: AllianceNum and EnemyNum go to minLevel and maxLevel and
+* the rewards and victory condition to description, rulesText, rewardText
+* and extraText. The names here say what the fields hold.
+*
+* @param {number} id - the table's key
+* @param {object} row - its fields
+* @return {object}
+*/
+function queueFromLua(id, row) {
+	const text = (value) => value === void 0 || value === null ? "" : String(value);
+	const number = (value) => Number(value) || 0;
+	return {
+		id: number(id),
+		name: text(row.BattleFieldName),
+		displayName: text(row.DisplayBattleFieldName),
+		alliance: number(row.AllianceNum),
+		enemy: number(row.EnemyNum),
+		privateApply: number(row.PrivateApply),
+		partyApply: number(row.PartyApply),
+		guildApply: number(row.GuildApply),
+		jobGroup: number(row.JobGroup),
+		limitType: number(row.EnterCondType),
+		limitValue: number(row.EnterCondValue1),
+		limitValueEnd: number(row.EnterCondValue2),
+		rewardWin: text(row.RewardWin),
+		rewardDraw: text(row.RewardDraw),
+		rewardLose: text(row.RewardLose),
+		victory: text(row.VictoryCond),
+		miniMap: text(row.MiniMapFile)
+	};
+}
+/**
+* The seven rows of UIEntryQueueWnd::SelectQueue: name, goal, format, level,
+* win, draw and loss
+*
+* @param {object} queue - from queueFromLua
+* @return {Array<{label: string, value: string}>}
+*/
+function detailRows(queue) {
+	let level;
+	switch (queue.limitType) {
+		case LEVEL_LIMIT.MAX:
+			level = format(MSI$11.LEVELDOWN_D, queue.limitValue);
+			break;
+		case LEVEL_LIMIT.MIN:
+			level = format(MSI$11.LEVELUP_D, queue.limitValue);
+			break;
+		case LEVEL_LIMIT.RANGE:
+			level = format(MSI$11.LEVEL_D_D, queue.limitValue, queue.limitValueEnd);
+			break;
+		default: level = DB.getMessage(MSI$11.LIMITLESS);
+	}
+	return [
+		queue.displayName,
+		queue.victory,
+		format(MSI$11.D_VS_D, queue.alliance, queue.enemy),
+		level,
+		queue.rewardWin,
+		queue.rewardDraw,
+		queue.rewardLose
+	].map((value, index) => ({
+		label: DB.getMessage(MSI$11.DP_TITLE + index),
+		value
+	}));
+}
+/**
+* Why an apply button refuses, as UIEntryQueueWnd::SendMsg checks it, or 0
+*
+* @param {number} type - APPLY_TYPE
+* @param {object} queue - the selected one
+* @param {object} state - battlefieldMap, applyDelay, party {count, leader,
+*   online} and guild {id, master, online}
+* @return {number} a message id, or 0 to ask whether to apply
+*/
+function applyError(type, queue, state) {
+	if (state.battlefieldMap) return MSI$11.MSG_NOT_JOINMAP;
+	if (state.applyDelay) return MSI$11.MSG_WAIT_1MM;
+	switch (type) {
+		case APPLY_TYPE.PARTY:
+			if (!state.party.count) return MSI$11.MSG_PLZ_PALTYJOIN;
+			if (!state.party.leader) return MSI$11.MSG_NOT_PALTYBOSS;
+			if (queue.alliance < state.party.online) return MSI$11.MSG_OVER_PARTYMEMBER;
+			return 0;
+		case APPLY_TYPE.GUILD:
+			if (state.guild.id < 1) return MSI$11.MSG_PLZ_GUILDJOIN;
+			if (!state.guild.master) return MSI$11.MSG_NOT_GUILDBOSS;
+			if (queue.alliance < state.guild.online) return MSI$11.MSG_OVER_GUILDMEMBER;
+			return 0;
+		default: return 0;
+	}
+}
+/**
+* WrapRichText as UITextViewer's UM_SETTEXT calls it with 38: lines of at
+* most `width` characters, broken after the last space, ']' or colour code
+* before the limit (or at the limit when there is none). Colour codes
+* (^RRGGBB) take no room. (The client's special case for [bracketed] groups
+* is left out: none of its queue texts has one.)
+*
+* @param {string} text
+* @param {number} width - in characters
+* @return {Array<string>}
+*/
+function wrapRichText(text, width) {
+	const lines = [];
+	const end = text.length;
+	let begin = 0;
+	let current = 0;
+	let limit = width;
+	let breakAt = 0;
+	while (current < end) {
+		if (/^\^[0-9a-fA-F]{6}/.test(text.substring(current, current + 7))) {
+			current += 7;
+			limit += 7;
+			breakAt = current;
+		} else current += 1;
+		while (text[current] === " ") {
+			current += 1;
+			breakAt = current;
+		}
+		while (text[current] === "]") {
+			current += 1;
+			breakAt = current;
+		}
+		if (current >= limit || text[current] === "\n") {
+			const newline = text[current] === "\n";
+			const split = newline ? ++current : breakAt;
+			breakAt = split;
+			if (split > begin) {
+				lines.push(text.substring(begin, newline ? split - 1 : split));
+				begin = split;
+			} else {
+				lines.push(text.substring(begin, current));
+				begin = current;
+			}
+			limit = begin + width;
+		}
+	}
+	if (begin < current) lines.push(text.substring(begin, current));
+	return lines;
+}
+/**
+* @param {function} loader - (filename) => Promise of the Lua table as
+*   {id: row}, for tests to replace
+* @return {Promise<Array<object>>} the battlegrounds by id
+*/
+function loadQueues(loader = readLuaList) {
+	if (!_list$5) _list$5 = loader(DB.LUA_PATH + "EntryQueue/EntryQueueList.lub").then((table) => Object.keys(table || {}).map((id) => queueFromLua(id, table[id])).sort((a, b) => a.id - b.id)).catch((error) => {
+		console.error("[EntryQueue] cannot read EntryQueueList", error);
+		_list$5 = null;
+		return [];
+	});
+	return _list$5;
+}
+/**
+* Forget the list read: on leaving the map server, as the next server may
+* bring other client files
+*/
+function resetQueues() {
+	_list$5 = null;
+}
+/**
+* Run the client's EntryQueueList and read its table field by field (Lua to
+* JS calls with many arguments break in wasmoon, so not through AddEntryQueue)
+*
+* @param {string} filename
+* @return {Promise<object>}
+*/
+async function readLuaList(filename) {
+	const [{ default: Client }, { lua }, { default: TextEncoding }] = await Promise.all([
+		__vitePreload(() => Promise.resolve().then(() => (init_Client(), Client_exports)), void 0, import.meta.url),
+		__vitePreload(() => Promise.resolve().then(() => (init_LuaRuntime(), LuaRuntime_exports)), void 0, import.meta.url),
+		__vitePreload(() => Promise.resolve().then(() => (init_CodepageManager(), CodepageManager_exports)), void 0, import.meta.url)
+	]);
+	const buffer = await new Promise((resolve, reject) => Client.loadFile(filename, (data) => resolve(data), reject));
+	const bytes = buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer;
+	const table = {};
+	const decode = (value) => value instanceof Uint8Array || Array.isArray(value) ? TextEncoding.decode(value) : value;
+	lua.ctx.AddEntryQueueField = (id, key, value) => {
+		table[id] = table[id] || {};
+		table[id][decode(key)] = decode(value);
+		return 1;
+	};
+	const mounted = "EntryQueueList.lub";
+	try {
+		lua.mountFile(mounted, bytes);
+		await lua.doFile(mounted);
+		lua.doStringSync(`
+			for id, row in pairs(EntryQueueList) do
+				for key, value in pairs(row) do
+					AddEntryQueueField(id, key, value)
+				end
+			end
+		`);
+	} finally {
+		lua.unmountFile(mounted);
+	}
+	return table;
+}
+var MSI$11, APPLY_TYPE, LEVEL_LIMIT, queueState, _list$5;
+var init_EntryQueueData = __esmMin((() => {
+	init_DBManager();
+	init_preload_helper();
+	MSI$11 = Object.freeze({
+		MSG_REQUEST_JOINWAIT: 2099,
+		MSG_FULL: 2100,
+		MSG_UNKNOWN_NAME: 2101,
+		MSG_UNKNOWN_TYPE: 2102,
+		MSG_MAXOVER: 2103,
+		MSG_JOIN_NOTLEVEL: 2104,
+		MSG_JOIN_OVERLAP: 2105,
+		MSG_RESTART: 2106,
+		MSG_NOTJOB: 2107,
+		MSG_JOIN_ONLYBOSS: 2108,
+		MSG_BUSY_PARTYMEMBER: 2109,
+		MSG_CANCEL_JOINWAIT: 2110,
+		MSG_WRONG_NAME: 2111,
+		MSG_NOTRANK: 2112,
+		MSG_FAIL_CHOICE: 2113,
+		MSG_CANCEL_JOIN: 2114,
+		MSG_DOYOU_JOIN: 2115,
+		HELP1: 2116,
+		HELP10: 2125,
+		START: 2126,
+		DOYOU_MOVE: 2127,
+		WARNINGMSG1: 2128,
+		WAIT_PLAYER: 2132,
+		REQUEST_JOIN: 2133,
+		WAITTIME_D: 2134,
+		STATE_JOINWAIT: 2135,
+		NAME_S: 2136,
+		MEMBER_D: 2137,
+		MYRANK_D: 2138,
+		DP_TITLE: 2139,
+		DOYOU_SINGLE: 2146,
+		DOYOU_PALTY: 2147,
+		DOYOU_GUILD: 2148,
+		LIST2: 2149,
+		D_VS_D: 2150,
+		LEVELDOWN_D: 2151,
+		LEVELUP_D: 2152,
+		LEVEL_D_D: 2153,
+		LIMITLESS: 2154,
+		MSG_NOT_JOINMAP: 2155,
+		MSG_WAIT_1MM: 2156,
+		MSG_PLZ_PALTYJOIN: 2157,
+		MSG_NOT_PALTYBOSS: 2158,
+		MSG_OVER_PARTYMEMBER: 2159,
+		MSG_PLZ_GUILDJOIN: 2160,
+		MSG_NOT_GUILDBOSS: 2161,
+		MSG_OVER_GUILDMEMBER: 2162,
+		LIST: 1539
+	});
+	APPLY_TYPE = Object.freeze({
+		INDIVIDUAL: 1,
+		PARTY: 2,
+		GUILD: 4
+	});
+	LEVEL_LIMIT = Object.freeze({
+		MAX: 1,
+		MIN: 2,
+		RANGE: 3
+	});
+	queueState = {
+		current: null,
+		ready: 0,
+		applied: null,
+		queueName: "",
+		lobbyName: "",
+		standby: null
+	};
+	_list$5 = null;
+}));
+// src/UI/Components/EntryQueue/EntryQueueCommon.css?raw
+var EntryQueueCommon_default;
+var init_EntryQueueCommon = __esmMin((() => {
+	EntryQueueCommon_default = "/*\r\n * What the four battleground queue windows draw alike: the title bar\r\n * (UIWindow::DrawTitleBar), the panel under it (DrawPanelBackground(17)) and\r\n * their text boxes (UITextViewer).\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n.window {\r\n	position: relative;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n	overflow: hidden;\r\n}\r\n\r\n/* DrawPanelBackground: palette (2, 2) inside a palette (14, 6) outline */\r\n.window .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n	border: 1px solid #c8c8c8;\r\n	border-top: none;\r\n	border-radius: 0 0 3px 3px;\r\n	box-sizing: border-box;\r\n}\r\n\r\n/* titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n.window .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n.window .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n.window .titlebar .left {\r\n	left: 0;\r\n}\r\n.window .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n.window .titlebar .mid ui-image {\r\n	width: 100%;\r\n}\r\n.window .titlebar .right {\r\n	right: 0;\r\n}\r\n/* sys_base_off at (3, 3); AddCloseButton at (width - 14, 3) */\r\n.window .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n.window .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n.window .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* UITextViewer: lines 18px apart, each drawn at (3, row * 18 + 4) */\r\n.window .viewer {\r\n	position: absolute;\r\n	background: white;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n	padding: 4px 0 0 3px;\r\n	box-sizing: border-box;\r\n	/* The client draws whole lines only: --rows is the height of the ones that\r\n	   fit, and the scroll bar on the right stays whole */\r\n	mask:\r\n		linear-gradient(#000, #000) 0 0 / 100% var(--rows, 100%) no-repeat,\r\n		linear-gradient(#000, #000) 100% 0 / 14px 100% no-repeat;\r\n}\r\n.window .viewer .line {\r\n	height: 18px;\r\n	line-height: 16px;\r\n	white-space: pre;\r\n}\r\n\r\n.window ui-button {\r\n	position: absolute;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n";
+}));
+// src/UI/Components/EntryQueue/EntryQueueFrame.js
+/**
+* @param {string} id - the window's element id
+* @param {object} options - width, height, closeButton (AddCloseButton)
+* @param {string} inner - the window's own children
+* @return {string} html
+*/
+function frameHtml(id, { width, height, closeButton }, inner) {
+	return `<div id="${id}" class="window" style="width:${width}px;height:${height}px">
+	<div class="body"></div>
+	<div class="titlebar">
+		<div class="piece left"><ui-image src="basic_interface/titlebar_left.bmp"></ui-image></div>
+		<div class="piece mid"><ui-image src="basic_interface/titlebar_mid.bmp"></ui-image></div>
+		<div class="piece right"><ui-image src="basic_interface/titlebar_right.bmp"></ui-image></div>
+		<div class="base"><ui-image src="basic_interface/sys_base_off.bmp"></ui-image></div>
+		<div class="title"></div>
+		${closeButton ? `<ui-button class="close" bg="basic_interface/sys_close_off.bmp" hover="basic_interface/sys_close_on.bmp" down="basic_interface/sys_close_on.bmp"></ui-button>` : ""}
+	</div>
+	${inner}
+</div>`;
+}
+/**
+* Fill a text box as UM_SETTEXT does with 38: each text wrapped at 38
+* characters, one line per row (an empty text adds none)
+*
+* @param {HTMLElement} viewer
+* @param {Array<string>} texts
+*/
+function setViewerText(viewer, texts) {
+	const lines = [];
+	texts.forEach((text) => lines.push(...wrapRichText(String(text || ""), 38)));
+	viewer.innerHTML = lines.map((line) => `<div class="line">${escapeHtml$3(line)}</div>`).join("");
+	viewer.scrollTop = 0;
+	viewer.style.setProperty("--rows", 4 + Math.floor((viewer.clientHeight - 4) / 18) * 18 + "px");
+}
+/**
+* Bind the title bar: dragging, and the close button if any
+*
+* @param {GUIComponent} component
+* @param {function} onClose
+*/
+function bindFrame(component, onClose) {
+	const root = component.getRoot();
+	component.draggable(root.querySelector(".titlebar"));
+	const close = root.querySelector(".titlebar .close");
+	if (close) close.addEventListener("click", onClose);
+	root.querySelector(".window").addEventListener("mousedown", (event) => event.stopPropagation());
+}
+/**
+* The client's queue windows open at (W - 640) / 2 + 185, (H - 480) / 2 + 180
+*
+* @return {{left: number, top: number}}
+*/
+function queueWindowPosition() {
+	return {
+		left: Math.trunc((Renderer.width - 640) / 2) + 185,
+		top: Math.trunc((Renderer.height - 480) / 2) + 180
+	};
+}
+var init_EntryQueueFrame = __esmMin((() => {
+	init_Renderer();
+	init_HtmlHelper();
+	init_EntryQueueData();
+	init_EntryQueueCommon();
+}));
+// src/UI/Components/EntryQueue/EntryQueueHelp.js
+var EntryQueueHelp, EntryQueueHelp_default;
+var init_EntryQueueHelp = __esmMin((() => {
+	init_DBManager();
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_EntryQueueData();
+	init_EntryQueueFrame();
+	init_Elements();
+	EntryQueueHelp = new GUIComponent("EntryQueueHelp", EntryQueueCommon_default + `
+/* UITextViewer at (10, 22), 270x225 */
+#EntryQueueHelp .viewer {
+	left: 10px;
+	top: 22px;
+	width: 270px;
+	height: 225px;
+}
+/* btn_close at (234, 256) */
+#EntryQueueHelp .close-button {
+	left: 234px;
+	top: 256px;
+	width: 42px;
+	height: 20px;
+}
+`);
+	EntryQueueHelp.captureKeyEvents = true;
+	EntryQueueHelp.render = () => frameHtml("EntryQueueHelp", {
+		width: 280,
+		height: 280,
+		closeButton: false
+	}, `<div class="viewer"></div>
+	<ui-button class="close-button" bg="btn_close.bmp" hover="btn_close_a.bmp" down="btn_close_b.bmp"></ui-button>`);
+	EntryQueueHelp.init = function init() {
+		const root = this.getRoot();
+		bindFrame(this, () => this.remove());
+		root.querySelector(".title").textContent = DB.getMessage(MSI$11.HELP10);
+		root.querySelector(".close-button").addEventListener("click", () => this.remove());
+	};
+	EntryQueueHelp.toggle = function toggle() {
+		if (this.__active) this.remove();
+		else this.append();
+	};
+	EntryQueueHelp.onAppend = function onAppend() {
+		this._host.style.left = "0px";
+		this._host.style.top = "0px";
+		const texts = [];
+		for (let i = 0; i < 9; ++i) texts.push(DB.getMessage(MSI$11.HELP1 + i));
+		setViewerText(this.getRoot().querySelector(".viewer"), texts);
+	};
+	EntryQueueHelp.onKeyDown = function onKeyDown(event) {
+		if ((event.which || event.keyCode) === KEYS.ESCAPE && this.__active) {
+			this.remove();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	EntryQueueHelp_default = UIManager.addComponent(EntryQueueHelp);
+}));
+// src/UI/Components/EntryQueue/EntryQueueStandby.js
+var EntryQueueStandby, EntryQueueStandby_default;
+var init_EntryQueueStandby = __esmMin((() => {
+	init_DBManager();
+	init_UIManager();
+	init_GUIComponent();
+	init_EntryQueueData();
+	init_EntryQueueFrame();
+	init_Elements();
+	EntryQueueStandby = new GUIComponent("EntryQueueStandby", EntryQueueCommon_default + `
+/* UITextViewer at (10, 22), 260x65 */
+#EntryQueueStandby .viewer {
+	left: 10px;
+	top: 22px;
+	width: 260px;
+	height: 65px;
+}
+/* cancel_waiting at (159, 96), btn_close at (234, 96) */
+#EntryQueueStandby .cancel {
+	left: 159px;
+	top: 96px;
+	width: 68px;
+	height: 20px;
+}
+#EntryQueueStandby .close-button {
+	left: 234px;
+	top: 96px;
+	width: 42px;
+	height: 20px;
+}
+`);
+	EntryQueueStandby.render = () => frameHtml("EntryQueueStandby", {
+		width: 280,
+		height: 120,
+		closeButton: false
+	}, `<div class="viewer"></div>
+	<ui-button class="cancel" bg="cancel_waiting.bmp" hover="cancel_waiting_a.bmp" down="cancel_waiting_b.bmp"></ui-button>
+	<ui-button class="close-button" bg="btn_close.bmp" hover="btn_close_a.bmp" down="btn_close_b.bmp"></ui-button>`);
+	EntryQueueStandby.init = function init() {
+		const root = this.getRoot();
+		bindFrame(this, () => this.remove());
+		root.querySelector(".title").textContent = DB.getMessage(MSI$11.STATE_JOINWAIT);
+		root.querySelector(".cancel").addEventListener("click", () => this.onCancel());
+		root.querySelector(".close-button").addEventListener("click", () => this.remove());
+	};
+	EntryQueueStandby.onAppend = function onAppend() {
+		const { left, top } = queueWindowPosition();
+		this._host.style.left = left + "px";
+		this._host.style.top = top + "px";
+	};
+	/**
+	* SetInfo: the battleground, the players it needs and the players queued
+	*
+	* @param {string} name - the queue's BattleFieldName
+	* @param {number} waiting - AllianceNum + EnemyNum
+	* @param {number} ranking - from ZC_NOTIFY_ENTRY_QUEUE_APPLY
+	*/
+	EntryQueueStandby.setInfo = function setInfo(name, waiting, ranking) {
+		if (!this.__active) return;
+		setViewerText(this.getRoot().querySelector(".viewer"), [
+			format(MSI$11.NAME_S, name),
+			format(MSI$11.MEMBER_D, waiting),
+			format(MSI$11.MYRANK_D, ranking)
+		]);
+	};
+	/**
+	* Callbacks, set by the engine: CEntryQueueMgr::SendCancel
+	*/
+	EntryQueueStandby.onCancel = function onCancel() {};
+	EntryQueueStandby_default = UIManager.addComponent(EntryQueueStandby);
+}));
+// src/UI/Components/EntryQueue/EntryQueue.css?raw
+var EntryQueue_default$1;
+var init_EntryQueue$2 = __esmMin((() => {
+	EntryQueue_default$1 = "/*\r\n * UIEntryQueueWnd (WID_JOINTO_BATTLEFIELDWND), 350x350\r\n */\r\n\r\n/* \"Battleground List\": DrawShadowedText(10, 23), black over #c0c0c0 at (11, 24) */\r\n#EntryQueue .caption {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 23px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px #c0c0c0;\r\n}\r\n\r\n/* UIEntryQueueListBox at (10, 40), 130x270, rows 16px, text at x 3; its\r\n   background measures (247, 247, 247) in the client */\r\n#EntryQueue .list {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 40px;\r\n	width: 130px;\r\n	height: 270px;\r\n	background: #f7f7f7;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#EntryQueue .list .row {\r\n	position: relative;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	padding-left: 3px;\r\n	white-space: pre;\r\n	overflow: hidden;\r\n	cursor: pointer;\r\n}\r\n/* The selection fills lineHeight - 1 rows in the skin's selection colour */\r\n#EntryQueue .list .row.selected {\r\n	background: linear-gradient(#cedeff, #cedeff) 0 0 / 100% 15px no-repeat;\r\n}\r\n\r\n/* The queue's minimap file under battle_field\\, at (157, 25) */\r\n#EntryQueue .map {\r\n	position: absolute;\r\n	left: 157px;\r\n	top: 25px;\r\n}\r\n\r\n/* SelectQueue: labels at (157, 165 + 20 * row), each value 5px after its\r\n   label; the window cuts what runs past its edge */\r\n#EntryQueue .detail {\r\n	position: absolute;\r\n	line-height: 16px;\r\n	white-space: pre;\r\n}\r\n\r\n/* DrawButtonBar(2, 0, 1): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#EntryQueue .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#EntryQueue .btnbar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#EntryQueue .btnbar .left {\r\n	left: 0;\r\n}\r\n#EntryQueue .btnbar .mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n#EntryQueue .btnbar .mid ui-image {\r\n	width: 100%;\r\n}\r\n#EntryQueue .btnbar .right {\r\n	right: 0;\r\n}\r\n\r\n/* The apply buttons at x 8, 101 and 194, help at width - 62; height - 24 */\r\n#EntryQueue .apply,\r\n#EntryQueue .help {\r\n	top: 326px;\r\n	height: 20px;\r\n}\r\n#EntryQueue .apply {\r\n	width: 85px;\r\n}\r\n#EntryQueue .apply[data-type='1'] {\r\n	left: 8px;\r\n}\r\n#EntryQueue .apply[data-type='2'] {\r\n	left: 101px;\r\n}\r\n#EntryQueue .apply[data-type='4'] {\r\n	left: 194px;\r\n}\r\n#EntryQueue .help {\r\n	left: 288px;\r\n	width: 54px;\r\n}\r\n";
+}));
+// src/UI/Components/EntryQueue/EntryQueue.js
+/**
+* What the apply buttons check, gathered from the session
+*
+* @return {object}
+*/
+function sessionState() {
+	const accounts = controller.getPartyAccounts ? controller.getPartyAccounts() : [];
+	const online = accounts.filter((aid) => controller.isPartyAccount(aid, true)).length;
+	const delay = StatusIcons_default.getActive().some((status) => status.id === StatusConst_default.ENTRY_QUEUE_APPLY_DELAY);
+	return {
+		battlefieldMap: !!(SessionStorage_default.mapState && SessionStorage_default.mapState.showBFCounter),
+		applyDelay: delay,
+		party: {
+			count: SessionStorage_default.hasParty ? accounts.length : 0,
+			leader: !!SessionStorage_default.isPartyLeader,
+			online
+		},
+		guild: {
+			id: SessionStorage_default.hasGuild ? 1 : 0,
+			master: !!SessionStorage_default.isGuildMaster,
+			online: SessionStorage_default.guildOnlineCount || 0
+		}
+	};
+}
+var SIZE$5, EntryQueue, _queues$1, _position$2, EntryQueue_default;
+var init_EntryQueue$1 = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	init_SessionStorage();
+	init_StatusConst();
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_HtmlHelper();
+	init_StatusIcons();
+	init_PartyFriends();
+	init_EntryQueueHelp();
+	init_EntryQueueStandby();
+	init_EntryQueueData();
+	init_EntryQueueFrame();
+	init_Elements();
+	init_EntryQueue$2();
+	SIZE$5 = {
+		width: 350,
+		height: 350,
+		closeButton: true
+	};
+	EntryQueue = new GUIComponent("EntryQueue", EntryQueueCommon_default + EntryQueue_default$1);
+	EntryQueue.captureKeyEvents = true;
+	EntryQueue.render = () => frameHtml("EntryQueue", SIZE$5, `<div class="caption"></div>
+	<div class="list"></div>
+	<div class="map"><img alt=""></div>
+	<div class="details"></div>
+	<div class="btnbar">
+		<div class="piece left"><ui-image src="basic_interface/btnbar_left2.bmp"></ui-image></div>
+		<div class="piece mid"><ui-image src="basic_interface/btnbar_mid2.bmp"></ui-image></div>
+		<div class="piece right"><ui-image src="basic_interface/btnbar_right2.bmp"></ui-image></div>
+	</div>
+	<ui-button class="apply" data-type="1" bg="battle_field/apply_individual.bmp" hover="battle_field/apply_individual_a.bmp" down="battle_field/apply_individual_b.bmp"></ui-button>
+	<ui-button class="apply" data-type="2" bg="battle_field/apply_party.bmp" hover="battle_field/apply_party_a.bmp" down="battle_field/apply_party_b.bmp"></ui-button>
+	<ui-button class="apply" data-type="4" bg="battle_field/apply_guild.bmp" hover="battle_field/apply_guild_a.bmp" down="battle_field/apply_guild_b.bmp"></ui-button>
+	<ui-button class="help" bg="battle_field/btn_help.bmp" hover="battle_field/btn_help_a.bmp" down="battle_field/btn_help_b.bmp"></ui-button>`);
+	_queues$1 = [];
+	_position$2 = null;
+	EntryQueue.init = function init() {
+		const root = this.getRoot();
+		bindFrame(this, () => this.remove());
+		root.querySelector(".title").textContent = DB.getMessage(MSI$11.LIST);
+		root.querySelector(".caption").textContent = DB.getMessage(MSI$11.LIST2);
+		root.querySelector(".list").addEventListener("mousedown", (event) => {
+			const row = event.target.closest(".row");
+			if (row && event.button === 0) this.select(Number(row.dataset.index));
+		});
+		root.querySelectorAll(".apply").forEach((button) => button.addEventListener("click", () => this.apply(Number(button.dataset.type))));
+		root.querySelector(".help").addEventListener("click", () => EntryQueueHelp_default.toggle());
+	};
+	/**
+	* Open the list, or bring it back (the menu's battle button). While an
+	* application stands and its waiting window was closed, the button brings
+	* that back instead: the client has no other way to it, and it holds the
+	* only Cancel.
+	*/
+	EntryQueue.toggle = function toggle() {
+		if (this.__active) {
+			this.remove();
+			return;
+		}
+		if (queueState.ready && queueState.queueName && !EntryQueueStandby_default.__active) {
+			this.onShowStandby();
+			return;
+		}
+		this.append();
+	};
+	EntryQueue.onAppend = function onAppend() {
+		const width = SIZE$5.width;
+		const height = SIZE$5.height;
+		const position = _position$2 && _position$2.left >= 0 && _position$2.top >= 0 && _position$2.left <= window.innerWidth - width && _position$2.top <= window.innerHeight - height ? _position$2 : {
+			left: 350,
+			top: 150
+		};
+		this._host.style.left = position.left + "px";
+		this._host.style.top = position.top + "px";
+		loadQueues().then((queues) => {
+			if (!this.__active) return;
+			_queues$1 = queues;
+			this.fillList();
+			this.select(0);
+		});
+	};
+	/**
+	* The battlegrounds, by id
+	*/
+	EntryQueue.fillList = function fillList() {
+		const list = this.getRoot().querySelector(".list");
+		list.innerHTML = _queues$1.map((queue, index) => `<div class="row" data-index="${index}" title="${escapeHtml$3(queue.displayName)}">${escapeHtml$3(queue.displayName)}</div>`).join("");
+	};
+	/**
+	* SelectQueue: make it current and show its minimap and details
+	*
+	* @param {number} index - in the list
+	*/
+	EntryQueue.select = function select(index) {
+		const queue = _queues$1[index];
+		if (!queue) return;
+		const root = this.getRoot();
+		queueState.current = queue;
+		root.querySelectorAll(".list .row").forEach((row) => row.classList.toggle("selected", Number(row.dataset.index) === index));
+		const image = root.querySelector(".map img");
+		image.style.visibility = "hidden";
+		Client.loadFile(DB.INTERFACE_PATH + "battle_field/" + queue.miniMap, (url) => {
+			if (queueState.current === queue) {
+				image.src = url;
+				image.style.visibility = "";
+			}
+		}, () => {});
+		const details = root.querySelector(".details");
+		details.innerHTML = detailRows(queue).map((row, i) => `<div class="detail label" style="left:157px;top:${165 + 20 * i}px">${escapeHtml$3(row.label)}</div><div class="detail value" style="top:${165 + 20 * i}px" title="${escapeHtml$3(row.value)}">${escapeHtml$3(row.value)}</div>`).join("");
+		details.querySelectorAll(".label").forEach((label, i) => {
+			details.querySelectorAll(".value")[i].style.left = 157 + label.offsetWidth + 5 + "px";
+		});
+	};
+	/**
+	* The apply buttons: say why not, or ask, then apply (CEntryQueueMgr::SendApply)
+	*
+	* @param {number} type - APPLY_TYPE
+	*/
+	EntryQueue.apply = function apply(type) {
+		const queue = queueState.current;
+		if (!queue) return;
+		const error = applyError(type, queue, sessionState());
+		if (error) {
+			UIManager.showMessageBox(DB.getMessage(error), "ok");
+			return;
+		}
+		const question = {
+			[APPLY_TYPE.INDIVIDUAL]: MSI$11.DOYOU_SINGLE,
+			[APPLY_TYPE.PARTY]: MSI$11.DOYOU_PALTY,
+			[APPLY_TYPE.GUILD]: MSI$11.DOYOU_GUILD
+		}[type];
+		UIManager.showPromptBox(`${queue.displayName} ${DB.getMessage(question)}`, "ok", "cancel", () => this.onApply(type, queue.name), () => {});
+	};
+	/**
+	* Escape closes the window
+	*
+	* @param {object} event
+	* @return {boolean}
+	*/
+	EntryQueue.onKeyDown = function onKeyDown(event) {
+		if ((event.which || event.keyCode) === KEYS.ESCAPE && this.__active) {
+			this.remove();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	EntryQueue.onRemove = function onRemove() {
+		if (this._host) _position$2 = {
+			left: parseInt(this._host.style.left, 10),
+			top: parseInt(this._host.style.top, 10)
+		};
+	};
+	/**
+	* Callbacks, set by the engine
+	*
+	* @param {number} type
+	* @param {string} name - the queue's BattleFieldName
+	*/
+	EntryQueue.onApply = function onApply(type, name) {};
+	/**
+	* Callback, set by the engine: show the waiting window again
+	*/
+	EntryQueue.onShowStandby = function onShowStandby() {};
+	EntryQueue_default = UIManager.addComponent(EntryQueue);
+}));
 // src/UI/Components/TipBox/TipBox.html?raw
 var TipBox_default$2;
 var init_TipBox$2 = __esmMin((() => {
@@ -249686,6 +256811,9 @@ function createBasicInfo(config) {
 			case "repute":
 				Reputation_default.toggle();
 				break;
+			case "battle":
+				if (PacketVerManager_default.value >= 20111004) EntryQueue_default.toggle();
+				break;
 			case "tipbox":
 				TipBox_default.toggle();
 				break;
@@ -250007,6 +257135,7 @@ var init_BasicInfoCommon = __esmMin((() => {
 	init_Quest$1();
 	init_Achievement$1();
 	init_Reputation();
+	init_EntryQueue$1();
 	init_TipBox();
 	init_AdventurerAgency();
 }));
@@ -250093,7 +257222,7 @@ var init_BasicInfoV3 = __esmMin((() => {
 		buttonsEvent: "mousedown",
 		buttonKeyBy: "id",
 		hasToolbarToggle: true,
-		hideIds: ["battle", "replay"],
+		hideIds: ["replay"],
 		barScale: 1.27
 	});
 }));
@@ -250127,7 +257256,7 @@ var init_BasicInfoV4 = __esmMin((() => {
 		buttonsEvent: "click",
 		buttonKeyBy: "id",
 		hasToolbarToggle: true,
-		hideIds: ["battle", "replay"],
+		hideIds: ["replay"],
 		barScale: 1.27
 	});
 }));
@@ -250161,7 +257290,7 @@ var init_BasicInfoV5 = __esmMin((() => {
 		buttonsEvent: "click",
 		buttonKeyBy: "id",
 		hasToolbarToggle: true,
-		hideIds: ["battle", "replay"],
+		hideIds: ["replay"],
 		barScale: 1.27,
 		hasApBar: true
 	});
@@ -252186,15 +259315,15 @@ function calculateAnimation(layer, keyIndex, result) {
 	}
 	return true;
 }
-var D3DBLEND$1, _program$32, _buffer$18, INSTANCE_FLOATS$2, INSTANCE_STRIDE$2, _instanceBuffer$2, _instanceData$2, _batchCount$2, _batchMaterial, _batchSrcAlpha, _batchDestAlpha, _batchAimed, _spriteOffset, _cornerX, _cornerY, _modelView$1, AIM_PIVOT_X, AIM_PIVOT_Y, PIXEL_TO_WORLD_Z, anim, StrEffect$1;
+var D3DBLEND$1, _program$31, _buffer$17, INSTANCE_FLOATS$2, INSTANCE_STRIDE$2, _instanceBuffer$2, _instanceData$2, _batchCount$2, _batchMaterial, _batchSrcAlpha, _batchDestAlpha, _batchAimed, _spriteOffset, _cornerX, _cornerY, _modelView$1, AIM_PIVOT_X, AIM_PIVOT_Y, PIXEL_TO_WORLD_Z, anim, StrEffect$1;
 var init_StrEffect$1 = __esmMin((() => {
 	init_StrEffect$3();
 	init_StrEffect$2();
 	init_WebGL();
 	init_Client();
 	D3DBLEND$1 = {};
-	_program$32 = null;
-	_buffer$18 = null;
+	_program$31 = null;
+	_buffer$17 = null;
 	INSTANCE_FLOATS$2 = 20;
 	INSTANCE_STRIDE$2 = 80;
 	_instanceBuffer$2 = null;
@@ -252453,9 +259582,9 @@ var init_StrEffect$1 = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static init(gl) {
-			if (!_buffer$18) {
-				_buffer$18 = gl.createBuffer();
-				gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$18);
+			if (!_buffer$17) {
+				_buffer$17 = gl.createBuffer();
+				gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$17);
 				gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
 					0,
 					0,
@@ -252468,7 +259597,7 @@ var init_StrEffect$1 = __esmMin((() => {
 				]), gl.STATIC_DRAW);
 			}
 			if (!_instanceBuffer$2) _instanceBuffer$2 = gl.createBuffer();
-			if (!_program$32) _program$32 = WebGL_default.createShaderProgram(gl, StrEffect_default$1, StrEffect_default);
+			if (!_program$31) _program$31 = WebGL_default.createShaderProgram(gl, StrEffect_default$1, StrEffect_default);
 			D3DBLEND$1[1] = gl.ZERO;
 			D3DBLEND$1[2] = gl.ONE;
 			D3DBLEND$1[3] = gl.SRC_COLOR;
@@ -252490,13 +259619,13 @@ var init_StrEffect$1 = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static free(gl) {
-			if (_program$32) {
-				gl.deleteProgram(_program$32);
-				_program$32 = null;
+			if (_program$31) {
+				gl.deleteProgram(_program$31);
+				_program$31 = null;
 			}
-			if (_buffer$18) {
-				gl.deleteBuffer(_buffer$18);
-				_buffer$18 = null;
+			if (_buffer$17) {
+				gl.deleteBuffer(_buffer$17);
+				_buffer$17 = null;
 			}
 			if (_instanceBuffer$2) {
 				gl.deleteBuffer(_instanceBuffer$2);
@@ -252514,14 +259643,14 @@ var init_StrEffect$1 = __esmMin((() => {
 		* @param {number} tick
 		*/
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$32.uniform;
-			const attribute = _program$32.attribute;
+			const uniform = _program$31.uniform;
+			const attribute = _program$31.attribute;
 			_modelView$1 = modelView;
 			_batchCount$2 = 0;
 			_batchMaterial = null;
 			gl.depthMask(false);
-			gl.useProgram(_program$32);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$18);
+			gl.useProgram(_program$31);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$17);
 			gl.vertexAttribPointer(attribute.aPosition, 2, gl.FLOAT, false, 0, 0);
 			gl.enableVertexAttribArray(attribute.aPosition);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer$2);
@@ -252556,7 +259685,7 @@ var init_StrEffect$1 = __esmMin((() => {
 		static afterRender(gl) {
 			flushBatch(gl);
 			gl.depthMask(true);
-			const attribute = _program$32.attribute;
+			const attribute = _program$31.attribute;
 			gl.disableVertexAttribArray(attribute.aPosition);
 			const instAttrs = [
 				"aCornerX",
@@ -258080,7 +265209,7 @@ function addEvent(item) {
 	const viewBtn = event.querySelector(".view");
 	if (viewBtn) viewBtn.style.display = "none";
 	event.querySelectorAll("canvas").forEach((c) => c.remove());
-	Renderer.stop(rendering$2);
+	Renderer.stop(rendering$1);
 	switch (item.type) {
 		case ItemType_default.CARD:
 			if (viewBtn) viewBtn.style.display = "block";
@@ -258195,7 +265324,7 @@ function eventsBooks() {
 				MakeReadBook_default.highlighter();
 			});
 		}
-		Renderer.render(rendering$2);
+		Renderer.render(rendering$1);
 	});
 }
 function validateFieldsExist(event) {
@@ -258248,7 +265377,7 @@ function buildMoveInfoTooltip(moveInfo) {
 	for (const entry of MOVE_INFO_MESSAGES) if (moveInfo[entry.key] === true) lines.push(DB.getMessage(entry.msgId));
 	return lines.map((l) => `<div>${l}</div>`).join("");
 }
-var ItemInfo, _sprite$2, _action$2, _ctx, _type$4, _start, MOVE_INFO_MESSAGES, rendering$2, ItemInfo_default;
+var ItemInfo, _sprite$2, _action$2, _ctx, _type$4, _start$1, MOVE_INFO_MESSAGES, rendering$1, ItemInfo_default;
 var init_ItemInfo = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -258278,7 +265407,7 @@ var init_ItemInfo = __esmMin((() => {
 	ItemInfo = new GUIComponent("ItemInfo", ItemInfo_default$1);
 	ItemInfo.render = () => ItemInfo_default$2;
 	_type$4 = 0;
-	_start = 0;
+	_start$1 = 0;
 	/**
 	* @let {number} ItemInfo unique id
 	*/
@@ -258484,12 +265613,12 @@ var init_ItemInfo = __esmMin((() => {
 		}
 		if (descInner) resize$3(descInner.offsetHeight + 45);
 	};
-	rendering$2 = (function renderingClosure() {
+	rendering$1 = (function renderingClosure() {
 		const position = new Uint16Array([0, 0]);
 		return function render() {
 			const _entity = new Entity();
 			const action = _action$2.actions[_type$4];
-			const anim = Math.floor((Renderer.tick - _start) / action.delay);
+			const anim = Math.floor((Renderer.tick - _start$1) / action.delay);
 			const animation = action.animations[anim % action.animations.length];
 			let i, count;
 			count = animation.layers.length;
@@ -261250,6 +268379,7 @@ function onMemberMove(pkt) {
 * @param {object} pkt - PACKET.ZC.GUILD_INFO
 */
 function onGuildInfo(pkt) {
+	SessionStorage_default.guildOnlineCount = pkt.userNum;
 	Guild_default.setGuildInformations(pkt);
 }
 /**
@@ -261325,6 +268455,7 @@ function onGuildEmblemChanged(pkt) {
 */
 function onGuildMembers(pkt) {
 	Guild_default.setMembers(pkt.memberInfo, pkt instanceof PACKET.ZC.MEMBERMGR_INFO);
+	updateOnlineCount();
 }
 /**
 * Update guild positions
@@ -261449,6 +268580,7 @@ function onGuildDestroy(pkt) {
 			SessionStorage_default.guildName = "";
 			SessionStorage_default.isGuildMaster = false;
 			SessionStorage_default.guildPermission = 0;
+			SessionStorage_default.guildOnlineCount = 0;
 			SessionStorage_default.Entity.GUID = 0;
 			Guild_default.reset();
 			ChatBox_default.addText(DB.getMessage(400), ChatBox_default.TYPE.BLUE, ChatBox_default.FILTER.GUILD);
@@ -261518,6 +268650,15 @@ function onGuildInviteResult(pkt) {
 */
 function onGuildMemberStatus(pkt) {
 	Guild_default.updateMemberStatus(pkt);
+	updateOnlineCount();
+}
+/**
+* GuildInfo::UpdateOnlineMemberCount: a member list, once one came, counts
+* the members online as they log in and out (the battleground queue checks it)
+*/
+function updateOnlineCount() {
+	const online = Guild_default.countOnline();
+	if (online !== null) SessionStorage_default.guildOnlineCount = online;
 }
 /**
 * Announce a member's departure, and empty the window when it is ours
@@ -261540,6 +268681,7 @@ function reportDeparture(charName, reasonDesc, isSelf, announceID, reasonID) {
 	SessionStorage_default.guildName = "";
 	SessionStorage_default.isGuildMaster = false;
 	SessionStorage_default.guildPermission = 0;
+	SessionStorage_default.guildOnlineCount = 0;
 	SessionStorage_default.Entity.GUID = 0;
 	Guild_default.reset();
 }
@@ -263333,7 +270475,7 @@ var init_CaptchaSelector$1 = __esmMin((() => {
 	CaptchaSelector_default$1 = ":host {\r\n	position: absolute;\r\n	width: 210px;\r\n	height: 310px;\r\n	z-index: 50;\r\n}\r\n\r\n#CaptchaSelector {\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: #ffffff;\r\n	font-size: 12px;\r\n}\r\n\r\n#CaptchaSelector .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaSelector .titlebar {\r\n	width: 210px;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n\r\n#CaptchaSelector .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#CaptchaSelector .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 32px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#CaptchaSelector .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n\r\n#CaptchaSelector .titlebar .right,\r\n#CaptchaSelector .character_info .close-character {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n\r\n#CaptchaSelector .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaSelector .container {\r\n	height: 293px;\r\n}\r\n\r\n#CaptchaSelector .options {\r\n	height: 22px;\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n\r\n#CaptchaSelector .player_list {\r\n	height: 247px;\r\n	overflow-y: auto;\r\n	list-style: none;\r\n	margin: 0px 10px;\r\n	padding: 0;\r\n}\r\n\r\n#CaptchaSelector .player_list li {\r\n	width: 190px;\r\n	height: 24px;\r\n	margin: 2px 0;\r\n	background-color: #e5e5e5;\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 5px;\r\n}\r\n\r\n#CaptchaSelector .footer {\r\n	display: flex;\r\n	justify-content: end;\r\n	align-items: center;\r\n	height: 24px;\r\n}\r\n\r\n#CaptchaSelector .range_val {\r\n	appearance: none;\r\n	width: 20px;\r\n	border: 1px solid;\r\n	margin-left: 3px;\r\n}\r\n\r\n#CaptchaSelector .range_val::-webkit-inner-spin-button,\r\n#CaptchaSelector .range_val::-webkit-outer-spin-button {\r\n	-webkit-appearance: none;\r\n	margin: 0;\r\n	border: 1px solid;\r\n	margin-left: 3px;\r\n}\r\n\r\n#CaptchaSelector .btn_active,\r\n#CaptchaSelector .footer .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: 0;\r\n}\r\n\r\n#CaptchaSelector .btn_active {\r\n	margin-left: 15px;\r\n}\r\n\r\n#CaptchaSelector .footer .btn {\r\n	margin-right: 10px;\r\n}\r\n\r\n#CaptchaSelector .character_info {\r\n	position: absolute;\r\n	bottom: 0;\r\n	left: 0;\r\n	width: 200px;\r\n	height: 35px;\r\n	background-color: #ffffff;\r\n	border-radius: 3px;\r\n	display: none;\r\n}\r\n\r\n#CaptchaSelector li a {\r\n	text-decoration: underline;\r\n	color: black;\r\n}\r\n\r\n#CaptchaSelector .player_list li .remove {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n";
 }));
 // src/UI/Components/Captcha/CaptchaSelector.js
-var CaptchaSelector, _preferences$20, _aidList, _aidInformation, _range, _active$3, CaptchaSelector_default;
+var CaptchaSelector, _preferences$20, _aidList, _aidInformation, _range, _active$1, CaptchaSelector_default;
 var init_CaptchaSelector = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
@@ -263354,7 +270496,7 @@ var init_CaptchaSelector = __esmMin((() => {
 	_aidList = [];
 	_aidInformation = [];
 	_range = 1;
-	_active$3 = false;
+	_active$1 = false;
 	CaptchaSelector.render = () => CaptchaSelector_default$2;
 	CaptchaSelector.captureKeyEvents = true;
 	/**
@@ -263367,8 +270509,8 @@ var init_CaptchaSelector = __esmMin((() => {
 		if (closeBtn) closeBtn.addEventListener("click", () => this.remove());
 		const activeBtn = root.querySelector(".btn_active");
 		if (activeBtn) activeBtn.addEventListener("click", () => {
-			_active$3 = !_active$3;
-			if (_active$3) {
+			_active$1 = !_active$1;
+			if (_active$1) {
 				const checked = root.querySelector("input[name=\"target_type\"]:checked");
 				const type = checked ? checked.value : "character";
 				const rangeInput = root.querySelector(".range_val");
@@ -263426,7 +270568,7 @@ var init_CaptchaSelector = __esmMin((() => {
 		_aidList = [];
 		_aidInformation = [];
 		_range = 1;
-		_active$3 = false;
+		_active$1 = false;
 		SessionStorage_default.captchaGetIdOnEntityClick = false;
 		SessionStorage_default.captchaGetIdOnFloorClick = false;
 		SessionStorage_default.captchaGetIdOnFloorRange = 1;
@@ -263517,2424 +270659,6 @@ var init_CaptchaSelector = __esmMin((() => {
 	CaptchaSelector.requestPlayersIdsInRange = null;
 	CaptchaSelector.sendCaptchaToPlayer = null;
 	CaptchaSelector_default = UIManager.addComponent(CaptchaSelector);
-}));
-// src/Renderer/Effects/SnowWeather.js
-/**
-* Render a single layer from the snow sprite.
-*/
-function renderLayer$2(layer, spr, pal, sizeScale, pos, alpha) {
-	if (layer.index < 0) return;
-	SpriteRenderer.image.palette = null;
-	SpriteRenderer.sprite = spr.frames[layer.index];
-	SpriteRenderer.palette = pal.palette;
-	let index = layer.index;
-	if (!(layer.spr_type === 1 || spr.rgba_index === 0)) {
-		SpriteRenderer.image.palette = pal.texture;
-		SpriteRenderer.image.size[0] = 2 * spr.frames[index].width;
-		SpriteRenderer.image.size[1] = 2 * spr.frames[index].height;
-	} else if (layer.spr_type === 1) index += spr.old_rgba_index;
-	const frame = spr.frames[index];
-	let width = frame.width * layer.scale[0] * sizeScale;
-	const height = frame.height * layer.scale[1] * sizeScale;
-	if (layer.is_mirror) width = -width;
-	SpriteRenderer.color.set([
-		layer.color[0],
-		layer.color[1],
-		layer.color[2],
-		layer.color[3] * alpha
-	]);
-	SpriteRenderer.angle = layer.angle;
-	SpriteRenderer.size[0] = width;
-	SpriteRenderer.size[1] = height;
-	SpriteRenderer.offset[0] = layer.pos[0] + pos[0];
-	SpriteRenderer.offset[1] = layer.pos[1] + pos[1];
-	SpriteRenderer.xSize = 5;
-	SpriteRenderer.ySize = 5;
-	SpriteRenderer.image.texture = frame.texture;
-	SpriteRenderer.render(false);
-}
-var RAG_TICK_MS$3, FADEOUT_TAIL_MS$3, EMIT_STOP_BEFORE_END_MS$2, FLAKE_LIFE_MS, FLAKE_FADEIN_MS, FLAKE_FADEOUT_START_MS, SCATTER_RADIUS_CELLS$2, SPAWN_HEIGHT_MIN_CELLS$2, FALL_SPEED_CELLS_PER_MS, SPR_PATH, _instance$4, _mapName$5, _isStopping$2, SnowWeatherEffect;
-var init_SnowWeather = __esmMin((() => {
-	init_Client();
-	init_Renderer();
-	init_MapRenderer();
-	init_SpriteRenderer();
-	init_Altitude$1();
-	init_SessionStorage();
-	RAG_TICK_MS$3 = 25;
-	FADEOUT_TAIL_MS$3 = 1e3 * RAG_TICK_MS$3;
-	EMIT_STOP_BEFORE_END_MS$2 = 4e3;
-	FLAKE_LIFE_MS = 320 * RAG_TICK_MS$3;
-	FLAKE_FADEIN_MS = 250;
-	FLAKE_FADEOUT_START_MS = FLAKE_LIFE_MS * 4 / 5;
-	SCATTER_RADIUS_CELLS$2 = 60;
-	SPAWN_HEIGHT_MIN_CELLS$2 = 18;
-	FALL_SPEED_CELLS_PER_MS = .1 / RAG_TICK_MS$3;
-	SPR_PATH = "data/sprite/ÀÌÆÑÆ®/ef_snow";
-	_instance$4 = null;
-	_mapName$5 = "";
-	_isStopping$2 = false;
-	SnowWeatherEffect = class SnowWeatherEffect {
-		constructor(Params) {
-			this.effectID = Params.Inst.effectID;
-			this.ownerAID = Params.Init.ownerAID;
-			this.startTick = Params.Inst.startTick;
-			this.endTick = Params.Inst.endTick;
-			this.lastEmitTick = this.startTick;
-			this.flakes = [];
-			this.spr = null;
-			this.act = null;
-			this.needCleanUp = false;
-		}
-		static isActive() {
-			return _instance$4;
-		}
-		/**
-		* Prepare SpriteRenderer state for snow flakes.
-		* EffectManager calls this once per constructor list each frame.
-		*/
-		static beforeRender(gl, modelView, projection, fog) {
-			SpriteRenderer.shadow = 1;
-			SpriteRenderer.angle = 0;
-			SpriteRenderer.offset[0] = 0;
-			SpriteRenderer.offset[1] = 0;
-			SpriteRenderer.image.palette = null;
-			SpriteRenderer.color.set([
-				1,
-				1,
-				1,
-				1
-			]);
-			SpriteRenderer.depth = 0;
-			SpriteRenderer.zIndex = 0;
-		}
-		static afterRender(gl) {
-			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-		}
-		/**
-		* Start snow for an owner, or reuse/restart an existing one.
-		*
-		* Matches the official client behavior: don't restart while the previous
-		* snow is still running, but if it is in its 300‑tick fade‑out tail, revive it.
-		*/
-		static startOrRestart(Params) {
-			const now = Params.Inst.startTick || Renderer.tick;
-			const currentMap = MapRenderer.currentMap;
-			if (_mapName$5 !== currentMap) {
-				_instance$4 = null;
-				_mapName$5 = currentMap;
-			}
-			_isStopping$2 = false;
-			if (_instance$4 && !_instance$4.needCleanUp) {
-				if (_instance$4.endTick > 0) {
-					_instance$4.endTick = -1;
-					_instance$4.lastEmitTick = now;
-				}
-				return _instance$4;
-			}
-			_instance$4 = new SnowWeatherEffect(Params);
-			_mapName$5 = currentMap;
-			return _instance$4;
-		}
-		static renderAll(gl, modelView, projection, fog, tick) {
-			if (!_instance$4) return;
-			if (_mapName$5 !== MapRenderer.currentMap) {
-				_instance$4 = null;
-				return;
-			}
-			this.beforeRender(gl, modelView, projection, fog);
-			SpriteRenderer.runWithDepth(false, false, true, () => {
-				_instance$4.render(gl, tick);
-			});
-			if (_instance$4.needCleanUp) {
-				_instance$4.free();
-				_instance$4 = null;
-			}
-			this.afterRender(gl);
-		}
-		/**
-		* Fade out snow over the official ~300 ticks.
-		*/
-		static stop(ownerAID, tick) {
-			if (!_instance$4) return;
-			const now = tick || Renderer.tick;
-			if (_instance$4.endTick === -1) {
-				_instance$4.endTick = now + FADEOUT_TAIL_MS$3;
-				_isStopping$2 = true;
-			}
-		}
-		/**
-		* Spawn a single snowflake around the player.
-		*/
-		spawnFlake(spawnTick) {
-			if (!SessionStorage_default.Entity) return;
-			const px = SessionStorage_default.Entity.position[0];
-			const py = SessionStorage_default.Entity.position[1];
-			const theta = Math.random() * Math.PI * 2;
-			const radius = Math.random() * SCATTER_RADIUS_CELLS$2;
-			const ox = Math.cos(theta) * radius;
-			const oy = Math.sin(theta) * radius;
-			const x = px + ox;
-			const y = py + oy;
-			const z = Altitude.getCellHeight(x, y) + (SPAWN_HEIGHT_MIN_CELLS$2 + Math.random() * 4);
-			this.flakes.push({
-				spawnTick,
-				x,
-				y,
-				z,
-				size: .5 + Math.random() * .3
-			});
-		}
-		render(gl, tick) {
-			if (!SessionStorage_default.Entity) return;
-			const spr = Client.loadFile(SPR_PATH + ".spr", null, null, { to_rgba: true });
-			const act = Client.loadFile(SPR_PATH + ".act");
-			if (!spr || !act) return;
-			this.spr = spr;
-			this.act = act;
-			let remaining = 1e400;
-			if (this.endTick > 0) {
-				remaining = this.endTick - tick;
-				if (remaining <= 0) {
-					this.needCleanUp = true;
-					return;
-				}
-			}
-			if (remaining > EMIT_STOP_BEFORE_END_MS$2) {
-				const ticksToEmit = Math.floor((tick - this.lastEmitTick) / RAG_TICK_MS$3);
-				if (ticksToEmit > 0) {
-					for (let i = 0; i < ticksToEmit; i++) {
-						if (_isStopping$2) break;
-						const emitTick = this.lastEmitTick + i * RAG_TICK_MS$3;
-						this.spawnFlake(emitTick);
-						this.spawnFlake(emitTick);
-					}
-					this.lastEmitTick += ticksToEmit * RAG_TICK_MS$3;
-				}
-			}
-			const action = act.actions[0];
-			const frameDelay = Math.max(action.delay || 150, 1);
-			const frameCount = action.animations.length || 1;
-			for (let f = this.flakes.length - 1; f >= 0; f--) {
-				const flake = this.flakes[f];
-				const age = tick - flake.spawnTick;
-				if (age >= FLAKE_LIFE_MS) {
-					this.flakes.splice(f, 1);
-					continue;
-				}
-				flake.z -= FALL_SPEED_CELLS_PER_MS * (tick - (flake._lastTick || flake.spawnTick));
-				flake._lastTick = tick;
-				let alpha = 1;
-				if (age < FLAKE_FADEIN_MS) alpha = age / FLAKE_FADEIN_MS;
-				else if (age > FLAKE_FADEOUT_START_MS) alpha = Math.max(0, 1 - (age - FLAKE_FADEOUT_START_MS) / 1600);
-				SpriteRenderer.position[0] = flake.x;
-				SpriteRenderer.position[1] = flake.y;
-				SpriteRenderer.position[2] = flake.z;
-				SpriteRenderer.zIndex = 0;
-				const frameIndex = Math.floor(age / frameDelay) % frameCount;
-				const layers = action.animations[frameIndex].layers;
-				const pal = spr;
-				const pos = [0, 0];
-				for (let l = 0; l < layers.length; l++) renderLayer$2(layers[l], spr, pal, flake.size, pos, alpha);
-			}
-		}
-		free() {
-			this.flakes = [];
-		}
-	};
-}));
-// src/Renderer/Effects/SakuraWeatherEffect.js
-function updateSwayAngle(current, target) {
-	if (target > current) {
-		current += 3;
-		if (current > 359) current = 359;
-		if (current > target) target = Math.random() * current;
-	} else {
-		current -= 2;
-		if (current < 0) current = 0;
-		if (current <= target) target = 359 - Math.random() * current;
-	}
-	return {
-		c: current,
-		t: target
-	};
-}
-function renderLayer$1(layer, spr, pal, sizeScale, pos, alpha) {
-	if (layer.index < 0) return;
-	SpriteRenderer.image.palette = null;
-	SpriteRenderer.sprite = spr.frames[layer.index];
-	SpriteRenderer.palette = pal.palette;
-	let index = layer.index;
-	if (!(layer.spr_type === 1 || spr.rgba_index === 0)) {
-		SpriteRenderer.image.palette = pal.texture;
-		SpriteRenderer.image.size[0] = 2 * spr.frames[index].width;
-		SpriteRenderer.image.size[1] = 2 * spr.frames[index].height;
-	} else if (layer.spr_type === 1) index += spr.old_rgba_index;
-	const frame = spr.frames[index];
-	let width = frame.width * layer.scale[0] * sizeScale;
-	const height = frame.height * layer.scale[1] * sizeScale;
-	if (layer.is_mirror) width = -width;
-	SpriteRenderer.color.set([
-		layer.color[0],
-		layer.color[1],
-		layer.color[2],
-		layer.color[3] * alpha
-	]);
-	SpriteRenderer.angle = layer.angle;
-	SpriteRenderer.size[0] = width;
-	SpriteRenderer.size[1] = height;
-	SpriteRenderer.offset[0] = layer.pos[0] + pos[0];
-	SpriteRenderer.offset[1] = layer.pos[1] + pos[1];
-	SpriteRenderer.xSize = 5;
-	SpriteRenderer.ySize = 5;
-	SpriteRenderer.image.texture = frame.texture;
-	SpriteRenderer.render(false);
-}
-var RAG_TICK_MS$2, FADEOUT_TAIL_MS$2, EMIT_INTERVAL_MS, EMIT_STOP_BEFORE_END_MS$1, LEAVE_LIFE_MS, LEAVE_FADEIN_MS, LEAVE_FADEOUT_START_MS, SCATTER_RADIUS_CELLS$1, SPAWN_HEIGHT_MIN_CELLS$1, EF_MAPLE, PATH_SAKURA, PATH_MAPLE, _instance$3, _mapName$4, _isStopping$1, SakuraWeatherEffect;
-var init_SakuraWeatherEffect = __esmMin((() => {
-	init_Client();
-	init_Renderer();
-	init_MapRenderer();
-	init_SpriteRenderer();
-	init_Altitude$1();
-	init_SessionStorage();
-	RAG_TICK_MS$2 = 25;
-	FADEOUT_TAIL_MS$2 = 1e3 * RAG_TICK_MS$2;
-	EMIT_INTERVAL_MS = 150;
-	EMIT_STOP_BEFORE_END_MS$1 = 4e3;
-	LEAVE_LIFE_MS = 600 * RAG_TICK_MS$2;
-	LEAVE_FADEIN_MS = 500;
-	LEAVE_FADEOUT_START_MS = LEAVE_LIFE_MS * 4 / 5;
-	SCATTER_RADIUS_CELLS$1 = 70;
-	SPAWN_HEIGHT_MIN_CELLS$1 = 32;
-	EF_MAPLE = 333;
-	PATH_SAKURA = "data/sprite/ÀÌÆÑÆ®/sakura01";
-	PATH_MAPLE = "data/sprite/ÀÌÆÑÆ®/´ÜÇ³";
-	_instance$3 = null;
-	_mapName$4 = "";
-	_isStopping$1 = false;
-	SakuraWeatherEffect = class SakuraWeatherEffect {
-		constructor(Params) {
-			this.effectID = Params.Inst.effectID;
-			this.startTick = Params.Inst.startTick;
-			this.endTick = Params.Inst.endTick;
-			this.lastEmitTick = this.startTick;
-			this.leaves = [];
-			this.isMaple = this.effectID === EF_MAPLE;
-			this.spr = null;
-			this.act = null;
-			this.ready = true;
-			this.needCleanUp = false;
-		}
-		static isActive() {
-			return _instance$3;
-		}
-		static beforeRender(gl, modelView, projection, fog) {
-			SpriteRenderer.shadow = 1;
-			SpriteRenderer.angle = 0;
-			SpriteRenderer.offset[0] = 0;
-			SpriteRenderer.offset[1] = 0;
-			SpriteRenderer.image.palette = null;
-			SpriteRenderer.color.set([
-				1,
-				1,
-				1,
-				1
-			]);
-			SpriteRenderer.depth = 0;
-			SpriteRenderer.zIndex = 0;
-		}
-		static afterRender(gl) {
-			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-		}
-		static startOrRestart(Params) {
-			const now = Params.Inst.startTick || Renderer.tick;
-			const currentMap = MapRenderer.currentMap;
-			if (_mapName$4 !== currentMap) {
-				_instance$3 = null;
-				_mapName$4 = currentMap;
-			}
-			_isStopping$1 = false;
-			if (_instance$3 && !_instance$3.needCleanUp) {
-				const isNewMaple = Params.Inst.effectID === EF_MAPLE;
-				if (_instance$3.isMaple !== isNewMaple) _instance$3 = null;
-				else {
-					if (_instance$3.endTick > 0) {
-						_instance$3.endTick = -1;
-						_instance$3.lastEmitTick = now;
-					}
-					return _instance$3;
-				}
-			}
-			_instance$3 = new SakuraWeatherEffect(Params);
-			_mapName$4 = currentMap;
-			return _instance$3;
-		}
-		static renderAll(gl, modelView, projection, fog, tick) {
-			if (!_instance$3) return;
-			if (_mapName$4 !== MapRenderer.currentMap) {
-				_instance$3 = null;
-				return;
-			}
-			this.beforeRender(gl, modelView, projection, fog);
-			SpriteRenderer.runWithDepth(false, false, true, () => {
-				_instance$3.render(gl, tick);
-			});
-			if (_instance$3.needCleanUp) {
-				_instance$3.free();
-				_instance$3 = null;
-			}
-			this.afterRender(gl);
-		}
-		static stop(ownerAID, tick) {
-			if (!_instance$3) return;
-			const now = tick || Renderer.tick;
-			if (_instance$3.endTick === -1) {
-				_instance$3.endTick = now + FADEOUT_TAIL_MS$2;
-				_isStopping$1 = true;
-			}
-		}
-		spawnLeave(spawnTick) {
-			if (!SessionStorage_default.Entity) return;
-			const px = SessionStorage_default.Entity.position[0];
-			const py = SessionStorage_default.Entity.position[1];
-			const theta = Math.random() * Math.PI * 2;
-			const radius = Math.random() * SCATTER_RADIUS_CELLS$1;
-			const x = px + Math.cos(theta) * radius;
-			const y = py + Math.sin(theta) * radius;
-			const z = Altitude.getCellHeight(x, y) + (SPAWN_HEIGHT_MIN_CELLS$1 + Math.random() * 10);
-			const fallSpeed = (this.isMaple ? (2 + Math.random() * 4) * .03 : (2 + Math.random() * 2) * .1) * .5;
-			const swayFactorX = this.isMaple ? .12 : .24;
-			const swayFactorY = this.isMaple ? .15 : .3;
-			this.leaves.push({
-				spawnTick,
-				x,
-				y,
-				z,
-				baseX: x,
-				baseY: y,
-				size: .5 + Math.random() * .3,
-				speed: fallSpeed,
-				swayFacX: swayFactorX,
-				swayFacY: swayFactorY,
-				angX: Math.random() * 360,
-				targetX: Math.random() * 360,
-				angY: Math.random() * 360,
-				targetY: Math.random() * 360,
-				_lastTick: spawnTick
-			});
-		}
-		render(gl, tick) {
-			if (!SessionStorage_default.Entity) return;
-			const path = this.isMaple ? PATH_MAPLE : PATH_SAKURA;
-			const spr = Client.loadFile(path + ".spr", null, null, { to_rgba: true });
-			const act = Client.loadFile(path + ".act");
-			if (!spr || !act) return;
-			let remaining = 1e400;
-			if (this.endTick > 0) {
-				remaining = this.endTick - tick;
-				if (remaining <= 0) {
-					this.needCleanUp = true;
-					return;
-				}
-			}
-			if (remaining > EMIT_STOP_BEFORE_END_MS$1) {
-				if (tick - this.lastEmitTick >= EMIT_INTERVAL_MS) {
-					if (!_isStopping$1) this.spawnLeave(tick);
-					this.lastEmitTick = tick;
-				}
-			}
-			const action = act.actions[0];
-			const frameDelay = Math.max(action.delay || 150, 1);
-			const frameCount = action.animations.length || 1;
-			for (let f = this.leaves.length - 1; f >= 0; f--) {
-				const leave = this.leaves[f];
-				const age = tick - leave.spawnTick;
-				if (age >= LEAVE_LIFE_MS) {
-					this.leaves.splice(f, 1);
-					continue;
-				}
-				const resX = updateSwayAngle(leave.angX, leave.targetX);
-				leave.angX = resX.c;
-				leave.targetX = resX.t;
-				const resY = updateSwayAngle(leave.angY, leave.targetY);
-				leave.angY = resY.c;
-				leave.targetY = resY.t;
-				const dt = tick - leave._lastTick;
-				leave.z -= leave.speed * (dt / RAG_TICK_MS$2);
-				const radX = leave.angX * Math.PI / 180;
-				const radY = leave.angY * Math.PI / 180;
-				const driftX = leave.swayFacX * Math.sin(radX);
-				const driftY = leave.swayFacY * Math.sin(radY);
-				const driftScale = dt / RAG_TICK_MS$2;
-				leave.x += driftX * .1 * driftScale;
-				leave.y += driftY * .1 * driftScale;
-				leave._lastTick = tick;
-				let alpha = 1;
-				let alphaCap = 1;
-				if (!this.isMaple) alphaCap = .5;
-				if (age < LEAVE_FADEIN_MS) alpha = age / LEAVE_FADEIN_MS * alphaCap;
-				else if (age > LEAVE_FADEOUT_START_MS) alpha = Math.max(0, (1 - (age - LEAVE_FADEOUT_START_MS) / 3e3) * alphaCap);
-				SpriteRenderer.position[0] = leave.x;
-				SpriteRenderer.position[1] = leave.y;
-				SpriteRenderer.position[2] = leave.z;
-				SpriteRenderer.zIndex = 0;
-				const frameIndex = Math.floor(age / frameDelay) % frameCount;
-				const layers = action.animations[frameIndex].layers;
-				const pal = spr;
-				const pos = [0, 0];
-				for (let l = 0; l < layers.length; l++) renderLayer$1(layers[l], spr, pal, leave.size, pos, alpha);
-			}
-		}
-		free() {
-			this.ready = false;
-			this.leaves = [];
-		}
-	};
-}));
-// src/Renderer/Effects/PokJukWeatherEffect.js
-var _instance$2, _mapName$3, _whiteTexture, EXPLOSION_ALTITUDE, PARTICLE_SIZE$1, FIRE_LIFE_MS, EXPLOSION_LIFE_MS, PokJukWeatherEffect;
-var init_PokJukWeatherEffect = __esmMin((() => {
-	init_MapRenderer();
-	init_SpriteRenderer();
-	init_SessionStorage();
-	init_SoundManager();
-	_instance$2 = null;
-	_mapName$3 = "";
-	_whiteTexture = null;
-	EXPLOSION_ALTITUDE = 8;
-	PARTICLE_SIZE$1 = 6;
-	FIRE_LIFE_MS = 50;
-	EXPLOSION_LIFE_MS = 1e3;
-	PokJukWeatherEffect = class PokJukWeatherEffect {
-		constructor(Params) {
-			this.fireworks = [];
-			this.init(Params);
-		}
-		static isActive() {
-			return _instance$2;
-		}
-		static renderAll(gl, modelView, projection, fog, tick) {
-			if (!_instance$2) return;
-			if (_mapName$3 !== MapRenderer.currentMap) {
-				_instance$2 = null;
-				return;
-			}
-			_instance$2.createInternalTexture(gl);
-			gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-			SpriteRenderer.runWithDepth(false, false, true, function() {
-				_instance$2.render(gl, tick);
-			});
-			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-		}
-		static startOrRestart(Params) {
-			const currentMap = MapRenderer.currentMap;
-			if (_mapName$3 !== currentMap || !_instance$2) {
-				_instance$2 = new PokJukWeatherEffect(Params);
-				_mapName$3 = currentMap;
-			}
-			return _instance$2;
-		}
-		createInternalTexture(gl) {
-			if (_whiteTexture) return;
-			const canvas = document.createElement("canvas");
-			canvas.width = PARTICLE_SIZE$1;
-			canvas.height = PARTICLE_SIZE$1;
-			const ctx = canvas.getContext("2d");
-			const center = PARTICLE_SIZE$1 / 2;
-			const radius = 2;
-			ctx.clearRect(0, 0, PARTICLE_SIZE$1, PARTICLE_SIZE$1);
-			const gradient = ctx.createRadialGradient(center, center, 0, center, center, radius);
-			gradient.addColorStop(0, "rgba(255, 255, 255, 1)");
-			gradient.addColorStop(.7, "rgba(255, 255, 255, 0.8)");
-			gradient.addColorStop(1, "rgba(255, 255, 255, 0)");
-			ctx.beginPath();
-			ctx.arc(center, center, radius, 0, Math.PI * 2);
-			ctx.fillStyle = gradient;
-			ctx.fill();
-			_whiteTexture = gl.createTexture();
-			gl.bindTexture(gl.TEXTURE_2D, _whiteTexture);
-			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
-			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-		}
-		init(Params) {
-			if (!SessionStorage_default.Entity) return;
-			const pPos = SessionStorage_default.Entity.position;
-			const numFireworks = Math.floor(Math.random() * 3) + 1;
-			for (let ec = 0; ec < numFireworks; ec++) {
-				const firework = this.createFirework(pPos);
-				firework.process -= ec * 100;
-				this.fireworks.push(firework);
-			}
-		}
-		createFirework() {
-			const pPos = SessionStorage_default.Entity.position;
-			return {
-				process: -(600 + Math.floor(Math.random() * 400)),
-				posNow: [
-					pPos[0] + (Math.random() * 20 - 10),
-					pPos[1] + (Math.random() * 20 - 10),
-					pPos[2]
-				],
-				horizontalDrift: [Math.random() * .02 - .01, Math.random() * .02 - .01],
-				startAlt: pPos[2],
-				alpha: 0,
-				colorType: Math.floor(Math.random() * 5),
-				state: 0,
-				particles: [],
-				size: PARTICLE_SIZE$1,
-				arcDirection: Math.random() > .5 ? 1 : -1,
-				arcAmplitude: 3 + Math.random() * 2,
-				arcPhase: 0,
-				explosionTimer: 0,
-				lastWaveTime: 0,
-				isExploding: false
-			};
-		}
-		render(gl, tick) {
-			const dt = Math.min(tick - (this._lastTick || tick), 250);
-			this._lastTick = tick;
-			this._accumTime = (this._accumTime || 0) + dt;
-			while (this._accumTime >= 16) {
-				this._accumTime -= 16;
-				for (let i = 0; i < this.fireworks.length; i++) this.updateFirework(this.fireworks[i]);
-			}
-			for (let i = 0; i < this.fireworks.length; i++) this.drawFirework(this.fireworks[i]);
-		}
-		updateFirework(fw) {
-			fw.process++;
-			if (fw.process === 1) SoundManager.play("effect/ÆøÁ×.wav");
-			if (fw.process > 0) {
-				if (fw.state === 0) {
-					fw.posNow[2] += .04;
-					const ascentProgress = Math.max(0, Math.min(1, (fw.posNow[2] - fw.startAlt) / EXPLOSION_ALTITUDE));
-					const arcProgress = Math.pow(Math.max(0, (ascentProgress - .3) / .7), 2);
-					fw.posNow[0] += arcProgress * fw.arcAmplitude * fw.arcDirection * .02;
-					fw.alpha = Math.floor(Math.min(ascentProgress * 255 * 2, 255));
-					if (fw.posNow[2] - fw.startAlt > EXPLOSION_ALTITUDE) {
-						fw.state = 1;
-						fw.isExploding = true;
-						fw.explosionTimer = 0;
-						fw.lastWaveTime = -50;
-						for (let p = 0; p < 30; p++) this.addParticleWave(fw, true);
-					}
-				} else if (fw.state === 1) {
-					fw.explosionTimer += 16;
-					if (fw.explosionTimer < EXPLOSION_LIFE_MS) {
-						if (fw.explosionTimer - fw.lastWaveTime >= FIRE_LIFE_MS) {
-							const colorType = Math.floor(Math.random() * 5);
-							for (let i = 0; i < 15; i++) this.addParticleWave(fw, false, colorType);
-							for (let i = 0; i < 60; i++) this.addParticleWave(fw, true, colorType);
-							fw.lastWaveTime = fw.explosionTimer;
-						}
-					}
-					let active = 0;
-					for (let j = 0; j < fw.particles.length; j++) {
-						const p = fw.particles[j];
-						if (p.alpha <= 0) continue;
-						p.pos[0] += p.vel[0];
-						p.pos[1] += p.vel[1];
-						p.pos[2] += p.vel[2];
-						p.vel[2] -= .003;
-						p.alpha -= p.fadeSpeed || 2;
-						active++;
-					}
-					if (active === 0 && fw.explosionTimer > EXPLOSION_LIFE_MS) Object.assign(fw, this.createFirework());
-				}
-			}
-		}
-		addParticleWave(fw, isGunpowder, colorType) {
-			const phi = Math.random() * Math.PI * 2;
-			const theta = Math.random() * Math.PI;
-			const speed = isGunpowder ? .02 + Math.random() * .04 : .08 + Math.random() * .07;
-			const zOffset = isGunpowder ? .5 : 0;
-			fw.particles.push({
-				pos: [
-					fw.posNow[0],
-					fw.posNow[1],
-					fw.posNow[2] + zOffset
-				],
-				vel: [
-					Math.sin(theta) * Math.cos(phi) * speed,
-					Math.sin(theta) * Math.sin(phi) * speed,
-					Math.cos(theta) * speed
-				],
-				alpha: 255,
-				size: isGunpowder ? fw.size * .4 : fw.size * (.6 + Math.random() * .6),
-				colorType: isGunpowder ? -1 : colorType,
-				fadeSpeed: isGunpowder ? 6 : 3
-			});
-		}
-		drawFirework(fw) {
-			if (fw.process <= 0) return;
-			if (fw.state === 0) this.renderParticle(fw.posNow, fw.alpha, 255, 255, 255, fw.size);
-			else for (let i = 0; i < fw.particles.length; i++) {
-				const p = fw.particles[i];
-				if (p.alpha > 0) {
-					let r, g, b;
-					switch (p.colorType) {
-						case 0:
-							r = 100;
-							g = 160;
-							b = 255;
-							break;
-						case 1:
-							r = 255;
-							g = 100;
-							b = 100;
-							break;
-						case 2:
-							r = 100;
-							g = 255;
-							b = 100;
-							break;
-						case 3:
-							r = 255;
-							g = 255;
-							b = 130;
-							break;
-						case 4:
-							r = 255;
-							g = 130;
-							b = 255;
-							break;
-						default:
-							r = 255;
-							g = 255;
-							b = 255;
-					}
-					this.renderParticle(p.pos, p.alpha, r, g, b, fw.size);
-				}
-			}
-		}
-		renderParticle(pos, alpha, r, g, b, size) {
-			SpriteRenderer.position[0] = pos[0];
-			SpriteRenderer.position[1] = pos[1];
-			SpriteRenderer.position[2] = pos[2];
-			SpriteRenderer.color.set([
-				r / 255,
-				g / 255,
-				b / 255,
-				alpha / 255
-			]);
-			SpriteRenderer.size[0] = size;
-			SpriteRenderer.size[1] = size;
-			SpriteRenderer.image.texture = _whiteTexture;
-			SpriteRenderer.render(false);
-		}
-		static stop() {
-			_instance$2 = null;
-			_mapName$3 = "";
-		}
-	};
-}));
-// src/DB/Effects/WeatherEffect.js
-function toRgbArray(color) {
-	const arr = Array.isArray(color) ? color : color && typeof color === "object" ? Object.values(color) : null;
-	if (!arr || arr.length < 3) return [
-		255,
-		255,
-		255
-	];
-	return [
-		Number(arr[0]) || 0,
-		Number(arr[1]) || 0,
-		Number(arr[2]) || 0
-	];
-}
-function toList(value) {
-	if (Array.isArray(value)) return value;
-	if (value && typeof value === "object") return Object.keys(value).sort((a, b) => Number(a) - Number(b)).map((k) => value[k]);
-	return [];
-}
-/**
-* Build a Cloud_Effect layer object with the shared MapSkyData defaults.
-*
-* @param {object} params
-* @returns {object}
-*/
-function makeCloudLayer(params) {
-	return {
-		Num: Number(params.Num) || 0,
-		CullDist: params.CullDist !== void 0 ? Number(params.CullDist) : 130,
-		Color: toRgbArray(params.Color),
-		Size: Number(params.Size) || 0,
-		Size_Extra: Number(params.Size_Extra) || 0,
-		Expand_Rate: params.Expand_Rate !== void 0 ? Number(params.Expand_Rate) : .05,
-		Alpha_Inc_Time: params.Alpha_Inc_Time !== void 0 ? Number(params.Alpha_Inc_Time) : 80,
-		Alpha_Inc_Time_Extra: params.Alpha_Inc_Time_Extra !== void 0 ? Number(params.Alpha_Inc_Time_Extra) : 50,
-		Alpha_Inc_Speed: params.Alpha_Inc_Speed !== void 0 ? Number(params.Alpha_Inc_Speed) : 1,
-		Alpha_Dec_Time: params.Alpha_Dec_Time !== void 0 ? Number(params.Alpha_Dec_Time) : 300,
-		Alpha_Dec_Time_Extra: params.Alpha_Dec_Time_Extra !== void 0 ? Number(params.Alpha_Dec_Time_Extra) : 200,
-		Alpha_Dec_Speed: params.Alpha_Dec_Speed !== void 0 ? Number(params.Alpha_Dec_Speed) : .5,
-		Height: Number(params.Height) || 0,
-		Height_Extra: params.Height_Extra !== void 0 ? Number(params.Height_Extra) : 0
-	};
-}
-/**
-* Build the recurring 2-layer dark-night cloud configuration.
-*
-* @param {number[]} color1
-* @param {number} height1
-* @param {number} height2
-* @returns {Array<object>}
-*/
-function darkNightClouds(color1 = [
-	24,
-	16,
-	43
-], height1 = 50, height2 = 50) {
-	return [makeCloudLayer({
-		Num: 400,
-		CullDist: 400,
-		Color: color1,
-		Size: 20,
-		Size_Extra: 20,
-		Height: height1
-	}), makeCloudLayer({
-		Num: 200,
-		CullDist: 400,
-		Color: [
-			13,
-			22,
-			35
-		],
-		Size: 25,
-		Size_Extra: 20,
-		Height: height2
-	})];
-}
-/**
-* Build the recurring 1-layer white daytime cloud configuration.
-*
-* @param {number} height
-* @returns {Array<object>}
-*/
-function whiteSkyClouds(height) {
-	return [makeCloudLayer({
-		Num: 500,
-		CullDist: 200,
-		Color: [
-			255,
-			255,
-			255
-		],
-		Size: 20,
-		Size_Extra: 20,
-		Height: height,
-		Height_Extra: 10
-	})];
-}
-function normalizeSkyEntry(rawEntry) {
-	if (!rawEntry || typeof rawEntry !== "object") return null;
-	const entry = {};
-	if (rawEntry.BG_Color !== void 0) entry.BG_Color = toRgbArray(rawEntry.BG_Color);
-	if (rawEntry.Star_Effect !== void 0) entry.Star_Effect = Boolean(rawEntry.Star_Effect);
-	if (rawEntry.BG_Fog !== void 0) entry.BG_Fog = Boolean(rawEntry.BG_Fog);
-	if (rawEntry.Old_Cloud_Effect !== void 0) entry.Old_Cloud_Effect = toList(rawEntry.Old_Cloud_Effect).map((v) => Number(v)).filter((v) => !Number.isNaN(v));
-	if (rawEntry.Cloud_Effect !== void 0) entry.Cloud_Effect = toList(rawEntry.Cloud_Effect).filter((layer) => layer && typeof layer === "object").map((layer) => makeCloudLayer(layer));
-	return entry;
-}
-/**
-* Reset Weather.sky in-place to the built-in defaults (single source of truth).
-*/
-function resetMapSkyData() {
-	for (const key of Object.keys(Weather.sky)) delete Weather.sky[key];
-	for (const [key, entry] of Object.entries(DEFAULT_SKY)) Weather.sky[key] = normalizeSkyEntry(entry);
-}
-/**
-* Merge parsed Lua MapSkyData entries into Weather.sky in-place (adding or replacing keys),
-* so every module importing WeatherEffect.js shares the same single source of truth.
-*
-* @param {object|null} luaTable
-*/
-function mergeMapSkyData(luaTable) {
-	if (!luaTable || typeof luaTable !== "object") return;
-	for (const [rawKey, rawEntry] of Object.entries(luaTable)) {
-		const mapKey = String(rawKey).trim().replace(/\.gat$/i, ".rsw").toLowerCase();
-		if (!mapKey) continue;
-		const normalized = normalizeSkyEntry(rawEntry);
-		if (normalized) Weather.sky[mapKey] = normalized;
-	}
-}
-var WEATHER_EFFECT, DEFAULT_SKY, Weather;
-var init_WeatherEffect = __esmMin((() => {
-	WEATHER_EFFECT = {
-		CLOUD: 0,
-		CLOUD2: 1,
-		CLOUD3: 2,
-		CLOUD4: 3,
-		CLOUD5: 4,
-		CLOUD6: 5,
-		CLOUD7: 7,
-		CLOUD8: 8,
-		STARS: 9,
-		CLOUD10: 10,
-		CN_METEOR: 11,
-		HAMMER_OF_GOD: 15
-	};
-	DEFAULT_SKY = {
-		"uknw_ruin2.rsw": {
-			BG_Color: [
-				140,
-				60,
-				50
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: [makeCloudLayer({
-				Num: 400,
-				CullDist: 400,
-				Color: [
-					150,
-					90,
-					60
-				],
-				Size: 30,
-				Size_Extra: 30,
-				Height: 80
-			}), makeCloudLayer({
-				Num: 200,
-				CullDist: 400,
-				Color: [
-					160,
-					100,
-					90
-				],
-				Size: 30,
-				Size_Extra: 30,
-				Height: 50
-			})]
-		},
-		"ch1_sf02.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: true,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds([
-				24,
-				16,
-				42
-			])
-		},
-		"uknw_ruin.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: true,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"1@ch1a.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: [makeCloudLayer({
-				Num: 400,
-				CullDist: 400,
-				Color: [
-					24,
-					16,
-					43
-				],
-				Size: 20,
-				Size_Extra: 20,
-				Height: 80,
-				Height_Extra: 10
-			})]
-		},
-		"ygg_edge.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: whiteSkyClouds(270)
-		},
-		"moc_akhet.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: true,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"jor_crk_p.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: true,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"jor_crk.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: true,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"t_garden.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: true,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"bl_depth1.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds([
-				24,
-				16,
-				43
-			], 80, 90)
-		},
-		"bl_depth2.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"1@twas.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"1@twbs.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"hero_tra.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: whiteSkyClouds(40)
-		},
-		"herosria.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"hero_ent3.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"hero_out1.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: whiteSkyClouds(40)
-		},
-		"hero_lb.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: whiteSkyClouds(40)
-		},
-		"1@exhn.rsw": {
-			BG_Color: [
-				18,
-				18,
-				30
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: [makeCloudLayer({
-				Num: 1e3,
-				CullDist: 400,
-				Color: [
-					30,
-					30,
-					80
-				],
-				Size: 20,
-				Size_Extra: 20,
-				Height: 100
-			})]
-		},
-		"1@exds.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: whiteSkyClouds(40)
-		},
-		"2@exds.rsw": {
-			BG_Color: [
-				18,
-				18,
-				30
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: [makeCloudLayer({
-				Num: 400,
-				CullDist: 400,
-				Color: [
-					60,
-					60,
-					75
-				],
-				Size: 20,
-				Size_Extra: 20,
-				Height: 50
-			}), makeCloudLayer({
-				Num: 200,
-				CullDist: 400,
-				Color: [
-					80,
-					80,
-					95
-				],
-				Size: 25,
-				Size_Extra: 20,
-				Height: 50
-			})]
-		},
-		"yuno.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"valkyrie.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"rwc01.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"himinn.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"airplane.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [4]
-		},
-		"airplane_01.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [4]
-		},
-		"sch_gld.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"bat_fild02.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"gld2_ald.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"que_qsch01.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"que_qsch02.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"que_qsch03.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"que_qsch04.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"que_qsch05.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"que_qaru01.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"que_qaru02.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"que_qaru03.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"que_qaru04.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"que_qaru05.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"bat_b01.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"bat_b02.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"bat_b03.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"bat_b04.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"bat_b05.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"2009rwc_03.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"2009rwc_07.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"air_evt.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"1@pdb.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"gonryun.rsw": {
-			BG_Color: [
-				102,
-				153,
-				204
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"gon_dun02.rsw": {
-			BG_Color: [
-				102,
-				153,
-				204
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"ra_temsky.rsw": {
-			BG_Color: [
-				102,
-				153,
-				204
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"que_temsky.rsw": {
-			BG_Color: [
-				102,
-				153,
-				204
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"sky1.rsw": {
-			BG_Color: [
-				102,
-				153,
-				204
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"defence02.rsw": { BG_Color: [
-			102,
-			153,
-			204
-		] },
-		"1@def02.rsw": {
-			BG_Color: [
-				102,
-				153,
-				204
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"1@dth1.rsw": {
-			BG_Color: [
-				102,
-				153,
-				204
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"1@colo.rsw": {
-			BG_Color: [
-				102,
-				153,
-				204
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"1@air1.rsw": {
-			BG_Color: [
-				102,
-				153,
-				204
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"thana_boss.rsw": {
-			BG_Color: [
-				224,
-				213,
-				194
-			],
-			Old_Cloud_Effect: [5]
-		},
-		"1@tnm2.rsw": {
-			BG_Color: [
-				224,
-				213,
-				194
-			],
-			Old_Cloud_Effect: [5]
-		},
-		"8@thts.rsw": {
-			BG_Color: [
-				224,
-				213,
-				194
-			],
-			Old_Cloud_Effect: [5]
-		},
-		"1@mist.rsw": {
-			BG_Color: [
-				41,
-				0,
-				134
-			],
-			Star_Effect: true
-		},
-		"bif_dun01.rsw": {
-			BG_Color: [
-				41,
-				0,
-				134
-			],
-			Star_Effect: true
-		},
-		"bif_fild01.rsw": {
-			BG_Color: [
-				15,
-				58,
-				147
-			],
-			Star_Effect: true
-		},
-		"1@dth3.rsw": {
-			BG_Color: [
-				15,
-				15,
-				98
-			],
-			Old_Cloud_Effect: [1],
-			Star_Effect: true
-		},
-		"1@air2.rsw": {
-			BG_Color: [
-				15,
-				15,
-				98
-			],
-			Old_Cloud_Effect: [1],
-			Star_Effect: true
-		},
-		"ecl_fild01.rsw": {
-			BG_Color: [
-				6,
-				21,
-				35
-			],
-			Star_Effect: true
-		},
-		"dali.rsw": {
-			BG_Color: [
-				6,
-				21,
-				35
-			],
-			Star_Effect: true
-		},
-		"dali02.rsw": {
-			BG_Color: [
-				6,
-				21,
-				35
-			],
-			Star_Effect: true
-		},
-		"1@infi.rsw": {
-			BG_Color: [
-				6,
-				21,
-				35
-			],
-			Star_Effect: true
-		},
-		"bif_fild02.rsw": {
-			BG_Color: [
-				19,
-				0,
-				59
-			],
-			Star_Effect: true
-		},
-		"1@dth2.rsw": {
-			BG_Color: [
-				255,
-				170,
-				70
-			],
-			Old_Cloud_Effect: [1],
-			Star_Effect: true
-		},
-		"5@tower.rsw": {
-			BG_Color: [
-				51,
-				0,
-				51
-			],
-			Old_Cloud_Effect: [8]
-		},
-		"t_crack.rsw": {
-			BG_Color: [
-				23,
-				42,
-				72
-			],
-			Old_Cloud_Effect: [11],
-			Star_Effect: true
-		},
-		"1@eom.rsw": {
-			BG_Color: [
-				25,
-				10,
-				8
-			],
-			Old_Cloud_Effect: [10]
-		},
-		"1@sthd.rsw": {
-			BG_Color: [
-				25,
-				10,
-				8
-			],
-			Old_Cloud_Effect: [10]
-		},
-		"gef_fild07.rsw": { Old_Cloud_Effect: [0] },
-		"mjolnir_01.rsw": { Old_Cloud_Effect: [0] },
-		"einbroch.rsw": { Old_Cloud_Effect: [3] },
-		"moc_fild22.rsw": { Old_Cloud_Effect: [5] },
-		"moc_fild22b.rsw": { Old_Cloud_Effect: [5] },
-		"d_mond03.rsw": { Star_Effect: true },
-		"first_sp.rsw": { Old_Cloud_Effect: [15] },
-		"6@tower.rsw": { Old_Cloud_Effect: [7] }
-	};
-	Weather = {
-		sky: {},
-		effects: {}
-	};
-	resetMapSkyData();
-	Weather.effects["xmas.rsw"] = { weather: "snow" };
-	Weather.effects["comodo.rsw"] = { weather: "fireworks" };
-}));
-// src/Renderer/Effects/SkySim.js
-/**
-* Integer random in [0, range - 1], matching ClampedRandom(int range).
-*
-* @param {number} range
-* @param {function(): number} [rng]
-* @returns {number}
-*/
-function clampedRandom$2(range, rng = Math.random) {
-	const n = range | 0;
-	if (n <= 0) return 0;
-	const val = Math.floor(rng() * n);
-	return val >= 0 ? val < n ? val : n - 1 : 0;
-}
-/**
-* Normalize a map name the same way as ScriptMapName() in File/MapName.cpp.
-* Converts .gat -> .rsw, lowercases, and strips 3-digit instance prefixes
-* (e.g. "0011@ch1a.rsw" -> "1@ch1a.rsw").
-*
-* @param {string} mapName
-* @returns {string}
-*/
-function scriptMapName(mapName) {
-	if (!mapName) return "";
-	let name = String(mapName).trim().replace(/\.gat$/i, ".rsw").toLowerCase();
-	const marker = name.lastIndexOf("@");
-	if (marker >= 4) name = name.slice(0, marker - 4) + name.slice(marker - 1);
-	return name;
-}
-/**
-* Step a drifting angle and target in [0, 359] (CCloud::Drift / PrimFieldFireflies).
-*
-* @param {number} angle
-* @param {number} target
-* @param {function(): number} rng
-* @returns {[number, number]}
-*/
-function stepDrift$1(angle, target, rng) {
-	let a = angle;
-	let t = target;
-	if (t > a) {
-		a = Math.min(359, a + 1);
-		if (t < a) t = clampedRandom$2(a, rng);
-	} else {
-		a = Math.max(0, a - 1);
-		if (t >= a) t = 359 - clampedRandom$2(a, rng);
-	}
-	return [a, t];
-}
-/**
-* Return the CRagEffect::SkyCloud sub-kind list and prim count for a WeatherEffectKind.
-*
-* @param {number} kind - WEATHER_EFFECT value
-* @returns {Array<{ subKind: number, primCount: number }>}
-*/
-function getSkyCloudSpawns(kind) {
-	switch (kind) {
-		case WEATHER_EFFECT.CLOUD: return [{
-			subKind: 0,
-			primCount: 40
-		}];
-		case WEATHER_EFFECT.CLOUD2: return [{
-			subKind: 1,
-			primCount: 60
-		}];
-		case WEATHER_EFFECT.CLOUD3: return [{
-			subKind: 2,
-			primCount: 40
-		}];
-		case WEATHER_EFFECT.CLOUD4: return [{
-			subKind: 3,
-			primCount: 80
-		}];
-		case WEATHER_EFFECT.CLOUD5: return [{
-			subKind: 4,
-			primCount: 80
-		}];
-		case WEATHER_EFFECT.CLOUD6: return [{
-			subKind: 5,
-			primCount: 80
-		}];
-		case WEATHER_EFFECT.CLOUD7: return [{
-			subKind: 7,
-			primCount: 80
-		}];
-		case WEATHER_EFFECT.CLOUD8: return [{
-			subKind: 8,
-			primCount: 80
-		}];
-		case WEATHER_EFFECT.STARS: return [{
-			subKind: 9,
-			primCount: 65
-		}];
-		case WEATHER_EFFECT.CLOUD10: return [{
-			subKind: 5,
-			primCount: 30
-		}];
-		case WEATHER_EFFECT.CN_METEOR: return [
-			{
-				subKind: 11,
-				primCount: 40
-			},
-			{
-				subKind: 12,
-				primCount: 40
-			},
-			{
-				subKind: 13,
-				primCount: 40
-			},
-			{
-				subKind: 14,
-				primCount: 40
-			}
-		];
-		case WEATHER_EFFECT.HAMMER_OF_GOD: return [{
-			subKind: 15,
-			primCount: 65
-		}];
-		default: return [];
-	}
-}
-/**
-* Visual & behavioral profile for each SkyCloud sub-kind (RagEffect.cpp + EffectPrimitiveRendering.cpp).
-*
-* @param {number} subKind
-* @returns {object}
-*/
-function getSkyCloudProfile(subKind) {
-	switch (subKind) {
-		case 0: return {
-			color: [
-				1,
-				1,
-				1
-			],
-			additive: false,
-			animated: false,
-			textures: CLOUD_TEXTURES,
-			alphaInc: 2,
-			alphaEnd: 80,
-			driftX: .05,
-			driftZ: .05,
-			unidirectionalX: false,
-			yOffset: 0
-		};
-		case 2: return {
-			color: [
-				1,
-				1,
-				1
-			],
-			additive: false,
-			animated: false,
-			textures: CLOUD_TEXTURES,
-			alphaInc: 2,
-			alphaEnd: 80,
-			driftX: .05,
-			driftZ: .05,
-			unidirectionalX: false,
-			yOffset: 0
-		};
-		case 3: return {
-			color: [
-				252 / 255,
-				171 / 255,
-				143 / 255
-			],
-			additive: false,
-			animated: false,
-			textures: FOG_TEXTURES,
-			alphaInc: 1,
-			alphaEnd: 170,
-			driftX: .015,
-			driftZ: .015,
-			unidirectionalX: false,
-			yOffset: 0
-		};
-		case 4: return {
-			color: [
-				1,
-				1,
-				1
-			],
-			additive: false,
-			animated: false,
-			textures: CLOUD_TEXTURES,
-			alphaInc: 3,
-			alphaEnd: 80,
-			driftX: .2,
-			driftZ: .05,
-			unidirectionalX: true,
-			yOffset: 0
-		};
-		case 5: return {
-			color: [
-				94 / 255,
-				0,
-				0
-			],
-			additive: false,
-			animated: false,
-			textures: CLOUD_TEXTURES,
-			alphaInc: 2,
-			alphaEnd: 80,
-			driftX: .035,
-			driftZ: .035,
-			unidirectionalX: false,
-			yOffset: 0
-		};
-		case 7: return {
-			color: [
-				0,
-				0,
-				0
-			],
-			additive: false,
-			animated: false,
-			textures: CLOUD_TEXTURES,
-			alphaInc: 3,
-			alphaEnd: 80,
-			driftX: .05,
-			driftZ: .05,
-			unidirectionalX: false,
-			yOffset: 0
-		};
-		case 8: return {
-			color: [
-				1,
-				180 / 255,
-				180 / 255
-			],
-			additive: false,
-			animated: false,
-			textures: CLOUD_TEXTURES,
-			alphaInc: 3,
-			alphaEnd: 80,
-			driftX: .05,
-			driftZ: .05,
-			unidirectionalX: false,
-			yOffset: 0
-		};
-		case 9: return {
-			color: [
-				1,
-				1,
-				1
-			],
-			additive: true,
-			animated: true,
-			textures: STAR_TEXTURES,
-			alphaInc: 3,
-			alphaEnd: 80,
-			driftX: .05,
-			driftZ: .05,
-			unidirectionalX: false,
-			yOffset: 0
-		};
-		case 11: return {
-			color: [
-				94 / 255,
-				0,
-				0
-			],
-			additive: false,
-			animated: false,
-			textures: CLOUD_TEXTURES,
-			alphaInc: 1,
-			alphaEnd: 70,
-			driftX: .05,
-			driftZ: .05,
-			unidirectionalX: false,
-			yOffset: 0
-		};
-		case 12: return {
-			color: [
-				0,
-				0,
-				0
-			],
-			additive: false,
-			animated: false,
-			textures: CLOUD_TEXTURES,
-			alphaInc: 1,
-			alphaEnd: 70,
-			driftX: .05,
-			driftZ: .05,
-			unidirectionalX: false,
-			yOffset: 0
-		};
-		case 13: return {
-			color: [
-				1,
-				180 / 255,
-				180 / 255
-			],
-			additive: false,
-			animated: false,
-			textures: CLOUD_TEXTURES,
-			alphaInc: 1,
-			alphaEnd: 70,
-			driftX: .05,
-			driftZ: .05,
-			unidirectionalX: false,
-			yOffset: 0
-		};
-		case 14: return {
-			color: [
-				63 / 255,
-				72 / 255,
-				.8
-			],
-			additive: true,
-			animated: false,
-			textures: CLOUD_TEXTURES,
-			alphaInc: 1,
-			alphaEnd: 70,
-			driftX: .05,
-			driftZ: .05,
-			unidirectionalX: false,
-			yOffset: 0
-		};
-		case 15: return {
-			color: [
-				1,
-				1,
-				1
-			],
-			additive: true,
-			animated: false,
-			textures: STAR_TEXTURES,
-			alphaInc: 3,
-			alphaEnd: 80,
-			driftX: .05,
-			driftZ: .05,
-			unidirectionalX: false,
-			yOffset: -110
-		};
-		default: return {
-			color: [
-				1,
-				1,
-				1
-			],
-			additive: false,
-			animated: false,
-			textures: CLOUD_TEXTURES,
-			alphaInc: 3,
-			alphaEnd: 80,
-			driftX: .05,
-			driftZ: .05,
-			unidirectionalX: false,
-			yOffset: 0
-		};
-	}
-}
-/**
-* Respawn horizontal offsets of a PP_CLOUD particle around playerClientPos.
-*
-* @param {object} p
-* @param {number} playerClientX
-* @param {number} playerClientZ
-* @param {boolean} isEclFild01
-* @param {function(number, number): number} [getTerrainClientY] - (clientX, clientZ) => clientY
-* @param {function(): number} [rng]
-*/
-function placeSkyCloudXZ(p, playerClientX, playerClientZ, isEclFild01, getTerrainClientY, rng) {
-	const k = p.subKind;
-	let offX, offZ;
-	if (k === 0 || k === 2 || k === 3 || k === 5) {
-		offX = clampedRandom$2(300, rng) - 150;
-		offZ = clampedRandom$2(300, rng) - 150;
-	} else {
-		const spread = (k === 9 || k === 15) && isEclFild01 ? 400 : 200;
-		offX = clampedRandom$2(spread, rng) + 25;
-		offZ = clampedRandom$2(spread, rng) + 25;
-		if (clampedRandom$2(2, rng) === 0) offX = -offX;
-		if (clampedRandom$2(2, rng) === 0) offZ = -offZ;
-	}
-	p.x = playerClientX + offX;
-	p.z = playerClientZ + offZ;
-	if (k === 3 && getTerrainClientY) p.y = getTerrainClientY(p.x, p.z) - 20 - clampedRandom$2(5, rng);
-}
-/**
-* Create PP_CLOUD particles for a list of WeatherEffectKind values (e.g. Old_Cloud_Effect + Star_Effect).
-*
-* @param {number[]} kinds - array of WEATHER_EFFECT values
-* @param {object} opts
-* @param {number} opts.playerClientX
-* @param {number} opts.playerClientY
-* @param {number} opts.playerClientZ
-* @param {string} [opts.mapName]
-* @param {function(number, number): number} [opts.getTerrainClientY]
-* @param {function(): number} [opts.rng]
-* @returns {Array<object>}
-*/
-function createSkyCloudParticles(kinds, opts) {
-	const particles = [];
-	if (!Array.isArray(kinds) || !kinds.length) return particles;
-	const rng = opts.rng || Math.random;
-	const playerClientX = opts.playerClientX || 0;
-	const playerClientY = opts.playerClientY || 0;
-	const playerClientZ = opts.playerClientZ || 0;
-	const isEclFild01 = scriptMapName(opts.mapName || "") === "ecl_fild01.rsw";
-	const getTerrainClientY = opts.getTerrainClientY;
-	for (let ki = 0; ki < kinds.length; ki++) {
-		const spawns = getSkyCloudSpawns(kinds[ki]);
-		for (let si = 0; si < spawns.length; si++) {
-			const { subKind, primCount } = spawns[si];
-			const profile = getSkyCloudProfile(subKind);
-			for (let pi = 0; pi < primCount; pi++) {
-				const baseTexIdx = subKind === 9 || subKind === 15 ? 0 : clampedRandom$2(3, rng);
-				for (let slot = 0; slot < 4; slot++) {
-					let y;
-					if (subKind === 0) y = clampedRandom$2(10, rng) - 125;
-					else if (subKind === 2) y = clampedRandom$2(10, rng);
-					else if (subKind === 3) y = 0;
-					else if (subKind === 5) y = clampedRandom$2(10, rng) + 20;
-					else if (subKind === 9 || subKind === 15) y = clampedRandom$2(10, rng) + 80;
-					else y = clampedRandom$2(10, rng) + 40;
-					const distance = subKind === 3 ? clampedRandom$2(10, rng) + 35 : clampedRandom$2(20, rng) + 30;
-					const p = {
-						subKind,
-						x: 0,
-						y,
-						z: 0,
-						yOffset: profile.yOffset,
-						gateY: -152,
-						process: subKind === 0 && playerClientY > -152 ? 300 : 0,
-						alpha: 0,
-						rotStart: clampedRandom$2(200, rng) + 300,
-						driftX: clampedRandom$2(360, rng),
-						driftTargetX: clampedRandom$2(360, rng),
-						driftZ: clampedRandom$2(360, rng),
-						driftTargetZ: clampedRandom$2(360, rng),
-						distance,
-						phase: clampedRandom$2(360, rng),
-						scale: distance,
-						texIdx: baseTexIdx,
-						textures: profile.textures,
-						texture: profile.textures[baseTexIdx],
-						r: profile.color[0],
-						g: profile.color[1],
-						b: profile.color[2],
-						additive: profile.additive,
-						animated: profile.animated,
-						alphaInc: profile.alphaInc,
-						alphaEnd: profile.alphaEnd,
-						driftSpeedX: profile.driftX,
-						driftSpeedZ: profile.driftZ,
-						unidirectionalX: profile.unidirectionalX
-					};
-					placeSkyCloudXZ(p, playerClientX, playerClientZ, isEclFild01, getTerrainClientY, rng);
-					particles.push(p);
-				}
-			}
-		}
-	}
-	return particles;
-}
-/**
-* Advance one PP_CLOUD particle by one 60 Hz tick (PrimFieldFireflies + RenderFieldPanel size).
-*
-* @param {object} p
-* @param {object} opts
-* @param {number} opts.playerClientX
-* @param {number} opts.playerClientY
-* @param {number} opts.playerClientZ
-* @param {boolean} [opts.isEclFild01]
-* @param {function(number, number): number} [opts.getTerrainClientY]
-* @param {function(): number} [opts.rng]
-*/
-function stepSkyCloudParticle(p, opts) {
-	const rng = opts.rng || Math.random;
-	const playerClientX = opts.playerClientX || 0;
-	const playerClientY = opts.playerClientY || 0;
-	const playerClientZ = opts.playerClientZ || 0;
-	const isEclFild01 = !!opts.isEclFild01;
-	p.process++;
-	if (p.animated && p.process % 14 === 0) {
-		p.texIdx = (p.texIdx + 1) % 6;
-		p.texture = p.textures[p.texIdx];
-	}
-	if (p.subKind === 0) {
-		if (p.process < p.alphaEnd && playerClientY < p.gateY) p.alpha += p.alphaInc;
-	} else if (p.process < p.alphaEnd) p.alpha += p.alphaInc;
-	if (p.process > p.rotStart) {
-		p.alpha -= 1;
-		if (p.alpha <= 0) {
-			p.process = p.subKind === 0 && playerClientY > p.gateY ? 300 : 0;
-			p.alpha = 0;
-			placeSkyCloudXZ(p, playerClientX, playerClientZ, isEclFild01, opts.getTerrainClientY, rng);
-		}
-	}
-	if (isEclFild01 && p.alpha > 100) p.alpha = 100;
-	const [dx, tx] = stepDrift$1(p.driftX, p.driftTargetX, rng);
-	p.driftX = dx;
-	p.driftTargetX = tx;
-	const [dz, tz] = stepDrift$1(p.driftZ, p.driftTargetZ, rng);
-	p.driftZ = dz;
-	p.driftTargetZ = tz;
-	const sx = SIN_TABLE$2[dx];
-	if (p.unidirectionalX) p.x += Math.abs(sx) * p.driftSpeedX;
-	else p.x += sx * p.driftSpeedX;
-	p.z += SIN_TABLE$2[dz] * p.driftSpeedZ;
-	p.phase = (p.phase + 1) % 360;
-	p.scale = p.distance * SIN_TABLE$2[p.phase] * .05 + p.distance;
-}
-var SKY_TICK_MS, DEG2RAD, SIN_TABLE$2, CLOUD_TEXTURES, FOG_TEXTURES, STAR_TEXTURES;
-var init_SkySim = __esmMin((() => {
-	init_WeatherEffect();
-	SKY_TICK_MS = 1e3 / 60;
-	DEG2RAD = Math.PI / 180;
-	SIN_TABLE$2 = /* @__PURE__ */ new Float32Array(360);
-	for (let i = 0; i < 360; i++) SIN_TABLE$2[i] = Math.sin(i * DEG2RAD);
-	CLOUD_TEXTURES = [
-		"cloud4",
-		"cloud1",
-		"cloud2"
-	];
-	FOG_TEXTURES = [
-		"fog1",
-		"fog2",
-		"fog3"
-	];
-	STAR_TEXTURES = [
-		"star01",
-		"star02",
-		"star03",
-		"star04",
-		"star05",
-		"star06"
-	];
-}));
-// src/Renderer/Effects/CloudWeatherEffect.js
-function getTerrainClientY(clientX, clientZ) {
-	const cellX = clientX / 5 + (Altitude.width || 0) * .5 - .5;
-	const cellZ = clientZ / 5 + (Altitude.height || 0) * .5 - .5;
-	return -Altitude.getCellHeight(cellX, cellZ) * 5;
-}
-function getPlayerClientPos() {
-	const pos = SessionStorage_default.Entity && SessionStorage_default.Entity.position;
-	const halfW = (Altitude.width || 0) * .5;
-	const halfH = (Altitude.height || 0) * .5;
-	if (!pos) return [
-		0,
-		0,
-		0
-	];
-	return [
-		(pos[0] + .5 - halfW) * 5,
-		-pos[2] * 5,
-		(pos[1] + .5 - halfH) * 5
-	];
-}
-function resolveEffectId(params) {
-	const inst = params && params.Inst;
-	if (!inst) return;
-	return inst.effectID ?? inst.effectId;
-}
-var FADEOUT_TAIL_MS$1, MAX_STEPS_PER_FRAME, _instance$1, _mapName$2, EFFECT_TO_WEATHER_KIND, CLOUD_WEATHER_EFFECT_IDS, TEXTURE_PATHS, CloudWeatherEffect;
-var init_CloudWeatherEffect = __esmMin((() => {
-	init_WebGL();
-	init_Client();
-	init_SessionStorage();
-	init_SpriteRenderer();
-	init_Renderer();
-	init_MapRenderer();
-	init_Altitude$1();
-	init_WeatherEffect();
-	init_SkySim();
-	FADEOUT_TAIL_MS$1 = 2e3;
-	MAX_STEPS_PER_FRAME = 15;
-	_instance$1 = null;
-	_mapName$2 = "";
-	EFFECT_TO_WEATHER_KIND = {
-		229: WEATHER_EFFECT.CLOUD,
-		230: WEATHER_EFFECT.CLOUD2,
-		233: WEATHER_EFFECT.CLOUD3,
-		515: WEATHER_EFFECT.CLOUD4,
-		516: WEATHER_EFFECT.CLOUD5,
-		592: WEATHER_EFFECT.CLOUD6,
-		697: WEATHER_EFFECT.CLOUD7,
-		698: WEATHER_EFFECT.CLOUD8,
-		945: WEATHER_EFFECT.STARS,
-		1045: WEATHER_EFFECT.CLOUD10,
-		1115: WEATHER_EFFECT.CN_METEOR,
-		1145: WEATHER_EFFECT.HAMMER_OF_GOD
-	};
-	CLOUD_WEATHER_EFFECT_IDS = new Set(Object.keys(EFFECT_TO_WEATHER_KIND).map(Number));
-	TEXTURE_PATHS = {
-		cloud1: "data/texture/effect/cloud1.tga",
-		cloud2: "data/texture/effect/cloud2.tga",
-		cloud4: "data/texture/effect/cloud4.tga",
-		fog1: "data/texture/effect/fog1.tga",
-		fog2: "data/texture/effect/fog2.tga",
-		fog3: "data/texture/effect/fog3.tga",
-		star01: "data/texture/effect/star01.bmp",
-		star02: "data/texture/effect/star02.bmp",
-		star03: "data/texture/effect/star03.bmp",
-		star04: "data/texture/effect/star04.bmp",
-		star05: "data/texture/effect/star05.bmp",
-		star06: "data/texture/effect/star06.bmp"
-	};
-	CloudWeatherEffect = class CloudWeatherEffect {
-		constructor(Params) {
-			this.effectID = resolveEffectId(Params);
-			this.ownerAID = Params.Init.ownerAID;
-			this.startTick = Params.Inst.startTick;
-			this.endTick = Params.Inst.endTick ?? -1;
-			this._weatherKind = EFFECT_TO_WEATHER_KIND[this.effectID] ?? WEATHER_EFFECT.CLOUD;
-			this._particles = [];
-			this._textures = Object.create(null);
-			this._texGen = 0;
-			this._lastTick = 0;
-			this._accumulator = 0;
-			this._stepOpts = {
-				playerClientX: 0,
-				playerClientY: 0,
-				playerClientZ: 0,
-				isEclFild01: false,
-				getTerrainClientY
-			};
-			this.needCleanUp = false;
-		}
-		static isActive() {
-			return _instance$1;
-		}
-		static supportsEffect(effectId) {
-			return CLOUD_WEATHER_EFFECT_IDS.has(effectId);
-		}
-		static reset(gl) {
-			if (!_instance$1) return;
-			_instance$1._texGen++;
-			_instance$1._textures = Object.create(null);
-			if (gl) _instance$1.loadNeededTextures(gl);
-		}
-		static beforeRender() {
-			SpriteRenderer.shadow = 1;
-			SpriteRenderer.angle = 0;
-			SpriteRenderer.offset[0] = 0;
-			SpriteRenderer.offset[1] = 0;
-			SpriteRenderer.image.palette = null;
-			SpriteRenderer.color.set([
-				1,
-				1,
-				1,
-				1
-			]);
-			SpriteRenderer.depth = 0;
-			SpriteRenderer.zIndex = 0;
-		}
-		static afterRender(gl) {
-			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-		}
-		static startOrRestart(Params) {
-			const now = Params.Inst.startTick || Renderer.tick;
-			const currentMap = MapRenderer.currentMap;
-			const effectId = resolveEffectId(Params);
-			if (_mapName$2 !== currentMap) {
-				if (_instance$1) _instance$1.free();
-				_instance$1 = null;
-				_mapName$2 = currentMap;
-			}
-			if (_instance$1 && !_instance$1.needCleanUp) {
-				if (_instance$1.effectID !== effectId) {
-					_instance$1.free();
-					_instance$1 = null;
-				} else {
-					if (_instance$1.endTick > 0) _instance$1.endTick = -1;
-					return _instance$1;
-				}
-			}
-			_instance$1 = new CloudWeatherEffect(Params);
-			_mapName$2 = currentMap;
-			_instance$1.init(now);
-			return _instance$1;
-		}
-		static renderAll(gl, modelView, projection, fog, tick) {
-			if (!_instance$1) return;
-			if (_mapName$2 !== MapRenderer.currentMap) {
-				_instance$1.free();
-				_instance$1 = null;
-				return;
-			}
-			this.beforeRender(gl, modelView, projection, fog);
-			_instance$1.render(gl, tick);
-			if (_instance$1.needCleanUp) {
-				_instance$1.free();
-				_instance$1 = null;
-			}
-			this.afterRender(gl);
-		}
-		static stop(ownerAID, tick, effectId = null) {
-			if (!_instance$1) return;
-			if (effectId !== null && effectId !== void 0 && _instance$1.effectID !== effectId) return;
-			const now = tick || Renderer.tick;
-			if (_instance$1.endTick === -1) _instance$1.endTick = now + FADEOUT_TAIL_MS$1;
-		}
-		init(now) {
-			const gl = Renderer.getContext();
-			const [px, py, pz] = getPlayerClientPos();
-			this._lastTick = now || 0;
-			this._accumulator = 0;
-			this._particles = createSkyCloudParticles([this._weatherKind], {
-				playerClientX: px,
-				playerClientY: py,
-				playerClientZ: pz,
-				mapName: _mapName$2,
-				getTerrainClientY
-			});
-			this.loadNeededTextures(gl);
-		}
-		loadNeededTextures(gl) {
-			if (!gl || !this._particles.length) return;
-			const gen = this._texGen;
-			const neededTextures = /* @__PURE__ */ new Set();
-			for (let i = 0; i < this._particles.length; i++) {
-				const texList = this._particles[i].textures;
-				for (let t = 0; t < texList.length; t++) neededTextures.add(texList[t]);
-			}
-			neededTextures.forEach((name) => {
-				if (TEXTURE_PATHS[name]) this.loadCloudTexture(gl, name, TEXTURE_PATHS[name], gen);
-			});
-		}
-		loadCloudTexture(gl, name, path, gen) {
-			Client.loadFile(path, (buffer) => {
-				WebGL_default.texture(gl, buffer, (texture) => {
-					if (!this._textures || gen !== this._texGen) {
-						if (!gl.isContextLost()) gl.deleteTexture(texture);
-						return;
-					}
-					this._textures[name] = texture;
-				});
-			});
-		}
-		render(gl, tick) {
-			if (!this._particles.length) return;
-			if (this.endTick > 0 && tick >= this.endTick) {
-				this.needCleanUp = true;
-				return;
-			}
-			let fadeFactor = 1;
-			if (this.endTick > 0) fadeFactor = Math.max(0, (this.endTick - tick) / FADEOUT_TAIL_MS$1);
-			const [px, py, pz] = getPlayerClientPos();
-			if (this._lastTick === 0) this._lastTick = tick;
-			const dt = Math.min(Math.max(tick - this._lastTick, 0), 250);
-			this._lastTick = tick;
-			this._accumulator += dt;
-			let steps = 0;
-			while (this._accumulator >= 16.666666666666668 && steps < MAX_STEPS_PER_FRAME) {
-				this._accumulator -= SKY_TICK_MS;
-				steps++;
-				this._stepOpts.playerClientX = px;
-				this._stepOpts.playerClientY = py;
-				this._stepOpts.playerClientZ = pz;
-				this._stepOpts.isEclFild01 = _mapName$2.toLowerCase().endsWith("ecl_fild01.rsw");
-				for (let i = 0; i < this._particles.length; i++) stepSkyCloudParticle(this._particles[i], this._stepOpts);
-			}
-			if (steps === MAX_STEPS_PER_FRAME) this._accumulator = 0;
-			const halfW = (Altitude.width || 0) * .5;
-			const halfH = (Altitude.height || 0) * .5;
-			SpriteRenderer.shadow = 1;
-			SpriteRenderer.angle = 0;
-			SpriteRenderer.offset[0] = 0;
-			SpriteRenderer.offset[1] = 0;
-			SpriteRenderer.image.palette = null;
-			SpriteRenderer.depth = 0;
-			SpriteRenderer.zIndex = 0;
-			for (let i = 0; i < this._particles.length; i++) {
-				const p = this._particles[i];
-				if (p.alpha <= 0) continue;
-				const texture = this._textures[p.texture];
-				if (!texture) continue;
-				const wx = p.x / 5 + halfW;
-				const wy = (p.y + p.yOffset) / 5;
-				const wz = p.z / 5 + halfH;
-				const spriteSize = p.scale * Math.SQRT2 * 7;
-				SpriteRenderer.color[0] = p.r;
-				SpriteRenderer.color[1] = p.g;
-				SpriteRenderer.color[2] = p.b;
-				SpriteRenderer.color[3] = Math.min(1, p.alpha / 255) * fadeFactor;
-				SpriteRenderer.size[0] = spriteSize;
-				SpriteRenderer.size[1] = spriteSize;
-				SpriteRenderer.image.texture = texture;
-				SpriteRenderer.position[0] = wx - .5;
-				SpriteRenderer.position[1] = wz - .5;
-				SpriteRenderer.position[2] = -wy;
-				SpriteRenderer.runWithDepth(true, false, true, () => {
-					SpriteRenderer.render(p.additive);
-				});
-			}
-		}
-		/**
-		* Cleanup
-		*/
-		free() {
-			const gl = Renderer.getContext();
-			if (gl && this._textures && !gl.isContextLost()) {
-				const keys = Object.keys(this._textures);
-				for (let i = 0; i < keys.length; i++) {
-					const tex = this._textures[keys[i]];
-					if (tex) gl.deleteTexture(tex);
-				}
-			}
-			this._particles = [];
-			this._textures = null;
-		}
-	};
 }));
 // src/DB/Jobs/RankingTypes.js
 var RankingTypes_default;
@@ -267230,7 +271954,7 @@ function generateCylinder(totalCircleSides, circleSides, repeatTextureX) {
 	}
 	return new Float32Array(mesh);
 }
-var _program$31, blendMode$3, mat4$16, _matrix$6, _geometryCaches, Cylinder$1;
+var _program$30, blendMode$3, mat4$16, _matrix$6, _geometryCaches, Cylinder$1;
 var init_Cylinder$1 = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -267335,8 +272059,8 @@ var init_Cylinder$1 = __esmMin((() => {
 		render(gl, tick) {
 			const renderCount = tick - this.startTick;
 			const duration = this.endTick - this.startTick;
-			const uniform = _program$31.uniform;
-			const attribute = _program$31.attribute;
+			const uniform = _program$30.uniform;
+			const attribute = _program$30.attribute;
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
 			if (this.repeatTextureX > 1) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
 			gl.enableVertexAttribArray(attribute.aPosition);
@@ -267456,7 +272180,7 @@ var init_Cylinder$1 = __esmMin((() => {
 			blendMode$3[13] = gl.CONSTANT_ALPHA;
 			blendMode$3[14] = gl.ONE_MINUS_CONSTANT_ALPHA;
 			blendMode$3[15] = gl.SRC_ALPHA_SATURATE;
-			_program$31 = WebGL_default.createShaderProgram(gl, Cylinder_default$1, Cylinder_default);
+			_program$30 = WebGL_default.createShaderProgram(gl, Cylinder_default$1, Cylinder_default);
 			this.ready = true;
 			this.renderBeforeEntities = false;
 		}
@@ -267466,9 +272190,9 @@ var init_Cylinder$1 = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static free(gl) {
-			if (_program$31) {
-				gl.deleteProgram(_program$31);
-				_program$31 = null;
+			if (_program$30) {
+				gl.deleteProgram(_program$30);
+				_program$30 = null;
 			}
 			const cache = _geometryCaches.get(gl);
 			if (cache) {
@@ -267486,8 +272210,8 @@ var init_Cylinder$1 = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$31.uniform;
-			gl.useProgram(_program$31);
+			const uniform = _program$30.uniform;
+			gl.useProgram(_program$30);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -267503,8 +272227,8 @@ var init_Cylinder$1 = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$31.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$31.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$30.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$30.attribute.aTextureCoord);
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 		}
 	};
@@ -267829,7 +272553,7 @@ var init_EffectPrim$1 = __esmMin((() => {
 	EffectPrim_default = "#version 300 es\r\n\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\nuniform vec4 uColor;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nvoid main(void) {\r\n    vec4 textureSample = texture(uDiffuse, vTextureCoord.st);\r\n\r\n    if (textureSample.a == 0.0) {\r\n        discard;\r\n    }\r\n\r\n    fragColor = textureSample * uColor;\r\n\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);\r\n        fragColor       = mix(fragColor, vec4(uFogColor, fragColor.w), fogFactor);\r\n    }\r\n}\r\n";
 }));
 // src/Renderer/Effects/EffectPrim.js
-var _program$30, EffectPrim;
+var _program$29, EffectPrim;
 var init_EffectPrim = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -267837,7 +272561,7 @@ var init_EffectPrim = __esmMin((() => {
 	init_EffectPrimSim();
 	init_EffectPrim$2();
 	init_EffectPrim$1();
-	_program$30 = null;
+	_program$29 = null;
 	EffectPrim = class {
 		/**
 		* @param {object} effect description
@@ -267926,7 +272650,7 @@ var init_EffectPrim = __esmMin((() => {
 				return;
 			}
 			const frame = Math.floor((tick - this.startTick) / 16);
-			const attribute = _program$30.attribute;
+			const attribute = _program$29.attribute;
 			gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
 			if (advancePrim(this.state, frame) || this.dirty) {
 				buildPrimGeometry(this.vertices, this.effect, this.state, this.position);
@@ -267935,7 +272659,7 @@ var init_EffectPrim = __esmMin((() => {
 			}
 			this.color[3] = this.state.alpha / 255;
 			if (this.color[3] <= 0) return;
-			gl.uniform4fv(_program$30.uniform.uColor, this.color);
+			gl.uniform4fv(_program$29.uniform.uColor, this.color);
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
 			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
 			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 20, 12);
@@ -267947,7 +272671,7 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static init(gl) {
-			_program$30 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
+			_program$29 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
 			this.ready = true;
 			this.renderBeforeEntities = false;
 		}
@@ -267955,9 +272679,9 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static free(gl) {
-			if (_program$30) {
-				gl.deleteProgram(_program$30);
-				_program$30 = null;
+			if (_program$29) {
+				gl.deleteProgram(_program$29);
+				_program$29 = null;
 			}
 			this.ready = false;
 		}
@@ -267968,9 +272692,9 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} fog
 		*/
 		static beforeRender(gl, modelView, projection, fog) {
-			const uniform = _program$30.uniform;
-			const attribute = _program$30.attribute;
-			gl.useProgram(_program$30);
+			const uniform = _program$29.uniform;
+			const attribute = _program$29.attribute;
+			gl.useProgram(_program$29);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -267987,8 +272711,8 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$30.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$30.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$29.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$29.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -270700,10 +275424,10 @@ function uploadImage(name) {
 * @param {object} gl context
 */
 function initQueue(gl) {
-	if (_gl$1 === gl && _program$29) return;
+	if (_gl$1 === gl && _program$28) return;
 	_gl$1 = gl;
-	_program$29 = WebGL_default.createShaderProgram(gl, VERTEX_SHADER, FRAGMENT_SHADER);
-	_buffer$17 = gl.createBuffer();
+	_program$28 = WebGL_default.createShaderProgram(gl, VERTEX_SHADER, FRAGMENT_SHADER);
+	_buffer$16 = gl.createBuffer();
 	_blend = GL_BLEND(gl);
 	const deferred = [..._deferred$1];
 	_deferred$1.clear();
@@ -270730,12 +275454,12 @@ function clearQueues() {
 * custom and alpha queues, the depth sorted alpha and additive queues), 'late' the rest after them; 'all' both.
 */
 function flush(gl, screen, fog, twoPass = false, part = "all") {
-	if (!_program$29) return;
+	if (!_program$28) return;
 	if (!Object.values(_queues).reduce((n, queue) => n + queue.entries.length, _auxiliary.length)) return;
 	const outline = Configs.get("effectOutline") ? outlineLines() : null;
-	const uniform = _program$29.uniform;
-	const attribute = _program$29.attribute;
-	gl.useProgram(_program$29);
+	const uniform = _program$28.uniform;
+	const attribute = _program$28.attribute;
+	gl.useProgram(_program$28);
 	gl.uniform2f(uniform.uViewport, screen.width, screen.height);
 	gl.uniform1f(uniform.uDepthScale, screen.depthScale);
 	gl.uniform1f(uniform.uDepthOffset, screen.depthOffset);
@@ -270744,7 +275468,7 @@ function flush(gl, screen, fog, twoPass = false, part = "all") {
 	gl.uniform3fv(uniform.uFogColor, fog.color);
 	gl.activeTexture(gl.TEXTURE0);
 	gl.uniform1i(uniform.uDiffuse, 0);
-	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$17);
+	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$16);
 	gl.enableVertexAttribArray(attribute.aPosition);
 	gl.enableVertexAttribArray(attribute.aTextureCoord);
 	gl.enableVertexAttribArray(attribute.aColor);
@@ -270894,8 +275618,8 @@ function flush(gl, screen, fog, twoPass = false, part = "all") {
 */
 function drawAuxiliary(gl, fogOn) {
 	if (!_auxiliary.length) return;
-	const uniform = _program$29.uniform;
-	const attribute = _program$29.attribute;
+	const uniform = _program$28.uniform;
+	const attribute = _program$28.attribute;
 	const order = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 	_auxiliary.sort((a, b) => order(a.texture, b.texture) || order(a.lightmap, b.lightmap));
 	if (gl.createSampler && !_wrapSampler) {
@@ -270971,7 +275695,7 @@ function outlineLines() {
 function drawOutline(gl, lines) {
 	const texture = _textures$7.get(WHITE_TEXTURE);
 	if (!texture) return;
-	const uniform = _program$29.uniform;
+	const uniform = _program$28.uniform;
 	gl.uniform1i(uniform.uFogUse, false);
 	gl.uniform1i(uniform.uAlphaLess, false);
 	gl.uniform1f(uniform.uAlphaRef, 0);
@@ -271002,7 +275726,7 @@ function drawQueue(gl, queue, mode) {
 	const entries = queue.entries;
 	if (!entries.length) return;
 	if (mode.sorted) sortQueue(queue);
-	const uniform = _program$29.uniform;
+	const uniform = _program$28.uniform;
 	gl.uniform1i(uniform.uFogUse, mode.fog);
 	if (mode.wrap && gl.createSampler) {
 		if (!_wrapSampler) {
@@ -271095,7 +275819,7 @@ function drawQueue(gl, queue, mode) {
 	if (mode.wrap && gl.bindSampler) gl.bindSampler(0, null);
 	if (!mode.keep) queue.clear();
 }
-var VERTEX_SHADER, FRAGMENT_SHADER, MAX_ENTRY_POOL, _entryPool, _drawBuf, _drawRuns, Queue, LIGHTMAP_STRIDE, _auxiliary, _queues, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$1, _generation$3, _deferred$1, _images$2, _program$29, _buffer$17, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
+var VERTEX_SHADER, FRAGMENT_SHADER, MAX_ENTRY_POOL, _entryPool, _drawBuf, _drawRuns, Queue, LIGHTMAP_STRIDE, _auxiliary, _queues, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$1, _generation$3, _deferred$1, _images$2, _program$28, _buffer$16, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
 var init_PrimRenderQueue = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -271265,8 +275989,8 @@ void main(void) {
 			255
 		])
 	}]]);
-	_program$29 = null;
-	_buffer$17 = null;
+	_program$28 = null;
+	_buffer$16 = null;
 	_wrapSampler = null;
 	_clampSampler = null;
 	GL_BLEND = (gl) => ({
@@ -293810,7 +298534,7 @@ var init_StrEffect = __esmMin((() => {
 }));
 // src/Renderer/Effects/Rag/Blind.js
 var f$129, SOURCE_BLEND$34, BLENDED$15, FRAME, HOLE, EDGE$1, Darkness, BLIND_EFFECTS, BlindEffect;
-var init_Blind$2 = __esmMin((() => {
+var init_Blind = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
 	init_RagEffectData();
@@ -320633,7 +325357,7 @@ var init_RagEffectRenderer = __esmMin((() => {
 	init_SpriteEffect();
 	init_CastRing$1();
 	init_RisingFan();
-	init_Blind$2();
+	init_Blind();
 	init_SkillAura();
 	init_FanBeam();
 	init_GroundSong();
@@ -341943,3917 +346667,6 @@ var init_JobClassification = __esmMin((() => {
 		JobConst_default.KARNOS_RIDING
 	]);
 }));
-// src/DB/Status/StatusInfo.js
-var COLOR_TITLE_BUFF, COLOR_TITLE_DEBUFF, COLOR_TITLE_TOGGLE, COLOR_SYSTEM, COLOR_TIME, StatusInfo;
-var init_StatusInfo = __esmMin((() => {
-	init_StatusConst();
-	COLOR_TITLE_BUFF = "rgb(155, 202, 155)";
-	COLOR_TITLE_DEBUFF = "rgb(250, 100, 100)";
-	COLOR_TITLE_TOGGLE = "rgb(190, 190, 250)";
-	COLOR_SYSTEM = "rgb(255, 255,   0)";
-	COLOR_TIME = "rgb(255, 176,  98)";
-	StatusInfo = {};
-	StatusInfo[StatusConst_default.OVERTHRUSTMAX] = {
-		icon: "i_¿À¹ö¸Æ½º.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Maximum Over Thrust", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases weapon damage."],
-			["Increases the possibility of breaking the weapon."]
-		]
-	};
-	StatusInfo[StatusConst_default.SUFFRAGIUM] = {
-		icon: "¼öÁÝÀºÇÏ·çÀÇ¿ì¿ï.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Suffragium", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Reduces cast time."]
-		]
-	};
-	StatusInfo[StatusConst_default.OVERTHRUST] = {
-		icon: "¿À¹öÆ®·¯½ºÆ®.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Over Thrust", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases weapon damage."],
-			["Increases the possibility of breaking the weapon."]
-		]
-	};
-	StatusInfo[StatusConst_default.AUTOBERSERK] = {
-		icon: "±Ý°­ºÒ±«.tga",
-		descript: [["Auto Berserk", COLOR_TITLE_BUFF], ["Rage when close to death"]]
-	};
-	StatusInfo[StatusConst_default.BEYOND_OF_WARCRY] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Warcry of Beyond", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases physical attack power"],
-			["Decreases magic attack power"]
-		]
-	};
-	StatusInfo[StatusConst_default.SWORDREJECT] = {
-		icon: "icon04.tga",
-		descript: [
-			["Sword Reject", COLOR_TITLE_BUFF],
-			["Reflects damage back to attacking monsters"],
-			["(for all monster attacks)"],
-			["Damage received is reduced by 1/2"],
-			["You receive the other 1/2 of damage"]
-		]
-	};
-	StatusInfo[StatusConst_default.MANU_DEF] = {
-		icon: "efst_def.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Manuk's Will", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Decrease physical/magical damage"],
-			["from the monsters in Manuk field"]
-		]
-	};
-	StatusInfo[StatusConst_default.CONCENTRATION] = {
-		icon: "ÁýÁß·ÂÇâ»ó.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Attention Concentration", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases DEX, AGI"],
-			["Reveals nearby hidden enemies"]
-		]
-	};
-	StatusInfo[StatusConst_default.GRIFFON] = {
-		icon: "¶óÀÌµù.tga",
-		descript: [["Riding Griffon", COLOR_TITLE_TOGGLE]]
-	};
-	StatusInfo[StatusConst_default.GS_MADNESSCANCEL] = {
-		icon: "i_madness.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Madness Canceller (Last Stand)", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases ATK"],
-			["Increases Attack Speed"],
-			["Immobilized"]
-		]
-	};
-	StatusInfo[StatusConst_default.GS_ACCURACY] = {
-		icon: "i_accuracy",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Increasing Accuracy (Increase Accuracy)", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Accuracy"],
-			["Increases DEX"],
-			["Increases AGI"]
-		]
-	};
-	StatusInfo[StatusConst_default.FOOD_STR] = {
-		icon: "str_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases STR"]]
-	};
-	StatusInfo[StatusConst_default.HALLUCINATIONWALK] = {
-		icon: "ÇÒ·ç½Ã³×ÀÌ¼Ç¿öÅ©.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Hallucination Walk", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Improves Evasion Rate"],
-			["Chance to evade Magical Damage."]
-		]
-	};
-	StatusInfo[StatusConst_default.STORMKICK_ON] = {
-		icon: "i_stormkick.tga",
-		descript: [
-			["Whirlwind Kick (Tornado Kick)", COLOR_TITLE_BUFF],
-			["When attacking an enemy"],
-			["there is a chance to prepare a Whirlwind Kick"]
-		]
-	};
-	StatusInfo[StatusConst_default.KAUPE] = {
-		icon: "i_kaupe.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Kaupe", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Chance to evade an enemy attack."]
-		]
-	};
-	StatusInfo[StatusConst_default.SHIELDSPELL_DEF] = {
-		icon: "lg_shieldspell_¹æ.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Shield Spell (DEF)", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Invokes a magical spell based on DEF"]
-		]
-	};
-	StatusInfo[StatusConst_default.WARMER] = {
-		icon: "¿ö¸Ó.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Warmer", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Removes Frozen/Freezing status"],
-			["Immunity to Frozen/Freezing status"],
-			["Recovers HP every 3 seconds"]
-		]
-	};
-	StatusInfo[StatusConst_default.PROTECT_MDEF] = {
-		icon: "¸¶¹ý¹æ¾îÆ÷¼Ç.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Magic Armor Potions", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases resistance to magical attacks"]
-		]
-	};
-	StatusInfo[StatusConst_default.STAR_COMFORT] = {
-		icon: "i_starcomfort.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Comfort of the Stars", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases ASPD"]
-		]
-	};
-	StatusInfo[StatusConst_default.FOOD_CRITICALSUCCESSVALUE] = {
-		icon: "gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Improves CRIT"]]
-	};
-	StatusInfo[StatusConst_default.PROPERTYTELEKINESIS] = {
-		icon: "i_p_tele.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [
-			["Warm Wind", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Enchants Weapon with Ghost Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.GLOOMYDAY] = {
-		icon: "¼öÁÝÀºÇÏ·çÀÇ¿ì¿ï.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Gloomy Day", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases the damage of specific skills"],
-			["Reduces FLEE, ASPD"]
-		]
-	};
-	StatusInfo[StatusConst_default.SIRCLEOFNATURE] = {
-		icon: "¼øÈ¯ÇÏ´ÂÀÚ¿¬ÀÇ¼Ò¸®.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Circle of Nature's Sound", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Consumes SP and recovers HP"]
-		]
-	};
-	StatusInfo[StatusConst_default.DEADLYINFECT] = {
-		icon: "µ¥µé¸®ÀÎÆåÆ®.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Deadly Infect", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["When attacking"],
-			["or being attacked"],
-			["your status effects are applies to them"]
-		]
-	};
-	StatusInfo[StatusConst_default.SYMPHONY_LOVE] = {
-		icon: "¿¬ÀÎµéÀ»À§ÇÑ½ÉÆ÷´Ï.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Symphony of Love", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases MDEF"]
-		]
-	};
-	StatusInfo[StatusConst_default.BANDING] = {
-		icon: "lg_banding.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Banding", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Banding status"]
-		]
-	};
-	StatusInfo[StatusConst_default.NJ_BUNSINJYUTSU] = {
-		icon: "i_bunsin.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Illusionary Shadow", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Avoids a certain number of physical attacks"],
-			["Magical attacks cannot be avoided"]
-		]
-	};
-	StatusInfo[StatusConst_default.WUGRIDER] = {
-		icon: "wolfmount.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Warg Rider", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Bows are Disabled"],
-			["Warg Skills are only allowed"]
-		]
-	};
-	StatusInfo[StatusConst_default.ATKER_BLOOD] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["SP Consumption Reduction Potion", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Reduced SP Consumption of skills by 15%"]
-		]
-	};
-	StatusInfo[StatusConst_default.BODYPAINT] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Body Painting", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Reveals hidden enemies"],
-			["Chance to inflict Blind to enemies"],
-			["Reduces Enemy ASPD"]
-		]
-	};
-	StatusInfo[StatusConst_default.NJ_UTSUSEMI] = {
-		icon: "i_maemi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Cicada Skin Shedding", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Avoids a certain number of physical attacks"],
-			["When avoiding, move in the opposite direction of the attacker"]
-		]
-	};
-	StatusInfo[StatusConst_default.POISONINGWEAPON] = {
-		icon: "Æ÷ÀÌÁî´×¿þÆù.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Poisoning Weapon", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Applies the poison coated on your weapon to the target"]
-		]
-	};
-	StatusInfo[StatusConst_default.CASH_DEATHPENALTY] = {
-		icon: "death.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [
-			["Life Insurance", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["No EXP loss upon death"]
-		]
-	};
-	StatusInfo[StatusConst_default.GS_ADJUSTMENT] = {
-		icon: "i_adjustment.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Adjustment", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Reduces HIT"],
-			["Increases FLEE"],
-			["Reduces damage of incoming ranged physical attacks"]
-		]
-	};
-	StatusInfo[StatusConst_default.AUTOSPELL] = {
-		icon: "¿ÀÅä½ºÆç.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Auto Spell", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["When physically attacking"],
-			["the selected skill will automatically cast without casting time."],
-			["SP consumed is 2/3 the regular amount"],
-			["Skill will not cast without sufficient SP"]
-		]
-	};
-	StatusInfo[StatusConst_default.DEC_AGI] = {
-		icon: "¹ÎÃ¸¼º°¨¼Ò.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Decrease Agility", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Reduces Movement Speed"],
-			["Reduces ASPD"]
-		]
-	};
-	StatusInfo[StatusConst_default.NOEQUIPWEAPON] = {
-		icon: "½ºÆ®¸³¿þÆù.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Weapon Off Status", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Weapons cannot be worn"]
-		]
-	};
-	StatusInfo[StatusConst_default.SHIELDSPELL_MDEF] = {
-		icon: "lg_shieldspell_¸¶.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Shield Spell (MDEF)", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Invokes a magical spell based on MDEF"]
-		]
-	};
-	StatusInfo[StatusConst_default.AUTOGUARD] = {
-		icon: "¿ÀÅä°¡µå.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Auto Guard", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Has a chance to block physical attacks"]
-		]
-	};
-	StatusInfo[StatusConst_default.TAROTCARD] = {
-		icon: "i_Å¸·ÎÄ«µå.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Tarot Card of Fate", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Applies one of 14 cards and their effects"]
-		]
-	};
-	StatusInfo[StatusConst_default.FEARBREEZE] = {
-		icon: "ra_fearbreeze.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Fear Breeze", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["When attacking with a bow"],
-			["there is a chance to cause additional attacks"]
-		]
-	};
-	StatusInfo[StatusConst_default.GN_CARTBOOST] = {
-		icon: "icon07.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Cart Boost", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Movement Speed"]
-		]
-	};
-	StatusInfo[StatusConst_default.SHIELDSPELL_REF] = {
-		icon: "lg_shieldspell_¿¬.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Shield Spell (Refine)", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Invokes a magical effect based on refine"]
-		]
-	};
-	StatusInfo[StatusConst_default.FOOD_INT_CASH] = {
-		icon: "int_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases INT"]]
-	};
-	StatusInfo[StatusConst_default.NOEQUIPSHIELD] = {
-		icon: "½ºÆ®¸³½¯µå.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Shield Off Status", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Shields cannot be worn"]
-		]
-	};
-	StatusInfo[StatusConst_default.MELTDOWN] = {
-		icon: "icon03.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Meltdown", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["When attacking a player"],
-			["there is a chance to destroy his/her weapon/armor"],
-			["When attacking a monster"],
-			["the monster's attack and defense are reduced"]
-		]
-	};
-	StatusInfo[StatusConst_default.QUAGMIRE] = {
-		icon: "Äâ±×¸¶ÀÌ¾î.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Quagmire", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Reduces Movement Speed"],
-			["Reduces AGI/DEX"]
-		]
-	};
-	StatusInfo[StatusConst_default.KAIZEL] = {
-		icon: "i_kaizel.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Kaizel", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Cast time not affected by DEX"],
-			["Upon death, you will revive with Kyrie Eleison for 2 seconds"]
-		]
-	};
-	StatusInfo[StatusConst_default.CR_SHRINK] = {
-		icon: "i_shrink.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Shrink", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["When Autoguarding attacks"],
-			["there is a chance to push the attack back"]
-		]
-	};
-	StatusInfo[StatusConst_default.FOOD_VIT] = {
-		icon: "vit_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases VIT"]]
-	};
-	StatusInfo[StatusConst_default.PARRYING] = {
-		icon: "icon10.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Parrying", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Blocks physical attacks by chance"]
-		]
-	};
-	StatusInfo[StatusConst_default.PROTECTWEAPON] = {
-		icon: "ÄÉ¹ÌÄÃÇÁ·ÎÅØ¼Ç[¿þÆù].tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Chemical Protection (Weapon)", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Prevents weapon from being stripped/broken"]
-		]
-	};
-	StatusInfo[StatusConst_default.FOOD_AGI] = {
-		icon: "agi_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases AGI"]]
-	};
-	StatusInfo[StatusConst_default.INC_AGI] = {
-		icon: "¹ÎÃ¸¼ºÁõ°¡.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Increase agility", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Movement Speed"],
-			["Increases Attack Speed"]
-		]
-	};
-	StatusInfo[StatusConst_default.SHOUT] = {
-		icon: "°í¼ºÁö¸£±â.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Loud Exclamation (Crazy Uproar)", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases STR"]
-		]
-	};
-	StatusInfo[StatusConst_default.CASH_RECEIVEITEM] = {
-		icon: "item.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [
-			["%s", COLOR_TIME],
-			["When killing monsters"],
-			["the drop chance is doubled"]
-		]
-	};
-	StatusInfo[StatusConst_default.SPL_DEF] = {
-		icon: "efst_def.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Honey Jam", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Decrease Physical, Magical damage received"],
-			["from the monsters in Splendid field"]
-		]
-	};
-	StatusInfo[StatusConst_default.ILLUSION] = {
-		icon: "È¯°¢.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Illusion", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Screen distortion"],
-			["Shows more damage"],
-			["Randomly interrupts casting"]
-		]
-	};
-	StatusInfo[StatusConst_default.HOVERING] = {
-		icon: "È£¹ö¸µ.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Hovering", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Traps and some ground skills do not have any effect"]
-		]
-	};
-	StatusInfo[StatusConst_default.BENEDICTIO] = {
-		icon: "¼ºÃ¼°­º¹.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Enchants Armor with Holy Property"]]
-	};
-	StatusInfo[StatusConst_default.WEAPONBLOCKING] = {
-		icon: "¿þÆùºí·ÎÅ·.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Weapon Blocking", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["When hit by close range physical attacks"],
-			["there is a chance to nullify the damage"]
-		]
-	};
-	StatusInfo[StatusConst_default.ANGELUS] = {
-		icon: "¾ÈÁ©·ç½º.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Angelus", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases VIT DEF"]
-		]
-	};
-	StatusInfo[StatusConst_default.MARSHOFABYSS] = {
-		icon: "marshofabyss.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Marsh of Abyss", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Slows Movement"],
-			["Reduces DEF, Flee"]
-		]
-	};
-	StatusInfo[StatusConst_default.STEALTHFIELD] = {
-		icon: "½ºÅÚ½ºÇÊµå.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Stealth Field", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Cloaks everyone in a radius around caster"],
-			["Consumes SP while active"],
-			["Reduces Movement Speed"]
-		]
-	};
-	StatusInfo[StatusConst_default.ADRENALINE2] = {
-		icon: "¾Æµå·¹³¯¸°·¯½¬.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Full Adrenaline Rush", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Weapon ASPD except Bows"]
-		]
-	};
-	StatusInfo[StatusConst_default.MANU_MATK] = {
-		icon: "efst_matk.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Manuk's Faith", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increase Magical attack against"],
-			["all monsters in Manuk Field"]
-		]
-	};
-	StatusInfo[StatusConst_default.NOEQUIPARMOR] = {
-		icon: "½ºÆ®¸³¾Æ¸Ó.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Armor Off Status", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Armor cannot be worn"]
-		]
-	};
-	StatusInfo[StatusConst_default.RENOVATIO] = {
-		icon: "·¹³ë¹ÙÆ¼¿À.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Renovatio", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Recovers HP every 5 seconds"],
-			["When used on Undead monsters"],
-			["it deals high damage according to skill level"]
-		]
-	};
-	StatusInfo[StatusConst_default.HIDING] = {
-		icon: "ÇÏÀÌµù.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Hiding", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Avoids enemy attacks by hiding in the ground"],
-			["Can be discovered with detection skills"]
-		]
-	};
-	StatusInfo[StatusConst_default.WEIGHTOVER50] = {
-		icon: "¹«°Ô50ÀÌ»ó.tga",
-		descript: [["Overweight 50%", COLOR_TITLE_DEBUFF], ["HP/SP will not be restored"]]
-	};
-	StatusInfo[StatusConst_default.STRUP] = {
-		icon: "i_run.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Spurt", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases STR"],
-			["if the user is unequipped"],
-			["and the skill level is high enough"]
-		]
-	};
-	StatusInfo[StatusConst_default.NOEQUIPHELM] = {
-		icon: "½ºÆ®¸³Çï¸§.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Headgear Off Status", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Headgear cannot be worn"]
-		]
-	};
-	StatusInfo[StatusConst_default.ATTHASTE_POTION3] = {
-		icon: "°ø¼Ó¹°¾à.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [
-			["Berserk Potion", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases ASPD"]
-		]
-	};
-	StatusInfo[StatusConst_default.ENDURE] = {
-		icon: "ÀÎµà¾î.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Endure", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Enables attacking and movement"],
-			["while receiving damage"]
-		]
-	};
-	StatusInfo[StatusConst_default.TURNKICK_ON] = {
-		icon: "i_turnkick.tga",
-		descript: [
-			["Ready Turn Kick", COLOR_TITLE_BUFF],
-			["When attacking,"],
-			["there's a chance to prepare a Turn Kick"]
-		]
-	};
-	StatusInfo[StatusConst_default.ENCHANTPOISON] = {
-		icon: "ÀÎÂùÆ®Æ÷ÀÌÁð.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Enchant Poison", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Enchants Weapon with Poison Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.SPL_ATK] = {
-		icon: "efst_atk.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Pinguicula's Pickled Fruit", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increase physical ATK against"],
-			["all monsters in Splendid fields"]
-		]
-	};
-	StatusInfo[StatusConst_default.BLESSING] = {
-		icon: "ºí·¹½Ì.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Blessing", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases DEX, INT and STR"],
-			["Recovers from a few status effects"]
-		]
-	};
-	StatusInfo[StatusConst_default.ONEHANDQUICKEN] = {
-		icon: "i_onehand.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["One-hand Quicken", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Using One-handed Weapon"],
-			["Increases ASPD"]
-		]
-	};
-	StatusInfo[StatusConst_default.SPEARQUICKEN] = {
-		icon: "½ºÇÇ¾îÄûÅ«.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Spear Quicken", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increase ASPD when using Spear"],
-			["Increase Critical rate"],
-			["Increase Flee"]
-		]
-	};
-	StatusInfo[StatusConst_default.BROKENWEAPON] = {
-		icon: "¹«±âÆÄ±«.tga",
-		descript: [["Weapon is damaged.", COLOR_TITLE_DEBUFF]]
-	};
-	StatusInfo[StatusConst_default.ASSUMPTIO] = {
-		icon: "icon05.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Assumptio", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Reduces damage taken"]
-		]
-	};
-	StatusInfo[StatusConst_default.MAXIMIZE] = {
-		icon: "¸Æ½Ã¸¶ÀÌÁîÆÄ¿ö.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Maximize Power", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases damage to the maximum"],
-			["Drains SP over time"]
-		]
-	};
-	StatusInfo[StatusConst_default.PROTECTSHIELD] = {
-		icon: "ÄÉ¹ÌÄÃÇÁ·ÎÅØ¼Ç[½¯µå].tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Chemical Protection (Shield)", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Prevents shield from being stripped/broken"]
-		]
-	};
-	StatusInfo[StatusConst_default.MAGNIFICAT] = {
-		icon: "¸¶´ÏÇÇÄ±.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Magnificat", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases natural SP Recovery Speed"]
-		]
-	};
-	StatusInfo[StatusConst_default.ATTHASTE_POTION1] = {
-		icon: "°ø¼Ó¹°¾à.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Concentration Potion", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases ASPD"]
-		]
-	};
-	StatusInfo[StatusConst_default.POISONREACT] = {
-		icon: "Æ÷ÀÌÁð¸®¾×Æ®.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Poison React", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Counters a Poison attack with a one-time attack"],
-			["When hit by a physical non-poison attack,"],
-			["there is a chance to cast Envenom on target"]
-		]
-	};
-	StatusInfo[StatusConst_default.MOVHASTE_HORSE] = {
-		icon: "¹ÎÃ¸¼ºÁõ°¡.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases Movement Speed"]]
-	};
-	StatusInfo[StatusConst_default.CRESCENTELBOW] = {
-		icon: "±â¸®¿¡¿¤·¹ÀÌ¼Õ.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Crescent Elbow", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Attempts to counter opponent's attack"],
-			["Knocks back opponent and deals damage"],
-			["You still take some of the damage"],
-			["Does not affect boss monsters", COLOR_SYSTEM]
-		]
-	};
-	StatusInfo[StatusConst_default.SONG_OF_MANA] = {
-		icon: "¸¶³ªÀÇ³ë·¡.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Song of Mana", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Recovers SP every 5 seconds"]
-		]
-	};
-	StatusInfo[StatusConst_default.KAAHI] = {
-		icon: "i_kaahi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Kaahi", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Whenever you are hit by non-skills"],
-			["SP is consumed and HP is recovered"]
-		]
-	};
-	StatusInfo[StatusConst_default.ECHOSONG] = {
-		icon: "¸¶½ºÄ¿·¹ÀÌµå.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Echo Song", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases DEF"]
-		]
-	};
-	StatusInfo[StatusConst_default.PRESERVE] = {
-		icon: "i_ÇÁ¸®Àúºê.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Preserve", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Allows you to keep copied skill"]
-		]
-	};
-	StatusInfo[StatusConst_default.WEAPONPERFECT] = {
-		icon: "¿þÆùÆÛÆå¼Ç.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Weapon Perfection", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Applies 100% damage to"],
-			["small, medium and large monsters"]
-		]
-	};
-	StatusInfo[StatusConst_default.PROVOKE] = {
-		icon: "ÇÁ·Îº¸Å©.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Provoke", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Reduces VIT DEF"],
-			["Increases ATK"]
-		]
-	};
-	StatusInfo[StatusConst_default.MOVHASTE_POTION] = {
-		icon: "¹ÎÃ¸¼ºÁõ°¡.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases Movement Speed"]]
-	};
-	StatusInfo[StatusConst_default.EDP] = {
-		icon: "i_Ä¡µ¶.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Enchant Deadly Poison", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Applies a deadly poison to weapon"],
-			["Damage increase does not apply to boss monsters", COLOR_SYSTEM]
-		]
-	};
-	StatusInfo[StatusConst_default.JOINTBEAT] = {
-		icon: "°üÀý°ø°Ý.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Joint Beat", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Applies various status effects"],
-			["due to joint damage."]
-		]
-	};
-	StatusInfo[StatusConst_default.PROVIDENCE] = {
-		icon: "½ÅÀÇ¶æ.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Providence", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increased resistance"],
-			["to undead and demon monsters"]
-		]
-	};
-	StatusInfo[StatusConst_default.FIGHTINGSPIRIT] = {
-		icon: "rk_eisir.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Rune Stone: Fighting Spirit", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases ATK"],
-			["Increases ASPD of caster"]
-		]
-	};
-	StatusInfo[StatusConst_default.FOOD_VIT_CASH] = {
-		icon: "vit_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases VIT"]]
-	};
-	StatusInfo[StatusConst_default.SATURDAY_NIGHT_FEVER] = {
-		icon: "»õÅÍµ¥ÀÌ³ªÀÌÆ®ÇÇ¹ö.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [
-			["Wild", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Decreases HP/SP per 3 seconds"],
-			["Damage increased, Defense and Evasion dropped"],
-			["Skills and items cannot be used."]
-		]
-	};
-	StatusInfo[StatusConst_default.TRUESIGHT] = {
-		icon: "icon09.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["True Sight", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases all stats"],
-			["Increases ATK, HIT, CRIT"]
-		]
-	};
-	StatusInfo[StatusConst_default.CASH_PLUSONLYJOBEXP] = {
-		icon: "job.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases Job EXP acquired."]]
-	};
-	StatusInfo[StatusConst_default.ARMOR_PROPERTY] = {
-		icon: "Ä³½Ã°©¿Ê¼Ó¼ººÎ¿©.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Armor Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Changes your Elemental Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.TENSIONRELAX] = {
-		icon: "icon08.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Tension Relax", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases natural HP recovery"]
-		]
-	};
-	StatusInfo[StatusConst_default.DEATHHURT] = {
-		icon: "»óÃ³¿À¿°µ¶.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Death Hurt (Contaminated Wound Poison)", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Reduces effects of healing skills"]
-		]
-	};
-	StatusInfo[StatusConst_default.IMPOSITIO] = {
-		icon: "ÀÓÆ÷½ÃÆ¼¿À¸¶´©½º.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Impositio Manus", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Weapon damage"]
-		]
-	};
-	StatusInfo[StatusConst_default.LEECHESEND] = {
-		icon: "°Å¸Ó¸®.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Leech End", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Drains HP every second"]
-		]
-	};
-	StatusInfo[StatusConst_default.REPRODUCE] = {
-		icon: "¸®ÇÁ·Îµà½º.tga",
-		descript: [
-			["Reproduce", COLOR_TITLE_BUFF],
-			["Activates when targetted by a skill"],
-			["Only one skill can be learnt"]
-		]
-	};
-	StatusInfo[StatusConst_default.ACCELERATION] = {
-		icon: "¿¢¼¿·¹ÀÌ¼Ç.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Acceleration", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases movement speed of the Magic Gear"]
-		]
-	};
-	StatusInfo[StatusConst_default.NJ_NEN] = {
-		icon: "i_nen.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Soul", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases INT, STR"]
-		]
-	};
-	StatusInfo[StatusConst_default.FORCEOFVANGUARD] = {
-		icon: "Æ÷½º¿Àºê¹ð°¡µå.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Force of Vanguard", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Max HP, Defense increased"],
-			["When physicalled attacked there is a chance to earn a rage counter"],
-			["SP consumed while active"]
-		]
-	};
-	StatusInfo[StatusConst_default.RG_CCONFINE_M] = {
-		icon: "i_closeconfine.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Close Confine", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Both Players cannot Move"],
-			["Increases FLEE"],
-			["Does not affect boss monsters", COLOR_SYSTEM]
-		]
-	};
-	StatusInfo[StatusConst_default.TRICKDEAD] = {
-		icon: "Á×ÀºÃ´ÇÏ±â.tga",
-		descript: [["Trick Dead (Play Dead)", COLOR_TITLE_TOGGLE], ["Pretend Dead Status"]]
-	};
-	StatusInfo[StatusConst_default.PROPERTYWATER] = {
-		icon: "ÇÁ·Î½ºÆ®¿þÆù.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Frost Weapon (Endow Tsunami)", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Enchants Weapon with Water Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.ADORAMUS] = {
-		icon: "¹ÎÃ¸¼º°¨¼Ò.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Adoramus", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Blinds and reduces Movement Speed"]
-		]
-	};
-	StatusInfo[StatusConst_default.GENTLETOUCH_ENERGYGAIN] = {
-		icon: "Á¡Ç÷±¸.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Gentle Touch - Energy Gain", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["When attacked or when attacking, there is a chance to"],
-			["earn a Spirit Sphere"]
-		]
-	};
-	StatusInfo[StatusConst_default.NEUTRALBARRIER] = {
-		icon: "´ºÆ®·²¹è¸®¾î.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Neutral Barrier", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["DEF/MDEF up"],
-			["Neutralizes ranged attacks"]
-		]
-	};
-	StatusInfo[StatusConst_default.EARTHSCROLL] = {
-		icon: "±Û·Î¸®¾Æ.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Happy Break (Enjoyable Rest)", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["When sitting with another Taekwon"],
-			["A certain amount of SP is regained"],
-			["Chance for Earth Spike scrolls to not be destroyed when used"]
-		]
-	};
-	StatusInfo[StatusConst_default.FALCON] = {
-		icon: "ÆÈÄÜ.tga",
-		descript: [["Falconry Mastery", COLOR_TITLE_TOGGLE], ["Falcon Rental"]]
-	};
-	StatusInfo[StatusConst_default.TWOHANDQUICKEN] = {
-		icon: "ÅõÇÚµåÄûÅ«.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Two Hand Quicken", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["When using two handed weapons,"],
-			["increases ASPD"]
-		]
-	};
-	StatusInfo[StatusConst_default.SUN_COMFORT] = {
-		icon: "i_suncomfort.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Comfort of the Sun", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Improves VIT DEF"]
-		]
-	};
-	StatusInfo[StatusConst_default.KYRIE] = {
-		icon: "±â¸®¿¡¿¤·¹ÀÌ¼Õ.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Kyrie Eleison", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["A defensive barrier that blocks a certain number of attacks"]
-		]
-	};
-	StatusInfo[StatusConst_default.PROTECTARMOR] = {
-		icon: "ÄÉ¹ÌÄÃÇÁ·ÎÅØ¼Ç[¾Æ¸Ó].tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Chemical Protection (Armor)", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Prevents body Armor from being stripped/broken"]
-		]
-	};
-	StatusInfo[StatusConst_default.GIANTGROWTH] = {
-		icon: "rk_turisuss.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Rune Stone: Giant Growth", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases STR"],
-			["There is a chance to vastly increase damage"],
-			["of close range physical attacks"],
-			["Chance to destroy weapon with each hit"]
-		]
-	};
-	StatusInfo[StatusConst_default.STR_SCROLL] = {
-		icon: "str_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases STR"]]
-	};
-	StatusInfo[StatusConst_default.AB_SECRAMENT] = {
-		icon: "¼¼Å©¶ó¸àÆ®.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Sacrament", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Reduces fixed casting time"]
-		]
-	};
-	StatusInfo[StatusConst_default.PARALYSE] = {
-		icon: "°¨°¢¸¶ºñµ¶.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Paralyze", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Reduces Attack Speed"],
-			["Reduces FLEE"],
-			["Reduces Movement Speed"]
-		]
-	};
-	StatusInfo[StatusConst_default.PROPERTYGROUND] = {
-		icon: "»çÀÌÁî¹Í¿þÆù.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Seismic Weapon", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Enchants Weapon with Earth Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.DOUBLECASTING] = {
-		icon: "i_´õºíÄ³½ºÆÃ.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Double Casting", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["When casting a Bolt Skill"],
-			["there is a chance to cast another automatically"]
-		]
-	};
-	StatusInfo[StatusConst_default.RG_CCONFINE_S] = {
-		icon: "i_closeconfine.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Close Confine", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Both Players cannot Move"],
-			["Increases FLEE"],
-			["Does not affect Boss"]
-		]
-	};
-	StatusInfo[StatusConst_default.OVERHEAT] = {
-		icon: "¿À¹öÈ÷Æ®.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [
-			["Over Heat", COLOR_TITLE_BUFF],
-			["Heating caused by skill use"],
-			["Drains HP every second"]
-		]
-	};
-	StatusInfo[StatusConst_default.SPL_MATK] = {
-		icon: "efst_matk.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Cornus's Tear", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increase Magical attack against"],
-			["all monsters in Splendide fields"]
-		]
-	};
-	StatusInfo[StatusConst_default.DEEP_SLEEP] = {
-		icon: "¾È½ÄÀÇÀÚÀå°¡.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Deep Sleep Status", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Damage Received by 1.5 times"],
-			["Recovers HP/SP every 2 seconds"]
-		]
-	};
-	StatusInfo[StatusConst_default.RECOGNIZEDSPELL] = {
-		icon: "recognizespell.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Recognized Spell", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Magic Skills deals Max Damage"],
-			["All skills consumes more SP"]
-		]
-	};
-	StatusInfo[StatusConst_default.TARGET_ASPD] = {
-		icon: "plusmagicpower.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Max SP increased, SP consumption reduced"]]
-	};
-	StatusInfo[StatusConst_default.FOOD_BASICAVOIDANCE] = {
-		icon: "gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Improves FLEE"]]
-	};
-	StatusInfo[StatusConst_default.DEFENDER] = {
-		icon: "µðÆæ´õ.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Defender (Defending Aura)", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Reduce Damage from Ranged Physical Attack"],
-			["Reduces Movement Speed and Attack Speed"]
-		]
-	};
-	StatusInfo[StatusConst_default.WEAPONPROPERTY] = {
-		icon: "¿¬¸¶Á¦.tga",
-		haveTimeLimit: 0,
-		descript: [["Granted a weapon property"]]
-	};
-	StatusInfo[StatusConst_default.S_LIFEPOTION] = {
-		icon: "¼ÒÇü»ý¸í¼ö.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Small Life Potion", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Recoverys HP every 5 seconds"],
-			["No effect if Berserk State is active"]
-		]
-	};
-	StatusInfo[StatusConst_default.FOOD_LUK] = {
-		icon: "luk_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases LUK"]]
-	};
-	StatusInfo[StatusConst_default.BLOODING] = {
-		icon: "ÃâÇ÷»óÅÂ.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Bleeding", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["HP, SP recovery disabled"],
-			["HP lost every 10 seconds"]
-		]
-	};
-	StatusInfo[StatusConst_default.REFRESH] = {
-		icon: "rk_nauthiz.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Rune Stone: Refresh", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Removes all debuffs when cast"],
-			["Grants immunity to debuffs"],
-			["Recovers a certain amount of HP"]
-		]
-	};
-	StatusInfo[StatusConst_default.FOOD_LUK_CASH] = {
-		icon: "luk_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases LUK"]]
-	};
-	StatusInfo[StatusConst_default.BROKENARMOR] = {
-		icon: "°©¿ÊÆÄ±«.tga",
-		descript: [["Armor is damaged", COLOR_TITLE_DEBUFF]]
-	};
-	StatusInfo[StatusConst_default.DODGE_ON] = {
-		icon: "i_dodge.tga",
-		descript: [
-			["Dodge", COLOR_TITLE_BUFF],
-			["Allows Flying Kick to be used as a counter"],
-			["When receiving enemy magic attack"],
-			["there is a chance of completely avoiding it"],
-			["If Spurt is also active"],
-			["chance of avoiding physical attacks as well"]
-		]
-	};
-	StatusInfo[StatusConst_default.TARGET_BLOOD] = {
-		icon: "¼ÒÇü»ý¸í¼ö.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Resistance Potion", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases resistance to"],
-			["Stun, Frozen, Stone, Sleep, Silence"],
-			["Blind, Curse, Poison, Bleeding, Confusion"]
-		]
-	};
-	StatusInfo[StatusConst_default.MELODYOFSINK] = {
-		icon: "¸á·Îµð¿Àºê½ÌÅ©.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Melody of Sink", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Magical Damage"],
-			["Decreases Physical Damage"]
-		]
-	};
-	StatusInfo[StatusConst_default.CRUCIS] = {
-		icon: "½Ã±×³ÑÅ©·ç½Ã½º.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Signum Crucis", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Reduces Undead and Demon monsters DEF"]
-		]
-	};
-	StatusInfo[StatusConst_default.SLOWCAST] = {
-		icon: "slowcast.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Slow Cast", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Increases Casting Time"]
-		]
-	};
-	StatusInfo[StatusConst_default.PROPERTYWIND] = {
-		icon: "¶óÀÌÆ®´×·Î´õ.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Lightning Loader", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Enchants Weapon with Wind Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.ENCHANTBLADE] = {
-		icon: "rk_enchant.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Enchant Blade", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Adds magic damage to physical attacks"]
-		]
-	};
-	StatusInfo[StatusConst_default.ADRENALINE] = {
-		icon: "¾Æµå·¹³¯¸°·¯½¬.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Adrenaline Rush", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Attack Speed of"],
-			["Axes and Mace weapons"]
-		]
-	};
-	StatusInfo[StatusConst_default.MAGICMUSHROOM] = {
-		icon: "¿ôÀ½¹ö¼¸.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Magic Mushroom (Laughing Poison Mushroom)", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Uses Smile Emoticon"],
-			["Casts random spells every 4 seconds"],
-			["Drains HP every 4 seconds"]
-		]
-	};
-	StatusInfo[StatusConst_default.CASH_PLUSEXP] = {
-		icon: "exp.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases acquired EXP"]]
-	};
-	StatusInfo[StatusConst_default.ATTHASTE_POTION2] = {
-		icon: "°ø¼Ó¹°¾à.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Awakening Potion", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases ASPD"]
-		]
-	};
-	StatusInfo[StatusConst_default.TOXIN] = {
-		icon: "½Å°æ¸¶ºñµ¶.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Toxin", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Interferes with skills every 10 seconds"],
-			["Phen card is ignored"],
-			["Every 10 seconds, SP is consumed"]
-		]
-	};
-	StatusInfo[StatusConst_default.RAISINGDRAGON] = {
-		icon: "Àá·æ½ÂÃµ.tga",
-		descript: [
-			["Rising Dragon", COLOR_TITLE_BUFF],
-			["Maximum Spheres Increased"],
-			["Increases Maximum HP/SP"],
-			["Increases Attack Speed"],
-			["Maintains Fury State"],
-			["Slowly Drains HP per seconds"]
-		]
-	};
-	StatusInfo[StatusConst_default.HARMONIZE] = {
-		icon: "ÇÏ¸ð³ªÀÌÁî.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Harmonize", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases all Stats"]
-		]
-	};
-	StatusInfo[StatusConst_default.CHASEWALK2] = {
-		icon: "i_Ã¼ÀÌ½ºÈû.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases STR"]]
-	};
-	StatusInfo[StatusConst_default.FOOD_STR_CASH] = {
-		icon: "str_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases STR"]]
-	};
-	StatusInfo[StatusConst_default.CLOAKINGEXCEED] = {
-		icon: "Æ÷ÀÌÁî´×¿þÆù.tga",
-		descript: [
-			["Cloaking Exceed", COLOR_TITLE_BUFF],
-			["Hides from Insects and Demon types too."],
-			["Remains hidden until a certain number of hits received."],
-			["Increases Movement Speed"]
-		]
-	};
-	StatusInfo[StatusConst_default.ASSUMPTIO2] = {
-		icon: "icon05.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Assumptio", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Defense"]
-		]
-	};
-	StatusInfo[StatusConst_default.THORNS_TRAP] = {
-		icon: "°¡½Ã³ª¹«µ£.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Thorn Trap", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Periodically applies damage"]
-		]
-	};
-	StatusInfo[StatusConst_default.SLOWPOISON] = {
-		icon: "½½·Î¿ìÆ÷ÀÌÁð.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Slow Poison", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Temporarily stops Poison Damage"]
-		]
-	};
-	StatusInfo[StatusConst_default.CLOAKING] = {
-		icon: "Å¬·ÎÅ·.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Cloaking", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Invisible"]
-		]
-	};
-	StatusInfo[StatusConst_default.PARTYFLEE] = {
-		icon: "icon06.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases Flee Rate"]]
-	};
-	StatusInfo[StatusConst_default.CRITICALPERCENT] = {
-		icon: "½ºÆ®¶óÀÌÅ·.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Varnish", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Critical"]
-		]
-	};
-	StatusInfo[StatusConst_default.INSPIRATION] = {
-		icon: "lg_inspiration.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Inspiration", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Hit rate, Stats, Damage, Max HP increased"],
-			["All buffs and status effects removed"],
-			["Drains HP, SP over time"],
-			["Cannot receive status effects"],
-			["Lose a percentage of your EXP"]
-		]
-	};
-	StatusInfo[StatusConst_default.UNLIMITED_HUMMING_VOICE] = {
-		icon: "¾ð¸®¹ÌÆ¼µåÇã¹Öº¸ÀÌ½º.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Unlimited Humming Voice", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Affected target's skills"],
-			["increase their SP consumption"]
-		]
-	};
-	StatusInfo[StatusConst_default.FOOD_DEX] = {
-		icon: "dex_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases DEX"]]
-	};
-	StatusInfo[StatusConst_default.ANALYZE] = {
-		icon: "¾Ö³Î¶óÀÌÁî.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Analyze", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Reduces Physical and Magical Defense"]
-		]
-	};
-	StatusInfo[StatusConst_default.GENTLETOUCH_REVITALIZE] = {
-		icon: "Á¡Ç÷È°.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Gentle Touch - Revitalize", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases VIT, Max HP"],
-			["Increases DEF"],
-			["Increases natural HP Recovery"],
-			["Movement speed increased"]
-		]
-	};
-	StatusInfo[StatusConst_default.COUNTER_ON] = {
-		icon: "i_counter.tga",
-		descript: [
-			["Prepare Counter Kick", COLOR_TITLE_BUFF],
-			["Hit an enemy"],
-			["to be ready for a counter kick"]
-		]
-	};
-	StatusInfo[StatusConst_default.GLORIA] = {
-		icon: "±Û·Î¸®¾Æ.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Gloria", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases LUK"]
-		]
-	};
-	StatusInfo[StatusConst_default.RUSH_WINDMILL] = {
-		icon: "Ç³Â÷¸¦ÇâÇØµ¹°Ý.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Rush Windmill Attack", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Damage"]
-		]
-	};
-	StatusInfo[StatusConst_default.PYREXIA] = {
-		icon: "¿­º´µ¶.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Pyrexia", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Dark and Hallucinating state"]
-		]
-	};
-	StatusInfo[StatusConst_default.DANCE_WITH_WUG] = {
-		icon: "¿ö±×¿ÍÇÔ²²ÃãÀ».tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Dance With Warg", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases ASPD"],
-			["Reduces Fixed casting time"]
-		]
-	};
-	StatusInfo[StatusConst_default.SWING] = {
-		icon: "½ºÀ®´í½º.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Swing Dance", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Movement Speed"],
-			["Increases ASPD"]
-		]
-	};
-	StatusInfo[StatusConst_default.MOON_COMFORT] = {
-		icon: "i_mooncomfort.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Comfort of the Moon", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Improves FLEE"]
-		]
-	};
-	StatusInfo[StatusConst_default.MOONLIT_SERENADE] = {
-		icon: "´ÞºûÀÇ¼¼·¹³ªµ¥.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Moonlit Serenade", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases damage of magic skills"]
-		]
-	};
-	StatusInfo[StatusConst_default.GENTLETOUCH_CHANGE] = {
-		icon: "Á¡Ç÷¹Ý.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Gentle Touch - Change", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Reduces DEF and MDEF"],
-			["Increases Damage and ASPD"]
-		]
-	};
-	StatusInfo[StatusConst_default.STRIPACCESSARY] = {
-		icon: "½ºÆ®¸³¾×¼¼¼­¸®.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Accessory Off Status", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Cannot Equip Accessories"]
-		]
-	};
-	StatusInfo[StatusConst_default.PROPERTYUNDEAD] = {
-		icon: "bd_undead.tga",
-		haveTimeLimit: 1,
-		descript: [["Enchants Armor with Undead Property"]]
-	};
-	StatusInfo[StatusConst_default.INVISIBILITY] = {
-		icon: "ÀÎºñÁöºô¸®Æ¼.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Invisibility", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Conceals yourself from view"],
-			["All attacks become Ghost Lvl 1 property"],
-			["Drains SP"],
-			["Skills and items cannot be used"]
-		]
-	};
-	StatusInfo[StatusConst_default.ABUNDANCE] = {
-		icon: "rk_uruz.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Rune Stone: Abundance", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Recovers SP every 10 seconds"]
-		]
-	};
-	StatusInfo[StatusConst_default.FOOD_BASICHIT] = {
-		icon: "gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Improves HIT"]]
-	};
-	StatusInfo[StatusConst_default.FOOD_AGI_CASH] = {
-		icon: "agi_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases AGI"]]
-	};
-	StatusInfo[StatusConst_default.SHADOWFORM] = {
-		icon: "½¦µµ¿ìÆû.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Shadow Form", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["For a certain number of hits"],
-			["have a target take the damage instead"]
-		]
-	};
-	StatusInfo[StatusConst_default.AUTOSHADOWSPELL] = {
-		icon: "¿ÀÅä½¦µµ¿ì½ºÆç.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Auto Shadow Spell", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Automatically casts"],
-			["an available magic spell"]
-		]
-	};
-	StatusInfo[StatusConst_default.SHAPESHIFT] = {
-		icon: "¼ÎÀÌÇÁ½¬ÇÁÆ®.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Shape Shift", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Changes your Mado Gear elemental property"]
-		]
-	};
-	StatusInfo[StatusConst_default.MANU_ATK] = {
-		icon: "efst_atk.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Manuk's Golden Chance", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increase physical attack against"],
-			["all monsters in Manuk fields"]
-		]
-	};
-	StatusInfo[StatusConst_default.MARIONETTE_MASTER] = {
-		icon: "icon01.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Marionette Control (caster)", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Passes the stats"],
-			["to a Player"]
-		]
-	};
-	StatusInfo[StatusConst_default.MARIONETTE] = {
-		icon: "icon01.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Marionette Control (target)", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Target Player"],
-			["who receives the stats"]
-		]
-	};
-	StatusInfo[StatusConst_default.WZ_SIGHTBLASTER] = {
-		icon: "i_sightblaster.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Sight Blaster", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Attacks an enemy with a single attack"],
-			["that ventures too close"]
-		]
-	};
-	StatusInfo[StatusConst_default.LEXAETERNA] = {
-		icon: "·º½º¿¡Å×¸£³ª.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Lex Aeterna", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Doubles damage of the next attack"]
-		]
-	};
-	StatusInfo[StatusConst_default.INFRAREDSCAN] = {
-		icon: "ÀÎÇÁ¶ó·¹µå½ºÄµ.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Infrared Scan", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Discovers targets in hiding"],
-			["Chance to Reduce FLEE of nearby enemy"]
-		]
-	};
-	StatusInfo[StatusConst_default.INT_SCROLL] = {
-		icon: "int_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases INT"]]
-	};
-	StatusInfo[StatusConst_default.ASPERSIO] = {
-		icon: "¾Æ½ºÆä¸£½Ã¿À.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Aspersio", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Enchants Weapon with Holy Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.MOVHASTE_INFINITY] = {
-		icon: "¹ÎÃ¸¼ºÁõ°¡.tga",
-		descript: [["Increases Movement Speed"]]
-	};
-	StatusInfo[StatusConst_default.LERADS_DEW] = {
-		icon: "·¹¶óµåÀÇÀÌ½½.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Lerad's Dew", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Max HP"]
-		]
-	};
-	StatusInfo[StatusConst_default.FOOD_INT] = {
-		icon: "int_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases INT"]]
-	};
-	StatusInfo[StatusConst_default.VENOMBLEED] = {
-		icon: "¼è¾àµ¶.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Venom Bleed", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Reduces Max HP"]
-		]
-	};
-	StatusInfo[StatusConst_default.GS_GATLINGFEVER] = {
-		icon: "i_fever.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Gatling Fever", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Damage and ASPD"],
-			["Reduces Movement Speed"]
-		]
-	};
-	StatusInfo[StatusConst_default.VITALITYACTIVATION] = {
-		icon: "rk_isha.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Rune Stone: Vitality Activation", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["To the caster,"],
-			["Increases Healing skills and Item effects"],
-			["Stops SP regeneration"],
-			["Reduces SP recovery item effects"]
-		]
-	};
-	StatusInfo[StatusConst_default.STONEHARDSKIN] = {
-		icon: "rk_hagalaz.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Rune Stone: Stone Hard Skin", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Resists damage equal to the HP consumed when casting"],
-			["Players that attack you with weapons"],
-			["will break them by chance."],
-			["On monsters, they will have reduced ATK for 10 seconds"]
-		]
-	};
-	StatusInfo[StatusConst_default.WEIGHTOVER90] = {
-		icon: "¹«°Ô90ÀÌ»ó.tga",
-		descript: [
-			["Overweight 90%", COLOR_TITLE_DEBUFF],
-			["HP/SP will not be restored"],
-			["Attacks/Skills are disabled"]
-		]
-	};
-	StatusInfo[StatusConst_default.PROTECTHELM] = {
-		icon: "ÄÉ¹ÌÄÃÇÁ·ÎÅØ¼Ç[Çï¸§].tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Chemical Protection Helm (Biochemical Helm)", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Protect helm from being destroyed"]
-		]
-	};
-	StatusInfo[StatusConst_default.PLUSAVOIDVALUE] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Cup of Welcome", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increase Perfect Dodge by 20"]
-		]
-	};
-	StatusInfo[StatusConst_default.OBLIVIONCURSE] = {
-		icon: "¸Á°¢ÀÇÀç.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Oblivion Curse", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Oblivion status"]
-		]
-	};
-	StatusInfo[StatusConst_default.HEALPLUS] = {
-		icon: "ÁßÇü»ý¸í¼ö.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Enhanced Healing Potion", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["When healing via recovery items"],
-			["the healing effect is increased"]
-		]
-	};
-	StatusInfo[StatusConst_default.PROTECT_DEF] = {
-		icon: "gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Defense Protection", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases physical DEF"]
-		]
-	};
-	StatusInfo[StatusConst_default.CRITICALWOUND] = {
-		icon: "criticalwound.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Critical Wounds", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Reduces effects of healing skills"]
-		]
-	};
-	StatusInfo[StatusConst_default.PRESTIGE] = {
-		icon: "lg_prestige.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Prestige", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Chance to evade Magical Attacks"],
-			["Defense Up"]
-		]
-	};
-	StatusInfo[StatusConst_default.FOOD_DEX_CASH] = {
-		icon: "dex_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases DEX"]]
-	};
-	StatusInfo[StatusConst_default.CARTBOOST] = {
-		icon: "icon07.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Cart Boost", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Movement Speed"]
-		]
-	};
-	StatusInfo[StatusConst_default.L_LIFEPOTION] = {
-		icon: "ÁßÇü»ý¸í¼ö.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Medium Life Potion", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Recovers HP every 4 seconds"],
-			["No effect if Berserk State is active"]
-		]
-	};
-	StatusInfo[StatusConst_default.WINDWALK] = {
-		icon: "icon06.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Wind Walk", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Movement Speed/Evasion"]
-		]
-	};
-	StatusInfo[StatusConst_default.PROPERTYFIRE] = {
-		icon: "ÇÁ·¹ÀÓ·±ÃÄ.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Flame Launcher", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Enchants Weapon with Fire Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.STRIKING] = {
-		icon: "½ºÆ®¶óÀÌÅ·.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Striking", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Weapon damage and chance of critical"]
-		]
-	};
-	StatusInfo[StatusConst_default.DOWNKICK_ON] = {
-		icon: "i_downkick.tga",
-		descript: [
-			["Prepare Down Kick", COLOR_TITLE_BUFF],
-			["Hit an enemy"],
-			["for a chance to preform a kick"]
-		]
-	};
-	StatusInfo[StatusConst_default.PROPERTYDARK] = {
-		icon: "Ä³½Ã°©¿Ê¼Ó¼ººÎ¿©.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Enchants Armor with Shadow Property"]]
-	};
-	StatusInfo[StatusConst_default.REFLECTSHIELD] = {
-		icon: "¸®ÇÃ·ºÆ®½¯µå.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Reflect Shield", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["When attacked with physical short range attacks"],
-			["reflect a portion of the damage"]
-		]
-	};
-	StatusInfo[StatusConst_default.DEVOTION] = {
-		icon: "Çå½Å.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Devotion", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["A Crusader is taking damage for you"]
-		]
-	};
-	StatusInfo[StatusConst_default.RIDING] = {
-		icon: "¶óÀÌµù.tga",
-		descript: [["Riding Vehicle", COLOR_TITLE_TOGGLE]]
-	};
-	StatusInfo[StatusConst_default.LIGHTNINGWALK] = {
-		icon: "icon02.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Lightning Walk", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["When targetted by a magic attack,"],
-			["after a chance to avoid"],
-			["move straight to the caster"]
-		]
-	};
-	StatusInfo[StatusConst_default.FROSTMISTY] = {
-		icon: "frostmisty.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Freezing Status", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Decreases Defense, ASPD and Movement speed"],
-			["Increases Fixed Cast time."]
-		]
-	};
-	StatusInfo[StatusConst_default.COLD] = {
-		icon: "´ÙÀÌ¾Æ¸óµå´õ½ºÆ®.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Frozen", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Movement, Attack, Skill and Items are not available"],
-			["Drains SP and HP continuously"],
-			["Increases the damage taken caused by Maces, Axes and 2H Axes"],
-			["Increases the damage taken caused by Wind Property spells"],
-			["Reduces the damage taken caused by Daggers, Swords, 2H Swords and Arrows"]
-		]
-	};
-	StatusInfo[StatusConst_default.GROUNDMAGIC] = {
-		icon: "i_ÀåÆÇ.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Ground skill effect"]]
-	};
-	StatusInfo[StatusConst_default.HELLPOWER] = {
-		icon: "npc_hellpower.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Hell Power", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Can not be revived"],
-			["Sacrifice is Disabled"],
-			["Token of Siegfried disabled"]
-		]
-	};
-	StatusInfo[StatusConst_default.SAVAGE_STEAK] = {
-		icon: "str_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Savage Roast", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases STR"]
-		]
-	};
-	StatusInfo[StatusConst_default.COCKTAIL_WARG_BLOOD] = {
-		icon: "int_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Wolf Blood Cocktail", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases INT"]
-		]
-	};
-	StatusInfo[StatusConst_default.MINOR_BBQ] = {
-		icon: "vit_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Minorous Beef Stew", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases VIT"]
-		]
-	};
-	StatusInfo[StatusConst_default.SIROMA_ICE_TEA] = {
-		icon: "dex_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Siroma Iced Tea", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases DEX"]
-		]
-	};
-	StatusInfo[StatusConst_default.DROCERA_HERB_STEAMED] = {
-		icon: "agi_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Drosera Herb Salad", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases AGI"]
-		]
-	};
-	StatusInfo[StatusConst_default.PUTTI_TAILS_NOODLES] = {
-		icon: "luk_gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Petite Tail Noodle", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases LUK"]
-		]
-	};
-	StatusInfo[StatusConst_default.STOMACHACHE] = {
-		icon: "¾ÈÆ¼¸ÅÅÍ¸®¾ó.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Stomachache", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Reduces All Stats"],
-			["Reduces Movement Speed"],
-			["Forced to sit down once in every 10 sec"],
-			["Consume certain amount of SP for 10 sec"]
-		]
-	};
-	StatusInfo[StatusConst_default.PROTECTEXP] = {
-		icon: "¾ö¸¶¾Æºü»ç¶ûÇØ¿ä.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Mom and Dad I Love You", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["No EXP loss upon death"]
-		]
-	};
-	StatusInfo[StatusConst_default.ANGEL_PROTECT] = {
-		icon: "death.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Guardian Angel", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["No EXP loss upon death"]
-		]
-	};
-	StatusInfo[StatusConst_default.MORA_BUFF] = {
-		icon: "gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Mora Berry", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Resistance to every monsters"],
-			["in the fields near the town of Mora."]
-		]
-	};
-	StatusInfo[StatusConst_default.POPECOOKIE] = {
-		icon: "gogi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Pope Cookie", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases ATK and MATK"],
-			["Increases Resistance to all property."]
-		]
-	};
-	StatusInfo[StatusConst_default.VITALIZE_POTION] = {
-		icon: "¿¡ÀÌ¶ó1.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Vitalize Potion", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases ATK and MATK"],
-			["Increase effects of heal and healing items"]
-		]
-	};
-	StatusInfo[StatusConst_default.G_LIFEPOTION] = {
-		icon: "ÁßÇü»ý¸í¼ö.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Rapid Life-giving Water", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Recovers HP every 3 seconds"],
-			["No effect if Berserk State is active"]
-		]
-	};
-	StatusInfo[StatusConst_default.ODINS_POWER] = {
-		icon: "all_odins_power.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Odin's Power", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases ATK and MATK"],
-			["Decreases DEF and MDEF"]
-		]
-	};
-	StatusInfo[StatusConst_default.MAGIC_CANDY] = {
-		icon: "plusmagicpower.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Magic Candy", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases MATK"],
-			["Reduced fixed casting time."],
-			["Casting cannot be interrupted."],
-			["Drains SP every 10 seconds"]
-		]
-	};
-	StatusInfo[StatusConst_default.ENERGYCOAT] = {
-		icon: "¿¡³ÊÁöÄÚÆ®.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Energy Coat", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Reduces damage in proportion"],
-			["to the amount of SP remaining"]
-		]
-	};
-	StatusInfo[StatusConst_default.PAIN_KILLER] = {
-		icon: "¼¼¶ó4.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Pain Killer", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["No movement delay in receiving damage"],
-			["Reduced damage taken"]
-		]
-	};
-	StatusInfo[StatusConst_default.LIGHT_OF_REGENE] = {
-		icon: "¿¡ÀÌ¶ó1.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Light Of Regeneration", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["When the summoner died"],
-			["Homunculus will sacrifice to revive the summoner"]
-		]
-	};
-	StatusInfo[StatusConst_default.OVERED_BOOST] = {
-		icon: "¿¡ÀÌ¶ó2.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Overed Boost", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases ASPD and Evasion"],
-			["to a fixed amount"]
-		]
-	};
-	StatusInfo[StatusConst_default.STYLE_CHANGE] = {
-		icon: "efst_atk.tga",
-		haveTimeLimit: 0,
-		descript: [["Style Change", COLOR_TITLE_TOGGLE], ["Homunculus in Fighter Style"]]
-	};
-	StatusInfo[StatusConst_default.MAGMA_FLOW] = {
-		icon: "µðÀÌÅÍ1.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Magma Flow", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["When receiving damage"],
-			["there is a chance to eject magma around it"]
-		]
-	};
-	StatusInfo[StatusConst_default.GRANITIC_ARMOR] = {
-		icon: "µðÀÌÅÍ2.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Granitic Armor", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Reduced damage taken"],
-			["Lose some HP when the status ends."]
-		]
-	};
-	StatusInfo[StatusConst_default.PYROCLASTIC] = {
-		icon: "µðÀÌÅÍ4.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Pyroclastic", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Weapon of Deeter and Owner"],
-			["Change to Fire Property"],
-			["Increased weapon damage"]
-		]
-	};
-	StatusInfo[StatusConst_default.VOLCANIC_ASH] = {
-		icon: "µðÀÌÅÍ5.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Volcanic Ash", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Reduced hit rate"],
-			["Skill has a chance of failing"],
-			["Increases fire damage taken"]
-		]
-	};
-	StatusInfo[StatusConst_default.ATKER_ASPD] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Great Phantom", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Max HP"],
-			["Increases HP recovery"]
-		]
-	};
-	StatusInfo[StatusConst_default.ATKER_MOVESPEED] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["ÅÂÃ»´Ü", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Max SP"],
-			["Increases SP recovery"]
-		]
-	};
-	StatusInfo[StatusConst_default.OVERLAPEXPUP] = {
-		icon: "item.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Maldango Canned Cat", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["When killing monsters in Maldango"],
-			["Increases Base and Job EXP"],
-			["Increases Item drop rate"]
-		]
-	};
-	StatusInfo[StatusConst_default.PLUSATTACKPOWER] = {
-		icon: "plusattackpower.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases ATK"]]
-	};
-	StatusInfo[StatusConst_default.PLUSMAGICPOWER] = {
-		icon: "plusmagicpower.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases MATK"]]
-	};
-	StatusInfo[StatusConst_default.MACRO_PERMIT] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Using Macros", COLOR_SYSTEM],
-			["%s", COLOR_TIME],
-			["Macro is activated"]
-		]
-	};
-	StatusInfo[StatusConst_default.MACRO_POSTDELAY] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Macros Disabled", COLOR_SYSTEM],
-			["%s", COLOR_TIME],
-			["Macro is deactivated."]
-		]
-	};
-	StatusInfo[StatusConst_default.MONSTER_TRANSFORM] = {
-		icon: "º¯½Å.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Monster Transformation", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Transformed into monster."]
-		]
-	};
-	StatusInfo[StatusConst_default.SIT] = {
-		icon: "¾É±â.tga",
-		descript: [["Sit", COLOR_TITLE_TOGGLE]]
-	};
-	StatusInfo[StatusConst_default.ALL_RIDING] = {
-		icon: "¶óÀÌµù.tga",
-		descript: [["Riding", COLOR_TITLE_TOGGLE]]
-	};
-	StatusInfo[StatusConst_default.SKF_MATK] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases MATK"]]
-	};
-	StatusInfo[StatusConst_default.SKF_ATK] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases ATK"]]
-	};
-	StatusInfo[StatusConst_default.SKF_ASPD] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases ASPD"]]
-	};
-	StatusInfo[StatusConst_default.SKF_CAST] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Reduces casting time"]]
-	};
-	StatusInfo[StatusConst_default.REWARD_PLUSONLYJOBEXP] = {
-		icon: "job.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["Increases gained Job experience"]]
-	};
-	StatusInfo[StatusConst_default.ENERVATION] = {
-		icon: "masquerade_enervation.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Masquerade: Enervation", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Reduces ATK"],
-			["Removes Spirit Spheres"]
-		]
-	};
-	StatusInfo[StatusConst_default.GROOMY] = {
-		icon: "masquerade_groomy.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Masquerade: Gloomy", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Decreases ASPD and HIT"],
-			["Forced to release mounts and any related animals."],
-			["Mounts and any related animals are disabled."]
-		]
-	};
-	StatusInfo[StatusConst_default.IGNORANCE] = {
-		icon: "masquerade_ignorance.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Masquerade: Ignorance", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Lost a certain amount of SP"],
-			["Skills and Magics are disabled"]
-		]
-	};
-	StatusInfo[StatusConst_default.LAZINESS] = {
-		icon: "masquerade_laziness.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Masquerade: Laziness", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Reduces Movement Speed and FLEE"],
-			["Increases casting time"],
-			["Adds a certain amount of SP when using a skill"]
-		]
-	};
-	StatusInfo[StatusConst_default.UNLUCKY] = {
-		icon: "masquerade_unlucky.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Masquerade: Unlucky", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Reduces critical rate"],
-			["Reduces perfect dodge"],
-			["Using skills costs zeny"],
-			["Damage over time causes a certain status ailments."]
-		]
-	};
-	StatusInfo[StatusConst_default.WEAKNESS] = {
-		icon: "masquerade_weakness.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Masquerade: Weakness", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Reduces Max HP"],
-			["When evaded, weapon, shield is taken off."],
-			["Cannot equip weapons and shield"]
-		]
-	};
-	StatusInfo[StatusConst_default.STEELBODY] = {
-		icon: "steelbody.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Steel Body", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Sets DEF and MDEF to a fixed amount."],
-			["Reduces Movement Speed and ASPD"],
-			["Skills are disabled"]
-		]
-	};
-	StatusInfo[StatusConst_default.LG_REFLECTDAMAGE] = {
-		icon: "lg_reflectdamage.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Reflect Damage", COLOR_TITLE_TOGGLE],
-			["%s", COLOR_TIME],
-			["Reflects some of the damages received to all enemies in an area"],
-			["Consumes SP every second"]
-		]
-	};
-	StatusInfo[StatusConst_default.MVPCARD_TAOGUNKA] = {
-		icon: "mvpcard_taogunka.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Tao Gunka Scroll", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases Max HP"],
-			["Reduces DEF/MDEF"]
-		]
-	};
-	StatusInfo[StatusConst_default.MVPCARD_MISTRESS] = {
-		icon: "mvpcard_mistress.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Mistress Scroll", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Nullify the Gemstone requirement of certain spells"],
-			["Increases SP consumption"]
-		]
-	};
-	StatusInfo[StatusConst_default.MVPCARD_ORCHERO] = {
-		icon: "mvpcard_orchero.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Orc Hero Scroll", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Immunity to stun status"]
-		]
-	};
-	StatusInfo[StatusConst_default.MVPCARD_ORCLORD] = {
-		icon: "mvpcard_orclord.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Orc Lord Scroll", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Reflects a part of physical damage taken"]
-		]
-	};
-	StatusInfo[StatusConst_default.HANDICAPSTATE_NORECOVER] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Recovery disabled status", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["HP and SP recovery are disabled"]
-		]
-	};
-	StatusInfo[StatusConst_default.SET_NUM_DEF] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["DEF amount is set."]]
-	};
-	StatusInfo[StatusConst_default.SET_NUM_MDEF] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 1,
-		descript: [["%s", COLOR_TIME], ["MDEF amount is set."]]
-	};
-	StatusInfo[StatusConst_default.SET_PER_DEF] = { descript: [["DEF amount is fixed at certain percentage."]] };
-	StatusInfo[StatusConst_default.SET_PER_MDEF] = { descript: [["MDEF amount is fixed at certain percentage."]] };
-	StatusInfo[StatusConst_default.EXTREMITYFIST] = {
-		icon: "extremityfist.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Asura Strike (Guillotine Fist)", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["SP recovery is disabled"]
-		]
-	};
-	StatusInfo[StatusConst_default.ATTHASTE_CASH] = {
-		icon: "aspdcash.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["ASPD Reinforce Potion", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increase Attack Speed"]
-		]
-	};
-	StatusInfo[StatusConst_default.RWC2011] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Firecracker", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases all stats"],
-			["Increases ATK, MATK"]
-		]
-	};
-	StatusInfo[StatusConst_default.PHI_DEMON] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Godfather's Ancient Spirit", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Gives Demon type monster"],
-			["Increases Physical and Magic damage"]
-		]
-	};
-	StatusInfo[StatusConst_default.GM_BATTLE] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["ÀüÅõ¾à", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases ATK and MATK"],
-			["Reduced MHP and MSP"]
-		]
-	};
-	StatusInfo[StatusConst_default.GM_BATTLE2] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["°í±ÞÀüÅõ¾à", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases ATK and MATK"],
-			["Reduces MHP and MSP"]
-		]
-	};
-	StatusInfo[StatusConst_default.RWC_SCROLL2011] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Red Booster", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases ATK and MATK"],
-			["Increases ASPD"],
-			["Reduced variable casting time"],
-			["When receiving Physical and Magical damage"],
-			["there is a chance to cast Improve Concentration skill"]
-		]
-	};
-	StatusInfo[StatusConst_default.MEIKYOUSISUI] = {
-		icon: "meikyousisui.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Pure Soul", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Recovers a certain amount of HP"],
-			["Recovers a certain amount of SP"],
-			["Unable to move"],
-			["Chance to ignore damage when attacked"],
-			["Effect wears off by chance when hit."]
-		]
-	};
-	StatusInfo[StatusConst_default.IZAYOI] = {
-		icon: "izayoi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["16th Night", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Removes Fixed casting time"],
-			["Reduced variable casting time"],
-			["Increases MATK"],
-			["Drains SP per second"]
-		]
-	};
-	StatusInfo[StatusConst_default.KG_KAGEHUMI] = {
-		icon: "kg_kagehumi.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Shadow Step", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Unable to move"],
-			["Cannot use certain skills or item"],
-			["Stealth or teleport skills and items are disabled."],
-			["Unable to use Emergency Call skill"]
-		]
-	};
-	StatusInfo[StatusConst_default.KYOMU] = {
-		icon: "kyomu.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Kyomu", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["Reflects wont take effect when hit by Physical or Magical Attacks"],
-			["Chance the skill will fail when casting"]
-		]
-	};
-	StatusInfo[StatusConst_default.KAGEMUSYA] = {
-		icon: "kagemusya.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Shadow Warrior", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Enchanted with Double Attack effect"],
-			["Drains SP per second"],
-			["Status ends when received a certain number of hits."]
-		]
-	};
-	StatusInfo[StatusConst_default.ZANGETSU] = {
-		icon: "zangetsu.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Distorted Crescent Moon", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["ATK and MATK changed, depending on HP and SP"]
-		]
-	};
-	StatusInfo[StatusConst_default.GENSOU] = {
-		icon: "gensou.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Oboro Gensou", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Randomly increase/decrease HP and SP"],
-			["When hit by Magical Attacks half of the damage"],
-			["will be distributed around the area"]
-		]
-	};
-	StatusInfo[StatusConst_default.AKAITSUKI] = {
-		icon: "akaitsuki.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Ominous Crimson Moonlight", COLOR_TITLE_DEBUFF],
-			["%s", COLOR_TIME],
-			["When receiving recovery skills"],
-			["healed amount will be converted to damage."]
-		]
-	};
-	StatusInfo[StatusConst_default.MYSTICPOWDER] = {
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Mystic Powder", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases FLEE and LUK"]
-		]
-	};
-	StatusInfo[StatusConst_default.ACARAJE] = {
-		icon: "°ø¼Ó¹°¾à.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Acaraje", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases HIT and ASPD"]
-		]
-	};
-	StatusInfo[StatusConst_default.M_LIFEPOTION] = {
-		icon: "ÁßÇü»ý¸í¼ö.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Mysterious Life Potion", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Recovers a certain amount of HP every 3 seconds"],
-			["No effect on Berserk status."]
-		]
-	};
-	StatusInfo[StatusConst_default.FLOWER_LEAF] = {
-		icon: "flower_leaf.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Ç³¼ºÇÑ ²É°¡Áö", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases FLEE"],
-			["Increases perfect dodge"]
-		]
-	};
-	StatusInfo[StatusConst_default.BDPLAYING] = { icon: "¹Ùµå³ë·¡.tga" };
-	StatusInfo[StatusConst_default.RUN] = { icon: "i_run.tga" };
-	StatusInfo[StatusConst_default.CLIENT_ONLY_EQUIP_ARROW] = { icon: "ArrowN.tga" };
-	StatusInfo[StatusConst_default.RAY_OF_PROTECTION] = { icon: "all_ray_of_protection.tga" };
-	StatusInfo[StatusConst_default.DARKCROW] = { icon: "darkcrow.tga" };
-	StatusInfo[StatusConst_default.FRIGG_SONG] = { icon: "frigg_song.tga" };
-	StatusInfo[StatusConst_default.FULL_THROTTLE] = { icon: "full_throttle.tga" };
-	StatusInfo[StatusConst_default.GLASTHEIM_ATK] = { icon: "glastheim_atk.tga" };
-	StatusInfo[StatusConst_default.GLASTHEIM_DEF] = { icon: "glastheim_def.tga" };
-	StatusInfo[StatusConst_default.GLASTHEIM_HEAL] = { icon: "glastheim_heal.tga" };
-	StatusInfo[StatusConst_default.ATTACK_PROPERTY_NOTHING] = {
-		icon: "weapon_property.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Weapon Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Enchants Weapon with Neutral Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.ATTACK_PROPERTY_WATER] = {
-		icon: "weapon_property_water.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Weapon Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Enchants Weapon with Water Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.ATTACK_PROPERTY_GROUND] = {
-		icon: "weapon_property_ground.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Weapon Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Enchants Weapon with Earth Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.ATTACK_PROPERTY_FIRE] = {
-		icon: "weapon_property_fire.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Weapon Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Enchants Weapon with Fire Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.ATTACK_PROPERTY_WIND] = {
-		icon: "weapon_property_wind.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Weapon Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Enchants Weapon with Wind Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.ATTACK_PROPERTY_POISON] = {
-		icon: "weapon_property.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Weapon Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Enchants Weapon with Poison Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.ATTACK_PROPERTY_SAINT] = {
-		icon: "weapon_property.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Weapon Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Enchants Weapon with Holy Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.ATTACK_PROPERTY_DARKNESS] = {
-		icon: "weapon_property.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Weapon Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Enchants Weapon with Dark Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.ATTACK_PROPERTY_TELEKINESIS] = {
-		icon: "weapon_property.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Weapon Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Enchants Weapon with Ghost Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.ATTACK_PROPERTY_UNDEAD] = {
-		icon: "weapon_property.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Weapon Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Enchants Weapon with Undead Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.RESIST_PROPERTY_NOTHING] = {
-		icon: "resist_elemental_nothing.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Resist Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases your resistance to the Neutral Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.RESIST_PROPERTY_WATER] = {
-		icon: "resist_elemental_water.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Resist Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases your resistance to the Water Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.RESIST_PROPERTY_GROUND] = {
-		icon: "resist_elemental_ground.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Resist Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases your resistance to the Earth Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.RESIST_PROPERTY_FIRE] = {
-		icon: "resist_elemental_fire.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Resist Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases your resistance to the Fire Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.RESIST_PROPERTY_WIND] = {
-		icon: "resist_elemental_wind.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Resist Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases your resistance to the Wind Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.RESIST_PROPERTY_POISON] = {
-		icon: "resist_elemental_poison.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Resist Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases your resistance to the Poison Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.RESIST_PROPERTY_SAINT] = {
-		icon: "resist_elemental_saint.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Resist Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases your resistance to the Holy Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.RESIST_PROPERTY_DARKNESS] = {
-		icon: "resist_elemental_darkness.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Resist Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases your resistance to the Dark Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.RESIST_PROPERTY_TELEKINESIS] = {
-		icon: "resist_elemental_telekinesis.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Resist Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases your resistance to the Ghost Property"]
-		]
-	};
-	StatusInfo[StatusConst_default.RESIST_PROPERTY_UNDEAD] = {
-		icon: "resist_elemental_undead.tga",
-		haveTimeLimit: 1,
-		posTimeLimitStr: 2,
-		descript: [
-			["Resist Property", COLOR_TITLE_BUFF],
-			["%s", COLOR_TIME],
-			["Increases your resistance to the Undead Property"]
-		]
-	};
-}));
-// src/Renderer/Effects/PoisonEffect.js
-function ensureFilterFrame(gl) {
-	if (_filterFrame && _filterFrame.texture && gl.isTexture(_filterFrame.texture)) return;
-	const tex = gl.createTexture();
-	gl.bindTexture(gl.TEXTURE_2D, tex);
-	gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([
-		255,
-		255,
-		255,
-		255
-	]));
-	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-	_filterFrame = {
-		texture: tex,
-		width: 1,
-		height: 1,
-		type: 1
-	};
-}
-var _filterFrame, _active$2, PoisonEffect;
-var init_PoisonEffect = __esmMin((() => {
-	init_SpriteRenderer();
-	init_SessionStorage();
-	_filterFrame = null;
-	_active$2 = false;
-	PoisonEffect = class {
-		static render(gl, modelView, projection, fog) {
-			if (!_active$2 || !SessionStorage_default.Entity) return;
-			ensureFilterFrame(gl);
-			SpriteRenderer.sprite = _filterFrame;
-			SpriteRenderer.image.texture = _filterFrame.texture;
-			SpriteRenderer.position[0] = SessionStorage_default.Entity.position[0];
-			SpriteRenderer.position[1] = SessionStorage_default.Entity.position[1];
-			SpriteRenderer.position[2] = SessionStorage_default.Entity.position[2];
-			SpriteRenderer.color[0] = .5;
-			SpriteRenderer.color[1] = 0;
-			SpriteRenderer.color[2] = .5;
-			SpriteRenderer.color[3] = .15;
-			SpriteRenderer.size[0] = 4e3;
-			SpriteRenderer.size[1] = 4e3;
-			SpriteRenderer.runWithDepth(false, false, true, () => {
-				SpriteRenderer.render(false);
-			});
-		}
-		static setActive(bool) {
-			_active$2 = bool;
-		}
-		static isActive() {
-			return _active$2;
-		}
-	};
-}));
-// src/Renderer/Effects/Shaders/GLSL/Common.vs?raw
-var Common_default;
-var init_Common = __esmMin((() => {
-	Common_default = "#version 300 es\r\nprecision highp float;\r\nin vec2 aPosition;\r\nout vec2 vUv;\r\n\r\nvoid main() {\r\n	vUv = aPosition * 0.5 + 0.5;\r\n	gl_Position = vec4(aPosition, 0.0, 1.0);\r\n}";
-}));
-// src/Renderer/Effects/Shaders/GLSL/Blind.fs?raw
-var Blind_default;
-var init_Blind$1 = __esmMin((() => {
-	Blind_default = "#version 300 es\r\nprecision mediump float;\r\n\r\nuniform sampler2D uTexture;\r\nuniform float uFocusRadius;\r\nuniform float uFocusFalloff;\r\nuniform vec2 uAspectRatio;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec2 uv = (vUv - 0.5) * uAspectRatio;  \r\n	float dist = length(uv); \r\n	vec3 original = texture(uTexture, vUv).rgb;\r\n	float effectMask = smoothstep(uFocusRadius, uFocusRadius + uFocusFalloff, dist);\r\n\r\n	if (effectMask <= 0.01) {\r\n		fragColor = texture(uTexture, vUv);\r\n		return;\r\n	}\r\n	vec3 finalColor = mix(original, vec3(0.0), effectMask);  \r\n	fragColor = vec4(finalColor, 1.0);\r\n}";
-}));
-// src/Renderer/Effects/Shaders/Blind.js
-var _program$28, _buffer$16, _active$1, Blind;
-var init_Blind = __esmMin((() => {
-	init_WebGL();
-	init_Camera();
-	init_Common();
-	init_Blind$1();
-	init_PostProcess();
-	_active$1 = false;
-	Blind = class Blind {
-		/**
-		* Renders the Blind effect
-		* @param {WebGLRenderingContext} gl
-		* @param {WebGLTexture} inputTexture - Texture from previous pass
-		* @param {WebGLFramebuffer} outputFbo - Target buffer
-		*/
-		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$16 || !_program$28 || !Blind.isActive()) return;
-			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$28);
-			const baseRadius = .2;
-			const baseFalloff = .5;
-			const zoom = Camera.zoomFinal;
-			const focusRadius = baseRadius + (63 - zoom) / 1e3;
-			const focusFalloff = baseFalloff + (63 - zoom) / 1e3;
-			gl.uniform1f(_program$28.uniform.uFocusRadius, focusRadius);
-			gl.uniform1f(_program$28.uniform.uFocusFalloff, focusFalloff);
-			gl.uniform2f(_program$28.uniform.uAspectRatio, gl.canvas.width / gl.canvas.height, 1);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$16);
-			const posLoc = _program$28.attribute.aPosition;
-			gl.enableVertexAttribArray(posLoc);
-			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
-			gl.activeTexture(gl.TEXTURE0);
-			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
-			gl.uniform1i(_program$28.uniform.uTexture, 0);
-			gl.drawArrays(gl.TRIANGLES, 0, 6);
-			PostProcess.afterRenderPass(gl);
-		}
-		static init(gl) {
-			if (!gl) return;
-			try {
-				_program$28 = WebGL_default.createShaderProgram(gl, Common_default, Blind_default);
-			} catch (e) {
-				console.error("Error compiling Blind shader.", e);
-				return;
-			}
-			const quadVertices = new Float32Array([
-				-1,
-				-1,
-				1,
-				-1,
-				-1,
-				1,
-				-1,
-				1,
-				1,
-				-1,
-				1,
-				1
-			]);
-			_buffer$16 = gl.createBuffer();
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$16);
-			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
-		}
-		static isActive() {
-			return _active$1;
-		}
-		static setActive(bool) {
-			_active$1 = bool;
-		}
-		static program() {
-			return _program$28;
-		}
-		static clean(gl) {
-			if (_buffer$16) gl.deleteBuffer(_buffer$16);
-			_program$28 = _buffer$16 = null;
-		}
-	};
-}));
-// src/Renderer/ScreenEffectManager.js
-function beforeRender(gl, modelView, projection, fog, tick) {
-	SpriteRenderer.bind3DContext(gl, modelView, projection, fog);
-}
-function afterRender(gl, modelView, projection, fog, tick) {
-	SpriteRenderer.unbind(gl);
-}
-var isMapflagEffect, weatherColor, ScreenEffectManager;
-var init_ScreenEffectManager = __esmMin((() => {
-	init_EffectConst();
-	init_Renderer();
-	init_WeatherEffect();
-	init_SnowWeather();
-	init_RainWeather();
-	init_SakuraWeatherEffect();
-	init_PokJukWeatherEffect();
-	init_CloudWeatherEffect();
-	init_PoisonEffect();
-	init_Blind();
-	init_VerticalFlip();
-	init_StatusConst();
-	init_SessionStorage();
-	init_SpriteRenderer();
-	init_MapRenderer();
-	isMapflagEffect = false;
-	weatherColor = new Float32Array([
-		1,
-		1,
-		1
-	]);
-	ScreenEffectManager = class ScreenEffectManager {
-		/**
-		* @var {number} _nightInterval
-		*/
-		static _nightInterval = null;
-		/**
-		* @param {object} gl context
-		* @param {string} mapname
-		*/
-		static init(gl, mapname) {
-			if (Weather.effects && Weather.effects[mapname]) isMapflagEffect = true;
-		}
-		static hasAnyActiveEffect() {
-			if (SnowWeatherEffect.isActive()) return true;
-			if (RainWeatherEffect.isActive()) return true;
-			if (SakuraWeatherEffect.isActive()) return true;
-			if (PokJukWeatherEffect.isActive()) return true;
-			if (CloudWeatherEffect.isActive()) return true;
-			if (SessionStorage_default.Entity && PoisonEffect.isActive()) return true;
-			if (SessionStorage_default.Entity && Blind.isActive()) return true;
-			if (SessionStorage_default.Entity && VerticalFlip.isActive()) return true;
-			return false;
-		}
-		static startMapflagEffect(mapname) {
-			if (!isMapflagEffect) return;
-			isMapflagEffect = false;
-			const Params = {
-				Inst: {
-					startTick: Renderer.tick,
-					endTick: -1
-				},
-				Init: {
-					ownerAID: -1,
-					position: null
-				}
-			};
-			const weather = Weather.effects[mapname].weather;
-			if (weather === "snow") {
-				Params.Inst.effectId = EffectConst_default.EF_SNOW;
-				SnowWeatherEffect.startOrRestart(Params);
-			} else if (weather === "rain") {
-				Params.Inst.effectId = EffectConst_default.EF_RAIN;
-				RainWeatherEffect.startOrRestart(Params);
-			} else if (weather === "fireworks") {
-				Params.Inst.effectId = EffectConst_default.EF_POKJUK;
-				PokJukWeatherEffect.startOrRestart(Params);
-			} else if (weather === "leaves") {
-				Params.Inst.effectId = EffectConst_default.EF_MAPLE;
-				SakuraWeatherEffect.startOrRestart(Params);
-			} else if (weather === "sakura") {
-				Params.Inst.effectId = EffectConst_default.EF_SAKURA;
-				SakuraWeatherEffect.startOrRestart(Params);
-			} else if (weather === "cloud") {
-				Params.Inst.effectId = EffectConst_default.EF_CLOUD;
-				CloudWeatherEffect.startOrRestart(Params);
-			} else if (weather === "cloud2") {
-				Params.Inst.effectId = EffectConst_default.EF_CLOUD2;
-				CloudWeatherEffect.startOrRestart(Params);
-			} else if (weather === "cloud3") {
-				Params.Inst.effectId = EffectConst_default.EF_CLOUD3;
-				CloudWeatherEffect.startOrRestart(Params);
-			} else if (weather === "cloud4") {
-				Params.Inst.effectId = EffectConst_default.EF_CLOUD4;
-				CloudWeatherEffect.startOrRestart(Params);
-			} else if (weather === "cloud5") {
-				Params.Inst.effectId = EffectConst_default.EF_CLOUD5;
-				CloudWeatherEffect.startOrRestart(Params);
-			} else if (weather === "cloud6") {
-				Params.Inst.effectId = EffectConst_default.EF_CLOUD6;
-				CloudWeatherEffect.startOrRestart(Params);
-			} else if (weather === "cloud7") {
-				Params.Inst.effectId = EffectConst_default.EF_CLOUD7;
-				CloudWeatherEffect.startOrRestart(Params);
-			} else if (weather === "cloud8") {
-				Params.Inst.effectId = EffectConst_default.EF_CLOUD8;
-				CloudWeatherEffect.startOrRestart(Params);
-			} else if (weather === "stars" || weather === "cloud9") {
-				Params.Inst.effectId = EffectConst_default.EF_CLOUD9;
-				CloudWeatherEffect.startOrRestart(Params);
-			} else if (weather === "cloud10") {
-				Params.Inst.effectId = EffectConst_default.EF_CLOUD10;
-				CloudWeatherEffect.startOrRestart(Params);
-			} else if (weather === "cn_meteor") {
-				Params.Inst.effectId = 1115;
-				CloudWeatherEffect.startOrRestart(Params);
-			} else if (weather === "hammer_of_god") {
-				Params.Inst.effectId = 1145;
-				CloudWeatherEffect.startOrRestart(Params);
-			}
-		}
-		static renderStatusEffects(gl, modelView, projection, fog) {
-			if (!SessionStorage_default.Entity) return;
-			if (PoisonEffect.isActive()) PoisonEffect.render(gl, modelView, projection, fog);
-		}
-		static parseStatus(efstConst) {
-			if (!SessionStorage_default.Entity) return;
-			if (efstConst == StatusConst_default.HEALTHSTATE_POISON) PoisonEffect.setActive(true);
-			if (efstConst == StatusConst_default.HEALTHSTATE_BLIND) Blind.setActive(true);
-			if (efstConst == StatusConst_default.ILLUSION) VerticalFlip.setActive(true);
-		}
-		static cleanStatusEffect(efstConst) {
-			if (!SessionStorage_default.Entity) return;
-			if (efstConst == StatusConst_default.HEALTHSTATE_POISON) PoisonEffect.setActive(false);
-			if (efstConst == StatusConst_default.HEALTHSTATE_BLIND) Blind.setActive(false);
-			if (efstConst == StatusConst_default.ILLUSION) VerticalFlip.setActive(false);
-		}
-		static clean() {
-			PoisonEffect.setActive(false);
-			Blind.setActive(false);
-			VerticalFlip.setActive(false);
-		}
-		static renderBeforeEntities(gl, modelView, projection, fog, tick) {
-			RainWeatherEffect.renderPuddles(gl, modelView, projection, fog, tick);
-		}
-		/**
-		* Rendering self screen effects
-		*
-		* @param {object} gl context
-		* @param {mat4} modelView
-		* @param {mat4} projection
-		* @param {object} fog structure
-		* @param {number} tick - game tick
-		* @param {boolean} beforeEntities - render before entities
-		*/
-		static render(gl, modelView, projection, fog, tick, beforeEntities = false) {
-			if (!ScreenEffectManager.hasAnyActiveEffect()) return;
-			if (beforeEntities) {
-				ScreenEffectManager.renderBeforeEntities(gl, modelView, projection, fog, tick);
-				return;
-			}
-			beforeRender(gl, modelView, projection, fog, tick);
-			SnowWeatherEffect.renderAll(gl, modelView, projection, fog, tick);
-			RainWeatherEffect.renderAll(gl, modelView, projection, fog, tick);
-			SakuraWeatherEffect.renderAll(gl, modelView, projection, fog, tick);
-			PokJukWeatherEffect.renderAll(gl, modelView, projection, fog, tick);
-			CloudWeatherEffect.renderAll(gl, modelView, projection, fog, tick);
-			ScreenEffectManager.renderStatusEffects(gl, modelView, projection, fog);
-			afterRender(gl, modelView, projection, fog, tick);
-		}
-		/**
-		* CWeatherEffect::StartDarken / StopDarken (soul link, the souls, SKE on the player). Each frame (60 a second)
-		* of darkening takes red and green 0.005 lower, down to 0.5; the light colour the ground and models are lit
-		* by is 1 - (1 - fog) * (1 - color) with fog 0 (CWeatherEffect::Process). Stopping only stops the
-		* darkening: the client climbs back only below its target colour, which it leaves at 0, so the world stays
-		* as dark as it got, on every map, until the game restarts (seen in the client).
-		*
-		* @param {boolean} night - darkening on or off
-		*/
-		static setNight(night) {
-			if (ScreenEffectManager._nightInterval) {
-				clearInterval(ScreenEffectManager._nightInterval);
-				ScreenEffectManager._nightInterval = null;
-			}
-			if (!night) return;
-			ScreenEffectManager._nightInterval = setInterval(function() {
-				const color = weatherColor;
-				const step = .005;
-				if (color[0] > .5) color[0] = Math.fround(color[0] - step);
-				if (color[1] > .5) color[1] = Math.fround(color[1] - step);
-				if (MapRenderer.light && MapRenderer.light.env) MapRenderer.light.env.set(color);
-			}, 1e3 / 60);
-		}
-		/**
-		* @return {Float32Array} CWeatherEffect::color: kept for the whole session, as the client keeps it
-		*/
-		static get weatherColor() {
-			return weatherColor;
-		}
-	};
-}));
-// src/UI/Components/StatusIcons/StatusIcons.html?raw
-var StatusIcons_default$2;
-var init_StatusIcons$2 = __esmMin((() => {
-	StatusIcons_default$2 = "<div id=\"StatusIcons\"></div>\r\n";
-}));
-// src/UI/Components/StatusIcons/StatusIcons.css?raw
-var StatusIcons_default$1;
-var init_StatusIcons$1 = __esmMin((() => {
-	StatusIcons_default$1 = ":host {\r\n	top: 166px;\r\n	right: 20px;\r\n	overflow: visible;\r\n}\r\n\r\n#StatusIcons {\r\n	display: block;\r\n}\r\n\r\n#StatusIcons .state {\r\n	position: absolute;\r\n	width: 32px;\r\n	height: 32px;\r\n}\r\n\r\n#StatusIcons .state .pie {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 32px;\r\n	height: 32px;\r\n	pointer-events: none;\r\n	contain: strict;\r\n}\r\n\r\n#StatusIcons .state .description {\r\n	display: none;\r\n	z-index: 51;\r\n	position: absolute;\r\n	right: 33px;\r\n	top: 0px;\r\n	padding: 0px 5px 0px 5px;\r\n	background-color: rgba(0, 0, 0, 0.5);\r\n	border: 1px solid #c6c6c6;\r\n	border-radius: 3px;\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n	white-space: nowrap;\r\n	line-height: 16px;\r\n}\r\n\r\n#StatusIcons .state:hover .description {\r\n	display: block;\r\n}\r\n\r\n#StatusIcons .state canvas {\r\n	width: 32px;\r\n	height: 32px;\r\n}\r\n";
-}));
-// src/UI/Components/StatusIcons/StatusIcons.js
-function loadStatusIcon(index) {
-	const tkmVariant = SessionStorage_default.Entity && DB.isTaeKwon(SessionStorage_default.Entity._job) && TKM_ICON_OVERRIDE[index] || null;
-	const iconName = tkmVariant || StatusInfo[index].icon;
-	_status[index].tkmVariant = tkmVariant;
-	Client.loadFile(`data/texture/effect/${iconName}`, (data) => {
-		Texture.load(data, function() {
-			if (_status[index] && !_status[index].img) addResizedStatusIcon(this, index);
-		});
-	});
-}
-function addResizedStatusIcon(img, index) {
-	if (img.width < 33 && img.height < 33) {
-		_status[index].img = img;
-		addElement$4(_status[index].element);
-		return;
-	}
-	const canvas = document.createElement("canvas");
-	canvas.width = 32;
-	canvas.height = 32;
-	const ctx = canvas.getContext("2d");
-	ctx.save();
-	ctx.translate(0, 32);
-	ctx.scale(1, -1);
-	const scale = Math.min(32 / img.width, 32 / img.height);
-	const width = img.width * scale;
-	const height = img.height * scale;
-	const x = (32 - width) / 2;
-	const y = (32 - height) / 2;
-	ctx.drawImage(img, x, y, width, height);
-	ctx.restore();
-	const resizedImg = new Image();
-	resizedImg.src = canvas.toDataURL();
-	resizedImg.onload = () => {
-		_status[index].img = resizedImg;
-		addElement$4(_status[index].element);
-	};
-}
-/**
-* Reset elements position.
-*
-* Used when one element is removed.
-*/
-function resetElementsPosition() {
-	const elements = StatusIcons.getRoot().querySelectorAll(".state");
-	const count = elements.length;
-	let x = 0;
-	let y = 0;
-	for (let i = 0; i < count; ++i, y += 36) {
-		if (y > Renderer.height - 166) {
-			y = 0;
-			x += 45;
-		}
-		const element = elements[i];
-		element.style.top = `${y}px`;
-		element.style.right = `${x}px`;
-	}
-}
-/**
-* Remove an element from list and DOM
-*
-* @param {number} index
-*/
-function removeElementIndex(index) {
-	if (!(index in _status)) return;
-	const item = _status[index];
-	const element = item.element;
-	if (element && element.parentNode) element.parentNode.removeChild(element);
-	if (_hoveredStatus === item) _hoveredStatus = null;
-	const listIdx = _statusList.indexOf(item);
-	if (listIdx !== -1) {
-		_statusList.splice(listIdx, 1);
-		if (_cursor > listIdx) _cursor--;
-	}
-	ScreenEffectManager.cleanStatusEffect(index);
-	delete _status[index];
-}
-/**
-* Create an element
-*
-* @param {number} index
-*/
-function createElement(index) {
-	const state = document.createElement("div");
-	state.className = "state";
-	const canvas = document.createElement("canvas");
-	canvas.width = 32;
-	canvas.height = 32;
-	const pie = document.createElement("div");
-	pie.className = "pie";
-	pie.style.display = "none";
-	state.appendChild(canvas);
-	state.appendChild(pie);
-	const item = {};
-	_status[index] = item;
-	_statusList.push(item);
-	item.element = state;
-	item.ctx = canvas.getContext("2d");
-	item.pie = pie;
-	item._iconDrawn = false;
-	item._lastCheck = 0;
-	item._lastStep = -1;
-	item._lastColor = null;
-	item._lastText = null;
-	item._hovered = false;
-	if (StatusInfo[index].descript) {
-		const info = document.createElement("div");
-		info.className = "description";
-		const lines = StatusInfo[index].descript;
-		const count = lines.length;
-		for (let i = 0; i < count; ++i) {
-			const line = document.createElement("div");
-			line.textContent = lines[i][0];
-			if (lines[i][1]) line.style.color = lines[i][1];
-			line.innerHTML = line.innerHTML.replace("%s", "<span class=\"time\">0</span>");
-			info.appendChild(line);
-		}
-		const time = info.getElementsByClassName("time");
-		if (time.length) {
-			_status[index].time = time[0];
-			_status[index].timeTick = 0;
-			state.addEventListener("mouseenter", () => {
-				if (_status[index]) {
-					_status[index]._hovered = true;
-					_hoveredStatus = _status[index];
-					updateStatusTime(_status[index], Renderer.tick);
-				}
-			});
-			state.addEventListener("mouseleave", () => {
-				if (_status[index]) _status[index]._hovered = false;
-				if (_hoveredStatus === _status[index]) _hoveredStatus = null;
-			});
-		}
-		state.appendChild(info);
-	}
-}
-/**
-* Add element to the list, helper for multi-column
-*
-* @param {CanvasElement}
-*/
-function addElement$4(element) {
-	const root = StatusIcons.getRoot();
-	const elements = root.querySelectorAll(".state");
-	const max = (Renderer.height - 166) / 36 | 0;
-	const count = elements.length;
-	const x = (count / max | 0) * 45;
-	const y = count % max * 36;
-	element.style.top = `${y}px`;
-	element.style.right = `${x}px`;
-	const container = root.querySelector("#StatusIcons");
-	if (container) container.appendChild(element);
-}
-/**
-* Update the tooltip remaining-time text for a hovered status icon.
-*
-* @param {object} status
-* @param {number} now
-*/
-function updateStatusTime(status, now) {
-	if (!status.time) return;
-	const end = Math.max(now, status.end);
-	const tick = (end - now) / 1e3 | 0;
-	const seconds = tick % 60;
-	const minutes = tick / 60 | 0;
-	const text = now >= end || status.end === 1e400 ? "" : (minutes ? `${minutes} ${DB.getMessage(1807, "minute")} ` : "") + `${seconds} ${DB.getMessage(1808, "second")}`;
-	if (text !== status._lastText) {
-		status._lastText = text;
-		status.time.textContent = text;
-	}
-}
-/**
-* Rendering a status icon
-*
-* @param {object} status
-* @param {number} now
-*/
-function renderStatus(status, now) {
-	if (!status.img) return;
-	if (!status._iconDrawn) {
-		status._iconDrawn = true;
-		status.ctx.clearRect(0, 0, 32, 32);
-		status.ctx.drawImage(status.img, 0, 0);
-	}
-	const start = status.start;
-	let end = status.end;
-	let color, perc;
-	if (now > end) end = now;
-	if (end < now + 6e4) {
-		color = "rgba(255,150,50,0.65)";
-		perc = 1 - (end - now) / 6e4;
-	} else {
-		color = "rgba(255,255,255,0.65)";
-		perc = end === 1e400 ? 0 : (now - start) / (end - 6e4 - start);
-	}
-	const step = Math.round(Math.max(0, Math.min(1, perc)) * 64);
-	if (step !== status._lastStep || color !== status._lastColor) {
-		status._lastStep = step;
-		status._lastColor = color;
-		if (step <= 0) status.pie.style.display = "none";
-		else {
-			const deg = Math.round(step / 64 * 360);
-			status.pie.style.display = "";
-			status.pie.style.background = `conic-gradient(${color} ${deg}deg, transparent 0)`;
-		}
-	}
-}
-/**
-* Rendering status icons progressbar (staggered across frames for 100+ buffs)
-*
-* @param {number} tick
-*/
-function rendering$1(tick) {
-	if (_hoveredStatus && _hoveredStatus.time && _hoveredStatus.timeTick + 1e3 < tick) {
-		_hoveredStatus.timeTick = tick;
-		updateStatusTime(_hoveredStatus, tick);
-	}
-	const len = _statusList.length;
-	if (!len) return;
-	const count = Math.min(len, MAX_PER_FRAME);
-	for (let i = 0; i < count; ++i) {
-		if (_cursor >= len) _cursor = 0;
-		const status = _statusList[_cursor++];
-		if (tick - status._lastCheck >= _render_time) {
-			status._lastCheck = tick;
-			renderStatus(status, tick);
-		}
-	}
-}
-var StatusIcons, _status, _statusList, _cursor, _hoveredStatus, _render_time, MAX_PER_FRAME, TKM_ICON_OVERRIDE, StatusIcons_default;
-var init_StatusIcons = __esmMin((() => {
-	init_StatusInfo();
-	init_StatusConst();
-	init_DBManager();
-	init_Texture();
-	init_Client();
-	init_Renderer();
-	init_UIManager();
-	init_GUIComponent();
-	init_ScreenEffectManager();
-	init_SessionStorage();
-	init_StatusIcons$2();
-	init_StatusIcons$1();
-	StatusIcons = new GUIComponent("StatusIcons", StatusIcons_default$1);
-	StatusIcons.render = () => StatusIcons_default$2;
-	/**
-	* Mouse can cross this UI
-	*/
-	StatusIcons.mouseMode = GUIComponent.MouseMode.CROSS;
-	/**
-	* @var {boolean} do not focus this UI
-	*/
-	StatusIcons.needFocus = false;
-	_status = {};
-	_statusList = [];
-	_cursor = 0;
-	_hoveredStatus = null;
-	_render_time = 500;
-	MAX_PER_FRAME = 10;
-	TKM_ICON_OVERRIDE = {
-		[StatusConst_default.ASPERSIO]: "i_p_SAINT.tga",
-		[StatusConst_default.PROPERTYFIRE]: "i_p_FIRE.tga",
-		[StatusConst_default.PROPERTYWATER]: "i_p_WATER.tga",
-		[StatusConst_default.PROPERTYWIND]: "i_p_WIND.tga",
-		[StatusConst_default.PROPERTYGROUND]: "i_p_EARTH.tga",
-		[StatusConst_default.PROPERTYDARK]: "i_p_DARK.tga",
-		[StatusConst_default.PROPERTYTELEKINESIS]: "i_p_TELE.tga"
-	};
-	/**
-	* Start rendering icons
-	*/
-	StatusIcons.onAppend = function onAppend() {
-		Renderer.render(rendering$1);
-	};
-	/**
-	* Stop rendering icons
-	*/
-	StatusIcons.onRemove = function onRemove() {
-		Renderer.stop(rendering$1);
-	};
-	/**
-	* The statuses shown, as the client keeps them (g_activeSkillEffects): the
-	* converted status column (RagEffect EF_STATUS_STATE) reads them.
-	*
-	* @return {Array<{id: number, start: number, end: number, total: number}>} end Infinity when it has none
-	*/
-	StatusIcons.getActive = function getActive() {
-		return Object.keys(_status).map((index) => ({
-			id: Number(index),
-			start: _status[index].start,
-			end: _status[index].end,
-			total: _status[index].total
-		}));
-	};
-	/**
-	* Clean up component
-	*/
-	StatusIcons.clean = function clean() {
-		const container = StatusIcons.getRoot().querySelector("#StatusIcons");
-		if (container) container.innerHTML = "";
-		_status = {};
-		_statusList.length = 0;
-		_cursor = 0;
-		_hoveredStatus = null;
-		ScreenEffectManager.clean();
-	};
-	/**
-	* Update icon on screen
-	*
-	* @param {number} status id
-	* @param {number} enable/disable
-	* @param {number} life time
-	* @param {number} [total] whole duration (MSG_STATE_CHANGE TotalMS), for the client's cooldown clock
-	*/
-	StatusIcons.update = function update(index, state, life, total) {
-		if (!(index in StatusInfo) || !StatusInfo[index].icon) return;
-		if (!state && (!life || life <= 0)) {
-			removeElementIndex(index);
-			resetElementsPosition();
-			return;
-		}
-		if (!(index in _status)) createElement(index);
-		_status[index].start = Renderer.tick;
-		_status[index].end = Renderer.tick + life;
-		_status[index].total = total > 0 ? total : life;
-		if (life === 9999) _status[index].end = 1e400;
-		_status[index]._lastStep = -1;
-		_status[index]._lastColor = null;
-		_status[index]._lastText = null;
-		if (_status[index].img) {
-			if (TKM_ICON_OVERRIDE[index]) {
-				const wantVariant = SessionStorage_default.Entity && DB.isTaeKwon(SessionStorage_default.Entity._job) && TKM_ICON_OVERRIDE[index] || null;
-				if (_status[index].tkmVariant !== wantVariant) {
-					_status[index].img = null;
-					_status[index]._iconDrawn = false;
-				} else return;
-			} else return;
-		}
-		loadStatusIcon(index);
-		ScreenEffectManager.parseStatus(index);
-	};
-	StatusIcons_default = UIManager.addComponent(StatusIcons);
-}));
 // src/DB/Effects/HatEffectLoader.js
 /**
 * CLuaScript::TableKeys("hatEffectTable") has the id: EffectLists::RegisterAllocators gives each of
@@ -361517,7 +362330,7 @@ function repeatEffect(effect) {
 	}
 	return 0;
 }
-function clean$1(name, AID, effectID) {
+function clean$2(name, AID, effectID) {
 	const effectIdList = Array.isArray(effectID) ? effectID : [effectID];
 	let i, count;
 	const list = _list$2[name];
@@ -362108,7 +362921,7 @@ var init_EffectManager = __esmMin((() => {
 			const entity = EntityManager.get(uid);
 			if (entity && drawsSkillObject(entity.skillUnitId)) {
 				onSkillObjectRemove(entity.skillUnitId, actorFor(entity));
-				if (_list$2.SkillObjectProcess) clean$1("SkillObjectProcess", uid);
+				if (_list$2.SkillObjectProcess) clean$2("SkillObjectProcess", uid);
 				releaseActor(entity);
 				return;
 			}
@@ -362610,8 +363423,8 @@ var init_EffectManager = __esmMin((() => {
 		* @param {mixed} effect owner ID
 		*/
 		static remove(effect, AID, effectID) {
-			if (!effect || !(effect.name in _list$2)) Object.keys(_list$2).forEach((key) => clean$1(key, AID, effectID));
-			else clean$1(effect.name, AID, effectID);
+			if (!effect || !(effect.name in _list$2)) Object.keys(_list$2).forEach((key) => clean$2(key, AID, effectID));
+			else clean$2(effect.name, AID, effectID);
 			if (!(AID == null)) {
 				const entity = EntityManager.get(AID);
 				if (entity) {
@@ -371088,7 +371901,7 @@ var init_MapRenderer = __esmMin((() => {
 	init_FXAA();
 	init_Vibrance();
 	init_Cartoon();
-	init_Blind();
+	init_Blind$1();
 	init_RainOverlay();
 	init_RainLightning();
 	init_Upsampling();
@@ -382999,7 +383812,7 @@ var init_EffectTable = __esmMin((() => {
 	init_PokJukWeatherEffect();
 	init_PropertyGround();
 	init_QuadHorn();
-	init_Blind();
+	init_Blind$1();
 	init_SpiderWeb();
 	init_SpiritSphere();
 	init_CasterStrobe();
@@ -446157,7 +446970,7 @@ function onTouchEnd(event) {
 		Camera.rotate(false);
 		return;
 	}
-	if (_timer$1 > -1) {
+	if (_timer$2 > -1) {
 		_intersect = false;
 		return;
 	}
@@ -446175,9 +446988,9 @@ function onTouchCancel(event) {
 		_processGesture = false;
 		KEYS.SHIFT = false;
 		Camera.rotate(false);
-	} else if (_timer$1 > -1) {
-		Events.clearTimeout(_timer$1);
-		_timer$1 = -1;
+	} else if (_timer$2 > -1) {
+		Events.clearTimeout(_timer$2);
+		_timer$2 = -1;
 	} else if (Mobile.onTouchEnd) Mobile.onTouchEnd();
 	_intersect = false;
 	Mouse.intersect = false;
@@ -446215,7 +447028,7 @@ function touchDevice(event) {
 		}
 	}
 }
-var _processGesture, _scale, _touches, _intersect, _timer$1, _uiTouch, _pageZoomed, VIEWPORT_META, UI_TOUCH_SELECTOR, Mobile, delayedClick, onTouchStart, onPointerInput;
+var _processGesture, _scale, _touches, _intersect, _timer$2, _uiTouch, _pageZoomed, VIEWPORT_META, UI_TOUCH_SELECTOR, Mobile, delayedClick, onTouchStart, onPointerInput;
 var init_Mobile = __esmMin((() => {
 	init_Context();
 	init_Events();
@@ -446225,7 +447038,7 @@ var init_Mobile = __esmMin((() => {
 	init_KeyEventHandler();
 	init_MobileUI();
 	_processGesture = false;
-	_timer$1 = -1;
+	_timer$2 = -1;
 	_uiTouch = false;
 	_pageZoomed = false;
 	VIEWPORT_META = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no";
@@ -446238,7 +447051,7 @@ var init_Mobile = __esmMin((() => {
 	};
 	delayedClick = () => {
 		if (_processGesture) return;
-		_timer$1 = -1;
+		_timer$2 = -1;
 		if (Mobile.onTouchStart) Mobile.onTouchStart();
 		if (!_intersect && Mobile.onTouchEnd) Mobile.onTouchEnd();
 		Mouse.intersect = _intersect;
@@ -446248,17 +447061,17 @@ var init_Mobile = __esmMin((() => {
 		if (_pageZoomed) _uiTouch = true;
 		else if (_touches.length === 1) _uiTouch = isUITouch(event);
 		if (_uiTouch) {
-			if (_timer$1 > -1) {
-				Events.clearTimeout(_timer$1);
-				_timer$1 = -1;
+			if (_timer$2 > -1) {
+				Events.clearTimeout(_timer$2);
+				_timer$2 = -1;
 			}
 			return;
 		}
 		event.preventDefault();
 		event.stopImmediatePropagation();
-		if (_timer$1 > -1) {
-			Events.clearTimeout(_timer$1);
-			_timer$1 = -1;
+		if (_timer$2 > -1) {
+			Events.clearTimeout(_timer$2);
+			_timer$2 = -1;
 		}
 		if (_touches.length > 1) {
 			_scale = touchDistance(_touches);
@@ -446272,7 +447085,7 @@ var init_Mobile = __esmMin((() => {
 			Mouse.intersect = true;
 			_intersect = true;
 		}
-		_timer$1 = Events.setTimeout(delayedClick, 200);
+		_timer$2 = Events.setTimeout(delayedClick, 200);
 	};
 	if (Math.max(screen.availHeight, screen.availWidth) <= 800) window.addEventListener("touchstart", () => {
 		if (!Context.isFullScreen()) Context.requestFullScreen();
@@ -467017,7 +467830,7 @@ function _sanitizeHtml$5(str) {
 	});
 	return div.innerHTML;
 }
-var ItemObtain, _timer, _life, ItemObtain_default;
+var ItemObtain, _timer$1, _life, ItemObtain_default;
 var init_ItemObtain = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -467037,7 +467850,7 @@ var init_ItemObtain = __esmMin((() => {
 	* @var {boolean} do not focus this UI
 	*/
 	ItemObtain.needFocus = false;
-	_timer = 0;
+	_timer$1 = 0;
 	_life = 5e3;
 	/**
 	* Initialize component
@@ -467054,9 +467867,9 @@ var init_ItemObtain = __esmMin((() => {
 	* Once removed from HTML, clean timer
 	*/
 	ItemObtain.onRemove = function onRemove() {
-		if (_timer) {
-			Events.clearTimeout(_timer);
-			_timer = 0;
+		if (_timer$1) {
+			Events.clearTimeout(_timer$1);
+			_timer$1 = 0;
 		}
 	};
 	/**
@@ -467087,8 +467900,8 @@ var init_ItemObtain = __esmMin((() => {
 			const img = root.querySelector(`img.item-${item.ITID}`);
 			if (img) img.src = url;
 		});
-		if (_timer) Events.clearTimeout(_timer);
-		_timer = Events.setTimeout(this.timeEnd.bind(this), _life);
+		if (_timer$1) Events.clearTimeout(_timer$1);
+		_timer$1 = Events.setTimeout(this.timeEnd.bind(this), _life);
 	};
 	ItemObtain_default = UIManager.addComponent(ItemObtain);
 }));
@@ -472609,7 +473422,7 @@ function onInfo(pkt) {
 *
 * @param {object} pkt - PACKET.ZC.MEMORIALDUNGEON_NOTIFY
 */
-function onNotify(pkt) {
+function onNotify$1(pkt) {
 	const info = MemorialDungeon_default.info;
 	const previous = info.state;
 	const time = pkt.EnterLimitDate;
@@ -472631,7 +473444,7 @@ function MemorialDungeonEngine() {
 	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_SUBSCRIPTION_INFO, onSubscriptionInfo);
 	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_SUBSCRIPTION_NOTIFY, onSubscriptionNotify);
 	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_INFO, onInfo);
-	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_NOTIFY, onNotify);
+	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_NOTIFY, onNotify$1);
 }
 var MSI$3, NOTIFY;
 var init_MemorialDungeon = __esmMin((() => {
@@ -477964,7 +478777,7 @@ function onMapChange$1() {
 /**
 * Logout / character change
 */
-function clean() {
+function clean$1() {
 	BattleFieldScore_default.clear();
 	SessionStorage_default.battleTeam = 0;
 	SessionStorage_default.battleChat = false;
@@ -477992,7 +478805,7 @@ var init_Battleground = __esmMin((() => {
 	CHAT_COLOR = "#FF009B";
 	Battleground_default = {
 		init: init$1,
-		clean,
+		clean: clean$1,
 		onMapChange: onMapChange$1,
 		sendChat,
 		isBattleFieldMode
@@ -478180,6 +478993,391 @@ var init_Bank = __esmMin((() => {
 			Network.hookPacket(PACKET.ZC.ACK_BANKING_DEPOSIT, onBankDepoUpdate);
 			Network.hookPacket(PACKET.ZC.ACK_BANKING_WITHDRAW, onBankWithdrawUpdate);
 			Network.hookPacket(PACKET.ZC.ACK_CLOSE_BANKING, onBankClose);
+		}
+	};
+}));
+// src/UI/Components/EntryQueue/EntryQueueRequest.js
+var css, WAIT_SECONDS, EntryQueueRequest, _timer, _start, EntryQueueRequest_default;
+var init_EntryQueueRequest = __esmMin((() => {
+	init_DBManager();
+	init_UIManager();
+	init_GUIComponent();
+	init_EntryQueueData();
+	init_EntryQueueFrame();
+	init_Elements();
+	css = `
+/* UITextViewer at (10, 22), 280 wide; the client makes it 305 high, past
+   the window and under its buttons, so it stops above them here */
+#EntryQueueRequest .viewer {
+	left: 10px;
+	top: 22px;
+	width: 280px;
+	height: 200px;
+}
+/* btn_ok at (209, 226), btn_cancel at (254, 226) */
+#EntryQueueRequest .ok {
+	left: 209px;
+	top: 226px;
+	width: 42px;
+	height: 20px;
+}
+#EntryQueueRequest .cancel {
+	left: 254px;
+	top: 226px;
+	width: 42px;
+	height: 20px;
+}
+/* The countdown, a UIStaticText at (10, height - 20) */
+#EntryQueueRequest .countdown {
+	position: absolute;
+	left: 10px;
+	top: 230px;
+	width: 150px;
+	height: 20px;
+	line-height: 16px;
+	white-space: nowrap;
+}
+`;
+	WAIT_SECONDS = 20;
+	EntryQueueRequest = new GUIComponent("EntryQueueRequest", EntryQueueCommon_default + css);
+	EntryQueueRequest.render = () => frameHtml("EntryQueueRequest", {
+		width: 300,
+		height: 250,
+		closeButton: true
+	}, `<div class="viewer"></div>
+	<ui-button class="ok" bg="btn_ok.bmp" hover="btn_ok_a.bmp" down="btn_ok_b.bmp"></ui-button>
+	<ui-button class="cancel" bg="btn_cancel.bmp" hover="btn_cancel_a.bmp" down="btn_cancel_b.bmp"></ui-button>
+	<div class="countdown"></div>`);
+	_timer = null;
+	_start = 0;
+	EntryQueueRequest.init = function init() {
+		const root = this.getRoot();
+		bindFrame(this, () => this.remove());
+		root.querySelector(".title").textContent = DB.getMessage(MSI$11.REQUEST_JOIN);
+		root.querySelector(".ok").addEventListener("click", () => this.answer(true));
+		root.querySelector(".cancel").addEventListener("click", () => this.answer(false));
+	};
+	EntryQueueRequest.onAppend = function onAppend() {
+		const { left, top } = queueWindowPosition();
+		this._host.style.left = left + "px";
+		this._host.style.top = top + "px";
+		const current = queueState.applied;
+		setViewerText(this.getRoot().querySelector(".viewer"), [
+			current ? format(MSI$11.START, current.displayName) : "",
+			DB.getMessage(MSI$11.DOYOU_MOVE),
+			"",
+			DB.getMessage(MSI$11.WARNINGMSG1),
+			DB.getMessage(MSI$11.WARNINGMSG1 + 1),
+			DB.getMessage(MSI$11.WARNINGMSG1 + 2),
+			DB.getMessage(MSI$11.WARNINGMSG1 + 3)
+		]);
+		_start = Date.now();
+		this.tick();
+		clearInterval(_timer);
+		_timer = setInterval(() => this.tick(), 250);
+	};
+	/**
+	* Paint: the seconds left, and decline at 0
+	*/
+	EntryQueueRequest.tick = function tick() {
+		const remaining = WAIT_SECONDS - Math.floor((Date.now() - _start) / 1e3);
+		if (remaining <= 0) {
+			this.answer(false);
+			return;
+		}
+		this.getRoot().querySelector(".countdown").textContent = format(MSI$11.WAITTIME_D, remaining);
+	};
+	/**
+	* OK goes to the battle, cancel declines; both close the waiting window too
+	*
+	* @param {boolean} accept
+	*/
+	EntryQueueRequest.answer = function answer(accept) {
+		if (!this.__active) return;
+		this.remove();
+		this.onAnswer(accept);
+	};
+	EntryQueueRequest.onRemove = function onRemove() {
+		clearInterval(_timer);
+		_timer = null;
+	};
+	/**
+	* Callbacks, set by the engine: CEntryQueueMgr::SendAdmissionReply
+	*
+	* @param {boolean} accept
+	*/
+	EntryQueueRequest.onAnswer = function onAnswer(accept) {};
+	EntryQueueRequest_default = UIManager.addComponent(EntryQueueRequest);
+}));
+// src/Engine/MapEngine/EntryQueue.js
+/**
+* "[battleground]" and a message, in the chat
+*
+* @param {number} id - message
+* @param {string} color
+*/
+function queueNotice(id, color) {
+	const name = queueState.applied ? queueState.applied.displayName : queueState.queueName;
+	ChatBox_default.addText(`[${name}]${DB.getMessage(id)}`, ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, color);
+}
+/**
+* @param {number} id - message
+*/
+function messageBox(id) {
+	UIManager.showMessageBox(DB.getMessage(id), "ok");
+}
+/**
+* The battleground the server names becomes the application's; the list's
+* selection is the list's own. A name EntryQueueList does not have is
+* still shown, as it is.
+*
+* @param {string} name - BattleFieldName
+* @return {Promise<object>}
+*/
+function setApplied(name) {
+	queueState.queueName = name;
+	if (_lookup && _lookup.name === name) return _lookup.promise;
+	queueState.applied = {
+		name,
+		displayName: name,
+		alliance: 0,
+		enemy: 0
+	};
+	const promise = loadQueues().then((queues) => {
+		const found = queues.find((queue) => queue.name === name);
+		if (found && queueState.queueName === name) queueState.applied = found;
+		return queueState.applied;
+	});
+	_lookup = {
+		name,
+		promise
+	};
+	return promise;
+}
+/**
+* The waiting window, with what it showed last
+*/
+function showStandby() {
+	if (!EntryQueueStandby_default.__active) EntryQueueStandby_default.append();
+	const info = queueState.standby;
+	if (info) EntryQueueStandby_default.setInfo(info.name, info.waiting, info.ranking);
+}
+/**
+* OnApplyResult: waiting, or why not
+*
+* @param {object} pkt - PACKET.ZC.ACK_ENTRY_QUEUE_APPLY
+*/
+function onApplyResult(pkt) {
+	if (pkt.result === APPLY_ACCEPT) {
+		queueState.ready = 1;
+		setApplied(pkt.name);
+		showStandby();
+		SoundManager.play("se_btg_request.wav");
+		queueNotice(MSI$11.MSG_REQUEST_JOINWAIT, COLOR_QUEUE);
+		return;
+	}
+	if (APPLY_ERRORS[pkt.result]) messageBox(APPLY_ERRORS[pkt.result]);
+}
+/**
+* OnStatus: the waiting window with the queue's count; the list closes
+*
+* @param {object} pkt - PACKET.ZC.NOTIFY_ENTRY_QUEUE_APPLY
+*/
+function onStatus(pkt) {
+	queueState.ready = 1;
+	showStandby();
+	setApplied(pkt.name).then((applied) => {
+		if (queueState.queueName !== pkt.name) return;
+		queueState.standby = {
+			name: pkt.name,
+			waiting: applied.alliance + applied.enemy,
+			ranking: pkt.ranking
+		};
+		EntryQueueStandby_default.setInfo(pkt.name, applied.alliance + applied.enemy, pkt.ranking);
+	});
+	if (EntryQueue_default.__active) EntryQueue_default.remove();
+}
+/**
+* OnCancelResult
+*
+* @param {object} pkt - PACKET.ZC.ACK_ENTRY_QUEUE_CANCEL
+*/
+function onCancelResult(pkt) {
+	switch (pkt.result) {
+		case NOTICE.CANCELLED:
+			messageBox(MSI$11.MSG_CANCEL_JOINWAIT);
+			EntryQueueStandby_default.remove();
+			queueState.ready = 0;
+			break;
+		case NOTICE.WRONG_NAME:
+			messageBox(MSI$11.MSG_WRONG_NAME);
+			break;
+		case NOTICE.NOT_RANKED:
+			messageBox(MSI$11.MSG_NOTRANK);
+			break;
+		case NOTICE.FAIL_CHOICE:
+			messageBox(MSI$11.MSG_FAIL_CHOICE);
+			EntryQueueStandby_default.remove();
+			queueState.ready = 0;
+	}
+	queueNotice(MSI$11.MSG_CANCEL_JOIN, COLOR_CANCEL);
+	if (!queueState.ready) forgetApplication();
+}
+/**
+* OnResultNotice
+*
+* @param {object} pkt - PACKET.ZC.REPLY_ACK_ENTRY_QUEUE_ADMISSION
+*/
+function onResultNotice(pkt) {
+	if (pkt.result === NOTICE.WRONG_NAME) messageBox(MSI$11.MSG_WRONG_NAME);
+	else if (pkt.result === NOTICE.NOT_RANKED) messageBox(MSI$11.MSG_NOTRANK);
+}
+/**
+* OnReady: the battleground is ready, go now?
+*
+* @param {object} pkt - PACKET.ZC.NOTIFY_LOBBY_ADMISSION
+*/
+function onReady(pkt) {
+	queueState.lobbyName = pkt.lobbyName;
+	setApplied(pkt.name).then(() => {
+		if (EntryQueueRequest_default.__active || queueState.queueName !== pkt.name) return;
+		EntryQueueRequest_default.append();
+		SoundManager.play("se_btg_ready.wav");
+		queueNotice(MSI$11.MSG_DOYOU_JOIN, COLOR_QUEUE);
+	});
+}
+/**
+* OnNotify: someone accepted, the gong
+*
+* @param {object} pkt - PACKET.ZC.REPLY_ACK_LOBBY_ADMISSION
+*/
+function onNotify(pkt) {
+	if (pkt.result === LOBBY_ACCEPT) SoundManager.play("se_btg_forward.wav");
+}
+/**
+* The application is over: nothing is waited for any more
+*/
+function forgetApplication() {
+	_lookup = null;
+	queueState.ready = 0;
+	queueState.applied = null;
+	queueState.queueName = "";
+	queueState.lobbyName = "";
+	queueState.standby = null;
+}
+/**
+* ResetCurrent: the queue is over (in the battleground, declined, or the
+* server let it expire). The client leaves the waiting window up, where
+* Cancel then does nothing; here it closes with the call to the battle.
+*/
+function onReset() {
+	EntryQueueStandby_default.remove();
+	EntryQueueRequest_default.remove();
+	forgetApplication();
+}
+/**
+* SendApply
+*
+* @param {number} type - 1 alone, 2 party, 4 guild
+* @param {string} name - BattleFieldName
+*/
+function sendApply(type, name) {
+	const pkt = new PACKET.CZ.REQ_ENTRY_QUEUE_APPLY();
+	pkt.type = type;
+	pkt.name = name;
+	Network.sendPacket(pkt);
+}
+/**
+* SendCancel: leave the current queue
+*/
+function sendCancel() {
+	if (!queueState.queueName) return;
+	const pkt = new PACKET.CZ.REQ_ENTRY_QUEUE_CANCEL();
+	pkt.name = queueState.queueName;
+	Network.sendPacket(pkt);
+}
+/**
+* The request window's answer; both close the waiting window
+*
+* @param {boolean} accept
+*/
+function sendAdmissionReply(accept) {
+	EntryQueueStandby_default.remove();
+	if (accept) ChatBox_default.addText(DB.getMessage(MSI$11.WAIT_PLAYER), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, COLOR_WAIT);
+	else queueState.ready = 0;
+	if (!queueState.queueName) return;
+	const pkt = new PACKET.CZ.REPLY_LOBBY_ADMISSION();
+	pkt.result = accept ? LOBBY_ACCEPT : LOBBY_DECLINE;
+	pkt.name = queueState.queueName;
+	pkt.lobbyName = queueState.lobbyName;
+	Network.sendPacket(pkt);
+}
+/**
+* Close the queue windows (map server left)
+*/
+function clean() {
+	EntryQueue_default.remove();
+	EntryQueueStandby_default.remove();
+	EntryQueueRequest_default.remove();
+	EntryQueueHelp_default.remove();
+	onReset();
+	queueState.current = null;
+	resetQueues();
+}
+var APPLY_ACCEPT, APPLY_ERRORS, NOTICE, LOBBY_ACCEPT, LOBBY_DECLINE, COLOR_QUEUE, COLOR_WAIT, COLOR_CANCEL, _lookup, EntryQueueEngine;
+var init_EntryQueue = __esmMin((() => {
+	init_DBManager();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_SoundManager();
+	init_UIManager();
+	init_ChatBox();
+	init_EntryQueue$1();
+	init_EntryQueueStandby();
+	init_EntryQueueRequest();
+	init_EntryQueueHelp();
+	init_EntryQueueData();
+	APPLY_ACCEPT = 1;
+	APPLY_ERRORS = {
+		2: MSI$11.MSG_FULL,
+		3: MSI$11.MSG_UNKNOWN_NAME,
+		4: MSI$11.MSG_UNKNOWN_TYPE,
+		5: MSI$11.MSG_MAXOVER,
+		6: MSI$11.MSG_JOIN_NOTLEVEL,
+		7: MSI$11.MSG_JOIN_OVERLAP,
+		8: MSI$11.MSG_RESTART,
+		9: MSI$11.MSG_JOIN_ONLYBOSS,
+		10: MSI$11.MSG_NOTJOB,
+		15: MSI$11.MSG_BUSY_PARTYMEMBER
+	};
+	NOTICE = {
+		CANCELLED: 1,
+		WRONG_NAME: 3,
+		NOT_RANKED: 11,
+		FAIL_CHOICE: 14
+	};
+	LOBBY_ACCEPT = 1;
+	LOBBY_DECLINE = 2;
+	COLOR_QUEUE = "#FF6347";
+	COLOR_WAIT = "#FFFF64";
+	COLOR_CANCEL = "#FF0000";
+	_lookup = null;
+	EntryQueueEngine = class {
+		static init() {
+			Network.hookPacket(PACKET.ZC.ACK_ENTRY_QUEUE_APPLY, onApplyResult);
+			Network.hookPacket(PACKET.ZC.NOTIFY_ENTRY_QUEUE_APPLY, onStatus);
+			Network.hookPacket(PACKET.ZC.ACK_ENTRY_QUEUE_CANCEL, onCancelResult);
+			Network.hookPacket(PACKET.ZC.REPLY_ACK_ENTRY_QUEUE_ADMISSION, onResultNotice);
+			Network.hookPacket(PACKET.ZC.NOTIFY_LOBBY_ADMISSION, onReady);
+			Network.hookPacket(PACKET.ZC.REPLY_ACK_LOBBY_ADMISSION, onNotify);
+			Network.hookPacket(PACKET.ZC.ENTRY_QUEUE_INIT, onReset);
+			EntryQueue_default.onApply = sendApply;
+			EntryQueue_default.onShowStandby = showStandby;
+			EntryQueueStandby_default.onCancel = sendCancel;
+			EntryQueueRequest_default.onAnswer = sendAdmissionReply;
+		}
+		static clean() {
+			clean();
 		}
 	};
 }));
@@ -478382,6 +479580,7 @@ function onConnectionAccepted$2(pkt) {
 	SessionStorage_default.isPartyLeader = false;
 	SessionStorage_default.hasGuild = false;
 	SessionStorage_default.guildPermission = 0;
+	SessionStorage_default.guildOnlineCount = 0;
 	GuildEngine.resetForNewCharacter();
 	ChatBox_default.PrivateMessageStorage.blockNicks.length = 0;
 	SessionStorage_default.homunId = 0;
@@ -478595,6 +479794,7 @@ function cleanGameUI() {
 	SearchStore_default.close();
 	WhisperBox.clearAll();
 	MemorialDungeon_default.close();
+	EntryQueueEngine.clean();
 	AgencyJoinRequest_default.clean();
 	const tasks = [
 		[BasicInfoController, "remove"],
@@ -479064,6 +480264,7 @@ var init_MapEngine = __esmMin((() => {
 	init_Clan();
 	init_CashShop();
 	init_Bank();
+	init_EntryQueue();
 	init_Achievement();
 	init_MovementController();
 	init_ChatRoom$1();
@@ -479213,6 +480414,7 @@ var init_MapEngine = __esmMin((() => {
 				if (Configs.get("enableCashShop")) MainEngine$1();
 				if (Configs.get("enableAchievements") && PacketVerManager_default.value >= 20150513) MainEngine();
 				if (Configs.get("enableBank")) BankEngine.init();
+				EntryQueueEngine.init();
 				Escape_default.prepare();
 				PvPTimer_default.prepare();
 				PvPCount_default.prepare();
