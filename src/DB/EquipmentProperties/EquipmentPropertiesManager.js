@@ -367,12 +367,15 @@ function __eqp_run(kind, id)
 end
 `;
 
-/** wasmoon gives Lua strings as bytes */
-function luaText(value) {
+/**
+ * wasmoon gives Lua strings as bytes: they are in the client's codepage
+ * (the helpers' JSON is plain ASCII, its strings decoded by parseLua)
+ */
+function luaText(value, charpage) {
 	if (value === undefined || value === null) {
 		return '';
 	}
-	return typeof value === 'string' ? value : new TextDecoder('utf-8').decode(value);
+	return typeof value === 'string' ? value : TextEncoding.decode(value, charpage || 'utf-8');
 }
 
 /**
@@ -380,7 +383,7 @@ function luaText(value) {
  * so its strings are decoded with the client's codepage, as AddStatusDesc does
  */
 function parseLua(value, charpage) {
-	return JSON.parse(luaText(value), (_key, text) => {
+	return JSON.parse(luaText(value, charpage), (_key, text) => {
 		if (typeof text !== 'string' || !/[\u0080-\u00ff]/.test(text)) {
 			return text;
 		}
@@ -883,7 +886,7 @@ EquipmentPropertiesManager._runScript = function _runScript(kind, id, current) {
 	try {
 		const error = this._lua.doStringSync(`return __eqp_run(${kind}, ${id})`);
 		if (error) {
-			console.warn('[EquipmentProperties]', luaText(error));
+			console.warn('[EquipmentProperties]', luaText(error, this.lookups.charpage()));
 		}
 	} finally {
 		this._current = null;
