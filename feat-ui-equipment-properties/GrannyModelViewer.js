@@ -261102,17 +261102,20 @@ function locationMask(index) {
 function isPetEgg(itemId) {
 	return itemId >= 9001 && itemId <= 9499;
 }
-/** wasmoon gives Lua strings as bytes */
-function luaText(value) {
+/**
+* wasmoon gives Lua strings as bytes: they are in the client's codepage
+* (the helpers' JSON is plain ASCII, its strings decoded by parseLua)
+*/
+function luaText(value, charpage) {
 	if (value === void 0 || value === null) return "";
-	return typeof value === "string" ? value : new TextDecoder("utf-8").decode(value);
+	return typeof value === "string" ? value : CodepageManager.decode(value, charpage || "utf-8");
 }
 /**
 * The JSON of the helpers: every byte past ASCII comes escaped (\u0080-\u00ff),
 * so its strings are decoded with the client's codepage, as AddStatusDesc does
 */
 function parseLua(value, charpage) {
-	return JSON.parse(luaText(value), (_key, text) => {
+	return JSON.parse(luaText(value, charpage), (_key, text) => {
 		if (typeof text !== "string" || !/[\u0080-\u00ff]/.test(text)) return text;
 		const bytes = Uint8Array.from(text, (c) => c.charCodeAt(0));
 		return CodepageManager.decode(bytes, charpage || "utf-8");
@@ -262521,7 +262524,7 @@ end
 		this._tempValues.clear();
 		try {
 			const error = this._lua.doStringSync(`return __eqp_run(${kind}, ${id})`);
-			if (error) console.warn("[EquipmentProperties]", luaText(error));
+			if (error) console.warn("[EquipmentProperties]", luaText(error, this.lookups.charpage()));
 		} finally {
 			this._current = null;
 		}
