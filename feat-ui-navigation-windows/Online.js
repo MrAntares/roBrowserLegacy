@@ -225434,7 +225434,9 @@ function helpLines(message) {
 /**
 * The route list's rows, as UINavigationRuideWnd::RefreshRoute writes them:
 * every link of the route as "map (x y)", the first with the start icon,
-* then the destination, with its cell when it has one.
+* then the destination, with its cell when it has one. A map (or a monster's map)
+* has none: its destination cell is -1 -1 (RouteToSavedTarget), whatever point
+* the route was drawn to (route.mapOnly).
 *
 * roBrowser's route (NavigationRouteState) lists the links to take, each on
 * the map it is on, and ends with the destination.
@@ -225453,7 +225455,7 @@ function routeRows(route) {
 	const name = route.endMap || destination.map;
 	rows.push({
 		icon: "target",
-		text: destination.x > 0 ? `${name} (${destination.x} ${destination.y})` : name
+		text: destination.x > 0 && !route.mapOnly ? `${name} (${destination.x} ${destination.y})` : name
 	});
 	return rows;
 }
@@ -227474,12 +227476,14 @@ function publishNavigationRoute(active, routePath, startMap, endMap, displayName
 		point.type || "",
 		point.service ? "svc" : "walk"
 	].join(",")).join(">");
+	const mapOnly = !!(active && _finalTargetData && _finalTargetData.mapOnly);
 	const key = active ? [
 		"active",
 		normalizeMapName(startMap),
 		normalizeMapName(endMap),
 		routeMaps.join(">"),
-		pointsKey
+		pointsKey,
+		mapOnly ? "map" : "cell"
 	].join(":") : "inactive";
 	if (key === _lastPublishedNavigationRouteKey) return;
 	_lastPublishedNavigationRouteKey = key;
@@ -227504,7 +227508,8 @@ function publishNavigationRoute(active, routePath, startMap, endMap, displayName
 		targetSpawns,
 		targetEntries,
 		routeMaps,
-		points
+		points,
+		mapOnly
 	};
 	setNavigationRoute(detail);
 	document.dispatchEvent(new CustomEvent("roBrowserNavigationRouteChanged", { detail }));
