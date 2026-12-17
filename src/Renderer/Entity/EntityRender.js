@@ -25,6 +25,7 @@ import Camera from 'Renderer/Camera.js';
 import Client from 'Core/Client.js';
 import StatusConst from 'DB/Status/StatusState.js';
 import SpriteRenderer from 'Renderer/SpriteRenderer.js';
+import Mouse from 'Controls/MouseEventHandler.js';
 import Ground from 'Renderer/Map/Ground.js';
 import Altitude from 'Renderer/Map/Altitude.js';
 import Session from 'Engine/SessionStorage.js';
@@ -368,8 +369,8 @@ const calculateBoundingRect = (function calculateBoundingRectClosure() {
 		const fx = entity.xSize / 175;
 		const fy = entity.ySize / 175;
 
-		size[0] = window.innerWidth * 0.5;
-		size[1] = window.innerHeight * 0.5;
+		size[0] = (Mouse.screen.width || window.innerWidth) * 0.5;
+		size[1] = (Mouse.screen.height || window.innerHeight) * 0.5;
 
 		const rect = entity.boundingRect;
 		const minSize = entity.objecttype === entity.constructor.TYPE_ITEM ? 30 : 60;
@@ -1330,33 +1331,42 @@ const renderElement = (function renderElementClosure() {
 		const isEXPLOSIONSPIRITS = entity.getOpt3(StatusConst.Status.EXPLOSIONSPIRITS);
 		const isBERSERK = entity.getOpt3(StatusConst.Status.BERSERK);
 
-		const renderSecondary = () =>
-			renderSecondBody(entity, layers, spr, pal, files, type, _position, {
-				enableHalo: entity.getOpt3(StatusConst.Status.ASSUMPTIO) || !!entity._enableHalo,
-				enableTrail:
-					isENERGYCOAT ||
-					isBUNSIN ||
-					isQUICKEN ||
-					isOVERTHRUST ||
-					isEXPLOSIONSPIRITS ||
-					isBERSERK ||
-					!!entity._fastMoveTrail ||
-					!!entity._enableTrail,
-				blurType: isBUNSIN ? 5 : entity._blurType || 1
-			});
-		if (EntityComposer.active) {
-			EntityComposer.suspend(renderSecondary);
-		} else {
-			renderSecondary();
+		const enableHalo = entity.getOpt3(StatusConst.Status.ASSUMPTIO) || !!entity._enableHalo;
+		const enableTrail =
+			isENERGYCOAT ||
+			isBUNSIN ||
+			isQUICKEN ||
+			isOVERTHRUST ||
+			isEXPLOSIONSPIRITS ||
+			isBERSERK ||
+			!!entity._fastMoveTrail ||
+			!!entity._enableTrail;
+
+		if (enableHalo || enableTrail) {
+			const blurType = isBUNSIN ? 5 : entity._blurType || 1;
+			if (EntityComposer.active) {
+				EntityComposer.suspend(() =>
+					renderSecondBody(entity, layers, spr, pal, files, type, _position, {
+						enableHalo,
+						enableTrail,
+						blurType
+					})
+				);
+			} else {
+				renderSecondBody(entity, layers, spr, pal, files, type, _position, {
+					enableHalo,
+					enableTrail,
+					blurType
+				});
+			}
 		}
 
 		// Split images some cast effects put on the caster (CasterMarks.js)
 		if (type !== 'shadow' && type !== 'cartshadow' && entity._splitImageAge >= 0) {
-			const renderMarks = () => renderCasterMarks(entity, layers, spr, pal, files, _position);
 			if (EntityComposer.active) {
-				EntityComposer.suspend(renderMarks);
+				EntityComposer.suspend(() => renderCasterMarks(entity, layers, spr, pal, files, _position));
 			} else {
-				renderMarks();
+				renderCasterMarks(entity, layers, spr, pal, files, _position);
 			}
 		}
 
@@ -1384,26 +1394,29 @@ const renderElement = (function renderElementClosure() {
 			const form = !!(entity._active_monster_transform || entity._monster_transform || entity._job_transform);
 			// a layer's outline is skipped while an effect hides the sprite (render.flags 0x30000)
 			if ((form && type === 'body') || (!form && (actorFlags & 0x30000) === 0)) {
-				const drawOutline = () => renderOutline(entity, layers, spr, pal, files, _position, outline, form);
 				if (EntityComposer.active) {
-					EntityComposer.suspend(drawOutline);
+					EntityComposer.suspend(() =>
+						renderOutline(entity, layers, spr, pal, files, _position, outline, form)
+					);
 				} else {
-					drawOutline();
+					renderOutline(entity, layers, spr, pal, files, _position, outline, form);
 				}
 			}
 		}
 
 		// Render all frames
-		const renderLayers = () => {
-			for (let i = 0, count = layers.length; i < count; ++i) {
-				entity.renderLayer(layers[i], spr, pal, files.size, _position, type, isBlendModeOne || addedBody);
-			}
-		};
+		const blendOne = isBlendModeOne || addedBody;
 		if (addedBody && EntityComposer.active) {
 			// the composite is drawn blending normally: an added layer is drawn on its own
-			EntityComposer.suspend(renderLayers);
+			EntityComposer.suspend(() => {
+				for (let i = 0, count = layers.length; i < count; ++i) {
+					entity.renderLayer(layers[i], spr, pal, files.size, _position, type, blendOne);
+				}
+			});
 		} else {
-			renderLayers();
+			for (let i = 0, count = layers.length; i < count; ++i) {
+				entity.renderLayer(layers[i], spr, pal, files.size, _position, type, blendOne);
+			}
 		}
 
 		if (pulseGlow) {

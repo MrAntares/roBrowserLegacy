@@ -14,7 +14,7 @@ import '../Client/AllClientEffects.js';
 import RagEffectRenderer, { RAG_TICK_MS, toClientUnits } from './RagEffectRenderer.js';
 import { initQueue, clearQueues } from './PrimRenderQueue.js';
 
-const MAX_CATCH_UP = 30;
+const MAX_CATCH_UP = 4;
 
 /** the effects ticked this frame, drawn by afterRender (drawTicked) */
 const _ticked = new Set();

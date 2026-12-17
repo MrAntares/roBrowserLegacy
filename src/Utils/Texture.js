@@ -18,8 +18,25 @@ import GIF from 'Vendors/libgif.js';
  */
 const Texture = {};
 
-const procCanvas = document.createElement('canvas');
-const procCtx = procCanvas.getContext('2d', { willReadFrequently: true });
+/**
+ * Blob URLs owned by MemoryManager (must not be auto-revoked by Texture.load
+ * when a consumer passes a cached BMP URL back into Texture.load).
+ */
+const _retainedBlobs = new Set();
+
+Texture.retainBlob = function retainBlob(url) {
+	if (typeof url === 'string' && url.startsWith('blob:')) {
+		_retainedBlobs.add(url);
+	}
+};
+
+Texture.releaseBlob = function releaseBlob(url) {
+	if (typeof url === 'string' && _retainedBlobs.delete(url)) {
+		URL.revokeObjectURL(url);
+		return true;
+	}
+	return false;
+};
 
 /**
  * Texture Constructor
@@ -57,8 +74,8 @@ Texture.load = function load(data, oncomplete) {
 	img.decoding = 'async';
 	img.src = data;
 	img.onload = function OnLoadClosure() {
-		// Clean up blob
-		if (data.match(/^blob:/)) {
+		// Clean up transient worker blob (keep MemoryManager-retained blobs intact)
+		if (typeof data === 'string' && data.startsWith('blob:') && !_retainedBlobs.has(data)) {
 			URL.revokeObjectURL(data);
 		}
 
@@ -75,7 +92,7 @@ Texture.load = function load(data, oncomplete) {
 		oncomplete.apply(canvas, args);
 	};
 	img.onerror = function OnErrorClosure() {
-		if (data.match(/^blob:/)) {
+		if (typeof data === 'string' && data.startsWith('blob:') && !_retainedBlobs.has(data)) {
 			URL.revokeObjectURL(data);
 		}
 
@@ -164,16 +181,12 @@ Texture.processGifToSpriteSheet = function processGifToSpriteSheet(buffer, callb
 Texture.removeMagenta = function removeMagenta(canvas) {
 	const w = canvas.width;
 	const h = canvas.height;
-
-	procCtx.clearRect(0, 0, w, h);
-
-	if (procCanvas.width !== w || procCanvas.height !== h) {
-		procCanvas.width = w;
-		procCanvas.height = h;
+	if (!w || !h) {
+		return;
 	}
 
-	procCtx.drawImage(canvas, 0, 0);
-	const imageData = procCtx.getImageData(0, 0, w, h);
+	const ctx = canvas.getContext('2d', { willReadFrequently: true });
+	const imageData = ctx.getImageData(0, 0, w, h);
 	const data = imageData.data;
 
 	// the client's key (CTextureDX9 / CTextureDX12::UploadCopy): the colour packed to 5 bits a channel is
@@ -184,7 +197,7 @@ Texture.removeMagenta = function removeMagenta(canvas) {
 		}
 	}
 
-	canvas.getContext('2d').putImageData(imageData, 0, 0);
+	ctx.putImageData(imageData, 0, 0);
 };
 
 /**

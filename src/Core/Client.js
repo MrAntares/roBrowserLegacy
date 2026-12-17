@@ -378,11 +378,34 @@ async function onFileLoaded(data, error, input) {
 		switch (input.filename.substr(-3)) {
 			// Remove magenta on textures
 			case 'bmp': {
-				const bmpT0 = PerfProbe.enabled ? performance.now() : 0;
-				Texture.load(data, function () {
-					Memory.set(input.filename, this.toDataURL(), error);
-					if (PerfProbe.enabled && bmpT0) {
-						PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_BMP, bmpT0);
+				Texture.load(data, function (success) {
+					const t0 = PerfProbe.enabled ? performance.now() : 0;
+					if (!success || !this) {
+						Memory.set(input.filename, null, error || 'Failed to load BMP');
+						if (PerfProbe.enabled) {
+							PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_BMP, t0);
+						}
+						return;
+					}
+					if (
+						typeof this.toBlob === 'function' &&
+						typeof URL !== 'undefined' &&
+						typeof URL.createObjectURL === 'function'
+					) {
+						this.toBlob(blob => {
+							if (blob) {
+								const url = URL.createObjectURL(blob);
+								Texture.retainBlob(url);
+								Memory.set(input.filename, url, error);
+							} else {
+								Memory.set(input.filename, this.toDataURL(), error);
+							}
+						}, 'image/png');
+					} else {
+						Memory.set(input.filename, this.toDataURL(), error);
+					}
+					if (PerfProbe.enabled) {
+						PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_BMP, t0);
 					}
 				});
 				return;

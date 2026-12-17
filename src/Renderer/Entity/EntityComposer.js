@@ -10,6 +10,7 @@
 import SpriteRenderer from 'Renderer/SpriteRenderer.js';
 import SpriteBatch from 'Renderer/SpriteBatch.js';
 import GraphicsSettings from 'Preferences/Graphics.js';
+import Configs from 'Core/Configs.js';
 import { getFrameCanvas } from 'Renderer/SpriteRenderer.js';
 import PerfProbe from 'Core/PerfProbe.js';
 
@@ -34,8 +35,35 @@ const canvasCache = new WeakMap();
 // Textures waiting for the pending batch to be drawn: deleting one while a
 // queued draw still references it would blank the sprite.
 const pendingDeletion = [];
+const _deferred = [];
+let _inEntity = false;
 let active = null;
 let cacheGL = null;
+
+/**
+ * Decide whether CPU 2D-canvas layer compositing should run for this entity.
+ * When WebGL2 SpriteBatch + SpriteAtlas is active, drawing layers directly on
+ * the GPU uses the client's per-layer depth slope and two-pass alpha queue
+ * without CPU canvas rebuilds, per-frame texImage2D uploads, or batch breaks.
+ *
+ * @param {object} entity
+ * @returns {boolean}
+ */
+function shouldCompose(entity) {
+	if (!SpriteRenderer.gl || SpriteRenderer.is2D) {
+		return false;
+	}
+	if (SpriteBatch.active) {
+		const mode = Configs.get('entityComposer', false);
+		if (!mode) {
+			return false;
+		}
+		if (mode === 'translucent') {
+			return !!(entity && ((entity.effectColor && entity.effectColor[3] < 1) || entity.remove_tick));
+		}
+	}
+	return true;
+}
 
 function capture(entity, frame, palette, offset) {
 	if (!active || !frame || frame.width <= 0 || frame.height <= 0) return false;
@@ -127,7 +155,9 @@ function useEntry(entry) {
 
 class EntityComposer {
 	static begin(entity) {
-		active = SpriteRenderer.gl && !SpriteRenderer.is2D ? { entity, layers: [] } : null;
+		_inEntity = true;
+		_deferred.length = 0;
+		active = shouldCompose(entity) ? { entity, layers: [] } : null;
 	}
 
 	static get active() {
@@ -149,25 +179,28 @@ class EntityComposer {
 	}
 
 	/**
-	 * Draw something after this entity's composite, as the client's sprite passes drawn over the sprite
-	 * (an additive outline): now when nothing is being composed
+	 * Draw something after this entity's layers/composite, as the client's sprite passes drawn over the sprite
+	 * (an additive outline): now when outside begin()/end()
 	 *
 	 * @param {function} callback
 	 */
 	static defer(callback) {
-		if (!active) {
+		if (!_inEntity && !active) {
 			callback();
 			return;
 		}
-		(active.after || (active.after = [])).push(callback);
+		_deferred.push(callback);
 	}
 
 	static end() {
-		const after = active && active.after;
-		EntityComposer.compose();
-		if (after) {
-			for (const callback of after) {
-				callback();
+		_inEntity = false;
+		if (active) {
+			EntityComposer.compose();
+		}
+		if (_deferred.length) {
+			const callbacks = _deferred.splice(0);
+			for (let i = 0; i < callbacks.length; ++i) {
+				callbacks[i]();
 			}
 		}
 	}
@@ -294,6 +327,13 @@ class EntityComposer {
 	 * @param {WebGLRenderingContext} gl
 	 */
 	static endFrame(gl) {
+		if (!pendingDeletion.length && !cache.size) {
+			if (PerfProbe.enabled) {
+				PerfProbe.set(PerfProbe.COUNTER.COMPOSER_CACHE_SIZE, 0);
+			}
+			return;
+		}
+
 		// The textures freed during the frame: the batch has been drawn, so
 		// nothing references them anymore.
 		for (const entry of pendingDeletion) {
@@ -361,6 +401,9 @@ class EntityComposer {
 	static reset() {
 		cache.clear();
 		pendingDeletion.length = 0;
+		_deferred.length = 0;
+		_inEntity = false;
+		active = null;
 		cacheGL = null;
 	}
 }

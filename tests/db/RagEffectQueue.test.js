@@ -240,4 +240,40 @@ describe('PrimRenderQueue queues (CRenderer::Submit, CRendererDX9::DrawQueues)',
 			{ depthMask: false, ref: 159, less: true }
 		]);
 	});
+
+	it('uploads once per queue across multiple texture runs using drawArrays vertex offsets', () => {
+		let bufferUploads = 0;
+		const firstOffsets = [];
+		const { context, draws } = recordingContext();
+		const origDraw = context.drawArrays;
+		context.bufferData = () => {
+			bufferUploads++;
+		};
+		context.drawArrays = (mode, first, count) => {
+			firstOffsets.push([first, count]);
+			return origDraw(mode, first, count);
+		};
+		initQueue(context);
+		registerTexture('texA.tga', { width: 1, height: 1, pixels: new Uint8Array(4) });
+		registerTexture('texB.tga', { width: 1, height: 1, pixels: new Uint8Array(4) });
+
+		const t1 = triangle(0.1);
+		t1.texture = 'texA.tga';
+		const t2 = triangle(0.2);
+		t2.texture = 'texB.tga';
+		const t3 = triangle(0.3);
+		t3.texture = 'texB.tga';
+
+		submitTriangle(t1, 0x1);
+		submitTriangle(t2, 0x1);
+		submitTriangle(t3, 0x1);
+		flush(context, screen, fog, false);
+
+		expect(bufferUploads).toBe(1);
+		expect(draws).toHaveLength(2);
+		expect(firstOffsets).toEqual([
+			[0, 3],
+			[3, 6]
+		]);
+	});
 });

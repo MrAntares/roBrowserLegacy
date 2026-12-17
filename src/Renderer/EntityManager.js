@@ -469,12 +469,12 @@ function setCulled(entity, culled) {
 	entity.culled = culled;
 
 	const display = culled ? 'none' : '';
-	entity.life.canvas.style.display = display;
-	entity.emblem.canvas.style.display = display;
-	entity.battleMark.canvas.style.display = display;
-	entity.display.canvas.style.display = display;
-	entity.dialog.canvas.style.display = display;
-	entity.cast.canvas.style.display = display;
+	if (entity.life._canvas) entity.life._canvas.style.display = display;
+	if (entity.emblem._canvas) entity.emblem._canvas.style.display = display;
+	if (entity.battleMark._canvas) entity.battleMark._canvas.style.display = display;
+	if (entity.display._canvas) entity.display._canvas.style.display = display;
+	if (entity.dialog._canvas) entity.dialog._canvas.style.display = display;
+	if (entity.cast._canvas) entity.cast._canvas.style.display = display;
 	if (entity.room.node) {
 		entity.room.node.ui[0].style.display = display;
 	}
