@@ -83,6 +83,39 @@ function openQuest(info) {
 }
 
 /**
+ * Tip: the tip box on that tip (UITipboxWnd::ShowTip). Looked up when
+ * clicked: the tip box uses these links.
+ *
+ * @param {string} info - the tip id
+ */
+function openTip(info) {
+	const id = parseInt(info, 10);
+	if (!id) {
+		return;
+	}
+	const TipBox = UIManager.getComponent('TipBox');
+	if (typeof TipBox.showTip === 'function') {
+		TipBox.showTip(id);
+	}
+}
+
+/**
+ * A tip tag in a chat line (UIItemTagButton with a tip): the tip box on
+ * that tip
+ *
+ * @param {MouseEvent} event
+ * @return {boolean} whether the click was on a tip tag
+ */
+export function onTipTagClick(event) {
+	const tag = event.target && event.target.closest && event.target.closest('.tip-link');
+	if (!tag) {
+		return false;
+	}
+	openTip(tag.dataset.tip);
+	return true;
+}
+
+/**
  * Handle a click on a markup link
  *
  * @param {MouseEvent} event
@@ -103,6 +136,9 @@ export function onLinkClick(event) {
 			break;
 		case 'quest':
 			openQuest(info);
+			break;
+		case 'tip':
+			openTip(info);
 			break;
 		case 'url':
 			openUrl(info);
