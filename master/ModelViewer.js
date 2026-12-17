@@ -213778,7 +213778,7 @@ function onClose$8(e) {
 	} catch (_error) {}
 	_BOOK_INFORMATION["book_open"] = false;
 	_BOOK_INFORMATION.save();
-	if (_preferences$44.show) MakeReadBook.onRemove();
+	if (_preferences$45.show) MakeReadBook.onRemove();
 }
 function page() {
 	const root = MakeReadBook.getRoot();
@@ -213798,7 +213798,7 @@ function adjustButtons$1() {
 	const prevBtn = root.querySelector(".previous_btn");
 	if (prevBtn) prevBtn.disabled = _BOOK_INFORMATION["pagesize"] <= 1 || _BOOK_INFORMATION["page"] == 0;
 }
-var sleepNow, MakeReadBook, _BOOK_INFORMATION, _preferences$44, MakeReadBook_default;
+var sleepNow, MakeReadBook, _BOOK_INFORMATION, _preferences$45, MakeReadBook_default;
 var init_MakeReadBook = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -213830,7 +213830,7 @@ var init_MakeReadBook = __esmMin((() => {
 	* Store MakeReadBook items
 	*/
 	MakeReadBook.list = [];
-	_preferences$44 = Preferences.get("MakeReadBook", {
+	_preferences$45 = Preferences.get("MakeReadBook", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -213971,7 +213971,7 @@ var init_MakeReadBook = __esmMin((() => {
 		});
 	};
 	MakeReadBook.highlighter = async function highlighter() {
-		if (_preferences$44.show) onClose$8();
+		if (_preferences$45.show) onClose$8();
 		let index = _BOOK_INFORMATION["bookmark_activated"] ? _BOOK_INFORMATION["bookmark_activated_page"] : 0;
 		let newText = "";
 		for (; index < _BOOK_INFORMATION["contents"].length; index++) newText = newText + "\n" + _BOOK_INFORMATION["contents"][index];
@@ -213982,12 +213982,12 @@ var init_MakeReadBook = __esmMin((() => {
 	*/
 	MakeReadBook.onAppend = function OnAppend() {
 		this._host.style.display = "";
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$44.y), Renderer.height - 455)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$44.x), Renderer.width - 555)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$45.y), Renderer.height - 455)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$45.x), Renderer.width - 555)}px`;
 		_BOOK_INFORMATION["book_open"] = true;
 		_BOOK_INFORMATION.save();
-		_preferences$44.show = true;
-		_preferences$44.save();
+		_preferences$45.show = true;
+		_preferences$45.save();
 		const root = MakeReadBook.getRoot();
 		this.draggable(root.querySelector(".titlebar"));
 	};
@@ -213996,19 +213996,19 @@ var init_MakeReadBook = __esmMin((() => {
 	*/
 	MakeReadBook.onRemove = function OnRemove() {
 		try {
-			if (_preferences$44.show) this._host.style.display = "none";
-			_preferences$44.show = this._host.style.display !== "none";
-			_preferences$44.reduce = false;
-			_preferences$44.y = parseInt(this._host.style.top, 10) || 0;
-			_preferences$44.x = parseInt(this._host.style.left, 10) || 0;
-			_preferences$44.magnet_top = this.magnet.TOP;
-			_preferences$44.magnet_bottom = this.magnet.BOTTOM;
-			_preferences$44.magnet_left = this.magnet.LEFT;
-			_preferences$44.magnet_right = this.magnet.RIGHT;
-			_preferences$44.save();
+			if (_preferences$45.show) this._host.style.display = "none";
+			_preferences$45.show = this._host.style.display !== "none";
+			_preferences$45.reduce = false;
+			_preferences$45.y = parseInt(this._host.style.top, 10) || 0;
+			_preferences$45.x = parseInt(this._host.style.left, 10) || 0;
+			_preferences$45.magnet_top = this.magnet.TOP;
+			_preferences$45.magnet_bottom = this.magnet.BOTTOM;
+			_preferences$45.magnet_left = this.magnet.LEFT;
+			_preferences$45.magnet_right = this.magnet.RIGHT;
+			_preferences$45.save();
 		} catch (_error) {
-			_preferences$44.show = false;
-			_preferences$44.save();
+			_preferences$45.show = false;
+			_preferences$45.save();
 		}
 	};
 	/**
@@ -232329,7 +232329,7 @@ function onClose$7() {
 	hideTooltip();
 	WorldMap._host.style.display = "none";
 }
-var WorldMap, _preferences$43, _partyMembersByMap, _hoveredSection, _activeWorldMapData, _navigationRoute, _routeListenerAttached, _worldRouteIconURI, C_TITLEBARHEIGHT, C_BASEWIDTH, C_BASEHEIGHT, C_ASPECTX, C_ASPECTY, WorldMap_default;
+var WorldMap, _preferences$44, _partyMembersByMap, _hoveredSection, _activeWorldMapData, _navigationRoute, _routeListenerAttached, _worldRouteIconURI, C_TITLEBARHEIGHT, C_BASEWIDTH, C_BASEHEIGHT, C_ASPECTX, C_ASPECTY, WorldMap_default;
 var init_WorldMap = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -232352,7 +232352,7 @@ var init_WorldMap = __esmMin((() => {
 	WorldMap = new GUIComponent("WorldMap", WorldMap_default$1);
 	WorldMap.responsiveMode = "fixed";
 	WorldMap.render = () => WorldMap_default$2;
-	_preferences$43 = Preferences.get("WorldMap", {
+	_preferences$44 = Preferences.get("WorldMap", {
 		x: 0,
 		y: 0,
 		width: window.innerWidth,
@@ -232400,7 +232400,7 @@ var init_WorldMap = __esmMin((() => {
 			document.addEventListener("roBrowserNavigationRouteChanged", onNavigationRouteChanged);
 			_routeListenerAttached = true;
 		}
-		if (!_preferences$43.show) this._host.style.display = "none";
+		if (!_preferences$44.show) this._host.style.display = "none";
 		this.settings = {
 			episode: 98,
 			add: [],
@@ -232430,12 +232430,12 @@ var init_WorldMap = __esmMin((() => {
 		_navigationRoute = null;
 		clearWorldMapServiceState();
 		hideTooltip();
-		_preferences$43.show = this._host.style.display !== "none";
-		_preferences$43.y = 0;
-		_preferences$43.x = 0;
-		_preferences$43.width = 0;
-		_preferences$43.height = 0;
-		_preferences$43.save();
+		_preferences$44.show = this._host.style.display !== "none";
+		_preferences$44.y = 0;
+		_preferences$44.x = 0;
+		_preferences$44.width = 0;
+		_preferences$44.height = 0;
+		_preferences$44.save();
 	};
 	/**
 	* Show/Hide UI
@@ -233177,7 +233177,7 @@ function initResizable(instance) {
 		window.addEventListener("mouseup", stopResize);
 	});
 }
-var WhisperBox, _preferences$42;
+var WhisperBox, _preferences$43;
 var init_WhisperBox = __esmMin((() => {
 	init_DBManager();
 	init_UIManager();
@@ -233216,7 +233216,7 @@ var init_WhisperBox = __esmMin((() => {
 		open1to1Friend: true,
 		alarm1to1: true
 	}, 1);
-	_preferences$42 = WhisperBox.preferences;
+	_preferences$43 = WhisperBox.preferences;
 	WhisperBox.mouseMode = GUIComponent.MouseMode.STOP;
 	WhisperBox.captureKeyEvents = true;
 	/**
@@ -233249,7 +233249,7 @@ var init_WhisperBox = __esmMin((() => {
 			this.instances[nickname].focus();
 			return this.instances[nickname];
 		}
-		if (_preferences$42.alarm1to1 && bHasMessage) SoundManager.play("¹öÆ°¼Ò¸®.wav");
+		if (_preferences$43.alarm1to1 && bHasMessage) SoundManager.play("¹öÆ°¼Ò¸®.wav");
 		const instance = this.clone(nickname);
 		instance.nickname = nickname;
 		instance.name = `WhisperBox:${nickname}`;
@@ -233347,8 +233347,8 @@ var init_WhisperBox = __esmMin((() => {
 		initResizable(instance);
 		const offset = this._spawnCounter % 10 * 20;
 		this._spawnCounter++;
-		instance._host.style.top = `${Math.min(Math.max(0, _preferences$42.y + offset), Renderer.height - 156)}px`;
-		instance._host.style.left = `${Math.min(Math.max(0, _preferences$42.x + offset), Renderer.width - 280)}px`;
+		instance._host.style.top = `${Math.min(Math.max(0, _preferences$43.y + offset), Renderer.height - 156)}px`;
+		instance._host.style.left = `${Math.min(Math.max(0, _preferences$43.x + offset), Renderer.width - 280)}px`;
 		this.instances[nickname] = instance;
 		return instance;
 	};
@@ -234154,9 +234154,9 @@ function onClickClose$2(e) {
 	e.stopImmediatePropagation();
 	Rodex.openType = 0;
 	Rodex.closeRodexBox();
-	_preferences$41.y = parseInt(Rodex._host.style.top, 10);
-	_preferences$41.x = parseInt(Rodex._host.style.left, 10);
-	_preferences$41.save();
+	_preferences$42.y = parseInt(Rodex._host.style.top, 10);
+	_preferences$42.x = parseInt(Rodex._host.style.left, 10);
+	_preferences$42.save();
 	Rodex._host.style.display = "none";
 }
 function onClickRefresh(e) {
@@ -234252,7 +234252,7 @@ function onClickReplyMail(e) {
 	const sender = e.currentTarget.getAttribute("sender");
 	Rodex.requestOpenWriteRodex(sender);
 }
-var Rodex, _preferences$41, Rodex_default;
+var Rodex, _preferences$42, Rodex_default;
 var init_Rodex$1 = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -234296,7 +234296,7 @@ var init_Rodex$1 = __esmMin((() => {
 		6: "basic_interface/rodexsystem/renewal/icon_zeny_n_item.bmp",
 		12: "basic_interface/rodexsystem/renewal/icon_zeny_n_item.bmp"
 	};
-	_preferences$41 = Preferences.get("Rodex", {
+	_preferences$42 = Preferences.get("Rodex", {
 		x: 350,
 		y: 350,
 		show: false
@@ -234328,8 +234328,8 @@ var init_Rodex$1 = __esmMin((() => {
 	*/
 	Rodex.onAppend = function OnAppend() {
 		const root = _root$20();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$41.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$41.x), Renderer.width - this._host.offsetWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$42.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$42.x), Renderer.width - this._host.offsetWidth)}px`;
 		root.querySelector(".search").value = "";
 		Rodex.openType = 0;
 		root.querySelectorAll(".nav-item.active").forEach((el) => el.classList.remove("active"));
@@ -234342,10 +234342,10 @@ var init_Rodex$1 = __esmMin((() => {
 	*/
 	Rodex.onRemove = function OnRemove() {
 		this.list.length = 0;
-		_preferences$41.show = this._host.style.display !== "none";
-		_preferences$41.y = parseInt(this._host.style.top, 10);
-		_preferences$41.x = parseInt(this._host.style.left, 10);
-		_preferences$41.save();
+		_preferences$42.show = this._host.style.display !== "none";
+		_preferences$42.y = parseInt(this._host.style.top, 10);
+		_preferences$42.x = parseInt(this._host.style.left, 10);
+		_preferences$42.save();
 		Rodex.openType = 0;
 	};
 	/**
@@ -234989,18 +234989,18 @@ function onDrop$12(event) {
 			Mail.parseMailWinopen(1);
 			if (data.from == "Inventory") InventoryController.removeItem(item.index, parseInt(count, 10));
 			Mail.parseMailSetattach(item.index, parseInt(count, 10));
-			_preferences$40.item_add_email = item;
-			_preferences$40.item_add_email.count = parseInt(count, 10);
-			_preferences$40.save();
+			_preferences$41.item_add_email = item;
+			_preferences$41.item_add_email.count = parseInt(count, 10);
+			_preferences$41.save();
 		};
 		return;
 	}
 	if (data.from == "Inventory") InventoryController.removeItem(item.index, 1);
 	Mail.parseMailWinopen(1);
 	Mail.parseMailSetattach(item.index, 1);
-	_preferences$40.item_add_email = item;
-	_preferences$40.item_add_email.count = 1;
-	_preferences$40.save();
+	_preferences$41.item_add_email = item;
+	_preferences$41.item_add_email.count = 1;
+	_preferences$41.save();
 }
 /**
 * Show item name when mouse is over
@@ -235112,7 +235112,7 @@ function onDropText$2(event) {
 function sleep(time) {
 	return new Promise((resolve) => setTimeout(resolve, time));
 }
-var Mail, _preferences$40, Mail_default;
+var Mail, _preferences$41, Mail_default;
 var init_Mail$1 = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -235143,7 +235143,7 @@ var init_Mail$1 = __esmMin((() => {
 	* know which page is current
 	*/
 	Mail.page = 0;
-	_preferences$40 = Preferences.get("Mail", {
+	_preferences$41 = Preferences.get("Mail", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -235221,8 +235221,8 @@ var init_Mail$1 = __esmMin((() => {
 		onWindowMailbox();
 		const hostHeight = this._host.offsetHeight || 0;
 		const hostWidth = this._host.offsetWidth || 0;
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$40.y), Renderer.height - hostHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$40.x), Renderer.width - hostWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$41.y), Renderer.height - hostHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$41.x), Renderer.width - hostWidth)}px`;
 		this.draggable(".titlebar");
 	};
 	/**
@@ -235230,7 +235230,7 @@ var init_Mail$1 = __esmMin((() => {
 	*/
 	Mail.addItemSub = function AddItemSub(Index) {
 		const root = _root$18();
-		const item = _preferences$40.item_add_email;
+		const item = _preferences$41.item_add_email;
 		if (item.index !== Index) return false;
 		if (item.WearState && item.type !== ItemType_default.AMMO && item.type !== ItemType_default.CARD) return false;
 		const it = DB.getItemInfo(item.ITID);
@@ -235265,15 +235265,15 @@ var init_Mail$1 = __esmMin((() => {
 	*/
 	Mail.onRemove = function OnRemove() {
 		this.list.length = 0;
-		_preferences$40.show = this._host.style.display !== "none";
-		_preferences$40.reduce = false;
-		_preferences$40.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$40.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$40.magnet_top = this.magnet.TOP;
-		_preferences$40.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$40.magnet_left = this.magnet.LEFT;
-		_preferences$40.magnet_right = this.magnet.RIGHT;
-		_preferences$40.save();
+		_preferences$41.show = this._host.style.display !== "none";
+		_preferences$41.reduce = false;
+		_preferences$41.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$41.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$41.magnet_top = this.magnet.TOP;
+		_preferences$41.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$41.magnet_left = this.magnet.LEFT;
+		_preferences$41.magnet_right = this.magnet.RIGHT;
+		_preferences$41.save();
 	};
 	/**
 	* Extend Mail window size
@@ -235323,7 +235323,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Search in a list for an item by its index
 	*/
 	Mail.getItemByIndex = function getItemByIndex(index) {
-		const list = _preferences$40.item_add_email;
+		const list = _preferences$41.item_add_email;
 		if (list.index == index) return list;
 		return null;
 	};
@@ -236402,7 +236402,7 @@ function fillRow(row, info) {
 	text("note", info.memo);
 	row.repaint();
 }
-var MSI$14, WIDTH$7, HEIGHT$14, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$1, _own, _controls, _position$3, AdventurerAgency_default;
+var MSI$14, WIDTH$8, HEIGHT$15, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$1, _own, _controls, _position$3, AdventurerAgency_default;
 var init_AdventurerAgency = __esmMin((() => {
 	init_SessionStorage();
 	init_Renderer();
@@ -236430,8 +236430,8 @@ var init_AdventurerAgency = __esmMin((() => {
 		ADVENTURER_AGENCY_LIST: 3504,
 		ADVENTURER_AGENCY_RECRUIT_STOP_FAILED: 3507
 	};
-	WIDTH$7 = 480;
-	HEIGHT$14 = 340;
+	WIDTH$8 = 480;
+	HEIGHT$15 = 340;
 	ROWS$3 = 10;
 	AdventurerAgency = new GUIComponent("AdventurerAgency", AgencyCommon_default + AdventurerAgency_default$1);
 	AdventurerAgency.render = () => AdventurerAgency_default$2;
@@ -236539,8 +236539,8 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (this.__active) return;
 		this.append();
 		const position = _position$3 || {
-			left: Math.floor((Renderer.width - WIDTH$7) / 2),
-			top: Math.floor((Renderer.height - HEIGHT$14) / 2)
+			left: Math.floor((Renderer.width - WIDTH$8) / 2),
+			top: Math.floor((Renderer.height - HEIGHT$15) / 2)
 		};
 		this.ui.css(position);
 		this._fixPositionOverflow();
@@ -236662,10 +236662,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		const half = Math.floor(width / 2);
 		const page = root.querySelector(".page");
 		page.textContent = text;
-		page.style.left = `${WIDTH$7 / 2 - half}px`;
+		page.style.left = `${WIDTH$8 / 2 - half}px`;
 		page.style.width = `${width + 1}px`;
-		root.querySelector(".previous").style.left = `${WIDTH$7 / 2 - 16 - half - 3}px`;
-		root.querySelector(".next").style.left = `${WIDTH$7 / 2 + half + 3}px`;
+		root.querySelector(".previous").style.left = `${WIDTH$8 / 2 - 16 - half - 3}px`;
+		root.querySelector(".next").style.left = `${WIDTH$8 / 2 + half + 3}px`;
 	};
 	/**
 	* Registration: a leader sees the party's listing and Cancel Recruitment
@@ -241178,7 +241178,7 @@ function reqCloseBank() {
 	pkt.AID = SessionStorage_default.AID;
 	Network.sendPacket(pkt);
 }
-var Bank, maxInt, _preferences$39, Bank_default;
+var Bank, maxInt, _preferences$40, Bank_default;
 var init_Bank$1 = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -241201,7 +241201,7 @@ var init_Bank$1 = __esmMin((() => {
 	*/
 	Bank.render = () => Bank_default$2;
 	maxInt = 0x7fffffff;
-	_preferences$39 = Preferences.get("Bank", {
+	_preferences$40 = Preferences.get("Bank", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -241266,8 +241266,8 @@ var init_Bank$1 = __esmMin((() => {
 	*/
 	Bank.onAppend = function onAppend() {
 		const root = this.getRoot();
-		this._host.style.top = Math.min(Math.max(0, _preferences$39.y), Renderer.height - this._host.offsetHeight) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$39.x), Renderer.width - this._host.offsetWidth) + "px";
+		this._host.style.top = Math.min(Math.max(0, _preferences$40.y), Renderer.height - this._host.offsetHeight) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$40.x), Renderer.width - this._host.offsetWidth) + "px";
 		const input = root.querySelector(".depo");
 		input.value = "";
 		input.focus();
@@ -241318,9 +241318,9 @@ var init_Bank$1 = __esmMin((() => {
 	* Remove Bank from window
 	*/
 	Bank.onRemove = function onRemove() {
-		_preferences$39.y = parseInt(this._host.style.top, 10);
-		_preferences$39.x = parseInt(this._host.style.left, 10);
-		_preferences$39.save();
+		_preferences$40.y = parseInt(this._host.style.top, 10);
+		_preferences$40.x = parseInt(this._host.style.left, 10);
+		_preferences$40.save();
 		const error = this.getRoot().querySelector(".errorupdate");
 		if (error) error.textContent = "";
 	};
@@ -241398,7 +241398,7 @@ function onToggleBGM() {
 	if (Audio_default.BGM.play) BGM.play(BGM.filename);
 	else BGM.stop();
 }
-var SoundOption, _preferences$38, SoundOption_default;
+var SoundOption, _preferences$39, SoundOption_default;
 var init_SoundOption = __esmMin((() => {
 	init_Preferences$1();
 	init_Audio();
@@ -241411,7 +241411,7 @@ var init_SoundOption = __esmMin((() => {
 	init_SoundOption$1();
 	SoundOption = new GUIComponent("SoundOption", SoundOption_default$1);
 	SoundOption.render = () => SoundOption_default$2;
-	_preferences$38 = Preferences.get("SoundOption", {
+	_preferences$39 = Preferences.get("SoundOption", {
 		x: 300,
 		y: 300
 	}, 1);
@@ -241436,8 +241436,8 @@ var init_SoundOption = __esmMin((() => {
 		this.draggable(".titlebar");
 	};
 	SoundOption.onAppend = function onAppend() {
-		this._host.style.top = _preferences$38.y + "px";
-		this._host.style.left = _preferences$38.x + "px";
+		this._host.style.top = _preferences$39.y + "px";
+		this._host.style.left = _preferences$39.x + "px";
 		const root = this.getRoot();
 		const soundSlider = root.querySelector(".sound");
 		if (soundSlider) soundSlider.value = Audio_default.Sound.volume * 100;
@@ -241449,9 +241449,9 @@ var init_SoundOption = __esmMin((() => {
 		if (bgmState) bgmState.checked = Audio_default.BGM.play;
 	};
 	SoundOption.onRemove = function onRemove() {
-		_preferences$38.x = parseInt(this._host.style.left, 10);
-		_preferences$38.y = parseInt(this._host.style.top, 10);
-		_preferences$38.save();
+		_preferences$39.x = parseInt(this._host.style.left, 10);
+		_preferences$39.y = parseInt(this._host.style.top, 10);
+		_preferences$39.save();
 	};
 	SoundOption_default = UIManager.addComponent(SoundOption);
 }));
@@ -241596,7 +241596,7 @@ var init_FPS$1 = __esmMin((() => {
 	FPS_default$1 = ":host {\r\n	top: 100px;\r\n	left: 100px;\r\n	width: 80px;\r\n	height: 20px;\r\n}\r\n\r\n#FPS {\r\n	position: absolute;\r\n	background: white;\r\n	border-radius: 2px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n#FPS .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#FPS .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n";
 }));
 // src/UI/Components/FPS/FPS.js
-var FPS, _maxFPSRegistered, _minFPSRegistered, _tickFn, _preferences$37, FPS_default;
+var FPS, _maxFPSRegistered, _minFPSRegistered, _tickFn, _preferences$38, FPS_default;
 var init_FPS = __esmMin((() => {
 	init_Preferences$1();
 	init_Renderer();
@@ -241611,7 +241611,7 @@ var init_FPS = __esmMin((() => {
 	_maxFPSRegistered = 0;
 	_minFPSRegistered = 1e400;
 	_tickFn = null;
-	_preferences$37 = Preferences.get("FPS", {
+	_preferences$38 = Preferences.get("FPS", {
 		show: false,
 		x: 100,
 		y: 100
@@ -241635,9 +241635,9 @@ var init_FPS = __esmMin((() => {
 	* When appended to DOM
 	*/
 	FPS.onAppend = function onAppend() {
-		this._host.style.top = _preferences$37.y + "px";
-		this._host.style.left = _preferences$37.x + "px";
-		this._host.style.display = _preferences$37.show ? "" : "none";
+		this._host.style.top = _preferences$38.y + "px";
+		this._host.style.left = _preferences$38.x + "px";
+		this._host.style.display = _preferences$38.show ? "" : "none";
 		const root = this.getRoot();
 		const fpsEl = root.querySelector("#fpsCounter");
 		const fpsRoot = root.querySelector("#FPS");
@@ -241702,21 +241702,21 @@ var init_FPS = __esmMin((() => {
 			Renderer.stop(_tickFn);
 			_tickFn = null;
 		}
-		_preferences$37.x = parseInt(this._host.style.left, 10);
-		_preferences$37.y = parseInt(this._host.style.top, 10);
-		_preferences$37.show = this._host.style.display !== "none";
-		_preferences$37.save();
+		_preferences$38.x = parseInt(this._host.style.left, 10);
+		_preferences$38.y = parseInt(this._host.style.top, 10);
+		_preferences$38.show = this._host.style.display !== "none";
+		_preferences$38.save();
 	};
 	/**
 	* Show/Hide UI
 	*/
 	FPS.toggle = function toggle(isVisible) {
-		_preferences$37.x = parseInt(this._host.style.left, 10);
-		_preferences$37.y = parseInt(this._host.style.top, 10);
+		_preferences$38.x = parseInt(this._host.style.left, 10);
+		_preferences$38.y = parseInt(this._host.style.top, 10);
 		if (typeof isVisible === "boolean") this._host.style.display = isVisible ? "" : "none";
 		else this._host.style.display = this._host.style.display === "none" ? "" : "none";
-		_preferences$37.show = this._host.style.display !== "none";
-		_preferences$37.save();
+		_preferences$38.show = this._host.style.display !== "none";
+		_preferences$38.save();
 		if (this._host.style.display !== "none") this.focus();
 	};
 	FPS_default = UIManager.addComponent(FPS);
@@ -241990,7 +241990,7 @@ function onResetToDefaults() {
 	for (let i = 0; i < sprFiles.length; i++) MemoryManager.remove(gl, sprFiles[i]);
 	GraphicsOption.onAppend();
 }
-var GraphicsOption, _preferences$36, GraphicsOption_default;
+var GraphicsOption, _preferences$37, GraphicsOption_default;
 var init_GraphicsOption = __esmMin((() => {
 	init_FPS();
 	init_Configs();
@@ -242004,7 +242004,7 @@ var init_GraphicsOption = __esmMin((() => {
 	init_GraphicsOption$1();
 	init_MemoryManager();
 	GraphicsOption = new GUIComponent("GraphicsOption", GraphicsOption_default$1);
-	_preferences$36 = Preferences.get("GraphicsOption", {
+	_preferences$37 = Preferences.get("GraphicsOption", {
 		x: 300,
 		y: 300
 	}, 1.1);
@@ -242073,8 +242073,8 @@ var init_GraphicsOption = __esmMin((() => {
 	* When append the element to html
 	*/
 	GraphicsOption.onAppend = function onAppend() {
-		this._host.style.top = `${_preferences$36.y}px`;
-		this._host.style.left = `${_preferences$36.x}px`;
+		this._host.style.top = `${_preferences$37.y}px`;
+		this._host.style.left = `${_preferences$37.x}px`;
 		const root = this.getRoot();
 		root.querySelector(".details").value = GraphicsSettings.quality;
 		root.querySelector(".screensize").value = GraphicsSettings.screensize;
@@ -242108,9 +242108,9 @@ var init_GraphicsOption = __esmMin((() => {
 	* Once remove, save preferences
 	*/
 	GraphicsOption.onRemove = function onRemove() {
-		_preferences$36.x = parseInt(this._host.style.left, 10);
-		_preferences$36.y = parseInt(this._host.style.top, 10);
-		_preferences$36.save();
+		_preferences$37.x = parseInt(this._host.style.left, 10);
+		_preferences$37.y = parseInt(this._host.style.top, 10);
+		_preferences$37.save();
 	};
 	GraphicsOption.needFocus = true;
 	GraphicsOption.mouseMode = GUIComponent.MouseMode.STOP;
@@ -242294,7 +242294,7 @@ function onUpdateDisableVirtualMouse() {
 	Controls_default.joyDisableVirtualMouse = !!this.checked;
 	Controls_default.save();
 }
-var ShortCutOption, ShortCuts$1, ShortCutsTemp, _preferences$35, ShortCutOption_default;
+var ShortCutOption, ShortCuts$1, ShortCutsTemp, _preferences$36, ShortCutOption_default;
 var init_ShortCutOption = __esmMin((() => {
 	init_KeyEventHandler();
 	init_Preferences$1();
@@ -242310,7 +242310,7 @@ var init_ShortCutOption = __esmMin((() => {
 	ShortCuts$1 = ShortCutPreferences.ShortCuts;
 	ShortCutsTemp = {};
 	ShortCutOption.isCapturing = false;
-	_preferences$35 = Preferences.get("ShortCutOption", {
+	_preferences$36 = Preferences.get("ShortCutOption", {
 		x: 300,
 		y: 300
 	}, 1);
@@ -242404,17 +242404,17 @@ var init_ShortCutOption = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	ShortCutOption.onAppend = function() {
-		this._host.style.left = _preferences$35.x + "px";
-		this._host.style.top = _preferences$35.y + "px";
+		this._host.style.left = _preferences$36.x + "px";
+		this._host.style.top = _preferences$36.y + "px";
 		this._host.style.zIndex = 100;
 	};
 	/**
 	* Remove from window (and so clean up)
 	*/
 	ShortCutOption.onRemove = function() {
-		_preferences$35.x = parseInt(this._host.style.left, 10);
-		_preferences$35.y = parseInt(this._host.style.top, 10);
-		_preferences$35.save();
+		_preferences$36.x = parseInt(this._host.style.left, 10);
+		_preferences$36.y = parseInt(this._host.style.top, 10);
+		_preferences$36.save();
 	};
 	/**
 	* Process key
@@ -242681,7 +242681,7 @@ function keyCodeOf(code) {
 * @return {string}
 */
 function labelText(code, message) {
-	const label = LABELS[code];
+	const label = LABELS$1[code];
 	if (!label) return "";
 	return typeof label[0] === "number" ? message(label[0]) || "" : label[0];
 }
@@ -242777,7 +242777,7 @@ function keyPieces(key) {
 		}
 	];
 }
-var ALIGN, MSI_NAMES, RESERVED_KEYS, LABELS, KEY_ALIASES, MODIFIERS, ESCAPE, ENTRIES;
+var ALIGN, MSI_NAMES, RESERVED_KEYS, LABELS$1, KEY_ALIASES, MODIFIERS, ESCAPE, ENTRIES;
 var init_HotkeyGuideKeys = __esmMin((() => {
 	ALIGN = Object.freeze({
 		LEFT: 0,
@@ -242821,7 +242821,7 @@ var init_HotkeyGuideKeys = __esmMin((() => {
 		40,
 		121
 	]);
-	LABELS = Object.freeze({
+	LABELS$1 = Object.freeze({
 		8: ["←", [
 			528,
 			93,
@@ -243720,7 +243720,7 @@ function keyLabel(text, place) {
 	}
 	return label;
 }
-var MSI$12, WIDTH$6, HEIGHT$13, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$2, _bitmaps$2, HotkeyGuide_default;
+var MSI$12, WIDTH$7, HEIGHT$14, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$2, _bitmaps$2, HotkeyGuide_default;
 var init_HotkeyGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -243740,8 +243740,8 @@ var init_HotkeyGuide = __esmMin((() => {
 		ZOOM_IN: 3132,
 		ZOOM_OUT: 3133
 	};
-	WIDTH$6 = 934;
-	HEIGHT$13 = 498;
+	WIDTH$7 = 934;
+	HEIGHT$14 = 498;
 	SKINS = {
 		out: [
 			"btn_out_left",
@@ -243789,8 +243789,8 @@ var init_HotkeyGuide = __esmMin((() => {
 		});
 		KEY_BITMAPS.forEach((path) => loadBitmap$2(path, () => {}));
 		const labels = root.querySelector(".labels");
-		Object.keys(LABELS).forEach((code) => {
-			const [, key, altKey] = LABELS[code];
+		Object.keys(LABELS$1).forEach((code) => {
+			const [, key, altKey] = LABELS$1[code];
 			const text = labelText(Number(code), message$2);
 			[key, altKey].forEach((place) => {
 				if (!place) return;
@@ -243851,8 +243851,8 @@ var init_HotkeyGuide = __esmMin((() => {
 			this.append();
 			this.fit();
 			const { width, height } = this._host.getBoundingClientRect();
-			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$6)) / 2) + "px";
-			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$13)) / 2) + "px";
+			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$7)) / 2) + "px";
+			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$14)) / 2) + "px";
 			this._fixPositionOverflow();
 		}
 		this.update();
@@ -243862,7 +243862,7 @@ var init_HotkeyGuide = __esmMin((() => {
 	* "Set shortcut" at the bottom stays in reach; full size otherwise
 	*/
 	HotkeyGuide.fit = function fit() {
-		const scale = Math.min(1, Renderer.width / WIDTH$6, Renderer.height / HEIGHT$13);
+		const scale = Math.min(1, Renderer.width / WIDTH$7, Renderer.height / HEIGHT$14);
 		this.getRoot().querySelector("#HotkeyGuide").style.zoom = scale < 1 ? String(scale) : "";
 	};
 	HotkeyGuide.onAppend = function onAppend() {
@@ -243906,7 +243906,7 @@ var init_HotkeyGuide = __esmMin((() => {
 		if (index < 0 || !_entries$2[index]) return;
 		root.querySelector(`.tab[data-index="${index}"]`).classList.add("pressed");
 		_entries$2[index].keys.forEach((code) => {
-			const label = LABELS[code];
+			const label = LABELS$1[code];
 			if (!label) return;
 			[label[1], label[2]].forEach((place) => {
 				if (!place) return;
@@ -243971,7 +243971,7 @@ function onClickAttendance(e) {
 	const _pkt = new PACKET.CZ.REQ_CHECK_ATTENDANCE();
 	Network.sendPacket(_pkt);
 }
-var CheckAttendance, _checkAttendanceData, _CheckAttendanceInfo, _preferences$34, CheckAttendance_default;
+var CheckAttendance, _checkAttendanceData, _CheckAttendanceInfo, _preferences$35, CheckAttendance_default;
 var init_CheckAttendance = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -243986,7 +243986,7 @@ var init_CheckAttendance = __esmMin((() => {
 	init_Elements();
 	CheckAttendance = new GUIComponent("CheckAttendance", CheckAttendance_default$1);
 	CheckAttendance.render = () => CheckAttendance_default$2;
-	_preferences$34 = Preferences.get("CheckAttendance", {
+	_preferences$35 = Preferences.get("CheckAttendance", {
 		x: 200,
 		y: 200
 	}, 1);
@@ -244011,10 +244011,10 @@ var init_CheckAttendance = __esmMin((() => {
 	*/
 	CheckAttendance.onAppend = function onAppend() {
 		Object.assign(this._host.style, {
-			top: `${Math.min(Math.max(0, _preferences$34.y), Renderer.height - this._host.getBoundingClientRect().height)}px`,
-			left: `${Math.min(Math.max(0, _preferences$34.x), Renderer.width - this._host.getBoundingClientRect().width)}px`
+			top: `${Math.min(Math.max(0, _preferences$35.y), Renderer.height - this._host.getBoundingClientRect().height)}px`,
+			left: `${Math.min(Math.max(0, _preferences$35.x), Renderer.width - this._host.getBoundingClientRect().width)}px`
 		});
-		if (!_preferences$34.show) this._host.style.display = "none";
+		if (!_preferences$35.show) this._host.style.display = "none";
 		if (_checkAttendanceData >= 0 && _CheckAttendanceInfo.Config) {
 			CheckAttendance.updateUI();
 			this.focus();
@@ -244158,7 +244158,7 @@ function parseChatSetup() {
 	this.requestRoom();
 	this.hide();
 }
-var ChatRoomCreate, _preferences$33, ChatRoomCreate_default;
+var ChatRoomCreate, _preferences$34, ChatRoomCreate_default;
 var init_ChatRoomCreate = __esmMin((() => {
 	init_DBManager();
 	init_KeyEventHandler();
@@ -244194,7 +244194,7 @@ var init_ChatRoomCreate = __esmMin((() => {
 	* @var {string} password
 	*/
 	ChatRoomCreate.password = "";
-	_preferences$33 = Preferences.get("ChatRoomCreate", {
+	_preferences$34 = Preferences.get("ChatRoomCreate", {
 		x: 480,
 		y: 200,
 		show: false
@@ -244228,18 +244228,18 @@ var init_ChatRoomCreate = __esmMin((() => {
 	* Once append to body
 	*/
 	ChatRoomCreate.onAppend = function onAppend() {
-		if (!_preferences$33.show) this._host.style.display = "none";
-		this._host.style.top = Math.min(Math.max(0, _preferences$33.y), Renderer.height - this._host.offsetHeight) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$33.x), Renderer.width - this._host.offsetWidth) + "px";
+		if (!_preferences$34.show) this._host.style.display = "none";
+		this._host.style.top = Math.min(Math.max(0, _preferences$34.y), Renderer.height - this._host.offsetHeight) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$34.x), Renderer.width - this._host.offsetWidth) + "px";
 	};
 	/**
 	* Once removed from DOM, save preferences
 	*/
 	ChatRoomCreate.onRemove = function onRemove() {
-		_preferences$33.show = this._host.style.display !== "none";
-		_preferences$33.y = parseInt(this._host.style.top, 10);
-		_preferences$33.x = parseInt(this._host.style.left, 10);
-		_preferences$33.save();
+		_preferences$34.show = this._host.style.display !== "none";
+		_preferences$34.y = parseInt(this._host.style.top, 10);
+		_preferences$34.x = parseInt(this._host.style.left, 10);
+		_preferences$34.save();
 		ChatRoomCreate.editMode = false;
 	};
 	/**
@@ -244249,7 +244249,7 @@ var init_ChatRoomCreate = __esmMin((() => {
 		this._host.style.display = "";
 		this.getRoot().querySelector(".title").focus();
 		this._fixPositionOverflow();
-		_preferences$33.show = true;
+		_preferences$34.show = true;
 	};
 	/**
 	* Hide the setup ui
@@ -244258,7 +244258,7 @@ var init_ChatRoomCreate = __esmMin((() => {
 		this._host.style.display = "none";
 		this.getRoot().querySelector(".setup").reset();
 		ChatRoomCreate.editMode = false;
-		_preferences$33.show = false;
+		_preferences$34.show = false;
 	};
 	/**
 	* Pre-fill form with values (used by ChatRoom.openRoomSettings)
@@ -246284,14 +246284,14 @@ function isInCooldown(quest) {
 	if (quest.end_time > epoch_seconds) return true;
 	return false;
 }
-var _preferences$32, QuestWindow, QuestWindow_default;
+var _preferences$33, QuestWindow, QuestWindow_default;
 var init_QuestWindow = __esmMin((() => {
 	init_Preferences$1();
 	init_UIManager();
 	init_GUIComponent();
 	init_QuestWindow$2();
 	init_QuestWindow$1();
-	_preferences$32 = Preferences.get("Quest", {
+	_preferences$33 = Preferences.get("Quest", {
 		x: 200,
 		y: 200,
 		show: false,
@@ -246311,7 +246311,7 @@ var init_QuestWindow = __esmMin((() => {
 	* Once append to the DOM, start to position the UI
 	*/
 	QuestWindow.onAppend = function onAppend() {
-		if (!_preferences$32.showwindow) this.ui.hide();
+		if (!_preferences$33.showwindow) this.ui.hide();
 	};
 	/**
 	* Clean up UI
@@ -246466,7 +246466,7 @@ var init_Achievement$2 = __esmMin((() => {
 	Achievement_default$1 = ":host {\r\n	width: 750px;\r\n	height: 468px;\r\n	top: 100px;\r\n	left: 100px;\r\n	position: absolute;\r\n	color: #666;\r\n	font-family: inherit;\r\n	font-size: 11px;\r\n}\r\n\r\n/* Background layers */\r\n.bg-summary {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 649px;\r\n	height: 405px;\r\n	pointer-events: none;\r\n	background-size: 100% 100%;\r\n}\r\n\r\n.bg-list {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 649px;\r\n	height: 405px;\r\n	background-size: 100% 100%;\r\n	pointer-events: none;\r\n	display: none;\r\n}\r\n\r\n/* Titlebar */\r\n.titlebar {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 100%;\r\n	height: 18px;\r\n}\r\n\r\n.titlebar .title {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 20px;\r\n	color: #000;\r\n	font-weight: bold;\r\n}\r\n\r\n.titlebar {\r\n	width: 750px;\r\n	height: 17px;\r\n}\r\n.titlebar .corner {\r\n	position: absolute;\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n.titlebar .corner.left {\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n.titlebar .corner.right {\r\n	top: 0px;\r\n	right: 0px;\r\n}\r\n.titlebar .center {\r\n	position: absolute;\r\n	top: 0px;\r\n	left: 12px;\r\n	width: 726px;\r\n	height: 17px;\r\n}\r\n.titlebar .title {\r\n	position: absolute;\r\n	top: 2px;\r\n	left: 16px;\r\n	font-size: 13px;\r\n}\r\n.titlebar .btn-left {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 4px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background: none;\r\n}\r\n.titlebar .btn-right {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 2px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background: none;\r\n}\r\n\r\n/* Header Area */\r\n.header {\r\n	position: absolute;\r\n	top: 17px;\r\n	left: 0;\r\n	width: 750px;\r\n	height: 46px;\r\n}\r\n\r\n.header .rank-badge {\r\n	position: absolute;\r\n	top: 5px;\r\n	left: 5px;\r\n	width: 35px;\r\n	height: 35px;\r\n	text-align: center;\r\n	line-height: 40px;\r\n	font-weight: bold;\r\n	color: #7b4f2c;\r\n}\r\n\r\n.header .overall-points {\r\n	position: absolute;\r\n	top: 10px;\r\n	left: 325px;\r\n	width: 100px;\r\n	text-align: center;\r\n	font-weight: bold;\r\n	color: #000;\r\n}\r\n\r\n.header .rank-progress {\r\n	position: absolute;\r\n	top: 15px;\r\n	left: 45px;\r\n	width: 80px;\r\n}\r\n\r\n.header .rank-progress .progress-text {\r\n	text-align: right;\r\n	font-size: 10px;\r\n	margin-bottom: 1px;\r\n	color: #000;\r\n}\r\n\r\n.header .rank-progress .bar-bg {\r\n	width: 100%;\r\n	height: 7px;\r\n	background: #fff;\r\n	border: 1px solid #97b2dd;\r\n}\r\n\r\n.header .rank-progress .bar-fill {\r\n	height: 100%;\r\n	background: #5b85d9;\r\n}\r\n\r\n.header .cat-progress .cat-image {\r\n	position: absolute;\r\n	top: -13px;\r\n	left: -40px;\r\n	width: 39px;\r\n	height: 40px;\r\n}\r\n\r\n.js-cat-name {\r\n	color: #3030a4;\r\n}\r\n\r\n.header .cat-progress {\r\n	position: absolute;\r\n	top: 15px;\r\n	right: 15px;\r\n	width: 140px;\r\n}\r\n\r\n.header .cat-progress .cat-text {\r\n	display: flex;\r\n	justify-content: space-between;\r\n	font-weight: bold;\r\n	font-size: 9px;\r\n	color: #000;\r\n	margin-bottom: 2px;\r\n}\r\n\r\n.header .cat-progress .bar-bg {\r\n	width: 100%;\r\n	height: 7px;\r\n	background: #fff;\r\n	border: 1px solid #97b2dd;\r\n}\r\n\r\n.header .cat-progress .bar-fill {\r\n	height: 100%;\r\n	background: #5b85d9;\r\n}\r\n\r\n.header .filter-group {\r\n	position: absolute;\r\n	top: 10px;\r\n	left: 160px;\r\n}\r\n\r\n.header .filter-group > div {\r\n	margin-bottom: 3px;\r\n	cursor: pointer;\r\n}\r\n\r\n.header .filter-group ui-image {\r\n	vertical-align: middle;\r\n	margin-right: 5px;\r\n}\r\n\r\n.header .filter-group .radio-container {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 2px;\r\n}\r\n\r\n.header .filter-group .radio-container .radio {\r\n	width: 12px;\r\n	height: 12px;\r\n}\r\n\r\n.header .filter-group .radio-container ui-image {\r\n	width: 12px;\r\n	height: 12px;\r\n}\r\n\r\n/* Tabs Sidebar */\r\n.sidebar {\r\n	position: absolute;\r\n	top: 60px;\r\n	left: 0;\r\n	width: 100px;\r\n	height: 405px;\r\n}\r\n\r\n.sidebar .major-tab {\r\n	position: relative;\r\n	height: 34px;\r\n	line-height: 40px;\r\n	text-align: left;\r\n	padding-left: 15px;\r\n	color: #6268b0;\r\n	border-bottom: 1px solid #aaa;\r\n}\r\n\r\n.sidebar .major-tab.active {\r\n	color: #3030a4;\r\n	font-weight: bold;\r\n}\r\n\r\n/* Background for specific tabs using the tab bg */\r\n.sidebar .tab-bg {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 100px;\r\n	height: 40px;\r\n	z-index: -1;\r\n}\r\n\r\n.sidebar .minor-tabs {\r\n	background: #f9f9f9;\r\n	padding-bottom: 5px;\r\n	max-height: 75px; /* approx 3 tabs (25px each) */\r\n	overflow-y: auto;\r\n}\r\n\r\n.sidebar .minor-tab {\r\n	padding: 5px 0 5px 25px;\r\n	cursor: pointer;\r\n	color: #6d74be;\r\n	border-bottom: 1px dashed #bebebe;\r\n	font-size: 9px;\r\n}\r\n\r\n.sidebar .minor-tab:hover,\r\n.sidebar .minor-tab.active {\r\n	color: #3030a4;\r\n	background: #eef3fb;\r\n}\r\n\r\n/* Main Area - Overview Pane */\r\n.pane-overview {\r\n	position: absolute;\r\n	top: 60px;\r\n	left: 100px;\r\n	width: 648px;\r\n	height: 405px;\r\n	background-color: #fff;\r\n}\r\n\r\n.pane-overview .category-total {\r\n	position: absolute;\r\n	top: 37px;\r\n	left: 45px;\r\n	width: 555px;\r\n}\r\n\r\n.pane-overview .category-total .category-total-text .name {\r\n	margin-left: 35px;\r\n	margin-top: -10px;\r\n	margin-bottom: 12px;\r\n}\r\n\r\n.pane-overview .category-general {\r\n	position: absolute;\r\n	top: 110px;\r\n	left: 44px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-adventure {\r\n	position: absolute;\r\n	top: 110px;\r\n	left: 349px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-battle {\r\n	position: absolute;\r\n	top: 160px;\r\n	left: 44px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-quest {\r\n	position: absolute;\r\n	top: 160px;\r\n	left: 349px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-memorial {\r\n	position: absolute;\r\n	top: 210px;\r\n	left: 44px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-feat {\r\n	position: absolute;\r\n	top: 210px;\r\n	left: 349px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-gauge .name {\r\n	font-weight: bold;\r\n	margin-bottom: 2px;\r\n	float: left;\r\n}\r\n\r\n.name {\r\n	margin-left: 35px;\r\n}\r\n\r\n.pane-overview .category-gauge .progress-text {\r\n	float: right;\r\n	color: #912c2c;\r\n	font-size: 10px;\r\n}\r\n\r\n.pane-overview .category-gauge .bar-bg {\r\n	clear: both;\r\n	width: 100%;\r\n	height: 9px;\r\n	background: #fff;\r\n	border: 1px solid #97b2dd;\r\n}\r\n\r\n.pane-overview .category-gauge .bar-fill {\r\n	height: 100%;\r\n	background: #8aaaff;\r\n}\r\n\r\n/* Recent completed achievements in Overview */\r\n.pane-overview .recent-achievements {\r\n	position: absolute;\r\n	top: 295px;\r\n	left: 10px;\r\n	width: 625px;\r\n}\r\n\r\n.pane-overview .recent-title {\r\n	color: #2e519c;\r\n	margin-bottom: 5px;\r\n}\r\n\r\n.pane-overview .recent-items {\r\n	display: flex;\r\n	flex-direction: row;\r\n	gap: 5px;\r\n}\r\n\r\n/* Main Area - List/Detail Pane */\r\n.pane-listd {\r\n	position: absolute;\r\n	top: 60px;\r\n	left: 100px;\r\n	width: 648px;\r\n	height: 403px;\r\n	display: none;\r\n	background-color: #fff;\r\n}\r\n\r\n.ach-list-container {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 319px;\r\n	height: 403px;\r\n	overflow-y: scroll;\r\n	overflow-x: hidden;\r\n}\r\n\r\n.ach-list {\r\n	width: 309px;\r\n}\r\n\r\n.ach-item {\r\n	height: 81px;\r\n	position: relative;\r\n	cursor: pointer;\r\n	width: 309px;\r\n}\r\n\r\n.ach-item-overview {\r\n	border: 1px solid #dae0ef;\r\n}\r\n\r\n.ach-item.selected {\r\n	background: rgba(200, 220, 255, 0.4);\r\n}\r\n\r\n.ach-item .icon {\r\n	position: absolute;\r\n	top: 4px;\r\n	left: 10px;\r\n	width: 38px;\r\n	height: 32px;\r\n}\r\n\r\n.ach-item .title {\r\n	position: absolute;\r\n	top: 15px;\r\n	left: 60px;\r\n	color: #2e519c;\r\n	width: 150px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n.ach-item .desc {\r\n	position: absolute;\r\n	top: 55px;\r\n	left: 10px;\r\n	color: #002d8d;\r\n	font-size: 9px;\r\n	width: 140px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n.ach-item .reward-icon {\r\n	position: absolute;\r\n	top: 10px;\r\n	right: 40px;\r\n	width: 20px;\r\n	height: 30px;\r\n	text-align: center;\r\n}\r\n\r\n.ach-item .reward-pts {\r\n	position: absolute;\r\n	top: 7px;\r\n	right: 15px;\r\n	width: 30px;\r\n	height: 23px;\r\n	font-weight: bold;\r\n	color: #555;\r\n	font-size: 10px;\r\n	text-align: center;\r\n	line-height: 23px;\r\n}\r\n\r\n.ach-item .date-completed {\r\n	position: absolute;\r\n	top: 50px;\r\n	right: 10px;\r\n	color: #8b3737;\r\n	font-size: 7px;\r\n	width: 30px;\r\n	height: 23px;\r\n	text-align: center;\r\n	line-height: 23px;\r\n}\r\n\r\n/* Overlay */\r\n.overlay {\r\n	position: absolute;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n\r\n/* Detail view (right side) */\r\n.detail-view {\r\n	position: absolute;\r\n	top: 0;\r\n	right: 0px;\r\n	width: 328px;\r\n	height: 405px;\r\n	overflow-y: auto;\r\n	background-size: 100% 100%;\r\n	padding-left: 12px;\r\n	font-size: 10px;\r\n}\r\n\r\n.detail-view .d-title {\r\n	font-weight: bold;\r\n	color: #2e519c;\r\n	height: 35px;\r\n	line-height: 35px;\r\n	align-items: center;\r\n	display: flex;\r\n}\r\n\r\n.detail-view .d-stamp {\r\n	position: absolute;\r\n	top: 5px;\r\n	right: 10px;\r\n	width: 64px;\r\n	height: 54px;\r\n}\r\n\r\n.detail-view .d-desc {\r\n	color: #6699ff;\r\n	height: 57px;\r\n	width: 200px;\r\n}\r\n\r\n.detail-view .d-goals {\r\n	padding-left: 10px;\r\n	padding-top: 10px;\r\n	height: 190px;\r\n	color: #2e519c;\r\n}\r\n\r\n.detail-view .d-goal-item {\r\n	margin-bottom: 4px;\r\n}\r\n\r\n.detail-view .d-goal-item::before {\r\n	content: '◆';\r\n	color: #2e519c;\r\n	margin-right: 5px;\r\n}\r\n\r\n/* Reward Area */\r\n.d-reward {\r\n	display: flex;\r\n	flex-direction: row;\r\n	gap: 5px;\r\n	width: 100%;\r\n	height: 80px;\r\n	margin-left: -10px;\r\n	justify-content: center;\r\n	align-items: center;\r\n}\r\n\r\n.d-rewards-slot {\r\n	width: 62px;\r\n	height: 62px;\r\n	position: relative;\r\n}\r\n\r\n.d-reward-item {\r\n	position: absolute;\r\n	top: 19px;\r\n	left: 19px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n\r\n.detail-view .d-claim-btn {\r\n	position: absolute;\r\n	bottom: 10px;\r\n	left: 90px;\r\n	width: 148px;\r\n	height: 20px;\r\n	text-align: center;\r\n}\r\n\r\n/* Scrollbar area */\r\n.scrollbar {\r\n	position: absolute;\r\n	top: 0;\r\n	right: 2px;\r\n	width: 15px;\r\n	height: 320px;\r\n}\r\n";
 }));
 // src/UI/Components/Achievement/Achievement.js
-var _preferences$31, MAJOR_CATEGORIES, AchievementComponent, Achievement, Achievement_default;
+var _preferences$32, MAJOR_CATEGORIES, AchievementComponent, Achievement, Achievement_default;
 var init_Achievement$1 = __esmMin((() => {
 	init_GUIComponent();
 	init_UIManager();
@@ -246480,7 +246480,7 @@ var init_Achievement$1 = __esmMin((() => {
 	init_ItemInfo();
 	init_Achievement$3();
 	init_Achievement$2();
-	_preferences$31 = Preferences.get("Achievement", {
+	_preferences$32 = Preferences.get("Achievement", {
 		x: 100,
 		y: 100
 	}, 1);
@@ -246623,15 +246623,15 @@ var init_Achievement$1 = __esmMin((() => {
 			this._host.style.display = "none";
 		}
 		onAppend() {
-			this._host.style.left = `${_preferences$31.x}px`;
-			this._host.style.top = `${_preferences$31.y}px`;
+			this._host.style.left = `${_preferences$32.x}px`;
+			this._host.style.top = `${_preferences$32.y}px`;
 			this._fixPositionOverflow();
 			this.updateHeaderAndView();
 		}
 		onRemove() {
-			_preferences$31.x = parseInt(this._host.style.left, 10);
-			_preferences$31.y = parseInt(this._host.style.top, 10);
-			_preferences$31.save();
+			_preferences$32.x = parseInt(this._host.style.left, 10);
+			_preferences$32.y = parseInt(this._host.style.top, 10);
+			_preferences$32.save();
 		}
 		toggle() {
 			if (this.__active && this._host.style.display !== "none") this._host.style.display = "none";
@@ -247388,7 +247388,7 @@ function clearHighlights() {
 		el.dataset.highlight = "false";
 	});
 }
-var Reputation, _preferences$30, bg, bg_highlight, indicator_empty, indicator_blue, indicator_red, Reputation_default;
+var Reputation, _preferences$31, bg, bg_highlight, indicator_empty, indicator_blue, indicator_red, Reputation_default;
 var init_Reputation = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -247401,7 +247401,7 @@ var init_Reputation = __esmMin((() => {
 	init_Reputation$2();
 	init_Reputation$1();
 	Reputation = new GUIComponent("Reputation", Reputation_default$1);
-	_preferences$30 = Preferences.get("Reputation", {
+	_preferences$31 = Preferences.get("Reputation", {
 		x: 400,
 		y: 200,
 		show: true
@@ -247484,8 +247484,8 @@ var init_Reputation = __esmMin((() => {
 	* binding group selector events and rendering the default view.
 	*/
 	Reputation.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$30.y), window.innerHeight - (this._host.offsetHeight || 0))}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$30.x), window.innerWidth - (this._host.offsetWidth || 0))}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$31.y), window.innerHeight - (this._host.offsetHeight || 0))}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$31.x), window.innerWidth - (this._host.offsetWidth || 0))}px`;
 		buildGroupSelector();
 		bindGroupSelector();
 		bindSearch();
@@ -247496,10 +247496,10 @@ var init_Reputation = __esmMin((() => {
 	* Once remove from body, save user preferences
 	*/
 	Reputation.onRemove = function onRemove() {
-		_preferences$30.show = this._host.style.display !== "none";
-		_preferences$30.y = parseInt(this._host.style.top, 10);
-		_preferences$30.x = parseInt(this._host.style.left, 10);
-		_preferences$30.save();
+		_preferences$31.show = this._host.style.display !== "none";
+		_preferences$31.y = parseInt(this._host.style.top, 10);
+		_preferences$31.x = parseInt(this._host.style.left, 10);
+		_preferences$31.save();
 	};
 	/**
 	* Request to toggle open/close reputation
@@ -254872,14 +254872,14 @@ function setTagState(state) {
 	paint$1(_root$14.querySelector(".tag"), `tipbox/bt_tagcatch_${_tagEnabled ? _tagState : "disabled"}.bmp`);
 }
 function drawStartup() {
-	paint$1(_root$14.querySelector(".startup .box"), `tipbox/${_preferences$29.showAtStartup ? "checkBox_check" : "checkBox"}.bmp`);
+	paint$1(_root$14.querySelector(".startup .box"), `tipbox/${_preferences$30.showAtStartup ? "checkBox_check" : "checkBox"}.bmp`);
 }
 function drawResultSelection() {
 	_root$14.querySelectorAll(".results .row").forEach((row) => {
 		row.classList.toggle("selected", Number(row.dataset.index) === _selectedResult);
 	});
 }
-var MSI$10, WIDTH$5, HEIGHT$12, TITLE_WRAP, TipBox, _preferences$29, _startupChecked, _bitmaps$1, _bitmapsGeneration, _root$14, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
+var MSI$10, WIDTH$6, HEIGHT$13, TITLE_WRAP, TipBox, _preferences$30, _startupChecked, _bitmaps$1, _bitmapsGeneration, _root$14, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
 var init_TipBox = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -254901,12 +254901,12 @@ var init_TipBox = __esmMin((() => {
 		BOOK_CLOSE: [1299, "Close"],
 		TIPTAG_FOCUS_WARNING: [4194, "Please select a chat window to insert the tip tag."]
 	};
-	WIDTH$5 = 480;
-	HEIGHT$12 = 365;
+	WIDTH$6 = 480;
+	HEIGHT$13 = 365;
 	TITLE_WRAP = 30;
 	TipBox = new GUIComponent("TipBox", TipBox_default$1 + LINK_CSS);
 	TipBox.render = () => TipBox_default$2;
-	_preferences$29 = Preferences.get("TipBox", { showAtStartup: true }, 1);
+	_preferences$30 = Preferences.get("TipBox", { showAtStartup: true }, 1);
 	_startupChecked = false;
 	_bitmaps$1 = /* @__PURE__ */ new Map();
 	_bitmapsGeneration = 0;
@@ -254961,8 +254961,8 @@ var init_TipBox = __esmMin((() => {
 		tag.addEventListener("click", () => this.catchTipTag());
 		q(".startup .label").textContent = msg$3(MSI$10.TIPBOX_START_OPEN);
 		q(".startup").addEventListener("click", () => {
-			_preferences$29.showAtStartup = !_preferences$29.showAtStartup;
-			_preferences$29.save();
+			_preferences$30.showAtStartup = !_preferences$30.showAtStartup;
+			_preferences$30.save();
 			drawStartup();
 		});
 		const results = q(".results");
@@ -255075,7 +255075,7 @@ var init_TipBox = __esmMin((() => {
 		loadTips();
 		if (_startupChecked) return;
 		_startupChecked = true;
-		if (_preferences$29.showAtStartup) this.ensure();
+		if (_preferences$30.showAtStartup) this.ensure();
 	};
 	/**
 	* ID_REFRESH_TIP: back to page 1, then RefreshTip
@@ -255191,8 +255191,8 @@ var init_TipBox = __esmMin((() => {
 		buildAnimations();
 		loadPicture();
 	};
-	TipBox.WIDTH = WIDTH$5;
-	TipBox.HEIGHT = HEIGHT$12;
+	TipBox.WIDTH = WIDTH$6;
+	TipBox.HEIGHT = HEIGHT$13;
 	TipBox_default = UIManager.addComponent(TipBox);
 }));
 // src/UI/Components/BasicInfo/BasicInfoCommon.js
@@ -262336,7 +262336,7 @@ function onItemUsed$1(event) {
 	event.stopImmediatePropagation();
 	event.preventDefault();
 }
-var CartItems, _realSize$1, _preferences$28, CartItems_default;
+var CartItems, _realSize$1, _preferences$29, CartItems_default;
 var init_CartItems = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -262364,7 +262364,7 @@ var init_CartItems = __esmMin((() => {
 	*/
 	CartItems.list = [];
 	_realSize$1 = 0;
-	_preferences$28 = Preferences.get("CartItems", {
+	_preferences$29 = Preferences.get("CartItems", {
 		x: 200,
 		y: 200,
 		width: 7,
@@ -262426,12 +262426,12 @@ var init_CartItems = __esmMin((() => {
 	*/
 	CartItems.onAppend = function OnAppend() {
 		if (SessionStorage_default.Entity.hasCart === false) this._host.style.display = "none";
-		if (!_preferences$28.show) this._host.style.display = "none";
-		this.resize(_preferences$28.width, _preferences$28.height);
+		if (!_preferences$29.show) this._host.style.display = "none";
+		this.resize(_preferences$29.width, _preferences$29.height);
 		const hostRect = this._host.getBoundingClientRect();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$28.y), Renderer.height - hostRect.height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$28.x), Renderer.width - hostRect.width)}px`;
-		_realSize$1 = _preferences$28.reduce ? 0 : hostRect.height;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$29.y), Renderer.height - hostRect.height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$29.x), Renderer.width - hostRect.width)}px`;
+		_realSize$1 = _preferences$29.reduce ? 0 : hostRect.height;
 		const miniBtn = this.getRoot().querySelector(".titlebar .mini");
 		if (miniBtn) miniBtn.dispatchEvent(new Event("mousedown"));
 	};
@@ -262443,14 +262443,14 @@ var init_CartItems = __esmMin((() => {
 		if (content) content.innerHTML = "";
 		this.list.length = 0;
 		document.querySelectorAll(".ItemInfo").forEach((el) => el.remove());
-		_preferences$28.show = this._host.style.display !== "none";
-		_preferences$28.reduce = !!_realSize$1;
-		_preferences$28.y = parseInt(this._host.style.top, 10);
-		_preferences$28.x = parseInt(this._host.style.left, 10);
+		_preferences$29.show = this._host.style.display !== "none";
+		_preferences$29.reduce = !!_realSize$1;
+		_preferences$29.y = parseInt(this._host.style.top, 10);
+		_preferences$29.x = parseInt(this._host.style.left, 10);
 		const hostRect = this._host.getBoundingClientRect();
-		_preferences$28.width = Math.floor((hostRect.width - 25) / 32);
-		_preferences$28.height = Math.floor((hostRect.height - 20) / 32);
-		_preferences$28.save();
+		_preferences$29.width = Math.floor((hostRect.width - 25) / 32);
+		_preferences$29.height = Math.floor((hostRect.height - 20) / 32);
+		_preferences$29.save();
 	};
 	/**
 	* Process shortcut
@@ -263039,6 +263039,14 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 	};
 	Component.getEquippedItem = function getEquippedItem(index) {
 		return _list[index] || null;
+	};
+	/**
+	* Everything worn, each item once
+	*
+	* @return {Array<object>}
+	*/
+	Component.getEquippedItems = function getEquippedItems() {
+		return Object.values(_list).filter(Boolean);
 	};
 	Component.getEquippedItemByLocation = function getEquippedItemByLocation(location) {
 		for (const key in _list) {
@@ -264333,10 +264341,10 @@ function resize$3(height) {
 	if (list) list.style.height = height * 32 - 31 + "px";
 	const inner = root.querySelector("#ChatBoxSettings");
 	if (inner) ChatBoxSettings._host.style.height = inner.offsetHeight + "px";
-	_preferences$27.height = height;
-	_preferences$27.save();
+	_preferences$28.height = height;
+	_preferences$28.save();
 }
-var ChatBoxSettings, _preferences$27, ChatBoxSettings_default;
+var ChatBoxSettings, _preferences$28, ChatBoxSettings_default;
 var init_ChatBoxSettings = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -264358,7 +264366,7 @@ var init_ChatBoxSettings = __esmMin((() => {
 	ChatBoxSettings.isOpen = false;
 	ChatBoxSettings.tabOption = [];
 	ChatBoxSettings.activeTab = 0;
-	_preferences$27 = Preferences.get("ChatBoxSettings", {
+	_preferences$28 = Preferences.get("ChatBoxSettings", {
 		x: 480,
 		y: 200,
 		width: 7,
@@ -264391,10 +264399,10 @@ var init_ChatBoxSettings = __esmMin((() => {
 	* Once in HTML
 	*/
 	ChatBoxSettings.onAppend = function onAppend() {
-		resize$3(_preferences$27.height);
+		resize$3(_preferences$28.height);
 		const rect = this._host.getBoundingClientRect();
-		this._host.style.top = Math.min(Math.max(0, _preferences$27.y), Renderer.height - rect.height) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$27.x), Renderer.width - rect.width) + "px";
+		this._host.style.top = Math.min(Math.max(0, _preferences$28.y), Renderer.height - rect.height) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$28.x), Renderer.width - rect.width) + "px";
 		this._host.style.display = "none";
 	};
 	/**
@@ -264429,9 +264437,9 @@ var init_ChatBoxSettings = __esmMin((() => {
 		updateAllOn();
 	};
 	ChatBoxSettings.onRemove = function onRemove() {
-		_preferences$27.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$27.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$27.save();
+		_preferences$28.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$28.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$28.save();
 	};
 	ChatBoxSettings.mouseMode = GUIComponent.MouseMode.STOP;
 	ChatBoxSettings_default = UIManager.addComponent(ChatBoxSettings);
@@ -264641,8 +264649,8 @@ function onChangeTargetMessage(type) {
 }
 function setChatFontScale(scale) {
 	return function setChatFontScaleClosure() {
-		_preferences$26.fontScale = clampChatFontScale(scale);
-		_preferences$26.save();
+		_preferences$27.fontScale = clampChatFontScale(scale);
+		_preferences$27.save();
 		ChatBox.applyFontScale();
 	};
 }
@@ -264706,7 +264714,7 @@ function makeResizableDiv() {
 		window.addEventListener("mouseup", stopResize);
 	});
 }
-var MAX_MSG, MAX_LENGTH, MAGIC_NUMBER, _historyMessage, _historyNickName, _heightIndex, _messageBuffer, _rafScheduled, _preferences$26, ChatBox, ITEM_LINK, ChatBox_default;
+var MAX_MSG, MAX_LENGTH, MAGIC_NUMBER, _historyMessage, _historyNickName, _heightIndex, _messageBuffer, _rafScheduled, _preferences$27, ChatBox, ITEM_LINK, ChatBox_default;
 var init_ChatBox = __esmMin((() => {
 	init_DBManager();
 	init_Renderer();
@@ -264739,7 +264747,7 @@ var init_ChatBox = __esmMin((() => {
 	_heightIndex = 2;
 	_messageBuffer = [];
 	_rafScheduled = false;
-	_preferences$26 = Preferences.get("ChatBox", {
+	_preferences$27 = Preferences.get("ChatBox", {
 		x: 0,
 		y: 1e400,
 		height: 2,
@@ -264824,15 +264832,15 @@ var init_ChatBox = __esmMin((() => {
 	ChatBox.init = function init() {
 		const root = _root$9();
 		if (!ContextMenu_default.__loaded) ContextMenu_default.prepare();
-		_heightIndex = _preferences$26.height - 1;
+		_heightIndex = _preferences$27.height - 1;
 		ChatBox.updateHeight();
 		ChatBox.applyFontScale();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$26.y - (this._host.offsetHeight || 0)), Renderer.height - (this._host.offsetHeight || 0))}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$26.x), Renderer.width - (this._host.offsetWidth || 0))}px`;
-		this.magnet.TOP = _preferences$26.magnet_top;
-		this.magnet.BOTTOM = _preferences$26.magnet_bottom;
-		this.magnet.LEFT = _preferences$26.magnet_left;
-		this.magnet.RIGHT = _preferences$26.magnet_right;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$27.y - (this._host.offsetHeight || 0)), Renderer.height - (this._host.offsetHeight || 0))}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$27.x), Renderer.width - (this._host.offsetWidth || 0))}px`;
+		this.magnet.TOP = _preferences$27.magnet_top;
+		this.magnet.BOTTOM = _preferences$27.magnet_bottom;
+		this.magnet.LEFT = _preferences$27.magnet_left;
+		this.magnet.RIGHT = _preferences$27.magnet_right;
 		this.draggable(".input");
 		this.draggable(".battlemode");
 		root.querySelectorAll(".input, .chat-function, .battlemode, .event_add_cursor").forEach((el) => {
@@ -265144,13 +265152,13 @@ var init_ChatBox = __esmMin((() => {
 			ChatBox.toggleChatBattleOption();
 		});
 		ChatBoxSettings_default.append();
-		if (_preferences$26.tabs.length > 0 && _preferences$26.tabs.length == _preferences$26.tabOption.length) {
-			for (let i = 0; i < _preferences$26.tabs.length; i++) if (_preferences$26.tabs[i]) {
-				const tabName = _preferences$26.tabs[i].name;
-				const tabSettings = _preferences$26.tabOption[i];
+		if (_preferences$27.tabs.length > 0 && _preferences$27.tabs.length == _preferences$27.tabOption.length) {
+			for (let i = 0; i < _preferences$27.tabs.length; i++) if (_preferences$27.tabs[i]) {
+				const tabName = _preferences$27.tabs[i].name;
+				const tabSettings = _preferences$27.tabOption[i];
 				ChatBox.addNewTab(tabName, tabSettings);
 			}
-			if (_preferences$26.activeTab !== void 0 && ChatBox.tabs[_preferences$26.activeTab]) ChatBox.switchTab(_preferences$26.activeTab);
+			if (_preferences$27.activeTab !== void 0 && ChatBox.tabs[_preferences$27.activeTab]) ChatBox.switchTab(_preferences$27.activeTab);
 		} else {
 			const firstTab = ChatBox.addNewTab(DB.getMessage(1291), [
 				ChatBox.FILTER.PUBLIC_LOG,
@@ -265305,17 +265313,17 @@ var init_ChatBox = __esmMin((() => {
 	* Stop custom scroll
 	*/
 	ChatBox.onRemove = function OnRemove() {
-		_preferences$26.y = (parseInt(this._host.style.top, 10) || 0) + (this._host.offsetHeight || 0);
-		_preferences$26.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$26.height = _heightIndex;
-		_preferences$26.magnet_top = this.magnet.TOP;
-		_preferences$26.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$26.magnet_left = this.magnet.LEFT;
-		_preferences$26.magnet_right = this.magnet.RIGHT;
-		_preferences$26.tabs = this.tabs;
-		_preferences$26.tabOption = ChatBoxSettings_default.tabOption;
-		_preferences$26.activeTab = this.activeTab;
-		_preferences$26.save();
+		_preferences$27.y = (parseInt(this._host.style.top, 10) || 0) + (this._host.offsetHeight || 0);
+		_preferences$27.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$27.height = _heightIndex;
+		_preferences$27.magnet_top = this.magnet.TOP;
+		_preferences$27.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$27.magnet_left = this.magnet.LEFT;
+		_preferences$27.magnet_right = this.magnet.RIGHT;
+		_preferences$27.tabs = this.tabs;
+		_preferences$27.tabOption = ChatBoxSettings_default.tabOption;
+		_preferences$27.activeTab = this.activeTab;
+		_preferences$27.save();
 	};
 	/**
 	* @param {number} key id to check
@@ -265676,14 +265684,14 @@ var init_ChatBox = __esmMin((() => {
 	};
 	ChatBox.applyFontScale = function applyFontScale() {
 		const root = _root$9();
-		const scale = clampChatFontScale(_preferences$26.fontScale || 1);
+		const scale = clampChatFontScale(_preferences$27.fontScale || 1);
 		const baseFont = 12;
 		const baseLineHeight = 14;
 		const baseInputLineHeight = 18;
 		const fontSize = Math.max(10, Math.round(baseFont * scale));
 		const lineHeight = Math.max(12, Math.round(baseLineHeight * scale));
 		const inputLineHeight = Math.max(14, Math.round(baseInputLineHeight * scale));
-		_preferences$26.fontScale = scale;
+		_preferences$27.fontScale = scale;
 		root.querySelectorAll(".content").forEach((el) => {
 			el.style.fontSize = `${fontSize}px`;
 			el.style.lineHeight = `${lineHeight}px`;
@@ -265786,8 +265794,8 @@ function place$3() {
 	Object.assign(this._host.style, {
 		left: `${Renderer.width - 200}px`,
 		top: "200px",
-		width: `${WIDTH$4}px`,
-		height: `${HEIGHT$11}px`
+		width: `${WIDTH$5}px`,
+		height: `${HEIGHT$12}px`
 	});
 }
 function paint() {
@@ -265803,7 +265811,7 @@ function paint() {
 	});
 	_frame = requestAnimationFrame(paint);
 }
-var WIDTH$4, HEIGHT$11, ViewCameraInfo, _frame, ViewCameraInfo_default;
+var WIDTH$5, HEIGHT$12, ViewCameraInfo, _frame, ViewCameraInfo_default;
 var init_ViewCameraInfo = __esmMin((() => {
 	init_Renderer();
 	init_Camera();
@@ -265811,8 +265819,8 @@ var init_ViewCameraInfo = __esmMin((() => {
 	init_GUIComponent();
 	init_ViewCameraInfo$2();
 	init_ViewCameraInfo$1();
-	WIDTH$4 = 150;
-	HEIGHT$11 = 100;
+	WIDTH$5 = 150;
+	HEIGHT$12 = 100;
 	ViewCameraInfo = new GUIComponent("ViewCameraInfo", ViewCameraInfo_default$1);
 	ViewCameraInfo.render = () => ViewCameraInfo_default$2;
 	ViewCameraInfo.mouseMode = GUIComponent.MouseMode.CROSS;
@@ -266476,7 +266484,7 @@ function resize$2(width, height) {
 		if (inner) ChatRoom._host.style.height = inner.offsetHeight + "px";
 	}
 }
-var ChatRoom, _gridWidth, _gridHeight, _preferences$25, ChatRoom_default;
+var ChatRoom, _gridWidth, _gridHeight, _preferences$26, ChatRoom_default;
 var init_ChatRoom$1 = __esmMin((() => {
 	init_Preferences$1();
 	init_Renderer();
@@ -266533,7 +266541,7 @@ var init_ChatRoom$1 = __esmMin((() => {
 	ChatRoom.isOpen = false;
 	_gridWidth = 7;
 	_gridHeight = 3;
-	_preferences$25 = Preferences.get("ChatRoom", {
+	_preferences$26 = Preferences.get("ChatRoom", {
 		x: 480,
 		y: 200,
 		width: 7,
@@ -266562,11 +266570,11 @@ var init_ChatRoom$1 = __esmMin((() => {
 	ChatRoom.onAppend = function onAppend() {
 		const root = this.getRoot();
 		this.isOpen = true;
-		_gridWidth = _preferences$25.width;
-		_gridHeight = _preferences$25.height;
+		_gridWidth = _preferences$26.width;
+		_gridHeight = _preferences$26.height;
 		resize$2(_gridWidth, _gridHeight);
-		this._host.style.top = Math.min(Math.max(0, _preferences$25.y), Renderer.height - this._host.getBoundingClientRect().height) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$25.x), Renderer.width - this._host.getBoundingClientRect().width) + "px";
+		this._host.style.top = Math.min(Math.max(0, _preferences$26.y), Renderer.height - this._host.getBoundingClientRect().height) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$26.x), Renderer.width - this._host.getBoundingClientRect().width) + "px";
 		root.querySelector(".sendmsg").focus();
 		this.updateChat();
 	};
@@ -266583,11 +266591,11 @@ var init_ChatRoom$1 = __esmMin((() => {
 		this.isOpen = false;
 		const messages = this.getRoot().querySelector(".messages");
 		if (messages) messages.innerHTML = "";
-		_preferences$25.y = parseInt(this._host.style.top, 10);
-		_preferences$25.x = parseInt(this._host.style.left, 10);
-		_preferences$25.width = _gridWidth;
-		_preferences$25.height = _gridHeight;
-		_preferences$25.save();
+		_preferences$26.y = parseInt(this._host.style.top, 10);
+		_preferences$26.x = parseInt(this._host.style.left, 10);
+		_preferences$26.width = _gridWidth;
+		_preferences$26.height = _gridHeight;
+		_preferences$26.save();
 		this.exitRoom();
 	};
 	/**
@@ -266709,7 +266717,7 @@ var init_AgencyJoinRequest$1 = __esmMin((() => {
 	AgencyJoinRequest_default$1 = "/*\r\n * UIRequestJoinPartyWnd: 220x160 on bg_agency_admit, controls placed by\r\n * OnCreate.\r\n */\r\n#AgencyJoinRequest {\r\n	width: 220px;\r\n	height: 160px;\r\n}\r\n\r\n/* The job's icon, its name as tooltip, the level centred under it */\r\n#AgencyJoinRequest .job {\r\n	position: absolute;\r\n	left: 12px;\r\n	top: 29px;\r\n	width: 25px;\r\n	height: 25px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AgencyJoinRequest .level {\r\n	top: 56px;\r\n	height: 14px;\r\n	line-height: 14px;\r\n}\r\n\r\n/* UITextViewer: lines 18px apart from (3, 4) */\r\n#AgencyJoinRequest .details,\r\n#AgencyJoinRequest .blockText {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	padding: 2px 3px 0;\r\n	overflow: hidden;\r\n	word-wrap: break-word;\r\n}\r\n#AgencyJoinRequest .details {\r\n	left: 43px;\r\n	top: 30px;\r\n	width: 167px;\r\n	height: 60px;\r\n	line-height: 18px;\r\n}\r\n#AgencyJoinRequest .details.wrapped {\r\n	top: 20px;\r\n}\r\n#AgencyJoinRequest .blockText {\r\n	left: 31px;\r\n	top: 81px;\r\n	width: 182px;\r\n	height: 47px;\r\n	line-height: 15px;\r\n	background: #bcc6d7;\r\n}\r\n\r\n/* UICheckBox: btn_block_on / _off */\r\n#AgencyJoinRequest .block {\r\n	position: absolute;\r\n	left: 7px;\r\n	top: 81px;\r\n	width: 24px;\r\n	height: 47px;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n\r\n#AgencyJoinRequest .basic {\r\n	top: 136px;\r\n}\r\n#AgencyJoinRequest .accept {\r\n	left: 122px;\r\n}\r\n#AgencyJoinRequest .refuse {\r\n	left: 169px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyJoinRequest.js
-var MSI$9, WIDTH$3, HEIGHT$10, AgencyJoinRequest, _request, _pending$3, _blocked, _block, AgencyJoinRequest_default;
+var MSI$9, WIDTH$4, HEIGHT$11, AgencyJoinRequest, _request, _pending$3, _blocked, _block, AgencyJoinRequest_default;
 var init_AgencyJoinRequest = __esmMin((() => {
 	init_Renderer();
 	init_UIManager();
@@ -266730,8 +266738,8 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		REQUEST_JOIN_PARTY: 3505,
 		D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY: 3518
 	};
-	WIDTH$3 = 220;
-	HEIGHT$10 = 160;
+	WIDTH$4 = 220;
+	HEIGHT$11 = 160;
 	AgencyJoinRequest = new GUIComponent("AgencyJoinRequest", AgencyCommon_default + AgencyJoinRequest_default$1);
 	AgencyJoinRequest.render = () => AgencyJoinRequest_default$2;
 	_request = null;
@@ -266782,8 +266790,8 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		}
 		this.append();
 		this.ui.css({
-			left: Math.floor((Renderer.width - WIDTH$3) / 2),
-			top: Math.floor((Renderer.height - HEIGHT$10) / 2)
+			left: Math.floor((Renderer.width - WIDTH$4) / 2),
+			top: Math.floor((Renderer.height - HEIGHT$11) / 2)
 		});
 		this.setBlock(false);
 		this.show(request);
@@ -267769,8 +267777,8 @@ function onResize$3(event) {
 		h = Math.min(Math.max(h, 1), _rowCount);
 		if (h === lastHeight) return;
 		host.style.height = `${h * 34}px`;
-		_preferences$24.size = h;
-		_preferences$24.save();
+		_preferences$25.size = h;
+		_preferences$25.save();
 		ShortCut.onSizeChange(h);
 		lastHeight = h;
 	}
@@ -267963,8 +267971,8 @@ function clickElement(index) {
 */
 function onClose$5() {
 	ShortCut._host.style.height = "0px";
-	_preferences$24.size = 0;
-	_preferences$24.save();
+	_preferences$25.size = 0;
+	_preferences$25.save();
 	ShortCut.onSizeChange(0);
 }
 /**
@@ -268140,7 +268148,7 @@ function haveHotkeysChanged(currentData) {
 	if (!_lastServerHotkeys) return true;
 	return JSON.stringify(currentData) !== JSON.stringify(_lastServerHotkeys);
 }
-var ShortCut, _list$4, _rowCount, _lastServerHotkeys, _activeAnimations, _preferences$24, ShortCut_default;
+var ShortCut, _list$4, _rowCount, _lastServerHotkeys, _activeAnimations, _preferences$25, ShortCut_default;
 var init_ShortCut = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -268172,7 +268180,7 @@ var init_ShortCut = __esmMin((() => {
 	_rowCount = 0;
 	_lastServerHotkeys = null;
 	_activeAnimations = /* @__PURE__ */ new Map();
-	_preferences$24 = Preferences.get("ShortCut", {
+	_preferences$25 = Preferences.get("ShortCut", {
 		x: 480,
 		y: 0,
 		size: 1,
@@ -268238,15 +268246,15 @@ var init_ShortCut = __esmMin((() => {
 	* Append to body
 	*/
 	ShortCut.onAppend = function onAppend() {
-		this._host.style.height = `${34 * _preferences$24.size}px`;
-		ShortCut.onSizeChange(_preferences$24.size);
+		this._host.style.height = `${34 * _preferences$25.size}px`;
+		ShortCut.onSizeChange(_preferences$25.size);
 		const rect = this._host.getBoundingClientRect();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$24.y), Renderer.height - rect.height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$24.x), Renderer.width - rect.width)}px`;
-		this.magnet.TOP = _preferences$24.magnet_top;
-		this.magnet.BOTTOM = _preferences$24.magnet_bottom;
-		this.magnet.LEFT = _preferences$24.magnet_left;
-		this.magnet.RIGHT = _preferences$24.magnet_right;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$25.y), Renderer.height - rect.height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$25.x), Renderer.width - rect.width)}px`;
+		this.magnet.TOP = _preferences$25.magnet_top;
+		this.magnet.BOTTOM = _preferences$25.magnet_bottom;
+		this.magnet.LEFT = _preferences$25.magnet_left;
+		this.magnet.RIGHT = _preferences$25.magnet_right;
 		Controller$4.onUpdateSkill = onUpdateSkill;
 		updateEmptySlotTooltips();
 	};
@@ -268258,14 +268266,14 @@ var init_ShortCut = __esmMin((() => {
 		if (tooltip) tooltip.classList.remove("show");
 		for (const [index, animationId] of _activeAnimations.entries()) cancelAnimationFrame(animationId);
 		_activeAnimations.clear();
-		_preferences$24.y = parseInt(this._host.style.top, 10);
-		_preferences$24.x = parseInt(this._host.style.left, 10);
-		_preferences$24.size = Math.floor(parseInt(this._host.style.height, 10) / 34);
-		_preferences$24.magnet_top = this.magnet.TOP;
-		_preferences$24.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$24.magnet_left = this.magnet.LEFT;
-		_preferences$24.magnet_right = this.magnet.RIGHT;
-		_preferences$24.save();
+		_preferences$25.y = parseInt(this._host.style.top, 10);
+		_preferences$25.x = parseInt(this._host.style.left, 10);
+		_preferences$25.size = Math.floor(parseInt(this._host.style.height, 10) / 34);
+		_preferences$25.magnet_top = this.magnet.TOP;
+		_preferences$25.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$25.magnet_left = this.magnet.LEFT;
+		_preferences$25.magnet_right = this.magnet.RIGHT;
+		_preferences$25.save();
 	};
 	/**
 	* Request to clean the list
@@ -268290,10 +268298,10 @@ var init_ShortCut = __esmMin((() => {
 				clickElement(parseInt(key.cmd.match(/\d+$/).toString(), 10));
 				break;
 			case "EXTEND":
-				_preferences$24.size = (_preferences$24.size + 1) % (_rowCount + 1);
-				_preferences$24.save();
-				this._host.style.height = `${_preferences$24.size * 34}px`;
-				ShortCut.onSizeChange(_preferences$24.size);
+				_preferences$25.size = (_preferences$25.size + 1) % (_rowCount + 1);
+				_preferences$25.save();
+				this._host.style.height = `${_preferences$25.size * 34}px`;
+				ShortCut.onSizeChange(_preferences$25.size);
 		}
 	};
 	ShortCut.useSkill = function useSkill(id, level) {
@@ -268371,7 +268379,7 @@ var init_ShortCut = __esmMin((() => {
 	* @return {number}
 	*/
 	ShortCut.getSize = function getSize() {
-		return _preferences$24.size;
+		return _preferences$25.size;
 	};
 	/**
 	* Hook: a skill or an item the bars may show changed (set by QuickSlot)
@@ -269885,7 +269893,7 @@ var init_HomunInformations$1 = __esmMin((() => {
 * Checks if homun should be fed or not
 */
 function autoFeedCheck() {
-	if (_preferences$23.autoFeed != 1) return;
+	if (_preferences$24.autoFeed != 1) return;
 	const player = SessionStorage_default.Entity;
 	if (!player) return;
 	if (player.life.hp <= 0) return;
@@ -269900,11 +269908,11 @@ function autoFeedCheck() {
 * Toggle AutoFeed
 */
 function homunToggleAutoFeed() {
-	HomunInformations.setFeedConfig(_preferences$23.autoFeed == 1 ? 0 : 1);
+	HomunInformations.setFeedConfig(_preferences$24.autoFeed == 1 ? 0 : 1);
 	if (PacketVerManager_default.value < 20170920) return;
-	HomunInformations.onConfigUpdate(3, _preferences$23.autoFeed ? 1 : 0);
+	HomunInformations.onConfigUpdate(3, _preferences$24.autoFeed ? 1 : 0);
 }
-var autoFeedInterval, autoFeedIntervalMs, autoFeedPercent, HomunInformations, _preferences$23, HomunInformations_default;
+var autoFeedInterval, autoFeedIntervalMs, autoFeedPercent, HomunInformations, _preferences$24, HomunInformations_default;
 var init_HomunInformations = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -269927,7 +269935,7 @@ var init_HomunInformations = __esmMin((() => {
 	HomunInformations = new GUIComponent("HomunInformations", HomunInformations_default$1);
 	HomunInformations.render = () => HomunInformations_default$2;
 	HomunInformations.captureKeyEvents = true;
-	_preferences$23 = Preferences.get("HomunInformations", {
+	_preferences$24 = Preferences.get("HomunInformations", {
 		x: 100,
 		y: 200,
 		show: false,
@@ -269967,7 +269975,7 @@ var init_HomunInformations = __esmMin((() => {
 		if (autoFeedBtn) autoFeedBtn.addEventListener("click", () => {
 			homunToggleAutoFeed();
 		});
-		if (!_preferences$23.show) this._host.style.display = "none";
+		if (!_preferences$24.show) this._host.style.display = "none";
 		const skillBtn = root.querySelector(".skill");
 		if (skillBtn) skillBtn.addEventListener("mousedown", () => {
 			SkillListMH_default.homunculus.toggle();
@@ -269977,7 +269985,7 @@ var init_HomunInformations = __esmMin((() => {
 	};
 	HomunInformations.onAppend = function onAppend() {
 		const root = HomunInformations.getRoot();
-		Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$23.autoFeed ? "1" : "0"}.bmp`, (data) => {
+		Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$24.autoFeed ? "1" : "0"}.bmp`, (data) => {
 			const el = root.querySelector(".homun_auto_feed");
 			if (el) el.style.backgroundImage = `url(${data})`;
 		});
@@ -269988,8 +269996,8 @@ var init_HomunInformations = __esmMin((() => {
 				if (feeding) feeding.style.display = "none";
 			}
 		}
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$23.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$23.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$24.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$24.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
 	};
 	HomunInformations.startAutoFeed = function startAutoFeed() {
 		window.clearInterval(autoFeedInterval);
@@ -270003,10 +270011,10 @@ var init_HomunInformations = __esmMin((() => {
 	* Once remove from body, save user preferences
 	*/
 	HomunInformations.onRemove = function onRemove() {
-		_preferences$23.show = this._host.style.display !== "none";
-		_preferences$23.y = parseInt(this._host.style.top, 10);
-		_preferences$23.x = parseInt(this._host.style.left, 10);
-		_preferences$23.save();
+		_preferences$24.show = this._host.style.display !== "none";
+		_preferences$24.y = parseInt(this._host.style.top, 10);
+		_preferences$24.x = parseInt(this._host.style.left, 10);
+		_preferences$24.save();
 		HomunInformations.stopAutoFeed();
 		this.stopAI();
 	};
@@ -270249,10 +270257,10 @@ var init_HomunInformations = __esmMin((() => {
 		this.startAI();
 	};
 	HomunInformations.setFeedConfig = function setFeedConfig(flag) {
-		_preferences$23.autoFeed = flag;
-		_preferences$23.save();
+		_preferences$24.autoFeed = flag;
+		_preferences$24.save();
 		const root = HomunInformations.getRoot();
-		if (root) Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$23.autoFeed ? "1" : "0"}.bmp`, (data) => {
+		if (root) Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$24.autoFeed ? "1" : "0"}.bmp`, (data) => {
 			const el = root.querySelector(".homun_auto_feed");
 			if (el) el.style.backgroundImage = `url(${data})`;
 		});
@@ -270281,7 +270289,7 @@ var init_MercenaryInformations$1 = __esmMin((() => {
 	MercenaryInformations_default$1 = ":host {\r\n	width: 280px;\r\n	height: 190px;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n\r\n#MercenaryInformations {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 190px;\r\n	font-size: 12px;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n\r\n#MercenaryInformations .content {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#MercenaryInformations .content .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n#MercenaryInformations .content .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	/* chrome bug */\r\n	display: inline-block;\r\n	width: 50px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#MercenaryInformations .content .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n#MercenaryInformations .content .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n#MercenaryInformations .content .clear {\r\n	clear: both;\r\n}\r\n\r\n#MercenaryInformations .content {\r\n	background-repeat: no-repeat;\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#MercenaryInformations .title_name {\r\n	position: absolute;\r\n	top: 25px;\r\n	left: 100px;\r\n}\r\n#MercenaryInformations .name {\r\n	position: absolute;\r\n	top: 25px;\r\n	left: 140px;\r\n	border: none;\r\n	background-color: #eee;\r\n	margin: 0px;\r\n	width: 85px;\r\n	color: black;\r\n}\r\n\r\n#MercenaryInformations .title_level {\r\n	position: absolute;\r\n	top: 47px;\r\n	left: 100px;\r\n}\r\n#MercenaryInformations .level {\r\n	position: absolute;\r\n	top: 47px;\r\n	left: 140px;\r\n}\r\n\r\n#MercenaryInformations .skill {\r\n	position: absolute;\r\n	top: 45px;\r\n	right: 5px;\r\n	border: 0;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n#MercenaryInformations .dismiss {\r\n	position: absolute;\r\n	top: 45px;\r\n	right: 50px;\r\n	border: 0;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n#MercenaryInformations .stats {\r\n	position: absolute;\r\n	top: 20px;\r\n	width: 80px;\r\n	height: 160px;\r\n}\r\n#MercenaryInformations .stats .atk {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .Matk {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .hit {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .critical {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .def {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .Mdef {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .flee {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .aspd {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n\r\n#MercenaryInformations .hp {\r\n	position: absolute;\r\n	top: 70px;\r\n	left: 140px;\r\n}\r\n#MercenaryInformations .sp {\r\n	position: absolute;\r\n	top: 85px;\r\n	left: 140px;\r\n}\r\n\r\n#MercenaryInformations .hp_bar {\r\n	position: absolute;\r\n	top: 73px;\r\n	left: 118px;\r\n	height: 8px;\r\n}\r\n#MercenaryInformations .hp_bar div {\r\n	width: 4px;\r\n	height: 8px;\r\n	float: left;\r\n}\r\n#MercenaryInformations div.hp_bar_perc {\r\n	text-align: center;\r\n	width: 80px;\r\n	position: absolute;\r\n	top: -2px;\r\n}\r\n#MercenaryInformations .hp_perc {\r\n	position: absolute;\r\n	top: 50px;\r\n	right: 20px;\r\n}\r\n\r\n#MercenaryInformations .hp2 {\r\n	position: absolute;\r\n	top: 70px;\r\n	left: 210px;\r\n}\r\n#MercenaryInformations .sp2 {\r\n	position: absolute;\r\n	top: 85px;\r\n	left: 210px;\r\n}\r\n\r\n#MercenaryInformations .sp_bar {\r\n	position: absolute;\r\n	top: 88px;\r\n	left: 118px;\r\n	height: 8px;\r\n}\r\n#MercenaryInformations .sp_bar div {\r\n	width: 4px;\r\n	height: 8px;\r\n	float: left;\r\n}\r\n#MercenaryInformations div.sp_bar_perc {\r\n	text-align: center;\r\n	width: 80px;\r\n	position: absolute;\r\n	top: -2px;\r\n}\r\n#MercenaryInformations .sp_perc {\r\n	position: absolute;\r\n	top: 50px;\r\n	right: 20px;\r\n}\r\n\r\n#MercenaryInformations .block2 {\r\n	position: absolute;\r\n	top: 105px;\r\n	left: 100px;\r\n	width: 170px;\r\n	height: 70px;\r\n}\r\n\r\n#MercenaryInformations .block2 .title_timeleft {\r\n	width: 100%;\r\n}\r\n#MercenaryInformations .block2 .timeleft {\r\n	width: 50px;\r\n	float: right;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations canvas.life.title_timeleft {\r\n	position: relative;\r\n	top: -3px;\r\n}\r\n\r\n#MercenaryInformations .block2 .title_kills {\r\n	width: 100%;\r\n	position: absolute;\r\n	top: 27px;\r\n}\r\n#MercenaryInformations .block2 .kills {\r\n	width: 50px;\r\n	float: right;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations canvas.life.title_kills {\r\n	position: relative;\r\n	top: 10px;\r\n}\r\n\r\n#MercenaryInformations .block2 .title_faith {\r\n	width: 100%;\r\n	position: absolute;\r\n	top: 55px;\r\n}\r\n#MercenaryInformations .block2 .faith {\r\n	width: 50px;\r\n	float: right;\r\n	text-align: right;\r\n}\r\n";
 }));
 // src/UI/Components/MercenaryInformations/MercenaryInformations.js
-var MercenaryInformations, _preferences$22, MercenaryInformations_default;
+var MercenaryInformations, _preferences$23, MercenaryInformations_default;
 var init_MercenaryInformations = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -270299,7 +270307,7 @@ var init_MercenaryInformations = __esmMin((() => {
 	init_MercenaryInformations$1();
 	MercenaryInformations = new GUIComponent("MercenaryInformations", MercenaryInformations_default$1);
 	MercenaryInformations.render = () => MercenaryInformations_default$2;
-	_preferences$22 = Preferences.get("MercenaryInformations", {
+	_preferences$23 = Preferences.get("MercenaryInformations", {
 		x: 100,
 		y: 100,
 		show: false,
@@ -270328,7 +270336,7 @@ var init_MercenaryInformations = __esmMin((() => {
 		if (dismissBtn) dismissBtn.addEventListener("click", () => {
 			MercenaryInformations.reqDeleteMercenary();
 		});
-		if (!_preferences$22.show) this._host.style.display = "none";
+		if (!_preferences$23.show) this._host.style.display = "none";
 		const skillBtn = root.querySelector(".skill");
 		if (skillBtn) skillBtn.addEventListener("mousedown", () => {
 			SkillListMH_default.mercenary.toggle();
@@ -270340,18 +270348,18 @@ var init_MercenaryInformations = __esmMin((() => {
 	* Once append to body
 	*/
 	MercenaryInformations.onAppend = function onAppend() {
-		if (!_preferences$22.show) this._host.style.display = "none";
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$22.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$22.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
+		if (!_preferences$23.show) this._host.style.display = "none";
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$23.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$23.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
 	};
 	/**
 	* Once remove from body
 	*/
 	MercenaryInformations.onRemove = function onRemove() {
-		_preferences$22.show = this._host.style.display !== "none";
-		_preferences$22.y = parseInt(this._host.style.top, 10);
-		_preferences$22.x = parseInt(this._host.style.left, 10);
-		_preferences$22.save();
+		_preferences$23.show = this._host.style.display !== "none";
+		_preferences$23.y = parseInt(this._host.style.top, 10);
+		_preferences$23.x = parseInt(this._host.style.left, 10);
+		_preferences$23.save();
 		this.stopAI();
 	};
 	/**
@@ -270580,7 +270588,7 @@ var init_CaptchaUpload$1 = __esmMin((() => {
 	CaptchaUpload_default$1 = ":host {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 200px;\r\n}\r\n\r\n#CaptchaUpload {\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: #ffffff;\r\n	font-size: 12px;\r\n	border-radius: 3px;\r\n}\r\n\r\n#CaptchaUpload .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaUpload .titlebar {\r\n	width: 280px;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n\r\n#CaptchaUpload .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#CaptchaUpload .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 32px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#CaptchaUpload .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n\r\n#CaptchaUpload .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n\r\n#CaptchaUpload .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaUpload .container {\r\n	padding: 10px;\r\n	text-align: center;\r\n}\r\n\r\n#CaptchaUpload .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: 0;\r\n	margin-left: 5px;\r\n}\r\n\r\n/* Custom File Input Styles */\r\n#CaptchaUpload .custom_file_input {\r\n	margin-bottom: 10px;\r\n	display: flex;\r\n	justify-content: center;\r\n	align-items: center;\r\n}\r\n\r\n#CaptchaUpload .captcha_file_text {\r\n	width: 170px;\r\n	border: 1px solid #7f9db9;\r\n	background-color: #fff;\r\n	color: #000;\r\n	height: 14px;\r\n}\r\n\r\n#CaptchaUpload .btn_browse {\r\n	width: 18px;\r\n	height: 18px;\r\n	cursor: pointer;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#CaptchaUpload .btn_browse:active {\r\n	border-color: #696969 #fff #fff #696969;\r\n}\r\n\r\n#CaptchaUpload .preview_box {\r\n	width: 220px;\r\n	height: 90px;\r\n	border: 1px solid #999;\r\n	margin: 0 auto 10px auto;\r\n	background-color: transparent;\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	overflow: hidden;\r\n}\r\n\r\n#CaptchaUpload .preview_box img {\r\n	max-width: 100%;\r\n	max-height: 100%;\r\n}\r\n\r\n#CaptchaUpload input[type='text'].answer_input {\r\n	width: 150px;\r\n	margin-right: 5px;\r\n	border: 1px solid #7f9db9;\r\n}\r\n\r\n#CaptchaUpload .controls {\r\n	display: flex;\r\n	justify-content: center;\r\n	align-items: center;\r\n}\r\n";
 }));
 // src/UI/Components/Captcha/CaptchaUpload.js
-var CaptchaUpload, _preferences$21, CaptchaUpload_default;
+var CaptchaUpload, _preferences$22, CaptchaUpload_default;
 var init_CaptchaUpload = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
@@ -270591,7 +270599,7 @@ var init_CaptchaUpload = __esmMin((() => {
 	init_CaptchaUpload$2();
 	init_CaptchaUpload$1();
 	CaptchaUpload = new GUIComponent("CaptchaUpload", CaptchaUpload_default$1);
-	_preferences$21 = Preferences.get("CaptchaUpload", {
+	_preferences$22 = Preferences.get("CaptchaUpload", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -270662,16 +270670,16 @@ var init_CaptchaUpload = __esmMin((() => {
 	* Append to DOM
 	*/
 	CaptchaUpload.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$21.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$21.x), Renderer.width - this._host.offsetWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$22.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$22.x), Renderer.width - this._host.offsetWidth)}px`;
 	};
 	/**
 	* Remove data from UI
 	*/
 	CaptchaUpload.onRemove = function onRemove() {
-		_preferences$21.y = parseInt(this._host.style.top, 10);
-		_preferences$21.x = parseInt(this._host.style.left, 10);
-		_preferences$21.save();
+		_preferences$22.y = parseInt(this._host.style.top, 10);
+		_preferences$22.x = parseInt(this._host.style.left, 10);
+		_preferences$22.save();
 		const root = this.getRoot();
 		const previewBox = root.querySelector(".preview_box");
 		if (previewBox) previewBox.innerHTML = "";
@@ -270706,7 +270714,7 @@ var init_CaptchaSelector$1 = __esmMin((() => {
 	CaptchaSelector_default$1 = ":host {\r\n	position: absolute;\r\n	width: 210px;\r\n	height: 310px;\r\n	z-index: 50;\r\n}\r\n\r\n#CaptchaSelector {\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: #ffffff;\r\n	font-size: 12px;\r\n}\r\n\r\n#CaptchaSelector .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaSelector .titlebar {\r\n	width: 210px;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n\r\n#CaptchaSelector .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#CaptchaSelector .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 32px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#CaptchaSelector .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n\r\n#CaptchaSelector .titlebar .right,\r\n#CaptchaSelector .character_info .close-character {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n\r\n#CaptchaSelector .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaSelector .container {\r\n	height: 293px;\r\n}\r\n\r\n#CaptchaSelector .options {\r\n	height: 22px;\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n\r\n#CaptchaSelector .player_list {\r\n	height: 247px;\r\n	overflow-y: auto;\r\n	list-style: none;\r\n	margin: 0px 10px;\r\n	padding: 0;\r\n}\r\n\r\n#CaptchaSelector .player_list li {\r\n	width: 190px;\r\n	height: 24px;\r\n	margin: 2px 0;\r\n	background-color: #e5e5e5;\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 5px;\r\n}\r\n\r\n#CaptchaSelector .footer {\r\n	display: flex;\r\n	justify-content: end;\r\n	align-items: center;\r\n	height: 24px;\r\n}\r\n\r\n#CaptchaSelector .range_val {\r\n	appearance: none;\r\n	width: 20px;\r\n	border: 1px solid;\r\n	margin-left: 3px;\r\n}\r\n\r\n#CaptchaSelector .range_val::-webkit-inner-spin-button,\r\n#CaptchaSelector .range_val::-webkit-outer-spin-button {\r\n	-webkit-appearance: none;\r\n	margin: 0;\r\n	border: 1px solid;\r\n	margin-left: 3px;\r\n}\r\n\r\n#CaptchaSelector .btn_active,\r\n#CaptchaSelector .footer .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: 0;\r\n}\r\n\r\n#CaptchaSelector .btn_active {\r\n	margin-left: 15px;\r\n}\r\n\r\n#CaptchaSelector .footer .btn {\r\n	margin-right: 10px;\r\n}\r\n\r\n#CaptchaSelector .character_info {\r\n	position: absolute;\r\n	bottom: 0;\r\n	left: 0;\r\n	width: 200px;\r\n	height: 35px;\r\n	background-color: #ffffff;\r\n	border-radius: 3px;\r\n	display: none;\r\n}\r\n\r\n#CaptchaSelector li a {\r\n	text-decoration: underline;\r\n	color: black;\r\n}\r\n\r\n#CaptchaSelector .player_list li .remove {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n";
 }));
 // src/UI/Components/Captcha/CaptchaSelector.js
-var CaptchaSelector, _preferences$20, _aidList, _aidInformation, _range, _active$1, CaptchaSelector_default;
+var CaptchaSelector, _preferences$21, _aidList, _aidInformation, _range, _active$1, CaptchaSelector_default;
 var init_CaptchaSelector = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
@@ -270720,7 +270728,7 @@ var init_CaptchaSelector = __esmMin((() => {
 	init_CaptchaSelector$2();
 	init_CaptchaSelector$1();
 	CaptchaSelector = new GUIComponent("CaptchaSelector", CaptchaSelector_default$1);
-	_preferences$20 = Preferences.get("CaptchaSelector", {
+	_preferences$21 = Preferences.get("CaptchaSelector", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -270783,16 +270791,16 @@ var init_CaptchaSelector = __esmMin((() => {
 	* Append to DOM
 	*/
 	CaptchaSelector.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$20.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$20.x), Renderer.width - this._host.offsetWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$21.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$21.x), Renderer.width - this._host.offsetWidth)}px`;
 	};
 	/**
 	* Remove data from UI
 	*/
 	CaptchaSelector.onRemove = function onRemove() {
-		_preferences$20.y = parseInt(this._host.style.top, 10);
-		_preferences$20.x = parseInt(this._host.style.left, 10);
-		_preferences$20.save();
+		_preferences$21.y = parseInt(this._host.style.top, 10);
+		_preferences$21.x = parseInt(this._host.style.left, 10);
+		_preferences$21.save();
 		const charInfo = this.getRoot().querySelector(".character_info");
 		if (charInfo) charInfo.style.display = "none";
 		this.cleanUIList();
@@ -301136,7 +301144,7 @@ function sheetsOf(id) {
 	if (!halo.looks) return halo.sheets;
 	return (g_serviceOptions.Get(229) ? halo.mine : halo.sheets).map((texture, index) => [texture, halo.looks[index]]);
 }
-var f$122, SOURCE_BLEND$27, ADDED$22, HEIGHT$9, WHITE$9, LOOKS$5, HaloSheet, MAELSTROM, MAELSTROM_MINE, GROUND_HALOS, GroundHaloEffect;
+var f$122, SOURCE_BLEND$27, ADDED$22, HEIGHT$10, WHITE$9, LOOKS$5, HaloSheet, MAELSTROM, MAELSTROM_MINE, GROUND_HALOS, GroundHaloEffect;
 var init_GroundHalo = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -301147,7 +301155,7 @@ var init_GroundHalo = __esmMin((() => {
 	f$122 = Math.fround;
 	SOURCE_BLEND$27 = 5;
 	ADDED$22 = 2;
-	HEIGHT$9 = -2;
+	HEIGHT$10 = -2;
 	WHITE$9 = [
 		255,
 		255,
@@ -301264,7 +301272,7 @@ var init_GroundHalo = __esmMin((() => {
 				270
 			].map((quarter) => {
 				const angle = (turn + quarter) % 360;
-				return vec3$3(f$122(f$122(g_angleTables[1508 + angle] * radius) + at.x), f$122(HEIGHT$9 + at.y), f$122(f$122(g_angleTables[786 + angle] * radius) + at.z));
+				return vec3$3(f$122(f$122(g_angleTables[1508 + angle] * radius) + at.x), f$122(HEIGHT$10 + at.y), f$122(f$122(g_angleTables[786 + angle] * radius) + at.z));
 			});
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -303409,7 +303417,7 @@ function swirls(folder, mine, plain, colored) {
 function crossImpact(kind) {
 	return ["line_pitch.tga", "line_red.tga"].flatMap((name) => [[kind, [CROSS_IMPACT_MINE + name, CROSS_IMPACT + name]], [kind + 1, [CROSS_IMPACT_MINE + name, CROSS_IMPACT + name]]]);
 }
-var f$116, SOURCE_BLEND$22, ADDED$16, BLENDED$7, HEIGHT$8, HALF$1, COLORS$3, Streaks$1, LINE, LINE_YELLOW, LAYERS$3, CROSS_IMPACT, CROSS_IMPACT_MINE, CHASING, CRUEL_BITE, QUILL_SPEAR, LINE_STREAKS, LineStreakEffect;
+var f$116, SOURCE_BLEND$22, ADDED$16, BLENDED$7, HEIGHT$9, HALF$1, COLORS$3, Streaks$1, LINE, LINE_YELLOW, LAYERS$3, CROSS_IMPACT, CROSS_IMPACT_MINE, CHASING, CRUEL_BITE, QUILL_SPEAR, LINE_STREAKS, LineStreakEffect;
 var init_LineStreak = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -303419,7 +303427,7 @@ var init_LineStreak = __esmMin((() => {
 	SOURCE_BLEND$22 = 5;
 	ADDED$16 = 2;
 	BLENDED$7 = 6;
-	HEIGHT$8 = -6;
+	HEIGHT$9 = -6;
 	HALF$1 = 100;
 	COLORS$3 = {
 		0: [
@@ -303652,7 +303660,7 @@ var init_LineStreak = __esmMin((() => {
 			const [startX, startZ] = along$2(angle, streak.position);
 			const [endX, endZ] = along$2(angle, f$116(streak.position + streak.length));
 			const at = this.render.position;
-			const point = (x, z) => vec3$3(f$116(x + at.x), f$116(HEIGHT$8 + at.y), f$116(z + at.z));
+			const point = (x, z) => vec3$3(f$116(x + at.x), f$116(HEIGHT$9 + at.y), f$116(z + at.z));
 			const corners = [
 				point(f$116(nearX + endX), f$116(nearZ + endZ)),
 				point(f$116(nearX + startX), f$116(nearZ + startZ)),
@@ -311581,7 +311589,7 @@ function heading$4(x, y) {
 	for (let angle = 0; angle <= 180; angle++) if (normalX >= cosine$53(angle)) return normalY >= 0 ? angle : 360 - angle;
 	return 180;
 }
-var f$79, SHADES$2, TEXTURES$4, HEIGHT$7, Flakes, ColdThrowEffect, COLD_THROWS;
+var f$79, SHADES$2, TEXTURES$4, HEIGHT$8, Flakes, ColdThrowEffect, COLD_THROWS;
 var init_ColdThrow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -311618,7 +311626,7 @@ var init_ColdThrow = __esmMin((() => {
 		"effect\\E9_snow02.tga",
 		"effect\\E9_snow03.tga"
 	];
-	HEIGHT$7 = 12;
+	HEIGHT$8 = 12;
 	Flakes = class extends Primitive {
 		constructor() {
 			super();
@@ -311699,7 +311707,7 @@ var init_ColdThrow = __esmMin((() => {
 				});
 				for (let trail = 0; trail < 5; trail++) {
 					const along = Math.max(f$79(f$79(f$79(length / this.ticks) * flake.age) - trail * 2), 0);
-					const base = vec3$3(f$79(f$79(along * cosine$53(flake.way)) + at.x), f$79(at.y - HEIGHT$7), f$79(f$79(along * sine$48(flake.way)) + at.z));
+					const base = vec3$3(f$79(f$79(along * cosine$53(flake.way)) + at.x), f$79(at.y - HEIGHT$8), f$79(f$79(along * sine$48(flake.way)) + at.z));
 					const [one, two, three, four] = square.map((point) => vec3$3(f$79(base.x + point.x), f$79(base.y + point.y), f$79(base.z + point.z)));
 					const alpha = trail > 0 ? Math.max(0, toInt16(flake.alpha - 20 * (5 + trail))) : flake.alpha;
 					teiRect(this, [
@@ -314955,7 +314963,7 @@ function corner$8(point, view, color, u, v) {
 	vertex.v = v;
 	return vertex;
 }
-var f$57, FRAMES$2, TICKS_PER_FRAME$2, ALPHA$3, HEIGHT$6, SOURCE_BLEND$10, DESTINATION_BLEND$8, DEFAULT_SIZE, SMALLEST, DEFAULT_TURN, WaterPool, MapWaterBelow;
+var f$57, FRAMES$2, TICKS_PER_FRAME$2, ALPHA$3, HEIGHT$7, SOURCE_BLEND$10, DESTINATION_BLEND$8, DEFAULT_SIZE, SMALLEST, DEFAULT_TURN, WaterPool, MapWaterBelow;
 var init_MapWaterBelow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -314966,7 +314974,7 @@ var init_MapWaterBelow = __esmMin((() => {
 	FRAMES$2 = 51;
 	TICKS_PER_FRAME$2 = 4;
 	ALPHA$3 = 200;
-	HEIGHT$6 = -2;
+	HEIGHT$7 = -2;
 	SOURCE_BLEND$10 = 5;
 	DESTINATION_BLEND$8 = 6;
 	DEFAULT_SIZE = 20;
@@ -315027,7 +315035,7 @@ var init_MapWaterBelow = __esmMin((() => {
 			const destinationBlend = (channels[3] !== -1 ? channels[3] : this.blend) >>> 0;
 			const radius = f$57(f$57(sine$78(this.swell) + 1) * f$57(this.size * .10000000149011612)) + this.size * .8;
 			const position = this.render.position;
-			const at = (angle) => vec3$3(f$57(f$57(cosine$37(angle) * radius) + position.x), f$57(HEIGHT$6 + position.y), f$57(f$57(sine$78(angle) * radius) + position.z));
+			const at = (angle) => vec3$3(f$57(f$57(cosine$37(angle) * radius) + position.x), f$57(HEIGHT$7 + position.y), f$57(f$57(sine$78(angle) * radius) + position.z));
 			const first = this.turn;
 			const second = first + (first < 270 ? 90 : -270);
 			const third = quarterOn$1(second);
@@ -316011,7 +316019,7 @@ function cosine$31(degrees) {
 function random$22(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$51, FRAMES$1, WIDTH$2, FlameJet, FireThrowEffect;
+var f$51, FRAMES$1, WIDTH$3, FlameJet, FireThrowEffect;
 var init_FireThrow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -316022,7 +316030,7 @@ var init_FireThrow = __esmMin((() => {
 	init_CloudTrail();
 	f$51 = Math.fround;
 	FRAMES$1 = 13;
-	WIDTH$2 = 12;
+	WIDTH$3 = 12;
 	FlameJet = class extends Primitive {
 		constructor() {
 			super();
@@ -316073,7 +316081,7 @@ var init_FireThrow = __esmMin((() => {
 			const dz = f$51(this.target.z - at.z);
 			const twelfth = f$51(f$51(Math.sqrt(f$51(f$51(dx * dx) + f$51(dz * dz)))) / 12);
 			for (let step = 4; step < 18; step++) {
-				const radius = f$51(f$51(f$51(f$51(WIDTH$2 * step) / 14) * (step + 46)) / 50);
+				const radius = f$51(f$51(f$51(f$51(WIDTH$3 * step) / 14) * (step + 46)) / 50);
 				const [first, second, third, fourth] = [
 					135,
 					45,
@@ -316139,7 +316147,7 @@ function random$21(range) {
 	return Math.max(rand$3() % range, 0);
 }
 /** the client's Get_Angle: the first whole degree (from 0) whose cosine the direction's x reaches, below the axis if z is */
-function direction$2(x, z) {
+function direction$3(x, z) {
 	const length = f$50(Math.sqrt(f$50(f$50(x * x) + f$50(z * z))));
 	const normalZ = f$50(z / length);
 	const normalX = f$50(x / length);
@@ -316308,7 +316316,7 @@ var init_InfraredScan = __esmMin((() => {
 			};
 			const [startX, startZ] = local(arc.heights[i], jitters[i]);
 			const [endX, endZ] = local(arc.heights[i + 1], jitters[i + 1]);
-			const facing = toInt16(direction$2(f$50(startX - endX), f$50(startZ - endZ)) + 90);
+			const facing = toInt16(direction$3(f$50(startX - endX), f$50(startZ - endZ)) + 90);
 			return facing >= 360 ? toInt16(facing - 360) : facing;
 		}
 	};
@@ -316361,7 +316369,7 @@ function place$1(angle) {
 		}
 	};
 }
-var f$49, RADIUS$3, HEIGHT$5, ROUND, STEP$6, COLOR$5, Dome, Burst, HalfSphereEffect;
+var f$49, RADIUS$3, HEIGHT$6, ROUND, STEP$6, COLOR$5, Dome, Burst, HalfSphereEffect;
 var init_HalfSphere = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -316371,7 +316379,7 @@ var init_HalfSphere = __esmMin((() => {
 	init_CastRing$1();
 	f$49 = Math.fround;
 	RADIUS$3 = 8;
-	HEIGHT$5 = 8;
+	HEIGHT$6 = 8;
 	ROUND = 180;
 	STEP$6 = 18;
 	COLOR$5 = [
@@ -316420,7 +316428,7 @@ var init_HalfSphere = __esmMin((() => {
 		point(down, round) {
 			const across = f$49(sine$22(down) * RADIUS$3);
 			const at = this.render.position;
-			return vec3$3(f$49(f$49(f$49(cosine$29(round) * across) + this.offset.x) + at.x), f$49(f$49(f$49(cosine$29(down) * RADIUS$3) - HEIGHT$5) + at.y), f$49(f$49(f$49(sine$22(round) * across) + this.offset.z) + at.z));
+			return vec3$3(f$49(f$49(f$49(cosine$29(round) * across) + this.offset.x) + at.x), f$49(f$49(f$49(cosine$29(down) * RADIUS$3) - HEIGHT$6) + at.y), f$49(f$49(f$49(sine$22(round) * across) + this.offset.z) + at.z));
 		}
 		draw() {
 			if (!g_session.IsEffectRenderEnabled() || !this.IsPartyVisible()) return;
@@ -316503,7 +316511,7 @@ var init_HalfSphere = __esmMin((() => {
 					const round = count === 360 ? ring.round : ring.round + count >= 360 ? ring.round + count - 360 : ring.round + count;
 					const edge = (distance, shift) => {
 						const reach = f$49(sine$22(round) * distance);
-						return vec3$3(f$49(f$49(across.x * reach) + shift.x), f$49(f$49(cosine$29(round) * distance) - HEIGHT$5), f$49(f$49(across.z * reach) + shift.z));
+						return vec3$3(f$49(f$49(across.x * reach) + shift.x), f$49(f$49(cosine$29(round) * distance) - HEIGHT$6), f$49(f$49(across.z * reach) + shift.z));
 					};
 					const current = {
 						foot: edge(RADIUS$3, this.offset),
@@ -316727,7 +316735,7 @@ function cosine$27(degrees) {
 function random$19(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$47, SIZE$2, HEIGHT$4, BLUES, SpinningBox, HermodeCubeEffect;
+var f$47, SIZE$2, HEIGHT$5, BLUES, SpinningBox, HermodeCubeEffect;
 var init_HermodeCube = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -316736,7 +316744,7 @@ var init_HermodeCube = __esmMin((() => {
 	init_TeiRect();
 	f$47 = Math.fround;
 	SIZE$2 = f$47(1.6);
-	HEIGHT$4 = -12;
+	HEIGHT$5 = -12;
 	BLUES = [
 		250,
 		220,
@@ -316785,7 +316793,7 @@ var init_HermodeCube = __esmMin((() => {
 			const at = this.render.position;
 			const breath = f$47(f$47(SIZE$2 * f$47(.1)) * f$47(sine$20(this.phase) + 1));
 			const radius = SIZE$2 * .8 + breath;
-			const top = f$47(HEIGHT$4 + f$47(sine$20(this.turn) * 2));
+			const top = f$47(HEIGHT$5 + f$47(sine$20(this.turn) * 2));
 			const [a, b, c, d] = [
 				0,
 				90,
@@ -367350,7 +367358,7 @@ function corner(point, view, color, u, v) {
 	vertex.v = v;
 	return vertex;
 }
-var f, KINDS, RINGS, RING_STEP, PANELS, PANEL_DEGREES, PANELS_TEXTURE, STAGGER, QUARTER, RISE, SINK, HEIGHT$3, LEAN, SOURCE_BLEND, DESTINATION_BLEND, BOTTOM_V, PillarRings, MapPillar;
+var f, KINDS, RINGS, RING_STEP, PANELS, PANEL_DEGREES, PANELS_TEXTURE, STAGGER, QUARTER, RISE, SINK, HEIGHT$4, LEAN, SOURCE_BLEND, DESTINATION_BLEND, BOTTOM_V, PillarRings, MapPillar;
 var init_MapPillar = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -367409,7 +367417,7 @@ var init_MapPillar = __esmMin((() => {
 	QUARTER = 90;
 	RISE = 200;
 	SINK = 800;
-	HEIGHT$3 = 120;
+	HEIGHT$4 = 120;
 	LEAN = 89;
 	SOURCE_BLEND = 5;
 	DESTINATION_BLEND = 2;
@@ -367438,7 +367446,7 @@ var init_MapPillar = __esmMin((() => {
 				/** the angle of its first panel's edge, in degrees */
 				turn: index * QUARTER,
 				distance: f(f(index * RING_STEP) + kind.inner),
-				top: HEIGHT$3,
+				top: HEIGHT$4,
 				height: 0
 			}));
 		}
@@ -370152,13 +370160,13 @@ var init_JoystickTargetService = __esmMin((() => {
 function move$1(x, y) {
 	const player = SessionStorage_default.Entity;
 	if (!player) return;
-	direction$1[0] = x;
-	direction$1[1] = y;
+	direction$2[0] = x;
+	direction$2[1] = y;
 	exports$3.mat2.identity(rotate$1);
 	exports$3.mat2.rotate(rotate$1, rotate$1, -Camera.direction * 45 / 180 * Math.PI);
-	exports$3.vec2.transformMat2(direction$1, direction$1, rotate$1);
-	const nx = Math.round(player.position[0] + direction$1[0] * 3);
-	const ny = Math.round(player.position[1] + direction$1[1] * 3);
+	exports$3.vec2.transformMat2(direction$2, direction$2, rotate$1);
+	const nx = Math.round(player.position[0] + direction$2[0] * 3);
+	const ny = Math.round(player.position[1] + direction$2[1] * 3);
 	const movePacket = PacketVerManager_default.value >= 20180307 ? new PACKET.CZ.REQUEST_MOVE2() : new PACKET.CZ.REQUEST_MOVE();
 	movePacket.dest[0] = nx;
 	movePacket.dest[1] = ny;
@@ -370203,7 +370211,7 @@ function pickUp() {
 	pkt.ITAID = item.GID;
 	Network.sendPacket(pkt);
 }
-var direction$1, rotate$1, JoystickCharacterControl_default;
+var direction$2, rotate$1, JoystickCharacterControl_default;
 var init_JoystickCharacterControl = __esmMin((() => {
 	init_SessionStorage();
 	init_MovementController();
@@ -370215,7 +370223,7 @@ var init_JoystickCharacterControl = __esmMin((() => {
 	init_Camera();
 	init_PathFinding();
 	init_JoystickTargetService();
-	direction$1 = exports$3.vec2.create();
+	direction$2 = exports$3.vec2.create();
 	rotate$1 = exports$3.mat2.create();
 	JoystickCharacterControl_default = {
 		attack,
@@ -437626,7 +437634,7 @@ var init_PetInformations$1 = __esmMin((() => {
 	PetInformations_default$1 = ":host {\r\n	width: 280px;\r\n	height: 180px;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n\r\n#PetInformations {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 180px;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n\r\n#PetInformations .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#PetInformations .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n#PetInformations .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 50px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#PetInformations .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n#PetInformations .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n#PetInformations .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#PetInformations .content {\r\n	background-repeat: no-repeat;\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#PetInformations .title_name {\r\n	position: absolute;\r\n	top: 5px;\r\n	left: 100px;\r\n}\r\n#PetInformations .name {\r\n	position: absolute;\r\n	top: 5px;\r\n	left: 150px;\r\n	border: none;\r\n	background-color: #eee;\r\n	margin: 0px;\r\n	width: 70px;\r\n	color: black;\r\n}\r\n\r\n#PetInformations .modify {\r\n	position: absolute;\r\n	background-color: grey;\r\n	top: 5px;\r\n	right: 5px;\r\n	border: 0;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n#PetInformations .name.disabled {\r\n	color: black;\r\n	text-shadow: 1px 1px 0px #00ff00;\r\n	background-color: transparent;\r\n}\r\n#PetInformations .modify.disabled {\r\n	display: none;\r\n}\r\n\r\n#PetInformations .title_level {\r\n	position: absolute;\r\n	top: 30px;\r\n	left: 100px;\r\n}\r\n#PetInformations .level {\r\n	position: absolute;\r\n	top: 30px;\r\n	left: 150px;\r\n}\r\n\r\n#PetInformations .title_hunger {\r\n	position: absolute;\r\n	top: 55px;\r\n	left: 100px;\r\n}\r\n#PetInformations .hunger {\r\n	position: absolute;\r\n	top: 55px;\r\n	left: 150px;\r\n}\r\n\r\n#PetInformations .title_intimacy {\r\n	position: absolute;\r\n	top: 75px;\r\n	left: 100px;\r\n}\r\n#PetInformations .intimacy {\r\n	position: absolute;\r\n	top: 75px;\r\n	left: 150px;\r\n}\r\n\r\n#PetInformations .title_accessory {\r\n	position: absolute;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n#PetInformations .accessory {\r\n	position: absolute;\r\n	top: 120px;\r\n	left: 100px;\r\n}\r\n#PetInformations .feeding {\r\n	position: absolute;\r\n	top: 140px;\r\n	left: 100px;\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n#PetInformations .feeding .pet_auto_feed {\r\n	width: 10px;\r\n	height: 12px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	margin-left: 5px;\r\n}\r\n\r\n#PetInformations .command {\r\n	position: absolute;\r\n	top: 27px;\r\n	right: 5px;\r\n	width: 105px;\r\n}\r\n";
 }));
 // src/UI/Components/PetInformations/PetInformations.js
-var PetInformations, _preferences$19, petAutoFeeding, PetInformations_default;
+var PetInformations, _preferences$20, petAutoFeeding, PetInformations_default;
 var init_PetInformations = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -437641,7 +437649,7 @@ var init_PetInformations = __esmMin((() => {
 	PetInformations = new GUIComponent("PetInformations", PetInformations_default$1);
 	PetInformations.render = () => PetInformations_default$2;
 	PetInformations.captureKeyEvents = true;
-	_preferences$19 = Preferences.get("PetInformations", {
+	_preferences$20 = Preferences.get("PetInformations", {
 		x: 100,
 		y: 200,
 		show: true
@@ -437703,18 +437711,18 @@ var init_PetInformations = __esmMin((() => {
 			const feeding = root.querySelector(".feeding");
 			if (feeding) feeding.style.display = "none";
 		}
-		if (!_preferences$19.show) this._host.style.display = "none";
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$19.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$19.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
+		if (!_preferences$20.show) this._host.style.display = "none";
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$20.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$20.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
 	};
 	/**
 	* Once remove from body, save user preferences
 	*/
 	PetInformations.onRemove = function onRemove() {
-		_preferences$19.show = this._host.style.display !== "none";
-		_preferences$19.y = parseInt(this._host.style.top, 10);
-		_preferences$19.x = parseInt(this._host.style.left, 10);
-		_preferences$19.save();
+		_preferences$20.show = this._host.style.display !== "none";
+		_preferences$20.y = parseInt(this._host.style.top, 10);
+		_preferences$20.x = parseInt(this._host.style.left, 10);
+		_preferences$20.save();
 	};
 	/**
 	* Process shortcut
@@ -446161,7 +446169,7 @@ function showGuide() {
 		MobileUI._host.style.display = "block";
 		root.querySelector("#MobileUI").classList.add("guideOnly");
 	}
-	root.querySelector("#guideNeverShow").checked = _preferences$18.guideNeverShow;
+	root.querySelector("#guideNeverShow").checked = _preferences$19.guideNeverShow;
 	root.querySelector("#guideBody").scrollTop = 0;
 	guide.classList.remove("disabled");
 	guideShownThisSession = true;
@@ -446185,7 +446193,7 @@ function hideGuide() {
 * @returns {boolean} guide got opened
 */
 function showGuideOnActivate() {
-	if (guideShownThisSession || _preferences$18.guideNeverShow) return false;
+	if (guideShownThisSession || _preferences$19.guideNeverShow) return false;
 	showGuide();
 	return true;
 }
@@ -446219,8 +446227,8 @@ function setupGuide(root) {
 		event.preventDefault();
 	}, { passive: false });
 	root.querySelector("#guideNeverShow").addEventListener("change", (event) => {
-		_preferences$18.guideNeverShow = event.target.checked;
-		_preferences$18.save();
+		_preferences$19.guideNeverShow = event.target.checked;
+		_preferences$19.save();
 	});
 	bindButton(root, "#guideCloseButton", (e) => {
 		hideGuide();
@@ -446786,12 +446794,12 @@ function stopMovement() {
 function moveCharacter(x, y, tileSize) {
 	const player = SessionStorage_default.Entity;
 	if (!player) return;
-	direction[0] = x;
-	direction[1] = y;
+	direction$1[0] = x;
+	direction$1[1] = y;
 	mat2.identity(rotate);
 	mat2.rotate(rotate, rotate, -Camera.direction * 45 / 180 * Math.PI);
-	vec2.transformMat2(direction, direction, rotate);
-	const newPos = [Math.round(player.position[0] + direction[0] * tileSize), Math.round(player.position[1] + direction[1] * tileSize)];
+	vec2.transformMat2(direction$1, direction$1, rotate);
+	const newPos = [Math.round(player.position[0] + direction$1[0] * tileSize), Math.round(player.position[1] + direction$1[1] * tileSize)];
 	const dest = [0, 0];
 	if (checkFreeCell(newPos[0], newPos[1], 5, dest)) {
 		if (targetPos[0] !== dest[0] || targetPos[1] !== dest[1]) {
@@ -446879,7 +446887,7 @@ function isFreeCell(x, y) {
 	});
 	return free;
 }
-var vec2, mat2, direction, rotate, targetPos, movementTimer, MobileUI, _preferences$18, C_LANG_FILE, _texts, guideShownThisSession, GUIDE_SECTIONS, showButtons, C_AUTOTARGET_DELAY, C_TOUCH_CLICK_GUARD, C_LONG_PRESS_DELAY, C_TOUCH_MOVE_TOLERANCE, centerX, centerY, maxDistance, normalizedX, normalizedY, _joystickBase, _joystickThumb, MobileUI_default;
+var vec2, mat2, direction$1, rotate, targetPos, movementTimer, MobileUI, _preferences$19, C_LANG_FILE, _texts, guideShownThisSession, GUIDE_SECTIONS, showButtons, C_AUTOTARGET_DELAY, C_TOUCH_CLICK_GUARD, C_LONG_PRESS_DELAY, C_TOUCH_MOVE_TOLERANCE, centerX, centerY, maxDistance, normalizedX, normalizedY, _joystickBase, _joystickThumb, MobileUI_default;
 var init_MobileUI = __esmMin((() => {
 	init_Context();
 	init_UIManager();
@@ -446906,14 +446914,14 @@ var init_MobileUI = __esmMin((() => {
 	init_StatusIcons();
 	vec2 = exports$3.vec2;
 	mat2 = exports$3.mat2;
-	direction = vec2.create();
+	direction$1 = vec2.create();
 	rotate = mat2.create();
 	targetPos = [0, 0];
 	movementTimer = null;
 	MobileUI = new GUIComponent("MobileUI", MobileUI_default$1);
 	MobileUI.render = () => MobileUI_default$2;
 	MobileUI.needFocus = false;
-	_preferences$18 = Preferences.get("MobileUI", {
+	_preferences$19 = Preferences.get("MobileUI", {
 		x: 0,
 		y: 0,
 		zIndex: 1e3,
@@ -447183,12 +447191,12 @@ var init_MobileUI = __esmMin((() => {
 	* Removes MobileUI
 	*/
 	MobileUI.onRemove = function onRemove() {
-		_preferences$18.y = 0;
-		_preferences$18.x = 0;
-		_preferences$18.zIndex = 1e3;
-		_preferences$18.width = Renderer.width;
-		_preferences$18.height = Renderer.height;
-		_preferences$18.save();
+		_preferences$19.y = 0;
+		_preferences$19.x = 0;
+		_preferences$19.zIndex = 1e3;
+		_preferences$19.width = Renderer.width;
+		_preferences$19.height = Renderer.height;
+		_preferences$19.save();
 		if (SessionStorage_default.AutoTargeting) toggleAutoTargeting();
 	};
 	/**
@@ -447856,7 +447864,7 @@ function setDelay(index, delay) {
 	};
 	_animations[index] = requestAnimationFrame(step);
 }
-var MSI$7, QuickSlot, _entries$1, _delays, _animations, _shortCutShown, _drag, _available, _preferences$17, QuickSlot_default;
+var MSI$7, QuickSlot, _entries$1, _delays, _animations, _shortCutShown, _drag, _available, _preferences$18, QuickSlot_default;
 var init_QuickSlot = __esmMin((() => {
 	init_DBManager();
 	init_SkillInfo();
@@ -447889,7 +447897,7 @@ var init_QuickSlot = __esmMin((() => {
 	_shortCutShown = true;
 	_drag = null;
 	_available = false;
-	_preferences$17 = Preferences.get("QuickSlot", {
+	_preferences$18 = Preferences.get("QuickSlot", {
 		x: null,
 		y: null
 	}, 1);
@@ -447936,8 +447944,8 @@ var init_QuickSlot = __esmMin((() => {
 		};
 	};
 	QuickSlot.onAppend = function onAppend() {
-		let x = _preferences$17.x;
-		let y = _preferences$17.y;
+		let x = _preferences$18.x;
+		let y = _preferences$18.y;
 		if (x === null || y === null) {
 			const host = ShortCut_default._host;
 			const bar = host ? shortCutBox(host.getBoundingClientRect(), host.style) : null;
@@ -447953,9 +447961,9 @@ var init_QuickSlot = __esmMin((() => {
 	};
 	QuickSlot.onRemove = function onRemove() {
 		hideButtonTooltip();
-		_preferences$17.x = parseInt(this._host.style.left, 10);
-		_preferences$17.y = parseInt(this._host.style.top, 10);
-		_preferences$17.save();
+		_preferences$18.x = parseInt(this._host.style.left, 10);
+		_preferences$18.y = parseInt(this._host.style.top, 10);
+		_preferences$18.save();
 	};
 	/**
 	* Logging out: the slots belong to the character
@@ -450364,7 +450372,7 @@ function onItemOut$9() {
 	const overlay = Vending.getRoot().querySelector(".overlay");
 	if (overlay) overlay.style.display = "none";
 }
-var Vending, _preferences$16, _input$1, _output$1, _slots$1, _type$2, transferItem$1, Vending_default;
+var Vending, _preferences$17, _input$1, _output$1, _slots$1, _type$2, transferItem$1, Vending_default;
 var init_Vending = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -450394,7 +450402,7 @@ var init_Vending = __esmMin((() => {
 		VENDING_STORE: 0,
 		BUYING_STORE: 1
 	};
-	_preferences$16 = Preferences.get("Vending", {
+	_preferences$17 = Preferences.get("Vending", {
 		inputWindow: {
 			x: 100,
 			y: 100,
@@ -450507,12 +450515,12 @@ var init_Vending = __esmMin((() => {
 		const outputWin = root.querySelector(".OutputWindow");
 		const inputContent = inputWin.querySelector(".content");
 		const outputContent = outputWin.querySelector(".content");
-		inputWin.style.top = `${Math.min(Math.max(0, _preferences$16.inputWindow.y), Renderer.height - inputContent.offsetHeight)}px`;
-		inputWin.style.left = `${Math.min(Math.max(0, _preferences$16.inputWindow.x), Renderer.width - inputContent.offsetWidth)}px`;
-		outputWin.style.top = `${Math.min(Math.max(0, _preferences$16.outputWindow.y), Renderer.height - outputContent.offsetHeight)}px`;
-		outputWin.style.left = `${Math.min(Math.max(0, _preferences$16.outputWindow.x), Renderer.width - outputContent.offsetWidth)}px`;
-		resize$1(inputContent, _preferences$16.inputWindow.height);
-		resize$1(outputContent, _preferences$16.outputWindow.height);
+		inputWin.style.top = `${Math.min(Math.max(0, _preferences$17.inputWindow.y), Renderer.height - inputContent.offsetHeight)}px`;
+		inputWin.style.left = `${Math.min(Math.max(0, _preferences$17.inputWindow.x), Renderer.width - inputContent.offsetWidth)}px`;
+		outputWin.style.top = `${Math.min(Math.max(0, _preferences$17.outputWindow.y), Renderer.height - outputContent.offsetHeight)}px`;
+		outputWin.style.left = `${Math.min(Math.max(0, _preferences$17.outputWindow.x), Renderer.width - outputContent.offsetWidth)}px`;
+		resize$1(inputContent, _preferences$17.inputWindow.height);
+		resize$1(outputContent, _preferences$17.outputWindow.height);
 		this._host.style.display = "none";
 	};
 	Vending.setType = function setType(type) {
@@ -450548,13 +450556,13 @@ var init_Vending = __esmMin((() => {
 		const outputWin = root.querySelector(".OutputWindow");
 		_input$1.length = 0;
 		_output$1.length = 0;
-		_preferences$16.inputWindow.x = parseInt(inputWin.style.left, 10);
-		_preferences$16.inputWindow.y = parseInt(inputWin.style.top, 10);
-		_preferences$16.inputWindow.height = inputWin.querySelector(".content").offsetHeight / 32 | 0;
-		_preferences$16.outputWindow.x = parseInt(outputWin.style.left, 10);
-		_preferences$16.outputWindow.y = parseInt(outputWin.style.top, 10);
-		_preferences$16.outputWindow.height = outputWin.querySelector(".content").offsetHeight / 32 | 0;
-		_preferences$16.save();
+		_preferences$17.inputWindow.x = parseInt(inputWin.style.left, 10);
+		_preferences$17.inputWindow.y = parseInt(inputWin.style.top, 10);
+		_preferences$17.inputWindow.height = inputWin.querySelector(".content").offsetHeight / 32 | 0;
+		_preferences$17.outputWindow.x = parseInt(outputWin.style.left, 10);
+		_preferences$17.outputWindow.y = parseInt(outputWin.style.top, 10);
+		_preferences$17.outputWindow.height = outputWin.querySelector(".content").offsetHeight / 32 | 0;
+		_preferences$17.save();
 		root.querySelectorAll(".content").forEach((el) => {
 			el.innerHTML = "";
 		});
@@ -450821,7 +450829,7 @@ function onItemUsed(event, itemEl) {
 	event.stopImmediatePropagation();
 	event.preventDefault();
 }
-var VendingShop, _realSize, _type$1, _preferences$15, VendingShop_default;
+var VendingShop, _realSize, _type$1, _preferences$16, VendingShop_default;
 var init_VendingShop = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -450853,7 +450861,7 @@ var init_VendingShop = __esmMin((() => {
 	*/
 	VendingShop.list = [];
 	_realSize = 0;
-	_preferences$15 = Preferences.get("VendingShop", {
+	_preferences$16 = Preferences.get("VendingShop", {
 		x: 200,
 		y: 200,
 		width: 8,
@@ -450907,11 +450915,11 @@ var init_VendingShop = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	VendingShop.onAppend = function onAppend() {
-		this.resize(_preferences$15.width, _preferences$15.height);
+		this.resize(_preferences$16.width, _preferences$16.height);
 		const hostRect = this._host.getBoundingClientRect();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$15.y), Renderer.height - hostRect.height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$15.x), Renderer.width - hostRect.width)}px`;
-		_realSize = _preferences$15.reduce ? 0 : hostRect.height;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$16.y), Renderer.height - hostRect.height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$16.x), Renderer.width - hostRect.width)}px`;
+		_realSize = _preferences$16.reduce ? 0 : hostRect.height;
 		const messageText = DB.getMessage(226);
 		const titleShop = Vending_default._shopname.length > 25 ? `${Vending_default._shopname.substring(0, 25)}...` : Vending_default._shopname;
 		const shopnameEl = this.getRoot().querySelector(".text.shopname");
@@ -450934,12 +450942,12 @@ var init_VendingShop = __esmMin((() => {
 		this.list.length = 0;
 		const itemInfoEl = document.querySelector(".ItemInfo");
 		if (itemInfoEl) itemInfoEl.remove();
-		_preferences$15.reduce = !!_realSize;
-		_preferences$15.y = parseInt(this._host.style.top, 10);
-		_preferences$15.x = parseInt(this._host.style.left, 10);
-		_preferences$15.width = Math.floor((this._host.getBoundingClientRect().width - 25) / 32);
-		_preferences$15.height = Math.floor((this._host.getBoundingClientRect().height - 20) / 32);
-		_preferences$15.save();
+		_preferences$16.reduce = !!_realSize;
+		_preferences$16.y = parseInt(this._host.style.top, 10);
+		_preferences$16.x = parseInt(this._host.style.left, 10);
+		_preferences$16.width = Math.floor((this._host.getBoundingClientRect().width - 25) / 32);
+		_preferences$16.height = Math.floor((this._host.getBoundingClientRect().height - 20) / 32);
+		_preferences$16.save();
 		this._host.style.display = "none";
 	};
 	/**
@@ -451231,7 +451239,7 @@ function formatUnixDate(unixTimestamp) {
 	const d = /* @__PURE__ */ new Date(unixTimestamp * 1e3);
 	return String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getDate()).padStart(2, "0") + " - " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0");
 }
-var VendingReport, VendingReportTable, _preferences$14, VendingReport_default;
+var VendingReport, VendingReportTable, _preferences$15, VendingReport_default;
 var init_VendingReport = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -451257,7 +451265,7 @@ var init_VendingReport = __esmMin((() => {
 	VendingReport._startHeight = 0;
 	VendingReport._boundResizeDrag = null;
 	VendingReport._boundResizeStop = null;
-	_preferences$14 = Preferences.get("VendingReport", {
+	_preferences$15 = Preferences.get("VendingReport", {
 		x: 200,
 		y: 200,
 		width: 400,
@@ -451319,9 +451327,9 @@ var init_VendingReport = __esmMin((() => {
 	VendingReport.onRemove = function OnRemove() {
 		VendingReport.reset();
 		ItemInfo_default.remove();
-		_preferences$14.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$14.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$14.save();
+		_preferences$15.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$15.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$15.save();
 		this._host.style.display = "none";
 	};
 	VendingReport.reset = function reset() {
@@ -451835,7 +451843,7 @@ function refreshList(contentEl) {
 		index++;
 	}
 }
-var Emoticons, _page$1, EMOTICONS_PER_PAGE, TOTAL_PAGES, EMOTICONS_COUNT, _action, _sprite, _entity$2, _preferences$13, Emoticons_default;
+var Emoticons, _page$1, EMOTICONS_PER_PAGE, TOTAL_PAGES, EMOTICONS_COUNT, _action, _sprite, _entity$2, _preferences$14, Emoticons_default;
 var init_Emoticons = __esmMin((() => {
 	init_Emotions();
 	init_Client();
@@ -451860,7 +451868,7 @@ var init_Emoticons = __esmMin((() => {
 	TOTAL_PAGES = 0;
 	EMOTICONS_COUNT = Object.keys(Emotions_default.order).length;
 	_entity$2 = new Entity();
-	_preferences$13 = Preferences.get("Emoticons", {
+	_preferences$14 = Preferences.get("Emoticons", {
 		x: 600,
 		y: 200,
 		show: false
@@ -451907,18 +451915,18 @@ var init_Emoticons = __esmMin((() => {
 	* Appending to html
 	*/
 	Emoticons.onAppend = function onAppend() {
-		if (!_preferences$13.show) this._host.style.display = "none";
-		this._host.style.top = Math.min(Math.max(0, _preferences$13.y), Renderer.height - this._host.offsetHeight) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$13.x), Renderer.width - this._host.offsetWidth) + "px";
+		if (!_preferences$14.show) this._host.style.display = "none";
+		this._host.style.top = Math.min(Math.max(0, _preferences$14.y), Renderer.height - this._host.offsetHeight) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$14.x), Renderer.width - this._host.offsetWidth) + "px";
 	};
 	/**
 	* Once removed from DOM, save preferences
 	*/
 	Emoticons.onRemove = function onRemove() {
-		_preferences$13.show = this._host.style.display !== "none";
-		_preferences$13.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$13.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$13.save();
+		_preferences$14.show = this._host.style.display !== "none";
+		_preferences$14.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$14.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$14.save();
 	};
 	/**
 	* Update page
@@ -452026,7 +452034,7 @@ function onDropText(event) {
 	if (data.type === "item") return;
 	event.currentTarget.value = data;
 }
-var ShortCuts, _MACRO_INIT, _FLAG_INIT, _preferences$12, ShortCuts_default;
+var ShortCuts, _MACRO_INIT, _FLAG_INIT, _preferences$13, ShortCuts_default;
 var init_ShortCuts = __esmMin((() => {
 	init_Preferences$1();
 	init_Renderer();
@@ -452070,7 +452078,7 @@ var init_ShortCuts = __esmMin((() => {
 	* Store ShortCuts items
 	*/
 	ShortCuts.list = [];
-	_preferences$12 = Preferences.get("ShortCuts", {
+	_preferences$13 = Preferences.get("ShortCuts", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -452136,10 +452144,10 @@ var init_ShortCuts = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	ShortCuts.onAppend = function onAppend() {
-		if (!_preferences$12.show) this._host.style.display = "none";
+		if (!_preferences$13.show) this._host.style.display = "none";
 		const rect = this._host.getBoundingClientRect();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$12.y), Renderer.height - rect.height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$12.x), Renderer.width - rect.width)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$13.y), Renderer.height - rect.height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$13.x), Renderer.width - rect.width)}px`;
 	};
 	/**
 	* Remove ShortCuts from window (and so clean up items)
@@ -452149,18 +452157,18 @@ var init_ShortCuts = __esmMin((() => {
 		if (content) content.innerHTML = "";
 		this.list.length = 0;
 		document.querySelectorAll(".ItemInfo").forEach((el) => el.remove());
-		_preferences$12.show = this._host.style.display !== "none";
-		_preferences$12.reduce = false;
-		_preferences$12.y = parseInt(this._host.style.top, 10);
-		_preferences$12.x = parseInt(this._host.style.left, 10);
+		_preferences$13.show = this._host.style.display !== "none";
+		_preferences$13.reduce = false;
+		_preferences$13.y = parseInt(this._host.style.top, 10);
+		_preferences$13.x = parseInt(this._host.style.left, 10);
 		const hostRect = this._host.getBoundingClientRect();
-		_preferences$12.width = Math.floor((hostRect.width - 25) / 32);
-		_preferences$12.height = Math.floor((hostRect.height - 20) / 32);
-		_preferences$12.magnet_top = this.magnet.TOP;
-		_preferences$12.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$12.magnet_left = this.magnet.LEFT;
-		_preferences$12.magnet_right = this.magnet.RIGHT;
-		_preferences$12.save();
+		_preferences$13.width = Math.floor((hostRect.width - 25) / 32);
+		_preferences$13.height = Math.floor((hostRect.height - 20) / 32);
+		_preferences$13.magnet_top = this.magnet.TOP;
+		_preferences$13.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$13.magnet_left = this.magnet.LEFT;
+		_preferences$13.magnet_right = this.magnet.RIGHT;
+		_preferences$13.save();
 	};
 	/**
 	* Process shortcut
@@ -452622,7 +452630,7 @@ function stopPropagation$6(event) {
 	event.preventDefault();
 	return false;
 }
-var CashShop, _preferences$11, CashShop_default;
+var CashShop, _preferences$12, CashShop_default;
 var init_CashShop$1 = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -452646,7 +452654,7 @@ var init_CashShop$1 = __esmMin((() => {
 	* Store cash shop items
 	*/
 	CashShop.list = [];
-	_preferences$11 = Preferences.get("CashShop", {
+	_preferences$12 = Preferences.get("CashShop", {
 		x: 80,
 		y: 100,
 		magnet_top: false,
@@ -452823,25 +452831,25 @@ var init_CashShop$1 = __esmMin((() => {
 	CashShop.onAppend = function OnAppend() {
 		const hostHeight = this._host.offsetHeight || 540;
 		const hostWidth = this._host.offsetWidth || 723;
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$11.y), Renderer.height - hostHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$11.x), Renderer.width - hostWidth)}px`;
-		this.magnet.TOP = _preferences$11.magnet_top;
-		this.magnet.BOTTOM = _preferences$11.magnet_bottom;
-		this.magnet.LEFT = _preferences$11.magnet_left;
-		this.magnet.RIGHT = _preferences$11.magnet_right;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$12.y), Renderer.height - hostHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$12.x), Renderer.width - hostWidth)}px`;
+		this.magnet.TOP = _preferences$12.magnet_top;
+		this.magnet.BOTTOM = _preferences$12.magnet_bottom;
+		this.magnet.LEFT = _preferences$12.magnet_left;
+		this.magnet.RIGHT = _preferences$12.magnet_right;
 		CashShop.loadComponentCashShop();
 	};
 	/**
 	* Remove Cash shop
 	*/
 	CashShop.onRemove = function onRemove() {
-		_preferences$11.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$11.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$11.magnet_top = this.magnet.TOP;
-		_preferences$11.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$11.magnet_left = this.magnet.LEFT;
-		_preferences$11.magnet_right = this.magnet.RIGHT;
-		_preferences$11.save();
+		_preferences$12.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$12.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$12.magnet_top = this.magnet.TOP;
+		_preferences$12.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$12.magnet_left = this.magnet.LEFT;
+		_preferences$12.magnet_right = this.magnet.RIGHT;
+		_preferences$12.save();
 		CashShop.stopBannerRotation();
 		CashShop.csListItemSearchResult = [];
 		CashShop.cashShopBannerTable = [];
@@ -455323,7 +455331,7 @@ function addRouletteIcon() {
 		if (_iconBtn) _iconBtn.style.backgroundImage = `url(${data})`;
 	});
 }
-var Roulette, _preferences$10, _rouletteInfo, _isSpinning, _responseTimeout, _iconBtn, Roulette_default;
+var Roulette, _preferences$11, _rouletteInfo, _isSpinning, _responseTimeout, _iconBtn, Roulette_default;
 var init_Roulette$1 = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -455341,7 +455349,7 @@ var init_Roulette$1 = __esmMin((() => {
 	* Render HTML
 	*/
 	Roulette.render = () => Roulette_default$2;
-	_preferences$10 = Preferences.get("Roulette", {
+	_preferences$11 = Preferences.get("Roulette", {
 		x: 200,
 		y: 200,
 		show: false
@@ -455380,9 +455388,9 @@ var init_Roulette$1 = __esmMin((() => {
 	* Once append to the DOM
 	*/
 	Roulette.onAppend = function onAppend() {
-		this._host.style.top = Math.min(Math.max(0, _preferences$10.y), Renderer.height - this._host.offsetHeight) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$10.x), Renderer.width - this._host.offsetWidth) + "px";
-		if (!_preferences$10.show) this._host.style.display = "none";
+		this._host.style.top = Math.min(Math.max(0, _preferences$11.y), Renderer.height - this._host.offsetHeight) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$11.x), Renderer.width - this._host.offsetWidth) + "px";
+		if (!_preferences$11.show) this._host.style.display = "none";
 		if (ROConfig.enableRoulette === false) return;
 		if (PacketVerManager_default.value < 20141008) return;
 		addRouletteIcon();
@@ -455396,10 +455404,10 @@ var init_Roulette$1 = __esmMin((() => {
 			_iconBtn.remove();
 			_iconBtn = null;
 		}
-		_preferences$10.show = this._host.style.display !== "none";
-		_preferences$10.x = parseInt(this._host.style.left, 10);
-		_preferences$10.y = parseInt(this._host.style.top, 10);
-		_preferences$10.save();
+		_preferences$11.show = this._host.style.display !== "none";
+		_preferences$11.x = parseInt(this._host.style.left, 10);
+		_preferences$11.y = parseInt(this._host.style.top, 10);
+		_preferences$11.save();
 	};
 	/**
 	* Open Roulette Window
@@ -455771,7 +455779,7 @@ var init_CaptchaAnswer$1 = __esmMin((() => {
 	CaptchaAnswer_default$1 = ":host {\r\n	position: absolute;\r\n	width: 340px;\r\n	height: 290px;\r\n}\r\n\r\n#CaptchaAnswer {\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: rgba(255, 255, 255, 0.85);\r\n}\r\n\r\n#CaptchaAnswer .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaAnswer .titlebar {\r\n	width: 340px;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n\r\n#CaptchaAnswer .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#CaptchaAnswer .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 32px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#CaptchaAnswer .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n\r\n#CaptchaAnswer .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n\r\n#CaptchaAnswer .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaAnswer .container {\r\n	padding: 10px;\r\n	text-align: center;\r\n}\r\n\r\n#CaptchaAnswer .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: 0;\r\n	margin-left: 5px;\r\n}\r\n\r\n#CaptchaAnswer .preview_box {\r\n	width: 220px;\r\n	height: 90px;\r\n	border: 1px solid #999;\r\n	margin: 0 auto 10px auto;\r\n	background-color: transparent;\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	overflow: hidden;\r\n}\r\n\r\n#CaptchaAnswer .preview_box img {\r\n	max-width: 100%;\r\n	max-height: 100%;\r\n}\r\n\r\n#CaptchaAnswer input[type='text'].answer_input {\r\n	width: 150px;\r\n	margin-right: 5px;\r\n	border: 1px solid #7f9db9;\r\n}\r\n\r\n#CaptchaAnswer .controls {\r\n	display: flex;\r\n	justify-content: center;\r\n	align-items: center;\r\n}\r\n\r\n#CaptchaAnswer .image_container {\r\n	width: 260px;\r\n	height: 100px;\r\n	margin: 10px auto;\r\n	background-color: #000;\r\n	border: 1px solid #333;\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	position: relative;\r\n	overflow: hidden;\r\n}\r\n\r\n#CaptchaAnswer .status {\r\n	display: flex;\r\n	justify-content: center;\r\n	gap: 80px;\r\n}\r\n\r\n#CaptchaAnswer .image_container img {\r\n	max-width: 100%;\r\n	max-height: 100%;\r\n}\r\n\r\n#CaptchaAnswer .timer_bar_bg {\r\n	width: 260px;\r\n	height: 30px;\r\n	background-color: #ccc;\r\n	margin: 5px auto;\r\n	border: 1px solid #999;\r\n}\r\n\r\n#CaptchaAnswer .timer_bar_fill {\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: #f00;\r\n}\r\n\r\n#CaptchaAnswer .answer_field {\r\n	width: 180px;\r\n	margin-right: 5px;\r\n}\r\n\r\n#CaptchaAnswer .message {\r\n	margin-bottom: 10px;\r\n}\r\n\r\n#CaptchaAnswer .message,\r\n#CaptchaAnswer .retry_count,\r\n#CaptchaAnswer .timer_text {\r\n	font-size: 12px;\r\n	font-weight: bold;\r\n}\r\n\r\n#CaptchaAnswer .retry_count {\r\n	color: rgb(130, 0, 0);\r\n}\r\n\r\n#CaptchaAnswer .timer_text {\r\n	color: rgb(0, 0, 130);\r\n}\r\n\r\n#CaptchaAnswer .error_text {\r\n	display: inline-block;\r\n	min-width: 15px;\r\n	min-height: 15px;\r\n	font-weight: normal;\r\n	color: red;\r\n}\r\n";
 }));
 // src/UI/Components/Captcha/CaptchaAnswer.js
-var CaptchaAnswer, _preferences$9, timer, CaptchaAnswer_default;
+var CaptchaAnswer, _preferences$10, timer, CaptchaAnswer_default;
 var init_CaptchaAnswer = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
@@ -455782,7 +455790,7 @@ var init_CaptchaAnswer = __esmMin((() => {
 	init_CaptchaAnswer$2();
 	init_CaptchaAnswer$1();
 	CaptchaAnswer = new GUIComponent("CaptchaAnswer", CaptchaAnswer_default$1);
-	_preferences$9 = Preferences.get("CaptchaAnswer", {
+	_preferences$10 = Preferences.get("CaptchaAnswer", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -455813,8 +455821,8 @@ var init_CaptchaAnswer = __esmMin((() => {
 	* Append to DOM
 	*/
 	CaptchaAnswer.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$9.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$9.x), Renderer.width - this._host.offsetWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$10.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$10.x), Renderer.width - this._host.offsetWidth)}px`;
 	};
 	/**
 	* Set Image
@@ -455868,9 +455876,9 @@ var init_CaptchaAnswer = __esmMin((() => {
 	* Remove data from UI
 	*/
 	CaptchaAnswer.onRemove = function onRemove() {
-		_preferences$9.y = parseInt(this._host.style.top, 10);
-		_preferences$9.x = parseInt(this._host.style.left, 10);
-		_preferences$9.save();
+		_preferences$10.y = parseInt(this._host.style.top, 10);
+		_preferences$10.x = parseInt(this._host.style.left, 10);
+		_preferences$10.save();
 		const root = this.getRoot();
 		const imageContainer = root.querySelector(".image_container");
 		if (imageContainer) imageContainer.innerHTML = "";
@@ -455902,7 +455910,7 @@ var init_CaptchaPreview$1 = __esmMin((() => {
 	CaptchaPreview_default$1 = ":host {\r\n	position: absolute;\r\n	width: 220px;\r\n	height: 107px;\r\n}\r\n\r\n#CaptchaPreview {\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: #ffffff;\r\n	border-radius: 3px;\r\n}\r\n\r\n#CaptchaPreview .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaPreview .titlebar {\r\n	width: 220px;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n\r\n#CaptchaPreview .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#CaptchaPreview .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 32px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#CaptchaPreview .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n\r\n#CaptchaPreview .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n\r\n#CaptchaPreview .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaPreview .preview_box {\r\n	width: 220px;\r\n	height: 90px;\r\n	background-color: transparent;\r\n	overflow: hidden;\r\n}\r\n\r\n#CaptchaPreview .preview_box img {\r\n	max-width: 100%;\r\n	max-height: 100%;\r\n}\r\n";
 }));
 // src/UI/Components/Captcha/CaptchaPreview.js
-var CaptchaPreview, _preferences$8, CaptchaPreview_default;
+var CaptchaPreview, _preferences$9, CaptchaPreview_default;
 var init_CaptchaPreview = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
@@ -455912,7 +455920,7 @@ var init_CaptchaPreview = __esmMin((() => {
 	init_CaptchaPreview$2();
 	init_CaptchaPreview$1();
 	CaptchaPreview = new GUIComponent("CaptchaPreview", CaptchaPreview_default$1);
-	_preferences$8 = Preferences.get("CaptchaPreview", {
+	_preferences$9 = Preferences.get("CaptchaPreview", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -455929,16 +455937,16 @@ var init_CaptchaPreview = __esmMin((() => {
 	* Append to DOM
 	*/
 	CaptchaPreview.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$8.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$8.x), Renderer.width - this._host.offsetWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$9.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$9.x), Renderer.width - this._host.offsetWidth)}px`;
 	};
 	/**
 	* Remove data from UI
 	*/
 	CaptchaPreview.onRemove = function onRemove() {
-		_preferences$8.y = parseInt(this._host.style.top, 10);
-		_preferences$8.x = parseInt(this._host.style.left, 10);
-		_preferences$8.save();
+		_preferences$9.y = parseInt(this._host.style.top, 10);
+		_preferences$9.x = parseInt(this._host.style.left, 10);
+		_preferences$9.save();
 		const previewBox = this.getRoot().querySelector(".preview_box");
 		if (previewBox) previewBox.innerHTML = "";
 	};
@@ -455969,7 +455977,7 @@ var init_Clan$2 = __esmMin((() => {
 	Clan_default$1 = ":host {\r\n	top: 150px;\r\n	left: 150px;\r\n	width: 400px;\r\n	height: 317px;\r\n}\r\n\r\n#Clan {\r\n	position: absolute;\r\n	width: 400px;\r\n	height: 317px;\r\n}\r\n\r\n#Clan .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n\r\n#Clan .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#Clan .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n\r\n#Clan .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#Clan .panel {\r\n	background-color: white;\r\n	padding-right: 2px;\r\n}\r\n\r\n#Clan .content {\r\n	position: relative;\r\n	box-sizing: border-box;\r\n	overflow-y: auto;\r\n	padding: 2px;\r\n	border-top: 1px solid #c6c6c6;\r\n	height: 250px;\r\n}\r\n\r\n#Clan .tabs {\r\n	height: 23px;\r\n	background-color: #b5b6b5;\r\n	white-space: nowrap;\r\n}\r\n\r\n#Clan .tabs button.active {\r\n	background-color: #fff;\r\n}\r\n\r\n#Clan .tabs button {\r\n	width: 64px;\r\n	height: 23px;\r\n	margin-left: 1px;\r\n	margin-right: 1px;\r\n	margin-top: 1px;\r\n	padding: 0;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	white-space: nowrap;\r\n	background-color: #cecece;\r\n	border: 0px;\r\n	padding: 3px;\r\n}\r\n\r\n#Clan .footer {\r\n	width: 100%;\r\n	height: 27px;\r\n	background-repeat: repeat-x;\r\n	background-color: transparent;\r\n	position: relative;\r\n	border-radius: 0px 0px 3px 3px;\r\n}\r\n\r\n#Clan .footer .btn_ok {\r\n	display: none;\r\n	position: absolute;\r\n	bottom: 4px;\r\n	right: 4px;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n}\r\n\r\n/*\r\n * Clan Info CSS\r\n */\r\n#Clan .content.info .exp,\r\n#Clan .content.info .emblem,\r\n#Clan .content.info .tax,\r\n#Clan .content.info .ally,\r\n#Clan .content.info .ally_list,\r\n#Clan .content.info .hostile,\r\n#Clan .content.info .hostile_list {\r\n	position: absolute;\r\n	left: 201px;\r\n}\r\n\r\n#Clan .content.info .name {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 13px;\r\n}\r\n\r\n#Clan .content.info .level {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 28px;\r\n}\r\n\r\n#Clan .content.info .master {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 45px;\r\n}\r\n\r\n#Clan .content.info .members {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 61px;\r\n}\r\n\r\n#Clan .content.info .territory {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 77px;\r\n}\r\n\r\n#Clan .content.info .clan_illust {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 99px;\r\n	width: 180px;\r\n	height: 134px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#Clan .content.info .members ui-button {\r\n	margin-left: 5px;\r\n	vertical-align: -4px;\r\n	border: none;\r\n	width: 15px;\r\n	height: 15px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n#Clan .content.info .emblem {\r\n	position: absolute;\r\n	left: 201px;\r\n	top: 37px;\r\n}\r\n\r\n#Clan .content.info .ally {\r\n	position: absolute;\r\n	left: 201px;\r\n	top: 99px;\r\n}\r\n\r\n#Clan .content.info .ally_list {\r\n	position: absolute;\r\n	left: 201px;\r\n	top: 114px;\r\n	white-space: pre;\r\n	width: 168px;\r\n	height: 48px;\r\n	background: #cecece;\r\n}\r\n\r\n#Clan .content.info .hostile {\r\n	position: absolute;\r\n	left: 201px;\r\n	top: 173px;\r\n}\r\n\r\n#Clan .content.info .hostile_list {\r\n	position: absolute;\r\n	left: 201px;\r\n	top: 188px;\r\n	white-space: pre;\r\n	width: 168px;\r\n	height: 48px;\r\n	background: #cecece;\r\n}\r\n\r\n#Clan .content.info .ally_list div,\r\n#Clan .content.info .hostile_list div {\r\n	padding: 2px;\r\n}\r\n\r\n#Clan .content.info .ally_list div.active,\r\n#Clan .content.info .hostile_list div.active {\r\n	background-color: #739eef;\r\n	padding: 2px;\r\n}\r\n\r\n#Clan .content.info .emblem_container {\r\n	width: 24px;\r\n	height: 24px;\r\n	position: absolute;\r\n	top: 29px;\r\n	left: 300px;\r\n	background-color: #709ce7;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#Clan .content.info .emblem_edit {\r\n	position: absolute;\r\n	top: 34px;\r\n	left: 330px;\r\n	width: 42px;\r\n	height: 20px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	overflow: hidden;\r\n}\r\n\r\n#Clan .content.info .emblem_edit input {\r\n	opacity: 0;\r\n}\r\n";
 }));
 // src/UI/Components/Clan/Clan.js
-var Clan, _preferences$7, Clan_default;
+var Clan, _preferences$8, Clan_default;
 var init_Clan$1 = __esmMin((() => {
 	init_KeyEventHandler();
 	init_SessionStorage();
@@ -455982,7 +455990,7 @@ var init_Clan$1 = __esmMin((() => {
 	init_Clan$3();
 	init_Clan$2();
 	Clan = new GUIComponent("Clan", Clan_default$1);
-	_preferences$7 = Preferences.get("Clan", {
+	_preferences$8 = Preferences.get("Clan", {
 		x: 150,
 		y: 150
 	}, 1);
@@ -455997,13 +456005,13 @@ var init_Clan$1 = __esmMin((() => {
 		this.ui.hide();
 	};
 	Clan.onAppend = function onAppend() {
-		this._host.style.left = `${_preferences$7.x}px`;
-		this._host.style.top = `${_preferences$7.y}px`;
+		this._host.style.left = `${_preferences$8.x}px`;
+		this._host.style.top = `${_preferences$8.y}px`;
 	};
 	Clan.onRemove = function onRemove() {
-		_preferences$7.x = parseInt(this._host.style.left, 10);
-		_preferences$7.y = parseInt(this._host.style.top, 10);
-		_preferences$7.save();
+		_preferences$8.x = parseInt(this._host.style.left, 10);
+		_preferences$8.y = parseInt(this._host.style.top, 10);
+		_preferences$8.save();
 	};
 	Clan.onShortCut = function onShortCut(key) {
 		if (key.cmd === "TOGGLE") this.toggle();
@@ -457669,7 +457677,7 @@ function onPetEvolveResult(pkt) {
 		case 6: if (PetEvolution._host) PetEvolution._host.style.display = "none";
 	}
 }
-var PetEvolution, currentMaterials, targetEvoPetEggId, _preferences$6, PetEvolution_default;
+var PetEvolution, currentMaterials, targetEvoPetEggId, _preferences$7, PetEvolution_default;
 var init_PetEvolution = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -457688,7 +457696,7 @@ var init_PetEvolution = __esmMin((() => {
 	PetEvolution.render = () => PetEvolution_default$2;
 	currentMaterials = [];
 	targetEvoPetEggId = 0;
-	_preferences$6 = Preferences.get("PetEvolution", {
+	_preferences$7 = Preferences.get("PetEvolution", {
 		x: 200,
 		y: 200,
 		show: true
@@ -457719,17 +457727,17 @@ var init_PetEvolution = __esmMin((() => {
 		const rect = this._host.getBoundingClientRect();
 		const hostHeight = rect.height || 380;
 		const hostWidth = rect.width || 280;
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$6.y), Renderer.height - hostHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$6.x), Renderer.width - hostWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$7.y), Renderer.height - hostHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$7.x), Renderer.width - hostWidth)}px`;
 	};
 	/**
 	* Once remove from body, save user preferences
 	*/
 	PetEvolution.onRemove = function onRemove() {
-		_preferences$6.show = this._host.style.display !== "none";
-		_preferences$6.y = parseInt(this._host.style.top, 10);
-		_preferences$6.x = parseInt(this._host.style.left, 10);
-		_preferences$6.save();
+		_preferences$7.show = this._host.style.display !== "none";
+		_preferences$7.y = parseInt(this._host.style.top, 10);
+		_preferences$7.x = parseInt(this._host.style.left, 10);
+		_preferences$7.save();
 		currentMaterials = [];
 		targetEvoPetEggId = 0;
 	};
@@ -468761,7 +468769,7 @@ function onItemOver$2() {
 	if (item.IsIdentified) overlay.classList.remove("grey");
 	else overlay.classList.add("grey");
 }
-var _preferences$5, ConvertItems, ConvertItems_default;
+var _preferences$6, ConvertItems, ConvertItems_default;
 var init_ConvertItems = __esmMin((() => {
 	init_DBManager();
 	init_ItemInfo();
@@ -468777,7 +468785,7 @@ var init_ConvertItems = __esmMin((() => {
 	init_Elements();
 	init_ConvertItems$2();
 	init_ConvertItems$1();
-	_preferences$5 = Preferences.get("ConvertItems", {
+	_preferences$6 = Preferences.get("ConvertItems", {
 		x: 200,
 		y: 500,
 		height: 8
@@ -468800,7 +468808,7 @@ var init_ConvertItems = __esmMin((() => {
 		root.querySelector(".footer .extend").addEventListener("mousedown", onResize$2);
 		root.querySelector("ui-button.trade").addEventListener("click", onMessageModel);
 		root.querySelector("ui-button.cancel").addEventListener("click", onClose$1);
-		resizeHeight$1(_preferences$5.height);
+		resizeHeight$1(_preferences$6.height);
 		const mainEl = root.querySelector("#ConvertItems");
 		mainEl.addEventListener("drop", onDrop$2);
 		mainEl.addEventListener("dragover", stopPropagation$2);
@@ -469032,8 +469040,8 @@ function onItemDragStart(event) {
 */
 function onToggleSelectAmount$1() {
 	const root = ItemListWindowSelection.getRoot();
-	_preferences$4.select_all = !_preferences$4.select_all;
-	Client.loadFile(DB.INTERFACE_PATH + "checkbox_" + (_preferences$4.select_all ? 1 : 0) + ".bmp", (data) => {
+	_preferences$5.select_all = !_preferences$5.select_all;
+	Client.loadFile(DB.INTERFACE_PATH + "checkbox_" + (_preferences$5.select_all ? 1 : 0) + ".bmp", (data) => {
 		const btn = root.querySelector(".selectall");
 		if (btn) btn.style.backgroundImage = `url(${data})`;
 	});
@@ -469133,7 +469141,7 @@ function onItemOver$1() {
 	if (item.IsIdentified) overlay.classList.remove("grey");
 	else overlay.classList.add("grey");
 }
-var _preferences$4, ItemListWindowSelection, ItemListWindowSelection_default;
+var _preferences$5, ItemListWindowSelection, ItemListWindowSelection_default;
 var init_ItemListWindowSelection = __esmMin((() => {
 	init_DBManager();
 	init_ItemInfo();
@@ -469149,7 +469157,7 @@ var init_ItemListWindowSelection = __esmMin((() => {
 	init_Elements();
 	init_ItemListWindowSelection$2();
 	init_ItemListWindowSelection$1();
-	_preferences$4 = Preferences.get("ItemListWindowSelection", {
+	_preferences$5 = Preferences.get("ItemListWindowSelection", {
 		x: 200,
 		y: 500,
 		height: 8,
@@ -469172,7 +469180,7 @@ var init_ItemListWindowSelection = __esmMin((() => {
 		this.draggable(root.querySelector(".head"));
 		root.querySelector(".footer .extend").addEventListener("mousedown", onResize$1);
 		root.querySelector(".event_selectall").addEventListener("mousedown", onToggleSelectAmount$1);
-		resizeHeight(_preferences$4.height);
+		resizeHeight(_preferences$5.height);
 		const mainEl = root.querySelector("#ItemListWindowSelection");
 		mainEl.addEventListener("drop", onDrop$1);
 		mainEl.addEventListener("dragover", stopPropagation$1);
@@ -469316,7 +469324,7 @@ var init_ItemListWindowSelection = __esmMin((() => {
 		return null;
 	};
 	ItemListWindowSelection.getSelectAll = function getSelectAll() {
-		return _preferences$4.select_all;
+		return _preferences$5.select_all;
 	};
 	ItemListWindowSelection.onItemListWindowSelected = function onItemListWindowSelected() {};
 	ItemListWindowSelection_default = UIManager.addComponent(ItemListWindowSelection);
@@ -469789,6 +469797,287 @@ var init_MergeItem = __esmMin((() => {
 	};
 	MergeItem_default = UIManager.addComponent(MergeItem);
 }));
+// src/UI/Components/ItemParamChange/ItemParamChangeLogic.js
+/**
+* CTableStorage::LoadTokens with '#' separators: the values of a table file,
+* without blank tokens and // comments
+*
+* @param {string} text
+* @return {Array<string>}
+*/
+function tokens(text) {
+	return text.split(/\r?\n/).filter((line) => !line.trim().startsWith("//")).join("\n").split("#").map((token) => token.trim()).filter((token) => token !== "");
+}
+/**
+* itemParamTable.txt: id, ATK, DEF
+*
+* @param {string} text
+* @return {Map<number, Array<number>>}
+*/
+function parseParams(text) {
+	const list = tokens(text);
+	const table = /* @__PURE__ */ new Map();
+	for (let i = 0; i + 2 < list.length; i += 3) table.set(Number(list[i]), [Number(list[i + 1]) || 0, Number(list[i + 2]) || 0]);
+	return table;
+}
+/**
+* itemSlotTable.txt: id, equip location
+*
+* @param {string} text
+* @return {Map<number, number>}
+*/
+function parseSlots(text) {
+	const list = tokens(text);
+	const table = /* @__PURE__ */ new Map();
+	for (let i = 0; i + 1 < list.length; i += 2) table.set(Number(list[i]), Number(list[i + 1]) || 0);
+	return table;
+}
+/**
+* Where a worn item is, whichever field its packet gave
+*
+* @param {object} item
+* @return {number}
+*/
+function wornAt(item) {
+	return (item.equipped || item.WearState || 0) & WORN_LOCATIONS;
+}
+/**
+* The ATK and DEF before and after, and which way each goes
+*
+* SumEquippedStats adds the worn items' values once each; the item chosen
+* (UM_PARAM) displaces every distinct worn item in its slots, or only the
+* first matching item when its slot mask represents alternative slots (such
+* as either accessory slot).
+*
+* @param {Array<object>} worn - equipped items: {ITID, equipped}
+* @param {number} itemId - the item looked at, or 0
+* @param {object} tables - {params, slots}
+* @return {{before: Array<number>, after: Array<number>}}
+*/
+function compare(worn, itemId, { params, slots }) {
+	const before = [0, 0];
+	const counted = /* @__PURE__ */ new Set();
+	for (const item of worn) {
+		if (!wornAt(item) || counted.has(item)) continue;
+		counted.add(item);
+		const values = params.get(item.ITID);
+		if (values) {
+			before[0] += values[0];
+			before[1] += values[1];
+		}
+	}
+	if (!itemId) return {
+		before,
+		after: before.slice()
+	};
+	const chosen = params.get(itemId) || [0, 0];
+	const location = (slots.get(itemId) || 0) & WORN_LOCATIONS;
+	const removed = [0, 0];
+	if (location) {
+		const single = ALTERNATIVE_SLOTS.has(location);
+		for (const item of counted) {
+			if (!(wornAt(item) & location)) continue;
+			const values = params.get(item.ITID);
+			if (values) {
+				removed[0] += values[0];
+				removed[1] += values[1];
+			}
+			if (single) break;
+		}
+	}
+	return {
+		before,
+		after: [chosen[0] + before[0] - removed[0], chosen[1] + before[1] - removed[1]]
+	};
+}
+/**
+* DrawParamChangeArrow: up, level or down
+*
+* @param {number} before
+* @param {number} after
+* @return {string}
+*/
+function direction(before, after) {
+	if (before < after) return "up";
+	return before === after ? "same" : "down";
+}
+var WORN_LOCATIONS, ALTERNATIVE_SLOTS, LABELS;
+var init_ItemParamChangeLogic = __esmMin((() => {
+	init_EquipmentLocation();
+	WORN_LOCATIONS = 1023;
+	ALTERNATIVE_SLOTS = /* @__PURE__ */ new Set([EquipmentLocation_default.ACCESSORY1 | EquipmentLocation_default.ACCESSORY2]);
+	LABELS = Object.freeze({
+		ATK: 269,
+		DEF: 270
+	});
+}));
+// src/UI/Components/ItemParamChange/ItemParamChange.html?raw
+var ItemParamChange_default$2;
+var init_ItemParamChange$2 = __esmMin((() => {
+	ItemParamChange_default$2 = "<div id=\"ItemParamChange\">\r\n	<div class=\"box lu\"></div>\r\n	<div class=\"box mu\"></div>\r\n	<div class=\"box ru\"></div>\r\n	<div class=\"box lm\"></div>\r\n	<div class=\"box mm\"></div>\r\n	<div class=\"box rm\"></div>\r\n	<div class=\"box ld\"></div>\r\n	<div class=\"box md\"></div>\r\n	<div class=\"box rd\"></div>\r\n	<div class=\"text label atk\" style=\"left: 20px\"></div>\r\n	<div class=\"text value atk-before\" style=\"left: 70px\"></div>\r\n	<svg class=\"arrow atk-arrow\" style=\"left: 90px\" width=\"9\" height=\"9\"><polygon></polygon></svg>\r\n	<div class=\"text value atk-after\" style=\"left: 110px\"></div>\r\n	<div class=\"text label def\" style=\"left: 152px\"></div>\r\n	<div class=\"text value def-before\" style=\"left: 202px\"></div>\r\n	<svg class=\"arrow def-arrow\" style=\"left: 222px\" width=\"9\" height=\"9\"><polygon></polygon></svg>\r\n	<div class=\"text value def-after\" style=\"left: 242px\"></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/ItemParamChange/ItemParamChange.css?raw
+var ItemParamChange_default$1;
+var init_ItemParamChange$1 = __esmMin((() => {
+	ItemParamChange_default$1 = "#ItemParamChange {\r\n	position: relative;\r\n	width: 280px;\r\n	height: 34px;\r\n	cursor: default;\r\n	user-select: none;\r\n}\r\n/* DrawBorder: sysbox corners, edges tiled every 14px, the inside filled */\r\n#ItemParamChange .box {\r\n	position: absolute;\r\n	background-repeat: repeat;\r\n}\r\n#ItemParamChange .lu {\r\n	left: 0;\r\n	top: 0;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n#ItemParamChange .mu {\r\n	left: 14px;\r\n	top: 0;\r\n	width: 252px;\r\n	height: 14px;\r\n}\r\n#ItemParamChange .ru {\r\n	right: 0;\r\n	top: 0;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n#ItemParamChange .lm {\r\n	left: 0;\r\n	top: 14px;\r\n	width: 14px;\r\n	height: 6px;\r\n}\r\n#ItemParamChange .mm {\r\n	left: 14px;\r\n	top: 14px;\r\n	width: 252px;\r\n	height: 6px;\r\n	background-color: #ffffff;\r\n}\r\n#ItemParamChange .rm {\r\n	right: 0;\r\n	top: 14px;\r\n	width: 14px;\r\n	height: 6px;\r\n}\r\n#ItemParamChange .ld {\r\n	left: 0;\r\n	bottom: 0;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n#ItemParamChange .md {\r\n	left: 14px;\r\n	bottom: 0;\r\n	width: 252px;\r\n	height: 14px;\r\n}\r\n#ItemParamChange .rd {\r\n	right: 0;\r\n	bottom: 0;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n/* DrawTextAt(x, 10), 12px, black: GDI puts the glyphs 1px lower than CSS */\r\n#ItemParamChange .text {\r\n	position: absolute;\r\n	top: 11px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	line-height: 14px;\r\n	color: #000000;\r\n	white-space: nowrap;\r\n}\r\n/* DrawParamChangeArrow: from y 11 to 19 */\r\n#ItemParamChange .arrow {\r\n	position: absolute;\r\n	top: 11px;\r\n	overflow: visible;\r\n}\r\n#ItemParamChange .arrow.up polygon {\r\n	fill: #ff0000;\r\n}\r\n#ItemParamChange .arrow.same polygon {\r\n	fill: #505050;\r\n}\r\n#ItemParamChange .arrow.down polygon {\r\n	fill: #0000ff;\r\n}\r\n";
+}));
+// src/UI/Components/ItemParamChange/ItemParamChange.js
+/**
+* Read a table file as text, empty when the client has none
+*
+* @param {string} path
+* @return {Promise<string>}
+*/
+function readText(path) {
+	return new Promise((resolve) => {
+		Client.loadFile(path, (data) => {
+			if (typeof data === "string") {
+				resolve(data);
+				return;
+			}
+			resolve(new TextDecoder("latin1").decode(data instanceof ArrayBuffer ? new Uint8Array(data) : data));
+		}, () => resolve(""));
+	});
+}
+/**
+* @return {{generation: number, promise: Promise<object>}}
+*/
+function loadTables() {
+	const generation = Client.getDBFileGeneration ? Client.getDBFileGeneration() : 0;
+	if (!_tables || _tablesGeneration !== generation) {
+		_tablesGeneration = generation;
+		_tables = Promise.all([readText("data/itemparamtable.txt"), readText("data/itemslottable.txt")]).then(([params, slots]) => ({
+			params: parseParams(params),
+			slots: parseSlots(slots)
+		}));
+	}
+	return {
+		generation,
+		promise: _tables
+	};
+}
+var WIDTH$1, HEIGHT$2, DEFAULT_POSITION, ARROWS, ItemParamChange, _preferences$4, _tables, _tablesGeneration, _itemId, _anchor, _placed, ItemParamChange_default;
+var init_ItemParamChange = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	init_Preferences$1();
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_Equipment();
+	init_ItemParamChangeLogic();
+	init_ItemParamChange$2();
+	init_ItemParamChange$1();
+	WIDTH$1 = 280;
+	HEIGHT$2 = 34;
+	DEFAULT_POSITION = {
+		x: 280,
+		y: 246
+	};
+	ARROWS = {
+		up: "4,0 0,8 8,8",
+		same: "0,2 8,2 8,6 0,6",
+		down: "0,0 8,0 4,8"
+	};
+	ItemParamChange = new GUIComponent("ItemParamChange", ItemParamChange_default$1);
+	ItemParamChange.render = () => ItemParamChange_default$2;
+	_preferences$4 = Preferences.get("ItemParamChange", {
+		x: null,
+		y: null
+	}, 1);
+	_tables = null;
+	_tablesGeneration = null;
+	_itemId = 0;
+	_anchor = null;
+	_placed = "";
+	ItemParamChange.init = function init() {
+		const root = this.getRoot();
+		this.draggable(root.querySelector("#ItemParamChange"));
+		for (const piece of [
+			"lu",
+			"mu",
+			"ru",
+			"lm",
+			"rm",
+			"ld",
+			"md",
+			"rd"
+		]) Client.loadFile(DB.INTERFACE_PATH + `sysbox_${piece}.bmp`, (url) => {
+			root.querySelector(`.box.${piece}`).style.backgroundImage = `url(${url})`;
+		});
+		root.querySelector(".label.atk").textContent = DB.getMessage(LABELS.ATK);
+		root.querySelector(".label.def").textContent = DB.getMessage(LABELS.DEF);
+	};
+	ItemParamChange.onAppend = function onAppend() {
+		let x = _preferences$4.x;
+		let y = _preferences$4.y;
+		if (x === null || y === null) {
+			x = _anchor ? Math.round(_anchor.left) : DEFAULT_POSITION.x;
+			y = _anchor ? Math.round(_anchor.top) - HEIGHT$2 : DEFAULT_POSITION.y;
+		}
+		if (x < 0 || y < 0 || x > Renderer.width - WIDTH$1 || y > Renderer.height - HEIGHT$2) {
+			x = DEFAULT_POSITION.x;
+			y = DEFAULT_POSITION.y;
+		}
+		this._host.style.left = `${x}px`;
+		this._host.style.top = `${y}px`;
+		_placed = `${x},${y}`;
+		this.refresh();
+	};
+	ItemParamChange.onRemove = function onRemove() {
+		_itemId = 0;
+		const x = parseInt(this._host.style.left, 10);
+		const y = parseInt(this._host.style.top, 10);
+		if (`${x},${y}` !== _placed) {
+			_preferences$4.x = x;
+			_preferences$4.y = y;
+			_preferences$4.save();
+		}
+	};
+	/**
+	* Open it, with nothing looked at yet (EnsureWindow with the buy list)
+	*
+	* @param {HTMLElement} [buyWindow] - where the items to buy are put
+	*/
+	ItemParamChange.open = function open(buyWindow) {
+		_itemId = 0;
+		_anchor = buyWindow ? buyWindow.getBoundingClientRect() : null;
+		if (!this.__active) this.append();
+		else this.refresh();
+	};
+	/**
+	* UM_PARAM: an item of the list was picked
+	*
+	* @param {number} itemId
+	*/
+	ItemParamChange.setItem = function setItem(itemId) {
+		_itemId = itemId || 0;
+		this.refresh();
+	};
+	/**
+	* UM_REFRESH: count again (equipment put on or taken off)
+	*/
+	ItemParamChange.refresh = function refresh() {
+		if (!this.__active) return;
+		const itemId = _itemId;
+		const { generation, promise } = loadTables();
+		promise.then((tables) => {
+			const currentGeneration = Client.getDBFileGeneration ? Client.getDBFileGeneration() : 0;
+			if (!this.__active || itemId !== _itemId || generation !== currentGeneration) return;
+			const { before, after } = compare(EquipmentController.getEquippedItems ? EquipmentController.getEquippedItems() : [], itemId, tables);
+			const root = this.getRoot();
+			["atk", "def"].forEach((name, i) => {
+				root.querySelector(`.${name}-before`).textContent = before[i];
+				root.querySelector(`.${name}-after`).textContent = after[i];
+				const arrow = root.querySelector(`.${name}-arrow`);
+				const way = direction(before[i], after[i]);
+				arrow.setAttribute("class", `arrow ${name}-arrow ${way}`);
+				arrow.querySelector("polygon").setAttribute("points", ARROWS[way]);
+			});
+		});
+	};
+	ItemParamChange_default = UIManager.addComponent(ItemParamChange);
+}));
 // src/Engine/MapEngine/Item.js
 /**
 * Spam an item on the map
@@ -469860,6 +470149,7 @@ function onIventoryRemoveItem(pkt) {
 function onEquipementTakeOff(pkt) {
 	if (pkt.result) {
 		const item = EquipmentController.unEquip(pkt.index, pkt.wearLocation);
+		ItemParamChange_default.refresh();
 		if (item) {
 			item.WearState = 0;
 			const it = DB.getItemInfo(item.ITID);
@@ -469899,6 +470189,7 @@ function onItemEquip(pkt) {
 		const item = InventoryController.removeItem(pkt.index, 1);
 		if (item && pkt.viewid !== void 0) item.wItemSpriteNumber = pkt.viewid;
 		EquipmentController.equip(item, pkt.wearLocation);
+		ItemParamChange_default.refresh();
 		ChatBox_default.addText(DB.getItemName(item) + " " + DB.getMessage(170), ChatBox_default.TYPE.BLUE, ChatBox_default.FILTER.ITEM);
 		const CostumeCheckTop = EquipmentController.checkEquipLoc(EquipmentLocation_default.COSTUME_HEAD_TOP);
 		const CostumeCheckMid = EquipmentController.checkEquipLoc(EquipmentLocation_default.COSTUME_HEAD_MID);
@@ -470360,6 +470651,7 @@ var init_Item = __esmMin((() => {
 	init_ItemListWindowSelection();
 	init_EffectManager();
 	init_MergeItem();
+	init_ItemParamChange();
 	init_preload_helper();
 	/**
 	* View other player's equipment - CZ_EQUIPWIN_MICROSCOPE
@@ -474079,8 +474371,13 @@ function onItemSelected() {
 * Focus an item
 */
 function onItemFocus() {
-	NpcStore.getRoot().querySelectorAll(".item.selected").forEach((el) => el.classList.remove("selected"));
+	const root = NpcStore.getRoot();
+	root.querySelectorAll(".item.selected").forEach((el) => el.classList.remove("selected"));
 	this.classList.add("selected");
+	if (_type === NpcStore.Type.BUY && root.querySelector(".InputWindow").contains(this)) {
+		const item = _input[parseInt(this.getAttribute("data-index"), 10)];
+		if (item) ItemParamChange_default.setItem(item.ITID);
+	}
 }
 /**
 * Update scroll by block (32px)
@@ -474155,6 +474452,7 @@ var init_NpcStore = __esmMin((() => {
 	init_ChatBox();
 	init_Inventory();
 	init_InventoryItemTransfer();
+	init_ItemParamChange();
 	init_NpcStore$2();
 	init_NpcStore$1();
 	NpcStore = new GUIComponent("NpcStore", NpcStore_default$1);
@@ -474316,6 +474614,7 @@ var init_NpcStore = __esmMin((() => {
 	* Released movement and save preferences
 	*/
 	NpcStore.onRemove = function onRemove() {
+		ItemParamChange_default.remove();
 		const root = NpcStore.getRoot();
 		const InputWindow = root.querySelector(".InputWindow");
 		const OutputWindow = root.querySelector(".OutputWindow");
@@ -474780,6 +475079,7 @@ function onBuyList(pkt) {
 	NpcStore_default.append();
 	NpcStore_default.setType(NpcStore_default.Type.BUY);
 	NpcStore_default.setList(pkt.itemList);
+	ItemParamChange_default.open(NpcStore_default.getRoot().querySelector(".OutputWindow"));
 	NpcStore_default.onSubmit = (itemList) => {
 		const _pkt = new PACKET.CZ.PC_PURCHASE_ITEMLIST();
 		const count = itemList.length;
@@ -475138,6 +475438,7 @@ var init_Store = __esmMin((() => {
 	init_VendingReport();
 	init_VendingShop();
 	init_ChatBox();
+	init_ItemParamChange();
 }));
 // src/UI/Components/SearchStoreInfo/SearchStoreQuery.js
 /**
@@ -492884,6 +493185,10 @@ var init_Client = __esmMin((() => {
 				args: args || {}
 			}, cacheResponseFor(filename, onFileLoaded));
 			return MemoryManager.get(filename, onload, onerror);
+		}
+		/** Current archive-table generation, incremented on each invalidateDBFiles(). */
+		static getDBFileGeneration() {
+			return dbFileGeneration;
 		}
 		/** Discard raw archive tables and prevent older in-flight responses from repopulating the cache. */
 		static invalidateDBFiles() {
