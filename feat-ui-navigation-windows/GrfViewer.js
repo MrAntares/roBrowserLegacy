@@ -227184,6 +227184,21 @@ function getNavigationMapPreviewPath(mapName) {
 	bmpPath = DB.mapalias[bmpPath] || bmpPath;
 	return "data/texture/" + bmpPath;
 }
+/**
+* Shows a search result's markers. A guide that is running keeps its route
+* (the route list reads it): the markers go over it instead of replacing it.
+*/
+function publishSearchDetail(detail) {
+	const current = getNavigationRoute();
+	if (current && current.active && !current.searchOnly) detail = Object.assign({}, current, {
+		targetType: detail.targetType,
+		targetName: detail.targetName,
+		targetSpawns: detail.targetSpawns,
+		targetEntries: detail.targetEntries
+	});
+	setNavigationRoute(detail);
+	document.dispatchEvent(new CustomEvent("roBrowserNavigationRouteChanged", { detail }));
+}
 function clearWorldMapMonsterSearchMarkers() {
 	if (typeof window === "undefined") return;
 	const current = getNavigationRoute();
@@ -227224,7 +227239,7 @@ function publishWorldMapSearchResult(result, allResults) {
 		].join(":");
 		if (key === _lastPublishedNavigationRouteKey) return;
 		_lastPublishedNavigationRouteKey = key;
-		const detail = {
+		publishSearchDetail({
 			active: true,
 			searchOnly: true,
 			startMap: "",
@@ -227236,9 +227251,7 @@ function publishWorldMapSearchResult(result, allResults) {
 			targetEntries: [],
 			routeMaps: [],
 			points: []
-		};
-		setNavigationRoute(detail);
-		document.dispatchEvent(new CustomEvent("roBrowserNavigationRouteChanged", { detail }));
+		});
 		return;
 	}
 	if (result.type === "NPC") {
@@ -227272,7 +227285,7 @@ function publishWorldMapSearchResult(result, allResults) {
 		].join(":");
 		if (key === _lastPublishedNavigationRouteKey) return;
 		_lastPublishedNavigationRouteKey = key;
-		const detail = {
+		publishSearchDetail({
 			active: true,
 			searchOnly: true,
 			startMap: "",
@@ -227284,9 +227297,7 @@ function publishWorldMapSearchResult(result, allResults) {
 			targetEntries,
 			routeMaps: [],
 			points: []
-		};
-		setNavigationRoute(detail);
-		document.dispatchEvent(new CustomEvent("roBrowserNavigationRouteChanged", { detail }));
+		});
 		return;
 	}
 	clearWorldMapMonsterSearchMarkers();
@@ -228139,7 +228150,7 @@ var init_Navigation = __esmMin((() => {
 			displayName,
 			airshipMap: String(options.airshipMap || options.endMap || "").replace(/\.gat$/, "").toLowerCase(),
 			isNpc: !!options.isNpc,
-			mapOnly: !!options.mapOnly || Number(options.endX) === -1 && Number(options.endY) === -1
+			mapOnly: !!options.mapOnly
 		};
 		const finalTargetChanged = !_finalTargetData || _finalTargetData.map !== nextFinalTarget.map || _finalTargetData.airshipMap !== nextFinalTarget.airshipMap || !!_finalTargetData.isNpc !== nextFinalTarget.isNpc || !!_finalTargetData.mapOnly !== nextFinalTarget.mapOnly || Math.floor(Number(_finalTargetData.x) || 0) !== nextFinalTarget.x || Math.floor(Number(_finalTargetData.y) || 0) !== nextFinalTarget.y;
 		const requestKey = getSegmentRequestKey(startMap, nextFinalTarget);
