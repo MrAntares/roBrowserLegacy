@@ -238197,8 +238197,8 @@ function besidePosition(width, height, anchor, screenWidth, screenHeight) {
 	}
 	if (height + y > screenHeight) y = screenHeight - height;
 	return {
-		x,
-		y
+		x: Math.max(0, x),
+		y: Math.max(0, y)
 	};
 }
 /**
@@ -255632,6 +255632,7 @@ function packageIdOf(itemId) {
 * @return {?Map} the package's groups
 */
 function findPackage(itemId) {
+	if (_dataGeneration !== DB.generation) return null;
 	return _packages.get(resolvePackageId(itemId, packageIdOf)) || null;
 }
 /**
@@ -255679,6 +255680,7 @@ function load$2() {
 					name: name.join("")
 				};
 			}));
+			_dataGeneration = generation;
 			const selectItems = (itemId) => SelectPackageItemTable.has(itemId) ? SelectPackageItemTable.get(itemId).map((tab) => tab.items.map((item) => item.ITID)) : null;
 			_paid = paidItems(sold.split(",").filter(Boolean).map(Number), findPackage, selectItems);
 			return true;
@@ -255690,7 +255692,7 @@ function load$2() {
 	_loading$3 = loading;
 	return loading;
 }
-var PACKAGE_FILE, SOLD_FILE, COLLECT, _packages, _paid, _loading$3, _generation$4, ProbabilityTableLua_default;
+var PACKAGE_FILE, SOLD_FILE, COLLECT, _packages, _paid, _loading$3, _generation$4, _dataGeneration, ProbabilityTableLua_default;
 var init_ProbabilityTableLua = __esmMin((() => {
 	init_Client();
 	init_DBManager();
@@ -255716,6 +255718,7 @@ end
 	_paid = /* @__PURE__ */ new Set();
 	_loading$3 = null;
 	_generation$4 = -1;
+	_dataGeneration = -1;
 	ProbabilityTableLua_default = {
 		load: load$2,
 		isLoaded,
@@ -255946,12 +255949,15 @@ function _escapeHTML$1(text) {
 function updateHelp(itemId) {
 	_itemId = itemId;
 	if (ProbabilityTable_default.__active && ProbabilityTable_default.itemId !== itemId) ProbabilityTable_default.remove();
+	const helpBtn = ItemInfo.getRoot().querySelector(".help");
+	if (PacketVerManager_default.value < 20181024) {
+		helpBtn?.classList.remove("shown");
+		return;
+	}
 	const show = () => {
-		const helpBtn = ItemInfo.getRoot().querySelector(".help");
 		if (helpBtn && _itemId === itemId) helpBtn.classList.toggle("shown", ProbabilityTableLua_default.isPaidItem(itemId));
 	};
 	show();
-	if (PacketVerManager_default.value < 20181024) return;
 	if (!ProbabilityTableLua_default.isLoaded()) ProbabilityTableLua_default.load().then(show);
 }
 /**
@@ -448376,6 +448382,8 @@ var init_CashShop$1 = __esmMin((() => {
 	};
 	CashShop.onKeyDown = function onKeyDown(event) {
 		if (this.isEditableFocused()) return;
+		const active = KEYS.getDeepActiveElement();
+		if (active && (active.tagName && /input|select|textarea/i.test(active.tagName) || active.isContentEditable)) return;
 		if ((event.which === KEYS.ESCAPE || event.key === "Escape") && this._host && this._host.parentNode) {
 			const pkt = new PACKET.CZ.CASH_SHOP_CLOSE();
 			Network.sendPacket(pkt);
