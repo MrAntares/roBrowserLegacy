@@ -1854,10 +1854,12 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 	SpriteRenderer.offset[1] = layer.pos[1] + pos[1];
 	SpriteRenderer.xSize = this.xSize;
 	SpriteRenderer.ySize = this.ySize;
-	// DrawShadow scales by the distance alone: a baby's shadow is not made smaller with its sprite
+	// DrawShadow scales by the distance alone: a baby's shadow is not made smaller with its sprite, nor a
+	// champion's larger
 	if (type === 'shadow' && this._jobSpriteScale) {
-		SpriteRenderer.xSize /= this._jobSpriteScale;
-		SpriteRenderer.ySize /= this._jobSpriteScale;
+		const spriteScale = this._jobSpriteScale * (this._championSize || 1);
+		SpriteRenderer.xSize /= spriteScale;
+		SpriteRenderer.ySize /= spriteScale;
 	}
 	// Avoid triggering lazy per-frame WebGLTexture upload when SpriteBatch + SpriteAtlas handles the frame
 	SpriteRenderer.image.texture = SpriteBatch.active ? frame._texture || null : frame.texture;
