@@ -226852,6 +226852,7 @@ function renderSearchView() {
 		selectRouteNode(index);
 	});
 	renderTargetPreview(root);
+	Navigation.updateAirshipButton();
 }
 /**
 * UIListBox_NaviSearch rows: the icon, then the text
@@ -227069,7 +227070,6 @@ function initSearchType(root) {
 		_currentState = null;
 		publishWorldMapSearchResult(null);
 		renderSearchView();
-		Navigation.updateAirshipButton();
 	}
 }
 function getSpawnRateLabel(amount) {
