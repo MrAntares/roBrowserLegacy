@@ -163,19 +163,11 @@ TipBox.init = function init() {
 	});
 	q('.find').addEventListener('click', () => this.find());
 
-	// The page arrows are buttons for the keyboard too (Enter or Space)
-	const arrow = (element, action) => {
-		element.addEventListener('click', action);
-		element.addEventListener('keydown', event => {
-			event.stopPropagation();
-			if (event.key === 'Enter' || event.key === ' ') {
-				event.preventDefault();
-				action();
-			}
-		});
-	};
-	arrow(q('.arrow.prev'), () => this.previousPage());
-	arrow(q('.arrow.next'), () => this.nextPage());
+	// The page arrows are native buttons: Enter and Space press them (the chat
+	// leaves a focused button its Enter), and other keys, Alt among them, go on
+	// to the hotkeys
+	q('.arrow.prev').addEventListener('click', () => this.previousPage());
+	q('.arrow.next').addEventListener('click', () => this.nextPage());
 
 	const tag = q('.tag');
 	tag.addEventListener('mouseenter', () => setTagState('mouseon'));

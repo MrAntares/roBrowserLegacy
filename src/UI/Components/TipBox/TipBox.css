@@ -21,6 +21,7 @@
 
 #TipBox > div,
 #TipBox > input,
+#TipBox > button,
 #TipBox > ui-button {
 	position: absolute;
 }
@@ -243,6 +244,10 @@
 	top: 319px;
 	width: 11px;
 	height: 12px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background-color: transparent;
 	background-repeat: no-repeat;
 }
 #TipBox .arrow:focus {
