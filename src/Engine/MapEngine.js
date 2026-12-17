@@ -91,6 +91,8 @@ import PlayerViewEquip from 'UI/Components/PlayerViewEquip/PlayerViewEquip.js';
 import JoystickUI from 'UI/Components/JoystickUI/JoystickUI.js';
 import CashShopIcon from 'UI/Components/CashShopIcon/CashShopIcon.js';
 import Achievement from 'UI/Components/Achievement/Achievement.js';
+import AchievementTracing from 'UI/Components/AchievementTracing/AchievementTracing.js';
+import { hasTracked, clearTracked } from 'UI/Components/Achievement/AchievementTracking.js';
 
 import MainEngine from './MapEngine/Main.js';
 import MapStateEngine from './MapEngine/MapState.js';
@@ -838,8 +840,9 @@ function onMapChange(pkt) {
 		Navigation.append();
 		Roulette.append();
 		showCameraInfo();
-		if (Configs.get('enableAchievements') && PACKETVER.value >= 20150513) {
-			Achievement.append();
+		// UIWindowMgr: the tracing window comes back on each map while something is followed
+		if (Configs.get('enableAchievements') && PACKETVER.value >= 20150513 && hasTracked()) {
+			AchievementTracing.open();
 		}
 
 		if (Session.PCGoldTimer) {
@@ -1015,6 +1018,8 @@ function onExitSuccess() {
 	GuildEngine.guild_id = 0;
 	cleanGameUI();
 	Session.Achievement = null;
+	// CSession::Init: nothing is followed after a new login
+	clearTracked();
 	Mouse.intersect = false;
 	UIManager.removeComponents();
 	Network.close();
@@ -1063,6 +1068,7 @@ function onRestartAnswer(pkt) {
 	} else {
 		GuildEngine.guild_id = 0;
 		Session.Achievement = null;
+		clearTracked();
 		Mouse.intersect = false;
 		onRestart();
 	}

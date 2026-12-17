@@ -20,15 +20,16 @@ const _widths = new Map();
  * @param {string} char
  * @return {number}
  */
-function charWidth(char) {
-	let width = _widths.get(char);
+function charWidth(char, size = 12) {
+	const key = size === 12 ? char : size + ':' + char;
+	let width = _widths.get(key);
 	if (width === undefined) {
 		if (!_context) {
 			_context = document.createElement('canvas').getContext('2d');
 		}
-		_context.font = CLIENT_FONT;
+		_context.font = size === 12 ? CLIENT_FONT : CLIENT_FONT.replace('12px', size + 'px');
 		width = Math.round(_context.measureText(char).width);
-		_widths.set(char, width);
+		_widths.set(key, width);
 	}
 	return width;
 }
@@ -37,12 +38,13 @@ function charWidth(char) {
  * UIWindow::TextWidth: the sum of the characters' advances, markup included
  *
  * @param {string} text
+ * @param {number} [size] font height, 12 by default
  * @return {number}
  */
-export function textWidth(text) {
+export function textWidth(text, size = 12) {
 	let width = 0;
 	for (const char of String(text)) {
-		width += charWidth(char);
+		width += charWidth(char, size);
 	}
 	return width;
 }
@@ -128,6 +130,65 @@ export function wrapPixelText(text, width, { measure = textWidth } = {}) {
 		const line = chars.slice(offset, offset + (newline ? count - 1 : count)).join('');
 		lines.push(newline && line === '' ? ' ' : line);
 		offset += count;
+	}
+	return lines;
+}
+
+/**
+ * WrapRichText, as UITextViewer's UM_SETTEXT calls it: lines of at
+ * most `width` characters, broken after the last space, ']' or colour code
+ * before the limit (or at the limit when there is none). Colour codes
+ * (^RRGGBB) take no room. (The client's special case for [bracketed] groups
+ * is left out.)
+ *
+ * @param {string} text
+ * @param {number} width - in characters
+ * @return {Array<string>}
+ */
+export function wrapRichText(text, width) {
+	const lines = [];
+	const end = text.length;
+	let begin = 0;
+	let current = 0;
+	let limit = width;
+	let breakAt = 0;
+
+	while (current < end) {
+		if (/^\^[0-9a-fA-F]{6}/.test(text.substring(current, current + 7))) {
+			current += 7;
+			limit += 7;
+			breakAt = current;
+		} else {
+			current += 1;
+		}
+
+		while (text[current] === ' ') {
+			current += 1;
+			breakAt = current;
+		}
+		while (text[current] === ']') {
+			current += 1;
+			breakAt = current;
+		}
+
+		if (current >= limit || text[current] === '\n') {
+			// The client keeps the newline in its line; it draws nothing
+			const newline = text[current] === '\n';
+			const split = newline ? ++current : breakAt;
+			breakAt = split;
+			if (split > begin) {
+				lines.push(text.substring(begin, newline ? split - 1 : split));
+				begin = split;
+			} else {
+				lines.push(text.substring(begin, current));
+				begin = current;
+			}
+			limit = begin + width;
+		}
+	}
+
+	if (begin < current) {
+		lines.push(text.substring(begin, current));
 	}
 	return lines;
 }
