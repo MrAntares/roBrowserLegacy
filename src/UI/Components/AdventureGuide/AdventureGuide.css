@@ -405,13 +405,14 @@
 	width: 98px;
 	background-repeat: no-repeat;
 }
-/* centred: GDI 1px under CSS */
+/* centred: GDI 1px under CSS; a label wider than the tab is cut on both sides */
 #AdventureGuide .tab .label,
 #AdventureGuide .subtab .label {
 	left: 0;
 	top: 1px;
 	width: 98px;
-	text-align: center;
+	display: flex;
+	justify-content: center;
 	white-space: nowrap;
 	overflow: hidden;
 	font-weight: bold;

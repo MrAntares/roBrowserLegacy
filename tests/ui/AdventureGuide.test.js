@@ -3,7 +3,12 @@ import path from 'node:path';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import CLua from 'Vendors/wasmoon-lua5.1.js';
 import Client from 'Core/Client.js';
-import AdventureGuideManager, { GUIDE, GUIDE_FILES, inLevel } from 'DB/AdventureGuide/AdventureGuideManager.js';
+import AdventureGuideManager, {
+	GUIDE,
+	GUIDE_FILES,
+	inLevel
+} from 'DB/AdventureGuide/AdventureGuideManager.js';
+import { isJobAllowed, JOB_CODE_ALL, JOB_CODE_ALL_EXCEPT_NOVICE } from 'DB/AdventureGuide/JobCodeForItem.js';
 import {
 	questTitleLines,
 	dungeonTitleLines,
@@ -64,9 +69,24 @@ main = function()
 	InsertArmor(6, "Armor", "Armor")
 	InsertArmorSubMenu(0, 300, 400, "Upper Headgear")
 	InsertArmorContents(2001, 0, 300, 400, 0, 0, 1, "")
+	InsertArmorSubMenu(1, 1, 300, "Shield")
+	InsertArmorContents(2101, 1, 1, 300, 0, 0, 0, "")
+	InsertArmorContents(2102, 1, 1, 300, 0, 0, 0, "")
 	return true, "good"
 end
+-- the guide's own global of that name: the job list must not read it
+tbl = { [2101] = 1 }
 `;
+
+/** AvailableJobList(_F), shaped as the client's: an item id -> job code table */
+const JOB_LIST = {
+	'AvailableJobList_F.lub': 'GetEquipJob = function(EquipID) local JobCode = tbl[EquipID] if JobCode == nil then return nill end return JobCode end',
+	// 2101 for knights only (0x96, group 22), 2102 for all but novices
+	'AvailableJobList.lub': 'tbl = { [1001] = 0xFFFFF, [2101] = 0x96, [2102] = 0xFFFFE }'
+};
+const KNIGHT = 7;
+const NOVICE = 0;
+const WIZARD = 9;
 
 function serveFiles(files) {
 	Client.loadFile = (filePath, onload, onerror) => {
@@ -88,6 +108,24 @@ function guideFiles(main = MAIN) {
 	files[GUIDE_FILES[0].split('/').pop()] = main;
 	return files;
 }
+
+describe('CJobCodeForItem', () => {
+	it('allows the jobs of a code, made of job groups and jobs (IsJobAllowed)', () => {
+		expect(isJobAllowed(NOVICE, JOB_CODE_ALL)).toBe(true);
+		expect(isJobAllowed(NOVICE, JOB_CODE_ALL_EXCEPT_NOVICE)).toBe(false);
+		expect(isJobAllowed(4307, JOB_CODE_ALL_EXCEPT_NOVICE)).toBe(false); // hyper novice
+		expect(isJobAllowed(KNIGHT, JOB_CODE_ALL_EXCEPT_NOVICE)).toBe(true);
+		// 0x96: group 22, the knights
+		expect([KNIGHT, 4008, 4054, 4252, 14].map(job => isJobAllowed(job, 0x96))).toEqual([true, true, true, true, false]);
+		// 0x40: group 27 and the thieves
+		expect([6, 17, 4252].map(job => isJobAllowed(job, 0x40))).toEqual([true, true, false]);
+		// 0xB4: group 18 and single jobs
+		expect([4252, 4302, 4355, 7].map(job => isJobAllowed(job, 0xb4))).toEqual([true, true, true, false]);
+		// an unknown code is for no job
+		expect(isJobAllowed(KNIGHT, 0)).toBe(false);
+		expect(isJobAllowed(KNIGHT, 0x2c)).toBe(false);
+	});
+});
 
 describe('AdventureGuideManager (CAdventureGuideMgr)', () => {
 	let originalLoadFile;
@@ -185,9 +223,33 @@ describe('AdventureGuideManager (CAdventureGuideMgr)', () => {
 		]);
 		expect(AdventureGuideManager.isAvailable(GUIDE.EPISODE, 0, 150)).toBe(true);
 		expect(AdventureGuideManager.isAvailable(GUIDE.EPISODE, 0, 5)).toBe(false);
-		expect(AdventureGuideManager.isAvailable(GUIDE.ITEM, 0, 250)).toBe(true);
-		expect(AdventureGuideManager.isAvailable(GUIDE.ITEM, 0, 250, () => false)).toBe(false);
-		expect(AdventureGuideManager.isAvailable(GUIDE.EQUIPMENT, 0, 250)).toBe(false);
+		// without AvailableJobList, items are for every job
+		expect(AdventureGuideManager.tables.jobCodes).toBe(null);
+		expect(AdventureGuideManager.isAvailable(GUIDE.ITEM, 0, 250, NOVICE)).toBe(true);
+		expect(AdventureGuideManager.isAvailable(GUIDE.EQUIPMENT, 0, 250, NOVICE)).toBe(false);
+	});
+
+	it('shows an item sub tab when one of its items is for the job (AdventureGuideEntry::IsAvailable)', async () => {
+		serveFiles({ ...guideFiles(), ...JOB_LIST });
+		const jobVm = await CLua.Lua.create({ customWasmUri: WASM_DATA_URI });
+		await AdventureGuideManager.load({ vm, jobVm });
+
+		// GetEquipJob in its own state: the guide's tbl is not the job list's
+		expect(Array.from(AdventureGuideManager.tables.jobCodes)).toEqual([
+			[1001, 0xfffff],
+			[2001, 0],
+			[2101, 0x96],
+			[2102, 0xffffe]
+		]);
+		expect([KNIGHT, WIZARD, NOVICE].map(job => AdventureGuideManager.isAvailable(GUIDE.EQUIPMENT, 1, 100, job))).toEqual(
+			[true, true, false]
+		);
+		// 2001, not in the list, is for no job
+		expect(AdventureGuideManager.isAvailable(GUIDE.EQUIPMENT, 0, 350, KNIGHT)).toBe(false);
+		expect(AdventureGuideManager.isAvailable(GUIDE.ITEM, 0, 250, NOVICE)).toBe(true);
+		// the rows of a sub tab are all listed (GetEntryList)
+		expect(AdventureGuideManager.getEntryList(GUIDE.EQUIPMENT, 1).map(row => row.id)).toEqual([2101, 2102]);
+		jobVm.global.close();
 	});
 
 	it('has no guide when a file is missing or main fails', async () => {

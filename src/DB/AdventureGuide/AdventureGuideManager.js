@@ -11,6 +11,7 @@
 
 import Client from 'Core/Client.js';
 import TextEncoding from 'Utils/CodepageManager.js';
+import { isJobAllowed } from './JobCodeForItem.js';
 
 /** AdventureGuideCategory */
 export const GUIDE = Object.freeze({
@@ -36,6 +37,13 @@ export const GUIDE_FILES = [
 ];
 
 const GUIDE_FOLDER = 'data/luafiles514/lua files/AdventureGuide/';
+
+/**
+ * GetEquipJob(itemId), loaded into the client's main Lua state
+ * (CSession::InitLuaState). Clients from before 2024-05 lack them: their
+ * items are then not checked against the job.
+ */
+export const JOB_LIST_FILES = ['AvailableJobList_F.lub', 'AvailableJobList.lub'];
 
 /**
  * wasmoon gives Lua strings as bytes in the client's codepage
@@ -106,7 +114,9 @@ function newTables() {
 		questContents: new Map(),
 		dungeonContents: new Map(),
 		itemEntries: new Map(),
-		equipmentEntries: new Map()
+		equipmentEntries: new Map(),
+		/** GetEquipJob's code of each item row, null without AvailableJobList */
+		jobCodes: null
 	};
 }
 
@@ -343,13 +353,14 @@ async function createVm() {
 /**
  * CAdventureGuideMgr::Create: once per client data
  *
- * @param {{charset?: ?string, vm?: object}} [options] - the player's codepage for the text
+ * @param {{charset?: ?string, vm?: object, jobVm?: object}} [options] - the player's codepage for
+ *  the text; the Lua states, for tests
  * @return {Promise<boolean>} whether there is a guide
  */
-AdventureGuideManager.load = function load({ charset = null, vm = null } = {}) {
+AdventureGuideManager.load = function load({ charset = null, vm = null, jobVm = null } = {}) {
 	if (!this._loading) {
 		this.textCharset = charset;
-		this._loading = this._run(vm).then(
+		this._loading = this._run(vm, jobVm).then(
 			ok => (this.loaded = ok),
 			error => {
 				console.error('[AdventureGuide] load error', error);
@@ -360,8 +371,11 @@ AdventureGuideManager.load = function load({ charset = null, vm = null } = {}) {
 	return this._loading;
 };
 
-AdventureGuideManager._run = async function run(vm) {
-	const files = await Promise.all(GUIDE_FILES.map(name => loadFile(GUIDE_FOLDER + name)));
+AdventureGuideManager._run = async function run(vm, jobVm) {
+	const names = GUIDE_FILES.concat(JOB_LIST_FILES);
+	const loaded = await Promise.all(names.map(name => loadFile(GUIDE_FOLDER + name)));
+	const files = loaded.slice(0, GUIDE_FILES.length);
+	const jobFiles = loaded.slice(GUIDE_FILES.length);
 	// Load: any file missing and there is no guide
 	if (files.some(file => !file)) {
 		return false;
@@ -397,8 +411,40 @@ AdventureGuideManager._run = async function run(vm) {
 	}
 	// the monsters by their lowest level (std::list::sort keeps ties in order)
 	this.tables.episodes.sort((a, b) => a.minLevel - b.minLevel);
+	if (jobFiles.every(Boolean)) {
+		// a Lua state of their own: the guide's files have globals of the same name (tbl)
+		this.tables.jobCodes = await readJobCodes(jobVm || (await createVm()), jobFiles, this.tables);
+	}
 	return true;
 };
+
+/**
+ * GetEquipJob for every item of the Weapon and Armor tabs, once: the code is
+ * read as an int, nil (an item it does not list) being 0
+ *
+ * @return {Promise<Map<number, number>>} item id -> job code
+ */
+async function readJobCodes(vm, files, tables) {
+	for (let i = 0; i < JOB_LIST_FILES.length; i++) {
+		vm.mountFile(JOB_LIST_FILES[i], files[i]);
+		await vm.doFile(JOB_LIST_FILES[i]);
+		vm.unmountFile(JOB_LIST_FILES[i]);
+	}
+	const ids = new Set();
+	for (const menus of [tables.itemEntries, tables.equipmentEntries]) {
+		menus.forEach(rows => rows.forEach((entry, id) => ids.add(id)));
+	}
+	const list = Array.from(ids);
+	const codes = await vm.doString(`
+		local ids, out = { ${list.join(',')} }, {}
+		for i, id in ipairs(ids) do
+			out[i] = tonumber((GetEquipJob(id))) or 0
+		end
+		return table.concat(out, ",")
+	`);
+	const values = luaString(codes).split(',');
+	return new Map(list.map((id, i) => [id, Math.trunc(Number(values[i])) || 0]));
+}
 
 /**
  * Another server's client data
@@ -500,10 +546,11 @@ AdventureGuideManager.getEntryList = function getEntryList(type, id) {
  * @param {number} type
  * @param {number} id - the sub tab
  * @param {number} level
- * @param {function} [canEquip] - (itemId) => bool, the job check of an item row
+ * @param {number} job - the character's job id: an item row is for the jobs
+ *  its GetEquipJob code allows (AdventureGuideEntry::IsAvailable)
  * @return {boolean}
  */
-AdventureGuideManager.isAvailable = function isAvailable(type, id, level, canEquip = () => true) {
+AdventureGuideManager.isAvailable = function isAvailable(type, id, level, job) {
 	const menus = contentsOf(this.tables, type) || entriesOf(type);
 	if (!menus) {
 		return true;
@@ -513,11 +560,23 @@ AdventureGuideManager.isAvailable = function isAvailable(type, id, level, canEqu
 		return true;
 	}
 	for (const [key, entry] of rows) {
-		if (inLevel(entry, level) && (type < GUIDE.ITEM || canEquip(key))) {
+		if (inLevel(entry, level) && (type < GUIDE.ITEM || this.canEquip(key, job))) {
 			return true;
 		}
 	}
 	return false;
+};
+
+/**
+ * The job half of AdventureGuideEntry::IsAvailable
+ *
+ * @param {number} itemId
+ * @param {number} job
+ * @return {boolean}
+ */
+AdventureGuideManager.canEquip = function canEquip(itemId, job) {
+	const codes = this.tables.jobCodes;
+	return !codes || isJobAllowed(job, codes.get(itemId) || 0);
 };
 
 export default AdventureGuideManager;

@@ -656,6 +656,8 @@ function fillCharacter() {
  */
 function createTabs() {
 	const level = characterLevel();
+	// g_session.m_job
+	const job = Session.Entity ? Session.Entity._job : -1;
 	const items = q('.tabs .items');
 	items.innerHTML = '';
 	_tabs = [];
@@ -702,7 +704,7 @@ function createTabs() {
 
 		const details = Array.from(intro.details.entries())
 			.sort((a, b) => a[0] - b[0])
-			.filter(([id]) => AdventureGuideManager.isAvailable(intro.type, id, level));
+			.filter(([id]) => AdventureGuideManager.isAvailable(intro.type, id, level, job));
 		if (!details.length) {
 			continue;
 		}
