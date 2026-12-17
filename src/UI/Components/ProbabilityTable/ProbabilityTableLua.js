@@ -37,7 +37,8 @@ end
 let _packages = new Map();
 let _paid = new Set();
 let _loading = null;
-let _generation = -1; // DB.generation the data was read from
+let _generation = -1; // DB.generation being read
+let _dataGeneration = -1; // DB.generation _packages and _paid were read from
 
 function fetchFile(path) {
 	return new Promise(resolve => {
@@ -102,6 +103,9 @@ function packageIdOf(itemId) {
  * @return {?Map} the package's groups
  */
 export function findPackage(itemId) {
+	if (_dataGeneration !== DB.generation) {
+		return null; // read from the previous server's client data
+	}
 	return _packages.get(resolvePackageId(itemId, packageIdOf)) || null;
 }
 
@@ -162,6 +166,7 @@ export function load() {
 						};
 					})
 			);
+			_dataGeneration = generation;
 			const selectItems = itemId =>
 				SelectPackageItemTable.has(itemId)
 					? SelectPackageItemTable.get(itemId).map(tab => tab.items.map(item => item.ITID))

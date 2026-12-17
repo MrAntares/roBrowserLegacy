@@ -208,16 +208,17 @@ function updateHelp(itemId) {
 	if (ProbabilityTable.__active && ProbabilityTable.itemId !== itemId) {
 		ProbabilityTable.remove();
 	}
+	const helpBtn = ItemInfo.getRoot().querySelector('.help');
+	if (PACKETVER.value < PROBABILITY_TABLE_PACKETVER) {
+		helpBtn?.classList.remove('shown');
+		return;
+	}
 	const show = () => {
-		const helpBtn = ItemInfo.getRoot().querySelector('.help');
 		if (helpBtn && _itemId === itemId) {
 			helpBtn.classList.toggle('shown', ProbabilityTableLua.isPaidItem(itemId));
 		}
 	};
 	show();
-	if (PACKETVER.value < PROBABILITY_TABLE_PACKETVER) {
-		return;
-	}
 	if (!ProbabilityTableLua.isLoaded()) {
 		ProbabilityTableLua.load().then(show);
 	}

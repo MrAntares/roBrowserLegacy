@@ -34,7 +34,8 @@ export function besidePosition(width, height, anchor, screenWidth, screenHeight)
 		y = screenHeight - height;
 	}
 
-	return { x, y };
+	// a window bigger than the screen keeps its title bar reachable
+	return { x: Math.max(0, x), y: Math.max(0, y) };
 }
 
 /**
