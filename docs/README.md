@@ -526,6 +526,9 @@ proxy: {
   },
   '/userconfig': {
     target: 'http://127.0.0.1:8888'
+  },
+  '/party': {
+    target: 'http://127.0.0.1:8888'
   }
 }
 ```
@@ -547,7 +550,7 @@ No additional configuration required.
 
 ## Web version — Production
 
-In production, you need to configure a reverse proxy on your web server to forward /emblem and /userconfig requests to the emulator's WebServer.
+In production, you need to configure a reverse proxy on your web server to forward /emblem, /userconfig and /party (Adventurer's Agency) requests to the emulator's WebServer.
 
 Nginx
 
@@ -560,6 +563,10 @@ location /userconfig {
     proxy_pass http://127.0.0.1:8888;
     proxy_set_header Host $host;
 }
+location /party {
+    proxy_pass http://127.0.0.1:8888;
+    proxy_set_header Host $host;
+}
 ```
 
 Apache
@@ -569,6 +576,8 @@ ProxyPass /emblem http://127.0.0.1:8888/emblem
 ProxyPassReverse /emblem http://127.0.0.1:8888/emblem
 ProxyPass /userconfig http://127.0.0.1:8888/userconfig
 ProxyPassReverse /userconfig http://127.0.0.1:8888/userconfig
+ProxyPass /party http://127.0.0.1:8888/party
+ProxyPassReverse /party http://127.0.0.1:8888/party
 Requires mod_proxy and mod_proxy_http enabled.
 ```
 

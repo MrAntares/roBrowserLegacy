@@ -22,6 +22,7 @@ import NpcBox from 'UI/Components/NpcBox/NpcBox.js';
 import NpcMenu from 'UI/Components/NpcMenu/NpcMenu.js';
 import StylingShop from 'UI/Components/StylingShop/StylingShop.js';
 import DressRoom from 'UI/Components/DressRoom/DressRoom.js';
+import TipBox from 'UI/Components/TipBox/TipBox.js';
 
 /**
  * Received data and request to open a specific UI
@@ -54,6 +55,10 @@ function onUIOpen(pkt) {
 				}
 				StylingShop.open();
 			}
+			break;
+		case 5:
+			// OUT_UI_TIP: the tip box on tip `data`
+			TipBox.showTip(pkt.data);
 			break;
 		case 7:
 			if (Configs.get('enableCheckAttendance') && PACKETVER.value >= 20180307) {

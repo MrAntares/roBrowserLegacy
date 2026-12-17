@@ -9,6 +9,8 @@
  * @author Vincent Thibault
  */
 
+import PerfProbe from 'Core/PerfProbe.js';
+
 /**
  * @var {Array} events list
  */
@@ -80,6 +82,7 @@ class Events {
 	 */
 	static process(tick) {
 		let count = _events.length;
+		let ran = 0;
 
 		// Execute time out events.
 		while (count > 0) {
@@ -89,6 +92,14 @@ class Events {
 
 			_events.shift().callback();
 			count--;
+			ran++;
+		}
+
+		if (PerfProbe.enabled) {
+			if (ran) {
+				PerfProbe.inc(PerfProbe.COUNTER.EVENTS_RUN, ran);
+			}
+			PerfProbe.set(PerfProbe.COUNTER.EVENTS_PENDING, _events.length);
 		}
 
 		_tick = tick;

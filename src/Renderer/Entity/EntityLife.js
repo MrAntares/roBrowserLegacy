@@ -11,6 +11,7 @@
 import glMatrix from 'Utils/gl-matrix.js';
 import { isTreeGroupThree } from 'DB/Jobs/JobClassification.js';
 import EntityOverlay from 'Renderer/Entity/EntityOverlay.js';
+import Mouse from 'Controls/MouseEventHandler.js';
 
 /**
  * Global methods
@@ -45,14 +46,36 @@ class Life {
 		this.sp_max = -1;
 		this.ap_max = -1;
 		this.display = false;
-		this.canvas = document.createElement('canvas');
-		this.canvas.className = 'entity-life';
-		this.ctx = this.canvas.getContext('2d');
-		this.canvas.style.position = 'absolute';
-		this.canvas.style.zIndex = 1;
+		this._canvas = null;
+		this._ctx = null;
 		this.entity = null;
 		this.hunger = -1;
 		this.hunger_max = -1;
+		this._lastX = NaN;
+		this._lastY = NaN;
+	}
+
+	_ensureCanvas() {
+		if (!this._canvas) {
+			const canvas = document.createElement('canvas');
+			canvas.className = 'entity-life';
+			canvas.style.position = 'absolute';
+			canvas.style.top = '0px';
+			canvas.style.left = '0px';
+			canvas.style.zIndex = 1;
+			this._canvas = canvas;
+			this._ctx = canvas.getContext('2d');
+		}
+		return this._canvas;
+	}
+
+	get canvas() {
+		return this._ensureCanvas();
+	}
+
+	get ctx() {
+		this._ensureCanvas();
+		return this._ctx;
 	}
 
 	/**
@@ -60,7 +83,11 @@ class Life {
 	 */
 	remove() {
 		this.display = false;
-		this.canvas.remove();
+		this._lastX = NaN;
+		this._lastY = NaN;
+		if (this._canvas) {
+			this._canvas.remove();
+		}
 	}
 
 	/**
@@ -172,7 +199,7 @@ class Life {
 	 * @param {mat4} matrix
 	 */
 	render(matrix) {
-		const canvas = this.canvas;
+		const canvas = this._ensureCanvas();
 
 		// The actor's place on screen (render.screenX / screenY, truncated)
 		_pos[0] = 0.0;
@@ -181,34 +208,40 @@ class Life {
 		_pos[3] = 1.0;
 
 		// Set the viewport
-		_size[0] = window.innerWidth / 2;
-		_size[1] = window.innerHeight / 2;
+		const vw = Mouse.screen.width || window.innerWidth;
+		const rows = Mouse.screen.height || window.innerHeight;
+		_size[0] = vw * 0.5;
+		_size[1] = rows * 0.5;
 
 		// Project point to scene
 		vec4.transformMat4(_pos, _pos, matrix);
 
 		const z = _pos[3] === 0.0 ? 1.0 : 1.0 / _pos[3];
-		_pos[0] = Math.trunc(_size[0] + _size[0] * (_pos[0] * z));
-		_pos[1] = Math.trunc(_size[1] - _size[1] * (_pos[1] * z));
+		const px = Math.trunc(_size[0] + _size[0] * (_pos[0] * z));
+		let py = Math.trunc(_size[1] - _size[1] * (_pos[1] * z));
 
 		// Below it as the client moves its gauge (CGameActor monster gauge, CPc gaugeWindow):
 		// int(rows * 12 / 480) times render.distanceScale, truncated. distanceScale is ScaleDistance(rhw) over
 		// g_heightScale (rows * 1.34 / 768); ScaleDistance is scaleY * rhw / 7, with scaleY = rows / 2 / tan 7.5°
 		// and rhw = 1 / the depth in client units (5 a cell).
-		const rows = window.innerHeight;
 		const distanceScale = ((_size[1] / Math.tan((7.5 * Math.PI) / 180)) * (z / 5 / 7)) / ((rows * 1.34) / 768);
-		_pos[1] = Math.trunc(Math.trunc((rows * 12) / 480) * distanceScale + _pos[1]);
+		py = Math.trunc(Math.trunc((rows * 12) / 480) * distanceScale + py);
 
 		// Check if the Vertical Flip (Illusion effect) is active
 		// If true, invert the Y coordinate relative to the renderer height
 		// Using a dynamic check or window access to avoid cycle if possible,
 		// but usually Shaders don't import Renderer.
 		if (window.VerticalFlip && window.VerticalFlip.isActive()) {
-			_pos[1] = window.innerHeight - _pos[1];
+			py = rows - py;
 		}
 
-		canvas.style.top = (_pos[1] | 0) + 'px';
-		canvas.style.left = ((_pos[0] - canvas.width / 2) | 0) + 'px';
+		const x = (px - canvas.width / 2) | 0;
+		const y = py | 0;
+		if (x !== this._lastX || y !== this._lastY) {
+			this._lastX = x;
+			this._lastY = y;
+			canvas.style.transform = `translate3d(${x}px,${y}px,0)`;
+		}
 
 		// Append to the clipped overlay layer
 		EntityOverlay.append(canvas);

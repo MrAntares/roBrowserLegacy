@@ -28,6 +28,7 @@ import PartyFriends from 'UI/Components/PartyFriends/PartyFriends.js';
 import Guild from 'UI/Components/Guild/Guild.js';
 import Bank from 'UI/Components/Bank/Bank.js';
 import Escape from 'UI/Components/Escape/Escape.js';
+import HotkeyGuide from 'UI/Components/HotkeyGuide/HotkeyGuide.js';
 import WorldMap from 'UI/Components/WorldMap/WorldMap.js';
 import CheckAttendance from 'UI/Components/CheckAttendance/CheckAttendance.js';
 import ChatRoomCreate from 'UI/Components/ChatRoomCreate/ChatRoomCreate.js';
@@ -38,6 +39,9 @@ import SkillList from 'UI/Components/SkillList/SkillList.js';
 import Quest from 'UI/Components/Quest/Quest.js';
 import Achievement from 'UI/Components/Achievement/Achievement.js';
 import Reputation from 'UI/Components/Reputation/Reputation.js';
+import EntryQueue from 'UI/Components/EntryQueue/EntryQueue.js';
+import TipBox from 'UI/Components/TipBox/TipBox.js';
+import AdventurerAgency from 'UI/Components/AdventurerAgency/AdventurerAgency.js';
 
 export function createBasicInfo(config) {
 	const {
@@ -115,6 +119,9 @@ export function createBasicInfo(config) {
 			case 'option':
 				Escape.ui.toggle();
 				break;
+			case 'shortcut':
+				HotkeyGuide.toggle();
+				break;
 			case 'party':
 				PartyFriends.toggle();
 				break;
@@ -151,6 +158,19 @@ export function createBasicInfo(config) {
 				break;
 			case 'repute':
 				Reputation.toggle();
+				break;
+			case 'battle':
+				if (PACKETVER.value >= 20111004) {
+					EntryQueue.toggle();
+				}
+				break;
+			case 'tipbox':
+				TipBox.toggle();
+				break;
+			case 'agency':
+				if (PACKETVER.value >= 20191204) {
+					AdventurerAgency.toggle();
+				}
 				break;
 		}
 	}
@@ -266,7 +286,9 @@ export function createBasicInfo(config) {
 			}
 		}
 
-		hideIds.forEach(id => {
+		// The Adventurer's Agency needs the party booking packets of 2019-12-04
+		const hidden = PACKETVER.value >= 20191204 ? hideIds : hideIds.concat('agency');
+		hidden.forEach(id => {
 			const el = root.querySelector(`#${id}`);
 			if (el) {
 				el.style.display = 'none';

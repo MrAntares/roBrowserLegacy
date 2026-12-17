@@ -11099,6 +11099,112 @@ PACKET.ZC.MSG_STATE_CHANGE3 = function PACKET_ZC_MSG_STATE_CHANGE3(fp, end) {
 };
 PACKET.ZC.MSG_STATE_CHANGE3.size = 24;
 
+// Battleground queue (CEntryQueueMgr). Queue names are the 24-byte
+// BattleFieldName of EntryQueueList.lub; the client sends at most 23 of them.
+
+// 0x8d7
+PACKET.CZ.REQ_ENTRY_QUEUE_APPLY = function PACKET_CZ_REQ_ENTRY_QUEUE_APPLY() {
+	this.type = 0; // 1 alone, 2 party, 4 guild
+	this.name = '';
+};
+PACKET.CZ.REQ_ENTRY_QUEUE_APPLY.prototype.build = function () {
+	const pkt = new BinaryWriter(28);
+	pkt.writeShort(0x8d7);
+	pkt.writeUShort(this.type);
+	pkt.writeString(this.name.substring(0, NAME_LENGTH - 1), NAME_LENGTH);
+	return pkt;
+};
+
+// 0x8d8
+PACKET.ZC.ACK_ENTRY_QUEUE_APPLY = function PACKET_ZC_ACK_ENTRY_QUEUE_APPLY(fp, end) {
+	this.result = fp.readUChar();
+	this.name = fp.readString(NAME_LENGTH);
+};
+PACKET.ZC.ACK_ENTRY_QUEUE_APPLY.size = 27;
+
+// 0x8d9
+PACKET.ZC.NOTIFY_ENTRY_QUEUE_APPLY = function PACKET_ZC_NOTIFY_ENTRY_QUEUE_APPLY(fp, end) {
+	this.name = fp.readString(NAME_LENGTH);
+	this.ranking = fp.readLong(); // rAthena: how many are in the queue
+};
+PACKET.ZC.NOTIFY_ENTRY_QUEUE_APPLY.size = 30;
+
+// 0x8da
+PACKET.CZ.REQ_ENTRY_QUEUE_CANCEL = function PACKET_CZ_REQ_ENTRY_QUEUE_CANCEL() {
+	this.name = '';
+};
+PACKET.CZ.REQ_ENTRY_QUEUE_CANCEL.prototype.build = function () {
+	const pkt = new BinaryWriter(26);
+	pkt.writeShort(0x8da);
+	pkt.writeString(this.name.substring(0, NAME_LENGTH - 1), NAME_LENGTH);
+	return pkt;
+};
+
+// 0x8db
+PACKET.ZC.ACK_ENTRY_QUEUE_CANCEL = function PACKET_ZC_ACK_ENTRY_QUEUE_CANCEL(fp, end) {
+	this.result = fp.readUChar();
+	this.name = fp.readString(NAME_LENGTH);
+};
+PACKET.ZC.ACK_ENTRY_QUEUE_CANCEL.size = 27;
+
+// 0x8dc
+PACKET.ZC.NOTIFY_ENTRY_QUEUE_ADMISSION = function PACKET_ZC_NOTIFY_ENTRY_QUEUE_ADMISSION(fp, end) {
+	this.name = fp.readString(NAME_LENGTH);
+};
+PACKET.ZC.NOTIFY_ENTRY_QUEUE_ADMISSION.size = 26;
+
+// 0x8de
+PACKET.ZC.REPLY_ACK_ENTRY_QUEUE_ADMISSION = function PACKET_ZC_REPLY_ACK_ENTRY_QUEUE_ADMISSION(fp, end) {
+	this.result = fp.readUChar();
+	this.name = fp.readString(NAME_LENGTH);
+};
+PACKET.ZC.REPLY_ACK_ENTRY_QUEUE_ADMISSION.size = 27;
+
+// 0x8df
+PACKET.ZC.NOTIFY_LOBBY_ADMISSION = function PACKET_ZC_NOTIFY_LOBBY_ADMISSION(fp, end) {
+	this.name = fp.readString(NAME_LENGTH);
+	this.lobbyName = fp.readString(NAME_LENGTH);
+};
+PACKET.ZC.NOTIFY_LOBBY_ADMISSION.size = 50;
+
+// 0x8e0
+PACKET.CZ.REPLY_LOBBY_ADMISSION = function PACKET_CZ_REPLY_LOBBY_ADMISSION() {
+	this.result = 0; // 1 accept, 2 decline
+	this.name = '';
+	this.lobbyName = '';
+};
+PACKET.CZ.REPLY_LOBBY_ADMISSION.prototype.build = function () {
+	const pkt = new BinaryWriter(51);
+	pkt.writeShort(0x8e0);
+	pkt.writeUChar(this.result);
+	pkt.writeString(this.name.substring(0, NAME_LENGTH - 1), NAME_LENGTH);
+	pkt.writeString(this.lobbyName.substring(0, NAME_LENGTH - 1), NAME_LENGTH);
+	return pkt;
+};
+
+// 0x8e1
+PACKET.ZC.REPLY_ACK_LOBBY_ADMISSION = function PACKET_ZC_REPLY_ACK_LOBBY_ADMISSION(fp, end) {
+	this.result = fp.readUChar();
+	this.name = fp.readString(NAME_LENGTH);
+	this.lobbyName = fp.readString(NAME_LENGTH);
+};
+PACKET.ZC.REPLY_ACK_LOBBY_ADMISSION.size = 51;
+
+// 0x90a
+PACKET.CZ.REQ_ENTRY_QUEUE_RANKING = function PACKET_CZ_REQ_ENTRY_QUEUE_RANKING() {
+	this.name = '';
+};
+PACKET.CZ.REQ_ENTRY_QUEUE_RANKING.prototype.build = function () {
+	const pkt = new BinaryWriter(26);
+	pkt.writeShort(0x90a);
+	pkt.writeString(this.name.substring(0, NAME_LENGTH - 1), NAME_LENGTH);
+	return pkt;
+};
+
+// 0x90e
+PACKET.ZC.ENTRY_QUEUE_INIT = function PACKET_ZC_ENTRY_QUEUE_INIT(fp, end) {};
+PACKET.ZC.ENTRY_QUEUE_INIT.size = 2;
+
 // 0x906
 PACKET.ZC.EQUIPWIN_MICROSCOPE_V3 = function PACKET_ZC_EQUIPWIN_MICROSCOPEV3(fp, end) {
 	this.characterName = fp.readString(NAME_LENGTH);
@@ -14460,6 +14566,63 @@ PACKET.ZC.ACK_REQNAME_BYGID2 = function PACKET_ZC_ACK_REQNAME_BYGID2(fp, end) {
 };
 PACKET.ZC.ACK_REQNAME_BYGID2.size = 32;
 
+// 0xae6
+PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN = function PACKET_CZ_PARTY_REQ_MASTER_TO_JOIN() {
+	this.CID = 0; // the party leader
+	this.AID = 0;
+};
+PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN.prototype.build = function () {
+	const pkt = new BinaryWriter(10);
+	pkt.writeShort(0xae6);
+	pkt.writeULong(this.CID);
+	pkt.writeULong(this.AID);
+	return pkt;
+};
+
+// 0xae7
+PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN = function PACKET_ZC_PARTY_REQ_MASTER_TO_JOIN(fp, end) {
+	// Clients before 2019-12-04 had shorter layouts (30 and 34 bytes); skip them
+	if (end - fp.tell() < 36) {
+		this.legacy = true;
+		return;
+	}
+	this.CID = fp.readULong(); // who asks to join
+	this.AID = fp.readULong();
+	this.name = fp.readString(NAME_LENGTH);
+	this.level = fp.readUShort();
+	this.job = fp.readUShort();
+};
+PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN.size = 38;
+
+// 0xaf8
+PACKET.CZ.PARTY_REQ_ACK_MASTER_TO_JOIN = function PACKET_CZ_PARTY_REQ_ACK_MASTER_TO_JOIN() {
+	this.CID = 0; // who asked to join
+	this.AID = 0;
+	this.accept = 0;
+};
+PACKET.CZ.PARTY_REQ_ACK_MASTER_TO_JOIN.prototype.build = function () {
+	const pkt = new BinaryWriter(11);
+	pkt.writeShort(0xaf8);
+	pkt.writeULong(this.CID);
+	pkt.writeULong(this.AID);
+	pkt.writeUChar(this.accept);
+	return pkt;
+};
+
+// 0xafa
+PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER = function PACKET_ZC_PARTY_JOIN_REQ_ACK_FROM_MASTER(fp, end) {
+	// Clients before 2019-12-04 had a 54-byte layout; skip it
+	if (end - fp.tell() < 56) {
+		this.legacy = true;
+		return;
+	}
+	this.playerName = fp.readString(NAME_LENGTH); // the party leader
+	this.partyName = fp.readString(NAME_LENGTH);
+	this.AID = fp.readULong(); // the party leader
+	this.result = fp.readULong();
+};
+PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER.size = 58;
+
 // 0xafb
 PACKET.ZC.AUTOSPELLLIST2 = function PACKET_ZC_AUTOSPELLLIST2(fp, end) {
 	const count = (end - fp.tell()) >> 2;
@@ -16368,6 +16531,34 @@ PACKET.ZC.CONFIG_INFO_ALL = function PACKET_ZC_CONFIG_INFO_ALL(fp, end) {
 	this.costume = fp.readULong();
 };
 PACKET.ZC.CONFIG_INFO_ALL.size = 10;
+
+// 0x0a77 - CZ_VIEW_CAMERAINFO: /viewpointvalue (action 1) or /setcamera (action 0, the view to set)
+PACKET.CZ.VIEW_CAMERAINFO = function PACKET_CZ_VIEW_CAMERAINFO() {
+	this.action = 0;
+	this.range = 0;
+	this.rotation = 0;
+	this.latitude = 0;
+};
+PACKET.CZ.VIEW_CAMERAINFO.prototype.build = function () {
+	const pkt_len = 2 + 1 + 4 * 3;
+	const pkt_buf = new BinaryWriter(pkt_len);
+
+	pkt_buf.writeShort(0xa77);
+	pkt_buf.writeUChar(this.action);
+	pkt_buf.writeFloat(this.range);
+	pkt_buf.writeFloat(this.rotation);
+	pkt_buf.writeFloat(this.latitude);
+	return pkt_buf;
+};
+
+// 0x0a78 - ZC_VIEW_CAMERAINFO: action 1 toggles the camera info window, 0 sets the camera
+PACKET.ZC.VIEW_CAMERAINFO = function PACKET_ZC_VIEW_CAMERAINFO(fp) {
+	this.action = fp.readUChar();
+	this.range = fp.readFloat();
+	this.rotation = fp.readFloat();
+	this.latitude = fp.readFloat();
+};
+PACKET.ZC.VIEW_CAMERAINFO.size = 15;
 
 /**
  * Export

@@ -109,10 +109,12 @@ describe('Client GPU upload deferral during WebGL context loss', () => {
 		Client.resumePendingGpuUploads();
 		await new Promise(r => setTimeout(r, 10));
 
-		expect(restoredGL.createTexture).toHaveBeenCalledTimes(1);
+		// Frame textures are uploaded lazily on first `.texture` access (SpriteAtlas handles batched frames)
 		expect(loaded).toHaveLength(2);
+		expect(restoredGL.createTexture).toHaveBeenCalledTimes(0);
 		expect(loaded[0].frames[0].texture).toEqual({ id: 1 });
 		expect(MemoryManager.get('sprite/monster.spr').frames[0].texture).toEqual({ id: 1 });
+		expect(restoredGL.createTexture).toHaveBeenCalledTimes(1);
 	});
 
 	it('defers palette uploads delivered during context loss until restored', async () => {
