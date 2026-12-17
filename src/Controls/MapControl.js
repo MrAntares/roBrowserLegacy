@@ -33,6 +33,7 @@ import Events from 'Core/Events.js';
 import CaptchaSelector from 'UI/Components/Captcha/CaptchaSelector.js';
 import MovementController from 'Engine/MapEngine/MovementController.js';
 import ChatRoom from 'UI/Components/ChatRoom/ChatRoom.js';
+import QuickSlot from 'UI/Components/QuickSlot/QuickSlot.js';
 import 'Controls/ScreenShot.js';
 
 /**
@@ -325,6 +326,12 @@ function onDrop(event) {
 			const el = comp.ui[0] || comp.ui;
 			el.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
 		}
+	}
+
+	// A quick slot dragged onto the map (CGameMode: drag from DRAG_QUICKSLOT)
+	if (data.from === 'QuickSlot') {
+		QuickSlot.onDropOnMap(data);
+		return;
 	}
 
 	// Just support items ?
