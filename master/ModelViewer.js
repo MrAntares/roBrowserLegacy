@@ -106245,7 +106245,7 @@ function fetchFile$3(path) {
 *
 * @returns {Promise<boolean>} whether it ran
 */
-async function runFile$1(vm, path) {
+async function runFile(vm, path) {
 	const data = await fetchFile$3(path);
 	if (!data) return false;
 	vm.mountFile(path, data);
@@ -106312,11 +106312,11 @@ function reset$3() {
 async function load$5(luaPath, vm) {
 	reset$3();
 	vm = vm || await createVm$3();
-	for (const file of DATA_FILES) await runFile$1(vm, luaPath + file);
-	const useNew = await runFile$1(vm, luaPath + "spreditinfo/_new_2dlayerdir_f.lub");
-	if (useNew) for (const file of NEW_FILES) await runFile$1(vm, luaPath + file);
+	for (const file of DATA_FILES) await runFile(vm, luaPath + file);
+	const useNew = await runFile(vm, luaPath + "spreditinfo/_new_2dlayerdir_f.lub");
+	if (useNew) for (const file of NEW_FILES) await runFile(vm, luaPath + file);
 	bind$2(vm, useNew);
-	for (const file of ALPHA_FILES) await runFile$1(vm, luaPath + file);
+	for (const file of ALPHA_FILES) await runFile(vm, luaPath + file);
 	await loadRobeAlpha(vm);
 	return !!state$1.drawOnTop;
 }
@@ -141806,6 +141806,9 @@ var init_ParsedTableCache = __esmMin((() => {
 			const remoteBase = Configs.get("luaRemoteBaseUrl", "") || "";
 			return `${paths.join(";")}|${remoteBase}`;
 		}
+		static runSerializedForLuaVm(lua, task) {
+			return runSerializedForLuaVm(lua, task);
+		}
 		/**
 		* Convenience wrapper around `getOrParse` for Lua `.lub`/`.lua` table loaders.
 		* Automatically tracks resolved and missing Lua module/file lookups via `LuaModuleLoader`
@@ -143974,10 +143977,32 @@ function createSkillLoaders(DB, getUserCharpage) {
 									})
 								end
 							`);
+						const detachLuaValue = (value) => {
+							if (value === null || value === void 0) return value;
+							if (value instanceof Uint8Array) return userStringDecoder.decode(value, userCharpage);
+							if (typeof value !== "object") return value;
+							if (typeof value.$detach === "function") return detachLuaValue(value.$detach());
+							if (value instanceof Map) {
+								const entries = Array.from(value.entries()).map(([k, v]) => [detachLuaValue(k), detachLuaValue(v)]);
+								if (entries.length === 0) return {};
+								if (entries.every(([k]) => typeof k === "number" && Number.isInteger(k) && k >= 1)) {
+									entries.sort((a, b) => a[0] - b[0]);
+									if (entries.every(([k], idx) => k === idx + 1)) return entries.map(([, v]) => v);
+								}
+								const obj = {};
+								for (const [k, v] of entries) obj[k] = v;
+								return obj;
+							}
+							if (Array.isArray(value)) return value.map(detachLuaValue);
+							const obj = {};
+							for (const [k, v] of Object.entries(value)) obj[k] = detachLuaValue(v);
+							return obj;
+						};
 						ctx.AddSkillInfo = (skillId, resName, skillName, maxLv, spAmount, bSeperateLv, attackRange, skillScale) => {
 							const toArray = (v) => {
-								if (Array.isArray(v)) return v;
-								if (typeof v === "object" && v !== null) return Object.keys(v).map(Number).sort((a, b) => a - b).map((k) => v[k]);
+								const plain = detachLuaValue(v);
+								if (Array.isArray(plain)) return plain;
+								if (typeof plain === "object" && plain !== null) return Object.keys(plain).map(Number).filter((n) => !Number.isNaN(n)).sort((a, b) => a - b).map((k) => plain[k]);
 								return [];
 							};
 							skills[skillId] = {
@@ -143987,10 +144012,32 @@ function createSkillLoaders(DB, getUserCharpage) {
 								SpAmount: toArray(spAmount),
 								bSeperateLv,
 								AttackRange: toArray(attackRange),
-								SkillScale: skillScale,
+								SkillScale: detachLuaValue(skillScale) ?? {},
 								NeedSkillList: {},
 								_NeedSkillList: []
 							};
+							return 1;
+						};
+						ctx.AddSkillSpAmount = (skillId, sp) => {
+							if (skills[skillId]) skills[skillId].SpAmount.push(sp);
+							return 1;
+						};
+						ctx.AddSkillAttackRange = (skillId, range) => {
+							if (skills[skillId]) skills[skillId].AttackRange.push(range);
+							return 1;
+						};
+						const skillScaleEntries = /* @__PURE__ */ new Map();
+						ctx.AddSkillScale = (skillId, level, x, y, isNamed) => {
+							if (!skills[skillId]) return 1;
+							let list = skillScaleEntries.get(skillId);
+							if (!list) {
+								list = [];
+								skillScaleEntries.set(skillId, list);
+							}
+							list.push([level, isNamed ? {
+								x,
+								y
+							} : [x, y]]);
 							return 1;
 						};
 						ctx.SetSkillPassive = (skillId) => {
@@ -144007,10 +144054,29 @@ function createSkillLoaders(DB, getUserCharpage) {
 							return 1;
 						};
 						await bindSkidToLua(lua, skidSnapshot);
+						let skillInfoMounted = false;
 						try {
-							lua.mountFile("skillinfolist.lub", buffer);
+							lua.mountFile("skillinfolist.lub", LuaModuleLoader.normalizeBuffer(buffer));
+							skillInfoMounted = true;
 							await lua.doFile("skillinfolist.lub");
 							lua.doStringSync(`
+									local function sorted_numeric_keys(tbl)
+										local keys = {}
+										if type(tbl) ~= "table" then
+											return keys
+										end
+										for k in pairs(tbl) do
+											local n = tonumber(k)
+											if n ~= nil then
+												keys[#keys + 1] = k
+											end
+										end
+										table.sort(keys, function(a, b)
+											return tonumber(a) < tonumber(b)
+										end)
+										return keys
+									end
+
 									function main_skillInfoList()
 										if not SKILL_INFO_LIST then
 											return false, "Error: SKILL_INFO_LIST is nil or not a table"
@@ -144020,14 +144086,36 @@ function createSkillLoaders(DB, getUserCharpage) {
 											local resName = skillData[1] or ""
 											local skillName = skillData.SkillName or ""
 											local maxLv = skillData.MaxLv or 1
-											local spAmount = skillData.SpAmount or {}
 											local bSeperateLv = skillData.bSeperateLv or false
-											local attackRange = skillData.AttackRange or {}
-											local skillScale = skillData.SkillScale or {}
 
-											result, msg = AddSkillInfo(skillId, resName, skillName, maxLv, spAmount, bSeperateLv, attackRange, skillScale)
+											result, msg = AddSkillInfo(skillId, resName, skillName, maxLv, nil, bSeperateLv, nil, nil)
 											if not result then
 												return false, msg
+											end
+
+											if type(skillData.SpAmount) == "table" then
+												for _, k in ipairs(sorted_numeric_keys(skillData.SpAmount)) do
+													AddSkillSpAmount(skillId, skillData.SpAmount[k])
+												end
+											end
+
+											if type(skillData.AttackRange) == "table" then
+												for _, k in ipairs(sorted_numeric_keys(skillData.AttackRange)) do
+													AddSkillAttackRange(skillId, skillData.AttackRange[k])
+												end
+											end
+
+											if type(skillData.SkillScale) == "table" then
+												for _, k in ipairs(sorted_numeric_keys(skillData.SkillScale)) do
+													local scale = skillData.SkillScale[k]
+													if type(scale) == "table" then
+														if scale.x ~= nil or scale.y ~= nil then
+															AddSkillScale(skillId, tonumber(k), scale.x, scale.y, true)
+														elseif scale[1] ~= nil or scale[2] ~= nil then
+															AddSkillScale(skillId, tonumber(k), scale[1], scale[2], false)
+														end
+													end
+												end
 											end
 
 											if skillData.IsPassive == true then
@@ -144059,7 +144147,19 @@ function createSkillLoaders(DB, getUserCharpage) {
 									main_skillInfoList()
 								`);
 						} finally {
-							lua.unmountFile("skillinfolist.lub");
+							if (skillInfoMounted) try {
+								lua.unmountFile("skillinfolist.lub");
+							} catch (_err) {}
+						}
+						for (const [skillId, entries] of skillScaleEntries.entries()) {
+							if (!skills[skillId] || entries.length === 0) continue;
+							entries.sort((a, b) => a[0] - b[0]);
+							if (entries.every(([lvl], idx) => lvl === idx + 1)) skills[skillId].SkillScale = entries.map(([, val]) => val);
+							else {
+								const scaleObj = {};
+								for (const [lvl, val] of entries) scaleObj[lvl] = val;
+								skills[skillId].SkillScale = scaleObj;
+							}
 						}
 						return skills;
 					}
@@ -144132,8 +144232,11 @@ function createSkillLoaders(DB, getUserCharpage) {
 							if (jobs[jobId]) jobs[jobId][skillId] = Number(pos);
 							return 1;
 						};
+						let inheritMounted = false;
+						let treeMounted = false;
 						try {
 							lua.mountFile("jobinheritlist.lub", inheritBuffer);
+							inheritMounted = true;
 							await lua.doFile("jobinheritlist.lub");
 							lua.doStringSync(`
 									JobSkillTab = {}
@@ -144163,6 +144266,7 @@ function createSkillLoaders(DB, getUserCharpage) {
 									end
 								`);
 							lua.mountFile("skilltreeview.lub", buffer);
+							treeMounted = true;
 							await lua.doFile("skilltreeview.lub");
 							lua.doStringSync(`
 									function main_skillTreeView()
@@ -144189,8 +144293,12 @@ function createSkillLoaders(DB, getUserCharpage) {
 									main_skillTreeView()
 								`);
 						} finally {
-							lua.unmountFile("skilltreeview.lub");
-							lua.unmountFile("jobinheritlist.lub");
+							if (treeMounted) try {
+								lua.unmountFile("skilltreeview.lub");
+							} catch (_err) {}
+							if (inheritMounted) try {
+								lua.unmountFile("jobinheritlist.lub");
+							} catch (_err) {}
 						}
 						return {
 							jobs,
@@ -144218,6 +144326,7 @@ function createSkillLoaders(DB, getUserCharpage) {
 var SKILL_INFO_PARSER_VERSION, SKILL_TREE_PARSER_VERSION;
 var init_SkillLoaders = __esmMin((() => {
 	init_CodepageManager();
+	init_LuaModuleLoader();
 	init_LuaRuntime();
 	init_ParsedTableCache();
 	init_JobConst();
@@ -144226,7 +144335,7 @@ var init_SkillLoaders = __esmMin((() => {
 	init_SkillTreeView();
 	init_SkillTreeMerge();
 	init_Client();
-	SKILL_INFO_PARSER_VERSION = 3;
+	SKILL_INFO_PARSER_VERSION = 4;
 	SKILL_TREE_PARSER_VERSION = 2;
 }));
 // src/DB/Items/SelectPackageItemTable.js
@@ -340046,13 +340155,14 @@ function luaString(value) {
 function loadFile(path) {
 	return new Promise((resolve, reject) => Client.loadFile(path, resolve, reject));
 }
-async function runFile(path, name) {
-	const buffer = await loadFile(path + name);
+async function runBuffer(name, buffer) {
 	lua.mountFile(name, buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer);
 	try {
 		await lua.doFile(name);
 	} finally {
-		lua.unmountFile(name);
+		try {
+			lua.unmountFile(name);
+		} catch (_err) {}
 	}
 }
 /**
@@ -340064,19 +340174,31 @@ async function runFile(path, name) {
 async function loadHatEffectInfo(luaPath, onEnd) {
 	const path = luaPath + "hateffectinfo/";
 	try {
-		lua.ctx.MessageBox = (message) => {
-			console.warn("[HatEffect] " + luaString(message));
-			return 1;
-		};
-		for (const name of HAT_EFFECT_FILES) await runFile(path, name).catch((error) => console.warn("[HatEffect] " + name, error));
-		const keys = lua.doStringSync(`
-			local keys = {}
-			for id in pairs(hatEffectTable or {}) do
-				keys[#keys + 1] = id
-			end
-			return table.concat(keys, ',')
-		`);
-		for (const id of luaString(keys || "").split(",")) if (id !== "") hatEffectKeys.add(Number(id));
+		const loadedFiles = [];
+		for (const name of HAT_EFFECT_FILES) try {
+			const buffer = await loadFile(path + name);
+			loadedFiles.push({
+				name,
+				buffer
+			});
+		} catch (error) {
+			console.warn("[HatEffect] " + name, error);
+		}
+		await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+			lua.ctx.MessageBox = (message) => {
+				console.warn("[HatEffect] " + luaString(message));
+				return 1;
+			};
+			for (const { name, buffer } of loadedFiles) await runBuffer(name, buffer).catch((error) => console.warn("[HatEffect] " + name, error));
+			const keys = lua.doStringSync(`
+				local keys = {}
+				for id in pairs(hatEffectTable or {}) do
+					keys[#keys + 1] = id
+				end
+				return table.concat(keys, ',')
+			`);
+			for (const id of luaString(keys || "").split(",")) if (id !== "") hatEffectKeys.add(Number(id));
+		});
 		hatScriptLoaded = true;
 	} catch (error) {
 		console.error("[HatEffect] load error", error);
@@ -340091,6 +340213,7 @@ var HAT_SCRIPT_FUNCTIONS, HAT_EFFECT_FILES, hatScriptLoaded, hatEffectKeys, answ
 var init_HatEffectLoader = __esmMin((() => {
 	init_CodepageManager();
 	init_LuaRuntime();
+	init_ParsedTableCache();
 	init_Client();
 	HAT_SCRIPT_FUNCTIONS = /* @__PURE__ */ new Set([
 		"GetEffectType",
@@ -409740,54 +409863,58 @@ function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 	function loadItemReformFile(filename, callback, onEnd) {
 		Client.loadFile(filename, async function(file) {
 			try {
-				console.log("Loading file \"" + filename + "\"...");
-				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				const ctx = lua.ctx;
-				ctx.AddReformInfo = (key, BaseItem, ResultItem, NeedRefineMin, NeedRefineMax, NeedOptionNumMin, IsEmptySocket, ChangeRefineValue, RandomOptionCode, PreserveSocketItem, PreserveGrade) => {
-					const decoded_BaseItem = BaseItem && BaseItem.length > 1 ? userStringDecoder.decode(BaseItem) : null;
-					const decoded_ResultItem = ResultItem && ResultItem.length > 1 ? userStringDecoder.decode(ResultItem) : null;
-					const decoded_RandomOptionCode = RandomOptionCode && RandomOptionCode.length > 1 ? userStringDecoder.decode(RandomOptionCode) : null;
-					ItemReformTable.ReformInfo[key] = {
-						BaseItem: decoded_BaseItem,
-						BaseItemId: DB.getItemIdfromBase(decoded_BaseItem),
-						ResultItem: decoded_ResultItem,
-						ResultItemId: DB.getItemIdfromBase(decoded_ResultItem),
-						NeedRefineMin,
-						NeedRefineMax,
-						NeedOptionNumMin,
-						IsEmptySocket,
-						ChangeRefineValue,
-						RandomOptionCode: decoded_RandomOptionCode,
-						PreserveSocketItem,
-						PreserveGrade,
-						Materials: [],
-						InformationString: []
-					};
-					return 1;
-				};
-				ctx.ReformInfoAddInformationString = (key, string) => {
-					const decoded_string = string && string.length > 1 ? userStringDecoder.decode(string, resolveUserCharpage()) : null;
-					ItemReformTable.ReformInfo[key].InformationString.push(decoded_string);
-					return 1;
-				};
-				ctx.ReformInfoAddMaterial = (key, Material, Amount) => {
-					const decoded_Material = Material && Material.length > 1 ? userStringDecoder.decode(Material) : null;
-					ItemReformTable.ReformInfo[key].Materials.push({
-						Material: decoded_Material,
-						Amount,
-						MaterialItemID: DB.getItemIdfromBase(decoded_Material)
-					});
-					return 1;
-				};
-				ctx.AddReformItem = (baseItem, itemID) => {
-					const decoded_baseItem = baseItem && baseItem.length > 1 ? userStringDecoder.decode(baseItem) : null;
-					if (!ItemReformTable.ReformItemList[decoded_baseItem]) ItemReformTable.ReformItemList[decoded_baseItem] = [];
-					ItemReformTable.ReformItemList[decoded_baseItem].push(itemID);
-					return 1;
-				};
-				lua.mountFile("ItemReformSystem.lub", buffer);
-				await lua.doFile("ItemReformSystem.lub");
-				lua.doStringSync(`
+				await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+					let mounted = false;
+					try {
+						console.log("Loading file \"" + filename + "\"...");
+						const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+						const ctx = lua.ctx;
+						ctx.AddReformInfo = (key, BaseItem, ResultItem, NeedRefineMin, NeedRefineMax, NeedOptionNumMin, IsEmptySocket, ChangeRefineValue, RandomOptionCode, PreserveSocketItem, PreserveGrade) => {
+							const decoded_BaseItem = BaseItem && BaseItem.length > 1 ? userStringDecoder.decode(BaseItem) : null;
+							const decoded_ResultItem = ResultItem && ResultItem.length > 1 ? userStringDecoder.decode(ResultItem) : null;
+							const decoded_RandomOptionCode = RandomOptionCode && RandomOptionCode.length > 1 ? userStringDecoder.decode(RandomOptionCode) : null;
+							ItemReformTable.ReformInfo[key] = {
+								BaseItem: decoded_BaseItem,
+								BaseItemId: DB.getItemIdfromBase(decoded_BaseItem),
+								ResultItem: decoded_ResultItem,
+								ResultItemId: DB.getItemIdfromBase(decoded_ResultItem),
+								NeedRefineMin,
+								NeedRefineMax,
+								NeedOptionNumMin,
+								IsEmptySocket,
+								ChangeRefineValue,
+								RandomOptionCode: decoded_RandomOptionCode,
+								PreserveSocketItem,
+								PreserveGrade,
+								Materials: [],
+								InformationString: []
+							};
+							return 1;
+						};
+						ctx.ReformInfoAddInformationString = (key, string) => {
+							const decoded_string = string && string.length > 1 ? userStringDecoder.decode(string, resolveUserCharpage()) : null;
+							ItemReformTable.ReformInfo[key].InformationString.push(decoded_string);
+							return 1;
+						};
+						ctx.ReformInfoAddMaterial = (key, Material, Amount) => {
+							const decoded_Material = Material && Material.length > 1 ? userStringDecoder.decode(Material) : null;
+							ItemReformTable.ReformInfo[key].Materials.push({
+								Material: decoded_Material,
+								Amount,
+								MaterialItemID: DB.getItemIdfromBase(decoded_Material)
+							});
+							return 1;
+						};
+						ctx.AddReformItem = (baseItem, itemID) => {
+							const decoded_baseItem = baseItem && baseItem.length > 1 ? userStringDecoder.decode(baseItem) : null;
+							if (!ItemReformTable.ReformItemList[decoded_baseItem]) ItemReformTable.ReformItemList[decoded_baseItem] = [];
+							ItemReformTable.ReformItemList[decoded_baseItem].push(itemID);
+							return 1;
+						};
+						lua.mountFile("ItemReformSystem.lub", buffer);
+						mounted = true;
+						await lua.doFile("ItemReformSystem.lub");
+						lua.doStringSync(`
 						function main_itemReform()
 							for key, value in pairs(ReformInfo) do
 								result, msg = AddReformInfo(key, value.BaseItem, value.ResultItem, value.NeedRefineMin, value.NeedRefineMax, value.NeedOptionNumMin, value.IsEmptySocket, value.ChangeRefineValue, value.RandomOptionCode, value.PreserveSocketItem, value.PreserveGrade)
@@ -409822,10 +409949,15 @@ function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 						end
                         main_itemReform()
 					`);
+					} finally {
+						if (mounted) try {
+							lua.unmountFile("ItemReformSystem.lub");
+						} catch (_err) {}
+					}
+				});
 			} catch (error) {
 				console.error("[loadItemReformFile] Error: ", error);
 			} finally {
-				lua.unmountFile("ItemReformSystem.lub");
 				onEnd();
 			}
 		}, onEnd);
@@ -409834,246 +409966,251 @@ function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 		const normalizedBase = basePath.replace(/\.(lub|lua)$/i, "");
 		const defFile = normalizedBase + "_f.lub";
 		const listFile = normalizedBase + ".lub";
-		Client.loadFile(defFile, async function(file) {
-			try {
-				console.log("Loading file \"" + defFile + "\"...");
-				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				const ctx = lua.ctx;
-				clearTable(EnchantListTable);
-				const decodeLuaString = (value) => {
-					if (value == null) return null;
-					if (typeof value === "string") return value;
-					if (value instanceof Uint8Array) return userStringDecoder.decode(value);
-					if (value instanceof ArrayBuffer) return userStringDecoder.decode(new Uint8Array(value));
-					return String(value);
-				};
-				const resolveItem = (baseName) => ({
-					base: baseName,
-					id: DB.getItemIdfromBase(baseName) || 0
-				});
-				const ensureGroup = (id) => {
-					const key = Number(id);
-					if (!EnchantListTable[key]) EnchantListTable[key] = {
-						id: key,
-						slotOrder: [],
-						targetItems: [],
-						condition: {
-							minRefine: 0,
-							minGrade: 0
-						},
-						allowRandomOption: true,
-						reset: {
-							enabled: false,
-							rate: 0,
-							zeny: 0,
-							materials: []
-						},
-						caution: "",
-						slots: {}
-					};
-					return EnchantListTable[key];
-				};
-				const ensureSlot = (group, slotNum) => {
-					const key = Number(slotNum);
-					if (!group.slots[key]) group.slots[key] = {
-						slot: key,
-						require: {
-							zeny: 0,
-							materials: []
-						},
-						successRate: 0,
-						gradeBonus: {},
-						random: {},
-						perfect: {},
-						upgrade: {}
-					};
-					return group.slots[key];
-				};
-				ctx.MessageBox = (message) => {
-					console.error("[loadEnchantListFile] " + decodeLuaString(message));
-					return 1;
-				};
-				ctx.C_GetSlotCount = (itemDb) => {
-					const baseName = decodeLuaString(itemDb);
-					const itemId = DB.getItemIdfromBase(baseName);
-					const item = itemId ? ItemTable_default[itemId] : null;
-					return item && item.slotCount ? Number(item.slotCount) : 0;
-				};
-				ctx.MAX_SLOT_NUM = 4;
-				ctx.MAX_MATERIAL_NUM = 10;
-				ctx.MAX_REFINE_LEVEL = 20;
-				ctx.MAX_GRADE_LEVEL = 4;
-				ctx.IS_CLIENT = true;
-				ctx.AddEnchantGroup = (enchantId) => {
-					ensureGroup(enchantId);
-					return 1;
-				};
-				ctx.AddEnchantSlotOrder = (enchantId, slotNum) => {
-					ensureGroup(enchantId).slotOrder.push(Number(slotNum));
-					return 1;
-				};
-				ctx.AddEnchantTargetItem = (enchantId, itemDb) => {
-					const group = ensureGroup(enchantId);
-					const baseName = decodeLuaString(itemDb);
-					group.targetItems.push(resolveItem(baseName));
-					return 1;
-				};
-				ctx.SetEnchantCondition = (enchantId, minRefine, minGrade) => {
-					const group = ensureGroup(enchantId);
-					group.condition = {
-						minRefine,
-						minGrade
-					};
-					return 1;
-				};
-				ctx.SetEnchantRandomOption = (enchantId, allow) => {
-					const group = ensureGroup(enchantId);
-					group.allowRandomOption = !!allow;
-					return 1;
-				};
-				ctx.SetEnchantReset = (enchantId, enabled, rate, zeny) => {
-					const group = ensureGroup(enchantId);
-					group.reset = {
-						enabled: !!enabled,
-						rate,
-						zeny,
-						materials: []
-					};
-					return 1;
-				};
-				ctx.SetEnchantCaution = (enchantId, message) => {
-					const group = ensureGroup(enchantId);
-					group.caution = userStringDecoder.decode(message, resolveUserCharpage());
-					return 1;
-				};
-				ctx.AddEnchantResetMaterial = (enchantId, itemDb, count) => {
-					const group = ensureGroup(enchantId);
-					const baseName = decodeLuaString(itemDb);
-					if (!group.reset) group.reset = {
-						enabled: false,
-						rate: 0,
-						zeny: 0,
-						materials: []
-					};
-					group.reset.materials.push({
-						...resolveItem(baseName),
-						count
-					});
-					return 1;
-				};
-				ctx.AddEnchantSlot = (enchantId, slotNum) => {
-					const group = ensureGroup(enchantId);
-					ensureSlot(group, slotNum);
-					return 1;
-				};
-				ctx.SetEnchantRequire = (enchantId, slotNum, zeny) => {
-					const group = ensureGroup(enchantId);
-					const slot = ensureSlot(group, slotNum);
-					slot.require = {
-						zeny,
-						materials: []
-					};
-					return 1;
-				};
-				ctx.AddEnchantRequireMaterial = (enchantId, slotNum, itemDb, count) => {
-					const group = ensureGroup(enchantId);
-					const slot = ensureSlot(group, slotNum);
-					const baseName = decodeLuaString(itemDb);
-					slot.require.materials.push({
-						...resolveItem(baseName),
-						count
-					});
-					return 1;
-				};
-				ctx.SetEnchantSuccessRate = (enchantId, slotNum, rate) => {
-					const group = ensureGroup(enchantId);
-					const slot = ensureSlot(group, slotNum);
-					slot.successRate = rate;
-					return 1;
-				};
-				ctx.AddEnchantGradeBonus = (enchantId, slotNum, grade, bonus) => {
-					const group = ensureGroup(enchantId);
-					const slot = ensureSlot(group, slotNum);
-					slot.gradeBonus[grade] = bonus;
-					return 1;
-				};
-				ctx.AddEnchantRate = (enchantId, slotNum, grade, itemDb, rate) => {
-					const group = ensureGroup(enchantId);
-					const slot = ensureSlot(group, slotNum);
-					const baseName = decodeLuaString(itemDb);
-					if (!slot.random[grade]) slot.random[grade] = [];
-					slot.random[grade].push({
-						...resolveItem(baseName),
-						rate
-					});
-					return 1;
-				};
-				ctx.AddPerfectEnchant = (enchantId, slotNum, itemDb, zeny) => {
-					const group = ensureGroup(enchantId);
-					const slot = ensureSlot(group, slotNum);
-					const baseName = decodeLuaString(itemDb);
-					slot.perfect[baseName] = {
-						...resolveItem(baseName),
-						zeny,
-						materials: []
-					};
-					return 1;
-				};
-				ctx.AddPerfectEnchantMaterial = (enchantId, slotNum, itemDb, matDb, count) => {
-					const group = ensureGroup(enchantId);
-					const slot = ensureSlot(group, slotNum);
-					const baseName = decodeLuaString(itemDb);
-					const matName = decodeLuaString(matDb);
-					if (!slot.perfect[baseName]) slot.perfect[baseName] = {
-						...resolveItem(baseName),
-						zeny: 0,
-						materials: []
-					};
-					slot.perfect[baseName].materials.push({
-						...resolveItem(matName),
-						count
-					});
-					return 1;
-				};
-				ctx.AddUpgradeEnchant = (enchantId, slotNum, itemDb, resultDb, zeny) => {
-					const group = ensureGroup(enchantId);
-					const slot = ensureSlot(group, slotNum);
-					const baseName = decodeLuaString(itemDb);
-					const resultName = decodeLuaString(resultDb);
-					slot.upgrade[baseName] = {
-						...resolveItem(baseName),
-						result: resolveItem(resultName),
-						zeny,
-						materials: []
-					};
-					return 1;
-				};
-				ctx.AddUpgradeEnchantMaterial = (enchantId, slotNum, itemDb, matDb, count) => {
-					const group = ensureGroup(enchantId);
-					const slot = ensureSlot(group, slotNum);
-					const baseName = decodeLuaString(itemDb);
-					const matName = decodeLuaString(matDb);
-					if (!slot.upgrade[baseName]) slot.upgrade[baseName] = {
-						...resolveItem(baseName),
-						result: resolveItem(baseName),
-						zeny: 0,
-						materials: []
-					};
-					slot.upgrade[baseName].materials.push({
-						...resolveItem(matName),
-						count
-					});
-					return 1;
-				};
-				lua.mountFile("EnchantList_f.lub", buffer);
-				await lua.doFile("EnchantList_f.lub");
-				Client.loadFile(listFile, async function(fileList) {
-					try {
-						console.log("Loading file \"" + listFile + "\"...");
-						const listBuffer = fileList instanceof ArrayBuffer ? new Uint8Array(fileList) : fileList;
-						lua.mountFile("EnchantList.lub", listBuffer);
-						await lua.doFile("EnchantList.lub");
-						lua.doStringSync(`
+		Client.loadFile(defFile, function(file) {
+			Client.loadFile(listFile, async function(fileList) {
+				try {
+					await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+						let defMounted = false;
+						let listMounted = false;
+						try {
+							console.log("Loading file \"" + defFile + "\"...");
+							const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+							const ctx = lua.ctx;
+							clearTable(EnchantListTable);
+							const decodeLuaString = (value) => {
+								if (value == null) return null;
+								if (typeof value === "string") return value;
+								if (value instanceof Uint8Array) return userStringDecoder.decode(value);
+								if (value instanceof ArrayBuffer) return userStringDecoder.decode(new Uint8Array(value));
+								return String(value);
+							};
+							const resolveItem = (baseName) => ({
+								base: baseName,
+								id: DB.getItemIdfromBase(baseName) || 0
+							});
+							const ensureGroup = (id) => {
+								const key = Number(id);
+								if (!EnchantListTable[key]) EnchantListTable[key] = {
+									id: key,
+									slotOrder: [],
+									targetItems: [],
+									condition: {
+										minRefine: 0,
+										minGrade: 0
+									},
+									allowRandomOption: true,
+									reset: {
+										enabled: false,
+										rate: 0,
+										zeny: 0,
+										materials: []
+									},
+									caution: "",
+									slots: {}
+								};
+								return EnchantListTable[key];
+							};
+							const ensureSlot = (group, slotNum) => {
+								const key = Number(slotNum);
+								if (!group.slots[key]) group.slots[key] = {
+									slot: key,
+									require: {
+										zeny: 0,
+										materials: []
+									},
+									successRate: 0,
+									gradeBonus: {},
+									random: {},
+									perfect: {},
+									upgrade: {}
+								};
+								return group.slots[key];
+							};
+							ctx.MessageBox = (message) => {
+								console.error("[loadEnchantListFile] " + decodeLuaString(message));
+								return 1;
+							};
+							ctx.C_GetSlotCount = (itemDb) => {
+								const baseName = decodeLuaString(itemDb);
+								const itemId = DB.getItemIdfromBase(baseName);
+								const item = itemId ? ItemTable_default[itemId] : null;
+								return item && item.slotCount ? Number(item.slotCount) : 0;
+							};
+							ctx.MAX_SLOT_NUM = 4;
+							ctx.MAX_MATERIAL_NUM = 10;
+							ctx.MAX_REFINE_LEVEL = 20;
+							ctx.MAX_GRADE_LEVEL = 4;
+							ctx.IS_CLIENT = true;
+							ctx.AddEnchantGroup = (enchantId) => {
+								ensureGroup(enchantId);
+								return 1;
+							};
+							ctx.AddEnchantSlotOrder = (enchantId, slotNum) => {
+								ensureGroup(enchantId).slotOrder.push(Number(slotNum));
+								return 1;
+							};
+							ctx.AddEnchantTargetItem = (enchantId, itemDb) => {
+								const group = ensureGroup(enchantId);
+								const baseName = decodeLuaString(itemDb);
+								group.targetItems.push(resolveItem(baseName));
+								return 1;
+							};
+							ctx.SetEnchantCondition = (enchantId, minRefine, minGrade) => {
+								const group = ensureGroup(enchantId);
+								group.condition = {
+									minRefine,
+									minGrade
+								};
+								return 1;
+							};
+							ctx.SetEnchantRandomOption = (enchantId, allow) => {
+								const group = ensureGroup(enchantId);
+								group.allowRandomOption = !!allow;
+								return 1;
+							};
+							ctx.SetEnchantReset = (enchantId, enabled, rate, zeny) => {
+								const group = ensureGroup(enchantId);
+								group.reset = {
+									enabled: !!enabled,
+									rate,
+									zeny,
+									materials: []
+								};
+								return 1;
+							};
+							ctx.SetEnchantCaution = (enchantId, message) => {
+								const group = ensureGroup(enchantId);
+								group.caution = userStringDecoder.decode(message, resolveUserCharpage());
+								return 1;
+							};
+							ctx.AddEnchantResetMaterial = (enchantId, itemDb, count) => {
+								const group = ensureGroup(enchantId);
+								const baseName = decodeLuaString(itemDb);
+								if (!group.reset) group.reset = {
+									enabled: false,
+									rate: 0,
+									zeny: 0,
+									materials: []
+								};
+								group.reset.materials.push({
+									...resolveItem(baseName),
+									count
+								});
+								return 1;
+							};
+							ctx.AddEnchantSlot = (enchantId, slotNum) => {
+								const group = ensureGroup(enchantId);
+								ensureSlot(group, slotNum);
+								return 1;
+							};
+							ctx.SetEnchantRequire = (enchantId, slotNum, zeny) => {
+								const group = ensureGroup(enchantId);
+								const slot = ensureSlot(group, slotNum);
+								slot.require = {
+									zeny,
+									materials: []
+								};
+								return 1;
+							};
+							ctx.AddEnchantRequireMaterial = (enchantId, slotNum, itemDb, count) => {
+								const group = ensureGroup(enchantId);
+								const slot = ensureSlot(group, slotNum);
+								const baseName = decodeLuaString(itemDb);
+								slot.require.materials.push({
+									...resolveItem(baseName),
+									count
+								});
+								return 1;
+							};
+							ctx.SetEnchantSuccessRate = (enchantId, slotNum, rate) => {
+								const group = ensureGroup(enchantId);
+								const slot = ensureSlot(group, slotNum);
+								slot.successRate = rate;
+								return 1;
+							};
+							ctx.AddEnchantGradeBonus = (enchantId, slotNum, grade, bonus) => {
+								const group = ensureGroup(enchantId);
+								const slot = ensureSlot(group, slotNum);
+								slot.gradeBonus[grade] = bonus;
+								return 1;
+							};
+							ctx.AddEnchantRate = (enchantId, slotNum, grade, itemDb, rate) => {
+								const group = ensureGroup(enchantId);
+								const slot = ensureSlot(group, slotNum);
+								const baseName = decodeLuaString(itemDb);
+								if (!slot.random[grade]) slot.random[grade] = [];
+								slot.random[grade].push({
+									...resolveItem(baseName),
+									rate
+								});
+								return 1;
+							};
+							ctx.AddPerfectEnchant = (enchantId, slotNum, itemDb, zeny) => {
+								const group = ensureGroup(enchantId);
+								const slot = ensureSlot(group, slotNum);
+								const baseName = decodeLuaString(itemDb);
+								slot.perfect[baseName] = {
+									...resolveItem(baseName),
+									zeny,
+									materials: []
+								};
+								return 1;
+							};
+							ctx.AddPerfectEnchantMaterial = (enchantId, slotNum, itemDb, matDb, count) => {
+								const group = ensureGroup(enchantId);
+								const slot = ensureSlot(group, slotNum);
+								const baseName = decodeLuaString(itemDb);
+								const matName = decodeLuaString(matDb);
+								if (!slot.perfect[baseName]) slot.perfect[baseName] = {
+									...resolveItem(baseName),
+									zeny: 0,
+									materials: []
+								};
+								slot.perfect[baseName].materials.push({
+									...resolveItem(matName),
+									count
+								});
+								return 1;
+							};
+							ctx.AddUpgradeEnchant = (enchantId, slotNum, itemDb, resultDb, zeny) => {
+								const group = ensureGroup(enchantId);
+								const slot = ensureSlot(group, slotNum);
+								const baseName = decodeLuaString(itemDb);
+								const resultName = decodeLuaString(resultDb);
+								slot.upgrade[baseName] = {
+									...resolveItem(baseName),
+									result: resolveItem(resultName),
+									zeny,
+									materials: []
+								};
+								return 1;
+							};
+							ctx.AddUpgradeEnchantMaterial = (enchantId, slotNum, itemDb, matDb, count) => {
+								const group = ensureGroup(enchantId);
+								const slot = ensureSlot(group, slotNum);
+								const baseName = decodeLuaString(itemDb);
+								const matName = decodeLuaString(matDb);
+								if (!slot.upgrade[baseName]) slot.upgrade[baseName] = {
+									...resolveItem(baseName),
+									result: resolveItem(baseName),
+									zeny: 0,
+									materials: []
+								};
+								slot.upgrade[baseName].materials.push({
+									...resolveItem(matName),
+									count
+								});
+								return 1;
+							};
+							lua.mountFile("EnchantList_f.lub", buffer);
+							defMounted = true;
+							await lua.doFile("EnchantList_f.lub");
+							console.log("Loading file \"" + listFile + "\"...");
+							const listBuffer = fileList instanceof ArrayBuffer ? new Uint8Array(fileList) : fileList;
+							lua.mountFile("EnchantList.lub", listBuffer);
+							listMounted = true;
+							await lua.doFile("EnchantList.lub");
+							lua.doStringSync(`
 									function main_enchantlist()
 										for enchantNum, info in pairs(Table) do
 											AddEnchantGroup(enchantNum)
@@ -410156,23 +410293,24 @@ function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 									end
 									main_enchantlist()
 								`);
-					} catch (error) {
-						console.error("[loadEnchantListFile] Error: ", error);
-					} finally {
-						lua.unmountFile("EnchantList.lub");
-						lua.unmountFile("EnchantList_f.lub");
-						onEnd();
-					}
-				}, function() {
-					console.error("[loadEnchantListFile] Missing file: " + listFile);
-					lua.unmountFile("EnchantList_f.lub");
+						} finally {
+							if (listMounted) try {
+								lua.unmountFile("EnchantList.lub");
+							} catch (_err) {}
+							if (defMounted) try {
+								lua.unmountFile("EnchantList_f.lub");
+							} catch (_err) {}
+						}
+					});
+				} catch (error) {
+					console.error("[loadEnchantListFile] Error: ", error);
+				} finally {
 					onEnd();
-				});
-			} catch (error) {
-				console.error("[loadEnchantListFile] Error: ", error);
-				lua.unmountFile("EnchantList_f.lub");
+				}
+			}, function() {
+				console.error("[loadEnchantListFile] Missing file: " + listFile);
 				onEnd();
-			}
+			});
 		}, function() {
 			console.error("[loadEnchantListFile] Missing file: " + defFile);
 			onEnd();
@@ -421378,63 +421516,72 @@ function createMapDatabase(DB, getUserCharpage) {
 		}).then(async (file) => {
 			let success = false;
 			try {
-				console.log("Loading file \"" + filename + "\"...");
-				const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-				const ctx = instance.ctx;
-				const userCharpage = resolveUserCharpage();
-				const parsedMapInfo = {};
-				const parsedDisplayNames = /* @__PURE__ */ new Set();
-				function ensureParsedMapInfo(decodedName) {
-					if (parsedMapInfo[decodedName]) return parsedMapInfo[decodedName];
-					const existing = getMapInfoEntry(decodedName);
-					if (!existing) return null;
-					parsedMapInfo[decodedName] = {
-						...existing,
-						signName: existing.signName ? { ...existing.signName } : {
-							subTitle: null,
-							mainTitle: null
+				await ParsedTableCache.runSerializedForLuaVm(instance, async () => {
+					let mounted = false;
+					try {
+						console.log("Loading file \"" + filename + "\"...");
+						const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+						const ctx = instance.ctx;
+						const userCharpage = resolveUserCharpage();
+						const parsedMapInfo = {};
+						const parsedDisplayNames = /* @__PURE__ */ new Set();
+						function ensureParsedMapInfo(decodedName) {
+							if (parsedMapInfo[decodedName]) return parsedMapInfo[decodedName];
+							const existing = getMapInfoEntry(decodedName);
+							if (!existing) return null;
+							parsedMapInfo[decodedName] = {
+								...existing,
+								signName: existing.signName ? { ...existing.signName } : {
+									subTitle: null,
+									mainTitle: null
+								}
+							};
+							return parsedMapInfo[decodedName];
 						}
-					};
-					return parsedMapInfo[decodedName];
-				}
-				ctx.AddMapDisplayName = (name, displayName, notify_enter) => {
-					const decoded_name = userStringDecoder.decode(name);
-					parsedMapInfo[decoded_name] = {
-						displayName: userStringDecoder.decode(displayName, userCharpage),
-						notifyEnter: notify_enter,
-						signName: {
-							subTitle: null,
-							mainTitle: null
-						},
-						backgroundBmp: null
-					};
-					parsedDisplayNames.add(decoded_name);
-					return 1;
-				};
-				ctx.AddMapSignName = (name, subTitle, mainTitle) => {
-					const entry = ensureParsedMapInfo(userStringDecoder.decode(name));
-					if (entry) entry.signName = {
-						subTitle: subTitle && subTitle.length > 1 ? userStringDecoder.decode(subTitle, userCharpage) : null,
-						mainTitle: mainTitle && mainTitle.length > 1 ? userStringDecoder.decode(mainTitle, userCharpage) : null
-					};
-					return 1;
-				};
-				ctx.AddMapBackgroundBmp = (name, backgroundBmp) => {
-					const entry = ensureParsedMapInfo(userStringDecoder.decode(name));
-					if (entry) entry.backgroundBmp = backgroundBmp ? userStringDecoder.decode(backgroundBmp) : "field";
-					return 1;
-				};
-				instance.mountFile(filename, buffer);
-				await instance.doFile(filename);
-				instance.doStringSync("main()");
-				for (const [key, info] of Object.entries(parsedMapInfo)) LoadedMapInfo[key] = info;
-				for (const key of parsedDisplayNames) loadedDisplayNames.add(key);
-				updateMapTable();
-				success = true;
+						ctx.AddMapDisplayName = (name, displayName, notify_enter) => {
+							const decoded_name = userStringDecoder.decode(name);
+							parsedMapInfo[decoded_name] = {
+								displayName: userStringDecoder.decode(displayName, userCharpage),
+								notifyEnter: notify_enter,
+								signName: {
+									subTitle: null,
+									mainTitle: null
+								},
+								backgroundBmp: null
+							};
+							parsedDisplayNames.add(decoded_name);
+							return 1;
+						};
+						ctx.AddMapSignName = (name, subTitle, mainTitle) => {
+							const entry = ensureParsedMapInfo(userStringDecoder.decode(name));
+							if (entry) entry.signName = {
+								subTitle: subTitle && subTitle.length > 1 ? userStringDecoder.decode(subTitle, userCharpage) : null,
+								mainTitle: mainTitle && mainTitle.length > 1 ? userStringDecoder.decode(mainTitle, userCharpage) : null
+							};
+							return 1;
+						};
+						ctx.AddMapBackgroundBmp = (name, backgroundBmp) => {
+							const entry = ensureParsedMapInfo(userStringDecoder.decode(name));
+							if (entry) entry.backgroundBmp = backgroundBmp ? userStringDecoder.decode(backgroundBmp) : "field";
+							return 1;
+						};
+						instance.mountFile(filename, buffer);
+						mounted = true;
+						await instance.doFile(filename);
+						instance.doStringSync("main()");
+						for (const [key, info] of Object.entries(parsedMapInfo)) LoadedMapInfo[key] = info;
+						for (const key of parsedDisplayNames) loadedDisplayNames.add(key);
+						updateMapTable();
+						success = true;
+					} finally {
+						if (mounted) try {
+							instance.unmountFile(filename);
+						} catch (_err) {}
+					}
+				});
 			} catch (error) {
 				console.error("[loadMapTbl] Error: ", error);
 			} finally {
-				instance.unmountFile(filename);
 				onEnd(success);
 			}
 		}).catch((error) => {
@@ -421510,6 +421657,7 @@ var init_MapDatabase = __esmMin((() => {
 	init_Client();
 	init_CodepageManager();
 	init_LuaRuntime();
+	init_ParsedTableCache();
 	init_MapTable();
 	init_TownInfo();
 	MapTable = {};
@@ -421606,9 +421754,12 @@ function createMapLoaders(getUserCharpage) {
 							}
 							return 1;
 						};
+						const mountedFiles = [];
 						try {
 							for (let i = 0; i < loadedBuffers.length; i++) {
-								lua.mountFile(loadedBuffers[i].name, rawBuffers[i]);
+								const normalizedBuffer = LuaModuleLoader.normalizeBuffer(rawBuffers[i]);
+								lua.mountFile(loadedBuffers[i].name, normalizedBuffer);
+								mountedFiles.push(loadedBuffers[i].name);
 								await lua.doFile(loadedBuffers[i].name);
 							}
 							lua.doStringSync(`
@@ -421661,7 +421812,9 @@ function createMapLoaders(getUserCharpage) {
 								main_worldmap_process()
 							`);
 						} finally {
-							loadedBuffers.forEach((f) => lua.unmountFile(f.name));
+							for (let i = mountedFiles.length - 1; i >= 0; i--) try {
+								lua.unmountFile(mountedFiles[i]);
+							} catch (_err) {}
 						}
 						worlds.forEach((w) => delete w._tableKey);
 						return worlds;
@@ -421799,6 +421952,7 @@ function createMapLoaders(getUserCharpage) {
 var MAP_LUA_PARSER_VERSION;
 var init_MapLoaders = __esmMin((() => {
 	init_CodepageManager();
+	init_LuaModuleLoader();
 	init_LuaRuntime();
 	init_ParsedTableCache();
 	init_WorldMap$3();
@@ -423007,16 +423161,21 @@ function loadStateIconInfo(basePath, callback, onEnd, getUserCharpage) {
 						if (typeof priority === "number") statusUpdates[id].iconPriority = priority;
 						return 1;
 					};
+					const mountedFiles = [];
 					try {
 						for (let i = 0; i < loadedBuffers.length; i++) {
 							const f = loadedBuffers[i];
-							lua.mountFile(f.name, rawBuffers[i]);
+							const normalizedBuffer = LuaModuleLoader.normalizeBuffer(rawBuffers[i]);
+							lua.mountFile(f.name, normalizedBuffer);
+							mountedFiles.push(f.name);
 							await lua.doFile(f.name);
-							if (f.name === "efstids.lub") await lua.doString(`
-									if EFST_IDs then
+							if (f.name === "efstids.lub" || f.name === "stateiconimginfo.lub") await lua.doString(`
+									local mt = EFST_IDs and getmetatable(EFST_IDs)
+									if EFST_IDs and not (mt and mt.__ro_efst_wrapped) then
 										__EFST_IDS_ORIGINAL = EFST_IDs
 
 										EFST_IDs = setmetatable({}, {
+											__ro_efst_wrapped = true,
 											__index = function(t, k)
 												local id = __EFST_IDS_ORIGINAL[k]
 												return id ~= nil and id or -1
@@ -423080,7 +423239,9 @@ function loadStateIconInfo(basePath, callback, onEnd, getUserCharpage) {
 							extract_status_info()
 						`);
 					} finally {
-						loadedBuffers.forEach((f) => lua.unmountFile(f.name));
+						for (let i = mountedFiles.length - 1; i >= 0; i--) try {
+							lua.unmountFile(mountedFiles[i]);
+						} catch (_err) {}
 					}
 					return {
 						scUpdates,
@@ -423112,12 +423273,13 @@ function loadStateIconInfo(basePath, callback, onEnd, getUserCharpage) {
 var STATE_ICON_PARSER_VERSION, userStringDecoder$1;
 var init_StatusInfoLoader = __esmMin((() => {
 	init_CodepageManager();
+	init_LuaModuleLoader();
 	init_LuaRuntime();
 	init_ParsedTableCache();
 	init_StatusConst();
 	init_StatusInfo();
 	init_Client();
-	STATE_ICON_PARSER_VERSION = 2;
+	STATE_ICON_PARSER_VERSION = 3;
 	userStringDecoder$1 = CodepageManager;
 }));
 // src/Vendors/xmlparse.js
@@ -427672,7 +427834,7 @@ function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 							}
 						};
 						let table;
-						if (typeof contextFunc === "function") table = await runLuaParse();
+						if (typeof contextFunc === "function") table = await ParsedTableCache.runSerializedForLuaVm(instance, runLuaParse);
 						else {
 							const { data, fromCache } = await ParsedTableCache.getOrParseLua({
 								lua: instance,
@@ -428332,6 +428494,7 @@ function loadPetInfo(filename, callback, onEnd) {
 			const parsePetInfo = async () => {
 				console.log("Loading file \"" + filename + "\"...");
 				let npcIdentityMounted = false;
+				let filenameMounted = false;
 				try {
 					if (npcIdentityBuf) {
 						lua.mountFile(npcIdentityPath, npcIdentityBuf);
@@ -428339,6 +428502,7 @@ function loadPetInfo(filename, callback, onEnd) {
 						await lua.doFile(npcIdentityPath);
 					}
 					lua.mountFile(filename, buffer);
+					filenameMounted = true;
 					await lua.doFile(filename);
 					const readLuaTable = (tableName) => {
 						const result = {};
@@ -428388,8 +428552,12 @@ function loadPetInfo(filename, callback, onEnd) {
 						eggToJob
 					};
 				} finally {
-					lua.unmountFile(filename);
-					if (npcIdentityMounted) lua.unmountFile(npcIdentityPath);
+					if (filenameMounted) try {
+						lua.unmountFile(filename);
+					} catch (_err) {}
+					if (npcIdentityMounted) try {
+						lua.unmountFile(npcIdentityPath);
+					} catch (_err) {}
 				}
 			};
 			let parsed;
@@ -428406,7 +428574,7 @@ function loadPetInfo(filename, callback, onEnd) {
 				});
 				parsed = result.data;
 				fromCache = result.fromCache;
-			} else parsed = await parsePetInfo();
+			} else parsed = await ParsedTableCache.runSerializedForLuaVm(lua, parsePetInfo);
 			if (fromCache) console.log("Loaded \"" + filename + "\" from parsed cache.");
 			if (parsed) {
 				PetDBTable = parsed.dbTable;
@@ -471181,6 +471349,18 @@ function onPingLive(pkt) {
 	Network.sendPacket(pong_pkt);
 }
 /**
+* Player settings received on map enter (0x0BC9)
+*
+* @param {object} pkt - PACKET_ZC_CONFIG_INFO_ALL
+*/
+function onConfigInfoAll(pkt) {
+	if (EquipmentController && typeof EquipmentController.setEquipConfig === "function") EquipmentController.setEquipConfig(pkt.open_equip);
+	if (SessionStorage_default.Entity) SessionStorage_default.Entity.call_flag = pkt.call_deny;
+	if (PetInformations_default && typeof PetInformations_default.setFeedConfig === "function") PetInformations_default.setFeedConfig(pkt.pet_autofeed);
+	if (HomunInformations_default && typeof HomunInformations_default.setFeedConfig === "function") HomunInformations_default.setFeedConfig(pkt.homun_autofeed);
+	if (EquipmentController && typeof EquipmentController.setCostumeConfig === "function") EquipmentController.setCostumeConfig(pkt.costume);
+}
+/**
 * Receive user config from server
 *
 * @param {object} pkt - PACKET_ZC_CONFIG
@@ -471971,6 +472151,7 @@ var init_MapEngine = __esmMin((() => {
 					UIManager.showErrorBox(DB.getMessage(1));
 					return;
 				}
+				if (Configs.get("sendInitialPing")) Network.sendPacket(new PACKET.CZ.PING_LIVE());
 				let pkt;
 				if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.ENTER2();
 				else pkt = new PACKET.CZ.ENTER();
@@ -471978,6 +472159,10 @@ var init_MapEngine = __esmMin((() => {
 				pkt.GID = SessionStorage_default.GID;
 				pkt.AuthCode = SessionStorage_default.AuthCode;
 				pkt.clientTime = Date.now();
+				if (Configs.get("sendInitialPing")) {
+					pkt.unknown = 0xef140019;
+					pkt.unknownFirst = true;
+				}
 				pkt.Sex = SessionStorage_default.Sex;
 				Network.sendPacket(pkt);
 				Network.read((fp) => {
@@ -472036,6 +472221,7 @@ var init_MapEngine = __esmMin((() => {
 				Network.hookPacket(PACKET.ZC.CONFIG_NOTIFY3, onConfigNotify);
 				Network.hookPacket(PACKET.ZC.CONFIG_NOTIFY4, onConfigNotify);
 				Network.hookPacket(PACKET.ZC.CONFIG, onConfig);
+				Network.hookPacket(PACKET.ZC.CONFIG_INFO_ALL, onConfigInfoAll);
 				Network.hookPacket(PACKET.ZC.REFUSE_ENTER, onConnectionRefused$2);
 				for (let i = 1; i <= 42; i++) {
 					const id = String(i).padStart(2, "0");
