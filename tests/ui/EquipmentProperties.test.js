@@ -352,6 +352,16 @@ describe('EquipmentPropertiesManager (CEquipmentPropertiesMgr)', () => {
 		expect(EquipmentPropertiesManager.getDescriptions(0)).toEqual(['+5#STR', '+22#DEF']);
 	});
 
+	it("runs no card scripts for a forged weapon's maker data", async () => {
+		serveFiles(LUA);
+		expect(await EquipmentPropertiesManager.load({ vm })).toBe(true);
+		// card1 0x00ff: card3 and card4 hold the forger's character id, here 4001
+		EquipmentPropertiesManager.equip({ ...KNIFE, slot: { card1: 0x00ff, card2: 0, card3: 4001, card4: 0 } }, 0x2);
+		const lines = EquipmentPropertiesManager.getDescriptions(0);
+		expect(lines).toContain('+7#LUK'); // the knife's own refine script only
+		expect(lines).not.toContain('+9#LUK');
+	});
+
 	it('runs the hatched pet egg with its intimacy', async () => {
 		serveFiles(LUA);
 		expect(await EquipmentPropertiesManager.load({ vm })).toBe(true);

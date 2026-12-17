@@ -1021,10 +1021,20 @@ EquipmentPropertiesManager._unequipItem = function _unequipItem(id) {
 };
 
 /** The parts of an equipped item the manager reads */
+/**
+ * card1 of a forged weapon (0x00ff), a made item (0x00fe) or a pet egg (0xff00):
+ * the four slots then hold the maker's or the pet's data, not cards
+ * (ItemDatabase reads them so)
+ */
+const SPECIAL_SLOT_MARKS = new Set([0x00ff, 0x00fe, 0xff00]);
+
 function wearableOf(item, mask) {
 	const cards = [];
 	const slot = item.slot || {};
-	for (const name of ['card1', 'card2', 'card3', 'card4']) {
+	// The client runs Item[card] for every non-zero slot, so a forger whose
+	// character id is an item id gives that item's bonus; not copied
+	const names = SPECIAL_SLOT_MARKS.has(slot.card1 | 0) ? [] : ['card1', 'card2', 'card3', 'card4'];
+	for (const name of names) {
 		const card = slot[name] | 0;
 		if (card) {
 			cards.push(card);
