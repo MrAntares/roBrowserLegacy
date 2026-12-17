@@ -263,20 +263,41 @@ describe('AchScrollBar', () => {
 		expect(achScrollPart(405, { maximum: 0, visible: 5, total: 3 }, 0, 20)).toBe(-1);
 	});
 
-	it('scrolls a row per row height a finger swipes', () => {
+	const touchTarget = (closest = null) => {
 		const listeners = {};
-		const element = { addEventListener: (type, fn) => (listeners[type] = fn) };
+		return {
+			listeners,
+			closest: () => closest,
+			addEventListener: (type, fn) => (listeners[type] = fn),
+			removeEventListener: (type, fn) => listeners[type] === fn && delete listeners[type]
+		};
+	};
+	const touch = (y, target) => ({ target, touches: [{ clientY: y }], preventDefault() {} });
+
+	it('scrolls a row per row height a finger swipes, on the touched element', () => {
+		const list = touchTarget();
+		const icon = touchTarget();
 		const moved = [];
-		attachSwipeScroll(element, 81, rows => moved.push(rows));
-		const touch = y => ({ touches: [{ clientY: y }], preventDefault() {} });
-		listeners.touchstart(touch(300));
-		listeners.touchmove(touch(250));
-		listeners.touchmove(touch(200));
-		listeners.touchmove(touch(400));
-		listeners.touchend();
-		listeners.touchmove(touch(0));
+		attachSwipeScroll(list, 81, rows => moved.push(rows));
+		list.listeners.touchstart(touch(300, icon));
+		// the icon may be gone from the page by now: its own events still count
+		icon.listeners.touchmove(touch(250, icon));
+		icon.listeners.touchmove(touch(200, icon));
+		icon.listeners.touchmove(touch(400, icon));
+		icon.listeners.touchend();
+		expect(icon.listeners.touchmove).toBe(undefined);
 		// 100 px up: one row down; then 200 px down: two rows up (19 - 200 = -181)
 		expect(moved).toEqual([1, -2]);
+	});
+
+	it('leaves a touch on a scroll bar to the thumb', () => {
+		const list = touchTarget();
+		const bar = touchTarget({});
+		const moved = [];
+		attachSwipeScroll(list, 81, rows => moved.push(rows));
+		list.listeners.touchstart(touch(300, bar));
+		expect(bar.listeners.touchmove).toBe(undefined);
+		expect(moved).toEqual([]);
 	});
 });
 
