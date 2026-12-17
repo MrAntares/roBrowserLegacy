@@ -99,6 +99,1613 @@ var init_Configs = __esmMin((() => {
 		for (i = 0, count = keys.length; i < count; ++i) Configs.set(keys[i], configs[keys[i]]);
 	})(window.ROConfig);
 }));
+// src/Core/PerfProbe.js
+/**
+* Percentile of a sorted array
+*
+* @param {Float32Array|Float64Array|Array} sorted ascending
+* @param {number} p 0..100
+* @return {number}
+*/
+function percentile(sorted, p) {
+	if (!sorted.length) return 0;
+	const index = Math.min(sorted.length - 1, Math.ceil(p / 100 * sorted.length) - 1);
+	return sorted[Math.max(0, index)];
+}
+function round2(v) {
+	return Math.round(v * 100) / 100;
+}
+function round1(v) {
+	return Math.round(v * 10) / 10;
+}
+/**
+* avg / p50 / p95 / p99 / max of the first `count` values
+*
+* @param {Float32Array|Uint32Array} values
+* @param {number} count
+* @return {object}
+*/
+function summarize(values, count) {
+	const sorted = Float64Array.from(values.subarray(0, count)).sort();
+	let sum = 0;
+	for (let i = 0; i < count; ++i) sum += sorted[i];
+	return {
+		avg: round2(count ? sum / count : 0),
+		p50: round2(percentile(sorted, 50)),
+		p95: round2(percentile(sorted, 95)),
+		p99: round2(percentile(sorted, 99)),
+		max: round2(count ? sorted[count - 1] : 0)
+	};
+}
+/**
+* Return the top N phases in the current frame (for slow-frame attribution).
+*
+* @param {number} limit
+* @returns {string}
+*/
+function formatTopFramePhases(limit) {
+	const picks = [];
+	for (let p = 0; p < PHASE_COUNT; ++p) {
+		const ms = _framePhaseMs[p];
+		if (ms < .2) continue;
+		if (p === PHASE$1.MAP_RENDER || p === PHASE$1.MAP_ENTITIES || p === PHASE$1.ENT_GUI) continue;
+		picks.push([p, ms]);
+	}
+	picks.sort((a, b) => b[1] - a[1]);
+	const parts = [];
+	const n = Math.min(limit, picks.length);
+	for (let i = 0; i < n; ++i) parts.push(PHASE_LABELS[picks[i][0]] + ":" + round1(picks[i][1]) + "ms");
+	return parts.join(", ");
+}
+/**
+* Record a slow frame: the gap since the previous frame started, up to the
+* end of this frame's work, plus top offending phases and key counters.
+*
+* @param {number} interval ms since the previous frame started
+* @param {number} work ms spent in this frame
+* @param {number} outside ms spent outside Renderer._render before this frame
+* @param {number} rafDelay ms late entering rAF
+* @param {number} draws draw calls in this frame
+*/
+function logSlow(interval, work, outside, rafDelay, draws) {
+	_slowTotal++;
+	if (_slow.length >= MAX_SLOW) return;
+	const start = _frameTime - interval;
+	_slow.push({
+		at: Math.round(start),
+		frameMs: round1(interval),
+		workMs: round1(work),
+		outsideMs: round1(outside),
+		rafDelayMs: round1(rafDelay),
+		netMs: round1(_framePhaseMs[PHASE$1.NET_RECEIVE]),
+		draws,
+		texUploads: _frameCounter[COUNTER.GL_TEX_UPLOADS] | 0,
+		entities: _frameCounter[COUNTER.ENTITIES_RENDERED] | 0,
+		rooms: _frameCounter[COUNTER.GUI_ROOMS] | 0,
+		topPhases: formatTopFramePhases(4)
+	});
+	try {
+		performance.measure("roPerf slow frame", {
+			start,
+			end: performance.now()
+		});
+	} catch (_e) {}
+}
+/**
+* Install PerformanceObserver for Long Animation Frames (LoAF) or Long Tasks.
+* LoAF directly exposes browser style + layout + paint + script blocking time
+* that JS timers inside rAF cannot see.
+*/
+function attachObservers() {
+	if (typeof PerformanceObserver === "undefined") return;
+	const supported = PerformanceObserver.supportedEntryTypes || [];
+	if (supported.includes("long-animation-frame") && !_loafObserver) try {
+		_loafObserver = new PerformanceObserver((list) => {
+			const entries = list.getEntries();
+			for (let i = 0; i < entries.length; ++i) {
+				const e = entries[i];
+				_loafTotal++;
+				const blocking = e.blockingDuration || 0;
+				const styleLayout = e.styleAndLayoutStart && e.startTime + e.duration > e.styleAndLayoutStart ? e.startTime + e.duration - e.styleAndLayoutStart : 0;
+				const renderDur = e.renderStart && e.startTime + e.duration > e.renderStart ? e.startTime + e.duration - e.renderStart : 0;
+				_loafBlockingSum += blocking;
+				_loafStyleLayoutSum += styleLayout;
+				let topScript = "";
+				if (e.scripts && e.scripts.length) {
+					let best = e.scripts[0];
+					for (let s = 1; s < e.scripts.length; ++s) if (e.scripts[s].duration > best.duration) best = e.scripts[s];
+					const src = best.sourceFunctionName || best.invoker || best.sourceURL || "";
+					const forced = best.forcedStyleAndLayoutDuration ? ` (forcedLayout:${round1(best.forcedStyleAndLayoutDuration)}ms)` : "";
+					topScript = `${src}:${round1(best.duration)}ms${forced}`;
+				}
+				if (_loafEntries.length >= MAX_LOAF) _loafEntries.shift();
+				_loafEntries.push({
+					at: Math.round(e.startTime),
+					durationMs: round1(e.duration),
+					blockingMs: round1(blocking),
+					renderMs: round1(renderDur),
+					styleLayoutMs: round1(styleLayout),
+					topScript
+				});
+			}
+		});
+		_loafObserver.observe({
+			type: "long-animation-frame",
+			buffered: false
+		});
+	} catch (_e) {
+		_loafObserver = null;
+	}
+	else if (supported.includes("longtask") && !_longTaskObserver) try {
+		_longTaskObserver = new PerformanceObserver((list) => {
+			const entries = list.getEntries();
+			for (let i = 0; i < entries.length; ++i) {
+				const e = entries[i];
+				_loafTotal++;
+				_loafBlockingSum += Math.max(0, e.duration - 50);
+				if (_loafEntries.length >= MAX_LOAF) _loafEntries.shift();
+				_loafEntries.push({
+					at: Math.round(e.startTime),
+					durationMs: round1(e.duration),
+					blockingMs: round1(Math.max(0, e.duration - 50)),
+					renderMs: 0,
+					styleLayoutMs: 0,
+					topScript: e.name || "longtask"
+				});
+			}
+		});
+		_longTaskObserver.observe({
+			type: "longtask",
+			buffered: false
+		});
+	} catch (_e) {
+		_longTaskObserver = null;
+	}
+}
+/**
+* Wrap the WebGL context's draw, upload, bind, sync, and compile calls.
+*
+* @param {WebGLRenderingContext} gl
+*/
+function wrapContext(gl) {
+	for (const name of DRAW_CALLS) {
+		const original = gl[name];
+		if (typeof original !== "function") continue;
+		const countArg = name === "drawArrays" || name === "drawArraysInstanced" ? 2 : name === "drawRangeElements" ? 3 : 1;
+		const instanceArg = name === "drawArraysInstanced" ? 3 : name === "drawElementsInstanced" ? 4 : -1;
+		gl[name] = function() {
+			_frameDraws++;
+			const instances = instanceArg < 0 ? 1 : arguments[instanceArg] | 0;
+			const verts = (arguments[countArg] | 0) * instances;
+			_frameVertices += verts;
+			_frameCounter[COUNTER.GL_DRAWS]++;
+			_frameCounter[COUNTER.GL_VERTICES] += verts;
+			return original.apply(gl, arguments);
+		};
+	}
+	for (const name of TEX_UPLOAD_CALLS) {
+		const original = gl[name];
+		if (typeof original !== "function") continue;
+		gl[name] = function() {
+			const t0 = performance.now();
+			const res = original.apply(gl, arguments);
+			_framePhaseMs[PHASE$1.GL_TEX_UPLOAD] += performance.now() - t0;
+			_framePhaseCalls[PHASE$1.GL_TEX_UPLOAD]++;
+			_frameCounter[COUNTER.GL_TEX_UPLOADS]++;
+			return res;
+		};
+	}
+	for (const name of BUFFER_UPLOAD_CALLS) {
+		const original = gl[name];
+		if (typeof original !== "function") continue;
+		gl[name] = function() {
+			const t0 = performance.now();
+			const res = original.apply(gl, arguments);
+			_framePhaseMs[PHASE$1.GL_BUFFER_UPLOAD] += performance.now() - t0;
+			_framePhaseCalls[PHASE$1.GL_BUFFER_UPLOAD]++;
+			_frameCounter[COUNTER.GL_BUFFER_UPLOADS]++;
+			return res;
+		};
+	}
+	for (const name of GL_SYNC_CALLS) {
+		const original = gl[name];
+		if (typeof original !== "function") continue;
+		gl[name] = function() {
+			const t0 = performance.now();
+			const res = original.apply(gl, arguments);
+			_framePhaseMs[PHASE$1.GL_SYNC] += performance.now() - t0;
+			_framePhaseCalls[PHASE$1.GL_SYNC]++;
+			_frameCounter[COUNTER.GL_SYNCS]++;
+			return res;
+		};
+	}
+	for (const name of SHADER_COMPILE_CALLS) {
+		const original = gl[name];
+		if (typeof original !== "function") continue;
+		gl[name] = function() {
+			const t0 = performance.now();
+			const res = original.apply(gl, arguments);
+			_framePhaseMs[PHASE$1.GL_SHADER_COMPILE] += performance.now() - t0;
+			_framePhaseCalls[PHASE$1.GL_SHADER_COMPILE]++;
+			_frameCounter[COUNTER.GL_SHADER_COMPILES]++;
+			return res;
+		};
+	}
+	const origUseProgram = gl.useProgram;
+	if (typeof origUseProgram === "function") gl.useProgram = function() {
+		_frameCounter[COUNTER.GL_PROGRAM_SWITCHES]++;
+		return origUseProgram.apply(gl, arguments);
+	};
+	const origBindTexture = gl.bindTexture;
+	if (typeof origBindTexture === "function") gl.bindTexture = function() {
+		_frameCounter[COUNTER.GL_TEXTURE_BINDS]++;
+		return origBindTexture.apply(gl, arguments);
+	};
+	const origBindFbo = gl.bindFramebuffer;
+	if (typeof origBindFbo === "function") gl.bindFramebuffer = function() {
+		_frameCounter[COUNTER.GL_FBO_BINDS]++;
+		return origBindFbo.apply(gl, arguments);
+	};
+}
+/**
+* Build the overlay element
+*/
+function makeOverlay() {
+	if (typeof document === "undefined" || !document.body) return;
+	_overlay$1 = document.createElement("div");
+	_overlay$1.id = "roPerfOverlay";
+	_overlay$1.style.cssText = "position:fixed;top:4px;right:4px;z-index:100000;pointer-events:none;font:11px/1.35 monospace;color:#cfc;background:rgba(0,0,0,0.72);padding:4px 7px;white-space:pre;border:1px solid rgba(150,255,150,0.25);border-radius:3px;";
+	document.body.appendChild(_overlay$1);
+	_overlayTimer = setInterval(updateOverlay, 500);
+}
+/**
+* Compute top phases over the last `frames` frames (from the detail ring)
+*
+* @param {number} frameCount
+* @param {number} limit
+* @returns {Array<{label: string, avgMs: number, maxMs: number}>}
+*/
+function recentTopPhases(frameCount, limit) {
+	const n = Math.min(frameCount, Math.min(_total, DETAIL_RING));
+	if (!n) return [];
+	const results = [];
+	for (let p = 0; p < PHASE_COUNT; ++p) {
+		if (p === PHASE$1.MAP_RENDER || p === PHASE$1.MAP_ENTITIES || p === PHASE$1.ENT_GUI) continue;
+		const ring = _phaseRing[p];
+		let sum = 0;
+		let max = 0;
+		for (let k = _total - 1; k >= _total - n; --k) {
+			const v = ring[k % DETAIL_RING];
+			sum += v;
+			if (v > max) max = v;
+		}
+		const avg = sum / n;
+		if (avg >= .05 || max >= 1) results.push({
+			label: PHASE_LABELS[p],
+			avgMs: avg,
+			maxMs: max
+		});
+	}
+	results.sort((a, b) => b.avgMs - a.avgMs);
+	return results.slice(0, limit);
+}
+/**
+* Average a counter over the last `frameCount` frames.
+*
+* @param {number} id
+* @param {number} frameCount
+* @returns {number}
+*/
+function recentCounterAvg(id, frameCount) {
+	const n = Math.min(frameCount, Math.min(_total, DETAIL_RING));
+	if (!n) return 0;
+	const ring = _counterRing[id];
+	let sum = 0;
+	for (let k = _total - 1; k >= _total - n; --k) sum += ring[k % DETAIL_RING];
+	return sum / n;
+}
+/**
+* Refresh the overlay from the last second of frames
+*/
+function updateOverlay() {
+	if (!_overlay$1) return;
+	const now = performance.now();
+	let frames = 0;
+	let work = 0;
+	let outside = 0;
+	let rafDelay = 0;
+	let worst = 0;
+	let draws = 0;
+	let elapsed = 0;
+	for (let k = _total - 1; k >= Math.max(0, _total - MAX_FRAMES) && elapsed < 1e3; --k) {
+		const i = k % MAX_FRAMES;
+		frames++;
+		elapsed += _interval[i];
+		work += _work[i];
+		outside += _outside[i];
+		rafDelay += _rafDelay[i];
+		draws += _draws[i];
+		worst = Math.max(worst, _interval[i]);
+	}
+	const last = _marks.maps[_marks.maps.length - 1];
+	const fps = frames ? Math.round(frames * 1e3 / Math.max(elapsed, 1)) : 0;
+	const avgFrame = frames ? (elapsed / frames).toFixed(1) : "-";
+	const avgWork = frames ? (work / frames).toFixed(1) : "-";
+	const avgOutside = frames ? (outside / frames).toFixed(1) : "-";
+	const avgRaf = frames ? (rafDelay / frames).toFixed(1) : "-";
+	const avgDraws = frames ? Math.round(draws / frames) : 0;
+	let text = fps + " fps  " + avgFrame + " ms (max " + worst.toFixed(0) + ")\nwork " + avgWork + " ms | outside " + avgOutside + " ms | raf+" + avgRaf + " ms\ndraws " + avgDraws + " | texUp " + Math.round(recentCounterAvg(COUNTER.GL_TEX_UPLOADS, frames)) + " | bind " + Math.round(recentCounterAvg(COUNTER.GL_TEXTURE_BINDS, frames)) + " | sync " + Math.round(recentCounterAvg(COUNTER.GL_SYNCS, frames));
+	if (_overlayMode === "full" && frames > 0) {
+		const ent = Math.round(recentCounterAvg(COUNTER.ENTITIES_RENDERED, frames));
+		const entTot = Math.round(recentCounterAvg(COUNTER.ENTITIES_TOTAL, frames));
+		const rooms = Math.round(recentCounterAvg(COUNTER.GUI_ROOMS, frames));
+		const fx = Math.round(recentCounterAvg(COUNTER.EFFECTS_RENDERED, frames));
+		const compMiss = recentCounterAvg(COUNTER.COMPOSER_MISSES, frames).toFixed(1);
+		const netPkt = recentCounterAvg(COUNTER.NET_PACKETS, frames).toFixed(1);
+		text += "\nent " + ent + "/" + entTot + " | rooms " + rooms + " | fx " + fx + " | compMiss " + compMiss + " | pkt " + netPkt;
+		const top = recentTopPhases(frames, 6);
+		if (top.length) {
+			text += "\n--- top phases (avg / max ms) ---";
+			for (let i = 0; i < top.length; ++i) text += "\n" + top[i].label.padEnd(20) + top[i].avgMs.toFixed(2).padStart(6) + " / " + top[i].maxMs.toFixed(1);
+		}
+		if (_loafTotal > 0) {
+			const lastLoaf = _loafEntries[_loafEntries.length - 1];
+			text += "\nLoAF:" + _loafTotal + " last " + lastLoaf.durationMs + "ms (layout " + lastLoaf.styleLayoutMs + "ms)";
+		}
+	}
+	if (last || _marks.login !== null) text += "\n" + (last ? last.map + " load " + Math.round(last.loadMs) + " ms" : "") + (_marks.login !== null ? "  login " + Math.round(_marks.login) + " ms" : "");
+	if (now - _lastFrameStart > 1e3) text += "\n(no frames)";
+	_overlay$1.textContent = text;
+}
+var MAX_FRAMES, DETAIL_RING, HITCH_MS, SLOW_MS, MAX_SLOW, MAX_LOAF, DRAW_CALLS, TEX_UPLOAD_CALLS, BUFFER_UPLOAD_CALLS, GL_SYNC_CALLS, SHADER_COMPILE_CALLS, PHASE_DEFS, PHASE$1, PHASE_COUNT, PHASE_LABELS, PHASE_GROUPS, COUNTER_DEFS, COUNTER, COUNTER_COUNT, COUNTER_LABELS, _interval, _work, _outside, _rafDelay, _draws, _total, _pending$5, _pendingOutside, _pendingRafDelay, _windowStart, _frameStart, _lastFrameEnd, _frameTime, _lastFrameStart, _frameDraws, _frameVertices, _totalVertices, _framePhaseMs, _framePhaseCalls, _phaseTotalMs, _phaseTotalCalls, _phaseMaxMs, _phaseLastMs, _phaseRing, _frameCounter, _counterTotal, _counterMax, _counterLast, _counterRing, _effectStats, _packetStats, _callbackStats, _postProcessStats, _loafEntries, _loafTotal, _loafBlockingSum, _loafStyleLayoutSum, _loafObserver, _longTaskObserver, _gl$7, _overlay$1, _overlayTimer, _overlayMode, _liveTimer, _liveIntervalMs, _mapStart, _mapName$6, _mapReady, _slow, _slowTotal, _marks, PerfProbe;
+var init_PerfProbe = __esmMin((() => {
+	init_Configs();
+	MAX_FRAMES = 36e3;
+	DETAIL_RING = 4096;
+	HITCH_MS = 50;
+	SLOW_MS = 33;
+	MAX_SLOW = 1e3;
+	MAX_LOAF = 200;
+	DRAW_CALLS = [
+		"drawArrays",
+		"drawElements",
+		"drawArraysInstanced",
+		"drawElementsInstanced",
+		"drawRangeElements"
+	];
+	TEX_UPLOAD_CALLS = [
+		"texImage2D",
+		"texSubImage2D",
+		"texSubImage3D",
+		"copyTexSubImage2D",
+		"copyTexSubImage3D"
+	];
+	BUFFER_UPLOAD_CALLS = ["bufferData", "bufferSubData"];
+	GL_SYNC_CALLS = [
+		"getError",
+		"finish",
+		"flush",
+		"readPixels",
+		"checkFramebufferStatus"
+	];
+	SHADER_COMPILE_CALLS = ["compileShader", "linkProgram"];
+	PHASE_DEFS = [
+		[
+			"EVENTS",
+			"loop",
+			"loop.events"
+		],
+		[
+			"THREAD_PROCESS",
+			"loop",
+			"loop.threadProcess"
+		],
+		[
+			"MAP_RENDER",
+			"loop",
+			"loop.mapRender"
+		],
+		[
+			"UI_CALLBACKS",
+			"loop",
+			"loop.uiCallbacks"
+		],
+		[
+			"CURSOR",
+			"loop",
+			"loop.cursor"
+		],
+		[
+			"MAP_CLEAR_PREPARE",
+			"map",
+			"map.clearPrepare"
+		],
+		[
+			"MAP_CAMERA",
+			"map",
+			"map.camera"
+		],
+		[
+			"MAP_GROUND",
+			"map",
+			"map.ground"
+		],
+		[
+			"MAP_EFFECTS_SPAM",
+			"map",
+			"map.mapEffectsSpam"
+		],
+		[
+			"MAP_PICK_GROUND",
+			"map",
+			"map.pickGround"
+		],
+		[
+			"MAP_OCCLUDER",
+			"map",
+			"map.occluder"
+		],
+		[
+			"MAP_MODELS",
+			"map",
+			"map.models"
+		],
+		[
+			"MAP_ANIM_MODELS",
+			"map",
+			"map.animModels"
+		],
+		[
+			"MAP_ENTITY_CULL",
+			"map",
+			"map.entityCull"
+		],
+		[
+			"MAP_GR2",
+			"map",
+			"map.gr2"
+		],
+		[
+			"MAP_SCREEN_FX_BEFORE",
+			"map",
+			"map.screenFxBefore"
+		],
+		[
+			"MAP_EFFECTS_BEFORE",
+			"map",
+			"map.effectsBefore"
+		],
+		[
+			"MAP_ENTITIES",
+			"map",
+			"map.entities"
+		],
+		[
+			"MAP_MODELS_ALPHA",
+			"map",
+			"map.modelsAlpha"
+		],
+		[
+			"MAP_WATER",
+			"map",
+			"map.water"
+		],
+		[
+			"MAP_MODELS_FADED",
+			"map",
+			"map.modelsFaded"
+		],
+		[
+			"MAP_EFFECTS_AFTER",
+			"map",
+			"map.effectsAfter"
+		],
+		[
+			"MAP_RAG_FLUSH_LATE",
+			"map",
+			"map.ragFlushLate"
+		],
+		[
+			"MAP_EFFECT_ENTITIES",
+			"map",
+			"map.effectEntities"
+		],
+		[
+			"MAP_DAMAGE",
+			"map",
+			"map.damage"
+		],
+		[
+			"MAP_SIGNBOARDS",
+			"map",
+			"map.signboards"
+		],
+		[
+			"MAP_SKY",
+			"map",
+			"map.sky"
+		],
+		[
+			"MAP_SCREEN_FX_AFTER",
+			"map",
+			"map.screenFxAfter"
+		],
+		[
+			"MAP_SOUNDS",
+			"map",
+			"map.sounds"
+		],
+		[
+			"MAP_ENTITY_PICK",
+			"map",
+			"map.entityPick"
+		],
+		[
+			"MAP_MEMORY_CLEAN",
+			"map",
+			"map.memoryClean"
+		],
+		[
+			"MAP_POST_PROCESS",
+			"map",
+			"map.postProcess"
+		],
+		[
+			"ENT_SORT",
+			"entity",
+			"ent.sort"
+		],
+		[
+			"ENT_BIND",
+			"entity",
+			"ent.bind"
+		],
+		[
+			"ENT_LOGIC",
+			"entity",
+			"ent.logic"
+		],
+		[
+			"ENT_SHADOW",
+			"entity",
+			"ent.shadow"
+		],
+		[
+			"ENT_ATTACHMENTS",
+			"entity",
+			"ent.attachments"
+		],
+		[
+			"ENT_SPRITE",
+			"entity",
+			"ent.sprite"
+		],
+		[
+			"ENT_COMPOSE_HIT",
+			"entity",
+			"ent.composeHit"
+		],
+		[
+			"ENT_COMPOSE_REBUILD",
+			"entity",
+			"ent.composeRebuild"
+		],
+		[
+			"ENT_COMPOSE_UPLOAD",
+			"entity",
+			"ent.composeUpload"
+		],
+		[
+			"ENT_GUI",
+			"entity",
+			"ent.gui"
+		],
+		[
+			"ENT_FLUSH",
+			"entity",
+			"ent.flush"
+		],
+		[
+			"ENT_COMPOSER_END",
+			"entity",
+			"ent.composerEnd"
+		],
+		[
+			"ENT_PICK_SORT",
+			"entity",
+			"ent.pickSort"
+		],
+		[
+			"GUI_MATRIX_PICK",
+			"gui",
+			"gui.matrixPick"
+		],
+		[
+			"GUI_LIFE",
+			"gui",
+			"gui.life"
+		],
+		[
+			"GUI_EMBLEM",
+			"gui",
+			"gui.emblem"
+		],
+		[
+			"GUI_BATTLE_MARK",
+			"gui",
+			"gui.battleMark"
+		],
+		[
+			"GUI_DISPLAY",
+			"gui",
+			"gui.display"
+		],
+		[
+			"GUI_DIALOG",
+			"gui",
+			"gui.dialog"
+		],
+		[
+			"GUI_CAST",
+			"gui",
+			"gui.cast"
+		],
+		[
+			"GUI_ROOM",
+			"gui",
+			"gui.room"
+		],
+		[
+			"BATCH_UPLOAD",
+			"gpu",
+			"batch.upload"
+		],
+		[
+			"BATCH_DRAW",
+			"gpu",
+			"batch.draw"
+		],
+		[
+			"ATLAS_PACK",
+			"gpu",
+			"atlas.pack"
+		],
+		[
+			"ATLAS_GROW",
+			"gpu",
+			"atlas.grow"
+		],
+		[
+			"ATLAS_PALETTE",
+			"gpu",
+			"atlas.palette"
+		],
+		[
+			"GL_TEX_UPLOAD",
+			"gpu",
+			"gl.texUpload"
+		],
+		[
+			"GL_BUFFER_UPLOAD",
+			"gpu",
+			"gl.bufferUpload"
+		],
+		[
+			"GL_SYNC",
+			"gpu",
+			"gl.sync"
+		],
+		[
+			"GL_SHADER_COMPILE",
+			"gpu",
+			"gl.shaderCompile"
+		],
+		[
+			"NET_RECEIVE",
+			"async",
+			"net.receive"
+		],
+		[
+			"NET_LOG_DRAIN",
+			"async",
+			"net.logDrain"
+		],
+		[
+			"THREAD_RECEIVE",
+			"async",
+			"thread.receive"
+		],
+		[
+			"ASSET_UPLOAD_SPR",
+			"async",
+			"asset.uploadSpr"
+		],
+		[
+			"ASSET_UPLOAD_PAL",
+			"async",
+			"asset.uploadPal"
+		],
+		[
+			"ASSET_UPLOAD_BMP",
+			"async",
+			"asset.uploadBmp"
+		],
+		[
+			"ASSET_UPLOAD_STR",
+			"async",
+			"asset.uploadStr"
+		],
+		[
+			"MEM_CLEAN_IDLE",
+			"async",
+			"mem.cleanIdle"
+		]
+	];
+	PHASE$1 = {};
+	PHASE_COUNT = PHASE_DEFS.length;
+	PHASE_LABELS = new Array(PHASE_COUNT);
+	PHASE_GROUPS = new Array(PHASE_COUNT);
+	for (let i = 0; i < PHASE_COUNT; ++i) {
+		PHASE$1[PHASE_DEFS[i][0]] = i;
+		PHASE_GROUPS[i] = PHASE_DEFS[i][1];
+		PHASE_LABELS[i] = PHASE_DEFS[i][2];
+	}
+	COUNTER_DEFS = [
+		["ENTITIES_TOTAL", "entities.total"],
+		["ENTITIES_RENDERED", "entities.rendered"],
+		["ENTITIES_CULLED", "entities.culled"],
+		["EFFECT_ENTITIES_RENDERED", "entities.effectRendered"],
+		["GUI_ROOMS", "gui.rooms"],
+		["GUI_DISPLAYS", "gui.displays"],
+		["GUI_LIFES", "gui.lifes"],
+		["GUI_EMBLEMS", "gui.emblems"],
+		["GUI_DIALOGS", "gui.dialogs"],
+		["GUI_CASTS", "gui.casts"],
+		["GUI_BATTLE_MARKS", "gui.battleMarks"],
+		["DOM_OVERLAY_NODES", "dom.overlayNodes"],
+		["COMPOSER_HITS", "composer.hits"],
+		["COMPOSER_MISSES", "composer.misses"],
+		["COMPOSER_CREATES", "composer.creates"],
+		["COMPOSER_CACHE_SIZE", "composer.cacheSize"],
+		["COMPOSER_EVICTIONS", "composer.evictions"],
+		["BATCH_SPRITES", "batch.sprites"],
+		["BATCH_SHADOW_SPRITES", "batch.shadowSprites"],
+		["BATCH_RUNS", "batch.runs"],
+		["BATCH_DRAWS", "batch.draws"],
+		["ATLAS_PACKS", "atlas.packs"],
+		["ATLAS_GROWS", "atlas.grows"],
+		["EFFECTS_TOTAL", "effects.total"],
+		["EFFECTS_RENDERED", "effects.rendered"],
+		["EFFECTS_CULLED", "effects.culled"],
+		["POST_PROCESS_PASSES", "postProcess.passes"],
+		["GL_DRAWS", "gl.draws"],
+		["GL_VERTICES", "gl.vertices"],
+		["GL_TEX_UPLOADS", "gl.texUploads"],
+		["GL_BUFFER_UPLOADS", "gl.bufferUploads"],
+		["GL_PROGRAM_SWITCHES", "gl.programSwitches"],
+		["GL_TEXTURE_BINDS", "gl.textureBinds"],
+		["GL_FBO_BINDS", "gl.fboBinds"],
+		["GL_SYNCS", "gl.syncs"],
+		["GL_SHADER_COMPILES", "gl.shaderCompiles"],
+		["EVENTS_RUN", "events.run"],
+		["EVENTS_PENDING", "events.pending"],
+		["THREAD_CALLBACKS", "thread.callbacks"],
+		["THREAD_QUEUED", "thread.queued"],
+		["THREAD_MESSAGES", "thread.messages"],
+		["PACER_SKIPS", "pacer.skips"],
+		["NET_PACKETS", "net.packets"],
+		["NET_BYTES", "net.bytes"],
+		["NET_LOGS_DRAINED", "net.logsDrained"],
+		["MEM_REMOVED", "mem.removed"]
+	];
+	COUNTER = {};
+	COUNTER_COUNT = COUNTER_DEFS.length;
+	COUNTER_LABELS = new Array(COUNTER_COUNT);
+	for (let i = 0; i < COUNTER_COUNT; ++i) {
+		COUNTER[COUNTER_DEFS[i][0]] = i;
+		COUNTER_LABELS[i] = COUNTER_DEFS[i][1];
+	}
+	_interval = new Float32Array(MAX_FRAMES);
+	_work = new Float32Array(MAX_FRAMES);
+	_outside = new Float32Array(MAX_FRAMES);
+	_rafDelay = new Float32Array(MAX_FRAMES);
+	_draws = new Uint32Array(MAX_FRAMES);
+	_total = 0;
+	_pending$5 = 0;
+	_pendingOutside = 0;
+	_pendingRafDelay = 0;
+	_windowStart = 0;
+	_frameStart = 0;
+	_lastFrameEnd = 0;
+	_frameTime = 0;
+	_lastFrameStart = 0;
+	_frameDraws = 0;
+	_frameVertices = 0;
+	_totalVertices = 0;
+	_framePhaseMs = new Float64Array(PHASE_COUNT);
+	_framePhaseCalls = new Uint32Array(PHASE_COUNT);
+	_phaseTotalMs = new Float64Array(PHASE_COUNT);
+	_phaseTotalCalls = new Float64Array(PHASE_COUNT);
+	_phaseMaxMs = new Float64Array(PHASE_COUNT);
+	_phaseLastMs = new Float32Array(PHASE_COUNT);
+	_phaseRing = Array.from({ length: PHASE_COUNT }, () => new Float32Array(DETAIL_RING));
+	_frameCounter = new Float64Array(COUNTER_COUNT);
+	_counterTotal = new Float64Array(COUNTER_COUNT);
+	_counterMax = new Float64Array(COUNTER_COUNT);
+	_counterLast = new Float64Array(COUNTER_COUNT);
+	_counterRing = Array.from({ length: COUNTER_COUNT }, () => new Float32Array(DETAIL_RING));
+	_effectStats = /* @__PURE__ */ new Map();
+	_packetStats = /* @__PURE__ */ new Map();
+	_callbackStats = /* @__PURE__ */ new Map();
+	_postProcessStats = /* @__PURE__ */ new Map();
+	_loafEntries = [];
+	_loafTotal = 0;
+	_loafBlockingSum = 0;
+	_loafStyleLayoutSum = 0;
+	_loafObserver = null;
+	_longTaskObserver = null;
+	_gl$7 = null;
+	_overlay$1 = null;
+	_overlayTimer = 0;
+	_overlayMode = "full";
+	_liveTimer = 0;
+	_liveIntervalMs = 0;
+	_mapStart = 0;
+	_mapName$6 = "";
+	_mapReady = 0;
+	_slow = [];
+	_slowTotal = 0;
+	_marks = {
+		login: null,
+		maps: []
+	};
+	PerfProbe = class PerfProbe {
+		/**
+		* @type {boolean} set by the first attach() when the configuration has
+		* `perfProbe: true`
+		*/
+		static enabled = false;
+		/**
+		* Integer phase IDs for zero-allocation hot-path instrumentation
+		*/
+		static PHASE = PHASE$1;
+		/**
+		* Integer counter IDs for zero-allocation hot-path instrumentation
+		*/
+		static COUNTER = COUNTER;
+		/**
+		* Called by Renderer.init: switch the probe on if the configuration asks
+		* for it, and count/time GL calls on this context (once per context)
+		*
+		* @param {WebGLRenderingContext} gl
+		*/
+		static attach(gl) {
+			if (!PerfProbe.enabled) {
+				if (!Configs.get("perfProbe", false)) return;
+				PerfProbe.enabled = true;
+				PerfProbe.reset();
+				attachObservers();
+				if (typeof window !== "undefined") window.PerfProbe = PerfProbe;
+			}
+			if (!gl || _gl$7 === gl) return;
+			_gl$7 = gl;
+			wrapContext(gl);
+			if (!_overlay$1 && _overlayMode !== "off") makeOverlay();
+		}
+		/**
+		* Start a timestamped measurement (returns performance.now() when enabled)
+		*
+		* @returns {number}
+		*/
+		static now() {
+			return performance.now();
+		}
+		/**
+		* Add elapsed duration (ms) to a phase accumulator for the current frame.
+		* Safe to call both inside and outside Renderer._render (async/network work
+		* accumulates into the upcoming frame's bucket).
+		*
+		* @param {number} phaseId PerfProbe.PHASE.*
+		* @param {number} ms elapsed milliseconds
+		*/
+		static addPhase(phaseId, ms) {
+			_framePhaseMs[phaseId] += ms;
+			_framePhaseCalls[phaseId]++;
+		}
+		/**
+		* Convenience: record duration since `startTime` (from performance.now()).
+		*
+		* @param {number} phaseId PerfProbe.PHASE.*
+		* @param {number} startTime performance.now() timestamp
+		*/
+		static endPhase(phaseId, startTime) {
+			_framePhaseMs[phaseId] += performance.now() - startTime;
+			_framePhaseCalls[phaseId]++;
+		}
+		/**
+		* Increment a per-frame counter by `delta` (default 1).
+		*
+		* @param {number} counterId PerfProbe.COUNTER.*
+		* @param {number} [delta=1]
+		*/
+		static inc(counterId, delta = 1) {
+			_frameCounter[counterId] += delta;
+		}
+		/**
+		* Set a per-frame gauge counter (e.g., cache size, total entities).
+		*
+		* @param {number} counterId PerfProbe.COUNTER.*
+		* @param {number} value
+		*/
+		static set(counterId, value) {
+			_frameCounter[counterId] = value;
+		}
+		/**
+		* Record timing for a named Renderer.renderCallbacks entry.
+		*
+		* @param {string} name
+		* @param {number} ms
+		*/
+		static addCallbackTime(name, ms) {
+			let entry = _callbackStats.get(name);
+			if (!entry) {
+				entry = {
+					name,
+					calls: 0,
+					totalMs: 0,
+					maxMs: 0,
+					lastMs: 0
+				};
+				_callbackStats.set(name, entry);
+			}
+			entry.calls++;
+			entry.totalMs += ms;
+			if (ms > entry.maxMs) entry.maxMs = ms;
+			entry.lastMs = ms;
+		}
+		/**
+		* Record timing & instance counts for an EffectManager effect class.
+		*
+		* @param {string} name
+		* @param {number} ms
+		* @param {number} totalInstances
+		* @param {number} renderedInstances
+		*/
+		static addEffectTime(name, ms, totalInstances, renderedInstances) {
+			let entry = _effectStats.get(name);
+			if (!entry) {
+				entry = {
+					name,
+					calls: 0,
+					totalMs: 0,
+					maxMs: 0,
+					lastMs: 0,
+					instancesSum: 0,
+					renderedSum: 0,
+					maxInstances: 0
+				};
+				_effectStats.set(name, entry);
+			}
+			entry.calls++;
+			entry.totalMs += ms;
+			if (ms > entry.maxMs) entry.maxMs = ms;
+			entry.lastMs = ms;
+			entry.instancesSum += totalInstances;
+			entry.renderedSum += renderedInstances;
+			if (totalInstances > entry.maxInstances) entry.maxInstances = totalInstances;
+		}
+		/**
+		* Record timing & bytes for a network packet handler.
+		*
+		* @param {string} name
+		* @param {number} ms
+		* @param {number} bytes
+		*/
+		static addPacketTime(name, ms, bytes) {
+			let entry = _packetStats.get(name);
+			if (!entry) {
+				entry = {
+					name,
+					count: 0,
+					totalMs: 0,
+					maxMs: 0,
+					bytes: 0
+				};
+				_packetStats.set(name, entry);
+			}
+			entry.count++;
+			entry.totalMs += ms;
+			if (ms > entry.maxMs) entry.maxMs = ms;
+			entry.bytes += bytes;
+		}
+		/**
+		* Record timing for a PostProcess shader pass.
+		*
+		* @param {string} name
+		* @param {number} ms
+		*/
+		static addPostProcessTime(name, ms) {
+			let entry = _postProcessStats.get(name);
+			if (!entry) {
+				entry = {
+					name,
+					calls: 0,
+					totalMs: 0,
+					maxMs: 0,
+					lastMs: 0
+				};
+				_postProcessStats.set(name, entry);
+			}
+			entry.calls++;
+			entry.totalMs += ms;
+			if (ms > entry.maxMs) entry.maxMs = ms;
+			entry.lastMs = ms;
+		}
+		/**
+		* Called by the render loop before a frame's work
+		*
+		* @param {number} now rAF timestamp
+		*/
+		static frameStart(now) {
+			const perfNow = performance.now();
+			_frameStart = perfNow;
+			_frameTime = now;
+			_pending$5 = _lastFrameStart ? now - _lastFrameStart : 0;
+			_pendingOutside = _lastFrameEnd ? Math.max(0, perfNow - _lastFrameEnd) : 0;
+			_pendingRafDelay = now > 0 && Math.abs(perfNow - now) < 6e4 ? Math.max(0, perfNow - now) : 0;
+			_lastFrameStart = now;
+			_frameDraws = 0;
+			_frameVertices = 0;
+		}
+		/**
+		* Called by the render loop after a frame's work
+		*/
+		static frameEnd() {
+			if (!_frameStart) return;
+			const endNow = performance.now();
+			const workMs = endNow - _frameStart;
+			_lastFrameEnd = endNow;
+			if (_pending$5 > 0) {
+				const i = _total % MAX_FRAMES;
+				const d = _total % DETAIL_RING;
+				_interval[i] = _pending$5;
+				_work[i] = workMs;
+				_outside[i] = _pendingOutside;
+				_rafDelay[i] = _pendingRafDelay;
+				_draws[i] = _frameDraws;
+				_totalVertices += _frameVertices;
+				for (let p = 0; p < PHASE_COUNT; ++p) {
+					const ms = _framePhaseMs[p];
+					const calls = _framePhaseCalls[p];
+					_phaseRing[p][d] = ms;
+					_phaseTotalMs[p] += ms;
+					_phaseTotalCalls[p] += calls;
+					if (ms > _phaseMaxMs[p]) _phaseMaxMs[p] = ms;
+					_phaseLastMs[p] = ms;
+				}
+				for (let c = 0; c < COUNTER_COUNT; ++c) {
+					const v = _frameCounter[c];
+					_counterRing[c][d] = v;
+					_counterTotal[c] += v;
+					if (v > _counterMax[c]) _counterMax[c] = v;
+					_counterLast[c] = v;
+				}
+				if (_pending$5 > SLOW_MS) logSlow(_pending$5, workMs, _pendingOutside, _pendingRafDelay, _frameDraws);
+				_total++;
+				_pending$5 = 0;
+			}
+			_framePhaseMs.fill(0);
+			_framePhaseCalls.fill(0);
+			_frameCounter.fill(0);
+			if (_mapReady) {
+				const map = _marks.maps[_marks.maps.length - 1];
+				map.firstFrameMs = round1(performance.now() - _mapStart);
+				_mapReady = 0;
+			}
+		}
+		/**
+		* A map started loading
+		*
+		* @param {string} name
+		*/
+		static mapStart(name) {
+			_mapStart = performance.now();
+			_mapName$6 = name;
+			_lastFrameStart = 0;
+			_lastFrameEnd = 0;
+		}
+		/**
+		* Called by Renderer.stop: the pause until the loop starts again is not a
+		* frame, so the first frame after it only sets the clock
+		*/
+		static stop() {
+			_lastFrameStart = 0;
+			_lastFrameEnd = 0;
+			_pending$5 = 0;
+			_pendingOutside = 0;
+		}
+		/**
+		* A map finished loading and is about to be drawn
+		*/
+		static mapReady() {
+			if (!_mapStart) return;
+			_marks.maps.push({
+				map: _mapName$6,
+				loadMs: round1(performance.now() - _mapStart),
+				firstFrameMs: null
+			});
+			_mapReady = 1;
+		}
+		/**
+		* The login window was shown; the first time is the startup time
+		*/
+		static loginShown() {
+			if (_marks.login === null) _marks.login = Math.round(performance.now());
+		}
+		/**
+		* Start a new measurement window: frames, phases, counters, slow frames and
+		* map marks. The login mark is kept, since it is the startup time and
+		* happens once.
+		*/
+		static reset() {
+			_total = 0;
+			_pending$5 = 0;
+			_pendingOutside = 0;
+			_pendingRafDelay = 0;
+			_lastFrameStart = 0;
+			_lastFrameEnd = 0;
+			_totalVertices = 0;
+			_slow.length = 0;
+			_slowTotal = 0;
+			_marks.maps.length = 0;
+			_mapReady = 0;
+			_windowStart = performance.now();
+			_framePhaseMs.fill(0);
+			_framePhaseCalls.fill(0);
+			_phaseTotalMs.fill(0);
+			_phaseTotalCalls.fill(0);
+			_phaseMaxMs.fill(0);
+			_phaseLastMs.fill(0);
+			for (let p = 0; p < PHASE_COUNT; ++p) _phaseRing[p].fill(0);
+			_frameCounter.fill(0);
+			_counterTotal.fill(0);
+			_counterMax.fill(0);
+			_counterLast.fill(0);
+			for (let c = 0; c < COUNTER_COUNT; ++c) _counterRing[c].fill(0);
+			_effectStats.clear();
+			_packetStats.clear();
+			_callbackStats.clear();
+			_postProcessStats.clear();
+			_loafEntries.length = 0;
+			_loafTotal = 0;
+			_loafBlockingSum = 0;
+			_loafStyleLayoutSum = 0;
+			try {
+				performance.clearMeasures("roPerf slow frame");
+			} catch (_e) {}
+		}
+		/**
+		* Per-phase breakdown sorted by average ms per frame descending.
+		*
+		* @param {boolean} [includeZero=false]
+		* @return {Array<object>}
+		*/
+		static breakdown(includeZero = false) {
+			const frames = _total;
+			const kept = Math.min(frames, DETAIL_RING);
+			let totalWork = 0;
+			const workKept = Math.min(frames, MAX_FRAMES);
+			for (let i = 0; i < workKept; ++i) totalWork += _work[i];
+			const avgWork = workKept ? totalWork / workKept : 0;
+			const rows = [];
+			for (let p = 0; p < PHASE_COUNT; ++p) {
+				if (!includeZero && _phaseTotalCalls[p] === 0 && _phaseTotalMs[p] === 0) continue;
+				const s = summarize(_phaseRing[p], kept);
+				const avgMs = frames ? _phaseTotalMs[p] / frames : 0;
+				rows.push({
+					phase: PHASE_LABELS[p],
+					group: PHASE_GROUPS[p],
+					avgMs: round2(avgMs),
+					p50Ms: s.p50,
+					p95Ms: s.p95,
+					p99Ms: s.p99,
+					maxMs: round2(_phaseMaxMs[p]),
+					lastMs: round2(_phaseLastMs[p]),
+					pctOfWork: avgWork > 0 ? round1(avgMs / avgWork * 100) : 0,
+					callsPerFrame: frames ? round2(_phaseTotalCalls[p] / frames) : 0
+				});
+			}
+			rows.sort((a, b) => b.avgMs - a.avgMs || b.maxMs - a.maxMs);
+			return rows;
+		}
+		/**
+		* Per-frame counters (entities, DOM overlays, composer, batch, GL, network, thread).
+		*
+		* @param {boolean} [includeZero=false]
+		* @return {Array<object>}
+		*/
+		static counters(includeZero = false) {
+			const frames = _total;
+			const kept = Math.min(frames, DETAIL_RING);
+			const rows = [];
+			for (let c = 0; c < COUNTER_COUNT; ++c) {
+				if (!includeZero && _counterTotal[c] === 0 && _counterMax[c] === 0) continue;
+				const s = summarize(_counterRing[c], kept);
+				rows.push({
+					counter: COUNTER_LABELS[c],
+					avg: frames ? round2(_counterTotal[c] / frames) : 0,
+					p50: s.p50,
+					p95: s.p95,
+					max: round2(_counterMax[c]),
+					last: round2(_counterLast[c])
+				});
+			}
+			return rows;
+		}
+		/**
+		* Per-effect-class timing & instance counts.
+		*
+		* @return {Array<object>}
+		*/
+		static effects() {
+			const frames = Math.max(1, _total);
+			const rows = [];
+			for (const e of _effectStats.values()) rows.push({
+				effect: e.name,
+				avgMsPerFrame: round2(e.totalMs / frames),
+				avgMsPerCall: round2(e.calls ? e.totalMs / e.calls : 0),
+				maxMs: round2(e.maxMs),
+				totalMs: round1(e.totalMs),
+				avgInstances: round1(e.calls ? e.instancesSum / e.calls : 0),
+				avgRendered: round1(e.calls ? e.renderedSum / e.calls : 0),
+				maxInstances: e.maxInstances
+			});
+			rows.sort((a, b) => b.totalMs - a.totalMs);
+			return rows;
+		}
+		/**
+		* Per-packet-type handler timing & counts.
+		*
+		* @return {Array<object>}
+		*/
+		static packets() {
+			const rows = [];
+			for (const p of _packetStats.values()) rows.push({
+				packet: p.name,
+				count: p.count,
+				totalMs: round2(p.totalMs),
+				avgMs: round2(p.count ? p.totalMs / p.count : 0),
+				maxMs: round2(p.maxMs),
+				bytes: p.bytes
+			});
+			rows.sort((a, b) => b.totalMs - a.totalMs);
+			return rows;
+		}
+		/**
+		* Per-render-callback timing (Renderer.renderCallbacks).
+		*
+		* @return {Array<object>}
+		*/
+		static callbacks() {
+			const frames = Math.max(1, _total);
+			const rows = [];
+			for (const c of _callbackStats.values()) rows.push({
+				callback: c.name,
+				avgMsPerFrame: round2(c.totalMs / frames),
+				maxMs: round2(c.maxMs),
+				totalMs: round1(c.totalMs),
+				calls: c.calls
+			});
+			rows.sort((a, b) => b.totalMs - a.totalMs);
+			return rows;
+		}
+		/**
+		* Per-PostProcess shader pass timing.
+		*
+		* @return {Array<object>}
+		*/
+		static postProcess() {
+			const frames = Math.max(1, _total);
+			const rows = [];
+			for (const p of _postProcessStats.values()) rows.push({
+				pass: p.name,
+				avgMsPerFrame: round2(p.totalMs / frames),
+				maxMs: round2(p.maxMs),
+				totalMs: round1(p.totalMs),
+				calls: p.calls
+			});
+			rows.sort((a, b) => b.totalMs - a.totalMs);
+			return rows;
+		}
+		/**
+		* Recent Long Animation Frames (Chrome LoAF) or Long Tasks.
+		*
+		* @return {object}
+		*/
+		static loaf() {
+			return {
+				total: _loafTotal,
+				avgBlockingMs: _loafTotal ? round1(_loafBlockingSum / _loafTotal) : 0,
+				avgStyleLayoutMs: _loafTotal ? round1(_loafStyleLayoutSum / _loafTotal) : 0,
+				recent: _loafEntries.slice()
+			};
+		}
+		/**
+		* Frame statistics since the last reset
+		*
+		* @return {object}
+		*/
+		static stats() {
+			const seconds = (performance.now() - _windowStart) / 1e3;
+			const kept = Math.min(_total, MAX_FRAMES);
+			const draws = summarize(_draws, kept);
+			let hitches = 0;
+			let drawing = 0;
+			for (let i = 0; i < kept; ++i) {
+				drawing += _interval[i];
+				if (_interval[i] > HITCH_MS) hitches++;
+			}
+			const memory = performance.memory;
+			const topPhases = PerfProbe.breakdown(false).filter((p) => p.phase !== "loop.mapRender" && p.phase !== "map.entities" && p.phase !== "ent.gui").slice(0, 10);
+			return {
+				frames: _total,
+				kept,
+				seconds: round1(seconds),
+				drawingSeconds: round1(drawing / 1e3),
+				fps: kept ? round1(kept * 1e3 / Math.max(drawing, .001)) : 0,
+				frameMs: summarize(_interval, kept),
+				workMs: summarize(_work, kept),
+				outsideMs: summarize(_outside, kept),
+				rafDelayMs: summarize(_rafDelay, kept),
+				drawCalls: draws,
+				verticesPerFrame: _total ? Math.round(_totalVertices / _total) : 0,
+				hitches,
+				slowFrames: _slowTotal,
+				heapMB: memory ? Math.round(memory.usedJSHeapSize / 1048576) : null,
+				loaf: {
+					total: _loafTotal,
+					avgBlockingMs: _loafTotal ? round1(_loafBlockingSum / _loafTotal) : 0,
+					avgStyleLayoutMs: _loafTotal ? round1(_loafStyleLayoutSum / _loafTotal) : 0
+				},
+				topPhases,
+				marks: JSON.parse(JSON.stringify(_marks))
+			};
+		}
+		/**
+		* Full diagnostic report snapshot (also logs formatted tables when `log=true`).
+		*
+		* @param {boolean} [log=true]
+		* @return {object}
+		*/
+		static report(log = true) {
+			const data = {
+				stats: PerfProbe.stats(),
+				breakdown: PerfProbe.breakdown(false),
+				counters: PerfProbe.counters(false),
+				callbacks: PerfProbe.callbacks(),
+				effects: PerfProbe.effects().slice(0, 25),
+				packets: PerfProbe.packets().slice(0, 25),
+				postProcess: PerfProbe.postProcess(),
+				loaf: PerfProbe.loaf(),
+				slowFramesSample: _slow.slice(-20)
+			};
+			if (log && typeof console !== "undefined") {
+				console.group("[PerfProbe] Diagnostic Report");
+				console.log("Summary:", data.stats);
+				if (data.breakdown.length) {
+					console.log("Phase Breakdown (sorted by avgMs):");
+					console.table(data.breakdown);
+				}
+				if (data.counters.length) {
+					console.log("Frame Counters:");
+					console.table(data.counters);
+				}
+				if (data.callbacks.length) {
+					console.log("Render Callbacks:");
+					console.table(data.callbacks);
+				}
+				if (data.effects.length) {
+					console.log("Top Effects:");
+					console.table(data.effects);
+				}
+				if (data.packets.length) {
+					console.log("Top Network Packets:");
+					console.table(data.packets);
+				}
+				if (data.postProcess.length) {
+					console.log("Post-Process Passes:");
+					console.table(data.postProcess);
+				}
+				if (data.loaf.recent.length) {
+					console.log("Recent Long Animation Frames (LoAF):");
+					console.table(data.loaf.recent.slice(-20));
+				}
+				if (data.slowFramesSample.length) {
+					console.log("Recent Slow Frames (>33ms):");
+					console.table(data.slowFramesSample);
+				}
+				console.groupEnd();
+			}
+			return data;
+		}
+		/**
+		* Format an array of objects as an aligned plain-text table.
+		*
+		* @param {Array<object>} rows
+		* @param {Array<string>} [columns]
+		* @return {string}
+		*/
+		static _formatTable(rows, columns) {
+			if (!rows || !rows.length) return "(none)";
+			const cols = columns || Object.keys(rows[0]);
+			const widths = cols.map((c) => c.length);
+			const grid = rows.map((row) => cols.map((c, i) => {
+				const raw = row[c];
+				const str = raw === null || raw === void 0 ? "" : String(raw);
+				if (str.length > widths[i]) widths[i] = str.length;
+				return str;
+			}));
+			const header = cols.map((c, i) => c.padEnd(widths[i])).join("  ");
+			const sep = widths.map((w) => "-".repeat(w)).join("  ");
+			const body = grid.map((r) => r.map((v, i) => v.padEnd(widths[i])).join("  ")).join("\n");
+			return header + "\n" + sep + "\n" + body;
+		}
+		/**
+		* Build a complete plain-text diagnostic report suitable for saving to .txt
+		* and sharing in bug reports.
+		*
+		* @return {string}
+		*/
+		static formatReport() {
+			const stats = PerfProbe.stats();
+			const breakdown = PerfProbe.breakdown(false);
+			const counters = PerfProbe.counters(false);
+			const callbacks = PerfProbe.callbacks();
+			const effects = PerfProbe.effects();
+			const packets = PerfProbe.packets().slice(0, 50);
+			const postProcess = PerfProbe.postProcess();
+			const loaf = PerfProbe.loaf();
+			const slow = _slow.slice(-100);
+			const lines = [];
+			lines.push("=== roBrowserLegacy PerfProbe Diagnostic Report ===");
+			lines.push("Generated: " + (/* @__PURE__ */ new Date()).toISOString());
+			if (typeof navigator !== "undefined" && navigator.userAgent) lines.push("UserAgent: " + navigator.userAgent);
+			if (typeof window !== "undefined") lines.push("Viewport: " + window.innerWidth + "x" + window.innerHeight + " (dpr " + (window.devicePixelRatio || 1) + ")");
+			if (_gl$7) try {
+				const canvas = _gl$7.canvas;
+				if (canvas) lines.push("Canvas: " + canvas.width + "x" + canvas.height);
+				const dbg = typeof _gl$7.getExtension === "function" ? _gl$7.getExtension("WEBGL_debug_renderer_info") : null;
+				const renderer = dbg && typeof _gl$7.getParameter === "function" ? _gl$7.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : typeof _gl$7.getParameter === "function" && _gl$7.RENDERER !== void 0 ? _gl$7.getParameter(_gl$7.RENDERER) : null;
+				const vendor = dbg && typeof _gl$7.getParameter === "function" ? _gl$7.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : typeof _gl$7.getParameter === "function" && _gl$7.VENDOR !== void 0 ? _gl$7.getParameter(_gl$7.VENDOR) : null;
+				if (renderer || vendor) lines.push("GPU: " + (vendor ? vendor + " / " : "") + (renderer || ""));
+			} catch (_e) {}
+			const lastMap = stats.marks.maps[stats.marks.maps.length - 1];
+			if (lastMap) lines.push("Current Map: " + lastMap.map + " (load " + lastMap.loadMs + " ms, firstFrame " + (lastMap.firstFrameMs !== null ? lastMap.firstFrameMs + " ms" : "n/a") + ")");
+			if (stats.marks.login !== null) lines.push("Startup to Login: " + stats.marks.login + " ms");
+			const fmtSummary = (label, s) => label.padEnd(14) + `avg=${s.avg}  p50=${s.p50}  p95=${s.p95}  p99=${s.p99}  max=${s.max}`;
+			lines.push("");
+			lines.push("--- SUMMARY ---");
+			lines.push(`FPS: ${stats.fps}  |  Frames: ${stats.frames} (kept ${stats.kept})  |  Drawing: ${stats.drawingSeconds}s / Window: ${stats.seconds}s`);
+			lines.push(`Hitches (>50ms): ${stats.hitches}  |  Slow (>33ms): ${stats.slowFrames}  |  Vertices/frame: ${stats.verticesPerFrame}  |  Heap: ${stats.heapMB !== null ? stats.heapMB + " MB" : "n/a"}`);
+			lines.push(fmtSummary("frameMs:", stats.frameMs));
+			lines.push(fmtSummary("workMs:", stats.workMs));
+			lines.push(fmtSummary("outsideMs:", stats.outsideMs));
+			lines.push(fmtSummary("rafDelayMs:", stats.rafDelayMs));
+			lines.push(fmtSummary("drawCalls:", stats.drawCalls));
+			lines.push(`LoAF: total=${loaf.total}  avgBlockingMs=${loaf.avgBlockingMs}  avgStyleLayoutMs=${loaf.avgStyleLayoutMs}`);
+			lines.push("");
+			lines.push("--- PHASE BREAKDOWN (sorted by avgMs) ---");
+			lines.push(PerfProbe._formatTable(breakdown));
+			lines.push("");
+			lines.push("--- FRAME COUNTERS ---");
+			lines.push(PerfProbe._formatTable(counters));
+			lines.push("");
+			lines.push("--- RENDER CALLBACKS ---");
+			lines.push(PerfProbe._formatTable(callbacks));
+			lines.push("");
+			lines.push("--- EFFECTS ---");
+			lines.push(PerfProbe._formatTable(effects));
+			lines.push("");
+			lines.push("--- NETWORK PACKETS (top 50 by totalMs) ---");
+			lines.push(PerfProbe._formatTable(packets));
+			lines.push("");
+			lines.push("--- POST-PROCESS PASSES ---");
+			lines.push(PerfProbe._formatTable(postProcess));
+			lines.push("");
+			lines.push(`--- LONG ANIMATION FRAMES (last ${Math.min(50, loaf.recent.length)} of ${loaf.total}) ---`);
+			lines.push(PerfProbe._formatTable(loaf.recent.slice(-50)));
+			lines.push("");
+			lines.push(`--- SLOW FRAMES > 33ms (last ${slow.length} of ${stats.slowFrames}) ---`);
+			lines.push(PerfProbe._formatTable(slow));
+			lines.push("");
+			return lines.join("\n");
+		}
+		/**
+		* Download the full plain-text diagnostic report as a `.txt` file.
+		*
+		* @param {string} [filename]
+		* @return {{filename: string, bytes: number, text: string}}
+		*/
+		static download(filename) {
+			const text = PerfProbe.formatReport();
+			const pad = (n) => String(n).padStart(2, "0");
+			const d = /* @__PURE__ */ new Date();
+			const stamp = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds());
+			const mapSlug = _mapName$6 ? "-" + _mapName$6.replace(/[^a-z0-9_-]/gi, "_") : "";
+			let name = filename ? String(filename).trim() : `roPerf${mapSlug}-${stamp}.txt`;
+			if (!name.toLowerCase().endsWith(".txt")) name += ".txt";
+			if (typeof document !== "undefined" && typeof Blob !== "undefined" && typeof URL !== "undefined") {
+				const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+				const url = URL.createObjectURL(blob);
+				const link = document.createElement("a");
+				link.href = url;
+				link.download = name;
+				link.style.display = "none";
+				document.body.appendChild(link);
+				link.click();
+				link.remove();
+				setTimeout(() => URL.revokeObjectURL(url), 5e3);
+			}
+			return {
+				filename: name,
+				bytes: text.length,
+				text
+			};
+		}
+		/**
+		* Toggle periodic console snapshots (intervalMs <= 0 disables).
+		*
+		* @param {number} [intervalMs=2000]
+		* @return {boolean} true if live logging is now active
+		*/
+		static live(intervalMs = 2e3) {
+			if (_liveTimer) {
+				clearInterval(_liveTimer);
+				_liveTimer = 0;
+				_liveIntervalMs = 0;
+			}
+			if (!intervalMs || intervalMs <= 0) return false;
+			_liveIntervalMs = Math.max(500, intervalMs | 0);
+			_liveTimer = setInterval(() => {
+				if (!PerfProbe.enabled || _total === 0) return;
+				const s = PerfProbe.stats();
+				const top = s.topPhases.slice(0, 6).map((p) => `${p.phase}=${p.avgMs}ms(max ${p.maxMs})`).join(" | ");
+				console.log(`[PerfProbe Live] ${s.fps}fps frame=${s.frameMs.avg}ms(p99:${s.frameMs.p99}) work=${s.workMs.avg}ms outside=${s.outsideMs.avg}ms raf+${s.rafDelayMs.avg}ms draws=${s.drawCalls.avg} | ${top}`);
+			}, _liveIntervalMs);
+			return true;
+		}
+		/**
+		* The first 1000 frames slower than 33 ms since the last reset: when the
+		* gap started (performance.now() time), its length, work/outside/rafDelay,
+		* draws/uploads/entities/rooms, and top phases. stats().slowFrames counts all.
+		*
+		* @return {Array}
+		*/
+		static slowFrames() {
+			return _slow.slice();
+		}
+		/**
+		* Show, hide, or change mode of the overlay.
+		* Accepts boolean (`true` = full, `false` = off) or `'full' | 'compact' | 'on' | 'off'`.
+		*
+		* @param {boolean|string} mode
+		*/
+		static overlay(mode) {
+			let next = "full";
+			if (mode === false || mode === "off") next = "off";
+			else if (mode === "compact") next = "compact";
+			else next = "full";
+			_overlayMode = next;
+			if (next !== "off" && !_overlay$1 && _gl$7) makeOverlay();
+			else if (next === "off" && _overlay$1) {
+				clearInterval(_overlayTimer);
+				_overlayTimer = 0;
+				_overlay$1.remove();
+				_overlay$1 = null;
+			}
+		}
+	};
+}));
 // src/Core/Thread.js
 function scheduleFallback() {
 	if (_fallbackTimer) return;
@@ -109,6 +1716,7 @@ function scheduleFallback() {
 }
 var _memory$1, _queue$1, _queueHead, _budgeted, _fallbackTimer, _hook, _uid$1, _origin$1, _source, Thread;
 var init_Thread = __esmMin((() => {
+	init_PerfProbe();
 	_memory$1 = {};
 	_queue$1 = [];
 	_queueHead = 0;
@@ -141,14 +1749,20 @@ var init_Thread = __esmMin((() => {
 				_fallbackTimer = 0;
 			}
 			const start = performance.now();
+			let processed = 0;
 			while (_queueHead < _queue$1.length) {
 				const item = _queue$1[_queueHead++];
+				processed++;
 				try {
 					item.fn.apply(null, item.args);
 				} catch (error) {
 					console.error("[Thread] Asset callback failed", error);
 				}
 				if (performance.now() - start >= budgetMs) break;
+			}
+			if (PerfProbe.enabled) {
+				PerfProbe.inc(PerfProbe.COUNTER.THREAD_CALLBACKS, processed);
+				PerfProbe.set(PerfProbe.COUNTER.THREAD_QUEUED, Math.max(0, _queue$1.length - _queueHead));
 			}
 			if (_queueHead >= _queue$1.length) {
 				_queue$1.length = 0;
@@ -192,6 +1806,8 @@ var init_Thread = __esmMin((() => {
 		* @param {object} event
 		*/
 		static receive = (event) => {
+			const perfOn = PerfProbe.enabled;
+			const perfT0 = perfOn ? performance.now() : 0;
 			const uid = event.data.uid;
 			const type = event.data.type;
 			if (uid in _memory$1) {
@@ -206,6 +1822,10 @@ var init_Thread = __esmMin((() => {
 				} else entry.fn.apply(null, event.data.arguments);
 			}
 			if (type && _hook[type]) _hook[type].call(null, event.data.data, event.data.request);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.THREAD_RECEIVE, perfT0);
+				PerfProbe.inc(PerfProbe.COUNTER.THREAD_MESSAGES);
+			}
 		};
 		/**
 		* Hook receive data
@@ -11163,9 +12783,18 @@ var init_Executable = __esmMin((() => {
 	};
 }));
 // src/Core/MemoryItem.js
-var MemoryItem;
+var _cachedTick, MemoryItem;
 var init_MemoryItem = __esmMin((() => {
+	_cachedTick = 0;
 	MemoryItem = class {
+		/**
+		* Update the shared frame tick so hot-path cache reads avoid per-read Date.now() syscalls.
+		*
+		* @param {number} tick
+		*/
+		static setTick(tick) {
+			_cachedTick = tick || 0;
+		}
 		/**
 		* Data of the cached Item
 		* @var mixed
@@ -11199,7 +12828,7 @@ var init_MemoryItem = __esmMin((() => {
 		* @return mixed
 		*/
 		get data() {
-			this.lastTimeUsed = Date.now();
+			this.lastTimeUsed = _cachedTick || Date.now();
 			return this._data;
 		}
 		/**
@@ -11262,6 +12891,7 @@ var _memory, _rememberTime, _lastCheckTick, _cleanUpInterval, _cleaningInProgres
 var init_MemoryManager = __esmMin((() => {
 	init_MemoryItem();
 	init_Configs();
+	init_PerfProbe();
 	_memory = {};
 	_rememberTime = Configs.get("memoryCacheTTL", 3e5);
 	_lastCheckTick = 0;
@@ -11270,6 +12900,25 @@ var init_MemoryManager = __esmMin((() => {
 	_cleanIndex = 0;
 	_filesToClean = [];
 	MemoryManager = class MemoryManager {
+		/**
+		* Update cached frame tick for MemoryItem.data accesses.
+		*
+		* @param {number} tick
+		*/
+		static setTick = (tick) => {
+			MemoryItem.setTick(tick);
+		};
+		/**
+		* Single-lookup fast path for hot render loops with no callbacks.
+		* Returns undefined when not yet registered in memory (caller must kick off load).
+		*
+		* @param {string} filename
+		* @return mixed
+		*/
+		static getIfLoaded = (filename) => {
+			const item = _memory[filename];
+			return item ? item.data : void 0;
+		};
 		/**
 		* Get back data from memory
 		*
@@ -11330,6 +12979,8 @@ var init_MemoryManager = __esmMin((() => {
 			_cleaningInProgress = true;
 			_cleanIndex = 0;
 			requestIdleCallback(function cleanChunk(deadline) {
+				const perfOn = PerfProbe.enabled;
+				const perfT0 = perfOn ? performance.now() : 0;
 				let processed = 0;
 				const maxProcess = Math.min(5, _filesToClean.length - _cleanIndex);
 				while (_cleanIndex < _filesToClean.length && processed < maxProcess && deadline.timeRemaining() > 0) {
@@ -11337,6 +12988,10 @@ var init_MemoryManager = __esmMin((() => {
 					files.push(_filesToClean[_cleanIndex]);
 					_cleanIndex++;
 					processed++;
+				}
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.MEM_CLEAN_IDLE, perfT0);
+					if (processed) PerfProbe.inc(PerfProbe.COUNTER.MEM_REMOVED, processed);
 				}
 				if (_cleanIndex < _filesToClean.length) requestIdleCallback(cleanChunk);
 				else {
@@ -11380,8 +13035,10 @@ var init_MemoryManager = __esmMin((() => {
 			if (matches) ext = matches.toString().toLowerCase();
 			if (file) switch (ext) {
 				case ".spr":
-					if (file.frames) {
-						for (i = 0, count = file.frames.length; i < count; ++i) if (file.frames[i].texture && gl != null && gl.isTexture(file.frames[i].texture)) gl.deleteTexture(file.frames[i].texture);
+					if (file.frames) for (i = 0, count = file.frames.length; i < count; ++i) {
+						const frame = file.frames[i];
+						const tex = "_texture" in frame ? frame._texture : frame.texture;
+						if (tex && gl != null && gl.isTexture(tex)) gl.deleteTexture(tex);
 					}
 					if (file.texture && gl != null && gl.isTexture(file.texture)) gl.deleteTexture(file.texture);
 					if (file._atlasRelease) file._atlasRelease();
@@ -79832,8 +81489,8 @@ function UIClamp(el, WIDTH, HEIGHT, magnet) {
 function onIntersect(entries) {
 	for (const entry of entries) {
 		if (!entry.isIntersecting) continue;
-		const callbacks = _pending$5.get(entry.target);
-		_pending$5.delete(entry.target);
+		const callbacks = _pending$4.get(entry.target);
+		_pending$4.delete(entry.target);
 		_observer.unobserve(entry.target);
 		for (const callback of callbacks || []) try {
 			callback();
@@ -79852,7 +81509,7 @@ function onIntersect(entries) {
 function pendingWithin(host) {
 	const elements = [host, ...host.querySelectorAll("*")];
 	if (host.shadowRoot) elements.push(...host.shadowRoot.querySelectorAll("*"));
-	return elements.filter((element) => _pending$5.has(element));
+	return elements.filter((element) => _pending$4.has(element));
 }
 /**
 * @param {Element} element
@@ -79863,18 +81520,18 @@ function whenDrawn(element, callback) {
 		callback();
 		return;
 	}
-	const callbacks = _pending$5.get(element);
+	const callbacks = _pending$4.get(element);
 	if (callbacks) {
 		callbacks.push(callback);
 		return;
 	}
-	_pending$5.set(element, [callback]);
+	_pending$4.set(element, [callback]);
 	_observer ??= new IntersectionObserver(onIntersect);
 	_observer.observe(element);
 }
-var _pending$5, _observer;
+var _pending$4, _observer;
 var init_WhenDrawn = __esmMin((() => {
-	_pending$5 = /* @__PURE__ */ new WeakMap();
+	_pending$4 = /* @__PURE__ */ new WeakMap();
 	_observer = null;
 	/**
 	* Stop watching what waits under a window taken off the page, so the
@@ -80508,7 +82165,7 @@ var init_Sprite = __esmMin((() => {
 			}
 			return {
 				frames: output,
-				palette: this.palette,
+				palette: this.palette ? this.palette.slice() : null,
 				rgba_index: this.rgba_index,
 				old_rgba_index: this._indexed_count
 			};
@@ -85173,13 +86830,11 @@ function promoteZeroAlphaRgbToAlpha(pixels) {
 	for (let i = 0; i < pixels.length; i += 4) if (pixels[i] !== 0 || pixels[i + 1] !== 0 || pixels[i + 2] !== 0) pixels[i + 3] = 255;
 	return true;
 }
-var Texture, procCanvas$3, procCtx$3;
+var Texture;
 var init_Texture = __esmMin((() => {
 	init_Targa();
 	init_libgif();
 	Texture = {};
-	procCanvas$3 = document.createElement("canvas");
-	procCtx$3 = procCanvas$3.getContext("2d", { willReadFrequently: true });
 	/**
 	* Texture Constructor
 	*
@@ -85210,7 +86865,7 @@ var init_Texture = __esmMin((() => {
 		img.decoding = "async";
 		img.src = data;
 		img.onload = function OnLoadClosure() {
-			if (data.match(/^blob:/)) URL.revokeObjectURL(data);
+			if (typeof data === "string" && data.startsWith("blob:")) URL.revokeObjectURL(data);
 			const canvas = document.createElement("canvas");
 			const ctx = canvas.getContext("2d", { willReadFrequently: true });
 			canvas.width = this.width;
@@ -85221,7 +86876,7 @@ var init_Texture = __esmMin((() => {
 			oncomplete.apply(canvas, args);
 		};
 		img.onerror = function OnErrorClosure() {
-			if (data.match(/^blob:/)) URL.revokeObjectURL(data);
+			if (typeof data === "string" && data.startsWith("blob:")) URL.revokeObjectURL(data);
 			args.unshift(false);
 			oncomplete.apply(null, args);
 		};
@@ -85289,16 +86944,12 @@ var init_Texture = __esmMin((() => {
 	Texture.removeMagenta = function removeMagenta(canvas) {
 		const w = canvas.width;
 		const h = canvas.height;
-		procCtx$3.clearRect(0, 0, w, h);
-		if (procCanvas$3.width !== w || procCanvas$3.height !== h) {
-			procCanvas$3.width = w;
-			procCanvas$3.height = h;
-		}
-		procCtx$3.drawImage(canvas, 0, 0);
-		const imageData = procCtx$3.getImageData(0, 0, w, h);
+		if (!w || !h) return;
+		const ctx = canvas.getContext("2d", { willReadFrequently: true });
+		const imageData = ctx.getImageData(0, 0, w, h);
 		const data = imageData.data;
 		for (let i = 0; i < data.length; i += 4) if (data[i] >= 248 && data[i + 1] < 8 && data[i + 2] >= 248) data[i] = data[i + 1] = data[i + 2] = data[i + 3] = 0;
-		canvas.getContext("2d").putImageData(imageData, 0, 0);
+		ctx.putImageData(imageData, 0, 0);
 	};
 	/**
 	* A world texture's pixels as the client keeps them (TextureCache::Create, CTextureDX12::UploadCopy): a texture
@@ -85643,6 +87294,7 @@ var init_WebGL = __esmMin((() => {
 var _effects, _activeEffects, _readFbo, _writeFbo, PostProcess;
 var init_PostProcess = __esmMin((() => {
 	init_Graphics();
+	init_PerfProbe();
 	_effects = [];
 	_activeEffects = [];
 	_readFbo = null;
@@ -85677,13 +87329,17 @@ var init_PostProcess = __esmMin((() => {
 		* @param {WebGLRenderingContext} gl - The WebGL context.
 		*/
 		static render(gl) {
+			const perfOn = PerfProbe.enabled;
+			if (perfOn) PerfProbe.set(PerfProbe.COUNTER.POST_PROCESS_PASSES, _activeEffects.length);
 			if (_activeEffects.length === 0) return;
 			this.swapBuffers();
 			for (let i = 0; i < _activeEffects.length; i++) {
 				const effect = _activeEffects[i];
 				const isLast = i === _activeEffects.length - 1;
 				const targetFbo = isLast ? null : _writeFbo;
+				const passT0 = perfOn ? performance.now() : 0;
 				effect.render(gl, _readFbo.texture, targetFbo);
+				if (perfOn) PerfProbe.addPostProcessTime(effect.name || "pass_" + i, performance.now() - passT0);
 				if (!isLast) this.swapBuffers();
 			}
 		}
@@ -144399,6 +146055,7 @@ var init_SelectPackageItemTable = __esmMin((() => {
 // src/Core/Events.js
 var _events$1, _tick$1, _uid, Events;
 var init_Events = __esmMin((() => {
+	init_PerfProbe();
 	_events$1 = [];
 	_tick$1 = 0;
 	_uid = 0;
@@ -144447,10 +146104,16 @@ var init_Events = __esmMin((() => {
 		*/
 		static process(tick) {
 			let count = _events$1.length;
+			let ran = 0;
 			while (count > 0) {
 				if (_events$1[0].tick > tick) break;
 				_events$1.shift().callback();
 				count--;
+				ran++;
+			}
+			if (PerfProbe.enabled) {
+				if (ran) PerfProbe.inc(PerfProbe.COUNTER.EVENTS_RUN, ran);
+				PerfProbe.set(PerfProbe.COUNTER.EVENTS_PENDING, _events$1.length);
 			}
 			_tick$1 = tick;
 		}
@@ -144563,30 +146226,30 @@ function transition(callback) {
 	const transitionDuration = Configs.get("transitionDuration") ? Configs.get("transitionDuration") : 500;
 	if (Background._overlayAnim) Background._overlayAnim.stop();
 	let duration = transitionDuration;
-	if (_overlay$1.parentNode) {
-		if (parseFloat(_overlay$1.style.opacity) >= .99) duration = 1;
+	if (_overlay.parentNode) {
+		if (parseFloat(_overlay.style.opacity) >= .99) duration = 1;
 	} else {
-		_overlay$1.style.opacity = "0.01";
-		document.body.appendChild(_overlay$1);
+		_overlay.style.opacity = "0.01";
+		document.body.appendChild(_overlay);
 	}
-	const anim = animateElement(_overlay$1, { opacity: 1 }, duration, () => {
+	const anim = animateElement(_overlay, { opacity: 1 }, duration, () => {
 		callback();
 		if (Background._overlayAnim !== anim) return;
-		Background._overlayAnim = animateElement(_overlay$1, { opacity: .01 }, transitionDuration, () => {
-			if (_overlay$1.parentNode) _overlay$1.parentNode.removeChild(_overlay$1);
+		Background._overlayAnim = animateElement(_overlay, { opacity: .01 }, transitionDuration, () => {
+			if (_overlay.parentNode) _overlay.parentNode.removeChild(_overlay);
 		});
 	});
 	Background._overlayAnim = anim;
 }
-var _overlay$1, _container, _canvas$1, _ctx$5, Background;
+var _overlay, _container, _canvas$1, _ctx$5, Background;
 var init_Background = __esmMin((() => {
 	init_DBManager();
 	init_Client();
 	init_Configs();
 	init_PacketVerManager();
 	init_HtmlHelper();
-	_overlay$1 = document.createElement("div");
-	Object.assign(_overlay$1.style, {
+	_overlay = document.createElement("div");
+	Object.assign(_overlay.style, {
 		position: "absolute",
 		top: "0",
 		left: "0",
@@ -144653,7 +146316,7 @@ var init_Background = __esmMin((() => {
 		static resize(width, height) {
 			_canvas$1.width = width;
 			_canvas$1.height = height;
-			Object.assign(_overlay$1.style, {
+			Object.assign(_overlay.style, {
 				width: width + "px",
 				height: height + "px"
 			});
@@ -145651,66 +147314,82 @@ var init_Ground$1 = __esmMin((() => {
 }));
 // src/Renderer/SpriteAtlas.js
 /**
-* Pack every frame of a sprite file, tallest first, and upload it.
+* Pack a single sprite frame on demand (avoiding uploading 100-300 unused
+* animation frames when an idle merchant only renders a handful of frames).
 */
-function pack(spr) {
-	spr._atlasGeneration = _generation$4;
-	const placed = [];
-	const owned = [];
-	for (const atlas of [_index$1, _rgba]) {
-		const frames = [];
-		for (let i = 0; i < spr.frames.length; i++) {
-			const frame = spr.frames[i];
-			if (!frame || !!frame.type !== atlas.rgba) continue;
-			frame._atlas = null;
-			if (frame.data && frame.width > 0 && frame.height > 0) frames.push(frame);
-		}
-		if (!frames.length) continue;
-		frames.sort((a, b) => b.height - a.height || b.width - a.width);
-		const layers = /* @__PURE__ */ new Set();
-		const spots = [];
-		for (const frame of frames) {
-			const spot = atlas.place(frame.width + 2, frame.height + 2, layers);
-			if (!spot) continue;
-			spot.frame = frame;
-			spots.push(spot);
-			const size = atlas.size;
-			frame._atlas = {
-				rgba: atlas.rgba,
-				layer: spot.layer,
-				u0: (spot.x + 1) / size,
-				v0: (spot.y + 1) / size,
-				u1: (spot.x + 1 + frame.width) / size,
-				v1: (spot.y + 1 + frame.height) / size
-			};
-		}
-		let start = 0;
-		for (let i = 1; i <= spots.length; i++) if (i === spots.length || spots[i].layer !== spots[start].layer || spots[i].y !== spots[start].y) {
-			atlas.upload(spots.slice(start, i));
-			start = i;
-		}
-		if (layers.size) owned.push({
-			atlas,
-			layers
-		});
-		placed.push(...spots);
-	}
+function packFrame(spr, frame) {
 	const generation = _generation$4;
-	spr._atlasRelease = () => {
-		spr._atlasRelease = null;
-		spr._atlasGeneration = 0;
-		if (generation !== _generation$4) return;
-		for (const { atlas, layers } of owned) atlas.release(layers);
-		for (const spot of placed) spot.frame._atlas = null;
+	if (!frame || !frame.data || frame.width <= 0 || frame.height <= 0) {
+		if (frame) {
+			frame._atlas = null;
+			frame._atlasGen = generation;
+		}
+		return null;
+	}
+	let state = spr._atlasState;
+	if (!state || state.generation !== generation) {
+		state = {
+			generation,
+			indexLayers: /* @__PURE__ */ new Set(),
+			rgbaLayers: /* @__PURE__ */ new Set(),
+			frames: []
+		};
+		spr._atlasState = state;
+		spr._atlasGeneration = generation;
+		spr._atlasRelease = () => {
+			spr._atlasRelease = null;
+			spr._atlasState = null;
+			spr._atlasGeneration = 0;
+			if (generation !== _generation$4) return;
+			if (state.indexLayers.size && _index$1) _index$1.release(state.indexLayers);
+			if (state.rgbaLayers.size && _rgba) _rgba.release(state.rgbaLayers);
+			for (let i = 0; i < state.frames.length; ++i) {
+				state.frames[i]._atlas = null;
+				state.frames[i]._atlasGen = 0;
+			}
+		};
+	}
+	const atlas = frame.type ? _rgba : _index$1;
+	const layers = frame.type ? state.rgbaLayers : state.indexLayers;
+	const spot = atlas.place(frame.width + 2, frame.height + 2, layers);
+	if (!spot) {
+		frame._atlas = null;
+		frame._atlasGen = generation;
+		return null;
+	}
+	atlas.uploadFrame(frame, spot.layer, spot.x, spot.y);
+	const size = atlas.size;
+	const rect = {
+		rgba: atlas.rgba,
+		layer: spot.layer,
+		u0: (spot.x + 1) / size,
+		v0: (spot.y + 1) / size,
+		u1: (spot.x + 1 + frame.width) / size,
+		v1: (spot.y + 1 + frame.height) / size
 	};
+	frame._atlas = rect;
+	frame._atlasGen = generation;
+	state.frames.push(frame);
+	return rect;
 }
-var PALETTE_ROWS, UNIT_INDEX, UNIT_RGBA, UNIT_PALETTES, ArrayAtlas, _gl$7, _generation$4, _index$1, _rgba, _palettes, _paletteRows, _paletteNext, SpriteAtlas;
+var PALETTE_ROWS, UNIT_INDEX, UNIT_RGBA, UNIT_PALETTES, SHELF_BUCKETS, _uploadIndexBuf, _uploadRgbaBuf, ArrayAtlas, _gl$6, _generation$4, _index$1, _rgba, _palettes, _paletteRows, _paletteNext, SpriteAtlas;
 var init_SpriteAtlas = __esmMin((() => {
 	init_Graphics();
+	init_PerfProbe();
 	PALETTE_ROWS = 1024;
 	UNIT_INDEX = 5;
 	UNIT_RGBA = 6;
 	UNIT_PALETTES = 7;
+	SHELF_BUCKETS = [
+		32,
+		64,
+		128,
+		256,
+		512,
+		2048
+	];
+	_uploadIndexBuf = /* @__PURE__ */ new Uint8Array(65536);
+	_uploadRgbaBuf = /* @__PURE__ */ new Uint32Array(65536);
 	ArrayAtlas = class {
 		/**
 		* @param {WebGL2RenderingContext} gl
@@ -145729,9 +147408,8 @@ var init_SpriteAtlas = __esmMin((() => {
 			this.filter = null;
 			this.use = [];
 			this.layer = -1;
-			this.x = 0;
 			this.y = 0;
-			this.shelf = 0;
+			this.shelves = new Array(SHELF_BUCKETS.length).fill(null);
 			this.allocate(Math.min(layers, this.maxLayers));
 		}
 		/**
@@ -145761,6 +147439,7 @@ var init_SpriteAtlas = __esmMin((() => {
 			this.filter = null;
 			this.updateFilter();
 			if (old) {
+				const growT0 = PerfProbe.enabled ? performance.now() : 0;
 				const framebuffer = gl.createFramebuffer();
 				const previous = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);
 				gl.bindFramebuffer(gl.READ_FRAMEBUFFER, framebuffer);
@@ -145771,6 +147450,10 @@ var init_SpriteAtlas = __esmMin((() => {
 				gl.bindFramebuffer(gl.READ_FRAMEBUFFER, previous);
 				gl.deleteFramebuffer(framebuffer);
 				gl.deleteTexture(old);
+				if (PerfProbe.enabled) {
+					PerfProbe.endPhase(PerfProbe.PHASE.ATLAS_GROW, growT0);
+					PerfProbe.inc(PerfProbe.COUNTER.ATLAS_GROWS);
+				}
 			}
 			for (let i = this.capacity; i < layers; i++) this.use[i] = 0;
 			this.capacity = layers;
@@ -145812,13 +147495,11 @@ var init_SpriteAtlas = __esmMin((() => {
 				layer = newLayer;
 			}
 			this.layer = layer;
-			this.x = 0;
 			this.y = 0;
-			this.shelf = 0;
 			return true;
 		}
 		/**
-		* Find room for a w x h rectangle.
+		* Find room for a w x h rectangle using height-bucketed shelves.
 		*
 		* @param {Set} layers - the layers the file being packed is on; a layer
 		*   joins it (and is counted as used) as soon as the file has a frame on it
@@ -145826,70 +147507,101 @@ var init_SpriteAtlas = __esmMin((() => {
 		*/
 		place(w, h, layers) {
 			if (w > this.size || h > this.size) return null;
-			if (this.layer < 0 && !this.nextLayer()) return null;
-			if (this.x + w > this.size) {
-				this.y += this.shelf;
-				this.x = 0;
-				this.shelf = 0;
+			let bucket = SHELF_BUCKETS.length - 1;
+			for (let i = 0; i < SHELF_BUCKETS.length; ++i) if (h <= SHELF_BUCKETS[i]) {
+				bucket = i;
+				break;
 			}
-			if (this.y + h > this.size) {
+			const stripH = Math.min(this.size, Math.max(h, Math.min(SHELF_BUCKETS[bucket], this.size)));
+			let shelf = this.shelves[bucket];
+			if (shelf && shelf.x + w <= this.size && h <= shelf.height) {
+				const spotLayer = shelf.layer;
+				const spotX = shelf.x;
+				const spotY = shelf.y;
+				shelf.x += w;
+				if (!layers.has(spotLayer)) {
+					layers.add(spotLayer);
+					this.use[spotLayer]++;
+				}
+				return {
+					layer: spotLayer,
+					x: spotX,
+					y: spotY
+				};
+			}
+			if (this.layer < 0 || this.y + stripH > this.size) {
 				if (!this.nextLayer()) return null;
 			}
-			if (!layers.has(this.layer)) {
-				layers.add(this.layer);
-				this.use[this.layer]++;
-			}
-			const spot = {
+			shelf = {
 				layer: this.layer,
-				x: this.x,
-				y: this.y
+				x: w,
+				y: this.y,
+				height: stripH
 			};
-			this.x += w;
-			this.shelf = Math.max(this.shelf, h);
-			return spot;
+			this.y += stripH;
+			this.shelves[bucket] = shelf;
+			if (!layers.has(shelf.layer)) {
+				layers.add(shelf.layer);
+				this.use[shelf.layer]++;
+			}
+			return {
+				layer: shelf.layer,
+				x: 0,
+				y: shelf.y
+			};
 		}
 		/**
 		* A file on these layers was freed.
 		*/
 		release(layers) {
-			for (const layer of layers) if (--this.use[layer] === 0 && layer === this.layer) {
-				this.x = 0;
-				this.y = 0;
-				this.shelf = 0;
+			for (const layer of layers) if (--this.use[layer] === 0) {
+				for (let i = 0; i < this.shelves.length; ++i) if (this.shelves[i] && this.shelves[i].layer === layer) this.shelves[i] = null;
+				if (layer === this.layer) this.y = 0;
 			}
 		}
 		/**
-		* Copy one shelf of a file's frames to the GPU, with a copy of each
-		* frame's edge pixels around it, so sampling past its edge reads what
-		* CLAMP_TO_EDGE read on its own texture.
+		* Copy one frame to the GPU with a 1-px clamped border around it so sampling
+		* past its edge reads what CLAMP_TO_EDGE read on its own texture.
 		*
-		* @param {Array} spots - { frame, layer, x, y } on one shelf, left to right
+		* @param {object} frame
+		* @param {number} layer
+		* @param {number} x
+		* @param {number} y
 		*/
-		upload(spots) {
+		uploadFrame(frame, layer, x, y) {
 			const gl = this.gl;
-			const first = spots[0];
-			const last = spots[spots.length - 1];
-			const left = first.x;
-			const width = last.x + last.frame.width + 2 - left;
-			let height = 0;
-			for (const spot of spots) height = Math.max(height, spot.frame.height + 2);
-			const pixels = this.rgba ? new Uint32Array(width * height) : new Uint8Array(width * height);
-			for (const { frame, x } of spots) {
-				const fw = frame.width;
-				const fh = frame.height;
-				const src = this.rgba ? new Uint32Array(frame.data.buffer, frame.data.byteOffset, fw * fh) : frame.data;
-				const dx = x - left + 1;
-				for (let row = -1; row <= fh; row++) {
-					const srcRow = Math.min(Math.max(row, 0), fh - 1) * fw;
-					const dst = (row + 1) * width + dx;
-					pixels[dst - 1] = src[srcRow];
-					pixels.set(src.subarray(srcRow, srcRow + fw), dst);
-					pixels[dst + fw] = src[srcRow + fw - 1];
+			const fw = frame.width;
+			const fh = frame.height;
+			const width = fw + 2;
+			const height = fh + 2;
+			const needed = width * height;
+			let pixels;
+			if (this.rgba) {
+				if (_uploadRgbaBuf.length < needed) {
+					let cap = _uploadRgbaBuf.length;
+					while (cap < needed) cap *= 2;
+					_uploadRgbaBuf = new Uint32Array(cap);
 				}
+				pixels = _uploadRgbaBuf;
+			} else {
+				if (_uploadIndexBuf.length < needed) {
+					let cap = _uploadIndexBuf.length;
+					while (cap < needed) cap *= 2;
+					_uploadIndexBuf = new Uint8Array(cap);
+				}
+				pixels = _uploadIndexBuf;
+			}
+			const src = this.rgba ? new Uint32Array(frame.data.buffer, frame.data.byteOffset, fw * fh) : frame.data;
+			for (let row = -1; row <= fh; row++) {
+				const srcRow = Math.min(Math.max(row, 0), fh - 1) * fw;
+				const dst = (row + 1) * width + 1;
+				pixels[dst - 1] = src[srcRow];
+				pixels.set(src.subarray(srcRow, srcRow + fw), dst);
+				pixels[dst + fw] = src[srcRow + fw - 1];
 			}
 			gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
 			gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.texture);
-			gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, left, first.y, first.layer, width, height, 1, this.rgba ? gl.RGBA : gl.RED, gl.UNSIGNED_BYTE, this.rgba ? new Uint8Array(pixels.buffer) : pixels);
+			gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, x, y, layer, width, height, 1, this.rgba ? gl.RGBA : gl.RED, gl.UNSIGNED_BYTE, this.rgba ? new Uint8Array(pixels.buffer, 0, needed * 4) : pixels.subarray(0, needed));
 		}
 		destroy() {
 			if (this.texture) {
@@ -145898,7 +147610,7 @@ var init_SpriteAtlas = __esmMin((() => {
 			}
 		}
 	};
-	_gl$7 = null;
+	_gl$6 = null;
 	_generation$4 = 0;
 	_index$1 = null;
 	_rgba = null;
@@ -145922,16 +147634,16 @@ var init_SpriteAtlas = __esmMin((() => {
 		* @param {WebGL2RenderingContext} gl
 		*/
 		static init(gl) {
-			if (_gl$7 === gl) return;
+			if (_gl$6 === gl) return;
 			if (_index$1) {
 				_index$1.destroy();
 				_rgba.destroy();
 			}
-			if (_palettes) _gl$7.deleteTexture(_palettes);
-			_gl$7 = gl;
+			if (_palettes) _gl$6.deleteTexture(_palettes);
+			_gl$6 = gl;
 			_generation$4++;
 			_index$1 = new ArrayAtlas(gl, false, 2048, 8, 32);
-			_rgba = new ArrayAtlas(gl, true, 1024, 4, 32);
+			_rgba = new ArrayAtlas(gl, true, 2048, 4, 32);
 			_palettes = gl.createTexture();
 			gl.activeTexture(gl.TEXTURE0 + UNIT_PALETTES);
 			gl.bindTexture(gl.TEXTURE_2D, _palettes);
@@ -145950,7 +147662,7 @@ var init_SpriteAtlas = __esmMin((() => {
 		* new generation makes every sprite file pack itself again.
 		*/
 		static contextRestored() {
-			_gl$7 = null;
+			_gl$6 = null;
 			_index$1 = null;
 			_rgba = null;
 			_palettes = null;
@@ -145968,15 +147680,21 @@ var init_SpriteAtlas = __esmMin((() => {
 			};
 		}
 		/**
-		* Where a frame is in the atlas, packing its sprite file on first use.
+		* Where a frame is in the atlas, packing just this frame on first use.
 		*
 		* @param {object} spr - compiled sprite file
 		* @param {object} frame - one of spr.frames
 		* @returns {object|null} { rgba, layer, u0, v0, u1, v1 }, or null if it has no room
 		*/
 		static frame(spr, frame) {
-			if (spr._atlasGeneration !== _generation$4) pack(spr);
-			return frame._atlas || null;
+			if (frame._atlasGen === _generation$4) return frame._atlas;
+			const packT0 = PerfProbe.enabled ? performance.now() : 0;
+			const rect = packFrame(spr, frame);
+			if (PerfProbe.enabled) {
+				PerfProbe.endPhase(PerfProbe.PHASE.ATLAS_PACK, packT0);
+				PerfProbe.inc(PerfProbe.COUNTER.ATLAS_PACKS);
+			}
+			return rect;
 		}
 		/**
 		* The palette texture's row holding a palette, uploading it on first use.
@@ -145989,13 +147707,15 @@ var init_SpriteAtlas = __esmMin((() => {
 			const known = _paletteRows.get(texture);
 			if (known !== void 0) return known;
 			if (_paletteNext >= PALETTE_ROWS || !data || data.length < 1024) return -1;
-			const gl = _gl$7;
+			const palT0 = PerfProbe.enabled ? performance.now() : 0;
+			const gl = _gl$6;
 			const row = _paletteNext++;
 			gl.activeTexture(gl.TEXTURE0 + UNIT_PALETTES);
 			gl.bindTexture(gl.TEXTURE_2D, _palettes);
 			gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, row, 256, 1, gl.RGBA, gl.UNSIGNED_BYTE, data.length === 1024 ? data : data.subarray(0, 1024));
 			gl.activeTexture(gl.TEXTURE0);
 			_paletteRows.set(texture, row);
+			if (PerfProbe.enabled) PerfProbe.endPhase(PerfProbe.PHASE.ATLAS_PALETTE, palT0);
 			return row;
 		}
 		/**
@@ -146029,7 +147749,7 @@ var init_SpriteBatch$1 = __esmMin((() => {
 * @param {WebGL2RenderingContext} gl
 */
 function init$14(gl) {
-	_gl$6 = gl;
+	_gl$5 = gl;
 	_program$40 = WebGL_default.createShaderProgram(gl, SpriteBatch_default$1, SpriteBatch_default);
 	_quad = gl.createBuffer();
 	gl.bindBuffer(gl.ARRAY_BUFFER, _quad);
@@ -146082,7 +147802,7 @@ function init$14(gl) {
 * @param {number} first - index of the run's first sprite in the buffer
 */
 function pointInstances(first) {
-	const gl = _gl$6;
+	const gl = _gl$5;
 	const attribute = _program$40.attribute;
 	const base = first * STRIDE$1;
 	gl.vertexAttribPointer(attribute.aPositionZIndex, 4, gl.FLOAT, false, STRIDE$1, base);
@@ -146092,11 +147812,12 @@ function pointInstances(first) {
 	gl.vertexAttribPointer(attribute.aAngleDepthShadowCap, 4, gl.FLOAT, false, STRIDE$1, base + 64);
 	gl.vertexAttribPointer(attribute.aSource, 3, gl.FLOAT, false, STRIDE$1, base + 80);
 }
-var mat4$25, FLOATS, STRIDE$1, SOURCE_OWN, SOURCE_INDEX, SOURCE_RGBA, PALETTE_NONE, PALETTE_OWN, QUEUE_SHADOW, QUEUE_MAIN, Queue$2, Run, _gl$6, _program$40, _vao, _quad, _instanceBuffer$3, _upload, _active$4, _queues$1, _modelView$3, _viewModel, _projection, _fogColor, _frame, _glState, SpriteBatch;
+var mat4$25, FLOATS, STRIDE$1, SOURCE_OWN, SOURCE_INDEX, SOURCE_RGBA, PALETTE_NONE, PALETTE_OWN, QUEUE_SHADOW, QUEUE_MAIN, Queue$2, Run, _gl$5, _program$40, _vao, _quad, _instanceBuffer$3, _upload, _active$4, _queues$1, _modelView$3, _viewModel, _projection, _fogColor, _frame, _glState, SpriteBatch;
 var init_SpriteBatch = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
 	init_SpriteAtlas();
+	init_PerfProbe();
 	init_SpriteBatch$2();
 	init_SpriteBatch$1();
 	mat4$25 = gl_matrix_default.mat4;
@@ -146143,7 +147864,7 @@ var init_SpriteBatch = __esmMin((() => {
 			this.noCorrection = false;
 		}
 	};
-	_gl$6 = null;
+	_gl$5 = null;
 	_program$40 = null;
 	_vao = null;
 	_quad = null;
@@ -146225,7 +147946,7 @@ var init_SpriteBatch = __esmMin((() => {
 		*/
 		static open(gl, state) {
 			if (!SpriteBatch.enabled || _active$4 || typeof gl.drawArraysInstanced !== "function") return false;
-			if (!_program$40 || _gl$6 !== gl) init$14(gl);
+			if (!_program$40 || _gl$5 !== gl) init$14(gl);
 			SpriteAtlas.init(gl);
 			SpriteAtlas.recyclePalettes();
 			_glState.depthTest = state.depthTest;
@@ -146278,7 +147999,7 @@ var init_SpriteBatch = __esmMin((() => {
 		* keep using them. Call from Renderer.onContextRestored.
 		*/
 		static contextRestored() {
-			_gl$6 = null;
+			_gl$5 = null;
 			_program$40 = null;
 			_vao = null;
 			_quad = null;
@@ -146339,13 +148060,22 @@ var init_SpriteBatch = __esmMin((() => {
 			const main = _queues$1[QUEUE_MAIN];
 			const total = shadow.count + main.count;
 			if (!_active$4 || !total) return 0;
-			const gl = _gl$6;
+			const gl = _gl$5;
 			const uniform = _program$40.uniform;
+			const perfOn = PerfProbe.enabled;
+			const upT0 = perfOn ? performance.now() : 0;
 			if (_upload.length < total * FLOATS) _upload = new Float32Array(total * FLOATS * 2);
 			_upload.set(shadow.data.subarray(0, shadow.count * FLOATS), 0);
 			_upload.set(main.data.subarray(0, main.count * FLOATS), shadow.count * FLOATS);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer$3);
 			gl.bufferData(gl.ARRAY_BUFFER, _upload, gl.STREAM_DRAW, 0, total * FLOATS);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.BATCH_UPLOAD, upT0);
+				PerfProbe.inc(PerfProbe.COUNTER.BATCH_SPRITES, main.count);
+				PerfProbe.inc(PerfProbe.COUNTER.BATCH_SHADOW_SPRITES, shadow.count);
+				PerfProbe.inc(PerfProbe.COUNTER.BATCH_RUNS, shadow.runCount + main.runCount);
+			}
+			const drawT0 = perfOn ? performance.now() : 0;
 			gl.useProgram(_program$40);
 			gl.bindVertexArray(_vao);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, _projection);
@@ -146426,6 +148156,10 @@ var init_SpriteBatch = __esmMin((() => {
 			gl.bindVertexArray(null);
 			shadow.clear();
 			main.clear();
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.BATCH_DRAW, drawT0);
+				PerfProbe.inc(PerfProbe.COUNTER.BATCH_DRAWS, draws);
+			}
 			if (state.depthTest !== _glState.depthTest) {
 				_glState.depthTest = state.depthTest;
 				if (state.depthTest) gl.enable(gl.DEPTH_TEST);
@@ -146455,13 +148189,15 @@ var init_SpriteRenderer$1 = __esmMin((() => {
 * Render in 3D mode
 */
 function RenderCanvas3D(isBlendModeOne) {
-	if (!this.image.texture || !this.color[3]) return;
+	if (!this.color[3]) return;
 	if (SpriteBatch.active) {
+		if (!this.image.texture && !(this.image.frame && this.image.spr)) return;
 		RecordCanvas3D.call(this, isBlendModeOne);
 		return;
 	}
+	if (!this.image.texture) return;
 	const uniform = _program$39.uniform;
-	const gl = _gl$5;
+	const gl = _gl$4;
 	const use_pal = this.image.palette !== null;
 	if (isBlendModeOne) gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
 	else if (isBlendModeOne === false) gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -146518,7 +148254,7 @@ function RecordCanvas3D(isBlendModeOne) {
 	let paletteRow = palette ? SpriteBatch.PALETTE_OWN : SpriteBatch.PALETTE_NONE;
 	let layer = 0;
 	let u0 = 0, v0 = 0, u1 = 1, v1 = 1;
-	if (image.frame && image.spr && image.frame.texture === texture) {
+	if (image.frame && image.spr && (texture === null || image.frame._texture === texture || image.frame.texture === texture)) {
 		const rect = SpriteBatch.atlasFor(image.spr, image.frame);
 		if (rect && rect.rgba === !palette) {
 			source = rect.rgba ? SpriteBatch.SOURCE_RGBA : SpriteBatch.SOURCE_INDEX;
@@ -146535,10 +148271,11 @@ function RecordCanvas3D(isBlendModeOne) {
 					palette = null;
 				}
 			}
-		}
+		} else if (texture === null && image.frame.width > 0 && image.frame.height > 0) texture = image.frame.texture;
 	}
 	image.frame = null;
 	image.spr = null;
+	if (source === SpriteBatch.SOURCE_OWN && !texture) return;
 	const data = SpriteBatch.record(this.shadowQueue ? SpriteBatch.SHADOW : SpriteBatch.MAIN, texture, palette, image.size[0], image.size[1], _blendOne, _depthTest, _depthMask, !!this.disableDepthCorrection);
 	let o = SpriteBatch.offset;
 	data[o++] = this.position[0];
@@ -146707,13 +148444,13 @@ function setDepth(depthTest, depthMask) {
 	if (_depthTest !== depthTest) {
 		_depthTest = depthTest;
 		if (direct) {
-			if (depthTest) _gl$5.enable(_gl$5.DEPTH_TEST);
-			else _gl$5.disable(_gl$5.DEPTH_TEST);
+			if (depthTest) _gl$4.enable(_gl$4.DEPTH_TEST);
+			else _gl$4.disable(_gl$4.DEPTH_TEST);
 		}
 	}
 	if (_depthMask !== depthMask) {
 		_depthMask = depthMask;
-		if (direct) _gl$5.depthMask(depthMask);
+		if (direct) _gl$4.depthMask(depthMask);
 	}
 }
 /**
@@ -146721,12 +148458,12 @@ function setDepth(depthTest, depthMask) {
 * the bound texture.
 */
 function syncAfterBatch() {
-	_gl$5.useProgram(_program$39);
-	_gl$5.activeTexture(_gl$5.TEXTURE0);
+	_gl$4.useProgram(_program$39);
+	_gl$4.activeTexture(_gl$4.TEXTURE0);
 	_texture$7 = null;
 	_groupId++;
 }
-var mat4$24, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$39, _buffer$22, _ctx$4, _gl$5, _groupId, _lastGroupId, _shadow, _unlit, _litColor, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$7, _usepal, _pos$9, _matrix$7, _size$8, _offset, SpriteRenderer;
+var mat4$24, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$39, _buffer$22, _ctx$4, _gl$4, _groupId, _lastGroupId, _shadow, _unlit, _litColor, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$7, _usepal, _pos$9, _matrix$7, _size$8, _offset, SpriteRenderer;
 var init_SpriteRenderer = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -146771,7 +148508,7 @@ var init_SpriteRenderer = __esmMin((() => {
 	_program$39 = null;
 	_buffer$22 = null;
 	_ctx$4 = null;
-	_gl$5 = null;
+	_gl$4 = null;
 	_groupId = 0;
 	_lastGroupId = 0;
 	_shadow = null;
@@ -146795,7 +148532,7 @@ var init_SpriteRenderer = __esmMin((() => {
 	_offset = /* @__PURE__ */ new Float32Array(2);
 	SpriteRenderer = class {
 		static get gl() {
-			return _gl$5;
+			return _gl$4;
 		}
 		static get is2D() {
 			return this.render === RenderCanvas2D;
@@ -146976,7 +148713,7 @@ var init_SpriteRenderer = __esmMin((() => {
 			this.render = RenderCanvas3D;
 			this.xSize = 5;
 			this.ySize = 5;
-			_gl$5 = gl;
+			_gl$4 = gl;
 			_depthMask = true;
 			_groupId++;
 		}
@@ -147020,7 +148757,7 @@ var init_SpriteRenderer = __esmMin((() => {
 		* @param {function} execute function with this parameters before restore gl state.
 		*/
 		static runWithDepth(depthTest, depthMask, depthCorrection, fn) {
-			if (!_gl$5) {
+			if (!_gl$4) {
 				fn();
 				return;
 			}
@@ -154873,7 +156610,7 @@ function normalize3(v) {
 * Camera.modelView (the view matrix); the per-instance world is composed on top.
 */
 function render$9(gl, modelView, projection, normalMat, fog, light, tick) {
-	_gl$4 = gl;
+	_gl$3 = gl;
 	if (_instances.length === 0 || !light) return;
 	if (!_program$34) init$10(gl);
 	for (const path in _types) {
@@ -155165,8 +156902,8 @@ function detach(inst) {
 	if (idx !== -1) _instances.splice(idx, 1);
 	const type = _types[inst.path];
 	if (type && type.refcount > 0) type.refcount--;
-	if (inst.emblemTex && _gl$4) {
-		_gl$4.deleteTexture(inst.emblemTex);
+	if (inst.emblemTex && _gl$3) {
+		_gl$3.deleteTexture(inst.emblemTex);
 		inst.emblemTex = null;
 	}
 	inst.entity = null;
@@ -155256,7 +156993,7 @@ function clear$1() {
 	for (let i = 0; i < insts.length; i++) detach(insts[i]);
 	_poseCache = {};
 }
-var mat3$2, mat4$18, ALPHA_REF, _phaseDiffuse, _phaseAmbient, _phaseEnv, _gr2FlagDiffuse, _gr2EmpDiffuse, _gr2EmpAmbient, _gr2FlagAmbient, GR2_ROSTER, _program$34, _gl$4, _types, _missing$1, _instances, _poseCache, _dbgCellTile, _dbgTileInst, _dbgCellInited, _debugCell, BASE_SPHERE_HALF_EXTENT, _readyPromise, _mv, _mvp, _nmat, _lightView, _clip, CULL_MARGIN, CLIP_W_EPS, DIR_STEP_DEG, FADE$5, TEX_MISSING_PX, TEX_GREY_PX, A4_NIBBLE_EXPAND, _emblemCanvas, GR2_VERTEX_STRIDE, GR2_VERTEX_LAYOUT, GR2ModelRenderer_default;
+var mat3$2, mat4$18, ALPHA_REF, _phaseDiffuse, _phaseAmbient, _phaseEnv, _gr2FlagDiffuse, _gr2EmpDiffuse, _gr2EmpAmbient, _gr2FlagAmbient, GR2_ROSTER, _program$34, _gl$3, _types, _missing$1, _instances, _poseCache, _dbgCellTile, _dbgTileInst, _dbgCellInited, _debugCell, BASE_SPHERE_HALF_EXTENT, _readyPromise, _mv, _mvp, _nmat, _lightView, _clip, CULL_MARGIN, CLIP_W_EPS, DIR_STEP_DEG, FADE$5, TEX_MISSING_PX, TEX_GREY_PX, A4_NIBBLE_EXPAND, _emblemCanvas, GR2_VERTEX_STRIDE, GR2_VERTEX_LAYOUT, GR2ModelRenderer_default;
 var init_GR2ModelRenderer = __esmMin((() => {
 	init_Client();
 	init_gl_matrix();
@@ -155316,7 +157053,7 @@ var init_GR2ModelRenderer = __esmMin((() => {
 		treasurebox_2: "emp"
 	};
 	_program$34 = null;
-	_gl$4 = null;
+	_gl$3 = null;
 	_types = {};
 	_missing$1 = {};
 	_instances = [];
@@ -211212,323 +212949,6 @@ var init_ServiceOptions = __esmMin((() => {
 	_values = clientDefaults();
 	_ownMinEffect = !!_values.get(TT.TT_MIN_EFFECT_ON_OFF);
 }));
-// src/Core/PerfProbe.js
-/**
-* Percentile of a sorted array
-*
-* @param {Float32Array|Array} sorted ascending
-* @param {number} p 0..100
-* @return {number}
-*/
-function percentile(sorted, p) {
-	if (!sorted.length) return 0;
-	const index = Math.min(sorted.length - 1, Math.ceil(p / 100 * sorted.length) - 1);
-	return sorted[Math.max(0, index)];
-}
-/**
-* avg / p50 / p95 / p99 / max of the first `count` values
-*
-* @param {Float32Array|Uint32Array} values
-* @param {number} count
-* @return {object}
-*/
-function summarize(values, count) {
-	const sorted = Float64Array.from(values.subarray(0, count)).sort();
-	let sum = 0;
-	for (let i = 0; i < count; ++i) sum += sorted[i];
-	const round = (v) => Math.round(v * 100) / 100;
-	return {
-		avg: round(count ? sum / count : 0),
-		p50: round(percentile(sorted, 50)),
-		p95: round(percentile(sorted, 95)),
-		p99: round(percentile(sorted, 99)),
-		max: round(count ? sorted[count - 1] : 0)
-	};
-}
-/**
-* Record a slow frame: the gap since the previous frame started, up to the
-* end of this frame's work
-*
-* @param {number} interval ms since the previous frame started
-* @param {number} work ms spent in this frame
-* @param {number} draws draw calls in this frame
-*/
-function logSlow(interval, work, draws) {
-	_slowTotal++;
-	if (_slow.length >= MAX_SLOW) return;
-	const start = _frameTime - interval;
-	_slow.push({
-		at: Math.round(start),
-		frameMs: Math.round(interval * 10) / 10,
-		workMs: Math.round(work * 10) / 10,
-		draws
-	});
-	try {
-		performance.measure("roPerf slow frame", {
-			start,
-			end: performance.now()
-		});
-	} catch (_e) {}
-}
-/**
-* Wrap the context's draw calls to count them
-*
-* @param {WebGLRenderingContext} gl
-*/
-function wrapContext(gl) {
-	for (const name of DRAW_CALLS) {
-		const original = gl[name];
-		if (typeof original !== "function") continue;
-		const countArg = name === "drawArrays" || name === "drawArraysInstanced" ? 2 : name === "drawRangeElements" ? 3 : 1;
-		const instanceArg = name === "drawArraysInstanced" ? 3 : name === "drawElementsInstanced" ? 4 : -1;
-		gl[name] = function() {
-			_frameDraws++;
-			const instances = instanceArg < 0 ? 1 : arguments[instanceArg] | 0;
-			_frameVertices += (arguments[countArg] | 0) * instances;
-			return original.apply(gl, arguments);
-		};
-	}
-}
-/**
-* Build the overlay element
-*/
-function makeOverlay() {
-	_overlay = document.createElement("div");
-	_overlay.id = "roPerfOverlay";
-	_overlay.style.cssText = "position:fixed;top:4px;right:4px;z-index:100000;pointer-events:none;font:11px/1.3 monospace;color:#cfc;background:rgba(0,0,0,0.6);padding:3px 6px;white-space:pre;";
-	document.body.appendChild(_overlay);
-	_overlayTimer = setInterval(updateOverlay, 500);
-}
-/**
-* Refresh the overlay from the last second of frames
-*/
-function updateOverlay() {
-	if (!_overlay) return;
-	const now = performance.now();
-	let frames = 0;
-	let work = 0;
-	let worst = 0;
-	let draws = 0;
-	let elapsed = 0;
-	for (let k = _total - 1; k >= Math.max(0, _total - MAX_FRAMES) && elapsed < 1e3; --k) {
-		const i = k % MAX_FRAMES;
-		frames++;
-		elapsed += _interval[i];
-		work += _work[i];
-		draws += _draws[i];
-		worst = Math.max(worst, _interval[i]);
-	}
-	const last = _marks.maps[_marks.maps.length - 1];
-	_overlay.textContent = (frames ? Math.round(frames * 1e3 / Math.max(elapsed, 1)) : 0) + " fps  " + (frames ? (elapsed / frames).toFixed(1) : "-") + " ms (max " + worst.toFixed(0) + ")\nwork " + (frames ? (work / frames).toFixed(1) : "-") + " ms  draws " + (frames ? Math.round(draws / frames) : 0) + "\n" + (last ? last.map + " load " + Math.round(last.loadMs) + " ms" : "") + (_marks.login !== null ? "  login " + Math.round(_marks.login) + " ms" : "") + (now - _lastFrameStart > 1e3 ? "\n(no frames)" : "");
-}
-var MAX_FRAMES, HITCH_MS, SLOW_MS, MAX_SLOW, DRAW_CALLS, _interval, _work, _draws, _total, _pending$4, _windowStart, _frameStart, _frameTime, _lastFrameStart, _frameDraws, _frameVertices, _totalVertices, _gl$3, _overlay, _overlayTimer, _overlayWanted, _mapStart, _mapName$6, _mapReady, _slow, _slowTotal, _marks, PerfProbe;
-var init_PerfProbe = __esmMin((() => {
-	init_Configs();
-	MAX_FRAMES = 36e3;
-	HITCH_MS = 50;
-	SLOW_MS = 33;
-	MAX_SLOW = 1e3;
-	DRAW_CALLS = [
-		"drawArrays",
-		"drawElements",
-		"drawArraysInstanced",
-		"drawElementsInstanced",
-		"drawRangeElements"
-	];
-	_interval = new Float32Array(MAX_FRAMES);
-	_work = new Float32Array(MAX_FRAMES);
-	_draws = new Uint32Array(MAX_FRAMES);
-	_total = 0;
-	_pending$4 = 0;
-	_windowStart = 0;
-	_frameStart = 0;
-	_frameTime = 0;
-	_lastFrameStart = 0;
-	_frameDraws = 0;
-	_frameVertices = 0;
-	_totalVertices = 0;
-	_gl$3 = null;
-	_overlay = null;
-	_overlayTimer = 0;
-	_overlayWanted = true;
-	_mapStart = 0;
-	_mapName$6 = "";
-	_mapReady = 0;
-	_slow = [];
-	_slowTotal = 0;
-	_marks = {
-		login: null,
-		maps: []
-	};
-	PerfProbe = class PerfProbe {
-		/**
-		* @type {boolean} set by the first attach() when the configuration has
-		* `perfProbe: true`
-		*/
-		static enabled = false;
-		/**
-		* Called by Renderer.init: switch the probe on if the configuration asks
-		* for it, and count draw calls on this context (once per context)
-		*
-		* @param {WebGLRenderingContext} gl
-		*/
-		static attach(gl) {
-			if (!PerfProbe.enabled) {
-				if (!Configs.get("perfProbe", false)) return;
-				PerfProbe.enabled = true;
-				PerfProbe.reset();
-			}
-			if (!gl || _gl$3 === gl) return;
-			_gl$3 = gl;
-			wrapContext(gl);
-			if (!_overlay && _overlayWanted) makeOverlay();
-		}
-		/**
-		* Called by the render loop before a frame's work
-		*
-		* @param {number} now rAF timestamp
-		*/
-		static frameStart(now) {
-			_frameStart = performance.now();
-			_frameTime = now;
-			_pending$4 = _lastFrameStart ? now - _lastFrameStart : 0;
-			_lastFrameStart = now;
-			_frameDraws = 0;
-			_frameVertices = 0;
-		}
-		/**
-		* Called by the render loop after a frame's work
-		*/
-		static frameEnd() {
-			if (!_frameStart) return;
-			if (_pending$4 > 0) {
-				const i = _total % MAX_FRAMES;
-				_interval[i] = _pending$4;
-				_work[i] = performance.now() - _frameStart;
-				_draws[i] = _frameDraws;
-				_totalVertices += _frameVertices;
-				if (_pending$4 > SLOW_MS) logSlow(_pending$4, _work[i], _frameDraws);
-				_total++;
-				_pending$4 = 0;
-			}
-			if (_mapReady) {
-				const map = _marks.maps[_marks.maps.length - 1];
-				map.firstFrameMs = Math.round((performance.now() - _mapStart) * 10) / 10;
-				_mapReady = 0;
-			}
-		}
-		/**
-		* A map started loading
-		*
-		* @param {string} name
-		*/
-		static mapStart(name) {
-			_mapStart = performance.now();
-			_mapName$6 = name;
-			_lastFrameStart = 0;
-		}
-		/**
-		* Called by Renderer.stop: the pause until the loop starts again is not a
-		* frame, so the first frame after it only sets the clock
-		*/
-		static stop() {
-			_lastFrameStart = 0;
-			_pending$4 = 0;
-		}
-		/**
-		* A map finished loading and is about to be drawn
-		*/
-		static mapReady() {
-			if (!_mapStart) return;
-			_marks.maps.push({
-				map: _mapName$6,
-				loadMs: Math.round((performance.now() - _mapStart) * 10) / 10,
-				firstFrameMs: null
-			});
-			_mapReady = 1;
-		}
-		/**
-		* The login window was shown; the first time is the startup time
-		*/
-		static loginShown() {
-			if (_marks.login === null) _marks.login = Math.round(performance.now());
-		}
-		/**
-		* Start a new measurement window: frames, slow frames and map marks.
-		* The login mark is kept, since it is the startup time and happens once.
-		*/
-		static reset() {
-			_total = 0;
-			_pending$4 = 0;
-			_lastFrameStart = 0;
-			_totalVertices = 0;
-			_slow.length = 0;
-			_slowTotal = 0;
-			_marks.maps.length = 0;
-			_mapReady = 0;
-			_windowStart = performance.now();
-			try {
-				performance.clearMeasures("roPerf slow frame");
-			} catch (_e) {}
-		}
-		/**
-		* Frame statistics since the last reset
-		*
-		* @return {object}
-		*/
-		static stats() {
-			const seconds = (performance.now() - _windowStart) / 1e3;
-			const kept = Math.min(_total, MAX_FRAMES);
-			const draws = summarize(_draws, kept);
-			let hitches = 0;
-			let drawing = 0;
-			for (let i = 0; i < kept; ++i) {
-				drawing += _interval[i];
-				if (_interval[i] > HITCH_MS) hitches++;
-			}
-			const memory = performance.memory;
-			return {
-				frames: _total,
-				kept,
-				seconds: Math.round(seconds * 10) / 10,
-				drawingSeconds: Math.round(drawing / 100) / 10,
-				fps: kept ? Math.round(kept * 1e3 / Math.max(drawing, .001) * 10) / 10 : 0,
-				frameMs: summarize(_interval, kept),
-				workMs: summarize(_work, kept),
-				drawCalls: draws,
-				verticesPerFrame: _total ? Math.round(_totalVertices / _total) : 0,
-				hitches,
-				slowFrames: _slowTotal,
-				heapMB: memory ? Math.round(memory.usedJSHeapSize / 1048576) : null,
-				marks: JSON.parse(JSON.stringify(_marks))
-			};
-		}
-		/**
-		* The first 1000 frames slower than 33 ms since the last reset: when the
-		* gap started (performance.now() time), its length, and the frame's work
-		* and draws. stats().slowFrames counts them all.
-		*
-		* @return {Array}
-		*/
-		static slowFrames() {
-			return _slow.slice();
-		}
-		/**
-		* Show or hide the overlay
-		*
-		* @param {boolean} show
-		*/
-		static overlay(show) {
-			_overlayWanted = !!show;
-			if (show && !_overlay && _gl$3) makeOverlay();
-			else if (!show && _overlay) {
-				clearInterval(_overlayTimer);
-				_overlay.remove();
-				_overlay = null;
-			}
-		}
-	};
-}));
 // src/DB/Status/StatusConst.js
 var StatusConst_default;
 var init_StatusConst = __esmMin((() => {
@@ -264314,7 +265734,7 @@ var init_ProcessCommand = __esmMin((() => {
 		}
 	};
 	if (Configs.get("perfProbe")) CommandStore.perf = {
-		description: "Performance probe. Usage: /perf [reset|slow|overlay on|off]",
+		description: "Performance probe. Usage: /perf [stats|breakdown|counters|effects|packets|callbacks|slow|loaf|live [ms|off]|report|download [name]|reset|overlay [full|compact|on|off]]",
 		callback: function(text) {
 			const args = text.trim().split(/\s+/).slice(1);
 			const mode = (args[0] || "").toLowerCase();
@@ -264325,7 +265745,68 @@ var init_ProcessCommand = __esmMin((() => {
 			if (!mode || mode === "stats") {
 				const stats = PerfProbe.stats();
 				console.log("[PerfProbe] stats", stats);
-				this.addText(`${stats.fps} fps over ${stats.drawingSeconds} s of drawing: frame p50 ${stats.frameMs.p50} / p99 ${stats.frameMs.p99} ms, work ${stats.workMs.avg} ms, ${stats.drawCalls.avg} draws, ${stats.hitches} hitches`, this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				const top3 = stats.topPhases.slice(0, 3).map((p) => `${p.phase} ${p.avgMs}ms`).join(", ");
+				this.addText(`${stats.fps} fps over ${stats.drawingSeconds} s: frame p50 ${stats.frameMs.p50} / p99 ${stats.frameMs.p99} ms, work ${stats.workMs.avg} ms, outside ${stats.outsideMs.avg} ms, ${stats.drawCalls.avg} draws, ${stats.hitches} hitches` + (top3 ? ` | top: ${top3}` : ""), this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+			if (mode === "breakdown" || mode === "phases") {
+				const rows = PerfProbe.breakdown(args[1] === "all");
+				console.table(rows);
+				const top5 = rows.slice(0, 5).map((r) => `${r.phase} ${r.avgMs}ms (max ${r.maxMs})`).join(", ");
+				this.addText(top5 ? `Top phases: ${top5} (full table in console)` : "No phase data recorded yet.", this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+			if (mode === "counters") {
+				const rows = PerfProbe.counters(args[1] === "all");
+				console.table(rows);
+				this.addText(`Logged ${rows.length} frame counters to console.`, this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+			if (mode === "effects") {
+				const rows = PerfProbe.effects();
+				console.table(rows);
+				this.addText(`Logged ${rows.length} effect classes to console.`, this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+			if (mode === "packets") {
+				const rows = PerfProbe.packets();
+				console.table(rows);
+				this.addText(`Logged ${rows.length} packet types to console.`, this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+			if (mode === "callbacks") {
+				const rows = PerfProbe.callbacks();
+				console.table(rows);
+				this.addText(`Logged ${rows.length} render callbacks to console.`, this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+			if (mode === "loaf") {
+				const loaf = PerfProbe.loaf();
+				console.log("[PerfProbe] Long Animation Frames", loaf);
+				if (loaf.recent.length) console.table(loaf.recent);
+				this.addText(`${loaf.total} long animation frames (avg blocking ${loaf.avgBlockingMs} ms, style/layout ${loaf.avgStyleLayoutMs} ms).`, this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+			if (mode === "report") {
+				PerfProbe.report(true);
+				this.addText("Full diagnostic report logged to console.", this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+			if (mode === "download" || mode === "save" || mode === "export") {
+				const res = PerfProbe.download(args[1]);
+				this.addText(`Downloaded performance report: ${res.filename} (${(res.bytes / 1024).toFixed(1)} KB)`, this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+			if (mode === "live") {
+				const arg = (args[1] || "").toLowerCase();
+				if (arg === "off" || arg === "0") {
+					PerfProbe.live(0);
+					this.addText("Performance live logging OFF.", this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				} else {
+					const ms = parseInt(arg, 10) || 2e3;
+					PerfProbe.live(ms);
+					this.addText(`Performance live logging ON (every ${Math.max(500, ms)} ms in console).`, this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				}
 				return;
 			}
 			if (mode === "reset") {
@@ -264341,10 +265822,10 @@ var init_ProcessCommand = __esmMin((() => {
 				return;
 			}
 			if (mode === "overlay") {
-				PerfProbe.overlay((args[1] || "on").toLowerCase() !== "off");
+				PerfProbe.overlay((args[1] || "full").toLowerCase());
 				return;
 			}
-			this.addText("Usage: /perf [reset|slow|overlay on|off]", this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+			this.addText("Usage: /perf [stats|breakdown|counters|effects|packets|callbacks|slow|loaf|live [ms|off]|report|download [name]|reset|overlay [full|compact|on|off]]", this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
 		}
 	};
 	loadAliases();
@@ -267926,7 +269407,7 @@ function loadTexture$7(name, onSize) {
 	}
 	if (!name || _textures$7.has(name) || _images$2.has(name)) return name;
 	if (!_gl$1) {
-		_deferred.add(name);
+		_deferred$1.add(name);
 		return name;
 	}
 	const gl = _gl$1;
@@ -268002,8 +269483,8 @@ function initQueue(gl) {
 	_program$29 = WebGL_default.createShaderProgram(gl, VERTEX_SHADER, FRAGMENT_SHADER);
 	_buffer$17 = gl.createBuffer();
 	_blend = GL_BLEND(gl);
-	const deferred = [..._deferred];
-	_deferred.clear();
+	const deferred = [..._deferred$1];
+	_deferred$1.clear();
 	deferred.forEach((name) => loadTexture$7(name));
 	for (const name of _images$2.keys()) if (!_textures$7.get(name)) uploadImage(name);
 }
@@ -268312,45 +269793,87 @@ function drawQueue(gl, queue, mode) {
 		gl.bindSampler(0, _wrapSampler);
 	}
 	gl.uniform1i(uniform.uAlphaLess, !!mode.less);
-	const blendOf = (entry) => {
-		if (mode.nearAlpha && entry.depth >= .99) return [gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA];
-		if (mode.custom) return [_blend[entry.sourceBlend] ?? gl.SRC_ALPHA, _blend[entry.destinationBlend] ?? gl.ONE_MINUS_SRC_ALPHA];
-		return [mode.src, mode.dst];
-	};
-	const writeOf = (entry) => mode.perCommandWrite ? writesDepth(entry) : !!mode.write;
-	const refOf = (entry) => mode.perCommandRef && writesDepth(entry) ? 1 : mode.ref || 1;
-	let run = [];
-	let runKey = null;
-	const drawRun = () => {
-		if (!run.length) return;
-		const first = run[0];
-		const texture = _textures$7.get(first.texture);
-		if (texture) {
-			const data = new Float32Array(run.length * 10 * 3);
-			run.forEach((entry, i) => data.set(entry.data, i * 10 * 3));
-			gl.bindTexture(gl.TEXTURE_2D, texture);
-			const [src, dst] = blendOf(first);
-			gl.blendFunc(src, dst);
-			gl.depthMask(writeOf(first));
-			gl.uniform1f(uniform.uAlphaRef, refOf(first));
-			gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
-			gl.drawArrays(gl.TRIANGLES, 0, run.length * 3);
-		}
-		run = [];
-	};
-	for (const entry of entries) {
-		const key = `${entry.texture}|${blendOf(entry).join(",")}|${writeOf(entry)}|${refOf(entry)}`;
-		if (key !== runKey) {
-			drawRun();
-			runKey = key;
-		}
-		run.push(entry);
+	const entryFloats = 30;
+	const neededFloats = entries.length * entryFloats;
+	if (_drawBuf.length < neededFloats) {
+		let nextLen = _drawBuf.length || entryFloats * 256;
+		while (nextLen < neededFloats) nextLen *= 2;
+		_drawBuf = new Float32Array(nextLen);
 	}
-	drawRun();
+	let runCount = 0;
+	let vertexOffset = 0;
+	let floatOffset = 0;
+	let curRun = null;
+	const useNearAlpha = !!mode.nearAlpha;
+	const useCustom = !!mode.custom;
+	const perCommandWrite = !!mode.perCommandWrite;
+	const fixedWrite = !!mode.write;
+	const perCommandRef = !!mode.perCommandRef;
+	const fixedRef = mode.ref || 1;
+	const modeSrc = mode.src;
+	const modeDst = mode.dst;
+	for (let i = 0; i < entries.length; ++i) {
+		const entry = entries[i];
+		const texture = _textures$7.get(entry.texture);
+		if (!texture) continue;
+		let src, dst;
+		if (useNearAlpha && entry.depth >= .99) {
+			src = gl.SRC_ALPHA;
+			dst = gl.ONE_MINUS_SRC_ALPHA;
+		} else if (useCustom) {
+			src = _blend[entry.sourceBlend] ?? gl.SRC_ALPHA;
+			dst = _blend[entry.destinationBlend] ?? gl.ONE_MINUS_SRC_ALPHA;
+		} else {
+			src = modeSrc;
+			dst = modeDst;
+		}
+		const write = perCommandWrite ? writesDepth(entry) : fixedWrite;
+		const ref = perCommandRef && writesDepth(entry) ? 1 : fixedRef;
+		_drawBuf.set(entry.data, floatOffset);
+		floatOffset += entryFloats;
+		if (!curRun || curRun.texture !== texture || curRun.src !== src || curRun.dst !== dst || curRun.write !== write || curRun.ref !== ref) {
+			curRun = _drawRuns[runCount] || (_drawRuns[runCount] = {
+				texture: null,
+				src: 0,
+				dst: 0,
+				write: false,
+				ref: 1,
+				first: 0,
+				count: 0
+			});
+			runCount++;
+			curRun.texture = texture;
+			curRun.src = src;
+			curRun.dst = dst;
+			curRun.write = write;
+			curRun.ref = ref;
+			curRun.first = vertexOffset;
+			curRun.count = 0;
+		}
+		curRun.count += 3;
+		vertexOffset += 3;
+	}
+	if (runCount > 0) {
+		gl.bufferData(gl.ARRAY_BUFFER, _drawBuf.subarray(0, floatOffset), gl.STREAM_DRAW);
+		let lastTex = null;
+		let lastSrc = -1;
+		let lastDst = -1;
+		let lastWrite = null;
+		let lastRef = -1;
+		for (let r = 0; r < runCount; ++r) {
+			const run = _drawRuns[r];
+			if (run.texture !== lastTex) gl.bindTexture(gl.TEXTURE_2D, lastTex = run.texture);
+			if (run.src !== lastSrc || run.dst !== lastDst) gl.blendFunc(lastSrc = run.src, lastDst = run.dst);
+			if (run.write !== lastWrite) gl.depthMask(lastWrite = run.write);
+			if (run.ref !== lastRef) gl.uniform1f(uniform.uAlphaRef, lastRef = run.ref);
+			gl.drawArrays(gl.TRIANGLES, run.first, run.count);
+			run.texture = null;
+		}
+	}
 	if (mode.wrap && gl.bindSampler) gl.bindSampler(0, null);
 	if (!mode.keep) queue.clear();
 }
-var VERTEX_SHADER, FRAGMENT_SHADER, Queue$1, LIGHTMAP_STRIDE, _auxiliary, _queues, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$1, _generation$3, _deferred, _images$2, _program$29, _buffer$17, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
+var VERTEX_SHADER, FRAGMENT_SHADER, MAX_ENTRY_POOL, _entryPool, _drawBuf, _drawRuns, Queue$1, LIGHTMAP_STRIDE, _auxiliary, _queues, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$1, _generation$3, _deferred$1, _images$2, _program$29, _buffer$17, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
 var init_PrimRenderQueue = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -268433,6 +269956,10 @@ void main(void) {
 		fragColor.rgb   = mix(fragColor.rgb, uFogColor, fogFactor);
 	}
 }`;
+	MAX_ENTRY_POOL = 4096;
+	_entryPool = [];
+	_drawBuf = /* @__PURE__ */ new Float32Array(7680);
+	_drawRuns = [];
 	Queue$1 = class {
 		constructor() {
 			this.entries = [];
@@ -268443,7 +269970,15 @@ void main(void) {
 		* @param {Array<object>} [v] its three vertices (default triangle.vertices)
 		*/
 		push(triangle, depth, v = triangle.vertices) {
-			const data = /* @__PURE__ */ new Float32Array(30);
+			const entry = _entryPool.length ? _entryPool.pop() : {
+				data: /* @__PURE__ */ new Float32Array(30),
+				texture: null,
+				sourceBlend: 0,
+				destinationBlend: 0,
+				depthFlags: 1,
+				depth: 0
+			};
+			const data = entry.data;
 			for (let i = 0; i < 3; ++i) {
 				const o = i * 10;
 				const color = v[i].diffuse >>> 0;
@@ -268458,17 +269993,20 @@ void main(void) {
 				data[o + 8] = (color & 255) / 255;
 				data[o + 9] = (color >>> 24 & 255) / 255;
 			}
-			this.entries.push({
-				data,
-				texture: typeof triangle.texture === "object" ? triangle.texture.name : triangle.texture,
-				sourceBlend: triangle.sourceBlend,
-				destinationBlend: triangle.destinationBlend,
-				depthFlags: triangle.depthFlags === void 0 ? 1 : triangle.depthFlags,
-				depth
-			});
+			entry.texture = typeof triangle.texture === "object" ? triangle.texture.name : triangle.texture;
+			entry.sourceBlend = triangle.sourceBlend;
+			entry.destinationBlend = triangle.destinationBlend;
+			entry.depthFlags = triangle.depthFlags === void 0 ? 1 : triangle.depthFlags;
+			entry.depth = depth;
+			this.entries.push(entry);
 		}
 		clear() {
-			this.entries.length = 0;
+			const entries = this.entries;
+			for (let i = 0; i < entries.length && _entryPool.length < MAX_ENTRY_POOL; ++i) {
+				entries[i].texture = null;
+				_entryPool.push(entries[i]);
+			}
+			entries.length = 0;
 		}
 	};
 	LIGHTMAP_STRIDE = 12;
@@ -268494,7 +270032,7 @@ void main(void) {
 	_sizeWaiters = /* @__PURE__ */ new Map();
 	_gl$1 = null;
 	_generation$3 = 0;
-	_deferred = /* @__PURE__ */ new Set();
+	_deferred$1 = /* @__PURE__ */ new Set();
 	_images$2 = /* @__PURE__ */ new Map([[WHITE_TEXTURE, {
 		width: 1,
 		height: 1,
@@ -338665,7 +340203,7 @@ var init_ClientEffectRenderer = __esmMin((() => {
 	init_AllClientEffects();
 	init_RagEffectRenderer();
 	init_PrimRenderQueue();
-	MAX_CATCH_UP$3 = 30;
+	MAX_CATCH_UP$3 = 4;
 	_ticked = /* @__PURE__ */ new Set();
 	ClientEffectRenderer = class {
 		/**
@@ -338706,8 +340244,9 @@ var init_ClientEffectRenderer = __esmMin((() => {
 				return;
 			}
 			if (tick < this.startTick) return;
-			const due = Math.min(Math.floor((tick - this.startTick) / 16) + 1, this.ticks + MAX_CATCH_UP$3);
-			if (due - this.ticks >= MAX_CATCH_UP$3) this.startTick = tick - this.ticks * 16;
+			const target = Math.floor((tick - this.startTick) / 16) + 1;
+			const due = Math.min(target, this.ticks + MAX_CATCH_UP$3);
+			const discarded = target > due;
 			while (this.ticks < due) {
 				this.ticks++;
 				if (!this.effect.IsAlive()) {
@@ -338716,6 +340255,7 @@ var init_ClientEffectRenderer = __esmMin((() => {
 				}
 				this.effect.Update(this.aid);
 			}
+			if (discarded) this.startTick = tick - (this.ticks - 1) * 16;
 			_ticked.add(this.effect);
 		}
 		static init(gl) {
@@ -338768,12 +340308,14 @@ var init_ClientEffectRenderer = __esmMin((() => {
 				return;
 			}
 			if (tick < this.startTick) return;
-			const due = Math.min(Math.floor((tick - this.startTick) / 16) + 1, this.ticks + MAX_CATCH_UP$3);
-			if (due - this.ticks >= MAX_CATCH_UP$3) this.startTick = tick - this.ticks * 16;
+			const target = Math.floor((tick - this.startTick) / 16) + 1;
+			const due = Math.min(target, this.ticks + MAX_CATCH_UP$3);
+			const discarded = target > due;
 			while (this.ticks < due) {
 				this.ticks++;
 				for (const effect of this.effects) effect.Update(0);
 			}
+			if (discarded) this.startTick = tick - (this.ticks - 1) * 16;
 			for (const effect of this.effects) _ticked.add(effect);
 		}
 	};
@@ -343866,6 +345408,24 @@ var init_Footprints = __esmMin((() => {
 	MAX_CATCH_UP$1 = 30;
 }));
 // src/Renderer/Entity/EntityComposer.js
+/**
+* Decide whether CPU 2D-canvas layer compositing should run for this entity.
+* When WebGL2 SpriteBatch + SpriteAtlas is active, drawing layers directly on
+* the GPU uses the client's per-layer depth slope and two-pass alpha queue
+* without CPU canvas rebuilds, per-frame texImage2D uploads, or batch breaks.
+*
+* @param {object} entity
+* @returns {boolean}
+*/
+function shouldCompose(entity) {
+	if (!SpriteRenderer.gl || SpriteRenderer.is2D) return false;
+	if (SpriteBatch.active) {
+		const mode = Configs.get("entityComposer", false);
+		if (!mode) return false;
+		if (mode === "translucent") return !!(entity && (entity.effectColor && entity.effectColor[3] < 1 || entity.remove_tick));
+	}
+	return true;
+}
 function capture(entity, frame, palette, offset) {
 	if (!active || !frame || frame.width <= 0 || frame.height <= 0) return false;
 	const width = Math.abs(SpriteRenderer.size[0]);
@@ -343938,21 +345498,27 @@ function useEntry(entry) {
 	};
 	SpriteRenderer.render(false);
 }
-var STALE_MS, MAX_TEXTURES, cache$1, canvasCache, pendingDeletion, active, cacheGL, EntityComposer;
+var STALE_MS, MAX_TEXTURES, cache$1, canvasCache, pendingDeletion, _deferred, _inEntity, active, cacheGL, EntityComposer;
 var init_EntityComposer = __esmMin((() => {
 	init_SpriteRenderer();
 	init_SpriteBatch();
 	init_Graphics();
+	init_Configs();
+	init_PerfProbe();
 	STALE_MS = 2e3;
 	MAX_TEXTURES = 512;
 	cache$1 = /* @__PURE__ */ new Map();
 	canvasCache = /* @__PURE__ */ new WeakMap();
 	pendingDeletion = [];
+	_deferred = [];
+	_inEntity = false;
 	active = null;
 	cacheGL = null;
 	EntityComposer = class EntityComposer {
 		static begin(entity) {
-			active = SpriteRenderer.gl && !SpriteRenderer.is2D ? {
+			_inEntity = true;
+			_deferred.length = 0;
+			active = shouldCompose(entity) ? {
 				entity,
 				layers: []
 			} : null;
@@ -343973,27 +345539,32 @@ var init_EntityComposer = __esmMin((() => {
 			return capture(entity, frame, palette, offset);
 		}
 		/**
-		* Draw something after this entity's composite, as the client's sprite passes drawn over the sprite
-		* (an additive outline): now when nothing is being composed
+		* Draw something after this entity's layers/composite, as the client's sprite passes drawn over the sprite
+		* (an additive outline): now when outside begin()/end()
 		*
 		* @param {function} callback
 		*/
 		static defer(callback) {
-			if (!active) {
+			if (!_inEntity && !active) {
 				callback();
 				return;
 			}
-			(active.after || (active.after = [])).push(callback);
+			_deferred.push(callback);
 		}
 		static end() {
-			const after = active && active.after;
-			EntityComposer.compose();
-			if (after) for (const callback of after) callback();
+			_inEntity = false;
+			if (active) EntityComposer.compose();
+			if (_deferred.length) {
+				const callbacks = _deferred.splice(0);
+				for (let i = 0; i < callbacks.length; ++i) callbacks[i]();
+			}
 		}
 		static compose() {
 			const work = active;
 			active = null;
 			if (!work || !work.layers.length) return;
+			const perfOn = PerfProbe.enabled;
+			const compT0 = perfOn ? performance.now() : 0;
 			let minX = 1e400;
 			let minY = 1e400;
 			let maxX = -1e400;
@@ -344021,8 +345592,13 @@ var init_EntityComposer = __esmMin((() => {
 				cache$1.delete(work.entity);
 				cache$1.set(work.entity, entry);
 				useEntry(entry);
+				if (perfOn) {
+					PerfProbe.inc(PerfProbe.COUNTER.COMPOSER_HITS);
+					PerfProbe.endPhase(PerfProbe.PHASE.ENT_COMPOSE_HIT, compT0);
+				}
 				return;
 			}
+			if (perfOn) PerfProbe.inc(PerfProbe.COUNTER.COMPOSER_MISSES);
 			if (!entry) {
 				entry = {
 					texture: gl ? gl.createTexture() : null,
@@ -344033,6 +345609,7 @@ var init_EntityComposer = __esmMin((() => {
 				};
 				entry.ctx = entry.canvas.getContext("2d");
 				cache$1.set(work.entity, entry);
+				if (perfOn) PerfProbe.inc(PerfProbe.COUNTER.COMPOSER_CREATES);
 			} else entry.lastUsed = now;
 			if (entry.canvas.width !== width || entry.canvas.height !== height) {
 				entry.canvas.width = width;
@@ -344055,7 +345632,9 @@ var init_EntityComposer = __esmMin((() => {
 				entry.ctx.drawImage(source, -Math.abs(layer.width) / 2, -Math.abs(layer.height) / 2, Math.abs(layer.width), Math.abs(layer.height));
 				entry.ctx.restore();
 			}
+			if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_COMPOSE_REBUILD, compT0);
 			if (gl) {
+				const upT0 = perfOn ? performance.now() : 0;
 				gl.bindTexture(gl.TEXTURE_2D, entry.texture);
 				const filter = GraphicsSettings.pixelPerfectSprites ? gl.NEAREST : gl.LINEAR;
 				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
@@ -344064,6 +345643,7 @@ var init_EntityComposer = __esmMin((() => {
 				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 				gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
 				gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, entry.canvas);
+				if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_COMPOSE_UPLOAD, upT0);
 			}
 			useEntry(entry);
 		}
@@ -344078,19 +345658,30 @@ var init_EntityComposer = __esmMin((() => {
 		* @param {WebGLRenderingContext} gl
 		*/
 		static endFrame(gl) {
+			if (!pendingDeletion.length && !cache$1.size) {
+				if (PerfProbe.enabled) PerfProbe.set(PerfProbe.COUNTER.COMPOSER_CACHE_SIZE, 0);
+				return;
+			}
 			for (const entry of pendingDeletion) releaseEntry(entry, gl);
 			pendingDeletion.length = 0;
+			let evicted = 0;
 			const now = Date.now();
 			for (const [entity, entry] of cache$1) if (now - entry.lastUsed > STALE_MS) {
 				cache$1.delete(entity);
 				releaseEntry(entry, gl);
+				evicted++;
 			}
 			if (cache$1.size > MAX_TEXTURES) {
 				const entries = [...cache$1.entries()].sort((a, b) => a[1].lastUsed - b[1].lastUsed);
 				for (let i = 0; i < entries.length - MAX_TEXTURES; i++) {
 					cache$1.delete(entries[i][0]);
 					releaseEntry(entries[i][1], gl);
+					evicted++;
 				}
+			}
+			if (PerfProbe.enabled) {
+				PerfProbe.set(PerfProbe.COUNTER.COMPOSER_CACHE_SIZE, cache$1.size);
+				if (evicted) PerfProbe.inc(PerfProbe.COUNTER.COMPOSER_EVICTIONS, evicted);
 			}
 		}
 		/**
@@ -344115,6 +345706,9 @@ var init_EntityComposer = __esmMin((() => {
 		static reset() {
 			cache$1.clear();
 			pendingDeletion.length = 0;
+			_deferred.length = 0;
+			_inEntity = false;
+			active = null;
 			cacheGL = null;
 		}
 	};
@@ -344461,8 +346055,19 @@ var init_ImfNameTable = __esmMin((() => {
 * @returns {string} path of the job's .imf (EquipmentResourceMgr::GetBodyImfName)
 */
 function imfPath(job, sex) {
+	const sexIdx = SEX_NAMES[sex] ? sex : 1;
+	if (typeof job === "number") {
+		const key = job * 4 + sexIdx;
+		let path = _imfPathCache.get(key);
+		if (path === void 0) {
+			const index = job > 3950 ? job - JOB_SPRITE_INDEX_OFFSET : job;
+			path = "data/imf/" + (ImfNameTable[index] || "ÃÊº¸ÀÚ") + "_" + SEX_NAMES[sexIdx] + ".imf";
+			_imfPathCache.set(key, path);
+		}
+		return path;
+	}
 	const index = job > 3950 ? job - JOB_SPRITE_INDEX_OFFSET : job;
-	return "data/imf/" + (ImfNameTable[index] || "ÃÊº¸ÀÚ") + "_" + (SEX_NAMES[sex] || SEX_NAMES[1]) + ".imf";
+	return "data/imf/" + (ImfNameTable[index] || "ÃÊº¸ÀÚ") + "_" + SEX_NAMES[sexIdx] + ".imf";
 }
 /**
 * Layers in the order they are drawn
@@ -344547,7 +346152,7 @@ function frameLayerOrder(imf, back, action, motion) {
 	}
 	return order;
 }
-var LAYER, SEX_NAMES, cache;
+var LAYER, SEX_NAMES, _imfPathCache, cache;
 var init_EntityLayerOrder = __esmMin((() => {
 	init_ImfNameTable();
 	init_Imf();
@@ -344563,6 +346168,7 @@ var init_EntityLayerOrder = __esmMin((() => {
 		ROBE: 8
 	};
 	SEX_NAMES = ["¿©", "³²"];
+	_imfPathCache = /* @__PURE__ */ new Map();
 	cache = /* @__PURE__ */ new Map();
 }));
 // src/Renderer/Entity/EntityRender.js
@@ -344588,33 +346194,48 @@ function releaseSnapshotBuffers(snapshot) {
 function setFootprintHook(hook) {
 	_footprints = hook;
 }
-function render$7(modelView, projection) {
-	if (_footprints) _footprints(this);
-	if (this.gr2Model && this.gr2Model.path !== this.gr2) {
-		GR2ModelRenderer_default.detach(this.gr2Model);
-		this.gr2Model = null;
-	}
-	if (this.gr2 && !this.gr2Model) this.gr2Model = GR2ModelRenderer_default.attach(this);
-	if (this.gr2 && GR2ModelRenderer_default.isMissing(this.gr2)) {
-		if (this.gr2Model) {
+function render$7(modelView, projection, tick) {
+	const prevTick = _frameTick;
+	_frameTick = tick || Date.now();
+	try {
+		const perfOn = PerfProbe.enabled;
+		const logicT0 = perfOn ? performance.now() : 0;
+		if (_footprints) _footprints(this);
+		if (this.gr2Model && this.gr2Model.path !== this.gr2) {
 			GR2ModelRenderer_default.detach(this.gr2Model);
 			this.gr2Model = null;
 		}
-		this.job = this._job;
+		if (this.gr2 && !this.gr2Model) this.gr2Model = GR2ModelRenderer_default.attach(this);
+		if (this.gr2 && GR2ModelRenderer_default.isMissing(this.gr2)) {
+			if (this.gr2Model) {
+				GR2ModelRenderer_default.detach(this.gr2Model);
+				this.gr2Model = null;
+			}
+			this.job = this._job;
+		}
+		this.animations.process();
+		if (typeof this.processDamageMessages === "function") this.processDamageMessages();
+		this.walkProcess();
+		this.entitiesWalkProcess();
+		this.boundingRect.x1 = 1e400;
+		this.boundingRect.y1 = -1e400;
+		this.boundingRect.x2 = -1e400;
+		this.boundingRect.y2 = 1e400;
+		if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_LOGIC, logicT0);
+		if (this.effectColor[3]) {
+			const sprT0 = perfOn ? performance.now() : 0;
+			this.renderEntity();
+			if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_SPRITE, sprT0);
+			const attT0 = perfOn ? performance.now() : 0;
+			this.attachments.render(_frameTick);
+			if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_ATTACHMENTS, attT0);
+		}
+		const guiT0 = perfOn ? performance.now() : 0;
+		renderGUI(this, modelView, projection);
+		if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_GUI, guiT0);
+	} finally {
+		_frameTick = prevTick;
 	}
-	this.animations.process();
-	if (typeof this.processDamageMessages === "function") this.processDamageMessages();
-	this.walkProcess();
-	this.entitiesWalkProcess();
-	this.boundingRect.x1 = 1e400;
-	this.boundingRect.y1 = -1e400;
-	this.boundingRect.x2 = -1e400;
-	this.boundingRect.y2 = 1e400;
-	if (this.effectColor[3]) {
-		this.renderEntity();
-		this.attachments.render(Date.now());
-	}
-	renderGUI(this, modelView, projection);
 }
 function isLookingBack(direction) {
 	return direction > 2 && direction < 6;
@@ -344821,7 +346442,7 @@ function renderAsuraOutline(entity, layers, spr, pal, files, _position) {
 		color[2],
 		color[3]
 	];
-	const age = Math.floor((Date.now() - entity._asuraStart) / (1e3 / 60));
+	const age = Math.floor(((_frameTick || Date.now()) - entity._asuraStart) / (1e3 / 60));
 	color[0] = 55 / 255;
 	color[1] = 55 / 255;
 	color[2] = 1;
@@ -344907,7 +346528,7 @@ function renderSecondBody(entity, layers, spr, pal, files, type, _position, opti
 			lastTick: 0
 		};
 		const trail = entity._trailData[type];
-		const now = Date.now();
+		const now = _frameTick || Date.now();
 		const interval = entity.isFastMoving ? 30 : blurType === 3 || blurType === 5 ? 560 : 80;
 		const maxLen = blurType === 4 ? 1 : GraphicsSettings.performanceMode ? Math.floor(trailLength / 2) : trailLength;
 		let shouldCapture = false;
@@ -345068,7 +346689,7 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 		const motionSpeed = typeof entity._bodyActionRawSpeed === "number" && entity._bodyActionRawSpeed > 0 ? entity._bodyActionRawSpeed : getRawActionSpeed$1(act);
 		const distFactor = entity.objecttype === entity.constructor.TYPE_CART ? CART_DIST_TO_MOTION : WALK_DIST_TO_MOTION;
 		let phase;
-		const nowTick = Date.now();
+		const nowTick = _frameTick || Date.now();
 		if (!(entity.walk._motionPhaseTick === nowTick && typeof entity.walk._motionPhase === "number") || type === "body") {
 			phase = entity.walk.dist * distFactor / motionSpeed;
 			entity.walk._motionPhase = phase;
@@ -345195,7 +346816,7 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 		SpriteRenderer.color[2] = layer.color[2] * this.effectColor[2];
 		SpriteRenderer.color[3] = layer.color[3] * this.effectColor[3];
 		if (type === "robe") {
-			const robeAlpha = RobeLayer_default.robeAlpha(this.robe, Date.now());
+			const robeAlpha = RobeLayer_default.robeAlpha(this.robe, _frameTick || Date.now());
 			if (robeAlpha !== null) SpriteRenderer.color[3] = robeAlpha / 255 * this.effectColor[3];
 		}
 	} else {
@@ -345204,7 +346825,7 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 		SpriteRenderer.color[2] = layer.color[2];
 		SpriteRenderer.color[3] = layer.color[3];
 	}
-	if (this.remove_tick && type !== "shadow") SpriteRenderer.color[3] *= 1 - (Date.now() - this.remove_tick) / this.remove_delay;
+	if (this.remove_tick && type !== "shadow") SpriteRenderer.color[3] *= 1 - ((_frameTick || Date.now()) - this.remove_tick) / this.remove_delay;
 	SpriteRenderer.angle = layer.angle;
 	SpriteRenderer.size[0] = width;
 	SpriteRenderer.size[1] = height;
@@ -345216,7 +346837,7 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 		SpriteRenderer.xSize /= this._jobSpriteScale;
 		SpriteRenderer.ySize /= this._jobSpriteScale;
 	}
-	SpriteRenderer.image.texture = frame.texture;
+	SpriteRenderer.image.texture = SpriteBatch.active ? frame._texture || null : frame.texture;
 	SpriteRenderer.image.spr = spr;
 	SpriteRenderer.image.frame = frame;
 	if (EntityComposer.capture(this, frame, pal.palette, SpriteRenderer.offset)) return;
@@ -345230,13 +346851,15 @@ function Init$12() {
 	this.renderLayer = renderLayer;
 	this.renderEntity = renderEntity;
 }
-var WALK_CELL_SIZE, WALK_DIST_TO_MOTION, CART_DIST_TO_MOTION, ACT_TICK_MS$2, NO_SHADOW_JOBS, MSGEFFECT_TICK_MS, _snapshotPool, _scratchPosition, _scratchColor, _footprints, renderGUI, SPRITE_LIFT, calculateBoundingRect, MADOGEAR_JOBS, renderEntity, OUTLINE_FORM_SHIFTS, OUTLINE_LAYER_SHIFTS, renderElement;
+var WALK_CELL_SIZE, WALK_DIST_TO_MOTION, CART_DIST_TO_MOTION, ACT_TICK_MS$2, NO_SHADOW_JOBS, MSGEFFECT_TICK_MS, _snapshotPool, _scratchPosition, _scratchColor, _footprints, _frameTick, renderGUI, SPRITE_LIFT, calculateBoundingRect, MADOGEAR_JOBS, renderEntity, OUTLINE_FORM_SHIFTS, OUTLINE_LAYER_SHIFTS, renderElement;
 var init_EntityRender = __esmMin((() => {
 	init_gl_matrix();
 	init_Camera();
 	init_Client();
 	init_StatusState();
 	init_SpriteRenderer();
+	init_SpriteBatch();
+	init_MouseEventHandler();
 	init_Ground$1();
 	init_Altitude$1();
 	init_DBManager();
@@ -345247,6 +346870,7 @@ var init_EntityRender = __esmMin((() => {
 	init_RobeLayer();
 	init_DoramItemOffset();
 	init_EntityLayerOrder();
+	init_PerfProbe();
 	WALK_CELL_SIZE = 5;
 	WALK_DIST_TO_MOTION = WALK_CELL_SIZE * .37 * 4;
 	CART_DIST_TO_MOTION = WALK_CELL_SIZE * .23 * 4;
@@ -345262,6 +346886,7 @@ var init_EntityRender = __esmMin((() => {
 	_scratchPosition = /* @__PURE__ */ new Float32Array(3);
 	_scratchColor = /* @__PURE__ */ new Float32Array(4);
 	_footprints = null;
+	_frameTick = 0;
 	renderGUI = (function renderGUIClosure() {
 		const mat4 = gl_matrix_default.mat4;
 		const vec4 = gl_matrix_default.vec4;
@@ -345269,6 +346894,8 @@ var init_EntityRender = __esmMin((() => {
 		const _vector = vec4.create();
 		const _pickMatrix = mat4.create();
 		return function _renderGUI(entity, modelView, projection) {
+			const perfOn = PerfProbe.enabled;
+			let t0 = perfOn ? performance.now() : 0;
 			_vector[0] = entity.position[0] + .5;
 			_vector[1] = -entity.position[2];
 			_vector[2] = entity.position[1] + .5;
@@ -345306,13 +346933,63 @@ var init_EntityRender = __esmMin((() => {
 			_vector[3] = 1;
 			vec4.transformMat4(_vector, _vector, _matrix);
 			entity.depth = _vector[3];
-			if (entity.life.display) entity.life.render(_matrix);
-			if (entity.emblem.display) entity.emblem.render(_matrix);
-			if (entity.battleMark.display) entity.battleMark.render(_matrix);
-			if (entity.display.display) entity.display.render(_matrix);
-			if (entity.dialog.display) entity.dialog.render(_matrix);
-			if (entity.cast.display) entity.cast.render(_matrix);
-			if (entity.room.display) entity.room.render(_matrix);
+			if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.GUI_MATRIX_PICK, t0);
+			if (entity.life.display) {
+				if (perfOn) t0 = performance.now();
+				entity.life.render(_matrix);
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.GUI_LIFE, t0);
+					PerfProbe.inc(PerfProbe.COUNTER.GUI_LIFES);
+				}
+			}
+			if (entity.emblem.display) {
+				if (perfOn) t0 = performance.now();
+				entity.emblem.render(_matrix);
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.GUI_EMBLEM, t0);
+					PerfProbe.inc(PerfProbe.COUNTER.GUI_EMBLEMS);
+				}
+			}
+			if (entity.battleMark.display) {
+				if (perfOn) t0 = performance.now();
+				entity.battleMark.render(_matrix);
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.GUI_BATTLE_MARK, t0);
+					PerfProbe.inc(PerfProbe.COUNTER.GUI_BATTLE_MARKS);
+				}
+			}
+			if (entity.display.display) {
+				if (perfOn) t0 = performance.now();
+				entity.display.render(_matrix);
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.GUI_DISPLAY, t0);
+					PerfProbe.inc(PerfProbe.COUNTER.GUI_DISPLAYS);
+				}
+			}
+			if (entity.dialog.display) {
+				if (perfOn) t0 = performance.now();
+				entity.dialog.render(_matrix);
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.GUI_DIALOG, t0);
+					PerfProbe.inc(PerfProbe.COUNTER.GUI_DIALOGS);
+				}
+			}
+			if (entity.cast.display) {
+				if (perfOn) t0 = performance.now();
+				entity.cast.render(_matrix);
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.GUI_CAST, t0);
+					PerfProbe.inc(PerfProbe.COUNTER.GUI_CASTS);
+				}
+			}
+			if (entity.room.display) {
+				if (perfOn) t0 = performance.now();
+				entity.room.render(_matrix);
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.GUI_ROOM, t0);
+					PerfProbe.inc(PerfProbe.COUNTER.GUI_ROOMS);
+				}
+			}
 		};
 	})();
 	SPRITE_LIFT = 0;
@@ -345335,8 +347012,8 @@ var init_EntityRender = __esmMin((() => {
 			let tmp;
 			const fx = entity.xSize / 175;
 			const fy = entity.ySize / 175;
-			size[0] = window.innerWidth * .5;
-			size[1] = window.innerHeight * .5;
+			size[0] = (Mouse.screen.width || window.innerWidth) * .5;
+			size[1] = (Mouse.screen.height || window.innerHeight) * .5;
 			const rect = entity.boundingRect;
 			const minSize = entity.objecttype === entity.constructor.TYPE_ITEM ? 30 : 60;
 			const gr2Model = entity.gr2Model;
@@ -345398,13 +347075,15 @@ var init_EntityRender = __esmMin((() => {
 			const Entity = this.constructor;
 			_position[0] = 0;
 			_position[1] = 0;
-			if (animation.save && animation.delay < Date.now()) this.setAction(animation.save);
+			const now = _frameTick || Date.now();
+			if (animation.save && animation.delay < now) this.setAction(animation.save);
 			if (this.gr2) return;
 			const action = this.action < 0 ? this.ACTION.IDLE : this.action;
 			const direction = (Camera.direction + this.direction + 8) % 8;
 			const behind = direction > 1 && direction < 6;
 			const self = this;
 			if ((this.objecttype === this.constructor.TYPE_PC ? action !== this.ACTION.DIE && action !== this.ACTION.SIT : action === this.ACTION.DIE || !this.remove_tick && this.effectColor[3] >= 1) && !NO_SHADOW_JOBS.has(this.job) && !this.hideShadow && this._effectStateColor[3] !== 0) {
+				const shadowT0 = PerfProbe.enabled ? performance.now() : 0;
 				SpriteRenderer.zIndex = -1;
 				SpriteRenderer.position[0] = this.position[0];
 				SpriteRenderer.position[1] = this.position[1];
@@ -345414,10 +347093,13 @@ var init_EntityRender = __esmMin((() => {
 					renderElement(self, self.files.shadow, "shadow", _position, false);
 				});
 				SpriteRenderer.shadowQueue = false;
+				if (PerfProbe.enabled) PerfProbe.endPhase(PerfProbe.PHASE.ENT_SHADOW, shadowT0);
 			}
 			SpriteRenderer.position.set(self.position);
 			if (self._effectLift) SpriteRenderer.position[2] += self._effectLift;
-			this.attachments.renderBefore(Date.now());
+			const attBeforeT0 = PerfProbe.enabled ? performance.now() : 0;
+			this.attachments.renderBefore(now);
+			if (PerfProbe.enabled) PerfProbe.endPhase(PerfProbe.PHASE.ENT_ATTACHMENTS, attBeforeT0);
 			SpriteRenderer.zIndex = 1;
 			this._deferNextAction = true;
 			this._pendingFinish = null;
@@ -345525,7 +347207,7 @@ var init_EntityRender = __esmMin((() => {
 			}
 			if (self._effectActor) {
 				const actorRender = self._effectActor.render;
-				if (actorRender.flagsResetPending !== 1) actorRender.flagsPendingSince = Date.now();
+				if (actorRender.flagsResetPending !== 1) actorRender.flagsPendingSince = now;
 				actorRender.flagsResetPending = 1;
 			}
 		};
@@ -345580,10 +347262,11 @@ var init_EntityRender = __esmMin((() => {
 			const sliceStart = typeof entity.animation.startFrame === "number" ? entity.animation.startFrame : entity.animation.frame;
 			const sliceLength = entity.animation.length;
 			const baseSpeed = act.actions[0] ? getRawActionSpeed$1(act.actions[0]) : 0;
-			let animation_id = calcAnimation(entity, action, type, Math.max(0, Date.now() - entity.animation.tick), baseSpeed);
+			const now = _frameTick || Date.now();
+			let animation_id = calcAnimation(entity, action, type, Math.max(0, now - entity.animation.tick), baseSpeed);
 			if (entity.headDir > 0 && type !== "body" && type !== "shadow" && entity.objecttype === entity.constructor.TYPE_PC && (entity.action === entity.ACTION.IDLE || entity.action === entity.ACTION.SIT) && !entity.animation.sequence && entity.headDir >= action.animations.length) return;
 			if (type === "head" && files !== entity.files.head || type === "robe") {
-				const synced = syncedFrame(entity, act, action, type === "robe", Date.now());
+				const synced = syncedFrame(entity, act, action, type === "robe", now);
 				if (synced >= 0) animation_id = synced;
 			}
 			const animation = action.animations[animation_id];
@@ -345618,22 +347301,29 @@ var init_EntityRender = __esmMin((() => {
 			const isOVERTHRUST = entity.getOpt3(StatusState_default.Status.OVERTHRUST);
 			const isEXPLOSIONSPIRITS = entity.getOpt3(StatusState_default.Status.EXPLOSIONSPIRITS);
 			const isBERSERK = entity.getOpt3(StatusState_default.Status.BERSERK);
-			const renderSecondary = () => renderSecondBody(entity, layers, spr, pal, files, type, _position, {
-				enableHalo: entity.getOpt3(StatusState_default.Status.ASSUMPTIO) || !!entity._enableHalo,
-				enableTrail: isENERGYCOAT || isBUNSIN || isQUICKEN || isOVERTHRUST || isEXPLOSIONSPIRITS || isBERSERK || !!entity._fastMoveTrail || !!entity._enableTrail,
-				blurType: isBUNSIN ? 5 : entity._blurType || 1
-			});
-			if (EntityComposer.active) EntityComposer.suspend(renderSecondary);
-			else renderSecondary();
+			const enableHalo = entity.getOpt3(StatusState_default.Status.ASSUMPTIO) || !!entity._enableHalo;
+			const enableTrail = isENERGYCOAT || isBUNSIN || isQUICKEN || isOVERTHRUST || isEXPLOSIONSPIRITS || isBERSERK || !!entity._fastMoveTrail || !!entity._enableTrail;
+			if (enableHalo || enableTrail) {
+				const blurType = isBUNSIN ? 5 : entity._blurType || 1;
+				if (EntityComposer.active) EntityComposer.suspend(() => renderSecondBody(entity, layers, spr, pal, files, type, _position, {
+					enableHalo,
+					enableTrail,
+					blurType
+				}));
+				else renderSecondBody(entity, layers, spr, pal, files, type, _position, {
+					enableHalo,
+					enableTrail,
+					blurType
+				});
+			}
 			if (type !== "shadow" && type !== "cartshadow" && entity._splitImageAge >= 0) {
-				const renderMarks = () => renderCasterMarks(entity, layers, spr, pal, files, _position);
-				if (EntityComposer.active) EntityComposer.suspend(renderMarks);
-				else renderMarks();
+				if (EntityComposer.active) EntityComposer.suspend(() => renderCasterMarks(entity, layers, spr, pal, files, _position));
+				else renderCasterMarks(entity, layers, spr, pal, files, _position);
 			}
 			const isPc = entity.objecttype === entity.constructor.TYPE_PC;
 			const flagged = type !== "shadow" && type !== "cartshadow" && (!isPc || type === "body" || type === "head");
 			const effectRender = entity._effectActor && entity._effectActor.render;
-			if (effectRender && effectRender.flagsResetPending === 1 && Date.now() - effectRender.flagsPendingSince > 48) {
+			if (effectRender && effectRender.flagsResetPending === 1 && now - effectRender.flagsPendingSince > 48) {
 				effectRender.flags = 0;
 				effectRender.flagsResetPending = 0;
 			}
@@ -345644,16 +347334,15 @@ var init_EntityRender = __esmMin((() => {
 			if (outline && (type === "body" || type === "head")) {
 				const form = !!(entity._active_monster_transform || entity._monster_transform || entity._job_transform);
 				if (form && type === "body" || !form && (actorFlags & 196608) === 0) {
-					const drawOutline = () => renderOutline(entity, layers, spr, pal, files, _position, outline, form);
-					if (EntityComposer.active) EntityComposer.suspend(drawOutline);
-					else drawOutline();
+					if (EntityComposer.active) EntityComposer.suspend(() => renderOutline(entity, layers, spr, pal, files, _position, outline, form));
+					else renderOutline(entity, layers, spr, pal, files, _position, outline, form);
 				}
 			}
-			const renderLayers = () => {
-				for (let i = 0, count = layers.length; i < count; ++i) entity.renderLayer(layers[i], spr, pal, files.size, _position, type, isBlendModeOne || addedBody);
-			};
-			if (addedBody && EntityComposer.active) EntityComposer.suspend(renderLayers);
-			else renderLayers();
+			const blendOne = isBlendModeOne || addedBody;
+			if (addedBody && EntityComposer.active) EntityComposer.suspend(() => {
+				for (let i = 0, count = layers.length; i < count; ++i) entity.renderLayer(layers[i], spr, pal, files.size, _position, type, blendOne);
+			});
+			else for (let i = 0, count = layers.length; i < count; ++i) entity.renderLayer(layers[i], spr, pal, files.size, _position, type, blendOne);
 			if (pulseGlow) {
 				const copies = layers.map((layer) => ({
 					...layer,
@@ -358650,6 +360339,7 @@ var init_EffectManager = __esmMin((() => {
 	init_ProcessCommand();
 	init_Events();
 	init_Configs();
+	init_PerfProbe();
 	init_EffectTextureCache();
 	init_Cylinder$1();
 	init_EffectPrim();
@@ -358839,6 +360529,7 @@ var init_EffectManager = __esmMin((() => {
 			}
 			const keys = _keys;
 			const count = keys.length;
+			const perfOn = PerfProbe.enabled;
 			let i, j, size, list, constructor;
 			let center = _center;
 			if (SessionStorage_default.Entity && SessionStorage_default.Entity.position) center = SessionStorage_default.Entity.position;
@@ -358863,6 +360554,10 @@ var init_EffectManager = __esmMin((() => {
 					_initializedCtors.add(constructor);
 				}
 				if (constructor.ready) {
+					const fxT0 = perfOn ? performance.now() : 0;
+					let fxTotal = 0;
+					let fxRendered = 0;
+					let fxCulled = 0;
 					constructor.beforeRender(gl, modelView, projection, fog, tick, null);
 					for (j = 0, size = list.length; j < size; ++j) {
 						const effect = list[j];
@@ -358874,6 +360569,7 @@ var init_EffectManager = __esmMin((() => {
 							continue;
 						}
 						if (!!effect.renderBeforeEntities !== renderBeforeEntities) continue;
+						fxTotal++;
 						const pos = effect._Params && effect._Params.Inst ? effect._Params.Inst.position : null;
 						stopEndedCastLoop(effect, tick);
 						let culled = false;
@@ -358885,6 +360581,7 @@ var init_EffectManager = __esmMin((() => {
 									effect.needCleanUp = true;
 									culled = true;
 								} else {
+									fxCulled++;
 									size += repeatEffect(effect);
 									continue;
 								}
@@ -358895,8 +360592,10 @@ var init_EffectManager = __esmMin((() => {
 								effect.init(gl);
 								effect.needInit = false;
 							}
-							if (effect.ready) effect.render(gl, tick);
-							else if (effect.endTick > 0 && tick > effect.endTick) effect.needCleanUp = true;
+							if (effect.ready) {
+								effect.render(gl, tick);
+								fxRendered++;
+							} else if (effect.endTick > 0 && tick > effect.endTick) effect.needCleanUp = true;
 						}
 						size += repeatEffect(effect);
 						if (effect.needCleanUp) {
@@ -358907,6 +360606,12 @@ var init_EffectManager = __esmMin((() => {
 						}
 					}
 					constructor.afterRender(gl);
+					if (perfOn && (fxTotal > 0 || fxRendered > 0)) {
+						PerfProbe.addEffectTime(keys[i], performance.now() - fxT0, fxTotal, fxRendered);
+						PerfProbe.inc(PerfProbe.COUNTER.EFFECTS_TOTAL, fxTotal);
+						PerfProbe.inc(PerfProbe.COUNTER.EFFECTS_RENDERED, fxRendered);
+						if (fxCulled) PerfProbe.inc(PerfProbe.COUNTER.EFFECTS_CULLED, fxCulled);
+					}
 					if (size === 0) {
 						delete _list$2[keys[i]];
 						_keysDirty = true;
@@ -368345,21 +370050,39 @@ var init_MapRenderer = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static onRender(tick, gl) {
+			const perfOn = PerfProbe.enabled;
+			let perfT0 = perfOn ? performance.now() : 0;
 			const fog = MapRenderer.fog;
 			fog.use = Map_default.fog;
 			Sky_default.applyClearColor(gl, fog);
 			PostProcess.prepare(gl);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_CLEAR_PREPARE, perfT0);
+				perfT0 = performance.now();
+			}
 			const light = MapRenderer.light;
 			let x, y;
 			Mouse.world.x = -1;
 			Mouse.world.y = -1;
 			Mouse.world.z = -1;
 			Camera.update(tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_CAMERA, perfT0);
+				perfT0 = performance.now();
+			}
 			const modelView = Camera.modelView;
 			const projection = Camera.projection;
 			const normalMat = Camera.normalMat;
 			Ground_default.render(gl, modelView, projection, normalMat, fog, light);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_GROUND, perfT0);
+				perfT0 = performance.now();
+			}
 			Effects_default.spam(SessionStorage_default.Entity.position, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_EFFECTS_SPAM, perfT0);
+				perfT0 = performance.now();
+			}
 			if (Mouse.intersect && Altitude.intersect(modelView, projection, _pos$7)) {
 				x = _pos$7[0];
 				y = _pos$7[1];
@@ -368384,36 +370107,125 @@ var init_MapRenderer = __esmMin((() => {
 				}
 			}
 			if (_gridCursor.shown) GridSelector_default.render(gl, modelView, projection, fog, _gridCursor.x, _gridCursor.y);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_PICK_GROUND, perfT0);
+				perfT0 = performance.now();
+			}
 			OccluderFade.beginFrame(gl, modelView, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_OCCLUDER, perfT0);
+				perfT0 = performance.now();
+			}
 			Models_default.render(gl, modelView, projection, normalMat, fog, light);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_MODELS, perfT0);
+				perfT0 = performance.now();
+			}
 			AnimatedModels_default.render(gl, modelView, projection, normalMat, fog, light, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_ANIM_MODELS, perfT0);
+				perfT0 = performance.now();
+			}
 			EntityManager.cull();
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_ENTITY_CULL, perfT0);
+				perfT0 = performance.now();
+			}
 			GR2ModelRenderer_default.render(gl, modelView, projection, normalMat, fog, light, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_GR2, perfT0);
+				perfT0 = performance.now();
+			}
 			ScreenEffectManager.render(gl, modelView, projection, fog, tick, true);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_SCREEN_FX_BEFORE, perfT0);
+				perfT0 = performance.now();
+			}
 			EffectManager.render(gl, modelView, projection, fog, tick, true);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_EFFECTS_BEFORE, perfT0);
+				perfT0 = performance.now();
+			}
 			EntityManager.render(gl, modelView, projection, fog, false);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_ENTITIES, perfT0);
+				perfT0 = performance.now();
+			}
 			const twoPass = MapRenderer.renderFlag === 1;
 			_alphaQueue.length = 0;
 			Models_default.collectAlpha(gl, modelView, projection, normalMat, fog, light, _alphaQueue);
 			AnimatedModels_default.collectAlpha(gl, modelView, projection, normalMat, fog, light, _alphaQueue);
 			drawSortedAlphaQueue(gl, twoPass, _alphaQueue);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_MODELS_ALPHA, perfT0);
+				perfT0 = performance.now();
+			}
 			Water_default.render(gl, modelView, projection, fog, light, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_WATER, perfT0);
+				perfT0 = performance.now();
+			}
 			Models_default.renderFaded(gl, modelView, projection, normalMat, fog, light);
 			AnimatedModels_default.renderFaded(gl, modelView, projection, normalMat, fog, light);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_MODELS_FADED, perfT0);
+				perfT0 = performance.now();
+			}
 			EffectManager.render(gl, modelView, projection, fog, tick, false);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_EFFECTS_AFTER, perfT0);
+				perfT0 = performance.now();
+			}
 			RagEffectRenderer.flushLate(gl);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_RAG_FLUSH_LATE, perfT0);
+				perfT0 = performance.now();
+			}
 			EntityManager.render(gl, modelView, projection, fog, true);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_EFFECT_ENTITIES, perfT0);
+				perfT0 = performance.now();
+			}
 			Damage.render(gl, modelView, projection, fog, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_DAMAGE, perfT0);
+				perfT0 = performance.now();
+			}
 			SignboardManager.render(gl, modelView, projection);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_SIGNBOARDS, perfT0);
+				perfT0 = performance.now();
+			}
 			Sky_default.render(gl, modelView, projection, fog, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_SKY, perfT0);
+				perfT0 = performance.now();
+			}
 			ScreenEffectManager.render(gl, modelView, projection, fog, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_SCREEN_FX_AFTER, perfT0);
+				perfT0 = performance.now();
+			}
 			Sounds_default.render(SessionStorage_default.Entity.position, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_SOUNDS, perfT0);
+				perfT0 = performance.now();
+			}
 			if (Mouse.intersect) {
 				const entity = EntityManager.intersect();
 				EntityManager.setOverEntity(entity);
 			}
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_ENTITY_PICK, perfT0);
+				perfT0 = performance.now();
+			}
 			MemoryManager.clean(gl, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_MEMORY_CLEAN, perfT0);
+				perfT0 = performance.now();
+			}
 			PostProcess.render(gl);
+			if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.MAP_POST_PROCESS, perfT0);
 		}
 		/**
 		* Callback to execute once the map is loaded
@@ -369229,6 +371041,7 @@ var init_Renderer = __esmMin((() => {
 			if (this.frameLimit > 0) {
 				const next = FramePacer.next(now, this._lastFrameTime, this.frameLimit);
 				if (next < 0) {
+					if (PerfProbe.enabled) PerfProbe.inc(PerfProbe.COUNTER.PACER_SKIPS);
 					this.updateId = _requestAnimationFrame(this._renderBound);
 					return;
 				}
@@ -369238,20 +371051,40 @@ var init_Renderer = __esmMin((() => {
 			const newTick = Date.now();
 			if (!SessionStorage_default.serverTimeInitialized) SessionStorage_default.serverTick += newTick - this.tick;
 			this.tick = newTick;
+			MemoryManager.setTick(newTick);
+			const perfOn = PerfProbe.enabled;
+			let perfT0 = perfOn ? performance.now() : 0;
 			Events.process(this.tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.EVENTS, perfT0);
+				perfT0 = performance.now();
+			}
 			Thread.process(4);
+			if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.THREAD_PROCESS, perfT0);
 			let i, count;
-			for (i = 0, count = this.renderCallbacks.length; i < count; ++i) try {
-				this.renderCallbacks[i](this.tick, this.gl);
-			} catch (e) {
-				console.error("[Renderer] render callback error", e);
-				if (this.gl.isContextLost()) return;
-				if (GraphicsSettings.bloom) {
-					console.warn("[Renderer] Disabling bloom due to render error (potential resource pressure)");
-					GraphicsSettings.bloom = false;
+			for (i = 0, count = this.renderCallbacks.length; i < count; ++i) {
+				const cb = this.renderCallbacks[i];
+				const cbT0 = perfOn ? performance.now() : 0;
+				try {
+					cb(this.tick, this.gl);
+				} catch (e) {
+					console.error("[Renderer] render callback error", e);
+					if (this.gl.isContextLost()) return;
+					if (GraphicsSettings.bloom) {
+						console.warn("[Renderer] Disabling bloom due to render error (potential resource pressure)");
+						GraphicsSettings.bloom = false;
+					}
+				}
+				if (perfOn) {
+					const cbMs = performance.now() - cbT0;
+					const cbName = cb.name || "anonymous";
+					PerfProbe.addCallbackTime(cbName, cbMs);
+					PerfProbe.addPhase(cbName === "onRender" ? PerfProbe.PHASE.MAP_RENDER : PerfProbe.PHASE.UI_CALLBACKS, cbMs);
 				}
 			}
+			if (perfOn) perfT0 = performance.now();
 			Cursor.render(this.tick);
+			if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.CURSOR, perfT0);
 			if (PerfProbe.enabled) PerfProbe.frameEnd();
 			this.updateId = _requestAnimationFrame(this._renderBound);
 		}
@@ -369286,6 +371119,7 @@ var init_Renderer = __esmMin((() => {
 			if (!arguments.length) {
 				this.renderCallbacks.length = 0;
 				this.rendering = false;
+				MemoryManager.setTick(0);
 				Thread.setBudgeted(false);
 				try {
 					_cancelAnimationFrame(this.updateId);
@@ -435036,6 +436870,7 @@ var vec4$6, _pos$6, _size$6, Cast;
 var init_EntityCast = __esmMin((() => {
 	init_gl_matrix();
 	init_EntityOverlay();
+	init_MouseEventHandler();
 	vec4$6 = gl_matrix_default.vec4;
 	_pos$6 = /* @__PURE__ */ new Float32Array(4);
 	_size$6 = /* @__PURE__ */ new Float32Array(2);
@@ -435047,13 +436882,32 @@ var init_EntityCast = __esmMin((() => {
 			this.display = false;
 			this.color = "#00FF00";
 			this.onComplete = null;
-			this.canvas = document.createElement("canvas");
-			this.canvas.className = "entity-cast";
-			this.ctx = this.canvas.getContext("2d");
-			this.canvas.style.position = "absolute";
-			this.canvas.style.zIndex = 1;
-			this.canvas.width = 60;
-			this.canvas.height = 6;
+			this._canvas = null;
+			this._ctx = null;
+			this._lastX = NaN;
+			this._lastY = NaN;
+		}
+		_ensureCanvas() {
+			if (!this._canvas) {
+				const canvas = document.createElement("canvas");
+				canvas.className = "entity-cast";
+				canvas.style.position = "absolute";
+				canvas.style.top = "0px";
+				canvas.style.left = "0px";
+				canvas.style.zIndex = 1;
+				canvas.width = 60;
+				canvas.height = 6;
+				this._canvas = canvas;
+				this._ctx = canvas.getContext("2d");
+			}
+			return this._canvas;
+		}
+		get canvas() {
+			return this._ensureCanvas();
+		}
+		get ctx() {
+			this._ensureCanvas();
+			return this._ctx;
 		}
 		/**
 		* Set a progressbar
@@ -435072,7 +436926,9 @@ var init_EntityCast = __esmMin((() => {
 		remove() {
 			this.percent = -1;
 			this.display = false;
-			this.canvas.remove();
+			this._lastX = NaN;
+			this._lastY = NaN;
+			if (this._canvas) this._canvas.remove();
 		}
 		/**
 		* Clean up memory
@@ -435103,7 +436959,7 @@ var init_EntityCast = __esmMin((() => {
 		* @param {mat4} matrix
 		*/
 		render(matrix) {
-			const canvas = this.canvas;
+			const canvas = this._ensureCanvas();
 			const percent = +((Date.now() - this.tick) / this.delay).toFixed(2);
 			if (percent >= 1) {
 				this.remove();
@@ -435121,14 +436977,19 @@ var init_EntityCast = __esmMin((() => {
 			_pos$6[1] = 90 / 35;
 			_pos$6[2] = 0;
 			_pos$6[3] = 1;
-			_size$6[0] = window.innerWidth / 2;
-			_size$6[1] = window.innerHeight / 2;
+			_size$6[0] = (Mouse.screen.width || window.innerWidth) * .5;
+			_size$6[1] = (Mouse.screen.height || window.innerHeight) * .5;
 			vec4$6.transformMat4(_pos$6, _pos$6, matrix);
 			const z = _pos$6[3] === 0 ? 1 : 1 / _pos$6[3];
-			_pos$6[0] = _size$6[0] + Math.round(_size$6[0] * (_pos$6[0] * z));
-			_pos$6[1] = _size$6[1] - Math.round(_size$6[1] * (_pos$6[1] * z));
-			canvas.style.top = (_pos$6[1] | 0) + "px";
-			canvas.style.left = (_pos$6[0] - canvas.width / 2 | 0) + "px";
+			const px = _size$6[0] + Math.round(_size$6[0] * (_pos$6[0] * z));
+			const py = _size$6[1] - Math.round(_size$6[1] * (_pos$6[1] * z));
+			const x = px - canvas.width / 2 | 0;
+			const y = py | 0;
+			if (x !== this._lastX || y !== this._lastY) {
+				this._lastX = x;
+				this._lastY = y;
+				canvas.style.transform = `translate3d(${x}px,${y}px,0)`;
+			}
 			EntityOverlay.append(canvas);
 		}
 	};
@@ -435146,6 +437007,7 @@ var init_EntityLife = __esmMin((() => {
 	init_gl_matrix();
 	init_JobClassification();
 	init_EntityOverlay();
+	init_MouseEventHandler();
 	vec4$5 = gl_matrix_default.vec4;
 	_pos$5 = /* @__PURE__ */ new Float32Array(4);
 	_size$5 = /* @__PURE__ */ new Float32Array(2);
@@ -435158,21 +437020,42 @@ var init_EntityLife = __esmMin((() => {
 			this.sp_max = -1;
 			this.ap_max = -1;
 			this.display = false;
-			this.canvas = document.createElement("canvas");
-			this.canvas.className = "entity-life";
-			this.ctx = this.canvas.getContext("2d");
-			this.canvas.style.position = "absolute";
-			this.canvas.style.zIndex = 1;
+			this._canvas = null;
+			this._ctx = null;
 			this.entity = null;
 			this.hunger = -1;
 			this.hunger_max = -1;
+			this._lastX = NaN;
+			this._lastY = NaN;
+		}
+		_ensureCanvas() {
+			if (!this._canvas) {
+				const canvas = document.createElement("canvas");
+				canvas.className = "entity-life";
+				canvas.style.position = "absolute";
+				canvas.style.top = "0px";
+				canvas.style.left = "0px";
+				canvas.style.zIndex = 1;
+				this._canvas = canvas;
+				this._ctx = canvas.getContext("2d");
+			}
+			return this._canvas;
+		}
+		get canvas() {
+			return this._ensureCanvas();
+		}
+		get ctx() {
+			this._ensureCanvas();
+			return this._ctx;
 		}
 		/**
 		* Remove Life GUI
 		*/
 		remove() {
 			this.display = false;
-			this.canvas.remove();
+			this._lastX = NaN;
+			this._lastY = NaN;
+			if (this._canvas) this._canvas.remove();
 		}
 		/**
 		* Clean Up Life
@@ -435239,23 +437122,29 @@ var init_EntityLife = __esmMin((() => {
 		* @param {mat4} matrix
 		*/
 		render(matrix) {
-			const canvas = this.canvas;
+			const canvas = this._ensureCanvas();
 			_pos$5[0] = 0;
 			_pos$5[1] = 0;
 			_pos$5[2] = 0;
 			_pos$5[3] = 1;
-			_size$5[0] = window.innerWidth / 2;
-			_size$5[1] = window.innerHeight / 2;
+			const vw = Mouse.screen.width || window.innerWidth;
+			const rows = Mouse.screen.height || window.innerHeight;
+			_size$5[0] = vw * .5;
+			_size$5[1] = rows * .5;
 			vec4$5.transformMat4(_pos$5, _pos$5, matrix);
 			const z = _pos$5[3] === 0 ? 1 : 1 / _pos$5[3];
-			_pos$5[0] = Math.trunc(_size$5[0] + _size$5[0] * (_pos$5[0] * z));
-			_pos$5[1] = Math.trunc(_size$5[1] - _size$5[1] * (_pos$5[1] * z));
-			const rows = window.innerHeight;
+			const px = Math.trunc(_size$5[0] + _size$5[0] * (_pos$5[0] * z));
+			let py = Math.trunc(_size$5[1] - _size$5[1] * (_pos$5[1] * z));
 			const distanceScale = _size$5[1] / Math.tan(7.5 * Math.PI / 180) * (z / 5 / 7) / (rows * 1.34 / 768);
-			_pos$5[1] = Math.trunc(Math.trunc(rows * 12 / 480) * distanceScale + _pos$5[1]);
-			if (window.VerticalFlip && window.VerticalFlip.isActive()) _pos$5[1] = window.innerHeight - _pos$5[1];
-			canvas.style.top = (_pos$5[1] | 0) + "px";
-			canvas.style.left = (_pos$5[0] - canvas.width / 2 | 0) + "px";
+			py = Math.trunc(Math.trunc(rows * 12 / 480) * distanceScale + py);
+			if (window.VerticalFlip && window.VerticalFlip.isActive()) py = rows - py;
+			const x = px - canvas.width / 2 | 0;
+			const y = py | 0;
+			if (x !== this._lastX || y !== this._lastY) {
+				this._lastX = x;
+				this._lastY = y;
+				canvas.style.transform = `translate3d(${x}px,${y}px,0)`;
+			}
 			EntityOverlay.append(canvas);
 		}
 	};
@@ -435272,10 +437161,14 @@ function multiShadow(ctx, text, x, y, offsetX, offsetY, blur) {
 	ctx.fillText(text, x, y);
 }
 function cssColor(color) {
+	const cached = _colorCache.get(color);
+	if (cached) return cached;
 	_colorCtx.clearRect(0, 0, 1, 1);
 	_colorCtx.fillStyle = color;
 	_colorCtx.fillRect(0, 0, 1, 1);
-	return _colorCtx.getImageData(0, 0, 1, 1).data;
+	const rgba = new Uint8ClampedArray(_colorCtx.getImageData(0, 0, 1, 1).data);
+	_colorCache.set(color, rgba);
+	return rgba;
 }
 /**
 * @param {string} text
@@ -435336,11 +437229,12 @@ function drawCrispOutlinedText(ctx, text, x, y, color, outline) {
 function Init$6() {
 	this.display = new Display();
 }
-var vec4$4, _pos$4, _size$4, dpr, procCanvas, procCtx, CRISP_THRESHOLD, _crispCanvas, _crispCtx, _colorCtx, _segmenter, _isUglyShadow, Display;
+var vec4$4, _pos$4, _size$4, dpr, procCanvas, procCtx, CRISP_THRESHOLD, _crispCanvas, _crispCtx, _colorCtx, _colorCache, _segmenter, _isUglyShadow, Display;
 var init_EntityDisplay = __esmMin((() => {
 	init_gl_matrix();
 	init_Map();
 	init_EntityOverlay();
+	init_MouseEventHandler();
 	init_Configs();
 	vec4$4 = gl_matrix_default.vec4;
 	_pos$4 = /* @__PURE__ */ new Float32Array(4);
@@ -435358,6 +437252,7 @@ var init_EntityDisplay = __esmMin((() => {
 	_crispCanvas = document.createElement("canvas");
 	_crispCtx = _crispCanvas.getContext("2d", { willReadFrequently: true });
 	_colorCtx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+	_colorCache = /* @__PURE__ */ new Map();
 	_segmenter = typeof Intl !== "undefined" && typeof Intl.Segmenter === "function" ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : null;
 	_isUglyShadow = (function isUglyGPUShadow() {
 		const fontSize = 12 * dpr;
@@ -435409,11 +437304,34 @@ var init_EntityDisplay = __esmMin((() => {
 			this.gifEmblem = null;
 			this.emblemY = 0;
 			this.display = false;
-			this.canvas = document.createElement("canvas");
-			this.canvas.className = "entity-display";
-			this.ctx = this.canvas.getContext("2d");
-			this.canvas.style.position = "absolute";
-			this.canvas.style.zIndex = 1;
+			this._canvas = null;
+			this._ctx = null;
+			this._dirty = false;
+			this._pendingStyle = this.STYLE.DEFAULT;
+			this._lastX = NaN;
+			this._lastY = NaN;
+			this._lastW = 0;
+			this._lastH = 0;
+		}
+		_ensureCanvas() {
+			if (!this._canvas) {
+				const canvas = document.createElement("canvas");
+				canvas.className = "entity-display";
+				canvas.style.position = "absolute";
+				canvas.style.top = "0px";
+				canvas.style.left = "0px";
+				canvas.style.zIndex = 1;
+				this._canvas = canvas;
+				this._ctx = canvas.getContext("2d");
+			}
+			return this._canvas;
+		}
+		get canvas() {
+			return this._ensureCanvas();
+		}
+		get ctx() {
+			this._ensureCanvas();
+			return this._ctx;
 		}
 		/**
 		* Set emblem image and optional animated canvas (GIF)
@@ -435429,13 +437347,16 @@ var init_EntityDisplay = __esmMin((() => {
 		*/
 		add() {
 			this.display = true;
+			if (this._dirty) this._redraw(this._pendingStyle);
 		}
 		/**
 		* Remove GUI from html
 		*/
 		remove() {
-			this.canvas.remove();
+			if (this._canvas) this._canvas.remove();
 			this.display = false;
+			this._lastX = NaN;
+			this._lastY = NaN;
 		}
 		/**
 		* Clean it (remove informations)
@@ -435444,12 +437365,27 @@ var init_EntityDisplay = __esmMin((() => {
 			this.remove();
 		}
 		/**
-		* Update the display
-		* @param {string} color
+		* Update the display (deferred when not visible to avoid rasterizing off-hover nameplates)
+		* @param {number} style
 		* @see docs/reference/guild/nameplate-emblem.md
 		*/
 		update(style) {
 			style = style || this.STYLE.DEFAULT;
+			this._pendingStyle = style;
+			if (!this.display) {
+				this._dirty = true;
+				return;
+			}
+			this._redraw(style);
+		}
+		/**
+		* Rasterize the nameplate onto its canvas
+		* @param {number} style
+		*/
+		_redraw(style) {
+			this._dirty = false;
+			style = style || this.STYLE.DEFAULT;
+			this._ensureCanvas();
 			const lines = new Array(2);
 			const fontSize = 12 * dpr;
 			const ctx = this.ctx;
@@ -435531,6 +437467,8 @@ var init_EntityDisplay = __esmMin((() => {
 		* @see docs/reference/guild/nameplate-emblem.md
 		*/
 		render(matrix) {
+			if (this._dirty) this._redraw(this._pendingStyle);
+			const canvas = this._ensureCanvas();
 			if (this.gifEmblem) {
 				const now = Date.now();
 				const currentFrameIndex = this.gifEmblem.currentFrame || 0;
@@ -435544,28 +437482,38 @@ var init_EntityDisplay = __esmMin((() => {
 					this.gifEmblem.currentFrame = (this.gifEmblem.currentFrame + 1) % total;
 					const col = this.gifEmblem.currentFrame % fpr;
 					const row = Math.floor(this.gifEmblem.currentFrame / fpr);
-					this.ctx.save();
-					this.ctx.setTransform(1, 0, 0, 1, 0, 0);
-					this.ctx.clearRect(0, this.emblemY, 24 * dpr, 24 * dpr);
-					this.ctx.restore();
-					this.ctx.drawImage(this.gifEmblem, col * fw, row * fh, fw, fh, 0, this.emblemY, 24 * dpr, 24 * dpr);
+					this._ctx.save();
+					this._ctx.setTransform(1, 0, 0, 1, 0, 0);
+					this._ctx.clearRect(0, this.emblemY, 24 * dpr, 24 * dpr);
+					this._ctx.restore();
+					this._ctx.drawImage(this.gifEmblem, col * fw, row * fh, fw, fh, 0, this.emblemY, 24 * dpr, 24 * dpr);
 				}
 			}
-			const canvas = this.canvas;
 			_pos$4[0] = 0;
 			_pos$4[1] = -.5;
 			_pos$4[2] = 0;
 			_pos$4[3] = 1;
-			_size$4[0] = window.innerWidth / 2;
-			_size$4[1] = window.innerHeight / 2;
+			_size$4[0] = (Mouse.screen.width || window.innerWidth) * .5;
+			_size$4[1] = (Mouse.screen.height || window.innerHeight) * .5;
 			vec4$4.transformMat4(_pos$4, _pos$4, matrix);
 			const z = _pos$4[3] === 0 ? 1 : 1 / _pos$4[3];
-			_pos$4[0] = _size$4[0] + Math.round(_size$4[0] * (_pos$4[0] * z));
-			_pos$4[1] = _size$4[1] - Math.round(_size$4[1] * (_pos$4[1] * z));
-			canvas.style.top = (_pos$4[1] + 13 | 0) + "px";
-			canvas.style.left = (_pos$4[0] - canvas.width / dpr / 2 | 0) + "px";
-			canvas.style.width = canvas.width / dpr + "px";
-			canvas.style.height = canvas.height / dpr + "px";
+			const px = _size$4[0] + Math.round(_size$4[0] * (_pos$4[0] * z));
+			const py = _size$4[1] - Math.round(_size$4[1] * (_pos$4[1] * z));
+			const cssW = canvas.width / dpr;
+			const cssH = canvas.height / dpr;
+			if (cssW !== this._lastW || cssH !== this._lastH) {
+				this._lastW = cssW;
+				this._lastH = cssH;
+				canvas.style.width = cssW + "px";
+				canvas.style.height = cssH + "px";
+			}
+			const x = px - cssW / 2 | 0;
+			const y = py + 13 | 0;
+			if (x !== this._lastX || y !== this._lastY) {
+				this._lastX = x;
+				this._lastY = y;
+				canvas.style.transform = `translate3d(${x}px,${y}px,0)`;
+			}
 			EntityOverlay.append(canvas);
 		}
 	};
@@ -435595,6 +437543,7 @@ var init_EntityDialog = __esmMin((() => {
 	init_gl_matrix();
 	init_Events();
 	init_EntityOverlay();
+	init_MouseEventHandler();
 	vec4$3 = gl_matrix_default.vec4;
 	_pos$3 = /* @__PURE__ */ new Float32Array(4);
 	_size$3 = /* @__PURE__ */ new Float32Array(2);
@@ -435604,11 +437553,30 @@ var init_EntityDialog = __esmMin((() => {
 			this.tick = 0;
 			this.timeout = null;
 			this.display = false;
-			this.canvas = document.createElement("canvas");
-			this.canvas.className = "entity-dialog";
-			this.ctx = this.canvas.getContext("2d");
-			this.canvas.style.position = "absolute";
-			this.canvas.style.zIndex = 1;
+			this._canvas = null;
+			this._ctx = null;
+			this._lastX = NaN;
+			this._lastY = NaN;
+		}
+		_ensureCanvas() {
+			if (!this._canvas) {
+				const canvas = document.createElement("canvas");
+				canvas.className = "entity-dialog";
+				canvas.style.position = "absolute";
+				canvas.style.top = "0px";
+				canvas.style.left = "0px";
+				canvas.style.zIndex = 1;
+				this._canvas = canvas;
+				this._ctx = canvas.getContext("2d");
+			}
+			return this._canvas;
+		}
+		get canvas() {
+			return this._ensureCanvas();
+		}
+		get ctx() {
+			this._ensureCanvas();
+			return this._ctx;
 		}
 		/**
 		* Add a message
@@ -435667,9 +437635,11 @@ var init_EntityDialog = __esmMin((() => {
 				Events.clearTimeout(this.timeout);
 				this.timeout = null;
 			}
-			this.canvas.remove();
+			if (this._canvas) this._canvas.remove();
 			this.display = false;
 			this.text = "";
+			this._lastX = NaN;
+			this._lastY = NaN;
 		}
 		/**
 		* Clean up dialog
@@ -435681,19 +437651,24 @@ var init_EntityDialog = __esmMin((() => {
 		* Rendering dialog box
 		*/
 		render(matrix) {
-			const canvas = this.canvas;
+			const canvas = this._ensureCanvas();
 			_pos$3[0] = 0;
 			_pos$3[1] = 90 / 35;
 			_pos$3[2] = 0;
 			_pos$3[3] = 1;
-			_size$3[0] = window.innerWidth / 2;
-			_size$3[1] = window.innerHeight / 2;
+			_size$3[0] = (Mouse.screen.width || window.innerWidth) * .5;
+			_size$3[1] = (Mouse.screen.height || window.innerHeight) * .5;
 			vec4$3.transformMat4(_pos$3, _pos$3, matrix);
 			const z = _pos$3[3] === 0 ? 1 : 1 / _pos$3[3];
-			_pos$3[0] = _size$3[0] + Math.round(_size$3[0] * (_pos$3[0] * z));
-			_pos$3[1] = _size$3[1] - Math.round(_size$3[1] * (_pos$3[1] * z));
-			canvas.style.top = (_pos$3[1] - canvas.height - 2 | 0) + "px";
-			canvas.style.left = (_pos$3[0] - canvas.width / 2 | 0) + "px";
+			const px = _size$3[0] + Math.round(_size$3[0] * (_pos$3[0] * z));
+			const py = _size$3[1] - Math.round(_size$3[1] * (_pos$3[1] * z));
+			const x = px - canvas.width / 2 | 0;
+			const y = py - canvas.height - 2 | 0;
+			if (x !== this._lastX || y !== this._lastY) {
+				this._lastX = x;
+				this._lastY = y;
+				canvas.style.transform = `translate3d(${x}px,${y}px,0)`;
+			}
 			EntityOverlay.append(canvas);
 		}
 	};
@@ -436887,6 +438862,14 @@ var init_EntityRoom$1 = __esmMin((() => {
 	*/
 	EntityRoom.needFocus = false;
 	/**
+	* @var {boolean} no scrollable regions inside EntityRoom (skips staggered getComputedStyle + MutationObserver)
+	*/
+	EntityRoom.hasScrollbars = false;
+	/**
+	* @var {boolean} avoid redundant document.body attach/detach during prepare()
+	*/
+	EntityRoom.prepareDetached = true;
+	/**
 	* Initialize events
 	*/
 	EntityRoom.init = function init() {};
@@ -436978,15 +438961,19 @@ var init_EntityRoom$1 = __esmMin((() => {
 function Init$3() {
 	this.room = new Room(this);
 }
-var vec4$2, _pos$2, _size$2, Room;
+var vec4$2, _pos$2, _size$2, ROOM_HALF_WIDTH, MAX_NODE_POOL, _nodePool, Room;
 var init_EntityRoom = __esmMin((() => {
 	init_gl_matrix();
 	init_Client();
 	init_DBManager();
+	init_MouseEventHandler();
 	init_EntityRoom$1();
 	vec4$2 = gl_matrix_default.vec4;
 	_pos$2 = /* @__PURE__ */ new Float32Array(4);
 	_size$2 = /* @__PURE__ */ new Float32Array(2);
+	ROOM_HALF_WIDTH = 70;
+	MAX_NODE_POOL = 128;
+	_nodePool = [];
 	Room = class Room {
 		/**
 		* Constants
@@ -437015,6 +439002,9 @@ var init_EntityRoom = __esmMin((() => {
 			this.title = "";
 			this.count = 0;
 			this.limit = 0;
+			this._lastX = NaN;
+			this._lastY = NaN;
+			this._gen = 0;
 		}
 		/**
 		* Create a room
@@ -437026,6 +439016,9 @@ var init_EntityRoom = __esmMin((() => {
 		*/
 		create(title, id, type, clickable) {
 			const self = this;
+			const gen = ++this._gen;
+			this._lastX = NaN;
+			this._lastY = NaN;
 			function init() {
 				let filename = "chat_open";
 				switch (type) {
@@ -437044,22 +439037,29 @@ var init_EntityRoom = __esmMin((() => {
 				self.id = id;
 				self.node.onEnter = clickable ? self.owner.onRoomEnter.bind(self.owner) : null;
 				Client.loadFile(DB.INTERFACE_PATH + filename + ".bmp", function(url) {
+					if (self._gen !== gen || !self.node) return;
 					self.display = true;
-					if (self.node) {
-						self.node.setTitle(title, url);
-						self.updateHighlight();
-					}
+					self.node.setTitle(title, url);
+					self.updateHighlight();
 				});
 			}
+			if (!this.node && _nodePool.length > 0) this.node = _nodePool.pop();
 			if (this.node) {
 				init();
 				this.node.append();
+				const ui = this.node.ui[0];
+				ui.style.top = "0px";
+				ui.style.left = "0px";
+				ui.style.display = this.owner.culled ? "none" : "";
 				return;
 			}
 			this.node = EntityRoom_default.clone("EntityRoom", true);
 			this.node.init = init;
 			this.node.append();
-			if (this.owner.culled) this.node.ui[0].style.display = "none";
+			const ui = this.node.ui[0];
+			ui.style.top = "0px";
+			ui.style.left = "0px";
+			if (this.owner.culled) ui.style.display = "none";
 		}
 		/**
 		* Draw a shop's title yellow while the store search points to its vendor
@@ -437074,15 +439074,25 @@ var init_EntityRoom = __esmMin((() => {
 		* Remove Room
 		*/
 		remove() {
+			this._gen++;
 			this.display = false;
+			this._lastX = NaN;
+			this._lastY = NaN;
 			if (this.node) this.node.remove();
 		}
 		/**
 		* Clean Room
 		*/
 		clean() {
+			const node = this.node;
 			this.remove();
 			this.node = null;
+			if (node && node.__loaded && _nodePool.length < MAX_NODE_POOL) {
+				node.onEnter = null;
+				node.init = null;
+				node.setHighlight(false);
+				_nodePool.push(node);
+			}
 		}
 		/**
 		* Rendering Room
@@ -437095,14 +439105,19 @@ var init_EntityRoom = __esmMin((() => {
 			_pos$2[1] = 120 / 35;
 			_pos$2[2] = 0;
 			_pos$2[3] = 1;
-			_size$2[0] = window.innerWidth / 2;
-			_size$2[1] = window.innerHeight / 2;
+			_size$2[0] = (Mouse.screen.width || window.innerWidth) * .5;
+			_size$2[1] = (Mouse.screen.height || window.innerHeight) * .5;
 			vec4$2.transformMat4(_pos$2, _pos$2, matrix);
 			const z = _pos$2[3] === 0 ? 1 : 1 / _pos$2[3];
-			_pos$2[0] = _size$2[0] + Math.round(_size$2[0] * (_pos$2[0] * z));
-			_pos$2[1] = _size$2[1] - Math.round(_size$2[1] * (_pos$2[1] * z));
-			ui.style.top = (_pos$2[1] | 0) + "px";
-			ui.style.left = (_pos$2[0] - ui.clientWidth / 2 | 0) + "px";
+			const px = _size$2[0] + Math.round(_size$2[0] * (_pos$2[0] * z));
+			const py = _size$2[1] - Math.round(_size$2[1] * (_pos$2[1] * z));
+			const x = px - ROOM_HALF_WIDTH | 0;
+			const y = py | 0;
+			if (x !== this._lastX || y !== this._lastY) {
+				this._lastX = x;
+				this._lastY = y;
+				ui.style.transform = `translate3d(${x}px,${y}px,0)`;
+			}
 		}
 	};
 }));
@@ -438238,6 +440253,7 @@ var vec4$1, _pos$1, _size$1, Emblem;
 var init_EntityEmblem = __esmMin((() => {
 	init_gl_matrix();
 	init_EntityOverlay();
+	init_MouseEventHandler();
 	vec4$1 = gl_matrix_default.vec4;
 	_pos$1 = /* @__PURE__ */ new Float32Array(4);
 	_size$1 = /* @__PURE__ */ new Float32Array(2);
@@ -438245,19 +440261,40 @@ var init_EntityEmblem = __esmMin((() => {
 		constructor() {
 			this.emblem = null;
 			this.display = false;
-			this.canvas = document.createElement("canvas");
-			this.canvas.className = "entity-emblem";
-			this.ctx = this.canvas.getContext("2d");
-			this.canvas.style.position = "absolute";
-			this.canvas.style.zIndex = 1;
+			this._canvas = null;
+			this._ctx = null;
 			this.entity = null;
+			this._lastX = NaN;
+			this._lastY = NaN;
+		}
+		_ensureCanvas() {
+			if (!this._canvas) {
+				const canvas = document.createElement("canvas");
+				canvas.className = "entity-emblem";
+				canvas.style.position = "absolute";
+				canvas.style.top = "0px";
+				canvas.style.left = "0px";
+				canvas.style.zIndex = 1;
+				this._canvas = canvas;
+				this._ctx = canvas.getContext("2d");
+			}
+			return this._canvas;
+		}
+		get canvas() {
+			return this._ensureCanvas();
+		}
+		get ctx() {
+			this._ensureCanvas();
+			return this._ctx;
 		}
 		/**
 		* Remove Emblem GUI
 		*/
 		remove() {
 			this.display = false;
-			this.canvas.remove();
+			this._lastX = NaN;
+			this._lastY = NaN;
+			if (this._canvas) this._canvas.remove();
 		}
 		/**
 		* Clean Up Emblem
@@ -438281,19 +440318,24 @@ var init_EntityEmblem = __esmMin((() => {
 		* @param {mat4} matrix
 		*/
 		render(matrix) {
-			const canvas = this.canvas;
+			const canvas = this._ensureCanvas();
 			_pos$1[0] = 0;
 			_pos$1[1] = 4;
 			_pos$1[2] = 0;
 			_pos$1[3] = 1;
-			_size$1[0] = window.innerWidth / 2;
-			_size$1[1] = window.innerHeight / 2;
+			_size$1[0] = (Mouse.screen.width || window.innerWidth) * .5;
+			_size$1[1] = (Mouse.screen.height || window.innerHeight) * .5;
 			vec4$1.transformMat4(_pos$1, _pos$1, matrix);
 			const z = _pos$1[3] === 0 ? 1 : 1 / _pos$1[3];
-			_pos$1[0] = _size$1[0] + Math.round(_size$1[0] * (_pos$1[0] * z));
-			_pos$1[1] = _size$1[1] - Math.round(_size$1[1] * (_pos$1[1] * z));
-			canvas.style.top = (_pos$1[1] | 0) + "px";
-			canvas.style.left = (_pos$1[0] - canvas.width / 2 | 0) + "px";
+			const px = _size$1[0] + Math.round(_size$1[0] * (_pos$1[0] * z));
+			const py = _size$1[1] - Math.round(_size$1[1] * (_pos$1[1] * z));
+			const x = px - canvas.width / 2 | 0;
+			const y = py | 0;
+			if (x !== this._lastX || y !== this._lastY) {
+				this._lastX = x;
+				this._lastY = y;
+				canvas.style.transform = `translate3d(${x}px,${y}px,0)`;
+			}
 			EntityOverlay.append(canvas);
 		}
 	};
@@ -438328,6 +440370,7 @@ var init_EntityBattleMark = __esmMin((() => {
 	init_DBManager();
 	init_Client();
 	init_EntityOverlay();
+	init_MouseEventHandler();
 	vec4 = gl_matrix_default.vec4;
 	_pos = /* @__PURE__ */ new Float32Array(4);
 	MARK = "ÀüÀåÀûÇ¥½Ã.bmp";
@@ -438337,17 +440380,31 @@ var init_EntityBattleMark = __esmMin((() => {
 	BattleMark = class {
 		constructor() {
 			this.display = false;
-			this.canvas = document.createElement("img");
-			this.canvas.className = "entity-battlemark";
-			Object.assign(this.canvas.style, {
-				position: "absolute",
-				width: "24px",
-				height: "24px",
-				zIndex: 1
-			});
-			this.canvas.width = SIZE;
-			this.canvas.height = SIZE;
+			this._canvas = null;
 			this.entity = null;
+			this._lastX = NaN;
+			this._lastY = NaN;
+		}
+		_ensureCanvas() {
+			if (!this._canvas) {
+				const img = document.createElement("img");
+				img.className = "entity-battlemark";
+				Object.assign(img.style, {
+					position: "absolute",
+					top: "0px",
+					left: "0px",
+					width: "24px",
+					height: "24px",
+					zIndex: 1
+				});
+				img.width = SIZE;
+				img.height = SIZE;
+				this._canvas = img;
+			}
+			return this._canvas;
+		}
+		get canvas() {
+			return this._ensureCanvas();
 		}
 		/**
 		* Show it (another team) or take it away (our team)
@@ -438362,7 +440419,7 @@ var init_EntityBattleMark = __esmMin((() => {
 			if (this.display) return;
 			this.display = true;
 			loadMark((url) => {
-				this.canvas.src = url;
+				if (this.display) this._ensureCanvas().src = url;
 			});
 		}
 		/**
@@ -438370,7 +440427,9 @@ var init_EntityBattleMark = __esmMin((() => {
 		*/
 		remove() {
 			this.display = false;
-			this.canvas.remove();
+			this._lastX = NaN;
+			this._lastY = NaN;
+			if (this._canvas) this._canvas.remove();
 		}
 		/**
 		* Clean up (the entity leaves)
@@ -438384,24 +440443,29 @@ var init_EntityBattleMark = __esmMin((() => {
 		* @param {mat4} matrix
 		*/
 		render(matrix) {
+			const canvas = this._ensureCanvas();
 			_pos[0] = 0;
 			_pos[1] = 0;
 			_pos[2] = 0;
 			_pos[3] = 1;
-			const halfWidth = window.innerWidth / 2;
-			const halfHeight = window.innerHeight / 2;
+			const vw = Mouse.screen.width || window.innerWidth;
+			const rows = Mouse.screen.height || window.innerHeight;
+			const halfWidth = vw * .5;
+			const halfHeight = rows * .5;
 			vec4.transformMat4(_pos, _pos, matrix);
 			const z = _pos[3] === 0 ? 1 : 1 / _pos[3];
 			const screenX = Math.trunc(halfWidth + halfWidth * (_pos[0] * z));
 			const screenY = Math.trunc(halfHeight - halfHeight * (_pos[1] * z));
-			const rows = window.innerHeight;
 			const distanceScale = halfHeight / Math.tan(7.5 * Math.PI / 180) * (z / 5 / 7) / (rows * 1.34 / 768);
-			const x = screenX - SIZE / 2;
+			const x = screenX - SIZE / 2 | 0;
 			let y = Math.trunc(screenY - Math.trunc(rows * 100 / 480) * distanceScale);
 			if (window.VerticalFlip && window.VerticalFlip.isActive()) y = rows - y - SIZE;
-			this.canvas.style.left = x + "px";
-			this.canvas.style.top = y + "px";
-			EntityOverlay.append(this.canvas);
+			if (x !== this._lastX || y !== this._lastY) {
+				this._lastX = x;
+				this._lastY = y;
+				canvas.style.transform = `translate3d(${x}px,${y}px,0)`;
+			}
+			EntityOverlay.append(canvas);
 		}
 	};
 }));
@@ -439348,12 +441412,12 @@ function setCulled(entity, culled) {
 	if (entity.culled === culled) return;
 	entity.culled = culled;
 	const display = culled ? "none" : "";
-	entity.life.canvas.style.display = display;
-	entity.emblem.canvas.style.display = display;
-	entity.battleMark.canvas.style.display = display;
-	entity.display.canvas.style.display = display;
-	entity.dialog.canvas.style.display = display;
-	entity.cast.canvas.style.display = display;
+	if (entity.life._canvas) entity.life._canvas.style.display = display;
+	if (entity.emblem._canvas) entity.emblem._canvas.style.display = display;
+	if (entity.battleMark._canvas) entity.battleMark._canvas.style.display = display;
+	if (entity.display._canvas) entity.display._canvas.style.display = display;
+	if (entity.dialog._canvas) entity.dialog._canvas.style.display = display;
+	if (entity.cast._canvas) entity.cast._canvas.style.display = display;
 	if (entity.room.node) entity.room.node.ui[0].style.display = display;
 }
 /**
@@ -439363,10 +441427,12 @@ function setCulled(entity, culled) {
 function cull() {
 	const culling = getCulling();
 	let culledToProcess = null;
+	let culledCount = 0;
 	for (let i = 0, count = _list.length; i < count; ++i) {
 		const entity = _list[i];
 		setCulled(entity, isCulled(culling, entity));
 		if (entity.culled) {
+			culledCount++;
 			const isPlayerCompanion = entity.GID > 0 && (entity.GID === SessionStorage_default.homunId || entity.GID === SessionStorage_default.mercId);
 			const hasPendingDamage = entity.willBeDead || entity.damageQueue && entity.damageQueue.length > 0;
 			const isHurt = entity.action === entity.ACTION.HURT;
@@ -439375,6 +441441,11 @@ function cull() {
 				culledToProcess.push(entity);
 			}
 		}
+	}
+	if (PerfProbe.enabled) {
+		PerfProbe.set(PerfProbe.COUNTER.ENTITIES_TOTAL, _list.length);
+		PerfProbe.set(PerfProbe.COUNTER.ENTITIES_CULLED, culledCount);
+		if (EntityOverlay.layer) PerfProbe.set(PerfProbe.COUNTER.DOM_OVERLAY_NODES, EntityOverlay.layer.childElementCount);
 	}
 	if (culledToProcess) for (let i = 0, count = culledToProcess.length; i < count; ++i) {
 		const entity = culledToProcess[i];
@@ -439395,24 +441466,33 @@ function cull() {
 */
 function render$5(gl, modelView, projection, fog, renderEffects) {
 	const tick = Date.now();
+	const perfOn = PerfProbe.enabled;
 	if (!_list.length) {
 		EntityComposer.endFrame(gl);
 		return;
 	}
 	_renderFrameCounter++;
 	if (_renderSortDirty || (GraphicsSettings.performanceMode ? _renderFrameCounter >= 6 : _renderFrameCounter >= 3)) {
+		const sortT0 = perfOn ? performance.now() : 0;
 		_list.sort(sort);
+		if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_SORT, sortT0);
 		_renderSortDirty = false;
 		_renderFrameCounter = 0;
 		_pickSortDirty = true;
 	}
+	const bindT0 = perfOn ? performance.now() : 0;
 	SpriteRenderer.bind3DContext(gl, modelView, projection, fog);
 	SpriteRenderer.beginBatch(gl);
+	if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_BIND, bindT0);
 	try {
 		renderList(modelView, projection, renderEffects, tick);
 	} finally {
+		const flushT0 = perfOn ? performance.now() : 0;
 		SpriteRenderer.endBatch();
+		if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_FLUSH, flushT0);
+		const compEndT0 = perfOn ? performance.now() : 0;
 		EntityComposer.endFrame(gl);
+		if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_COMPOSER_END, compEndT0);
 	}
 	SpriteRenderer.unbind(gl);
 }
@@ -439420,7 +441500,9 @@ function render$5(gl, modelView, projection, fog, renderEffects) {
 * The entity loop of render()
 */
 function renderList(modelView, projection, renderEffects, tick) {
+	const perfOn = PerfProbe.enabled;
 	let i, count;
+	let rendered = 0;
 	for (i = 0, count = _list.length; i < count; ++i) if (_list[i].objecttype != _list[i].constructor.TYPE_EFFECT && !renderEffects || _list[i].objecttype == _list[i].constructor.TYPE_EFFECT && renderEffects) {
 		if (_list[i].remove_tick && _list[i].remove_tick + _list[i].remove_delay < tick) {
 			const entityFocus = getFocusEntity();
@@ -439440,8 +441522,10 @@ function renderList(modelView, projection, renderEffects, tick) {
 			continue;
 		}
 		if (_list[i].culled) continue;
-		_list[i].render(modelView, projection);
+		_list[i].render(modelView, projection, tick);
+		rendered++;
 	}
+	if (perfOn) PerfProbe.inc(renderEffects ? PerfProbe.COUNTER.EFFECT_ENTITIES_RENDERED : PerfProbe.COUNTER.ENTITIES_RENDERED, rendered);
 }
 /**
 * Intersect Entities
@@ -439451,8 +441535,10 @@ function intersect() {
 	let entity;
 	if (!_list.length) return;
 	if (_pickSortDirty || _lastSupportPriority !== _supportPriority) {
+		const sortT0 = PerfProbe.enabled ? performance.now() : 0;
 		_pickList = _list.slice();
 		_pickList.sort(sortByPriority);
+		if (PerfProbe.enabled) PerfProbe.endPhase(PerfProbe.PHASE.ENT_PICK_SORT, sortT0);
 		_pickSortDirty = false;
 		_lastSupportPriority = _supportPriority;
 	}
@@ -439584,7 +441670,9 @@ var init_EntityManager = __esmMin((() => {
 	init_Altitude$1();
 	init_GR2ModelRenderer();
 	init_EntityComposer();
+	init_EntityOverlay();
 	init_StatusState();
+	init_PerfProbe();
 	_list = [];
 	_releaseEffects = null;
 	_gidMap = /* @__PURE__ */ new Map();
@@ -441161,7 +443249,24 @@ var init_UIProxy = __esmMin((() => {
 	};
 }));
 // src/UI/GUIComponent.js
-var GUIComponent;
+function getCommonStyleSheet() {
+	if (!_commonStyleSheet) {
+		_commonStyleSheet = new CSSStyleSheet();
+		_commonStyleSheet.replaceSync(Common_default$1);
+	}
+	return _commonStyleSheet;
+}
+function getComponentStyleSheet(cssText) {
+	if (!cssText) return null;
+	let sheet = _componentStyleSheets.get(cssText);
+	if (!sheet) {
+		sheet = new CSSStyleSheet();
+		sheet.replaceSync(cssText);
+		_componentStyleSheets.set(cssText, sheet);
+	}
+	return sheet;
+}
+var _supportsAdoptedSheets, _commonStyleSheet, _componentStyleSheets, GUIComponent;
 var init_GUIComponent = __esmMin((() => {
 	init_Common$1();
 	init_ButtonTooltip();
@@ -441175,6 +443280,9 @@ var init_GUIComponent = __esmMin((() => {
 	init_Scrollbars();
 	init_DataAttrs();
 	init_UIProxy();
+	_supportsAdoptedSheets = typeof CSSStyleSheet !== "undefined" && typeof CSSStyleSheet.prototype.replaceSync === "function" && typeof ShadowRoot !== "undefined" && "adoptedStyleSheets" in ShadowRoot.prototype;
+	_commonStyleSheet = null;
+	_componentStyleSheets = /* @__PURE__ */ new Map();
 	GUIComponent = class GUIComponent {
 		/**
 		* @param {string} name       - Unique component name
@@ -441195,7 +443303,10 @@ var init_GUIComponent = __esmMin((() => {
 			this._isDraggable = false;
 			this.mouseMode = MouseMode.STOP;
 			this.needFocus = true;
+			this.hasScrollbars = true;
+			this.prepareDetached = false;
 			this.manager = null;
+			this._compStyleSheet = null;
 			this.__loaded = false;
 			this.__preparing = false;
 			this.__active = false;
@@ -441235,25 +443346,33 @@ var init_GUIComponent = __esmMin((() => {
 			this._host.style.zIndex = "50";
 			this._host.style.position = "absolute";
 			this._shadow = this._host.attachShadow({ mode: "open" });
-			const commonStyle = document.createElement("style");
-			commonStyle.textContent = Common_default$1;
-			this._shadow.appendChild(commonStyle);
-			this._noCursorStyle = addNoCursorFallback(this._shadow);
-			const compStyle = document.createElement("style");
-			compStyle.setAttribute("data-component", this.name);
-			compStyle.textContent = this._cssText || "";
-			this._shadow.appendChild(compStyle);
+			if (_supportsAdoptedSheets) {
+				const commonSheet = getCommonStyleSheet();
+				const compSheet = getComponentStyleSheet(this._cssText);
+				this._compStyleSheet = compSheet;
+				this._shadow.adoptedStyleSheets = compSheet ? [commonSheet, compSheet] : [commonSheet];
+				this._noCursorStyle = addNoCursorFallback(this._shadow);
+			} else {
+				const commonStyle = document.createElement("style");
+				commonStyle.textContent = Common_default$1;
+				this._shadow.appendChild(commonStyle);
+				this._noCursorStyle = addNoCursorFallback(this._shadow);
+				const compStyle = document.createElement("style");
+				compStyle.setAttribute("data-component", this.name);
+				compStyle.textContent = this._cssText || "";
+				this._shadow.appendChild(compStyle);
+			}
 			this._container = document.createElement("div");
 			this._container.classList.add("ui-component-root");
 			this._shadow.appendChild(this._container);
 			if (this.render) this._container.innerHTML = this.render();
 			this._processAllDataAttrs(true);
 			this._createUIProxy();
-			document.body.appendChild(this._host);
+			if (!this.prepareDetached) document.body.appendChild(this._host);
 			if (this.init) this.init();
 			this._setupMouseMode();
 			attachFrameTooltips(this);
-			this._host.remove();
+			if (!this.prepareDetached) this._host.remove();
 			whenDrawn.suspend(this._host);
 		}
 		/**
@@ -441286,7 +443405,7 @@ var init_GUIComponent = __esmMin((() => {
 				getCursor()?.setType(getCursor()?.ACTION?.DEFAULT ?? 0);
 			}
 			if (this.onAppend) this.onAppend();
-			this._setupScrollbars();
+			if (this.hasScrollbars !== false) this._setupScrollbars();
 			this._fixPositionOverflow();
 			this.focus();
 		}
@@ -441392,8 +443511,10 @@ var init_GUIComponent = __esmMin((() => {
 			if (this.render) cloned.render = this.render;
 			cloned.mouseMode = this.mouseMode;
 			cloned.needFocus = this.needFocus;
+			cloned.hasScrollbars = this.hasScrollbars;
+			cloned.prepareDetached = this.prepareDetached;
 			if (full) for (const key of Object.keys(this)) {
-				if (key === "_host" || key === "_shadow" || key === "_container" || key === "ui" || key === "__loaded" || key === "__preparing" || key === "__scrollbarObserver") continue;
+				if (key === "_host" || key === "_shadow" || key === "_container" || key === "_compStyleSheet" || key === "ui" || key === "__loaded" || key === "__preparing" || key === "__scrollbarObserver") continue;
 				cloned[key] = this[key];
 			}
 			return cloned;
@@ -441515,6 +443636,11 @@ var init_GUIComponent = __esmMin((() => {
 			return parseHTML;
 		}
 		reloadCSS(newCssText) {
+			this._cssText = newCssText;
+			if (this._compStyleSheet) {
+				this._compStyleSheet.replaceSync(newCssText || "");
+				return;
+			}
 			if (this._shadow) {
 				const existing = this._shadow.querySelector("style[data-component]");
 				if (existing) existing.textContent = newCssText;
@@ -486666,17 +488792,50 @@ function savingFiles(files) {
 function onFileGetted(data, error, input) {
 	MemoryManager.set(input.filename, data, error);
 }
+function uploadFrameTexture(gl, frame) {
+	const tex = gl.createTexture();
+	const precision = GraphicsSettings.pixelPerfectSprites ? gl.NEAREST : frame.type ? gl.LINEAR : gl.NEAREST;
+	const size = frame.type ? gl.RGBA : gl.LUMINANCE;
+	gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+	gl.bindTexture(gl.TEXTURE_2D, tex);
+	gl.texImage2D(gl.TEXTURE_2D, 0, size, frame.width, frame.height, 0, size, gl.UNSIGNED_BYTE, frame.data);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, precision);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, precision);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+	return tex;
+}
+function attachLazyFrameTexture(gl, frame) {
+	frame._texture = null;
+	Object.defineProperty(frame, "texture", {
+		configurable: true,
+		enumerable: true,
+		get() {
+			if (!this._texture && this.data && (!gl.isContextLost || !gl.isContextLost())) this._texture = uploadFrameTexture(gl, this);
+			return this._texture;
+		},
+		set(value) {
+			this._texture = value;
+		}
+	});
+}
 async function onFileLoaded(data, error, input) {
-	let i, count, j, size;
+	let i, count, j;
 	let gl, frames, texture, layers, palette;
-	let precision;
 	if (data && !error) switch (input.filename.substr(-3)) {
 		case "bmp":
-			Texture.load(data, function() {
+			Texture.load(data, function(success) {
+				const t0 = PerfProbe.enabled ? performance.now() : 0;
+				if (!success || !this) {
+					MemoryManager.set(input.filename, null, error || "Failed to load BMP");
+					if (PerfProbe.enabled) PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_BMP, t0);
+					return;
+				}
 				MemoryManager.set(input.filename, this.toDataURL(), error);
+				if (PerfProbe.enabled) PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_BMP, t0);
 			});
 			return;
-		case "str":
+		case "str": {
 			gl = await getActiveGLContext();
 			if (!gl) {
 				_pendingGpuUploads.push({
@@ -486686,6 +488845,7 @@ async function onFileLoaded(data, error, input) {
 				});
 				return;
 			}
+			const strT0 = PerfProbe.enabled ? performance.now() : 0;
 			layers = data.layers;
 			for (i = 0; i < data.layernum; ++i) {
 				layers[i].materials = new Array(layers[i].texcnt);
@@ -486698,8 +488858,10 @@ async function onFileLoaded(data, error, input) {
 				})(layers[i].texname[j], layers[i].materials, j);
 			}
 			MemoryManager.set(input.filename, data, error);
+			if (PerfProbe.enabled) PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_STR, strT0);
 			return;
-		case "spr":
+		}
+		case "spr": {
 			gl = await getActiveGLContext();
 			if (!gl) {
 				_pendingGpuUploads.push({
@@ -486709,20 +488871,10 @@ async function onFileLoaded(data, error, input) {
 				});
 				return;
 			}
+			const sprT0 = PerfProbe.enabled ? performance.now() : 0;
 			frames = data.frames;
 			count = frames.length;
-			for (i = 0; i < count; i++) {
-				frames[i].texture = gl.createTexture();
-				precision = GraphicsSettings.pixelPerfectSprites ? gl.NEAREST : frames[i].type ? gl.LINEAR : gl.NEAREST;
-				size = frames[i].type ? gl.RGBA : gl.LUMINANCE;
-				gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-				gl.bindTexture(gl.TEXTURE_2D, frames[i].texture);
-				gl.texImage2D(gl.TEXTURE_2D, 0, size, frames[i].width, frames[i].height, 0, size, gl.UNSIGNED_BYTE, frames[i].data);
-				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, precision);
-				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, precision);
-				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-			}
+			for (i = 0; i < count; i++) attachLazyFrameTexture(gl, frames[i]);
 			if (data.rgba_index !== 0) {
 				data.texture = gl.createTexture();
 				gl.bindTexture(gl.TEXTURE_2D, data.texture);
@@ -486731,7 +488883,9 @@ async function onFileLoaded(data, error, input) {
 				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
 			}
 			MemoryManager.set(input.filename, data, error);
+			if (PerfProbe.enabled) PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_SPR, sprT0);
 			return;
+		}
 		case "pal": {
 			const enableMipmap = Configs.get("enableMipmap");
 			gl = await getActiveGLContext();
@@ -486743,6 +488897,7 @@ async function onFileLoaded(data, error, input) {
 				});
 				return;
 			}
+			const palT0 = PerfProbe.enabled ? performance.now() : 0;
 			texture = gl.createTexture();
 			palette = new Uint8Array(data);
 			gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -486754,6 +488909,7 @@ async function onFileLoaded(data, error, input) {
 				palette,
 				texture
 			}, error);
+			if (PerfProbe.enabled) PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_PAL, palT0);
 			return;
 		}
 	}
@@ -486769,6 +488925,7 @@ var init_Client = __esmMin((() => {
 	init_Texture();
 	init_WebGL();
 	init_Graphics();
+	init_PerfProbe();
 	init_preload_helper();
 	DB_FILE_PATTERN = /\.(?:lua|lub|txt|csv|xml|bson|otf)$/i;
 	dbFileGeneration = 0;
@@ -486859,10 +489016,14 @@ var init_Client = __esmMin((() => {
 		* @param {function} onerror
 		* @param {Array} args - optional
 		*/
-		static loadFile(filename, onload, onerror, args = {}) {
+		static loadFile(filename, onload, onerror, args) {
+			if (!onload && !onerror) {
+				const hit = MemoryManager.getIfLoaded(filename);
+				if (hit !== void 0) return hit;
+			}
 			if (!MemoryManager.exist(filename)) Thread.send("LOAD_FILE", {
 				filename,
-				args: args || null
+				args: args || {}
 			}, cacheResponseFor(filename, onFileLoaded));
 			return MemoryManager.get(filename, onload, onerror);
 		}

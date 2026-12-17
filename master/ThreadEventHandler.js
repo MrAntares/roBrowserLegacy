@@ -18736,7 +18736,7 @@ var SPR = class SPR {
 		}
 		return {
 			frames: output,
-			palette: this.palette,
+			palette: this.palette ? this.palette.slice() : null,
 			rgba_index: this.rgba_index,
 			old_rgba_index: this._indexed_count
 		};
@@ -20909,6 +20909,66 @@ var FileManager = class FileManager {
 		});
 	}
 };
+// src/Core/ThreadTransfer.js
+/**
+* Core/ThreadTransfer.js
+*
+* Collect exclusively-owned ArrayBuffers from worker results so postMessage
+* transfers them zero-copy instead of structured-cloning megabytes on the main thread.
+*
+* IMPORTANT: Never collect raw file ArrayBuffers returned directly by FileManager.get
+* (e.g. GET_FILE, .tga, .txt, .lua) because FileManager may still share those buffers
+* with async ResourceCache.set(), FileSystem.saveFile(), or concurrent _inFlightRequests
+* waiters. Only collect buffers freshly allocated during compilation (SPR frames/palette,
+* compiled GND meshes/lightmaps, merged RSM mesh buffers).
+*/
+function pushOwnedBuffer(view, out, seen) {
+	if (!view || !ArrayBuffer.isView(view)) return;
+	const buf = view.buffer;
+	if (buf instanceof ArrayBuffer && buf.byteLength > 0 && !seen.has(buf)) {
+		seen.add(buf);
+		out.push(buf);
+	}
+}
+/**
+* Collect detachable ArrayBuffers from a FileManager.load() result.
+*
+* @param {*} result
+* @returns {ArrayBuffer[]}
+*/
+function collectLoadFileTransferables(result) {
+	if (!result || typeof result !== "object") return [];
+	if (Array.isArray(result.frames) && typeof result.rgba_index === "number") {
+		const out = [];
+		const seen = /* @__PURE__ */ new Set();
+		const frames = result.frames;
+		for (let i = 0; i < frames.length; ++i) if (frames[i]) pushOwnedBuffer(frames[i].data, out, seen);
+		pushOwnedBuffer(result.palette, out, seen);
+		return out;
+	}
+	return [];
+}
+/**
+* Collect detachable ArrayBuffers from a MapLoader.ondata() payload.
+*
+* @param {string} type
+* @param {*} data
+* @returns {ArrayBuffer[]}
+*/
+function collectMapDataTransferables(type, data) {
+	if (!data || typeof data !== "object") return [];
+	const out = [];
+	const seen = /* @__PURE__ */ new Set();
+	if (type === "MAP_GROUND") {
+		pushOwnedBuffer(data.mesh, out, seen);
+		pushOwnedBuffer(data.waterMesh, out, seen);
+		pushOwnedBuffer(data.lightmap, out, seen);
+		pushOwnedBuffer(data.tileColor, out, seen);
+		pushOwnedBuffer(data.shadowMap, out, seen);
+		pushOwnedBuffer(data.lighting, out, seen);
+	} else if (type === "MAP_MODELS") pushOwnedBuffer(data.buffer, out, seen);
+	return out;
+}
 // src/Renderer/Map/ModelLighting.js
 /**
 * Renderer/Map/ModelLighting.js
@@ -21699,14 +21759,19 @@ onmessage = function receive(event) {
 		case "LOAD_FILE":
 			FileManager.load(msg.data.filename, function(result, error) {
 				if (error) sendError("[Thread] " + error + " (" + msg.data.filename + ")");
-				if (msg.uid) postMessage({
-					uid: msg.uid,
-					arguments: [
-						result,
-						error,
-						msg.data
-					]
-				});
+				if (msg.uid) {
+					const payload = {
+						uid: msg.uid,
+						arguments: [
+							result,
+							error,
+							msg.data
+						]
+					};
+					const transferables = collectLoadFileTransferables(result);
+					if (transferables.length) postMessage(payload, transferables);
+					else postMessage(payload);
+				}
 			}, msg.data.args);
 			break;
 		case "SEARCH_FILE":
@@ -21739,11 +21804,14 @@ onmessage = function receive(event) {
 				});
 			};
 			map.ondata = function(type, data) {
-				postMessage({
+				const payload = {
 					type,
 					data,
 					request: msg.uid
-				});
+				};
+				const transferables = collectMapDataTransferables(type, data);
+				if (transferables.length) postMessage(payload, transferables);
+				else postMessage(payload);
 			};
 			map.load(msg.data);
 			break;
