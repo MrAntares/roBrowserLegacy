@@ -107798,12 +107798,12 @@ var init_wasmoon_lua5_1 = __esmMin((() => {
 	};
 }));
 // src/DB/Effects/MapSkyData.js
-function fetchFile$5(path) {
+function fetchFile$6(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$5() {
+async function createVm$6() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -107846,11 +107846,11 @@ function parseDump$1(text) {
 * @param {string} luaPath - DB.LUA_PATH
 * @param {object} [vm] - lua engine, a new one by default
 */
-async function load$7(luaPath, vm) {
+async function load$8(luaPath, vm) {
 	const path = luaPath + "mapskydata/mapskydata.lub";
-	const data = await fetchFile$5(path);
+	const data = await fetchFile$6(path);
 	if (!data) return false;
-	vm = vm || await createVm$5();
+	vm = vm || await createVm$6();
 	vm.mountFile(path, data);
 	try {
 		await vm.doFile(path);
@@ -107935,14 +107935,14 @@ end
 return table.concat(lines, '\\n')
 `;
 	MapSkyData_default = {
-		load: load$7,
+		load: load$8,
 		get: get$3,
 		parseDump: parseDump$1,
 		names: names$1
 	};
 }));
 // src/DB/Items/RobeLayer.js
-function fetchFile$4(path) {
+function fetchFile$5(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
@@ -107952,8 +107952,8 @@ function fetchFile$4(path) {
 *
 * @returns {Promise<boolean>} whether it ran
 */
-async function runFile(vm, path) {
-	const data = await fetchFile$4(path);
+async function runFile$1(vm, path) {
+	const data = await fetchFile$5(path);
 	if (!data) return false;
 	vm.mountFile(path, data);
 	try {
@@ -107988,7 +107988,7 @@ function bind$2(vm, useNew) {
 	state$1.topCache.clear();
 	state$1.helmCache.clear();
 }
-async function createVm$4() {
+async function createVm$5() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -108016,14 +108016,14 @@ function reset$3() {
 * @param {string} luaPath - DB.LUA_PATH
 * @param {object} [vm] - lua engine, a new one by default
 */
-async function load$6(luaPath, vm) {
+async function load$7(luaPath, vm) {
 	reset$3();
-	vm = vm || await createVm$4();
-	for (const file of DATA_FILES) await runFile(vm, luaPath + file);
-	const useNew = await runFile(vm, luaPath + "spreditinfo/_new_2dlayerdir_f.lub");
-	if (useNew) for (const file of NEW_FILES) await runFile(vm, luaPath + file);
+	vm = vm || await createVm$5();
+	for (const file of DATA_FILES) await runFile$1(vm, luaPath + file);
+	const useNew = await runFile$1(vm, luaPath + "spreditinfo/_new_2dlayerdir_f.lub");
+	if (useNew) for (const file of NEW_FILES) await runFile$1(vm, luaPath + file);
 	bind$2(vm, useNew);
-	for (const file of ALPHA_FILES) await runFile(vm, luaPath + file);
+	for (const file of ALPHA_FILES) await runFile$1(vm, luaPath + file);
 	await loadRobeAlpha(vm);
 	return !!state$1.drawOnTop;
 }
@@ -108169,7 +108169,7 @@ var init_RobeLayer = __esmMin((() => {
 		helmCache: /* @__PURE__ */ new Map()
 	};
 	RobeLayer_default = {
-		load: load$6,
+		load: load$7,
 		reset: reset$3,
 		bind: bind$2,
 		drawOnTop,
@@ -108182,12 +108182,12 @@ var init_RobeLayer = __esmMin((() => {
 	};
 }));
 // src/DB/Items/DoramItemOffset.js
-function fetchFile$3(path) {
+function fetchFile$4(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$3() {
+async function createVm$4() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -108220,11 +108220,11 @@ function setOffsets(list) {
 * @param {object} [vm] - lua engine, a new one by default
 * @return {Promise<number>} the offsets read
 */
-async function load$5(luaPath, vm) {
+async function load$6(luaPath, vm) {
 	reset$2();
-	vm = vm || await createVm$3();
+	vm = vm || await createVm$4();
 	for (const file of FILES$4) {
-		const data = await fetchFile$3(luaPath + file);
+		const data = await fetchFile$4(luaPath + file);
 		if (!data) return 0;
 		vm.mountFile(file, data);
 		try {
@@ -108266,7 +108266,7 @@ var init_DoramItemOffset = __esmMin((() => {
 	FILES$4 = ["offsetitempos/offsetitempos_f.lub", "offsetitempos/offsetitempos.lub"];
 	offsets = /* @__PURE__ */ new Map();
 	DoramItemOffset_default = {
-		load: load$5,
+		load: load$6,
 		reset: reset$2,
 		offset,
 		itemDirection,
@@ -108631,12 +108631,12 @@ var init_ShadowTable = __esmMin((() => {
 	};
 }));
 // src/DB/Monsters/ShadowFactor.js
-function fetchFile$2(path) {
+function fetchFile$3(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$2() {
+async function createVm$3() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -108692,11 +108692,11 @@ function reset$1() {
 * @param {string} luaPath - DB.LUA_PATH
 * @param {object} [vm] - lua engine, a new one by default
 */
-async function load$4(luaPath, vm) {
+async function load$5(luaPath, vm) {
 	reset$1();
-	const files = await Promise.all(FILES$3.map((name) => fetchFile$2(luaPath + name)));
+	const files = await Promise.all(FILES$3.map((name) => fetchFile$3(luaPath + name)));
 	if (!files[4] || !files[5]) return false;
-	vm = vm || await createVm$2();
+	vm = vm || await createVm$3();
 	const mounted = [];
 	try {
 		for (let i = 0; i < FILES$3.length; i++) {
@@ -108758,7 +108758,7 @@ return table.concat(f, ',') .. '|' .. table.concat(r, ',')
 	radii = {};
 	loaded = false;
 	ShadowFactor_default = {
-		load: load$4,
+		load: load$5,
 		reset: reset$1,
 		get: get$2,
 		parseDump,
@@ -108844,7 +108844,7 @@ function get$1(mapname) {
 *
 * @returns {Promise<boolean>}
 */
-function load$3() {
+function load$4() {
 	table$2.clear();
 	return new Promise((resolve) => {
 		Client.loadFile("data/viewpointtable.txt", (data) => {
@@ -108862,7 +108862,7 @@ var init_ViewPointTable = __esmMin((() => {
 		parse: parse$1,
 		key,
 		get: get$1,
-		load: load$3
+		load: load$4
 	};
 }));
 // src/DB/Skills/SkillConst.js
@@ -146064,9 +146064,9 @@ function sortedEntries(table) {
 	if (!table || typeof table !== "object") return [];
 	return (Array.isArray(table) ? table.map((value, i) => [i + 1, value]) : Object.entries(table)).map(([key, value]) => [Number(key), value]).filter(([key, value]) => Number.isInteger(key) && value).sort((a, b) => a[0] - b[0]);
 }
-var _packages, SelectPackageItemTable;
+var _packages$1, SelectPackageItemTable;
 var init_SelectPackageItemTable = __esmMin((() => {
-	_packages = /* @__PURE__ */ new Map();
+	_packages$1 = /* @__PURE__ */ new Map();
 	SelectPackageItemTable = {
 		/**
 		* LoadTable: one tab per PackageTbl[box][tab], named by TabNameTbl
@@ -146074,7 +146074,7 @@ var init_SelectPackageItemTable = __esmMin((() => {
 		* @param {object} data - SelectPackageItemData
 		*/
 		fill(data) {
-			_packages.clear();
+			_packages$1.clear();
 			if (!data || typeof data !== "object") return;
 			const names = data.TabNameTbl || {};
 			for (const [packageId, tabs] of sortedEntries(data.PackageTbl)) {
@@ -146092,7 +146092,7 @@ var init_SelectPackageItemTable = __esmMin((() => {
 						type: Number(item.type) || 0
 					}))
 				}));
-				_packages.set(packageId, list);
+				_packages$1.set(packageId, list);
 			}
 		},
 		/**
@@ -146100,14 +146100,14 @@ var init_SelectPackageItemTable = __esmMin((() => {
 		* @return {boolean} the item opens a package box
 		*/
 		has(itemId) {
-			return _packages.has(itemId);
+			return _packages$1.has(itemId);
 		},
 		/**
 		* @param {number} itemId
 		* @return {PackageTab[]}
 		*/
 		get(itemId) {
-			return _packages.get(itemId) || [];
+			return _packages$1.get(itemId) || [];
 		}
 	};
 }));
@@ -146198,7 +146198,7 @@ var init_Events = __esmMin((() => {
 * @param {string} text
 * @returns {string} escaped HTML string
 */
-function escapeHtml$3(text) {
+function escapeHtml$4(text) {
 	const div = document.createElement("div");
 	div.appendChild(document.createTextNode(text));
 	return div.innerHTML;
@@ -147377,7 +147377,7 @@ var init_Ground$1 = __esmMin((() => {
 * animation frames when an idle merchant only renders a handful of frames).
 */
 function packFrame(spr, frame) {
-	const generation = _generation$5;
+	const generation = _generation$6;
 	if (!frame || !frame.data || frame.width <= 0 || frame.height <= 0) {
 		if (frame) {
 			frame._atlas = null;
@@ -147399,7 +147399,7 @@ function packFrame(spr, frame) {
 			spr._atlasRelease = null;
 			spr._atlasState = null;
 			spr._atlasGeneration = 0;
-			if (generation !== _generation$5) return;
+			if (generation !== _generation$6) return;
 			if (state.indexLayers.size && _index$1) _index$1.release(state.indexLayers);
 			if (state.rgbaLayers.size && _rgba) _rgba.release(state.rgbaLayers);
 			for (let i = 0; i < state.frames.length; ++i) {
@@ -147431,7 +147431,7 @@ function packFrame(spr, frame) {
 	state.frames.push(frame);
 	return rect;
 }
-var PALETTE_ROWS, UNIT_INDEX, UNIT_RGBA, UNIT_PALETTES, SHELF_BUCKETS, _uploadIndexBuf, _uploadRgbaBuf, ArrayAtlas, _gl$6, _generation$5, _index$1, _rgba, _palettes, _paletteRows, _paletteNext, SpriteAtlas;
+var PALETTE_ROWS, UNIT_INDEX, UNIT_RGBA, UNIT_PALETTES, SHELF_BUCKETS, _uploadIndexBuf, _uploadRgbaBuf, ArrayAtlas, _gl$6, _generation$6, _index$1, _rgba, _palettes, _paletteRows, _paletteNext, SpriteAtlas;
 var init_SpriteAtlas = __esmMin((() => {
 	init_Graphics();
 	init_PerfProbe();
@@ -147670,7 +147670,7 @@ var init_SpriteAtlas = __esmMin((() => {
 		}
 	};
 	_gl$6 = null;
-	_generation$5 = 0;
+	_generation$6 = 0;
 	_index$1 = null;
 	_rgba = null;
 	_palettes = null;
@@ -147700,7 +147700,7 @@ var init_SpriteAtlas = __esmMin((() => {
 			}
 			if (_palettes) _gl$6.deleteTexture(_palettes);
 			_gl$6 = gl;
-			_generation$5++;
+			_generation$6++;
 			_index$1 = new ArrayAtlas(gl, false, 2048, 8, 32);
 			_rgba = new ArrayAtlas(gl, true, 2048, 4, 32);
 			_palettes = gl.createTexture();
@@ -147746,7 +147746,7 @@ var init_SpriteAtlas = __esmMin((() => {
 		* @returns {object|null} { rgba, layer, u0, v0, u1, v1 }, or null if it has no room
 		*/
 		static frame(spr, frame) {
-			if (frame._atlasGen === _generation$5) return frame._atlas;
+			if (frame._atlasGen === _generation$6) return frame._atlas;
 			const packT0 = PerfProbe.enabled ? performance.now() : 0;
 			const rect = packFrame(spr, frame);
 			if (PerfProbe.enabled) {
@@ -214560,12 +214560,12 @@ var init_ItemPreview = __esmMin((() => {
 // src/UI/Components/ItemInfo/ItemInfo.html?raw
 var ItemInfo_default$2;
 var init_ItemInfo$2 = __esmMin((() => {
-	ItemInfo_default$2 = "<div class=\"ItemInfo\">\r\n	<div class=\"container\" data-background=\"basic_interface/collection_bg.bmp\">\r\n		<div class=\"collection\"></div>\r\n		<div class=\"preview-action\">\r\n			<button\r\n				class=\"btn_mounting\"\r\n				data-background=\"equip_preview\\btn_mounting_normal.bmp\"\r\n				data-down=\"equip_preview\\btn_mounting_press.bmp\"\r\n				data-hover=\"equip_preview\\btn_mounting_over.bmp\"\r\n				type=\"button\"\r\n				data-text=\"2922\"\r\n			></button>\r\n		</div>\r\n		<div class=\"event_view\">\r\n			<button\r\n				class=\"view\"\r\n				data-background=\"btn_view.bmp\"\r\n				data-down=\"btn_view_a.bmp\"\r\n				data-hover=\"btn_view_b.bmp\"\r\n			></button>\r\n			<span class=\"overlay_open\" data-text=\"1294\">Read</span>\r\n			<span class=\"overlay_read\" data-text=\"1295\">Auto Read</span>\r\n		</div>\r\n		<div class=\"title\"></div>\r\n		<button\r\n			class=\"close\"\r\n			data-background=\"basic_interface/sys_close_off.bmp\"\r\n			data-hover=\"basic_interface/sys_close_on.bmp\"\r\n		></button>\r\n		<div class=\"description\">\r\n			<div class=\"description-inner\"></div>\r\n		</div>\r\n		<button class=\"extend\" data-background=\"btn_resize.bmp\"></button>\r\n	</div>\r\n	<div class=\"option-container\"></div>\r\n	<div class=\"cardlist\">\r\n		<div class=\"border\"></div>\r\n	</div>\r\n</div>\r\n\r\n<div id=\"moveinfo-tooltip\"></div>\r\n";
+	ItemInfo_default$2 = "<div class=\"ItemInfo\">\r\n	<div class=\"container\" data-background=\"basic_interface/collection_bg.bmp\">\r\n		<div class=\"collection\"></div>\r\n		<button\r\n			class=\"help\"\r\n			type=\"button\"\r\n			data-background=\"basic_interface/btn_help_normal.bmp\"\r\n			data-hover=\"basic_interface/btn_help_over.bmp\"\r\n			data-down=\"basic_interface/btn_help_pressed.bmp\"\r\n		></button>\r\n		<div class=\"preview-action\">\r\n			<button\r\n				class=\"btn_mounting\"\r\n				data-background=\"equip_preview\\btn_mounting_normal.bmp\"\r\n				data-down=\"equip_preview\\btn_mounting_press.bmp\"\r\n				data-hover=\"equip_preview\\btn_mounting_over.bmp\"\r\n				type=\"button\"\r\n				data-text=\"2922\"\r\n			></button>\r\n		</div>\r\n		<div class=\"event_view\">\r\n			<button\r\n				class=\"view\"\r\n				data-background=\"btn_view.bmp\"\r\n				data-down=\"btn_view_a.bmp\"\r\n				data-hover=\"btn_view_b.bmp\"\r\n			></button>\r\n			<span class=\"overlay_open\" data-text=\"1294\">Read</span>\r\n			<span class=\"overlay_read\" data-text=\"1295\">Auto Read</span>\r\n		</div>\r\n		<div class=\"title\"></div>\r\n		<button\r\n			class=\"close\"\r\n			data-background=\"basic_interface/sys_close_off.bmp\"\r\n			data-hover=\"basic_interface/sys_close_on.bmp\"\r\n		></button>\r\n		<div class=\"description\">\r\n			<div class=\"description-inner\"></div>\r\n		</div>\r\n		<button class=\"extend\" data-background=\"btn_resize.bmp\"></button>\r\n	</div>\r\n	<div class=\"option-container\"></div>\r\n	<div class=\"cardlist\">\r\n		<div class=\"border\"></div>\r\n	</div>\r\n</div>\r\n\r\n<div id=\"moveinfo-tooltip\"></div>\r\n";
 }));
 // src/UI/Components/ItemInfo/ItemInfo.css?raw
 var ItemInfo_default$1;
 var init_ItemInfo$1 = __esmMin((() => {
-	ItemInfo_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n\r\n.ItemInfo {\r\n	position: relative;\r\n	width: 280px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .container {\r\n	height: 140px;\r\n	position: relative;\r\n	box-shadow:\r\n		white 0px 0px 0px 3px inset,\r\n		rgb(192, 192, 192) 0px 0px 0px 4px inset;\r\n	background-repeat: no-repeat;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .event_view {\r\n	position: absolute;\r\n}\r\n.ItemInfo .event_view .view {\r\n	position: absolute;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	top: 6px;\r\n	left: 6px;\r\n}\r\n.ItemInfo .collection {\r\n	position: absolute;\r\n	top: 11px;\r\n	left: 10px;\r\n	width: 75px;\r\n	height: 100px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .title {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 86px;\r\n	width: 185px;\r\n	height: 14px;\r\n	padding-left: 4px;\r\n	padding-top: 6px;\r\n	text-shadow: 1px 1px 0px white;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n.ItemInfo .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	display: block;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n}\r\n.ItemInfo .description {\r\n	position: absolute;\r\n	top: 35px;\r\n	left: 100px;\r\n	line-height: 18px;\r\n	width: 170px;\r\n	height: 75px;\r\n	overflow-y: auto;\r\n}\r\n.ItemInfo .description .description-inner {\r\n	width: 150px;\r\n	white-space: pre-wrap;\r\n}\r\n.ItemInfo .extend {\r\n	position: absolute;\r\n	right: 4px;\r\n	bottom: 3px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n.ItemInfo .cardlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .cardlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .cardlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .cardlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .cardlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .cardlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .book_open {\r\n	margin-top: 6px;\r\n	margin-left: 7px;\r\n}\r\n.ItemInfo .book_read {\r\n	position: absolute;\r\n	margin-top: 7px;\r\n}\r\n\r\n.ItemInfo .overlay_open {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 7px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n.ItemInfo .overlay_read {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 27px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n\r\n.ItemInfo .optionlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .optionlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .optionlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .optionlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .optionlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .optionlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .title.damaged {\r\n	text-shadow: red 1px 1px 0px;\r\n}\r\n\r\n.ItemInfo .preview-action {\r\n	padding-top: 115px;\r\n	padding-left: 9px;\r\n}\r\n\r\n.moveinfo-label {\r\n	color: #000000;\r\n	display: block;\r\n	text-decoration: underline;\r\n}\r\n\r\n#moveinfo-tooltip {\r\n	position: absolute;\r\n	display: none;\r\n	pointer-events: none;\r\n	z-index: 9999;\r\n	background: #e6e7ef;\r\n	border: 2px solid #bdbdee;\r\n	padding: 6px 8px;\r\n	color: #183984;\r\n	white-space: nowrap;\r\n	border-radius: 8px;\r\n}\r\n\r\n.ItemInfo .btn_mounting {\r\n	border: 0;\r\n	width: 80px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n";
+	ItemInfo_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n\r\n.ItemInfo {\r\n	position: relative;\r\n	width: 280px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .container {\r\n	height: 140px;\r\n	position: relative;\r\n	box-shadow:\r\n		white 0px 0px 0px 3px inset,\r\n		rgb(192, 192, 192) 0px 0px 0px 4px inset;\r\n	background-repeat: no-repeat;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .event_view {\r\n	position: absolute;\r\n}\r\n.ItemInfo .event_view .view {\r\n	position: absolute;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	top: 6px;\r\n	left: 6px;\r\n}\r\n/* UIItemCollectionWnd's ID_HELP at (10, 10), shown for a box sold for cash */\r\n.ItemInfo .help {\r\n	display: none;\r\n	position: absolute;\r\n	top: 10px;\r\n	left: 10px;\r\n	width: 20px;\r\n	height: 20px;\r\n	padding: 0;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	z-index: 1;\r\n}\r\n.ItemInfo .help.shown {\r\n	display: block;\r\n}\r\n.ItemInfo .collection {\r\n	position: absolute;\r\n	top: 11px;\r\n	left: 10px;\r\n	width: 75px;\r\n	height: 100px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .title {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 86px;\r\n	width: 185px;\r\n	height: 14px;\r\n	padding-left: 4px;\r\n	padding-top: 6px;\r\n	text-shadow: 1px 1px 0px white;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n.ItemInfo .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	display: block;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n}\r\n.ItemInfo .description {\r\n	position: absolute;\r\n	top: 35px;\r\n	left: 100px;\r\n	line-height: 18px;\r\n	width: 170px;\r\n	height: 75px;\r\n	overflow-y: auto;\r\n}\r\n.ItemInfo .description .description-inner {\r\n	width: 150px;\r\n	white-space: pre-wrap;\r\n}\r\n.ItemInfo .extend {\r\n	position: absolute;\r\n	right: 4px;\r\n	bottom: 3px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n.ItemInfo .cardlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .cardlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .cardlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .cardlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .cardlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .cardlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .book_open {\r\n	margin-top: 6px;\r\n	margin-left: 7px;\r\n}\r\n.ItemInfo .book_read {\r\n	position: absolute;\r\n	margin-top: 7px;\r\n}\r\n\r\n.ItemInfo .overlay_open {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 7px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n.ItemInfo .overlay_read {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 27px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n\r\n.ItemInfo .optionlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .optionlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .optionlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .optionlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .optionlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .optionlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .title.damaged {\r\n	text-shadow: red 1px 1px 0px;\r\n}\r\n\r\n.ItemInfo .preview-action {\r\n	padding-top: 115px;\r\n	padding-left: 9px;\r\n}\r\n\r\n.moveinfo-label {\r\n	color: #000000;\r\n	display: block;\r\n	text-decoration: underline;\r\n}\r\n\r\n#moveinfo-tooltip {\r\n	position: absolute;\r\n	display: none;\r\n	pointer-events: none;\r\n	z-index: 9999;\r\n	background: #e6e7ef;\r\n	border: 2px solid #bdbdee;\r\n	padding: 6px 8px;\r\n	color: #183984;\r\n	white-space: nowrap;\r\n	border-radius: 8px;\r\n}\r\n\r\n.ItemInfo .btn_mounting {\r\n	border: 0;\r\n	width: 80px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n";
 }));
 // src/DB/Status/StatusConst.js
 var StatusConst_default;
@@ -235953,7 +235953,7 @@ function resetButton(element) {
 	element.replaceWith(copy);
 	return copy;
 }
-var MSI$16, AgencyRegister, _controls$1, _position$5, AgencyRegister_default;
+var MSI$17, AgencyRegister, _controls$1, _position$5, AgencyRegister_default;
 var init_AgencyRegister = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -235966,7 +235966,7 @@ var init_AgencyRegister = __esmMin((() => {
 	init_AgencyRegister$2();
 	init_AgencyCommon();
 	init_AgencyRegister$1();
-	MSI$16 = {
+	MSI$17 = {
 		LEVEL: 408,
 		JOB: 504,
 		REGISTER_ADVENTURER_AGENCY: 3356,
@@ -235988,14 +235988,14 @@ var init_AgencyRegister = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyRegister");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$16.REGISTER_ADVENTURER_AGENCY);
+		root.querySelector(".title").textContent = message$3(MSI$17.REGISTER_ADVENTURER_AGENCY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$3(MSI$16.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$3(MSI$16.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$3(MSI$16.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$3(MSI$16.JOB);
-		root.querySelector(".memoLabel").textContent = message$3(MSI$16.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$3(MSI$17.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$3(MSI$17.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$3(MSI$17.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$3(MSI$17.JOB);
+		root.querySelector(".memoLabel").textContent = message$3(MSI$17.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll("input").forEach((input) => {
 			input.addEventListener("mousedown", (event) => event.stopPropagation());
@@ -236041,7 +236041,7 @@ var init_AgencyRegister = __esmMin((() => {
 		_controls$1.types.select(0);
 		_controls$1.roles.forEach((role) => role.setSelected(true));
 		const registered = AgencyService.registered;
-		this.button = basicButton(resetButton(root.querySelector(".register")), message$3(registered ? MSI$16.ADVEN_REWRITE : MSI$16.ADVEN_REGISTER), null, () => this.submit());
+		this.button = basicButton(resetButton(root.querySelector(".register")), message$3(registered ? MSI$17.ADVEN_REWRITE : MSI$17.ADVEN_REGISTER), null, () => this.submit());
 		if (info) {
 			_controls$1.roles.forEach((role, index) => role.setSelected(info[ROLES[index].key]));
 			root.querySelector(".minimum").value = String(info.minimumLevel);
@@ -236058,7 +236058,7 @@ var init_AgencyRegister = __esmMin((() => {
 	AgencyRegister.submit = function submit() {
 		const root = this.getRoot();
 		if (!(SessionStorage_default.hasParty && SessionStorage_default.isPartyLeader)) {
-			ChatBox_default.addText(message$3(MSI$16.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$3(MSI$17.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			this.remove();
 			return;
 		}
@@ -236068,7 +236068,7 @@ var init_AgencyRegister = __esmMin((() => {
 		if (!isDigits(minimum.value)) minimum.value = low;
 		if (!isDigits(maximum.value)) maximum.value = high;
 		if (Number(minimum.value) > Number(maximum.value)) {
-			ChatBox_default.addText(message$3(MSI$16.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$3(MSI$17.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			return;
 		}
 		const info = {
@@ -236084,10 +236084,10 @@ var init_AgencyRegister = __esmMin((() => {
 		};
 		AgencyService.requestRegistration(info).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$3(MSI$16.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$3(MSI$17.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$3(MSI$16.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$3(MSI$17.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			const board = UIManager.getComponent("AdventurerAgency");
 			if (board.__active) board.refresh();
 			else board.open();
@@ -236128,7 +236128,7 @@ var init_AgencyApply$1 = __esmMin((() => {
 	AgencyApply_default$1 = "/*\r\n * UIApplyForPartyWnd: 220x190 on bg_agency_register, drawn by Paint.\r\n */\r\n#AgencyApply {\r\n	width: 220px;\r\n	height: 190px;\r\n}\r\n\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .leader {\r\n	top: 25px;\r\n}\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .levels {\r\n	top: 49px;\r\n}\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .purpose {\r\n	top: 73px;\r\n}\r\n#AgencyApply .jobLabel {\r\n	top: 97px;\r\n}\r\n#AgencyApply .memoLabel,\r\n#AgencyApply .memo {\r\n	top: 121px;\r\n}\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .jobLabel,\r\n#AgencyApply .memoLabel {\r\n	left: 10px;\r\n	width: 48px;\r\n}\r\n#AgencyApply .leader {\r\n	left: 60px;\r\n	width: 119px;\r\n}\r\n#AgencyApply .levels,\r\n#AgencyApply .purpose,\r\n#AgencyApply .memo {\r\n	left: 60px;\r\n	width: 156px;\r\n}\r\n#AgencyApply .role {\r\n	top: 95px;\r\n}\r\n#AgencyApply .role[data-role='0'] {\r\n	left: 60px;\r\n}\r\n#AgencyApply .role[data-role='1'] {\r\n	left: 78px;\r\n}\r\n#AgencyApply .role[data-role='2'] {\r\n	left: 96px;\r\n}\r\n#AgencyApply .role[data-role='3'] {\r\n	left: 114px;\r\n}\r\n\r\n#AgencyApply .basic {\r\n	top: 165px;\r\n}\r\n#AgencyApply .whisper {\r\n	left: 51px;\r\n}\r\n#AgencyApply .join {\r\n	left: 108px;\r\n}\r\n#AgencyApply .closebutton {\r\n	left: 173px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyApply.js
-var MSI$15, AgencyApply, _info, _position$4, AgencyApply_default;
+var MSI$16, AgencyApply, _info, _position$4, AgencyApply_default;
 var init_AgencyApply = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -236144,7 +236144,7 @@ var init_AgencyApply = __esmMin((() => {
 	init_AgencyApply$2();
 	init_AgencyCommon();
 	init_AgencyApply$1();
-	MSI$15 = {
+	MSI$16 = {
 		YOU_ARE_ALREADY_IN_PARTY: 79,
 		LEVEL: 408,
 		JOB: 504,
@@ -236166,23 +236166,23 @@ var init_AgencyApply = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyApply");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$15.ADVEN_JOIN_PARTY);
+		root.querySelector(".title").textContent = message$3(MSI$16.ADVEN_JOIN_PARTY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$3(MSI$15.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$3(MSI$15.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$3(MSI$15.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$3(MSI$15.JOB);
-		root.querySelector(".memoLabel").textContent = message$3(MSI$15.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$3(MSI$16.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$3(MSI$16.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$3(MSI$16.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$3(MSI$16.JOB);
+		root.querySelector(".memoLabel").textContent = message$3(MSI$16.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll(".role").forEach((element, index) => {
 			element.dataset.tooltip = message$3(ROLES[index].msg);
 		});
-		basicButton(root.querySelector(".whisper"), message$3(MSI$15.CHAT_WITH_PARTYMASTER), null, () => {
+		basicButton(root.querySelector(".whisper"), message$3(MSI$16.CHAT_WITH_PARTYMASTER), null, () => {
 			if (_info) WhisperBox.show(_info.characterName);
 		});
-		basicButton(root.querySelector(".join"), message$3(MSI$15.ASK_JOIN), null, () => this.join());
-		basicButton(root.querySelector(".closebutton"), message$3(MSI$15.CLOSE), null, () => this.remove());
+		basicButton(root.querySelector(".join"), message$3(MSI$16.ASK_JOIN), null, () => this.join());
+		basicButton(root.querySelector(".closebutton"), message$3(MSI$16.CLOSE), null, () => this.remove());
 		tooltips(frame, root.querySelector(".overlay"));
 	};
 	/**
@@ -236229,15 +236229,15 @@ var init_AgencyApply = __esmMin((() => {
 		AgencyService.requestInfo(_info.accountId).then((info) => {
 			if (info === void 0) return;
 			if (info === null) {
-				error(MSI$15.NO_PARTY_FOUND);
+				error(MSI$16.NO_PARTY_FOUND);
 				this.remove();
 				return;
 			}
 			UIManager.getComponent("AdventurerAgency").updateListing(info);
 			if (this.__active) this.setInfo(info);
 			const level = SessionStorage_default.Entity && SessionStorage_default.Entity.clevel || 1;
-			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$15.CANNOT_APPLY_LEVEL);
-			else if (SessionStorage_default.hasParty) error(MSI$15.YOU_ARE_ALREADY_IN_PARTY);
+			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$16.CANNOT_APPLY_LEVEL);
+			else if (SessionStorage_default.hasParty) error(MSI$16.YOU_ARE_ALREADY_IN_PARTY);
 			else {
 				const pkt = new PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN();
 				pkt.CID = info.characterId;
@@ -236373,7 +236373,7 @@ function fillRow(row, info) {
 	text("note", info.memo);
 	row.repaint();
 }
-var MSI$14, WIDTH$8, HEIGHT$15, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$1, _own, _controls, _position$3, AdventurerAgency_default;
+var MSI$15, WIDTH$9, HEIGHT$16, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$2, _own, _controls, _position$3, AdventurerAgency_default;
 var init_AdventurerAgency = __esmMin((() => {
 	init_SessionStorage();
 	init_Renderer();
@@ -236390,7 +236390,7 @@ var init_AdventurerAgency = __esmMin((() => {
 	init_AdventurerAgency$2();
 	init_AgencyCommon();
 	init_AdventurerAgency$1();
-	MSI$14 = {
+	MSI$15 = {
 		PARTY_RECRUIT_ERROR: 2047,
 		CLOSE: 3045,
 		ADVEN_SEARCH: 3366,
@@ -236401,8 +236401,8 @@ var init_AdventurerAgency = __esmMin((() => {
 		ADVENTURER_AGENCY_LIST: 3504,
 		ADVENTURER_AGENCY_RECRUIT_STOP_FAILED: 3507
 	};
-	WIDTH$8 = 480;
-	HEIGHT$15 = 340;
+	WIDTH$9 = 480;
+	HEIGHT$16 = 340;
 	ROWS$3 = 10;
 	AdventurerAgency = new GUIComponent("AdventurerAgency", AgencyCommon_default + AdventurerAgency_default$1);
 	AdventurerAgency.render = () => AdventurerAgency_default$2;
@@ -236410,7 +236410,7 @@ var init_AdventurerAgency = __esmMin((() => {
 	_totalPages = 1;
 	_searching$1 = false;
 	_filter = null;
-	_rows$1 = [];
+	_rows$2 = [];
 	_own = null;
 	_controls = null;
 	_position$3 = null;
@@ -236418,7 +236418,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AdventurerAgency");
 		paintImage(frame, `${AGENCY_PATH}bg_agencylist.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$14.ADVENTURER_AGENCY_LIST);
+		root.querySelector(".title").textContent = message$3(MSI$15.ADVENTURER_AGENCY_LIST);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
 		root.querySelectorAll("input").forEach((input) => {
@@ -236429,14 +236429,14 @@ var init_AdventurerAgency = __esmMin((() => {
 				if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) this.search(false);
 			});
 		});
-		root.querySelector(".memo").placeholder = message$3(MSI$14.INPUT_SEARCH_TEXT);
+		root.querySelector(".memo").placeholder = message$3(MSI$15.INPUT_SEARCH_TEXT);
 		const roles = ROLES.map((role, index) => jobSlot(root.querySelector(`.role[data-role="${index}"]`), role, false));
 		const types = comboBox(root.querySelector(".types"), () => {});
 		const search = root.querySelector(".search");
-		search.querySelector(".label").textContent = message$3(MSI$14.ADVEN_SEARCH);
+		search.querySelector(".label").textContent = message$3(MSI$15.ADVEN_SEARCH);
 		bitmapButton(search, agencyImages("btn_search"), () => this.search(false));
 		const reset = root.querySelector(".reset");
-		reset.querySelector(".label").textContent = message$3(MSI$14.ADVEN_RESET);
+		reset.querySelector(".label").textContent = message$3(MSI$15.ADVEN_RESET);
 		bitmapButton(reset, agencyImages("btn_initialize", "btn_initialize"), () => this.resetSearch());
 		const refresh = bitmapButton(root.querySelector(".refresh"), agencyImages("btn_refresh"), () => {
 			_page$3 = 1;
@@ -236468,7 +236468,7 @@ var init_AdventurerAgency = __esmMin((() => {
 			const row = document.createElement("div");
 			row.className = "row empty";
 			rowsElement.appendChild(row);
-			setupRow(row, agencyImages("btn_list"), () => _rows$1[i], (info) => this.openListing(info));
+			setupRow(row, agencyImages("btn_list"), () => _rows$2[i], (info) => this.openListing(info));
 		}
 		const ownElement = root.querySelector(".row.own");
 		setupRow(ownElement, {
@@ -236477,9 +236477,9 @@ var init_AdventurerAgency = __esmMin((() => {
 			down: `${AGENCY_PATH}btn_recruiting_press.bmp`,
 			disabled: `${AGENCY_PATH}btn_recruiting_disable.bmp`
 		}, () => _own, (info) => this.openRegister(info));
-		basicButton(root.querySelector(".closebutton"), message$3(MSI$14.CLOSE), 42, () => this.remove());
+		basicButton(root.querySelector(".closebutton"), message$3(MSI$15.CLOSE), 42, () => this.remove());
 		const stopElement = root.querySelector(".stop");
-		const stop = basicButton(stopElement, message$3(MSI$14.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
+		const stop = basicButton(stopElement, message$3(MSI$15.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
 		stopElement.style.right = `57px`;
 		tooltips(frame, root.querySelector(".overlay"));
 		_controls = {
@@ -236510,8 +236510,8 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (this.__active) return;
 		this.append();
 		const position = _position$3 || {
-			left: Math.floor((Renderer.width - WIDTH$8) / 2),
-			top: Math.floor((Renderer.height - HEIGHT$15) / 2)
+			left: Math.floor((Renderer.width - WIDTH$9) / 2),
+			top: Math.floor((Renderer.height - HEIGHT$16) / 2)
 		};
 		this.ui.css(position);
 		this._fixPositionOverflow();
@@ -236522,7 +236522,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		this.resetSearch();
 		this.setOwn(null);
 		this.registration(false, true);
-		_rows$1.length = 0;
+		_rows$2.length = 0;
 		this.getRoot().querySelectorAll(".rows .row").forEach((row) => fillRow(row, null));
 		this.updatePageText();
 		this.loadPage(1);
@@ -236613,9 +236613,9 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (!this.__active || pages === null) return;
 		_totalPages = Math.max(1, pages);
 		const rows = this.getRoot().querySelectorAll(".rows .row");
-		_rows$1.length = 0;
-		AgencyService.entries.slice(0, ROWS$3).forEach((info) => _rows$1.push(info));
-		rows.forEach((row, i) => fillRow(row, _rows$1[i] || null));
+		_rows$2.length = 0;
+		AgencyService.entries.slice(0, ROWS$3).forEach((info) => _rows$2.push(info));
+		rows.forEach((row, i) => fillRow(row, _rows$2[i] || null));
 		this.updatePageText();
 		this.registration(AgencyService.registered);
 		if (_page$3 > _totalPages) _page$3 = _totalPages;
@@ -236633,10 +236633,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		const half = Math.floor(width / 2);
 		const page = root.querySelector(".page");
 		page.textContent = text;
-		page.style.left = `${WIDTH$8 / 2 - half}px`;
+		page.style.left = `${WIDTH$9 / 2 - half}px`;
 		page.style.width = `${width + 1}px`;
-		root.querySelector(".previous").style.left = `${WIDTH$8 / 2 - 16 - half - 3}px`;
-		root.querySelector(".next").style.left = `${WIDTH$8 / 2 + half + 3}px`;
+		root.querySelector(".previous").style.left = `${WIDTH$9 / 2 - 16 - half - 3}px`;
+		root.querySelector(".next").style.left = `${WIDTH$9 / 2 + half + 3}px`;
 	};
 	/**
 	* Registration: a leader sees the party's listing and Cancel Recruitment
@@ -236663,7 +236663,7 @@ var init_AdventurerAgency = __esmMin((() => {
 			show(stopElement, registered);
 			stop.setDisabled(!registered);
 		} else {
-			recruitElement.dataset.tooltip = message$3(MSI$14.PARTY_RECRUIT_ERROR);
+			recruitElement.dataset.tooltip = message$3(MSI$15.PARTY_RECRUIT_ERROR);
 			show(ownElement, false);
 			show(recruitElement, true);
 			recruit.setDisabled(true);
@@ -236712,10 +236712,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (!AgencyService.registered) return;
 		AgencyService.requestStop(SessionStorage_default.AID).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$3(MSI$14.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$3(MSI$15.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$3(MSI$14.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$3(MSI$15.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			if (this.__active) {
 				_controls.stop.setDisabled(true);
 				this.refresh();
@@ -236740,9 +236740,9 @@ var init_AdventurerAgency = __esmMin((() => {
 	AdventurerAgency.updateListing = function updateListing(info) {
 		if (!this.__active) return;
 		const rows = this.getRoot().querySelectorAll(".rows .row");
-		_rows$1.forEach((value, i) => {
+		_rows$2.forEach((value, i) => {
 			if (value.accountId === info.accountId) {
-				_rows$1[i] = info;
+				_rows$2[i] = info;
 				fillRow(rows[i], info);
 			}
 		});
@@ -238448,8 +238448,8 @@ function besidePosition(width, height, anchor, screenWidth, screenHeight) {
 	}
 	if (height + y > screenHeight) y = screenHeight - height;
 	return {
-		x,
-		y
+		x: Math.max(0, x),
+		y: Math.max(0, y)
 	};
 }
 /**
@@ -238564,7 +238564,7 @@ function msg$4([name, id], defaultText) {
 * @return {string}
 */
 function formatDelay(ms) {
-	return formatDecimal(ms / 1e3, 3, true) + msg$4(MSI$13.SECOND, " sec");
+	return formatDecimal(ms / 1e3, 3, true) + msg$4(MSI$14.SECOND, " sec");
 }
 /**
 * The skill's name: the first line of its description, as the client takes it
@@ -238576,7 +238576,7 @@ function formatDelay(ms) {
 function skillTitle(skillId) {
 	return (String(DB.getSkillDescription(skillId) || "").split(/\r?\n/)[0] || "").replace(/\^[0-9a-fA-F]{6}/g, "").trim() || DB.getSkillName(skillId) || "";
 }
-var MSI$13, LIST_TOP, ROW_HEIGHT$1, SkillDelayInfo, SkillDelayInfo_default;
+var MSI$14, LIST_TOP, ROW_HEIGHT$2, SkillDelayInfo, SkillDelayInfo_default;
 var init_SkillDelayInfo = __esmMin((() => {
 	init_DBManager();
 	init_SkillConst();
@@ -238590,14 +238590,14 @@ var init_SkillDelayInfo = __esmMin((() => {
 	init_Elements();
 	init_SkillDelayInfo$2();
 	init_SkillDelayInfo$1();
-	MSI$13 = {
+	MSI$14 = {
 		SECOND: ["MSI_SECOND", 1808],
 		DISABLE_FIXEDCASTING_REDUCTION: ["MSI_SKILL_DELAY_FLAG_DISABLE_FIXEDCASTING_REDUCTION", 4329],
 		NOREDUCT: ["MSI_SKILL_DELAY_FLAG_NOREDUCT", 4330],
 		SO_EL_ACTION: ["MSI_SKILL_DELAY_INFO_SO_EL_ACTION", 4335]
 	};
 	LIST_TOP = 104;
-	ROW_HEIGHT$1 = 22;
+	ROW_HEIGHT$2 = 22;
 	SkillDelayInfo = new GUIComponent("SkillDelayInfo", SkillDelayInfo_default$1);
 	SkillDelayInfo.render = () => SkillDelayInfo_default$2;
 	/**
@@ -238649,16 +238649,16 @@ var init_SkillDelayInfo = __esmMin((() => {
 			list.appendChild(el);
 		});
 		const lines = [];
-		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$4(MSI$13.DISABLE_FIXEDCASTING_REDUCTION, ""));
+		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$4(MSI$14.DISABLE_FIXEDCASTING_REDUCTION, ""));
 		if (flag & SKILL_DELAY_FLAG.NOREDUCT) {
 			if (lines.length) lines.push("");
-			lines.push(msg$4(MSI$13.NOREDUCT, ""));
+			lines.push(msg$4(MSI$14.NOREDUCT, ""));
 		}
 		if (skillId === SkillConst_default.SO_EL_ACTION) {
-			const text = msg$4(MSI$13.SO_EL_ACTION, "");
+			const text = msg$4(MSI$14.SO_EL_ACTION, "");
 			if (text) lines.push(text);
 		}
-		const listBottom = LIST_TOP + rows.length * ROW_HEIGHT$1;
+		const listBottom = LIST_TOP + rows.length * ROW_HEIGHT$2;
 		const description = root.querySelector(".description");
 		const body = root.querySelector("#SkillDelayInfo");
 		if (!lines.length) {
@@ -243691,7 +243691,7 @@ function keyLabel(text, place) {
 	}
 	return label;
 }
-var MSI$12, WIDTH$7, HEIGHT$14, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$2, _bitmaps$2, HotkeyGuide_default;
+var MSI$13, WIDTH$8, HEIGHT$15, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$2, _bitmaps$2, HotkeyGuide_default;
 var init_HotkeyGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -243705,14 +243705,14 @@ var init_HotkeyGuide = __esmMin((() => {
 	init_Elements();
 	init_HotkeyGuide$2();
 	init_HotkeyGuide$1();
-	MSI$12 = {
+	MSI$13 = {
 		OPTION: 3129,
 		CLOSE: 3045,
 		ZOOM_IN: 3132,
 		ZOOM_OUT: 3133
 	};
-	WIDTH$7 = 934;
-	HEIGHT$14 = 498;
+	WIDTH$8 = 934;
+	HEIGHT$15 = 498;
 	SKINS = {
 		out: [
 			"btn_out_left",
@@ -243772,8 +243772,8 @@ var init_HotkeyGuide = __esmMin((() => {
 			const text = message$2(Number(element.dataset.msg));
 			if (text) element.textContent = text;
 		});
-		root.querySelector(".caption.option").textContent = `${message$2(MSI$12.OPTION)} / ${message$2(MSI$12.CLOSE)}`;
-		root.querySelector(".caption.zoom").textContent = `${message$2(MSI$12.ZOOM_IN)} / ${message$2(MSI$12.ZOOM_OUT)}`;
+		root.querySelector(".caption.option").textContent = `${message$2(MSI$13.OPTION)} / ${message$2(MSI$13.CLOSE)}`;
+		root.querySelector(".caption.zoom").textContent = `${message$2(MSI$13.ZOOM_IN)} / ${message$2(MSI$13.ZOOM_OUT)}`;
 		const entries = root.querySelector(".entries");
 		ENTRIES.forEach(([id], index) => {
 			const left = Math.floor(index / 6) * 246;
@@ -243822,8 +243822,8 @@ var init_HotkeyGuide = __esmMin((() => {
 			this.append();
 			this.fit();
 			const { width, height } = this._host.getBoundingClientRect();
-			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$7)) / 2) + "px";
-			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$14)) / 2) + "px";
+			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$8)) / 2) + "px";
+			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$15)) / 2) + "px";
 			this._fixPositionOverflow();
 		}
 		this.update();
@@ -243833,7 +243833,7 @@ var init_HotkeyGuide = __esmMin((() => {
 	* "Set shortcut" at the bottom stays in reach; full size otherwise
 	*/
 	HotkeyGuide.fit = function fit() {
-		const scale = Math.min(1, Renderer.width / WIDTH$7, Renderer.height / HEIGHT$14);
+		const scale = Math.min(1, Renderer.width / WIDTH$8, Renderer.height / HEIGHT$15);
 		this.getRoot().querySelector("#HotkeyGuide").style.zoom = scale < 1 ? String(scale) : "";
 	};
 	HotkeyGuide.onAppend = function onAppend() {
@@ -253882,26 +253882,26 @@ function detailRows(queue) {
 	let level;
 	switch (queue.limitType) {
 		case LEVEL_LIMIT.MAX:
-			level = format(MSI$11.LEVELDOWN_D, queue.limitValue);
+			level = format(MSI$12.LEVELDOWN_D, queue.limitValue);
 			break;
 		case LEVEL_LIMIT.MIN:
-			level = format(MSI$11.LEVELUP_D, queue.limitValue);
+			level = format(MSI$12.LEVELUP_D, queue.limitValue);
 			break;
 		case LEVEL_LIMIT.RANGE:
-			level = format(MSI$11.LEVEL_D_D, queue.limitValue, queue.limitValueEnd);
+			level = format(MSI$12.LEVEL_D_D, queue.limitValue, queue.limitValueEnd);
 			break;
-		default: level = DB.getMessage(MSI$11.LIMITLESS);
+		default: level = DB.getMessage(MSI$12.LIMITLESS);
 	}
 	return [
 		queue.displayName,
 		queue.victory,
-		format(MSI$11.D_VS_D, queue.alliance, queue.enemy),
+		format(MSI$12.D_VS_D, queue.alliance, queue.enemy),
 		level,
 		queue.rewardWin,
 		queue.rewardDraw,
 		queue.rewardLose
 	].map((value, index) => ({
-		label: DB.getMessage(MSI$11.DP_TITLE + index),
+		label: DB.getMessage(MSI$12.DP_TITLE + index),
 		value
 	}));
 }
@@ -253915,18 +253915,18 @@ function detailRows(queue) {
 * @return {number} a message id, or 0 to ask whether to apply
 */
 function applyError(type, queue, state) {
-	if (state.battlefieldMap) return MSI$11.MSG_NOT_JOINMAP;
-	if (state.applyDelay) return MSI$11.MSG_WAIT_1MM;
+	if (state.battlefieldMap) return MSI$12.MSG_NOT_JOINMAP;
+	if (state.applyDelay) return MSI$12.MSG_WAIT_1MM;
 	switch (type) {
 		case APPLY_TYPE.PARTY:
-			if (!state.party.count) return MSI$11.MSG_PLZ_PALTYJOIN;
-			if (!state.party.leader) return MSI$11.MSG_NOT_PALTYBOSS;
-			if (queue.alliance < state.party.online) return MSI$11.MSG_OVER_PARTYMEMBER;
+			if (!state.party.count) return MSI$12.MSG_PLZ_PALTYJOIN;
+			if (!state.party.leader) return MSI$12.MSG_NOT_PALTYBOSS;
+			if (queue.alliance < state.party.online) return MSI$12.MSG_OVER_PARTYMEMBER;
 			return 0;
 		case APPLY_TYPE.GUILD:
-			if (state.guild.id < 1) return MSI$11.MSG_PLZ_GUILDJOIN;
-			if (!state.guild.master) return MSI$11.MSG_NOT_GUILDBOSS;
-			if (queue.alliance < state.guild.online) return MSI$11.MSG_OVER_GUILDMEMBER;
+			if (state.guild.id < 1) return MSI$12.MSG_PLZ_GUILDJOIN;
+			if (!state.guild.master) return MSI$12.MSG_NOT_GUILDBOSS;
+			if (queue.alliance < state.guild.online) return MSI$12.MSG_OVER_GUILDMEMBER;
 			return 0;
 		default: return 0;
 	}
@@ -254038,11 +254038,11 @@ async function readLuaList(filename) {
 	}
 	return table;
 }
-var MSI$11, APPLY_TYPE, LEVEL_LIMIT, queueState, _list$5;
+var MSI$12, APPLY_TYPE, LEVEL_LIMIT, queueState, _list$5;
 var init_EntryQueueData = __esmMin((() => {
 	init_DBManager();
 	init_preload_helper();
-	MSI$11 = Object.freeze({
+	MSI$12 = Object.freeze({
 		MSG_REQUEST_JOINWAIT: 2099,
 		MSG_FULL: 2100,
 		MSG_UNKNOWN_NAME: 2101,
@@ -254148,7 +254148,7 @@ function frameHtml(id, { width, height, closeButton }, inner) {
 function setViewerText(viewer, texts) {
 	const lines = [];
 	texts.forEach((text) => lines.push(...wrapRichText(String(text || ""), 38)));
-	viewer.innerHTML = lines.map((line) => `<div class="line">${escapeHtml$3(line)}</div>`).join("");
+	viewer.innerHTML = lines.map((line) => `<div class="line">${escapeHtml$4(line)}</div>`).join("");
 	viewer.scrollTop = 0;
 	viewer.style.setProperty("--rows", 4 + Math.floor((viewer.clientHeight - 4) / 18) * 18 + "px");
 }
@@ -254218,7 +254218,7 @@ var init_EntryQueueHelp = __esmMin((() => {
 	EntryQueueHelp.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$11.HELP10);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$12.HELP10);
 		root.querySelector(".close-button").addEventListener("click", () => this.remove());
 	};
 	EntryQueueHelp.toggle = function toggle() {
@@ -254229,7 +254229,7 @@ var init_EntryQueueHelp = __esmMin((() => {
 		this._host.style.left = "0px";
 		this._host.style.top = "0px";
 		const texts = [];
-		for (let i = 0; i < 9; ++i) texts.push(DB.getMessage(MSI$11.HELP1 + i));
+		for (let i = 0; i < 9; ++i) texts.push(DB.getMessage(MSI$12.HELP1 + i));
 		setViewerText(this.getRoot().querySelector(".viewer"), texts);
 	};
 	EntryQueueHelp.onKeyDown = function onKeyDown(event) {
@@ -254283,7 +254283,7 @@ var init_EntryQueueStandby = __esmMin((() => {
 	EntryQueueStandby.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$11.STATE_JOINWAIT);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$12.STATE_JOINWAIT);
 		root.querySelector(".cancel").addEventListener("click", () => this.onCancel());
 		root.querySelector(".close-button").addEventListener("click", () => this.remove());
 	};
@@ -254302,9 +254302,9 @@ var init_EntryQueueStandby = __esmMin((() => {
 	EntryQueueStandby.setInfo = function setInfo(name, waiting, ranking) {
 		if (!this.__active) return;
 		setViewerText(this.getRoot().querySelector(".viewer"), [
-			format(MSI$11.NAME_S, name),
-			format(MSI$11.MEMBER_D, waiting),
-			format(MSI$11.MYRANK_D, ranking)
+			format(MSI$12.NAME_S, name),
+			format(MSI$12.MEMBER_D, waiting),
+			format(MSI$12.MYRANK_D, ranking)
 		]);
 	};
 	/**
@@ -254386,8 +254386,8 @@ var init_EntryQueue$1 = __esmMin((() => {
 	EntryQueue.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$11.LIST);
-		root.querySelector(".caption").textContent = DB.getMessage(MSI$11.LIST2);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$12.LIST);
+		root.querySelector(".caption").textContent = DB.getMessage(MSI$12.LIST2);
 		root.querySelector(".list").addEventListener("mousedown", (event) => {
 			const row = event.target.closest(".row");
 			if (row && event.button === 0) this.select(Number(row.dataset.index));
@@ -254433,7 +254433,7 @@ var init_EntryQueue$1 = __esmMin((() => {
 	*/
 	EntryQueue.fillList = function fillList() {
 		const list = this.getRoot().querySelector(".list");
-		list.innerHTML = _queues$1.map((queue, index) => `<div class="row" data-index="${index}" title="${escapeHtml$3(queue.displayName)}">${escapeHtml$3(queue.displayName)}</div>`).join("");
+		list.innerHTML = _queues$1.map((queue, index) => `<div class="row" data-index="${index}" title="${escapeHtml$4(queue.displayName)}">${escapeHtml$4(queue.displayName)}</div>`).join("");
 	};
 	/**
 	* SelectQueue: make it current and show its minimap and details
@@ -254455,7 +254455,7 @@ var init_EntryQueue$1 = __esmMin((() => {
 			}
 		}, () => {});
 		const details = root.querySelector(".details");
-		details.innerHTML = detailRows(queue).map((row, i) => `<div class="detail label" style="left:157px;top:${165 + 20 * i}px">${escapeHtml$3(row.label)}</div><div class="detail value" style="top:${165 + 20 * i}px" title="${escapeHtml$3(row.value)}">${escapeHtml$3(row.value)}</div>`).join("");
+		details.innerHTML = detailRows(queue).map((row, i) => `<div class="detail label" style="left:157px;top:${165 + 20 * i}px">${escapeHtml$4(row.label)}</div><div class="detail value" style="top:${165 + 20 * i}px" title="${escapeHtml$4(row.value)}">${escapeHtml$4(row.value)}</div>`).join("");
 		details.querySelectorAll(".label").forEach((label, i) => {
 			details.querySelectorAll(".value")[i].style.left = 157 + label.offsetWidth + 5 + "px";
 		});
@@ -254474,9 +254474,9 @@ var init_EntryQueue$1 = __esmMin((() => {
 			return;
 		}
 		const question = {
-			[APPLY_TYPE.INDIVIDUAL]: MSI$11.DOYOU_SINGLE,
-			[APPLY_TYPE.PARTY]: MSI$11.DOYOU_PALTY,
-			[APPLY_TYPE.GUILD]: MSI$11.DOYOU_GUILD
+			[APPLY_TYPE.INDIVIDUAL]: MSI$12.DOYOU_SINGLE,
+			[APPLY_TYPE.PARTY]: MSI$12.DOYOU_PALTY,
+			[APPLY_TYPE.GUILD]: MSI$12.DOYOU_GUILD
 		}[type];
 		UIManager.showPromptBox(`${queue.displayName} ${DB.getMessage(question)}`, "ok", "cancel", () => this.onApply(type, queue.name), () => {});
 	};
@@ -254850,7 +254850,7 @@ function drawResultSelection() {
 		row.classList.toggle("selected", Number(row.dataset.index) === _selectedResult);
 	});
 }
-var MSI$10, WIDTH$6, HEIGHT$13, TITLE_WRAP, TipBox, _preferences$30, _startupChecked, _bitmaps$1, _bitmapsGeneration, _root$14, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
+var MSI$11, WIDTH$7, HEIGHT$14, TITLE_WRAP, TipBox, _preferences$30, _startupChecked, _bitmaps$1, _bitmapsGeneration, _root$14, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
 var init_TipBox = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -254865,15 +254865,15 @@ var init_TipBox = __esmMin((() => {
 	init_Elements();
 	init_TipBox$2();
 	init_TipBox$1();
-	MSI$10 = {
+	MSI$11 = {
 		TIPBOX: [3238, "Tip Box"],
 		ENTER_THE_SEARCH_WORD: [3253, "Please enter a search word."],
 		TIPBOX_START_OPEN: [3939, "Open the Tip Box at start-up"],
 		BOOK_CLOSE: [1299, "Close"],
 		TIPTAG_FOCUS_WARNING: [4194, "Please select a chat window to insert the tip tag."]
 	};
-	WIDTH$6 = 480;
-	HEIGHT$13 = 365;
+	WIDTH$7 = 480;
+	HEIGHT$14 = 365;
 	TITLE_WRAP = 30;
 	TipBox = new GUIComponent("TipBox", TipBox_default$1 + LINK_CSS);
 	TipBox.render = () => TipBox_default$2;
@@ -254897,12 +254897,12 @@ var init_TipBox = __esmMin((() => {
 		_root$14 = this.getRoot();
 		const q = (selector) => _root$14.querySelector(selector);
 		this.draggable(q(".titlebar"));
-		q(".titlebar .title").textContent = msg$3(MSI$10.TIPBOX);
+		q(".titlebar .title").textContent = msg$3(MSI$11.TIPBOX);
 		q(".titlebar .close").addEventListener("click", () => this.close());
-		q(".close-button span").textContent = msg$3(MSI$10.BOOK_CLOSE);
+		q(".close-button span").textContent = msg$3(MSI$11.BOOK_CLOSE);
 		q(".close-button").addEventListener("click", () => this.close());
 		const search = q(".search");
-		search.placeholder = msg$3(MSI$10.ENTER_THE_SEARCH_WORD);
+		search.placeholder = msg$3(MSI$11.ENTER_THE_SEARCH_WORD);
 		search.addEventListener("keydown", (event) => {
 			event.stopPropagation();
 			if (event.isComposing || event.keyCode === 229) return;
@@ -254930,7 +254930,7 @@ var init_TipBox = __esmMin((() => {
 		});
 		tag.addEventListener("mouseup", () => setTagState("mouseon"));
 		tag.addEventListener("click", () => this.catchTipTag());
-		q(".startup .label").textContent = msg$3(MSI$10.TIPBOX_START_OPEN);
+		q(".startup .label").textContent = msg$3(MSI$11.TIPBOX_START_OPEN);
 		q(".startup").addEventListener("click", () => {
 			_preferences$30.showAtStartup = !_preferences$30.showAtStartup;
 			_preferences$30.save();
@@ -254958,7 +254958,7 @@ var init_TipBox = __esmMin((() => {
 		const focused = focusedElement();
 		if (!(focused && (focused.isContentEditable || focused.tagName === "INPUT" || focused.tagName === "TEXTAREA"))) {
 			const ChatBox = UIManager.getComponent("ChatBox");
-			ChatBox.addText(msg$3(MSI$10.TIPTAG_FOCUS_WARNING), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
+			ChatBox.addText(msg$3(MSI$11.TIPTAG_FOCUS_WARNING), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
 			return;
 		}
 		if (!focused.matches(".input-chatbox, .input-whisper")) return;
@@ -255162,8 +255162,8 @@ var init_TipBox = __esmMin((() => {
 		buildAnimations();
 		loadPicture();
 	};
-	TipBox.WIDTH = WIDTH$6;
-	TipBox.HEIGHT = HEIGHT$13;
+	TipBox.WIDTH = WIDTH$7;
+	TipBox.HEIGHT = HEIGHT$14;
 	TipBox_default = UIManager.addComponent(TipBox);
 }));
 // src/UI/Components/BasicInfo/BasicInfoCommon.js
@@ -263563,6 +263563,517 @@ var init_Equipment = __esmMin((() => {
 		};
 	};
 }));
+// src/UI/Components/ProbabilityTable/ProbabilityTableData.js
+/**
+* CNeoPackageItemMgr::InsertPackage, for each call main() made
+*
+* @param {Array<{packageId: number, group: number, itemId: number, name: string, probability: number}>} calls
+* @return {Map<number, Map<number, {total: number, items: Array<{itemId: number, name: string, probability: number}>}>>}
+*/
+function buildPackages(calls) {
+	const packages = /* @__PURE__ */ new Map();
+	for (const call of calls) {
+		if (!packages.has(call.packageId)) packages.set(call.packageId, /* @__PURE__ */ new Map());
+		const groups = packages.get(call.packageId);
+		if (!groups.has(call.group)) groups.set(call.group, {
+			total: 0,
+			items: []
+		});
+		const group = groups.get(call.group);
+		group.total += call.probability;
+		group.items.push({
+			itemId: call.itemId,
+			name: call.name,
+			probability: call.probability
+		});
+	}
+	return packages;
+}
+/**
+* ResolvePackageId: an item may name another item's package (iteminfo's PackageID)
+*
+* @param {number} itemId
+* @param {function(number): number} packageIdOf - the item's PackageID, or 0
+* @return {number}
+*/
+function resolvePackageId(itemId, packageIdOf) {
+	return (packageIdOf ? packageIdOf(itemId) : 0) || itemId;
+}
+/**
+* CPaidPackageItemMgr: every item SimpleCashShopScript.lub sells (C_AddItemSold)
+* that opens a package, and, through AddItem, what those packages and the
+* selectable boxes among them hold
+*
+* @param {Array<number>} sold
+* @param {function(number): ?Map} findPackage - FindPackage
+* @param {function(number): ?Array<Array<number>>} selectPackageItems - a select box's items, per tab, or null
+* @return {Set<number>}
+*/
+function paidItems(sold, findPackage, selectPackageItems) {
+	const items = /* @__PURE__ */ new Set();
+	const add = (itemId) => {
+		if (items.has(itemId)) return;
+		const groups = findPackage(itemId);
+		if (groups) {
+			items.add(itemId);
+			for (const group of groups.values()) group.items.forEach((entry) => add(entry.itemId));
+		}
+		const tabs = selectPackageItems(itemId);
+		if (!tabs) return;
+		items.add(itemId);
+		tabs.forEach((tab) => tab.forEach(add));
+	};
+	sold.forEach(add);
+	return items;
+}
+/**
+* SetItem: the package's groups in order, each sorted by its weight (a
+* stable sort, from the lightest), the group colours alternating. Group 0 is
+* always given; the others hold weight / total, rounded to four decimals.
+*
+* @param {?Map} groups - FindPackage's
+* @return {Array<{name: string, value: number, color: string}>} value: the odds in 1/10000 of a percent
+*/
+function packageRows(groups) {
+	const rows = [];
+	if (!groups) return rows;
+	let color = 1;
+	[...groups.entries()].sort((a, b) => a[0] - b[0]).forEach(([groupId, group]) => {
+		color ^= 1;
+		[...group.items].sort((a, b) => a.probability - b.probability).forEach((entry) => {
+			let value = 1e6;
+			if (groupId !== 0) value = Math.trunc((Math.trunc(1e7 * entry.probability / group.total) + 5) / 10);
+			rows.push({
+				name: entry.name,
+				value,
+				color: ROW_COLORS[color]
+			});
+		});
+	});
+	return rows;
+}
+/**
+* "%.4lf%%"
+*
+* @param {number} value - in 1/10000 of a percent
+* @return {string}
+*/
+function formatProbability(value) {
+	const whole = Math.floor(value / 1e4);
+	return `${whole}.${String(value - whole * 1e4).padStart(4, "0")}%`;
+}
+/**
+* Search: the next row whose name has the word (case ignored). The same word
+* again goes on from the row after the selected one, round to the top.
+*
+* @param {Array<string>} names
+* @param {string} keyword
+* @param {number} selected - -1 for none
+* @param {string} lastSearch
+* @return {number} -1 when no row has it
+*/
+function findRow(names, keyword, selected, lastSearch) {
+	if (!names.length || !keyword) return -1;
+	const word = keyword.toLowerCase();
+	const matches = (index) => names[index].toLowerCase().includes(word);
+	const again = keyword === lastSearch;
+	const start = again && selected !== names.length - 1 ? selected + 1 : 0;
+	for (let i = Math.max(0, start); i < names.length; ++i) if (matches(i)) return i;
+	if (again) {
+		for (let i = 0; i < names.length; ++i) if (matches(i)) return i;
+	}
+	return -1;
+}
+function escapeHtml$3(text) {
+	return String(text).replace(/[&<>"]/g, (c) => ({
+		"&": "&amp;",
+		"<": "&lt;",
+		">": "&gt;",
+		"\"": "&quot;"
+	})[c]);
+}
+/**
+* HighlightKeyword: every place the word is, in bold red (^FF0000<B> ... ^000000</B>)
+*
+* @param {string} name
+* @param {string} keyword - empty for none
+* @return {string} html
+*/
+function highlightHtml(name, keyword) {
+	if (!keyword) return escapeHtml$3(name);
+	const lower = name.toLowerCase();
+	const word = keyword.toLowerCase();
+	let html = "";
+	let from = 0;
+	let at = lower.indexOf(word);
+	while (at !== -1) {
+		html += escapeHtml$3(name.slice(from, at));
+		html += `<b class="found">${escapeHtml$3(name.slice(at, at + word.length))}</b>`;
+		from = at + word.length;
+		at = lower.indexOf(word, from);
+	}
+	return html + escapeHtml$3(name.slice(from));
+}
+var ROW_COLORS;
+var init_ProbabilityTableData = __esmMin((() => {
+	ROW_COLORS = ["#ffffff", "#e7efff"];
+}));
+// src/UI/Components/ProbabilityTable/ProbabilityTableLua.js
+function fetchFile$2(path) {
+	return new Promise((resolve) => {
+		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
+	});
+}
+async function createVm$2() {
+	const wasmUrl = (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default;
+	return (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
+}
+/**
+* Run a file, then call its function
+*
+* @return {Promise<boolean>}
+*/
+async function runFile(vm, file, entry) {
+	const path = DB.LUA_PATH + file;
+	const data = await fetchFile$2(path);
+	if (!data) {
+		console.warn(`[ProbabilityTable] ${path} not found`);
+		return false;
+	}
+	vm.mountFile(path, data);
+	try {
+		await vm.doFile(path);
+		vm.doStringSync(`${entry}()`);
+		return true;
+	} catch (error) {
+		console.warn(`[ProbabilityTable] ${path}: `, error);
+		return false;
+	} finally {
+		vm.unmountFile(path);
+	}
+}
+function text$1(value) {
+	return value instanceof Uint8Array ? CodepageManager.decode(value) : String(value || "");
+}
+/**
+* GetPackageId: the iteminfo's PackageID, or 0
+*
+* @param {number} itemId
+* @return {number}
+*/
+function packageIdOf(itemId) {
+	const info = DB.getItemInfo(itemId);
+	return info && Number(info.PackageID) || 0;
+}
+/**
+* FindPackage
+*
+* @param {number} itemId
+* @return {?Map} the package's groups
+*/
+function findPackage(itemId) {
+	if (_dataGeneration !== DB.generation) return null;
+	return _packages.get(resolvePackageId(itemId, packageIdOf)) || null;
+}
+/**
+* IsPaidItem: the help button is shown for it
+*
+* @param {number} itemId
+* @return {boolean}
+*/
+function isPaidItem(itemId) {
+	return _paid.has(itemId) && !!findPackage(itemId);
+}
+/**
+* Whether the data is read for the current client files
+*
+* @return {boolean}
+*/
+function isLoaded() {
+	return !!_loading$4 && _generation$5 === DB.generation && _loading$4.done === true;
+}
+/**
+* Read both files once per client data
+*
+* @return {Promise<boolean>}
+*/
+function load$3() {
+	if (_loading$4 && _generation$5 === DB.generation) return _loading$4;
+	const generation = DB.generation;
+	_generation$5 = generation;
+	const loading = (async () => {
+		const vm = await createVm$2();
+		try {
+			vm.doStringSync(COLLECT);
+			await runFile(vm, PACKAGE_FILE, "main");
+			await runFile(vm, SOLD_FILE, "LoadItemSoldTbl");
+			const calls = text$1(vm.doStringSync("return table.concat(__calls, \"\\1\")"));
+			const sold = text$1(vm.doStringSync("return table.concat(__sold, \",\")"));
+			if (generation !== _generation$5) return false;
+			_packages = buildPackages(calls.split("").filter(Boolean).map((call) => {
+				const [packageId, group, itemId, probability, ...name] = call.split("");
+				return {
+					packageId: Number(packageId),
+					group: Number(group),
+					itemId: Number(itemId),
+					probability: Number(probability),
+					name: name.join("")
+				};
+			}));
+			_dataGeneration = generation;
+			const selectItems = (itemId) => SelectPackageItemTable.has(itemId) ? SelectPackageItemTable.get(itemId).map((tab) => tab.items.map((item) => item.ITID)) : null;
+			_paid = paidItems(sold.split(",").filter(Boolean).map(Number), findPackage, selectItems);
+			return true;
+		} finally {
+			vm.global.close();
+			loading.done = true;
+		}
+	})();
+	_loading$4 = loading;
+	return loading;
+}
+var PACKAGE_FILE, SOLD_FILE, COLLECT, _packages, _paid, _loading$4, _generation$5, _dataGeneration, ProbabilityTableLua_default;
+var init_ProbabilityTableLua = __esmMin((() => {
+	init_Client();
+	init_DBManager();
+	init_CodepageManager();
+	init_SelectPackageItemTable();
+	init_ProbabilityTableData();
+	init_preload_helper();
+	PACKAGE_FILE = "ProbabilityInfo/PackageItem.lub";
+	SOLD_FILE = "ProbabilityInfo/SimpleCashShopScript.lub";
+	COLLECT = `
+__calls = {}
+function InsertPackage(packageId, groupId, itemId, name, probability)
+	__calls[#__calls + 1] = table.concat({ math.floor(tonumber(packageId) or 0), math.floor(tonumber(groupId) or 0),
+		math.floor(tonumber(itemId) or 0), math.floor(tonumber(probability) or 0), tostring(name) }, "\\2")
+	return true, "good"
+end
+__sold = {}
+function C_AddItemSold(itemId)
+	__sold[#__sold + 1] = math.floor(tonumber(itemId) or 0)
+end
+`;
+	_packages = /* @__PURE__ */ new Map();
+	_paid = /* @__PURE__ */ new Set();
+	_loading$4 = null;
+	_generation$5 = -1;
+	_dataGeneration = -1;
+	ProbabilityTableLua_default = {
+		load: load$3,
+		isLoaded,
+		findPackage,
+		isPaidItem
+	};
+}));
+// src/UI/Components/ProbabilityTable/ProbabilityTable.html?raw
+var ProbabilityTable_default$2;
+var init_ProbabilityTable$2 = __esmMin((() => {
+	ProbabilityTable_default$2 = "<div id=\"ProbabilityTable\">\r\n	<canvas class=\"frame\" width=\"345\" height=\"455\"></canvas>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<ui-button\r\n			class=\"base\"\r\n			bg=\"basic_interface/sys_base_off.bmp\"\r\n			hover=\"basic_interface/sys_base_on.bmp\"\r\n			down=\"basic_interface/sys_base_on.bmp\"\r\n		></ui-button>\r\n		<ui-text class=\"title\" msg=\"4119\">Probability</ui-text>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n			down=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<ui-text class=\"search-label\" msg=\"4120\">Search</ui-text>\r\n	<input class=\"search\" type=\"text\" maxlength=\"8\" />\r\n	<ui-button\r\n		class=\"find\"\r\n		bg=\"navigation_interface3/btn_searchbar_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_searchbar_over.bmp\"\r\n		down=\"navigation_interface3/btn_searchbar_press.bmp\"\r\n	></ui-button>\r\n\r\n	<div class=\"item-name\"></div>\r\n	<ui-text class=\"head-probability\" msg=\"4121\">Probability</ui-text>\r\n\r\n	<div class=\"list\"><div class=\"rows\"></div></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/ProbabilityTable/ProbabilityTable.css?raw
+var ProbabilityTable_default$1;
+var init_ProbabilityTable$1 = __esmMin((() => {
+	ProbabilityTable_default$1 = "/*\r\n * CUIProbabilityTable: a 345x455 window, its controls placed by OnCreate and\r\n * its frame drawn by Paint (on the canvas).\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#ProbabilityTable {\r\n	position: relative;\r\n	width: 345px;\r\n	height: 455px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#ProbabilityTable .frame {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n}\r\n\r\n/* CUITitleBar 345x17: titlebar_left, titlebar_mid tiled, titlebar_right */\r\n#ProbabilityTable .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 345px;\r\n	height: 17px;\r\n}\r\n#ProbabilityTable .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#ProbabilityTable .titlebar .left {\r\n	left: 0;\r\n}\r\n#ProbabilityTable .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#ProbabilityTable .titlebar .right {\r\n	right: 0;\r\n}\r\n#ProbabilityTable .titlebar .base,\r\n#ProbabilityTable .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#ProbabilityTable .titlebar .base {\r\n	left: 3px;\r\n}\r\n#ProbabilityTable .titlebar .close {\r\n	left: 331px;\r\n}\r\n/* The title 310 wide at (18, 0), black with a white shadow */\r\n#ProbabilityTable .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 310px;\r\n	height: 17px;\r\n	line-height: 19px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* \"Search\" right-aligned in 160x18 at (10, 30) */\r\n#ProbabilityTable .search-label {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 30px;\r\n	width: 160px;\r\n	height: 18px;\r\n	line-height: 20px;\r\n	text-align: right;\r\n	white-space: nowrap;\r\n}\r\n\r\n/* CUIEditBoxEx 130x18 at (180, 30), 0xF7F7F7 in a 0xC6C6C6 border */\r\n#ProbabilityTable .search {\r\n	position: absolute;\r\n	left: 180px;\r\n	top: 30px;\r\n	width: 130px;\r\n	height: 18px;\r\n	box-sizing: border-box;\r\n	margin: 0;\r\n	padding: 0 3px;\r\n	border: 1px solid #c6c6c6;\r\n	background: #f7f7f7;\r\n	font: inherit;\r\n	color: black;\r\n	outline: none;\r\n}\r\n\r\n#ProbabilityTable .find {\r\n	position: absolute;\r\n	left: 310px;\r\n	top: 30px;\r\n	width: 25px;\r\n	height: 18px;\r\n}\r\n\r\n/* The item's name, bold, centred in 220x24 at (16, 61); the header 68x24 at (248, 61) */\r\n#ProbabilityTable .item-name,\r\n#ProbabilityTable .head-probability {\r\n	position: absolute;\r\n	top: 61px;\r\n	height: 24px;\r\n	line-height: 26px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n#ProbabilityTable .item-name {\r\n	left: 16px;\r\n	width: 220px;\r\n	font-weight: bold;\r\n}\r\n#ProbabilityTable .head-probability {\r\n	left: 248px;\r\n	width: 68px;\r\n}\r\n\r\n/* The list 325x360 at (10, 85): 30px rows 312 wide, the scroll bar right of them */\r\n#ProbabilityTable .list {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 85px;\r\n	width: 325px;\r\n	height: 360px;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#ProbabilityTable .rows {\r\n	width: 312px;\r\n}\r\n\r\n/* CUIItem::Paint: its colour, a line under it, left of it, at 232 and at its right */\r\n#ProbabilityTable .row {\r\n	position: relative;\r\n	width: 312px;\r\n	height: 30px;\r\n	box-sizing: border-box;\r\n	border-left: 1px solid #a5adce;\r\n	border-right: 1px solid #a5adce;\r\n	border-bottom: 1px solid #a5adce;\r\n}\r\n#ProbabilityTable .row::after {\r\n	content: '';\r\n	position: absolute;\r\n	left: 231px;\r\n	top: 0;\r\n	width: 1px;\r\n	height: 29px;\r\n	background: #a5adce;\r\n}\r\n/* The name 10px in, the odds right-aligned 10px from the right, both 7px down */\r\n#ProbabilityTable .row .name,\r\n#ProbabilityTable .row .value {\r\n	position: absolute;\r\n	top: 0;\r\n	height: 29px;\r\n	line-height: 30px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n#ProbabilityTable .row .name {\r\n	left: 10px;\r\n	width: 221px;\r\n}\r\n#ProbabilityTable .row .value {\r\n	left: 232px;\r\n	width: 68px;\r\n	text-align: right;\r\n}\r\n#ProbabilityTable .row .found {\r\n	color: #ff0000;\r\n}\r\n";
+}));
+// src/UI/Components/ProbabilityTable/ProbabilityTable.js
+/**
+* The row's name, with the search word in red when it is the one found
+*
+* @param {number} index
+*/
+function bindName(index) {
+	const row = ProbabilityTable.getRoot().querySelector(`.row[data-index="${index}"] .name`);
+	if (row && _rows$1[index]) row.innerHTML = highlightHtml(_rows$1[index].name, _found.index === index ? _found.keyword : "");
+}
+/**
+* Paint: the rounded white frame with its grey outline, the yellow header and
+* the grid of the twelve rows
+*
+* @param {HTMLCanvasElement} canvas
+*/
+function drawFrame(canvas) {
+	const ctx = canvas.getContext("2d");
+	const fill = (x, y, w, h, color) => {
+		ctx.fillStyle = color;
+		ctx.fillRect(x, y, w, h);
+	};
+	ctx.clearRect(0, 0, WIDTH$6, HEIGHT$13);
+	const GREY = "#848484";
+	fill(1, 0, 343, 452, "white");
+	fill(2, 452, 341, 1, "white");
+	fill(3, 453, 339, 1, "white");
+	fill(0, 0, 1, 452, GREY);
+	fill(344, 0, 1, 452, GREY);
+	fill(1, 452, 1, 2, GREY);
+	fill(2, 453, 1, 1, GREY);
+	fill(343, 452, 1, 2, GREY);
+	fill(342, 453, 1, 1, GREY);
+	fill(3, 454, 339, 1, GREY);
+	const LINE = "#a5adce";
+	fill(10, 60, 312, 25, "#ffe79c");
+	fill(10, 60, 312, 1, LINE);
+	for (let y = 84; y <= 444; y += 30) fill(10, y, 312, 1, LINE);
+	fill(10, 60, 1, 385, LINE);
+	fill(242, 60, 1, 385, LINE);
+	fill(321, 60, 1, 385, LINE);
+}
+var MSI$10, WIDTH$6, HEIGHT$13, ROW_HEIGHT$1, ProbabilityTable, _rows$1, _selected$2, _found, _lastSearch, ProbabilityTable_default;
+var init_ProbabilityTable = __esmMin((() => {
+	init_DBManager();
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_Elements();
+	init_ProbabilityTableLua();
+	init_ProbabilityTableData();
+	init_ProbabilityTable$2();
+	init_ProbabilityTable$1();
+	MSI$10 = { NO_SEARCH_RESULTS: 4114 };
+	WIDTH$6 = 345;
+	HEIGHT$13 = 455;
+	ROW_HEIGHT$1 = 30;
+	ProbabilityTable = new GUIComponent("ProbabilityTable", ProbabilityTable_default$1);
+	ProbabilityTable.render = () => ProbabilityTable_default$2;
+	/** m_itemId */
+	ProbabilityTable.itemId = 0;
+	_rows$1 = [];
+	_selected$2 = -1;
+	_found = {
+		index: -1,
+		keyword: ""
+	};
+	_lastSearch = "";
+	ProbabilityTable.init = function init() {
+		const root = this.getRoot();
+		const q = (selector) => root.querySelector(selector);
+		this.draggable(q(".titlebar"));
+		q(".titlebar .close").addEventListener("click", () => this.remove());
+		const search = q(".search");
+		search.addEventListener("keydown", (event) => {
+			event.stopPropagation();
+			if (event.isComposing || event.keyCode === 229) return;
+			if (event.key === "Enter") {
+				event.preventDefault();
+				this.search();
+			} else if (event.key === "Escape") search.blur();
+		});
+		q(".find").addEventListener("click", () => this.search());
+		const list = q(".list");
+		list.addEventListener("wheel", (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			list.scrollTop += Math.sign(event.deltaY) * ROW_HEIGHT$1;
+		}, { passive: false });
+		q(".rows").addEventListener("mousedown", (event) => {
+			const row = event.target.closest(".row");
+			if (row) _selected$2 = Number(row.dataset.index);
+		});
+		drawFrame(q(".frame"));
+	};
+	/**
+	* OnInit: right of the item's description, else in the middle of the screen
+	*/
+	ProbabilityTable.onAppend = function onAppend() {
+		const left = Math.round(Renderer.width / 2);
+		const top = Math.round((Renderer.height - HEIGHT$13) / 2);
+		this._host.style.left = `${Math.max(0, left)}px`;
+		this._host.style.top = `${Math.max(0, top)}px`;
+	};
+	ProbabilityTable.onRemove = function onRemove() {
+		this.itemId = 0;
+		const search = this.getRoot()?.querySelector(".search");
+		if (search) search.value = "";
+		_rows$1 = [];
+		_selected$2 = -1;
+		_found = {
+			index: -1,
+			keyword: ""
+		};
+		_lastSearch = "";
+	};
+	ProbabilityTable.onKeyDown = function onKeyDown(event) {
+		if (event.which === KEYS.ESCAPE || event.key === "Escape") {
+			this.remove();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	/**
+	* ID_HELP of the item's description: the table for its item, beside it
+	*
+	* @param {number} itemId
+	* @param {?HTMLElement} anchor - the description window
+	*/
+	ProbabilityTable.open = function open(itemId, anchor) {
+		if (!this.__active) this.append();
+		this.setItem(itemId);
+		if (anchor) placeBeside(this._host, anchor, Renderer.width, Renderer.height);
+	};
+	/**
+	* SetItem: the item's name over the list, its package's rows
+	*
+	* @param {number} itemId
+	*/
+	ProbabilityTable.setItem = function setItem(itemId) {
+		const root = this.getRoot();
+		this.itemId = itemId;
+		root.querySelector(".item-name").textContent = DB.getItemName({
+			ITID: itemId,
+			IsIdentified: true
+		});
+		_rows$1 = packageRows(findPackage(itemId));
+		_selected$2 = -1;
+		_found = {
+			index: -1,
+			keyword: ""
+		};
+		const list = root.querySelector(".list");
+		list.scrollTop = 0;
+		root.querySelector(".rows").innerHTML = _rows$1.map((row, index) => `<div class="row" data-index="${index}" style="background:${row.color}"><div class="name">${highlightHtml(row.name, "")}</div><div class="value">${formatProbability(row.value)}</div></div>`).join("");
+	};
+	/**
+	* Search: the next row with the word, scrolled to the top and selected, the
+	* word in red; a message when no row has it
+	*/
+	ProbabilityTable.search = function search() {
+		if (!_rows$1.length) return;
+		const root = this.getRoot();
+		if (_found.index !== -1) {
+			const previous = _found.index;
+			_found = {
+				index: -1,
+				keyword: ""
+			};
+			bindName(previous);
+		}
+		const keyword = root.querySelector(".search").value;
+		if (!keyword) {
+			_lastSearch = keyword;
+			return;
+		}
+		const index = findRow(_rows$1.map((row) => row.name), keyword, _selected$2, _lastSearch);
+		if (index !== -1) {
+			_found = {
+				index,
+				keyword
+			};
+			bindName(index);
+			root.querySelector(".list").scrollTop = index * ROW_HEIGHT$1;
+			_selected$2 = index;
+		} else UIManager.showMessageBox(DB.getMessage(MSI$10.NO_SEARCH_RESULTS), "ok");
+		_lastSearch = keyword;
+	};
+	ProbabilityTable_default = UIManager.addComponent(ProbabilityTable);
+}));
 // src/UI/Components/ItemInfo/ItemInfo.js
 var ItemInfo_exports = /* @__PURE__ */ __exportAll({ default: () => ItemInfo_default });
 /**
@@ -263572,6 +264083,28 @@ function _escapeHTML$1(text) {
 	const div = document.createElement("div");
 	div.textContent = text;
 	return div.innerHTML;
+}
+/**
+* UM_ITEMEXPLANATION: the help button only for a box sold for cash
+* (CPaidPackageItemMgr::IsPaidItem; UIButton::Enable hides it otherwise),
+* and the probability table of another item closes. Older clients have
+* neither the button nor the ProbabilityInfo files.
+*
+* @param {number} itemId
+*/
+function updateHelp(itemId) {
+	_itemId$1 = itemId;
+	if (ProbabilityTable_default.__active && ProbabilityTable_default.itemId !== itemId) ProbabilityTable_default.remove();
+	const helpBtn = ItemInfo.getRoot().querySelector(".help");
+	if (PacketVerManager_default.value < 20181024) {
+		helpBtn?.classList.remove("shown");
+		return;
+	}
+	const show = () => {
+		if (helpBtn && _itemId$1 === itemId) helpBtn.classList.toggle("shown", ProbabilityTableLua_default.isPaidItem(itemId));
+	};
+	show();
+	if (!ProbabilityTableLua_default.isLoaded()) ProbabilityTableLua_default.load().then(show);
 }
 /**
 * Add a card into a slot
@@ -263825,7 +264358,7 @@ function buildMoveInfoTooltip(moveInfo) {
 	for (const entry of MOVE_INFO_MESSAGES) if (moveInfo[entry.key] === true) lines.push(DB.getMessage(entry.msgId));
 	return lines.map((l) => `<div>${l}</div>`).join("");
 }
-var ItemInfo, _sprite$2, _action$2, _ctx, _type$4, _start$1, MOVE_INFO_MESSAGES, rendering$1, ItemInfo_default;
+var ItemInfo, _sprite$2, _action$2, _ctx, _type$4, _start$1, _itemId$1, MOVE_INFO_MESSAGES, rendering$1, ItemInfo_default;
 var init_ItemInfo = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -263852,6 +264385,11 @@ var init_ItemInfo = __esmMin((() => {
 	init_Entity$1();
 	init_Equipment();
 	init_Inventory();
+	init_ProbabilityTable();
+	init_ProbabilityTableLua();
+	init_ProbabilityTableData();
+	init_ButtonTooltip();
+	init_PacketVerManager();
 	ItemInfo = new GUIComponent("ItemInfo", ItemInfo_default$1);
 	ItemInfo.render = () => ItemInfo_default$2;
 	_type$4 = 0;
@@ -263860,6 +264398,7 @@ var init_ItemInfo = __esmMin((() => {
 	* @let {number} ItemInfo unique id
 	*/
 	ItemInfo.uid = -1;
+	_itemId$1 = 0;
 	MOVE_INFO_MESSAGES = [
 		{
 			key: "Drop",
@@ -263941,6 +264480,14 @@ var init_ItemInfo = __esmMin((() => {
 			CardIllustration_default.append();
 			CardIllustration_default.setCard(this.item);
 		});
+		const helpBtn = root.querySelector(".help");
+		if (helpBtn) {
+			helpBtn.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
+			helpBtn.addEventListener("click", () => {
+				ProbabilityTable_default.open(_itemId$1, this._host);
+			});
+			attachButtonTooltip(helpBtn, () => DB.getMessage(4115));
+		}
 		this.draggable(".title");
 	};
 	/**
@@ -263954,6 +264501,7 @@ var init_ItemInfo = __esmMin((() => {
 		const cardList = root.querySelector(".cardlist .border");
 		const optionContainer = root.querySelector(".option-container");
 		this.item = it;
+		updateHelp(item.ITID);
 		Client.loadFile(DB.INTERFACE_PATH + "collection/" + (item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName) + ".bmp", (data) => {
 			const collection = root.querySelector(".collection");
 			if (collection) collection.style.backgroundImage = `url(${data})`;
@@ -452844,6 +453392,8 @@ var init_CashShop$1 = __esmMin((() => {
 	};
 	CashShop.onKeyDown = function onKeyDown(event) {
 		if (this.isEditableFocused()) return;
+		const active = KEYS.getDeepActiveElement();
+		if (active && (active.tagName && /input|select|textarea/i.test(active.tagName) || active.isContentEditable)) return;
 		if ((event.which === KEYS.ESCAPE || event.key === "Escape") && this._host && this._host.parentNode) {
 			const pkt = new PACKET.CZ.CASH_SHOP_CLOSE();
 			Network.sendPacket(pkt);
@@ -473717,7 +474267,7 @@ function drawText(body, x, y, text, markup = true) {
 	line.className = "line";
 	line.style.left = `${x}px`;
 	line.style.top = `${y - BODY_TOP}px`;
-	if (markup) line.innerHTML = formatMsgToHtml(escapeHtml$3(text));
+	if (markup) line.innerHTML = formatMsgToHtml(escapeHtml$4(text));
 	else line.textContent = text;
 	body.appendChild(line);
 }
@@ -475565,7 +476115,7 @@ function drawRow(entry, row) {
 	element.classList.toggle("lined", row + 1 < ROWS);
 	const item = resultItem(entry);
 	const price = priceStyle(entry.price);
-	element.innerHTML = `<div class="col shop"></div><div class="col qty"></div><div class="icon"></div><div class="text clip shop">${escapeHtml$3(shopName(entry))}</div><div class="text clip name">${escapeHtml$3(DB.getItemName(item))}</div><div class="text qty">${entry.count}</div><div class="text price"><span style="color: ${price.color}; text-shadow: ${price.shadow}">${formatPrice(entry.price)}</span></div>`;
+	element.innerHTML = `<div class="col shop"></div><div class="col qty"></div><div class="icon"></div><div class="text clip shop">${escapeHtml$4(shopName(entry))}</div><div class="text clip name">${escapeHtml$4(DB.getItemName(item))}</div><div class="text qty">${entry.count}</div><div class="text price"><span style="color: ${price.color}; text-shadow: ${price.shadow}">${formatPrice(entry.price)}</span></div>`;
 	const it = DB.getItemInfo(entry.ITID);
 	Client.loadFile(`${DB.INTERFACE_PATH}item/${it.identifiedResourceName}.bmp`, (data) => {
 		element.querySelector(".icon").style.backgroundImage = `url(${data})`;
@@ -480126,7 +480676,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 	EntryQueueRequest.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$11.REQUEST_JOIN);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$12.REQUEST_JOIN);
 		root.querySelector(".ok").addEventListener("click", () => this.answer(true));
 		root.querySelector(".cancel").addEventListener("click", () => this.answer(false));
 	};
@@ -480136,13 +480686,13 @@ var init_EntryQueueRequest = __esmMin((() => {
 		this._host.style.top = top + "px";
 		const current = queueState.applied;
 		setViewerText(this.getRoot().querySelector(".viewer"), [
-			current ? format(MSI$11.START, current.displayName) : "",
-			DB.getMessage(MSI$11.DOYOU_MOVE),
+			current ? format(MSI$12.START, current.displayName) : "",
+			DB.getMessage(MSI$12.DOYOU_MOVE),
 			"",
-			DB.getMessage(MSI$11.WARNINGMSG1),
-			DB.getMessage(MSI$11.WARNINGMSG1 + 1),
-			DB.getMessage(MSI$11.WARNINGMSG1 + 2),
-			DB.getMessage(MSI$11.WARNINGMSG1 + 3)
+			DB.getMessage(MSI$12.WARNINGMSG1),
+			DB.getMessage(MSI$12.WARNINGMSG1 + 1),
+			DB.getMessage(MSI$12.WARNINGMSG1 + 2),
+			DB.getMessage(MSI$12.WARNINGMSG1 + 3)
 		]);
 		_start = Date.now();
 		this.tick();
@@ -480158,7 +480708,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 			this.answer(false);
 			return;
 		}
-		this.getRoot().querySelector(".countdown").textContent = format(MSI$11.WAITTIME_D, remaining);
+		this.getRoot().querySelector(".countdown").textContent = format(MSI$12.WAITTIME_D, remaining);
 	};
 	/**
 	* OK goes to the battle, cancel declines; both close the waiting window too
@@ -480246,7 +480796,7 @@ function onApplyResult(pkt) {
 		setApplied(pkt.name);
 		showStandby();
 		SoundManager.play("se_btg_request.wav");
-		queueNotice(MSI$11.MSG_REQUEST_JOINWAIT, COLOR_QUEUE);
+		queueNotice(MSI$12.MSG_REQUEST_JOINWAIT, COLOR_QUEUE);
 		return;
 	}
 	if (APPLY_ERRORS[pkt.result]) messageBox(APPLY_ERRORS[pkt.result]);
@@ -480278,22 +480828,22 @@ function onStatus(pkt) {
 function onCancelResult(pkt) {
 	switch (pkt.result) {
 		case NOTICE.CANCELLED:
-			messageBox(MSI$11.MSG_CANCEL_JOINWAIT);
+			messageBox(MSI$12.MSG_CANCEL_JOINWAIT);
 			EntryQueueStandby_default.remove();
 			queueState.ready = 0;
 			break;
 		case NOTICE.WRONG_NAME:
-			messageBox(MSI$11.MSG_WRONG_NAME);
+			messageBox(MSI$12.MSG_WRONG_NAME);
 			break;
 		case NOTICE.NOT_RANKED:
-			messageBox(MSI$11.MSG_NOTRANK);
+			messageBox(MSI$12.MSG_NOTRANK);
 			break;
 		case NOTICE.FAIL_CHOICE:
-			messageBox(MSI$11.MSG_FAIL_CHOICE);
+			messageBox(MSI$12.MSG_FAIL_CHOICE);
 			EntryQueueStandby_default.remove();
 			queueState.ready = 0;
 	}
-	queueNotice(MSI$11.MSG_CANCEL_JOIN, COLOR_CANCEL);
+	queueNotice(MSI$12.MSG_CANCEL_JOIN, COLOR_CANCEL);
 	if (!queueState.ready) forgetApplication();
 }
 /**
@@ -480302,8 +480852,8 @@ function onCancelResult(pkt) {
 * @param {object} pkt - PACKET.ZC.REPLY_ACK_ENTRY_QUEUE_ADMISSION
 */
 function onResultNotice(pkt) {
-	if (pkt.result === NOTICE.WRONG_NAME) messageBox(MSI$11.MSG_WRONG_NAME);
-	else if (pkt.result === NOTICE.NOT_RANKED) messageBox(MSI$11.MSG_NOTRANK);
+	if (pkt.result === NOTICE.WRONG_NAME) messageBox(MSI$12.MSG_WRONG_NAME);
+	else if (pkt.result === NOTICE.NOT_RANKED) messageBox(MSI$12.MSG_NOTRANK);
 }
 /**
 * OnReady: the battleground is ready, go now?
@@ -480316,7 +480866,7 @@ function onReady(pkt) {
 		if (EntryQueueRequest_default.__active || queueState.queueName !== pkt.name) return;
 		EntryQueueRequest_default.append();
 		SoundManager.play("se_btg_ready.wav");
-		queueNotice(MSI$11.MSG_DOYOU_JOIN, COLOR_QUEUE);
+		queueNotice(MSI$12.MSG_DOYOU_JOIN, COLOR_QUEUE);
 	});
 }
 /**
@@ -480376,7 +480926,7 @@ function sendCancel() {
 */
 function sendAdmissionReply(accept) {
 	EntryQueueStandby_default.remove();
-	if (accept) ChatBox_default.addText(DB.getMessage(MSI$11.WAIT_PLAYER), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, COLOR_WAIT);
+	if (accept) ChatBox_default.addText(DB.getMessage(MSI$12.WAIT_PLAYER), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, COLOR_WAIT);
 	else queueState.ready = 0;
 	if (!queueState.queueName) return;
 	const pkt = new PACKET.CZ.REPLY_LOBBY_ADMISSION();
@@ -480412,16 +480962,16 @@ var init_EntryQueue = __esmMin((() => {
 	init_EntryQueueData();
 	APPLY_ACCEPT = 1;
 	APPLY_ERRORS = {
-		2: MSI$11.MSG_FULL,
-		3: MSI$11.MSG_UNKNOWN_NAME,
-		4: MSI$11.MSG_UNKNOWN_TYPE,
-		5: MSI$11.MSG_MAXOVER,
-		6: MSI$11.MSG_JOIN_NOTLEVEL,
-		7: MSI$11.MSG_JOIN_OVERLAP,
-		8: MSI$11.MSG_RESTART,
-		9: MSI$11.MSG_JOIN_ONLYBOSS,
-		10: MSI$11.MSG_NOTJOB,
-		15: MSI$11.MSG_BUSY_PARTYMEMBER
+		2: MSI$12.MSG_FULL,
+		3: MSI$12.MSG_UNKNOWN_NAME,
+		4: MSI$12.MSG_UNKNOWN_TYPE,
+		5: MSI$12.MSG_MAXOVER,
+		6: MSI$12.MSG_JOIN_NOTLEVEL,
+		7: MSI$12.MSG_JOIN_OVERLAP,
+		8: MSI$12.MSG_RESTART,
+		9: MSI$12.MSG_JOIN_ONLYBOSS,
+		10: MSI$12.MSG_NOTJOB,
+		15: MSI$12.MSG_BUSY_PARTYMEMBER
 	};
 	NOTICE = {
 		CANCELLED: 1,
