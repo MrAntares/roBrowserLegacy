@@ -35,6 +35,7 @@ import {
 	defaultPosition,
 	identifiedItem,
 	setEntry,
+	shortCutBox,
 	skillText,
 	slotX
 } from './QuickSlotLogic.js';
@@ -144,7 +145,8 @@ QuickSlot.onAppend = function onAppend() {
 	if (x === null || y === null) {
 		// wndInfo.lub puts it at (900, 0), on the minimap of a 1024 screen:
 		// until it is moved, it sits beside the skill bar instead
-		const bar = ShortCut._host ? ShortCut._host.getBoundingClientRect() : null;
+		const host = ShortCut._host;
+		const bar = host ? shortCutBox(host.getBoundingClientRect(), host.style) : null;
 		({ x, y } = defaultPosition(bar, Renderer.width));
 	}
 	// The skill bar was appended first: whether it was left closed

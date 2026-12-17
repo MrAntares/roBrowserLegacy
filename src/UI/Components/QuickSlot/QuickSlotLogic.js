@@ -50,12 +50,35 @@ export function identifiedItem(list, id) {
 	return (list || []).find(item => item && item.ITID === id && item.IsIdentified) || null;
 }
 
+/** The skill bar's width (ShortCut.css), for a bar not laid out yet */
+export const SHORTCUT_WIDTH = 280;
+
+/**
+ * The skill bar's box: its rect, or its place and CSS width while it is not
+ * laid out yet (a rect of 0x0 would send the quick slots onto it)
+ *
+ * @param {?{left: number, right: number, top: number, bottom: number, width: number}} rect
+ * @param {?{left: string, top: string}} style - the host's style
+ * @return {?{left: number, right: number, top: number, bottom: number, width: number}}
+ */
+export function shortCutBox(rect, style) {
+	if (rect && rect.width) {
+		return rect;
+	}
+	const left = parseInt(style && style.left, 10);
+	const top = parseInt(style && style.top, 10);
+	if (Number.isNaN(left) || Number.isNaN(top)) {
+		return null;
+	}
+	return { left, right: left + SHORTCUT_WIDTH, top, bottom: top + HEIGHT, width: SHORTCUT_WIDTH };
+}
+
 /**
  * Where the bar goes until it is moved: right of the skill bar, or left of
- * it when the screen is too narrow, so it never covers the skill bar's
- * buttons; wndInfo.lub's place without a skill bar
+ * it when the screen is too narrow, else under it, so it never covers the
+ * skill bar's buttons; wndInfo.lub's place without a skill bar
  *
- * @param {?{left: number, right: number, top: number, width: number}} bar - the skill bar's rect
+ * @param {?{left: number, right: number, top: number, bottom: number, width: number}} bar - the skill bar's box
  * @param {number} screenWidth
  * @return {{x: number, y: number}}
  */
@@ -71,7 +94,8 @@ export function defaultPosition(bar, screenWidth) {
 	if (left >= 0) {
 		return { x: left, y: Math.round(bar.top) };
 	}
-	return { x: DEFAULT_X, y: DEFAULT_Y };
+	const bottom = bar.bottom > bar.top ? bar.bottom : bar.top + HEIGHT;
+	return { x: Math.max(0, Math.round(bar.left)), y: Math.round(bottom) + DEFAULT_GAP };
 }
 
 /**

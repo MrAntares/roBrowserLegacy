@@ -9,6 +9,7 @@ const {
 	defaultPosition,
 	identifiedItem,
 	setEntry,
+	shortCutBox,
 	skillText,
 	slotX
 } = await import(
@@ -98,8 +99,23 @@ describe('QuickSlot', () => {
 		expect(defaultPosition(bar, 1024)).toEqual({ x: 764, y: 0 });
 		// 800 wide: no room on the right, so on the left
 		expect(defaultPosition(bar, 800)).toEqual({ x: 480 - 4 - WIDTH, y: 0 });
-		expect(defaultPosition({ left: 10, right: 290, top: 5, width: 280 }, 300)).toEqual({ x: 900, y: 0 });
+		// no room on either side: under it
+		expect(defaultPosition({ left: 10, right: 290, top: 5, bottom: 39, width: 280 }, 300)).toEqual({
+			x: 10,
+			y: 43
+		});
 		expect(defaultPosition(null, 800)).toEqual({ x: 900, y: 0 });
+	});
+
+	it('takes the skill bar from its style while it has no size yet', () => {
+		const rect = { left: 0, right: 0, top: 0, bottom: 0, width: 0 };
+		const bar = shortCutBox(rect, { left: '480px', top: '0px' });
+		expect(bar).toEqual({ left: 480, right: 760, top: 0, bottom: HEIGHT, width: 280 });
+		// 800 wide: left of the bar, clear of its close and resize buttons
+		expect(defaultPosition(bar, 800)).toEqual({ x: 480 - 4 - WIDTH, y: 0 });
+		expect(shortCutBox(rect, { left: '', top: '' })).toBe(null);
+		const laidOut = { left: 480, right: 760, top: 0, bottom: 34, width: 280 };
+		expect(shortCutBox(laidOut, {})).toBe(laidOut);
 	});
 
 	it('writes a skill as SkillUseTextFlat does', () => {
