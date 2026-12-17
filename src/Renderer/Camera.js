@@ -240,6 +240,7 @@ class Camera {
 		this.zoomFinal = distance * C_CLIENT_DISTANCE;
 		this.angleFinal[1] = -yaw;
 		this.angleFinal[0] = 180 - pitch;
+		this.updateState();
 	}
 
 	/**
