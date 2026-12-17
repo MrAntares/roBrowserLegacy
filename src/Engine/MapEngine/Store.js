@@ -516,15 +516,22 @@ function onOpenBuyingResult(pkt) {
 }
 
 /**
- * Received items list to from Marketshop NPC
+ * Received items list to from Marketshop NPC (the client's market shop list and purchase windows)
  *
- * @param {object} pkt - PACKET.ZC.NPC_MARKET_OPEN2
+ * @param {object} pkt - PACKET.ZC.NPC_MARKET_OPEN or PACKET.ZC.NPC_MARKET_OPEN2
  */
 function onMarketShop(pkt) {
 	// Initialize the NPC store for Market Shop
 	NpcStore.append();
 	NpcStore.setType(NpcStore.Type.MARKETSHOP); // Set the type to MARKETSHOP
-	NpcStore.setList(pkt.itemList); // Set the item list from the packet
+	// The stock: -1 is unlimited, 0 is sold out (drawn grey and not for sale)
+	NpcStore.setList(
+		pkt.itemList.map(item => ({
+			...item,
+			count: item.qty < 0 ? Infinity : item.qty,
+			soldOut: item.qty === 0
+		}))
+	);
 
 	// Define the submission callback
 	NpcStore.onSubmit = itemList => {
@@ -546,21 +553,34 @@ function onMarketShop(pkt) {
 /**
  * Handles marketshop purchase result packet
  *
- * @param {PACKET.ZC.NPC_MARKET_PURCHASE_RESULT} pkt
- * @param {PACKET.ZC.NPC_MARKET_PURCHASE_RESULT2} pkt
+ * @param {PACKET.ZC.NPC_MARKET_PURCHASE_RESULT|PACKET.ZC.NPC_MARKET_PURCHASE_RESULT2} pkt
  */
 function onMarketShopResult(pkt) {
-	if (pkt) {
-		switch (pkt.result) {
-			case 0: // PACKETVER.value >= 20190807 success
-			case 1: // PACKETVER.value < 20190807 success
-				ChatBox.addText(DB.getMessage(54), ChatBox.TYPE.BLUE, ChatBox.FILTER.PUBLIC_LOG);
-				NpcStore.onMarketShopResultUI(pkt.itemList);
-				break;
-			default:
-				break;
-		}
+	// 0x9d7 says 1 for success and 0 for a failure; 0xb4e says 0 for success, -1 (PURCHASE_FAIL_PARA_ITEM) or
+	// another PURCHASE_FAIL_ code for a failure
+	const result =
+		pkt instanceof PACKET.ZC.NPC_MARKET_PURCHASE_RESULT2 ? (pkt.result << 16) >> 16 : pkt.result ? 0 : -1;
+	const MARKET_FAIL_MSG = {
+		1: 55, // PURCHASE_FAIL_MONEY: MSI_INSUFFICIENT_MONEY
+		2: 56, // PURCHASE_FAIL_WEIGHT: MSI_OVER_WEIGHT
+		3: 221, // PURCHASE_FAIL_COUNT: MSI_INSUFFICIENT_OVER_COUNT
+		9: 1940, // PURCHASE_FAIL_EACHITEM_COUNT: MSI_PURCHASE_FAIL_EACHITEM_COUNT
+		[-1]: 3043 // PURCHASE_FAIL_PARA_ITEM: MSI_PARA_PURCHASE_ITEM_FAIL2
+	};
+
+	if (result === 0) {
+		ChatBox.addText(DB.getMessage(54), ChatBox.TYPE.BLUE, ChatBox.FILTER.PUBLIC_LOG); // MSI_DEAL_SECCESS
+	} else if (result in MARKET_FAIL_MSG) {
+		ChatBox.addText(DB.getMessage(MARKET_FAIL_MSG[result]), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
 	}
+
+	// Nothing bought: the market closes (MM_NPC_MARKET_CLOSE)
+	if (!pkt.itemList || pkt.itemList.length === 0) {
+		NpcStore.closeStore();
+		return;
+	}
+
+	NpcStore.onMarketShopResultUI(pkt.itemList);
 }
 
 /**
@@ -590,6 +610,7 @@ export default function MainEngine() {
 	Network.hookPacket(PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC3, onVendingStoreList);
 	Network.hookPacket(PACKET.ZC.ACK_ITEMLIST_BUYING_STORE, onBuyingStoreList);
 	Network.hookPacket(PACKET.ZC.FAILED_TRADE_BUYING_STORE_TO_SELLER, onSellToBuyingStoreResult);
+	Network.hookPacket(PACKET.ZC.NPC_MARKET_OPEN, onMarketShop);
 	Network.hookPacket(PACKET.ZC.NPC_MARKET_OPEN2, onMarketShop);
 	Network.hookPacket(PACKET.ZC.NPC_MARKET_PURCHASE_RESULT, onMarketShopResult);
 	Network.hookPacket(PACKET.ZC.NPC_MARKET_PURCHASE_RESULT2, onMarketShopResult);
