@@ -11,6 +11,7 @@
 import glMatrix from 'Utils/gl-matrix.js';
 import Client from 'Core/Client.js';
 import DB from 'DB/DBManager.js';
+import Mouse from 'Controls/MouseEventHandler.js';
 import EntityRoom from 'UI/Components/EntityRoom/EntityRoom.js';
 
 /**
@@ -19,6 +20,13 @@ import EntityRoom from 'UI/Components/EntityRoom/EntityRoom.js';
 const vec4 = glMatrix.vec4;
 const _pos = new Float32Array(4);
 const _size = new Float32Array(2);
+
+/** Fixed width of .EntityRoom host in EntityRoom.css (:host { width: 140px }) */
+const ROOM_HALF_WIDTH = 70;
+
+/** Bounded pool of detached EntityRoom GUIComponent nodes to avoid repeated Shadow DOM creation */
+const MAX_NODE_POOL = 128;
+const _nodePool = [];
 
 /**
  * Room class — vending shop / buying store / chatroom icon & title above entity head
@@ -64,6 +72,9 @@ export class Room {
 		this.title = '';
 		this.count = 0;
 		this.limit = 0;
+		this._lastX = NaN;
+		this._lastY = NaN;
+		this._gen = 0;
 	}
 
 	/**
@@ -76,6 +87,9 @@ export class Room {
 	 */
 	create(title, id, type, clickable) {
 		const self = this;
+		const gen = ++this._gen;
+		this._lastX = NaN;
+		this._lastY = NaN;
 
 		function init() {
 			let filename = 'chat_open';
@@ -100,19 +114,27 @@ export class Room {
 			self.node.onEnter = clickable ? self.owner.onRoomEnter.bind(self.owner) : null;
 
 			Client.loadFile(DB.INTERFACE_PATH + filename + '.bmp', function (url) {
-				self.display = true;
-
-				if (self.node) {
-					self.node.setTitle(title, url);
-					self.updateHighlight();
+				if (self._gen !== gen || !self.node) {
+					return;
 				}
+				self.display = true;
+				self.node.setTitle(title, url);
+				self.updateHighlight();
 			});
 		}
 
-		// Already exist
+		// Reuse existing node on this Room or pop a detached node from the pool
+		if (!this.node && _nodePool.length > 0) {
+			this.node = _nodePool.pop();
+		}
+
 		if (this.node) {
 			init();
 			this.node.append();
+			const ui = this.node.ui[0];
+			ui.style.top = '0px';
+			ui.style.left = '0px';
+			ui.style.display = this.owner.culled ? 'none' : '';
 			return;
 		}
 
@@ -120,9 +142,13 @@ export class Room {
 		this.node.init = init;
 		this.node.append();
 
+		const ui = this.node.ui[0];
+		ui.style.top = '0px';
+		ui.style.left = '0px';
+
 		// Out of the view area: hidden until the entity is drawn again
 		if (this.owner.culled) {
-			this.node.ui[0].style.display = 'none';
+			ui.style.display = 'none';
 		}
 	}
 
@@ -140,7 +166,10 @@ export class Room {
 	 * Remove Room
 	 */
 	remove() {
+		this._gen++;
 		this.display = false;
+		this._lastX = NaN;
+		this._lastY = NaN;
 		if (this.node) {
 			this.node.remove();
 		}
@@ -150,8 +179,15 @@ export class Room {
 	 * Clean Room
 	 */
 	clean() {
+		const node = this.node;
 		this.remove();
 		this.node = null;
+		if (node && node.__loaded && _nodePool.length < MAX_NODE_POOL) {
+			node.onEnter = null;
+			node.init = null;
+			node.setHighlight(false);
+			_nodePool.push(node);
+		}
 	}
 
 	/**
@@ -168,20 +204,27 @@ export class Room {
 		_pos[2] = 0.0;
 		_pos[3] = 1.0;
 
-		// Set the viewport
-		_size[0] = window.innerWidth / 2;
-		_size[1] = window.innerHeight / 2;
+		// Set the viewport (cached by Renderer.resize to avoid layout queries)
+		_size[0] = (Mouse.screen.width || window.innerWidth) * 0.5;
+		_size[1] = (Mouse.screen.height || window.innerHeight) * 0.5;
 
 		// Project point to scene
 		vec4.transformMat4(_pos, _pos, matrix);
 
 		// Calculate position
 		const z = _pos[3] === 0.0 ? 1.0 : 1.0 / _pos[3];
-		_pos[0] = _size[0] + Math.round(_size[0] * (_pos[0] * z));
-		_pos[1] = _size[1] - Math.round(_size[1] * (_pos[1] * z));
+		const px = _size[0] + Math.round(_size[0] * (_pos[0] * z));
+		const py = _size[1] - Math.round(_size[1] * (_pos[1] * z));
 
-		ui.style.top = (_pos[1] | 0) + 'px';
-		ui.style.left = ((_pos[0] - ui.clientWidth / 2) | 0) + 'px';
+		// Use fixed half-width (EntityRoom.css :host width = 140px) and GPU-composited
+		// translate3d instead of writing style.top + reading clientWidth (forced layout).
+		const x = (px - ROOM_HALF_WIDTH) | 0;
+		const y = py | 0;
+		if (x !== this._lastX || y !== this._lastY) {
+			this._lastX = x;
+			this._lastY = y;
+			ui.style.transform = `translate3d(${x}px,${y}px,0)`;
+		}
 	}
 }
 

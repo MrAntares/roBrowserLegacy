@@ -10,10 +10,25 @@
  */
 
 /**
+ * Cached frame tick updated once per animation frame by Renderer.
+ * Falls back to Date.now() when 0 (outside active render loop or in tests).
+ * @var {number}
+ */
+let _cachedTick = 0;
+
+/**
  * Object stored in cache
  * @var MemoryItem
  */
 class MemoryItem {
+	/**
+	 * Update the shared frame tick so hot-path cache reads avoid per-read Date.now() syscalls.
+	 *
+	 * @param {number} tick
+	 */
+	static setTick(tick) {
+		_cachedTick = tick || 0;
+	}
 	/**
 	 * Data of the cached Item
 	 * @var mixed
@@ -61,7 +76,7 @@ class MemoryItem {
 	 * @return mixed
 	 */
 	get data() {
-		this.lastTimeUsed = Date.now();
+		this.lastTimeUsed = _cachedTick || Date.now();
 		return this._data;
 	}
 

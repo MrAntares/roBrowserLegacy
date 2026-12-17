@@ -133,6 +133,13 @@ function newVertex() {
 	return { x: 0, y: 0, z: 0, rhw: 1, u: 0, v: 0, diffuse: 0 };
 }
 
+const MAX_ENTRY_POOL = 4096;
+const _entryPool = [];
+
+/** Reusable flat upload buffer & run list for drawQueue (avoids per-run Float32Array/string allocations) */
+let _drawBuf = new Float32Array(STRIDE * 3 * 256);
+const _drawRuns = [];
+
 /**
  * One draw queue: triangles appended as flat vertex data, drawn in runs that
  * share a texture and blend.
@@ -148,7 +155,17 @@ class Queue {
 	 * @param {Array<object>} [v] its three vertices (default triangle.vertices)
 	 */
 	push(triangle, depth, v = triangle.vertices) {
-		const data = new Float32Array(STRIDE * 3);
+		const entry = _entryPool.length
+			? _entryPool.pop()
+			: {
+					data: new Float32Array(STRIDE * 3),
+					texture: null,
+					sourceBlend: 0,
+					destinationBlend: 0,
+					depthFlags: 1,
+					depth: 0
+				};
+		const data = entry.data;
 		for (let i = 0; i < 3; ++i) {
 			const o = i * STRIDE;
 			const color = v[i].diffuse >>> 0;
@@ -163,20 +180,23 @@ class Queue {
 			data[o + 8] = (color & 0xff) / 255;
 			data[o + 9] = ((color >>> 24) & 0xff) / 255;
 		}
-		this.entries.push({
-			data,
-			// a CTexture handle (CppRuntime) is drawn by its name
-			texture: typeof triangle.texture === 'object' ? triangle.texture.name : triangle.texture,
-			sourceBlend: triangle.sourceBlend,
-			destinationBlend: triangle.destinationBlend,
-			// RenderCommand::depthFlags: depthTest (low byte), commandMode (high byte)
-			depthFlags: triangle.depthFlags === undefined ? 1 : triangle.depthFlags,
-			depth
-		});
+		// a CTexture handle (CppRuntime) is drawn by its name
+		entry.texture = typeof triangle.texture === 'object' ? triangle.texture.name : triangle.texture;
+		entry.sourceBlend = triangle.sourceBlend;
+		entry.destinationBlend = triangle.destinationBlend;
+		// RenderCommand::depthFlags: depthTest (low byte), commandMode (high byte)
+		entry.depthFlags = triangle.depthFlags === undefined ? 1 : triangle.depthFlags;
+		entry.depth = depth;
+		this.entries.push(entry);
 	}
 
 	clear() {
-		this.entries.length = 0;
+		const entries = this.entries;
+		for (let i = 0; i < entries.length && _entryPool.length < MAX_ENTRY_POOL; ++i) {
+			entries[i].texture = null;
+			_entryPool.push(entries[i]);
+		}
+		entries.length = 0;
 	}
 }
 
@@ -841,54 +861,112 @@ function drawQueue(gl, queue, mode) {
 	}
 	gl.uniform1i(uniform.uAlphaLess, !!mode.less);
 
-	const blendOf = entry => {
-		if (mode.nearAlpha && entry.depth >= 0.99) {
-			return [gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA];
+	// Pack all renderable triangles into a single flat upload buffer and split into contiguous runs
+	// using direct field comparison (no per-entry strings, arrays, or per-run Float32Array allocations).
+	const entryFloats = STRIDE * 3;
+	const neededFloats = entries.length * entryFloats;
+	if (_drawBuf.length < neededFloats) {
+		let nextLen = _drawBuf.length || entryFloats * 256;
+		while (nextLen < neededFloats) {
+			nextLen *= 2;
 		}
-		if (mode.custom) {
+		_drawBuf = new Float32Array(nextLen);
+	}
+
+	let runCount = 0;
+	let vertexOffset = 0;
+	let floatOffset = 0;
+	let curRun = null;
+
+	const useNearAlpha = !!mode.nearAlpha;
+	const useCustom = !!mode.custom;
+	const perCommandWrite = !!mode.perCommandWrite;
+	const fixedWrite = !!mode.write;
+	const perCommandRef = !!mode.perCommandRef;
+	const fixedRef = mode.ref || 1;
+	const modeSrc = mode.src;
+	const modeDst = mode.dst;
+
+	for (let i = 0; i < entries.length; ++i) {
+		const entry = entries[i];
+		const texture = _textures.get(entry.texture);
+		if (!texture) {
+			continue;
+		}
+
+		let src, dst;
+		if (useNearAlpha && entry.depth >= 0.99) {
+			src = gl.SRC_ALPHA;
+			dst = gl.ONE_MINUS_SRC_ALPHA;
+		} else if (useCustom) {
 			// gl.ZERO is 0: D3DBLEND_ZERO (1) must not fall back (Shadow Clock's kagekakusi darkens with
 			// ZERO / INVSRCALPHA; with `||` its smoke drew as the texture's green)
-			return [
-				_blend[entry.sourceBlend] ?? gl.SRC_ALPHA,
-				_blend[entry.destinationBlend] ?? gl.ONE_MINUS_SRC_ALPHA
-			];
+			src = _blend[entry.sourceBlend] ?? gl.SRC_ALPHA;
+			dst = _blend[entry.destinationBlend] ?? gl.ONE_MINUS_SRC_ALPHA;
+		} else {
+			src = modeSrc;
+			dst = modeDst;
 		}
-		return [mode.src, mode.dst];
-	};
-	const writeOf = entry => (mode.perCommandWrite ? writesDepth(entry) : !!mode.write);
-	const refOf = entry => (mode.perCommandRef && writesDepth(entry) ? 1 : mode.ref || 1);
 
-	let run = [];
-	let runKey = null;
-	const drawRun = () => {
-		if (!run.length) {
-			return;
-		}
-		const first = run[0];
-		const texture = _textures.get(first.texture);
-		if (texture) {
-			const data = new Float32Array(run.length * STRIDE * 3);
-			run.forEach((entry, i) => data.set(entry.data, i * STRIDE * 3));
-			gl.bindTexture(gl.TEXTURE_2D, texture);
-			const [src, dst] = blendOf(first);
-			gl.blendFunc(src, dst);
-			gl.depthMask(writeOf(first));
-			gl.uniform1f(uniform.uAlphaRef, refOf(first));
-			gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
-			gl.drawArrays(gl.TRIANGLES, 0, run.length * 3);
-		}
-		run = [];
-	};
+		const write = perCommandWrite ? writesDepth(entry) : fixedWrite;
+		const ref = perCommandRef && writesDepth(entry) ? 1 : fixedRef;
 
-	for (const entry of entries) {
-		const key = `${entry.texture}|${blendOf(entry).join(',')}|${writeOf(entry)}|${refOf(entry)}`;
-		if (key !== runKey) {
-			drawRun();
-			runKey = key;
+		_drawBuf.set(entry.data, floatOffset);
+		floatOffset += entryFloats;
+
+		if (
+			!curRun ||
+			curRun.texture !== texture ||
+			curRun.src !== src ||
+			curRun.dst !== dst ||
+			curRun.write !== write ||
+			curRun.ref !== ref
+		) {
+			curRun =
+				_drawRuns[runCount] ||
+				(_drawRuns[runCount] = { texture: null, src: 0, dst: 0, write: false, ref: 1, first: 0, count: 0 });
+			runCount++;
+			curRun.texture = texture;
+			curRun.src = src;
+			curRun.dst = dst;
+			curRun.write = write;
+			curRun.ref = ref;
+			curRun.first = vertexOffset;
+			curRun.count = 0;
 		}
-		run.push(entry);
+
+		curRun.count += 3;
+		vertexOffset += 3;
 	}
-	drawRun();
+
+	if (runCount > 0) {
+		gl.bufferData(gl.ARRAY_BUFFER, _drawBuf.subarray(0, floatOffset), gl.STREAM_DRAW);
+
+		let lastTex = null;
+		let lastSrc = -1;
+		let lastDst = -1;
+		let lastWrite = null;
+		let lastRef = -1;
+
+		for (let r = 0; r < runCount; ++r) {
+			const run = _drawRuns[r];
+			if (run.texture !== lastTex) {
+				gl.bindTexture(gl.TEXTURE_2D, (lastTex = run.texture));
+			}
+			if (run.src !== lastSrc || run.dst !== lastDst) {
+				gl.blendFunc((lastSrc = run.src), (lastDst = run.dst));
+			}
+			if (run.write !== lastWrite) {
+				gl.depthMask((lastWrite = run.write));
+			}
+			if (run.ref !== lastRef) {
+				gl.uniform1f(uniform.uAlphaRef, (lastRef = run.ref));
+			}
+			gl.drawArrays(gl.TRIANGLES, run.first, run.count);
+			run.texture = null;
+		}
+	}
+
 	if (mode.wrap && gl.bindSampler) {
 		gl.bindSampler(0, null);
 	}

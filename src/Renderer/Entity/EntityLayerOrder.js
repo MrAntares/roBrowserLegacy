@@ -22,6 +22,7 @@ export const LAYER = {
 };
 
 const SEX_NAMES = ['\xbf\xa9', '\xb3\xb2'];
+const _imfPathCache = new Map();
 
 /**
  * @param {number} job - the job whose body is drawn
@@ -29,9 +30,21 @@ const SEX_NAMES = ['\xbf\xa9', '\xb3\xb2'];
  * @returns {string} path of the job's .imf (EquipmentResourceMgr::GetBodyImfName)
  */
 export function imfPath(job, sex) {
+	const sexIdx = SEX_NAMES[sex] ? sex : 1;
+	if (typeof job === 'number') {
+		const key = job * 4 + sexIdx;
+		let path = _imfPathCache.get(key);
+		if (path === undefined) {
+			const index = job > JOB_SPRITE_INDEX_OFFSET ? job - JOB_SPRITE_INDEX_OFFSET : job;
+			const name = ImfNameTable[index] || IMF_DEFAULT_NAME;
+			path = 'data/imf/' + name + '_' + SEX_NAMES[sexIdx] + '.imf';
+			_imfPathCache.set(key, path);
+		}
+		return path;
+	}
 	const index = job > JOB_SPRITE_INDEX_OFFSET ? job - JOB_SPRITE_INDEX_OFFSET : job;
 	const name = ImfNameTable[index] || IMF_DEFAULT_NAME;
-	return 'data/imf/' + name + '_' + (SEX_NAMES[sex] || SEX_NAMES[1]) + '.imf';
+	return 'data/imf/' + name + '_' + SEX_NAMES[sexIdx] + '.imf';
 }
 
 /**
