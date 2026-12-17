@@ -48,6 +48,7 @@ import CloudWeatherEffect from 'Renderer/Effects/CloudWeatherEffect.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import Navigation from 'UI/Components/Navigation/Navigation.js';
 import TipBox from 'UI/Components/TipBox/TipBox.js';
+import AdventurerAgency from 'UI/Components/AdventurerAgency/AdventurerAgency.js';
 import RankingTypes from 'DB/Jobs/RankingTypes.js';
 
 let aliases = {};
@@ -926,6 +927,16 @@ const CommandStore = {
 		callback: function () {
 			TipBox.toggle();
 		}
+	},
+	agency: {
+		description: "Toggles the Adventurer's Agency.",
+		callback: function () {
+			if (PACKETVER.value >= 20191204) {
+				AdventurerAgency.toggle();
+			}
+			return;
+		},
+		aliases: ['모험가중개소', '중개소']
 	},
 	commands: {
 		description: 'Show available commands.',

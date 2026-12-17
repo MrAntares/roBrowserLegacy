@@ -43,6 +43,21 @@ const _preferences = Preferences.get(
 ShortCutOption.render = () => htmlText;
 
 /**
+ * Show a tab: t_skillbar, t_ui, t_macro or t_gamepad
+ *
+ * @param {string} tab
+ */
+ShortCutOption.selectTab = function selectTab(tab) {
+	const root = this.getRoot();
+	root.querySelectorAll('.selectedtab').forEach(function (el) {
+		el.classList.remove('selectedtab');
+	});
+	root.querySelectorAll('.' + tab).forEach(function (el) {
+		el.classList.add('selectedtab');
+	});
+};
+
+/**
  * Initialize UI
  */
 ShortCutOption.init = function () {
@@ -66,13 +81,7 @@ ShortCutOption.init = function () {
 	closebtn(close);
 	root.querySelectorAll('.tabs button').forEach(function (btn) {
 		btn.addEventListener('click', function () {
-			root.querySelectorAll('.selectedtab').forEach(function (el) {
-				el.classList.remove('selectedtab');
-			});
-			const tab = this.dataset.index;
-			root.querySelectorAll('.' + tab).forEach(function (el) {
-				el.classList.add('selectedtab');
-			});
+			ShortCutOption.selectTab(this.dataset.index);
 		});
 	});
 

@@ -1,0 +1,73 @@
+/*
+ * UIApplyForPartyWnd: 220x190 on bg_agency_register, drawn by Paint.
+ */
+#AgencyApply {
+	width: 220px;
+	height: 190px;
+}
+
+#AgencyApply .leaderLabel,
+#AgencyApply .leader {
+	top: 25px;
+}
+#AgencyApply .levelLabel,
+#AgencyApply .levels {
+	top: 49px;
+}
+#AgencyApply .purposeLabel,
+#AgencyApply .purpose {
+	top: 73px;
+}
+#AgencyApply .jobLabel {
+	top: 97px;
+}
+#AgencyApply .memoLabel,
+#AgencyApply .memo {
+	top: 121px;
+}
+#AgencyApply .leaderLabel,
+#AgencyApply .levelLabel,
+#AgencyApply .purposeLabel,
+#AgencyApply .jobLabel,
+#AgencyApply .memoLabel {
+	left: 10px;
+	width: 48px;
+}
+#AgencyApply .leader {
+	left: 60px;
+	width: 119px;
+}
+#AgencyApply .levels,
+#AgencyApply .purpose,
+#AgencyApply .memo {
+	left: 60px;
+	width: 156px;
+}
+#AgencyApply .role {
+	top: 95px;
+}
+#AgencyApply .role[data-role='0'] {
+	left: 60px;
+}
+#AgencyApply .role[data-role='1'] {
+	left: 78px;
+}
+#AgencyApply .role[data-role='2'] {
+	left: 96px;
+}
+#AgencyApply .role[data-role='3'] {
+	left: 114px;
+}
+
+#AgencyApply .basic {
+	top: 165px;
+}
+#AgencyApply .whisper {
+	left: 51px;
+}
+#AgencyApply .join {
+	left: 108px;
+}
+#AgencyApply .closebutton {
+	left: 173px;
+}

@@ -126,6 +126,7 @@ import BankEngine from './MapEngine/Bank.js';
 import AchievementEngine from './MapEngine/Achievement.js';
 import MovementController from './MapEngine/MovementController.js';
 import ChatRoom from 'UI/Components/ChatRoom/ChatRoom.js';
+import AgencyJoinRequest from 'UI/Components/AdventurerAgency/AgencyJoinRequest.js';
 import { reapplyPlayerStatuses } from 'Renderer/Effects/RagEffect/StatusChange.js';
 
 /**
@@ -932,6 +933,7 @@ function cleanGameUI() {
 	// The dungeon belongs to this character's session (CLoginMode clears
 	// memorialWindowOpen when it connects to a zone server)
 	MemorialDungeon.close();
+	AgencyJoinRequest.clean();
 
 	const tasks = [
 		[BasicInfo, 'remove'],
