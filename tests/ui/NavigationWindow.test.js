@@ -114,6 +114,17 @@ describe('Navigation search', () => {
 		expect(buildNodePaths(states, SEARCH.NPC).length).toBe(0);
 	});
 
+	it("lists a map's monsters under the map only, not under the Mob filter", () => {
+		const states = searchStates(infos, 'prontera field');
+		expect(buildNodePaths(states, SEARCH.MOB)).toEqual([]);
+		const all = buildNodePaths(states, SEARCH.ALL);
+		expect(all.length).toBe(1);
+		expect(all[0].map(index => states[index].name)).toEqual(['prt_fild08', 'Poring']);
+		// a monster found by its own name is still listed
+		const poring = searchStates(infos, 'poring');
+		expect(buildNodePaths(poring, SEARCH.MOB).length).toBe(1);
+	});
+
 	it('puts the group named as the search first (SelectNodePath)', () => {
 		const states = searchStates(infos, 'a');
 		const paths = selectNodePath(buildNodePaths(states, SEARCH.NPC), states, 'Kafra Employee');
