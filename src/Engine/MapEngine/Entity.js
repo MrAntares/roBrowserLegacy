@@ -495,6 +495,8 @@ function onEntityVanish(pkt) {
 				// remove aura on non-PC death
 				if (entity.objecttype !== Entity.TYPE_PC) {
 					entity.aura.remove(EffectManager);
+					// and a champion's effects, which would stay where it fell
+					MonsterSizeEffect.removeEffects(entity._effectiveJob || entity._job, pkt.GID, EffectManager);
 				}
 				if (pkt.type === Entity.VT.DEAD) {
 					EntityManager.removeLife(pkt.GID);

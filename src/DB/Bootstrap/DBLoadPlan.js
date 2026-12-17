@@ -218,7 +218,7 @@ export function createDBLoadPlan(DB, context) {
 
 			// Champion monsters' sizes and effects (CChampionMonsterMgr::Load: System\monster_size_effect_new.lub)
 			const onMonsterSize = onLoad();
-			MonsterSizeEffect.load()
+			MonsterSizeEffect.load(undefined, MonsterSizeEffect.getFiles(usingEnglishProject))
 				.catch(error => console.warn('[MonsterSizeEffect] ', error))
 				.finally(() => onMonsterSize());
 

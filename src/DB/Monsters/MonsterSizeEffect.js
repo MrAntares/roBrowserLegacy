@@ -15,14 +15,20 @@
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 import Client from 'Core/Client.js';
+import { getSystemFileCandidates } from 'DB/Loaders/LuaAliases.js';
 
-/** the client's file first, then the one older clients read */
-export const FILES = [
-	'System/monster_size_effect_new.lub',
-	'System/monster_size_effect_new.lua',
-	'System/monster_size_effect.lub',
-	'System/monster_size_effect.lua'
-];
+/**
+ * The client's file first, then the one older clients read; with the English
+ * Translation Project, each SystemEN copy before its System one
+ */
+export function getFiles(usingEnglishProject = false) {
+	return [
+		...getSystemFileCandidates('System/monster_size_effect_new.lub', usingEnglishProject),
+		...getSystemFileCandidates('System/monster_size_effect.lub', usingEnglishProject)
+	];
+}
+
+export const FILES = getFiles(false);
 
 /** @type {Map<number, {size: number, effects: number[]}>} */
 const items = new Map();
@@ -83,11 +89,11 @@ export function reset() {
  * @param {object} [vm] - lua engine, a new one by default
  * @returns {Promise<boolean>} whether a file was read
  */
-export async function load(vm) {
+export async function load(vm, files = FILES) {
 	reset();
 	let file = null;
 	let path = null;
-	for (const name of FILES) {
+	for (const name of files) {
 		file = await fetchFile(name);
 		if (file) {
 			path = '/' + name;
@@ -189,8 +195,33 @@ export function applyEffects(job, entity, effectManager, shown) {
 	}
 }
 
+/**
+ * Takes a champion's effects off with it (the client's effects die with their
+ * actor): a dead monster's are not left at the spot where it fell
+ */
+export function removeEffects(job, gid, effectManager) {
+	for (const effectId of getEffects(job)) {
+		if (effectId >= 0) {
+			effectManager.remove(null, gid, effectId);
+		}
+	}
+}
+
 export function isLoaded() {
 	return loaded;
 }
 
-export default { FILES, load, reset, addItem, addEffect, isChampion, getSize, getEffects, applyEffects, isLoaded };
+export default {
+	FILES,
+	getFiles,
+	load,
+	reset,
+	addItem,
+	addEffect,
+	isChampion,
+	getSize,
+	getEffects,
+	applyEffects,
+	removeEffects,
+	isLoaded
+};

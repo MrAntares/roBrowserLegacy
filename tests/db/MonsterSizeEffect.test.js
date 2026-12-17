@@ -91,6 +91,26 @@ describe('Champion monsters (CChampionMonsterMgr, monster_size_effect_new.lub)',
 		expect(MonsterSizeEffect.getSize(3626)).toBe(2);
 	});
 
+	it('reads the SystemEN table with the English Translation Project', async () => {
+		files['SystemEN/monster_size_effect.lub'] = new TextEncoder().encode(SCRIPT);
+		expect(await MonsterSizeEffect.load(await vm())).toBe(false);
+		expect(await MonsterSizeEffect.load(await vm(), MonsterSizeEffect.getFiles(true))).toBe(true);
+		expect(MonsterSizeEffect.getSize(3626)).toBe(2);
+		expect(MonsterSizeEffect.getFiles(true).indexOf('SystemEN/monster_size_effect.lub')).toBeLessThan(
+			MonsterSizeEffect.getFiles(true).indexOf('System/monster_size_effect.lub')
+		);
+	});
+
+	it('takes a dead champion\'s effects off with it', async () => {
+		files['System/monster_size_effect_new.lub'] = new TextEncoder().encode(SCRIPT);
+		await MonsterSizeEffect.load(await vm());
+		const effects = fakeEffects();
+		MonsterSizeEffect.removeEffects(1039, 7, effects);
+		expect(effects.removed).toEqual([678, 679, 680]);
+		MonsterSizeEffect.removeEffects(1002, 8, effects);
+		expect(effects.removed).toEqual([678, 679, 680]);
+	});
+
 	it('starts the missing effects while shown and deletes them while hidden (ApplyEffects)', async () => {
 		files['System/monster_size_effect_new.lub'] = new TextEncoder().encode(SCRIPT);
 		await MonsterSizeEffect.load(await vm());
