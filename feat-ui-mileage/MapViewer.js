@@ -276490,7 +276490,7 @@ var init_PCGoldTimer$1 = __esmMin((() => {
 			container.addEventListener("click", onClickPCGoldTimer);
 			container.addEventListener("mouseenter", () => {
 				const rect = container.getBoundingClientRect();
-				showButtonTooltip(DB.getMessage(MSI_MILEAGE_HELP).replace("%d", MAX_GOLDPC_VAR), rect.left + 10, rect.top - 20);
+				showButtonTooltip(DB.getClientMessage("MSI_MILEAGE_HELP", MSI_MILEAGE_HELP, "You can accumulate points of Internet cafe Gold up to %d points maximum.").replace("%d", MAX_GOLDPC_VAR), rect.left + 10, rect.top - 20);
 			});
 			container.addEventListener("mouseleave", hideButtonTooltip);
 		}
