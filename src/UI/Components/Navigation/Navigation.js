@@ -1389,6 +1389,24 @@ function getNavigationMapPreviewPath(mapName) {
 	return 'data/texture/' + bmpPath;
 }
 
+/**
+ * Shows a search result's markers. A guide that is running keeps its route
+ * (the route list reads it): the markers go over it instead of replacing it.
+ */
+function publishSearchDetail(detail) {
+	const current = getNavigationRoute();
+	if (current && current.active && !current.searchOnly) {
+		detail = Object.assign({}, current, {
+			targetType: detail.targetType,
+			targetName: detail.targetName,
+			targetSpawns: detail.targetSpawns,
+			targetEntries: detail.targetEntries
+		});
+	}
+	setNavigationRoute(detail);
+	document.dispatchEvent(new CustomEvent('roBrowserNavigationRouteChanged', { detail }));
+}
+
 function clearWorldMapMonsterSearchMarkers() {
 	if (typeof window === 'undefined') {
 		return;
@@ -1466,13 +1484,7 @@ function publishWorldMapSearchResult(result, allResults) {
 			points: []
 		};
 
-		setNavigationRoute(detail);
-
-		document.dispatchEvent(
-			new CustomEvent('roBrowserNavigationRouteChanged', {
-				detail: detail
-			})
-		);
+		publishSearchDetail(detail);
 		return;
 	}
 
@@ -1548,13 +1560,7 @@ function publishWorldMapSearchResult(result, allResults) {
 			points: []
 		};
 
-		setNavigationRoute(detail);
-
-		document.dispatchEvent(
-			new CustomEvent('roBrowserNavigationRouteChanged', {
-				detail: detail
-			})
-		);
+		publishSearchDetail(detail);
 		return;
 	}
 
@@ -2560,8 +2566,9 @@ Navigation.navigateTo = function navigateTo(options) {
 		displayName: displayName,
 		airshipMap: airshipMap,
 		isNpc: !!options.isNpc,
-		// a map without a cell: /navi map -1 -1, a map or a mob found
-		mapOnly: !!options.mapOnly || (Number(options.endX) === -1 && Number(options.endY) === -1)
+		// a map or a mob found: reaching the map ends the guide. /navi map -1 -1
+		// is not one: it guides to the map's centre
+		mapOnly: !!options.mapOnly
 	};
 	const finalTargetChanged =
 		!_finalTargetData ||
