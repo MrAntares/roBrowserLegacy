@@ -80651,6 +80651,17 @@ var init_ShortCutControls = __esmMin((() => {
 		component: "Achievement",
 		cmd: "TOGGLE"
 	};
+	ShortCuts$2.EquipmentProperties = {
+		init: {
+			key: KEYS.Q,
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "EquipmentProperties",
+		cmd: "TOGGLE"
+	};
 	ShortCuts$2.TipBox = {
 		init: {
 			key: KEYS.D,
@@ -107798,12 +107809,12 @@ var init_wasmoon_lua5_1 = __esmMin((() => {
 	};
 }));
 // src/DB/Effects/MapSkyData.js
-function fetchFile$6(path) {
+function fetchFile$7(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$7() {
+async function createVm$9() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -107846,24 +107857,24 @@ function parseDump$1(text) {
 * @param {string} luaPath - DB.LUA_PATH
 * @param {object} [vm] - lua engine, a new one by default
 */
-async function load$8(luaPath, vm) {
+async function load$9(luaPath, vm) {
 	const path = luaPath + "mapskydata/mapskydata.lub";
-	const data = await fetchFile$6(path);
+	const data = await fetchFile$7(path);
 	if (!data) return false;
-	vm = vm || await createVm$7();
+	vm = vm || await createVm$9();
 	vm.mountFile(path, data);
 	try {
 		await vm.doFile(path);
 		let text = await vm.doString(DUMP$1);
 		if (text instanceof Uint8Array) text = new TextDecoder().decode(text);
 		Object.assign(skies, parseDump$1(String(text)));
-		loaded$1 = true;
+		loaded$2 = true;
 	} catch (error) {
 		console.warn("[MapSkyData] ", error);
 	} finally {
 		vm.unmountFile(path);
 	}
-	return loaded$1;
+	return loaded$2;
 }
 /**
 * The sky of a map, as CMapSkyMgr::Apply reads it
@@ -107873,7 +107884,7 @@ async function load$8(luaPath, vm) {
 * the lua does not list gets `{ exists: false }`: a black background and nothing else
 */
 function get$3(mapname) {
-	if (!loaded$1) return null;
+	if (!loaded$2) return null;
 	const key = String(mapname).toLowerCase().replace(/\.gat$/, ".rsw");
 	return skies[key] || { exists: false };
 }
@@ -107883,12 +107894,12 @@ function get$3(mapname) {
 function names$1() {
 	return Object.keys(skies);
 }
-var skies, loaded$1, CLOUD_FIELDS, DUMP$1, MapSkyData_default;
+var skies, loaded$2, CLOUD_FIELDS, DUMP$1, MapSkyData_default;
 var init_MapSkyData = __esmMin((() => {
 	init_Client();
 	init_preload_helper();
 	skies = {};
-	loaded$1 = false;
+	loaded$2 = false;
 	CLOUD_FIELDS = [
 		"count",
 		"range",
@@ -107935,14 +107946,14 @@ end
 return table.concat(lines, '\\n')
 `;
 	MapSkyData_default = {
-		load: load$8,
+		load: load$9,
 		get: get$3,
 		parseDump: parseDump$1,
 		names: names$1
 	};
 }));
 // src/DB/Items/RobeLayer.js
-function fetchFile$5(path) {
+function fetchFile$6(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
@@ -107953,7 +107964,7 @@ function fetchFile$5(path) {
 * @returns {Promise<boolean>} whether it ran
 */
 async function runFile$1(vm, path) {
-	const data = await fetchFile$5(path);
+	const data = await fetchFile$6(path);
 	if (!data) return false;
 	vm.mountFile(path, data);
 	try {
@@ -107988,7 +107999,7 @@ function bind$2(vm, useNew) {
 	state$1.topCache.clear();
 	state$1.helmCache.clear();
 }
-async function createVm$6() {
+async function createVm$8() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -108001,7 +108012,7 @@ async function createVm$6() {
 /**
 * Forget the last server's lua: no placement (the caller's own guess) and no robe alpha
 */
-function reset$3() {
+function reset$4() {
 	state$1.robeAlpha.clear();
 	state$1.drawOnTop = null;
 	state$1.isTopLayer = null;
@@ -108016,9 +108027,9 @@ function reset$3() {
 * @param {string} luaPath - DB.LUA_PATH
 * @param {object} [vm] - lua engine, a new one by default
 */
-async function load$7(luaPath, vm) {
-	reset$3();
-	vm = vm || await createVm$6();
+async function load$8(luaPath, vm) {
+	reset$4();
+	vm = vm || await createVm$8();
 	for (const file of DATA_FILES) await runFile$1(vm, luaPath + file);
 	const useNew = await runFile$1(vm, luaPath + "spreditinfo/_new_2dlayerdir_f.lub");
 	if (useNew) for (const file of NEW_FILES) await runFile$1(vm, luaPath + file);
@@ -108169,8 +108180,8 @@ var init_RobeLayer = __esmMin((() => {
 		helmCache: /* @__PURE__ */ new Map()
 	};
 	RobeLayer_default = {
-		load: load$7,
-		reset: reset$3,
+		load: load$8,
+		reset: reset$4,
 		bind: bind$2,
 		drawOnTop,
 		isTopLayer,
@@ -108182,12 +108193,12 @@ var init_RobeLayer = __esmMin((() => {
 	};
 }));
 // src/DB/Items/DoramItemOffset.js
-function fetchFile$4(path) {
+function fetchFile$5(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$5() {
+async function createVm$7() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -108200,7 +108211,7 @@ async function createVm$5() {
 /**
 * Forget the last server's offsets
 */
-function reset$2() {
+function reset$3() {
 	offsets.clear();
 }
 /**
@@ -108220,11 +108231,11 @@ function setOffsets(list) {
 * @param {object} [vm] - lua engine, a new one by default
 * @return {Promise<number>} the offsets read
 */
-async function load$6(luaPath, vm) {
-	reset$2();
-	vm = vm || await createVm$5();
-	for (const file of FILES$4) {
-		const data = await fetchFile$4(luaPath + file);
+async function load$7(luaPath, vm) {
+	reset$3();
+	vm = vm || await createVm$7();
+	for (const file of FILES$5) {
+		const data = await fetchFile$5(luaPath + file);
 		if (!data) return 0;
 		vm.mountFile(file, data);
 		try {
@@ -108259,15 +108270,15 @@ function itemDirection(direction, headDir) {
 function offset(view, direction, sex) {
 	return offsets.get(`${view}:${direction}:${sex}`) || null;
 }
-var FILES$4, offsets, DoramItemOffset_default;
+var FILES$5, offsets, DoramItemOffset_default;
 var init_DoramItemOffset = __esmMin((() => {
 	init_Client();
 	init_preload_helper();
-	FILES$4 = ["offsetitempos/offsetitempos_f.lub", "offsetitempos/offsetitempos.lub"];
+	FILES$5 = ["offsetitempos/offsetitempos_f.lub", "offsetitempos/offsetitempos.lub"];
 	offsets = /* @__PURE__ */ new Map();
 	DoramItemOffset_default = {
-		load: load$6,
-		reset: reset$2,
+		load: load$7,
+		reset: reset$3,
 		offset,
 		itemDirection,
 		setOffsets
@@ -108631,12 +108642,12 @@ var init_ShadowTable = __esmMin((() => {
 	};
 }));
 // src/DB/Monsters/ShadowFactor.js
-function fetchFile$3(path) {
+function fetchFile$4(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$4() {
+async function createVm$6() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -108676,15 +108687,15 @@ function parseDump(text) {
 function apply$1(dump) {
 	Object.assign(factors, dump.factors);
 	Object.assign(radii, dump.radii);
-	loaded = true;
+	loaded$1 = true;
 }
 /**
 * Forget the last server's tables: back to the built-in ShadowTable
 */
-function reset$1() {
+function reset$2() {
 	for (const job in factors) delete factors[job];
 	for (const job in radii) delete radii[job];
-	loaded = false;
+	loaded$1 = false;
 }
 /**
 * Load the tables
@@ -108692,22 +108703,22 @@ function reset$1() {
 * @param {string} luaPath - DB.LUA_PATH
 * @param {object} [vm] - lua engine, a new one by default
 */
-async function load$5(luaPath, vm) {
-	reset$1();
-	const files = await Promise.all(FILES$3.map((name) => fetchFile$3(luaPath + name)));
+async function load$6(luaPath, vm) {
+	reset$2();
+	const files = await Promise.all(FILES$4.map((name) => fetchFile$4(luaPath + name)));
 	if (!files[4] || !files[5]) return false;
-	vm = vm || await createVm$4();
+	vm = vm || await createVm$6();
 	const mounted = [];
 	try {
-		for (let i = 0; i < FILES$3.length; i++) {
+		for (let i = 0; i < FILES$4.length; i++) {
 			if (!files[i]) continue;
-			const path = luaPath + FILES$3[i];
+			const path = luaPath + FILES$4[i];
 			vm.mountFile(path, files[i]);
 			mounted.push(path);
 			try {
 				await vm.doFile(path);
 			} catch (error) {
-				console.warn("[ShadowFactor] " + FILES$3[i], error);
+				console.warn("[ShadowFactor] " + FILES$4[i], error);
 			}
 		}
 		let text = await vm.doString(DUMP);
@@ -108718,7 +108729,7 @@ async function load$5(luaPath, vm) {
 	} finally {
 		mounted.forEach((path) => vm.unmountFile(path));
 	}
-	return loaded;
+	return loaded$1;
 }
 /**
 * The shadow size of a job (CSession::GetNpcLocationRadius)
@@ -108727,16 +108738,16 @@ async function load$5(luaPath, vm) {
 * @returns {number}
 */
 function get$2(job) {
-	if (!loaded) return job in ShadowTable_default ? ShadowTable_default[job] : 1;
+	if (!loaded$1) return job in ShadowTable_default ? ShadowTable_default[job] : 1;
 	if (radii[job]) return radii[job] * 2 + 1;
 	return job in factors ? factors[job] : 1;
 }
-var FILES$3, DUMP, factors, radii, loaded, ShadowFactor_default;
+var FILES$4, DUMP, factors, radii, loaded$1, ShadowFactor_default;
 var init_ShadowFactor = __esmMin((() => {
 	init_Client();
 	init_ShadowTable();
 	init_preload_helper();
-	FILES$3 = [
+	FILES$4 = [
 		"datainfo/npcidentity.lub",
 		"datainfo/jobidentity.lub",
 		"datainfo/npclocationradius.lub",
@@ -108756,13 +108767,294 @@ return table.concat(f, ',') .. '|' .. table.concat(r, ',')
 `;
 	factors = {};
 	radii = {};
-	loaded = false;
+	loaded$1 = false;
 	ShadowFactor_default = {
-		load: load$5,
-		reset: reset$1,
+		load: load$6,
+		reset: reset$2,
 		get: get$2,
 		parseDump,
 		apply: apply$1
+	};
+}));
+// src/DB/Loaders/LuaAliases.js
+function expandExtensionPair(path) {
+	if (/\.lua$/i.test(path)) return [path, path.replace(/\.lua$/i, ".lub")];
+	if (/\.lub$/i.test(path)) return [path, path.replace(/\.lub$/i, ".lua")];
+	return [path + ".lub", path + ".lua"];
+}
+function dedupePaths(paths) {
+	const seen = /* @__PURE__ */ new Set();
+	const result = [];
+	for (let i = 0; i < paths.length; i++) {
+		const p = paths[i];
+		if (p && !seen.has(p)) {
+			seen.add(p);
+			result.push(p);
+		}
+	}
+	return result;
+}
+function getEnglishProjectAliases(basePath) {
+	const normalized = basePath.replace(/\\/g, "/");
+	const withoutExt = normalized.replace(/\.(lub|lua)$/i, "");
+	const mapped = ENGLISH_PROJECT_PATHS[withoutExt.toLowerCase()];
+	if (mapped) return expandExtensionPair(mapped);
+	if (/^system\//i.test(normalized)) return expandExtensionPair(normalized.replace(/^system\//i, "SystemEN/"));
+	return [];
+}
+function getSystemFileCandidates(basePath, useEnglishProject = false) {
+	const normalized = basePath.replace(/\\/g, "/");
+	const standard = expandExtensionPair(normalized);
+	if (useEnglishProject) return dedupePaths([...getEnglishProjectAliases(normalized), ...standard]);
+	return standard;
+}
+function getSystemAliases(basePath, useEnglishProject = false, extraFallbacks = []) {
+	const normalizedBase = basePath.replace(/\\/g, "/").replace(/\.(lub|lua)$/i, "");
+	const suffixes = [
+		"",
+		"_true",
+		"_sak",
+		"_Sakray"
+	];
+	const extensions = [".lub", ".lua"];
+	const fileList = [];
+	if (useEnglishProject) fileList.push(...getEnglishProjectAliases(basePath));
+	if (Array.isArray(extraFallbacks) && extraFallbacks.length > 0) fileList.push(...extraFallbacks);
+	for (let s = 0; s < suffixes.length; s++) for (let e = 0; e < extensions.length; e++) fileList.push(normalizedBase + suffixes[s] + extensions[e]);
+	return dedupePaths(fileList);
+}
+function tryLoadLuaAliases(rFunc, files, callBack, onEnd, loadAll = false) {
+	const totalFiles = files.length;
+	if (totalFiles === 0) {
+		if (typeof onEnd === "function") onEnd();
+		return;
+	}
+	const normalizedFiles = files.slice();
+	let finishedCount = 0;
+	let failedCount = 0;
+	const trackedOnEnd = (isSuccess) => {
+		finishedCount++;
+		if (!isSuccess) failedCount++;
+		if (finishedCount === totalFiles || isSuccess && !loadAll) {
+			if (failedCount === totalFiles) console.error(`[tryLoadLuaAliases] ERROR: All ${totalFiles} tryes to find ${normalizedFiles[0]} failed. Verify your ${normalizedFiles[0]} filename.`);
+			if (typeof onEnd === "function") onEnd();
+		}
+	};
+	function tryNext(index) {
+		if (index >= totalFiles) return;
+		if (normalizedFiles[index].indexOf("System/") !== 0 && normalizedFiles[index].indexOf("SystemEN/") !== 0 && normalizedFiles[index].indexOf("System\\") !== 0 && normalizedFiles[index].indexOf("SystemEN\\") !== 0) normalizedFiles[index] = "System/" + normalizedFiles[index];
+		rFunc(normalizedFiles[index], callBack, (isSuccess) => {
+			trackedOnEnd(isSuccess);
+			if (isSuccess && loadAll || !isSuccess) tryNext(index + 1);
+		});
+	}
+	tryNext(0);
+}
+var ENGLISH_PROJECT_PATHS;
+var init_LuaAliases = __esmMin((() => {
+	ENGLISH_PROJECT_PATHS = Object.freeze({
+		"system/iteminfo": "SystemEN/iteminfo.lua",
+		"system/achievement_list": "SystemEN/achievements.lub",
+		"system/monster_size_effect": "SystemEN/monster_size_effect.lub",
+		"system/towninfo": "SystemEN/Towninfo.lub",
+		"system/petevolutioncln": "SystemEN/PetEvolution.lub",
+		"system/tipbox": "SystemEN/tipbox.lub",
+		"system/checkattendance": "SystemEN/CheckAttendance.lub",
+		"system/privateairplane": "SystemEN/PrivateAirplane.lub",
+		"system/mapinfo": "SystemEN/mapInfo.lub",
+		"system/ongoingquestinfolist": "SystemEN/OngoingQuests",
+		"system/recommendedquestinfolist": "SystemEN/RecommendedQuests",
+		"system/spopup": "SystemEN/spopup.lub",
+		"system/changematerial": "SystemEN/ChangeMaterial.lub",
+		"system/questclassificationinfo": "SystemEN/QuestClassificationInfo.lub",
+		"system/sign_data": "SystemEN/Sign_Data.lub",
+		"system/rune/rune_desc": "SystemEN/Rune/desc.lub",
+		"system/rune/runeset_desc": "SystemEN/Rune/set_desc.lub",
+		"system/rune/itemdecom": "SystemEN/Rune/itemDecom.lub",
+		"system/rune/rune_info": "SystemEN/Rune/info.lub",
+		"system/rune/runeset_info": "SystemEN/Rune/set_info.lub",
+		"system/rune/runesystem_table": "SystemEN/Rune/System_table.lub",
+		"system/rune/runesystemid": "SystemEN/Rune/systemid.lub",
+		"system/rune/runesysteminfo": "SystemEN/Rune/systemInfo",
+		"system/rune/runeset_reward": "SystemEN/Rune/set_reward.lub"
+	});
+}));
+// src/DB/Monsters/MonsterSizeEffect.js
+/**
+* The client's file first, then the one older clients read; with the English
+* Translation Project, each SystemEN copy before its System one
+*/
+function getFiles(usingEnglishProject = false) {
+	return [...getSystemFileCandidates("System/monster_size_effect_new.lub", usingEnglishProject), ...getSystemFileCandidates("System/monster_size_effect.lub", usingEnglishProject)];
+}
+function fetchFile$3(path) {
+	return new Promise((resolve) => {
+		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
+	});
+}
+async function createVm$5() {
+	const wasmUrl = (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default;
+	return (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
+}
+/**
+* CChampionMonsterMgr::AddItem: a job's size (the first one kept, as std::map::insert does)
+*
+* @param {number} job
+* @param {number} size
+*/
+function addItem$2(job, size) {
+	if (!items.has(job)) items.set(job, {
+		size: Math.fround(size),
+		effects: []
+	});
+}
+/**
+* CChampionMonsterMgr::AddEffect: an effect for a job that has a size (ignored otherwise)
+*
+* @param {number} job
+* @param {number} effect
+*/
+function addEffect(job, effect) {
+	const item = items.get(job);
+	if (item) item.effects.push(effect);
+}
+/**
+* Forget the last server's table
+*/
+function reset$1() {
+	items.clear();
+	loaded = false;
+}
+/**
+* Run the client's file: AddItem and AddEffect as the client registers them, then main()
+*
+* @param {object} [vm] - lua engine, a new one by default
+* @returns {Promise<boolean>} whether a file was read
+*/
+async function load$5(vm, files = FILES$3) {
+	reset$1();
+	let file = null;
+	let path = null;
+	for (const name of files) {
+		file = await fetchFile$3(name);
+		if (file) {
+			path = "/" + name;
+			break;
+		}
+	}
+	if (!file) return false;
+	vm = vm || await createVm$5();
+	vm.global.set("AddItem", (job, size) => {
+		if (typeof job !== "number" || typeof size !== "number") return [false, "argument is must number"];
+		addItem$2(job | 0, size);
+		return [true, "good"];
+	});
+	vm.global.set("AddEffect", (job, effect) => {
+		if (typeof job !== "number" || typeof effect !== "number") return [false, "argument is must number"];
+		addEffect(job | 0, effect | 0);
+		return [true, "good"];
+	});
+	vm.mountFile(path, file);
+	try {
+		await vm.doFile(path);
+		await vm.doString("local ok, msg = main() if type(msg) ~= 'string' then error('second return value is not string...') end if not ok then error('error found :' .. msg) end");
+		loaded = true;
+	} catch (error) {
+		console.warn("[MonsterSizeEffect] " + path, error);
+		reset$1();
+	} finally {
+		vm.unmountFile(path);
+	}
+	return loaded;
+}
+/**
+* CChampionMonsterMgr::IsChampion
+*
+* @param {number} job
+* @returns {boolean}
+*/
+function isChampion(job) {
+	return items.has(job);
+}
+/**
+* CChampionMonsterMgr::GetValue: the job's size, 0 when it has none
+*
+* @param {number} job
+* @returns {number}
+*/
+function getSize$2(job) {
+	const item = items.get(job);
+	return item ? item.size : 0;
+}
+/**
+* The job's effects (-1 entries included: they spawn nothing)
+*
+* @param {number} job
+* @returns {number[]}
+*/
+function getEffects(job) {
+	const item = items.get(job);
+	return item ? item.effects : [];
+}
+/**
+* CChampionMonsterMgr::ApplyEffects: start the job's effects the actor lacks while it is shown and not
+* cloaked, delete them otherwise
+*
+* @param {number} job
+* @param {object} entity - Renderer/Entity
+* @param {object} effectManager - Renderer/EffectManager
+* @param {boolean} shown - render.visible && render.enabled && !IsCloaking(stateFlags)
+*/
+function applyEffects(job, entity, effectManager, shown) {
+	const effects = getEffects(job);
+	if (!entity || !effects.length) return;
+	for (const effectId of effects) {
+		if (effectId < 0) continue;
+		if (!shown) effectManager.remove(null, entity.GID, effectId);
+		else if (!effectManager.has(entity.GID, effectId)) effectManager.spam({
+			effectId,
+			ownerAID: entity.GID,
+			position: entity.position
+		});
+	}
+}
+/**
+* Takes a champion's effects off with it (the client's effects die with their
+* actor): a dead monster's are not left at the spot where it fell
+*/
+function removeEffects(job, gid, effectManager) {
+	for (const effectId of getEffects(job)) if (effectId >= 0) effectManager.remove(null, gid, effectId);
+}
+function isLoaded$1() {
+	return loaded;
+}
+var FILES$3, items, loaded, MonsterSizeEffect_default;
+var init_MonsterSizeEffect = __esmMin((() => {
+	init_Client();
+	init_LuaAliases();
+	init_preload_helper();
+	FILES$3 = getFiles(false);
+	items = /* @__PURE__ */ new Map();
+	loaded = false;
+	MonsterSizeEffect_default = {
+		FILES: FILES$3,
+		getFiles,
+		load: load$5,
+		reset: reset$1,
+		addItem: addItem$2,
+		addEffect,
+		isChampion,
+		getSize: getSize$2,
+		getEffects,
+		applyEffects,
+		removeEffects,
+		isLoaded: isLoaded$1
 	};
 }));
 // src/DB/Map/ViewPointTable.js
@@ -147265,7 +147557,7 @@ function onTextureAtlasComplete(gl, atlas) {
 function init$14(gl, data) {
 	_vertCount$1 = data.meshVertCount;
 	_width = data.width;
-	_height = data.height;
+	_height$1 = data.height;
 	_shadowMap = data.shadowMap;
 	_lighting = data.lighting || null;
 	if (!_buffer$23) _buffer$23 = gl.createBuffer();
@@ -147324,7 +147616,7 @@ function getLighting(x, y, out) {
 	const columns = _width * 2;
 	const column = Math.floor(x + .5);
 	const row = Math.floor(y + .5);
-	if (column < 0 || column >= columns || row < 0 || row >= _height * 2) return out;
+	if (column < 0 || column >= columns || row < 0 || row >= _height$1 * 2) return out;
 	const o = (column + row * columns) * 3;
 	out[0] = _lighting[o];
 	out[1] = _lighting[o + 1];
@@ -147343,7 +147635,7 @@ function getShadowFactor(x, y) {
 	for (y = -3; y < 3; ++y) for (x = -3; x < 3; ++x) factor += _shadowMap[_x + x + (_y + y) * _width * 8];
 	return factor / 36 / 255;
 }
-var procCanvas$2, procCtx$2, _program$41, _buffer$23, _lightmap, _tileColor, _textureAtlas, _shadowMap, _lighting, _vertCount$1, _width, _height, Ground_default;
+var procCanvas$2, procCtx$2, _program$41, _buffer$23, _lightmap, _tileColor, _textureAtlas, _shadowMap, _lighting, _vertCount$1, _width, _height$1, Ground_default;
 var init_Ground = __esmMin((() => {
 	init_WebGL();
 	init_Texture();
@@ -147362,7 +147654,7 @@ var init_Ground = __esmMin((() => {
 	_lighting = null;
 	_vertCount$1 = 0;
 	_width = 0;
-	_height = 0;
+	_height$1 = 0;
 	Ground_default = {
 		init: init$14,
 		free: free$8,
@@ -149046,7 +149338,7 @@ var init_OccluderFade$1 = __esmMin((() => {
 	OccluderFade_default = "// Fades world geometry lying between the camera and the followed entity\r\n// (third person camera). Included by the model fragment shaders.\r\n//\r\n// uOccluderFadeMode:\r\n//   0 - disabled\r\n//   1 - dither (screen-door, single opaque pass)\r\n//   2 - alpha, opaque pass: discard fragments inside the fade capsule\r\n//   3 - alpha, blend pass: draw only fragments inside the fade capsule, translucent\r\n//   4 - line of sight query: keep only fragments inside the (narrow) capsule,\r\n//       used with an occlusion query to detect geometry covering the entity\r\n\r\nuniform int   uOccluderFadeMode;\r\nuniform vec3  uOccluderFadeEye;\r\nuniform vec3  uOccluderFadeFocus;\r\nuniform float uOccluderFadeRadius;\r\nuniform float uOccluderFadeOpacity;\r\nuniform float uOccluderFadeStrength;\r\n\r\nconst float OCCLUDER_FADE_BAYER[16] = float[16](\r\n	 0.0,  8.0,  2.0, 10.0,\r\n	12.0,  4.0, 14.0,  6.0,\r\n	 3.0, 11.0,  1.0,  9.0,\r\n	15.0,  7.0, 13.0,  5.0\r\n);\r\n\r\n// The faded region is a cylinder of constant radius from the eye to the focus,\r\n// cut by a vertical plane through the focus (so a raised camera never fades\r\n// anything behind the player); it closes over this distance (cells) before it.\r\nconst float OCCLUDER_FADE_END = 0.5;\r\n\r\n// x: distance to the eye->focus axis,\r\n// y: signed horizontal distance past the focus, along the view direction\r\nvec2 occluderFadeCylinder(vec3 worldPos) {\r\n	vec3 axis = uOccluderFadeFocus - uOccluderFadeEye;\r\n	vec3 rel  = worldPos - uOccluderFadeEye;\r\n	float len  = max(length(axis), 0.01);\r\n	float t    = clamp(dot(rel, axis) / (len * len), 0.0, 1.0);\r\n	// cut plane normal: horizontal view direction, tilting back to the view\r\n	// axis as the camera gets steep (a vertical plane is meaningless top-down)\r\n	vec3 level = vec3(axis.x, 0.0, axis.z);\r\n	float flatness = length(level) / len;\r\n	vec3 hdir  = level / max(length(level), 0.01);\r\n	vec3 cut   = normalize(mix(axis / len, hdir, smoothstep(0.3, 0.6, flatness)));\r\n	return vec2(length(rel - axis * t), dot(worldPos - uOccluderFadeFocus, cut));\r\n}\r\n\r\n// 0.0 = untouched, 1.0 = fully inside the cylinder between eye and focus\r\nfloat occluderFadeAmount(vec3 worldPos) {\r\n	vec2 c = occluderFadeCylinder(worldPos);\r\n	float radial = 1.0 - smoothstep(uOccluderFadeRadius * 0.5, uOccluderFadeRadius, c.x);\r\n	float along  = 1.0 - smoothstep(-OCCLUDER_FADE_END, 0.0, c.y);\r\n	return radial * along * uOccluderFadeStrength;\r\n}\r\n\r\n// Applies the fade to the fragment alpha. Returns false when the fragment must be discarded.\r\nbool occluderFade(vec3 worldPos, inout float alpha) {\r\n	if (uOccluderFadeMode == 0) {\r\n		return true;\r\n	}\r\n\r\n	if (uOccluderFadeMode == 4) {\r\n		vec2 c = occluderFadeCylinder(worldPos);\r\n		// stop short of the focus so the floor under the entity does not count\r\n		return c.x < uOccluderFadeRadius && c.y < -0.5;\r\n	}\r\n\r\n	float fade = occluderFadeAmount(worldPos);\r\n	float visibility = 1.0 - fade * (1.0 - uOccluderFadeOpacity);\r\n\r\n	if (uOccluderFadeMode == 1) {\r\n		ivec2 p = ivec2(gl_FragCoord.xy) & 3;\r\n		float threshold = (OCCLUDER_FADE_BAYER[p.x + p.y * 4] + 0.5) / 16.0;\r\n		return visibility > threshold;\r\n	}\r\n\r\n	if (uOccluderFadeMode == 2) {\r\n		return fade < 0.01;\r\n	}\r\n\r\n	if (fade < 0.01) {\r\n		return false;\r\n	}\r\n	alpha *= visibility;\r\n	return true;\r\n}\r\n";
 }));
 // src/Renderer/Map/OccluderFade.js
-var mat4$22, vec3$7, SHADER_INCLUDE, MODE, SETTING, QUERY, QUERY_RADIUS, FADE_IN_MS, FADE_OUT_MS, _inverse, _eye, _queries, _queryPending, _queryHit, _strength, _lastTick$1, OccluderFade;
+var mat4$22, vec3$7, SHADER_INCLUDE, MODE$1, SETTING, QUERY, QUERY_RADIUS, FADE_IN_MS, FADE_OUT_MS, _inverse, _eye, _queries, _queryPending, _queryHit, _strength, _lastTick$1, OccluderFade;
 var init_OccluderFade = __esmMin((() => {
 	init_OccluderFade$1();
 	init_Camera();
@@ -149055,7 +149347,7 @@ var init_OccluderFade = __esmMin((() => {
 	init_gl_matrix();
 	({mat4: mat4$22, vec3: vec3$7} = gl_matrix_default);
 	SHADER_INCLUDE = "// #include OccluderFade.glsl";
-	MODE = {
+	MODE$1 = {
 		OFF: 0,
 		DITHER: 1,
 		ALPHA_OPAQUE: 2,
@@ -149082,7 +149374,7 @@ var init_OccluderFade = __esmMin((() => {
 	_strength = 0;
 	_lastTick$1 = 0;
 	OccluderFade = class OccluderFade {
-		static MODE = MODE;
+		static MODE = MODE$1;
 		static SETTING = SETTING;
 		static QUERY = QUERY;
 		/**
@@ -149172,10 +149464,10 @@ var init_OccluderFade = __esmMin((() => {
 		*/
 		static setUniforms(gl, uniform, mode) {
 			gl.uniform1i(uniform.uOccluderFadeMode, mode);
-			if (mode === MODE.OFF) return;
+			if (mode === MODE$1.OFF) return;
 			gl.uniform3fv(uniform.uOccluderFadeEye, _eye);
 			gl.uniform3fv(uniform.uOccluderFadeFocus, Camera.focus);
-			gl.uniform1f(uniform.uOccluderFadeRadius, mode === MODE.QUERY ? QUERY_RADIUS : GraphicsSettings.occluderFadeRadius);
+			gl.uniform1f(uniform.uOccluderFadeRadius, mode === MODE$1.QUERY ? QUERY_RADIUS : GraphicsSettings.occluderFadeRadius);
 			gl.uniform1f(uniform.uOccluderFadeOpacity, GraphicsSettings.occluderFadeOpacity);
 			gl.uniform1f(uniform.uOccluderFadeStrength, _strength);
 		}
@@ -149194,8 +149486,8 @@ var init_OccluderFade = __esmMin((() => {
 		* @return {number} one of MODE
 		*/
 		static opaqueMode() {
-			if (!OccluderFade.isFading()) return MODE.OFF;
-			return OccluderFade.useAlpha() ? MODE.ALPHA_OPAQUE : MODE.DITHER;
+			if (!OccluderFade.isFading()) return MODE$1.OFF;
+			return OccluderFade.useAlpha() ? MODE$1.ALPHA_OPAQUE : MODE$1.DITHER;
 		}
 		/**
 		* Opaque model pass: untouched, dithered, or with the fade capsule cut out.
@@ -149221,7 +149513,7 @@ var init_OccluderFade = __esmMin((() => {
 		static renderQuery(gl, uniform, draw, slot) {
 			if (!OccluderFade.isActive() || _queryPending[slot]) return;
 			if (!_queries[slot]) _queries[slot] = gl.createQuery();
-			OccluderFade.setUniforms(gl, uniform, MODE.QUERY);
+			OccluderFade.setUniforms(gl, uniform, MODE$1.QUERY);
 			gl.colorMask(false, false, false, false);
 			gl.beginQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE, _queries[slot]);
 			SpriteRenderer.runWithDepth(false, false, true, draw);
@@ -149239,7 +149531,7 @@ var init_OccluderFade = __esmMin((() => {
 		* @param {function} draw issues the draw calls
 		*/
 		static renderBlend(gl, uniform, draw) {
-			OccluderFade.setUniforms(gl, uniform, MODE.ALPHA_BLEND);
+			OccluderFade.setUniforms(gl, uniform, MODE$1.ALPHA_BLEND);
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 			SpriteRenderer.runWithDepth(true, false, true, draw);
 		}
@@ -212852,11 +213144,11 @@ function luaString$2(value, charset = null) {
 	return typeof value === "string" ? value : CodepageManager.decode(value, charset);
 }
 /** lua_tonumber: 0 for what is not a number */
-function luaNumber(value) {
+function luaNumber$1(value) {
 	const number = Number(value);
 	return Number.isFinite(number) ? number : 0;
 }
-function loadFile$2(path) {
+function loadFile$3(path) {
 	return new Promise((resolve, reject) => Client.loadFile(path, resolve, reject));
 }
 /**
@@ -212942,24 +213234,24 @@ var init_TipBoxManager = __esmMin((() => {
 	luaFunctions$1 = {
 		AddTip(...args) {
 			const [id, title, flag, bitmapName] = args.slice(-4);
-			if (luaNumber(id) === 0) return false;
-			const tipId = Math.trunc(luaNumber(id));
+			if (luaNumber$1(id) === 0) return false;
+			const tipId = Math.trunc(luaNumber$1(id));
 			TipBoxManager.maxTipId = Math.max(TipBoxManager.maxTipId, tipId);
 			const entry = TipBoxManager.entry(tipId);
 			entry.title = textString(title);
-			entry.randomEligible = Math.trunc(luaNumber(flag)) === 1;
+			entry.randomEligible = Math.trunc(luaNumber$1(flag)) === 1;
 			entry.bitmapName = luaString$2(bitmapName);
 			return true;
 		},
 		AddImgcoord(...args) {
-			const [id, cell, scalePercent] = args.slice(-3).map(luaNumber);
+			const [id, cell, scalePercent] = args.slice(-3).map(luaNumber$1);
 			const entry = TipBoxManager.entry(Math.trunc(id));
 			entry.imageCell = Math.trunc(cell);
 			entry.imageScalePercent = Math.trunc(scalePercent);
 			return true;
 		},
 		AddPageEx(...args) {
-			const [id, kind, blink, fromX, fromY, toX, toY, duration] = args.slice(-8).map(luaNumber);
+			const [id, kind, blink, fromX, fromY, toX, toY, duration] = args.slice(-8).map(luaNumber$1);
 			if (Math.trunc(kind) !== -1 && Math.trunc(id) > 0) TipBoxManager.entry(Math.trunc(id)).images.push({
 				kind: Math.trunc(kind),
 				blink: Math.trunc(blink),
@@ -212973,11 +213265,11 @@ var init_TipBoxManager = __esmMin((() => {
 		},
 		AddPage(...args) {
 			const [id, text] = args.slice(-2);
-			TipBoxManager.entry(Math.trunc(luaNumber(id))).paragraphs.push(textString(text).replace(/\\n/g, "\n"));
+			TipBoxManager.entry(Math.trunc(luaNumber$1(id))).paragraphs.push(textString(text).replace(/\\n/g, "\n"));
 			return true;
 		},
 		AddIsTag(...args) {
-			const [id, searchable] = args.slice(-2).map(luaNumber);
+			const [id, searchable] = args.slice(-2).map(luaNumber$1);
 			TipBoxManager.entry(Math.trunc(id)).searchable = Math.trunc(searchable) !== 0;
 			return true;
 		}
@@ -213028,7 +213320,7 @@ var init_TipBoxManager = __esmMin((() => {
 		let name = null;
 		let buffer = null;
 		for (const path of TIPBOX_FILES) {
-			buffer = await loadFile$2(path).catch(() => null);
+			buffer = await loadFile$3(path).catch(() => null);
 			if (buffer) {
 				name = path.split("/").pop();
 				break;
@@ -226080,7 +226372,7 @@ function mobAttributeLines(mob, getMessage) {
 	const attributes = mob.y;
 	const property = attributes >>> 16 & 255;
 	const element = property % 10;
-	const lines = [{ text: formatNumber(getMessage(ELEMENT_MESSAGE[element] || MSI$19.PROPERTY0), Math.floor(property / 20)) }, { text: getMessage(RACE_MESSAGE[attributes & 255] || MSI$19.RACE0) }];
+	const lines = [{ text: formatNumber$1(getMessage(ELEMENT_MESSAGE[element] || MSI$19.PROPERTY0), Math.floor(property / 20)) }, { text: getMessage(RACE_MESSAGE[attributes & 255] || MSI$19.RACE0) }];
 	const size = attributes & 65280;
 	lines.push({ text: getMessage(size === 256 ? MSI$19.SCALE1 : size === 512 ? MSI$19.SCALE1 + 1 : MSI$19.SCALE1 + 2) });
 	if (mob.type === 301) lines.push({
@@ -226154,7 +226446,7 @@ function targetLines(state, getMessage) {
 /**
 * sprintf with one %d.
 */
-function formatNumber(format, value) {
+function formatNumber$1(format, value) {
 	return String(format || "").replace(/%d/, String(value));
 }
 /**
@@ -226868,7 +227160,7 @@ function renderSearchView() {
 	const root = Navigation.getRoot && Navigation.getRoot();
 	if (!root) return;
 	const summary = root.querySelector(".summary");
-	summary.textContent = _searchText ? formatNumber(getWindowMessage(MSI$19.SEARCH_02, "Search result[%d]"), _paths.length) : getWindowMessage(MSI$19.SEARCH_01, "Search result");
+	summary.textContent = _searchText ? formatNumber$1(getWindowMessage(MSI$19.SEARCH_02, "Search result[%d]"), _paths.length) : getWindowMessage(MSI$19.SEARCH_01, "Search result");
 	fillNaviList(root.querySelector(".road-list"), routeGroupRows(_paths, _states), _selectedPath, (index) => {
 		selectRoute(index);
 	});
@@ -239149,7 +239441,7 @@ var init_GraphicsOption = __esmMin((() => {
 // src/UI/Components/ShortCutOption/ShortCutOption.html?raw
 var ShortCutOption_default$2;
 var init_ShortCutOption$2 = __esmMin((() => {
-	ShortCutOption_default$2 = "<div id=\"ShortCutOption\" class=\"pt-page-fadeIn1\">\r\n	<div class=\"border\">\r\n		<div class=\"titlebar\" data-background=\"basic_interface/titlebar_mid.bmp\">\r\n			<div class=\"left\"><span class=\"text\">Shortcut key setting window</span></div>\r\n\r\n			<div class=\"right\">\r\n				<button\r\n					class=\"base close\"\r\n					data-background=\"basic_interface/sys_close_off.bmp\"\r\n					data-hover=\"basic_interface/sys_close_on.bmp\"\r\n				></button>\r\n			</div>\r\n\r\n			<div class=\"clear\"></div>\r\n		</div>\r\n\r\n		<div class=\"tabs\">\r\n			<button class=\"t_skillbar selectedtab\" data-index=\"t_skillbar\">Skill Bar</button\r\n			><button class=\"t_ui\" data-index=\"t_ui\">Interface</button\r\n			><button class=\"t_macro\" data-index=\"t_macro\">Macros</button\r\n			><button class=\"t_gamepad\" data-index=\"t_gamepad\">Gamepad</button>\r\n		</div>\r\n		<div class=\"panel\">\r\n			<div class=\"content t_skillbar selectedtab\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Skill bar 1-1</td>\r\n							<td data-button=\"F1_1\" class=\"customize\"></td>\r\n							<td>Skill bar 2-1</td>\r\n							<td data-button=\"F2_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-2</td>\r\n							<td data-button=\"F1_2\" class=\"customize\"></td>\r\n							<td>Skill bar 2-2</td>\r\n							<td data-button=\"F2_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-3</td>\r\n							<td data-button=\"F1_3\" class=\"customize\"></td>\r\n							<td>Skill bar 2-3</td>\r\n							<td data-button=\"F2_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-4</td>\r\n							<td data-button=\"F1_4\" class=\"customize\"></td>\r\n							<td>Skill bar 2-4</td>\r\n							<td data-button=\"F2_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-5</td>\r\n							<td data-button=\"F1_5\" class=\"customize\"></td>\r\n							<td>Skill bar 2-5</td>\r\n							<td data-button=\"F2_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-6</td>\r\n							<td data-button=\"F1_6\" class=\"customize\"></td>\r\n							<td>Skill bar 2-6</td>\r\n							<td data-button=\"F2_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-7</td>\r\n							<td data-button=\"F1_7\" class=\"customize\"></td>\r\n							<td>Skill bar 2-7</td>\r\n							<td data-button=\"F2_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-8</td>\r\n							<td data-button=\"F1_8\" class=\"customize\"></td>\r\n							<td>Skill bar 2-8</td>\r\n							<td data-button=\"F2_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-9</td>\r\n							<td data-button=\"F1_9\" class=\"customize\"></td>\r\n							<td>Skill bar 2-9</td>\r\n							<td data-button=\"F2_9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-1</td>\r\n							<td data-button=\"F3_1\" class=\"customize\"></td>\r\n							<td>Skill bar 4-1</td>\r\n							<td data-button=\"F4_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-2</td>\r\n							<td data-button=\"F3_2\" class=\"customize\"></td>\r\n							<td>Skill bar 4-2</td>\r\n							<td data-button=\"F4_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-3</td>\r\n							<td data-button=\"F3_3\" class=\"customize\"></td>\r\n							<td>Skill bar 4-3</td>\r\n							<td data-button=\"F4_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-4</td>\r\n							<td data-button=\"F3_4\" class=\"customize\"></td>\r\n							<td>Skill bar 4-4</td>\r\n							<td data-button=\"F4_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-5</td>\r\n							<td data-button=\"F3_5\" class=\"customize\"></td>\r\n							<td>Skill bar 4-5</td>\r\n							<td data-button=\"F4_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-6</td>\r\n							<td data-button=\"F3_6\" class=\"customize\"></td>\r\n							<td>Skill bar 4-6</td>\r\n							<td data-button=\"F4_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-7</td>\r\n							<td data-button=\"F3_7\" class=\"customize\"></td>\r\n							<td>Skill bar 4-7</td>\r\n							<td data-button=\"F4_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-8</td>\r\n							<td data-button=\"F3_8\" class=\"customize\"></td>\r\n							<td>Skill bar 4-8</td>\r\n							<td data-button=\"F4_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-9</td>\r\n							<td data-button=\"F3_9\" class=\"customize\"></td>\r\n							<td>Skill bar 4-9</td>\r\n							<td data-button=\"F4_9\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_ui\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Basic Info</td>\r\n							<td data-button=\"BasicInfo\" class=\"customize\"></td>\r\n							<td>Character Info</td>\r\n							<td data-button=\"Equipment\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill List</td>\r\n							<td data-button=\"SkillList\" class=\"customize\"></td>\r\n							<td>Emotion List</td>\r\n							<td data-button=\"Emotions\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Friends List</td>\r\n							<td data-button=\"Friends\" class=\"customize\"></td>\r\n							<td>Party Window</td>\r\n							<td data-button=\"Party\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Pet Info</td>\r\n							<td data-button=\"PetInfo\" class=\"customize\"></td>\r\n							<td>Chat Room</td>\r\n							<td data-button=\"ChatRoom\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Cart Window</td>\r\n							<td data-button=\"PushCart\" class=\"customize\"></td>\r\n							<td>Item Window</td>\r\n							<td data-button=\"Inventory\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>World Map</td>\r\n							<td data-button=\"WorldMap\" class=\"customize\"></td>\r\n							<td>Guild Info</td>\r\n							<td data-button=\"Guild\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus Info</td>\r\n							<td data-button=\"HomunInfo\" class=\"customize\"></td>\r\n							<td>Mercenary Info</td>\r\n							<td data-button=\"MercInfo\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus State</td>\r\n							<td data-button=\"HomunState\" class=\"customize\"></td>\r\n							<td>Mercenary State</td>\r\n							<td data-button=\"MercState\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Sit/Stand</td>\r\n							<td data-button=\"Sit\" class=\"customize\"></td>\r\n							<td>Short Cuts</td>\r\n							<td data-button=\"ShortCuts\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Chat Bar Size</td>\r\n							<td data-button=\"ChatSize\" class=\"customize\"></td>\r\n							<td>Skill Bar Size</td>\r\n							<td data-button=\"SkillBarSize\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Tip Box</td>\r\n							<td data-button=\"TipBox\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Quest</td>\r\n							<td data-button=\"Quest\" class=\"customize\"></td>\r\n							<td>Bank</td>\r\n							<td data-button=\"Bank\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Memorial Dungeon</td>\r\n							<td data-button=\"MemorialDungeon\" class=\"customize\"></td>\r\n						</tr>\r\n						<!--<tr>\r\n                     <td>MobileUI</td>\r\n                     <td data-button=\"M_UI\" class=\"customize\"></td>\r\n                     <td>MUi-Toggle</td>\r\n                     <td data-button=\"M_Toggle\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-TG</td>\r\n                     <td data-button=\"M_Targeting\" class=\"customize\"></td>\r\n                     <td>MUi-AT</td>\r\n                     <td data-button=\"M_AutoTarget\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-ATK</td>\r\n                     <td data-button=\"M_Attack\" class=\"customize\"></td>\r\n                  </tr>-->\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_macro\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Macro 1</td>\r\n							<td data-button=\"Macro1\" class=\"customize\"></td>\r\n							<td>Flag 1</td>\r\n							<td data-button=\"Flag1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 2</td>\r\n							<td data-button=\"Macro2\" class=\"customize\"></td>\r\n							<td>Flag 2</td>\r\n							<td data-button=\"Flag2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 3</td>\r\n							<td data-button=\"Macro3\" class=\"customize\"></td>\r\n							<td>Flag 3</td>\r\n							<td data-button=\"Flag3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 4</td>\r\n							<td data-button=\"Macro4\" class=\"customize\"></td>\r\n							<td>Flag 4</td>\r\n							<td data-button=\"Flag4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 5</td>\r\n							<td data-button=\"Macro5\" class=\"customize\"></td>\r\n							<td>Flag 5</td>\r\n							<td data-button=\"Flag5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 6</td>\r\n							<td data-button=\"Macro6\" class=\"customize\"></td>\r\n							<td>Flag 6</td>\r\n							<td data-button=\"Flag6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 7</td>\r\n							<td data-button=\"Macro7\" class=\"customize\"></td>\r\n							<td>Flag 7</td>\r\n							<td data-button=\"Flag7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 8</td>\r\n							<td data-button=\"Macro8\" class=\"customize\"></td>\r\n							<td>Flag 8</td>\r\n							<td data-button=\"Flag8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 9</td>\r\n							<td data-button=\"Macro9\" class=\"customize\"></td>\r\n							<td>Flag 9</td>\r\n							<td data-button=\"Flag9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 10</td>\r\n							<td data-button=\"Macro10\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_gamepad\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr title=\"Define how targets are selected in combat\">\r\n							<td>Attack Target Mode</td>\r\n							<td>\r\n								<select class=\"attackTargetMode\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Lowest HP</option>\r\n									<option value=\"2\">Closest</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Choose how skills are cast with gamepad\">\r\n							<td>Quick-Cast Mode</td>\r\n							<td>\r\n								<select class=\"joyQuick\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Release Mode</option>\r\n									<option value=\"2\">Instant Mode</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Adjust mouse movement sensitivity for R3 stick\">\r\n							<td>Mouse Move</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Sensitivity:\r\n									<input\r\n										class=\"joySense\"\r\n										type=\"range\"\r\n										value=\"25.0\"\r\n										min=\"1.0\"\r\n										max=\"100.0\"\r\n										step=\"1.0\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Disable mouse input from gamepad for UI interaction\">\r\n							<td>Disable Virtual Mouse</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyDisableVirtualMouse\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Swap L3 and R3 stick functions\">\r\n							<td>Swap L3-R3 Sticks</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyReverseStick\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Automatically hide UI during gameplay mouse movement\">\r\n							<td>Auto Hide UI</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyAutoHide\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Set deadzone threshold for analog sticks\">\r\n							<td>Axis Threshold</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Deadline:\r\n									<input\r\n										class=\"joyDeadline\"\r\n										type=\"range\"\r\n										value=\"0.10\"\r\n										min=\"0.0\"\r\n										max=\"1.0\"\r\n										step=\"0.1\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<button\r\n				class=\"button reset left\"\r\n				data-background=\"btn_reset.bmp\"\r\n				data-hover=\"btn_reset_a.bmp\"\r\n				data-down=\"btn_reset_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button ok right\"\r\n				data-background=\"btn_ok.bmp\"\r\n				data-hover=\"btn_ok_a.bmp\"\r\n				data-down=\"btn_ok_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button cancel right\"\r\n				data-background=\"btn_cancel.bmp\"\r\n				data-hover=\"btn_cancel_a.bmp\"\r\n				data-down=\"btn_cancel_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button close right\"\r\n				data-background=\"btn_close.bmp\"\r\n				data-hover=\"btn_close_a.bmp\"\r\n				data-down=\"btn_close_b.bmp\"\r\n			></button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
+	ShortCutOption_default$2 = "<div id=\"ShortCutOption\" class=\"pt-page-fadeIn1\">\r\n	<div class=\"border\">\r\n		<div class=\"titlebar\" data-background=\"basic_interface/titlebar_mid.bmp\">\r\n			<div class=\"left\"><span class=\"text\">Shortcut key setting window</span></div>\r\n\r\n			<div class=\"right\">\r\n				<button\r\n					class=\"base close\"\r\n					data-background=\"basic_interface/sys_close_off.bmp\"\r\n					data-hover=\"basic_interface/sys_close_on.bmp\"\r\n				></button>\r\n			</div>\r\n\r\n			<div class=\"clear\"></div>\r\n		</div>\r\n\r\n		<div class=\"tabs\">\r\n			<button class=\"t_skillbar selectedtab\" data-index=\"t_skillbar\">Skill Bar</button\r\n			><button class=\"t_ui\" data-index=\"t_ui\">Interface</button\r\n			><button class=\"t_macro\" data-index=\"t_macro\">Macros</button\r\n			><button class=\"t_gamepad\" data-index=\"t_gamepad\">Gamepad</button>\r\n		</div>\r\n		<div class=\"panel\">\r\n			<div class=\"content t_skillbar selectedtab\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Skill bar 1-1</td>\r\n							<td data-button=\"F1_1\" class=\"customize\"></td>\r\n							<td>Skill bar 2-1</td>\r\n							<td data-button=\"F2_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-2</td>\r\n							<td data-button=\"F1_2\" class=\"customize\"></td>\r\n							<td>Skill bar 2-2</td>\r\n							<td data-button=\"F2_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-3</td>\r\n							<td data-button=\"F1_3\" class=\"customize\"></td>\r\n							<td>Skill bar 2-3</td>\r\n							<td data-button=\"F2_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-4</td>\r\n							<td data-button=\"F1_4\" class=\"customize\"></td>\r\n							<td>Skill bar 2-4</td>\r\n							<td data-button=\"F2_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-5</td>\r\n							<td data-button=\"F1_5\" class=\"customize\"></td>\r\n							<td>Skill bar 2-5</td>\r\n							<td data-button=\"F2_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-6</td>\r\n							<td data-button=\"F1_6\" class=\"customize\"></td>\r\n							<td>Skill bar 2-6</td>\r\n							<td data-button=\"F2_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-7</td>\r\n							<td data-button=\"F1_7\" class=\"customize\"></td>\r\n							<td>Skill bar 2-7</td>\r\n							<td data-button=\"F2_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-8</td>\r\n							<td data-button=\"F1_8\" class=\"customize\"></td>\r\n							<td>Skill bar 2-8</td>\r\n							<td data-button=\"F2_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-9</td>\r\n							<td data-button=\"F1_9\" class=\"customize\"></td>\r\n							<td>Skill bar 2-9</td>\r\n							<td data-button=\"F2_9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-1</td>\r\n							<td data-button=\"F3_1\" class=\"customize\"></td>\r\n							<td>Skill bar 4-1</td>\r\n							<td data-button=\"F4_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-2</td>\r\n							<td data-button=\"F3_2\" class=\"customize\"></td>\r\n							<td>Skill bar 4-2</td>\r\n							<td data-button=\"F4_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-3</td>\r\n							<td data-button=\"F3_3\" class=\"customize\"></td>\r\n							<td>Skill bar 4-3</td>\r\n							<td data-button=\"F4_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-4</td>\r\n							<td data-button=\"F3_4\" class=\"customize\"></td>\r\n							<td>Skill bar 4-4</td>\r\n							<td data-button=\"F4_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-5</td>\r\n							<td data-button=\"F3_5\" class=\"customize\"></td>\r\n							<td>Skill bar 4-5</td>\r\n							<td data-button=\"F4_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-6</td>\r\n							<td data-button=\"F3_6\" class=\"customize\"></td>\r\n							<td>Skill bar 4-6</td>\r\n							<td data-button=\"F4_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-7</td>\r\n							<td data-button=\"F3_7\" class=\"customize\"></td>\r\n							<td>Skill bar 4-7</td>\r\n							<td data-button=\"F4_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-8</td>\r\n							<td data-button=\"F3_8\" class=\"customize\"></td>\r\n							<td>Skill bar 4-8</td>\r\n							<td data-button=\"F4_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-9</td>\r\n							<td data-button=\"F3_9\" class=\"customize\"></td>\r\n							<td>Skill bar 4-9</td>\r\n							<td data-button=\"F4_9\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_ui\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Basic Info</td>\r\n							<td data-button=\"BasicInfo\" class=\"customize\"></td>\r\n							<td>Character Info</td>\r\n							<td data-button=\"Equipment\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill List</td>\r\n							<td data-button=\"SkillList\" class=\"customize\"></td>\r\n							<td>Emotion List</td>\r\n							<td data-button=\"Emotions\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Friends List</td>\r\n							<td data-button=\"Friends\" class=\"customize\"></td>\r\n							<td>Party Window</td>\r\n							<td data-button=\"Party\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Pet Info</td>\r\n							<td data-button=\"PetInfo\" class=\"customize\"></td>\r\n							<td>Chat Room</td>\r\n							<td data-button=\"ChatRoom\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Cart Window</td>\r\n							<td data-button=\"PushCart\" class=\"customize\"></td>\r\n							<td>Item Window</td>\r\n							<td data-button=\"Inventory\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>World Map</td>\r\n							<td data-button=\"WorldMap\" class=\"customize\"></td>\r\n							<td>Guild Info</td>\r\n							<td data-button=\"Guild\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus Info</td>\r\n							<td data-button=\"HomunInfo\" class=\"customize\"></td>\r\n							<td>Mercenary Info</td>\r\n							<td data-button=\"MercInfo\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus State</td>\r\n							<td data-button=\"HomunState\" class=\"customize\"></td>\r\n							<td>Mercenary State</td>\r\n							<td data-button=\"MercState\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Sit/Stand</td>\r\n							<td data-button=\"Sit\" class=\"customize\"></td>\r\n							<td>Short Cuts</td>\r\n							<td data-button=\"ShortCuts\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Chat Bar Size</td>\r\n							<td data-button=\"ChatSize\" class=\"customize\"></td>\r\n							<td>Skill Bar Size</td>\r\n							<td data-button=\"SkillBarSize\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Tip Box</td>\r\n							<td data-button=\"TipBox\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Quest</td>\r\n							<td data-button=\"Quest\" class=\"customize\"></td>\r\n							<td>Bank</td>\r\n							<td data-button=\"Bank\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Memorial Dungeon</td>\r\n							<td data-button=\"MemorialDungeon\" class=\"customize\"></td>\r\n							<td>Equipment Attributes</td>\r\n							<td data-button=\"EquipmentProperties\" class=\"customize\"></td>\r\n						</tr>\r\n						<!--<tr>\r\n                     <td>MobileUI</td>\r\n                     <td data-button=\"M_UI\" class=\"customize\"></td>\r\n                     <td>MUi-Toggle</td>\r\n                     <td data-button=\"M_Toggle\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-TG</td>\r\n                     <td data-button=\"M_Targeting\" class=\"customize\"></td>\r\n                     <td>MUi-AT</td>\r\n                     <td data-button=\"M_AutoTarget\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-ATK</td>\r\n                     <td data-button=\"M_Attack\" class=\"customize\"></td>\r\n                  </tr>-->\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_macro\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Macro 1</td>\r\n							<td data-button=\"Macro1\" class=\"customize\"></td>\r\n							<td>Flag 1</td>\r\n							<td data-button=\"Flag1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 2</td>\r\n							<td data-button=\"Macro2\" class=\"customize\"></td>\r\n							<td>Flag 2</td>\r\n							<td data-button=\"Flag2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 3</td>\r\n							<td data-button=\"Macro3\" class=\"customize\"></td>\r\n							<td>Flag 3</td>\r\n							<td data-button=\"Flag3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 4</td>\r\n							<td data-button=\"Macro4\" class=\"customize\"></td>\r\n							<td>Flag 4</td>\r\n							<td data-button=\"Flag4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 5</td>\r\n							<td data-button=\"Macro5\" class=\"customize\"></td>\r\n							<td>Flag 5</td>\r\n							<td data-button=\"Flag5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 6</td>\r\n							<td data-button=\"Macro6\" class=\"customize\"></td>\r\n							<td>Flag 6</td>\r\n							<td data-button=\"Flag6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 7</td>\r\n							<td data-button=\"Macro7\" class=\"customize\"></td>\r\n							<td>Flag 7</td>\r\n							<td data-button=\"Flag7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 8</td>\r\n							<td data-button=\"Macro8\" class=\"customize\"></td>\r\n							<td>Flag 8</td>\r\n							<td data-button=\"Flag8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 9</td>\r\n							<td data-button=\"Macro9\" class=\"customize\"></td>\r\n							<td>Flag 9</td>\r\n							<td data-button=\"Flag9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 10</td>\r\n							<td data-button=\"Macro10\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_gamepad\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr title=\"Define how targets are selected in combat\">\r\n							<td>Attack Target Mode</td>\r\n							<td>\r\n								<select class=\"attackTargetMode\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Lowest HP</option>\r\n									<option value=\"2\">Closest</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Choose how skills are cast with gamepad\">\r\n							<td>Quick-Cast Mode</td>\r\n							<td>\r\n								<select class=\"joyQuick\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Release Mode</option>\r\n									<option value=\"2\">Instant Mode</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Adjust mouse movement sensitivity for R3 stick\">\r\n							<td>Mouse Move</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Sensitivity:\r\n									<input\r\n										class=\"joySense\"\r\n										type=\"range\"\r\n										value=\"25.0\"\r\n										min=\"1.0\"\r\n										max=\"100.0\"\r\n										step=\"1.0\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Disable mouse input from gamepad for UI interaction\">\r\n							<td>Disable Virtual Mouse</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyDisableVirtualMouse\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Swap L3 and R3 stick functions\">\r\n							<td>Swap L3-R3 Sticks</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyReverseStick\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Automatically hide UI during gameplay mouse movement\">\r\n							<td>Auto Hide UI</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyAutoHide\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Set deadzone threshold for analog sticks\">\r\n							<td>Axis Threshold</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Deadline:\r\n									<input\r\n										class=\"joyDeadline\"\r\n										type=\"range\"\r\n										value=\"0.10\"\r\n										min=\"0.0\"\r\n										max=\"1.0\"\r\n										step=\"0.1\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<button\r\n				class=\"button reset left\"\r\n				data-background=\"btn_reset.bmp\"\r\n				data-hover=\"btn_reset_a.bmp\"\r\n				data-down=\"btn_reset_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button ok right\"\r\n				data-background=\"btn_ok.bmp\"\r\n				data-hover=\"btn_ok_a.bmp\"\r\n				data-down=\"btn_ok_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button cancel right\"\r\n				data-background=\"btn_cancel.bmp\"\r\n				data-hover=\"btn_cancel_a.bmp\"\r\n				data-down=\"btn_cancel_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button close right\"\r\n				data-background=\"btn_close.bmp\"\r\n				data-hover=\"btn_close_a.bmp\"\r\n				data-down=\"btn_close_b.bmp\"\r\n			></button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
 }));
 // src/UI/Components/ShortCutOption/ShortCutOption.css?raw
 var ShortCutOption_default$1;
@@ -250893,7 +251185,7 @@ var init_StatusIcons = __esmMin((() => {
 * @param {...(string|number)} values
 * @return {string}
 */
-function format(id, ...values) {
+function format$1(id, ...values) {
 	let index = 0;
 	return DB.getMessage(id).replace(/%[ds]/g, () => String(values[index++] ?? ""));
 }
@@ -250941,20 +251233,20 @@ function detailRows(queue) {
 	let level;
 	switch (queue.limitType) {
 		case LEVEL_LIMIT.MAX:
-			level = format(MSI$13.LEVELDOWN_D, queue.limitValue);
+			level = format$1(MSI$13.LEVELDOWN_D, queue.limitValue);
 			break;
 		case LEVEL_LIMIT.MIN:
-			level = format(MSI$13.LEVELUP_D, queue.limitValue);
+			level = format$1(MSI$13.LEVELUP_D, queue.limitValue);
 			break;
 		case LEVEL_LIMIT.RANGE:
-			level = format(MSI$13.LEVEL_D_D, queue.limitValue, queue.limitValueEnd);
+			level = format$1(MSI$13.LEVEL_D_D, queue.limitValue, queue.limitValueEnd);
 			break;
 		default: level = DB.getMessage(MSI$13.LIMITLESS);
 	}
 	return [
 		queue.displayName,
 		queue.victory,
-		format(MSI$13.D_VS_D, queue.alliance, queue.enemy),
+		format$1(MSI$13.D_VS_D, queue.alliance, queue.enemy),
 		level,
 		queue.rewardWin,
 		queue.rewardDraw,
@@ -251361,9 +251653,9 @@ var init_EntryQueueStandby = __esmMin((() => {
 	EntryQueueStandby.setInfo = function setInfo(name, waiting, ranking) {
 		if (!this.__active) return;
 		setViewerText(this.getRoot().querySelector(".viewer"), [
-			format(MSI$13.NAME_S, name),
-			format(MSI$13.MEMBER_D, waiting),
-			format(MSI$13.MYRANK_D, ranking)
+			format$1(MSI$13.NAME_S, name),
+			format$1(MSI$13.MEMBER_D, waiting),
+			format$1(MSI$13.MYRANK_D, ranking)
 		]);
 	};
 	/**
@@ -254304,10 +254596,10 @@ function entriesOf(type) {
 	const tables = AdventureGuideManager.tables;
 	return type === GUIDE.ITEM ? tables.itemEntries : type === GUIDE.EQUIPMENT ? tables.equipmentEntries : null;
 }
-function loadFile$1(path) {
+function loadFile$2(path) {
 	return new Promise((resolve) => Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null)));
 }
-async function createVm$3() {
+async function createVm$4() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -254526,11 +254818,11 @@ var init_AdventureGuideManager = __esmMin((() => {
 	};
 	AdventureGuideManager._run = async function run(vm, jobVm) {
 		const names = GUIDE_FILES.concat(JOB_LIST_FILES);
-		const loaded = await Promise.all(names.map((name) => loadFile$1(GUIDE_FOLDER + name)));
+		const loaded = await Promise.all(names.map((name) => loadFile$2(GUIDE_FOLDER + name)));
 		const files = loaded.slice(0, GUIDE_FILES.length);
 		const jobFiles = loaded.slice(GUIDE_FILES.length);
 		if (files.some((file) => !file)) return false;
-		vm = vm || await createVm$3();
+		vm = vm || await createVm$4();
 		this.tables = newTables();
 		for (const name in luaFunctions) vm.global.set(name, luaFunctions[name]);
 		const mounted = [];
@@ -254557,7 +254849,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 			mounted.forEach((path) => vm.unmountFile(path));
 		}
 		this.tables.episodes.sort((a, b) => a.minLevel - b.minLevel);
-		if (jobFiles.every(Boolean)) this.tables.jobCodes = await readJobCodes(jobVm || await createVm$3(), jobFiles, this.tables);
+		if (jobFiles.every(Boolean)) this.tables.jobCodes = await readJobCodes(jobVm || await createVm$4(), jobFiles, this.tables);
 		return true;
 	};
 	/**
@@ -260674,6 +260966,2882 @@ var init_InventoryItemTransfer = __esmMin((() => {
 		NPC_STORE: 400
 	});
 }));
+// src/DB/EquipmentProperties/PropertyModel.js
+/**
+* Lua tables come out as objects keyed by strings: the values of an array part
+* in key order
+*/
+function luaArray(table) {
+	if (!table || typeof table !== "object") return [];
+	return Object.keys(table).map(Number).filter(Number.isFinite).sort((a, b) => a - b).map((key) => table[key]);
+}
+/** The only {key = value} pair of a Lua table, or null */
+function onlyPair(table) {
+	const keys = table && typeof table === "object" ? Object.keys(table) : [];
+	return keys.length === 1 ? [Number(keys[0]), table[keys[0]]] : null;
+}
+/** String.replace of every occurrence, without regular expressions */
+function replaceAll(text, from, to) {
+	return text.split(from).join(to);
+}
+/**
+* LoadEquipmentPropertiesOrder: one definition per entry, and the text keys
+* ("AddExtParam arg1:0 arg2:103") the property functions are looked up by
+*
+* @param {object} order - EquipmentPropertiesOrder
+* @return {{byName: Map<string, object>, byRandomOption: Map<number, object>, list: object[]}}
+*/
+function buildDefinitions(order) {
+	const byName = /* @__PURE__ */ new Map();
+	const byRandomOption = /* @__PURE__ */ new Map();
+	const list = [];
+	const groups = Object.keys(order || {}).map(Number).sort((a, b) => a - b);
+	for (const group of groups) {
+		const entries = order[group] && order[group].order;
+		const ids = Object.keys(entries || {}).map(Number).sort((a, b) => a - b);
+		for (const id of ids) {
+			const entry = entries[id];
+			const val = onlyPair(entry.val);
+			const functions = luaArray(entry.func).map(String);
+			if (!val || !functions.length || typeof entry.name !== "string") continue;
+			let formatText = entry.name;
+			if (formatText.includes("{val}")) {
+				const hasSeparator = formatText.includes("{sep}");
+				formatText = replaceAll(formatText, "{val}", "{0}");
+				formatText = replaceAll(formatText, "{sep}", "{1}");
+				formatText = replaceAll(formatText, "{sym}", hasSeparator ? "{2}" : "{1}");
+			} else formatText = replaceAll(formatText, "{sym}", "{0}");
+			const separator = onlyPair(entry.sep);
+			const formatOptions = {};
+			for (const key of Object.keys(entry.valOpt || {})) formatOptions[Number(key)] = Math.trunc(Number(entry.valOpt[key]));
+			const definition = {
+				group,
+				id,
+				formatText,
+				functions,
+				functionMode: val[0],
+				mode: Math.trunc(Number(val[1])),
+				signLabels: luaArray(entry.sym).map(String),
+				separatorMode: separator ? separator[0] : 0,
+				separator: separator ? String(separator[1]) : "",
+				formatOptions,
+				uniqueGroup: typeof entry.uniq1 === "string" ? entry.uniq1 : ""
+			};
+			list.push(definition);
+			const cond = Object.keys(entry.cond || {}).map(Number).sort((a, b) => a - b).map((arg) => ` arg${arg}:${Math.trunc(Number(entry.cond[arg]))}`).join("");
+			for (const name of functions) byName.set(name + cond, definition);
+			if (entry.rndOpt !== void 0 && entry.rndOpt !== null) byRandomOption.set(Math.trunc(Number(entry.rndOpt)), definition);
+		}
+	}
+	return {
+		byName,
+		byRandomOption,
+		list
+	};
+}
+/**
+* A store: properties by definition (map<group, map<id, property>> in the
+* client; sorted when described)
+*/
+function createStore() {
+	return /* @__PURE__ */ new Map();
+}
+/** A valueless property, a 1-D value or 2-D {index: value} */
+function valueless(definition) {
+	return {
+		definition,
+		shape: 0
+	};
+}
+function oneDimensional(definition, value, key = -1) {
+	return {
+		definition,
+		shape: 1,
+		value,
+		keys: key !== -1 ? [key] : []
+	};
+}
+function twoDimensional(definition, index, value) {
+	return {
+		definition,
+		shape: 2,
+		values: /* @__PURE__ */ new Map([[index, value]])
+	};
+}
+function clone(property) {
+	if (property.shape === 2) return {
+		...property,
+		values: new Map(property.values)
+	};
+	if (property.shape === 1) return {
+		...property,
+		keys: property.keys.slice()
+	};
+	return { ...property };
+}
+/** Accumulate (CM:154-156, 5657-5693, 200-247) */
+function accumulate(target, source) {
+	if (target.shape !== source.shape) return;
+	const mode = target.definition.mode;
+	if (target.shape === 1) {
+		const s = source.value;
+		switch (mode) {
+			case MODE.SUM:
+				target.value += s;
+				break;
+			case MODE.ONE:
+				target.value += 1;
+				break;
+			case MODE.MAX:
+				target.value = Math.max(target.value, s);
+				break;
+			case MODE.NONNEGATIVE_MAX: target.value = s < 0 ? 0 : Math.max(target.value, s);
+		}
+		return;
+	}
+	if (target.shape === 2) for (const [index, s] of source.values) {
+		const v = target.values.get(index) || 0;
+		switch (mode) {
+			case MODE.SUM:
+				target.values.set(index, v + s);
+				break;
+			case MODE.ONE:
+				target.values.set(index, v + 1);
+				break;
+			case MODE.MAX:
+				target.values.set(index, Math.max(v, s));
+				break;
+			case MODE.NONNEGATIVE_MAX:
+				target.values.set(index, s < 0 ? 0 : Math.max(v, s));
+				break;
+			case MODE.SUM_INDEX_AND_VALUE: if (target.values.size === 1) {
+				const [[j, w]] = target.values;
+				target.values = /* @__PURE__ */ new Map([[index + j, w + s]]);
+			}
+		}
+	}
+}
+/** store += property */
+function addToStore(store, property) {
+	const current = store.get(property.definition);
+	if (current) accumulate(current, property);
+	else store.set(property.definition, clone(property));
+}
+/** store += other store */
+function mergeStore(store, other) {
+	for (const property of other.values()) addToStore(store, property);
+}
+/** Properties in (group, id) order */
+function sortedProperties(store) {
+	return [...store.values()].sort((a, b) => a.definition.group - b.definition.group || a.definition.id - b.definition.id);
+}
+/**
+* CEquipment::AddProperty: what one call of a property function adds
+*
+* @param {Map} definitions - text key -> definition
+* @param {Map} store
+* @param {string} text - "AddExtParam arg1:0 arg2:103"
+* @param {string} name - the Lua function called
+* @param {number} index - -1 for a 1-D property
+* @param {number} value - NO_VALUE when the function takes none
+* @param {number} key - -1 for none
+*/
+function addProperty(definitions, store, text, name, index, value, key) {
+	const definition = definitions.get(text);
+	if (!definition) return;
+	const sign = name === definition.functions[0] ? 1 : -1;
+	if (value === 0x7fffffff) {
+		if (index === -1 && definition.mode === MODE.ONE && definition.functionMode === 0) addToStore(store, valueless(definition));
+		return;
+	}
+	if (index === -1) {
+		addToStore(store, definition.mode === MODE.ONE ? valueless(definition) : oneDimensional(definition, value * sign, key));
+		return;
+	}
+	addToStore(store, twoDimensional(definition, index, value * sign));
+}
+/**
+* A random option of an equipped item (CEquipmentWearable constructor): its
+* value times the display divisor, so it shows as its raw number
+*
+* @param {Map} randomOptions - option id -> definition
+* @param {Map} store
+* @param {{id: number, value: number, parameter: number}} option
+*/
+function addRandomOption(randomOptions, store, option) {
+	const definition = randomOptions.get(option.id);
+	if (!definition || definition.functions[0] === "SetWeaponAttr") return;
+	const multiplier = definition.formatOptions[OPT.DIV] ?? 1;
+	if (definition.separatorMode !== 0) addToStore(store, twoDimensional(definition, option.parameter, option.value * multiplier));
+	else if (definition.mode === MODE.ONE) addToStore(store, valueless(definition));
+	else {
+		addToStore(store, oneDimensional(definition, option.value * multiplier));
+		if (option.id === RANDOM_OPTION_ALL_BUT_NOTHING) {
+			const nothing = randomOptions.get(RANDOM_OPTION_NOTHING);
+			if (nothing) addToStore(store, oneDimensional(nothing, -option.value));
+		}
+	}
+}
+/**
+* RemoveDuplicateNames: the first property of each unique group in (group, id)
+* order stays, the later ones go
+*/
+function removeDuplicateNames(store) {
+	const seen = /* @__PURE__ */ new Set();
+	for (const property of sortedProperties(store)) {
+		const name = property.definition.uniqueGroup;
+		if (!name) continue;
+		if (seen.has(name)) store.delete(property.definition);
+		else seen.add(name);
+	}
+}
+/** fmt::format with positional {0} {1} {2} */
+function format(text, ...args) {
+	return text.replace(/\{(\d)\}/g, (match, n) => Number(n) < args.length ? String(args[Number(n)]) : match);
+}
+/**
+* The number of a value (CM:1036-1064): clamped, divided, floored to the
+* decimals; null when it rounds to 0
+*
+* @return {?{number: string, labelIndex: number}}
+*/
+function formatNumber(definition, value, { detailed = false, negative = false } = {}) {
+	const options = definition.formatOptions;
+	let v = value;
+	if (!detailed) {
+		if (options[OPT.MIN] !== void 0) v = Math.max(v, options[OPT.MIN]);
+		if (options[OPT.MAX] !== void 0) v = Math.min(v, options[OPT.MAX]);
+	}
+	let r = v;
+	if (options[OPT.DIV] !== void 0) r = r / options[OPT.DIV];
+	const decimals = options[OPT.FLOAT] ?? 0;
+	const sign = r < 0 && definition.signLabels.length === 2 ? -1 : 1;
+	const scale = Math.pow(10, decimals);
+	const rounded = Math.floor(r * scale) / scale;
+	if (rounded === 0) return null;
+	const nonPositive = rounded > 0 ? 0 : 1;
+	return {
+		number: (sign * rounded).toFixed(decimals),
+		labelIndex: negative ? 1 - nonPositive : nonPositive
+	};
+}
+/**
+* The text of a property, its lines joined by "\n" (CM:1026-1220)
+*
+* @param {object} property
+* @param {{skillName: function(number): string, skillGroups: Map<number, number[]>, addDamageSkills: Map<number, number>}} names
+* @param {{detailed?: boolean, negative?: boolean}} [options]
+* @return {string}
+*/
+function describe(property, names, { detailed = false, negative = false } = {}) {
+	const definition = property.definition;
+	const labels = definition.signLabels;
+	if (property.shape === 0) {
+		if (labels.length === 0) return definition.formatText;
+		return labels.length === 2 ? format(definition.formatText, labels[negative ? 1 : 0]) : "";
+	}
+	if (property.shape === 1) {
+		if (property.value === 0) return "";
+		const result = formatNumber(definition, property.value, {
+			detailed,
+			negative
+		});
+		if (!result) return "";
+		if (labels.length === 0) return format(definition.formatText, result.number);
+		if (labels.length !== 2) return "";
+		return (result.labelIndex === 1 ? "{~}" : "") + format(definition.formatText, result.number, labels[result.labelIndex]);
+	}
+	const lines = [];
+	const indexes = [...property.values.keys()].sort((a, b) => b - a);
+	for (const index of indexes) {
+		const argument = separatorArgument(definition.separator, index, names);
+		if (argument === null) return "";
+		if (argument === void 0) continue;
+		const result = formatNumber(definition, property.values.get(index), {
+			detailed,
+			negative
+		});
+		if (!result) continue;
+		if (labels.length === 0) lines.push(format(definition.formatText, result.number, argument));
+		else lines.push((result.labelIndex === 1 ? "{~}" : "") + format(definition.formatText, result.number, argument, labels[result.labelIndex]));
+	}
+	return lines.join("\n");
+}
+/** The {sep} text of one 2-D entry: undefined skips it, null fails the whole text */
+function separatorArgument(separator, index, names) {
+	switch (separator) {
+		case "GetNumber": return String(index);
+		case "GetSkillName": return names.skillName(index) || void 0;
+		case "GetSkillGroup": {
+			if (index === 0) return "";
+			const skills = names.skillGroups.get(index);
+			if (!skills) return null;
+			return skills.map((id) => names.skillName(id)).join(", ") + " ";
+		}
+		case "GetAddDamageSkillName": {
+			const skill = names.addDamageSkills.has(index) ? names.addDamageSkills.get(index) : index;
+			return skill !== 0 && names.skillName(skill) || void 0;
+		}
+		default: return null;
+	}
+}
+/**
+* GetDescriptions: the lines of a tab (0 = all), in (group, id) order
+*/
+function describeStore(store, tab, names) {
+	const lines = [];
+	for (const property of sortedProperties(store)) {
+		if (tab !== 0 && property.definition.group !== tab) continue;
+		for (const line of describe(property, names).split("\n")) if (line) lines.push(line);
+	}
+	return lines;
+}
+var MODE, OPT, NO_VALUE, RANDOM_OPTION_ALL_BUT_NOTHING, RANDOM_OPTION_NOTHING;
+var init_PropertyModel = __esmMin((() => {
+	MODE = Object.freeze({
+		SUM: 0,
+		ONE: 1,
+		MAX: 2,
+		SUM_INDEX_AND_VALUE: 3,
+		NONNEGATIVE_MAX: 4
+	});
+	OPT = Object.freeze({
+		MIN: 0,
+		MAX: 1,
+		DIV: 2,
+		FLOAT: 3
+	});
+	NO_VALUE = 0x7fffffff;
+	RANDOM_OPTION_ALL_BUT_NOTHING = 35;
+	RANDOM_OPTION_NOTHING = 25;
+}));
+// src/DB/EquipmentProperties/JobTables.js
+var FIRST_JOB, NORMAL_JOB, NORMAL_THIRD_JOB, CLASS_LINE_JOB, JOB_GROUP;
+var init_JobTables = __esmMin((() => {
+	FIRST_JOB = /* @__PURE__ */ new Map([
+		[1, 1],
+		[2, 2],
+		[3, 3],
+		[4, 4],
+		[5, 5],
+		[6, 6],
+		[7, 1],
+		[8, 4],
+		[9, 2],
+		[10, 5],
+		[11, 3],
+		[12, 6],
+		[14, 1],
+		[15, 4],
+		[16, 2],
+		[17, 6],
+		[18, 5],
+		[19, 3],
+		[20, 3],
+		[24, 24],
+		[25, 25],
+		[4002, 1],
+		[4003, 2],
+		[4004, 3],
+		[4005, 4],
+		[4006, 5],
+		[4007, 6],
+		[4008, 1],
+		[4009, 4],
+		[4010, 2],
+		[4011, 5],
+		[4012, 3],
+		[4013, 6],
+		[4015, 1],
+		[4016, 4],
+		[4017, 2],
+		[4018, 6],
+		[4019, 5],
+		[4020, 3],
+		[4021, 3],
+		[4024, 1],
+		[4025, 2],
+		[4026, 3],
+		[4027, 4],
+		[4028, 5],
+		[4029, 6],
+		[4030, 1],
+		[4031, 4],
+		[4032, 2],
+		[4033, 5],
+		[4034, 3],
+		[4035, 6],
+		[4037, 1],
+		[4038, 4],
+		[4039, 2],
+		[4040, 6],
+		[4041, 5],
+		[4042, 3],
+		[4043, 3],
+		[4046, 4046],
+		[4047, 4046],
+		[4048, 4046],
+		[4049, 4046],
+		[4054, 1],
+		[4055, 2],
+		[4056, 3],
+		[4057, 4],
+		[4058, 5],
+		[4059, 6],
+		[4060, 1],
+		[4061, 2],
+		[4062, 3],
+		[4063, 4],
+		[4064, 5],
+		[4065, 6],
+		[4066, 1],
+		[4067, 2],
+		[4068, 3],
+		[4069, 3],
+		[4070, 4],
+		[4071, 5],
+		[4072, 6],
+		[4073, 1],
+		[4074, 2],
+		[4075, 3],
+		[4076, 3],
+		[4077, 4],
+		[4078, 5],
+		[4079, 6],
+		[4096, 1],
+		[4097, 2],
+		[4098, 3],
+		[4099, 4],
+		[4100, 5],
+		[4101, 6],
+		[4102, 1],
+		[4103, 2],
+		[4104, 3],
+		[4105, 3],
+		[4106, 4],
+		[4107, 5],
+		[4108, 6],
+		[4211, 25],
+		[4212, 25],
+		[4215, 24],
+		[4218, 4218],
+		[4220, 4218],
+		[4222, 25],
+		[4223, 25],
+		[4224, 25],
+		[4225, 4046],
+		[4226, 4046],
+		[4227, 4046],
+		[4228, 24],
+		[4229, 24],
+		[4239, 4046],
+		[4240, 4046],
+		[4241, 4046],
+		[4242, 4046],
+		[4252, 1],
+		[4253, 5],
+		[4254, 6],
+		[4255, 2],
+		[4256, 4],
+		[4257, 3],
+		[4258, 1],
+		[4259, 5],
+		[4260, 6],
+		[4261, 2],
+		[4262, 4],
+		[4263, 3],
+		[4264, 3],
+		[4302, 4046],
+		[4303, 4046],
+		[4304, 25],
+		[4305, 25],
+		[4306, 24],
+		[4308, 4218],
+		[4351, 4351],
+		[4352, 4351],
+		[4353, 4351],
+		[4354, 4351],
+		[4355, 4351]
+	]);
+	NORMAL_JOB = /* @__PURE__ */ new Map([
+		[0, 0],
+		[1, 1],
+		[2, 2],
+		[3, 3],
+		[4, 4],
+		[5, 5],
+		[6, 6],
+		[7, 7],
+		[8, 8],
+		[9, 9],
+		[10, 10],
+		[11, 11],
+		[12, 12],
+		[14, 14],
+		[15, 15],
+		[16, 16],
+		[17, 17],
+		[18, 18],
+		[19, 19],
+		[20, 20],
+		[23, 23],
+		[24, 24],
+		[25, 25],
+		[4001, 0],
+		[4002, 1],
+		[4003, 2],
+		[4004, 3],
+		[4005, 4],
+		[4006, 5],
+		[4007, 6],
+		[4008, 7],
+		[4009, 8],
+		[4010, 9],
+		[4011, 10],
+		[4012, 11],
+		[4013, 12],
+		[4015, 14],
+		[4016, 15],
+		[4017, 16],
+		[4018, 17],
+		[4019, 18],
+		[4020, 19],
+		[4021, 20],
+		[4023, 0],
+		[4024, 1],
+		[4025, 2],
+		[4026, 3],
+		[4027, 4],
+		[4028, 5],
+		[4029, 6],
+		[4030, 7],
+		[4031, 8],
+		[4032, 9],
+		[4033, 10],
+		[4034, 11],
+		[4035, 12],
+		[4037, 14],
+		[4038, 15],
+		[4039, 16],
+		[4040, 17],
+		[4041, 18],
+		[4042, 19],
+		[4043, 20],
+		[4045, 23],
+		[4046, 4046],
+		[4047, 4047],
+		[4049, 4049],
+		[4054, 4054],
+		[4055, 4055],
+		[4056, 4056],
+		[4057, 4057],
+		[4058, 4058],
+		[4059, 4059],
+		[4060, 4054],
+		[4061, 4055],
+		[4062, 4056],
+		[4063, 4057],
+		[4064, 4058],
+		[4065, 4059],
+		[4066, 4066],
+		[4067, 4067],
+		[4068, 4068],
+		[4069, 4069],
+		[4070, 4070],
+		[4071, 4071],
+		[4072, 4072],
+		[4073, 4066],
+		[4074, 4067],
+		[4075, 4068],
+		[4076, 4069],
+		[4077, 4070],
+		[4078, 4071],
+		[4079, 4072],
+		[4096, 4054],
+		[4097, 4055],
+		[4098, 4056],
+		[4099, 4057],
+		[4100, 4058],
+		[4101, 4059],
+		[4102, 4066],
+		[4103, 4067],
+		[4104, 4068],
+		[4105, 4069],
+		[4106, 4070],
+		[4107, 4071],
+		[4108, 4072],
+		[4190, 4190],
+		[4191, 4190],
+		[4211, 4211],
+		[4212, 4212],
+		[4215, 4215],
+		[4218, 4218],
+		[4220, 4218],
+		[4222, 25],
+		[4223, 4211],
+		[4224, 4212],
+		[4225, 4046],
+		[4226, 4047],
+		[4227, 4049],
+		[4228, 24],
+		[4229, 4215],
+		[4239, 4239],
+		[4240, 4240],
+		[4241, 4239],
+		[4242, 4240],
+		[4252, 4054],
+		[4253, 4058],
+		[4254, 4059],
+		[4255, 4055],
+		[4256, 4057],
+		[4257, 4056],
+		[4258, 4066],
+		[4259, 4071],
+		[4260, 4072],
+		[4261, 4067],
+		[4262, 4070],
+		[4263, 4068],
+		[4264, 4069],
+		[4302, 4239],
+		[4303, 4240],
+		[4304, 4211],
+		[4305, 4212],
+		[4306, 4215],
+		[4307, 4190],
+		[4308, 4218],
+		[4351, 4351],
+		[4352, 4351],
+		[4353, 4353],
+		[4354, 4353],
+		[4355, 4353]
+	]);
+	NORMAL_THIRD_JOB = /* @__PURE__ */ new Map([
+		[0, 0],
+		[1, 1],
+		[2, 2],
+		[3, 3],
+		[4, 4],
+		[5, 5],
+		[6, 6],
+		[7, 7],
+		[8, 8],
+		[9, 9],
+		[10, 10],
+		[11, 11],
+		[12, 12],
+		[14, 14],
+		[15, 15],
+		[16, 16],
+		[17, 17],
+		[18, 18],
+		[19, 19],
+		[20, 20],
+		[23, 23],
+		[24, 24],
+		[25, 25],
+		[4001, 0],
+		[4002, 1],
+		[4003, 2],
+		[4004, 3],
+		[4005, 4],
+		[4006, 5],
+		[4007, 6],
+		[4008, 7],
+		[4009, 8],
+		[4010, 9],
+		[4011, 10],
+		[4012, 11],
+		[4013, 12],
+		[4015, 14],
+		[4016, 15],
+		[4017, 16],
+		[4018, 17],
+		[4019, 18],
+		[4020, 19],
+		[4021, 20],
+		[4023, 0],
+		[4024, 1],
+		[4025, 2],
+		[4026, 3],
+		[4027, 4],
+		[4028, 5],
+		[4029, 6],
+		[4030, 7],
+		[4031, 8],
+		[4032, 9],
+		[4033, 10],
+		[4034, 11],
+		[4035, 12],
+		[4037, 14],
+		[4038, 15],
+		[4039, 16],
+		[4040, 17],
+		[4041, 18],
+		[4042, 19],
+		[4043, 20],
+		[4045, 23],
+		[4046, 4046],
+		[4047, 4047],
+		[4049, 4049],
+		[4054, 4054],
+		[4055, 4055],
+		[4056, 4056],
+		[4057, 4057],
+		[4058, 4058],
+		[4059, 4059],
+		[4060, 4054],
+		[4061, 4055],
+		[4062, 4056],
+		[4063, 4057],
+		[4064, 4058],
+		[4065, 4059],
+		[4066, 4066],
+		[4067, 4067],
+		[4068, 4068],
+		[4069, 4069],
+		[4070, 4070],
+		[4071, 4071],
+		[4072, 4072],
+		[4073, 4066],
+		[4074, 4067],
+		[4075, 4068],
+		[4076, 4069],
+		[4077, 4070],
+		[4078, 4071],
+		[4079, 4072],
+		[4096, 4054],
+		[4097, 4055],
+		[4098, 4056],
+		[4099, 4057],
+		[4100, 4058],
+		[4101, 4059],
+		[4102, 4066],
+		[4103, 4067],
+		[4104, 4068],
+		[4105, 4069],
+		[4106, 4070],
+		[4107, 4071],
+		[4108, 4072],
+		[4190, 4190],
+		[4191, 4190],
+		[4211, 4211],
+		[4212, 4212],
+		[4215, 4215],
+		[4218, 4218],
+		[4220, 4218],
+		[4222, 25],
+		[4223, 4211],
+		[4224, 4212],
+		[4225, 4046],
+		[4226, 4047],
+		[4227, 4049],
+		[4228, 24],
+		[4229, 4215],
+		[4239, 4239],
+		[4240, 4240],
+		[4241, 4239],
+		[4242, 4240],
+		[4252, null],
+		[4253, null],
+		[4254, null],
+		[4255, null],
+		[4256, null],
+		[4257, null],
+		[4258, null],
+		[4259, null],
+		[4260, null],
+		[4261, null],
+		[4262, null],
+		[4263, null],
+		[4264, null],
+		[4302, null],
+		[4303, null],
+		[4304, null],
+		[4305, null],
+		[4306, null],
+		[4307, null],
+		[4308, null],
+		[4351, 4351],
+		[4352, 4351],
+		[4353, 4353],
+		[4354, 4353],
+		[4355, null]
+	]);
+	CLASS_LINE_JOB = /* @__PURE__ */ new Map([
+		[0, 0],
+		[1, 1],
+		[2, 2],
+		[3, 3],
+		[4, 4],
+		[5, 5],
+		[6, 6],
+		[7, 7],
+		[8, 8],
+		[9, 9],
+		[10, 10],
+		[11, 11],
+		[12, 12],
+		[14, 14],
+		[15, 15],
+		[16, 16],
+		[17, 17],
+		[18, 18],
+		[19, 19],
+		[20, 20],
+		[23, 23],
+		[24, 24],
+		[25, 25],
+		[4001, 0],
+		[4002, 1],
+		[4003, 2],
+		[4004, 3],
+		[4005, 4],
+		[4006, 5],
+		[4007, 6],
+		[4008, 7],
+		[4009, 8],
+		[4010, 9],
+		[4011, 10],
+		[4012, 11],
+		[4013, 12],
+		[4015, 14],
+		[4016, 15],
+		[4017, 16],
+		[4018, 17],
+		[4019, 18],
+		[4020, 19],
+		[4021, 20],
+		[4023, 0],
+		[4024, 1],
+		[4025, 2],
+		[4026, 3],
+		[4027, 4],
+		[4028, 5],
+		[4029, 6],
+		[4030, 7],
+		[4031, 8],
+		[4032, 9],
+		[4033, 10],
+		[4034, 11],
+		[4035, 12],
+		[4037, 14],
+		[4038, 15],
+		[4039, 16],
+		[4040, 17],
+		[4041, 18],
+		[4042, 19],
+		[4043, 20],
+		[4045, 23],
+		[4046, 4046],
+		[4047, 4047],
+		[4049, 4049],
+		[4054, 7],
+		[4055, 9],
+		[4056, 11],
+		[4057, 8],
+		[4058, 10],
+		[4059, 12],
+		[4060, 7],
+		[4061, 9],
+		[4062, 11],
+		[4063, 8],
+		[4064, 10],
+		[4065, 12],
+		[4066, 14],
+		[4067, 16],
+		[4068, 19],
+		[4069, 20],
+		[4070, 15],
+		[4071, 18],
+		[4072, 17],
+		[4073, 14],
+		[4074, 16],
+		[4075, 19],
+		[4076, 20],
+		[4077, 15],
+		[4078, 18],
+		[4079, 17],
+		[4096, 7],
+		[4097, 9],
+		[4098, 11],
+		[4099, 8],
+		[4100, 10],
+		[4101, 12],
+		[4102, 14],
+		[4103, 16],
+		[4104, 19],
+		[4105, 20],
+		[4106, 15],
+		[4107, 18],
+		[4108, 17],
+		[4190, 23],
+		[4191, 23],
+		[4211, 25],
+		[4212, 25],
+		[4215, 24],
+		[4218, 4218],
+		[4220, 4218],
+		[4222, 25],
+		[4223, 25],
+		[4224, 25],
+		[4225, 4046],
+		[4226, 4047],
+		[4227, 4049],
+		[4228, 24],
+		[4229, 24],
+		[4239, 4047],
+		[4240, 4049],
+		[4241, 4047],
+		[4242, 4049],
+		[4252, 7],
+		[4253, 10],
+		[4254, 12],
+		[4255, 9],
+		[4256, 8],
+		[4257, 11],
+		[4258, 14],
+		[4259, 18],
+		[4260, 17],
+		[4261, 16],
+		[4262, 15],
+		[4263, 19],
+		[4264, 20],
+		[4302, 4047],
+		[4303, 4049],
+		[4304, 25],
+		[4305, 25],
+		[4306, 24],
+		[4307, 23],
+		[4308, 4218],
+		[4351, 4351],
+		[4352, 4351],
+		[4353, 4351],
+		[4354, 4351],
+		[4355, 4351]
+	]);
+	JOB_GROUP = /* @__PURE__ */ new Map([
+		[0, 0],
+		[1, 1],
+		[2, 1],
+		[3, 1],
+		[4, 1],
+		[5, 1],
+		[6, 1],
+		[7, 2],
+		[8, 2],
+		[9, 2],
+		[10, 2],
+		[11, 2],
+		[12, 2],
+		[14, 2],
+		[15, 2],
+		[16, 2],
+		[17, 2],
+		[18, 2],
+		[19, 2],
+		[20, 2],
+		[23, 9],
+		[24, 9],
+		[25, 9],
+		[4001, 10],
+		[4002, 11],
+		[4003, 11],
+		[4004, 11],
+		[4005, 11],
+		[4006, 11],
+		[4007, 11],
+		[4008, 12],
+		[4009, 12],
+		[4010, 12],
+		[4011, 12],
+		[4012, 12],
+		[4013, 12],
+		[4015, 12],
+		[4016, 12],
+		[4017, 12],
+		[4018, 12],
+		[4019, 12],
+		[4020, 12],
+		[4021, 12],
+		[4023, 0],
+		[4024, 1],
+		[4025, 1],
+		[4026, 1],
+		[4027, 1],
+		[4028, 1],
+		[4029, 1],
+		[4030, 2],
+		[4031, 2],
+		[4032, 2],
+		[4033, 2],
+		[4034, 2],
+		[4035, 2],
+		[4037, 2],
+		[4038, 2],
+		[4039, 2],
+		[4040, 2],
+		[4041, 2],
+		[4042, 2],
+		[4043, 2],
+		[4045, 9],
+		[4046, 9],
+		[4047, 19],
+		[4048, 19],
+		[4049, 19],
+		[4054, 3],
+		[4055, 3],
+		[4056, 3],
+		[4057, 3],
+		[4058, 3],
+		[4059, 3],
+		[4060, 13],
+		[4061, 13],
+		[4062, 13],
+		[4063, 13],
+		[4064, 13],
+		[4065, 13],
+		[4066, 3],
+		[4067, 3],
+		[4068, 3],
+		[4069, 3],
+		[4070, 3],
+		[4071, 3],
+		[4072, 3],
+		[4073, 13],
+		[4074, 13],
+		[4075, 13],
+		[4076, 13],
+		[4077, 13],
+		[4078, 13],
+		[4079, 13],
+		[4096, 3],
+		[4097, 3],
+		[4098, 3],
+		[4099, 3],
+		[4100, 3],
+		[4101, 3],
+		[4102, 3],
+		[4103, 3],
+		[4104, 3],
+		[4105, 3],
+		[4106, 3],
+		[4107, 3],
+		[4108, 3],
+		[4190, 29],
+		[4191, 29],
+		[4211, 29],
+		[4212, 29],
+		[4215, 29],
+		[4218, 30],
+		[4220, 30],
+		[4222, 9],
+		[4223, 29],
+		[4224, 29],
+		[4225, 9],
+		[4226, 19],
+		[4227, 19],
+		[4228, 9],
+		[4229, 29],
+		[4239, 29],
+		[4240, 29],
+		[4241, 29],
+		[4242, 29],
+		[4252, 14],
+		[4253, 14],
+		[4254, 14],
+		[4255, 14],
+		[4256, 14],
+		[4257, 14],
+		[4258, 14],
+		[4259, 14],
+		[4260, 14],
+		[4261, 14],
+		[4262, 14],
+		[4263, 14],
+		[4264, 14],
+		[4302, 39],
+		[4303, 39],
+		[4304, 39],
+		[4305, 39],
+		[4306, 39],
+		[4307, 39],
+		[4308, 39],
+		[4351, 9],
+		[4352, 9],
+		[4353, 29],
+		[4354, 29],
+		[4355, 39]
+	]);
+}));
+// src/DB/EquipmentProperties/EquipmentPropertiesManager.js
+function locationIndex(mask) {
+	return LOCATION_INDEX.get(mask) ?? 0;
+}
+function locationMask(index) {
+	return LOCATION_MASK.get(index) ?? 0;
+}
+/** Pet eggs (PetStatus.cpp:124-126) */
+function isPetEgg(itemId) {
+	return itemId >= 9001 && itemId <= 9499;
+}
+/**
+* wasmoon gives Lua strings as bytes, in the client's codepage. The helpers'
+* JSON is plain ASCII and is read without it (a UTF-16 codepage would turn
+* its punctuation into other characters); parseLua decodes its strings.
+*/
+function luaText(value, charpage) {
+	if (value === void 0 || value === null) return "";
+	return typeof value === "string" ? value : CodepageManager.decode(value, charpage || "utf-8");
+}
+/**
+* The JSON of the helpers: every byte past ASCII comes escaped (\u0080-\u00ff),
+* so its strings are decoded with the client's codepage, as AddStatusDesc does
+*/
+function parseLua(value, charpage) {
+	return JSON.parse(luaText(value), (_key, text) => {
+		if (typeof text !== "string" || !/[\u0080-\u00ff]/.test(text)) return text;
+		const bytes = Uint8Array.from(text, (c) => c.charCodeAt(0));
+		return CodepageManager.decode(bytes, charpage || "utf-8");
+	});
+}
+/** lua_isnumber: numbers and numeric strings */
+function luaNumber(value) {
+	if (typeof value === "number") return value;
+	if (typeof value === "boolean" || value === void 0 || value === null) return NaN;
+	const text = luaText(value).trim();
+	return text === "" ? NaN : Number(text);
+}
+function loadFile$1(path) {
+	return new Promise((resolve) => Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null)));
+}
+async function createVm$3() {
+	const wasmUrl = (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default;
+	return (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
+}
+/** GetPetRelationship (PetStatus.cpp:19-33) */
+function petRelationship(intimacy) {
+	if (intimacy <= 100) return 0;
+	if (intimacy <= 250) return 1;
+	if (intimacy <= 750) return 2;
+	return intimacy <= 900 ? 3 : 4;
+}
+/** GetCategoryJob categories */
+function categoryJob(category, job) {
+	switch (category) {
+		case 1: return FIRST_JOB.get(job) ?? 0;
+		case 2: {
+			const line = CLASS_LINE_JOB.get(job);
+			return line === void 0 || line === null ? job : line;
+		}
+		case 3: {
+			const normal = NORMAL_JOB.get(job);
+			return normal === void 0 || normal === null ? job : normal;
+		}
+		case 4: {
+			const third = NORMAL_THIRD_JOB.get(job);
+			return third === void 0 || third === null ? job : third;
+		}
+		default: return 0;
+	}
+}
+/** The last argument of a getter call, as an int */
+function lastNumber(args) {
+	const number = luaNumber(args[args.length - 1]);
+	return Number.isFinite(number) ? Math.trunc(number) : NaN;
+}
+function wearableOf(item, mask) {
+	const cards = [];
+	const slot = item.slot || {};
+	const names = SPECIAL_SLOT_MARKS.has(slot.card1 | 0) ? [] : [
+		"card1",
+		"card2",
+		"card3",
+		"card4"
+	];
+	for (const name of names) {
+		const card = slot[name] | 0;
+		if (card) cards.push(card);
+	}
+	const options = [];
+	for (const option of luaArray(item.Options || {})) if (option && option.index) options.push({
+		id: option.index | 0,
+		value: option.value | 0,
+		parameter: option.param | 0
+	});
+	return {
+		id: item.ITID | 0,
+		item,
+		mask,
+		location: locationIndex(mask),
+		cards,
+		options
+	};
+}
+var LUA_FOLDER, LUA_FILES, PROPERTY_FUNCTIONS, STAT_VARIABLES, STAT_LAYOUT, KIND$1, VAR, GRADES, COSTUME_OR_SHADOW, LOCATION_INDEX, LOCATION_MASK, LUA_HELPERS, EquipmentPropertiesManager, SPECIAL_SLOT_MARKS;
+var init_EquipmentPropertiesManager = __esmMin((() => {
+	init_Client();
+	init_DBManager();
+	init_SessionStorage();
+	init_CodepageManager();
+	init_PropertyModel();
+	init_JobTables();
+	init_preload_helper();
+	LUA_FOLDER = "data/luafiles514/lua files/";
+	LUA_FILES = [
+		"EquipmentProperties/EquipmentProperties.lub",
+		"DataInfo/EnumVar.lub",
+		"DataInfo/AddRandomOptionNameTable.lub",
+		"EquipmentProperties/EquipmentPropertiesOrder.lub"
+	];
+	PROPERTY_FUNCTIONS = [
+		[
+			"AddAttrTolerace",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"addattrtolerace",
+			3,
+			2,
+			-1,
+			-1
+		],
+		[
+			"AddBowAttackDamage",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"AddCRIPercent_Race",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"AddDamage_CRI",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"AddDamage_HIT",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"AddDamage_Property",
+			3,
+			3,
+			-1,
+			-1
+		],
+		[
+			"AddDamage_Size",
+			3,
+			3,
+			-1,
+			-1
+		],
+		[
+			"AddDamage_SKID",
+			3,
+			3,
+			2,
+			-1
+		],
+		[
+			"AddEXPPercent_KillRace",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"AddExtParam",
+			3,
+			3,
+			-1,
+			-1
+		],
+		[
+			"AddGuideAttack",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"AddHealModifyPercent",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"AddHealValue",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"AddHPdrain",
+			2,
+			1,
+			2,
+			-1
+		],
+		[
+			"AddIgnore_MRES_RacePercent",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"AddIgnore_RES_RacePercent",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"AddMdamage_Class",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"AddMDamage_Property",
+			3,
+			3,
+			-1,
+			-1
+		],
+		[
+			"AddMdamage_Race",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"AddMDamage_Size",
+			3,
+			3,
+			-1,
+			-1
+		],
+		[
+			"AddMeleeAttackDamage",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"AddMeleeAttackReflect",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"AddNeverknockback",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"AddRaceTolerace",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"AddRangeAttackDamage",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"AddReceiveItem_Equip",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"AddReflectMagic",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"AddReflectTolerace",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"AddSFCTEquipAmount",
+			3,
+			2,
+			3,
+			1
+		],
+		[
+			"AddSFCTEquipPermill",
+			3,
+			3,
+			3,
+			1
+		],
+		[
+			"AddSkillDelay",
+			2,
+			2,
+			1,
+			-1
+		],
+		[
+			"AddSkillMDamage",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"AddSkillSP",
+			2,
+			2,
+			1,
+			-1
+		],
+		[
+			"AddSPconsumption",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"addspconsumption",
+			2,
+			1,
+			2,
+			-1
+		],
+		[
+			"AddSPdrain",
+			2,
+			1,
+			2,
+			-1
+		],
+		[
+			"AddSpecificSpellCastTime",
+			2,
+			2,
+			1,
+			-1
+		],
+		[
+			"AddSpellCastTime",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"AddSpellDelay",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"BodyAttribute",
+			1,
+			-1,
+			-1,
+			-1
+		],
+		[
+			"Clairvoyance",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"ClassAddDamage",
+			3,
+			3,
+			-1,
+			-1
+		],
+		[
+			"ClassSubDamage",
+			3,
+			3,
+			-1,
+			-1
+		],
+		[
+			"Condition",
+			3,
+			-1,
+			-1,
+			-1
+		],
+		[
+			"DisableSkill",
+			2,
+			2,
+			1,
+			-1
+		],
+		[
+			"EnableSkill",
+			2,
+			2,
+			1,
+			-1
+		],
+		[
+			"IndestructibleArmor",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"IndestructibleWeapon",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"Magicimmune",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"NoDispell",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"NoJamstone",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"NoMadogearfuel",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"PerfectDamage",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"RaceAddDamage",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"RaceAddDamageSelf",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"RaceSubDamage",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"RaceSubDamageSelf",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"Reincarnation",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"SetIgnoreDEFClass",
+			1,
+			-1,
+			-1,
+			-1
+		],
+		[
+			"SetIgnoreDefClass_Percent",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"SetIgnoreDEFRace",
+			1,
+			-1,
+			-1,
+			-1
+		],
+		[
+			"SetIgnoreDefRace_Percent",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"SetIgnoreMdefClass",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"SetIgnoreMdefRace",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"SetInvestigate",
+			0,
+			-1,
+			-1,
+			-1
+		],
+		[
+			"SplashAttack",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"SubAttrTolerace",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"subattrtolerace",
+			3,
+			2,
+			-1,
+			-1
+		],
+		[
+			"SubBowAttackDamage",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"SubCRIPercent_Race",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"SubDamage_CRI",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"SubDamage_HIT",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"SubDamage_Property",
+			3,
+			3,
+			-1,
+			-1
+		],
+		[
+			"SubDamage_Size",
+			3,
+			3,
+			-1,
+			-1
+		],
+		[
+			"SubDamage_SKID",
+			3,
+			3,
+			2,
+			-1
+		],
+		[
+			"SubEXPPercent_KillRace",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"SubExtParam",
+			3,
+			3,
+			-1,
+			-1
+		],
+		[
+			"SubGuideAttack",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"SubHealModifyPercent",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"SubHealValue",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"SubHPdrain",
+			2,
+			1,
+			2,
+			-1
+		],
+		[
+			"SubIgnore_MRES_RacePercent",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"SubIgnore_RES_RacePercent",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"SubMdamage_Class",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"SubMDamage_Property",
+			3,
+			3,
+			-1,
+			-1
+		],
+		[
+			"SubMdamage_Race",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"SubMDamage_Size",
+			3,
+			3,
+			-1,
+			-1
+		],
+		[
+			"SubMeleeAttackDamage",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"SubMeleeAttackReflect",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"SubNeverknockback",
+			0,
+			-1,
+			-1,
+			-1
+		],
+		[
+			"SubRaceTolerace",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"SubRangeAttackDamage",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"SubReceiveItem_Equip",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"SubReflectMagic",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"SubReflectTolerace",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"SubSFCTEquipAmount",
+			3,
+			2,
+			3,
+			1
+		],
+		[
+			"SubSFCTEquipPermill",
+			3,
+			2,
+			3,
+			1
+		],
+		[
+			"SubSkillDelay",
+			2,
+			2,
+			1,
+			-1
+		],
+		[
+			"SubSkillMDamage",
+			2,
+			2,
+			-1,
+			-1
+		],
+		[
+			"SubSkillSP",
+			2,
+			2,
+			1,
+			-1
+		],
+		[
+			"subspconsumption",
+			2,
+			1,
+			2,
+			-1
+		],
+		[
+			"SubSPconsumption",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"SubSPdrain",
+			2,
+			1,
+			2,
+			-1
+		],
+		[
+			"SubSpecificSpellCastTime",
+			2,
+			2,
+			1,
+			-1
+		],
+		[
+			"SubSpellCastTime",
+			1,
+			1,
+			-1,
+			-1
+		],
+		[
+			"SubSpellDelay",
+			1,
+			1,
+			-1,
+			-1
+		]
+	];
+	STAT_VARIABLES = {
+		DEF: "VAR_ITEMDEFPOWER",
+		MDEF: "VAR_MDEFPOWER",
+		ATK: "VAR_ATTPOWER",
+		MATK: "VAR_ATTMPOWER",
+		MAXHP: "VAR_MAXHPAMOUNT",
+		MAXSP: "VAR_MAXSPAMOUNT",
+		STR: "VAR_STRAMOUNT",
+		AGI: "VAR_AGIAMOUNT",
+		VIT: "VAR_VITAMOUNT",
+		INT: "VAR_INTAMOUNT",
+		DEX: "VAR_DEXAMOUNT",
+		LUK: "VAR_LUKAMOUNT",
+		POW: "VAR_POWAMOUNT",
+		STA: "VAR_STAAMOUNT",
+		WIS: "VAR_WISAMOUNT",
+		SPL: "VAR_SPLAMOUNT",
+		CON: "VAR_CONAMOUNT",
+		CRT: "VAR_CRTAMOUNT"
+	};
+	STAT_LAYOUT = {
+		armor: [
+			"DEF",
+			"STR",
+			"DEX",
+			"VIT",
+			"AGI",
+			"INT",
+			"LUK",
+			"MAXHP",
+			"MAXSP",
+			"MDEF",
+			"v2",
+			"POW",
+			"SPL",
+			"STA",
+			"WIS",
+			"CON",
+			"CRT"
+		],
+		Mweapon: [
+			"v0",
+			"v1",
+			"ATK",
+			"MATK",
+			"STR",
+			"DEX",
+			"VIT",
+			"AGI",
+			"INT",
+			"LUK",
+			"v2",
+			"POW",
+			"SPL",
+			"STA",
+			"WIS",
+			"CON",
+			"CRT"
+		],
+		Rweapon: [
+			"v1",
+			"ATK",
+			"STR",
+			"DEX",
+			"VIT",
+			"AGI",
+			"INT",
+			"LUK",
+			"v2",
+			"POW",
+			"SPL",
+			"STA",
+			"WIS",
+			"CON",
+			"CRT"
+		],
+		ammo: ["v0", "ATK"],
+		special: []
+	};
+	KIND$1 = Object.freeze({
+		armor: 1,
+		Mweapon: 2,
+		Rweapon: 3,
+		ammo: 4,
+		special: 5
+	});
+	VAR = Object.freeze({
+		ATK: 41,
+		DEF: 45,
+		MATK: 200,
+		PATK: 242,
+		SMATK: 243,
+		RES: 244,
+		MRES: 245
+	});
+	GRADES = [
+		"GRADE_NORMAL",
+		"GRADE_MAGIC",
+		"GRADE_RARE",
+		"GRADE_EPIC",
+		"GRADE_UNIQUE",
+		"GRADE_LEGEND",
+		"GRADE_ANCIENT",
+		"GRADE_AWAKEN"
+	];
+	COSTUME_OR_SHADOW = 4144128;
+	LOCATION_INDEX = /* @__PURE__ */ new Map([
+		[1, 1],
+		[16, 2],
+		[32, 3],
+		[2, 4],
+		[34, 4],
+		[4, 5],
+		[8, 7],
+		[64, 6],
+		[128, 8],
+		[256, 10],
+		[257, 1],
+		[512, 11],
+		[768, 10],
+		[513, 1],
+		[769, 1],
+		[1024, 20],
+		[4096, 22],
+		[2048, 21],
+		[3072, 20],
+		[5120, 20],
+		[6144, 21],
+		[7168, 20],
+		[8192, 23],
+		[32768, 0],
+		[262144, 32],
+		[131072, 31],
+		[65536, 30],
+		[524288, 33],
+		[2097152, 35],
+		[1048576, 34]
+	]);
+	LOCATION_MASK = /* @__PURE__ */ new Map([
+		[0, 32768],
+		[1, 1],
+		[2, 16],
+		[3, 32],
+		[4, 2],
+		[5, 4],
+		[6, 64],
+		[7, 8],
+		[8, 128],
+		[10, 256],
+		[11, 512],
+		[20, 1024],
+		[21, 2048],
+		[22, 4096],
+		[23, 8192],
+		[30, 65536],
+		[31, 131072],
+		[32, 262144],
+		[33, 524288],
+		[34, 1048576],
+		[35, 2097152]
+	]);
+	LUA_HELPERS = `
+-- bytes past ASCII too: the strings are in the client's codepage, decoded in JS
+local function esc(s)
+	return (s:gsub('[%c"\\\\\\128-\\255]', function(c) return string.format('\\\\u%04x', c:byte()) end))
+end
+local function enc(v)
+	local t = type(v)
+	if t == 'number' then
+		if v ~= v or v == math.huge or v == -math.huge then return '0' end
+		return tostring(v)
+	elseif t == 'string' then
+		return '"' .. esc(v) .. '"'
+	elseif t == 'boolean' then
+		return tostring(v)
+	elseif t == 'table' then
+		local parts = {}
+		for k, x in pairs(v) do
+			if type(x) ~= 'function' and type(k) ~= 'table' then
+				parts[#parts + 1] = enc(tostring(k)) .. ':' .. enc(x)
+			end
+		end
+		return '{' .. table.concat(parts, ',') .. '}'
+	end
+	return 'null'
+end
+function __eqp_tables(names)
+	local enum = {}
+	for _, name in ipairs(names) do enum[name] = EnumVAR and EnumVAR[name] end
+	return enc({ order = EquipmentPropertiesOrder, grade = GradeBonus, refine = RefiningBonus,
+		group = SkillGroup, ad = ADSkill, enum = enum })
+end
+function __eqp_item(id)
+	local it = Item and Item[id]
+	if type(it) ~= 'table' then return nil end
+	return enc({ t = it.Type, s = it.Stat, c = it.Combiitem, p = type(it.OnStartPretendEquip) == 'boolean' })
+end
+function __eqp_combo(id)
+	local it = Combiitem and Combiitem[id]
+	if type(it) ~= 'table' then return nil end
+	return enc({ i = it.Item, p = type(it.OnStartPretendEquip) == 'boolean' })
+end
+function __eqp_run(kind, id)
+	local list = kind == 1 and Item or Combiitem
+	local it = list and list[id]
+	if type(it) ~= 'table' or type(it.OnStartEquip) ~= 'function' then return nil end
+	local ok, err = pcall(it.OnStartEquip)
+	if not ok then return tostring(err) end
+	return nil
+end
+`;
+	EquipmentPropertiesManager = {
+		/** true once the Lua and its tables are loaded */
+		loaded: false,
+		/** false when this client has no equipment property files */
+		available: true,
+		/** What the getters read that only the engine knows */
+		lookups: {
+			/** @type {function(number): number} learned level of a skill */
+			skillLevel: () => 0,
+			/** @type {function(number): string} display name of a skill */
+			skillName: () => "",
+			/** @type {function(): string} current map */
+			mapName: () => "",
+			/** @type {function(): string} codepage of the client's Lua text */
+			charpage: () => ""
+		},
+		/** Base stats STR..LUK (get 32..37) and traits POW..CRT (get 255..260) */
+		stats: [
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		],
+		traits: [
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		],
+		_lua: null,
+		_loading: null,
+		/** DB.generation the Lua was loaded from: a server switch may bring another archive */
+		_generation: -1,
+		_window: null,
+		_refreshQueued: false,
+		/** Equipped items by inventory index: {item, mask} */
+		_equipped: /* @__PURE__ */ new Map(),
+		_petEgg: 0,
+		_petRelationship: -1,
+		/** What the Lua gives, once loaded */
+		_definitions: null,
+		_randomOptions: null,
+		_gradeBonus: {},
+		_refiningBonus: {},
+		_skillGroups: /* @__PURE__ */ new Map(),
+		_addDamageSkills: /* @__PURE__ */ new Map(),
+		_statVariables: {},
+		_itemCache: /* @__PURE__ */ new Map(),
+		_comboCache: /* @__PURE__ */ new Map(),
+		/** properties1/2/3 and activeItems */
+		_wearables: /* @__PURE__ */ new Map(),
+		_expansions: /* @__PURE__ */ new Map(),
+		_combos: /* @__PURE__ */ new Map(),
+		_activeItems: /* @__PURE__ */ new Map(),
+		_store: createStore(),
+		_dirty: false,
+		/** The equipment whose script is running (SetCurrentEquipment) */
+		_current: null,
+		_tempValues: /* @__PURE__ */ new Map()
+	};
+	/**
+	* InitializeLua, once: true when the equipment properties can be shown
+	*
+	* @param {{vm?: object}} [options] - a Lua state, for tests
+	* @return {Promise<boolean>}
+	*/
+	EquipmentPropertiesManager.load = function load({ vm = null } = {}) {
+		this._syncArchive();
+		if (!this._loading) {
+			const generation = this._generation;
+			this._loading = this._load(vm, generation).then((ok) => {
+				if (generation !== this._generation) return this.load();
+				this.loaded = ok;
+				this.available = ok;
+				if (ok) this._replay();
+				return ok;
+			}, (error) => {
+				if (generation !== this._generation) return this.load();
+				console.error("[EquipmentProperties] load error", error);
+				this.available = false;
+				return false;
+			});
+		}
+		return this._loading;
+	};
+	/**
+	* After a server switch (DB.lazyInit) the client data may come from another
+	* archive: the Lua, its tables and what was built from them go; the equipped
+	* items stay, to be replayed on the next load
+	*/
+	EquipmentPropertiesManager._syncArchive = function _syncArchive() {
+		if (this._generation === DB.generation) return;
+		this._generation = DB.generation;
+		this._closeLua();
+		this.loaded = false;
+		this.available = true;
+		this._loading = null;
+		this._definitions = null;
+		this._itemCache.clear();
+		this._comboCache.clear();
+		this._wearables.clear();
+		this._expansions.clear();
+		this._combos.clear();
+		this._activeItems.clear();
+		this._store = createStore();
+		this._dirty = false;
+	};
+	EquipmentPropertiesManager._closeLua = function _closeLua() {
+		if (this._lua) {
+			try {
+				this._lua.global.close();
+			} catch (_error) {}
+			this._lua = null;
+		}
+	};
+	/** loaded, for the current archive */
+	EquipmentPropertiesManager._isLoaded = function _isLoaded() {
+		this._syncArchive();
+		return this.loaded;
+	};
+	/** false when this client has no equipment property files (as far as is known) */
+	EquipmentPropertiesManager.isAvailable = function isAvailable() {
+		this._syncArchive();
+		return this.available;
+	};
+	EquipmentPropertiesManager._load = async function _load(vm, generation) {
+		const files = [];
+		for (const path of LUA_FILES) {
+			const data = await loadFile$1(LUA_FOLDER + path);
+			if (!data) return false;
+			files.push(data);
+		}
+		const lua = vm || await createVm$3();
+		this._registerFunctions(lua);
+		for (let i = 0; i < files.length; ++i) {
+			const name = `equipmentproperties_${i}.lub`;
+			lua.mountFile(name, files[i]);
+			try {
+				await lua.doFile(name);
+			} finally {
+				lua.unmountFile(name);
+			}
+		}
+		if (generation !== this._generation) {
+			lua.global.close();
+			return false;
+		}
+		lua.doStringSync(LUA_HELPERS);
+		this._lua = lua;
+		const names = Object.values(STAT_VARIABLES).map((name) => `'${name}'`);
+		const tables = this._parse(lua.doStringSync(`return __eqp_tables({${names.join(",")}})`));
+		this._readTables(tables);
+		return this._definitions.byName.size > 0;
+	};
+	EquipmentPropertiesManager._parse = function _parse(value) {
+		return parseLua(value, this.lookups.charpage());
+	};
+	/** LoadEnumVar, LoadSkillGroup, LoadGradeBonus, LoadADSkill, LoadRefiningBonus, LoadEquipmentPropertiesOrder */
+	EquipmentPropertiesManager._readTables = function _readTables(tables) {
+		const definitions = buildDefinitions(tables.order || {});
+		this._definitions = definitions;
+		this._randomOptions = definitions.byRandomOption;
+		this._gradeBonus = tables.grade || {};
+		this._refiningBonus = tables.refine || {};
+		this._skillGroups = /* @__PURE__ */ new Map();
+		for (const key of Object.keys(tables.group || {})) this._skillGroups.set(Number(key), luaArray(tables.group[key]).map((id) => Math.trunc(Number(id)) || 0));
+		this._addDamageSkills = /* @__PURE__ */ new Map();
+		for (const key of Object.keys(tables.ad || {})) this._addDamageSkills.set(Number(key), Math.trunc(Number(tables.ad[key])));
+		this._statVariables = {};
+		for (const [stat, name] of Object.entries(STAT_VARIABLES)) {
+			const value = luaArray(tables.enum && tables.enum[name]);
+			if (value.length >= 2) this._statVariables[stat] = Math.trunc(Number(value[1]));
+		}
+	};
+	/** The 107 property functions and the getters */
+	EquipmentPropertiesManager._registerFunctions = function _registerFunctions(lua) {
+		for (const [name, count, valuePosition, indexPosition, keyPosition] of PROPERTY_FUNCTIONS) lua.global.set(name, (...args) => {
+			this._applyProperty(name, args, count, valuePosition, indexPosition, keyPosition);
+		});
+		for (const [name, fn] of Object.entries(this._getters())) lua.global.set(name, fn);
+	};
+	/** ApplyProperty (CM:3887-3917): the last `count` arguments make the text key */
+	EquipmentPropertiesManager._applyProperty = function _applyProperty(name, args, count, valuePosition, indexPosition, keyPosition) {
+		let value = NO_VALUE;
+		let index = -1;
+		let key = -1;
+		let text = name;
+		for (let position = 1; position <= count; ++position) {
+			const number = luaNumber(args[args.length - count + position - 1]);
+			if (!Number.isFinite(number)) return;
+			const n = Math.trunc(number);
+			if (position === valuePosition) value = n;
+			else if (position === indexPosition) index = n;
+			else if (position === keyPosition) key = n;
+			else text += ` arg${position}:${n}`;
+		}
+		if (this._current) addProperty(this._definitions.byName, this._current.store, text, name, index, value, key);
+	};
+	/** The getters item scripts call (CM:4645-6012) */
+	EquipmentPropertiesManager._getters = function _getters() {
+		const self = this;
+		const withLocation = (fn) => function(...args) {
+			const location = lastNumber(args);
+			return Number.isNaN(location) ? false : fn(location);
+		};
+		return {
+			C_Logger() {
+				return 0;
+			},
+			get: withLocation((id) => self._playerValue(id)),
+			GetRefineLevel: withLocation((location) => {
+				const item = self._itemAt(location);
+				return item ? item.RefiningLevel | 0 : 0;
+			}),
+			GetEquipGradeLevel: withLocation((location) => {
+				const item = location === 0 ? null : self._itemAt(location);
+				return item ? item.enchantgrade | 0 : 0;
+			}),
+			GetItemIDLocation: withLocation((location) => {
+				const item = self._itemAt(location);
+				return item ? item.ITID | 0 : 0;
+			}),
+			GetEquipArmorLv: withLocation((location) => self._wearableValue(location, 2)),
+			GetEquipWeaponLv: withLocation((location) => self._wearableValue(location, 2)),
+			GetWeaponClass: withLocation((location) => Math.max(0, self._wearableValue(location, 1))),
+			GetLocation() {
+				return self._current ? self._current.location : 0;
+			},
+			GetMapName() {
+				return String(self.lookups.mapName() || "").replace(/\.(rsw|gat)$/i, "");
+			},
+			GetPetRelationship() {
+				return petRelationship((SessionStorage_default.pet && SessionStorage_default.pet.friendly) | 0);
+			},
+			GetPureJob() {
+				return FIRST_JOB.get(self._job()) ?? 0;
+			},
+			GetCategoryJob: withLocation((category) => categoryJob(category, self._job())),
+			CheckJobGroup2() {
+				return JOB_GROUP.get(self._job()) ?? 99;
+			},
+			GetSkillLevel: withLocation((skill) => self.lookups.skillLevel(skill) | 0),
+			IsPremiumPcCafe() {
+				return 0;
+			},
+			GetEquipTempValue: withLocation((key) => self._tempValues.get(key) || 0),
+			SetEquipTempValue(...args) {
+				const key = luaNumber(args[args.length - 2]);
+				const value = luaNumber(args[args.length - 1]);
+				if (Number.isFinite(key) && Number.isFinite(value)) self._tempValues.set(Math.trunc(key), Math.trunc(value));
+				return 0;
+			}
+		};
+	};
+	EquipmentPropertiesManager._job = function _job() {
+		const entity = SessionStorage_default.Entity;
+		return entity ? entity._job | 0 : 0;
+	};
+	/** get(id) (CM:4761-4841) */
+	EquipmentPropertiesManager._playerValue = function _playerValue(id) {
+		const entity = SessionStorage_default.Entity;
+		switch (id) {
+			case 11: return entity ? entity.clevel | 0 : 0;
+			case 55: return entity ? entity.joblevel | 0 : 0;
+			case 19: return this._job();
+			case 7: return entity && entity.life ? Math.max(0, entity.life.sp | 0) : 0;
+			case 8: return entity && entity.life ? Math.max(0, entity.life.sp_max | 0) : 0;
+			default:
+				if (id >= 32 && id <= 37) return this.stats[id - 32] | 0;
+				if (id >= 255 && id <= 260) return this.traits[id - 255] | 0;
+				return 0;
+		}
+	};
+	/** The equipped item at a location index (a two-slot item answers for both) */
+	EquipmentPropertiesManager._itemAt = function _itemAt(location) {
+		const mask = locationMask(location);
+		if (!mask) return null;
+		for (const { item, mask: wearMask } of this._equipped.values()) if (wearMask & mask) return item;
+		return null;
+	};
+	/** CEquipment::GetValue of the wearable at a location: -1 without info, 0 without one */
+	EquipmentPropertiesManager._wearableValue = function _wearableValue(location, slot) {
+		const wearable = this._wearables.get(location);
+		if (!wearable) return 0;
+		return wearable.info && wearable.info.kind ? wearable.info.values[slot] | 0 : -1;
+	};
+	/** Item[id] as LoadItems keeps it, or null when it is no table */
+	EquipmentPropertiesManager._itemInfo = function _itemInfo(id) {
+		if (!this._itemCache.has(id)) {
+			const json = this._lua.doStringSync(`return __eqp_item(${id | 0})`);
+			let info = null;
+			if (json) {
+				const raw = this._parse(json);
+				const type = String(raw.t || "");
+				const layout = STAT_LAYOUT[type];
+				const values = [
+					0,
+					0,
+					0
+				];
+				const statProperties = /* @__PURE__ */ new Map();
+				if (layout) {
+					const stats = raw.s || {};
+					layout.forEach((slot, i) => {
+						const value = Math.trunc(Number(stats[i + 1]) || 0);
+						if (slot[0] === "v") values[Number(slot[1])] = value;
+						else if (value !== 0 && this._statVariables[slot] !== void 0) statProperties.set(this._statVariables[slot], value);
+					});
+				}
+				info = {
+					kind: KIND$1[type] || 0,
+					values,
+					statProperties: new Map([...statProperties].sort((a, b) => a[0] - b[0])),
+					combos: luaArray(raw.c).map((c) => Math.trunc(Number(c))),
+					pretend: raw.p === true
+				};
+			}
+			this._itemCache.set(id, info);
+		}
+		return this._itemCache.get(id);
+	};
+	EquipmentPropertiesManager._comboInfo = function _comboInfo(id) {
+		if (!this._comboCache.has(id)) {
+			const json = this._lua.doStringSync(`return __eqp_combo(${id})`);
+			let info = null;
+			if (json) {
+				const raw = this._parse(json);
+				info = {
+					items: luaArray(raw.i).map((i) => Math.trunc(Number(i))),
+					pretend: raw.p === true
+				};
+			}
+			this._comboCache.set(id, info);
+		}
+		return this._comboCache.get(id);
+	};
+	/** SetCurrentEquipment, then the script (kind 1 Item, 2 Combiitem) */
+	EquipmentPropertiesManager._runScript = function _runScript(kind, id, current) {
+		this._current = current;
+		this._tempValues.clear();
+		try {
+			const error = this._lua.doStringSync(`return __eqp_run(${kind}, ${id})`);
+			if (error) console.warn("[EquipmentProperties]", luaText(error, this.lookups.charpage()));
+		} finally {
+			this._current = null;
+		}
+	};
+	/** GetRefiningBonus (CM:4023-4040) */
+	EquipmentPropertiesManager._refineBonus = function refineBonus(kind, level, refine) {
+		const levels = this._refiningBonus[kind];
+		const values = levels && levels[level];
+		if (!values || refine === 0 || refine > Object.keys(values).length) return 0;
+		return Math.trunc(Number(values[refine]) || 0);
+	};
+	/** GetGradeBonus (CM:5957-5969) */
+	EquipmentPropertiesManager._gradeMultiple = function gradeMultiple(grade, field) {
+		const byGrade = this._gradeBonus.NORMAL_WEAPON;
+		const fields = byGrade && byGrade[GRADES[grade]];
+		return fields ? Number(fields[field]) || 0 : 0;
+	};
+	/** The ExtParam line of a stat */
+	EquipmentPropertiesManager._addStat = function _addStat(store, variable, value) {
+		addProperty(this._definitions.byName, store, `AddExtParam arg1:0 arg2:${variable}`, "AddExtParam", -1, value, -1);
+	};
+	/** CEquipmentWearable::Load (CM:850-940) */
+	EquipmentPropertiesManager._loadWearable = function _loadWearable(wearable) {
+		wearable.store = createStore();
+		wearable.pretend = false;
+		const info = this._itemInfo(wearable.id);
+		wearable.info = info;
+		const current = {
+			location: wearable.location,
+			store: wearable.store
+		};
+		if (info) {
+			for (const [variable, value] of info.statProperties) this._addStat(wearable.store, variable, value);
+			const item = wearable.item;
+			const refine = item.RefiningLevel | 0;
+			if (info.kind && !(wearable.mask & COSTUME_OR_SHADOW) && refine > 0) {
+				const level = info.values[2] | 0;
+				if (info.kind === KIND$1.armor) {
+					let bonus = this._refineBonus("ARMOR_DEF", level, refine);
+					if (bonus) this._addStat(wearable.store, VAR.DEF, bonus);
+					bonus = this._refineBonus("ARMOR_RES", level, refine);
+					if (bonus) {
+						this._addStat(wearable.store, VAR.RES, bonus);
+						this._addStat(wearable.store, VAR.MRES, bonus);
+					}
+				} else if (info.kind === KIND$1.Mweapon || info.kind === KIND$1.Rweapon) {
+					const grade = item.enchantgrade | 0;
+					let bonus = this._refineBonus("WEAPON_ATK", level, refine);
+					if (bonus) {
+						const atk = this._gradeMultiple(grade, "REFINING_WEAPON_ATK_MULTIPLE");
+						this._addStat(wearable.store, VAR.ATK, Math.trunc(atk * bonus / 10 + bonus));
+						if (info.kind === KIND$1.Mweapon) {
+							const matk = this._gradeMultiple(grade, "REFINING_WEAPON_MATK_MULTIPLE");
+							this._addStat(wearable.store, VAR.MATK, Math.trunc(matk * bonus / 10 + bonus));
+						}
+					}
+					bonus = this._refineBonus("WEAPON_ADV_ATK", level, refine);
+					if (bonus) {
+						this._addStat(wearable.store, VAR.PATK, bonus);
+						this._addStat(wearable.store, VAR.SMATK, bonus);
+					}
+				}
+			}
+			this._runScript(1, wearable.id, current);
+			wearable.pretend = info.pretend || isPetEgg(wearable.id);
+		}
+		for (const option of wearable.options) addRandomOption(this._randomOptions, wearable.store, option);
+		for (const card of wearable.cards) {
+			const store = createStore();
+			this._runScript(1, card, {
+				location: wearable.location,
+				store
+			});
+			const cardInfo = this._itemInfo(card);
+			if (cardInfo && cardInfo.pretend) wearable.pretend = true;
+			mergeStore(wearable.store, store);
+		}
+		removeDuplicateNames(wearable.store);
+	};
+	/** CEquipmentCombiitem / CEquipmentExpansion::Load: location 0 */
+	EquipmentPropertiesManager._loadScripted = function _loadScripted(equipment, kind) {
+		equipment.store = createStore();
+		this._runScript(kind, equipment.id, {
+			location: 0,
+			store: equipment.store
+		});
+		removeDuplicateNames(equipment.store);
+	};
+	/** EquipItem (CM:3921-3952): an item in, maybe completing combos */
+	EquipmentPropertiesManager._equipItem = function _equipItem(id) {
+		this._activeItems.set(id, (this._activeItems.get(id) || 0) + 1);
+		const info = this._itemInfo(id);
+		for (const combo of info ? info.combos : []) {
+			if (this._combos.has(combo)) continue;
+			const comboInfo = this._comboInfo(combo);
+			if (comboInfo && comboInfo.items.every((member) => this._activeItems.has(member))) {
+				const equipment = {
+					id: combo,
+					pretend: comboInfo.pretend
+				};
+				this._loadScripted(equipment, 2);
+				this._combos.set(combo, equipment);
+			}
+		}
+	};
+	/** UnequipItem (CM:3956-3988) */
+	EquipmentPropertiesManager._unequipItem = function _unequipItem(id) {
+		const count = (this._activeItems.get(id) || 0) - 1;
+		if (count > 0) this._activeItems.set(id, count);
+		else this._activeItems.delete(id);
+		const info = this._itemInfo(id);
+		for (const combo of info ? info.combos : []) {
+			const comboInfo = this._comboInfo(combo);
+			if (this._combos.has(combo) && comboInfo && !comboInfo.items.every((member) => this._activeItems.has(member))) this._combos.delete(combo);
+		}
+	};
+	SPECIAL_SLOT_MARKS = /* @__PURE__ */ new Set([
+		255,
+		254,
+		65280
+	]);
+	/** EquipWearable (CM:6616-6642); every item is active (no map item list on rAthena) */
+	EquipmentPropertiesManager._equipWearable = function _equipWearable(item, mask) {
+		const wearable = wearableOf(item, mask);
+		this._wearables.delete(wearable.location);
+		this._wearables.set(wearable.location, wearable);
+		this._loadWearable(wearable);
+		this._equipItem(wearable.id);
+		for (const card of wearable.cards) this._equipItem(card);
+		this._dirty = true;
+	};
+	/** UnequipWearable (CM:6188-6204) */
+	EquipmentPropertiesManager._unequipWearable = function _unequipWearable(mask) {
+		const location = locationIndex(mask);
+		const wearable = this._wearables.get(location);
+		if (wearable) {
+			for (const card of wearable.cards) this._unequipItem(card);
+			this._unequipItem(wearable.id);
+			this._wearables.delete(location);
+		}
+		this._dirty = true;
+	};
+	/** Add/RemoveExpansion (CM:4044-4100), the pet egg */
+	EquipmentPropertiesManager._setPetExpansion = function _setPetExpansion(eggId) {
+		const old = this._expansions.get(0);
+		if (old) {
+			this._unequipItem(old.id);
+			this._expansions.delete(0);
+		}
+		if (eggId) {
+			const expansion = {
+				id: eggId,
+				pretend: true
+			};
+			this._loadScripted(expansion, 1);
+			this._expansions.set(0, expansion);
+			this._equipItem(eggId);
+		}
+		this._dirty = true;
+	};
+	/** Every equipped item again, once the Lua is in */
+	EquipmentPropertiesManager._replay = function _replay() {
+		this._wearables.clear();
+		this._expansions.clear();
+		this._combos.clear();
+		this._activeItems.clear();
+		for (const { item, mask } of this._equipped.values()) this._equipWearable(item, mask);
+		if (this._petEgg) this._setPetExpansion(this._petEgg);
+		this._reloadPretend();
+		this._dirty = true;
+		this._notify();
+	};
+	/** UM_REFRESH to the window, once per burst of changes */
+	EquipmentPropertiesManager._notify = function _notify() {
+		if (!this._window || this._refreshQueued) return;
+		this._refreshQueued = true;
+		Promise.resolve().then(() => {
+			this._refreshQueued = false;
+			if (this._window) this._window.refresh();
+		});
+	};
+	/**
+	* An item was equipped (the equip lists and the equip ack)
+	*
+	* @param {object} item - inventory item (ITID, RefiningLevel, slot, Options, enchantgrade)
+	* @param {number} mask - its wear location
+	*/
+	EquipmentPropertiesManager.equip = function equip(item, mask) {
+		if (!item || !mask) return;
+		this._equipped.set(item.index, {
+			item,
+			mask
+		});
+		if (this._isLoaded()) {
+			this._equipWearable(item, mask);
+			this._notify();
+		}
+	};
+	/**
+	* An item was taken off
+	*
+	* @param {number} index - inventory index
+	* @param {number} mask - the location it left
+	*/
+	EquipmentPropertiesManager.unequip = function unequip(index, mask) {
+		const entry = this._equipped.get(index);
+		if (!entry) return;
+		this._equipped.delete(index);
+		if (this._isLoaded()) {
+			this._unequipWearable(entry.mask || mask);
+			this._notify();
+		}
+	};
+	/** The hatched pet egg (0 when none) */
+	EquipmentPropertiesManager.setPetEgg = function setPetEgg(eggId) {
+		const id = isPetEgg(eggId | 0) ? eggId | 0 : 0;
+		if (id === this._petEgg) return;
+		this._petEgg = id;
+		if (this._isLoaded()) {
+			this._setPetExpansion(id);
+			this._notify();
+		}
+	};
+	/** RefreshPretend (CM:4191-4205): scripts that read the player run again */
+	EquipmentPropertiesManager.refreshPretend = function refreshPretend() {
+		if (!this._isLoaded()) return;
+		if (this._reloadPretend()) {
+			this._dirty = true;
+			this._notify();
+		}
+	};
+	/** The scripts of RefreshPretend run again: true when there was any */
+	EquipmentPropertiesManager._reloadPretend = function _reloadPretend() {
+		let changed = false;
+		for (const wearable of this._wearables.values()) if (wearable.pretend) {
+			this._loadWearable(wearable);
+			changed = true;
+		}
+		for (const expansion of this._expansions.values()) {
+			this._loadScripted(expansion, 1);
+			changed = true;
+		}
+		for (const combo of this._combos.values()) if (combo.pretend) {
+			this._loadScripted(combo, 2);
+			changed = true;
+		}
+		return changed;
+	};
+	/** A base stat (0 STR .. 5 LUK) or trait (0 POW .. 5 CRT) changed */
+	EquipmentPropertiesManager.setStat = function setStat(index, value, trait = false, refresh = true) {
+		const list = trait ? this.traits : this.stats;
+		if (index < 0 || index >= 6) return;
+		list[index] = value | 0;
+		if (refresh) this.refreshPretend();
+	};
+	/** ZC_CHANGESTATE_PET: the pet's script runs again when its intimacy bucket changes */
+	EquipmentPropertiesManager.onPetIntimacy = function onPetIntimacy(intimacy) {
+		const relationship = petRelationship(intimacy | 0);
+		if (relationship === this._petRelationship) return;
+		this._petRelationship = relationship;
+		const expansion = this._expansions.get(0);
+		if (this._isLoaded() && expansion) {
+			this._loadScripted(expansion, 1);
+			this._dirty = true;
+			this._notify();
+		}
+	};
+	/** ResetEquipment: the character left */
+	EquipmentPropertiesManager.clear = function clear() {
+		this._equipped.clear();
+		this._petEgg = 0;
+		this._wearables.clear();
+		this._expansions.clear();
+		this._combos.clear();
+		this._activeItems.clear();
+		this._store = createStore();
+		this._dirty = false;
+		this.stats.fill(0);
+		this.traits.fill(0);
+		this._petRelationship = -1;
+	};
+	/** Forget the Lua too (tests) */
+	EquipmentPropertiesManager.reset = function reset() {
+		this.clear();
+		this.loaded = false;
+		this.available = true;
+		this._lua = null;
+		this._loading = null;
+		this._generation = -1;
+		this._window = null;
+		this._definitions = null;
+		this._itemCache.clear();
+		this._comboCache.clear();
+	};
+	/** Rebuild (CM:4165-4180) */
+	EquipmentPropertiesManager._rebuild = function _rebuild() {
+		const store = createStore();
+		for (const list of [
+			this._wearables,
+			this._expansions,
+			this._combos
+		]) for (const equipment of list.values()) mergeStore(store, equipment.store);
+		removeDuplicateNames(store);
+		this._store = store;
+		this._dirty = false;
+	};
+	/**
+	* GetDescriptions: the lines of a tab, "number#description"
+	*
+	* @param {number} tab - 0 all, 1..7 a group of EquipmentPropertiesOrder
+	* @return {string[]}
+	*/
+	EquipmentPropertiesManager.getDescriptions = function getDescriptions(tab) {
+		if (!this._isLoaded()) return [];
+		if (this._dirty) this._rebuild();
+		return describeStore(this._store, tab, {
+			skillName: (id) => this._skillName(id),
+			skillGroups: this._skillGroups,
+			addDamageSkills: this._addDamageSkills
+		});
+	};
+	/** CSkillInfo::DisplayName: the second meteor and carrot beat show as the first */
+	EquipmentPropertiesManager._skillName = function _skillName(id) {
+		return this.lookups.skillName({
+			5042: 5028,
+			5043: 5036
+		}[id] || id) || "";
+	};
+	/** SetWindow: the window refreshes on changes; opening it loads the Lua */
+	EquipmentPropertiesManager.setWindow = function setWindow(win) {
+		this._window = win;
+		if (win && !this._loading) this.load().then(() => this._notify());
+	};
+}));
 // src/UI/Components/Inventory/InventoryCommon.js
 function _sanitizeHtml$7(str) {
 	const whitelist = [
@@ -261145,6 +264313,7 @@ function createInventory(config) {
 	Component.addItemSub = function AddItemSub(item) {
 		let tab = getItemTab(item);
 		if (favoriteTab && item.PlaceETCTab) tab = Component.TAB.FAV;
+		if (item.IsDamaged && isPetEgg(item.ITID)) EquipmentPropertiesManager.setPetEgg(item.ITID);
 		if (item.WearState && item.type !== ItemType_default.AMMO && item.type !== ItemType_default.CARD) {
 			EquipmentController.equip(item, item.WearState);
 			return false;
@@ -261833,6 +265002,7 @@ var init_InventoryCommon = __esmMin((() => {
 	init_Mail$1();
 	init_WriteRodex();
 	init_InventoryItemTransfer();
+	init_EquipmentPropertiesManager();
 }));
 // src/UI/Components/Inventory/InventoryV0/InventoryV0.js
 var InventoryV0_default;
@@ -263280,6 +266450,259 @@ var init_CartItems = __esmMin((() => {
 	CartItems.mouseMode = GUIComponent.MouseMode.STOP;
 	CartItems_default = UIManager.addComponent(CartItems);
 }));
+// src/UI/Components/EquipmentProperties/EquipmentProperties.html?raw
+var EquipmentProperties_default$2;
+var init_EquipmentProperties$2 = __esmMin((() => {
+	EquipmentProperties_default$2 = "<div id=\"EquipmentProperties\">\r\n	<div class=\"frame\"></div>\r\n	<div class=\"btnbar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/btnbar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/btnbar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/btnbar_right.bmp\"></ui-image></div>\r\n	</div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<ui-text class=\"title\" msg=\"4029\">Equipment Attributes</ui-text>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n			down=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<div class=\"itemwin\"><ui-image src=\"basic_interface/itemwin_left.bmp\"></ui-image></div>\r\n	<div class=\"tabs\"></div>\r\n	<div class=\"list\"><div class=\"rows\"></div></div>\r\n	<div class=\"resizer\"><ui-image src=\"btn_resize.bmp\"></ui-image></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/EquipmentProperties/EquipmentProperties.css?raw
+var EquipmentProperties_default$1;
+var init_EquipmentProperties$1 = __esmMin((() => {
+	EquipmentProperties_default$1 = "/*\r\n * CUIEquipmentPropertiesWnd (WID_EQUIPMENTPROPERTIESWND): a skinned\r\n * CUIFrameWnd, 300x308, that only grows downwards, 18px at a time, to 470.\r\n * JS sets the height; everything hangs off the edges.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#EquipmentProperties {\r\n	position: relative;\r\n	width: 300px;\r\n	height: 308px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n/* CUIFrameWnd::Paint: the background (palette 0, 0) inside a rounded\r\n   outline in the border colour (palette 3, 1) */\r\n#EquipmentProperties .frame {\r\n	position: absolute;\r\n	inset: 0;\r\n	background: #f7f7f7;\r\n	border: 1px solid #c6c6c6;\r\n	border-radius: 3px;\r\n	box-sizing: border-box;\r\n}\r\n\r\n/* DrawButtonBar(0): btnbar_left, btnbar_mid tiled, btnbar_right on the bottom row */\r\n#EquipmentProperties .piece {\r\n	position: absolute;\r\n	top: 0;\r\n}\r\n#EquipmentProperties .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 21px;\r\n	overflow: hidden;\r\n}\r\n#EquipmentProperties .btnbar .piece {\r\n	height: 21px;\r\n	background-repeat: no-repeat;\r\n}\r\n#EquipmentProperties .btnbar .left {\r\n	left: 0;\r\n	width: 20px;\r\n}\r\n#EquipmentProperties .btnbar .mid {\r\n	left: 20px;\r\n	right: 20px;\r\n	background-repeat: repeat-x;\r\n}\r\n#EquipmentProperties .btnbar .right {\r\n	right: 0;\r\n	width: 20px;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#EquipmentProperties .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#EquipmentProperties .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n	overflow: hidden;\r\n}\r\n#EquipmentProperties .titlebar .left {\r\n	left: 0;\r\n}\r\n#EquipmentProperties .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n	background-repeat: repeat-x;\r\n}\r\n#EquipmentProperties .titlebar .right {\r\n	right: 0;\r\n}\r\n/* sys_base at (3, 3), the close button at (286, 3) */\r\n#EquipmentProperties .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#EquipmentProperties .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 286px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 0), 18px high and centred on it, with a white shadow */\r\n#EquipmentProperties .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	height: 18px;\r\n	line-height: 18px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* Paint: itemwin_left tiled down the list's left, and the list's left and\r\n   bottom edges in the border colour */\r\n#EquipmentProperties .itemwin {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 20px;\r\n	background-repeat: repeat-y;\r\n}\r\n#EquipmentProperties .list {\r\n	position: absolute;\r\n	left: 21px;\r\n	top: 17px;\r\n	width: 278px;\r\n	height: 270px;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n	box-shadow:\r\n		-1px 0 0 #cecece,\r\n		-1px 1px 0 #cecece,\r\n		1px 1px 0 #cecece,\r\n		0 1px 0 #cecece;\r\n	background: white;\r\n}\r\n\r\n/* CUIItemEquipmentPropertiesLine: 265x18, the row colour, a 1px line at 44 */\r\n#EquipmentProperties .row {\r\n	position: relative;\r\n	width: 265px;\r\n	height: 18px;\r\n	background: #ffffff;\r\n}\r\n#EquipmentProperties .row.odd {\r\n	background: #dee7ff;\r\n}\r\n#EquipmentProperties .row::after {\r\n	content: '';\r\n	position: absolute;\r\n	left: 44px;\r\n	top: 0;\r\n	width: 1px;\r\n	height: 18px;\r\n	background: #dee7ff;\r\n}\r\n/* the label (44x12 at (0, 4), centred) in blue, or red for a {~} one */\r\n#EquipmentProperties .row .label {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 4px;\r\n	width: 44px;\r\n	/* GDI draws the 12px text 3px below y: a 16px line lands on it */\r\n	height: 16px;\r\n	line-height: 16px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	color: #002aff;\r\n}\r\n#EquipmentProperties .row .label.special {\r\n	color: #ff003c;\r\n}\r\n/* the value (216x12 at (49, 4)), cut with \"...\" */\r\n#EquipmentProperties .row .value {\r\n	position: absolute;\r\n	left: 49px;\r\n	top: 4px;\r\n	width: 216px;\r\n	/* GDI draws the 12px text 3px below y: a 16px line lands on it */\r\n	height: 16px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n/* CUITab at (3, 18): eight vertical CUITabButtons, 18x34, 33 apart */\r\n#EquipmentProperties .tabs {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 18px;\r\n	width: 18px;\r\n	height: 265px;\r\n}\r\n#EquipmentProperties .tab {\r\n	position: absolute;\r\n	left: 0;\r\n	width: 18px;\r\n	height: 34px;\r\n	padding: 0;\r\n	margin: 0;\r\n	border: 0;\r\n	background: transparent;\r\n	font: inherit;\r\n	color: black;\r\n	cursor: pointer;\r\n}\r\n/* CUITabButton::Paint, orientation 1: a 1px edge in the border colour\r\n   (palette 3, 1) around the normal (5, 2) or selected (2, 3) colour; the\r\n   selected one has no right edge, so it opens into the list */\r\n#EquipmentProperties .tab .face {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 18px;\r\n	height: 34px;\r\n}\r\n/* the selected tab is drawn over its neighbours */\r\n#EquipmentProperties .tab.selected {\r\n	z-index: 1;\r\n}\r\n/* DrawVerticalText: one character under the other, centred */\r\n#EquipmentProperties .tab .text {\r\n	position: absolute;\r\n	left: 1px;\r\n	top: 1px;\r\n	right: 0;\r\n	bottom: 0;\r\n	display: flex;\r\n	flex-direction: column;\r\n	align-items: center;\r\n	justify-content: center;\r\n	line-height: 13px;\r\n	pointer-events: none;\r\n}\r\n#EquipmentProperties .tab.selected .text {\r\n	left: 0;\r\n	top: 0;\r\n}\r\n\r\n/* CUIResizer at (286, 294), 13x13 */\r\n#EquipmentProperties .resizer {\r\n	position: absolute;\r\n	left: 286px;\r\n	bottom: 1px;\r\n	width: 13px;\r\n	height: 13px;\r\n	cursor: ns-resize;\r\n}\r\n";
+}));
+// src/UI/Components/EquipmentProperties/PropertyLine.js
+/**
+* UI/Components/EquipmentProperties/PropertyLine.js
+*
+* CUIEquipmentPropertiesWnd::BindLine: how a description line reads
+*
+* This file is part of ROBrowser, (http://www.robrowser.com/).
+*/
+/**
+* "label#value" fills both columns; a label "x{~}label" is drawn in red
+* instead of blue; a line without "#" is all value
+*
+* @param {string} text
+* @return {{label: string, value: string, special: boolean}}
+*/
+function parseLine(text) {
+	const parts = text.split("#");
+	if (parts.length > 1) {
+		const title = parts[0].split("{~}");
+		if (title.length > 1) return {
+			label: title[1],
+			value: parts[1],
+			special: true
+		};
+		return {
+			label: parts[0],
+			value: parts[1],
+			special: false
+		};
+	}
+	return {
+		label: "",
+		value: parts[0],
+		special: false
+	};
+}
+/**
+* UIResizer's height for a drag: whole steps from the minimum, kept in range
+*
+* @param {number} height
+* @return {number}
+*/
+function snapHeight(height) {
+	const steps = Math.round((height - 308) / 18);
+	return Math.max(308, Math.min(470, 308 + steps * 18));
+}
+var init_PropertyLine = __esmMin((() => {}));
+// src/UI/Components/EquipmentProperties/EquipmentProperties.js
+/**
+* CUITabButton::OnDraw, orientation 1: a box with its left corners cut by one
+* pixel, open on the right when selected and one pixel wider to the left.
+* Drawn pixel by pixel, as CSS rounds the corners with antialiasing.
+*
+* @param {HTMLCanvasElement} canvas - 18x34
+* @param {boolean} selected
+*/
+function drawTabFace(canvas, selected) {
+	const ctx = canvas.getContext("2d");
+	const width = canvas.width;
+	const height = canvas.height;
+	const left = selected ? 0 : 1;
+	const right = width - 1;
+	ctx.clearRect(0, 0, width, height);
+	ctx.fillStyle = selected ? TAB_SELECTED : TAB_NORMAL;
+	ctx.fillRect(left + 2, 1, right - left - 1, height - 2);
+	ctx.fillRect(left + 1, 2, 1, height - 4);
+	ctx.fillStyle = TAB_BORDER;
+	ctx.fillRect(left + 2, 0, right - left - 1, 1);
+	ctx.fillRect(left + 2, height - 1, right - left - 1, 1);
+	ctx.fillRect(left + 1, 1, 1, 1);
+	ctx.fillRect(left + 1, height - 2, 1, 1);
+	ctx.fillRect(left, 2, 1, height - 4);
+	if (!selected) ctx.fillRect(right, 0, 1, height);
+}
+var MSI_EQUIPMENT_PROPERTIES_TAB0, TAB_LABELS, LIST_MARGIN, TAB_BORDER, TAB_SELECTED, TAB_NORMAL, EquipmentProperties, _tab$1, _height, _placed$1, EquipmentProperties_default;
+var init_EquipmentProperties = __esmMin((() => {
+	init_DBManager();
+	init_PacketVerManager();
+	init_UIManager();
+	init_GUIComponent();
+	init_SkillList();
+	init_MapRenderer();
+	init_EquipmentPropertiesManager();
+	init_EquipmentProperties$2();
+	init_EquipmentProperties$1();
+	init_PropertyLine();
+	MSI_EQUIPMENT_PROPERTIES_TAB0 = 4263;
+	TAB_LABELS = [
+		"전체",
+		"스탯",
+		"어빌",
+		"전투",
+		"속성",
+		"종족",
+		"스킬",
+		"특수"
+	];
+	LIST_MARGIN = 38;
+	TAB_BORDER = "#cecece";
+	TAB_SELECTED = "#cedeff";
+	TAB_NORMAL = "#ffffff";
+	EquipmentProperties = new GUIComponent("EquipmentProperties", EquipmentProperties_default$1);
+	EquipmentPropertiesManager.lookups = {
+		skillLevel(id) {
+			const skill = Controller$4.getSkillById ? Controller$4.getSkillById(id) : null;
+			return skill ? skill.level | 0 : 0;
+		},
+		skillName: (id) => DB.getSkillName(id),
+		mapName: () => MapRenderer.currentMap,
+		charpage: () => DB.userCharpage
+	};
+	EquipmentProperties.render = () => EquipmentProperties_default$2;
+	_tab$1 = 0;
+	_height = 308;
+	_placed$1 = false;
+	EquipmentProperties.init = function init() {
+		const root = this.getRoot();
+		const tabs = root.querySelector(".tabs");
+		TAB_LABELS.forEach((label, id) => {
+			const button = document.createElement("button");
+			button.type = "button";
+			button.className = "tab";
+			button.style.top = `${id * 33}px`;
+			button.title = DB.getMessage(MSI_EQUIPMENT_PROPERTIES_TAB0 + id, "");
+			button.innerHTML = "<canvas class=\"face\" width=\"18\" height=\"34\"></canvas><div class=\"text\"></div>";
+			const text = button.querySelector(".text");
+			for (const character of label) {
+				const span = document.createElement("span");
+				span.textContent = character;
+				text.appendChild(span);
+			}
+			button.addEventListener("click", () => this.setTab(id));
+			tabs.appendChild(button);
+		});
+		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
+		this.bindResizer(root.querySelector(".resizer"));
+		this.draggable(root.querySelector(".titlebar"));
+	};
+	EquipmentProperties.onAppend = function onAppend() {
+		if (!_placed$1) {
+			_placed$1 = true;
+			this._host.style.left = "0px";
+			this._host.style.top = "0px";
+		}
+		EquipmentPropertiesManager.setWindow(this);
+		this.resize(_height);
+		this.setTab(_tab$1, true);
+	};
+	EquipmentProperties.onRemove = function onRemove() {
+		EquipmentPropertiesManager.setWindow(null);
+	};
+	/**
+	* HK_EQUIPMENT_PROPERTIES_ONOFF, for the clients with the latest equipment
+	* window and the property files
+	*
+	* @param {object} key
+	*/
+	EquipmentProperties.onShortCut = function onShortCut(key) {
+		if (key.cmd === "TOGGLE" && PacketVerManager_default.value >= 20220831 && EquipmentPropertiesManager.isAvailable()) this.toggle();
+	};
+	/**
+	* Open it, or close it when it is open (HK_EQUIPMENT_PROPERTIES_ONOFF,
+	* ID_EQUIPMENT_PROPERTIES)
+	*/
+	EquipmentProperties.toggle = function toggle() {
+		if (this.__active) this.remove();
+		else this.append();
+	};
+	/**
+	* SetTab: the tab's lines from the manager
+	*
+	* @param {number} tab
+	* @param {boolean} [force] - redraw although the tab is the same
+	*/
+	EquipmentProperties.setTab = function setTab(tab, force) {
+		if (tab === _tab$1 && !force) return;
+		_tab$1 = tab;
+		this.getRoot().querySelectorAll(".tab").forEach((button, id) => {
+			button.classList.toggle("selected", id === tab);
+			drawTabFace(button.querySelector(".face"), id === tab);
+		});
+		this.refresh();
+	};
+	/**
+	* UM_REFRESH: the equipment changed, so the lines are read again
+	*/
+	EquipmentProperties.refresh = function refresh() {
+		if (!this.__active) return;
+		if (!EquipmentPropertiesManager.isAvailable()) {
+			this.remove();
+			return;
+		}
+		const lines = EquipmentPropertiesManager.getDescriptions(_tab$1);
+		const rows = this.getRoot().querySelector(".rows");
+		rows.textContent = "";
+		lines.forEach((text, index) => {
+			const line = parseLine(text);
+			const row = document.createElement("div");
+			row.className = index & 1 ? "row odd" : "row";
+			const label = document.createElement("div");
+			label.className = line.special ? "label special" : "label";
+			label.textContent = line.label;
+			const value = document.createElement("div");
+			value.className = "value";
+			value.textContent = line.value;
+			row.append(label, value);
+			rows.appendChild(row);
+		});
+	};
+	/**
+	* Grow: the window, the list and the resizer move with the height
+	*
+	* @param {number} height
+	*/
+	EquipmentProperties.resize = function resize(height) {
+		_height = snapHeight(height);
+		const root = this.getRoot();
+		root.querySelector("#EquipmentProperties").style.height = `${_height}px`;
+		root.querySelector(".list").style.height = `${_height - LIST_MARGIN}px`;
+		root.querySelector(".itemwin").style.height = `${_height - LIST_MARGIN + 1}px`;
+	};
+	/**
+	* UIResizer: up and down only, in steps of a row
+	*
+	* @param {HTMLElement} handle
+	*/
+	EquipmentProperties.bindResizer = function bindResizer(handle) {
+		handle.addEventListener("mousedown", (event) => {
+			event.stopPropagation();
+			event.preventDefault();
+			const startY = event.clientY;
+			const start = _height;
+			const onMove = (moveEvent) => this.resize(start + moveEvent.clientY - startY);
+			const onUp = () => {
+				window.removeEventListener("mousemove", onMove, true);
+				window.removeEventListener("mouseup", onUp, true);
+			};
+			window.addEventListener("mousemove", onMove, true);
+			window.addEventListener("mouseup", onUp, true);
+		});
+	};
+	EquipmentProperties_default = UIManager.addComponent(EquipmentProperties);
+}));
 // src/UI/Components/Equipment/EquipmentCommon.js
 function escapeHTML$1(str) {
 	const div = document.createElement("div");
@@ -263420,6 +266843,11 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 			const switchEquipBtn = root.querySelector(".switch_equip");
 			if (switchEquipBtn) switchEquipBtn.addEventListener("click", onSwtichEquip);
 		}
+		const propertiesBtn = root.querySelector(".equipment_properties");
+		if (propertiesBtn) {
+			propertiesBtn.addEventListener("click", onEquipmentProperties);
+			attachButtonTooltip(propertiesBtn, () => DB.getMessage(4029, "Equipment Attributes"));
+		}
 		if (titles) this.loadTitles();
 		this._host.addEventListener("dragover", onDragOver);
 		this._host.addEventListener("dragleave", onDragLeave);
@@ -263484,6 +266912,28 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 			Component.setDamageMotion(savedMotion);
 		}
 	};
+	/**
+	* The ability button toggles the equipment attributes window; a client
+	* without its Lua files loses the button
+	*/
+	function onEquipmentProperties() {
+		const button = this;
+		EquipmentProperties_default.toggle();
+		EquipmentPropertiesManager.load().then((ok) => {
+			if (!ok) button.style.display = "none";
+		});
+	}
+	/**
+	* The ability button is off on the title and damage font tabs, and for a
+	* client without the property files (back after a server switch)
+	*/
+	function updatePropertiesButton() {
+		const propertiesBtn = Component.getRoot().querySelector(".equipment_properties");
+		if (propertiesBtn) {
+			const tabOk = currentTabId === "general" || currentTabId === "costume";
+			propertiesBtn.style.display = tabOk && EquipmentPropertiesManager.isAvailable() ? "" : "none";
+		}
+	}
 	function showTab() {
 		const selectedId = getHash(this.getAttribute("href"));
 		const root = Component.getRoot();
@@ -263495,6 +266945,7 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 			if (contentDivs[id]) contentDivs[id].classList.add("content", "hide");
 		}
 		currentTabId = selectedId;
+		updatePropertiesButton();
 		if (switchEquip) {
 			if (SwitchEquip_default.ui) SwitchEquip_default.showSwapTab(currentTabId);
 			if (costumeConfig ? currentTabId !== "general" : currentTabId === "title") {
@@ -263573,12 +267024,14 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 			SwitchEquip_default.append(switchappend);
 			SwitchEquip_default.setVisible(false);
 		}
+		updatePropertiesButton();
 	};
 	Component.onRemove = function onRemove() {
 		if (UIVersionManager.getEquipmentVersion() > 0 && _btnLevelUp && _btnLevelUp.parentNode) _btnLevelUp.remove();
 		Renderer.stop(renderCharacter);
 		if (switchEquip && SwitchEquip_default.ui) SwitchEquip_default.setVisible(false);
 		_list = {};
+		EquipmentPropertiesManager.clear();
 		const root = Component.getRoot();
 		root.querySelectorAll(".col1, .col3, .ammo").forEach((el) => {
 			el.innerHTML = "";
@@ -263635,6 +267088,7 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 		}
 		item.equipped = location;
 		_list[item.index] = item;
+		EquipmentPropertiesManager.equip(item, location);
 		function add3Dots(string, limit) {
 			function stripHTML(str) {
 				const div = document.createElement("div");
@@ -263675,6 +267129,7 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 		const root = Component.getRoot();
 		const item = _list[index];
 		if (entityRender) item.equipped = 0;
+		EquipmentPropertiesManager.unequip(index, location);
 		root.querySelectorAll(selector).forEach((el) => {
 			el.innerHTML = "";
 		});
@@ -264082,6 +267537,9 @@ var init_EquipmentCommon = __esmMin((() => {
 	init_Graphics();
 	init_Inventory();
 	init_Entity$1();
+	init_EquipmentPropertiesManager();
+	init_EquipmentProperties();
+	init_ButtonTooltip();
 }));
 // src/UI/Components/Equipment/EquipmentV0/EquipmentV0.html?raw
 var EquipmentV0_default$2;
@@ -264179,12 +267637,12 @@ var init_EquipmentV3 = __esmMin((() => {
 // src/UI/Components/Equipment/EquipmentV4/EquipmentV4.html?raw
 var EquipmentV4_default$2;
 var init_EquipmentV4$2 = __esmMin((() => {
-	EquipmentV4_default$2 = "<div id=\"EquipmentV4\" data-repload=\"basic_interface/item_invert.bmp\">\r\n	<div class=\"titlebar\" data-background=\"basic_interface/titlebar_mid.bmp\">\r\n		<div class=\"left\">\r\n			<button\r\n				class=\"base\"\r\n				data-background=\"basic_interface/sys_base_off.bmp\"\r\n				data-hover=\"basic_interface/sys_base_on.bmp\"\r\n			></button>\r\n			<span class=\"text\" data-text=\"104\">Equipment</span>\r\n		</div>\r\n		<div class=\"right\">\r\n			<button\r\n				class=\"base mini\"\r\n				data-background=\"basic_interface/sys_mini_off.bmp\"\r\n				data-hover=\"basic_interface/sys_mini_on.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"base close\"\r\n				data-background=\"basic_interface/sys_close_off.bmp\"\r\n				data-hover=\"basic_interface/sys_close_on.bmp\"\r\n			></button>\r\n		</div>\r\n		<div class=\"clear\"></div>\r\n	</div>\r\n	<div class=\"overlay\"></div>\r\n	<div class=\"tab-manager\" id=\"tabs\">\r\n		<div class=\"tab\">\r\n			<a href=\"#general\"><span data-text=\"3158\">General</span></a>\r\n		</div>\r\n		<div class=\"tab\">\r\n			<a href=\"#costume\"><span data-text=\"3159\">Costume</span></a>\r\n		</div>\r\n		<div class=\"tab\">\r\n			<a href=\"#title\"><span data-text=\"3160\">Title</span></a>\r\n		</div>\r\n		<div class=\"tab\">\r\n			<a href=\"#damageskin\"><span data-text=\"3990\">Damage Font</span></a>\r\n		</div>\r\n	</div>\r\n	<div class=\"panel\">\r\n		<table class=\"content\" id=\"general\" data-background=\"basic_interface/equipwin_bg.bmp\">\r\n			<tr>\r\n				<td class=\"head_top col1\"></td>\r\n				<td rowspan=\"6\">\r\n					<!-- avoid applying css on td directly-->\r\n					<div class=\"col2 ammo_container\">\r\n						<div class=\"ammo\"></div>\r\n						<button\r\n							class=\"cartitems\"\r\n							data-background=\"basic_interface/btn_items_off.bmp\"\r\n							data-hover=\"basic_interface/btn_items_on.bmp\"\r\n						></button>\r\n						<button class=\"removeOption\" data-background=\"basic_interface/btn_off.bmp\"></button>\r\n						<canvas width=\"55\" height=\"125\"></canvas>\r\n					</div>\r\n				</td>\r\n				<td class=\"head_mid col3\"></td>\r\n			</tr>\r\n			<tr>\r\n				<td class=\"head_bottom col1\"></td>\r\n				<td class=\"armor col3\"></td>\r\n			</tr>\r\n			<tr>\r\n				<td class=\"weapon col1\"></td>\r\n				<td class=\"shield col3\"></td>\r\n			</tr>\r\n			<tr>\r\n				<td class=\"garment col1\"></td>\r\n				<td class=\"shoes col3\"></td>\r\n			</tr>\r\n			<tr>\r\n				<td class=\"accessory1 col1\"></td>\r\n				<td class=\"accessory2 col3\"></td>\r\n			</tr>\r\n		</table>\r\n		<table class=\"content\" id=\"costume\" data-background=\"basic_interface/equipwin_special.bmp\">\r\n			<tr>\r\n				<td class=\"costume_head_top col1\"></td>\r\n				<td rowspan=\"6\">\r\n					<!-- avoid applying css on td directly-->\r\n					<div class=\"col2 ammo_container\">\r\n						<canvas width=\"55\" height=\"125\"></canvas>\r\n					</div>\r\n				</td>\r\n				<td class=\"costume_head_mid col3\"></td>\r\n			</tr>\r\n			<tr>\r\n				<td class=\"costume_head_bottom col1\"></td>\r\n				<td class=\"shadow_armor col3\"></td>\r\n			</tr>\r\n			<tr>\r\n				<td class=\"shadow_weapon col1\"></td>\r\n				<td class=\"shadow_shield col3\"></td>\r\n			</tr>\r\n			<tr>\r\n				<td class=\"shadow_garment col1\"></td>\r\n				<td class=\"shadow_shoes col3\"></td>\r\n			</tr>\r\n			<tr>\r\n				<td class=\"shadow_accessory1 col1\"></td>\r\n				<td class=\"shadow_accessory2 col3\"></td>\r\n			</tr>\r\n		</table>\r\n		<table class=\"content\" id=\"title\">\r\n			<tr>\r\n				<td colspan=\"3\">\r\n					<div class=\"title-list\" id=\"title_list\"></div>\r\n				</td>\r\n			</tr>\r\n		</table>\r\n		<table class=\"content\" id=\"damageskin\">\r\n			<!-- Select Damage Font -->\r\n			<tr>\r\n				<td colspan=\"3\">\r\n					<div class=\"damageskin-selector\" data-background=\"showdamage/bg_damage.bmp\">\r\n						<div class=\"skin-wrapper\">\r\n							<div>\r\n								<button\r\n									class=\"checkbox motion-check\"\r\n									data-motion=\"0\"\r\n									data-background=\"checkbox_0.bmp\"\r\n								></button>\r\n								<span data-text=\"3994\">Default</span>\r\n							</div>\r\n							<!-- Damage Skin 0: Default -->\r\n							<button class=\"skin-option\" data-skin=\"0\">\r\n								<span>Default</span>\r\n								<div class=\"icon\" data-background=\"showdamage/icon_damage00.bmp\"></div>\r\n							</button>\r\n						</div>\r\n						<div class=\"skin-wrapper\">\r\n							<div>\r\n								<button\r\n									class=\"checkbox motion-check\"\r\n									data-motion=\"1\"\r\n									data-background=\"checkbox_0.bmp\"\r\n								></button>\r\n								<span data-text=\"3993\">Left</span>\r\n							</div>\r\n							<!-- Damage Skin 1: Color -->\r\n							<button class=\"skin-option\" data-skin=\"1\">\r\n								<span>Color</span>\r\n								<div class=\"icon\" data-background=\"showdamage/icon_damage01.bmp\"></div>\r\n							</button>\r\n						</div>\r\n						<div class=\"skin-wrapper\">\r\n							<div>\r\n								<button\r\n									class=\"checkbox motion-check\"\r\n									data-motion=\"2\"\r\n									data-background=\"checkbox_0.bmp\"\r\n								></button>\r\n								<span data-text=\"3992\">Top</span>\r\n							</div>\r\n							<!-- Damage Skin 2: Han -->\r\n							<button class=\"skin-option\" data-skin=\"2\">\r\n								<span>Han</span>\r\n								<div class=\"icon\" data-background=\"showdamage/icon_damage02.bmp\"></div>\r\n							</button>\r\n						</div>\r\n						<div class=\"skin-wrapper\">\r\n							<div>\r\n								<button\r\n									class=\"checkbox motion-check\"\r\n									data-motion=\"3\"\r\n									data-background=\"checkbox_0.bmp\"\r\n								></button>\r\n								<span data-text=\"3991\">Right</span>\r\n							</div>\r\n							<!-- Damage Skin 3: Hidden -->\r\n							<button class=\"skin-option\" data-skin=\"3\">\r\n								<span>Hidden</span>\r\n								<div class=\"icon\" data-background=\"showdamage/icon_damage03.bmp\"></div>\r\n							</button>\r\n						</div>\r\n					</div>\r\n				</td>\r\n			</tr>\r\n		</table>\r\n		<div class=\"footer\" id=\"equipment_footer\" data-background=\"basic_interface/equipwin_bg2.bmp\">\r\n			<div class=\"left\">\r\n				<button class=\"show_equip\" data-background=\"checkbox_0.bmp\" data-preload=\"checkbox_1.bmp\"></button>\r\n				<span data-text=\"1362\">Show Equip</span>\r\n				<button class=\"show_costume\" data-background=\"checkbox_1.bmp\" data-preload=\"checkbox_0.bmp\"></button>\r\n				<span data-text=\"4103\">Show Costume</span>\r\n			</div>\r\n			<div class=\"right\">\r\n				<button\r\n					class=\"switch_equip\"\r\n					data-background=\"basic_interface/btn_e_change_a.bmp\"\r\n					data-hover=\"basic_interface/btn_e_change_b.bmp\"\r\n				></button>\r\n				<button\r\n					class=\"remove_equip\"\r\n					data-background=\"basic_interface/btn_e_off_a.bmp\"\r\n					data-hover=\"basic_interface/btn_e_off_b.bmp\"\r\n				></button>\r\n			</div>\r\n			<div class=\"clear\"></div>\r\n		</div>\r\n		<div class=\"status_component\">\r\n			<!-- Import status component -->\r\n		</div>\r\n	</div>\r\n	<button\r\n		id=\"lvlup_base\"\r\n		data-background=\"basic_interface/lv_up_off.bmp\"\r\n		data-sown=\"basic_interface/lv_up_on.bmp\"\r\n	></button>\r\n</div>\r\n";
+	EquipmentV4_default$2 = "<div id=\"EquipmentV4\" data-repload=\"basic_interface/item_invert.bmp\">\r\n	<div class=\"titlebar\" data-background=\"basic_interface/titlebar_mid.bmp\">\r\n		<div class=\"left\">\r\n			<button\r\n				class=\"base\"\r\n				data-background=\"basic_interface/sys_base_off.bmp\"\r\n				data-hover=\"basic_interface/sys_base_on.bmp\"\r\n			></button>\r\n			<span class=\"text\" data-text=\"104\">Equipment</span>\r\n		</div>\r\n		<div class=\"right\">\r\n			<button\r\n				class=\"base mini\"\r\n				data-background=\"basic_interface/sys_mini_off.bmp\"\r\n				data-hover=\"basic_interface/sys_mini_on.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"base close\"\r\n				data-background=\"basic_interface/sys_close_off.bmp\"\r\n				data-hover=\"basic_interface/sys_close_on.bmp\"\r\n			></button>\r\n		</div>\r\n		<div class=\"clear\"></div>\r\n	</div>\r\n	<div class=\"overlay\"></div>\r\n	<div class=\"tab-manager\" id=\"tabs\">\r\n		<div class=\"tab\">\r\n			<a href=\"#general\"><span data-text=\"3158\">General</span></a>\r\n		</div>\r\n		<div class=\"tab\">\r\n			<a href=\"#costume\"><span data-text=\"3159\">Costume</span></a>\r\n		</div>\r\n		<div class=\"tab\">\r\n			<a href=\"#title\"><span data-text=\"3160\">Title</span></a>\r\n		</div>\r\n		<div class=\"tab\">\r\n			<a href=\"#damageskin\"><span data-text=\"3990\">Damage Font</span></a>\r\n		</div>\r\n	</div>\r\n	<div class=\"panel\">\r\n		<table class=\"content\" id=\"general\" data-background=\"basic_interface/equipwin_bg.bmp\">\r\n			<tr>\r\n				<td class=\"head_top col1\"></td>\r\n				<td rowspan=\"6\">\r\n					<!-- avoid applying css on td directly-->\r\n					<div class=\"col2 ammo_container\">\r\n						<div class=\"ammo\"></div>\r\n						<button\r\n							class=\"cartitems\"\r\n							data-background=\"basic_interface/btn_items_off.bmp\"\r\n							data-hover=\"basic_interface/btn_items_on.bmp\"\r\n						></button>\r\n						<button class=\"removeOption\" data-background=\"basic_interface/btn_off.bmp\"></button>\r\n						<canvas width=\"55\" height=\"125\"></canvas>\r\n					</div>\r\n				</td>\r\n				<td class=\"head_mid col3\"></td>\r\n			</tr>\r\n			<tr>\r\n				<td class=\"head_bottom col1\"></td>\r\n				<td class=\"armor col3\"></td>\r\n			</tr>\r\n			<tr>\r\n				<td class=\"weapon col1\"></td>\r\n				<td class=\"shield col3\"></td>\r\n			</tr>\r\n			<tr>\r\n				<td class=\"garment col1\"></td>\r\n				<td class=\"shoes col3\"></td>\r\n			</tr>\r\n			<tr>\r\n				<td class=\"accessory1 col1\"></td>\r\n				<td class=\"accessory2 col3\"></td>\r\n			</tr>\r\n		</table>\r\n		<table class=\"content\" id=\"costume\" data-background=\"basic_interface/equipwin_special.bmp\">\r\n			<tr>\r\n				<td class=\"costume_head_top col1\"></td>\r\n				<td rowspan=\"6\">\r\n					<!-- avoid applying css on td directly-->\r\n					<div class=\"col2 ammo_container\">\r\n						<canvas width=\"55\" height=\"125\"></canvas>\r\n					</div>\r\n				</td>\r\n				<td class=\"costume_head_mid col3\"></td>\r\n			</tr>\r\n			<tr>\r\n				<td class=\"costume_head_bottom col1\"></td>\r\n				<td class=\"shadow_armor col3\"></td>\r\n			</tr>\r\n			<tr>\r\n				<td class=\"shadow_weapon col1\"></td>\r\n				<td class=\"shadow_shield col3\"></td>\r\n			</tr>\r\n			<tr>\r\n				<td class=\"shadow_garment col1\"></td>\r\n				<td class=\"shadow_shoes col3\"></td>\r\n			</tr>\r\n			<tr>\r\n				<td class=\"shadow_accessory1 col1\"></td>\r\n				<td class=\"shadow_accessory2 col3\"></td>\r\n			</tr>\r\n		</table>\r\n		<table class=\"content\" id=\"title\">\r\n			<tr>\r\n				<td colspan=\"3\">\r\n					<div class=\"title-list\" id=\"title_list\"></div>\r\n				</td>\r\n			</tr>\r\n		</table>\r\n		<table class=\"content\" id=\"damageskin\">\r\n			<!-- Select Damage Font -->\r\n			<tr>\r\n				<td colspan=\"3\">\r\n					<div class=\"damageskin-selector\" data-background=\"showdamage/bg_damage.bmp\">\r\n						<div class=\"skin-wrapper\">\r\n							<div>\r\n								<button\r\n									class=\"checkbox motion-check\"\r\n									data-motion=\"0\"\r\n									data-background=\"checkbox_0.bmp\"\r\n								></button>\r\n								<span data-text=\"3994\">Default</span>\r\n							</div>\r\n							<!-- Damage Skin 0: Default -->\r\n							<button class=\"skin-option\" data-skin=\"0\">\r\n								<span>Default</span>\r\n								<div class=\"icon\" data-background=\"showdamage/icon_damage00.bmp\"></div>\r\n							</button>\r\n						</div>\r\n						<div class=\"skin-wrapper\">\r\n							<div>\r\n								<button\r\n									class=\"checkbox motion-check\"\r\n									data-motion=\"1\"\r\n									data-background=\"checkbox_0.bmp\"\r\n								></button>\r\n								<span data-text=\"3993\">Left</span>\r\n							</div>\r\n							<!-- Damage Skin 1: Color -->\r\n							<button class=\"skin-option\" data-skin=\"1\">\r\n								<span>Color</span>\r\n								<div class=\"icon\" data-background=\"showdamage/icon_damage01.bmp\"></div>\r\n							</button>\r\n						</div>\r\n						<div class=\"skin-wrapper\">\r\n							<div>\r\n								<button\r\n									class=\"checkbox motion-check\"\r\n									data-motion=\"2\"\r\n									data-background=\"checkbox_0.bmp\"\r\n								></button>\r\n								<span data-text=\"3992\">Top</span>\r\n							</div>\r\n							<!-- Damage Skin 2: Han -->\r\n							<button class=\"skin-option\" data-skin=\"2\">\r\n								<span>Han</span>\r\n								<div class=\"icon\" data-background=\"showdamage/icon_damage02.bmp\"></div>\r\n							</button>\r\n						</div>\r\n						<div class=\"skin-wrapper\">\r\n							<div>\r\n								<button\r\n									class=\"checkbox motion-check\"\r\n									data-motion=\"3\"\r\n									data-background=\"checkbox_0.bmp\"\r\n								></button>\r\n								<span data-text=\"3991\">Right</span>\r\n							</div>\r\n							<!-- Damage Skin 3: Hidden -->\r\n							<button class=\"skin-option\" data-skin=\"3\">\r\n								<span>Hidden</span>\r\n								<div class=\"icon\" data-background=\"showdamage/icon_damage03.bmp\"></div>\r\n							</button>\r\n						</div>\r\n					</div>\r\n				</td>\r\n			</tr>\r\n		</table>\r\n		<div class=\"footer\" id=\"equipment_footer\" data-background=\"basic_interface/equipwin_bg2.bmp\">\r\n			<div class=\"left\">\r\n				<button class=\"show_equip\" data-background=\"checkbox_0.bmp\" data-preload=\"checkbox_1.bmp\"></button>\r\n				<span data-text=\"1362\">Show Equip</span>\r\n				<button class=\"show_costume\" data-background=\"checkbox_1.bmp\" data-preload=\"checkbox_0.bmp\"></button>\r\n				<span data-text=\"4103\">Show Costume</span>\r\n			</div>\r\n			<div class=\"right\">\r\n				<button\r\n					class=\"equipment_properties\"\r\n					data-background=\"basic_interface/btn_e_ability_a.bmp\"\r\n					data-hover=\"basic_interface/btn_e_ability_b.bmp\"\r\n					data-down=\"basic_interface/btn_e_ability_b.bmp\"\r\n				></button>\r\n				<button\r\n					class=\"switch_equip\"\r\n					data-background=\"basic_interface/btn_e_change_a.bmp\"\r\n					data-hover=\"basic_interface/btn_e_change_b.bmp\"\r\n				></button>\r\n				<button\r\n					class=\"remove_equip\"\r\n					data-background=\"basic_interface/btn_e_off_a.bmp\"\r\n					data-hover=\"basic_interface/btn_e_off_b.bmp\"\r\n				></button>\r\n			</div>\r\n			<div class=\"clear\"></div>\r\n		</div>\r\n		<div class=\"status_component\">\r\n			<!-- Import status component -->\r\n		</div>\r\n	</div>\r\n	<button\r\n		id=\"lvlup_base\"\r\n		data-background=\"basic_interface/lv_up_off.bmp\"\r\n		data-sown=\"basic_interface/lv_up_on.bmp\"\r\n	></button>\r\n</div>\r\n";
 }));
 // src/UI/Components/Equipment/EquipmentV4/EquipmentV4.css?raw
 var EquipmentV4_default$1;
 var init_EquipmentV4$1 = __esmMin((() => {
-	EquipmentV4_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n\r\n#EquipmentV4 {\r\n	position: relative;\r\n	width: 280px;\r\n}\r\n\r\n#EquipmentV4 .clear {\r\n	clear: both;\r\n}\r\n\r\n#EquipmentV4 .titlebar {\r\n	width: 280px;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#EquipmentV4 .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n#EquipmentV4 .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	/* chrome bug */\r\n	display: inline-block;\r\n	width: 32px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#EquipmentV4 .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n#EquipmentV4 .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n#EquipmentV4 .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#EquipmentV4 .tab-manager {\r\n	position: relative;\r\n	width: inherit;\r\n	background-color: white;\r\n	height: 15px;\r\n	display: flex;\r\n}\r\n\r\n#EquipmentV4 .tab a {\r\n	width: 60px;\r\n	height: 100%;\r\n	color: #42454a;\r\n	border: 1px solid #c9c3ba;\r\n	border-bottom: none;\r\n	text-decoration: none;\r\n	display: inline-block;\r\n	vertical-align: bottom;\r\n	border-radius: 3px 3px 0 0;\r\n	text-align: center;\r\n}\r\n#EquipmentV4 .tab a.selected {\r\n	color: #000;\r\n	font-weight: bold;\r\n	border-bottom: 1px solid white;\r\n	position: relative;\r\n	z-index: 100;\r\n	background-color: white;\r\n}\r\n#EquipmentV4 .tab a.selected:after {\r\n	content: '';\r\n	display: block;\r\n	height: 1px;\r\n	width: 1px;\r\n	position: absolute;\r\n	bottom: -1px;\r\n	left: -1px;\r\n}\r\n\r\n#EquipmentV4 .panel {\r\n	background-color: white;\r\n	border-top: 1px solid gray;\r\n	height: 150px;\r\n}\r\n#EquipmentV4 .equipmentV0 .panel {\r\n	background-color: inherit;\r\n}\r\n#EquipmentV4 table.content {\r\n	width: 280px;\r\n	height: 130px;\r\n	border-spacing: 0;\r\n}\r\n#EquipmentV4 table.content.hide {\r\n	display: none;\r\n}\r\n#EquipmentV4 .content {\r\n	display: inline-block;\r\n	width: 280px;\r\n	height: 130px;\r\n	border-spacing: 0;\r\n}\r\n#EquipmentV4 .col1,\r\n#EquipmentV4 .col3 {\r\n	width: 115px;\r\n	height: 24px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#EquipmentV4 .col1 {\r\n	background-position: 5% 50%;\r\n	min-width: 110px;\r\n}\r\n#EquipmentV4 .col3 {\r\n	background-position: 95% 50%;\r\n	min-width: 110px;\r\n}\r\n\r\n#EquipmentV4 .overlay {\r\n	position: absolute;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n\r\n#EquipmentV4 .item button {\r\n	width: 24px;\r\n	height: 24px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	border: none;\r\n}\r\n#EquipmentV4 .item span {\r\n	width: 80px;\r\n	height: 24px;\r\n	display: inline-block;\r\n	line-height: 12px;\r\n	word-break: break-all;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n}\r\n\r\n#EquipmentV4 .col3 .item button,\r\n#EquipmentV4 .col3 .item span {\r\n	float: right;\r\n}\r\n#EquipmentV4 .col1 .item button,\r\n#EquipmentV4 .col1 .item span {\r\n	float: left;\r\n}\r\n#EquipmentV4 .col1 .item {\r\n	padding-left: 4px;\r\n}\r\n#EquipmentV4 .col3 .item {\r\n	padding-right: 4px;\r\n}\r\n#EquipmentV4 .col1 .item .itemName {\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n#EquipmentV4 .col3 .item .itemName {\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n\r\n#EquipmentV4 .ammo_container {\r\n	position: relative;\r\n}\r\n#EquipmentV4 .ammo {\r\n	position: absolute;\r\n	top: 30px;\r\n}\r\n#EquipmentV4 .ammo .item {\r\n	text-align: center;\r\n}\r\n#EquipmentV4 .ammo .item span {\r\n	width: 45px;\r\n}\r\n#EquipmentV4 .cartitems {\r\n	position: absolute;\r\n	top: 65px;\r\n	left: 14px;\r\n	width: 30px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	display: none;\r\n}\r\n#EquipmentV4 .removeOption {\r\n	position: absolute;\r\n	top: 90px;\r\n	left: 12px;\r\n	width: 36px;\r\n	height: 36px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	display: none;\r\n}\r\n\r\n#EquipmentV4 .footer {\r\n	height: 20px;\r\n	border-bottom: 1px solid #c0c0c0;\r\n	background-position: 0px -130px;\r\n	position: relative;\r\n	top: -3px;\r\n}\r\n#EquipmentV4 .footer .left {\r\n	float: left;\r\n	text-align: left;\r\n	margin-left: 5px;\r\n	margin-top: 3px;\r\n}\r\n#EquipmentV4 .footer .right {\r\n	float: right;\r\n	text-align: right;\r\n	margin-right: 5px;\r\n	margin-top: 3px;\r\n}\r\n#EquipmentV4 .footer .view_status {\r\n	width: 9px;\r\n	height: 14px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#EquipmentV4 .footer .show_equip {\r\n	width: 10px;\r\n	height: 12px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#EquipmentV4 .footer .show_costume {\r\n	width: 10px;\r\n	height: 12px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#EquipmentV4 .footer .switch_equip {\r\n	width: 40px;\r\n	height: 20px;\r\n	border: none;\r\n	position: relative;\r\n	top: -3px;\r\n}\r\n#EquipmentV4 .footer .remove_equip {\r\n	width: 40px;\r\n	height: 20px;\r\n	border: none;\r\n	position: relative;\r\n	top: -3px;\r\n}\r\n\r\n#lvlup_base {\r\n	z-index: 51;\r\n	position: absolute;\r\n	left: 0px;\r\n	bottom: 0px;\r\n	width: 43px;\r\n	height: 43px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#EquipmentV4 #damageskin .damageskin-selector {\r\n	display: flex;\r\n	justify-content: center;\r\n	align-items: center;\r\n	width: 280px;\r\n	margin: 0 auto;\r\n}\r\n\r\n#EquipmentV4 #damageskin .skin-option {\r\n	display: flex;\r\n	flex-direction: column;\r\n	align-items: center;\r\n	justify-content: center;\r\n\r\n	width: 64px;\r\n	height: 92px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	margin-top: 3px;\r\n}\r\n\r\n#EquipmentV4 #damageskin .skin-option span {\r\n	position: relative;\r\n	top: -9px;\r\n	font-weight: bold;\r\n	text-align: center;\r\n}\r\n\r\n#EquipmentV4 #damageskin .skin-option .icon {\r\n	width: 36px;\r\n	height: 36px;\r\n}\r\n\r\n#EquipmentV4 #damageskin .skin-wrapper {\r\n	width: 64px;\r\n	display: flex;\r\n	flex-direction: column;\r\n	align-items: center;\r\n	justify-content: center;\r\n	gap: 0;\r\n	padding: 0;\r\n}\r\n\r\n#EquipmentV4 #damageskin .skin-wrapper > div:first-child {\r\n	margin-top: 8px;\r\n}\r\n\r\n#EquipmentV4 #damageskin .skin-wrapper .label {\r\n	margin-top: 6px;\r\n	text-align: center;\r\n}\r\n\r\n#EquipmentV4 .motion-check {\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n	cursor: pointer;\r\n	width: 10px;\r\n	height: 12px;\r\n	margin-right: 4px;\r\n}\r\n\r\n#EquipmentV4 .item .grade {\r\n	position: relative;\r\n	width: 12px;\r\n	height: 12px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n	z-index: 2;\r\n	top: 5px;\r\n}\r\n\r\n#EquipmentV4 #title .title-list {\r\n	height: 125px;\r\n	width: 280px;\r\n	overflow-y: auto;\r\n	overflow-x: hidden;\r\n	padding: 8px 8px;\r\n	border: 1px solid #c0c0c0;\r\n	background-color: #f8f8f8;\r\n}\r\n\r\n#EquipmentV4 .title-option {\r\n	padding: 1px;\r\n	margin: 1px 0;\r\n	cursor: pointer;\r\n	background-color: transparent;\r\n	border: 1px solid transparent;\r\n	white-space: nowrap;\r\n	width: 100%;\r\n}\r\n\r\n#EquipmentV4 .title-option.selected {\r\n	background-color: #e0e0e0;\r\n	font-weight: bold;\r\n}\r\n\r\n#EquipmentV4 .title-option:hover {\r\n	background-color: #e0e0e0;\r\n}\r\n";
+	EquipmentV4_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n\r\n#EquipmentV4 {\r\n	position: relative;\r\n	width: 280px;\r\n}\r\n\r\n#EquipmentV4 .clear {\r\n	clear: both;\r\n}\r\n\r\n#EquipmentV4 .titlebar {\r\n	width: 280px;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#EquipmentV4 .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n#EquipmentV4 .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	/* chrome bug */\r\n	display: inline-block;\r\n	width: 32px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#EquipmentV4 .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n#EquipmentV4 .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n#EquipmentV4 .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#EquipmentV4 .tab-manager {\r\n	position: relative;\r\n	width: inherit;\r\n	background-color: white;\r\n	height: 15px;\r\n	display: flex;\r\n}\r\n\r\n#EquipmentV4 .tab a {\r\n	width: 60px;\r\n	height: 100%;\r\n	color: #42454a;\r\n	border: 1px solid #c9c3ba;\r\n	border-bottom: none;\r\n	text-decoration: none;\r\n	display: inline-block;\r\n	vertical-align: bottom;\r\n	border-radius: 3px 3px 0 0;\r\n	text-align: center;\r\n}\r\n#EquipmentV4 .tab a.selected {\r\n	color: #000;\r\n	font-weight: bold;\r\n	border-bottom: 1px solid white;\r\n	position: relative;\r\n	z-index: 100;\r\n	background-color: white;\r\n}\r\n#EquipmentV4 .tab a.selected:after {\r\n	content: '';\r\n	display: block;\r\n	height: 1px;\r\n	width: 1px;\r\n	position: absolute;\r\n	bottom: -1px;\r\n	left: -1px;\r\n}\r\n\r\n#EquipmentV4 .panel {\r\n	background-color: white;\r\n	border-top: 1px solid gray;\r\n	height: 150px;\r\n}\r\n#EquipmentV4 .equipmentV0 .panel {\r\n	background-color: inherit;\r\n}\r\n#EquipmentV4 table.content {\r\n	width: 280px;\r\n	height: 130px;\r\n	border-spacing: 0;\r\n}\r\n#EquipmentV4 table.content.hide {\r\n	display: none;\r\n}\r\n#EquipmentV4 .content {\r\n	display: inline-block;\r\n	width: 280px;\r\n	height: 130px;\r\n	border-spacing: 0;\r\n}\r\n#EquipmentV4 .col1,\r\n#EquipmentV4 .col3 {\r\n	width: 115px;\r\n	height: 24px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#EquipmentV4 .col1 {\r\n	background-position: 5% 50%;\r\n	min-width: 110px;\r\n}\r\n#EquipmentV4 .col3 {\r\n	background-position: 95% 50%;\r\n	min-width: 110px;\r\n}\r\n\r\n#EquipmentV4 .overlay {\r\n	position: absolute;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n\r\n#EquipmentV4 .item button {\r\n	width: 24px;\r\n	height: 24px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	border: none;\r\n}\r\n#EquipmentV4 .item span {\r\n	width: 80px;\r\n	height: 24px;\r\n	display: inline-block;\r\n	line-height: 12px;\r\n	word-break: break-all;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n}\r\n\r\n#EquipmentV4 .col3 .item button,\r\n#EquipmentV4 .col3 .item span {\r\n	float: right;\r\n}\r\n#EquipmentV4 .col1 .item button,\r\n#EquipmentV4 .col1 .item span {\r\n	float: left;\r\n}\r\n#EquipmentV4 .col1 .item {\r\n	padding-left: 4px;\r\n}\r\n#EquipmentV4 .col3 .item {\r\n	padding-right: 4px;\r\n}\r\n#EquipmentV4 .col1 .item .itemName {\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n#EquipmentV4 .col3 .item .itemName {\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n\r\n#EquipmentV4 .ammo_container {\r\n	position: relative;\r\n}\r\n#EquipmentV4 .ammo {\r\n	position: absolute;\r\n	top: 30px;\r\n}\r\n#EquipmentV4 .ammo .item {\r\n	text-align: center;\r\n}\r\n#EquipmentV4 .ammo .item span {\r\n	width: 45px;\r\n}\r\n#EquipmentV4 .cartitems {\r\n	position: absolute;\r\n	top: 65px;\r\n	left: 14px;\r\n	width: 30px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	display: none;\r\n}\r\n#EquipmentV4 .removeOption {\r\n	position: absolute;\r\n	top: 90px;\r\n	left: 12px;\r\n	width: 36px;\r\n	height: 36px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	display: none;\r\n}\r\n\r\n#EquipmentV4 .footer {\r\n	height: 20px;\r\n	border-bottom: 1px solid #c0c0c0;\r\n	background-position: 0px -130px;\r\n	position: relative;\r\n	top: -3px;\r\n}\r\n#EquipmentV4 .footer .left {\r\n	float: left;\r\n	text-align: left;\r\n	margin-left: 5px;\r\n	margin-top: 3px;\r\n}\r\n#EquipmentV4 .footer .right {\r\n	float: right;\r\n	text-align: right;\r\n	margin-right: 5px;\r\n	margin-top: 3px;\r\n}\r\n#EquipmentV4 .footer .view_status {\r\n	width: 9px;\r\n	height: 14px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#EquipmentV4 .footer .show_equip {\r\n	width: 10px;\r\n	height: 12px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#EquipmentV4 .footer .show_costume {\r\n	width: 10px;\r\n	height: 12px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#EquipmentV4 .footer .switch_equip {\r\n	width: 40px;\r\n	height: 20px;\r\n	border: none;\r\n	position: relative;\r\n	top: -3px;\r\n}\r\n/* 2px before the swap button, as at (167, 167) and (193, 167) */\r\n#EquipmentV4 .footer .equipment_properties {\r\n	width: 24px;\r\n	margin-right: -2px;\r\n	height: 20px;\r\n	border: none;\r\n	position: relative;\r\n	top: -3px;\r\n}\r\n#EquipmentV4 .footer .remove_equip {\r\n	width: 40px;\r\n	height: 20px;\r\n	border: none;\r\n	position: relative;\r\n	top: -3px;\r\n}\r\n\r\n#lvlup_base {\r\n	z-index: 51;\r\n	position: absolute;\r\n	left: 0px;\r\n	bottom: 0px;\r\n	width: 43px;\r\n	height: 43px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#EquipmentV4 #damageskin .damageskin-selector {\r\n	display: flex;\r\n	justify-content: center;\r\n	align-items: center;\r\n	width: 280px;\r\n	margin: 0 auto;\r\n}\r\n\r\n#EquipmentV4 #damageskin .skin-option {\r\n	display: flex;\r\n	flex-direction: column;\r\n	align-items: center;\r\n	justify-content: center;\r\n\r\n	width: 64px;\r\n	height: 92px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	margin-top: 3px;\r\n}\r\n\r\n#EquipmentV4 #damageskin .skin-option span {\r\n	position: relative;\r\n	top: -9px;\r\n	font-weight: bold;\r\n	text-align: center;\r\n}\r\n\r\n#EquipmentV4 #damageskin .skin-option .icon {\r\n	width: 36px;\r\n	height: 36px;\r\n}\r\n\r\n#EquipmentV4 #damageskin .skin-wrapper {\r\n	width: 64px;\r\n	display: flex;\r\n	flex-direction: column;\r\n	align-items: center;\r\n	justify-content: center;\r\n	gap: 0;\r\n	padding: 0;\r\n}\r\n\r\n#EquipmentV4 #damageskin .skin-wrapper > div:first-child {\r\n	margin-top: 8px;\r\n}\r\n\r\n#EquipmentV4 #damageskin .skin-wrapper .label {\r\n	margin-top: 6px;\r\n	text-align: center;\r\n}\r\n\r\n#EquipmentV4 .motion-check {\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n	cursor: pointer;\r\n	width: 10px;\r\n	height: 12px;\r\n	margin-right: 4px;\r\n}\r\n\r\n#EquipmentV4 .item .grade {\r\n	position: relative;\r\n	width: 12px;\r\n	height: 12px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n	z-index: 2;\r\n	top: 5px;\r\n}\r\n\r\n#EquipmentV4 #title .title-list {\r\n	height: 125px;\r\n	width: 280px;\r\n	overflow-y: auto;\r\n	overflow-x: hidden;\r\n	padding: 8px 8px;\r\n	border: 1px solid #c0c0c0;\r\n	background-color: #f8f8f8;\r\n}\r\n\r\n#EquipmentV4 .title-option {\r\n	padding: 1px;\r\n	margin: 1px 0;\r\n	cursor: pointer;\r\n	background-color: transparent;\r\n	border: 1px solid transparent;\r\n	white-space: nowrap;\r\n	width: 100%;\r\n}\r\n\r\n#EquipmentV4 .title-option.selected {\r\n	background-color: #e0e0e0;\r\n	font-weight: bold;\r\n}\r\n\r\n#EquipmentV4 .title-option:hover {\r\n	background-color: #e0e0e0;\r\n}\r\n";
 }));
 // src/UI/Components/Equipment/EquipmentV4/EquipmentV4.js
 var EquipmentV4_default;
@@ -351178,8 +354636,9 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 	SpriteRenderer.xSize = this.xSize;
 	SpriteRenderer.ySize = this.ySize;
 	if (type === "shadow" && this._jobSpriteScale) {
-		SpriteRenderer.xSize /= this._jobSpriteScale;
-		SpriteRenderer.ySize /= this._jobSpriteScale;
+		const spriteScale = this._jobSpriteScale * (this._championSize || 1);
+		SpriteRenderer.xSize /= spriteScale;
+		SpriteRenderer.ySize /= spriteScale;
 	}
 	SpriteRenderer.image.texture = SpriteBatch.active ? frame._texture || null : frame.texture;
 	SpriteRenderer.image.spr = spr;
@@ -403958,6 +407417,7 @@ function createDBLoadPlan(DB, context) {
 		RobeLayer_default.reset();
 		DoramItemOffset_default.reset();
 		ShadowFactor_default.reset();
+		MonsterSizeEffect_default.reset();
 		setSkillDelayList(null);
 		if (Configs.get("loadLua")) {
 			let iteminfoNames = [];
@@ -403980,6 +407440,8 @@ function createDBLoadPlan(DB, context) {
 			DoramItemOffset_default.load(DB.LUA_PATH).catch((error) => console.warn("[DoramItemOffset] ", error)).finally(() => onDoramOffset());
 			const onShadow = onLoad();
 			ShadowFactor_default.load(DB.LUA_PATH).catch((error) => console.warn("[ShadowFactor] ", error)).finally(() => onShadow());
+			const onMonsterSize = onLoad();
+			MonsterSizeEffect_default.load(void 0, MonsterSizeEffect_default.getFiles(usingEnglishProject)).catch((error) => console.warn("[MonsterSizeEffect] ", error)).finally(() => onMonsterSize());
 			if (PACKETVER.value >= 20141008) {
 				const onMonsterEnd = onLoad();
 				loadLuaTable([DB.LUA_PATH + "datainfo/npcidentity.lub", DB.LUA_PATH + "datainfo/jobname.lub"], "JobNameTable", mergeMonsterNames, function(success) {
@@ -404148,6 +407610,7 @@ var init_DBLoadPlan = __esmMin((() => {
 	init_RobeLayer();
 	init_DoramItemOffset();
 	init_ShadowFactor();
+	init_MonsterSizeEffect();
 	init_ViewPointTable();
 	init_SkillDelayList();
 	init_SkillConst();
@@ -436908,109 +440371,6 @@ function arrayBufferToBase64(buffer) {
 var init_ClientFont = __esmMin((() => {
 	init_Client();
 }));
-// src/DB/Loaders/LuaAliases.js
-function expandExtensionPair(path) {
-	if (/\.lua$/i.test(path)) return [path, path.replace(/\.lua$/i, ".lub")];
-	if (/\.lub$/i.test(path)) return [path, path.replace(/\.lub$/i, ".lua")];
-	return [path + ".lub", path + ".lua"];
-}
-function dedupePaths(paths) {
-	const seen = /* @__PURE__ */ new Set();
-	const result = [];
-	for (let i = 0; i < paths.length; i++) {
-		const p = paths[i];
-		if (p && !seen.has(p)) {
-			seen.add(p);
-			result.push(p);
-		}
-	}
-	return result;
-}
-function getEnglishProjectAliases(basePath) {
-	const normalized = basePath.replace(/\\/g, "/");
-	const withoutExt = normalized.replace(/\.(lub|lua)$/i, "");
-	const mapped = ENGLISH_PROJECT_PATHS[withoutExt.toLowerCase()];
-	if (mapped) return expandExtensionPair(mapped);
-	if (/^system\//i.test(normalized)) return expandExtensionPair(normalized.replace(/^system\//i, "SystemEN/"));
-	return [];
-}
-function getSystemFileCandidates(basePath, useEnglishProject = false) {
-	const normalized = basePath.replace(/\\/g, "/");
-	const standard = expandExtensionPair(normalized);
-	if (useEnglishProject) return dedupePaths([...getEnglishProjectAliases(normalized), ...standard]);
-	return standard;
-}
-function getSystemAliases(basePath, useEnglishProject = false, extraFallbacks = []) {
-	const normalizedBase = basePath.replace(/\\/g, "/").replace(/\.(lub|lua)$/i, "");
-	const suffixes = [
-		"",
-		"_true",
-		"_sak",
-		"_Sakray"
-	];
-	const extensions = [".lub", ".lua"];
-	const fileList = [];
-	if (useEnglishProject) fileList.push(...getEnglishProjectAliases(basePath));
-	if (Array.isArray(extraFallbacks) && extraFallbacks.length > 0) fileList.push(...extraFallbacks);
-	for (let s = 0; s < suffixes.length; s++) for (let e = 0; e < extensions.length; e++) fileList.push(normalizedBase + suffixes[s] + extensions[e]);
-	return dedupePaths(fileList);
-}
-function tryLoadLuaAliases(rFunc, files, callBack, onEnd, loadAll = false) {
-	const totalFiles = files.length;
-	if (totalFiles === 0) {
-		if (typeof onEnd === "function") onEnd();
-		return;
-	}
-	const normalizedFiles = files.slice();
-	let finishedCount = 0;
-	let failedCount = 0;
-	const trackedOnEnd = (isSuccess) => {
-		finishedCount++;
-		if (!isSuccess) failedCount++;
-		if (finishedCount === totalFiles || isSuccess && !loadAll) {
-			if (failedCount === totalFiles) console.error(`[tryLoadLuaAliases] ERROR: All ${totalFiles} tryes to find ${normalizedFiles[0]} failed. Verify your ${normalizedFiles[0]} filename.`);
-			if (typeof onEnd === "function") onEnd();
-		}
-	};
-	function tryNext(index) {
-		if (index >= totalFiles) return;
-		if (normalizedFiles[index].indexOf("System/") !== 0 && normalizedFiles[index].indexOf("SystemEN/") !== 0 && normalizedFiles[index].indexOf("System\\") !== 0 && normalizedFiles[index].indexOf("SystemEN\\") !== 0) normalizedFiles[index] = "System/" + normalizedFiles[index];
-		rFunc(normalizedFiles[index], callBack, (isSuccess) => {
-			trackedOnEnd(isSuccess);
-			if (isSuccess && loadAll || !isSuccess) tryNext(index + 1);
-		});
-	}
-	tryNext(0);
-}
-var ENGLISH_PROJECT_PATHS;
-var init_LuaAliases = __esmMin((() => {
-	ENGLISH_PROJECT_PATHS = Object.freeze({
-		"system/iteminfo": "SystemEN/iteminfo.lua",
-		"system/achievement_list": "SystemEN/achievements.lub",
-		"system/monster_size_effect": "SystemEN/monster_size_effect.lub",
-		"system/towninfo": "SystemEN/Towninfo.lub",
-		"system/petevolutioncln": "SystemEN/PetEvolution.lub",
-		"system/tipbox": "SystemEN/tipbox.lub",
-		"system/checkattendance": "SystemEN/CheckAttendance.lub",
-		"system/privateairplane": "SystemEN/PrivateAirplane.lub",
-		"system/mapinfo": "SystemEN/mapInfo.lub",
-		"system/ongoingquestinfolist": "SystemEN/OngoingQuests",
-		"system/recommendedquestinfolist": "SystemEN/RecommendedQuests",
-		"system/spopup": "SystemEN/spopup.lub",
-		"system/changematerial": "SystemEN/ChangeMaterial.lub",
-		"system/questclassificationinfo": "SystemEN/QuestClassificationInfo.lub",
-		"system/sign_data": "SystemEN/Sign_Data.lub",
-		"system/rune/rune_desc": "SystemEN/Rune/desc.lub",
-		"system/rune/runeset_desc": "SystemEN/Rune/set_desc.lub",
-		"system/rune/itemdecom": "SystemEN/Rune/itemDecom.lub",
-		"system/rune/rune_info": "SystemEN/Rune/info.lub",
-		"system/rune/runeset_info": "SystemEN/Rune/set_info.lub",
-		"system/rune/runesystem_table": "SystemEN/Rune/System_table.lub",
-		"system/rune/runesystemid": "SystemEN/Rune/systemid.lub",
-		"system/rune/runesysteminfo": "SystemEN/Rune/systemInfo",
-		"system/rune/runeset_reward": "SystemEN/Rune/set_reward.lub"
-	});
-}));
 // src/DB/Loaders/LuaTableLoader.js
 function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 	const userStringDecoder = CodepageManager;
@@ -442641,7 +446001,8 @@ function UpdateBody(job) {
 	if (this.costume) job = this.costume;
 	else if (isTransformation) job = this._effectiveJob;
 	this._jobSpriteScale = spriteScale(job);
-	this.xSize = this.ySize = 5 * this._jobSpriteScale;
+	this._championSize = MonsterSizeEffect_default.getSize(job) || 1;
+	this.xSize = this.ySize = 5 * this._jobSpriteScale * this._championSize;
 	this.files.shadow.size = madogearShadowSize(job, this._madogearType, ShadowFactor_default.get(job));
 	let path = this.isAdmin && !shouldSuppressHead.call(this) ? DB.getAdminPath(this._sex) : DB.getBodyPath(job, this._sex);
 	if (path && (this._madogearType | 0) === MADOGEAR_TYPE_ARMOR) path = madogearArmorPath(path);
@@ -443240,6 +446601,7 @@ var init_EntityView = __esmMin((() => {
 	init_PacketVerManager();
 	init_JobConst();
 	init_GR2ModelRenderer();
+	init_MonsterSizeEffect();
 	GR2_MODEL_ROOT = "data/model/3dmob/";
 	GR2_FALLBACK_JOB = 1002;
 	MOUNTED_SPRITE_JOBS = /* @__PURE__ */ new Set([...Object.values(MountTable), ...Object.values(AllMountTable)]);
@@ -459951,6 +463313,8 @@ function onPetList(pkt) {
 	ItemSelection_default.setTitle(DB.getMessage(599));
 	ItemSelection_default.onIndexSelected = function(index) {
 		if (index > -1) {
+			const egg = InventoryController.getItemByIndex(index);
+			_selectedEgg = egg ? egg.ITID : 0;
 			const _pkt = new PACKET.CZ.SELECT_PETEGG();
 			_pkt.index = index;
 			Network.sendPacket(_pkt);
@@ -459973,6 +463337,7 @@ function onPetInformation(pkt) {
 			SessionStorage_default.pet.job = pkt.job;
 			SessionStorage_default.pet.clevel = pkt.nLevel;
 			SessionStorage_default.pet.friendly = pkt.nRelationship;
+			EquipmentPropertiesManager.onPetIntimacy(pkt.nRelationship);
 			SessionStorage_default.pet.oldHungry = oldHungry;
 			SessionStorage_default.pet.hungry = pkt.nFullness;
 			entity.display.name = pkt.szName;
@@ -460058,6 +463423,10 @@ function getPetName(entity) {
 function onPetInformationUpdate(pkt) {
 	const entity = EntityManager.get(pkt.GID);
 	let path;
+	if (pkt.type === 6) {
+		EquipmentPropertiesManager.setPetEgg(pkt.data === 1 ? _selectedEgg : 0);
+		return;
+	}
 	if (!entity) return;
 	switch (pkt.type) {
 		case 0:
@@ -460068,6 +463437,7 @@ function onPetInformationUpdate(pkt) {
 		case 1:
 			PetInformations_default.setIntimacy(pkt.data);
 			SessionStorage_default.pet.friendly = pkt.data;
+			EquipmentPropertiesManager.onPetIntimacy(pkt.data);
 			break;
 		case 2: {
 			PetInformations_default.setHunger(pkt.data);
@@ -460152,7 +463522,7 @@ function NPCEngine$2() {
 	Network.hookPacket(PACKET.ZC.CHANGESTATE_PET, onPetInformationUpdate);
 	Network.hookPacket(PACKET.ZC.PET_ACT, onPetAction);
 }
-var _nameRequestTick, NAME_REQUEST_DELAY;
+var _selectedEgg, _nameRequestTick, NAME_REQUEST_DELAY;
 var init_Pet = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -460170,6 +463540,9 @@ var init_Pet = __esmMin((() => {
 	init_Emotions();
 	init_PetMessageConst();
 	init_PetEvolution();
+	init_Inventory();
+	init_EquipmentPropertiesManager();
+	_selectedEgg = 0;
 	_nameRequestTick = {};
 	NAME_REQUEST_DELAY = 2500;
 	/**
@@ -460298,6 +463671,14 @@ function onAttackRangeUpdate(pkt) {
 * @param {object} pkt - PACKET.ZC.STATUS
 */
 function onStatusParameterChange(pkt) {
+	[
+		pkt.str,
+		pkt.agi,
+		pkt.vit,
+		pkt.Int,
+		pkt.dex,
+		pkt.luk
+	].forEach((value, index) => EquipmentPropertiesManager.setStat(index, value, false, false));
 	WinStatsController.update("str", pkt.str);
 	WinStatsController.update("agi", pkt.agi);
 	WinStatsController.update("vit", pkt.vit);
@@ -460332,6 +463713,7 @@ function onStatusParameterChange(pkt) {
 */
 function onStatusParameterUpdateAnswer(pkt) {
 	if (!pkt.result) return;
+	trackEquipmentProperties(pkt.statusID, pkt.value, false);
 	switch (pkt.statusID) {
 		case StatusProperty_default.STR:
 			WinStatsController.update("str", pkt.value);
@@ -460368,6 +463750,19 @@ function onStatusParameterUpdateAnswer(pkt) {
 			break;
 		case StatusProperty_default.VAR_SP_CRT: WinStatsController.update("crt", pkt.value);
 	}
+}
+/**
+* What equipment property scripts read: ReceiveStatusBonus and ReceiveParChange
+* run them again (RefreshPretend)
+*
+* @param {number} type - status property
+* @param {number} value
+* @param {boolean} refresh
+*/
+function trackEquipmentProperties(type, value, refresh) {
+	if (BASE_STATS.includes(type)) EquipmentPropertiesManager.setStat(BASE_STATS.indexOf(type), value, false, refresh);
+	else if (TRAITS.includes(type)) EquipmentPropertiesManager.setStat(TRAITS.indexOf(type), value, true, refresh);
+	else if (refresh && (type === StatusProperty_default.CLEVEL || type === StatusProperty_default.JOBLEVEL)) EquipmentPropertiesManager.refreshPretend();
 }
 /**
 * Modify main players parameters
@@ -460627,6 +464022,7 @@ function onParameterChange$1(pkt) {
 			break;
 		default: console.error("Main::onParameterChange() - Unsupported type", pkt);
 	}
+	trackEquipmentProperties(type, "defaultStatus" in pkt ? pkt.defaultStatus : amount, true);
 }
 /**
 * Received announce from server
@@ -460865,6 +464261,7 @@ function MainEngine$11() {
 	Network.hookPacket(PACKET.ZC.PERSONAL_INFORMATION2, onRatesInfo);
 	Network.hookPacket(PACKET.ZC.ACK_STATUS_GM, onGMCheckStatus);
 }
+var BASE_STATS, TRAITS;
 var init_Main = __esmMin((() => {
 	init_DBManager();
 	init_TipTag();
@@ -460891,6 +464288,23 @@ var init_Main = __esmMin((() => {
 	init_SkillList();
 	init_WinStats();
 	init_RankingTypes();
+	init_EquipmentPropertiesManager();
+	BASE_STATS = [
+		StatusProperty_default.STR,
+		StatusProperty_default.AGI,
+		StatusProperty_default.VIT,
+		StatusProperty_default.INT,
+		StatusProperty_default.DEX,
+		StatusProperty_default.LUK
+	];
+	TRAITS = [
+		StatusProperty_default.VAR_SP_POW,
+		StatusProperty_default.VAR_SP_STA,
+		StatusProperty_default.VAR_SP_WIS,
+		StatusProperty_default.VAR_SP_SPL,
+		StatusProperty_default.VAR_SP_CON,
+		StatusProperty_default.VAR_SP_CRT
+	];
 }));
 // src/DB/Map/MapState.js
 var MapState_default;
@@ -467875,6 +471289,7 @@ function onEntitySpam(pkt) {
 		if (SessionStorage_default.mapState.isSiege && entity.GUID !== SessionStorage_default.Entity.GUID) entity.emblem.display = true;
 	});
 	entity.aura.load(EffectManager);
+	MonsterSizeEffect_default.applyEffects(pkt.job, entity, EffectManager, entity.isVisible());
 	if (entity.objecttype === Entity.TYPE_PC) showPartyMemberEffect(entity.GID);
 }
 /**
@@ -467941,7 +471356,10 @@ function onEntityVanish(pkt) {
 					entity.wug = null;
 				}
 			case Entity.VT.DEAD:
-				if (entity.objecttype !== Entity.TYPE_PC) entity.aura.remove(EffectManager);
+				if (entity.objecttype !== Entity.TYPE_PC) {
+					entity.aura.remove(EffectManager);
+					MonsterSizeEffect_default.removeEffects(entity._effectiveJob || entity._job, pkt.GID, EffectManager);
+				}
 				if (pkt.type === Entity.VT.DEAD) EntityManager.removeLife(pkt.GID);
 		}
 		if (SessionStorage_default.Entity && pkt.GID === SessionStorage_default.Entity.GID && pkt.type === Entity.VT.DEAD) {
@@ -469556,6 +472974,7 @@ function onEntityOptionChange(pkt) {
 	entity.effectState = pkt.effectState;
 	entity.isPKModeON = pkt.isPKModeON;
 	entity.aura.load(EffectManager);
+	MonsterSizeEffect_default.applyEffects(entity._effectiveJob || entity._job, entity, EffectManager, entity.isVisible());
 	if (!entity.falcon && entity.effectState & StatusState_default.EffectState.FALCON) ensureCompanionEntity(entity, "falcon");
 	else if (entity.falcon && !(entity.effectState & StatusState_default.EffectState.FALCON)) {
 		EntityManager.remove(entity.falcon.GID);
@@ -469998,6 +473417,7 @@ var init_Entity = __esmMin((() => {
 	init_StatePose();
 	init_PartyMemberEffect();
 	init_Elemental();
+	init_MonsterSizeEffect();
 	MER_TALK_STATUS = {
 		[StatusConst_default.MER_FLEE]: "FLEE UP!",
 		[StatusConst_default.MER_ATK]: "ATK UP!",
@@ -474335,6 +477755,7 @@ function onSkillResult(pkt) {
 */
 function onSkillList$2(pkt) {
 	Controller$4.setSkills(pkt.skillList);
+	EquipmentPropertiesManager.refreshPretend();
 	setTimeout(() => preloadSkills(pkt.skillList), 2e3);
 }
 /**
@@ -474344,6 +477765,7 @@ function onSkillList$2(pkt) {
 */
 function onSkillUpdate$2(pkt) {
 	Controller$4.updateSkill(pkt);
+	EquipmentPropertiesManager.refreshPretend();
 }
 /**
 * List of skills/items in hotkey
@@ -474869,6 +478291,7 @@ var init_Skill = __esmMin((() => {
 	init_PokJukWeatherEffect();
 	init_SakuraWeatherEffect();
 	init_CloudWeatherEffect();
+	init_EquipmentPropertiesManager();
 	NUMBER_COLORS = {
 		[EffectConst_default.EF_HPTIME]: 0xff00ff00,
 		[EffectConst_default.EF_SPTIME]: 0xff0000ff,
@@ -482281,7 +485704,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 		this._host.style.top = top + "px";
 		const current = queueState.applied;
 		setViewerText(this.getRoot().querySelector(".viewer"), [
-			current ? format(MSI$13.START, current.displayName) : "",
+			current ? format$1(MSI$13.START, current.displayName) : "",
 			DB.getMessage(MSI$13.DOYOU_MOVE),
 			"",
 			DB.getMessage(MSI$13.WARNINGMSG1),
@@ -482303,7 +485726,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 			this.answer(false);
 			return;
 		}
-		this.getRoot().querySelector(".countdown").textContent = format(MSI$13.WAITTIME_D, remaining);
+		this.getRoot().querySelector(".countdown").textContent = format$1(MSI$13.WAITTIME_D, remaining);
 	};
 	/**
 	* OK goes to the battle, cancel declines; both close the waiting window too
