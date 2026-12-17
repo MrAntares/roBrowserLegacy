@@ -263775,7 +263775,7 @@ var init_ProcessCommand = __esmMin((() => {
 		setcamera: {
 			description: "Sets the camera: /setcamera <range> <rotation> <latitude>, or /setcamera range|rotation|latitude <value>",
 			callback: function(text) {
-				const view = parseSetCamera(text.split(" ").filter(Boolean).slice(1), Camera.getClientView());
+				const view = parseSetCamera(text.split(" ").filter(Boolean).slice(1), Camera.getClientTargetView());
 				if (view) sendCameraInfo(0, view);
 			}
 		},
@@ -368807,6 +368807,18 @@ var init_Camera = __esmMin((() => {
 				distance: this.zoom / C_CLIENT_DISTANCE,
 				yaw: -this.angle[1],
 				pitch: 180 - this.angle[0]
+			};
+		}
+		/**
+		* The camera's target view as the client has it (CView's desired distance, yaw and pitch)
+		*
+		* @return {{distance: number, yaw: number, pitch: number}}
+		*/
+		static getClientTargetView() {
+			return {
+				distance: this.zoomFinal / C_CLIENT_DISTANCE,
+				yaw: -this.angleFinal[1],
+				pitch: 180 - this.angleFinal[0]
 			};
 		}
 		/**
