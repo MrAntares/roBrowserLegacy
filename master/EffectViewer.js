@@ -170,7 +170,7 @@ function formatTopFramePhases(limit) {
 function logSlow(interval, work, outside, rafDelay, draws) {
 	_slowTotal++;
 	if (_slow.length >= MAX_SLOW) return;
-	const start = _frameTime - interval;
+	const start = _frameTime$1 - interval;
 	_slow.push({
 		at: Math.round(start),
 		frameMs: round1(interval),
@@ -457,7 +457,7 @@ function updateOverlay() {
 	if (now - _lastFrameStart > 1e3) text += "\n(no frames)";
 	_overlay$1.textContent = text;
 }
-var MAX_FRAMES, DETAIL_RING, HITCH_MS, SLOW_MS, MAX_SLOW, MAX_LOAF, DRAW_CALLS, TEX_UPLOAD_CALLS, BUFFER_UPLOAD_CALLS, GL_SYNC_CALLS, SHADER_COMPILE_CALLS, PHASE_DEFS, PHASE$1, PHASE_COUNT, PHASE_LABELS, PHASE_GROUPS, COUNTER_DEFS, COUNTER, COUNTER_COUNT, COUNTER_LABELS, _interval, _work, _outside, _rafDelay, _draws, _total, _pending$5, _pendingOutside, _pendingRafDelay, _windowStart, _frameStart, _lastFrameEnd, _frameTime, _lastFrameStart, _frameDraws, _frameVertices, _totalVertices, _framePhaseMs, _framePhaseCalls, _phaseTotalMs, _phaseTotalCalls, _phaseMaxMs, _phaseLastMs, _phaseRing, _frameCounter, _counterTotal, _counterMax, _counterLast, _counterRing, _effectStats, _packetStats, _callbackStats, _postProcessStats, _loafEntries, _loafTotal, _loafBlockingSum, _loafStyleLayoutSum, _loafObserver, _longTaskObserver, _gl$7, _overlay$1, _overlayTimer, _overlayMode, _liveTimer, _liveIntervalMs, _mapStart, _mapName$6, _mapReady, _slow, _slowTotal, _marks, PerfProbe;
+var MAX_FRAMES, DETAIL_RING, HITCH_MS, SLOW_MS, MAX_SLOW, MAX_LOAF, DRAW_CALLS, TEX_UPLOAD_CALLS, BUFFER_UPLOAD_CALLS, GL_SYNC_CALLS, SHADER_COMPILE_CALLS, PHASE_DEFS, PHASE$1, PHASE_COUNT, PHASE_LABELS, PHASE_GROUPS, COUNTER_DEFS, COUNTER, COUNTER_COUNT, COUNTER_LABELS, _interval, _work, _outside, _rafDelay, _draws, _total, _pending$5, _pendingOutside, _pendingRafDelay, _windowStart, _frameStart, _lastFrameEnd, _frameTime$1, _lastFrameStart, _frameDraws, _frameVertices, _totalVertices, _framePhaseMs, _framePhaseCalls, _phaseTotalMs, _phaseTotalCalls, _phaseMaxMs, _phaseLastMs, _phaseRing, _frameCounter, _counterTotal, _counterMax, _counterLast, _counterRing, _effectStats, _packetStats, _callbackStats, _postProcessStats, _loafEntries, _loafTotal, _loafBlockingSum, _loafStyleLayoutSum, _loafObserver, _longTaskObserver, _gl$7, _overlay$1, _overlayTimer, _overlayMode, _liveTimer, _liveIntervalMs, _mapStart, _mapName$6, _mapReady, _slow, _slowTotal, _marks, PerfProbe;
 var init_PerfProbe = __esmMin((() => {
 	init_Configs();
 	MAX_FRAMES = 36e3;
@@ -917,7 +917,7 @@ var init_PerfProbe = __esmMin((() => {
 	_windowStart = 0;
 	_frameStart = 0;
 	_lastFrameEnd = 0;
-	_frameTime = 0;
+	_frameTime$1 = 0;
 	_lastFrameStart = 0;
 	_frameDraws = 0;
 	_frameVertices = 0;
@@ -1149,7 +1149,7 @@ var init_PerfProbe = __esmMin((() => {
 		static frameStart(now) {
 			const perfNow = performance.now();
 			_frameStart = perfNow;
-			_frameTime = now;
+			_frameTime$1 = now;
 			_pending$5 = _lastFrameStart ? now - _lastFrameStart : 0;
 			_pendingOutside = _lastFrameEnd ? Math.max(0, perfNow - _lastFrameEnd) : 0;
 			_pendingRafDelay = now > 0 && Math.abs(perfNow - now) < 6e4 ? Math.max(0, perfNow - now) : 0;
@@ -80614,6 +80614,17 @@ var init_ShortCutControls = __esmMin((() => {
 		component: "Achievement",
 		cmd: "TOGGLE"
 	};
+	ShortCuts$2.TipBox = {
+		init: {
+			key: KEYS.D,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "TipBox",
+		cmd: "TOGGLE"
+	};
 	ShortCuts$2.Macro1 = {
 		init: {
 			key: KEYS[1],
@@ -147812,7 +147823,7 @@ function pointInstances(first) {
 	gl.vertexAttribPointer(attribute.aAngleDepthShadowCap, 4, gl.FLOAT, false, STRIDE$1, base + 64);
 	gl.vertexAttribPointer(attribute.aSource, 3, gl.FLOAT, false, STRIDE$1, base + 80);
 }
-var mat4$24, FLOATS, STRIDE$1, SOURCE_OWN, SOURCE_INDEX, SOURCE_RGBA, PALETTE_NONE, PALETTE_OWN, QUEUE_SHADOW, QUEUE_MAIN, Queue$2, Run, _gl$5, _program$40, _vao, _quad, _instanceBuffer$3, _upload, _active$4, _queues$1, _modelView$2, _viewModel, _projection, _fogColor, _frame, _glState, SpriteBatch;
+var mat4$24, FLOATS, STRIDE$1, SOURCE_OWN, SOURCE_INDEX, SOURCE_RGBA, PALETTE_NONE, PALETTE_OWN, QUEUE_SHADOW, QUEUE_MAIN, Queue$2, Run, _gl$5, _program$40, _vao, _quad, _instanceBuffer$3, _upload, _active$4, _queues$1, _modelView$2, _viewModel, _projection, _fogColor, _frame$1, _glState, SpriteBatch;
 var init_SpriteBatch = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -147876,7 +147887,7 @@ var init_SpriteBatch = __esmMin((() => {
 	_viewModel = /* @__PURE__ */ new Float32Array(16);
 	_projection = /* @__PURE__ */ new Float32Array(16);
 	_fogColor = /* @__PURE__ */ new Float32Array(3);
-	_frame = {
+	_frame$1 = {
 		fogUse: false,
 		fogNear: 0,
 		fogFar: 0,
@@ -147929,13 +147940,13 @@ var init_SpriteBatch = __esmMin((() => {
 			_modelView$2.set(modelView);
 			_projection.set(projection);
 			mat4$24.invert(_viewModel, _modelView$2);
-			_frame.fogUse = !!(fog.use && fog.exist);
-			_frame.fogNear = fog.near;
-			_frame.fogFar = fog.far;
+			_frame$1.fogUse = !!(fog.use && fog.exist);
+			_frame$1.fogNear = fog.near;
+			_frame$1.fogFar = fog.far;
 			_fogColor.set(fog.color);
-			_frame.zoom = zoom;
-			_frame.depthSlope = depthSlope;
-			_frame.rhwBias = rhwBias;
+			_frame$1.zoom = zoom;
+			_frame$1.depthSlope = depthSlope;
+			_frame$1.rhwBias = rhwBias;
 		}
 		/**
 		* Start recording.
@@ -148081,12 +148092,12 @@ var init_SpriteBatch = __esmMin((() => {
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, _projection);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, _modelView$2);
 			gl.uniformMatrix4fv(uniform.uViewModelMat, false, _viewModel);
-			gl.uniform1f(uniform.uCameraZoom, _frame.zoom);
-			gl.uniform1f(uniform.uSpriteDepthSlope, _frame.depthSlope);
-			gl.uniform3fv(uniform.uSpriteRhwBias, _frame.rhwBias);
-			gl.uniform1i(uniform.uFogUse, _frame.fogUse);
-			gl.uniform1f(uniform.uFogNear, _frame.fogNear);
-			gl.uniform1f(uniform.uFogFar, _frame.fogFar);
+			gl.uniform1f(uniform.uCameraZoom, _frame$1.zoom);
+			gl.uniform1f(uniform.uSpriteDepthSlope, _frame$1.depthSlope);
+			gl.uniform3fv(uniform.uSpriteRhwBias, _frame$1.rhwBias);
+			gl.uniform1i(uniform.uFogUse, _frame$1.fogUse);
+			gl.uniform1f(uniform.uFogNear, _frame$1.fogNear);
+			gl.uniform1f(uniform.uFogFar, _frame$1.fogFar);
 			gl.uniform3fv(uniform.uFogColor, _fogColor);
 			gl.uniform1i(uniform.uDiffuse, 0);
 			gl.uniform1i(uniform.uPalette, 1);
@@ -215421,6 +215432,491 @@ var init_History = __esmMin((() => {
 		this.index = 0;
 	};
 }));
+// src/DB/TipBox/TipBoxManager.js
+/**
+* TipBoxEntry
+*
+* @return {object}
+*/
+function newEntry() {
+	return {
+		title: "",
+		randomEligible: false,
+		bitmapName: "",
+		paragraphs: [],
+		images: [],
+		searchable: true,
+		imageCell: 0,
+		imageScalePercent: 0
+	};
+}
+/**
+* wasmoon gives Lua strings as bytes in the client's codepage. Text (titles,
+* pages) is read in the player's codepage; file names in the GRF's.
+*
+* @param {*} value
+* @param {?string} [charset] - null for the GRF's
+*/
+function luaString$1(value, charset = null) {
+	if (value === void 0 || value === null) return "";
+	return typeof value === "string" ? value : CodepageManager.decode(value, charset);
+}
+/** lua_tonumber: 0 for what is not a number */
+function luaNumber(value) {
+	const number = Number(value);
+	return Number.isFinite(number) ? number : 0;
+}
+function loadFile$1(path) {
+	return new Promise((resolve, reject) => Client.loadFile(path, resolve, reject));
+}
+/**
+* A title up to its '#' (TrimAt)
+*
+* @param {string} title
+* @return {string}
+*/
+function trimTitle(title) {
+	const at = title.indexOf("#");
+	return at === -1 ? title : title.slice(0, at);
+}
+var IMAGE_AREA, TIP_IMAGE, INTERFACE_FOLDER, TIPBOX_FILES, TIPBOX_FUNCTIONS, textString, TipBoxManager, luaFunctions;
+var init_TipBoxManager = __esmMin((() => {
+	init_Client();
+	init_CodepageManager();
+	init_LuaRuntime();
+	IMAGE_AREA = Object.freeze({
+		width: 240,
+		height: 320,
+		top: 17
+	});
+	TIP_IMAGE = Object.freeze({
+		BITMAP: 0,
+		SPRITE: 1,
+		NONE: 2
+	});
+	INTERFACE_FOLDER = new Uint8Array([
+		192,
+		175,
+		192,
+		250,
+		192,
+		206,
+		197,
+		205,
+		198,
+		228,
+		192,
+		204,
+		189,
+		186
+	]);
+	TIPBOX_FILES = ["System/tipbox.lua", "System/tipbox.lub"];
+	TIPBOX_FUNCTIONS = [
+		"AddTip",
+		"AddImgcoord",
+		"AddPageEx",
+		"AddPage",
+		"AddIsTag"
+	];
+	textString = (value) => luaString$1(value, TipBoxManager.textCharset);
+	TipBoxManager = {
+		/** m_entries, by tip id (a std::map: walked in id order) */
+		entries: /* @__PURE__ */ new Map(),
+		/** m_randomList: the last random draw's or search's tip ids */
+		results: [],
+		currentTipId: 0,
+		currentEntry: newEntry(),
+		/** the highest tip id AddTip was given: chat tip tags past it are not shown */
+		maxTipId: 0,
+		paragraphIndex: 0,
+		/** m_image: where Sub7ACF50 laid out the current tip's image */
+		image: {
+			kind: TIP_IMAGE.NONE,
+			path: "",
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			scale: 1,
+			clipX: 0,
+			clipY: 0
+		},
+		loaded: false,
+		/** The codepage titles and pages are read in (DB.userCharpage) */
+		textCharset: null,
+		/** Counts the client data the tips were read from: caches keyed to it */
+		generation: 0,
+		/** @type {Promise<boolean>|null} */
+		_loading: null
+	};
+	luaFunctions = {
+		AddTip(...args) {
+			const [id, title, flag, bitmapName] = args.slice(-4);
+			if (luaNumber(id) === 0) return false;
+			const tipId = Math.trunc(luaNumber(id));
+			TipBoxManager.maxTipId = Math.max(TipBoxManager.maxTipId, tipId);
+			const entry = TipBoxManager.entry(tipId);
+			entry.title = textString(title);
+			entry.randomEligible = Math.trunc(luaNumber(flag)) === 1;
+			entry.bitmapName = luaString$1(bitmapName);
+			return true;
+		},
+		AddImgcoord(...args) {
+			const [id, cell, scalePercent] = args.slice(-3).map(luaNumber);
+			const entry = TipBoxManager.entry(Math.trunc(id));
+			entry.imageCell = Math.trunc(cell);
+			entry.imageScalePercent = Math.trunc(scalePercent);
+			return true;
+		},
+		AddPageEx(...args) {
+			const [id, kind, blink, fromX, fromY, toX, toY, duration] = args.slice(-8).map(luaNumber);
+			if (Math.trunc(kind) !== -1 && Math.trunc(id) > 0) TipBoxManager.entry(Math.trunc(id)).images.push({
+				kind: Math.trunc(kind),
+				blink: Math.trunc(blink),
+				fromX: Math.trunc(fromX),
+				fromY: Math.trunc(fromY),
+				toX: Math.trunc(toX),
+				toY: Math.trunc(toY),
+				duration
+			});
+			return true;
+		},
+		AddPage(...args) {
+			const [id, text] = args.slice(-2);
+			TipBoxManager.entry(Math.trunc(luaNumber(id))).paragraphs.push(textString(text).replace(/\\n/g, "\n"));
+			return true;
+		},
+		AddIsTag(...args) {
+			const [id, searchable] = args.slice(-2).map(luaNumber);
+			TipBoxManager.entry(Math.trunc(id)).searchable = Math.trunc(searchable) !== 0;
+			return true;
+		}
+	};
+	/**
+	* The entry for a tip id, made when missing (std::map::operator[])
+	*
+	* @param {number} id
+	* @return {object}
+	*/
+	TipBoxManager.entry = function entry(id) {
+		let tip = this.entries.get(id);
+		if (!tip) {
+			tip = newEntry();
+			this.entries.set(id, tip);
+		}
+		return tip;
+	};
+	/**
+	* GetTip: a missing tip is an empty one
+	*
+	* @param {number} id
+	* @return {object}
+	*/
+	TipBoxManager.getTip = function getTip(id) {
+		return this.entries.get(id) || newEntry();
+	};
+	/**
+	* CTipBoxMgr::RegisterLuaFunctions, once per client data: true when the tips
+	* are loaded
+	*
+	* @param {object} [lua] - a wasmoon engine, the DB Lua VM by default
+	* @param {{charset?: string}} [options] - the codepage of the tips' text
+	* @return {Promise<boolean>}
+	*/
+	TipBoxManager.load = function load(lua, { charset = null } = {}) {
+		if (!this._loading) {
+			this.textCharset = charset;
+			this._loading = this._run(lua).then((ok) => this.loaded = ok, (error) => {
+				console.error("[TipBox] load error", error);
+				return false;
+			});
+		}
+		return this._loading;
+	};
+	TipBoxManager._run = async function run(lua$1 = lua) {
+		if (!lua$1) return false;
+		let name = null;
+		let buffer = null;
+		for (const path of TIPBOX_FILES) {
+			buffer = await loadFile$1(path).catch(() => null);
+			if (buffer) {
+				name = path.split("/").pop();
+				break;
+			}
+		}
+		if (!buffer) return false;
+		for (const fn of TIPBOX_FUNCTIONS) lua$1.ctx[fn] = luaFunctions[fn];
+		lua$1.mountFile(name, buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer);
+		try {
+			await lua$1.doFile(name);
+			const message = lua$1.doStringSync(`
+			local ok, message = main()
+			if not ok then
+				return tostring(message)
+			end
+			return nil
+		`);
+			if (message) {
+				console.error("[TipBox] error found :" + luaString$1(message));
+				return false;
+			}
+		} finally {
+			lua$1.unmountFile(name);
+			lua$1.doStringSync(`tbl = nil main = nil iSupport = nil`);
+			for (const fn of TIPBOX_FUNCTIONS) lua$1.ctx[fn] = void 0;
+		}
+		return this.entries.size > 0;
+	};
+	/**
+	* Forget the tips, for another server's client data
+	*/
+	TipBoxManager.reset = function reset() {
+		this.entries = /* @__PURE__ */ new Map();
+		this.results = [];
+		this.currentTipId = 0;
+		this.currentEntry = newEntry();
+		this.maxTipId = 0;
+		this.paragraphIndex = 0;
+		this.image = {
+			kind: TIP_IMAGE.NONE,
+			path: "",
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			scale: 1,
+			clipX: 0,
+			clipY: 0
+		};
+		this.loaded = false;
+		this.textCharset = null;
+		this._loading = null;
+		this.generation++;
+	};
+	/**
+	* SelectTip: page 1 of that tip, its image laid out; an unknown id keeps the
+	* tip shown
+	*
+	* @param {number} id
+	* @param {function} [imageSize] - (path, kind) => {width, height} or null, for the layout
+	*/
+	TipBoxManager.selectTip = function selectTip(id, imageSize) {
+		this.paragraphIndex = 0;
+		const tip = this.entries.get(id);
+		if (tip) {
+			this.currentTipId = id;
+			this.currentEntry = tip;
+		}
+		this.layoutImage(imageSize);
+	};
+	/**
+	* SelectRandomTip: one of the tips below 1000 that may be drawn at random
+	*
+	* @param {function} [imageSize]
+	* @param {function} [random] - Math.random
+	* @return {object} the tip
+	*/
+	TipBoxManager.selectRandomTip = function selectRandomTip(imageSize, random = Math.random) {
+		this.results = [];
+		for (const [id, tip] of this.sortedEntries()) if (id < 1e3 && tip.randomEligible) this.results.push(id);
+		if (this.results.length) this.selectTip(this.results[Math.floor(random() * this.results.length)], imageSize);
+		return this.currentEntry;
+	};
+	/**
+	* Search: the tips that may be drawn at random whose title has the keyword,
+	* case ignored, in id order. The part of the title after '#' counts.
+	*
+	* @param {string} keyword
+	* @return {number[]}
+	*/
+	TipBoxManager.search = function search(keyword) {
+		const upper = String(keyword).toUpperCase();
+		this.results = [];
+		for (const [id, tip] of this.sortedEntries()) if (tip.randomEligible && tip.title.toUpperCase().includes(upper)) this.results.push(id);
+		return this.results;
+	};
+	/**
+	* std::map order
+	*
+	* @return {Array}
+	*/
+	TipBoxManager.sortedEntries = function sortedEntries() {
+		return [...this.entries].sort((a, b) => a[0] - b[0]);
+	};
+	TipBoxManager.isLastPage = function isLastPage() {
+		return this.paragraphIndex === this.currentEntry.paragraphs.length - 1;
+	};
+	TipBoxManager.hasImages = function hasImages() {
+		return this.currentEntry.images.length > 0;
+	};
+	TipBoxManager.hasSearchResults = function hasSearchResults() {
+		return this.results.length > 0;
+	};
+	/**
+	* Sub7ACF50: the image centred in cell 1-9 of a 3x3 grid over the image
+	* area, scaled by imageScalePercent. An interface bitmap is clipped at the
+	* area's left and top; a sprite is moved back inside its right and bottom.
+	*
+	* @param {function} [imageSize] - (path, kind) => {width, height} or null
+	*/
+	TipBoxManager.layoutImage = function layoutImage(imageSize) {
+		const tip = this.currentEntry;
+		const image = this.image;
+		image.clipX = 0;
+		image.clipY = 0;
+		if (!tip.bitmapName) {
+			image.kind = TIP_IMAGE.NONE;
+			return;
+		}
+		const cell = tip.imageCell - 1;
+		const cellWidth = IMAGE_AREA.width / 3;
+		const cellHeight = IMAGE_AREA.height / 3;
+		const row = Math.trunc(cell / 3);
+		const column = cell % 3;
+		const scale = tip.imageScalePercent * .01;
+		let x = column * cellWidth + cellWidth * .5;
+		let y = IMAGE_AREA.top + cellHeight * .5 + row * cellHeight;
+		if (tip.bitmapName.includes(CodepageManager.decode(INTERFACE_FOLDER) + "\\")) {
+			const path = tip.bitmapName + ".bmp";
+			const size = imageSize && imageSize(path, TIP_IMAGE.BITMAP);
+			image.path = path;
+			if (!size) return;
+			x -= size.width * .5 * scale;
+			y -= size.height * .5 * scale;
+			if (x < 1) {
+				image.clipX = Math.trunc(1 - x);
+				x = 1;
+			}
+			if (y < IMAGE_AREA.top) {
+				image.clipY = Math.trunc(IMAGE_AREA.top - y);
+				y = IMAGE_AREA.top;
+			}
+			image.kind = TIP_IMAGE.BITMAP;
+			image.width = size.width * scale;
+			image.height = size.height * scale;
+		} else {
+			const path = "sprite\\" + tip.bitmapName;
+			const size = imageSize && imageSize(path, TIP_IMAGE.SPRITE);
+			image.path = path;
+			if (!size) return;
+			x -= size.width * .5 * scale;
+			y -= size.height * .5 * scale;
+			const right = size.width * scale + x;
+			if (right > IMAGE_AREA.width) x -= right - IMAGE_AREA.width;
+			const bottom = size.height * scale + y;
+			if (bottom > IMAGE_AREA.height) y -= bottom - IMAGE_AREA.height;
+			image.kind = TIP_IMAGE.SPRITE;
+			image.width = size.width * scale;
+			image.height = size.height * scale;
+		}
+		image.x = x;
+		image.y = y;
+		image.scale = scale;
+	};
+}));
+// src/DB/TipBox/TipTag.js
+/**
+* UIItemTagCtrl::ItemLinkNumberText: base 62, at least two digits
+*
+* @param {number} value
+* @return {string}
+*/
+function tipTagNumber(value) {
+	let number = value;
+	const reversed = [];
+	do {
+		reversed.push(DIGITS$1[number % 62]);
+		number = Math.floor(number / 62);
+	} while (number >= 62);
+	reversed.push(DIGITS$1[number]);
+	return reversed.reverse().join("");
+}
+/**
+* NavigationLinkParser::DecodeNavigationNumber: characters that are not
+* base 62 digits count for nothing
+*
+* @param {string} value
+* @return {number}
+*/
+function decodeNumber(value) {
+	let result = 0;
+	for (let i = 0; i < value.length; ++i) {
+		const digit = DIGITS$1.indexOf(value[i]);
+		if (digit !== -1) result += digit * Math.pow(62, value.length - 1 - i);
+	}
+	return result;
+}
+/**
+* The chat link for a tip
+*
+* @param {number} id
+* @return {string}
+*/
+function createTipTag(id) {
+	return `<ITEML>${TIP_TAG_HEAD}${tipTagNumber(id)}${TIP_TAG_TAIL}</ITEML>`;
+}
+/**
+* The tip a chat link names (ItemLinkMessageId), or null when it is not a
+* tip tag
+*
+* @param {string} link - <ITEML>...</ITEML>
+* @return {number|null}
+*/
+function tipTagId(link) {
+	const match = /^<ITEML>([\s\S]*?)<\/ITEML>$/i.exec(String(link));
+	if (!match || match[1].slice(0, 6) !== TIP_TAG_HEAD) return null;
+	const text = match[1];
+	let value = "";
+	for (let i = 6; i <= text.length; ++i) {
+		const c = i < text.length ? text[i] : "";
+		if (c >= "0") {
+			value += c;
+			continue;
+		}
+		if ((c === "" || DELIMITERS.includes(c)) && value) return decodeNumber(value);
+	}
+	return -1;
+}
+/**
+* CTipBoxMgr::Title(id, &abbreviated, 17): the title up to '#', cut to its
+* first 17 characters and "..." when longer than 21
+*
+* @param {number} id
+* @return {{title: string, label: string}|null} null when there is no such tip (UIChatHisBox::Name)
+*/
+function tipTagTitle(id) {
+	if (id < 0 || TipBoxManager.maxTipId < id) return null;
+	const title = trimTitle(TipBoxManager.getTip(id).title);
+	if (!title) return null;
+	return {
+		title,
+		label: title.length > 21 ? title.slice(0, LABEL_WIDTH) + "..." : title
+	};
+}
+/**
+* How a chat line shows a link where the client draws it as text (over a
+* head, UIChatHisBox::Convert): "<title>" for a tip tag, nothing for an
+* unknown tip, null for a link that is not a tip tag
+*
+* @param {string} link
+* @return {string|null}
+*/
+function tipTagText(link) {
+	const id = tipTagId(link);
+	if (id === null) return null;
+	const tip = tipTagTitle(id);
+	return tip ? `<${tip.label}>` : "";
+}
+var DIGITS$1, DELIMITERS, TIP_TAG_TAIL, TIP_TAG_HEAD, TIP_TAG_COLOR, LABEL_WIDTH;
+var init_TipTag = __esmMin((() => {
+	init_TipBoxManager();
+	DIGITS$1 = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+	DELIMITERS = "!#$%&'()*+,-/";
+	TIP_TAG_TAIL = "%0&0'0(1)0";
+	TIP_TAG_HEAD = "00000T";
+	TIP_TAG_COLOR = "#e4007f";
+	LABEL_WIDTH = 17;
+}));
 // src/UI/Components/ContextMenu/ContextMenu.css?raw
 var ContextMenu_default$1;
 var init_ContextMenu$1 = __esmMin((() => {
@@ -215602,10 +216098,10 @@ function resize$5(height) {
 	if (list) list.style.height = height * 32 - 31 + "px";
 	const inner = root.querySelector("#ChatBoxSettings");
 	if (inner) ChatBoxSettings._host.style.height = inner.offsetHeight + "px";
-	_preferences$43.height = height;
-	_preferences$43.save();
+	_preferences$44.height = height;
+	_preferences$44.save();
 }
-var ChatBoxSettings, _preferences$43, ChatBoxSettings_default;
+var ChatBoxSettings, _preferences$44, ChatBoxSettings_default;
 var init_ChatBoxSettings = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -215627,7 +216123,7 @@ var init_ChatBoxSettings = __esmMin((() => {
 	ChatBoxSettings.isOpen = false;
 	ChatBoxSettings.tabOption = [];
 	ChatBoxSettings.activeTab = 0;
-	_preferences$43 = Preferences.get("ChatBoxSettings", {
+	_preferences$44 = Preferences.get("ChatBoxSettings", {
 		x: 480,
 		y: 200,
 		width: 7,
@@ -215660,10 +216156,10 @@ var init_ChatBoxSettings = __esmMin((() => {
 	* Once in HTML
 	*/
 	ChatBoxSettings.onAppend = function onAppend() {
-		resize$5(_preferences$43.height);
+		resize$5(_preferences$44.height);
 		const rect = this._host.getBoundingClientRect();
-		this._host.style.top = Math.min(Math.max(0, _preferences$43.y), Renderer.height - rect.height) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$43.x), Renderer.width - rect.width) + "px";
+		this._host.style.top = Math.min(Math.max(0, _preferences$44.y), Renderer.height - rect.height) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$44.x), Renderer.width - rect.width) + "px";
 		this._host.style.display = "none";
 	};
 	/**
@@ -215698,9 +216194,9 @@ var init_ChatBoxSettings = __esmMin((() => {
 		updateAllOn();
 	};
 	ChatBoxSettings.onRemove = function onRemove() {
-		_preferences$43.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$43.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$43.save();
+		_preferences$44.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$44.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$44.save();
 	};
 	ChatBoxSettings.mouseMode = GUIComponent.MouseMode.STOP;
 	ChatBoxSettings_default = UIManager.addComponent(ChatBoxSettings);
@@ -215709,7 +216205,7 @@ var init_ChatBoxSettings = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$20() {
+function _root$21() {
 	return ChatBox._shadow || ChatBox._host;
 }
 /**
@@ -215753,7 +216249,7 @@ function extractChatMessage$1(inputEl) {
 */
 function flushMessageBuffer() {
 	if (_messageBuffer.length === 0) return;
-	const root = _root$20();
+	const root = _root$21();
 	const messages = _messageBuffer.slice();
 	_messageBuffer = [];
 	const messagesByTab = {};
@@ -215889,7 +216385,7 @@ function stopPropagation$12(event) {
 */
 function onPrivateMessageUserSelection(name) {
 	return function onPrivateMessageUserSelectionClosure() {
-		const nickBox = _root$20().querySelector(".input .username");
+		const nickBox = _root$21().querySelector(".input .username");
 		if (nickBox) nickBox.value = name;
 	};
 }
@@ -215898,7 +216394,7 @@ function onPrivateMessageUserSelection(name) {
 */
 function onChangeTargetMessage(type) {
 	return function onChangeTargetMessageClosure() {
-		const $input = _root$20().querySelector(".input-chatbox");
+		const $input = _root$21().querySelector(".input-chatbox");
 		if ($input) {
 			$input.classList.remove("guild", "party", "clan");
 			if (type & ChatBox.TYPE.PARTY) $input.classList.add("party");
@@ -215910,8 +216406,8 @@ function onChangeTargetMessage(type) {
 }
 function setChatFontScale(scale) {
 	return function setChatFontScaleClosure() {
-		_preferences$42.fontScale = clampChatFontScale(scale);
-		_preferences$42.save();
+		_preferences$43.fontScale = clampChatFontScale(scale);
+		_preferences$43.save();
 		ChatBox.applyFontScale();
 	};
 }
@@ -215944,7 +216440,7 @@ function getScrollLineHeightPx(element) {
 	return 14;
 }
 function makeResizableDiv() {
-	const root = _root$20();
+	const root = _root$21();
 	const resizer = root.querySelector(".event_add_cursor");
 	if (!resizer) return;
 	let originalHeight = 0;
@@ -215975,7 +216471,7 @@ function makeResizableDiv() {
 		window.addEventListener("mouseup", stopResize);
 	});
 }
-var MAX_MSG, MAX_LENGTH, MAGIC_NUMBER, _historyMessage, _historyNickName, _heightIndex, _messageBuffer, _rafScheduled, _preferences$42, ChatBox, ITEM_LINK, ChatBox_default;
+var MAX_MSG, MAX_LENGTH, MAGIC_NUMBER, _historyMessage, _historyNickName, _heightIndex, _messageBuffer, _rafScheduled, _preferences$43, ChatBox, ITEM_LINK, ChatBox_default;
 var init_ChatBox = __esmMin((() => {
 	init_DBManager();
 	init_Renderer();
@@ -215988,6 +216484,8 @@ var init_ChatBox = __esmMin((() => {
 	init_BattleMode();
 	init_History();
 	init_UIManager();
+	init_TipTag();
+	init_TextLinks();
 	init_GUIComponent();
 	init_Elements();
 	init_ContextMenu();
@@ -216006,7 +216504,7 @@ var init_ChatBox = __esmMin((() => {
 	_heightIndex = 2;
 	_messageBuffer = [];
 	_rafScheduled = false;
-	_preferences$42 = Preferences.get("ChatBox", {
+	_preferences$43 = Preferences.get("ChatBox", {
 		x: 0,
 		y: 1e400,
 		height: 2,
@@ -216089,17 +216587,17 @@ var init_ChatBox = __esmMin((() => {
 	* Initialize UI
 	*/
 	ChatBox.init = function init() {
-		const root = _root$20();
+		const root = _root$21();
 		if (!ContextMenu_default.__loaded) ContextMenu_default.prepare();
-		_heightIndex = _preferences$42.height - 1;
+		_heightIndex = _preferences$43.height - 1;
 		ChatBox.updateHeight();
 		ChatBox.applyFontScale();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$42.y - (this._host.offsetHeight || 0)), Renderer.height - (this._host.offsetHeight || 0))}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$42.x), Renderer.width - (this._host.offsetWidth || 0))}px`;
-		this.magnet.TOP = _preferences$42.magnet_top;
-		this.magnet.BOTTOM = _preferences$42.magnet_bottom;
-		this.magnet.LEFT = _preferences$42.magnet_left;
-		this.magnet.RIGHT = _preferences$42.magnet_right;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$43.y - (this._host.offsetHeight || 0)), Renderer.height - (this._host.offsetHeight || 0))}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$43.x), Renderer.width - (this._host.offsetWidth || 0))}px`;
+		this.magnet.TOP = _preferences$43.magnet_top;
+		this.magnet.BOTTOM = _preferences$43.magnet_bottom;
+		this.magnet.LEFT = _preferences$43.magnet_left;
+		this.magnet.RIGHT = _preferences$43.magnet_right;
 		this.draggable(".input");
 		this.draggable(".battlemode");
 		root.querySelectorAll(".input, .chat-function, .battlemode, .event_add_cursor").forEach((el) => {
@@ -216362,7 +216860,7 @@ var init_ChatBox = __esmMin((() => {
 		if (chatboxEl) chatboxEl.addEventListener("contextmenu", (event) => {
 			const target = event.target;
 			if (target.closest(".body, .contentwrapper, .content")) {
-				if (target.closest("a, .item-link, .event_add_cursor, .chat-function, td.tab")) return;
+				if (target.closest("a, .item-link, .tip-link, .event_add_cursor, .chat-function, td.tab")) return;
 				event.preventDefault();
 				event.stopPropagation();
 				Mouse.screen.x = event.pageX;
@@ -216375,7 +216873,7 @@ var init_ChatBox = __esmMin((() => {
 			}
 		});
 		if (chatboxEl) chatboxEl.addEventListener("mousedown", (event) => {
-			if (event.target.closest(".content a, .content .item-link")) event.stopPropagation();
+			if (event.target.closest(".content a, .content .item-link, .content .tip-link")) event.stopPropagation();
 		});
 		const bmtoggle = root.querySelector(".battlemode .bmtoggle");
 		if (bmtoggle) bmtoggle.addEventListener("click", () => {
@@ -216411,13 +216909,13 @@ var init_ChatBox = __esmMin((() => {
 			ChatBox.toggleChatBattleOption();
 		});
 		ChatBoxSettings_default.append();
-		if (_preferences$42.tabs.length > 0 && _preferences$42.tabs.length == _preferences$42.tabOption.length) {
-			for (let i = 0; i < _preferences$42.tabs.length; i++) if (_preferences$42.tabs[i]) {
-				const tabName = _preferences$42.tabs[i].name;
-				const tabSettings = _preferences$42.tabOption[i];
+		if (_preferences$43.tabs.length > 0 && _preferences$43.tabs.length == _preferences$43.tabOption.length) {
+			for (let i = 0; i < _preferences$43.tabs.length; i++) if (_preferences$43.tabs[i]) {
+				const tabName = _preferences$43.tabs[i].name;
+				const tabSettings = _preferences$43.tabOption[i];
 				ChatBox.addNewTab(tabName, tabSettings);
 			}
-			if (_preferences$42.activeTab !== void 0 && ChatBox.tabs[_preferences$42.activeTab]) ChatBox.switchTab(_preferences$42.activeTab);
+			if (_preferences$43.activeTab !== void 0 && ChatBox.tabs[_preferences$43.activeTab]) ChatBox.switchTab(_preferences$43.activeTab);
 		} else {
 			const firstTab = ChatBox.addNewTab(DB.getMessage(1291), [
 				ChatBox.FILTER.PUBLIC_LOG,
@@ -216452,7 +216950,7 @@ var init_ChatBox = __esmMin((() => {
 	* Clean up the box
 	*/
 	ChatBox.clean = function Clean() {
-		const root = _root$20();
+		const root = _root$21();
 		root.querySelectorAll(".content").forEach((content) => {
 			const matches = content.innerHTML.match(/(blob:[^"]+)/g);
 			if (matches) for (let i = 0, count = matches.length; i < count; ++i) window.URL.revokeObjectURL(matches[i]);
@@ -216466,13 +216964,13 @@ var init_ChatBox = __esmMin((() => {
 		_historyNickName.clear();
 	};
 	ChatBox.toggleChatBattleOption = function toggleChatBattleOption() {
-		const onInput = _root$20().querySelector(".header tr td div.on input");
+		const onInput = _root$21().querySelector(".header tr td div.on input");
 		const tabName = onInput ? onInput.value : "";
 		ChatBoxSettings_default.toggle();
 		ChatBoxSettings_default.updateTab(this.activeTab, tabName);
 	};
 	ChatBox.removeTab = function removeTab() {
-		const root = _root$20();
+		const root = _root$21();
 		const tabEl = root.querySelector(`table.header tr td.tab[data-tab="${this.activeTab}"]`);
 		if (tabEl) tabEl.remove();
 		const contentEl = root.querySelector(`.body .content[data-content="${this.activeTab}"]`);
@@ -216488,7 +216986,7 @@ var init_ChatBox = __esmMin((() => {
 		ChatBoxSettings_default.updateTab(this.activeTab, tabName);
 	};
 	ChatBox.addNewTab = function addNewTab(name, settings) {
-		const root = _root$20();
+		const root = _root$21();
 		if (!name) name = "New Tab";
 		if (!settings) settings = [
 			ChatBox.FILTER.PUBLIC_LOG,
@@ -216541,7 +217039,7 @@ var init_ChatBox = __esmMin((() => {
 		return tabID;
 	};
 	ChatBox.switchTab = function switchTab(tabID) {
-		const root = _root$20();
+		const root = _root$21();
 		root.querySelectorAll("table.header tr td.tab div").forEach((el) => el.classList.remove("on"));
 		root.querySelectorAll(".body .content").forEach((el) => el.classList.remove("active"));
 		this.activeTab = tabID;
@@ -216560,7 +217058,7 @@ var init_ChatBox = __esmMin((() => {
 	* Once append to HTML
 	*/
 	ChatBox.onAppend = function OnAppend() {
-		const root = _root$20();
+		const root = _root$21();
 		const inputEl = root.querySelector(".input");
 		if (inputEl) inputEl.style.display = "none";
 		const bmEl = root.querySelector(".battlemode");
@@ -216572,24 +217070,24 @@ var init_ChatBox = __esmMin((() => {
 	* Stop custom scroll
 	*/
 	ChatBox.onRemove = function OnRemove() {
-		_preferences$42.y = (parseInt(this._host.style.top, 10) || 0) + (this._host.offsetHeight || 0);
-		_preferences$42.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$42.height = _heightIndex;
-		_preferences$42.magnet_top = this.magnet.TOP;
-		_preferences$42.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$42.magnet_left = this.magnet.LEFT;
-		_preferences$42.magnet_right = this.magnet.RIGHT;
-		_preferences$42.tabs = this.tabs;
-		_preferences$42.tabOption = ChatBoxSettings_default.tabOption;
-		_preferences$42.activeTab = this.activeTab;
-		_preferences$42.save();
+		_preferences$43.y = (parseInt(this._host.style.top, 10) || 0) + (this._host.offsetHeight || 0);
+		_preferences$43.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$43.height = _heightIndex;
+		_preferences$43.magnet_top = this.magnet.TOP;
+		_preferences$43.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$43.magnet_left = this.magnet.LEFT;
+		_preferences$43.magnet_right = this.magnet.RIGHT;
+		_preferences$43.tabs = this.tabs;
+		_preferences$43.tabOption = ChatBoxSettings_default.tabOption;
+		_preferences$43.activeTab = this.activeTab;
+		_preferences$43.save();
 	};
 	/**
 	* @param {number} key id to check
 	* @return {boolean} found a shortcut ?
 	*/
 	ChatBox.processBattleMode = function processBattleMode(keyId) {
-		const bmEl = _root$20().querySelector(".battlemode");
+		const bmEl = _root$21().querySelector(".battlemode");
 		if (bmEl && bmEl.style.display !== "none" || KEYS.ALT || KEYS.SHIFT || KEYS.CTRL || keyId >= KEYS.F1 && keyId <= KEYS.F24 || KEYS.INSERT) return BattleMode.process(keyId);
 		return false;
 	};
@@ -216597,7 +217095,7 @@ var init_ChatBox = __esmMin((() => {
 	* Key Event Handler
 	*/
 	ChatBox.onKeyDown = function OnKeyDown(event) {
-		const root = _root$20();
+		const root = _root$21();
 		const messageBox = root.querySelector(".input-chatbox");
 		const nickBox = root.querySelector(".input .username");
 		const activeElement = KEYS.getDeepActiveElement();
@@ -216677,7 +217175,7 @@ var init_ChatBox = __esmMin((() => {
 							event.stopImmediatePropagation();
 							return true;
 						}
-						messageBox.innerHTML = _historyMessage.previous();
+						messageBox.innerHTML = ChatBox.messageToInputHTML(_historyMessage.previous());
 						break;
 					}
 					if (activeElement === nickBox) {
@@ -216694,7 +217192,7 @@ var init_ChatBox = __esmMin((() => {
 							event.stopImmediatePropagation();
 							return true;
 						}
-						messageBox.innerHTML = _historyMessage.next();
+						messageBox.innerHTML = ChatBox.messageToInputHTML(_historyMessage.next());
 						break;
 					}
 					if (activeElement === nickBox) {
@@ -216736,7 +217234,7 @@ var init_ChatBox = __esmMin((() => {
 		return false;
 	};
 	ChatBox.toggleChat = function toggleChat() {
-		const messageBox = _root$20().querySelector(".input-chatbox");
+		const messageBox = _root$21().querySelector(".input-chatbox");
 		const activeElement = KEYS.getDeepActiveElement();
 		if (activeElement.tagName === "INPUT" && activeElement !== messageBox) return true;
 		if (document.querySelector("#NpcMenu, #NpcBox")) return true;
@@ -216747,7 +217245,7 @@ var init_ChatBox = __esmMin((() => {
 	* Process ChatBox message
 	*/
 	ChatBox.submit = function Submit() {
-		const root = _root$20();
+		const root = _root$21();
 		const inputEl = root.querySelector(".input");
 		const $user = root.querySelector(".input .username");
 		const $text = root.querySelector(".input-chatbox");
@@ -216807,8 +217305,35 @@ var init_ChatBox = __esmMin((() => {
 	ChatBox.messageToHTML = function messageToHTML(text) {
 		return stripColorCodes(text).split(ITEM_LINK).map((part, i) => {
 			if (!(i % 2)) return ChatBox.escapeHTML(part);
+			const tipId = tipTagId(part);
+			if (tipId !== null) {
+				const tip = tipTagTitle(tipId);
+				if (!tip) return "";
+				return `<span data-tip="${tipId}" class="tip-link"${tip.label !== tip.title ? ` title="${ChatBox.escapeHTML(tip.title)}"` : ""} style="color:${TIP_TAG_COLOR}; cursor:pointer;">&lt;${ChatBox.escapeHTML(tip.label)}&gt;</span>`;
+			}
 			const item = DB.parseItemLink(part);
 			return `<span data-item="${ChatBox.escapeHTML(part)}" class="item-link" style="color:#FFFF63; cursor:pointer;">&lt;${ChatBox.escapeHTML(item.name)}&gt;</span>`;
+		}).join("");
+	};
+	/**
+	* A sent message back in the chat line, as the line holds it while being
+	* written: text escaped, item links and tip tags as their tag spans (the
+	* history keeps the text that was sent, links included)
+	*
+	* @param {string} text
+	* @returns {string}
+	*/
+	ChatBox.messageToInputHTML = function messageToInputHTML(text) {
+		return String(text || "").split(ITEM_LINK).map((part, i) => {
+			if (!(i % 2)) return ChatBox.escapeHTML(part);
+			const data = ChatBox.escapeHTML(part);
+			const tipId = tipTagId(part);
+			if (tipId !== null) {
+				const tip = tipTagTitle(tipId);
+				return tip ? `<span data-item="${data}" class="item-link" style="color:${TIP_TAG_COLOR};">&lt;${ChatBox.escapeHTML(tip.label)}&gt;</span>` : "";
+			}
+			const item = DB.parseItemLink(part);
+			return `<span data-item="${data}" class="item-link" style="color:#A9B95F;">&lt;${ChatBox.escapeHTML(item.name)}&gt;</span>`;
 		}).join("");
 	};
 	/**
@@ -216842,7 +217367,7 @@ var init_ChatBox = __esmMin((() => {
 	* Change chatbox's height
 	*/
 	ChatBox.updateHeight = function changeHeight(AlwaysVisible) {
-		const root = _root$20();
+		const root = _root$21();
 		const HeightList = [
 			0,
 			0,
@@ -216899,7 +217424,7 @@ var init_ChatBox = __esmMin((() => {
 	* Save chat from current tab into a file.
 	*/
 	ChatBox.saveCurrentTabChat = function saveCurrentTabChat() {
-		const root = _root$20();
+		const root = _root$21();
 		let data;
 		const tzoffset = (/* @__PURE__ */ new Date()).getTimezoneOffset() * 6e4;
 		let localISOTime = new Date(Date.now() - tzoffset).toISOString().slice(0, -1);
@@ -216915,15 +217440,15 @@ var init_ChatBox = __esmMin((() => {
 		ChatBox.addText(`Chat History [${name}] ${date} can be saved by <a style="color:#F88" download="ChatHistory [${name}] (${date.replace("/", "-")}).html" href="${url}" target="_blank">clicking here</a>.`, ChatBox.TYPE.PUBLIC, ChatBox.FILTER.PUBLIC_LOG, null, true);
 	};
 	ChatBox.applyFontScale = function applyFontScale() {
-		const root = _root$20();
-		const scale = clampChatFontScale(_preferences$42.fontScale || 1);
+		const root = _root$21();
+		const scale = clampChatFontScale(_preferences$43.fontScale || 1);
 		const baseFont = 12;
 		const baseLineHeight = 14;
 		const baseInputLineHeight = 18;
 		const fontSize = Math.max(10, Math.round(baseFont * scale));
 		const lineHeight = Math.max(12, Math.round(baseLineHeight * scale));
 		const inputLineHeight = Math.max(14, Math.round(baseInputLineHeight * scale));
-		_preferences$42.fontScale = scale;
+		_preferences$43.fontScale = scale;
 		root.querySelectorAll(".content").forEach((el) => {
 			el.style.fontSize = `${fontSize}px`;
 			el.style.lineHeight = `${lineHeight}px`;
@@ -216936,9 +217461,10 @@ var init_ChatBox = __esmMin((() => {
 		if (message) message.style.lineHeight = `${inputLineHeight}px`;
 	};
 	ChatBox._setupItemLinkHandler = function _setupItemLinkHandler() {
-		const root = _root$20();
+		const root = _root$21();
 		if (!root) return;
 		root.addEventListener("click", (event) => {
+			if (onTipTagClick(event)) return;
 			const link = event.target.closest(".item-link");
 			if (!link) return;
 			if (link.closest(".input-chatbox")) {
@@ -216967,7 +217493,7 @@ var init_ChatBox = __esmMin((() => {
 		ItemInfo.setItem(item);
 	});
 	ChatBox.insertText = function(text) {
-		const input = _root$20().querySelector(".input-chatbox");
+		const input = _root$21().querySelector(".input-chatbox");
 		if (!input) return;
 		input.appendChild(document.createTextNode(text));
 		input.focus();
@@ -217023,7 +217549,7 @@ function onClose$8(e) {
 	} catch (_error) {}
 	_BOOK_INFORMATION["book_open"] = false;
 	_BOOK_INFORMATION.save();
-	if (_preferences$41.show) MakeReadBook.onRemove();
+	if (_preferences$42.show) MakeReadBook.onRemove();
 }
 function page() {
 	const root = MakeReadBook.getRoot();
@@ -217043,7 +217569,7 @@ function adjustButtons$1() {
 	const prevBtn = root.querySelector(".previous_btn");
 	if (prevBtn) prevBtn.disabled = _BOOK_INFORMATION["pagesize"] <= 1 || _BOOK_INFORMATION["page"] == 0;
 }
-var sleepNow, MakeReadBook, _BOOK_INFORMATION, _preferences$41, MakeReadBook_default;
+var sleepNow, MakeReadBook, _BOOK_INFORMATION, _preferences$42, MakeReadBook_default;
 var init_MakeReadBook = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -217075,7 +217601,7 @@ var init_MakeReadBook = __esmMin((() => {
 	* Store MakeReadBook items
 	*/
 	MakeReadBook.list = [];
-	_preferences$41 = Preferences.get("MakeReadBook", {
+	_preferences$42 = Preferences.get("MakeReadBook", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -217216,7 +217742,7 @@ var init_MakeReadBook = __esmMin((() => {
 		});
 	};
 	MakeReadBook.highlighter = async function highlighter() {
-		if (_preferences$41.show) onClose$8();
+		if (_preferences$42.show) onClose$8();
 		let index = _BOOK_INFORMATION["bookmark_activated"] ? _BOOK_INFORMATION["bookmark_activated_page"] : 0;
 		let newText = "";
 		for (; index < _BOOK_INFORMATION["contents"].length; index++) newText = newText + "\n" + _BOOK_INFORMATION["contents"][index];
@@ -217227,12 +217753,12 @@ var init_MakeReadBook = __esmMin((() => {
 	*/
 	MakeReadBook.onAppend = function OnAppend() {
 		this._host.style.display = "";
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$41.y), Renderer.height - 455)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$41.x), Renderer.width - 555)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$42.y), Renderer.height - 455)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$42.x), Renderer.width - 555)}px`;
 		_BOOK_INFORMATION["book_open"] = true;
 		_BOOK_INFORMATION.save();
-		_preferences$41.show = true;
-		_preferences$41.save();
+		_preferences$42.show = true;
+		_preferences$42.save();
 		const root = MakeReadBook.getRoot();
 		this.draggable(root.querySelector(".titlebar"));
 	};
@@ -217241,19 +217767,19 @@ var init_MakeReadBook = __esmMin((() => {
 	*/
 	MakeReadBook.onRemove = function OnRemove() {
 		try {
-			if (_preferences$41.show) this._host.style.display = "none";
-			_preferences$41.show = this._host.style.display !== "none";
-			_preferences$41.reduce = false;
-			_preferences$41.y = parseInt(this._host.style.top, 10) || 0;
-			_preferences$41.x = parseInt(this._host.style.left, 10) || 0;
-			_preferences$41.magnet_top = this.magnet.TOP;
-			_preferences$41.magnet_bottom = this.magnet.BOTTOM;
-			_preferences$41.magnet_left = this.magnet.LEFT;
-			_preferences$41.magnet_right = this.magnet.RIGHT;
-			_preferences$41.save();
+			if (_preferences$42.show) this._host.style.display = "none";
+			_preferences$42.show = this._host.style.display !== "none";
+			_preferences$42.reduce = false;
+			_preferences$42.y = parseInt(this._host.style.top, 10) || 0;
+			_preferences$42.x = parseInt(this._host.style.left, 10) || 0;
+			_preferences$42.magnet_top = this.magnet.TOP;
+			_preferences$42.magnet_bottom = this.magnet.BOTTOM;
+			_preferences$42.magnet_left = this.magnet.LEFT;
+			_preferences$42.magnet_right = this.magnet.RIGHT;
+			_preferences$42.save();
 		} catch (_error) {
-			_preferences$41.show = false;
-			_preferences$41.save();
+			_preferences$42.show = false;
+			_preferences$42.save();
 		}
 	};
 	/**
@@ -233808,7 +234334,7 @@ function onClose$7() {
 	hideTooltip();
 	WorldMap._host.style.display = "none";
 }
-var WorldMap, _preferences$40, _partyMembersByMap, _hoveredSection, _activeWorldMapData, _navigationRoute, _routeListenerAttached, _worldRouteIconURI, C_TITLEBARHEIGHT, C_BASEWIDTH, C_BASEHEIGHT, C_ASPECTX, C_ASPECTY, WorldMap_default;
+var WorldMap, _preferences$41, _partyMembersByMap, _hoveredSection, _activeWorldMapData, _navigationRoute, _routeListenerAttached, _worldRouteIconURI, C_TITLEBARHEIGHT, C_BASEWIDTH, C_BASEHEIGHT, C_ASPECTX, C_ASPECTY, WorldMap_default;
 var init_WorldMap = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -233831,7 +234357,7 @@ var init_WorldMap = __esmMin((() => {
 	WorldMap = new GUIComponent("WorldMap", WorldMap_default$1);
 	WorldMap.responsiveMode = "fixed";
 	WorldMap.render = () => WorldMap_default$2;
-	_preferences$40 = Preferences.get("WorldMap", {
+	_preferences$41 = Preferences.get("WorldMap", {
 		x: 0,
 		y: 0,
 		width: window.innerWidth,
@@ -233879,7 +234405,7 @@ var init_WorldMap = __esmMin((() => {
 			document.addEventListener("roBrowserNavigationRouteChanged", onNavigationRouteChanged);
 			_routeListenerAttached = true;
 		}
-		if (!_preferences$40.show) this._host.style.display = "none";
+		if (!_preferences$41.show) this._host.style.display = "none";
 		this.settings = {
 			episode: 98,
 			add: [],
@@ -233909,12 +234435,12 @@ var init_WorldMap = __esmMin((() => {
 		_navigationRoute = null;
 		clearWorldMapServiceState();
 		hideTooltip();
-		_preferences$40.show = this._host.style.display !== "none";
-		_preferences$40.y = 0;
-		_preferences$40.x = 0;
-		_preferences$40.width = 0;
-		_preferences$40.height = 0;
-		_preferences$40.save();
+		_preferences$41.show = this._host.style.display !== "none";
+		_preferences$41.y = 0;
+		_preferences$41.x = 0;
+		_preferences$41.width = 0;
+		_preferences$41.height = 0;
+		_preferences$41.save();
 	};
 	/**
 	* Show/Hide UI
@@ -234272,8 +234798,9 @@ function extractChatMessage(inputEl) {
 */
 function setupItemLinkHandler(instance) {
 	instance.getRoot().addEventListener("click", (event) => {
+		if (onTipTagClick(event)) return;
 		const link = event.target.closest(".item-link");
-		if (!link) return;
+		if (!link || tipTagId(link.getAttribute("data-item")) !== null) return;
 		const match = link.getAttribute("data-item");
 		const item = DB.parseItemLink(match);
 		if (item) __vitePreload(() => Promise.resolve().then(() => (init_ItemInfo(), ItemInfo_exports)).then((m) => {
@@ -234333,7 +234860,7 @@ function initResizable(instance) {
 		window.addEventListener("mouseup", stopResize);
 	});
 }
-var WhisperBox, _preferences$39;
+var WhisperBox, _preferences$40;
 var init_WhisperBox = __esmMin((() => {
 	init_DBManager();
 	init_UIManager();
@@ -234350,6 +234877,8 @@ var init_WhisperBox = __esmMin((() => {
 	init_NpcBox();
 	init_NpcMenu();
 	init_InputBox();
+	init_TipTag();
+	init_TextLinks();
 	init_preload_helper();
 	WhisperBox = new GUIComponent("WhisperBox", WhisperBox_default);
 	WhisperBox.render = () => WhisperBox_default$1;
@@ -234370,7 +234899,7 @@ var init_WhisperBox = __esmMin((() => {
 		open1to1Friend: true,
 		alarm1to1: true
 	}, 1);
-	_preferences$39 = WhisperBox.preferences;
+	_preferences$40 = WhisperBox.preferences;
 	WhisperBox.mouseMode = GUIComponent.MouseMode.STOP;
 	WhisperBox.captureKeyEvents = true;
 	/**
@@ -234403,7 +234932,7 @@ var init_WhisperBox = __esmMin((() => {
 			this.instances[nickname].focus();
 			return this.instances[nickname];
 		}
-		if (_preferences$39.alarm1to1 && bHasMessage) SoundManager.play("¹öÆ°¼Ò¸®.wav");
+		if (_preferences$40.alarm1to1 && bHasMessage) SoundManager.play("¹öÆ°¼Ò¸®.wav");
 		const instance = this.clone(nickname);
 		instance.nickname = nickname;
 		instance.name = `WhisperBox:${nickname}`;
@@ -234435,7 +234964,7 @@ var init_WhisperBox = __esmMin((() => {
 					case KEYS.UP:
 					case KEYS.DOWN: {
 						const historyMsg = event.which === KEYS.UP ? this.history.previous() : this.history.next();
-						this._inputEl.innerHTML = historyMsg;
+						this._inputEl.innerHTML = ChatBox_default.messageToInputHTML(historyMsg);
 						setCaretToEnd(this._inputEl);
 						event.stopImmediatePropagation();
 						return false;
@@ -234501,8 +235030,8 @@ var init_WhisperBox = __esmMin((() => {
 		initResizable(instance);
 		const offset = this._spawnCounter % 10 * 20;
 		this._spawnCounter++;
-		instance._host.style.top = `${Math.min(Math.max(0, _preferences$39.y + offset), Renderer.height - 156)}px`;
-		instance._host.style.left = `${Math.min(Math.max(0, _preferences$39.x + offset), Renderer.width - 280)}px`;
+		instance._host.style.top = `${Math.min(Math.max(0, _preferences$40.y + offset), Renderer.height - 156)}px`;
+		instance._host.style.left = `${Math.min(Math.max(0, _preferences$40.x + offset), Renderer.width - 280)}px`;
 		this.instances[nickname] = instance;
 		return instance;
 	};
@@ -234532,14 +235061,14 @@ var init_WhisperBox = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$19() {
+function _root$20() {
 	return PartyHelper._shadow || PartyHelper._host;
 }
 /**
 * Validate and process form data
 */
 function onValidate$1() {
-	const root = _root$19();
+	const root = _root$20();
 	const PartyFriends = UIManager.getComponent("PartyFriends");
 	switch (_type$5) {
 		case PartyHelper.Type.CREATE: {
@@ -234602,7 +235131,7 @@ var init_PartyHelper = __esmMin((() => {
 	* Initialize component event listeners
 	*/
 	PartyHelper.init = function init() {
-		const root = _root$19();
+		const root = _root$20();
 		const baseBtn = root.querySelector(".base");
 		if (baseBtn) baseBtn.addEventListener("mousedown", (e) => {
 			e.stopImmediatePropagation();
@@ -234638,7 +235167,7 @@ var init_PartyHelper = __esmMin((() => {
 				off.classList.remove("off");
 				off.classList.add("on");
 				const prefs = WhisperBox.preferences;
-				const rootEl = _root$19();
+				const rootEl = _root$20();
 				const strangerOn = rootEl.querySelector(".open1to1Stranger .on");
 				const friendOn = rootEl.querySelector(".open1to1Friend .on");
 				const alarmOn = rootEl.querySelector(".alarm1to1 .on");
@@ -234701,7 +235230,7 @@ var init_PartyHelper = __esmMin((() => {
 	*/
 	PartyHelper.onAppend = function onAppend() {
 		const base = UIManager.getComponent("PartyFriends");
-		const root = _root$19();
+		const root = _root$20();
 		const partyContent = root.querySelector(".party-content");
 		const friendContent = root.querySelector(".friend-content");
 		if (partyContent) partyContent.style.display = "none";
@@ -234718,7 +235247,7 @@ var init_PartyHelper = __esmMin((() => {
 	* Cleanup on window removal
 	*/
 	PartyHelper.onRemove = function onRemove() {
-		const root = _root$19();
+		const root = _root$20();
 		const partyContent = root.querySelector(".party-content");
 		const friendContent = root.querySelector(".friend-content");
 		if (partyContent) partyContent.style.display = "none";
@@ -234732,7 +235261,7 @@ var init_PartyHelper = __esmMin((() => {
 	* @param {number} type
 	*/
 	PartyHelper.setType = function setType(type) {
-		const root = _root$19();
+		const root = _root$20();
 		root.querySelectorAll(".content").forEach((el) => el.classList.remove("disabled"));
 		const footer = root.querySelector(".footer");
 		if (footer) footer.style.display = "block";
@@ -234817,7 +235346,7 @@ var init_PartyHelper = __esmMin((() => {
 	* @param {boolean} editable
 	*/
 	PartyHelper.setOptions = function setOptions(options, editable) {
-		const root = _root$19();
+		const root = _root$20();
 		function swap(off) {
 			const on = off.parentNode.querySelector(".on");
 			const tmp = on.style.backgroundImage;
@@ -234848,7 +235377,7 @@ var init_PartyHelper = __esmMin((() => {
 	* @param {object} options
 	*/
 	PartyHelper.setFriendOptions = function setFriendOptions(options) {
-		const root = _root$19();
+		const root = _root$20();
 		function swap(off) {
 			const on = off.parentNode.querySelector(".on");
 			on.className = "off";
@@ -235222,16 +235751,16 @@ var init_Rodex$2 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$18() {
+function _root$19() {
 	return Rodex._shadow || Rodex._host;
 }
 function onClickClose$2(e) {
 	e.stopImmediatePropagation();
 	Rodex.openType = 0;
 	Rodex.closeRodexBox();
-	_preferences$38.y = parseInt(Rodex._host.style.top, 10);
-	_preferences$38.x = parseInt(Rodex._host.style.left, 10);
-	_preferences$38.save();
+	_preferences$39.y = parseInt(Rodex._host.style.top, 10);
+	_preferences$39.x = parseInt(Rodex._host.style.left, 10);
+	_preferences$39.save();
 	Rodex._host.style.display = "none";
 }
 function onClickRefresh(e) {
@@ -235272,7 +235801,7 @@ function onClickTab(e) {
 	Rodex.page = 0;
 	const element = e.currentTarget;
 	const id = element.id.replace("tab_", "");
-	const root = _root$18();
+	const root = _root$19();
 	root.querySelectorAll(".nav-item.active").forEach((el) => el.classList.remove("active"));
 	element.classList.add("active");
 	if (id >= 0 && id <= 2) {
@@ -235283,7 +235812,7 @@ function onClickTab(e) {
 function onClickSearchTitle(e) {
 	e.stopImmediatePropagation();
 	Rodex.searchType = 1;
-	const root = _root$18();
+	const root = _root$19();
 	Client.loadFile(DB.INTERFACE_PATH + "basic_interface/rodexsystem/renewal/checkbox_search_off.bmp", (data) => {
 		const el = root.querySelector(".search-sender");
 		if (el) el.style.backgroundImage = `url(${data})`;
@@ -235296,7 +235825,7 @@ function onClickSearchTitle(e) {
 function onClickSearchSender(e) {
 	e.stopImmediatePropagation();
 	Rodex.searchType = 2;
-	const root = _root$18();
+	const root = _root$19();
 	Client.loadFile(DB.INTERFACE_PATH + "basic_interface/rodexsystem/renewal/checkbox_search_on.bmp", (data) => {
 		const el = root.querySelector(".search-sender");
 		if (el) el.style.backgroundImage = `url(${data})`;
@@ -235308,7 +235837,7 @@ function onClickSearchSender(e) {
 }
 function onClickSearchButton(e) {
 	e.stopImmediatePropagation();
-	const root = _root$18();
+	const root = _root$19();
 	const search = root.querySelector(".search").value;
 	root.querySelectorAll(".nav-item.active").forEach((el) => el.classList.remove("active"));
 	root.querySelector("#tab_3").classList.add("active");
@@ -235327,7 +235856,7 @@ function onClickReplyMail(e) {
 	const sender = e.currentTarget.getAttribute("sender");
 	Rodex.requestOpenWriteRodex(sender);
 }
-var Rodex, _preferences$38, Rodex_default;
+var Rodex, _preferences$39, Rodex_default;
 var init_Rodex$1 = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -235371,7 +235900,7 @@ var init_Rodex$1 = __esmMin((() => {
 		6: "basic_interface/rodexsystem/renewal/icon_zeny_n_item.bmp",
 		12: "basic_interface/rodexsystem/renewal/icon_zeny_n_item.bmp"
 	};
-	_preferences$38 = Preferences.get("Rodex", {
+	_preferences$39 = Preferences.get("Rodex", {
 		x: 350,
 		y: 350,
 		show: false
@@ -235384,7 +235913,7 @@ var init_Rodex$1 = __esmMin((() => {
 	* Bind the window controls once
 	*/
 	Rodex.init = function init() {
-		const root = _root$18();
+		const root = _root$19();
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".close").addEventListener("click", onClickClose$2);
 		root.querySelector(".refresh").addEventListener("click", onClickRefresh);
@@ -235402,9 +235931,9 @@ var init_Rodex$1 = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	Rodex.onAppend = function OnAppend() {
-		const root = _root$18();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$38.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$38.x), Renderer.width - this._host.offsetWidth)}px`;
+		const root = _root$19();
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$39.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$39.x), Renderer.width - this._host.offsetWidth)}px`;
 		root.querySelector(".search").value = "";
 		Rodex.openType = 0;
 		root.querySelectorAll(".nav-item.active").forEach((el) => el.classList.remove("active"));
@@ -235417,10 +235946,10 @@ var init_Rodex$1 = __esmMin((() => {
 	*/
 	Rodex.onRemove = function OnRemove() {
 		this.list.length = 0;
-		_preferences$38.show = this._host.style.display !== "none";
-		_preferences$38.y = parseInt(this._host.style.top, 10);
-		_preferences$38.x = parseInt(this._host.style.left, 10);
-		_preferences$38.save();
+		_preferences$39.show = this._host.style.display !== "none";
+		_preferences$39.y = parseInt(this._host.style.top, 10);
+		_preferences$39.x = parseInt(this._host.style.left, 10);
+		_preferences$39.save();
 		Rodex.openType = 0;
 	};
 	/**
@@ -235437,7 +235966,7 @@ var init_Rodex$1 = __esmMin((() => {
 		this.focus();
 	};
 	Rodex.createRodexList = function createRodexList(tabID = 0, search = false, term = "") {
-		const root = _root$18();
+		const root = _root$19();
 		const content = root.querySelector(".mail-list");
 		content.innerHTML = "";
 		let mail_list = [];
@@ -235507,7 +236036,7 @@ var init_Rodex$1 = __esmMin((() => {
 		}
 	};
 	Rodex.updateDeletedMailContent = function updateDeletedMailContent(openType, MailID) {
-		const root = _root$18();
+		const root = _root$19();
 		const mailEl = root.querySelector(`#mail_${MailID}`);
 		if (mailEl) {
 			mailEl.textContent = DB.getMessage(2907);
@@ -235539,7 +236068,7 @@ var init_Rodex$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$17(comp) {
+function _root$18(comp) {
 	return comp._shadow || comp._host;
 }
 /**
@@ -235630,7 +236159,7 @@ var init_PartyMemberExternal = __esmMin((() => {
 	*/
 	PartyMemberExternal.init = function init() {
 		const self = this;
-		const root = _root$17(this);
+		const root = _root$18(this);
 		root.addEventListener("mousedown", (event) => {
 			self._lastPos = {
 				top: self._host.offsetTop,
@@ -235723,7 +236252,7 @@ var init_PartyMemberExternal = __esmMin((() => {
 	* @param {object} player
 	*/
 	PartyMemberExternal.update = function update(player) {
-		const root = _root$17(this);
+		const root = _root$18(this);
 		if (!root) return;
 		const level = player.baseLevel || player.level || player.Level || 0;
 		const jobID = player.class_ || player.job || player.Job || 0;
@@ -235775,7 +236304,7 @@ var init_PartyMemberExternal = __esmMin((() => {
 	* @param {number} maxhp
 	*/
 	PartyMemberExternal.updateMemberLife = function updateMemberLife(hp, maxhp) {
-		const root = _root$17(this);
+		const root = _root$18(this);
 		if (root) updateCanvasLife(root, hp, maxhp);
 	};
 	PartyMemberExternal_default = UIManager.addComponent(PartyMemberExternal);
@@ -235794,11 +236323,11 @@ var init_Mail$2 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$16() {
+function _root$17() {
 	return Mail._shadow || Mail._host;
 }
 function updatePageMailItems() {
-	const root = _root$16();
+	const root = _root$17();
 	const nextBtn = root.querySelector(".next");
 	if (nextBtn) nextBtn.addEventListener("click", (e) => {
 		e.stopImmediatePropagation();
@@ -235823,7 +236352,7 @@ function updatePageMailItems() {
 * Create messages window size
 */
 function onWindowMailbox() {
-	const root = _root$16();
+	const root = _root$17();
 	Mail.parseMailrefreshinbox();
 	const sendBtn = root.querySelector("#create_mail_send");
 	if (sendBtn) sendBtn.disabled = false;
@@ -235851,7 +236380,7 @@ function onWindowMailbox() {
 	if (title) title.textContent = DB.getMessage(1025);
 }
 function createMailList() {
-	const root = _root$16();
+	const root = _root$17();
 	const content = root.querySelector(".list_item_mail");
 	root.querySelectorAll(".item_mail").forEach((el) => el.remove());
 	if (Mail.list.length == 0) return;
@@ -235906,7 +236435,7 @@ function createMailList() {
 	adjustButtons();
 }
 function adjustButtons() {
-	const root = _root$16();
+	const root = _root$17();
 	if (Mail.list.length == 0) return;
 	const mailLength = Mail.list.mailList.length;
 	if (!(Mail.page > mailLength / Mail.pageSize - 1)) addEventNextAndPrevAdd("next");
@@ -235919,7 +236448,7 @@ function adjustButtons() {
 	if (prevSpan) prevSpan.disabled = mailLength <= Mail.pageSize || Mail.page == 0;
 }
 function addEventNextAndPrevAdd(eventName) {
-	const root = _root$16();
+	const root = _root$17();
 	const overlay = root.querySelector(`.prev_next .overlay_${eventName}`);
 	const text = root.querySelector(`.prev_next .${eventName} span`);
 	if (text) text.classList.add("event_add_cursor");
@@ -235935,7 +236464,7 @@ function addEventNextAndPrevAdd(eventName) {
 	}
 }
 function addEventNextAndPrevRemove(eventName) {
-	const root = _root$16();
+	const root = _root$17();
 	const overlay = root.querySelector(`.prev_next .overlay_${eventName}`);
 	const text = root.querySelector(`.prev_next .${eventName} span`);
 	if (overlay) overlay.style.display = "none";
@@ -235947,7 +236476,7 @@ function offCreateMessagesOnWindowMailbox(event) {
 	removeCreateAllItem();
 }
 function sendCreateMessagesMail(event) {
-	const root = _root$16();
+	const root = _root$17();
 	event.stopImmediatePropagation();
 	const zenyOk = root.querySelector("#zeny_ok");
 	if (zenyOk && window.getComputedStyle(zenyOk).display !== "none") {
@@ -235982,7 +236511,7 @@ function openWindowCreateMessages(event) {
 * Open Create messages window size
 */
 function onWindowCreateMessages() {
-	const root = _root$16();
+	const root = _root$17();
 	removeCreateAllItem();
 	offWindowListMail();
 	Client.loadFile(DB.INTERFACE_PATH + "basic_interface/maillist2_bg.bmp", (url) => {
@@ -235993,7 +236522,7 @@ function onWindowCreateMessages() {
 	if (title) title.textContent = DB.getMessage(1026);
 }
 function offWindowListMail() {
-	const root = _root$16();
+	const root = _root$17();
 	const prevNext = root.querySelector(".prev_next");
 	if (prevNext) prevNext.style.display = "none";
 	const blockMail = root.querySelector(".block_mail");
@@ -236004,7 +236533,7 @@ function offWindowListMail() {
 	if (textarea) textarea.focus();
 }
 function onAddZenyInput(event) {
-	const root = _root$16();
+	const root = _root$17();
 	event.stopImmediatePropagation();
 	const zenyAmt = root.querySelector("#zeny_amt");
 	if (zenyAmt) zenyAmt.style.display = "none";
@@ -236019,7 +236548,7 @@ function onAddZenyInput(event) {
 	Mail.parseMailWinopen(2);
 }
 function onValidZenyInput(event) {
-	const root = _root$16();
+	const root = _root$17();
 	event.stopImmediatePropagation();
 	const zenyAmt = root.querySelector("#zeny_amt");
 	if (zenyAmt) zenyAmt.style.display = "inline-block";
@@ -236064,24 +236593,24 @@ function onDrop$12(event) {
 			Mail.parseMailWinopen(1);
 			if (data.from == "Inventory") InventoryController.removeItem(item.index, parseInt(count, 10));
 			Mail.parseMailSetattach(item.index, parseInt(count, 10));
-			_preferences$37.item_add_email = item;
-			_preferences$37.item_add_email.count = parseInt(count, 10);
-			_preferences$37.save();
+			_preferences$38.item_add_email = item;
+			_preferences$38.item_add_email.count = parseInt(count, 10);
+			_preferences$38.save();
 		};
 		return;
 	}
 	if (data.from == "Inventory") InventoryController.removeItem(item.index, 1);
 	Mail.parseMailWinopen(1);
 	Mail.parseMailSetattach(item.index, 1);
-	_preferences$37.item_add_email = item;
-	_preferences$37.item_add_email.count = 1;
-	_preferences$37.save();
+	_preferences$38.item_add_email = item;
+	_preferences$38.item_add_email.count = 1;
+	_preferences$38.save();
 }
 /**
 * Show item name when mouse is over
 */
 function onItemOver$13() {
-	const root = _root$16();
+	const root = _root$17();
 	const idx = parseInt(this.getAttribute("data-index"), 10);
 	const item = Mail.getItemByIndex(idx);
 	if (!item) return;
@@ -236097,7 +236626,7 @@ function onItemOver$13() {
 * Hide the item name
 */
 function onItemOut$14() {
-	const overlay = _root$16().querySelector(".container_item .overlay");
+	const overlay = _root$17().querySelector(".container_item .overlay");
 	if (overlay) overlay.style.display = "none";
 }
 /**
@@ -236187,7 +236716,7 @@ function onDropText$1(event) {
 function sleep(time) {
 	return new Promise((resolve) => setTimeout(resolve, time));
 }
-var Mail, _preferences$37, Mail_default;
+var Mail, _preferences$38, Mail_default;
 var init_Mail$1 = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -236218,7 +236747,7 @@ var init_Mail$1 = __esmMin((() => {
 	* know which page is current
 	*/
 	Mail.page = 0;
-	_preferences$37 = Preferences.get("Mail", {
+	_preferences$38 = Preferences.get("Mail", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -236243,7 +236772,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	Mail.onAppend = function OnAppend() {
-		const root = _root$16();
+		const root = _root$17();
 		const closeBtn = root.querySelector(".close");
 		if (closeBtn) closeBtn.addEventListener("click", this.onClosePressed.bind(this));
 		const inboxBtn = root.querySelector("#inbox");
@@ -236296,16 +236825,16 @@ var init_Mail$1 = __esmMin((() => {
 		onWindowMailbox();
 		const hostHeight = this._host.offsetHeight || 0;
 		const hostWidth = this._host.offsetWidth || 0;
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$37.y), Renderer.height - hostHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$37.x), Renderer.width - hostWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$38.y), Renderer.height - hostHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$38.x), Renderer.width - hostWidth)}px`;
 		this.draggable(".titlebar");
 	};
 	/**
 	* Add item to inventory
 	*/
 	Mail.addItemSub = function AddItemSub(Index) {
-		const root = _root$16();
-		const item = _preferences$37.item_add_email;
+		const root = _root$17();
+		const item = _preferences$38.item_add_email;
 		if (item.index !== Index) return false;
 		if (item.WearState && item.type !== ItemType_default.AMMO && item.type !== ItemType_default.CARD) return false;
 		const it = DB.getItemInfo(item.ITID);
@@ -236325,14 +236854,14 @@ var init_Mail$1 = __esmMin((() => {
 	* Send from mail to inventory - Remove item
 	*/
 	Mail.removeItem = function removeItem() {
-		const item = _root$16().querySelector(".item");
+		const item = _root$17().querySelector(".item");
 		if (item) item.remove();
 	};
 	/**
 	* Send from mail to inventory - Remove zenys
 	*/
 	Mail.removeZeny = function removeZeny() {
-		const input = _root$16().querySelector(".input_zeny_amt");
+		const input = _root$17().querySelector(".input_zeny_amt");
 		if (input) input.value = "0";
 	};
 	/**
@@ -236340,21 +236869,21 @@ var init_Mail$1 = __esmMin((() => {
 	*/
 	Mail.onRemove = function OnRemove() {
 		this.list.length = 0;
-		_preferences$37.show = this._host.style.display !== "none";
-		_preferences$37.reduce = false;
-		_preferences$37.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$37.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$37.magnet_top = this.magnet.TOP;
-		_preferences$37.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$37.magnet_left = this.magnet.LEFT;
-		_preferences$37.magnet_right = this.magnet.RIGHT;
-		_preferences$37.save();
+		_preferences$38.show = this._host.style.display !== "none";
+		_preferences$38.reduce = false;
+		_preferences$38.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$38.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$38.magnet_top = this.magnet.TOP;
+		_preferences$38.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$38.magnet_left = this.magnet.LEFT;
+		_preferences$38.magnet_right = this.magnet.RIGHT;
+		_preferences$38.save();
 	};
 	/**
 	* Extend Mail window size
 	*/
 	Mail.resize = function Resize(width, height) {
-		const root = _root$16();
+		const root = _root$17();
 		width = Math.min(Math.max(width, 6), 9);
 		height = Math.min(Math.max(height, 2), 6);
 		const mailEl = root.querySelector("#Mail");
@@ -236398,7 +236927,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Search in a list for an item by its index
 	*/
 	Mail.getItemByIndex = function getItemByIndex(index) {
-		const list = _preferences$37.item_add_email;
+		const list = _preferences$38.item_add_email;
 		if (list.index == index) return list;
 		return null;
 	};
@@ -236406,7 +236935,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Responder to a mail.
 	*/
 	Mail.replyNewMail = function replyNewMail(fromName) {
-		const root = _root$16();
+		const root = _root$17();
 		onWindowCreateMessages();
 		const textTo = root.querySelector(".text_to");
 		if (textTo) textTo.value = fromName.replace(/^(\$|\%)/, "").replace(/\t/g, "");
@@ -236415,7 +236944,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Responder to a mail from friends.
 	*/
 	Mail.replyNewMailFriends = async function replyNewMailFriends(fromName) {
-		const root = _root$16();
+		const root = _root$17();
 		Mail.append();
 		sleep(1).then(() => {
 			onWindowCreateMessages();
@@ -236440,7 +236969,7 @@ var init_Mail$1 = __esmMin((() => {
 		});
 	};
 	Mail.clearFieldsItemZeny = function clearFieldsItemZeny() {
-		const root = _root$16();
+		const root = _root$17();
 		const item = root.querySelector(".item");
 		if (item) item.remove();
 		const zenyInput = root.querySelector(".input_zeny_amt");
@@ -237057,7 +237586,7 @@ function resetButton(element) {
 	element.replaceWith(copy);
 	return copy;
 }
-var MSI$14, AgencyRegister, _controls$1, _position$4, AgencyRegister_default;
+var MSI$15, AgencyRegister, _controls$1, _position$4, AgencyRegister_default;
 var init_AgencyRegister = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -237070,7 +237599,7 @@ var init_AgencyRegister = __esmMin((() => {
 	init_AgencyRegister$2();
 	init_AgencyCommon();
 	init_AgencyRegister$1();
-	MSI$14 = {
+	MSI$15 = {
 		LEVEL: 408,
 		JOB: 504,
 		REGISTER_ADVENTURER_AGENCY: 3356,
@@ -237092,14 +237621,14 @@ var init_AgencyRegister = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyRegister");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$14.REGISTER_ADVENTURER_AGENCY);
+		root.querySelector(".title").textContent = message$3(MSI$15.REGISTER_ADVENTURER_AGENCY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$3(MSI$14.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$3(MSI$14.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$3(MSI$14.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$3(MSI$14.JOB);
-		root.querySelector(".memoLabel").textContent = message$3(MSI$14.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$3(MSI$15.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$3(MSI$15.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$3(MSI$15.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$3(MSI$15.JOB);
+		root.querySelector(".memoLabel").textContent = message$3(MSI$15.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll("input").forEach((input) => {
 			input.addEventListener("mousedown", (event) => event.stopPropagation());
@@ -237145,7 +237674,7 @@ var init_AgencyRegister = __esmMin((() => {
 		_controls$1.types.select(0);
 		_controls$1.roles.forEach((role) => role.setSelected(true));
 		const registered = AgencyService.registered;
-		this.button = basicButton(resetButton(root.querySelector(".register")), message$3(registered ? MSI$14.ADVEN_REWRITE : MSI$14.ADVEN_REGISTER), null, () => this.submit());
+		this.button = basicButton(resetButton(root.querySelector(".register")), message$3(registered ? MSI$15.ADVEN_REWRITE : MSI$15.ADVEN_REGISTER), null, () => this.submit());
 		if (info) {
 			_controls$1.roles.forEach((role, index) => role.setSelected(info[ROLES[index].key]));
 			root.querySelector(".minimum").value = String(info.minimumLevel);
@@ -237162,7 +237691,7 @@ var init_AgencyRegister = __esmMin((() => {
 	AgencyRegister.submit = function submit() {
 		const root = this.getRoot();
 		if (!(SessionStorage_default.hasParty && SessionStorage_default.isPartyLeader)) {
-			ChatBox_default.addText(message$3(MSI$14.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$3(MSI$15.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			this.remove();
 			return;
 		}
@@ -237172,7 +237701,7 @@ var init_AgencyRegister = __esmMin((() => {
 		if (!isDigits(minimum.value)) minimum.value = low;
 		if (!isDigits(maximum.value)) maximum.value = high;
 		if (Number(minimum.value) > Number(maximum.value)) {
-			ChatBox_default.addText(message$3(MSI$14.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$3(MSI$15.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			return;
 		}
 		const info = {
@@ -237188,10 +237717,10 @@ var init_AgencyRegister = __esmMin((() => {
 		};
 		AgencyService.requestRegistration(info).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$3(MSI$14.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$3(MSI$15.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$3(MSI$14.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$3(MSI$15.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			const board = UIManager.getComponent("AdventurerAgency");
 			if (board.__active) board.refresh();
 			else board.open();
@@ -237232,7 +237761,7 @@ var init_AgencyApply$1 = __esmMin((() => {
 	AgencyApply_default$1 = "/*\r\n * UIApplyForPartyWnd: 220x190 on bg_agency_register, drawn by Paint.\r\n */\r\n#AgencyApply {\r\n	width: 220px;\r\n	height: 190px;\r\n}\r\n\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .leader {\r\n	top: 25px;\r\n}\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .levels {\r\n	top: 49px;\r\n}\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .purpose {\r\n	top: 73px;\r\n}\r\n#AgencyApply .jobLabel {\r\n	top: 97px;\r\n}\r\n#AgencyApply .memoLabel,\r\n#AgencyApply .memo {\r\n	top: 121px;\r\n}\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .jobLabel,\r\n#AgencyApply .memoLabel {\r\n	left: 10px;\r\n	width: 48px;\r\n}\r\n#AgencyApply .leader {\r\n	left: 60px;\r\n	width: 119px;\r\n}\r\n#AgencyApply .levels,\r\n#AgencyApply .purpose,\r\n#AgencyApply .memo {\r\n	left: 60px;\r\n	width: 156px;\r\n}\r\n#AgencyApply .role {\r\n	top: 95px;\r\n}\r\n#AgencyApply .role[data-role='0'] {\r\n	left: 60px;\r\n}\r\n#AgencyApply .role[data-role='1'] {\r\n	left: 78px;\r\n}\r\n#AgencyApply .role[data-role='2'] {\r\n	left: 96px;\r\n}\r\n#AgencyApply .role[data-role='3'] {\r\n	left: 114px;\r\n}\r\n\r\n#AgencyApply .basic {\r\n	top: 165px;\r\n}\r\n#AgencyApply .whisper {\r\n	left: 51px;\r\n}\r\n#AgencyApply .join {\r\n	left: 108px;\r\n}\r\n#AgencyApply .closebutton {\r\n	left: 173px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyApply.js
-var MSI$13, AgencyApply, _info, _position$3, AgencyApply_default;
+var MSI$14, AgencyApply, _info, _position$3, AgencyApply_default;
 var init_AgencyApply = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -237248,7 +237777,7 @@ var init_AgencyApply = __esmMin((() => {
 	init_AgencyApply$2();
 	init_AgencyCommon();
 	init_AgencyApply$1();
-	MSI$13 = {
+	MSI$14 = {
 		YOU_ARE_ALREADY_IN_PARTY: 79,
 		LEVEL: 408,
 		JOB: 504,
@@ -237270,23 +237799,23 @@ var init_AgencyApply = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyApply");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$13.ADVEN_JOIN_PARTY);
+		root.querySelector(".title").textContent = message$3(MSI$14.ADVEN_JOIN_PARTY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$3(MSI$13.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$3(MSI$13.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$3(MSI$13.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$3(MSI$13.JOB);
-		root.querySelector(".memoLabel").textContent = message$3(MSI$13.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$3(MSI$14.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$3(MSI$14.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$3(MSI$14.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$3(MSI$14.JOB);
+		root.querySelector(".memoLabel").textContent = message$3(MSI$14.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll(".role").forEach((element, index) => {
 			element.dataset.tooltip = message$3(ROLES[index].msg);
 		});
-		basicButton(root.querySelector(".whisper"), message$3(MSI$13.CHAT_WITH_PARTYMASTER), null, () => {
+		basicButton(root.querySelector(".whisper"), message$3(MSI$14.CHAT_WITH_PARTYMASTER), null, () => {
 			if (_info) WhisperBox.show(_info.characterName);
 		});
-		basicButton(root.querySelector(".join"), message$3(MSI$13.ASK_JOIN), null, () => this.join());
-		basicButton(root.querySelector(".closebutton"), message$3(MSI$13.CLOSE), null, () => this.remove());
+		basicButton(root.querySelector(".join"), message$3(MSI$14.ASK_JOIN), null, () => this.join());
+		basicButton(root.querySelector(".closebutton"), message$3(MSI$14.CLOSE), null, () => this.remove());
 		tooltips(frame, root.querySelector(".overlay"));
 	};
 	/**
@@ -237333,15 +237862,15 @@ var init_AgencyApply = __esmMin((() => {
 		AgencyService.requestInfo(_info.accountId).then((info) => {
 			if (info === void 0) return;
 			if (info === null) {
-				error(MSI$13.NO_PARTY_FOUND);
+				error(MSI$14.NO_PARTY_FOUND);
 				this.remove();
 				return;
 			}
 			UIManager.getComponent("AdventurerAgency").updateListing(info);
 			if (this.__active) this.setInfo(info);
 			const level = SessionStorage_default.Entity && SessionStorage_default.Entity.clevel || 1;
-			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$13.CANNOT_APPLY_LEVEL);
-			else if (SessionStorage_default.hasParty) error(MSI$13.YOU_ARE_ALREADY_IN_PARTY);
+			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$14.CANNOT_APPLY_LEVEL);
+			else if (SessionStorage_default.hasParty) error(MSI$14.YOU_ARE_ALREADY_IN_PARTY);
 			else {
 				const pkt = new PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN();
 				pkt.CID = info.characterId;
@@ -237477,7 +238006,7 @@ function fillRow(row, info) {
 	text("note", info.memo);
 	row.repaint();
 }
-var MSI$12, WIDTH$5, HEIGHT$12, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching, _filter, _rows$1, _own, _controls, _position$2, AdventurerAgency_default;
+var MSI$13, WIDTH$6, HEIGHT$13, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$1, _own, _controls, _position$2, AdventurerAgency_default;
 var init_AdventurerAgency = __esmMin((() => {
 	init_SessionStorage();
 	init_Renderer();
@@ -237494,7 +238023,7 @@ var init_AdventurerAgency = __esmMin((() => {
 	init_AdventurerAgency$2();
 	init_AgencyCommon();
 	init_AdventurerAgency$1();
-	MSI$12 = {
+	MSI$13 = {
 		PARTY_RECRUIT_ERROR: 2047,
 		CLOSE: 3045,
 		ADVEN_SEARCH: 3366,
@@ -237505,14 +238034,14 @@ var init_AdventurerAgency = __esmMin((() => {
 		ADVENTURER_AGENCY_LIST: 3504,
 		ADVENTURER_AGENCY_RECRUIT_STOP_FAILED: 3507
 	};
-	WIDTH$5 = 480;
-	HEIGHT$12 = 340;
+	WIDTH$6 = 480;
+	HEIGHT$13 = 340;
 	ROWS$3 = 10;
 	AdventurerAgency = new GUIComponent("AdventurerAgency", AgencyCommon_default + AdventurerAgency_default$1);
 	AdventurerAgency.render = () => AdventurerAgency_default$2;
 	_page$3 = 1;
 	_totalPages = 1;
-	_searching = false;
+	_searching$1 = false;
 	_filter = null;
 	_rows$1 = [];
 	_own = null;
@@ -237522,7 +238051,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AdventurerAgency");
 		paintImage(frame, `${AGENCY_PATH}bg_agencylist.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$12.ADVENTURER_AGENCY_LIST);
+		root.querySelector(".title").textContent = message$3(MSI$13.ADVENTURER_AGENCY_LIST);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
 		root.querySelectorAll("input").forEach((input) => {
@@ -237533,18 +238062,18 @@ var init_AdventurerAgency = __esmMin((() => {
 				if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) this.search(false);
 			});
 		});
-		root.querySelector(".memo").placeholder = message$3(MSI$12.INPUT_SEARCH_TEXT);
+		root.querySelector(".memo").placeholder = message$3(MSI$13.INPUT_SEARCH_TEXT);
 		const roles = ROLES.map((role, index) => jobSlot(root.querySelector(`.role[data-role="${index}"]`), role, false));
 		const types = comboBox(root.querySelector(".types"), () => {});
 		const search = root.querySelector(".search");
-		search.querySelector(".label").textContent = message$3(MSI$12.ADVEN_SEARCH);
+		search.querySelector(".label").textContent = message$3(MSI$13.ADVEN_SEARCH);
 		bitmapButton(search, agencyImages("btn_search"), () => this.search(false));
 		const reset = root.querySelector(".reset");
-		reset.querySelector(".label").textContent = message$3(MSI$12.ADVEN_RESET);
+		reset.querySelector(".label").textContent = message$3(MSI$13.ADVEN_RESET);
 		bitmapButton(reset, agencyImages("btn_initialize", "btn_initialize"), () => this.resetSearch());
 		const refresh = bitmapButton(root.querySelector(".refresh"), agencyImages("btn_refresh"), () => {
 			_page$3 = 1;
-			_searching = false;
+			_searching$1 = false;
 			_filter = null;
 			this.loadPage(1);
 		});
@@ -237554,14 +238083,14 @@ var init_AdventurerAgency = __esmMin((() => {
 		});
 		const previous = bitmapButton(root.querySelector(".previous"), arrow("left"), () => {
 			_page$3 -= 1;
-			if (_searching) this.search(true);
+			if (_searching$1) this.search(true);
 			else this.loadPage(_page$3);
 		});
 		const next = bitmapButton(root.querySelector(".next"), arrow("right"), () => {
 			_page$3 += 1;
 			previous.setDisabled(true);
 			next.setDisabled(true);
-			if (_searching) this.search(true);
+			if (_searching$1) this.search(true);
 			else this.loadPage(_page$3);
 		});
 		const recruitElement = root.querySelector(".recruit");
@@ -237581,9 +238110,9 @@ var init_AdventurerAgency = __esmMin((() => {
 			down: `${AGENCY_PATH}btn_recruiting_press.bmp`,
 			disabled: `${AGENCY_PATH}btn_recruiting_disable.bmp`
 		}, () => _own, (info) => this.openRegister(info));
-		basicButton(root.querySelector(".closebutton"), message$3(MSI$12.CLOSE), 42, () => this.remove());
+		basicButton(root.querySelector(".closebutton"), message$3(MSI$13.CLOSE), 42, () => this.remove());
 		const stopElement = root.querySelector(".stop");
-		const stop = basicButton(stopElement, message$3(MSI$12.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
+		const stop = basicButton(stopElement, message$3(MSI$13.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
 		stopElement.style.right = `57px`;
 		tooltips(frame, root.querySelector(".overlay"));
 		_controls = {
@@ -237614,14 +238143,14 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (this.__active) return;
 		this.append();
 		const position = _position$2 || {
-			left: Math.floor((Renderer.width - WIDTH$5) / 2),
-			top: Math.floor((Renderer.height - HEIGHT$12) / 2)
+			left: Math.floor((Renderer.width - WIDTH$6) / 2),
+			top: Math.floor((Renderer.height - HEIGHT$13) / 2)
 		};
 		this.ui.css(position);
 		this._fixPositionOverflow();
 		_page$3 = 1;
 		_totalPages = 1;
-		_searching = false;
+		_searching$1 = false;
 		_filter = null;
 		this.resetSearch();
 		this.setOwn(null);
@@ -237671,7 +238200,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		const [low, high] = defaultLevels(playerLevel());
 		if (!isDigits(minimum.value)) minimum.value = low;
 		if (!isDigits(maximum.value)) maximum.value = high;
-		_searching = true;
+		_searching$1 = true;
 		_filter = {
 			tanker: _controls.roles[0].selected(),
 			healer: _controls.roles[1].selected(),
@@ -237737,10 +238266,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		const half = Math.floor(width / 2);
 		const page = root.querySelector(".page");
 		page.textContent = text;
-		page.style.left = `${WIDTH$5 / 2 - half}px`;
+		page.style.left = `${WIDTH$6 / 2 - half}px`;
 		page.style.width = `${width + 1}px`;
-		root.querySelector(".previous").style.left = `${WIDTH$5 / 2 - 16 - half - 3}px`;
-		root.querySelector(".next").style.left = `${WIDTH$5 / 2 + half + 3}px`;
+		root.querySelector(".previous").style.left = `${WIDTH$6 / 2 - 16 - half - 3}px`;
+		root.querySelector(".next").style.left = `${WIDTH$6 / 2 + half + 3}px`;
 	};
 	/**
 	* Registration: a leader sees the party's listing and Cancel Recruitment
@@ -237767,7 +238296,7 @@ var init_AdventurerAgency = __esmMin((() => {
 			show(stopElement, registered);
 			stop.setDisabled(!registered);
 		} else {
-			recruitElement.dataset.tooltip = message$3(MSI$12.PARTY_RECRUIT_ERROR);
+			recruitElement.dataset.tooltip = message$3(MSI$13.PARTY_RECRUIT_ERROR);
 			show(ownElement, false);
 			show(recruitElement, true);
 			recruit.setDisabled(true);
@@ -237816,10 +238345,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (!AgencyService.registered) return;
 		AgencyService.requestStop(SessionStorage_default.AID).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$3(MSI$12.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$3(MSI$13.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$3(MSI$12.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$3(MSI$13.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			if (this.__active) {
 				_controls.stop.setDisabled(true);
 				this.refresh();
@@ -237832,7 +238361,7 @@ var init_AdventurerAgency = __esmMin((() => {
 	AdventurerAgency.refresh = function refresh() {
 		if (!this.__active) return;
 		_page$3 = 1;
-		_searching = false;
+		_searching$1 = false;
 		_filter = null;
 		this.loadPage(1);
 	};
@@ -239388,13 +239917,13 @@ var init_GuildCompanion$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$15() {
+function _root$16() {
 	return GuildCompanion.getRoot();
 }
 function open(mode) {
 	_mode = mode;
 	if (!GuildCompanion.__active) GuildCompanion.append();
-	const root = _root$15();
+	const root = _root$16();
 	const companion = root.querySelector(".win.companion");
 	const nameWin = root.querySelector(".win.namebox");
 	const input = root.querySelector(".guildname");
@@ -239448,7 +239977,7 @@ var init_GuildCompanion = __esmMin((() => {
 		}
 	};
 	GuildCompanion.init = function init() {
-		const root = _root$15();
+		const root = _root$16();
 		const nameWin = root.querySelector(".win.namebox");
 		const input = root.querySelector(".guildname");
 		this.draggable(root.querySelector(".companion .titlebar"));
@@ -239657,7 +240186,7 @@ var init_SkillDelayInfo$1 = __esmMin((() => {
 * @param {string} defaultText
 * @return {string}
 */
-function msg$3([name, id], defaultText) {
+function msg$4([name, id], defaultText) {
 	return DB.getClientMessage(name, id, defaultText);
 }
 /**
@@ -239668,7 +240197,7 @@ function msg$3([name, id], defaultText) {
 * @return {string}
 */
 function formatDelay(ms) {
-	return formatDecimal(ms / 1e3, 3, true) + msg$3(MSI$11.SECOND, " sec");
+	return formatDecimal(ms / 1e3, 3, true) + msg$4(MSI$12.SECOND, " sec");
 }
 /**
 * The skill's name: the first line of its description, as the client takes it
@@ -239680,7 +240209,7 @@ function formatDelay(ms) {
 function skillTitle(skillId) {
 	return (String(DB.getSkillDescription(skillId) || "").split(/\r?\n/)[0] || "").replace(/\^[0-9a-fA-F]{6}/g, "").trim() || DB.getSkillName(skillId) || "";
 }
-var MSI$11, LIST_TOP, ROW_HEIGHT$1, SkillDelayInfo, SkillDelayInfo_default;
+var MSI$12, LIST_TOP, ROW_HEIGHT$1, SkillDelayInfo, SkillDelayInfo_default;
 var init_SkillDelayInfo = __esmMin((() => {
 	init_DBManager();
 	init_SkillConst();
@@ -239694,7 +240223,7 @@ var init_SkillDelayInfo = __esmMin((() => {
 	init_Elements();
 	init_SkillDelayInfo$2();
 	init_SkillDelayInfo$1();
-	MSI$11 = {
+	MSI$12 = {
 		SECOND: ["MSI_SECOND", 1808],
 		DISABLE_FIXEDCASTING_REDUCTION: ["MSI_SKILL_DELAY_FLAG_DISABLE_FIXEDCASTING_REDUCTION", 4329],
 		NOREDUCT: ["MSI_SKILL_DELAY_FLAG_NOREDUCT", 4330],
@@ -239753,13 +240282,13 @@ var init_SkillDelayInfo = __esmMin((() => {
 			list.appendChild(el);
 		});
 		const lines = [];
-		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$3(MSI$11.DISABLE_FIXEDCASTING_REDUCTION, ""));
+		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$4(MSI$12.DISABLE_FIXEDCASTING_REDUCTION, ""));
 		if (flag & SKILL_DELAY_FLAG.NOREDUCT) {
 			if (lines.length) lines.push("");
-			lines.push(msg$3(MSI$11.NOREDUCT, ""));
+			lines.push(msg$4(MSI$12.NOREDUCT, ""));
 		}
 		if (skillId === SkillConst_default.SO_EL_ACTION) {
-			const text = msg$3(MSI$11.SO_EL_ACTION, "");
+			const text = msg$4(MSI$12.SO_EL_ACTION, "");
 			if (text) lines.push(text);
 		}
 		const listBottom = LIST_TOP + rows.length * ROW_HEIGHT$1;
@@ -240535,7 +241064,7 @@ function _showsTaxPoint() {
 /**
 * Helper: query inside shadow root
 */
-function _root$14(comp) {
+function _root$15(comp) {
 	return comp.getRoot();
 }
 /**
@@ -240548,7 +241077,7 @@ function _root$14(comp) {
 */
 function _dropPendingPositions() {
 	_pendingPositions = {};
-	const root = _root$14(Guild);
+	const root = _root$15(Guild);
 	if (!root) return;
 	for (const row of root.querySelectorAll(".content.members .MemberView.pending")) row.classList.remove("pending");
 }
@@ -240573,7 +241102,7 @@ function _hasPendingPositions() {
 * @see docs/reference/guild/grade-change.md
 */
 function _clearPendingPositions() {
-	const root = _root$14(Guild);
+	const root = _root$15(Guild);
 	if (root) for (const GID in _pendingPositions) {
 		const pending = _pendingPositions[GID];
 		for (let i = 0, count = _members.length; i < count; ++i) {
@@ -240600,7 +241129,7 @@ function _resetPositionsTab() {
 	_clearPendingPositions();
 	_positionsDirty = false;
 	_positionsSelected = 0;
-	if (_root$14(Guild)) {
+	if (_root$15(Guild)) {
 		_hideApplyButton();
 		Guild.updatePositionView();
 	}
@@ -240636,14 +241165,14 @@ function _clearInfoTab(root) {
 * Helper: reveal the Apply button, the affordance for a pending change
 */
 function _showApplyButton() {
-	const btnOk = _root$14(Guild).querySelector(".footer .btn_ok");
+	const btnOk = _root$15(Guild).querySelector(".footer .btn_ok");
 	if (btnOk) btnOk.style.display = "block";
 }
 /**
 * Helper: take the Apply button back, there being nothing left to send
 */
 function _hideApplyButton() {
-	const btnOk = _root$14(Guild).querySelector(".footer .btn_ok");
+	const btnOk = _root$15(Guild).querySelector(".footer .btn_ok");
 	if (btnOk) btnOk.style.display = "none";
 }
 /**
@@ -240881,7 +241410,7 @@ function onRequestSkillInfo() {
 	SkillDescription_default.setSkill(skill.SKID);
 }
 function onSkillFocus() {
-	const root = _root$14(Guild);
+	const root = _root$15(Guild);
 	for (const el of root.querySelectorAll(".skill")) el.classList.remove("selected");
 	this.classList.add("selected");
 }
@@ -240948,7 +241477,7 @@ function updateTabAccess(root) {
 }
 function onChangeTab(event) {
 	const tab = parseInt(this.getAttribute("data-flag"), 10);
-	const root = _root$14(Guild);
+	const root = _root$15(Guild);
 	if (this.classList.contains("active") || tab && !(_guildAccess & AccessTypeBit[tab])) return false;
 	if (tab !== TAB_MEMBERS && tab !== TAB_POSITIONS || !_hasPendingPositions()) Guild.onGuildInfoRequest(tab);
 	for (const btn of root.querySelectorAll(".tabs button")) btn.classList.remove("active");
@@ -240989,7 +241518,7 @@ function tendencyMarker(honor, virtue) {
 * @see docs/reference/guild/info-tab-legacy.md
 */
 function renderTendency(honor, virtue) {
-	const canvas = _root$14(Guild).querySelector(".content.info .tendency canvas");
+	const canvas = _root$15(Guild).querySelector(".content.info .tendency canvas");
 	if (!canvas) return;
 	const ctx = canvas.getContext("2d");
 	ctx.fillStyle = "#c8c8c8";
@@ -241029,7 +241558,7 @@ function opaqueBounds(ctx, side) {
 	};
 }
 function onValidate() {
-	const root = _root$14(Guild);
+	const root = _root$15(Guild);
 	const visibleContent = Array.from(root.querySelectorAll(".content")).find((el) => {
 		return el.style.display !== "none" && getComputedStyle(el).display !== "none";
 	});
@@ -241244,7 +241773,7 @@ var init_Guild$1 = __esmMin((() => {
 	* Initialize component
 	*/
 	Guild.init = function init() {
-		const root = _root$14(this);
+		const root = _root$15(this);
 		_memberViewTemplate = root.querySelector(".MemberView");
 		if (_memberViewTemplate) _memberViewTemplate.remove();
 		_positionViewTemplate = root.querySelector(".PositionView");
@@ -241339,7 +241868,7 @@ var init_Guild$1 = __esmMin((() => {
 				if (isSelf && !SessionStorage_default.isGuildMaster) ContextMenu_default.addElement(DB.getMessage(508), () => {
 					InputBox_default.append();
 					InputBox_default.setType("text");
-					const textEl = (_root$14(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
+					const textEl = (_root$15(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
 					if (textEl) textEl.textContent = DB.getMessage(523);
 					else InputBox_default.ui.find(".text").text(DB.getMessage(523));
 					InputBox_default.onSubmitRequest = (reason) => {
@@ -241361,7 +241890,7 @@ var init_Guild$1 = __esmMin((() => {
 				if (SessionStorage_default.guildPermission & 16 && !isSelf) ContextMenu_default.addElement(DB.getMessage(509), () => {
 					InputBox_default.append();
 					InputBox_default.setType("text");
-					const textEl = (_root$14(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
+					const textEl = (_root$15(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
 					if (textEl) textEl.textContent = DB.getMessage(524);
 					else InputBox_default.ui.find(".text").text(DB.getMessage(524));
 					InputBox_default.onSubmitRequest = (reason) => {
@@ -241466,7 +241995,7 @@ var init_Guild$1 = __esmMin((() => {
 	* @see docs/reference/guild/member-view.md
 	*/
 	Guild.reset = function reset() {
-		const root = _root$14(this);
+		const root = _root$15(this);
 		if (!root) return;
 		_members.length = 0;
 		_positions.length = 0;
@@ -241513,7 +242042,7 @@ var init_Guild$1 = __esmMin((() => {
 		this.focus();
 		if (this.ui.is(":visible")) return;
 		this.ui.show();
-		const root = _root$14(this);
+		const root = _root$15(this);
 		updateInfoOptions(root);
 		if (!root.querySelector(".tabs .active")) {
 			const infoBtn = root.querySelector(".tabs .info");
@@ -241529,7 +242058,7 @@ var init_Guild$1 = __esmMin((() => {
 		_resetPositionsTab();
 	};
 	Guild.setGuildInformations = function setGuildInformations(info) {
-		const root = _root$14(this);
+		const root = _root$15(this);
 		const general = root.querySelector(".content.info");
 		if (!general) return;
 		general.querySelector(".name .value").textContent = info.guildname;
@@ -241554,12 +242083,12 @@ var init_Guild$1 = __esmMin((() => {
 		if (_showsTendency()) renderTendency(info.honor, info.virtue);
 	};
 	Guild.setEmblem = function setEmblem(image) {
-		const root = _root$14(this);
+		const root = _root$15(this);
 		const el = root ? root.querySelector(".content.info .emblem_container") : null;
 		if (el) el.style.backgroundImage = `url(${image.src})`;
 	};
 	Guild.setRelations = function setRelations(guilds) {
-		const root = _root$14(this);
+		const root = _root$15(this);
 		const allyList = root.querySelector(".ally_list");
 		const hostileList = root.querySelector(".hostile_list");
 		if (allyList) allyList.innerHTML = "";
@@ -241567,7 +242096,7 @@ var init_Guild$1 = __esmMin((() => {
 		for (let i = 0, count = guilds.length; i < count; ++i) this.addRelation(guilds[i]);
 	};
 	Guild.addRelation = function addRelation(guild) {
-		const list = _root$14(this).querySelector(`.${guild.relation === 0 ? "ally" : "hostile"}_list`);
+		const list = _root$15(this).querySelector(`.${guild.relation === 0 ? "ally" : "hostile"}_list`);
 		if (!list) return;
 		const div = document.createElement("div");
 		div.setAttribute("data-guild-id", guild.GDID);
@@ -241575,7 +242104,7 @@ var init_Guild$1 = __esmMin((() => {
 		list.appendChild(div);
 	};
 	Guild.removeRelation = function removeRelation(guildId, relation) {
-		const list = _root$14(this).querySelector(`.content.info .${relation === 0 ? "ally" : "hostile"}_list`);
+		const list = _root$15(this).querySelector(`.content.info .${relation === 0 ? "ally" : "hostile"}_list`);
 		if (!list) return;
 		const el = list.querySelector(`div[data-guild-id="${guildId}"]`);
 		if (el) el.remove();
@@ -241587,7 +242116,7 @@ var init_Guild$1 = __esmMin((() => {
 		_totalExp = 0;
 		if (_hasPendingPositions()) ChatBox_default.addText("The guild member list changed. The grade waiting to be applied was dropped.", ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.GUILD);
 		_clearPendingPositions();
-		const root = _root$14(this);
+		const root = _root$15(this);
 		_hasMemo = !!hasMemo;
 		const membersContent = root.querySelector(".content.members");
 		if (membersContent) {
@@ -241611,7 +242140,7 @@ var init_Guild$1 = __esmMin((() => {
 	};
 	Guild.setMember = function setMember(member) {
 		let i, count;
-		const root = _root$14(this);
+		const root = _root$15(this);
 		for (i = 0, count = _members.length; i < count; ++i) if (_members[i].AID === member.AID && _members[i].GID === member.GID) break;
 		let view;
 		if (i < count) {
@@ -241712,7 +242241,7 @@ var init_Guild$1 = __esmMin((() => {
 	Guild.updateMemberStatus = function updateMemberStatus(member) {
 		let i, count;
 		let online = 0;
-		const root = _root$14(this);
+		const root = _root$15(this);
 		for (i = 0, count = _members.length; i < count; ++i) if (_members[i].AID === member.AID && _members[i].GID === member.GID) break;
 		if (i >= count) return;
 		const view = root.querySelector(`.MemberView[data-index="${i}"]`);
@@ -241822,7 +242351,7 @@ var init_Guild$1 = __esmMin((() => {
 		Guild.updatePositionView();
 	};
 	Guild.updatePositionView = function updatePositionView() {
-		const container = _root$14(this).querySelector(".content.positions tbody");
+		const container = _root$15(this).querySelector(".content.positions tbody");
 		if (!container) return;
 		const isMaster = SessionStorage_default.isGuildMaster;
 		if (_positionsDirty) {
@@ -241863,7 +242392,7 @@ var init_Guild$1 = __esmMin((() => {
 		}
 	};
 	Guild.setSkills = function setSkills(skills) {
-		const root = _root$14(this);
+		const root = _root$15(this);
 		for (let i = 0, count = _skills.length; i < count; ++i) this.onUpdateSkill(_skills[i].SKID, 0);
 		_skills.length = 0;
 		const list = root.querySelector(".content.skills .skill_list");
@@ -241872,7 +242401,7 @@ var init_Guild$1 = __esmMin((() => {
 	};
 	Guild.addSkill = function addSkill(skill) {
 		if (!(skill.SKID in SkillInfo)) return;
-		const root = _root$14(this);
+		const root = _root$15(this);
 		if (root.querySelector(`.skill.id${skill.SKID}`)) {
 			this.updateSkill(skill);
 			return;
@@ -241909,7 +242438,7 @@ var init_Guild$1 = __esmMin((() => {
 		target.attackRange = skill.attackRange;
 		target.upgradable = skill.upgradable;
 		if (Number.isInteger(skill.type)) target.type = skill.type;
-		const element = _root$14(this).querySelector(`.skill.id${skill.SKID}`);
+		const element = _root$15(this).querySelector(`.skill.id${skill.SKID}`);
 		if (!element) return;
 		for (const el of element.querySelectorAll(".level .current")) el.textContent = skill.level;
 		const spcost = element.querySelector(".spcost");
@@ -241934,7 +242463,7 @@ var init_Guild$1 = __esmMin((() => {
 		}
 	};
 	Guild.setPoints = function setPoints(amount) {
-		const root = _root$14(this);
+		const root = _root$15(this);
 		const el = root.querySelector(".skpoints_count");
 		if (el) el.textContent = amount;
 		if (!_skpoints === !amount) {
@@ -241951,7 +242480,7 @@ var init_Guild$1 = __esmMin((() => {
 		_notice.subject = subject;
 		_notice.body = notice;
 		Guild.updateNoticeView();
-		_writeNotice(_root$14(this)?.querySelector(".content.notice"));
+		_writeNotice(_root$15(this)?.querySelector(".content.notice"));
 	};
 	/**
 	* Draw the Notice tab for whoever is looking at it
@@ -241960,7 +242489,7 @@ var init_Guild$1 = __esmMin((() => {
 	* @see docs/reference/guild/member-view.md
 	*/
 	Guild.updateNoticeView = function updateNoticeView() {
-		const root = _root$14(this);
+		const root = _root$15(this);
 		if (!root) return;
 		const content = root.querySelector(".content.notice");
 		if (!content || !_noticeSubjectTemplate || !_noticeBodyTemplate) return;
@@ -241990,7 +242519,7 @@ var init_Guild$1 = __esmMin((() => {
 	* @see docs/reference/guild/member-view.md
 	*/
 	Guild.updateMasterView = function updateMasterView() {
-		const root = _root$14(this);
+		const root = _root$15(this);
 		if (!root) return;
 		Guild.updatePositionView();
 		Guild.updateNoticeView();
@@ -242002,7 +242531,7 @@ var init_Guild$1 = __esmMin((() => {
 		if (_members.length) Guild.setMembers([..._members], _hasMemo);
 	};
 	Guild.setExpelList = function setExpelList(list) {
-		const container = _root$14(this).querySelector(".content.history tbody");
+		const container = _root$15(this).querySelector(".content.history tbody");
 		if (!container) return;
 		container.innerHTML = "";
 		for (let i = 0, count = list.length; i < count; ++i) {
@@ -242017,7 +242546,7 @@ var init_Guild$1 = __esmMin((() => {
 	Guild.setAccess = function setAccess(access) {
 		_guildAccess = access;
 		_accessRequested = false;
-		updateTabAccess(_root$14(this));
+		updateTabAccess(_root$15(this));
 	};
 	/**
 	* Ask which tabs this character may open, once
@@ -242047,7 +242576,7 @@ var init_Guild$1 = __esmMin((() => {
 		return function renderMemberFace(tick) {
 			if (tick < lastTick + 1e3) return;
 			lastTick = tick;
-			const root = _root$14(Guild);
+			const root = _root$15(Guild);
 			if (!scratch) {
 				scratch = document.createElement("canvas");
 				scratch.width = scratch.height = PORTRAIT_BOX;
@@ -242245,7 +242774,7 @@ function reqCloseBank() {
 	pkt.AID = SessionStorage_default.AID;
 	Network.sendPacket(pkt);
 }
-var Bank, maxInt, _preferences$36, Bank_default;
+var Bank, maxInt, _preferences$37, Bank_default;
 var init_Bank$1 = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -242268,7 +242797,7 @@ var init_Bank$1 = __esmMin((() => {
 	*/
 	Bank.render = () => Bank_default$2;
 	maxInt = 0x7fffffff;
-	_preferences$36 = Preferences.get("Bank", {
+	_preferences$37 = Preferences.get("Bank", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -242333,8 +242862,8 @@ var init_Bank$1 = __esmMin((() => {
 	*/
 	Bank.onAppend = function onAppend() {
 		const root = this.getRoot();
-		this._host.style.top = Math.min(Math.max(0, _preferences$36.y), Renderer.height - this._host.offsetHeight) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$36.x), Renderer.width - this._host.offsetWidth) + "px";
+		this._host.style.top = Math.min(Math.max(0, _preferences$37.y), Renderer.height - this._host.offsetHeight) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$37.x), Renderer.width - this._host.offsetWidth) + "px";
 		const input = root.querySelector(".depo");
 		input.value = "";
 		input.focus();
@@ -242385,9 +242914,9 @@ var init_Bank$1 = __esmMin((() => {
 	* Remove Bank from window
 	*/
 	Bank.onRemove = function onRemove() {
-		_preferences$36.y = parseInt(this._host.style.top, 10);
-		_preferences$36.x = parseInt(this._host.style.left, 10);
-		_preferences$36.save();
+		_preferences$37.y = parseInt(this._host.style.top, 10);
+		_preferences$37.x = parseInt(this._host.style.left, 10);
+		_preferences$37.save();
 		const error = this.getRoot().querySelector(".errorupdate");
 		if (error) error.textContent = "";
 	};
@@ -242465,7 +242994,7 @@ function onToggleBGM() {
 	if (Audio_default.BGM.play) BGM.play(BGM.filename);
 	else BGM.stop();
 }
-var SoundOption, _preferences$35, SoundOption_default;
+var SoundOption, _preferences$36, SoundOption_default;
 var init_SoundOption = __esmMin((() => {
 	init_Preferences$1();
 	init_Audio();
@@ -242478,7 +243007,7 @@ var init_SoundOption = __esmMin((() => {
 	init_SoundOption$1();
 	SoundOption = new GUIComponent("SoundOption", SoundOption_default$1);
 	SoundOption.render = () => SoundOption_default$2;
-	_preferences$35 = Preferences.get("SoundOption", {
+	_preferences$36 = Preferences.get("SoundOption", {
 		x: 300,
 		y: 300
 	}, 1);
@@ -242503,8 +243032,8 @@ var init_SoundOption = __esmMin((() => {
 		this.draggable(".titlebar");
 	};
 	SoundOption.onAppend = function onAppend() {
-		this._host.style.top = _preferences$35.y + "px";
-		this._host.style.left = _preferences$35.x + "px";
+		this._host.style.top = _preferences$36.y + "px";
+		this._host.style.left = _preferences$36.x + "px";
 		const root = this.getRoot();
 		const soundSlider = root.querySelector(".sound");
 		if (soundSlider) soundSlider.value = Audio_default.Sound.volume * 100;
@@ -242516,9 +243045,9 @@ var init_SoundOption = __esmMin((() => {
 		if (bgmState) bgmState.checked = Audio_default.BGM.play;
 	};
 	SoundOption.onRemove = function onRemove() {
-		_preferences$35.x = parseInt(this._host.style.left, 10);
-		_preferences$35.y = parseInt(this._host.style.top, 10);
-		_preferences$35.save();
+		_preferences$36.x = parseInt(this._host.style.left, 10);
+		_preferences$36.y = parseInt(this._host.style.top, 10);
+		_preferences$36.save();
 	};
 	SoundOption_default = UIManager.addComponent(SoundOption);
 }));
@@ -242663,7 +243192,7 @@ var init_FPS$1 = __esmMin((() => {
 	FPS_default$1 = ":host {\r\n	top: 100px;\r\n	left: 100px;\r\n	width: 80px;\r\n	height: 20px;\r\n}\r\n\r\n#FPS {\r\n	position: absolute;\r\n	background: white;\r\n	border-radius: 2px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n#FPS .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#FPS .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n";
 }));
 // src/UI/Components/FPS/FPS.js
-var FPS, _maxFPSRegistered, _minFPSRegistered, _tickFn, _preferences$34, FPS_default;
+var FPS, _maxFPSRegistered, _minFPSRegistered, _tickFn, _preferences$35, FPS_default;
 var init_FPS = __esmMin((() => {
 	init_Preferences$1();
 	init_Renderer();
@@ -242678,7 +243207,7 @@ var init_FPS = __esmMin((() => {
 	_maxFPSRegistered = 0;
 	_minFPSRegistered = 1e400;
 	_tickFn = null;
-	_preferences$34 = Preferences.get("FPS", {
+	_preferences$35 = Preferences.get("FPS", {
 		show: false,
 		x: 100,
 		y: 100
@@ -242702,9 +243231,9 @@ var init_FPS = __esmMin((() => {
 	* When appended to DOM
 	*/
 	FPS.onAppend = function onAppend() {
-		this._host.style.top = _preferences$34.y + "px";
-		this._host.style.left = _preferences$34.x + "px";
-		this._host.style.display = _preferences$34.show ? "" : "none";
+		this._host.style.top = _preferences$35.y + "px";
+		this._host.style.left = _preferences$35.x + "px";
+		this._host.style.display = _preferences$35.show ? "" : "none";
 		const root = this.getRoot();
 		const fpsEl = root.querySelector("#fpsCounter");
 		const fpsRoot = root.querySelector("#FPS");
@@ -242769,21 +243298,21 @@ var init_FPS = __esmMin((() => {
 			Renderer.stop(_tickFn);
 			_tickFn = null;
 		}
-		_preferences$34.x = parseInt(this._host.style.left, 10);
-		_preferences$34.y = parseInt(this._host.style.top, 10);
-		_preferences$34.show = this._host.style.display !== "none";
-		_preferences$34.save();
+		_preferences$35.x = parseInt(this._host.style.left, 10);
+		_preferences$35.y = parseInt(this._host.style.top, 10);
+		_preferences$35.show = this._host.style.display !== "none";
+		_preferences$35.save();
 	};
 	/**
 	* Show/Hide UI
 	*/
 	FPS.toggle = function toggle(isVisible) {
-		_preferences$34.x = parseInt(this._host.style.left, 10);
-		_preferences$34.y = parseInt(this._host.style.top, 10);
+		_preferences$35.x = parseInt(this._host.style.left, 10);
+		_preferences$35.y = parseInt(this._host.style.top, 10);
 		if (typeof isVisible === "boolean") this._host.style.display = isVisible ? "" : "none";
 		else this._host.style.display = this._host.style.display === "none" ? "" : "none";
-		_preferences$34.show = this._host.style.display !== "none";
-		_preferences$34.save();
+		_preferences$35.show = this._host.style.display !== "none";
+		_preferences$35.save();
 		if (this._host.style.display !== "none") this.focus();
 	};
 	FPS_default = UIManager.addComponent(FPS);
@@ -243057,7 +243586,7 @@ function onResetToDefaults() {
 	for (let i = 0; i < sprFiles.length; i++) MemoryManager.remove(gl, sprFiles[i]);
 	GraphicsOption.onAppend();
 }
-var GraphicsOption, _preferences$33, GraphicsOption_default;
+var GraphicsOption, _preferences$34, GraphicsOption_default;
 var init_GraphicsOption = __esmMin((() => {
 	init_FPS();
 	init_Configs();
@@ -243071,7 +243600,7 @@ var init_GraphicsOption = __esmMin((() => {
 	init_GraphicsOption$1();
 	init_MemoryManager();
 	GraphicsOption = new GUIComponent("GraphicsOption", GraphicsOption_default$1);
-	_preferences$33 = Preferences.get("GraphicsOption", {
+	_preferences$34 = Preferences.get("GraphicsOption", {
 		x: 300,
 		y: 300
 	}, 1.1);
@@ -243140,8 +243669,8 @@ var init_GraphicsOption = __esmMin((() => {
 	* When append the element to html
 	*/
 	GraphicsOption.onAppend = function onAppend() {
-		this._host.style.top = `${_preferences$33.y}px`;
-		this._host.style.left = `${_preferences$33.x}px`;
+		this._host.style.top = `${_preferences$34.y}px`;
+		this._host.style.left = `${_preferences$34.x}px`;
 		const root = this.getRoot();
 		root.querySelector(".details").value = GraphicsSettings.quality;
 		root.querySelector(".screensize").value = GraphicsSettings.screensize;
@@ -243175,9 +243704,9 @@ var init_GraphicsOption = __esmMin((() => {
 	* Once remove, save preferences
 	*/
 	GraphicsOption.onRemove = function onRemove() {
-		_preferences$33.x = parseInt(this._host.style.left, 10);
-		_preferences$33.y = parseInt(this._host.style.top, 10);
-		_preferences$33.save();
+		_preferences$34.x = parseInt(this._host.style.left, 10);
+		_preferences$34.y = parseInt(this._host.style.top, 10);
+		_preferences$34.save();
 	};
 	GraphicsOption.needFocus = true;
 	GraphicsOption.mouseMode = GUIComponent.MouseMode.STOP;
@@ -243186,7 +243715,7 @@ var init_GraphicsOption = __esmMin((() => {
 // src/UI/Components/ShortCutOption/ShortCutOption.html?raw
 var ShortCutOption_default$2;
 var init_ShortCutOption$2 = __esmMin((() => {
-	ShortCutOption_default$2 = "<div id=\"ShortCutOption\" class=\"pt-page-fadeIn1\">\r\n	<div class=\"border\">\r\n		<div class=\"titlebar\" data-background=\"basic_interface/titlebar_mid.bmp\">\r\n			<div class=\"left\"><span class=\"text\">Shortcut key setting window</span></div>\r\n\r\n			<div class=\"right\">\r\n				<button\r\n					class=\"base close\"\r\n					data-background=\"basic_interface/sys_close_off.bmp\"\r\n					data-hover=\"basic_interface/sys_close_on.bmp\"\r\n				></button>\r\n			</div>\r\n\r\n			<div class=\"clear\"></div>\r\n		</div>\r\n\r\n		<div class=\"tabs\">\r\n			<button class=\"t_skillbar selectedtab\" data-index=\"t_skillbar\">Skill Bar</button\r\n			><button class=\"t_ui\" data-index=\"t_ui\">Interface</button\r\n			><button class=\"t_macro\" data-index=\"t_macro\">Macros</button\r\n			><button class=\"t_gamepad\" data-index=\"t_gamepad\">Gamepad</button>\r\n		</div>\r\n		<div class=\"panel\">\r\n			<div class=\"content t_skillbar selectedtab\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Skill bar 1-1</td>\r\n							<td data-button=\"F1_1\" class=\"customize\"></td>\r\n							<td>Skill bar 2-1</td>\r\n							<td data-button=\"F2_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-2</td>\r\n							<td data-button=\"F1_2\" class=\"customize\"></td>\r\n							<td>Skill bar 2-2</td>\r\n							<td data-button=\"F2_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-3</td>\r\n							<td data-button=\"F1_3\" class=\"customize\"></td>\r\n							<td>Skill bar 2-3</td>\r\n							<td data-button=\"F2_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-4</td>\r\n							<td data-button=\"F1_4\" class=\"customize\"></td>\r\n							<td>Skill bar 2-4</td>\r\n							<td data-button=\"F2_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-5</td>\r\n							<td data-button=\"F1_5\" class=\"customize\"></td>\r\n							<td>Skill bar 2-5</td>\r\n							<td data-button=\"F2_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-6</td>\r\n							<td data-button=\"F1_6\" class=\"customize\"></td>\r\n							<td>Skill bar 2-6</td>\r\n							<td data-button=\"F2_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-7</td>\r\n							<td data-button=\"F1_7\" class=\"customize\"></td>\r\n							<td>Skill bar 2-7</td>\r\n							<td data-button=\"F2_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-8</td>\r\n							<td data-button=\"F1_8\" class=\"customize\"></td>\r\n							<td>Skill bar 2-8</td>\r\n							<td data-button=\"F2_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-9</td>\r\n							<td data-button=\"F1_9\" class=\"customize\"></td>\r\n							<td>Skill bar 2-9</td>\r\n							<td data-button=\"F2_9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-1</td>\r\n							<td data-button=\"F3_1\" class=\"customize\"></td>\r\n							<td>Skill bar 4-1</td>\r\n							<td data-button=\"F4_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-2</td>\r\n							<td data-button=\"F3_2\" class=\"customize\"></td>\r\n							<td>Skill bar 4-2</td>\r\n							<td data-button=\"F4_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-3</td>\r\n							<td data-button=\"F3_3\" class=\"customize\"></td>\r\n							<td>Skill bar 4-3</td>\r\n							<td data-button=\"F4_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-4</td>\r\n							<td data-button=\"F3_4\" class=\"customize\"></td>\r\n							<td>Skill bar 4-4</td>\r\n							<td data-button=\"F4_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-5</td>\r\n							<td data-button=\"F3_5\" class=\"customize\"></td>\r\n							<td>Skill bar 4-5</td>\r\n							<td data-button=\"F4_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-6</td>\r\n							<td data-button=\"F3_6\" class=\"customize\"></td>\r\n							<td>Skill bar 4-6</td>\r\n							<td data-button=\"F4_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-7</td>\r\n							<td data-button=\"F3_7\" class=\"customize\"></td>\r\n							<td>Skill bar 4-7</td>\r\n							<td data-button=\"F4_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-8</td>\r\n							<td data-button=\"F3_8\" class=\"customize\"></td>\r\n							<td>Skill bar 4-8</td>\r\n							<td data-button=\"F4_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-9</td>\r\n							<td data-button=\"F3_9\" class=\"customize\"></td>\r\n							<td>Skill bar 4-9</td>\r\n							<td data-button=\"F4_9\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_ui\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Basic Info</td>\r\n							<td data-button=\"BasicInfo\" class=\"customize\"></td>\r\n							<td>Character Info</td>\r\n							<td data-button=\"Equipment\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill List</td>\r\n							<td data-button=\"SkillList\" class=\"customize\"></td>\r\n							<td>Emotion List</td>\r\n							<td data-button=\"Emotions\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Friends List</td>\r\n							<td data-button=\"Friends\" class=\"customize\"></td>\r\n							<td>Party Window</td>\r\n							<td data-button=\"Party\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Pet Info</td>\r\n							<td data-button=\"PetInfo\" class=\"customize\"></td>\r\n							<td>Chat Room</td>\r\n							<td data-button=\"ChatRoom\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Cart Window</td>\r\n							<td data-button=\"PushCart\" class=\"customize\"></td>\r\n							<td>Item Window</td>\r\n							<td data-button=\"Inventory\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>World Map</td>\r\n							<td data-button=\"WorldMap\" class=\"customize\"></td>\r\n							<td>Guild Info</td>\r\n							<td data-button=\"Guild\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus Info</td>\r\n							<td data-button=\"HomunInfo\" class=\"customize\"></td>\r\n							<td>Mercenary Info</td>\r\n							<td data-button=\"MercInfo\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus State</td>\r\n							<td data-button=\"HomunState\" class=\"customize\"></td>\r\n							<td>Mercenary State</td>\r\n							<td data-button=\"MercState\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Sit/Stand</td>\r\n							<td data-button=\"Sit\" class=\"customize\"></td>\r\n							<td>Short Cuts</td>\r\n							<td data-button=\"ShortCuts\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Chat Bar Size</td>\r\n							<td data-button=\"ChatSize\" class=\"customize\"></td>\r\n							<td>Skill Bar Size</td>\r\n							<td data-button=\"SkillBarSize\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Quest</td>\r\n							<td data-button=\"Quest\" class=\"customize\"></td>\r\n							<td>Bank</td>\r\n							<td data-button=\"Bank\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Memorial Dungeon</td>\r\n							<td data-button=\"MemorialDungeon\" class=\"customize\"></td>\r\n						</tr>\r\n						<!--<tr>\r\n                     <td>MobileUI</td>\r\n                     <td data-button=\"M_UI\" class=\"customize\"></td>\r\n                     <td>MUi-Toggle</td>\r\n                     <td data-button=\"M_Toggle\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-TG</td>\r\n                     <td data-button=\"M_Targeting\" class=\"customize\"></td>\r\n                     <td>MUi-AT</td>\r\n                     <td data-button=\"M_AutoTarget\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-ATK</td>\r\n                     <td data-button=\"M_Attack\" class=\"customize\"></td>\r\n                  </tr>-->\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_macro\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Macro 1</td>\r\n							<td data-button=\"Macro1\" class=\"customize\"></td>\r\n							<td>Flag 1</td>\r\n							<td data-button=\"Flag1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 2</td>\r\n							<td data-button=\"Macro2\" class=\"customize\"></td>\r\n							<td>Flag 2</td>\r\n							<td data-button=\"Flag2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 3</td>\r\n							<td data-button=\"Macro3\" class=\"customize\"></td>\r\n							<td>Flag 3</td>\r\n							<td data-button=\"Flag3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 4</td>\r\n							<td data-button=\"Macro4\" class=\"customize\"></td>\r\n							<td>Flag 4</td>\r\n							<td data-button=\"Flag4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 5</td>\r\n							<td data-button=\"Macro5\" class=\"customize\"></td>\r\n							<td>Flag 5</td>\r\n							<td data-button=\"Flag5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 6</td>\r\n							<td data-button=\"Macro6\" class=\"customize\"></td>\r\n							<td>Flag 6</td>\r\n							<td data-button=\"Flag6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 7</td>\r\n							<td data-button=\"Macro7\" class=\"customize\"></td>\r\n							<td>Flag 7</td>\r\n							<td data-button=\"Flag7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 8</td>\r\n							<td data-button=\"Macro8\" class=\"customize\"></td>\r\n							<td>Flag 8</td>\r\n							<td data-button=\"Flag8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 9</td>\r\n							<td data-button=\"Macro9\" class=\"customize\"></td>\r\n							<td>Flag 9</td>\r\n							<td data-button=\"Flag9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 10</td>\r\n							<td data-button=\"Macro10\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_gamepad\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr title=\"Define how targets are selected in combat\">\r\n							<td>Attack Target Mode</td>\r\n							<td>\r\n								<select class=\"attackTargetMode\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Lowest HP</option>\r\n									<option value=\"2\">Closest</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Choose how skills are cast with gamepad\">\r\n							<td>Quick-Cast Mode</td>\r\n							<td>\r\n								<select class=\"joyQuick\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Release Mode</option>\r\n									<option value=\"2\">Instant Mode</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Adjust mouse movement sensitivity for R3 stick\">\r\n							<td>Mouse Move</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Sensitivity:\r\n									<input\r\n										class=\"joySense\"\r\n										type=\"range\"\r\n										value=\"25.0\"\r\n										min=\"1.0\"\r\n										max=\"100.0\"\r\n										step=\"1.0\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Disable mouse input from gamepad for UI interaction\">\r\n							<td>Disable Virtual Mouse</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyDisableVirtualMouse\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Swap L3 and R3 stick functions\">\r\n							<td>Swap L3-R3 Sticks</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyReverseStick\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Automatically hide UI during gameplay mouse movement\">\r\n							<td>Auto Hide UI</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyAutoHide\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Set deadzone threshold for analog sticks\">\r\n							<td>Axis Threshold</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Deadline:\r\n									<input\r\n										class=\"joyDeadline\"\r\n										type=\"range\"\r\n										value=\"0.10\"\r\n										min=\"0.0\"\r\n										max=\"1.0\"\r\n										step=\"0.1\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<button\r\n				class=\"button reset left\"\r\n				data-background=\"btn_reset.bmp\"\r\n				data-hover=\"btn_reset_a.bmp\"\r\n				data-down=\"btn_reset_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button ok right\"\r\n				data-background=\"btn_ok.bmp\"\r\n				data-hover=\"btn_ok_a.bmp\"\r\n				data-down=\"btn_ok_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button cancel right\"\r\n				data-background=\"btn_cancel.bmp\"\r\n				data-hover=\"btn_cancel_a.bmp\"\r\n				data-down=\"btn_cancel_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button close right\"\r\n				data-background=\"btn_close.bmp\"\r\n				data-hover=\"btn_close_a.bmp\"\r\n				data-down=\"btn_close_b.bmp\"\r\n			></button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
+	ShortCutOption_default$2 = "<div id=\"ShortCutOption\" class=\"pt-page-fadeIn1\">\r\n	<div class=\"border\">\r\n		<div class=\"titlebar\" data-background=\"basic_interface/titlebar_mid.bmp\">\r\n			<div class=\"left\"><span class=\"text\">Shortcut key setting window</span></div>\r\n\r\n			<div class=\"right\">\r\n				<button\r\n					class=\"base close\"\r\n					data-background=\"basic_interface/sys_close_off.bmp\"\r\n					data-hover=\"basic_interface/sys_close_on.bmp\"\r\n				></button>\r\n			</div>\r\n\r\n			<div class=\"clear\"></div>\r\n		</div>\r\n\r\n		<div class=\"tabs\">\r\n			<button class=\"t_skillbar selectedtab\" data-index=\"t_skillbar\">Skill Bar</button\r\n			><button class=\"t_ui\" data-index=\"t_ui\">Interface</button\r\n			><button class=\"t_macro\" data-index=\"t_macro\">Macros</button\r\n			><button class=\"t_gamepad\" data-index=\"t_gamepad\">Gamepad</button>\r\n		</div>\r\n		<div class=\"panel\">\r\n			<div class=\"content t_skillbar selectedtab\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Skill bar 1-1</td>\r\n							<td data-button=\"F1_1\" class=\"customize\"></td>\r\n							<td>Skill bar 2-1</td>\r\n							<td data-button=\"F2_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-2</td>\r\n							<td data-button=\"F1_2\" class=\"customize\"></td>\r\n							<td>Skill bar 2-2</td>\r\n							<td data-button=\"F2_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-3</td>\r\n							<td data-button=\"F1_3\" class=\"customize\"></td>\r\n							<td>Skill bar 2-3</td>\r\n							<td data-button=\"F2_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-4</td>\r\n							<td data-button=\"F1_4\" class=\"customize\"></td>\r\n							<td>Skill bar 2-4</td>\r\n							<td data-button=\"F2_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-5</td>\r\n							<td data-button=\"F1_5\" class=\"customize\"></td>\r\n							<td>Skill bar 2-5</td>\r\n							<td data-button=\"F2_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-6</td>\r\n							<td data-button=\"F1_6\" class=\"customize\"></td>\r\n							<td>Skill bar 2-6</td>\r\n							<td data-button=\"F2_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-7</td>\r\n							<td data-button=\"F1_7\" class=\"customize\"></td>\r\n							<td>Skill bar 2-7</td>\r\n							<td data-button=\"F2_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-8</td>\r\n							<td data-button=\"F1_8\" class=\"customize\"></td>\r\n							<td>Skill bar 2-8</td>\r\n							<td data-button=\"F2_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-9</td>\r\n							<td data-button=\"F1_9\" class=\"customize\"></td>\r\n							<td>Skill bar 2-9</td>\r\n							<td data-button=\"F2_9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-1</td>\r\n							<td data-button=\"F3_1\" class=\"customize\"></td>\r\n							<td>Skill bar 4-1</td>\r\n							<td data-button=\"F4_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-2</td>\r\n							<td data-button=\"F3_2\" class=\"customize\"></td>\r\n							<td>Skill bar 4-2</td>\r\n							<td data-button=\"F4_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-3</td>\r\n							<td data-button=\"F3_3\" class=\"customize\"></td>\r\n							<td>Skill bar 4-3</td>\r\n							<td data-button=\"F4_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-4</td>\r\n							<td data-button=\"F3_4\" class=\"customize\"></td>\r\n							<td>Skill bar 4-4</td>\r\n							<td data-button=\"F4_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-5</td>\r\n							<td data-button=\"F3_5\" class=\"customize\"></td>\r\n							<td>Skill bar 4-5</td>\r\n							<td data-button=\"F4_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-6</td>\r\n							<td data-button=\"F3_6\" class=\"customize\"></td>\r\n							<td>Skill bar 4-6</td>\r\n							<td data-button=\"F4_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-7</td>\r\n							<td data-button=\"F3_7\" class=\"customize\"></td>\r\n							<td>Skill bar 4-7</td>\r\n							<td data-button=\"F4_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-8</td>\r\n							<td data-button=\"F3_8\" class=\"customize\"></td>\r\n							<td>Skill bar 4-8</td>\r\n							<td data-button=\"F4_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-9</td>\r\n							<td data-button=\"F3_9\" class=\"customize\"></td>\r\n							<td>Skill bar 4-9</td>\r\n							<td data-button=\"F4_9\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_ui\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Basic Info</td>\r\n							<td data-button=\"BasicInfo\" class=\"customize\"></td>\r\n							<td>Character Info</td>\r\n							<td data-button=\"Equipment\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill List</td>\r\n							<td data-button=\"SkillList\" class=\"customize\"></td>\r\n							<td>Emotion List</td>\r\n							<td data-button=\"Emotions\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Friends List</td>\r\n							<td data-button=\"Friends\" class=\"customize\"></td>\r\n							<td>Party Window</td>\r\n							<td data-button=\"Party\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Pet Info</td>\r\n							<td data-button=\"PetInfo\" class=\"customize\"></td>\r\n							<td>Chat Room</td>\r\n							<td data-button=\"ChatRoom\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Cart Window</td>\r\n							<td data-button=\"PushCart\" class=\"customize\"></td>\r\n							<td>Item Window</td>\r\n							<td data-button=\"Inventory\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>World Map</td>\r\n							<td data-button=\"WorldMap\" class=\"customize\"></td>\r\n							<td>Guild Info</td>\r\n							<td data-button=\"Guild\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus Info</td>\r\n							<td data-button=\"HomunInfo\" class=\"customize\"></td>\r\n							<td>Mercenary Info</td>\r\n							<td data-button=\"MercInfo\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus State</td>\r\n							<td data-button=\"HomunState\" class=\"customize\"></td>\r\n							<td>Mercenary State</td>\r\n							<td data-button=\"MercState\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Sit/Stand</td>\r\n							<td data-button=\"Sit\" class=\"customize\"></td>\r\n							<td>Short Cuts</td>\r\n							<td data-button=\"ShortCuts\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Chat Bar Size</td>\r\n							<td data-button=\"ChatSize\" class=\"customize\"></td>\r\n							<td>Skill Bar Size</td>\r\n							<td data-button=\"SkillBarSize\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Tip Box</td>\r\n							<td data-button=\"TipBox\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Quest</td>\r\n							<td data-button=\"Quest\" class=\"customize\"></td>\r\n							<td>Bank</td>\r\n							<td data-button=\"Bank\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Memorial Dungeon</td>\r\n							<td data-button=\"MemorialDungeon\" class=\"customize\"></td>\r\n						</tr>\r\n						<!--<tr>\r\n                     <td>MobileUI</td>\r\n                     <td data-button=\"M_UI\" class=\"customize\"></td>\r\n                     <td>MUi-Toggle</td>\r\n                     <td data-button=\"M_Toggle\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-TG</td>\r\n                     <td data-button=\"M_Targeting\" class=\"customize\"></td>\r\n                     <td>MUi-AT</td>\r\n                     <td data-button=\"M_AutoTarget\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-ATK</td>\r\n                     <td data-button=\"M_Attack\" class=\"customize\"></td>\r\n                  </tr>-->\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_macro\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Macro 1</td>\r\n							<td data-button=\"Macro1\" class=\"customize\"></td>\r\n							<td>Flag 1</td>\r\n							<td data-button=\"Flag1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 2</td>\r\n							<td data-button=\"Macro2\" class=\"customize\"></td>\r\n							<td>Flag 2</td>\r\n							<td data-button=\"Flag2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 3</td>\r\n							<td data-button=\"Macro3\" class=\"customize\"></td>\r\n							<td>Flag 3</td>\r\n							<td data-button=\"Flag3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 4</td>\r\n							<td data-button=\"Macro4\" class=\"customize\"></td>\r\n							<td>Flag 4</td>\r\n							<td data-button=\"Flag4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 5</td>\r\n							<td data-button=\"Macro5\" class=\"customize\"></td>\r\n							<td>Flag 5</td>\r\n							<td data-button=\"Flag5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 6</td>\r\n							<td data-button=\"Macro6\" class=\"customize\"></td>\r\n							<td>Flag 6</td>\r\n							<td data-button=\"Flag6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 7</td>\r\n							<td data-button=\"Macro7\" class=\"customize\"></td>\r\n							<td>Flag 7</td>\r\n							<td data-button=\"Flag7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 8</td>\r\n							<td data-button=\"Macro8\" class=\"customize\"></td>\r\n							<td>Flag 8</td>\r\n							<td data-button=\"Flag8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 9</td>\r\n							<td data-button=\"Macro9\" class=\"customize\"></td>\r\n							<td>Flag 9</td>\r\n							<td data-button=\"Flag9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 10</td>\r\n							<td data-button=\"Macro10\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_gamepad\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr title=\"Define how targets are selected in combat\">\r\n							<td>Attack Target Mode</td>\r\n							<td>\r\n								<select class=\"attackTargetMode\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Lowest HP</option>\r\n									<option value=\"2\">Closest</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Choose how skills are cast with gamepad\">\r\n							<td>Quick-Cast Mode</td>\r\n							<td>\r\n								<select class=\"joyQuick\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Release Mode</option>\r\n									<option value=\"2\">Instant Mode</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Adjust mouse movement sensitivity for R3 stick\">\r\n							<td>Mouse Move</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Sensitivity:\r\n									<input\r\n										class=\"joySense\"\r\n										type=\"range\"\r\n										value=\"25.0\"\r\n										min=\"1.0\"\r\n										max=\"100.0\"\r\n										step=\"1.0\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Disable mouse input from gamepad for UI interaction\">\r\n							<td>Disable Virtual Mouse</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyDisableVirtualMouse\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Swap L3 and R3 stick functions\">\r\n							<td>Swap L3-R3 Sticks</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyReverseStick\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Automatically hide UI during gameplay mouse movement\">\r\n							<td>Auto Hide UI</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyAutoHide\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Set deadzone threshold for analog sticks\">\r\n							<td>Axis Threshold</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Deadline:\r\n									<input\r\n										class=\"joyDeadline\"\r\n										type=\"range\"\r\n										value=\"0.10\"\r\n										min=\"0.0\"\r\n										max=\"1.0\"\r\n										step=\"0.1\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<button\r\n				class=\"button reset left\"\r\n				data-background=\"btn_reset.bmp\"\r\n				data-hover=\"btn_reset_a.bmp\"\r\n				data-down=\"btn_reset_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button ok right\"\r\n				data-background=\"btn_ok.bmp\"\r\n				data-hover=\"btn_ok_a.bmp\"\r\n				data-down=\"btn_ok_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button cancel right\"\r\n				data-background=\"btn_cancel.bmp\"\r\n				data-hover=\"btn_cancel_a.bmp\"\r\n				data-down=\"btn_cancel_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button close right\"\r\n				data-background=\"btn_close.bmp\"\r\n				data-hover=\"btn_close_a.bmp\"\r\n				data-down=\"btn_close_b.bmp\"\r\n			></button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
 }));
 // src/UI/Components/ShortCutOption/ShortCutOption.css?raw
 var ShortCutOption_default$1;
@@ -243361,7 +243890,7 @@ function onUpdateDisableVirtualMouse() {
 	Controls_default.joyDisableVirtualMouse = !!this.checked;
 	Controls_default.save();
 }
-var ShortCutOption, ShortCuts$1, ShortCutsTemp, _preferences$32, ShortCutOption_default;
+var ShortCutOption, ShortCuts$1, ShortCutsTemp, _preferences$33, ShortCutOption_default;
 var init_ShortCutOption = __esmMin((() => {
 	init_KeyEventHandler();
 	init_Preferences$1();
@@ -243377,7 +243906,7 @@ var init_ShortCutOption = __esmMin((() => {
 	ShortCuts$1 = ShortCutPreferences.ShortCuts;
 	ShortCutsTemp = {};
 	ShortCutOption.isCapturing = false;
-	_preferences$32 = Preferences.get("ShortCutOption", {
+	_preferences$33 = Preferences.get("ShortCutOption", {
 		x: 300,
 		y: 300
 	}, 1);
@@ -243471,17 +244000,17 @@ var init_ShortCutOption = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	ShortCutOption.onAppend = function() {
-		this._host.style.left = _preferences$32.x + "px";
-		this._host.style.top = _preferences$32.y + "px";
+		this._host.style.left = _preferences$33.x + "px";
+		this._host.style.top = _preferences$33.y + "px";
 		this._host.style.zIndex = 100;
 	};
 	/**
 	* Remove from window (and so clean up)
 	*/
 	ShortCutOption.onRemove = function() {
-		_preferences$32.x = parseInt(this._host.style.left, 10);
-		_preferences$32.y = parseInt(this._host.style.top, 10);
-		_preferences$32.save();
+		_preferences$33.x = parseInt(this._host.style.left, 10);
+		_preferences$33.y = parseInt(this._host.style.top, 10);
+		_preferences$33.save();
 	};
 	/**
 	* Process key
@@ -244753,13 +245282,13 @@ var init_HotkeyGuide$1 = __esmMin((() => {
 * @param {string} path - interface-relative
 * @param {function(string)} callback
 */
-function loadBitmap$1(path, callback) {
-	if (_bitmaps$1.has(path)) {
-		callback(_bitmaps$1.get(path));
+function loadBitmap$2(path, callback) {
+	if (_bitmaps$2.has(path)) {
+		callback(_bitmaps$2.get(path));
 		return;
 	}
 	Client.loadFile(DB.INTERFACE_PATH + path, (uri) => {
-		_bitmaps$1.set(path, uri);
+		_bitmaps$2.set(path, uri);
 		callback(uri);
 	});
 }
@@ -244787,7 +245316,7 @@ function keyLabel(text, place) {
 	}
 	return label;
 }
-var MSI$10, WIDTH$4, HEIGHT$11, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$2, _bitmaps$1, HotkeyGuide_default;
+var MSI$11, WIDTH$5, HEIGHT$12, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$2, _bitmaps$2, HotkeyGuide_default;
 var init_HotkeyGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -244801,14 +245330,14 @@ var init_HotkeyGuide = __esmMin((() => {
 	init_Elements();
 	init_HotkeyGuide$2();
 	init_HotkeyGuide$1();
-	MSI$10 = {
+	MSI$11 = {
 		OPTION: 3129,
 		CLOSE: 3045,
 		ZOOM_IN: 3132,
 		ZOOM_OUT: 3133
 	};
-	WIDTH$4 = 934;
-	HEIGHT$11 = 498;
+	WIDTH$5 = 934;
+	HEIGHT$12 = 498;
 	SKINS = {
 		out: [
 			"btn_out_left",
@@ -244838,7 +245367,7 @@ var init_HotkeyGuide = __esmMin((() => {
 	HotkeyGuide.render = () => HotkeyGuide_default$2;
 	HotkeyGuide.captureKeyEvents = true;
 	_entries$2 = [];
-	_bitmaps$1 = /* @__PURE__ */ new Map();
+	_bitmaps$2 = /* @__PURE__ */ new Map();
 	HotkeyGuide.init = function init() {
 		const root = this.getRoot();
 		const host = root.querySelector("#HotkeyGuide");
@@ -244849,12 +245378,12 @@ var init_HotkeyGuide = __esmMin((() => {
 				"mid",
 				"right"
 			].forEach((piece, index) => {
-				loadBitmap$1(`basic_interface/${names[index]}.bmp`, (uri) => {
+				loadBitmap$2(`basic_interface/${names[index]}.bmp`, (uri) => {
 					host.style.setProperty(`--${state}-${piece}`, `url(${uri})`);
 				});
 			});
 		});
-		KEY_BITMAPS.forEach((path) => loadBitmap$1(path, () => {}));
+		KEY_BITMAPS.forEach((path) => loadBitmap$2(path, () => {}));
 		const labels = root.querySelector(".labels");
 		Object.keys(LABELS).forEach((code) => {
 			const [, key, altKey] = LABELS[code];
@@ -244868,8 +245397,8 @@ var init_HotkeyGuide = __esmMin((() => {
 			const text = message$2(Number(element.dataset.msg));
 			if (text) element.textContent = text;
 		});
-		root.querySelector(".caption.option").textContent = `${message$2(MSI$10.OPTION)} / ${message$2(MSI$10.CLOSE)}`;
-		root.querySelector(".caption.zoom").textContent = `${message$2(MSI$10.ZOOM_IN)} / ${message$2(MSI$10.ZOOM_OUT)}`;
+		root.querySelector(".caption.option").textContent = `${message$2(MSI$11.OPTION)} / ${message$2(MSI$11.CLOSE)}`;
+		root.querySelector(".caption.zoom").textContent = `${message$2(MSI$11.ZOOM_IN)} / ${message$2(MSI$11.ZOOM_OUT)}`;
 		const entries = root.querySelector(".entries");
 		ENTRIES.forEach(([id], index) => {
 			const left = Math.floor(index / 6) * 246;
@@ -244918,8 +245447,8 @@ var init_HotkeyGuide = __esmMin((() => {
 			this.append();
 			this.fit();
 			const { width, height } = this._host.getBoundingClientRect();
-			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$4)) / 2) + "px";
-			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$11)) / 2) + "px";
+			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$5)) / 2) + "px";
+			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$12)) / 2) + "px";
 			this._fixPositionOverflow();
 		}
 		this.update();
@@ -244929,7 +245458,7 @@ var init_HotkeyGuide = __esmMin((() => {
 	* "Set shortcut" at the bottom stays in reach; full size otherwise
 	*/
 	HotkeyGuide.fit = function fit() {
-		const scale = Math.min(1, Renderer.width / WIDTH$4, Renderer.height / HEIGHT$11);
+		const scale = Math.min(1, Renderer.width / WIDTH$5, Renderer.height / HEIGHT$12);
 		this.getRoot().querySelector("#HotkeyGuide").style.zoom = scale < 1 ? String(scale) : "";
 	};
 	HotkeyGuide.onAppend = function onAppend() {
@@ -244984,7 +245513,7 @@ var init_HotkeyGuide = __esmMin((() => {
 					div.style.top = `${piece.y}px`;
 					div.style.width = `${piece.width}px`;
 					div.style.height = `${place[5]}px`;
-					loadBitmap$1(piece.src, (uri) => {
+					loadBitmap$2(piece.src, (uri) => {
 						div.style.backgroundImage = `url(${uri})`;
 					});
 					lit.appendChild(div);
@@ -245038,7 +245567,7 @@ function onClickAttendance(e) {
 	const _pkt = new PACKET.CZ.REQ_CHECK_ATTENDANCE();
 	Network.sendPacket(_pkt);
 }
-var CheckAttendance, _checkAttendanceData, _CheckAttendanceInfo, _preferences$31, CheckAttendance_default;
+var CheckAttendance, _checkAttendanceData, _CheckAttendanceInfo, _preferences$32, CheckAttendance_default;
 var init_CheckAttendance = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -245053,7 +245582,7 @@ var init_CheckAttendance = __esmMin((() => {
 	init_Elements();
 	CheckAttendance = new GUIComponent("CheckAttendance", CheckAttendance_default$1);
 	CheckAttendance.render = () => CheckAttendance_default$2;
-	_preferences$31 = Preferences.get("CheckAttendance", {
+	_preferences$32 = Preferences.get("CheckAttendance", {
 		x: 200,
 		y: 200
 	}, 1);
@@ -245078,10 +245607,10 @@ var init_CheckAttendance = __esmMin((() => {
 	*/
 	CheckAttendance.onAppend = function onAppend() {
 		Object.assign(this._host.style, {
-			top: `${Math.min(Math.max(0, _preferences$31.y), Renderer.height - this._host.getBoundingClientRect().height)}px`,
-			left: `${Math.min(Math.max(0, _preferences$31.x), Renderer.width - this._host.getBoundingClientRect().width)}px`
+			top: `${Math.min(Math.max(0, _preferences$32.y), Renderer.height - this._host.getBoundingClientRect().height)}px`,
+			left: `${Math.min(Math.max(0, _preferences$32.x), Renderer.width - this._host.getBoundingClientRect().width)}px`
 		});
-		if (!_preferences$31.show) this._host.style.display = "none";
+		if (!_preferences$32.show) this._host.style.display = "none";
 		if (_checkAttendanceData >= 0 && _CheckAttendanceInfo.Config) {
 			CheckAttendance.updateUI();
 			this.focus();
@@ -247141,14 +247670,14 @@ function isInCooldown(quest) {
 	if (quest.end_time > epoch_seconds) return true;
 	return false;
 }
-var _preferences$30, QuestWindow, QuestWindow_default;
+var _preferences$31, QuestWindow, QuestWindow_default;
 var init_QuestWindow = __esmMin((() => {
 	init_Preferences$1();
 	init_UIManager();
 	init_GUIComponent();
 	init_QuestWindow$2();
 	init_QuestWindow$1();
-	_preferences$30 = Preferences.get("Quest", {
+	_preferences$31 = Preferences.get("Quest", {
 		x: 200,
 		y: 200,
 		show: false,
@@ -247168,7 +247697,7 @@ var init_QuestWindow = __esmMin((() => {
 	* Once append to the DOM, start to position the UI
 	*/
 	QuestWindow.onAppend = function onAppend() {
-		if (!_preferences$30.showwindow) this.ui.hide();
+		if (!_preferences$31.showwindow) this.ui.hide();
 	};
 	/**
 	* Clean up UI
@@ -247323,7 +247852,7 @@ var init_Achievement$2 = __esmMin((() => {
 	Achievement_default$1 = ":host {\r\n	width: 750px;\r\n	height: 468px;\r\n	top: 100px;\r\n	left: 100px;\r\n	position: absolute;\r\n	color: #666;\r\n	font-family: inherit;\r\n	font-size: 11px;\r\n}\r\n\r\n/* Background layers */\r\n.bg-summary {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 649px;\r\n	height: 405px;\r\n	pointer-events: none;\r\n	background-size: 100% 100%;\r\n}\r\n\r\n.bg-list {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 649px;\r\n	height: 405px;\r\n	background-size: 100% 100%;\r\n	pointer-events: none;\r\n	display: none;\r\n}\r\n\r\n/* Titlebar */\r\n.titlebar {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 100%;\r\n	height: 18px;\r\n}\r\n\r\n.titlebar .title {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 20px;\r\n	color: #000;\r\n	font-weight: bold;\r\n}\r\n\r\n.titlebar {\r\n	width: 750px;\r\n	height: 17px;\r\n}\r\n.titlebar .corner {\r\n	position: absolute;\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n.titlebar .corner.left {\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n.titlebar .corner.right {\r\n	top: 0px;\r\n	right: 0px;\r\n}\r\n.titlebar .center {\r\n	position: absolute;\r\n	top: 0px;\r\n	left: 12px;\r\n	width: 726px;\r\n	height: 17px;\r\n}\r\n.titlebar .title {\r\n	position: absolute;\r\n	top: 2px;\r\n	left: 16px;\r\n	font-size: 13px;\r\n}\r\n.titlebar .btn-left {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 4px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background: none;\r\n}\r\n.titlebar .btn-right {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 2px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background: none;\r\n}\r\n\r\n/* Header Area */\r\n.header {\r\n	position: absolute;\r\n	top: 17px;\r\n	left: 0;\r\n	width: 750px;\r\n	height: 46px;\r\n}\r\n\r\n.header .rank-badge {\r\n	position: absolute;\r\n	top: 5px;\r\n	left: 5px;\r\n	width: 35px;\r\n	height: 35px;\r\n	text-align: center;\r\n	line-height: 40px;\r\n	font-weight: bold;\r\n	color: #7b4f2c;\r\n}\r\n\r\n.header .overall-points {\r\n	position: absolute;\r\n	top: 10px;\r\n	left: 325px;\r\n	width: 100px;\r\n	text-align: center;\r\n	font-weight: bold;\r\n	color: #000;\r\n}\r\n\r\n.header .rank-progress {\r\n	position: absolute;\r\n	top: 15px;\r\n	left: 45px;\r\n	width: 80px;\r\n}\r\n\r\n.header .rank-progress .progress-text {\r\n	text-align: right;\r\n	font-size: 10px;\r\n	margin-bottom: 1px;\r\n	color: #000;\r\n}\r\n\r\n.header .rank-progress .bar-bg {\r\n	width: 100%;\r\n	height: 7px;\r\n	background: #fff;\r\n	border: 1px solid #97b2dd;\r\n}\r\n\r\n.header .rank-progress .bar-fill {\r\n	height: 100%;\r\n	background: #5b85d9;\r\n}\r\n\r\n.header .cat-progress .cat-image {\r\n	position: absolute;\r\n	top: -13px;\r\n	left: -40px;\r\n	width: 39px;\r\n	height: 40px;\r\n}\r\n\r\n.js-cat-name {\r\n	color: #3030a4;\r\n}\r\n\r\n.header .cat-progress {\r\n	position: absolute;\r\n	top: 15px;\r\n	right: 15px;\r\n	width: 140px;\r\n}\r\n\r\n.header .cat-progress .cat-text {\r\n	display: flex;\r\n	justify-content: space-between;\r\n	font-weight: bold;\r\n	font-size: 9px;\r\n	color: #000;\r\n	margin-bottom: 2px;\r\n}\r\n\r\n.header .cat-progress .bar-bg {\r\n	width: 100%;\r\n	height: 7px;\r\n	background: #fff;\r\n	border: 1px solid #97b2dd;\r\n}\r\n\r\n.header .cat-progress .bar-fill {\r\n	height: 100%;\r\n	background: #5b85d9;\r\n}\r\n\r\n.header .filter-group {\r\n	position: absolute;\r\n	top: 10px;\r\n	left: 160px;\r\n}\r\n\r\n.header .filter-group > div {\r\n	margin-bottom: 3px;\r\n	cursor: pointer;\r\n}\r\n\r\n.header .filter-group ui-image {\r\n	vertical-align: middle;\r\n	margin-right: 5px;\r\n}\r\n\r\n.header .filter-group .radio-container {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 2px;\r\n}\r\n\r\n.header .filter-group .radio-container .radio {\r\n	width: 12px;\r\n	height: 12px;\r\n}\r\n\r\n.header .filter-group .radio-container ui-image {\r\n	width: 12px;\r\n	height: 12px;\r\n}\r\n\r\n/* Tabs Sidebar */\r\n.sidebar {\r\n	position: absolute;\r\n	top: 60px;\r\n	left: 0;\r\n	width: 100px;\r\n	height: 405px;\r\n}\r\n\r\n.sidebar .major-tab {\r\n	position: relative;\r\n	height: 34px;\r\n	line-height: 40px;\r\n	text-align: left;\r\n	padding-left: 15px;\r\n	color: #6268b0;\r\n	border-bottom: 1px solid #aaa;\r\n}\r\n\r\n.sidebar .major-tab.active {\r\n	color: #3030a4;\r\n	font-weight: bold;\r\n}\r\n\r\n/* Background for specific tabs using the tab bg */\r\n.sidebar .tab-bg {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 100px;\r\n	height: 40px;\r\n	z-index: -1;\r\n}\r\n\r\n.sidebar .minor-tabs {\r\n	background: #f9f9f9;\r\n	padding-bottom: 5px;\r\n	max-height: 75px; /* approx 3 tabs (25px each) */\r\n	overflow-y: auto;\r\n}\r\n\r\n.sidebar .minor-tab {\r\n	padding: 5px 0 5px 25px;\r\n	cursor: pointer;\r\n	color: #6d74be;\r\n	border-bottom: 1px dashed #bebebe;\r\n	font-size: 9px;\r\n}\r\n\r\n.sidebar .minor-tab:hover,\r\n.sidebar .minor-tab.active {\r\n	color: #3030a4;\r\n	background: #eef3fb;\r\n}\r\n\r\n/* Main Area - Overview Pane */\r\n.pane-overview {\r\n	position: absolute;\r\n	top: 60px;\r\n	left: 100px;\r\n	width: 648px;\r\n	height: 405px;\r\n	background-color: #fff;\r\n}\r\n\r\n.pane-overview .category-total {\r\n	position: absolute;\r\n	top: 37px;\r\n	left: 45px;\r\n	width: 555px;\r\n}\r\n\r\n.pane-overview .category-total .category-total-text .name {\r\n	margin-left: 35px;\r\n	margin-top: -10px;\r\n	margin-bottom: 12px;\r\n}\r\n\r\n.pane-overview .category-general {\r\n	position: absolute;\r\n	top: 110px;\r\n	left: 44px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-adventure {\r\n	position: absolute;\r\n	top: 110px;\r\n	left: 349px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-battle {\r\n	position: absolute;\r\n	top: 160px;\r\n	left: 44px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-quest {\r\n	position: absolute;\r\n	top: 160px;\r\n	left: 349px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-memorial {\r\n	position: absolute;\r\n	top: 210px;\r\n	left: 44px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-feat {\r\n	position: absolute;\r\n	top: 210px;\r\n	left: 349px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-gauge .name {\r\n	font-weight: bold;\r\n	margin-bottom: 2px;\r\n	float: left;\r\n}\r\n\r\n.name {\r\n	margin-left: 35px;\r\n}\r\n\r\n.pane-overview .category-gauge .progress-text {\r\n	float: right;\r\n	color: #912c2c;\r\n	font-size: 10px;\r\n}\r\n\r\n.pane-overview .category-gauge .bar-bg {\r\n	clear: both;\r\n	width: 100%;\r\n	height: 9px;\r\n	background: #fff;\r\n	border: 1px solid #97b2dd;\r\n}\r\n\r\n.pane-overview .category-gauge .bar-fill {\r\n	height: 100%;\r\n	background: #8aaaff;\r\n}\r\n\r\n/* Recent completed achievements in Overview */\r\n.pane-overview .recent-achievements {\r\n	position: absolute;\r\n	top: 295px;\r\n	left: 10px;\r\n	width: 625px;\r\n}\r\n\r\n.pane-overview .recent-title {\r\n	color: #2e519c;\r\n	margin-bottom: 5px;\r\n}\r\n\r\n.pane-overview .recent-items {\r\n	display: flex;\r\n	flex-direction: row;\r\n	gap: 5px;\r\n}\r\n\r\n/* Main Area - List/Detail Pane */\r\n.pane-listd {\r\n	position: absolute;\r\n	top: 60px;\r\n	left: 100px;\r\n	width: 648px;\r\n	height: 403px;\r\n	display: none;\r\n	background-color: #fff;\r\n}\r\n\r\n.ach-list-container {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 319px;\r\n	height: 403px;\r\n	overflow-y: scroll;\r\n	overflow-x: hidden;\r\n}\r\n\r\n.ach-list {\r\n	width: 309px;\r\n}\r\n\r\n.ach-item {\r\n	height: 81px;\r\n	position: relative;\r\n	cursor: pointer;\r\n	width: 309px;\r\n}\r\n\r\n.ach-item-overview {\r\n	border: 1px solid #dae0ef;\r\n}\r\n\r\n.ach-item.selected {\r\n	background: rgba(200, 220, 255, 0.4);\r\n}\r\n\r\n.ach-item .icon {\r\n	position: absolute;\r\n	top: 4px;\r\n	left: 10px;\r\n	width: 38px;\r\n	height: 32px;\r\n}\r\n\r\n.ach-item .title {\r\n	position: absolute;\r\n	top: 15px;\r\n	left: 60px;\r\n	color: #2e519c;\r\n	width: 150px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n.ach-item .desc {\r\n	position: absolute;\r\n	top: 55px;\r\n	left: 10px;\r\n	color: #002d8d;\r\n	font-size: 9px;\r\n	width: 140px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n.ach-item .reward-icon {\r\n	position: absolute;\r\n	top: 10px;\r\n	right: 40px;\r\n	width: 20px;\r\n	height: 30px;\r\n	text-align: center;\r\n}\r\n\r\n.ach-item .reward-pts {\r\n	position: absolute;\r\n	top: 7px;\r\n	right: 15px;\r\n	width: 30px;\r\n	height: 23px;\r\n	font-weight: bold;\r\n	color: #555;\r\n	font-size: 10px;\r\n	text-align: center;\r\n	line-height: 23px;\r\n}\r\n\r\n.ach-item .date-completed {\r\n	position: absolute;\r\n	top: 50px;\r\n	right: 10px;\r\n	color: #8b3737;\r\n	font-size: 7px;\r\n	width: 30px;\r\n	height: 23px;\r\n	text-align: center;\r\n	line-height: 23px;\r\n}\r\n\r\n/* Overlay */\r\n.overlay {\r\n	position: absolute;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n\r\n/* Detail view (right side) */\r\n.detail-view {\r\n	position: absolute;\r\n	top: 0;\r\n	right: 0px;\r\n	width: 328px;\r\n	height: 405px;\r\n	overflow-y: auto;\r\n	background-size: 100% 100%;\r\n	padding-left: 12px;\r\n	font-size: 10px;\r\n}\r\n\r\n.detail-view .d-title {\r\n	font-weight: bold;\r\n	color: #2e519c;\r\n	height: 35px;\r\n	line-height: 35px;\r\n	align-items: center;\r\n	display: flex;\r\n}\r\n\r\n.detail-view .d-stamp {\r\n	position: absolute;\r\n	top: 5px;\r\n	right: 10px;\r\n	width: 64px;\r\n	height: 54px;\r\n}\r\n\r\n.detail-view .d-desc {\r\n	color: #6699ff;\r\n	height: 57px;\r\n	width: 200px;\r\n}\r\n\r\n.detail-view .d-goals {\r\n	padding-left: 10px;\r\n	padding-top: 10px;\r\n	height: 190px;\r\n	color: #2e519c;\r\n}\r\n\r\n.detail-view .d-goal-item {\r\n	margin-bottom: 4px;\r\n}\r\n\r\n.detail-view .d-goal-item::before {\r\n	content: '◆';\r\n	color: #2e519c;\r\n	margin-right: 5px;\r\n}\r\n\r\n/* Reward Area */\r\n.d-reward {\r\n	display: flex;\r\n	flex-direction: row;\r\n	gap: 5px;\r\n	width: 100%;\r\n	height: 80px;\r\n	margin-left: -10px;\r\n	justify-content: center;\r\n	align-items: center;\r\n}\r\n\r\n.d-rewards-slot {\r\n	width: 62px;\r\n	height: 62px;\r\n	position: relative;\r\n}\r\n\r\n.d-reward-item {\r\n	position: absolute;\r\n	top: 19px;\r\n	left: 19px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n\r\n.detail-view .d-claim-btn {\r\n	position: absolute;\r\n	bottom: 10px;\r\n	left: 90px;\r\n	width: 148px;\r\n	height: 20px;\r\n	text-align: center;\r\n}\r\n\r\n/* Scrollbar area */\r\n.scrollbar {\r\n	position: absolute;\r\n	top: 0;\r\n	right: 2px;\r\n	width: 15px;\r\n	height: 320px;\r\n}\r\n";
 }));
 // src/UI/Components/Achievement/Achievement.js
-var _preferences$29, MAJOR_CATEGORIES, AchievementComponent, Achievement, Achievement_default;
+var _preferences$30, MAJOR_CATEGORIES, AchievementComponent, Achievement, Achievement_default;
 var init_Achievement$1 = __esmMin((() => {
 	init_GUIComponent();
 	init_UIManager();
@@ -247337,7 +247866,7 @@ var init_Achievement$1 = __esmMin((() => {
 	init_ItemInfo();
 	init_Achievement$3();
 	init_Achievement$2();
-	_preferences$29 = Preferences.get("Achievement", {
+	_preferences$30 = Preferences.get("Achievement", {
 		x: 100,
 		y: 100
 	}, 1);
@@ -247480,15 +248009,15 @@ var init_Achievement$1 = __esmMin((() => {
 			this._host.style.display = "none";
 		}
 		onAppend() {
-			this._host.style.left = `${_preferences$29.x}px`;
-			this._host.style.top = `${_preferences$29.y}px`;
+			this._host.style.left = `${_preferences$30.x}px`;
+			this._host.style.top = `${_preferences$30.y}px`;
 			this._fixPositionOverflow();
 			this.updateHeaderAndView();
 		}
 		onRemove() {
-			_preferences$29.x = parseInt(this._host.style.left, 10);
-			_preferences$29.y = parseInt(this._host.style.top, 10);
-			_preferences$29.save();
+			_preferences$30.x = parseInt(this._host.style.left, 10);
+			_preferences$30.y = parseInt(this._host.style.top, 10);
+			_preferences$30.save();
 		}
 		toggle() {
 			if (this.__active && this._host.style.display !== "none") this._host.style.display = "none";
@@ -247905,14 +248434,14 @@ var init_Reputation$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$13() {
+function _root$14() {
 	return Reputation._shadow || Reputation._host;
 }
 /**
 * Build the group selector based on the ReputeGroupTable in DB
 */
 function buildGroupSelector() {
-	const groupSelector = _root$13().querySelector("#repute_groups");
+	const groupSelector = _root$14().querySelector("#repute_groups");
 	if (!groupSelector) return;
 	const ReputeGroupTable = DB.getReputeGroup();
 	Object.entries(ReputeGroupTable).forEach(([groupIndex, group]) => {
@@ -247927,7 +248456,7 @@ function buildGroupSelector() {
 * Bind the group selector with the reputation page
 */
 function bindGroupSelector() {
-	const root = _root$13();
+	const root = _root$14();
 	const groupSelector = root.querySelector("#repute_groups");
 	if (!groupSelector) return;
 	groupSelector.addEventListener("change", function() {
@@ -247942,7 +248471,7 @@ function bindGroupSelector() {
 * Bind search functionality to the input field and button
 */
 function bindSearch() {
-	const root = _root$13();
+	const root = _root$14();
 	const input = root.querySelector(".rep_group_searchbar");
 	const button = root.querySelector(".search");
 	if (input) input.addEventListener("keydown", function(e) {
@@ -247956,7 +248485,7 @@ function bindSearch() {
 * Build all reputation entries once
 */
 function buildAllReputeEntries() {
-	const content = _root$13().querySelector(".content");
+	const content = _root$14().querySelector(".content");
 	if (!content) return;
 	const reputeIds = Object.keys(DB.getReputeInfo()).map(Number);
 	Reputation.page.reputeIds = reputeIds;
@@ -247976,7 +248505,7 @@ function buildAllReputeEntries() {
 * @param {string} groupId
 */
 function updateGroupTotalPoints(groupId) {
-	const wrapper = _root$13().querySelector(".rep_group_total_points_wrapper");
+	const wrapper = _root$14().querySelector(".rep_group_total_points_wrapper");
 	if (!wrapper) return;
 	const indicator = wrapper.querySelector(".rep_indicator");
 	const pointsValue = wrapper.querySelector(".rep_group_total_points_value");
@@ -248021,7 +248550,7 @@ function isReputeVisible(info, points) {
 * @param {string} groupId
 */
 function filterByGroup(groupId) {
-	const root = _root$13();
+	const root = _root$14();
 	const items = root.querySelectorAll(".rep_group_wrapper");
 	const totalWrapper = root.querySelector(".rep_group_total_points_wrapper");
 	if (groupId === "all") {
@@ -248055,7 +248584,7 @@ function filterByGroup(groupId) {
 * Update the reputation pager UI.
 */
 function updateReputePager() {
-	const root = _root$13();
+	const root = _root$14();
 	const total = Reputation.page.reputeIds.length;
 	const perPage = Reputation.page.perPage;
 	const totalPages = Math.max(1, Math.ceil(total / perPage));
@@ -248076,7 +248605,7 @@ function updateReputePager() {
 * @param {number} pageIndex
 */
 function renderReputePage(pageIndex) {
-	const root = _root$13();
+	const root = _root$14();
 	const { perPage } = Reputation.page;
 	const items = root.querySelectorAll(".rep_group_wrapper");
 	Reputation.page.current = pageIndex;
@@ -248144,7 +248673,7 @@ function createReputeEntry(reputeId, info) {
 * @param {number} points
 */
 function updateReputeUI(reputeId, points) {
-	const wrapper = _root$13().querySelector(`.rep_group_wrapper[data-repute-id="${reputeId}"]`);
+	const wrapper = _root$14().querySelector(`.rep_group_wrapper[data-repute-id="${reputeId}"]`);
 	if (!wrapper) return;
 	const indicators = wrapper.querySelectorAll(".rep_group_indicator");
 	const absPoints = Math.abs(points);
@@ -248167,7 +248696,7 @@ function updateReputeUI(reputeId, points) {
 * @param {string} query
 */
 function performSearch(query) {
-	const root = _root$13();
+	const root = _root$14();
 	const items = root.querySelectorAll(".rep_group_wrapper");
 	const totalWrapper = root.querySelector(".rep_group_total_points_wrapper");
 	const groupSelector = root.querySelector("#repute_groups");
@@ -248207,7 +248736,7 @@ function onReputeInfo(pkt) {
 		Reputation.append();
 		Reputation._host.style.display = "none";
 	}
-	const groupSelector = _root$13().querySelector("#repute_groups");
+	const groupSelector = _root$14().querySelector("#repute_groups");
 	const selectedGroup = groupSelector ? groupSelector.value : "all";
 	let updateSelectedGroup = false;
 	pkt.reputeInfo.forEach((entry) => {
@@ -248231,7 +248760,7 @@ function onReputeOpen(pkt) {
 	Reputation.highlight.reputeId = highlightId;
 	Reputation.highlight.active = !!highlightId;
 	Reputation.highlight.consumed = false;
-	const groupSelector = _root$13().querySelector("#repute_groups");
+	const groupSelector = _root$14().querySelector("#repute_groups");
 	if (groupSelector) groupSelector.value = groupId;
 	filterByGroup(groupId);
 	Reputation._host.style.display = "";
@@ -248240,12 +248769,12 @@ function onReputeOpen(pkt) {
 * Clears all highlight effects from the reputation entries.
 */
 function clearHighlights() {
-	_root$13().querySelectorAll(".rep_group_wrapper").forEach((el) => {
+	_root$14().querySelectorAll(".rep_group_wrapper").forEach((el) => {
 		el.style.backgroundImage = `url(${bg})`;
 		el.dataset.highlight = "false";
 	});
 }
-var Reputation, _preferences$28, bg, bg_highlight, indicator_empty, indicator_blue, indicator_red, Reputation_default;
+var Reputation, _preferences$29, bg, bg_highlight, indicator_empty, indicator_blue, indicator_red, Reputation_default;
 var init_Reputation = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -248258,7 +248787,7 @@ var init_Reputation = __esmMin((() => {
 	init_Reputation$2();
 	init_Reputation$1();
 	Reputation = new GUIComponent("Reputation", Reputation_default$1);
-	_preferences$28 = Preferences.get("Reputation", {
+	_preferences$29 = Preferences.get("Reputation", {
 		x: 400,
 		y: 200,
 		show: true
@@ -248298,7 +248827,7 @@ var init_Reputation = __esmMin((() => {
 	* Initialize component
 	*/
 	Reputation.init = function init() {
-		const root = _root$13();
+		const root = _root$14();
 		Client.loadFile(DB.INTERFACE_PATH + "reputation/bg_info.bmp", (d) => bg = d);
 		Client.loadFile(DB.INTERFACE_PATH + "reputation/bg_highlight.bmp", (d) => bg_highlight = d);
 		Client.loadFile(DB.INTERFACE_PATH + "reputation/light_empty.bmp", (d) => indicator_empty = d);
@@ -248341,8 +248870,8 @@ var init_Reputation = __esmMin((() => {
 	* binding group selector events and rendering the default view.
 	*/
 	Reputation.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$28.y), window.innerHeight - (this._host.offsetHeight || 0))}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$28.x), window.innerWidth - (this._host.offsetWidth || 0))}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$29.y), window.innerHeight - (this._host.offsetHeight || 0))}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$29.x), window.innerWidth - (this._host.offsetWidth || 0))}px`;
 		buildGroupSelector();
 		bindGroupSelector();
 		bindSearch();
@@ -248353,16 +248882,16 @@ var init_Reputation = __esmMin((() => {
 	* Once remove from body, save user preferences
 	*/
 	Reputation.onRemove = function onRemove() {
-		_preferences$28.show = this._host.style.display !== "none";
-		_preferences$28.y = parseInt(this._host.style.top, 10);
-		_preferences$28.x = parseInt(this._host.style.left, 10);
-		_preferences$28.save();
+		_preferences$29.show = this._host.style.display !== "none";
+		_preferences$29.y = parseInt(this._host.style.top, 10);
+		_preferences$29.x = parseInt(this._host.style.left, 10);
+		_preferences$29.save();
 	};
 	/**
 	* Request to toggle open/close reputation
 	*/
 	Reputation.toggle = function toggle() {
-		const root = _root$13();
+		const root = _root$14();
 		const selector = root.querySelector("#repute_groups");
 		const searchInput = root.querySelector(".rep_group_searchbar");
 		if (this._host.style.display !== "none" && this._host.offsetParent !== null) {
@@ -248382,6 +248911,659 @@ var init_Reputation = __esmMin((() => {
 	Network.hookPacket(PACKET.ZC.REPUTE_INFO, onReputeInfo);
 	Network.hookPacket(PACKET.ZC_REPUTE_OPEN, onReputeOpen);
 	Reputation_default = UIManager.addComponent(Reputation);
+}));
+// src/UI/Components/TipBox/TipBox.html?raw
+var TipBox_default$2;
+var init_TipBox$2 = __esmMin((() => {
+	TipBox_default$2 = "<div id=\"TipBox\">\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<div class=\"title\"></div>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"background\"><ui-image src=\"tipbox/TipboxBG.bmp\"></ui-image></div>\r\n	<div class=\"picture\"></div>\r\n	<div class=\"effects\"></div>\r\n	<div class=\"side\"><ui-image src=\"tipbox/bg_tipbox.bmp\"></ui-image></div>\r\n	<div class=\"bottom\"><ui-image src=\"tipbox/btnbar_bottom.bmp\"></ui-image></div>\r\n\r\n	<input class=\"search\" type=\"text\" maxlength=\"150\" />\r\n	<ui-button\r\n		class=\"find\"\r\n		bg=\"tipbox/btn_searchbar_normal.bmp\"\r\n		hover=\"tipbox/btn_searchbar_over.bmp\"\r\n		down=\"tipbox/btn_searchbar_press.bmp\"\r\n	></ui-button>\r\n\r\n	<div class=\"tip-title first\"></div>\r\n	<div class=\"tip-title second\"></div>\r\n	<div class=\"viewer\"><div class=\"text\"></div></div>\r\n	<div class=\"results\"></div>\r\n	<div class=\"tag\"></div>\r\n\r\n	<div class=\"page\"><span class=\"current\"></span><span class=\"total\"></span></div>\r\n	<button type=\"button\" class=\"arrow prev\" aria-label=\"Previous page\"></button>\r\n	<button type=\"button\" class=\"arrow next\" aria-label=\"Next page\"></button>\r\n\r\n	<div class=\"startup\">\r\n		<div class=\"box\"></div>\r\n		<span class=\"label\"></span>\r\n	</div>\r\n	<ui-button\r\n		class=\"close-button\"\r\n		bg=\"tipbox/btn_close_normal.bmp\"\r\n		hover=\"tipbox/btn_close_over.bmp\"\r\n		down=\"tipbox/btn_close_press.bmp\"\r\n		><span></span\r\n	></ui-button>\r\n</div>\r\n";
+}));
+// src/UI/Components/TipBox/TipBox.css?raw
+var TipBox_default$1;
+var init_TipBox$1 = __esmMin((() => {
+	TipBox_default$1 = "/*\r\n * UITipboxWnd: 480x365 (UIWindowMgr::MakeWindow), everything placed where\r\n * its OnCreate puts it and drawn in its Paint's order: the title bar,\r\n * TipboxBG, the tip's image, its effects, bg_tipbox, btnbar_bottom.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#TipBox {\r\n	position: relative;\r\n	width: 480px;\r\n	height: 365px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n}\r\n\r\n#TipBox > div,\r\n#TipBox > input,\r\n#TipBox > button,\r\n#TipBox > ui-button {\r\n	position: absolute;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#TipBox .titlebar {\r\n	left: 0;\r\n	top: 0;\r\n	width: 480px;\r\n	height: 17px;\r\n}\r\n#TipBox .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#TipBox .titlebar .left {\r\n	left: 0;\r\n}\r\n#TipBox .titlebar .mid {\r\n	left: 12px;\r\n	width: 456px;\r\n}\r\n#TipBox .titlebar .right {\r\n	left: 468px;\r\n}\r\n/* sys_base_off at (3, 3), a picture, not a button */\r\n#TipBox .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#TipBox .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 440px;\r\n	height: 17px;\r\n	line-height: 19px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n/* AddCloseButton, moved to (width - 15, 3) */\r\n#TipBox .titlebar .close {\r\n	position: absolute;\r\n	left: 465px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#TipBox .background {\r\n	left: 0;\r\n	top: 17px;\r\n	width: 241px;\r\n	height: 320px;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .picture,\r\n#TipBox .effects {\r\n	left: 0;\r\n	top: 0;\r\n	width: 480px;\r\n	height: 365px;\r\n	pointer-events: none;\r\n}\r\n#TipBox .picture img,\r\n#TipBox .effects img,\r\n#TipBox .picture .clip {\r\n	position: absolute;\r\n	display: block;\r\n}\r\n#TipBox .picture .clip {\r\n	overflow: hidden;\r\n}\r\n#TipBox .side {\r\n	left: 241px;\r\n	top: 17px;\r\n	width: 239px;\r\n	height: 320px;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .bottom {\r\n	left: 0;\r\n	top: 337px;\r\n	width: 480px;\r\n	height: 28px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* UIEditCtrl4 193x15 at (253, 22), white, its placeholder 0xB1B1B1; PaintText draws at x 3 */\r\n#TipBox .search {\r\n	left: 253px;\r\n	top: 22px;\r\n	width: 193px;\r\n	height: 15px;\r\n	margin: 0;\r\n	padding: 4px 0 0 3px;\r\n	box-sizing: border-box;\r\n	border: none;\r\n	outline: none;\r\n	background: white;\r\n	font: inherit;\r\n	color: black;\r\n}\r\n#TipBox .search::placeholder {\r\n	color: #b1b1b1;\r\n}\r\n#TipBox .find {\r\n	left: 448px;\r\n	top: 21px;\r\n	width: 26px;\r\n	height: 18px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The title: two 220x18 static texts at (254, 50) and (254, 70), bold 13px, (44, 77, 160) */\r\n#TipBox .tip-title {\r\n	left: 254px;\r\n	width: 220px;\r\n	height: 18px;\r\n	line-height: 18px;\r\n	font-size: 13px;\r\n	font-weight: bold;\r\n	color: #2c4da0;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n#TipBox .tip-title.first {\r\n	top: 50px;\r\n}\r\n#TipBox .tip-title.second {\r\n	top: 70px;\r\n}\r\n\r\n/*\r\n * UITagTextViewer: colorchip (2, 2) behind, its lines 188px wide from\r\n * (3, 4), 6px apart, a scroll bar when they overflow\r\n */\r\n#TipBox .viewer {\r\n	left: 250px;\r\n	top: 70px;\r\n	width: 226px;\r\n	height: 245px;\r\n	background: white;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#TipBox .viewer .text {\r\n	width: 188px;\r\n	padding: 4px 0 0 3px;\r\n	line-height: 18px;\r\n	overflow-wrap: anywhere;\r\n}\r\n#TipBox .viewer .line {\r\n	min-height: 18px;\r\n}\r\n\r\n/* UIListBoxID at (250, 50) 216x266, (240, 240, 240), 16px rows */\r\n#TipBox .results {\r\n	left: 250px;\r\n	top: 50px;\r\n	width: 216px;\r\n	height: 266px;\r\n	background: #f0f0f0;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n	display: none;\r\n}\r\n#TipBox .results .row {\r\n	height: 15px;\r\n	margin-bottom: 1px;\r\n	padding-left: 3px;\r\n	line-height: 15px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n/* the selection: colorchip cell (3, 2) */\r\n#TipBox .results .row.selected {\r\n	background: #cadffb;\r\n}\r\n\r\n#TipBox .tag {\r\n	left: 450px;\r\n	top: 47px;\r\n	width: 24px;\r\n	height: 18px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* UpdatePageText: \"n\" bold and \"/total\" centred together across x 426-462, at y 320 */\r\n#TipBox .page {\r\n	left: 426px;\r\n	top: 320px;\r\n	width: 36px;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	color: #2c4da0;\r\n	pointer-events: none;\r\n}\r\n#TipBox .page .current {\r\n	font-weight: bold;\r\n}\r\n#TipBox .arrow {\r\n	top: 319px;\r\n	width: 11px;\r\n	height: 12px;\r\n	margin: 0;\r\n	padding: 0;\r\n	border: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .arrow:focus {\r\n	outline: none;\r\n}\r\n#TipBox .arrow:focus-visible {\r\n	outline: 1px dotted #000;\r\n}\r\n#TipBox .arrow.prev {\r\n	left: 415px;\r\n}\r\n#TipBox .arrow.next {\r\n	left: 462px;\r\n}\r\n\r\n/* UICheckBox at (9, 347), its 10x10 box centred in 14px, the text 3px after it */\r\n#TipBox .startup {\r\n	left: 9px;\r\n	top: 347px;\r\n	display: flex;\r\n	height: 14px;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n#TipBox .startup .box {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 2px;\r\n	width: 10px;\r\n	height: 10px;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .startup .label {\r\n	padding-left: 13px;\r\n}\r\n\r\n/* UIBmpTextButton 60x20 at (415, 341): MSI_BOOK_CLOSE centred, a shadow 1px down-right */\r\n#TipBox .close-button {\r\n	left: 415px;\r\n	top: 341px;\r\n	width: 60px;\r\n	height: 20px;\r\n	border: none;\r\n	padding: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	text-align: center;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n}\r\n#TipBox .close-button:hover {\r\n	text-shadow: 1px 1px #96a7c7;\r\n}\r\n";
+}));
+// src/UI/Components/TipBox/TipBox.js
+function msg$3([id, defaultText]) {
+	return DB.getMessage(id, defaultText);
+}
+/**
+* A bitmap from the GRF, as a data URI and its size
+*
+* @param {string} path - under data/
+* @return {Promise<{uri: string, width: number, height: number}|null>}
+*/
+function loadBitmap$1(path) {
+	if (_bitmapsGeneration !== TipBoxManager.generation) {
+		_bitmaps$1.clear();
+		_bitmapsGeneration = TipBoxManager.generation;
+	}
+	if (_bitmaps$1.has(path)) return Promise.resolve(_bitmaps$1.get(path));
+	return new Promise((resolve) => {
+		const done = (value) => {
+			_bitmaps$1.set(path, value);
+			resolve(value);
+		};
+		Client.loadFile(path, (uri) => {
+			if (typeof uri !== "string") {
+				done(null);
+				return;
+			}
+			const image = new Image();
+			image.onload = () => done({
+				uri,
+				width: image.width,
+				height: image.height
+			});
+			image.onerror = () => done(null);
+			image.src = uri;
+		}, () => done(null));
+	});
+}
+/** A bitmap under the interface folder */
+function loadInterface(path) {
+	return loadBitmap$1(DB.INTERFACE_PATH + path);
+}
+/** A tip's bitmap: its name is under texture\, from 유저인터페이스\ on */
+function textureFile(name) {
+	return "data/texture/" + name.replace(/\\/g, "/");
+}
+/** An element's picture */
+function paint(element, path) {
+	loadInterface(path).then((bitmap) => {
+		element.style.backgroundImage = bitmap ? `url(${bitmap.uri})` : "";
+	});
+}
+/**
+* The element that has the focus, inside shadow roots
+*
+* @return {Element|null}
+*/
+function focusedElement() {
+	let element = document.activeElement;
+	while (element && element.shadowRoot && element.shadowRoot.activeElement) element = element.shadowRoot.activeElement;
+	return element;
+}
+/**
+* The tips, read once per client data, their text in the player's codepage
+*
+* @return {Promise<boolean>}
+*/
+function loadTips() {
+	return TipBoxManager.load(void 0, { charset: DB.userCharpage || null });
+}
+/**
+* WrapPlainText, for a title: a line after `width` characters, broken after
+* the last spaces before that when there are some
+*
+* @param {string} text
+* @param {number} width
+* @return {string[]}
+*/
+function wrapPlainText(text, width) {
+	const lines = [];
+	let start = 0;
+	let breakAt = 0;
+	let limit = width;
+	let i = 0;
+	while (i < text.length) {
+		i++;
+		while (text[i] === " ") {
+			i++;
+			breakAt = i;
+		}
+		if (i >= limit) {
+			if (breakAt > start) {
+				lines.push(text.slice(start, breakAt));
+				start = breakAt;
+			} else {
+				lines.push(text.slice(start, i));
+				start = i;
+			}
+			limit = start + width;
+		}
+	}
+	if (start < i) lines.push(text.slice(start, i));
+	return lines;
+}
+/**
+* Sub7ACF50 needs the picture's size: load it, then lay it out and draw it
+*/
+function loadPicture() {
+	const tip = TipBoxManager.currentEntry;
+	if (!tip.bitmapName) {
+		TipBoxManager.layoutImage();
+		drawPicture();
+		return;
+	}
+	const name = tip.bitmapName;
+	const sizes = /* @__PURE__ */ new Map();
+	TipBoxManager.layoutImage((path, kind) => {
+		sizes.set(path, kind);
+		return null;
+	});
+	const [[path, kind]] = sizes;
+	if (kind !== TIP_IMAGE.BITMAP) {
+		TipBoxManager.image.kind = TIP_IMAGE.NONE;
+		drawPicture();
+		return;
+	}
+	loadBitmap$1(textureFile(path)).then((bitmap) => {
+		if (TipBoxManager.currentEntry.bitmapName !== name) return;
+		TipBoxManager.layoutImage(() => bitmap && {
+			width: bitmap.width,
+			height: bitmap.height
+		});
+		drawPicture(bitmap);
+	});
+}
+/**
+* UITipboxWnd::Paint's picture: the search's state while it shows, else the
+* tip's bitmap (as it is at (1, 17) when centred at 100%, else scaled), else
+* img_noImage
+*
+* @param {object} [bitmap]
+*/
+function drawPicture(bitmap) {
+	const picture = _root$13.querySelector(".picture");
+	picture.textContent = "";
+	const place = (uri, x, y) => {
+		const img = document.createElement("img");
+		img.src = uri;
+		img.style.left = `${x}px`;
+		img.style.top = `${y}px`;
+		picture.appendChild(img);
+		return img;
+	};
+	if (_searching) {
+		loadInterface(TipBoxManager.hasSearchResults() ? "tipbox/img_loading.bmp" : "tipbox/img_NoSearchResults.bmp").then((state) => state && _searching && place(state.uri, 1, 17));
+		return;
+	}
+	const tip = TipBoxManager.currentEntry;
+	const image = TipBoxManager.image;
+	if (image.kind === TIP_IMAGE.BITMAP) {
+		if (!bitmap) return;
+		if (tip.imageCell === 5 && tip.imageScalePercent === 100) {
+			place(bitmap.uri, 1, 17);
+			return;
+		}
+		const clip = document.createElement("div");
+		clip.className = "clip";
+		clip.style.left = `${Math.trunc(image.x)}px`;
+		clip.style.top = `${Math.trunc(image.y)}px`;
+		clip.style.width = `${Math.trunc(image.width)}px`;
+		clip.style.height = `${Math.trunc(image.height)}px`;
+		const img = document.createElement("img");
+		img.src = bitmap.uri;
+		img.style.left = `${-image.clipX}px`;
+		img.style.top = `${-image.clipY}px`;
+		img.style.width = `${image.width}px`;
+		img.style.height = `${image.height}px`;
+		clip.appendChild(img);
+		picture.appendChild(clip);
+		return;
+	}
+	if (image.kind === TIP_IMAGE.NONE) loadInterface("tipbox/img_noImage.bmp").then((none) => none && TipBoxManager.image.kind === TIP_IMAGE.NONE && !_searching && place(none.uri, 1, 17));
+}
+/**
+* BuildAnimations: each effect from its start, a dot trail as its dots
+* (duration of them, 5 by default) along its line
+*/
+function buildAnimations() {
+	_animations$1 = [];
+	_dots = [];
+	const now = performance.now();
+	for (const image of TipBoxManager.currentEntry.images) if (image.kind === 6) {
+		const dx = image.toX - image.fromX;
+		const dy = image.toY - image.fromY;
+		const count = image.duration !== 0 ? Math.trunc(image.duration) : 5;
+		for (let step = 0; step < count; ++step) _dots.push({
+			x: step * dx / count + image.fromX,
+			y: step * dy / count + image.fromY,
+			visible: false
+		});
+	} else _animations$1.push({
+		kind: image.kind,
+		x: image.fromX,
+		y: image.fromY,
+		moveStart: now,
+		blink: image.blink,
+		blinkStart: now,
+		fromX: image.fromX,
+		fromY: image.fromY,
+		toX: image.toX,
+		toY: image.toY,
+		duration: image.duration,
+		visible: true
+	});
+	_buildTime = now;
+	_frameTime = now;
+	cancelAnimationFrame(_frame);
+	_frame = 0;
+	drawEffects();
+	if (_animations$1.length || _dots.length) _frame = requestAnimationFrame(processEffects);
+}
+/**
+* OnProcess: AdvanceDots, UpdateBlinkingAnimations,
+* UpdateMovingAnimations, each frame
+*/
+function processEffects() {
+	const now = performance.now();
+	if (_frameTime - _buildTime >= 300) {
+		_buildTime = now;
+		for (let i = 0; i < _dots.length; ++i) {
+			if (!_dots[i].visible) {
+				_dots[i].visible = true;
+				break;
+			}
+			if (i === _dots.length - 1) _dots.forEach((dot) => dot.visible = false);
+		}
+	}
+	for (const animation of _animations$1) {
+		if (animation.blink !== 0 && _frameTime - animation.blinkStart >= 500) {
+			animation.visible = true;
+			if (_frameTime - animation.blinkStart >= 1e3) {
+				animation.visible = false;
+				animation.blinkStart = _frameTime;
+			}
+		}
+		if (animation.fromX !== animation.toX || animation.fromY !== animation.toY) {
+			const step = (now - _frameTime) * .001;
+			if (_frameTime - animation.moveStart >= animation.duration * 1e3) {
+				animation.x = animation.fromX;
+				animation.y = animation.fromY;
+				animation.moveStart = _frameTime;
+			} else {
+				animation.x += (animation.toX - animation.fromX) * step / animation.duration;
+				animation.y += (animation.toY - animation.fromY) * step / animation.duration;
+			}
+		}
+	}
+	_frameTime = now;
+	drawEffects();
+	_frame = requestAnimationFrame(processEffects);
+}
+/**
+* PaintAnimations: ico_effect<kind> for each effect shown, ico_effect6 for
+* each dot shown
+*/
+function drawEffects() {
+	const effects = _root$13.querySelector(".effects");
+	const wanted = [];
+	for (const animation of _animations$1) if (animation.visible) wanted.push([
+		`tipbox/ico_effect${animation.kind}.bmp`,
+		animation.x,
+		animation.y
+	]);
+	for (const dot of _dots) if (dot.visible) wanted.push([
+		"tipbox/ico_effect6.bmp",
+		dot.x,
+		dot.y
+	]);
+	while (effects.children.length > wanted.length) effects.lastChild.remove();
+	wanted.forEach(([path, x, y], i) => {
+		let img = effects.children[i];
+		if (!img) {
+			img = document.createElement("img");
+			effects.appendChild(img);
+		}
+		img.style.left = `${Math.trunc(x)}px`;
+		img.style.top = `${Math.trunc(y)}px`;
+		const bitmap = _bitmaps$1.get(DB.INTERFACE_PATH + path);
+		if (bitmap) {
+			if (img.dataset.path !== path) {
+				img.dataset.path = path;
+				img.src = bitmap.uri;
+			}
+		} else if (bitmap === void 0) loadInterface(path);
+	});
+}
+/**
+* SetPageButtonEnabled: bt_arrow*_on, or bt_arrow*_off when disabled
+*/
+function setPageButtons(previous, next) {
+	_previousEnabled = previous;
+	_nextEnabled = next;
+	const prev = _root$13.querySelector(".arrow.prev");
+	const following = _root$13.querySelector(".arrow.next");
+	prev.setAttribute("aria-disabled", String(!previous));
+	following.setAttribute("aria-disabled", String(!next));
+	paint(prev, `tipbox/bt_arrowL_${previous ? "on" : "off"}.bmp`);
+	paint(following, `tipbox/bt_arrowR_${next ? "on" : "off"}.bmp`);
+}
+/**
+* The tip tag button: enabled for a tip that can be tagged
+*/
+function setTagEnabled(enabled) {
+	_tagEnabled = !!enabled;
+	setTagState("normal");
+}
+function setTagState(state) {
+	_tagState = state;
+	paint(_root$13.querySelector(".tag"), `tipbox/bt_tagcatch_${_tagEnabled ? _tagState : "disabled"}.bmp`);
+}
+function drawStartup() {
+	paint(_root$13.querySelector(".startup .box"), `tipbox/${_preferences$28.showAtStartup ? "checkBox_check" : "checkBox"}.bmp`);
+}
+function drawResultSelection() {
+	_root$13.querySelectorAll(".results .row").forEach((row) => {
+		row.classList.toggle("selected", Number(row.dataset.index) === _selectedResult);
+	});
+}
+var MSI$10, WIDTH$4, HEIGHT$11, TITLE_WRAP, TipBox, _preferences$28, _startupChecked, _bitmaps$1, _bitmapsGeneration, _root$13, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
+var init_TipBox = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	init_Preferences$1();
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_TipBoxManager();
+	init_TipTag();
+	init_TextMarkup();
+	init_TextLinks();
+	init_Elements();
+	init_TipBox$2();
+	init_TipBox$1();
+	MSI$10 = {
+		TIPBOX: [3238, "Tip Box"],
+		ENTER_THE_SEARCH_WORD: [3253, "Please enter a search word."],
+		TIPBOX_START_OPEN: [3939, "Open the Tip Box at start-up"],
+		BOOK_CLOSE: [1299, "Close"],
+		TIPTAG_FOCUS_WARNING: [4194, "Please select a chat window to insert the tip tag."]
+	};
+	WIDTH$4 = 480;
+	HEIGHT$11 = 365;
+	TITLE_WRAP = 30;
+	TipBox = new GUIComponent("TipBox", TipBox_default$1 + LINK_CSS);
+	TipBox.render = () => TipBox_default$2;
+	_preferences$28 = Preferences.get("TipBox", { showAtStartup: true }, 1);
+	_startupChecked = false;
+	_bitmaps$1 = /* @__PURE__ */ new Map();
+	_bitmapsGeneration = 0;
+	_root$13 = null;
+	_searching = false;
+	_previousEnabled = false;
+	_nextEnabled = false;
+	_tagEnabled = false;
+	_tagState = "normal";
+	_selectedResult = -1;
+	_frame = 0;
+	_animations$1 = [];
+	_dots = [];
+	_buildTime = 0;
+	_frameTime = 0;
+	TipBox.init = function init() {
+		_root$13 = this.getRoot();
+		const q = (selector) => _root$13.querySelector(selector);
+		this.draggable(q(".titlebar"));
+		q(".titlebar .title").textContent = msg$3(MSI$10.TIPBOX);
+		q(".titlebar .close").addEventListener("click", () => this.close());
+		q(".close-button span").textContent = msg$3(MSI$10.BOOK_CLOSE);
+		q(".close-button").addEventListener("click", () => this.close());
+		const search = q(".search");
+		search.placeholder = msg$3(MSI$10.ENTER_THE_SEARCH_WORD);
+		search.addEventListener("keydown", (event) => {
+			event.stopPropagation();
+			if (event.isComposing || event.keyCode === 229) return;
+			if (event.key === "Enter") {
+				event.preventDefault();
+				this.find();
+			} else if (event.key === "Escape") search.blur();
+		});
+		q(".find").addEventListener("click", () => this.find());
+		for (const [selector, action] of [[".arrow.prev", () => this.previousPage()], [".arrow.next", () => this.nextPage()]]) {
+			const arrow = q(selector);
+			arrow.addEventListener("click", action);
+			arrow.addEventListener("keydown", (event) => {
+				if (event.key === "Enter" || event.key === " ") event.stopPropagation();
+			});
+		}
+		const tag = q(".tag");
+		tag.addEventListener("mouseenter", () => setTagState("mouseon"));
+		tag.addEventListener("mouseleave", () => setTagState("normal"));
+		tag.addEventListener("mousedown", (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			this.focus();
+			if (_tagEnabled) setTagState("pressed");
+		});
+		tag.addEventListener("mouseup", () => setTagState("mouseon"));
+		tag.addEventListener("click", () => this.catchTipTag());
+		q(".startup .label").textContent = msg$3(MSI$10.TIPBOX_START_OPEN);
+		q(".startup").addEventListener("click", () => {
+			_preferences$28.showAtStartup = !_preferences$28.showAtStartup;
+			_preferences$28.save();
+			drawStartup();
+		});
+		const results = q(".results");
+		results.addEventListener("mousedown", (event) => {
+			const row = event.target.closest(".row");
+			_selectedResult = row ? Number(row.dataset.index) : -1;
+			drawResultSelection();
+		});
+		results.addEventListener("dblclick", (event) => {
+			const row = event.target.closest(".row");
+			if (row) this.openResult(Number(row.dataset.id));
+		});
+		q(".viewer").addEventListener("click", onLinkClick);
+	};
+	MAX_TAGS = 3;
+	/**
+	* ID_CATCH_TIP_TAG: the tip as a tag at the end of the chat or whisper line
+	* being written; with no line being written, a warning in the chat
+	*/
+	TipBox.catchTipTag = function catchTipTag() {
+		if (!_tagEnabled) return;
+		const focused = focusedElement();
+		if (!(focused && (focused.isContentEditable || focused.tagName === "INPUT" || focused.tagName === "TEXTAREA"))) {
+			const ChatBox = UIManager.getComponent("ChatBox");
+			ChatBox.addText(msg$3(MSI$10.TIPTAG_FOCUS_WARNING), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
+			return;
+		}
+		if (!focused.matches(".input-chatbox, .input-whisper")) return;
+		const tags = [...focused.querySelectorAll("span.item-link")];
+		const id = TipBoxManager.currentTipId;
+		const tip = tipTagTitle(id);
+		if (tags.length >= MAX_TAGS || !tip) return;
+		const link = createTipTag(id);
+		const span = document.createElement("span");
+		span.className = "item-link";
+		span.dataset.item = link;
+		span.style.color = TIP_TAG_COLOR;
+		span.textContent = `<${tip.label}>`;
+		focused.appendChild(span);
+		window.getSelection().collapse(focused, focused.childNodes.length);
+		focused.focus();
+	};
+	/**
+	* UIWindowMgr::MakeWindow(WID_TIPBOXWND): made centred on a 640 wide
+	* screen, 120px across, at 120/480 of the height, with a random tip
+	* (OnCreate). Once made, only shown.
+	*
+	* @return {Promise<boolean>} whether there is a tip box
+	*/
+	TipBox.ensure = async function ensure() {
+		if (!await loadTips()) return false;
+		if (!this.__active) {
+			this.append();
+			const width = Renderer.width || window.innerWidth;
+			const height = Renderer.height || window.innerHeight;
+			this._host.style.left = `${Math.trunc((width - 640) / 2) + 120}px`;
+			this._host.style.top = `${Math.trunc(height * 120 / 480)}px`;
+			this._fixPositionOverflow();
+			this.create();
+		}
+		return true;
+	};
+	/**
+	* UITipboxWnd::OnCreate's state: a random tip, page buttons set for it
+	*/
+	TipBox.create = function create() {
+		_root$13.querySelector(".search").value = "";
+		TipBoxManager.selectRandomTip();
+		this.refreshTip();
+		setPageButtons(false, !TipBoxManager.isLastPage());
+		drawStartup();
+	};
+	/**
+	* CloseWindow(WID_TIPBOXWND)
+	*/
+	TipBox.close = function close() {
+		this.remove();
+	};
+	TipBox.onRemove = function onRemove() {
+		cancelAnimationFrame(_frame);
+		_frame = 0;
+	};
+	/**
+	* HK_TIPBOX (Alt + D), /tip, the menu button: close it, or open it
+	*/
+	TipBox.toggle = function toggle() {
+		if (this.__active) this.close();
+		else this.ensure();
+	};
+	TipBox.onShortCut = function onShortCut(key) {
+		if (key.cmd === "TOGGLE") this.toggle();
+	};
+	/**
+	* UITipboxWnd::ShowTip: opened on that tip (a <TIPBOX> link, ZC_UI_OPEN
+	* TIPBOX_UI), brought to the front
+	*
+	* @param {number} id
+	*/
+	TipBox.showTip = async function showTip(id) {
+		if (!await this.ensure()) return;
+		TipBoxManager.selectTip(id);
+		this.refreshPageButtons();
+		this.focus();
+	};
+	/**
+	* CGameMode::OnInit, on each map: the tips read, and on the first map the
+	* tip box when "show at start-up" is ticked
+	*/
+	TipBox.onFirstMap = function onFirstMap() {
+		loadTips();
+		if (_startupChecked) return;
+		_startupChecked = true;
+		if (_preferences$28.showAtStartup) this.ensure();
+	};
+	/**
+	* ID_REFRESH_TIP: back to page 1, then RefreshTip
+	*/
+	TipBox.refreshPageButtons = function refreshPageButtons() {
+		setPageButtons(false, !TipBoxManager.isLastPage());
+		this.refreshTip();
+	};
+	/**
+	* ID_NEXT
+	*/
+	TipBox.nextPage = function nextPage() {
+		if (!_nextEnabled) return;
+		TipBoxManager.paragraphIndex = Math.max(0, TipBoxManager.paragraphIndex) + 1;
+		setPageButtons(true, !TipBoxManager.isLastPage());
+		this.refreshTip();
+	};
+	/**
+	* ID_PREV
+	*/
+	TipBox.previousPage = function previousPage() {
+		if (!_previousEnabled) return;
+		const page = Math.max(0, TipBoxManager.paragraphIndex);
+		TipBoxManager.paragraphIndex = page - 1;
+		setPageButtons(page !== 1, true);
+		this.refreshTip();
+	};
+	/**
+	* ID_FIND: the titles that have the search word, in place of the page; the
+	* word is cleared
+	*/
+	TipBox.find = function find() {
+		const search = _root$13.querySelector(".search");
+		const keyword = search.value;
+		if (!keyword) return;
+		_searching = true;
+		search.value = "";
+		_root$13.querySelector(".viewer .text").textContent = "";
+		_root$13.querySelector(".tip-title.first").textContent = "";
+		_root$13.querySelector(".tip-title.second").textContent = "";
+		_root$13.querySelector(".page .current").textContent = "";
+		_root$13.querySelector(".page .total").textContent = "";
+		setPageButtons(false, false);
+		setTagEnabled(false);
+		_animations$1 = [];
+		_dots = [];
+		const results = _root$13.querySelector(".results");
+		results.textContent = "";
+		_selectedResult = -1;
+		TipBoxManager.search(keyword).forEach((id) => {
+			const title = trimTitle(TipBoxManager.getTip(id).title);
+			if (title) {
+				const row = document.createElement("div");
+				row.className = "row";
+				row.dataset.index = String(results.children.length);
+				row.dataset.id = String(id);
+				row.textContent = title;
+				results.appendChild(row);
+			}
+		});
+		results.scrollTop = 0;
+		results.style.display = "block";
+		drawPicture();
+		drawEffects();
+	};
+	/**
+	* ID_OK: a search result, double-clicked
+	*
+	* @param {number} id
+	*/
+	TipBox.openResult = function openResult(id) {
+		TipBoxManager.selectTip(id);
+		this.refreshPageButtons();
+	};
+	/**
+	* UITipboxWnd::RefreshTip, then OnProcess's refresh: the page number, the
+	* title on one or two lines (the page below it), the page's lines, the
+	* effects started again
+	*/
+	TipBox.refreshTip = function refreshTip() {
+		if (!_root$13) return;
+		_searching = false;
+		_root$13.querySelector(".results").style.display = "none";
+		const tip = TipBoxManager.currentEntry;
+		const index = Math.max(0, TipBoxManager.paragraphIndex);
+		_root$13.querySelector(".page .current").textContent = String(index + 1);
+		_root$13.querySelector(".page .total").textContent = "/" + tip.paragraphs.length;
+		setTagEnabled(tip.searchable);
+		const lines = wrapPlainText(trimTitle(tip.title), TITLE_WRAP);
+		const first = _root$13.querySelector(".tip-title.first");
+		const second = _root$13.querySelector(".tip-title.second");
+		first.textContent = lines[0] || "";
+		second.textContent = lines.length > 1 ? lines[1] : "";
+		const viewer = _root$13.querySelector(".viewer");
+		if (lines.length > 1) {
+			viewer.style.top = "90px";
+			viewer.style.height = "225px";
+		} else {
+			viewer.style.top = "70px";
+			viewer.style.height = "245px";
+		}
+		if (lines.length) {
+			const text = viewer.querySelector(".text");
+			text.textContent = "";
+			for (const line of String(tip.paragraphs[index] || "").split("\n")) {
+				const div = document.createElement("div");
+				div.className = "line";
+				div.innerHTML = markupToHtml(line);
+				text.appendChild(div);
+			}
+			viewer.scrollTop = 0;
+		}
+		buildAnimations();
+		loadPicture();
+	};
+	TipBox.WIDTH = WIDTH$4;
+	TipBox.HEIGHT = HEIGHT$11;
+	TipBox_default = UIManager.addComponent(TipBox);
 }));
 // src/UI/Components/BasicInfo/BasicInfoCommon.js
 function createBasicInfo(config) {
@@ -248467,6 +249649,9 @@ function createBasicInfo(config) {
 				break;
 			case "repute":
 				Reputation_default.toggle();
+				break;
+			case "tipbox":
+				TipBox_default.toggle();
 				break;
 			case "agency": if (PacketVerManager_default.value >= 20191204) AdventurerAgency_default.toggle();
 		}
@@ -248786,6 +249971,7 @@ var init_BasicInfoCommon = __esmMin((() => {
 	init_Quest$1();
 	init_Achievement$1();
 	init_Reputation();
+	init_TipBox();
 	init_AdventurerAgency();
 }));
 // src/UI/Components/BasicInfo/BasicInfoV1/BasicInfoV1.js
@@ -248905,11 +250091,7 @@ var init_BasicInfoV4 = __esmMin((() => {
 		buttonsEvent: "click",
 		buttonKeyBy: "id",
 		hasToolbarToggle: true,
-		hideIds: [
-			"battle",
-			"replay",
-			"tipbox"
-		],
+		hideIds: ["battle", "replay"],
 		barScale: 1.27
 	});
 }));
@@ -248943,11 +250125,7 @@ var init_BasicInfoV5 = __esmMin((() => {
 		buttonsEvent: "click",
 		buttonKeyBy: "id",
 		hasToolbarToggle: true,
-		hideIds: [
-			"battle",
-			"replay",
-			"tipbox"
-		],
+		hideIds: ["battle", "replay"],
 		barScale: 1.27,
 		hasApBar: true
 	});
@@ -257363,6 +258541,31 @@ function openQuest(info) {
 	if (typeof Quest.showQuestInfo === "function") Quest.showQuestInfo(questID);
 }
 /**
+* Tip: the tip box on that tip (UITipboxWnd::ShowTip). Looked up when
+* clicked: the tip box uses these links.
+*
+* @param {string} info - the tip id
+*/
+function openTip(info) {
+	const id = parseInt(info, 10);
+	if (!id) return;
+	const TipBox = UIManager.getComponent("TipBox");
+	if (typeof TipBox.showTip === "function") TipBox.showTip(id);
+}
+/**
+* A tip tag in a chat line (UIItemTagButton with a tip): the tip box on
+* that tip
+*
+* @param {MouseEvent} event
+* @return {boolean} whether the click was on a tip tag
+*/
+function onTipTagClick(event) {
+	const tag = event.target && event.target.closest && event.target.closest(".tip-link");
+	if (!tag) return false;
+	openTip(tag.dataset.tip);
+	return true;
+}
+/**
 * Handle a click on a markup link
 *
 * @param {MouseEvent} event
@@ -257381,6 +258584,9 @@ function onLinkClick(event) {
 			break;
 		case "quest":
 			openQuest(info);
+			break;
+		case "tip":
+			openTip(info);
 			break;
 		case "url": openUrl(info);
 	}
@@ -264847,6 +266053,7 @@ var init_ProcessCommand = __esmMin((() => {
 	init_CloudWeatherEffect();
 	init_ChatBox();
 	init_Navigation();
+	init_TipBox();
 	init_AdventurerAgency();
 	init_RankingTypes();
 	aliases = {};
@@ -265577,6 +266784,12 @@ var init_ProcessCommand = __esmMin((() => {
 					});
 					return;
 				}
+			}
+		},
+		tip: {
+			description: "Open or close the tip box.",
+			callback: function() {
+				TipBox_default.toggle();
 			}
 		},
 		agency: {
@@ -433659,6 +434872,7 @@ function createDBServices(DB) {
 				signBoards.resetSignBoardData();
 				resetMapSkyData();
 				ExternalSettings.reset();
+				TipBoxManager.reset();
 			},
 			setMapAlias,
 			MemoryManager,
@@ -433771,6 +434985,7 @@ var init_DBServices = __esmMin((() => {
 	init_LuaAliases();
 	init_LuaTableLoader();
 	init_LuaRuntime();
+	init_TipBoxManager();
 	init_OwnerNameResolver();
 	init_EmblemLoader();
 	init_SystemDatabase();
@@ -441726,6 +442941,7 @@ function bindMouseEvents() {
 		"select",
 		"textarea",
 		".item-link",
+		".tip-link",
 		".draggable",
 		".ro-custom-scrollbar",
 		".ro-custom-scrollbar *"
@@ -442755,6 +443971,7 @@ function setupShadowCursorEvents(component) {
 		"textarea",
 		".checkbox",
 		".item-link",
+		".tip-link",
 		".draggable",
 		".ro-custom-scrollbar",
 		".ro-custom-scrollbar *"
@@ -455831,6 +457048,8 @@ function onPlayerMessage(pkt) {
 	ChatBox_default.addText(pkt.msg, ChatBox_default.TYPE.PUBLIC | ChatBox_default.TYPE.SELF, ChatBox_default.FILTER.PUBLIC_CHAT, null, false);
 	if (SessionStorage_default.Entity) {
 		pkt.msg = pkt.msg.replace(/<ITEMLINK>.*?<\/ITEMLINK>|<ITEML>.*?<\/ITEML>|<ITEM>.*?<\/ITEM>/gi, function(match) {
+			const tip = tipTagText(match);
+			if (tip !== null) return tip;
 			return "<" + DB.getItemNameFromLink(match) + ">";
 		});
 		SessionStorage_default.Entity.dialog.set(pkt.msg);
@@ -456428,6 +457647,7 @@ function MainEngine$11() {
 }
 var init_Main = __esmMin((() => {
 	init_DBManager();
+	init_TipTag();
 	init_StatusProperty();
 	init_EffectConst();
 	init_SessionStorage();
@@ -463984,6 +465204,8 @@ function onEntityTalk(pkt) {
 	ChatBox_default.addText(pkt.msg, type, ChatBox_default.FILTER.PUBLIC_CHAT, null, false);
 	if (entity) {
 		pkt.msg = pkt.msg.replace(/<ITEMLINK>.*?<\/ITEMLINK>|<ITEML>.*?<\/ITEML>|<ITEM>.*?<\/ITEM>/gi, function(match) {
+			const tip = tipTagText(match);
+			if (tip !== null) return tip;
 			return "<" + DB.getItemNameFromLink(match) + ">";
 		});
 		entity.dialog.set(pkt.msg);
@@ -465494,6 +466716,7 @@ function EntityEngine() {
 var MER_TALK_STATUS, EF_NEW_ROLLINGCUTTER_COUNT_01, EF_MINEFFECT_ROLLINGCUTTER_01, FREEZE_ON_CAST, CAST_FRAME_SEQUENCE, SkillNameDisplayExclude, SkillBlueCombo, C_MULTIHIT_DELAY, KEEP_SKILL_ATTACK_SPEED, AVG_ATTACK_SPEED, AVG_ATTACKED_SPEED, DEFAULT_ZERO_MT, ACT_TICK_MS, ST_DANCE, ST_SING, clanEmblems;
 var init_Entity = __esmMin((() => {
 	init_DBManager();
+	init_TipTag();
 	init_SkillConst();
 	init_SkillInfo();
 	init_StatusConst();
@@ -475338,6 +476561,9 @@ function onUIOpen(pkt) {
 				StylingShop_default.open();
 			}
 			break;
+		case 5:
+			TipBox_default.showTip(pkt.data);
+			break;
 		case 7:
 			if (Configs.get("enableCheckAttendance") && PacketVerManager_default.value >= 20180307) {
 				CheckAttendance_default.prepare();
@@ -475390,6 +476616,7 @@ var init_UIOpen = __esmMin((() => {
 	init_NpcBox();
 	init_NpcMenu();
 	init_StylingShop();
+	init_TipBox();
 }));
 // src/Engine/MapEngine/Quest.js
 /**
@@ -477317,6 +478544,7 @@ function onMapChange(pkt) {
 		if (Configs.get("enableCashShop")) CashShopIcon_default.append();
 		if (Configs.get("enableCheckAttendance") && PacketVerManager_default.value >= 20180307) CheckAttendance_default.append();
 		Plugins.init();
+		TipBox_default.onFirstMap();
 		Network.sendPacket(new PACKET.CZ.NOTIFY_ACTORINIT());
 		if (SessionStorage_default.ratesInfo) {
 			Announce_default.append();
@@ -477799,6 +479027,7 @@ var init_MapEngine = __esmMin((() => {
 	init_MiniMap();
 	init_SkillList();
 	init_Quest$1();
+	init_TipBox();
 	init_PlayerViewEquip();
 	init_JoystickUI();
 	init_CashShopIcon();
