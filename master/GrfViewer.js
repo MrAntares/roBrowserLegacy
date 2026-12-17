@@ -82366,7 +82366,7 @@ var init_Controls = __esmMin((() => {
 	}, 1);
 }));
 // src/Vendors/gl-matrix.js
-var exports$3, GLMAT_EPSILON, GLMAT_ARRAY_TYPE, GLMAT_RANDOM, glMatrix, vec2$4, vec3$10, vec4$11, mat2$1, mat2d, mat3$5, mat4$26, quat$2;
+var exports$3, GLMAT_EPSILON, GLMAT_ARRAY_TYPE, GLMAT_RANDOM, glMatrix, vec2$4, vec3$9, vec4$10, mat2$1, mat2d, mat3$5, mat4$26, quat$2;
 var init_gl_matrix$1 = __esmMin((() => {
 	exports$3 = {};
 	if (!GLMAT_EPSILON) GLMAT_EPSILON = 1e-6;
@@ -82808,13 +82808,13 @@ var init_gl_matrix$1 = __esmMin((() => {
 		return "vec2(" + a[0] + ", " + a[1] + ")";
 	};
 	if (typeof exports$3 !== "undefined") exports$3.vec2 = vec2$4;
-	vec3$10 = {};
+	vec3$9 = {};
 	/**
 	* Creates a new, empty vec3
 	*
 	* @returns {vec3} a new 3D vector
 	*/
-	vec3$10.create = function() {
+	vec3$9.create = function() {
 		var out = new GLMAT_ARRAY_TYPE(3);
 		out[0] = 0;
 		out[1] = 0;
@@ -82827,7 +82827,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec3} a vector to clone
 	* @returns {vec3} a new 3D vector
 	*/
-	vec3$10.clone = function(a) {
+	vec3$9.clone = function(a) {
 		var out = new GLMAT_ARRAY_TYPE(3);
 		out[0] = a[0];
 		out[1] = a[1];
@@ -82842,7 +82842,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} z Z component
 	* @returns {vec3} a new 3D vector
 	*/
-	vec3$10.fromValues = function(x, y, z) {
+	vec3$9.fromValues = function(x, y, z) {
 		var out = new GLMAT_ARRAY_TYPE(3);
 		out[0] = x;
 		out[1] = y;
@@ -82856,7 +82856,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec3} a the source vector
 	* @returns {vec3} out
 	*/
-	vec3$10.copy = function(out, a) {
+	vec3$9.copy = function(out, a) {
 		out[0] = a[0];
 		out[1] = a[1];
 		out[2] = a[2];
@@ -82871,7 +82871,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} z Z component
 	* @returns {vec3} out
 	*/
-	vec3$10.set = function(out, x, y, z) {
+	vec3$9.set = function(out, x, y, z) {
 		out[0] = x;
 		out[1] = y;
 		out[2] = z;
@@ -82885,7 +82885,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec3} b the second operand
 	* @returns {vec3} out
 	*/
-	vec3$10.add = function(out, a, b) {
+	vec3$9.add = function(out, a, b) {
 		out[0] = a[0] + b[0];
 		out[1] = a[1] + b[1];
 		out[2] = a[2] + b[2];
@@ -82899,7 +82899,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec3} b the second operand
 	* @returns {vec3} out
 	*/
-	vec3$10.subtract = function(out, a, b) {
+	vec3$9.subtract = function(out, a, b) {
 		out[0] = a[0] - b[0];
 		out[1] = a[1] - b[1];
 		out[2] = a[2] - b[2];
@@ -82909,7 +82909,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec3.subtract}
 	* @function
 	*/
-	vec3$10.sub = vec3$10.subtract;
+	vec3$9.sub = vec3$9.subtract;
 	/**
 	* Multiplies two vec3's
 	*
@@ -82918,7 +82918,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec3} b the second operand
 	* @returns {vec3} out
 	*/
-	vec3$10.multiply = function(out, a, b) {
+	vec3$9.multiply = function(out, a, b) {
 		out[0] = a[0] * b[0];
 		out[1] = a[1] * b[1];
 		out[2] = a[2] * b[2];
@@ -82928,7 +82928,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec3.multiply}
 	* @function
 	*/
-	vec3$10.mul = vec3$10.multiply;
+	vec3$9.mul = vec3$9.multiply;
 	/**
 	* Divides two vec3's
 	*
@@ -82937,7 +82937,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec3} b the second operand
 	* @returns {vec3} out
 	*/
-	vec3$10.divide = function(out, a, b) {
+	vec3$9.divide = function(out, a, b) {
 		out[0] = a[0] / b[0];
 		out[1] = a[1] / b[1];
 		out[2] = a[2] / b[2];
@@ -82947,7 +82947,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec3.divide}
 	* @function
 	*/
-	vec3$10.div = vec3$10.divide;
+	vec3$9.div = vec3$9.divide;
 	/**
 	* Returns the minimum of two vec3's
 	*
@@ -82956,7 +82956,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec3} b the second operand
 	* @returns {vec3} out
 	*/
-	vec3$10.min = function(out, a, b) {
+	vec3$9.min = function(out, a, b) {
 		out[0] = Math.min(a[0], b[0]);
 		out[1] = Math.min(a[1], b[1]);
 		out[2] = Math.min(a[2], b[2]);
@@ -82970,7 +82970,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec3} b the second operand
 	* @returns {vec3} out
 	*/
-	vec3$10.max = function(out, a, b) {
+	vec3$9.max = function(out, a, b) {
 		out[0] = Math.max(a[0], b[0]);
 		out[1] = Math.max(a[1], b[1]);
 		out[2] = Math.max(a[2], b[2]);
@@ -82984,7 +82984,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} b amount to scale the vector by
 	* @returns {vec3} out
 	*/
-	vec3$10.scale = function(out, a, b) {
+	vec3$9.scale = function(out, a, b) {
 		out[0] = a[0] * b;
 		out[1] = a[1] * b;
 		out[2] = a[2] * b;
@@ -82999,7 +82999,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} scale the amount to scale b by before adding
 	* @returns {vec3} out
 	*/
-	vec3$10.scaleAndAdd = function(out, a, b, scale) {
+	vec3$9.scaleAndAdd = function(out, a, b, scale) {
 		out[0] = a[0] + b[0] * scale;
 		out[1] = a[1] + b[1] * scale;
 		out[2] = a[2] + b[2] * scale;
@@ -83012,7 +83012,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec3} b the second operand
 	* @returns {Number} distance between a and b
 	*/
-	vec3$10.distance = function(a, b) {
+	vec3$9.distance = function(a, b) {
 		var x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2];
 		return Math.sqrt(x * x + y * y + z * z);
 	};
@@ -83020,7 +83020,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec3.distance}
 	* @function
 	*/
-	vec3$10.dist = vec3$10.distance;
+	vec3$9.dist = vec3$9.distance;
 	/**
 	* Calculates the squared euclidian distance between two vec3's
 	*
@@ -83028,7 +83028,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec3} b the second operand
 	* @returns {Number} squared distance between a and b
 	*/
-	vec3$10.squaredDistance = function(a, b) {
+	vec3$9.squaredDistance = function(a, b) {
 		var x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2];
 		return x * x + y * y + z * z;
 	};
@@ -83036,14 +83036,14 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec3.squaredDistance}
 	* @function
 	*/
-	vec3$10.sqrDist = vec3$10.squaredDistance;
+	vec3$9.sqrDist = vec3$9.squaredDistance;
 	/**
 	* Calculates the length of a vec3
 	*
 	* @param {vec3} a vector to calculate length of
 	* @returns {Number} length of a
 	*/
-	vec3$10.length = function(a) {
+	vec3$9.length = function(a) {
 		var x = a[0], y = a[1], z = a[2];
 		return Math.sqrt(x * x + y * y + z * z);
 	};
@@ -83051,14 +83051,14 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec3.length}
 	* @function
 	*/
-	vec3$10.len = vec3$10.length;
+	vec3$9.len = vec3$9.length;
 	/**
 	* Calculates the squared length of a vec3
 	*
 	* @param {vec3} a vector to calculate squared length of
 	* @returns {Number} squared length of a
 	*/
-	vec3$10.squaredLength = function(a) {
+	vec3$9.squaredLength = function(a) {
 		var x = a[0], y = a[1], z = a[2];
 		return x * x + y * y + z * z;
 	};
@@ -83066,7 +83066,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec3.squaredLength}
 	* @function
 	*/
-	vec3$10.sqrLen = vec3$10.squaredLength;
+	vec3$9.sqrLen = vec3$9.squaredLength;
 	/**
 	* Negates the components of a vec3
 	*
@@ -83074,7 +83074,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec3} a vector to negate
 	* @returns {vec3} out
 	*/
-	vec3$10.negate = function(out, a) {
+	vec3$9.negate = function(out, a) {
 		out[0] = -a[0];
 		out[1] = -a[1];
 		out[2] = -a[2];
@@ -83087,7 +83087,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec3} a vector to normalize
 	* @returns {vec3} out
 	*/
-	vec3$10.normalize = function(out, a) {
+	vec3$9.normalize = function(out, a) {
 		var x = a[0], y = a[1], z = a[2];
 		var len = x * x + y * y + z * z;
 		if (len > 0) {
@@ -83105,7 +83105,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec3} b the second operand
 	* @returns {Number} dot product of a and b
 	*/
-	vec3$10.dot = function(a, b) {
+	vec3$9.dot = function(a, b) {
 		return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 	};
 	/**
@@ -83116,7 +83116,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec3} b the second operand
 	* @returns {vec3} out
 	*/
-	vec3$10.cross = function(out, a, b) {
+	vec3$9.cross = function(out, a, b) {
 		var ax = a[0], ay = a[1], az = a[2], bx = b[0], by = b[1], bz = b[2];
 		out[0] = ay * bz - az * by;
 		out[1] = az * bx - ax * bz;
@@ -83132,7 +83132,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} t interpolation amount between the two inputs
 	* @returns {vec3} out
 	*/
-	vec3$10.lerp = function(out, a, b, t) {
+	vec3$9.lerp = function(out, a, b, t) {
 		var ax = a[0], ay = a[1], az = a[2];
 		out[0] = ax + t * (b[0] - ax);
 		out[1] = ay + t * (b[1] - ay);
@@ -83146,7 +83146,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} [scale] Length of the resulting vector. If ommitted, a unit vector will be returned
 	* @returns {vec3} out
 	*/
-	vec3$10.random = function(out, scale) {
+	vec3$9.random = function(out, scale) {
 		scale = scale || 1;
 		var r = GLMAT_RANDOM() * 2 * Math.PI;
 		var z = GLMAT_RANDOM() * 2 - 1;
@@ -83165,7 +83165,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {mat4} m matrix to transform with
 	* @returns {vec3} out
 	*/
-	vec3$10.transformMat4 = function(out, a, m) {
+	vec3$9.transformMat4 = function(out, a, m) {
 		var x = a[0], y = a[1], z = a[2];
 		out[0] = m[0] * x + m[4] * y + m[8] * z + m[12];
 		out[1] = m[1] * x + m[5] * y + m[9] * z + m[13];
@@ -83180,7 +83180,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {mat4} m the 3x3 matrix to transform with
 	* @returns {vec3} out
 	*/
-	vec3$10.transformMat3 = function(out, a, m) {
+	vec3$9.transformMat3 = function(out, a, m) {
 		var x = a[0], y = a[1], z = a[2];
 		out[0] = x * m[0] + y * m[3] + z * m[6];
 		out[1] = x * m[1] + y * m[4] + z * m[7];
@@ -83195,7 +83195,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {quat} q quaternion to transform with
 	* @returns {vec3} out
 	*/
-	vec3$10.transformQuat = function(out, a, q) {
+	vec3$9.transformQuat = function(out, a, q) {
 		var x = a[0], y = a[1], z = a[2], qx = q[0], qy = q[1], qz = q[2], qw = q[3], ix = qw * x + qy * z - qz * y, iy = qw * y + qz * x - qx * z, iz = qw * z + qx * y - qy * x, iw = -qx * x - qy * y - qz * z;
 		out[0] = ix * qw + iw * -qx + iy * -qz - iz * -qy;
 		out[1] = iy * qw + iw * -qy + iz * -qx - ix * -qz;
@@ -83214,8 +83214,8 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {Array} a
 	* @function
 	*/
-	vec3$10.forEach = (function() {
-		var vec = vec3$10.create();
+	vec3$9.forEach = (function() {
+		var vec = vec3$9.create();
 		return function(a, stride, offset, count, fn, arg) {
 			var i, l;
 			if (!stride) stride = 3;
@@ -83240,17 +83240,17 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec3} vec vector to represent as a string
 	* @returns {String} string representation of the vector
 	*/
-	vec3$10.str = function(a) {
+	vec3$9.str = function(a) {
 		return "vec3(" + a[0] + ", " + a[1] + ", " + a[2] + ")";
 	};
-	if (typeof exports$3 !== "undefined") exports$3.vec3 = vec3$10;
-	vec4$11 = {};
+	if (typeof exports$3 !== "undefined") exports$3.vec3 = vec3$9;
+	vec4$10 = {};
 	/**
 	* Creates a new, empty vec4
 	*
 	* @returns {vec4} a new 4D vector
 	*/
-	vec4$11.create = function() {
+	vec4$10.create = function() {
 		var out = new GLMAT_ARRAY_TYPE(4);
 		out[0] = 0;
 		out[1] = 0;
@@ -83264,7 +83264,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} a vector to clone
 	* @returns {vec4} a new 4D vector
 	*/
-	vec4$11.clone = function(a) {
+	vec4$10.clone = function(a) {
 		var out = new GLMAT_ARRAY_TYPE(4);
 		out[0] = a[0];
 		out[1] = a[1];
@@ -83281,7 +83281,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} w W component
 	* @returns {vec4} a new 4D vector
 	*/
-	vec4$11.fromValues = function(x, y, z, w) {
+	vec4$10.fromValues = function(x, y, z, w) {
 		var out = new GLMAT_ARRAY_TYPE(4);
 		out[0] = x;
 		out[1] = y;
@@ -83296,7 +83296,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} a the source vector
 	* @returns {vec4} out
 	*/
-	vec4$11.copy = function(out, a) {
+	vec4$10.copy = function(out, a) {
 		out[0] = a[0];
 		out[1] = a[1];
 		out[2] = a[2];
@@ -83313,7 +83313,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} w W component
 	* @returns {vec4} out
 	*/
-	vec4$11.set = function(out, x, y, z, w) {
+	vec4$10.set = function(out, x, y, z, w) {
 		out[0] = x;
 		out[1] = y;
 		out[2] = z;
@@ -83328,7 +83328,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {vec4} out
 	*/
-	vec4$11.add = function(out, a, b) {
+	vec4$10.add = function(out, a, b) {
 		out[0] = a[0] + b[0];
 		out[1] = a[1] + b[1];
 		out[2] = a[2] + b[2];
@@ -83343,7 +83343,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {vec4} out
 	*/
-	vec4$11.subtract = function(out, a, b) {
+	vec4$10.subtract = function(out, a, b) {
 		out[0] = a[0] - b[0];
 		out[1] = a[1] - b[1];
 		out[2] = a[2] - b[2];
@@ -83354,7 +83354,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.subtract}
 	* @function
 	*/
-	vec4$11.sub = vec4$11.subtract;
+	vec4$10.sub = vec4$10.subtract;
 	/**
 	* Multiplies two vec4's
 	*
@@ -83363,7 +83363,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {vec4} out
 	*/
-	vec4$11.multiply = function(out, a, b) {
+	vec4$10.multiply = function(out, a, b) {
 		out[0] = a[0] * b[0];
 		out[1] = a[1] * b[1];
 		out[2] = a[2] * b[2];
@@ -83374,7 +83374,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.multiply}
 	* @function
 	*/
-	vec4$11.mul = vec4$11.multiply;
+	vec4$10.mul = vec4$10.multiply;
 	/**
 	* Divides two vec4's
 	*
@@ -83383,7 +83383,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {vec4} out
 	*/
-	vec4$11.divide = function(out, a, b) {
+	vec4$10.divide = function(out, a, b) {
 		out[0] = a[0] / b[0];
 		out[1] = a[1] / b[1];
 		out[2] = a[2] / b[2];
@@ -83394,7 +83394,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.divide}
 	* @function
 	*/
-	vec4$11.div = vec4$11.divide;
+	vec4$10.div = vec4$10.divide;
 	/**
 	* Returns the minimum of two vec4's
 	*
@@ -83403,7 +83403,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {vec4} out
 	*/
-	vec4$11.min = function(out, a, b) {
+	vec4$10.min = function(out, a, b) {
 		out[0] = Math.min(a[0], b[0]);
 		out[1] = Math.min(a[1], b[1]);
 		out[2] = Math.min(a[2], b[2]);
@@ -83418,7 +83418,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {vec4} out
 	*/
-	vec4$11.max = function(out, a, b) {
+	vec4$10.max = function(out, a, b) {
 		out[0] = Math.max(a[0], b[0]);
 		out[1] = Math.max(a[1], b[1]);
 		out[2] = Math.max(a[2], b[2]);
@@ -83433,7 +83433,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} b amount to scale the vector by
 	* @returns {vec4} out
 	*/
-	vec4$11.scale = function(out, a, b) {
+	vec4$10.scale = function(out, a, b) {
 		out[0] = a[0] * b;
 		out[1] = a[1] * b;
 		out[2] = a[2] * b;
@@ -83449,7 +83449,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} scale the amount to scale b by before adding
 	* @returns {vec4} out
 	*/
-	vec4$11.scaleAndAdd = function(out, a, b, scale) {
+	vec4$10.scaleAndAdd = function(out, a, b, scale) {
 		out[0] = a[0] + b[0] * scale;
 		out[1] = a[1] + b[1] * scale;
 		out[2] = a[2] + b[2] * scale;
@@ -83463,7 +83463,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {Number} distance between a and b
 	*/
-	vec4$11.distance = function(a, b) {
+	vec4$10.distance = function(a, b) {
 		var x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], w = b[3] - a[3];
 		return Math.sqrt(x * x + y * y + z * z + w * w);
 	};
@@ -83471,7 +83471,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.distance}
 	* @function
 	*/
-	vec4$11.dist = vec4$11.distance;
+	vec4$10.dist = vec4$10.distance;
 	/**
 	* Calculates the squared euclidian distance between two vec4's
 	*
@@ -83479,7 +83479,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {Number} squared distance between a and b
 	*/
-	vec4$11.squaredDistance = function(a, b) {
+	vec4$10.squaredDistance = function(a, b) {
 		var x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], w = b[3] - a[3];
 		return x * x + y * y + z * z + w * w;
 	};
@@ -83487,14 +83487,14 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.squaredDistance}
 	* @function
 	*/
-	vec4$11.sqrDist = vec4$11.squaredDistance;
+	vec4$10.sqrDist = vec4$10.squaredDistance;
 	/**
 	* Calculates the length of a vec4
 	*
 	* @param {vec4} a vector to calculate length of
 	* @returns {Number} length of a
 	*/
-	vec4$11.length = function(a) {
+	vec4$10.length = function(a) {
 		var x = a[0], y = a[1], z = a[2], w = a[3];
 		return Math.sqrt(x * x + y * y + z * z + w * w);
 	};
@@ -83502,14 +83502,14 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.length}
 	* @function
 	*/
-	vec4$11.len = vec4$11.length;
+	vec4$10.len = vec4$10.length;
 	/**
 	* Calculates the squared length of a vec4
 	*
 	* @param {vec4} a vector to calculate squared length of
 	* @returns {Number} squared length of a
 	*/
-	vec4$11.squaredLength = function(a) {
+	vec4$10.squaredLength = function(a) {
 		var x = a[0], y = a[1], z = a[2], w = a[3];
 		return x * x + y * y + z * z + w * w;
 	};
@@ -83517,7 +83517,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* Alias for {@link vec4.squaredLength}
 	* @function
 	*/
-	vec4$11.sqrLen = vec4$11.squaredLength;
+	vec4$10.sqrLen = vec4$10.squaredLength;
 	/**
 	* Negates the components of a vec4
 	*
@@ -83525,7 +83525,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} a vector to negate
 	* @returns {vec4} out
 	*/
-	vec4$11.negate = function(out, a) {
+	vec4$10.negate = function(out, a) {
 		out[0] = -a[0];
 		out[1] = -a[1];
 		out[2] = -a[2];
@@ -83539,7 +83539,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} a vector to normalize
 	* @returns {vec4} out
 	*/
-	vec4$11.normalize = function(out, a) {
+	vec4$10.normalize = function(out, a) {
 		var x = a[0], y = a[1], z = a[2], w = a[3];
 		var len = x * x + y * y + z * z + w * w;
 		if (len > 0) {
@@ -83558,7 +83558,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} b the second operand
 	* @returns {Number} dot product of a and b
 	*/
-	vec4$11.dot = function(a, b) {
+	vec4$10.dot = function(a, b) {
 		return a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
 	};
 	/**
@@ -83570,7 +83570,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} t interpolation amount between the two inputs
 	* @returns {vec4} out
 	*/
-	vec4$11.lerp = function(out, a, b, t) {
+	vec4$10.lerp = function(out, a, b, t) {
 		var ax = a[0], ay = a[1], az = a[2], aw = a[3];
 		out[0] = ax + t * (b[0] - ax);
 		out[1] = ay + t * (b[1] - ay);
@@ -83585,14 +83585,14 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {Number} [scale] Length of the resulting vector. If ommitted, a unit vector will be returned
 	* @returns {vec4} out
 	*/
-	vec4$11.random = function(out, scale) {
+	vec4$10.random = function(out, scale) {
 		scale = scale || 1;
 		out[0] = GLMAT_RANDOM();
 		out[1] = GLMAT_RANDOM();
 		out[2] = GLMAT_RANDOM();
 		out[3] = GLMAT_RANDOM();
-		vec4$11.normalize(out, out);
-		vec4$11.scale(out, out, scale);
+		vec4$10.normalize(out, out);
+		vec4$10.scale(out, out, scale);
 		return out;
 	};
 	/**
@@ -83603,7 +83603,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {mat4} m matrix to transform with
 	* @returns {vec4} out
 	*/
-	vec4$11.transformMat4 = function(out, a, m) {
+	vec4$10.transformMat4 = function(out, a, m) {
 		var x = a[0], y = a[1], z = a[2], w = a[3];
 		out[0] = m[0] * x + m[4] * y + m[8] * z + m[12] * w;
 		out[1] = m[1] * x + m[5] * y + m[9] * z + m[13] * w;
@@ -83619,7 +83619,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {quat} q quaternion to transform with
 	* @returns {vec4} out
 	*/
-	vec4$11.transformQuat = function(out, a, q) {
+	vec4$10.transformQuat = function(out, a, q) {
 		var x = a[0], y = a[1], z = a[2], qx = q[0], qy = q[1], qz = q[2], qw = q[3], ix = qw * x + qy * z - qz * y, iy = qw * y + qz * x - qx * z, iz = qw * z + qx * y - qy * x, iw = -qx * x - qy * y - qz * z;
 		out[0] = ix * qw + iw * -qx + iy * -qz - iz * -qy;
 		out[1] = iy * qw + iw * -qy + iz * -qx - ix * -qz;
@@ -83638,8 +83638,8 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {Array} a
 	* @function
 	*/
-	vec4$11.forEach = (function() {
-		var vec = vec4$11.create();
+	vec4$10.forEach = (function() {
+		var vec = vec4$10.create();
 		return function(a, stride, offset, count, fn, arg) {
 			var i, l;
 			if (!stride) stride = 4;
@@ -83666,10 +83666,10 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @param {vec4} vec vector to represent as a string
 	* @returns {String} string representation of the vector
 	*/
-	vec4$11.str = function(a) {
+	vec4$10.str = function(a) {
 		return "vec4(" + a[0] + ", " + a[1] + ", " + a[2] + ", " + a[3] + ")";
 	};
-	if (typeof exports$3 !== "undefined") exports$3.vec4 = vec4$11;
+	if (typeof exports$3 !== "undefined") exports$3.vec4 = vec4$10;
 	mat2$1 = {};
 	/**
 	* Creates a new identity mat2
@@ -85105,15 +85105,15 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} out
 	*/
 	quat$2.rotationTo = (function() {
-		var tmpvec3 = vec3$10.create();
-		var xUnitVec3 = vec3$10.fromValues(1, 0, 0);
-		var yUnitVec3 = vec3$10.fromValues(0, 1, 0);
+		var tmpvec3 = vec3$9.create();
+		var xUnitVec3 = vec3$9.fromValues(1, 0, 0);
+		var yUnitVec3 = vec3$9.fromValues(0, 1, 0);
 		return function(out, a, b) {
-			var dot = vec3$10.dot(a, b);
+			var dot = vec3$9.dot(a, b);
 			if (dot < -.999999) {
-				vec3$10.cross(tmpvec3, xUnitVec3, a);
-				if (vec3$10.length(tmpvec3) < 1e-6) vec3$10.cross(tmpvec3, yUnitVec3, a);
-				vec3$10.normalize(tmpvec3, tmpvec3);
+				vec3$9.cross(tmpvec3, xUnitVec3, a);
+				if (vec3$9.length(tmpvec3) < 1e-6) vec3$9.cross(tmpvec3, yUnitVec3, a);
+				vec3$9.normalize(tmpvec3, tmpvec3);
 				quat$2.setAxisAngle(out, tmpvec3, Math.PI);
 				return out;
 			} else if (dot > .999999) {
@@ -85123,7 +85123,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 				out[3] = 1;
 				return out;
 			} else {
-				vec3$10.cross(tmpvec3, a, b);
+				vec3$9.cross(tmpvec3, a, b);
 				out[0] = tmpvec3[0];
 				out[1] = tmpvec3[1];
 				out[2] = tmpvec3[2];
@@ -85164,7 +85164,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} a new quaternion
 	* @function
 	*/
-	quat$2.clone = vec4$11.clone;
+	quat$2.clone = vec4$10.clone;
 	/**
 	* Creates a new quat initialized with the given values
 	*
@@ -85175,7 +85175,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} a new quaternion
 	* @function
 	*/
-	quat$2.fromValues = vec4$11.fromValues;
+	quat$2.fromValues = vec4$10.fromValues;
 	/**
 	* Copy the values from one quat to another
 	*
@@ -85184,7 +85184,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} out
 	* @function
 	*/
-	quat$2.copy = vec4$11.copy;
+	quat$2.copy = vec4$10.copy;
 	/**
 	* Set the components of a quat to the given values
 	*
@@ -85196,7 +85196,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} out
 	* @function
 	*/
-	quat$2.set = vec4$11.set;
+	quat$2.set = vec4$10.set;
 	/**
 	* Set a quat to the identity quaternion
 	*
@@ -85237,7 +85237,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} out
 	* @function
 	*/
-	quat$2.add = vec4$11.add;
+	quat$2.add = vec4$10.add;
 	/**
 	* Multiplies two quat's
 	*
@@ -85268,7 +85268,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} out
 	* @function
 	*/
-	quat$2.scale = vec4$11.scale;
+	quat$2.scale = vec4$10.scale;
 	/**
 	* Rotates a quaternion by the given angle about the X axis
 	*
@@ -85345,7 +85345,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {Number} dot product of a and b
 	* @function
 	*/
-	quat$2.dot = vec4$11.dot;
+	quat$2.dot = vec4$10.dot;
 	/**
 	* Performs a linear interpolation between two quat's
 	*
@@ -85356,7 +85356,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} out
 	* @function
 	*/
-	quat$2.lerp = vec4$11.lerp;
+	quat$2.lerp = vec4$10.lerp;
 	/**
 	* Performs a spherical linear interpolation between two quat
 	*
@@ -85428,7 +85428,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {Number} length of a
 	* @function
 	*/
-	quat$2.length = vec4$11.length;
+	quat$2.length = vec4$10.length;
 	/**
 	* Alias for {@link quat.length}
 	* @function
@@ -85441,7 +85441,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {Number} squared length of a
 	* @function
 	*/
-	quat$2.squaredLength = vec4$11.squaredLength;
+	quat$2.squaredLength = vec4$10.squaredLength;
 	/**
 	* Alias for {@link quat.squaredLength}
 	* @function
@@ -85455,7 +85455,7 @@ var init_gl_matrix$1 = __esmMin((() => {
 	* @returns {quat} out
 	* @function
 	*/
-	quat$2.normalize = vec4$11.normalize;
+	quat$2.normalize = vec4$10.normalize;
 	/**
 	* Creates a quaternion from the given 3x3 rotation matrix.
 	*
@@ -85621,10 +85621,10 @@ function add_path(heap, x, y, dist, before, x1, y1) {
 * @param {object} gat - Altitude info
 */
 function setGat(gat) {
-	GAT$1.width = gat.width;
-	GAT$1.height = gat.height;
-	GAT$1.cells = gat.cells;
-	GAT$1.type = gat.types;
+	GAT.width = gat.width;
+	GAT.height = gat.height;
+	GAT.cells = gat.cells;
+	GAT.type = gat.types;
 }
 /**
 * Check the direct path between two points and find if there is a cell that is in range
@@ -85661,18 +85661,18 @@ function searchLong(x0, y0, x1, y1, range, out) {
 		x += dx;
 		y += dy;
 		if (result.success && x === x1 && y === y1) break;
-		if (GAT$1.cells[x + y * GAT$1.width] === GAT$1.type.NONE) {
+		if (GAT.cells[x + y * GAT.width] === GAT.type.NONE) {
 			result.success = false;
 			break;
 		}
-		if (!result.success && GAT$1.cells[x + y * GAT$1.width] === GAT$1.type.SNIPABLE) {
+		if (!result.success && GAT.cells[x + y * GAT.width] === GAT.type.SNIPABLE) {
 			result.success = false;
 			break;
 		}
 		if (!result.success && dx !== 0 && dy !== 0) {
-			const side1 = GAT$1.cells[x - dx + y * GAT$1.width];
-			const side2 = GAT$1.cells[x + (y - dy) * GAT$1.width];
-			if (!(side1 & GAT$1.type.WALKABLE) || !(side2 & GAT$1.type.WALKABLE)) {
+			const side1 = GAT.cells[x - dx + y * GAT.width];
+			const side2 = GAT.cells[x + (y - dy) * GAT.width];
+			if (!(side1 & GAT.type.WALKABLE) || !(side2 & GAT.type.WALKABLE)) {
 				result.success = false;
 				break;
 			}
@@ -85707,10 +85707,10 @@ function searchLong(x0, y0, x1, y1, range, out) {
 function search$1(x0, y0, x1, y1, range, out) {
 	let x, y, i, j, currentNode;
 	let error, dirFlag, pathLen, dist, finalLen, skip;
-	const width = GAT$1.width;
-	const height = GAT$1.height;
-	const types = GAT$1.cells;
-	const TYPE = GAT$1.type;
+	const width = GAT.width;
+	const height = GAT.height;
+	const types = GAT.cells;
+	const TYPE = GAT.type;
 	const result = searchLong(x0, y0, x1, y1, range, out);
 	if (result.success) return result.pathLength + 1;
 	_heap.set(_heap_clean);
@@ -85783,7 +85783,7 @@ function search$1(x0, y0, x1, y1, range, out) {
 	return finalLen + 1;
 }
 function updateGat(x, y, type) {
-	GAT$1.cells[x + y * GAT$1.width] = type;
+	GAT.cells[x + y * GAT.width] = type;
 }
 /**
 * Check the direct path between two points and find if there is a cell that is in range
@@ -85854,12 +85854,12 @@ function canFindPath(x0, y0, x1, y1) {
 	const dx = x1 | 0;
 	const dy = y1 | 0;
 	if (sx === dx && sy === dy) return false;
-	if (!GAT$1.cells || dx < 0 || dy < 0 || dx >= GAT$1.width || dy >= GAT$1.height) return false;
+	if (!GAT.cells || dx < 0 || dy < 0 || dx >= GAT.width || dy >= GAT.height) return false;
 	return search$1(sx, sy, dx, dy, 0, _canFindPathScratch) > 0;
 }
-var GAT$1, MAX_HEAP, MAX_WALKPATH, MOVE_COST, MOVE_DIAGONAL_COST, _heap, _heap_clean, short_clean, char_clean, _x, _y, _dist, _cost, _before, _flag$1, _canFindPathScratch, PathFinding_default;
+var GAT, MAX_HEAP, MAX_WALKPATH, MOVE_COST, MOVE_DIAGONAL_COST, _heap, _heap_clean, short_clean, char_clean, _x, _y, _dist, _cost, _before, _flag$1, _canFindPathScratch, PathFinding_default;
 var init_PathFinding = __esmMin((() => {
-	GAT$1 = {
+	GAT = {
 		width: 0,
 		height: 0,
 		cells: null,
@@ -87680,24 +87680,24 @@ function rayHitsCell(o, d, x, y) {
 	c[3][2] = y + 1;
 	return rayHitsTriangle(o, d, c[0], c[1], c[2]) || rayHitsTriangle(o, d, c[1], c[3], c[2]);
 }
-var _cells, _types$1, mat4$25, vec3$9, vec4$10, _from, _to, _unit, _matrix$8, buffer1x1, buffer5x5, buffer7x7, buffer13x13, tmp$1, _cell, _corners$1, Altitude, TYPE_TABLE;
-var init_Altitude$1 = __esmMin((() => {
+var _cells, _types$1, mat4$25, vec3$8, vec4$9, _from, _to, _unit, _matrix$8, buffer1x1, buffer5x5, buffer7x7, buffer13x13, tmp, _cell, _corners$1, Altitude, TYPE_TABLE;
+var init_Altitude = __esmMin((() => {
 	init_gl_matrix$1();
 	init_PathFinding();
 	init_MouseEventHandler();
 	init_VerticalFlip();
 	_cells = null;
 	_types$1 = null;
-	({mat4: mat4$25, vec3: vec3$9, vec4: vec4$10} = exports$3);
-	_from = vec3$9.create();
-	_to = vec4$10.create();
-	_unit = vec3$9.create();
+	({mat4: mat4$25, vec3: vec3$8, vec4: vec4$9} = exports$3);
+	_from = vec3$8.create();
+	_to = vec4$9.create();
+	_unit = vec3$8.create();
 	_matrix$8 = mat4$25.create();
 	buffer1x1 = /* @__PURE__ */ new Float32Array(30);
 	buffer5x5 = /* @__PURE__ */ new Float32Array(750);
 	buffer7x7 = /* @__PURE__ */ new Float32Array(1470);
 	buffer13x13 = /* @__PURE__ */ new Float32Array(5070);
-	tmp$1 = /* @__PURE__ */ new Float32Array(5);
+	tmp = /* @__PURE__ */ new Float32Array(5);
 	_cell = [0, 0];
 	_corners$1 = [
 		/* @__PURE__ */ new Float32Array(3),
@@ -87739,16 +87739,16 @@ var init_Altitude$1 = __esmMin((() => {
 			const cx = Math.floor(x);
 			const cy = Math.floor(y);
 			if (!_cells || cx < 0 || cy < 0 || cx >= Altitude.width || cy >= Altitude.height) {
-				tmp$1[0] = tmp$1[1] = tmp$1[2] = tmp$1[3] = tmp$1[4] = 0;
-				return tmp$1;
+				tmp[0] = tmp[1] = tmp[2] = tmp[3] = tmp[4] = 0;
+				return tmp;
 			}
 			const index = (cx + cy * Altitude.width) * 5;
-			tmp$1[0] = _cells[index + 0];
-			tmp$1[1] = _cells[index + 1];
-			tmp$1[2] = _cells[index + 2];
-			tmp$1[3] = _cells[index + 3];
-			tmp$1[4] = _cells[index + 4];
-			return tmp$1;
+			tmp[0] = _cells[index + 0];
+			tmp[1] = _cells[index + 1];
+			tmp[2] = _cells[index + 2];
+			tmp[3] = _cells[index + 3];
+			tmp[4] = _cells[index + 4];
+			return tmp;
 		}
 		/**
 		* Return cell type
@@ -87805,11 +87805,11 @@ var init_Altitude$1 = __esmMin((() => {
 			_to[3] = 1;
 			mat4$25.multiply(_matrix$8, projection, modelView);
 			mat4$25.invert(_matrix$8, _matrix$8);
-			vec4$10.transformMat4(_to, _to, _matrix$8);
+			vec4$9.transformMat4(_to, _to, _matrix$8);
 			_to[0] /= _to[3];
 			_to[1] /= _to[3];
 			_to[2] /= _to[3];
-			vec3$9.sub(_unit, _to, _from);
+			vec3$8.sub(_unit, _to, _from);
 			const cell = Altitude.pickCell(_from, _unit);
 			if (!cell) return false;
 			out[0] = cell[0];
@@ -107789,7 +107789,7 @@ function fetchFile$6(path) {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$6() {
+async function createVm$7() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -107836,7 +107836,7 @@ async function load$8(luaPath, vm) {
 	const path = luaPath + "mapskydata/mapskydata.lub";
 	const data = await fetchFile$6(path);
 	if (!data) return false;
-	vm = vm || await createVm$6();
+	vm = vm || await createVm$7();
 	vm.mountFile(path, data);
 	try {
 		await vm.doFile(path);
@@ -107974,7 +107974,7 @@ function bind$2(vm, useNew) {
 	state$1.topCache.clear();
 	state$1.helmCache.clear();
 }
-async function createVm$5() {
+async function createVm$6() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -108004,7 +108004,7 @@ function reset$3() {
 */
 async function load$7(luaPath, vm) {
 	reset$3();
-	vm = vm || await createVm$5();
+	vm = vm || await createVm$6();
 	for (const file of DATA_FILES) await runFile$1(vm, luaPath + file);
 	const useNew = await runFile$1(vm, luaPath + "spreditinfo/_new_2dlayerdir_f.lub");
 	if (useNew) for (const file of NEW_FILES) await runFile$1(vm, luaPath + file);
@@ -108173,7 +108173,7 @@ function fetchFile$4(path) {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$4() {
+async function createVm$5() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -108208,7 +108208,7 @@ function setOffsets(list) {
 */
 async function load$6(luaPath, vm) {
 	reset$2();
-	vm = vm || await createVm$4();
+	vm = vm || await createVm$5();
 	for (const file of FILES$4) {
 		const data = await fetchFile$4(luaPath + file);
 		if (!data) return 0;
@@ -108622,7 +108622,7 @@ function fetchFile$3(path) {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$3() {
+async function createVm$4() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -108682,7 +108682,7 @@ async function load$5(luaPath, vm) {
 	reset$1();
 	const files = await Promise.all(FILES$3.map((name) => fetchFile$3(luaPath + name)));
 	if (!files[4] || !files[5]) return false;
-	vm = vm || await createVm$3();
+	vm = vm || await createVm$4();
 	const mounted = [];
 	try {
 		for (let i = 0; i < FILES$3.length; i++) {
@@ -146046,7 +146046,7 @@ var init_SkillLoaders = __esmMin((() => {
 * @param {object|Array} table
 * @return {Array<[number, *]>}
 */
-function sortedEntries(table) {
+function sortedEntries$1(table) {
 	if (!table || typeof table !== "object") return [];
 	return (Array.isArray(table) ? table.map((value, i) => [i + 1, value]) : Object.entries(table)).map(([key, value]) => [Number(key), value]).filter(([key, value]) => Number.isInteger(key) && value).sort((a, b) => a[0] - b[0]);
 }
@@ -146063,12 +146063,12 @@ var init_SelectPackageItemTable = __esmMin((() => {
 			_packages$1.clear();
 			if (!data || typeof data !== "object") return;
 			const names = data.TabNameTbl || {};
-			for (const [packageId, tabs] of sortedEntries(data.PackageTbl)) {
-				const tabNames = new Map(sortedEntries(names[packageId]));
-				const list = sortedEntries(tabs).map(([id, items]) => ({
+			for (const [packageId, tabs] of sortedEntries$1(data.PackageTbl)) {
+				const tabNames = new Map(sortedEntries$1(names[packageId]));
+				const list = sortedEntries$1(tabs).map(([id, items]) => ({
 					id,
 					name: String(tabNames.get(id) || ""),
-					items: sortedEntries(items).map(([, item]) => ({
+					items: sortedEntries$1(items).map(([, item]) => ({
 						ITID: Number(item.item) || 0,
 						count: Number(item.cnt) || 0,
 						hours: Number(item.hour) || 0,
@@ -146098,10 +146098,10 @@ var init_SelectPackageItemTable = __esmMin((() => {
 	};
 }));
 // src/Core/Events.js
-var _events$1, _tick$1, _uid, Events;
+var _events, _tick$1, _uid, Events;
 var init_Events = __esmMin((() => {
 	init_PerfProbe();
-	_events$1 = [];
+	_events = [];
 	_tick$1 = 0;
 	_uid = 0;
 	Events = class {
@@ -146121,11 +146121,11 @@ var init_Events = __esmMin((() => {
 				tick,
 				uid: _uid++
 			};
-			for (i = 0, count = _events$1.length; i < count; ++i) if (tick < _events$1[i].tick) {
-				_events$1.splice(i, 0, event);
+			for (i = 0, count = _events.length; i < count; ++i) if (tick < _events[i].tick) {
+				_events.splice(i, 0, event);
 				return event.uid;
 			}
-			_events$1.push(event);
+			_events.push(event);
 			return event.uid;
 		}
 		/**
@@ -146136,9 +146136,9 @@ var init_Events = __esmMin((() => {
 		*/
 		static clearTimeout(uid) {
 			let i;
-			const count = _events$1.length;
-			for (i = 0; i < count; ++i) if (_events$1[i].uid === uid) {
-				_events$1.splice(i, 1);
+			const count = _events.length;
+			for (i = 0; i < count; ++i) if (_events[i].uid === uid) {
+				_events.splice(i, 1);
 				return;
 			}
 		}
@@ -146148,17 +146148,17 @@ var init_Events = __esmMin((() => {
 		* @param {number} game tick
 		*/
 		static process(tick) {
-			let count = _events$1.length;
+			let count = _events.length;
 			let ran = 0;
 			while (count > 0) {
-				if (_events$1[0].tick > tick) break;
-				_events$1.shift().callback();
+				if (_events[0].tick > tick) break;
+				_events.shift().callback();
 				count--;
 				ran++;
 			}
 			if (PerfProbe.enabled) {
 				if (ran) PerfProbe.inc(PerfProbe.COUNTER.EVENTS_RUN, ran);
-				PerfProbe.set(PerfProbe.COUNTER.EVENTS_PENDING, _events$1.length);
+				PerfProbe.set(PerfProbe.COUNTER.EVENTS_PENDING, _events.length);
 			}
 			_tick$1 = tick;
 		}
@@ -146166,7 +146166,7 @@ var init_Events = __esmMin((() => {
 		* Delete events from memory
 		*/
 		static free() {
-			_events$1.length = 0;
+			_events.length = 0;
 		}
 	};
 }));
@@ -146883,8 +146883,8 @@ function init$17(gl) {
 			const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
 			modulateGridCursor(image.data);
 			ctx.putImageData(image, 0, 0);
-			_texture$8 = gl.createTexture();
-			gl.bindTexture(gl.TEXTURE_2D, _texture$8);
+			_texture$7 = gl.createTexture();
+			gl.bindTexture(gl.TEXTURE_2D, _texture$7);
 			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -146907,7 +146907,7 @@ function init$17(gl) {
 * @param {number} y
 */
 function render$13(gl, modelView, projection, fog, x, y) {
-	if (!_texture$8) return;
+	if (!_texture$7) return;
 	const uniform = _program$42.uniform;
 	const attribute = _program$42.attribute;
 	let z;
@@ -146938,7 +146938,7 @@ function render$13(gl, modelView, projection, fog, x, y) {
 		_buffer_data[16] = z[3];
 		gl.bufferSubData(gl.ARRAY_BUFFER, 0, _buffer_data);
 	}
-	gl.bindTexture(gl.TEXTURE_2D, _texture$8);
+	gl.bindTexture(gl.TEXTURE_2D, _texture$7);
 	gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 	gl.disableVertexAttribArray(attribute.aPosition);
 	gl.disableVertexAttribArray(attribute.aTextCoord);
@@ -146953,18 +146953,18 @@ function free$9(gl) {
 		gl.deleteBuffer(_buffer$24);
 		_buffer$24 = null;
 	}
-	if (_texture$8) {
-		gl.deleteTexture(_texture$8);
-		_texture$8 = null;
+	if (_texture$7) {
+		gl.deleteTexture(_texture$7);
+		_texture$7 = null;
 	}
 	if (_program$42) {
 		gl.deleteProgram(_program$42);
 		_program$42 = null;
 	}
 }
-var _program$42, _buffer$24, _texture$8, _xy, _buffer_data, GridSelector_default;
+var _program$42, _buffer$24, _texture$7, _xy, _buffer_data, GridSelector_default;
 var init_GridSelector = __esmMin((() => {
-	init_Altitude$1();
+	init_Altitude();
 	init_Client();
 	init_WebGL();
 	init_Texture();
@@ -146973,7 +146973,7 @@ var init_GridSelector = __esmMin((() => {
 	init_GridSelector$1();
 	_program$42 = null;
 	_buffer$24 = null;
-	_texture$8 = null;
+	_texture$7 = null;
 	_xy = null;
 	_buffer_data = new Float32Array([
 		0,
@@ -147060,12 +147060,12 @@ var init_Map = __esmMin((() => {
 }));
 // src/Renderer/Map/Ground.vs?raw
 var Ground_default$2;
-var init_Ground$3 = __esmMin((() => {
+var init_Ground$2 = __esmMin((() => {
 	Ground_default$2 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec3 aPosition;\r\nin vec3 aVertexNormal;\r\nin vec2 aTextureCoord;\r\nin vec2 aLightmapCoord;\r\nin vec2 aTileColorCoord;\r\n\r\nout vec2 vTextureCoord;\r\nout vec2 vLightmapCoord;\r\nout vec2 vTileColorCoord;\r\nout float vLightWeighting;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\n\r\nuniform vec3 uLightDirection;\r\nuniform vec3 uLightEnv;\r\n\r\nvoid main(void) {\r\n    gl_Position     = uProjectionMat * uModelViewMat * vec4( aPosition, 1.0);\r\n\r\n    vTextureCoord   = aTextureCoord;\r\n    vLightmapCoord  = aLightmapCoord;\r\n    vTileColorCoord = aTileColorCoord;\r\n\r\n    float dotProduct = dot(aVertexNormal, uLightDirection );\r\n    vLightWeighting = max(dotProduct, 0.0);\r\n}";
 }));
 // src/Renderer/Map/Ground.fs?raw
 var Ground_default$1;
-var init_Ground$2 = __esmMin((() => {
+var init_Ground$1 = __esmMin((() => {
 	Ground_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nin vec2 vLightmapCoord;\r\nin vec2 vTileColorCoord;\r\nin float vLightWeighting;\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\nuniform sampler2D uLightmap;\r\nuniform sampler2D uTileColor;\r\nuniform bool uLightMapUse;\r\nuniform bool uPosterize;\r\nuniform bool uGammaCorrection;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nuniform vec3  uLightAmbient;\r\nuniform vec3  uLightDiffuse;\r\nuniform float uLightOpacity;\r\nuniform vec3  uLightDirection;\r\nuniform vec3 uLightEnv;\r\n\r\nvec3 posterize(vec3 c) {\r\n    c *= 255.0;\r\n    c = floor(c / 16.0) * 16.0;\r\n    c /= 255.0;\r\n    return c;\r\n}\r\n\r\nvoid main(void) {\r\n    vec4 textureSample = texture(uDiffuse, vTextureCoord.st);\r\n    // CRendererDX9::DrawQueues: the ground is alpha tested at 207 on its texture's alpha (stage 0 selects it), not\r\n    // blended\r\n    if (floor(textureSample.a * 255.0 + 0.5) < 207.0)\r\n        discard;\r\n    textureSample.a = 1.0;\r\n\r\n    // the tile colour is the vertex colour: it tints, its alpha is not used\r\n    if (vTileColorCoord.st != vec2(0.0,0.0)) {\r\n        textureSample.rgb *= texture( uTileColor, vTileColorCoord.st).rgb;\r\n    }\r\n\r\n    vec3 color = (vLightWeighting * uLightDiffuse + uLightAmbient);\r\n    textureSample.rgb *= clamp(color, 0.0, 1.0);\r\n    textureSample.rgb *= clamp(uLightEnv, 0.0, 1.0);\r\n\r\n    if (uLightMapUse) {\r\n        vec4 lightmap = texture( uLightmap, vLightmapCoord.st);\r\n        if(uPosterize) {\r\n            lightmap.rgb = posterize(lightmap.rgb);\r\n        } else if(uGammaCorrection){\r\n            lightmap.rgb = pow(lightmap.rgb, vec3(1.1));\r\n        }\r\n        textureSample.rgb *= lightmap.a;\r\n        textureSample.rgb += clamp(lightmap.rgb, 0.0, 1.0);\r\n    }\r\n\r\n    fragColor = textureSample;\r\n\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);\r\n        fragColor    = mix( fragColor, vec4(uFogColor, fragColor.w), fogFactor );\r\n    }\r\n\r\n}";
 }));
 // src/Renderer/Map/Ground.js
@@ -147330,13 +147330,13 @@ function getShadowFactor(x, y) {
 	return factor / 36 / 255;
 }
 var procCanvas$2, procCtx$2, _program$41, _buffer$23, _lightmap, _tileColor, _textureAtlas, _shadowMap, _lighting, _vertCount$1, _width, _height, Ground_default;
-var init_Ground$1 = __esmMin((() => {
+var init_Ground = __esmMin((() => {
 	init_WebGL();
 	init_Texture();
 	init_Map();
 	init_Configs();
-	init_Ground$3();
 	init_Ground$2();
+	init_Ground$1();
 	procCanvas$2 = document.createElement("canvas");
 	procCtx$2 = procCanvas$2.getContext("2d", { willReadFrequently: true });
 	_program$41 = null;
@@ -148280,9 +148280,9 @@ function RenderCanvas3D(isBlendModeOne) {
 	gl.uniform2fv(uniform.uSpriteRendererSize, _size$8);
 	gl.uniform2fv(uniform.uSpriteRendererOffset, _offset);
 	gl.uniform1i(uniform.uIsRGBA, this.sprite ? this.sprite.type : 1);
-	if (_groupId !== _lastGroupId || _texture$7 !== this.image.texture) {
+	if (_groupId !== _lastGroupId || _texture$6 !== this.image.texture) {
 		_lastGroupId = _groupId;
-		gl.bindTexture(gl.TEXTURE_2D, _texture$7 = this.image.texture);
+		gl.bindTexture(gl.TEXTURE_2D, _texture$6 = this.image.texture);
 	}
 	gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
@@ -148505,10 +148505,10 @@ function setDepth(depthTest, depthMask) {
 function syncAfterBatch() {
 	_gl$4.useProgram(_program$39);
 	_gl$4.activeTexture(_gl$4.TEXTURE0);
-	_texture$7 = null;
+	_texture$6 = null;
 	_groupId++;
 }
-var mat4$23, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$39, _buffer$22, _ctx$4, _gl$4, _groupId, _lastGroupId, _shadow, _unlit, _litColor, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$7, _usepal, _pos$9, _matrix$7, _size$8, _offset, SpriteRenderer;
+var mat4$23, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$39, _buffer$22, _ctx$4, _gl$4, _groupId, _lastGroupId, _shadow, _unlit, _litColor, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$6, _usepal, _pos$9, _matrix$7, _size$8, _offset, SpriteRenderer;
 var init_SpriteRenderer = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -148569,7 +148569,7 @@ var init_SpriteRenderer = __esmMin((() => {
 	_depthMask = true;
 	_depthTest = true;
 	_blendOne = null;
-	_texture$7 = null;
+	_texture$6 = null;
 	_usepal = null;
 	_pos$9 = /* @__PURE__ */ new Int16Array(2);
 	_matrix$7 = /* @__PURE__ */ new Float32Array(16);
@@ -149032,14 +149032,14 @@ var init_OccluderFade$1 = __esmMin((() => {
 	OccluderFade_default = "// Fades world geometry lying between the camera and the followed entity\r\n// (third person camera). Included by the model fragment shaders.\r\n//\r\n// uOccluderFadeMode:\r\n//   0 - disabled\r\n//   1 - dither (screen-door, single opaque pass)\r\n//   2 - alpha, opaque pass: discard fragments inside the fade capsule\r\n//   3 - alpha, blend pass: draw only fragments inside the fade capsule, translucent\r\n//   4 - line of sight query: keep only fragments inside the (narrow) capsule,\r\n//       used with an occlusion query to detect geometry covering the entity\r\n\r\nuniform int   uOccluderFadeMode;\r\nuniform vec3  uOccluderFadeEye;\r\nuniform vec3  uOccluderFadeFocus;\r\nuniform float uOccluderFadeRadius;\r\nuniform float uOccluderFadeOpacity;\r\nuniform float uOccluderFadeStrength;\r\n\r\nconst float OCCLUDER_FADE_BAYER[16] = float[16](\r\n	 0.0,  8.0,  2.0, 10.0,\r\n	12.0,  4.0, 14.0,  6.0,\r\n	 3.0, 11.0,  1.0,  9.0,\r\n	15.0,  7.0, 13.0,  5.0\r\n);\r\n\r\n// The faded region is a cylinder of constant radius from the eye to the focus,\r\n// cut by a vertical plane through the focus (so a raised camera never fades\r\n// anything behind the player); it closes over this distance (cells) before it.\r\nconst float OCCLUDER_FADE_END = 0.5;\r\n\r\n// x: distance to the eye->focus axis,\r\n// y: signed horizontal distance past the focus, along the view direction\r\nvec2 occluderFadeCylinder(vec3 worldPos) {\r\n	vec3 axis = uOccluderFadeFocus - uOccluderFadeEye;\r\n	vec3 rel  = worldPos - uOccluderFadeEye;\r\n	float len  = max(length(axis), 0.01);\r\n	float t    = clamp(dot(rel, axis) / (len * len), 0.0, 1.0);\r\n	// cut plane normal: horizontal view direction, tilting back to the view\r\n	// axis as the camera gets steep (a vertical plane is meaningless top-down)\r\n	vec3 level = vec3(axis.x, 0.0, axis.z);\r\n	float flatness = length(level) / len;\r\n	vec3 hdir  = level / max(length(level), 0.01);\r\n	vec3 cut   = normalize(mix(axis / len, hdir, smoothstep(0.3, 0.6, flatness)));\r\n	return vec2(length(rel - axis * t), dot(worldPos - uOccluderFadeFocus, cut));\r\n}\r\n\r\n// 0.0 = untouched, 1.0 = fully inside the cylinder between eye and focus\r\nfloat occluderFadeAmount(vec3 worldPos) {\r\n	vec2 c = occluderFadeCylinder(worldPos);\r\n	float radial = 1.0 - smoothstep(uOccluderFadeRadius * 0.5, uOccluderFadeRadius, c.x);\r\n	float along  = 1.0 - smoothstep(-OCCLUDER_FADE_END, 0.0, c.y);\r\n	return radial * along * uOccluderFadeStrength;\r\n}\r\n\r\n// Applies the fade to the fragment alpha. Returns false when the fragment must be discarded.\r\nbool occluderFade(vec3 worldPos, inout float alpha) {\r\n	if (uOccluderFadeMode == 0) {\r\n		return true;\r\n	}\r\n\r\n	if (uOccluderFadeMode == 4) {\r\n		vec2 c = occluderFadeCylinder(worldPos);\r\n		// stop short of the focus so the floor under the entity does not count\r\n		return c.x < uOccluderFadeRadius && c.y < -0.5;\r\n	}\r\n\r\n	float fade = occluderFadeAmount(worldPos);\r\n	float visibility = 1.0 - fade * (1.0 - uOccluderFadeOpacity);\r\n\r\n	if (uOccluderFadeMode == 1) {\r\n		ivec2 p = ivec2(gl_FragCoord.xy) & 3;\r\n		float threshold = (OCCLUDER_FADE_BAYER[p.x + p.y * 4] + 0.5) / 16.0;\r\n		return visibility > threshold;\r\n	}\r\n\r\n	if (uOccluderFadeMode == 2) {\r\n		return fade < 0.01;\r\n	}\r\n\r\n	if (fade < 0.01) {\r\n		return false;\r\n	}\r\n	alpha *= visibility;\r\n	return true;\r\n}\r\n";
 }));
 // src/Renderer/Map/OccluderFade.js
-var mat4$22, vec3$8, SHADER_INCLUDE, MODE, SETTING, QUERY, QUERY_RADIUS, FADE_IN_MS, FADE_OUT_MS, _inverse, _eye, _queries, _queryPending, _queryHit, _strength, _lastTick$1, OccluderFade;
+var mat4$22, vec3$7, SHADER_INCLUDE, MODE, SETTING, QUERY, QUERY_RADIUS, FADE_IN_MS, FADE_OUT_MS, _inverse, _eye, _queries, _queryPending, _queryHit, _strength, _lastTick$1, OccluderFade;
 var init_OccluderFade = __esmMin((() => {
 	init_OccluderFade$1();
 	init_Camera();
 	init_Graphics();
 	init_SpriteRenderer();
 	init_gl_matrix();
-	({mat4: mat4$22, vec3: vec3$8} = gl_matrix_default);
+	({mat4: mat4$22, vec3: vec3$7} = gl_matrix_default);
 	SHADER_INCLUDE = "// #include OccluderFade.glsl";
 	MODE = {
 		OFF: 0,
@@ -149061,7 +149061,7 @@ var init_OccluderFade = __esmMin((() => {
 	FADE_IN_MS = 150;
 	FADE_OUT_MS = 300;
 	_inverse = mat4$22.create();
-	_eye = vec3$8.create();
+	_eye = vec3$7.create();
 	_queries = [null, null];
 	_queryPending = [false, false];
 	_queryHit = [false, false];
@@ -149776,20 +149776,20 @@ function getScaleAtFrame$2(keyframes, frame, animLen) {
 		prev.Scale[2] + (next.Scale[2] - prev.Scale[2]) * t
 	];
 }
-var vec3$7, mat3$4, mat4$21, Box, Node, RSM;
+var vec3$6, mat3$4, mat4$21, Box, Node, RSM;
 var init_Model = __esmMin((() => {
 	init_BinaryReader();
 	init_gl_matrix();
-	vec3$7 = gl_matrix_default.vec3;
+	vec3$6 = gl_matrix_default.vec3;
 	mat3$4 = gl_matrix_default.mat3;
 	mat4$21 = gl_matrix_default.mat4;
 	Box = class {
 		constructor() {
-			this.max = vec3$7.fromValues(-1e400, -1e400, -1e400);
-			this.min = vec3$7.fromValues(1e400, 1e400, 1e400);
-			this.offset = vec3$7.create();
-			this.range = vec3$7.create();
-			this.center = vec3$7.create();
+			this.max = vec3$6.fromValues(-1e400, -1e400, -1e400);
+			this.min = vec3$6.fromValues(1e400, 1e400, 1e400);
+			this.offset = vec3$6.create();
+			this.range = vec3$6.create();
+			this.center = vec3$6.create();
 		}
 	};
 	Node = class {
@@ -149996,7 +149996,7 @@ var init_Model = __esmMin((() => {
 		*/
 		calcBoundingBox(_matrix) {
 			let i, j, count;
-			const v = vec3$7.create();
+			const v = vec3$6.create();
 			const box = this.box;
 			const nodes = this.main.nodes;
 			const matrix = mat4$21.create();
@@ -150186,12 +150186,12 @@ var init_Model = __esmMin((() => {
 		calcNormal_FLAT(out, normalMat, groupUsed) {
 			let i, j, count;
 			let face;
-			const temp_vec = vec3$7.create();
+			const temp_vec = vec3$6.create();
 			const faces = this.faces;
 			const vertices = this.vertices;
 			for (i = 0, j = 0, count = faces.length; i < count; ++i, j += 3) {
 				face = faces[i];
-				vec3$7.calcNormal(vertices[face.vertidx[0]], vertices[face.vertidx[1]], vertices[face.vertidx[2]], temp_vec);
+				vec3$6.calcNormal(vertices[face.vertidx[0]], vertices[face.vertidx[1]], vertices[face.vertidx[2]], temp_vec);
 				out[j] = normalMat[0] * temp_vec[0] + normalMat[4] * temp_vec[1] + normalMat[8] * temp_vec[2] + normalMat[12];
 				out[j + 1] = normalMat[1] * temp_vec[0] + normalMat[5] * temp_vec[1] + normalMat[9] * temp_vec[2] + normalMat[13];
 				out[j + 2] = normalMat[2] * temp_vec[0] + normalMat[6] * temp_vec[1] + normalMat[10] * temp_vec[2] + normalMat[14];
@@ -150841,11 +150841,11 @@ function createScratch() {
 		nodeMatrix: mat4$19.create(),
 		mat4Node: mat4$19.create(),
 		quat: quat$1.create(),
-		vec3Pos: vec3$6.create(),
-		vec3Scale: vec3$6.create(),
-		vec3BoxCenter: vec3$6.create(),
+		vec3Pos: vec3$5.create(),
+		vec3Scale: vec3$5.create(),
+		vec3BoxCenter: vec3$5.create(),
 		normalMat: mat4$19.create(),
-		tempVec: vec3$6.create()
+		tempVec: vec3$5.create()
 	};
 }
 /**
@@ -150859,7 +150859,7 @@ function slerpQuat(ctx, q1, q2, t) {
 * Interpolate between two vec3 using linear interpolation
 */
 function lerpVec3(ctx, v1, v2, t) {
-	vec3$6.lerp(ctx.vec3Scale, v1, v2, t);
+	vec3$5.lerp(ctx.vec3Scale, v1, v2, t);
 	return ctx.vec3Scale;
 }
 /**
@@ -151016,7 +151016,7 @@ function calcNormal_FLAT(node, out, groupUsed, tempVec) {
 	const vertices = node.vertices;
 	for (i = 0, j = 0, count = faces.length; i < count; ++i, j += 3) {
 		face = faces[i];
-		vec3$6.calcNormal(vertices[face.vertidx[0]], vertices[face.vertidx[1]], vertices[face.vertidx[2]], tempVec);
+		vec3$5.calcNormal(vertices[face.vertidx[0]], vertices[face.vertidx[1]], vertices[face.vertidx[2]], tempVec);
 		out[j] = tempVec[0];
 		out[j + 1] = tempVec[1];
 		out[j + 2] = tempVec[2];
@@ -151311,7 +151311,7 @@ function updateNodeMatrices(self, frame, client) {
 		getNodeMatrixAtFrame(ctx, nodes[obj.nodeIndex], instances[obj.instIndex], transformOf(obj.nodeIndex), obj.modelMat, obj.normalMat);
 	}
 }
-var _program$36, _normalMat, mat4$19, mat3$3, quat$1, vec3$6, _light, RsmEffect;
+var _program$36, _normalMat, mat4$19, mat3$3, quat$1, vec3$5, _light, RsmEffect;
 var init_RsmEffect = __esmMin((() => {
 	init_RsmEffect$2();
 	init_RsmEffect$1();
@@ -151324,7 +151324,7 @@ var init_RsmEffect = __esmMin((() => {
 	mat4$19 = gl_matrix_default.mat4;
 	mat3$3 = gl_matrix_default.mat3;
 	quat$1 = gl_matrix_default.quat;
-	vec3$6 = gl_matrix_default.vec3;
+	vec3$5 = gl_matrix_default.vec3;
 	_light = {
 		opacity: 1,
 		ambient: new Float32Array([
@@ -151802,12 +151802,12 @@ function add$2(gl, modelData) {
 		if (node.posKeyframes) for (let pk = 0; pk < node.posKeyframes.length; pk++) {
 			const kf = node.posKeyframes[pk];
 			totalAnimationLength = Math.max(totalAnimationLength, kf.frame || 0);
-			kf._vec = vec3$5.fromValues(kf.px, kf.py, kf.pz);
+			kf._vec = vec3$4.fromValues(kf.px, kf.py, kf.pz);
 		}
 		if (node.scaleKeyFrames) for (let sk = 0; sk < node.scaleKeyFrames.length; sk++) {
 			const kf = node.scaleKeyFrames[sk];
 			totalAnimationLength = Math.max(totalAnimationLength, kf.Frame || 0);
-			kf._vec = vec3$5.fromValues(kf.Scale[0], kf.Scale[1], kf.Scale[2]);
+			kf._vec = vec3$4.fromValues(kf.Scale[0], kf.Scale[1], kf.Scale[2]);
 		}
 		const suffixMat = mat4$18.create();
 		mat4$18.identity(suffixMat);
@@ -152038,7 +152038,7 @@ function loadTexture$8(gl, model, path, index) {
 function getPositionAtFrame(keyframes, frame, out, start) {
 	if (!keyframes || keyframes.length === 0) return null;
 	if (keyframes.length === 1) return keyframes[0]._vec;
-	if (frame < keyframes[0].frame) return start && keyframes[0].frame > 0 ? vec3$5.lerp(out, start, keyframes[0]._vec, frame / keyframes[0].frame) : keyframes[0]._vec;
+	if (frame < keyframes[0].frame) return start && keyframes[0].frame > 0 ? vec3$4.lerp(out, start, keyframes[0]._vec, frame / keyframes[0].frame) : keyframes[0]._vec;
 	let prev = keyframes[0], next = null;
 	for (let i = 0; i < keyframes.length; i++) {
 		if (keyframes[i].frame > frame) {
@@ -152049,7 +152049,7 @@ function getPositionAtFrame(keyframes, frame, out, start) {
 	}
 	if (!next) return prev._vec;
 	const t = (frame - prev.frame) / (next.frame - prev.frame);
-	return vec3$5.lerp(out, prev._vec, next._vec, t);
+	return vec3$4.lerp(out, prev._vec, next._vec, t);
 }
 function getRotationAtFrame(keyframes, frame, out, start) {
 	if (!keyframes || keyframes.length === 0) return null;
@@ -152071,7 +152071,7 @@ function getScaleAtFrame(keyframes, frame, out, start) {
 	if (!keyframes || keyframes.length === 0) return null;
 	if (keyframes.length === 1) return keyframes[0]._vec;
 	const f0 = typeof keyframes[0].Frame !== "undefined" ? keyframes[0].Frame : keyframes[0].frame;
-	if (frame < f0) return start && f0 > 0 ? vec3$5.lerp(out, start, keyframes[0]._vec, frame / f0) : keyframes[0]._vec;
+	if (frame < f0) return start && f0 > 0 ? vec3$4.lerp(out, start, keyframes[0]._vec, frame / f0) : keyframes[0]._vec;
 	let prev = keyframes[0], next = null;
 	for (let i = 0; i < keyframes.length; i++) {
 		if ((typeof keyframes[i].Frame !== "undefined" ? keyframes[i].Frame : keyframes[i].frame) > frame) {
@@ -152084,7 +152084,7 @@ function getScaleAtFrame(keyframes, frame, out, start) {
 	const fPrev = typeof prev.Frame !== "undefined" ? prev.Frame : prev.frame;
 	const fNext = typeof next.Frame !== "undefined" ? next.Frame : next.frame;
 	const t = (frame - fPrev) / (fNext - fPrev);
-	return vec3$5.lerp(out, prev._vec, next._vec, t);
+	return vec3$4.lerp(out, prev._vec, next._vec, t);
 }
 /**
 * The keyframe a placement shows (C3dActorV1/V2::Update and Animate). Type 1 plays once, 2 loops, anything
@@ -152265,8 +152265,8 @@ function rsm2NodeTransform(node, frame, out) {
 		quat.normalize(rot, rot);
 		node._rsm2Base = {
 			rotation: rot,
-			position: vec3$5.fromValues(local[12], local[13], local[14]),
-			scale: vec3$5.fromValues(1, 1, 1)
+			position: vec3$4.fromValues(local[12], local[13], local[14]),
+			scale: vec3$4.fromValues(1, 1, 1)
 		};
 	}
 	const base = node._rsm2Base;
@@ -152534,7 +152534,7 @@ function isAlpha(info) {
 function hasAnimatedModels() {
 	return _animatedModels.length > 0;
 }
-var mat3$2, mat4$18, vec3$5, quat, _tempVec3, _tempVec3Scale, _tempQuat, _legacyCtx, _tempMat4, _tempMat4Node, _program$35, _animatedModels, _uvChannels, _uv, _alphaOwner, AnimatedModels_default;
+var mat3$2, mat4$18, vec3$4, quat, _tempVec3, _tempVec3Scale, _tempQuat, _legacyCtx, _tempMat4, _tempMat4Node, _program$35, _animatedModels, _uvChannels, _uv, _alphaOwner, AnimatedModels_default;
 var init_AnimatedModels = __esmMin((() => {
 	init_Client();
 	init_gl_matrix();
@@ -152549,10 +152549,10 @@ var init_AnimatedModels = __esmMin((() => {
 	init_RsmEffect();
 	mat3$2 = gl_matrix_default.mat3;
 	mat4$18 = gl_matrix_default.mat4;
-	vec3$5 = gl_matrix_default.vec3;
+	vec3$4 = gl_matrix_default.vec3;
 	quat = gl_matrix_default.quat;
-	_tempVec3 = vec3$5.create();
-	_tempVec3Scale = vec3$5.create();
+	_tempVec3 = vec3$4.create();
+	_tempVec3Scale = vec3$4.create();
 	_tempQuat = quat.create();
 	_legacyCtx = { quat: /* @__PURE__ */ new Float32Array(4) };
 	_tempMat4 = mat4$18.create();
@@ -154449,35 +154449,35 @@ function en(e) {
 async function tn() {
 	if (Qt) return;
 	let { instance: e } = await WebAssembly.instantiate(en(Zt), {});
-	Qt = e.exports, Qt.scratchBase() >>> 0, q = qt(e), Jt(e), Yt(e), $t = Xt(e);
+	Qt = e.exports, Qt.scratchBase() >>> 0, q$1 = qt(e), Jt(e), Yt(e), $t = Xt(e);
 }
 function nn(e, t) {
-	return q ? q.bitOpen(e, t) : at(e, t);
+	return q$1 ? q$1.bitOpen(e, t) : at(e, t);
 }
 function rn(e, t) {
-	if (q) {
+	if (q$1) {
 		if (t > 8192) throw Error(`igc arith alphabet ${t} exceeds cap ${gt}`);
-		return q.open(t);
+		return q$1.open(t);
 	}
 	return _t(e, t);
 }
 function J(e, t) {
-	return q ? q.decompress(e, t) : xt(e, t);
+	return q$1 ? q$1.decompress(e, t) : xt(e, t);
 }
 function Y(e) {
-	return q ? e < 0 : yt(e);
+	return q$1 ? e < 0 : yt(e);
 }
 function X(e, t, n) {
-	q ? q.setDecompressed(n, -e - 1, t) : bt(e, t, n);
+	q$1 ? q$1.setDecompressed(n, -e - 1, t) : bt(e, t, n);
 }
 function Z(e, t) {
-	return q ? q.bitsGetValue(e, t) : ut(e, t);
+	return q$1 ? q$1.bitsGetValue(e, t) : ut(e, t);
 }
 function an(e, t) {
-	return q ? q.bitsGet(e, t) : ct(e, t);
+	return q$1 ? q$1.bitsGet(e, t) : ct(e, t);
 }
 function on$1(e, t, n, r) {
-	q ? q.bitsRemove(e, t, n, r) : lt(e, t, n, r);
+	q$1 ? q$1.bitsRemove(e, t, n, r) : lt(e, t, n, r);
 }
 function sn(e, t, n, r) {
 	return $t ? $t.decode(e, t, n, r) : Kt(e, t, n, r);
@@ -155187,7 +155187,7 @@ function _r(e, t, n) {
 	if (!r) throw Error(`poseAt: parsed.skeletons[0] is missing`);
 	return ir(r, (e.animations ?? [])[t] ?? null, n);
 }
-var e, t, n, r$2, i$1, s, c, _, v, y, b, E$1, D, k, A, te, N, F, ie, ae, oe, se, ge, et, tt, V, rt, it, gt, Tt, Et, Pt, Ft, It, Lt, Rt, zt, Zt, Qt, q, $t, cn, ln, Q, vn, yn, $, bn, Qn, $n, cr;
+var e, t, n, r$2, i$1, s, c, _, v, y, b, E$1, D, k, A, te, N, F, ie, ae, oe, se, ge, et, tt, V, rt, it, gt, Tt, Et, Pt, Ft, It, Lt, Rt, zt, Zt, Qt, q$1, $t, cn, ln, Q, vn, yn, $, bn, Qn, $n, cr;
 var init_granny_ro_wasm_esm = __esmMin((() => {
 	e = [
 		0xcab067b8,
@@ -155552,7 +155552,7 @@ var init_granny_ro_wasm_esm = __esmMin((() => {
 	zt = /* @__PURE__ */ new Int32Array(5);
 	Zt = `AGFzbQEAAAABYQxgAn9/AX9gA39/fwBgCH9/f39/f39/AGAHf39/f39/fwF/YAZ/f39/f38AYAR/f39/AGABfwF/YAJ/fwBgAAF/YAZ/f39/f38Bf2AOf39/f39/f39/f39/f38Bf2ABfwADGBcDAAAEBQYAAQEDAgIABwEIAgQJCgELAAUDAQABBhADfwFBAAt/AUEAC38BQQALB8YBDQtzY3JhdGNoQmFzZQAPCHl1dlRvUkdCAAgMYXJpdGhCaXRzR2V0ABYPYXJpdGhCaXRzUmVtb3ZlAAQRYXJpdGhCaXRzR2V0VmFsdWUAAgxhcml0aEJpdE9wZW4ADglhcml0aE9wZW4ADBRhcml0aFNldERlY29tcHJlc3NlZAAUD2FyaXRoRGVjb21wcmVzcwABC3BsYW5lRGVjb2RlAAkGaURXVDJEAAMQZGVjb2RlSUdDVGV4dHVyZQASBm1lbW9yeQIADAEFCo5yF+QRARN/IwEEQEEADwsCfyABKAIIIQggASgCDCIJQRBIBEAgASgCBCIKIAEoAgBqKAIAIQsgASAKQQRqNgIEIAEgC0EQIAlrdjYCCCABIAlBEGo2AgwgCCALIAl0ckH//wNxDAELIAEgCEEQdjYCCCABIAlBEGs2AgwgCEH//wNxCyEPAn8gASgCDCIIRQRAIAEoAgQiCCABKAIAaigCACEJIAEgCEEEajYCBCABIAlBAXY2AgggAUEfNgIMIAlBAXEMAQsgASABKAIIIglBAXY2AgggASAIQQFrNgIMIAlBAXELBEACfyABKAIIIQAgASgCDCIHQRBIBEAgASgCBCIIIAEoAgBqKAIAIQkgASAIQQRqNgIEIAEgCUEQIAdrdjYCCCABIAdBEGo2AgwgACAJIAd0ckH//wNxDAELIAEgAEEQdjYCCCABIAdBEGs2AgwgAEH//wNxC8EgD2whByAEIAVrIQRBACEBA0AgASAGSARAQQAhAANAIAAgBUgEQCACIANBAXRqIAc7AQAgA0EBaiEDIABBAWohAAwBCwsgAyAEaiEDIAFBAWohAQwBCwtBAA8LAn8gASgCCCEIIAEoAgwiCUEQSARAIAEoAgQiCiABKAIAaigCACELIAEgCkEEajYCBCABIAtBECAJa3Y2AgggASAJQRBqNgIMIAggCyAJdHJB//8DcQwBCyABIAhBEHY2AgggASAJQRBrNgIMIAhB//8DcQsiCEEBaiEQAkAgCCAPbCIIRQ0AQQ8hByAIQYCAAU8NAEEAIQcDQCAIBEAgB0EBaiEHIAhBAXYhCAwBCwsLIAdBAWohByAQQQVqQXxxQQJ0QSxqIRRBACEIA0AgByAISgRAIBAQBSEJIwEEQEEADwsgESAJIAgbIREgCEEBaiEIDAELC0HAABAFIRJBgAIQBSETIAYhDSAEIAVrIRUgACAQEAIiBwRAQQACfyABKAIMIgZFBEAgASgCBCIGIAEoAgBqKAIAIQggASAGQQRqNgIEIAEgCEEBdjYCCCABQR82AgwgCEEBcQwBCyABIAEoAggiCEEBdjYCCCABIAZBAWs2AgwgCEEBcQtrIgYgB3MgBmsgD2whBwsgAiADQQF0aiAHOwEAIAciCCEJIAMiDEEBaiEDIAVBAUYEQCAAIAEgAiADIAQgBSARIBQgEiATIBAgDyAVIA0QEw8LIAVBAWshCgNAIBIgABABIgZBAEgEQAJ/IAEoAgghCyABKAIMIg5BBkgEQCABKAIEIhcgASgCAGooAgAhGCABIBdBBGo2AgQgASAYQQYgDmt2NgIIIAEgDkEaajYCDCALIBggDnRyQT9xDAELIAEgC0EGdjYCCCABIA5BBms2AgwgC0E/cQshCyASIBIvAShBBWpBfHFBAXRqQQAgBmtBAXRqIAs7ASogCyEGCyAGQTxOBH8gBkECdEHwCGooAgAFIAYLIgsgEyAAEAEiBkEASARAAn8gASgCCCEXIAEoAgwiGEEISARAIAEoAgQiGSABKAIAaigCACEOIAEgGUEEajYCBCABIA5BCCAYa3Y2AgggASAYQRhqNgIMIBcgDiAYdHJB/wFxDAELIAEgF0EIdjYCCCABIBhBCGs2AgwgF0H/AXELIQ4gEyATLwEoQQVqQXxxQQF0akEAIAZrQQF0aiAOOwEqIA4hBgsgBkH8AU4EfyAGQQJ0KAKAA0ECagUgBkECaiAGIAYbCyIGcgRAQQAhFgUgFkEBaiIWQcAASgRAQQEPCwsDQCALQQBKBEAgCkEBTAR/IAoEQEEAIAlBAXQiCWsgCSAJQQBIG0EAIAhrIAggCEEASBtqQQAgB2sgByAHQQBIG2pBAnYhCEEAIQcCQCAIRQ0AQQ8hByAIQYCAAU8NAEEAIQcDQCAIBEAgB0EBaiEHIAhBAXYhCAwBCwsLIBEgByAUbGoiCCAAEAEiB0EASARAIAAgEBACIQkgCCAILwEoQQVqQXxxQQF0akEAIAdrQQF0aiAJOwEqIAkhBwsgAiADQQF0aiAHBH9BAAJ/IAEoAgwiCEUEQCABKAIEIgggASgCAGooAgAhCSABIAhBBGo2AgQgASAJQQF2NgIIIAFBHzYCDCAJQQFxDAELIAEgASgCCCIJQQF2NgIIIAEgCEEBazYCDCAJQQFxC2siCCAHcyAIayAPbAUgBws7AQAgC0EBayELIANBAWohAwsgDUEBayINRQRAQQAPCyACIAMgFWoiAyAEayIIQQF0ai4BACEHIAhBAWohDCAHIgghCSAFBUEAIAlrIAkgCUEASBtBACAIayAIIAhBAEgbakEAIAdrIAcgB0EASBtqQQAgAiAMQQF0ai4BACIOayAOIA5BAEgbakECdiEJQQAhCAJAIAlFDQBBDyEIIAlBgIABTw0AQQAhCANAIAkEQCAIQQFqIQggCUEBdiEJDAELCwsgESAIIBRsaiIIIAAQASIJQQBIBEAgACAQEAIhFyAIIAgvAShBBWpBfHFBAXRqQQAgCWtBAXRqIBc7ASogFyEJCyAJBEBBAAJ/IAEoAgwiCEUEQCABKAIEIgggASgCAGooAgAhFyABIAhBBGo2AgQgASAXQQF2NgIIIAFBHzYCDCAXQQFxDAELIAEgASgCCCIXQQF2NgIIIAEgCEEBazYCDCAXQQFxC2siCCAJcyAIayAPbCEJCyACIANBAXRqIAk7AQAgByEIIA4hByADQQFqIQMgDEEBaiEMIAtBAWshCyAKQQFrCyEKDAELCwNAIAZBAEoEQCAGIApOBH8gBiAKayEGA0AgCkEASgRAIAIgA0EBdGpBADsBACADQQFqIQMgCkEBayEKDAELCyANQQFrIg1FBEBBAA8LIAUhCiACIAMgFWoiAyAEayIIQQF0ai4BACEHIAhBAWohDCAHIgkFIAogBmshCiAGIAxqIQwDQCACIANBAXRqQQA7AQAgA0EBaiEDIAZBAWsiBkEASg0AC0EAIQkgAiAMQQFrQQF0ai4BACEHIAIgDEECa0EBdGouAQALIQgMAQsLDAALAAubBAEJfyAALwEeQYCAAU8EQCAAEBULIAAvAR4iCKwgASgCGCABKAIUIgJrQQFqrX5CAX0gASgCECACa0EBaq1/pyECIAhBAWsgAiACIAhOGyIJIAAvAQ4iAk4Ef0EIIQMgAgVBAAshAiAAIANBA2pBAXRqLwEAIgQgCUwEQCADQQRqIQMgBCECCyAAIANBAWpBAXRqLwEAIgQgCUwEQCADQQJqIQMgBCECCyAAIANBAXRqLwEAIgQgCUwEQCADQQFqIQMgBCECCyADIQUDQCAFQRBIBEAgACAFQQF0aiIEIAQvAQBBAWo7AQAgBUEBaiEFDAELCyAALwEmIQYgAC8BKCIHQQVqQXxxIgQgB0EBaiIFTgRAIAUhBAsgAEEsaiEKIAMgBmwhBQJ/A0AgBCAFSgRAIAIgCiAFQQF0ai8BAGpB//8DcSIDIAlKBEAgAiQAIAUMAwsgAyECIAVBAWohBQwBCwsgAiQAIAVBAWsiAkEASARAQQAhAgsgByACIAIgB0obCyEDIAEjACAKIANBAXQiAmoiAS8BACAIEAQgASABLwEAQQFqOwEAIAMEQCAAQSxqIAAvAShBBWpBfHFBAXRqIAJqLwEADwsgACAALwEgQQFqQf//A3EiATsBICAAIAFBgoAIEAcgASAALwEoRgRAIABBAEEAIAAvASwiAGtB//8DcUF/IABrQf//A3FBEHRyEAcLQX8gAWsLRQEBfyAAIAGsIAAoAhggACgCFCICa0EBaq1+QgF9IAAoAhAgAmtBAWqtf6ciACABTgRAIAFBAWshAAsgAEEBIAEQBCAAC7YDARR/IANBDCADIANBEEobIgZrIQsgAyEHIAJBEE4iFARAIAUgASAAIAEgAiAEQQAgBhALBSAFIAEgACABIAIgBEEAIAYQCgsgA0EQTiETA0BBCCAHIAdBDEobIQ0gEwRAIAAgASAFIAEgAiADIAwgDRAQBUEAIQkgAUEBdCEPIAwEfyAMQQJtIA9sIgkgAWoFIAELIQggDUEBdSEVIAEgDGwhFkEAIQoDQCACIApKBEAgCiAWaiEOIAkgCmohECAIIApqIRFBACESA0AgEiAVSARAIAAgDkEBdGogBSAQQQF0ai4BAEEBdCIZIAUgEUEBdGouAQAiGGoiFyAXQR91QQFzakECbTsBACAAIAEgDmpBAXRqIBkgGGsiFyAXQR91QQFzakECbTsBACAOIAEgAWpqIQ4gDyAQaiEQIA8gEWohESASQQFqIRIMAQsLIApBAWohCgwBCwsLIAwgDWohDCAHIA1rIQcgCwRAQQggCyALQQxKGyEIIBQEQCAFIAEgACABIAIgBCAGIAgQCwUgBSABIAAgASACIAQgBiAIEAoLIAsgCGshCyAGIAhqIQYLIAcNAAsLyQMCAX8CfiAAKAIQIAAoAhQiBGtBAWqtIgUgAax+IAOsIgZ/pyEDIAAgASACaqwgBX4gBn+nIARqQQFrNgIQIAAgAyAEajYCFCAAKAIYIQMgACgCFCIBIAAoAhAiAnMiBEGAgICABHFFBEAgBEGAgID8B3FFBEADQCAAQQgQBiADQQh0ckH/////B3EhAyABQQh0Qf////8HcSIBIAJBCHRB/wFyQf////8HcSICcyIEQYCAgPwHcUUNAAsLIARBgICAwAdxRQRAIAFBBHRB/////wdxIgEgAkEEdEEPckH/////B3EiAnMhBCAAQQQQBiADQQR0ckH/////B3EhAwsgBEGAgICABHFFBEADQCAAQQEQBiADQQF0ckH/////B3EhAyABQQF0Qf////8HcSIBIAJBAXRBAXJB/////wdxIgJzQYCAgIAEcUUNAAsLCyABQYCAgIACcQRAA0AgAkGAgICAAnFFBEAgAkEBdEGBgICABHJB/////wdxIQIgAEEBEAYgA0GAgICAAnNBAXRyQf////8HcSEDIAFB/////wFxQQF0IgFBgICAgAJxDQELCwsgACACNgIQIAAgATYCFCAAIAM2AhgLVgECfyAAQYDAAEoEQEEBJAEjAg8LIwJBA2pBfHEiASAAQQVqQXxxQQJ0QSxqaiQCPwBBEHQiAiMCSQRAIwIgAmtB//8DakEQdkAAGgsgASAAEAwaIAELqgEBBH8gACgCCCEDIAAoAgwiAiABSAR/IAAgACgCBCIFIAAoAgBqKAIAIgQgASACa3Y2AgggACACQSBqIAFrNgIMIAAgBUEEajYCBEEBIAF0QQFrIAQgAnQgA3IgBCACG3EFIAAgAyABdjYCCCAAIAIgAWs2AgwgA0EBIAF0QQFrcQshACABQQhGBEAgAEGYCGotAAAPCyABQQRGBEAgAEGACGotAAAPCyAAC7cBAQN/IAJB//8DcSEEIAAvASIgAUwEQCAAIAAvAR4gBGo7AR4gAEEsaiABQQF0aiIAIAAvAQAgBGo7AQAPCyABIAAvASR2IgNBAXEEfyAAIANBAXRqIgUgBS8BACAEajsBACADQQFqBSADC0EBdiIDQQdNBEADQCADQQdMBEAgACADQQJ0aiIFIAUoAgAgAmo2AgAgA0EBaiEDDAELCwsgAEEsaiABQQF0aiIAIAAvAQAgBGo7AQAL3gEBCX8gACABQQF0aiEGIAAgAUECdGohByAAIAFBBmxqIQgDQCABIANKBEAgBiADQQF0IglqLgEAIQogCCAJai4BACEEIAIgA0ECdGoiBUH/ASAKIAAgCWouAQAgByAJai4BACILIApqQQRtayIKaiIJIAlB/wFKG0EAIAlBAE4bOgAAIAVB/wEgCiAKQf8BShtBACAKQQBOGzoAASAFQf8BIAogC2oiCSAJQf8BShtBACAJQQBOGzoAAiAFQf8BIAQgBEH/AUobQQAgBEEAThs6AAMgA0EBaiEDDAELCwv2BAEGfyAGJAJBACQBIAAgAWooAgAiBiABQQhqIgdqIQgjAkEDakF8cSIJQRxqJAI/AEEQdCIKIwJJBEAjAiAKa0H//wNqQRB2QAAaCyAJIAAgBxAOIwJBA2pBfHEiB0EQaiQCPwBBEHQiCiMCSQRAIwIgCmtB//8DakEQdkAAGgsgByAANgIAIAcgCDYCBCAHQQA2AgggB0EANgIMIAkgByACIANBBHQiCCADQQR1IgogBEEEdSILEBECQCAJIAcgAiAKIAggCiALEAANACAJIAcgAiADQQN0IgwgCCAKIAsQAA0AIAkgByACIAogDGogCCAKIAsQAA0AIAkgByACIANBA3UiCCAMIAggBEEDdSIKEAANACAJIAcgAiADQQJ0IgsgDCAIIAoQAA0AIAkgByACIAggC2ogDCAIIAoQAA0AIAkgByACIANBAnUiCCALIAggBEECdSIKEAANACAJIAcgAiADQQF0IgwgCyAIIAoQAA0AIAkgByACIAggDGogCyAIIAoQAA0AIAkgByACIANBAXUiCCAMIAggBEEBdSIKEAANACAJIAcgAiADIAwgCCAKEAANACAJIAcgAiADIAhqIAwgCCAKEAANACMBBEBBfg8LIAUEQCAJIARBAWoQAiEDQQAhAgNAIAIgBEgEQCADIARBAWsgBKwgCSgCGCAJKAIUIgdrQQFqrX5CAX0gCSgCECAHa0EBaq1/pyIHIAQgB0wbTARAIAIgBWpBAToAACAJIAMgBCADayAEEAQFIAIgBWpBADoAACAJQQAgAyAEEAQLIAJBAWohAgwBCwsLIAAgAUEEamooAgAgBmpBCGoPC0F/C8YCAQt/IAEgBmwhCyADIAZsIgogBEEBdSIQaiEJIAYhCANAIAcgD0oEQCALIQQgCiEGIAkhDCAFRSINBH8gDQUgBSAIai0AAAsEQEEAIREDQCAQIBFKBEAgACAEQQF0aiACIAxBAXRqLgEAIhIgAiAGQQF0ai4BAEEBdCIOaiINIA1BH3VBAXNqQQJtOwEAIAAgBEEBakEBdGogDiASayINIA1BH3VBAXNqQQJtOwEAIARBAmohBCAGQQFqIQYgDEEBaiEMIBFBAWohEQwBCwsFQQAhDANAIAwgEEgEQCAAIARBAXRqIAIgBkEBdGouAQAiDTsBACAAIARBAWpBAXRqIA07AQAgBEECaiEEIAZBAWohBiAMQQFqIQwMAQsLCyABIAtqIQsgAyAKaiEKIAMgCWohCSAIQQFqIQggD0EBaiEPDAELCwuUEQITfwJ8IAEgBmwhDCADIAZsIg4gBEEBdSIPaiEQA0AgByARSgRAQQEhCCAMIQtBhAsgAiAOQQF0ai4BADYCAEGACyACIA5BAWpBAXRqLgEAIgQ2AgBBiAsgBDYCAEGMCyACIA5BAmpBAXRqLgEANgIAQZALIAIgDkEDakEBdGouAQA2AgBBlAsgAiAOQQRqQQF0ai4BADYCAEGYCyACIA5BBWpBAXRqLgEANgIAIA5BBmohCkGoCyACIBBBAXRqLgEANgIAQawLIAIgEEEBakEBdGouAQA2AgBBsAsgAiAQQQJqQQF0ai4BADYCAEG0CyACIBBBA2pBAXRqLgEANgIAQbgLIAIgEEEEakEBdGouAQA2AgBBvAsgAiAQQQVqQQF0ai4BADYCAEGgC0GsCygCADYCAEGkC0GoCygCADYCACAQQQZqIQ0gBUUiBAR/IAQFIAUgBmotAABBAEcLIA4gD2ohEiAPQQhIBH9BAAUgD0EIa0EEbQshBARAA0AgBCIJQQFrIQQgCUEASgRAQQAhCQNAIAlBBEgEQCAJQQJ0IhRBhAtqKAIAIhUgFEGIC2ooAgAiFmpBiNYBbLcgFEGAC2ooAgAiFyAUQYwLaigCAGpBhiFst6EgFEGoC2ooAgAiGEHKtANst6EgFEGgC2ooAgAiEyAUQbALaigCAGpBrxNst6EgFEGkC2ooAgAiGSAUQawLaigCACIUakHSOGy3oCEbIAAgCUEBdCALaiIaQQF0aiAVt0QAAAAAQDvpQKIgFiAXakHrFGy3oSATIBRqQZsMbLehIBggGWpBncEBbLegIhwgHPwGp0EfdaxC//8BhbmgRAAAAAAAAPA+ovwCOwEAIAAgGkEBakEBdGogGyAb/AanQR91rEL//wGFuaBEAAAAAAAA8D6i/AI7AQAgCUEBaiEJDAELCyALQQhqIQtBgAtBkAsoAgA2AgBBhAtBlAsoAgA2AgBBiAtBmAsoAgA2AgBBjAsgAiAKQQF0ai4BADYCAEGQCyACIApBAWpBAXRqLgEANgIAQZQLIAIgCkECakEBdGouAQA2AgBBmAsgAiAKQQNqQQF0ai4BADYCAEGgC0GwCygCADYCAEGkC0G0CygCADYCAEGoC0G4CygCADYCAEGsC0G8CygCADYCAEGwCyACIA1BAXRqLgEANgIAQbQLIAIgDUEBakEBdGouAQA2AgBBuAsgAiANQQJqQQF0ai4BADYCAEG8CyACIA1BA2pBAXRqLgEANgIAIApBBGohCiANQQRqIQ0MAQsLIA8gD0EDcUEIaiAPQQhIGyEJA0AgCSIEQQFrIQkgBEEASgRAIAogEkYEQCAKIAhrIQogDSAIIAhqayENQQAgCGshCAtBhAsoAgAiBEGICygCACITakGI1gFst0GACygCACIUQYwLKAIAakGGIWy3oUGoCygCACIVQcq0A2y3oUGgCygCACIWQbALKAIAakGvE2y3oUGkCygCACIXQawLKAIAIhhqQdI4bLegIRsgACALQQF0aiAEt0QAAAAAQDvpQKIgEyAUakHrFGy3oSAWIBhqQZsMbLehIBUgF2pBncEBbLegIhwgHPwGp0EfdaxC//8BhbmgRAAAAAAAAPA+ovwCOwEAIAAgC0EBakEBdGogGyAb/AanQR91rEL//wGFuaBEAAAAAAAA8D6i/AI7AQAgC0ECaiELQYALQYQLKAIANgIAQYQLQYgLKAIANgIAQYgLQYwLKAIANgIAQYwLQZALKAIANgIAQZALQZQLKAIANgIAQZQLQZgLKAIANgIAQZgLIAIgCkEBdGouAQA2AgBBoAtBpAsoAgA2AgBBpAtBqAsoAgA2AgBBqAtBrAsoAgA2AgBBrAtBsAsoAgA2AgBBsAtBtAsoAgA2AgBBtAtBuAsoAgA2AgBBuAtBvAsoAgA2AgBBvAsgAiANQQF0ai4BADYCACAIIApqIQogCCANaiENDAELCwUDQCAEIglBAWshBCAJQQBKBEBBACEJA0AgCUEESARAIAlBAnQiDUGEC2ooAgAhEyANQYgLaigCACIUIBNqQYjWAWy3IA1BjAtqKAIAIA1BgAtqKAIAIg1qQYYhbLehIRsgACAJQQF0IAtqIhVBAXRqIBO3RAAAAABAO+lAoiANIBRqQesUbLehIhwgHPwGp0EfdaxC//8BhbmgRAAAAAAAAPA+ovwCOwEAIAAgFUEBakEBdGogGyAb/AanQR91rEL//wGFuaBEAAAAAAAA8D6i/AI7AQAgCUEBaiEJDAELCyALQQhqIQtBgAtBkAsoAgA2AgBBhAtBlAsoAgA2AgBBiAtBmAsoAgA2AgBBjAsgAiAKQQF0ai4BADYCAEGQCyACIApBAWpBAXRqLgEANgIAQZQLIAIgCkECakEBdGouAQA2AgBBmAsgAiAKQQNqQQF0ai4BADYCACAKQQRqIQoMAQsLIA8gD0EDcUEIaiAPQQhIGyEJA0AgCSIEQQFrIQkgBEEASgRAQYQLKAIAIgRBiAsoAgAiDWpBiNYBbLdBgAsoAgAiE0GMCygCAGpBhiFst6EhGyAAIAtBAXRqIAS3RAAAAABAO+lAoiANIBNqQesUbLehIhwgHPwGp0EfdaxC//8BhbmgRAAAAAAAAPA+ovwCOwEAIAAgC0EBakEBdGogGyAb/AanQR91rEL//wGFuaBEAAAAAAAA8D6i/AI7AQAgC0ECaiELQYALQYQLKAIANgIAQYQLQYgLKAIANgIAQYgLQYwLKAIANgIAQYwLQZALKAIANgIAQZALQZQLKAIANgIAQZQLQZgLKAIANgIAIAogEkYEQEF/IQggCkEBayEKC0GYCyACIApBAXRqLgEANgIAIAggCmohCgwBCwsLIAEgDGohDCADIA5qIQ4gAyAQaiEQIAZBAWohBiARQQFqIREMAQsLC1UBAn8gAUEFakF8cUECdEEsaiEDA0AgAiADSQRAIAAgAmpBADYCACACQQRqIQIMAQsLIAAgATsBKCAAQQA7ASAgACABQQFqEA0gAEEAQYOADBAHIAMLpAEBBX8gAUEGSARAIABBADsBJiAAQQ87ASQgAEEAOwEiDwtBfyECA0AgBUEQSARAAkBBASAFdCIGIAFqQQFrIAZtIgNBEEsEQEEQIQMLIAYgASADQQFrIAZsayIDSwRAIAYhAwsgAiADSwRAIAUhBCADIQILIAEgBkgNACAFQQFqIQUMAgsLCyAAQQEgBHQiATsBJiAAIAQ7ASQgACABQQ9sOwEiC+ABAQJ/IAEgAmooAgAiA0H/////B3EiBEEcdkGQCGotAAAgBEEYdkEPcUGACGotAAAgBEEUdkEPcUGACGotAAAgBEEQdkEPcUGACGotAAAgBEEMdkEPcUGACGotAAAgBEEIdkEPcUGACGotAAAgBEEEdkEPcUGACGotAAAgBEEPcUGACGotAABBBHRyQQR0ckEEdHJBBHRyQQR0ckEEdHJBA3RyIQQgACABNgIAIAAgAkEEajYCBCAAIANBH3Y2AgggAEEBNgIMIABB/////wc2AhAgAEEANgIUIAAgBDYCGAsFAEGUEQu5FQIWfwJ8IAMgBWwhEyADQQF0IQggBgRAIAggBkECbSIFQQFrbCEUIAMgBUECayAIbGohAwsgB0EBdSERIAEgBmwhEiAEQQRtIRgDQCAQIBhIBEAgCCEFIA0gEmohDiANIBRqIQkgAyANaiEKIAYEQEEAIQcDQCAHQQRIBEAgB0ECdEHAC2ogAiAHIAlqQQF0ai4BADYCACAHQQFqIQcMAQsLIAUgCWohCUEAIQcDQCAHQQRIBEAgB0ECdEHQC2ogAiAHIAlqQQF0ai4BADYCACAHQQFqIQcMAQsLIAUgCWohCUEAIQcDQCAHQQRIBEAgB0ECdEHgC2ogAiAHIAlqQQF0ai4BADYCACAHQQFqIQcMAQsLIAUgCWohCUEAIQcDQCAHQQRIBEAgB0ECdEHwC2ogAiAHIAlqQQF0ai4BADYCACAHQQFqIQcMAQsLIAUgCWohDEEAIQcDQCAHQQRIBEAgB0ECdEGQDmogAiAHIApqQQF0ai4BADYCACAHQQFqIQcMAQsLIAUgCmohCUEAIQcDQCAHQQRIBEAgB0ECdEGgDmogAiAHIAlqQQF0ai4BADYCACAHQQFqIQcMAQsLIAUgCWohCUEAIQcDQCAHQQRIBEAgB0ECdEGwDmogAiAHIAlqQQF0ai4BADYCACAHQQFqIQcMAQsLIAUgCWohC0EAIQcDQCAHQQRIBEAgB0ECdEHADmogAiAHIAtqQQF0ai4BADYCACAHQQFqIQcMAQsLBUEAIQcDQCAHQQRIBEAgB0ECdEHQC2ogAiAHIAlqQQF0ai4BADYCACAHQQFqIQcMAQsLIAUgCWohCUEAIQcDQCAHQQRIBEAgB0ECdCILQcALaiACIAcgCWpBAXRqLgEAIgw2AgAgC0HgC2ogDDYCACAHQQFqIQcMAQsLIAUgCWohCUEAIQcDQCAHQQRIBEAgB0ECdEHwC2ogAiAHIAlqQQF0ai4BADYCACAHQQFqIQcMAQsLIAUgCWohDEEAIQcDQCAHQQRIBEAgB0ECdCIJQaAOaiACIAcgCmpBAXRqLgEAIgs2AgAgCUGwDmogCzYCACAHQQFqIQcMAQsLIAUgCmohC0EAIQcDQCAHQQRIBEAgB0ECdCIJQZAOaiACIAcgC2pBAXRqLgEAIgo2AgAgCUHADmogCjYCACAHQQFqIQcMAQsLCyANIBNqIRkgBSALaiEJQQAhBwNAIAdBBEgEQCAHQQJ0QdAOaiACIAcgCWpBAXRqLgEANgIAIAdBAWohBwwBCwsgBSAJaiELQQAhCUEAIQdBACEPA0AgDyARSARAIAwgGUYEQCAMIAVrIQwgCyAFIAVqayELQQAgBWshBQtBACEKA0AgCkEESARAIAlBAnQgCmpBAnQiF0HQC2ooAgAiGiAXQeALaigCACIVakGI1gFstyAXQcALaigCACIWIBdB8AtqKAIAakGGIWy3oSAHQQJ0IApqQQJ0IhtBsA5qKAIAIhdByrQDbLehIBtBkA5qKAIAIhwgG0HQDmooAgBqQa8TbLehIBtBoA5qKAIAIh0gG0HADmooAgAiG2pB0jhst6AhHiAAIAogDmpBAXRqIBq3RAAAAABAO+lAoiAVIBZqQesUbLehIBsgHGpBmwxst6EgFyAdakGdwQFst6AiHyAf/AanQR91rEL//wGFuaBEAAAAAAAA8D6i/AI7AQAgACABIA5qIApqQQF0aiAeIB78BqdBH3WsQv//AYW5oEQAAAAAAADwPqL8AjsBACAKQQFqIQoMAQsLIA4gASABamohDiAHQQFqIQcgCUEBaiIJQRFGBEBBACEKA0AgCkEESARAIApBAnRBwAtqIAlBAnQgCmpBAnRB0AtqKAIANgIAIApBAWohCgwBCwtBACEKA0AgCkEESARAIApBAnRB0AtqIAlBAnQgCmpBAnRB4AtqKAIANgIAIApBAWohCgwBCwtBACEKA0AgCkEESARAIApBAnRB4AtqIAlBAnQgCmpBAnRB8AtqKAIANgIAIApBAWohCgwBCwtBACEJA0AgCUEESARAIAlBAnRBkA5qIAdBAnQgCWpBAnRBoA5qKAIANgIAIAlBAWohCQwBCwtBACEJA0AgCUEESARAIAlBAnRBoA5qIAdBAnQgCWpBAnRBsA5qKAIANgIAIAlBAWohCQwBCwtBACEJA0AgCUEESARAIAlBAnRBsA5qIAdBAnQgCWpBAnRBwA5qKAIANgIAIAlBAWohCQwBCwtBACEJA0AgCUEESARAIAlBAnRBwA5qIAdBAnQgCWpBAnRB0A5qKAIANgIAIAlBAWohCQwBCwtBACEJQQAhBwtBACEKA0AgCkEESARAIAlBAnQgCmpBAnRB8AtqIAIgCiAMakEBdGouAQA2AgAgCkEBaiEKDAELC0EAIQoDQCAKQQRIBEAgB0ECdCAKakECdEHQDmogAiAKIAtqQQF0ai4BADYCACAKQQFqIQoMAQsLIAUgDGohDCAFIAtqIQsgD0EBaiEPDAELCyANQQRqIQ0gEEEBaiEQDAELCyAEQQNxIQpBACELA0AgCiALSgRAIAghBCANIBJqIQkgDSAUaiEFIAMgDWohByAGBH9B8BAgAiAFQQF0ai4BADYCAEH0ECACIAQgBWoiBUEBdGouAQA2AgBB+BAgAiAEIAVqIgVBAXRqLgEANgIAQfwQIAIgBCAFaiIMQQF0ai4BADYCAEGAESACIAdBAXRqLgEANgIAQYQRIAIgBCAHaiIFQQF0ai4BADYCAEGIESACIAQgBWoiBUEBdGouAQA2AgBBjBEgAiAEIAVqIgVBAXRqLgEANgIAIAQgDGoFQfQQIAIgBUEBdGouAQA2AgBB8BAgAiAEIAVqIgVBAXRqLgEAIgw2AgBB+BAgDDYCAEH8ECACIAQgBWoiDEEBdGouAQA2AgBBhBEgAiAHQQF0ai4BACIFNgIAQYgRIAU2AgBBgBEgAiAEIAdqIgVBAXRqLgEAIgc2AgBBjBEgBzYCACAEIAxqCyEHIA0gE2ohDkGQESACIAQgBWoiBUEBdGouAQA2AgAgBCAFaiEFQQAhDANAIAwgEUgEQCAHIA5GBEAgByAEayEHIAUgBCAEamshBUEAIARrIQQLQfQQKAIAIg9B+BAoAgAiEGpBiNYBbLdB8BAoAgAiFUH8ECgCAGpBhiFst6FBiBEoAgAiFkHKtANst6FBgBEoAgAiF0GQESgCAGpBrxNst6FBhBEoAgAiGEGMESgCACIZakHSOGy3oCEeIAAgCUEBdGogD7dEAAAAAEA76UCiIBAgFWpB6xRst6EgFyAZakGbDGy3oSAWIBhqQZ3BAWy3oCIfIB/8BqdBH3WsQv//AYW5oEQAAAAAAADwPqL8AjsBACAAIAEgCWpBAXRqIB4gHvwGp0EfdaxC//8BhbmgRAAAAAAAAPA+ovwCOwEAIAkgASABamohCUHwEEH0ECgCADYCAEH0EEH4ECgCADYCAEH4EEH8ECgCADYCAEH8ECACIAdBAXRqLgEANgIAQYARQYQRKAIANgIAQYQRQYgRKAIANgIAQYgRQYwRKAIANgIAQYwRQZARKAIANgIAQZARIAIgBUEBdGouAQA2AgAgBCAHaiEHIAQgBWohBSAMQQFqIQwMAQsLIA1BAWohDSALQQFqIQsMAQsLC/8JAQp/An8gASgCDCIGRQRAIAEoAgQiBiABKAIAaigCACEJIAEgBkEEajYCBCABIAlBAXY2AgggAUEfNgIMIAlBAXEMAQsgASABKAIIIglBAXY2AgggASAGQQFrNgIMIAlBAXELBEACfyABKAIIIQAgASgCDCIGQRBIBEAgASgCBCIIIAEoAgBqKAIAIQkgASAIQQRqNgIEIAEgCUEQIAZrdjYCCCABIAZBEGo2AgwgACAJIAZ0ckH//wNxDAELIAEgAEEQdjYCCCABIAZBEGs2AgwgAEH//wNxC8EhBiADIARrIQNBACEBA0AgASAFSARAQQAhAANAIAAgBEgEQCACIAdBAXRqIAY7AQAgB0EBaiEHIABBAWohAAwBCwsgAyAHaiEHIAFBAWohAQwBCwsPCwJ/IAEoAgghBiABKAIMIgdBEEgEQCABKAIEIgkgASgCAGooAgAhCiABIAlBBGo2AgQgASAKQRAgB2t2NgIIIAEgB0EQajYCDCAGIAogB3RyQf//A3EMAQsgASAGQRB2NgIIIAEgB0EQazYCDCAGQf//A3ELQQFqIgsQBSEOIwEEQA8LIAMgBGshDSACAn8gASgCCCEGIAEoAgwiB0EQSARAIAEoAgQiCSABKAIAaigCACEKIAEgCUEEajYCBCABIApBECAHa3Y2AgggASAHQRBqNgIMIAYgCiAHdHJB//8DcQwBCyABIAZBEHY2AgggASAHQRBrNgIMIAZB//8DcQvBIgo7AQBBASEHA0AgCCAEQQFrSARAIA4gABABIgZBAEgEQCAAIAsQAiEJIA4gDi8BKEEFakF8cUEBdGpBACAGa0EBdGogCTsBKiAJIQYLIAIgB0EBdGogBgR/IAZBAAJ/IAEoAgwiBkUEQCABKAIEIgYgASgCAGooAgAhCSABIAZBBGo2AgQgASAJQQF2NgIIIAFBHzYCDCAJQQFxDAELIAEgASgCCCIJQQF2NgIIIAEgBkEBazYCDCAJQQFxC2siBnMgBmsFIAYLIApqIgo7AQAgB0EBaiEHIAhBAWohCAwBCwsDQCAMIAVBAWtIBEAgByANaiIHIANrIQggDiAAEAEiBkEASARAIAAgCxACIQkgDiAOLwEoQQVqQXxxQQF0akEAIAZrQQF0aiAJOwEqIAkhBgsgAiAHQQF0aiAGBH8gBkEAAn8gASgCDCIGRQRAIAEoAgQiBiABKAIAaigCACEJIAEgBkEEajYCBCABIAlBAXY2AgggAUEfNgIMIAlBAXEMAQsgASABKAIIIglBAXY2AgggASAGQQFrNgIMIAlBAXELayIGcyAGawUgBgsgAiAIQQF0ai4BAGoiCjsBACAHQQFqIQcgCEEBaiEIQQAhCQNAIAkgBEEBa0gEQCAOIAAQASIGQQBIBEAgACALEAIhDyAOIA4vAShBBWpBfHFBAXRqQQAgBmtBAXRqIA87ASogDyEGCyACIAdBAXRqIAYEfyAGQQACfyABKAIMIgZFBEAgASgCBCIGIAEoAgBqKAIAIQ8gASAGQQRqNgIEIAEgD0EBdjYCCCABQR82AgwgD0EBcQwBCyABIAEoAggiD0EBdjYCCCABIAZBAWs2AgwgD0EBcQtrIgZzIAZrBSAGCyAKIAIgCEEBdGouAQBqQQJtaiIKOwEAIAdBAWohByAIQQFqIQggCUEBaiEJDAELCyAMQQFqIQwMAQsLC6kCAQt/IAEgAmwiB0ECdEEIakEBdCIGIAVqIgggB0EIakEBdCINaiILIAJqQQNqQXxxIQwgBUEAIAb8CwAgCEEAIA38CwBBBEEDIAMbIQ1BBCEGA0AgCSANSARAIAAgBiAFIAcgCWxBAXRqIg8gASACQQAgCyAJGyIOIAwQCSIQQQBIBEAgEA8LIAYgEGohBiAPIAFBA3QgAUEDdSACQQN1QQAgCBADIA8gAUECdCABQQJ1IAJBAnVBACAIEAMgDyABQQF0IAFBAXUgAkEBdUEAIAgQAyAPIAEgASACIA4gCBADIAlBAWohCQwBCwsgA0UEQCAFIAdBBmxqIQADQCAHIApKBEAgACAKQQF0akH/ATsBACAKQQFqIQoMAQsLCyAFIAcgBBAIIAYLkwsBDH8gDUEBayIVRQRAQQAPCyAFIRAgAiADIAxqIgMgBGsiDUEBdGouAQAhDiANQQFqIRQgDiIPIREDQCAIIAAQASINQQBIBEACfyABKAIIIRIgASgCDCITQQZIBEAgASgCBCIXIAEoAgBqKAIAIRggASAXQQRqNgIEIAEgGEEGIBNrdjYCCCABIBNBGmo2AgwgEiAYIBN0ckE/cQwBCyABIBJBBnY2AgggASATQQZrNgIMIBJBP3ELIRIgCCAILwEoQQVqQXxxQQF0akEAIA1rQQF0aiASOwEqIBIhDQsgDUE8TgR/IA1BAnRB8AhqKAIABSANCyISIAkgABABIg1BAEgEQAJ/IAEoAgghFyABKAIMIhhBCEgEQCABKAIEIhkgASgCAGooAgAhEyABIBlBBGo2AgQgASATQQggGGt2NgIIIAEgGEEYajYCDCAXIBMgGHRyQf8BcQwBCyABIBdBCHY2AgggASAYQQhrNgIMIBdB/wFxCyETIAkgCS8BKEEFakF8cUEBdGpBACANa0EBdGogEzsBKiATIQ0LIA1B/AFOBH8gDUECdCgCgANBAmoFIA1BAmogDSANGwsiDXIEQEEAIRYFIBZBAWoiFkHAAEoEQEEBDwsLA0AgEkEASgRAIBBBAUwEfyAQBEBBACEQAkBBACARQQF0IhFrIBEgEUEASBtBACAPayAPIA9BAEgbakEAIA5rIA4gDkEASBtqQQRtIg5FDQBBDyEQIA5BgIABTw0AQQAhEANAIA4EQCAQQQFqIRAgDkEBdiEODAELCwsgBiAHIBBsaiIPIAAQASIOQQBIBEAgACAKEAIhECAPIA8vAShBBWpBfHFBAXRqQQAgDmtBAXRqIBA7ASogECEOCyACIANBAXRqIA4EfyAOQQACfyABKAIMIg5FBEAgASgCBCIOIAEoAgBqKAIAIQ8gASAOQQRqNgIEIAEgD0EBdjYCCCABQR82AgwgD0EBcQwBCyABIAEoAggiD0EBdjYCCCABIA5BAWs2AgwgD0EBcQtrIg5zIA5rIAtsBSAOCzsBACASQQFrIRIgA0EBaiEDCyAVQQFrIhVFBEBBAA8LIAIgAyAMaiIDIARrIg9BAXRqLgEAIQ4gD0EBaiEUIA4iDyERIAUFQQAgEWsgESARQQBIG0EAIA9rIA8gD0EASBtqQQAgDmsgDiAOQQBIG2pBACACIBRBAXRqLgEAIhNrIBMgE0EASBtqQQJ2IRFBACEPAkAgEUUNAEEPIQ8gEUGAgAFPDQBBACEPA0AgEQRAIA9BAWohDyARQQF2IREMAQsLCyAGIAcgD2xqIg8gABABIhFBAEgEQCAAIAoQAiEXIA8gDy8BKEEFakF8cUEBdGpBACARa0EBdGogFzsBKiAXIRELIBEEQCARQQACfyABKAIMIg9FBEAgASgCBCIPIAEoAgBqKAIAIREgASAPQQRqNgIEIAEgEUEBdjYCCCABQR82AgwgEUEBcQwBCyABIAEoAggiEUEBdjYCCCABIA9BAWs2AgwgEUEBcQtrIg9zIA9rIAtsIRELIAIgA0EBdGogETsBACAOIQ8gEyEOIANBAWohAyAUQQFqIRQgEkEBayESIBBBAWsLIRAMAQsLA0AgDUEASgRAIA0gEE4EfyANIBBrIQ0DQCAQQQBKBEAgAiADQQF0akEAOwEAIANBAWohAyAQQQFrIRAMAQsLIBVBAWsiFUUEQEEADwsgBSEQIAIgAyAMaiIDIARrIg9BAXRqLgEAIQ4gD0EBaiEUIA4iEQUgECANayEQIA0gFGohFANAIAIgA0EBdGpBADsBACADQQFqIQMgDUEBayINQQBKDQALQQAhESACIBRBAWtBAXRqLgEAIQ4gAiAUQQJrQQF0ai4BAAshDwwBCwsMAAsACyEAIABBLGogAC8BKEEFakF8cUEBdGogAUEBdGogAjsBAAuTBQEMfyAAIAAvASAiBUEBahANA0AgBEEQSARAIARBAnRBoApqQQA2AgAgBEEBaiEEDAELCyAAQSxqIgkgAC8BKEEFakF8cUEBdGohCCAALwEiIQYgAC8BJCEHIAkgCS8BAEEBdiIDOwEAQaAKQdwKIAYbIAM2AgBBASEEA0AgBCAFTARAAkAgCSAEQQF0aiEDA0AgAy8BAEEBTQRAAkAgBCAFTgRAIANBADsBACAFQQFrIQUMAQsgBEEBdCIKIAlqIAVBAXQiCyAJaiIMLwEAOwEAIAxBADsBACAIIApqIAggC2ovAQA7AQAgBUEBayEFDAILCwsgBCAFSg0AIAkgBEEBdGoiCi8BAEEBdiEDIAogAzsBACACIANIBEAgAyECIAQhAQtBDyAEIAd2IAQgBk4bQQJ0QaAKaiIKIAooAgAgA2o2AgAgBEEBaiEEDAILCwsgACAFOwEgIAJBAEoEQCAGIAUgB3YgB3QgBSAGThsiAkUEQEEBIQILIAEgAkcEQEEPIAIgB3YgAiAGThtBAnRBoApqIgMgAUEBdCIEIAlqIgUvAQAiCiACQQF0IgIgCWoiCS8BACILayIMIAMoAgBqNgIAQQ8gASAHdiABIAZOG0ECdEGgCmoiASABKAIAIAxrNgIAIAkgCjsBACAFIAs7AQAgAiAIaiIBLwEAIQIgASAEIAhqIgEvAQA7AQAgASACOwEACwsgAC8BIiEBIAAvASggAC8BIEcEfyAALwEsBUEBC0UEQCAAQQI7ASxBoApB3AogARsiASABKAIAQQJqNgIAC0EAIQVBACEEA0AgBEEQSARAIAAgBEEBdGogBSAEQQJ0QaAKaigCAGpB//8DcSIFOwEAIARBAWohBAwBCwsLNwEBfyABQQFrIAGsIAAoAhggACgCFCICa0EBaq1+QgF9IAAoAhAgAmtBAWqtf6ciACAAIAFOGwsL0AIFAEGBCAsPCAQMAgoGDgEJBQ0DCwcPAEGRCAsHBAIGAQUDBwBBmQgL/wGAQMAgoGDgEJBQ0DCwcPAIiEjIKKho6BiYWNg4uHj4BIRExCSkZOQUlFTUNLR09AyMTMwsrGzsHJxc3Dy8fPwCgkLCIqJi4hKSUtIysnLyCopKyiqqauoamlraOrp6+gaGRsYmpmbmFpZW1ja2dvYOjk7OLq5u7h6eXt4+vn7+AYFBwSGhYeERkVHRMbFx8QmJSckpqWnpGZlZ2Tm5efkFhUXFJaVl5RWVVdU1tXX1DY1NzS2tbe0dnV3dPb19/QODQ8Mjo2PjE5NT0zOzc/MLi0vLK6tr6xubW9s7u3v7B4dHxyenZ+cXl1fXN7d39w+PT88vr2/vH59f3z+/f/8AQeAKCw6AAAAAAAEAAAACAAAABABB8QoLDQIAAAAEAAAACAAAAAw=`;
 	Qt = null;
-	q = null;
+	q$1 = null;
 	$t = null;
 	cn = 16777216;
 	ln = 4096;
@@ -156980,7 +156980,7 @@ var init_GR2ModelRenderer = __esmMin((() => {
 	init_WebGL();
 	init_SpriteRenderer();
 	init_SessionStorage();
-	init_Altitude$1();
+	init_Altitude();
 	init_FlatColorTile();
 	init_GR2Loader();
 	init_granny_ro_wasm_esm();
@@ -175468,6 +175468,25 @@ var init_PacketStructure = __esmMin((() => {
 		this.costume = fp.readULong();
 	};
 	PACKET.ZC.CONFIG_INFO_ALL.size = 10;
+	PACKET.CZ.QUEST_STATUS_REQ = function PACKET_CZ_QUEST_STATUS_REQ() {
+		this.questIds = [];
+	};
+	PACKET.CZ.QUEST_STATUS_REQ.prototype.build = function() {
+		const pkt_len = 4 + this.questIds.length * 4;
+		const pkt = new BinaryWriter(pkt_len);
+		pkt.writeShort(3059);
+		pkt.writeShort(pkt_len);
+		for (const id of this.questIds) pkt.writeULong(id);
+		return pkt;
+	};
+	PACKET.ZC.QUEST_STATUS_LIST = function PACKET_ZC_QUEST_STATUS_LIST(fp, end) {
+		this.states = [];
+		while (end - fp.tell() >= 5) this.states.push({
+			questId: fp.readULong(),
+			state: fp.readUChar()
+		});
+	};
+	PACKET.ZC.QUEST_STATUS_LIST.size = -1;
 	PACKET.CZ.VIEW_CAMERAINFO = function PACKET_CZ_VIEW_CAMERAINFO() {
 		this.action = 0;
 		this.range = 0;
@@ -209704,7 +209723,9 @@ var init_PacketRegister = __esmMin((() => {
 		2787: PACKET.AC.OTP_TOKEN,
 		3122: PACKET.AC.ACCEPT_LOGIN4,
 		3077: PACKET.HC.ACCEPT_ENTER_NEO_UNION_HEADER2,
-		3017: PACKET.ZC.CONFIG_INFO_ALL
+		3017: PACKET.ZC.CONFIG_INFO_ALL,
+		3059: PACKET.CZ.QUEST_STATUS_REQ,
+		3060: PACKET.ZC.QUEST_STATUS_LIST
 	};
 }));
 // src/Network/PacketCrypt.js
@@ -209712,22 +209733,22 @@ var init_PacketRegister = __esmMin((() => {
 * Initialize to get keys for packet encryption
 */
 function Init$13() {
-	_available$2 = false;
+	_available$1 = false;
 	const packetKeys = Configs.get("packetKeys");
 	if (!packetKeys) return;
 	if (packetKeys instanceof Array) {
-		_available$2 = true;
+		_available$1 = true;
 		_keys$1.set(packetKeys);
 	} else {
 		let date, key;
 		if (typeof packetKeys === "number") date = packetKeys;
 		else date = Configs.get("packetver");
 		for (key in KeysTable) if (date >= key) {
-			_available$2 = true;
+			_available$1 = true;
 			_keys$1.set(KeysTable[key]);
 		}
 	}
-	if (_available$2) console.log("%c[PACKETCRYPT] Encrypt sent packets using keys", "color:#007000", _keys$1);
+	if (_available$1) console.log("%c[PACKETCRYPT] Encrypt sent packets using keys", "color:#007000", _keys$1);
 }
 /**
 * Encrypt header using keys
@@ -209735,7 +209756,7 @@ function Init$13() {
 * @param {DataView} view
 */
 function Process(view) {
-	if (_available$2) {
+	if (_available$1) {
 		let cmd = view.getInt16(0, true);
 		_keys$1[0] = imul(_keys$1[0], _keys$1[1]) + _keys$1[2] & 0xffffffff;
 		cmd ^= _keys$1[0] >> 16 & 32767;
@@ -209749,13 +209770,13 @@ function Reset() {
 	_keys$1[0] = 0;
 	_keys$1[1] = 0;
 	_keys$1[2] = 0;
-	_available$2 = false;
+	_available$1 = false;
 }
-var _keys$1, _available$2, KeysTable, imul, PacketCrypt_default;
+var _keys$1, _available$1, KeysTable, imul, PacketCrypt_default;
 var init_PacketCrypt = __esmMin((() => {
 	init_Configs();
 	_keys$1 = /* @__PURE__ */ new Uint32Array(3);
-	_available$2 = false;
+	_available$1 = false;
 	KeysTable = {
 		20101123: [
 			0x49357d72,
@@ -212812,7 +212833,7 @@ function newEntry() {
 * @param {*} value
 * @param {?string} [charset] - null for the GRF's
 */
-function luaString$1(value, charset = null) {
+function luaString$2(value, charset = null) {
 	if (value === void 0 || value === null) return "";
 	return typeof value === "string" ? value : CodepageManager.decode(value, charset);
 }
@@ -212821,7 +212842,7 @@ function luaNumber(value) {
 	const number = Number(value);
 	return Number.isFinite(number) ? number : 0;
 }
-function loadFile$1(path) {
+function loadFile$2(path) {
 	return new Promise((resolve, reject) => Client.loadFile(path, resolve, reject));
 }
 /**
@@ -212834,7 +212855,7 @@ function trimTitle(title) {
 	const at = title.indexOf("#");
 	return at === -1 ? title : title.slice(0, at);
 }
-var IMAGE_AREA, TIP_IMAGE, INTERFACE_FOLDER, TIPBOX_FILES, TIPBOX_FUNCTIONS, textString, TipBoxManager, luaFunctions;
+var IMAGE_AREA, TIP_IMAGE, INTERFACE_FOLDER, TIPBOX_FILES, TIPBOX_FUNCTIONS, textString, TipBoxManager, luaFunctions$1;
 var init_TipBoxManager = __esmMin((() => {
 	init_Client();
 	init_CodepageManager();
@@ -212873,7 +212894,7 @@ var init_TipBoxManager = __esmMin((() => {
 		"AddPage",
 		"AddIsTag"
 	];
-	textString = (value) => luaString$1(value, TipBoxManager.textCharset);
+	textString = (value) => luaString$2(value, TipBoxManager.textCharset);
 	TipBoxManager = {
 		/** m_entries, by tip id (a std::map: walked in id order) */
 		entries: /* @__PURE__ */ new Map(),
@@ -212904,7 +212925,7 @@ var init_TipBoxManager = __esmMin((() => {
 		/** @type {Promise<boolean>|null} */
 		_loading: null
 	};
-	luaFunctions = {
+	luaFunctions$1 = {
 		AddTip(...args) {
 			const [id, title, flag, bitmapName] = args.slice(-4);
 			if (luaNumber(id) === 0) return false;
@@ -212913,7 +212934,7 @@ var init_TipBoxManager = __esmMin((() => {
 			const entry = TipBoxManager.entry(tipId);
 			entry.title = textString(title);
 			entry.randomEligible = Math.trunc(luaNumber(flag)) === 1;
-			entry.bitmapName = luaString$1(bitmapName);
+			entry.bitmapName = luaString$2(bitmapName);
 			return true;
 		},
 		AddImgcoord(...args) {
@@ -212993,14 +213014,14 @@ var init_TipBoxManager = __esmMin((() => {
 		let name = null;
 		let buffer = null;
 		for (const path of TIPBOX_FILES) {
-			buffer = await loadFile$1(path).catch(() => null);
+			buffer = await loadFile$2(path).catch(() => null);
 			if (buffer) {
 				name = path.split("/").pop();
 				break;
 			}
 		}
 		if (!buffer) return false;
-		for (const fn of TIPBOX_FUNCTIONS) lua$1.ctx[fn] = luaFunctions[fn];
+		for (const fn of TIPBOX_FUNCTIONS) lua$1.ctx[fn] = luaFunctions$1[fn];
 		lua$1.mountFile(name, buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer);
 		try {
 			await lua$1.doFile(name);
@@ -213012,7 +213033,7 @@ var init_TipBoxManager = __esmMin((() => {
 			return nil
 		`);
 			if (message) {
-				console.error("[TipBox] error found :" + luaString$1(message));
+				console.error("[TipBox] error found :" + luaString$2(message));
 				return false;
 			}
 		} finally {
@@ -213380,9 +213401,6 @@ var init_UIButton = __esmMin((() => {
 		connectedCallback() {
 			if (this._initialized) return;
 			this._initialized = true;
-			const bg = this.getAttribute("bg");
-			const hover = this.getAttribute("hover");
-			const down = this.getAttribute("down");
 			let bgUri = null, hoverUri = null, downUri = null;
 			const state = {
 				hover: false,
@@ -213416,15 +213434,25 @@ var init_UIButton = __esmMin((() => {
 					else cb(dataURI);
 				});
 			};
+			this._reloadSkin = (name) => {
+				const path = this.getAttribute(name);
+				loadBmp(path, (uri) => {
+					if (this.getAttribute(name) !== path) return;
+					if (name === "bg") bgUri = uri;
+					else if (name === "hover") hoverUri = uri;
+					else downUri = uri;
+					update();
+				});
+			};
 			whenDrawn(this, () => {
-				loadBmp(bg, (uri) => {
+				loadBmp(this.getAttribute("bg"), (uri) => {
 					bgUri = uri;
 					update();
 				});
-				loadBmp(hover, (uri) => {
+				loadBmp(this.getAttribute("hover"), (uri) => {
 					hoverUri = uri;
 				});
-				loadBmp(down, (uri) => {
+				loadBmp(this.getAttribute("down"), (uri) => {
 					downUri = uri;
 				});
 			});
@@ -213462,10 +213490,19 @@ var init_UIButton = __esmMin((() => {
 			else this.removeAttribute("disabled");
 		}
 		static get observedAttributes() {
-			return ["disabled"];
+			return [
+				"disabled",
+				"bg",
+				"hover",
+				"down"
+			];
 		}
-		attributeChangedCallback(name) {
-			if (name === "disabled" && this._initialized) {
+		attributeChangedCallback(name, oldValue, newValue) {
+			if (name !== "disabled") {
+				if (this._reloadSkin && oldValue !== newValue) this._reloadSkin(name);
+				return;
+			}
+			if (this._initialized) {
 				if (this._update) this._update();
 			}
 		}
@@ -220998,7 +221035,7 @@ var init_MiniMapCommon = __esmMin((() => {
 	init_Preferences$1();
 	init_SessionStorage();
 	init_Renderer();
-	init_Altitude$1();
+	init_Altitude();
 	init_KeyEventHandler();
 	init_UIManager();
 	init_GUIComponent();
@@ -223938,3800 +223975,223 @@ var WorldMap_default$1;
 var init_WorldMap$1 = __esmMin((() => {
 	WorldMap_default$1 = ":host {\r\n	width: 100%;\r\n	height: 100%;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#loader {\r\n	position: relative;\r\n	transform: translate(-10%, -50%);\r\n	top: 50%;\r\n	left: 50%;\r\n}\r\n\r\n#WorldMap {\r\n	position: fixed;\r\n	top: 0;\r\n	left: 0;\r\n	background: black;\r\n	height: 100%;\r\n	width: 100%;\r\n}\r\n\r\n#WorldMap .hidden {\r\n	display: none;\r\n}\r\n\r\n#WorldMap .titlebar {\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n}\r\n\r\n#WorldMap .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#WorldMap .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	/* chrome bug */\r\n	display: inline-block;\r\n	width: 60px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#WorldMap .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n	height: 17px;\r\n}\r\n\r\n#WorldMap .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n\r\n#WorldMap .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#WorldMap select {\r\n	height: 17px;\r\n}\r\n\r\n/* V2 */\r\n#WorldMap .worldmap {\r\n	box-sizing: border-box;\r\n	display: grid;\r\n	justify-content: center;\r\n	overflow: auto;\r\n}\r\n\r\n#WorldMap .worldmap * {\r\n	box-sizing: border-box;\r\n}\r\n\r\n#WorldMap .border,\r\n#WorldMap .map,\r\n#WorldMap .content,\r\n#WorldMap .worldmap,\r\n#WorldMap .map-view {\r\n	height: 100%;\r\n}\r\n\r\n#WorldMap .worldmap .map-view {\r\n	position: relative;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n}\r\n\r\n#WorldMap .worldmap .section {\r\n	position: absolute;\r\n	border: 0px;\r\n	border-radius: 4px;\r\n	background-color: rgba(0, 0, 0, 0);\r\n	cursor: pointer;\r\n	overflow: visible;\r\n}\r\n\r\n#WorldMap .worldmap .section:hover,\r\n#WorldMap .worldmap .section.allmapvisible,\r\n#WorldMap .worldmap .section.currentmap,\r\n#WorldMap .worldmap .section.membersonmap {\r\n	border: 1px solid #dddddd7a;\r\n}\r\n\r\n#WorldMap .worldmap .section:hover {\r\n	background-color: rgba(0, 128, 255, 0.5);\r\n}\r\n\r\n#WorldMap .worldmap .section.membersonmap:not(.currentmap) {\r\n	background-color: rgba(128, 255, 0, 0.5);\r\n}\r\n\r\n#WorldMap .worldmap .section.currentmap {\r\n	background-color: rgba(255, 128, 0, 0.5);\r\n}\r\n\r\n#WorldMap .worldmap .section .mapname {\r\n	display: none;\r\n}\r\n\r\n#WorldMap .worldmap .section.currentmap .mapname {\r\n	display: none;\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 50%;\r\n	transform: translate(-50%, 0);\r\n	height: 11px;\r\n	color: white;\r\n	font-weight: bold;\r\n	text-shadow:\r\n		-1px -1px 0 #000,\r\n		1px -1px 0 #000,\r\n		-1px 1px 0 #000,\r\n		1px 1px 0 #000;\r\n	text-wrap: nowrap;\r\n	text-align: center;\r\n}\r\n\r\n#WorldMap .worldmap .section .mapid {\r\n	display: none;\r\n}\r\n\r\n#WorldMap .worldmap .section.allmapvisible .mapid {\r\n	display: block;\r\n	position: absolute;\r\n	bottom: 3px;\r\n	left: 50%;\r\n	transform: translate(-50%, 0);\r\n	height: 10px;\r\n	color: white;\r\n	text-shadow:\r\n		-1px -1px 0 #000,\r\n		1px -1px 0 #000,\r\n		-1px 1px 0 #000,\r\n		1px 1px 0 #000;\r\n	text-align: center;\r\n}\r\n\r\n#WorldMap .worldmap .airplane {\r\n	position: absolute;\r\n	width: 32px;\r\n	height: 32px;\r\n	top: 0px;\r\n	left: 0px;\r\n	transform: rotate(75deg);\r\n	background-repeat: no-repeat;\r\n	background-size: cover;\r\n}\r\n\r\n#WorldMap .showlvl {\r\n	width: 10px;\r\n	height: 12px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#WorldMap .worldmap .section .monster-level-range {\r\n	display: block;\r\n	white-space: nowrap;\r\n	color: white;\r\n	font-size: 10px;\r\n	line-height: 1.2;\r\n	text-align: center;\r\n}\r\n\r\n#WorldMap .worldmap .section .monster-count-badge {\r\n	display: none;\r\n	position: absolute;\r\n	right: 3px;\r\n	bottom: 3px;\r\n	align-items: center;\r\n	justify-content: center;\r\n	min-width: 18px;\r\n	width: max-content;\r\n	height: 18px;\r\n	aspect-ratio: 1;\r\n	padding: 1px 3px;\r\n	border: 1px solid rgba(255, 225, 78, 0.92);\r\n	border-radius: 2px;\r\n	background: rgba(39, 28, 5, 0.86);\r\n	color: #ffe84f;\r\n	font-size: 10px;\r\n	font-weight: bold;\r\n	line-height: 1;\r\n	text-shadow: 0 1px 1px #000;\r\n	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);\r\n}\r\n\r\n#WorldMap .worldmap.show-lvls .section .monster-count-badge {\r\n	display: flex;\r\n}\r\n\r\n#WorldMap .worldmap.show-lvls .section.is-dungeon .monster-count-badge,\r\n#WorldMap .worldmap.show-lvls .section.is-dungeon-stacked .monster-count-badge {\r\n	display: none;\r\n}\r\n\r\n#WorldMap .worldmap .section .recommended-level-badge {\r\n	display: none;\r\n	border: 1px solid #ffe14e;\r\n	color: white;\r\n}\r\n\r\n#WorldMap .worldmap.show-lvls .section .recommended-level-badge {\r\n	display: flex;\r\n}\r\n\r\n#WorldMap .worldmap.show-lvls .section.is-dungeon .recommended-level-badge,\r\n#WorldMap .worldmap.show-lvls .section.is-dungeon-stacked .recommended-level-badge {\r\n	display: flex;\r\n}\r\n\r\n#WorldMap .worldmap .section .displayname {\r\n	display: none;\r\n}\r\n\r\n#WorldMap .worldmap .section.is-dungeon .displayname {\r\n	display: block;\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 50%;\r\n	transform: translate(-50%, 0);\r\n	height: auto;\r\n	white-space: nowrap;\r\n	width: max-content;\r\n	max-width: none;\r\n	padding: 2px 5px;\r\n	border: 1px solid rgba(178, 45, 35, 0.9);\r\n	border-radius: 1px;\r\n	background-color: rgba(139, 37, 29, 0.9);\r\n	color: white;\r\n	font-weight: bold;\r\n	text-shadow:\r\n		-1px -1px 0 #000,\r\n		1px -1px 0 #000,\r\n		-1px 1px 0 #000,\r\n		1px 1px 0 #000;\r\n	text-wrap: nowrap;\r\n	text-align: center;\r\n}\r\n\r\n#WorldMap .worldmap.show-lvls .section:not(.is-dungeon):not(.is-dungeon-stacked) .displayname {\r\n	display: block;\r\n}\r\n\r\n#WorldMap .worldmap .section.currentmap .displayname {\r\n	display: block;\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 50%;\r\n	transform: translate(-50%, 0);\r\n	height: 11px;\r\n	color: white;\r\n	font-weight: bold;\r\n	text-shadow:\r\n		-1px -1px 0 #000,\r\n		1px -1px 0 #000,\r\n		-1px 1px 0 #000,\r\n		1px 1px 0 #000;\r\n	text-wrap: nowrap;\r\n	text-align: center;\r\n}\r\n\r\n#WorldMap .worldmap.show-lvls .section:not(.currentmap):not(.is-dungeon):not(.is-dungeon-stacked) .mapname {\r\n	display: block;\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 50%;\r\n	transform: translate(-50%, 0);\r\n	height: 11px;\r\n	color: white;\r\n	font-weight: bold;\r\n	text-shadow:\r\n		-1px -1px 0 #000,\r\n		1px -1px 0 #000,\r\n		-1px 1px 0 #000,\r\n		1px 1px 0 #000;\r\n	text-wrap: nowrap;\r\n	text-align: center;\r\n}\r\n\r\n#WorldMap .worldmap .section.is-dungeon {\r\n	background-color: transparent !important;\r\n	border-color: transparent !important;\r\n}\r\n\r\n/* Desktop-client service routes. The full layer only exists while an eligible town is hovered. */\r\n#WorldMap .worldmap-service-overlay,\r\n#WorldMap .worldmap-service-overlay * {\r\n	pointer-events: none;\r\n}\r\n\r\n#WorldMap .worldmap-service-overlay {\r\n	position: absolute;\r\n	inset: 0;\r\n	z-index: 20;\r\n	overflow: visible;\r\n	pointer-events: none;\r\n}\r\n\r\n#WorldMap .service-route-svg,\r\n#WorldMap .service-marker-layer {\r\n	position: absolute;\r\n	inset: 0;\r\n	width: 100%;\r\n	height: 100%;\r\n	overflow: visible;\r\n}\r\n\r\n#WorldMap .service-route-arrow-shadow,\r\n#WorldMap .service-route-arrow,\r\n#WorldMap .service-airship-line-shadow,\r\n#WorldMap .service-airship-line {\r\n	fill: none;\r\n	vector-effect: non-scaling-stroke;\r\n}\r\n\r\n#WorldMap .service-route-arrow-shadow {\r\n	stroke: rgba(43, 29, 0, 0.72);\r\n	stroke-width: 7;\r\n}\r\n\r\n#WorldMap .service-route-arrow {\r\n	stroke: rgba(255, 238, 72, 0.58);\r\n	stroke-width: 6.8;\r\n	stroke-linecap: round;\r\n	stroke-dasharray: 1;\r\n	stroke-dashoffset: 1;\r\n}\r\n\r\n#WorldMap .service-route-traveller {\r\n	fill: rgba(255, 238, 72, 0.72);\r\n	stroke: rgba(64, 41, 0, 0.62);\r\n	stroke-width: 1;\r\n	paint-order: stroke fill;\r\n	filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.75));\r\n}\r\n\r\n#WorldMap .service-airship-line-shadow {\r\n	stroke: rgba(27, 8, 17, 0.78);\r\n	stroke-width: 5;\r\n}\r\n\r\n#WorldMap .service-airship-line {\r\n	stroke: rgba(157, 42, 82, 0.96);\r\n	stroke-width: 2.5;\r\n	stroke-linecap: round;\r\n	stroke-linejoin: round;\r\n}\r\n\r\n#WorldMap .service-airplane {\r\n	filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.9)) saturate(1.15);\r\n}\r\n\r\n#WorldMap .service-airplane-smoke-puff {\r\n	fill: rgba(233, 238, 241, 0.72);\r\n	transform-box: fill-box;\r\n	transform-origin: center;\r\n	animation: worldmap-airplane-smoke 0.9s ease-out var(--smoke-delay, 0s) infinite;\r\n}\r\n\r\n@keyframes worldmap-airplane-smoke {\r\n	0% {\r\n		opacity: 0.8;\r\n		transform: translateX(0) scale(0.7);\r\n	}\r\n	100% {\r\n		opacity: 0;\r\n		transform: translateX(-12px) scale(1.45);\r\n	}\r\n}\r\n\r\n#WorldMap .service-kafra-marker {\r\n	position: absolute;\r\n	transform: translate(-50%, -100%) translate(5px, -10px);\r\n	z-index: 3;\r\n}\r\n\r\n#WorldMap .service-kafra-character {\r\n	display: block;\r\n	width: 64px;\r\n	height: 64px;\r\n	image-rendering: pixelated;\r\n	filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.86));\r\n	transform: scale(1.2);\r\n	transform-origin: center bottom;\r\n}\r\n\r\n#WorldMap .service-kafra-marker.is-origin .service-kafra-character {\r\n	width: 72px;\r\n	height: 72px;\r\n}\r\n\r\n#WorldMap .service-destination-name {\r\n	position: absolute;\r\n	transform: translateX(-50%);\r\n	z-index: 4;\r\n	padding: 2px 7px;\r\n	border: 1px solid rgba(79, 52, 0, 0.85);\r\n	border-radius: 2px;\r\n	background: rgba(37, 26, 4, 0.84);\r\n	color: #ffe65a;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n	line-height: 1.2;\r\n	white-space: nowrap;\r\n	text-shadow: 0 1px 1px #000;\r\n	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);\r\n}\r\n\r\n#WorldMap .section.service-origin-highlight,\r\n#WorldMap .section.service-destination-highlight {\r\n	z-index: 2;\r\n	border: 2px solid rgba(255, 238, 70, 0.96) !important;\r\n	background-color: rgba(255, 220, 0, 0.18) !important;\r\n	box-shadow:\r\n		0 0 0 1px rgba(42, 26, 0, 0.8),\r\n		0 0 9px rgba(255, 222, 31, 0.78);\r\n}\r\n\r\n#WorldMap .worldmap .section.service-destination-highlight .displayname {\r\n	visibility: hidden;\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n	#WorldMap .service-airship-line {\r\n		animation-duration: 4s;\r\n	}\r\n}\r\n\r\n#WorldMap .worldmap .section.is-dungeon-stacked {\r\n	background-color: transparent !important;\r\n	border-color: transparent !important;\r\n	display: block !important;\r\n}\r\n\r\n#WorldMap .worldmap .connector-line {\r\n	position: absolute;\r\n	height: 1px;\r\n	background-color: rgba(255, 0, 0, 0.5);\r\n	pointer-events: none;\r\n}\r\n\r\n#WorldMap #map-tooltip {\r\n	position: fixed;\r\n	z-index: 100;\r\n	pointer-events: none;\r\n	padding: 5px;\r\n	align-items: stretch;\r\n	gap: 5px;\r\n	background-color: rgba(0, 0, 0, 0.85);\r\n	border: 1px solid #666;\r\n	border-radius: 4px;\r\n	box-sizing: border-box;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-map-details {\r\n	flex: 0 0 150px;\r\n	width: 150px;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-img {\r\n	width: 150px;\r\n	height: 150px;\r\n	background-color: #111;\r\n	background-size: cover;\r\n	background-position: center;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-mapname {\r\n	color: gold;\r\n	font-weight: bold;\r\n	text-align: center;\r\n	font-size: 12px;\r\n	padding: 3px 0 0;\r\n	text-shadow:\r\n		-1px -1px 0 #000,\r\n		1px -1px 0 #000,\r\n		-1px 1px 0 #000,\r\n		1px 1px 0 #000;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-mapid {\r\n	color: white;\r\n	text-align: center;\r\n	font-size: 11px;\r\n	padding: 2px 0;\r\n	text-shadow:\r\n		-1px -1px 0 #000,\r\n		1px -1px 0 #000,\r\n		-1px 1px 0 #000,\r\n		1px 1px 0 #000;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-monsters {\r\n	display: none;\r\n	flex: 0 0 190px;\r\n	width: 190px;\r\n	min-height: 178px;\r\n	max-height: 260px;\r\n	box-sizing: border-box;\r\n	flex-direction: column;\r\n	overflow: hidden;\r\n	color: #eef8ff;\r\n	background: linear-gradient(180deg, rgba(22, 75, 137, 0.98), rgba(7, 31, 73, 0.98));\r\n	border: 1px solid #82b9ef;\r\n	box-shadow:\r\n		inset 0 0 0 1px rgba(2, 20, 54, 0.9),\r\n		inset 0 0 12px rgba(77, 164, 255, 0.2);\r\n}\r\n\r\n#WorldMap #map-tooltip.show-monster-list .tooltip-monsters {\r\n	display: flex;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-monster-header {\r\n	display: flex;\r\n	flex: 0 0 21px;\r\n	align-items: center;\r\n	justify-content: space-between;\r\n	box-sizing: border-box;\r\n	padding: 2px 6px;\r\n	color: #fff5b8;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n	background: linear-gradient(180deg, rgba(59, 130, 201, 0.95), rgba(21, 70, 128, 0.95));\r\n	border-bottom: 1px solid rgba(154, 208, 255, 0.8);\r\n	text-shadow: 1px 1px 0 #071a32;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-monster-count {\r\n	color: #d7efff;\r\n	font-weight: normal;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-monster-list {\r\n	flex: 1 1 auto;\r\n	min-height: 0;\r\n	overflow-y: auto;\r\n	scrollbar-color: #70a9df #102d55;\r\n	scrollbar-width: thin;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-monster-row {\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: space-between;\r\n	gap: 6px;\r\n	min-height: 18px;\r\n	box-sizing: border-box;\r\n	padding: 2px 5px;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	border-bottom: 1px solid rgba(132, 189, 239, 0.2);\r\n	text-shadow: 1px 1px 0 #071426;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-monster-row:nth-child(even) {\r\n	background-color: rgba(100, 177, 242, 0.09);\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-monster-name {\r\n	min-width: 0;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	white-space: nowrap;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-monster-amount {\r\n	flex: 0 0 auto;\r\n	color: #9ed7ff;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-monster-empty {\r\n	padding: 12px 6px;\r\n	color: #bdd8ee;\r\n	font-size: 11px;\r\n	font-style: italic;\r\n	text-align: center;\r\n}\r\n\r\n/* Official-style blue navigation route overlay on the large world map */\r\n#WorldMap .worldmap .navigation-route-overlay {\r\n	position: absolute;\r\n	inset: 0;\r\n	width: 100%;\r\n	height: 100%;\r\n	pointer-events: none;\r\n	z-index: 20;\r\n}\r\n\r\n#WorldMap .worldmap .navigation-route-svg {\r\n	width: 100%;\r\n	height: 100%;\r\n	overflow: visible;\r\n}\r\n\r\n#WorldMap .worldmap .navigation-route-section {\r\n	fill: rgba(64, 120, 255, 0.22);\r\n	stroke: rgba(170, 235, 255, 0.9);\r\n	stroke-width: 2;\r\n}\r\n\r\n#WorldMap .worldmap .navigation-route-start {\r\n	fill: rgba(255, 220, 60, 0.24);\r\n	stroke: rgba(255, 255, 160, 0.95);\r\n}\r\n\r\n#WorldMap .worldmap .navigation-route-destination {\r\n	fill: rgba(48, 170, 255, 0.33);\r\n	stroke: rgba(230, 255, 255, 0.98);\r\n	stroke-width: 3;\r\n}\r\n\r\n#WorldMap .worldmap .navigation-route-line-shadow,\r\n#WorldMap .worldmap .navigation-route-line {\r\n	fill: none;\r\n	stroke-linecap: round;\r\n	stroke-linejoin: round;\r\n}\r\n\r\n#WorldMap .worldmap .navigation-route-line-shadow {\r\n	stroke: rgba(0, 60, 130, 0.55);\r\n	stroke-width: 22;\r\n}\r\n\r\n#WorldMap .worldmap .navigation-route-line {\r\n	stroke: rgba(130, 230, 255, 0.55);\r\n	stroke-width: 13;\r\n}\r\n\r\n#WorldMap .worldmap .navigation-route-node {\r\n	fill: rgba(220, 255, 255, 0.95);\r\n	stroke: rgba(0, 90, 200, 0.95);\r\n	stroke-width: 3;\r\n}\r\n\r\n#WorldMap .worldmap .navigation-route-node-destination {\r\n	fill: rgba(255, 255, 255, 0.98);\r\n	stroke: rgba(0, 150, 255, 1);\r\n	stroke-width: 4;\r\n}\r\n\r\n/* Official-like full-screen world map: no black margins on widescreen. */\r\n#WorldMap .border {\r\n	width: 100%;\r\n	height: 100%;\r\n	overflow: hidden;\r\n}\r\n\r\n#WorldMap .map {\r\n	width: 100%;\r\n	height: calc(100% - 17px) !important;\r\n	overflow: hidden;\r\n}\r\n\r\n#WorldMap .content,\r\n#WorldMap .worldmap {\r\n	width: 100%;\r\n	height: 100% !important;\r\n	overflow: hidden;\r\n}\r\n\r\n#WorldMap .worldmap {\r\n	display: block;\r\n	justify-content: initial;\r\n}\r\n\r\n#WorldMap .worldmap .map-view {\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n	background-size: 100% 100%;\r\n	background-position: left top;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* v21: official-style world map navigation route.\r\n * The official client shows translucent route grid tiles plus an End/check\r\n * marker, not the previous custom blue nodes/circles.\r\n */\r\n#WorldMap .worldmap .navigation-route-overlay.official-route-style {\r\n	position: absolute;\r\n	inset: 0;\r\n	width: 100%;\r\n	height: 100%;\r\n	pointer-events: none;\r\n	z-index: 20;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell-layer,\r\n#WorldMap .worldmap .official-route-style .navigation-route-marker-layer {\r\n	position: absolute;\r\n	inset: 0;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell-layer {\r\n	z-index: 1;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-svg {\r\n	position: absolute;\r\n	inset: 0;\r\n	width: 100%;\r\n	height: 100%;\r\n	overflow: visible;\r\n	z-index: 2;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-marker-layer {\r\n	z-index: 3;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell {\r\n	position: absolute;\r\n	background: rgba(74, 48, 180, 0.42);\r\n	border: 1px solid rgba(178, 152, 255, 0.78);\r\n	box-shadow:\r\n		inset 0 0 0 1px rgba(255, 255, 255, 0.15),\r\n		0 0 8px rgba(88, 62, 210, 0.35);\r\n	box-sizing: border-box;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-start {\r\n	background: rgba(74, 48, 180, 0.38);\r\n	border-color: rgba(154, 235, 255, 0.85);\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-end {\r\n	background: rgba(78, 52, 190, 0.48);\r\n	border-color: rgba(205, 180, 255, 0.95);\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-line-shadow,\r\n#WorldMap .worldmap .official-route-style .navigation-route-line {\r\n	fill: none;\r\n	stroke-linecap: square;\r\n	stroke-linejoin: round;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-line-shadow {\r\n	stroke: rgba(42, 26, 110, 0.42);\r\n	stroke-width: 19;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-line {\r\n	stroke: rgba(143, 224, 255, 0.68);\r\n	stroke-width: 11;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-node,\r\n#WorldMap .worldmap .official-route-style .navigation-route-node-destination {\r\n	display: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-marker,\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-marker {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-icon {\r\n	position: absolute;\r\n	left: 50%;\r\n	top: 50%;\r\n	width: 14px;\r\n	height: 14px;\r\n	margin-left: -7px;\r\n	margin-top: -7px;\r\n	border-radius: 50%;\r\n	background: rgba(255, 255, 180, 0.92);\r\n	border: 2px solid rgba(75, 210, 255, 0.95);\r\n	box-shadow: 0 0 4px rgba(0, 120, 255, 0.8);\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-label {\r\n	position: absolute;\r\n	left: 4px;\r\n	top: 4px;\r\n	font-size: 12px;\r\n	line-height: 13px;\r\n	font-weight: bold;\r\n	font-family: Arial, sans-serif;\r\n	color: #8edcff;\r\n	text-shadow:\r\n		-1px -1px 0 rgba(0, 0, 0, 0.95),\r\n		1px -1px 0 rgba(0, 0, 0, 0.95),\r\n		-1px 1px 0 rgba(0, 0, 0, 0.95),\r\n		1px 1px 0 rgba(0, 0, 0, 0.95);\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-check {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 21px;\r\n	width: 28px;\r\n	height: 15px;\r\n	border-left: 4px solid rgba(210, 30, 42, 0.95);\r\n	border-bottom: 4px solid rgba(210, 30, 42, 0.95);\r\n	transform: rotate(-45deg);\r\n	box-shadow: -1px 1px 0 rgba(255, 255, 255, 0.35);\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-icon {\r\n	background-image: var(--world-route-start-icon, none);\r\n	background-repeat: no-repeat;\r\n	background-position: center center;\r\n	background-size: contain;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style.has-start-icon .navigation-route-start-icon {\r\n	width: 22px;\r\n	height: 22px;\r\n	margin-left: -11px;\r\n	margin-top: -11px;\r\n	border: none;\r\n	border-radius: 0;\r\n	background-color: transparent;\r\n	box-shadow: none;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-check {\r\n	left: 8px;\r\n	top: 20px;\r\n	width: 22px;\r\n	height: 22px;\r\n	border: none;\r\n	background-image: var(--world-route-end-icon, none);\r\n	background-repeat: no-repeat;\r\n	background-position: center center;\r\n	background-size: contain;\r\n	transform: none;\r\n	box-shadow: none;\r\n}\r\n\r\n/* v22: use official worldview_interface BMPs for the world-map navigation route. */\r\n#WorldMap .worldmap .official-route-style .navigation-route-runline-layer {\r\n	position: absolute;\r\n	inset: 0;\r\n	width: 100%;\r\n	height: 100%;\r\n	z-index: 2;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-runline-segment {\r\n	position: absolute;\r\n	height: 16px;\r\n	margin-top: 0;\r\n	transform-origin: left center;\r\n	background-image: var(--world-route-runline-icon, none);\r\n	background-repeat: repeat-x;\r\n	background-position: left center;\r\n	background-size: auto 16px;\r\n	filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell {\r\n	background-color: transparent !important;\r\n	background-image: var(--world-route-cell-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: 100% 100% !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	z-index: 4;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-map {\r\n	background-image: var(--world-route-map-cell-icon, var(--world-route-cell-icon, none)) !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-mobnpc {\r\n	background-image: var(--world-route-mobnpc-cell-icon, var(--world-route-cell-icon, none)) !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-end {\r\n	background-image: var(--world-route-cell-icon, none) !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-svg {\r\n	z-index: 3;\r\n	opacity: 0.42;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style.has-runline-icon .navigation-route-svg {\r\n	opacity: 0;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-line-shadow {\r\n	stroke: rgba(40, 25, 120, 0.4);\r\n	stroke-width: 15;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-line {\r\n	stroke: rgba(145, 224, 255, 0.55);\r\n	stroke-width: 8;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-marker-layer {\r\n	z-index: 6;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-marker,\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-marker {\r\n	position: absolute;\r\n	pointer-events: none;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-icon {\r\n	left: 50%;\r\n	top: 50%;\r\n	width: 26px;\r\n	height: 26px;\r\n	margin-left: -13px;\r\n	margin-top: -13px;\r\n	background-image: var(--world-route-start-icon, none);\r\n	background-repeat: no-repeat;\r\n	background-position: center center;\r\n	background-size: contain;\r\n	background-color: transparent;\r\n	border: none;\r\n	border-radius: 0;\r\n	box-shadow: none;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-label {\r\n	left: 4px;\r\n	top: 5px;\r\n	font-size: 12px;\r\n	line-height: 13px;\r\n	font-weight: bold;\r\n	color: #99e5ff;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-check {\r\n	left: 2px;\r\n	top: 12px;\r\n	width: 48px;\r\n	height: 48px;\r\n	border: none;\r\n	background-image: var(--world-route-end-icon, none);\r\n	background-repeat: no-repeat;\r\n	background-position: center center;\r\n	background-size: contain;\r\n	transform: none;\r\n	box-shadow: none;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-check {\r\n	left: 2px;\r\n	top: 12px;\r\n	width: 48px;\r\n	height: 48px;\r\n}\r\n\r\n/* v23: official route correction.\r\n * Use route grid tiles + blue road line only. Do not repeat the MOB/NPC\r\n * search BMPs or wv_runline chevrons along every world-map segment. */\r\n#WorldMap .worldmap .official-route-style .navigation-route-runline-layer,\r\n#WorldMap .worldmap .official-route-style .navigation-route-runline-segment {\r\n	display: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-map,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-mobnpc,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-end,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-start {\r\n	background-color: transparent !important;\r\n	background-image: var(--world-route-cell-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: 100% 100% !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	opacity: 0.88 !important;\r\n	z-index: 2 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-dungeon {\r\n	background-image: var(--world-route-dungeon-cell-icon, var(--world-route-cell-icon, none)) !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-svg,\r\n#WorldMap .worldmap .official-route-style.has-runline-icon .navigation-route-svg {\r\n	display: block !important;\r\n	opacity: 1 !important;\r\n	z-index: 3 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-line-shadow {\r\n	stroke: rgba(40, 55, 150, 0.38) !important;\r\n	stroke-width: 20 !important;\r\n	stroke-linecap: round !important;\r\n	stroke-linejoin: round !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-line {\r\n	stroke: rgba(126, 224, 255, 0.68) !important;\r\n	stroke-width: 11 !important;\r\n	stroke-linecap: round !important;\r\n	stroke-linejoin: round !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-marker,\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-icon {\r\n	display: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-marker-layer {\r\n	z-index: 5 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-marker {\r\n	position: absolute !important;\r\n	pointer-events: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-label {\r\n	left: 5px !important;\r\n	top: 5px !important;\r\n	font-size: 13px !important;\r\n	line-height: 13px !important;\r\n	font-weight: bold !important;\r\n	color: #92e6ff !important;\r\n	text-shadow:\r\n		-1px -1px 0 rgba(0, 0, 0, 0.95),\r\n		1px -1px 0 rgba(0, 0, 0, 0.95),\r\n		-1px 1px 0 rgba(0, 0, 0, 0.95),\r\n		1px 1px 0 rgba(0, 0, 0, 0.95) !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-check,\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-check {\r\n	left: 4px !important;\r\n	top: 15px !important;\r\n	width: 46px !important;\r\n	height: 46px !important;\r\n	border: none !important;\r\n	background-image: var(--world-route-end-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	transform: none !important;\r\n	box-shadow: none !important;\r\n}\r\n\r\n/* v24: restore official aspect ratio, destination-only check, and monster-density icons */\r\n#WorldMap .map {\r\n	width: 100% !important;\r\n	height: calc(100% - 17px) !important;\r\n	overflow: hidden !important;\r\n}\r\n\r\n#WorldMap .content,\r\n#WorldMap .worldmap {\r\n	width: 100% !important;\r\n	height: 100% !important;\r\n	overflow: auto !important;\r\n}\r\n\r\n#WorldMap .worldmap {\r\n	display: grid !important;\r\n	justify-content: center !important;\r\n	align-content: start !important;\r\n}\r\n\r\n#WorldMap .worldmap .map-view {\r\n	position: relative !important;\r\n	background-size: contain !important;\r\n	background-position: left top !important;\r\n	background-repeat: no-repeat !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-map,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-mobnpc,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-dungeon,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-start,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-end {\r\n	background-image: none !important;\r\n	background-color: rgba(72, 52, 180, 0.34) !important;\r\n	border: 1px solid rgba(185, 170, 255, 0.75) !important;\r\n	box-shadow:\r\n		inset 0 0 0 1px rgba(255, 255, 255, 0.16),\r\n		0 0 6px rgba(50, 38, 160, 0.35) !important;\r\n	opacity: 1 !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-end {\r\n	border-color: rgba(130, 230, 255, 0.9) !important;\r\n	background-color: rgba(70, 95, 210, 0.35) !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell::before,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell::after {\r\n	content: none !important;\r\n	display: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-marker-layer {\r\n	z-index: 7 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-check,\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-check {\r\n	background-image: var(--world-route-end-icon, none) !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-monster-density-layer {\r\n	position: absolute;\r\n	inset: 0;\r\n	width: 100%;\r\n	height: 100%;\r\n	pointer-events: none;\r\n	z-index: 6;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-monster-density-marker {\r\n	position: absolute;\r\n	background-repeat: no-repeat;\r\n	background-position: center center;\r\n	background-size: contain;\r\n	filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-monster-density-marker.density-1 {\r\n	background-image: var(--world-monster-density-1-icon, none);\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-monster-density-marker.density-2 {\r\n	background-image: var(--world-monster-density-2-icon, none);\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-monster-density-marker.density-3 {\r\n	background-image: var(--world-monster-density-3-icon, none);\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-monster-density-marker.density-4 {\r\n	background-image: var(--world-monster-density-4-icon, none);\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-monster-density-marker.density-5 {\r\n	background-image: var(--world-monster-density-5-icon, none);\r\n}\r\n\r\n/* v25: official search MOB markers and smaller destination end icon */\r\n#WorldMap .worldmap .official-route-style .navigation-monster-density-marker {\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	filter: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-marker {\r\n	position: absolute !important;\r\n	pointer-events: none !important;\r\n	overflow: visible !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-label {\r\n	left: 1px !important;\r\n	top: 0 !important;\r\n	font-size: 11px !important;\r\n	line-height: 12px !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-check,\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-check {\r\n	left: 7px !important;\r\n	top: 12px !important;\r\n	width: 28px !important;\r\n	height: 28px !important;\r\n	background-image: var(--world-route-end-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	transform: none !important;\r\n}\r\n\r\n/* v26: correct official World View markers and clear MOB-search overlays cleanly.\r\n * The start/current tile shows the face/check/sword marker.  The destination\r\n * tile shows only the small wv_end.bmp icon in the upper-left corner. */\r\n#WorldMap .worldmap .official-route-style .navigation-route-marker-layer {\r\n	z-index: 8 !important;\r\n	pointer-events: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-marker,\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-marker {\r\n	position: absolute !important;\r\n	pointer-events: none !important;\r\n	overflow: visible !important;\r\n	z-index: 8 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-icon {\r\n	position: absolute !important;\r\n	left: 4px !important;\r\n	top: 4px !important;\r\n	width: 28px !important;\r\n	height: 28px !important;\r\n	background-image: var(--world-route-start-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	transform: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-label,\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-check {\r\n	display: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-icon,\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-icon {\r\n	position: absolute !important;\r\n	left: 4px !important;\r\n	top: 4px !important;\r\n	width: 28px !important;\r\n	height: 28px !important;\r\n	background-image: var(--world-route-end-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	transform: none !important;\r\n}\r\n\r\n/* v27: use official worldview tile/icon BMPs.\r\n * The road-icon selector background is no longer requested in Navigation.\r\n * Route tiles use wv_select.bmp, the current tile uses wv_face1.bmp, and the\r\n * destination tile uses only the small wv_end.bmp icon. */\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-map,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-mobnpc,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-dungeon,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-start,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-end {\r\n	background-color: transparent !important;\r\n	background-image: var(--world-route-cell-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: 100% 100% !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	opacity: 1 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-marker,\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-icon {\r\n	display: block !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-icon {\r\n	position: absolute !important;\r\n	left: 4px !important;\r\n	top: 4px !important;\r\n	width: 28px !important;\r\n	height: 28px !important;\r\n	margin: 0 !important;\r\n	background-image: var(--world-route-start-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	background-color: transparent !important;\r\n	border: none !important;\r\n	border-radius: 0 !important;\r\n	box-shadow: none !important;\r\n	transform: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-icon,\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-icon {\r\n	display: block !important;\r\n	position: absolute !important;\r\n	left: 4px !important;\r\n	top: 4px !important;\r\n	width: 28px !important;\r\n	height: 28px !important;\r\n	margin: 0 !important;\r\n	background-image: var(--world-route-end-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	background-color: transparent !important;\r\n	border: none !important;\r\n	border-radius: 0 !important;\r\n	box-shadow: none !important;\r\n	transform: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-label,\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-check {\r\n	display: none !important;\r\n}\r\n\r\n/* v28: show official NPC world-map search marker */\r\n#WorldMap .worldmap .official-route-style .navigation-npc-search-layer {\r\n	position: absolute;\r\n	inset: 0;\r\n	width: 100%;\r\n	height: 100%;\r\n	pointer-events: none;\r\n	z-index: 6;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-npc-search-marker {\r\n	position: absolute;\r\n	background-image: var(--world-route-npc-search-icon, none);\r\n	background-repeat: no-repeat;\r\n	background-position: center center;\r\n	background-size: contain;\r\n	filter: none;\r\n}\r\n\r\n/* v29: final official marker placement.\r\n * Regular route cells must not show the red check; only the current tile shows\r\n * the centered wv_face1.bmp sword/check marker.  Destination shows only the\r\n * small wv_end.bmp icon in the upper-left. */\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-map,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-mobnpc,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-dungeon,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-end {\r\n	background-color: transparent !important;\r\n	background-image: var(--world-route-cell-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: 100% 100% !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	opacity: 1 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-start {\r\n	background-color: transparent !important;\r\n	background-image: var(--world-route-selected-cell-icon, var(--world-route-cell-icon, none)) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: 100% 100% !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	opacity: 1 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell::before,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell::after,\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-check,\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-label {\r\n	content: none !important;\r\n	display: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-marker {\r\n	display: block !important;\r\n	position: absolute !important;\r\n	pointer-events: none !important;\r\n	overflow: visible !important;\r\n	z-index: 9 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-icon,\r\n#WorldMap .worldmap .official-route-style.has-start-icon .navigation-route-start-icon {\r\n	display: block !important;\r\n	position: absolute !important;\r\n	left: 50% !important;\r\n	top: 50% !important;\r\n	width: 32px !important;\r\n	height: 32px !important;\r\n	margin: 0 !important;\r\n	transform: translate(-50%, -50%) !important;\r\n	background-image: var(--world-route-start-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	background-color: transparent !important;\r\n	border: none !important;\r\n	border-radius: 0 !important;\r\n	box-shadow: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-marker {\r\n	display: block !important;\r\n	position: absolute !important;\r\n	pointer-events: none !important;\r\n	overflow: visible !important;\r\n	z-index: 9 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-icon,\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-icon {\r\n	display: block !important;\r\n	position: absolute !important;\r\n	left: 4px !important;\r\n	top: 4px !important;\r\n	width: 28px !important;\r\n	height: 28px !important;\r\n	margin: 0 !important;\r\n	transform: none !important;\r\n	background-image: var(--world-route-end-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	background-color: transparent !important;\r\n	border: none !important;\r\n	border-radius: 0 !important;\r\n	box-shadow: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-npc-search-layer {\r\n	position: absolute !important;\r\n	inset: 0 !important;\r\n	width: 100% !important;\r\n	height: 100% !important;\r\n	pointer-events: none !important;\r\n	z-index: 6 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-npc-search-marker {\r\n	position: absolute !important;\r\n	background-image: var(--world-route-npc-search-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	filter: none !important;\r\n}\r\n\r\n/* v29: official-looking translucent blue route tiles.\r\n * Do not use wv_dunselect.bmp as the background for every route cell.\r\n * The path tiles should be simple semi-transparent blue blocks like the\r\n * official screenshot, while the current/start and destination markers stay\r\n * as separate icons on top. */\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-map,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-mobnpc,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-dungeon,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-start,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-end {\r\n	background-image: none !important;\r\n	background-color: rgba(112, 124, 255, 0.28) !important;\r\n	border: 1px solid rgba(196, 214, 255, 0.42) !important;\r\n	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06) !important;\r\n	border-radius: 0 !important;\r\n	opacity: 1 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-icon,\r\n#WorldMap .worldmap .official-route-style.has-start-icon .navigation-route-start-icon {\r\n	z-index: 9 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-icon,\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-icon {\r\n	z-index: 9 !important;\r\n}\r\n\r\n/* v30: destination-only selected-tile check marker.\r\n * Use wv_select.bmp as the destination check marker and place it in the\r\n * lower-left of the destination tile. Do not show checks on route path tiles. */\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-check,\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-check {\r\n	display: block !important;\r\n	position: absolute !important;\r\n	left: 3px !important;\r\n	top: 35px !important;\r\n	width: 24px !important;\r\n	height: 24px !important;\r\n	background-image: var(--world-route-selected-cell-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	background-color: transparent !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	border-radius: 0 !important;\r\n	transform: none !important;\r\n	z-index: 10 !important;\r\n}\r\n\r\n#WorldMap\r\n	.worldmap\r\n	.official-route-style\r\n	.navigation-route-marker-layer\r\n	.navigation-route-cell\r\n	.navigation-route-end-check {\r\n	display: none !important;\r\n}\r\n";
 }));
-// src/Loaders/wasm/gameFileDecrypt.js
-var GAME_FILE_DECRYPT_WASM_BASE64, getGameFileDecryptWasm;
-var init_gameFileDecrypt = __esmMin((() => {
-	init_wasmLoader();
-	GAME_FILE_DECRYPT_WASM_BASE64 = "AGFzbQEAAAABEwRgAABgAX8AYAJ/fwBgA39/fwADDAsAAQEBAQEBAQECAwUDAQABByYDBm1lbW9yeQIADGRlY29kZUhlYWRlcgAJCmRlY29kZUZ1bGwACgqHCQsKAEGoBUIANwMAC4EBAQV/EABBACEBAkADQCABQcAATg0BIAEtAABBAWshAiAAIAJBA3ZBB3FqLQAAIQNBoAEgAkEHcWotAAAhBCADIARxBEBBqAUgAUEDdkEHcWohBSAFIAUtAABBoAEgAUEHcWotAAByOgAACyABQQFqIQEMAAsLIABBqAUpAwA3AwALhQEBBX8QAEEAIQECQANAIAFBwABODQFBwAAgAWotAABBAWshAiAAIAJBA3ZBB3FqLQAAIQNBoAEgAkEHcWotAAAhBCADIARxBEBBqAUgAUEDdkEHcWohBSAFIAUtAABBoAEgAUEHcWotAAByOgAACyABQQFqIQEMAAsLIABBqAUpAwA3AwALgQEBBX8QAEEAIQECQANAIAFBIE4NAUGAASABai0AAEEBayECIAAgAkEDdmotAAAhA0GgASACQQdxai0AACEEIAMgBHEEQEGoBSABQQN2QQRqaiEFIAUgBS0AAEGgASABQQdxai0AAHI6AAALIAFBAWohAQwACwsgAEGoBSkDADcDAAvXAQEEfyAAQQRqLQAAIQEgAEEFai0AACECIABBBmotAAAhAyAAQQdqLQAAIQRBqAUgBEEFdCABQQN2ckE/cToAAEGpBSABQQF0IAJBB3ZyQT9xOgAAQaoFIAFBBXQgAkEDdnJBP3E6AABBqwUgAkEBdCADQQd2ckE/cToAAEGsBSACQQV0IANBA3ZyQT9xOgAAQa0FIANBAXQgBEEHdnJBP3E6AABBrgUgA0EFdCAEQQN2ckE/cToAAEGvBSAEQQF0IAFBB3ZyQT9xOgAAIABBqAUpAwA3AwALdAEFfxAAQQAhAQJAA0AgAUEETg0BQagDIAFBBnRqIQIgAiAAIAFBAXRqLQAAai0AACEDIAIgACABQQF0QQFqai0AAGotAAAhBEGoBSABaiADQfABcSAEQQ9xcjoAACABQQFqIQEMAAsLIABBqAUpAwA3AwALLQBBsAUgACkDADcDAEGwBRAEQbAFEAVBsAUQAyAAIAAoAgBBtAUoAgBzNgIACw4AIAAQASAAEAYgABACC6MBAQh/IAAtAAAhASAAQQFqLQAAIQIgAEECai0AACEDIABBA2otAAAhBCAAQQRqLQAAIQUgAEEFai0AACEGIABBBmotAAAhByAAQQdqLQAAIQhBqAUgBDoAAEGpBSAFOgAAQaoFIAc6AABBqwUgAToAAEGsBSACOgAAQa0FIAM6AABBrgUgBjoAAEGvBUGoASAIai0AADoAACAAQagFKQMANwMACzYBAn8gAUEDdiECQQAhAwJAA0AgA0EUTg0BIAMgAk4NASAAIANBA3RqEAcgA0EBaiEDDAALCwuFAQEDfyABQQN2IQNBACEEAkADQCAEQRRODQEgBCADTg0BIAAgBEEDdGoQByAEQQFqIQQMAAsLQRQhBEEAIQUCQANAIAQgA04NASAEIAJwRQRAIAAgBEEDdGoQBwUgBUEHRgRAIAAgBEEDdGoQCEEAIQULIAVBAWohBQsgBEEBaiEEDAALCwsL3wUJAEEAC0A6MioiGhIKAjw0LCQcFAwEPjYuJh4WDgZAODAoIBgQCDkxKSEZEQkBOzMrIxsTCwM9NS0lHRUNBT83LycfFw8HAEHAAAtAKAgwEDgYQCAnBy8PNxc/HyYGLg42Fj4eJQUtDTUVPR0kBCwMNBQ8HCMDKwszEzsbIgIqCjISOhohASkJMRE5GQBBgAELIBAHFBUdDBwRAQ8XGgUSHwoCCBgOIBsDCRMNHgYWCwQZAEGgAQsIgEAgEAgEAgEAQagBC4ACK2gCAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKgAsLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHd0lKS0xNTk9QUVJTVFVWV1hZWltcXV5f/2FiY2RlZmcBaWprgG1ub3BxcnN0dXZIeHl6e3x9fn9sgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7jAuru8vb6/ucHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6v7s7e7v8PHy8/T19vf4+fr7/P3rYABBqAMLQO8DQf3YdB5HJu/7IrPYhB45rKdgYsHNulyWkFkFO3qFQP0eyOeKiyHaQ2SfLRSxcvVbyLacN3bsOaCjBVJuD9kAQegDC0Cn3Q14ngvjlWA2Nk/5YFqjESTSh8hSdey7wUy6JP6PGdoTZq9J0JAGjGr7kTeNDXi/SRH0I+XOO1W8olfoInTOAEGoBAtALOrBv0okH8J5R6J8ttloFYBWXQEz/fSu3jAHm+WDm2hJtC6DH8K1fKIZ2OV8L4Pa92uQ/sQBWpdhpj1AC1jmPQBB6AQLQE3Rsg8oveR49koPk4sX0aQ67Mk1k1Z+y1UgoP5siRdiF2JLsbTe0YfJFDxKfqjifaCf9lxqCY3wD+NTJZU2KMs=";
-	getGameFileDecryptWasm = createWasmLoader(GAME_FILE_DECRYPT_WASM_BASE64, "gameFileDecrypt");
-}));
-// src/Loaders/GameFileDecrypt.js
+// src/Renderer/Effects/NavigationFootstepDirection.js
 /**
-* Initial permutation (IP).
+* Direction of the step from one cell to the next (the sign of each axis), 0 when they are the same cell
 *
-* @param {Uint8Array} src
-* @param {number} index
+* @param {{x:number, y:number}} from
+* @param {{x:number, y:number}} to
+* @returns {number} 0-7
 */
-function initialPermutation(src, index) {
-	let i, j;
-	for (i = 0; i < 64; ++i) {
-		j = initialPermutation.table[i] - 1;
-		if (src[index + (j >> 3 & 7)] & mask[j & 7]) tmp[i >> 3 & 7] |= mask[i & 7];
-	}
-	src.set(tmp, index);
-	tmp.set(clean$3);
+function stepDirection(from, to) {
+	const dx = Math.sign(Number(to.x) - Number(from.x)) || 0;
+	const dy = Math.sign(Number(to.y) - Number(from.y)) || 0;
+	const index = DIRECTION_STEPS.findIndex(([x, y]) => x === dx && y === dy);
+	return index < 0 ? 0 : index;
 }
 /**
-* Final permutation (IP^-1).
+* Rotation, around the cell's centre, of an arrow drawn pointing north, to point in a direction
+* (only for the drawn fallback arrow, when the GRF has no navi_grid images)
 *
-* @param {Uint8Array} src
-* @param {number} index
+* @param {number} direction 0-7
+* @returns {number} radians
 */
-function finalPermutation(src, index) {
-	let i, j;
-	for (i = 0; i < 64; ++i) {
-		j = finalPermutation.table[i] - 1;
-		if (src[index + (j >> 3 & 7)] & mask[j & 7]) tmp[i >> 3 & 7] |= mask[i & 7];
-	}
-	src.set(tmp, index);
-	tmp.set(clean$3);
+function directionAngle(direction) {
+	const [dx, dy] = DIRECTION_STEPS[direction] || DIRECTION_STEPS[0];
+	return Math.atan2(dy, dx) - Math.PI / 2;
 }
 /**
-* Transposition (P-BOX).
+* The cells DrawRoute marks: every second route point from the start, each with the direction of
+* the step that leaves it (the last point is the destination, drawn apart)
 *
-* @param {Uint8Array} src
-* @param {number} index
+* @param {Array<{x:number, y:number, isWarp?:boolean}>} path route from the cell it was built from
+* @returns {Array<{pathIndex:number, x:number, y:number, direction:number}>}
 */
-function transposition(src, index) {
-	let i, j;
-	for (i = 0; i < 32; ++i) {
-		j = transposition.table[i] - 1;
-		if (src[index + (j >> 3)] & mask[j & 7]) tmp[(i >> 3) + 4] |= mask[i & 7];
-	}
-	src.set(tmp, index);
-	tmp.set(clean$3);
-}
-/**
-* Expansion (E).
-* Expands upper four 8-bits (32b) into eight 6-bits (48b).
-*
-* @param {Uint8Array} src
-* @param {number} index
-*/
-function expansion(src, index) {
-	tmp[0] = (src[index + 7] << 5 | src[index + 4] >> 3) & 63;
-	tmp[1] = (src[index + 4] << 1 | src[index + 5] >> 7) & 63;
-	tmp[2] = (src[index + 4] << 5 | src[index + 5] >> 3) & 63;
-	tmp[3] = (src[index + 5] << 1 | src[index + 6] >> 7) & 63;
-	tmp[4] = (src[index + 5] << 5 | src[index + 6] >> 3) & 63;
-	tmp[5] = (src[index + 6] << 1 | src[index + 7] >> 7) & 63;
-	tmp[6] = (src[index + 6] << 5 | src[index + 7] >> 3) & 63;
-	tmp[7] = (src[index + 7] << 1 | src[index + 4] >> 7) & 63;
-	src.set(tmp, index);
-	tmp.set(clean$3);
-}
-/**
-* Substitution boxes (S-boxes).
-* NOTE: This implementation was optimized to process two nibbles in one step (twice as fast).
-*
-* @param {Uint8Array} src
-* @param {number} index
-*/
-function substitutionBox(src, index) {
-	let i = 0;
-	for (; i < 4; ++i) tmp[i] = substitutionBox.table[i][src[i * 2 + 0 + index]] & 240 | substitutionBox.table[i][src[i * 2 + 1 + index]] & 15;
-	src.set(tmp, index);
-	tmp.set(clean$3);
-}
-/**
-* DES round function.
-*  XORs src[0..3] with TP(SBOX(E(src[4..7]))).
-*
-* @param {Uint8Array} src
-* @param {number} index
-*/
-function roundFunction(src, index) {
-	for (let i = 0; i < 8; i++) tmp2[i] = src[index + i];
-	expansion(tmp2, 0);
-	substitutionBox(tmp2, 0);
-	transposition(tmp2, 0);
-	src[index + 0] ^= tmp2[4];
-	src[index + 1] ^= tmp2[5];
-	src[index + 2] ^= tmp2[6];
-	src[index + 3] ^= tmp2[7];
-}
-/**
-* DEcrypt a block
-*
-* @param {Uint8Array} src
-* @param {number} index
-*/
-function decryptBlock(src, index) {
-	initialPermutation(src, index);
-	roundFunction(src, index);
-	finalPermutation(src, index);
-}
-/**
-* Shuffle decode
-*
-* @param {Uint8Array} src
-* @param {number} index
-*/
-function shuffleDec(src, index) {
-	tmp[0] = src[index + 3];
-	tmp[1] = src[index + 4];
-	tmp[2] = src[index + 6];
-	tmp[3] = src[index + 0];
-	tmp[4] = src[index + 1];
-	tmp[5] = src[index + 2];
-	tmp[6] = src[index + 5];
-	tmp[7] = shuffleDec.table[src[index + 7]];
-	src.set(tmp, index);
-	tmp.set(clean$3);
-}
-var WASM_DATA_OFFSET, mask, tmp, tmp2, clean$3, GameFileDecrypt;
-var init_GameFileDecrypt = __esmMin((() => {
-	init_gameFileDecrypt();
-	WASM_DATA_OFFSET = 704;
-	mask = new Uint8Array([
-		128,
-		64,
-		32,
-		16,
-		8,
-		4,
-		2,
-		1
-	]);
-	tmp = /* @__PURE__ */ new Uint8Array(8);
-	tmp2 = /* @__PURE__ */ new Uint8Array(8);
-	clean$3 = /* @__PURE__ */ new Uint8Array(8);
-	initialPermutation.table = new Uint8Array([
-		58,
-		50,
-		42,
-		34,
-		26,
-		18,
-		10,
-		2,
-		60,
-		52,
-		44,
-		36,
-		28,
-		20,
-		12,
-		4,
-		62,
-		54,
-		46,
-		38,
-		30,
-		22,
-		14,
-		6,
-		64,
-		56,
-		48,
-		40,
-		32,
-		24,
-		16,
-		8,
-		57,
-		49,
-		41,
-		33,
-		25,
-		17,
-		9,
-		1,
-		59,
-		51,
-		43,
-		35,
-		27,
-		19,
-		11,
-		3,
-		61,
-		53,
-		45,
-		37,
-		29,
-		21,
-		13,
-		5,
-		63,
-		55,
-		47,
-		39,
-		31,
-		23,
-		15,
-		7
-	]);
-	finalPermutation.table = new Uint8Array([
-		40,
-		8,
-		48,
-		16,
-		56,
-		24,
-		64,
-		32,
-		39,
-		7,
-		47,
-		15,
-		55,
-		23,
-		63,
-		31,
-		38,
-		6,
-		46,
-		14,
-		54,
-		22,
-		62,
-		30,
-		37,
-		5,
-		45,
-		13,
-		53,
-		21,
-		61,
-		29,
-		36,
-		4,
-		44,
-		12,
-		52,
-		20,
-		60,
-		28,
-		35,
-		3,
-		43,
-		11,
-		51,
-		19,
-		59,
-		27,
-		34,
-		2,
-		42,
-		10,
-		50,
-		18,
-		58,
-		26,
-		33,
-		1,
-		41,
-		9,
-		49,
-		17,
-		57,
-		25
-	]);
-	transposition.table = new Uint8Array([
-		16,
-		7,
-		20,
-		21,
-		29,
-		12,
-		28,
-		17,
-		1,
-		15,
-		23,
-		26,
-		5,
-		18,
-		31,
-		10,
-		2,
-		8,
-		24,
-		14,
-		32,
-		27,
-		3,
-		9,
-		19,
-		13,
-		30,
-		6,
-		22,
-		11,
-		4,
-		25
-	]);
-	substitutionBox.table = [
-		new Uint8Array([
-			239,
-			3,
-			65,
-			253,
-			216,
-			116,
-			30,
-			71,
-			38,
-			239,
-			251,
-			34,
-			179,
-			216,
-			132,
-			30,
-			57,
-			172,
-			167,
-			96,
-			98,
-			193,
-			205,
-			186,
-			92,
-			150,
-			144,
-			89,
-			5,
-			59,
-			122,
-			133,
-			64,
-			253,
-			30,
-			200,
-			231,
-			138,
-			139,
-			33,
-			218,
-			67,
-			100,
-			159,
-			45,
-			20,
-			177,
-			114,
-			245,
-			91,
-			200,
-			182,
-			156,
-			55,
-			118,
-			236,
-			57,
-			160,
-			163,
-			5,
-			82,
-			110,
-			15,
-			217
-		]),
-		new Uint8Array([
-			167,
-			221,
-			13,
-			120,
-			158,
-			11,
-			227,
-			149,
-			96,
-			54,
-			54,
-			79,
-			249,
-			96,
-			90,
-			163,
-			17,
-			36,
-			210,
-			135,
-			200,
-			82,
-			117,
-			236,
-			187,
-			193,
-			76,
-			186,
-			36,
-			254,
-			143,
-			25,
-			218,
-			19,
-			102,
-			175,
-			73,
-			208,
-			144,
-			6,
-			140,
-			106,
-			251,
-			145,
-			55,
-			141,
-			13,
-			120,
-			191,
-			73,
-			17,
-			244,
-			35,
-			229,
-			206,
-			59,
-			85,
-			188,
-			162,
-			87,
-			232,
-			34,
-			116,
-			206
-		]),
-		new Uint8Array([
-			44,
-			234,
-			193,
-			191,
-			74,
-			36,
-			31,
-			194,
-			121,
-			71,
-			162,
-			124,
-			182,
-			217,
-			104,
-			21,
-			128,
-			86,
-			93,
-			1,
-			51,
-			253,
-			244,
-			174,
-			222,
-			48,
-			7,
-			155,
-			229,
-			131,
-			155,
-			104,
-			73,
-			180,
-			46,
-			131,
-			31,
-			194,
-			181,
-			124,
-			162,
-			25,
-			216,
-			229,
-			124,
-			47,
-			131,
-			218,
-			247,
-			107,
-			144,
-			254,
-			196,
-			1,
-			90,
-			151,
-			97,
-			166,
-			61,
-			64,
-			11,
-			88,
-			230,
-			61
-		]),
-		new Uint8Array([
-			77,
-			209,
-			178,
-			15,
-			40,
-			189,
-			228,
-			120,
-			246,
-			74,
-			15,
-			147,
-			139,
-			23,
-			209,
-			164,
-			58,
-			236,
-			201,
-			53,
-			147,
-			86,
-			126,
-			203,
-			85,
-			32,
-			160,
-			254,
-			108,
-			137,
-			23,
-			98,
-			23,
-			98,
-			75,
-			177,
-			180,
-			222,
-			209,
-			135,
-			201,
-			20,
-			60,
-			74,
-			126,
-			168,
-			226,
-			125,
-			160,
-			159,
-			246,
-			92,
-			106,
-			9,
-			141,
-			240,
-			15,
-			227,
-			83,
-			37,
-			149,
-			54,
-			40,
-			203
-		])
-	];
-	GameFileDecrypt = class GameFileDecrypt {
-		/**
-		* Decode the whole file
-		*
-		* @param {Uint8Array} buf
-		* @param {number} len
-		* @param {number} entry_len
-		*/
-		static decodeFull(buf, len, entry_len) {
-			const digits = entry_len.toString().length;
-			const cycle = digits < 3 ? 3 : digits < 5 ? digits + 1 : digits < 7 ? digits + 9 : digits + 15;
-			const wasm = getGameFileDecryptWasm();
-			if (wasm) {
-				const { memory, decodeFull } = wasm.exports;
-				const needed = WASM_DATA_OFFSET + len;
-				if (memory.buffer.byteLength < needed) try {
-					memory.grow(Math.ceil((needed - memory.buffer.byteLength) / 65536));
-				} catch (_e) {
-					GameFileDecrypt.decodeFullJS(buf, len, cycle);
-					return;
-				}
-				new Uint8Array(memory.buffer, WASM_DATA_OFFSET, len).set(buf.subarray(0, len));
-				decodeFull(WASM_DATA_OFFSET, len, cycle);
-				buf.set(new Uint8Array(memory.buffer, WASM_DATA_OFFSET, len));
-				return;
-			}
-			GameFileDecrypt.decodeFullJS(buf, len, cycle);
-		}
-		/**
-		* Pure JS fallback for decodeFull
-		*
-		* @param {Uint8Array} buf
-		* @param {number} len
-		* @param {number} cycle
-		*/
-		static decodeFullJS(buf, len, cycle) {
-			const nblocks = len >> 3;
-			let i, j;
-			for (i = 0; i < 20 && i < nblocks; ++i) decryptBlock(buf, i * 8);
-			for (i = 20, j = 0; i < nblocks; ++i) {
-				if (i % cycle === 0) {
-					decryptBlock(buf, i * 8);
-					continue;
-				}
-				if (j === 7) {
-					shuffleDec(buf, i * 8);
-					j = 0;
-				}
-				j++;
-			}
-		}
-		/**
-		* Decode only the header
-		*
-		* @param {Uint8Array} buf
-		* @param {number} len
-		*/
-		static decodeHeader(buf, len) {
-			const wasm = getGameFileDecryptWasm();
-			if (wasm) {
-				const hlen = Math.min(len & -8, 160);
-				if (hlen === 0) return;
-				const { memory, decodeHeader } = wasm.exports;
-				const needed = WASM_DATA_OFFSET + hlen;
-				if (memory.buffer.byteLength < needed) try {
-					memory.grow(Math.ceil((needed - memory.buffer.byteLength) / 65536));
-				} catch (_e) {
-					GameFileDecrypt.decodeHeaderJS(buf, len);
-					return;
-				}
-				new Uint8Array(memory.buffer, WASM_DATA_OFFSET, hlen).set(buf.subarray(0, hlen));
-				decodeHeader(WASM_DATA_OFFSET, hlen);
-				buf.set(new Uint8Array(memory.buffer, WASM_DATA_OFFSET, hlen), 0);
-				return;
-			}
-			GameFileDecrypt.decodeHeaderJS(buf, len);
-		}
-		/**
-		* Pure JS fallback for decodeHeader
-		*
-		* @param {Uint8Array} buf
-		* @param {number} len
-		*/
-		static decodeHeaderJS(buf, len) {
-			const nblocks = len >> 3;
-			let i = 0;
-			for (; i < 20 && i < nblocks; ++i) decryptBlock(buf, i * 8);
-		}
-	};
-	/**
-	* GRF substitution table
-	*
-	* @var {Uint8Array[]}
-	*/
-	shuffleDec.table = (function init_substitution() {
-		let i, count;
-		const out = /* @__PURE__ */ new Uint8Array(256);
-		const list = [
-			0,
-			43,
-			108,
-			128,
-			1,
-			104,
-			72,
-			119,
-			96,
-			255,
-			185,
-			192,
-			254,
-			235
-		];
-		for (i = 0; i < 256; ++i) out[i] = i;
-		for (i = 0, count = list.length; i < count; i += 2) {
-			out[list[i + 0]] = list[i + 1];
-			out[list[i + 1]] = list[i + 0];
-		}
-		return out;
-	})();
-}));
-// src/Utils/Inflate.js
-/**
-*
-* @param {Uint8Array} bytes
-* @constructor
-*/
-function Inflate(bytes) {
-	let bytesPos = 0;
-	const cmf = bytes[bytesPos++];
-	const flg = bytes[bytesPos++];
-	if (cmf === -1 || flg === -1) throw new Error("Invalid header in flate stream: " + cmf + ", " + flg);
-	if ((cmf & 15) != 8) throw new Error("Unknown compression method in flate stream: " + cmf + ", " + flg);
-	if (((cmf << 8) + flg) % 31 !== 0) throw new Error("Bad FCHECK in flate stream: " + cmf + ", " + flg);
-	if (flg & 32) throw new Error("FDICT bit set in flate stream: " + cmf + ", " + flg);
-	this.bytes = bytes;
-	this.bytesPos = bytesPos;
-	this.bytesLength = bytes.length;
-}
-var codeLenCodeMap, _codeLenCodeLengths, _clean_codeLenCodeLengths, _codeLengths, lengthDecode, distDecode, fixedLitCodeTab, fixedDistCodeTab;
-var init_Inflate = __esmMin((() => {
-	codeLenCodeMap = new Uint32Array([
-		16,
-		17,
-		18,
-		0,
-		8,
-		7,
-		9,
-		6,
-		10,
-		5,
-		11,
-		4,
-		12,
-		3,
-		13,
-		2,
-		14,
-		1,
-		15
-	]);
-	_codeLenCodeLengths = /* @__PURE__ */ new Uint32Array(19);
-	_clean_codeLenCodeLengths = /* @__PURE__ */ new Uint32Array(19);
-	_codeLengths = /* @__PURE__ */ new Uint8Array(640);
-	lengthDecode = new Uint32Array([
-		3,
-		4,
-		5,
-		6,
-		7,
-		8,
-		9,
-		10,
-		65547,
-		65549,
-		65551,
-		65553,
-		131091,
-		131095,
-		131099,
-		131103,
-		196643,
-		196651,
-		196659,
-		196667,
-		262211,
-		262227,
-		262243,
-		262259,
-		327811,
-		327843,
-		327875,
-		327907,
-		258,
-		258,
-		258
-	]);
-	distDecode = new Uint32Array([
-		1,
-		2,
-		3,
-		4,
-		65541,
-		65543,
-		131081,
-		131085,
-		196625,
-		196633,
-		262177,
-		262193,
-		327745,
-		327777,
-		393345,
-		393409,
-		459009,
-		459137,
-		524801,
-		525057,
-		590849,
-		591361,
-		657409,
-		658433,
-		724993,
-		727041,
-		794625,
-		798721,
-		868353,
-		876545
-	]);
-	fixedLitCodeTab = [new Uint32Array([
-		459008,
-		524368,
-		524304,
-		524568,
-		459024,
-		524400,
-		524336,
-		590016,
-		459016,
-		524384,
-		524320,
-		589984,
-		524288,
-		524416,
-		524352,
-		590048,
-		459012,
-		524376,
-		524312,
-		589968,
-		459028,
-		524408,
-		524344,
-		590032,
-		459020,
-		524392,
-		524328,
-		59e4,
-		524296,
-		524424,
-		524360,
-		590064,
-		459010,
-		524372,
-		524308,
-		524572,
-		459026,
-		524404,
-		524340,
-		590024,
-		459018,
-		524388,
-		524324,
-		589992,
-		524292,
-		524420,
-		524356,
-		590056,
-		459014,
-		524380,
-		524316,
-		589976,
-		459030,
-		524412,
-		524348,
-		590040,
-		459022,
-		524396,
-		524332,
-		590008,
-		524300,
-		524428,
-		524364,
-		590072,
-		459009,
-		524370,
-		524306,
-		524570,
-		459025,
-		524402,
-		524338,
-		590020,
-		459017,
-		524386,
-		524322,
-		589988,
-		524290,
-		524418,
-		524354,
-		590052,
-		459013,
-		524378,
-		524314,
-		589972,
-		459029,
-		524410,
-		524346,
-		590036,
-		459021,
-		524394,
-		524330,
-		590004,
-		524298,
-		524426,
-		524362,
-		590068,
-		459011,
-		524374,
-		524310,
-		524574,
-		459027,
-		524406,
-		524342,
-		590028,
-		459019,
-		524390,
-		524326,
-		589996,
-		524294,
-		524422,
-		524358,
-		590060,
-		459015,
-		524382,
-		524318,
-		589980,
-		459031,
-		524414,
-		524350,
-		590044,
-		459023,
-		524398,
-		524334,
-		590012,
-		524302,
-		524430,
-		524366,
-		590076,
-		459008,
-		524369,
-		524305,
-		524569,
-		459024,
-		524401,
-		524337,
-		590018,
-		459016,
-		524385,
-		524321,
-		589986,
-		524289,
-		524417,
-		524353,
-		590050,
-		459012,
-		524377,
-		524313,
-		589970,
-		459028,
-		524409,
-		524345,
-		590034,
-		459020,
-		524393,
-		524329,
-		590002,
-		524297,
-		524425,
-		524361,
-		590066,
-		459010,
-		524373,
-		524309,
-		524573,
-		459026,
-		524405,
-		524341,
-		590026,
-		459018,
-		524389,
-		524325,
-		589994,
-		524293,
-		524421,
-		524357,
-		590058,
-		459014,
-		524381,
-		524317,
-		589978,
-		459030,
-		524413,
-		524349,
-		590042,
-		459022,
-		524397,
-		524333,
-		590010,
-		524301,
-		524429,
-		524365,
-		590074,
-		459009,
-		524371,
-		524307,
-		524571,
-		459025,
-		524403,
-		524339,
-		590022,
-		459017,
-		524387,
-		524323,
-		589990,
-		524291,
-		524419,
-		524355,
-		590054,
-		459013,
-		524379,
-		524315,
-		589974,
-		459029,
-		524411,
-		524347,
-		590038,
-		459021,
-		524395,
-		524331,
-		590006,
-		524299,
-		524427,
-		524363,
-		590070,
-		459011,
-		524375,
-		524311,
-		524575,
-		459027,
-		524407,
-		524343,
-		590030,
-		459019,
-		524391,
-		524327,
-		589998,
-		524295,
-		524423,
-		524359,
-		590062,
-		459015,
-		524383,
-		524319,
-		589982,
-		459031,
-		524415,
-		524351,
-		590046,
-		459023,
-		524399,
-		524335,
-		590014,
-		524303,
-		524431,
-		524367,
-		590078,
-		459008,
-		524368,
-		524304,
-		524568,
-		459024,
-		524400,
-		524336,
-		590017,
-		459016,
-		524384,
-		524320,
-		589985,
-		524288,
-		524416,
-		524352,
-		590049,
-		459012,
-		524376,
-		524312,
-		589969,
-		459028,
-		524408,
-		524344,
-		590033,
-		459020,
-		524392,
-		524328,
-		590001,
-		524296,
-		524424,
-		524360,
-		590065,
-		459010,
-		524372,
-		524308,
-		524572,
-		459026,
-		524404,
-		524340,
-		590025,
-		459018,
-		524388,
-		524324,
-		589993,
-		524292,
-		524420,
-		524356,
-		590057,
-		459014,
-		524380,
-		524316,
-		589977,
-		459030,
-		524412,
-		524348,
-		590041,
-		459022,
-		524396,
-		524332,
-		590009,
-		524300,
-		524428,
-		524364,
-		590073,
-		459009,
-		524370,
-		524306,
-		524570,
-		459025,
-		524402,
-		524338,
-		590021,
-		459017,
-		524386,
-		524322,
-		589989,
-		524290,
-		524418,
-		524354,
-		590053,
-		459013,
-		524378,
-		524314,
-		589973,
-		459029,
-		524410,
-		524346,
-		590037,
-		459021,
-		524394,
-		524330,
-		590005,
-		524298,
-		524426,
-		524362,
-		590069,
-		459011,
-		524374,
-		524310,
-		524574,
-		459027,
-		524406,
-		524342,
-		590029,
-		459019,
-		524390,
-		524326,
-		589997,
-		524294,
-		524422,
-		524358,
-		590061,
-		459015,
-		524382,
-		524318,
-		589981,
-		459031,
-		524414,
-		524350,
-		590045,
-		459023,
-		524398,
-		524334,
-		590013,
-		524302,
-		524430,
-		524366,
-		590077,
-		459008,
-		524369,
-		524305,
-		524569,
-		459024,
-		524401,
-		524337,
-		590019,
-		459016,
-		524385,
-		524321,
-		589987,
-		524289,
-		524417,
-		524353,
-		590051,
-		459012,
-		524377,
-		524313,
-		589971,
-		459028,
-		524409,
-		524345,
-		590035,
-		459020,
-		524393,
-		524329,
-		590003,
-		524297,
-		524425,
-		524361,
-		590067,
-		459010,
-		524373,
-		524309,
-		524573,
-		459026,
-		524405,
-		524341,
-		590027,
-		459018,
-		524389,
-		524325,
-		589995,
-		524293,
-		524421,
-		524357,
-		590059,
-		459014,
-		524381,
-		524317,
-		589979,
-		459030,
-		524413,
-		524349,
-		590043,
-		459022,
-		524397,
-		524333,
-		590011,
-		524301,
-		524429,
-		524365,
-		590075,
-		459009,
-		524371,
-		524307,
-		524571,
-		459025,
-		524403,
-		524339,
-		590023,
-		459017,
-		524387,
-		524323,
-		589991,
-		524291,
-		524419,
-		524355,
-		590055,
-		459013,
-		524379,
-		524315,
-		589975,
-		459029,
-		524411,
-		524347,
-		590039,
-		459021,
-		524395,
-		524331,
-		590007,
-		524299,
-		524427,
-		524363,
-		590071,
-		459011,
-		524375,
-		524311,
-		524575,
-		459027,
-		524407,
-		524343,
-		590031,
-		459019,
-		524391,
-		524327,
-		589999,
-		524295,
-		524423,
-		524359,
-		590063,
-		459015,
-		524383,
-		524319,
-		589983,
-		459031,
-		524415,
-		524351,
-		590047,
-		459023,
-		524399,
-		524335,
-		590015,
-		524303,
-		524431,
-		524367,
-		590079
-	]), 9];
-	fixedDistCodeTab = [new Uint32Array([
-		327680,
-		327696,
-		327688,
-		327704,
-		327684,
-		327700,
-		327692,
-		327708,
-		327682,
-		327698,
-		327690,
-		327706,
-		327686,
-		327702,
-		327694,
-		0,
-		327681,
-		327697,
-		327689,
-		327705,
-		327685,
-		327701,
-		327693,
-		327709,
-		327683,
-		327699,
-		327691,
-		327707,
-		327687,
-		327703,
-		327695,
-		0
-	]), 5];
-	/**
-	* Extract data from ZIP
-	* @param {Uint8Array} output
-	*/
-	Inflate.prototype.getBytes = function(output) {
-		this.buffer = output;
-		this.bufferPos = 0;
-		this.codeSize = 0;
-		this.codeBuf = 0;
-		while (!this.readBlock());
-		return this.bufferPos;
-	};
-	/**
-	* Get bits
-	* @param {number} bits
-	* @returns {number}
-	*/
-	Inflate.prototype.getBits = function Inflate_getBits(bits) {
-		let codeSize = this.codeSize;
-		let codeBuf = this.codeBuf;
-		const bytes = this.bytes;
-		let bytesPos = this.bytesPos;
-		if (this.bytesLength <= bytesPos + (bits - codeSize) * .2) throw new Error("Bad encoding in flate stream ");
-		while (codeSize < bits) {
-			codeBuf |= bytes[bytesPos++] << codeSize;
-			codeSize += 8;
-		}
-		const b = codeBuf & (1 << bits) - 1;
-		this.codeBuf = codeBuf >> bits;
-		this.codeSize = codeSize - bits;
-		this.bytesPos = bytesPos;
-		return b;
-	};
-	/**
-	* Get Code
-	* @param {Array} table
-	* @returns {number}
-	*/
-	Inflate.prototype.getCode = function Inflate_getCode(table) {
-		const codes = table[0];
-		const maxLen = table[1];
-		let codeSize = this.codeSize;
-		let codeBuf = this.codeBuf;
-		const bytes = this.bytes;
-		let bytesPos = this.bytesPos;
-		if (this.bytesLength <= bytesPos + (maxLen - codeSize) * .2) throw new Error("Bad encoding in flate stream");
-		while (codeSize < maxLen) {
-			codeBuf |= bytes[bytesPos++] << codeSize;
-			codeSize += 8;
-		}
-		const code = codes[codeBuf & (1 << maxLen) - 1];
-		const codeLen = code >> 16;
-		const codeVal = code & 65535;
-		if (codeSize === 0 || codeSize < codeLen || codeLen === 0) throw new Error("Bad encoding in flate stream " + codeSize + " " + codeLen);
-		this.codeBuf = codeBuf >> codeLen;
-		this.codeSize = codeSize - codeLen;
-		this.bytesPos = bytesPos;
-		return codeVal;
-	};
-	/**
-	* Get bits
-	* @param {Uint32Array} lengths
-	* @param {number} start
-	* @param {number} end
-	* @returns {Array}
-	*/
-	Inflate.prototype.generateHuffmanTable = function Inflate_GenerateHuffmanTable(lengths, start, end) {
-		let maxLen = 0;
-		let i;
-		for (i = start; i < end; ++i) if (lengths[i] > maxLen) maxLen = lengths[i];
-		const size = 1 << maxLen;
-		const codes = new Uint32Array(size);
-		for (let len = 1, code = 0, skip = 2; len <= maxLen; ++len, code <<= 1, skip <<= 1) for (let val = start; val < end; ++val) if (lengths[val] === len) {
-			let code2 = 0;
-			let t = code;
-			const v = val - start;
-			for (i = 0; i < len; ++i) {
-				code2 = code2 << 1 | t & 1;
-				t >>= 1;
-			}
-			for (i = code2; i < size; i += skip) codes[i] = len << 16 | v;
-			++code;
-		}
-		return [codes, maxLen];
-	};
-	/**
-	* @returns {boolean}
-	*/
-	Inflate.prototype.readBlock = function Inflate_readBlock() {
-		let hdr = this.getBits(3);
-		const stop = !!(hdr & 1);
-		let len;
-		hdr >>= 1;
-		if (hdr === 0) {
-			const bytes = this.bytes;
-			let bytesPos = this.bytesPos;
-			const bytesLength = this.bytesLength;
-			if (bytesPos + 4 >= bytesLength) throw new Error("Bad block header in flate stream");
-			const blockLen = bytes[bytesPos++] | bytes[bytesPos++] << 8;
-			if ((bytes[bytesPos++] | bytes[bytesPos++] << 8) !== (~blockLen & 65535)) throw new Error("Bad uncompressed block length in flate stream");
-			this.codeBuf = 0;
-			this.codeSize = 0;
-			const bufferPos = this.bufferPos;
-			const end = bufferPos + blockLen;
-			this.bufferPos = end;
-			let n;
-			for (n = bufferPos; n < end && bytesPos < bytesLength; ++n) this.buffer[n] = bytes[bytesPos++];
-			this.bytesPos = bytesPos;
-			return stop || n < end;
-		}
-		let litCodeTable;
-		let distCodeTable;
-		if (hdr == 1) {
-			litCodeTable = fixedLitCodeTab;
-			distCodeTable = fixedDistCodeTab;
-		} else if (hdr == 2) {
-			let i;
-			const numLitCodes = this.getBits(5) + 257;
-			const numDistCodes = this.getBits(5) + 1;
-			const numCodeLenCodes = this.getBits(4) + 4;
-			_codeLenCodeLengths.set(_clean_codeLenCodeLengths);
-			for (i = 0; i < numCodeLenCodes; ++i) _codeLenCodeLengths[codeLenCodeMap[i]] = this.getBits(3);
-			const codeLenCodeTab = this.generateHuffmanTable(_codeLenCodeLengths, 0, 19);
-			len = 0;
-			let bitsLength, bitsOffset, what;
-			i = 0;
-			const codes = numLitCodes + numDistCodes;
-			while (i < codes) {
-				const code = this.getCode(codeLenCodeTab);
-				if (code === 16) {
-					bitsLength = 2;
-					bitsOffset = 3;
-					what = len;
-				} else if (code === 17) {
-					bitsLength = 3;
-					bitsOffset = 3;
-					what = len = 0;
-				} else if (code === 18) {
-					bitsLength = 7;
-					bitsOffset = 11;
-					what = len = 0;
-				} else {
-					_codeLengths[i++] = len = code;
-					continue;
-				}
-				let repeatLength = this.getBits(bitsLength) + bitsOffset;
-				while (repeatLength-- > 0) _codeLengths[i++] = what;
-			}
-			litCodeTable = this.generateHuffmanTable(_codeLengths, 0, numLitCodes);
-			distCodeTable = this.generateHuffmanTable(_codeLengths, numLitCodes, codes);
-		} else throw new Error("Unknown block type in flate stream");
-		const buffer = this.buffer;
-		let pos = this.bufferPos;
-		while (true) {
-			let code1 = this.getCode(litCodeTable);
-			if (code1 < 256) {
-				buffer[pos++] = code1;
-				continue;
-			}
-			if (code1 == 256) {
-				this.bufferPos = pos;
-				return stop;
-			}
-			code1 = lengthDecode[code1 - 257];
-			let code2 = code1 >> 16;
-			if (code2 > 0) code2 = this.getBits(code2);
-			len = (code1 & 65535) + code2;
-			code1 = this.getCode(distCodeTable);
-			code1 = distDecode[code1];
-			code2 = code1 >> 16;
-			if (code2 > 0) code2 = this.getBits(code2);
-			const dist = (code1 & 65535) + code2;
-			for (let k = 0; k < len; ++k, ++pos) buffer[pos] = buffer[pos - dist];
-		}
-	};
-}));
-// src/Loaders/GameFile.js
-/**
-* Load entries
-* Note: this function is quiet intensive, BinaryReader is slowing down
-* the process and generate too much memory to garbage (GC pause of 6sec).
-*
-* @param {Uint8Array} content table
-* @param {number} file count
-* @param {number} grf version
-*/
-function loadEntries(out, count, version) {
-	let i, pos, start, end;
-	const entries = new Array(count);
-	for (i = 0, pos = 0; i < count; ++i) {
-		start = pos;
-		while (out[pos]) pos++;
-		end = pos;
-		pos++;
-		entries[i] = {
-			filename: CodepageManager.decode(out.subarray(start, end), "utf-8"),
-			pack_size: out[pos++] | out[pos++] << 8 | out[pos++] << 16 | out[pos++] << 24,
-			length_aligned: out[pos++] | out[pos++] << 8 | out[pos++] << 16 | out[pos++] << 24,
-			real_size: out[pos++] | out[pos++] << 8 | out[pos++] << 16 | out[pos++] << 24,
-			type: out[pos++]
-		};
-		if (version === GRF.VERSION_300) {
-			entries[i].offset = (out[pos++] | out[pos++] << 8 | out[pos++] << 16 | out[pos++] << 24) >>> 0;
-			entries[i].offset += (out[pos++] | out[pos++] << 8 | out[pos++] << 16 | out[pos++] << 24) * 4294967296;
-		} else entries[i].offset = (out[pos++] | out[pos++] << 8 | out[pos++] << 16 | out[pos++] << 24) >>> 0;
-	}
-	return entries;
-}
-var fs$1, SKIP_EXTENSIONS, GRF;
-var init_GameFile = __esmMin((() => {
-	init_GameFileDecrypt();
-	init_BinaryReader();
-	init_Inflate();
-	init_CodepageManager();
-	fs$1 = null;
-	if (typeof process !== "undefined" && process.versions?.electron) try {
-		fs$1 = Function("return require")()("fs");
-	} catch {}
-	SKIP_EXTENSIONS = /\.(gnd|gat|act|str)$/i;
-	GRF = class GRF {
-		constructor(data) {
-			if (data) this.load(data);
-		}
-		/**
-		* GRF Constants
-		*/
-		static VERSION_200 = 512;
-		static VERSION_300 = 768;
-		static SIG_MAGIC = "Master of Magic";
-		static SIG_EH3 = "Event Horizon";
-		static FILELIST_TYPE_FILE = 1;
-		static FILELIST_TYPE_ENCRYPT_MIXED = 2;
-		static FILELIST_TYPE_ENCRYPT_HEADER = 4;
-		/**
-		* GRF Structures
-		*/
-		static struct_header = new Struct("unsigned char signature[15]", "unsigned char key[15]", "unsigned long file_table_offset", "unsigned long skip", "unsigned long filecount", "unsigned long version");
-		static struct_table = new Struct("unsigned long pack_size", "unsigned long real_size");
-		static struct_entry = new Struct("unsigned long pack_size", "unsigned long length_aligned", "unsigned long real_size", "unsigned char type", "unsigned long offset");
-		/**
-		* GRF METHODs
-		*/
-		file = null;
-		reader = null;
-		header = null;
-		table = null;
-		/**
-		* Loading GRF
-		*
-		* @param {File} file
-		*/
-		load(file) {
-			this.file = file;
-			this.reader = new FileReaderSync();
-			const reader = this.reader;
-			let i, count;
-			file.slice = file.slice || file.webkitSlice || file.mozSlice;
-			reader.load = (start, len) => {
-				if (fs$1 && file.fd) {
-					const buf = Buffer.alloc(len);
-					fs$1.readSync(file.fd, buf, 0, len, start);
-					return new Uint8Array(buf).buffer;
-				}
-				return reader.readAsArrayBuffer(file.slice(start, start + len));
-			};
-			if (file.size < GRF.struct_header.size) throw new Error("GRF::load() - Not enough bytes to be a valid GRF");
-			let buffer = reader.load(0, GRF.struct_header.size);
-			let fp = new BinaryReader(buffer);
-			const header = fp.readStruct(GRF.struct_header);
-			header.signature = String.fromCharCode.apply(null, header.signature);
-			const nullPos = header.signature.indexOf("\0");
-			if (nullPos !== -1) header.signature = header.signature.substr(0, nullPos);
-			if (header.signature !== GRF.SIG_MAGIC && header.signature !== GRF.SIG_EH3) throw new Error(`GRF::load() - Incorrect header "${header.signature}", must be "Master of Magic" or "Event Horizon".`);
-			if (header.version !== GRF.VERSION_200 && header.version !== GRF.VERSION_300) throw new Error(`GRF::load() - Incorrect version "0x${parseInt(header.version, 10).toString(16)}", just support version "0x200" and "0x300"`);
-			if (header.version === GRF.VERSION_300) {
-				fp.seek(30, SEEK_SET);
-				header.file_table_offset = fp.readUInt64();
-				header.filecount = fp.readUInt();
-				header.realfilecount = header.filecount;
-			} else {
-				header.filecount -= header.skip + 7;
-				header.realfilecount = header.filecount;
-			}
-			if (header.file_table_offset + GRF.struct_header.size > file.size || header.file_table_offset < 0) throw new Error(`GRF::load() - Can't jump to table list (${header.file_table_offset}), file length: ${file.size}`);
-			let table_offset = header.file_table_offset + GRF.struct_header.size;
-			if (header.version === GRF.VERSION_300) table_offset += 4;
-			buffer = reader.load(table_offset, GRF.struct_table.size);
-			fp = new BinaryReader(buffer);
-			const table = fp.readStruct(GRF.struct_table);
-			buffer = reader.load(table_offset + GRF.struct_table.size, table.pack_size);
-			const data = new Uint8Array(buffer);
-			const out = new Uint8Array(table.real_size);
-			new Inflate(data).getBytes(out);
-			this.index = {};
-			const entries = loadEntries(out, header.realfilecount, header.version);
-			table.data = "";
-			for (i = 0, count = entries.length; i < count; ++i) {
-				table.data += `${entries[i].filename}\0`;
-				entries[i].filename = entries[i].filename.toLowerCase();
-				this.index[entries[i].filename] = entries[i];
-			}
-			this.header = header;
-			this.entries = entries;
-			this.table = table;
-		}
-		/**
-		* Decode entry to return its content
-		*
-		* @param {ArrayBuffer}
-		* @param {Entry}
-		* @param {function} callback
-		*/
-		decodeEntry(buffer, entry, callback) {
-			let out;
-			const data = new Uint8Array(buffer);
-			const isEncrypted = entry.type !== GRF.FILELIST_TYPE_FILE;
-			let handled = false;
-			if (entry.type & GRF.FILELIST_TYPE_ENCRYPT_MIXED) {
-				if (SKIP_EXTENSIONS.test(entry.filename)) GameFileDecrypt.decodeHeader(data, entry.length_aligned);
-				else GameFileDecrypt.decodeFull(data, entry.length_aligned, entry.pack_size);
-				handled = true;
-			} else if (entry.type & GRF.FILELIST_TYPE_ENCRYPT_HEADER) {
-				GameFileDecrypt.decodeHeader(data, entry.length_aligned);
-				handled = true;
-			}
-			if (isEncrypted && !handled) {
-				console.warn(`Unsupported encryption flag (${entry.type}) for file ${entry.filename}. This usually requires a custom decryption key.`);
-				return;
-			}
-			if (data[0] !== 0 && (data[0] !== 120 || data[1] !== 156 && data[1] !== 1 && data[1] !== 218 && data[1] !== 94)) {
-				console.warn(`GRF: file "${entry.filename}" is using a new encryption method which is not supported.`);
-				return;
-			}
-			try {
-				out = new Uint8Array(entry.real_size);
-				new Inflate(data).getBytes(out);
-				callback(out.buffer);
-			} catch (e) {
-				console.error("Failed to decode entry", entry.filename, "due to", e);
-			}
-		}
-		/**
-		* Search a file in the GRF
-		*
-		* @param {string} filename
-		*/
-		search(filename) {
-			return this.index[filename] || null;
-		}
-		/**
-		* Get a file content from GRF
-		*
-		* @param {string} filename
-		* @param {function} callback
-		*/
-		getFile(filename, callback) {
-			const path = filename.toLowerCase();
-			let blob;
-			let reader;
-			const entry = this.search(path);
-			if (entry) {
-				if (!(entry.type & GRF.FILELIST_TYPE_FILE)) return false;
-				if (fs$1 && this.file.fd) {
-					const buffer = Buffer.alloc(entry.length_aligned);
-					fs$1.readSync(this.file.fd, buffer, 0, entry.length_aligned, entry.offset + GRF.struct_header.size);
-					this.decodeEntry(new Uint8Array(buffer).buffer, entry, callback);
-					return true;
-				}
-				blob = this.file.slice(entry.offset + GRF.struct_header.size, entry.offset + GRF.struct_header.size + entry.length_aligned);
-				if (self.FileReader) {
-					reader = new FileReader();
-					reader.onload = () => {
-						this.decodeEntry(reader.result, entry, callback);
-					};
-					reader.readAsArrayBuffer(blob);
-				} else {
-					reader = new FileReaderSync();
-					this.decodeEntry(reader.readAsArrayBuffer(blob), entry, callback);
-				}
-				return true;
-			}
-			return false;
-		}
-	};
-}));
-// src/Loaders/World.js
-var RSW;
-var init_World = __esmMin((() => {
-	init_BinaryReader();
-	init_gl_matrix();
-	RSW = class RSW {
-		constructor(data) {
-			this.sounds = [];
-			this.lights = [];
-			this.effects = [];
-			this.models = [];
-			if (data) this.load(data);
-		}
-		/**
-		* Files to load
-		*/
-		files = {
-			buildnumber: null,
-			ini: null,
-			gnd: null,
-			gat: null,
-			src: null
-		};
-		/**
-		* Ground frustum culling
-		*/
-		ground = {
-			top: -500,
-			bottom: 500,
-			left: -500,
-			right: 500
-		};
-		/**
-		* Default water values (used to reset water on map change)
-		*/
-		static _defaultWater = {
-			level: 0,
-			type: 0,
-			waveHeight: 0,
-			waveSpeed: 0,
-			wavePitch: 0,
-			animSpeed: 0,
-			splitWidth: 0,
-			splitHeight: 0,
-			images: new Array(32)
-		};
-		/**
-		* Water informations
-		*/
-		water = Object.assign({}, RSW._defaultWater);
-		/**
-		* Light informations
-		*/
-		light = {
-			longitude: 45,
-			latitude: 45,
-			diffuse: [
-				1,
-				1,
-				1
-			],
-			ambient: [
-				.3,
-				.3,
-				.3
-			],
-			opacity: 1,
-			direction: gl_matrix_default.vec3.create()
-		};
-		/**
-		* Start loading RSW file
-		*
-		* @param {ArrayBuffer} data
-		*/
-		load(data) {
-			let i, count;
-			const fp = new BinaryReader(data);
-			const header = fp.readBinaryString(4);
-			const version = fp.readByte() + fp.readByte() / 10;
-			if (header != "GRSW") throw new Error(`RSW::load() - Invalid header "${header}", must be "GRSW"`);
-			if (version >= 2.5) this.files.buildnumber = fp.readLong();
-			this.renderFlag = 0;
-			if (version >= 2.2) this.renderFlag = fp.readUByte();
-			this.files.ini = fp.readBinaryString(40);
-			this.files.gnd = fp.readBinaryString(40);
-			this.files.gat = fp.readBinaryString(40);
-			if (version >= 1.4) this.files.src = fp.readBinaryString(40);
-			this.water = Object.assign({}, RSW._defaultWater);
-			if (version < 2.6) {
-				if (version >= 1.3) this.water.level = fp.readFloat() / 5;
-				else this.water.level = 0;
-				if (version >= 1.8) {
-					this.water.type = fp.readLong();
-					this.water.waveHeight = fp.readFloat() / 5;
-					this.water.waveSpeed = fp.readFloat();
-					this.water.wavePitch = fp.readFloat();
-				} else {
-					this.water.type = 0;
-					this.water.waveHeight = 1;
-					this.water.waveSpeed = 2;
-					this.water.wavePitch = 50;
-				}
-				if (version >= 1.9) this.water.animSpeed = fp.readLong();
-				else this.water.animSpeed = 3;
-			}
-			if (version >= 1.5) {
-				this.light.longitude = fp.readLong();
-				this.light.latitude = fp.readLong();
-				this.light.diffuse = [
-					fp.readFloat(),
-					fp.readFloat(),
-					fp.readFloat()
-				];
-				this.light.ambient = [
-					fp.readFloat(),
-					fp.readFloat(),
-					fp.readFloat()
-				];
-				if (version >= 1.7) this.light.opacity = fp.readFloat();
-			}
-			if (version >= 1.6) {
-				this.ground.top = fp.readLong();
-				this.ground.bottom = fp.readLong();
-				this.ground.left = fp.readLong();
-				this.ground.right = fp.readLong();
-			}
-			if (version >= 2.7 && this.files.buildnumber >= 221) {
-				count = fp.readLong();
-				fp.seek(4 * count, SEEK_CUR);
-			}
-			const models = this.models;
-			const lights = this.lights;
-			const sounds = this.sounds;
-			const effects = this.effects;
-			let m = 0, l = 0, s = 0, e = 0;
-			count = fp.readLong();
-			models.length = lights.length = sounds.length = effects.length = count;
-			for (i = 0; i < count; ++i) switch (fp.readLong()) {
-				case 1:
-					models[m++] = {
-						name: version >= 1.3 ? fp.readBinaryString(40) : null,
-						animType: version >= 1.3 ? fp.readLong() : 0,
-						animSpeed: version >= 1.3 ? fp.readFloat() : 1,
-						blockType: version >= 1.3 ? fp.readLong() : 0,
-						UnknownByte: version >= 2.6 && this.files.buildnumber >= 186 ? fp.readByte() : 0,
-						UnknownByte2: version >= 2.7 ? fp.readLong() : -1,
-						filename: fp.readBinaryString(80),
-						nodename: fp.readBinaryString(80),
-						position: [
-							fp.readFloat() / 5,
-							fp.readFloat() / 5,
-							fp.readFloat() / 5
-						],
-						rotation: [
-							fp.readFloat(),
-							fp.readFloat(),
-							fp.readFloat()
-						],
-						scale: [
-							fp.readFloat() / 5,
-							fp.readFloat() / 5,
-							fp.readFloat() / 5
-						]
-					};
-					continue;
-				case 2:
-					lights[l++] = {
-						name: fp.readBinaryString(80),
-						pos: [
-							fp.readFloat() / 5,
-							fp.readFloat() / 5,
-							fp.readFloat() / 5
-						],
-						color: [
-							fp.readLong(),
-							fp.readLong(),
-							fp.readLong()
-						],
-						range: fp.readFloat()
-					};
-					continue;
-				case 3:
-					sounds[s++] = {
-						name: fp.readBinaryString(80),
-						file: fp.readBinaryString(80),
-						pos: [
-							fp.readFloat() / 5,
-							fp.readFloat() / 5,
-							fp.readFloat() / 5
-						],
-						vol: fp.readFloat(),
-						width: fp.readLong(),
-						height: fp.readLong(),
-						range: fp.readFloat(),
-						cycle: version >= 2 ? fp.readFloat() : 0
-					};
-					continue;
-				case 4: effects[e++] = {
-					name: fp.readBinaryString(80),
-					pos: [
-						fp.readFloat() / 5,
-						fp.readFloat() / 5,
-						fp.readFloat() / 5
-					],
-					id: fp.readLong(),
-					delay: fp.readFloat() * 10,
-					param: [
-						fp.readFloat(),
-						fp.readFloat(),
-						fp.readFloat(),
-						fp.readFloat()
-					]
-				};
-			}
-			models.length = m;
-			sounds.length = s;
-			lights.length = l;
-			effects.length = e;
-		}
-		/**
-		* Compile RSW file
-		*/
-		compile() {
-			return {
-				water: this.water,
-				light: this.light,
-				renderFlag: this.renderFlag || 0,
-				sound: this.sounds,
-				effect: this.effects
-			};
-		}
-	};
-}));
-// src/Loaders/Ground.js
-/**
-* A lightmap channel as the client draws it: GroundLightmapSet::Build uploads the lightmaps as A4R4G4B4
-* (TextureFormat 1, SurfaceDX9's PackColorA4R4G4B4 keeps the top four bits), which DX9 samples as n / 15. The
-* common half shadow (alpha 128) then darkens the ground to 136 / 255, not 128 / 255.
-*
-* @param {number} value 0-255
-* @return {number} 0-255
-*/
-function lightmapTexel(value) {
-	return (value >> 4) * 17;
-}
-var vec3$4, vec4$9, GND;
-var init_Ground = __esmMin((() => {
-	init_BinaryReader();
-	init_gl_matrix();
-	({vec3: vec3$4, vec4: vec4$9} = gl_matrix_default);
-	GND = class {
-		constructor(data) {
-			if (data) this.load(data);
-		}
-		/**
-		* Load file
-		*
-		* @param {ArrayBuffer} data
-		*/
-		load(data) {
-			this.fp = new BinaryReader(data);
-			const header = this.fp.readBinaryString(4);
-			if (header !== "GRGN") throw new Error(`GND::load() - Invalid header "${header}"`);
-			this.version = this.fp.readUByte() + this.fp.readUByte() / 10;
-			this.width = this.fp.readULong();
-			this.height = this.fp.readULong();
-			this.zoom = this.fp.readFloat();
-			this.parseTextures();
-			this.parseLightmaps();
-			this.tiles = this.parseTiles();
-			this.surfaces = this.parseSurfaces();
-			if (this.version >= 1.8) {
-				const readRecord = () => ({
-					level: this.fp.readFloat() / 5,
-					type: this.fp.readLong(),
-					waveHeight: this.fp.readFloat() / 5,
-					waveSpeed: this.fp.readFloat(),
-					wavePitch: this.fp.readFloat(),
-					animSpeed: this.fp.readLong()
-				});
-				const defaults = readRecord();
-				this.water = { ...defaults };
-				this.water.splitWidth = this.fp.readLong();
-				this.water.splitHeight = this.fp.readLong();
-				this.water.ambientLit = this.version < 1.9 && this.water.type === 4;
-				this.water.zones = [];
-				const count = this.water.splitWidth * this.water.splitHeight;
-				for (let i = 0; i < count; i++) if (this.version >= 1.9) this.water.zones.push(readRecord());
-				else this.water.zones.push({
-					...defaults,
-					level: this.fp.readFloat() / 5
-				});
-			}
-		}
-		/**
-		* Loading textures
-		*/
-		parseTextures() {
-			let pos;
-			let texture;
-			const count = this.fp.readULong();
-			const length = this.fp.readULong();
-			const indexes = new Array(count);
-			const textures = [];
-			for (let i = 0, j = 0; i < count; ++i) {
-				texture = this.fp.readBinaryString(length);
-				pos = textures.indexOf(texture);
-				if (pos === -1) {
-					textures[j] = texture;
-					pos = j;
-					j++;
-				}
-				indexes[i] = pos;
-			}
-			this.textures = textures;
-			this.textureIndexes = indexes;
-		}
-		/**
-		* Parse Lightmap
-		*
-		* @return lightmap[][]
-		*/
-		parseLightmaps() {
-			const fp = this.fp;
-			const count = fp.readLong();
-			const per_cell_x = fp.readLong();
-			const per_cell_y = fp.readLong();
-			const size_cell = fp.readLong();
-			const per_cell = per_cell_x * per_cell_y * size_cell;
-			this.lightmap = {
-				per_cell,
-				count,
-				data: new Uint8Array(fp.buffer, fp.offset, count * per_cell * 4)
-			};
-			fp.seek(count * per_cell * 4, SEEK_CUR);
-		}
-		/**
-		* Parse Tiles
-		*
-		* @return Tiles[]
-		*/
-		parseTiles() {
-			const fp = this.fp;
-			const count = fp.readULong();
-			const tiles = new Array(count);
-			const ATLAS_COLS = Math.round(Math.sqrt(this.textures.length));
-			const ATLAS_ROWS = Math.ceil(Math.sqrt(this.textures.length));
-			const ATLAS_WIDTH = Math.pow(2, Math.ceil(Math.log(ATLAS_COLS * 258) / Math.log(2)));
-			const ATLAS_HEIGHT = Math.pow(2, Math.ceil(Math.log(ATLAS_ROWS * 258) / Math.log(2)));
-			const ATLAS_FACTOR_U = ATLAS_COLS * 258 / ATLAS_WIDTH;
-			const ATLAS_FACTOR_V = ATLAS_ROWS * 258 / ATLAS_HEIGHT;
-			const ATLAS_PX_U = 1 / 258;
-			const ATLAS_PX_V = 1 / 258;
-			function ATLAS_GENERATE(tile) {
-				const u = tile.texture % ATLAS_COLS;
-				const v = Math.floor(tile.texture / ATLAS_COLS);
-				tile.u1 = (u + tile.u1 * (1 - ATLAS_PX_U * 2) + ATLAS_PX_U) * ATLAS_FACTOR_U / ATLAS_COLS;
-				tile.u2 = (u + tile.u2 * (1 - ATLAS_PX_U * 2) + ATLAS_PX_U) * ATLAS_FACTOR_U / ATLAS_COLS;
-				tile.u3 = (u + tile.u3 * (1 - ATLAS_PX_U * 2) + ATLAS_PX_U) * ATLAS_FACTOR_U / ATLAS_COLS;
-				tile.u4 = (u + tile.u4 * (1 - ATLAS_PX_U * 2) + ATLAS_PX_U) * ATLAS_FACTOR_U / ATLAS_COLS;
-				tile.v1 = (v + tile.v1 * (1 - ATLAS_PX_V * 2) + ATLAS_PX_V) * ATLAS_FACTOR_V / ATLAS_ROWS;
-				tile.v2 = (v + tile.v2 * (1 - ATLAS_PX_V * 2) + ATLAS_PX_V) * ATLAS_FACTOR_V / ATLAS_ROWS;
-				tile.v3 = (v + tile.v3 * (1 - ATLAS_PX_V * 2) + ATLAS_PX_V) * ATLAS_FACTOR_V / ATLAS_ROWS;
-				tile.v4 = (v + tile.v4 * (1 - ATLAS_PX_V * 2) + ATLAS_PX_V) * ATLAS_FACTOR_V / ATLAS_ROWS;
-			}
-			for (let i = 0; i < count; ++i) {
-				tiles[i] = {
-					u1: fp.readFloat(),
-					u2: fp.readFloat(),
-					u3: fp.readFloat(),
-					u4: fp.readFloat(),
-					v1: fp.readFloat(),
-					v2: fp.readFloat(),
-					v3: fp.readFloat(),
-					v4: fp.readFloat(),
-					texture: fp.readUShort(),
-					light: fp.readUShort(),
-					color: [
-						fp.readUByte(),
-						fp.readUByte(),
-						fp.readUByte(),
-						fp.readUByte()
-					]
-				};
-				tiles[i].texture = this.textureIndexes[tiles[i].texture];
-				ATLAS_GENERATE(tiles[i]);
-			}
-			return tiles;
-		}
-		/**
-		* Parse GND surfaces
-		*
-		* @return Surfaces[]
-		*/
-		parseSurfaces() {
-			const fp = this.fp;
-			const count = this.width * this.height;
-			const surfaces = new Array(count);
-			for (let i = 0; i < count; ++i) surfaces[i] = {
-				height: [
-					fp.readFloat() / 5,
-					fp.readFloat() / 5,
-					fp.readFloat() / 5,
-					fp.readFloat() / 5
-				],
-				tile_up: fp.readLong(),
-				tile_front: fp.readLong(),
-				tile_right: fp.readLong()
-			};
-			return surfaces;
-		}
-		/**
-		* Create a large image_data array with all lightmaps
-		*
-		* @return {Uint8Array} pixels
-		*/
-		createLightmapImage() {
-			let _x, _y, idx;
-			const lightmap = this.lightmap;
-			const count = lightmap.count;
-			const data = lightmap.data;
-			const per_cell = lightmap.per_cell;
-			const width = Math.round(Math.sqrt(count));
-			const height = Math.ceil(Math.sqrt(count));
-			const _width = Math.pow(2, Math.ceil(Math.log(width * 8) / Math.log(2)));
-			const _height = Math.pow(2, Math.ceil(Math.log(height * 8) / Math.log(2)));
-			const out = new Uint8Array(_width * _height * 4);
-			for (let i = 0; i < count; ++i) {
-				const pos = i * 4 * per_cell;
-				const x = i % width * 8;
-				const y = (i / width | 0) * 8;
-				for (_x = 0; _x < 8; ++_x) for (_y = 0; _y < 8; ++_y) {
-					idx = (x + _x + (y + _y) * _width) * 4;
-					out[idx + 0] = lightmapTexel(data[pos + per_cell + (_x + _y * 8) * 3 + 0]);
-					out[idx + 1] = lightmapTexel(data[pos + per_cell + (_x + _y * 8) * 3 + 1]);
-					out[idx + 2] = lightmapTexel(data[pos + per_cell + (_x + _y * 8) * 3 + 2]);
-					out[idx + 3] = lightmapTexel(data[pos + (_x + _y * 8)]);
-				}
-			}
-			return out;
-		}
-		/**
-		* Create a large image_data array with all tiles color
-		*
-		* @return {Uint8Array} pixels
-		*/
-		createTilesColorImage() {
-			const width = this.width;
-			const height = this.height;
-			const surfaces = this.surfaces;
-			const tiles = this.tiles;
-			const data = new Uint8Array(width * height * 4);
-			for (let y = 0; y < height; ++y) for (let x = 0; x < width; ++x) {
-				const cell = surfaces[x + y * width];
-				if (cell.tile_up > -1) {
-					const [b, g, r, a] = tiles[cell.tile_up].color;
-					data.set([
-						r,
-						g,
-						b,
-						a
-					], (x + y * width) * 4);
-				} else data.set([
-					255,
-					255,
-					255,
-					255
-				], (x + y * width) * 4);
-			}
-			return data;
-		}
-		/**
-		* Light of each walkable cell, as RGB: the colour actors are drawn with
-		* (GroundGeometry::InitializeLighting)
-		*
-		* Each walkable cell (two to a ground tile each way) averages five lightmap samples, its own
-		* and the four next to it; a sample is texel (1,1), (5,1), (1,5) or (5,5) of the tile's
-		* lightmap, after the quarter of the tile it is in. The light is RGB / 128 plus the shadow, scaled
-		* down so no channel goes over 1. A walkable cell above the ground's top by more than 2.5
-		* (0.5 here, heights being / 5), as on a bridge, stays white.
-		*
-		* @param {Float32Array} gatCells - GAT cells, 5 values each (4 heights, type)
-		* @param {number} gatWidth
-		* @param {number} gatHeight
-		* @returns {Float32Array} 3 values for each walkable cell, rows of 2 * width
-		*/
-		createLightingData(gatCells, gatWidth, gatHeight) {
-			const width = this.width;
-			const height = this.height;
-			const columns = 2 * width;
-			const rows = 2 * height;
-			const out = new Float32Array(columns * rows * 3).fill(1);
-			const data = this.lightmap.data;
-			const perLightmap = this.lightmap.per_cell * 4;
-			const surfaces = this.surfaces;
-			const tiles = this.tiles;
-			const SAMPLES = [
-				9,
-				13,
-				41,
-				45
-			];
-			const OFFSETS = [
-				[0, 0],
-				[0, -1],
-				[0, 1],
-				[1, 0],
-				[-1, 0]
-			];
-			const sample = (column, row, rgba) => {
-				if (column >= 0 && column >> 1 < width && row >= 0 && row >> 1 < height) {
-					const surface = surfaces[(column >> 1) + (row >> 1) * width];
-					if (surface.tile_up > -1) {
-						const tile = tiles[surface.tile_up];
-						if (tile && tile.light >= 0 && tile.light < this.lightmap.count) {
-							const pixel = SAMPLES[(column & 1) + 2 * (row & 1)];
-							const base = tile.light * perLightmap;
-							rgba[0] += data[base + pixel];
-							rgba[1] += data[base + 64 + pixel * 3];
-							rgba[2] += data[base + 65 + pixel * 3];
-							rgba[3] += data[base + 66 + pixel * 3];
-							return;
-						}
-					}
-				}
-				rgba[0] += 255;
-				rgba[1] += 255;
-				rgba[2] += 255;
-				rgba[3] += 255;
-			};
-			const sum = /* @__PURE__ */ new Float32Array(4);
-			for (let row = 0; row < rows; ++row) for (let column = 0; column < columns; ++column) {
-				let average = 0;
-				if (gatCells && column < gatWidth && row < gatHeight) {
-					const g = (column + row * gatWidth) * 5;
-					average = (gatCells[g] + gatCells[g + 1] + gatCells[g + 2] + gatCells[g + 3]) * .25;
-				}
-				const surface = surfaces[(column >> 1) + (row >> 1) * width];
-				const minimum = surface.tile_up > -1 ? Math.min(...surface.height) : 1e400;
-				if (!(average >= minimum - .5)) continue;
-				sum.fill(0);
-				for (const [dx, dy] of OFFSETS) sample(column + dx, row + dy, sum);
-				const shadow = sum[0] / 5 / 255;
-				let red = sum[1] / 5 * .0078125 + shadow;
-				let green = sum[2] / 5 * .0078125 + shadow;
-				let blue = sum[3] / 5 * .0078125 + shadow;
-				const largest = Math.max(red, green, blue);
-				if (largest > 1) {
-					red /= largest;
-					green /= largest;
-					blue /= largest;
-				}
-				const o = (column + row * columns) * 3;
-				out[o] = red;
-				out[o + 1] = green;
-				out[o + 2] = blue;
-			}
-			return out;
-		}
-		/**
-		* Create ShadowMap data (only used to render shadow on Entities)
-		*/
-		createShadowmapData() {
-			let i, j, index;
-			const width = this.width;
-			const height = this.height;
-			const out = new Uint8Array(width * 8 * (height * 8));
-			const data = this.lightmap.data;
-			const per_cell = this.lightmap.per_cell;
-			const tiles = this.tiles;
-			const surfaces = this.surfaces;
-			for (let y = 0; y < height; ++y) for (let x = 0; x < width; ++x) {
-				const cell = surfaces[x + y * width];
-				if (cell.tile_up > -1) {
-					index = tiles[cell.tile_up].light * 4 * per_cell;
-					for (i = 0; i < 8; ++i) for (j = 0; j < 8; ++j) out[x * 8 + i + (y * 8 + j) * (width * 8)] = data[index + i + j * 8];
-				} else for (i = 0; i < 8; ++i) for (j = 0; j < 8; ++j) out[x * 8 + i + (y * 8 + j) * (width * 8)] = 255;
-			}
-			return out;
-		}
-		/**
-		* Smooth ground normals
-		*
-		* @return normals[]
-		*/
-		getSmoothNormal() {
-			let x, y, n;
-			const surfaces = this.surfaces;
-			const width = this.width;
-			const height = this.height;
-			const a = vec3$4.create();
-			const b = vec3$4.create();
-			const c = vec3$4.create();
-			const d = vec3$4.create();
-			const count = width * height;
-			const tmp = new Array(count);
-			const normals = new Array(count);
-			const empty_vec = vec3$4.create();
-			let cell;
-			for (y = 0; y < height; ++y) for (x = 0; x < width; ++x) {
-				tmp[x + y * width] = vec3$4.create();
-				cell = surfaces[x + y * width];
-				if (cell.tile_up > -1) {
-					a[0] = (x + 0) * 2;
-					a[1] = cell.height[0];
-					a[2] = (y + 0) * 2;
-					b[0] = (x + 1) * 2;
-					b[1] = cell.height[1];
-					b[2] = (y + 0) * 2;
-					c[0] = (x + 1) * 2;
-					c[1] = cell.height[3];
-					c[2] = (y + 1) * 2;
-					d[0] = (x + 0) * 2;
-					d[1] = cell.height[2];
-					d[2] = (y + 1) * 2;
-					vec4$9.calcNormal(a, b, c, d, tmp[x + y * width]);
-				}
-			}
-			for (y = 0; y < height; ++y) for (x = 0; x < width; ++x) {
-				n = normals[x + y * width] = [
-					[
-						0,
-						0,
-						0
-					],
-					[
-						0,
-						0,
-						0
-					],
-					[
-						0,
-						0,
-						0
-					],
-					[
-						0,
-						0,
-						0
-					]
-				];
-				vec3$4.add(n[0], n[0], tmp[x + 0 + (y + 0) * width]);
-				vec3$4.add(n[0], n[0], tmp[x - 1 + (y + 0) * width] || empty_vec);
-				vec3$4.add(n[0], n[0], tmp[x - 1 + (y - 1) * width] || empty_vec);
-				vec3$4.add(n[0], n[0], tmp[x + 0 + (y - 1) * width] || empty_vec);
-				vec3$4.normalize(n[0], n[0]);
-				vec3$4.add(n[1], n[1], tmp[x + 0 + (y + 0) * width]);
-				vec3$4.add(n[1], n[1], tmp[x + 1 + (y + 0) * width] || empty_vec);
-				vec3$4.add(n[1], n[1], tmp[x + 1 + (y - 1) * width] || empty_vec);
-				vec3$4.add(n[1], n[1], tmp[x + 0 + (y - 1) * width] || empty_vec);
-				vec3$4.normalize(n[1], n[1]);
-				vec3$4.add(n[2], n[2], tmp[x + 0 + (y + 0) * width]);
-				vec3$4.add(n[2], n[2], tmp[x + 1 + (y + 0) * width] || empty_vec);
-				vec3$4.add(n[2], n[2], tmp[x + 1 + (y + 1) * width] || empty_vec);
-				vec3$4.add(n[2], n[2], tmp[x + 0 + (y + 1) * width] || empty_vec);
-				vec3$4.normalize(n[2], n[2]);
-				vec3$4.add(n[3], n[3], tmp[x + 0 + (y + 0) * width]);
-				vec3$4.add(n[3], n[3], tmp[x - 1 + (y + 0) * width] || empty_vec);
-				vec3$4.add(n[3], n[3], tmp[x - 1 + (y + 1) * width] || empty_vec);
-				vec3$4.add(n[3], n[3], tmp[x + 0 + (y + 1) * width] || empty_vec);
-				vec3$4.normalize(n[3], n[3]);
-			}
-			return normals;
-		}
-		/**
-		* Compile GND file
-		*
-		* @param {object} waterInfo - the map's water: zones (level, waveHeight) split in splitWidth x splitHeight
-		* @return object export
-		*/
-		compile(waterInfo) {
-			const width = this.width, height = this.height;
-			const surfaces = this.surfaces, tiles = this.tiles;
-			const normals = this.getSmoothNormal();
-			let tile, cell_a, cell_b, n, h_a, h_b;
-			let x, y;
-			const zones = waterInfo.zones && waterInfo.zones.length ? waterInfo.zones : [waterInfo];
-			const columns = zones.length > 1 ? waterInfo.splitWidth : 1;
-			const rows = zones.length > 1 ? waterInfo.splitHeight : 1;
-			const zoneWidth = Math.max(1, Math.floor(width / columns)), zoneHeight = Math.max(1, Math.floor(height / rows));
-			const waterZone = (column, row) => Math.min(Math.floor(column / zoneWidth), columns - 1) + Math.min(Math.floor(row / zoneHeight), rows - 1) * columns;
-			const water = zones.map(() => []), mesh = [];
-			const l = {};
-			const lightmap = this.createLightmapImage();
-			const l_count_w = Math.round(Math.sqrt(this.lightmap.count));
-			const l_count_h = Math.ceil(Math.sqrt(this.lightmap.count));
-			const l_width = Math.pow(2, Math.ceil(Math.log(l_count_w * 8) / Math.log(2)));
-			const l_height = Math.pow(2, Math.ceil(Math.log(l_count_h * 8) / Math.log(2)));
-			function lightmap_atlas(i) {
-				l.u1 = (i % l_count_w + .125) / l_count_w * (l_count_w * 8 / l_width);
-				l.u2 = (i % l_count_w + .875) / l_count_w * (l_count_w * 8 / l_width);
-				l.v1 = ((i / l_count_w | 0) + .125) / l_count_h * (l_count_h * 8 / l_height);
-				l.v2 = ((i / l_count_w | 0) + .875) / l_count_h * (l_count_h * 8 / l_height);
-			}
-			for (y = 0; y < height; ++y) for (x = 0; x < width; ++x) {
-				cell_a = surfaces[x + y * width];
-				h_a = cell_a.height;
-				if (cell_a.tile_up > -1) {
-					tile = tiles[cell_a.tile_up];
-					n = normals[x + y * width];
-					lightmap_atlas(tile.light);
-					mesh.push((x + 0) * 2, h_a[0], (y + 0) * 2, n[0][0], n[0][1], n[0][2], tile.u1, tile.v1, l.u1, l.v1, (x + .5) / width, (y + .5) / height, (x + 1) * 2, h_a[1], (y + 0) * 2, n[1][0], n[1][1], n[1][2], tile.u2, tile.v2, l.u2, l.v1, (x + 1.5) / width, (y + .5) / height, (x + 0) * 2, h_a[2], (y + 1) * 2, n[3][0], n[3][1], n[3][2], tile.u3, tile.v3, l.u1, l.v2, (x + .5) / width, (y + 1.5) / height, (x + 1) * 2, h_a[1], (y + 0) * 2, n[1][0], n[1][1], n[1][2], tile.u2, tile.v2, l.u2, l.v1, (x + 1.5) / width, (y + .5) / height, (x + 1) * 2, h_a[3], (y + 1) * 2, n[2][0], n[2][1], n[2][2], tile.u4, tile.v4, l.u2, l.v2, (x + 1.5) / width, (y + 1.5) / height, (x + 0) * 2, h_a[2], (y + 1) * 2, n[3][0], n[3][1], n[3][2], tile.u3, tile.v3, l.u1, l.v2, (x + .5) / width, (y + 1.5) / height);
-					const zone = waterZone(x, y);
-					const zoneLevel = zones[zone].level;
-					const reach = zoneLevel - Math.abs(zones[zone].waveHeight);
-					const lowest = Math.max(h_a[0], h_a[1], h_a[2], h_a[3]);
-					if (lowest > reach) {
-						const u0 = (x & 3) * .25, v0 = (y & 3) * .25;
-						const u1 = u0 + .25, v1 = v0 + .25;
-						const diagonal = x + y;
-						const x0 = x * 2, x1 = (x + 1) * 2, z0 = y * 2, z1 = (y + 1) * 2;
-						water[zone].push(x0, zoneLevel, z0, u0, v0, lowest, diagonal, x1, zoneLevel, z0, u1, v0, lowest, diagonal, x1, zoneLevel, z1, u1, v1, lowest, diagonal, x1, zoneLevel, z1, u1, v1, lowest, diagonal, x0, zoneLevel, z1, u0, v1, lowest, diagonal, x0, zoneLevel, z0, u0, v0, lowest, diagonal);
-					}
-				}
-				if (cell_a.tile_front > -1 && y + 1 < height) {
-					tile = tiles[cell_a.tile_front];
-					cell_b = surfaces[x + (y + 1) * width];
-					h_b = cell_b.height;
-					lightmap_atlas(tile.light);
-					const frontNormal = h_b[0] <= h_a[2] ? -1 : 1;
-					mesh.push((x + 0) * 2, h_b[0], (y + 1) * 2, 0, 0, frontNormal, tile.u3, tile.v3, l.u1, l.v2, (x + .5) / width, (y + 1.5) / height, (x + 1) * 2, h_a[3], (y + 1) * 2, 0, 0, frontNormal, tile.u2, tile.v2, l.u2, l.v1, (x + 1.5) / width, (y + 1.5) / height, (x + 1) * 2, h_b[1], (y + 1) * 2, 0, 0, frontNormal, tile.u4, tile.v4, l.u2, l.v2, (x + 1.5) / width, (y + 1.5) / height, (x + 0) * 2, h_b[0], (y + 1) * 2, 0, 0, frontNormal, tile.u3, tile.v3, l.u1, l.v2, (x + .5) / width, (y + 1.5) / height, (x + 1) * 2, h_a[3], (y + 1) * 2, 0, 0, frontNormal, tile.u2, tile.v2, l.u2, l.v1, (x + 1.5) / width, (y + 1.5) / height, (x + 0) * 2, h_a[2], (y + 1) * 2, 0, 0, frontNormal, tile.u1, tile.v1, l.u1, l.v1, (x + .5) / width, (y + 1.5) / height);
-				}
-				if (cell_a.tile_right > -1 && x + 1 < width) {
-					tile = tiles[cell_a.tile_right];
-					cell_b = surfaces[x + 1 + y * width];
-					h_b = cell_b.height;
-					lightmap_atlas(tile.light);
-					const rightNormal = h_b[0] <= h_a[2] ? -1 : 1;
-					mesh.push((x + 1) * 2, h_a[1], (y + 0) * 2, rightNormal, 0, 0, tile.u2, tile.v2, l.u2, l.v1, (x + 1.5) / width, (y + .5) / height, (x + 1) * 2, h_a[3], (y + 1) * 2, rightNormal, 0, 0, tile.u1, tile.v1, l.u1, l.v1, (x + 1.5) / width, (y + 1.5) / height, (x + 1) * 2, h_b[0], (y + 0) * 2, rightNormal, 0, 0, tile.u4, tile.v4, l.u2, l.v2, (x + 1.5) / width, (y + .5) / height, (x + 1) * 2, h_b[0], (y + 0) * 2, rightNormal, 0, 0, tile.u4, tile.v4, l.u2, l.v2, (x + 1.5) / width, (y + .5) / height, (x + 1) * 2, h_b[2], (y + 1) * 2, rightNormal, 0, 0, tile.u3, tile.v3, l.u1, l.v2, (x + 1.5) / width, (y + 1.5) / height, (x + 1) * 2, h_a[3], (y + 1) * 2, rightNormal, 0, 0, tile.u1, tile.v1, l.u1, l.v1, (x + 1.5) / width, (y + 1.5) / height);
-				}
-			}
-			return {
-				width: this.width,
-				height: this.height,
-				textures: this.textures,
-				lightmap,
-				lightmapSize: this.lightmap.count,
-				tileColor: this.createTilesColorImage(),
-				shadowMap: this.createShadowmapData(),
-				mesh: new Float32Array(mesh),
-				meshVertCount: mesh.length / 12,
-				waterMesh: new Float32Array(water.flat()),
-				waterVertCount: water.reduce((count, list) => count + list.length, 0) / 7,
-				waterRanges: water.map((list, i) => [water.slice(0, i).reduce((count, other) => count + other.length, 0) / 7, list.length / 7])
-			};
-		}
-	};
-}));
-// src/Loaders/Altitude.js
-var GAT;
-var init_Altitude = __esmMin((() => {
-	init_BinaryReader();
-	GAT = class GAT {
-		/**
-		* Cell known type
-		*/
-		static TYPE = {
-			NONE: 1,
-			WALKABLE: 2,
-			WATER: 4,
-			SNIPABLE: 8
-		};
-		/**
-		* Taken from *athena at src/map/map.c
-		* I don't know if it's a good source but it's a good idea to match this references for now
-		*/
-		static TYPE_TABLE = {
-			0: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE,
-			1: GAT.TYPE.NONE,
-			2: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE,
-			3: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE | GAT.TYPE.WATER,
-			4: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE,
-			5: GAT.TYPE.SNIPABLE,
-			6: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE,
-			[-1]: GAT.TYPE.NONE,
-			[0x80000000]: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE,
-			[0x80000001]: GAT.TYPE.NONE,
-			[0x80000002]: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE,
-			[0x80000003]: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE | GAT.TYPE.WATER,
-			[0x80000004]: GAT.TYPE.NONE,
-			[0x80000005]: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE,
-			[0x80000006]: GAT.TYPE.WALKABLE | GAT.TYPE.SNIPABLE,
-			[0x80000007]: GAT.TYPE.NONE,
-			[0x80000008]: GAT.TYPE.NONE,
-			[0x80000009]: GAT.TYPE.NONE
-		};
-		constructor(data) {
-			if (data) this.load(data);
-		}
-		/**
-		* Load a GAT file
-		*
-		* @param {ArrayBuffer} data
-		*/
-		load(data) {
-			let i, count;
-			const fp = new BinaryReader(data);
-			const header = fp.readBinaryString(4);
-			if (header !== "GRAT") throw new Error(`GAT::load() - Invalid header "${header}", must be "GRAT"`);
-			const version = fp.readUByte() + fp.readUByte() / 10;
-			const width = fp.readULong();
-			const height = fp.readULong();
-			const cells = new Float32Array(width * height * 5);
-			for (i = 0, count = width * height; i < count; ++i) {
-				cells[i * 5 + 0] = fp.readFloat() * .2;
-				cells[i * 5 + 1] = fp.readFloat() * .2;
-				cells[i * 5 + 2] = fp.readFloat() * .2;
-				cells[i * 5 + 3] = fp.readFloat() * .2;
-				cells[i * 5 + 4] = GAT.TYPE_TABLE[fp.readULong()];
-			}
-			this.width = width;
-			this.height = height;
-			this.cells = cells;
-			this.version = version;
-		}
-		/**
-		* Compile GAT file
-		*/
-		compile() {
-			return {
-				cells: this.cells,
-				width: this.width,
-				height: this.height
-			};
-		}
-	};
-}));
-// src/Loaders/Str.js
-var STRAnimation, STRLayer, STR;
-var init_Str = __esmMin((() => {
-	init_BinaryReader();
-	STRAnimation = class {
-		constructor(fp) {
-			this.frame = fp.readLong();
-			this.type = fp.readULong();
-			this.pos = new Float32Array([fp.readFloat(), fp.readFloat()]);
-			this.uv = new Float32Array([
-				fp.readFloat(),
-				fp.readFloat(),
-				fp.readFloat(),
-				fp.readFloat(),
-				fp.readFloat(),
-				fp.readFloat(),
-				fp.readFloat(),
-				fp.readFloat()
-			]);
-			this.xy = new Float32Array([
-				fp.readFloat(),
-				fp.readFloat(),
-				fp.readFloat(),
-				fp.readFloat(),
-				fp.readFloat(),
-				fp.readFloat(),
-				fp.readFloat(),
-				fp.readFloat()
-			]);
-			this.aniframe = fp.readFloat();
-			this.anitype = fp.readULong();
-			this.delay = fp.readFloat();
-			this.angle = fp.readFloat() / (1024 / 360);
-			this.color = new Float32Array([
-				fp.readFloat() / 255,
-				fp.readFloat() / 255,
-				fp.readFloat() / 255,
-				fp.readFloat() / 255
-			]);
-			this.srcalpha = fp.readULong();
-			this.destalpha = fp.readULong();
-			this.mtpreset = fp.readULong();
-		}
-	};
-	STRLayer = class {
-		constructor(fp, texturePath) {
-			let i;
-			this.texcnt = fp.readLong();
-			this.texname = new Array(this.texcnt);
-			for (i = 0; i < this.texcnt; ++i) this.texname[i] = `data\\texture\\effect\\${texturePath}${fp.readBinaryString(128)}`;
-			this.anikeynum = fp.readLong();
-			this.animations = new Array(this.anikeynum);
-			for (i = 0; i < this.anikeynum; ++i) this.animations[i] = new STRAnimation(fp);
-		}
-	};
-	STR = class {
-		constructor(data, texturePath) {
-			this.version = 0;
-			this.texturePath = texturePath ?? "";
-			if (data) this.load(data);
-		}
-		/**
-		* Parse a STR file
-		*
-		* @param {ArrayBuffer} data
-		*/
-		load(data) {
-			let i;
-			const fp = new BinaryReader(data);
-			this.header = fp.readBinaryString(4);
-			if (this.header !== "STRM") throw new Error(`STR::load() - Incorrect header "${this.header}", must be "STRM"`);
-			this.version = fp.readULong();
-			if (this.version !== 148) throw new Error(`STR - Invalid version "${this.version}", not supported`);
-			this.fps = fp.readULong();
-			this.maxKey = fp.readULong();
-			this.layernum = fp.readULong();
-			fp.seek(16, SEEK_CUR);
-			this.layers = new Array(this.layernum);
-			for (i = 0; i < this.layernum; ++i) this.layers[i] = new STRLayer(fp, this.texturePath);
-		}
-	};
-}));
-// src/Loaders/Imf.js
-/**
-* The layer with a priority in a frame (CImfRes::GetLayer)
-*
-* The client checks the action and frame against the counts of the layer numbered like the
-* priority, and gives -1 out of them. A plain function: a file read in the worker comes back
-* without its methods.
-*
-* @param {object} imf - IMF, or the plain copy of one
-* @param {number} priority
-* @param {number} action
-* @param {number} motion
-* @returns {number} layer, or -1
-*/
-function getLayer(imf, priority, action, motion) {
-	const layers = imf.layers;
-	const bounds = layers[priority];
-	if (priority >= 15 || !bounds || action >= bounds.length || motion >= bounds[action].length) return -1;
-	for (let layer = 0; layer < layers.length; ++layer) {
-		const frames = layers[layer][action];
-		if (frames && motion < frames.length && frames[motion] === priority) return layer;
-	}
-	return -1;
-}
-var IMF;
-var init_Imf = __esmMin((() => {
-	init_BinaryReader();
-	IMF = class {
-		/**
-		* @param {ArrayBuffer} data
-		*/
-		constructor(data) {
-			const fp = new BinaryReader(data);
-			this.version = fp.readFloat();
-			if (this.version < Math.fround(1.01)) throw new Error("IMF::load() - Version " + this.version + " is not supported");
-			this.checksum = fp.readLong();
-			const maxLayer = fp.readLong();
-			this.layers = new Array(maxLayer + 1);
-			this.points = new Array(maxLayer + 1);
-			for (let layer = 0; layer <= maxLayer; ++layer) {
-				const actionCount = fp.readLong();
-				const actions = new Array(actionCount);
-				const points = new Array(actionCount);
-				for (let action = 0; action < actionCount; ++action) {
-					const motionCount = fp.readLong();
-					const priority = new Int32Array(motionCount);
-					const point = new Int32Array(motionCount * 2);
-					for (let motion = 0; motion < motionCount; ++motion) {
-						priority[motion] = fp.readLong();
-						point[motion * 2] = fp.readLong();
-						point[motion * 2 + 1] = fp.readLong();
-					}
-					actions[action] = priority;
-					points[action] = point;
-				}
-				this.layers[layer] = actions;
-				this.points[layer] = points;
-			}
-		}
-	};
-}));
-// src/Core/FileSystem.js
-/**
-* @param {string} char
-* @returns {string} its encoding; `%uXXXX` for a lone surrogate, which
-* encodeURIComponent refuses
-*/
-function encodeChar(char) {
-	try {
-		return encodeURIComponent(char);
-	} catch (_e) {
-		return `%u${char.charCodeAt(0).toString(16)}`;
-	}
-}
-/**
-* @param {string} path
-* @returns {string} the name it is stored under
-*/
-function toStoredPath(path) {
-	return _storeDir + path.replace(_unsafeChars, encodeChar);
-}
-/**
-* @param {string} path
-* @returns {string} the name an HTTP fallback download is stored under
-*/
-function toHttpCachePath(path) {
-	return _httpCacheDir + path.replace(_unsafeChars, encodeChar);
-}
-/**
-* @param {string} name
-* @returns {string} the name it was stored for
-*/
-function fromStoredName(name) {
-	return name.replace(/%u([0-9a-f]{4})|(?:%[0-9A-F]{2})+/gi, (match, unit) => {
-		if (unit) return String.fromCharCode(parseInt(unit, 16));
-		try {
-			return decodeURIComponent(match);
-		} catch (_e) {
-			return match;
-		}
-	});
-}
-/**
-* Normalize file path
-*
-* @param {array} FileList
-* @returns {array} normalized filelist
-*/
-function normalizeFilesPath(files) {
-	let i, count;
-	const list = new Array(files.length);
-	const backslash = /\\\\/g;
-	for (i = 0, count = files.length; i < count; ++i) {
-		list[i] = files[i].file;
-		list[i]._path = files[i].path.replace(backslash, "/");
-	}
-	return list;
-}
-/**
-* Error Handler give a human error
-*/
-function errorHandler(e) {
-	let msg = "";
-	const FileError = {
-		QUOTA_EXCEEDED_ERR: 22,
-		NOT_FOUND_ERR: 1,
-		SECURITY_ERR: 2,
-		INVALID_MODIFICATION_ERR: 9,
-		INVALID_STATE_ERR: 7
-	};
-	switch (e.code) {
-		case FileError.QUOTA_EXCEEDED_ERR:
-			msg = "QUOTA_EXCEEDED_ERR";
-			break;
-		case FileError.NOT_FOUND_ERR:
-			msg = "NOT_FOUND_ERR";
-			break;
-		case FileError.SECURITY_ERR:
-			msg = "SECURITY_ERR";
-			break;
-		case FileError.INVALID_MODIFICATION_ERR:
-			msg = "INVALID_MODIFICATION_ERR";
-			break;
-		case FileError.INVALID_STATE_ERR:
-			msg = "INVALID_STATE_ERR";
-			break;
-		default: msg = "Unknown Error";
-	}
-	trigger("onerror", msg);
-}
-/**
-* Calculate FullClient total size
-* @returns {integer}
-*/
-function calculateClientSize() {
-	let i, count;
-	_clientSize = 0;
-	for (i = 0, count = _files.length; i < count; ++i) _clientSize += _files[i].size || 0;
-}
-/**
-* Start to upload files to FileSystem (async !)
-*
-* @param {number} index
-*/
-function processUpload(index) {
-	const file = _files[index];
-	if (index >= _files.length) {
-		let i, count;
-		const tmpDir = _fs_sync.root.getDirectory("/__tmp_upload/", {});
-		const entries = tmpDir.createReader().readEntries();
-		for (i = 0, count = entries.length; i < count; ++i) entries[i].moveTo(_fs_sync.root, entries[i].name);
-		tmpDir.removeRecursively();
-		_files.length = 0;
-		try {
-			_fs_sync.root.getFile(_fullClientMarker, { create: true });
-			_hasUploadedFullClient = true;
-		} catch (_e) {}
-		trigger("onuploaded");
-		return;
-	}
-	if (file.name[0] === ".") {
-		_files.splice(index, 1);
-		processUpload(index);
-		return;
-	}
-	_fs$1.root.getFile("/__tmp_upload/" + toStoredPath(file._path), { create: true }, function(fileEntry) {
-		fileEntry.createWriter(function(writer) {
-			writer.onerror = errorHandler;
-			writer.onwriteend = function() {
-				_streamOffset += file.size;
-				processUpload(index + 1);
-			};
-			let last_tick = Date.now();
-			writer.onprogress = function(evt) {
-				const now = Date.now();
-				if (last_tick + 100 > now) return;
-				last_tick = now;
-				trigger("onprogress", {
-					filename: file.name,
-					filePath: file._path,
-					file: {
-						total: evt.total,
-						loaded: evt.loaded,
-						perc: (evt.loaded / evt.total * 100).toFixed(2)
-					},
-					total: {
-						total: _clientSize,
-						loaded: _streamOffset + evt.loaded,
-						perc: ((_streamOffset + evt.loaded) / _clientSize * 100).toFixed(2)
-					}
-				});
-			};
-			writer.write(file);
+function routeMarks(path) {
+	const marks = [];
+	if (!Array.isArray(path)) return marks;
+	for (let index = 0; index < path.length - 1; index += 2) {
+		const point = path[index];
+		const next = path[index + 1];
+		if (!point || point.isWarp || !next) continue;
+		marks.push({
+			pathIndex: index,
+			x: Math.floor(Number(point.x)),
+			y: Math.floor(Number(point.y)),
+			direction: stepDirection(point, next)
 		});
-	}, errorHandler);
-}
-/**
-* Build directory hierarchy
-*/
-function buildHierarchy() {
-	const cache = {};
-	let i = 0, count = _files.length;
-	let path;
-	const filename = /\/?[^/]+$/;
-	for (; i < count; ++i) {
-		path = _files[i]._path.split("/").slice(0, -1).join("/");
-		while (!(path in cache) && path.length) {
-			cache[path] = true;
-			path = path.replace(filename, "");
-		}
 	}
-	const keys = Object.keys(cache);
-	keys.sort();
-	_fs_sync.root.getDirectory("/__tmp_upload/", { create: true });
-	_fs_sync.root.getDirectory("/__tmp_upload/cache-v2/", { create: true });
-	for (i = 0, count = keys.length; i < count; ++i) _fs_sync.root.getDirectory("/__tmp_upload/" + toStoredPath(keys[i]), { create: true });
+	return marks;
 }
 /**
-* Trigger an event
+* DrawRoute only draws what lies less than 10 cells from the player on both axes
 *
-* @param {string} eventname
-* @param {mixed...}
-*/
-function trigger(eventname) {
-	if (_events[eventname]) _events[eventname].apply(null, Array.prototype.slice.call(arguments, 1));
-}
-var _files, _clientSize, _streamOffset, _events, _fs_sync, _fs$1, _available$1, _save, _fullClientMarker, _hasUploadedFullClient, _storeDir, _httpCacheDir, _writeDir, _writeCount, _unsafeChars, FileSystem;
-var init_FileSystem$1 = __esmMin((() => {
-	_files = [];
-	_clientSize = 0;
-	_streamOffset = 0;
-	_events = {};
-	_available$1 = !!(self.requestFileSystemSync || self.webkitRequestFileSystemSync);
-	_save = false;
-	_fullClientMarker = ".fullclient-uploaded";
-	_hasUploadedFullClient = false;
-	_storeDir = "cache-v2/";
-	_httpCacheDir = "http-cache-v1/";
-	_writeDir = "cache-write/";
-	_writeCount = 0;
-	_unsafeChars = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\x20-\x7e]|%/g;
-	FileSystem = class FileSystem {
-		/**
-		* Check whether FileSystem holds user-uploaded FullClient files (as opposed to
-		* legacy HTTP downloads saved via saveFiles).
-		*
-		* @returns {boolean}
-		*/
-		static hasFullClient() {
-			return _files.length > 0 || _hasUploadedFullClient;
-		}
-		/**
-		* Bind an event
-		*
-		* @param {string} eventname
-		* @param {function} callback
-		*/
-		static bind(eventname, callback) {
-			_events[eventname] = callback;
-		}
-		/**
-		* Get a file in FileSystem (sync)
-		*
-		* @param {string} filename
-		* @returns {File}
-		*/
-		static getFileSync(filename) {
-			filename = filename.replace(/\\/g, "/");
-			if (!_available$1 || _files.length) {
-				let i;
-				const count = _files.length;
-				for (i = 0; i < count; ++i) if (_files[i]._path.toLowerCase() === filename.toLowerCase()) return _files[i];
-				return null;
-			}
-			const paths = [toStoredPath(filename), filename];
-			for (let i = 0; i < paths.length; ++i) {
-				let fileEntry;
-				try {
-					fileEntry = _fs_sync.root.getFile(paths[i], { create: false });
-				} catch (_e) {
-					continue;
-				}
-				if (fileEntry.isFile) return fileEntry.file();
-			}
-			return null;
-		}
-		/**
-		* Get a file in FileSystem (async)
-		*
-		* @param {string} filename
-		* @param {function} onload - once loaded
-		* @param {function} onerror - callback if not found
-		* @param {object} [options={}]
-		* @param {boolean} [options.skipHttpCache=false] - Bypass HTTP fallback directory (`http-cache-v1/`)
-		*/
-		static getFile(filename, onload, onerror, options = {}) {
-			filename = filename.replace(/\\/g, "/");
-			if (!_available$1 || _files.length) {
-				let i;
-				const count = _files.length;
-				for (i = 0; i < count; ++i) if (_files[i]._path.toLowerCase() === filename.toLowerCase()) {
-					onload(_files[i]);
-					return;
-				}
-				onerror();
-				return;
-			}
-			const paths = options && options.skipHttpCache ? [toStoredPath(filename), filename] : [
-				toStoredPath(filename),
-				filename,
-				toHttpCachePath(filename)
-			];
-			function tryPath(i) {
-				if (i >= paths.length) {
-					onerror();
-					return;
-				}
-				const next = () => tryPath(i + 1);
-				try {
-					_fs$1.root.getFile(paths[i], { create: false }, (fileEntry) => {
-						if (fileEntry.isFile) fileEntry.file(onload);
-						else next();
-					}, next);
-				} catch (_e) {
-					next();
-				}
-			}
-			tryPath(0);
-		}
-		/**
-		* Save the content of a files in file system
-		* (used to save the remote client)
-		*
-		* @param {string} filePath
-		* @param {ArrayBuffer} buffer
-		*/
-		static saveFile(filePath, buffer) {
-			if (!_save || !_available$1) return;
-			const filename = toHttpCachePath(filePath.replace(/\\/g, "/"));
-			const directories = filename.split("/");
-			const name = directories.pop();
-			let path = "";
-			let dir = _fs_sync.root;
-			let tmpEntry = null;
-			try {
-				while (directories.length) {
-					path += directories.shift() + "/";
-					dir = _fs_sync.root.getDirectory(path, { create: true });
-				}
-				tmpEntry = _fs_sync.root.getDirectory(_writeDir, { create: true }).getFile(String(_writeCount++), { create: true });
-				const writer = tmpEntry.createWriter();
-				writer.truncate(0);
-				writer.write(new Blob([buffer]));
-				tmpEntry.moveTo(dir, name);
-			} catch (e) {
-				console.warn(`[FileSystem] cannot cache ${filename}: ${e.name}`);
-				if (tmpEntry) try {
-					tmpEntry.remove();
-				} catch (_e) {}
-			}
-		}
-		/**
-		* Search a file from FileSystem using a regex
-		*
-		* @param {RegExp|string} to match the filename
-		*/
-		static search(regex) {
-			let i, count;
-			const list = [];
-			if (!(regex instanceof RegExp)) regex = new RegExp("^" + regex.replace(/([.*+?^=!:${}()|[\]/\\])/g, "\\$1") + "$", "i");
-			if (!_available$1 || _files.length) {
-				for (i = 0, count = _files.length; i < count; ++i) if (_files[i].name.match(regex)) list.push(_files[i]);
-				return list;
-			}
-			let entries;
-			try {
-				entries = _fs_sync.root.getDirectory(_storeDir, {}).createReader().readEntries();
-			} catch (_e) {
-				entries = [];
-			}
-			const found = Object.create(null);
-			for (i = 0, count = entries.length; i < count; ++i) {
-				const name = fromStoredName(entries[i].name);
-				if (entries[i].isFile && name.match(regex)) {
-					found[name] = true;
-					list.push(entries[i].file());
-				}
-			}
-			entries = _fs_sync.root.createReader().readEntries();
-			for (i = 0, count = entries.length; i < count; ++i) if (entries[i].isFile && !found[entries[i].name] && entries[i].name.match(regex)) list.push(entries[i].file());
-			return list;
-		}
-		/**
-		* Remove all files from FileSystem
-		*/
-		static cleanup() {
-			let i, count;
-			const entries = _fs_sync.root.createReader().readEntries();
-			_hasUploadedFullClient = false;
-			let retryCount = 0;
-			const maxRetries = 3;
-			function removeWithRetry(entry, callback) {
-				try {
-					if (entry.isDirectory) entry.removeRecursively(callback, callback);
-					else entry.remove(callback, callback);
-				} catch (e) {
-					if (retryCount < maxRetries && e.name === "InvalidModificationError") {
-						retryCount++;
-						setTimeout(() => {
-							removeWithRetry(entry, callback);
-						}, 100);
-					} else callback(e);
-				}
-			}
-			for (i = 0, count = entries.length; i < count; ++i) removeWithRetry(entries[i], (error) => {
-				if (error) console.warn("Failed to remove entry:", error);
-			});
-		}
-		/**
-		* Initialize FileSystem API
-		*
-		* @param {Array} FileList
-		* @param {boolean} save files
-		* @param {Object} quota information
-		*/
-		static init(files, save, quota) {
-			_files = normalizeFilesPath(files);
-			if (!_available$1) {
-				trigger("onready");
-				return;
-			}
-			calculateClientSize();
-			const requestFileSystemSync = self.requestFileSystemSync || self.webkitRequestFileSystemSync;
-			const requestFileSystem = self.requestFileSystem || self.webkitRequestFileSystem;
-			const size = _clientSize || quota.used || quota.remaining;
-			requestFileSystem(self.TEMPORARY, size, (fs) => {
-				_fs$1 = fs;
-				_fs_sync = requestFileSystemSync(self.TEMPORARY, size);
-				if (save && _files.length) {
-					FileSystem.cleanup();
-					buildHierarchy();
-					processUpload(0);
-				} else try {
-					const marker = _fs_sync.root.getFile(_fullClientMarker, { create: false });
-					_hasUploadedFullClient = !!(marker && marker.isFile);
-				} catch (_e) {
-					_hasUploadedFullClient = false;
-				}
-				_save = save;
-				trigger("onready");
-			}, errorHandler);
-		}
-	};
-}));
-// src/Core/FileManager.js
-/**
-* Extract HTTP caching headers from a Fetch Headers object.
-*
-* @param {Headers} headers
-* @returns {object}
-*/
-function extractFetchHeaders(headers) {
-	if (!headers || typeof headers.get !== "function") return {};
-	return {
-		etag: headers.get("etag"),
-		cacheControl: headers.get("cache-control"),
-		expires: headers.get("expires"),
-		lastModified: headers.get("last-modified"),
-		age: headers.get("age"),
-		date: headers.get("date"),
-		contentType: headers.get("content-type") || ""
-	};
-}
-/**
-* Determine whether a target URL is cross-origin relative to the current execution context.
-*
-* @param {string} url
+* @param {{x:number, y:number}} cell
+* @param {{x:number, y:number}} player
 * @returns {boolean}
 */
-function isCrossOriginUrl(url) {
-	try {
-		const base = typeof self !== "undefined" && self.location && self.location.href ? self.location.href : void 0;
-		if (!base) return false;
-		const current = new URL(base);
-		if (current.origin === "null") return false;
-		return new URL(url, base).origin !== current.origin;
-	} catch (_e) {
-		return false;
-	}
+function routeCellVisible(cell, player) {
+	return player.x - 10 < cell.x && player.x + 10 > cell.x && player.y - 10 < cell.y && player.y + 10 > cell.y;
 }
 /**
-* Perform an HTTP GET request using Fetch API (with XHR fallback),
-* supporting conditional If-None-Match requests and HTTP 304 responses.
+* Alpha of a mark: every tenth of a second the marks whose route index ends in that tenth's
+* digit light up, so a light runs along the route each second
 *
-* @param {string} url
-* @param {string|null} etag
-* @returns {Promise<{status: number, buffer: ArrayBuffer|null, headers: object, isCors: boolean}>}
+* @param {number} pathIndex
+* @param {number} now milliseconds
+* @returns {number}
 */
-function fetchRemoteResource(url, etag) {
-	if (typeof fetch !== "undefined") return fetch(url, etag ? { headers: { "If-None-Match": etag } } : void 0).then((response) => {
-		const headers = extractFetchHeaders(response.headers);
-		const isCors = typeof response.type === "string" ? response.type === "cors" : isCrossOriginUrl(response.url || url);
-		if (response.status === 304) return {
-			status: 304,
-			buffer: null,
-			headers,
-			isCors
-		};
-		if (!response.ok) throw new Error("HTTP " + response.status);
-		if (headers.contentType.indexOf("text/html") !== -1) throw new Error("Received HTML instead of binary data (likely 404 page)");
-		return response.arrayBuffer().then((buffer) => ({
-			status: response.status,
-			buffer,
-			headers,
-			isCors
-		}));
-	});
-	return new Promise((resolve, reject) => {
-		const xhr = new XMLHttpRequest();
-		xhr.open("GET", url, true);
-		xhr.responseType = "arraybuffer";
-		if (etag) xhr.setRequestHeader("If-None-Match", etag);
-		xhr.onload = () => {
-			const headers = {
-				etag: xhr.getResponseHeader("ETag"),
-				cacheControl: xhr.getResponseHeader("Cache-Control"),
-				expires: xhr.getResponseHeader("Expires"),
-				lastModified: xhr.getResponseHeader("Last-Modified"),
-				age: xhr.getResponseHeader("Age"),
-				date: xhr.getResponseHeader("Date"),
-				contentType: xhr.getResponseHeader("Content-Type") || ""
-			};
-			const isCors = isCrossOriginUrl(xhr.responseURL || url);
-			if (xhr.status === 304) resolve({
-				status: 304,
-				buffer: null,
-				headers,
-				isCors
-			});
-			else if (xhr.status === 200) {
-				if (headers.contentType.indexOf("text/html") !== -1) {
-					reject(/* @__PURE__ */ new Error("Received HTML instead of binary data (likely 404 page)"));
-					return;
-				}
-				resolve({
-					status: 200,
-					buffer: xhr.response,
-					headers,
-					isCors
-				});
-			} else reject(/* @__PURE__ */ new Error("HTTP " + xhr.status));
-		};
-		xhr.onerror = () => {
-			reject(/* @__PURE__ */ new Error("Network error"));
-		};
-		try {
-			xhr.send(null);
-		} catch (e) {
-			reject(e);
-		}
-	});
+function routeMarkAlpha(pathIndex, now) {
+	return Math.floor(now % 1e3 / 100) === pathIndex % 10 ? ROUTE_MARK_LIT_ALPHA : ROUTE_MARK_ALPHA;
 }
-var fs, _batchQueue, _batchTimer, _inFlightRequests, FileManager;
-var init_FileManager = __esmMin((() => {
-	init_GameFile();
-	init_World();
-	init_Ground();
-	init_Altitude();
-	init_Model();
-	init_Sprite();
-	init_Action();
-	init_Str();
-	init_Imf();
-	init_FileSystem$1();
-	init_ResourceCache();
-	fs = null;
-	if (typeof process !== "undefined" && process.versions?.electron) try {
-		fs = Function("return require")()("fs");
-	} catch {}
-	_batchQueue = [];
-	_batchTimer = null;
-	_inFlightRequests = /* @__PURE__ */ new Map();
-	FileManager = class FileManager {
-		/**
-		* Where is the remote client located ?
-		* @var {string} http
-		*/
-		static remoteClient = "";
-		/**
-		* Optional client/data version identifier used to scope persistent cache entries.
-		* @var {string}
-		*/
-		static cacheVersion = "";
-		/**
-		* Whether the persistent IndexedDB resource cache is enabled for remote fetches.
-		* @var {boolean}
-		*/
-		static enableResourceCache = true;
-		/**
-		* Get the active persistent cache namespace for the current remoteClient and cacheVersion.
-		*
-		* @returns {string}
-		*/
-		static getCacheNamespace() {
-			return ResourceCache.buildNamespace(FileManager.remoteClient, FileManager.cacheVersion);
-		}
-		/**
-		* Clear persistent cached remote resources.
-		*
-		* @param {boolean} [currentNamespaceOnly=false]
-		* @returns {Promise<boolean>}
-		*/
-		static clearCache(currentNamespaceOnly = false) {
-			const namespace = currentNamespaceOnly ? FileManager.getCacheNamespace() : null;
-			return ResourceCache.clear(namespace);
-		}
-		/**
-		* Retrieve persistent cache usage statistics.
-		*
-		* @param {boolean} [currentNamespaceOnly=false]
-		* @returns {Promise<{available: boolean, count: number, totalSize: number, namespace: string|null}>}
-		*/
-		static getCacheStats(currentNamespaceOnly = false) {
-			const namespace = currentNamespaceOnly ? FileManager.getCacheNamespace() : null;
-			return ResourceCache.getStats(namespace);
-		}
-		/**
-		* List of Game Archives loads
-		* @var {array} GameFile[]
-		*/
-		static gameFiles = [];
-		/**
-		* Files alias
-		* @var {object}
-		*/
-		static filesAlias = {};
-		/**
-		* Initialize file manager with a list of files
-		*
-		* @param {mixed} grf list
-		*/
-		static init(grfList) {
-			let content, files, result, regex;
-			let i, count, sortBySize = true;
-			let list = [];
-			if (typeof grfList === "string") {
-				if (fs) content = fs.readFileSync(grfList);
-				else if ((files = FileSystem.search(grfList)).length) content = new FileReaderSync().readAsText(files[0]);
-				else grfList = /\.grf$/i;
-				if (content) {
-					regex = /(\d+)=([^\s]+)/g;
-					while (result = regex.exec(content)) list[parseInt(result[1])] = result[2];
-					for (i = 0, count = list.length; i < count;) {
-						if (list[i] === void 0) {
-							list.splice(i, 1);
-							count--;
-							continue;
-						}
-						i++;
-					}
-					grfList = list;
-					sortBySize = false;
-				}
-			}
-			if (grfList instanceof Array) {
-				list = grfList;
-				for (i = 0, count = list.length; i < count; ++i) {
-					if (fs && fs.existsSync(list[i])) {
-						list[i] = {
-							name: list[i],
-							size: fs.statSync(list[i]).size,
-							fd: fs.openSync(list[i], "r")
-						};
-						continue;
-					}
-					list[i] = FileSystem.getFileSync(list[i]);
-				}
-			}
-			if (grfList instanceof RegExp) list = FileSystem.search(grfList);
-			if (sortBySize) list.sort(function(a, b) {
-				return a.size - b.size;
-			});
-			for (i = 0, count = list.length; i < count; ++i) FileManager.addGameFile(list[i]);
-		}
-		/**
-		* Add a game archive to the list
-		*
-		* @param {File} file to load
-		*/
-		static addGameFile(file) {
-			try {
-				const grf = new GRF();
-				grf.load(file);
-				FileManager.gameFiles.push(grf);
-				if (FileManager.onGameFileLoaded) FileManager.onGameFileLoaded(file.name);
-			} catch (e) {
-				if (FileManager.onGameFileError) FileManager.onGameFileError(file.name, e.message);
-			}
-		}
-		/**
-		* Clean up Game files
-		*/
-		static clean() {
-			FileManager.gameFiles.length = 0;
-		}
-		/**
-		* Search a file in each GameFile
-		*
-		* @param {RegExp} regex
-		* @return {Array} filename list
-		*/
-		static search(regex) {
-			if (!FileManager.gameFiles.length && FileManager.remoteClient) {
-				const req = new XMLHttpRequest();
-				req.open("POST", FileManager.remoteClient, false);
-				req.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
-				req.overrideMimeType("text/plain; charset=ISO-8859-1");
-				req.send("filter=" + encodeURIComponent(regex.source));
-				return req.responseText.split("\n");
-			}
-			return Array.from(new Set(FileManager.gameFiles.flatMap((file) => file.table.data.match(regex) || [])));
-		}
-		/**
-		* Get a file
-		*
-		* @param {string} filename
-		* @param {function} callback
-		*/
-		static get(filename, callback) {
-			filename = filename.replace(/^\s+|\s+$/g, "");
-			if (fs && fs.existsSync(filename)) {
-				callback(fs.readFileSync(filename));
-				return;
-			}
-			const searchGameFilesOrRemote = () => {
-				const path = filename.replace(/\//g, "\\");
-				const fileList = FileManager.gameFiles;
-				const count = fileList.length;
-				for (let i = 0; i < count; ++i) if (fileList[i].getFile(path, callback)) return;
-				FileManager.getHTTP(filename, callback);
-			};
-			const usePersistentCache = FileManager.enableResourceCache && ResourceCache.isAvailable();
-			FileSystem.getFile(filename, function onFound(file) {
-				const reader = new FileReader();
-				reader.onloadend = function onLoad(event) {
-					callback(event.target.result);
-				};
-				reader.readAsArrayBuffer(file);
-			}, searchGameFilesOrRemote, { skipHttpCache: usePersistentCache });
-		}
-		/**
-		* Trying to load a file from the remote host
-		*
-		* @param {string} filename
-		* @param {function} callback
-		*/
-		static getHTTP(filename, callback) {
-			filename = filename.replace(/\\/g, "/");
-			let url = filename.replace(/[^/]+/g, (a) => {
-				return encodeURIComponent(a);
-			});
-			if (!FileManager.remoteClient) url = "/client/" + url;
-			else url = FileManager.remoteClient + url;
-			if (filename.match(/\.(mp3|wav)$/)) {
-				callback(url);
-				return;
-			}
-			const namespace = FileManager.getCacheNamespace();
-			const normalizedPath = ResourceCache.normalizePath(filename);
-			const inflightKey = `${namespace}::${normalizedPath}`;
-			const existingWaiters = _inFlightRequests.get(inflightKey);
-			if (existingWaiters) {
-				existingWaiters.push(callback);
-				return;
-			}
-			const waiters = [callback];
-			_inFlightRequests.set(inflightKey, waiters);
-			const finish = (buffer, error) => {
-				_inFlightRequests.delete(inflightKey);
-				for (let i = 0; i < waiters.length; ++i) try {
-					if (error !== void 0) waiters[i](buffer, error);
-					else waiters[i](buffer);
-				} catch (cbErr) {
-					console.error("[FileManager] Callback error for", filename, cbErr);
-				}
-			};
-			FileManager._resolveRemoteResource(filename, normalizedPath, url, namespace).then((result) => {
-				finish(result.buffer, result.error);
-			}).catch(() => {
-				finish(null, "Can't get file");
-			});
-		}
-		/**
-		* Resolve a remote resource using the persistent cache and HTTP ETag validation.
-		*
-		* @param {string} filename
-		* @param {string} normalizedPath
-		* @param {string} url
-		* @param {string} namespace
-		* @returns {Promise<{buffer: ArrayBuffer|null, error?: string}>}
-		*/
-		static async _resolveRemoteResource(filename, normalizedPath, url, namespace) {
-			const useCache = FileManager.enableResourceCache && ResourceCache.isAvailable();
-			let cachedEntry = null;
-			let cacheStatus = "miss";
-			if (useCache) {
-				cachedEntry = await ResourceCache.get(normalizedPath, namespace);
-				cacheStatus = ResourceCache.evaluateEntry(cachedEntry);
-				if (cacheStatus === "fresh") {
-					ResourceCache.touch(cachedEntry);
-					return { buffer: cachedEntry.data };
-				}
-			}
-			const conditionalEtag = cacheStatus === "revalidate" && cachedEntry?.etag ? cachedEntry.etag : null;
-			let response;
-			try {
-				response = await fetchRemoteResource(url, conditionalEtag);
-			} catch (err) {
-				if (conditionalEtag && err instanceof TypeError) try {
-					response = await fetchRemoteResource(url, null);
-				} catch (_retryErr) {
-					return {
-						buffer: null,
-						error: "Can't get file"
-					};
-				}
-				else return {
-					buffer: null,
-					error: "Can't get file"
-				};
-			}
-			if (response.status === 304) {
-				if (cachedEntry && cachedEntry.data && cachedEntry.data.byteLength > 0) {
-					if (useCache) ResourceCache.refreshMetadata(normalizedPath, {
-						expectedEtag: conditionalEtag,
-						etag: response.headers.etag,
-						cacheControl: response.headers.cacheControl,
-						expires: response.headers.expires,
-						lastModified: response.headers.lastModified,
-						age: response.headers.age,
-						date: response.headers.date,
-						isCors: response.isCors
-					}, namespace);
-					return { buffer: cachedEntry.data };
-				}
-				try {
-					response = await fetchRemoteResource(url, null);
-				} catch (_e) {
-					return {
-						buffer: null,
-						error: "Can't get file"
-					};
-				}
-			}
-			if (response.buffer) {
-				if (useCache) ResourceCache.set(normalizedPath, response.buffer, {
-					etag: response.headers.etag,
-					cacheControl: response.headers.cacheControl,
-					expires: response.headers.expires,
-					lastModified: response.headers.lastModified,
-					age: response.headers.age,
-					date: response.headers.date,
-					isCors: response.isCors,
-					source: "remote"
-				}, namespace);
-				else FileSystem.saveFile(filename, response.buffer);
-				return { buffer: response.buffer };
-			}
-			return {
-				buffer: null,
-				error: "Can't get file"
-			};
-		}
-		static getBatchHTTP(filename, callback) {
-			if (!FileManager.remoteClient) {
-				FileManager.getHTTP(filename, callback);
-				return;
-			}
-			_batchQueue.push({
-				filename,
-				callback
-			});
-			if (!_batchTimer) _batchTimer = setTimeout(() => {
-				const queue = _batchQueue.splice(0);
-				_batchTimer = null;
-				if (queue.length === 1) {
-					FileManager.getHTTP(queue[0].filename, queue[0].callback);
-					return;
-				}
-				const files = queue.map((q) => {
-					return q.filename.replace(/\\/g, "/");
-				});
-				fetch(FileManager.remoteClient + "batch", {
-					method: "POST",
-					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify({ files })
-				}).then((r) => {
-					return r.json();
-				}).then((results) => {
-					queue.forEach((q) => {
-						const key = q.filename.replace(/\\/g, "/");
-						if (results[key]) {
-							const binary = atob(results[key]);
-							const buffer = new ArrayBuffer(binary.length);
-							const view = new Uint8Array(buffer);
-							for (let i = 0; i < binary.length; i++) view[i] = binary.charCodeAt(i);
-							q.callback(buffer);
-							FileSystem.saveFile(q.filename, buffer);
-						} else q.callback(null, "Can't get file");
-					});
-				}).catch(() => {
-					queue.forEach((q) => {
-						FileManager.getHTTP(q.filename, q.callback);
-					});
-				});
-			}, 16);
-		}
-		/**
-		* Load a file
-		*
-		* @param {string} filename
-		* @param {function} callback
-		* @return {string|object}
-		*/
-		static load(filename, callback, args) {
-			if (!filename) {
-				callback(null, "undefined ?");
-				return;
-			}
-			filename = filename.replace(/^\s+|\s+$/g, "");
-			FileManager.get(filename, (buffer, error) => {
-				const ext = filename.match(/.[^.]+$/).toString().substr(1).toLowerCase();
-				let result = null;
-				if (!buffer || buffer.byteLength === 0) {
-					callback(null, error);
-					return;
-				}
-				error = null;
-				try {
-					switch (ext) {
-						case "jpg":
-						case "jpeg":
-						case "bmp":
-						case "gif":
-						case "png":
-							result = URL.createObjectURL(new Blob([buffer], { type: "image/" + ext }));
-							break;
-						case "wav":
-						case "mp3":
-						case "ogg":
-							if (buffer instanceof ArrayBuffer) {
-								result = URL.createObjectURL(new Blob([buffer], { type: "audio/" + ext }));
-								break;
-							}
-							result = buffer;
-							break;
-						case "tga":
-							result = buffer;
-							break;
-						case "xml":
-						case "txt":
-						case "lua":
-						case "lub":
-						case "csv":
-							result = new Uint8Array(buffer);
-							break;
-						case "spr": {
-							const spr = new SPR(buffer);
-							if (args && args.to_rgba) spr.switchToRGBA();
-							result = spr.compile();
-							break;
-						}
-						case "rsw":
-							result = new RSW(buffer);
-							break;
-						case "gnd":
-							result = new GND(buffer);
-							break;
-						case "gat":
-							result = new GAT(buffer);
-							break;
-						case "rsm":
-						case "rsm2":
-							result = new RSM(buffer);
-							break;
-						case "act":
-							result = new ACT(buffer).compile();
-							break;
-						case "str":
-							result = new STR(buffer, args?.texturePath ?? "");
-							break;
-						case "imf":
-							result = new IMF(buffer);
-							break;
-						default: result = buffer;
-					}
-				} catch (e) {
-					error = e.message;
-				}
-				callback(result, error);
-			});
-		}
-	};
+/**
+* Frame (1-4) of the location<frame>.tga destination marker, 150 ms each
+*
+* @param {number} now milliseconds
+* @returns {number}
+*/
+function locationFrame(now) {
+	return Math.floor(now / 150) % 4 + 1;
+}
+var DIRECTION_STEPS, ROUTE_MARK_ALPHA, ROUTE_MARK_LIT_ALPHA, LOCATION_COLOR_FINAL, LOCATION_COLOR_ROUTE;
+var init_NavigationFootstepDirection = __esmMin((() => {
+	DIRECTION_STEPS = [
+		[0, 1],
+		[-1, 1],
+		[-1, 0],
+		[-1, -1],
+		[0, -1],
+		[1, -1],
+		[1, 0],
+		[1, 1]
+	];
+	ROUTE_MARK_ALPHA = .6;
+	ROUTE_MARK_LIT_ALPHA = 238 / 255;
+	LOCATION_COLOR_FINAL = [
+		1,
+		1,
+		1
+	];
+	LOCATION_COLOR_ROUTE = [
+		100 / 255,
+		170 / 255,
+		1
+	];
 }));
 // src/Renderer/Effects/NavigationFootstep.vs?raw
 var NavigationFootstep_default$1;
 var init_NavigationFootstep$2 = __esmMin((() => {
-	NavigationFootstep_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 aPosition;\r\nout vec2 vLocal;\r\nout vec2 vTextureCoord;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\nuniform vec3 uPosition;\r\nuniform float uSize;\r\nuniform float uAngle;\r\n\r\nvoid main(void) {\r\n    float c = cos(uAngle);\r\n    float s = sin(uAngle);\r\n    vec2 local = aPosition * uSize;\r\n    vec2 rotated = vec2(local.x * c - local.y * s, local.x * s + local.y * c);\r\n\r\n    vec4 position = vec4(\r\n        uPosition.x + 0.5 + rotated.x,\r\n        -uPosition.z,\r\n        uPosition.y + 0.5 + rotated.y,\r\n        1.0\r\n    );\r\n\r\n    gl_Position = uProjectionMat * uModelViewMat * position;\r\n    gl_Position.z -= 0.012;\r\n    vLocal = aPosition;\r\n    vTextureCoord = vec2((aPosition.x + 1.0) * 0.5, 1.0 - ((aPosition.y + 1.0) * 0.5));\r\n}\r\n";
+	NavigationFootstep_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 aPosition;\r\nout vec2 vLocal;\r\nout vec2 vTextureCoord;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\nuniform vec3 uPosition;\r\nuniform float uSize;\r\nuniform float uAngle;\r\n\r\nvoid main(void) {\r\n    float c = cos(uAngle);\r\n    float s = sin(uAngle);\r\n    vec2 local = aPosition * uSize;\r\n    vec2 rotated = vec2(local.x * c - local.y * s, local.x * s + local.y * c);\r\n\r\n    vec4 position = vec4(\r\n        uPosition.x + 0.5 + rotated.x,\r\n        -uPosition.z,\r\n        uPosition.y + 0.5 + rotated.y,\r\n        1.0\r\n    );\r\n\r\n    gl_Position = uProjectionMat * uModelViewMat * position;\r\n    gl_Position.z -= 0.012;\r\n    vLocal = aPosition;\r\n    // The image's top row on the south edge of the cell, as the client's g_groundGridUV puts it\r\n    vTextureCoord = vec2((aPosition.x + 1.0) * 0.5, (aPosition.y + 1.0) * 0.5);\r\n}\r\n";
 }));
 // src/Renderer/Effects/NavigationFootstep.fs?raw
 var NavigationFootstep_default;
 var init_NavigationFootstep$1 = __esmMin((() => {
-	NavigationFootstep_default = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 vLocal;\r\nin vec2 vTextureCoord;\r\nout vec4 fragColor;\r\n\r\nuniform vec4 uColor;\r\nuniform float uAlpha;\r\nuniform float uTick;\r\nuniform float uIndex;\r\nuniform float uUseTexture;\r\nuniform sampler2D uDiffuse;\r\n\r\nfloat rectShape(vec2 p, vec2 center, vec2 halfSize, float feather) {\r\n    vec2 d = abs(p - center) - halfSize;\r\n    float dist = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);\r\n    return 1.0 - smoothstep(0.0, feather, dist);\r\n}\r\n\r\nfloat arrowHead(vec2 p, float grow) {\r\n    float y0 = 0.02 - grow;\r\n    float y1 = 0.86 + grow;\r\n    float t = clamp((p.y - y0) / max(0.001, y1 - y0), 0.0, 1.0);\r\n    float halfWidth = mix(0.58 + grow, 0.02, t);\r\n    float xMask = 1.0 - smoothstep(halfWidth, halfWidth + 0.035, abs(p.x));\r\n    float yMask = smoothstep(y0 - 0.035, y0 + 0.035, p.y) * (1.0 - smoothstep(y1 - 0.035, y1 + 0.035, p.y));\r\n    return xMask * yMask;\r\n}\r\n\r\nvoid main(void) {\r\n    float pulse = 0.82 + 0.18 * sin(uTick * 0.006 + uIndex * 0.65);\r\n\r\n    if (uUseTexture > 0.5) {\r\n        vec4 tex = texture(uDiffuse, vTextureCoord);\r\n        float alpha = tex.a * uAlpha * pulse;\r\n\r\n        if (alpha < 0.025) {\r\n            discard;\r\n        }\r\n\r\n        fragColor = vec4(tex.rgb, alpha);\r\n        return;\r\n    }\r\n\r\n    vec2 p = vLocal;\r\n\r\n    float shaft = rectShape(p, vec2(0.0, -0.32), vec2(0.17, 0.48), 0.035);\r\n    float head = arrowHead(p, 0.00);\r\n    float mark = max(shaft, head);\r\n\r\n    float shaftOutline = rectShape(p, vec2(0.0, -0.32), vec2(0.23, 0.54), 0.040);\r\n    float headOutline = arrowHead(p, 0.06);\r\n    float outline = max(max(shaftOutline, headOutline) - mark, 0.0);\r\n\r\n    float glow = rectShape(p, vec2(0.0, -0.10), vec2(0.48, 0.82), 0.42) * 0.22;\r\n    float alpha = (mark + outline * 0.82 + glow) * uAlpha * pulse;\r\n\r\n    if (alpha < 0.025) {\r\n        discard;\r\n    }\r\n\r\n    vec3 outlineColor = vec3(0.20, 0.12, 0.00);\r\n    vec3 glowColor = vec3(1.00, 0.92, 0.25);\r\n    vec3 color = glow > mark && glow > outline ? glowColor : mix(outlineColor, uColor.rgb, mark);\r\n\r\n    fragColor = vec4(color, alpha);\r\n}\r\n";
+	NavigationFootstep_default = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 vLocal;\r\nin vec2 vTextureCoord;\r\nout vec4 fragColor;\r\n\r\nuniform vec4 uColor;\r\nuniform vec3 uTint;\r\nuniform float uAlpha;\r\nuniform float uTick;\r\nuniform float uIndex;\r\nuniform float uUseTexture;\r\nuniform sampler2D uDiffuse;\r\n\r\nfloat rectShape(vec2 p, vec2 center, vec2 halfSize, float feather) {\r\n    vec2 d = abs(p - center) - halfSize;\r\n    float dist = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);\r\n    return 1.0 - smoothstep(0.0, feather, dist);\r\n}\r\n\r\nfloat arrowHead(vec2 p, float grow) {\r\n    float y0 = 0.02 - grow;\r\n    float y1 = 0.86 + grow;\r\n    float t = clamp((p.y - y0) / max(0.001, y1 - y0), 0.0, 1.0);\r\n    float halfWidth = mix(0.58 + grow, 0.02, t);\r\n    float xMask = 1.0 - smoothstep(halfWidth, halfWidth + 0.035, abs(p.x));\r\n    float yMask = smoothstep(y0 - 0.035, y0 + 0.035, p.y) * (1.0 - smoothstep(y1 - 0.035, y1 + 0.035, p.y));\r\n    return xMask * yMask;\r\n}\r\n\r\nvoid main(void) {\r\n    if (uUseTexture > 0.5) {\r\n        // The client's images, modulated by the vertex colour\r\n        vec4 tex = texture(uDiffuse, vTextureCoord);\r\n        float alpha = tex.a * uAlpha;\r\n\r\n        if (alpha < 0.025) {\r\n            discard;\r\n        }\r\n\r\n        fragColor = vec4(tex.rgb * uTint, alpha);\r\n        return;\r\n    }\r\n\r\n    float pulse = 0.82 + 0.18 * sin(uTick * 0.006 + uIndex * 0.65);\r\n\r\n    vec2 p = vLocal;\r\n\r\n    float shaft = rectShape(p, vec2(0.0, -0.32), vec2(0.17, 0.48), 0.035);\r\n    float head = arrowHead(p, 0.00);\r\n    float mark = max(shaft, head);\r\n\r\n    float shaftOutline = rectShape(p, vec2(0.0, -0.32), vec2(0.23, 0.54), 0.040);\r\n    float headOutline = arrowHead(p, 0.06);\r\n    float outline = max(max(shaftOutline, headOutline) - mark, 0.0);\r\n\r\n    float glow = rectShape(p, vec2(0.0, -0.10), vec2(0.48, 0.82), 0.42) * 0.22;\r\n    float alpha = (mark + outline * 0.82 + glow) * uAlpha * pulse;\r\n\r\n    if (alpha < 0.025) {\r\n        discard;\r\n    }\r\n\r\n    vec3 outlineColor = vec3(0.20, 0.12, 0.00);\r\n    vec3 glowColor = vec3(1.00, 0.92, 0.25);\r\n    vec3 color = glow > mark && glow > outline ? glowColor : mix(outlineColor, uColor.rgb, mark);\r\n\r\n    fragColor = vec4(color, alpha);\r\n}\r\n";
 }));
 // src/Renderer/Effects/NavigationFootstep.js
-function normalizePath(path) {
-	return String(path || "").replace(/\\/g, "/").replace(/^\/+/, "");
-}
-function uniqueList$1(list) {
-	const seen = {};
-	const out = [];
-	for (let i = 0; i < list.length; i++) {
-		const item = normalizePath(list[i]);
-		if (!item || seen[item]) continue;
-		seen[item] = true;
-		out.push(item);
-	}
-	return out;
-}
-function findOfficialFootstepTextures() {
-	const iconIndex = Math.max(1, Math.min(8, Number(_selectedRoadIcon) || 1));
-	let navMatches = [];
-	const preferred = [];
-	for (let i = 0; i < 8; i++) preferred.push(DB.INTERFACE_PATH + "navigation_interface3/navi_grid" + iconIndex + "_" + i + ".tga");
-	try {
-		navMatches = FileManager.search(new RegExp("data[\\\\/]texture[\\\\/].*[\\\\/]navigation_interface3[\\\\/]navi_grid" + iconIndex + "_[0-7]\\\\.(bmp|tga|png)$", "i")) || [];
-	} catch (_e) {
-		navMatches = [];
-	}
-	try {
-		FileManager.search(/data[\\/]texture[\\/]effect[\\/].*(foot|footprint|navi|navigation|arrow).*\.(bmp|tga|png)$/i);
-	} catch (_e) {}
-	const matches = navMatches.map(normalizePath).sort((a, b) => a.localeCompare(b));
-	return uniqueList$1(preferred.concat(matches, FALLBACK_FOOTSTEP_TEXTURES));
-}
-function requestOfficialFootstepTexture(gl) {
-	if (!gl) return;
-	const iconIndex = Math.max(1, Math.min(8, Number(_selectedRoadIcon) || 1));
-	if (_textureRequested && _loadedRoadIcon === iconIndex) return;
-	_textureRequested = true;
-	_loadedRoadIcon = iconIndex;
-	const token = ++_textureRequestToken;
-	const candidates = findOfficialFootstepTextures();
-	let index = 0;
-	const tryNext = () => {
-		if (token !== _textureRequestToken) return;
-		if (index >= candidates.length) {
-			_useTexture = false;
+/**
+* Load a set of images; they replace the set's current ones only once all are on the GPU
+*
+* @param {WebGLRenderingContext} gl
+* @param {object} set _grid or _location
+* @param {Array<string>} paths
+*/
+function loadTextureSet(gl, set, paths) {
+	const token = ++set.token;
+	const loaded = new Array(paths.length).fill(null);
+	let pending = paths.length;
+	let failed = false;
+	const finish = () => {
+		if (--pending > 0) return;
+		if (token !== set.token || failed) {
+			loaded.forEach((texture) => texture && gl.deleteTexture(texture));
 			return;
 		}
-		const path = candidates[index++];
+		freeTextureSet(gl, set);
+		set.textures = loaded;
+	};
+	paths.forEach((path, index) => {
 		Client.loadFile(path, (buffer) => {
-			if (token !== _textureRequestToken) return;
-			if (!buffer) {
-				tryNext();
+			if (!buffer || token !== set.token) {
+				failed = true;
+				finish();
 				return;
 			}
 			WebGL_default.texture(gl, buffer, (texture) => {
-				if (token !== _textureRequestToken) {
-					if (texture) gl.deleteTexture(texture);
-					return;
-				}
-				if (!texture) {
-					tryNext();
-					return;
-				}
-				if (_texture$6) gl.deleteTexture(_texture$6);
-				_texture$6 = texture;
-				_useTexture = true;
+				if (texture) loaded[index] = texture;
+				else failed = true;
+				finish();
 			});
-		}, tryNext);
-	};
-	tryNext();
+		}, () => {
+			failed = true;
+			finish();
+		});
+	});
 }
-var _program$33, _buffer$19, _texture$6, _textureRequested, _textureRequestToken, _useTexture, _gl$2, _selectedRoadIcon, _loadedRoadIcon, FALLBACK_FOOTSTEP_TEXTURES, NavigationFootstep;
+function freeTextureSet(gl, set) {
+	if (set.textures) {
+		set.textures.forEach((texture) => texture && gl.deleteTexture(texture));
+		set.textures = null;
+	}
+}
+/**
+* The eight images of the chosen style, as CNavigationManager::BuildGridLabels names them
+*/
+function requestGridTextures(gl) {
+	const style = Math.max(1, Math.min(8, Number(_selectedRoadIcon) || 1));
+	if (!gl || _grid.loaded === style) return;
+	_grid.loaded = style;
+	const paths = [];
+	for (let direction = 0; direction < 8; direction++) paths.push(DB.INTERFACE_PATH + "navigation_interface3/navi_grid" + style + "_" + direction + ".tga");
+	loadTextureSet(gl, _grid, paths);
+}
+function requestLocationTextures(gl) {
+	if (!gl || _location.loaded) return;
+	_location.loaded = 1;
+	const paths = [
+		1,
+		2,
+		3,
+		4
+	].map((frame) => DB.INTERFACE_PATH + "navigation_interface3/location" + frame + ".tga");
+	loadTextureSet(gl, _location, paths);
+}
+var _program$33, _buffer$19, _gl$2, _selectedRoadIcon, _grid, _location, NavigationFootstep;
 var init_NavigationFootstep = __esmMin((() => {
 	init_Client();
-	init_FileManager();
 	init_DBManager();
 	init_WebGL();
+	init_NavigationFootstepDirection();
 	init_NavigationFootstep$2();
 	init_NavigationFootstep$1();
-	_texture$6 = null;
-	_textureRequested = false;
-	_textureRequestToken = 0;
-	_useTexture = false;
 	_gl$2 = null;
 	_selectedRoadIcon = 1;
-	_loadedRoadIcon = 0;
-	FALLBACK_FOOTSTEP_TEXTURES = [
-		"data/texture/effect/footprint.bmp",
-		"data/texture/effect/footprint.tga",
-		"data/texture/effect/footprint_01.bmp",
-		"data/texture/effect/footprint_01.tga",
-		"data/texture/effect/footprint01.bmp",
-		"data/texture/effect/footprint01.tga",
-		"data/texture/effect/navi_footprint.bmp",
-		"data/texture/effect/navi_footprint.tga",
-		"data/texture/effect/navigation_footprint.bmp",
-		"data/texture/effect/navigation_footprint.tga",
-		"data/texture/effect/navi_arrow.bmp",
-		"data/texture/effect/navi_arrow.tga",
-		"data/texture/effect/navigation_arrow.bmp",
-		"data/texture/effect/navigation_arrow.tga"
-	];
+	_grid = {
+		textures: null,
+		token: 0,
+		loaded: 0
+	};
+	_location = {
+		textures: null,
+		token: 0,
+		loaded: 0
+	};
 	NavigationFootstep = class NavigationFootstep {
-		constructor(position, angle, index, alpha) {
+		/**
+		* @param {Float32Array} position cell x, cell y, height
+		* @param {object} mark
+		* @param {number} [mark.direction] 0-7, for a route cell
+		* @param {number} [mark.pathIndex] index of the cell in the route, for the running light
+		* @param {boolean} [mark.destination] the last cell of the route
+		* @param {Array<number>} [mark.color] rgb of the destination marker
+		*/
+		constructor(position, mark = {}) {
 			this.position = position;
-			this.angle = angle || 0;
-			this.index = index || 0;
-			this.alpha = alpha == null ? .95 : alpha;
-			this.size = .7;
+			this.destination = !!mark.destination;
+			this.direction = mark.direction || 0;
+			this.pathIndex = mark.pathIndex || 0;
+			this.color = mark.color || LOCATION_COLOR_FINAL;
+			this.angle = directionAngle(this.direction);
 		}
 		init() {
 			this.ready = true;
@@ -227741,13 +224201,31 @@ var init_NavigationFootstep = __esmMin((() => {
 		}
 		render(gl, tick) {
 			if (!_program$33 || !_buffer$19) return;
+			const player = NavigationFootstep.playerCell ? NavigationFootstep.playerCell() : null;
+			if (player && !routeCellVisible({
+				x: this.position[0],
+				y: this.position[1]
+			}, player)) return;
+			const now = Date.now();
+			let texture;
+			if (this.destination) {
+				texture = _location.textures ? _location.textures[locationFrame(now) - 1] : null;
+				if (!texture) return;
+			} else texture = _grid.textures ? _grid.textures[this.direction] : null;
 			const uniform = _program$33.uniform;
+			gl.uniform1f(uniform.uUseTexture, texture ? 1 : 0);
+			if (texture) {
+				gl.activeTexture(gl.TEXTURE0);
+				gl.bindTexture(gl.TEXTURE_2D, texture);
+				gl.uniform1i(uniform.uDiffuse, 0);
+			}
 			gl.uniform3fv(uniform.uPosition, this.position);
-			gl.uniform1f(uniform.uSize, this.size);
-			gl.uniform1f(uniform.uAngle, this.angle);
-			gl.uniform1f(uniform.uAlpha, this.alpha);
+			gl.uniform3fv(uniform.uTint, this.destination ? this.color : LOCATION_COLOR_FINAL);
+			gl.uniform1f(uniform.uSize, this.destination ? 1 : texture ? .5 : .7);
+			gl.uniform1f(uniform.uAngle, texture ? 0 : this.angle);
+			gl.uniform1f(uniform.uAlpha, this.destination ? ROUTE_MARK_LIT_ALPHA : routeMarkAlpha(this.pathIndex, now));
 			gl.uniform1f(uniform.uTick, tick || 0);
-			gl.uniform1f(uniform.uIndex, this.index);
+			gl.uniform1f(uniform.uIndex, this.pathIndex);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$19);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 		}
@@ -227770,17 +224248,17 @@ var init_NavigationFootstep = __esmMin((() => {
 				-1,
 				-1
 			]), gl.STATIC_DRAW);
-			requestOfficialFootstepTexture(gl);
+			requestGridTextures(gl);
+			requestLocationTextures(gl);
 			NavigationFootstep.ready = true;
 		}
 		static free(gl) {
-			if (_texture$6) {
-				gl.deleteTexture(_texture$6);
-				_texture$6 = null;
-			}
-			_useTexture = false;
-			_textureRequested = false;
-			_textureRequestToken++;
+			freeTextureSet(gl, _grid);
+			freeTextureSet(gl, _location);
+			_grid.token++;
+			_grid.loaded = 0;
+			_location.token++;
+			_location.loaded = 0;
 			_gl$2 = null;
 			if (_program$33) {
 				gl.deleteProgram(_program$33);
@@ -227793,15 +224271,10 @@ var init_NavigationFootstep = __esmMin((() => {
 			NavigationFootstep.ready = false;
 		}
 		static setRoadIcon(index) {
-			index = Math.max(1, Math.min(8, Number(index) || 1));
-			if (_selectedRoadIcon === index && _useTexture && _texture$6) return;
-			_selectedRoadIcon = index;
-			_textureRequested = false;
-			_textureRequestToken++;
-			_useTexture = false;
-			if (_gl$2) requestOfficialFootstepTexture(_gl$2);
+			_selectedRoadIcon = Math.max(1, Math.min(8, Number(index) || 1));
+			if (_gl$2) requestGridTextures(_gl$2);
 		}
-		static beforeRender(gl, modelView, projection, fog, tick) {
+		static beforeRender(gl, modelView, projection) {
 			const uniform = _program$33.uniform;
 			const attribute = _program$33.attribute;
 			gl.useProgram(_program$33);
@@ -227809,12 +224282,6 @@ var init_NavigationFootstep = __esmMin((() => {
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform4fv(uniform.uColor, NavigationFootstep.color);
-			gl.uniform1f(uniform.uUseTexture, _useTexture && _texture$6 ? 1 : 0);
-			if (_useTexture && _texture$6) {
-				gl.activeTexture(gl.TEXTURE0);
-				gl.bindTexture(gl.TEXTURE_2D, _texture$6);
-				gl.uniform1i(uniform.uDiffuse, 0);
-			}
 			gl.enableVertexAttribArray(attribute.aPosition);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$19);
 			gl.vertexAttribPointer(attribute.aPosition, 2, gl.FLOAT, false, 8, 0);
@@ -227825,9 +224292,10 @@ var init_NavigationFootstep = __esmMin((() => {
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 		}
 	};
-	NavigationFootstep.usesTexture = function usesTexture() {
-		return !!(_useTexture && _texture$6);
-	};
+	/**
+	* @var {function|null} returns the player's cell, set by the navigation window
+	*/
+	NavigationFootstep.playerCell = null;
 	NavigationFootstep.color = new Float32Array([
 		1,
 		.86,
@@ -227836,15 +224304,251 @@ var init_NavigationFootstep = __esmMin((() => {
 	]);
 	NavigationFootstep.renderBeforeEntities = true;
 }));
+// src/UI/Components/Navigation/NaviScrollBar.js
+function getImage(key) {
+	if (!_images$4[key]) {
+		const image = new Image();
+		_images$4[key] = image;
+		Client.loadFile(DB.INTERFACE_PATH + IMAGE_FILES[key], (uri) => {
+			if (typeof uri === "string") image.src = uri;
+		});
+	}
+	return _images$4[key];
+}
+/**
+* UIListBox_NaviSearch::Refresh: the scroll range of a list
+*
+* @param {number} height list height
+* @param {number} count rows
+* @param {number} lineHeight
+* @returns {{maximum:number, visible:number, total:number}}
+*/
+function naviScrollRange(height, count, lineHeight = 16) {
+	const visible = Math.trunc(height / lineHeight);
+	return {
+		maximum: Math.max(0, count - visible),
+		visible,
+		total: count
+	};
+}
+/**
+* UIScrollBar::ThumbLength (the minimum of 8 is off once the bar has painted)
+*/
+function naviThumbLength(height, range) {
+	let length = height - 14;
+	if (range.total !== 0) length = Math.trunc(length * range.visible / range.total);
+	return Math.max(2, length);
+}
+/**
+* UIScrollBar::ThumbOffset
+*/
+function naviThumbOffset(height, range, position) {
+	if (!range.maximum) return 0;
+	const travel = height - 14 - naviThumbLength(height, range);
+	return Math.trunc(travel * position / range.maximum);
+}
+/**
+* UIScrollBar::Part for a vertical bar
+*
+* @returns {number} a NAVI_SCROLL_PART, or -1
+*/
+function naviScrollPart(height, range, position, y) {
+	if (!range.maximum || y < 0 || y >= height) return -1;
+	if (y < 7) return PART.UP;
+	const offset = naviThumbOffset(height, range, position);
+	if (y < 7 + offset) return PART.UP_PAGE;
+	if (y < 7 + naviThumbLength(height, range) + offset) return PART.THUMB;
+	if (y < height - 7) return PART.DOWN_PAGE;
+	return PART.DOWN;
+}
+/**
+* UIListBox::SendMsg(UM_SCROLLVERT / PAGEUP / PAGEDOWN): the new top row
+*
+* @param {number} top current top row
+* @param {string} kind 'line', 'pageUp' or 'pageDown'
+* @param {number} value rows, for 'line'
+* @param {number} height list height
+* @param {number} count rows
+*/
+function naviScrollTop(top, kind, value, height, count, lineHeight = 16) {
+	const page = Math.trunc(height / lineHeight);
+	let next;
+	if (kind === "pageUp") next = top - page + 1;
+	else if (kind === "pageDown") next = top - 1 + page;
+	else next = top + value;
+	if (next > count - page) next = count - page;
+	return Math.max(0, next);
+}
+/**
+* UIScrollBar_Navi::Paint: the track tiles, the arrows, then the thumb's three pieces
+*/
+function paint$3(canvas, range, position) {
+	const ctx = canvas.getContext("2d");
+	const height = canvas.height;
+	ctx.clearRect(0, 0, canvas.width, height);
+	if (!range.maximum) return;
+	const image = (key) => {
+		const img = getImage(key);
+		return img.complete && img.naturalWidth ? img : null;
+	};
+	const draw = (key, y) => {
+		const img = image(key);
+		if (img) ctx.drawImage(img, 0, y);
+	};
+	const interior = height - 14;
+	const count = Math.ceil(interior / 7);
+	for (let index = 0; index < count; index++) draw("middle", (index + 1) * 7);
+	draw("up", 0);
+	draw("down", height - 7);
+	const thumbLength = naviThumbLength(height, range);
+	const thumb = 7 + Math.trunc((height - 14 - thumbLength) * position / range.maximum);
+	const thumbUp = image("thumbUp");
+	const thumbDown = image("thumbDown");
+	const upHeight = thumbUp ? thumbUp.naturalHeight : 0;
+	draw("thumbUp", thumb);
+	const step = thumbDown ? Math.max(1, thumbDown.naturalHeight) : 1;
+	for (let y = thumb + upHeight; y < thumb + upHeight + thumbLength; y += step) draw("thumbDown", y);
+	draw("thumbMiddle", thumb + upHeight + thumbLength);
+}
+/**
+* Give a list of 16px rows the client's scroll bar. The list must not scroll by itself
+* (overflow hidden); the bar sits over its last 7 columns, in the list's parent.
+*
+* @param {HTMLElement} list
+* @returns {{refresh: Function, scrollTo: Function, top: Function}}
+*/
+function attachNaviScrollBar(list, lineHeight = 16) {
+	const canvas = document.createElement("canvas");
+	canvas.className = "navi-scrollbar";
+	canvas.width = 7;
+	canvas.style.position = "absolute";
+	canvas.style.width = "7px";
+	list.parentNode.appendChild(canvas);
+	let top = 0;
+	let range = {
+		maximum: 0,
+		visible: 0,
+		total: 0
+	};
+	let drag = null;
+	const box = () => {
+		const style = getComputedStyle(list);
+		return {
+			left: parseFloat(style.left) || 0,
+			top: parseFloat(style.top) || 0,
+			width: parseFloat(style.width) || 0,
+			height: parseFloat(style.height) || 0
+		};
+	};
+	const height = () => box().height;
+	const count = () => list.children.length;
+	function refresh() {
+		const { left, top: listTop, width, height: h } = box();
+		range = naviScrollRange(h, count(), lineHeight);
+		top = Math.min(top, range.maximum);
+		list.scrollTop = top * lineHeight;
+		canvas.height = h;
+		canvas.style.height = h + "px";
+		canvas.style.left = left + width - 7 + "px";
+		canvas.style.top = listTop + "px";
+		canvas.style.pointerEvents = range.maximum ? "auto" : "none";
+		paint$3(canvas, range, top);
+	}
+	function scroll(kind, value) {
+		const previous = top;
+		top = naviScrollTop(top, kind, value, height(), count(), lineHeight);
+		if (top !== previous) refresh();
+		return top - previous;
+	}
+	Object.keys(IMAGE_FILES).forEach((key) => {
+		const image = getImage(key);
+		if (!image.complete || !image.naturalWidth) image.addEventListener("load", refresh, { once: true });
+	});
+	const onWheel = (event) => {
+		event.preventDefault();
+		event.stopPropagation();
+		if (range.maximum) scroll("line", event.deltaY > 0 ? 6 : -6);
+	};
+	list.addEventListener("wheel", onWheel, { passive: false });
+	canvas.addEventListener("wheel", onWheel, { passive: false });
+	const onMove = (event) => {
+		if (!drag) return;
+		const h = height();
+		const travel = h - 14 - naviThumbLength(h, range);
+		if (travel <= 0) return;
+		const y = event.clientY - canvas.getBoundingClientRect().top;
+		const delta = Math.trunc((y - drag.pressY) * (range.maximum + 1) / travel) - drag.amount;
+		if (delta !== 0) drag.amount += scroll("line", delta);
+	};
+	const onUp = () => {
+		drag = null;
+		window.removeEventListener("mousemove", onMove);
+		window.removeEventListener("mouseup", onUp);
+	};
+	canvas.addEventListener("mousedown", (event) => {
+		event.preventDefault();
+		event.stopPropagation();
+		const y = event.clientY - canvas.getBoundingClientRect().top;
+		switch (naviScrollPart(height(), range, top, y)) {
+			case PART.UP:
+				scroll("line", -1);
+				break;
+			case PART.UP_PAGE:
+				scroll("pageUp", 0);
+				break;
+			case PART.THUMB:
+				drag = {
+					pressY: y,
+					amount: 0
+				};
+				window.addEventListener("mousemove", onMove);
+				window.addEventListener("mouseup", onUp);
+				break;
+			case PART.DOWN_PAGE:
+				scroll("pageDown", 0);
+				break;
+			case PART.DOWN: scroll("line", 1);
+		}
+	});
+	return {
+		refresh,
+		scrollTo(row) {
+			top = Math.max(0, row);
+			refresh();
+		},
+		top: () => top
+	};
+}
+var PART, IMAGE_FILES, _images$4;
+var init_NaviScrollBar = __esmMin((() => {
+	init_Client();
+	init_DBManager();
+	PART = {
+		UP: 0,
+		UP_PAGE: 1,
+		THUMB: 2,
+		DOWN_PAGE: 3,
+		DOWN: 4
+	};
+	IMAGE_FILES = {
+		up: "navigation_interface3/Navi_scroll_up.bmp",
+		middle: "navigation_interface3/Navi_scroll_mid.bmp",
+		down: "navigation_interface3/Navi_scroll_down.bmp",
+		thumbUp: "navigation_interface3/Navi_bar_up.bmp",
+		thumbMiddle: "navigation_interface3/Navi_bar_mid.bmp",
+		thumbDown: "navigation_interface3/Navi_bar_down.bmp"
+	};
+	_images$4 = {};
+}));
 // src/UI/Components/Navigation/Navigation.html?raw
 var Navigation_default$2;
 var init_Navigation$2 = __esmMin((() => {
-	Navigation_default$2 = "<div class=\"Navigation\">\r\n	<div class=\"titlebar\">\r\n		<div class=\"left\" data-background=\"basic_interface/titlebar_left.bmp\"></div>\r\n		<div class=\"center\" data-background=\"basic_interface/titlebar_mid.bmp\"></div>\r\n		<div class=\"right\" data-background=\"basic_interface/titlebar_right.bmp\"></div>\r\n		<div class=\"title\">Navigation</div>\r\n		<ui-button\r\n			class=\"restore\"\r\n			bg=\"basic_interface/sys_mini_off.bmp\"\r\n			hover=\"basic_interface/sys_mini_on.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"mini-content\">\r\n		<div class=\"mini-current\"></div>\r\n		<div class=\"mini-target\"></div>\r\n	</div>\r\n	<div class=\"content\">\r\n		<div class=\"search-container\">\r\n			<select class=\"search-type\">\r\n				<option value=\"ALL\">all</option>\r\n				<option value=\"NPC\">npc</option>\r\n				<option value=\"MOB\">mob</option>\r\n				<option value=\"MAP\">map</option>\r\n			</select>\r\n			<div class=\"search-left\" data-background=\"basic_interface/txtbox_l.bmp\"></div>\r\n			<div class=\"search-middle\" data-background=\"basic_interface/txtbox_m.bmp\"></div>\r\n			<div class=\"search-right\" data-background=\"basic_interface/txtbox_r.bmp\"></div>\r\n			<input type=\"text\" class=\"search-input\" />\r\n			<ui-button\r\n				class=\"search-button\"\r\n				bg=\"navigation_interface3/btn_searchbar_normal.bmp\"\r\n				hover=\"navigation_interface3/btn_searchbar_over.bmp\"\r\n				down=\"navigation_interface3/btn_searchbar_press.bmp\"\r\n			></ui-button>\r\n			<ui-button\r\n				class=\"folder-button\"\r\n				bg=\"navigation_interface3/btn_navidata_open_normal.bmp\"\r\n				hover=\"navigation_interface3/btn_navidata_open_over.bmp\"\r\n				down=\"navigation_interface3/btn_navidata_open_press.bmp\"\r\n			></ui-button>\r\n		</div>\r\n\r\n		<div class=\"map-container\">\r\n			<div class=\"services-toggle-container\">\r\n				<label\r\n					class=\"services-checkbox\"\r\n					title=\"Allow transport/service routes such as airship, boat, Kafra, town guide, and similar NPC services.\"\r\n				>\r\n					<input type=\"checkbox\" class=\"services-toggle\" /> Services\r\n				</label>\r\n			</div>\r\n			<div class=\"location-title\"></div>\r\n			<div class=\"map-display\">\r\n				<!-- Map will be displayed here -->\r\n			</div>\r\n		</div>\r\n		<div class=\"airship-bar\">\r\n			<ui-button\r\n				class=\"airship-move\"\r\n				bg=\"private_airplane/btn_move_normal.bmp\"\r\n				hover=\"private_airplane/btn_move_over.bmp\"\r\n				down=\"private_airplane/btn_move_press.bmp\"\r\n				disabled\r\n			></ui-button>\r\n		</div>\r\n\r\n		<div class=\"result-view\">\r\n			<div class=\"result-header\">\r\n				<span class=\"search-icon official-search-result-icon\"></span>\r\n				<span class=\"result-count\">Search result[0]</span>\r\n				<span class=\"selected-result-link\"></span>\r\n			</div>\r\n			<div class=\"result-body\">\r\n				<div class=\"result-left-panel\">\r\n					<ul class=\"results-list\"></ul>\r\n				</div>\r\n				<div class=\"result-right-panel\">\r\n					<div class=\"result-detail-panel\">\r\n						<div class=\"detail-empty\">Search for a monster, NPC, or map.</div>\r\n						<div class=\"detail-content\">\r\n							<div class=\"detail-title-row\">\r\n								<span class=\"detail-type-badge\"></span>\r\n								<span class=\"detail-name\"></span>\r\n							</div>\r\n							<div class=\"detail-main\">\r\n								<div class=\"detail-text\"></div>\r\n								<div class=\"detail-preview\">\r\n									<div class=\"detail-sprite-wrap\">\r\n										<canvas class=\"detail-sprite-canvas\" width=\"58\" height=\"58\"></canvas>\r\n										<div class=\"detail-sprite-fallback\"></div>\r\n									</div>\r\n									<div class=\"detail-map-preview\"><img class=\"detail-map-preview-img\" alt=\"\" /></div>\r\n								</div>\r\n							</div>\r\n							<div class=\"detail-map-list\"></div>\r\n						</div>\r\n					</div>\r\n					<div class=\"result-action-row\">\r\n						<label\r\n							class=\"result-services-checkbox\"\r\n							title=\"Allow transport/service routes such as airship, boat, Kafra, town guide, and similar NPC services.\"\r\n						>\r\n							<input type=\"checkbox\" class=\"services-toggle\" /> service\r\n						</label>\r\n						<ui-button\r\n							class=\"nav-action share-action\"\r\n							bg=\"navigation_interface3/btn_share_normal.bmp\"\r\n							hover=\"navigation_interface3/btn_share_over.bmp\"\r\n							down=\"navigation_interface3/btn_share_press.bmp\"\r\n						></ui-button>\r\n						<ui-button\r\n							class=\"nav-action find-action\"\r\n							bg=\"navigation_interface3/btn_find_normal.bmp\"\r\n							hover=\"navigation_interface3/btn_find_over.bmp\"\r\n							down=\"navigation_interface3/btn_find_press.bmp\"\r\n						></ui-button>\r\n					</div>\r\n				</div>\r\n			</div>\r\n		</div>\r\n	</div>\r\n	<div class=\"footer\">\r\n		<label class=\"minimize-toggle-label\">\r\n			<input type=\"checkbox\" class=\"minimize-toggle\" />\r\n			<span>Minimize</span>\r\n		</label>\r\n		<div class=\"footer-actions\">\r\n			<ui-button\r\n				class=\"footer-detaillist-button\"\r\n				bg=\"navigation_interface3/btn_detaillist_normal.bmp\"\r\n				hover=\"navigation_interface3/btn_detaillist_over.bmp\"\r\n				down=\"navigation_interface3/btn_detaillist_press.bmp\"\r\n			></ui-button>\r\n			<ui-button\r\n				class=\"footer-roadicon-button\"\r\n				bg=\"navigation_interface3/btn_roadiocn_select1_normal.bmp\"\r\n				hover=\"navigation_interface3/btn_roadiocn_select1_over.bmp\"\r\n				down=\"navigation_interface3/btn_roadiocn_select1_press.bmp\"\r\n			></ui-button>\r\n		</div>\r\n		<div class=\"coordinates-bar\">\r\n			<div class=\"map-name\"></div>\r\n			<div class=\"mouse-info\">\r\n				<span class=\"mouse-label\">Mouse:</span>\r\n				<span class=\"mouse-coordinates\"></span>\r\n			</div>\r\n			<div class=\"target-info\">\r\n				<span class=\"target-label\">Target:</span>\r\n				<span class=\"target-coordinates\"></span>\r\n			</div>\r\n		</div>\r\n	</div>\r\n	<div class=\"roadicon-selector\">\r\n		<ui-button\r\n			class=\"roadicon-choice roadicon-choice-1 selected\"\r\n			data-roadicon-index=\"1\"\r\n			bg=\"navigation_interface3/btn_roadiocn_select1_normal.bmp\"\r\n			hover=\"navigation_interface3/btn_roadiocn_select1_over.bmp\"\r\n			down=\"navigation_interface3/btn_roadiocn_select1_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"roadicon-choice roadicon-choice-2\"\r\n			data-roadicon-index=\"2\"\r\n			bg=\"navigation_interface3/btn_roadiocn_select2_normal.bmp\"\r\n			hover=\"navigation_interface3/btn_roadiocn_select2_over.bmp\"\r\n			down=\"navigation_interface3/btn_roadiocn_select2_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"roadicon-choice roadicon-choice-3\"\r\n			data-roadicon-index=\"3\"\r\n			bg=\"navigation_interface3/btn_roadiocn_select3_normal.bmp\"\r\n			hover=\"navigation_interface3/btn_roadiocn_select3_over.bmp\"\r\n			down=\"navigation_interface3/btn_roadiocn_select3_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"roadicon-choice roadicon-choice-4\"\r\n			data-roadicon-index=\"4\"\r\n			bg=\"navigation_interface3/btn_roadiocn_select4_normal.bmp\"\r\n			hover=\"navigation_interface3/btn_roadiocn_select4_over.bmp\"\r\n			down=\"navigation_interface3/btn_roadiocn_select4_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"roadicon-choice roadicon-choice-5\"\r\n			data-roadicon-index=\"5\"\r\n			bg=\"navigation_interface3/btn_roadiocn_select5_normal.bmp\"\r\n			hover=\"navigation_interface3/btn_roadiocn_select5_over.bmp\"\r\n			down=\"navigation_interface3/btn_roadiocn_select5_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"roadicon-choice roadicon-choice-6\"\r\n			data-roadicon-index=\"6\"\r\n			bg=\"navigation_interface3/btn_roadiocn_select6_normal.bmp\"\r\n			hover=\"navigation_interface3/btn_roadiocn_select6_over.bmp\"\r\n			down=\"navigation_interface3/btn_roadiocn_select6_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"roadicon-choice roadicon-choice-7\"\r\n			data-roadicon-index=\"7\"\r\n			bg=\"navigation_interface3/btn_roadiocn_select7_normal.bmp\"\r\n			hover=\"navigation_interface3/btn_roadiocn_select7_over.bmp\"\r\n			down=\"navigation_interface3/btn_roadiocn_select7_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"roadicon-choice roadicon-choice-8\"\r\n			data-roadicon-index=\"8\"\r\n			bg=\"navigation_interface3/btn_roadiocn_select8_normal.bmp\"\r\n			hover=\"navigation_interface3/btn_roadiocn_select8_over.bmp\"\r\n			down=\"navigation_interface3/btn_roadiocn_select8_press.bmp\"\r\n		></ui-button>\r\n	</div>\r\n</div>\r\n";
+	Navigation_default$2 = "<div class=\"Navigation\">\r\n	<!-- UINavigationV4Wnd::Paint: title bar, DrawPanelBackground, the line under the search row, bg_down -->\r\n	<div class=\"panel\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<div class=\"title\"></div>\r\n		<ui-button\r\n			class=\"help\"\r\n			bg=\"navigation_interface/navihelp_off.bmp\"\r\n			hover=\"navigation_interface/navihelp_on.bmp\"\r\n			down=\"navigation_interface/navihelp_on.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"minimize\"\r\n			bg=\"basic_interface/sys_mini_off.bmp\"\r\n			hover=\"basic_interface/sys_mini_on.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"search-line\"></div>\r\n	<div class=\"bottom\"><ui-image src=\"navigation_interface3/bg_down.bmp\"></ui-image></div>\r\n\r\n	<!-- The search row: back, the type combo, the edit, search and data buttons -->\r\n	<ui-button\r\n		class=\"back-button\"\r\n		bg=\"navigation_interface3/bt_back.bmp\"\r\n		hover=\"navigation_interface3/bt_back_on.bmp\"\r\n		down=\"navigation_interface3/bt_back_on.bmp\"\r\n	></ui-button>\r\n	<div class=\"search-edit\">\r\n		<ui-image src=\"navigation_interface3/bg_search.bmp\"></ui-image>\r\n		<input type=\"text\" class=\"search-input\" maxlength=\"30\" />\r\n	</div>\r\n	<ui-button\r\n		class=\"search-button\"\r\n		bg=\"navigation_interface3/btn_searchbar_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_searchbar_over.bmp\"\r\n		down=\"navigation_interface3/btn_searchbar_press.bmp\"\r\n	></ui-button>\r\n	<ui-button\r\n		class=\"data-button\"\r\n		bg=\"navigation_interface3/btn_navidata_open_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_navidata_open_over.bmp\"\r\n		down=\"navigation_interface3/btn_navidata_open_press.bmp\"\r\n	></ui-button>\r\n\r\n	<!-- Route view: the map with the route, the destination above, the route below -->\r\n	<div class=\"route-view\">\r\n		<div class=\"map-frame\"></div>\r\n		<div class=\"map-display\"></div>\r\n		<div class=\"route-label destination-title\"></div>\r\n		<div class=\"route-label destination-text\"></div>\r\n		<div class=\"route-label route-text\"></div>\r\n	</div>\r\n\r\n	<!-- Search view: the groups found, the chosen group's entries and the chosen entry -->\r\n	<div class=\"search-view\">\r\n		<div class=\"divider\"></div>\r\n		<div class=\"search-dot\"><ui-image src=\"navigation_interface3/bg_dot.bmp\"></ui-image></div>\r\n		<div class=\"summary\"></div>\r\n		<div class=\"navi-list road-list\"></div>\r\n		<div class=\"preview\">\r\n			<canvas class=\"preview-sprite\" width=\"116\" height=\"116\"></canvas>\r\n			<canvas class=\"preview-map\" width=\"100\" height=\"100\"></canvas>\r\n			<div class=\"preview-lines\"></div>\r\n		</div>\r\n		<div class=\"navi-list search-list\"></div>\r\n		<div class=\"check filter-check\">\r\n			<div class=\"box\"></div>\r\n			<span class=\"label\">service</span>\r\n		</div>\r\n		<ui-button\r\n			class=\"share-button\"\r\n			bg=\"private_airplane/btn_share_normal.bmp\"\r\n			hover=\"private_airplane/btn_share_over.bmp\"\r\n			down=\"private_airplane/btn_share_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"find-button\"\r\n			bg=\"private_airplane/btn_find_normal.bmp\"\r\n			hover=\"private_airplane/btn_find_over.bmp\"\r\n			down=\"private_airplane/btn_find_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"move-button\"\r\n			bg=\"private_airplane/btn_move_normal.bmp\"\r\n			hover=\"private_airplane/btn_move_over.bmp\"\r\n			down=\"private_airplane/btn_move_press.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<!-- The bottom row -->\r\n	<div class=\"check minimize-check\">\r\n		<div class=\"box\"></div>\r\n		<span class=\"label\">Minimize</span>\r\n	</div>\r\n	<ui-button\r\n		class=\"roadlist-button\"\r\n		bg=\"navigation_interface3/btn_roadlistwnd_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_roadlistwnd_over.bmp\"\r\n		down=\"navigation_interface3/btn_roadlistwnd_press.bmp\"\r\n	></ui-button>\r\n	<ui-button\r\n		class=\"roadicon-button\"\r\n		bg=\"navigation_interface3/btn_roadiocn_select1_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_roadiocn_select1_over.bmp\"\r\n		down=\"navigation_interface3/btn_roadiocn_select1_press.bmp\"\r\n	></ui-button>\r\n\r\n	<!-- UIComboBox_BmpWnd, last so its list opens over the lists below -->\r\n	<div class=\"search-type\">\r\n		<ui-image src=\"navigation_interface3/bg_combo.bmp\"></ui-image>\r\n		<div class=\"combo-label\"></div>\r\n		<ui-button\r\n			class=\"combo-button\"\r\n			bg=\"navigation_interface3/dropdown_on_out.bmp\"\r\n			hover=\"navigation_interface3/dropdown_on_over.bmp\"\r\n			down=\"navigation_interface3/dropdown_on_press.bmp\"\r\n		></ui-button>\r\n		<div class=\"combo-list\"></div>\r\n	</div>\r\n\r\n	<!-- The minimized window (expandedMap): two rounded boxes, the next stop and the destination -->\r\n	<div class=\"mini\">\r\n		<div class=\"mini-frame\"></div>\r\n		<div class=\"mini-box\"></div>\r\n		<div class=\"mini-title\"></div>\r\n		<div class=\"mini-icon\"><ui-image src=\"navigation_interface3/ico_destination.bmp\"></ui-image></div>\r\n		<div class=\"mini-text mini-current\"></div>\r\n		<div class=\"mini-text mini-target\"></div>\r\n		<ui-button\r\n			class=\"maximize-button\"\r\n			bg=\"navigation_interface3/btn_maximize_normal.bmp\"\r\n			hover=\"navigation_interface3/btn_maximize_over.bmp\"\r\n			down=\"navigation_interface3/btn_maximize_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"mini-close\"\r\n			bg=\"navigation_interface3/btn_close_normal.bmp\"\r\n			hover=\"navigation_interface3/btn_close_over.bmp\"\r\n			down=\"navigation_interface3/btn_close_press.bmp\"\r\n		></ui-button>\r\n	</div>\r\n</div>\r\n";
 }));
 // src/UI/Components/Navigation/Navigation.css?raw
 var Navigation_default$1;
 var init_Navigation$1 = __esmMin((() => {
-	Navigation_default$1 = ":host {\r\n	top: 200px;\r\n	left: 200px;\r\n}\r\n\r\n.Navigation {\r\n	position: relative;\r\n	--nav-scroll-up: none;\r\n	--nav-scroll-mid: none;\r\n	--nav-scroll-down: none;\r\n	--nav-bar-up: none;\r\n	--nav-bar-mid: none;\r\n	--nav-bar-down: none;\r\n	width: 300px;\r\n	height: 320px;\r\n	z-index: 50;\r\n	background-repeat: repeat-y;\r\n	background-color: transparent;\r\n}\r\n\r\n.Navigation .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	position: relative;\r\n	z-index: 2;\r\n	cursor: move;\r\n}\r\n\r\n.Navigation .titlebar .left {\r\n	width: 15px;\r\n	height: 17px;\r\n	background-repeat: no-repeat;\r\n	position: absolute;\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n\r\n.Navigation .titlebar .center {\r\n	width: calc(100% - 20px);\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n	position: absolute;\r\n	top: 0px;\r\n	left: 12px;\r\n}\r\n\r\n.Navigation .titlebar .right {\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: no-repeat;\r\n	position: absolute;\r\n	top: 0px;\r\n	right: 0px;\r\n}\r\n\r\n.Navigation .titlebar .title {\r\n	position: absolute;\r\n	top: 0px;\r\n	left: 10px;\r\n	height: 17px;\r\n	line-height: 17px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px white;\r\n	color: #000000;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n.Navigation .titlebar .close {\r\n	position: absolute;\r\n	top: 2px;\r\n	right: 2px;\r\n	width: 13px;\r\n	height: 13px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	cursor: pointer;\r\n}\r\n\r\n.Navigation .content {\r\n	width: 100%;\r\n	height: calc(100% - 37px);\r\n	position: relative;\r\n	display: flex;\r\n	flex-direction: column;\r\n	background-color: #f7f7f7;\r\n	border: 1px solid #d4d4d4;\r\n	border-top: none;\r\n	box-sizing: border-box;\r\n}\r\n\r\n.Navigation .search-container {\r\n	width: 100%;\r\n	height: 25px;\r\n	position: relative;\r\n	display: flex;\r\n	align-items: center;\r\n	padding: 5px 10px;\r\n	box-sizing: border-box;\r\n	background-color: #f7f7f7;\r\n}\r\n\r\n.Navigation .services-toggle-container {\r\n	display: flex;\r\n	align-items: center;\r\n	padding: 0;\r\n	margin: 0;\r\n	background-color: #f7f7f7;\r\n	position: absolute;\r\n	left: 6px;\r\n}\r\n\r\n.Navigation .services-checkbox {\r\n	color: #000;\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n\r\n.Navigation .services-toggle {\r\n	margin-right: 4px;\r\n	margin-top: 3px;\r\n}\r\n\r\n.Navigation .search-type {\r\n	top: 3px;\r\n	height: 20px;\r\n	margin-right: 5px;\r\n	border: 1px solid #ccc;\r\n	background-color: #fff;\r\n	padding: 0 2px;\r\n	cursor: pointer;\r\n	width: 50px;\r\n	z-index: 2;\r\n	position: relative;\r\n}\r\n\r\n.Navigation .search-left {\r\n	position: absolute;\r\n	top: 5px;\r\n	left: 65px;\r\n	width: 3px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n.Navigation .search-middle {\r\n	position: absolute;\r\n	top: 5px;\r\n	left: 68px;\r\n	right: 38px;\r\n	height: 20px;\r\n	background-repeat: repeat-x;\r\n	background-color: transparent;\r\n}\r\n\r\n.Navigation .search-right {\r\n	position: absolute;\r\n	top: 5px;\r\n	right: 35px;\r\n	width: 3px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n.Navigation .search-input {\r\n	position: absolute;\r\n	top: 5px;\r\n	left: 68px;\r\n	right: 38px;\r\n	height: 20px;\r\n	border: none;\r\n	background-color: transparent;\r\n	padding: 0 5px;\r\n	z-index: 1;\r\n}\r\n\r\n.Navigation .search-button {\r\n	position: absolute;\r\n	top: 7px;\r\n	right: 5px;\r\n	width: 33px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	cursor: pointer;\r\n}\r\n\r\n.Navigation .map-container {\r\n	width: 100%;\r\n	flex: 1;\r\n	position: relative;\r\n	display: flex;\r\n	flex-direction: column;\r\n	align-items: center;\r\n	padding: 0 10px 10px 10px;\r\n	box-sizing: border-box;\r\n	background-color: #f7f7f7;\r\n}\r\n\r\n.Navigation .location-title {\r\n	width: 100%;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	text-align: center;\r\n	color: #000000;\r\n	text-shadow: none;\r\n	margin-bottom: 2px;\r\n	font-weight: bold;\r\n	background-color: #f7f7f7;\r\n}\r\n\r\n.Navigation .map-display {\r\n	width: 280px;\r\n	height: 230px;\r\n	margin: 0 auto;\r\n	position: relative;\r\n	background-color: #000000;\r\n	border: 1px solid #666666;\r\n	box-shadow: 0 0 3px rgba(0, 0, 0, 0.2);\r\n}\r\n\r\n.Navigation .footer {\r\n	width: 100%;\r\n	position: relative;\r\n	height: 20px;\r\n	background-color: #f7f7f7;\r\n	border-top: 1px solid #d4d4d4;\r\n	box-sizing: border-box;\r\n}\r\n\r\n.Navigation .coordinates-bar {\r\n	position: relative;\r\n	width: 100%;\r\n	padding: 1px 5px;\r\n	box-sizing: border-box;\r\n	display: flex;\r\n	justify-content: space-between;\r\n	align-items: center;\r\n	height: 20px;\r\n	overflow: hidden;\r\n}\r\n\r\n.Navigation .map-name {\r\n	font-weight: bold;\r\n	color: #000;\r\n	flex: 1;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n.Navigation .mouse-info,\r\n.Navigation .target-info {\r\n	display: none;\r\n	align-items: center;\r\n	color: #000;\r\n	margin-left: 8px;\r\n	white-space: nowrap;\r\n}\r\n\r\n.Navigation .mouse-label,\r\n.Navigation .target-label {\r\n	margin-right: 2px;\r\n}\r\n\r\n/* Path marker styles */\r\n.Navigation .start-marker,\r\n.Navigation .end-marker {\r\n	position: absolute;\r\n	width: 16px;\r\n	height: 16px;\r\n	transform: translate(-50%, -50%);\r\n}\r\n\r\n.Navigation .start-marker {\r\n	background-color: blue;\r\n}\r\n\r\n.Navigation .end-marker {\r\n	background-color: red;\r\n}\r\n\r\n.Navigation .path-line {\r\n	stroke: yellow;\r\n	stroke-width: 2;\r\n	fill: none;\r\n}\r\n\r\n.Navigation .search-results {\r\n	position: absolute;\r\n	top: 30px;\r\n	left: 10px;\r\n	right: 10px;\r\n	max-height: 205px;\r\n	background-color: #fff;\r\n	border: 1px solid #8d8d8d;\r\n	z-index: 1000;\r\n	overflow-y: auto;\r\n	display: none;\r\n	box-sizing: border-box;\r\n	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);\r\n}\r\n\r\n.Navigation .no-results {\r\n	padding: 10px;\r\n	text-align: center;\r\n	color: #666;\r\n}\r\n\r\n.Navigation .results-list {\r\n	list-style: none;\r\n	margin: 0;\r\n	padding: 0;\r\n}\r\n\r\n.Navigation .result-item {\r\n	padding: 5px 10px;\r\n	border-bottom: 1px solid #eee;\r\n	cursor: pointer;\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n\r\n.Navigation .result-item:last-child {\r\n	border-bottom: none;\r\n}\r\n\r\n.Navigation .result-item:hover {\r\n	background-color: #f0f0f0;\r\n}\r\n\r\n.Navigation .result-type {\r\n	margin-right: 5px;\r\n	font-weight: bold;\r\n	color: #666;\r\n	width: 30px;\r\n}\r\n\r\n.Navigation .npc_icon {\r\n	color: #0066cc;\r\n}\r\n\r\n.Navigation .mob_icon {\r\n	color: #cc0000;\r\n}\r\n\r\n.Navigation .map_icon {\r\n	color: #008800;\r\n}\r\n\r\n.Navigation .result-name {\r\n	flex: 1;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n.Navigation .result-map {\r\n	color: #666;\r\n	margin-left: 5px;\r\n}\r\n\r\n/* Minimized official-style navigation panel */\r\n.Navigation .titlebar .minimize {\r\n	position: absolute;\r\n	top: 2px;\r\n	right: 17px;\r\n	width: 13px;\r\n	height: 13px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	cursor: pointer;\r\n}\r\n\r\n.Navigation .mini-content {\r\n	display: none;\r\n}\r\n\r\n.Navigation.minimized {\r\n	width: 155px;\r\n	height: auto;\r\n	background: rgba(245, 245, 245, 0.72);\r\n	border: 1px solid rgba(80, 80, 80, 0.35);\r\n	box-sizing: border-box;\r\n}\r\n\r\n.Navigation.minimized .titlebar {\r\n	height: 17px;\r\n}\r\n\r\n.Navigation.minimized .titlebar .left,\r\n.Navigation.minimized .titlebar .center,\r\n.Navigation.minimized .titlebar .right {\r\n	opacity: 0.65;\r\n}\r\n\r\n.Navigation.minimized .titlebar .title {\r\n	left: 5px;\r\n	right: 32px;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n.Navigation.minimized .content,\r\n.Navigation.minimized .footer {\r\n	display: none;\r\n}\r\n\r\n.Navigation.minimized .mini-content {\r\n	display: block;\r\n	min-height: 32px;\r\n	padding: 1px 4px 3px 10px;\r\n	background: rgba(245, 245, 245, 0.72);\r\n	box-sizing: border-box;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	color: #000;\r\n	text-shadow: 1px 1px rgba(255, 255, 255, 0.85);\r\n}\r\n\r\n.Navigation.minimized .mini-current,\r\n.Navigation.minimized .mini-target {\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n.Navigation.minimized .mini-current::before {\r\n	content: '';\r\n	position: absolute;\r\n	width: 7px;\r\n	height: 7px;\r\n	margin-left: -9px;\r\n	margin-top: 3px;\r\n	border: 1px solid #2f80ff;\r\n	border-radius: 50%;\r\n	background: rgba(115, 185, 255, 0.6);\r\n}\r\n\r\n.Navigation.minimized .mini-target {\r\n	font-weight: bold;\r\n}\r\n\r\n.Navigation.minimized .mini-current {\r\n	position: relative;\r\n}\r\n\r\n/* Official-style full-window Minimize checkbox. The checkbox reduces the\r\n * window to the small status panel, but keeps the active route and footsteps. */\r\n.Navigation .titlebar .restore {\r\n	position: absolute;\r\n	top: 2px;\r\n	right: 17px;\r\n	width: 13px;\r\n	height: 13px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	cursor: pointer;\r\n	display: none;\r\n}\r\n\r\n.Navigation .footer {\r\n	height: 20px;\r\n}\r\n\r\n.Navigation .minimize-toggle-label {\r\n	position: absolute;\r\n	left: 4px;\r\n	top: 1px;\r\n	height: 18px;\r\n	line-height: 18px;\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 2px;\r\n	font-size: 11px;\r\n	color: #000;\r\n	white-space: nowrap;\r\n	z-index: 2;\r\n}\r\n\r\n.Navigation .minimize-toggle-label input {\r\n	margin: 0 2px 0 0;\r\n	width: 12px;\r\n	height: 12px;\r\n}\r\n\r\n.Navigation .coordinates-bar {\r\n	position: absolute;\r\n	left: 82px;\r\n	right: 4px;\r\n	width: auto;\r\n	padding: 1px 2px;\r\n}\r\n\r\n.Navigation.minimized .titlebar .restore {\r\n	display: block;\r\n}\r\n\r\n.Navigation.minimized .titlebar .close {\r\n	display: block;\r\n}\r\n\r\n.Navigation.minimized .titlebar .title {\r\n	right: 32px;\r\n}\r\n\r\n.Navigation.minimized .mini-content {\r\n	border-left: 1px solid rgba(80, 80, 80, 0.35);\r\n	border-right: 1px solid rgba(80, 80, 80, 0.35);\r\n	border-bottom: 1px solid rgba(80, 80, 80, 0.35);\r\n}\r\n\r\n.Navigation.minimized .mini-current::before {\r\n	content: '◆';\r\n	position: absolute;\r\n	margin-left: -10px;\r\n	margin-top: 0px;\r\n	width: auto;\r\n	height: auto;\r\n	border: none;\r\n	border-radius: 0;\r\n	background: transparent;\r\n	color: #2f80ff;\r\n	font-size: 9px;\r\n	line-height: 14px;\r\n}\r\n\r\n.Navigation.minimized .mini-target::before {\r\n	content: '>';\r\n	margin-right: 1px;\r\n	font-weight: bold;\r\n}\r\n\r\n/* Official-style result/detail Navigation view */\r\n.Navigation.has-results {\r\n	width: 300px;\r\n	height: 365px;\r\n}\r\n\r\n.Navigation.has-results .content {\r\n	height: calc(100% - 37px);\r\n}\r\n\r\n.Navigation .folder-button {\r\n	position: absolute;\r\n	top: 6px;\r\n	right: 4px;\r\n	width: 25px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	cursor: pointer;\r\n}\r\n\r\n.Navigation .folder-button + * {\r\n	display: none;\r\n}\r\n\r\n.Navigation .search-button {\r\n	right: 32px;\r\n}\r\n\r\n.Navigation .search-middle {\r\n	right: 65px;\r\n}\r\n\r\n.Navigation .search-right {\r\n	right: 62px;\r\n}\r\n\r\n.Navigation .search-input {\r\n	right: 65px;\r\n	font-size: 12px;\r\n}\r\n\r\n.Navigation .result-view {\r\n	display: none;\r\n	flex: 1;\r\n	min-height: 0;\r\n	background: #f7f7f7;\r\n	border-top: 1px solid #b9b9b9;\r\n	box-sizing: border-box;\r\n	flex-direction: column;\r\n	font-size: 11px;\r\n	color: #000;\r\n}\r\n\r\n.Navigation.has-results .map-container {\r\n	display: none;\r\n}\r\n\r\n.Navigation.has-results .result-view {\r\n	display: flex;\r\n}\r\n\r\n.Navigation .result-header {\r\n	height: 18px;\r\n	line-height: 18px;\r\n	padding: 0 3px;\r\n	box-sizing: border-box;\r\n	white-space: nowrap;\r\n	border-bottom: 1px solid #d0d0d0;\r\n}\r\n\r\n.Navigation .search-icon {\r\n	font-size: 13px;\r\n	margin-right: 2px;\r\n}\r\n\r\n.Navigation .result-body {\r\n	flex: 1;\r\n	min-height: 0;\r\n	display: flex;\r\n	border-bottom: 1px solid #d0d0d0;\r\n}\r\n\r\n.Navigation .result-left-panel {\r\n	width: 132px;\r\n	border-right: 1px solid #c6c6c6;\r\n	background: #fff;\r\n	overflow-y: auto;\r\n	overflow-x: hidden;\r\n}\r\n\r\n.Navigation .result-view .results-list {\r\n	list-style: none;\r\n	margin: 0;\r\n	padding: 0;\r\n}\r\n\r\n.Navigation .result-view .result-item {\r\n	display: flex;\r\n	align-items: center;\r\n	height: 17px;\r\n	line-height: 17px;\r\n	padding: 0 2px;\r\n	border: none;\r\n	cursor: pointer;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	font-size: 11px;\r\n}\r\n\r\n.Navigation .result-view .result-item:hover,\r\n.Navigation .result-view .result-item.selected {\r\n	background: #dfe8ff;\r\n}\r\n\r\n.Navigation .result-view .result-type {\r\n	width: auto;\r\n	min-width: 17px;\r\n	margin-right: 1px;\r\n	font-weight: bold;\r\n	font-size: 11px;\r\n}\r\n\r\n.Navigation .result-view .mob_icon,\r\n.Navigation .detail-type-badge.mob_icon,\r\n.Navigation .spawn-type.mob_icon {\r\n	color: #e00000;\r\n}\r\n\r\n.Navigation .result-view .npc_icon,\r\n.Navigation .detail-type-badge.npc_icon,\r\n.Navigation .spawn-type.npc_icon {\r\n	color: #1155dd;\r\n}\r\n\r\n.Navigation .result-view .map_icon,\r\n.Navigation .detail-type-badge.map_icon,\r\n.Navigation .spawn-type.map_icon {\r\n	color: #008000;\r\n}\r\n\r\n.Navigation .result-view .result-name {\r\n	flex: 1;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n.Navigation .result-view .result-map {\r\n	display: none;\r\n}\r\n\r\n.Navigation .result-detail-panel {\r\n	flex: 1;\r\n	position: relative;\r\n	background: #f7f7f7;\r\n	min-width: 0;\r\n	overflow: hidden;\r\n}\r\n\r\n.Navigation .detail-empty {\r\n	padding: 8px;\r\n	color: #777;\r\n	line-height: 15px;\r\n}\r\n\r\n.Navigation .detail-content {\r\n	display: none;\r\n	height: 100%;\r\n	box-sizing: border-box;\r\n	padding: 2px 3px;\r\n}\r\n\r\n.Navigation .result-detail-panel.has-selection .detail-empty {\r\n	display: none;\r\n}\r\n\r\n.Navigation .result-detail-panel.has-selection .detail-content {\r\n	display: block;\r\n}\r\n\r\n.Navigation .detail-title-row {\r\n	height: 17px;\r\n	line-height: 17px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	color: #0033cc;\r\n}\r\n\r\n.Navigation .detail-type-badge {\r\n	font-weight: bold;\r\n	margin-right: 2px;\r\n}\r\n\r\n.Navigation .detail-name {\r\n	font-weight: bold;\r\n}\r\n\r\n.Navigation .detail-main {\r\n	display: flex;\r\n	min-height: 62px;\r\n}\r\n\r\n.Navigation .detail-text {\r\n	flex: 1;\r\n	line-height: 14px;\r\n	color: #3333cc;\r\n	white-space: pre-line;\r\n	min-width: 0;\r\n}\r\n\r\n.Navigation .detail-preview {\r\n	width: 58px;\r\n	min-width: 58px;\r\n	text-align: center;\r\n	padding-top: 1px;\r\n	box-sizing: border-box;\r\n}\r\n\r\n.Navigation .detail-sprite-label {\r\n	height: 19px;\r\n	line-height: 19px;\r\n	font-size: 10px;\r\n	color: #555;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	white-space: nowrap;\r\n}\r\n\r\n.Navigation .detail-map-preview {\r\n	width: 46px;\r\n	height: 46px;\r\n	margin: 0 auto;\r\n	border: 1px solid #666;\r\n	background: #000;\r\n	overflow: hidden;\r\n}\r\n\r\n.Navigation .detail-map-preview-img {\r\n	width: 100%;\r\n	height: 100%;\r\n	object-fit: cover;\r\n	display: block;\r\n}\r\n\r\n.Navigation .detail-map-list {\r\n	position: absolute;\r\n	left: 3px;\r\n	right: 3px;\r\n	bottom: 3px;\r\n	top: 88px;\r\n	background: #fff;\r\n	border: 1px solid #c7c7c7;\r\n	overflow-y: auto;\r\n	overflow-x: hidden;\r\n}\r\n\r\n.Navigation .spawn-row {\r\n	height: 17px;\r\n	line-height: 17px;\r\n	padding: 0 2px;\r\n	box-sizing: border-box;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	cursor: pointer;\r\n}\r\n\r\n.Navigation .spawn-row:hover,\r\n.Navigation .spawn-row.selected {\r\n	background: #e4ecff;\r\n}\r\n\r\n.Navigation .spawn-type {\r\n	font-weight: bold;\r\n	margin-right: 1px;\r\n}\r\n\r\n.Navigation .spawn-rate {\r\n	color: #333;\r\n}\r\n\r\n.Navigation .result-action-row {\r\n	height: 52px;\r\n	padding: 2px 4px;\r\n	box-sizing: border-box;\r\n	position: relative;\r\n}\r\n\r\n.Navigation .result-services-checkbox {\r\n	position: absolute;\r\n	left: 5px;\r\n	top: 4px;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	font-size: 11px;\r\n	color: #000;\r\n}\r\n\r\n.Navigation .result-services-checkbox input {\r\n	vertical-align: middle;\r\n	margin: 0 2px 0 0;\r\n}\r\n\r\n.Navigation .nav-action,\r\n.Navigation .move-action {\r\n	position: absolute;\r\n	height: 20px;\r\n	font-size: 11px;\r\n	line-height: 16px;\r\n	padding: 0 5px;\r\n	border: 1px solid #9e9e9e;\r\n	background: linear-gradient(#fff, #dedede);\r\n	border-radius: 2px;\r\n	color: #254fa4;\r\n	cursor: pointer;\r\n}\r\n\r\n.Navigation .share-action {\r\n	left: 74px;\r\n	top: 4px;\r\n	width: 58px;\r\n}\r\n\r\n.Navigation .find-action {\r\n	right: 4px;\r\n	top: 4px;\r\n	width: 58px;\r\n}\r\n\r\n.Navigation .move-action {\r\n	left: 145px;\r\n	right: 4px;\r\n	bottom: 4px;\r\n	width: auto;\r\n	font-weight: bold;\r\n	font-size: 12px;\r\n	color: #3333cc;\r\n}\r\n\r\n.Navigation .no-results {\r\n	padding: 6px;\r\n	text-align: left;\r\n	color: #666;\r\n	font-size: 11px;\r\n}\r\n\r\n/* -------------------------------------------------------------------------\r\n * Official Ragnarok/rAthena-style Navigation search result panel polish.\r\n * The layout intentionally follows the old client: result list on the left,\r\n * detail pane on the right, small [M]/[N]/[MAP] badges, compact action row.\r\n * GRF icons are applied at runtime when available; CSS badges remain fallback.\r\n * ------------------------------------------------------------------------- */\r\n.Navigation.has-results {\r\n	width: 300px;\r\n	height: 360px;\r\n}\r\n\r\n.Navigation.has-results .content {\r\n	height: calc(100% - 37px);\r\n	background: #f4f4f4;\r\n}\r\n\r\n.Navigation.has-results .search-container {\r\n	height: 27px;\r\n	padding: 3px 5px;\r\n}\r\n\r\n.Navigation.has-results .search-type {\r\n	left: 0;\r\n	top: 0;\r\n	width: 49px;\r\n	height: 20px;\r\n	font-size: 12px;\r\n}\r\n\r\n.Navigation.has-results .search-left {\r\n	left: 57px;\r\n	top: 4px;\r\n}\r\n\r\n.Navigation.has-results .search-middle {\r\n	left: 60px;\r\n	right: 37px;\r\n	top: 4px;\r\n}\r\n\r\n.Navigation.has-results .search-right {\r\n	right: 34px;\r\n	top: 4px;\r\n}\r\n\r\n.Navigation.has-results .search-input {\r\n	left: 60px;\r\n	right: 37px;\r\n	top: 4px;\r\n	height: 19px;\r\n	font-size: 12px;\r\n}\r\n\r\n.Navigation.has-results .search-button {\r\n	right: 4px;\r\n	top: 4px;\r\n	width: 33px;\r\n	height: 20px;\r\n}\r\n\r\n.Navigation.has-results .folder-button {\r\n	display: none;\r\n}\r\n\r\n.Navigation .result-view {\r\n	border-top: none;\r\n	background: #f4f4f4;\r\n	font-size: 11px;\r\n}\r\n\r\n.Navigation .result-header {\r\n	height: 18px;\r\n	line-height: 18px;\r\n	padding: 0 4px;\r\n	border-top: 1px solid #d7d7d7;\r\n	border-bottom: none;\r\n	background: #f4f4f4;\r\n	color: #000;\r\n}\r\n\r\n.Navigation .official-search-result-icon {\r\n	display: inline-block;\r\n	width: 12px;\r\n	height: 12px;\r\n	margin: 2px 3px 0 0;\r\n	vertical-align: top;\r\n	position: relative;\r\n}\r\n\r\n.Navigation .official-search-result-icon::before {\r\n	content: '';\r\n	position: absolute;\r\n	left: 1px;\r\n	top: 1px;\r\n	width: 7px;\r\n	height: 7px;\r\n	border: 1px solid #444;\r\n	border-radius: 50%;\r\n	background: transparent;\r\n}\r\n\r\n.Navigation .official-search-result-icon::after {\r\n	content: '';\r\n	position: absolute;\r\n	left: 8px;\r\n	top: 9px;\r\n	width: 6px;\r\n	height: 1px;\r\n	background: #444;\r\n	transform: rotate(45deg);\r\n	transform-origin: left center;\r\n}\r\n\r\n.Navigation .official-search-result-icon.grf-loaded::before,\r\n.Navigation .official-search-result-icon.grf-loaded::after,\r\n.Navigation .button-icon.grf-loaded::before,\r\n.Navigation .official-type-badge.grf-loaded .official-type-text {\r\n	display: none;\r\n}\r\n\r\n.Navigation .result-body {\r\n	border-top: none;\r\n	border-bottom: 1px solid #c5c5c5;\r\n}\r\n\r\n.Navigation .result-left-panel {\r\n	width: 136px;\r\n	background: #ffffff;\r\n	border-right: 1px solid #b9b9b9;\r\n}\r\n\r\n.Navigation .result-view .result-item {\r\n	height: 16px;\r\n	line-height: 16px;\r\n	padding: 0 2px 0 1px;\r\n	font-size: 11px;\r\n}\r\n\r\n.Navigation .result-view .result-item:hover,\r\n.Navigation .result-view .result-item.selected {\r\n	background: #dbe8ff;\r\n}\r\n\r\n.Navigation .official-type-badge {\r\n	display: inline-flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	width: 13px;\r\n	height: 13px;\r\n	min-width: 13px;\r\n	margin-right: 1px;\r\n	box-sizing: border-box;\r\n	font-family: Arial, sans-serif;\r\n	font-size: 10px;\r\n	font-weight: bold;\r\n	line-height: 12px;\r\n	background-repeat: no-repeat;\r\n	background-position: center center;\r\n}\r\n\r\n.Navigation .official-type-badge.mob_icon {\r\n	border: 1px solid #b50000;\r\n	background-color: #ffdddd;\r\n	color: #e00000;\r\n}\r\n\r\n.Navigation .official-type-badge.npc_icon {\r\n	border: 1px solid #1e5bc9;\r\n	background-color: #e5efff;\r\n	color: #1155dd;\r\n}\r\n\r\n.Navigation .official-type-badge.map_icon {\r\n	border: 1px solid #007f20;\r\n	background-color: #e2ffe8;\r\n	color: #008000;\r\n}\r\n\r\n.Navigation .result-view .result-name {\r\n	font-size: 11px;\r\n	color: #000;\r\n}\r\n\r\n.Navigation .result-detail-panel {\r\n	background: #f4f4f4;\r\n}\r\n\r\n.Navigation .detail-content {\r\n	padding: 1px 3px 2px 4px;\r\n}\r\n\r\n.Navigation .detail-title-row {\r\n	height: 17px;\r\n	line-height: 17px;\r\n	color: #0033cc;\r\n	font-size: 11px;\r\n}\r\n\r\n.Navigation .detail-title-row .official-type-badge {\r\n	position: relative;\r\n	top: 2px;\r\n}\r\n\r\n.Navigation .detail-main {\r\n	min-height: 74px;\r\n	height: 74px;\r\n	display: flex;\r\n}\r\n\r\n.Navigation .detail-text {\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	color: #3333cc;\r\n	white-space: pre-line;\r\n	padding-left: 2px;\r\n}\r\n\r\n.Navigation .detail-preview {\r\n	width: 58px;\r\n	min-width: 58px;\r\n	padding-top: 0;\r\n}\r\n\r\n.Navigation .detail-sprite-wrap {\r\n	width: 58px;\r\n	height: 58px;\r\n	position: relative;\r\n	margin: 0 auto 2px auto;\r\n	overflow: visible;\r\n}\r\n\r\n.Navigation .detail-sprite-canvas {\r\n	width: 58px;\r\n	height: 58px;\r\n	display: block;\r\n}\r\n\r\n.Navigation .detail-sprite-fallback {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 58px;\r\n	height: 58px;\r\n	display: none;\r\n	align-items: center;\r\n	justify-content: center;\r\n	font-size: 10px;\r\n	color: #777;\r\n	text-align: center;\r\n}\r\n\r\n.Navigation .detail-sprite-wrap.no-sprite .detail-sprite-fallback {\r\n	display: flex;\r\n}\r\n\r\n.Navigation .detail-sprite-wrap.no-sprite .detail-sprite-canvas {\r\n	display: none;\r\n}\r\n\r\n.Navigation .detail-map-preview {\r\n	width: 44px;\r\n	height: 44px;\r\n	margin: 0 auto;\r\n	border: 1px solid #666;\r\n}\r\n\r\n.Navigation .detail-map-list {\r\n	top: 94px;\r\n	left: 2px;\r\n	right: 2px;\r\n	bottom: 2px;\r\n	border: 1px solid #c4c4c4;\r\n	background: #fff;\r\n}\r\n\r\n.Navigation .spawn-row {\r\n	height: 16px;\r\n	line-height: 16px;\r\n	font-size: 11px;\r\n	padding: 0 2px;\r\n}\r\n\r\n.Navigation .spawn-row .official-type-badge {\r\n	position: relative;\r\n	top: 2px;\r\n}\r\n\r\n.Navigation .result-action-row {\r\n	height: 53px;\r\n	background: #f4f4f4;\r\n	padding: 0;\r\n}\r\n\r\n.Navigation .result-services-checkbox {\r\n	left: 5px;\r\n	top: 2px;\r\n}\r\n\r\n.Navigation .nav-action,\r\n.Navigation .move-action {\r\n	display: inline-flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	gap: 2px;\r\n	height: 18px;\r\n	font-size: 11px;\r\n	line-height: 16px;\r\n	padding: 0 3px;\r\n	border: 1px solid #9b9b9b;\r\n	border-radius: 2px;\r\n	background: linear-gradient(#ffffff, #e0e0e0);\r\n	box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.8);\r\n	color: #244a9a;\r\n}\r\n\r\n.Navigation .share-action {\r\n	left: 70px;\r\n	top: 2px;\r\n	width: 60px;\r\n}\r\n\r\n.Navigation .find-action {\r\n	right: 4px;\r\n	top: 2px;\r\n	width: 60px;\r\n}\r\n\r\n.Navigation .move-action {\r\n	left: 142px;\r\n	right: 4px;\r\n	bottom: 3px;\r\n	height: 20px;\r\n	font-weight: normal;\r\n	font-size: 12px;\r\n	color: #3333cc;\r\n}\r\n\r\n.Navigation .button-icon {\r\n	display: inline-block;\r\n	width: 14px;\r\n	height: 14px;\r\n	position: relative;\r\n	background-repeat: no-repeat;\r\n	background-position: center center;\r\n}\r\n\r\n.Navigation .share-icon::before {\r\n	content: '↗';\r\n	position: absolute;\r\n	left: 1px;\r\n	top: -2px;\r\n	font-size: 14px;\r\n	color: #2e60cc;\r\n}\r\n\r\n.Navigation .find-icon::before {\r\n	content: '';\r\n	position: absolute;\r\n	left: 2px;\r\n	top: 1px;\r\n	width: 7px;\r\n	height: 7px;\r\n	border: 1px solid #2e60cc;\r\n	border-radius: 50%;\r\n}\r\n\r\n.Navigation .find-icon::after {\r\n	content: '';\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 9px;\r\n	width: 5px;\r\n	height: 1px;\r\n	background: #2e60cc;\r\n	transform: rotate(45deg);\r\n}\r\n\r\n.Navigation .move-icon::before {\r\n	content: '✥';\r\n	position: absolute;\r\n	left: 0;\r\n	top: -2px;\r\n	font-size: 14px;\r\n	color: #2e60cc;\r\n}\r\n\r\n.Navigation.has-results .footer {\r\n	height: 20px;\r\n}\r\n\r\n.Navigation.has-results .coordinates-bar {\r\n	display: none;\r\n}\r\n\r\n/* -------------------------------------------------------------------------\r\n * Final official result-panel alignment.\r\n * This overrides the earlier broad styles so the window matches the classic\r\n * Ragnarok Navigation pane: left result list, right detail/action column,\r\n * selected name in the header, and actions only under the right pane.\r\n * ------------------------------------------------------------------------- */\r\n.Navigation.has-results {\r\n	width: 300px;\r\n	height: 360px;\r\n}\r\n\r\n.Navigation.has-results .content {\r\n	height: calc(100% - 37px);\r\n	background: #f4f4f4;\r\n}\r\n\r\n.Navigation.has-results .search-container {\r\n	height: 27px;\r\n	padding: 3px 5px;\r\n}\r\n\r\n.Navigation.has-results .search-type {\r\n	width: 49px;\r\n	height: 20px;\r\n	font-size: 12px;\r\n	line-height: 16px;\r\n	margin-right: 4px;\r\n}\r\n\r\n.Navigation.has-results .search-left {\r\n	left: 57px;\r\n	top: 4px;\r\n}\r\n\r\n.Navigation.has-results .search-middle {\r\n	left: 60px;\r\n	right: 64px;\r\n	top: 4px;\r\n}\r\n\r\n.Navigation.has-results .search-right {\r\n	right: 61px;\r\n	top: 4px;\r\n}\r\n\r\n.Navigation.has-results .search-input {\r\n	left: 60px;\r\n	right: 64px;\r\n	top: 4px;\r\n	height: 19px;\r\n	font-size: 12px;\r\n	padding: 0 4px;\r\n}\r\n\r\n.Navigation.has-results .search-button {\r\n	right: 31px;\r\n	top: 4px;\r\n	width: 33px;\r\n	height: 20px;\r\n}\r\n\r\n.Navigation.has-results .folder-button {\r\n	display: block;\r\n	right: 4px;\r\n	top: 4px;\r\n	width: 25px;\r\n	height: 20px;\r\n}\r\n\r\n.Navigation .result-view {\r\n	position: relative;\r\n	flex: 1;\r\n	min-height: 0;\r\n	background: #f4f4f4;\r\n	border-top: none;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n}\r\n\r\n.Navigation .result-header {\r\n	position: relative;\r\n	flex: 0 0 18px;\r\n	height: 18px;\r\n	line-height: 18px;\r\n	padding: 0 4px;\r\n	box-sizing: border-box;\r\n	border-top: 1px solid #d7d7d7;\r\n	border-bottom: none;\r\n	background: #f4f4f4;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n\r\n.Navigation .selected-result-link {\r\n	position: absolute;\r\n	left: 142px;\r\n	top: 0;\r\n	right: 3px;\r\n	height: 18px;\r\n	line-height: 18px;\r\n	color: #0033cc;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n.Navigation .result-body {\r\n	flex: 1;\r\n	min-height: 0;\r\n	display: flex;\r\n	border-top: none;\r\n	border-bottom: none;\r\n	background: #ffffff;\r\n}\r\n\r\n.Navigation .result-left-panel {\r\n	width: 139px;\r\n	flex: 0 0 139px;\r\n	height: 100%;\r\n	background: #ffffff;\r\n	border-right: 1px solid #b9b9b9;\r\n	overflow-y: auto;\r\n	overflow-x: hidden;\r\n	box-sizing: border-box;\r\n}\r\n\r\n.Navigation .result-right-panel {\r\n	flex: 1;\r\n	min-width: 0;\r\n	height: 100%;\r\n	display: flex;\r\n	flex-direction: column;\r\n	background: #f4f4f4;\r\n	box-sizing: border-box;\r\n}\r\n\r\n.Navigation .result-detail-panel {\r\n	flex: 1;\r\n	min-height: 0;\r\n	position: relative;\r\n	background: #f4f4f4;\r\n	overflow: hidden;\r\n}\r\n\r\n.Navigation .detail-content {\r\n	position: relative;\r\n	display: none;\r\n	height: 100%;\r\n	box-sizing: border-box;\r\n	padding: 3px 3px 2px 3px;\r\n}\r\n\r\n.Navigation .result-detail-panel.has-selection .detail-content {\r\n	display: block;\r\n}\r\n\r\n.Navigation .detail-title-row {\r\n	display: none;\r\n}\r\n\r\n.Navigation .detail-main {\r\n	height: 84px;\r\n	min-height: 84px;\r\n	display: flex;\r\n}\r\n\r\n.Navigation .detail-text {\r\n	flex: 1;\r\n	min-width: 0;\r\n	padding-left: 2px;\r\n	padding-top: 0;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	color: #3333cc;\r\n	white-space: pre-line;\r\n	overflow: hidden;\r\n}\r\n\r\n.Navigation .detail-preview {\r\n	width: 60px;\r\n	min-width: 60px;\r\n	padding-top: 0;\r\n	text-align: center;\r\n	box-sizing: border-box;\r\n}\r\n\r\n.Navigation .detail-sprite-wrap {\r\n	width: 58px;\r\n	height: 58px;\r\n	position: relative;\r\n	margin: 0 auto 2px auto;\r\n	overflow: visible;\r\n}\r\n\r\n.Navigation .detail-sprite-fallback {\r\n	font-size: 0;\r\n	line-height: 0;\r\n	color: transparent;\r\n}\r\n\r\n.Navigation .detail-map-preview {\r\n	width: 44px;\r\n	height: 44px;\r\n	margin: 0 auto;\r\n	border: 1px solid #666;\r\n	background: #000;\r\n	overflow: hidden;\r\n}\r\n\r\n.Navigation .detail-map-list {\r\n	position: absolute;\r\n	left: 3px;\r\n	right: 3px;\r\n	top: 88px;\r\n	bottom: 3px;\r\n	background: #ffffff;\r\n	border: 1px solid #c4c4c4;\r\n	overflow-y: auto;\r\n	overflow-x: hidden;\r\n	box-sizing: border-box;\r\n}\r\n\r\n.Navigation .spawn-row {\r\n	height: 16px;\r\n	line-height: 16px;\r\n	font-size: 11px;\r\n	padding: 0 2px;\r\n	box-sizing: border-box;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n.Navigation .result-action-row {\r\n	position: relative;\r\n	flex: 0 0 61px;\r\n	height: 61px;\r\n	padding: 0;\r\n	box-sizing: border-box;\r\n	background: #f4f4f4;\r\n	border-top: 1px solid #c9c9c9;\r\n}\r\n\r\n.Navigation .result-services-checkbox {\r\n	position: absolute;\r\n	left: 4px;\r\n	top: 3px;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	font-size: 11px;\r\n	color: #000;\r\n}\r\n\r\n.Navigation .result-services-checkbox input {\r\n	vertical-align: middle;\r\n	margin: 0 2px 0 0;\r\n}\r\n\r\n.Navigation .nav-action,\r\n.Navigation .move-action {\r\n	position: absolute;\r\n	display: inline-flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	gap: 2px;\r\n	height: 18px;\r\n	font-size: 11px;\r\n	line-height: 16px;\r\n	padding: 0 3px;\r\n	border: 1px solid #9b9b9b;\r\n	border-radius: 2px;\r\n	background: linear-gradient(#ffffff, #e0e0e0);\r\n	box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.8);\r\n	color: #244a9a;\r\n	cursor: pointer;\r\n	box-sizing: border-box;\r\n}\r\n\r\n.Navigation .share-action {\r\n	left: 4px;\r\n	top: 22px;\r\n	width: 59px;\r\n}\r\n\r\n.Navigation .find-action {\r\n	right: 4px;\r\n	top: 22px;\r\n	width: 59px;\r\n}\r\n\r\n.Navigation .move-action {\r\n	left: 3px;\r\n	right: 3px;\r\n	top: auto;\r\n	bottom: 3px;\r\n	width: auto;\r\n	height: 20px;\r\n	font-weight: normal;\r\n	font-size: 12px;\r\n	color: #3333cc;\r\n}\r\n\r\n.Navigation.has-results .footer {\r\n	height: 20px;\r\n}\r\n\r\n.Navigation.has-results .coordinates-bar {\r\n	display: none;\r\n}\r\n\r\n/* -------------------------------------------------------------------------\r\n * Result-panel final fix: keep the small map preview above the spawn list\r\n * and keep enough room for the monster sprite + map thumbnail. This prevents\r\n * the map thumbnail from underlapping/being covered by the spawn list.\r\n * ------------------------------------------------------------------------- */\r\n.Navigation.has-results {\r\n	width: 300px;\r\n	height: 360px;\r\n}\r\n\r\n.Navigation .detail-main {\r\n	height: 112px;\r\n	min-height: 112px;\r\n	display: flex;\r\n}\r\n\r\n.Navigation .detail-preview {\r\n	width: 62px;\r\n	min-width: 62px;\r\n	padding-top: 0;\r\n	text-align: center;\r\n	box-sizing: border-box;\r\n}\r\n\r\n.Navigation .detail-sprite-wrap {\r\n	width: 58px;\r\n	height: 58px;\r\n	position: relative;\r\n	margin: 0 auto 3px auto;\r\n	overflow: visible;\r\n}\r\n\r\n.Navigation .detail-sprite-canvas {\r\n	width: 58px;\r\n	height: 58px;\r\n	display: block;\r\n}\r\n\r\n.Navigation .detail-map-preview {\r\n	width: 44px;\r\n	height: 44px;\r\n	margin: 0 auto;\r\n	border: 1px solid #666;\r\n	background: #000;\r\n	overflow: hidden;\r\n	box-sizing: border-box;\r\n}\r\n\r\n.Navigation .detail-map-list {\r\n	top: 116px;\r\n	left: 3px;\r\n	right: 3px;\r\n	bottom: 3px;\r\n	z-index: 1;\r\n}\r\n\r\n.Navigation .detail-map-preview {\r\n	position: relative;\r\n	z-index: 2;\r\n}\r\n\r\n.Navigation .detail-text {\r\n	padding-top: 1px;\r\n}\r\n\r\n/* --- official minimize + badge cleanup overrides --- */\r\n.Navigation {\r\n	overflow: hidden;\r\n}\r\n\r\n.Navigation.minimized {\r\n	width: 158px !important;\r\n	height: auto !important;\r\n	background: rgba(246, 246, 246, 0.82) !important;\r\n	border: 1px solid rgba(85, 85, 85, 0.45) !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n.Navigation.minimized .titlebar {\r\n	width: 100% !important;\r\n}\r\n\r\n.Navigation.minimized .mini-content {\r\n	display: block !important;\r\n	min-height: 32px !important;\r\n	padding: 2px 4px 4px 10px !important;\r\n	background: rgba(246, 246, 246, 0.82) !important;\r\n	border-top: none !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n.Navigation.minimized .mini-current,\r\n.Navigation.minimized .mini-target {\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n.Navigation.minimized .mini-current::before {\r\n	content: '◆' !important;\r\n	position: absolute;\r\n	margin-left: -10px;\r\n	margin-top: 0;\r\n	width: auto;\r\n	height: auto;\r\n	border: none;\r\n	background: transparent;\r\n	color: #2b73d6;\r\n	font-size: 9px;\r\n	line-height: 14px;\r\n}\r\n\r\n.Navigation.minimized .mini-target::before {\r\n	content: '>' !important;\r\n	margin-right: 1px;\r\n	font-weight: bold;\r\n}\r\n\r\n.Navigation .official-type-badge {\r\n	width: 13px;\r\n	height: 13px;\r\n	min-width: 13px;\r\n	font-size: 10px;\r\n	line-height: 11px;\r\n}\r\n\r\n.Navigation .official-type-badge.mob_icon {\r\n	border-color: #b70000 !important;\r\n	background-color: #ffdede !important;\r\n	color: #d60000 !important;\r\n}\r\n\r\n.Navigation .official-type-badge.npc_icon {\r\n	border-color: #69a6ff !important;\r\n	background-color: #e9f3ff !important;\r\n	color: #5fa6ff !important;\r\n}\r\n\r\n.Navigation .official-type-badge.map_icon {\r\n	border-color: #0f8d25 !important;\r\n	background-color: #e5ffe8 !important;\r\n	color: #1a9c35 !important;\r\n}\r\n\r\n.Navigation .result-view .npc_icon,\r\n.Navigation .detail-type-badge.npc_icon,\r\n.Navigation .spawn-type.npc_icon {\r\n	color: #5fa6ff !important;\r\n}\r\n\r\n.Navigation .result-view .map_icon,\r\n.Navigation .detail-type-badge.map_icon,\r\n.Navigation .spawn-type.map_icon {\r\n	color: #1a9c35 !important;\r\n}\r\n\r\n.Navigation .result-action-row .nav-action,\r\n.Navigation .result-action-row .move-action {\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	background-color: transparent !important;\r\n}\r\n\r\n/* --- Navigation final runtime fixes --- */\r\n.Navigation {\r\n	width: 300px !important;\r\n	height: 320px !important;\r\n	overflow: hidden;\r\n}\r\n\r\n.Navigation.has-results {\r\n	width: 300px !important;\r\n	height: 360px !important;\r\n}\r\n\r\n.Navigation .content,\r\n.Navigation.has-results .content {\r\n	height: calc(100% - 37px) !important;\r\n}\r\n\r\n.Navigation.minimized {\r\n	width: 158px !important;\r\n	height: auto !important;\r\n}\r\n\r\n.Navigation .official-type-badge.grf-loaded .official-type-text {\r\n	display: none !important;\r\n}\r\n\r\n.Navigation .official-type-badge.mob_icon,\r\n.Navigation .official-type-badge.mob_icon .official-type-text {\r\n	border-color: #b70000 !important;\r\n	background-color: #ffdede !important;\r\n	color: #d60000 !important;\r\n}\r\n\r\n.Navigation .official-type-badge.npc_icon,\r\n.Navigation .official-type-badge.npc_icon .official-type-text {\r\n	border-color: #69a6ff !important;\r\n	background-color: #e9f3ff !important;\r\n	color: #5fa6ff !important;\r\n}\r\n\r\n.Navigation .official-type-badge.map_icon,\r\n.Navigation .official-type-badge.map_icon .official-type-text {\r\n	border-color: #0f8d25 !important;\r\n	background-color: #e5ffe8 !important;\r\n	color: #1a9c35 !important;\r\n}\r\n\r\n.Navigation .detail-main {\r\n	height: 112px !important;\r\n	min-height: 112px !important;\r\n}\r\n\r\n.Navigation .detail-map-list {\r\n	top: 116px !important;\r\n}\r\n\r\n/* --- Official compact Navigation result window override --- */\r\n.Navigation.has-results {\r\n	width: 270px !important;\r\n	height: 336px !important;\r\n	background: #f4f4f4 !important;\r\n}\r\n\r\n.Navigation.has-results .content {\r\n	height: calc(100% - 37px) !important;\r\n	background: #f4f4f4 !important;\r\n	border-left: 1px solid #b8b8b8 !important;\r\n	border-right: 1px solid #b8b8b8 !important;\r\n	border-bottom: none !important;\r\n}\r\n\r\n.Navigation.has-results .search-container {\r\n	height: 27px !important;\r\n	padding: 3px 4px !important;\r\n	background: #f4f4f4 !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n.Navigation.has-results .search-type {\r\n	position: relative !important;\r\n	left: 0 !important;\r\n	top: 0 !important;\r\n	width: 54px !important;\r\n	height: 20px !important;\r\n	margin: 0 3px 0 0 !important;\r\n	font-size: 11px !important;\r\n	line-height: 18px !important;\r\n	padding: 0 0 0 4px !important;\r\n	border: 1px solid #b8b8b8 !important;\r\n	background: #ffffff !important;\r\n	color: #000 !important;\r\n	text-transform: lowercase !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n.Navigation.has-results .search-left {\r\n	left: 58px !important;\r\n	top: 4px !important;\r\n	height: 20px !important;\r\n}\r\n\r\n.Navigation.has-results .search-middle {\r\n	left: 61px !important;\r\n	right: 62px !important;\r\n	top: 4px !important;\r\n	height: 20px !important;\r\n}\r\n\r\n.Navigation.has-results .search-right {\r\n	right: 59px !important;\r\n	top: 4px !important;\r\n	height: 20px !important;\r\n}\r\n\r\n.Navigation.has-results .search-input {\r\n	left: 61px !important;\r\n	right: 62px !important;\r\n	top: 4px !important;\r\n	height: 19px !important;\r\n	padding: 0 4px !important;\r\n	font-size: 11px !important;\r\n	line-height: 19px !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n.Navigation.has-results .search-button {\r\n	right: 30px !important;\r\n	top: 4px !important;\r\n	width: 28px !important;\r\n	height: 20px !important;\r\n}\r\n\r\n.Navigation.has-results .folder-button {\r\n	display: block !important;\r\n	right: 3px !important;\r\n	top: 4px !important;\r\n	width: 26px !important;\r\n	height: 20px !important;\r\n}\r\n\r\n.Navigation.has-results .result-view {\r\n	position: relative !important;\r\n	flex: 1 1 auto !important;\r\n	min-height: 0 !important;\r\n	background: #f4f4f4 !important;\r\n	border: none !important;\r\n	font-size: 11px !important;\r\n	line-height: 14px !important;\r\n}\r\n\r\n.Navigation.has-results .result-header {\r\n	position: relative !important;\r\n	flex: 0 0 18px !important;\r\n	height: 18px !important;\r\n	line-height: 18px !important;\r\n	padding: 0 3px !important;\r\n	background: #f4f4f4 !important;\r\n	border-top: none !important;\r\n	border-bottom: none !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n.Navigation.has-results .official-search-result-icon {\r\n	width: 12px !important;\r\n	height: 12px !important;\r\n	margin: 2px 2px 0 0 !important;\r\n}\r\n\r\n.Navigation.has-results .selected-result-link {\r\n	left: 139px !important;\r\n	right: 2px !important;\r\n	font-size: 11px !important;\r\n	color: #0033cc !important;\r\n}\r\n\r\n.Navigation.has-results .result-body {\r\n	flex: 1 1 auto !important;\r\n	min-height: 0 !important;\r\n	display: flex !important;\r\n	background: #ffffff !important;\r\n	border-top: none !important;\r\n	border-bottom: 1px solid #c7c7c7 !important;\r\n}\r\n\r\n.Navigation.has-results .result-left-panel {\r\n	width: 138px !important;\r\n	flex: 0 0 138px !important;\r\n	height: 100% !important;\r\n	background: #ffffff !important;\r\n	border-right: 1px solid #b6b6b6 !important;\r\n	box-sizing: border-box !important;\r\n	overflow-y: auto !important;\r\n	overflow-x: hidden !important;\r\n}\r\n\r\n.Navigation.has-results .result-right-panel {\r\n	flex: 1 1 auto !important;\r\n	min-width: 0 !important;\r\n	height: 100% !important;\r\n	display: flex !important;\r\n	flex-direction: column !important;\r\n	background: #f4f4f4 !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n.Navigation.has-results .result-view .result-item {\r\n	height: 16px !important;\r\n	line-height: 16px !important;\r\n	padding: 0 1px !important;\r\n	font-size: 11px !important;\r\n	white-space: nowrap !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n.Navigation.has-results .result-view .result-name,\r\n.Navigation.has-results .result-amount {\r\n	font-size: 11px !important;\r\n	line-height: 16px !important;\r\n	color: #000 !important;\r\n}\r\n\r\n.Navigation.has-results .result-amount {\r\n	flex: 0 0 auto !important;\r\n	margin-right: 0 !important;\r\n}\r\n\r\n.Navigation.has-results .official-type-badge {\r\n	width: 12px !important;\r\n	height: 12px !important;\r\n	min-width: 12px !important;\r\n	margin-right: 0 !important;\r\n	font-size: 10px !important;\r\n	line-height: 10px !important;\r\n	position: relative !important;\r\n	top: 1px !important;\r\n}\r\n\r\n.Navigation.has-results .result-detail-panel {\r\n	flex: 1 1 auto !important;\r\n	min-height: 0 !important;\r\n	position: relative !important;\r\n	background: #f4f4f4 !important;\r\n	overflow: hidden !important;\r\n}\r\n\r\n.Navigation.has-results .detail-content {\r\n	position: relative !important;\r\n	display: none !important;\r\n	height: 100% !important;\r\n	padding: 1px 3px 2px 3px !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n.Navigation.has-results .result-detail-panel.has-selection .detail-content {\r\n	display: block !important;\r\n}\r\n\r\n.Navigation.has-results .detail-title-row {\r\n	display: none !important;\r\n}\r\n\r\n.Navigation.has-results .detail-main {\r\n	height: 99px !important;\r\n	min-height: 99px !important;\r\n	display: flex !important;\r\n}\r\n\r\n.Navigation.has-results .detail-text {\r\n	flex: 1 1 auto !important;\r\n	min-width: 0 !important;\r\n	padding: 0 0 0 1px !important;\r\n	font-size: 11px !important;\r\n	line-height: 14px !important;\r\n	color: #3333cc !important;\r\n	white-space: pre-line !important;\r\n	overflow: hidden !important;\r\n}\r\n\r\n.Navigation.has-results .detail-preview {\r\n	width: 58px !important;\r\n	min-width: 58px !important;\r\n	padding-top: 0 !important;\r\n	text-align: center !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n.Navigation.has-results .detail-sprite-wrap {\r\n	width: 58px !important;\r\n	height: 52px !important;\r\n	position: relative !important;\r\n	margin: 0 auto 1px auto !important;\r\n	overflow: visible !important;\r\n}\r\n\r\n.Navigation.has-results .detail-sprite-canvas {\r\n	width: 58px !important;\r\n	height: 58px !important;\r\n	display: block !important;\r\n}\r\n\r\n.Navigation.has-results .detail-map-preview {\r\n	width: 44px !important;\r\n	height: 44px !important;\r\n	margin: 0 auto !important;\r\n	border: 1px solid #555 !important;\r\n	background: #000 !important;\r\n	box-sizing: border-box !important;\r\n	overflow: hidden !important;\r\n}\r\n\r\n.Navigation.has-results .detail-map-list {\r\n	position: absolute !important;\r\n	left: 3px !important;\r\n	right: 3px !important;\r\n	top: 102px !important;\r\n	bottom: 3px !important;\r\n	background: #ffffff !important;\r\n	border: 1px solid #c4c4c4 !important;\r\n	overflow-y: auto !important;\r\n	overflow-x: hidden !important;\r\n	box-sizing: border-box !important;\r\n	z-index: 1 !important;\r\n}\r\n\r\n.Navigation.has-results .spawn-row {\r\n	height: 16px !important;\r\n	line-height: 16px !important;\r\n	font-size: 11px !important;\r\n	padding: 0 1px !important;\r\n	box-sizing: border-box !important;\r\n	white-space: nowrap !important;\r\n	overflow: hidden !important;\r\n	text-overflow: ellipsis !important;\r\n}\r\n\r\n.Navigation.has-results .spawn-row .official-type-badge {\r\n	top: 1px !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row {\r\n	position: relative !important;\r\n	flex: 0 0 55px !important;\r\n	height: 55px !important;\r\n	padding: 0 !important;\r\n	background: #f4f4f4 !important;\r\n	border-top: none !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n.Navigation.has-results .result-services-checkbox {\r\n	left: 5px !important;\r\n	top: 1px !important;\r\n	height: 16px !important;\r\n	line-height: 16px !important;\r\n	font-size: 11px !important;\r\n}\r\n\r\n.Navigation.has-results .nav-action,\r\n.Navigation.has-results .move-action {\r\n	height: 19px !important;\r\n	font-size: 11px !important;\r\n	line-height: 17px !important;\r\n	padding: 0 3px !important;\r\n	border: none !important;\r\n	border-radius: 0 !important;\r\n	background-color: transparent !important;\r\n	box-shadow: none !important;\r\n	color: #244a9a !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n.Navigation.has-results .share-action {\r\n	left: 3px !important;\r\n	top: 20px !important;\r\n	width: 58px !important;\r\n}\r\n\r\n.Navigation.has-results .find-action {\r\n	right: 3px !important;\r\n	top: 20px !important;\r\n	width: 58px !important;\r\n}\r\n\r\n.Navigation.has-results .move-action {\r\n	left: 3px !important;\r\n	right: 3px !important;\r\n	top: auto !important;\r\n	bottom: 2px !important;\r\n	height: 20px !important;\r\n	width: auto !important;\r\n	font-size: 12px !important;\r\n	font-weight: normal !important;\r\n	color: #3333cc !important;\r\n}\r\n\r\n.Navigation.has-results .footer {\r\n	height: 20px !important;\r\n	background: #f4f4f4 !important;\r\n	border-top: 1px solid #d7d7d7 !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n.Navigation.has-results .coordinates-bar {\r\n	display: none !important;\r\n}\r\n\r\n.Navigation .footer-actions {\r\n	display: none;\r\n}\r\n\r\n.Navigation.has-results .footer-actions {\r\n	display: flex !important;\r\n	position: absolute !important;\r\n	right: 4px !important;\r\n	top: 1px !important;\r\n	height: 18px !important;\r\n	gap: 3px !important;\r\n	align-items: center !important;\r\n	z-index: 3 !important;\r\n}\r\n\r\n.Navigation.has-results .footer-worldmap-button,\r\n.Navigation.has-results .footer-navi-button {\r\n	width: 28px !important;\r\n	height: 18px !important;\r\n	padding: 0 !important;\r\n	border: 1px solid #9b9b9b !important;\r\n	border-radius: 2px !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-color: #ededed !important;\r\n	box-sizing: border-box !important;\r\n	cursor: pointer !important;\r\n}\r\n\r\n.Navigation.has-results .footer-navi-button {\r\n	position: relative !important;\r\n	background: linear-gradient(#ffffff, #e0e0e0) !important;\r\n}\r\n\r\n.Navigation.has-results .footer-navi-button::before {\r\n	content: '' !important;\r\n	position: absolute !important;\r\n	left: 8px !important;\r\n	top: 3px !important;\r\n	width: 0 !important;\r\n	height: 0 !important;\r\n	border-left: 6px solid transparent !important;\r\n	border-right: 6px solid transparent !important;\r\n	border-bottom: 10px solid #f0c845 !important;\r\n}\r\n\r\n.Navigation.has-results .footer-navi-button::after {\r\n	content: '' !important;\r\n	position: absolute !important;\r\n	left: 9px !important;\r\n	top: 4px !important;\r\n	width: 10px !important;\r\n	height: 10px !important;\r\n	border-left: 1px solid rgba(255, 255, 255, 0.8) !important;\r\n	transform: rotate(0deg) !important;\r\n}\r\n\r\n/* -------------------------------------------------------------------------\r\n * Final official-navigation fixes (pass 2)\r\n * ---------------------------------------------------------------------- */\r\n.Navigation.has-results .result-body,\r\n.Navigation.has-results .result-right-panel,\r\n.Navigation.has-results .result-detail-panel,\r\n.Navigation.has-results .detail-content {\r\n	overflow: hidden !important;\r\n}\r\n\r\n.Navigation.has-results .result-left-panel {\r\n	scrollbar-gutter: stable;\r\n}\r\n\r\n.Navigation.has-results .result-view .results-list {\r\n	display: block !important;\r\n	margin: 0 !important;\r\n	padding: 0 !important;\r\n}\r\n\r\n.Navigation.has-results .detail-map-list {\r\n	scrollbar-gutter: stable;\r\n}\r\n\r\n.Navigation .nav-action,\r\n.Navigation .move-action,\r\n.Navigation .footer-detaillist-button,\r\n.Navigation .footer-roadicon-button {\r\n	display: block;\r\n	background-repeat: no-repeat;\r\n	background-position: center center;\r\n	background-color: transparent;\r\n	border: none;\r\n	padding: 0;\r\n}\r\n\r\n.Navigation .nav-action::before,\r\n.Navigation .nav-action::after,\r\n.Navigation .move-action::before,\r\n.Navigation .move-action::after,\r\n.Navigation .footer-roadicon-button::before,\r\n.Navigation .footer-roadicon-button::after {\r\n	content: none !important;\r\n	display: none !important;\r\n}\r\n\r\n.Navigation .nav-action .button-icon,\r\n.Navigation .move-action .button-icon {\r\n	display: none !important;\r\n}\r\n\r\n.Navigation.has-results .nav-action,\r\n.Navigation.has-results .move-action {\r\n	border: none !important;\r\n	border-radius: 0 !important;\r\n	background-color: transparent !important;\r\n	box-shadow: none !important;\r\n	padding: 0 !important;\r\n}\r\n\r\n.Navigation.has-results .share-action {\r\n	left: 3px !important;\r\n	top: 20px !important;\r\n	width: 58px !important;\r\n	height: 19px !important;\r\n}\r\n\r\n.Navigation.has-results .find-action {\r\n	right: 3px !important;\r\n	top: 20px !important;\r\n	width: 58px !important;\r\n	height: 19px !important;\r\n}\r\n\r\n.Navigation.has-results .move-action {\r\n	left: 3px !important;\r\n	right: 3px !important;\r\n	bottom: 2px !important;\r\n	width: auto !important;\r\n	height: 20px !important;\r\n}\r\n\r\n.Navigation .footer-actions {\r\n	display: none;\r\n}\r\n\r\n.Navigation.has-results .footer-actions {\r\n	display: flex !important;\r\n	position: absolute !important;\r\n	right: 4px !important;\r\n	top: 1px !important;\r\n	height: 18px !important;\r\n	gap: 3px !important;\r\n	align-items: center !important;\r\n	z-index: 3 !important;\r\n}\r\n\r\n.Navigation.has-results .footer-detaillist-button,\r\n.Navigation.has-results .footer-roadicon-button {\r\n	width: 28px !important;\r\n	height: 18px !important;\r\n	box-sizing: border-box !important;\r\n	cursor: pointer !important;\r\n}\r\n\r\n.Navigation .official-type-badge.grf-loaded {\r\n	border: none !important;\r\n	background-color: transparent !important;\r\n}\r\n\r\n/* official navigation_interface3 scrollbars */\r\n.Navigation .results-list::-webkit-scrollbar,\r\n.Navigation .detail-map-list::-webkit-scrollbar {\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n\r\n.Navigation .results-list::-webkit-scrollbar-corner,\r\n.Navigation .detail-map-list::-webkit-scrollbar-corner {\r\n	display: none;\r\n}\r\n\r\n.Navigation .results-list::-webkit-scrollbar-button:vertical:decrement,\r\n.Navigation .detail-map-list::-webkit-scrollbar-button:vertical:decrement {\r\n	background: var(--nav-scroll-up) center center no-repeat;\r\n	height: 14px;\r\n	width: 14px;\r\n	background-color: transparent;\r\n}\r\n\r\n.Navigation .results-list::-webkit-scrollbar-button:vertical:increment,\r\n.Navigation .detail-map-list::-webkit-scrollbar-button:vertical:increment {\r\n	background: var(--nav-scroll-down) center center no-repeat;\r\n	height: 14px;\r\n	width: 14px;\r\n	background-color: transparent;\r\n}\r\n\r\n.Navigation .results-list::-webkit-scrollbar-track,\r\n.Navigation .detail-map-list::-webkit-scrollbar-track,\r\n.Navigation .results-list::-webkit-scrollbar-track-piece,\r\n.Navigation .detail-map-list::-webkit-scrollbar-track-piece {\r\n	background: var(--nav-bar-mid) center repeat-y;\r\n	background-color: transparent;\r\n}\r\n\r\n.Navigation .results-list::-webkit-scrollbar-thumb:vertical,\r\n.Navigation .detail-map-list::-webkit-scrollbar-thumb:vertical {\r\n	background: var(--nav-scroll-mid) center repeat-y;\r\n	background-color: transparent;\r\n	min-height: 18px;\r\n	border: none;\r\n}\r\n\r\n.Navigation .results-list,\r\n.Navigation .detail-map-list {\r\n	scrollbar-color: #8ba9d6 transparent;\r\n	scrollbar-width: thin;\r\n}\r\n\r\n/* official map-click / route view */\r\n.Navigation:not(.has-results) .content {\r\n	background: #f4f4f4 !important;\r\n}\r\n\r\n.Navigation:not(.has-results) .map-container {\r\n	flex: 1 1 auto !important;\r\n	min-height: 0 !important;\r\n	display: flex !important;\r\n	align-items: stretch !important;\r\n	padding: 0 4px 0 4px !important;\r\n	background: #f4f4f4 !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n.Navigation:not(.has-results) .map-container .services-toggle-container,\r\n.Navigation:not(.has-results) .location-title {\r\n	display: none !important;\r\n}\r\n\r\n.Navigation:not(.has-results) .map-display {\r\n	width: calc(100% - 8px) !important;\r\n	height: calc(100% - 2px) !important;\r\n	margin: 0 4px 0 4px !important;\r\n	position: relative !important;\r\n	background: #000000 !important;\r\n	border: 1px solid #1d1d1d !important;\r\n	box-shadow: none !important;\r\n	overflow: hidden !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n.Navigation:not(.has-results) .map-display canvas {\r\n	width: 100% !important;\r\n	height: 100% !important;\r\n	display: block !important;\r\n}\r\n\r\n.Navigation:not(.has-results) .coordinates-bar {\r\n	display: none !important;\r\n}\r\n\r\n.Navigation:not(.has-results) .footer {\r\n	height: 20px !important;\r\n	background: #f4f4f4 !important;\r\n	border-top: 1px solid #d7d7d7 !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n.Navigation:not(.has-results) .footer-actions {\r\n	display: flex !important;\r\n	position: absolute !important;\r\n	right: 4px !important;\r\n	top: 1px !important;\r\n	height: 18px !important;\r\n	gap: 3px !important;\r\n	align-items: center !important;\r\n	z-index: 3 !important;\r\n}\r\n\r\n.Navigation:not(.has-results) .footer-detaillist-button,\r\n.Navigation:not(.has-results) .footer-roadicon-button {\r\n	display: block !important;\r\n	width: 28px !important;\r\n	height: 18px !important;\r\n	border: none !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-color: transparent !important;\r\n	box-sizing: border-box !important;\r\n	cursor: pointer !important;\r\n}\r\n\r\n/* v11: official action buttons + no left result scrollbar */\r\n.Navigation.has-results .result-action-row {\r\n	flex: 0 0 55px !important;\r\n	height: 55px !important;\r\n	overflow: visible !important;\r\n	z-index: 5 !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row .nav-action,\r\n.Navigation.has-results .result-action-row .move-action {\r\n	position: absolute !important;\r\n	display: block !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-color: transparent !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	padding: 0 !important;\r\n	box-sizing: border-box !important;\r\n	cursor: pointer !important;\r\n	z-index: 6 !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row .share-action {\r\n	left: 3px !important;\r\n	top: 20px !important;\r\n	width: 58px !important;\r\n	height: 19px !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row .find-action {\r\n	right: 3px !important;\r\n	top: 20px !important;\r\n	width: 58px !important;\r\n	height: 19px !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row .move-action {\r\n	left: 3px !important;\r\n	right: 3px !important;\r\n	bottom: 2px !important;\r\n	width: auto !important;\r\n	height: 20px !important;\r\n}\r\n\r\n.Navigation.has-results .result-left-panel {\r\n	overflow: hidden !important;\r\n	scrollbar-gutter: auto !important;\r\n}\r\n\r\n.Navigation.has-results .result-view .results-list {\r\n	height: 100% !important;\r\n	overflow: hidden !important;\r\n	scrollbar-width: none !important;\r\n}\r\n\r\n.Navigation.has-results .result-view .results-list::-webkit-scrollbar {\r\n	width: 0 !important;\r\n	height: 0 !important;\r\n	display: none !important;\r\n}\r\n\r\n/* v12: remove MOVE button, keep only Share + Find, hide all left scrollbars */\r\n.Navigation .move-action,\r\n.Navigation.has-results .move-action {\r\n	display: none !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row {\r\n	flex: 0 0 42px !important;\r\n	height: 42px !important;\r\n	overflow: visible !important;\r\n	z-index: 5 !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row .share-action {\r\n	left: 3px !important;\r\n	top: 20px !important;\r\n	width: 58px !important;\r\n	height: 19px !important;\r\n	display: block !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row .find-action {\r\n	right: 3px !important;\r\n	top: 20px !important;\r\n	width: 58px !important;\r\n	height: 19px !important;\r\n	display: block !important;\r\n}\r\n\r\n.Navigation.has-results .result-left-panel,\r\n.Navigation.has-results .result-left-panel *,\r\n.Navigation.has-results .result-view .results-list {\r\n	overflow: hidden !important;\r\n	scrollbar-width: none !important;\r\n	-ms-overflow-style: none !important;\r\n}\r\n\r\n.Navigation.has-results .result-left-panel::-webkit-scrollbar,\r\n.Navigation.has-results .result-left-panel *::-webkit-scrollbar,\r\n.Navigation.has-results .result-view .results-list::-webkit-scrollbar {\r\n	width: 0 !important;\r\n	height: 0 !important;\r\n	display: none !important;\r\n}\r\n\r\n/* Only the right spawn/detail list keeps the official scrollbar. */\r\n.Navigation.has-results .detail-map-list {\r\n	overflow-y: auto !important;\r\n	overflow-x: hidden !important;\r\n}\r\n\r\n/* v12: official road/footprint icon selector */\r\n.Navigation .roadicon-selector {\r\n	display: none;\r\n	position: absolute;\r\n	right: 3px;\r\n	bottom: 20px;\r\n	width: 132px;\r\n	height: 67px;\r\n	background-repeat: no-repeat;\r\n	background-position: center center;\r\n	background-color: transparent;\r\n	z-index: 100;\r\n}\r\n\r\n.Navigation .roadicon-selector.open {\r\n	display: block !important;\r\n}\r\n\r\n.Navigation .roadicon-choice {\r\n	position: absolute;\r\n	width: 28px;\r\n	height: 28px;\r\n	background-repeat: no-repeat;\r\n	background-position: center center;\r\n	background-color: transparent;\r\n	border: none;\r\n	padding: 0;\r\n	cursor: pointer;\r\n}\r\n\r\n.Navigation .roadicon-choice.selected {\r\n	filter: brightness(1.08);\r\n}\r\n\r\n.Navigation .roadicon-choice-1 {\r\n	left: 8px;\r\n	top: 6px;\r\n}\r\n.Navigation .roadicon-choice-2 {\r\n	left: 37px;\r\n	top: 6px;\r\n}\r\n.Navigation .roadicon-choice-3 {\r\n	left: 66px;\r\n	top: 6px;\r\n}\r\n.Navigation .roadicon-choice-4 {\r\n	left: 95px;\r\n	top: 6px;\r\n}\r\n.Navigation .roadicon-choice-5 {\r\n	left: 8px;\r\n	top: 35px;\r\n}\r\n.Navigation .roadicon-choice-6 {\r\n	left: 37px;\r\n	top: 35px;\r\n}\r\n.Navigation .roadicon-choice-7 {\r\n	left: 66px;\r\n	top: 35px;\r\n}\r\n.Navigation .roadicon-choice-8 {\r\n	left: 95px;\r\n	top: 35px;\r\n}\r\n\r\n/* v15: final search-panel fixes: one scrollbar, non-overlapping actions, map preview mode */\r\n.Navigation.has-results .result-left-panel,\r\n.Navigation.has-results .result-view .results-list {\r\n	overflow: hidden !important;\r\n	scrollbar-width: none !important;\r\n	-ms-overflow-style: none !important;\r\n	scrollbar-gutter: auto !important;\r\n}\r\n\r\n.Navigation.has-results .result-left-panel::-webkit-scrollbar,\r\n.Navigation.has-results .result-view .results-list::-webkit-scrollbar {\r\n	width: 0 !important;\r\n	height: 0 !important;\r\n	display: none !important;\r\n}\r\n\r\n.Navigation.has-results .result-detail-panel,\r\n.Navigation.has-results .detail-content,\r\n.Navigation.has-results .result-right-panel {\r\n	overflow: hidden !important;\r\n}\r\n\r\n.Navigation.has-results .detail-map-list {\r\n	overflow-y: auto !important;\r\n	overflow-x: hidden !important;\r\n	scrollbar-gutter: auto !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row {\r\n	flex: 0 0 42px !important;\r\n	height: 42px !important;\r\n	position: relative !important;\r\n	overflow: hidden !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row .share-action,\r\n.Navigation.has-results .result-action-row .find-action {\r\n	position: absolute !important;\r\n	display: block !important;\r\n	top: 20px !important;\r\n	width: 56px !important;\r\n	height: 19px !important;\r\n	min-width: 56px !important;\r\n	max-width: 56px !important;\r\n	border: none !important;\r\n	padding: 0 !important;\r\n	margin: 0 !important;\r\n	background-color: transparent !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	box-shadow: none !important;\r\n	z-index: 10 !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row .share-action {\r\n	left: 4px !important;\r\n	right: auto !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row .find-action {\r\n	left: auto !important;\r\n	right: 4px !important;\r\n}\r\n\r\n.Navigation.has-results .result-detail-panel.map-selection .detail-main {\r\n	display: block !important;\r\n	height: 100px !important;\r\n	min-height: 100px !important;\r\n	position: relative !important;\r\n}\r\n\r\n.Navigation.has-results .result-detail-panel.map-selection .detail-text,\r\n.Navigation.has-results .result-detail-panel.map-selection .detail-sprite-wrap {\r\n	display: none !important;\r\n}\r\n\r\n.Navigation.has-results .result-detail-panel.map-selection .detail-preview {\r\n	display: block !important;\r\n	width: 100% !important;\r\n	min-width: 0 !important;\r\n	padding-top: 2px !important;\r\n	text-align: center !important;\r\n}\r\n\r\n.Navigation.has-results .result-detail-panel.map-selection .detail-map-preview {\r\n	width: 88px !important;\r\n	height: 72px !important;\r\n	margin: 4px auto 0 auto !important;\r\n	border: 1px solid #555 !important;\r\n	background: #000 !important;\r\n}\r\n\r\n.Navigation.has-results .result-detail-panel.map-selection .detail-map-preview-img {\r\n	width: 100% !important;\r\n	height: 100% !important;\r\n	object-fit: contain !important;\r\n}\r\n\r\n.Navigation.has-results .result-detail-panel.map-selection .detail-map-list {\r\n	top: 104px !important;\r\n}\r\n\r\n.Navigation .airship-bar {\r\n	width: 100%;\r\n	height: 24px;\r\n	display: flex;\r\n	justify-content: center;\r\n	align-items: flex-start;\r\n	background-color: #f7f7f7;\r\n}\r\n\r\n.Navigation.has-results .airship-bar {\r\n	display: none !important;\r\n}\r\n\r\n.Navigation .airship-move {\r\n	width: 120px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n\r\n/* v16: final official detail layout and single-left-hidden scrollbar */\r\n.Navigation.has-results .result-left-panel {\r\n	overflow: hidden !important;\r\n}\r\n\r\n.Navigation.has-results .result-view {\r\n	overflow: hidden !important;\r\n}\r\n\r\n.Navigation.has-results .result-view .results-list {\r\n	height: 100% !important;\r\n	overflow-y: scroll !important;\r\n	overflow-x: hidden !important;\r\n	scrollbar-width: none !important;\r\n	-ms-overflow-style: none !important;\r\n}\r\n\r\n.Navigation.has-results .result-view .results-list::-webkit-scrollbar {\r\n	width: 0 !important;\r\n	height: 0 !important;\r\n	display: none !important;\r\n}\r\n\r\n.Navigation.has-results .detail-main {\r\n	height: 102px !important;\r\n	min-height: 102px !important;\r\n	display: flex !important;\r\n	align-items: flex-start !important;\r\n}\r\n\r\n.Navigation.has-results .detail-text {\r\n	flex: 1 1 auto !important;\r\n	padding: 1px 0 0 1px !important;\r\n	line-height: 14px !important;\r\n}\r\n\r\n.Navigation.has-results .detail-preview {\r\n	width: 60px !important;\r\n	min-width: 60px !important;\r\n	display: flex !important;\r\n	flex-direction: column !important;\r\n	align-items: center !important;\r\n	justify-content: flex-start !important;\r\n	padding-top: 1px !important;\r\n	gap: 1px !important;\r\n}\r\n\r\n.Navigation.has-results .detail-sprite-wrap {\r\n	width: 58px !important;\r\n	height: 56px !important;\r\n	margin: 0 auto !important;\r\n	overflow: hidden !important;\r\n	display: flex !important;\r\n	align-items: center !important;\r\n	justify-content: center !important;\r\n}\r\n\r\n.Navigation.has-results .detail-sprite-canvas {\r\n	width: 58px !important;\r\n	height: 58px !important;\r\n	display: block !important;\r\n	margin: 0 auto !important;\r\n}\r\n\r\n.Navigation.has-results .detail-map-preview {\r\n	width: 44px !important;\r\n	height: 44px !important;\r\n	margin: 0 auto !important;\r\n	flex: 0 0 auto !important;\r\n}\r\n\r\n.Navigation.has-results .detail-map-list {\r\n	top: 104px !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row {\r\n	position: relative !important;\r\n	height: 42px !important;\r\n	flex: 0 0 42px !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row .share-action,\r\n.Navigation.has-results .result-action-row .find-action {\r\n	position: absolute !important;\r\n	top: 20px !important;\r\n	width: 57px !important;\r\n	height: 19px !important;\r\n	display: block !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row .share-action {\r\n	left: 3px !important;\r\n	right: auto !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row .find-action {\r\n	right: 3px !important;\r\n	left: auto !important;\r\n}\r\n\r\n/* v17: final cleanup for sprite centering, action buttons, and no visible right scrollbar */\r\n.Navigation.has-results .detail-preview {\r\n	width: 58px !important;\r\n	min-width: 58px !important;\r\n	margin-right: 0 !important;\r\n	padding-top: 0 !important;\r\n	gap: 0 !important;\r\n}\r\n\r\n.Navigation.has-results .detail-sprite-wrap {\r\n	width: 58px !important;\r\n	height: 58px !important;\r\n	margin: 0 auto 1px auto !important;\r\n	overflow: hidden !important;\r\n}\r\n\r\n.Navigation.has-results .detail-map-preview {\r\n	width: 44px !important;\r\n	height: 44px !important;\r\n	margin: 0 auto !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row {\r\n	position: relative !important;\r\n	height: 44px !important;\r\n	flex: 0 0 44px !important;\r\n	overflow: hidden !important;\r\n	padding: 0 !important;\r\n}\r\n\r\n.Navigation.has-results .result-services-checkbox {\r\n	left: 4px !important;\r\n	top: 1px !important;\r\n	z-index: 2 !important;\r\n}\r\n\r\n.Navigation.has-results .nav-action,\r\n.Navigation.has-results .result-action-row .share-action,\r\n.Navigation.has-results .result-action-row .find-action {\r\n	position: absolute !important;\r\n	top: 20px !important;\r\n	height: 19px !important;\r\n	width: 58px !important;\r\n	display: block !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: 100% 100% !important;\r\n	overflow: hidden !important;\r\n	z-index: 3 !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row .share-action {\r\n	left: 3px !important;\r\n	right: auto !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row .find-action {\r\n	right: 3px !important;\r\n	left: auto !important;\r\n}\r\n\r\n.Navigation.has-results .detail-map-list {\r\n	overflow-y: auto !important;\r\n	overflow-x: hidden !important;\r\n	scrollbar-width: none !important;\r\n	-ms-overflow-style: none !important;\r\n}\r\n\r\n.Navigation.has-results .detail-map-list::-webkit-scrollbar {\r\n	width: 0 !important;\r\n	height: 0 !important;\r\n	display: none !important;\r\n}\r\n\r\n/* v18: keep minimized Navigation as one compact window even after search results. */\r\n.Navigation.minimized,\r\n.Navigation.minimized.has-results {\r\n	width: 158px !important;\r\n	height: 54px !important;\r\n	min-height: 54px !important;\r\n	max-height: 54px !important;\r\n	overflow: hidden !important;\r\n	background: rgba(246, 246, 246, 0.82) !important;\r\n	border: 1px solid rgba(85, 85, 85, 0.45) !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n.Navigation.minimized .titlebar,\r\n.Navigation.minimized.has-results .titlebar {\r\n	width: 158px !important;\r\n	height: 17px !important;\r\n}\r\n\r\n.Navigation.minimized .content,\r\n.Navigation.minimized.has-results .content,\r\n.Navigation.minimized .footer,\r\n.Navigation.minimized.has-results .footer,\r\n.Navigation.minimized .result-view,\r\n.Navigation.minimized.has-results .result-view {\r\n	display: none !important;\r\n}\r\n\r\n.Navigation.minimized .mini-content,\r\n.Navigation.minimized.has-results .mini-content {\r\n	display: block !important;\r\n	height: 35px !important;\r\n	min-height: 0 !important;\r\n	max-height: 35px !important;\r\n	padding: 2px 4px 3px 10px !important;\r\n	border: none !important;\r\n	overflow: hidden !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n.Navigation.minimized .mini-current,\r\n.Navigation.minimized .mini-target,\r\n.Navigation.minimized.has-results .mini-current,\r\n.Navigation.minimized.has-results .mini-target {\r\n	max-width: 142px !important;\r\n	height: 14px !important;\r\n	line-height: 14px !important;\r\n}\r\n\r\n/* v18: large sprite overlay in search detail panel */\r\n.Navigation.has-results .detail-main {\r\n	position: relative !important;\r\n	overflow: visible !important;\r\n}\r\n\r\n.Navigation.has-results .detail-text {\r\n	position: relative !important;\r\n	z-index: 2 !important;\r\n	padding-right: 0 !important;\r\n}\r\n\r\n.Navigation.has-results .detail-preview {\r\n	position: absolute !important;\r\n	top: 0 !important;\r\n	right: 0 !important;\r\n	width: 96px !important;\r\n	min-width: 96px !important;\r\n	height: 100% !important;\r\n	display: block !important;\r\n	text-align: initial !important;\r\n	pointer-events: none !important;\r\n	z-index: 1 !important;\r\n}\r\n\r\n.Navigation.has-results .detail-sprite-wrap {\r\n	position: absolute !important;\r\n	top: 0 !important;\r\n	right: -8px !important;\r\n	width: 96px !important;\r\n	height: 96px !important;\r\n	margin: 0 !important;\r\n	overflow: visible !important;\r\n	display: flex !important;\r\n	align-items: center !important;\r\n	justify-content: center !important;\r\n	z-index: 1 !important;\r\n}\r\n\r\n.Navigation.has-results .detail-sprite-canvas {\r\n	width: 96px !important;\r\n	height: 96px !important;\r\n	display: block !important;\r\n	margin: 0 !important;\r\n}\r\n\r\n.Navigation.has-results .detail-sprite-fallback {\r\n	width: 96px !important;\r\n	height: 96px !important;\r\n	left: 0 !important;\r\n	top: 0 !important;\r\n}\r\n\r\n.Navigation.has-results .detail-map-preview {\r\n	position: absolute !important;\r\n	right: 4px !important;\r\n	bottom: 0 !important;\r\n	margin: 0 !important;\r\n	z-index: 2 !important;\r\n}\r\n\r\n/* v19: keep Navigation as one window shell; only switch the inner view. */\r\n.Navigation:not(.minimized),\r\n.Navigation.has-results:not(.minimized) {\r\n	width: 300px !important;\r\n	height: 320px !important;\r\n	max-width: 300px !important;\r\n	max-height: 320px !important;\r\n}\r\n\r\n.Navigation.has-results:not(.minimized) .content {\r\n	height: calc(100% - 37px) !important;\r\n}\r\n\r\n/* v19: center the larger actor sprite inside the detail panel. */\r\n.Navigation.has-results:not(.minimized) .detail-sprite-wrap {\r\n	right: 30px !important;\r\n}\r\n\r\n.Navigation.has-results:not(.minimized) .detail-sprite-canvas {\r\n	width: 96px !important;\r\n	height: 96px !important;\r\n}\r\n\r\n.Navigation.has-results:not(.minimized) .detail-map-preview {\r\n	right: 4px !important;\r\n	z-index: 2 !important;\r\n}\r\n\r\n/* v19: keep one default search field, stable one-window shell, map-fit preview, and clean action buttons */\r\n.Navigation.has-results {\r\n	width: 300px !important;\r\n	height: 320px !important;\r\n}\r\n\r\n.Navigation.has-results .search-container {\r\n	height: 25px !important;\r\n	padding: 5px 10px !important;\r\n	background-color: #f7f7f7 !important;\r\n}\r\n\r\n.Navigation.has-results .search-type {\r\n	position: relative !important;\r\n	top: 3px !important;\r\n	width: 50px !important;\r\n	height: 20px !important;\r\n	margin-right: 5px !important;\r\n	padding: 0 2px !important;\r\n	z-index: 2 !important;\r\n}\r\n\r\n.Navigation.has-results .search-left {\r\n	top: 5px !important;\r\n	left: 65px !important;\r\n	width: 3px !important;\r\n	height: 20px !important;\r\n}\r\n\r\n.Navigation.has-results .search-middle {\r\n	top: 5px !important;\r\n	left: 68px !important;\r\n	right: 65px !important;\r\n	height: 20px !important;\r\n}\r\n\r\n.Navigation.has-results .search-right {\r\n	top: 5px !important;\r\n	right: 62px !important;\r\n	width: 3px !important;\r\n	height: 20px !important;\r\n}\r\n\r\n.Navigation.has-results .search-input {\r\n	top: 5px !important;\r\n	left: 68px !important;\r\n	right: 65px !important;\r\n	height: 20px !important;\r\n	padding: 0 5px !important;\r\n	font-size: 12px !important;\r\n	border: none !important;\r\n	background: transparent !important;\r\n}\r\n\r\n.Navigation.has-results .search-button {\r\n	top: 7px !important;\r\n	right: 32px !important;\r\n	width: 33px !important;\r\n	height: 20px !important;\r\n}\r\n\r\n.Navigation.has-results .folder-button {\r\n	top: 6px !important;\r\n	right: 4px !important;\r\n	width: 25px !important;\r\n	height: 20px !important;\r\n	display: block !important;\r\n}\r\n\r\n.Navigation.has-results .result-body {\r\n	height: calc(100% - 18px) !important;\r\n}\r\n\r\n.Navigation.has-results .result-left-panel {\r\n	width: 138px !important;\r\n	flex: 0 0 138px !important;\r\n}\r\n\r\n.Navigation.has-results .result-right-panel {\r\n	position: relative !important;\r\n}\r\n\r\n.Navigation.has-results .result-detail-panel.map-selection .detail-main {\r\n	display: block !important;\r\n	height: 112px !important;\r\n	min-height: 112px !important;\r\n	position: relative !important;\r\n	overflow: hidden !important;\r\n}\r\n\r\n.Navigation.has-results .result-detail-panel.map-selection .detail-preview {\r\n	position: relative !important;\r\n	display: block !important;\r\n	width: 100% !important;\r\n	height: 100% !important;\r\n	min-width: 0 !important;\r\n	padding-top: 0 !important;\r\n	text-align: center !important;\r\n}\r\n\r\n.Navigation.has-results .result-detail-panel.map-selection .detail-map-preview {\r\n	position: absolute !important;\r\n	left: 50% !important;\r\n	top: 4px !important;\r\n	transform: translateX(-50%) !important;\r\n	width: 98px !important;\r\n	height: 98px !important;\r\n	margin: 0 !important;\r\n	border: 1px solid #555 !important;\r\n	background: #000 !important;\r\n	box-sizing: border-box !important;\r\n	overflow: hidden !important;\r\n}\r\n\r\n.Navigation.has-results .result-detail-panel.map-selection .detail-map-preview-img {\r\n	width: 100% !important;\r\n	height: 100% !important;\r\n	object-fit: contain !important;\r\n	display: block !important;\r\n}\r\n\r\n.Navigation.has-results .result-detail-panel.map-selection .detail-map-list {\r\n	top: 116px !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row {\r\n	position: relative !important;\r\n	height: 44px !important;\r\n	flex: 0 0 44px !important;\r\n	overflow: hidden !important;\r\n	padding: 0 !important;\r\n	border-top: 1px solid #c9c9c9 !important;\r\n	background: #f4f4f4 !important;\r\n}\r\n\r\n.Navigation.has-results .result-services-checkbox {\r\n	left: 4px !important;\r\n	top: 2px !important;\r\n	z-index: 2 !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row .share-action,\r\n.Navigation.has-results .result-action-row .find-action {\r\n	position: absolute !important;\r\n	top: 21px !important;\r\n	width: 57px !important;\r\n	height: 19px !important;\r\n	display: block !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: 100% 100% !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	padding: 0 !important;\r\n	z-index: 3 !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row .share-action {\r\n	left: 4px !important;\r\n	right: auto !important;\r\n}\r\n\r\n.Navigation.has-results .result-action-row .find-action {\r\n	right: 4px !important;\r\n	left: auto !important;\r\n}\r\n\r\n/* v20: closer to official result layout: smaller map preview and uncropped top-right folder icon */\r\n.Navigation .folder-button,\r\n.Navigation.has-results .folder-button {\r\n	right: 2px !important;\r\n	top: 5px !important;\r\n	width: 28px !important;\r\n	height: 22px !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	overflow: visible !important;\r\n}\r\n\r\n.Navigation .search-button,\r\n.Navigation.has-results .search-button {\r\n	right: 30px !important;\r\n	top: 6px !important;\r\n	width: 24px !important;\r\n	height: 22px !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n}\r\n\r\n.Navigation .search-middle,\r\n.Navigation.has-results .search-middle {\r\n	right: 60px !important;\r\n}\r\n\r\n.Navigation .search-right,\r\n.Navigation.has-results .search-right {\r\n	right: 57px !important;\r\n}\r\n\r\n.Navigation .search-input,\r\n.Navigation.has-results .search-input {\r\n	right: 60px !important;\r\n}\r\n\r\n.Navigation.has-results .result-detail-panel.map-selection .detail-main {\r\n	height: 100px !important;\r\n	min-height: 100px !important;\r\n}\r\n\r\n.Navigation.has-results .result-detail-panel.map-selection .detail-map-preview {\r\n	width: 78px !important;\r\n	height: 78px !important;\r\n	top: 7px !important;\r\n}\r\n\r\n.Navigation.has-results .result-detail-panel.map-selection .detail-map-list {\r\n	top: 104px !important;\r\n}\r\n\r\n.Navigation .airship-bar {\r\n	width: 100%;\r\n	height: 24px;\r\n	display: flex;\r\n	justify-content: center;\r\n	align-items: flex-start;\r\n	background-color: #f7f7f7;\r\n}\r\n\r\n.Navigation.has-results .airship-bar {\r\n	display: none !important;\r\n}\r\n\r\n.Navigation .airship-move {\r\n	width: 120px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n";
+	Navigation_default$1 = "/*\r\n * UINavigationV4Wnd (WID 203): 272x338, or 134x61 minimized.\r\n * Positions are LayoutWithoutDetails / LayoutWithDetails / RefreshLayout's,\r\n * drawing is Paint's, measured against Ragexe 2026-02-19.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 200px;\r\n	left: 200px;\r\n}\r\n\r\n.Navigation {\r\n	position: relative;\r\n	width: 272px;\r\n	height: 338px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n	z-index: 50;\r\n}\r\n\r\n.Navigation > *,\r\n.Navigation .route-view > *,\r\n.Navigation .search-view > *,\r\n.Navigation .mini > * {\r\n	position: absolute;\r\n}\r\n\r\n/* ui-button and ui-image draw their bitmap at the top left */\r\n.Navigation ui-button {\r\n	display: block;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	padding: 0;\r\n}\r\n\r\n/* DrawTitleBar(true): titlebar_left, titlebar_mid tiled, titlebar_right, sys_base at (3, 3) */\r\n.Navigation .titlebar {\r\n	left: 0;\r\n	top: 0;\r\n	width: 272px;\r\n	height: 17px;\r\n}\r\n.Navigation .titlebar > * {\r\n	position: absolute;\r\n}\r\n.Navigation .titlebar .piece {\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n.Navigation .titlebar .left {\r\n	left: 0;\r\n}\r\n.Navigation .titlebar .mid {\r\n	left: 12px;\r\n	width: 248px;\r\n}\r\n.Navigation .titlebar .right {\r\n	left: 260px;\r\n}\r\n.Navigation .titlebar .base {\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n.Navigation .titlebar .title {\r\n	left: 18px;\r\n	top: 0;\r\n	width: 200px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n/* help (width - 42, 3), minimize (width - 28, 3), close (width - 14, 3) */\r\n.Navigation .titlebar .help {\r\n	left: 230px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n.Navigation .titlebar .minimize {\r\n	left: 244px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n.Navigation .titlebar .close {\r\n	left: 258px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n\r\n/* DrawPanelBackground: white with a 0xCECECE rim */\r\n.Navigation .panel {\r\n	left: 0;\r\n	top: 17px;\r\n	width: 272px;\r\n	height: 321px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n}\r\n/* FillRegion(0, 0x2b, 0x110, 1, 0xCCCCCC) */\r\n.Navigation .search-line {\r\n	left: 0;\r\n	top: 43px;\r\n	width: 272px;\r\n	height: 1px;\r\n	background-color: #cecece;\r\n}\r\n/* bg_down at (0, height - 0x18) */\r\n.Navigation .bottom {\r\n	left: 0;\r\n	top: 314px;\r\n	width: 272px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The search row */\r\n.Navigation .back-button {\r\n	left: 4px;\r\n	top: 21px;\r\n	width: 22px;\r\n	height: 18px;\r\n}\r\n.Navigation .search-edit {\r\n	left: 94px;\r\n	top: 21px;\r\n	width: 113px;\r\n	height: 18px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .search-input {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 2px;\r\n	width: 106px;\r\n	height: 14px;\r\n	padding: 0;\r\n	margin: 0;\r\n	border: none;\r\n	outline: none;\r\n	background: transparent;\r\n	font: inherit;\r\n	color: black;\r\n}\r\n.Navigation .search-button {\r\n	left: 207px;\r\n	top: 21px;\r\n	width: 24px;\r\n	height: 18px;\r\n}\r\n.Navigation .data-button {\r\n	left: 236px;\r\n	top: 21px;\r\n	width: 30px;\r\n	height: 18px;\r\n}\r\n\r\n/* UIComboBox_BmpWnd 61x18: bg_combo, the label at (2, 3), dropdown_on at the right */\r\n.Navigation .search-type {\r\n	left: 29px;\r\n	top: 21px;\r\n	width: 61px;\r\n	height: 18px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .search-type > * {\r\n	position: absolute;\r\n}\r\n.Navigation .combo-label {\r\n	left: 2px;\r\n	top: 0;\r\n	width: 41px;\r\n	height: 18px;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n.Navigation .combo-button {\r\n	left: 43px;\r\n	top: 0;\r\n	width: 18px;\r\n	height: 18px;\r\n}\r\n/* UIComboBoxEx: 61x67 under the box, 16px rows, the row under the mouse 0x739CEF */\r\n.Navigation .combo-list {\r\n	display: none;\r\n	left: 0;\r\n	top: 18px;\r\n	width: 61px;\r\n	height: 67px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #d6d6d6;\r\n	border-radius: 3px;\r\n	z-index: 2;\r\n}\r\n.Navigation .search-type.open .combo-list {\r\n	display: block;\r\n}\r\n.Navigation .combo-row {\r\n	position: absolute;\r\n	left: 2px;\r\n	width: 55px;\r\n	height: 14px;\r\n	line-height: 16px;\r\n	padding-left: 1px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n.Navigation .combo-row.hover {\r\n	background-color: #739cef;\r\n}\r\n\r\n/* Route view: FillRegion(1, 0x2c, 0x10e, 0x10e), the map at (3, 0x2e), 0x10a */\r\n.Navigation .route-view,\r\n.Navigation .search-view {\r\n	display: none;\r\n	left: 0;\r\n	top: 0;\r\n	width: 272px;\r\n	height: 338px;\r\n	pointer-events: none;\r\n}\r\n.Navigation .route-view > *,\r\n.Navigation .search-view > * {\r\n	pointer-events: auto;\r\n}\r\n.Navigation.route-mode .route-view,\r\n.Navigation.search-mode .search-view {\r\n	display: block;\r\n}\r\n.Navigation .map-frame {\r\n	left: 1px;\r\n	top: 44px;\r\n	width: 270px;\r\n	height: 270px;\r\n	background-color: #cecece;\r\n}\r\n.Navigation .map-display {\r\n	left: 3px;\r\n	top: 46px;\r\n	width: 266px;\r\n	height: 266px;\r\n	background-color: black;\r\n}\r\n/* The route's dots and the icons go over the texts */\r\n.Navigation .route-view .route-overlay {\r\n	left: 0;\r\n	top: 0;\r\n	width: 272px;\r\n	height: 338px;\r\n	pointer-events: none;\r\n}\r\n.Navigation .map-display canvas {\r\n	display: block;\r\n	width: 266px;\r\n	height: 266px;\r\n}\r\n/* DrawTextAt(10, 0x30 / 0x44 / height - 0x2a, ..., 12, white, bold) */\r\n.Navigation .route-label {\r\n	left: 10px;\r\n	width: 258px;\r\n	height: 14px;\r\n	line-height: 16px;\r\n	color: white;\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n.Navigation .destination-title {\r\n	top: 48px;\r\n}\r\n.Navigation .destination-text {\r\n	top: 68px;\r\n}\r\n.Navigation .route-text {\r\n	top: 296px;\r\n}\r\n\r\n/* Search view: the lines at x 0x8a and y 0xf2, bg_dot at (5, 0x2e) */\r\n.Navigation .divider {\r\n	left: 138px;\r\n	top: 44px;\r\n	width: 1px;\r\n	height: 270px;\r\n	background-color: #cecece;\r\n}\r\n.Navigation .search-dot {\r\n	left: 5px;\r\n	top: 46px;\r\n	width: 14px;\r\n	height: 14px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* UIStaticText 100x20 at (20, 48) */\r\n.Navigation .summary {\r\n	left: 20px;\r\n	top: 48px;\r\n	width: 116px;\r\n	height: 20px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n}\r\n\r\n/*\r\n * UIListBox_NaviSearch: 16px rows, the icon at (3, top) and the text 11px\r\n * right of it, the last column 0xDEDEEB, the chosen row 0xCEDEFF.\r\n */\r\n.Navigation .navi-list {\r\n	box-sizing: border-box;\r\n	border-right: 1px solid #dedeef;\r\n	overflow: hidden;\r\n}\r\n/* UIScrollBar_Navi (NaviScrollBar.js), over the list's last 7 columns */\r\n.Navigation .navi-scrollbar {\r\n	z-index: 1;\r\n}\r\n.Navigation .road-list {\r\n	left: 1px;\r\n	top: 70px;\r\n	width: 138px;\r\n	height: 244px;\r\n	background-color: white;\r\n}\r\n.Navigation .search-list {\r\n	left: 139px;\r\n	top: 166px;\r\n	width: 132px;\r\n	height: 80px;\r\n	background-color: #f7f7ff;\r\n}\r\n.Navigation .navi-list .row {\r\n	position: relative;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	padding-left: 14px;\r\n	white-space: pre;\r\n	overflow: hidden;\r\n}\r\n.Navigation .navi-list .row.selected {\r\n	background: linear-gradient(to bottom, #cedeff 15px, transparent 15px);\r\n}\r\n.Navigation .navi-list .row .icon {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 0;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The chosen entry: its sprite on Anibackground at (0x93, 0x2d), its map, its lines */\r\n.Navigation .preview {\r\n	left: 139px;\r\n	top: 44px;\r\n	width: 132px;\r\n	height: 122px;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n.Navigation .preview > * {\r\n	position: absolute;\r\n}\r\n.Navigation .preview-sprite {\r\n	display: none;\r\n	left: 8px;\r\n	top: 1px;\r\n	width: 116px;\r\n	height: 116px;\r\n}\r\n.Navigation .preview-map {\r\n	display: none;\r\n}\r\n.Navigation .preview.object .preview-sprite,\r\n.Navigation .preview.has-map .preview-map {\r\n	display: block;\r\n}\r\n/* DrawTextAt(x + 1, y + 1, color) under DrawTextAt(x, y, shadowColor) */\r\n.Navigation .preview-line {\r\n	white-space: nowrap;\r\n	line-height: 16px;\r\n	color: #546bcb;\r\n	text-shadow: 1px 1px #dcdcdc;\r\n}\r\n.Navigation .preview-line.boss {\r\n	color: #ff0000;\r\n	text-shadow: 1px 1px #c8c8c8;\r\n}\r\n\r\n/* UICheckBox: checkbox_1 / checkbox_0, the text right of it */\r\n.Navigation .check {\r\n	height: 12px;\r\n	width: 110px;\r\n	cursor: pointer;\r\n}\r\n.Navigation .check .box {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 1px;\r\n	width: 10px;\r\n	height: 10px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .check .label {\r\n	position: absolute;\r\n	left: 14px;\r\n	top: 0;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n}\r\n.Navigation .filter-check {\r\n	left: 146px;\r\n	top: 247px;\r\n}\r\n.Navigation .share-button {\r\n	left: 145px;\r\n	top: 263px;\r\n	width: 58px;\r\n	height: 20px;\r\n}\r\n.Navigation .find-button {\r\n	left: 207px;\r\n	top: 263px;\r\n	width: 58px;\r\n	height: 20px;\r\n}\r\n.Navigation .move-button {\r\n	left: 145px;\r\n	top: 288px;\r\n	width: 120px;\r\n	height: 20px;\r\n}\r\n\r\n/* The bottom row */\r\n.Navigation .minimize-check {\r\n	left: 9px;\r\n	top: 321px;\r\n}\r\n.Navigation .roadlist-button {\r\n	left: 203px;\r\n	top: 317px;\r\n	width: 26px;\r\n	height: 18px;\r\n}\r\n.Navigation .roadicon-button {\r\n	left: 237px;\r\n	top: 317px;\r\n	width: 26px;\r\n	height: 18px;\r\n}\r\n\r\n/*\r\n * Minimized (expandedMap): 134x61 at alpha 0xAA, DrawFilledRoundedOutline\r\n * (0, 0, 0x86, 0x3d, white) and (1, 0x11, 0x84, 0x2b, black), the title at\r\n * (3, 3), ico_destination at (2, 0x12), the texts at (5, 0x15) and (5, 0x28)\r\n * in white bold; maximize (width - 32, 2) and close (width - 15, 2).\r\n */\r\n.Navigation .mini {\r\n	display: none;\r\n	left: 0;\r\n	top: 0;\r\n	width: 134px;\r\n	height: 61px;\r\n}\r\n.Navigation.mini-mode {\r\n	width: 134px;\r\n	height: 61px;\r\n	opacity: 0.667;\r\n}\r\n.Navigation.mini-mode > * {\r\n	display: none;\r\n}\r\n.Navigation.mini-mode > .mini {\r\n	display: block;\r\n}\r\n.Navigation .mini-frame {\r\n	left: 0;\r\n	top: 0;\r\n	width: 134px;\r\n	height: 61px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #9c9c9c;\r\n	border-radius: 3px;\r\n}\r\n.Navigation .mini-box {\r\n	left: 1px;\r\n	top: 17px;\r\n	width: 132px;\r\n	height: 43px;\r\n	background-color: black;\r\n	border-radius: 3px;\r\n}\r\n.Navigation .mini-title {\r\n	left: 3px;\r\n	top: 0;\r\n	height: 17px;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n.Navigation .mini-icon {\r\n	display: none;\r\n	left: 2px;\r\n	top: 18px;\r\n	width: 16px;\r\n	height: 23px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .mini.has-route .mini-icon {\r\n	display: block;\r\n}\r\n.Navigation .mini-text {\r\n	left: 5px;\r\n	width: 126px;\r\n	line-height: 16px;\r\n	color: white;\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n.Navigation .mini-current {\r\n	top: 21px;\r\n}\r\n.Navigation .mini-target {\r\n	top: 40px;\r\n}\r\n.Navigation .maximize-button {\r\n	left: 102px;\r\n	top: 2px;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n.Navigation .mini-close {\r\n	left: 119px;\r\n	top: 2px;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n.Navigation .move-button.disabled {\r\n	pointer-events: none;\r\n}\r\n";
 }));
 // src/UI/Components/Navigation/MapPathFinder.js
 function normalizeMapName$1(mapName) {
@@ -228536,6 +225240,1040 @@ var currentRoute;
 var init_NavigationRouteState = __esmMin((() => {
 	currentRoute = null;
 }));
+// src/UI/Components/Navigation/NavigationSubWindows.js
+/**
+* WrapRichText for text without colour codes or item tags: cut a line once it
+* reaches `width` characters, after the last run of spaces (which stays on
+* the line), or where it is when the line has no space. A bracketed group
+* that would reach the limit goes to the next line whole.
+*
+* @param {string} text
+* @param {number} width
+* @return {string[]}
+*/
+function wrapRichText$1(text, width) {
+	const lines = [];
+	const end = text.length;
+	let begin = 0;
+	let current = 0;
+	let limit = width;
+	let breakAt = 0;
+	while (current < end) {
+		current++;
+		while (text[current] === " ") {
+			current++;
+			breakAt = current;
+		}
+		while (text[current] === "]") {
+			current++;
+			breakAt = current;
+		}
+		if (text[current] === "[") {
+			const close = text.indexOf("]", current);
+			const extent = close - current + 1;
+			if (close !== -1 && current + extent >= limit && extent < width) limit = current;
+		}
+		if (current >= limit || text[current] === "\n") {
+			const newline = text[current] === "\n";
+			const split = newline ? ++current : breakAt;
+			breakAt = split;
+			if (split > begin) {
+				lines.push(text.slice(begin, newline ? split - 1 : split));
+				begin = split;
+			} else {
+				lines.push(text.slice(begin, current));
+				begin = current;
+			}
+			limit = begin + width;
+		}
+	}
+	if (begin < current) lines.push(text.slice(begin, current));
+	return lines;
+}
+/**
+* The help window's lines: each message wrapped, a blank line where the
+* client adds " ".
+*
+* @param {function(number): string} message
+* @return {string[]}
+*/
+function helpLines(message) {
+	const lines = [];
+	HELP_MESSAGES.forEach((id) => {
+		if (id === null) {
+			lines.push(" ");
+			return;
+		}
+		lines.push(...wrapRichText$1(message(id) || "", 48));
+	});
+	return lines;
+}
+/**
+* The route list's rows, as UINavigationRuideWnd::RefreshRoute writes them:
+* every link of the route as "map (x y)", the first with the start icon,
+* then the destination, with its cell when it has one.
+*
+* roBrowser's route (NavigationRouteState) lists the links to take, each on
+* the map it is on, and ends with the destination.
+*
+* @param {object} route - getNavigationRoute()
+* @return {Array<{icon: string, text: string}>}
+*/
+function routeRows(route) {
+	const points = route && route.active && Array.isArray(route.points) ? route.points : [];
+	if (points.length < 2) return [];
+	const rows = points.slice(0, -1).map((point, index) => ({
+		icon: index === 0 ? "start" : "route",
+		text: `${point.map} (${point.x} ${point.y})`
+	}));
+	const destination = points[points.length - 1];
+	const name = route.endMap || destination.map;
+	rows.push({
+		icon: "target",
+		text: destination.x > 0 ? `${name} (${destination.x} ${destination.y})` : name
+	});
+	return rows;
+}
+/**
+* UINavigationroadiconWnd::OnLBtnUp: the slot (1-8) under a point of the
+* window, or 0
+*
+* @param {number} x
+* @param {number} y
+* @return {number}
+*/
+function roadIconSlotAt(x, y) {
+	for (let row = 0; row < SLOT_ROWS.length; row++) {
+		const [top, bottom] = SLOT_ROWS[row];
+		if (y < top || y > bottom) continue;
+		for (let column = 0; column < SLOT_COLUMNS.length; column++) if (x >= SLOT_COLUMNS[column] && x <= SLOT_COLUMNS[column] + 30) return row * 4 + column + 1;
+	}
+	return 0;
+}
+/**
+* Where the road icon window puts its selection frame over a slot
+*
+* @param {number} slot - 1 to 8
+* @return {{x: number, y: number}}
+*/
+function roadIconMarker(slot) {
+	const column = slot > 4 ? slot - 4 : slot;
+	return {
+		x: slot >= 1 && slot <= 8 ? column * 36 - 26 : 0,
+		y: slot < 5 ? 24 : 60
+	};
+}
+/**
+* Where the route list opens: right of the navigation window, at its top.
+* The client leaves it there even off the screen; it goes on the left of
+* the navigation window when the right has no room.
+*
+* @param {{left: number, top: number, width: number}} navigation
+* @param {number} screenWidth
+* @param {number} screenHeight
+* @return {{x: number, y: number}}
+*/
+function routeListPosition(navigation, screenWidth, screenHeight) {
+	let x = navigation.left + navigation.width;
+	if (x + ROUTE_LIST_SIZE.width > screenWidth) x = navigation.left - ROUTE_LIST_SIZE.width;
+	return {
+		x: Math.max(0, Math.min(x, screenWidth - ROUTE_LIST_SIZE.width)),
+		y: Math.max(0, Math.min(navigation.top, screenHeight - ROUTE_LIST_SIZE.height))
+	};
+}
+/**
+* Where the road icon window opens: over the navigation window's bottom
+* right corner, its right edge 1px in and its bottom over the button bar,
+* as (x + 113, y + 211) puts it on the client's 272x338 window.
+*
+* @param {{left: number, top: number, width: number, height: number}} navigation
+* @return {{x: number, y: number}}
+*/
+function roadIconPosition(navigation) {
+	return {
+		x: navigation.left + navigation.width - 1 - ROAD_ICON_SIZE.width,
+		y: navigation.top + navigation.height - 25 - ROAD_ICON_SIZE.height
+	};
+}
+var HELP_MESSAGES, ROUTE_ICONS, SLOT_COLUMNS, SLOT_ROWS, HELP_SIZE, ROAD_ICON_SIZE, ROUTE_LIST_SIZE;
+var init_NavigationSubWindows = __esmMin((() => {
+	HELP_MESSAGES = [
+		2241,
+		null,
+		2242,
+		2243,
+		2244,
+		null,
+		2245,
+		2246,
+		2247,
+		null,
+		2248,
+		null,
+		2249,
+		null,
+		2250,
+		null,
+		2251,
+		null,
+		2252,
+		null,
+		2253,
+		2254,
+		null,
+		2255,
+		2256,
+		null,
+		3216,
+		null,
+		3217,
+		3218
+	];
+	ROUTE_ICONS = {
+		start: "navigation_interface3/icon_list_start.bmp",
+		route: "navigation_interface3/icon_list_riute.bmp",
+		target: "navigation_interface3/icon_list_target.bmp"
+	};
+	SLOT_COLUMNS = [
+		11,
+		47,
+		83,
+		119
+	];
+	SLOT_ROWS = [[25, 55], [63, 91]];
+	HELP_SIZE = {
+		width: 310,
+		height: 200
+	};
+	ROAD_ICON_SIZE = {
+		width: 158,
+		height: 102
+	};
+	ROUTE_LIST_SIZE = {
+		width: 150,
+		height: 338
+	};
+}));
+// src/UI/Components/NavigationHelp/NavigationHelp.html?raw
+var NavigationHelp_default$2;
+var init_NavigationHelp$2 = __esmMin((() => {
+	NavigationHelp_default$2 = "<div id=\"NavigationHelp\">\r\n	<div class=\"body\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<ui-text class=\"title\" msg=\"2240\">How to Use Navigation</ui-text>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"viewer\"></div>\r\n	<div class=\"viewer-foot\"></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/NavigationHelp/NavigationHelp.css?raw
+var NavigationHelp_default$1;
+var init_NavigationHelp$1 = __esmMin((() => {
+	NavigationHelp_default$1 = "/*\r\n * UINavigationHelpWnd: 310x200, DrawPanelBackground (white, a 0xCECECE rim)\r\n * under the title bar, and a UITextViewer at (5, 22), 300x173.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#NavigationHelp {\r\n	position: relative;\r\n	width: 310px;\r\n	height: 200px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#NavigationHelp .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 310px;\r\n	height: 17px;\r\n}\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#NavigationHelp .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#NavigationHelp .titlebar .left {\r\n	left: 0;\r\n}\r\n#NavigationHelp .titlebar .mid {\r\n	left: 12px;\r\n	width: 286px;\r\n}\r\n#NavigationHelp .titlebar .right {\r\n	left: 298px;\r\n}\r\n/* DrawTitleBar(true): sys_base at (3, 3) */\r\n#NavigationHelp .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* AddCloseButton at (width - 14, 3) */\r\n#NavigationHelp .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 296px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#NavigationHelp .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 270px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#NavigationHelp .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 310px;\r\n	height: 183px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n	border-radius: 0 0 3px 3px;\r\n}\r\n\r\n/*\r\n * UITextViewer::Paint: the lines at (3, row * 18 + 4), GDI cells whose\r\n * capitals start 3px lower; a CSS 18px line puts them 1px lower still.\r\n * It scrolls by rows and draws only the 9 whole rows that fit.\r\n */\r\n#NavigationHelp .viewer {\r\n	position: absolute;\r\n	left: 5px;\r\n	top: 22px;\r\n	width: 300px;\r\n	height: 173px;\r\n	box-sizing: border-box;\r\n	padding: 3px 0 0 3px;\r\n	scroll-padding-top: 3px;\r\n	scroll-snap-type: y mandatory;\r\n	background-color: #f7f7f7;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#NavigationHelp .viewer .line {\r\n	height: 18px;\r\n	line-height: 18px;\r\n	white-space: pre;\r\n	scroll-snap-align: start;\r\n}\r\n/* What is left under the 9th row, left of the scroll bar */\r\n#NavigationHelp .viewer-foot {\r\n	position: absolute;\r\n	left: 5px;\r\n	top: 187px;\r\n	width: 288px;\r\n	height: 8px;\r\n	background-color: #f7f7f7;\r\n	pointer-events: none;\r\n}\r\n";
+}));
+// src/UI/Components/NavigationHelp/NavigationHelp.js
+var NavigationHelp, NavigationHelp_default;
+var init_NavigationHelp = __esmMin((() => {
+	init_DBManager();
+	init_UIManager();
+	init_GUIComponent();
+	init_NavigationSubWindows();
+	init_Elements();
+	init_NavigationHelp$2();
+	init_NavigationHelp$1();
+	NavigationHelp = new GUIComponent("NavigationHelp", NavigationHelp_default$1);
+	NavigationHelp.render = () => NavigationHelp_default$2;
+	NavigationHelp.init = function init() {
+		const root = this.getRoot();
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
+		root.querySelector(".titlebar .close").title = DB.getMessage(2202, "");
+	};
+	/**
+	* OnCreate: fill the viewer. UIWindowMgr::MakeWindow puts the window at
+	* (100, 100).
+	*/
+	NavigationHelp.onAppend = function onAppend() {
+		const viewer = this.getRoot().querySelector(".viewer");
+		viewer.textContent = "";
+		helpLines((id) => DB.getMessage(id, "")).forEach((text) => {
+			const line = document.createElement("div");
+			line.className = "line";
+			line.textContent = text;
+			viewer.appendChild(line);
+		});
+		viewer.scrollTop = 0;
+		this._host.style.left = "100px";
+		this._host.style.top = "100px";
+		this._host.style.width = `${HELP_SIZE.width}px`;
+		this._host.style.height = `${HELP_SIZE.height}px`;
+	};
+	/**
+	* ID_HELP: close the window if it is open, else open it
+	*/
+	NavigationHelp.toggle = function toggle() {
+		if (this.__active) this.remove();
+		else this.append();
+	};
+	NavigationHelp_default = UIManager.addComponent(NavigationHelp);
+}));
+// src/UI/Components/NavigationRoadIcon/NavigationRoadIcon.html?raw
+var NavigationRoadIcon_default$2;
+var init_NavigationRoadIcon$2 = __esmMin((() => {
+	NavigationRoadIcon_default$2 = "<div id=\"NavigationRoadIcon\">\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<ui-text class=\"title\" msg=\"3203\">Navigation guide icon set</ui-text>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"slots\"><ui-image src=\"navigation_interface3/bg_roadiocn_select.bmp\"></ui-image></div>\r\n	<div class=\"marker\"><ui-image src=\"navigation_interface3/img_roadiocn_bg_select.bmp\"></ui-image></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/NavigationRoadIcon/NavigationRoadIcon.css?raw
+var NavigationRoadIcon_default$1;
+var init_NavigationRoadIcon$1 = __esmMin((() => {
+	NavigationRoadIcon_default$1 = "/*\r\n * UINavigationroadiconWnd: 158x102, the title bar and bg_roadIocn_select\r\n * under it; img_roadIocn_bg_select frames the chosen icon.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#NavigationRoadIcon {\r\n	position: relative;\r\n	width: 158px;\r\n	height: 102px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#NavigationRoadIcon .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 158px;\r\n	height: 17px;\r\n}\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#NavigationRoadIcon .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#NavigationRoadIcon .titlebar .left {\r\n	left: 0;\r\n}\r\n#NavigationRoadIcon .titlebar .mid {\r\n	left: 12px;\r\n	width: 134px;\r\n}\r\n#NavigationRoadIcon .titlebar .right {\r\n	left: 146px;\r\n}\r\n/* DrawTitleBar(true): sys_base at (3, 3) */\r\n#NavigationRoadIcon .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* AddCloseButton at (width - 14, 3) */\r\n#NavigationRoadIcon .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 144px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4), cut at the close button */\r\n#NavigationRoadIcon .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 126px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* Paint: bg_roadIocn_select under the title bar */\r\n#NavigationRoadIcon .slots {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 158px;\r\n	height: 85px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The UIStaticBitmap OnCreate places over the chosen slot */\r\n#NavigationRoadIcon .marker {\r\n	position: absolute;\r\n	width: 32px;\r\n	height: 32px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n";
+}));
+// src/UI/Components/NavigationRoadIcon/NavigationRoadIcon.js
+var NavigationRoadIcon, _current, _select, NavigationRoadIcon_default;
+var init_NavigationRoadIcon = __esmMin((() => {
+	init_DBManager();
+	init_UIManager();
+	init_GUIComponent();
+	init_NavigationSubWindows();
+	init_Elements();
+	init_NavigationRoadIcon$2();
+	init_NavigationRoadIcon$1();
+	NavigationRoadIcon = new GUIComponent("NavigationRoadIcon", NavigationRoadIcon_default$1);
+	NavigationRoadIcon.render = () => NavigationRoadIcon_default$2;
+	_current = () => 1;
+	_select = () => {};
+	NavigationRoadIcon.init = function init() {
+		const root = this.getRoot();
+		const frame = root.querySelector("#NavigationRoadIcon");
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
+		root.querySelector(".titlebar .close").title = DB.getMessage(3045, "");
+		frame.addEventListener("mouseup", (event) => {
+			if (event.button !== 0) return;
+			const rect = frame.getBoundingClientRect();
+			const slot = roadIconSlotAt(event.clientX - rect.left, event.clientY - rect.top);
+			if (slot) {
+				_select(slot);
+				this.placeMarker(slot);
+			}
+		});
+	};
+	NavigationRoadIcon.onAppend = function onAppend() {
+		this._host.style.width = `${ROAD_ICON_SIZE.width}px`;
+		this._host.style.height = `${ROAD_ICON_SIZE.height}px`;
+		this.placeMarker(_current());
+	};
+	/**
+	* Frame the chosen slot
+	*
+	* @param {number} slot - 1 to 8
+	*/
+	NavigationRoadIcon.placeMarker = function placeMarker(slot) {
+		const marker = this.getRoot().querySelector(".marker");
+		const { x, y } = roadIconMarker(slot);
+		marker.style.left = `${x}px`;
+		marker.style.top = `${y}px`;
+	};
+	/**
+	* ID_BUTTON1: close the window if it is open, else open it over the
+	* navigation window's bottom right corner
+	*
+	* @param {HTMLElement} navigation - the navigation window's host
+	* @param {function(): number} current - the icon in use
+	* @param {function(number)} select - set the icon
+	*/
+	NavigationRoadIcon.toggle = function toggle(navigation, current, select) {
+		if (this.__active) {
+			this.remove();
+			return;
+		}
+		_current = current;
+		_select = select;
+		this.append();
+		const rect = navigation.getBoundingClientRect();
+		const { x, y } = roadIconPosition({
+			left: navigation.offsetLeft,
+			top: navigation.offsetTop,
+			width: rect.width,
+			height: rect.height
+		});
+		this._host.style.left = `${Math.max(0, x)}px`;
+		this._host.style.top = `${Math.max(0, y)}px`;
+	};
+	NavigationRoadIcon_default = UIManager.addComponent(NavigationRoadIcon);
+}));
+// src/UI/Components/NavigationRouteList/NavigationRouteList.html?raw
+var NavigationRouteList_default$2;
+var init_NavigationRouteList$2 = __esmMin((() => {
+	NavigationRouteList_default$2 = "<div id=\"NavigationRouteList\">\r\n	<div class=\"body\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<ui-text class=\"title\" msg=\"3204\">navigation UI</ui-text>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"list\"></div>\r\n	<div class=\"btnbar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/btnbar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/btnbar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/btnbar_right.bmp\"></ui-image></div>\r\n	</div>\r\n</div>\r\n";
+}));
+// src/UI/Components/NavigationRouteList/NavigationRouteList.css?raw
+var NavigationRouteList_default$1;
+var init_NavigationRouteList$1 = __esmMin((() => {
+	NavigationRouteList_default$1 = "/*\r\n * UINavigationRuideWnd: 150x338, DrawPanelBackground (white, a 0xCECECE rim)\r\n * under the title bar, a one-row button bar at the bottom, and the route in\r\n * a UIListBox_NaviSearch at (2, 20), 146x293.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#NavigationRouteList {\r\n	position: relative;\r\n	width: 150px;\r\n	height: 338px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#NavigationRouteList .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 150px;\r\n	height: 17px;\r\n}\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#NavigationRouteList .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	background-repeat: repeat-x;\r\n}\r\n#NavigationRouteList .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#NavigationRouteList .titlebar .left {\r\n	left: 0;\r\n}\r\n#NavigationRouteList .titlebar .mid {\r\n	left: 12px;\r\n	width: 126px;\r\n}\r\n#NavigationRouteList .titlebar .right {\r\n	left: 138px;\r\n}\r\n/* DrawTitleBar(true): sys_base at (3, 3) */\r\n#NavigationRouteList .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* AddCloseButton at (width - 14, 3) */\r\n#NavigationRouteList .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 136px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#NavigationRouteList .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 114px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#NavigationRouteList .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 150px;\r\n	height: 321px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n	border-radius: 0 0 3px 3px;\r\n}\r\n\r\n/* DrawButtonBar(0, 0, 1): btnbar_left, btnbar_mid tiled, btnbar_right, 21px high */\r\n#NavigationRouteList .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 317px;\r\n	width: 150px;\r\n	height: 21px;\r\n}\r\n#NavigationRouteList .btnbar .piece {\r\n	height: 21px;\r\n}\r\n#NavigationRouteList .btnbar .left {\r\n	left: 0;\r\n	width: 21px;\r\n}\r\n#NavigationRouteList .btnbar .mid {\r\n	left: 21px;\r\n	width: 108px;\r\n}\r\n#NavigationRouteList .btnbar .right {\r\n	left: 129px;\r\n	width: 21px;\r\n}\r\n\r\n/*\r\n * UIListBox_NaviSearch::Paint: white, its last column 0xDEDEEB, 16px rows;\r\n * the icon at (3, top), the text 11px right of it.\r\n */\r\n#NavigationRouteList .list {\r\n	position: absolute;\r\n	left: 2px;\r\n	top: 20px;\r\n	width: 146px;\r\n	height: 293px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border-right: 1px solid #dedeeb;\r\n	overflow: hidden;\r\n}\r\n/* UIScrollBar_Navi (NaviScrollBar.js), over the list's last 7 columns */\r\n#NavigationRouteList .navi-scrollbar {\r\n	z-index: 1;\r\n}\r\n#NavigationRouteList .row {\r\n	position: relative;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	padding-left: 14px;\r\n	white-space: pre;\r\n	overflow: hidden;\r\n}\r\n/* FillRegion(0, row, width, lineHeight - 1, selectionColor) */\r\n#NavigationRouteList .row.selected {\r\n	background: linear-gradient(to bottom, #cedeff 15px, transparent 15px);\r\n}\r\n#NavigationRouteList .row .icon {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 0;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n";
+}));
+// src/UI/Components/NavigationRouteList/NavigationRouteList.js
+var NavigationRouteList, _icons, _onRouteChanged, NavigationRouteList_default;
+var init_NavigationRouteList = __esmMin((() => {
+	init_Client();
+	init_DBManager();
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_NavigationRouteState();
+	init_NaviScrollBar();
+	init_NavigationSubWindows();
+	init_Elements();
+	init_NavigationRouteList$2();
+	init_NavigationRouteList$1();
+	NavigationRouteList = new GUIComponent("NavigationRouteList", NavigationRouteList_default$1);
+	NavigationRouteList.render = () => NavigationRouteList_default$2;
+	_icons = {};
+	_onRouteChanged = null;
+	NavigationRouteList.init = function init() {
+		const root = this.getRoot();
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
+		root.querySelector(".titlebar .close").title = DB.getMessage(3045, "");
+		const list = root.querySelector(".list");
+		list.addEventListener("mousedown", (event) => {
+			const row = event.target.closest(".row");
+			list.querySelectorAll(".row.selected").forEach((node) => node.classList.remove("selected"));
+			if (row) row.classList.add("selected");
+		});
+		list.addEventListener("dblclick", () => this.refresh());
+		Object.keys(ROUTE_ICONS).forEach((kind) => {
+			Client.loadFile(DB.INTERFACE_PATH + ROUTE_ICONS[kind], (uri) => {
+				_icons[kind] = uri;
+				root.querySelectorAll(`.row .icon[data-kind="${kind}"]`).forEach((icon) => {
+					icon.style.backgroundImage = `url(${uri})`;
+				});
+			});
+		});
+	};
+	NavigationRouteList.onAppend = function onAppend() {
+		this._host.style.width = `${ROUTE_LIST_SIZE.width}px`;
+		this._host.style.height = `${ROUTE_LIST_SIZE.height}px`;
+		_onRouteChanged = () => {
+			if (routeRows(getNavigationRoute()).length) this.refresh();
+			else this.remove();
+		};
+		document.addEventListener("roBrowserNavigationRouteChanged", _onRouteChanged);
+		this.refresh();
+	};
+	NavigationRouteList.onRemove = function onRemove() {
+		if (_onRouteChanged) {
+			document.removeEventListener("roBrowserNavigationRouteChanged", _onRouteChanged);
+			_onRouteChanged = null;
+		}
+	};
+	/**
+	* RefreshRoute: the list again, from the current route
+	*/
+	NavigationRouteList.refresh = function refresh() {
+		const list = this.getRoot().querySelector(".list");
+		list.textContent = "";
+		routeRows(getNavigationRoute()).forEach(({ icon, text }) => {
+			const row = document.createElement("div");
+			row.className = "row";
+			const image = document.createElement("div");
+			image.className = "icon";
+			image.dataset.kind = icon;
+			if (_icons[icon]) image.style.backgroundImage = `url(${_icons[icon]})`;
+			row.appendChild(image);
+			row.appendChild(document.createTextNode(text));
+			list.appendChild(row);
+		});
+		if (!list._naviScroll) list._naviScroll = attachNaviScrollBar(list);
+		list._naviScroll.scrollTo(0);
+	};
+	/**
+	* NAVI_BUTTON_ROAD_LIST: close the window if it is open, else open it
+	* beside the navigation window, when there is a route to show
+	*
+	* @param {HTMLElement} navigation - the navigation window's host
+	*/
+	NavigationRouteList.toggle = function toggle(navigation) {
+		if (this.__active) {
+			this.remove();
+			return;
+		}
+		if (!routeRows(getNavigationRoute()).length) return;
+		this.append();
+		const rect = navigation.getBoundingClientRect();
+		const { x, y } = routeListPosition({
+			left: navigation.offsetLeft,
+			top: navigation.offsetTop,
+			width: rect.width
+		}, Renderer.width, Renderer.height);
+		this._host.style.left = `${x}px`;
+		this._host.style.top = `${y}px`;
+	};
+	/**
+	* Close the window, if open (the route was cleared)
+	*/
+	NavigationRouteList.close = function close() {
+		if (this.__active) this.remove();
+	};
+	NavigationRouteList_default = UIManager.addComponent(NavigationRouteList);
+}));
+// src/UI/Components/Navigation/NavigationWindowModel.js
+/**
+* FitToSquare: the scale and offsets that fit a width x height map in a
+* square of `size`, centred on its short side.
+*
+* @param {number} width
+* @param {number} height
+* @param {number} size
+* @return {{scale: number, offsetX: number, offsetY: number}}
+*/
+function fitToSquare(width, height, size) {
+	const f = Math.fround;
+	let scale;
+	let offsetX = 0;
+	let offsetY = 0;
+	if (width > height) {
+		scale = f(size / width);
+		offsetY = Math.trunc(f(f((width - height) * .5) * scale));
+	} else if (width < height) {
+		scale = f(size / height);
+		offsetX = Math.trunc(f(f((height - width) * .5) * scale));
+	} else scale = f(size / width);
+	return {
+		scale,
+		offsetX,
+		offsetY
+	};
+}
+/**
+* MapCellToView: a map cell in a square of `size` (y down).
+*
+* @return {{x: number, y: number}}
+*/
+function mapCellToView(cellX, cellY, width, height, size) {
+	const f = Math.fround;
+	const { scale, offsetX, offsetY } = fitToSquare(width, height, size);
+	return {
+		x: Math.trunc(f(f(cellX * scale) + offsetX)),
+		y: Math.trunc(f(size) - f(f(cellY * scale) + offsetY))
+	};
+}
+/**
+* BuildRoute: the route's cells in the 126 grid, each once, in route order.
+*
+* @param {Array<{x:number,y:number}>} path
+* @param {number} width
+* @param {number} height
+* @return {Array<{x:number,y:number}>}
+*/
+function routeViewCells(path, width, height) {
+	const cells = [];
+	if (!path || !path.length || !(width > 0) || !(height > 0)) return cells;
+	const seen = /* @__PURE__ */ new Set();
+	for (const point of path) {
+		const cell = mapCellToView(point.x, point.y, width, height, 126);
+		const key = cell.x + "," + cell.y;
+		if (!seen.has(key)) {
+			seen.add(key);
+			cells.push(cell);
+		}
+	}
+	return cells;
+}
+/**
+* Paint: where a route cell's 2x2 dot goes in the window.
+*
+* @return {{x: number, y: number}}
+*/
+function routeDotPosition(cell) {
+	const f = Math.fround;
+	return {
+		x: Math.trunc(f(f(cell.x * ROUTE_SCALE) + 3)),
+		y: Math.trunc(f(f(cell.y * ROUTE_SCALE) + 46))
+	};
+}
+/**
+* Case-blind "contains" for every keyword (StrStrIW).
+*/
+function matchesAll(text, keywords) {
+	const lower = String(text || "").toLowerCase();
+	return keywords.every((keyword) => lower.indexOf(keyword) !== -1);
+}
+/**
+* CNaviData::Search's tokens: the query cut at spaces.
+*
+* @param {string} query
+* @return {string[]}
+*/
+function searchKeywords(query) {
+	return String(query || "").split(" ").filter(Boolean).map((token) => token.toLowerCase());
+}
+/**
+* Index the Navi_* rows by map, in the order the client loads them
+* (CNavigationManager::LoadScript: one CNaviInfo per Navi_Map row, then its
+* mobs and npcs in table order).
+*
+* Navi_Map: [name, title, type, width, height]
+* Navi_Npc: [map, id, type, sprite, name, title, x, y]
+* Navi_Mob: [map, id, type, sprite | count << 16, name, title, level, attributes]
+*
+* @param {Array} maps
+* @param {Array} npcs
+* @param {Array} mobs
+* @param {function(string): string} [titleOf] the map's title when the row has none readable
+* @return {Array<Object>} infos
+*/
+function buildNaviInfos(maps, npcs, mobs, titleOf) {
+	const infos = [];
+	const byName = /* @__PURE__ */ new Map();
+	for (const row of maps || []) {
+		if (!row || !row[0]) continue;
+		const name = String(row[0]).replace(/\.gat$/i, "").toLowerCase();
+		if (byName.has(name)) continue;
+		const info = {
+			name,
+			title: titleOf ? titleOf(name, row[1]) : String(row[1] || name),
+			type: Number(row[2]) || 0,
+			width: Number(row[3]) || 0,
+			height: Number(row[4]) || 0,
+			npcs: [],
+			mobs: []
+		};
+		byName.set(name, info);
+		infos.push(info);
+	}
+	const objectOf = (row, list, kind) => {
+		if (!row || !row[0]) return;
+		const info = byName.get(String(row[0]).replace(/\.gat$/i, "").toLowerCase());
+		if (!info) return;
+		const index = Number(row[3]) || 0;
+		const object = {
+			kind,
+			id: row[1],
+			type: Number(row[2]) || 0,
+			index,
+			name: String(row[4] || ""),
+			title: String(row[5] || ""),
+			x: Number(row[6]) || 0,
+			y: Number(row[7]) || 0,
+			info
+		};
+		info[list].push(object);
+	};
+	for (const row of npcs || []) objectOf(row, "npcs", TARGET$3.NPC);
+	for (const row of mobs || []) objectOf(row, "mobs", TARGET$3.MOB);
+	return infos;
+}
+/**
+* CNavi_Object::GetFlag for a mob: how many spawn (the high 16 bits).
+*/
+function mobCount(mob) {
+	return mob.index >>> 16 & 65535;
+}
+/**
+* CNavi_Object::GetIndex for a mob: its sprite's job id (the low 16 bits).
+*/
+function mobJob(mob) {
+	return mob.index & 65535;
+}
+/**
+* CNaviInfo::IsSearchable: indoor maps ("_in") are left out, but gl_in01.
+*/
+function isSearchableMap(name) {
+	return name === "gl_in01" || name.indexOf("_in") === -1;
+}
+/**
+* CNaviData::Search over every map, with CNaviInfo::Search:
+* SearchMap (the map, then all its mobs as map monsters with cell -1000),
+* SearchMobs and SearchNpcs (by name). Sorted by name, last first
+* (std::sort with std::greater: strcmp).
+*
+* @param {Array<Object>} infos from buildNaviInfos
+* @param {string} query
+* @return {Array<Object>} states: {type, name, object, cellX, cellY}
+*/
+function searchStates(infos, query) {
+	const keywords = searchKeywords(query);
+	const states = [];
+	if (!keywords.length) return states;
+	for (const info of infos) {
+		if (isSearchableMap(info.name) && matchesAll(info.name + " " + info.title + " ", keywords)) {
+			states.push({
+				type: TARGET$3.MAP,
+				name: info.name,
+				object: info,
+				cellX: 0,
+				cellY: 0
+			});
+			for (const mob of info.mobs) states.push({
+				type: TARGET$3.MOB,
+				name: mob.name,
+				object: mob,
+				cellX: -1e3,
+				cellY: -1e3
+			});
+		}
+		for (const mob of info.mobs) if (matchesAll(mob.name, keywords)) states.push({
+			type: TARGET$3.MOB,
+			name: mob.name,
+			object: mob,
+			cellX: mob.x,
+			cellY: mob.y
+		});
+		for (const npc of info.npcs) if (matchesAll(npc.name, keywords)) states.push({
+			type: TARGET$3.NPC,
+			name: npc.name,
+			object: npc,
+			cellX: npc.x,
+			cellY: npc.y
+		});
+	}
+	return states.map((state, order) => ({
+		state,
+		order
+	})).sort((a, b) => compareBytes(b.state.name, a.state.name) || a.order - b.order).map((entry) => entry.state);
+}
+function compareBytes(a, b) {
+	return a < b ? -1 : a > b ? 1 : 0;
+}
+/**
+* CNavigationManager::FindNodePath: the group a state joins: a map's monster
+* joins its map; an npc or mob joins the first group of the same type and name.
+*/
+function findNodePath(paths, states, index) {
+	const target = states[index];
+	if (target.type === TARGET$3.MAP || target.type === TARGET$3.CELL) return -1;
+	for (let i = 0; i < paths.length; i++) {
+		const first = states[paths[i][0]];
+		if (target.type === TARGET$3.MOB && target.cellX === -1e3 && target.cellY === -1e3) {
+			if (first.type !== TARGET$3.MAP) continue;
+			if (first.object.name === target.object.info.name) return i;
+		}
+		if (first.type === target.type && first.object.name === target.object.name) return i;
+	}
+	return -1;
+}
+/**
+* CNavigationManager::BuildNodePaths: maps first, one group each (All/Map),
+* then the other states of the chosen type, grouped.
+*
+* @param {Array<Object>} states
+* @param {number} searchType SEARCH.*
+* @return {Array<Array<number>>}
+*/
+function buildNodePaths(states, searchType) {
+	const paths = [];
+	if (searchType === SEARCH.ALL || searchType === SEARCH.MAP) states.forEach((state, index) => {
+		if (state.type === TARGET$3.MAP) paths.push([index]);
+	});
+	states.forEach((state, index) => {
+		if (searchType !== SEARCH.ALL && state.type !== searchType) return;
+		if (state.type === TARGET$3.MAP) return;
+		const path = findNodePath(paths, states, index);
+		if (path === -1 && state.type === TARGET$3.MOB && state.cellX === -1e3 && state.cellY === -1e3) return;
+		if (path === -1) paths.push([index]);
+		else paths[path].push(index);
+	});
+	return paths;
+}
+/**
+* CNavigationManager::SelectNodePath: the group named exactly as the search
+* goes first.
+*/
+function selectNodePath(paths, states, query) {
+	if (!query || paths.length < 2) return paths;
+	const index = paths.findIndex((path) => states[path[0]].name === query);
+	if (index > 0) {
+		const first = paths[0];
+		paths[0] = paths[index];
+		paths[index] = first;
+	}
+	return paths;
+}
+/**
+* UINavigationV4Wnd::ObjectName
+*/
+function objectName(state) {
+	return state.object ? state.object.name : "";
+}
+/**
+* MobName / ObjectLabel's spawn grade: " (<NUM1..5>)" by how many spawn.
+*
+* @param {Object} mob
+* @param {function(number): string} getMessage
+* @return {string}
+*/
+function mobGrade(mob, getMessage) {
+	const count = mobCount(mob);
+	if (count <= 0) return "";
+	let message = MSI$19.NUM1 + 4;
+	if (count > 99) message = MSI$19.NUM1;
+	else if (count > 49) message = MSI$19.NUM1 + 1;
+	else if (count >= 20) message = MSI$19.NUM1 + 2;
+	else if (count >= 5) message = MSI$19.NUM1 + 3;
+	return " (" + getMessage(message) + ")";
+}
+/**
+* FillRouteGroups: the left list, "[count]name", and the summary label.
+*
+* @return {Array<{icon: number, text: string}>}
+*/
+function routeGroupRows(paths, states) {
+	return paths.map((path) => {
+		const state = states[path[0]];
+		return {
+			icon: state.type,
+			text: "[" + path.length + "]" + objectName(state)
+		};
+	});
+}
+/**
+* SelectRoute: the right list, one row per state of the chosen group.
+*
+* @return {Array<{icon: number, text: string}>}
+*/
+function pathRows(path, states, getMessage) {
+	return (path || []).map((index) => {
+		const state = states[index];
+		let text;
+		if (state.cellX === -1e3 && state.cellY === -1e3) text = state.object.name + mobGrade(state.object, getMessage);
+		else if (state.type === TARGET$3.NPC) text = state.object.info.name + " [" + state.object.x + "," + state.object.y + "]";
+		else if (state.type === TARGET$3.MOB) text = state.object.info.name + mobGrade(state.object, getMessage);
+		else text = state.object.title;
+		return {
+			icon: state.type,
+			text
+		};
+	});
+}
+/**
+* AddWrappedRouteLines: "[text]" cut every 11 characters, a line every 14px.
+*/
+function wrappedLines(x, y, text) {
+	const bracketed = "[" + text;
+	const chars = Array.from(bracketed);
+	const lines = [];
+	const count = Math.floor(chars.length / 12);
+	for (let i = 0; i <= count; i++) lines.push({
+		x,
+		y: y + 14 * i,
+		text: chars.slice(11 * i, Math.min(chars.length, 11 * (i + 1))).join("")
+	});
+	lines[lines.length - 1].text += "]";
+	return lines;
+}
+/**
+* A mob's element and its level, race and size, and "boss" for a boss
+* (CNavigationManager::GetMobInfo's attributes: element << 16, size << 8, race)
+*
+* @param {Object} mob - a Navi_Mob object
+* @param {function(number): string} getMessage
+* @return {Array<{text: string, boss?: boolean}>}
+*/
+function mobAttributeLines(mob, getMessage) {
+	const attributes = mob.y;
+	const property = attributes >>> 16 & 255;
+	const element = property % 10;
+	const lines = [{ text: formatNumber(getMessage(ELEMENT_MESSAGE[element] || MSI$19.PROPERTY0), Math.floor(property / 20)) }, { text: getMessage(RACE_MESSAGE[attributes & 255] || MSI$19.RACE0) }];
+	const size = attributes & 65280;
+	lines.push({ text: getMessage(size === 256 ? MSI$19.SCALE1 : size === 512 ? MSI$19.SCALE1 + 1 : MSI$19.SCALE1 + 2) });
+	if (mob.type === 301) lines.push({
+		text: getMessage(MSI$19.BOSS),
+		boss: true
+	});
+	return lines;
+}
+/**
+* BuildTargetRouteLines: the selected target's text beside its picture.
+*
+* @param {Object} state
+* @param {function(number): string} getMessage
+* @return {Array<{x: number, y: number, text: string}>}
+*/
+function targetLines(state, getMessage) {
+	if (!state || !state.object) return [];
+	if (state.type === TARGET$3.MAP) return wrappedLines(141, 46, state.object.title);
+	if (state.type === TARGET$3.NPC) {
+		const lines = wrappedLines(141, 46, state.object.name);
+		lines.push({
+			x: 142,
+			y: 149,
+			text: "( " + state.object.x + " " + state.object.y + " )"
+		});
+		return lines;
+	}
+	if (state.type === TARGET$3.MOB) {
+		const mob = state.object;
+		const lines = wrappedLines(141, 46, mob.name);
+		lines.push({
+			x: 142,
+			y: 77,
+			text: "Lv. " + mob.x
+		});
+		const [property, race, size, boss] = mobAttributeLines(mob, getMessage);
+		lines.push({
+			x: 142,
+			y: 93,
+			text: property.text
+		});
+		lines.push({
+			x: 142,
+			y: 109,
+			text: race.text
+		});
+		lines.push({
+			x: 142,
+			y: 125,
+			text: size.text
+		});
+		if (boss) lines.push({
+			x: 142,
+			y: 149,
+			text: boss.text,
+			boss: true
+		});
+		return lines;
+	}
+	if (state.type === TARGET$3.CELL) {
+		const lines = wrappedLines(141, 46, state.object.name);
+		lines.push({
+			x: 142,
+			y: 149,
+			text: "( " + state.cellX + " " + state.cellY + " )"
+		});
+		return lines;
+	}
+	return [];
+}
+/**
+* sprintf with one %d.
+*/
+function formatNumber(format, value) {
+	return String(format || "").replace(/%d/, String(value));
+}
+/**
+* Where the selected target's map picture goes, and its size (Paint):
+* 100px at (155,60), or 40px at (227,120) under an npc's or mob's sprite.
+*/
+function previewMapBox(state) {
+	if (state && (state.type === TARGET$3.NPC || state.type === TARGET$3.MOB)) return {
+		x: 227,
+		y: 120,
+		size: 40
+	};
+	return {
+		x: 155,
+		y: 60,
+		size: 100
+	};
+}
+/**
+* The route's texts (CNavigationManager): `node` is the route's next link on
+* this map ({map, x, y}) or null when the target is on this map; `target` is
+* the final target ({map, x, y}); x <= 0 means the map only.
+*
+* @param {{node: Object, target: Object, title: function(string): string, getMessage: function(number): string}} route
+* @return {{destinationTitle: string, destinationText: string, routeText: string, selectedNodeText: string, subDestinationText: string}}
+*/
+function routeTexts(route) {
+	const { node, target, title, getMessage } = route;
+	if (!target || !target.map) return {
+		destinationTitle: "",
+		destinationText: "",
+		routeText: "",
+		selectedNodeText: "",
+		subDestinationText: ""
+	};
+	const shown = node || target;
+	const cellText = (where, separator) => where.map + separator + where.x + " " + where.y;
+	const hasCell = target.x > 0;
+	return {
+		destinationTitle: title(shown.map),
+		destinationText: cellText(shown, " "),
+		routeText: hasCell ? "[" + getMessage(MSI$19.DESTINATION) + "] -> " + cellText(target, " ") : "[" + getMessage(MSI$19.DESTINATION) + "] " + target.map,
+		selectedNodeText: cellText(shown, " ") + "...",
+		subDestinationText: hasCell ? ">." + cellText(target, " ") : ">." + target.map
+	};
+}
+/**
+* FitSpriteFrame: given the ink box of frame 0 against the sprite origin
+* ({left, top, right, bottom}), where the sprite's origin goes in the box, and the scale
+*/
+function fitSpriteFrame(box, width, height) {
+	const f = Math.fround;
+	const originX = -box.left;
+	const originY = -box.top;
+	const spanX = Math.abs(box.left - box.right);
+	const spanY = Math.abs(box.top - box.bottom);
+	let horizontal = true;
+	let fit;
+	if (spanX < spanY) {
+		horizontal = false;
+		fit = height < spanY ? f(height / spanY) : 1;
+	} else fit = width < spanX ? f(width / spanX) : 1;
+	if (fit === 1) return {
+		x: originX - Math.trunc(f((width - spanX) * -.5)),
+		y: originY - Math.trunc(f((height - spanY) * -.5)),
+		scale: 1
+	};
+	let x = Math.trunc(f(originX * fit));
+	let y = Math.trunc(f(originY * fit));
+	if (horizontal) y -= Math.trunc(f(f(height - f(spanY * fit)) * -.5));
+	else x += Math.trunc(f(f(width - f(spanX * fit)) * .5));
+	return {
+		x,
+		y,
+		scale: fit
+	};
+}
+var TARGET$3, SEARCH, MSI$19, ROUTE_SCALE, ELEMENT_MESSAGE, RACE_MESSAGE;
+var init_NavigationWindowModel = __esmMin((() => {
+	TARGET$3 = {
+		CELL: 0,
+		MAP: 1,
+		NPC: 2,
+		MOB: 3
+	};
+	SEARCH = {
+		ALL: 0,
+		MAP: 1,
+		NPC: 2,
+		MOB: 3
+	};
+	MSI$19 = {
+		NAVI: 2221,
+		BOSS: 2230,
+		GOEXIT: 2239,
+		ALL: 2206,
+		MAP: 2207,
+		NPC: 2208,
+		MOB: 2209,
+		PROPERTY1: 2263,
+		PROPERTY0: 2272,
+		SCALE1: 2273,
+		RACE1: 2276,
+		RACE0: 2285,
+		NUM1: 2449,
+		SEARCH_01: 3207,
+		SEARCH_02: 3210,
+		DESTINATION: 3585
+	};
+	ROUTE_SCALE = 2.078125;
+	ELEMENT_MESSAGE = {
+		1: MSI$19.PROPERTY1,
+		2: MSI$19.PROPERTY1 + 1,
+		3: MSI$19.PROPERTY1 + 2,
+		4: MSI$19.PROPERTY1 + 3,
+		5: MSI$19.PROPERTY1 + 4,
+		6: MSI$19.PROPERTY1 + 5,
+		7: MSI$19.PROPERTY1 + 6,
+		8: MSI$19.PROPERTY1 + 7,
+		9: MSI$19.PROPERTY1 + 8
+	};
+	RACE_MESSAGE = {
+		1: MSI$19.RACE1,
+		2: MSI$19.RACE1 + 1,
+		3: MSI$19.RACE1 + 2,
+		4: MSI$19.RACE1 + 3,
+		5: MSI$19.RACE1 + 4,
+		6: MSI$19.RACE1 + 5,
+		7: MSI$19.RACE1 + 6,
+		8: MSI$19.RACE1 + 7,
+		9: MSI$19.RACE1 + 8
+	};
+}));
 // src/UI/Components/Navigation/Navigation.js
 /**
 * Async image create helper
@@ -228558,104 +226296,6 @@ function uniqueList(list) {
 		out.push(item);
 	}
 	return out;
-}
-function getOfficialListIconName(result) {
-	if (!result) return "";
-	if (result.type === "MOB") return "mob";
-	if (result.type === "NPC") return "npc";
-	return "map";
-}
-function applyOfficialBadgeBackground(badge, iconName) {
-	if (!badge || !iconName) return;
-	const uri = _navInterfaceIconURI[iconName];
-	if (!uri) {
-		badge.classList.remove("grf-loaded");
-		badge.style.backgroundImage = "";
-		return;
-	}
-	badge.classList.add("grf-loaded");
-	badge.style.backgroundImage = "url(" + uri + ")";
-	badge.style.backgroundSize = "contain";
-}
-function refreshOfficialBadgeIcons(root) {
-	if (!root) return;
-	const badges = root.querySelectorAll(".official-type-badge");
-	for (let i = 0; i < badges.length; i++) {
-		const badge = badges[i];
-		applyOfficialBadgeBackground(badge, badge.getAttribute("data-official-icon"));
-	}
-}
-function loadOfficialNavigationIcon(path, image, key, root) {
-	Client.loadFile(path, (dataURI) => {
-		if (!dataURI) return;
-		image.src = dataURI;
-		if (key) {
-			_navInterfaceIconURI[key] = dataURI;
-			refreshOfficialBadgeIcons(root || Navigation.getRoot());
-			applyOfficialNavigationScrollSkin(root || Navigation.getRoot());
-		}
-	});
-}
-function applyOfficialNavigationScrollSkin(root) {
-	if (!root) return;
-	const target = root.querySelector ? root.querySelector(".Navigation") : root;
-	if (!target || !target.style || !target.style.setProperty) return;
-	const style = target.style;
-	if (_navInterfaceIconURI.scrollUp) style.setProperty("--nav-scroll-up", "url(" + _navInterfaceIconURI.scrollUp + ")");
-	if (_navInterfaceIconURI.scrollDown) style.setProperty("--nav-scroll-down", "url(" + _navInterfaceIconURI.scrollDown + ")");
-	if (_navInterfaceIconURI.scrollMid) style.setProperty("--nav-scroll-mid", "url(" + _navInterfaceIconURI.scrollMid + ")");
-	if (_navInterfaceIconURI.barUp) style.setProperty("--nav-bar-up", "url(" + _navInterfaceIconURI.barUp + ")");
-	if (_navInterfaceIconURI.barDown) style.setProperty("--nav-bar-down", "url(" + _navInterfaceIconURI.barDown + ")");
-	if (_navInterfaceIconURI.barMid) style.setProperty("--nav-bar-mid", "url(" + _navInterfaceIconURI.barMid + ")");
-}
-function applyOfficialNavigationIcons(root) {
-	if (!root) return;
-	loadOfficialNavigationIcon(DB.INTERFACE_PATH + "navigation_interface3/icon_list_map.bmp", _navListMapIcon, "map", root);
-	loadOfficialNavigationIcon(DB.INTERFACE_PATH + "navigation_interface3/icon_list_mob.bmp", _navListMobIcon, "mob", root);
-	loadOfficialNavigationIcon(DB.INTERFACE_PATH + "navigation_interface3/icon_list_npc.bmp", _navListNpcIcon, "npc", root);
-	loadOfficialNavigationIcon(DB.INTERFACE_PATH + "navigation_interface3/icon_list_riute.bmp", _navListRouteIcon, "route", root);
-	loadOfficialNavigationIcon(DB.INTERFACE_PATH + "navigation_interface3/icon_list_start.bmp", _navListStartIcon, "start", root);
-	loadOfficialNavigationIcon(DB.INTERFACE_PATH + "navigation_interface3/icon_list_target.bmp", _navListTargetIcon, "target", root);
-	loadOfficialNavigationIcon(DB.INTERFACE_PATH + "navigation_interface3/ico_destination.bmp", _navIcoDestination, "destination", root);
-	loadOfficialNavigationIcon(DB.INTERFACE_PATH + "navigation_interface3/ico_location.bmp", _navIcoLocation, "location", root);
-	loadOfficialNavigationIcon(DB.INTERFACE_PATH + "navigation_interface3/navi_scroll_up.bmp", _navScrollUp, "scrollUp", root);
-	loadOfficialNavigationIcon(DB.INTERFACE_PATH + "navigation_interface3/navi_scroll_mid.bmp", _navScrollMid, "scrollMid", root);
-	loadOfficialNavigationIcon(DB.INTERFACE_PATH + "navigation_interface3/navi_scroll_down.bmp", _navScrollDown, "scrollDown", root);
-	loadOfficialNavigationIcon(DB.INTERFACE_PATH + "navigation_interface3/navi_bar_up.bmp", _navBarUp, "barUp", root);
-	loadOfficialNavigationIcon(DB.INTERFACE_PATH + "navigation_interface3/navi_bar_mid.bmp", _navBarMid, "barMid", root);
-	loadOfficialNavigationIcon(DB.INTERFACE_PATH + "navigation_interface3/navi_bar_down.bmp", _navBarDown, "barDown", root);
-	applyOfficialNavigationScrollSkin(root);
-}
-function createOfficialTypeBadge(result) {
-	const badge = document.createElement("span");
-	const iconName = getOfficialListIconName(result);
-	badge.className = "official-type-badge " + getResultTypeClass(result);
-	badge.setAttribute("data-official-icon", iconName);
-	const text = document.createElement("span");
-	text.className = "official-type-text";
-	text.textContent = result && result.type === "NPC" ? "N" : "M";
-	badge.appendChild(text);
-	applyOfficialBadgeBackground(badge, iconName);
-	return badge;
-}
-function stopAnimatedSpritePreview(root) {
-	if (!root) return;
-	const state = root._navMonsterPreviewState;
-	if (state && state.timer) clearInterval(state.timer);
-	root._navMonsterPreviewState = null;
-}
-function clearSpritePreview(canvas) {
-	if (!canvas) return;
-	canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
-}
-function setSpritePreviewFallback(root, message) {
-	const wrap = root.querySelector(".detail-sprite-wrap");
-	const fallback = root.querySelector(".detail-sprite-fallback");
-	const canvas = root.querySelector(".detail-sprite-canvas");
-	stopAnimatedSpritePreview(root);
-	if (canvas) clearSpritePreview(canvas);
-	if (fallback) fallback.textContent = message || "";
-	if (wrap) wrap.classList.add("no-sprite");
 }
 function getMonsterBasePreviewPath(result) {
 	const id = Number(result && result.id);
@@ -228704,311 +226344,165 @@ function getActorPreviewCacheKey(result) {
 	if (result.type === "NPC") return "NPC:" + (Number(result.classId || result.npcClassId || result.jobId || result.id) || result.name || "");
 	return "MOB:" + (Number(result.id) || result.sprite || result.name || "");
 }
-function loadPreviewShadowBuffers(callback) {
-	if (_previewShadowBuffersLoaded) {
-		callback(_previewShadowSprBuffer, _previewShadowActBuffer);
-		return;
+function stopAnimatedSpritePreview(holder) {
+	if (!holder) return;
+	const state = holder._navSpriteState;
+	if (state) {
+		state.stopped = true;
+		if (state.timer) clearInterval(state.timer);
 	}
-	_previewShadowCallbacks.push(callback);
-	if (_previewShadowBuffersLoading) return;
-	_previewShadowBuffersLoading = true;
-	const finishShadowLoad = (sprData, actData) => {
-		_previewShadowSprBuffer = sprData && sprData.frames ? sprData : null;
-		_previewShadowActBuffer = actData && actData.actions ? actData : null;
-		_previewShadowBuffersLoaded = true;
-		_previewShadowBuffersLoading = false;
-		const callbacks = _previewShadowCallbacks.splice(0);
-		for (let i = 0; i < callbacks.length; i++) callbacks[i](_previewShadowSprBuffer, _previewShadowActBuffer);
-	};
-	Client.loadFile("data/sprite/shadow.spr", (sprData) => {
-		Client.loadFile("data/sprite/shadow.act", (actData) => finishShadowLoad(sprData, actData), () => finishShadowLoad(null, null));
-	}, () => finishShadowLoad(null, null));
+	holder._navSpriteState = null;
 }
-function buildMonsterPreviewRuntime(sprData, actData, shadowSprData, shadowActData) {
-	if (!sprData || !sprData.frames || !actData || !actData.actions) throw new Error("Invalid sprite or action data");
+function buildSpritePreviewRuntime(sprData, actData) {
 	const entity = new Entity();
-	entity.effectColor[0] = 1;
-	entity.effectColor[1] = 1;
-	entity.effectColor[2] = 1;
-	entity.effectColor[3] = 1;
-	let idleActionIndex = 0;
-	for (let i = 0; i < Math.min(actData.actions.length, 8); i++) {
-		const candidate = actData.actions[i];
-		if (candidate && candidate.animations && candidate.animations.length) {
-			idleActionIndex = i;
-			break;
-		}
-	}
-	const runtime = {
+	entity.effectColor.set([
+		1,
+		1,
+		1,
+		1
+	]);
+	return {
 		sprite: sprData,
 		action: actData,
 		entity,
-		idleActionIndex,
 		position: new Uint16Array([0, 0]),
-		shadowSprite: null,
-		shadowAction: null,
-		shadowEntity: null
-	};
-	if (shadowSprData && shadowSprData.frames && shadowActData && shadowActData.actions) {
-		runtime.shadowSprite = shadowSprData;
-		runtime.shadowAction = shadowActData;
-		runtime.shadowEntity = new Entity();
-		runtime.shadowEntity.effectColor[0] = 1;
-		runtime.shadowEntity.effectColor[1] = 1;
-		runtime.shadowEntity.effectColor[2] = 1;
-		runtime.shadowEntity.effectColor[3] = 1;
-	}
-	return runtime;
-}
-function getCanvasAlphaBounds(ctx, width, height) {
-	const pixels = ctx.getImageData(0, 0, width, height).data;
-	let minX = width;
-	let minY = height;
-	let maxX = -1;
-	let maxY = -1;
-	for (let y = 0; y < height; y++) {
-		let row = y * width * 4;
-		for (let x = 0; x < width; x++) if (pixels[row + x * 4 + 3] > 4) {
-			if (x < minX) minX = x;
-			if (y < minY) minY = y;
-			if (x > maxX) maxX = x;
-			if (y > maxY) maxY = y;
-		}
-	}
-	if (maxX < minX || maxY < minY) return null;
-	return {
-		x: Math.max(0, minX - 2),
-		y: Math.max(0, minY - 2),
-		width: Math.min(width - Math.max(0, minX - 2), maxX - minX + 5),
-		height: Math.min(height - Math.max(0, minY - 2), maxY - minY + 5)
-	};
-}
-function getPreviewOffscreen(runtime) {
-	if (!runtime.previewCanvas) {
-		runtime.previewCanvas = document.createElement("canvas");
-		runtime.previewCanvas.width = 220;
-		runtime.previewCanvas.height = 220;
-		runtime.previewCtx = runtime.previewCanvas.getContext("2d", { willReadFrequently: true });
-	}
-	return {
-		canvas: runtime.previewCanvas,
-		ctx: runtime.previewCtx
+		offscreen: null,
+		fits: {}
 	};
 }
 function renderActorPreviewFrame(runtime, animation, offscreen, offCtx, originX, originY) {
 	offCtx.setTransform(1, 0, 0, 1, 0, 0);
 	offCtx.clearRect(0, 0, offscreen.width, offscreen.height);
 	offCtx.imageSmoothingEnabled = false;
-	if (runtime.shadowSprite && runtime.shadowAction && runtime.shadowEntity) {
-		const shadowAction = runtime.shadowAction.actions[0];
-		const shadowAnimation = shadowAction && shadowAction.animations && shadowAction.animations[0];
-		if (shadowAnimation && shadowAnimation.layers && shadowAnimation.layers.length) {
-			SpriteRenderer.bind2DContext(offCtx, originX, originY);
-			for (let i = 0; i < shadowAnimation.layers.length; i++) runtime.shadowEntity.renderLayer(shadowAnimation.layers[i], runtime.shadowSprite, runtime.shadowSprite, 1, runtime.position, "shadow", false);
-		}
-	}
-	SpriteRenderer.bind2DContext(offCtx, originX, originY);
+	SpriteRenderer.bind2DContext(offCtx, originX, originY + SPRITE_2D_LIFT);
 	for (let i = 0; i < animation.layers.length; i++) runtime.entity.renderLayer(animation.layers[i], runtime.sprite, runtime.sprite, 1, runtime.position, false);
 }
-function mergePreviewBounds(a, b, canvasWidth, canvasHeight) {
-	if (!b) return a;
-	if (!a) return {
-		x: b.x,
-		y: b.y,
-		width: b.width,
-		height: b.height
-	};
-	const x1 = Math.max(0, Math.min(a.x, b.x));
-	const y1 = Math.max(0, Math.min(a.y, b.y));
-	const x2 = Math.min(canvasWidth, Math.max(a.x + a.width, b.x + b.width));
-	const y2 = Math.min(canvasHeight, Math.max(a.y + a.height, b.y + b.height));
+/**
+* The ink box of what was drawn, against the origin
+*/
+function spriteInkBox(ctx, width, height, originX, originY) {
+	const pixels = ctx.getImageData(0, 0, width, height).data;
+	let minX = width;
+	let minY = height;
+	let maxX = -1;
+	let maxY = -1;
+	for (let y = 0; y < height; y++) {
+		const row = y * width * 4;
+		for (let x = 0; x < width; x++) if (pixels[row + x * 4 + 3]) {
+			minX = Math.min(minX, x);
+			maxX = Math.max(maxX, x);
+			minY = Math.min(minY, y);
+			maxY = Math.max(maxY, y);
+		}
+	}
+	if (maxX < 0) return null;
 	return {
-		x: x1,
-		y: y1,
-		width: Math.max(1, x2 - x1),
-		height: Math.max(1, y2 - y1)
+		left: minX - originX,
+		top: minY - originY,
+		right: maxX + 1 - originX,
+		bottom: maxY + 1 - originY
 	};
 }
-function getStablePreviewBounds(runtime, idleAction, offscreen, offCtx, originX, originY) {
-	if (runtime.stablePreviewBounds) return runtime.stablePreviewBounds;
-	let unionBounds = null;
-	for (let i = 0; i < idleAction.animations.length; i++) {
-		const frameAnimation = idleAction.animations[i];
-		if (!frameAnimation || !frameAnimation.layers || !frameAnimation.layers.length) continue;
-		renderActorPreviewFrame(runtime, frameAnimation, offscreen, offCtx, originX, originY);
-		unionBounds = mergePreviewBounds(unionBounds, getCanvasAlphaBounds(offCtx, offscreen.width, offscreen.height), offscreen.width, offscreen.height);
+function drawSpritePreview(canvas, runtime, elapsed, background, size = SPRITE_BOX) {
+	const action = runtime.action.actions[0];
+	if (!action || !action.animations || !action.animations.length) return;
+	if (!runtime.offscreen) {
+		runtime.offscreen = document.createElement("canvas");
+		runtime.offscreen.width = 400;
+		runtime.offscreen.height = 400;
+		runtime.offCtx = runtime.offscreen.getContext("2d", { willReadFrequently: true });
 	}
-	runtime.stablePreviewBounds = unionBounds;
-	return unionBounds;
-}
-function drawAnimatedMonsterPreview(root, runtime, frameTime) {
-	const target = root.querySelector(".detail-sprite-canvas");
-	const wrap = root.querySelector(".detail-sprite-wrap");
-	if (!target || !runtime || !runtime.action || !runtime.sprite) {
-		setSpritePreviewFallback(root, "");
-		return;
+	const offscreen = runtime.offscreen;
+	const offCtx = runtime.offCtx;
+	if (!runtime.fits[size]) {
+		renderActorPreviewFrame(runtime, action.animations[0], offscreen, offCtx, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y);
+		const box = spriteInkBox(offCtx, offscreen.width, offscreen.height, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y);
+		if (!box) return;
+		runtime.fits[size] = fitSpriteFrame(box, size, size);
 	}
-	const idleAction = runtime.action.actions[runtime.idleActionIndex] || runtime.action.actions[0];
-	if (!idleAction || !idleAction.animations || !idleAction.animations.length) {
-		setSpritePreviewFallback(root, "");
-		return;
-	}
-	const delay = Math.max(60, Number(idleAction.delay) || 150);
-	const animIndex = Math.floor(frameTime / delay) % idleAction.animations.length;
-	const animation = idleAction.animations[animIndex];
-	if (!animation || !animation.layers || !animation.layers.length) {
-		if (wrap) wrap.classList.remove("no-sprite");
-		return;
-	}
-	const preview = getPreviewOffscreen(runtime);
-	const offscreen = preview.canvas;
-	const offCtx = preview.ctx;
-	const originX = 110;
-	const originY = 160;
-	const stableBounds = getStablePreviewBounds(runtime, idleAction, offscreen, offCtx, originX, originY);
-	renderActorPreviewFrame(runtime, animation, offscreen, offCtx, originX, originY);
-	const bounds = stableBounds || getCanvasAlphaBounds(offCtx, offscreen.width, offscreen.height);
-	const ctx = target.getContext("2d");
-	target.width = DETAIL_SPRITE_CANVAS_SIZE;
-	target.height = DETAIL_SPRITE_CANVAS_SIZE;
-	ctx.clearRect(0, 0, target.width, target.height);
+	const count = action.animations.length;
+	const index = Math.min(count - 1, Math.max(0, Math.trunc(elapsed % SPRITE_INTERVAL * (count / SPRITE_INTERVAL))));
+	renderActorPreviewFrame(runtime, action.animations[index], offscreen, offCtx, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y);
+	const fit = runtime.fits[size];
+	const ctx = canvas.getContext("2d");
+	ctx.setTransform(1, 0, 0, 1, 0, 0);
+	ctx.clearRect(0, 0, canvas.width, canvas.height);
 	ctx.imageSmoothingEnabled = false;
-	if (!bounds) {
-		if (wrap) wrap.classList.remove("no-sprite");
-		return;
-	}
-	const maxPreviewWidth = DETAIL_SPRITE_MAX_WIDTH;
-	const maxPreviewHeight = DETAIL_SPRITE_MAX_HEIGHT;
-	const scale = Math.min(maxPreviewWidth / bounds.width, maxPreviewHeight / bounds.height, 2);
-	const drawWidth = Math.max(1, Math.round(bounds.width * scale));
-	const drawHeight = Math.max(1, Math.round(bounds.height * scale));
-	const drawX = Math.floor((target.width - drawWidth) / 2);
-	let drawY = Math.floor((target.height - drawHeight) / 2);
-	if (drawY < 0) drawY = 0;
-	ctx.drawImage(offscreen, bounds.x, bounds.y, bounds.width, bounds.height, drawX, drawY, drawWidth, drawHeight);
-	if (wrap) wrap.classList.remove("no-sprite");
+	if (imageReady(background)) ctx.drawImage(background, fit.x - Math.trunc(background.naturalWidth / 2), fit.y - Math.trunc(background.naturalHeight / 2));
+	ctx.drawImage(offscreen, fit.x - SPRITE_ORIGIN_X * fit.scale, fit.y - SPRITE_ORIGIN_Y * fit.scale, offscreen.width * fit.scale, offscreen.height * fit.scale);
 }
-function startAnimatedMonsterPreview(root, runtime) {
-	if (!root || !runtime) {
-		setSpritePreviewFallback(root, "");
-		return;
-	}
-	stopAnimatedSpritePreview(root);
-	const fallback = root.querySelector(".detail-sprite-fallback");
-	if (fallback) fallback.textContent = "";
+/**
+* Load an npc's or mob's sprite and animate it in `canvas` (held by `holder`)
+*/
+function loadSpritePreview(holder, canvas, result, background, size = SPRITE_BOX) {
+	stopAnimatedSpritePreview(holder);
+	canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+	const cacheKey = getActorPreviewCacheKey(result);
+	if (!cacheKey) return;
 	const state = {
-		runtime,
-		startedAt: Date.now(),
+		stopped: false,
 		timer: null
 	};
-	root._navMonsterPreviewState = state;
-	const renderNow = () => {
-		if (!root._navMonsterPreviewState || root._navMonsterPreviewState !== state) return;
-		drawAnimatedMonsterPreview(root, runtime, Date.now() - state.startedAt);
+	holder._navSpriteState = state;
+	const start = (runtime) => {
+		if (state.stopped) return;
+		const startedAt = Date.now();
+		const draw = () => drawSpritePreview(canvas, runtime, Date.now() - startedAt, background, size);
+		draw();
+		state.timer = setInterval(draw, 50);
 	};
-	renderNow();
-	state.timer = setInterval(renderNow, 100);
-}
-function loadMonsterSpritePreview(root, result) {
-	const cacheKey = getActorPreviewCacheKey(result);
-	if (!root || !cacheKey) {
-		setSpritePreviewFallback(root, "");
+	if (_spritePreviewCache[cacheKey]) {
+		start(_spritePreviewCache[cacheKey]);
 		return;
 	}
-	if (_monsterPreviewRuntimeCache[cacheKey]) {
-		startAnimatedMonsterPreview(root, _monsterPreviewRuntimeCache[cacheKey]);
-		return;
-	}
-	setSpritePreviewFallback(root, "");
 	const candidates = getActorSpriteCandidatePaths(result);
 	let index = 0;
-	const tryNextSprite = () => {
-		if (index >= candidates.length) {
-			setSpritePreviewFallback(root, "");
-			return;
-		}
-		const basePath = candidates[index++];
-		let sprPath = basePath;
-		let actPath = basePath;
-		if (!/\.spr$/i.test(sprPath) && !/\.act$/i.test(sprPath)) {
-			sprPath += ".spr";
-			actPath += ".act";
-		} else {
-			sprPath = sprPath.replace(/\.act$/i, ".spr");
-			actPath = actPath.replace(/\.spr$/i, ".act");
-		}
-		Client.loadFile(sprPath, (sprData) => {
+	const tryNext = () => {
+		if (state.stopped || index >= candidates.length) return;
+		const basePath = candidates[index++].replace(/\.(spr|act)$/i, "");
+		Client.loadFile(basePath + ".spr", (sprData) => {
 			if (!sprData || !sprData.frames) {
-				tryNextSprite();
+				tryNext();
 				return;
 			}
-			Client.loadFile(actPath, (actData) => {
+			Client.loadFile(basePath + ".act", (actData) => {
 				if (!actData || !actData.actions) {
-					tryNextSprite();
+					tryNext();
 					return;
 				}
-				loadPreviewShadowBuffers((shadowSprData, shadowActData) => {
-					try {
-						const runtime = buildMonsterPreviewRuntime(sprData, actData, shadowSprData, shadowActData);
-						_monsterPreviewRuntimeCache[cacheKey] = runtime;
-						startAnimatedMonsterPreview(root, runtime);
-					} catch (_e) {
-						tryNextSprite();
-					}
-				});
-			}, tryNextSprite);
-		}, tryNextSprite, { to_rgba: true });
+				const runtime = buildSpritePreviewRuntime(sprData, actData);
+				_spritePreviewCache[cacheKey] = runtime;
+				start(runtime);
+			}, tryNext);
+		}, tryNext, { to_rgba: true });
 	};
-	tryNextSprite();
-}
-function updateDetailSpritePreview(root, result) {
-	if (!root || !result) {
-		setSpritePreviewFallback(root, "");
-		return;
-	}
-	if (result.type === "MOB" || result.type === "NPC") {
-		loadMonsterSpritePreview(root, result);
-		return;
-	}
-	setSpritePreviewFallback(root, "MAP");
-}
-function updateRoadIconSelectorUI(root) {
-	if (!root) return;
-	const choices = root.querySelectorAll(".roadicon-choice");
-	for (let i = 0; i < choices.length; i++) {
-		const index = Number(choices[i].getAttribute("data-roadicon-index")) || 1;
-		choices[i].classList.toggle("selected", index === _selectedRoadIconIndex);
-	}
-}
-function closeRoadIconSelector(root) {
-	if (!root) return;
-	const selector = root.querySelector(".roadicon-selector");
-	if (selector) selector.classList.remove("open");
-}
-function updateSelectedRoadIconButton(root) {
-	if (!root) return;
-	const button = root.querySelector(".footer-roadicon-button");
-	if (!button) return;
-	const index = Math.max(1, Math.min(8, Number(_selectedRoadIconIndex) || 1));
-	button.setAttribute("bg", "navigation_interface3/btn_roadiocn_select" + index + "_normal.bmp");
-	button.setAttribute("hover", "navigation_interface3/btn_roadiocn_select" + index + "_over.bmp");
-	button.setAttribute("down", "navigation_interface3/btn_roadiocn_select" + index + "_press.bmp");
+	tryNext();
 }
 function setSelectedRoadIcon(index) {
 	index = Math.max(1, Math.min(8, Number(index) || 1));
 	_selectedRoadIconIndex = index;
 	if (NavigationFootstep && typeof NavigationFootstep.setRoadIcon === "function") NavigationFootstep.setRoadIcon(index);
-	const root = Navigation.getRoot && Navigation.getRoot();
-	updateRoadIconSelectorUI(root);
-	updateSelectedRoadIconButton(root);
+	updateSelectedRoadIconButton(Navigation.getRoot && Navigation.getRoot());
 	if (_path && _path.length > 1) {
 		clearWorldFootsteps();
 		resetFootstepProgress();
 	}
 }
 /**
-* Local utility functions
+* ShowRouteResult(result, NAVIGATION_RESULT_DISPLAY_CHAT): MSI_NAVIGATION_PRINT_S in the chat, 0x62B0FF
 */
+function printRouteResult(messageId) {
+	const text = getWindowMessage(2315, "%s").replace("%s", getWindowMessage(messageId));
+	ChatBox_default.addText(text, ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#FFB062");
+}
+/**
+* Whether a cell of the loaded map can be walked on
+*/
+function isLoadedCellWalkable(mapName, x, y) {
+	if (!_mapData || _mapData.map !== mapName || !_mapData.cellTypes) return true;
+	if (x < 0 || y < 0 || x >= _mapData.width || y >= _mapData.height) return false;
+	return !!(_mapData.cellTypes[x + y * _mapData.width] & _mapData.walkableType);
+}
 /**
 * Normalize a map name (remove .gat extension)
 */
@@ -229016,87 +226510,6 @@ function normalizeMapName(mapName) {
 	mapName = String(mapName || "").replace(/\.gat$/, "").toLowerCase();
 	mapName = mapName.replace(/^(.+)_[a-d]$/, "$1");
 	return mapName;
-}
-/**
-* Format coordinates with consistent styling
-*/
-function formatCoordinates(x, y, options) {
-	options = options || {};
-	if (options.floor !== false) return `${Math.floor(x)},${Math.floor(y)}`;
-	return `${x},${y}`;
-}
-/**
-* Format target coordinates text with consistent styling
-*/
-function formatTargetCoordinates(x, y, options) {
-	options = options || {};
-	let text = `${Math.floor(x)},${Math.floor(y)}`;
-	if (options.noPathFound) text += " (no path found)";
-	else if (options.targetMap && options.targetMap !== getCurrentMap()) text += ` (${options.targetMap})`;
-	return text;
-}
-/**
-* Format location title with consistent styling
-*/
-function formatLocationTitle(currentMap, targetMap, displayName) {
-	let text;
-	if (!displayName && targetMap && currentMap !== targetMap) text = `[${currentMap} → ${targetMap}]`;
-	else text = `[${displayName || currentMap}]`;
-	return text;
-}
-/**
-* Convert map coordinates to screen coordinates
-*/
-function mapToScreen(x, y, width, height) {
-	const scaleX = width / _mapData.width;
-	const scaleY = height / _mapData.height;
-	const scale = Math.min(scaleX, scaleY);
-	const mapWidth = _mapData.width * scale;
-	const mapHeight = _mapData.height * scale;
-	const offsetX = (width - mapWidth) / 2;
-	const offsetY = (height - mapHeight) / 2;
-	return {
-		x: x / _mapData.width * mapWidth + offsetX,
-		y: (_mapData.height - y) / _mapData.height * mapHeight + offsetY
-	};
-}
-function getNavigationMapCanvasSize() {
-	const root = Navigation.getRoot && Navigation.getRoot();
-	const mapDisplay = root && root.querySelector ? root.querySelector(".map-display") : null;
-	const rect = mapDisplay && mapDisplay.getBoundingClientRect ? mapDisplay.getBoundingClientRect() : null;
-	return {
-		width: Math.max(1, Math.round(rect && rect.width || 280)),
-		height: Math.max(1, Math.round(rect && rect.height || 230))
-	};
-}
-function resizeNavigationMapCanvas(ctx) {
-	if (!ctx || !ctx.canvas) return getNavigationMapCanvasSize();
-	const size = getNavigationMapCanvasSize();
-	if (ctx.canvas.width !== size.width) ctx.canvas.width = size.width;
-	if (ctx.canvas.height !== size.height) ctx.canvas.height = size.height;
-	return size;
-}
-function drawNavigationMapLabel(ctx, text, x, y, options) {
-	if (!ctx || !text) return;
-	options = options || {};
-	ctx.save();
-	ctx.font = options.font || "bold 11px Arial, sans-serif";
-	ctx.textAlign = options.align || "left";
-	ctx.textBaseline = options.baseline || "top";
-	ctx.lineWidth = 3;
-	ctx.strokeStyle = "rgba(0,0,0,0.88)";
-	ctx.fillStyle = options.color || "#ffffff";
-	ctx.strokeText(text, x, y);
-	ctx.fillText(text, x, y);
-	ctx.restore();
-}
-function drawNavigationMapOverlays(ctx, width, height, currentMap, currentPos) {
-	if (!ctx) return;
-	const safeMap = normalizeMapName(currentMap || "");
-	const safeX = Math.floor(Number(currentPos && currentPos.x) || 0);
-	const safeY = Math.floor(Number(currentPos && currentPos.y) || 0);
-	if (safeMap) drawNavigationMapLabel(ctx, safeMap + " " + safeX + " " + safeY, 5, 5);
-	if (_finalTargetData && _finalTargetData.map) drawNavigationMapLabel(ctx, "[Dest] " + normalizeMapName(_finalTargetData.map), 5, height - 16);
 }
 /**
 * Get the current map name
@@ -229118,6 +226531,16 @@ function getPlayerPosition() {
 	};
 }
 /**
+* The cell the player stands in (CGameMode::PlayerCell), for what the floor route draws
+*/
+function getPlayerCell() {
+	if (!SessionStorage_default.Entity || !SessionStorage_default.Entity.position) return null;
+	return {
+		x: Math.round(SessionStorage_default.Entity.position[0]),
+		y: Math.round(SessionStorage_default.Entity.position[1])
+	};
+}
+/**
 * Remove all navigation route footsteps from the 3D floor.
 */
 function clearWorldFootsteps() {
@@ -229125,21 +226548,6 @@ function clearWorldFootsteps() {
 	_navigationFootstepKey = "";
 	_navigationFootstepMap = "";
 	_navigationFootstepMarkers = [];
-}
-/**
-* Calculate the map-direction angle for a footstep marker.
-*/
-function getFootstepAngle(previousPoint, currentPoint, nextPoint, useTexture = false) {
-	const fromPoint = previousPoint || currentPoint;
-	const toPoint = nextPoint || currentPoint;
-	let dx = Number(toPoint.x) - Number(fromPoint.x);
-	let dy = Number(toPoint.y) - Number(fromPoint.y);
-	if (!dx && !dy && currentPoint && previousPoint) {
-		dx = Number(currentPoint.x) - Number(previousPoint.x);
-		dy = Number(currentPoint.y) - Number(previousPoint.y);
-	}
-	if (!dx && !dy) return 0;
-	return Math.atan2(dy, dx) + (useTexture ? Math.PI / 2 : -Math.PI / 2);
 }
 /**
 * Build a stable signature for the current floor route.
@@ -229159,12 +226567,6 @@ function getFootstepPathKey(mapName, path) {
 		last.x,
 		last.y
 	].join(":");
-}
-function getAllowedWarpTypes() {
-	const root = Navigation.getRoot && Navigation.getRoot();
-	const servicesToggle = root && root.querySelector(".services-toggle");
-	if (servicesToggle && servicesToggle.checked) return WALK_NAV_LINK_TYPES.concat(SERVICE_NAV_LINK_TYPES);
-	return WALK_NAV_LINK_TYPES.slice();
 }
 /**
 * Build a stable key for the current navigation segment. It intentionally does
@@ -229186,8 +226588,6 @@ function getSegmentRequestKey(currentMap, finalTargetData) {
 * Reset only the current calculated segment markers, not the final target.
 */
 function resetFootstepProgress() {
-	_navigationFootstepProgressIndex = 0;
-	_navigationFootstepPlayerCellKey = "";
 	_navigationFootstepKey = "";
 }
 function resetSegmentTracking() {
@@ -229195,32 +226595,8 @@ function resetSegmentTracking() {
 	_pendingSegmentRequestKey = "";
 	resetFootstepProgress();
 }
-function getCellDistance(x1, y1, x2, y2) {
-	return Math.max(Math.abs(Number(x1) - Number(x2)), Math.abs(Number(y1) - Number(y2)));
-}
 function getNavigationTick() {
 	return Renderer && Number.isFinite(Renderer.tick) ? Renderer.tick : Date.now();
-}
-function findNearestNavigationPathIndex(currentPos) {
-	let bestIndex = -1;
-	let bestDistance = 1e400;
-	if (!currentPos || !_path || !_path.length) return {
-		index: bestIndex,
-		distance: bestDistance
-	};
-	for (let i = 0; i < _path.length; i++) {
-		const point = _path[i];
-		if (!point || point.isWarp) continue;
-		const distance = getCellDistance(currentPos.x, currentPos.y, point.x, point.y);
-		if (distance < bestDistance) {
-			bestDistance = distance;
-			bestIndex = i;
-		}
-	}
-	return {
-		index: bestIndex,
-		distance: bestDistance
-	};
 }
 function requestNavigationRecalculateFromPlayer(reason) {
 	if (!_finalTargetData || _pathUpdateLock) return false;
@@ -229242,6 +226618,7 @@ function requestNavigationRecalculateFromPlayer(reason) {
 		endY: _finalTargetData.y,
 		displayName: _finalTargetData.displayName,
 		isNpc: _finalTargetData.isNpc,
+		mapOnly: _finalTargetData.mapOnly,
 		force: true,
 		resumeSegment: true,
 		silentRecalculate: true,
@@ -229249,49 +226626,462 @@ function requestNavigationRecalculateFromPlayer(reason) {
 	});
 	return true;
 }
-function buildMiniStatusLine(mapName, x, y, prefix) {
+/**
+* An interface bitmap as an Image, loaded once
+*/
+function getInterfaceImage(path) {
+	if (_interfaceImages[path]) return _interfaceImages[path];
+	const image = createAsyncImage();
+	_interfaceImages[path] = image;
+	Client.loadFile(DB.INTERFACE_PATH + path, (dataURI) => {
+		if (typeof dataURI === "string") image.src = dataURI;
+	});
+	return image;
+}
+function imageReady(image) {
+	return !!(image && image.complete && image.naturalWidth);
+}
+/**
+* The Navi_* tables by map, built again when they change
+*/
+function getNaviInfos() {
+	const tables = DB.getNaviTables();
+	const names = tables.names;
+	const key = [
+		tables.revision,
+		tables.maps.length,
+		tables.npcs.length,
+		tables.mobs.length,
+		Object.keys(names.npc).length,
+		Object.keys(names.map).length,
+		Object.keys(names.mob).length
+	].join(":");
+	if (!_naviInfos || key !== _naviInfosKey) {
+		const translate = (rows, table) => rows.map((row) => {
+			const translated = row && table[row[4]];
+			if (!translated) return row;
+			const copy = Array.from(row);
+			copy[4] = translated;
+			return copy;
+		});
+		_naviInfos = buildNaviInfos(tables.maps, translate(tables.npcs, names.npc), translate(tables.mobs, names.mob), (name, title) => {
+			if (title && names.map[title]) return names.map[title];
+			const displayName = DB.getNaviMapDisplayName(name);
+			return displayName && displayName !== name ? displayName : String(title || name);
+		});
+		_naviInfosKey = key;
+	}
+	return _naviInfos;
+}
+/**
+* A map's Navi_Map entry (CNavigationManager::FindObject)
+*/
+function getNaviInfo(mapName) {
 	mapName = normalizeMapName(mapName);
-	prefix = prefix || "";
-	if (!mapName) return prefix ? `${prefix}No target` : "";
-	return `${prefix}${mapName} ${Math.floor(Number(x) || 0)} ${Math.floor(Number(y) || 0)}`;
+	return getNaviInfos().find((info) => info.name === mapName) || null;
 }
-function getResultTypeClass(result) {
-	if (!result || !result.type) return "map_icon";
-	if (result.type === "MOB") return "mob_icon";
-	if (result.type === "NPC") return "npc_icon";
-	return "map_icon";
+/**
+* The size the route is fitted with: Navi_Map's, else the map's own
+*/
+function getNaviMapSize(mapName) {
+	const info = getNaviInfo(mapName);
+	if (info && info.width > 0 && info.height > 0) return {
+		width: info.width,
+		height: info.height
+	};
+	if (_mapData && _mapData.map === normalizeMapName(mapName) && _mapData.width) return {
+		width: _mapData.width,
+		height: _mapData.height
+	};
+	return null;
 }
-function getResultListAmount(result) {
-	if (!result) return "";
-	if (result.type === "MAP") {
-		const count = Array.isArray(result.monsters) ? result.monsters.length : 0;
-		return count > 0 ? "[" + count + "]" : "";
+function getMapTitle(mapName) {
+	const info = getNaviInfo(mapName);
+	return info ? info.title : DB.getNaviMapDisplayName(mapName) || mapName;
+}
+function getWindowMessage(id, fallback) {
+	return DB.getMessage(id, fallback || "");
+}
+/**
+* The route's texts for the window (CNavigationManager::DestinationTitle and the others)
+*/
+function getRouteTexts() {
+	if (!_finalTargetData || !_finalTargetData.map) return routeTexts({});
+	const currentMap = getCurrentMap();
+	const finalMap = normalizeMapName(_finalTargetData.map);
+	let node = null;
+	if (_targetData && finalMap !== currentMap) node = {
+		map: currentMap,
+		x: Math.floor(_targetData.x),
+		y: Math.floor(_targetData.y)
+	};
+	const target = {
+		map: finalMap,
+		x: _finalTargetData.mapOnly ? 0 : Math.floor(Number(_finalTargetData.x) || 0),
+		y: Math.floor(Number(_finalTargetData.y) || 0)
+	};
+	return routeTexts({
+		node,
+		target,
+		title: getMapTitle,
+		getMessage: (id) => getWindowMessage(id)
+	});
+}
+/**
+* Put the route's texts in the route view and the minimized window
+*/
+function refreshRouteTexts() {
+	const root = Navigation.getRoot && Navigation.getRoot();
+	if (!root) return;
+	const texts = getRouteTexts();
+	root.querySelector(".destination-title").textContent = texts.destinationTitle;
+	root.querySelector(".destination-text").textContent = texts.destinationText;
+	root.querySelector(".route-text").textContent = texts.routeText;
+	root.querySelector(".mini").classList.toggle("has-route", !!texts.destinationText);
+	root.querySelector(".mini-current").textContent = texts.destinationText ? texts.selectedNodeText : "";
+	root.querySelector(".mini-target").textContent = texts.destinationText ? texts.subDestinationText : "";
+}
+function getAllowedWarpTypes() {
+	if (_allowServices) return WALK_NAV_LINK_TYPES.concat(SERVICE_NAV_LINK_TYPES);
+	return WALK_NAV_LINK_TYPES.slice();
+}
+function updateSelectedRoadIconButton(root) {
+	if (!root) return;
+	const button = root.querySelector(".roadicon-button");
+	if (!button) return;
+	const index = Math.max(1, Math.min(8, Number(_selectedRoadIconIndex) || 1));
+	button.setAttribute("bg", "navigation_interface3/btn_roadiocn_select" + index + "_normal.bmp");
+	button.setAttribute("hover", "navigation_interface3/btn_roadiocn_select" + index + "_over.bmp");
+	button.setAttribute("down", "navigation_interface3/btn_roadiocn_select" + index + "_press.bmp");
+}
+/**
+* A UICheckBox: checkbox_1 when checked, checkbox_0 when not
+*/
+function setCheck(element, checked) {
+	element.classList.toggle("checked", !!checked);
+	const box = element.querySelector(".box");
+	const path = checked ? "checkbox_1.bmp" : "checkbox_0.bmp";
+	if (box.getAttribute("data-src") !== path) {
+		box.setAttribute("data-src", path);
+		box.innerHTML = "<ui-image src=\"" + path + "\"></ui-image>";
 	}
-	if (result.type === "NPC") {
-		const count = Array.isArray(result.spawns) ? result.spawns.length : 0;
-		return count > 0 ? "[" + count + "]" : "";
+}
+/**
+* The search result in the shape the world map and the route overlay read
+*/
+function legacyResultOf(state) {
+	if (!state || !state.object) return null;
+	if (state.type === TARGET$3.NPC) {
+		const npc = state.object;
+		return {
+			type: "NPC",
+			id: npc.index,
+			classId: npc.index,
+			name: npc.name,
+			mapName: npc.info.name,
+			x: npc.x,
+			y: npc.y,
+			spawns: [{
+				mapName: npc.info.name,
+				x: npc.x,
+				y: npc.y
+			}]
+		};
 	}
-	if (result.type !== "MOB") return "";
-	const spawn = result.spawns && result.spawns[0] || null;
-	const amount = spawn ? Number(spawn.amount) : 0;
-	return amount > 0 ? "[" + amount + "]" : "";
+	if (state.type === TARGET$3.MOB) {
+		const mob = state.object;
+		const count = mobCount(mob);
+		return {
+			type: "MOB",
+			id: mobJob(mob),
+			sprite: mob.title,
+			name: mob.name,
+			mapName: mob.info.name,
+			spawns: [{
+				mapName: mob.info.name,
+				amount: count,
+				rateLabel: getSpawnRateLabel(count)
+			}]
+		};
+	}
+	return {
+		type: "MAP",
+		id: state.object.name,
+		name: state.object.title,
+		mapName: state.object.name
+	};
 }
-function getResultListLabel(result) {
-	if (!result) return "";
-	if (result.type === "MAP") return normalizeMapName(result.mapName || result.id || result.name || "");
-	return result.name || result.mapName || "";
+/**
+* The map picture for a map (LoadTargetPreview): the map's bmp, Interior.bmp
+* for an indoor map, NoImage.bmp when there is none
+*/
+function getMapPreviewPath(mapName) {
+	const info = getNaviInfo(mapName);
+	if (info && info.type !== 5001 && info.type !== 5005) return DB.INTERFACE_PATH + "navigation_interface/interior.bmp";
+	return getNavigationMapPreviewPath(mapName);
 }
-function getNpcSpawnLabel(result, spawn) {
-	const mapName = normalizeMapName(spawn && spawn.mapName || result.mapName || "");
-	return (result.name || "NPC") + "(" + mapName + ")";
+function loadPreviewMap(mapName) {
+	if (_previewMapName === mapName && _previewMapImage) return;
+	_previewMapName = mapName;
+	const image = createAsyncImage();
+	_previewMapImage = image;
+	const noImage = () => {
+		Client.loadFile(DB.INTERFACE_PATH + "navigation_interface/noimage.bmp", (dataURI) => {
+			if (typeof dataURI === "string") image.src = dataURI;
+		});
+	};
+	Client.loadFile(getMapPreviewPath(mapName), (dataURI) => {
+		if (typeof dataURI === "string") image.src = dataURI;
+		else noImage();
+	}, noImage);
 }
-function createOfficialTypeBadgeForType(type) {
-	return createOfficialTypeBadge({ type });
+/**
+* DrawMapTexture: black, then the picture scaled to `size` by its width
+*/
+function drawMapTexture(ctx, image, x, y, size) {
+	ctx.fillStyle = "black";
+	ctx.fillRect(x, y, size, size);
+	if (imageReady(image)) {
+		const scale = size / image.naturalWidth;
+		ctx.drawImage(image, x, y, image.naturalWidth * scale, image.naturalHeight * scale);
+	}
 }
-function getSelectedMapMonster(result) {
-	if (!result || result.type !== "MAP") return null;
-	if (result._selectedMapMonster) return result._selectedMapMonster;
-	return Array.isArray(result.monsters) && result.monsters.length ? result.monsters[0] : null;
+/**
+* The search view's lists, picture and lines (FillRouteGroups, SelectRoute,
+* LoadTargetPreview, BuildTargetRouteLines)
+*/
+function renderSearchView() {
+	const root = Navigation.getRoot && Navigation.getRoot();
+	if (!root) return;
+	const summary = root.querySelector(".summary");
+	summary.textContent = _searchText ? formatNumber(getWindowMessage(MSI$19.SEARCH_02, "Search result[%d]"), _paths.length) : getWindowMessage(MSI$19.SEARCH_01, "Search result");
+	fillNaviList(root.querySelector(".road-list"), routeGroupRows(_paths, _states), _selectedPath, (index) => {
+		selectRoute(index);
+	});
+	const path = _selectedPath >= 0 ? _paths[_selectedPath] : null;
+	fillNaviList(root.querySelector(".search-list"), pathRows(path, _states, (id) => getWindowMessage(id)), _selectedPathNode, (index) => {
+		selectRouteNode(index);
+	});
+	renderTargetPreview(root);
+	Navigation.updateAirshipButton();
+}
+/**
+* UIListBox_NaviSearch rows: the icon, then the text
+*/
+function fillNaviList(list, rows, selected, onSelect) {
+	const key = rows.map((row) => row.icon + ":" + row.text).join("\n");
+	const changed = list._naviRowsKey !== key;
+	list._naviRowsKey = key;
+	list.textContent = "";
+	rows.forEach((row, index) => {
+		const element = document.createElement("div");
+		element.className = "row" + (index === selected ? " selected" : "");
+		if (NAVI_ICON_FILES[row.icon]) {
+			const icon = document.createElement("span");
+			icon.className = "icon";
+			icon.innerHTML = "<ui-image src=\"" + NAVI_ICON_FILES[row.icon] + "\"></ui-image>";
+			element.appendChild(icon);
+		}
+		element.appendChild(document.createTextNode(row.text));
+		element.addEventListener("mousedown", (event) => event.stopPropagation());
+		element.addEventListener("click", () => onSelect(index));
+		list.appendChild(element);
+	});
+	if (!list._naviScroll) list._naviScroll = attachNaviScrollBar(list);
+	if (changed) list._naviScroll.scrollTo(0);
+	else list._naviScroll.refresh();
+}
+/**
+* The chosen entry: its sprite (npc, mob), its map and its lines (Paint)
+*/
+function renderTargetPreview(root) {
+	const preview = root.querySelector(".preview");
+	const lines = root.querySelector(".preview-lines");
+	const mapCanvas = root.querySelector(".preview-map");
+	const state = _currentState;
+	lines.textContent = "";
+	preview.classList.toggle("has-map", !!state);
+	const isObject = !!state && (state.type === TARGET$3.NPC || state.type === TARGET$3.MOB);
+	preview.classList.toggle("object", isObject);
+	if (!state) {
+		stopAnimatedSpritePreview(preview);
+		return;
+	}
+	for (const line of targetLines(state, (id) => getWindowMessage(id))) {
+		const element = document.createElement("div");
+		element.className = "preview-line" + (line.boss ? " boss" : "");
+		element.style.position = "absolute";
+		element.style.left = line.x - 139 + "px";
+		element.style.top = line.y - 44 + "px";
+		element.textContent = line.text;
+		lines.appendChild(element);
+	}
+	const box = previewMapBox(state);
+	mapCanvas.style.left = box.x - 139 + "px";
+	mapCanvas.style.top = box.y - 44 + "px";
+	mapCanvas.style.width = box.size + "px";
+	mapCanvas.style.height = box.size + "px";
+	mapCanvas.width = box.size;
+	mapCanvas.height = box.size;
+	loadPreviewMap(state.type === TARGET$3.MAP || state.type === TARGET$3.CELL ? state.object.name : state.object.info.name);
+	const drawPreviewMap = () => {
+		if (_currentState !== state) return;
+		drawMapTexture(mapCanvas.getContext("2d"), _previewMapImage, 0, 0, box.size);
+	};
+	drawPreviewMap();
+	if (!imageReady(_previewMapImage)) _previewMapImage.addEventListener("load", drawPreviewMap, { once: true });
+	if (isObject) loadSpritePreview(preview, root.querySelector(".preview-sprite"), legacyResultOf(state), getInterfaceImage("Anibackground.bmp"));
+	else stopAnimatedSpritePreview(preview);
+}
+/**
+* ID_SELECT_ITEM: a group is chosen, its first entry shown (SelectRoute, SelectNodeState)
+*/
+function selectRoute(index) {
+	_selectedPath = index;
+	_selectedPathNode = 0;
+	selectNodeState();
+	renderSearchView();
+}
+/**
+* NAVI_SEARCH_LIST: an entry of the group is chosen (SelectRouteNode)
+*/
+function selectRouteNode(index) {
+	_selectedPathNode = index;
+	if (!selectNodeState()) {
+		_selectedPathNode = 0;
+		selectNodeState();
+	}
+	renderSearchView();
+}
+/**
+* SelectNodeState: the chosen entry becomes the one shown
+*/
+function selectNodeState() {
+	const path = _paths[_selectedPath];
+	if (path && _selectedPathNode >= 0 && _selectedPathNode < path.length) {
+		_currentState = _states[path[_selectedPathNode]];
+		publishWorldMapSearchResult(legacyResultOf(_currentState), path.map((index) => legacyResultOf(_states[index])).filter(Boolean));
+		return true;
+	}
+	_currentState = null;
+	return false;
+}
+/**
+* Where an entry leads: an npc's cell, else its map
+*/
+function stateDestination(state) {
+	if (!state || !state.object) return null;
+	if (state.type === TARGET$3.NPC) {
+		const npc = state.object;
+		return {
+			map: npc.info.name,
+			x: npc.x,
+			y: npc.y,
+			isNpc: true,
+			name: npc.name
+		};
+	}
+	if (state.type === TARGET$3.CELL) return {
+		map: state.object.name,
+		x: state.cellX,
+		y: state.cellY,
+		name: state.object.name
+	};
+	const map = state.type === TARGET$3.MAP ? state.object.name : state.object.info.name;
+	const point = DB.getNaviMapPoint(map) || {
+		x: -1,
+		y: -1
+	};
+	return {
+		map,
+		x: point.x,
+		y: point.y,
+		mapOnly: true,
+		name: state.type === TARGET$3.MOB ? state.object.name : map
+	};
+}
+/**
+* RefreshLayout: the minimized window, or the route view or the search view
+*/
+function applyLayout() {
+	const root = Navigation.getRoot && Navigation.getRoot();
+	if (!root) return;
+	const inner = root.querySelector(".Navigation");
+	inner.classList.toggle("mini-mode", !!_isMinimized);
+	inner.classList.toggle("route-mode", !_isMinimized && _displayMode === DISPLAY.ROUTE);
+	inner.classList.toggle("search-mode", !_isMinimized && _displayMode === DISPLAY.SEARCH);
+	const width = _isMinimized ? NAV_MINIMIZED_WIDTH : NAV_WINDOW_WIDTH;
+	const height = _isMinimized ? NAV_MINIMIZED_HEIGHT : NAV_WINDOW_HEIGHT;
+	if (Navigation._host) {
+		Navigation._host.style.width = width + "px";
+		Navigation._host.style.height = height + "px";
+	}
+	refreshRouteTexts();
+	if (_displayMode === DISPLAY.SEARCH) renderSearchView();
+	Navigation.updateAirshipButton();
+}
+/**
+* StoreInfo: keep the window on the screen
+*/
+function clampWindowPosition() {
+	const host = Navigation._host;
+	if (!host) return;
+	const margin = _isMinimized ? NAV_CLAMP_MINIMIZED_WIDTH : NAV_WINDOW_WIDTH;
+	const x = Math.max(0, Math.min(Renderer.width - margin, parseInt(host.style.left, 10) || 0));
+	const y = Math.max(0, Math.min(Renderer.height - NAV_WINDOW_HEIGHT, parseInt(host.style.top, 10) || 0));
+	host.style.left = x + "px";
+	host.style.top = y + "px";
+}
+/**
+* UIComboBox_BmpWnd with the four search types
+*/
+function initSearchType(root) {
+	const combo = root.querySelector(".search-type");
+	const label = combo.querySelector(".combo-label");
+	const list = combo.querySelector(".combo-list");
+	const options = [
+		MSI$19.ALL,
+		MSI$19.MAP,
+		MSI$19.NPC,
+		MSI$19.MOB
+	].map((id) => getWindowMessage(id));
+	list.textContent = "";
+	options.forEach((text, index) => {
+		const row = document.createElement("div");
+		row.className = "combo-row";
+		row.style.top = 1 + index * 16 + "px";
+		row.textContent = text;
+		row.addEventListener("mouseenter", () => setComboHover(index));
+		row.addEventListener("mousedown", (event) => event.stopPropagation());
+		row.addEventListener("click", (event) => {
+			event.stopPropagation();
+			combo.classList.remove("open");
+			selectSearchType(index);
+		});
+		list.appendChild(row);
+	});
+	const setComboHover = (index) => {
+		list.querySelectorAll(".combo-row").forEach((row, i) => row.classList.toggle("hover", i === index));
+	};
+	label.textContent = options[_searchType$1] || "";
+	const toggle = (event) => {
+		event.stopPropagation();
+		const open = !combo.classList.contains("open");
+		combo.classList.toggle("open", open);
+		if (open) setComboHover(_searchType$1);
+	};
+	combo.querySelector(".combo-button").addEventListener("click", toggle);
+	combo.addEventListener("mousedown", (event) => event.stopPropagation());
+	function selectSearchType(index) {
+		_searchType$1 = index;
+		label.textContent = options[index] || "";
+		_paths = selectNodePath(buildNodePaths(_states, _searchType$1), _states, _searchText);
+		_selectedPath = -1;
+		_selectedPathNode = -1;
+		_currentState = null;
+		publishWorldMapSearchResult(null);
+		renderSearchView();
+	}
 }
 function getSpawnRateLabel(amount) {
 	amount = Number(amount) || 0;
@@ -229301,22 +227091,6 @@ function getSpawnRateLabel(amount) {
 	if (amount >= 3) return "Low";
 	return "Very Low";
 }
-function getSelectedResultTarget(result) {
-	if (!result) return null;
-	const spawn = result._selectedSpawn || result.spawns && result.spawns[0];
-	if (spawn) return {
-		mapName: normalizeMapName(spawn.mapName || result.mapName),
-		x: Number(spawn.x),
-		y: Number(spawn.y),
-		displayName: result.name || spawn.displayName || spawn.mapName
-	};
-	return {
-		mapName: normalizeMapName(result.mapName),
-		x: Number(result.x),
-		y: Number(result.y),
-		displayName: result.name || result.mapName
-	};
-}
 function getNavigationMapPreviewPath(mapName) {
 	const mapBaseName = normalizeMapName(mapName).replace(/\..*/, "");
 	let bmpPath = DB.INTERFACE_PATH.replace("data/texture/", "") + "map/" + mapBaseName + ".bmp";
@@ -229324,159 +227098,21 @@ function getNavigationMapPreviewPath(mapName) {
 	bmpPath = DB.mapalias[bmpPath] || bmpPath;
 	return "data/texture/" + bmpPath;
 }
-function loadResultMapPreview(img, mapName) {
-	if (!img || !mapName) return;
-	img.removeAttribute("src");
-	Client.loadFile(getNavigationMapPreviewPath(mapName), (dataURI) => {
-		if (dataURI) img.src = dataURI;
-		else img.src = TRANSPARENT_PIXEL;
+/**
+* Shows a search result's markers. A guide that is running keeps its route
+* (the route list reads it): the markers go over it instead of replacing it.
+*/
+function publishSearchDetail(detail) {
+	const current = getNavigationRoute();
+	if (current && current.active && !current.searchOnly) detail = Object.assign({}, current, {
+		targetType: detail.targetType,
+		targetName: detail.targetName,
+		targetSpawns: detail.targetSpawns,
+		targetEntries: detail.targetEntries
 	});
+	setNavigationRoute(detail);
+	document.dispatchEvent(new CustomEvent("roBrowserNavigationRouteChanged", { detail }));
 }
-function buildDetailText(result, target) {
-	if (!result) return "";
-	if (result.type === "MOB") {
-		const lines = [];
-		if (result.level) lines.push("Lv. " + result.level);
-		if (result.elementName) lines.push(result.elementName);
-		if (result.raceName) lines.push(result.raceName);
-		if (result.sizeName) lines.push(result.sizeName);
-		return lines.join("\n");
-	}
-	if (result.type === "NPC") return [normalizeMapName(target.mapName), Math.floor(Number(target.x) || 0) + ", " + Math.floor(Number(target.y) || 0)].join("\n");
-	if (result.type === "MAP") return "";
-	return [
-		DB.getNaviMapDisplayName(target.mapName) || target.mapName,
-		normalizeMapName(target.mapName),
-		Math.floor(Number(target.x) || 0) + ", " + Math.floor(Number(target.y) || 0)
-	].join("\n");
-}
-function syncServiceToggles(changedToggle) {
-	const root = Navigation.getRoot && Navigation.getRoot();
-	if (!root || !changedToggle) return;
-	const checked = !!changedToggle.checked;
-	const toggles = root.querySelectorAll(".services-toggle");
-	for (let i = 0; i < toggles.length; i++) if (toggles[i] !== changedToggle) toggles[i].checked = checked;
-}
-function updateMinimizedStatus(currentMap, currentPos) {
-	const root = Navigation.getRoot && Navigation.getRoot();
-	if (!root) return;
-	currentMap = normalizeMapName(currentMap || getCurrentMap());
-	currentPos = currentPos || getPlayerPosition();
-	const currentEl = root.querySelector(".mini-current");
-	if (currentEl) {
-		const text = buildMiniStatusLine(currentMap, currentPos.x, currentPos.y, "");
-		currentEl.textContent = text;
-		currentEl.title = text;
-	}
-	const targetEl = root.querySelector(".mini-target");
-	if (targetEl) {
-		const target = _finalTargetData || _targetData;
-		const text = target && target.map ? buildMiniStatusLine(target.map, target.x, target.y, "") : "No target";
-		targetEl.textContent = text;
-		targetEl.title = text;
-	}
-}
-function applyMinimizedState() {
-	const root = Navigation.getRoot && Navigation.getRoot();
-	if (!root) return;
-	const inner = root.querySelector(".Navigation");
-	if (!inner) return;
-	inner.classList.toggle("minimized", !!_isMinimized);
-	const width = _isMinimized ? NAV_MINIMIZED_WIDTH : NAV_WINDOW_WIDTH;
-	const height = _isMinimized ? NAV_MINIMIZED_HEIGHT : NAV_WINDOW_HEIGHT;
-	inner.style.width = width + "px";
-	inner.style.height = height + "px";
-	inner.style.maxWidth = width + "px";
-	inner.style.maxHeight = height + "px";
-	inner.style.overflow = _isMinimized ? "hidden" : "";
-	if (Navigation._host) {
-		Navigation._host.style.width = width + "px";
-		Navigation._host.style.height = height + "px";
-		Navigation._host.style.maxWidth = width + "px";
-		Navigation._host.style.maxHeight = height + "px";
-		Navigation._host.style.overflow = _isMinimized ? "hidden" : "visible";
-	}
-	const minimizeToggle = root.querySelector(".minimize-toggle");
-	if (minimizeToggle && minimizeToggle.checked !== !!_isMinimized) minimizeToggle.checked = !!_isMinimized;
-	updateMinimizedStatus();
-}
-/**
-* Move the visual footstep cursor forward as the player walks.
-*
-* Important: this intentionally does not change _path and does not call the
-* pathfinder. Official navigation keeps the selected route, then only the
-* floor footsteps in front of the player advance/disappear visually.
-*/
-function updateFootstepProgressFromPlayer(currentMap, currentPos) {
-	currentMap = normalizeMapName(currentMap);
-	if (!currentMap || !currentPos || !_targetData || normalizeMapName(_targetData.map) !== currentMap || !_path || _path.length < 2) return {
-		changed: false,
-		recalculate: false
-	};
-	const positionKey = [
-		currentMap,
-		Math.floor(currentPos.x),
-		Math.floor(currentPos.y)
-	].join(":");
-	if (positionKey === _navigationFootstepPlayerCellKey) return {
-		changed: false,
-		recalculate: false
-	};
-	_navigationFootstepPlayerCellKey = positionKey;
-	const nearest = findNearestNavigationPathIndex(currentPos);
-	if (nearest.index < 0) return {
-		changed: false,
-		recalculate: false
-	};
-	const progressIndex = Math.floor(Number(_navigationFootstepProgressIndex) || 0);
-	if (nearest.distance > _navigationOffRouteRecalculateDistance) return {
-		changed: false,
-		recalculate: true,
-		reason: "off-route"
-	};
-	if (nearest.index + _navigationBacktrackIndexThreshold < progressIndex) return {
-		changed: false,
-		recalculate: true,
-		reason: "backtrack"
-	};
-	if (nearest.distance > _navigationFootstepNearDistance && Math.abs(nearest.index - progressIndex) > _navigationFootstepSpacing) return {
-		changed: false,
-		recalculate: false
-	};
-	if (nearest.index > progressIndex) {
-		_navigationFootstepProgressIndex = nearest.index;
-		return {
-			changed: true,
-			recalculate: false
-		};
-	}
-	return {
-		changed: false,
-		recalculate: false
-	};
-}
-/**
-* Build the minimap route view without mutating the calculated path.
-* The cyan route appears to shorten from the player position, while the saved
-* path remains stable and is not recalculated every time the player walks.
-*/
-function getVisualNavigationPath(currentMap, currentPos) {
-	currentMap = normalizeMapName(currentMap);
-	if (!currentMap || !currentPos || !_targetData || normalizeMapName(_targetData.map) !== currentMap || !_path || _path.length < 2) return _path;
-	const startPoint = {
-		x: Math.floor(currentPos.x),
-		y: Math.floor(currentPos.y),
-		isWarp: false,
-		warpId: null
-	};
-	const progressIndex = Math.min(_path.length - 2, Math.max(0, _navigationFootstepProgressIndex || 0));
-	return [startPoint].concat(_path.slice(progressIndex + 1));
-}
-/**
-* Tell the large world map which maps are part of the current navigation route.
-* This lets the world map draw the blue official-style route overlay without
-* importing WorldMap here and creating a circular dependency.
-*/
 function clearWorldMapMonsterSearchMarkers() {
 	if (typeof window === "undefined") return;
 	const current = getNavigationRoute();
@@ -229500,7 +227136,8 @@ function publishWorldMapSearchResult(result, allResults) {
 		return;
 	}
 	if (result.type === "MOB" && Array.isArray(result.spawns) && result.spawns.length) {
-		const targetSpawns = result.spawns.map((spawn) => ({
+		const group = (Array.isArray(allResults) ? allResults : []).filter((candidate) => candidate && candidate.type === "MOB" && candidate.id === result.id);
+		const targetSpawns = (group.length ? group.flatMap((candidate) => candidate.spawns || []) : result.spawns).map((spawn) => ({
 			mapName: normalizeMapName(spawn.mapName || result.mapName || ""),
 			amount: Number(spawn.amount) || 0,
 			rateLabel: spawn.rateLabel || getSpawnRateLabel(spawn.amount)
@@ -229516,7 +227153,7 @@ function publishWorldMapSearchResult(result, allResults) {
 		].join(":");
 		if (key === _lastPublishedNavigationRouteKey) return;
 		_lastPublishedNavigationRouteKey = key;
-		const detail = {
+		publishSearchDetail({
 			active: true,
 			searchOnly: true,
 			startMap: "",
@@ -229528,13 +227165,12 @@ function publishWorldMapSearchResult(result, allResults) {
 			targetEntries: [],
 			routeMaps: [],
 			points: []
-		};
-		setNavigationRoute(detail);
-		document.dispatchEvent(new CustomEvent("roBrowserNavigationRouteChanged", { detail }));
+		});
 		return;
 	}
 	if (result.type === "NPC") {
-		const npcEntries = Array.isArray(result.spawns) && result.spawns.length ? result.spawns : (Array.isArray(allResults) && allResults.length ? allResults : [result]).filter((candidate) => candidate && candidate.type === "NPC");
+		const groupNpcs = (Array.isArray(allResults) ? allResults : []).filter((candidate) => candidate && candidate.type === "NPC");
+		const npcEntries = groupNpcs.length ? groupNpcs : Array.isArray(result.spawns) && result.spawns.length ? result.spawns : [result];
 		const seen = {};
 		const targetEntries = [];
 		for (let i = 0; i < npcEntries.length; i++) {
@@ -229563,7 +227199,7 @@ function publishWorldMapSearchResult(result, allResults) {
 		].join(":");
 		if (key === _lastPublishedNavigationRouteKey) return;
 		_lastPublishedNavigationRouteKey = key;
-		const detail = {
+		publishSearchDetail({
 			active: true,
 			searchOnly: true,
 			startMap: "",
@@ -229575,9 +227211,7 @@ function publishWorldMapSearchResult(result, allResults) {
 			targetEntries,
 			routeMaps: [],
 			points: []
-		};
-		setNavigationRoute(detail);
-		document.dispatchEvent(new CustomEvent("roBrowserNavigationRouteChanged", { detail }));
+		});
 		return;
 	}
 	clearWorldMapMonsterSearchMarkers();
@@ -229650,71 +227284,6 @@ function publishNavigationRoute(active, routePath, startMap, endMap, displayName
 	document.dispatchEvent(new CustomEvent("roBrowserNavigationRouteChanged", { detail }));
 }
 /**
-* Draw the classic roBrowserLegacy navigation route on the Navigation minimap.
-* This keeps the minimap route as a straight solid cyan line, with yellow dots
-* for warp points, matching the original client behavior.
-*/
-function drawMiniMapRoute(ctx, path, mapToScreenBound) {
-	if (!path || path.length < 2) return;
-	ctx.save();
-	ctx.lineWidth = 2;
-	ctx.lineCap = "round";
-	ctx.lineJoin = "round";
-	ctx.setLineDash([5, 4]);
-	ctx.strokeStyle = "#00e5ff";
-	ctx.shadowBlur = 0;
-	let currentSegment = [];
-	for (let i = 0; i < path.length; i++) {
-		const point = path[i];
-		if (!point) continue;
-		const pos = mapToScreenBound(point.x, point.y);
-		if (currentSegment.length === 0) {
-			currentSegment.push(pos);
-			continue;
-		}
-		if (point.isWarp || i === path.length - 1) {
-			currentSegment.push(pos);
-			ctx.strokeStyle = "#00e5ff";
-			ctx.beginPath();
-			ctx.moveTo(currentSegment[0].x, currentSegment[0].y);
-			for (let j = 1; j < currentSegment.length; j++) ctx.lineTo(currentSegment[j].x, currentSegment[j].y);
-			ctx.stroke();
-			if (point.isWarp) {
-				ctx.beginPath();
-				ctx.arc(pos.x, pos.y, 3, 0, Math.PI * 2);
-				ctx.fillStyle = "yellow";
-				ctx.fill();
-				if (i + 1 < path.length) {
-					const exitPos = mapToScreenBound(path[i + 1].x, path[i + 1].y);
-					ctx.beginPath();
-					ctx.arc(exitPos.x, exitPos.y, 3, 0, Math.PI * 2);
-					ctx.fillStyle = "yellow";
-					ctx.fill();
-					currentSegment = [exitPos];
-					i++;
-				} else currentSegment = [pos];
-			} else currentSegment = [pos];
-		} else currentSegment.push(pos);
-	}
-	ctx.restore();
-}
-/**
-* Draw the classic red destination dot on the Navigation minimap.
-*/
-function drawNavigationTargetPin(ctx, pos) {
-	if (!pos) return;
-	ctx.save();
-	const icon = _navIcoDestination.complete && _navIcoDestination.width ? _navIcoDestination : _navListTargetIcon.complete && _navListTargetIcon.width ? _navListTargetIcon : null;
-	if (icon) ctx.drawImage(icon, Math.round(pos.x - icon.width / 2), Math.round(pos.y - icon.height / 2));
-	else {
-		ctx.fillStyle = "red";
-		ctx.beginPath();
-		ctx.arc(pos.x, pos.y, 3, 0, Math.PI * 2);
-		ctx.fill();
-	}
-	ctx.restore();
-}
-/**
 * Render yellow official-style route arrows on the actual game floor for the active route.
 */
 function getFootstepEffectID(markerIndex) {
@@ -229722,7 +227291,7 @@ function getFootstepEffectID(markerIndex) {
 }
 function addWorldFootstep(marker) {
 	if (!marker || !marker.removed) return;
-	const effect = new NavigationFootstep(marker.position, marker.angle, marker.markerIndex, marker.alpha);
+	const effect = new NavigationFootstep(marker.position, marker);
 	EffectManager.add(effect, {
 		Init: {
 			ownerAID: _navigationFootstepOwnerAID,
@@ -229744,91 +227313,58 @@ function addWorldFootstep(marker) {
 	});
 	marker.removed = false;
 }
-function removeWorldFootstep(marker) {
-	if (!marker || marker.removed) return;
-	EffectManager.remove(null, _navigationFootstepOwnerAID, marker.effectID);
-	marker.removed = true;
-}
 /**
-* Spawn the yellow floor footsteps once for the current same-map route segment.
-* Official navigation does not rebuild the floor footsteps every frame. The
-* route is generated once, then passed markers are removed as the player walks.
+* Put the marks of the current route on the floor: every second cell and the destination
+* (CNavigationManager::DrawRoute; each mark draws itself only near the player)
 */
 function spawnWorldFootsteps(currentMap) {
 	clearWorldFootsteps();
 	if (!currentMap || !_path || _path.length < 2) return;
-	let footstepIndex = 0;
-	const startIndex = Math.max(_navigationFootstepSpacing, 1);
-	for (let i = startIndex; i < _path.length && footstepIndex < _navigationFootstepMax; i += _navigationFootstepSpacing) {
-		const point = _path[i];
-		if (!point || point.isWarp) continue;
-		const previousPoint = _path[Math.max(0, i - 1)];
-		const nextPoint = _path[Math.min(_path.length - 1, i + 1)];
-		const x = Math.floor(Number(point.x));
-		const y = Math.floor(Number(point.y));
-		if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
-		const z = Altitude && typeof Altitude.getCellHeight === "function" ? Altitude.getCellHeight(x, y) : 0;
-		const marker = {
-			pathIndex: i,
-			effectID: getFootstepEffectID(footstepIndex),
-			markerIndex: footstepIndex,
+	const marks = routeMarks(_path).map((mark) => ({
+		...mark,
+		destination: false
+	}));
+	const last = _path[_path.length - 1];
+	if (last && Number.isFinite(Number(last.x)) && Number.isFinite(Number(last.y))) {
+		const onDestinationMap = !!_finalTargetData && normalizeMapName(_finalTargetData.map) === currentMap;
+		marks.push({
+			destination: true,
+			x: Math.floor(Number(last.x)),
+			y: Math.floor(Number(last.y)),
+			color: onDestinationMap ? LOCATION_COLOR_FINAL : LOCATION_COLOR_ROUTE
+		});
+	}
+	marks.forEach((mark, index) => {
+		const z = Altitude && typeof Altitude.getCellHeight === "function" ? Altitude.getCellHeight(mark.x, mark.y) : 0;
+		const marker = Object.assign(mark, {
+			effectID: getFootstepEffectID(index),
 			position: new Float32Array([
-				x,
-				y,
+				mark.x,
+				mark.y,
 				z
 			]),
-			angle: getFootstepAngle(previousPoint, point, nextPoint, NavigationFootstep.usesTexture()),
-			alpha: .95,
-			x,
-			y,
 			removed: true
-		};
+		});
 		_navigationFootstepMarkers.push(marker);
 		addWorldFootstep(marker);
-		footstepIndex++;
-	}
+	});
 	_navigationFootstepKey = getFootstepPathKey(currentMap, _path);
 	_navigationFootstepMap = currentMap;
 }
 /**
-* Remove only footsteps that the player has already reached/passed. This keeps
-* the official behavior: no constant respawn/rebuild of the whole footstep list.
-*/
-function updatePassedWorldFootsteps(currentPos) {
-	if (!_navigationFootstepMarkers || !_navigationFootstepMarkers.length || !currentPos) return;
-	let progressPathIndex = Math.floor(Number(_navigationFootstepProgressIndex) || 0);
-	for (let i = 0; i < _navigationFootstepMarkers.length; i++) {
-		const marker = _navigationFootstepMarkers[i];
-		if (!marker) continue;
-		if (getCellDistance(currentPos.x, currentPos.y, marker.x, marker.y) <= _navigationFootstepNearDistance) progressPathIndex = Math.max(progressPathIndex, marker.pathIndex);
-	}
-	if (progressPathIndex > _navigationFootstepProgressIndex) _navigationFootstepProgressIndex = progressPathIndex;
-	for (let i = 0; i < _navigationFootstepMarkers.length; i++) {
-		const marker = _navigationFootstepMarkers[i];
-		if (!marker) continue;
-		if (marker.pathIndex <= _navigationFootstepProgressIndex) removeWorldFootstep(marker);
-	}
-}
-/**
-* Render/update yellow official-style route arrows on the actual game floor.
+* Keep the floor route in step with the calculated one. When none of its marks is near the
+* player any more, build it again from the player's cell, as DrawRoute does.
 */
 function updateWorldFootsteps() {
 	const currentMap = getCurrentMap();
-	const currentPos = getPlayerPosition();
 	if (!currentMap || !_path || _path.length < 2 || !_targetData || normalizeMapName(_targetData.map) !== currentMap) {
 		clearWorldFootsteps();
 		return;
 	}
-	const progressResult = updateFootstepProgressFromPlayer(currentMap, currentPos);
-	if (progressResult && progressResult.recalculate) {
-		if (requestNavigationRecalculateFromPlayer(progressResult.reason)) return;
-	}
 	const routeKey = getFootstepPathKey(currentMap, _path);
-	if (routeKey && (routeKey !== _navigationFootstepKey || _navigationFootstepMap !== currentMap)) {
-		spawnWorldFootsteps(currentMap);
-		return;
-	}
-	updatePassedWorldFootsteps(currentPos);
+	if (routeKey && (routeKey !== _navigationFootstepKey || _navigationFootstepMap !== currentMap)) spawnWorldFootsteps(currentMap);
+	const player = getPlayerCell();
+	if (player && !_navigationFootstepMarkers.some((marker) => routeCellVisible(marker, player))) requestNavigationRecalculateFromPlayer("out-of-sight");
 }
 /**
 * Terminate the pathfinding worker
@@ -229848,7 +227384,7 @@ function initializePathFindingWorker() {
 			/* @vite-ignore */
 			new URL("PathFindingWorker.js", import.meta.url).href,
 			"" + import.meta.url
-		).href);
+		), { type: "module" });
 		_pathFindingWorker.id = (/* @__PURE__ */ new Date()).getTime().toString();
 		_pathFindingWorker.onmessage = function(e) {
 			const data = e.data;
@@ -229856,22 +227392,13 @@ function initializePathFindingWorker() {
 				case "pathResult":
 					_pathUpdateLock = false;
 					if (_finalTargetData && data.path && data.workerId === _pathFindingWorker.id) {
-						const mapName = getCurrentMap();
 						_currentSegmentRequestKey = _pendingSegmentRequestKey;
 						_pendingSegmentRequestKey = "";
 						resetFootstepProgress();
 						_path = data.path;
-						if (_path.length > 0) {
-							this.updateTargetText();
-							this.setTargetCoordinatesBlinking(false);
-							this.setLocationTitle(mapName, _finalTargetData.map, _finalTargetData.displayName);
-							updateWorldFootsteps();
-						} else {
-							clearWorldFootsteps();
-							this.updateTargetText(true);
-							this.setTargetCoordinatesBlinking(false);
-							this.setLocationTitle(mapName, null);
-						}
+						refreshRouteTexts();
+						if (_path.length > 0) updateWorldFootsteps();
+						else clearWorldFootsteps();
 					}
 			}
 		}.bind(Navigation);
@@ -229881,21 +227408,39 @@ function resetPathFindingWorker() {
 	terminatePathFindingWorker();
 	initializePathFindingWorker();
 }
-var PRIVATE_AIRSHIP_PACKETVER, Navigation, TRANSPARENT_PIXEL, NAV_WINDOW_WIDTH, NAV_WINDOW_HEIGHT, NAV_MINIMIZED_WIDTH, NAV_MINIMIZED_HEIGHT, DETAIL_SPRITE_CANVAS_SIZE, DETAIL_SPRITE_MAX_WIDTH, DETAIL_SPRITE_MAX_HEIGHT, _monsterPreviewRuntimeCache, _previewShadowBuffersLoaded, _previewShadowBuffersLoading, _previewShadowSprBuffer, _previewShadowActBuffer, _previewShadowCallbacks, _arrow, _toolDealer, _weaponDealer, _armorDealer, _blacksmith, _guide, _inn, _kafra, _navListMapIcon, _navListMobIcon, _navListNpcIcon, _navListRouteIcon, _navListStartIcon, _navListTargetIcon, _navIcoDestination, _navIcoLocation, _navScrollUp, _navScrollMid, _navScrollDown, _navBarUp, _navBarMid, _navBarDown, _navInterfaceIconURI, _map, _ctx$1, _towninfo, _markers, _path, _pathUpdateLock, _pathFindingWorker, _mapData, _targetData, _finalTargetData, _searchResults, _selectedSearchResult, _isMapClickTarget, _selectedRoadIconIndex, _blinking, _fadeInterval, _originalColor, _documentClickHandler, _isMinimized, _loadingMapName, _navigationFootstepOwnerAID, _navigationFootstepEffectID, _navigationFootstepKey, _navigationFootstepMap, _navigationFootstepMarkers, _lastPublishedNavigationRouteKey, _currentSegmentRequestKey, _pendingSegmentRequestKey, _navigationFootstepProgressIndex, _navigationFootstepPlayerCellKey, _navigationFootstepNearDistance, _navigationFootstepSpacing, _navigationFootstepMax, _navigationBacktrackRecalculateTick, _navigationBacktrackRecalculateThrottle, _navigationBacktrackIndexThreshold, _navigationOffRouteRecalculateDistance, WALK_NAV_LINK_TYPES, SERVICE_NAV_LINK_TYPES, Navigation_default;
+/**
+* The search type, and the combo box showing it
+*
+* @param {number} type SEARCH.*
+*/
+function setSearchType(type) {
+	_searchType$1 = type;
+	const root = Navigation.getRoot && Navigation.getRoot();
+	const label = root && root.querySelector(".search-type .combo-label");
+	if (label) label.textContent = getWindowMessage([
+		MSI$19.ALL,
+		MSI$19.MAP,
+		MSI$19.NPC,
+		MSI$19.MOB
+	][type]) || "";
+}
+var PRIVATE_AIRSHIP_PACKETVER, Navigation, TRANSPARENT_PIXEL, NAV_WINDOW_WIDTH, NAV_WINDOW_HEIGHT, NAV_MINIMIZED_WIDTH, NAV_MINIMIZED_HEIGHT, NAV_CLAMP_MINIMIZED_WIDTH, DISPLAY, MSI_WINDOW, NAVI_ICON_FILES, _spritePreviewCache, SPRITE_BOX, SPRITE_INTERVAL, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y, SPRITE_2D_LIFT, _map, _ctx$1, _path, _pathUpdateLock, _pathFindingWorker, _mapData, _targetData, _finalTargetData, _selectedRoadIconIndex, _documentClickHandler, _isMinimized, _loadingMapName, _navigationFootstepOwnerAID, _navigationFootstepEffectID, _navigationFootstepKey, _navigationFootstepMap, _navigationFootstepMarkers, _lastPublishedNavigationRouteKey, _currentSegmentRequestKey, _pendingSegmentRequestKey, _navigationBacktrackRecalculateTick, _navigationBacktrackRecalculateThrottle, _displayMode, _searchType$1, _searchText, _naviInfos, _naviInfosKey, _states, _paths, _selectedPath, _selectedPathNode, _currentState, _routeCtx, _closePrompt, ROUTE_RESULT, _allowServices, _interfaceImages, _previewMapImage, _previewMapName, WALK_NAV_LINK_TYPES, SERVICE_NAV_LINK_TYPES, Navigation_default;
 var init_Navigation = __esmMin((() => {
 	init_KeyEventHandler();
 	init_Renderer();
 	init_EffectManager();
 	init_NavigationFootstep();
+	init_NavigationFootstepDirection();
 	init_MapRenderer();
 	init_UIManager();
 	init_GUIComponent();
 	init_Elements();
-	init_Altitude$1();
+	init_Altitude();
 	init_SessionStorage();
 	init_Client();
-	init_FileManager();
 	init_DBManager();
+	init_ChatBox();
+	init_NaviScrollBar();
 	init_Entity$1();
 	init_SpriteRenderer();
 	init_Navigation$2();
@@ -229904,63 +227449,56 @@ var init_Navigation = __esmMin((() => {
 	init_PrivateAirship();
 	init_PacketVerManager();
 	init_NavigationRouteState();
+	init_NavigationHelp();
+	init_NavigationRoadIcon();
+	init_NavigationRouteList();
+	init_NavigationWindowModel();
 	PRIVATE_AIRSHIP_PACKETVER = 20180321;
 	Navigation = new GUIComponent("Navigation", Navigation_default$1);
 	Navigation.render = () => Navigation_default$2;
 	TRANSPARENT_PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==";
-	NAV_WINDOW_WIDTH = 300;
-	NAV_WINDOW_HEIGHT = 320;
-	NAV_MINIMIZED_WIDTH = 158;
-	NAV_MINIMIZED_HEIGHT = 54;
-	DETAIL_SPRITE_CANVAS_SIZE = 96;
-	DETAIL_SPRITE_MAX_WIDTH = 90;
-	DETAIL_SPRITE_MAX_HEIGHT = 90;
-	_monsterPreviewRuntimeCache = {};
-	_previewShadowBuffersLoaded = false;
-	_previewShadowBuffersLoading = false;
-	_previewShadowSprBuffer = null;
-	_previewShadowActBuffer = null;
-	_previewShadowCallbacks = [];
-	_arrow = createAsyncImage();
-	_toolDealer = createAsyncImage();
-	_weaponDealer = createAsyncImage();
-	_armorDealer = createAsyncImage();
-	_blacksmith = createAsyncImage();
-	_guide = createAsyncImage();
-	_inn = createAsyncImage();
-	_kafra = createAsyncImage();
-	_navListMapIcon = createAsyncImage();
-	_navListMobIcon = createAsyncImage();
-	_navListNpcIcon = createAsyncImage();
-	_navListRouteIcon = createAsyncImage();
-	_navListStartIcon = createAsyncImage();
-	_navListTargetIcon = createAsyncImage();
-	_navIcoDestination = createAsyncImage();
-	_navIcoLocation = createAsyncImage();
-	_navScrollUp = createAsyncImage();
-	_navScrollMid = createAsyncImage();
-	_navScrollDown = createAsyncImage();
-	_navBarUp = createAsyncImage();
-	_navBarMid = createAsyncImage();
-	_navBarDown = createAsyncImage();
-	_navInterfaceIconURI = {};
+	NAV_WINDOW_WIDTH = 272;
+	NAV_WINDOW_HEIGHT = 338;
+	NAV_MINIMIZED_WIDTH = 134;
+	NAV_MINIMIZED_HEIGHT = 61;
+	NAV_CLAMP_MINIMIZED_WIDTH = 228;
+	DISPLAY = {
+		ROUTE: 0,
+		SEARCH: 1
+	};
+	MSI_WINDOW = {
+		SEARCH: 2196,
+		TARGETGO: 2197,
+		LIGHTCHANGE: 2201,
+		BASE: 2203,
+		MINI: 2204,
+		HELP: 2205,
+		ICONTIP: 3211,
+		ROADLISTVIEW: 3205,
+		SHARETIP: 3206,
+		SEARCHTORUITE: 3208,
+		SERVICETIP: 3212
+	};
+	NAVI_ICON_FILES = {
+		1: "navigation_interface3/icon_list_map.bmp",
+		2: "navigation_interface3/icon_list_npc.bmp",
+		3: "navigation_interface3/icon_list_mob.bmp"
+	};
+	_spritePreviewCache = {};
+	SPRITE_BOX = 116;
+	SPRITE_INTERVAL = 1500;
+	SPRITE_ORIGIN_X = 200;
+	SPRITE_ORIGIN_Y = 260;
+	SPRITE_2D_LIFT = 17.5;
 	_map = createAsyncImage();
 	_ctx$1 = null;
-	_towninfo = [];
-	_markers = [];
 	_path = [];
 	_pathUpdateLock = false;
 	_pathFindingWorker = null;
 	_mapData = null;
 	_targetData = null;
 	_finalTargetData = null;
-	_searchResults = [];
-	_selectedSearchResult = null;
-	_isMapClickTarget = false;
 	_selectedRoadIconIndex = 1;
-	_blinking = false;
-	_fadeInterval = null;
-	_originalColor = "";
 	_documentClickHandler = null;
 	_isMinimized = false;
 	_loadingMapName = null;
@@ -229972,15 +227510,35 @@ var init_Navigation = __esmMin((() => {
 	_lastPublishedNavigationRouteKey = "";
 	_currentSegmentRequestKey = "";
 	_pendingSegmentRequestKey = "";
-	_navigationFootstepProgressIndex = 0;
-	_navigationFootstepPlayerCellKey = "";
-	_navigationFootstepNearDistance = 2;
-	_navigationFootstepSpacing = 4;
-	_navigationFootstepMax = 128;
 	_navigationBacktrackRecalculateTick = 0;
 	_navigationBacktrackRecalculateThrottle = 1e3;
-	_navigationBacktrackIndexThreshold = 3;
-	_navigationOffRouteRecalculateDistance = 8;
+	_displayMode = DISPLAY.SEARCH;
+	_searchType$1 = SEARCH.ALL;
+	_searchText = "";
+	_naviInfos = null;
+	_naviInfosKey = "";
+	_states = [];
+	_paths = [];
+	_selectedPath = -1;
+	_selectedPathNode = -1;
+	_currentState = null;
+	_routeCtx = null;
+	_closePrompt = null;
+	ROUTE_RESULT = {
+		FAIL_TARGET: 2297,
+		FAIL_ROUTE: 2298,
+		MAP_TO_MAP_SUCCESS: 2309,
+		NPC_TO_MAP_SUCCESS: 2310,
+		MOB_TO_MAP_SUCCESS: 2311,
+		ROUTE_SUCCESS: 2308,
+		SAME_TARGET: 2313,
+		HERE: 2314
+	};
+	_allowServices = false;
+	_interfaceImages = {};
+	_previewMapImage = null;
+	_previewMapName = "";
+	NavigationFootstep.playerCell = getPlayerCell;
 	WALK_NAV_LINK_TYPES = [200];
 	SERVICE_NAV_LINK_TYPES = [
 		201,
@@ -229990,194 +227548,78 @@ var init_Navigation = __esmMin((() => {
 		205
 	];
 	/**
-	* Convert screen coordinates to map coordinates
-	*/
-	Navigation.screenToMapCoordinates = function screenToMapCoordinates(screenX, screenY) {
-		const size = getNavigationMapCanvasSize();
-		const width = size.width;
-		const height = size.height;
-		if (!_mapData || !_mapData.width || !_mapData.height) return {
-			x: 0,
-			y: 0
-		};
-		const scaleX = width / _mapData.width;
-		const scaleY = height / _mapData.height;
-		const scale = Math.min(scaleX, scaleY);
-		const scaledMapWidth = _mapData.width * scale;
-		const scaledMapHeight = _mapData.height * scale;
-		const offsetX = (width - scaledMapWidth) / 2;
-		const offsetY = (height - scaledMapHeight) / 2;
-		let mapX = (screenX - offsetX) / scaledMapWidth * _mapData.width;
-		let mapY = _mapData.height - (screenY - offsetY) / scaledMapHeight * _mapData.height;
-		mapX = Math.max(0, Math.min(_mapData.width, mapX));
-		mapY = Math.max(0, Math.min(_mapData.height, mapY));
-		return {
-			x: Math.floor(mapX),
-			y: Math.floor(mapY)
-		};
-	};
-	/**
-	* Initialize component
+	* Initialize component (UINavigationV4Wnd::OnCreate)
 	*/
 	Navigation.init = function init() {
 		const root = Navigation.getRoot();
 		_mapData = { walkableType: Altitude.TYPE.WALKABLE };
-		this._host.style.top = `${Math.max(0, Math.min(Renderer.height - NAV_WINDOW_HEIGHT, 200))}px`;
-		this._host.style.left = `${Math.max(0, Math.min(Renderer.width - NAV_WINDOW_WIDTH, 200))}px`;
-		this._host.style.width = "300px";
-		this._host.style.height = "320px";
-		this._host.style.overflow = "visible";
-		const canvas = document.createElement("canvas");
-		canvas.width = 280;
-		canvas.height = 230;
-		_ctx$1 = canvas.getContext("2d");
-		const mapDisplay = root.querySelector(".map-display");
-		if (mapDisplay) mapDisplay.appendChild(canvas);
-		Client.loadFile(`${DB.INTERFACE_PATH}map/map_arrow.bmp`, (dataURI) => {
-			_arrow.src = dataURI;
-		});
-		Client.loadFile(`${DB.INTERFACE_PATH}information/store.bmp`, (dataURI) => {
-			_toolDealer.src = dataURI;
-		});
-		Client.loadFile(`${DB.INTERFACE_PATH}information/weaponshop.bmp`, (dataURI) => {
-			_weaponDealer.src = dataURI;
-		});
-		Client.loadFile(`${DB.INTERFACE_PATH}information/armorshops.bmp`, (dataURI) => {
-			_armorDealer.src = dataURI;
-		});
-		Client.loadFile(`${DB.INTERFACE_PATH}information/smithy.bmp`, (dataURI) => {
-			_blacksmith.src = dataURI;
-		});
-		Client.loadFile(`${DB.INTERFACE_PATH}information/guide.bmp`, (dataURI) => {
-			_guide.src = dataURI;
-		});
-		Client.loadFile(`${DB.INTERFACE_PATH}information/inn.bmp`, (dataURI) => {
-			_inn.src = dataURI;
-		});
-		Client.loadFile(`${DB.INTERFACE_PATH}information/kafra.bmp`, (dataURI) => {
-			_kafra.src = dataURI;
-		});
-		applyOfficialNavigationIcons(root);
-		const closeBtn = root.querySelector(".close");
-		if (closeBtn) {
-			closeBtn.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
-			closeBtn.addEventListener("click", (e) => {
+		this._host.style.top = `${Math.max(0, Math.trunc(Renderer.height * .5 - 169))}px`;
+		this._host.style.left = `${Math.max(0, Math.trunc(Renderer.width * .5 - 136))}px`;
+		this._host.style.width = "272px";
+		this._host.style.height = "338px";
+		const mapCanvas = document.createElement("canvas");
+		mapCanvas.width = 266;
+		mapCanvas.height = 266;
+		_ctx$1 = mapCanvas.getContext("2d");
+		root.querySelector(".map-display").appendChild(mapCanvas);
+		const routeCanvas = document.createElement("canvas");
+		routeCanvas.className = "route-overlay";
+		routeCanvas.width = NAV_WINDOW_WIDTH;
+		routeCanvas.height = NAV_WINDOW_HEIGHT;
+		_routeCtx = routeCanvas.getContext("2d");
+		root.querySelector(".route-view").appendChild(routeCanvas);
+		const title = getWindowMessage(MSI$19.NAVI, "Navigation");
+		root.querySelector(".titlebar .title").textContent = title;
+		root.querySelector(".mini-title").textContent = title;
+		const bind = (selector, handler, tip) => {
+			const element = root.querySelector(selector);
+			if (tip) element.title = tip;
+			element.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
+			element.addEventListener("click", (e) => {
 				e.stopPropagation();
-				this.hide();
+				handler.call(this, e);
 			});
-		}
-		const restoreBtn = root.querySelector(".restore");
-		if (restoreBtn) {
-			restoreBtn.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
-			restoreBtn.addEventListener("click", (e) => {
-				e.stopPropagation();
-				this.setMinimized(false);
-			});
-		}
-		const minimizeToggle = root.querySelector(".minimize-toggle");
-		if (minimizeToggle) {
-			minimizeToggle.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
-			minimizeToggle.addEventListener("click", (e) => e.stopPropagation());
-			minimizeToggle.addEventListener("change", (e) => {
-				e.stopPropagation();
-				this.setMinimized(minimizeToggle.checked);
-			});
-		}
-		root.querySelector(".search-button").addEventListener("click", (e) => {
-			e.stopPropagation();
-			this.onSearch(true);
-		});
-		const airshipMoveButton = root.querySelector(".airship-move");
-		if (airshipMoveButton) airshipMoveButton.addEventListener("click", () => this.onAirshipMove());
-		_searchResults = [];
-		_selectedSearchResult = null;
-		this.setResultsViewVisible(false);
-		const resultList = root.querySelector(".result-view .results-list");
-		if (resultList) resultList.innerHTML = "";
-		const detailPanel = root.querySelector(".result-detail-panel");
-		if (detailPanel) detailPanel.classList.remove("has-selection", "map-selection", "npc-selection");
+			return element;
+		};
+		bind(".titlebar .help", () => NavigationHelp_default.toggle(), getWindowMessage(MSI_WINDOW.HELP));
+		bind(".titlebar .minimize", () => this.setMinimized(true), getWindowMessage(MSI_WINDOW.MINI));
+		bind(".maximize-button", () => this.setMinimized(false), getWindowMessage(MSI_WINDOW.BASE));
+		bind(".titlebar .close", () => this.onClose());
+		bind(".mini-close", () => this.onClose());
+		bind(".back-button", () => this.onBack(), getWindowMessage(MSI_WINDOW.SEARCHTORUITE));
+		bind(".search-button", () => this.onSearch(), getWindowMessage(MSI_WINDOW.SEARCH));
+		bind(".data-button", () => {});
+		bind(".share-button", () => this.shareSelectedSearchResult(), getWindowMessage(MSI_WINDOW.SHARETIP));
+		bind(".find-button", () => this.moveSelectedSearchResult(), getWindowMessage(MSI_WINDOW.TARGETGO));
+		bind(".move-button", () => this.onAirshipMove());
+		bind(".roadlist-button", () => NavigationRouteList_default.toggle(this._host), getWindowMessage(MSI_WINDOW.ROADLISTVIEW));
+		bind(".roadicon-button", () => NavigationRoadIcon_default.toggle(this._host, () => _selectedRoadIconIndex, setSelectedRoadIcon), getWindowMessage(MSI_WINDOW.ICONTIP));
+		setSelectedRoadIcon(_selectedRoadIconIndex);
+		const minimizeCheck = bind(".minimize-check", () => setCheck(minimizeCheck, !minimizeCheck.classList.contains("checked")));
+		setCheck(minimizeCheck, false);
+		const filterCheck = bind(".filter-check", () => {
+			_allowServices = !_allowServices;
+			setCheck(filterCheck, _allowServices);
+			resetSegmentTracking();
+			if (_finalTargetData) this.ensureNavigationSegment(getCurrentMap(), getPlayerPosition());
+		}, getWindowMessage(MSI_WINDOW.SERVICETIP));
+		setCheck(filterCheck, _allowServices);
+		initSearchType(root);
 		const searchInput = root.querySelector(".search-input");
-		searchInput.addEventListener("keypress", (e) => {
+		searchInput.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
+		searchInput.addEventListener("keydown", (e) => {
 			if (e.which === KEYS.ENTER || e.key === "Enter") {
 				e.stopPropagation();
-				this.onSearch(true);
+				this.onSearch();
 			}
 		});
-		let searchInputTimer = null;
-		searchInput.addEventListener("input", () => {
-			if (searchInputTimer) clearTimeout(searchInputTimer);
-			searchInputTimer = setTimeout(() => this.onSearch(false), 120);
-		});
-		root.querySelector(".search-type").addEventListener("change", () => this.onSearch(false));
-		const serviceToggles = root.querySelectorAll(".services-toggle");
-		for (let i = 0; i < serviceToggles.length; i++) serviceToggles[i].addEventListener("change", (e) => {
-			syncServiceToggles(e.currentTarget);
-			resetSegmentTracking();
-			if (_finalTargetData) {
-				const currentMap = getCurrentMap();
-				const currentPos = getPlayerPosition();
-				this.navigateTo({
-					startMap: currentMap,
-					startX: currentPos.x,
-					startY: currentPos.y,
-					endMap: _finalTargetData.airshipMap || _finalTargetData.map,
-					endX: _finalTargetData.x,
-					endY: _finalTargetData.y,
-					displayName: _finalTargetData.displayName,
-					isNpc: _finalTargetData.isNpc,
-					force: true
-				});
-			}
-		});
-		const findButton = root.querySelector(".find-action");
-		if (findButton) findButton.addEventListener("click", (e) => {
-			e.stopPropagation();
-			this.moveSelectedSearchResult(true);
-		});
-		const shareButton = root.querySelector(".share-action");
-		if (shareButton) shareButton.addEventListener("click", (e) => {
-			e.stopPropagation();
-			this.shareSelectedSearchResult();
-		});
-		const roadIconButton = root.querySelector(".footer-roadicon-button");
-		const roadIconSelector = root.querySelector(".roadicon-selector");
-		if (roadIconButton && roadIconSelector) {
-			roadIconButton.addEventListener("click", (e) => {
-				e.stopPropagation();
-				roadIconSelector.classList.toggle("open");
-			});
-			roadIconSelector.addEventListener("mousedown", (e) => e.stopPropagation());
-			roadIconSelector.addEventListener("click", (e) => e.stopPropagation());
-			const roadIconChoices = root.querySelectorAll(".roadicon-choice");
-			for (let i = 0; i < roadIconChoices.length; i++) roadIconChoices[i].addEventListener("click", (e) => {
-				e.stopPropagation();
-				setSelectedRoadIcon(roadIconChoices[i].getAttribute("data-roadicon-index"));
-				closeRoadIconSelector(root);
-			});
-			updateRoadIconSelectorUI(root);
-			setSelectedRoadIcon(_selectedRoadIconIndex);
-		}
-		searchInput.addEventListener("focus", () => {
-			if (searchInput.value.trim().length >= 2) {
-				this.onSearch(false);
-				return;
-			}
-			const resultsContainer = root.querySelector(".search-results");
-			if (resultsContainer && resultsContainer.children.length > 0) resultsContainer.style.display = "block";
-		});
-		_documentClickHandler = (e) => {
-			if ((e.composedPath ? e.composedPath() : []).some((node) => {
-				return node && node.classList && (node.classList.contains("search-results") || node.classList.contains("result-item") || node.classList.contains("search-input") || node.classList.contains("search-button") || node.classList.contains("search-type") || node.classList.contains("footer-roadicon-button") || node.classList.contains("roadicon-selector") || node.classList.contains("roadicon-choice"));
-			})) return;
-			const resultsContainer = root.querySelector(".search-results");
-			if (resultsContainer) resultsContainer.style.display = "none";
-			closeRoadIconSelector(root);
+		_documentClickHandler = () => {
+			root.querySelector(".search-type").classList.remove("open");
 		};
-		document.addEventListener("click", _documentClickHandler);
-		root.querySelector(".map-display").addEventListener("click", (e) => this.onMapClick(e));
-		root.querySelector(".map-display").addEventListener("mousemove", (e) => this.onMapMouseMove(e));
-		root.querySelector(".map-display").addEventListener("mouseleave", () => this.onMapMouseLeave());
+		document.addEventListener("mousedown", _documentClickHandler);
 		this.draggable(".titlebar");
+		this.draggable(".mini");
+		applyLayout();
 		this.ui.hide();
 	};
 	/**
@@ -230185,12 +227627,12 @@ var init_Navigation = __esmMin((() => {
 	*/
 	Navigation.onAppend = function onAppend() {
 		this.clearPath();
-		applyMinimizedState();
+		applyLayout();
+		clampWindowPosition();
 		Renderer.render(this.renderCanvas.bind(this));
 		initializePathFindingWorker();
 		const mapName = getCurrentMap();
 		this.loadMap(mapName);
-		this.updateAirshipButton();
 		if (_finalTargetData) {
 			const currentPos = getPlayerPosition();
 			this.navigateTo({
@@ -230201,7 +227643,9 @@ var init_Navigation = __esmMin((() => {
 				endX: _finalTargetData.x,
 				endY: _finalTargetData.y,
 				displayName: _finalTargetData.displayName,
-				isNpc: _finalTargetData.isNpc
+				isNpc: _finalTargetData.isNpc,
+				mapOnly: _finalTargetData.mapOnly,
+				resumeSegment: true
 			});
 		}
 	};
@@ -230215,260 +227659,61 @@ var init_Navigation = __esmMin((() => {
 		_loadingMapName = null;
 		resetSegmentTracking();
 		clearWorldFootsteps();
-		stopAnimatedSpritePreview(this.getRoot && this.getRoot());
+		stopAnimatedSpritePreview(this.getRoot && this.getRoot().querySelector(".preview"));
 		terminatePathFindingWorker();
-		if (_documentClickHandler) {
-			document.removeEventListener("click", _documentClickHandler);
-			_documentClickHandler = null;
-		}
+		const root = this.getRoot && this.getRoot();
+		if (root) root.querySelector(".search-type").classList.remove("open");
 	};
 	/**
-	* Show or hide the official-style result/detail panel.
+	* ID_SEARCH: search the Navi_* tables for every word of the edit
+	* (CNavigationManager::Search, BuildNodePaths, SelectNodePath)
 	*/
-	Navigation.setResultsViewVisible = function setResultsViewVisible(visible) {
-		const root = Navigation.getRoot && Navigation.getRoot();
-		if (!root) return;
-		const inner = root.querySelector(".Navigation");
-		if (inner) inner.classList.toggle("has-results", !!visible);
-		applyMinimizedState();
+	Navigation.onSearch = function onSearch() {
+		const text = Navigation.getRoot().querySelector(".search-input").value.trim();
+		if (!text) return;
+		_searchText = text;
+		_states = searchStates(getNaviInfos(), text);
+		_paths = selectNodePath(buildNodePaths(_states, _searchType$1), _states, text);
+		_selectedPath = -1;
+		_selectedPathNode = -1;
+		_currentState = null;
+		publishWorldMapSearchResult(null);
+		if (_paths.length) selectRoute(0);
+		_displayMode = DISPLAY.SEARCH;
+		applyLayout();
 	};
 	/**
-	* Handle search button click / typing search.
+	* Find: guide to the shown entry, and show the route
 	*/
-	Navigation.onSearch = function onSearch(forceOpen) {
-		const root = Navigation.getRoot();
-		const query = root.querySelector(".search-input").value.trim();
-		const type = root.querySelector(".search-type").value;
-		if (query.length < 2) {
-			_searchResults = [];
-			_selectedSearchResult = null;
-			clearWorldMapMonsterSearchMarkers();
-			this.displaySearchResults([]);
-			this.setResultsViewVisible(false);
-			return;
-		}
-		const results = DB.searchNavigation(query, type);
-		this.displaySearchResults(results);
-	};
-	/**
-	* Display search results in the official two-panel style.
-	*/
-	Navigation.displaySearchResults = function displaySearchResults(results) {
-		const root = Navigation.getRoot();
-		const list = root.querySelector(".result-view .results-list");
-		const count = root.querySelector(".result-count");
-		const detailPanel = root.querySelector(".result-detail-panel");
-		_searchResults = results || [];
-		_selectedSearchResult = _searchResults.length ? _searchResults[0] : null;
-		this.setResultsViewVisible(true);
-		if (count) count.textContent = "Search result[" + _searchResults.length + "]";
-		const selectedLink = root.querySelector(".selected-result-link");
-		if (selectedLink) selectedLink.textContent = _selectedSearchResult ? "[" + (_selectedSearchResult.name || _selectedSearchResult.mapName || "") + "]" : "";
-		if (!list) return;
-		list.innerHTML = "";
-		if (!_searchResults.length) {
-			const empty = document.createElement("li");
-			empty.className = "no-results";
-			empty.textContent = "No results found";
-			list.appendChild(empty);
-			clearWorldMapMonsterSearchMarkers();
-			if (detailPanel) detailPanel.classList.remove("has-selection", "map-selection", "npc-selection");
-			return;
-		}
-		for (let i = 0; i < _searchResults.length; i++) {
-			const result = _searchResults[i];
-			const resultItem = document.createElement("li");
-			resultItem.className = "result-item" + (i === 0 ? " selected" : "");
-			resultItem.appendChild(createOfficialTypeBadge(result));
-			const resultAmount = getResultListAmount(result);
-			if (resultAmount) {
-				const amountSpan = document.createElement("span");
-				amountSpan.className = "result-amount";
-				amountSpan.textContent = resultAmount;
-				resultItem.appendChild(amountSpan);
-			}
-			const nameSpan = document.createElement("span");
-			nameSpan.className = "result-name";
-			nameSpan.textContent = getResultListLabel(result);
-			resultItem.appendChild(nameSpan);
-			resultItem._resultData = result;
-			resultItem.addEventListener("click", () => {
-				this.selectSearchResult(result, resultItem);
-			});
-			resultItem.addEventListener("dblclick", () => {
-				this.selectSearchResult(result, resultItem);
-				this.moveSelectedSearchResult(true);
-			});
-			list.appendChild(resultItem);
-		}
-		this.renderSelectedResultDetail();
-	};
-	/**
-	* Select one result from the official-style search list.
-	*/
-	Navigation.selectSearchResult = function selectSearchResult(result, item) {
-		const root = Navigation.getRoot();
-		_selectedSearchResult = result || null;
-		const listItems = root.querySelectorAll(".result-view .result-item");
-		for (let i = 0; i < listItems.length; i++) listItems[i].classList.toggle("selected", listItems[i] === item);
-		this.renderSelectedResultDetail();
-	};
-	/**
-	* Render the selected result detail panel: monster/NPC/map info + map list.
-	*/
-	Navigation.renderSelectedResultDetail = function renderSelectedResultDetail() {
-		const root = Navigation.getRoot();
-		const detailPanel = root.querySelector(".result-detail-panel");
-		if (!detailPanel) return;
-		const result = _selectedSearchResult;
-		if (!result) {
-			detailPanel.classList.remove("has-selection", "map-selection", "npc-selection");
-			return;
-		}
-		if (result.spawns && result.spawns.length && !result._selectedSpawn) result._selectedSpawn = result.spawns[0];
-		const target = getSelectedResultTarget(result);
-		if (!target || !target.mapName) {
-			detailPanel.classList.remove("has-selection", "map-selection", "npc-selection");
-			return;
-		}
-		detailPanel.classList.add("has-selection");
-		detailPanel.classList.toggle("map-selection", result.type === "MAP");
-		detailPanel.classList.toggle("npc-selection", result.type === "NPC");
-		const selectedLink = root.querySelector(".selected-result-link");
-		if (selectedLink) selectedLink.textContent = "[" + (result.name || target.mapName) + "]";
-		publishWorldMapSearchResult(result, _searchResults);
-		const badge = root.querySelector(".detail-type-badge");
-		if (badge) {
-			badge.className = "detail-type-badge";
-			badge.innerHTML = "";
-			badge.appendChild(createOfficialTypeBadge(result));
-		}
-		const name = root.querySelector(".detail-name");
-		if (name) {
-			if (result.type === "NPC") name.textContent = getNpcSpawnLabel(result, result._selectedSpawn || { mapName: target.mapName });
-			else if (result.type === "MAP") name.textContent = DB.getNaviMapDisplayName(target.mapName) || result.name || target.mapName;
-			else name.textContent = result.name || target.mapName;
-		}
-		const detailText = root.querySelector(".detail-text");
-		if (detailText) detailText.textContent = buildDetailText(result, target);
-		updateDetailSpritePreview(root, result);
-		const previewImg = root.querySelector(".detail-map-preview-img");
-		if (previewImg) loadResultMapPreview(previewImg, target.mapName);
-		const mapList = root.querySelector(".detail-map-list");
-		if (!mapList) return;
-		mapList.innerHTML = "";
-		if (result.type === "MAP") {
-			const monsters = Array.isArray(result.monsters) ? result.monsters : [];
-			if (monsters.length && !result._selectedMapMonster) result._selectedMapMonster = monsters[0];
-			for (let i = 0; i < monsters.length; i++) {
-				const monster = monsters[i];
-				const row = document.createElement("div");
-				row.className = "spawn-row map-monster-row";
-				if (result._selectedMapMonster === monster) row.classList.add("selected");
-				row.appendChild(createOfficialTypeBadgeForType("MOB"));
-				const label = document.createElement("span");
-				label.className = "spawn-map-name";
-				label.textContent = monster.name || "";
-				row.appendChild(label);
-				if (monster.rateLabel) {
-					const rate = document.createElement("span");
-					rate.className = "spawn-rate";
-					rate.textContent = " (" + monster.rateLabel + ")";
-					row.appendChild(rate);
-				}
-				row.title = (monster.name || "") + " - " + normalizeMapName(result.mapName || "") + " " + (monster.rateLabel || "");
-				row.addEventListener("click", () => {
-					result._selectedMapMonster = monster;
-					this.renderSelectedResultDetail();
-				});
-				row.addEventListener("dblclick", () => {
-					result._selectedMapMonster = monster;
-					this.moveSelectedSearchResult(true);
-				});
-				mapList.appendChild(row);
-			}
-			return;
-		}
-		const spawns = result.spawns && result.spawns.length ? result.spawns : [{
-			mapName: result.mapName,
-			x: result.x,
-			y: result.y,
-			rateLabel: result.type === "MAP" ? DB.getNaviMapDisplayName(result.mapName) : ""
-		}];
-		for (let i = 0; i < spawns.length; i++) {
-			const spawn = spawns[i];
-			const row = document.createElement("div");
-			row.className = "spawn-row";
-			if (result._selectedSpawn && result._selectedSpawn === spawn || !result._selectedSpawn && i === 0) row.classList.add("selected");
-			row.appendChild(createOfficialTypeBadge(result));
-			const label = document.createElement("span");
-			label.className = "spawn-map-name";
-			label.textContent = result.type === "NPC" ? getNpcSpawnLabel(result, spawn) : normalizeMapName(spawn.mapName || result.mapName);
-			row.appendChild(label);
-			if (spawn.rateLabel && result.type !== "NPC") {
-				const rate = document.createElement("span");
-				rate.className = "spawn-rate";
-				rate.textContent = " (" + spawn.rateLabel + ")";
-				row.appendChild(rate);
-			}
-			row.title = (DB.getNaviMapDisplayName(spawn.mapName) || spawn.mapName) + " " + Math.floor(Number(spawn.x) || 0) + "," + Math.floor(Number(spawn.y) || 0);
-			row.addEventListener("click", () => {
-				result._selectedSpawn = spawn;
-				this.renderSelectedResultDetail();
-			});
-			row.addEventListener("dblclick", () => {
-				result._selectedSpawn = spawn;
-				this.moveSelectedSearchResult(true);
-			});
-			mapList.appendChild(row);
-		}
-	};
-	/**
-	* Start navigation to the currently selected search result.
-	*/
-	Navigation.moveSelectedSearchResult = function moveSelectedSearchResult(closeResults) {
-		const result = _selectedSearchResult;
-		if (!result) return;
-		this.navigateToSearchResult(result, closeResults);
-	};
-	/**
-	* Copy/share the selected result as a navigation coordinate text.
-	*/
-	Navigation.shareSelectedSearchResult = function shareSelectedSearchResult() {
-		const target = getSelectedResultTarget(_selectedSearchResult);
-		if (!target) return;
-		const text = "/navi " + target.mapName + " " + Math.floor(Number(target.x) || 0) + " " + Math.floor(Number(target.y) || 0);
-		if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(() => {});
-	};
-	/**
-	* Navigate to a search result.
-	*/
-	Navigation.navigateToSearchResult = function navigateToSearchResult(result, closeResults) {
-		const target = getSelectedResultTarget(result);
-		if (!result || !target || !target.mapName) return;
-		this.targetResult = result;
-		_isMapClickTarget = false;
-		const currentMap = getCurrentMap();
+	Navigation.moveSelectedSearchResult = function moveSelectedSearchResult() {
+		const destination = stateDestination(_currentState);
+		if (!destination) return;
+		this.targetResult = legacyResultOf(_currentState);
 		const currentPos = getPlayerPosition();
-		const selectedMapMonster = getSelectedMapMonster(result);
-		const displayName = result.type === "MAP" && selectedMapMonster ? selectedMapMonster.name || target.displayName : target.displayName;
 		this.navigateTo({
-			startMap: currentMap,
+			startMap: getCurrentMap(),
 			startX: currentPos.x,
 			startY: currentPos.y,
-			endMap: target.mapName,
-			endX: target.x,
-			endY: target.y,
-			displayName,
-			isNpc: result.type === "NPC",
+			endMap: destination.map,
+			endX: destination.x,
+			endY: destination.y,
+			displayName: destination.name,
+			isNpc: !!destination.isNpc,
+			mapOnly: !!destination.mapOnly,
 			force: true
 		});
-		if (closeResults !== false) this.setResultsViewVisible(false);
 	};
 	/**
-	* Navigate directly to a map destination.
-	* This is used by the large World Map. A world-map section has a map id,
-	* but it is not an NPC/MOB result, so it should not depend on text search.
+	* Share: put the shown entry's /navi command on the clipboard
+	*/
+	Navigation.shareSelectedSearchResult = function shareSelectedSearchResult() {
+		const destination = stateDestination(_currentState);
+		if (!destination) return;
+		const command = destination.mapOnly ? `/navi ${destination.map} -1 -1` : `/navi ${destination.map} ${destination.x} ${destination.y}`;
+		if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(command).catch(() => {});
+	};
+	/**
+	* Guide to a map (the large World Map)
 	*/
 	Navigation.navigateToMap = function navigateToMap(mapName, displayName) {
 		mapName = normalizeMapName(mapName);
@@ -230477,7 +227722,6 @@ var init_Navigation = __esmMin((() => {
 			x: -1,
 			y: -1
 		};
-		const currentMap = getCurrentMap();
 		const currentPos = getPlayerPosition();
 		this.targetResult = {
 			type: "MAP",
@@ -230487,18 +227731,17 @@ var init_Navigation = __esmMin((() => {
 			x: point.x,
 			y: point.y
 		};
-		_isMapClickTarget = false;
 		this.navigateTo({
-			startMap: currentMap,
+			startMap: getCurrentMap(),
 			startX: currentPos.x,
 			startY: currentPos.y,
 			endMap: mapName,
 			endX: point.x,
 			endY: point.y,
 			displayName: this.targetResult.name,
+			mapOnly: true,
 			force: true
 		});
-		this.setResultsViewVisible(false);
 	};
 	/**
 	* Find the closest walkable cell to the given coordinates
@@ -230540,29 +227783,6 @@ var init_Navigation = __esmMin((() => {
 		return null;
 	};
 	/**
-	* Handle map click event
-	*/
-	Navigation.onMapClick = function onMapClick(event) {
-		const rect = Navigation.getRoot().querySelector(".map-display").getBoundingClientRect();
-		const x = Math.floor(event.clientX - rect.left);
-		const y = Math.floor(event.clientY - rect.top);
-		const mapCoords = this.screenToMapCoordinates(x, y);
-		const currentMap = getCurrentMap();
-		const currentPos = getPlayerPosition();
-		_isMapClickTarget = true;
-		this.navigateTo({
-			startMap: currentMap,
-			startX: currentPos.x,
-			startY: currentPos.y,
-			endMap: currentMap,
-			endX: mapCoords.x,
-			endY: mapCoords.y,
-			displayName: "Map Click",
-			airshipMap: MapRenderer.currentMap,
-			force: true
-		});
-	};
-	/**
 	* Load a map for display
 	*/
 	Navigation.loadMap = function loadMap(mapName, displayName) {
@@ -230570,12 +227790,7 @@ var init_Navigation = __esmMin((() => {
 		if (!mapName) return;
 		if (_loadingMapName === mapName && (!_mapData || _mapData.map !== mapName)) return;
 		_loadingMapName = mapName;
-		if (_isMapClickTarget && _mapData && _mapData.map && _mapData.map !== mapName) {
-			this.clear();
-			_isMapClickTarget = false;
-		}
 		const mapBaseName = mapName.replace(/\..*/, "");
-		_towninfo = DB.getTownInfo(mapBaseName) || [];
 		let bmpPath = DB.INTERFACE_PATH.replace("data/texture/", "") + "map/" + mapBaseName + ".bmp";
 		bmpPath = bmpPath.replace(/\//g, "\\");
 		bmpPath = DB.mapalias[bmpPath] || bmpPath;
@@ -230609,28 +227824,23 @@ var init_Navigation = __esmMin((() => {
 			}
 			if (_loadingMapName === mapBaseName) _loadingMapName = null;
 		});
-		this.setMapNameText(mapName);
 	};
 	/**
 	* Fully reset navigation state and visuals.
 	*
 	* This must be used when leaving the map server (logout / character select),
 	* otherwise the previous target, floor arrows, and world-map route overlay can
-	* survive into the next screen because they live outside the normal minimap
-	* canvas state.
+	* survive into the next screen because they live outside the window.
 	*/
 	Navigation.resetNavigationState = function resetNavigationState(options) {
 		options = options || {};
 		_path = [];
-		_markers.length = 0;
 		_pathUpdateLock = false;
 		_targetData = null;
 		_finalTargetData = null;
-		_isMapClickTarget = false;
 		_loadingMapName = null;
 		resetSegmentTracking();
 		this.targetResult = null;
-		this.setTargetCoordinatesBlinking(false);
 		clearWorldFootsteps();
 		_lastPublishedNavigationRouteKey = "";
 		publishNavigationRoute(false);
@@ -230639,42 +227849,18 @@ var init_Navigation = __esmMin((() => {
 			_mapData = { walkableType: Altitude.TYPE.WALKABLE };
 			_map.src = TRANSPARENT_PIXEL;
 		}
-		const root = Navigation.getRoot && Navigation.getRoot();
-		if (!root) return;
-		const targetInfo = root.querySelector(".target-info");
-		if (targetInfo) targetInfo.style.display = "none";
-		const mouseInfo = root.querySelector(".mouse-info");
-		if (mouseInfo) mouseInfo.style.display = "none";
-		const targetCoords = root.querySelector(".target-coordinates");
-		if (targetCoords) targetCoords.textContent = "";
-		const mouseCoords = root.querySelector(".mouse-coordinates");
-		if (mouseCoords) mouseCoords.textContent = "";
-		const resultsContainer = root.querySelector(".search-results");
-		if (resultsContainer) {
-			resultsContainer.innerHTML = "";
-			resultsContainer.style.display = "none";
+		if (options.keepSearch !== true) {
+			_searchText = "";
+			_states = [];
+			_paths = [];
+			_selectedPath = -1;
+			_selectedPathNode = -1;
+			_currentState = null;
+			const root = Navigation.getRoot && Navigation.getRoot();
+			if (root) root.querySelector(".search-input").value = "";
 		}
-		_searchResults = [];
-		_selectedSearchResult = null;
-		this.setResultsViewVisible(false);
-		const resultList = root.querySelector(".result-view .results-list");
-		if (resultList) resultList.innerHTML = "";
-		const detailPanel = root.querySelector(".result-detail-panel");
-		if (detailPanel) detailPanel.classList.remove("has-selection", "map-selection", "npc-selection");
-		const searchInput = root.querySelector(".search-input");
-		if (searchInput && options.keepSearch !== true) searchInput.value = "";
-		if (options.clearTitles) {
-			const locationTitle = root.querySelector(".location-title");
-			if (locationTitle) locationTitle.textContent = "";
-			const mapNameEl = root.querySelector(".map-name");
-			if (mapNameEl) mapNameEl.textContent = "";
-		} else {
-			const currentMap = getCurrentMap();
-			if (currentMap) {
-				this.setLocationTitle(currentMap, null);
-				this.setMapNameText(currentMap);
-			}
-		}
+		_displayMode = DISPLAY.SEARCH;
+		applyLayout();
 	};
 	/**
 	* Clear the current route target while keeping the window usable.
@@ -230684,25 +227870,28 @@ var init_Navigation = __esmMin((() => {
 		this.updateAirshipButton();
 	};
 	/**
-	* Enable the Private Airship Move button while there is a target
+	* The Move button (the Private Airship), on the search view only
+	* (LayoutWithDetails), works on the entry shown there
 	*/
 	Navigation.updateAirshipButton = function updateAirshipButton() {
 		const root = Navigation.getRoot && Navigation.getRoot();
-		const bar = root && root.querySelector(".airship-bar");
-		const button = root && root.querySelector(".airship-move");
-		if (!bar || !button) return;
+		const button = root && root.querySelector(".move-button");
+		if (!button) return;
 		const supported = PacketVerManager_default.value >= PRIVATE_AIRSHIP_PACKETVER;
-		bar.style.display = supported ? "" : "none";
-		button.disabled = !supported || !_finalTargetData;
+		button.style.display = supported ? "" : "none";
+		button.classList.toggle("disabled", !_currentState);
 	};
 	/**
-	* Move button: fly to the target's map with the Private Airship
+	* Move button: fly to the shown entry's map with the Private Airship
+	* (GetCurrentTargetName). With nothing chosen there is nowhere to fly: a
+	* route already set is not the search's answer.
 	*/
 	Navigation.onAirshipMove = function onAirshipMove() {
-		if (!_finalTargetData || PacketVerManager_default.value < PRIVATE_AIRSHIP_PACKETVER) return;
-		PrivateAirship_default.open({
-			targetMap: _finalTargetData.airshipMap || _finalTargetData.map,
-			toNpc: !!_finalTargetData.isNpc
+		if (PacketVerManager_default.value < PRIVATE_AIRSHIP_PACKETVER) return;
+		const destination = stateDestination(_currentState);
+		if (destination) PrivateAirship_default.open({
+			targetMap: destination.map,
+			toNpc: !!destination.isNpc
 		});
 	};
 	Navigation.clearPath = function clearPath() {
@@ -230712,199 +227901,49 @@ var init_Navigation = __esmMin((() => {
 		clearWorldFootsteps();
 	};
 	/**
-	* Add a marker to the map
+	* Every frame: follow the player, and draw the route view (Paint)
 	*/
-	Navigation.addMarker = function addMarker(x, y, color, label) {
-		_markers.push({
-			x,
-			y,
-			color: color || "rgb(255,0,0)",
-			label: label || ""
-		});
-	};
-	/**
-	* Render the map and markers
-	*/
-	Navigation.renderCanvas = function renderCanvas(tick) {
-		if ((this._host ? getComputedStyle(this._host).display : "none") === "none") return;
-		const ctx = _ctx$1;
-		if (!ctx) return;
-		const canvasSize = resizeNavigationMapCanvas(ctx);
-		const width = canvasSize.width;
-		const height = canvasSize.height;
+	Navigation.renderCanvas = function renderCanvas() {
+		const hostDisplay = this._host ? getComputedStyle(this._host).display : "none";
+		if (hostDisplay === "none" && !_finalTargetData) return;
 		const currentMap = getCurrentMap();
 		const currentPos = getPlayerPosition();
-		updateMinimizedStatus(currentMap, currentPos);
 		if (currentMap && (!_mapData || _mapData.map !== currentMap)) this.loadMap(currentMap);
-		if (_finalTargetData && currentMap === _finalTargetData.map && Math.abs(currentPos.x - _finalTargetData.x) <= 1 && Math.abs(currentPos.y - _finalTargetData.y) <= 1) this.clear();
+		if (_finalTargetData && !_finalTargetData.mapOnly && currentMap === _finalTargetData.map && Math.abs(currentPos.x - _finalTargetData.x) <= 1 && Math.abs(currentPos.y - _finalTargetData.y) <= 1) this.clear();
 		if (_path && _path.length > 1) updateWorldFootsteps();
 		if (_finalTargetData && !_pathUpdateLock) this.ensureNavigationSegment(currentMap, currentPos);
-		ctx.clearRect(0, 0, width, height);
-		ctx.fillStyle = "#000";
-		ctx.fillRect(0, 0, width, height);
-		if (!_mapData || !_mapData.width || !_mapData.height) return;
-		if (_map.complete && _map.width) {
-			const scaleX = width / _mapData.width;
-			const scaleY = height / _mapData.height;
-			const scale = Math.min(scaleX, scaleY);
-			ctx.save();
-			ctx.translate(width / 2, height / 2);
-			ctx.scale(scale, scale);
-			ctx.translate(-_mapData.width / 2, -_mapData.height / 2);
-			ctx.drawImage(_map, 0, 0, _mapData.width, _mapData.height);
-			ctx.restore();
-		}
-		const mapToScreenBound = (x, y) => {
-			return mapToScreen(x, y, width, height);
-		};
-		if (_towninfo && _towninfo.length) for (let i = 0; i < _towninfo.length; i++) {
-			const info = _towninfo[i];
-			const pos = mapToScreenBound(info.X, info.Y);
-			let img;
-			switch (info.Type) {
-				case 0:
-					img = _toolDealer;
-					break;
-				case 1:
-					img = _weaponDealer;
-					break;
-				case 2:
-					img = _armorDealer;
-					break;
-				case 3:
-					img = _blacksmith;
-					break;
-				case 4:
-					img = _guide;
-					break;
-				case 5:
-					img = _inn;
-					break;
-				case 6:
-					img = _kafra;
-					break;
-				default: continue;
+		if (hostDisplay === "none" || _isMinimized || _displayMode !== DISPLAY.ROUTE || !_ctx$1) return;
+		drawMapTexture(_ctx$1, _map, 0, 0, 266);
+		const ctx = _routeCtx;
+		ctx.clearRect(0, 0, NAV_WINDOW_WIDTH, NAV_WINDOW_HEIGHT);
+		const size = getNaviMapSize(currentMap);
+		if (!size) return;
+		const cells = _targetData && normalizeMapName(_targetData.map) === currentMap ? routeViewCells(_path, size.width, size.height) : [];
+		if (cells.length) {
+			ctx.fillStyle = "#0af0f0";
+			for (const cell of cells) {
+				const dot = routeDotPosition(cell);
+				ctx.fillRect(dot.x, dot.y, 2, 2);
 			}
-			if (img.complete && img.width) ctx.drawImage(img, pos.x - img.width / 2, pos.y - img.height / 2);
-		}
-		drawMiniMapRoute(ctx, getVisualNavigationPath(currentMap, currentPos), mapToScreenBound);
-		if (_targetData) drawNavigationTargetPin(ctx, mapToScreenBound(_targetData.x, _targetData.y));
-		const startPos = mapToScreenBound(currentPos.x, currentPos.y);
-		const startIcon = _navIcoLocation.complete && _navIcoLocation.width ? _navIcoLocation : _navListStartIcon.complete && _navListStartIcon.width ? _navListStartIcon : _arrow.complete && _arrow.width ? _arrow : null;
-		if (startIcon) {
-			ctx.save();
-			if (startIcon === _arrow) {
-				ctx.translate(startPos.x, startPos.y);
-				ctx.rotate((SessionStorage_default.Entity.direction + 4) * 45 * Math.PI / 180);
-				ctx.drawImage(startIcon, -startIcon.width / 2, -startIcon.height / 2);
-			} else ctx.drawImage(startIcon, Math.round(startPos.x - startIcon.width / 2), Math.round(startPos.y - startIcon.height / 2));
-			ctx.restore();
-		}
-		drawNavigationMapOverlays(ctx, width, height, currentMap, currentPos);
-		for (let i = 0; i < _markers.length; i++) {
-			const marker = _markers[i];
-			const pos = mapToScreenBound(marker.x, marker.y);
-			ctx.fillStyle = marker.color;
-			ctx.beginPath();
-			ctx.arc(pos.x, pos.y, 3, 0, Math.PI * 2);
-			ctx.fill();
-			if (marker.label) {
-				ctx.fillStyle = "#fff";
-				ctx.font = "10px Arial";
-				ctx.fillText(marker.label, pos.x + 5, pos.y + 3);
+			const icon = getInterfaceImage("navigation_interface3/ico_destination.bmp");
+			if (imageReady(icon)) {
+				const last = cells[cells.length - 1];
+				const f = Math.fround;
+				ctx.drawImage(icon, Math.trunc(f(f(last.x * ROUTE_SCALE) + 3 - 8)), Math.trunc(f(f(last.y * ROUTE_SCALE) + 46 - 21)));
 			}
 		}
-	};
-	/**
-	* Update the target coordinates text
-	*/
-	Navigation.updateTargetText = function updateTargetText(noPathFound) {
-		const targetInfo = Navigation.getRoot().querySelector(".target-info");
-		if (targetInfo) targetInfo.style.display = "flex";
-		if (_finalTargetData) this.setTargetCoordinatesText(_finalTargetData.x, _finalTargetData.y, {
-			noPathFound,
-			targetMap: _finalTargetData.map
-		});
-	};
-	/**
-	* Set target coordinates text with proper formatting
-	*/
-	Navigation.setTargetCoordinatesText = function setTargetCoordinatesText(x, y, options) {
-		const root = Navigation.getRoot();
-		if (!root) return;
-		const text = formatTargetCoordinates(x, y, options);
-		const targetCoords = root.querySelector(".target-coordinates");
-		if (targetCoords) {
-			targetCoords.textContent = text;
-			targetCoords.style.display = "";
-		}
-		const targetInfo = root.querySelector(".target-info");
-		if (targetInfo) targetInfo.style.display = "flex";
-	};
-	Navigation.setTargetCoordinatesBlinking = function setTargetCoordinatesBlinking(blinking) {
-		const root = Navigation.getRoot();
-		if (!root) return;
-		const targetCoordinates = root.querySelector(".target-coordinates");
-		if (!targetCoordinates) return;
-		if (blinking) {
-			if (!_blinking) {
-				_blinking = true;
-				_originalColor = getComputedStyle(targetCoordinates).color || "#ffffff";
-				let fadeStep = 0;
-				let fadeDirection = -1;
-				_fadeInterval = setInterval(() => {
-					fadeStep += fadeDirection * .1;
-					if (fadeStep <= .3) fadeDirection = 1;
-					else if (fadeStep >= 1) fadeDirection = -1;
-					targetCoordinates.style.opacity = fadeStep;
-				}, 50);
-			}
-		} else if (_blinking) {
-			clearInterval(_fadeInterval);
-			_fadeInterval = null;
-			targetCoordinates.style.opacity = "1";
-			targetCoordinates.style.color = _originalColor;
-			_blinking = false;
+		const player = getPlayerCell();
+		const location = getInterfaceImage("navigation_interface3/ico_location.bmp");
+		if (player && imageReady(location)) {
+			const view = mapCellToView(player.x, player.y, size.width, size.height, 266);
+			ctx.drawImage(location, view.x - 6, view.y + 29);
 		}
 	};
 	/**
-	* Set location title with proper formatting
+	* Replays set the route's target: show the texts again
 	*/
-	Navigation.setLocationTitle = function setLocationTitle(currentMap, targetMap, displayName) {
-		const root = Navigation.getRoot();
-		if (!root) return;
-		const title = formatLocationTitle(currentMap, targetMap, displayName);
-		const locationTitle = root.querySelector(".location-title");
-		if (locationTitle) locationTitle.textContent = title;
-	};
-	/**
-	* Set coordinates text with proper formatting
-	*/
-	Navigation.setCoordinatesText = function setCoordinatesText(x, y, options) {
-		const root = Navigation.getRoot();
-		if (!root) return;
-		const text = formatCoordinates(x, y, options);
-		const coords = root.querySelector(".coordinates");
-		if (coords) coords.textContent = text;
-	};
-	/**
-	* Set map name text with proper formatting
-	*/
-	Navigation.setMapNameText = function setMapNameText(mapName) {
-		const root = Navigation.getRoot();
-		if (!root) return;
-		const mapNameEl = root.querySelector(".map-name");
-		if (mapNameEl) mapNameEl.textContent = normalizeMapName(mapName);
-	};
-	/**
-	* Set mouse coordinates text with proper formatting
-	*/
-	Navigation.setMouseCoordinatesText = function setMouseCoordinatesText(x, y, options) {
-		const root = Navigation.getRoot();
-		if (!root) return;
-		const text = formatCoordinates(x, y, options);
-		const mouseCoords = root.querySelector(".mouse-coordinates");
-		if (mouseCoords) mouseCoords.textContent = text;
+	Navigation.setTargetCoordinatesText = function setTargetCoordinatesText() {
+		refreshRouteTexts();
 	};
 	/**
 	* Find a path between two points using a web worker
@@ -230931,11 +227970,12 @@ var init_Navigation = __esmMin((() => {
 		this.setMinimized(!_isMinimized);
 	};
 	/**
-	* Set minimized state without clearing navigation.
+	* ID_MINI / ID_BASE: the small window keeps the route
 	*/
 	Navigation.setMinimized = function setMinimized(minimized) {
 		_isMinimized = !!minimized;
-		applyMinimizedState();
+		applyLayout();
+		clampWindowPosition();
 	};
 	/**
 	* Toggle the navigation window (show/hide)
@@ -230945,41 +227985,24 @@ var init_Navigation = __esmMin((() => {
 		else this.show();
 	};
 	/**
-	* Show the navigation window
+	* Show the navigation window: the route while there is one, else the search
 	*/
 	Navigation.show = function show() {
-		const root = Navigation.getRoot();
-		this.setMinimized(false);
-		this.clearPath();
 		initializePathFindingWorker();
-		const mouseInfo = root.querySelector(".mouse-info");
-		if (mouseInfo) mouseInfo.style.display = "none";
-		const targetInfo = root.querySelector(".target-info");
-		if (targetInfo) targetInfo.style.display = "none";
 		const mapName = getCurrentMap();
-		const currentPos = getPlayerPosition();
 		if (mapName && (!_mapData || _mapData.map !== mapName)) this.loadMap(mapName);
-		if (_finalTargetData) this.navigateTo({
-			startMap: mapName,
-			startX: currentPos.x,
-			startY: currentPos.y,
-			endMap: _finalTargetData.airshipMap || _finalTargetData.map,
-			endX: _finalTargetData.x,
-			endY: _finalTargetData.y,
-			displayName: _finalTargetData.displayName,
-			isNpc: _finalTargetData.isNpc
-		});
-		this.setMapNameText(mapName);
-		const locationTitle = root.querySelector(".location-title");
-		if (locationTitle && !locationTitle.textContent) this.setLocationTitle(mapName, null);
+		_displayMode = _finalTargetData ? DISPLAY.ROUTE : DISPLAY.SEARCH;
 		this.ui.show();
+		applyLayout();
+		clampWindowPosition();
+		this.focus();
 	};
 	/**
-	* Hide the navigation window
+	* Close the window: the guide stops with it, as in the client
 	*/
 	Navigation.hide = function hide() {
-		this.setMinimized(false);
-		stopAnimatedSpritePreview(this.getRoot && this.getRoot());
+		_isMinimized = false;
+		stopAnimatedSpritePreview(this.getRoot && this.getRoot().querySelector(".preview"));
 		this.resetNavigationState({ terminateWorker: true });
 		this.ui.hide();
 	};
@@ -230990,48 +228013,19 @@ var init_Navigation = __esmMin((() => {
 	};
 	Navigation.captureKeyEvents = true;
 	/**
-	* Handle mouse movement over the map to display coordinates
-	*/
-	Navigation.onMapMouseMove = function onMapMouseMove(event) {
-		const root = Navigation.getRoot();
-		const rect = root.querySelector(".map-display").getBoundingClientRect();
-		const x = Math.floor(event.clientX - rect.left);
-		const y = Math.floor(event.clientY - rect.top);
-		const mapCoords = this.screenToMapCoordinates(x, y);
-		const mapX = Math.floor(mapCoords.x);
-		const mapY = Math.floor(mapCoords.y);
-		const mouseInfo = root.querySelector(".mouse-info");
-		if (mouseInfo) mouseInfo.style.display = "flex";
-		this.setMouseCoordinatesText(mapX, mapY);
-	};
-	/**
-	* Handle mouse leaving the map area
-	*/
-	Navigation.onMapMouseLeave = function onMapMouseLeave() {
-		const mouseInfo = Navigation.getRoot().querySelector(".mouse-info");
-		if (mouseInfo) mouseInfo.style.display = "none";
-	};
-	/**
-	* Set the content of the navigation window based on NAVI info
+	* Guide to a <NAVI> link's place ("map,x,y")
 	*/
 	Navigation.setNaviInfo = function setNaviInfo(naviInfo, displayName) {
 		const parts = naviInfo.split(",");
 		if (parts.length < 3) return;
-		const mapName = parts[0];
-		const x = parseInt(parts[1], 10);
-		const y = parseInt(parts[2], 10);
-		const searchInput = Navigation.getRoot().querySelector(".search-input");
-		if (searchInput) searchInput.value = "";
-		_isMapClickTarget = false;
-		const currentMap = getCurrentMap();
 		const currentPos = getPlayerPosition();
 		this.navigateTo({
-			startMap: currentMap,
+			startMap: getCurrentMap(),
 			startX: currentPos.x,
 			startY: currentPos.y,
-			endMap: mapName,
-			endX: x,
-			endY: y,
+			endMap: parts[0],
+			endX: parseInt(parts[1], 10),
+			endY: parseInt(parts[2], 10),
 			displayName,
 			force: true
 		});
@@ -231066,6 +228060,7 @@ var init_Navigation = __esmMin((() => {
 			endY: _finalTargetData.y,
 			displayName: _finalTargetData.displayName,
 			isNpc: _finalTargetData.isNpc,
+			mapOnly: _finalTargetData.mapOnly,
 			force: true,
 			resumeSegment: true
 		});
@@ -231085,28 +228080,52 @@ var init_Navigation = __esmMin((() => {
 			y: endY,
 			displayName,
 			airshipMap: String(options.airshipMap || options.endMap || "").replace(/\.gat$/, "").toLowerCase(),
-			isNpc: !!options.isNpc
+			isNpc: !!options.isNpc,
+			mapOnly: !!options.mapOnly
 		};
-		const finalTargetChanged = !_finalTargetData || _finalTargetData.map !== nextFinalTarget.map || _finalTargetData.airshipMap !== nextFinalTarget.airshipMap || !!_finalTargetData.isNpc !== nextFinalTarget.isNpc || Math.floor(Number(_finalTargetData.x) || 0) !== nextFinalTarget.x || Math.floor(Number(_finalTargetData.y) || 0) !== nextFinalTarget.y;
+		const finalTargetChanged = !_finalTargetData || _finalTargetData.map !== nextFinalTarget.map || _finalTargetData.airshipMap !== nextFinalTarget.airshipMap || !!_finalTargetData.isNpc !== nextFinalTarget.isNpc || !!_finalTargetData.mapOnly !== nextFinalTarget.mapOnly || Math.floor(Number(_finalTargetData.x) || 0) !== nextFinalTarget.x || Math.floor(Number(_finalTargetData.y) || 0) !== nextFinalTarget.y;
 		const requestKey = getSegmentRequestKey(startMap, nextFinalTarget);
+		const isNewGuide = (options.force || finalTargetChanged) && !options.resumeSegment && !options.silentRecalculate;
+		const sameMap = startMap === endMap;
+		if (isNewGuide && sameMap && !nextFinalTarget.mapOnly && !nextFinalTarget.isNpc && !isLoadedCellWalkable(endMap, endX, endY)) {
+			printRouteResult(ROUTE_RESULT.FAIL_TARGET);
+			return;
+		}
 		if (!options.force && !finalTargetChanged) {
 			if (requestKey && (requestKey === _currentSegmentRequestKey || requestKey === _pendingSegmentRequestKey)) return;
 		}
 		if (finalTargetChanged || options.force) {
 			this.clearPath();
 			resetPathFindingWorker();
-			this.setTargetCoordinatesText(endX, endY, { targetMap: endMap });
-			if (options.silentRecalculate) this.setTargetCoordinatesBlinking(false);
-			else this.setTargetCoordinatesBlinking(true);
 		}
 		_finalTargetData = nextFinalTarget;
-		this.updateAirshipButton();
-		updateMinimizedStatus(startMap, {
-			x: options.startX,
-			y: options.startY
-		});
+		if (isNewGuide) {
+			_displayMode = DISPLAY.ROUTE;
+			if (this._host && getComputedStyle(this._host).display === "none") this.show();
+		}
+		applyLayout();
+		if (nextFinalTarget.mapOnly && sameMap) {
+			_currentSegmentRequestKey = requestKey;
+			_pendingSegmentRequestKey = "";
+			_targetData = null;
+			_path = [];
+			clearWorldFootsteps();
+			refreshRouteTexts();
+			if (isNewGuide) printRouteResult(this.targetResult && this.targetResult.type === "MOB" ? ROUTE_RESULT.MOB_TO_MAP_SUCCESS : ROUTE_RESULT.MAP_TO_MAP_SUCCESS);
+			this.resetNavigationState({ keepSearch: true });
+			this.updateAirshipButton();
+			return;
+		}
+		if (isNewGuide) {
+			if (sameMap && Math.abs(Math.floor(Number(options.startX)) - endX) <= 1 && Math.abs(Math.floor(Number(options.startY)) - endY) <= 1) printRouteResult(ROUTE_RESULT.HERE);
+		}
 		const warpTypes = getAllowedWarpTypes();
 		const path = MapPathFinder.findPathBetweenMaps(startMap, options.startX, options.startY, endMap, endX, endY, warpTypes);
+		if (isNewGuide && !(sameMap && Math.abs(Math.floor(Number(options.startX)) - endX) <= 1 && Math.abs(Math.floor(Number(options.startY)) - endY) <= 1)) {
+			if (!path || !path.length) printRouteResult(ROUTE_RESULT.FAIL_ROUTE);
+			else if (!sameMap) printRouteResult(ROUTE_RESULT.ROUTE_SUCCESS);
+			else printRouteResult(nextFinalTarget.isNpc ? ROUTE_RESULT.NPC_TO_MAP_SUCCESS : ROUTE_RESULT.SAME_TARGET);
+		}
 		if (path && path.length > 0) {
 			_pendingSegmentRequestKey = requestKey;
 			publishNavigationRoute(true, path, startMap, endMap, displayName);
@@ -231150,59 +228169,99 @@ var init_Navigation = __esmMin((() => {
 			_targetData = null;
 			publishNavigationRoute(false);
 			clearWorldFootsteps();
-			this.updateTargetText(true);
-			this.setTargetCoordinatesBlinking(false);
+			refreshRouteTexts();
 		}
 	};
+	/**
+	* The world map's Kafra: an npc sprite animated in a canvas
+	*/
 	Navigation.renderNpcSprite = function renderNpcSprite(canvas, npcClassId = 117) {
-		if (!canvas || !canvas.parentElement) return null;
-		const root = canvas.parentElement;
-		root._navMonsterPreviewCancelled = false;
-		canvas.classList.add("detail-sprite-canvas");
-		canvas.dataset.authenticNpcSprite = "4_f_kafra1";
-		const cacheKey = "NPC:" + npcClassId;
-		if (_monsterPreviewRuntimeCache[cacheKey]) {
-			startAnimatedMonsterPreview(root, _monsterPreviewRuntimeCache[cacheKey]);
-			return () => {
-				root._navMonsterPreviewCancelled = true;
-				stopAnimatedSpritePreview(root);
-			};
+		if (!canvas) return null;
+		loadSpritePreview(canvas, canvas, {
+			type: "NPC",
+			classId: npcClassId
+		}, null);
+		return () => stopAnimatedSpritePreview(canvas);
+	};
+	/**
+	* CNaviData::FindMobByTitle: the first Navi_Mob entry with that sprite name
+	* (its title), its name in English when the translation has it
+	*
+	* @param {string} title
+	* @return {?object}
+	*/
+	Navigation.findMobByTitle = function findMobByTitle(title) {
+		if (!title) return null;
+		for (const info of getNaviInfos()) {
+			const mob = info.mobs.find((object) => object.title === title);
+			if (mob) return mob;
 		}
-		let basePath = "";
-		try {
-			basePath = DB.getBodyPath(npcClassId, 0) || "";
-		} catch (_e) {
-			return null;
+		return null;
+	};
+	/**
+	* DrawActionSprite for another window: a Navi_Mob's sprite fitted in a
+	* size x size square of `canvas`, animated, without a background
+	*
+	* @param {HTMLCanvasElement} canvas
+	* @param {object} mob - from findMobByTitle
+	* @param {number} size
+	* @return {function} stops it
+	*/
+	Navigation.renderMobSprite = function renderMobSprite(canvas, mob, size) {
+		loadSpritePreview(canvas, canvas, {
+			type: "MOB",
+			id: mobJob(mob),
+			sprite: mob.title
+		}, null, size);
+		return () => stopAnimatedSpritePreview(canvas);
+	};
+	/**
+	* Another window's search (the adventure guide's: searchText, then
+	* UpdateSearchResults, the first group's first entry selected and
+	* SelectNodeState), the window shown on the search
+	*
+	* @param {string} text
+	* @param {number} [searchType] SEARCH.*: what is looked for, whatever type
+	*  the player chose last (the client keeps that one, and so can find nothing)
+	* @return {boolean} whether an entry was found and is shown
+	*/
+	Navigation.searchFor = function searchFor(text, searchType) {
+		if (!this.__active) this.append();
+		this.show();
+		if (typeof searchType === "number") setSearchType(searchType);
+		this.getRoot().querySelector(".search-input").value = text;
+		this.onSearch();
+		const found = !!_currentState;
+		_displayMode = DISPLAY.SEARCH;
+		applyLayout();
+		return found;
+	};
+	/**
+	* ID_CHARGE: switch between the route and the search, while there is a route
+	*/
+	Navigation.onBack = function onBack() {
+		if (!_finalTargetData) return;
+		_displayMode = _displayMode === DISPLAY.ROUTE ? DISPLAY.SEARCH : DISPLAY.ROUTE;
+		applyLayout();
+	};
+	/**
+	* ID_CLOSE: on the route, ask (MSI_NAVIGATION_GOEXIT) and stop guiding;
+	* on the search, close the window
+	*/
+	Navigation.onClose = function onClose() {
+		if (_finalTargetData && _displayMode === DISPLAY.ROUTE) {
+			if (_closePrompt) return;
+			_closePrompt = UIManager.showPromptBox(getWindowMessage(MSI$19.GOEXIT, "Do you want to end navigation?"), "ok", "cancel", () => {
+				_closePrompt = null;
+				this.resetNavigationState({ keepSearch: true });
+				_displayMode = DISPLAY.SEARCH;
+				applyLayout();
+			}, () => {
+				_closePrompt = null;
+			});
+			return;
 		}
-		if (!basePath) return null;
-		const sprPath = basePath.replace(/\.act$/i, "") + (/\.spr$/i.test(basePath) ? "" : ".spr");
-		const actPath = basePath.replace(/\.spr$/i, "") + (/\.act$/i.test(basePath) ? "" : ".act");
-		Client.loadFile(sprPath, (sprData) => {
-			if (root._navMonsterPreviewCancelled || !sprData || !sprData.frames) {
-				clearSpritePreview(canvas);
-				return;
-			}
-			Client.loadFile(actPath, (actData) => {
-				if (root._navMonsterPreviewCancelled || !actData || !actData.actions) {
-					clearSpritePreview(canvas);
-					return;
-				}
-				loadPreviewShadowBuffers((shadowSprData, shadowActData) => {
-					if (root._navMonsterPreviewCancelled) return;
-					try {
-						const runtime = buildMonsterPreviewRuntime(sprData, actData, shadowSprData, shadowActData);
-						_monsterPreviewRuntimeCache[cacheKey] = runtime;
-						startAnimatedMonsterPreview(root, runtime);
-					} catch (_e) {
-						clearSpritePreview(canvas);
-					}
-				});
-			}, () => clearSpritePreview(canvas));
-		}, () => clearSpritePreview(canvas), { to_rgba: true });
-		return () => {
-			root._navMonsterPreviewCancelled = true;
-			stopAnimatedSpritePreview(root);
-		};
+		this.hide();
 	};
 	Navigation_default = UIManager.addComponent(Navigation);
 }));
@@ -233335,14 +230394,14 @@ var init_WhisperBox = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$21() {
+function _root$22() {
 	return PartyHelper._shadow || PartyHelper._host;
 }
 /**
 * Validate and process form data
 */
 function onValidate$1() {
-	const root = _root$21();
+	const root = _root$22();
 	const PartyFriends = UIManager.getComponent("PartyFriends");
 	switch (_type$5) {
 		case PartyHelper.Type.CREATE: {
@@ -233405,7 +230464,7 @@ var init_PartyHelper = __esmMin((() => {
 	* Initialize component event listeners
 	*/
 	PartyHelper.init = function init() {
-		const root = _root$21();
+		const root = _root$22();
 		const baseBtn = root.querySelector(".base");
 		if (baseBtn) baseBtn.addEventListener("mousedown", (e) => {
 			e.stopImmediatePropagation();
@@ -233441,7 +230500,7 @@ var init_PartyHelper = __esmMin((() => {
 				off.classList.remove("off");
 				off.classList.add("on");
 				const prefs = WhisperBox.preferences;
-				const rootEl = _root$21();
+				const rootEl = _root$22();
 				const strangerOn = rootEl.querySelector(".open1to1Stranger .on");
 				const friendOn = rootEl.querySelector(".open1to1Friend .on");
 				const alarmOn = rootEl.querySelector(".alarm1to1 .on");
@@ -233504,7 +230563,7 @@ var init_PartyHelper = __esmMin((() => {
 	*/
 	PartyHelper.onAppend = function onAppend() {
 		const base = UIManager.getComponent("PartyFriends");
-		const root = _root$21();
+		const root = _root$22();
 		const partyContent = root.querySelector(".party-content");
 		const friendContent = root.querySelector(".friend-content");
 		if (partyContent) partyContent.style.display = "none";
@@ -233521,7 +230580,7 @@ var init_PartyHelper = __esmMin((() => {
 	* Cleanup on window removal
 	*/
 	PartyHelper.onRemove = function onRemove() {
-		const root = _root$21();
+		const root = _root$22();
 		const partyContent = root.querySelector(".party-content");
 		const friendContent = root.querySelector(".friend-content");
 		if (partyContent) partyContent.style.display = "none";
@@ -233535,7 +230594,7 @@ var init_PartyHelper = __esmMin((() => {
 	* @param {number} type
 	*/
 	PartyHelper.setType = function setType(type) {
-		const root = _root$21();
+		const root = _root$22();
 		root.querySelectorAll(".content").forEach((el) => el.classList.remove("disabled"));
 		const footer = root.querySelector(".footer");
 		if (footer) footer.style.display = "block";
@@ -233620,7 +230679,7 @@ var init_PartyHelper = __esmMin((() => {
 	* @param {boolean} editable
 	*/
 	PartyHelper.setOptions = function setOptions(options, editable) {
-		const root = _root$21();
+		const root = _root$22();
 		function swap(off) {
 			const on = off.parentNode.querySelector(".on");
 			const tmp = on.style.backgroundImage;
@@ -233651,7 +230710,7 @@ var init_PartyHelper = __esmMin((() => {
 	* @param {object} options
 	*/
 	PartyHelper.setFriendOptions = function setFriendOptions(options) {
-		const root = _root$21();
+		const root = _root$22();
 		function swap(off) {
 			const on = off.parentNode.querySelector(".on");
 			on.className = "off";
@@ -234104,7 +231163,7 @@ var init_Rodex$2 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$20() {
+function _root$21() {
 	return Rodex._shadow || Rodex._host;
 }
 function onClickClose$2(e) {
@@ -234154,7 +231213,7 @@ function onClickTab(e) {
 	Rodex.page = 0;
 	const element = e.currentTarget;
 	const id = element.id.replace("tab_", "");
-	const root = _root$20();
+	const root = _root$21();
 	root.querySelectorAll(".nav-item.active").forEach((el) => el.classList.remove("active"));
 	element.classList.add("active");
 	if (id >= 0 && id <= 2) {
@@ -234165,7 +231224,7 @@ function onClickTab(e) {
 function onClickSearchTitle(e) {
 	e.stopImmediatePropagation();
 	Rodex.searchType = 1;
-	const root = _root$20();
+	const root = _root$21();
 	Client.loadFile(DB.INTERFACE_PATH + "basic_interface/rodexsystem/renewal/checkbox_search_off.bmp", (data) => {
 		const el = root.querySelector(".search-sender");
 		if (el) el.style.backgroundImage = `url(${data})`;
@@ -234178,7 +231237,7 @@ function onClickSearchTitle(e) {
 function onClickSearchSender(e) {
 	e.stopImmediatePropagation();
 	Rodex.searchType = 2;
-	const root = _root$20();
+	const root = _root$21();
 	Client.loadFile(DB.INTERFACE_PATH + "basic_interface/rodexsystem/renewal/checkbox_search_on.bmp", (data) => {
 		const el = root.querySelector(".search-sender");
 		if (el) el.style.backgroundImage = `url(${data})`;
@@ -234190,7 +231249,7 @@ function onClickSearchSender(e) {
 }
 function onClickSearchButton(e) {
 	e.stopImmediatePropagation();
-	const root = _root$20();
+	const root = _root$21();
 	const search = root.querySelector(".search").value;
 	root.querySelectorAll(".nav-item.active").forEach((el) => el.classList.remove("active"));
 	root.querySelector("#tab_3").classList.add("active");
@@ -234266,7 +231325,7 @@ var init_Rodex$1 = __esmMin((() => {
 	* Bind the window controls once
 	*/
 	Rodex.init = function init() {
-		const root = _root$20();
+		const root = _root$21();
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".close").addEventListener("click", onClickClose$2);
 		root.querySelector(".refresh").addEventListener("click", onClickRefresh);
@@ -234284,7 +231343,7 @@ var init_Rodex$1 = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	Rodex.onAppend = function OnAppend() {
-		const root = _root$20();
+		const root = _root$21();
 		this._host.style.top = `${Math.min(Math.max(0, _preferences$42.y), Renderer.height - this._host.offsetHeight)}px`;
 		this._host.style.left = `${Math.min(Math.max(0, _preferences$42.x), Renderer.width - this._host.offsetWidth)}px`;
 		root.querySelector(".search").value = "";
@@ -234319,7 +231378,7 @@ var init_Rodex$1 = __esmMin((() => {
 		this.focus();
 	};
 	Rodex.createRodexList = function createRodexList(tabID = 0, search = false, term = "") {
-		const root = _root$20();
+		const root = _root$21();
 		const content = root.querySelector(".mail-list");
 		content.innerHTML = "";
 		let mail_list = [];
@@ -234389,7 +231448,7 @@ var init_Rodex$1 = __esmMin((() => {
 		}
 	};
 	Rodex.updateDeletedMailContent = function updateDeletedMailContent(openType, MailID) {
-		const root = _root$20();
+		const root = _root$21();
 		const mailEl = root.querySelector(`#mail_${MailID}`);
 		if (mailEl) {
 			mailEl.textContent = DB.getMessage(2907);
@@ -234421,7 +231480,7 @@ var init_Rodex$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$19(comp) {
+function _root$20(comp) {
 	return comp._shadow || comp._host;
 }
 /**
@@ -234512,7 +231571,7 @@ var init_PartyMemberExternal = __esmMin((() => {
 	*/
 	PartyMemberExternal.init = function init() {
 		const self = this;
-		const root = _root$19(this);
+		const root = _root$20(this);
 		root.addEventListener("mousedown", (event) => {
 			self._lastPos = {
 				top: self._host.offsetTop,
@@ -234605,7 +231664,7 @@ var init_PartyMemberExternal = __esmMin((() => {
 	* @param {object} player
 	*/
 	PartyMemberExternal.update = function update(player) {
-		const root = _root$19(this);
+		const root = _root$20(this);
 		if (!root) return;
 		const level = player.baseLevel || player.level || player.Level || 0;
 		const jobID = player.class_ || player.job || player.Job || 0;
@@ -234657,7 +231716,7 @@ var init_PartyMemberExternal = __esmMin((() => {
 	* @param {number} maxhp
 	*/
 	PartyMemberExternal.updateMemberLife = function updateMemberLife(hp, maxhp) {
-		const root = _root$19(this);
+		const root = _root$20(this);
 		if (root) updateCanvasLife(root, hp, maxhp);
 	};
 	PartyMemberExternal_default = UIManager.addComponent(PartyMemberExternal);
@@ -234676,11 +231735,11 @@ var init_Mail$2 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$18() {
+function _root$19() {
 	return Mail._shadow || Mail._host;
 }
 function updatePageMailItems() {
-	const root = _root$18();
+	const root = _root$19();
 	const nextBtn = root.querySelector(".next");
 	if (nextBtn) nextBtn.addEventListener("click", (e) => {
 		e.stopImmediatePropagation();
@@ -234705,7 +231764,7 @@ function updatePageMailItems() {
 * Create messages window size
 */
 function onWindowMailbox() {
-	const root = _root$18();
+	const root = _root$19();
 	Mail.parseMailrefreshinbox();
 	const sendBtn = root.querySelector("#create_mail_send");
 	if (sendBtn) sendBtn.disabled = false;
@@ -234733,7 +231792,7 @@ function onWindowMailbox() {
 	if (title) title.textContent = DB.getMessage(1025);
 }
 function createMailList() {
-	const root = _root$18();
+	const root = _root$19();
 	const content = root.querySelector(".list_item_mail");
 	root.querySelectorAll(".item_mail").forEach((el) => el.remove());
 	if (Mail.list.length == 0) return;
@@ -234788,7 +231847,7 @@ function createMailList() {
 	adjustButtons();
 }
 function adjustButtons() {
-	const root = _root$18();
+	const root = _root$19();
 	if (Mail.list.length == 0) return;
 	const mailLength = Mail.list.mailList.length;
 	if (!(Mail.page > mailLength / Mail.pageSize - 1)) addEventNextAndPrevAdd("next");
@@ -234801,7 +231860,7 @@ function adjustButtons() {
 	if (prevSpan) prevSpan.disabled = mailLength <= Mail.pageSize || Mail.page == 0;
 }
 function addEventNextAndPrevAdd(eventName) {
-	const root = _root$18();
+	const root = _root$19();
 	const overlay = root.querySelector(`.prev_next .overlay_${eventName}`);
 	const text = root.querySelector(`.prev_next .${eventName} span`);
 	if (text) text.classList.add("event_add_cursor");
@@ -234817,7 +231876,7 @@ function addEventNextAndPrevAdd(eventName) {
 	}
 }
 function addEventNextAndPrevRemove(eventName) {
-	const root = _root$18();
+	const root = _root$19();
 	const overlay = root.querySelector(`.prev_next .overlay_${eventName}`);
 	const text = root.querySelector(`.prev_next .${eventName} span`);
 	if (overlay) overlay.style.display = "none";
@@ -234829,7 +231888,7 @@ function offCreateMessagesOnWindowMailbox(event) {
 	removeCreateAllItem();
 }
 function sendCreateMessagesMail(event) {
-	const root = _root$18();
+	const root = _root$19();
 	event.stopImmediatePropagation();
 	const zenyOk = root.querySelector("#zeny_ok");
 	if (zenyOk && window.getComputedStyle(zenyOk).display !== "none") {
@@ -234864,7 +231923,7 @@ function openWindowCreateMessages(event) {
 * Open Create messages window size
 */
 function onWindowCreateMessages() {
-	const root = _root$18();
+	const root = _root$19();
 	removeCreateAllItem();
 	offWindowListMail();
 	Client.loadFile(DB.INTERFACE_PATH + "basic_interface/maillist2_bg.bmp", (url) => {
@@ -234875,7 +231934,7 @@ function onWindowCreateMessages() {
 	if (title) title.textContent = DB.getMessage(1026);
 }
 function offWindowListMail() {
-	const root = _root$18();
+	const root = _root$19();
 	const prevNext = root.querySelector(".prev_next");
 	if (prevNext) prevNext.style.display = "none";
 	const blockMail = root.querySelector(".block_mail");
@@ -234886,7 +231945,7 @@ function offWindowListMail() {
 	if (textarea) textarea.focus();
 }
 function onAddZenyInput(event) {
-	const root = _root$18();
+	const root = _root$19();
 	event.stopImmediatePropagation();
 	const zenyAmt = root.querySelector("#zeny_amt");
 	if (zenyAmt) zenyAmt.style.display = "none";
@@ -234901,7 +231960,7 @@ function onAddZenyInput(event) {
 	Mail.parseMailWinopen(2);
 }
 function onValidZenyInput(event) {
-	const root = _root$18();
+	const root = _root$19();
 	event.stopImmediatePropagation();
 	const zenyAmt = root.querySelector("#zeny_amt");
 	if (zenyAmt) zenyAmt.style.display = "inline-block";
@@ -234963,7 +232022,7 @@ function onDrop$12(event) {
 * Show item name when mouse is over
 */
 function onItemOver$13() {
-	const root = _root$18();
+	const root = _root$19();
 	const idx = parseInt(this.getAttribute("data-index"), 10);
 	const item = Mail.getItemByIndex(idx);
 	if (!item) return;
@@ -234979,7 +232038,7 @@ function onItemOver$13() {
 * Hide the item name
 */
 function onItemOut$14() {
-	const overlay = _root$18().querySelector(".container_item .overlay");
+	const overlay = _root$19().querySelector(".container_item .overlay");
 	if (overlay) overlay.style.display = "none";
 }
 /**
@@ -235125,7 +232184,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	Mail.onAppend = function OnAppend() {
-		const root = _root$18();
+		const root = _root$19();
 		const closeBtn = root.querySelector(".close");
 		if (closeBtn) closeBtn.addEventListener("click", this.onClosePressed.bind(this));
 		const inboxBtn = root.querySelector("#inbox");
@@ -235186,7 +232245,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Add item to inventory
 	*/
 	Mail.addItemSub = function AddItemSub(Index) {
-		const root = _root$18();
+		const root = _root$19();
 		const item = _preferences$41.item_add_email;
 		if (item.index !== Index) return false;
 		if (item.WearState && item.type !== ItemType_default.AMMO && item.type !== ItemType_default.CARD) return false;
@@ -235207,14 +232266,14 @@ var init_Mail$1 = __esmMin((() => {
 	* Send from mail to inventory - Remove item
 	*/
 	Mail.removeItem = function removeItem() {
-		const item = _root$18().querySelector(".item");
+		const item = _root$19().querySelector(".item");
 		if (item) item.remove();
 	};
 	/**
 	* Send from mail to inventory - Remove zenys
 	*/
 	Mail.removeZeny = function removeZeny() {
-		const input = _root$18().querySelector(".input_zeny_amt");
+		const input = _root$19().querySelector(".input_zeny_amt");
 		if (input) input.value = "0";
 	};
 	/**
@@ -235236,7 +232295,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Extend Mail window size
 	*/
 	Mail.resize = function Resize(width, height) {
-		const root = _root$18();
+		const root = _root$19();
 		width = Math.min(Math.max(width, 6), 9);
 		height = Math.min(Math.max(height, 2), 6);
 		const mailEl = root.querySelector("#Mail");
@@ -235288,7 +232347,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Responder to a mail.
 	*/
 	Mail.replyNewMail = function replyNewMail(fromName) {
-		const root = _root$18();
+		const root = _root$19();
 		onWindowCreateMessages();
 		const textTo = root.querySelector(".text_to");
 		if (textTo) textTo.value = fromName.replace(/^(\$|\%)/, "").replace(/\t/g, "");
@@ -235297,7 +232356,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Responder to a mail from friends.
 	*/
 	Mail.replyNewMailFriends = async function replyNewMailFriends(fromName) {
-		const root = _root$18();
+		const root = _root$19();
 		Mail.append();
 		sleep(1).then(() => {
 			onWindowCreateMessages();
@@ -235322,7 +232381,7 @@ var init_Mail$1 = __esmMin((() => {
 		});
 	};
 	Mail.clearFieldsItemZeny = function clearFieldsItemZeny() {
-		const root = _root$18();
+		const root = _root$19();
 		const item = root.querySelector(".item");
 		if (item) item.remove();
 		const zenyInput = root.querySelector(".input_zeny_amt");
@@ -235939,7 +232998,7 @@ function resetButton(element) {
 	element.replaceWith(copy);
 	return copy;
 }
-var MSI$17, AgencyRegister, _controls$1, _position$5, AgencyRegister_default;
+var MSI$18, AgencyRegister, _controls$1, _position$5, AgencyRegister_default;
 var init_AgencyRegister = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -235952,7 +233011,7 @@ var init_AgencyRegister = __esmMin((() => {
 	init_AgencyRegister$2();
 	init_AgencyCommon();
 	init_AgencyRegister$1();
-	MSI$17 = {
+	MSI$18 = {
 		LEVEL: 408,
 		JOB: 504,
 		REGISTER_ADVENTURER_AGENCY: 3356,
@@ -235974,14 +233033,14 @@ var init_AgencyRegister = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyRegister");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$17.REGISTER_ADVENTURER_AGENCY);
+		root.querySelector(".title").textContent = message$3(MSI$18.REGISTER_ADVENTURER_AGENCY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$3(MSI$17.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$3(MSI$17.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$3(MSI$17.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$3(MSI$17.JOB);
-		root.querySelector(".memoLabel").textContent = message$3(MSI$17.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$3(MSI$18.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$3(MSI$18.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$3(MSI$18.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$3(MSI$18.JOB);
+		root.querySelector(".memoLabel").textContent = message$3(MSI$18.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll("input").forEach((input) => {
 			input.addEventListener("mousedown", (event) => event.stopPropagation());
@@ -236027,7 +233086,7 @@ var init_AgencyRegister = __esmMin((() => {
 		_controls$1.types.select(0);
 		_controls$1.roles.forEach((role) => role.setSelected(true));
 		const registered = AgencyService.registered;
-		this.button = basicButton(resetButton(root.querySelector(".register")), message$3(registered ? MSI$17.ADVEN_REWRITE : MSI$17.ADVEN_REGISTER), null, () => this.submit());
+		this.button = basicButton(resetButton(root.querySelector(".register")), message$3(registered ? MSI$18.ADVEN_REWRITE : MSI$18.ADVEN_REGISTER), null, () => this.submit());
 		if (info) {
 			_controls$1.roles.forEach((role, index) => role.setSelected(info[ROLES[index].key]));
 			root.querySelector(".minimum").value = String(info.minimumLevel);
@@ -236044,7 +233103,7 @@ var init_AgencyRegister = __esmMin((() => {
 	AgencyRegister.submit = function submit() {
 		const root = this.getRoot();
 		if (!(SessionStorage_default.hasParty && SessionStorage_default.isPartyLeader)) {
-			ChatBox_default.addText(message$3(MSI$17.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$3(MSI$18.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			this.remove();
 			return;
 		}
@@ -236054,7 +233113,7 @@ var init_AgencyRegister = __esmMin((() => {
 		if (!isDigits(minimum.value)) minimum.value = low;
 		if (!isDigits(maximum.value)) maximum.value = high;
 		if (Number(minimum.value) > Number(maximum.value)) {
-			ChatBox_default.addText(message$3(MSI$17.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$3(MSI$18.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			return;
 		}
 		const info = {
@@ -236070,10 +233129,10 @@ var init_AgencyRegister = __esmMin((() => {
 		};
 		AgencyService.requestRegistration(info).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$3(MSI$17.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$3(MSI$18.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$3(MSI$17.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$3(MSI$18.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			const board = UIManager.getComponent("AdventurerAgency");
 			if (board.__active) board.refresh();
 			else board.open();
@@ -236114,7 +233173,7 @@ var init_AgencyApply$1 = __esmMin((() => {
 	AgencyApply_default$1 = "/*\r\n * UIApplyForPartyWnd: 220x190 on bg_agency_register, drawn by Paint.\r\n */\r\n#AgencyApply {\r\n	width: 220px;\r\n	height: 190px;\r\n}\r\n\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .leader {\r\n	top: 25px;\r\n}\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .levels {\r\n	top: 49px;\r\n}\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .purpose {\r\n	top: 73px;\r\n}\r\n#AgencyApply .jobLabel {\r\n	top: 97px;\r\n}\r\n#AgencyApply .memoLabel,\r\n#AgencyApply .memo {\r\n	top: 121px;\r\n}\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .jobLabel,\r\n#AgencyApply .memoLabel {\r\n	left: 10px;\r\n	width: 48px;\r\n}\r\n#AgencyApply .leader {\r\n	left: 60px;\r\n	width: 119px;\r\n}\r\n#AgencyApply .levels,\r\n#AgencyApply .purpose,\r\n#AgencyApply .memo {\r\n	left: 60px;\r\n	width: 156px;\r\n}\r\n#AgencyApply .role {\r\n	top: 95px;\r\n}\r\n#AgencyApply .role[data-role='0'] {\r\n	left: 60px;\r\n}\r\n#AgencyApply .role[data-role='1'] {\r\n	left: 78px;\r\n}\r\n#AgencyApply .role[data-role='2'] {\r\n	left: 96px;\r\n}\r\n#AgencyApply .role[data-role='3'] {\r\n	left: 114px;\r\n}\r\n\r\n#AgencyApply .basic {\r\n	top: 165px;\r\n}\r\n#AgencyApply .whisper {\r\n	left: 51px;\r\n}\r\n#AgencyApply .join {\r\n	left: 108px;\r\n}\r\n#AgencyApply .closebutton {\r\n	left: 173px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyApply.js
-var MSI$16, AgencyApply, _info, _position$4, AgencyApply_default;
+var MSI$17, AgencyApply, _info, _position$4, AgencyApply_default;
 var init_AgencyApply = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -236130,7 +233189,7 @@ var init_AgencyApply = __esmMin((() => {
 	init_AgencyApply$2();
 	init_AgencyCommon();
 	init_AgencyApply$1();
-	MSI$16 = {
+	MSI$17 = {
 		YOU_ARE_ALREADY_IN_PARTY: 79,
 		LEVEL: 408,
 		JOB: 504,
@@ -236152,23 +233211,23 @@ var init_AgencyApply = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyApply");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$16.ADVEN_JOIN_PARTY);
+		root.querySelector(".title").textContent = message$3(MSI$17.ADVEN_JOIN_PARTY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$3(MSI$16.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$3(MSI$16.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$3(MSI$16.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$3(MSI$16.JOB);
-		root.querySelector(".memoLabel").textContent = message$3(MSI$16.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$3(MSI$17.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$3(MSI$17.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$3(MSI$17.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$3(MSI$17.JOB);
+		root.querySelector(".memoLabel").textContent = message$3(MSI$17.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll(".role").forEach((element, index) => {
 			element.dataset.tooltip = message$3(ROLES[index].msg);
 		});
-		basicButton(root.querySelector(".whisper"), message$3(MSI$16.CHAT_WITH_PARTYMASTER), null, () => {
+		basicButton(root.querySelector(".whisper"), message$3(MSI$17.CHAT_WITH_PARTYMASTER), null, () => {
 			if (_info) WhisperBox.show(_info.characterName);
 		});
-		basicButton(root.querySelector(".join"), message$3(MSI$16.ASK_JOIN), null, () => this.join());
-		basicButton(root.querySelector(".closebutton"), message$3(MSI$16.CLOSE), null, () => this.remove());
+		basicButton(root.querySelector(".join"), message$3(MSI$17.ASK_JOIN), null, () => this.join());
+		basicButton(root.querySelector(".closebutton"), message$3(MSI$17.CLOSE), null, () => this.remove());
 		tooltips(frame, root.querySelector(".overlay"));
 	};
 	/**
@@ -236215,15 +233274,15 @@ var init_AgencyApply = __esmMin((() => {
 		AgencyService.requestInfo(_info.accountId).then((info) => {
 			if (info === void 0) return;
 			if (info === null) {
-				error(MSI$16.NO_PARTY_FOUND);
+				error(MSI$17.NO_PARTY_FOUND);
 				this.remove();
 				return;
 			}
 			UIManager.getComponent("AdventurerAgency").updateListing(info);
 			if (this.__active) this.setInfo(info);
 			const level = SessionStorage_default.Entity && SessionStorage_default.Entity.clevel || 1;
-			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$16.CANNOT_APPLY_LEVEL);
-			else if (SessionStorage_default.hasParty) error(MSI$16.YOU_ARE_ALREADY_IN_PARTY);
+			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$17.CANNOT_APPLY_LEVEL);
+			else if (SessionStorage_default.hasParty) error(MSI$17.YOU_ARE_ALREADY_IN_PARTY);
 			else {
 				const pkt = new PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN();
 				pkt.CID = info.characterId;
@@ -236359,7 +233418,7 @@ function fillRow(row, info) {
 	text("note", info.memo);
 	row.repaint();
 }
-var MSI$15, WIDTH$9, HEIGHT$16, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$2, _own, _controls, _position$3, AdventurerAgency_default;
+var MSI$16, WIDTH$10, HEIGHT$17, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$2, _own, _controls, _position$3, AdventurerAgency_default;
 var init_AdventurerAgency = __esmMin((() => {
 	init_SessionStorage();
 	init_Renderer();
@@ -236376,7 +233435,7 @@ var init_AdventurerAgency = __esmMin((() => {
 	init_AdventurerAgency$2();
 	init_AgencyCommon();
 	init_AdventurerAgency$1();
-	MSI$15 = {
+	MSI$16 = {
 		PARTY_RECRUIT_ERROR: 2047,
 		CLOSE: 3045,
 		ADVEN_SEARCH: 3366,
@@ -236387,8 +233446,8 @@ var init_AdventurerAgency = __esmMin((() => {
 		ADVENTURER_AGENCY_LIST: 3504,
 		ADVENTURER_AGENCY_RECRUIT_STOP_FAILED: 3507
 	};
-	WIDTH$9 = 480;
-	HEIGHT$16 = 340;
+	WIDTH$10 = 480;
+	HEIGHT$17 = 340;
 	ROWS$3 = 10;
 	AdventurerAgency = new GUIComponent("AdventurerAgency", AgencyCommon_default + AdventurerAgency_default$1);
 	AdventurerAgency.render = () => AdventurerAgency_default$2;
@@ -236404,7 +233463,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AdventurerAgency");
 		paintImage(frame, `${AGENCY_PATH}bg_agencylist.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$15.ADVENTURER_AGENCY_LIST);
+		root.querySelector(".title").textContent = message$3(MSI$16.ADVENTURER_AGENCY_LIST);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
 		root.querySelectorAll("input").forEach((input) => {
@@ -236415,14 +233474,14 @@ var init_AdventurerAgency = __esmMin((() => {
 				if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) this.search(false);
 			});
 		});
-		root.querySelector(".memo").placeholder = message$3(MSI$15.INPUT_SEARCH_TEXT);
+		root.querySelector(".memo").placeholder = message$3(MSI$16.INPUT_SEARCH_TEXT);
 		const roles = ROLES.map((role, index) => jobSlot(root.querySelector(`.role[data-role="${index}"]`), role, false));
 		const types = comboBox(root.querySelector(".types"), () => {});
 		const search = root.querySelector(".search");
-		search.querySelector(".label").textContent = message$3(MSI$15.ADVEN_SEARCH);
+		search.querySelector(".label").textContent = message$3(MSI$16.ADVEN_SEARCH);
 		bitmapButton(search, agencyImages("btn_search"), () => this.search(false));
 		const reset = root.querySelector(".reset");
-		reset.querySelector(".label").textContent = message$3(MSI$15.ADVEN_RESET);
+		reset.querySelector(".label").textContent = message$3(MSI$16.ADVEN_RESET);
 		bitmapButton(reset, agencyImages("btn_initialize", "btn_initialize"), () => this.resetSearch());
 		const refresh = bitmapButton(root.querySelector(".refresh"), agencyImages("btn_refresh"), () => {
 			_page$3 = 1;
@@ -236463,9 +233522,9 @@ var init_AdventurerAgency = __esmMin((() => {
 			down: `${AGENCY_PATH}btn_recruiting_press.bmp`,
 			disabled: `${AGENCY_PATH}btn_recruiting_disable.bmp`
 		}, () => _own, (info) => this.openRegister(info));
-		basicButton(root.querySelector(".closebutton"), message$3(MSI$15.CLOSE), 42, () => this.remove());
+		basicButton(root.querySelector(".closebutton"), message$3(MSI$16.CLOSE), 42, () => this.remove());
 		const stopElement = root.querySelector(".stop");
-		const stop = basicButton(stopElement, message$3(MSI$15.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
+		const stop = basicButton(stopElement, message$3(MSI$16.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
 		stopElement.style.right = `57px`;
 		tooltips(frame, root.querySelector(".overlay"));
 		_controls = {
@@ -236496,8 +233555,8 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (this.__active) return;
 		this.append();
 		const position = _position$3 || {
-			left: Math.floor((Renderer.width - WIDTH$9) / 2),
-			top: Math.floor((Renderer.height - HEIGHT$16) / 2)
+			left: Math.floor((Renderer.width - WIDTH$10) / 2),
+			top: Math.floor((Renderer.height - HEIGHT$17) / 2)
 		};
 		this.ui.css(position);
 		this._fixPositionOverflow();
@@ -236619,10 +233678,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		const half = Math.floor(width / 2);
 		const page = root.querySelector(".page");
 		page.textContent = text;
-		page.style.left = `${WIDTH$9 / 2 - half}px`;
+		page.style.left = `${WIDTH$10 / 2 - half}px`;
 		page.style.width = `${width + 1}px`;
-		root.querySelector(".previous").style.left = `${WIDTH$9 / 2 - 16 - half - 3}px`;
-		root.querySelector(".next").style.left = `${WIDTH$9 / 2 + half + 3}px`;
+		root.querySelector(".previous").style.left = `${WIDTH$10 / 2 - 16 - half - 3}px`;
+		root.querySelector(".next").style.left = `${WIDTH$10 / 2 + half + 3}px`;
 	};
 	/**
 	* Registration: a leader sees the party's listing and Cancel Recruitment
@@ -236649,7 +233708,7 @@ var init_AdventurerAgency = __esmMin((() => {
 			show(stopElement, registered);
 			stop.setDisabled(!registered);
 		} else {
-			recruitElement.dataset.tooltip = message$3(MSI$15.PARTY_RECRUIT_ERROR);
+			recruitElement.dataset.tooltip = message$3(MSI$16.PARTY_RECRUIT_ERROR);
 			show(ownElement, false);
 			show(recruitElement, true);
 			recruit.setDisabled(true);
@@ -236698,10 +233757,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (!AgencyService.registered) return;
 		AgencyService.requestStop(SessionStorage_default.AID).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$3(MSI$15.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$3(MSI$16.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$3(MSI$15.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$3(MSI$16.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			if (this.__active) {
 				_controls.stop.setDisabled(true);
 				this.refresh();
@@ -238270,13 +235329,13 @@ var init_GuildCompanion$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$17() {
+function _root$18() {
 	return GuildCompanion.getRoot();
 }
 function open(mode) {
 	_mode = mode;
 	if (!GuildCompanion.__active) GuildCompanion.append();
-	const root = _root$17();
+	const root = _root$18();
 	const companion = root.querySelector(".win.companion");
 	const nameWin = root.querySelector(".win.namebox");
 	const input = root.querySelector(".guildname");
@@ -238330,7 +235389,7 @@ var init_GuildCompanion = __esmMin((() => {
 		}
 	};
 	GuildCompanion.init = function init() {
-		const root = _root$17();
+		const root = _root$18();
 		const nameWin = root.querySelector(".win.namebox");
 		const input = root.querySelector(".guildname");
 		this.draggable(root.querySelector(".companion .titlebar"));
@@ -238539,7 +235598,7 @@ var init_SkillDelayInfo$1 = __esmMin((() => {
 * @param {string} defaultText
 * @return {string}
 */
-function msg$4([name, id], defaultText) {
+function msg$5([name, id], defaultText) {
 	return DB.getClientMessage(name, id, defaultText);
 }
 /**
@@ -238550,7 +235609,7 @@ function msg$4([name, id], defaultText) {
 * @return {string}
 */
 function formatDelay(ms) {
-	return formatDecimal(ms / 1e3, 3, true) + msg$4(MSI$14.SECOND, " sec");
+	return formatDecimal(ms / 1e3, 3, true) + msg$5(MSI$15.SECOND, " sec");
 }
 /**
 * The skill's name: the first line of its description, as the client takes it
@@ -238562,7 +235621,7 @@ function formatDelay(ms) {
 function skillTitle(skillId) {
 	return (String(DB.getSkillDescription(skillId) || "").split(/\r?\n/)[0] || "").replace(/\^[0-9a-fA-F]{6}/g, "").trim() || DB.getSkillName(skillId) || "";
 }
-var MSI$14, LIST_TOP, ROW_HEIGHT$2, SkillDelayInfo, SkillDelayInfo_default;
+var MSI$15, LIST_TOP, ROW_HEIGHT$2, SkillDelayInfo, SkillDelayInfo_default;
 var init_SkillDelayInfo = __esmMin((() => {
 	init_DBManager();
 	init_SkillConst();
@@ -238576,7 +235635,7 @@ var init_SkillDelayInfo = __esmMin((() => {
 	init_Elements();
 	init_SkillDelayInfo$2();
 	init_SkillDelayInfo$1();
-	MSI$14 = {
+	MSI$15 = {
 		SECOND: ["MSI_SECOND", 1808],
 		DISABLE_FIXEDCASTING_REDUCTION: ["MSI_SKILL_DELAY_FLAG_DISABLE_FIXEDCASTING_REDUCTION", 4329],
 		NOREDUCT: ["MSI_SKILL_DELAY_FLAG_NOREDUCT", 4330],
@@ -238635,13 +235694,13 @@ var init_SkillDelayInfo = __esmMin((() => {
 			list.appendChild(el);
 		});
 		const lines = [];
-		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$4(MSI$14.DISABLE_FIXEDCASTING_REDUCTION, ""));
+		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$5(MSI$15.DISABLE_FIXEDCASTING_REDUCTION, ""));
 		if (flag & SKILL_DELAY_FLAG.NOREDUCT) {
 			if (lines.length) lines.push("");
-			lines.push(msg$4(MSI$14.NOREDUCT, ""));
+			lines.push(msg$5(MSI$15.NOREDUCT, ""));
 		}
 		if (skillId === SkillConst_default.SO_EL_ACTION) {
-			const text = msg$4(MSI$14.SO_EL_ACTION, "");
+			const text = msg$5(MSI$15.SO_EL_ACTION, "");
 			if (text) lines.push(text);
 		}
 		const listBottom = LIST_TOP + rows.length * ROW_HEIGHT$2;
@@ -239417,7 +236476,7 @@ function _showsTaxPoint() {
 /**
 * Helper: query inside shadow root
 */
-function _root$16(comp) {
+function _root$17(comp) {
 	return comp.getRoot();
 }
 /**
@@ -239430,7 +236489,7 @@ function _root$16(comp) {
 */
 function _dropPendingPositions() {
 	_pendingPositions = {};
-	const root = _root$16(Guild);
+	const root = _root$17(Guild);
 	if (!root) return;
 	for (const row of root.querySelectorAll(".content.members .MemberView.pending")) row.classList.remove("pending");
 }
@@ -239455,7 +236514,7 @@ function _hasPendingPositions() {
 * @see docs/reference/guild/grade-change.md
 */
 function _clearPendingPositions() {
-	const root = _root$16(Guild);
+	const root = _root$17(Guild);
 	if (root) for (const GID in _pendingPositions) {
 		const pending = _pendingPositions[GID];
 		for (let i = 0, count = _members.length; i < count; ++i) {
@@ -239482,7 +236541,7 @@ function _resetPositionsTab() {
 	_clearPendingPositions();
 	_positionsDirty = false;
 	_positionsSelected = 0;
-	if (_root$16(Guild)) {
+	if (_root$17(Guild)) {
 		_hideApplyButton();
 		Guild.updatePositionView();
 	}
@@ -239518,14 +236577,14 @@ function _clearInfoTab(root) {
 * Helper: reveal the Apply button, the affordance for a pending change
 */
 function _showApplyButton() {
-	const btnOk = _root$16(Guild).querySelector(".footer .btn_ok");
+	const btnOk = _root$17(Guild).querySelector(".footer .btn_ok");
 	if (btnOk) btnOk.style.display = "block";
 }
 /**
 * Helper: take the Apply button back, there being nothing left to send
 */
 function _hideApplyButton() {
-	const btnOk = _root$16(Guild).querySelector(".footer .btn_ok");
+	const btnOk = _root$17(Guild).querySelector(".footer .btn_ok");
 	if (btnOk) btnOk.style.display = "none";
 }
 /**
@@ -239763,7 +236822,7 @@ function onRequestSkillInfo() {
 	SkillDescription_default.setSkill(skill.SKID);
 }
 function onSkillFocus() {
-	const root = _root$16(Guild);
+	const root = _root$17(Guild);
 	for (const el of root.querySelectorAll(".skill")) el.classList.remove("selected");
 	this.classList.add("selected");
 }
@@ -239830,7 +236889,7 @@ function updateTabAccess(root) {
 }
 function onChangeTab(event) {
 	const tab = parseInt(this.getAttribute("data-flag"), 10);
-	const root = _root$16(Guild);
+	const root = _root$17(Guild);
 	if (this.classList.contains("active") || tab && !(_guildAccess & AccessTypeBit[tab])) return false;
 	if (tab !== TAB_MEMBERS && tab !== TAB_POSITIONS || !_hasPendingPositions()) Guild.onGuildInfoRequest(tab);
 	for (const btn of root.querySelectorAll(".tabs button")) btn.classList.remove("active");
@@ -239871,7 +236930,7 @@ function tendencyMarker(honor, virtue) {
 * @see docs/reference/guild/info-tab-legacy.md
 */
 function renderTendency(honor, virtue) {
-	const canvas = _root$16(Guild).querySelector(".content.info .tendency canvas");
+	const canvas = _root$17(Guild).querySelector(".content.info .tendency canvas");
 	if (!canvas) return;
 	const ctx = canvas.getContext("2d");
 	ctx.fillStyle = "#c8c8c8";
@@ -239911,7 +236970,7 @@ function opaqueBounds(ctx, side) {
 	};
 }
 function onValidate() {
-	const root = _root$16(Guild);
+	const root = _root$17(Guild);
 	const visibleContent = Array.from(root.querySelectorAll(".content")).find((el) => {
 		return el.style.display !== "none" && getComputedStyle(el).display !== "none";
 	});
@@ -240126,7 +237185,7 @@ var init_Guild$1 = __esmMin((() => {
 	* Initialize component
 	*/
 	Guild.init = function init() {
-		const root = _root$16(this);
+		const root = _root$17(this);
 		_memberViewTemplate = root.querySelector(".MemberView");
 		if (_memberViewTemplate) _memberViewTemplate.remove();
 		_positionViewTemplate = root.querySelector(".PositionView");
@@ -240221,7 +237280,7 @@ var init_Guild$1 = __esmMin((() => {
 				if (isSelf && !SessionStorage_default.isGuildMaster) ContextMenu_default.addElement(DB.getMessage(508), () => {
 					InputBox_default.append();
 					InputBox_default.setType("text");
-					const textEl = (_root$16(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
+					const textEl = (_root$17(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
 					if (textEl) textEl.textContent = DB.getMessage(523);
 					else InputBox_default.ui.find(".text").text(DB.getMessage(523));
 					InputBox_default.onSubmitRequest = (reason) => {
@@ -240243,7 +237302,7 @@ var init_Guild$1 = __esmMin((() => {
 				if (SessionStorage_default.guildPermission & 16 && !isSelf) ContextMenu_default.addElement(DB.getMessage(509), () => {
 					InputBox_default.append();
 					InputBox_default.setType("text");
-					const textEl = (_root$16(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
+					const textEl = (_root$17(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
 					if (textEl) textEl.textContent = DB.getMessage(524);
 					else InputBox_default.ui.find(".text").text(DB.getMessage(524));
 					InputBox_default.onSubmitRequest = (reason) => {
@@ -240348,7 +237407,7 @@ var init_Guild$1 = __esmMin((() => {
 	* @see docs/reference/guild/member-view.md
 	*/
 	Guild.reset = function reset() {
-		const root = _root$16(this);
+		const root = _root$17(this);
 		if (!root) return;
 		_members.length = 0;
 		_positions.length = 0;
@@ -240395,7 +237454,7 @@ var init_Guild$1 = __esmMin((() => {
 		this.focus();
 		if (this.ui.is(":visible")) return;
 		this.ui.show();
-		const root = _root$16(this);
+		const root = _root$17(this);
 		updateInfoOptions(root);
 		if (!root.querySelector(".tabs .active")) {
 			const infoBtn = root.querySelector(".tabs .info");
@@ -240411,7 +237470,7 @@ var init_Guild$1 = __esmMin((() => {
 		_resetPositionsTab();
 	};
 	Guild.setGuildInformations = function setGuildInformations(info) {
-		const root = _root$16(this);
+		const root = _root$17(this);
 		const general = root.querySelector(".content.info");
 		if (!general) return;
 		general.querySelector(".name .value").textContent = info.guildname;
@@ -240436,12 +237495,12 @@ var init_Guild$1 = __esmMin((() => {
 		if (_showsTendency()) renderTendency(info.honor, info.virtue);
 	};
 	Guild.setEmblem = function setEmblem(image) {
-		const root = _root$16(this);
+		const root = _root$17(this);
 		const el = root ? root.querySelector(".content.info .emblem_container") : null;
 		if (el) el.style.backgroundImage = `url(${image.src})`;
 	};
 	Guild.setRelations = function setRelations(guilds) {
-		const root = _root$16(this);
+		const root = _root$17(this);
 		const allyList = root.querySelector(".ally_list");
 		const hostileList = root.querySelector(".hostile_list");
 		if (allyList) allyList.innerHTML = "";
@@ -240449,7 +237508,7 @@ var init_Guild$1 = __esmMin((() => {
 		for (let i = 0, count = guilds.length; i < count; ++i) this.addRelation(guilds[i]);
 	};
 	Guild.addRelation = function addRelation(guild) {
-		const list = _root$16(this).querySelector(`.${guild.relation === 0 ? "ally" : "hostile"}_list`);
+		const list = _root$17(this).querySelector(`.${guild.relation === 0 ? "ally" : "hostile"}_list`);
 		if (!list) return;
 		const div = document.createElement("div");
 		div.setAttribute("data-guild-id", guild.GDID);
@@ -240457,7 +237516,7 @@ var init_Guild$1 = __esmMin((() => {
 		list.appendChild(div);
 	};
 	Guild.removeRelation = function removeRelation(guildId, relation) {
-		const list = _root$16(this).querySelector(`.content.info .${relation === 0 ? "ally" : "hostile"}_list`);
+		const list = _root$17(this).querySelector(`.content.info .${relation === 0 ? "ally" : "hostile"}_list`);
 		if (!list) return;
 		const el = list.querySelector(`div[data-guild-id="${guildId}"]`);
 		if (el) el.remove();
@@ -240469,7 +237528,7 @@ var init_Guild$1 = __esmMin((() => {
 		_totalExp = 0;
 		if (_hasPendingPositions()) ChatBox_default.addText("The guild member list changed. The grade waiting to be applied was dropped.", ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.GUILD);
 		_clearPendingPositions();
-		const root = _root$16(this);
+		const root = _root$17(this);
 		_hasMemo = !!hasMemo;
 		const membersContent = root.querySelector(".content.members");
 		if (membersContent) {
@@ -240493,7 +237552,7 @@ var init_Guild$1 = __esmMin((() => {
 	};
 	Guild.setMember = function setMember(member) {
 		let i, count;
-		const root = _root$16(this);
+		const root = _root$17(this);
 		for (i = 0, count = _members.length; i < count; ++i) if (_members[i].AID === member.AID && _members[i].GID === member.GID) break;
 		let view;
 		if (i < count) {
@@ -240602,7 +237661,7 @@ var init_Guild$1 = __esmMin((() => {
 	Guild.updateMemberStatus = function updateMemberStatus(member) {
 		let i, count;
 		let online = 0;
-		const root = _root$16(this);
+		const root = _root$17(this);
 		for (i = 0, count = _members.length; i < count; ++i) if (_members[i].AID === member.AID && _members[i].GID === member.GID) break;
 		if (i >= count) return;
 		const view = root.querySelector(`.MemberView[data-index="${i}"]`);
@@ -240712,7 +237771,7 @@ var init_Guild$1 = __esmMin((() => {
 		Guild.updatePositionView();
 	};
 	Guild.updatePositionView = function updatePositionView() {
-		const container = _root$16(this).querySelector(".content.positions tbody");
+		const container = _root$17(this).querySelector(".content.positions tbody");
 		if (!container) return;
 		const isMaster = SessionStorage_default.isGuildMaster;
 		if (_positionsDirty) {
@@ -240753,7 +237812,7 @@ var init_Guild$1 = __esmMin((() => {
 		}
 	};
 	Guild.setSkills = function setSkills(skills) {
-		const root = _root$16(this);
+		const root = _root$17(this);
 		for (let i = 0, count = _skills.length; i < count; ++i) this.onUpdateSkill(_skills[i].SKID, 0);
 		_skills.length = 0;
 		const list = root.querySelector(".content.skills .skill_list");
@@ -240762,7 +237821,7 @@ var init_Guild$1 = __esmMin((() => {
 	};
 	Guild.addSkill = function addSkill(skill) {
 		if (!(skill.SKID in SkillInfo)) return;
-		const root = _root$16(this);
+		const root = _root$17(this);
 		if (root.querySelector(`.skill.id${skill.SKID}`)) {
 			this.updateSkill(skill);
 			return;
@@ -240799,7 +237858,7 @@ var init_Guild$1 = __esmMin((() => {
 		target.attackRange = skill.attackRange;
 		target.upgradable = skill.upgradable;
 		if (Number.isInteger(skill.type)) target.type = skill.type;
-		const element = _root$16(this).querySelector(`.skill.id${skill.SKID}`);
+		const element = _root$17(this).querySelector(`.skill.id${skill.SKID}`);
 		if (!element) return;
 		for (const el of element.querySelectorAll(".level .current")) el.textContent = skill.level;
 		const spcost = element.querySelector(".spcost");
@@ -240824,7 +237883,7 @@ var init_Guild$1 = __esmMin((() => {
 		}
 	};
 	Guild.setPoints = function setPoints(amount) {
-		const root = _root$16(this);
+		const root = _root$17(this);
 		const el = root.querySelector(".skpoints_count");
 		if (el) el.textContent = amount;
 		if (!_skpoints === !amount) {
@@ -240841,7 +237900,7 @@ var init_Guild$1 = __esmMin((() => {
 		_notice.subject = subject;
 		_notice.body = notice;
 		Guild.updateNoticeView();
-		_writeNotice(_root$16(this)?.querySelector(".content.notice"));
+		_writeNotice(_root$17(this)?.querySelector(".content.notice"));
 	};
 	/**
 	* Draw the Notice tab for whoever is looking at it
@@ -240850,7 +237909,7 @@ var init_Guild$1 = __esmMin((() => {
 	* @see docs/reference/guild/member-view.md
 	*/
 	Guild.updateNoticeView = function updateNoticeView() {
-		const root = _root$16(this);
+		const root = _root$17(this);
 		if (!root) return;
 		const content = root.querySelector(".content.notice");
 		if (!content || !_noticeSubjectTemplate || !_noticeBodyTemplate) return;
@@ -240880,7 +237939,7 @@ var init_Guild$1 = __esmMin((() => {
 	* @see docs/reference/guild/member-view.md
 	*/
 	Guild.updateMasterView = function updateMasterView() {
-		const root = _root$16(this);
+		const root = _root$17(this);
 		if (!root) return;
 		Guild.updatePositionView();
 		Guild.updateNoticeView();
@@ -240892,7 +237951,7 @@ var init_Guild$1 = __esmMin((() => {
 		if (_members.length) Guild.setMembers([..._members], _hasMemo);
 	};
 	Guild.setExpelList = function setExpelList(list) {
-		const container = _root$16(this).querySelector(".content.history tbody");
+		const container = _root$17(this).querySelector(".content.history tbody");
 		if (!container) return;
 		container.innerHTML = "";
 		for (let i = 0, count = list.length; i < count; ++i) {
@@ -240907,7 +237966,7 @@ var init_Guild$1 = __esmMin((() => {
 	Guild.setAccess = function setAccess(access) {
 		_guildAccess = access;
 		_accessRequested = false;
-		updateTabAccess(_root$16(this));
+		updateTabAccess(_root$17(this));
 	};
 	/**
 	* Ask which tabs this character may open, once
@@ -240937,7 +237996,7 @@ var init_Guild$1 = __esmMin((() => {
 		return function renderMemberFace(tick) {
 			if (tick < lastTick + 1e3) return;
 			lastTick = tick;
-			const root = _root$16(Guild);
+			const root = _root$17(Guild);
 			if (!scratch) {
 				scratch = document.createElement("canvas");
 				scratch.width = scratch.height = PORTRAIT_BOX;
@@ -243643,13 +240702,13 @@ var init_HotkeyGuide$1 = __esmMin((() => {
 * @param {string} path - interface-relative
 * @param {function(string)} callback
 */
-function loadBitmap$2(path, callback) {
-	if (_bitmaps$2.has(path)) {
-		callback(_bitmaps$2.get(path));
+function loadBitmap$3(path, callback) {
+	if (_bitmaps$3.has(path)) {
+		callback(_bitmaps$3.get(path));
 		return;
 	}
 	Client.loadFile(DB.INTERFACE_PATH + path, (uri) => {
-		_bitmaps$2.set(path, uri);
+		_bitmaps$3.set(path, uri);
 		callback(uri);
 	});
 }
@@ -243677,7 +240736,7 @@ function keyLabel(text, place) {
 	}
 	return label;
 }
-var MSI$13, WIDTH$8, HEIGHT$15, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$2, _bitmaps$2, HotkeyGuide_default;
+var MSI$14, WIDTH$9, HEIGHT$16, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$2, _bitmaps$3, HotkeyGuide_default;
 var init_HotkeyGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -243691,14 +240750,14 @@ var init_HotkeyGuide = __esmMin((() => {
 	init_Elements();
 	init_HotkeyGuide$2();
 	init_HotkeyGuide$1();
-	MSI$13 = {
+	MSI$14 = {
 		OPTION: 3129,
 		CLOSE: 3045,
 		ZOOM_IN: 3132,
 		ZOOM_OUT: 3133
 	};
-	WIDTH$8 = 934;
-	HEIGHT$15 = 498;
+	WIDTH$9 = 934;
+	HEIGHT$16 = 498;
 	SKINS = {
 		out: [
 			"btn_out_left",
@@ -243728,7 +240787,7 @@ var init_HotkeyGuide = __esmMin((() => {
 	HotkeyGuide.render = () => HotkeyGuide_default$2;
 	HotkeyGuide.captureKeyEvents = true;
 	_entries$2 = [];
-	_bitmaps$2 = /* @__PURE__ */ new Map();
+	_bitmaps$3 = /* @__PURE__ */ new Map();
 	HotkeyGuide.init = function init() {
 		const root = this.getRoot();
 		const host = root.querySelector("#HotkeyGuide");
@@ -243739,12 +240798,12 @@ var init_HotkeyGuide = __esmMin((() => {
 				"mid",
 				"right"
 			].forEach((piece, index) => {
-				loadBitmap$2(`basic_interface/${names[index]}.bmp`, (uri) => {
+				loadBitmap$3(`basic_interface/${names[index]}.bmp`, (uri) => {
 					host.style.setProperty(`--${state}-${piece}`, `url(${uri})`);
 				});
 			});
 		});
-		KEY_BITMAPS.forEach((path) => loadBitmap$2(path, () => {}));
+		KEY_BITMAPS.forEach((path) => loadBitmap$3(path, () => {}));
 		const labels = root.querySelector(".labels");
 		Object.keys(LABELS$1).forEach((code) => {
 			const [, key, altKey] = LABELS$1[code];
@@ -243758,8 +240817,8 @@ var init_HotkeyGuide = __esmMin((() => {
 			const text = message$2(Number(element.dataset.msg));
 			if (text) element.textContent = text;
 		});
-		root.querySelector(".caption.option").textContent = `${message$2(MSI$13.OPTION)} / ${message$2(MSI$13.CLOSE)}`;
-		root.querySelector(".caption.zoom").textContent = `${message$2(MSI$13.ZOOM_IN)} / ${message$2(MSI$13.ZOOM_OUT)}`;
+		root.querySelector(".caption.option").textContent = `${message$2(MSI$14.OPTION)} / ${message$2(MSI$14.CLOSE)}`;
+		root.querySelector(".caption.zoom").textContent = `${message$2(MSI$14.ZOOM_IN)} / ${message$2(MSI$14.ZOOM_OUT)}`;
 		const entries = root.querySelector(".entries");
 		ENTRIES.forEach(([id], index) => {
 			const left = Math.floor(index / 6) * 246;
@@ -243808,8 +240867,8 @@ var init_HotkeyGuide = __esmMin((() => {
 			this.append();
 			this.fit();
 			const { width, height } = this._host.getBoundingClientRect();
-			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$8)) / 2) + "px";
-			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$15)) / 2) + "px";
+			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$9)) / 2) + "px";
+			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$16)) / 2) + "px";
 			this._fixPositionOverflow();
 		}
 		this.update();
@@ -243819,7 +240878,7 @@ var init_HotkeyGuide = __esmMin((() => {
 	* "Set shortcut" at the bottom stays in reach; full size otherwise
 	*/
 	HotkeyGuide.fit = function fit() {
-		const scale = Math.min(1, Renderer.width / WIDTH$8, Renderer.height / HEIGHT$15);
+		const scale = Math.min(1, Renderer.width / WIDTH$9, Renderer.height / HEIGHT$16);
 		this.getRoot().querySelector("#HotkeyGuide").style.zoom = scale < 1 ? String(scale) : "";
 	};
 	HotkeyGuide.onAppend = function onAppend() {
@@ -243874,7 +240933,7 @@ var init_HotkeyGuide = __esmMin((() => {
 					div.style.top = `${piece.y}px`;
 					div.style.width = `${piece.width}px`;
 					div.style.height = `${place[5]}px`;
-					loadBitmap$2(piece.src, (uri) => {
+					loadBitmap$3(piece.src, (uri) => {
 						div.style.backgroundImage = `url(${uri})`;
 					});
 					lit.appendChild(div);
@@ -247005,14 +244064,14 @@ var init_Reputation$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$15() {
+function _root$16() {
 	return Reputation._shadow || Reputation._host;
 }
 /**
 * Build the group selector based on the ReputeGroupTable in DB
 */
 function buildGroupSelector() {
-	const groupSelector = _root$15().querySelector("#repute_groups");
+	const groupSelector = _root$16().querySelector("#repute_groups");
 	if (!groupSelector) return;
 	const ReputeGroupTable = DB.getReputeGroup();
 	Object.entries(ReputeGroupTable).forEach(([groupIndex, group]) => {
@@ -247027,7 +244086,7 @@ function buildGroupSelector() {
 * Bind the group selector with the reputation page
 */
 function bindGroupSelector() {
-	const root = _root$15();
+	const root = _root$16();
 	const groupSelector = root.querySelector("#repute_groups");
 	if (!groupSelector) return;
 	groupSelector.addEventListener("change", function() {
@@ -247042,7 +244101,7 @@ function bindGroupSelector() {
 * Bind search functionality to the input field and button
 */
 function bindSearch() {
-	const root = _root$15();
+	const root = _root$16();
 	const input = root.querySelector(".rep_group_searchbar");
 	const button = root.querySelector(".search");
 	if (input) input.addEventListener("keydown", function(e) {
@@ -247056,7 +244115,7 @@ function bindSearch() {
 * Build all reputation entries once
 */
 function buildAllReputeEntries() {
-	const content = _root$15().querySelector(".content");
+	const content = _root$16().querySelector(".content");
 	if (!content) return;
 	const reputeIds = Object.keys(DB.getReputeInfo()).map(Number);
 	Reputation.page.reputeIds = reputeIds;
@@ -247076,7 +244135,7 @@ function buildAllReputeEntries() {
 * @param {string} groupId
 */
 function updateGroupTotalPoints(groupId) {
-	const wrapper = _root$15().querySelector(".rep_group_total_points_wrapper");
+	const wrapper = _root$16().querySelector(".rep_group_total_points_wrapper");
 	if (!wrapper) return;
 	const indicator = wrapper.querySelector(".rep_indicator");
 	const pointsValue = wrapper.querySelector(".rep_group_total_points_value");
@@ -247121,7 +244180,7 @@ function isReputeVisible(info, points) {
 * @param {string} groupId
 */
 function filterByGroup(groupId) {
-	const root = _root$15();
+	const root = _root$16();
 	const items = root.querySelectorAll(".rep_group_wrapper");
 	const totalWrapper = root.querySelector(".rep_group_total_points_wrapper");
 	if (groupId === "all") {
@@ -247155,7 +244214,7 @@ function filterByGroup(groupId) {
 * Update the reputation pager UI.
 */
 function updateReputePager() {
-	const root = _root$15();
+	const root = _root$16();
 	const total = Reputation.page.reputeIds.length;
 	const perPage = Reputation.page.perPage;
 	const totalPages = Math.max(1, Math.ceil(total / perPage));
@@ -247176,7 +244235,7 @@ function updateReputePager() {
 * @param {number} pageIndex
 */
 function renderReputePage(pageIndex) {
-	const root = _root$15();
+	const root = _root$16();
 	const { perPage } = Reputation.page;
 	const items = root.querySelectorAll(".rep_group_wrapper");
 	Reputation.page.current = pageIndex;
@@ -247244,7 +244303,7 @@ function createReputeEntry(reputeId, info) {
 * @param {number} points
 */
 function updateReputeUI(reputeId, points) {
-	const wrapper = _root$15().querySelector(`.rep_group_wrapper[data-repute-id="${reputeId}"]`);
+	const wrapper = _root$16().querySelector(`.rep_group_wrapper[data-repute-id="${reputeId}"]`);
 	if (!wrapper) return;
 	const indicators = wrapper.querySelectorAll(".rep_group_indicator");
 	const absPoints = Math.abs(points);
@@ -247267,7 +244326,7 @@ function updateReputeUI(reputeId, points) {
 * @param {string} query
 */
 function performSearch(query) {
-	const root = _root$15();
+	const root = _root$16();
 	const items = root.querySelectorAll(".rep_group_wrapper");
 	const totalWrapper = root.querySelector(".rep_group_total_points_wrapper");
 	const groupSelector = root.querySelector("#repute_groups");
@@ -247307,7 +244366,7 @@ function onReputeInfo(pkt) {
 		Reputation.append();
 		Reputation._host.style.display = "none";
 	}
-	const groupSelector = _root$15().querySelector("#repute_groups");
+	const groupSelector = _root$16().querySelector("#repute_groups");
 	const selectedGroup = groupSelector ? groupSelector.value : "all";
 	let updateSelectedGroup = false;
 	pkt.reputeInfo.forEach((entry) => {
@@ -247331,7 +244390,7 @@ function onReputeOpen(pkt) {
 	Reputation.highlight.reputeId = highlightId;
 	Reputation.highlight.active = !!highlightId;
 	Reputation.highlight.consumed = false;
-	const groupSelector = _root$15().querySelector("#repute_groups");
+	const groupSelector = _root$16().querySelector("#repute_groups");
 	if (groupSelector) groupSelector.value = groupId;
 	filterByGroup(groupId);
 	Reputation._host.style.display = "";
@@ -247340,7 +244399,7 @@ function onReputeOpen(pkt) {
 * Clears all highlight effects from the reputation entries.
 */
 function clearHighlights() {
-	_root$15().querySelectorAll(".rep_group_wrapper").forEach((el) => {
+	_root$16().querySelectorAll(".rep_group_wrapper").forEach((el) => {
 		el.style.backgroundImage = `url(${bg})`;
 		el.dataset.highlight = "false";
 	});
@@ -247398,7 +244457,7 @@ var init_Reputation = __esmMin((() => {
 	* Initialize component
 	*/
 	Reputation.init = function init() {
-		const root = _root$15();
+		const root = _root$16();
 		Client.loadFile(DB.INTERFACE_PATH + "reputation/bg_info.bmp", (d) => bg = d);
 		Client.loadFile(DB.INTERFACE_PATH + "reputation/bg_highlight.bmp", (d) => bg_highlight = d);
 		Client.loadFile(DB.INTERFACE_PATH + "reputation/light_empty.bmp", (d) => indicator_empty = d);
@@ -247462,7 +244521,7 @@ var init_Reputation = __esmMin((() => {
 	* Request to toggle open/close reputation
 	*/
 	Reputation.toggle = function toggle() {
-		const root = _root$15();
+		const root = _root$16();
 		const selector = root.querySelector("#repute_groups");
 		const searchInput = root.querySelector(".rep_group_searchbar");
 		if (this._host.style.display !== "none" && this._host.offsetParent !== null) {
@@ -251637,7 +248696,7 @@ var init_SnowWeather = __esmMin((() => {
 	init_Renderer();
 	init_MapRenderer();
 	init_SpriteRenderer();
-	init_Altitude$1();
+	init_Altitude();
 	init_SessionStorage();
 	RAG_TICK_MS$3 = 25;
 	FADEOUT_TAIL_MS$3 = 1e3 * RAG_TICK_MS$3;
@@ -251874,7 +248933,7 @@ var init_SakuraWeatherEffect = __esmMin((() => {
 	init_Renderer();
 	init_MapRenderer();
 	init_SpriteRenderer();
-	init_Altitude$1();
+	init_Altitude();
 	init_SessionStorage();
 	RAG_TICK_MS$2 = 25;
 	FADEOUT_TAIL_MS$2 = 1e3 * RAG_TICK_MS$2;
@@ -252875,7 +249934,7 @@ var init_CloudWeatherEffect = __esmMin((() => {
 	init_SpriteRenderer();
 	init_Renderer();
 	init_MapRenderer();
-	init_Altitude$1();
+	init_Altitude();
 	init_WeatherEffect();
 	init_SkySim();
 	FADEOUT_TAIL_MS$1 = 2e3;
@@ -253868,26 +250927,26 @@ function detailRows(queue) {
 	let level;
 	switch (queue.limitType) {
 		case LEVEL_LIMIT.MAX:
-			level = format(MSI$12.LEVELDOWN_D, queue.limitValue);
+			level = format(MSI$13.LEVELDOWN_D, queue.limitValue);
 			break;
 		case LEVEL_LIMIT.MIN:
-			level = format(MSI$12.LEVELUP_D, queue.limitValue);
+			level = format(MSI$13.LEVELUP_D, queue.limitValue);
 			break;
 		case LEVEL_LIMIT.RANGE:
-			level = format(MSI$12.LEVEL_D_D, queue.limitValue, queue.limitValueEnd);
+			level = format(MSI$13.LEVEL_D_D, queue.limitValue, queue.limitValueEnd);
 			break;
-		default: level = DB.getMessage(MSI$12.LIMITLESS);
+		default: level = DB.getMessage(MSI$13.LIMITLESS);
 	}
 	return [
 		queue.displayName,
 		queue.victory,
-		format(MSI$12.D_VS_D, queue.alliance, queue.enemy),
+		format(MSI$13.D_VS_D, queue.alliance, queue.enemy),
 		level,
 		queue.rewardWin,
 		queue.rewardDraw,
 		queue.rewardLose
 	].map((value, index) => ({
-		label: DB.getMessage(MSI$12.DP_TITLE + index),
+		label: DB.getMessage(MSI$13.DP_TITLE + index),
 		value
 	}));
 }
@@ -253901,18 +250960,18 @@ function detailRows(queue) {
 * @return {number} a message id, or 0 to ask whether to apply
 */
 function applyError(type, queue, state) {
-	if (state.battlefieldMap) return MSI$12.MSG_NOT_JOINMAP;
-	if (state.applyDelay) return MSI$12.MSG_WAIT_1MM;
+	if (state.battlefieldMap) return MSI$13.MSG_NOT_JOINMAP;
+	if (state.applyDelay) return MSI$13.MSG_WAIT_1MM;
 	switch (type) {
 		case APPLY_TYPE.PARTY:
-			if (!state.party.count) return MSI$12.MSG_PLZ_PALTYJOIN;
-			if (!state.party.leader) return MSI$12.MSG_NOT_PALTYBOSS;
-			if (queue.alliance < state.party.online) return MSI$12.MSG_OVER_PARTYMEMBER;
+			if (!state.party.count) return MSI$13.MSG_PLZ_PALTYJOIN;
+			if (!state.party.leader) return MSI$13.MSG_NOT_PALTYBOSS;
+			if (queue.alliance < state.party.online) return MSI$13.MSG_OVER_PARTYMEMBER;
 			return 0;
 		case APPLY_TYPE.GUILD:
-			if (state.guild.id < 1) return MSI$12.MSG_PLZ_GUILDJOIN;
-			if (!state.guild.master) return MSI$12.MSG_NOT_GUILDBOSS;
-			if (queue.alliance < state.guild.online) return MSI$12.MSG_OVER_GUILDMEMBER;
+			if (state.guild.id < 1) return MSI$13.MSG_PLZ_GUILDJOIN;
+			if (!state.guild.master) return MSI$13.MSG_NOT_GUILDBOSS;
+			if (queue.alliance < state.guild.online) return MSI$13.MSG_OVER_GUILDMEMBER;
 			return 0;
 		default: return 0;
 	}
@@ -254024,11 +251083,11 @@ async function readLuaList(filename) {
 	}
 	return table;
 }
-var MSI$12, APPLY_TYPE, LEVEL_LIMIT, queueState, _list$5;
+var MSI$13, APPLY_TYPE, LEVEL_LIMIT, queueState, _list$5;
 var init_EntryQueueData = __esmMin((() => {
 	init_DBManager();
 	init_preload_helper();
-	MSI$12 = Object.freeze({
+	MSI$13 = Object.freeze({
 		MSG_REQUEST_JOINWAIT: 2099,
 		MSG_FULL: 2100,
 		MSG_UNKNOWN_NAME: 2101,
@@ -254204,7 +251263,7 @@ var init_EntryQueueHelp = __esmMin((() => {
 	EntryQueueHelp.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$12.HELP10);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$13.HELP10);
 		root.querySelector(".close-button").addEventListener("click", () => this.remove());
 	};
 	EntryQueueHelp.toggle = function toggle() {
@@ -254215,7 +251274,7 @@ var init_EntryQueueHelp = __esmMin((() => {
 		this._host.style.left = "0px";
 		this._host.style.top = "0px";
 		const texts = [];
-		for (let i = 0; i < 9; ++i) texts.push(DB.getMessage(MSI$12.HELP1 + i));
+		for (let i = 0; i < 9; ++i) texts.push(DB.getMessage(MSI$13.HELP1 + i));
 		setViewerText(this.getRoot().querySelector(".viewer"), texts);
 	};
 	EntryQueueHelp.onKeyDown = function onKeyDown(event) {
@@ -254269,7 +251328,7 @@ var init_EntryQueueStandby = __esmMin((() => {
 	EntryQueueStandby.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$12.STATE_JOINWAIT);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$13.STATE_JOINWAIT);
 		root.querySelector(".cancel").addEventListener("click", () => this.onCancel());
 		root.querySelector(".close-button").addEventListener("click", () => this.remove());
 	};
@@ -254288,9 +251347,9 @@ var init_EntryQueueStandby = __esmMin((() => {
 	EntryQueueStandby.setInfo = function setInfo(name, waiting, ranking) {
 		if (!this.__active) return;
 		setViewerText(this.getRoot().querySelector(".viewer"), [
-			format(MSI$12.NAME_S, name),
-			format(MSI$12.MEMBER_D, waiting),
-			format(MSI$12.MYRANK_D, ranking)
+			format(MSI$13.NAME_S, name),
+			format(MSI$13.MEMBER_D, waiting),
+			format(MSI$13.MYRANK_D, ranking)
 		]);
 	};
 	/**
@@ -254372,8 +251431,8 @@ var init_EntryQueue$1 = __esmMin((() => {
 	EntryQueue.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$12.LIST);
-		root.querySelector(".caption").textContent = DB.getMessage(MSI$12.LIST2);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$13.LIST);
+		root.querySelector(".caption").textContent = DB.getMessage(MSI$13.LIST2);
 		root.querySelector(".list").addEventListener("mousedown", (event) => {
 			const row = event.target.closest(".row");
 			if (row && event.button === 0) this.select(Number(row.dataset.index));
@@ -254460,9 +251519,9 @@ var init_EntryQueue$1 = __esmMin((() => {
 			return;
 		}
 		const question = {
-			[APPLY_TYPE.INDIVIDUAL]: MSI$12.DOYOU_SINGLE,
-			[APPLY_TYPE.PARTY]: MSI$12.DOYOU_PALTY,
-			[APPLY_TYPE.GUILD]: MSI$12.DOYOU_GUILD
+			[APPLY_TYPE.INDIVIDUAL]: MSI$13.DOYOU_SINGLE,
+			[APPLY_TYPE.PARTY]: MSI$13.DOYOU_PALTY,
+			[APPLY_TYPE.GUILD]: MSI$13.DOYOU_GUILD
 		}[type];
 		UIManager.showPromptBox(`${queue.displayName} ${DB.getMessage(question)}`, "ok", "cancel", () => this.onApply(type, queue.name), () => {});
 	};
@@ -254510,7 +251569,7 @@ var init_TipBox$1 = __esmMin((() => {
 	TipBox_default$1 = "/*\r\n * UITipboxWnd: 480x365 (UIWindowMgr::MakeWindow), everything placed where\r\n * its OnCreate puts it and drawn in its Paint's order: the title bar,\r\n * TipboxBG, the tip's image, its effects, bg_tipbox, btnbar_bottom.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#TipBox {\r\n	position: relative;\r\n	width: 480px;\r\n	height: 365px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n}\r\n\r\n#TipBox > div,\r\n#TipBox > input,\r\n#TipBox > button,\r\n#TipBox > ui-button {\r\n	position: absolute;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#TipBox .titlebar {\r\n	left: 0;\r\n	top: 0;\r\n	width: 480px;\r\n	height: 17px;\r\n}\r\n#TipBox .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#TipBox .titlebar .left {\r\n	left: 0;\r\n}\r\n#TipBox .titlebar .mid {\r\n	left: 12px;\r\n	width: 456px;\r\n}\r\n#TipBox .titlebar .right {\r\n	left: 468px;\r\n}\r\n/* sys_base_off at (3, 3), a picture, not a button */\r\n#TipBox .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#TipBox .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 440px;\r\n	height: 17px;\r\n	line-height: 19px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n/* AddCloseButton, moved to (width - 15, 3) */\r\n#TipBox .titlebar .close {\r\n	position: absolute;\r\n	left: 465px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#TipBox .background {\r\n	left: 0;\r\n	top: 17px;\r\n	width: 241px;\r\n	height: 320px;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .picture,\r\n#TipBox .effects {\r\n	left: 0;\r\n	top: 0;\r\n	width: 480px;\r\n	height: 365px;\r\n	pointer-events: none;\r\n}\r\n#TipBox .picture img,\r\n#TipBox .effects img,\r\n#TipBox .picture .clip {\r\n	position: absolute;\r\n	display: block;\r\n}\r\n#TipBox .picture .clip {\r\n	overflow: hidden;\r\n}\r\n#TipBox .side {\r\n	left: 241px;\r\n	top: 17px;\r\n	width: 239px;\r\n	height: 320px;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .bottom {\r\n	left: 0;\r\n	top: 337px;\r\n	width: 480px;\r\n	height: 28px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* UIEditCtrl4 193x15 at (253, 22), white, its placeholder 0xB1B1B1; PaintText draws at x 3 */\r\n#TipBox .search {\r\n	left: 253px;\r\n	top: 22px;\r\n	width: 193px;\r\n	height: 15px;\r\n	margin: 0;\r\n	padding: 4px 0 0 3px;\r\n	box-sizing: border-box;\r\n	border: none;\r\n	outline: none;\r\n	background: white;\r\n	font: inherit;\r\n	color: black;\r\n}\r\n#TipBox .search::placeholder {\r\n	color: #b1b1b1;\r\n}\r\n#TipBox .find {\r\n	left: 448px;\r\n	top: 21px;\r\n	width: 26px;\r\n	height: 18px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The title: two 220x18 static texts at (254, 50) and (254, 70), bold 13px, (44, 77, 160) */\r\n#TipBox .tip-title {\r\n	left: 254px;\r\n	width: 220px;\r\n	height: 18px;\r\n	line-height: 18px;\r\n	font-size: 13px;\r\n	font-weight: bold;\r\n	color: #2c4da0;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n#TipBox .tip-title.first {\r\n	top: 50px;\r\n}\r\n#TipBox .tip-title.second {\r\n	top: 70px;\r\n}\r\n\r\n/*\r\n * UITagTextViewer: colorchip (2, 2) behind, its lines 188px wide from\r\n * (3, 4), 6px apart, a scroll bar when they overflow\r\n */\r\n#TipBox .viewer {\r\n	left: 250px;\r\n	top: 70px;\r\n	width: 226px;\r\n	height: 245px;\r\n	background: white;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#TipBox .viewer .text {\r\n	width: 188px;\r\n	padding: 4px 0 0 3px;\r\n	line-height: 18px;\r\n	overflow-wrap: anywhere;\r\n}\r\n#TipBox .viewer .line {\r\n	min-height: 18px;\r\n}\r\n\r\n/* UIListBoxID at (250, 50) 216x266, (240, 240, 240), 16px rows */\r\n#TipBox .results {\r\n	left: 250px;\r\n	top: 50px;\r\n	width: 216px;\r\n	height: 266px;\r\n	background: #f0f0f0;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n	display: none;\r\n}\r\n#TipBox .results .row {\r\n	height: 15px;\r\n	margin-bottom: 1px;\r\n	padding-left: 3px;\r\n	line-height: 15px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n/* the selection: colorchip cell (3, 2) */\r\n#TipBox .results .row.selected {\r\n	background: #cadffb;\r\n}\r\n\r\n#TipBox .tag {\r\n	left: 450px;\r\n	top: 47px;\r\n	width: 24px;\r\n	height: 18px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* UpdatePageText: \"n\" bold and \"/total\" centred together across x 426-462, at y 320 */\r\n#TipBox .page {\r\n	left: 426px;\r\n	top: 320px;\r\n	width: 36px;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	color: #2c4da0;\r\n	pointer-events: none;\r\n}\r\n#TipBox .page .current {\r\n	font-weight: bold;\r\n}\r\n#TipBox .arrow {\r\n	top: 319px;\r\n	width: 11px;\r\n	height: 12px;\r\n	margin: 0;\r\n	padding: 0;\r\n	border: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .arrow:focus {\r\n	outline: none;\r\n}\r\n#TipBox .arrow:focus-visible {\r\n	outline: 1px dotted #000;\r\n}\r\n#TipBox .arrow.prev {\r\n	left: 415px;\r\n}\r\n#TipBox .arrow.next {\r\n	left: 462px;\r\n}\r\n\r\n/* UICheckBox at (9, 347), its 10x10 box centred in 14px, the text 3px after it */\r\n#TipBox .startup {\r\n	left: 9px;\r\n	top: 347px;\r\n	display: flex;\r\n	height: 14px;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n#TipBox .startup .box {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 2px;\r\n	width: 10px;\r\n	height: 10px;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .startup .label {\r\n	padding-left: 13px;\r\n}\r\n\r\n/* UIBmpTextButton 60x20 at (415, 341): MSI_BOOK_CLOSE centred, a shadow 1px down-right */\r\n#TipBox .close-button {\r\n	left: 415px;\r\n	top: 341px;\r\n	width: 60px;\r\n	height: 20px;\r\n	border: none;\r\n	padding: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	text-align: center;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n}\r\n#TipBox .close-button:hover {\r\n	text-shadow: 1px 1px #96a7c7;\r\n}\r\n";
 }));
 // src/UI/Components/TipBox/TipBox.js
-function msg$3([id, defaultText]) {
+function msg$4([id, defaultText]) {
 	return DB.getMessage(id, defaultText);
 }
 /**
@@ -254519,15 +251578,15 @@ function msg$3([id, defaultText]) {
 * @param {string} path - under data/
 * @return {Promise<{uri: string, width: number, height: number}|null>}
 */
-function loadBitmap$1(path) {
+function loadBitmap$2(path) {
 	if (_bitmapsGeneration !== TipBoxManager.generation) {
-		_bitmaps$1.clear();
+		_bitmaps$2.clear();
 		_bitmapsGeneration = TipBoxManager.generation;
 	}
-	if (_bitmaps$1.has(path)) return Promise.resolve(_bitmaps$1.get(path));
+	if (_bitmaps$2.has(path)) return Promise.resolve(_bitmaps$2.get(path));
 	return new Promise((resolve) => {
 		const done = (value) => {
-			_bitmaps$1.set(path, value);
+			_bitmaps$2.set(path, value);
 			resolve(value);
 		};
 		Client.loadFile(path, (uri) => {
@@ -254547,16 +251606,16 @@ function loadBitmap$1(path) {
 	});
 }
 /** A bitmap under the interface folder */
-function loadInterface(path) {
-	return loadBitmap$1(DB.INTERFACE_PATH + path);
+function loadInterface$1(path) {
+	return loadBitmap$2(DB.INTERFACE_PATH + path);
 }
 /** A tip's bitmap: its name is under texture\, from 유저인터페이스\ on */
-function textureFile(name) {
+function textureFile$1(name) {
 	return "data/texture/" + name.replace(/\\/g, "/");
 }
 /** An element's picture */
-function paint$1(element, path) {
-	loadInterface(path).then((bitmap) => {
+function paint$2(element, path) {
+	loadInterface$1(path).then((bitmap) => {
 		element.style.backgroundImage = bitmap ? `url(${bitmap.uri})` : "";
 	});
 }
@@ -254634,7 +251693,7 @@ function loadPicture() {
 		drawPicture();
 		return;
 	}
-	loadBitmap$1(textureFile(path)).then((bitmap) => {
+	loadBitmap$2(textureFile$1(path)).then((bitmap) => {
 		if (TipBoxManager.currentEntry.bitmapName !== name) return;
 		TipBoxManager.layoutImage(() => bitmap && {
 			width: bitmap.width,
@@ -254651,7 +251710,7 @@ function loadPicture() {
 * @param {object} [bitmap]
 */
 function drawPicture(bitmap) {
-	const picture = _root$14.querySelector(".picture");
+	const picture = _root$15.querySelector(".picture");
 	picture.textContent = "";
 	const place = (uri, x, y) => {
 		const img = document.createElement("img");
@@ -254662,7 +251721,7 @@ function drawPicture(bitmap) {
 		return img;
 	};
 	if (_searching) {
-		loadInterface(TipBoxManager.hasSearchResults() ? "tipbox/img_loading.bmp" : "tipbox/img_NoSearchResults.bmp").then((state) => state && _searching && place(state.uri, 1, 17));
+		loadInterface$1(TipBoxManager.hasSearchResults() ? "tipbox/img_loading.bmp" : "tipbox/img_NoSearchResults.bmp").then((state) => state && _searching && place(state.uri, 1, 17));
 		return;
 	}
 	const tip = TipBoxManager.currentEntry;
@@ -254689,7 +251748,7 @@ function drawPicture(bitmap) {
 		picture.appendChild(clip);
 		return;
 	}
-	if (image.kind === TIP_IMAGE.NONE) loadInterface("tipbox/img_noImage.bmp").then((none) => none && TipBoxManager.image.kind === TIP_IMAGE.NONE && !_searching && place(none.uri, 1, 17));
+	if (image.kind === TIP_IMAGE.NONE) loadInterface$1("tipbox/img_noImage.bmp").then((none) => none && TipBoxManager.image.kind === TIP_IMAGE.NONE && !_searching && place(none.uri, 1, 17));
 }
 /**
 * BuildAnimations: each effect from its start, a dot trail as its dots
@@ -254774,7 +251833,7 @@ function processEffects() {
 * each dot shown
 */
 function drawEffects() {
-	const effects = _root$14.querySelector(".effects");
+	const effects = _root$15.querySelector(".effects");
 	const wanted = [];
 	for (const animation of _animations$1) if (animation.visible) wanted.push([
 		`tipbox/ico_effect${animation.kind}.bmp`,
@@ -254795,13 +251854,13 @@ function drawEffects() {
 		}
 		img.style.left = `${Math.trunc(x)}px`;
 		img.style.top = `${Math.trunc(y)}px`;
-		const bitmap = _bitmaps$1.get(DB.INTERFACE_PATH + path);
+		const bitmap = _bitmaps$2.get(DB.INTERFACE_PATH + path);
 		if (bitmap) {
 			if (img.dataset.path !== path) {
 				img.dataset.path = path;
 				img.src = bitmap.uri;
 			}
-		} else if (bitmap === void 0) loadInterface(path);
+		} else if (bitmap === void 0) loadInterface$1(path);
 	});
 }
 /**
@@ -254810,12 +251869,12 @@ function drawEffects() {
 function setPageButtons(previous, next) {
 	_previousEnabled = previous;
 	_nextEnabled = next;
-	const prev = _root$14.querySelector(".arrow.prev");
-	const following = _root$14.querySelector(".arrow.next");
+	const prev = _root$15.querySelector(".arrow.prev");
+	const following = _root$15.querySelector(".arrow.next");
 	prev.setAttribute("aria-disabled", String(!previous));
 	following.setAttribute("aria-disabled", String(!next));
-	paint$1(prev, `tipbox/bt_arrowL_${previous ? "on" : "off"}.bmp`);
-	paint$1(following, `tipbox/bt_arrowR_${next ? "on" : "off"}.bmp`);
+	paint$2(prev, `tipbox/bt_arrowL_${previous ? "on" : "off"}.bmp`);
+	paint$2(following, `tipbox/bt_arrowR_${next ? "on" : "off"}.bmp`);
 }
 /**
 * The tip tag button: enabled for a tip that can be tagged
@@ -254826,17 +251885,17 @@ function setTagEnabled(enabled) {
 }
 function setTagState(state) {
 	_tagState = state;
-	paint$1(_root$14.querySelector(".tag"), `tipbox/bt_tagcatch_${_tagEnabled ? _tagState : "disabled"}.bmp`);
+	paint$2(_root$15.querySelector(".tag"), `tipbox/bt_tagcatch_${_tagEnabled ? _tagState : "disabled"}.bmp`);
 }
 function drawStartup() {
-	paint$1(_root$14.querySelector(".startup .box"), `tipbox/${_preferences$30.showAtStartup ? "checkBox_check" : "checkBox"}.bmp`);
+	paint$2(_root$15.querySelector(".startup .box"), `tipbox/${_preferences$30.showAtStartup ? "checkBox_check" : "checkBox"}.bmp`);
 }
 function drawResultSelection() {
-	_root$14.querySelectorAll(".results .row").forEach((row) => {
+	_root$15.querySelectorAll(".results .row").forEach((row) => {
 		row.classList.toggle("selected", Number(row.dataset.index) === _selectedResult);
 	});
 }
-var MSI$11, WIDTH$7, HEIGHT$14, TITLE_WRAP, TipBox, _preferences$30, _startupChecked, _bitmaps$1, _bitmapsGeneration, _root$14, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
+var MSI$12, WIDTH$8, HEIGHT$15, TITLE_WRAP, TipBox, _preferences$30, _startupChecked, _bitmaps$2, _bitmapsGeneration, _root$15, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
 var init_TipBox = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -254851,23 +251910,23 @@ var init_TipBox = __esmMin((() => {
 	init_Elements();
 	init_TipBox$2();
 	init_TipBox$1();
-	MSI$11 = {
+	MSI$12 = {
 		TIPBOX: [3238, "Tip Box"],
 		ENTER_THE_SEARCH_WORD: [3253, "Please enter a search word."],
 		TIPBOX_START_OPEN: [3939, "Open the Tip Box at start-up"],
 		BOOK_CLOSE: [1299, "Close"],
 		TIPTAG_FOCUS_WARNING: [4194, "Please select a chat window to insert the tip tag."]
 	};
-	WIDTH$7 = 480;
-	HEIGHT$14 = 365;
+	WIDTH$8 = 480;
+	HEIGHT$15 = 365;
 	TITLE_WRAP = 30;
 	TipBox = new GUIComponent("TipBox", TipBox_default$1 + LINK_CSS);
 	TipBox.render = () => TipBox_default$2;
 	_preferences$30 = Preferences.get("TipBox", { showAtStartup: true }, 1);
 	_startupChecked = false;
-	_bitmaps$1 = /* @__PURE__ */ new Map();
+	_bitmaps$2 = /* @__PURE__ */ new Map();
 	_bitmapsGeneration = 0;
-	_root$14 = null;
+	_root$15 = null;
 	_searching = false;
 	_previousEnabled = false;
 	_nextEnabled = false;
@@ -254880,15 +251939,15 @@ var init_TipBox = __esmMin((() => {
 	_buildTime = 0;
 	_frameTime = 0;
 	TipBox.init = function init() {
-		_root$14 = this.getRoot();
-		const q = (selector) => _root$14.querySelector(selector);
+		_root$15 = this.getRoot();
+		const q = (selector) => _root$15.querySelector(selector);
 		this.draggable(q(".titlebar"));
-		q(".titlebar .title").textContent = msg$3(MSI$11.TIPBOX);
+		q(".titlebar .title").textContent = msg$4(MSI$12.TIPBOX);
 		q(".titlebar .close").addEventListener("click", () => this.close());
-		q(".close-button span").textContent = msg$3(MSI$11.BOOK_CLOSE);
+		q(".close-button span").textContent = msg$4(MSI$12.BOOK_CLOSE);
 		q(".close-button").addEventListener("click", () => this.close());
 		const search = q(".search");
-		search.placeholder = msg$3(MSI$11.ENTER_THE_SEARCH_WORD);
+		search.placeholder = msg$4(MSI$12.ENTER_THE_SEARCH_WORD);
 		search.addEventListener("keydown", (event) => {
 			event.stopPropagation();
 			if (event.isComposing || event.keyCode === 229) return;
@@ -254916,7 +251975,7 @@ var init_TipBox = __esmMin((() => {
 		});
 		tag.addEventListener("mouseup", () => setTagState("mouseon"));
 		tag.addEventListener("click", () => this.catchTipTag());
-		q(".startup .label").textContent = msg$3(MSI$11.TIPBOX_START_OPEN);
+		q(".startup .label").textContent = msg$4(MSI$12.TIPBOX_START_OPEN);
 		q(".startup").addEventListener("click", () => {
 			_preferences$30.showAtStartup = !_preferences$30.showAtStartup;
 			_preferences$30.save();
@@ -254944,7 +252003,7 @@ var init_TipBox = __esmMin((() => {
 		const focused = focusedElement();
 		if (!(focused && (focused.isContentEditable || focused.tagName === "INPUT" || focused.tagName === "TEXTAREA"))) {
 			const ChatBox = UIManager.getComponent("ChatBox");
-			ChatBox.addText(msg$3(MSI$11.TIPTAG_FOCUS_WARNING), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
+			ChatBox.addText(msg$4(MSI$12.TIPTAG_FOCUS_WARNING), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
 			return;
 		}
 		if (!focused.matches(".input-chatbox, .input-whisper")) return;
@@ -254986,7 +252045,7 @@ var init_TipBox = __esmMin((() => {
 	* UITipboxWnd::OnCreate's state: a random tip, page buttons set for it
 	*/
 	TipBox.create = function create() {
-		_root$14.querySelector(".search").value = "";
+		_root$15.querySelector(".search").value = "";
 		TipBoxManager.selectRandomTip();
 		this.refreshTip();
 		setPageButtons(false, !TipBoxManager.isLastPage());
@@ -255065,21 +252124,21 @@ var init_TipBox = __esmMin((() => {
 	* word is cleared
 	*/
 	TipBox.find = function find() {
-		const search = _root$14.querySelector(".search");
+		const search = _root$15.querySelector(".search");
 		const keyword = search.value;
 		if (!keyword) return;
 		_searching = true;
 		search.value = "";
-		_root$14.querySelector(".viewer .text").textContent = "";
-		_root$14.querySelector(".tip-title.first").textContent = "";
-		_root$14.querySelector(".tip-title.second").textContent = "";
-		_root$14.querySelector(".page .current").textContent = "";
-		_root$14.querySelector(".page .total").textContent = "";
+		_root$15.querySelector(".viewer .text").textContent = "";
+		_root$15.querySelector(".tip-title.first").textContent = "";
+		_root$15.querySelector(".tip-title.second").textContent = "";
+		_root$15.querySelector(".page .current").textContent = "";
+		_root$15.querySelector(".page .total").textContent = "";
 		setPageButtons(false, false);
 		setTagEnabled(false);
 		_animations$1 = [];
 		_dots = [];
-		const results = _root$14.querySelector(".results");
+		const results = _root$15.querySelector(".results");
 		results.textContent = "";
 		_selectedResult = -1;
 		TipBoxManager.search(keyword).forEach((id) => {
@@ -255113,20 +252172,20 @@ var init_TipBox = __esmMin((() => {
 	* effects started again
 	*/
 	TipBox.refreshTip = function refreshTip() {
-		if (!_root$14) return;
+		if (!_root$15) return;
 		_searching = false;
-		_root$14.querySelector(".results").style.display = "none";
+		_root$15.querySelector(".results").style.display = "none";
 		const tip = TipBoxManager.currentEntry;
 		const index = Math.max(0, TipBoxManager.paragraphIndex);
-		_root$14.querySelector(".page .current").textContent = String(index + 1);
-		_root$14.querySelector(".page .total").textContent = "/" + tip.paragraphs.length;
+		_root$15.querySelector(".page .current").textContent = String(index + 1);
+		_root$15.querySelector(".page .total").textContent = "/" + tip.paragraphs.length;
 		setTagEnabled(tip.searchable);
 		const lines = wrapPlainText(trimTitle(tip.title), TITLE_WRAP);
-		const first = _root$14.querySelector(".tip-title.first");
-		const second = _root$14.querySelector(".tip-title.second");
+		const first = _root$15.querySelector(".tip-title.first");
+		const second = _root$15.querySelector(".tip-title.second");
 		first.textContent = lines[0] || "";
 		second.textContent = lines.length > 1 ? lines[1] : "";
-		const viewer = _root$14.querySelector(".viewer");
+		const viewer = _root$15.querySelector(".viewer");
 		if (lines.length > 1) {
 			viewer.style.top = "90px";
 			viewer.style.height = "225px";
@@ -255148,9 +252207,3614 @@ var init_TipBox = __esmMin((() => {
 		buildAnimations();
 		loadPicture();
 	};
-	TipBox.WIDTH = WIDTH$7;
-	TipBox.HEIGHT = HEIGHT$14;
+	TipBox.WIDTH = WIDTH$8;
+	TipBox.HEIGHT = HEIGHT$15;
 	TipBox_default = UIManager.addComponent(TipBox);
+}));
+// src/DB/AdventureGuide/JobCodeForItem.js
+function build() {
+	jobCodes = /* @__PURE__ */ new Map();
+	for (const [code, groups, jobs] of JOB_CODES) {
+		const set = jobCodes.get(code) || /* @__PURE__ */ new Set();
+		groups.forEach((group) => (JOB_GROUPS[group] || []).forEach((job) => set.add(job)));
+		jobs.forEach((job) => set.add(job));
+		jobCodes.set(code, set);
+	}
+	return jobCodes;
+}
+/**
+* CJobCodeForItem::IsJobAllowed
+*
+* @param {number} job - the character's job id
+* @param {number} code - GetEquipJob's code (0 for an item it does not list)
+* @return {boolean}
+*/
+function isJobAllowed(job, code) {
+	switch (code) {
+		case JOB_CODE_ALL_EXCEPT_NOVICE: return !JOB_GROUPS[0].includes(job);
+		case JOB_CODE_ALL: return true;
+		default: {
+			const jobs = (jobCodes || build()).get(code);
+			return !!jobs && jobs.has(job);
+		}
+	}
+}
+var JOB_CODE_ALL_EXCEPT_NOVICE, JOB_CODE_ALL, JOB_GROUPS, JOB_CODES, jobCodes;
+var init_JobCodeForItem = __esmMin((() => {
+	JOB_CODE_ALL_EXCEPT_NOVICE = 0xffffe;
+	JOB_CODE_ALL = 0xfffff;
+	JOB_GROUPS = {
+		19: [
+			4024,
+			4025,
+			4026,
+			4027,
+			4028,
+			4029
+		],
+		20: [
+			4030,
+			4031,
+			4032,
+			4033,
+			4034,
+			4035,
+			4037,
+			4038,
+			4039,
+			4040,
+			4041,
+			4042,
+			4043
+		],
+		21: [
+			4096,
+			4102,
+			4100,
+			4107,
+			4097,
+			4103,
+			4098,
+			4104,
+			4105,
+			4099,
+			4106,
+			4101,
+			4108
+		],
+		15: [
+			4002,
+			4006,
+			4003,
+			4004,
+			4005,
+			4007
+		],
+		13: [
+			7,
+			14,
+			10,
+			18,
+			9,
+			16,
+			11,
+			19,
+			20,
+			8,
+			15,
+			12,
+			17
+		],
+		16: [
+			4008,
+			4015,
+			4011,
+			4019,
+			4010,
+			4017,
+			4012,
+			4020,
+			4021,
+			4009,
+			4016,
+			4013,
+			4018
+		],
+		14: [
+			4054,
+			4066,
+			4058,
+			4071,
+			4055,
+			4067,
+			4056,
+			4068,
+			4069,
+			4057,
+			4070,
+			4059,
+			4072
+		],
+		17: [
+			4060,
+			4073,
+			4064,
+			4078,
+			4061,
+			4074,
+			4062,
+			4075,
+			4076,
+			4063,
+			4077,
+			4065,
+			4079
+		],
+		18: [
+			4252,
+			4253,
+			4254,
+			4255,
+			4256,
+			4257,
+			4258,
+			4259,
+			4260,
+			4261,
+			4262,
+			4263,
+			4264
+		],
+		0: [
+			0,
+			23,
+			4001,
+			4023,
+			4045,
+			4190,
+			4191,
+			4307
+		],
+		1: [
+			1,
+			7,
+			14,
+			4002,
+			4008,
+			4015,
+			4024,
+			4030,
+			4037,
+			4054,
+			4060,
+			4066,
+			4073,
+			4096,
+			4102,
+			4252,
+			4258
+		],
+		2: [
+			5,
+			10,
+			18,
+			4006,
+			4011,
+			4019,
+			4028,
+			4033,
+			4041,
+			4058,
+			4064,
+			4100,
+			4071,
+			4078,
+			4107,
+			4253,
+			4259
+		],
+		3: [
+			2,
+			9,
+			16,
+			4003,
+			4010,
+			4017,
+			4025,
+			4032,
+			4039,
+			4055,
+			4061,
+			4097,
+			4067,
+			4074,
+			4103,
+			4255,
+			4261
+		],
+		4: [
+			3,
+			11,
+			19,
+			20,
+			4004,
+			4012,
+			4020,
+			4021,
+			4026,
+			4034,
+			4042,
+			4043,
+			4056,
+			4062,
+			4098,
+			4068,
+			4069,
+			4075,
+			4104,
+			4076,
+			4105,
+			4257,
+			4263,
+			4264
+		],
+		5: [
+			4,
+			8,
+			15,
+			4005,
+			4009,
+			4016,
+			4027,
+			4031,
+			4038,
+			4057,
+			4063,
+			4070,
+			4077,
+			4099,
+			4106,
+			4256,
+			4262
+		],
+		6: [
+			6,
+			12,
+			17,
+			4007,
+			4013,
+			4018,
+			4029,
+			4035,
+			4040,
+			4059,
+			4065,
+			4072,
+			4079,
+			4101,
+			4108,
+			4254,
+			4260
+		],
+		7: [
+			4046,
+			4047,
+			4225,
+			4226,
+			4239,
+			4241,
+			4302
+		],
+		8: [
+			4046,
+			4047,
+			4049,
+			4225,
+			4226,
+			4227,
+			4239,
+			4241,
+			4240,
+			4242,
+			4302,
+			4303
+		],
+		9: [
+			4047,
+			4226,
+			4239,
+			4241,
+			4302
+		],
+		10: [
+			4239,
+			4241,
+			4302
+		],
+		11: [
+			4049,
+			4227,
+			4240,
+			4242,
+			4303
+		],
+		12: [
+			4240,
+			4242,
+			4303
+		],
+		61: [
+			25,
+			4211,
+			4212,
+			4222,
+			4223,
+			4224,
+			4304,
+			4305
+		],
+		62: [
+			4211,
+			4212,
+			4223,
+			4224,
+			4304,
+			4305
+		],
+		63: [
+			24,
+			4215,
+			4228,
+			4229,
+			4306
+		],
+		64: [
+			4215,
+			4229,
+			4306
+		],
+		65: [
+			4218,
+			4220,
+			4308
+		],
+		66: [
+			4351,
+			4353,
+			4355,
+			4352,
+			4354
+		],
+		22: [
+			7,
+			4008,
+			4030,
+			4054,
+			4060,
+			4096,
+			4252
+		],
+		23: [
+			14,
+			4015,
+			4037,
+			4066,
+			4073,
+			4102,
+			4258
+		],
+		24: [
+			10,
+			4011,
+			4033,
+			4058,
+			4064,
+			4100,
+			4253
+		],
+		25: [
+			18,
+			4019,
+			4041,
+			4071,
+			4078,
+			4107,
+			4259
+		],
+		26: [
+			12,
+			4013,
+			4035,
+			4059,
+			4065,
+			4101,
+			4254
+		],
+		27: [
+			17,
+			4018,
+			4040,
+			4072,
+			4079,
+			4108,
+			4260
+		],
+		28: [
+			9,
+			4010,
+			4032,
+			4055,
+			4061,
+			4097,
+			4255
+		],
+		29: [
+			16,
+			4017,
+			4039,
+			4067,
+			4074,
+			4103,
+			4261
+		],
+		30: [
+			8,
+			4009,
+			4031,
+			4057,
+			4063,
+			4099,
+			4256
+		],
+		31: [
+			15,
+			4016,
+			4038,
+			4070,
+			4077,
+			4106,
+			4262
+		],
+		32: [
+			11,
+			4012,
+			4034,
+			4056,
+			4062,
+			4098,
+			4257
+		],
+		33: [
+			19,
+			4020,
+			4042,
+			4068,
+			4075,
+			4104,
+			4263
+		],
+		34: [
+			20,
+			4021,
+			4043,
+			4069,
+			4076,
+			4105,
+			4264
+		],
+		35: [
+			4008,
+			4054,
+			4060,
+			4096,
+			4252
+		],
+		36: [
+			4015,
+			4066,
+			4073,
+			4102,
+			4258
+		],
+		37: [
+			4011,
+			4058,
+			4064,
+			4100,
+			4253
+		],
+		38: [
+			4019,
+			4071,
+			4078,
+			4107,
+			4259
+		],
+		39: [
+			4013,
+			4059,
+			4065,
+			4101,
+			4254
+		],
+		40: [
+			4018,
+			4072,
+			4079,
+			4108,
+			4260
+		],
+		41: [
+			4010,
+			4055,
+			4061,
+			4097,
+			4255
+		],
+		42: [
+			4017,
+			4067,
+			4074,
+			4103,
+			4261
+		],
+		43: [
+			4009,
+			4057,
+			4063,
+			4099,
+			4256
+		],
+		44: [
+			4016,
+			4070,
+			4077,
+			4106,
+			4262
+		],
+		45: [
+			4012,
+			4056,
+			4062,
+			4098,
+			4257
+		],
+		46: [
+			4020,
+			4068,
+			4075,
+			4104,
+			4263,
+			4264
+		],
+		47: [
+			4021,
+			4069,
+			4076,
+			4105,
+			4263,
+			4264
+		],
+		48: [
+			4054,
+			4060,
+			4096,
+			4252
+		],
+		49: [
+			4066,
+			4073,
+			4102,
+			4258
+		],
+		50: [
+			4058,
+			4064,
+			4100,
+			4253
+		],
+		51: [
+			4071,
+			4078,
+			4107,
+			4259
+		],
+		52: [
+			4059,
+			4065,
+			4101,
+			4254
+		],
+		53: [
+			4072,
+			4079,
+			4108,
+			4260
+		],
+		54: [
+			4055,
+			4061,
+			4097,
+			4255
+		],
+		55: [
+			4067,
+			4074,
+			4103,
+			4261
+		],
+		56: [
+			4057,
+			4063,
+			4099,
+			4256
+		],
+		57: [
+			4070,
+			4077,
+			4106,
+			4262
+		],
+		58: [
+			4056,
+			4062,
+			4098,
+			4257
+		],
+		59: [
+			4068,
+			4075,
+			4104,
+			4263
+		],
+		60: [
+			4069,
+			4076,
+			4105,
+			4264
+		],
+		67: [
+			4353,
+			4355,
+			4354
+		]
+	};
+	JOB_CODES = [
+		[
+			1,
+			[0],
+			[]
+		],
+		[
+			64,
+			[27],
+			[]
+		],
+		[
+			64,
+			[],
+			[
+				6,
+				4007,
+				4029
+			]
+		],
+		[
+			512,
+			[32],
+			[]
+		],
+		[
+			4096,
+			[26],
+			[]
+		],
+		[
+			8192,
+			[23],
+			[]
+		],
+		[
+			8320,
+			[22, 23],
+			[]
+		],
+		[
+			8322,
+			[1],
+			[]
+		],
+		[
+			16640,
+			[
+				28,
+				29,
+				11
+			],
+			[]
+		],
+		[
+			16644,
+			[3, 11],
+			[]
+		],
+		[
+			17408,
+			[
+				30,
+				29,
+				9
+			],
+			[]
+		],
+		[
+			32768,
+			[33],
+			[]
+		],
+		[
+			65536,
+			[34],
+			[]
+		],
+		[
+			98816,
+			[
+				32,
+				33,
+				34
+			],
+			[]
+		],
+		[
+			98824,
+			[4],
+			[]
+		],
+		[
+			132096,
+			[30, 31],
+			[]
+		],
+		[
+			132112,
+			[5],
+			[]
+		],
+		[
+			148756,
+			[
+				3,
+				5,
+				11
+			],
+			[]
+		],
+		[
+			148757,
+			[
+				0,
+				3,
+				5,
+				11
+			],
+			[]
+		],
+		[
+			262144,
+			[25],
+			[]
+		],
+		[
+			264192,
+			[24, 25],
+			[]
+		],
+		[
+			264224,
+			[2],
+			[]
+		],
+		[
+			272546,
+			[
+				1,
+				2,
+				66
+			],
+			[]
+		],
+		[
+			396336,
+			[5, 2],
+			[]
+		],
+		[
+			421302,
+			[
+				1,
+				3,
+				5,
+				2,
+				11
+			],
+			[]
+		],
+		[
+			524864,
+			[32, 27],
+			[]
+		],
+		[
+			524864,
+			[],
+			[
+				6,
+				4007,
+				4029
+			]
+		],
+		[
+			528448,
+			[6, 61],
+			[]
+		],
+		[
+			623112,
+			[4, 27],
+			[]
+		],
+		[
+			623176,
+			[4, 27],
+			[]
+		],
+		[
+			623176,
+			[],
+			[
+				6,
+				4007,
+				4029
+			]
+		],
+		[
+			800994,
+			[
+				1,
+				2,
+				6
+			],
+			[]
+		],
+		[
+			800995,
+			[
+				0,
+				1,
+				2,
+				6
+			],
+			[]
+		],
+		[
+			899818,
+			[
+				1,
+				4,
+				2,
+				6
+			],
+			[]
+		],
+		[
+			916462,
+			[
+				1,
+				3,
+				4,
+				2,
+				6,
+				11,
+				61
+			],
+			[]
+		],
+		[
+			916463,
+			[
+				0,
+				1,
+				3,
+				4,
+				2,
+				6,
+				11,
+				61,
+				66
+			],
+			[]
+		],
+		[
+			933106,
+			[
+				1,
+				5,
+				2,
+				6
+			],
+			[]
+		],
+		[
+			0xfbcf2,
+			[
+				1,
+				5,
+				2,
+				6,
+				33,
+				34
+			],
+			[]
+		],
+		[
+			0xfff80,
+			[
+				13,
+				16,
+				14,
+				17,
+				20,
+				21,
+				18,
+				9,
+				11
+			],
+			[]
+		],
+		[
+			276643,
+			[
+				0,
+				1,
+				2,
+				26,
+				66
+			],
+			[]
+		],
+		[
+			404658,
+			[
+				1,
+				5,
+				2,
+				66
+			],
+			[]
+		],
+		[
+			404659,
+			[
+				1,
+				5,
+				2,
+				0,
+				66
+			],
+			[]
+		],
+		[
+			66,
+			[1, 9],
+			[]
+		],
+		[
+			67,
+			[
+				1,
+				2,
+				6,
+				7
+			],
+			[]
+		],
+		[
+			68,
+			[
+				1,
+				2,
+				6,
+				4,
+				7,
+				63
+			],
+			[]
+		],
+		[
+			69,
+			[
+				1,
+				5,
+				2,
+				6,
+				7
+			],
+			[]
+		],
+		[
+			70,
+			[
+				1,
+				2,
+				7
+			],
+			[]
+		],
+		[
+			71,
+			[30, 26],
+			[]
+		],
+		[
+			72,
+			[
+				16,
+				14,
+				17,
+				21,
+				18
+			],
+			[]
+		],
+		[
+			73,
+			[63],
+			[]
+		],
+		[
+			74,
+			[61],
+			[]
+		],
+		[
+			75,
+			[
+				15,
+				16,
+				14,
+				17,
+				21,
+				18
+			],
+			[]
+		],
+		[
+			80,
+			[35, 36],
+			[]
+		],
+		[
+			80,
+			[],
+			[4002]
+		],
+		[
+			81,
+			[37, 38],
+			[]
+		],
+		[
+			81,
+			[],
+			[4006]
+		],
+		[
+			82,
+			[39, 40],
+			[]
+		],
+		[
+			82,
+			[],
+			[4007]
+		],
+		[
+			83,
+			[41, 42],
+			[]
+		],
+		[
+			83,
+			[],
+			[4003]
+		],
+		[
+			84,
+			[43, 44],
+			[]
+		],
+		[
+			84,
+			[],
+			[4005]
+		],
+		[
+			85,
+			[
+				45,
+				46,
+				47
+			],
+			[]
+		],
+		[
+			85,
+			[],
+			[4004]
+		],
+		[
+			86,
+			[
+				41,
+				42,
+				43,
+				44
+			],
+			[]
+		],
+		[
+			86,
+			[],
+			[4003, 4005]
+		],
+		[
+			87,
+			[
+				35,
+				36,
+				37,
+				38,
+				39,
+				40
+			],
+			[]
+		],
+		[
+			87,
+			[],
+			[
+				4002,
+				4006,
+				4007
+			]
+		],
+		[
+			88,
+			[
+				41,
+				42,
+				43,
+				44,
+				45,
+				46,
+				47
+			],
+			[]
+		],
+		[
+			88,
+			[],
+			[
+				4003,
+				4005,
+				4004
+			]
+		],
+		[
+			89,
+			[
+				35,
+				36,
+				37,
+				38
+			],
+			[]
+		],
+		[
+			89,
+			[],
+			[4002, 4006]
+		],
+		[
+			90,
+			[
+				35,
+				36,
+				37,
+				38,
+				43,
+				44
+			],
+			[]
+		],
+		[
+			90,
+			[],
+			[
+				4002,
+				4006,
+				4005
+			]
+		],
+		[
+			91,
+			[
+				35,
+				36,
+				37,
+				38,
+				39,
+				40,
+				45,
+				46,
+				47,
+				41,
+				42
+			],
+			[]
+		],
+		[
+			91,
+			[],
+			[
+				4002,
+				4006,
+				4007,
+				4004,
+				4003
+			]
+		],
+		[
+			92,
+			[
+				40,
+				45,
+				46,
+				47
+			],
+			[]
+		],
+		[
+			92,
+			[],
+			[4004]
+		],
+		[
+			93,
+			[43, 42],
+			[]
+		],
+		[
+			94,
+			[43, 44],
+			[]
+		],
+		[
+			95,
+			[35],
+			[]
+		],
+		[
+			96,
+			[36],
+			[]
+		],
+		[
+			97,
+			[37],
+			[]
+		],
+		[
+			98,
+			[38],
+			[]
+		],
+		[
+			99,
+			[41],
+			[]
+		],
+		[
+			100,
+			[42],
+			[]
+		],
+		[
+			101,
+			[45],
+			[]
+		],
+		[
+			102,
+			[39],
+			[]
+		],
+		[
+			103,
+			[46],
+			[]
+		],
+		[
+			104,
+			[47],
+			[]
+		],
+		[
+			105,
+			[43],
+			[]
+		],
+		[
+			106,
+			[44],
+			[]
+		],
+		[
+			107,
+			[40],
+			[]
+		],
+		[
+			108,
+			[
+				3,
+				5,
+				4,
+				11
+			],
+			[]
+		],
+		[
+			109,
+			[
+				1,
+				2,
+				6,
+				7,
+				61
+			],
+			[]
+		],
+		[
+			110,
+			[
+				14,
+				17,
+				21,
+				18
+			],
+			[]
+		],
+		[
+			111,
+			[48],
+			[]
+		],
+		[
+			112,
+			[49],
+			[]
+		],
+		[
+			113,
+			[56, 55],
+			[]
+		],
+		[
+			114,
+			[52],
+			[]
+		],
+		[
+			115,
+			[50],
+			[]
+		],
+		[
+			116,
+			[58],
+			[]
+		],
+		[
+			117,
+			[51],
+			[]
+		],
+		[
+			118,
+			[54],
+			[]
+		],
+		[
+			119,
+			[55],
+			[]
+		],
+		[
+			120,
+			[59],
+			[]
+		],
+		[
+			121,
+			[60],
+			[]
+		],
+		[
+			122,
+			[56],
+			[]
+		],
+		[
+			123,
+			[57],
+			[]
+		],
+		[
+			124,
+			[53],
+			[]
+		],
+		[
+			125,
+			[48, 49],
+			[]
+		],
+		[
+			126,
+			[
+				54,
+				55,
+				56,
+				57
+			],
+			[]
+		],
+		[
+			127,
+			[
+				48,
+				49,
+				50,
+				51,
+				56,
+				57
+			],
+			[]
+		],
+		[
+			128,
+			[
+				58,
+				59,
+				60
+			],
+			[]
+		],
+		[
+			129,
+			[55, 51],
+			[]
+		],
+		[
+			130,
+			[9],
+			[]
+		],
+		[
+			131,
+			[61, 63],
+			[]
+		],
+		[
+			132,
+			[54, 56],
+			[]
+		],
+		[
+			133,
+			[
+				1,
+				2,
+				6,
+				4,
+				7,
+				61,
+				63
+			],
+			[]
+		],
+		[
+			134,
+			[
+				13,
+				16,
+				14,
+				17,
+				20,
+				21,
+				18,
+				9,
+				11,
+				62,
+				64
+			],
+			[]
+		],
+		[
+			135,
+			[59, 60],
+			[]
+		],
+		[
+			136,
+			[54, 55],
+			[]
+		],
+		[
+			137,
+			[50, 51],
+			[]
+		],
+		[
+			138,
+			[56, 57],
+			[]
+		],
+		[
+			139,
+			[52, 53],
+			[]
+		],
+		[
+			140,
+			[
+				45,
+				46,
+				47,
+				39,
+				40
+			],
+			[]
+		],
+		[
+			140,
+			[],
+			[4004, 4007]
+		],
+		[
+			141,
+			[11],
+			[]
+		],
+		[
+			142,
+			[65],
+			[]
+		],
+		[
+			143,
+			[8],
+			[]
+		],
+		[
+			144,
+			[
+				64,
+				62,
+				10,
+				12,
+				67
+			],
+			[]
+		],
+		[
+			145,
+			[10],
+			[]
+		],
+		[
+			146,
+			[12],
+			[]
+		],
+		[
+			147,
+			[58, 53],
+			[]
+		],
+		[
+			148,
+			[
+				4,
+				6,
+				61,
+				63
+			],
+			[]
+		],
+		[
+			149,
+			[
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				8,
+				61,
+				63,
+				66
+			],
+			[]
+		],
+		[
+			150,
+			[22],
+			[]
+		],
+		[
+			151,
+			[24],
+			[]
+		],
+		[
+			152,
+			[28],
+			[]
+		],
+		[
+			153,
+			[29],
+			[]
+		],
+		[
+			154,
+			[30],
+			[]
+		],
+		[
+			155,
+			[31],
+			[]
+		],
+		[
+			156,
+			[27],
+			[]
+		],
+		[
+			157,
+			[],
+			[4252]
+		],
+		[
+			158,
+			[],
+			[4253]
+		],
+		[
+			159,
+			[],
+			[4254]
+		],
+		[
+			160,
+			[],
+			[4255]
+		],
+		[
+			161,
+			[],
+			[4256]
+		],
+		[
+			162,
+			[],
+			[4257]
+		],
+		[
+			163,
+			[],
+			[4258]
+		],
+		[
+			164,
+			[],
+			[4259]
+		],
+		[
+			165,
+			[],
+			[4260]
+		],
+		[
+			166,
+			[],
+			[4261]
+		],
+		[
+			167,
+			[],
+			[4262]
+		],
+		[
+			168,
+			[],
+			[4263, 4264]
+		],
+		[
+			169,
+			[18],
+			[]
+		],
+		[
+			170,
+			[],
+			[4263]
+		],
+		[
+			171,
+			[],
+			[4264]
+		],
+		[
+			172,
+			[3],
+			[]
+		],
+		[
+			173,
+			[],
+			[4302]
+		],
+		[
+			174,
+			[],
+			[4303]
+		],
+		[
+			175,
+			[],
+			[4304, 4305]
+		],
+		[
+			176,
+			[],
+			[4306]
+		],
+		[
+			177,
+			[],
+			[4307]
+		],
+		[
+			178,
+			[],
+			[4308]
+		],
+		[
+			179,
+			[],
+			[
+				4302,
+				4303,
+				4304,
+				4305,
+				4306,
+				4307,
+				4308,
+				4355
+			]
+		],
+		[
+			180,
+			[18],
+			[]
+		],
+		[
+			180,
+			[],
+			[
+				4302,
+				4303,
+				4304,
+				4305,
+				4306,
+				4307,
+				4308,
+				4355
+			]
+		],
+		[
+			181,
+			[],
+			[4252, 4258]
+		],
+		[
+			182,
+			[],
+			[
+				4307,
+				4255,
+				4261,
+				4256,
+				4262,
+				4303
+			]
+		],
+		[
+			183,
+			[],
+			[
+				4257,
+				4263,
+				4264,
+				4260
+			]
+		],
+		[
+			184,
+			[],
+			[
+				4255,
+				4261,
+				4256,
+				4262,
+				4303
+			]
+		],
+		[
+			185,
+			[],
+			[
+				4256,
+				4261,
+				4302
+			]
+		],
+		[
+			186,
+			[],
+			[
+				4252,
+				4258,
+				4253,
+				4259
+			]
+		],
+		[
+			187,
+			[],
+			[4256, 4262]
+		],
+		[
+			188,
+			[],
+			[
+				4307,
+				4252,
+				4258,
+				4255,
+				4261,
+				4257,
+				4263,
+				4264,
+				4254,
+				4260,
+				4253,
+				4259,
+				4303,
+				4304,
+				4305,
+				4307,
+				4355
+			]
+		],
+		[
+			189,
+			[],
+			[
+				4307,
+				4252,
+				4258,
+				4256,
+				4262,
+				4253,
+				4259
+			]
+		],
+		[
+			190,
+			[18],
+			[]
+		],
+		[
+			190,
+			[],
+			[
+				4302,
+				4303,
+				4304,
+				4305,
+				4306,
+				4307,
+				4355
+			]
+		],
+		[
+			191,
+			[66],
+			[]
+		],
+		[
+			192,
+			[],
+			[4355]
+		],
+		[
+			193,
+			[67],
+			[]
+		],
+		[
+			194,
+			[1, 2],
+			[]
+		]
+	];
+	jobCodes = null;
+}));
+// src/DB/AdventureGuide/AdventureGuideManager.js
+/**
+* wasmoon gives Lua strings as bytes in the client's codepage
+*
+* @param {*} value
+* @param {?string} [charset] - null for the GRF's (file names)
+* @return {string}
+*/
+function luaString$1(value, charset = null) {
+	if (value === void 0 || value === null) return "";
+	return typeof value === "string" ? value : CodepageManager.decode(value, charset);
+}
+/** lua_tonumber, truncated as the client casts it */
+function luaInt(value) {
+	const number = Number(value);
+	return Number.isFinite(number) ? Math.trunc(number) : 0;
+}
+/** lua_tonumber(...) != 0 */
+function luaFlag(value) {
+	return luaInt(value) !== 0;
+}
+/** std::map<int, T>::try_emplace on a JS Map: the first one stays */
+function tryEmplace(map, key, value) {
+	if (!map.has(key)) map.set(key, value);
+}
+/** map[key], made when missing */
+function mapped(map, key) {
+	let inner = map.get(key);
+	if (!inner) {
+		inner = /* @__PURE__ */ new Map();
+		map.set(key, inner);
+	}
+	return inner;
+}
+/** A Map walked in key order, as std::map is */
+function sortedEntries(map) {
+	return Array.from(map.entries()).sort((a, b) => a[0] - b[0]);
+}
+/** The map (sub menu) holding an id, as the Insert*Reward functions look for it */
+function findHolder(menus, id) {
+	for (const [, inner] of sortedEntries(menus)) if (inner.has(id)) return inner;
+	return null;
+}
+function newTables() {
+	return {
+		/** m_intros: the tabs, by type */
+		intros: /* @__PURE__ */ new Map(),
+		/** introPage: NewsImage and the intro's rows */
+		introPage: {
+			title: "",
+			texts: /* @__PURE__ */ new Map()
+		},
+		/** m_episodes: the monster page's rows */
+		episodes: [],
+		episodeContents: /* @__PURE__ */ new Map(),
+		questContents: /* @__PURE__ */ new Map(),
+		dungeonContents: /* @__PURE__ */ new Map(),
+		itemEntries: /* @__PURE__ */ new Map(),
+		equipmentEntries: /* @__PURE__ */ new Map(),
+		/** GetEquipJob's code of each item row, null without AvailableJobList */
+		jobCodes: null
+	};
+}
+function failed(message) {
+	console.warn("[AdventureGuide] " + message);
+	return false;
+}
+/** InsertGuideMenu: a tab, its type being its id */
+function insertGuideMenu(type, id, name, label) {
+	if (type !== id) return failed("GuideType Error");
+	tryEmplace(AdventureGuideManager.tables.intros, id, {
+		type,
+		title: name,
+		text: label,
+		details: /* @__PURE__ */ new Map()
+	});
+	return GOOD;
+}
+/** Insert*SubMenu: a sub tab of the first tab of that type */
+function insertSubMenu(type, id, minLevel, maxLevel, questId, label) {
+	for (const [, intro] of sortedEntries(AdventureGuideManager.tables.intros)) if (intro.type === type) {
+		tryEmplace(intro.details, id, {
+			minLevel,
+			maxLevel,
+			questId,
+			text: label
+		});
+		break;
+	}
+	return GOOD;
+}
+function newContents(minLevel, maxLevel, questId, flag, first, second) {
+	return {
+		flag,
+		minLevel,
+		maxLevel,
+		questId,
+		first,
+		second,
+		values: []
+	};
+}
+function insertReward(menus, id, value) {
+	const holder = findHolder(menus, id);
+	if (!holder) return failed(`[${id}] cannot be find`);
+	holder.get(id).values.push(value);
+	return GOOD;
+}
+function entriesOf(type) {
+	const tables = AdventureGuideManager.tables;
+	return type === GUIDE.ITEM ? tables.itemEntries : type === GUIDE.EQUIPMENT ? tables.equipmentEntries : null;
+}
+function loadFile$1(path) {
+	return new Promise((resolve) => Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null)));
+}
+async function createVm$3() {
+	const wasmUrl = (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default;
+	return (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
+}
+/**
+* GetEquipJob for every item of the Weapon and Armor tabs, once: the code is
+* read as an int, nil (an item it does not list) being 0
+*
+* @return {Promise<Map<number, number>>} item id -> job code
+*/
+async function readJobCodes(vm, files, tables) {
+	for (let i = 0; i < JOB_LIST_FILES.length; i++) {
+		vm.mountFile(JOB_LIST_FILES[i], files[i]);
+		await vm.doFile(JOB_LIST_FILES[i]);
+		vm.unmountFile(JOB_LIST_FILES[i]);
+	}
+	const ids = /* @__PURE__ */ new Set();
+	for (const menus of [tables.itemEntries, tables.equipmentEntries]) menus.forEach((rows) => rows.forEach((entry, id) => ids.add(id)));
+	const list = Array.from(ids);
+	const values = luaString$1(await vm.doString(`
+		local ids, out = { ${list.join(",")} }, {}
+		for i, id in ipairs(ids) do
+			out[i] = tonumber((GetEquipJob(id))) or 0
+		end
+		return table.concat(out, ",")
+	`)).split(",");
+	return new Map(list.map((id, i) => [id, Math.trunc(Number(values[i])) || 0]));
+}
+/** AdventureGuideEpisodeInfo / AdventureGuideContents::IsAvailable */
+function inLevel(entry, level) {
+	return entry.minLevel <= level && level <= entry.maxLevel;
+}
+function contentsOf(tables, type) {
+	switch (type) {
+		case GUIDE.EPISODE: return tables.episodeContents;
+		case GUIDE.QUEST: return tables.questContents;
+		case GUIDE.DUNGEON: return tables.dungeonContents;
+	}
+	return null;
+}
+var GUIDE, GUIDE_FILES, GUIDE_FOLDER, JOB_LIST_FILES, AdventureGuideManager, text$2, GOOD, luaFunctions;
+var init_AdventureGuideManager = __esmMin((() => {
+	init_Client();
+	init_CodepageManager();
+	init_JobCodeForItem();
+	init_preload_helper();
+	GUIDE = Object.freeze({
+		INTRO: 0,
+		EPISODE: 1,
+		MONSTER: 2,
+		QUEST: 3,
+		DUNGEON: 4,
+		ITEM: 5,
+		EQUIPMENT: 6
+	});
+	GUIDE_FILES = [
+		"AdventureGuide_F.lub",
+		"Guide_Intro.lub",
+		"Guide_Episode.lub",
+		"Guide_Monster.lub",
+		"Guide_Quest.lub",
+		"Guide_Dungeon.lub",
+		"Guide_Weapon.lub",
+		"Guide_Armor.lub"
+	];
+	GUIDE_FOLDER = "data/luafiles514/lua files/AdventureGuide/";
+	JOB_LIST_FILES = ["AvailableJobList_F.lub", "AvailableJobList.lub"];
+	AdventureGuideManager = {
+		tables: newTables(),
+		/** The text's codepage, while loading */
+		textCharset: null,
+		loaded: false,
+		/** @type {Promise<boolean>|null} */
+		_loading: null
+	};
+	text$2 = (value) => luaString$1(value, AdventureGuideManager.textCharset);
+	GOOD = true;
+	luaFunctions = {
+		InsertIntro(...args) {
+			const [id, name, image, label] = args.slice(-4);
+			AdventureGuideManager.tables.introPage.title = luaString$1(image);
+			return insertGuideMenu(GUIDE.INTRO, luaInt(id), text$2(name), text$2(label));
+		},
+		InsertIntroContents(...args) {
+			const [id, title, desc] = args.slice(-3);
+			tryEmplace(AdventureGuideManager.tables.introPage.texts, luaInt(id), {
+				first: text$2(title),
+				second: text$2(desc)
+			});
+			return GOOD;
+		},
+		InsertEpisode(...args) {
+			const [id, name, label] = args.slice(-3);
+			return insertGuideMenu(GUIDE.EPISODE, luaInt(id), text$2(name), text$2(label));
+		},
+		InsertEpisodeSubMenu(...args) {
+			const [id, minLevel, maxLevel, questId, label] = args.slice(-5);
+			return insertSubMenu(GUIDE.EPISODE, luaInt(id), luaInt(minLevel), luaInt(maxLevel), luaInt(questId), text$2(label));
+		},
+		InsertEpisodeContents(...args) {
+			const [id, menu, minLevel, maxLevel, questId, flag, first, second] = args.slice(-8);
+			tryEmplace(mapped(AdventureGuideManager.tables.episodeContents, luaInt(menu)), luaInt(id), newContents(luaInt(minLevel), luaInt(maxLevel), luaInt(questId), luaFlag(flag), text$2(first), text$2(second)));
+			return GOOD;
+		},
+		InsertEpisodeReward(...args) {
+			const [id, value] = args.slice(-2);
+			return insertReward(AdventureGuideManager.tables.episodeContents, luaInt(id), text$2(value));
+		},
+		InsertMonster(...args) {
+			const [id, name, label] = args.slice(-3);
+			return insertGuideMenu(GUIDE.MONSTER, luaInt(id), text$2(name), text$2(label));
+		},
+		InsertMonsterContents(...args) {
+			const [name, minLevel, maxLevel] = args.slice(-3);
+			AdventureGuideManager.tables.episodes.push({
+				name: luaString$1(name),
+				minLevel: luaInt(minLevel),
+				maxLevel: luaInt(maxLevel),
+				values: []
+			});
+			return GOOD;
+		},
+		InsertMonsterReward(...args) {
+			const [name, value] = args.slice(-2);
+			const episodes = AdventureGuideManager.tables.episodes;
+			if (!episodes.length) return failed("Contents Empty");
+			const last = episodes[episodes.length - 1];
+			if (luaString$1(name) !== last.name) return failed(`[${luaString$1(name)}] cannot be find`);
+			last.values.push(text$2(value));
+			return GOOD;
+		},
+		InsertQuest(...args) {
+			const [id, name, label] = args.slice(-3);
+			return insertGuideMenu(GUIDE.QUEST, luaInt(id), text$2(name), text$2(label));
+		},
+		InsertQuestSubMenu(...args) {
+			const [id, minLevel, maxLevel, label] = args.slice(-4);
+			return insertSubMenu(GUIDE.QUEST, luaInt(id), luaInt(minLevel), luaInt(maxLevel), 0, text$2(label));
+		},
+		InsertQuestContents(...args) {
+			const [id, menu, minLevel, maxLevel, flag, first, second] = args.slice(-7);
+			tryEmplace(mapped(AdventureGuideManager.tables.questContents, luaInt(menu)), luaInt(id), newContents(luaInt(minLevel), luaInt(maxLevel), 0, luaFlag(flag), text$2(first), text$2(second)));
+			return GOOD;
+		},
+		InsertQuestReward(...args) {
+			const [id, value] = args.slice(-2);
+			return insertReward(AdventureGuideManager.tables.questContents, luaInt(id), text$2(value));
+		},
+		InsertDungeon(...args) {
+			const [id, name, label] = args.slice(-3);
+			return insertGuideMenu(GUIDE.DUNGEON, luaInt(id), text$2(name), text$2(label));
+		},
+		InsertDungeonSubMenu(...args) {
+			const [id, minLevel, maxLevel, label] = args.slice(-4);
+			return insertSubMenu(GUIDE.DUNGEON, luaInt(id), luaInt(minLevel), luaInt(maxLevel), 0, text$2(label));
+		},
+		InsertDungeonContents(...args) {
+			const [id, menu, minLevel, maxLevel, flag, first, second] = args.slice(-7);
+			tryEmplace(mapped(AdventureGuideManager.tables.dungeonContents, luaInt(menu)), luaInt(id), newContents(luaInt(minLevel), luaInt(maxLevel), 0, luaFlag(flag), text$2(first), text$2(second)));
+			return GOOD;
+		},
+		InsertDungeonReward(...args) {
+			const [id, value] = args.slice(-2);
+			return insertReward(AdventureGuideManager.tables.dungeonContents, luaInt(id), text$2(value));
+		}
+	};
+	/** InsertWeapon* and InsertArmor*: the same, for types 5 and 6 */
+	for (const [prefix, type] of [["Weapon", GUIDE.ITEM], ["Armor", GUIDE.EQUIPMENT]]) {
+		luaFunctions["Insert" + prefix] = (...args) => {
+			const [id, name, label] = args.slice(-3);
+			return insertGuideMenu(type, luaInt(id), text$2(name), text$2(label));
+		};
+		luaFunctions["Insert" + prefix + "SubMenu"] = (...args) => {
+			const [id, minLevel, maxLevel, label] = args.slice(-4);
+			return insertSubMenu(type, luaInt(id), luaInt(minLevel), luaInt(maxLevel), 0, text$2(label));
+		};
+		luaFunctions["Insert" + prefix + "Contents"] = (...args) => {
+			const [id, menu, minLevel, maxLevel, refine, enchant, grade, mapInfo] = args.slice(-8);
+			tryEmplace(mapped(entriesOf(type), luaInt(menu)), luaInt(id), {
+				firstFlag: luaFlag(refine),
+				secondFlag: luaFlag(enchant),
+				thirdFlag: luaFlag(grade),
+				minLevel: luaInt(minLevel),
+				maxLevel: luaInt(maxLevel),
+				text: text$2(mapInfo),
+				values: []
+			});
+			return GOOD;
+		};
+		luaFunctions["Insert" + prefix + "ObtainGuide"] = (...args) => {
+			const [id, value] = args.slice(-2);
+			return insertReward(entriesOf(type), luaInt(id), text$2(value));
+		};
+	}
+	/**
+	* CAdventureGuideMgr::Create: once per client data
+	*
+	* @param {{charset?: ?string, vm?: object, jobVm?: object}} [options] - the player's codepage for
+	*  the text; the Lua states, for tests
+	* @return {Promise<boolean>} whether there is a guide
+	*/
+	AdventureGuideManager.load = function load({ charset = null, vm = null, jobVm = null } = {}) {
+		if (!this._loading) {
+			this.textCharset = charset;
+			this._loading = this._run(vm, jobVm).then((ok) => this.loaded = ok, (error) => {
+				console.error("[AdventureGuide] load error", error);
+				return this.loaded = false;
+			});
+		}
+		return this._loading;
+	};
+	AdventureGuideManager._run = async function run(vm, jobVm) {
+		const names = GUIDE_FILES.concat(JOB_LIST_FILES);
+		const loaded = await Promise.all(names.map((name) => loadFile$1(GUIDE_FOLDER + name)));
+		const files = loaded.slice(0, GUIDE_FILES.length);
+		const jobFiles = loaded.slice(GUIDE_FILES.length);
+		if (files.some((file) => !file)) return false;
+		vm = vm || await createVm$3();
+		this.tables = newTables();
+		for (const name in luaFunctions) vm.global.set(name, luaFunctions[name]);
+		const mounted = [];
+		try {
+			for (let i = 0; i < GUIDE_FILES.length; i++) {
+				const path = GUIDE_FILES[i];
+				vm.mountFile(path, files[i]);
+				mounted.push(path);
+				await vm.doFile(path);
+			}
+			const message = await vm.doString(`
+			local ok, message = main()
+			if not ok then
+				return tostring(message)
+			end
+			return nil
+		`);
+			if (message) {
+				console.error("[AdventureGuide] " + luaString$1(message));
+				this.tables = newTables();
+				return false;
+			}
+		} finally {
+			mounted.forEach((path) => vm.unmountFile(path));
+		}
+		this.tables.episodes.sort((a, b) => a.minLevel - b.minLevel);
+		if (jobFiles.every(Boolean)) this.tables.jobCodes = await readJobCodes(jobVm || await createVm$3(), jobFiles, this.tables);
+		return true;
+	};
+	/**
+	* Another server's client data
+	*/
+	AdventureGuideManager.reset = function reset() {
+		this.tables = newTables();
+		this.loaded = false;
+		this.textCharset = null;
+		this._loading = null;
+	};
+	/**
+	* The tabs, by type (m_intros)
+	*
+	* @return {Array<object>}
+	*/
+	AdventureGuideManager.getIntros = function getIntros() {
+		return sortedEntries(this.tables.intros).map(([, intro]) => intro);
+	};
+	/**
+	* The intro page's rows, in id order
+	*
+	* @return {Array<{first: string, second: string}>}
+	*/
+	AdventureGuideManager.getIntroTexts = function getIntroTexts() {
+		return sortedEntries(this.tables.introPage.texts).map(([, contents]) => contents);
+	};
+	/**
+	* GetEpisodeList: the monsters for a level
+	*
+	* @param {number} level
+	* @return {Array<object>}
+	*/
+	AdventureGuideManager.getEpisodeList = function getEpisodeList(level) {
+		return this.tables.episodes.filter((episode) => inLevel(episode, level));
+	};
+	/**
+	* GetContentsList: a sub tab's quests for a level, by their lowest level
+	*
+	* @param {number} type
+	* @param {number} id - the sub tab
+	* @param {number} level
+	* @return {Array<{id: number, contents: object}>}
+	*/
+	AdventureGuideManager.getContentsList = function getContentsList(type, id, level) {
+		const menus = contentsOf(this.tables, type);
+		const contents = menus && menus.get(id);
+		if (!contents) return [];
+		return sortedEntries(contents).filter(([, entry]) => inLevel(entry, level)).map(([key, entry]) => ({
+			id: key,
+			contents: entry
+		})).sort((a, b) => a.contents.minLevel - b.contents.minLevel);
+	};
+	/**
+	* GetEntryList: a sub tab's items, all of them, by their lowest level
+	*
+	* @param {number} type
+	* @param {number} id - the sub tab
+	* @return {Array<{id: number, entry: object}>}
+	*/
+	AdventureGuideManager.getEntryList = function getEntryList(type, id) {
+		const menus = entriesOf(type);
+		const entries = menus && menus.get(id);
+		if (!entries) return [];
+		return sortedEntries(entries).map(([key, entry]) => ({
+			id: key,
+			entry
+		})).sort((a, b) => a.entry.minLevel - b.entry.minLevel);
+	};
+	/**
+	* IsAvailable: whether a sub tab is shown, one of its rows being for the
+	* level (a sub tab without rows is shown)
+	*
+	* @param {number} type
+	* @param {number} id - the sub tab
+	* @param {number} level
+	* @param {number} job - the character's job id: an item row is for the jobs
+	*  its GetEquipJob code allows (AdventureGuideEntry::IsAvailable)
+	* @return {boolean}
+	*/
+	AdventureGuideManager.isAvailable = function isAvailable(type, id, level, job) {
+		const menus = contentsOf(this.tables, type) || entriesOf(type);
+		if (!menus) return true;
+		const rows = menus.get(id);
+		if (!rows) return true;
+		for (const [key, entry] of rows) if (inLevel(entry, level) && (type < GUIDE.ITEM || this.canEquip(key, job))) return true;
+		return false;
+	};
+	/**
+	* The job half of AdventureGuideEntry::IsAvailable
+	*
+	* @param {number} itemId
+	* @param {number} job
+	* @return {boolean}
+	*/
+	AdventureGuideManager.canEquip = function canEquip(itemId, job) {
+		const codes = this.tables.jobCodes;
+		return !codes || isJobAllowed(job, codes.get(itemId) || 0);
+	};
+}));
+// src/UI/Components/AdventureGuide/GuideScrollBar.js
+/**
+* A scroll bar in `parent`, at (x, y), `width` x `height`
+*
+* @param {HTMLElement} parent
+* @param {object} options
+* @param {number} options.x
+* @param {number} options.y
+* @param {number} options.width
+* @param {number} options.height
+* @param {number} options.step
+* @param {function(string): Promise<?{uri: string, width: number, height: number}>} options.bitmap
+* @param {function(number)} [options.onChange] - the new position
+* @param {boolean} [options.hidden] - SetHidden: never shown
+* @return {object}
+*/
+function createScrollBar(parent, { x, y, width, height, step, bitmap, onChange, hidden = false }) {
+	const model = new ScrollModel(step);
+	const doc = parent.ownerDocument;
+	const bar = doc.createElement("div");
+	bar.className = "guide-scroll";
+	Object.assign(bar.style, {
+		position: "absolute",
+		left: x + "px",
+		top: y + "px",
+		width: width + "px",
+		height: height + "px",
+		display: "none",
+		zIndex: 2
+	});
+	const part = (name) => {
+		const element = doc.createElement("div");
+		element.className = name;
+		Object.assign(element.style, {
+			position: "absolute",
+			left: "0",
+			width: width + "px"
+		});
+		bar.appendChild(element);
+		return element;
+	};
+	const track = part("track");
+	const up = part("up");
+	const down = part("down");
+	const thumb = part("thumb");
+	let upHeight = 0;
+	let downHeight = 0;
+	let thumbImages = null;
+	function layout() {
+		const trackLength = height - upHeight - downHeight;
+		track.style.top = upHeight + "px";
+		track.style.height = Math.max(0, trackLength) + "px";
+		down.style.top = height - downHeight + "px";
+		const { length, top } = model.thumb(trackLength, upHeight);
+		thumb.style.top = top + "px";
+		thumb.style.height = length + "px";
+		bar.style.display = !hidden && model.shown ? "" : "none";
+	}
+	function changed() {
+		layout();
+		if (onChange) onChange(model.position);
+	}
+	bitmap(IMAGES.up).then((image) => {
+		if (image) {
+			upHeight = image.height;
+			up.style.height = image.height + "px";
+			up.style.backgroundImage = `url(${image.uri})`;
+			layout();
+		}
+	});
+	bitmap(IMAGES.down).then((image) => {
+		if (image) {
+			downHeight = image.height;
+			down.style.height = image.height + "px";
+			down.style.backgroundImage = `url(${image.uri})`;
+			layout();
+		}
+	});
+	bitmap(IMAGES.track).then((image) => {
+		if (image) track.style.background = `url(${image.uri}) left bottom no-repeat, url(${image.uri}) left top repeat-y`;
+	});
+	Promise.all([
+		bitmap(IMAGES.thumbTop),
+		bitmap(IMAGES.thumbMid),
+		bitmap(IMAGES.thumbBottom)
+	]).then((images) => {
+		thumbImages = images;
+		const [top, mid, bottom] = images;
+		const layers = [];
+		if (top) layers.push(`url(${top.uri}) left top no-repeat`);
+		if (bottom) layers.push(`url(${bottom.uri}) left bottom no-repeat`);
+		if (mid) layers.push(`url(${mid.uri}) left ${top ? top.height : 0}px repeat-y`);
+		thumb.style.background = layers.join(", ");
+	});
+	const press = (event) => {
+		event.preventDefault();
+		event.stopPropagation();
+	};
+	up.addEventListener("mousedown", (event) => {
+		press(event);
+		model.setPosition(model.position - model.step);
+		changed();
+	});
+	down.addEventListener("mousedown", (event) => {
+		press(event);
+		model.setPosition(model.position + model.step);
+		changed();
+	});
+	track.addEventListener("mousedown", (event) => {
+		press(event);
+		const pointerY = event.clientY - bar.getBoundingClientRect().top;
+		const top = parseInt(thumb.style.top, 10) || 0;
+		const length = parseInt(thumb.style.height, 10) || 0;
+		if (pointerY < top) model.setPosition(model.position - model.step);
+		else if (pointerY > top + length) model.setPosition(model.position + model.step);
+		changed();
+	});
+	thumb.addEventListener("mousedown", (event) => {
+		press(event);
+		const origin = event.clientY - thumb.getBoundingClientRect().top;
+		const move = (moveEvent) => {
+			const delta = moveEvent.clientY - thumb.getBoundingClientRect().top - origin;
+			if (delta) {
+				const before = model.position;
+				model.scrollBy(Math.trunc(delta));
+				if (model.position !== before) changed();
+			}
+		};
+		const release = () => {
+			doc.removeEventListener("mousemove", move);
+			doc.removeEventListener("mouseup", release);
+		};
+		doc.addEventListener("mousemove", move);
+		doc.addEventListener("mouseup", release);
+	});
+	parent.appendChild(bar);
+	return {
+		model,
+		element: bar,
+		/** UpdateScrollBar: the content's height and what is seen of it */
+		update(total, visible) {
+			model.setTotal(total);
+			model.setVisible(visible);
+			model.setPosition(model.position);
+			changed();
+		},
+		/** SetPosition */
+		setPosition(value) {
+			model.setPosition(value);
+			changed();
+		},
+		/** The owner's OnWheel: the bar takes it while it scrolls; false when it does not */
+		wheel(value) {
+			if (model.dragging || model.total <= model.visible) return false;
+			model.wheel(value);
+			changed();
+			return true;
+		},
+		get thumbImages() {
+			return thumbImages;
+		}
+	};
+}
+var ScrollModel, IMAGES;
+var init_GuideScrollBar = __esmMin((() => {
+	ScrollModel = class {
+		constructor(step) {
+			this.total = 1;
+			this.visible = 0;
+			this.maximum = 0;
+			this.position = 0;
+			this.step = step;
+			/** set while a viewer must not scroll (CUIQuestInfo::OnInit's status line) */
+			this.dragging = false;
+		}
+		/** SetTotal */
+		setTotal(value) {
+			this.total = Math.max(1, value);
+			this.visible = Math.min(this.visible, this.total);
+			this.maximum = this.total - this.visible;
+		}
+		/** SetVisible */
+		setVisible(value) {
+			this.visible = Math.min(value, this.total);
+			this.maximum = this.total - this.visible;
+		}
+		/** SetPosition: kept between 0 and maximum; nothing while dragging */
+		setPosition(value) {
+			const clamped = value > this.maximum ? this.maximum : value < 0 ? 0 : value;
+			if (!this.dragging) this.position = clamped;
+		}
+		/** Show(total > visible) */
+		get shown() {
+			return this.total > this.visible;
+		}
+		/** OnWheel: up (positive) a step back, down a step on */
+		wheel(value) {
+			this.setPosition(value > 0 ? this.position - this.step : this.position + this.step);
+		}
+		/** ScrollBy: the dragged pixels, as whole steps */
+		scrollBy(value) {
+			const target = this.position - value % this.step + value;
+			if (target !== this.position) this.setPosition(target);
+		}
+		/** UpdateThumb (a thumb of three bitmaps): its length and top in the bar */
+		thumb(trackLength, upHeight) {
+			const length = Math.trunc(Math.fround(Math.fround(this.visible / this.total) * trackLength));
+			const offset = Math.fround(Math.fround(trackLength / this.total) * this.position);
+			return {
+				length: length > 1 ? length : 1,
+				top: Math.trunc(offset + upHeight)
+			};
+		}
+	};
+	IMAGES = {
+		up: "AdventureGuide/scroll_arrow_up.bmp",
+		down: "AdventureGuide/scroll_arrow_down.bmp",
+		track: "AdventureGuide/scroll_bg_mid.bmp",
+		thumbTop: "AdventureGuide/scroll_thumb_up.bmp",
+		thumbMid: "AdventureGuide/scroll_thumb_mid.bmp",
+		thumbBottom: "AdventureGuide/scroll_thumb_down.bmp"
+	};
+}));
+// src/UI/Components/AdventureGuide/AdventureGuideText.js
+/** std::string erase(find_first_not_of / find_last_not_of) */
+function trim(text) {
+	return String(text).replace(WHITESPACE, "");
+}
+/** A tip's first paragraph up to its first line break */
+function firstLine(tip) {
+	const text = tip.paragraphs[0];
+	const at = text.indexOf("\n");
+	return trim(at === -1 ? text : text.slice(0, at));
+}
+/**
+* CUIQuestInfo::SetTitle (episodes and quests): the tip's title, from after
+* a "Q" to the last "(" when it has them, in bold, then its first line. A
+* tip without title or pages shows its id.
+*
+* @param {{title: string, paragraphs: string[]}} tip
+* @param {number} id
+* @return {Array<{text: string, bold: boolean}>}
+*/
+function questTitleLines(tip, id) {
+	if (!tip || !tip.title || !tip.paragraphs || !tip.paragraphs.length) return [{
+		text: String(id),
+		bold: true
+	}];
+	const match = /Q(.+)\(/.exec(tip.title);
+	return [{
+		text: trim(match ? match[1] : tip.title),
+		bold: true
+	}, {
+		text: firstLine(tip),
+		bold: false
+	}];
+}
+/**
+* CUIQuestInfo::SetTip (dungeons): the tip's title up to its "#", in bold,
+* then its first line
+*
+* @param {{title: string, paragraphs: string[]}} tip
+* @param {number} id
+* @return {Array<{text: string, bold: boolean}>}
+*/
+function dungeonTitleLines(tip, id) {
+	if (!tip || !tip.title || !tip.paragraphs || !tip.paragraphs.length) return [{
+		text: String(id),
+		bold: true
+	}];
+	const at = tip.title.indexOf("#");
+	return [{
+		text: trim(at === -1 ? tip.title : tip.title.slice(0, at)),
+		bold: true
+	}, {
+		text: firstLine(tip),
+		bold: false
+	}];
+}
+/**
+* CUIItemInfo::SetDescription: of the item's description lines, those with
+* a ^777777 value, each cut after every ^000000; no more lines are read once
+* seven are shown
+*
+* @param {string|string[]} description - the identified description
+* @return {string[]}
+*/
+function itemDescriptionLines(description) {
+	const source = Array.isArray(description) ? description : String(description || "").split("\n");
+	const lines = [];
+	for (const value of source) {
+		if (lines.length > 6) break;
+		let text = String(value);
+		if (!text.includes("^777777")) continue;
+		let at = text.indexOf("^000000");
+		while (at !== -1) {
+			lines.push(text.slice(0, at + 7));
+			text = text.slice(at + 7).replace(/^[ \r\n\t\v\f]+/, "");
+			at = text.indexOf("^000000");
+		}
+	}
+	return lines;
+}
+/**
+* RequestNavigation's target: "map,x,y,..." (Mapinfo); x or y -1 for the map
+*
+* @param {string} target
+* @return {?{map: string, x: number, y: number, mapOnly: boolean}}
+*/
+function parseNavigationTarget(target) {
+	const parts = String(target || "").split(",");
+	let map = "";
+	let x = -1;
+	let y = -1;
+	if (parts.length > 2) {
+		map = parts[0];
+		x = parseInt(parts[1], 10) || 0;
+		y = parseInt(parts[2], 10) || 0;
+	}
+	if (!map) return null;
+	return {
+		map,
+		x,
+		y,
+		mapOnly: x === -1 || y === -1
+	};
+}
+/**
+* SearchNavigation's text: the target up to its first comma, none without one
+*
+* @param {string} target
+* @return {?string}
+*/
+function navigationSearchText(target) {
+	const at = String(target || "").indexOf(",");
+	return at === -1 ? null : target.slice(0, at);
+}
+/**
+* A text viewer line: colour codes, links and ^i[id] item pictures
+* (CCreateLineInfo::LayoutItemImage), which `itemIcon` makes. The spaces
+* after a picture are not drawn: ParseChar adds them to the picture's
+* segment, and the picture's regex leaves them out.
+*
+* @param {string} text
+* @param {function(number): string} itemIcon - id to the picture's html
+* @return {string}
+*/
+function lineToHtml(text, itemIcon) {
+	const icons = [];
+	return markupToHtml(String(text).replace(/\^i\[(\d{1,7})\]* */g, (match, id) => {
+		icons.push(itemIcon(Number(id)));
+		return `${ICON_OPEN}${icons.length - 1}${ICON_CLOSE}`;
+	})).replace(ICON_MARK, (match, index) => icons[index]);
+}
+var WHITESPACE, ICON_OPEN, ICON_CLOSE, ICON_MARK;
+var init_AdventureGuideText = __esmMin((() => {
+	init_TextMarkup();
+	WHITESPACE = /^[ \r\n\t\v\f]+|[ \r\n\t\v\f]+$/g;
+	ICON_OPEN = "";
+	ICON_CLOSE = "";
+	ICON_MARK = /\uE002(\d+)\uE003/g;
+}));
+// src/UI/Components/AdventureGuide/AdventureGuide.html?raw
+var AdventureGuide_default$2;
+var init_AdventureGuide$2 = __esmMin((() => {
+	AdventureGuide_default$2 = "<div id=\"AdventureGuide\">\r\n	<div class=\"background\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"></div>\r\n		<div class=\"piece mid\"></div>\r\n		<div class=\"piece right\"></div>\r\n		<ui-button\r\n			class=\"base\"\r\n			bg=\"basic_interface/sys_base_off.bmp\"\r\n			hover=\"basic_interface/sys_base_on.bmp\"\r\n			down=\"basic_interface/sys_base_on.bmp\"\r\n		></ui-button>\r\n		<div class=\"title\"></div>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n			down=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<div class=\"character\">\r\n		<div class=\"job\"></div>\r\n		<div class=\"level\"></div>\r\n		<div class=\"job-level\"></div>\r\n		<div class=\"name\"></div>\r\n	</div>\r\n\r\n	<div class=\"heading\"></div>\r\n\r\n	<div class=\"page intro\">\r\n		<div class=\"banner\"></div>\r\n		<div class=\"news\"></div>\r\n		<div class=\"list\"></div>\r\n	</div>\r\n	<div class=\"page quest\">\r\n		<div class=\"list\"></div>\r\n		<ui-button\r\n			class=\"find\"\r\n			bg=\"AdventureGuide/btn_find_normal.bmp\"\r\n			hover=\"AdventureGuide/btn_find_over.bmp\"\r\n			down=\"AdventureGuide/btn_find_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"move\"\r\n			bg=\"AdventureGuide/btn_move_normal.bmp\"\r\n			hover=\"AdventureGuide/btn_move_over.bmp\"\r\n			down=\"AdventureGuide/btn_move_press.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"page monster\">\r\n		<div class=\"list\"></div>\r\n		<ui-button\r\n			class=\"navi\"\r\n			bg=\"AdventureGuide/btn_navi_normal.bmp\"\r\n			hover=\"AdventureGuide/btn_navi_over.bmp\"\r\n			down=\"AdventureGuide/btn_navi_press.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"page item\">\r\n		<div class=\"list\"></div>\r\n		<ui-button\r\n			class=\"find\"\r\n			bg=\"AdventureGuide/btn_find_normal.bmp\"\r\n			hover=\"AdventureGuide/btn_find_over.bmp\"\r\n			down=\"AdventureGuide/btn_find_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"move\"\r\n			bg=\"AdventureGuide/btn_move_normal.bmp\"\r\n			hover=\"AdventureGuide/btn_move_over.bmp\"\r\n			down=\"AdventureGuide/btn_move_press.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<div class=\"tabs\"><div class=\"items\"></div></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/AdventureGuide/AdventureGuide.css?raw
+var AdventureGuide_default$1;
+var init_AdventureGuide$1 = __esmMin((() => {
+	AdventureGuide_default$1 = "/*\r\n * CUIAdventureGuide: 750x468, everything where its OnCreate and its pages'\r\n * OnCreate put it. Text is the client's Gulim, which an English client draws\r\n * in Arial. Colours are the client's COLORREF (0xBBGGRR) turned around.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#AdventureGuide {\r\n	position: relative;\r\n	width: 750px;\r\n	height: 468px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n	overflow: hidden;\r\n}\r\n\r\n#AdventureGuide div,\r\n#AdventureGuide ui-button {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n}\r\n\r\n#AdventureGuide .background {\r\n	left: 0;\r\n	top: 0;\r\n	width: 750px;\r\n	height: 468px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* CUITitleBar: 750x17, titlebar_left, titlebar_mid tiled, titlebar_right */\r\n#AdventureGuide .titlebar {\r\n	left: 0;\r\n	top: 0;\r\n	width: 750px;\r\n	height: 17px;\r\n}\r\n#AdventureGuide .titlebar .piece {\r\n	top: 0;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#AdventureGuide .titlebar .left {\r\n	left: 0;\r\n	width: 12px;\r\n}\r\n#AdventureGuide .titlebar .mid {\r\n	left: 12px;\r\n	width: 726px;\r\n}\r\n#AdventureGuide .titlebar .right {\r\n	left: 738px;\r\n	width: 12px;\r\n}\r\n#AdventureGuide .titlebar .base,\r\n#AdventureGuide .titlebar .close {\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#AdventureGuide .titlebar .base {\r\n	left: 3px;\r\n}\r\n#AdventureGuide .titlebar .close {\r\n	left: 736px;\r\n}\r\n/* the title at (18, 0), 100x17, centred in height, with a white shadow */\r\n#AdventureGuide .titlebar .title {\r\n	left: 18px;\r\n	top: 0;\r\n	width: 100px;\r\n	height: 17px;\r\n	padding-top: 1px;\r\n	line-height: 17px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px 0 #ffffff;\r\n}\r\n\r\n/* CUICharacterInfo at (1, 19), 161x41 */\r\n#AdventureGuide .character {\r\n	left: 1px;\r\n	top: 19px;\r\n	width: 161px;\r\n	height: 41px;\r\n}\r\n#AdventureGuide .character .job {\r\n	left: 10px;\r\n	top: 8px;\r\n	width: 25px;\r\n	height: 25px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* static texts 12px tall at the top: GDI's glyphs sit 2px under a 12px\r\n   CSS line; 16px tall so that descenders are not cut as the client cuts them */\r\n#AdventureGuide .character .level,\r\n#AdventureGuide .character .job-level,\r\n#AdventureGuide .character .name,\r\n#AdventureGuide .monster .row .name,\r\n#AdventureGuide .item .row .name {\r\n	height: 16px;\r\n	padding-top: 2px;\r\n	line-height: 12px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px 0 #ffffff;\r\n}\r\n#AdventureGuide .character .level {\r\n	left: 46px;\r\n	top: 6px;\r\n	width: 50px;\r\n}\r\n#AdventureGuide .character .job-level {\r\n	left: 97px;\r\n	top: 6px;\r\n	width: 50px;\r\n}\r\n#AdventureGuide .character .name {\r\n	left: 45px;\r\n	top: 22px;\r\n	width: 100px;\r\n}\r\n\r\n/* the tab's title at (362, 28), 104x20, 14px bold, centred */\r\n#AdventureGuide .heading {\r\n	left: 362px;\r\n	top: 28px;\r\n	width: 104px;\r\n	height: 20px;\r\n	line-height: 20px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	font-size: 14px;\r\n	font-weight: bold;\r\n	color: #1b2689;\r\n}\r\n\r\n#AdventureGuide .page {\r\n	left: 122px;\r\n	top: 81px;\r\n	width: 627px;\r\n	height: 387px;\r\n	display: none;\r\n}\r\n#AdventureGuide .page.shown {\r\n	display: block;\r\n}\r\n#AdventureGuide .page.intro {\r\n	left: 112px;\r\n	top: 63px;\r\n	width: 637px;\r\n	height: 373px;\r\n}\r\n#AdventureGuide .intro .banner {\r\n	left: 0;\r\n	top: 0;\r\n	width: 630px;\r\n	height: 216px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AdventureGuide .intro .news {\r\n	left: 22px;\r\n	top: 27px;\r\n	width: 583px;\r\n	height: 162px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* CUIListBoxEx: rows of rowHeight under the scroll position */\r\n#AdventureGuide .list {\r\n	overflow: hidden;\r\n}\r\n#AdventureGuide .list .rows {\r\n	left: 0;\r\n	top: 0;\r\n	width: 100%;\r\n}\r\n#AdventureGuide .row {\r\n	left: 0;\r\n	background-repeat: no-repeat;\r\n	overflow: hidden;\r\n}\r\n#AdventureGuide .intro .list {\r\n	left: 10px;\r\n	top: 207px;\r\n	width: 603px;\r\n	height: 166px;\r\n}\r\n#AdventureGuide .quest .list,\r\n#AdventureGuide .monster .list,\r\n#AdventureGuide .item .list {\r\n	left: 0;\r\n	top: 0;\r\n	width: 627px;\r\n	height: 355px;\r\n}\r\n#AdventureGuide .page .find,\r\n#AdventureGuide .page .move,\r\n#AdventureGuide .page .navi {\r\n	top: 363px;\r\n	width: 62px;\r\n	height: 20px;\r\n	display: none;\r\n}\r\n#AdventureGuide .page .find {\r\n	left: 471px;\r\n}\r\n#AdventureGuide .page .move,\r\n#AdventureGuide .page .navi {\r\n	left: 540px;\r\n}\r\n#AdventureGuide .page .shown {\r\n	display: block;\r\n}\r\n\r\n/* CUIStaticText and CUITextViewer in the rows */\r\n#AdventureGuide .text {\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	line-height: 12px;\r\n}\r\n#AdventureGuide .viewer {\r\n	overflow: hidden;\r\n}\r\n/* moved down for the centred and bottom viewers (viewerObserver) */\r\n#AdventureGuide .viewer .content {\r\n	position: relative;\r\n	top: 0;\r\n	left: 0;\r\n	display: flex;\r\n	flex-direction: column;\r\n}\r\n/* lines 6px apart (CUITextViewer's lineSpacing), wrapped ones too: 21px\r\n   boxes, each 15px tall in the flow */\r\n#AdventureGuide .viewer .line {\r\n	position: relative;\r\n	top: 1px;\r\n	flex: none;\r\n	line-height: 21px;\r\n	margin: -3px 0;\r\n	overflow-wrap: anywhere;\r\n}\r\n#AdventureGuide .viewer .line + .line {\r\n	margin-top: 3px;\r\n}\r\n/* a link is drawn in the viewer's font, not bold; one that does not fit\r\n   what is left of the line starts the next (CCreateLineInfo::LayoutLink) */\r\n#AdventureGuide .viewer .ro-link {\r\n	display: inline-block;\r\n	max-width: 100%;\r\n	font-weight: normal;\r\n}\r\n#AdventureGuide .viewer .bold {\r\n	font-weight: bold;\r\n}\r\n/* UIItemImage, 25x25 at the bottom of its row; the rows of a line 6px\r\n   apart as the lines are (CCreateLineInfo::ArrangeLines) */\r\n#AdventureGuide .item-icon {\r\n	display: inline-block;\r\n	width: 25px;\r\n	height: 25px;\r\n	margin: 3px 0;\r\n	vertical-align: bottom;\r\n	background-repeat: no-repeat;\r\n}\r\n/* the line's 1px is for the glyphs only */\r\n#AdventureGuide .viewer .item-icon {\r\n	position: relative;\r\n	top: -1px;\r\n}\r\n\r\n/* the intro's rows (CUITabInfo), centred: GDI 1px under CSS */\r\n#AdventureGuide .intro .row .title {\r\n	left: 32px;\r\n	top: 1px;\r\n	width: 90px;\r\n	height: 44px;\r\n	line-height: 44px;\r\n	font-weight: bold;\r\n	color: #485a81;\r\n}\r\n#AdventureGuide .intro .row .desc {\r\n	left: 140px;\r\n	top: 1px;\r\n	width: 442px;\r\n	height: 44px;\r\n	line-height: 44px;\r\n	color: #5d432a;\r\n}\r\n\r\n/* CUIQuestInfo */\r\n#AdventureGuide .quest .row .stamp {\r\n	left: 250px;\r\n	top: 10px;\r\n	width: 85px;\r\n	height: 70px;\r\n	background-repeat: no-repeat;\r\n	display: none;\r\n}\r\n#AdventureGuide .quest .row .stamp.shown {\r\n	display: block;\r\n}\r\n#AdventureGuide .quest .row .titles {\r\n	left: 25px;\r\n	top: 13px;\r\n	width: 360px;\r\n	height: 57px;\r\n	padding: 5px 5px 5px 15px;\r\n}\r\n#AdventureGuide .quest .row .lines {\r\n	left: 400px;\r\n	top: 5px;\r\n	width: 200px;\r\n	height: 87px;\r\n	padding: 5px 5px 5px 15px;\r\n	font-weight: bold;\r\n}\r\n#AdventureGuide .quest .row .status {\r\n	left: 25px;\r\n	top: 73px;\r\n	width: 360px;\r\n	height: 13px;\r\n	padding: 0 3px 0 15px;\r\n}\r\n\r\n/* CUIMonsterInfo */\r\n#AdventureGuide .monster .row canvas {\r\n	position: absolute;\r\n	left: 16px;\r\n	top: 2px;\r\n	width: 124px;\r\n	height: 124px;\r\n}\r\n#AdventureGuide .monster .row .name {\r\n	left: 165px;\r\n	top: 19px;\r\n	width: 280px;\r\n	color: #526bce;\r\n	text-shadow: 1px 1px 0 #dedede;\r\n}\r\n#AdventureGuide .monster .row .details {\r\n	left: 165px;\r\n	top: 39px;\r\n	width: 288px;\r\n	height: 84px;\r\n}\r\n#AdventureGuide .monster .row .values,\r\n#AdventureGuide .item .row .sources {\r\n	left: 480px;\r\n	top: 5px;\r\n	width: 108px;\r\n	height: 118px;\r\n}\r\n\r\n/* CUIItemInfo */\r\n#AdventureGuide .item .row .picture {\r\n	left: 45px;\r\n	top: 14px;\r\n	width: 75px;\r\n	height: 100px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AdventureGuide .item .row .name {\r\n	left: 165px;\r\n	top: 13px;\r\n	width: 280px;\r\n	font-weight: bold;\r\n	color: #526bce;\r\n}\r\n#AdventureGuide .item .row .description {\r\n	left: 165px;\r\n	top: 26px;\r\n	width: 173px;\r\n	height: 97px;\r\n}\r\n#AdventureGuide .item .row .options {\r\n	left: 338px;\r\n	top: 26px;\r\n	width: 115px;\r\n	height: 90px;\r\n}\r\n\r\n/* the tabs (CUIListBox<CUITab>) at (1, 63), 106x372, their items at x 8 */\r\n#AdventureGuide .tabs {\r\n	left: 1px;\r\n	top: 63px;\r\n	width: 106px;\r\n	height: 372px;\r\n	overflow: hidden;\r\n}\r\n#AdventureGuide .tabs .items {\r\n	left: 0;\r\n	top: 0;\r\n	width: 106px;\r\n}\r\n#AdventureGuide .tab {\r\n	position: relative !important;\r\n	margin-left: 8px;\r\n	width: 98px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* centred: GDI 1px under CSS; a label wider than the tab is cut on both sides */\r\n#AdventureGuide .tab .label,\r\n#AdventureGuide .subtab .label {\r\n	left: 0;\r\n	top: 1px;\r\n	width: 98px;\r\n	display: flex;\r\n	justify-content: center;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	font-weight: bold;\r\n	color: #2c3c5f;\r\n}\r\n#AdventureGuide .tab > .label {\r\n	height: 40px;\r\n	line-height: 40px;\r\n}\r\n#AdventureGuide .tab .subtabs {\r\n	left: 0;\r\n	top: 40px;\r\n	width: 98px;\r\n	display: none;\r\n}\r\n#AdventureGuide .tab.open .subtabs {\r\n	display: block;\r\n}\r\n#AdventureGuide .subtab {\r\n	position: relative !important;\r\n	width: 98px;\r\n	height: 26px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AdventureGuide .subtab .label {\r\n	height: 26px;\r\n	line-height: 26px;\r\n}\r\n#AdventureGuide .subtab .stamp {\r\n	left: 58px;\r\n	top: 0;\r\n	width: 40px;\r\n	height: 26px;\r\n	background-repeat: no-repeat;\r\n	display: none;\r\n}\r\n#AdventureGuide .subtab .stamp.shown {\r\n	display: block;\r\n}\r\n";
+}));
+// src/UI/Components/AdventureGuide/AdventureGuide.js
+function msg$3([id, defaultText]) {
+	return DB.getMessage(id, defaultText);
+}
+/** The quests' states are the character's: forgotten for another one */
+function checkCharacter() {
+	const gid = SessionStorage_default.Entity ? SessionStorage_default.Entity.GID : null;
+	if (_questsOf !== gid) {
+		_questsOf = gid;
+		_completedQuests.clear();
+		_statusRequests.clear();
+	}
+}
+/**
+* A bitmap from the GRF, as a data URI and its size
+*
+* @param {string} path - under data/
+* @return {Promise<?{uri: string, width: number, height: number}>}
+*/
+function loadBitmap$1(path) {
+	if (!_bitmaps$1.has(path)) _bitmaps$1.set(path, new Promise((resolve) => {
+		Client.loadFile(path, (uri) => {
+			if (typeof uri !== "string") {
+				resolve(null);
+				return;
+			}
+			const image = new Image();
+			image.onload = () => resolve({
+				uri,
+				width: image.width,
+				height: image.height
+			});
+			image.onerror = () => resolve(null);
+			image.src = uri;
+		}, () => resolve(null));
+	}));
+	return _bitmaps$1.get(path);
+}
+/** A bitmap under the interface folder */
+function loadInterface(path) {
+	return loadBitmap$1(DB.INTERFACE_PATH + path);
+}
+/** An element's picture, from the interface folder */
+function paint$1(element, path) {
+	loadInterface(path).then((bitmap) => {
+		element.style.backgroundImage = bitmap ? `url(${bitmap.uri})` : "";
+	});
+}
+/** A file name the Lua gives (from 유저인터페이스\ on), under texture\ */
+function textureFile(name) {
+	return "data/texture/" + name.replace(/\\/g, "/");
+}
+function el(parent, className, tag = "div") {
+	const element = document.createElement(tag);
+	element.className = className;
+	parent.appendChild(element);
+	return element;
+}
+/** ^i[id]: the item's icon (UIItemImage), filled once in the page */
+function itemIconHtml(id) {
+	return `<span class="item-icon" data-item="${id}"></span>`;
+}
+function paintItemIcons(root) {
+	root.querySelectorAll(".item-icon[data-item]").forEach((icon) => {
+		const it = DB.getItemInfo(Number(icon.dataset.item));
+		if (it && it.identifiedResourceName) paint$1(icon, "item/" + it.identifiedResourceName + ".bmp");
+		icon.removeAttribute("data-item");
+	});
+}
+/**
+* CUITextViewer: its lines, each wrapped, under the viewer's own style
+*
+* @param {HTMLElement} viewer
+* @param {Array<{text: string, bold?: boolean, color?: string}>} lines
+*/
+function setViewerLines(viewer, lines) {
+	viewer.innerHTML = "";
+	const content = el(viewer, "content");
+	for (const line of lines) {
+		const element = el(content, "line" + (line.bold ? " bold" : ""));
+		if (line.color) element.style.color = line.color;
+		element.innerHTML = lineToHtml(line.text, itemIconHtml);
+	}
+	paintItemIcons(content);
+	if (viewer.classList.contains("middle") || viewer.classList.contains("bottom")) viewerObserver().observe(content);
+}
+function viewerObserver() {
+	if (!_viewerObserver) _viewerObserver = new ResizeObserver((entries) => {
+		for (const { target } of entries) {
+			const viewer = target.parentNode;
+			if (!viewer) continue;
+			const style = getComputedStyle(viewer);
+			const free = viewer.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - target.offsetHeight;
+			const middle = viewer.classList.contains("middle");
+			target.style.top = (free > 0 ? middle ? Math.trunc(free / 2) : free : 0) + "px";
+		}
+	});
+	return _viewerObserver;
+}
+/**
+* CUIListBoxEx: rows of `rowHeight`, those of `data`, under a scroll bar;
+* a row's bitmap is list_N_normal, _over under the mouse, _press when chosen
+*
+* @param {HTMLElement} list
+* @param {object} options
+* @return {object}
+*/
+function createList(list, { images, rowHeight, itemWidth, bar, bind, onSelect, onRightClick }) {
+	const rows = el(list, "rows");
+	const state = {
+		data: [],
+		selected: -1,
+		hovered: -1,
+		position: 0,
+		elements: /* @__PURE__ */ new Map()
+	};
+	const bitmaps = {};
+	Promise.all(images.map(loadInterface)).then(([normal, press, over]) => {
+		bitmaps.normal = normal;
+		bitmaps.press = press;
+		bitmaps.over = over;
+		state.elements.forEach(refreshRow);
+	});
+	function refreshRow(row) {
+		const bitmap = row._index === state.selected ? bitmaps.press : row._index === state.hovered ? bitmaps.over : bitmaps.normal;
+		row.style.backgroundImage = bitmap ? `url(${bitmap.uri})` : "";
+	}
+	function refreshAll() {
+		state.elements.forEach(refreshRow);
+	}
+	function removeRow(index) {
+		const row = state.elements.get(index);
+		if (row) {
+			if (row._dispose) row._dispose();
+			row.remove();
+			state.elements.delete(index);
+		}
+	}
+	function createRow(index) {
+		const value = state.data[index];
+		const row = el(rows, "row");
+		row._index = index;
+		Object.assign(row.style, {
+			top: index * rowHeight + "px",
+			width: itemWidth + "px",
+			height: rowHeight + "px"
+		});
+		row.addEventListener("mouseenter", () => {
+			state.hovered = index;
+			refreshAll();
+		});
+		row.addEventListener("mouseleave", () => {
+			if (state.hovered === index) {
+				state.hovered = -1;
+				refreshRow(row);
+			}
+		});
+		row.addEventListener("mousedown", (event) => {
+			if (event.button !== 0 || event.target.closest(".ro-link") || state.selected === index) return;
+			state.selected = index;
+			refreshAll();
+			if (onSelect) onSelect(row, value);
+		});
+		if (onRightClick) row.addEventListener("contextmenu", (event) => {
+			event.preventDefault();
+			onRightClick(row, value);
+		});
+		bind(row, value, index);
+		refreshRow(row);
+		state.elements.set(index, row);
+	}
+	/** Only the rows in view exist, as the client binds only those */
+	function layout() {
+		const visible = parseInt(bar.height, 10);
+		const first = Math.floor(state.position / rowHeight);
+		const last = Math.min(state.data.length - 1, Math.floor((state.position + visible - 1) / rowHeight));
+		for (const index of Array.from(state.elements.keys())) if (index < first || index > last) removeRow(index);
+		for (let index = first; index <= last; index++) if (!state.elements.has(index)) createRow(index);
+	}
+	const scroll = createScrollBar(list.parentNode, {
+		...bar,
+		bitmap: loadInterface,
+		onChange: (position) => {
+			state.position = position;
+			rows.style.top = -position + "px";
+			layout();
+		}
+	});
+	list.addEventListener("wheel", (event) => {
+		event.preventDefault();
+		scroll.wheel(event.deltaY < 0 ? 1 : -1);
+	});
+	return {
+		scroll,
+		/** ClearData, the data pushed, UpdateScrollBar */
+		setData(data) {
+			Array.from(state.elements.keys()).forEach(removeRow);
+			state.data = data;
+			state.selected = -1;
+			state.hovered = -1;
+			state.position = 0;
+			scroll.update(data.length * rowHeight, parseInt(bar.height, 10));
+			scroll.setPosition(0);
+		},
+		/** The rows there are */
+		rows: () => Array.from(state.elements.values()),
+		/** Free the rows */
+		clear() {
+			Array.from(state.elements.keys()).forEach(removeRow);
+			state.data = [];
+		}
+	};
+}
+function q(selector) {
+	return _root$14.querySelector(selector);
+}
+function characterLevel() {
+	return SessionStorage_default.Entity && SessionStorage_default.Entity.clevel || 0;
+}
+/**
+* Build the pages' lists (their OnCreate)
+*/
+function createPages() {
+	const bar = (x, height, step = 20) => ({
+		x,
+		y: 0,
+		width: 8,
+		height,
+		step
+	});
+	_lists$2.intro = createList(q(".intro .list"), {
+		images: [
+			"AdventureGuide/list_1.bmp",
+			"AdventureGuide/list_1.bmp",
+			"AdventureGuide/list_1.bmp"
+		],
+		rowHeight: 44,
+		itemWidth: 603,
+		bar: {
+			...bar(605, 166, 44),
+			y: 207,
+			hidden: true
+		},
+		bind: bindIntroRow
+	});
+	const listImages = (n) => [
+		`AdventureGuide/list_${n}_normal.bmp`,
+		`AdventureGuide/list_${n}_press.bmp`,
+		`AdventureGuide/list_${n}_over.bmp`
+	];
+	_lists$2.quest = createList(q(".quest .list"), {
+		images: listImages(2),
+		rowHeight: 97,
+		itemWidth: 603,
+		bar: bar(619, 355),
+		bind: bindQuestRow,
+		onSelect: (row) => selectTarget("quest", row._target)
+	});
+	_lists$2.monster = createList(q(".monster .list"), {
+		images: listImages(3),
+		rowHeight: 128,
+		itemWidth: 603,
+		bar: bar(619, 355),
+		bind: bindMonsterRow,
+		onSelect: (row) => selectTarget("monster", row._target)
+	});
+	_lists$2.item = createList(q(".item .list"), {
+		images: listImages(3),
+		rowHeight: 128,
+		itemWidth: 603,
+		bar: bar(619, 355),
+		bind: bindItemRow,
+		onSelect: (row) => selectTarget("item", row._target),
+		onRightClick: (row, data) => showItem(data)
+	});
+}
+/** CUIIntro::BindContents */
+function bindIntroRow(row, contents) {
+	const title = el(row, "text title");
+	title.textContent = contents.first;
+	const desc = el(row, "text desc");
+	desc.textContent = contents.second;
+}
+/** BindQuestInfo */
+function bindQuestRow(row, data) {
+	const stamp = el(row, "stamp");
+	paint$1(stamp, "AdventureGuide/stamp_completed.bmp");
+	const titles = el(row, "viewer titles");
+	const lines = el(row, "viewer lines middle");
+	const status = el(row, "viewer status");
+	const tip = TipBoxManager.getTip(data.id);
+	setViewerLines(titles, data.type === GUIDE.DUNGEON ? dungeonTitleLines(tip, data.id) : questTitleLines(tip, data.id));
+	setViewerLines(lines, data.contents.values.map((text) => ({
+		text,
+		bold: true
+	})));
+	setViewerLines(status, [{ text: data.contents.second }]);
+	row._target = data.contents.first;
+	row._questId = data.type === GUIDE.EPISODE ? data.contents.questId : 0;
+	stamp.classList.toggle("shown", !!row._questId && _completedQuests.has(row._questId));
+}
+/** CUIMonster::BindMonster, CUIMonsterInfo::SetMonster */
+function bindMonsterRow(row, data) {
+	const canvas = el(row, "sprite", "canvas");
+	canvas.width = 124;
+	canvas.height = 124;
+	const name = el(row, "text name");
+	const details = el(row, "viewer details middle");
+	setViewerLines(el(row, "viewer values middle"), data.values.map((text) => ({ text })));
+	const mob = Navigation_default.findMobByTitle(data.name);
+	if (!mob) {
+		name.textContent = data.name;
+		row._target = data.name;
+		return;
+	}
+	name.textContent = mob.name;
+	row._target = mob.name;
+	setViewerLines(details, mobAttributeLines(mob, (id) => DB.getMessage(id)).map((line) => ({
+		text: line.text,
+		color: line.boss ? COLOR$9.BOSS : ""
+	})));
+	row._dispose = Navigation_default.renderMobSprite(canvas, mob, 124);
+}
+/** CUIItem::BindItem */
+function bindItemRow(row, data) {
+	const it = DB.getItemInfo(data.id) || {};
+	const picture = el(row, "picture");
+	if (it.identifiedResourceName) paint$1(picture, "collection/" + it.identifiedResourceName + ".bmp");
+	const name = el(row, "text name");
+	name.textContent = it.identifiedDisplayName || "";
+	const description = el(row, "viewer description middle");
+	const options = el(row, "viewer options bottom");
+	const sources = el(row, "viewer sources middle");
+	const status = (flag, yes, no) => ({
+		text: msg$3(flag ? yes : no),
+		color: flag ? COLOR$9.POSSIBLE : COLOR$9.IMPOSSIBLE
+	});
+	setViewerLines(options, [
+		status(data.entry.firstFlag, MSI$11.REFINING_POSSIBLE, MSI$11.REFINING_IMPOSSIBLE),
+		status(data.entry.secondFlag, MSI$11.ENCHANT_POSSIBLE, MSI$11.ENCHANT_IMPOSSIBLE),
+		status(data.entry.thirdFlag, MSI$11.GRADE_ENCHANT_POSSIBLE, MSI$11.GRADE_ENCHANT_IMPOSSIBLE)
+	]);
+	setViewerLines(description, itemDescriptionLines(it.identifiedDescriptionName).map((text) => ({ text })));
+	setViewerLines(sources, data.entry.values.map((text) => ({ text })));
+	row._target = data.entry.text;
+}
+/**
+* OnSelectQuest, OnSelectMonster, OnSelectItem: the row's target kept, the
+* page's buttons shown while there is one
+*/
+function selectTarget(page, target) {
+	_targets[page] = target || "";
+	const shown = !!_targets[page];
+	_root$14.querySelectorAll(`.${page} ui-button`).forEach((button) => button.classList.toggle("shown", shown));
+}
+/**
+* CUIItemInfo::OnRBtnDown: the item's description
+*/
+function showItem(data) {
+	if (ItemInfo_default.uid === data.id) ItemInfo_default.remove();
+	ItemInfo_default.append();
+	ItemInfo_default.uid = data.id;
+	ItemInfo_default.setItem({
+		ITID: data.id,
+		IsIdentified: true
+	});
+}
+/**
+* RequestNavigation (Find): the navigation to "map,x,y", to the map when
+* x or y is -1
+*
+* @param {string} target
+*/
+function requestNavigation(target) {
+	const where = parseNavigationTarget(target);
+	if (!where) return;
+	if (!Navigation_default.__active) Navigation_default.append();
+	const player = SessionStorage_default.Entity ? SessionStorage_default.Entity.position : [0, 0];
+	Navigation_default.navigateTo({
+		startMap: MapRenderer.currentMap,
+		startX: player[0] | 0,
+		startY: player[1] | 0,
+		endMap: where.map,
+		endX: where.mapOnly ? -1 : where.x,
+		endY: where.mapOnly ? -1 : where.y,
+		displayName: where.mapOnly ? where.map : `${where.map} (${where.x}, ${where.y})`,
+		mapOnly: where.mapOnly,
+		force: true
+	});
+}
+/**
+* SearchNavigation (Move): the map searched in the navigation window, then
+* the Private Airship to it. A quest whose map is not found (an indoor map)
+* is guided to instead.
+*
+* @param {string} target
+* @param {boolean} quest
+*/
+function searchNavigation(target, quest) {
+	const text = navigationSearchText(target);
+	if (!text) return;
+	const found = Navigation_default.searchFor(text, SEARCH.ALL);
+	if (!found && quest) {
+		requestNavigation(target);
+		ChatBox_default.addText(msg$3(MSI$11.CANNOT_MOVE_INDOOR_MAP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG);
+		return;
+	}
+	if (!found) return;
+	Navigation_default.onAirshipMove();
+}
+/**
+* CUIMonster::SearchNavigation (Navi): the monster searched in the
+* navigation window
+*
+* @param {string} name
+*/
+function searchMonster(name) {
+	if (name) Navigation_default.searchFor(name, SEARCH.MOB);
+}
+/**
+* CUICharacterInfo::OnInit
+*/
+function fillCharacter() {
+	const entity = SessionStorage_default.Entity;
+	if (!entity) return;
+	paint$1(q(".character .job"), `renewalparty/icon_jobs_${entity._job}.bmp`);
+	q(".character .level").textContent = `Lv. ${entity.clevel | 0}`;
+	q(".character .job-level").textContent = `Jv. ${entity.joblevel | 0}`;
+	q(".character .name").textContent = entity.display ? entity.display.name : "";
+}
+/**
+* CUIAdventureGuide::OnInit: a tab for each of the guide's menus, with the
+* sub tabs that have something for the level, the first tab chosen
+*/
+function createTabs$1() {
+	const level = characterLevel();
+	const job = SessionStorage_default.Entity ? SessionStorage_default.Entity._job : -1;
+	const items = q(".tabs .items");
+	items.innerHTML = "";
+	_tabs$2 = [];
+	_selectedTab = null;
+	Promise.all([
+		"AdventureGuide/tab_btn_normal.bmp",
+		"AdventureGuide/tab_btn_press.bmp",
+		"AdventureGuide/tab_btn_over.bmp",
+		"AdventureGuide/tab_btn_sub_normal.bmp",
+		"AdventureGuide/tab_btn_sub_press.bmp",
+		"AdventureGuide/tab_btn_sub_over.bmp"
+	].map(loadInterface)).then((images) => {
+		_tabImages = images;
+		_tabs$2.forEach(refreshTab);
+	});
+	for (const intro of AdventureGuideManager.getIntros()) {
+		const element = el(items, "tab");
+		element.style.height = "40px";
+		const label = el(element, "label");
+		label.textContent = intro.text;
+		const tab = {
+			type: intro.type,
+			title: intro.title,
+			page: PAGE_OF_TYPE[intro.type] || null,
+			element,
+			subTabs: [],
+			open: false,
+			hovered: false,
+			selectedSub: null
+		};
+		element.addEventListener("mouseenter", (event) => {
+			if (event.target === element) setHovered(tab);
+		});
+		element.addEventListener("mousedown", (event) => {
+			if (event.button === 0 && !event.target.closest(".subtab")) selectTab(tab);
+		});
+		_tabs$2.push(tab);
+		const details = Array.from(intro.details.entries()).sort((a, b) => a[0] - b[0]).filter(([id]) => AdventureGuideManager.isAvailable(intro.type, id, level, job));
+		if (!details.length) continue;
+		const list = el(element, "subtabs");
+		for (const [id, detail] of details) {
+			const sub = el(list, "subtab");
+			el(sub, "label").textContent = detail.text;
+			const stamp = el(sub, "stamp");
+			paint$1(stamp, "AdventureGuide/stamp_completed_sub.bmp");
+			const subTab = {
+				id,
+				questId: detail.questId,
+				element: sub,
+				stamp,
+				hovered: false
+			};
+			if (tab.type === GUIDE.EPISODE) {
+				const completed = _completedQuests.has(detail.questId);
+				stamp.classList.toggle("shown", completed);
+				if (!completed) _statusRequests.add(detail.questId);
+			}
+			sub.addEventListener("mouseenter", () => {
+				tab.subTabs.forEach((other) => other.hovered = other === subTab);
+				tab.subTabs.forEach((other) => refreshSubTab(tab, other));
+			});
+			sub.addEventListener("mousedown", (event) => {
+				if (event.button === 0) selectSubTab(tab, subTab);
+			});
+			tab.subTabs.push(subTab);
+		}
+	}
+	updateTabScroll();
+	if (_tabs$2.length) selectTab(_tabs$2[0]);
+	sendQuestStatusRequest();
+}
+function refreshTab(tab) {
+	const [normal, press, over] = _tabImages;
+	const bitmap = tab === _selectedTab ? press : tab.hovered ? over : normal;
+	tab.element.style.backgroundImage = bitmap ? `url(${bitmap.uri})` : "";
+	tab.subTabs.forEach((sub) => refreshSubTab(tab, sub));
+}
+function refreshSubTab(tab, sub) {
+	const [, , , normal, press, over] = _tabImages;
+	const bitmap = sub === tab.selectedSub ? press : sub.hovered ? over : normal;
+	sub.element.style.backgroundImage = bitmap ? `url(${bitmap.uri})` : "";
+}
+function setHovered(tab) {
+	_tabs$2.forEach((other) => {
+		other.hovered = other === tab;
+		refreshTab(other);
+	});
+}
+/** The tabs' heights, under their scroll bar (CUIListBox::UpdateScrollBar) */
+function updateTabScroll() {
+	const total = _tabs$2.reduce((sum, tab) => sum + 40 + (tab.open ? tab.subTabs.length * 26 : 0), 0);
+	_tabScroll.update(total, 372);
+}
+/**
+* CUIListBox<CUITab>::SelectItem: the other tabs closed, this one chosen;
+* choosing the chosen tab again opens or closes its sub tabs
+* (CUITab::SetSelected)
+*/
+function selectTab(tab) {
+	for (const other of _tabs$2) if (other !== tab) setTabSelected(other, false);
+	setTabSelected(tab, true);
+	const changed = _selectedTab !== tab;
+	_selectedTab = tab;
+	_tabs$2.forEach(refreshTab);
+	updateTabScroll();
+	if (changed) onSelectTab(tab);
+}
+function setTabSelected(tab, selected) {
+	const expand = selected && tab.subTabs.length > 0 && !tab.open;
+	tab.open = expand;
+	tab.element.classList.toggle("open", expand);
+	tab.element.style.height = 40 + (expand ? tab.subTabs.length * 26 : 0) + "px";
+	if (tab.page) q(".page." + tab.page).classList.toggle("shown", selected);
+}
+/**
+* CUIAdventureGuide::OnSelectTab: the tab's title, its first sub tab
+* chosen, its page loaded
+*/
+function onSelectTab(tab) {
+	q(".heading").textContent = tab.title;
+	if (!tab.page) return;
+	if (tab.subTabs.length) {
+		tab.selectedSub = tab.subTabs[0];
+		tab.subTabs.forEach((sub) => refreshSubTab(tab, sub));
+		loadPage(tab, tab.selectedSub.id);
+	} else loadPage(tab, 0);
+}
+/** CUITab::OnSelectSubTab */
+function selectSubTab(tab, sub) {
+	if (tab.selectedSub === sub) return;
+	tab.selectedSub = sub;
+	tab.subTabs.forEach((other) => refreshSubTab(tab, other));
+	loadPage(tab, sub.id);
+}
+/**
+* The pages' LoadPage
+*/
+function loadPage(tab, id) {
+	switch (tab.page) {
+		case "quest": {
+			const level = characterLevel();
+			const rows = AdventureGuideManager.getContentsList(tab.type, id, level).map((row) => ({
+				...row,
+				type: tab.type
+			}));
+			if (tab.type === GUIDE.EPISODE) rows.forEach((row) => {
+				if (!_completedQuests.has(row.contents.questId)) _statusRequests.add(row.contents.questId);
+			});
+			_lists$2.quest.setData(rows);
+			if (tab.type === GUIDE.EPISODE) sendQuestStatusRequest();
+			hideButtons("quest");
+			break;
+		}
+		case "item":
+			_lists$2.item.setData(AdventureGuideManager.getEntryList(tab.type, id).map((row) => ({
+				...row,
+				type: tab.type
+			})));
+			hideButtons("item");
+			break;
+		case "monster": hideButtons("monster");
+	}
+}
+function hideButtons(page) {
+	_root$14.querySelectorAll(`.${page} ui-button`).forEach((button) => button.classList.remove("shown"));
+}
+/**
+* CRenewQuestMgr::SendQuestStatusRequest: the episodes' quests not known
+* to be completed
+*/
+function sendQuestStatusRequest() {
+	if (PacketVerManager_default.value < QUEST_STATUS_PACKETVER || !_statusRequests.size) return;
+	const pkt = new PACKET.CZ.QUEST_STATUS_REQ();
+	pkt.questIds = Array.from(_statusRequests);
+	Network.sendPacket(pkt);
+}
+/** CUIAdventureGuide::MarkQuest */
+function markQuest(questId) {
+	for (const tab of _tabs$2) {
+		if (tab.type !== GUIDE.EPISODE) continue;
+		const sub = tab.subTabs.find((other) => other.questId === questId);
+		if (sub) sub.stamp.classList.add("shown");
+	}
+	const row = _lists$2.quest.rows().find((other) => other._questId === questId);
+	if (row) row.querySelector(".stamp").classList.add("shown");
+}
+var MSI$11, WIDTH$7, HEIGHT$14, QUEST_STATUS_PACKETVER, QUEST_STATE, PAGE_OF_TYPE, COLOR$9, AdventureGuide, _completedQuests, _statusRequests, _questsOf, _bitmaps$1, _viewerObserver, _root$14, _tabs$2, _selectedTab, _tabScroll, _lists$2, _targets, _tabImages, AdventureGuide_default;
+var init_AdventureGuide = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	init_SessionStorage();
+	init_Renderer();
+	init_MapRenderer();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_PacketVerManager();
+	init_UIManager();
+	init_GUIComponent();
+	init_ChatBox();
+	init_ItemInfo();
+	init_Navigation();
+	init_NavigationWindowModel();
+	init_TipBoxManager();
+	init_AdventureGuideManager();
+	init_TextMarkup();
+	init_TextLinks();
+	init_GuideScrollBar();
+	init_AdventureGuideText();
+	init_Elements();
+	init_AdventureGuide$2();
+	init_AdventureGuide$1();
+	MSI$11 = {
+		ADVENTURE_GUIDE: [4053, "Adventure Guide"],
+		REFINING_POSSIBLE: [4034, "Refineable"],
+		REFINING_IMPOSSIBLE: [4035, "Cannot be refined"],
+		ENCHANT_POSSIBLE: [4036, "Enchantable"],
+		ENCHANT_IMPOSSIBLE: [4037, "Cannot be enchanted"],
+		GRADE_ENCHANT_POSSIBLE: [4038, "Can be graded"],
+		GRADE_ENCHANT_IMPOSSIBLE: [4039, "Cannot be graded"],
+		CANNOT_MOVE_INDOOR_MAP: [4241, "You cannot move to an indoor map."]
+	};
+	WIDTH$7 = 750;
+	HEIGHT$14 = 468;
+	QUEST_STATUS_PACKETVER = 20230802;
+	QUEST_STATE = {
+		COMPLETED: 1,
+		UNKNOWN: 2
+	};
+	PAGE_OF_TYPE = {
+		[GUIDE.INTRO]: "intro",
+		[GUIDE.EPISODE]: "quest",
+		[GUIDE.MONSTER]: "monster",
+		[GUIDE.QUEST]: "quest",
+		[GUIDE.DUNGEON]: "quest",
+		[GUIDE.ITEM]: "item",
+		[GUIDE.EQUIPMENT]: "item"
+	};
+	COLOR$9 = {
+		POSSIBLE: "#6464c8",
+		IMPOSSIBLE: "#c86464",
+		BOSS: "#ff6464"
+	};
+	AdventureGuide = new GUIComponent("AdventureGuide", AdventureGuide_default$1 + LINK_CSS);
+	AdventureGuide.render = () => AdventureGuide_default$2;
+	_completedQuests = /* @__PURE__ */ new Set();
+	_statusRequests = /* @__PURE__ */ new Set();
+	_questsOf = null;
+	_bitmaps$1 = /* @__PURE__ */ new Map();
+	_viewerObserver = null;
+	_root$14 = null;
+	_tabs$2 = [];
+	_selectedTab = null;
+	_tabScroll = null;
+	_lists$2 = {};
+	_targets = {};
+	AdventureGuide.init = function init() {
+		_root$14 = this.getRoot();
+		this.draggable(q(".titlebar"));
+		paint$1(q(".background"), "AdventureGuide/bg_guide.bmp");
+		paint$1(q(".titlebar .left"), "basic_interface/titlebar_left.bmp");
+		paint$1(q(".titlebar .mid"), "basic_interface/titlebar_mid.bmp");
+		paint$1(q(".titlebar .right"), "basic_interface/titlebar_right.bmp");
+		paint$1(q(".intro .banner"), "AdventureGuide/bg_banner.bmp");
+		q(".titlebar .close").addEventListener("click", () => this.close());
+		_root$14.addEventListener("click", (event) => onLinkClick(event));
+		_root$14.addEventListener("contextmenu", (event) => event.preventDefault());
+		q(".quest .find").addEventListener("click", () => requestNavigation(_targets.quest));
+		q(".quest .move").addEventListener("click", () => searchNavigation(_targets.quest, true));
+		q(".item .find").addEventListener("click", () => requestNavigation(_targets.item));
+		q(".item .move").addEventListener("click", () => searchNavigation(_targets.item, false));
+		q(".monster .navi").addEventListener("click", () => searchMonster(_targets.monster));
+	};
+	_tabImages = [];
+	/**
+	* CGameMode::ReceiveQuestStates: completed quests get their stamp
+	*
+	* @param {Array<{questId: number, state: number}>} states
+	*/
+	AdventureGuide.onQuestStates = function onQuestStates(states) {
+		checkCharacter();
+		for (const { questId, state } of states) if (state === QUEST_STATE.COMPLETED) {
+			_completedQuests.add(questId);
+			_statusRequests.delete(questId);
+			if (this.__active) markQuest(questId);
+		} else if (state === QUEST_STATE.UNKNOWN) _statusRequests.delete(questId);
+	};
+	/**
+	* Open: centred (CUIAdventureGuide::Initialize), filled for the character
+	*/
+	AdventureGuide.open = async function open() {
+		const charset = DB.userCharpage || null;
+		const [ok] = await Promise.all([AdventureGuideManager.load({ charset }), TipBoxManager.load(void 0, { charset })]);
+		if (!ok || this.__active) return;
+		checkCharacter();
+		this.append();
+		const width = Renderer.width || window.innerWidth;
+		const height = Renderer.height || window.innerHeight;
+		this._host.style.left = `${Math.trunc((width - WIDTH$7) / 2)}px`;
+		this._host.style.top = `${Math.trunc((height - HEIGHT$14) / 2)}px`;
+		q(".titlebar .title").textContent = msg$3(MSI$11.ADVENTURE_GUIDE);
+		_root$14.querySelectorAll(".page .list").forEach((list) => list.innerHTML = "");
+		_root$14.querySelectorAll(".guide-scroll").forEach((bar) => bar.remove());
+		_lists$2 = {};
+		_targets = {};
+		createPages();
+		_tabScroll = createScrollBar(q(".tabs"), {
+			x: 0,
+			y: 0,
+			width: 8,
+			height: 372,
+			step: 20,
+			bitmap: loadInterface,
+			onChange: (position) => {
+				q(".tabs .items").style.top = -position + "px";
+			}
+		});
+		q(".tabs").onwheel = (event) => {
+			event.preventDefault();
+			_tabScroll.wheel(event.deltaY < 0 ? 1 : -1);
+		};
+		fillCharacter();
+		const texts = AdventureGuideManager.getIntroTexts();
+		_lists$2.intro.setData(texts);
+		const news = AdventureGuideManager.tables.introPage.title;
+		const newsElement = q(".intro .news");
+		newsElement.style.backgroundImage = "";
+		if (news) loadBitmap$1(textureFile(news)).then((bitmap) => {
+			newsElement.style.backgroundImage = bitmap ? `url(${bitmap.uri})` : "";
+		});
+		_lists$2.monster.setData(AdventureGuideManager.getEpisodeList(characterLevel()));
+		createTabs$1();
+	};
+	/**
+	* CloseWindow(WID_ADVENTUREGUIDE)
+	*/
+	AdventureGuide.close = function close() {
+		this.remove();
+	};
+	AdventureGuide.onRemove = function onRemove() {
+		Object.values(_lists$2).forEach((list) => list.clear());
+		_tabs$2 = [];
+		_selectedTab = null;
+	};
+	/**
+	* MENUICON_ADVENTURE_GUIDE: ToggleWindow
+	*/
+	AdventureGuide.toggle = function toggle() {
+		if (this.__active) this.close();
+		else this.open();
+	};
+	/**
+	* Whether the client data has a guide (CAdventureGuideMgr::Create), read
+	* once per client data on the first map
+	*
+	* @return {Promise<boolean>}
+	*/
+	AdventureGuide.hasGuide = function hasGuide() {
+		return AdventureGuideManager.load({ charset: DB.userCharpage || null });
+	};
+	AdventureGuide.WIDTH = WIDTH$7;
+	AdventureGuide.HEIGHT = HEIGHT$14;
+	AdventureGuide_default = UIManager.addComponent(AdventureGuide);
 }));
 // src/UI/Components/BasicInfo/BasicInfoCommon.js
 function createBasicInfo(config) {
@@ -255243,7 +255907,10 @@ function createBasicInfo(config) {
 			case "tipbox":
 				TipBox_default.toggle();
 				break;
-			case "agency": if (PacketVerManager_default.value >= 20191204) AdventurerAgency_default.toggle();
+			case "agency":
+				if (PacketVerManager_default.value >= 20191204) AdventurerAgency_default.toggle();
+				break;
+			case "adventureguide": AdventureGuide_default.toggle();
 		}
 	}
 	/**
@@ -255328,10 +255995,18 @@ function createBasicInfo(config) {
 				} else if (buttons) buttons.style.display = _preferences.buttons ? "" : "none";
 			} else if (miniLayout && buttons) buttons.style.display = "";
 		}
-		(PacketVerManager_default.value >= 20191204 ? hideIds : hideIds.concat("agency")).forEach((id) => {
+		const hidden = PacketVerManager_default.value >= 20191204 ? hideIds : hideIds.concat("agency");
+		hidden.forEach((id) => {
 			const el = root.querySelector(`#${id}`);
 			if (el) el.style.display = "none";
 		});
+		const guideButton = root.querySelector("#adventureguide");
+		if (guideButton) {
+			guideButton.style.display = "none";
+			AdventureGuide_default.hasGuide().then((found) => {
+				if (found && !hidden.includes("adventureguide")) guideButton.style.display = "";
+			});
+		}
 	};
 	/**
 	* Once remove, save preferences
@@ -255564,6 +256239,7 @@ var init_BasicInfoCommon = __esmMin((() => {
 	init_EntryQueue$1();
 	init_TipBox();
 	init_AdventurerAgency();
+	init_AdventureGuide();
 }));
 // src/UI/Components/BasicInfo/BasicInfoV1/BasicInfoV1.js
 var BasicInfoV1_default;
@@ -255655,7 +256331,7 @@ var init_BasicInfoV3 = __esmMin((() => {
 // src/UI/Components/BasicInfo/BasicInfoV4/BasicInfoV4.html?raw
 var BasicInfoV4_default$2;
 var init_BasicInfoV4$2 = __esmMin((() => {
-	BasicInfoV4_default$2 = "<div\r\n	id=\"BasicInfoV4\"\r\n	class=\"large\"\r\n	data-background=\"basic_interface/basewin_bg2.bmp\"\r\n	data-preload=\"basic_interface/gzered_left.bmp;basic_interface/gzered_mid.bmp;basic_interface/gzered_right.bmp;basic_interface/gzeblue_left.bmp;basic_interface/gzeblue_mid.bmp;basic_interface/gzeblue_right.bmp\"\r\n>\r\n	<div class=\"topbar\">\r\n		<button\r\n			class=\"left\"\r\n			data-background=\"basic_interface/sys_base_off.bmp\"\r\n			data-hover=\"basic_interface/sys_base_on.bmp\"\r\n		></button>\r\n		<button\r\n			class=\"right\"\r\n			data-background=\"basic_interface/sys_mini_off.bmp\"\r\n			data-hover=\"basic_interface/sys_mini_on.bmp\"\r\n		></button>\r\n	</div>\r\n\r\n	<!-- LARGE INTERFACE -->\r\n	<div class=\"large\">\r\n		<div class=\"title\" data-text=\"238\">Basic Information</div>\r\n		<div class=\"name\"><span class=\"name_value\"></span></div>\r\n		<div class=\"job\"><span class=\"job_value\"></span></div>\r\n\r\n		<div class=\"hp_title\">HP</div>\r\n		<div class=\"hp_bar\">\r\n			<div class=\"hp_bar_left\"></div>\r\n			<div class=\"hp_bar_middle\"></div>\r\n			<div class=\"hp_bar_right\"></div>\r\n			<div class=\"hp_bar_perc\"><span class=\"hp_value\"></span> / <span class=\"hp_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"hp_perc\"></div>\r\n\r\n		<div class=\"sp_title\">SP</div>\r\n		<div class=\"sp_bar\">\r\n			<div class=\"sp_bar_left\"></div>\r\n			<div class=\"sp_bar_middle\"></div>\r\n			<div class=\"sp_bar_right\"></div>\r\n			<div class=\"sp_bar_perc\"><span class=\"sp_value\"></span> / <span class=\"sp_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"sp_perc\"></div>\r\n\r\n		<div class=\"blvl\">Base Lv. <span class=\"blvl_value\"></span></div>\r\n		<div class=\"bexp\">\r\n			<div></div>\r\n		</div>\r\n\r\n		<div class=\"jlvl\">Job Lv. <span class=\"jlvl_value\"></span></div>\r\n		<div class=\"jexp\">\r\n			<div></div>\r\n		</div>\r\n\r\n		<div class=\"extra\">\r\n			<span class=\"weight\"\r\n				>Weight : <span class=\"weight_value\">0</span> / <span class=\"weight_total\">0</span></span\r\n			>\r\n			Zeny : <span class=\"zeny_value\">0</span>\r\n		</div>\r\n	</div>\r\n\r\n	<!-- SMALL INTERFACE -->\r\n	<div class=\"small\">\r\n		<div class=\"line1 name_value\"></div>\r\n		<div class=\"line2\">\r\n			Lv.<span class=\"blvl_value\"></span> / <span class=\"job_value\"></span> / Lv.<span class=\"jlvl_value\"></span>\r\n			/ Exp. <span class=\"bexp_value\"></span>\r\n		</div>\r\n		<div class=\"line3\">\r\n			HP. <span class=\"hp_value\"></span> / <span class=\"hp_max_value\"></span> | SP.\r\n			<span class=\"sp_value\"></span> / <span class=\"sp_max_value\"></span>\r\n		</div>\r\n	</div>\r\n\r\n	<button\r\n		id=\"btn_open\"\r\n		class=\"btn_open bt_menu toggle_btns\"\r\n		data-background=\"menu_icon/bt_menu_normal.bmp\"\r\n		data-hover=\"menu_icon/bt_menu_over.bmp\"\r\n		data-down=\"menu_icon/bt_menu_press.bmp\"\r\n	></button>\r\n	<button\r\n		id=\"btn_close\"\r\n		class=\"btn_close bt_menu toggle_btns\"\r\n		data-background=\"menu_icon/bt_menu_close_normal.bmp\"\r\n		data-hover=\"menu_icon/bt_menu_close_over.bmp\"\r\n		data-down=\"menu_icon/bt_menu_close_press.bmp\"\r\n	></button>\r\n\r\n	<!-- BUTTONS -->\r\n	<div class=\"buttons\" data-background=\"menu_icon/bg_menu.tga\">\r\n		<button\r\n			id=\"info\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_status.bmp\"\r\n			data-down=\"menu_icon/bt_status_press.bmp\"\r\n		>\r\n			<span class=\"name\">Status (Alt + A)</span>\r\n		</button>\r\n		<button\r\n			id=\"equip\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_equip.bmp\"\r\n			data-down=\"menu_icon/bt_equip_press.bmp\"\r\n		>\r\n			<span class=\"name\">Equip (Alt + Q)</span>\r\n		</button>\r\n		<button\r\n			id=\"item\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_item.bmp\"\r\n			data-down=\"menu_icon/bt_item_press.bmp\"\r\n		>\r\n			<div\r\n				class=\"btn_overlay\"\r\n				data-background=\"menu_icon/bt_item_new.bmp\"\r\n				data-down=\"menu_icon/bt_item_new_press.bmp\"\r\n			></div>\r\n			<span class=\"name\">Inventory (Alt + E)</span>\r\n		</button>\r\n		<button\r\n			id=\"skill\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_skill.bmp\"\r\n			data-down=\"menu_icon/bt_skill_press.bmp\"\r\n		>\r\n			<span class=\"name\">SkillTree (Alt + S)</span>\r\n		</button>\r\n		<button\r\n			id=\"party\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_party.bmp\"\r\n			data-down=\"menu_icon/bt_party_press.bmp\"\r\n		>\r\n			<span class=\"name\">Party (Alt + Z)</span>\r\n		</button>\r\n		<button\r\n			id=\"guild\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_guild.bmp\"\r\n			data-down=\"menu_icon/bt_guild_press.bmp\"\r\n		>\r\n			<span class=\"name\">Guild (Alt + G)</span>\r\n		</button>\r\n		<button\r\n			id=\"battle\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_battle.bmp\"\r\n			data-down=\"menu_icon/bt_battle_press.bmp\"\r\n		>\r\n			<span class=\"name\">Battleground</span>\r\n		</button>\r\n		<button\r\n			id=\"quest\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_quest.bmp\"\r\n			data-down=\"menu_icon/bt_quest_press.bmp\"\r\n		>\r\n			<span class=\"name\">Quest List (Alt + U)</span>\r\n		</button>\r\n		<button\r\n			id=\"map\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_map.bmp\"\r\n			data-down=\"menu_icon/bt_map_press.bmp\"\r\n		>\r\n			<span class=\"name\">World Map (Ctrl + ')</span>\r\n		</button>\r\n		<button\r\n			id=\"navigation\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_navigation.bmp\"\r\n			data-down=\"menu_icon/bt_navigation_press.bmp\"\r\n		>\r\n			<span class=\"name\">Navigation</span>\r\n		</button>\r\n		<button\r\n			id=\"option\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_option.bmp\"\r\n			data-down=\"menu_icon/bt_option_press.bmp\"\r\n		>\r\n			<span class=\"name\">Option (Esc)</span>\r\n		</button>\r\n		<button\r\n			id=\"bank\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_bank.bmp\"\r\n			data-down=\"menu_icon/bt_bank_press.bmp\"\r\n		>\r\n			<span class=\"name\">Bank (Ctrl + B)</span>\r\n		</button>\r\n		<button\r\n			id=\"replay\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_rec.bmp\"\r\n			data-down=\"menu_icon/bt_rec_press.bmp\"\r\n		>\r\n			<span class=\"name\">Replay</span>\r\n		</button>\r\n		<button\r\n			id=\"mail\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_mail.bmp\"\r\n			data-down=\"menu_icon/bt_mail_press.bmp\"\r\n		>\r\n			<span class=\"name\">Mail</span>\r\n		</button>\r\n		<button\r\n			id=\"achievment\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_achievement.bmp\"\r\n			data-down=\"menu_icon/bt_achievement_press.bmp\"\r\n		>\r\n			<span class=\"name\">Achievement</span>\r\n		</button>\r\n		<button\r\n			id=\"tipbox\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_tip.bmp\"\r\n			data-down=\"menu_icon/bt_tip_press.bmp\"\r\n		>\r\n			<span class=\"name\">Tipbox (Alt + D)</span>\r\n		</button>\r\n		<button\r\n			id=\"shortcut\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_keyboard.bmp\"\r\n			data-down=\"menu_icon/bt_keyboard_press.bmp\"\r\n		>\r\n			<span class=\"name\">ShortCut Description</span>\r\n		</button>\r\n		<button\r\n			id=\"attendance\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_attendance.bmp\"\r\n			data-down=\"menu_icon/bt_attendance_press.bmp\"\r\n		>\r\n			<span class=\"name\">Attendance Check</span>\r\n		</button>\r\n		<button\r\n			id=\"agency\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_adventureragency.bmp\"\r\n			data-down=\"menu_icon/bt_adventureragency_press.bmp\"\r\n		>\r\n			<span class=\"name\">Adventurer's Agency (Ctrl + Z)</span>\r\n		</button>\r\n		<!--<button class=\"reputation\" data-background=\"menu_icon/\" data-hover=\"menu_icon/\" data-down=\"menu_icon/\"></button> -->\r\n	</div>\r\n</div>\r\n";
+	BasicInfoV4_default$2 = "<div\r\n	id=\"BasicInfoV4\"\r\n	class=\"large\"\r\n	data-background=\"basic_interface/basewin_bg2.bmp\"\r\n	data-preload=\"basic_interface/gzered_left.bmp;basic_interface/gzered_mid.bmp;basic_interface/gzered_right.bmp;basic_interface/gzeblue_left.bmp;basic_interface/gzeblue_mid.bmp;basic_interface/gzeblue_right.bmp\"\r\n>\r\n	<div class=\"topbar\">\r\n		<button\r\n			class=\"left\"\r\n			data-background=\"basic_interface/sys_base_off.bmp\"\r\n			data-hover=\"basic_interface/sys_base_on.bmp\"\r\n		></button>\r\n		<button\r\n			class=\"right\"\r\n			data-background=\"basic_interface/sys_mini_off.bmp\"\r\n			data-hover=\"basic_interface/sys_mini_on.bmp\"\r\n		></button>\r\n	</div>\r\n\r\n	<!-- LARGE INTERFACE -->\r\n	<div class=\"large\">\r\n		<div class=\"title\" data-text=\"238\">Basic Information</div>\r\n		<div class=\"name\"><span class=\"name_value\"></span></div>\r\n		<div class=\"job\"><span class=\"job_value\"></span></div>\r\n\r\n		<div class=\"hp_title\">HP</div>\r\n		<div class=\"hp_bar\">\r\n			<div class=\"hp_bar_left\"></div>\r\n			<div class=\"hp_bar_middle\"></div>\r\n			<div class=\"hp_bar_right\"></div>\r\n			<div class=\"hp_bar_perc\"><span class=\"hp_value\"></span> / <span class=\"hp_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"hp_perc\"></div>\r\n\r\n		<div class=\"sp_title\">SP</div>\r\n		<div class=\"sp_bar\">\r\n			<div class=\"sp_bar_left\"></div>\r\n			<div class=\"sp_bar_middle\"></div>\r\n			<div class=\"sp_bar_right\"></div>\r\n			<div class=\"sp_bar_perc\"><span class=\"sp_value\"></span> / <span class=\"sp_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"sp_perc\"></div>\r\n\r\n		<div class=\"blvl\">Base Lv. <span class=\"blvl_value\"></span></div>\r\n		<div class=\"bexp\">\r\n			<div></div>\r\n		</div>\r\n\r\n		<div class=\"jlvl\">Job Lv. <span class=\"jlvl_value\"></span></div>\r\n		<div class=\"jexp\">\r\n			<div></div>\r\n		</div>\r\n\r\n		<div class=\"extra\">\r\n			<span class=\"weight\"\r\n				>Weight : <span class=\"weight_value\">0</span> / <span class=\"weight_total\">0</span></span\r\n			>\r\n			Zeny : <span class=\"zeny_value\">0</span>\r\n		</div>\r\n	</div>\r\n\r\n	<!-- SMALL INTERFACE -->\r\n	<div class=\"small\">\r\n		<div class=\"line1 name_value\"></div>\r\n		<div class=\"line2\">\r\n			Lv.<span class=\"blvl_value\"></span> / <span class=\"job_value\"></span> / Lv.<span class=\"jlvl_value\"></span>\r\n			/ Exp. <span class=\"bexp_value\"></span>\r\n		</div>\r\n		<div class=\"line3\">\r\n			HP. <span class=\"hp_value\"></span> / <span class=\"hp_max_value\"></span> | SP.\r\n			<span class=\"sp_value\"></span> / <span class=\"sp_max_value\"></span>\r\n		</div>\r\n	</div>\r\n\r\n	<button\r\n		id=\"btn_open\"\r\n		class=\"btn_open bt_menu toggle_btns\"\r\n		data-background=\"menu_icon/bt_menu_normal.bmp\"\r\n		data-hover=\"menu_icon/bt_menu_over.bmp\"\r\n		data-down=\"menu_icon/bt_menu_press.bmp\"\r\n	></button>\r\n	<button\r\n		id=\"btn_close\"\r\n		class=\"btn_close bt_menu toggle_btns\"\r\n		data-background=\"menu_icon/bt_menu_close_normal.bmp\"\r\n		data-hover=\"menu_icon/bt_menu_close_over.bmp\"\r\n		data-down=\"menu_icon/bt_menu_close_press.bmp\"\r\n	></button>\r\n\r\n	<!-- BUTTONS -->\r\n	<div class=\"buttons\" data-background=\"menu_icon/bg_menu.tga\">\r\n		<button\r\n			id=\"info\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_status.bmp\"\r\n			data-down=\"menu_icon/bt_status_press.bmp\"\r\n		>\r\n			<span class=\"name\">Status (Alt + A)</span>\r\n		</button>\r\n		<button\r\n			id=\"equip\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_equip.bmp\"\r\n			data-down=\"menu_icon/bt_equip_press.bmp\"\r\n		>\r\n			<span class=\"name\">Equip (Alt + Q)</span>\r\n		</button>\r\n		<button\r\n			id=\"item\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_item.bmp\"\r\n			data-down=\"menu_icon/bt_item_press.bmp\"\r\n		>\r\n			<div\r\n				class=\"btn_overlay\"\r\n				data-background=\"menu_icon/bt_item_new.bmp\"\r\n				data-down=\"menu_icon/bt_item_new_press.bmp\"\r\n			></div>\r\n			<span class=\"name\">Inventory (Alt + E)</span>\r\n		</button>\r\n		<button\r\n			id=\"skill\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_skill.bmp\"\r\n			data-down=\"menu_icon/bt_skill_press.bmp\"\r\n		>\r\n			<span class=\"name\">SkillTree (Alt + S)</span>\r\n		</button>\r\n		<button\r\n			id=\"party\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_party.bmp\"\r\n			data-down=\"menu_icon/bt_party_press.bmp\"\r\n		>\r\n			<span class=\"name\">Party (Alt + Z)</span>\r\n		</button>\r\n		<button\r\n			id=\"guild\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_guild.bmp\"\r\n			data-down=\"menu_icon/bt_guild_press.bmp\"\r\n		>\r\n			<span class=\"name\">Guild (Alt + G)</span>\r\n		</button>\r\n		<button\r\n			id=\"battle\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_battle.bmp\"\r\n			data-down=\"menu_icon/bt_battle_press.bmp\"\r\n		>\r\n			<span class=\"name\">Battleground</span>\r\n		</button>\r\n		<button\r\n			id=\"quest\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_quest.bmp\"\r\n			data-down=\"menu_icon/bt_quest_press.bmp\"\r\n		>\r\n			<span class=\"name\">Quest List (Alt + U)</span>\r\n		</button>\r\n		<button\r\n			id=\"map\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_map.bmp\"\r\n			data-down=\"menu_icon/bt_map_press.bmp\"\r\n		>\r\n			<span class=\"name\">World Map (Ctrl + ')</span>\r\n		</button>\r\n		<button\r\n			id=\"navigation\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_navigation.bmp\"\r\n			data-down=\"menu_icon/bt_navigation_press.bmp\"\r\n		>\r\n			<span class=\"name\">Navigation</span>\r\n		</button>\r\n		<button\r\n			id=\"option\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_option.bmp\"\r\n			data-down=\"menu_icon/bt_option_press.bmp\"\r\n		>\r\n			<span class=\"name\">Option (Esc)</span>\r\n		</button>\r\n		<button\r\n			id=\"bank\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_bank.bmp\"\r\n			data-down=\"menu_icon/bt_bank_press.bmp\"\r\n		>\r\n			<span class=\"name\">Bank (Ctrl + B)</span>\r\n		</button>\r\n		<button\r\n			id=\"replay\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_rec.bmp\"\r\n			data-down=\"menu_icon/bt_rec_press.bmp\"\r\n		>\r\n			<span class=\"name\">Replay</span>\r\n		</button>\r\n		<button\r\n			id=\"mail\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_mail.bmp\"\r\n			data-down=\"menu_icon/bt_mail_press.bmp\"\r\n		>\r\n			<span class=\"name\">Mail</span>\r\n		</button>\r\n		<button\r\n			id=\"achievment\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_achievement.bmp\"\r\n			data-down=\"menu_icon/bt_achievement_press.bmp\"\r\n		>\r\n			<span class=\"name\">Achievement</span>\r\n		</button>\r\n		<button\r\n			id=\"tipbox\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_tip.bmp\"\r\n			data-down=\"menu_icon/bt_tip_press.bmp\"\r\n		>\r\n			<span class=\"name\">Tipbox (Alt + D)</span>\r\n		</button>\r\n		<button\r\n			id=\"shortcut\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_keyboard.bmp\"\r\n			data-down=\"menu_icon/bt_keyboard_press.bmp\"\r\n		>\r\n			<span class=\"name\">ShortCut Description</span>\r\n		</button>\r\n		<button\r\n			id=\"attendance\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_attendance.bmp\"\r\n			data-down=\"menu_icon/bt_attendance_press.bmp\"\r\n		>\r\n			<span class=\"name\">Attendance Check</span>\r\n		</button>\r\n		<button\r\n			id=\"agency\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_adventureragency.bmp\"\r\n			data-down=\"menu_icon/bt_adventureragency_press.bmp\"\r\n		>\r\n			<span class=\"name\">Adventurer's Agency (Ctrl + Z)</span>\r\n		</button>\r\n		<button\r\n			id=\"adventureguide\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_adventureguide.bmp\"\r\n			data-down=\"menu_icon/bt_adventureguide_press.bmp\"\r\n		>\r\n			<span class=\"name\">Adventure Guide</span>\r\n		</button>\r\n		<!--<button class=\"reputation\" data-background=\"menu_icon/\" data-hover=\"menu_icon/\" data-down=\"menu_icon/\"></button> -->\r\n	</div>\r\n</div>\r\n";
 }));
 // src/UI/Components/BasicInfo/BasicInfoV4/BasicInfoV4.css?raw
 var BasicInfoV4_default$1;
@@ -255689,7 +256365,7 @@ var init_BasicInfoV4 = __esmMin((() => {
 // src/UI/Components/BasicInfo/BasicInfoV5/BasicInfoV5.html?raw
 var BasicInfoV5_default$2;
 var init_BasicInfoV5$2 = __esmMin((() => {
-	BasicInfoV5_default$2 = "<div\r\n	id=\"BasicInfoV5\"\r\n	class=\"large\"\r\n	data-background=\"basic_interface/w_basewin_bg2.bmp\"\r\n	data-preload=\"basic_interface/gzered_left.bmp;basic_interface/gzered_mid.bmp;basic_interface/gzered_right.bmp;basic_interface/gzeblue_left.bmp;basic_interface/gzeblue_mid.bmp;basic_interface/gzeblue_right.bmp\"\r\n>\r\n	<div class=\"topbar\">\r\n		<button\r\n			class=\"left\"\r\n			data-background=\"basic_interface/sys_base_off.bmp\"\r\n			data-hover=\"basic_interface/sys_base_on.bmp\"\r\n		></button>\r\n		<button\r\n			class=\"right\"\r\n			data-background=\"basic_interface/sys_mini_off.bmp\"\r\n			data-hover=\"basic_interface/sys_mini_on.bmp\"\r\n		></button>\r\n	</div>\r\n\r\n	<!-- LARGE INTERFACE -->\r\n	<div class=\"large\">\r\n		<div class=\"title\" data-text=\"238\">Basic Information</div>\r\n		<div class=\"name\"><span class=\"name_value\"></span></div>\r\n		<div class=\"job\"><span class=\"job_value\"></span></div>\r\n\r\n		<div class=\"hp_title\">HP</div>\r\n		<div class=\"hp_bar\">\r\n			<div class=\"hp_bar_left\"></div>\r\n			<div class=\"hp_bar_middle\"></div>\r\n			<div class=\"hp_bar_right\"></div>\r\n			<div class=\"hp_bar_perc\"><span class=\"hp_value\"></span> / <span class=\"hp_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"hp_perc\"></div>\r\n\r\n		<div class=\"sp_title\">SP</div>\r\n		<div class=\"sp_bar\">\r\n			<div class=\"sp_bar_left\"></div>\r\n			<div class=\"sp_bar_middle\"></div>\r\n			<div class=\"sp_bar_right\"></div>\r\n			<div class=\"sp_bar_perc\"><span class=\"sp_value\"></span> / <span class=\"sp_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"sp_perc\"></div>\r\n\r\n		<div class=\"ap_title\">AP</div>\r\n		<div class=\"ap_bar\">\r\n			<div class=\"ap_bar_left\"></div>\r\n			<div class=\"ap_bar_middle\"></div>\r\n			<div class=\"ap_bar_right\"></div>\r\n			<div class=\"ap_bar_perc\"><span class=\"ap_value\"></span> / <span class=\"ap_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"ap_perc\"></div>\r\n\r\n		<div class=\"blvl\">Base Lv. <span class=\"blvl_value\"></span></div>\r\n		<div class=\"bexp\">\r\n			<div></div>\r\n		</div>\r\n\r\n		<div class=\"jlvl\">Job Lv. <span class=\"jlvl_value\"></span></div>\r\n		<div class=\"jexp\">\r\n			<div></div>\r\n		</div>\r\n\r\n		<div class=\"extra\">\r\n			<span class=\"weight\"\r\n				>Weight : <span class=\"weight_value\">0</span> / <span class=\"weight_total\">0</span></span\r\n			>\r\n			Zeny : <span class=\"zeny_value\">0</span>\r\n		</div>\r\n	</div>\r\n\r\n	<!-- SMALL INTERFACE -->\r\n	<div class=\"small\">\r\n		<div class=\"line1 name_value\"></div>\r\n		<div class=\"info-container\">\r\n			<div class=\"line2\">\r\n				Lv.<span class=\"blvl_value\"></span> / <span class=\"job_value\"></span> / Lv.<span\r\n					class=\"jlvl_value\"\r\n				></span>\r\n			</div>\r\n			<div class=\"line3\">\r\n				<span class=\"hpcontainer\">HP. <span class=\"hp_value\"></span> / <span class=\"hp_max_value\"></span></span\r\n				><span class=\"expcontainer\">| Exp. <span class=\"bexp_value\"></span></span>\r\n			</div>\r\n			<div class=\"line4\">\r\n				<span class=\"spcontainer\">SP. <span class=\"sp_value\"></span> / <span class=\"sp_max_value\"></span></span\r\n				><span class=\"apcontainer\"\r\n					>| AP. <span class=\"ap_value\"></span> / <span class=\"ap_max_value\"></span\r\n				></span>\r\n			</div>\r\n		</div>\r\n	</div>\r\n\r\n	<button\r\n		id=\"btn_open\"\r\n		class=\"btn_open bt_menu toggle_btns\"\r\n		data-background=\"menu_icon/bt_menu_normal.bmp\"\r\n		data-hover=\"menu_icon/bt_menu_over.bmp\"\r\n		data-down=\"menu_icon/bt_menu_press.bmp\"\r\n	></button>\r\n	<button\r\n		id=\"btn_close\"\r\n		class=\"btn_close bt_menu toggle_btns\"\r\n		data-background=\"menu_icon/bt_menu_close_normal.bmp\"\r\n		data-hover=\"menu_icon/bt_menu_close_over.bmp\"\r\n		data-down=\"menu_icon/bt_menu_close_press.bmp\"\r\n	></button>\r\n\r\n	<!-- BUTTONS -->\r\n	<div class=\"buttons\" data-background=\"menu_icon/bg_menu.tga\">\r\n		<div\r\n			id=\"info\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_status.bmp\"\r\n			data-down=\"menu_icon/bt_status_press.bmp\"\r\n		>\r\n			<span class=\"name\">Status (Alt + A)</span>\r\n		</div>\r\n		<div\r\n			id=\"equip\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_equip.bmp\"\r\n			data-down=\"menu_icon/bt_equip_press.bmp\"\r\n		>\r\n			<span class=\"name\">Equip (Alt + Q)</span>\r\n		</div>\r\n		<div\r\n			id=\"item\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_item.bmp\"\r\n			data-down=\"menu_icon/bt_item_press.bmp\"\r\n		>\r\n			<div\r\n				class=\"btn_overlay\"\r\n				data-background=\"menu_icon/bt_item_new.bmp\"\r\n				data-down=\"menu_icon/bt_item_new_press.bmp\"\r\n			></div>\r\n			<span class=\"name\">Inventory (Alt + E)</span>\r\n		</div>\r\n		<div\r\n			id=\"skill\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_skill.bmp\"\r\n			data-down=\"menu_icon/bt_skill_press.bmp\"\r\n		>\r\n			<span class=\"name\">SkillTree (Alt + S)</span>\r\n		</div>\r\n		<div\r\n			id=\"party\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_party.bmp\"\r\n			data-down=\"menu_icon/bt_party_press.bmp\"\r\n		>\r\n			<span class=\"name\">Party (Alt + Z)</span>\r\n		</div>\r\n		<div\r\n			id=\"guild\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_guild.bmp\"\r\n			data-down=\"menu_icon/bt_guild_press.bmp\"\r\n		>\r\n			<span class=\"name\">Guild (Alt + G)</span>\r\n		</div>\r\n		<div\r\n			id=\"battle\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_battle.bmp\"\r\n			data-down=\"menu_icon/bt_battle_press.bmp\"\r\n		>\r\n			<span class=\"name\">Battleground</span>\r\n		</div>\r\n		<div\r\n			id=\"quest\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_quest.bmp\"\r\n			data-down=\"menu_icon/bt_quest_press.bmp\"\r\n		>\r\n			<span class=\"name\">Quest List (Alt + U)</span>\r\n		</div>\r\n		<div\r\n			id=\"map\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_map.bmp\"\r\n			data-down=\"menu_icon/bt_map_press.bmp\"\r\n		>\r\n			<span class=\"name\">World Map (Ctrl + ')</span>\r\n		</div>\r\n		<div\r\n			id=\"navigation\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_navigation.bmp\"\r\n			data-down=\"menu_icon/bt_navigation_press.bmp\"\r\n		>\r\n			<span class=\"name\">Navigation</span>\r\n		</div>\r\n		<div\r\n			id=\"option\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_option.bmp\"\r\n			data-down=\"menu_icon/bt_option_press.bmp\"\r\n		>\r\n			<span class=\"name\">Option (Esc)</span>\r\n		</div>\r\n		<div\r\n			id=\"bank\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_bank.bmp\"\r\n			data-down=\"menu_icon/bt_bank_press.bmp\"\r\n		>\r\n			<span class=\"name\">Bank (Ctrl + B)</span>\r\n		</div>\r\n		<div\r\n			id=\"replay\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_rec.bmp\"\r\n			data-down=\"menu_icon/bt_rec_press.bmp\"\r\n		>\r\n			<span class=\"name\">Replay</span>\r\n		</div>\r\n		<div\r\n			id=\"mail\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_mail.bmp\"\r\n			data-down=\"menu_icon/bt_mail_press.bmp\"\r\n		>\r\n			<span class=\"name\">Mail</span>\r\n		</div>\r\n		<div\r\n			id=\"achievment\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_achievement.bmp\"\r\n			data-down=\"menu_icon/bt_achievement_press.bmp\"\r\n		>\r\n			<span class=\"name\">Achievement</span>\r\n		</div>\r\n		<div\r\n			id=\"tipbox\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_tip.bmp\"\r\n			data-down=\"menu_icon/bt_tip_press.bmp\"\r\n		>\r\n			<span class=\"name\">Tipbox (Alt + D)</span>\r\n		</div>\r\n		<div\r\n			id=\"shortcut\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_keyboard.bmp\"\r\n			data-down=\"menu_icon/bt_keyboard_press.bmp\"\r\n		>\r\n			<span class=\"name\">ShortCut Description</span>\r\n		</div>\r\n		<div\r\n			id=\"attendance\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_attendance.bmp\"\r\n			data-down=\"menu_icon/bt_attendance_press.bmp\"\r\n		>\r\n			<span class=\"name\">Attendance Check</span>\r\n		</div>\r\n		<div\r\n			id=\"agency\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_adventureragency.bmp\"\r\n			data-down=\"menu_icon/bt_adventureragency_press.bmp\"\r\n		>\r\n			<span class=\"name\">Adventurer's Agency (Ctrl + Z)</span>\r\n		</div>\r\n		<div\r\n			id=\"repute\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_repute.bmp\"\r\n			data-down=\"menu_icon/bt_repute_press.bmp\"\r\n		>\r\n			<span class=\"name\">Reputation Status</span>\r\n		</div>\r\n		<!-- <div class=\"clear\"></div> -->\r\n	</div>\r\n</div>\r\n";
+	BasicInfoV5_default$2 = "<div\r\n	id=\"BasicInfoV5\"\r\n	class=\"large\"\r\n	data-background=\"basic_interface/w_basewin_bg2.bmp\"\r\n	data-preload=\"basic_interface/gzered_left.bmp;basic_interface/gzered_mid.bmp;basic_interface/gzered_right.bmp;basic_interface/gzeblue_left.bmp;basic_interface/gzeblue_mid.bmp;basic_interface/gzeblue_right.bmp\"\r\n>\r\n	<div class=\"topbar\">\r\n		<button\r\n			class=\"left\"\r\n			data-background=\"basic_interface/sys_base_off.bmp\"\r\n			data-hover=\"basic_interface/sys_base_on.bmp\"\r\n		></button>\r\n		<button\r\n			class=\"right\"\r\n			data-background=\"basic_interface/sys_mini_off.bmp\"\r\n			data-hover=\"basic_interface/sys_mini_on.bmp\"\r\n		></button>\r\n	</div>\r\n\r\n	<!-- LARGE INTERFACE -->\r\n	<div class=\"large\">\r\n		<div class=\"title\" data-text=\"238\">Basic Information</div>\r\n		<div class=\"name\"><span class=\"name_value\"></span></div>\r\n		<div class=\"job\"><span class=\"job_value\"></span></div>\r\n\r\n		<div class=\"hp_title\">HP</div>\r\n		<div class=\"hp_bar\">\r\n			<div class=\"hp_bar_left\"></div>\r\n			<div class=\"hp_bar_middle\"></div>\r\n			<div class=\"hp_bar_right\"></div>\r\n			<div class=\"hp_bar_perc\"><span class=\"hp_value\"></span> / <span class=\"hp_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"hp_perc\"></div>\r\n\r\n		<div class=\"sp_title\">SP</div>\r\n		<div class=\"sp_bar\">\r\n			<div class=\"sp_bar_left\"></div>\r\n			<div class=\"sp_bar_middle\"></div>\r\n			<div class=\"sp_bar_right\"></div>\r\n			<div class=\"sp_bar_perc\"><span class=\"sp_value\"></span> / <span class=\"sp_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"sp_perc\"></div>\r\n\r\n		<div class=\"ap_title\">AP</div>\r\n		<div class=\"ap_bar\">\r\n			<div class=\"ap_bar_left\"></div>\r\n			<div class=\"ap_bar_middle\"></div>\r\n			<div class=\"ap_bar_right\"></div>\r\n			<div class=\"ap_bar_perc\"><span class=\"ap_value\"></span> / <span class=\"ap_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"ap_perc\"></div>\r\n\r\n		<div class=\"blvl\">Base Lv. <span class=\"blvl_value\"></span></div>\r\n		<div class=\"bexp\">\r\n			<div></div>\r\n		</div>\r\n\r\n		<div class=\"jlvl\">Job Lv. <span class=\"jlvl_value\"></span></div>\r\n		<div class=\"jexp\">\r\n			<div></div>\r\n		</div>\r\n\r\n		<div class=\"extra\">\r\n			<span class=\"weight\"\r\n				>Weight : <span class=\"weight_value\">0</span> / <span class=\"weight_total\">0</span></span\r\n			>\r\n			Zeny : <span class=\"zeny_value\">0</span>\r\n		</div>\r\n	</div>\r\n\r\n	<!-- SMALL INTERFACE -->\r\n	<div class=\"small\">\r\n		<div class=\"line1 name_value\"></div>\r\n		<div class=\"info-container\">\r\n			<div class=\"line2\">\r\n				Lv.<span class=\"blvl_value\"></span> / <span class=\"job_value\"></span> / Lv.<span\r\n					class=\"jlvl_value\"\r\n				></span>\r\n			</div>\r\n			<div class=\"line3\">\r\n				<span class=\"hpcontainer\">HP. <span class=\"hp_value\"></span> / <span class=\"hp_max_value\"></span></span\r\n				><span class=\"expcontainer\">| Exp. <span class=\"bexp_value\"></span></span>\r\n			</div>\r\n			<div class=\"line4\">\r\n				<span class=\"spcontainer\">SP. <span class=\"sp_value\"></span> / <span class=\"sp_max_value\"></span></span\r\n				><span class=\"apcontainer\"\r\n					>| AP. <span class=\"ap_value\"></span> / <span class=\"ap_max_value\"></span\r\n				></span>\r\n			</div>\r\n		</div>\r\n	</div>\r\n\r\n	<button\r\n		id=\"btn_open\"\r\n		class=\"btn_open bt_menu toggle_btns\"\r\n		data-background=\"menu_icon/bt_menu_normal.bmp\"\r\n		data-hover=\"menu_icon/bt_menu_over.bmp\"\r\n		data-down=\"menu_icon/bt_menu_press.bmp\"\r\n	></button>\r\n	<button\r\n		id=\"btn_close\"\r\n		class=\"btn_close bt_menu toggle_btns\"\r\n		data-background=\"menu_icon/bt_menu_close_normal.bmp\"\r\n		data-hover=\"menu_icon/bt_menu_close_over.bmp\"\r\n		data-down=\"menu_icon/bt_menu_close_press.bmp\"\r\n	></button>\r\n\r\n	<!-- BUTTONS -->\r\n	<div class=\"buttons\" data-background=\"menu_icon/bg_menu.tga\">\r\n		<div\r\n			id=\"info\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_status.bmp\"\r\n			data-down=\"menu_icon/bt_status_press.bmp\"\r\n		>\r\n			<span class=\"name\">Status (Alt + A)</span>\r\n		</div>\r\n		<div\r\n			id=\"equip\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_equip.bmp\"\r\n			data-down=\"menu_icon/bt_equip_press.bmp\"\r\n		>\r\n			<span class=\"name\">Equip (Alt + Q)</span>\r\n		</div>\r\n		<div\r\n			id=\"item\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_item.bmp\"\r\n			data-down=\"menu_icon/bt_item_press.bmp\"\r\n		>\r\n			<div\r\n				class=\"btn_overlay\"\r\n				data-background=\"menu_icon/bt_item_new.bmp\"\r\n				data-down=\"menu_icon/bt_item_new_press.bmp\"\r\n			></div>\r\n			<span class=\"name\">Inventory (Alt + E)</span>\r\n		</div>\r\n		<div\r\n			id=\"skill\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_skill.bmp\"\r\n			data-down=\"menu_icon/bt_skill_press.bmp\"\r\n		>\r\n			<span class=\"name\">SkillTree (Alt + S)</span>\r\n		</div>\r\n		<div\r\n			id=\"party\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_party.bmp\"\r\n			data-down=\"menu_icon/bt_party_press.bmp\"\r\n		>\r\n			<span class=\"name\">Party (Alt + Z)</span>\r\n		</div>\r\n		<div\r\n			id=\"guild\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_guild.bmp\"\r\n			data-down=\"menu_icon/bt_guild_press.bmp\"\r\n		>\r\n			<span class=\"name\">Guild (Alt + G)</span>\r\n		</div>\r\n		<div\r\n			id=\"battle\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_battle.bmp\"\r\n			data-down=\"menu_icon/bt_battle_press.bmp\"\r\n		>\r\n			<span class=\"name\">Battleground</span>\r\n		</div>\r\n		<div\r\n			id=\"quest\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_quest.bmp\"\r\n			data-down=\"menu_icon/bt_quest_press.bmp\"\r\n		>\r\n			<span class=\"name\">Quest List (Alt + U)</span>\r\n		</div>\r\n		<div\r\n			id=\"map\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_map.bmp\"\r\n			data-down=\"menu_icon/bt_map_press.bmp\"\r\n		>\r\n			<span class=\"name\">World Map (Ctrl + ')</span>\r\n		</div>\r\n		<div\r\n			id=\"navigation\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_navigation.bmp\"\r\n			data-down=\"menu_icon/bt_navigation_press.bmp\"\r\n		>\r\n			<span class=\"name\">Navigation</span>\r\n		</div>\r\n		<div\r\n			id=\"option\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_option.bmp\"\r\n			data-down=\"menu_icon/bt_option_press.bmp\"\r\n		>\r\n			<span class=\"name\">Option (Esc)</span>\r\n		</div>\r\n		<div\r\n			id=\"bank\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_bank.bmp\"\r\n			data-down=\"menu_icon/bt_bank_press.bmp\"\r\n		>\r\n			<span class=\"name\">Bank (Ctrl + B)</span>\r\n		</div>\r\n		<div\r\n			id=\"replay\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_rec.bmp\"\r\n			data-down=\"menu_icon/bt_rec_press.bmp\"\r\n		>\r\n			<span class=\"name\">Replay</span>\r\n		</div>\r\n		<div\r\n			id=\"mail\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_mail.bmp\"\r\n			data-down=\"menu_icon/bt_mail_press.bmp\"\r\n		>\r\n			<span class=\"name\">Mail</span>\r\n		</div>\r\n		<div\r\n			id=\"achievment\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_achievement.bmp\"\r\n			data-down=\"menu_icon/bt_achievement_press.bmp\"\r\n		>\r\n			<span class=\"name\">Achievement</span>\r\n		</div>\r\n		<div\r\n			id=\"tipbox\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_tip.bmp\"\r\n			data-down=\"menu_icon/bt_tip_press.bmp\"\r\n		>\r\n			<span class=\"name\">Tipbox (Alt + D)</span>\r\n		</div>\r\n		<div\r\n			id=\"shortcut\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_keyboard.bmp\"\r\n			data-down=\"menu_icon/bt_keyboard_press.bmp\"\r\n		>\r\n			<span class=\"name\">ShortCut Description</span>\r\n		</div>\r\n		<div\r\n			id=\"attendance\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_attendance.bmp\"\r\n			data-down=\"menu_icon/bt_attendance_press.bmp\"\r\n		>\r\n			<span class=\"name\">Attendance Check</span>\r\n		</div>\r\n		<div\r\n			id=\"agency\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_adventureragency.bmp\"\r\n			data-down=\"menu_icon/bt_adventureragency_press.bmp\"\r\n		>\r\n			<span class=\"name\">Adventurer's Agency (Ctrl + Z)</span>\r\n		</div>\r\n		<div\r\n			id=\"repute\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_repute.bmp\"\r\n			data-down=\"menu_icon/bt_repute_press.bmp\"\r\n		>\r\n			<span class=\"name\">Reputation Status</span>\r\n		</div>\r\n		<div\r\n			id=\"adventureguide\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_adventureguide.bmp\"\r\n			data-down=\"menu_icon/bt_adventureguide_press.bmp\"\r\n		>\r\n			<span class=\"name\">Adventure Guide</span>\r\n		</div>\r\n		<!-- <div class=\"clear\"></div> -->\r\n	</div>\r\n</div>\r\n";
 }));
 // src/UI/Components/BasicInfo/BasicInfoV5/BasicInfoV5.css?raw
 var BasicInfoV5_default$1;
@@ -267875,6 +268551,839 @@ var init_Group = __esmMin((() => {
 		}
 	};
 	AGENCY_PACKETVER = 20191204;
+}));
+// src/Utils/Inflate.js
+/**
+*
+* @param {Uint8Array} bytes
+* @constructor
+*/
+function Inflate(bytes) {
+	let bytesPos = 0;
+	const cmf = bytes[bytesPos++];
+	const flg = bytes[bytesPos++];
+	if (cmf === -1 || flg === -1) throw new Error("Invalid header in flate stream: " + cmf + ", " + flg);
+	if ((cmf & 15) != 8) throw new Error("Unknown compression method in flate stream: " + cmf + ", " + flg);
+	if (((cmf << 8) + flg) % 31 !== 0) throw new Error("Bad FCHECK in flate stream: " + cmf + ", " + flg);
+	if (flg & 32) throw new Error("FDICT bit set in flate stream: " + cmf + ", " + flg);
+	this.bytes = bytes;
+	this.bytesPos = bytesPos;
+	this.bytesLength = bytes.length;
+}
+var codeLenCodeMap, _codeLenCodeLengths, _clean_codeLenCodeLengths, _codeLengths, lengthDecode, distDecode, fixedLitCodeTab, fixedDistCodeTab;
+var init_Inflate = __esmMin((() => {
+	codeLenCodeMap = new Uint32Array([
+		16,
+		17,
+		18,
+		0,
+		8,
+		7,
+		9,
+		6,
+		10,
+		5,
+		11,
+		4,
+		12,
+		3,
+		13,
+		2,
+		14,
+		1,
+		15
+	]);
+	_codeLenCodeLengths = /* @__PURE__ */ new Uint32Array(19);
+	_clean_codeLenCodeLengths = /* @__PURE__ */ new Uint32Array(19);
+	_codeLengths = /* @__PURE__ */ new Uint8Array(640);
+	lengthDecode = new Uint32Array([
+		3,
+		4,
+		5,
+		6,
+		7,
+		8,
+		9,
+		10,
+		65547,
+		65549,
+		65551,
+		65553,
+		131091,
+		131095,
+		131099,
+		131103,
+		196643,
+		196651,
+		196659,
+		196667,
+		262211,
+		262227,
+		262243,
+		262259,
+		327811,
+		327843,
+		327875,
+		327907,
+		258,
+		258,
+		258
+	]);
+	distDecode = new Uint32Array([
+		1,
+		2,
+		3,
+		4,
+		65541,
+		65543,
+		131081,
+		131085,
+		196625,
+		196633,
+		262177,
+		262193,
+		327745,
+		327777,
+		393345,
+		393409,
+		459009,
+		459137,
+		524801,
+		525057,
+		590849,
+		591361,
+		657409,
+		658433,
+		724993,
+		727041,
+		794625,
+		798721,
+		868353,
+		876545
+	]);
+	fixedLitCodeTab = [new Uint32Array([
+		459008,
+		524368,
+		524304,
+		524568,
+		459024,
+		524400,
+		524336,
+		590016,
+		459016,
+		524384,
+		524320,
+		589984,
+		524288,
+		524416,
+		524352,
+		590048,
+		459012,
+		524376,
+		524312,
+		589968,
+		459028,
+		524408,
+		524344,
+		590032,
+		459020,
+		524392,
+		524328,
+		59e4,
+		524296,
+		524424,
+		524360,
+		590064,
+		459010,
+		524372,
+		524308,
+		524572,
+		459026,
+		524404,
+		524340,
+		590024,
+		459018,
+		524388,
+		524324,
+		589992,
+		524292,
+		524420,
+		524356,
+		590056,
+		459014,
+		524380,
+		524316,
+		589976,
+		459030,
+		524412,
+		524348,
+		590040,
+		459022,
+		524396,
+		524332,
+		590008,
+		524300,
+		524428,
+		524364,
+		590072,
+		459009,
+		524370,
+		524306,
+		524570,
+		459025,
+		524402,
+		524338,
+		590020,
+		459017,
+		524386,
+		524322,
+		589988,
+		524290,
+		524418,
+		524354,
+		590052,
+		459013,
+		524378,
+		524314,
+		589972,
+		459029,
+		524410,
+		524346,
+		590036,
+		459021,
+		524394,
+		524330,
+		590004,
+		524298,
+		524426,
+		524362,
+		590068,
+		459011,
+		524374,
+		524310,
+		524574,
+		459027,
+		524406,
+		524342,
+		590028,
+		459019,
+		524390,
+		524326,
+		589996,
+		524294,
+		524422,
+		524358,
+		590060,
+		459015,
+		524382,
+		524318,
+		589980,
+		459031,
+		524414,
+		524350,
+		590044,
+		459023,
+		524398,
+		524334,
+		590012,
+		524302,
+		524430,
+		524366,
+		590076,
+		459008,
+		524369,
+		524305,
+		524569,
+		459024,
+		524401,
+		524337,
+		590018,
+		459016,
+		524385,
+		524321,
+		589986,
+		524289,
+		524417,
+		524353,
+		590050,
+		459012,
+		524377,
+		524313,
+		589970,
+		459028,
+		524409,
+		524345,
+		590034,
+		459020,
+		524393,
+		524329,
+		590002,
+		524297,
+		524425,
+		524361,
+		590066,
+		459010,
+		524373,
+		524309,
+		524573,
+		459026,
+		524405,
+		524341,
+		590026,
+		459018,
+		524389,
+		524325,
+		589994,
+		524293,
+		524421,
+		524357,
+		590058,
+		459014,
+		524381,
+		524317,
+		589978,
+		459030,
+		524413,
+		524349,
+		590042,
+		459022,
+		524397,
+		524333,
+		590010,
+		524301,
+		524429,
+		524365,
+		590074,
+		459009,
+		524371,
+		524307,
+		524571,
+		459025,
+		524403,
+		524339,
+		590022,
+		459017,
+		524387,
+		524323,
+		589990,
+		524291,
+		524419,
+		524355,
+		590054,
+		459013,
+		524379,
+		524315,
+		589974,
+		459029,
+		524411,
+		524347,
+		590038,
+		459021,
+		524395,
+		524331,
+		590006,
+		524299,
+		524427,
+		524363,
+		590070,
+		459011,
+		524375,
+		524311,
+		524575,
+		459027,
+		524407,
+		524343,
+		590030,
+		459019,
+		524391,
+		524327,
+		589998,
+		524295,
+		524423,
+		524359,
+		590062,
+		459015,
+		524383,
+		524319,
+		589982,
+		459031,
+		524415,
+		524351,
+		590046,
+		459023,
+		524399,
+		524335,
+		590014,
+		524303,
+		524431,
+		524367,
+		590078,
+		459008,
+		524368,
+		524304,
+		524568,
+		459024,
+		524400,
+		524336,
+		590017,
+		459016,
+		524384,
+		524320,
+		589985,
+		524288,
+		524416,
+		524352,
+		590049,
+		459012,
+		524376,
+		524312,
+		589969,
+		459028,
+		524408,
+		524344,
+		590033,
+		459020,
+		524392,
+		524328,
+		590001,
+		524296,
+		524424,
+		524360,
+		590065,
+		459010,
+		524372,
+		524308,
+		524572,
+		459026,
+		524404,
+		524340,
+		590025,
+		459018,
+		524388,
+		524324,
+		589993,
+		524292,
+		524420,
+		524356,
+		590057,
+		459014,
+		524380,
+		524316,
+		589977,
+		459030,
+		524412,
+		524348,
+		590041,
+		459022,
+		524396,
+		524332,
+		590009,
+		524300,
+		524428,
+		524364,
+		590073,
+		459009,
+		524370,
+		524306,
+		524570,
+		459025,
+		524402,
+		524338,
+		590021,
+		459017,
+		524386,
+		524322,
+		589989,
+		524290,
+		524418,
+		524354,
+		590053,
+		459013,
+		524378,
+		524314,
+		589973,
+		459029,
+		524410,
+		524346,
+		590037,
+		459021,
+		524394,
+		524330,
+		590005,
+		524298,
+		524426,
+		524362,
+		590069,
+		459011,
+		524374,
+		524310,
+		524574,
+		459027,
+		524406,
+		524342,
+		590029,
+		459019,
+		524390,
+		524326,
+		589997,
+		524294,
+		524422,
+		524358,
+		590061,
+		459015,
+		524382,
+		524318,
+		589981,
+		459031,
+		524414,
+		524350,
+		590045,
+		459023,
+		524398,
+		524334,
+		590013,
+		524302,
+		524430,
+		524366,
+		590077,
+		459008,
+		524369,
+		524305,
+		524569,
+		459024,
+		524401,
+		524337,
+		590019,
+		459016,
+		524385,
+		524321,
+		589987,
+		524289,
+		524417,
+		524353,
+		590051,
+		459012,
+		524377,
+		524313,
+		589971,
+		459028,
+		524409,
+		524345,
+		590035,
+		459020,
+		524393,
+		524329,
+		590003,
+		524297,
+		524425,
+		524361,
+		590067,
+		459010,
+		524373,
+		524309,
+		524573,
+		459026,
+		524405,
+		524341,
+		590027,
+		459018,
+		524389,
+		524325,
+		589995,
+		524293,
+		524421,
+		524357,
+		590059,
+		459014,
+		524381,
+		524317,
+		589979,
+		459030,
+		524413,
+		524349,
+		590043,
+		459022,
+		524397,
+		524333,
+		590011,
+		524301,
+		524429,
+		524365,
+		590075,
+		459009,
+		524371,
+		524307,
+		524571,
+		459025,
+		524403,
+		524339,
+		590023,
+		459017,
+		524387,
+		524323,
+		589991,
+		524291,
+		524419,
+		524355,
+		590055,
+		459013,
+		524379,
+		524315,
+		589975,
+		459029,
+		524411,
+		524347,
+		590039,
+		459021,
+		524395,
+		524331,
+		590007,
+		524299,
+		524427,
+		524363,
+		590071,
+		459011,
+		524375,
+		524311,
+		524575,
+		459027,
+		524407,
+		524343,
+		590031,
+		459019,
+		524391,
+		524327,
+		589999,
+		524295,
+		524423,
+		524359,
+		590063,
+		459015,
+		524383,
+		524319,
+		589983,
+		459031,
+		524415,
+		524351,
+		590047,
+		459023,
+		524399,
+		524335,
+		590015,
+		524303,
+		524431,
+		524367,
+		590079
+	]), 9];
+	fixedDistCodeTab = [new Uint32Array([
+		327680,
+		327696,
+		327688,
+		327704,
+		327684,
+		327700,
+		327692,
+		327708,
+		327682,
+		327698,
+		327690,
+		327706,
+		327686,
+		327702,
+		327694,
+		0,
+		327681,
+		327697,
+		327689,
+		327705,
+		327685,
+		327701,
+		327693,
+		327709,
+		327683,
+		327699,
+		327691,
+		327707,
+		327687,
+		327703,
+		327695,
+		0
+	]), 5];
+	/**
+	* Extract data from ZIP
+	* @param {Uint8Array} output
+	*/
+	Inflate.prototype.getBytes = function(output) {
+		this.buffer = output;
+		this.bufferPos = 0;
+		this.codeSize = 0;
+		this.codeBuf = 0;
+		while (!this.readBlock());
+		return this.bufferPos;
+	};
+	/**
+	* Get bits
+	* @param {number} bits
+	* @returns {number}
+	*/
+	Inflate.prototype.getBits = function Inflate_getBits(bits) {
+		let codeSize = this.codeSize;
+		let codeBuf = this.codeBuf;
+		const bytes = this.bytes;
+		let bytesPos = this.bytesPos;
+		if (this.bytesLength <= bytesPos + (bits - codeSize) * .2) throw new Error("Bad encoding in flate stream ");
+		while (codeSize < bits) {
+			codeBuf |= bytes[bytesPos++] << codeSize;
+			codeSize += 8;
+		}
+		const b = codeBuf & (1 << bits) - 1;
+		this.codeBuf = codeBuf >> bits;
+		this.codeSize = codeSize - bits;
+		this.bytesPos = bytesPos;
+		return b;
+	};
+	/**
+	* Get Code
+	* @param {Array} table
+	* @returns {number}
+	*/
+	Inflate.prototype.getCode = function Inflate_getCode(table) {
+		const codes = table[0];
+		const maxLen = table[1];
+		let codeSize = this.codeSize;
+		let codeBuf = this.codeBuf;
+		const bytes = this.bytes;
+		let bytesPos = this.bytesPos;
+		if (this.bytesLength <= bytesPos + (maxLen - codeSize) * .2) throw new Error("Bad encoding in flate stream");
+		while (codeSize < maxLen) {
+			codeBuf |= bytes[bytesPos++] << codeSize;
+			codeSize += 8;
+		}
+		const code = codes[codeBuf & (1 << maxLen) - 1];
+		const codeLen = code >> 16;
+		const codeVal = code & 65535;
+		if (codeSize === 0 || codeSize < codeLen || codeLen === 0) throw new Error("Bad encoding in flate stream " + codeSize + " " + codeLen);
+		this.codeBuf = codeBuf >> codeLen;
+		this.codeSize = codeSize - codeLen;
+		this.bytesPos = bytesPos;
+		return codeVal;
+	};
+	/**
+	* Get bits
+	* @param {Uint32Array} lengths
+	* @param {number} start
+	* @param {number} end
+	* @returns {Array}
+	*/
+	Inflate.prototype.generateHuffmanTable = function Inflate_GenerateHuffmanTable(lengths, start, end) {
+		let maxLen = 0;
+		let i;
+		for (i = start; i < end; ++i) if (lengths[i] > maxLen) maxLen = lengths[i];
+		const size = 1 << maxLen;
+		const codes = new Uint32Array(size);
+		for (let len = 1, code = 0, skip = 2; len <= maxLen; ++len, code <<= 1, skip <<= 1) for (let val = start; val < end; ++val) if (lengths[val] === len) {
+			let code2 = 0;
+			let t = code;
+			const v = val - start;
+			for (i = 0; i < len; ++i) {
+				code2 = code2 << 1 | t & 1;
+				t >>= 1;
+			}
+			for (i = code2; i < size; i += skip) codes[i] = len << 16 | v;
+			++code;
+		}
+		return [codes, maxLen];
+	};
+	/**
+	* @returns {boolean}
+	*/
+	Inflate.prototype.readBlock = function Inflate_readBlock() {
+		let hdr = this.getBits(3);
+		const stop = !!(hdr & 1);
+		let len;
+		hdr >>= 1;
+		if (hdr === 0) {
+			const bytes = this.bytes;
+			let bytesPos = this.bytesPos;
+			const bytesLength = this.bytesLength;
+			if (bytesPos + 4 >= bytesLength) throw new Error("Bad block header in flate stream");
+			const blockLen = bytes[bytesPos++] | bytes[bytesPos++] << 8;
+			if ((bytes[bytesPos++] | bytes[bytesPos++] << 8) !== (~blockLen & 65535)) throw new Error("Bad uncompressed block length in flate stream");
+			this.codeBuf = 0;
+			this.codeSize = 0;
+			const bufferPos = this.bufferPos;
+			const end = bufferPos + blockLen;
+			this.bufferPos = end;
+			let n;
+			for (n = bufferPos; n < end && bytesPos < bytesLength; ++n) this.buffer[n] = bytes[bytesPos++];
+			this.bytesPos = bytesPos;
+			return stop || n < end;
+		}
+		let litCodeTable;
+		let distCodeTable;
+		if (hdr == 1) {
+			litCodeTable = fixedLitCodeTab;
+			distCodeTable = fixedDistCodeTab;
+		} else if (hdr == 2) {
+			let i;
+			const numLitCodes = this.getBits(5) + 257;
+			const numDistCodes = this.getBits(5) + 1;
+			const numCodeLenCodes = this.getBits(4) + 4;
+			_codeLenCodeLengths.set(_clean_codeLenCodeLengths);
+			for (i = 0; i < numCodeLenCodes; ++i) _codeLenCodeLengths[codeLenCodeMap[i]] = this.getBits(3);
+			const codeLenCodeTab = this.generateHuffmanTable(_codeLenCodeLengths, 0, 19);
+			len = 0;
+			let bitsLength, bitsOffset, what;
+			i = 0;
+			const codes = numLitCodes + numDistCodes;
+			while (i < codes) {
+				const code = this.getCode(codeLenCodeTab);
+				if (code === 16) {
+					bitsLength = 2;
+					bitsOffset = 3;
+					what = len;
+				} else if (code === 17) {
+					bitsLength = 3;
+					bitsOffset = 3;
+					what = len = 0;
+				} else if (code === 18) {
+					bitsLength = 7;
+					bitsOffset = 11;
+					what = len = 0;
+				} else {
+					_codeLengths[i++] = len = code;
+					continue;
+				}
+				let repeatLength = this.getBits(bitsLength) + bitsOffset;
+				while (repeatLength-- > 0) _codeLengths[i++] = what;
+			}
+			litCodeTable = this.generateHuffmanTable(_codeLengths, 0, numLitCodes);
+			distCodeTable = this.generateHuffmanTable(_codeLengths, numLitCodes, codes);
+		} else throw new Error("Unknown block type in flate stream");
+		const buffer = this.buffer;
+		let pos = this.bufferPos;
+		while (true) {
+			let code1 = this.getCode(litCodeTable);
+			if (code1 < 256) {
+				buffer[pos++] = code1;
+				continue;
+			}
+			if (code1 == 256) {
+				this.bufferPos = pos;
+				return stop;
+			}
+			code1 = lengthDecode[code1 - 257];
+			let code2 = code1 >> 16;
+			if (code2 > 0) code2 = this.getBits(code2);
+			len = (code1 & 65535) + code2;
+			code1 = this.getCode(distCodeTable);
+			code1 = distDecode[code1];
+			code2 = code1 >> 16;
+			if (code2 > 0) code2 = this.getBits(code2);
+			const dist = (code1 & 65535) + code2;
+			for (let k = 0; k < len; ++k, ++pos) buffer[pos] = buffer[pos - dist];
+		}
+	};
 }));
 // src/UI/Components/GuildStorageLog/GuildStorageLogPages.js
 /**
@@ -348842,6 +350351,33 @@ var init_ImfNameTable = __esmMin((() => {
 	};
 	JOB_SPRITE_INDEX_OFFSET = 3950;
 }));
+// src/Loaders/Imf.js
+/**
+* The layer with a priority in a frame (CImfRes::GetLayer)
+*
+* The client checks the action and frame against the counts of the layer numbered like the
+* priority, and gives -1 out of them. A plain function: a file read in the worker comes back
+* without its methods.
+*
+* @param {object} imf - IMF, or the plain copy of one
+* @param {number} priority
+* @param {number} action
+* @param {number} motion
+* @returns {number} layer, or -1
+*/
+function getLayer(imf, priority, action, motion) {
+	const layers = imf.layers;
+	const bounds = layers[priority];
+	if (priority >= 15 || !bounds || action >= bounds.length || motion >= bounds[action].length) return -1;
+	for (let layer = 0; layer < layers.length; ++layer) {
+		const frames = layers[layer][action];
+		if (frames && motion < frames.length && frames[motion] === priority) return layer;
+	}
+	return -1;
+}
+var init_Imf = __esmMin((() => {
+	init_BinaryReader();
+}));
 // src/Renderer/Entity/EntityLayerOrder.js
 /**
 * @param {number} job - the job whose body is drawn
@@ -349654,8 +351190,8 @@ var init_EntityRender = __esmMin((() => {
 	init_SpriteRenderer();
 	init_SpriteBatch();
 	init_MouseEventHandler();
-	init_Ground$1();
-	init_Altitude$1();
+	init_Ground();
+	init_Altitude();
 	init_DBManager();
 	init_Graphics();
 	init_Map();
@@ -350386,7 +351922,7 @@ var init_RagEffectEngine = __esmMin((() => {
 	init_JobClassification();
 	init_SessionStorage();
 	init_EntityManager();
-	init_Altitude$1();
+	init_Altitude();
 	init_MapRenderer();
 	init_Camera();
 	init_SoundManager();
@@ -360175,7 +361711,7 @@ var init_ThreeDEffect = __esmMin((() => {
 	init_Client();
 	init_SpriteRenderer();
 	init_EntityManager();
-	init_Altitude$1();
+	init_Altitude();
 	init_Camera();
 	init_Entity$1();
 	init_EffectTextureCache();
@@ -360881,7 +362417,7 @@ var init_Level99Bubble = __esmMin((() => {
 	init_Level99Bubble$1();
 	init_WebGL();
 	init_Camera();
-	init_Altitude$1();
+	init_Altitude();
 	init_SpriteRenderer();
 	init_EffectTextureCache();
 	DEG_TO_RAD$4 = Math.PI / 180;
@@ -361378,7 +362914,7 @@ function writeVertex$2(out, offset, x, y, z, u, v) {
 var DEG_TO_RAD$3, TICK_MS$1, UNITS_PER_CELL$3, BUBBLE_FRAMES$2, BUBBLE_SEGMENTS, BAND_VERTS, SHOCK_VERTS, SHOCK_LIFT, SIN_80, COS_80, TIER_PALETTES, _program$26, LevelAuraEffect;
 var init_LevelAuraEffect = __esmMin((() => {
 	init_WebGL();
-	init_Altitude$1();
+	init_Altitude();
 	init_Camera();
 	init_SpriteRenderer();
 	init_EffectTextureCache();
@@ -361770,7 +363306,7 @@ function writeVertex$1(out, offset, x, y, z, u, v) {
 var DEG_TO_RAD$2, TICK_MS, UNITS_PER_CELL$2, QUAD_VERTS, RING_COLORS, _program$25, LevelAuraSubEffect;
 var init_LevelAuraSubEffect = __esmMin((() => {
 	init_WebGL();
-	init_Altitude$1();
+	init_Altitude();
 	init_SpriteRenderer();
 	init_EffectTextureCache();
 	init_EffectConst();
@@ -362454,7 +363990,7 @@ var init_QuadHorn = __esmMin((() => {
 var rand, Trail;
 var init_Trail = __esmMin((() => {
 	init_EffectManager();
-	init_Altitude$1();
+	init_Altitude();
 	init_Map();
 	rand = (min, max) => min + Math.random() * (max - min);
 	Trail = class {
@@ -363156,7 +364692,7 @@ var init_EffectManager = __esmMin((() => {
 	init_ScreenDirection();
 	init_SpinSets();
 	init_Renderer();
-	init_Altitude$1();
+	init_Altitude();
 	init_SoundManager();
 	init_Map();
 	init_QuadHorn();
@@ -368560,7 +370096,7 @@ var signboards, mat4$12, vec4$7, _matrix$3, _vector, _pos$8, _size$7, SignboardM
 var init_SignboardManager = __esmMin((() => {
 	init_gl_matrix();
 	init_Renderer();
-	init_Altitude$1();
+	init_Altitude();
 	init_DBManager();
 	init_EntitySignboard();
 	init_VerticalFlip();
@@ -368759,8 +370295,8 @@ function setUpCloudData() {
 	if (!_display) return;
 	for (i = 0; i < MAX_CLOUDS; i++) {
 		if (!_clouds[i]) _clouds[i] = {
-			position: vec3$10.create(),
-			direction: vec3$10.create(),
+			position: vec3$9.create(),
+			direction: vec3$9.create(),
 			born_tick: 0,
 			death_tick: 0
 		};
@@ -368823,7 +370359,7 @@ function render$5(gl, modelView, projection, fog, tick) {
 		SpriteRenderer.image.texture = _textures$6[cloud.sprite];
 		const dt = Math.min(tick - (cloud._lastTick || cloud.born_tick), 250);
 		cloud._lastTick = tick;
-		vec3$10.scaleAndAdd(cloud.position, cloud.position, cloud.direction, dt / 25);
+		vec3$9.scaleAndAdd(cloud.position, cloud.position, cloud.direction, dt / 25);
 		SpriteRenderer.position.set(cloud.position);
 		SpriteRenderer.runWithDepth(true, false, true, function() {
 			SpriteRenderer.render();
@@ -368876,7 +370412,7 @@ var init_Sky = __esmMin((() => {
 	init_SessionStorage();
 	init_SpriteRenderer();
 	init_EffectManager();
-	init_Altitude$1();
+	init_Altitude();
 	init_Renderer();
 	init_ClientEffect();
 	init_ClientEffectRenderer();
@@ -370131,7 +371667,7 @@ function Init$11() {
 var DIAGONAL_FACTOR, DESKTOP_EFFECT_TICK_MS, BIRD_ANIM_SPEED_MS, WARG_ATTACK_FALLBACK_TICKS, _subcellScratch, _nextPointScratch;
 var init_EntityWalk = __esmMin((() => {
 	init_PathFinding();
-	init_Altitude$1();
+	init_Altitude();
 	init_SessionStorage();
 	init_StatusState();
 	DIAGONAL_FACTOR = 1.414;
@@ -370570,7 +372106,7 @@ var init_MovementController = __esmMin((() => {
 	init_NetworkManager();
 	init_PacketStructure();
 	init_PacketVerManager();
-	init_Altitude$1();
+	init_Altitude();
 	init_EntityManager();
 	init_PathFinding();
 	init_SkillConst();
@@ -372630,8 +374166,8 @@ var init_MapRenderer = __esmMin((() => {
 	init_Camera();
 	init_EntityManager();
 	init_GridSelector();
-	init_Ground$1();
-	init_Altitude$1();
+	init_Ground();
+	init_Altitude();
 	init_Water();
 	init_Models();
 	init_AnimatedModels();
@@ -374240,7 +375776,7 @@ var init_RainWeather = __esmMin((() => {
 	init_Renderer();
 	init_MapRenderer();
 	init_SpriteRenderer();
-	init_Altitude$1();
+	init_Altitude();
 	init_Camera();
 	init_Audio();
 	init_SessionStorage();
@@ -374922,7 +376458,7 @@ var init_SwirlingAura = __esmMin((() => {
 	init_SwirlingAura$1();
 	init_WebGL();
 	init_gl_matrix();
-	init_Altitude$1();
+	init_Altitude();
 	init_SpriteRenderer();
 	init_EffectTextureCache();
 	mat4$8 = gl_matrix_default.mat4;
@@ -375195,7 +376731,7 @@ var init_GroundAura = __esmMin((() => {
 	init_GroundAura$2();
 	init_GroundAura$1();
 	init_WebGL();
-	init_Altitude$1();
+	init_Altitude();
 	init_SpriteRenderer();
 	init_EffectTextureCache();
 	GroundAura = class {
@@ -377307,7 +378843,7 @@ var init_MagicTarget = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
 	init_Client();
-	init_Altitude$1();
+	init_Altitude();
 	init_Camera();
 	init_MagicTargetSim();
 	init_ServiceOptions();
@@ -384628,7 +386164,7 @@ var init_EffectTable = __esmMin((() => {
 	init_CasterMarks();
 	init_RotateLine();
 	init_WarlockSphere();
-	init_Altitude$1();
+	init_Altitude();
 	init_Renderer();
 	init_ChatBox();
 	init_RagEffectIds();
@@ -402384,7 +403920,7 @@ var init_EffectTable = __esmMin((() => {
 }));
 // src/DB/Bootstrap/DBLoadPlan.js
 function createDBLoadPlan(DB, context) {
-	const { mergeAchievements, Configs, Ez2streffect, mergeAccessoryNames, legacyItemRows, setJokeRow, setLegacyMapMusic, setLegacyMapName, setMapAlias, mergeMonsterNames, MsgEmotionCSV, MsgStringTable, MsgStringNames, setMsgStringTable, mergeSkillIds, NaviLinkDistanceTable, NaviLinkTable, NaviMapTable, NaviMobTable, NaviNpcDistanceTable, NaviNpcTable, Network, PACKET, PACKETVER, PrivateAirship, ExternalSettings, loadExternalSettings, mergeRandomOptions, ReputeGroup, ReputeInfo, mergeRobeNames, setScreamRow, parseBuyingStoreItem, fillNaviTable, getEnglishProjectAliases, getSystemAliases, getSystemFileCandidates, loadAttendanceFile, loadBSONFile, loadCSV, loadCashShopBanner, loadEnchantListFile, loadFontFromClient, loadHatEffectInfo, loadItemDBTable, loadItemInfo, loadItemInfoList, loadItemReformFile, loadLaphineSysFile, loadLaphineUpgFile, loadLuaTable, loadLuaValue, loadMapTbl, loadMoveInfoTable, loadPetEvolution, loadPetInfo, loadPrivateAirship, loadQuestInfo, loadSignBoardData, loadSignBoardList, loadSkillInfoList, loadSkillTreeView, loadStateIconInfo, loadTable, loadTitleTable, loadTownInfoFile, loadWeaponTable, loadWorldMapInfo, loadXMLFile, mergeEz2Effects, mergeMapSkyData, ownerNames, parseFogEntry, parseIndoorEntry, parseQuestEntry, parseLegacySkillDescription, setPetTalkTable, setSkillDescription, tryLoadLuaAliases, getUserCharpage, userCharpage } = context;
+	const { mergeAchievements, Configs, Ez2streffect, mergeAccessoryNames, legacyItemRows, setJokeRow, setLegacyMapMusic, setLegacyMapName, setMapAlias, mergeMonsterNames, MsgEmotionCSV, MsgStringTable, MsgStringNames, setMsgStringTable, mergeSkillIds, NaviLinkDistanceTable, NaviLinkTable, NaviMapTable, NaviMobTable, NaviNpcDistanceTable, NaviNpcTable, Network, PACKET, PACKETVER, PrivateAirship, ExternalSettings, loadExternalSettings, mergeRandomOptions, ReputeGroup, ReputeInfo, mergeRobeNames, setScreamRow, parseBuyingStoreItem, fillNaviTable, fillNaviData, getEnglishProjectAliases, getSystemAliases, getSystemFileCandidates, loadAttendanceFile, loadBSONFile, loadCSV, loadCashShopBanner, loadEnchantListFile, loadFontFromClient, loadHatEffectInfo, loadItemDBTable, loadItemInfo, loadItemInfoList, loadItemReformFile, loadLaphineSysFile, loadLaphineUpgFile, loadLuaTable, loadLuaValue, loadMapTbl, loadMoveInfoTable, loadPetEvolution, loadPetInfo, loadPrivateAirship, loadQuestInfo, loadSignBoardData, loadSignBoardList, loadSkillInfoList, loadSkillTreeView, loadStateIconInfo, loadTable, loadTitleTable, loadTownInfoFile, loadWeaponTable, loadWorldMapInfo, loadXMLFile, mergeEz2Effects, mergeMapSkyData, ownerNames, parseFogEntry, parseIndoorEntry, parseQuestEntry, parseLegacySkillDescription, setPetTalkTable, setSkillDescription, tryLoadLuaAliases, getUserCharpage, userCharpage } = context;
 	const resolveUserCharpage = getUserCharpage ?? userCharpage;
 	function loadLazy(onLoad) {
 		const usingEnglishProject = Boolean(Configs.get("usingEnglishProject", false));
@@ -402515,6 +404051,7 @@ function createDBLoadPlan(DB, context) {
 				loadLuaValue(DB.LUA_PATH + "navigation/navi_npcdistance_krpri.lub", "Navi_NpcDistance", function(json) {
 					fillNaviTable(NaviNpcDistanceTable, json);
 				}, onLoad());
+				tryLoadLuaAliases((file, _callback, onEnd) => loadLuaValue(file, "{ npc = Navi_Data_NPC, map = Navi_Data_Map, mob = Navi_Data_Mob, link = Navi_Data_Link }", fillNaviData, onEnd), getSystemFileCandidates("System/Navi_Data.lub", usingEnglishProject), null, onLoad());
 			}
 			if (PACKETVER.value >= 20150507) loadHatEffectInfo(DB.LUA_PATH, onLoad());
 			if (PACKETVER.value >= 20160601) loadLaphineSysFile(DB.LUA_PATH + "datainfo/lapineddukddakbox.lub", null, onLoad());
@@ -429818,6 +431355,18 @@ var init_SignBoardDatabase = __esmMin((() => {
 }));
 // src/DB/Map/NavigationSystem.js
 /**
+* Fill NaviDataTable from Navi_Data.lub's Navi_Data_NPC, _Map, _Mob and _Link
+*
+* @param {Object|null} json {npc, map, mob, link}
+*/
+function fillNaviData(json) {
+	naviTablesRevision++;
+	for (const key of Object.keys(NaviDataTable)) {
+		const names = json && json[key];
+		NaviDataTable[key] = names && typeof names === "object" && !Array.isArray(names) ? names : {};
+	}
+}
+/**
 * Put a loaded navigation table in place of the last one. The arrays are
 * kept, since callers hold them, and emptied first: a client loaded after a
 * server switch may be another archive, with a shorter table or none.
@@ -429826,6 +431375,7 @@ var init_SignBoardDatabase = __esmMin((() => {
 * @param {Array|Object|null} json
 */
 function fillNaviTable(table, json) {
+	naviTablesRevision++;
 	table.length = 0;
 	if (json) Object.assign(table, normalizeLuaTable(json));
 	if (table === NaviMobTable) {
@@ -430212,12 +431762,25 @@ function createNavigationSystem(DB) {
 		static getNaviNpcDistanceTable() {
 			return normalizeLuaTable(NaviNpcDistanceTable);
 		}
+		/**
+		* The Navi_Map (for this episode), Navi_Npc and Navi_Mob rows, as the
+		* navigation window searches them
+		*/
+		static getNaviTables() {
+			return {
+				maps: applyNavigationMapEra(normalizeLuaTable(NaviMapTable), Configs.get("worldMapSettings", { episode: 98 })),
+				npcs: NaviNpcTable,
+				mobs: NaviMobTable,
+				names: NaviDataTable,
+				revision: naviTablesRevision
+			};
+		}
 	};
 }
 function clearNavigationMobIndex() {
 	navigationMobRowsByMap.clear();
 }
-var NaviMapTable, NaviMobTable, navigationMobRowsByMap, NaviNpcTable, NaviLinkTable, NaviLinkDistanceTable, NaviNpcDistanceTable;
+var NaviMapTable, NaviMobTable, navigationMobRowsByMap, NaviNpcTable, NaviLinkTable, NaviLinkDistanceTable, NaviNpcDistanceTable, NaviDataTable, naviTablesRevision;
 var init_NavigationSystem = __esmMin((() => {
 	init_Configs();
 	init_WorldMap$3();
@@ -430230,6 +431793,13 @@ var init_NavigationSystem = __esmMin((() => {
 	NaviLinkTable = [];
 	NaviLinkDistanceTable = [];
 	NaviNpcDistanceTable = [];
+	NaviDataTable = {
+		npc: {},
+		map: {},
+		mob: {},
+		link: {}
+	};
+	naviTablesRevision = 0;
 }));
 // src/DB/Skills/SkillDescriptions.js
 function setSkillDescription(value) {
@@ -435577,7 +437147,11 @@ function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 								};
 								instance.doStringSync(String.raw`
 											local function escape_str(str)
-												return str:gsub("\\", "\\\\"):gsub("\"", "\\\"")
+												-- JSON takes no raw control characters in a string
+												-- (navi_npc_krpri.lub has one in an NPC name)
+												return str:gsub("\\", "\\\\"):gsub("\"", "\\\""):gsub("%c", function(c)
+													return string.format("\\u%04x", c:byte())
+												end)
 											end
 
 											local function to_json(value)
@@ -436519,6 +438093,7 @@ function createDBServices(DB) {
 				resetMapSkyData();
 				ExternalSettings.reset();
 				TipBoxManager.reset();
+				AdventureGuideManager.reset();
 			},
 			setMapAlias,
 			MemoryManager,
@@ -436548,6 +438123,7 @@ function createDBServices(DB) {
 			parseBuyingStoreItem,
 			clearNavigationMobIndex,
 			fillNaviTable,
+			fillNaviData,
 			getEnglishProjectAliases,
 			getSystemAliases,
 			getSystemFileCandidates,
@@ -436632,6 +438208,7 @@ var init_DBServices = __esmMin((() => {
 	init_LuaTableLoader();
 	init_LuaRuntime();
 	init_TipBoxManager();
+	init_AdventureGuideManager();
 	init_OwnerNameResolver();
 	init_EmblemLoader();
 	init_SystemDatabase();
@@ -438020,6 +439597,14 @@ var init_DBManager = __esmMin((() => {
 		static getNaviNpcDistanceTable() {
 			return NavigationSystem.getNaviNpcDistanceTable(...arguments);
 		}
+		/**
+		* Get the Navi_Map, Navi_Npc and Navi_Mob rows for the navigation window
+		*
+		* @returns {{maps: Array, npcs: Array, mobs: Array}}
+		*/
+		static getNaviTables() {
+			return NavigationSystem.getNaviTables(...arguments);
+		}
 		static createItemLink(item) {
 			return createItemLink(item);
 		}
@@ -438801,7 +440386,7 @@ var init_EntityControl = __esmMin((() => {
 	init_PetInformations();
 	init_Trade$1();
 	init_NpcBox();
-	init_Altitude$1();
+	init_Altitude();
 	init_ChatBox();
 	init_Equipment();
 	init_CaptchaSelector();
@@ -439643,7 +441228,7 @@ function Init$9() {
 var ACT_TICK_MS$1, AVG_ATTACK_SPEED$1, MAX_ATTACK_SPEED;
 var init_EntityAction = __esmMin((() => {
 	init_DBManager();
-	init_Altitude$1();
+	init_Altitude();
 	init_Client();
 	init_SessionStorage();
 	init_StatusState();
@@ -442428,7 +444013,7 @@ var init_EntityAttachments = __esmMin((() => {
 	init_Client();
 	init_SpriteRenderer();
 	init_Camera();
-	init_Ground$1();
+	init_Ground();
 	init_StrEffect$1();
 	init_Renderer();
 	_defaultFog = {
@@ -443028,7 +444613,7 @@ function init$5() {
 var dropEffects, DropEffect;
 var init_EntityDropEffect = __esmMin((() => {
 	init_EffectConst();
-	init_Altitude$1();
+	init_Altitude();
 	dropEffects = [
 		EffectConst_default.DROPEFFECT_PINK,
 		EffectConst_default.DROPEFFECT_BLUE,
@@ -443315,7 +444900,7 @@ var init_EntityBattleMark = __esmMin((() => {
 // src/Renderer/Entity/Entity.js
 var vec3, mat4, Entity;
 var init_Entity$1 = __esmMin((() => {
-	init_Altitude$1();
+	init_Altitude();
 	init_SessionStorage();
 	init_Client();
 	init_gl_matrix();
@@ -444510,7 +446095,7 @@ var init_EntityManager = __esmMin((() => {
 	init_KeyEventHandler();
 	init_PathFinding();
 	init_Graphics();
-	init_Altitude$1();
+	init_Altitude();
 	init_GR2ModelRenderer();
 	init_EntityComposer();
 	init_EntityOverlay();
@@ -447406,7 +448991,7 @@ var init_MobileUI = __esmMin((() => {
 	init_EntityManager();
 	init_NetworkManager();
 	init_PathFinding();
-	init_Altitude$1();
+	init_Altitude();
 	init_Events();
 	init_Client();
 	init_MobileUI$2();
@@ -459315,7 +460900,7 @@ var init_Main = __esmMin((() => {
 	init_EffectManager();
 	init_Renderer();
 	init_Damage();
-	init_Altitude$1();
+	init_Altitude();
 	init_ChatBox();
 	init_ChatRoom$1();
 	init_Announce();
@@ -468395,7 +469980,7 @@ var init_Entity = __esmMin((() => {
 	init_NetworkManager();
 	init_PacketVerManager();
 	init_PacketStructure();
-	init_Altitude$1();
+	init_Altitude();
 	init_Renderer();
 	init_Events();
 	init_EntityManager();
@@ -468596,7 +470181,7 @@ var init_ItemObject = __esmMin((() => {
 	init_EntityManager();
 	init_EffectManager();
 	init_Entity$1();
-	init_Altitude$1();
+	init_Altitude();
 	ItemObject = class {
 		/**
 		* Find an Entity and return its index
@@ -471142,7 +472727,7 @@ var init_Item = __esmMin((() => {
 	init_PacketStructure();
 	init_PacketVerManager();
 	init_ItemObject();
-	init_Altitude$1();
+	init_Altitude();
 	init_SessionStorage();
 	init_ChatBox();
 	init_ItemObtain();
@@ -473282,7 +474867,7 @@ var init_Skill = __esmMin((() => {
 	init_SkillActions();
 	init_EffectPreload();
 	init_SkillDamage();
-	init_Altitude$1();
+	init_Altitude();
 	init_ShortCut();
 	init_QuickSlot();
 	init_ChatBox();
@@ -479240,7 +480825,16 @@ function onDeleteQuest(pkt) {
 /**
 * Initialize
 */
+/**
+* The adventure guide's quests: completed or not (CGameMode::ReceiveQuestStates)
+*
+* @param {object} pkt - PACKET.ZC.QUEST_STATUS_LIST
+*/
+function onQuestStatusList(pkt) {
+	AdventureGuide_default.onQuestStates(pkt.states);
+}
 function MainEngine$6() {
+	Network.hookPacket(PACKET.ZC.QUEST_STATUS_LIST, onQuestStatusList);
 	Network.hookPacket(PACKET.ZC.ALL_QUEST_LIST, onAllQuestList);
 	Network.hookPacket(PACKET.ZC.ALL_QUEST_MISSION, onAllQuestList);
 	Network.hookPacket(PACKET.ZC.ALL_QUEST_LIST_V2, onAllQuestList);
@@ -479261,6 +480855,7 @@ var init_Quest = __esmMin((() => {
 	init_NetworkManager();
 	init_PacketStructure();
 	init_Quest$1();
+	init_AdventureGuide();
 	init_HtmlHelper();
 }));
 // src/UI/Components/Rodex/ReadRodex.html?raw
@@ -480698,7 +482293,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 	EntryQueueRequest.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$12.REQUEST_JOIN);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$13.REQUEST_JOIN);
 		root.querySelector(".ok").addEventListener("click", () => this.answer(true));
 		root.querySelector(".cancel").addEventListener("click", () => this.answer(false));
 	};
@@ -480708,13 +482303,13 @@ var init_EntryQueueRequest = __esmMin((() => {
 		this._host.style.top = top + "px";
 		const current = queueState.applied;
 		setViewerText(this.getRoot().querySelector(".viewer"), [
-			current ? format(MSI$12.START, current.displayName) : "",
-			DB.getMessage(MSI$12.DOYOU_MOVE),
+			current ? format(MSI$13.START, current.displayName) : "",
+			DB.getMessage(MSI$13.DOYOU_MOVE),
 			"",
-			DB.getMessage(MSI$12.WARNINGMSG1),
-			DB.getMessage(MSI$12.WARNINGMSG1 + 1),
-			DB.getMessage(MSI$12.WARNINGMSG1 + 2),
-			DB.getMessage(MSI$12.WARNINGMSG1 + 3)
+			DB.getMessage(MSI$13.WARNINGMSG1),
+			DB.getMessage(MSI$13.WARNINGMSG1 + 1),
+			DB.getMessage(MSI$13.WARNINGMSG1 + 2),
+			DB.getMessage(MSI$13.WARNINGMSG1 + 3)
 		]);
 		_start = Date.now();
 		this.tick();
@@ -480730,7 +482325,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 			this.answer(false);
 			return;
 		}
-		this.getRoot().querySelector(".countdown").textContent = format(MSI$12.WAITTIME_D, remaining);
+		this.getRoot().querySelector(".countdown").textContent = format(MSI$13.WAITTIME_D, remaining);
 	};
 	/**
 	* OK goes to the battle, cancel declines; both close the waiting window too
@@ -480818,7 +482413,7 @@ function onApplyResult(pkt) {
 		setApplied(pkt.name);
 		showStandby();
 		SoundManager.play("se_btg_request.wav");
-		queueNotice(MSI$12.MSG_REQUEST_JOINWAIT, COLOR_QUEUE);
+		queueNotice(MSI$13.MSG_REQUEST_JOINWAIT, COLOR_QUEUE);
 		return;
 	}
 	if (APPLY_ERRORS[pkt.result]) messageBox(APPLY_ERRORS[pkt.result]);
@@ -480850,22 +482445,22 @@ function onStatus(pkt) {
 function onCancelResult(pkt) {
 	switch (pkt.result) {
 		case NOTICE.CANCELLED:
-			messageBox(MSI$12.MSG_CANCEL_JOINWAIT);
+			messageBox(MSI$13.MSG_CANCEL_JOINWAIT);
 			EntryQueueStandby_default.remove();
 			queueState.ready = 0;
 			break;
 		case NOTICE.WRONG_NAME:
-			messageBox(MSI$12.MSG_WRONG_NAME);
+			messageBox(MSI$13.MSG_WRONG_NAME);
 			break;
 		case NOTICE.NOT_RANKED:
-			messageBox(MSI$12.MSG_NOTRANK);
+			messageBox(MSI$13.MSG_NOTRANK);
 			break;
 		case NOTICE.FAIL_CHOICE:
-			messageBox(MSI$12.MSG_FAIL_CHOICE);
+			messageBox(MSI$13.MSG_FAIL_CHOICE);
 			EntryQueueStandby_default.remove();
 			queueState.ready = 0;
 	}
-	queueNotice(MSI$12.MSG_CANCEL_JOIN, COLOR_CANCEL);
+	queueNotice(MSI$13.MSG_CANCEL_JOIN, COLOR_CANCEL);
 	if (!queueState.ready) forgetApplication();
 }
 /**
@@ -480874,8 +482469,8 @@ function onCancelResult(pkt) {
 * @param {object} pkt - PACKET.ZC.REPLY_ACK_ENTRY_QUEUE_ADMISSION
 */
 function onResultNotice(pkt) {
-	if (pkt.result === NOTICE.WRONG_NAME) messageBox(MSI$12.MSG_WRONG_NAME);
-	else if (pkt.result === NOTICE.NOT_RANKED) messageBox(MSI$12.MSG_NOTRANK);
+	if (pkt.result === NOTICE.WRONG_NAME) messageBox(MSI$13.MSG_WRONG_NAME);
+	else if (pkt.result === NOTICE.NOT_RANKED) messageBox(MSI$13.MSG_NOTRANK);
 }
 /**
 * OnReady: the battleground is ready, go now?
@@ -480888,7 +482483,7 @@ function onReady(pkt) {
 		if (EntryQueueRequest_default.__active || queueState.queueName !== pkt.name) return;
 		EntryQueueRequest_default.append();
 		SoundManager.play("se_btg_ready.wav");
-		queueNotice(MSI$12.MSG_DOYOU_JOIN, COLOR_QUEUE);
+		queueNotice(MSI$13.MSG_DOYOU_JOIN, COLOR_QUEUE);
 	});
 }
 /**
@@ -480948,7 +482543,7 @@ function sendCancel() {
 */
 function sendAdmissionReply(accept) {
 	EntryQueueStandby_default.remove();
-	if (accept) ChatBox_default.addText(DB.getMessage(MSI$12.WAIT_PLAYER), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, COLOR_WAIT);
+	if (accept) ChatBox_default.addText(DB.getMessage(MSI$13.WAIT_PLAYER), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, COLOR_WAIT);
 	else queueState.ready = 0;
 	if (!queueState.queueName) return;
 	const pkt = new PACKET.CZ.REPLY_LOBBY_ADMISSION();
@@ -480984,16 +482579,16 @@ var init_EntryQueue = __esmMin((() => {
 	init_EntryQueueData();
 	APPLY_ACCEPT = 1;
 	APPLY_ERRORS = {
-		2: MSI$12.MSG_FULL,
-		3: MSI$12.MSG_UNKNOWN_NAME,
-		4: MSI$12.MSG_UNKNOWN_TYPE,
-		5: MSI$12.MSG_MAXOVER,
-		6: MSI$12.MSG_JOIN_NOTLEVEL,
-		7: MSI$12.MSG_JOIN_OVERLAP,
-		8: MSI$12.MSG_RESTART,
-		9: MSI$12.MSG_JOIN_ONLYBOSS,
-		10: MSI$12.MSG_NOTJOB,
-		15: MSI$12.MSG_BUSY_PARTYMEMBER
+		2: MSI$13.MSG_FULL,
+		3: MSI$13.MSG_UNKNOWN_NAME,
+		4: MSI$13.MSG_UNKNOWN_TYPE,
+		5: MSI$13.MSG_MAXOVER,
+		6: MSI$13.MSG_JOIN_NOTLEVEL,
+		7: MSI$13.MSG_JOIN_OVERLAP,
+		8: MSI$13.MSG_RESTART,
+		9: MSI$13.MSG_JOIN_ONLYBOSS,
+		10: MSI$13.MSG_NOTJOB,
+		15: MSI$13.MSG_BUSY_PARTYMEMBER
 	};
 	NOTICE = {
 		CANCELLED: 1,
