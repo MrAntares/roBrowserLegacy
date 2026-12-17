@@ -1170,6 +1170,15 @@ class DB {
 		return NavigationSystem.getNaviNpcDistanceTable(...arguments);
 	}
 
+	/**
+	 * Get the Navi_Map, Navi_Npc and Navi_Mob rows for the navigation window
+	 *
+	 * @returns {{maps: Array, npcs: Array, mobs: Array}}
+	 */
+	static getNaviTables() {
+		return NavigationSystem.getNaviTables(...arguments);
+	}
+
 	static createItemLink(item) {
 		return createItemLink(item);
 	}

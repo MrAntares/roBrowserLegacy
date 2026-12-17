@@ -604,6 +604,21 @@ export function createNavigationSystem(DB) {
 		static getNaviNpcDistanceTable() {
 			return normalizeLuaTable(NaviNpcDistanceTable);
 		}
+
+		/**
+		 * The Navi_Map (for this episode), Navi_Npc and Navi_Mob rows, as the
+		 * navigation window searches them
+		 */
+		static getNaviTables() {
+			return {
+				maps: applyNavigationMapEra(
+					normalizeLuaTable(NaviMapTable),
+					Configs.get('worldMapSettings', { episode: 98 })
+				),
+				npcs: NaviNpcTable,
+				mobs: NaviMobTable
+			};
+		}
 	};
 }
 

@@ -9,35 +9,84 @@
  */
 
 import KEYS from 'Controls/KeyEventHandler.js';
+
 import Renderer from 'Renderer/Renderer.js';
+
 import EffectManager from 'Renderer/EffectManager.js';
+
 import NavigationFootstep from 'Renderer/Effects/NavigationFootstep.js';
+
 import {
 	routeMarks,
 	routeCellVisible,
 	LOCATION_COLOR_FINAL,
 	LOCATION_COLOR_ROUTE
 } from 'Renderer/Effects/NavigationFootstepDirection.js';
+
 import MapRenderer from 'Renderer/MapRenderer.js';
+
 import UIManager from 'UI/UIManager.js';
+
 import GUIComponent from 'UI/GUIComponent.js';
+
 import 'UI/Elements/Elements.js';
+
 import Altitude from 'Renderer/Map/Altitude.js';
+
 import Session from 'Engine/SessionStorage.js';
+
 import Client from 'Core/Client.js';
-import FileManager from 'Core/FileManager.js';
+
 import DB from 'DB/DBManager.js';
+import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
+import TextEncoding from 'Utils/CodepageManager.js';
+
 import Entity from 'Renderer/Entity/Entity.js';
+
 import SpriteRenderer from 'Renderer/SpriteRenderer.js';
+
 import htmlText from './Navigation.html?raw';
+
 import cssText from './Navigation.css?raw';
+
 import MapPathFinder from './MapPathFinder.js';
+
 import PrivateAirship from 'UI/Components/PrivateAirship/PrivateAirship.js';
+
 import PACKETVER from 'Network/PacketVerManager.js';
+
 import { getNavigationRoute, setNavigationRoute } from './NavigationRouteState.js';
+
 import NavigationHelp from 'UI/Components/NavigationHelp/NavigationHelp.js';
+
 import NavigationRoadIcon from 'UI/Components/NavigationRoadIcon/NavigationRoadIcon.js';
+
 import NavigationRouteList from 'UI/Components/NavigationRouteList/NavigationRouteList.js';
+import {
+	TARGET,
+	SEARCH,
+	MSI,
+	MAP_X,
+	MAP_Y,
+	MAP_SIZE,
+	ROUTE_SCALE,
+	buildNaviInfos,
+	buildNodePaths,
+	fitSpriteFrame,
+	formatNumber,
+	mapCellToView,
+	mobCount,
+	mobJob,
+	pathRows,
+	previewMapBox,
+	routeDotPosition,
+	routeGroupRows,
+	routeTexts,
+	routeViewCells,
+	searchStates,
+	selectNodePath,
+	targetLines
+} from './NavigationWindowModel.js';
 
 /**
  * First client date with the Private Airship request (CZ_PRIVATE_AIRSHIP_REQUEST)
@@ -62,67 +111,40 @@ function createAsyncImage() {
 
 const TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
 
-const NAV_WINDOW_WIDTH = 300;
-const NAV_WINDOW_HEIGHT = 320;
-const NAV_RESULT_WIDTH = NAV_WINDOW_WIDTH;
-const NAV_RESULT_HEIGHT = NAV_WINDOW_HEIGHT;
-const NAV_MINIMIZED_WIDTH = 158;
-const NAV_MINIMIZED_HEIGHT = 54;
+/** UINavigationV4Wnd: 272x338, 134x61 minimized (RefreshLayout) */
+const NAV_WINDOW_WIDTH = 272;
+const NAV_WINDOW_HEIGHT = 338;
+const NAV_MINIMIZED_WIDTH = 134;
+const NAV_MINIMIZED_HEIGHT = 61;
 
-const DETAIL_SPRITE_CANVAS_SIZE = 96;
-const DETAIL_SPRITE_MAX_WIDTH = 90;
-const DETAIL_SPRITE_MAX_HEIGHT = 90;
+/** StoreInfo keeps x within the screen less 228 (minimized) or 272, y less 338 */
+const NAV_CLAMP_MINIMIZED_WIDTH = 228;
 
-const NAVIGATION_INTERFACE3 = 'navigation_interface3/';
-const NAVIGATION_INTERFACE_LEGACY = 'navigation_interface/';
+/** NAVIGATION_DISPLAY_*: what the window shows */
+const DISPLAY = { ROUTE: 0, SEARCH: 1 };
 
-const OFFICIAL_NAV_ICON_CANDIDATES = {
-	SEARCH: [
-		NAVIGATION_INTERFACE3 + 'btn_searchbar_normal.bmp',
-		NAVIGATION_INTERFACE3 + 'btn_searchbar_over.bmp',
-		NAVIGATION_INTERFACE3 + 'btn_searchbar_press.bmp',
-		NAVIGATION_INTERFACE3 + 'bg_search.bmp',
-		NAVIGATION_INTERFACE_LEGACY + 'navisearch_a.bmp',
-		NAVIGATION_INTERFACE_LEGACY + 'navi_search_a.bmp',
-		NAVIGATION_INTERFACE_LEGACY + 'navi_search.bmp',
-		NAVIGATION_INTERFACE_LEGACY + 'search.bmp'
-	],
-	SHARE: [
-		NAVIGATION_INTERFACE3 + 'btn_share_normal.bmp',
-		NAVIGATION_INTERFACE3 + 'btn_share_over.bmp',
-		NAVIGATION_INTERFACE_LEGACY + 'navi_share.bmp',
-		NAVIGATION_INTERFACE_LEGACY + 'navi_share_a.bmp',
-		NAVIGATION_INTERFACE_LEGACY + 'navishare_a.bmp',
-		NAVIGATION_INTERFACE_LEGACY + 'share.bmp'
-	],
-	FIND: [
-		NAVIGATION_INTERFACE3 + 'btn_find_normal.bmp',
-		NAVIGATION_INTERFACE3 + 'btn_find_over.bmp',
-		NAVIGATION_INTERFACE3 + 'btn_getdirections_normal.bmp',
-		NAVIGATION_INTERFACE_LEGACY + 'navi_find.bmp',
-		NAVIGATION_INTERFACE_LEGACY + 'navi_find_a.bmp',
-		NAVIGATION_INTERFACE_LEGACY + 'navifind_a.bmp',
-		NAVIGATION_INTERFACE_LEGACY + 'find.bmp'
-	],
-	MOVE: [
-		NAVIGATION_INTERFACE3 + 'btn_move_normal.bmp',
-		NAVIGATION_INTERFACE3 + 'btn_move_over.bmp',
-		NAVIGATION_INTERFACE_LEGACY + 'navi_move.bmp',
-		NAVIGATION_INTERFACE_LEGACY + 'navi_move_a.bmp',
-		NAVIGATION_INTERFACE_LEGACY + 'navimove_a.bmp',
-		NAVIGATION_INTERFACE_LEGACY + 'move.bmp'
-	]
+/** Messages the window reads (MSGSTRINGID) */
+const MSI_WINDOW = {
+	SEARCH: 2196,
+	TARGETGO: 2197,
+	LIGHTCHANGE: 2201,
+	BASE: 2203,
+	MINI: 2204,
+	HELP: 2205,
+	ICONTIP: 3211,
+	ROADLISTVIEW: 3205,
+	SHARETIP: 3206,
+	SEARCHTORUITE: 3208,
+	SERVICETIP: 3212
 };
 
-const _interfaceIconSearchCache = {};
-const _interfaceBackgroundCache = {};
+const NAVI_ICON_FILES = {
+	1: 'navigation_interface3/icon_list_map.bmp',
+	2: 'navigation_interface3/icon_list_npc.bmp',
+	3: 'navigation_interface3/icon_list_mob.bmp'
+};
+
 const _spritePreviewCache = {};
-const _monsterPreviewRuntimeCache = {};
-let _previewShadowBuffersLoaded = false;
-let _previewShadowBuffersLoading = false;
-let _previewShadowSprBuffer = null;
-let _previewShadowActBuffer = null;
-const _previewShadowCallbacks = [];
 
 function normalizeGrfPath(path) {
 	return String(path || '')
@@ -142,378 +164,6 @@ function uniqueList(list) {
 		out.push(item);
 	}
 	return out;
-}
-
-function escapeRegExp(value) {
-	return String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function findNavigationInterfaceIcons(kind) {
-	kind = String(kind || '').toUpperCase();
-	if (_interfaceIconSearchCache[kind]) {
-		return _interfaceIconSearchCache[kind].slice();
-	}
-
-	let keywords = [];
-	switch (kind) {
-		case 'MOB':
-			keywords = ['mob', 'monster'];
-			break;
-		case 'NPC':
-			keywords = ['npc'];
-			break;
-		case 'MAP':
-			keywords = ['map', 'world'];
-			break;
-		case 'SHARE':
-			keywords = ['share'];
-			break;
-		case 'FIND':
-			keywords = ['find', 'search'];
-			break;
-		case 'MOVE':
-			keywords = ['move'];
-			break;
-		case 'SEARCH':
-		default:
-			keywords = ['search'];
-			break;
-	}
-
-	let matches = [];
-	try {
-		const keywordPattern = keywords.map(escapeRegExp).join('|');
-		matches =
-			FileManager.search(
-				new RegExp(
-					'data[\\\\/]texture[\\\\/].*[\\\\/]navigation_interface\\d*[\\\\/].*(' +
-						keywordPattern +
-						').*\\.(bmp|tga|png)$',
-					'i'
-				)
-			) || [];
-	} catch (_e) {
-		matches = [];
-	}
-
-	const candidates = uniqueList(matches.concat(OFFICIAL_NAV_ICON_CANDIDATES[kind] || []));
-	_interfaceIconSearchCache[kind] = candidates;
-	return candidates.slice();
-}
-
-function resolveInterfacePath(path) {
-	path = normalizeGrfPath(path);
-	if (!path) {
-		return '';
-	}
-	return /^data\//i.test(path) ? path : DB.INTERFACE_PATH + path;
-}
-
-function setBackgroundFromGrfCandidates(element, candidates, loadedClass) {
-	if (!element) {
-		return;
-	}
-
-	const paths = uniqueList(candidates || []);
-	if (!paths.length) {
-		return;
-	}
-
-	let index = 0;
-	const tryNext = () => {
-		if (index >= paths.length) {
-			return;
-		}
-
-		const fullPath = resolveInterfacePath(paths[index++]);
-		if (!fullPath) {
-			tryNext();
-			return;
-		}
-
-		if (_interfaceBackgroundCache[fullPath]) {
-			element.style.backgroundImage = 'url(' + _interfaceBackgroundCache[fullPath] + ')';
-			if (loadedClass) {
-				element.classList.add(loadedClass);
-			}
-			return;
-		}
-
-		Client.loadFile(
-			fullPath,
-			dataURI => {
-				if (!dataURI || dataURI instanceof ArrayBuffer) {
-					tryNext();
-					return;
-				}
-
-				_interfaceBackgroundCache[fullPath] = dataURI;
-				element.style.backgroundImage = 'url(' + dataURI + ')';
-				if (loadedClass) {
-					element.classList.add(loadedClass);
-				}
-			},
-			tryNext
-		);
-	};
-
-	tryNext();
-}
-
-function getOfficialListIconName(result) {
-	if (!result) {
-		return '';
-	}
-	if (result.type === 'MOB') {
-		return 'mob';
-	}
-	if (result.type === 'NPC') {
-		return 'npc';
-	}
-	return 'map';
-}
-
-function applyOfficialBadgeBackground(badge, iconName) {
-	if (!badge || !iconName) {
-		return;
-	}
-
-	const uri = _navInterfaceIconURI[iconName];
-	if (!uri) {
-		badge.classList.remove('grf-loaded');
-		badge.style.backgroundImage = '';
-		return;
-	}
-
-	badge.classList.add('grf-loaded');
-	badge.style.backgroundImage = 'url(' + uri + ')';
-	badge.style.backgroundSize = 'contain';
-}
-
-function refreshOfficialBadgeIcons(root) {
-	if (!root) {
-		return;
-	}
-
-	const badges = root.querySelectorAll('.official-type-badge');
-	for (let i = 0; i < badges.length; i++) {
-		const badge = badges[i];
-		const iconName = badge.getAttribute('data-official-icon');
-		applyOfficialBadgeBackground(badge, iconName);
-	}
-}
-
-function loadOfficialNavigationIcon(path, image, key, root) {
-	Client.loadFile(path, dataURI => {
-		if (!dataURI) {
-			return;
-		}
-		image.src = dataURI;
-		if (key) {
-			_navInterfaceIconURI[key] = dataURI;
-			refreshOfficialBadgeIcons(root || Navigation.getRoot());
-			applyOfficialNavigationScrollSkin(root || Navigation.getRoot());
-		}
-	});
-}
-
-function applyOfficialNavigationScrollSkin(root) {
-	if (!root) {
-		return;
-	}
-
-	// getRoot() returns a ShadowRoot, and ShadowRoot has no .style.
-	// Put the CSS variables on the inner .Navigation element instead.
-	const target = root.querySelector ? root.querySelector('.Navigation') : root;
-	if (!target || !target.style || !target.style.setProperty) {
-		return;
-	}
-
-	const style = target.style;
-	if (_navInterfaceIconURI.scrollUp)
-		style.setProperty('--nav-scroll-up', 'url(' + _navInterfaceIconURI.scrollUp + ')');
-	if (_navInterfaceIconURI.scrollDown)
-		style.setProperty('--nav-scroll-down', 'url(' + _navInterfaceIconURI.scrollDown + ')');
-	if (_navInterfaceIconURI.scrollMid)
-		style.setProperty('--nav-scroll-mid', 'url(' + _navInterfaceIconURI.scrollMid + ')');
-	if (_navInterfaceIconURI.barUp) style.setProperty('--nav-bar-up', 'url(' + _navInterfaceIconURI.barUp + ')');
-	if (_navInterfaceIconURI.barDown) style.setProperty('--nav-bar-down', 'url(' + _navInterfaceIconURI.barDown + ')');
-	if (_navInterfaceIconURI.barMid) style.setProperty('--nav-bar-mid', 'url(' + _navInterfaceIconURI.barMid + ')');
-}
-
-function applyOfficialNavigationIcons(root) {
-	if (!root) {
-		return;
-	}
-
-	loadOfficialNavigationIcon(
-		DB.INTERFACE_PATH + 'navigation_interface3/icon_list_map.bmp',
-		_navListMapIcon,
-		'map',
-		root
-	);
-	loadOfficialNavigationIcon(
-		DB.INTERFACE_PATH + 'navigation_interface3/icon_list_mob.bmp',
-		_navListMobIcon,
-		'mob',
-		root
-	);
-	loadOfficialNavigationIcon(
-		DB.INTERFACE_PATH + 'navigation_interface3/icon_list_npc.bmp',
-		_navListNpcIcon,
-		'npc',
-		root
-	);
-	loadOfficialNavigationIcon(
-		DB.INTERFACE_PATH + 'navigation_interface3/icon_list_riute.bmp',
-		_navListRouteIcon,
-		'route',
-		root
-	);
-	loadOfficialNavigationIcon(
-		DB.INTERFACE_PATH + 'navigation_interface3/icon_list_start.bmp',
-		_navListStartIcon,
-		'start',
-		root
-	);
-	loadOfficialNavigationIcon(
-		DB.INTERFACE_PATH + 'navigation_interface3/icon_list_target.bmp',
-		_navListTargetIcon,
-		'target',
-		root
-	);
-	loadOfficialNavigationIcon(
-		DB.INTERFACE_PATH + 'navigation_interface3/ico_destination.bmp',
-		_navIcoDestination,
-		'destination',
-		root
-	);
-	loadOfficialNavigationIcon(
-		DB.INTERFACE_PATH + 'navigation_interface3/ico_location.bmp',
-		_navIcoLocation,
-		'location',
-		root
-	);
-	loadOfficialNavigationIcon(
-		DB.INTERFACE_PATH + 'navigation_interface3/navi_scroll_up.bmp',
-		_navScrollUp,
-		'scrollUp',
-		root
-	);
-	loadOfficialNavigationIcon(
-		DB.INTERFACE_PATH + 'navigation_interface3/navi_scroll_mid.bmp',
-		_navScrollMid,
-		'scrollMid',
-		root
-	);
-	loadOfficialNavigationIcon(
-		DB.INTERFACE_PATH + 'navigation_interface3/navi_scroll_down.bmp',
-		_navScrollDown,
-		'scrollDown',
-		root
-	);
-	loadOfficialNavigationIcon(DB.INTERFACE_PATH + 'navigation_interface3/navi_bar_up.bmp', _navBarUp, 'barUp', root);
-	loadOfficialNavigationIcon(
-		DB.INTERFACE_PATH + 'navigation_interface3/navi_bar_mid.bmp',
-		_navBarMid,
-		'barMid',
-		root
-	);
-	loadOfficialNavigationIcon(
-		DB.INTERFACE_PATH + 'navigation_interface3/navi_bar_down.bmp',
-		_navBarDown,
-		'barDown',
-		root
-	);
-	applyOfficialNavigationScrollSkin(root);
-}
-
-function createOfficialTypeBadge(result) {
-	const badge = document.createElement('span');
-	const iconName = getOfficialListIconName(result);
-	badge.className = 'official-type-badge ' + getResultTypeClass(result);
-	badge.setAttribute('data-official-icon', iconName);
-
-	const text = document.createElement('span');
-	text.className = 'official-type-text';
-	text.textContent = result && result.type === 'NPC' ? 'N' : 'M';
-	badge.appendChild(text);
-
-	applyOfficialBadgeBackground(badge, iconName);
-	return badge;
-}
-
-function stopAnimatedSpritePreview(root) {
-	if (!root) {
-		return;
-	}
-
-	const state = root._navMonsterPreviewState;
-	if (state && state.timer) {
-		clearInterval(state.timer);
-	}
-	root._navMonsterPreviewState = null;
-}
-
-function clearSpritePreview(canvas) {
-	if (!canvas) {
-		return;
-	}
-	const ctx = canvas.getContext('2d');
-	ctx.clearRect(0, 0, canvas.width, canvas.height);
-}
-
-function setSpritePreviewFallback(root, message) {
-	const wrap = root.querySelector('.detail-sprite-wrap');
-	const fallback = root.querySelector('.detail-sprite-fallback');
-	const canvas = root.querySelector('.detail-sprite-canvas');
-
-	stopAnimatedSpritePreview(root);
-
-	if (canvas) {
-		clearSpritePreview(canvas);
-	}
-	if (fallback) {
-		fallback.textContent = message || '';
-	}
-	if (wrap) {
-		wrap.classList.add('no-sprite');
-	}
-}
-
-function renderSpritePreviewCanvas(root, sourceCanvas) {
-	const target = root.querySelector('.detail-sprite-canvas');
-	const wrap = root.querySelector('.detail-sprite-wrap');
-	if (!target || !sourceCanvas) {
-		setSpritePreviewFallback(root, '');
-		return;
-	}
-
-	target.width = DETAIL_SPRITE_CANVAS_SIZE;
-	target.height = DETAIL_SPRITE_CANVAS_SIZE;
-	const ctx = target.getContext('2d');
-	ctx.clearRect(0, 0, target.width, target.height);
-	ctx.imageSmoothingEnabled = false;
-
-	const scale = Math.min(
-		2.5,
-		Math.max(
-			0.75,
-			Math.min(
-				DETAIL_SPRITE_MAX_WIDTH / Math.max(1, sourceCanvas.width),
-				DETAIL_SPRITE_MAX_HEIGHT / Math.max(1, sourceCanvas.height)
-			)
-		)
-	);
-	const width = Math.round(sourceCanvas.width * scale);
-	const height = Math.round(sourceCanvas.height * scale);
-	const x = Math.floor((target.width - width) / 2);
-	const y = Math.floor((target.height - height) / 2);
-	ctx.drawImage(sourceCanvas, x, y, width, height);
-
-	if (wrap) {
-		wrap.classList.remove('no-sprite');
-	}
 }
 
 function getMonsterBasePreviewPath(result) {
@@ -592,129 +242,40 @@ function getActorPreviewCacheKey(result) {
 	return 'MOB:' + (Number(result.id) || result.sprite || result.name || '');
 }
 
-function loadPreviewShadowBuffers(callback) {
-	if (_previewShadowBuffersLoaded) {
-		callback(_previewShadowSprBuffer, _previewShadowActBuffer);
+/**
+ * The sprite shown for an npc or a mob (DrawActionSprite with FitSpriteFrame):
+ * action 0 cycled over 1500 ms, frame 0's box fitted in the 116x116 square,
+ * centred, scaled down only, on Anibackground.bmp centred on the sprite's origin
+ */
+const SPRITE_BOX = 116;
+const SPRITE_INTERVAL = 1500;
+const SPRITE_ORIGIN_X = 200;
+const SPRITE_ORIGIN_Y = 260;
+
+function stopAnimatedSpritePreview(holder) {
+	if (!holder) {
 		return;
 	}
-
-	_previewShadowCallbacks.push(callback);
-	if (_previewShadowBuffersLoading) {
-		return;
-	}
-
-	_previewShadowBuffersLoading = true;
-	const finishShadowLoad = (sprData, actData) => {
-		_previewShadowSprBuffer = sprData && sprData.frames ? sprData : null;
-		_previewShadowActBuffer = actData && actData.actions ? actData : null;
-		_previewShadowBuffersLoaded = true;
-		_previewShadowBuffersLoading = false;
-
-		const callbacks = _previewShadowCallbacks.splice(0);
-		for (let i = 0; i < callbacks.length; i++) {
-			callbacks[i](_previewShadowSprBuffer, _previewShadowActBuffer);
+	const state = holder._navSpriteState;
+	if (state) {
+		state.stopped = true;
+		if (state.timer) {
+			clearInterval(state.timer);
 		}
-	};
-
-	Client.loadFile(
-		'data/sprite/shadow.spr',
-		sprData => {
-			Client.loadFile(
-				'data/sprite/shadow.act',
-				actData => finishShadowLoad(sprData, actData),
-				() => finishShadowLoad(null, null)
-			);
-		},
-		() => finishShadowLoad(null, null)
-	);
+	}
+	holder._navSpriteState = null;
 }
 
-function buildMonsterPreviewRuntime(sprData, actData, shadowSprData, shadowActData) {
-	if (!sprData || !sprData.frames || !actData || !actData.actions) {
-		throw new Error('Invalid sprite or action data');
-	}
-
+function buildSpritePreviewRuntime(sprData, actData) {
 	const entity = new Entity();
-	entity.effectColor[0] = 1.0;
-	entity.effectColor[1] = 1.0;
-	entity.effectColor[2] = 1.0;
-	entity.effectColor[3] = 1.0;
-
-	let idleActionIndex = 0;
-	for (let i = 0; i < Math.min(actData.actions.length, 8); i++) {
-		const candidate = actData.actions[i];
-		if (candidate && candidate.animations && candidate.animations.length) {
-			idleActionIndex = i;
-			break;
-		}
-	}
-
-	const runtime = {
+	entity.effectColor.set([1, 1, 1, 1]);
+	return {
 		sprite: sprData,
 		action: actData,
-		entity: entity,
-		idleActionIndex: idleActionIndex,
+		entity,
 		position: new Uint16Array([0, 0]),
-		shadowSprite: null,
-		shadowAction: null,
-		shadowEntity: null
-	};
-
-	if (shadowSprData && shadowSprData.frames && shadowActData && shadowActData.actions) {
-		runtime.shadowSprite = shadowSprData;
-		runtime.shadowAction = shadowActData;
-		runtime.shadowEntity = new Entity();
-		runtime.shadowEntity.effectColor[0] = 1.0;
-		runtime.shadowEntity.effectColor[1] = 1.0;
-		runtime.shadowEntity.effectColor[2] = 1.0;
-		runtime.shadowEntity.effectColor[3] = 1.0;
-	}
-
-	return runtime;
-}
-
-function getCanvasAlphaBounds(ctx, width, height) {
-	const pixels = ctx.getImageData(0, 0, width, height).data;
-	let minX = width;
-	let minY = height;
-	let maxX = -1;
-	let maxY = -1;
-
-	for (let y = 0; y < height; y++) {
-		let row = y * width * 4;
-		for (let x = 0; x < width; x++) {
-			if (pixels[row + x * 4 + 3] > 4) {
-				if (x < minX) minX = x;
-				if (y < minY) minY = y;
-				if (x > maxX) maxX = x;
-				if (y > maxY) maxY = y;
-			}
-		}
-	}
-
-	if (maxX < minX || maxY < minY) {
-		return null;
-	}
-
-	return {
-		x: Math.max(0, minX - 2),
-		y: Math.max(0, minY - 2),
-		width: Math.min(width - Math.max(0, minX - 2), maxX - minX + 5),
-		height: Math.min(height - Math.max(0, minY - 2), maxY - minY + 5)
-	};
-}
-
-function getPreviewOffscreen(runtime) {
-	if (!runtime.previewCanvas) {
-		runtime.previewCanvas = document.createElement('canvas');
-		runtime.previewCanvas.width = 220;
-		runtime.previewCanvas.height = 220;
-		runtime.previewCtx = runtime.previewCanvas.getContext('2d', { willReadFrequently: true });
-	}
-
-	return {
-		canvas: runtime.previewCanvas,
-		ctx: runtime.previewCtx
+		offscreen: null,
+		fit: null
 	};
 }
 
@@ -722,285 +283,146 @@ function renderActorPreviewFrame(runtime, animation, offscreen, offCtx, originX,
 	offCtx.setTransform(1, 0, 0, 1, 0, 0);
 	offCtx.clearRect(0, 0, offscreen.width, offscreen.height);
 	offCtx.imageSmoothingEnabled = false;
-
-	if (runtime.shadowSprite && runtime.shadowAction && runtime.shadowEntity) {
-		const shadowAction = runtime.shadowAction.actions[0];
-		const shadowAnimation = shadowAction && shadowAction.animations && shadowAction.animations[0];
-		if (shadowAnimation && shadowAnimation.layers && shadowAnimation.layers.length) {
-			SpriteRenderer.bind2DContext(offCtx, originX, originY);
-			for (let i = 0; i < shadowAnimation.layers.length; i++) {
-				runtime.shadowEntity.renderLayer(
-					shadowAnimation.layers[i],
-					runtime.shadowSprite,
-					runtime.shadowSprite,
-					1.0,
-					runtime.position,
-					'shadow',
-					false
-				);
-			}
-		}
-	}
-
 	SpriteRenderer.bind2DContext(offCtx, originX, originY);
 	for (let i = 0; i < animation.layers.length; i++) {
 		runtime.entity.renderLayer(animation.layers[i], runtime.sprite, runtime.sprite, 1.0, runtime.position, false);
 	}
 }
 
-function mergePreviewBounds(a, b, canvasWidth, canvasHeight) {
-	if (!b) {
-		return a;
+/**
+ * The ink box of what was drawn, against the origin
+ */
+function spriteInkBox(ctx, width, height, originX, originY) {
+	const pixels = ctx.getImageData(0, 0, width, height).data;
+	let minX = width;
+	let minY = height;
+	let maxX = -1;
+	let maxY = -1;
+	for (let y = 0; y < height; y++) {
+		const row = y * width * 4;
+		for (let x = 0; x < width; x++) {
+			if (pixels[row + x * 4 + 3]) {
+				minX = Math.min(minX, x);
+				maxX = Math.max(maxX, x);
+				minY = Math.min(minY, y);
+				maxY = Math.max(maxY, y);
+			}
+		}
 	}
-	if (!a) {
-		return {
-			x: b.x,
-			y: b.y,
-			width: b.width,
-			height: b.height
-		};
+	if (maxX < 0) {
+		return null;
 	}
-
-	const x1 = Math.max(0, Math.min(a.x, b.x));
-	const y1 = Math.max(0, Math.min(a.y, b.y));
-	const x2 = Math.min(canvasWidth, Math.max(a.x + a.width, b.x + b.width));
-	const y2 = Math.min(canvasHeight, Math.max(a.y + a.height, b.y + b.height));
-
-	return {
-		x: x1,
-		y: y1,
-		width: Math.max(1, x2 - x1),
-		height: Math.max(1, y2 - y1)
-	};
+	return { left: minX - originX, top: minY - originY, right: maxX + 1 - originX, bottom: maxY + 1 - originY };
 }
 
-function getStablePreviewBounds(runtime, idleAction, offscreen, offCtx, originX, originY) {
-	if (runtime.stablePreviewBounds) {
-		return runtime.stablePreviewBounds;
-	}
-
-	let unionBounds = null;
-	for (let i = 0; i < idleAction.animations.length; i++) {
-		const frameAnimation = idleAction.animations[i];
-		if (!frameAnimation || !frameAnimation.layers || !frameAnimation.layers.length) {
-			continue;
-		}
-
-		renderActorPreviewFrame(runtime, frameAnimation, offscreen, offCtx, originX, originY);
-		unionBounds = mergePreviewBounds(
-			unionBounds,
-			getCanvasAlphaBounds(offCtx, offscreen.width, offscreen.height),
-			offscreen.width,
-			offscreen.height
-		);
-	}
-
-	runtime.stablePreviewBounds = unionBounds;
-	return unionBounds;
-}
-
-function drawAnimatedMonsterPreview(root, runtime, frameTime) {
-	const target = root.querySelector('.detail-sprite-canvas');
-	const wrap = root.querySelector('.detail-sprite-wrap');
-	if (!target || !runtime || !runtime.action || !runtime.sprite) {
-		setSpritePreviewFallback(root, '');
+function drawSpritePreview(canvas, runtime, elapsed, background) {
+	const action = runtime.action.actions[0];
+	if (!action || !action.animations || !action.animations.length) {
 		return;
 	}
-
-	const idleAction = runtime.action.actions[runtime.idleActionIndex] || runtime.action.actions[0];
-	if (!idleAction || !idleAction.animations || !idleAction.animations.length) {
-		setSpritePreviewFallback(root, '');
-		return;
+	if (!runtime.offscreen) {
+		runtime.offscreen = document.createElement('canvas');
+		runtime.offscreen.width = SPRITE_ORIGIN_X * 2;
+		runtime.offscreen.height = SPRITE_ORIGIN_Y + 140;
+		runtime.offCtx = runtime.offscreen.getContext('2d', { willReadFrequently: true });
 	}
-
-	const delay = Math.max(60, Number(idleAction.delay) || 150);
-	const animIndex = Math.floor(frameTime / delay) % idleAction.animations.length;
-	const animation = idleAction.animations[animIndex];
-	if (!animation || !animation.layers || !animation.layers.length) {
-		if (wrap) {
-			wrap.classList.remove('no-sprite');
-		}
-		return;
-	}
-
-	const preview = getPreviewOffscreen(runtime);
-	const offscreen = preview.canvas;
-	const offCtx = preview.ctx;
-
-	// Render into a large hidden canvas first. Some monsters/NPCs have wide ACT
-	// offsets, so a 58px direct render cuts wings/heads. Use one stable union
-	// bounds rectangle for the whole idle action; otherwise each frame is scaled
-	// separately and the preview appears to grow/shrink while animating.
-	const originX = 110;
-	const originY = 160;
-	const stableBounds = getStablePreviewBounds(runtime, idleAction, offscreen, offCtx, originX, originY);
-
-	renderActorPreviewFrame(runtime, animation, offscreen, offCtx, originX, originY);
-
-	const bounds = stableBounds || getCanvasAlphaBounds(offCtx, offscreen.width, offscreen.height);
-	const ctx = target.getContext('2d');
-	target.width = DETAIL_SPRITE_CANVAS_SIZE;
-	target.height = DETAIL_SPRITE_CANVAS_SIZE;
-	ctx.clearRect(0, 0, target.width, target.height);
-	ctx.imageSmoothingEnabled = false;
-
-	if (!bounds) {
-		if (wrap) {
-			wrap.classList.remove('no-sprite');
-		}
-		return;
-	}
-
-	const maxPreviewWidth = DETAIL_SPRITE_MAX_WIDTH;
-	const maxPreviewHeight = DETAIL_SPRITE_MAX_HEIGHT;
-	const scale = Math.min(maxPreviewWidth / bounds.width, maxPreviewHeight / bounds.height, 2.0);
-	const drawWidth = Math.max(1, Math.round(bounds.width * scale));
-	const drawHeight = Math.max(1, Math.round(bounds.height * scale));
-	const drawX = Math.floor((target.width - drawWidth) / 2);
-	let drawY = Math.floor((target.height - drawHeight) / 2);
-	if (drawY < 0) {
-		drawY = 0;
-	}
-
-	ctx.drawImage(offscreen, bounds.x, bounds.y, bounds.width, bounds.height, drawX, drawY, drawWidth, drawHeight);
-
-	if (wrap) {
-		wrap.classList.remove('no-sprite');
-	}
-}
-
-function startAnimatedMonsterPreview(root, runtime) {
-	if (!root || !runtime) {
-		setSpritePreviewFallback(root, '');
-		return;
-	}
-
-	stopAnimatedSpritePreview(root);
-	const fallback = root.querySelector('.detail-sprite-fallback');
-	if (fallback) {
-		fallback.textContent = '';
-	}
-
-	const state = {
-		runtime: runtime,
-		startedAt: Date.now(),
-		timer: null
-	};
-	root._navMonsterPreviewState = state;
-
-	const renderNow = () => {
-		if (!root._navMonsterPreviewState || root._navMonsterPreviewState !== state) {
+	const offscreen = runtime.offscreen;
+	const offCtx = runtime.offCtx;
+	if (!runtime.fit) {
+		renderActorPreviewFrame(runtime, action.animations[0], offscreen, offCtx, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y);
+		const box = spriteInkBox(offCtx, offscreen.width, offscreen.height, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y);
+		if (!box) {
 			return;
 		}
-		drawAnimatedMonsterPreview(root, runtime, Date.now() - state.startedAt);
-	};
+		runtime.fit = fitSpriteFrame(box, SPRITE_BOX, SPRITE_BOX);
+	}
 
-	renderNow();
-	state.timer = setInterval(renderNow, 100);
+	const count = action.animations.length;
+	const index = Math.min(count - 1, Math.max(0, Math.trunc((elapsed % SPRITE_INTERVAL) * (count / SPRITE_INTERVAL))));
+	renderActorPreviewFrame(runtime, action.animations[index], offscreen, offCtx, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y);
+
+	const fit = runtime.fit;
+	const ctx = canvas.getContext('2d');
+	ctx.setTransform(1, 0, 0, 1, 0, 0);
+	ctx.clearRect(0, 0, canvas.width, canvas.height);
+	ctx.imageSmoothingEnabled = false;
+	if (imageReady(background)) {
+		ctx.drawImage(
+			background,
+			fit.x - Math.trunc(background.naturalWidth / 2),
+			fit.y - Math.trunc(background.naturalHeight / 2)
+		);
+	}
+	ctx.drawImage(
+		offscreen,
+		fit.x - SPRITE_ORIGIN_X * fit.scale,
+		fit.y - SPRITE_ORIGIN_Y * fit.scale,
+		offscreen.width * fit.scale,
+		offscreen.height * fit.scale
+	);
 }
 
-function loadMonsterSpritePreview(root, result) {
+/**
+ * Load an npc's or mob's sprite and animate it in `canvas` (held by `holder`)
+ */
+function loadSpritePreview(holder, canvas, result, background) {
+	stopAnimatedSpritePreview(holder);
+	canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
 	const cacheKey = getActorPreviewCacheKey(result);
-	if (!root || !cacheKey) {
-		setSpritePreviewFallback(root, '');
+	if (!cacheKey) {
 		return;
 	}
+	const state = { stopped: false, timer: null };
+	holder._navSpriteState = state;
 
-	if (_monsterPreviewRuntimeCache[cacheKey]) {
-		startAnimatedMonsterPreview(root, _monsterPreviewRuntimeCache[cacheKey]);
+	const start = runtime => {
+		if (state.stopped) {
+			return;
+		}
+		const startedAt = Date.now();
+		const draw = () => drawSpritePreview(canvas, runtime, Date.now() - startedAt, background);
+		draw();
+		state.timer = setInterval(draw, 50);
+	};
+
+	if (_spritePreviewCache[cacheKey]) {
+		start(_spritePreviewCache[cacheKey]);
 		return;
 	}
-
-	setSpritePreviewFallback(root, '');
 
 	const candidates = getActorSpriteCandidatePaths(result);
 	let index = 0;
-
-	const tryNextSprite = () => {
-		if (index >= candidates.length) {
-			setSpritePreviewFallback(root, '');
+	const tryNext = () => {
+		if (state.stopped || index >= candidates.length) {
 			return;
 		}
-
-		const basePath = candidates[index++];
-		let sprPath = basePath;
-		let actPath = basePath;
-		if (!/\.spr$/i.test(sprPath) && !/\.act$/i.test(sprPath)) {
-			sprPath += '.spr';
-			actPath += '.act';
-		} else {
-			sprPath = sprPath.replace(/\.act$/i, '.spr');
-			actPath = actPath.replace(/\.spr$/i, '.act');
-		}
-
+		const basePath = candidates[index++].replace(/\.(spr|act)$/i, '');
 		Client.loadFile(
-			sprPath,
+			basePath + '.spr',
 			sprData => {
 				if (!sprData || !sprData.frames) {
-					tryNextSprite();
+					tryNext();
 					return;
 				}
-
 				Client.loadFile(
-					actPath,
+					basePath + '.act',
 					actData => {
 						if (!actData || !actData.actions) {
-							tryNextSprite();
+							tryNext();
 							return;
 						}
-
-						loadPreviewShadowBuffers((shadowSprData, shadowActData) => {
-							try {
-								const runtime = buildMonsterPreviewRuntime(
-									sprData,
-									actData,
-									shadowSprData,
-									shadowActData
-								);
-								_monsterPreviewRuntimeCache[cacheKey] = runtime;
-								startAnimatedMonsterPreview(root, runtime);
-							} catch (_e) {
-								tryNextSprite();
-							}
-						});
+						const runtime = buildSpritePreviewRuntime(sprData, actData);
+						_spritePreviewCache[cacheKey] = runtime;
+						start(runtime);
 					},
-					tryNextSprite
+					tryNext
 				);
 			},
-			tryNextSprite,
+			tryNext,
 			{ to_rgba: true }
 		);
 	};
-
-	tryNextSprite();
-}
-
-function updateDetailSpritePreview(root, result) {
-	if (!root || !result) {
-		setSpritePreviewFallback(root, '');
-		return;
-	}
-
-	if (result.type === 'MOB' || result.type === 'NPC') {
-		loadMonsterSpritePreview(root, result);
-		return;
-	}
-
-	setSpritePreviewFallback(root, 'MAP');
-}
-
-function updateSelectedRoadIconButton(root) {
-	if (!root) {
-		return;
-	}
-	const button = root.querySelector('.footer-roadicon-button');
-	if (!button) {
-		return;
-	}
-	const index = Math.max(1, Math.min(8, Number(_selectedRoadIconIndex) || 1));
-	button.setAttribute('bg', 'navigation_interface3/btn_roadiocn_select' + index + '_normal.bmp');
-	button.setAttribute('hover', 'navigation_interface3/btn_roadiocn_select' + index + '_over.bmp');
-	button.setAttribute('down', 'navigation_interface3/btn_roadiocn_select' + index + '_press.bmp');
+	tryNext();
 }
 
 function setSelectedRoadIcon(index) {
@@ -1023,43 +445,6 @@ function setSelectedRoadIcon(index) {
 }
 
 /**
- * @var {Image} arrow image
- */
-const _arrow = createAsyncImage();
-
-/**
- * @var {Image} map information images
- */
-const _toolDealer = createAsyncImage();
-const _weaponDealer = createAsyncImage();
-const _armorDealer = createAsyncImage();
-const _blacksmith = createAsyncImage();
-const _guide = createAsyncImage();
-const _inn = createAsyncImage();
-const _kafra = createAsyncImage();
-
-/** Official navigation interface icons */
-const _navListMapIcon = createAsyncImage();
-const _navListMobIcon = createAsyncImage();
-const _navListNpcIcon = createAsyncImage();
-const _navListRouteIcon = createAsyncImage();
-const _navListStartIcon = createAsyncImage();
-const _navListTargetIcon = createAsyncImage();
-const _navIcoDestination = createAsyncImage();
-const _navIcoLocation = createAsyncImage();
-const _navScrollUp = createAsyncImage();
-const _navScrollMid = createAsyncImage();
-const _navScrollDown = createAsyncImage();
-const _navBarUp = createAsyncImage();
-const _navBarMid = createAsyncImage();
-const _navBarDown = createAsyncImage();
-
-/**
- * @var {Object} navigation interface icon data-uris
- */
-const _navInterfaceIconURI = {};
-
-/**
  * @var {Image} minimap image
  */
 const _map = createAsyncImage();
@@ -1068,16 +453,6 @@ const _map = createAsyncImage();
  * @var {CanvasRenderingContext2D} canvas context
  */
 let _ctx = null;
-
-/**
- * @var {Array} town information
- */
-let _towninfo = [];
-
-/**
- * @var {Array} markers on the map
- */
-const _markers = [];
 
 /**
  * @var {Array} path points
@@ -1120,39 +495,9 @@ let _targetData = null;
 let _finalTargetData = null;
 
 /**
- * @var {Array} latest official-style search results
- */
-let _searchResults = [];
-
-/**
- * @var {Object} selected official-style search result
- */
-let _selectedSearchResult = null;
-
-/**
- * @var {boolean} was target set by map click
- */
-let _isMapClickTarget = false;
-
-/**
  * @var {number} selected official road/footprint icon style (1-8)
  */
 let _selectedRoadIconIndex = 1;
-
-/**
- * @var {boolean} blinking state for target coordinates
- */
-let _blinking = false;
-
-/**
- * @var {number} fade interval ID for blinking
- */
-let _fadeInterval = null;
-
-/**
- * @var {string} original color for blinking restore
- */
-let _originalColor = '';
 
 /**
  * Document click handler reference for cleanup
@@ -1226,6 +571,102 @@ const _navigationBacktrackRecalculateThrottle = 1000;
  */
 
 /**
+ * @var {number} NAVIGATION_DISPLAY_*: the route, or the search
+ */
+let _displayMode = DISPLAY.SEARCH;
+
+/**
+ * @var {number} the combo's search type (SEARCH.*)
+ */
+let _searchType = SEARCH.ALL;
+
+/**
+ * @var {string} the last text searched
+ */
+let _searchText = '';
+
+/**
+ * @var {Array} the Navi_* tables by map (buildNaviInfos), and what they were built from
+ */
+let _naviInfos = null;
+let _naviInfosKey = '';
+
+/**
+ * @var {Array} what the search found (CNavigationManager::states), its groups
+ * (nodePaths) and the chosen group and entry
+ */
+let _states = [];
+let _paths = [];
+let _selectedPath = -1;
+let _selectedPathNode = -1;
+
+/**
+ * @var {Object} the entry shown on the right (currentTarget)
+ */
+let _currentState = null;
+
+/**
+ * @var {CanvasRenderingContext2D} the route and icons over the route view's texts
+ */
+let _routeCtx = null;
+
+/**
+ * @var {Object} the MSI_NAVIGATION_GOEXIT question while it is open
+ */
+let _closePrompt = null;
+
+/**
+ * NAVIGATION_RESULT_*'s messages (ShowRouteResult)
+ */
+const ROUTE_RESULT = {
+	FAIL_TARGET: 2297,
+	FAIL_ROUTE: 2298,
+	MAP_TO_MAP_SUCCESS: 2309,
+	NPC_TO_MAP_SUCCESS: 2310,
+	MOB_TO_MAP_SUCCESS: 2311,
+	ROUTE_SUCCESS: 2308,
+	SAME_TARGET: 2313,
+	HERE: 2314
+};
+
+/**
+ * ShowRouteResult(result, NAVIGATION_RESULT_DISPLAY_CHAT): MSI_NAVIGATION_PRINT_S in the chat, 0x62B0FF
+ */
+function printRouteResult(messageId) {
+	const text = getWindowMessage(2315, '%s').replace('%s', getWindowMessage(messageId));
+	ChatBox.addText(text, ChatBox.TYPE.INFO, ChatBox.FILTER.PUBLIC_LOG, '#FFB062');
+}
+
+/**
+ * Whether a cell of the loaded map can be walked on
+ */
+function isLoadedCellWalkable(mapName, x, y) {
+	if (!_mapData || _mapData.map !== mapName || !_mapData.cellTypes) {
+		return true;
+	}
+	if (x < 0 || y < 0 || x >= _mapData.width || y >= _mapData.height) {
+		return false;
+	}
+	return !!(_mapData.cellTypes[x + y * _mapData.width] & _mapData.walkableType);
+}
+
+/**
+ * @var {boolean} the "service" check (allowGates): routes may take service links
+ */
+let _allowServices = false;
+
+/**
+ * @var {Object} interface images drawn on the canvases, by path
+ */
+const _interfaceImages = {};
+
+/**
+ * @var {Object} the map image shown in the search view, and for which map
+ */
+let _previewMapImage = null;
+let _previewMapName = '';
+
+/**
  * Normalize a map name (remove .gat extension)
  */
 function normalizeMapName(mapName) {
@@ -1234,136 +675,6 @@ function normalizeMapName(mapName) {
 		.toLowerCase();
 	mapName = mapName.replace(/^(.+)_[a-d]$/, '$1');
 	return mapName;
-}
-
-/**
- * Format coordinates with consistent styling
- */
-function formatCoordinates(x, y, options) {
-	options = options || {};
-	const shouldFloor = options.floor !== false;
-
-	if (shouldFloor) {
-		return `${Math.floor(x)},${Math.floor(y)}`;
-	}
-	return `${x},${y}`;
-}
-
-/**
- * Format target coordinates text with consistent styling
- */
-function formatTargetCoordinates(x, y, options) {
-	options = options || {};
-
-	let text = `${Math.floor(x)},${Math.floor(y)}`;
-
-	if (options.noPathFound) {
-		text += ' (no path found)';
-	} else if (options.targetMap && options.targetMap !== getCurrentMap()) {
-		text += ` (${options.targetMap})`;
-	}
-
-	return text;
-}
-
-/**
- * Format location title with consistent styling
- */
-function formatLocationTitle(currentMap, targetMap, displayName) {
-	let text;
-
-	if (!displayName && targetMap && currentMap !== targetMap) {
-		text = `[${currentMap} → ${targetMap}]`;
-	} else {
-		text = `[${displayName || currentMap}]`;
-	}
-
-	return text;
-}
-
-/**
- * Convert map coordinates to screen coordinates
- */
-function mapToScreen(x, y, width, height) {
-	const scaleX = width / _mapData.width;
-	const scaleY = height / _mapData.height;
-	const scale = Math.min(scaleX, scaleY);
-
-	const mapWidth = _mapData.width * scale;
-	const mapHeight = _mapData.height * scale;
-
-	const offsetX = (width - mapWidth) / 2;
-	const offsetY = (height - mapHeight) / 2;
-
-	const screenX = (x / _mapData.width) * mapWidth + offsetX;
-	const screenY = ((_mapData.height - y) / _mapData.height) * mapHeight + offsetY;
-
-	return { x: screenX, y: screenY };
-}
-
-function getNavigationMapCanvasSize() {
-	const root = Navigation.getRoot && Navigation.getRoot();
-	const mapDisplay = root && root.querySelector ? root.querySelector('.map-display') : null;
-	const rect = mapDisplay && mapDisplay.getBoundingClientRect ? mapDisplay.getBoundingClientRect() : null;
-	const width = Math.max(1, Math.round((rect && rect.width) || 280));
-	const height = Math.max(1, Math.round((rect && rect.height) || 230));
-
-	return {
-		width: width,
-		height: height
-	};
-}
-
-function resizeNavigationMapCanvas(ctx) {
-	if (!ctx || !ctx.canvas) {
-		return getNavigationMapCanvasSize();
-	}
-
-	const size = getNavigationMapCanvasSize();
-	if (ctx.canvas.width !== size.width) {
-		ctx.canvas.width = size.width;
-	}
-	if (ctx.canvas.height !== size.height) {
-		ctx.canvas.height = size.height;
-	}
-
-	return size;
-}
-
-function drawNavigationMapLabel(ctx, text, x, y, options) {
-	if (!ctx || !text) {
-		return;
-	}
-
-	options = options || {};
-	ctx.save();
-	ctx.font = options.font || 'bold 11px Arial, sans-serif';
-	ctx.textAlign = options.align || 'left';
-	ctx.textBaseline = options.baseline || 'top';
-	ctx.lineWidth = 3;
-	ctx.strokeStyle = 'rgba(0,0,0,0.88)';
-	ctx.fillStyle = options.color || '#ffffff';
-	ctx.strokeText(text, x, y);
-	ctx.fillText(text, x, y);
-	ctx.restore();
-}
-
-function drawNavigationMapOverlays(ctx, width, height, currentMap, currentPos) {
-	if (!ctx) {
-		return;
-	}
-
-	const safeMap = normalizeMapName(currentMap || '');
-	const safeX = Math.floor(Number(currentPos && currentPos.x) || 0);
-	const safeY = Math.floor(Number(currentPos && currentPos.y) || 0);
-
-	if (safeMap) {
-		drawNavigationMapLabel(ctx, safeMap + ' ' + safeX + ' ' + safeY, 5, 5);
-	}
-
-	if (_finalTargetData && _finalTargetData.map) {
-		drawNavigationMapLabel(ctx, '[Dest] ' + normalizeMapName(_finalTargetData.map), 5, height - 16);
-	}
 }
 
 /**
@@ -1425,26 +736,6 @@ function getFootstepPathKey(mapName, path) {
 	const middle = path[Math.floor(path.length / 2)] || first;
 
 	return [mapName, path.length, first.x, first.y, middle.x, middle.y, last.x, last.y].join(':');
-}
-
-/**
- * Get currently allowed navigation warp types. Services must stay opt-in so
- * normal routes keep using walking portals only.
- */
-const WALK_NAV_LINK_TYPES = [200];
-const SERVICE_NAV_LINK_TYPES = [201, 202, 203, 204, 205];
-
-function getAllowedWarpTypes() {
-	const root = Navigation.getRoot && Navigation.getRoot();
-	const servicesToggle = root && root.querySelector('.services-toggle');
-
-	if (servicesToggle && servicesToggle.checked) {
-		// Services mode allows official transport links in navi_link_krpri.lub:
-		// airship/boat/Kafra/town-guide style routes, depending on the client's data.
-		return WALK_NAV_LINK_TYPES.concat(SERVICE_NAV_LINK_TYPES);
-	}
-
-	return WALK_NAV_LINK_TYPES.slice();
 }
 
 /**
@@ -1517,6 +808,7 @@ function requestNavigationRecalculateFromPlayer(reason) {
 		endY: _finalTargetData.y,
 		displayName: _finalTargetData.displayName,
 		isNpc: _finalTargetData.isNpc,
+		mapOnly: _finalTargetData.mapOnly,
 		force: true,
 		resumeSegment: true,
 		silentRecalculate: true,
@@ -1526,131 +818,504 @@ function requestNavigationRecalculateFromPlayer(reason) {
 	return true;
 }
 
-function buildMiniStatusLine(mapName, x, y, prefix) {
+/**
+ * An interface bitmap as an Image, loaded once
+ */
+function getInterfaceImage(path) {
+	if (_interfaceImages[path]) {
+		return _interfaceImages[path];
+	}
+	const image = createAsyncImage();
+	_interfaceImages[path] = image;
+	Client.loadFile(DB.INTERFACE_PATH + path, dataURI => {
+		if (typeof dataURI === 'string') {
+			image.src = dataURI;
+		}
+	});
+	return image;
+}
+
+function imageReady(image) {
+	return !!(image && image.complete && image.naturalWidth);
+}
+
+/**
+ * The Navi_* tables by map, built again when they change
+ */
+function getNaviInfos() {
+	const tables = DB.getNaviTables();
+	const key = [tables.maps.length, tables.npcs.length, tables.mobs.length].join(':');
+	if (!_naviInfos || key !== _naviInfosKey) {
+		// names are client strings, in the client's codepage
+		const decodeNames = rows =>
+			rows.map(row => {
+				const copy = Array.from(row);
+				copy[4] = TextEncoding.decodeString(String(copy[4] || ''));
+				return copy;
+			});
+		_naviInfos = buildNaviInfos(tables.maps, decodeNames(tables.npcs), decodeNames(tables.mobs), (name, title) => {
+			const displayName = DB.getNaviMapDisplayName(name);
+			return displayName && displayName !== name ? displayName : TextEncoding.decodeString(String(title || name));
+		});
+		_naviInfosKey = key;
+	}
+	return _naviInfos;
+}
+
+/**
+ * A map's Navi_Map entry (CNavigationManager::FindObject)
+ */
+function getNaviInfo(mapName) {
 	mapName = normalizeMapName(mapName);
-	prefix = prefix || '';
-
-	if (!mapName) {
-		return prefix ? `${prefix}No target` : '';
-	}
-
-	return `${prefix}${mapName} ${Math.floor(Number(x) || 0)} ${Math.floor(Number(y) || 0)}`;
+	return getNaviInfos().find(info => info.name === mapName) || null;
 }
 
-function getResultTypeLabel(result) {
-	if (!result || !result.type) {
-		return '[?]';
+/**
+ * The size the route is fitted with: Navi_Map's, else the map's own
+ */
+function getNaviMapSize(mapName) {
+	const info = getNaviInfo(mapName);
+	if (info && info.width > 0 && info.height > 0) {
+		return { width: info.width, height: info.height };
 	}
-
-	if (result.type === 'MOB') {
-		return '[M]';
+	if (_mapData && _mapData.map === normalizeMapName(mapName) && _mapData.width) {
+		return { width: _mapData.width, height: _mapData.height };
 	}
-	if (result.type === 'NPC') {
-		return '[N]';
-	}
-	if (result.type === 'MAP') {
-		return '[MAP]';
-	}
-	return '[' + result.type + ']';
+	return null;
 }
 
-function getResultTypeClass(result) {
-	if (!result || !result.type) {
-		return 'map_icon';
-	}
-
-	if (result.type === 'MOB') {
-		return 'mob_icon';
-	}
-	if (result.type === 'NPC') {
-		return 'npc_icon';
-	}
-	return 'map_icon';
+function getMapTitle(mapName) {
+	const info = getNaviInfo(mapName);
+	return info ? info.title : DB.getNaviMapDisplayName(mapName) || mapName;
 }
 
-function getResultListAmount(result) {
-	if (!result) {
-		return '';
-	}
-
-	if (result.type === 'MAP') {
-		const count = Array.isArray(result.monsters) ? result.monsters.length : 0;
-		return count > 0 ? '[' + count + ']' : '';
-	}
-
-	if (result.type === 'NPC') {
-		const count = Array.isArray(result.spawns) ? result.spawns.length : 0;
-		return count > 0 ? '[' + count + ']' : '';
-	}
-
-	if (result.type !== 'MOB') {
-		return '';
-	}
-
-	const spawn = (result.spawns && result.spawns[0]) || null;
-	const amount = spawn ? Number(spawn.amount) : 0;
-	return amount > 0 ? '[' + amount + ']' : '';
+function getWindowMessage(id, fallback) {
+	return DB.getMessage(id, fallback || '');
 }
 
-function getResultListLabel(result) {
-	if (!result) {
-		return '';
+/**
+ * The route's texts for the window (CNavigationManager::DestinationTitle and the others)
+ */
+function getRouteTexts() {
+	if (!_finalTargetData || !_finalTargetData.map) {
+		return routeTexts({});
 	}
-	if (result.type === 'MAP') {
-		return normalizeMapName(result.mapName || result.id || result.name || '');
+	const currentMap = getCurrentMap();
+	const finalMap = normalizeMapName(_finalTargetData.map);
+	let node = null;
+	if (_targetData && finalMap !== currentMap) {
+		node = { map: currentMap, x: Math.floor(_targetData.x), y: Math.floor(_targetData.y) };
 	}
-	return result.name || result.mapName || '';
+	const target = {
+		map: finalMap,
+		x: _finalTargetData.mapOnly ? 0 : Math.floor(Number(_finalTargetData.x) || 0),
+		y: Math.floor(Number(_finalTargetData.y) || 0)
+	};
+	return routeTexts({ node, target, title: getMapTitle, getMessage: id => getWindowMessage(id) });
 }
 
-function getNpcSpawnLabel(result, spawn) {
-	const mapName = normalizeMapName((spawn && spawn.mapName) || result.mapName || '');
-	return (result.name || 'NPC') + '(' + mapName + ')';
+/**
+ * Put the route's texts in the route view and the minimized window
+ */
+function refreshRouteTexts() {
+	const root = Navigation.getRoot && Navigation.getRoot();
+	if (!root) {
+		return;
+	}
+	const texts = getRouteTexts();
+	root.querySelector('.destination-title').textContent = texts.destinationTitle;
+	root.querySelector('.destination-text').textContent = texts.destinationText;
+	root.querySelector('.route-text').textContent = texts.routeText;
+
+	const mini = root.querySelector('.mini');
+	mini.classList.toggle('has-route', !!texts.destinationText);
+	root.querySelector('.mini-current').textContent = texts.destinationText ? texts.selectedNodeText : '';
+	root.querySelector('.mini-target').textContent = texts.destinationText ? texts.subDestinationText : '';
 }
 
-function createOfficialTypeBadgeForType(type) {
-	return createOfficialTypeBadge({ type: type });
+/**
+ * Routes take the walking links, and the service ones while "service" is checked
+ */
+const WALK_NAV_LINK_TYPES = [200];
+const SERVICE_NAV_LINK_TYPES = [201, 202, 203, 204, 205];
+
+function getAllowedWarpTypes() {
+	if (_allowServices) {
+		return WALK_NAV_LINK_TYPES.concat(SERVICE_NAV_LINK_TYPES);
+	}
+	return WALK_NAV_LINK_TYPES.slice();
 }
 
-function getSelectedMapMonster(result) {
-	if (!result || result.type !== 'MAP') {
+function updateSelectedRoadIconButton(root) {
+	if (!root) {
+		return;
+	}
+	const button = root.querySelector('.roadicon-button');
+	if (!button) {
+		return;
+	}
+	const index = Math.max(1, Math.min(8, Number(_selectedRoadIconIndex) || 1));
+	button.setAttribute('bg', 'navigation_interface3/btn_roadiocn_select' + index + '_normal.bmp');
+	button.setAttribute('hover', 'navigation_interface3/btn_roadiocn_select' + index + '_over.bmp');
+	button.setAttribute('down', 'navigation_interface3/btn_roadiocn_select' + index + '_press.bmp');
+}
+
+/**
+ * A UICheckBox: checkbox_1 when checked, checkbox_0 when not
+ */
+function setCheck(element, checked) {
+	element.classList.toggle('checked', !!checked);
+	const box = element.querySelector('.box');
+	const path = checked ? 'checkbox_1.bmp' : 'checkbox_0.bmp';
+	if (box.getAttribute('data-src') !== path) {
+		box.setAttribute('data-src', path);
+		box.innerHTML = '<ui-image src="' + path + '"></ui-image>';
+	}
+}
+
+/**
+ * The search result in the shape the world map and the route overlay read
+ */
+function legacyResultOf(state) {
+	if (!state || !state.object) {
 		return null;
 	}
+	if (state.type === TARGET.NPC) {
+		const npc = state.object;
+		return {
+			type: 'NPC',
+			id: npc.index,
+			classId: npc.index,
+			name: npc.name,
+			mapName: npc.info.name,
+			x: npc.x,
+			y: npc.y,
+			spawns: [{ mapName: npc.info.name, x: npc.x, y: npc.y }]
+		};
+	}
+	if (state.type === TARGET.MOB) {
+		const mob = state.object;
+		const count = mobCount(mob);
+		return {
+			type: 'MOB',
+			id: mobJob(mob),
+			sprite: mob.title,
+			name: mob.name,
+			mapName: mob.info.name,
+			spawns: [{ mapName: mob.info.name, amount: count, rateLabel: getSpawnRateLabel(count) }]
+		};
+	}
+	return { type: 'MAP', id: state.object.name, name: state.object.title, mapName: state.object.name };
+}
 
-	if (result._selectedMapMonster) {
-		return result._selectedMapMonster;
+/**
+ * The map picture for a map (LoadTargetPreview): the map's bmp, Interior.bmp
+ * for an indoor map, NoImage.bmp when there is none
+ */
+function getMapPreviewPath(mapName) {
+	const info = getNaviInfo(mapName);
+	if (info && info.type !== 5001 && info.type !== 5005) {
+		return DB.INTERFACE_PATH + 'navigation_interface/interior.bmp';
+	}
+	return getNavigationMapPreviewPath(mapName);
+}
+
+function loadPreviewMap(mapName) {
+	if (_previewMapName === mapName && _previewMapImage) {
+		return;
+	}
+	_previewMapName = mapName;
+	const image = createAsyncImage();
+	_previewMapImage = image;
+	const noImage = () => {
+		Client.loadFile(DB.INTERFACE_PATH + 'navigation_interface/noimage.bmp', dataURI => {
+			if (typeof dataURI === 'string') {
+				image.src = dataURI;
+			}
+		});
+	};
+	Client.loadFile(
+		getMapPreviewPath(mapName),
+		dataURI => {
+			if (typeof dataURI === 'string') {
+				image.src = dataURI;
+			} else {
+				noImage();
+			}
+		},
+		noImage
+	);
+}
+
+/**
+ * DrawMapTexture: black, then the picture scaled to `size` by its width
+ */
+function drawMapTexture(ctx, image, x, y, size) {
+	ctx.fillStyle = 'black';
+	ctx.fillRect(x, y, size, size);
+	if (imageReady(image)) {
+		const scale = size / image.naturalWidth;
+		ctx.drawImage(image, x, y, image.naturalWidth * scale, image.naturalHeight * scale);
+	}
+}
+
+/**
+ * The search view's lists, picture and lines (FillRouteGroups, SelectRoute,
+ * LoadTargetPreview, BuildTargetRouteLines)
+ */
+function renderSearchView() {
+	const root = Navigation.getRoot && Navigation.getRoot();
+	if (!root) {
+		return;
 	}
 
-	return Array.isArray(result.monsters) && result.monsters.length ? result.monsters[0] : null;
+	const summary = root.querySelector('.summary');
+	summary.textContent = _searchText
+		? formatNumber(getWindowMessage(MSI.SEARCH_02, 'Search result[%d]'), _paths.length)
+		: getWindowMessage(MSI.SEARCH_01, 'Search result');
+
+	fillNaviList(root.querySelector('.road-list'), routeGroupRows(_paths, _states), _selectedPath, index => {
+		selectRoute(index);
+	});
+	const path = _selectedPath >= 0 ? _paths[_selectedPath] : null;
+	fillNaviList(
+		root.querySelector('.search-list'),
+		pathRows(path, _states, id => getWindowMessage(id)),
+		_selectedPathNode,
+		index => {
+			selectRouteNode(index);
+		}
+	);
+	renderTargetPreview(root);
 }
 
-function getReadableElementName(value) {
-	const elements = ['Neutral', 'Water', 'Earth', 'Fire', 'Wind', 'Poison', 'Holy', 'Dark', 'Ghost', 'Undead'];
-
-	return elements[value] || 'Neutral';
+/**
+ * UIListBox_NaviSearch rows: the icon, then the text
+ */
+function fillNaviList(list, rows, selected, onSelect) {
+	const top = list.scrollTop;
+	list.textContent = '';
+	rows.forEach((row, index) => {
+		const element = document.createElement('div');
+		element.className = 'row' + (index === selected ? ' selected' : '');
+		if (NAVI_ICON_FILES[row.icon]) {
+			const icon = document.createElement('span');
+			icon.className = 'icon';
+			icon.innerHTML = '<ui-image src="' + NAVI_ICON_FILES[row.icon] + '"></ui-image>';
+			element.appendChild(icon);
+		}
+		element.appendChild(document.createTextNode(row.text));
+		element.addEventListener('mousedown', event => event.stopPropagation());
+		element.addEventListener('click', () => onSelect(index));
+		list.appendChild(element);
+	});
+	list.scrollTop = top;
 }
 
-function getReadableRaceName(value) {
-	const races = [
-		'Formless',
-		'Undead',
-		'Brute',
-		'Plant',
-		'Insect',
-		'Fish',
-		'Demon',
-		'Demi-Human',
-		'Angel',
-		'Dragon',
-		'Boss',
-		'Non-Boss'
-	];
+/**
+ * The chosen entry: its sprite (npc, mob), its map and its lines (Paint)
+ */
+function renderTargetPreview(root) {
+	const preview = root.querySelector('.preview');
+	const lines = root.querySelector('.preview-lines');
+	const mapCanvas = root.querySelector('.preview-map');
+	const state = _currentState;
 
-	return races[value] || 'Unknown';
+	lines.textContent = '';
+	preview.classList.toggle('has-map', !!state);
+	const isObject = !!state && (state.type === TARGET.NPC || state.type === TARGET.MOB);
+	preview.classList.toggle('object', isObject);
+
+	if (!state) {
+		stopAnimatedSpritePreview(preview);
+		return;
+	}
+
+	for (const line of targetLines(state, id => getWindowMessage(id))) {
+		const element = document.createElement('div');
+		element.className = 'preview-line' + (line.boss ? ' boss' : '');
+		element.style.position = 'absolute';
+		element.style.left = line.x - 139 + 'px';
+		element.style.top = line.y - 44 + 'px';
+		element.textContent = line.text;
+		lines.appendChild(element);
+	}
+
+	const box = previewMapBox(state);
+	mapCanvas.style.left = box.x - 139 + 'px';
+	mapCanvas.style.top = box.y - 44 + 'px';
+	mapCanvas.style.width = box.size + 'px';
+	mapCanvas.style.height = box.size + 'px';
+	mapCanvas.width = box.size;
+	mapCanvas.height = box.size;
+	const mapName =
+		state.type === TARGET.MAP || state.type === TARGET.CELL ? state.object.name : state.object.info.name;
+	loadPreviewMap(mapName);
+	const drawPreviewMap = () => {
+		if (_currentState !== state) {
+			return;
+		}
+		drawMapTexture(mapCanvas.getContext('2d'), _previewMapImage, 0, 0, box.size);
+	};
+	drawPreviewMap();
+	if (!imageReady(_previewMapImage)) {
+		_previewMapImage.addEventListener('load', drawPreviewMap, { once: true });
+	}
+
+	if (isObject) {
+		const canvas = root.querySelector('.preview-sprite');
+		loadSpritePreview(preview, canvas, legacyResultOf(state), getInterfaceImage('Anibackground.bmp'));
+	} else {
+		stopAnimatedSpritePreview(preview);
+	}
 }
 
-function getReadableSizeName(value) {
-	const sizes = ['Small', 'Medium', 'Large'];
-	return sizes[value] || 'Medium';
+/**
+ * ID_SELECT_ITEM: a group is chosen, its first entry shown (SelectRoute, SelectNodeState)
+ */
+function selectRoute(index) {
+	_selectedPath = index;
+	_selectedPathNode = 0;
+	selectNodeState();
+	renderSearchView();
+}
+
+/**
+ * NAVI_SEARCH_LIST: an entry of the group is chosen (SelectRouteNode)
+ */
+function selectRouteNode(index) {
+	_selectedPathNode = index;
+	if (!selectNodeState()) {
+		_selectedPathNode = 0;
+		selectNodeState();
+	}
+	renderSearchView();
+}
+
+/**
+ * SelectNodeState: the chosen entry becomes the one shown
+ */
+function selectNodeState() {
+	const path = _paths[_selectedPath];
+	if (path && _selectedPathNode >= 0 && _selectedPathNode < path.length) {
+		_currentState = _states[path[_selectedPathNode]];
+		publishWorldMapSearchResult(legacyResultOf(_currentState), []);
+		return true;
+	}
+	_currentState = null;
+	return false;
+}
+
+/**
+ * Where an entry leads: an npc's cell, else its map
+ */
+function stateDestination(state) {
+	if (!state || !state.object) {
+		return null;
+	}
+	if (state.type === TARGET.NPC) {
+		const npc = state.object;
+		return { map: npc.info.name, x: npc.x, y: npc.y, isNpc: true, name: npc.name };
+	}
+	if (state.type === TARGET.CELL) {
+		return { map: state.object.name, x: state.cellX, y: state.cellY, name: state.object.name };
+	}
+	const map = state.type === TARGET.MAP ? state.object.name : state.object.info.name;
+	const point = DB.getNaviMapPoint(map) || { x: -1, y: -1 };
+	return { map, x: point.x, y: point.y, mapOnly: true, name: state.type === TARGET.MOB ? state.object.name : map };
+}
+
+/**
+ * RefreshLayout: the minimized window, or the route view or the search view
+ */
+function applyLayout() {
+	const root = Navigation.getRoot && Navigation.getRoot();
+	if (!root) {
+		return;
+	}
+	const inner = root.querySelector('.Navigation');
+	inner.classList.toggle('mini-mode', !!_isMinimized);
+	inner.classList.toggle('route-mode', !_isMinimized && _displayMode === DISPLAY.ROUTE);
+	inner.classList.toggle('search-mode', !_isMinimized && _displayMode === DISPLAY.SEARCH);
+
+	const width = _isMinimized ? NAV_MINIMIZED_WIDTH : NAV_WINDOW_WIDTH;
+	const height = _isMinimized ? NAV_MINIMIZED_HEIGHT : NAV_WINDOW_HEIGHT;
+	if (Navigation._host) {
+		Navigation._host.style.width = width + 'px';
+		Navigation._host.style.height = height + 'px';
+	}
+
+	refreshRouteTexts();
+	if (_displayMode === DISPLAY.SEARCH) {
+		renderSearchView();
+	}
+	Navigation.updateAirshipButton();
+}
+
+/**
+ * StoreInfo: keep the window on the screen
+ */
+function clampWindowPosition() {
+	const host = Navigation._host;
+	if (!host) {
+		return;
+	}
+	const margin = _isMinimized ? NAV_CLAMP_MINIMIZED_WIDTH : NAV_WINDOW_WIDTH;
+	const x = Math.max(0, Math.min(Renderer.width - margin, parseInt(host.style.left, 10) || 0));
+	const y = Math.max(0, Math.min(Renderer.height - NAV_WINDOW_HEIGHT, parseInt(host.style.top, 10) || 0));
+	host.style.left = x + 'px';
+	host.style.top = y + 'px';
+}
+
+/**
+ * UIComboBox_BmpWnd with the four search types
+ */
+function initSearchType(root) {
+	const combo = root.querySelector('.search-type');
+	const label = combo.querySelector('.combo-label');
+	const list = combo.querySelector('.combo-list');
+	const options = [MSI.ALL, MSI.MAP, MSI.NPC, MSI.MOB].map(id => getWindowMessage(id));
+
+	list.textContent = '';
+	options.forEach((text, index) => {
+		const row = document.createElement('div');
+		row.className = 'combo-row';
+		row.style.top = 1 + index * 16 + 'px';
+		row.textContent = text;
+		row.addEventListener('mouseenter', () => setComboHover(index));
+		row.addEventListener('mousedown', event => event.stopPropagation());
+		row.addEventListener('click', event => {
+			event.stopPropagation();
+			combo.classList.remove('open');
+			selectSearchType(index);
+		});
+		list.appendChild(row);
+	});
+	const setComboHover = index => {
+		list.querySelectorAll('.combo-row').forEach((row, i) => row.classList.toggle('hover', i === index));
+	};
+
+	label.textContent = options[_searchType] || '';
+	const toggle = event => {
+		event.stopPropagation();
+		const open = !combo.classList.contains('open');
+		combo.classList.toggle('open', open);
+		if (open) {
+			setComboHover(_searchType);
+		}
+	};
+	combo.querySelector('.combo-button').addEventListener('click', toggle);
+	combo.addEventListener('mousedown', event => event.stopPropagation());
+
+	function selectSearchType(index) {
+		_searchType = index;
+		label.textContent = options[index] || '';
+		// UM_COMBOBOX_SELECTED: the groups are made again for the type
+		_paths = selectNodePath(buildNodePaths(_states, _searchType), _states, _searchText);
+		_selectedPath = -1;
+		_selectedPathNode = -1;
+		renderSearchView();
+	}
 }
 
 function getSpawnRateLabel(amount) {
@@ -1671,29 +1336,6 @@ function getSpawnRateLabel(amount) {
 	return 'Very Low';
 }
 
-function getSelectedResultTarget(result) {
-	if (!result) {
-		return null;
-	}
-
-	const spawn = result._selectedSpawn || (result.spawns && result.spawns[0]);
-	if (spawn) {
-		return {
-			mapName: normalizeMapName(spawn.mapName || result.mapName),
-			x: Number(spawn.x),
-			y: Number(spawn.y),
-			displayName: result.name || spawn.displayName || spawn.mapName
-		};
-	}
-
-	return {
-		mapName: normalizeMapName(result.mapName),
-		x: Number(result.x),
-		y: Number(result.y),
-		displayName: result.name || result.mapName
-	};
-}
-
 function getNavigationMapPreviewPath(mapName) {
 	const mapBaseName = normalizeMapName(mapName).replace(/\..*/, '');
 	let bmpPath = DB.INTERFACE_PATH.replace('data/texture/', '') + 'map/' + mapBaseName + '.bmp';
@@ -1701,159 +1343,6 @@ function getNavigationMapPreviewPath(mapName) {
 	bmpPath = DB.mapalias[bmpPath] || bmpPath;
 	return 'data/texture/' + bmpPath;
 }
-
-function loadResultMapPreview(img, mapName) {
-	if (!img || !mapName) {
-		return;
-	}
-
-	img.removeAttribute('src');
-	Client.loadFile(getNavigationMapPreviewPath(mapName), dataURI => {
-		if (dataURI) {
-			img.src = dataURI;
-		} else {
-			img.src = TRANSPARENT_PIXEL;
-		}
-	});
-}
-
-function buildDetailText(result, target) {
-	if (!result) {
-		return '';
-	}
-
-	if (result.type === 'MOB') {
-		const lines = [];
-		if (result.level) {
-			lines.push('Lv. ' + result.level);
-		}
-		if (result.elementName) {
-			lines.push(result.elementName);
-		}
-		if (result.raceName) {
-			lines.push(result.raceName);
-		}
-		if (result.sizeName) {
-			lines.push(result.sizeName);
-		}
-		return lines.join('\n');
-	}
-
-	if (result.type === 'NPC') {
-		return [
-			normalizeMapName(target.mapName),
-			Math.floor(Number(target.x) || 0) + ', ' + Math.floor(Number(target.y) || 0)
-		].join('\n');
-	}
-
-	if (result.type === 'MAP') {
-		return '';
-	}
-
-	return [
-		DB.getNaviMapDisplayName(target.mapName) || target.mapName,
-		normalizeMapName(target.mapName),
-		Math.floor(Number(target.x) || 0) + ', ' + Math.floor(Number(target.y) || 0)
-	].join('\n');
-}
-
-function syncServiceToggles(changedToggle) {
-	const root = Navigation.getRoot && Navigation.getRoot();
-	if (!root || !changedToggle) {
-		return;
-	}
-
-	const checked = !!changedToggle.checked;
-	const toggles = root.querySelectorAll('.services-toggle');
-	for (let i = 0; i < toggles.length; i++) {
-		if (toggles[i] !== changedToggle) {
-			toggles[i].checked = checked;
-		}
-	}
-}
-
-function updateMinimizedStatus(currentMap, currentPos) {
-	const root = Navigation.getRoot && Navigation.getRoot();
-	if (!root) {
-		return;
-	}
-
-	currentMap = normalizeMapName(currentMap || getCurrentMap());
-	currentPos = currentPos || getPlayerPosition();
-
-	const currentEl = root.querySelector('.mini-current');
-	if (currentEl) {
-		const text = buildMiniStatusLine(currentMap, currentPos.x, currentPos.y, '');
-		currentEl.textContent = text;
-		currentEl.title = text;
-	}
-
-	const targetEl = root.querySelector('.mini-target');
-	if (targetEl) {
-		const target = _finalTargetData || _targetData;
-		const text = target && target.map ? buildMiniStatusLine(target.map, target.x, target.y, '') : 'No target';
-		targetEl.textContent = text;
-		targetEl.title = text;
-	}
-}
-
-function getNavigationHasResults(root) {
-	root = root || (Navigation.getRoot && Navigation.getRoot());
-	if (!root) {
-		return false;
-	}
-
-	const inner = root.querySelector('.Navigation');
-	return !!(inner && inner.classList.contains('has-results'));
-}
-
-function applyMinimizedState() {
-	const root = Navigation.getRoot && Navigation.getRoot();
-	if (!root) {
-		return;
-	}
-
-	const inner = root.querySelector('.Navigation');
-	if (!inner) {
-		return;
-	}
-
-	inner.classList.toggle('minimized', !!_isMinimized);
-
-	// Keep the Navigation component as one stable window shell. The search result
-	// panel only switches the inner content; it must not resize into a different
-	// looking window. Minimized mode is the only state that intentionally changes
-	// the outer shell size.
-	const width = _isMinimized ? NAV_MINIMIZED_WIDTH : NAV_WINDOW_WIDTH;
-	const height = _isMinimized ? NAV_MINIMIZED_HEIGHT : NAV_WINDOW_HEIGHT;
-
-	inner.style.width = width + 'px';
-	inner.style.height = height + 'px';
-	inner.style.maxWidth = width + 'px';
-	inner.style.maxHeight = height + 'px';
-	inner.style.overflow = _isMinimized ? 'hidden' : '';
-
-	if (Navigation._host) {
-		Navigation._host.style.width = width + 'px';
-		Navigation._host.style.height = height + 'px';
-		Navigation._host.style.maxWidth = width + 'px';
-		Navigation._host.style.maxHeight = height + 'px';
-		Navigation._host.style.overflow = _isMinimized ? 'hidden' : 'visible';
-	}
-
-	const minimizeToggle = root.querySelector('.minimize-toggle');
-	if (minimizeToggle && minimizeToggle.checked !== !!_isMinimized) {
-		minimizeToggle.checked = !!_isMinimized;
-	}
-
-	updateMinimizedStatus();
-}
-
-/**
- * Tell the large world map which maps are part of the current navigation route.
- * This lets the world map draw the blue official-style route overlay without
- * importing WorldMap here and creating a circular dependency.
- */
 
 function clearWorldMapMonsterSearchMarkers() {
 	if (typeof window === 'undefined') {
@@ -2124,105 +1613,6 @@ function publishNavigationRoute(active, routePath, startMap, endMap, displayName
 }
 
 /**
- * Draw the classic roBrowserLegacy navigation route on the Navigation minimap.
- * This keeps the minimap route as a straight solid cyan line, with yellow dots
- * for warp points, matching the original client behavior.
- */
-function drawMiniMapRoute(ctx, path, mapToScreenBound) {
-	if (!path || path.length < 2) {
-		return;
-	}
-
-	ctx.save();
-	ctx.lineWidth = 2;
-	ctx.lineCap = 'round';
-	ctx.lineJoin = 'round';
-	ctx.setLineDash([5, 4]);
-	ctx.strokeStyle = '#00e5ff';
-	ctx.shadowBlur = 0;
-
-	let currentSegment = [];
-	for (let i = 0; i < path.length; i++) {
-		const point = path[i];
-		if (!point) {
-			continue;
-		}
-
-		const pos = mapToScreenBound(point.x, point.y);
-
-		if (currentSegment.length === 0) {
-			currentSegment.push(pos);
-			continue;
-		}
-
-		if (point.isWarp || i === path.length - 1) {
-			currentSegment.push(pos);
-
-			ctx.strokeStyle = '#00e5ff';
-			ctx.beginPath();
-			ctx.moveTo(currentSegment[0].x, currentSegment[0].y);
-			for (let j = 1; j < currentSegment.length; j++) {
-				ctx.lineTo(currentSegment[j].x, currentSegment[j].y);
-			}
-			ctx.stroke();
-
-			if (point.isWarp) {
-				ctx.beginPath();
-				ctx.arc(pos.x, pos.y, 3, 0, Math.PI * 2);
-				ctx.fillStyle = 'yellow';
-				ctx.fill();
-
-				if (i + 1 < path.length) {
-					const exitPos = mapToScreenBound(path[i + 1].x, path[i + 1].y);
-
-					ctx.beginPath();
-					ctx.arc(exitPos.x, exitPos.y, 3, 0, Math.PI * 2);
-					ctx.fillStyle = 'yellow';
-					ctx.fill();
-
-					currentSegment = [exitPos];
-					i++;
-				} else {
-					currentSegment = [pos];
-				}
-			} else {
-				currentSegment = [pos];
-			}
-		} else {
-			currentSegment.push(pos);
-		}
-	}
-
-	ctx.restore();
-}
-
-/**
- * Draw the classic red destination dot on the Navigation minimap.
- */
-function drawNavigationTargetPin(ctx, pos) {
-	if (!pos) {
-		return;
-	}
-
-	ctx.save();
-	const icon =
-		_navIcoDestination.complete && _navIcoDestination.width
-			? _navIcoDestination
-			: _navListTargetIcon.complete && _navListTargetIcon.width
-				? _navListTargetIcon
-				: null;
-	if (icon) {
-		ctx.drawImage(icon, Math.round(pos.x - icon.width / 2), Math.round(pos.y - icon.height / 2));
-	} else {
-		ctx.fillStyle = 'red';
-		ctx.beginPath();
-		ctx.arc(pos.x, pos.y, 3, 0, Math.PI * 2);
-		ctx.fill();
-	}
-	ctx.restore();
-}
-
-/**
  * Render yellow official-style route arrows on the actual game floor for the active route.
  */
 function getFootstepEffectID(markerIndex) {
@@ -2342,21 +1732,15 @@ function initializePathFindingWorker() {
 				case 'pathResult':
 					_pathUpdateLock = false;
 					if (_finalTargetData && data.path && data.workerId === _pathFindingWorker.id) {
-						const mapName = getCurrentMap();
 						_currentSegmentRequestKey = _pendingSegmentRequestKey;
 						_pendingSegmentRequestKey = '';
 						resetFootstepProgress();
 						_path = data.path;
+						refreshRouteTexts();
 						if (_path.length > 0) {
-							this.updateTargetText();
-							this.setTargetCoordinatesBlinking(false);
-							this.setLocationTitle(mapName, _finalTargetData.map, _finalTargetData.displayName);
 							updateWorldFootsteps();
 						} else {
 							clearWorldFootsteps();
-							this.updateTargetText(true);
-							this.setTargetCoordinatesBlinking(false);
-							this.setLocationTitle(mapName, null);
 						}
 					}
 					break;
@@ -2371,38 +1755,7 @@ function resetPathFindingWorker() {
 }
 
 /**
- * Convert screen coordinates to map coordinates
- */
-Navigation.screenToMapCoordinates = function screenToMapCoordinates(screenX, screenY) {
-	const size = getNavigationMapCanvasSize();
-	const width = size.width;
-	const height = size.height;
-
-	if (!_mapData || !_mapData.width || !_mapData.height) {
-		return { x: 0, y: 0 };
-	}
-
-	const scaleX = width / _mapData.width;
-	const scaleY = height / _mapData.height;
-	const scale = Math.min(scaleX, scaleY);
-
-	const scaledMapWidth = _mapData.width * scale;
-	const scaledMapHeight = _mapData.height * scale;
-
-	const offsetX = (width - scaledMapWidth) / 2;
-	const offsetY = (height - scaledMapHeight) / 2;
-
-	let mapX = ((screenX - offsetX) / scaledMapWidth) * _mapData.width;
-	let mapY = _mapData.height - ((screenY - offsetY) / scaledMapHeight) * _mapData.height;
-
-	mapX = Math.max(0, Math.min(_mapData.width, mapX));
-	mapY = Math.max(0, Math.min(_mapData.height, mapY));
-
-	return { x: Math.floor(mapX), y: Math.floor(mapY) };
-};
-
-/**
- * Initialize component
+ * Initialize component (UINavigationV4Wnd::OnCreate)
  */
 Navigation.init = function init() {
 	const root = Navigation.getRoot();
@@ -2411,251 +1764,109 @@ Navigation.init = function init() {
 		walkableType: Altitude.TYPE.WALKABLE
 	};
 
-	this._host.style.top = `${Math.max(0, Math.min(Renderer.height - NAV_WINDOW_HEIGHT, 200))}px`;
-	this._host.style.left = `${Math.max(0, Math.min(Renderer.width - NAV_WINDOW_WIDTH, 200))}px`;
+	// NavigationWindowInfo's default: the screen's centre
+	this._host.style.top = `${Math.max(0, Math.trunc(Renderer.height * 0.5 - 169))}px`;
+	this._host.style.left = `${Math.max(0, Math.trunc(Renderer.width * 0.5 - 136))}px`;
 	this._host.style.width = NAV_WINDOW_WIDTH + 'px';
 	this._host.style.height = NAV_WINDOW_HEIGHT + 'px';
-	this._host.style.overflow = 'visible';
 
-	// Get canvas context
-	const canvas = document.createElement('canvas');
-	canvas.width = 280;
-	canvas.height = 230;
-	_ctx = canvas.getContext('2d');
-	const mapDisplay = root.querySelector('.map-display');
-	if (mapDisplay) {
-		mapDisplay.appendChild(canvas);
-	}
+	// The route view: the map under the texts, the route and icons over them (Paint)
+	const mapCanvas = document.createElement('canvas');
+	mapCanvas.width = MAP_SIZE;
+	mapCanvas.height = MAP_SIZE;
+	_ctx = mapCanvas.getContext('2d');
+	root.querySelector('.map-display').appendChild(mapCanvas);
+	const routeCanvas = document.createElement('canvas');
+	routeCanvas.className = 'route-overlay';
+	routeCanvas.width = NAV_WINDOW_WIDTH;
+	routeCanvas.height = NAV_WINDOW_HEIGHT;
+	_routeCtx = routeCanvas.getContext('2d');
+	root.querySelector('.route-view').appendChild(routeCanvas);
 
-	// Load arrow image
-	Client.loadFile(`${DB.INTERFACE_PATH}map/map_arrow.bmp`, dataURI => {
-		_arrow.src = dataURI;
-	});
+	const title = getWindowMessage(MSI.NAVI, 'Navigation');
+	root.querySelector('.titlebar .title').textContent = title;
+	root.querySelector('.mini-title').textContent = title;
 
-	// Load town info icons
-	Client.loadFile(`${DB.INTERFACE_PATH}information/store.bmp`, dataURI => {
-		_toolDealer.src = dataURI;
-	});
-	Client.loadFile(`${DB.INTERFACE_PATH}information/weaponshop.bmp`, dataURI => {
-		_weaponDealer.src = dataURI;
-	});
-	Client.loadFile(`${DB.INTERFACE_PATH}information/armorshops.bmp`, dataURI => {
-		_armorDealer.src = dataURI;
-	});
-	Client.loadFile(`${DB.INTERFACE_PATH}information/smithy.bmp`, dataURI => {
-		_blacksmith.src = dataURI;
-	});
-	Client.loadFile(`${DB.INTERFACE_PATH}information/guide.bmp`, dataURI => {
-		_guide.src = dataURI;
-	});
-	Client.loadFile(`${DB.INTERFACE_PATH}information/inn.bmp`, dataURI => {
-		_inn.src = dataURI;
-	});
-	Client.loadFile(`${DB.INTERFACE_PATH}information/kafra.bmp`, dataURI => {
-		_kafra.src = dataURI;
-	});
-
-	applyOfficialNavigationIcons(root);
-
-	// Bind events
-	const closeBtn = root.querySelector('.close');
-	if (closeBtn) {
-		closeBtn.addEventListener('mousedown', e => e.stopImmediatePropagation());
-		closeBtn.addEventListener('click', e => {
+	const bind = (selector, handler, tip) => {
+		const element = root.querySelector(selector);
+		if (tip) {
+			element.title = tip;
+		}
+		element.addEventListener('mousedown', e => e.stopImmediatePropagation());
+		element.addEventListener('click', e => {
 			e.stopPropagation();
-			this.hide();
+			handler.call(this, e);
 		});
-	}
+		return element;
+	};
 
 	// ID_HELP: the help window (UINavigationHelpWnd)
-	const helpBtn = root.querySelector('.titlebar .help');
-	if (helpBtn) {
-		helpBtn.title = DB.getMessage(2205, '');
-		helpBtn.addEventListener('mousedown', e => e.stopImmediatePropagation());
-		helpBtn.addEventListener('click', e => {
-			e.stopPropagation();
-			NavigationHelp.toggle();
-		});
-	}
+	bind('.titlebar .help', () => NavigationHelp.toggle(), getWindowMessage(MSI_WINDOW.HELP));
+	// ID_MINI / ID_BASE: the small window and back
+	bind('.titlebar .minimize', () => this.setMinimized(true), getWindowMessage(MSI_WINDOW.MINI));
+	bind('.maximize-button', () => this.setMinimized(false), getWindowMessage(MSI_WINDOW.BASE));
+	// ID_CLOSE
+	bind('.titlebar .close', () => this.onClose());
+	bind('.mini-close', () => this.onClose());
+	// ID_CHARGE: the route and the search, while there is a route
+	bind('.back-button', () => this.onBack(), getWindowMessage(MSI_WINDOW.SEARCHTORUITE));
+	bind('.search-button', () => this.onSearch(), getWindowMessage(MSI_WINDOW.SEARCH));
+	// The Navigationdata files: none here, so the button does nothing
+	bind('.data-button', () => {});
+	bind('.share-button', () => this.shareSelectedSearchResult(), getWindowMessage(MSI_WINDOW.SHARETIP));
+	bind('.find-button', () => this.moveSelectedSearchResult(), getWindowMessage(MSI_WINDOW.TARGETGO));
+	bind('.move-button', () => this.onAirshipMove());
+	// NAVI_BUTTON_ROAD_LIST: the route list (UINavigationRuideWnd)
+	bind('.roadlist-button', () => NavigationRouteList.toggle(this._host), getWindowMessage(MSI_WINDOW.ROADLISTVIEW));
+	// ID_BUTTON1: the road icon window (UINavigationroadiconWnd)
+	bind(
+		'.roadicon-button',
+		() => NavigationRoadIcon.toggle(this._host, () => _selectedRoadIconIndex, setSelectedRoadIcon),
+		getWindowMessage(MSI_WINDOW.ICONTIP)
+	);
+	setSelectedRoadIcon(_selectedRoadIconIndex);
 
-	const restoreBtn = root.querySelector('.restore');
-	if (restoreBtn) {
-		restoreBtn.addEventListener('mousedown', e => e.stopImmediatePropagation());
-		restoreBtn.addEventListener('click', e => {
-			e.stopPropagation();
-			this.setMinimized(false);
-		});
-	}
-
-	const minimizeToggle = root.querySelector('.minimize-toggle');
-	if (minimizeToggle) {
-		minimizeToggle.addEventListener('mousedown', e => e.stopImmediatePropagation());
-		minimizeToggle.addEventListener('click', e => e.stopPropagation());
-		minimizeToggle.addEventListener('change', e => {
-			e.stopPropagation();
-			this.setMinimized(minimizeToggle.checked);
-		});
-	}
-
-	root.querySelector('.search-button').addEventListener('click', e => {
-		e.stopPropagation();
-		this.onSearch(true);
-	});
-	const airshipMoveButton = root.querySelector('.airship-move');
-	if (airshipMoveButton) {
-		airshipMoveButton.addEventListener('click', () => this.onAirshipMove());
-	}
-
-	_searchResults = [];
-	_selectedSearchResult = null;
-	this.setResultsViewVisible(false);
-	const resultList = root.querySelector('.result-view .results-list');
-	if (resultList) {
-		resultList.innerHTML = '';
-	}
-	const detailPanel = root.querySelector('.result-detail-panel');
-	if (detailPanel) {
-		detailPanel.classList.remove('has-selection', 'map-selection', 'npc-selection');
-	}
-
-	const searchInput = root.querySelector('.search-input');
-	searchInput.addEventListener('keypress', e => {
-		if (e.which === KEYS.ENTER || e.key === 'Enter') {
-			e.stopPropagation();
-			this.onSearch(true);
-		}
-	});
-
-	// Show the search dropdown while typing, like the official navigation UI.
-	let searchInputTimer = null;
-	searchInput.addEventListener('input', () => {
-		if (searchInputTimer) {
-			clearTimeout(searchInputTimer);
-		}
-		searchInputTimer = setTimeout(() => this.onSearch(false), 120);
-	});
-
-	const searchType = root.querySelector('.search-type');
-	searchType.addEventListener('change', () => this.onSearch(false));
-
-	const serviceToggles = root.querySelectorAll('.services-toggle');
-	for (let i = 0; i < serviceToggles.length; i++) {
-		serviceToggles[i].addEventListener('change', e => {
-			syncServiceToggles(e.currentTarget);
+	// The "Minimize" check only changes its own state in the client
+	const minimizeCheck = bind('.minimize-check', () =>
+		setCheck(minimizeCheck, !minimizeCheck.classList.contains('checked'))
+	);
+	setCheck(minimizeCheck, false);
+	// ID_CHECK: routes may take the service links
+	const filterCheck = bind(
+		'.filter-check',
+		() => {
+			_allowServices = !_allowServices;
+			setCheck(filterCheck, _allowServices);
 			resetSegmentTracking();
 			if (_finalTargetData) {
-				const currentMap = getCurrentMap();
-				const currentPos = getPlayerPosition();
-				this.navigateTo({
-					startMap: currentMap,
-					startX: currentPos.x,
-					startY: currentPos.y,
-					endMap: _finalTargetData.airshipMap || _finalTargetData.map,
-					endX: _finalTargetData.x,
-					endY: _finalTargetData.y,
-					displayName: _finalTargetData.displayName,
-					isNpc: _finalTargetData.isNpc,
-					force: true
-				});
+				this.ensureNavigationSegment(getCurrentMap(), getPlayerPosition());
 			}
-		});
-	}
+		},
+		getWindowMessage(MSI_WINDOW.SERVICETIP)
+	);
+	setCheck(filterCheck, _allowServices);
 
-	const findButton = root.querySelector('.find-action');
-	if (findButton) {
-		findButton.addEventListener('click', e => {
+	initSearchType(root);
+
+	const searchInput = root.querySelector('.search-input');
+	searchInput.addEventListener('mousedown', e => e.stopImmediatePropagation());
+	searchInput.addEventListener('keydown', e => {
+		if (e.which === KEYS.ENTER || e.key === 'Enter') {
 			e.stopPropagation();
-			// Official navigation closes the search-result list after Find and
-			// returns to the route/minimap view. Keep double-click and Find
-			// behavior consistent.
-			this.moveSelectedSearchResult(true);
-		});
-	}
-
-	const shareButton = root.querySelector('.share-action');
-	if (shareButton) {
-		shareButton.addEventListener('click', e => {
-			e.stopPropagation();
-			this.shareSelectedSearchResult();
-		});
-	}
-
-	// ID_BUTTON1: the road icon window (UINavigationroadiconWnd)
-	const roadIconButton = root.querySelector('.footer-roadicon-button');
-	if (roadIconButton) {
-		roadIconButton.title = DB.getMessage(3211, '');
-		roadIconButton.addEventListener('click', e => {
-			e.stopPropagation();
-			NavigationRoadIcon.toggle(this._host, () => _selectedRoadIconIndex, setSelectedRoadIcon);
-		});
-		setSelectedRoadIcon(_selectedRoadIconIndex);
-	}
-
-	// NAVI_BUTTON_ROAD_LIST: the route list (UINavigationRuideWnd)
-	const routeListButton = root.querySelector('.footer-routelist-button');
-	if (routeListButton) {
-		routeListButton.title = DB.getMessage(3205, '');
-		routeListButton.addEventListener('click', e => {
-			e.stopPropagation();
-			NavigationRouteList.toggle(this._host);
-		});
-	}
-
-	// Focus handling for search input
-	searchInput.addEventListener('focus', () => {
-		const query = searchInput.value.trim();
-		if (query.length >= 2) {
-			this.onSearch(false);
-			return;
-		}
-
-		const resultsContainer = root.querySelector('.search-results');
-		if (resultsContainer && resultsContainer.children.length > 0) {
-			resultsContainer.style.display = 'block';
+			this.onSearch();
 		}
 	});
 
-	// Hide search results when clicking outside the search controls.
-	// Navigation is rendered inside Shadow DOM, so e.target is retargeted to
-	// the host element at document level. Use composedPath() to correctly
-	// detect clicks on the input/button/results inside the shadow root.
-	_documentClickHandler = e => {
-		const path = e.composedPath ? e.composedPath() : [];
-		const clickedSearchArea = path.some(node => {
-			return (
-				node &&
-				node.classList &&
-				(node.classList.contains('search-results') ||
-					node.classList.contains('result-item') ||
-					node.classList.contains('search-input') ||
-					node.classList.contains('search-button') ||
-					node.classList.contains('search-type'))
-			);
-		});
-
-		if (clickedSearchArea) {
-			return;
-		}
-
-		const resultsContainer = root.querySelector('.search-results');
-		if (resultsContainer) {
-			resultsContainer.style.display = 'none';
-		}
+	// The combo list closes on a click anywhere else
+	_documentClickHandler = () => {
+		root.querySelector('.search-type').classList.remove('open');
 	};
-	document.addEventListener('click', _documentClickHandler);
-
-	// Map click event for navigation
-	root.querySelector('.map-display').addEventListener('click', e => this.onMapClick(e));
-
-	// Mouse move event for displaying coordinates
-	root.querySelector('.map-display').addEventListener('mousemove', e => this.onMapMouseMove(e));
-
-	// Mouse leave event to reset coordinates display
-	root.querySelector('.map-display').addEventListener('mouseleave', () => this.onMapMouseLeave());
+	document.addEventListener('mousedown', _documentClickHandler);
 
 	this.draggable('.titlebar');
+	this.draggable('.mini');
 
-	// Hide the UI initially
+	applyLayout();
 	this.ui.hide();
 };
 
@@ -2663,20 +1874,15 @@ Navigation.init = function init() {
  * Once append to the DOM
  */
 Navigation.onAppend = function onAppend() {
-	// Clear path for clean render
 	this.clearPath();
-	applyMinimizedState();
+	applyLayout();
+	clampWindowPosition();
 
-	// Start rendering
 	Renderer.render(this.renderCanvas.bind(this));
-
-	// Initialize pathfinding worker
 	initializePathFindingWorker();
 
-	// Load the current map after initializing the worker
 	const mapName = getCurrentMap();
 	this.loadMap(mapName);
-	this.updateAirshipButton();
 
 	if (_finalTargetData) {
 		const currentPos = getPlayerPosition();
@@ -2688,7 +1894,9 @@ Navigation.onAppend = function onAppend() {
 			endX: _finalTargetData.x,
 			endY: _finalTargetData.y,
 			displayName: _finalTargetData.displayName,
-			isNpc: _finalTargetData.isNpc
+			isNpc: _finalTargetData.isNpc,
+			mapOnly: _finalTargetData.mapOnly,
+			resumeSegment: true
 		});
 	}
 };
@@ -2698,10 +1906,8 @@ Navigation.onAppend = function onAppend() {
  */
 Navigation.onRemove = function onRemove() {
 	// MapRenderer removes every UI component while loading a new map, then
-	// appends them again after the map is ready. Do not reset _finalTargetData
-	// here, otherwise a valid NPC/MOB/MAP route is lost exactly when the
-	// player enters the next map. Logout/character-select paths call
-	// resetNavigationState() explicitly from MapEngine before removing the UI.
+	// appends them again: the final target stays. Logout and character select
+	// call resetNavigationState() from MapEngine first.
 	_path = [];
 	_targetData = null;
 	_lastPathUpdate = 0;
@@ -2709,387 +1915,80 @@ Navigation.onRemove = function onRemove() {
 	_loadingMapName = null;
 	resetSegmentTracking();
 	clearWorldFootsteps();
-	stopAnimatedSpritePreview(this.getRoot && this.getRoot());
+	stopAnimatedSpritePreview(this.getRoot && this.getRoot().querySelector('.preview'));
 	terminatePathFindingWorker();
-
-	if (_documentClickHandler) {
-		document.removeEventListener('click', _documentClickHandler);
-		_documentClickHandler = null;
+	const root = this.getRoot && this.getRoot();
+	if (root) {
+		root.querySelector('.search-type').classList.remove('open');
 	}
 };
 
 /**
- * Show or hide the official-style result/detail panel.
+ * ID_SEARCH: search the Navi_* tables for every word of the edit
+ * (CNavigationManager::Search, BuildNodePaths, SelectNodePath)
  */
-Navigation.setResultsViewVisible = function setResultsViewVisible(visible) {
-	const root = Navigation.getRoot && Navigation.getRoot();
-	if (!root) {
-		return;
-	}
-
-	const inner = root.querySelector('.Navigation');
-	if (inner) {
-		inner.classList.toggle('has-results', !!visible);
-	}
-
-	applyMinimizedState();
-};
-
-/**
- * Handle search button click / typing search.
- */
-Navigation.onSearch = function onSearch(forceOpen) {
+Navigation.onSearch = function onSearch() {
 	const root = Navigation.getRoot();
-	const query = root.querySelector('.search-input').value.trim();
-	const type = root.querySelector('.search-type').value;
-
-	if (query.length < 2) {
-		_searchResults = [];
-		_selectedSearchResult = null;
-		clearWorldMapMonsterSearchMarkers();
-		this.displaySearchResults([]);
-		this.setResultsViewVisible(false);
+	const text = root.querySelector('.search-input').value.trim();
+	if (!text) {
 		return;
 	}
-
-	const results = DB.searchNavigation(query, type);
-	this.displaySearchResults(results);
+	_searchText = text;
+	_states = searchStates(getNaviInfos(), text);
+	_paths = selectNodePath(buildNodePaths(_states, _searchType), _states, text);
+	_selectedPath = -1;
+	_selectedPathNode = -1;
+	_currentState = null;
+	publishWorldMapSearchResult(null);
+	if (_paths.length) {
+		selectRoute(0);
+	}
+	_displayMode = DISPLAY.SEARCH;
+	applyLayout();
 };
 
 /**
- * Display search results in the official two-panel style.
+ * Find: guide to the shown entry, and show the route
  */
-Navigation.displaySearchResults = function displaySearchResults(results) {
-	const root = Navigation.getRoot();
-	const list = root.querySelector('.result-view .results-list');
-	const count = root.querySelector('.result-count');
-	const detailPanel = root.querySelector('.result-detail-panel');
-
-	_searchResults = results || [];
-	_selectedSearchResult = _searchResults.length ? _searchResults[0] : null;
-
-	this.setResultsViewVisible(true);
-
-	if (count) {
-		count.textContent = 'Search result[' + _searchResults.length + ']';
-	}
-
-	const selectedLink = root.querySelector('.selected-result-link');
-	if (selectedLink) {
-		selectedLink.textContent = _selectedSearchResult
-			? '[' + (_selectedSearchResult.name || _selectedSearchResult.mapName || '') + ']'
-			: '';
-	}
-
-	if (!list) {
+Navigation.moveSelectedSearchResult = function moveSelectedSearchResult() {
+	const destination = stateDestination(_currentState);
+	if (!destination) {
 		return;
 	}
-	list.innerHTML = '';
-
-	if (!_searchResults.length) {
-		const empty = document.createElement('li');
-		empty.className = 'no-results';
-		empty.textContent = 'No results found';
-		list.appendChild(empty);
-		clearWorldMapMonsterSearchMarkers();
-		if (detailPanel) {
-			detailPanel.classList.remove('has-selection', 'map-selection', 'npc-selection');
-		}
-		return;
-	}
-
-	for (let i = 0; i < _searchResults.length; i++) {
-		const result = _searchResults[i];
-		const resultItem = document.createElement('li');
-		resultItem.className = 'result-item' + (i === 0 ? ' selected' : '');
-
-		resultItem.appendChild(createOfficialTypeBadge(result));
-
-		const resultAmount = getResultListAmount(result);
-		if (resultAmount) {
-			const amountSpan = document.createElement('span');
-			amountSpan.className = 'result-amount';
-			amountSpan.textContent = resultAmount;
-			resultItem.appendChild(amountSpan);
-		}
-
-		const nameSpan = document.createElement('span');
-		nameSpan.className = 'result-name';
-		nameSpan.textContent = getResultListLabel(result);
-		resultItem.appendChild(nameSpan);
-
-		resultItem._resultData = result;
-		resultItem.addEventListener('click', () => {
-			this.selectSearchResult(result, resultItem);
-		});
-		resultItem.addEventListener('dblclick', () => {
-			this.selectSearchResult(result, resultItem);
-			this.moveSelectedSearchResult(true);
-		});
-
-		list.appendChild(resultItem);
-	}
-
-	this.renderSelectedResultDetail();
-};
-
-/**
- * Select one result from the official-style search list.
- */
-Navigation.selectSearchResult = function selectSearchResult(result, item) {
-	const root = Navigation.getRoot();
-	_selectedSearchResult = result || null;
-
-	const listItems = root.querySelectorAll('.result-view .result-item');
-	for (let i = 0; i < listItems.length; i++) {
-		listItems[i].classList.toggle('selected', listItems[i] === item);
-	}
-
-	this.renderSelectedResultDetail();
-};
-
-/**
- * Render the selected result detail panel: monster/NPC/map info + map list.
- */
-Navigation.renderSelectedResultDetail = function renderSelectedResultDetail() {
-	const root = Navigation.getRoot();
-	const detailPanel = root.querySelector('.result-detail-panel');
-	if (!detailPanel) {
-		return;
-	}
-
-	const result = _selectedSearchResult;
-	if (!result) {
-		detailPanel.classList.remove('has-selection', 'map-selection', 'npc-selection');
-		return;
-	}
-
-	if (result.spawns && result.spawns.length && !result._selectedSpawn) {
-		result._selectedSpawn = result.spawns[0];
-	}
-
-	const target = getSelectedResultTarget(result);
-	if (!target || !target.mapName) {
-		detailPanel.classList.remove('has-selection', 'map-selection', 'npc-selection');
-		return;
-	}
-
-	detailPanel.classList.add('has-selection');
-	detailPanel.classList.toggle('map-selection', result.type === 'MAP');
-	detailPanel.classList.toggle('npc-selection', result.type === 'NPC');
-
-	const selectedLink = root.querySelector('.selected-result-link');
-	if (selectedLink) {
-		selectedLink.textContent = '[' + (result.name || target.mapName) + ']';
-	}
-
-	publishWorldMapSearchResult(result, _searchResults);
-
-	const badge = root.querySelector('.detail-type-badge');
-	if (badge) {
-		badge.className = 'detail-type-badge';
-		badge.innerHTML = '';
-		badge.appendChild(createOfficialTypeBadge(result));
-	}
-
-	const name = root.querySelector('.detail-name');
-	if (name) {
-		if (result.type === 'NPC') {
-			name.textContent = getNpcSpawnLabel(result, result._selectedSpawn || { mapName: target.mapName });
-		} else if (result.type === 'MAP') {
-			name.textContent = DB.getNaviMapDisplayName(target.mapName) || result.name || target.mapName;
-		} else {
-			name.textContent = result.name || target.mapName;
-		}
-	}
-
-	const detailText = root.querySelector('.detail-text');
-	if (detailText) {
-		detailText.textContent = buildDetailText(result, target);
-	}
-
-	updateDetailSpritePreview(root, result);
-
-	const previewImg = root.querySelector('.detail-map-preview-img');
-	if (previewImg) {
-		loadResultMapPreview(previewImg, target.mapName);
-	}
-
-	const mapList = root.querySelector('.detail-map-list');
-	if (!mapList) {
-		return;
-	}
-	mapList.innerHTML = '';
-
-	if (result.type === 'MAP') {
-		const monsters = Array.isArray(result.monsters) ? result.monsters : [];
-		if (monsters.length && !result._selectedMapMonster) {
-			result._selectedMapMonster = monsters[0];
-		}
-
-		for (let i = 0; i < monsters.length; i++) {
-			const monster = monsters[i];
-			const row = document.createElement('div');
-			row.className = 'spawn-row map-monster-row';
-			if (result._selectedMapMonster === monster) {
-				row.classList.add('selected');
-			}
-
-			row.appendChild(createOfficialTypeBadgeForType('MOB'));
-
-			const label = document.createElement('span');
-			label.className = 'spawn-map-name';
-			label.textContent = monster.name || '';
-			row.appendChild(label);
-
-			if (monster.rateLabel) {
-				const rate = document.createElement('span');
-				rate.className = 'spawn-rate';
-				rate.textContent = ' (' + monster.rateLabel + ')';
-				row.appendChild(rate);
-			}
-
-			row.title =
-				(monster.name || '') + ' - ' + normalizeMapName(result.mapName || '') + ' ' + (monster.rateLabel || '');
-			row.addEventListener('click', () => {
-				result._selectedMapMonster = monster;
-				this.renderSelectedResultDetail();
-			});
-			row.addEventListener('dblclick', () => {
-				result._selectedMapMonster = monster;
-				this.moveSelectedSearchResult(true);
-			});
-
-			mapList.appendChild(row);
-		}
-		return;
-	}
-
-	const spawns =
-		result.spawns && result.spawns.length
-			? result.spawns
-			: [
-					{
-						mapName: result.mapName,
-						x: result.x,
-						y: result.y,
-						rateLabel: result.type === 'MAP' ? DB.getNaviMapDisplayName(result.mapName) : ''
-					}
-				];
-
-	for (let i = 0; i < spawns.length; i++) {
-		const spawn = spawns[i];
-		const row = document.createElement('div');
-		row.className = 'spawn-row';
-		if ((result._selectedSpawn && result._selectedSpawn === spawn) || (!result._selectedSpawn && i === 0)) {
-			row.classList.add('selected');
-		}
-
-		row.appendChild(createOfficialTypeBadge(result));
-
-		const label = document.createElement('span');
-		label.className = 'spawn-map-name';
-		label.textContent =
-			result.type === 'NPC' ? getNpcSpawnLabel(result, spawn) : normalizeMapName(spawn.mapName || result.mapName);
-		row.appendChild(label);
-
-		if (spawn.rateLabel && result.type !== 'NPC') {
-			const rate = document.createElement('span');
-			rate.className = 'spawn-rate';
-			rate.textContent = ' (' + spawn.rateLabel + ')';
-			row.appendChild(rate);
-		}
-
-		row.title =
-			(DB.getNaviMapDisplayName(spawn.mapName) || spawn.mapName) +
-			' ' +
-			Math.floor(Number(spawn.x) || 0) +
-			',' +
-			Math.floor(Number(spawn.y) || 0);
-		row.addEventListener('click', () => {
-			result._selectedSpawn = spawn;
-			this.renderSelectedResultDetail();
-		});
-		row.addEventListener('dblclick', () => {
-			result._selectedSpawn = spawn;
-			this.moveSelectedSearchResult(true);
-		});
-
-		mapList.appendChild(row);
-	}
-};
-
-/**
- * Start navigation to the currently selected search result.
- */
-Navigation.moveSelectedSearchResult = function moveSelectedSearchResult(closeResults) {
-	const result = _selectedSearchResult;
-	if (!result) {
-		return;
-	}
-
-	this.navigateToSearchResult(result, closeResults);
-};
-
-/**
- * Copy/share the selected result as a navigation coordinate text.
- */
-Navigation.shareSelectedSearchResult = function shareSelectedSearchResult() {
-	const result = _selectedSearchResult;
-	const target = getSelectedResultTarget(result);
-	if (!target) {
-		return;
-	}
-
-	const text =
-		'/navi ' + target.mapName + ' ' + Math.floor(Number(target.x) || 0) + ' ' + Math.floor(Number(target.y) || 0);
-	if (navigator.clipboard && navigator.clipboard.writeText) {
-		navigator.clipboard.writeText(text).catch(() => {});
-	}
-};
-
-/**
- * Navigate to a search result.
- */
-Navigation.navigateToSearchResult = function navigateToSearchResult(result, closeResults) {
-	const target = getSelectedResultTarget(result);
-	if (!result || !target || !target.mapName) {
-		return;
-	}
-
-	this.targetResult = result;
-	_isMapClickTarget = false;
-
-	const currentMap = getCurrentMap();
+	this.targetResult = legacyResultOf(_currentState);
 	const currentPos = getPlayerPosition();
-
-	const selectedMapMonster = getSelectedMapMonster(result);
-	const displayName =
-		result.type === 'MAP' && selectedMapMonster
-			? selectedMapMonster.name || target.displayName
-			: target.displayName;
-
 	this.navigateTo({
-		startMap: currentMap,
+		startMap: getCurrentMap(),
 		startX: currentPos.x,
 		startY: currentPos.y,
-		endMap: target.mapName,
-		endX: target.x,
-		endY: target.y,
-		displayName: displayName,
-		isNpc: result.type === 'NPC',
+		endMap: destination.map,
+		endX: destination.x,
+		endY: destination.y,
+		displayName: destination.name,
+		isNpc: !!destination.isNpc,
+		mapOnly: !!destination.mapOnly,
 		force: true
 	});
+};
 
-	if (closeResults !== false) {
-		this.setResultsViewVisible(false);
+/**
+ * Share: put the shown entry's /navi command on the clipboard
+ */
+Navigation.shareSelectedSearchResult = function shareSelectedSearchResult() {
+	const destination = stateDestination(_currentState);
+	if (!destination) {
+		return;
+	}
+	const command = destination.mapOnly
+		? `/navi ${destination.map} -1 -1`
+		: `/navi ${destination.map} ${destination.x} ${destination.y}`;
+	if (navigator.clipboard && navigator.clipboard.writeText) {
+		navigator.clipboard.writeText(command).catch(() => {});
 	}
 };
 
 /**
- * Navigate directly to a map destination.
- * This is used by the large World Map. A world-map section has a map id,
- * but it is not an NPC/MOB result, so it should not depend on text search.
+ * Guide to a map (the large World Map)
  */
 Navigation.navigateToMap = function navigateToMap(mapName, displayName) {
 	mapName = normalizeMapName(mapName);
@@ -3098,7 +1997,6 @@ Navigation.navigateToMap = function navigateToMap(mapName, displayName) {
 	}
 
 	const point = DB.getNaviMapPoint(mapName) || { x: -1, y: -1 };
-	const currentMap = getCurrentMap();
 	const currentPos = getPlayerPosition();
 
 	this.targetResult = {
@@ -3110,20 +2008,17 @@ Navigation.navigateToMap = function navigateToMap(mapName, displayName) {
 		y: point.y
 	};
 
-	_isMapClickTarget = false;
-
 	this.navigateTo({
-		startMap: currentMap,
+		startMap: getCurrentMap(),
 		startX: currentPos.x,
 		startY: currentPos.y,
 		endMap: mapName,
 		endX: point.x,
 		endY: point.y,
 		displayName: this.targetResult.name,
+		mapOnly: true,
 		force: true
 	});
-
-	this.setResultsViewVisible(false);
 };
 
 /**
@@ -3180,36 +2075,6 @@ Navigation.findClosestWalkableCell = function findClosestWalkableCell(x, y, maxR
 };
 
 /**
- * Handle map click event
- */
-Navigation.onMapClick = function onMapClick(event) {
-	const root = Navigation.getRoot();
-	const mapDisplay = root.querySelector('.map-display');
-	const rect = mapDisplay.getBoundingClientRect();
-	const x = Math.floor(event.clientX - rect.left);
-	const y = Math.floor(event.clientY - rect.top);
-
-	const mapCoords = this.screenToMapCoordinates(x, y);
-
-	const currentMap = getCurrentMap();
-	const currentPos = getPlayerPosition();
-
-	_isMapClickTarget = true;
-
-	this.navigateTo({
-		startMap: currentMap,
-		startX: currentPos.x,
-		startY: currentPos.y,
-		endMap: currentMap,
-		endX: mapCoords.x,
-		endY: mapCoords.y,
-		displayName: 'Map Click',
-		airshipMap: MapRenderer.currentMap,
-		force: true
-	});
-};
-
-/**
  * Load a map for display
  */
 Navigation.loadMap = function loadMap(mapName, displayName) {
@@ -3224,15 +2089,7 @@ Navigation.loadMap = function loadMap(mapName, displayName) {
 
 	_loadingMapName = mapName;
 
-	if (_isMapClickTarget && _mapData && _mapData.map && _mapData.map !== mapName) {
-		this.clear();
-		_isMapClickTarget = false;
-	}
-
 	const mapBaseName = mapName.replace(/\..*/, '');
-
-	// Load town info
-	_towninfo = DB.getTownInfo(mapBaseName) || [];
 
 	// Get the correct map path using DB.mapalias
 	let bmpPath = DB.INTERFACE_PATH.replace('data/texture/', '') + 'map/' + mapBaseName + '.bmp';
@@ -3290,8 +2147,6 @@ Navigation.loadMap = function loadMap(mapName, displayName) {
 			_loadingMapName = null;
 		}
 	});
-
-	this.setMapNameText(mapName);
 };
 
 /**
@@ -3299,29 +2154,23 @@ Navigation.loadMap = function loadMap(mapName, displayName) {
  *
  * This must be used when leaving the map server (logout / character select),
  * otherwise the previous target, floor arrows, and world-map route overlay can
- * survive into the next screen because they live outside the normal minimap
- * canvas state.
+ * survive into the next screen because they live outside the window.
  */
 Navigation.resetNavigationState = function resetNavigationState(options) {
 	options = options || {};
 
 	_path = [];
-	_markers.length = 0;
 	_lastPathUpdate = 0;
 	_pathUpdateLock = false;
 	_targetData = null;
 	_finalTargetData = null;
-	_isMapClickTarget = false;
 	_loadingMapName = null;
 	resetSegmentTracking();
 	this.targetResult = null;
-
-	this.setTargetCoordinatesBlinking(false);
 	clearWorldFootsteps();
 
-	// Force a route-clear event even if the previous state was already tagged
-	// as inactive locally. This removes stale blue overlays from an open WorldMap
-	// and clears the cached global route used when WorldMap is opened later.
+	// Force a route-clear event, so an open WorldMap and the route kept for it
+	// lose the old route too
 	_lastPublishedNavigationRouteKey = '';
 	publishNavigationRoute(false);
 
@@ -3336,71 +2185,20 @@ Navigation.resetNavigationState = function resetNavigationState(options) {
 		_map.src = TRANSPARENT_PIXEL;
 	}
 
-	const root = Navigation.getRoot && Navigation.getRoot();
-	if (!root) {
-		return;
-	}
-
-	const targetInfo = root.querySelector('.target-info');
-	if (targetInfo) {
-		targetInfo.style.display = 'none';
-	}
-
-	const mouseInfo = root.querySelector('.mouse-info');
-	if (mouseInfo) {
-		mouseInfo.style.display = 'none';
-	}
-
-	const targetCoords = root.querySelector('.target-coordinates');
-	if (targetCoords) {
-		targetCoords.textContent = '';
-	}
-
-	const mouseCoords = root.querySelector('.mouse-coordinates');
-	if (mouseCoords) {
-		mouseCoords.textContent = '';
-	}
-
-	const resultsContainer = root.querySelector('.search-results');
-	if (resultsContainer) {
-		resultsContainer.innerHTML = '';
-		resultsContainer.style.display = 'none';
-	}
-
-	_searchResults = [];
-	_selectedSearchResult = null;
-	this.setResultsViewVisible(false);
-	const resultList = root.querySelector('.result-view .results-list');
-	if (resultList) {
-		resultList.innerHTML = '';
-	}
-	const detailPanel = root.querySelector('.result-detail-panel');
-	if (detailPanel) {
-		detailPanel.classList.remove('has-selection', 'map-selection', 'npc-selection');
-	}
-
-	const searchInput = root.querySelector('.search-input');
-	if (searchInput && options.keepSearch !== true) {
-		searchInput.value = '';
-	}
-
-	if (options.clearTitles) {
-		const locationTitle = root.querySelector('.location-title');
-		if (locationTitle) {
-			locationTitle.textContent = '';
-		}
-
-		const mapNameEl = root.querySelector('.map-name');
-		if (mapNameEl) {
-			mapNameEl.textContent = '';
-		}
-	} else {
-		const currentMap = getCurrentMap();
-		if (currentMap) {
-			this.setLocationTitle(currentMap, null);
-			this.setMapNameText(currentMap);
+	if (options.keepSearch !== true) {
+		_searchText = '';
+		_states = [];
+		_paths = [];
+		_selectedPath = -1;
+		_selectedPathNode = -1;
+		_currentState = null;
+		const root = Navigation.getRoot && Navigation.getRoot();
+		if (root) {
+			root.querySelector('.search-input').value = '';
 		}
 	}
+	_displayMode = DISPLAY.SEARCH;
+	applyLayout();
 };
 
 /**
@@ -3412,32 +2210,37 @@ Navigation.clear = function clear() {
 };
 
 /**
- * Enable the Private Airship Move button while there is a target
+ * The Move button (the Private Airship) works while there is a target
  */
 Navigation.updateAirshipButton = function updateAirshipButton() {
 	const root = Navigation.getRoot && Navigation.getRoot();
-	const bar = root && root.querySelector('.airship-bar');
-	const button = root && root.querySelector('.airship-move');
-	if (!bar || !button) {
+	const button = root && root.querySelector('.move-button');
+	if (!button) {
 		return;
 	}
 	const supported = PACKETVER.value >= PRIVATE_AIRSHIP_PACKETVER;
-	bar.style.display = supported ? '' : 'none';
-	button.disabled = !supported || !_finalTargetData;
+	button.style.display = supported ? '' : 'none';
+	button.classList.toggle('disabled', !_currentState && !_finalTargetData);
 };
 
 /**
- * Move button: fly to the target's map with the Private Airship
+ * Move button: fly to the shown entry's map, or the target's, with the Private Airship
  */
 Navigation.onAirshipMove = function onAirshipMove() {
-	if (!_finalTargetData || PACKETVER.value < PRIVATE_AIRSHIP_PACKETVER) {
+	if (PACKETVER.value < PRIVATE_AIRSHIP_PACKETVER) {
 		return;
 	}
-
-	PrivateAirship.open({
-		targetMap: _finalTargetData.airshipMap || _finalTargetData.map,
-		toNpc: !!_finalTargetData.isNpc
-	});
+	const destination = stateDestination(_currentState);
+	if (destination) {
+		PrivateAirship.open({ targetMap: destination.map, toNpc: !!destination.isNpc });
+		return;
+	}
+	if (_finalTargetData) {
+		PrivateAirship.open({
+			targetMap: _finalTargetData.airshipMap || _finalTargetData.map,
+			toNpc: !!_finalTargetData.isNpc
+		});
+	}
 };
 
 Navigation.clearPath = function clearPath() {
@@ -3449,40 +2252,16 @@ Navigation.clearPath = function clearPath() {
 };
 
 /**
- * Add a marker to the map
+ * Every frame: follow the player, and draw the route view (Paint)
  */
-Navigation.addMarker = function addMarker(x, y, color, label) {
-	_markers.push({
-		x: x,
-		y: y,
-		color: color || 'rgb(255,0,0)',
-		label: label || ''
-	});
-};
-
-/**
- * Render the map and markers
- */
-Navigation.renderCanvas = function renderCanvas(tick) {
+Navigation.renderCanvas = function renderCanvas() {
 	const hostDisplay = this._host ? getComputedStyle(this._host).display : 'none';
-	if (hostDisplay === 'none') {
+	if (hostDisplay === 'none' && !_finalTargetData) {
 		return;
 	}
 
-	const ctx = _ctx;
-
-	if (!ctx) {
-		return;
-	}
-
-	const canvasSize = resizeNavigationMapCanvas(ctx);
-	const width = canvasSize.width;
-	const height = canvasSize.height;
-
-	// Check if player position has changed
 	const currentMap = getCurrentMap();
 	const currentPos = getPlayerPosition();
-	updateMinimizedStatus(currentMap, currentPos);
 
 	if (currentMap && (!_mapData || _mapData.map !== currentMap)) {
 		this.loadMap(currentMap);
@@ -3490,6 +2269,7 @@ Navigation.renderCanvas = function renderCanvas(tick) {
 
 	if (
 		_finalTargetData &&
+		!_finalTargetData.mapOnly &&
 		currentMap === _finalTargetData.map &&
 		Math.abs(currentPos.x - _finalTargetData.x) <= 1 &&
 		Math.abs(currentPos.y - _finalTargetData.y) <= 1
@@ -3505,270 +2285,55 @@ Navigation.renderCanvas = function renderCanvas(tick) {
 		this.ensureNavigationSegment(currentMap, currentPos);
 	}
 
-	// Clear canvas
-	ctx.clearRect(0, 0, width, height);
-
-	// Draw map background
-	ctx.fillStyle = '#000';
-	ctx.fillRect(0, 0, width, height);
-
-	if (!_mapData || !_mapData.width || !_mapData.height) {
+	if (hostDisplay === 'none' || _isMinimized || _displayMode !== DISPLAY.ROUTE || !_ctx) {
 		return;
 	}
 
-	// Draw the map image if loaded
-	if (_map.complete && _map.width) {
-		const scaleX = width / _mapData.width;
-		const scaleY = height / _mapData.height;
-		const scale = Math.min(scaleX, scaleY);
+	// DrawMapTexture(3, 0x2e, 0x10a)
+	drawMapTexture(_ctx, _map, 0, 0, MAP_SIZE);
 
-		ctx.save();
-		ctx.translate(width / 2, height / 2);
-		ctx.scale(scale, scale);
-		ctx.translate(-_mapData.width / 2, -_mapData.height / 2);
-		ctx.drawImage(_map, 0, 0, _mapData.width, _mapData.height);
-		ctx.restore();
+	const ctx = _routeCtx;
+	ctx.clearRect(0, 0, NAV_WINDOW_WIDTH, NAV_WINDOW_HEIGHT);
+	const size = getNaviMapSize(currentMap);
+	if (!size) {
+		return;
 	}
 
-	const mapToScreenBound = (x, y) => {
-		return mapToScreen(x, y, width, height);
-	};
-
-	// Draw town info icons
-	if (_towninfo && _towninfo.length) {
-		for (let i = 0; i < _towninfo.length; i++) {
-			const info = _towninfo[i];
-			const pos = mapToScreenBound(info.X, info.Y);
-
-			let img;
-			switch (info.Type) {
-				case 0:
-					img = _toolDealer;
-					break;
-				case 1:
-					img = _weaponDealer;
-					break;
-				case 2:
-					img = _armorDealer;
-					break;
-				case 3:
-					img = _blacksmith;
-					break;
-				case 4:
-					img = _guide;
-					break;
-				case 5:
-					img = _inn;
-					break;
-				case 6:
-					img = _kafra;
-					break;
-				default:
-					continue;
-			}
-
-			if (img.complete && img.width) {
-				ctx.drawImage(img, pos.x - img.width / 2, pos.y - img.height / 2);
-			}
+	// The route's cells, a 2x2 dot each, and the destination icon on the last
+	const onRouteMap = _targetData && normalizeMapName(_targetData.map) === currentMap;
+	const cells = onRouteMap ? routeViewCells(_path, size.width, size.height) : [];
+	if (cells.length) {
+		ctx.fillStyle = '#0af0f0';
+		for (const cell of cells) {
+			const dot = routeDotPosition(cell);
+			ctx.fillRect(dot.x, dot.y, 2, 2);
 		}
-	}
-
-	// The whole route, from the cell it was built from
-	drawMiniMapRoute(ctx, _path, mapToScreenBound);
-
-	// Draw classic red end marker (target position)
-	if (_targetData) {
-		const lastPoint = mapToScreenBound(_targetData.x, _targetData.y);
-		drawNavigationTargetPin(ctx, lastPoint);
-	}
-
-	// Draw current-location marker using the official navigation icon.
-	const startPos = mapToScreenBound(currentPos.x, currentPos.y);
-	const startIcon =
-		_navIcoLocation.complete && _navIcoLocation.width
-			? _navIcoLocation
-			: _navListStartIcon.complete && _navListStartIcon.width
-				? _navListStartIcon
-				: _arrow.complete && _arrow.width
-					? _arrow
-					: null;
-	if (startIcon) {
-		ctx.save();
-		if (startIcon === _arrow) {
-			ctx.translate(startPos.x, startPos.y);
-			ctx.rotate(((Session.Entity.direction + 4) * 45 * Math.PI) / 180);
-			ctx.drawImage(startIcon, -startIcon.width / 2, -startIcon.height / 2);
-		} else {
+		const icon = getInterfaceImage('navigation_interface3/ico_destination.bmp');
+		if (imageReady(icon)) {
+			const last = cells[cells.length - 1];
+			const f = Math.fround;
 			ctx.drawImage(
-				startIcon,
-				Math.round(startPos.x - startIcon.width / 2),
-				Math.round(startPos.y - startIcon.height / 2)
+				icon,
+				Math.trunc(f(f(last.x * ROUTE_SCALE) + MAP_X - 8)),
+				Math.trunc(f(f(last.y * ROUTE_SCALE) + MAP_Y - 21))
 			);
 		}
-		ctx.restore();
 	}
 
-	drawNavigationMapOverlays(ctx, width, height, currentMap, currentPos);
-
-	// Draw custom markers
-	for (let i = 0; i < _markers.length; i++) {
-		const marker = _markers[i];
-		const pos = mapToScreenBound(marker.x, marker.y);
-
-		ctx.fillStyle = marker.color;
-		ctx.beginPath();
-		ctx.arc(pos.x, pos.y, 3, 0, Math.PI * 2);
-		ctx.fill();
-
-		if (marker.label) {
-			ctx.fillStyle = '#fff';
-			ctx.font = '10px Arial';
-			ctx.fillText(marker.label, pos.x + 5, pos.y + 3);
-		}
+	// The player (PlayerCell, MapCellToView in 266)
+	const player = getPlayerCell();
+	const location = getInterfaceImage('navigation_interface3/ico_location.bmp');
+	if (player && imageReady(location)) {
+		const view = mapCellToView(player.x, player.y, size.width, size.height, MAP_SIZE);
+		ctx.drawImage(location, view.x - 6, view.y + 0x1d);
 	}
 };
 
 /**
- * Update the target coordinates text
+ * Replays set the route's target: show the texts again
  */
-Navigation.updateTargetText = function updateTargetText(noPathFound) {
-	const root = Navigation.getRoot();
-	const targetInfo = root.querySelector('.target-info');
-	if (targetInfo) {
-		targetInfo.style.display = 'flex';
-	}
-
-	if (_finalTargetData) {
-		this.setTargetCoordinatesText(_finalTargetData.x, _finalTargetData.y, {
-			noPathFound: noPathFound,
-			targetMap: _finalTargetData.map
-		});
-	}
-};
-
-/**
- * Set target coordinates text with proper formatting
- */
-Navigation.setTargetCoordinatesText = function setTargetCoordinatesText(x, y, options) {
-	const root = Navigation.getRoot();
-	if (!root) {
-		return;
-	}
-
-	const text = formatTargetCoordinates(x, y, options);
-	const targetCoords = root.querySelector('.target-coordinates');
-	if (targetCoords) {
-		targetCoords.textContent = text;
-		targetCoords.style.display = '';
-	}
-	const targetInfo = root.querySelector('.target-info');
-	if (targetInfo) {
-		targetInfo.style.display = 'flex';
-	}
-};
-
-Navigation.setTargetCoordinatesBlinking = function setTargetCoordinatesBlinking(blinking) {
-	const root = Navigation.getRoot();
-	if (!root) {
-		return;
-	}
-
-	const targetCoordinates = root.querySelector('.target-coordinates');
-	if (!targetCoordinates) {
-		return;
-	}
-
-	if (blinking) {
-		if (!_blinking) {
-			_blinking = true;
-			_originalColor = getComputedStyle(targetCoordinates).color || '#ffffff';
-
-			let fadeStep = 0;
-			let fadeDirection = -1;
-			_fadeInterval = setInterval(() => {
-				fadeStep += fadeDirection * 0.1;
-
-				if (fadeStep <= 0.3) {
-					fadeDirection = 1;
-				} else if (fadeStep >= 1) {
-					fadeDirection = -1;
-				}
-
-				targetCoordinates.style.opacity = fadeStep;
-			}, 50);
-		}
-	} else {
-		if (_blinking) {
-			clearInterval(_fadeInterval);
-			_fadeInterval = null;
-			targetCoordinates.style.opacity = '1';
-			targetCoordinates.style.color = _originalColor;
-			_blinking = false;
-		}
-	}
-};
-
-/**
- * Set location title with proper formatting
- */
-Navigation.setLocationTitle = function setLocationTitle(currentMap, targetMap, displayName) {
-	const root = Navigation.getRoot();
-	if (!root) {
-		return;
-	}
-
-	const title = formatLocationTitle(currentMap, targetMap, displayName);
-	const locationTitle = root.querySelector('.location-title');
-	if (locationTitle) {
-		locationTitle.textContent = title;
-	}
-};
-
-/**
- * Set coordinates text with proper formatting
- */
-Navigation.setCoordinatesText = function setCoordinatesText(x, y, options) {
-	const root = Navigation.getRoot();
-	if (!root) {
-		return;
-	}
-
-	const text = formatCoordinates(x, y, options);
-	const coords = root.querySelector('.coordinates');
-	if (coords) {
-		coords.textContent = text;
-	}
-};
-
-/**
- * Set map name text with proper formatting
- */
-Navigation.setMapNameText = function setMapNameText(mapName) {
-	const root = Navigation.getRoot();
-	if (!root) {
-		return;
-	}
-
-	const mapNameEl = root.querySelector('.map-name');
-	if (mapNameEl) {
-		mapNameEl.textContent = normalizeMapName(mapName);
-	}
-};
-
-/**
- * Set mouse coordinates text with proper formatting
- */
-Navigation.setMouseCoordinatesText = function setMouseCoordinatesText(x, y, options) {
-	const root = Navigation.getRoot();
-	if (!root) {
-		return;
-	}
-
-	const text = formatCoordinates(x, y, options);
-	const mouseCoords = root.querySelector('.mouse-coordinates');
-	if (mouseCoords) {
-		mouseCoords.textContent = text;
-	}
+Navigation.setTargetCoordinatesText = function setTargetCoordinatesText() {
+	refreshRouteTexts();
 };
 
 /**
@@ -3799,11 +2364,12 @@ Navigation.toggleMinimize = function toggleMinimize() {
 };
 
 /**
- * Set minimized state without clearing navigation.
+ * ID_MINI / ID_BASE: the small window keeps the route
  */
 Navigation.setMinimized = function setMinimized(minimized) {
 	_isMinimized = !!minimized;
-	applyMinimizedState();
+	applyLayout();
+	clampWindowPosition();
 };
 
 /**
@@ -3819,63 +2385,28 @@ Navigation.toggle = function toggle() {
 };
 
 /**
- * Show the navigation window
+ * Show the navigation window: the route while there is one, else the search
  */
 Navigation.show = function show() {
-	const root = Navigation.getRoot();
-
-	this.setMinimized(false);
-	this.clearPath();
 	initializePathFindingWorker();
 
-	// Hide coordinate displays initially
-	const mouseInfo = root.querySelector('.mouse-info');
-	if (mouseInfo) {
-		mouseInfo.style.display = 'none';
-	}
-	const targetInfo = root.querySelector('.target-info');
-	if (targetInfo) {
-		targetInfo.style.display = 'none';
-	}
-
 	const mapName = getCurrentMap();
-	const currentPos = getPlayerPosition();
-
 	if (mapName && (!_mapData || _mapData.map !== mapName)) {
 		this.loadMap(mapName);
 	}
 
-	if (_finalTargetData) {
-		this.navigateTo({
-			startMap: mapName,
-			startX: currentPos.x,
-			startY: currentPos.y,
-			endMap: _finalTargetData.airshipMap || _finalTargetData.map,
-			endX: _finalTargetData.x,
-			endY: _finalTargetData.y,
-			displayName: _finalTargetData.displayName,
-			isNpc: _finalTargetData.isNpc
-		});
-	}
-
-	this.setMapNameText(mapName);
-
-	const locationTitle = root.querySelector('.location-title');
-	if (locationTitle && !locationTitle.textContent) {
-		this.setLocationTitle(mapName, null);
-	}
-
+	_displayMode = _finalTargetData ? DISPLAY.ROUTE : DISPLAY.SEARCH;
 	this.ui.show();
+	applyLayout();
+	clampWindowPosition();
 };
 
 /**
- * Hide the navigation window
+ * Close the window: the guide stops with it, as in the client
  */
 Navigation.hide = function hide() {
-	// Closing the Navigation window should cancel the active guide, just like the
-	// official client. Use the minimize button when the route should stay alive.
-	this.setMinimized(false);
-	stopAnimatedSpritePreview(this.getRoot && this.getRoot());
+	_isMinimized = false;
+	stopAnimatedSpritePreview(this.getRoot && this.getRoot().querySelector('.preview'));
 	this.resetNavigationState({ terminateWorker: true });
 	this.ui.hide();
 };
@@ -3891,39 +2422,7 @@ Navigation.onKeyDown = function onKeyDown(event) {
 Navigation.captureKeyEvents = true;
 
 /**
- * Handle mouse movement over the map to display coordinates
- */
-Navigation.onMapMouseMove = function onMapMouseMove(event) {
-	const root = Navigation.getRoot();
-	const mapDisplay = root.querySelector('.map-display');
-	const rect = mapDisplay.getBoundingClientRect();
-	const x = Math.floor(event.clientX - rect.left);
-	const y = Math.floor(event.clientY - rect.top);
-
-	const mapCoords = this.screenToMapCoordinates(x, y);
-	const mapX = Math.floor(mapCoords.x);
-	const mapY = Math.floor(mapCoords.y);
-
-	const mouseInfo = root.querySelector('.mouse-info');
-	if (mouseInfo) {
-		mouseInfo.style.display = 'flex';
-	}
-	this.setMouseCoordinatesText(mapX, mapY);
-};
-
-/**
- * Handle mouse leaving the map area
- */
-Navigation.onMapMouseLeave = function onMapMouseLeave() {
-	const root = Navigation.getRoot();
-	const mouseInfo = root.querySelector('.mouse-info');
-	if (mouseInfo) {
-		mouseInfo.style.display = 'none';
-	}
-};
-
-/**
- * Set the content of the navigation window based on NAVI info
+ * Guide to a <NAVI> link's place ("map,x,y")
  */
 Navigation.setNaviInfo = function setNaviInfo(naviInfo, displayName) {
 	const parts = naviInfo.split(',');
@@ -3931,28 +2430,14 @@ Navigation.setNaviInfo = function setNaviInfo(naviInfo, displayName) {
 		return;
 	}
 
-	const mapName = parts[0];
-	const x = parseInt(parts[1], 10);
-	const y = parseInt(parts[2], 10);
-
-	// Clear the search input
-	const root = Navigation.getRoot();
-	const searchInput = root.querySelector('.search-input');
-	if (searchInput) {
-		searchInput.value = '';
-	}
-	_isMapClickTarget = false;
-
-	const currentMap = getCurrentMap();
 	const currentPos = getPlayerPosition();
-
 	this.navigateTo({
-		startMap: currentMap,
+		startMap: getCurrentMap(),
 		startX: currentPos.x,
 		startY: currentPos.y,
-		endMap: mapName,
-		endX: x,
-		endY: y,
+		endMap: parts[0],
+		endX: parseInt(parts[1], 10),
+		endY: parseInt(parts[2], 10),
 		displayName: displayName,
 		force: true
 	});
@@ -4000,6 +2485,7 @@ Navigation.ensureNavigationSegment = function ensureNavigationSegment(currentMap
 		endY: _finalTargetData.y,
 		displayName: _finalTargetData.displayName,
 		isNpc: _finalTargetData.isNpc,
+		mapOnly: _finalTargetData.mapOnly,
 		force: true,
 		resumeSegment: true
 	});
@@ -4026,16 +2512,33 @@ Navigation.navigateTo = function navigateTo(options) {
 		y: endY,
 		displayName: displayName,
 		airshipMap: airshipMap,
-		isNpc: !!options.isNpc
+		isNpc: !!options.isNpc,
+		// a map without a cell: /navi map -1 -1, a map or a mob found
+		mapOnly: !!options.mapOnly || (Number(options.endX) === -1 && Number(options.endY) === -1)
 	};
 	const finalTargetChanged =
 		!_finalTargetData ||
 		_finalTargetData.map !== nextFinalTarget.map ||
 		_finalTargetData.airshipMap !== nextFinalTarget.airshipMap ||
 		!!_finalTargetData.isNpc !== nextFinalTarget.isNpc ||
+		!!_finalTargetData.mapOnly !== nextFinalTarget.mapOnly ||
 		Math.floor(Number(_finalTargetData.x) || 0) !== nextFinalTarget.x ||
 		Math.floor(Number(_finalTargetData.y) || 0) !== nextFinalTarget.y;
 	const requestKey = getSegmentRequestKey(startMap, nextFinalTarget);
+	const isNewGuide = (options.force || finalTargetChanged) && !options.resumeSegment && !options.silentRecalculate;
+	const sameMap = startMap === endMap;
+
+	// RouteToSavedTarget: a cell that cannot be walked on is refused, and the route stays
+	if (
+		isNewGuide &&
+		sameMap &&
+		!nextFinalTarget.mapOnly &&
+		!nextFinalTarget.isNpc &&
+		!isLoadedCellWalkable(endMap, endX, endY)
+	) {
+		printRouteResult(ROUTE_RESULT.FAIL_TARGET);
+		return;
+	}
 
 	if (!options.force && !finalTargetChanged) {
 		if (requestKey && (requestKey === _currentSegmentRequestKey || requestKey === _pendingSegmentRequestKey)) {
@@ -4046,15 +2549,6 @@ Navigation.navigateTo = function navigateTo(options) {
 	if (finalTargetChanged || options.force) {
 		this.clearPath();
 		resetPathFindingWorker();
-		this.setTargetCoordinatesText(endX, endY, {
-			targetMap: endMap
-		});
-
-		if (options.silentRecalculate) {
-			this.setTargetCoordinatesBlinking(false);
-		} else {
-			this.setTargetCoordinatesBlinking(true);
-		}
 	}
 
 	// Navigation intentionally only displays route markers. Official Ragnarok
@@ -4062,8 +2556,40 @@ Navigation.navigateTo = function navigateTo(options) {
 	// results, so the player must still walk manually.
 
 	_finalTargetData = nextFinalTarget;
-	this.updateAirshipButton();
-	updateMinimizedStatus(startMap, { x: options.startX, y: options.startY });
+
+	// A new guide shows the window on its route (SetDisplayMode(NAVIGATION_DISPLAY_ROUTE))
+	if (isNewGuide) {
+		_displayMode = DISPLAY.ROUTE;
+		if (this._host && getComputedStyle(this._host).display === 'none') {
+			this.show();
+		}
+	}
+	applyLayout();
+
+	// RouteFromPlayer: a map (or a mob's map) the player is on needs no route
+	if (nextFinalTarget.mapOnly && sameMap) {
+		_currentSegmentRequestKey = requestKey;
+		_pendingSegmentRequestKey = '';
+		_targetData = null;
+		_path = [];
+		clearWorldFootsteps();
+		refreshRouteTexts();
+		if (isNewGuide) {
+			const isMob = this.targetResult && this.targetResult.type === 'MOB';
+			printRouteResult(isMob ? ROUTE_RESULT.MOB_TO_MAP_SUCCESS : ROUTE_RESULT.MAP_TO_MAP_SUCCESS);
+		}
+		return;
+	}
+
+	if (isNewGuide) {
+		const here =
+			sameMap &&
+			Math.abs(Math.floor(Number(options.startX)) - endX) <= 1 &&
+			Math.abs(Math.floor(Number(options.startY)) - endY) <= 1;
+		if (here) {
+			printRouteResult(ROUTE_RESULT.HERE);
+		}
+	}
 
 	// Get warp types based on Services checkbox.
 	// Keep unchecked navigation to normal walking portals only. The official
@@ -4079,6 +2605,23 @@ Navigation.navigateTo = function navigateTo(options) {
 		endY,
 		warpTypes
 	);
+
+	if (
+		isNewGuide &&
+		!(
+			sameMap &&
+			Math.abs(Math.floor(Number(options.startX)) - endX) <= 1 &&
+			Math.abs(Math.floor(Number(options.startY)) - endY) <= 1
+		)
+	) {
+		if (!path || !path.length) {
+			printRouteResult(ROUTE_RESULT.FAIL_ROUTE);
+		} else if (!sameMap) {
+			printRouteResult(ROUTE_RESULT.ROUTE_SUCCESS);
+		} else {
+			printRouteResult(nextFinalTarget.isNpc ? ROUTE_RESULT.NPC_TO_MAP_SUCCESS : ROUTE_RESULT.SAME_TARGET);
+		}
+	}
 
 	if (path && path.length > 0) {
 		_pendingSegmentRequestKey = requestKey;
@@ -4134,73 +2677,58 @@ Navigation.navigateTo = function navigateTo(options) {
 		_targetData = null;
 		publishNavigationRoute(false);
 		clearWorldFootsteps();
-		this.updateTargetText(true);
-		this.setTargetCoordinatesBlinking(false);
+		refreshRouteTexts();
 	}
 };
 
+/**
+ * The world map's Kafra: an npc sprite animated in a canvas
+ */
 Navigation.renderNpcSprite = function renderNpcSprite(canvas, npcClassId = 117) {
-	if (!canvas || !canvas.parentElement) return null;
-	const root = canvas.parentElement;
-	root._navMonsterPreviewCancelled = false;
-	canvas.classList.add('detail-sprite-canvas');
-	canvas.dataset.authenticNpcSprite = '4_f_kafra1';
-
-	const cacheKey = 'NPC:' + npcClassId;
-	if (_monsterPreviewRuntimeCache[cacheKey]) {
-		startAnimatedMonsterPreview(root, _monsterPreviewRuntimeCache[cacheKey]);
-		return () => {
-			root._navMonsterPreviewCancelled = true;
-			stopAnimatedSpritePreview(root);
-		};
-	}
-
-	let basePath = '';
-	try {
-		basePath = DB.getBodyPath(npcClassId, 0) || '';
-	} catch (_e) {
+	if (!canvas) {
 		return null;
 	}
-	if (!basePath) return null;
+	loadSpritePreview(canvas, canvas, { type: 'NPC', classId: npcClassId }, null);
+	return () => stopAnimatedSpritePreview(canvas);
+};
 
-	const sprPath = basePath.replace(/\.act$/i, '') + (/\.spr$/i.test(basePath) ? '' : '.spr');
-	const actPath = basePath.replace(/\.spr$/i, '') + (/\.act$/i.test(basePath) ? '' : '.act');
-	Client.loadFile(
-		sprPath,
-		sprData => {
-			if (root._navMonsterPreviewCancelled || !sprData || !sprData.frames) {
-				clearSpritePreview(canvas);
-				return;
+/**
+ * ID_CHARGE: switch between the route and the search, while there is a route
+ */
+Navigation.onBack = function onBack() {
+	if (!_finalTargetData) {
+		return;
+	}
+	_displayMode = _displayMode === DISPLAY.ROUTE ? DISPLAY.SEARCH : DISPLAY.ROUTE;
+	applyLayout();
+};
+
+/**
+ * ID_CLOSE: on the route, ask (MSI_NAVIGATION_GOEXIT) and stop guiding;
+ * on the search, close the window
+ */
+Navigation.onClose = function onClose() {
+	if (_finalTargetData && _displayMode === DISPLAY.ROUTE) {
+		if (_closePrompt) {
+			return;
+		}
+		_closePrompt = UIManager.showPromptBox(
+			getWindowMessage(MSI.GOEXIT, 'Do you want to end navigation?'),
+			'ok',
+			'cancel',
+			() => {
+				_closePrompt = null;
+				this.resetNavigationState({ keepSearch: true });
+				_displayMode = DISPLAY.SEARCH;
+				applyLayout();
+			},
+			() => {
+				_closePrompt = null;
 			}
-			Client.loadFile(
-				actPath,
-				actData => {
-					if (root._navMonsterPreviewCancelled || !actData || !actData.actions) {
-						clearSpritePreview(canvas);
-						return;
-					}
-					loadPreviewShadowBuffers((shadowSprData, shadowActData) => {
-						if (root._navMonsterPreviewCancelled) return;
-						try {
-							const runtime = buildMonsterPreviewRuntime(sprData, actData, shadowSprData, shadowActData);
-							_monsterPreviewRuntimeCache[cacheKey] = runtime;
-							startAnimatedMonsterPreview(root, runtime);
-						} catch (_e) {
-							clearSpritePreview(canvas);
-						}
-					});
-				},
-				() => clearSpritePreview(canvas)
-			);
-		},
-		() => clearSpritePreview(canvas),
-		{ to_rgba: true }
-	);
-
-	return () => {
-		root._navMonsterPreviewCancelled = true;
-		stopAnimatedSpritePreview(root);
-	};
+		);
+		return;
+	}
+	this.hide();
 };
 
 /**
