@@ -39,7 +39,7 @@ import {
 	TAB
 } from './AchievementData.js';
 import { isTracked, toggleTracked, hasTracked } from './AchievementTracking.js';
-import { createAchScrollBar } from './AchScrollBar.js';
+import { createAchScrollBar, attachSwipeScroll } from './AchScrollBar.js';
 
 import htmlText from './Achievement.html?raw';
 import cssText from './Achievement.css?raw';
@@ -246,6 +246,8 @@ class AchievementComponent extends GUIComponent {
 			event.preventDefault();
 			this.scrollTab('line', event.deltaY > 0 ? 1 : -1);
 		});
+		// Touch screens: a swipe scrolls a row per row height
+		attachSwipeScroll(tab, TAB.SUB_HEIGHT, rows => this.scrollTab('line', rows));
 
 		const list = root.querySelector('.list');
 		list.addEventListener('mousedown', event => this.onListDown(event));
@@ -256,6 +258,9 @@ class AchievementComponent extends GUIComponent {
 				this.scrollList('line', event.deltaY > 0 ? 3 : -3);
 			}
 		});
+		attachSwipeScroll(list, LIST.ROW_HEIGHT, rows =>
+			this.ids.length > LIST.ROWS ? this.scrollList('line', rows) : 0
+		);
 	}
 
 	onAppend() {
@@ -287,13 +292,12 @@ class AchievementComponent extends GUIComponent {
 		}
 	}
 
-	/** CAchievementMgr, rebuilt when the table changes (another server) */
+	/** CAchievementMgr, rebuilt when the table is cleared or loaded again (another server) */
 	getTable() {
-		const rows = DB.getAchievementTable();
-		if (!this.table || this._tableSource !== rows || this._tableSize !== Object.keys(rows).length) {
-			this.table = new AchievementTable(rows);
-			this._tableSource = rows;
-			this._tableSize = Object.keys(rows).length;
+		const version = DB.getAchievementTableVersion();
+		if (!this.table || this._tableVersion !== version) {
+			this.table = new AchievementTable(DB.getAchievementTable());
+			this._tableVersion = version;
 		}
 		return this.table;
 	}
@@ -357,6 +361,14 @@ class AchievementComponent extends GUIComponent {
 		this.selectTab(tab.group, tab.sub);
 		// UIAchListWnd::SelectAchievementById
 		let index = this.ids.indexOf(Number(id));
+		if (index === -1 && this.mode !== LIST_MODE.ALL) {
+			// Not copied: the client selects past the end and shows an empty view
+			// when Incomplete leaves the linked achievement out; list them all instead
+			this.mode = LIST_MODE.ALL;
+			this.setAchievements();
+			this.refresh();
+			index = this.ids.indexOf(Number(id));
+		}
 		if (index === -1) {
 			index = this.ids.length;
 		}

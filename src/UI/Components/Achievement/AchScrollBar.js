@@ -157,12 +157,23 @@ export function createAchScrollBar(parent, onScroll) {
 	};
 	const onUp = () => {
 		drag = null;
-		window.removeEventListener('mousemove', onMove);
-		window.removeEventListener('mouseup', onUp);
+		canvas.removeEventListener('pointermove', onMove);
+		canvas.removeEventListener('pointerup', onUp);
+		canvas.removeEventListener('pointercancel', onUp);
 	};
 
-	// UIScrollBar::OnLBtnDown
+	// The window's own mousedown handlers must not see presses on the bar
 	canvas.addEventListener('mousedown', event => {
+		event.preventDefault();
+		event.stopPropagation();
+	});
+
+	// UIScrollBar::OnLBtnDown (pointer events, so touch drags the thumb too)
+	canvas.style.touchAction = 'none';
+	canvas.addEventListener('pointerdown', event => {
+		if (event.pointerType === 'mouse' && event.button !== 0) {
+			return;
+		}
 		event.preventDefault();
 		event.stopPropagation();
 		const y = event.clientY - canvas.getBoundingClientRect().top;
@@ -175,8 +186,14 @@ export function createAchScrollBar(parent, onScroll) {
 				break;
 			case PART.THUMB:
 				drag = { pressY: y, amount: 0 };
-				window.addEventListener('mousemove', onMove);
-				window.addEventListener('mouseup', onUp);
+				try {
+					canvas.setPointerCapture(event.pointerId);
+				} catch (_e) {
+					// The pointer is already gone: the drag ends with it
+				}
+				canvas.addEventListener('pointermove', onMove);
+				canvas.addEventListener('pointerup', onUp);
+				canvas.addEventListener('pointercancel', onUp);
 				break;
 			case PART.DOWN_PAGE:
 				onScroll('pageDown', 0);
@@ -209,4 +226,48 @@ export function createAchScrollBar(parent, onScroll) {
 			repaint();
 		}
 	};
+}
+
+/**
+ * Touch swipes on `element` scroll it: `onRows(rows)` once per `rowHeight` px
+ * the finger moves (up scrolls down, like a native list).
+ *
+ * @param {HTMLElement} element
+ * @param {number} rowHeight
+ * @param {function(number): number} onRows - answers how many rows it moved
+ */
+export function attachSwipeScroll(element, rowHeight, onRows) {
+	let lastY = null;
+	let travel = 0;
+	element.addEventListener(
+		'touchstart',
+		event => {
+			lastY = event.touches.length === 1 ? event.touches[0].clientY : null;
+			travel = 0;
+		},
+		{ passive: true }
+	);
+	element.addEventListener(
+		'touchmove',
+		event => {
+			if (lastY === null || event.touches.length !== 1) {
+				return;
+			}
+			const y = event.touches[0].clientY;
+			travel += lastY - y;
+			lastY = y;
+			const rows = Math.trunc(travel / rowHeight);
+			if (rows !== 0) {
+				travel -= rows * rowHeight;
+				onRows(rows);
+			}
+			event.preventDefault();
+		},
+		{ passive: false }
+	);
+	const end = () => {
+		lastY = null;
+	};
+	element.addEventListener('touchend', end);
+	element.addEventListener('touchcancel', end);
 }

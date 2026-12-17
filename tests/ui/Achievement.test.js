@@ -18,7 +18,7 @@ const {
 	trackedObjectives
 } = await import('UI/Components/Achievement/AchievementData.js');
 const Tracking = await import('UI/Components/Achievement/AchievementTracking.js');
-const { achThumbLength, achThumbOffset, achScrollPart, ACH_SCROLL_PART } = await import(
+const { achThumbLength, achThumbOffset, achScrollPart, attachSwipeScroll, ACH_SCROLL_PART } = await import(
 	'UI/Components/Achievement/AchScrollBar.js'
 );
 
@@ -110,6 +110,12 @@ describe('AchievementTable', () => {
 		expect(table.groupAchievements(1, 0)).toEqual([120001, 120002]);
 		expect(table.groupAchievements(1, -1)).toEqual([120001, 120002, 120100]);
 		expect(table.groupAchievements(2, -1)).toEqual([]);
+	});
+
+	it('draws a sub without achievements as an empty list', () => {
+		expect(table.groupAchievements(1, 2)).toEqual([]);
+		expect(table.achievementCount(1, 2)).toBe(0);
+		expect(table.completedCount(1, 2, records)).toBe(0);
 	});
 
 	it('counts the summary tab over every achievement', () => {
@@ -255,6 +261,37 @@ describe('AchScrollBar', () => {
 		expect(achScrollPart(405, range, 0, 400)).toBe(ACH_SCROLL_PART.DOWN);
 		expect(achScrollPart(405, range, 10, 20)).toBe(ACH_SCROLL_PART.UP_PAGE);
 		expect(achScrollPart(405, { maximum: 0, visible: 5, total: 3 }, 0, 20)).toBe(-1);
+	});
+
+	it('scrolls a row per row height a finger swipes', () => {
+		const listeners = {};
+		const element = { addEventListener: (type, fn) => (listeners[type] = fn) };
+		const moved = [];
+		attachSwipeScroll(element, 81, rows => moved.push(rows));
+		const touch = y => ({ touches: [{ clientY: y }], preventDefault() {} });
+		listeners.touchstart(touch(300));
+		listeners.touchmove(touch(250));
+		listeners.touchmove(touch(200));
+		listeners.touchmove(touch(400));
+		listeners.touchend();
+		listeners.touchmove(touch(0));
+		// 100 px up: one row down; then 200 px down: two rows up (19 - 200 = -181)
+		expect(moved).toEqual([1, -2]);
+	});
+});
+
+describe('achievement table version', () => {
+	it('changes when the table is loaded or cleared in place', async () => {
+		const { createSystemDatabase, mergeAchievements, resetSystemData } = await import('DB/System/SystemDatabase.js');
+		const { SystemDatabase } = createSystemDatabase({}, () => 0);
+		const start = SystemDatabase.getAchievementTableVersion();
+		mergeAchievements({ 1: { title: 'a' } });
+		const loaded = SystemDatabase.getAchievementTableVersion();
+		resetSystemData();
+		mergeAchievements({ 2: { title: 'b' } });
+		expect(loaded).not.toBe(start);
+		expect(SystemDatabase.getAchievementTableVersion()).not.toBe(loaded);
+		expect(Object.keys(SystemDatabase.getAchievementTable())).toEqual(['2']);
 	});
 });
 

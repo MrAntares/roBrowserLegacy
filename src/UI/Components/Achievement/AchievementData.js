@@ -120,10 +120,15 @@ export class AchievementTable {
 		return this.achievements.get(Number(id)) || null;
 	}
 
-	/** The (group, sub) keys of a tab: one sub, or all of a group's when sub is -1 */
+	/**
+	 * The (group, sub) keys of a tab: one sub, or all of a group's when sub is -1.
+	 * A sub without achievements has no key: the client's groups[key] is then an
+	 * empty list.
+	 */
 	_keys(group, sub) {
 		if (sub !== -1) {
-			return [group + ':' + sub];
+			const key = group + ':' + sub;
+			return this.groups.has(key) ? [key] : [];
 		}
 		return [...this.groups.keys()].filter(key => Number(key.split(':')[0]) === group);
 	}
