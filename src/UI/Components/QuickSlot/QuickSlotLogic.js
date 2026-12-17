@@ -1,0 +1,113 @@
+/**
+ * UI/Components/QuickSlot/QuickSlotLogic.js
+ *
+ * The quick slot bar's rules (UIQuickSlotWnd, CSession::SetHotkeyEntry),
+ * kept apart from the DOM: where its two slots are, what may go in them and
+ * how a new entry replaces an old one.
+ *
+ * This file is part of ROBrowser, (http://www.robrowser.com/).
+ */
+
+import ItemType from 'DB/Items/ItemType.js';
+
+/** The two slots are hotkeys 36 and 37 of the server's list, after the 36 of the skill bar */
+export const FIRST_INDEX = 36;
+export const SLOTS = 2;
+
+/** UIQuickSlotWnd's size (wndInfo.lub, UIQuikSlotWnd) */
+export const WIDTH = 77;
+export const HEIGHT = 34;
+
+/** wndInfo.lub's default position */
+export const DEFAULT_X = 900;
+export const DEFAULT_Y = 0;
+
+/** Space left between the skill bar and the quick slots when placed beside it */
+export const DEFAULT_GAP = 4;
+
+/** Right of this the bar is a handle that moves it (OnLBtnDown: x > 59) */
+export const HANDLE_X = 60;
+
+/**
+ * SlotX: a slot's left edge
+ *
+ * @param {number} slot
+ * @return {number}
+ */
+export function slotX(slot) {
+	return slot * 29 + 5;
+}
+
+/**
+ * The items DragAndDrop takes: identified, and usable, ammunition or
+ * equipment that has a place to be worn
+ *
+ * @param {object} item - inventory item
+ * @return {boolean}
+ */
+export function acceptsItem(item) {
+	if (!item || !item.IsIdentified) {
+		return false;
+	}
+	switch (item.type) {
+		case ItemType.HEALING:
+		case ItemType.USABLE:
+		case ItemType.DELAYCONSUME:
+		case ItemType.AMMO:
+			return true;
+		case ItemType.WEAPON:
+		case ItemType.ARMOR:
+		case ItemType.SHADOWGEAR:
+			return !!item.location;
+		default:
+			return false;
+	}
+}
+
+/**
+ * CSession::SetHotkeyEntry: put an entry in a slot. An entry already on the
+ * bar that is the same (same skill and level, or the same item) is cleared
+ * first, so a thing is never on the bar twice; a skill without levels is
+ * the same whatever level it was saved with.
+ *
+ * @param {Array<object>} entries - the two slots: {isSkill, ID, count}
+ * @param {boolean} isSkill
+ * @param {number} id - 0 to clear the slot
+ * @param {number} count - the skill's level, 0 for an item
+ * @param {number} slot
+ * @param {function(number):boolean} [usesLevel] - whether a skill has levels
+ * @return {Array<number>} the slots that changed, to send to the server
+ */
+export function setEntry(entries, isSkill, id, count, slot, usesLevel = () => true) {
+	const changed = [];
+	for (let index = 0; index < SLOTS; ++index) {
+		const entry = entries[index];
+		if (!entry || !entry.ID) {
+			continue;
+		}
+		const same = entry.ID === id && entry.count === count && !!entry.isSkill === !!isSkill;
+		const sameSkill = !!entry.isSkill && !!isSkill && entry.ID === id && !usesLevel(id);
+		if (same || sameSkill) {
+			entries[index] = { isSkill: false, ID: 0, count: 0 };
+			changed.push(index);
+		}
+	}
+
+	entries[slot] = id ? { isSkill: !!isSkill, ID: id, count: count || 0 } : { isSkill: false, ID: 0, count: 0 };
+	if (!changed.includes(slot)) {
+		changed.push(slot);
+	}
+	return changed;
+}
+
+/**
+ * SkillUseTextFlat: "Name Use Lv 5 (Sp : 25)"
+ *
+ * @param {string} name
+ * @param {number} level
+ * @param {number} sp
+ * @return {string}
+ */
+export function skillText(name, level, sp) {
+	return `${name} Use Lv ${level} (Sp : ${sp})`;
+}

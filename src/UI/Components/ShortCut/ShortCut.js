@@ -163,6 +163,7 @@ ShortCut.init = function init() {
 ShortCut.onAppend = function onAppend() {
 	// Set height first so position clamping uses correct dimensions
 	this._host.style.height = `${34 * _preferences.size}px`;
+	ShortCut.onSizeChange(_preferences.size);
 	const rect = this._host.getBoundingClientRect();
 	this._host.style.top = `${Math.min(Math.max(0, _preferences.y), Renderer.height - rect.height)}px`;
 	this._host.style.left = `${Math.min(Math.max(0, _preferences.x), Renderer.width - rect.width)}px`;
@@ -238,6 +239,7 @@ ShortCut.onShortCut = function onShortCut(key) {
 			_preferences.size = (_preferences.size + 1) % (_rowCount + 1);
 			_preferences.save();
 			this._host.style.height = `${_preferences.size * 34}px`;
+			ShortCut.onSizeChange(_preferences.size);
 			break;
 	}
 };
@@ -519,7 +521,34 @@ ShortCut.setElement = function setElement(isSkill, ID, count) {
 			}
 		}
 	}
+	ShortCut.onUpdateElement(isSkill, ID, count);
 };
+
+/**
+ * Hook: a skill or an item the bars may show changed (set by QuickSlot)
+ *
+ * @param {boolean} isSkill
+ * @param {number} ID
+ * @param {number} count
+ */
+ShortCut.onUpdateElement = function onUpdateElement(/*isSkill, ID, count*/) {};
+
+/**
+ * Hook: a cooldown started, for one skill or (ID null) for every skill
+ * (set by QuickSlot)
+ *
+ * @param {?number} ID
+ * @param {number} delay - in ms
+ */
+ShortCut.onDelay = function onDelay(/*ID, delay*/) {};
+
+/**
+ * Hook: the bar's number of rows changed, 0 when it is closed (set by
+ * QuickSlot, which shows with it)
+ *
+ * @param {number} size
+ */
+ShortCut.onSizeChange = function onSizeChange(/*size*/) {};
 
 /**
  * Resizing hotkey window
@@ -542,6 +571,7 @@ function onResize(event) {
 		host.style.height = `${h * 34}px`;
 		_preferences.size = h;
 		_preferences.save();
+		ShortCut.onSizeChange(h);
 		lastHeight = h;
 	}
 
@@ -740,6 +770,7 @@ ShortCut.setGlobalSkillDelay = function setGlobalSkillDelay(delay) {
 			setDelayOnIndex(index, delay);
 		}
 	});
+	ShortCut.onDelay(null, delay);
 };
 
 /**
@@ -755,6 +786,7 @@ ShortCut.setSkillDelay = function setSkillDelay(ID, delay) {
 			setDelayOnIndex(index, delay);
 		}
 	});
+	ShortCut.onDelay(ID, delay);
 };
 
 /**
@@ -970,6 +1002,7 @@ function onClose() {
 	ShortCut._host.style.height = '0px';
 	_preferences.size = 0;
 	_preferences.save();
+	ShortCut.onSizeChange(0);
 }
 
 /**

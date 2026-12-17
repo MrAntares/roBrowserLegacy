@@ -42,6 +42,7 @@ import VendingReport from 'UI/Components/VendingReport/VendingReport.js';
 import ChangeCart from 'UI/Components/ChangeCart/ChangeCart.js';
 import CartDecoration from 'UI/Components/CartDecoration/CartDecoration.js';
 import ShortCut from 'UI/Components/ShortCut/ShortCut.js';
+import QuickSlot from 'UI/Components/QuickSlot/QuickSlot.js';
 import Equipment from 'UI/Components/Equipment/Equipment.js';
 import SwitchEquip from 'UI/Components/SwitchEquip/SwitchEquip.js';
 import ShortCuts from 'UI/Components/ShortCuts/ShortCuts.js';
@@ -813,6 +814,7 @@ function onMapChange(pkt) {
 		ShortCuts.append();
 		StatusIcons.append();
 		ShortCut.append();
+		QuickSlot.append();
 		ChatRoomCreate.append();
 		Emoticons.append();
 		SkillList.append();
@@ -935,6 +937,7 @@ function cleanGameUI() {
 		[StatusIcons, 'clean'],
 		[ChatBox, 'clean'],
 		[ShortCut, 'clean'],
+		[QuickSlot, 'clean'],
 		[Quest, 'clean'],
 		[PartyFriends, 'clean'],
 		[CashShop, 'clean']
