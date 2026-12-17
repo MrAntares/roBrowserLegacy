@@ -52,6 +52,7 @@ window.ROConfigBase = {
     grfList: null,  
     hashFiles: [],  
     loadLua: false,  
+    usingEnglishProject: false,  
     customItemInfo: [],  
     onReady: null,  
     plugins: {},  
