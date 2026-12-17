@@ -53,7 +53,12 @@ PCGoldTimer.init = function init() {
 		// UIMileageWnd::OnMouseHover: the help 20px above, 10px in
 		container.addEventListener('mouseenter', () => {
 			const rect = container.getBoundingClientRect();
-			const text = DB.getMessage(MSI_MILEAGE_HELP).replace('%d', MAX_GOLDPC_VAR);
+			// By name: msgstringtable rows are not always in id order
+			const text = DB.getClientMessage(
+				'MSI_MILEAGE_HELP',
+				MSI_MILEAGE_HELP,
+				'You can accumulate points of Internet cafe Gold up to %d points maximum.'
+			).replace('%d', MAX_GOLDPC_VAR);
 			showButtonTooltip(text, rect.left + 10, rect.top - 20);
 		});
 		container.addEventListener('mouseleave', hideButtonTooltip);

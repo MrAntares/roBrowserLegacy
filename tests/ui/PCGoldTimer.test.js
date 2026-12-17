@@ -1,13 +1,21 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ sent: [] }));
+const mocks = vi.hoisted(() => ({ sent: [], tooltip: null }));
 
 vi.mock('Network/NetworkManager.js', () => ({
 	default: { sendPacket: pkt => mocks.sent.push(pkt), hookPacket: vi.fn() }
 }));
 vi.mock('Core/Client.js', () => ({ default: { loadFile: vi.fn() } }));
 vi.mock('DB/DBManager.js', () => ({
-	default: { INTERFACE_PATH: 'data/texture/', getMessage: id => String(id) }
+	default: {
+		INTERFACE_PATH: 'data/texture/',
+		getMessage: id => String(id),
+		getClientMessage: name => (name === 'MSI_MILEAGE_HELP' ? 'Up to %d points.' : 'NO MSG ' + name)
+	}
+}));
+vi.mock('UI/GUI/ButtonTooltip.js', () => ({
+	showButtonTooltip: (text, x, y) => (mocks.tooltip = { text, x, y }),
+	hideButtonTooltip: () => (mocks.tooltip = null)
 }));
 vi.mock('Core/Preferences.js', () => ({
 	default: { get: (_name, defaults) => ({ ...defaults, save: vi.fn() }) }
@@ -68,6 +76,16 @@ describe('click', () => {
 		click();
 		expect(mocks.sent).toHaveLength(1);
 		expect(mocks.sent[0].name).toBe('GOLDPCCAFE');
+	});
+
+	it('shows the mileage help by message name on hover', () => {
+		Session.mapState = { type: 0 };
+		click();
+		const container = PCGoldTimer.getRoot().querySelector('.container');
+		container.dispatchEvent(new MouseEvent('mouseenter'));
+		expect(mocks.tooltip.text).toBe('Up to 300 points.');
+		container.dispatchEvent(new MouseEvent('mouseleave'));
+		expect(mocks.tooltip).toBe(null);
 	});
 
 	it('does nothing on a PvP tournament map', () => {
