@@ -403,6 +403,14 @@ describe('EquipmentPropertiesManager (CEquipmentPropertiesMgr)', () => {
 		expect(EquipmentPropertiesManager.getDescriptions(1)).toEqual(['+5#表']);
 	});
 
+	it('loads on a UTF-16 server: the JSON itself is read without the codepage', async () => {
+		serveFiles(LUA);
+		EquipmentPropertiesManager.lookups.charpage = () => 'utf-16le';
+		EquipmentPropertiesManager.equip(BUCKLER, 0x20);
+		expect(await EquipmentPropertiesManager.load({ vm })).toBe(true);
+		expect(EquipmentPropertiesManager.getDescriptions(1)).toEqual(['+5#STR']);
+	});
+
 	it('gives the scripts the map name without its extension', async () => {
 		serveFiles(LUA);
 		EquipmentPropertiesManager.lookups.mapName = () => 'prontera.gat';
