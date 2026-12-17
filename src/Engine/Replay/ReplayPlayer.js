@@ -164,6 +164,10 @@ export default class ReplayPlayer {
 	stop() {
 		this.playing = false;
 		this._animate = false;
+		// the recorded destination goes with the replay
+		if (typeof Navigation?.setTargetCoordinatesText === 'function') {
+			Navigation.setTargetCoordinatesText();
+		}
 		Network.setSocketFactory(null);
 
 		if (this.socket) {

@@ -69,20 +69,24 @@ import {
 	MAP_X,
 	MAP_Y,
 	MAP_SIZE,
+	ROUTE_RESULT,
 	ROUTE_SCALE,
 	buildNaviInfos,
 	buildNodePaths,
 	fitSpriteFrame,
 	formatNumber,
+	isMapCentreRequest,
 	mapCellToView,
 	mobCount,
 	mobJob,
+	naviCommand,
 	pathRows,
 	previewMapBox,
 	routeDotPosition,
 	routeGroupRows,
 	routeTexts,
 	routeViewCells,
+	sameMapRouteResult,
 	searchStates,
 	selectNodePath,
 	targetLines
@@ -499,6 +503,17 @@ let _targetData = null;
 let _finalTargetData = null;
 
 /**
+ * @var {?boolean} a new guide on the player's map waits for its walk before it
+ * says how it went (RequestRoute finds the walk first): whether it is to an npc
+ */
+let _pendingSameMapResult = null;
+
+/**
+ * @var {?{x: number, y: number}} the destination a replay shows, without a guide
+ */
+let _replayTarget = null;
+
+/**
  * @var {number} selected official road/footprint icon style (1-8)
  */
 let _selectedRoadIconIndex = 1;
@@ -618,20 +633,6 @@ let _routeCtx = null;
  * @var {Object} the MSI_NAVIGATION_GOEXIT question while it is open
  */
 let _closePrompt = null;
-
-/**
- * NAVIGATION_RESULT_*'s messages (ShowRouteResult)
- */
-const ROUTE_RESULT = {
-	FAIL_TARGET: 2297,
-	FAIL_ROUTE: 2298,
-	MAP_TO_MAP_SUCCESS: 2309,
-	NPC_TO_MAP_SUCCESS: 2310,
-	MOB_TO_MAP_SUCCESS: 2311,
-	ROUTE_SUCCESS: 2308,
-	SAME_TARGET: 2313,
-	HERE: 2314
-};
 
 /**
  * ShowRouteResult(result, NAVIGATION_RESULT_DISPLAY_CHAT): MSI_NAVIGATION_PRINT_S in the chat, 0x62B0FF
@@ -923,6 +924,10 @@ function getWindowMessage(id, fallback) {
  */
 function getRouteTexts() {
 	if (!_finalTargetData || !_finalTargetData.map) {
+		if (_replayTarget) {
+			const target = { map: getCurrentMap(), x: _replayTarget.x, y: _replayTarget.y };
+			return routeTexts({ target, title: getMapTitle, getMessage: id => getWindowMessage(id) });
+		}
 		return routeTexts({});
 	}
 	const currentMap = getCurrentMap();
@@ -1569,7 +1574,7 @@ function publishWorldMapSearchResult(result, allResults) {
 
 function publishNavigationRoute(active, routePath, startMap, endMap, displayName) {
 	let points = [];
-	let routeMaps = [];
+	const routeMaps = [];
 
 	function addMap(mapName) {
 		mapName = normalizeMapName(mapName);
@@ -1788,6 +1793,9 @@ function initializePathFindingWorker() {
 			switch (data.type) {
 				case 'pathResult':
 					_pathUpdateLock = false;
+					if (data.workerId === _pathFindingWorker.id) {
+						printSameMapResult(data.path);
+					}
 					if (_finalTargetData && data.path && data.workerId === _pathFindingWorker.id) {
 						_currentSegmentRequestKey = _pendingSegmentRequestKey;
 						_pendingSegmentRequestKey = '';
@@ -1804,6 +1812,20 @@ function initializePathFindingWorker() {
 			}
 		}.bind(Navigation);
 	}
+}
+
+/**
+ * A new guide on the player's map: how it went, now that its walk is known
+ *
+ * @param {?Array} path
+ */
+function printSameMapResult(path) {
+	if (_pendingSameMapResult === null) {
+		return;
+	}
+	const isNpc = _pendingSameMapResult;
+	_pendingSameMapResult = null;
+	printRouteResult(sameMapRouteResult(path, isNpc));
 }
 
 function resetPathFindingWorker() {
@@ -2036,9 +2058,7 @@ Navigation.shareSelectedSearchResult = function shareSelectedSearchResult() {
 	if (!destination) {
 		return;
 	}
-	const command = destination.mapOnly
-		? `/navi ${destination.map} -1 -1`
-		: `/navi ${destination.map} ${destination.x} ${destination.y}`;
+	const command = naviCommand(destination);
 	if (navigator.clipboard && navigator.clipboard.writeText) {
 		navigator.clipboard.writeText(command).catch(() => {});
 	}
@@ -2221,6 +2241,7 @@ Navigation.resetNavigationState = function resetNavigationState(options) {
 	_pathUpdateLock = false;
 	_targetData = null;
 	_finalTargetData = null;
+	_pendingSameMapResult = null;
 	_loadingMapName = null;
 	resetSegmentTracking();
 	this.targetResult = null;
@@ -2383,9 +2404,14 @@ Navigation.renderCanvas = function renderCanvas() {
 };
 
 /**
- * Replays set the route's target: show the texts again
+ * A replay's destination: shown in the route's texts while no guide runs, without
+ * a route on the floor. No cell clears it.
+ *
+ * @param {number} [x]
+ * @param {number} [y]
  */
-Navigation.setTargetCoordinatesText = function setTargetCoordinatesText() {
+Navigation.setTargetCoordinatesText = function setTargetCoordinatesText(x, y) {
+	_replayTarget = Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
 	refreshRouteTexts();
 };
 
@@ -2590,6 +2616,7 @@ Navigation.navigateTo = function navigateTo(options) {
 		sameMap &&
 		!nextFinalTarget.mapOnly &&
 		!nextFinalTarget.isNpc &&
+		!isMapCentreRequest(endX, endY) &&
 		!isLoadedCellWalkable(endMap, endX, endY)
 	) {
 		printRouteResult(ROUTE_RESULT.FAIL_TARGET);
@@ -2605,6 +2632,7 @@ Navigation.navigateTo = function navigateTo(options) {
 	if (finalTargetChanged || options.force) {
 		this.clearPath();
 		resetPathFindingWorker();
+		_pendingSameMapResult = null;
 	}
 
 	// Navigation intentionally only displays route markers. Official Ragnarok
@@ -2612,6 +2640,7 @@ Navigation.navigateTo = function navigateTo(options) {
 	// results, so the player must still walk manually.
 
 	_finalTargetData = nextFinalTarget;
+	_replayTarget = null;
 
 	// A new guide shows the window on its route (SetDisplayMode(NAVIGATION_DISPLAY_ROUTE))
 	if (isNewGuide) {
@@ -2679,7 +2708,8 @@ Navigation.navigateTo = function navigateTo(options) {
 		} else if (!sameMap) {
 			printRouteResult(ROUTE_RESULT.ROUTE_SUCCESS);
 		} else {
-			printRouteResult(nextFinalTarget.isNpc ? ROUTE_RESULT.NPC_TO_MAP_SUCCESS : ROUTE_RESULT.SAME_TARGET);
+			// the walk is found by the worker: say how it went when it answers
+			_pendingSameMapResult = nextFinalTarget.isNpc;
 		}
 	}
 
@@ -2696,6 +2726,7 @@ Navigation.navigateTo = function navigateTo(options) {
 					target.y < 0 ||
 					(target.map === _mapData.map && (target.x >= _mapData.width || target.y >= _mapData.height)))
 			) {
+				printSameMapResult(null);
 				this.clear();
 				return;
 			}
@@ -2728,6 +2759,7 @@ Navigation.navigateTo = function navigateTo(options) {
 				};
 				this.findPath(options.startX, options.startY, _targetData.x, _targetData.y);
 			} else {
+				printSameMapResult(null);
 				this.clear();
 			}
 		});

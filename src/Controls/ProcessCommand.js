@@ -48,6 +48,7 @@ import SakuraWeatherEffect from 'Renderer/Effects/SakuraWeatherEffect.js';
 import PokJukWeatherEffect from 'Renderer/Effects/PokJukWeatherEffect.js';
 import CloudWeatherEffect from 'Renderer/Effects/CloudWeatherEffect.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
+import { naviCommandTarget } from 'UI/Components/Navigation/NavigationWindowModel.js';
 import Navigation from 'UI/Components/Navigation/Navigation.js';
 import TipBox from 'UI/Components/TipBox/TipBox.js';
 import AdventurerAgency from 'UI/Components/AdventurerAgency/AdventurerAgency.js';
@@ -922,13 +923,13 @@ const CommandStore = {
 		}
 	},
 	navi: {
-		description: 'Navigate to a map location. Usage: /navi mapname x y (use -1 -1 for map center)',
+		description:
+			'Navigate to a map location. Usage: /navi mapname x y (use -1 -1 for map center, 1000 1000 for the map only)',
 		callback: function (text) {
 			const matches = text.match(/^navi\s+(\S+)\s+(-?\d+)\s+(-?\d+)/);
 			if (matches) {
-				const x = parseInt(matches[2], 10);
-				const y = parseInt(matches[3], 10);
-				if (!((x === -1 && y === -1) || (x >= 0 && y >= 0))) return;
+				const target = naviCommandTarget(parseInt(matches[2], 10), parseInt(matches[3], 10));
+				if (!target) return;
 
 				Navigation.append();
 				Navigation.navigateTo({
@@ -936,9 +937,10 @@ const CommandStore = {
 					startX: Session.Entity.position[0] | 0,
 					startY: Session.Entity.position[1] | 0,
 					endMap: matches[1],
-					endX: x,
-					endY: y,
-					displayName: matches[1] + ' (' + matches[2] + ', ' + matches[3] + ')'
+					endX: target.x,
+					endY: target.y,
+					mapOnly: target.mapOnly,
+					displayName: target.mapOnly ? matches[1] : matches[1] + ' (' + matches[2] + ', ' + matches[3] + ')'
 				});
 				return;
 			}

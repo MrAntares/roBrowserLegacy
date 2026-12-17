@@ -50,6 +50,24 @@ export const MSI = {
 	DESTINATION: 3585
 };
 
+/** NAVIGATION_RESULT_*: the MSI_NAVIGATION_* line ShowRouteResult prints */
+export const ROUTE_RESULT = {
+	FAIL_TARGET: 2297,
+	FAIL_ROUTE: 2298,
+	MAP_TO_MAP_SUCCESS: 2309,
+	NPC_TO_MAP_SUCCESS: 2310,
+	MOB_TO_MAP_SUCCESS: 2311,
+	ROUTE_SUCCESS: 2308,
+	SAME_TARGET: 2313,
+	HERE: 2314
+};
+
+/**
+ * The cell a navigation link gives for "the map, no cell": InsertNavigationLink
+ * turns a missing cell into 1000, and SetDestinationMap reads x == 1000 as the map
+ */
+export const MAP_ONLY_CELL = 1000;
+
 /** The cell grid the route is fitted into (BuildRoute: 126) and its scale to the 266px map */
 export const ROUTE_GRID = 126;
 export const ROUTE_SCALE = 2.078125;
@@ -625,4 +643,64 @@ export function fitSpriteFrame(box, width, height) {
 		x += Math.trunc(f(f(width - f(spanX * fit)) * 0.5));
 	}
 	return { x, y, scale: fit };
+}
+
+/**
+ * Share: the /navi command for the shown entry. A map or a monster has no cell:
+ * it is shared as the client shares one (MAP_ONLY_CELL), so the guide it starts
+ * ends on the map as Find's does.
+ *
+ * @param {{map: string, x: number, y: number, mapOnly?: boolean}} destination
+ * @return {string}
+ */
+export function naviCommand(destination) {
+	if (destination.mapOnly) {
+		return `/navi ${destination.map} ${MAP_ONLY_CELL} ${MAP_ONLY_CELL}`;
+	}
+	return `/navi ${destination.map} ${destination.x} ${destination.y}`;
+}
+
+/**
+ * /navi map x y: what it guides to. x MAP_ONLY_CELL is the map only (as a
+ * navigation link's), -1 -1 the map's centre, any other cell that cell; a
+ * negative cell is refused (null).
+ *
+ * @param {number} x
+ * @param {number} y
+ * @return {?{x: number, y: number, mapOnly: boolean}}
+ */
+export function naviCommandTarget(x, y) {
+	if (x === MAP_ONLY_CELL) {
+		return { x, y, mapOnly: true };
+	}
+	if (isMapCentreRequest(x, y) || (x >= 0 && y >= 0)) {
+		return { x, y, mapOnly: false };
+	}
+	return null;
+}
+
+/**
+ * /navi map -1 -1: the map's centre, not a cell to check
+ *
+ * @param {number} x
+ * @param {number} y
+ * @return {boolean}
+ */
+export function isMapCentreRequest(x, y) {
+	return x === -1 && y === -1;
+}
+
+/**
+ * A guide on the player's map, once its walk is known (RequestRoute's BuildRoute,
+ * then RouteFromPlayer): no walk is NAVIGATION_RESULT_FAIL_ROUTE
+ *
+ * @param {?Array} path - the walk the path finder returned
+ * @param {boolean} isNpc
+ * @return {number} ROUTE_RESULT.*
+ */
+export function sameMapRouteResult(path, isNpc) {
+	if (!path || !path.length) {
+		return ROUTE_RESULT.FAIL_ROUTE;
+	}
+	return isNpc ? ROUTE_RESULT.NPC_TO_MAP_SUCCESS : ROUTE_RESULT.SAME_TARGET;
 }
