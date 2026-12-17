@@ -332,6 +332,18 @@ export function createEquipment({
 		});
 	}
 
+	/**
+	 * The ability button is off on the title and damage font tabs, and for a
+	 * client without the property files (back after a server switch)
+	 */
+	function updatePropertiesButton() {
+		const propertiesBtn = Component.getRoot().querySelector('.equipment_properties');
+		if (propertiesBtn) {
+			const tabOk = currentTabId === 'general' || currentTabId === 'costume';
+			propertiesBtn.style.display = tabOk && EquipmentPropertiesManager.isAvailable() ? '' : 'none';
+		}
+	}
+
 	function showTab() {
 		const selectedId = getHash(this.getAttribute('href'));
 		const root = Component.getRoot();
@@ -348,11 +360,7 @@ export function createEquipment({
 
 		currentTabId = selectedId;
 
-		// the ability button is off on the title and damage font tabs
-		const propertiesBtn = root.querySelector('.equipment_properties');
-		if (propertiesBtn && EquipmentPropertiesManager.available) {
-			propertiesBtn.style.display = selectedId === 'general' || selectedId === 'costume' ? '' : 'none';
-		}
+		updatePropertiesButton();
 
 		if (switchEquip) {
 			if (SwitchEquip.ui) {
@@ -465,6 +473,8 @@ export function createEquipment({
 			SwitchEquip.append(switchappend);
 			SwitchEquip.setVisible(false);
 		}
+
+		updatePropertiesButton();
 	};
 
 	Component.onRemove = function onRemove() {

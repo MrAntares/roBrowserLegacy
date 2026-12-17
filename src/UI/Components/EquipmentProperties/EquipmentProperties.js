@@ -76,7 +76,8 @@ EquipmentPropertiesManager.lookups = {
 		return skill ? skill.level | 0 : 0;
 	},
 	skillName: id => DB.getSkillName(id),
-	mapName: () => MapRenderer.currentMap
+	mapName: () => MapRenderer.currentMap,
+	charpage: () => DB.userCharpage
 };
 
 EquipmentProperties.render = () => htmlText;
@@ -138,7 +139,7 @@ export const MIN_PACKETVER = 20220831;
  * @param {object} key
  */
 EquipmentProperties.onShortCut = function onShortCut(key) {
-	if (key.cmd === 'TOGGLE' && PACKETVER.value >= MIN_PACKETVER && EquipmentPropertiesManager.available) {
+	if (key.cmd === 'TOGGLE' && PACKETVER.value >= MIN_PACKETVER && EquipmentPropertiesManager.isAvailable()) {
 		this.toggle();
 	}
 };
@@ -181,7 +182,7 @@ EquipmentProperties.refresh = function refresh() {
 	if (!this.__active) {
 		return;
 	}
-	if (!EquipmentPropertiesManager.available) {
+	if (!EquipmentPropertiesManager.isAvailable()) {
 		// this client has no equipment property files
 		this.remove();
 		return;

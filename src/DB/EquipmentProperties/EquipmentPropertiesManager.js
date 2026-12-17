@@ -14,7 +14,9 @@
  */
 
 import Client from 'Core/Client.js';
+import DB from 'DB/DBManager.js';
 import Session from 'Engine/SessionStorage.js';
+import TextEncoding from 'Utils/CodepageManager.js';
 import {
 	NO_VALUE,
 	addProperty,
@@ -315,8 +317,9 @@ export function isPetEgg(itemId) {
 
 /** Helpers run in the Lua state after the four files */
 const LUA_HELPERS = `
+-- bytes past ASCII too: the strings are in the client's codepage, decoded in JS
 local function esc(s)
-	return (s:gsub('[%c"\\\\]', function(c) return string.format('\\\\u%04x', c:byte()) end))
+	return (s:gsub('[%c"\\\\\\128-\\255]', function(c) return string.format('\\\\u%04x', c:byte()) end))
 end
 local function enc(v)
 	local t = type(v)
@@ -370,6 +373,20 @@ function luaText(value) {
 		return '';
 	}
 	return typeof value === 'string' ? value : new TextDecoder('utf-8').decode(value);
+}
+
+/**
+ * The JSON of the helpers: every byte past ASCII comes escaped (\u0080-\u00ff),
+ * so its strings are decoded with the client's codepage, as AddStatusDesc does
+ */
+function parseLua(value, charpage) {
+	return JSON.parse(luaText(value), (_key, text) => {
+		if (typeof text !== 'string' || !/[\u0080-\u00ff]/.test(text)) {
+			return text;
+		}
+		const bytes = Uint8Array.from(text, c => c.charCodeAt(0));
+		return TextEncoding.decode(bytes, charpage || 'utf-8');
+	});
 }
 
 /** lua_isnumber: numbers and numeric strings */
@@ -449,8 +466,10 @@ const EquipmentPropertiesManager = {
 		skillLevel: () => 0,
 		/** @type {function(number): string} display name of a skill */
 		skillName: () => '',
-		/** @type {function(): string} current map, without .rsw */
-		mapName: () => ''
+		/** @type {function(): string} current map */
+		mapName: () => '',
+		/** @type {function(): string} codepage of the client's Lua text */
+		charpage: () => ''
 	},
 
 	/** Base stats STR..LUK (get 32..37) and traits POW..CRT (get 255..260) */
@@ -459,6 +478,8 @@ const EquipmentPropertiesManager = {
 
 	_lua: null,
 	_loading: null,
+	/** DB.generation the Lua was loaded from: a server switch may bring another archive */
+	_generation: -1,
 	_window: null,
 	_refreshQueued: false,
 
@@ -498,9 +519,14 @@ const EquipmentPropertiesManager = {
  * @return {Promise<boolean>}
  */
 EquipmentPropertiesManager.load = function load({ vm = null } = {}) {
+	this._syncArchive();
 	if (!this._loading) {
-		this._loading = this._load(vm).then(
+		const generation = this._generation;
+		this._loading = this._load(vm, generation).then(
 			ok => {
+				if (generation !== this._generation) {
+					return this.load(); // another archive came in meanwhile
+				}
 				this.loaded = ok;
 				this.available = ok;
 				if (ok) {
@@ -509,6 +535,9 @@ EquipmentPropertiesManager.load = function load({ vm = null } = {}) {
 				return ok;
 			},
 			error => {
+				if (generation !== this._generation) {
+					return this.load();
+				}
 				console.error('[EquipmentProperties] load error', error);
 				this.available = false;
 				return false;
@@ -518,7 +547,55 @@ EquipmentPropertiesManager.load = function load({ vm = null } = {}) {
 	return this._loading;
 };
 
-EquipmentPropertiesManager._load = async function _load(vm) {
+/**
+ * After a server switch (DB.lazyInit) the client data may come from another
+ * archive: the Lua, its tables and what was built from them go; the equipped
+ * items stay, to be replayed on the next load
+ */
+EquipmentPropertiesManager._syncArchive = function _syncArchive() {
+	if (this._generation === DB.generation) {
+		return;
+	}
+	this._generation = DB.generation;
+	this._closeLua();
+	this.loaded = false;
+	this.available = true;
+	this._loading = null;
+	this._definitions = null;
+	this._itemCache.clear();
+	this._comboCache.clear();
+	this._wearables.clear();
+	this._expansions.clear();
+	this._combos.clear();
+	this._activeItems.clear();
+	this._store = createStore();
+	this._dirty = false;
+};
+
+EquipmentPropertiesManager._closeLua = function _closeLua() {
+	if (this._lua) {
+		try {
+			this._lua.global.close();
+		} catch (_error) {
+			// already closed
+		}
+		this._lua = null;
+	}
+};
+
+/** loaded, for the current archive */
+EquipmentPropertiesManager._isLoaded = function _isLoaded() {
+	this._syncArchive();
+	return this.loaded;
+};
+
+/** false when this client has no equipment property files (as far as is known) */
+EquipmentPropertiesManager.isAvailable = function isAvailable() {
+	this._syncArchive();
+	return this.available;
+};
+
+EquipmentPropertiesManager._load = async function _load(vm, generation) {
 	const files = [];
 	for (const path of LUA_FILES) {
 		const data = await loadFile(LUA_FOLDER + path);
@@ -539,13 +616,21 @@ EquipmentPropertiesManager._load = async function _load(vm) {
 			lua.unmountFile(name);
 		}
 	}
+	if (generation !== this._generation) {
+		lua.global.close(); // the previous archive's
+		return false;
+	}
 	lua.doStringSync(LUA_HELPERS);
 	this._lua = lua;
 
 	const names = Object.values(STAT_VARIABLES).map(name => `'${name}'`);
-	const tables = JSON.parse(luaText(lua.doStringSync(`return __eqp_tables({${names.join(',')}})`)));
+	const tables = this._parse(lua.doStringSync(`return __eqp_tables({${names.join(',')}})`));
 	this._readTables(tables);
 	return this._definitions.byName.size > 0;
+};
+
+EquipmentPropertiesManager._parse = function _parse(value) {
+	return parseLua(value, this.lookups.charpage());
 };
 
 /** LoadEnumVar, LoadSkillGroup, LoadGradeBonus, LoadADSkill, LoadRefiningBonus, LoadEquipmentPropertiesOrder */
@@ -661,7 +746,8 @@ EquipmentPropertiesManager._getters = function _getters() {
 			return self._current ? self._current.location : 0;
 		},
 		GetMapName() {
-			return String(self.lookups.mapName() || '').replace(/\.rsw$/i, '');
+			// the client's map name has .rsw, roBrowser's .gat: neither reaches the scripts
+			return String(self.lookups.mapName() || '').replace(/\.(rsw|gat)$/i, '');
 		},
 		GetPetRelationship() {
 			return petRelationship((Session.pet && Session.pet.friendly) | 0);
@@ -748,7 +834,7 @@ EquipmentPropertiesManager._itemInfo = function _itemInfo(id) {
 		const json = this._lua.doStringSync(`return __eqp_item(${id | 0})`);
 		let info = null;
 		if (json) {
-			const raw = JSON.parse(luaText(json));
+			const raw = this._parse(json);
 			const type = String(raw.t || '');
 			const layout = STAT_LAYOUT[type];
 			const values = [0, 0, 0];
@@ -782,7 +868,7 @@ EquipmentPropertiesManager._comboInfo = function _comboInfo(id) {
 		const json = this._lua.doStringSync(`return __eqp_combo(${id})`);
 		let info = null;
 		if (json) {
-			const raw = JSON.parse(luaText(json));
+			const raw = this._parse(json);
 			info = { items: luaArray(raw.i).map(i => Math.trunc(Number(i))), pretend: raw.p === true };
 		}
 		this._comboCache.set(id, info);
@@ -1008,6 +1094,9 @@ EquipmentPropertiesManager._replay = function _replay() {
 	if (this._petEgg) {
 		this._setPetExpansion(this._petEgg);
 	}
+	// the client loads the Lua at start up and RefreshPretend runs after the
+	// equip list (skill list, stats): scripts that read other slots see them all
+	this._reloadPretend();
 	this._dirty = true;
 	this._notify();
 };
@@ -1037,7 +1126,7 @@ EquipmentPropertiesManager.equip = function equip(item, mask) {
 		return;
 	}
 	this._equipped.set(item.index, { item, mask });
-	if (this.loaded) {
+	if (this._isLoaded()) {
 		this._equipWearable(item, mask);
 		this._notify();
 	}
@@ -1055,7 +1144,7 @@ EquipmentPropertiesManager.unequip = function unequip(index, mask) {
 		return;
 	}
 	this._equipped.delete(index);
-	if (this.loaded) {
+	if (this._isLoaded()) {
 		this._unequipWearable(entry.mask || mask);
 		this._notify();
 	}
@@ -1068,7 +1157,7 @@ EquipmentPropertiesManager.setPetEgg = function setPetEgg(eggId) {
 		return;
 	}
 	this._petEgg = id;
-	if (this.loaded) {
+	if (this._isLoaded()) {
 		this._setPetExpansion(id);
 		this._notify();
 	}
@@ -1076,9 +1165,17 @@ EquipmentPropertiesManager.setPetEgg = function setPetEgg(eggId) {
 
 /** RefreshPretend (CM:4191-4205): scripts that read the player run again */
 EquipmentPropertiesManager.refreshPretend = function refreshPretend() {
-	if (!this.loaded) {
+	if (!this._isLoaded()) {
 		return;
 	}
+	if (this._reloadPretend()) {
+		this._dirty = true;
+		this._notify();
+	}
+};
+
+/** The scripts of RefreshPretend run again: true when there was any */
+EquipmentPropertiesManager._reloadPretend = function _reloadPretend() {
 	let changed = false;
 	for (const wearable of this._wearables.values()) {
 		if (wearable.pretend) {
@@ -1096,20 +1193,19 @@ EquipmentPropertiesManager.refreshPretend = function refreshPretend() {
 			changed = true;
 		}
 	}
-	if (changed) {
-		this._dirty = true;
-		this._notify();
-	}
+	return changed;
 };
 
 /** A base stat (0 STR .. 5 LUK) or trait (0 POW .. 5 CRT) changed */
 EquipmentPropertiesManager.setStat = function setStat(index, value, trait = false, refresh = true) {
 	const list = trait ? this.traits : this.stats;
-	if (index >= 0 && index < 6 && list[index] !== (value | 0)) {
-		list[index] = value | 0;
-		if (refresh) {
-			this.refreshPretend();
-		}
+	if (index < 0 || index >= 6) {
+		return;
+	}
+	list[index] = value | 0;
+	// ReceiveStatusBonus refreshes even when ZC_STATUS_CHANGE_ACK already set the value
+	if (refresh) {
+		this.refreshPretend();
 	}
 };
 
@@ -1121,7 +1217,7 @@ EquipmentPropertiesManager.onPetIntimacy = function onPetIntimacy(intimacy) {
 	}
 	this._petRelationship = relationship;
 	const expansion = this._expansions.get(0);
-	if (this.loaded && expansion) {
+	if (this._isLoaded() && expansion) {
 		this._loadScripted(expansion, 1);
 		this._dirty = true;
 		this._notify();
@@ -1150,6 +1246,7 @@ EquipmentPropertiesManager.reset = function reset() {
 	this.available = true;
 	this._lua = null;
 	this._loading = null;
+	this._generation = -1;
 	this._window = null;
 	this._definitions = null;
 	this._itemCache.clear();
@@ -1176,7 +1273,7 @@ EquipmentPropertiesManager._rebuild = function _rebuild() {
  * @return {string[]}
  */
 EquipmentPropertiesManager.getDescriptions = function getDescriptions(tab) {
-	if (!this.loaded) {
+	if (!this._isLoaded()) {
 		return [];
 	}
 	if (this._dirty) {

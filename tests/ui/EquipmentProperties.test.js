@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import CLua from 'Vendors/wasmoon-lua5.1.js';
+import iconv from 'Vendors/iconv-lite.js';
 import Client from 'Core/Client.js';
+import DB from 'DB/DBManager.js';
 import Session from 'Engine/SessionStorage.js';
 import EquipmentPropertiesManager, {
 	LUA_FILES,
@@ -234,6 +236,10 @@ Item = {
 	[4197] = { Type = "card", Combiitem = {2000000001}, OnStartEquip = function() SubExtParam(0, 103, 3) end },
 	[9001] = { Type = "special", OnStartPretendEquip = true,
 		OnStartEquip = function() if GetPetRelationship() == 4 then AddExtParam(0, 108, 3) end end },
+	[2220] = { Type = "armor", Stat = {0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0}, OnStartPretendEquip = true,
+		OnStartEquip = function() AddExtParam(0, 103, GetEquipWeaponLv(4) * 10) end },
+	[2221] = { Type = "armor", Stat = {0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0},
+		OnStartEquip = function() if GetMapName() == "prontera" then AddExtParam(0, 51, 10) end end },
 }
 Combiitem = { [2000000001] = { Item = {4197, 4001}, OnStartEquip = function() AddExtParam(0, 50, 18) end } }
 SkillGroup = { [1004] = {19, 5} }
@@ -292,16 +298,20 @@ const BUCKLER = {
 
 describe('EquipmentPropertiesManager (CEquipmentPropertiesMgr)', () => {
 	let originalLoadFile;
+	let originalLookups;
 	let vm;
 
 	beforeEach(async () => {
 		originalLoadFile = Client.loadFile;
+		originalLookups = EquipmentPropertiesManager.lookups;
+		EquipmentPropertiesManager.lookups = { ...originalLookups };
 		EquipmentPropertiesManager.reset();
 		vm = await CLua.Lua.create({ customWasmUri: WASM_DATA_URI });
 	});
 
 	afterEach(() => {
 		Client.loadFile = originalLoadFile;
+		EquipmentPropertiesManager.lookups = originalLookups;
 		EquipmentPropertiesManager.reset();
 		try {
 			vm.global.close();
@@ -355,5 +365,100 @@ describe('EquipmentPropertiesManager (CEquipmentPropertiesMgr)', () => {
 
 		EquipmentPropertiesManager.setPetEgg(0);
 		expect(EquipmentPropertiesManager.getDescriptions(0)).toEqual([]);
+	});
+
+	/** The order file with the STR line's text in a client codepage */
+	function localizedOrder(text, charpage) {
+		const bytes = iconv.encode(text, charpage).toString('latin1');
+		return { ...LUA, 'EquipmentPropertiesOrder.lub': LUA['EquipmentPropertiesOrder.lub'].replace('#STR', bytes) };
+	}
+
+	it('decodes the Lua text with the client codepage (Windows-949)', async () => {
+		serveFiles(localizedOrder('#힘 증가', 'windows-949'));
+		EquipmentPropertiesManager.lookups.charpage = () => 'windows-949';
+		EquipmentPropertiesManager.equip(BUCKLER, 0x20);
+		expect(await EquipmentPropertiesManager.load({ vm })).toBe(true);
+		expect(EquipmentPropertiesManager.getDescriptions(1)).toEqual(['+5#힘 증가']);
+	});
+
+	it('keeps multibyte characters whose second byte is a backslash (Windows-932)', async () => {
+		// 表 is 0x95 0x5c, written as escapes in this Lua source
+		serveFiles({
+			...LUA,
+			'EquipmentPropertiesOrder.lub': LUA['EquipmentPropertiesOrder.lub'].replace('#STR', '#\\149\\92')
+		});
+		EquipmentPropertiesManager.lookups.charpage = () => 'windows-932';
+		EquipmentPropertiesManager.equip(BUCKLER, 0x20);
+		expect(await EquipmentPropertiesManager.load({ vm })).toBe(true);
+		expect(EquipmentPropertiesManager.getDescriptions(1)).toEqual(['+5#表']);
+	});
+
+	it('gives the scripts the map name without its extension', async () => {
+		serveFiles(LUA);
+		EquipmentPropertiesManager.lookups.mapName = () => 'prontera.gat';
+		EquipmentPropertiesManager.equip({ index: 9, ITID: 2221, slot: {} }, 0x10);
+		expect(await EquipmentPropertiesManager.load({ vm })).toBe(true);
+		expect(EquipmentPropertiesManager.getDescriptions(2)).toEqual(['+1#Perfect Dodge']);
+	});
+
+	it('runs a script reading another slot with every item in, whatever the equip order', async () => {
+		const weapon = { index: 8, ITID: 1201, RefiningLevel: 0, slot: {} };
+		const armor = { index: 9, ITID: 2220, slot: {} };
+		for (const order of [
+			[armor, weapon],
+			[weapon, armor]
+		]) {
+			EquipmentPropertiesManager.reset();
+			const lua = await CLua.Lua.create({ customWasmUri: WASM_DATA_URI });
+			serveFiles(LUA);
+			for (const item of order) {
+				EquipmentPropertiesManager.equip(item, item === weapon ? 0x2 : 0x10);
+			}
+			expect(await EquipmentPropertiesManager.load({ vm: lua })).toBe(true);
+			expect(EquipmentPropertiesManager.getDescriptions(1)).toEqual(['+10#STR']);
+			lua.global.close();
+		}
+	});
+
+	it('runs the scripts again when a stat update repeats the raised value', async () => {
+		serveFiles(LUA);
+		expect(await EquipmentPropertiesManager.load({ vm })).toBe(true);
+		const refresh = vi.spyOn(EquipmentPropertiesManager, 'refreshPretend');
+		EquipmentPropertiesManager.setStat(0, 5, false, false); // ZC_STATUS_CHANGE_ACK
+		expect(refresh).not.toHaveBeenCalled();
+		EquipmentPropertiesManager.setStat(0, 5, false, true); // ZC_COUPLESTATUS, same value
+		expect(refresh).toHaveBeenCalledTimes(1);
+		expect(EquipmentPropertiesManager.stats[0]).toBe(5);
+		refresh.mockRestore();
+	});
+
+	it('loads the Lua again after a server switch brings other client data', async () => {
+		const generation = DB.generation;
+		try {
+			serveFiles(LUA);
+			EquipmentPropertiesManager.equip(BUCKLER, 0x20);
+			expect(await EquipmentPropertiesManager.load({ vm })).toBe(true);
+			expect(EquipmentPropertiesManager.getDescriptions(1)).toEqual(['+5#STR']);
+
+			// a client without the files
+			DB.generation++;
+			serveFiles({});
+			expect(EquipmentPropertiesManager.isAvailable()).toBe(true);
+			expect(EquipmentPropertiesManager.getDescriptions(1)).toEqual([]);
+			expect(vm.global.isClosed()).toBe(true);
+			expect(await EquipmentPropertiesManager.load()).toBe(false);
+			expect(EquipmentPropertiesManager.isAvailable()).toBe(false);
+
+			// and back to one with them, in other words
+			DB.generation++;
+			expect(EquipmentPropertiesManager.isAvailable()).toBe(true);
+			serveFiles(localizedOrder('#Strength', 'windows-1252'));
+			const lua = await CLua.Lua.create({ customWasmUri: WASM_DATA_URI });
+			expect(await EquipmentPropertiesManager.load({ vm: lua })).toBe(true);
+			expect(EquipmentPropertiesManager.getDescriptions(1)).toEqual(['+5#Strength']);
+			lua.global.close();
+		} finally {
+			DB.generation = generation;
+		}
 	});
 });
