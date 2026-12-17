@@ -39,6 +39,7 @@ import SkillList from 'UI/Components/SkillList/SkillList.js';
 import Quest from 'UI/Components/Quest/Quest.js';
 import Achievement from 'UI/Components/Achievement/Achievement.js';
 import Reputation from 'UI/Components/Reputation/Reputation.js';
+import AdventurerAgency from 'UI/Components/AdventurerAgency/AdventurerAgency.js';
 
 export function createBasicInfo(config) {
 	const {
@@ -156,6 +157,11 @@ export function createBasicInfo(config) {
 			case 'repute':
 				Reputation.toggle();
 				break;
+			case 'agency':
+				if (PACKETVER.value >= 20191204) {
+					AdventurerAgency.toggle();
+				}
+				break;
 		}
 	}
 
@@ -270,7 +276,9 @@ export function createBasicInfo(config) {
 			}
 		}
 
-		hideIds.forEach(id => {
+		// The Adventurer's Agency needs the party booking packets of 2019-12-04
+		const hidden = PACKETVER.value >= 20191204 ? hideIds : hideIds.concat('agency');
+		hidden.forEach(id => {
 			const el = root.querySelector(`#${id}`);
 			if (el) {
 				el.style.display = 'none';

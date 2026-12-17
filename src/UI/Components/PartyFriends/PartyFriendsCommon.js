@@ -44,6 +44,7 @@ import Rodex from 'UI/Components/Rodex/Rodex.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import WhisperBox from 'UI/Components/WhisperBox/WhisperBox.js';
 import SkillTargetSelection from 'UI/Components/SkillTargetSelection/SkillTargetSelection.js';
+import AdventurerAgency from 'UI/Components/AdventurerAgency/AdventurerAgency.js';
 
 export function createPartyFriends(config) {
 	const { name: componentName, htmlText, cssText, renewalParty = false } = config;
@@ -195,6 +196,16 @@ export function createPartyFriends(config) {
 
 		const addBtn = root.querySelector('.party.add');
 		if (addBtn) addBtn.addEventListener('mousedown', onOpenPartyInviteWindow);
+
+		// The Adventurer's Agency needs the party booking packets of 2019-12-04
+		const agencyBtn = root.querySelector('.party.agency');
+		if (agencyBtn) {
+			if (PACKETVER.value >= 20191204) {
+				agencyBtn.addEventListener('mousedown', () => AdventurerAgency.toggle());
+			} else {
+				agencyBtn.style.display = 'none';
+			}
+		}
 
 		const infoBtn = root.querySelector('.info');
 		if (infoBtn) infoBtn.addEventListener('mousedown', onOpenPartyOptionWindow);
