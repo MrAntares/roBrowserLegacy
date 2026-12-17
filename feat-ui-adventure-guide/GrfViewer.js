@@ -227297,6 +227297,7 @@ function getNaviInfos() {
 	const tables = DB.getNaviTables();
 	const names = tables.names;
 	const key = [
+		tables.revision,
 		tables.maps.length,
 		tables.npcs.length,
 		tables.mobs.length,
@@ -227607,7 +227608,7 @@ function selectNodeState() {
 	const path = _paths[_selectedPath];
 	if (path && _selectedPathNode >= 0 && _selectedPathNode < path.length) {
 		_currentState = _states[path[_selectedPathNode]];
-		publishWorldMapSearchResult(legacyResultOf(_currentState), []);
+		publishWorldMapSearchResult(legacyResultOf(_currentState), path.map((index) => legacyResultOf(_states[index])).filter(Boolean));
 		return true;
 	}
 	_currentState = null;
@@ -227725,7 +227726,10 @@ function initSearchType(root) {
 		_paths = selectNodePath(buildNodePaths(_states, _searchType$1), _states, _searchText);
 		_selectedPath = -1;
 		_selectedPathNode = -1;
+		_currentState = null;
+		publishWorldMapSearchResult(null);
 		renderSearchView();
+		Navigation.updateAirshipButton();
 	}
 }
 function getSpawnRateLabel(amount) {
@@ -227766,7 +227770,8 @@ function publishWorldMapSearchResult(result, allResults) {
 		return;
 	}
 	if (result.type === "MOB" && Array.isArray(result.spawns) && result.spawns.length) {
-		const targetSpawns = result.spawns.map((spawn) => ({
+		const group = (Array.isArray(allResults) ? allResults : []).filter((candidate) => candidate && candidate.type === "MOB" && candidate.id === result.id);
+		const targetSpawns = (group.length ? group.flatMap((candidate) => candidate.spawns || []) : result.spawns).map((spawn) => ({
 			mapName: normalizeMapName(spawn.mapName || result.mapName || ""),
 			amount: Number(spawn.amount) || 0,
 			rateLabel: spawn.rateLabel || getSpawnRateLabel(spawn.amount)
@@ -227800,7 +227805,8 @@ function publishWorldMapSearchResult(result, allResults) {
 		return;
 	}
 	if (result.type === "NPC") {
-		const npcEntries = Array.isArray(result.spawns) && result.spawns.length ? result.spawns : (Array.isArray(allResults) && allResults.length ? allResults : [result]).filter((candidate) => candidate && candidate.type === "NPC");
+		const groupNpcs = (Array.isArray(allResults) ? allResults : []).filter((candidate) => candidate && candidate.type === "NPC");
+		const npcEntries = groupNpcs.length ? groupNpcs : Array.isArray(result.spawns) && result.spawns.length ? result.spawns : [result];
 		const seen = {};
 		const targetEntries = [];
 		for (let i = 0; i < npcEntries.length; i++) {
@@ -228039,6 +228045,22 @@ function initializePathFindingWorker() {
 function resetPathFindingWorker() {
 	terminatePathFindingWorker();
 	initializePathFindingWorker();
+}
+/**
+* The search type, and the combo box showing it
+*
+* @param {number} type SEARCH.*
+*/
+function setSearchType(type) {
+	_searchType$1 = type;
+	const root = Navigation.getRoot && Navigation.getRoot();
+	const label = root && root.querySelector(".search-type .combo-label");
+	if (label) label.textContent = getWindowMessage([
+		MSI$15.ALL,
+		MSI$15.MAP,
+		MSI$15.NPC,
+		MSI$15.MOB
+	][type]) || "";
 }
 var PRIVATE_AIRSHIP_PACKETVER, Navigation, TRANSPARENT_PIXEL, NAV_WINDOW_WIDTH, NAV_WINDOW_HEIGHT, NAV_MINIMIZED_WIDTH, NAV_MINIMIZED_HEIGHT, NAV_CLAMP_MINIMIZED_WIDTH, DISPLAY, MSI_WINDOW, NAVI_ICON_FILES, _spritePreviewCache, SPRITE_BOX, SPRITE_INTERVAL, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y, SPRITE_2D_LIFT, _map, _ctx$1, _path, _pathUpdateLock, _pathFindingWorker, _mapData, _targetData, _finalTargetData, _selectedRoadIconIndex, _documentClickHandler, _isMinimized, _loadingMapName, _navigationFootstepOwnerAID, _navigationFootstepEffectID, _navigationFootstepKey, _navigationFootstepMap, _navigationFootstepMarkers, _lastPublishedNavigationRouteKey, _currentSegmentRequestKey, _pendingSegmentRequestKey, _navigationBacktrackRecalculateTick, _navigationBacktrackRecalculateThrottle, _displayMode, _searchType$1, _searchText, _naviInfos, _naviInfosKey, _states, _paths, _selectedPath, _selectedPathNode, _currentState, _routeCtx, _closePrompt, ROUTE_RESULT, _allowServices, _interfaceImages, _previewMapImage, _previewMapName, WALK_NAV_LINK_TYPES, SERVICE_NAV_LINK_TYPES, Navigation_default;
 var init_Navigation = __esmMin((() => {
@@ -228615,6 +228637,7 @@ var init_Navigation = __esmMin((() => {
 		this.ui.show();
 		applyLayout();
 		clampWindowPosition();
+		this.focus();
 	};
 	/**
 	* Close the window: the guide stops with it, as in the client
@@ -228731,6 +228754,8 @@ var init_Navigation = __esmMin((() => {
 			clearWorldFootsteps();
 			refreshRouteTexts();
 			if (isNewGuide) printRouteResult(this.targetResult && this.targetResult.type === "MOB" ? ROUTE_RESULT.MOB_TO_MAP_SUCCESS : ROUTE_RESULT.MAP_TO_MAP_SUCCESS);
+			this.resetNavigationState({ keepSearch: true });
+			this.updateAirshipButton();
 			return;
 		}
 		if (isNewGuide) {
@@ -228838,11 +228863,14 @@ var init_Navigation = __esmMin((() => {
 	* SelectNodeState), the window shown on the search
 	*
 	* @param {string} text
+	* @param {number} [searchType] SEARCH.*: what is looked for, whatever type
+	*  the player chose last (the client keeps that one, and so can find nothing)
 	* @return {boolean} whether an entry was found and is shown
 	*/
-	Navigation.searchFor = function searchFor(text) {
+	Navigation.searchFor = function searchFor(text, searchType) {
 		if (!this.__active) this.append();
 		this.show();
+		if (typeof searchType === "number") setSearchType(searchType);
 		this.getRoot().querySelector(".search-input").value = text;
 		this.onSearch();
 		const found = !!_currentState;
@@ -248391,11 +248419,13 @@ function requestNavigation(target) {
 function searchNavigation(target, quest) {
 	const text = navigationSearchText(target);
 	if (!text) return;
-	if (!Navigation_default.searchFor(text) && quest) {
+	const found = Navigation_default.searchFor(text, SEARCH.ALL);
+	if (!found && quest) {
 		requestNavigation(target);
 		ChatBox_default.addText(msg$2(MSI$8.CANNOT_MOVE_INDOOR_MAP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG);
 		return;
 	}
+	if (!found) return;
 	Navigation_default.onAirshipMove();
 }
 /**
@@ -248405,7 +248435,7 @@ function searchNavigation(target, quest) {
 * @param {string} name
 */
 function searchMonster(name) {
-	if (name) Navigation_default.searchFor(name);
+	if (name) Navigation_default.searchFor(name, SEARCH.MOB);
 }
 /**
 * CUICharacterInfo::OnInit
@@ -427821,6 +427851,7 @@ var init_SignBoardDatabase = __esmMin((() => {
 * @param {Object|null} json {npc, map, mob, link}
 */
 function fillNaviData(json) {
+	naviTablesRevision++;
 	for (const key of Object.keys(NaviDataTable)) {
 		const names = json && json[key];
 		NaviDataTable[key] = names && typeof names === "object" && !Array.isArray(names) ? names : {};
@@ -427835,6 +427866,7 @@ function fillNaviData(json) {
 * @param {Array|Object|null} json
 */
 function fillNaviTable(table, json) {
+	naviTablesRevision++;
 	table.length = 0;
 	if (json) Object.assign(table, normalizeLuaTable(json));
 	if (table === NaviMobTable) {
@@ -428230,7 +428262,8 @@ function createNavigationSystem(DB) {
 				maps: applyNavigationMapEra(normalizeLuaTable(NaviMapTable), Configs.get("worldMapSettings", { episode: 98 })),
 				npcs: NaviNpcTable,
 				mobs: NaviMobTable,
-				names: NaviDataTable
+				names: NaviDataTable,
+				revision: naviTablesRevision
 			};
 		}
 	};
@@ -428238,7 +428271,7 @@ function createNavigationSystem(DB) {
 function clearNavigationMobIndex() {
 	navigationMobRowsByMap.clear();
 }
-var NaviMapTable, NaviMobTable, navigationMobRowsByMap, NaviNpcTable, NaviLinkTable, NaviLinkDistanceTable, NaviNpcDistanceTable, NaviDataTable;
+var NaviMapTable, NaviMobTable, navigationMobRowsByMap, NaviNpcTable, NaviLinkTable, NaviLinkDistanceTable, NaviNpcDistanceTable, NaviDataTable, naviTablesRevision;
 var init_NavigationSystem = __esmMin((() => {
 	init_Configs();
 	init_WorldMap$3();
@@ -428257,6 +428290,7 @@ var init_NavigationSystem = __esmMin((() => {
 		mob: {},
 		link: {}
 	};
+	naviTablesRevision = 0;
 }));
 // src/DB/Skills/SkillDescriptions.js
 function setSkillDescription(value) {
