@@ -222,7 +222,7 @@ Now we have everything to make our game run as expected. Before start, we have t
 Running the dev server:
 
 ```bash
-npm run live
+npm run dev
 
 # robrowser@1.0.0 live
 # > vite --open applications/browser-examples/index.html
@@ -292,22 +292,15 @@ cd path/to/robrowserlegacy
 For a true development server with hot reload, use:
 
 ```shell
-npm run live
-# > vite --open applications/browser-examples/index.html
-```
-
-Or run Vite directly:
-
-```shell
 npm run dev
-# > vite
+# > vite --open applications/browser-examples/index.html
 ```
 
 `npm run serve` is a preview of the built app (not the full HMR dev mode):
 
 ```shell
 npm run serve
-# > robrowser@1.0.0 serve
+# > robrowser@2.0.0 serve
 # > vite preview
 #   ➜  Local:   http://localhost:4173/
 ```
