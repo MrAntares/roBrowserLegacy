@@ -242055,6 +242055,9 @@ var init_HotkeyGuide = __esmMin((() => {
 				event.stopPropagation();
 				this.press(index);
 			});
+			button.addEventListener("mousedown", (event) => {
+				if (event.button === 0) event.stopPropagation();
+			});
 			[
 				"pointerup",
 				"pointercancel",
