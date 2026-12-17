@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-const { ENTRIES, ESCAPE, LABELS, NO_KEY, entryKeys, keyCodeOf, keyPieces, labelText } = await import(
+const { ENTRIES, ESCAPE, LABELS, MSI_NAMES, NO_KEY, entryKeys, keyCodeOf, keyPieces, labelText } = await import(
 	'UI/Components/HotkeyGuide/HotkeyGuideKeys.js'
 );
 
@@ -78,5 +78,19 @@ describe('HotkeyGuide keys', () => {
 			{ src: 'hotkey_guide/bt_mid.bmp', x: 176, y: 249, width: 234 },
 			{ src: 'hotkey_guide/bt_right.bmp', x: 410, y: 249, width: 6 }
 		]);
+	});
+	it('knows the MSI name of every message it shows', () => {
+		ENTRIES.forEach(([id]) => expect(MSI_NAMES[id]).toMatch(/^MSI_/));
+		[3045, 3128, 3129, 3130, 3131, 3132, 3133, 3139, 3140, 3147, 3148].forEach(id =>
+			expect(MSI_NAMES[id]).toMatch(/^MSI_/)
+		);
+		expect(MSI_NAMES[105]).toBe('MSI_STATUS');
+	});
+
+	it('offers no key the chat box keeps for itself (F10, Enter, Up, Down)', () => {
+		[121, 13, 38, 40].forEach(code => {
+			const shortcuts = { Quest: bind(code, { alt: code !== 121 }) };
+			expect(entryKeys('Quest', shortcuts, message)).toEqual({ text: NO_KEY, keys: [] });
+		});
 	});
 });

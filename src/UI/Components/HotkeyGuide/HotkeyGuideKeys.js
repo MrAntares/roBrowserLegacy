@@ -13,6 +13,49 @@
 export const ALIGN = Object.freeze({ LEFT: 0, RIGHT: 2, CENTER: 6 });
 
 /**
+ * The MSI names of the messages the guide shows (MSGSTRINGID.h), so clients
+ * whose msgstringtable.csv numbers its rows differently still find them
+ */
+export const MSI_NAMES = Object.freeze({
+	103: 'MSI_PARTY',
+	104: 'MSI_EQUIPED_ITEM',
+	105: 'MSI_STATUS',
+	106: 'MSI_ITEM',
+	265: 'MSI_OPTIONWND',
+	283: 'MSI_SKILLLIST',
+	574: 'MSI_SHORTCUT_LIST',
+	1317: 'MSI_QUESTWIN',
+	2350: 'MSI_MENU_REPLAYWND',
+	2353: 'MSI_MENU_NAVIGATIONWND',
+	2646: 'MSI_ACHIEVEMENT_SYSTEM',
+	2859: 'MSI_MINIMAP_TIP_WORLD_VIEW',
+	3045: 'MSI_CLOSE',
+	3128: 'MSI_HOTKEY_GUIDE',
+	3129: 'MSI_OPTION',
+	3130: 'MSI_SKILL_HOTKEY_F1_F9',
+	3131: 'MSI_IMAGE_CAPTURE',
+	3132: 'MSI_ZOOM_IN',
+	3133: 'MSI_ZOOM_OUT',
+	3134: 'MSI_GUILD',
+	3135: 'MSI_BANK',
+	3136: 'MSI_MAIL',
+	3137: 'MSI_CASHSHOP',
+	3138: 'MSI_SIT',
+	3139: 'MSI_MOVE',
+	3140: 'MSI_ROTATE',
+	3147: 'MSI_CHINESE_CHARACTER',
+	3148: 'MSI_HOTKEY_SETTING',
+	3225: 'MSI_MAKE_CHAT_ROOM'
+});
+
+/**
+ * Keys the chat box keeps for itself before any shortcut sees them (chat
+ * history, chat height, sending), whatever modifiers are held: a shortcut
+ * bound to one of them never runs, so the guide does not offer it
+ */
+export const RESERVED_KEYS = Object.freeze([13, 38, 40, 121]);
+
+/**
  * Key labels by virtual key code: text, then the key [x, y, align, width,
  * padding, height] and, for Shift and Enter, the other key of the same name.
  * The client keeps its arrows and the menu key as CP949 symbols, which the
@@ -238,6 +281,9 @@ export function entryKeys(name, shortcuts, message, keyName) {
 	}
 
 	const code = keyCodeOf(key.key);
+	if (RESERVED_KEYS.includes(code)) {
+		return { text: NO_KEY, keys: [] };
+	}
 	const main = labelText(code, message) || (keyName ? keyName(code) : '');
 	if (!main) {
 		return { text: NO_KEY, keys: [] };

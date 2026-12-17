@@ -4,7 +4,7 @@
 		<div class="piece left"><ui-image src="basic_interface/titlebar_left.bmp"></ui-image></div>
 		<div class="piece mid"><ui-image src="basic_interface/titlebar_mid.bmp"></ui-image></div>
 		<div class="piece right"><ui-image src="basic_interface/titlebar_right.bmp"></ui-image></div>
-		<ui-text class="title" msg="3128">Hotkey Guide</ui-text>
+		<div class="title" data-msg="3128">Hotkey Guide</div>
 	</div>
 	<ui-button
 		class="sys base"
@@ -23,11 +23,11 @@
 	<div class="labels"></div>
 
 	<div class="caption option"></div>
-	<ui-text class="caption skills" msg="3130">Hotkeys (F1 ~ F9)</ui-text>
-	<ui-text class="caption capture" msg="3131">Screenshot</ui-text>
+	<div class="caption skills" data-msg="3130">Hotkeys (F1 ~ F9)</div>
+	<div class="caption capture" data-msg="3131">Screenshot</div>
 	<div class="caption zoom"></div>
-	<ui-text class="caption move" msg="3139">Move</ui-text>
-	<ui-text class="caption rotate" msg="3140">Rotate</ui-text>
+	<div class="caption move" data-msg="3139">Move</div>
+	<div class="caption rotate" data-msg="3140">Rotate</div>
 
 	<div class="entries"></div>
 
@@ -36,6 +36,6 @@
 		bg="hotkey_guide/bt_keysettings_normal.bmp"
 		hover="hotkey_guide/bt_keysettings_over.bmp"
 		down="hotkey_guide/bt_keysettings_press.bmp"
-		><ui-text msg="3148">Set shortcut</ui-text></ui-button
+		><div class="text" data-msg="3148">Set shortcut</div></ui-button
 	>
 </div>

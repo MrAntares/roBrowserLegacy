@@ -154,6 +154,7 @@
 	text-align: center;
 	white-space: nowrap;
 	overflow: hidden;
+	touch-action: none;
 	color: black;
 	text-shadow: 1px 1px #d7d7d7;
 	background-image: var(--out-mid);

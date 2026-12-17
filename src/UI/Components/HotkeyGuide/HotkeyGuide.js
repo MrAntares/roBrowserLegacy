@@ -17,7 +17,7 @@ import GUIComponent from 'UI/GUIComponent.js';
 import KEYS from 'Controls/KeyEventHandler.js';
 import ShortCutControls from 'Preferences/ShortCutControls.js';
 import ShortCutOption from 'UI/Components/ShortCutOption/ShortCutOption.js';
-import { ALIGN, ENTRIES, LABELS, entryKeys, keyPieces, labelText } from './HotkeyGuideKeys.js';
+import { ALIGN, ENTRIES, LABELS, MSI_NAMES, entryKeys, keyPieces, labelText } from './HotkeyGuideKeys.js';
 import 'UI/Elements/Elements.js';
 import htmlText from './HotkeyGuide.html?raw';
 import cssText from './HotkeyGuide.css?raw';
@@ -52,7 +52,13 @@ const KEY_BITMAPS = [
 	'hotkey_guide/bt_right.bmp'
 ];
 
-const message = id => DB.getMessage(id, '');
+/**
+ * A message by its MSI name, or by id where the client has no names
+ *
+ * @param {number} id
+ * @return {string}
+ */
+const message = id => (MSI_NAMES[id] ? DB.getClientMessage(MSI_NAMES[id], id, '') : DB.getMessage(id, ''));
 
 const HotkeyGuide = new GUIComponent('HotkeyGuide', cssText);
 
@@ -113,6 +119,14 @@ HotkeyGuide.init = function init() {
 		});
 	});
 
+	// The fixed texts; each keeps its English text when the message is missing
+	root.querySelectorAll('[data-msg]').forEach(element => {
+		const text = message(Number(element.dataset.msg));
+		if (text) {
+			element.textContent = text;
+		}
+	});
+
 	root.querySelector('.caption.option').textContent = `${message(MSI.OPTION)} / ${message(MSI.CLOSE)}`;
 	root.querySelector('.caption.zoom').textContent = `${message(MSI.ZOOM_IN)} / ${message(MSI.ZOOM_OUT)}`;
 
@@ -136,16 +150,18 @@ HotkeyGuide.init = function init() {
 		key.style.top = `${top + 315}px`;
 		entries.appendChild(key);
 
-		// OnProcess: the keys light up while the button is held
-		button.addEventListener('mousedown', event => {
-			if (event.button !== 0) {
+		// OnProcess: the keys light up while the button is held, by mouse,
+		// pen or finger
+		button.addEventListener('pointerdown', event => {
+			if (!event.isPrimary || event.button !== 0) {
 				return;
 			}
 			event.stopPropagation();
 			this.press(index);
 		});
-		button.addEventListener('mouseleave', () => this.press(-1));
-		button.addEventListener('mouseup', () => this.press(-1));
+		['pointerup', 'pointercancel', 'pointerleave'].forEach(type =>
+			button.addEventListener(type, () => this.press(-1))
+		);
 	});
 
 	root.querySelector('.sys.close').addEventListener('click', () => this.remove());
@@ -194,11 +210,22 @@ HotkeyGuide.toggle = function toggle() {
 HotkeyGuide.open = function open() {
 	if (!this.__active) {
 		this.append();
-		this._host.style.left = Math.floor((Renderer.width - WIDTH) / 2) + 'px';
-		this._host.style.top = Math.floor((Renderer.height - HEIGHT) / 2) + 'px';
+		this.fit();
+		const { width, height } = this._host.getBoundingClientRect();
+		this._host.style.left = Math.floor((Renderer.width - (width || WIDTH)) / 2) + 'px';
+		this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT)) / 2) + 'px';
 		this._fixPositionOverflow();
 	}
 	this.update();
+};
+
+/**
+ * Shrink the whole guide, buttons included, on a screen smaller than it, so
+ * "Set shortcut" at the bottom stays in reach; full size otherwise
+ */
+HotkeyGuide.fit = function fit() {
+	const scale = Math.min(1, Renderer.width / WIDTH, Renderer.height / HEIGHT);
+	this.getRoot().querySelector('#HotkeyGuide').style.zoom = scale < 1 ? String(scale) : '';
 };
 
 HotkeyGuide.onAppend = function onAppend() {
