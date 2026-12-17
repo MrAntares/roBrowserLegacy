@@ -163,6 +163,7 @@ export function createBasicInfo(config) {
 				if (PACKETVER.value >= 20111004) {
 					EntryQueue.toggle();
 				}
+				break;
 			case 'tipbox':
 				TipBox.toggle();
 				break;
