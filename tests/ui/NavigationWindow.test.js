@@ -23,7 +23,9 @@ import {
 	naviCommand,
 	naviCommandTarget,
 	isMapCentreRequest,
-	sameMapRouteResult
+	sameMapRouteResult,
+	arrivalCell,
+	isAtCell
 } from 'UI/Components/Navigation/NavigationWindowModel.js';
 
 const messages = {
@@ -253,5 +255,24 @@ describe('Navigation result on the player map', () => {
 		const path = [{ x: 1, y: 1 }];
 		expect(sameMapRouteResult(path, false)).toBe(ROUTE_RESULT.SAME_TARGET);
 		expect(sameMapRouteResult(path, true)).toBe(ROUTE_RESULT.NPC_TO_MAP_SUCCESS);
+	});
+});
+
+describe('Navigation arrival', () => {
+	it('arrives at a cell guide its cell', () => {
+		expect(arrivalCell({ x: 150, y: 30 })).toEqual({ x: 150, y: 30 });
+	});
+
+	it('arrives at a centre guide the centre cell found on the map, not at -1 -1', () => {
+		expect(arrivalCell({ x: -1, y: -1 })).toBeNull();
+		const target = { x: -1, y: -1, centreCell: { x: 100, y: 100 } };
+		expect(isAtCell({ x: 100, y: 101 }, arrivalCell(target))).toBe(true);
+		expect(isAtCell({ x: -1, y: -1 }, arrivalCell(target))).toBe(false);
+	});
+
+	it('takes the cell and its neighbours as there', () => {
+		expect(isAtCell({ x: 9, y: 11 }, { x: 10, y: 10 })).toBe(true);
+		expect(isAtCell({ x: 8, y: 10 }, { x: 10, y: 10 })).toBe(false);
+		expect(isAtCell({ x: 0, y: 0 }, null)).toBe(false);
 	});
 });

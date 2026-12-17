@@ -704,3 +704,29 @@ export function sameMapRouteResult(path, isNpc) {
 	}
 	return isNpc ? ROUTE_RESULT.NPC_TO_MAP_SUCCESS : ROUTE_RESULT.SAME_TARGET;
 }
+
+/**
+ * The cell a guide arrives at: /navi map -1 -1 arrives at the centre cell found
+ * on the map once it is loaded (none before)
+ *
+ * @param {{x: number, y: number, centreCell?: {x: number, y: number}}} target
+ * @return {?{x: number, y: number}}
+ */
+export function arrivalCell(target) {
+	if (isMapCentreRequest(target.x, target.y)) {
+		return target.centreCell || null;
+	}
+	return { x: target.x, y: target.y };
+}
+
+/**
+ * Whether a cell is the arrival cell or next to it (the client's
+ * NAVIGATION_RESULT_HERE test)
+ *
+ * @param {{x: number, y: number}} position
+ * @param {?{x: number, y: number}} cell
+ * @return {boolean}
+ */
+export function isAtCell(position, cell) {
+	return !!cell && Math.abs(position.x - cell.x) <= 1 && Math.abs(position.y - cell.y) <= 1;
+}

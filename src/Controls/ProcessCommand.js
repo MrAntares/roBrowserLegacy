@@ -932,6 +932,11 @@ const CommandStore = {
 				if (!target) return;
 
 				Navigation.append();
+				// the map only: as Find on a map, to its point and ending on it
+				if (target.mapOnly) {
+					Navigation.navigateToMap(matches[1]);
+					return;
+				}
 				Navigation.navigateTo({
 					startMap: MapRenderer.currentMap,
 					startX: Session.Entity.position[0] | 0,
@@ -939,8 +944,7 @@ const CommandStore = {
 					endMap: matches[1],
 					endX: target.x,
 					endY: target.y,
-					mapOnly: target.mapOnly,
-					displayName: target.mapOnly ? matches[1] : matches[1] + ' (' + matches[2] + ', ' + matches[3] + ')'
+					displayName: matches[1] + ' (' + matches[2] + ', ' + matches[3] + ')'
 				});
 				return;
 			}

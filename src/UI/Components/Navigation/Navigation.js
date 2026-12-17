@@ -71,10 +71,12 @@ import {
 	MAP_SIZE,
 	ROUTE_RESULT,
 	ROUTE_SCALE,
+	arrivalCell,
 	buildNaviInfos,
 	buildNodePaths,
 	fitSpriteFrame,
 	formatNumber,
+	isAtCell,
 	isMapCentreRequest,
 	mapCellToView,
 	mobCount,
@@ -2345,8 +2347,7 @@ Navigation.renderCanvas = function renderCanvas() {
 		_finalTargetData &&
 		!_finalTargetData.mapOnly &&
 		currentMap === _finalTargetData.map &&
-		Math.abs(currentPos.x - _finalTargetData.x) <= 1 &&
-		Math.abs(currentPos.y - _finalTargetData.y) <= 1
+		isAtCell(currentPos, arrivalCell(_finalTargetData))
 	) {
 		this.clear();
 	}
@@ -2744,6 +2745,19 @@ Navigation.navigateTo = function navigateTo(options) {
 							bestDistance = distance;
 							walkableCell = { x, y };
 						}
+					}
+				}
+				// the guide arrives there, and is already there when the player stands by it
+				if (walkableCell && _finalTargetData && normalizeMapName(target.map) === _finalTargetData.map) {
+					_finalTargetData.centreCell = walkableCell;
+					const start = { x: Math.floor(Number(options.startX)), y: Math.floor(Number(options.startY)) };
+					if (isAtCell(start, walkableCell)) {
+						if (_pendingSameMapResult !== null) {
+							_pendingSameMapResult = null;
+							printRouteResult(ROUTE_RESULT.HERE);
+						}
+						this.clear();
+						return;
 					}
 				}
 			} else {
