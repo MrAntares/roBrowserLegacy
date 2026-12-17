@@ -99,6 +99,1613 @@ var init_Configs = __esmMin((() => {
 		for (i = 0, count = keys.length; i < count; ++i) Configs.set(keys[i], configs[keys[i]]);
 	})(window.ROConfig);
 }));
+// src/Core/PerfProbe.js
+/**
+* Percentile of a sorted array
+*
+* @param {Float32Array|Float64Array|Array} sorted ascending
+* @param {number} p 0..100
+* @return {number}
+*/
+function percentile(sorted, p) {
+	if (!sorted.length) return 0;
+	const index = Math.min(sorted.length - 1, Math.ceil(p / 100 * sorted.length) - 1);
+	return sorted[Math.max(0, index)];
+}
+function round2(v) {
+	return Math.round(v * 100) / 100;
+}
+function round1(v) {
+	return Math.round(v * 10) / 10;
+}
+/**
+* avg / p50 / p95 / p99 / max of the first `count` values
+*
+* @param {Float32Array|Uint32Array} values
+* @param {number} count
+* @return {object}
+*/
+function summarize(values, count) {
+	const sorted = Float64Array.from(values.subarray(0, count)).sort();
+	let sum = 0;
+	for (let i = 0; i < count; ++i) sum += sorted[i];
+	return {
+		avg: round2(count ? sum / count : 0),
+		p50: round2(percentile(sorted, 50)),
+		p95: round2(percentile(sorted, 95)),
+		p99: round2(percentile(sorted, 99)),
+		max: round2(count ? sorted[count - 1] : 0)
+	};
+}
+/**
+* Return the top N phases in the current frame (for slow-frame attribution).
+*
+* @param {number} limit
+* @returns {string}
+*/
+function formatTopFramePhases(limit) {
+	const picks = [];
+	for (let p = 0; p < PHASE_COUNT; ++p) {
+		const ms = _framePhaseMs[p];
+		if (ms < .2) continue;
+		if (p === PHASE$1.MAP_RENDER || p === PHASE$1.MAP_ENTITIES || p === PHASE$1.ENT_GUI) continue;
+		picks.push([p, ms]);
+	}
+	picks.sort((a, b) => b[1] - a[1]);
+	const parts = [];
+	const n = Math.min(limit, picks.length);
+	for (let i = 0; i < n; ++i) parts.push(PHASE_LABELS[picks[i][0]] + ":" + round1(picks[i][1]) + "ms");
+	return parts.join(", ");
+}
+/**
+* Record a slow frame: the gap since the previous frame started, up to the
+* end of this frame's work, plus top offending phases and key counters.
+*
+* @param {number} interval ms since the previous frame started
+* @param {number} work ms spent in this frame
+* @param {number} outside ms spent outside Renderer._render before this frame
+* @param {number} rafDelay ms late entering rAF
+* @param {number} draws draw calls in this frame
+*/
+function logSlow(interval, work, outside, rafDelay, draws) {
+	_slowTotal++;
+	if (_slow.length >= MAX_SLOW) return;
+	const start = _frameTime$1 - interval;
+	_slow.push({
+		at: Math.round(start),
+		frameMs: round1(interval),
+		workMs: round1(work),
+		outsideMs: round1(outside),
+		rafDelayMs: round1(rafDelay),
+		netMs: round1(_framePhaseMs[PHASE$1.NET_RECEIVE]),
+		draws,
+		texUploads: _frameCounter[COUNTER.GL_TEX_UPLOADS] | 0,
+		entities: _frameCounter[COUNTER.ENTITIES_RENDERED] | 0,
+		rooms: _frameCounter[COUNTER.GUI_ROOMS] | 0,
+		topPhases: formatTopFramePhases(4)
+	});
+	try {
+		performance.measure("roPerf slow frame", {
+			start,
+			end: performance.now()
+		});
+	} catch (_e) {}
+}
+/**
+* Install PerformanceObserver for Long Animation Frames (LoAF) or Long Tasks.
+* LoAF directly exposes browser style + layout + paint + script blocking time
+* that JS timers inside rAF cannot see.
+*/
+function attachObservers() {
+	if (typeof PerformanceObserver === "undefined") return;
+	const supported = PerformanceObserver.supportedEntryTypes || [];
+	if (supported.includes("long-animation-frame") && !_loafObserver) try {
+		_loafObserver = new PerformanceObserver((list) => {
+			const entries = list.getEntries();
+			for (let i = 0; i < entries.length; ++i) {
+				const e = entries[i];
+				_loafTotal++;
+				const blocking = e.blockingDuration || 0;
+				const styleLayout = e.styleAndLayoutStart && e.startTime + e.duration > e.styleAndLayoutStart ? e.startTime + e.duration - e.styleAndLayoutStart : 0;
+				const renderDur = e.renderStart && e.startTime + e.duration > e.renderStart ? e.startTime + e.duration - e.renderStart : 0;
+				_loafBlockingSum += blocking;
+				_loafStyleLayoutSum += styleLayout;
+				let topScript = "";
+				if (e.scripts && e.scripts.length) {
+					let best = e.scripts[0];
+					for (let s = 1; s < e.scripts.length; ++s) if (e.scripts[s].duration > best.duration) best = e.scripts[s];
+					const src = best.sourceFunctionName || best.invoker || best.sourceURL || "";
+					const forced = best.forcedStyleAndLayoutDuration ? ` (forcedLayout:${round1(best.forcedStyleAndLayoutDuration)}ms)` : "";
+					topScript = `${src}:${round1(best.duration)}ms${forced}`;
+				}
+				if (_loafEntries.length >= MAX_LOAF) _loafEntries.shift();
+				_loafEntries.push({
+					at: Math.round(e.startTime),
+					durationMs: round1(e.duration),
+					blockingMs: round1(blocking),
+					renderMs: round1(renderDur),
+					styleLayoutMs: round1(styleLayout),
+					topScript
+				});
+			}
+		});
+		_loafObserver.observe({
+			type: "long-animation-frame",
+			buffered: false
+		});
+	} catch (_e) {
+		_loafObserver = null;
+	}
+	else if (supported.includes("longtask") && !_longTaskObserver) try {
+		_longTaskObserver = new PerformanceObserver((list) => {
+			const entries = list.getEntries();
+			for (let i = 0; i < entries.length; ++i) {
+				const e = entries[i];
+				_loafTotal++;
+				_loafBlockingSum += Math.max(0, e.duration - 50);
+				if (_loafEntries.length >= MAX_LOAF) _loafEntries.shift();
+				_loafEntries.push({
+					at: Math.round(e.startTime),
+					durationMs: round1(e.duration),
+					blockingMs: round1(Math.max(0, e.duration - 50)),
+					renderMs: 0,
+					styleLayoutMs: 0,
+					topScript: e.name || "longtask"
+				});
+			}
+		});
+		_longTaskObserver.observe({
+			type: "longtask",
+			buffered: false
+		});
+	} catch (_e) {
+		_longTaskObserver = null;
+	}
+}
+/**
+* Wrap the WebGL context's draw, upload, bind, sync, and compile calls.
+*
+* @param {WebGLRenderingContext} gl
+*/
+function wrapContext(gl) {
+	for (const name of DRAW_CALLS) {
+		const original = gl[name];
+		if (typeof original !== "function") continue;
+		const countArg = name === "drawArrays" || name === "drawArraysInstanced" ? 2 : name === "drawRangeElements" ? 3 : 1;
+		const instanceArg = name === "drawArraysInstanced" ? 3 : name === "drawElementsInstanced" ? 4 : -1;
+		gl[name] = function() {
+			_frameDraws++;
+			const instances = instanceArg < 0 ? 1 : arguments[instanceArg] | 0;
+			const verts = (arguments[countArg] | 0) * instances;
+			_frameVertices += verts;
+			_frameCounter[COUNTER.GL_DRAWS]++;
+			_frameCounter[COUNTER.GL_VERTICES] += verts;
+			return original.apply(gl, arguments);
+		};
+	}
+	for (const name of TEX_UPLOAD_CALLS) {
+		const original = gl[name];
+		if (typeof original !== "function") continue;
+		gl[name] = function() {
+			const t0 = performance.now();
+			const res = original.apply(gl, arguments);
+			_framePhaseMs[PHASE$1.GL_TEX_UPLOAD] += performance.now() - t0;
+			_framePhaseCalls[PHASE$1.GL_TEX_UPLOAD]++;
+			_frameCounter[COUNTER.GL_TEX_UPLOADS]++;
+			return res;
+		};
+	}
+	for (const name of BUFFER_UPLOAD_CALLS) {
+		const original = gl[name];
+		if (typeof original !== "function") continue;
+		gl[name] = function() {
+			const t0 = performance.now();
+			const res = original.apply(gl, arguments);
+			_framePhaseMs[PHASE$1.GL_BUFFER_UPLOAD] += performance.now() - t0;
+			_framePhaseCalls[PHASE$1.GL_BUFFER_UPLOAD]++;
+			_frameCounter[COUNTER.GL_BUFFER_UPLOADS]++;
+			return res;
+		};
+	}
+	for (const name of GL_SYNC_CALLS) {
+		const original = gl[name];
+		if (typeof original !== "function") continue;
+		gl[name] = function() {
+			const t0 = performance.now();
+			const res = original.apply(gl, arguments);
+			_framePhaseMs[PHASE$1.GL_SYNC] += performance.now() - t0;
+			_framePhaseCalls[PHASE$1.GL_SYNC]++;
+			_frameCounter[COUNTER.GL_SYNCS]++;
+			return res;
+		};
+	}
+	for (const name of SHADER_COMPILE_CALLS) {
+		const original = gl[name];
+		if (typeof original !== "function") continue;
+		gl[name] = function() {
+			const t0 = performance.now();
+			const res = original.apply(gl, arguments);
+			_framePhaseMs[PHASE$1.GL_SHADER_COMPILE] += performance.now() - t0;
+			_framePhaseCalls[PHASE$1.GL_SHADER_COMPILE]++;
+			_frameCounter[COUNTER.GL_SHADER_COMPILES]++;
+			return res;
+		};
+	}
+	const origUseProgram = gl.useProgram;
+	if (typeof origUseProgram === "function") gl.useProgram = function() {
+		_frameCounter[COUNTER.GL_PROGRAM_SWITCHES]++;
+		return origUseProgram.apply(gl, arguments);
+	};
+	const origBindTexture = gl.bindTexture;
+	if (typeof origBindTexture === "function") gl.bindTexture = function() {
+		_frameCounter[COUNTER.GL_TEXTURE_BINDS]++;
+		return origBindTexture.apply(gl, arguments);
+	};
+	const origBindFbo = gl.bindFramebuffer;
+	if (typeof origBindFbo === "function") gl.bindFramebuffer = function() {
+		_frameCounter[COUNTER.GL_FBO_BINDS]++;
+		return origBindFbo.apply(gl, arguments);
+	};
+}
+/**
+* Build the overlay element
+*/
+function makeOverlay() {
+	if (typeof document === "undefined" || !document.body) return;
+	_overlay$1 = document.createElement("div");
+	_overlay$1.id = "roPerfOverlay";
+	_overlay$1.style.cssText = "position:fixed;top:4px;right:4px;z-index:100000;pointer-events:none;font:11px/1.35 monospace;color:#cfc;background:rgba(0,0,0,0.72);padding:4px 7px;white-space:pre;border:1px solid rgba(150,255,150,0.25);border-radius:3px;";
+	document.body.appendChild(_overlay$1);
+	_overlayTimer = setInterval(updateOverlay, 500);
+}
+/**
+* Compute top phases over the last `frames` frames (from the detail ring)
+*
+* @param {number} frameCount
+* @param {number} limit
+* @returns {Array<{label: string, avgMs: number, maxMs: number}>}
+*/
+function recentTopPhases(frameCount, limit) {
+	const n = Math.min(frameCount, Math.min(_total, DETAIL_RING));
+	if (!n) return [];
+	const results = [];
+	for (let p = 0; p < PHASE_COUNT; ++p) {
+		if (p === PHASE$1.MAP_RENDER || p === PHASE$1.MAP_ENTITIES || p === PHASE$1.ENT_GUI) continue;
+		const ring = _phaseRing[p];
+		let sum = 0;
+		let max = 0;
+		for (let k = _total - 1; k >= _total - n; --k) {
+			const v = ring[k % DETAIL_RING];
+			sum += v;
+			if (v > max) max = v;
+		}
+		const avg = sum / n;
+		if (avg >= .05 || max >= 1) results.push({
+			label: PHASE_LABELS[p],
+			avgMs: avg,
+			maxMs: max
+		});
+	}
+	results.sort((a, b) => b.avgMs - a.avgMs);
+	return results.slice(0, limit);
+}
+/**
+* Average a counter over the last `frameCount` frames.
+*
+* @param {number} id
+* @param {number} frameCount
+* @returns {number}
+*/
+function recentCounterAvg(id, frameCount) {
+	const n = Math.min(frameCount, Math.min(_total, DETAIL_RING));
+	if (!n) return 0;
+	const ring = _counterRing[id];
+	let sum = 0;
+	for (let k = _total - 1; k >= _total - n; --k) sum += ring[k % DETAIL_RING];
+	return sum / n;
+}
+/**
+* Refresh the overlay from the last second of frames
+*/
+function updateOverlay() {
+	if (!_overlay$1) return;
+	const now = performance.now();
+	let frames = 0;
+	let work = 0;
+	let outside = 0;
+	let rafDelay = 0;
+	let worst = 0;
+	let draws = 0;
+	let elapsed = 0;
+	for (let k = _total - 1; k >= Math.max(0, _total - MAX_FRAMES) && elapsed < 1e3; --k) {
+		const i = k % MAX_FRAMES;
+		frames++;
+		elapsed += _interval[i];
+		work += _work[i];
+		outside += _outside[i];
+		rafDelay += _rafDelay[i];
+		draws += _draws[i];
+		worst = Math.max(worst, _interval[i]);
+	}
+	const last = _marks.maps[_marks.maps.length - 1];
+	const fps = frames ? Math.round(frames * 1e3 / Math.max(elapsed, 1)) : 0;
+	const avgFrame = frames ? (elapsed / frames).toFixed(1) : "-";
+	const avgWork = frames ? (work / frames).toFixed(1) : "-";
+	const avgOutside = frames ? (outside / frames).toFixed(1) : "-";
+	const avgRaf = frames ? (rafDelay / frames).toFixed(1) : "-";
+	const avgDraws = frames ? Math.round(draws / frames) : 0;
+	let text = fps + " fps  " + avgFrame + " ms (max " + worst.toFixed(0) + ")\nwork " + avgWork + " ms | outside " + avgOutside + " ms | raf+" + avgRaf + " ms\ndraws " + avgDraws + " | texUp " + Math.round(recentCounterAvg(COUNTER.GL_TEX_UPLOADS, frames)) + " | bind " + Math.round(recentCounterAvg(COUNTER.GL_TEXTURE_BINDS, frames)) + " | sync " + Math.round(recentCounterAvg(COUNTER.GL_SYNCS, frames));
+	if (_overlayMode === "full" && frames > 0) {
+		const ent = Math.round(recentCounterAvg(COUNTER.ENTITIES_RENDERED, frames));
+		const entTot = Math.round(recentCounterAvg(COUNTER.ENTITIES_TOTAL, frames));
+		const rooms = Math.round(recentCounterAvg(COUNTER.GUI_ROOMS, frames));
+		const fx = Math.round(recentCounterAvg(COUNTER.EFFECTS_RENDERED, frames));
+		const compMiss = recentCounterAvg(COUNTER.COMPOSER_MISSES, frames).toFixed(1);
+		const netPkt = recentCounterAvg(COUNTER.NET_PACKETS, frames).toFixed(1);
+		text += "\nent " + ent + "/" + entTot + " | rooms " + rooms + " | fx " + fx + " | compMiss " + compMiss + " | pkt " + netPkt;
+		const top = recentTopPhases(frames, 6);
+		if (top.length) {
+			text += "\n--- top phases (avg / max ms) ---";
+			for (let i = 0; i < top.length; ++i) text += "\n" + top[i].label.padEnd(20) + top[i].avgMs.toFixed(2).padStart(6) + " / " + top[i].maxMs.toFixed(1);
+		}
+		if (_loafTotal > 0) {
+			const lastLoaf = _loafEntries[_loafEntries.length - 1];
+			text += "\nLoAF:" + _loafTotal + " last " + lastLoaf.durationMs + "ms (layout " + lastLoaf.styleLayoutMs + "ms)";
+		}
+	}
+	if (last || _marks.login !== null) text += "\n" + (last ? last.map + " load " + Math.round(last.loadMs) + " ms" : "") + (_marks.login !== null ? "  login " + Math.round(_marks.login) + " ms" : "");
+	if (now - _lastFrameStart > 1e3) text += "\n(no frames)";
+	_overlay$1.textContent = text;
+}
+var MAX_FRAMES, DETAIL_RING, HITCH_MS, SLOW_MS, MAX_SLOW, MAX_LOAF, DRAW_CALLS, TEX_UPLOAD_CALLS, BUFFER_UPLOAD_CALLS, GL_SYNC_CALLS, SHADER_COMPILE_CALLS, PHASE_DEFS, PHASE$1, PHASE_COUNT, PHASE_LABELS, PHASE_GROUPS, COUNTER_DEFS, COUNTER, COUNTER_COUNT, COUNTER_LABELS, _interval, _work, _outside, _rafDelay, _draws, _total, _pending$5, _pendingOutside, _pendingRafDelay, _windowStart, _frameStart, _lastFrameEnd, _frameTime$1, _lastFrameStart, _frameDraws, _frameVertices, _totalVertices, _framePhaseMs, _framePhaseCalls, _phaseTotalMs, _phaseTotalCalls, _phaseMaxMs, _phaseLastMs, _phaseRing, _frameCounter, _counterTotal, _counterMax, _counterLast, _counterRing, _effectStats, _packetStats, _callbackStats, _postProcessStats, _loafEntries, _loafTotal, _loafBlockingSum, _loafStyleLayoutSum, _loafObserver, _longTaskObserver, _gl$7, _overlay$1, _overlayTimer, _overlayMode, _liveTimer, _liveIntervalMs, _mapStart, _mapName$6, _mapReady, _slow, _slowTotal, _marks, PerfProbe;
+var init_PerfProbe = __esmMin((() => {
+	init_Configs();
+	MAX_FRAMES = 36e3;
+	DETAIL_RING = 4096;
+	HITCH_MS = 50;
+	SLOW_MS = 33;
+	MAX_SLOW = 1e3;
+	MAX_LOAF = 200;
+	DRAW_CALLS = [
+		"drawArrays",
+		"drawElements",
+		"drawArraysInstanced",
+		"drawElementsInstanced",
+		"drawRangeElements"
+	];
+	TEX_UPLOAD_CALLS = [
+		"texImage2D",
+		"texSubImage2D",
+		"texSubImage3D",
+		"copyTexSubImage2D",
+		"copyTexSubImage3D"
+	];
+	BUFFER_UPLOAD_CALLS = ["bufferData", "bufferSubData"];
+	GL_SYNC_CALLS = [
+		"getError",
+		"finish",
+		"flush",
+		"readPixels",
+		"checkFramebufferStatus"
+	];
+	SHADER_COMPILE_CALLS = ["compileShader", "linkProgram"];
+	PHASE_DEFS = [
+		[
+			"EVENTS",
+			"loop",
+			"loop.events"
+		],
+		[
+			"THREAD_PROCESS",
+			"loop",
+			"loop.threadProcess"
+		],
+		[
+			"MAP_RENDER",
+			"loop",
+			"loop.mapRender"
+		],
+		[
+			"UI_CALLBACKS",
+			"loop",
+			"loop.uiCallbacks"
+		],
+		[
+			"CURSOR",
+			"loop",
+			"loop.cursor"
+		],
+		[
+			"MAP_CLEAR_PREPARE",
+			"map",
+			"map.clearPrepare"
+		],
+		[
+			"MAP_CAMERA",
+			"map",
+			"map.camera"
+		],
+		[
+			"MAP_GROUND",
+			"map",
+			"map.ground"
+		],
+		[
+			"MAP_EFFECTS_SPAM",
+			"map",
+			"map.mapEffectsSpam"
+		],
+		[
+			"MAP_PICK_GROUND",
+			"map",
+			"map.pickGround"
+		],
+		[
+			"MAP_OCCLUDER",
+			"map",
+			"map.occluder"
+		],
+		[
+			"MAP_MODELS",
+			"map",
+			"map.models"
+		],
+		[
+			"MAP_ANIM_MODELS",
+			"map",
+			"map.animModels"
+		],
+		[
+			"MAP_ENTITY_CULL",
+			"map",
+			"map.entityCull"
+		],
+		[
+			"MAP_GR2",
+			"map",
+			"map.gr2"
+		],
+		[
+			"MAP_SCREEN_FX_BEFORE",
+			"map",
+			"map.screenFxBefore"
+		],
+		[
+			"MAP_EFFECTS_BEFORE",
+			"map",
+			"map.effectsBefore"
+		],
+		[
+			"MAP_ENTITIES",
+			"map",
+			"map.entities"
+		],
+		[
+			"MAP_MODELS_ALPHA",
+			"map",
+			"map.modelsAlpha"
+		],
+		[
+			"MAP_WATER",
+			"map",
+			"map.water"
+		],
+		[
+			"MAP_MODELS_FADED",
+			"map",
+			"map.modelsFaded"
+		],
+		[
+			"MAP_EFFECTS_AFTER",
+			"map",
+			"map.effectsAfter"
+		],
+		[
+			"MAP_RAG_FLUSH_LATE",
+			"map",
+			"map.ragFlushLate"
+		],
+		[
+			"MAP_EFFECT_ENTITIES",
+			"map",
+			"map.effectEntities"
+		],
+		[
+			"MAP_DAMAGE",
+			"map",
+			"map.damage"
+		],
+		[
+			"MAP_SIGNBOARDS",
+			"map",
+			"map.signboards"
+		],
+		[
+			"MAP_SKY",
+			"map",
+			"map.sky"
+		],
+		[
+			"MAP_SCREEN_FX_AFTER",
+			"map",
+			"map.screenFxAfter"
+		],
+		[
+			"MAP_SOUNDS",
+			"map",
+			"map.sounds"
+		],
+		[
+			"MAP_ENTITY_PICK",
+			"map",
+			"map.entityPick"
+		],
+		[
+			"MAP_MEMORY_CLEAN",
+			"map",
+			"map.memoryClean"
+		],
+		[
+			"MAP_POST_PROCESS",
+			"map",
+			"map.postProcess"
+		],
+		[
+			"ENT_SORT",
+			"entity",
+			"ent.sort"
+		],
+		[
+			"ENT_BIND",
+			"entity",
+			"ent.bind"
+		],
+		[
+			"ENT_LOGIC",
+			"entity",
+			"ent.logic"
+		],
+		[
+			"ENT_SHADOW",
+			"entity",
+			"ent.shadow"
+		],
+		[
+			"ENT_ATTACHMENTS",
+			"entity",
+			"ent.attachments"
+		],
+		[
+			"ENT_SPRITE",
+			"entity",
+			"ent.sprite"
+		],
+		[
+			"ENT_COMPOSE_HIT",
+			"entity",
+			"ent.composeHit"
+		],
+		[
+			"ENT_COMPOSE_REBUILD",
+			"entity",
+			"ent.composeRebuild"
+		],
+		[
+			"ENT_COMPOSE_UPLOAD",
+			"entity",
+			"ent.composeUpload"
+		],
+		[
+			"ENT_GUI",
+			"entity",
+			"ent.gui"
+		],
+		[
+			"ENT_FLUSH",
+			"entity",
+			"ent.flush"
+		],
+		[
+			"ENT_COMPOSER_END",
+			"entity",
+			"ent.composerEnd"
+		],
+		[
+			"ENT_PICK_SORT",
+			"entity",
+			"ent.pickSort"
+		],
+		[
+			"GUI_MATRIX_PICK",
+			"gui",
+			"gui.matrixPick"
+		],
+		[
+			"GUI_LIFE",
+			"gui",
+			"gui.life"
+		],
+		[
+			"GUI_EMBLEM",
+			"gui",
+			"gui.emblem"
+		],
+		[
+			"GUI_BATTLE_MARK",
+			"gui",
+			"gui.battleMark"
+		],
+		[
+			"GUI_DISPLAY",
+			"gui",
+			"gui.display"
+		],
+		[
+			"GUI_DIALOG",
+			"gui",
+			"gui.dialog"
+		],
+		[
+			"GUI_CAST",
+			"gui",
+			"gui.cast"
+		],
+		[
+			"GUI_ROOM",
+			"gui",
+			"gui.room"
+		],
+		[
+			"BATCH_UPLOAD",
+			"gpu",
+			"batch.upload"
+		],
+		[
+			"BATCH_DRAW",
+			"gpu",
+			"batch.draw"
+		],
+		[
+			"ATLAS_PACK",
+			"gpu",
+			"atlas.pack"
+		],
+		[
+			"ATLAS_GROW",
+			"gpu",
+			"atlas.grow"
+		],
+		[
+			"ATLAS_PALETTE",
+			"gpu",
+			"atlas.palette"
+		],
+		[
+			"GL_TEX_UPLOAD",
+			"gpu",
+			"gl.texUpload"
+		],
+		[
+			"GL_BUFFER_UPLOAD",
+			"gpu",
+			"gl.bufferUpload"
+		],
+		[
+			"GL_SYNC",
+			"gpu",
+			"gl.sync"
+		],
+		[
+			"GL_SHADER_COMPILE",
+			"gpu",
+			"gl.shaderCompile"
+		],
+		[
+			"NET_RECEIVE",
+			"async",
+			"net.receive"
+		],
+		[
+			"NET_LOG_DRAIN",
+			"async",
+			"net.logDrain"
+		],
+		[
+			"THREAD_RECEIVE",
+			"async",
+			"thread.receive"
+		],
+		[
+			"ASSET_UPLOAD_SPR",
+			"async",
+			"asset.uploadSpr"
+		],
+		[
+			"ASSET_UPLOAD_PAL",
+			"async",
+			"asset.uploadPal"
+		],
+		[
+			"ASSET_UPLOAD_BMP",
+			"async",
+			"asset.uploadBmp"
+		],
+		[
+			"ASSET_UPLOAD_STR",
+			"async",
+			"asset.uploadStr"
+		],
+		[
+			"MEM_CLEAN_IDLE",
+			"async",
+			"mem.cleanIdle"
+		]
+	];
+	PHASE$1 = {};
+	PHASE_COUNT = PHASE_DEFS.length;
+	PHASE_LABELS = new Array(PHASE_COUNT);
+	PHASE_GROUPS = new Array(PHASE_COUNT);
+	for (let i = 0; i < PHASE_COUNT; ++i) {
+		PHASE$1[PHASE_DEFS[i][0]] = i;
+		PHASE_GROUPS[i] = PHASE_DEFS[i][1];
+		PHASE_LABELS[i] = PHASE_DEFS[i][2];
+	}
+	COUNTER_DEFS = [
+		["ENTITIES_TOTAL", "entities.total"],
+		["ENTITIES_RENDERED", "entities.rendered"],
+		["ENTITIES_CULLED", "entities.culled"],
+		["EFFECT_ENTITIES_RENDERED", "entities.effectRendered"],
+		["GUI_ROOMS", "gui.rooms"],
+		["GUI_DISPLAYS", "gui.displays"],
+		["GUI_LIFES", "gui.lifes"],
+		["GUI_EMBLEMS", "gui.emblems"],
+		["GUI_DIALOGS", "gui.dialogs"],
+		["GUI_CASTS", "gui.casts"],
+		["GUI_BATTLE_MARKS", "gui.battleMarks"],
+		["DOM_OVERLAY_NODES", "dom.overlayNodes"],
+		["COMPOSER_HITS", "composer.hits"],
+		["COMPOSER_MISSES", "composer.misses"],
+		["COMPOSER_CREATES", "composer.creates"],
+		["COMPOSER_CACHE_SIZE", "composer.cacheSize"],
+		["COMPOSER_EVICTIONS", "composer.evictions"],
+		["BATCH_SPRITES", "batch.sprites"],
+		["BATCH_SHADOW_SPRITES", "batch.shadowSprites"],
+		["BATCH_RUNS", "batch.runs"],
+		["BATCH_DRAWS", "batch.draws"],
+		["ATLAS_PACKS", "atlas.packs"],
+		["ATLAS_GROWS", "atlas.grows"],
+		["EFFECTS_TOTAL", "effects.total"],
+		["EFFECTS_RENDERED", "effects.rendered"],
+		["EFFECTS_CULLED", "effects.culled"],
+		["POST_PROCESS_PASSES", "postProcess.passes"],
+		["GL_DRAWS", "gl.draws"],
+		["GL_VERTICES", "gl.vertices"],
+		["GL_TEX_UPLOADS", "gl.texUploads"],
+		["GL_BUFFER_UPLOADS", "gl.bufferUploads"],
+		["GL_PROGRAM_SWITCHES", "gl.programSwitches"],
+		["GL_TEXTURE_BINDS", "gl.textureBinds"],
+		["GL_FBO_BINDS", "gl.fboBinds"],
+		["GL_SYNCS", "gl.syncs"],
+		["GL_SHADER_COMPILES", "gl.shaderCompiles"],
+		["EVENTS_RUN", "events.run"],
+		["EVENTS_PENDING", "events.pending"],
+		["THREAD_CALLBACKS", "thread.callbacks"],
+		["THREAD_QUEUED", "thread.queued"],
+		["THREAD_MESSAGES", "thread.messages"],
+		["PACER_SKIPS", "pacer.skips"],
+		["NET_PACKETS", "net.packets"],
+		["NET_BYTES", "net.bytes"],
+		["NET_LOGS_DRAINED", "net.logsDrained"],
+		["MEM_REMOVED", "mem.removed"]
+	];
+	COUNTER = {};
+	COUNTER_COUNT = COUNTER_DEFS.length;
+	COUNTER_LABELS = new Array(COUNTER_COUNT);
+	for (let i = 0; i < COUNTER_COUNT; ++i) {
+		COUNTER[COUNTER_DEFS[i][0]] = i;
+		COUNTER_LABELS[i] = COUNTER_DEFS[i][1];
+	}
+	_interval = new Float32Array(MAX_FRAMES);
+	_work = new Float32Array(MAX_FRAMES);
+	_outside = new Float32Array(MAX_FRAMES);
+	_rafDelay = new Float32Array(MAX_FRAMES);
+	_draws = new Uint32Array(MAX_FRAMES);
+	_total = 0;
+	_pending$5 = 0;
+	_pendingOutside = 0;
+	_pendingRafDelay = 0;
+	_windowStart = 0;
+	_frameStart = 0;
+	_lastFrameEnd = 0;
+	_frameTime$1 = 0;
+	_lastFrameStart = 0;
+	_frameDraws = 0;
+	_frameVertices = 0;
+	_totalVertices = 0;
+	_framePhaseMs = new Float64Array(PHASE_COUNT);
+	_framePhaseCalls = new Uint32Array(PHASE_COUNT);
+	_phaseTotalMs = new Float64Array(PHASE_COUNT);
+	_phaseTotalCalls = new Float64Array(PHASE_COUNT);
+	_phaseMaxMs = new Float64Array(PHASE_COUNT);
+	_phaseLastMs = new Float32Array(PHASE_COUNT);
+	_phaseRing = Array.from({ length: PHASE_COUNT }, () => new Float32Array(DETAIL_RING));
+	_frameCounter = new Float64Array(COUNTER_COUNT);
+	_counterTotal = new Float64Array(COUNTER_COUNT);
+	_counterMax = new Float64Array(COUNTER_COUNT);
+	_counterLast = new Float64Array(COUNTER_COUNT);
+	_counterRing = Array.from({ length: COUNTER_COUNT }, () => new Float32Array(DETAIL_RING));
+	_effectStats = /* @__PURE__ */ new Map();
+	_packetStats = /* @__PURE__ */ new Map();
+	_callbackStats = /* @__PURE__ */ new Map();
+	_postProcessStats = /* @__PURE__ */ new Map();
+	_loafEntries = [];
+	_loafTotal = 0;
+	_loafBlockingSum = 0;
+	_loafStyleLayoutSum = 0;
+	_loafObserver = null;
+	_longTaskObserver = null;
+	_gl$7 = null;
+	_overlay$1 = null;
+	_overlayTimer = 0;
+	_overlayMode = "full";
+	_liveTimer = 0;
+	_liveIntervalMs = 0;
+	_mapStart = 0;
+	_mapName$6 = "";
+	_mapReady = 0;
+	_slow = [];
+	_slowTotal = 0;
+	_marks = {
+		login: null,
+		maps: []
+	};
+	PerfProbe = class PerfProbe {
+		/**
+		* @type {boolean} set by the first attach() when the configuration has
+		* `perfProbe: true`
+		*/
+		static enabled = false;
+		/**
+		* Integer phase IDs for zero-allocation hot-path instrumentation
+		*/
+		static PHASE = PHASE$1;
+		/**
+		* Integer counter IDs for zero-allocation hot-path instrumentation
+		*/
+		static COUNTER = COUNTER;
+		/**
+		* Called by Renderer.init: switch the probe on if the configuration asks
+		* for it, and count/time GL calls on this context (once per context)
+		*
+		* @param {WebGLRenderingContext} gl
+		*/
+		static attach(gl) {
+			if (!PerfProbe.enabled) {
+				if (!Configs.get("perfProbe", false)) return;
+				PerfProbe.enabled = true;
+				PerfProbe.reset();
+				attachObservers();
+				if (typeof window !== "undefined") window.PerfProbe = PerfProbe;
+			}
+			if (!gl || _gl$7 === gl) return;
+			_gl$7 = gl;
+			wrapContext(gl);
+			if (!_overlay$1 && _overlayMode !== "off") makeOverlay();
+		}
+		/**
+		* Start a timestamped measurement (returns performance.now() when enabled)
+		*
+		* @returns {number}
+		*/
+		static now() {
+			return performance.now();
+		}
+		/**
+		* Add elapsed duration (ms) to a phase accumulator for the current frame.
+		* Safe to call both inside and outside Renderer._render (async/network work
+		* accumulates into the upcoming frame's bucket).
+		*
+		* @param {number} phaseId PerfProbe.PHASE.*
+		* @param {number} ms elapsed milliseconds
+		*/
+		static addPhase(phaseId, ms) {
+			_framePhaseMs[phaseId] += ms;
+			_framePhaseCalls[phaseId]++;
+		}
+		/**
+		* Convenience: record duration since `startTime` (from performance.now()).
+		*
+		* @param {number} phaseId PerfProbe.PHASE.*
+		* @param {number} startTime performance.now() timestamp
+		*/
+		static endPhase(phaseId, startTime) {
+			_framePhaseMs[phaseId] += performance.now() - startTime;
+			_framePhaseCalls[phaseId]++;
+		}
+		/**
+		* Increment a per-frame counter by `delta` (default 1).
+		*
+		* @param {number} counterId PerfProbe.COUNTER.*
+		* @param {number} [delta=1]
+		*/
+		static inc(counterId, delta = 1) {
+			_frameCounter[counterId] += delta;
+		}
+		/**
+		* Set a per-frame gauge counter (e.g., cache size, total entities).
+		*
+		* @param {number} counterId PerfProbe.COUNTER.*
+		* @param {number} value
+		*/
+		static set(counterId, value) {
+			_frameCounter[counterId] = value;
+		}
+		/**
+		* Record timing for a named Renderer.renderCallbacks entry.
+		*
+		* @param {string} name
+		* @param {number} ms
+		*/
+		static addCallbackTime(name, ms) {
+			let entry = _callbackStats.get(name);
+			if (!entry) {
+				entry = {
+					name,
+					calls: 0,
+					totalMs: 0,
+					maxMs: 0,
+					lastMs: 0
+				};
+				_callbackStats.set(name, entry);
+			}
+			entry.calls++;
+			entry.totalMs += ms;
+			if (ms > entry.maxMs) entry.maxMs = ms;
+			entry.lastMs = ms;
+		}
+		/**
+		* Record timing & instance counts for an EffectManager effect class.
+		*
+		* @param {string} name
+		* @param {number} ms
+		* @param {number} totalInstances
+		* @param {number} renderedInstances
+		*/
+		static addEffectTime(name, ms, totalInstances, renderedInstances) {
+			let entry = _effectStats.get(name);
+			if (!entry) {
+				entry = {
+					name,
+					calls: 0,
+					totalMs: 0,
+					maxMs: 0,
+					lastMs: 0,
+					instancesSum: 0,
+					renderedSum: 0,
+					maxInstances: 0
+				};
+				_effectStats.set(name, entry);
+			}
+			entry.calls++;
+			entry.totalMs += ms;
+			if (ms > entry.maxMs) entry.maxMs = ms;
+			entry.lastMs = ms;
+			entry.instancesSum += totalInstances;
+			entry.renderedSum += renderedInstances;
+			if (totalInstances > entry.maxInstances) entry.maxInstances = totalInstances;
+		}
+		/**
+		* Record timing & bytes for a network packet handler.
+		*
+		* @param {string} name
+		* @param {number} ms
+		* @param {number} bytes
+		*/
+		static addPacketTime(name, ms, bytes) {
+			let entry = _packetStats.get(name);
+			if (!entry) {
+				entry = {
+					name,
+					count: 0,
+					totalMs: 0,
+					maxMs: 0,
+					bytes: 0
+				};
+				_packetStats.set(name, entry);
+			}
+			entry.count++;
+			entry.totalMs += ms;
+			if (ms > entry.maxMs) entry.maxMs = ms;
+			entry.bytes += bytes;
+		}
+		/**
+		* Record timing for a PostProcess shader pass.
+		*
+		* @param {string} name
+		* @param {number} ms
+		*/
+		static addPostProcessTime(name, ms) {
+			let entry = _postProcessStats.get(name);
+			if (!entry) {
+				entry = {
+					name,
+					calls: 0,
+					totalMs: 0,
+					maxMs: 0,
+					lastMs: 0
+				};
+				_postProcessStats.set(name, entry);
+			}
+			entry.calls++;
+			entry.totalMs += ms;
+			if (ms > entry.maxMs) entry.maxMs = ms;
+			entry.lastMs = ms;
+		}
+		/**
+		* Called by the render loop before a frame's work
+		*
+		* @param {number} now rAF timestamp
+		*/
+		static frameStart(now) {
+			const perfNow = performance.now();
+			_frameStart = perfNow;
+			_frameTime$1 = now;
+			_pending$5 = _lastFrameStart ? now - _lastFrameStart : 0;
+			_pendingOutside = _lastFrameEnd ? Math.max(0, perfNow - _lastFrameEnd) : 0;
+			_pendingRafDelay = now > 0 && Math.abs(perfNow - now) < 6e4 ? Math.max(0, perfNow - now) : 0;
+			_lastFrameStart = now;
+			_frameDraws = 0;
+			_frameVertices = 0;
+		}
+		/**
+		* Called by the render loop after a frame's work
+		*/
+		static frameEnd() {
+			if (!_frameStart) return;
+			const endNow = performance.now();
+			const workMs = endNow - _frameStart;
+			_lastFrameEnd = endNow;
+			if (_pending$5 > 0) {
+				const i = _total % MAX_FRAMES;
+				const d = _total % DETAIL_RING;
+				_interval[i] = _pending$5;
+				_work[i] = workMs;
+				_outside[i] = _pendingOutside;
+				_rafDelay[i] = _pendingRafDelay;
+				_draws[i] = _frameDraws;
+				_totalVertices += _frameVertices;
+				for (let p = 0; p < PHASE_COUNT; ++p) {
+					const ms = _framePhaseMs[p];
+					const calls = _framePhaseCalls[p];
+					_phaseRing[p][d] = ms;
+					_phaseTotalMs[p] += ms;
+					_phaseTotalCalls[p] += calls;
+					if (ms > _phaseMaxMs[p]) _phaseMaxMs[p] = ms;
+					_phaseLastMs[p] = ms;
+				}
+				for (let c = 0; c < COUNTER_COUNT; ++c) {
+					const v = _frameCounter[c];
+					_counterRing[c][d] = v;
+					_counterTotal[c] += v;
+					if (v > _counterMax[c]) _counterMax[c] = v;
+					_counterLast[c] = v;
+				}
+				if (_pending$5 > SLOW_MS) logSlow(_pending$5, workMs, _pendingOutside, _pendingRafDelay, _frameDraws);
+				_total++;
+				_pending$5 = 0;
+			}
+			_framePhaseMs.fill(0);
+			_framePhaseCalls.fill(0);
+			_frameCounter.fill(0);
+			if (_mapReady) {
+				const map = _marks.maps[_marks.maps.length - 1];
+				map.firstFrameMs = round1(performance.now() - _mapStart);
+				_mapReady = 0;
+			}
+		}
+		/**
+		* A map started loading
+		*
+		* @param {string} name
+		*/
+		static mapStart(name) {
+			_mapStart = performance.now();
+			_mapName$6 = name;
+			_lastFrameStart = 0;
+			_lastFrameEnd = 0;
+		}
+		/**
+		* Called by Renderer.stop: the pause until the loop starts again is not a
+		* frame, so the first frame after it only sets the clock
+		*/
+		static stop() {
+			_lastFrameStart = 0;
+			_lastFrameEnd = 0;
+			_pending$5 = 0;
+			_pendingOutside = 0;
+		}
+		/**
+		* A map finished loading and is about to be drawn
+		*/
+		static mapReady() {
+			if (!_mapStart) return;
+			_marks.maps.push({
+				map: _mapName$6,
+				loadMs: round1(performance.now() - _mapStart),
+				firstFrameMs: null
+			});
+			_mapReady = 1;
+		}
+		/**
+		* The login window was shown; the first time is the startup time
+		*/
+		static loginShown() {
+			if (_marks.login === null) _marks.login = Math.round(performance.now());
+		}
+		/**
+		* Start a new measurement window: frames, phases, counters, slow frames and
+		* map marks. The login mark is kept, since it is the startup time and
+		* happens once.
+		*/
+		static reset() {
+			_total = 0;
+			_pending$5 = 0;
+			_pendingOutside = 0;
+			_pendingRafDelay = 0;
+			_lastFrameStart = 0;
+			_lastFrameEnd = 0;
+			_totalVertices = 0;
+			_slow.length = 0;
+			_slowTotal = 0;
+			_marks.maps.length = 0;
+			_mapReady = 0;
+			_windowStart = performance.now();
+			_framePhaseMs.fill(0);
+			_framePhaseCalls.fill(0);
+			_phaseTotalMs.fill(0);
+			_phaseTotalCalls.fill(0);
+			_phaseMaxMs.fill(0);
+			_phaseLastMs.fill(0);
+			for (let p = 0; p < PHASE_COUNT; ++p) _phaseRing[p].fill(0);
+			_frameCounter.fill(0);
+			_counterTotal.fill(0);
+			_counterMax.fill(0);
+			_counterLast.fill(0);
+			for (let c = 0; c < COUNTER_COUNT; ++c) _counterRing[c].fill(0);
+			_effectStats.clear();
+			_packetStats.clear();
+			_callbackStats.clear();
+			_postProcessStats.clear();
+			_loafEntries.length = 0;
+			_loafTotal = 0;
+			_loafBlockingSum = 0;
+			_loafStyleLayoutSum = 0;
+			try {
+				performance.clearMeasures("roPerf slow frame");
+			} catch (_e) {}
+		}
+		/**
+		* Per-phase breakdown sorted by average ms per frame descending.
+		*
+		* @param {boolean} [includeZero=false]
+		* @return {Array<object>}
+		*/
+		static breakdown(includeZero = false) {
+			const frames = _total;
+			const kept = Math.min(frames, DETAIL_RING);
+			let totalWork = 0;
+			const workKept = Math.min(frames, MAX_FRAMES);
+			for (let i = 0; i < workKept; ++i) totalWork += _work[i];
+			const avgWork = workKept ? totalWork / workKept : 0;
+			const rows = [];
+			for (let p = 0; p < PHASE_COUNT; ++p) {
+				if (!includeZero && _phaseTotalCalls[p] === 0 && _phaseTotalMs[p] === 0) continue;
+				const s = summarize(_phaseRing[p], kept);
+				const avgMs = frames ? _phaseTotalMs[p] / frames : 0;
+				rows.push({
+					phase: PHASE_LABELS[p],
+					group: PHASE_GROUPS[p],
+					avgMs: round2(avgMs),
+					p50Ms: s.p50,
+					p95Ms: s.p95,
+					p99Ms: s.p99,
+					maxMs: round2(_phaseMaxMs[p]),
+					lastMs: round2(_phaseLastMs[p]),
+					pctOfWork: avgWork > 0 ? round1(avgMs / avgWork * 100) : 0,
+					callsPerFrame: frames ? round2(_phaseTotalCalls[p] / frames) : 0
+				});
+			}
+			rows.sort((a, b) => b.avgMs - a.avgMs || b.maxMs - a.maxMs);
+			return rows;
+		}
+		/**
+		* Per-frame counters (entities, DOM overlays, composer, batch, GL, network, thread).
+		*
+		* @param {boolean} [includeZero=false]
+		* @return {Array<object>}
+		*/
+		static counters(includeZero = false) {
+			const frames = _total;
+			const kept = Math.min(frames, DETAIL_RING);
+			const rows = [];
+			for (let c = 0; c < COUNTER_COUNT; ++c) {
+				if (!includeZero && _counterTotal[c] === 0 && _counterMax[c] === 0) continue;
+				const s = summarize(_counterRing[c], kept);
+				rows.push({
+					counter: COUNTER_LABELS[c],
+					avg: frames ? round2(_counterTotal[c] / frames) : 0,
+					p50: s.p50,
+					p95: s.p95,
+					max: round2(_counterMax[c]),
+					last: round2(_counterLast[c])
+				});
+			}
+			return rows;
+		}
+		/**
+		* Per-effect-class timing & instance counts.
+		*
+		* @return {Array<object>}
+		*/
+		static effects() {
+			const frames = Math.max(1, _total);
+			const rows = [];
+			for (const e of _effectStats.values()) rows.push({
+				effect: e.name,
+				avgMsPerFrame: round2(e.totalMs / frames),
+				avgMsPerCall: round2(e.calls ? e.totalMs / e.calls : 0),
+				maxMs: round2(e.maxMs),
+				totalMs: round1(e.totalMs),
+				avgInstances: round1(e.calls ? e.instancesSum / e.calls : 0),
+				avgRendered: round1(e.calls ? e.renderedSum / e.calls : 0),
+				maxInstances: e.maxInstances
+			});
+			rows.sort((a, b) => b.totalMs - a.totalMs);
+			return rows;
+		}
+		/**
+		* Per-packet-type handler timing & counts.
+		*
+		* @return {Array<object>}
+		*/
+		static packets() {
+			const rows = [];
+			for (const p of _packetStats.values()) rows.push({
+				packet: p.name,
+				count: p.count,
+				totalMs: round2(p.totalMs),
+				avgMs: round2(p.count ? p.totalMs / p.count : 0),
+				maxMs: round2(p.maxMs),
+				bytes: p.bytes
+			});
+			rows.sort((a, b) => b.totalMs - a.totalMs);
+			return rows;
+		}
+		/**
+		* Per-render-callback timing (Renderer.renderCallbacks).
+		*
+		* @return {Array<object>}
+		*/
+		static callbacks() {
+			const frames = Math.max(1, _total);
+			const rows = [];
+			for (const c of _callbackStats.values()) rows.push({
+				callback: c.name,
+				avgMsPerFrame: round2(c.totalMs / frames),
+				maxMs: round2(c.maxMs),
+				totalMs: round1(c.totalMs),
+				calls: c.calls
+			});
+			rows.sort((a, b) => b.totalMs - a.totalMs);
+			return rows;
+		}
+		/**
+		* Per-PostProcess shader pass timing.
+		*
+		* @return {Array<object>}
+		*/
+		static postProcess() {
+			const frames = Math.max(1, _total);
+			const rows = [];
+			for (const p of _postProcessStats.values()) rows.push({
+				pass: p.name,
+				avgMsPerFrame: round2(p.totalMs / frames),
+				maxMs: round2(p.maxMs),
+				totalMs: round1(p.totalMs),
+				calls: p.calls
+			});
+			rows.sort((a, b) => b.totalMs - a.totalMs);
+			return rows;
+		}
+		/**
+		* Recent Long Animation Frames (Chrome LoAF) or Long Tasks.
+		*
+		* @return {object}
+		*/
+		static loaf() {
+			return {
+				total: _loafTotal,
+				avgBlockingMs: _loafTotal ? round1(_loafBlockingSum / _loafTotal) : 0,
+				avgStyleLayoutMs: _loafTotal ? round1(_loafStyleLayoutSum / _loafTotal) : 0,
+				recent: _loafEntries.slice()
+			};
+		}
+		/**
+		* Frame statistics since the last reset
+		*
+		* @return {object}
+		*/
+		static stats() {
+			const seconds = (performance.now() - _windowStart) / 1e3;
+			const kept = Math.min(_total, MAX_FRAMES);
+			const draws = summarize(_draws, kept);
+			let hitches = 0;
+			let drawing = 0;
+			for (let i = 0; i < kept; ++i) {
+				drawing += _interval[i];
+				if (_interval[i] > HITCH_MS) hitches++;
+			}
+			const memory = performance.memory;
+			const topPhases = PerfProbe.breakdown(false).filter((p) => p.phase !== "loop.mapRender" && p.phase !== "map.entities" && p.phase !== "ent.gui").slice(0, 10);
+			return {
+				frames: _total,
+				kept,
+				seconds: round1(seconds),
+				drawingSeconds: round1(drawing / 1e3),
+				fps: kept ? round1(kept * 1e3 / Math.max(drawing, .001)) : 0,
+				frameMs: summarize(_interval, kept),
+				workMs: summarize(_work, kept),
+				outsideMs: summarize(_outside, kept),
+				rafDelayMs: summarize(_rafDelay, kept),
+				drawCalls: draws,
+				verticesPerFrame: _total ? Math.round(_totalVertices / _total) : 0,
+				hitches,
+				slowFrames: _slowTotal,
+				heapMB: memory ? Math.round(memory.usedJSHeapSize / 1048576) : null,
+				loaf: {
+					total: _loafTotal,
+					avgBlockingMs: _loafTotal ? round1(_loafBlockingSum / _loafTotal) : 0,
+					avgStyleLayoutMs: _loafTotal ? round1(_loafStyleLayoutSum / _loafTotal) : 0
+				},
+				topPhases,
+				marks: JSON.parse(JSON.stringify(_marks))
+			};
+		}
+		/**
+		* Full diagnostic report snapshot (also logs formatted tables when `log=true`).
+		*
+		* @param {boolean} [log=true]
+		* @return {object}
+		*/
+		static report(log = true) {
+			const data = {
+				stats: PerfProbe.stats(),
+				breakdown: PerfProbe.breakdown(false),
+				counters: PerfProbe.counters(false),
+				callbacks: PerfProbe.callbacks(),
+				effects: PerfProbe.effects().slice(0, 25),
+				packets: PerfProbe.packets().slice(0, 25),
+				postProcess: PerfProbe.postProcess(),
+				loaf: PerfProbe.loaf(),
+				slowFramesSample: _slow.slice(-20)
+			};
+			if (log && typeof console !== "undefined") {
+				console.group("[PerfProbe] Diagnostic Report");
+				console.log("Summary:", data.stats);
+				if (data.breakdown.length) {
+					console.log("Phase Breakdown (sorted by avgMs):");
+					console.table(data.breakdown);
+				}
+				if (data.counters.length) {
+					console.log("Frame Counters:");
+					console.table(data.counters);
+				}
+				if (data.callbacks.length) {
+					console.log("Render Callbacks:");
+					console.table(data.callbacks);
+				}
+				if (data.effects.length) {
+					console.log("Top Effects:");
+					console.table(data.effects);
+				}
+				if (data.packets.length) {
+					console.log("Top Network Packets:");
+					console.table(data.packets);
+				}
+				if (data.postProcess.length) {
+					console.log("Post-Process Passes:");
+					console.table(data.postProcess);
+				}
+				if (data.loaf.recent.length) {
+					console.log("Recent Long Animation Frames (LoAF):");
+					console.table(data.loaf.recent.slice(-20));
+				}
+				if (data.slowFramesSample.length) {
+					console.log("Recent Slow Frames (>33ms):");
+					console.table(data.slowFramesSample);
+				}
+				console.groupEnd();
+			}
+			return data;
+		}
+		/**
+		* Format an array of objects as an aligned plain-text table.
+		*
+		* @param {Array<object>} rows
+		* @param {Array<string>} [columns]
+		* @return {string}
+		*/
+		static _formatTable(rows, columns) {
+			if (!rows || !rows.length) return "(none)";
+			const cols = columns || Object.keys(rows[0]);
+			const widths = cols.map((c) => c.length);
+			const grid = rows.map((row) => cols.map((c, i) => {
+				const raw = row[c];
+				const str = raw === null || raw === void 0 ? "" : String(raw);
+				if (str.length > widths[i]) widths[i] = str.length;
+				return str;
+			}));
+			const header = cols.map((c, i) => c.padEnd(widths[i])).join("  ");
+			const sep = widths.map((w) => "-".repeat(w)).join("  ");
+			const body = grid.map((r) => r.map((v, i) => v.padEnd(widths[i])).join("  ")).join("\n");
+			return header + "\n" + sep + "\n" + body;
+		}
+		/**
+		* Build a complete plain-text diagnostic report suitable for saving to .txt
+		* and sharing in bug reports.
+		*
+		* @return {string}
+		*/
+		static formatReport() {
+			const stats = PerfProbe.stats();
+			const breakdown = PerfProbe.breakdown(false);
+			const counters = PerfProbe.counters(false);
+			const callbacks = PerfProbe.callbacks();
+			const effects = PerfProbe.effects();
+			const packets = PerfProbe.packets().slice(0, 50);
+			const postProcess = PerfProbe.postProcess();
+			const loaf = PerfProbe.loaf();
+			const slow = _slow.slice(-100);
+			const lines = [];
+			lines.push("=== roBrowserLegacy PerfProbe Diagnostic Report ===");
+			lines.push("Generated: " + (/* @__PURE__ */ new Date()).toISOString());
+			if (typeof navigator !== "undefined" && navigator.userAgent) lines.push("UserAgent: " + navigator.userAgent);
+			if (typeof window !== "undefined") lines.push("Viewport: " + window.innerWidth + "x" + window.innerHeight + " (dpr " + (window.devicePixelRatio || 1) + ")");
+			if (_gl$7) try {
+				const canvas = _gl$7.canvas;
+				if (canvas) lines.push("Canvas: " + canvas.width + "x" + canvas.height);
+				const dbg = typeof _gl$7.getExtension === "function" ? _gl$7.getExtension("WEBGL_debug_renderer_info") : null;
+				const renderer = dbg && typeof _gl$7.getParameter === "function" ? _gl$7.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : typeof _gl$7.getParameter === "function" && _gl$7.RENDERER !== void 0 ? _gl$7.getParameter(_gl$7.RENDERER) : null;
+				const vendor = dbg && typeof _gl$7.getParameter === "function" ? _gl$7.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : typeof _gl$7.getParameter === "function" && _gl$7.VENDOR !== void 0 ? _gl$7.getParameter(_gl$7.VENDOR) : null;
+				if (renderer || vendor) lines.push("GPU: " + (vendor ? vendor + " / " : "") + (renderer || ""));
+			} catch (_e) {}
+			const lastMap = stats.marks.maps[stats.marks.maps.length - 1];
+			if (lastMap) lines.push("Current Map: " + lastMap.map + " (load " + lastMap.loadMs + " ms, firstFrame " + (lastMap.firstFrameMs !== null ? lastMap.firstFrameMs + " ms" : "n/a") + ")");
+			if (stats.marks.login !== null) lines.push("Startup to Login: " + stats.marks.login + " ms");
+			const fmtSummary = (label, s) => label.padEnd(14) + `avg=${s.avg}  p50=${s.p50}  p95=${s.p95}  p99=${s.p99}  max=${s.max}`;
+			lines.push("");
+			lines.push("--- SUMMARY ---");
+			lines.push(`FPS: ${stats.fps}  |  Frames: ${stats.frames} (kept ${stats.kept})  |  Drawing: ${stats.drawingSeconds}s / Window: ${stats.seconds}s`);
+			lines.push(`Hitches (>50ms): ${stats.hitches}  |  Slow (>33ms): ${stats.slowFrames}  |  Vertices/frame: ${stats.verticesPerFrame}  |  Heap: ${stats.heapMB !== null ? stats.heapMB + " MB" : "n/a"}`);
+			lines.push(fmtSummary("frameMs:", stats.frameMs));
+			lines.push(fmtSummary("workMs:", stats.workMs));
+			lines.push(fmtSummary("outsideMs:", stats.outsideMs));
+			lines.push(fmtSummary("rafDelayMs:", stats.rafDelayMs));
+			lines.push(fmtSummary("drawCalls:", stats.drawCalls));
+			lines.push(`LoAF: total=${loaf.total}  avgBlockingMs=${loaf.avgBlockingMs}  avgStyleLayoutMs=${loaf.avgStyleLayoutMs}`);
+			lines.push("");
+			lines.push("--- PHASE BREAKDOWN (sorted by avgMs) ---");
+			lines.push(PerfProbe._formatTable(breakdown));
+			lines.push("");
+			lines.push("--- FRAME COUNTERS ---");
+			lines.push(PerfProbe._formatTable(counters));
+			lines.push("");
+			lines.push("--- RENDER CALLBACKS ---");
+			lines.push(PerfProbe._formatTable(callbacks));
+			lines.push("");
+			lines.push("--- EFFECTS ---");
+			lines.push(PerfProbe._formatTable(effects));
+			lines.push("");
+			lines.push("--- NETWORK PACKETS (top 50 by totalMs) ---");
+			lines.push(PerfProbe._formatTable(packets));
+			lines.push("");
+			lines.push("--- POST-PROCESS PASSES ---");
+			lines.push(PerfProbe._formatTable(postProcess));
+			lines.push("");
+			lines.push(`--- LONG ANIMATION FRAMES (last ${Math.min(50, loaf.recent.length)} of ${loaf.total}) ---`);
+			lines.push(PerfProbe._formatTable(loaf.recent.slice(-50)));
+			lines.push("");
+			lines.push(`--- SLOW FRAMES > 33ms (last ${slow.length} of ${stats.slowFrames}) ---`);
+			lines.push(PerfProbe._formatTable(slow));
+			lines.push("");
+			return lines.join("\n");
+		}
+		/**
+		* Download the full plain-text diagnostic report as a `.txt` file.
+		*
+		* @param {string} [filename]
+		* @return {{filename: string, bytes: number, text: string}}
+		*/
+		static download(filename) {
+			const text = PerfProbe.formatReport();
+			const pad = (n) => String(n).padStart(2, "0");
+			const d = /* @__PURE__ */ new Date();
+			const stamp = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds());
+			const mapSlug = _mapName$6 ? "-" + _mapName$6.replace(/[^a-z0-9_-]/gi, "_") : "";
+			let name = filename ? String(filename).trim() : `roPerf${mapSlug}-${stamp}.txt`;
+			if (!name.toLowerCase().endsWith(".txt")) name += ".txt";
+			if (typeof document !== "undefined" && typeof Blob !== "undefined" && typeof URL !== "undefined") {
+				const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+				const url = URL.createObjectURL(blob);
+				const link = document.createElement("a");
+				link.href = url;
+				link.download = name;
+				link.style.display = "none";
+				document.body.appendChild(link);
+				link.click();
+				link.remove();
+				setTimeout(() => URL.revokeObjectURL(url), 5e3);
+			}
+			return {
+				filename: name,
+				bytes: text.length,
+				text
+			};
+		}
+		/**
+		* Toggle periodic console snapshots (intervalMs <= 0 disables).
+		*
+		* @param {number} [intervalMs=2000]
+		* @return {boolean} true if live logging is now active
+		*/
+		static live(intervalMs = 2e3) {
+			if (_liveTimer) {
+				clearInterval(_liveTimer);
+				_liveTimer = 0;
+				_liveIntervalMs = 0;
+			}
+			if (!intervalMs || intervalMs <= 0) return false;
+			_liveIntervalMs = Math.max(500, intervalMs | 0);
+			_liveTimer = setInterval(() => {
+				if (!PerfProbe.enabled || _total === 0) return;
+				const s = PerfProbe.stats();
+				const top = s.topPhases.slice(0, 6).map((p) => `${p.phase}=${p.avgMs}ms(max ${p.maxMs})`).join(" | ");
+				console.log(`[PerfProbe Live] ${s.fps}fps frame=${s.frameMs.avg}ms(p99:${s.frameMs.p99}) work=${s.workMs.avg}ms outside=${s.outsideMs.avg}ms raf+${s.rafDelayMs.avg}ms draws=${s.drawCalls.avg} | ${top}`);
+			}, _liveIntervalMs);
+			return true;
+		}
+		/**
+		* The first 1000 frames slower than 33 ms since the last reset: when the
+		* gap started (performance.now() time), its length, work/outside/rafDelay,
+		* draws/uploads/entities/rooms, and top phases. stats().slowFrames counts all.
+		*
+		* @return {Array}
+		*/
+		static slowFrames() {
+			return _slow.slice();
+		}
+		/**
+		* Show, hide, or change mode of the overlay.
+		* Accepts boolean (`true` = full, `false` = off) or `'full' | 'compact' | 'on' | 'off'`.
+		*
+		* @param {boolean|string} mode
+		*/
+		static overlay(mode) {
+			let next = "full";
+			if (mode === false || mode === "off") next = "off";
+			else if (mode === "compact") next = "compact";
+			else next = "full";
+			_overlayMode = next;
+			if (next !== "off" && !_overlay$1 && _gl$7) makeOverlay();
+			else if (next === "off" && _overlay$1) {
+				clearInterval(_overlayTimer);
+				_overlayTimer = 0;
+				_overlay$1.remove();
+				_overlay$1 = null;
+			}
+		}
+	};
+}));
 // src/Core/Thread.js
 function scheduleFallback() {
 	if (_fallbackTimer) return;
@@ -109,6 +1716,7 @@ function scheduleFallback() {
 }
 var _memory$1, _queue$1, _queueHead, _budgeted, _fallbackTimer, _hook, _uid$1, _origin$1, _source, Thread;
 var init_Thread = __esmMin((() => {
+	init_PerfProbe();
 	_memory$1 = {};
 	_queue$1 = [];
 	_queueHead = 0;
@@ -141,14 +1749,20 @@ var init_Thread = __esmMin((() => {
 				_fallbackTimer = 0;
 			}
 			const start = performance.now();
+			let processed = 0;
 			while (_queueHead < _queue$1.length) {
 				const item = _queue$1[_queueHead++];
+				processed++;
 				try {
 					item.fn.apply(null, item.args);
 				} catch (error) {
 					console.error("[Thread] Asset callback failed", error);
 				}
 				if (performance.now() - start >= budgetMs) break;
+			}
+			if (PerfProbe.enabled) {
+				PerfProbe.inc(PerfProbe.COUNTER.THREAD_CALLBACKS, processed);
+				PerfProbe.set(PerfProbe.COUNTER.THREAD_QUEUED, Math.max(0, _queue$1.length - _queueHead));
 			}
 			if (_queueHead >= _queue$1.length) {
 				_queue$1.length = 0;
@@ -192,6 +1806,8 @@ var init_Thread = __esmMin((() => {
 		* @param {object} event
 		*/
 		static receive = (event) => {
+			const perfOn = PerfProbe.enabled;
+			const perfT0 = perfOn ? performance.now() : 0;
 			const uid = event.data.uid;
 			const type = event.data.type;
 			if (uid in _memory$1) {
@@ -206,6 +1822,10 @@ var init_Thread = __esmMin((() => {
 				} else entry.fn.apply(null, event.data.arguments);
 			}
 			if (type && _hook[type]) _hook[type].call(null, event.data.data, event.data.request);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.THREAD_RECEIVE, perfT0);
+				PerfProbe.inc(PerfProbe.COUNTER.THREAD_MESSAGES);
+			}
 		};
 		/**
 		* Hook receive data
@@ -11164,9 +12784,18 @@ var init_Executable = __esmMin((() => {
 	};
 }));
 // src/Core/MemoryItem.js
-var MemoryItem;
+var _cachedTick, MemoryItem;
 var init_MemoryItem = __esmMin((() => {
+	_cachedTick = 0;
 	MemoryItem = class {
+		/**
+		* Update the shared frame tick so hot-path cache reads avoid per-read Date.now() syscalls.
+		*
+		* @param {number} tick
+		*/
+		static setTick(tick) {
+			_cachedTick = tick || 0;
+		}
 		/**
 		* Data of the cached Item
 		* @var mixed
@@ -11200,7 +12829,7 @@ var init_MemoryItem = __esmMin((() => {
 		* @return mixed
 		*/
 		get data() {
-			this.lastTimeUsed = Date.now();
+			this.lastTimeUsed = _cachedTick || Date.now();
 			return this._data;
 		}
 		/**
@@ -11263,6 +12892,7 @@ var _memory, _rememberTime, _lastCheckTick, _cleanUpInterval, _cleaningInProgres
 var init_MemoryManager = __esmMin((() => {
 	init_MemoryItem();
 	init_Configs();
+	init_PerfProbe();
 	_memory = {};
 	_rememberTime = Configs.get("memoryCacheTTL", 3e5);
 	_lastCheckTick = 0;
@@ -11271,6 +12901,25 @@ var init_MemoryManager = __esmMin((() => {
 	_cleanIndex = 0;
 	_filesToClean = [];
 	MemoryManager = class MemoryManager {
+		/**
+		* Update cached frame tick for MemoryItem.data accesses.
+		*
+		* @param {number} tick
+		*/
+		static setTick = (tick) => {
+			MemoryItem.setTick(tick);
+		};
+		/**
+		* Single-lookup fast path for hot render loops with no callbacks.
+		* Returns undefined when not yet registered in memory (caller must kick off load).
+		*
+		* @param {string} filename
+		* @return mixed
+		*/
+		static getIfLoaded = (filename) => {
+			const item = _memory[filename];
+			return item ? item.data : void 0;
+		};
 		/**
 		* Get back data from memory
 		*
@@ -11331,6 +12980,8 @@ var init_MemoryManager = __esmMin((() => {
 			_cleaningInProgress = true;
 			_cleanIndex = 0;
 			requestIdleCallback(function cleanChunk(deadline) {
+				const perfOn = PerfProbe.enabled;
+				const perfT0 = perfOn ? performance.now() : 0;
 				let processed = 0;
 				const maxProcess = Math.min(5, _filesToClean.length - _cleanIndex);
 				while (_cleanIndex < _filesToClean.length && processed < maxProcess && deadline.timeRemaining() > 0) {
@@ -11338,6 +12989,10 @@ var init_MemoryManager = __esmMin((() => {
 					files.push(_filesToClean[_cleanIndex]);
 					_cleanIndex++;
 					processed++;
+				}
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.MEM_CLEAN_IDLE, perfT0);
+					if (processed) PerfProbe.inc(PerfProbe.COUNTER.MEM_REMOVED, processed);
 				}
 				if (_cleanIndex < _filesToClean.length) requestIdleCallback(cleanChunk);
 				else {
@@ -11381,8 +13036,10 @@ var init_MemoryManager = __esmMin((() => {
 			if (matches) ext = matches.toString().toLowerCase();
 			if (file) switch (ext) {
 				case ".spr":
-					if (file.frames) {
-						for (i = 0, count = file.frames.length; i < count; ++i) if (file.frames[i].texture && gl != null && gl.isTexture(file.frames[i].texture)) gl.deleteTexture(file.frames[i].texture);
+					if (file.frames) for (i = 0, count = file.frames.length; i < count; ++i) {
+						const frame = file.frames[i];
+						const tex = "_texture" in frame ? frame._texture : frame.texture;
+						if (tex && gl != null && gl.isTexture(tex)) gl.deleteTexture(tex);
 					}
 					if (file.texture && gl != null && gl.isTexture(file.texture)) gl.deleteTexture(file.texture);
 					if (file._atlasRelease) file._atlasRelease();
@@ -78958,6 +80615,17 @@ var init_ShortCutControls = __esmMin((() => {
 		component: "Achievement",
 		cmd: "TOGGLE"
 	};
+	ShortCuts$2.TipBox = {
+		init: {
+			key: KEYS.D,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "TipBox",
+		cmd: "TOGGLE"
+	};
 	ShortCuts$2.Macro1 = {
 		init: {
 			key: KEYS[1],
@@ -79834,8 +81502,8 @@ function UIClamp(el, WIDTH, HEIGHT, magnet) {
 function onIntersect(entries) {
 	for (const entry of entries) {
 		if (!entry.isIntersecting) continue;
-		const callbacks = _pending$5.get(entry.target);
-		_pending$5.delete(entry.target);
+		const callbacks = _pending$4.get(entry.target);
+		_pending$4.delete(entry.target);
 		_observer.unobserve(entry.target);
 		for (const callback of callbacks || []) try {
 			callback();
@@ -79854,7 +81522,7 @@ function onIntersect(entries) {
 function pendingWithin(host) {
 	const elements = [host, ...host.querySelectorAll("*")];
 	if (host.shadowRoot) elements.push(...host.shadowRoot.querySelectorAll("*"));
-	return elements.filter((element) => _pending$5.has(element));
+	return elements.filter((element) => _pending$4.has(element));
 }
 /**
 * @param {Element} element
@@ -79865,18 +81533,18 @@ function whenDrawn(element, callback) {
 		callback();
 		return;
 	}
-	const callbacks = _pending$5.get(element);
+	const callbacks = _pending$4.get(element);
 	if (callbacks) {
 		callbacks.push(callback);
 		return;
 	}
-	_pending$5.set(element, [callback]);
+	_pending$4.set(element, [callback]);
 	_observer ??= new IntersectionObserver(onIntersect);
 	_observer.observe(element);
 }
-var _pending$5, _observer;
+var _pending$4, _observer;
 var init_WhenDrawn = __esmMin((() => {
-	_pending$5 = /* @__PURE__ */ new WeakMap();
+	_pending$4 = /* @__PURE__ */ new WeakMap();
 	_observer = null;
 	/**
 	* Stop watching what waits under a window taken off the page, so the
@@ -80510,7 +82178,7 @@ var init_Sprite = __esmMin((() => {
 			}
 			return {
 				frames: output,
-				palette: this.palette,
+				palette: this.palette ? this.palette.slice() : null,
 				rgba_index: this.rgba_index,
 				old_rgba_index: this._indexed_count
 			};
@@ -85175,13 +86843,11 @@ function promoteZeroAlphaRgbToAlpha(pixels) {
 	for (let i = 0; i < pixels.length; i += 4) if (pixels[i] !== 0 || pixels[i + 1] !== 0 || pixels[i + 2] !== 0) pixels[i + 3] = 255;
 	return true;
 }
-var Texture, procCanvas$3, procCtx$3;
+var Texture;
 var init_Texture = __esmMin((() => {
 	init_Targa();
 	init_libgif();
 	Texture = {};
-	procCanvas$3 = document.createElement("canvas");
-	procCtx$3 = procCanvas$3.getContext("2d", { willReadFrequently: true });
 	/**
 	* Texture Constructor
 	*
@@ -85212,7 +86878,7 @@ var init_Texture = __esmMin((() => {
 		img.decoding = "async";
 		img.src = data;
 		img.onload = function OnLoadClosure() {
-			if (data.match(/^blob:/)) URL.revokeObjectURL(data);
+			if (typeof data === "string" && data.startsWith("blob:")) URL.revokeObjectURL(data);
 			const canvas = document.createElement("canvas");
 			const ctx = canvas.getContext("2d", { willReadFrequently: true });
 			canvas.width = this.width;
@@ -85223,7 +86889,7 @@ var init_Texture = __esmMin((() => {
 			oncomplete.apply(canvas, args);
 		};
 		img.onerror = function OnErrorClosure() {
-			if (data.match(/^blob:/)) URL.revokeObjectURL(data);
+			if (typeof data === "string" && data.startsWith("blob:")) URL.revokeObjectURL(data);
 			args.unshift(false);
 			oncomplete.apply(null, args);
 		};
@@ -85291,16 +86957,12 @@ var init_Texture = __esmMin((() => {
 	Texture.removeMagenta = function removeMagenta(canvas) {
 		const w = canvas.width;
 		const h = canvas.height;
-		procCtx$3.clearRect(0, 0, w, h);
-		if (procCanvas$3.width !== w || procCanvas$3.height !== h) {
-			procCanvas$3.width = w;
-			procCanvas$3.height = h;
-		}
-		procCtx$3.drawImage(canvas, 0, 0);
-		const imageData = procCtx$3.getImageData(0, 0, w, h);
+		if (!w || !h) return;
+		const ctx = canvas.getContext("2d", { willReadFrequently: true });
+		const imageData = ctx.getImageData(0, 0, w, h);
 		const data = imageData.data;
 		for (let i = 0; i < data.length; i += 4) if (data[i] >= 248 && data[i + 1] < 8 && data[i + 2] >= 248) data[i] = data[i + 1] = data[i + 2] = data[i + 3] = 0;
-		canvas.getContext("2d").putImageData(imageData, 0, 0);
+		ctx.putImageData(imageData, 0, 0);
 	};
 	/**
 	* A world texture's pixels as the client keeps them (TextureCache::Create, CTextureDX12::UploadCopy): a texture
@@ -85645,6 +87307,7 @@ var init_WebGL = __esmMin((() => {
 var _effects, _activeEffects, _readFbo, _writeFbo, PostProcess;
 var init_PostProcess = __esmMin((() => {
 	init_Graphics();
+	init_PerfProbe();
 	_effects = [];
 	_activeEffects = [];
 	_readFbo = null;
@@ -85679,13 +87342,17 @@ var init_PostProcess = __esmMin((() => {
 		* @param {WebGLRenderingContext} gl - The WebGL context.
 		*/
 		static render(gl) {
+			const perfOn = PerfProbe.enabled;
+			if (perfOn) PerfProbe.set(PerfProbe.COUNTER.POST_PROCESS_PASSES, _activeEffects.length);
 			if (_activeEffects.length === 0) return;
 			this.swapBuffers();
 			for (let i = 0; i < _activeEffects.length; i++) {
 				const effect = _activeEffects[i];
 				const isLast = i === _activeEffects.length - 1;
 				const targetFbo = isLast ? null : _writeFbo;
+				const passT0 = perfOn ? performance.now() : 0;
 				effect.render(gl, _readFbo.texture, targetFbo);
+				if (perfOn) PerfProbe.addPostProcessTime(effect.name || "pass_" + i, performance.now() - passT0);
 				if (!isLast) this.swapBuffers();
 			}
 		}
@@ -144409,6 +146076,7 @@ var init_SelectPackageItemTable = __esmMin((() => {
 // src/Core/Events.js
 var _events$1, _tick$1, _uid, Events;
 var init_Events = __esmMin((() => {
+	init_PerfProbe();
 	_events$1 = [];
 	_tick$1 = 0;
 	_uid = 0;
@@ -144457,10 +146125,16 @@ var init_Events = __esmMin((() => {
 		*/
 		static process(tick) {
 			let count = _events$1.length;
+			let ran = 0;
 			while (count > 0) {
 				if (_events$1[0].tick > tick) break;
 				_events$1.shift().callback();
 				count--;
+				ran++;
+			}
+			if (PerfProbe.enabled) {
+				if (ran) PerfProbe.inc(PerfProbe.COUNTER.EVENTS_RUN, ran);
+				PerfProbe.set(PerfProbe.COUNTER.EVENTS_PENDING, _events$1.length);
 			}
 			_tick$1 = tick;
 		}
@@ -144573,30 +146247,30 @@ function transition(callback) {
 	const transitionDuration = Configs.get("transitionDuration") ? Configs.get("transitionDuration") : 500;
 	if (Background._overlayAnim) Background._overlayAnim.stop();
 	let duration = transitionDuration;
-	if (_overlay$1.parentNode) {
-		if (parseFloat(_overlay$1.style.opacity) >= .99) duration = 1;
+	if (_overlay.parentNode) {
+		if (parseFloat(_overlay.style.opacity) >= .99) duration = 1;
 	} else {
-		_overlay$1.style.opacity = "0.01";
-		document.body.appendChild(_overlay$1);
+		_overlay.style.opacity = "0.01";
+		document.body.appendChild(_overlay);
 	}
-	const anim = animateElement(_overlay$1, { opacity: 1 }, duration, () => {
+	const anim = animateElement(_overlay, { opacity: 1 }, duration, () => {
 		callback();
 		if (Background._overlayAnim !== anim) return;
-		Background._overlayAnim = animateElement(_overlay$1, { opacity: .01 }, transitionDuration, () => {
-			if (_overlay$1.parentNode) _overlay$1.parentNode.removeChild(_overlay$1);
+		Background._overlayAnim = animateElement(_overlay, { opacity: .01 }, transitionDuration, () => {
+			if (_overlay.parentNode) _overlay.parentNode.removeChild(_overlay);
 		});
 	});
 	Background._overlayAnim = anim;
 }
-var _overlay$1, _container, _canvas$1, _ctx$5, Background;
+var _overlay, _container, _canvas$1, _ctx$5, Background;
 var init_Background = __esmMin((() => {
 	init_DBManager();
 	init_Client();
 	init_Configs();
 	init_PacketVerManager();
 	init_HtmlHelper();
-	_overlay$1 = document.createElement("div");
-	Object.assign(_overlay$1.style, {
+	_overlay = document.createElement("div");
+	Object.assign(_overlay.style, {
 		position: "absolute",
 		top: "0",
 		left: "0",
@@ -144663,7 +146337,7 @@ var init_Background = __esmMin((() => {
 		static resize(width, height) {
 			_canvas$1.width = width;
 			_canvas$1.height = height;
-			Object.assign(_overlay$1.style, {
+			Object.assign(_overlay.style, {
 				width: width + "px",
 				height: height + "px"
 			});
@@ -145661,66 +147335,82 @@ var init_Ground$1 = __esmMin((() => {
 }));
 // src/Renderer/SpriteAtlas.js
 /**
-* Pack every frame of a sprite file, tallest first, and upload it.
+* Pack a single sprite frame on demand (avoiding uploading 100-300 unused
+* animation frames when an idle merchant only renders a handful of frames).
 */
-function pack(spr) {
-	spr._atlasGeneration = _generation$4;
-	const placed = [];
-	const owned = [];
-	for (const atlas of [_index$1, _rgba]) {
-		const frames = [];
-		for (let i = 0; i < spr.frames.length; i++) {
-			const frame = spr.frames[i];
-			if (!frame || !!frame.type !== atlas.rgba) continue;
-			frame._atlas = null;
-			if (frame.data && frame.width > 0 && frame.height > 0) frames.push(frame);
-		}
-		if (!frames.length) continue;
-		frames.sort((a, b) => b.height - a.height || b.width - a.width);
-		const layers = /* @__PURE__ */ new Set();
-		const spots = [];
-		for (const frame of frames) {
-			const spot = atlas.place(frame.width + 2, frame.height + 2, layers);
-			if (!spot) continue;
-			spot.frame = frame;
-			spots.push(spot);
-			const size = atlas.size;
-			frame._atlas = {
-				rgba: atlas.rgba,
-				layer: spot.layer,
-				u0: (spot.x + 1) / size,
-				v0: (spot.y + 1) / size,
-				u1: (spot.x + 1 + frame.width) / size,
-				v1: (spot.y + 1 + frame.height) / size
-			};
-		}
-		let start = 0;
-		for (let i = 1; i <= spots.length; i++) if (i === spots.length || spots[i].layer !== spots[start].layer || spots[i].y !== spots[start].y) {
-			atlas.upload(spots.slice(start, i));
-			start = i;
-		}
-		if (layers.size) owned.push({
-			atlas,
-			layers
-		});
-		placed.push(...spots);
-	}
+function packFrame(spr, frame) {
 	const generation = _generation$4;
-	spr._atlasRelease = () => {
-		spr._atlasRelease = null;
-		spr._atlasGeneration = 0;
-		if (generation !== _generation$4) return;
-		for (const { atlas, layers } of owned) atlas.release(layers);
-		for (const spot of placed) spot.frame._atlas = null;
+	if (!frame || !frame.data || frame.width <= 0 || frame.height <= 0) {
+		if (frame) {
+			frame._atlas = null;
+			frame._atlasGen = generation;
+		}
+		return null;
+	}
+	let state = spr._atlasState;
+	if (!state || state.generation !== generation) {
+		state = {
+			generation,
+			indexLayers: /* @__PURE__ */ new Set(),
+			rgbaLayers: /* @__PURE__ */ new Set(),
+			frames: []
+		};
+		spr._atlasState = state;
+		spr._atlasGeneration = generation;
+		spr._atlasRelease = () => {
+			spr._atlasRelease = null;
+			spr._atlasState = null;
+			spr._atlasGeneration = 0;
+			if (generation !== _generation$4) return;
+			if (state.indexLayers.size && _index$1) _index$1.release(state.indexLayers);
+			if (state.rgbaLayers.size && _rgba) _rgba.release(state.rgbaLayers);
+			for (let i = 0; i < state.frames.length; ++i) {
+				state.frames[i]._atlas = null;
+				state.frames[i]._atlasGen = 0;
+			}
+		};
+	}
+	const atlas = frame.type ? _rgba : _index$1;
+	const layers = frame.type ? state.rgbaLayers : state.indexLayers;
+	const spot = atlas.place(frame.width + 2, frame.height + 2, layers);
+	if (!spot) {
+		frame._atlas = null;
+		frame._atlasGen = generation;
+		return null;
+	}
+	atlas.uploadFrame(frame, spot.layer, spot.x, spot.y);
+	const size = atlas.size;
+	const rect = {
+		rgba: atlas.rgba,
+		layer: spot.layer,
+		u0: (spot.x + 1) / size,
+		v0: (spot.y + 1) / size,
+		u1: (spot.x + 1 + frame.width) / size,
+		v1: (spot.y + 1 + frame.height) / size
 	};
+	frame._atlas = rect;
+	frame._atlasGen = generation;
+	state.frames.push(frame);
+	return rect;
 }
-var PALETTE_ROWS, UNIT_INDEX, UNIT_RGBA, UNIT_PALETTES, ArrayAtlas, _gl$7, _generation$4, _index$1, _rgba, _palettes, _paletteRows, _paletteNext, SpriteAtlas;
+var PALETTE_ROWS, UNIT_INDEX, UNIT_RGBA, UNIT_PALETTES, SHELF_BUCKETS, _uploadIndexBuf, _uploadRgbaBuf, ArrayAtlas, _gl$6, _generation$4, _index$1, _rgba, _palettes, _paletteRows, _paletteNext, SpriteAtlas;
 var init_SpriteAtlas = __esmMin((() => {
 	init_Graphics();
+	init_PerfProbe();
 	PALETTE_ROWS = 1024;
 	UNIT_INDEX = 5;
 	UNIT_RGBA = 6;
 	UNIT_PALETTES = 7;
+	SHELF_BUCKETS = [
+		32,
+		64,
+		128,
+		256,
+		512,
+		2048
+	];
+	_uploadIndexBuf = /* @__PURE__ */ new Uint8Array(65536);
+	_uploadRgbaBuf = /* @__PURE__ */ new Uint32Array(65536);
 	ArrayAtlas = class {
 		/**
 		* @param {WebGL2RenderingContext} gl
@@ -145739,9 +147429,8 @@ var init_SpriteAtlas = __esmMin((() => {
 			this.filter = null;
 			this.use = [];
 			this.layer = -1;
-			this.x = 0;
 			this.y = 0;
-			this.shelf = 0;
+			this.shelves = new Array(SHELF_BUCKETS.length).fill(null);
 			this.allocate(Math.min(layers, this.maxLayers));
 		}
 		/**
@@ -145771,6 +147460,7 @@ var init_SpriteAtlas = __esmMin((() => {
 			this.filter = null;
 			this.updateFilter();
 			if (old) {
+				const growT0 = PerfProbe.enabled ? performance.now() : 0;
 				const framebuffer = gl.createFramebuffer();
 				const previous = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);
 				gl.bindFramebuffer(gl.READ_FRAMEBUFFER, framebuffer);
@@ -145781,6 +147471,10 @@ var init_SpriteAtlas = __esmMin((() => {
 				gl.bindFramebuffer(gl.READ_FRAMEBUFFER, previous);
 				gl.deleteFramebuffer(framebuffer);
 				gl.deleteTexture(old);
+				if (PerfProbe.enabled) {
+					PerfProbe.endPhase(PerfProbe.PHASE.ATLAS_GROW, growT0);
+					PerfProbe.inc(PerfProbe.COUNTER.ATLAS_GROWS);
+				}
 			}
 			for (let i = this.capacity; i < layers; i++) this.use[i] = 0;
 			this.capacity = layers;
@@ -145822,13 +147516,11 @@ var init_SpriteAtlas = __esmMin((() => {
 				layer = newLayer;
 			}
 			this.layer = layer;
-			this.x = 0;
 			this.y = 0;
-			this.shelf = 0;
 			return true;
 		}
 		/**
-		* Find room for a w x h rectangle.
+		* Find room for a w x h rectangle using height-bucketed shelves.
 		*
 		* @param {Set} layers - the layers the file being packed is on; a layer
 		*   joins it (and is counted as used) as soon as the file has a frame on it
@@ -145836,70 +147528,101 @@ var init_SpriteAtlas = __esmMin((() => {
 		*/
 		place(w, h, layers) {
 			if (w > this.size || h > this.size) return null;
-			if (this.layer < 0 && !this.nextLayer()) return null;
-			if (this.x + w > this.size) {
-				this.y += this.shelf;
-				this.x = 0;
-				this.shelf = 0;
+			let bucket = SHELF_BUCKETS.length - 1;
+			for (let i = 0; i < SHELF_BUCKETS.length; ++i) if (h <= SHELF_BUCKETS[i]) {
+				bucket = i;
+				break;
 			}
-			if (this.y + h > this.size) {
+			const stripH = Math.min(this.size, Math.max(h, Math.min(SHELF_BUCKETS[bucket], this.size)));
+			let shelf = this.shelves[bucket];
+			if (shelf && shelf.x + w <= this.size && h <= shelf.height) {
+				const spotLayer = shelf.layer;
+				const spotX = shelf.x;
+				const spotY = shelf.y;
+				shelf.x += w;
+				if (!layers.has(spotLayer)) {
+					layers.add(spotLayer);
+					this.use[spotLayer]++;
+				}
+				return {
+					layer: spotLayer,
+					x: spotX,
+					y: spotY
+				};
+			}
+			if (this.layer < 0 || this.y + stripH > this.size) {
 				if (!this.nextLayer()) return null;
 			}
-			if (!layers.has(this.layer)) {
-				layers.add(this.layer);
-				this.use[this.layer]++;
-			}
-			const spot = {
+			shelf = {
 				layer: this.layer,
-				x: this.x,
-				y: this.y
+				x: w,
+				y: this.y,
+				height: stripH
 			};
-			this.x += w;
-			this.shelf = Math.max(this.shelf, h);
-			return spot;
+			this.y += stripH;
+			this.shelves[bucket] = shelf;
+			if (!layers.has(shelf.layer)) {
+				layers.add(shelf.layer);
+				this.use[shelf.layer]++;
+			}
+			return {
+				layer: shelf.layer,
+				x: 0,
+				y: shelf.y
+			};
 		}
 		/**
 		* A file on these layers was freed.
 		*/
 		release(layers) {
-			for (const layer of layers) if (--this.use[layer] === 0 && layer === this.layer) {
-				this.x = 0;
-				this.y = 0;
-				this.shelf = 0;
+			for (const layer of layers) if (--this.use[layer] === 0) {
+				for (let i = 0; i < this.shelves.length; ++i) if (this.shelves[i] && this.shelves[i].layer === layer) this.shelves[i] = null;
+				if (layer === this.layer) this.y = 0;
 			}
 		}
 		/**
-		* Copy one shelf of a file's frames to the GPU, with a copy of each
-		* frame's edge pixels around it, so sampling past its edge reads what
-		* CLAMP_TO_EDGE read on its own texture.
+		* Copy one frame to the GPU with a 1-px clamped border around it so sampling
+		* past its edge reads what CLAMP_TO_EDGE read on its own texture.
 		*
-		* @param {Array} spots - { frame, layer, x, y } on one shelf, left to right
+		* @param {object} frame
+		* @param {number} layer
+		* @param {number} x
+		* @param {number} y
 		*/
-		upload(spots) {
+		uploadFrame(frame, layer, x, y) {
 			const gl = this.gl;
-			const first = spots[0];
-			const last = spots[spots.length - 1];
-			const left = first.x;
-			const width = last.x + last.frame.width + 2 - left;
-			let height = 0;
-			for (const spot of spots) height = Math.max(height, spot.frame.height + 2);
-			const pixels = this.rgba ? new Uint32Array(width * height) : new Uint8Array(width * height);
-			for (const { frame, x } of spots) {
-				const fw = frame.width;
-				const fh = frame.height;
-				const src = this.rgba ? new Uint32Array(frame.data.buffer, frame.data.byteOffset, fw * fh) : frame.data;
-				const dx = x - left + 1;
-				for (let row = -1; row <= fh; row++) {
-					const srcRow = Math.min(Math.max(row, 0), fh - 1) * fw;
-					const dst = (row + 1) * width + dx;
-					pixels[dst - 1] = src[srcRow];
-					pixels.set(src.subarray(srcRow, srcRow + fw), dst);
-					pixels[dst + fw] = src[srcRow + fw - 1];
+			const fw = frame.width;
+			const fh = frame.height;
+			const width = fw + 2;
+			const height = fh + 2;
+			const needed = width * height;
+			let pixels;
+			if (this.rgba) {
+				if (_uploadRgbaBuf.length < needed) {
+					let cap = _uploadRgbaBuf.length;
+					while (cap < needed) cap *= 2;
+					_uploadRgbaBuf = new Uint32Array(cap);
 				}
+				pixels = _uploadRgbaBuf;
+			} else {
+				if (_uploadIndexBuf.length < needed) {
+					let cap = _uploadIndexBuf.length;
+					while (cap < needed) cap *= 2;
+					_uploadIndexBuf = new Uint8Array(cap);
+				}
+				pixels = _uploadIndexBuf;
+			}
+			const src = this.rgba ? new Uint32Array(frame.data.buffer, frame.data.byteOffset, fw * fh) : frame.data;
+			for (let row = -1; row <= fh; row++) {
+				const srcRow = Math.min(Math.max(row, 0), fh - 1) * fw;
+				const dst = (row + 1) * width + 1;
+				pixels[dst - 1] = src[srcRow];
+				pixels.set(src.subarray(srcRow, srcRow + fw), dst);
+				pixels[dst + fw] = src[srcRow + fw - 1];
 			}
 			gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
 			gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.texture);
-			gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, left, first.y, first.layer, width, height, 1, this.rgba ? gl.RGBA : gl.RED, gl.UNSIGNED_BYTE, this.rgba ? new Uint8Array(pixels.buffer) : pixels);
+			gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, x, y, layer, width, height, 1, this.rgba ? gl.RGBA : gl.RED, gl.UNSIGNED_BYTE, this.rgba ? new Uint8Array(pixels.buffer, 0, needed * 4) : pixels.subarray(0, needed));
 		}
 		destroy() {
 			if (this.texture) {
@@ -145908,7 +147631,7 @@ var init_SpriteAtlas = __esmMin((() => {
 			}
 		}
 	};
-	_gl$7 = null;
+	_gl$6 = null;
 	_generation$4 = 0;
 	_index$1 = null;
 	_rgba = null;
@@ -145932,16 +147655,16 @@ var init_SpriteAtlas = __esmMin((() => {
 		* @param {WebGL2RenderingContext} gl
 		*/
 		static init(gl) {
-			if (_gl$7 === gl) return;
+			if (_gl$6 === gl) return;
 			if (_index$1) {
 				_index$1.destroy();
 				_rgba.destroy();
 			}
-			if (_palettes) _gl$7.deleteTexture(_palettes);
-			_gl$7 = gl;
+			if (_palettes) _gl$6.deleteTexture(_palettes);
+			_gl$6 = gl;
 			_generation$4++;
 			_index$1 = new ArrayAtlas(gl, false, 2048, 8, 32);
-			_rgba = new ArrayAtlas(gl, true, 1024, 4, 32);
+			_rgba = new ArrayAtlas(gl, true, 2048, 4, 32);
 			_palettes = gl.createTexture();
 			gl.activeTexture(gl.TEXTURE0 + UNIT_PALETTES);
 			gl.bindTexture(gl.TEXTURE_2D, _palettes);
@@ -145960,7 +147683,7 @@ var init_SpriteAtlas = __esmMin((() => {
 		* new generation makes every sprite file pack itself again.
 		*/
 		static contextRestored() {
-			_gl$7 = null;
+			_gl$6 = null;
 			_index$1 = null;
 			_rgba = null;
 			_palettes = null;
@@ -145978,15 +147701,21 @@ var init_SpriteAtlas = __esmMin((() => {
 			};
 		}
 		/**
-		* Where a frame is in the atlas, packing its sprite file on first use.
+		* Where a frame is in the atlas, packing just this frame on first use.
 		*
 		* @param {object} spr - compiled sprite file
 		* @param {object} frame - one of spr.frames
 		* @returns {object|null} { rgba, layer, u0, v0, u1, v1 }, or null if it has no room
 		*/
 		static frame(spr, frame) {
-			if (spr._atlasGeneration !== _generation$4) pack(spr);
-			return frame._atlas || null;
+			if (frame._atlasGen === _generation$4) return frame._atlas;
+			const packT0 = PerfProbe.enabled ? performance.now() : 0;
+			const rect = packFrame(spr, frame);
+			if (PerfProbe.enabled) {
+				PerfProbe.endPhase(PerfProbe.PHASE.ATLAS_PACK, packT0);
+				PerfProbe.inc(PerfProbe.COUNTER.ATLAS_PACKS);
+			}
+			return rect;
 		}
 		/**
 		* The palette texture's row holding a palette, uploading it on first use.
@@ -145999,13 +147728,15 @@ var init_SpriteAtlas = __esmMin((() => {
 			const known = _paletteRows.get(texture);
 			if (known !== void 0) return known;
 			if (_paletteNext >= PALETTE_ROWS || !data || data.length < 1024) return -1;
-			const gl = _gl$7;
+			const palT0 = PerfProbe.enabled ? performance.now() : 0;
+			const gl = _gl$6;
 			const row = _paletteNext++;
 			gl.activeTexture(gl.TEXTURE0 + UNIT_PALETTES);
 			gl.bindTexture(gl.TEXTURE_2D, _palettes);
 			gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, row, 256, 1, gl.RGBA, gl.UNSIGNED_BYTE, data.length === 1024 ? data : data.subarray(0, 1024));
 			gl.activeTexture(gl.TEXTURE0);
 			_paletteRows.set(texture, row);
+			if (PerfProbe.enabled) PerfProbe.endPhase(PerfProbe.PHASE.ATLAS_PALETTE, palT0);
 			return row;
 		}
 		/**
@@ -146039,7 +147770,7 @@ var init_SpriteBatch$1 = __esmMin((() => {
 * @param {WebGL2RenderingContext} gl
 */
 function init$14(gl) {
-	_gl$6 = gl;
+	_gl$5 = gl;
 	_program$40 = WebGL_default.createShaderProgram(gl, SpriteBatch_default$1, SpriteBatch_default);
 	_quad = gl.createBuffer();
 	gl.bindBuffer(gl.ARRAY_BUFFER, _quad);
@@ -146092,7 +147823,7 @@ function init$14(gl) {
 * @param {number} first - index of the run's first sprite in the buffer
 */
 function pointInstances(first) {
-	const gl = _gl$6;
+	const gl = _gl$5;
 	const attribute = _program$40.attribute;
 	const base = first * STRIDE$1;
 	gl.vertexAttribPointer(attribute.aPositionZIndex, 4, gl.FLOAT, false, STRIDE$1, base);
@@ -146102,11 +147833,12 @@ function pointInstances(first) {
 	gl.vertexAttribPointer(attribute.aAngleDepthShadowCap, 4, gl.FLOAT, false, STRIDE$1, base + 64);
 	gl.vertexAttribPointer(attribute.aSource, 3, gl.FLOAT, false, STRIDE$1, base + 80);
 }
-var mat4$25, FLOATS, STRIDE$1, SOURCE_OWN, SOURCE_INDEX, SOURCE_RGBA, PALETTE_NONE, PALETTE_OWN, QUEUE_SHADOW, QUEUE_MAIN, Queue$2, Run, _gl$6, _program$40, _vao, _quad, _instanceBuffer$3, _upload, _active$4, _queues$2, _modelView$3, _viewModel, _projection, _fogColor, _frame, _glState, SpriteBatch;
+var mat4$25, FLOATS, STRIDE$1, SOURCE_OWN, SOURCE_INDEX, SOURCE_RGBA, PALETTE_NONE, PALETTE_OWN, QUEUE_SHADOW, QUEUE_MAIN, Queue$2, Run, _gl$5, _program$40, _vao, _quad, _instanceBuffer$3, _upload, _active$4, _queues$2, _modelView$3, _viewModel, _projection, _fogColor, _frame$1, _glState, SpriteBatch;
 var init_SpriteBatch = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
 	init_SpriteAtlas();
+	init_PerfProbe();
 	init_SpriteBatch$2();
 	init_SpriteBatch$1();
 	mat4$25 = gl_matrix_default.mat4;
@@ -146153,7 +147885,7 @@ var init_SpriteBatch = __esmMin((() => {
 			this.noCorrection = false;
 		}
 	};
-	_gl$6 = null;
+	_gl$5 = null;
 	_program$40 = null;
 	_vao = null;
 	_quad = null;
@@ -146165,7 +147897,7 @@ var init_SpriteBatch = __esmMin((() => {
 	_viewModel = /* @__PURE__ */ new Float32Array(16);
 	_projection = /* @__PURE__ */ new Float32Array(16);
 	_fogColor = /* @__PURE__ */ new Float32Array(3);
-	_frame = {
+	_frame$1 = {
 		fogUse: false,
 		fogNear: 0,
 		fogFar: 0,
@@ -146218,13 +147950,13 @@ var init_SpriteBatch = __esmMin((() => {
 			_modelView$3.set(modelView);
 			_projection.set(projection);
 			mat4$25.invert(_viewModel, _modelView$3);
-			_frame.fogUse = !!(fog.use && fog.exist);
-			_frame.fogNear = fog.near;
-			_frame.fogFar = fog.far;
+			_frame$1.fogUse = !!(fog.use && fog.exist);
+			_frame$1.fogNear = fog.near;
+			_frame$1.fogFar = fog.far;
 			_fogColor.set(fog.color);
-			_frame.zoom = zoom;
-			_frame.depthSlope = depthSlope;
-			_frame.rhwBias = rhwBias;
+			_frame$1.zoom = zoom;
+			_frame$1.depthSlope = depthSlope;
+			_frame$1.rhwBias = rhwBias;
 		}
 		/**
 		* Start recording.
@@ -146235,7 +147967,7 @@ var init_SpriteBatch = __esmMin((() => {
 		*/
 		static open(gl, state) {
 			if (!SpriteBatch.enabled || _active$4 || typeof gl.drawArraysInstanced !== "function") return false;
-			if (!_program$40 || _gl$6 !== gl) init$14(gl);
+			if (!_program$40 || _gl$5 !== gl) init$14(gl);
 			SpriteAtlas.init(gl);
 			SpriteAtlas.recyclePalettes();
 			_glState.depthTest = state.depthTest;
@@ -146288,7 +148020,7 @@ var init_SpriteBatch = __esmMin((() => {
 		* keep using them. Call from Renderer.onContextRestored.
 		*/
 		static contextRestored() {
-			_gl$6 = null;
+			_gl$5 = null;
 			_program$40 = null;
 			_vao = null;
 			_quad = null;
@@ -146349,24 +148081,33 @@ var init_SpriteBatch = __esmMin((() => {
 			const main = _queues$2[QUEUE_MAIN];
 			const total = shadow.count + main.count;
 			if (!_active$4 || !total) return 0;
-			const gl = _gl$6;
+			const gl = _gl$5;
 			const uniform = _program$40.uniform;
+			const perfOn = PerfProbe.enabled;
+			const upT0 = perfOn ? performance.now() : 0;
 			if (_upload.length < total * FLOATS) _upload = new Float32Array(total * FLOATS * 2);
 			_upload.set(shadow.data.subarray(0, shadow.count * FLOATS), 0);
 			_upload.set(main.data.subarray(0, main.count * FLOATS), shadow.count * FLOATS);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer$3);
 			gl.bufferData(gl.ARRAY_BUFFER, _upload, gl.STREAM_DRAW, 0, total * FLOATS);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.BATCH_UPLOAD, upT0);
+				PerfProbe.inc(PerfProbe.COUNTER.BATCH_SPRITES, main.count);
+				PerfProbe.inc(PerfProbe.COUNTER.BATCH_SHADOW_SPRITES, shadow.count);
+				PerfProbe.inc(PerfProbe.COUNTER.BATCH_RUNS, shadow.runCount + main.runCount);
+			}
+			const drawT0 = perfOn ? performance.now() : 0;
 			gl.useProgram(_program$40);
 			gl.bindVertexArray(_vao);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, _projection);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, _modelView$3);
 			gl.uniformMatrix4fv(uniform.uViewModelMat, false, _viewModel);
-			gl.uniform1f(uniform.uCameraZoom, _frame.zoom);
-			gl.uniform1f(uniform.uSpriteDepthSlope, _frame.depthSlope);
-			gl.uniform3fv(uniform.uSpriteRhwBias, _frame.rhwBias);
-			gl.uniform1i(uniform.uFogUse, _frame.fogUse);
-			gl.uniform1f(uniform.uFogNear, _frame.fogNear);
-			gl.uniform1f(uniform.uFogFar, _frame.fogFar);
+			gl.uniform1f(uniform.uCameraZoom, _frame$1.zoom);
+			gl.uniform1f(uniform.uSpriteDepthSlope, _frame$1.depthSlope);
+			gl.uniform3fv(uniform.uSpriteRhwBias, _frame$1.rhwBias);
+			gl.uniform1i(uniform.uFogUse, _frame$1.fogUse);
+			gl.uniform1f(uniform.uFogNear, _frame$1.fogNear);
+			gl.uniform1f(uniform.uFogFar, _frame$1.fogFar);
 			gl.uniform3fv(uniform.uFogColor, _fogColor);
 			gl.uniform1i(uniform.uDiffuse, 0);
 			gl.uniform1i(uniform.uPalette, 1);
@@ -146436,6 +148177,10 @@ var init_SpriteBatch = __esmMin((() => {
 			gl.bindVertexArray(null);
 			shadow.clear();
 			main.clear();
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.BATCH_DRAW, drawT0);
+				PerfProbe.inc(PerfProbe.COUNTER.BATCH_DRAWS, draws);
+			}
 			if (state.depthTest !== _glState.depthTest) {
 				_glState.depthTest = state.depthTest;
 				if (state.depthTest) gl.enable(gl.DEPTH_TEST);
@@ -146465,13 +148210,15 @@ var init_SpriteRenderer$1 = __esmMin((() => {
 * Render in 3D mode
 */
 function RenderCanvas3D(isBlendModeOne) {
-	if (!this.image.texture || !this.color[3]) return;
+	if (!this.color[3]) return;
 	if (SpriteBatch.active) {
+		if (!this.image.texture && !(this.image.frame && this.image.spr)) return;
 		RecordCanvas3D.call(this, isBlendModeOne);
 		return;
 	}
+	if (!this.image.texture) return;
 	const uniform = _program$39.uniform;
-	const gl = _gl$5;
+	const gl = _gl$4;
 	const use_pal = this.image.palette !== null;
 	if (isBlendModeOne) gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
 	else if (isBlendModeOne === false) gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -146528,7 +148275,7 @@ function RecordCanvas3D(isBlendModeOne) {
 	let paletteRow = palette ? SpriteBatch.PALETTE_OWN : SpriteBatch.PALETTE_NONE;
 	let layer = 0;
 	let u0 = 0, v0 = 0, u1 = 1, v1 = 1;
-	if (image.frame && image.spr && image.frame.texture === texture) {
+	if (image.frame && image.spr && (texture === null || image.frame._texture === texture || image.frame.texture === texture)) {
 		const rect = SpriteBatch.atlasFor(image.spr, image.frame);
 		if (rect && rect.rgba === !palette) {
 			source = rect.rgba ? SpriteBatch.SOURCE_RGBA : SpriteBatch.SOURCE_INDEX;
@@ -146545,10 +148292,11 @@ function RecordCanvas3D(isBlendModeOne) {
 					palette = null;
 				}
 			}
-		}
+		} else if (texture === null && image.frame.width > 0 && image.frame.height > 0) texture = image.frame.texture;
 	}
 	image.frame = null;
 	image.spr = null;
+	if (source === SpriteBatch.SOURCE_OWN && !texture) return;
 	const data = SpriteBatch.record(this.shadowQueue ? SpriteBatch.SHADOW : SpriteBatch.MAIN, texture, palette, image.size[0], image.size[1], _blendOne, _depthTest, _depthMask, !!this.disableDepthCorrection);
 	let o = SpriteBatch.offset;
 	data[o++] = this.position[0];
@@ -146717,13 +148465,13 @@ function setDepth(depthTest, depthMask) {
 	if (_depthTest !== depthTest) {
 		_depthTest = depthTest;
 		if (direct) {
-			if (depthTest) _gl$5.enable(_gl$5.DEPTH_TEST);
-			else _gl$5.disable(_gl$5.DEPTH_TEST);
+			if (depthTest) _gl$4.enable(_gl$4.DEPTH_TEST);
+			else _gl$4.disable(_gl$4.DEPTH_TEST);
 		}
 	}
 	if (_depthMask !== depthMask) {
 		_depthMask = depthMask;
-		if (direct) _gl$5.depthMask(depthMask);
+		if (direct) _gl$4.depthMask(depthMask);
 	}
 }
 /**
@@ -146731,12 +148479,12 @@ function setDepth(depthTest, depthMask) {
 * the bound texture.
 */
 function syncAfterBatch() {
-	_gl$5.useProgram(_program$39);
-	_gl$5.activeTexture(_gl$5.TEXTURE0);
+	_gl$4.useProgram(_program$39);
+	_gl$4.activeTexture(_gl$4.TEXTURE0);
 	_texture$7 = null;
 	_groupId++;
 }
-var mat4$24, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$39, _buffer$22, _ctx$4, _gl$5, _groupId, _lastGroupId, _shadow, _unlit, _litColor, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$7, _usepal, _pos$9, _matrix$7, _size$8, _offset, SpriteRenderer;
+var mat4$24, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$39, _buffer$22, _ctx$4, _gl$4, _groupId, _lastGroupId, _shadow, _unlit, _litColor, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$7, _usepal, _pos$9, _matrix$7, _size$8, _offset, SpriteRenderer;
 var init_SpriteRenderer = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -146781,7 +148529,7 @@ var init_SpriteRenderer = __esmMin((() => {
 	_program$39 = null;
 	_buffer$22 = null;
 	_ctx$4 = null;
-	_gl$5 = null;
+	_gl$4 = null;
 	_groupId = 0;
 	_lastGroupId = 0;
 	_shadow = null;
@@ -146805,7 +148553,7 @@ var init_SpriteRenderer = __esmMin((() => {
 	_offset = /* @__PURE__ */ new Float32Array(2);
 	SpriteRenderer = class {
 		static get gl() {
-			return _gl$5;
+			return _gl$4;
 		}
 		static get is2D() {
 			return this.render === RenderCanvas2D;
@@ -146986,7 +148734,7 @@ var init_SpriteRenderer = __esmMin((() => {
 			this.render = RenderCanvas3D;
 			this.xSize = 5;
 			this.ySize = 5;
-			_gl$5 = gl;
+			_gl$4 = gl;
 			_depthMask = true;
 			_groupId++;
 		}
@@ -147030,7 +148778,7 @@ var init_SpriteRenderer = __esmMin((() => {
 		* @param {function} execute function with this parameters before restore gl state.
 		*/
 		static runWithDepth(depthTest, depthMask, depthCorrection, fn) {
-			if (!_gl$5) {
+			if (!_gl$4) {
 				fn();
 				return;
 			}
@@ -154818,7 +156566,7 @@ function normalize3(v) {
 * Camera.modelView (the view matrix); the per-instance world is composed on top.
 */
 function render$9(gl, modelView, projection, normalMat, fog, light, tick) {
-	_gl$4 = gl;
+	_gl$3 = gl;
 	if (_instances.length === 0 || !light) return;
 	if (!_program$34) init$10(gl);
 	for (const path in _types) {
@@ -155110,8 +156858,8 @@ function detach(inst) {
 	if (idx !== -1) _instances.splice(idx, 1);
 	const type = _types[inst.path];
 	if (type && type.refcount > 0) type.refcount--;
-	if (inst.emblemTex && _gl$4) {
-		_gl$4.deleteTexture(inst.emblemTex);
+	if (inst.emblemTex && _gl$3) {
+		_gl$3.deleteTexture(inst.emblemTex);
 		inst.emblemTex = null;
 	}
 	inst.entity = null;
@@ -155201,7 +156949,7 @@ function clear$1() {
 	for (let i = 0; i < insts.length; i++) detach(insts[i]);
 	_poseCache = {};
 }
-var mat3$1, mat4$18, ALPHA_REF, _phaseDiffuse, _phaseAmbient, _phaseEnv, _gr2FlagDiffuse, _gr2EmpDiffuse, _gr2EmpAmbient, _gr2FlagAmbient, GR2_ROSTER, _program$34, _gl$4, _types, _missing$1, _instances, _poseCache, _dbgCellTile, _dbgTileInst, _dbgCellInited, _debugCell, BASE_SPHERE_HALF_EXTENT, _readyPromise, _mv, _mvp, _nmat, _lightView, _clip, CULL_MARGIN, CLIP_W_EPS, DIR_STEP_DEG, FADE$5, TEX_MISSING_PX, TEX_GREY_PX, A4_NIBBLE_EXPAND, _emblemCanvas, GR2_VERTEX_STRIDE, GR2_VERTEX_LAYOUT, GR2ModelRenderer_default;
+var mat3$1, mat4$18, ALPHA_REF, _phaseDiffuse, _phaseAmbient, _phaseEnv, _gr2FlagDiffuse, _gr2EmpDiffuse, _gr2EmpAmbient, _gr2FlagAmbient, GR2_ROSTER, _program$34, _gl$3, _types, _missing$1, _instances, _poseCache, _dbgCellTile, _dbgTileInst, _dbgCellInited, _debugCell, BASE_SPHERE_HALF_EXTENT, _readyPromise, _mv, _mvp, _nmat, _lightView, _clip, CULL_MARGIN, CLIP_W_EPS, DIR_STEP_DEG, FADE$5, TEX_MISSING_PX, TEX_GREY_PX, A4_NIBBLE_EXPAND, _emblemCanvas, GR2_VERTEX_STRIDE, GR2_VERTEX_LAYOUT, GR2ModelRenderer_default;
 var init_GR2ModelRenderer = __esmMin((() => {
 	init_Client();
 	init_gl_matrix();
@@ -155261,7 +157009,7 @@ var init_GR2ModelRenderer = __esmMin((() => {
 		treasurebox_2: "emp"
 	};
 	_program$34 = null;
-	_gl$4 = null;
+	_gl$3 = null;
 	_types = {};
 	_missing$1 = {};
 	_instances = [];
@@ -207911,22 +209659,22 @@ var init_PacketRegister = __esmMin((() => {
 * Initialize to get keys for packet encryption
 */
 function Init$13() {
-	_available$1 = false;
+	_available$2 = false;
 	const packetKeys = Configs.get("packetKeys");
 	if (!packetKeys) return;
 	if (packetKeys instanceof Array) {
-		_available$1 = true;
+		_available$2 = true;
 		_keys$1.set(packetKeys);
 	} else {
 		let date, key;
 		if (typeof packetKeys === "number") date = packetKeys;
 		else date = Configs.get("packetver");
 		for (key in KeysTable) if (date >= key) {
-			_available$1 = true;
+			_available$2 = true;
 			_keys$1.set(KeysTable[key]);
 		}
 	}
-	if (_available$1) console.log("%c[PACKETCRYPT] Encrypt sent packets using keys", "color:#007000", _keys$1);
+	if (_available$2) console.log("%c[PACKETCRYPT] Encrypt sent packets using keys", "color:#007000", _keys$1);
 }
 /**
 * Encrypt header using keys
@@ -207934,7 +209682,7 @@ function Init$13() {
 * @param {DataView} view
 */
 function Process(view) {
-	if (_available$1) {
+	if (_available$2) {
 		let cmd = view.getInt16(0, true);
 		_keys$1[0] = imul(_keys$1[0], _keys$1[1]) + _keys$1[2] & 0xffffffff;
 		cmd ^= _keys$1[0] >> 16 & 32767;
@@ -207948,13 +209696,13 @@ function Reset() {
 	_keys$1[0] = 0;
 	_keys$1[1] = 0;
 	_keys$1[2] = 0;
-	_available$1 = false;
+	_available$2 = false;
 }
-var _keys$1, _available$1, KeysTable, imul, PacketCrypt_default;
+var _keys$1, _available$2, KeysTable, imul, PacketCrypt_default;
 var init_PacketCrypt = __esmMin((() => {
 	init_Configs();
 	_keys$1 = /* @__PURE__ */ new Uint32Array(3);
-	_available$1 = false;
+	_available$2 = false;
 	KeysTable = {
 		20101123: [
 			0x49357d72,
@@ -211248,323 +212996,6 @@ var init_ServiceOptions = __esmMin((() => {
 	_values = clientDefaults();
 	_ownMinEffect = !!_values.get(TT.TT_MIN_EFFECT_ON_OFF);
 }));
-// src/Core/PerfProbe.js
-/**
-* Percentile of a sorted array
-*
-* @param {Float32Array|Array} sorted ascending
-* @param {number} p 0..100
-* @return {number}
-*/
-function percentile(sorted, p) {
-	if (!sorted.length) return 0;
-	const index = Math.min(sorted.length - 1, Math.ceil(p / 100 * sorted.length) - 1);
-	return sorted[Math.max(0, index)];
-}
-/**
-* avg / p50 / p95 / p99 / max of the first `count` values
-*
-* @param {Float32Array|Uint32Array} values
-* @param {number} count
-* @return {object}
-*/
-function summarize(values, count) {
-	const sorted = Float64Array.from(values.subarray(0, count)).sort();
-	let sum = 0;
-	for (let i = 0; i < count; ++i) sum += sorted[i];
-	const round = (v) => Math.round(v * 100) / 100;
-	return {
-		avg: round(count ? sum / count : 0),
-		p50: round(percentile(sorted, 50)),
-		p95: round(percentile(sorted, 95)),
-		p99: round(percentile(sorted, 99)),
-		max: round(count ? sorted[count - 1] : 0)
-	};
-}
-/**
-* Record a slow frame: the gap since the previous frame started, up to the
-* end of this frame's work
-*
-* @param {number} interval ms since the previous frame started
-* @param {number} work ms spent in this frame
-* @param {number} draws draw calls in this frame
-*/
-function logSlow(interval, work, draws) {
-	_slowTotal++;
-	if (_slow.length >= MAX_SLOW) return;
-	const start = _frameTime - interval;
-	_slow.push({
-		at: Math.round(start),
-		frameMs: Math.round(interval * 10) / 10,
-		workMs: Math.round(work * 10) / 10,
-		draws
-	});
-	try {
-		performance.measure("roPerf slow frame", {
-			start,
-			end: performance.now()
-		});
-	} catch (_e) {}
-}
-/**
-* Wrap the context's draw calls to count them
-*
-* @param {WebGLRenderingContext} gl
-*/
-function wrapContext(gl) {
-	for (const name of DRAW_CALLS) {
-		const original = gl[name];
-		if (typeof original !== "function") continue;
-		const countArg = name === "drawArrays" || name === "drawArraysInstanced" ? 2 : name === "drawRangeElements" ? 3 : 1;
-		const instanceArg = name === "drawArraysInstanced" ? 3 : name === "drawElementsInstanced" ? 4 : -1;
-		gl[name] = function() {
-			_frameDraws++;
-			const instances = instanceArg < 0 ? 1 : arguments[instanceArg] | 0;
-			_frameVertices += (arguments[countArg] | 0) * instances;
-			return original.apply(gl, arguments);
-		};
-	}
-}
-/**
-* Build the overlay element
-*/
-function makeOverlay() {
-	_overlay = document.createElement("div");
-	_overlay.id = "roPerfOverlay";
-	_overlay.style.cssText = "position:fixed;top:4px;right:4px;z-index:100000;pointer-events:none;font:11px/1.3 monospace;color:#cfc;background:rgba(0,0,0,0.6);padding:3px 6px;white-space:pre;";
-	document.body.appendChild(_overlay);
-	_overlayTimer = setInterval(updateOverlay, 500);
-}
-/**
-* Refresh the overlay from the last second of frames
-*/
-function updateOverlay() {
-	if (!_overlay) return;
-	const now = performance.now();
-	let frames = 0;
-	let work = 0;
-	let worst = 0;
-	let draws = 0;
-	let elapsed = 0;
-	for (let k = _total - 1; k >= Math.max(0, _total - MAX_FRAMES) && elapsed < 1e3; --k) {
-		const i = k % MAX_FRAMES;
-		frames++;
-		elapsed += _interval[i];
-		work += _work[i];
-		draws += _draws[i];
-		worst = Math.max(worst, _interval[i]);
-	}
-	const last = _marks.maps[_marks.maps.length - 1];
-	_overlay.textContent = (frames ? Math.round(frames * 1e3 / Math.max(elapsed, 1)) : 0) + " fps  " + (frames ? (elapsed / frames).toFixed(1) : "-") + " ms (max " + worst.toFixed(0) + ")\nwork " + (frames ? (work / frames).toFixed(1) : "-") + " ms  draws " + (frames ? Math.round(draws / frames) : 0) + "\n" + (last ? last.map + " load " + Math.round(last.loadMs) + " ms" : "") + (_marks.login !== null ? "  login " + Math.round(_marks.login) + " ms" : "") + (now - _lastFrameStart > 1e3 ? "\n(no frames)" : "");
-}
-var MAX_FRAMES, HITCH_MS, SLOW_MS, MAX_SLOW, DRAW_CALLS, _interval, _work, _draws, _total, _pending$4, _windowStart, _frameStart, _frameTime, _lastFrameStart, _frameDraws, _frameVertices, _totalVertices, _gl$3, _overlay, _overlayTimer, _overlayWanted, _mapStart, _mapName$6, _mapReady, _slow, _slowTotal, _marks, PerfProbe;
-var init_PerfProbe = __esmMin((() => {
-	init_Configs();
-	MAX_FRAMES = 36e3;
-	HITCH_MS = 50;
-	SLOW_MS = 33;
-	MAX_SLOW = 1e3;
-	DRAW_CALLS = [
-		"drawArrays",
-		"drawElements",
-		"drawArraysInstanced",
-		"drawElementsInstanced",
-		"drawRangeElements"
-	];
-	_interval = new Float32Array(MAX_FRAMES);
-	_work = new Float32Array(MAX_FRAMES);
-	_draws = new Uint32Array(MAX_FRAMES);
-	_total = 0;
-	_pending$4 = 0;
-	_windowStart = 0;
-	_frameStart = 0;
-	_frameTime = 0;
-	_lastFrameStart = 0;
-	_frameDraws = 0;
-	_frameVertices = 0;
-	_totalVertices = 0;
-	_gl$3 = null;
-	_overlay = null;
-	_overlayTimer = 0;
-	_overlayWanted = true;
-	_mapStart = 0;
-	_mapName$6 = "";
-	_mapReady = 0;
-	_slow = [];
-	_slowTotal = 0;
-	_marks = {
-		login: null,
-		maps: []
-	};
-	PerfProbe = class PerfProbe {
-		/**
-		* @type {boolean} set by the first attach() when the configuration has
-		* `perfProbe: true`
-		*/
-		static enabled = false;
-		/**
-		* Called by Renderer.init: switch the probe on if the configuration asks
-		* for it, and count draw calls on this context (once per context)
-		*
-		* @param {WebGLRenderingContext} gl
-		*/
-		static attach(gl) {
-			if (!PerfProbe.enabled) {
-				if (!Configs.get("perfProbe", false)) return;
-				PerfProbe.enabled = true;
-				PerfProbe.reset();
-			}
-			if (!gl || _gl$3 === gl) return;
-			_gl$3 = gl;
-			wrapContext(gl);
-			if (!_overlay && _overlayWanted) makeOverlay();
-		}
-		/**
-		* Called by the render loop before a frame's work
-		*
-		* @param {number} now rAF timestamp
-		*/
-		static frameStart(now) {
-			_frameStart = performance.now();
-			_frameTime = now;
-			_pending$4 = _lastFrameStart ? now - _lastFrameStart : 0;
-			_lastFrameStart = now;
-			_frameDraws = 0;
-			_frameVertices = 0;
-		}
-		/**
-		* Called by the render loop after a frame's work
-		*/
-		static frameEnd() {
-			if (!_frameStart) return;
-			if (_pending$4 > 0) {
-				const i = _total % MAX_FRAMES;
-				_interval[i] = _pending$4;
-				_work[i] = performance.now() - _frameStart;
-				_draws[i] = _frameDraws;
-				_totalVertices += _frameVertices;
-				if (_pending$4 > SLOW_MS) logSlow(_pending$4, _work[i], _frameDraws);
-				_total++;
-				_pending$4 = 0;
-			}
-			if (_mapReady) {
-				const map = _marks.maps[_marks.maps.length - 1];
-				map.firstFrameMs = Math.round((performance.now() - _mapStart) * 10) / 10;
-				_mapReady = 0;
-			}
-		}
-		/**
-		* A map started loading
-		*
-		* @param {string} name
-		*/
-		static mapStart(name) {
-			_mapStart = performance.now();
-			_mapName$6 = name;
-			_lastFrameStart = 0;
-		}
-		/**
-		* Called by Renderer.stop: the pause until the loop starts again is not a
-		* frame, so the first frame after it only sets the clock
-		*/
-		static stop() {
-			_lastFrameStart = 0;
-			_pending$4 = 0;
-		}
-		/**
-		* A map finished loading and is about to be drawn
-		*/
-		static mapReady() {
-			if (!_mapStart) return;
-			_marks.maps.push({
-				map: _mapName$6,
-				loadMs: Math.round((performance.now() - _mapStart) * 10) / 10,
-				firstFrameMs: null
-			});
-			_mapReady = 1;
-		}
-		/**
-		* The login window was shown; the first time is the startup time
-		*/
-		static loginShown() {
-			if (_marks.login === null) _marks.login = Math.round(performance.now());
-		}
-		/**
-		* Start a new measurement window: frames, slow frames and map marks.
-		* The login mark is kept, since it is the startup time and happens once.
-		*/
-		static reset() {
-			_total = 0;
-			_pending$4 = 0;
-			_lastFrameStart = 0;
-			_totalVertices = 0;
-			_slow.length = 0;
-			_slowTotal = 0;
-			_marks.maps.length = 0;
-			_mapReady = 0;
-			_windowStart = performance.now();
-			try {
-				performance.clearMeasures("roPerf slow frame");
-			} catch (_e) {}
-		}
-		/**
-		* Frame statistics since the last reset
-		*
-		* @return {object}
-		*/
-		static stats() {
-			const seconds = (performance.now() - _windowStart) / 1e3;
-			const kept = Math.min(_total, MAX_FRAMES);
-			const draws = summarize(_draws, kept);
-			let hitches = 0;
-			let drawing = 0;
-			for (let i = 0; i < kept; ++i) {
-				drawing += _interval[i];
-				if (_interval[i] > HITCH_MS) hitches++;
-			}
-			const memory = performance.memory;
-			return {
-				frames: _total,
-				kept,
-				seconds: Math.round(seconds * 10) / 10,
-				drawingSeconds: Math.round(drawing / 100) / 10,
-				fps: kept ? Math.round(kept * 1e3 / Math.max(drawing, .001) * 10) / 10 : 0,
-				frameMs: summarize(_interval, kept),
-				workMs: summarize(_work, kept),
-				drawCalls: draws,
-				verticesPerFrame: _total ? Math.round(_totalVertices / _total) : 0,
-				hitches,
-				slowFrames: _slowTotal,
-				heapMB: memory ? Math.round(memory.usedJSHeapSize / 1048576) : null,
-				marks: JSON.parse(JSON.stringify(_marks))
-			};
-		}
-		/**
-		* The first 1000 frames slower than 33 ms since the last reset: when the
-		* gap started (performance.now() time), its length, and the frame's work
-		* and draws. stats().slowFrames counts them all.
-		*
-		* @return {Array}
-		*/
-		static slowFrames() {
-			return _slow.slice();
-		}
-		/**
-		* Show or hide the overlay
-		*
-		* @param {boolean} show
-		*/
-		static overlay(show) {
-			_overlayWanted = !!show;
-			if (show && !_overlay && _gl$3) makeOverlay();
-			else if (!show && _overlay) {
-				clearInterval(_overlayTimer);
-				_overlay.remove();
-				_overlay = null;
-			}
-		}
-	};
-}));
 // src/DB/Status/StatusConst.js
 var StatusConst_default;
 var init_StatusConst = __esmMin((() => {
@@ -213474,7 +214905,7 @@ function validate() {
 /**
 * Pressed cancel, client send "255" as value
 */
-function cancel$1() {
+function cancel$2() {
 	NpcMenu.onSelectMenu(_ownerID, 255);
 }
 /**
@@ -213512,7 +214943,7 @@ var init_NpcMenu = __esmMin((() => {
 		const okBtn = root.querySelector(".ok");
 		if (okBtn) okBtn.addEventListener("click", () => validate());
 		const cancelBtn = root.querySelector(".cancel");
-		if (cancelBtn) cancelBtn.addEventListener("click", () => cancel$1());
+		if (cancelBtn) cancelBtn.addEventListener("click", () => cancel$2());
 		this._host.style.top = `${Math.max(376, Renderer.height / 2 + 76)}px`;
 		this._host.style.left = `${Math.max(Renderer.width / 3, 20)}px`;
 		this.draggable();
@@ -213549,7 +214980,7 @@ var init_NpcMenu = __esmMin((() => {
 				validate();
 				break;
 			case KEYS.ESCAPE:
-				cancel$1();
+				cancel$2();
 				break;
 			case KEYS.UP: {
 				const divs = content.querySelectorAll("div[data-index]");
@@ -214102,6 +215533,491 @@ var init_History = __esmMin((() => {
 		this.index = 0;
 	};
 }));
+// src/DB/TipBox/TipBoxManager.js
+/**
+* TipBoxEntry
+*
+* @return {object}
+*/
+function newEntry() {
+	return {
+		title: "",
+		randomEligible: false,
+		bitmapName: "",
+		paragraphs: [],
+		images: [],
+		searchable: true,
+		imageCell: 0,
+		imageScalePercent: 0
+	};
+}
+/**
+* wasmoon gives Lua strings as bytes in the client's codepage. Text (titles,
+* pages) is read in the player's codepage; file names in the GRF's.
+*
+* @param {*} value
+* @param {?string} [charset] - null for the GRF's
+*/
+function luaString$1(value, charset = null) {
+	if (value === void 0 || value === null) return "";
+	return typeof value === "string" ? value : CodepageManager.decode(value, charset);
+}
+/** lua_tonumber: 0 for what is not a number */
+function luaNumber(value) {
+	const number = Number(value);
+	return Number.isFinite(number) ? number : 0;
+}
+function loadFile$1(path) {
+	return new Promise((resolve, reject) => Client.loadFile(path, resolve, reject));
+}
+/**
+* A title up to its '#' (TrimAt)
+*
+* @param {string} title
+* @return {string}
+*/
+function trimTitle(title) {
+	const at = title.indexOf("#");
+	return at === -1 ? title : title.slice(0, at);
+}
+var IMAGE_AREA, TIP_IMAGE, INTERFACE_FOLDER, TIPBOX_FILES, TIPBOX_FUNCTIONS, textString, TipBoxManager, luaFunctions;
+var init_TipBoxManager = __esmMin((() => {
+	init_Client();
+	init_CodepageManager();
+	init_LuaRuntime();
+	IMAGE_AREA = Object.freeze({
+		width: 240,
+		height: 320,
+		top: 17
+	});
+	TIP_IMAGE = Object.freeze({
+		BITMAP: 0,
+		SPRITE: 1,
+		NONE: 2
+	});
+	INTERFACE_FOLDER = new Uint8Array([
+		192,
+		175,
+		192,
+		250,
+		192,
+		206,
+		197,
+		205,
+		198,
+		228,
+		192,
+		204,
+		189,
+		186
+	]);
+	TIPBOX_FILES = ["System/tipbox.lua", "System/tipbox.lub"];
+	TIPBOX_FUNCTIONS = [
+		"AddTip",
+		"AddImgcoord",
+		"AddPageEx",
+		"AddPage",
+		"AddIsTag"
+	];
+	textString = (value) => luaString$1(value, TipBoxManager.textCharset);
+	TipBoxManager = {
+		/** m_entries, by tip id (a std::map: walked in id order) */
+		entries: /* @__PURE__ */ new Map(),
+		/** m_randomList: the last random draw's or search's tip ids */
+		results: [],
+		currentTipId: 0,
+		currentEntry: newEntry(),
+		/** the highest tip id AddTip was given: chat tip tags past it are not shown */
+		maxTipId: 0,
+		paragraphIndex: 0,
+		/** m_image: where Sub7ACF50 laid out the current tip's image */
+		image: {
+			kind: TIP_IMAGE.NONE,
+			path: "",
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			scale: 1,
+			clipX: 0,
+			clipY: 0
+		},
+		loaded: false,
+		/** The codepage titles and pages are read in (DB.userCharpage) */
+		textCharset: null,
+		/** Counts the client data the tips were read from: caches keyed to it */
+		generation: 0,
+		/** @type {Promise<boolean>|null} */
+		_loading: null
+	};
+	luaFunctions = {
+		AddTip(...args) {
+			const [id, title, flag, bitmapName] = args.slice(-4);
+			if (luaNumber(id) === 0) return false;
+			const tipId = Math.trunc(luaNumber(id));
+			TipBoxManager.maxTipId = Math.max(TipBoxManager.maxTipId, tipId);
+			const entry = TipBoxManager.entry(tipId);
+			entry.title = textString(title);
+			entry.randomEligible = Math.trunc(luaNumber(flag)) === 1;
+			entry.bitmapName = luaString$1(bitmapName);
+			return true;
+		},
+		AddImgcoord(...args) {
+			const [id, cell, scalePercent] = args.slice(-3).map(luaNumber);
+			const entry = TipBoxManager.entry(Math.trunc(id));
+			entry.imageCell = Math.trunc(cell);
+			entry.imageScalePercent = Math.trunc(scalePercent);
+			return true;
+		},
+		AddPageEx(...args) {
+			const [id, kind, blink, fromX, fromY, toX, toY, duration] = args.slice(-8).map(luaNumber);
+			if (Math.trunc(kind) !== -1 && Math.trunc(id) > 0) TipBoxManager.entry(Math.trunc(id)).images.push({
+				kind: Math.trunc(kind),
+				blink: Math.trunc(blink),
+				fromX: Math.trunc(fromX),
+				fromY: Math.trunc(fromY),
+				toX: Math.trunc(toX),
+				toY: Math.trunc(toY),
+				duration
+			});
+			return true;
+		},
+		AddPage(...args) {
+			const [id, text] = args.slice(-2);
+			TipBoxManager.entry(Math.trunc(luaNumber(id))).paragraphs.push(textString(text).replace(/\\n/g, "\n"));
+			return true;
+		},
+		AddIsTag(...args) {
+			const [id, searchable] = args.slice(-2).map(luaNumber);
+			TipBoxManager.entry(Math.trunc(id)).searchable = Math.trunc(searchable) !== 0;
+			return true;
+		}
+	};
+	/**
+	* The entry for a tip id, made when missing (std::map::operator[])
+	*
+	* @param {number} id
+	* @return {object}
+	*/
+	TipBoxManager.entry = function entry(id) {
+		let tip = this.entries.get(id);
+		if (!tip) {
+			tip = newEntry();
+			this.entries.set(id, tip);
+		}
+		return tip;
+	};
+	/**
+	* GetTip: a missing tip is an empty one
+	*
+	* @param {number} id
+	* @return {object}
+	*/
+	TipBoxManager.getTip = function getTip(id) {
+		return this.entries.get(id) || newEntry();
+	};
+	/**
+	* CTipBoxMgr::RegisterLuaFunctions, once per client data: true when the tips
+	* are loaded
+	*
+	* @param {object} [lua] - a wasmoon engine, the DB Lua VM by default
+	* @param {{charset?: string}} [options] - the codepage of the tips' text
+	* @return {Promise<boolean>}
+	*/
+	TipBoxManager.load = function load(lua, { charset = null } = {}) {
+		if (!this._loading) {
+			this.textCharset = charset;
+			this._loading = this._run(lua).then((ok) => this.loaded = ok, (error) => {
+				console.error("[TipBox] load error", error);
+				return false;
+			});
+		}
+		return this._loading;
+	};
+	TipBoxManager._run = async function run(lua$1 = lua) {
+		if (!lua$1) return false;
+		let name = null;
+		let buffer = null;
+		for (const path of TIPBOX_FILES) {
+			buffer = await loadFile$1(path).catch(() => null);
+			if (buffer) {
+				name = path.split("/").pop();
+				break;
+			}
+		}
+		if (!buffer) return false;
+		for (const fn of TIPBOX_FUNCTIONS) lua$1.ctx[fn] = luaFunctions[fn];
+		lua$1.mountFile(name, buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer);
+		try {
+			await lua$1.doFile(name);
+			const message = lua$1.doStringSync(`
+			local ok, message = main()
+			if not ok then
+				return tostring(message)
+			end
+			return nil
+		`);
+			if (message) {
+				console.error("[TipBox] error found :" + luaString$1(message));
+				return false;
+			}
+		} finally {
+			lua$1.unmountFile(name);
+			lua$1.doStringSync(`tbl = nil main = nil iSupport = nil`);
+			for (const fn of TIPBOX_FUNCTIONS) lua$1.ctx[fn] = void 0;
+		}
+		return this.entries.size > 0;
+	};
+	/**
+	* Forget the tips, for another server's client data
+	*/
+	TipBoxManager.reset = function reset() {
+		this.entries = /* @__PURE__ */ new Map();
+		this.results = [];
+		this.currentTipId = 0;
+		this.currentEntry = newEntry();
+		this.maxTipId = 0;
+		this.paragraphIndex = 0;
+		this.image = {
+			kind: TIP_IMAGE.NONE,
+			path: "",
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			scale: 1,
+			clipX: 0,
+			clipY: 0
+		};
+		this.loaded = false;
+		this.textCharset = null;
+		this._loading = null;
+		this.generation++;
+	};
+	/**
+	* SelectTip: page 1 of that tip, its image laid out; an unknown id keeps the
+	* tip shown
+	*
+	* @param {number} id
+	* @param {function} [imageSize] - (path, kind) => {width, height} or null, for the layout
+	*/
+	TipBoxManager.selectTip = function selectTip(id, imageSize) {
+		this.paragraphIndex = 0;
+		const tip = this.entries.get(id);
+		if (tip) {
+			this.currentTipId = id;
+			this.currentEntry = tip;
+		}
+		this.layoutImage(imageSize);
+	};
+	/**
+	* SelectRandomTip: one of the tips below 1000 that may be drawn at random
+	*
+	* @param {function} [imageSize]
+	* @param {function} [random] - Math.random
+	* @return {object} the tip
+	*/
+	TipBoxManager.selectRandomTip = function selectRandomTip(imageSize, random = Math.random) {
+		this.results = [];
+		for (const [id, tip] of this.sortedEntries()) if (id < 1e3 && tip.randomEligible) this.results.push(id);
+		if (this.results.length) this.selectTip(this.results[Math.floor(random() * this.results.length)], imageSize);
+		return this.currentEntry;
+	};
+	/**
+	* Search: the tips that may be drawn at random whose title has the keyword,
+	* case ignored, in id order. The part of the title after '#' counts.
+	*
+	* @param {string} keyword
+	* @return {number[]}
+	*/
+	TipBoxManager.search = function search(keyword) {
+		const upper = String(keyword).toUpperCase();
+		this.results = [];
+		for (const [id, tip] of this.sortedEntries()) if (tip.randomEligible && tip.title.toUpperCase().includes(upper)) this.results.push(id);
+		return this.results;
+	};
+	/**
+	* std::map order
+	*
+	* @return {Array}
+	*/
+	TipBoxManager.sortedEntries = function sortedEntries() {
+		return [...this.entries].sort((a, b) => a[0] - b[0]);
+	};
+	TipBoxManager.isLastPage = function isLastPage() {
+		return this.paragraphIndex === this.currentEntry.paragraphs.length - 1;
+	};
+	TipBoxManager.hasImages = function hasImages() {
+		return this.currentEntry.images.length > 0;
+	};
+	TipBoxManager.hasSearchResults = function hasSearchResults() {
+		return this.results.length > 0;
+	};
+	/**
+	* Sub7ACF50: the image centred in cell 1-9 of a 3x3 grid over the image
+	* area, scaled by imageScalePercent. An interface bitmap is clipped at the
+	* area's left and top; a sprite is moved back inside its right and bottom.
+	*
+	* @param {function} [imageSize] - (path, kind) => {width, height} or null
+	*/
+	TipBoxManager.layoutImage = function layoutImage(imageSize) {
+		const tip = this.currentEntry;
+		const image = this.image;
+		image.clipX = 0;
+		image.clipY = 0;
+		if (!tip.bitmapName) {
+			image.kind = TIP_IMAGE.NONE;
+			return;
+		}
+		const cell = tip.imageCell - 1;
+		const cellWidth = IMAGE_AREA.width / 3;
+		const cellHeight = IMAGE_AREA.height / 3;
+		const row = Math.trunc(cell / 3);
+		const column = cell % 3;
+		const scale = tip.imageScalePercent * .01;
+		let x = column * cellWidth + cellWidth * .5;
+		let y = IMAGE_AREA.top + cellHeight * .5 + row * cellHeight;
+		if (tip.bitmapName.includes(CodepageManager.decode(INTERFACE_FOLDER) + "\\")) {
+			const path = tip.bitmapName + ".bmp";
+			const size = imageSize && imageSize(path, TIP_IMAGE.BITMAP);
+			image.path = path;
+			if (!size) return;
+			x -= size.width * .5 * scale;
+			y -= size.height * .5 * scale;
+			if (x < 1) {
+				image.clipX = Math.trunc(1 - x);
+				x = 1;
+			}
+			if (y < IMAGE_AREA.top) {
+				image.clipY = Math.trunc(IMAGE_AREA.top - y);
+				y = IMAGE_AREA.top;
+			}
+			image.kind = TIP_IMAGE.BITMAP;
+			image.width = size.width * scale;
+			image.height = size.height * scale;
+		} else {
+			const path = "sprite\\" + tip.bitmapName;
+			const size = imageSize && imageSize(path, TIP_IMAGE.SPRITE);
+			image.path = path;
+			if (!size) return;
+			x -= size.width * .5 * scale;
+			y -= size.height * .5 * scale;
+			const right = size.width * scale + x;
+			if (right > IMAGE_AREA.width) x -= right - IMAGE_AREA.width;
+			const bottom = size.height * scale + y;
+			if (bottom > IMAGE_AREA.height) y -= bottom - IMAGE_AREA.height;
+			image.kind = TIP_IMAGE.SPRITE;
+			image.width = size.width * scale;
+			image.height = size.height * scale;
+		}
+		image.x = x;
+		image.y = y;
+		image.scale = scale;
+	};
+}));
+// src/DB/TipBox/TipTag.js
+/**
+* UIItemTagCtrl::ItemLinkNumberText: base 62, at least two digits
+*
+* @param {number} value
+* @return {string}
+*/
+function tipTagNumber(value) {
+	let number = value;
+	const reversed = [];
+	do {
+		reversed.push(DIGITS$1[number % 62]);
+		number = Math.floor(number / 62);
+	} while (number >= 62);
+	reversed.push(DIGITS$1[number]);
+	return reversed.reverse().join("");
+}
+/**
+* NavigationLinkParser::DecodeNavigationNumber: characters that are not
+* base 62 digits count for nothing
+*
+* @param {string} value
+* @return {number}
+*/
+function decodeNumber(value) {
+	let result = 0;
+	for (let i = 0; i < value.length; ++i) {
+		const digit = DIGITS$1.indexOf(value[i]);
+		if (digit !== -1) result += digit * Math.pow(62, value.length - 1 - i);
+	}
+	return result;
+}
+/**
+* The chat link for a tip
+*
+* @param {number} id
+* @return {string}
+*/
+function createTipTag(id) {
+	return `<ITEML>${TIP_TAG_HEAD}${tipTagNumber(id)}${TIP_TAG_TAIL}</ITEML>`;
+}
+/**
+* The tip a chat link names (ItemLinkMessageId), or null when it is not a
+* tip tag
+*
+* @param {string} link - <ITEML>...</ITEML>
+* @return {number|null}
+*/
+function tipTagId(link) {
+	const match = /^<ITEML>([\s\S]*?)<\/ITEML>$/i.exec(String(link));
+	if (!match || match[1].slice(0, 6) !== TIP_TAG_HEAD) return null;
+	const text = match[1];
+	let value = "";
+	for (let i = 6; i <= text.length; ++i) {
+		const c = i < text.length ? text[i] : "";
+		if (c >= "0") {
+			value += c;
+			continue;
+		}
+		if ((c === "" || DELIMITERS.includes(c)) && value) return decodeNumber(value);
+	}
+	return -1;
+}
+/**
+* CTipBoxMgr::Title(id, &abbreviated, 17): the title up to '#', cut to its
+* first 17 characters and "..." when longer than 21
+*
+* @param {number} id
+* @return {{title: string, label: string}|null} null when there is no such tip (UIChatHisBox::Name)
+*/
+function tipTagTitle(id) {
+	if (id < 0 || TipBoxManager.maxTipId < id) return null;
+	const title = trimTitle(TipBoxManager.getTip(id).title);
+	if (!title) return null;
+	return {
+		title,
+		label: title.length > 21 ? title.slice(0, LABEL_WIDTH) + "..." : title
+	};
+}
+/**
+* How a chat line shows a link where the client draws it as text (over a
+* head, UIChatHisBox::Convert): "<title>" for a tip tag, nothing for an
+* unknown tip, null for a link that is not a tip tag
+*
+* @param {string} link
+* @return {string|null}
+*/
+function tipTagText(link) {
+	const id = tipTagId(link);
+	if (id === null) return null;
+	const tip = tipTagTitle(id);
+	return tip ? `<${tip.label}>` : "";
+}
+var DIGITS$1, DELIMITERS, TIP_TAG_TAIL, TIP_TAG_HEAD, TIP_TAG_COLOR, LABEL_WIDTH;
+var init_TipTag = __esmMin((() => {
+	init_TipBoxManager();
+	DIGITS$1 = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+	DELIMITERS = "!#$%&'()*+,-/";
+	TIP_TAG_TAIL = "%0&0'0(1)0";
+	TIP_TAG_HEAD = "00000T";
+	TIP_TAG_COLOR = "#e4007f";
+	LABEL_WIDTH = 17;
+}));
 // src/UI/Components/ContextMenu/ContextMenu.css?raw
 var ContextMenu_default$1;
 var init_ContextMenu$1 = __esmMin((() => {
@@ -214283,10 +216199,10 @@ function resize$5(height) {
 	if (list) list.style.height = height * 32 - 31 + "px";
 	const inner = root.querySelector("#ChatBoxSettings");
 	if (inner) ChatBoxSettings._host.style.height = inner.offsetHeight + "px";
-	_preferences$42.height = height;
-	_preferences$42.save();
+	_preferences$44.height = height;
+	_preferences$44.save();
 }
-var ChatBoxSettings, _preferences$42, ChatBoxSettings_default;
+var ChatBoxSettings, _preferences$44, ChatBoxSettings_default;
 var init_ChatBoxSettings = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -214308,7 +216224,7 @@ var init_ChatBoxSettings = __esmMin((() => {
 	ChatBoxSettings.isOpen = false;
 	ChatBoxSettings.tabOption = [];
 	ChatBoxSettings.activeTab = 0;
-	_preferences$42 = Preferences.get("ChatBoxSettings", {
+	_preferences$44 = Preferences.get("ChatBoxSettings", {
 		x: 480,
 		y: 200,
 		width: 7,
@@ -214341,10 +216257,10 @@ var init_ChatBoxSettings = __esmMin((() => {
 	* Once in HTML
 	*/
 	ChatBoxSettings.onAppend = function onAppend() {
-		resize$5(_preferences$42.height);
+		resize$5(_preferences$44.height);
 		const rect = this._host.getBoundingClientRect();
-		this._host.style.top = Math.min(Math.max(0, _preferences$42.y), Renderer.height - rect.height) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$42.x), Renderer.width - rect.width) + "px";
+		this._host.style.top = Math.min(Math.max(0, _preferences$44.y), Renderer.height - rect.height) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$44.x), Renderer.width - rect.width) + "px";
 		this._host.style.display = "none";
 	};
 	/**
@@ -214379,9 +216295,9 @@ var init_ChatBoxSettings = __esmMin((() => {
 		updateAllOn();
 	};
 	ChatBoxSettings.onRemove = function onRemove() {
-		_preferences$42.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$42.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$42.save();
+		_preferences$44.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$44.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$44.save();
 	};
 	ChatBoxSettings.mouseMode = GUIComponent.MouseMode.STOP;
 	ChatBoxSettings_default = UIManager.addComponent(ChatBoxSettings);
@@ -214390,7 +216306,7 @@ var init_ChatBoxSettings = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$20() {
+function _root$21() {
 	return ChatBox._shadow || ChatBox._host;
 }
 /**
@@ -214434,7 +216350,7 @@ function extractChatMessage$1(inputEl) {
 */
 function flushMessageBuffer() {
 	if (_messageBuffer.length === 0) return;
-	const root = _root$20();
+	const root = _root$21();
 	const messages = _messageBuffer.slice();
 	_messageBuffer = [];
 	const messagesByTab = {};
@@ -214570,7 +216486,7 @@ function stopPropagation$12(event) {
 */
 function onPrivateMessageUserSelection(name) {
 	return function onPrivateMessageUserSelectionClosure() {
-		const nickBox = _root$20().querySelector(".input .username");
+		const nickBox = _root$21().querySelector(".input .username");
 		if (nickBox) nickBox.value = name;
 	};
 }
@@ -214579,7 +216495,7 @@ function onPrivateMessageUserSelection(name) {
 */
 function onChangeTargetMessage(type) {
 	return function onChangeTargetMessageClosure() {
-		const $input = _root$20().querySelector(".input-chatbox");
+		const $input = _root$21().querySelector(".input-chatbox");
 		if ($input) {
 			$input.classList.remove("guild", "party", "clan");
 			if (type & ChatBox.TYPE.PARTY) $input.classList.add("party");
@@ -214591,8 +216507,8 @@ function onChangeTargetMessage(type) {
 }
 function setChatFontScale(scale) {
 	return function setChatFontScaleClosure() {
-		_preferences$41.fontScale = clampChatFontScale(scale);
-		_preferences$41.save();
+		_preferences$43.fontScale = clampChatFontScale(scale);
+		_preferences$43.save();
 		ChatBox.applyFontScale();
 	};
 }
@@ -214625,7 +216541,7 @@ function getScrollLineHeightPx(element) {
 	return 14;
 }
 function makeResizableDiv() {
-	const root = _root$20();
+	const root = _root$21();
 	const resizer = root.querySelector(".event_add_cursor");
 	if (!resizer) return;
 	let originalHeight = 0;
@@ -214656,7 +216572,7 @@ function makeResizableDiv() {
 		window.addEventListener("mouseup", stopResize);
 	});
 }
-var MAX_MSG, MAX_LENGTH, MAGIC_NUMBER, _historyMessage, _historyNickName, _heightIndex, _messageBuffer, _rafScheduled, _preferences$41, ChatBox, ITEM_LINK, ChatBox_default;
+var MAX_MSG, MAX_LENGTH, MAGIC_NUMBER, _historyMessage, _historyNickName, _heightIndex, _messageBuffer, _rafScheduled, _preferences$43, ChatBox, ITEM_LINK, ChatBox_default;
 var init_ChatBox = __esmMin((() => {
 	init_DBManager();
 	init_Renderer();
@@ -214669,6 +216585,8 @@ var init_ChatBox = __esmMin((() => {
 	init_BattleMode();
 	init_History();
 	init_UIManager();
+	init_TipTag();
+	init_TextLinks();
 	init_GUIComponent();
 	init_Elements();
 	init_ContextMenu();
@@ -214687,7 +216605,7 @@ var init_ChatBox = __esmMin((() => {
 	_heightIndex = 2;
 	_messageBuffer = [];
 	_rafScheduled = false;
-	_preferences$41 = Preferences.get("ChatBox", {
+	_preferences$43 = Preferences.get("ChatBox", {
 		x: 0,
 		y: 1e400,
 		height: 2,
@@ -214770,17 +216688,17 @@ var init_ChatBox = __esmMin((() => {
 	* Initialize UI
 	*/
 	ChatBox.init = function init() {
-		const root = _root$20();
+		const root = _root$21();
 		if (!ContextMenu_default.__loaded) ContextMenu_default.prepare();
-		_heightIndex = _preferences$41.height - 1;
+		_heightIndex = _preferences$43.height - 1;
 		ChatBox.updateHeight();
 		ChatBox.applyFontScale();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$41.y - (this._host.offsetHeight || 0)), Renderer.height - (this._host.offsetHeight || 0))}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$41.x), Renderer.width - (this._host.offsetWidth || 0))}px`;
-		this.magnet.TOP = _preferences$41.magnet_top;
-		this.magnet.BOTTOM = _preferences$41.magnet_bottom;
-		this.magnet.LEFT = _preferences$41.magnet_left;
-		this.magnet.RIGHT = _preferences$41.magnet_right;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$43.y - (this._host.offsetHeight || 0)), Renderer.height - (this._host.offsetHeight || 0))}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$43.x), Renderer.width - (this._host.offsetWidth || 0))}px`;
+		this.magnet.TOP = _preferences$43.magnet_top;
+		this.magnet.BOTTOM = _preferences$43.magnet_bottom;
+		this.magnet.LEFT = _preferences$43.magnet_left;
+		this.magnet.RIGHT = _preferences$43.magnet_right;
 		this.draggable(".input");
 		this.draggable(".battlemode");
 		root.querySelectorAll(".input, .chat-function, .battlemode, .event_add_cursor").forEach((el) => {
@@ -215043,7 +216961,7 @@ var init_ChatBox = __esmMin((() => {
 		if (chatboxEl) chatboxEl.addEventListener("contextmenu", (event) => {
 			const target = event.target;
 			if (target.closest(".body, .contentwrapper, .content")) {
-				if (target.closest("a, .item-link, .event_add_cursor, .chat-function, td.tab")) return;
+				if (target.closest("a, .item-link, .tip-link, .event_add_cursor, .chat-function, td.tab")) return;
 				event.preventDefault();
 				event.stopPropagation();
 				Mouse.screen.x = event.pageX;
@@ -215056,7 +216974,7 @@ var init_ChatBox = __esmMin((() => {
 			}
 		});
 		if (chatboxEl) chatboxEl.addEventListener("mousedown", (event) => {
-			if (event.target.closest(".content a, .content .item-link")) event.stopPropagation();
+			if (event.target.closest(".content a, .content .item-link, .content .tip-link")) event.stopPropagation();
 		});
 		const bmtoggle = root.querySelector(".battlemode .bmtoggle");
 		if (bmtoggle) bmtoggle.addEventListener("click", () => {
@@ -215092,13 +217010,13 @@ var init_ChatBox = __esmMin((() => {
 			ChatBox.toggleChatBattleOption();
 		});
 		ChatBoxSettings_default.append();
-		if (_preferences$41.tabs.length > 0 && _preferences$41.tabs.length == _preferences$41.tabOption.length) {
-			for (let i = 0; i < _preferences$41.tabs.length; i++) if (_preferences$41.tabs[i]) {
-				const tabName = _preferences$41.tabs[i].name;
-				const tabSettings = _preferences$41.tabOption[i];
+		if (_preferences$43.tabs.length > 0 && _preferences$43.tabs.length == _preferences$43.tabOption.length) {
+			for (let i = 0; i < _preferences$43.tabs.length; i++) if (_preferences$43.tabs[i]) {
+				const tabName = _preferences$43.tabs[i].name;
+				const tabSettings = _preferences$43.tabOption[i];
 				ChatBox.addNewTab(tabName, tabSettings);
 			}
-			if (_preferences$41.activeTab !== void 0 && ChatBox.tabs[_preferences$41.activeTab]) ChatBox.switchTab(_preferences$41.activeTab);
+			if (_preferences$43.activeTab !== void 0 && ChatBox.tabs[_preferences$43.activeTab]) ChatBox.switchTab(_preferences$43.activeTab);
 		} else {
 			const firstTab = ChatBox.addNewTab(DB.getMessage(1291), [
 				ChatBox.FILTER.PUBLIC_LOG,
@@ -215133,7 +217051,7 @@ var init_ChatBox = __esmMin((() => {
 	* Clean up the box
 	*/
 	ChatBox.clean = function Clean() {
-		const root = _root$20();
+		const root = _root$21();
 		root.querySelectorAll(".content").forEach((content) => {
 			const matches = content.innerHTML.match(/(blob:[^"]+)/g);
 			if (matches) for (let i = 0, count = matches.length; i < count; ++i) window.URL.revokeObjectURL(matches[i]);
@@ -215147,13 +217065,13 @@ var init_ChatBox = __esmMin((() => {
 		_historyNickName.clear();
 	};
 	ChatBox.toggleChatBattleOption = function toggleChatBattleOption() {
-		const onInput = _root$20().querySelector(".header tr td div.on input");
+		const onInput = _root$21().querySelector(".header tr td div.on input");
 		const tabName = onInput ? onInput.value : "";
 		ChatBoxSettings_default.toggle();
 		ChatBoxSettings_default.updateTab(this.activeTab, tabName);
 	};
 	ChatBox.removeTab = function removeTab() {
-		const root = _root$20();
+		const root = _root$21();
 		const tabEl = root.querySelector(`table.header tr td.tab[data-tab="${this.activeTab}"]`);
 		if (tabEl) tabEl.remove();
 		const contentEl = root.querySelector(`.body .content[data-content="${this.activeTab}"]`);
@@ -215169,7 +217087,7 @@ var init_ChatBox = __esmMin((() => {
 		ChatBoxSettings_default.updateTab(this.activeTab, tabName);
 	};
 	ChatBox.addNewTab = function addNewTab(name, settings) {
-		const root = _root$20();
+		const root = _root$21();
 		if (!name) name = "New Tab";
 		if (!settings) settings = [
 			ChatBox.FILTER.PUBLIC_LOG,
@@ -215222,7 +217140,7 @@ var init_ChatBox = __esmMin((() => {
 		return tabID;
 	};
 	ChatBox.switchTab = function switchTab(tabID) {
-		const root = _root$20();
+		const root = _root$21();
 		root.querySelectorAll("table.header tr td.tab div").forEach((el) => el.classList.remove("on"));
 		root.querySelectorAll(".body .content").forEach((el) => el.classList.remove("active"));
 		this.activeTab = tabID;
@@ -215241,7 +217159,7 @@ var init_ChatBox = __esmMin((() => {
 	* Once append to HTML
 	*/
 	ChatBox.onAppend = function OnAppend() {
-		const root = _root$20();
+		const root = _root$21();
 		const inputEl = root.querySelector(".input");
 		if (inputEl) inputEl.style.display = "none";
 		const bmEl = root.querySelector(".battlemode");
@@ -215253,24 +217171,24 @@ var init_ChatBox = __esmMin((() => {
 	* Stop custom scroll
 	*/
 	ChatBox.onRemove = function OnRemove() {
-		_preferences$41.y = (parseInt(this._host.style.top, 10) || 0) + (this._host.offsetHeight || 0);
-		_preferences$41.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$41.height = _heightIndex;
-		_preferences$41.magnet_top = this.magnet.TOP;
-		_preferences$41.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$41.magnet_left = this.magnet.LEFT;
-		_preferences$41.magnet_right = this.magnet.RIGHT;
-		_preferences$41.tabs = this.tabs;
-		_preferences$41.tabOption = ChatBoxSettings_default.tabOption;
-		_preferences$41.activeTab = this.activeTab;
-		_preferences$41.save();
+		_preferences$43.y = (parseInt(this._host.style.top, 10) || 0) + (this._host.offsetHeight || 0);
+		_preferences$43.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$43.height = _heightIndex;
+		_preferences$43.magnet_top = this.magnet.TOP;
+		_preferences$43.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$43.magnet_left = this.magnet.LEFT;
+		_preferences$43.magnet_right = this.magnet.RIGHT;
+		_preferences$43.tabs = this.tabs;
+		_preferences$43.tabOption = ChatBoxSettings_default.tabOption;
+		_preferences$43.activeTab = this.activeTab;
+		_preferences$43.save();
 	};
 	/**
 	* @param {number} key id to check
 	* @return {boolean} found a shortcut ?
 	*/
 	ChatBox.processBattleMode = function processBattleMode(keyId) {
-		const bmEl = _root$20().querySelector(".battlemode");
+		const bmEl = _root$21().querySelector(".battlemode");
 		if (bmEl && bmEl.style.display !== "none" || KEYS.ALT || KEYS.SHIFT || KEYS.CTRL || keyId >= KEYS.F1 && keyId <= KEYS.F24 || KEYS.INSERT) return BattleMode.process(keyId);
 		return false;
 	};
@@ -215278,7 +217196,7 @@ var init_ChatBox = __esmMin((() => {
 	* Key Event Handler
 	*/
 	ChatBox.onKeyDown = function OnKeyDown(event) {
-		const root = _root$20();
+		const root = _root$21();
 		const messageBox = root.querySelector(".input-chatbox");
 		const nickBox = root.querySelector(".input .username");
 		const activeElement = KEYS.getDeepActiveElement();
@@ -215358,7 +217276,7 @@ var init_ChatBox = __esmMin((() => {
 							event.stopImmediatePropagation();
 							return true;
 						}
-						messageBox.innerHTML = _historyMessage.previous();
+						messageBox.innerHTML = ChatBox.messageToInputHTML(_historyMessage.previous());
 						break;
 					}
 					if (activeElement === nickBox) {
@@ -215375,7 +217293,7 @@ var init_ChatBox = __esmMin((() => {
 							event.stopImmediatePropagation();
 							return true;
 						}
-						messageBox.innerHTML = _historyMessage.next();
+						messageBox.innerHTML = ChatBox.messageToInputHTML(_historyMessage.next());
 						break;
 					}
 					if (activeElement === nickBox) {
@@ -215417,7 +217335,7 @@ var init_ChatBox = __esmMin((() => {
 		return false;
 	};
 	ChatBox.toggleChat = function toggleChat() {
-		const messageBox = _root$20().querySelector(".input-chatbox");
+		const messageBox = _root$21().querySelector(".input-chatbox");
 		const activeElement = KEYS.getDeepActiveElement();
 		if (activeElement.tagName === "INPUT" && activeElement !== messageBox) return true;
 		if (document.querySelector("#NpcMenu, #NpcBox")) return true;
@@ -215428,7 +217346,7 @@ var init_ChatBox = __esmMin((() => {
 	* Process ChatBox message
 	*/
 	ChatBox.submit = function Submit() {
-		const root = _root$20();
+		const root = _root$21();
 		const inputEl = root.querySelector(".input");
 		const $user = root.querySelector(".input .username");
 		const $text = root.querySelector(".input-chatbox");
@@ -215488,8 +217406,35 @@ var init_ChatBox = __esmMin((() => {
 	ChatBox.messageToHTML = function messageToHTML(text) {
 		return stripColorCodes(text).split(ITEM_LINK).map((part, i) => {
 			if (!(i % 2)) return ChatBox.escapeHTML(part);
+			const tipId = tipTagId(part);
+			if (tipId !== null) {
+				const tip = tipTagTitle(tipId);
+				if (!tip) return "";
+				return `<span data-tip="${tipId}" class="tip-link"${tip.label !== tip.title ? ` title="${ChatBox.escapeHTML(tip.title)}"` : ""} style="color:${TIP_TAG_COLOR}; cursor:pointer;">&lt;${ChatBox.escapeHTML(tip.label)}&gt;</span>`;
+			}
 			const item = DB.parseItemLink(part);
 			return `<span data-item="${ChatBox.escapeHTML(part)}" class="item-link" style="color:#FFFF63; cursor:pointer;">&lt;${ChatBox.escapeHTML(item.name)}&gt;</span>`;
+		}).join("");
+	};
+	/**
+	* A sent message back in the chat line, as the line holds it while being
+	* written: text escaped, item links and tip tags as their tag spans (the
+	* history keeps the text that was sent, links included)
+	*
+	* @param {string} text
+	* @returns {string}
+	*/
+	ChatBox.messageToInputHTML = function messageToInputHTML(text) {
+		return String(text || "").split(ITEM_LINK).map((part, i) => {
+			if (!(i % 2)) return ChatBox.escapeHTML(part);
+			const data = ChatBox.escapeHTML(part);
+			const tipId = tipTagId(part);
+			if (tipId !== null) {
+				const tip = tipTagTitle(tipId);
+				return tip ? `<span data-item="${data}" class="item-link" style="color:${TIP_TAG_COLOR};">&lt;${ChatBox.escapeHTML(tip.label)}&gt;</span>` : "";
+			}
+			const item = DB.parseItemLink(part);
+			return `<span data-item="${data}" class="item-link" style="color:#A9B95F;">&lt;${ChatBox.escapeHTML(item.name)}&gt;</span>`;
 		}).join("");
 	};
 	/**
@@ -215523,7 +217468,7 @@ var init_ChatBox = __esmMin((() => {
 	* Change chatbox's height
 	*/
 	ChatBox.updateHeight = function changeHeight(AlwaysVisible) {
-		const root = _root$20();
+		const root = _root$21();
 		const HeightList = [
 			0,
 			0,
@@ -215580,7 +217525,7 @@ var init_ChatBox = __esmMin((() => {
 	* Save chat from current tab into a file.
 	*/
 	ChatBox.saveCurrentTabChat = function saveCurrentTabChat() {
-		const root = _root$20();
+		const root = _root$21();
 		let data;
 		const tzoffset = (/* @__PURE__ */ new Date()).getTimezoneOffset() * 6e4;
 		let localISOTime = new Date(Date.now() - tzoffset).toISOString().slice(0, -1);
@@ -215596,15 +217541,15 @@ var init_ChatBox = __esmMin((() => {
 		ChatBox.addText(`Chat History [${name}] ${date} can be saved by <a style="color:#F88" download="ChatHistory [${name}] (${date.replace("/", "-")}).html" href="${url}" target="_blank">clicking here</a>.`, ChatBox.TYPE.PUBLIC, ChatBox.FILTER.PUBLIC_LOG, null, true);
 	};
 	ChatBox.applyFontScale = function applyFontScale() {
-		const root = _root$20();
-		const scale = clampChatFontScale(_preferences$41.fontScale || 1);
+		const root = _root$21();
+		const scale = clampChatFontScale(_preferences$43.fontScale || 1);
 		const baseFont = 12;
 		const baseLineHeight = 14;
 		const baseInputLineHeight = 18;
 		const fontSize = Math.max(10, Math.round(baseFont * scale));
 		const lineHeight = Math.max(12, Math.round(baseLineHeight * scale));
 		const inputLineHeight = Math.max(14, Math.round(baseInputLineHeight * scale));
-		_preferences$41.fontScale = scale;
+		_preferences$43.fontScale = scale;
 		root.querySelectorAll(".content").forEach((el) => {
 			el.style.fontSize = `${fontSize}px`;
 			el.style.lineHeight = `${lineHeight}px`;
@@ -215617,9 +217562,10 @@ var init_ChatBox = __esmMin((() => {
 		if (message) message.style.lineHeight = `${inputLineHeight}px`;
 	};
 	ChatBox._setupItemLinkHandler = function _setupItemLinkHandler() {
-		const root = _root$20();
+		const root = _root$21();
 		if (!root) return;
 		root.addEventListener("click", (event) => {
+			if (onTipTagClick(event)) return;
 			const link = event.target.closest(".item-link");
 			if (!link) return;
 			if (link.closest(".input-chatbox")) {
@@ -215648,7 +217594,7 @@ var init_ChatBox = __esmMin((() => {
 		ItemInfo.setItem(item);
 	});
 	ChatBox.insertText = function(text) {
-		const input = _root$20().querySelector(".input-chatbox");
+		const input = _root$21().querySelector(".input-chatbox");
 		if (!input) return;
 		input.appendChild(document.createTextNode(text));
 		input.focus();
@@ -215704,7 +217650,7 @@ function onClose$8(e) {
 	} catch (_error) {}
 	_BOOK_INFORMATION["book_open"] = false;
 	_BOOK_INFORMATION.save();
-	if (_preferences$40.show) MakeReadBook.onRemove();
+	if (_preferences$42.show) MakeReadBook.onRemove();
 }
 function page() {
 	const root = MakeReadBook.getRoot();
@@ -215724,7 +217670,7 @@ function adjustButtons$1() {
 	const prevBtn = root.querySelector(".previous_btn");
 	if (prevBtn) prevBtn.disabled = _BOOK_INFORMATION["pagesize"] <= 1 || _BOOK_INFORMATION["page"] == 0;
 }
-var sleepNow, MakeReadBook, _BOOK_INFORMATION, _preferences$40, MakeReadBook_default;
+var sleepNow, MakeReadBook, _BOOK_INFORMATION, _preferences$42, MakeReadBook_default;
 var init_MakeReadBook = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -215756,7 +217702,7 @@ var init_MakeReadBook = __esmMin((() => {
 	* Store MakeReadBook items
 	*/
 	MakeReadBook.list = [];
-	_preferences$40 = Preferences.get("MakeReadBook", {
+	_preferences$42 = Preferences.get("MakeReadBook", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -215897,7 +217843,7 @@ var init_MakeReadBook = __esmMin((() => {
 		});
 	};
 	MakeReadBook.highlighter = async function highlighter() {
-		if (_preferences$40.show) onClose$8();
+		if (_preferences$42.show) onClose$8();
 		let index = _BOOK_INFORMATION["bookmark_activated"] ? _BOOK_INFORMATION["bookmark_activated_page"] : 0;
 		let newText = "";
 		for (; index < _BOOK_INFORMATION["contents"].length; index++) newText = newText + "\n" + _BOOK_INFORMATION["contents"][index];
@@ -215908,12 +217854,12 @@ var init_MakeReadBook = __esmMin((() => {
 	*/
 	MakeReadBook.onAppend = function OnAppend() {
 		this._host.style.display = "";
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$40.y), Renderer.height - 455)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$40.x), Renderer.width - 555)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$42.y), Renderer.height - 455)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$42.x), Renderer.width - 555)}px`;
 		_BOOK_INFORMATION["book_open"] = true;
 		_BOOK_INFORMATION.save();
-		_preferences$40.show = true;
-		_preferences$40.save();
+		_preferences$42.show = true;
+		_preferences$42.save();
 		const root = MakeReadBook.getRoot();
 		this.draggable(root.querySelector(".titlebar"));
 	};
@@ -215922,19 +217868,19 @@ var init_MakeReadBook = __esmMin((() => {
 	*/
 	MakeReadBook.onRemove = function OnRemove() {
 		try {
-			if (_preferences$40.show) this._host.style.display = "none";
-			_preferences$40.show = this._host.style.display !== "none";
-			_preferences$40.reduce = false;
-			_preferences$40.y = parseInt(this._host.style.top, 10) || 0;
-			_preferences$40.x = parseInt(this._host.style.left, 10) || 0;
-			_preferences$40.magnet_top = this.magnet.TOP;
-			_preferences$40.magnet_bottom = this.magnet.BOTTOM;
-			_preferences$40.magnet_left = this.magnet.LEFT;
-			_preferences$40.magnet_right = this.magnet.RIGHT;
-			_preferences$40.save();
+			if (_preferences$42.show) this._host.style.display = "none";
+			_preferences$42.show = this._host.style.display !== "none";
+			_preferences$42.reduce = false;
+			_preferences$42.y = parseInt(this._host.style.top, 10) || 0;
+			_preferences$42.x = parseInt(this._host.style.left, 10) || 0;
+			_preferences$42.magnet_top = this.magnet.TOP;
+			_preferences$42.magnet_bottom = this.magnet.BOTTOM;
+			_preferences$42.magnet_left = this.magnet.LEFT;
+			_preferences$42.magnet_right = this.magnet.RIGHT;
+			_preferences$42.save();
 		} catch (_error) {
-			_preferences$40.show = false;
-			_preferences$40.save();
+			_preferences$42.show = false;
+			_preferences$42.save();
 		}
 	};
 	/**
@@ -216626,7 +218572,7 @@ function onDragLeave(event) {
 /**
 * Drop an item in the equipment, equip it if possible
 */
-function onDrop$12(event) {
+function onDrop$13(event) {
 	let data;
 	try {
 		data = JSON.parse(event.dataTransfer.getData("Text"));
@@ -216740,7 +218686,7 @@ var init_SwitchEquip = __esmMin((() => {
 		if (panel) {
 			panel.addEventListener("dragover", onDragOver$1);
 			panel.addEventListener("dragleave", onDragLeave);
-			panel.addEventListener("drop", onDrop$12);
+			panel.addEventListener("drop", onDrop$13);
 		}
 		const closeBtn = root.querySelector(".closeswap");
 		if (closeBtn) closeBtn.addEventListener("click", () => {
@@ -227130,13 +229076,13 @@ function buildHierarchy() {
 function trigger(eventname) {
 	if (_events[eventname]) _events[eventname].apply(null, Array.prototype.slice.call(arguments, 1));
 }
-var _files, _clientSize, _streamOffset, _events, _fs_sync, _fs$1, _available, _save, _fullClientMarker, _hasUploadedFullClient, _storeDir, _httpCacheDir, _writeDir, _writeCount, _unsafeChars, FileSystem;
+var _files, _clientSize, _streamOffset, _events, _fs_sync, _fs$1, _available$1, _save, _fullClientMarker, _hasUploadedFullClient, _storeDir, _httpCacheDir, _writeDir, _writeCount, _unsafeChars, FileSystem;
 var init_FileSystem$1 = __esmMin((() => {
 	_files = [];
 	_clientSize = 0;
 	_streamOffset = 0;
 	_events = {};
-	_available = !!(self.requestFileSystemSync || self.webkitRequestFileSystemSync);
+	_available$1 = !!(self.requestFileSystemSync || self.webkitRequestFileSystemSync);
 	_save = false;
 	_fullClientMarker = ".fullclient-uploaded";
 	_hasUploadedFullClient = false;
@@ -227172,7 +229118,7 @@ var init_FileSystem$1 = __esmMin((() => {
 		*/
 		static getFileSync(filename) {
 			filename = filename.replace(/\\/g, "/");
-			if (!_available || _files.length) {
+			if (!_available$1 || _files.length) {
 				let i;
 				const count = _files.length;
 				for (i = 0; i < count; ++i) if (_files[i]._path.toLowerCase() === filename.toLowerCase()) return _files[i];
@@ -227201,7 +229147,7 @@ var init_FileSystem$1 = __esmMin((() => {
 		*/
 		static getFile(filename, onload, onerror, options = {}) {
 			filename = filename.replace(/\\/g, "/");
-			if (!_available || _files.length) {
+			if (!_available$1 || _files.length) {
 				let i;
 				const count = _files.length;
 				for (i = 0; i < count; ++i) if (_files[i]._path.toLowerCase() === filename.toLowerCase()) {
@@ -227241,7 +229187,7 @@ var init_FileSystem$1 = __esmMin((() => {
 		* @param {ArrayBuffer} buffer
 		*/
 		static saveFile(filePath, buffer) {
-			if (!_save || !_available) return;
+			if (!_save || !_available$1) return;
 			const filename = toHttpCachePath(filePath.replace(/\\/g, "/"));
 			const directories = filename.split("/");
 			const name = directories.pop();
@@ -227274,7 +229220,7 @@ var init_FileSystem$1 = __esmMin((() => {
 			let i, count;
 			const list = [];
 			if (!(regex instanceof RegExp)) regex = new RegExp("^" + regex.replace(/([.*+?^=!:${}()|[\]/\\])/g, "\\$1") + "$", "i");
-			if (!_available || _files.length) {
+			if (!_available$1 || _files.length) {
 				for (i = 0, count = _files.length; i < count; ++i) if (_files[i].name.match(regex)) list.push(_files[i]);
 				return list;
 			}
@@ -227331,7 +229277,7 @@ var init_FileSystem$1 = __esmMin((() => {
 		*/
 		static init(files, save, quota) {
 			_files = normalizeFilesPath(files);
-			if (!_available) {
+			if (!_available$1) {
 				trigger("onready");
 				return;
 			}
@@ -232251,7 +234197,7 @@ function onWorldMapMouseOver(e) {
 	const section = e.target.closest(".section");
 	if (!section || section === _hoveredSection) return;
 	_hoveredSection = section;
-	showTooltip(section);
+	showTooltip$1(section);
 	const mapView = section.closest(".map-view");
 	if (mapView) renderWorldMapServiceOverlay({
 		mapView,
@@ -232278,7 +234224,7 @@ function onWorldMapMouseOut(e) {
 * Show tooltip
 * @param {*} section
 */
-function showTooltip(section) {
+function showTooltip$1(section) {
 	const tooltip = WorldMap.getRoot().querySelector("#map-tooltip");
 	if (!tooltip) return;
 	const displayName = section.getAttribute("data-displayname") || "";
@@ -232471,7 +234417,7 @@ function onShowLVL() {
 		if (!WorldMap.showLVLMode) worldmapEl.classList.remove("show-lvls");
 		else worldmapEl.classList.add("show-lvls");
 	}
-	if (_hoveredSection) showTooltip(_hoveredSection);
+	if (_hoveredSection) showTooltip$1(_hoveredSection);
 }
 /**
 * Stop event propagation
@@ -232489,7 +234435,7 @@ function onClose$7() {
 	hideTooltip();
 	WorldMap._host.style.display = "none";
 }
-var WorldMap, _preferences$39, _partyMembersByMap, _hoveredSection, _activeWorldMapData, _navigationRoute, _routeListenerAttached, _worldRouteIconURI, C_TITLEBARHEIGHT, C_BASEWIDTH, C_BASEHEIGHT, C_ASPECTX, C_ASPECTY, WorldMap_default;
+var WorldMap, _preferences$41, _partyMembersByMap, _hoveredSection, _activeWorldMapData, _navigationRoute, _routeListenerAttached, _worldRouteIconURI, C_TITLEBARHEIGHT, C_BASEWIDTH, C_BASEHEIGHT, C_ASPECTX, C_ASPECTY, WorldMap_default;
 var init_WorldMap = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -232512,7 +234458,7 @@ var init_WorldMap = __esmMin((() => {
 	WorldMap = new GUIComponent("WorldMap", WorldMap_default$1);
 	WorldMap.responsiveMode = "fixed";
 	WorldMap.render = () => WorldMap_default$2;
-	_preferences$39 = Preferences.get("WorldMap", {
+	_preferences$41 = Preferences.get("WorldMap", {
 		x: 0,
 		y: 0,
 		width: window.innerWidth,
@@ -232560,7 +234506,7 @@ var init_WorldMap = __esmMin((() => {
 			document.addEventListener("roBrowserNavigationRouteChanged", onNavigationRouteChanged);
 			_routeListenerAttached = true;
 		}
-		if (!_preferences$39.show) this._host.style.display = "none";
+		if (!_preferences$41.show) this._host.style.display = "none";
 		this.settings = {
 			episode: 98,
 			add: [],
@@ -232590,12 +234536,12 @@ var init_WorldMap = __esmMin((() => {
 		_navigationRoute = null;
 		clearWorldMapServiceState();
 		hideTooltip();
-		_preferences$39.show = this._host.style.display !== "none";
-		_preferences$39.y = 0;
-		_preferences$39.x = 0;
-		_preferences$39.width = 0;
-		_preferences$39.height = 0;
-		_preferences$39.save();
+		_preferences$41.show = this._host.style.display !== "none";
+		_preferences$41.y = 0;
+		_preferences$41.x = 0;
+		_preferences$41.width = 0;
+		_preferences$41.height = 0;
+		_preferences$41.save();
 	};
 	/**
 	* Show/Hide UI
@@ -232953,8 +234899,9 @@ function extractChatMessage(inputEl) {
 */
 function setupItemLinkHandler(instance) {
 	instance.getRoot().addEventListener("click", (event) => {
+		if (onTipTagClick(event)) return;
 		const link = event.target.closest(".item-link");
-		if (!link) return;
+		if (!link || tipTagId(link.getAttribute("data-item")) !== null) return;
 		const match = link.getAttribute("data-item");
 		const item = DB.parseItemLink(match);
 		if (item) __vitePreload(() => Promise.resolve().then(() => (init_ItemInfo(), ItemInfo_exports)).then((m) => {
@@ -233014,7 +234961,7 @@ function initResizable(instance) {
 		window.addEventListener("mouseup", stopResize);
 	});
 }
-var WhisperBox, _preferences$38;
+var WhisperBox, _preferences$40;
 var init_WhisperBox = __esmMin((() => {
 	init_DBManager();
 	init_UIManager();
@@ -233031,6 +234978,8 @@ var init_WhisperBox = __esmMin((() => {
 	init_NpcBox();
 	init_NpcMenu();
 	init_InputBox();
+	init_TipTag();
+	init_TextLinks();
 	init_preload_helper();
 	WhisperBox = new GUIComponent("WhisperBox", WhisperBox_default);
 	WhisperBox.render = () => WhisperBox_default$1;
@@ -233051,7 +235000,7 @@ var init_WhisperBox = __esmMin((() => {
 		open1to1Friend: true,
 		alarm1to1: true
 	}, 1);
-	_preferences$38 = WhisperBox.preferences;
+	_preferences$40 = WhisperBox.preferences;
 	WhisperBox.mouseMode = GUIComponent.MouseMode.STOP;
 	WhisperBox.captureKeyEvents = true;
 	/**
@@ -233084,7 +235033,7 @@ var init_WhisperBox = __esmMin((() => {
 			this.instances[nickname].focus();
 			return this.instances[nickname];
 		}
-		if (_preferences$38.alarm1to1 && bHasMessage) SoundManager.play("¹öÆ°¼Ò¸®.wav");
+		if (_preferences$40.alarm1to1 && bHasMessage) SoundManager.play("¹öÆ°¼Ò¸®.wav");
 		const instance = this.clone(nickname);
 		instance.nickname = nickname;
 		instance.name = `WhisperBox:${nickname}`;
@@ -233116,7 +235065,7 @@ var init_WhisperBox = __esmMin((() => {
 					case KEYS.UP:
 					case KEYS.DOWN: {
 						const historyMsg = event.which === KEYS.UP ? this.history.previous() : this.history.next();
-						this._inputEl.innerHTML = historyMsg;
+						this._inputEl.innerHTML = ChatBox_default.messageToInputHTML(historyMsg);
 						setCaretToEnd(this._inputEl);
 						event.stopImmediatePropagation();
 						return false;
@@ -233182,8 +235131,8 @@ var init_WhisperBox = __esmMin((() => {
 		initResizable(instance);
 		const offset = this._spawnCounter % 10 * 20;
 		this._spawnCounter++;
-		instance._host.style.top = `${Math.min(Math.max(0, _preferences$38.y + offset), Renderer.height - 156)}px`;
-		instance._host.style.left = `${Math.min(Math.max(0, _preferences$38.x + offset), Renderer.width - 280)}px`;
+		instance._host.style.top = `${Math.min(Math.max(0, _preferences$40.y + offset), Renderer.height - 156)}px`;
+		instance._host.style.left = `${Math.min(Math.max(0, _preferences$40.x + offset), Renderer.width - 280)}px`;
 		this.instances[nickname] = instance;
 		return instance;
 	};
@@ -233213,14 +235162,14 @@ var init_WhisperBox = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$19() {
+function _root$20() {
 	return PartyHelper._shadow || PartyHelper._host;
 }
 /**
 * Validate and process form data
 */
 function onValidate$1() {
-	const root = _root$19();
+	const root = _root$20();
 	const PartyFriends = UIManager.getComponent("PartyFriends");
 	switch (_type$5) {
 		case PartyHelper.Type.CREATE: {
@@ -233283,7 +235232,7 @@ var init_PartyHelper = __esmMin((() => {
 	* Initialize component event listeners
 	*/
 	PartyHelper.init = function init() {
-		const root = _root$19();
+		const root = _root$20();
 		const baseBtn = root.querySelector(".base");
 		if (baseBtn) baseBtn.addEventListener("mousedown", (e) => {
 			e.stopImmediatePropagation();
@@ -233319,7 +235268,7 @@ var init_PartyHelper = __esmMin((() => {
 				off.classList.remove("off");
 				off.classList.add("on");
 				const prefs = WhisperBox.preferences;
-				const rootEl = _root$19();
+				const rootEl = _root$20();
 				const strangerOn = rootEl.querySelector(".open1to1Stranger .on");
 				const friendOn = rootEl.querySelector(".open1to1Friend .on");
 				const alarmOn = rootEl.querySelector(".alarm1to1 .on");
@@ -233382,7 +235331,7 @@ var init_PartyHelper = __esmMin((() => {
 	*/
 	PartyHelper.onAppend = function onAppend() {
 		const base = UIManager.getComponent("PartyFriends");
-		const root = _root$19();
+		const root = _root$20();
 		const partyContent = root.querySelector(".party-content");
 		const friendContent = root.querySelector(".friend-content");
 		if (partyContent) partyContent.style.display = "none";
@@ -233399,7 +235348,7 @@ var init_PartyHelper = __esmMin((() => {
 	* Cleanup on window removal
 	*/
 	PartyHelper.onRemove = function onRemove() {
-		const root = _root$19();
+		const root = _root$20();
 		const partyContent = root.querySelector(".party-content");
 		const friendContent = root.querySelector(".friend-content");
 		if (partyContent) partyContent.style.display = "none";
@@ -233413,7 +235362,7 @@ var init_PartyHelper = __esmMin((() => {
 	* @param {number} type
 	*/
 	PartyHelper.setType = function setType(type) {
-		const root = _root$19();
+		const root = _root$20();
 		root.querySelectorAll(".content").forEach((el) => el.classList.remove("disabled"));
 		const footer = root.querySelector(".footer");
 		if (footer) footer.style.display = "block";
@@ -233498,7 +235447,7 @@ var init_PartyHelper = __esmMin((() => {
 	* @param {boolean} editable
 	*/
 	PartyHelper.setOptions = function setOptions(options, editable) {
-		const root = _root$19();
+		const root = _root$20();
 		function swap(off) {
 			const on = off.parentNode.querySelector(".on");
 			const tmp = on.style.backgroundImage;
@@ -233529,7 +235478,7 @@ var init_PartyHelper = __esmMin((() => {
 	* @param {object} options
 	*/
 	PartyHelper.setFriendOptions = function setFriendOptions(options) {
-		const root = _root$19();
+		const root = _root$20();
 		function swap(off) {
 			const on = off.parentNode.querySelector(".on");
 			on.className = "off";
@@ -233903,16 +235852,16 @@ var init_Rodex$2 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$18() {
+function _root$19() {
 	return Rodex._shadow || Rodex._host;
 }
 function onClickClose$2(e) {
 	e.stopImmediatePropagation();
 	Rodex.openType = 0;
 	Rodex.closeRodexBox();
-	_preferences$37.y = parseInt(Rodex._host.style.top, 10);
-	_preferences$37.x = parseInt(Rodex._host.style.left, 10);
-	_preferences$37.save();
+	_preferences$39.y = parseInt(Rodex._host.style.top, 10);
+	_preferences$39.x = parseInt(Rodex._host.style.left, 10);
+	_preferences$39.save();
 	Rodex._host.style.display = "none";
 }
 function onClickRefresh(e) {
@@ -233953,7 +235902,7 @@ function onClickTab(e) {
 	Rodex.page = 0;
 	const element = e.currentTarget;
 	const id = element.id.replace("tab_", "");
-	const root = _root$18();
+	const root = _root$19();
 	root.querySelectorAll(".nav-item.active").forEach((el) => el.classList.remove("active"));
 	element.classList.add("active");
 	if (id >= 0 && id <= 2) {
@@ -233964,7 +235913,7 @@ function onClickTab(e) {
 function onClickSearchTitle(e) {
 	e.stopImmediatePropagation();
 	Rodex.searchType = 1;
-	const root = _root$18();
+	const root = _root$19();
 	Client.loadFile(DB.INTERFACE_PATH + "basic_interface/rodexsystem/renewal/checkbox_search_off.bmp", (data) => {
 		const el = root.querySelector(".search-sender");
 		if (el) el.style.backgroundImage = `url(${data})`;
@@ -233977,7 +235926,7 @@ function onClickSearchTitle(e) {
 function onClickSearchSender(e) {
 	e.stopImmediatePropagation();
 	Rodex.searchType = 2;
-	const root = _root$18();
+	const root = _root$19();
 	Client.loadFile(DB.INTERFACE_PATH + "basic_interface/rodexsystem/renewal/checkbox_search_on.bmp", (data) => {
 		const el = root.querySelector(".search-sender");
 		if (el) el.style.backgroundImage = `url(${data})`;
@@ -233989,7 +235938,7 @@ function onClickSearchSender(e) {
 }
 function onClickSearchButton(e) {
 	e.stopImmediatePropagation();
-	const root = _root$18();
+	const root = _root$19();
 	const search = root.querySelector(".search").value;
 	root.querySelectorAll(".nav-item.active").forEach((el) => el.classList.remove("active"));
 	root.querySelector("#tab_3").classList.add("active");
@@ -234008,7 +235957,7 @@ function onClickReplyMail(e) {
 	const sender = e.currentTarget.getAttribute("sender");
 	Rodex.requestOpenWriteRodex(sender);
 }
-var Rodex, _preferences$37, Rodex_default;
+var Rodex, _preferences$39, Rodex_default;
 var init_Rodex$1 = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -234052,7 +236001,7 @@ var init_Rodex$1 = __esmMin((() => {
 		6: "basic_interface/rodexsystem/renewal/icon_zeny_n_item.bmp",
 		12: "basic_interface/rodexsystem/renewal/icon_zeny_n_item.bmp"
 	};
-	_preferences$37 = Preferences.get("Rodex", {
+	_preferences$39 = Preferences.get("Rodex", {
 		x: 350,
 		y: 350,
 		show: false
@@ -234065,7 +236014,7 @@ var init_Rodex$1 = __esmMin((() => {
 	* Bind the window controls once
 	*/
 	Rodex.init = function init() {
-		const root = _root$18();
+		const root = _root$19();
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".close").addEventListener("click", onClickClose$2);
 		root.querySelector(".refresh").addEventListener("click", onClickRefresh);
@@ -234083,9 +236032,9 @@ var init_Rodex$1 = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	Rodex.onAppend = function OnAppend() {
-		const root = _root$18();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$37.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$37.x), Renderer.width - this._host.offsetWidth)}px`;
+		const root = _root$19();
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$39.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$39.x), Renderer.width - this._host.offsetWidth)}px`;
 		root.querySelector(".search").value = "";
 		Rodex.openType = 0;
 		root.querySelectorAll(".nav-item.active").forEach((el) => el.classList.remove("active"));
@@ -234098,10 +236047,10 @@ var init_Rodex$1 = __esmMin((() => {
 	*/
 	Rodex.onRemove = function OnRemove() {
 		this.list.length = 0;
-		_preferences$37.show = this._host.style.display !== "none";
-		_preferences$37.y = parseInt(this._host.style.top, 10);
-		_preferences$37.x = parseInt(this._host.style.left, 10);
-		_preferences$37.save();
+		_preferences$39.show = this._host.style.display !== "none";
+		_preferences$39.y = parseInt(this._host.style.top, 10);
+		_preferences$39.x = parseInt(this._host.style.left, 10);
+		_preferences$39.save();
 		Rodex.openType = 0;
 	};
 	/**
@@ -234118,7 +236067,7 @@ var init_Rodex$1 = __esmMin((() => {
 		this.focus();
 	};
 	Rodex.createRodexList = function createRodexList(tabID = 0, search = false, term = "") {
-		const root = _root$18();
+		const root = _root$19();
 		const content = root.querySelector(".mail-list");
 		content.innerHTML = "";
 		let mail_list = [];
@@ -234188,7 +236137,7 @@ var init_Rodex$1 = __esmMin((() => {
 		}
 	};
 	Rodex.updateDeletedMailContent = function updateDeletedMailContent(openType, MailID) {
-		const root = _root$18();
+		const root = _root$19();
 		const mailEl = root.querySelector(`#mail_${MailID}`);
 		if (mailEl) {
 			mailEl.textContent = DB.getMessage(2907);
@@ -234220,7 +236169,7 @@ var init_Rodex$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$17(comp) {
+function _root$18(comp) {
 	return comp._shadow || comp._host;
 }
 /**
@@ -234311,7 +236260,7 @@ var init_PartyMemberExternal = __esmMin((() => {
 	*/
 	PartyMemberExternal.init = function init() {
 		const self = this;
-		const root = _root$17(this);
+		const root = _root$18(this);
 		root.addEventListener("mousedown", (event) => {
 			self._lastPos = {
 				top: self._host.offsetTop,
@@ -234404,7 +236353,7 @@ var init_PartyMemberExternal = __esmMin((() => {
 	* @param {object} player
 	*/
 	PartyMemberExternal.update = function update(player) {
-		const root = _root$17(this);
+		const root = _root$18(this);
 		if (!root) return;
 		const level = player.baseLevel || player.level || player.Level || 0;
 		const jobID = player.class_ || player.job || player.Job || 0;
@@ -234456,7 +236405,7 @@ var init_PartyMemberExternal = __esmMin((() => {
 	* @param {number} maxhp
 	*/
 	PartyMemberExternal.updateMemberLife = function updateMemberLife(hp, maxhp) {
-		const root = _root$17(this);
+		const root = _root$18(this);
 		if (root) updateCanvasLife(root, hp, maxhp);
 	};
 	PartyMemberExternal_default = UIManager.addComponent(PartyMemberExternal);
@@ -234475,11 +236424,11 @@ var init_Mail$2 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$16() {
+function _root$17() {
 	return Mail._shadow || Mail._host;
 }
 function updatePageMailItems() {
-	const root = _root$16();
+	const root = _root$17();
 	const nextBtn = root.querySelector(".next");
 	if (nextBtn) nextBtn.addEventListener("click", (e) => {
 		e.stopImmediatePropagation();
@@ -234504,7 +236453,7 @@ function updatePageMailItems() {
 * Create messages window size
 */
 function onWindowMailbox() {
-	const root = _root$16();
+	const root = _root$17();
 	Mail.parseMailrefreshinbox();
 	const sendBtn = root.querySelector("#create_mail_send");
 	if (sendBtn) sendBtn.disabled = false;
@@ -234532,7 +236481,7 @@ function onWindowMailbox() {
 	if (title) title.textContent = DB.getMessage(1025);
 }
 function createMailList() {
-	const root = _root$16();
+	const root = _root$17();
 	const content = root.querySelector(".list_item_mail");
 	root.querySelectorAll(".item_mail").forEach((el) => el.remove());
 	if (Mail.list.length == 0) return;
@@ -234587,7 +236536,7 @@ function createMailList() {
 	adjustButtons();
 }
 function adjustButtons() {
-	const root = _root$16();
+	const root = _root$17();
 	if (Mail.list.length == 0) return;
 	const mailLength = Mail.list.mailList.length;
 	if (!(Mail.page > mailLength / Mail.pageSize - 1)) addEventNextAndPrevAdd("next");
@@ -234600,7 +236549,7 @@ function adjustButtons() {
 	if (prevSpan) prevSpan.disabled = mailLength <= Mail.pageSize || Mail.page == 0;
 }
 function addEventNextAndPrevAdd(eventName) {
-	const root = _root$16();
+	const root = _root$17();
 	const overlay = root.querySelector(`.prev_next .overlay_${eventName}`);
 	const text = root.querySelector(`.prev_next .${eventName} span`);
 	if (text) text.classList.add("event_add_cursor");
@@ -234616,7 +236565,7 @@ function addEventNextAndPrevAdd(eventName) {
 	}
 }
 function addEventNextAndPrevRemove(eventName) {
-	const root = _root$16();
+	const root = _root$17();
 	const overlay = root.querySelector(`.prev_next .overlay_${eventName}`);
 	const text = root.querySelector(`.prev_next .${eventName} span`);
 	if (overlay) overlay.style.display = "none";
@@ -234628,7 +236577,7 @@ function offCreateMessagesOnWindowMailbox(event) {
 	removeCreateAllItem();
 }
 function sendCreateMessagesMail(event) {
-	const root = _root$16();
+	const root = _root$17();
 	event.stopImmediatePropagation();
 	const zenyOk = root.querySelector("#zeny_ok");
 	if (zenyOk && window.getComputedStyle(zenyOk).display !== "none") {
@@ -234663,7 +236612,7 @@ function openWindowCreateMessages(event) {
 * Open Create messages window size
 */
 function onWindowCreateMessages() {
-	const root = _root$16();
+	const root = _root$17();
 	removeCreateAllItem();
 	offWindowListMail();
 	Client.loadFile(DB.INTERFACE_PATH + "basic_interface/maillist2_bg.bmp", (url) => {
@@ -234674,7 +236623,7 @@ function onWindowCreateMessages() {
 	if (title) title.textContent = DB.getMessage(1026);
 }
 function offWindowListMail() {
-	const root = _root$16();
+	const root = _root$17();
 	const prevNext = root.querySelector(".prev_next");
 	if (prevNext) prevNext.style.display = "none";
 	const blockMail = root.querySelector(".block_mail");
@@ -234685,7 +236634,7 @@ function offWindowListMail() {
 	if (textarea) textarea.focus();
 }
 function onAddZenyInput(event) {
-	const root = _root$16();
+	const root = _root$17();
 	event.stopImmediatePropagation();
 	const zenyAmt = root.querySelector("#zeny_amt");
 	if (zenyAmt) zenyAmt.style.display = "none";
@@ -234700,7 +236649,7 @@ function onAddZenyInput(event) {
 	Mail.parseMailWinopen(2);
 }
 function onValidZenyInput(event) {
-	const root = _root$16();
+	const root = _root$17();
 	event.stopImmediatePropagation();
 	const zenyAmt = root.querySelector("#zeny_amt");
 	if (zenyAmt) zenyAmt.style.display = "inline-block";
@@ -234726,7 +236675,7 @@ function stopPropagation$10(event) {
 /**
 * Drop an item in the equipment, equip it if possible
 */
-function onDrop$11(event) {
+function onDrop$12(event) {
 	let item, data;
 	event.stopImmediatePropagation();
 	event.preventDefault();
@@ -234745,24 +236694,24 @@ function onDrop$11(event) {
 			Mail.parseMailWinopen(1);
 			if (data.from == "Inventory") InventoryController.removeItem(item.index, parseInt(count, 10));
 			Mail.parseMailSetattach(item.index, parseInt(count, 10));
-			_preferences$36.item_add_email = item;
-			_preferences$36.item_add_email.count = parseInt(count, 10);
-			_preferences$36.save();
+			_preferences$38.item_add_email = item;
+			_preferences$38.item_add_email.count = parseInt(count, 10);
+			_preferences$38.save();
 		};
 		return;
 	}
 	if (data.from == "Inventory") InventoryController.removeItem(item.index, 1);
 	Mail.parseMailWinopen(1);
 	Mail.parseMailSetattach(item.index, 1);
-	_preferences$36.item_add_email = item;
-	_preferences$36.item_add_email.count = 1;
-	_preferences$36.save();
+	_preferences$38.item_add_email = item;
+	_preferences$38.item_add_email.count = 1;
+	_preferences$38.save();
 }
 /**
 * Show item name when mouse is over
 */
 function onItemOver$13() {
-	const root = _root$16();
+	const root = _root$17();
 	const idx = parseInt(this.getAttribute("data-index"), 10);
 	const item = Mail.getItemByIndex(idx);
 	if (!item) return;
@@ -234778,7 +236727,7 @@ function onItemOver$13() {
 * Hide the item name
 */
 function onItemOut$14() {
-	const overlay = _root$16().querySelector(".container_item .overlay");
+	const overlay = _root$17().querySelector(".container_item .overlay");
 	if (overlay) overlay.style.display = "none";
 }
 /**
@@ -234868,7 +236817,7 @@ function onDropText$1(event) {
 function sleep(time) {
 	return new Promise((resolve) => setTimeout(resolve, time));
 }
-var Mail, _preferences$36, Mail_default;
+var Mail, _preferences$38, Mail_default;
 var init_Mail$1 = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -234899,7 +236848,7 @@ var init_Mail$1 = __esmMin((() => {
 	* know which page is current
 	*/
 	Mail.page = 0;
-	_preferences$36 = Preferences.get("Mail", {
+	_preferences$38 = Preferences.get("Mail", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -234924,7 +236873,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	Mail.onAppend = function OnAppend() {
-		const root = _root$16();
+		const root = _root$17();
 		const closeBtn = root.querySelector(".close");
 		if (closeBtn) closeBtn.addEventListener("click", this.onClosePressed.bind(this));
 		const inboxBtn = root.querySelector("#inbox");
@@ -234938,7 +236887,7 @@ var init_Mail$1 = __esmMin((() => {
 		updatePageMailItems();
 		const containerItem = root.querySelector(".container_item");
 		if (containerItem) {
-			containerItem.addEventListener("drop", onDrop$11);
+			containerItem.addEventListener("drop", onDrop$12);
 			containerItem.addEventListener("dragover", stopPropagation$10);
 			containerItem.addEventListener("mouseover", (event) => {
 				const item = event.target.closest(".item");
@@ -234977,16 +236926,16 @@ var init_Mail$1 = __esmMin((() => {
 		onWindowMailbox();
 		const hostHeight = this._host.offsetHeight || 0;
 		const hostWidth = this._host.offsetWidth || 0;
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$36.y), Renderer.height - hostHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$36.x), Renderer.width - hostWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$38.y), Renderer.height - hostHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$38.x), Renderer.width - hostWidth)}px`;
 		this.draggable(".titlebar");
 	};
 	/**
 	* Add item to inventory
 	*/
 	Mail.addItemSub = function AddItemSub(Index) {
-		const root = _root$16();
-		const item = _preferences$36.item_add_email;
+		const root = _root$17();
+		const item = _preferences$38.item_add_email;
 		if (item.index !== Index) return false;
 		if (item.WearState && item.type !== ItemType_default.AMMO && item.type !== ItemType_default.CARD) return false;
 		const it = DB.getItemInfo(item.ITID);
@@ -235006,14 +236955,14 @@ var init_Mail$1 = __esmMin((() => {
 	* Send from mail to inventory - Remove item
 	*/
 	Mail.removeItem = function removeItem() {
-		const item = _root$16().querySelector(".item");
+		const item = _root$17().querySelector(".item");
 		if (item) item.remove();
 	};
 	/**
 	* Send from mail to inventory - Remove zenys
 	*/
 	Mail.removeZeny = function removeZeny() {
-		const input = _root$16().querySelector(".input_zeny_amt");
+		const input = _root$17().querySelector(".input_zeny_amt");
 		if (input) input.value = "0";
 	};
 	/**
@@ -235021,21 +236970,21 @@ var init_Mail$1 = __esmMin((() => {
 	*/
 	Mail.onRemove = function OnRemove() {
 		this.list.length = 0;
-		_preferences$36.show = this._host.style.display !== "none";
-		_preferences$36.reduce = false;
-		_preferences$36.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$36.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$36.magnet_top = this.magnet.TOP;
-		_preferences$36.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$36.magnet_left = this.magnet.LEFT;
-		_preferences$36.magnet_right = this.magnet.RIGHT;
-		_preferences$36.save();
+		_preferences$38.show = this._host.style.display !== "none";
+		_preferences$38.reduce = false;
+		_preferences$38.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$38.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$38.magnet_top = this.magnet.TOP;
+		_preferences$38.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$38.magnet_left = this.magnet.LEFT;
+		_preferences$38.magnet_right = this.magnet.RIGHT;
+		_preferences$38.save();
 	};
 	/**
 	* Extend Mail window size
 	*/
 	Mail.resize = function Resize(width, height) {
-		const root = _root$16();
+		const root = _root$17();
 		width = Math.min(Math.max(width, 6), 9);
 		height = Math.min(Math.max(height, 2), 6);
 		const mailEl = root.querySelector("#Mail");
@@ -235079,7 +237028,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Search in a list for an item by its index
 	*/
 	Mail.getItemByIndex = function getItemByIndex(index) {
-		const list = _preferences$36.item_add_email;
+		const list = _preferences$38.item_add_email;
 		if (list.index == index) return list;
 		return null;
 	};
@@ -235087,7 +237036,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Responder to a mail.
 	*/
 	Mail.replyNewMail = function replyNewMail(fromName) {
-		const root = _root$16();
+		const root = _root$17();
 		onWindowCreateMessages();
 		const textTo = root.querySelector(".text_to");
 		if (textTo) textTo.value = fromName.replace(/^(\$|\%)/, "").replace(/\t/g, "");
@@ -235096,7 +237045,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Responder to a mail from friends.
 	*/
 	Mail.replyNewMailFriends = async function replyNewMailFriends(fromName) {
-		const root = _root$16();
+		const root = _root$17();
 		Mail.append();
 		sleep(1).then(() => {
 			onWindowCreateMessages();
@@ -235121,7 +237070,7 @@ var init_Mail$1 = __esmMin((() => {
 		});
 	};
 	Mail.clearFieldsItemZeny = function clearFieldsItemZeny() {
-		const root = _root$16();
+		const root = _root$17();
 		const item = root.querySelector(".item");
 		if (item) item.remove();
 		const zenyInput = root.querySelector(".input_zeny_amt");
@@ -235738,7 +237687,7 @@ function resetButton(element) {
 	element.replaceWith(copy);
 	return copy;
 }
-var MSI$13, AgencyRegister, _controls$1, _position$5, AgencyRegister_default;
+var MSI$16, AgencyRegister, _controls$1, _position$5, AgencyRegister_default;
 var init_AgencyRegister = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -235751,7 +237700,7 @@ var init_AgencyRegister = __esmMin((() => {
 	init_AgencyRegister$2();
 	init_AgencyCommon();
 	init_AgencyRegister$1();
-	MSI$13 = {
+	MSI$16 = {
 		LEVEL: 408,
 		JOB: 504,
 		REGISTER_ADVENTURER_AGENCY: 3356,
@@ -235773,14 +237722,14 @@ var init_AgencyRegister = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyRegister");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$13.REGISTER_ADVENTURER_AGENCY);
+		root.querySelector(".title").textContent = message$3(MSI$16.REGISTER_ADVENTURER_AGENCY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$3(MSI$13.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$3(MSI$13.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$3(MSI$13.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$3(MSI$13.JOB);
-		root.querySelector(".memoLabel").textContent = message$3(MSI$13.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$3(MSI$16.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$3(MSI$16.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$3(MSI$16.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$3(MSI$16.JOB);
+		root.querySelector(".memoLabel").textContent = message$3(MSI$16.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll("input").forEach((input) => {
 			input.addEventListener("mousedown", (event) => event.stopPropagation());
@@ -235826,7 +237775,7 @@ var init_AgencyRegister = __esmMin((() => {
 		_controls$1.types.select(0);
 		_controls$1.roles.forEach((role) => role.setSelected(true));
 		const registered = AgencyService.registered;
-		this.button = basicButton(resetButton(root.querySelector(".register")), message$3(registered ? MSI$13.ADVEN_REWRITE : MSI$13.ADVEN_REGISTER), null, () => this.submit());
+		this.button = basicButton(resetButton(root.querySelector(".register")), message$3(registered ? MSI$16.ADVEN_REWRITE : MSI$16.ADVEN_REGISTER), null, () => this.submit());
 		if (info) {
 			_controls$1.roles.forEach((role, index) => role.setSelected(info[ROLES[index].key]));
 			root.querySelector(".minimum").value = String(info.minimumLevel);
@@ -235843,7 +237792,7 @@ var init_AgencyRegister = __esmMin((() => {
 	AgencyRegister.submit = function submit() {
 		const root = this.getRoot();
 		if (!(SessionStorage_default.hasParty && SessionStorage_default.isPartyLeader)) {
-			ChatBox_default.addText(message$3(MSI$13.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$3(MSI$16.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			this.remove();
 			return;
 		}
@@ -235853,7 +237802,7 @@ var init_AgencyRegister = __esmMin((() => {
 		if (!isDigits(minimum.value)) minimum.value = low;
 		if (!isDigits(maximum.value)) maximum.value = high;
 		if (Number(minimum.value) > Number(maximum.value)) {
-			ChatBox_default.addText(message$3(MSI$13.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$3(MSI$16.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			return;
 		}
 		const info = {
@@ -235869,10 +237818,10 @@ var init_AgencyRegister = __esmMin((() => {
 		};
 		AgencyService.requestRegistration(info).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$3(MSI$13.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$3(MSI$16.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$3(MSI$13.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$3(MSI$16.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			const board = UIManager.getComponent("AdventurerAgency");
 			if (board.__active) board.refresh();
 			else board.open();
@@ -235913,7 +237862,7 @@ var init_AgencyApply$1 = __esmMin((() => {
 	AgencyApply_default$1 = "/*\r\n * UIApplyForPartyWnd: 220x190 on bg_agency_register, drawn by Paint.\r\n */\r\n#AgencyApply {\r\n	width: 220px;\r\n	height: 190px;\r\n}\r\n\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .leader {\r\n	top: 25px;\r\n}\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .levels {\r\n	top: 49px;\r\n}\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .purpose {\r\n	top: 73px;\r\n}\r\n#AgencyApply .jobLabel {\r\n	top: 97px;\r\n}\r\n#AgencyApply .memoLabel,\r\n#AgencyApply .memo {\r\n	top: 121px;\r\n}\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .jobLabel,\r\n#AgencyApply .memoLabel {\r\n	left: 10px;\r\n	width: 48px;\r\n}\r\n#AgencyApply .leader {\r\n	left: 60px;\r\n	width: 119px;\r\n}\r\n#AgencyApply .levels,\r\n#AgencyApply .purpose,\r\n#AgencyApply .memo {\r\n	left: 60px;\r\n	width: 156px;\r\n}\r\n#AgencyApply .role {\r\n	top: 95px;\r\n}\r\n#AgencyApply .role[data-role='0'] {\r\n	left: 60px;\r\n}\r\n#AgencyApply .role[data-role='1'] {\r\n	left: 78px;\r\n}\r\n#AgencyApply .role[data-role='2'] {\r\n	left: 96px;\r\n}\r\n#AgencyApply .role[data-role='3'] {\r\n	left: 114px;\r\n}\r\n\r\n#AgencyApply .basic {\r\n	top: 165px;\r\n}\r\n#AgencyApply .whisper {\r\n	left: 51px;\r\n}\r\n#AgencyApply .join {\r\n	left: 108px;\r\n}\r\n#AgencyApply .closebutton {\r\n	left: 173px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyApply.js
-var MSI$12, AgencyApply, _info, _position$4, AgencyApply_default;
+var MSI$15, AgencyApply, _info, _position$4, AgencyApply_default;
 var init_AgencyApply = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -235929,7 +237878,7 @@ var init_AgencyApply = __esmMin((() => {
 	init_AgencyApply$2();
 	init_AgencyCommon();
 	init_AgencyApply$1();
-	MSI$12 = {
+	MSI$15 = {
 		YOU_ARE_ALREADY_IN_PARTY: 79,
 		LEVEL: 408,
 		JOB: 504,
@@ -235951,23 +237900,23 @@ var init_AgencyApply = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyApply");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$12.ADVEN_JOIN_PARTY);
+		root.querySelector(".title").textContent = message$3(MSI$15.ADVEN_JOIN_PARTY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$3(MSI$12.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$3(MSI$12.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$3(MSI$12.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$3(MSI$12.JOB);
-		root.querySelector(".memoLabel").textContent = message$3(MSI$12.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$3(MSI$15.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$3(MSI$15.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$3(MSI$15.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$3(MSI$15.JOB);
+		root.querySelector(".memoLabel").textContent = message$3(MSI$15.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll(".role").forEach((element, index) => {
 			element.dataset.tooltip = message$3(ROLES[index].msg);
 		});
-		basicButton(root.querySelector(".whisper"), message$3(MSI$12.CHAT_WITH_PARTYMASTER), null, () => {
+		basicButton(root.querySelector(".whisper"), message$3(MSI$15.CHAT_WITH_PARTYMASTER), null, () => {
 			if (_info) WhisperBox.show(_info.characterName);
 		});
-		basicButton(root.querySelector(".join"), message$3(MSI$12.ASK_JOIN), null, () => this.join());
-		basicButton(root.querySelector(".closebutton"), message$3(MSI$12.CLOSE), null, () => this.remove());
+		basicButton(root.querySelector(".join"), message$3(MSI$15.ASK_JOIN), null, () => this.join());
+		basicButton(root.querySelector(".closebutton"), message$3(MSI$15.CLOSE), null, () => this.remove());
 		tooltips(frame, root.querySelector(".overlay"));
 	};
 	/**
@@ -236014,15 +237963,15 @@ var init_AgencyApply = __esmMin((() => {
 		AgencyService.requestInfo(_info.accountId).then((info) => {
 			if (info === void 0) return;
 			if (info === null) {
-				error(MSI$12.NO_PARTY_FOUND);
+				error(MSI$15.NO_PARTY_FOUND);
 				this.remove();
 				return;
 			}
 			UIManager.getComponent("AdventurerAgency").updateListing(info);
 			if (this.__active) this.setInfo(info);
 			const level = SessionStorage_default.Entity && SessionStorage_default.Entity.clevel || 1;
-			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$12.CANNOT_APPLY_LEVEL);
-			else if (SessionStorage_default.hasParty) error(MSI$12.YOU_ARE_ALREADY_IN_PARTY);
+			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$15.CANNOT_APPLY_LEVEL);
+			else if (SessionStorage_default.hasParty) error(MSI$15.YOU_ARE_ALREADY_IN_PARTY);
 			else {
 				const pkt = new PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN();
 				pkt.CID = info.characterId;
@@ -236158,7 +238107,7 @@ function fillRow(row, info) {
 	text("note", info.memo);
 	row.repaint();
 }
-var MSI$11, WIDTH$4, HEIGHT$11, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching, _filter, _rows$1, _own, _controls, _position$3, AdventurerAgency_default;
+var MSI$14, WIDTH$6, HEIGHT$13, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$1, _own, _controls, _position$3, AdventurerAgency_default;
 var init_AdventurerAgency = __esmMin((() => {
 	init_SessionStorage();
 	init_Renderer();
@@ -236175,7 +238124,7 @@ var init_AdventurerAgency = __esmMin((() => {
 	init_AdventurerAgency$2();
 	init_AgencyCommon();
 	init_AdventurerAgency$1();
-	MSI$11 = {
+	MSI$14 = {
 		PARTY_RECRUIT_ERROR: 2047,
 		CLOSE: 3045,
 		ADVEN_SEARCH: 3366,
@@ -236186,14 +238135,14 @@ var init_AdventurerAgency = __esmMin((() => {
 		ADVENTURER_AGENCY_LIST: 3504,
 		ADVENTURER_AGENCY_RECRUIT_STOP_FAILED: 3507
 	};
-	WIDTH$4 = 480;
-	HEIGHT$11 = 340;
+	WIDTH$6 = 480;
+	HEIGHT$13 = 340;
 	ROWS$3 = 10;
 	AdventurerAgency = new GUIComponent("AdventurerAgency", AgencyCommon_default + AdventurerAgency_default$1);
 	AdventurerAgency.render = () => AdventurerAgency_default$2;
 	_page$3 = 1;
 	_totalPages = 1;
-	_searching = false;
+	_searching$1 = false;
 	_filter = null;
 	_rows$1 = [];
 	_own = null;
@@ -236203,7 +238152,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AdventurerAgency");
 		paintImage(frame, `${AGENCY_PATH}bg_agencylist.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$11.ADVENTURER_AGENCY_LIST);
+		root.querySelector(".title").textContent = message$3(MSI$14.ADVENTURER_AGENCY_LIST);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
 		root.querySelectorAll("input").forEach((input) => {
@@ -236214,18 +238163,18 @@ var init_AdventurerAgency = __esmMin((() => {
 				if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) this.search(false);
 			});
 		});
-		root.querySelector(".memo").placeholder = message$3(MSI$11.INPUT_SEARCH_TEXT);
+		root.querySelector(".memo").placeholder = message$3(MSI$14.INPUT_SEARCH_TEXT);
 		const roles = ROLES.map((role, index) => jobSlot(root.querySelector(`.role[data-role="${index}"]`), role, false));
 		const types = comboBox(root.querySelector(".types"), () => {});
 		const search = root.querySelector(".search");
-		search.querySelector(".label").textContent = message$3(MSI$11.ADVEN_SEARCH);
+		search.querySelector(".label").textContent = message$3(MSI$14.ADVEN_SEARCH);
 		bitmapButton(search, agencyImages("btn_search"), () => this.search(false));
 		const reset = root.querySelector(".reset");
-		reset.querySelector(".label").textContent = message$3(MSI$11.ADVEN_RESET);
+		reset.querySelector(".label").textContent = message$3(MSI$14.ADVEN_RESET);
 		bitmapButton(reset, agencyImages("btn_initialize", "btn_initialize"), () => this.resetSearch());
 		const refresh = bitmapButton(root.querySelector(".refresh"), agencyImages("btn_refresh"), () => {
 			_page$3 = 1;
-			_searching = false;
+			_searching$1 = false;
 			_filter = null;
 			this.loadPage(1);
 		});
@@ -236235,14 +238184,14 @@ var init_AdventurerAgency = __esmMin((() => {
 		});
 		const previous = bitmapButton(root.querySelector(".previous"), arrow("left"), () => {
 			_page$3 -= 1;
-			if (_searching) this.search(true);
+			if (_searching$1) this.search(true);
 			else this.loadPage(_page$3);
 		});
 		const next = bitmapButton(root.querySelector(".next"), arrow("right"), () => {
 			_page$3 += 1;
 			previous.setDisabled(true);
 			next.setDisabled(true);
-			if (_searching) this.search(true);
+			if (_searching$1) this.search(true);
 			else this.loadPage(_page$3);
 		});
 		const recruitElement = root.querySelector(".recruit");
@@ -236262,9 +238211,9 @@ var init_AdventurerAgency = __esmMin((() => {
 			down: `${AGENCY_PATH}btn_recruiting_press.bmp`,
 			disabled: `${AGENCY_PATH}btn_recruiting_disable.bmp`
 		}, () => _own, (info) => this.openRegister(info));
-		basicButton(root.querySelector(".closebutton"), message$3(MSI$11.CLOSE), 42, () => this.remove());
+		basicButton(root.querySelector(".closebutton"), message$3(MSI$14.CLOSE), 42, () => this.remove());
 		const stopElement = root.querySelector(".stop");
-		const stop = basicButton(stopElement, message$3(MSI$11.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
+		const stop = basicButton(stopElement, message$3(MSI$14.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
 		stopElement.style.right = `57px`;
 		tooltips(frame, root.querySelector(".overlay"));
 		_controls = {
@@ -236295,14 +238244,14 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (this.__active) return;
 		this.append();
 		const position = _position$3 || {
-			left: Math.floor((Renderer.width - WIDTH$4) / 2),
-			top: Math.floor((Renderer.height - HEIGHT$11) / 2)
+			left: Math.floor((Renderer.width - WIDTH$6) / 2),
+			top: Math.floor((Renderer.height - HEIGHT$13) / 2)
 		};
 		this.ui.css(position);
 		this._fixPositionOverflow();
 		_page$3 = 1;
 		_totalPages = 1;
-		_searching = false;
+		_searching$1 = false;
 		_filter = null;
 		this.resetSearch();
 		this.setOwn(null);
@@ -236352,7 +238301,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		const [low, high] = defaultLevels(playerLevel());
 		if (!isDigits(minimum.value)) minimum.value = low;
 		if (!isDigits(maximum.value)) maximum.value = high;
-		_searching = true;
+		_searching$1 = true;
 		_filter = {
 			tanker: _controls.roles[0].selected(),
 			healer: _controls.roles[1].selected(),
@@ -236418,10 +238367,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		const half = Math.floor(width / 2);
 		const page = root.querySelector(".page");
 		page.textContent = text;
-		page.style.left = `${WIDTH$4 / 2 - half}px`;
+		page.style.left = `${WIDTH$6 / 2 - half}px`;
 		page.style.width = `${width + 1}px`;
-		root.querySelector(".previous").style.left = `${WIDTH$4 / 2 - 16 - half - 3}px`;
-		root.querySelector(".next").style.left = `${WIDTH$4 / 2 + half + 3}px`;
+		root.querySelector(".previous").style.left = `${WIDTH$6 / 2 - 16 - half - 3}px`;
+		root.querySelector(".next").style.left = `${WIDTH$6 / 2 + half + 3}px`;
 	};
 	/**
 	* Registration: a leader sees the party's listing and Cancel Recruitment
@@ -236448,7 +238397,7 @@ var init_AdventurerAgency = __esmMin((() => {
 			show(stopElement, registered);
 			stop.setDisabled(!registered);
 		} else {
-			recruitElement.dataset.tooltip = message$3(MSI$11.PARTY_RECRUIT_ERROR);
+			recruitElement.dataset.tooltip = message$3(MSI$14.PARTY_RECRUIT_ERROR);
 			show(ownElement, false);
 			show(recruitElement, true);
 			recruit.setDisabled(true);
@@ -236497,10 +238446,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (!AgencyService.registered) return;
 		AgencyService.requestStop(SessionStorage_default.AID).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$3(MSI$11.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$3(MSI$14.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$3(MSI$11.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$3(MSI$14.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			if (this.__active) {
 				_controls.stop.setDisabled(true);
 				this.refresh();
@@ -236513,7 +238462,7 @@ var init_AdventurerAgency = __esmMin((() => {
 	AdventurerAgency.refresh = function refresh() {
 		if (!this.__active) return;
 		_page$3 = 1;
-		_searching = false;
+		_searching$1 = false;
 		_filter = null;
 		this.loadPage(1);
 	};
@@ -238069,13 +240018,13 @@ var init_GuildCompanion$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$15() {
+function _root$16() {
 	return GuildCompanion.getRoot();
 }
 function open(mode) {
 	_mode = mode;
 	if (!GuildCompanion.__active) GuildCompanion.append();
-	const root = _root$15();
+	const root = _root$16();
 	const companion = root.querySelector(".win.companion");
 	const nameWin = root.querySelector(".win.namebox");
 	const input = root.querySelector(".guildname");
@@ -238129,7 +240078,7 @@ var init_GuildCompanion = __esmMin((() => {
 		}
 	};
 	GuildCompanion.init = function init() {
-		const root = _root$15();
+		const root = _root$16();
 		const nameWin = root.querySelector(".win.namebox");
 		const input = root.querySelector(".guildname");
 		this.draggable(root.querySelector(".companion .titlebar"));
@@ -238338,7 +240287,7 @@ var init_SkillDelayInfo$1 = __esmMin((() => {
 * @param {string} defaultText
 * @return {string}
 */
-function msg$2([name, id], defaultText) {
+function msg$4([name, id], defaultText) {
 	return DB.getClientMessage(name, id, defaultText);
 }
 /**
@@ -238349,7 +240298,7 @@ function msg$2([name, id], defaultText) {
 * @return {string}
 */
 function formatDelay(ms) {
-	return formatDecimal(ms / 1e3, 3, true) + msg$2(MSI$10.SECOND, " sec");
+	return formatDecimal(ms / 1e3, 3, true) + msg$4(MSI$13.SECOND, " sec");
 }
 /**
 * The skill's name: the first line of its description, as the client takes it
@@ -238361,7 +240310,7 @@ function formatDelay(ms) {
 function skillTitle(skillId) {
 	return (String(DB.getSkillDescription(skillId) || "").split(/\r?\n/)[0] || "").replace(/\^[0-9a-fA-F]{6}/g, "").trim() || DB.getSkillName(skillId) || "";
 }
-var MSI$10, LIST_TOP, ROW_HEIGHT$1, SkillDelayInfo, SkillDelayInfo_default;
+var MSI$13, LIST_TOP, ROW_HEIGHT$1, SkillDelayInfo, SkillDelayInfo_default;
 var init_SkillDelayInfo = __esmMin((() => {
 	init_DBManager();
 	init_SkillConst();
@@ -238375,7 +240324,7 @@ var init_SkillDelayInfo = __esmMin((() => {
 	init_Elements();
 	init_SkillDelayInfo$2();
 	init_SkillDelayInfo$1();
-	MSI$10 = {
+	MSI$13 = {
 		SECOND: ["MSI_SECOND", 1808],
 		DISABLE_FIXEDCASTING_REDUCTION: ["MSI_SKILL_DELAY_FLAG_DISABLE_FIXEDCASTING_REDUCTION", 4329],
 		NOREDUCT: ["MSI_SKILL_DELAY_FLAG_NOREDUCT", 4330],
@@ -238434,13 +240383,13 @@ var init_SkillDelayInfo = __esmMin((() => {
 			list.appendChild(el);
 		});
 		const lines = [];
-		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$2(MSI$10.DISABLE_FIXEDCASTING_REDUCTION, ""));
+		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$4(MSI$13.DISABLE_FIXEDCASTING_REDUCTION, ""));
 		if (flag & SKILL_DELAY_FLAG.NOREDUCT) {
 			if (lines.length) lines.push("");
-			lines.push(msg$2(MSI$10.NOREDUCT, ""));
+			lines.push(msg$4(MSI$13.NOREDUCT, ""));
 		}
 		if (skillId === SkillConst_default.SO_EL_ACTION) {
-			const text = msg$2(MSI$10.SO_EL_ACTION, "");
+			const text = msg$4(MSI$13.SO_EL_ACTION, "");
 			if (text) lines.push(text);
 		}
 		const listBottom = LIST_TOP + rows.length * ROW_HEIGHT$1;
@@ -239216,7 +241165,7 @@ function _showsTaxPoint() {
 /**
 * Helper: query inside shadow root
 */
-function _root$14(comp) {
+function _root$15(comp) {
 	return comp.getRoot();
 }
 /**
@@ -239229,7 +241178,7 @@ function _root$14(comp) {
 */
 function _dropPendingPositions() {
 	_pendingPositions = {};
-	const root = _root$14(Guild);
+	const root = _root$15(Guild);
 	if (!root) return;
 	for (const row of root.querySelectorAll(".content.members .MemberView.pending")) row.classList.remove("pending");
 }
@@ -239254,7 +241203,7 @@ function _hasPendingPositions() {
 * @see docs/reference/guild/grade-change.md
 */
 function _clearPendingPositions() {
-	const root = _root$14(Guild);
+	const root = _root$15(Guild);
 	if (root) for (const GID in _pendingPositions) {
 		const pending = _pendingPositions[GID];
 		for (let i = 0, count = _members.length; i < count; ++i) {
@@ -239281,7 +241230,7 @@ function _resetPositionsTab() {
 	_clearPendingPositions();
 	_positionsDirty = false;
 	_positionsSelected = 0;
-	if (_root$14(Guild)) {
+	if (_root$15(Guild)) {
 		_hideApplyButton();
 		Guild.updatePositionView();
 	}
@@ -239317,14 +241266,14 @@ function _clearInfoTab(root) {
 * Helper: reveal the Apply button, the affordance for a pending change
 */
 function _showApplyButton() {
-	const btnOk = _root$14(Guild).querySelector(".footer .btn_ok");
+	const btnOk = _root$15(Guild).querySelector(".footer .btn_ok");
 	if (btnOk) btnOk.style.display = "block";
 }
 /**
 * Helper: take the Apply button back, there being nothing left to send
 */
 function _hideApplyButton() {
-	const btnOk = _root$14(Guild).querySelector(".footer .btn_ok");
+	const btnOk = _root$15(Guild).querySelector(".footer .btn_ok");
 	if (btnOk) btnOk.style.display = "none";
 }
 /**
@@ -239562,7 +241511,7 @@ function onRequestSkillInfo() {
 	SkillDescription_default.setSkill(skill.SKID);
 }
 function onSkillFocus() {
-	const root = _root$14(Guild);
+	const root = _root$15(Guild);
 	for (const el of root.querySelectorAll(".skill")) el.classList.remove("selected");
 	this.classList.add("selected");
 }
@@ -239629,7 +241578,7 @@ function updateTabAccess(root) {
 }
 function onChangeTab(event) {
 	const tab = parseInt(this.getAttribute("data-flag"), 10);
-	const root = _root$14(Guild);
+	const root = _root$15(Guild);
 	if (this.classList.contains("active") || tab && !(_guildAccess & AccessTypeBit[tab])) return false;
 	if (tab !== TAB_MEMBERS && tab !== TAB_POSITIONS || !_hasPendingPositions()) Guild.onGuildInfoRequest(tab);
 	for (const btn of root.querySelectorAll(".tabs button")) btn.classList.remove("active");
@@ -239670,7 +241619,7 @@ function tendencyMarker(honor, virtue) {
 * @see docs/reference/guild/info-tab-legacy.md
 */
 function renderTendency(honor, virtue) {
-	const canvas = _root$14(Guild).querySelector(".content.info .tendency canvas");
+	const canvas = _root$15(Guild).querySelector(".content.info .tendency canvas");
 	if (!canvas) return;
 	const ctx = canvas.getContext("2d");
 	ctx.fillStyle = "#c8c8c8";
@@ -239710,7 +241659,7 @@ function opaqueBounds(ctx, side) {
 	};
 }
 function onValidate() {
-	const root = _root$14(Guild);
+	const root = _root$15(Guild);
 	const visibleContent = Array.from(root.querySelectorAll(".content")).find((el) => {
 		return el.style.display !== "none" && getComputedStyle(el).display !== "none";
 	});
@@ -239925,7 +241874,7 @@ var init_Guild$1 = __esmMin((() => {
 	* Initialize component
 	*/
 	Guild.init = function init() {
-		const root = _root$14(this);
+		const root = _root$15(this);
 		_memberViewTemplate = root.querySelector(".MemberView");
 		if (_memberViewTemplate) _memberViewTemplate.remove();
 		_positionViewTemplate = root.querySelector(".PositionView");
@@ -240020,7 +241969,7 @@ var init_Guild$1 = __esmMin((() => {
 				if (isSelf && !SessionStorage_default.isGuildMaster) ContextMenu_default.addElement(DB.getMessage(508), () => {
 					InputBox_default.append();
 					InputBox_default.setType("text");
-					const textEl = (_root$14(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
+					const textEl = (_root$15(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
 					if (textEl) textEl.textContent = DB.getMessage(523);
 					else InputBox_default.ui.find(".text").text(DB.getMessage(523));
 					InputBox_default.onSubmitRequest = (reason) => {
@@ -240042,7 +241991,7 @@ var init_Guild$1 = __esmMin((() => {
 				if (SessionStorage_default.guildPermission & 16 && !isSelf) ContextMenu_default.addElement(DB.getMessage(509), () => {
 					InputBox_default.append();
 					InputBox_default.setType("text");
-					const textEl = (_root$14(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
+					const textEl = (_root$15(InputBox_default) || InputBox_default.ui?.[0])?.querySelector?.(".text");
 					if (textEl) textEl.textContent = DB.getMessage(524);
 					else InputBox_default.ui.find(".text").text(DB.getMessage(524));
 					InputBox_default.onSubmitRequest = (reason) => {
@@ -240147,7 +242096,7 @@ var init_Guild$1 = __esmMin((() => {
 	* @see docs/reference/guild/member-view.md
 	*/
 	Guild.reset = function reset() {
-		const root = _root$14(this);
+		const root = _root$15(this);
 		if (!root) return;
 		_members.length = 0;
 		_positions.length = 0;
@@ -240194,7 +242143,7 @@ var init_Guild$1 = __esmMin((() => {
 		this.focus();
 		if (this.ui.is(":visible")) return;
 		this.ui.show();
-		const root = _root$14(this);
+		const root = _root$15(this);
 		updateInfoOptions(root);
 		if (!root.querySelector(".tabs .active")) {
 			const infoBtn = root.querySelector(".tabs .info");
@@ -240210,7 +242159,7 @@ var init_Guild$1 = __esmMin((() => {
 		_resetPositionsTab();
 	};
 	Guild.setGuildInformations = function setGuildInformations(info) {
-		const root = _root$14(this);
+		const root = _root$15(this);
 		const general = root.querySelector(".content.info");
 		if (!general) return;
 		general.querySelector(".name .value").textContent = info.guildname;
@@ -240235,12 +242184,12 @@ var init_Guild$1 = __esmMin((() => {
 		if (_showsTendency()) renderTendency(info.honor, info.virtue);
 	};
 	Guild.setEmblem = function setEmblem(image) {
-		const root = _root$14(this);
+		const root = _root$15(this);
 		const el = root ? root.querySelector(".content.info .emblem_container") : null;
 		if (el) el.style.backgroundImage = `url(${image.src})`;
 	};
 	Guild.setRelations = function setRelations(guilds) {
-		const root = _root$14(this);
+		const root = _root$15(this);
 		const allyList = root.querySelector(".ally_list");
 		const hostileList = root.querySelector(".hostile_list");
 		if (allyList) allyList.innerHTML = "";
@@ -240248,7 +242197,7 @@ var init_Guild$1 = __esmMin((() => {
 		for (let i = 0, count = guilds.length; i < count; ++i) this.addRelation(guilds[i]);
 	};
 	Guild.addRelation = function addRelation(guild) {
-		const list = _root$14(this).querySelector(`.${guild.relation === 0 ? "ally" : "hostile"}_list`);
+		const list = _root$15(this).querySelector(`.${guild.relation === 0 ? "ally" : "hostile"}_list`);
 		if (!list) return;
 		const div = document.createElement("div");
 		div.setAttribute("data-guild-id", guild.GDID);
@@ -240256,7 +242205,7 @@ var init_Guild$1 = __esmMin((() => {
 		list.appendChild(div);
 	};
 	Guild.removeRelation = function removeRelation(guildId, relation) {
-		const list = _root$14(this).querySelector(`.content.info .${relation === 0 ? "ally" : "hostile"}_list`);
+		const list = _root$15(this).querySelector(`.content.info .${relation === 0 ? "ally" : "hostile"}_list`);
 		if (!list) return;
 		const el = list.querySelector(`div[data-guild-id="${guildId}"]`);
 		if (el) el.remove();
@@ -240268,7 +242217,7 @@ var init_Guild$1 = __esmMin((() => {
 		_totalExp = 0;
 		if (_hasPendingPositions()) ChatBox_default.addText("The guild member list changed. The grade waiting to be applied was dropped.", ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.GUILD);
 		_clearPendingPositions();
-		const root = _root$14(this);
+		const root = _root$15(this);
 		_hasMemo = !!hasMemo;
 		const membersContent = root.querySelector(".content.members");
 		if (membersContent) {
@@ -240292,7 +242241,7 @@ var init_Guild$1 = __esmMin((() => {
 	};
 	Guild.setMember = function setMember(member) {
 		let i, count;
-		const root = _root$14(this);
+		const root = _root$15(this);
 		for (i = 0, count = _members.length; i < count; ++i) if (_members[i].AID === member.AID && _members[i].GID === member.GID) break;
 		let view;
 		if (i < count) {
@@ -240401,7 +242350,7 @@ var init_Guild$1 = __esmMin((() => {
 	Guild.updateMemberStatus = function updateMemberStatus(member) {
 		let i, count;
 		let online = 0;
-		const root = _root$14(this);
+		const root = _root$15(this);
 		for (i = 0, count = _members.length; i < count; ++i) if (_members[i].AID === member.AID && _members[i].GID === member.GID) break;
 		if (i >= count) return;
 		const view = root.querySelector(`.MemberView[data-index="${i}"]`);
@@ -240511,7 +242460,7 @@ var init_Guild$1 = __esmMin((() => {
 		Guild.updatePositionView();
 	};
 	Guild.updatePositionView = function updatePositionView() {
-		const container = _root$14(this).querySelector(".content.positions tbody");
+		const container = _root$15(this).querySelector(".content.positions tbody");
 		if (!container) return;
 		const isMaster = SessionStorage_default.isGuildMaster;
 		if (_positionsDirty) {
@@ -240552,7 +242501,7 @@ var init_Guild$1 = __esmMin((() => {
 		}
 	};
 	Guild.setSkills = function setSkills(skills) {
-		const root = _root$14(this);
+		const root = _root$15(this);
 		for (let i = 0, count = _skills.length; i < count; ++i) this.onUpdateSkill(_skills[i].SKID, 0);
 		_skills.length = 0;
 		const list = root.querySelector(".content.skills .skill_list");
@@ -240561,7 +242510,7 @@ var init_Guild$1 = __esmMin((() => {
 	};
 	Guild.addSkill = function addSkill(skill) {
 		if (!(skill.SKID in SkillInfo)) return;
-		const root = _root$14(this);
+		const root = _root$15(this);
 		if (root.querySelector(`.skill.id${skill.SKID}`)) {
 			this.updateSkill(skill);
 			return;
@@ -240598,7 +242547,7 @@ var init_Guild$1 = __esmMin((() => {
 		target.attackRange = skill.attackRange;
 		target.upgradable = skill.upgradable;
 		if (Number.isInteger(skill.type)) target.type = skill.type;
-		const element = _root$14(this).querySelector(`.skill.id${skill.SKID}`);
+		const element = _root$15(this).querySelector(`.skill.id${skill.SKID}`);
 		if (!element) return;
 		for (const el of element.querySelectorAll(".level .current")) el.textContent = skill.level;
 		const spcost = element.querySelector(".spcost");
@@ -240623,7 +242572,7 @@ var init_Guild$1 = __esmMin((() => {
 		}
 	};
 	Guild.setPoints = function setPoints(amount) {
-		const root = _root$14(this);
+		const root = _root$15(this);
 		const el = root.querySelector(".skpoints_count");
 		if (el) el.textContent = amount;
 		if (!_skpoints === !amount) {
@@ -240640,7 +242589,7 @@ var init_Guild$1 = __esmMin((() => {
 		_notice.subject = subject;
 		_notice.body = notice;
 		Guild.updateNoticeView();
-		_writeNotice(_root$14(this)?.querySelector(".content.notice"));
+		_writeNotice(_root$15(this)?.querySelector(".content.notice"));
 	};
 	/**
 	* Draw the Notice tab for whoever is looking at it
@@ -240649,7 +242598,7 @@ var init_Guild$1 = __esmMin((() => {
 	* @see docs/reference/guild/member-view.md
 	*/
 	Guild.updateNoticeView = function updateNoticeView() {
-		const root = _root$14(this);
+		const root = _root$15(this);
 		if (!root) return;
 		const content = root.querySelector(".content.notice");
 		if (!content || !_noticeSubjectTemplate || !_noticeBodyTemplate) return;
@@ -240679,7 +242628,7 @@ var init_Guild$1 = __esmMin((() => {
 	* @see docs/reference/guild/member-view.md
 	*/
 	Guild.updateMasterView = function updateMasterView() {
-		const root = _root$14(this);
+		const root = _root$15(this);
 		if (!root) return;
 		Guild.updatePositionView();
 		Guild.updateNoticeView();
@@ -240691,7 +242640,7 @@ var init_Guild$1 = __esmMin((() => {
 		if (_members.length) Guild.setMembers([..._members], _hasMemo);
 	};
 	Guild.setExpelList = function setExpelList(list) {
-		const container = _root$14(this).querySelector(".content.history tbody");
+		const container = _root$15(this).querySelector(".content.history tbody");
 		if (!container) return;
 		container.innerHTML = "";
 		for (let i = 0, count = list.length; i < count; ++i) {
@@ -240706,7 +242655,7 @@ var init_Guild$1 = __esmMin((() => {
 	Guild.setAccess = function setAccess(access) {
 		_guildAccess = access;
 		_accessRequested = false;
-		updateTabAccess(_root$14(this));
+		updateTabAccess(_root$15(this));
 	};
 	/**
 	* Ask which tabs this character may open, once
@@ -240736,7 +242685,7 @@ var init_Guild$1 = __esmMin((() => {
 		return function renderMemberFace(tick) {
 			if (tick < lastTick + 1e3) return;
 			lastTick = tick;
-			const root = _root$14(Guild);
+			const root = _root$15(Guild);
 			if (!scratch) {
 				scratch = document.createElement("canvas");
 				scratch.width = scratch.height = PORTRAIT_BOX;
@@ -240934,7 +242883,7 @@ function reqCloseBank() {
 	pkt.AID = SessionStorage_default.AID;
 	Network.sendPacket(pkt);
 }
-var Bank, maxInt, _preferences$35, Bank_default;
+var Bank, maxInt, _preferences$37, Bank_default;
 var init_Bank$1 = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -240957,7 +242906,7 @@ var init_Bank$1 = __esmMin((() => {
 	*/
 	Bank.render = () => Bank_default$2;
 	maxInt = 0x7fffffff;
-	_preferences$35 = Preferences.get("Bank", {
+	_preferences$37 = Preferences.get("Bank", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -241022,8 +242971,8 @@ var init_Bank$1 = __esmMin((() => {
 	*/
 	Bank.onAppend = function onAppend() {
 		const root = this.getRoot();
-		this._host.style.top = Math.min(Math.max(0, _preferences$35.y), Renderer.height - this._host.offsetHeight) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$35.x), Renderer.width - this._host.offsetWidth) + "px";
+		this._host.style.top = Math.min(Math.max(0, _preferences$37.y), Renderer.height - this._host.offsetHeight) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$37.x), Renderer.width - this._host.offsetWidth) + "px";
 		const input = root.querySelector(".depo");
 		input.value = "";
 		input.focus();
@@ -241074,9 +243023,9 @@ var init_Bank$1 = __esmMin((() => {
 	* Remove Bank from window
 	*/
 	Bank.onRemove = function onRemove() {
-		_preferences$35.y = parseInt(this._host.style.top, 10);
-		_preferences$35.x = parseInt(this._host.style.left, 10);
-		_preferences$35.save();
+		_preferences$37.y = parseInt(this._host.style.top, 10);
+		_preferences$37.x = parseInt(this._host.style.left, 10);
+		_preferences$37.save();
 		const error = this.getRoot().querySelector(".errorupdate");
 		if (error) error.textContent = "";
 	};
@@ -241154,7 +243103,7 @@ function onToggleBGM() {
 	if (Audio_default.BGM.play) BGM.play(BGM.filename);
 	else BGM.stop();
 }
-var SoundOption, _preferences$34, SoundOption_default;
+var SoundOption, _preferences$36, SoundOption_default;
 var init_SoundOption = __esmMin((() => {
 	init_Preferences$1();
 	init_Audio();
@@ -241167,7 +243116,7 @@ var init_SoundOption = __esmMin((() => {
 	init_SoundOption$1();
 	SoundOption = new GUIComponent("SoundOption", SoundOption_default$1);
 	SoundOption.render = () => SoundOption_default$2;
-	_preferences$34 = Preferences.get("SoundOption", {
+	_preferences$36 = Preferences.get("SoundOption", {
 		x: 300,
 		y: 300
 	}, 1);
@@ -241192,8 +243141,8 @@ var init_SoundOption = __esmMin((() => {
 		this.draggable(".titlebar");
 	};
 	SoundOption.onAppend = function onAppend() {
-		this._host.style.top = _preferences$34.y + "px";
-		this._host.style.left = _preferences$34.x + "px";
+		this._host.style.top = _preferences$36.y + "px";
+		this._host.style.left = _preferences$36.x + "px";
 		const root = this.getRoot();
 		const soundSlider = root.querySelector(".sound");
 		if (soundSlider) soundSlider.value = Audio_default.Sound.volume * 100;
@@ -241205,9 +243154,9 @@ var init_SoundOption = __esmMin((() => {
 		if (bgmState) bgmState.checked = Audio_default.BGM.play;
 	};
 	SoundOption.onRemove = function onRemove() {
-		_preferences$34.x = parseInt(this._host.style.left, 10);
-		_preferences$34.y = parseInt(this._host.style.top, 10);
-		_preferences$34.save();
+		_preferences$36.x = parseInt(this._host.style.left, 10);
+		_preferences$36.y = parseInt(this._host.style.top, 10);
+		_preferences$36.save();
 	};
 	SoundOption_default = UIManager.addComponent(SoundOption);
 }));
@@ -241352,7 +243301,7 @@ var init_FPS$1 = __esmMin((() => {
 	FPS_default$1 = ":host {\r\n	top: 100px;\r\n	left: 100px;\r\n	width: 80px;\r\n	height: 20px;\r\n}\r\n\r\n#FPS {\r\n	position: absolute;\r\n	background: white;\r\n	border-radius: 2px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n#FPS .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#FPS .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n";
 }));
 // src/UI/Components/FPS/FPS.js
-var FPS, _maxFPSRegistered, _minFPSRegistered, _tickFn, _preferences$33, FPS_default;
+var FPS, _maxFPSRegistered, _minFPSRegistered, _tickFn, _preferences$35, FPS_default;
 var init_FPS = __esmMin((() => {
 	init_Preferences$1();
 	init_Renderer();
@@ -241367,7 +243316,7 @@ var init_FPS = __esmMin((() => {
 	_maxFPSRegistered = 0;
 	_minFPSRegistered = 1e400;
 	_tickFn = null;
-	_preferences$33 = Preferences.get("FPS", {
+	_preferences$35 = Preferences.get("FPS", {
 		show: false,
 		x: 100,
 		y: 100
@@ -241391,9 +243340,9 @@ var init_FPS = __esmMin((() => {
 	* When appended to DOM
 	*/
 	FPS.onAppend = function onAppend() {
-		this._host.style.top = _preferences$33.y + "px";
-		this._host.style.left = _preferences$33.x + "px";
-		this._host.style.display = _preferences$33.show ? "" : "none";
+		this._host.style.top = _preferences$35.y + "px";
+		this._host.style.left = _preferences$35.x + "px";
+		this._host.style.display = _preferences$35.show ? "" : "none";
 		const root = this.getRoot();
 		const fpsEl = root.querySelector("#fpsCounter");
 		const fpsRoot = root.querySelector("#FPS");
@@ -241458,21 +243407,21 @@ var init_FPS = __esmMin((() => {
 			Renderer.stop(_tickFn);
 			_tickFn = null;
 		}
-		_preferences$33.x = parseInt(this._host.style.left, 10);
-		_preferences$33.y = parseInt(this._host.style.top, 10);
-		_preferences$33.show = this._host.style.display !== "none";
-		_preferences$33.save();
+		_preferences$35.x = parseInt(this._host.style.left, 10);
+		_preferences$35.y = parseInt(this._host.style.top, 10);
+		_preferences$35.show = this._host.style.display !== "none";
+		_preferences$35.save();
 	};
 	/**
 	* Show/Hide UI
 	*/
 	FPS.toggle = function toggle(isVisible) {
-		_preferences$33.x = parseInt(this._host.style.left, 10);
-		_preferences$33.y = parseInt(this._host.style.top, 10);
+		_preferences$35.x = parseInt(this._host.style.left, 10);
+		_preferences$35.y = parseInt(this._host.style.top, 10);
 		if (typeof isVisible === "boolean") this._host.style.display = isVisible ? "" : "none";
 		else this._host.style.display = this._host.style.display === "none" ? "" : "none";
-		_preferences$33.show = this._host.style.display !== "none";
-		_preferences$33.save();
+		_preferences$35.show = this._host.style.display !== "none";
+		_preferences$35.save();
 		if (this._host.style.display !== "none") this.focus();
 	};
 	FPS_default = UIManager.addComponent(FPS);
@@ -241746,7 +243695,7 @@ function onResetToDefaults() {
 	for (let i = 0; i < sprFiles.length; i++) MemoryManager.remove(gl, sprFiles[i]);
 	GraphicsOption.onAppend();
 }
-var GraphicsOption, _preferences$32, GraphicsOption_default;
+var GraphicsOption, _preferences$34, GraphicsOption_default;
 var init_GraphicsOption = __esmMin((() => {
 	init_FPS();
 	init_Configs();
@@ -241760,7 +243709,7 @@ var init_GraphicsOption = __esmMin((() => {
 	init_GraphicsOption$1();
 	init_MemoryManager();
 	GraphicsOption = new GUIComponent("GraphicsOption", GraphicsOption_default$1);
-	_preferences$32 = Preferences.get("GraphicsOption", {
+	_preferences$34 = Preferences.get("GraphicsOption", {
 		x: 300,
 		y: 300
 	}, 1.1);
@@ -241829,8 +243778,8 @@ var init_GraphicsOption = __esmMin((() => {
 	* When append the element to html
 	*/
 	GraphicsOption.onAppend = function onAppend() {
-		this._host.style.top = `${_preferences$32.y}px`;
-		this._host.style.left = `${_preferences$32.x}px`;
+		this._host.style.top = `${_preferences$34.y}px`;
+		this._host.style.left = `${_preferences$34.x}px`;
 		const root = this.getRoot();
 		root.querySelector(".details").value = GraphicsSettings.quality;
 		root.querySelector(".screensize").value = GraphicsSettings.screensize;
@@ -241864,9 +243813,9 @@ var init_GraphicsOption = __esmMin((() => {
 	* Once remove, save preferences
 	*/
 	GraphicsOption.onRemove = function onRemove() {
-		_preferences$32.x = parseInt(this._host.style.left, 10);
-		_preferences$32.y = parseInt(this._host.style.top, 10);
-		_preferences$32.save();
+		_preferences$34.x = parseInt(this._host.style.left, 10);
+		_preferences$34.y = parseInt(this._host.style.top, 10);
+		_preferences$34.save();
 	};
 	GraphicsOption.needFocus = true;
 	GraphicsOption.mouseMode = GUIComponent.MouseMode.STOP;
@@ -241875,7 +243824,7 @@ var init_GraphicsOption = __esmMin((() => {
 // src/UI/Components/ShortCutOption/ShortCutOption.html?raw
 var ShortCutOption_default$2;
 var init_ShortCutOption$2 = __esmMin((() => {
-	ShortCutOption_default$2 = "<div id=\"ShortCutOption\" class=\"pt-page-fadeIn1\">\r\n	<div class=\"border\">\r\n		<div class=\"titlebar\" data-background=\"basic_interface/titlebar_mid.bmp\">\r\n			<div class=\"left\"><span class=\"text\">Shortcut key setting window</span></div>\r\n\r\n			<div class=\"right\">\r\n				<button\r\n					class=\"base close\"\r\n					data-background=\"basic_interface/sys_close_off.bmp\"\r\n					data-hover=\"basic_interface/sys_close_on.bmp\"\r\n				></button>\r\n			</div>\r\n\r\n			<div class=\"clear\"></div>\r\n		</div>\r\n\r\n		<div class=\"tabs\">\r\n			<button class=\"t_skillbar selectedtab\" data-index=\"t_skillbar\">Skill Bar</button\r\n			><button class=\"t_ui\" data-index=\"t_ui\">Interface</button\r\n			><button class=\"t_macro\" data-index=\"t_macro\">Macros</button\r\n			><button class=\"t_gamepad\" data-index=\"t_gamepad\">Gamepad</button>\r\n		</div>\r\n		<div class=\"panel\">\r\n			<div class=\"content t_skillbar selectedtab\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Skill bar 1-1</td>\r\n							<td data-button=\"F1_1\" class=\"customize\"></td>\r\n							<td>Skill bar 2-1</td>\r\n							<td data-button=\"F2_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-2</td>\r\n							<td data-button=\"F1_2\" class=\"customize\"></td>\r\n							<td>Skill bar 2-2</td>\r\n							<td data-button=\"F2_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-3</td>\r\n							<td data-button=\"F1_3\" class=\"customize\"></td>\r\n							<td>Skill bar 2-3</td>\r\n							<td data-button=\"F2_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-4</td>\r\n							<td data-button=\"F1_4\" class=\"customize\"></td>\r\n							<td>Skill bar 2-4</td>\r\n							<td data-button=\"F2_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-5</td>\r\n							<td data-button=\"F1_5\" class=\"customize\"></td>\r\n							<td>Skill bar 2-5</td>\r\n							<td data-button=\"F2_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-6</td>\r\n							<td data-button=\"F1_6\" class=\"customize\"></td>\r\n							<td>Skill bar 2-6</td>\r\n							<td data-button=\"F2_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-7</td>\r\n							<td data-button=\"F1_7\" class=\"customize\"></td>\r\n							<td>Skill bar 2-7</td>\r\n							<td data-button=\"F2_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-8</td>\r\n							<td data-button=\"F1_8\" class=\"customize\"></td>\r\n							<td>Skill bar 2-8</td>\r\n							<td data-button=\"F2_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-9</td>\r\n							<td data-button=\"F1_9\" class=\"customize\"></td>\r\n							<td>Skill bar 2-9</td>\r\n							<td data-button=\"F2_9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-1</td>\r\n							<td data-button=\"F3_1\" class=\"customize\"></td>\r\n							<td>Skill bar 4-1</td>\r\n							<td data-button=\"F4_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-2</td>\r\n							<td data-button=\"F3_2\" class=\"customize\"></td>\r\n							<td>Skill bar 4-2</td>\r\n							<td data-button=\"F4_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-3</td>\r\n							<td data-button=\"F3_3\" class=\"customize\"></td>\r\n							<td>Skill bar 4-3</td>\r\n							<td data-button=\"F4_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-4</td>\r\n							<td data-button=\"F3_4\" class=\"customize\"></td>\r\n							<td>Skill bar 4-4</td>\r\n							<td data-button=\"F4_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-5</td>\r\n							<td data-button=\"F3_5\" class=\"customize\"></td>\r\n							<td>Skill bar 4-5</td>\r\n							<td data-button=\"F4_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-6</td>\r\n							<td data-button=\"F3_6\" class=\"customize\"></td>\r\n							<td>Skill bar 4-6</td>\r\n							<td data-button=\"F4_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-7</td>\r\n							<td data-button=\"F3_7\" class=\"customize\"></td>\r\n							<td>Skill bar 4-7</td>\r\n							<td data-button=\"F4_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-8</td>\r\n							<td data-button=\"F3_8\" class=\"customize\"></td>\r\n							<td>Skill bar 4-8</td>\r\n							<td data-button=\"F4_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-9</td>\r\n							<td data-button=\"F3_9\" class=\"customize\"></td>\r\n							<td>Skill bar 4-9</td>\r\n							<td data-button=\"F4_9\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_ui\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Basic Info</td>\r\n							<td data-button=\"BasicInfo\" class=\"customize\"></td>\r\n							<td>Character Info</td>\r\n							<td data-button=\"Equipment\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill List</td>\r\n							<td data-button=\"SkillList\" class=\"customize\"></td>\r\n							<td>Emotion List</td>\r\n							<td data-button=\"Emotions\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Friends List</td>\r\n							<td data-button=\"Friends\" class=\"customize\"></td>\r\n							<td>Party Window</td>\r\n							<td data-button=\"Party\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Pet Info</td>\r\n							<td data-button=\"PetInfo\" class=\"customize\"></td>\r\n							<td>Chat Room</td>\r\n							<td data-button=\"ChatRoom\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Cart Window</td>\r\n							<td data-button=\"PushCart\" class=\"customize\"></td>\r\n							<td>Item Window</td>\r\n							<td data-button=\"Inventory\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>World Map</td>\r\n							<td data-button=\"WorldMap\" class=\"customize\"></td>\r\n							<td>Guild Info</td>\r\n							<td data-button=\"Guild\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus Info</td>\r\n							<td data-button=\"HomunInfo\" class=\"customize\"></td>\r\n							<td>Mercenary Info</td>\r\n							<td data-button=\"MercInfo\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus State</td>\r\n							<td data-button=\"HomunState\" class=\"customize\"></td>\r\n							<td>Mercenary State</td>\r\n							<td data-button=\"MercState\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Sit/Stand</td>\r\n							<td data-button=\"Sit\" class=\"customize\"></td>\r\n							<td>Short Cuts</td>\r\n							<td data-button=\"ShortCuts\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Chat Bar Size</td>\r\n							<td data-button=\"ChatSize\" class=\"customize\"></td>\r\n							<td>Skill Bar Size</td>\r\n							<td data-button=\"SkillBarSize\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Quest</td>\r\n							<td data-button=\"Quest\" class=\"customize\"></td>\r\n							<td>Bank</td>\r\n							<td data-button=\"Bank\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Memorial Dungeon</td>\r\n							<td data-button=\"MemorialDungeon\" class=\"customize\"></td>\r\n						</tr>\r\n						<!--<tr>\r\n                     <td>MobileUI</td>\r\n                     <td data-button=\"M_UI\" class=\"customize\"></td>\r\n                     <td>MUi-Toggle</td>\r\n                     <td data-button=\"M_Toggle\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-TG</td>\r\n                     <td data-button=\"M_Targeting\" class=\"customize\"></td>\r\n                     <td>MUi-AT</td>\r\n                     <td data-button=\"M_AutoTarget\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-ATK</td>\r\n                     <td data-button=\"M_Attack\" class=\"customize\"></td>\r\n                  </tr>-->\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_macro\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Macro 1</td>\r\n							<td data-button=\"Macro1\" class=\"customize\"></td>\r\n							<td>Flag 1</td>\r\n							<td data-button=\"Flag1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 2</td>\r\n							<td data-button=\"Macro2\" class=\"customize\"></td>\r\n							<td>Flag 2</td>\r\n							<td data-button=\"Flag2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 3</td>\r\n							<td data-button=\"Macro3\" class=\"customize\"></td>\r\n							<td>Flag 3</td>\r\n							<td data-button=\"Flag3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 4</td>\r\n							<td data-button=\"Macro4\" class=\"customize\"></td>\r\n							<td>Flag 4</td>\r\n							<td data-button=\"Flag4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 5</td>\r\n							<td data-button=\"Macro5\" class=\"customize\"></td>\r\n							<td>Flag 5</td>\r\n							<td data-button=\"Flag5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 6</td>\r\n							<td data-button=\"Macro6\" class=\"customize\"></td>\r\n							<td>Flag 6</td>\r\n							<td data-button=\"Flag6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 7</td>\r\n							<td data-button=\"Macro7\" class=\"customize\"></td>\r\n							<td>Flag 7</td>\r\n							<td data-button=\"Flag7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 8</td>\r\n							<td data-button=\"Macro8\" class=\"customize\"></td>\r\n							<td>Flag 8</td>\r\n							<td data-button=\"Flag8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 9</td>\r\n							<td data-button=\"Macro9\" class=\"customize\"></td>\r\n							<td>Flag 9</td>\r\n							<td data-button=\"Flag9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 10</td>\r\n							<td data-button=\"Macro10\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_gamepad\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr title=\"Define how targets are selected in combat\">\r\n							<td>Attack Target Mode</td>\r\n							<td>\r\n								<select class=\"attackTargetMode\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Lowest HP</option>\r\n									<option value=\"2\">Closest</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Choose how skills are cast with gamepad\">\r\n							<td>Quick-Cast Mode</td>\r\n							<td>\r\n								<select class=\"joyQuick\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Release Mode</option>\r\n									<option value=\"2\">Instant Mode</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Adjust mouse movement sensitivity for R3 stick\">\r\n							<td>Mouse Move</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Sensitivity:\r\n									<input\r\n										class=\"joySense\"\r\n										type=\"range\"\r\n										value=\"25.0\"\r\n										min=\"1.0\"\r\n										max=\"100.0\"\r\n										step=\"1.0\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Disable mouse input from gamepad for UI interaction\">\r\n							<td>Disable Virtual Mouse</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyDisableVirtualMouse\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Swap L3 and R3 stick functions\">\r\n							<td>Swap L3-R3 Sticks</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyReverseStick\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Automatically hide UI during gameplay mouse movement\">\r\n							<td>Auto Hide UI</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyAutoHide\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Set deadzone threshold for analog sticks\">\r\n							<td>Axis Threshold</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Deadline:\r\n									<input\r\n										class=\"joyDeadline\"\r\n										type=\"range\"\r\n										value=\"0.10\"\r\n										min=\"0.0\"\r\n										max=\"1.0\"\r\n										step=\"0.1\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<button\r\n				class=\"button reset left\"\r\n				data-background=\"btn_reset.bmp\"\r\n				data-hover=\"btn_reset_a.bmp\"\r\n				data-down=\"btn_reset_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button ok right\"\r\n				data-background=\"btn_ok.bmp\"\r\n				data-hover=\"btn_ok_a.bmp\"\r\n				data-down=\"btn_ok_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button cancel right\"\r\n				data-background=\"btn_cancel.bmp\"\r\n				data-hover=\"btn_cancel_a.bmp\"\r\n				data-down=\"btn_cancel_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button close right\"\r\n				data-background=\"btn_close.bmp\"\r\n				data-hover=\"btn_close_a.bmp\"\r\n				data-down=\"btn_close_b.bmp\"\r\n			></button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
+	ShortCutOption_default$2 = "<div id=\"ShortCutOption\" class=\"pt-page-fadeIn1\">\r\n	<div class=\"border\">\r\n		<div class=\"titlebar\" data-background=\"basic_interface/titlebar_mid.bmp\">\r\n			<div class=\"left\"><span class=\"text\">Shortcut key setting window</span></div>\r\n\r\n			<div class=\"right\">\r\n				<button\r\n					class=\"base close\"\r\n					data-background=\"basic_interface/sys_close_off.bmp\"\r\n					data-hover=\"basic_interface/sys_close_on.bmp\"\r\n				></button>\r\n			</div>\r\n\r\n			<div class=\"clear\"></div>\r\n		</div>\r\n\r\n		<div class=\"tabs\">\r\n			<button class=\"t_skillbar selectedtab\" data-index=\"t_skillbar\">Skill Bar</button\r\n			><button class=\"t_ui\" data-index=\"t_ui\">Interface</button\r\n			><button class=\"t_macro\" data-index=\"t_macro\">Macros</button\r\n			><button class=\"t_gamepad\" data-index=\"t_gamepad\">Gamepad</button>\r\n		</div>\r\n		<div class=\"panel\">\r\n			<div class=\"content t_skillbar selectedtab\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Skill bar 1-1</td>\r\n							<td data-button=\"F1_1\" class=\"customize\"></td>\r\n							<td>Skill bar 2-1</td>\r\n							<td data-button=\"F2_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-2</td>\r\n							<td data-button=\"F1_2\" class=\"customize\"></td>\r\n							<td>Skill bar 2-2</td>\r\n							<td data-button=\"F2_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-3</td>\r\n							<td data-button=\"F1_3\" class=\"customize\"></td>\r\n							<td>Skill bar 2-3</td>\r\n							<td data-button=\"F2_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-4</td>\r\n							<td data-button=\"F1_4\" class=\"customize\"></td>\r\n							<td>Skill bar 2-4</td>\r\n							<td data-button=\"F2_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-5</td>\r\n							<td data-button=\"F1_5\" class=\"customize\"></td>\r\n							<td>Skill bar 2-5</td>\r\n							<td data-button=\"F2_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-6</td>\r\n							<td data-button=\"F1_6\" class=\"customize\"></td>\r\n							<td>Skill bar 2-6</td>\r\n							<td data-button=\"F2_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-7</td>\r\n							<td data-button=\"F1_7\" class=\"customize\"></td>\r\n							<td>Skill bar 2-7</td>\r\n							<td data-button=\"F2_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-8</td>\r\n							<td data-button=\"F1_8\" class=\"customize\"></td>\r\n							<td>Skill bar 2-8</td>\r\n							<td data-button=\"F2_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-9</td>\r\n							<td data-button=\"F1_9\" class=\"customize\"></td>\r\n							<td>Skill bar 2-9</td>\r\n							<td data-button=\"F2_9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-1</td>\r\n							<td data-button=\"F3_1\" class=\"customize\"></td>\r\n							<td>Skill bar 4-1</td>\r\n							<td data-button=\"F4_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-2</td>\r\n							<td data-button=\"F3_2\" class=\"customize\"></td>\r\n							<td>Skill bar 4-2</td>\r\n							<td data-button=\"F4_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-3</td>\r\n							<td data-button=\"F3_3\" class=\"customize\"></td>\r\n							<td>Skill bar 4-3</td>\r\n							<td data-button=\"F4_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-4</td>\r\n							<td data-button=\"F3_4\" class=\"customize\"></td>\r\n							<td>Skill bar 4-4</td>\r\n							<td data-button=\"F4_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-5</td>\r\n							<td data-button=\"F3_5\" class=\"customize\"></td>\r\n							<td>Skill bar 4-5</td>\r\n							<td data-button=\"F4_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-6</td>\r\n							<td data-button=\"F3_6\" class=\"customize\"></td>\r\n							<td>Skill bar 4-6</td>\r\n							<td data-button=\"F4_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-7</td>\r\n							<td data-button=\"F3_7\" class=\"customize\"></td>\r\n							<td>Skill bar 4-7</td>\r\n							<td data-button=\"F4_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-8</td>\r\n							<td data-button=\"F3_8\" class=\"customize\"></td>\r\n							<td>Skill bar 4-8</td>\r\n							<td data-button=\"F4_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-9</td>\r\n							<td data-button=\"F3_9\" class=\"customize\"></td>\r\n							<td>Skill bar 4-9</td>\r\n							<td data-button=\"F4_9\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_ui\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Basic Info</td>\r\n							<td data-button=\"BasicInfo\" class=\"customize\"></td>\r\n							<td>Character Info</td>\r\n							<td data-button=\"Equipment\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill List</td>\r\n							<td data-button=\"SkillList\" class=\"customize\"></td>\r\n							<td>Emotion List</td>\r\n							<td data-button=\"Emotions\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Friends List</td>\r\n							<td data-button=\"Friends\" class=\"customize\"></td>\r\n							<td>Party Window</td>\r\n							<td data-button=\"Party\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Pet Info</td>\r\n							<td data-button=\"PetInfo\" class=\"customize\"></td>\r\n							<td>Chat Room</td>\r\n							<td data-button=\"ChatRoom\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Cart Window</td>\r\n							<td data-button=\"PushCart\" class=\"customize\"></td>\r\n							<td>Item Window</td>\r\n							<td data-button=\"Inventory\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>World Map</td>\r\n							<td data-button=\"WorldMap\" class=\"customize\"></td>\r\n							<td>Guild Info</td>\r\n							<td data-button=\"Guild\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus Info</td>\r\n							<td data-button=\"HomunInfo\" class=\"customize\"></td>\r\n							<td>Mercenary Info</td>\r\n							<td data-button=\"MercInfo\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus State</td>\r\n							<td data-button=\"HomunState\" class=\"customize\"></td>\r\n							<td>Mercenary State</td>\r\n							<td data-button=\"MercState\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Sit/Stand</td>\r\n							<td data-button=\"Sit\" class=\"customize\"></td>\r\n							<td>Short Cuts</td>\r\n							<td data-button=\"ShortCuts\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Chat Bar Size</td>\r\n							<td data-button=\"ChatSize\" class=\"customize\"></td>\r\n							<td>Skill Bar Size</td>\r\n							<td data-button=\"SkillBarSize\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Tip Box</td>\r\n							<td data-button=\"TipBox\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Quest</td>\r\n							<td data-button=\"Quest\" class=\"customize\"></td>\r\n							<td>Bank</td>\r\n							<td data-button=\"Bank\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Memorial Dungeon</td>\r\n							<td data-button=\"MemorialDungeon\" class=\"customize\"></td>\r\n						</tr>\r\n						<!--<tr>\r\n                     <td>MobileUI</td>\r\n                     <td data-button=\"M_UI\" class=\"customize\"></td>\r\n                     <td>MUi-Toggle</td>\r\n                     <td data-button=\"M_Toggle\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-TG</td>\r\n                     <td data-button=\"M_Targeting\" class=\"customize\"></td>\r\n                     <td>MUi-AT</td>\r\n                     <td data-button=\"M_AutoTarget\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-ATK</td>\r\n                     <td data-button=\"M_Attack\" class=\"customize\"></td>\r\n                  </tr>-->\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_macro\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Macro 1</td>\r\n							<td data-button=\"Macro1\" class=\"customize\"></td>\r\n							<td>Flag 1</td>\r\n							<td data-button=\"Flag1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 2</td>\r\n							<td data-button=\"Macro2\" class=\"customize\"></td>\r\n							<td>Flag 2</td>\r\n							<td data-button=\"Flag2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 3</td>\r\n							<td data-button=\"Macro3\" class=\"customize\"></td>\r\n							<td>Flag 3</td>\r\n							<td data-button=\"Flag3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 4</td>\r\n							<td data-button=\"Macro4\" class=\"customize\"></td>\r\n							<td>Flag 4</td>\r\n							<td data-button=\"Flag4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 5</td>\r\n							<td data-button=\"Macro5\" class=\"customize\"></td>\r\n							<td>Flag 5</td>\r\n							<td data-button=\"Flag5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 6</td>\r\n							<td data-button=\"Macro6\" class=\"customize\"></td>\r\n							<td>Flag 6</td>\r\n							<td data-button=\"Flag6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 7</td>\r\n							<td data-button=\"Macro7\" class=\"customize\"></td>\r\n							<td>Flag 7</td>\r\n							<td data-button=\"Flag7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 8</td>\r\n							<td data-button=\"Macro8\" class=\"customize\"></td>\r\n							<td>Flag 8</td>\r\n							<td data-button=\"Flag8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 9</td>\r\n							<td data-button=\"Macro9\" class=\"customize\"></td>\r\n							<td>Flag 9</td>\r\n							<td data-button=\"Flag9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 10</td>\r\n							<td data-button=\"Macro10\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_gamepad\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr title=\"Define how targets are selected in combat\">\r\n							<td>Attack Target Mode</td>\r\n							<td>\r\n								<select class=\"attackTargetMode\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Lowest HP</option>\r\n									<option value=\"2\">Closest</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Choose how skills are cast with gamepad\">\r\n							<td>Quick-Cast Mode</td>\r\n							<td>\r\n								<select class=\"joyQuick\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Release Mode</option>\r\n									<option value=\"2\">Instant Mode</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Adjust mouse movement sensitivity for R3 stick\">\r\n							<td>Mouse Move</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Sensitivity:\r\n									<input\r\n										class=\"joySense\"\r\n										type=\"range\"\r\n										value=\"25.0\"\r\n										min=\"1.0\"\r\n										max=\"100.0\"\r\n										step=\"1.0\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Disable mouse input from gamepad for UI interaction\">\r\n							<td>Disable Virtual Mouse</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyDisableVirtualMouse\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Swap L3 and R3 stick functions\">\r\n							<td>Swap L3-R3 Sticks</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyReverseStick\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Automatically hide UI during gameplay mouse movement\">\r\n							<td>Auto Hide UI</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyAutoHide\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Set deadzone threshold for analog sticks\">\r\n							<td>Axis Threshold</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Deadline:\r\n									<input\r\n										class=\"joyDeadline\"\r\n										type=\"range\"\r\n										value=\"0.10\"\r\n										min=\"0.0\"\r\n										max=\"1.0\"\r\n										step=\"0.1\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<button\r\n				class=\"button reset left\"\r\n				data-background=\"btn_reset.bmp\"\r\n				data-hover=\"btn_reset_a.bmp\"\r\n				data-down=\"btn_reset_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button ok right\"\r\n				data-background=\"btn_ok.bmp\"\r\n				data-hover=\"btn_ok_a.bmp\"\r\n				data-down=\"btn_ok_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button cancel right\"\r\n				data-background=\"btn_cancel.bmp\"\r\n				data-hover=\"btn_cancel_a.bmp\"\r\n				data-down=\"btn_cancel_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button close right\"\r\n				data-background=\"btn_close.bmp\"\r\n				data-hover=\"btn_close_a.bmp\"\r\n				data-down=\"btn_close_b.bmp\"\r\n			></button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
 }));
 // src/UI/Components/ShortCutOption/ShortCutOption.css?raw
 var ShortCutOption_default$1;
@@ -242050,7 +243999,7 @@ function onUpdateDisableVirtualMouse() {
 	Controls_default.joyDisableVirtualMouse = !!this.checked;
 	Controls_default.save();
 }
-var ShortCutOption, ShortCuts$1, ShortCutsTemp, _preferences$31, ShortCutOption_default;
+var ShortCutOption, ShortCuts$1, ShortCutsTemp, _preferences$33, ShortCutOption_default;
 var init_ShortCutOption = __esmMin((() => {
 	init_KeyEventHandler();
 	init_Preferences$1();
@@ -242066,7 +244015,7 @@ var init_ShortCutOption = __esmMin((() => {
 	ShortCuts$1 = ShortCutPreferences.ShortCuts;
 	ShortCutsTemp = {};
 	ShortCutOption.isCapturing = false;
-	_preferences$31 = Preferences.get("ShortCutOption", {
+	_preferences$33 = Preferences.get("ShortCutOption", {
 		x: 300,
 		y: 300
 	}, 1);
@@ -242160,17 +244109,17 @@ var init_ShortCutOption = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	ShortCutOption.onAppend = function() {
-		this._host.style.left = _preferences$31.x + "px";
-		this._host.style.top = _preferences$31.y + "px";
+		this._host.style.left = _preferences$33.x + "px";
+		this._host.style.top = _preferences$33.y + "px";
 		this._host.style.zIndex = 100;
 	};
 	/**
 	* Remove from window (and so clean up)
 	*/
 	ShortCutOption.onRemove = function() {
-		_preferences$31.x = parseInt(this._host.style.left, 10);
-		_preferences$31.y = parseInt(this._host.style.top, 10);
-		_preferences$31.save();
+		_preferences$33.x = parseInt(this._host.style.left, 10);
+		_preferences$33.y = parseInt(this._host.style.top, 10);
+		_preferences$33.save();
 	};
 	/**
 	* Process key
@@ -243442,13 +245391,13 @@ var init_HotkeyGuide$1 = __esmMin((() => {
 * @param {string} path - interface-relative
 * @param {function(string)} callback
 */
-function loadBitmap$1(path, callback) {
-	if (_bitmaps$1.has(path)) {
-		callback(_bitmaps$1.get(path));
+function loadBitmap$2(path, callback) {
+	if (_bitmaps$2.has(path)) {
+		callback(_bitmaps$2.get(path));
 		return;
 	}
 	Client.loadFile(DB.INTERFACE_PATH + path, (uri) => {
-		_bitmaps$1.set(path, uri);
+		_bitmaps$2.set(path, uri);
 		callback(uri);
 	});
 }
@@ -243476,7 +245425,7 @@ function keyLabel(text, place) {
 	}
 	return label;
 }
-var MSI$9, WIDTH$3, HEIGHT$10, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$1, _bitmaps$1, HotkeyGuide_default;
+var MSI$12, WIDTH$5, HEIGHT$12, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$2, _bitmaps$2, HotkeyGuide_default;
 var init_HotkeyGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -243490,14 +245439,14 @@ var init_HotkeyGuide = __esmMin((() => {
 	init_Elements();
 	init_HotkeyGuide$2();
 	init_HotkeyGuide$1();
-	MSI$9 = {
+	MSI$12 = {
 		OPTION: 3129,
 		CLOSE: 3045,
 		ZOOM_IN: 3132,
 		ZOOM_OUT: 3133
 	};
-	WIDTH$3 = 934;
-	HEIGHT$10 = 498;
+	WIDTH$5 = 934;
+	HEIGHT$12 = 498;
 	SKINS = {
 		out: [
 			"btn_out_left",
@@ -243526,8 +245475,8 @@ var init_HotkeyGuide = __esmMin((() => {
 	HotkeyGuide = new GUIComponent("HotkeyGuide", HotkeyGuide_default$1);
 	HotkeyGuide.render = () => HotkeyGuide_default$2;
 	HotkeyGuide.captureKeyEvents = true;
-	_entries$1 = [];
-	_bitmaps$1 = /* @__PURE__ */ new Map();
+	_entries$2 = [];
+	_bitmaps$2 = /* @__PURE__ */ new Map();
 	HotkeyGuide.init = function init() {
 		const root = this.getRoot();
 		const host = root.querySelector("#HotkeyGuide");
@@ -243538,12 +245487,12 @@ var init_HotkeyGuide = __esmMin((() => {
 				"mid",
 				"right"
 			].forEach((piece, index) => {
-				loadBitmap$1(`basic_interface/${names[index]}.bmp`, (uri) => {
+				loadBitmap$2(`basic_interface/${names[index]}.bmp`, (uri) => {
 					host.style.setProperty(`--${state}-${piece}`, `url(${uri})`);
 				});
 			});
 		});
-		KEY_BITMAPS.forEach((path) => loadBitmap$1(path, () => {}));
+		KEY_BITMAPS.forEach((path) => loadBitmap$2(path, () => {}));
 		const labels = root.querySelector(".labels");
 		Object.keys(LABELS).forEach((code) => {
 			const [, key, altKey] = LABELS[code];
@@ -243557,8 +245506,8 @@ var init_HotkeyGuide = __esmMin((() => {
 			const text = message$2(Number(element.dataset.msg));
 			if (text) element.textContent = text;
 		});
-		root.querySelector(".caption.option").textContent = `${message$2(MSI$9.OPTION)} / ${message$2(MSI$9.CLOSE)}`;
-		root.querySelector(".caption.zoom").textContent = `${message$2(MSI$9.ZOOM_IN)} / ${message$2(MSI$9.ZOOM_OUT)}`;
+		root.querySelector(".caption.option").textContent = `${message$2(MSI$12.OPTION)} / ${message$2(MSI$12.CLOSE)}`;
+		root.querySelector(".caption.zoom").textContent = `${message$2(MSI$12.ZOOM_IN)} / ${message$2(MSI$12.ZOOM_OUT)}`;
 		const entries = root.querySelector(".entries");
 		ENTRIES.forEach(([id], index) => {
 			const left = Math.floor(index / 6) * 246;
@@ -243607,8 +245556,8 @@ var init_HotkeyGuide = __esmMin((() => {
 			this.append();
 			this.fit();
 			const { width, height } = this._host.getBoundingClientRect();
-			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$3)) / 2) + "px";
-			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$10)) / 2) + "px";
+			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$5)) / 2) + "px";
+			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$12)) / 2) + "px";
 			this._fixPositionOverflow();
 		}
 		this.update();
@@ -243618,7 +245567,7 @@ var init_HotkeyGuide = __esmMin((() => {
 	* "Set shortcut" at the bottom stays in reach; full size otherwise
 	*/
 	HotkeyGuide.fit = function fit() {
-		const scale = Math.min(1, Renderer.width / WIDTH$3, Renderer.height / HEIGHT$10);
+		const scale = Math.min(1, Renderer.width / WIDTH$5, Renderer.height / HEIGHT$12);
 		this.getRoot().querySelector("#HotkeyGuide").style.zoom = scale < 1 ? String(scale) : "";
 	};
 	HotkeyGuide.onAppend = function onAppend() {
@@ -243643,9 +245592,9 @@ var init_HotkeyGuide = __esmMin((() => {
 		const root = this.getRoot();
 		const shortcuts = ShortCutPreferences.ShortCuts || {};
 		const keyName = (code) => KEYS.toReadableKey(code);
-		_entries$1 = ENTRIES.map(([, name]) => entryKeys(name, shortcuts, message$2, keyName));
+		_entries$2 = ENTRIES.map(([, name]) => entryKeys(name, shortcuts, message$2, keyName));
 		root.querySelectorAll(".entries .key").forEach((key, index) => {
-			key.textContent = _entries$1[index].text;
+			key.textContent = _entries$2[index].text;
 		});
 	};
 	/**
@@ -243659,9 +245608,9 @@ var init_HotkeyGuide = __esmMin((() => {
 		root.querySelectorAll(".tab.pressed").forEach((tab) => tab.classList.remove("pressed"));
 		const lit = root.querySelector(".lit");
 		lit.textContent = "";
-		if (index < 0 || !_entries$1[index]) return;
+		if (index < 0 || !_entries$2[index]) return;
 		root.querySelector(`.tab[data-index="${index}"]`).classList.add("pressed");
-		_entries$1[index].keys.forEach((code) => {
+		_entries$2[index].keys.forEach((code) => {
 			const label = LABELS[code];
 			if (!label) return;
 			[label[1], label[2]].forEach((place) => {
@@ -243673,7 +245622,7 @@ var init_HotkeyGuide = __esmMin((() => {
 					div.style.top = `${piece.y}px`;
 					div.style.width = `${piece.width}px`;
 					div.style.height = `${place[5]}px`;
-					loadBitmap$1(piece.src, (uri) => {
+					loadBitmap$2(piece.src, (uri) => {
 						div.style.backgroundImage = `url(${uri})`;
 					});
 					lit.appendChild(div);
@@ -243727,7 +245676,7 @@ function onClickAttendance(e) {
 	const _pkt = new PACKET.CZ.REQ_CHECK_ATTENDANCE();
 	Network.sendPacket(_pkt);
 }
-var CheckAttendance, _checkAttendanceData, _CheckAttendanceInfo, _preferences$30, CheckAttendance_default;
+var CheckAttendance, _checkAttendanceData, _CheckAttendanceInfo, _preferences$32, CheckAttendance_default;
 var init_CheckAttendance = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -243742,7 +245691,7 @@ var init_CheckAttendance = __esmMin((() => {
 	init_Elements();
 	CheckAttendance = new GUIComponent("CheckAttendance", CheckAttendance_default$1);
 	CheckAttendance.render = () => CheckAttendance_default$2;
-	_preferences$30 = Preferences.get("CheckAttendance", {
+	_preferences$32 = Preferences.get("CheckAttendance", {
 		x: 200,
 		y: 200
 	}, 1);
@@ -243767,10 +245716,10 @@ var init_CheckAttendance = __esmMin((() => {
 	*/
 	CheckAttendance.onAppend = function onAppend() {
 		Object.assign(this._host.style, {
-			top: `${Math.min(Math.max(0, _preferences$30.y), Renderer.height - this._host.getBoundingClientRect().height)}px`,
-			left: `${Math.min(Math.max(0, _preferences$30.x), Renderer.width - this._host.getBoundingClientRect().width)}px`
+			top: `${Math.min(Math.max(0, _preferences$32.y), Renderer.height - this._host.getBoundingClientRect().height)}px`,
+			left: `${Math.min(Math.max(0, _preferences$32.x), Renderer.width - this._host.getBoundingClientRect().width)}px`
 		});
-		if (!_preferences$30.show) this._host.style.display = "none";
+		if (!_preferences$32.show) this._host.style.display = "none";
 		if (_checkAttendanceData >= 0 && _CheckAttendanceInfo.Config) {
 			CheckAttendance.updateUI();
 			this.focus();
@@ -245830,14 +247779,14 @@ function isInCooldown(quest) {
 	if (quest.end_time > epoch_seconds) return true;
 	return false;
 }
-var _preferences$29, QuestWindow, QuestWindow_default;
+var _preferences$31, QuestWindow, QuestWindow_default;
 var init_QuestWindow = __esmMin((() => {
 	init_Preferences$1();
 	init_UIManager();
 	init_GUIComponent();
 	init_QuestWindow$2();
 	init_QuestWindow$1();
-	_preferences$29 = Preferences.get("Quest", {
+	_preferences$31 = Preferences.get("Quest", {
 		x: 200,
 		y: 200,
 		show: false,
@@ -245857,7 +247806,7 @@ var init_QuestWindow = __esmMin((() => {
 	* Once append to the DOM, start to position the UI
 	*/
 	QuestWindow.onAppend = function onAppend() {
-		if (!_preferences$29.showwindow) this.ui.hide();
+		if (!_preferences$31.showwindow) this.ui.hide();
 	};
 	/**
 	* Clean up UI
@@ -246012,7 +247961,7 @@ var init_Achievement$2 = __esmMin((() => {
 	Achievement_default$1 = ":host {\r\n	width: 750px;\r\n	height: 468px;\r\n	top: 100px;\r\n	left: 100px;\r\n	position: absolute;\r\n	color: #666;\r\n	font-family: inherit;\r\n	font-size: 11px;\r\n}\r\n\r\n/* Background layers */\r\n.bg-summary {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 649px;\r\n	height: 405px;\r\n	pointer-events: none;\r\n	background-size: 100% 100%;\r\n}\r\n\r\n.bg-list {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 649px;\r\n	height: 405px;\r\n	background-size: 100% 100%;\r\n	pointer-events: none;\r\n	display: none;\r\n}\r\n\r\n/* Titlebar */\r\n.titlebar {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 100%;\r\n	height: 18px;\r\n}\r\n\r\n.titlebar .title {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 20px;\r\n	color: #000;\r\n	font-weight: bold;\r\n}\r\n\r\n.titlebar {\r\n	width: 750px;\r\n	height: 17px;\r\n}\r\n.titlebar .corner {\r\n	position: absolute;\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n.titlebar .corner.left {\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n.titlebar .corner.right {\r\n	top: 0px;\r\n	right: 0px;\r\n}\r\n.titlebar .center {\r\n	position: absolute;\r\n	top: 0px;\r\n	left: 12px;\r\n	width: 726px;\r\n	height: 17px;\r\n}\r\n.titlebar .title {\r\n	position: absolute;\r\n	top: 2px;\r\n	left: 16px;\r\n	font-size: 13px;\r\n}\r\n.titlebar .btn-left {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 4px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background: none;\r\n}\r\n.titlebar .btn-right {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 2px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background: none;\r\n}\r\n\r\n/* Header Area */\r\n.header {\r\n	position: absolute;\r\n	top: 17px;\r\n	left: 0;\r\n	width: 750px;\r\n	height: 46px;\r\n}\r\n\r\n.header .rank-badge {\r\n	position: absolute;\r\n	top: 5px;\r\n	left: 5px;\r\n	width: 35px;\r\n	height: 35px;\r\n	text-align: center;\r\n	line-height: 40px;\r\n	font-weight: bold;\r\n	color: #7b4f2c;\r\n}\r\n\r\n.header .overall-points {\r\n	position: absolute;\r\n	top: 10px;\r\n	left: 325px;\r\n	width: 100px;\r\n	text-align: center;\r\n	font-weight: bold;\r\n	color: #000;\r\n}\r\n\r\n.header .rank-progress {\r\n	position: absolute;\r\n	top: 15px;\r\n	left: 45px;\r\n	width: 80px;\r\n}\r\n\r\n.header .rank-progress .progress-text {\r\n	text-align: right;\r\n	font-size: 10px;\r\n	margin-bottom: 1px;\r\n	color: #000;\r\n}\r\n\r\n.header .rank-progress .bar-bg {\r\n	width: 100%;\r\n	height: 7px;\r\n	background: #fff;\r\n	border: 1px solid #97b2dd;\r\n}\r\n\r\n.header .rank-progress .bar-fill {\r\n	height: 100%;\r\n	background: #5b85d9;\r\n}\r\n\r\n.header .cat-progress .cat-image {\r\n	position: absolute;\r\n	top: -13px;\r\n	left: -40px;\r\n	width: 39px;\r\n	height: 40px;\r\n}\r\n\r\n.js-cat-name {\r\n	color: #3030a4;\r\n}\r\n\r\n.header .cat-progress {\r\n	position: absolute;\r\n	top: 15px;\r\n	right: 15px;\r\n	width: 140px;\r\n}\r\n\r\n.header .cat-progress .cat-text {\r\n	display: flex;\r\n	justify-content: space-between;\r\n	font-weight: bold;\r\n	font-size: 9px;\r\n	color: #000;\r\n	margin-bottom: 2px;\r\n}\r\n\r\n.header .cat-progress .bar-bg {\r\n	width: 100%;\r\n	height: 7px;\r\n	background: #fff;\r\n	border: 1px solid #97b2dd;\r\n}\r\n\r\n.header .cat-progress .bar-fill {\r\n	height: 100%;\r\n	background: #5b85d9;\r\n}\r\n\r\n.header .filter-group {\r\n	position: absolute;\r\n	top: 10px;\r\n	left: 160px;\r\n}\r\n\r\n.header .filter-group > div {\r\n	margin-bottom: 3px;\r\n	cursor: pointer;\r\n}\r\n\r\n.header .filter-group ui-image {\r\n	vertical-align: middle;\r\n	margin-right: 5px;\r\n}\r\n\r\n.header .filter-group .radio-container {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 2px;\r\n}\r\n\r\n.header .filter-group .radio-container .radio {\r\n	width: 12px;\r\n	height: 12px;\r\n}\r\n\r\n.header .filter-group .radio-container ui-image {\r\n	width: 12px;\r\n	height: 12px;\r\n}\r\n\r\n/* Tabs Sidebar */\r\n.sidebar {\r\n	position: absolute;\r\n	top: 60px;\r\n	left: 0;\r\n	width: 100px;\r\n	height: 405px;\r\n}\r\n\r\n.sidebar .major-tab {\r\n	position: relative;\r\n	height: 34px;\r\n	line-height: 40px;\r\n	text-align: left;\r\n	padding-left: 15px;\r\n	color: #6268b0;\r\n	border-bottom: 1px solid #aaa;\r\n}\r\n\r\n.sidebar .major-tab.active {\r\n	color: #3030a4;\r\n	font-weight: bold;\r\n}\r\n\r\n/* Background for specific tabs using the tab bg */\r\n.sidebar .tab-bg {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 100px;\r\n	height: 40px;\r\n	z-index: -1;\r\n}\r\n\r\n.sidebar .minor-tabs {\r\n	background: #f9f9f9;\r\n	padding-bottom: 5px;\r\n	max-height: 75px; /* approx 3 tabs (25px each) */\r\n	overflow-y: auto;\r\n}\r\n\r\n.sidebar .minor-tab {\r\n	padding: 5px 0 5px 25px;\r\n	cursor: pointer;\r\n	color: #6d74be;\r\n	border-bottom: 1px dashed #bebebe;\r\n	font-size: 9px;\r\n}\r\n\r\n.sidebar .minor-tab:hover,\r\n.sidebar .minor-tab.active {\r\n	color: #3030a4;\r\n	background: #eef3fb;\r\n}\r\n\r\n/* Main Area - Overview Pane */\r\n.pane-overview {\r\n	position: absolute;\r\n	top: 60px;\r\n	left: 100px;\r\n	width: 648px;\r\n	height: 405px;\r\n	background-color: #fff;\r\n}\r\n\r\n.pane-overview .category-total {\r\n	position: absolute;\r\n	top: 37px;\r\n	left: 45px;\r\n	width: 555px;\r\n}\r\n\r\n.pane-overview .category-total .category-total-text .name {\r\n	margin-left: 35px;\r\n	margin-top: -10px;\r\n	margin-bottom: 12px;\r\n}\r\n\r\n.pane-overview .category-general {\r\n	position: absolute;\r\n	top: 110px;\r\n	left: 44px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-adventure {\r\n	position: absolute;\r\n	top: 110px;\r\n	left: 349px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-battle {\r\n	position: absolute;\r\n	top: 160px;\r\n	left: 44px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-quest {\r\n	position: absolute;\r\n	top: 160px;\r\n	left: 349px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-memorial {\r\n	position: absolute;\r\n	top: 210px;\r\n	left: 44px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-feat {\r\n	position: absolute;\r\n	top: 210px;\r\n	left: 349px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-gauge .name {\r\n	font-weight: bold;\r\n	margin-bottom: 2px;\r\n	float: left;\r\n}\r\n\r\n.name {\r\n	margin-left: 35px;\r\n}\r\n\r\n.pane-overview .category-gauge .progress-text {\r\n	float: right;\r\n	color: #912c2c;\r\n	font-size: 10px;\r\n}\r\n\r\n.pane-overview .category-gauge .bar-bg {\r\n	clear: both;\r\n	width: 100%;\r\n	height: 9px;\r\n	background: #fff;\r\n	border: 1px solid #97b2dd;\r\n}\r\n\r\n.pane-overview .category-gauge .bar-fill {\r\n	height: 100%;\r\n	background: #8aaaff;\r\n}\r\n\r\n/* Recent completed achievements in Overview */\r\n.pane-overview .recent-achievements {\r\n	position: absolute;\r\n	top: 295px;\r\n	left: 10px;\r\n	width: 625px;\r\n}\r\n\r\n.pane-overview .recent-title {\r\n	color: #2e519c;\r\n	margin-bottom: 5px;\r\n}\r\n\r\n.pane-overview .recent-items {\r\n	display: flex;\r\n	flex-direction: row;\r\n	gap: 5px;\r\n}\r\n\r\n/* Main Area - List/Detail Pane */\r\n.pane-listd {\r\n	position: absolute;\r\n	top: 60px;\r\n	left: 100px;\r\n	width: 648px;\r\n	height: 403px;\r\n	display: none;\r\n	background-color: #fff;\r\n}\r\n\r\n.ach-list-container {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 319px;\r\n	height: 403px;\r\n	overflow-y: scroll;\r\n	overflow-x: hidden;\r\n}\r\n\r\n.ach-list {\r\n	width: 309px;\r\n}\r\n\r\n.ach-item {\r\n	height: 81px;\r\n	position: relative;\r\n	cursor: pointer;\r\n	width: 309px;\r\n}\r\n\r\n.ach-item-overview {\r\n	border: 1px solid #dae0ef;\r\n}\r\n\r\n.ach-item.selected {\r\n	background: rgba(200, 220, 255, 0.4);\r\n}\r\n\r\n.ach-item .icon {\r\n	position: absolute;\r\n	top: 4px;\r\n	left: 10px;\r\n	width: 38px;\r\n	height: 32px;\r\n}\r\n\r\n.ach-item .title {\r\n	position: absolute;\r\n	top: 15px;\r\n	left: 60px;\r\n	color: #2e519c;\r\n	width: 150px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n.ach-item .desc {\r\n	position: absolute;\r\n	top: 55px;\r\n	left: 10px;\r\n	color: #002d8d;\r\n	font-size: 9px;\r\n	width: 140px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n.ach-item .reward-icon {\r\n	position: absolute;\r\n	top: 10px;\r\n	right: 40px;\r\n	width: 20px;\r\n	height: 30px;\r\n	text-align: center;\r\n}\r\n\r\n.ach-item .reward-pts {\r\n	position: absolute;\r\n	top: 7px;\r\n	right: 15px;\r\n	width: 30px;\r\n	height: 23px;\r\n	font-weight: bold;\r\n	color: #555;\r\n	font-size: 10px;\r\n	text-align: center;\r\n	line-height: 23px;\r\n}\r\n\r\n.ach-item .date-completed {\r\n	position: absolute;\r\n	top: 50px;\r\n	right: 10px;\r\n	color: #8b3737;\r\n	font-size: 7px;\r\n	width: 30px;\r\n	height: 23px;\r\n	text-align: center;\r\n	line-height: 23px;\r\n}\r\n\r\n/* Overlay */\r\n.overlay {\r\n	position: absolute;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n\r\n/* Detail view (right side) */\r\n.detail-view {\r\n	position: absolute;\r\n	top: 0;\r\n	right: 0px;\r\n	width: 328px;\r\n	height: 405px;\r\n	overflow-y: auto;\r\n	background-size: 100% 100%;\r\n	padding-left: 12px;\r\n	font-size: 10px;\r\n}\r\n\r\n.detail-view .d-title {\r\n	font-weight: bold;\r\n	color: #2e519c;\r\n	height: 35px;\r\n	line-height: 35px;\r\n	align-items: center;\r\n	display: flex;\r\n}\r\n\r\n.detail-view .d-stamp {\r\n	position: absolute;\r\n	top: 5px;\r\n	right: 10px;\r\n	width: 64px;\r\n	height: 54px;\r\n}\r\n\r\n.detail-view .d-desc {\r\n	color: #6699ff;\r\n	height: 57px;\r\n	width: 200px;\r\n}\r\n\r\n.detail-view .d-goals {\r\n	padding-left: 10px;\r\n	padding-top: 10px;\r\n	height: 190px;\r\n	color: #2e519c;\r\n}\r\n\r\n.detail-view .d-goal-item {\r\n	margin-bottom: 4px;\r\n}\r\n\r\n.detail-view .d-goal-item::before {\r\n	content: '◆';\r\n	color: #2e519c;\r\n	margin-right: 5px;\r\n}\r\n\r\n/* Reward Area */\r\n.d-reward {\r\n	display: flex;\r\n	flex-direction: row;\r\n	gap: 5px;\r\n	width: 100%;\r\n	height: 80px;\r\n	margin-left: -10px;\r\n	justify-content: center;\r\n	align-items: center;\r\n}\r\n\r\n.d-rewards-slot {\r\n	width: 62px;\r\n	height: 62px;\r\n	position: relative;\r\n}\r\n\r\n.d-reward-item {\r\n	position: absolute;\r\n	top: 19px;\r\n	left: 19px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n\r\n.detail-view .d-claim-btn {\r\n	position: absolute;\r\n	bottom: 10px;\r\n	left: 90px;\r\n	width: 148px;\r\n	height: 20px;\r\n	text-align: center;\r\n}\r\n\r\n/* Scrollbar area */\r\n.scrollbar {\r\n	position: absolute;\r\n	top: 0;\r\n	right: 2px;\r\n	width: 15px;\r\n	height: 320px;\r\n}\r\n";
 }));
 // src/UI/Components/Achievement/Achievement.js
-var _preferences$28, MAJOR_CATEGORIES, AchievementComponent, Achievement, Achievement_default;
+var _preferences$30, MAJOR_CATEGORIES, AchievementComponent, Achievement, Achievement_default;
 var init_Achievement$1 = __esmMin((() => {
 	init_GUIComponent();
 	init_UIManager();
@@ -246026,7 +247975,7 @@ var init_Achievement$1 = __esmMin((() => {
 	init_ItemInfo();
 	init_Achievement$3();
 	init_Achievement$2();
-	_preferences$28 = Preferences.get("Achievement", {
+	_preferences$30 = Preferences.get("Achievement", {
 		x: 100,
 		y: 100
 	}, 1);
@@ -246169,15 +248118,15 @@ var init_Achievement$1 = __esmMin((() => {
 			this._host.style.display = "none";
 		}
 		onAppend() {
-			this._host.style.left = `${_preferences$28.x}px`;
-			this._host.style.top = `${_preferences$28.y}px`;
+			this._host.style.left = `${_preferences$30.x}px`;
+			this._host.style.top = `${_preferences$30.y}px`;
 			this._fixPositionOverflow();
 			this.updateHeaderAndView();
 		}
 		onRemove() {
-			_preferences$28.x = parseInt(this._host.style.left, 10);
-			_preferences$28.y = parseInt(this._host.style.top, 10);
-			_preferences$28.save();
+			_preferences$30.x = parseInt(this._host.style.left, 10);
+			_preferences$30.y = parseInt(this._host.style.top, 10);
+			_preferences$30.save();
 		}
 		toggle() {
 			if (this.__active && this._host.style.display !== "none") this._host.style.display = "none";
@@ -246594,14 +248543,14 @@ var init_Reputation$1 = __esmMin((() => {
 /**
 * Helper: query inside shadow root
 */
-function _root$13() {
+function _root$14() {
 	return Reputation._shadow || Reputation._host;
 }
 /**
 * Build the group selector based on the ReputeGroupTable in DB
 */
 function buildGroupSelector() {
-	const groupSelector = _root$13().querySelector("#repute_groups");
+	const groupSelector = _root$14().querySelector("#repute_groups");
 	if (!groupSelector) return;
 	const ReputeGroupTable = DB.getReputeGroup();
 	Object.entries(ReputeGroupTable).forEach(([groupIndex, group]) => {
@@ -246616,7 +248565,7 @@ function buildGroupSelector() {
 * Bind the group selector with the reputation page
 */
 function bindGroupSelector() {
-	const root = _root$13();
+	const root = _root$14();
 	const groupSelector = root.querySelector("#repute_groups");
 	if (!groupSelector) return;
 	groupSelector.addEventListener("change", function() {
@@ -246631,7 +248580,7 @@ function bindGroupSelector() {
 * Bind search functionality to the input field and button
 */
 function bindSearch() {
-	const root = _root$13();
+	const root = _root$14();
 	const input = root.querySelector(".rep_group_searchbar");
 	const button = root.querySelector(".search");
 	if (input) input.addEventListener("keydown", function(e) {
@@ -246645,7 +248594,7 @@ function bindSearch() {
 * Build all reputation entries once
 */
 function buildAllReputeEntries() {
-	const content = _root$13().querySelector(".content");
+	const content = _root$14().querySelector(".content");
 	if (!content) return;
 	const reputeIds = Object.keys(DB.getReputeInfo()).map(Number);
 	Reputation.page.reputeIds = reputeIds;
@@ -246665,7 +248614,7 @@ function buildAllReputeEntries() {
 * @param {string} groupId
 */
 function updateGroupTotalPoints(groupId) {
-	const wrapper = _root$13().querySelector(".rep_group_total_points_wrapper");
+	const wrapper = _root$14().querySelector(".rep_group_total_points_wrapper");
 	if (!wrapper) return;
 	const indicator = wrapper.querySelector(".rep_indicator");
 	const pointsValue = wrapper.querySelector(".rep_group_total_points_value");
@@ -246710,7 +248659,7 @@ function isReputeVisible(info, points) {
 * @param {string} groupId
 */
 function filterByGroup(groupId) {
-	const root = _root$13();
+	const root = _root$14();
 	const items = root.querySelectorAll(".rep_group_wrapper");
 	const totalWrapper = root.querySelector(".rep_group_total_points_wrapper");
 	if (groupId === "all") {
@@ -246744,7 +248693,7 @@ function filterByGroup(groupId) {
 * Update the reputation pager UI.
 */
 function updateReputePager() {
-	const root = _root$13();
+	const root = _root$14();
 	const total = Reputation.page.reputeIds.length;
 	const perPage = Reputation.page.perPage;
 	const totalPages = Math.max(1, Math.ceil(total / perPage));
@@ -246765,7 +248714,7 @@ function updateReputePager() {
 * @param {number} pageIndex
 */
 function renderReputePage(pageIndex) {
-	const root = _root$13();
+	const root = _root$14();
 	const { perPage } = Reputation.page;
 	const items = root.querySelectorAll(".rep_group_wrapper");
 	Reputation.page.current = pageIndex;
@@ -246833,7 +248782,7 @@ function createReputeEntry(reputeId, info) {
 * @param {number} points
 */
 function updateReputeUI(reputeId, points) {
-	const wrapper = _root$13().querySelector(`.rep_group_wrapper[data-repute-id="${reputeId}"]`);
+	const wrapper = _root$14().querySelector(`.rep_group_wrapper[data-repute-id="${reputeId}"]`);
 	if (!wrapper) return;
 	const indicators = wrapper.querySelectorAll(".rep_group_indicator");
 	const absPoints = Math.abs(points);
@@ -246856,7 +248805,7 @@ function updateReputeUI(reputeId, points) {
 * @param {string} query
 */
 function performSearch(query) {
-	const root = _root$13();
+	const root = _root$14();
 	const items = root.querySelectorAll(".rep_group_wrapper");
 	const totalWrapper = root.querySelector(".rep_group_total_points_wrapper");
 	const groupSelector = root.querySelector("#repute_groups");
@@ -246896,7 +248845,7 @@ function onReputeInfo(pkt) {
 		Reputation.append();
 		Reputation._host.style.display = "none";
 	}
-	const groupSelector = _root$13().querySelector("#repute_groups");
+	const groupSelector = _root$14().querySelector("#repute_groups");
 	const selectedGroup = groupSelector ? groupSelector.value : "all";
 	let updateSelectedGroup = false;
 	pkt.reputeInfo.forEach((entry) => {
@@ -246920,7 +248869,7 @@ function onReputeOpen(pkt) {
 	Reputation.highlight.reputeId = highlightId;
 	Reputation.highlight.active = !!highlightId;
 	Reputation.highlight.consumed = false;
-	const groupSelector = _root$13().querySelector("#repute_groups");
+	const groupSelector = _root$14().querySelector("#repute_groups");
 	if (groupSelector) groupSelector.value = groupId;
 	filterByGroup(groupId);
 	Reputation._host.style.display = "";
@@ -246929,12 +248878,12 @@ function onReputeOpen(pkt) {
 * Clears all highlight effects from the reputation entries.
 */
 function clearHighlights() {
-	_root$13().querySelectorAll(".rep_group_wrapper").forEach((el) => {
+	_root$14().querySelectorAll(".rep_group_wrapper").forEach((el) => {
 		el.style.backgroundImage = `url(${bg})`;
 		el.dataset.highlight = "false";
 	});
 }
-var Reputation, _preferences$27, bg, bg_highlight, indicator_empty, indicator_blue, indicator_red, Reputation_default;
+var Reputation, _preferences$29, bg, bg_highlight, indicator_empty, indicator_blue, indicator_red, Reputation_default;
 var init_Reputation = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -246947,7 +248896,7 @@ var init_Reputation = __esmMin((() => {
 	init_Reputation$2();
 	init_Reputation$1();
 	Reputation = new GUIComponent("Reputation", Reputation_default$1);
-	_preferences$27 = Preferences.get("Reputation", {
+	_preferences$29 = Preferences.get("Reputation", {
 		x: 400,
 		y: 200,
 		show: true
@@ -246987,7 +248936,7 @@ var init_Reputation = __esmMin((() => {
 	* Initialize component
 	*/
 	Reputation.init = function init() {
-		const root = _root$13();
+		const root = _root$14();
 		Client.loadFile(DB.INTERFACE_PATH + "reputation/bg_info.bmp", (d) => bg = d);
 		Client.loadFile(DB.INTERFACE_PATH + "reputation/bg_highlight.bmp", (d) => bg_highlight = d);
 		Client.loadFile(DB.INTERFACE_PATH + "reputation/light_empty.bmp", (d) => indicator_empty = d);
@@ -247030,8 +248979,8 @@ var init_Reputation = __esmMin((() => {
 	* binding group selector events and rendering the default view.
 	*/
 	Reputation.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$27.y), window.innerHeight - (this._host.offsetHeight || 0))}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$27.x), window.innerWidth - (this._host.offsetWidth || 0))}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$29.y), window.innerHeight - (this._host.offsetHeight || 0))}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$29.x), window.innerWidth - (this._host.offsetWidth || 0))}px`;
 		buildGroupSelector();
 		bindGroupSelector();
 		bindSearch();
@@ -247042,16 +248991,16 @@ var init_Reputation = __esmMin((() => {
 	* Once remove from body, save user preferences
 	*/
 	Reputation.onRemove = function onRemove() {
-		_preferences$27.show = this._host.style.display !== "none";
-		_preferences$27.y = parseInt(this._host.style.top, 10);
-		_preferences$27.x = parseInt(this._host.style.left, 10);
-		_preferences$27.save();
+		_preferences$29.show = this._host.style.display !== "none";
+		_preferences$29.y = parseInt(this._host.style.top, 10);
+		_preferences$29.x = parseInt(this._host.style.left, 10);
+		_preferences$29.save();
 	};
 	/**
 	* Request to toggle open/close reputation
 	*/
 	Reputation.toggle = function toggle() {
-		const root = _root$13();
+		const root = _root$14();
 		const selector = root.querySelector("#repute_groups");
 		const searchInput = root.querySelector(".rep_group_searchbar");
 		if (this._host.style.display !== "none" && this._host.offsetParent !== null) {
@@ -253457,26 +255406,26 @@ function detailRows(queue) {
 	let level;
 	switch (queue.limitType) {
 		case LEVEL_LIMIT.MAX:
-			level = format(MSI$8.LEVELDOWN_D, queue.limitValue);
+			level = format(MSI$11.LEVELDOWN_D, queue.limitValue);
 			break;
 		case LEVEL_LIMIT.MIN:
-			level = format(MSI$8.LEVELUP_D, queue.limitValue);
+			level = format(MSI$11.LEVELUP_D, queue.limitValue);
 			break;
 		case LEVEL_LIMIT.RANGE:
-			level = format(MSI$8.LEVEL_D_D, queue.limitValue, queue.limitValueEnd);
+			level = format(MSI$11.LEVEL_D_D, queue.limitValue, queue.limitValueEnd);
 			break;
-		default: level = DB.getMessage(MSI$8.LIMITLESS);
+		default: level = DB.getMessage(MSI$11.LIMITLESS);
 	}
 	return [
 		queue.displayName,
 		queue.victory,
-		format(MSI$8.D_VS_D, queue.alliance, queue.enemy),
+		format(MSI$11.D_VS_D, queue.alliance, queue.enemy),
 		level,
 		queue.rewardWin,
 		queue.rewardDraw,
 		queue.rewardLose
 	].map((value, index) => ({
-		label: DB.getMessage(MSI$8.DP_TITLE + index),
+		label: DB.getMessage(MSI$11.DP_TITLE + index),
 		value
 	}));
 }
@@ -253490,18 +255439,18 @@ function detailRows(queue) {
 * @return {number} a message id, or 0 to ask whether to apply
 */
 function applyError(type, queue, state) {
-	if (state.battlefieldMap) return MSI$8.MSG_NOT_JOINMAP;
-	if (state.applyDelay) return MSI$8.MSG_WAIT_1MM;
+	if (state.battlefieldMap) return MSI$11.MSG_NOT_JOINMAP;
+	if (state.applyDelay) return MSI$11.MSG_WAIT_1MM;
 	switch (type) {
 		case APPLY_TYPE.PARTY:
-			if (!state.party.count) return MSI$8.MSG_PLZ_PALTYJOIN;
-			if (!state.party.leader) return MSI$8.MSG_NOT_PALTYBOSS;
-			if (queue.alliance < state.party.online) return MSI$8.MSG_OVER_PARTYMEMBER;
+			if (!state.party.count) return MSI$11.MSG_PLZ_PALTYJOIN;
+			if (!state.party.leader) return MSI$11.MSG_NOT_PALTYBOSS;
+			if (queue.alliance < state.party.online) return MSI$11.MSG_OVER_PARTYMEMBER;
 			return 0;
 		case APPLY_TYPE.GUILD:
-			if (state.guild.id < 1) return MSI$8.MSG_PLZ_GUILDJOIN;
-			if (!state.guild.master) return MSI$8.MSG_NOT_GUILDBOSS;
-			if (queue.alliance < state.guild.online) return MSI$8.MSG_OVER_GUILDMEMBER;
+			if (state.guild.id < 1) return MSI$11.MSG_PLZ_GUILDJOIN;
+			if (!state.guild.master) return MSI$11.MSG_NOT_GUILDBOSS;
+			if (queue.alliance < state.guild.online) return MSI$11.MSG_OVER_GUILDMEMBER;
 			return 0;
 		default: return 0;
 	}
@@ -253613,11 +255562,11 @@ async function readLuaList(filename) {
 	}
 	return table;
 }
-var MSI$8, APPLY_TYPE, LEVEL_LIMIT, queueState, _list$5;
+var MSI$11, APPLY_TYPE, LEVEL_LIMIT, queueState, _list$5;
 var init_EntryQueueData = __esmMin((() => {
 	init_DBManager();
 	init_preload_helper();
-	MSI$8 = Object.freeze({
+	MSI$11 = Object.freeze({
 		MSG_REQUEST_JOINWAIT: 2099,
 		MSG_FULL: 2100,
 		MSG_UNKNOWN_NAME: 2101,
@@ -253793,7 +255742,7 @@ var init_EntryQueueHelp = __esmMin((() => {
 	EntryQueueHelp.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$8.HELP10);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$11.HELP10);
 		root.querySelector(".close-button").addEventListener("click", () => this.remove());
 	};
 	EntryQueueHelp.toggle = function toggle() {
@@ -253804,7 +255753,7 @@ var init_EntryQueueHelp = __esmMin((() => {
 		this._host.style.left = "0px";
 		this._host.style.top = "0px";
 		const texts = [];
-		for (let i = 0; i < 9; ++i) texts.push(DB.getMessage(MSI$8.HELP1 + i));
+		for (let i = 0; i < 9; ++i) texts.push(DB.getMessage(MSI$11.HELP1 + i));
 		setViewerText(this.getRoot().querySelector(".viewer"), texts);
 	};
 	EntryQueueHelp.onKeyDown = function onKeyDown(event) {
@@ -253858,7 +255807,7 @@ var init_EntryQueueStandby = __esmMin((() => {
 	EntryQueueStandby.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$8.STATE_JOINWAIT);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$11.STATE_JOINWAIT);
 		root.querySelector(".cancel").addEventListener("click", () => this.onCancel());
 		root.querySelector(".close-button").addEventListener("click", () => this.remove());
 	};
@@ -253877,9 +255826,9 @@ var init_EntryQueueStandby = __esmMin((() => {
 	EntryQueueStandby.setInfo = function setInfo(name, waiting, ranking) {
 		if (!this.__active) return;
 		setViewerText(this.getRoot().querySelector(".viewer"), [
-			format(MSI$8.NAME_S, name),
-			format(MSI$8.MEMBER_D, waiting),
-			format(MSI$8.MYRANK_D, ranking)
+			format(MSI$11.NAME_S, name),
+			format(MSI$11.MEMBER_D, waiting),
+			format(MSI$11.MYRANK_D, ranking)
 		]);
 	};
 	/**
@@ -253961,8 +255910,8 @@ var init_EntryQueue$1 = __esmMin((() => {
 	EntryQueue.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$8.LIST);
-		root.querySelector(".caption").textContent = DB.getMessage(MSI$8.LIST2);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$11.LIST);
+		root.querySelector(".caption").textContent = DB.getMessage(MSI$11.LIST2);
 		root.querySelector(".list").addEventListener("mousedown", (event) => {
 			const row = event.target.closest(".row");
 			if (row && event.button === 0) this.select(Number(row.dataset.index));
@@ -254049,9 +255998,9 @@ var init_EntryQueue$1 = __esmMin((() => {
 			return;
 		}
 		const question = {
-			[APPLY_TYPE.INDIVIDUAL]: MSI$8.DOYOU_SINGLE,
-			[APPLY_TYPE.PARTY]: MSI$8.DOYOU_PALTY,
-			[APPLY_TYPE.GUILD]: MSI$8.DOYOU_GUILD
+			[APPLY_TYPE.INDIVIDUAL]: MSI$11.DOYOU_SINGLE,
+			[APPLY_TYPE.PARTY]: MSI$11.DOYOU_PALTY,
+			[APPLY_TYPE.GUILD]: MSI$11.DOYOU_GUILD
 		}[type];
 		UIManager.showPromptBox(`${queue.displayName} ${DB.getMessage(question)}`, "ok", "cancel", () => this.onApply(type, queue.name), () => {});
 	};
@@ -254087,6 +256036,659 @@ var init_EntryQueue$1 = __esmMin((() => {
 	*/
 	EntryQueue.onShowStandby = function onShowStandby() {};
 	EntryQueue_default = UIManager.addComponent(EntryQueue);
+}));
+// src/UI/Components/TipBox/TipBox.html?raw
+var TipBox_default$2;
+var init_TipBox$2 = __esmMin((() => {
+	TipBox_default$2 = "<div id=\"TipBox\">\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<div class=\"title\"></div>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"background\"><ui-image src=\"tipbox/TipboxBG.bmp\"></ui-image></div>\r\n	<div class=\"picture\"></div>\r\n	<div class=\"effects\"></div>\r\n	<div class=\"side\"><ui-image src=\"tipbox/bg_tipbox.bmp\"></ui-image></div>\r\n	<div class=\"bottom\"><ui-image src=\"tipbox/btnbar_bottom.bmp\"></ui-image></div>\r\n\r\n	<input class=\"search\" type=\"text\" maxlength=\"150\" />\r\n	<ui-button\r\n		class=\"find\"\r\n		bg=\"tipbox/btn_searchbar_normal.bmp\"\r\n		hover=\"tipbox/btn_searchbar_over.bmp\"\r\n		down=\"tipbox/btn_searchbar_press.bmp\"\r\n	></ui-button>\r\n\r\n	<div class=\"tip-title first\"></div>\r\n	<div class=\"tip-title second\"></div>\r\n	<div class=\"viewer\"><div class=\"text\"></div></div>\r\n	<div class=\"results\"></div>\r\n	<div class=\"tag\"></div>\r\n\r\n	<div class=\"page\"><span class=\"current\"></span><span class=\"total\"></span></div>\r\n	<button type=\"button\" class=\"arrow prev\" aria-label=\"Previous page\"></button>\r\n	<button type=\"button\" class=\"arrow next\" aria-label=\"Next page\"></button>\r\n\r\n	<div class=\"startup\">\r\n		<div class=\"box\"></div>\r\n		<span class=\"label\"></span>\r\n	</div>\r\n	<ui-button\r\n		class=\"close-button\"\r\n		bg=\"tipbox/btn_close_normal.bmp\"\r\n		hover=\"tipbox/btn_close_over.bmp\"\r\n		down=\"tipbox/btn_close_press.bmp\"\r\n		><span></span\r\n	></ui-button>\r\n</div>\r\n";
+}));
+// src/UI/Components/TipBox/TipBox.css?raw
+var TipBox_default$1;
+var init_TipBox$1 = __esmMin((() => {
+	TipBox_default$1 = "/*\r\n * UITipboxWnd: 480x365 (UIWindowMgr::MakeWindow), everything placed where\r\n * its OnCreate puts it and drawn in its Paint's order: the title bar,\r\n * TipboxBG, the tip's image, its effects, bg_tipbox, btnbar_bottom.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#TipBox {\r\n	position: relative;\r\n	width: 480px;\r\n	height: 365px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n}\r\n\r\n#TipBox > div,\r\n#TipBox > input,\r\n#TipBox > button,\r\n#TipBox > ui-button {\r\n	position: absolute;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#TipBox .titlebar {\r\n	left: 0;\r\n	top: 0;\r\n	width: 480px;\r\n	height: 17px;\r\n}\r\n#TipBox .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#TipBox .titlebar .left {\r\n	left: 0;\r\n}\r\n#TipBox .titlebar .mid {\r\n	left: 12px;\r\n	width: 456px;\r\n}\r\n#TipBox .titlebar .right {\r\n	left: 468px;\r\n}\r\n/* sys_base_off at (3, 3), a picture, not a button */\r\n#TipBox .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#TipBox .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 440px;\r\n	height: 17px;\r\n	line-height: 19px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n/* AddCloseButton, moved to (width - 15, 3) */\r\n#TipBox .titlebar .close {\r\n	position: absolute;\r\n	left: 465px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#TipBox .background {\r\n	left: 0;\r\n	top: 17px;\r\n	width: 241px;\r\n	height: 320px;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .picture,\r\n#TipBox .effects {\r\n	left: 0;\r\n	top: 0;\r\n	width: 480px;\r\n	height: 365px;\r\n	pointer-events: none;\r\n}\r\n#TipBox .picture img,\r\n#TipBox .effects img,\r\n#TipBox .picture .clip {\r\n	position: absolute;\r\n	display: block;\r\n}\r\n#TipBox .picture .clip {\r\n	overflow: hidden;\r\n}\r\n#TipBox .side {\r\n	left: 241px;\r\n	top: 17px;\r\n	width: 239px;\r\n	height: 320px;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .bottom {\r\n	left: 0;\r\n	top: 337px;\r\n	width: 480px;\r\n	height: 28px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* UIEditCtrl4 193x15 at (253, 22), white, its placeholder 0xB1B1B1; PaintText draws at x 3 */\r\n#TipBox .search {\r\n	left: 253px;\r\n	top: 22px;\r\n	width: 193px;\r\n	height: 15px;\r\n	margin: 0;\r\n	padding: 4px 0 0 3px;\r\n	box-sizing: border-box;\r\n	border: none;\r\n	outline: none;\r\n	background: white;\r\n	font: inherit;\r\n	color: black;\r\n}\r\n#TipBox .search::placeholder {\r\n	color: #b1b1b1;\r\n}\r\n#TipBox .find {\r\n	left: 448px;\r\n	top: 21px;\r\n	width: 26px;\r\n	height: 18px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The title: two 220x18 static texts at (254, 50) and (254, 70), bold 13px, (44, 77, 160) */\r\n#TipBox .tip-title {\r\n	left: 254px;\r\n	width: 220px;\r\n	height: 18px;\r\n	line-height: 18px;\r\n	font-size: 13px;\r\n	font-weight: bold;\r\n	color: #2c4da0;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n#TipBox .tip-title.first {\r\n	top: 50px;\r\n}\r\n#TipBox .tip-title.second {\r\n	top: 70px;\r\n}\r\n\r\n/*\r\n * UITagTextViewer: colorchip (2, 2) behind, its lines 188px wide from\r\n * (3, 4), 6px apart, a scroll bar when they overflow\r\n */\r\n#TipBox .viewer {\r\n	left: 250px;\r\n	top: 70px;\r\n	width: 226px;\r\n	height: 245px;\r\n	background: white;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#TipBox .viewer .text {\r\n	width: 188px;\r\n	padding: 4px 0 0 3px;\r\n	line-height: 18px;\r\n	overflow-wrap: anywhere;\r\n}\r\n#TipBox .viewer .line {\r\n	min-height: 18px;\r\n}\r\n\r\n/* UIListBoxID at (250, 50) 216x266, (240, 240, 240), 16px rows */\r\n#TipBox .results {\r\n	left: 250px;\r\n	top: 50px;\r\n	width: 216px;\r\n	height: 266px;\r\n	background: #f0f0f0;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n	display: none;\r\n}\r\n#TipBox .results .row {\r\n	height: 15px;\r\n	margin-bottom: 1px;\r\n	padding-left: 3px;\r\n	line-height: 15px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n/* the selection: colorchip cell (3, 2) */\r\n#TipBox .results .row.selected {\r\n	background: #cadffb;\r\n}\r\n\r\n#TipBox .tag {\r\n	left: 450px;\r\n	top: 47px;\r\n	width: 24px;\r\n	height: 18px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* UpdatePageText: \"n\" bold and \"/total\" centred together across x 426-462, at y 320 */\r\n#TipBox .page {\r\n	left: 426px;\r\n	top: 320px;\r\n	width: 36px;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	color: #2c4da0;\r\n	pointer-events: none;\r\n}\r\n#TipBox .page .current {\r\n	font-weight: bold;\r\n}\r\n#TipBox .arrow {\r\n	top: 319px;\r\n	width: 11px;\r\n	height: 12px;\r\n	margin: 0;\r\n	padding: 0;\r\n	border: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .arrow:focus {\r\n	outline: none;\r\n}\r\n#TipBox .arrow:focus-visible {\r\n	outline: 1px dotted #000;\r\n}\r\n#TipBox .arrow.prev {\r\n	left: 415px;\r\n}\r\n#TipBox .arrow.next {\r\n	left: 462px;\r\n}\r\n\r\n/* UICheckBox at (9, 347), its 10x10 box centred in 14px, the text 3px after it */\r\n#TipBox .startup {\r\n	left: 9px;\r\n	top: 347px;\r\n	display: flex;\r\n	height: 14px;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n#TipBox .startup .box {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 2px;\r\n	width: 10px;\r\n	height: 10px;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .startup .label {\r\n	padding-left: 13px;\r\n}\r\n\r\n/* UIBmpTextButton 60x20 at (415, 341): MSI_BOOK_CLOSE centred, a shadow 1px down-right */\r\n#TipBox .close-button {\r\n	left: 415px;\r\n	top: 341px;\r\n	width: 60px;\r\n	height: 20px;\r\n	border: none;\r\n	padding: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	text-align: center;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n}\r\n#TipBox .close-button:hover {\r\n	text-shadow: 1px 1px #96a7c7;\r\n}\r\n";
+}));
+// src/UI/Components/TipBox/TipBox.js
+function msg$3([id, defaultText]) {
+	return DB.getMessage(id, defaultText);
+}
+/**
+* A bitmap from the GRF, as a data URI and its size
+*
+* @param {string} path - under data/
+* @return {Promise<{uri: string, width: number, height: number}|null>}
+*/
+function loadBitmap$1(path) {
+	if (_bitmapsGeneration !== TipBoxManager.generation) {
+		_bitmaps$1.clear();
+		_bitmapsGeneration = TipBoxManager.generation;
+	}
+	if (_bitmaps$1.has(path)) return Promise.resolve(_bitmaps$1.get(path));
+	return new Promise((resolve) => {
+		const done = (value) => {
+			_bitmaps$1.set(path, value);
+			resolve(value);
+		};
+		Client.loadFile(path, (uri) => {
+			if (typeof uri !== "string") {
+				done(null);
+				return;
+			}
+			const image = new Image();
+			image.onload = () => done({
+				uri,
+				width: image.width,
+				height: image.height
+			});
+			image.onerror = () => done(null);
+			image.src = uri;
+		}, () => done(null));
+	});
+}
+/** A bitmap under the interface folder */
+function loadInterface(path) {
+	return loadBitmap$1(DB.INTERFACE_PATH + path);
+}
+/** A tip's bitmap: its name is under texture\, from 유저인터페이스\ on */
+function textureFile(name) {
+	return "data/texture/" + name.replace(/\\/g, "/");
+}
+/** An element's picture */
+function paint(element, path) {
+	loadInterface(path).then((bitmap) => {
+		element.style.backgroundImage = bitmap ? `url(${bitmap.uri})` : "";
+	});
+}
+/**
+* The element that has the focus, inside shadow roots
+*
+* @return {Element|null}
+*/
+function focusedElement() {
+	let element = document.activeElement;
+	while (element && element.shadowRoot && element.shadowRoot.activeElement) element = element.shadowRoot.activeElement;
+	return element;
+}
+/**
+* The tips, read once per client data, their text in the player's codepage
+*
+* @return {Promise<boolean>}
+*/
+function loadTips() {
+	return TipBoxManager.load(void 0, { charset: DB.userCharpage || null });
+}
+/**
+* WrapPlainText, for a title: a line after `width` characters, broken after
+* the last spaces before that when there are some
+*
+* @param {string} text
+* @param {number} width
+* @return {string[]}
+*/
+function wrapPlainText(text, width) {
+	const lines = [];
+	let start = 0;
+	let breakAt = 0;
+	let limit = width;
+	let i = 0;
+	while (i < text.length) {
+		i++;
+		while (text[i] === " ") {
+			i++;
+			breakAt = i;
+		}
+		if (i >= limit) {
+			if (breakAt > start) {
+				lines.push(text.slice(start, breakAt));
+				start = breakAt;
+			} else {
+				lines.push(text.slice(start, i));
+				start = i;
+			}
+			limit = start + width;
+		}
+	}
+	if (start < i) lines.push(text.slice(start, i));
+	return lines;
+}
+/**
+* Sub7ACF50 needs the picture's size: load it, then lay it out and draw it
+*/
+function loadPicture() {
+	const tip = TipBoxManager.currentEntry;
+	if (!tip.bitmapName) {
+		TipBoxManager.layoutImage();
+		drawPicture();
+		return;
+	}
+	const name = tip.bitmapName;
+	const sizes = /* @__PURE__ */ new Map();
+	TipBoxManager.layoutImage((path, kind) => {
+		sizes.set(path, kind);
+		return null;
+	});
+	const [[path, kind]] = sizes;
+	if (kind !== TIP_IMAGE.BITMAP) {
+		TipBoxManager.image.kind = TIP_IMAGE.NONE;
+		drawPicture();
+		return;
+	}
+	loadBitmap$1(textureFile(path)).then((bitmap) => {
+		if (TipBoxManager.currentEntry.bitmapName !== name) return;
+		TipBoxManager.layoutImage(() => bitmap && {
+			width: bitmap.width,
+			height: bitmap.height
+		});
+		drawPicture(bitmap);
+	});
+}
+/**
+* UITipboxWnd::Paint's picture: the search's state while it shows, else the
+* tip's bitmap (as it is at (1, 17) when centred at 100%, else scaled), else
+* img_noImage
+*
+* @param {object} [bitmap]
+*/
+function drawPicture(bitmap) {
+	const picture = _root$13.querySelector(".picture");
+	picture.textContent = "";
+	const place = (uri, x, y) => {
+		const img = document.createElement("img");
+		img.src = uri;
+		img.style.left = `${x}px`;
+		img.style.top = `${y}px`;
+		picture.appendChild(img);
+		return img;
+	};
+	if (_searching) {
+		loadInterface(TipBoxManager.hasSearchResults() ? "tipbox/img_loading.bmp" : "tipbox/img_NoSearchResults.bmp").then((state) => state && _searching && place(state.uri, 1, 17));
+		return;
+	}
+	const tip = TipBoxManager.currentEntry;
+	const image = TipBoxManager.image;
+	if (image.kind === TIP_IMAGE.BITMAP) {
+		if (!bitmap) return;
+		if (tip.imageCell === 5 && tip.imageScalePercent === 100) {
+			place(bitmap.uri, 1, 17);
+			return;
+		}
+		const clip = document.createElement("div");
+		clip.className = "clip";
+		clip.style.left = `${Math.trunc(image.x)}px`;
+		clip.style.top = `${Math.trunc(image.y)}px`;
+		clip.style.width = `${Math.trunc(image.width)}px`;
+		clip.style.height = `${Math.trunc(image.height)}px`;
+		const img = document.createElement("img");
+		img.src = bitmap.uri;
+		img.style.left = `${-image.clipX}px`;
+		img.style.top = `${-image.clipY}px`;
+		img.style.width = `${image.width}px`;
+		img.style.height = `${image.height}px`;
+		clip.appendChild(img);
+		picture.appendChild(clip);
+		return;
+	}
+	if (image.kind === TIP_IMAGE.NONE) loadInterface("tipbox/img_noImage.bmp").then((none) => none && TipBoxManager.image.kind === TIP_IMAGE.NONE && !_searching && place(none.uri, 1, 17));
+}
+/**
+* BuildAnimations: each effect from its start, a dot trail as its dots
+* (duration of them, 5 by default) along its line
+*/
+function buildAnimations() {
+	_animations$1 = [];
+	_dots = [];
+	const now = performance.now();
+	for (const image of TipBoxManager.currentEntry.images) if (image.kind === 6) {
+		const dx = image.toX - image.fromX;
+		const dy = image.toY - image.fromY;
+		const count = image.duration !== 0 ? Math.trunc(image.duration) : 5;
+		for (let step = 0; step < count; ++step) _dots.push({
+			x: step * dx / count + image.fromX,
+			y: step * dy / count + image.fromY,
+			visible: false
+		});
+	} else _animations$1.push({
+		kind: image.kind,
+		x: image.fromX,
+		y: image.fromY,
+		moveStart: now,
+		blink: image.blink,
+		blinkStart: now,
+		fromX: image.fromX,
+		fromY: image.fromY,
+		toX: image.toX,
+		toY: image.toY,
+		duration: image.duration,
+		visible: true
+	});
+	_buildTime = now;
+	_frameTime = now;
+	cancelAnimationFrame(_frame);
+	_frame = 0;
+	drawEffects();
+	if (_animations$1.length || _dots.length) _frame = requestAnimationFrame(processEffects);
+}
+/**
+* OnProcess: AdvanceDots, UpdateBlinkingAnimations,
+* UpdateMovingAnimations, each frame
+*/
+function processEffects() {
+	const now = performance.now();
+	if (_frameTime - _buildTime >= 300) {
+		_buildTime = now;
+		for (let i = 0; i < _dots.length; ++i) {
+			if (!_dots[i].visible) {
+				_dots[i].visible = true;
+				break;
+			}
+			if (i === _dots.length - 1) _dots.forEach((dot) => dot.visible = false);
+		}
+	}
+	for (const animation of _animations$1) {
+		if (animation.blink !== 0 && _frameTime - animation.blinkStart >= 500) {
+			animation.visible = true;
+			if (_frameTime - animation.blinkStart >= 1e3) {
+				animation.visible = false;
+				animation.blinkStart = _frameTime;
+			}
+		}
+		if (animation.fromX !== animation.toX || animation.fromY !== animation.toY) {
+			const step = (now - _frameTime) * .001;
+			if (_frameTime - animation.moveStart >= animation.duration * 1e3) {
+				animation.x = animation.fromX;
+				animation.y = animation.fromY;
+				animation.moveStart = _frameTime;
+			} else {
+				animation.x += (animation.toX - animation.fromX) * step / animation.duration;
+				animation.y += (animation.toY - animation.fromY) * step / animation.duration;
+			}
+		}
+	}
+	_frameTime = now;
+	drawEffects();
+	_frame = requestAnimationFrame(processEffects);
+}
+/**
+* PaintAnimations: ico_effect<kind> for each effect shown, ico_effect6 for
+* each dot shown
+*/
+function drawEffects() {
+	const effects = _root$13.querySelector(".effects");
+	const wanted = [];
+	for (const animation of _animations$1) if (animation.visible) wanted.push([
+		`tipbox/ico_effect${animation.kind}.bmp`,
+		animation.x,
+		animation.y
+	]);
+	for (const dot of _dots) if (dot.visible) wanted.push([
+		"tipbox/ico_effect6.bmp",
+		dot.x,
+		dot.y
+	]);
+	while (effects.children.length > wanted.length) effects.lastChild.remove();
+	wanted.forEach(([path, x, y], i) => {
+		let img = effects.children[i];
+		if (!img) {
+			img = document.createElement("img");
+			effects.appendChild(img);
+		}
+		img.style.left = `${Math.trunc(x)}px`;
+		img.style.top = `${Math.trunc(y)}px`;
+		const bitmap = _bitmaps$1.get(DB.INTERFACE_PATH + path);
+		if (bitmap) {
+			if (img.dataset.path !== path) {
+				img.dataset.path = path;
+				img.src = bitmap.uri;
+			}
+		} else if (bitmap === void 0) loadInterface(path);
+	});
+}
+/**
+* SetPageButtonEnabled: bt_arrow*_on, or bt_arrow*_off when disabled
+*/
+function setPageButtons(previous, next) {
+	_previousEnabled = previous;
+	_nextEnabled = next;
+	const prev = _root$13.querySelector(".arrow.prev");
+	const following = _root$13.querySelector(".arrow.next");
+	prev.setAttribute("aria-disabled", String(!previous));
+	following.setAttribute("aria-disabled", String(!next));
+	paint(prev, `tipbox/bt_arrowL_${previous ? "on" : "off"}.bmp`);
+	paint(following, `tipbox/bt_arrowR_${next ? "on" : "off"}.bmp`);
+}
+/**
+* The tip tag button: enabled for a tip that can be tagged
+*/
+function setTagEnabled(enabled) {
+	_tagEnabled = !!enabled;
+	setTagState("normal");
+}
+function setTagState(state) {
+	_tagState = state;
+	paint(_root$13.querySelector(".tag"), `tipbox/bt_tagcatch_${_tagEnabled ? _tagState : "disabled"}.bmp`);
+}
+function drawStartup() {
+	paint(_root$13.querySelector(".startup .box"), `tipbox/${_preferences$28.showAtStartup ? "checkBox_check" : "checkBox"}.bmp`);
+}
+function drawResultSelection() {
+	_root$13.querySelectorAll(".results .row").forEach((row) => {
+		row.classList.toggle("selected", Number(row.dataset.index) === _selectedResult);
+	});
+}
+var MSI$10, WIDTH$4, HEIGHT$11, TITLE_WRAP, TipBox, _preferences$28, _startupChecked, _bitmaps$1, _bitmapsGeneration, _root$13, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
+var init_TipBox = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	init_Preferences$1();
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_TipBoxManager();
+	init_TipTag();
+	init_TextMarkup();
+	init_TextLinks();
+	init_Elements();
+	init_TipBox$2();
+	init_TipBox$1();
+	MSI$10 = {
+		TIPBOX: [3238, "Tip Box"],
+		ENTER_THE_SEARCH_WORD: [3253, "Please enter a search word."],
+		TIPBOX_START_OPEN: [3939, "Open the Tip Box at start-up"],
+		BOOK_CLOSE: [1299, "Close"],
+		TIPTAG_FOCUS_WARNING: [4194, "Please select a chat window to insert the tip tag."]
+	};
+	WIDTH$4 = 480;
+	HEIGHT$11 = 365;
+	TITLE_WRAP = 30;
+	TipBox = new GUIComponent("TipBox", TipBox_default$1 + LINK_CSS);
+	TipBox.render = () => TipBox_default$2;
+	_preferences$28 = Preferences.get("TipBox", { showAtStartup: true }, 1);
+	_startupChecked = false;
+	_bitmaps$1 = /* @__PURE__ */ new Map();
+	_bitmapsGeneration = 0;
+	_root$13 = null;
+	_searching = false;
+	_previousEnabled = false;
+	_nextEnabled = false;
+	_tagEnabled = false;
+	_tagState = "normal";
+	_selectedResult = -1;
+	_frame = 0;
+	_animations$1 = [];
+	_dots = [];
+	_buildTime = 0;
+	_frameTime = 0;
+	TipBox.init = function init() {
+		_root$13 = this.getRoot();
+		const q = (selector) => _root$13.querySelector(selector);
+		this.draggable(q(".titlebar"));
+		q(".titlebar .title").textContent = msg$3(MSI$10.TIPBOX);
+		q(".titlebar .close").addEventListener("click", () => this.close());
+		q(".close-button span").textContent = msg$3(MSI$10.BOOK_CLOSE);
+		q(".close-button").addEventListener("click", () => this.close());
+		const search = q(".search");
+		search.placeholder = msg$3(MSI$10.ENTER_THE_SEARCH_WORD);
+		search.addEventListener("keydown", (event) => {
+			event.stopPropagation();
+			if (event.isComposing || event.keyCode === 229) return;
+			if (event.key === "Enter") {
+				event.preventDefault();
+				this.find();
+			} else if (event.key === "Escape") search.blur();
+		});
+		q(".find").addEventListener("click", () => this.find());
+		for (const [selector, action] of [[".arrow.prev", () => this.previousPage()], [".arrow.next", () => this.nextPage()]]) {
+			const arrow = q(selector);
+			arrow.addEventListener("click", action);
+			arrow.addEventListener("keydown", (event) => {
+				if (event.key === "Enter" || event.key === " ") event.stopPropagation();
+			});
+		}
+		const tag = q(".tag");
+		tag.addEventListener("mouseenter", () => setTagState("mouseon"));
+		tag.addEventListener("mouseleave", () => setTagState("normal"));
+		tag.addEventListener("mousedown", (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			this.focus();
+			if (_tagEnabled) setTagState("pressed");
+		});
+		tag.addEventListener("mouseup", () => setTagState("mouseon"));
+		tag.addEventListener("click", () => this.catchTipTag());
+		q(".startup .label").textContent = msg$3(MSI$10.TIPBOX_START_OPEN);
+		q(".startup").addEventListener("click", () => {
+			_preferences$28.showAtStartup = !_preferences$28.showAtStartup;
+			_preferences$28.save();
+			drawStartup();
+		});
+		const results = q(".results");
+		results.addEventListener("mousedown", (event) => {
+			const row = event.target.closest(".row");
+			_selectedResult = row ? Number(row.dataset.index) : -1;
+			drawResultSelection();
+		});
+		results.addEventListener("dblclick", (event) => {
+			const row = event.target.closest(".row");
+			if (row) this.openResult(Number(row.dataset.id));
+		});
+		q(".viewer").addEventListener("click", onLinkClick);
+	};
+	MAX_TAGS = 3;
+	/**
+	* ID_CATCH_TIP_TAG: the tip as a tag at the end of the chat or whisper line
+	* being written; with no line being written, a warning in the chat
+	*/
+	TipBox.catchTipTag = function catchTipTag() {
+		if (!_tagEnabled) return;
+		const focused = focusedElement();
+		if (!(focused && (focused.isContentEditable || focused.tagName === "INPUT" || focused.tagName === "TEXTAREA"))) {
+			const ChatBox = UIManager.getComponent("ChatBox");
+			ChatBox.addText(msg$3(MSI$10.TIPTAG_FOCUS_WARNING), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
+			return;
+		}
+		if (!focused.matches(".input-chatbox, .input-whisper")) return;
+		const tags = [...focused.querySelectorAll("span.item-link")];
+		const id = TipBoxManager.currentTipId;
+		const tip = tipTagTitle(id);
+		if (tags.length >= MAX_TAGS || !tip) return;
+		const link = createTipTag(id);
+		const span = document.createElement("span");
+		span.className = "item-link";
+		span.dataset.item = link;
+		span.style.color = TIP_TAG_COLOR;
+		span.textContent = `<${tip.label}>`;
+		focused.appendChild(span);
+		window.getSelection().collapse(focused, focused.childNodes.length);
+		focused.focus();
+	};
+	/**
+	* UIWindowMgr::MakeWindow(WID_TIPBOXWND): made centred on a 640 wide
+	* screen, 120px across, at 120/480 of the height, with a random tip
+	* (OnCreate). Once made, only shown.
+	*
+	* @return {Promise<boolean>} whether there is a tip box
+	*/
+	TipBox.ensure = async function ensure() {
+		if (!await loadTips()) return false;
+		if (!this.__active) {
+			this.append();
+			const width = Renderer.width || window.innerWidth;
+			const height = Renderer.height || window.innerHeight;
+			this._host.style.left = `${Math.trunc((width - 640) / 2) + 120}px`;
+			this._host.style.top = `${Math.trunc(height * 120 / 480)}px`;
+			this._fixPositionOverflow();
+			this.create();
+		}
+		return true;
+	};
+	/**
+	* UITipboxWnd::OnCreate's state: a random tip, page buttons set for it
+	*/
+	TipBox.create = function create() {
+		_root$13.querySelector(".search").value = "";
+		TipBoxManager.selectRandomTip();
+		this.refreshTip();
+		setPageButtons(false, !TipBoxManager.isLastPage());
+		drawStartup();
+	};
+	/**
+	* CloseWindow(WID_TIPBOXWND)
+	*/
+	TipBox.close = function close() {
+		this.remove();
+	};
+	TipBox.onRemove = function onRemove() {
+		cancelAnimationFrame(_frame);
+		_frame = 0;
+	};
+	/**
+	* HK_TIPBOX (Alt + D), /tip, the menu button: close it, or open it
+	*/
+	TipBox.toggle = function toggle() {
+		if (this.__active) this.close();
+		else this.ensure();
+	};
+	TipBox.onShortCut = function onShortCut(key) {
+		if (key.cmd === "TOGGLE") this.toggle();
+	};
+	/**
+	* UITipboxWnd::ShowTip: opened on that tip (a <TIPBOX> link, ZC_UI_OPEN
+	* TIPBOX_UI), brought to the front
+	*
+	* @param {number} id
+	*/
+	TipBox.showTip = async function showTip(id) {
+		if (!await this.ensure()) return;
+		TipBoxManager.selectTip(id);
+		this.refreshPageButtons();
+		this.focus();
+	};
+	/**
+	* CGameMode::OnInit, on each map: the tips read, and on the first map the
+	* tip box when "show at start-up" is ticked
+	*/
+	TipBox.onFirstMap = function onFirstMap() {
+		loadTips();
+		if (_startupChecked) return;
+		_startupChecked = true;
+		if (_preferences$28.showAtStartup) this.ensure();
+	};
+	/**
+	* ID_REFRESH_TIP: back to page 1, then RefreshTip
+	*/
+	TipBox.refreshPageButtons = function refreshPageButtons() {
+		setPageButtons(false, !TipBoxManager.isLastPage());
+		this.refreshTip();
+	};
+	/**
+	* ID_NEXT
+	*/
+	TipBox.nextPage = function nextPage() {
+		if (!_nextEnabled) return;
+		TipBoxManager.paragraphIndex = Math.max(0, TipBoxManager.paragraphIndex) + 1;
+		setPageButtons(true, !TipBoxManager.isLastPage());
+		this.refreshTip();
+	};
+	/**
+	* ID_PREV
+	*/
+	TipBox.previousPage = function previousPage() {
+		if (!_previousEnabled) return;
+		const page = Math.max(0, TipBoxManager.paragraphIndex);
+		TipBoxManager.paragraphIndex = page - 1;
+		setPageButtons(page !== 1, true);
+		this.refreshTip();
+	};
+	/**
+	* ID_FIND: the titles that have the search word, in place of the page; the
+	* word is cleared
+	*/
+	TipBox.find = function find() {
+		const search = _root$13.querySelector(".search");
+		const keyword = search.value;
+		if (!keyword) return;
+		_searching = true;
+		search.value = "";
+		_root$13.querySelector(".viewer .text").textContent = "";
+		_root$13.querySelector(".tip-title.first").textContent = "";
+		_root$13.querySelector(".tip-title.second").textContent = "";
+		_root$13.querySelector(".page .current").textContent = "";
+		_root$13.querySelector(".page .total").textContent = "";
+		setPageButtons(false, false);
+		setTagEnabled(false);
+		_animations$1 = [];
+		_dots = [];
+		const results = _root$13.querySelector(".results");
+		results.textContent = "";
+		_selectedResult = -1;
+		TipBoxManager.search(keyword).forEach((id) => {
+			const title = trimTitle(TipBoxManager.getTip(id).title);
+			if (title) {
+				const row = document.createElement("div");
+				row.className = "row";
+				row.dataset.index = String(results.children.length);
+				row.dataset.id = String(id);
+				row.textContent = title;
+				results.appendChild(row);
+			}
+		});
+		results.scrollTop = 0;
+		results.style.display = "block";
+		drawPicture();
+		drawEffects();
+	};
+	/**
+	* ID_OK: a search result, double-clicked
+	*
+	* @param {number} id
+	*/
+	TipBox.openResult = function openResult(id) {
+		TipBoxManager.selectTip(id);
+		this.refreshPageButtons();
+	};
+	/**
+	* UITipboxWnd::RefreshTip, then OnProcess's refresh: the page number, the
+	* title on one or two lines (the page below it), the page's lines, the
+	* effects started again
+	*/
+	TipBox.refreshTip = function refreshTip() {
+		if (!_root$13) return;
+		_searching = false;
+		_root$13.querySelector(".results").style.display = "none";
+		const tip = TipBoxManager.currentEntry;
+		const index = Math.max(0, TipBoxManager.paragraphIndex);
+		_root$13.querySelector(".page .current").textContent = String(index + 1);
+		_root$13.querySelector(".page .total").textContent = "/" + tip.paragraphs.length;
+		setTagEnabled(tip.searchable);
+		const lines = wrapPlainText(trimTitle(tip.title), TITLE_WRAP);
+		const first = _root$13.querySelector(".tip-title.first");
+		const second = _root$13.querySelector(".tip-title.second");
+		first.textContent = lines[0] || "";
+		second.textContent = lines.length > 1 ? lines[1] : "";
+		const viewer = _root$13.querySelector(".viewer");
+		if (lines.length > 1) {
+			viewer.style.top = "90px";
+			viewer.style.height = "225px";
+		} else {
+			viewer.style.top = "70px";
+			viewer.style.height = "245px";
+		}
+		if (lines.length) {
+			const text = viewer.querySelector(".text");
+			text.textContent = "";
+			for (const line of String(tip.paragraphs[index] || "").split("\n")) {
+				const div = document.createElement("div");
+				div.className = "line";
+				div.innerHTML = markupToHtml(line);
+				text.appendChild(div);
+			}
+			viewer.scrollTop = 0;
+		}
+		buildAnimations();
+		loadPicture();
+	};
+	TipBox.WIDTH = WIDTH$4;
+	TipBox.HEIGHT = HEIGHT$11;
+	TipBox_default = UIManager.addComponent(TipBox);
 }));
 // src/UI/Components/BasicInfo/BasicInfoCommon.js
 function createBasicInfo(config) {
@@ -254173,8 +256775,9 @@ function createBasicInfo(config) {
 			case "repute":
 				Reputation_default.toggle();
 				break;
-			case "battle":
-				if (PacketVerManager_default.value >= 20111004) EntryQueue_default.toggle();
+			case "battle": if (PacketVerManager_default.value >= 20111004) EntryQueue_default.toggle();
+			case "tipbox":
+				TipBox_default.toggle();
 				break;
 			case "agency": if (PacketVerManager_default.value >= 20191204) AdventurerAgency_default.toggle();
 		}
@@ -254495,6 +257098,7 @@ var init_BasicInfoCommon = __esmMin((() => {
 	init_Achievement$1();
 	init_Reputation();
 	init_EntryQueue$1();
+	init_TipBox();
 	init_AdventurerAgency();
 }));
 // src/UI/Components/BasicInfo/BasicInfoV1/BasicInfoV1.js
@@ -254614,7 +257218,7 @@ var init_BasicInfoV4 = __esmMin((() => {
 		buttonsEvent: "click",
 		buttonKeyBy: "id",
 		hasToolbarToggle: true,
-		hideIds: ["replay", "tipbox"],
+		hideIds: ["replay"],
 		barScale: 1.27
 	});
 }));
@@ -254648,7 +257252,7 @@ var init_BasicInfoV5 = __esmMin((() => {
 		buttonsEvent: "click",
 		buttonKeyBy: "id",
 		hasToolbarToggle: true,
-		hideIds: ["replay", "tipbox"],
+		hideIds: ["replay"],
 		barScale: 1.27,
 		hasApBar: true
 	});
@@ -258616,7 +261220,7 @@ function onClickValidateName(e) {
 *
 * @param {event}
 */
-function onDrop$10(event) {
+function onDrop$11(event) {
 	let item, data;
 	event.stopImmediatePropagation();
 	event.preventDefault();
@@ -258786,7 +261390,7 @@ var init_WriteRodex = __esmMin((() => {
 		valueInput.max = SessionStorage_default.zeny;
 		root.querySelector(".item-list").innerHTML = "";
 		const itemsEl = root.querySelector(".items");
-		itemsEl.addEventListener("drop", onDrop$10);
+		itemsEl.addEventListener("drop", onDrop$11);
 		itemsEl.addEventListener("dragover", stopPropagation$8);
 		this._host.style.display = "";
 		this.focus();
@@ -261067,7 +263671,7 @@ function onToggleReduction() {
 *
 * @param {event}
 */
-function onDrop$9(event) {
+function onDrop$10(event) {
 	let item, data;
 	event.stopImmediatePropagation();
 	try {
@@ -261225,7 +263829,7 @@ function onItemUsed$1(event) {
 	event.stopImmediatePropagation();
 	event.preventDefault();
 }
-var CartItems, _realSize$1, _preferences$26, CartItems_default;
+var CartItems, _realSize$1, _preferences$27, CartItems_default;
 var init_CartItems = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -261253,7 +263857,7 @@ var init_CartItems = __esmMin((() => {
 	*/
 	CartItems.list = [];
 	_realSize$1 = 0;
-	_preferences$26 = Preferences.get("CartItems", {
+	_preferences$27 = Preferences.get("CartItems", {
 		x: 200,
 		y: 200,
 		width: 7,
@@ -261276,7 +263880,7 @@ var init_CartItems = __esmMin((() => {
 		if (closeBtn) closeBtn.addEventListener("click", () => {
 			CartItems._host.style.display = "none";
 		});
-		this._host.addEventListener("drop", onDrop$9);
+		this._host.addEventListener("drop", onDrop$10);
 		this._host.addEventListener("dragover", (e) => {
 			e.stopImmediatePropagation();
 			e.preventDefault();
@@ -261315,12 +263919,12 @@ var init_CartItems = __esmMin((() => {
 	*/
 	CartItems.onAppend = function OnAppend() {
 		if (SessionStorage_default.Entity.hasCart === false) this._host.style.display = "none";
-		if (!_preferences$26.show) this._host.style.display = "none";
-		this.resize(_preferences$26.width, _preferences$26.height);
+		if (!_preferences$27.show) this._host.style.display = "none";
+		this.resize(_preferences$27.width, _preferences$27.height);
 		const hostRect = this._host.getBoundingClientRect();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$26.y), Renderer.height - hostRect.height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$26.x), Renderer.width - hostRect.width)}px`;
-		_realSize$1 = _preferences$26.reduce ? 0 : hostRect.height;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$27.y), Renderer.height - hostRect.height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$27.x), Renderer.width - hostRect.width)}px`;
+		_realSize$1 = _preferences$27.reduce ? 0 : hostRect.height;
 		const miniBtn = this.getRoot().querySelector(".titlebar .mini");
 		if (miniBtn) miniBtn.dispatchEvent(new Event("mousedown"));
 	};
@@ -261332,14 +263936,14 @@ var init_CartItems = __esmMin((() => {
 		if (content) content.innerHTML = "";
 		this.list.length = 0;
 		document.querySelectorAll(".ItemInfo").forEach((el) => el.remove());
-		_preferences$26.show = this._host.style.display !== "none";
-		_preferences$26.reduce = !!_realSize$1;
-		_preferences$26.y = parseInt(this._host.style.top, 10);
-		_preferences$26.x = parseInt(this._host.style.left, 10);
+		_preferences$27.show = this._host.style.display !== "none";
+		_preferences$27.reduce = !!_realSize$1;
+		_preferences$27.y = parseInt(this._host.style.top, 10);
+		_preferences$27.x = parseInt(this._host.style.left, 10);
 		const hostRect = this._host.getBoundingClientRect();
-		_preferences$26.width = Math.floor((hostRect.width - 25) / 32);
-		_preferences$26.height = Math.floor((hostRect.height - 20) / 32);
-		_preferences$26.save();
+		_preferences$27.width = Math.floor((hostRect.width - 25) / 32);
+		_preferences$27.height = Math.floor((hostRect.height - 20) / 32);
+		_preferences$27.save();
 	};
 	/**
 	* Process shortcut
@@ -263064,6 +265668,31 @@ function openQuest(info) {
 	if (typeof Quest.showQuestInfo === "function") Quest.showQuestInfo(questID);
 }
 /**
+* Tip: the tip box on that tip (UITipboxWnd::ShowTip). Looked up when
+* clicked: the tip box uses these links.
+*
+* @param {string} info - the tip id
+*/
+function openTip(info) {
+	const id = parseInt(info, 10);
+	if (!id) return;
+	const TipBox = UIManager.getComponent("TipBox");
+	if (typeof TipBox.showTip === "function") TipBox.showTip(id);
+}
+/**
+* A tip tag in a chat line (UIItemTagButton with a tip): the tip box on
+* that tip
+*
+* @param {MouseEvent} event
+* @return {boolean} whether the click was on a tip tag
+*/
+function onTipTagClick(event) {
+	const tag = event.target && event.target.closest && event.target.closest(".tip-link");
+	if (!tag) return false;
+	openTip(tag.dataset.tip);
+	return true;
+}
+/**
 * Handle a click on a markup link
 *
 * @param {MouseEvent} event
@@ -263082,6 +265711,9 @@ function onLinkClick(event) {
 			break;
 		case "quest":
 			openQuest(info);
+			break;
+		case "tip":
+			openTip(info);
 			break;
 		case "url": openUrl(info);
 	}
@@ -263269,7 +265901,7 @@ function parseChatSetup() {
 	this.requestRoom();
 	this.hide();
 }
-var ChatRoomCreate, _preferences$25, ChatRoomCreate_default;
+var ChatRoomCreate, _preferences$26, ChatRoomCreate_default;
 var init_ChatRoomCreate = __esmMin((() => {
 	init_DBManager();
 	init_KeyEventHandler();
@@ -263305,7 +265937,7 @@ var init_ChatRoomCreate = __esmMin((() => {
 	* @var {string} password
 	*/
 	ChatRoomCreate.password = "";
-	_preferences$25 = Preferences.get("ChatRoomCreate", {
+	_preferences$26 = Preferences.get("ChatRoomCreate", {
 		x: 480,
 		y: 200,
 		show: false
@@ -263339,18 +265971,18 @@ var init_ChatRoomCreate = __esmMin((() => {
 	* Once append to body
 	*/
 	ChatRoomCreate.onAppend = function onAppend() {
-		if (!_preferences$25.show) this._host.style.display = "none";
-		this._host.style.top = Math.min(Math.max(0, _preferences$25.y), Renderer.height - this._host.offsetHeight) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$25.x), Renderer.width - this._host.offsetWidth) + "px";
+		if (!_preferences$26.show) this._host.style.display = "none";
+		this._host.style.top = Math.min(Math.max(0, _preferences$26.y), Renderer.height - this._host.offsetHeight) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$26.x), Renderer.width - this._host.offsetWidth) + "px";
 	};
 	/**
 	* Once removed from DOM, save preferences
 	*/
 	ChatRoomCreate.onRemove = function onRemove() {
-		_preferences$25.show = this._host.style.display !== "none";
-		_preferences$25.y = parseInt(this._host.style.top, 10);
-		_preferences$25.x = parseInt(this._host.style.left, 10);
-		_preferences$25.save();
+		_preferences$26.show = this._host.style.display !== "none";
+		_preferences$26.y = parseInt(this._host.style.top, 10);
+		_preferences$26.x = parseInt(this._host.style.left, 10);
+		_preferences$26.save();
 		ChatRoomCreate.editMode = false;
 	};
 	/**
@@ -263360,7 +265992,7 @@ var init_ChatRoomCreate = __esmMin((() => {
 		this._host.style.display = "";
 		this.getRoot().querySelector(".title").focus();
 		this._fixPositionOverflow();
-		_preferences$25.show = true;
+		_preferences$26.show = true;
 	};
 	/**
 	* Hide the setup ui
@@ -263369,7 +266001,7 @@ var init_ChatRoomCreate = __esmMin((() => {
 		this._host.style.display = "none";
 		this.getRoot().querySelector(".setup").reset();
 		ChatRoomCreate.editMode = false;
-		_preferences$25.show = false;
+		_preferences$26.show = false;
 	};
 	/**
 	* Pre-fill form with values (used by ChatRoom.openRoomSettings)
@@ -263575,7 +266207,7 @@ function resize$2(width, height) {
 		if (inner) ChatRoom._host.style.height = inner.offsetHeight + "px";
 	}
 }
-var ChatRoom, _gridWidth, _gridHeight, _preferences$24, ChatRoom_default;
+var ChatRoom, _gridWidth, _gridHeight, _preferences$25, ChatRoom_default;
 var init_ChatRoom$1 = __esmMin((() => {
 	init_Preferences$1();
 	init_Renderer();
@@ -263632,7 +266264,7 @@ var init_ChatRoom$1 = __esmMin((() => {
 	ChatRoom.isOpen = false;
 	_gridWidth = 7;
 	_gridHeight = 3;
-	_preferences$24 = Preferences.get("ChatRoom", {
+	_preferences$25 = Preferences.get("ChatRoom", {
 		x: 480,
 		y: 200,
 		width: 7,
@@ -263661,11 +266293,11 @@ var init_ChatRoom$1 = __esmMin((() => {
 	ChatRoom.onAppend = function onAppend() {
 		const root = this.getRoot();
 		this.isOpen = true;
-		_gridWidth = _preferences$24.width;
-		_gridHeight = _preferences$24.height;
+		_gridWidth = _preferences$25.width;
+		_gridHeight = _preferences$25.height;
 		resize$2(_gridWidth, _gridHeight);
-		this._host.style.top = Math.min(Math.max(0, _preferences$24.y), Renderer.height - this._host.getBoundingClientRect().height) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$24.x), Renderer.width - this._host.getBoundingClientRect().width) + "px";
+		this._host.style.top = Math.min(Math.max(0, _preferences$25.y), Renderer.height - this._host.getBoundingClientRect().height) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$25.x), Renderer.width - this._host.getBoundingClientRect().width) + "px";
 		root.querySelector(".sendmsg").focus();
 		this.updateChat();
 	};
@@ -263682,11 +266314,11 @@ var init_ChatRoom$1 = __esmMin((() => {
 		this.isOpen = false;
 		const messages = this.getRoot().querySelector(".messages");
 		if (messages) messages.innerHTML = "";
-		_preferences$24.y = parseInt(this._host.style.top, 10);
-		_preferences$24.x = parseInt(this._host.style.left, 10);
-		_preferences$24.width = _gridWidth;
-		_preferences$24.height = _gridHeight;
-		_preferences$24.save();
+		_preferences$25.y = parseInt(this._host.style.top, 10);
+		_preferences$25.x = parseInt(this._host.style.left, 10);
+		_preferences$25.width = _gridWidth;
+		_preferences$25.height = _gridHeight;
+		_preferences$25.save();
 		this.exitRoom();
 	};
 	/**
@@ -263808,7 +266440,7 @@ var init_AgencyJoinRequest$1 = __esmMin((() => {
 	AgencyJoinRequest_default$1 = "/*\r\n * UIRequestJoinPartyWnd: 220x160 on bg_agency_admit, controls placed by\r\n * OnCreate.\r\n */\r\n#AgencyJoinRequest {\r\n	width: 220px;\r\n	height: 160px;\r\n}\r\n\r\n/* The job's icon, its name as tooltip, the level centred under it */\r\n#AgencyJoinRequest .job {\r\n	position: absolute;\r\n	left: 12px;\r\n	top: 29px;\r\n	width: 25px;\r\n	height: 25px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AgencyJoinRequest .level {\r\n	top: 56px;\r\n	height: 14px;\r\n	line-height: 14px;\r\n}\r\n\r\n/* UITextViewer: lines 18px apart from (3, 4) */\r\n#AgencyJoinRequest .details,\r\n#AgencyJoinRequest .blockText {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	padding: 2px 3px 0;\r\n	overflow: hidden;\r\n	word-wrap: break-word;\r\n}\r\n#AgencyJoinRequest .details {\r\n	left: 43px;\r\n	top: 30px;\r\n	width: 167px;\r\n	height: 60px;\r\n	line-height: 18px;\r\n}\r\n#AgencyJoinRequest .details.wrapped {\r\n	top: 20px;\r\n}\r\n#AgencyJoinRequest .blockText {\r\n	left: 31px;\r\n	top: 81px;\r\n	width: 182px;\r\n	height: 47px;\r\n	line-height: 15px;\r\n	background: #bcc6d7;\r\n}\r\n\r\n/* UICheckBox: btn_block_on / _off */\r\n#AgencyJoinRequest .block {\r\n	position: absolute;\r\n	left: 7px;\r\n	top: 81px;\r\n	width: 24px;\r\n	height: 47px;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n\r\n#AgencyJoinRequest .basic {\r\n	top: 136px;\r\n}\r\n#AgencyJoinRequest .accept {\r\n	left: 122px;\r\n}\r\n#AgencyJoinRequest .refuse {\r\n	left: 169px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyJoinRequest.js
-var MSI$7, WIDTH$2, HEIGHT$9, AgencyJoinRequest, _request, _pending$3, _blocked, _block, AgencyJoinRequest_default;
+var MSI$9, WIDTH$3, HEIGHT$10, AgencyJoinRequest, _request, _pending$3, _blocked, _block, AgencyJoinRequest_default;
 var init_AgencyJoinRequest = __esmMin((() => {
 	init_Renderer();
 	init_UIManager();
@@ -263822,15 +266454,15 @@ var init_AgencyJoinRequest = __esmMin((() => {
 	init_AgencyJoinRequest$2();
 	init_AgencyCommon();
 	init_AgencyJoinRequest$1();
-	MSI$7 = {
+	MSI$9 = {
 		REQUEST_PARTY: 3378,
 		ACCEPT: 3489,
 		REFUSE: 3490,
 		REQUEST_JOIN_PARTY: 3505,
 		D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY: 3518
 	};
-	WIDTH$2 = 220;
-	HEIGHT$9 = 160;
+	WIDTH$3 = 220;
+	HEIGHT$10 = 160;
 	AgencyJoinRequest = new GUIComponent("AgencyJoinRequest", AgencyCommon_default + AgencyJoinRequest_default$1);
 	AgencyJoinRequest.render = () => AgencyJoinRequest_default$2;
 	_request = null;
@@ -263841,12 +266473,12 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyJoinRequest");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_admit.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$7.REQUEST_JOIN_PARTY);
+		root.querySelector(".title").textContent = message$3(MSI$9.REQUEST_JOIN_PARTY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.answer(false));
 		const blockText = root.querySelector(".blockText");
 		blockText.textContent = "";
-		wrapText(message$3(MSI$7.D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY), 30).forEach((line) => {
+		wrapText(message$3(MSI$9.D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY), 30).forEach((line) => {
 			const div = document.createElement("div");
 			div.textContent = line;
 			blockText.appendChild(div);
@@ -263854,8 +266486,8 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		const block = root.querySelector(".block");
 		block.addEventListener("mousedown", (event) => event.stopPropagation());
 		block.addEventListener("click", () => this.setBlock(!_block));
-		basicButton(root.querySelector(".accept"), message$3(MSI$7.ACCEPT), null, () => this.answer(true));
-		basicButton(root.querySelector(".refuse"), message$3(MSI$7.REFUSE), null, () => this.answer(false));
+		basicButton(root.querySelector(".accept"), message$3(MSI$9.ACCEPT), null, () => this.answer(true));
+		basicButton(root.querySelector(".refuse"), message$3(MSI$9.REFUSE), null, () => this.answer(false));
 		tooltips(frame, root.querySelector(".overlay"));
 	};
 	/**
@@ -263881,8 +266513,8 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		}
 		this.append();
 		this.ui.css({
-			left: Math.floor((Renderer.width - WIDTH$2) / 2),
-			top: Math.floor((Renderer.height - HEIGHT$9) / 2)
+			left: Math.floor((Renderer.width - WIDTH$3) / 2),
+			top: Math.floor((Renderer.height - HEIGHT$10) / 2)
 		});
 		this.setBlock(false);
 		this.show(request);
@@ -263903,7 +266535,7 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		level.style.left = `${25 - Math.floor(textWidth$1(level.textContent) / 2)}px`;
 		const details = root.querySelector(".details");
 		const text = document.createElement("span");
-		text.textContent = message$3(MSI$7.REQUEST_PARTY).replace("%s", request.name);
+		text.textContent = message$3(MSI$9.REQUEST_PARTY).replace("%s", request.name);
 		details.textContent = "";
 		details.appendChild(text);
 		details.classList.toggle("wrapped", text.getClientRects().length === 3);
@@ -264536,7 +267168,7 @@ function plainText$1(html) {
 	template.innerHTML = html;
 	return template.content.textContent;
 }
-var MSI$6, GUILDSTORAGE_LOG, GuildStorageLog, _received, _lists, _category, _page$2, GuildStorageLog_default;
+var MSI$8, GUILDSTORAGE_LOG, GuildStorageLog, _received, _lists, _category, _page$2, GuildStorageLog_default;
 var init_GuildStorageLog = __esmMin((() => {
 	init_DBManager();
 	init_Renderer();
@@ -264549,7 +267181,7 @@ var init_GuildStorageLog = __esmMin((() => {
 	init_Elements();
 	init_GuildStorageLog$2();
 	init_GuildStorageLog$1();
-	MSI$6 = {
+	MSI$8 = {
 		ITEM_IN_OUT: 2542,
 		LOG_FINISH: 2543,
 		UNKNOWN_ERROR: 2571
@@ -264574,7 +267206,7 @@ var init_GuildStorageLog = __esmMin((() => {
 	GuildStorageLog.init = function init() {
 		const root = this.getRoot();
 		this.draggable(root.querySelector(".titlebar"));
-		root.querySelector(".head.inout").textContent = DB.getMessage(MSI$6.ITEM_IN_OUT, "") || "In/Out";
+		root.querySelector(".head.inout").textContent = DB.getMessage(MSI$8.ITEM_IN_OUT, "") || "In/Out";
 		root.querySelectorAll(".tab").forEach((tab) => {
 			tab.addEventListener("mousedown", (event) => {
 				event.stopPropagation();
@@ -264604,11 +267236,11 @@ var init_GuildStorageLog = __esmMin((() => {
 				return;
 			case GUILDSTORAGE_LOG.EMPTY:
 				_received = [];
-				ChatBox_default.addText(DB.getMessage(MSI$6.LOG_FINISH), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(DB.getMessage(MSI$8.LOG_FINISH), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			default:
 				_received = [];
-				ChatBox_default.addText(DB.getMessage(MSI$6.UNKNOWN_ERROR), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(DB.getMessage(MSI$8.UNKNOWN_ERROR), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 		}
 	};
 	/**
@@ -264868,8 +267500,9 @@ function onResize$3(event) {
 		h = Math.min(Math.max(h, 1), _rowCount);
 		if (h === lastHeight) return;
 		host.style.height = `${h * 34}px`;
-		_preferences$23.size = h;
-		_preferences$23.save();
+		_preferences$24.size = h;
+		_preferences$24.save();
+		ShortCut.onSizeChange(h);
 		lastHeight = h;
 	}
 	const _Interval = setInterval(resizing, 30);
@@ -264954,7 +267587,7 @@ function setDelayOnIndex(index, delay) {
 * Does the client allow other source than shortcut, inventory
 * and skill window to save to shortcut ?
 */
-function onDrop$8(event, target) {
+function onDrop$9(event, target) {
 	let data, element;
 	const index = parseInt(target.getAttribute("data-index"), 10);
 	const row = Math.floor(index / 9);
@@ -264997,7 +267630,7 @@ function onDragEnd(icon) {
 * Prepare data to be stored in the dragged element
 * to change position in the shortcut.
 */
-function onDragStart$2(event, icon) {
+function onDragStart$3(event, icon) {
 	const index = parseInt(icon.parentNode.getAttribute("data-index"), 10);
 	icon.classList.add("hide");
 	const img = new Image();
@@ -265061,8 +267694,9 @@ function clickElement(index) {
 */
 function onClose$5() {
 	ShortCut._host.style.height = "0px";
-	_preferences$23.size = 0;
-	_preferences$23.save();
+	_preferences$24.size = 0;
+	_preferences$24.save();
+	ShortCut.onSizeChange(0);
 }
 /**
 * Hook Inventory, get informations when there is a change
@@ -265237,7 +267871,7 @@ function haveHotkeysChanged(currentData) {
 	if (!_lastServerHotkeys) return true;
 	return JSON.stringify(currentData) !== JSON.stringify(_lastServerHotkeys);
 }
-var ShortCut, _list$4, _rowCount, _lastServerHotkeys, _activeAnimations, _preferences$23, ShortCut_default;
+var ShortCut, _list$4, _rowCount, _lastServerHotkeys, _activeAnimations, _preferences$24, ShortCut_default;
 var init_ShortCut = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -265269,7 +267903,7 @@ var init_ShortCut = __esmMin((() => {
 	_rowCount = 0;
 	_lastServerHotkeys = null;
 	_activeAnimations = /* @__PURE__ */ new Map();
-	_preferences$23 = Preferences.get("ShortCut", {
+	_preferences$24 = Preferences.get("ShortCut", {
 		x: 480,
 		y: 0,
 		size: 1,
@@ -265296,7 +267930,7 @@ var init_ShortCut = __esmMin((() => {
 		const container = root.querySelector("#ShortCut");
 		container.addEventListener("drop", (e) => {
 			const target = e.target.closest(".container");
-			if (target) onDrop$8(e, target);
+			if (target) onDrop$9(e, target);
 		});
 		container.addEventListener("dragover", (e) => {
 			if (e.target.closest(".container")) {
@@ -265306,7 +267940,7 @@ var init_ShortCut = __esmMin((() => {
 		});
 		container.addEventListener("dragstart", (e) => {
 			const icon = e.target.closest(".icon");
-			if (icon) onDragStart$2(e, icon);
+			if (icon) onDragStart$3(e, icon);
 		});
 		container.addEventListener("dragend", (e) => {
 			const icon = e.target.closest(".icon");
@@ -265335,14 +267969,15 @@ var init_ShortCut = __esmMin((() => {
 	* Append to body
 	*/
 	ShortCut.onAppend = function onAppend() {
-		this._host.style.height = `${34 * _preferences$23.size}px`;
+		this._host.style.height = `${34 * _preferences$24.size}px`;
+		ShortCut.onSizeChange(_preferences$24.size);
 		const rect = this._host.getBoundingClientRect();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$23.y), Renderer.height - rect.height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$23.x), Renderer.width - rect.width)}px`;
-		this.magnet.TOP = _preferences$23.magnet_top;
-		this.magnet.BOTTOM = _preferences$23.magnet_bottom;
-		this.magnet.LEFT = _preferences$23.magnet_left;
-		this.magnet.RIGHT = _preferences$23.magnet_right;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$24.y), Renderer.height - rect.height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$24.x), Renderer.width - rect.width)}px`;
+		this.magnet.TOP = _preferences$24.magnet_top;
+		this.magnet.BOTTOM = _preferences$24.magnet_bottom;
+		this.magnet.LEFT = _preferences$24.magnet_left;
+		this.magnet.RIGHT = _preferences$24.magnet_right;
 		Controller$4.onUpdateSkill = onUpdateSkill;
 		updateEmptySlotTooltips();
 	};
@@ -265354,14 +267989,14 @@ var init_ShortCut = __esmMin((() => {
 		if (tooltip) tooltip.classList.remove("show");
 		for (const [index, animationId] of _activeAnimations.entries()) cancelAnimationFrame(animationId);
 		_activeAnimations.clear();
-		_preferences$23.y = parseInt(this._host.style.top, 10);
-		_preferences$23.x = parseInt(this._host.style.left, 10);
-		_preferences$23.size = Math.floor(parseInt(this._host.style.height, 10) / 34);
-		_preferences$23.magnet_top = this.magnet.TOP;
-		_preferences$23.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$23.magnet_left = this.magnet.LEFT;
-		_preferences$23.magnet_right = this.magnet.RIGHT;
-		_preferences$23.save();
+		_preferences$24.y = parseInt(this._host.style.top, 10);
+		_preferences$24.x = parseInt(this._host.style.left, 10);
+		_preferences$24.size = Math.floor(parseInt(this._host.style.height, 10) / 34);
+		_preferences$24.magnet_top = this.magnet.TOP;
+		_preferences$24.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$24.magnet_left = this.magnet.LEFT;
+		_preferences$24.magnet_right = this.magnet.RIGHT;
+		_preferences$24.save();
 	};
 	/**
 	* Request to clean the list
@@ -265386,9 +268021,10 @@ var init_ShortCut = __esmMin((() => {
 				clickElement(parseInt(key.cmd.match(/\d+$/).toString(), 10));
 				break;
 			case "EXTEND":
-				_preferences$23.size = (_preferences$23.size + 1) % (_rowCount + 1);
-				_preferences$23.save();
-				this._host.style.height = `${_preferences$23.size * 34}px`;
+				_preferences$24.size = (_preferences$24.size + 1) % (_rowCount + 1);
+				_preferences$24.save();
+				this._host.style.height = `${_preferences$24.size * 34}px`;
+				ShortCut.onSizeChange(_preferences$24.size);
 		}
 	};
 	ShortCut.useSkill = function useSkill(id, level) {
@@ -265458,7 +268094,39 @@ var init_ShortCut = __esmMin((() => {
 			if (isSkill && _list$4[i].count && _list$4[i].count <= count) ShortCut.addElement(i, isSkill, ID, _list$4[i].count);
 			else ShortCut.addElement(i, isSkill, ID, count);
 		}
+		ShortCut.onUpdateElement(isSkill, ID, count);
 	};
+	/**
+	* The bar's number of rows, 0 when it is closed
+	*
+	* @return {number}
+	*/
+	ShortCut.getSize = function getSize() {
+		return _preferences$24.size;
+	};
+	/**
+	* Hook: a skill or an item the bars may show changed (set by QuickSlot)
+	*
+	* @param {boolean} isSkill
+	* @param {number} ID
+	* @param {number} count
+	*/
+	ShortCut.onUpdateElement = function onUpdateElement() {};
+	/**
+	* Hook: a cooldown started, for one skill or (ID null) for every skill
+	* (set by QuickSlot)
+	*
+	* @param {?number} ID
+	* @param {number} delay - in ms
+	*/
+	ShortCut.onDelay = function onDelay() {};
+	/**
+	* Hook: the bar's number of rows changed, 0 when it is closed (set by
+	* QuickSlot, which shows with it)
+	*
+	* @param {number} size
+	*/
+	ShortCut.onSizeChange = function onSizeChange() {};
 	/**
 	* Add an element to shortcut
 	*
@@ -265512,6 +268180,7 @@ var init_ShortCut = __esmMin((() => {
 		_list$4.forEach((element, index) => {
 			if (element.isSkill) setDelayOnIndex(index, delay);
 		});
+		ShortCut.onDelay(null, delay);
 	};
 	/**
 	* Displays the cooldown over a single skill and updates Session skill timer
@@ -265524,6 +268193,7 @@ var init_ShortCut = __esmMin((() => {
 		_list$4.forEach((element, index) => {
 			if (element.isSkill && element.ID == ID) setDelayOnIndex(index, delay);
 		});
+		ShortCut.onDelay(ID, delay);
 	};
 	/**
 	* Check whether a skill request is ready (100ms early-send tolerance, matches CSession::IsRequestReady).
@@ -266602,7 +269272,7 @@ var init_Guild = __esmMin((() => {
 }));
 // src/Core/AIDriver.js
 var AIDriver_exports = /* @__PURE__ */ __exportAll({ default: () => AIDriver });
-var msg$1, resMsg, AIDriver;
+var msg$2, resMsg, AIDriver;
 var init_AIDriver = __esmMin((() => {
 	init_SessionStorage();
 	init_NetworkManager();
@@ -266615,7 +269285,7 @@ var init_AIDriver = __esmMin((() => {
 	init_UIManager();
 	init_CodepageManager();
 	init_LuaRuntime();
-	msg$1 = {};
+	msg$2 = {};
 	resMsg = {};
 	AIDriver = class AIDriver {
 		static HOM_AGGRESSIVE = false;
@@ -266627,7 +269297,7 @@ var init_AIDriver = __esmMin((() => {
 		};
 		static init() {}
 		static setmsg(homId, str) {
-			if (!msg$1[homId]) msg$1[homId] = str;
+			if (!msg$2[homId]) msg$2[homId] = str;
 			else resMsg[homId] = str;
 		}
 		static addCTX() {
@@ -266762,9 +269432,9 @@ var init_AIDriver = __esmMin((() => {
 				ctx.GetTick = () => Date.now() - scriptStartTime;
 				ctx.GetMsgJS = (id) => {
 					let raw = "0";
-					if (id in msg$1) {
-						raw = msg$1[id];
-						delete msg$1[id];
+					if (id in msg$2) {
+						raw = msg$2[id];
+						delete msg$2[id];
 					}
 					return raw.split(",").map(Number);
 				};
@@ -266946,7 +269616,7 @@ var init_HomunInformations$1 = __esmMin((() => {
 * Checks if homun should be fed or not
 */
 function autoFeedCheck() {
-	if (_preferences$22.autoFeed != 1) return;
+	if (_preferences$23.autoFeed != 1) return;
 	const player = SessionStorage_default.Entity;
 	if (!player) return;
 	if (player.life.hp <= 0) return;
@@ -266961,11 +269631,11 @@ function autoFeedCheck() {
 * Toggle AutoFeed
 */
 function homunToggleAutoFeed() {
-	HomunInformations.setFeedConfig(_preferences$22.autoFeed == 1 ? 0 : 1);
+	HomunInformations.setFeedConfig(_preferences$23.autoFeed == 1 ? 0 : 1);
 	if (PacketVerManager_default.value < 20170920) return;
-	HomunInformations.onConfigUpdate(3, _preferences$22.autoFeed ? 1 : 0);
+	HomunInformations.onConfigUpdate(3, _preferences$23.autoFeed ? 1 : 0);
 }
-var autoFeedInterval, autoFeedIntervalMs, autoFeedPercent, HomunInformations, _preferences$22, HomunInformations_default;
+var autoFeedInterval, autoFeedIntervalMs, autoFeedPercent, HomunInformations, _preferences$23, HomunInformations_default;
 var init_HomunInformations = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -266988,7 +269658,7 @@ var init_HomunInformations = __esmMin((() => {
 	HomunInformations = new GUIComponent("HomunInformations", HomunInformations_default$1);
 	HomunInformations.render = () => HomunInformations_default$2;
 	HomunInformations.captureKeyEvents = true;
-	_preferences$22 = Preferences.get("HomunInformations", {
+	_preferences$23 = Preferences.get("HomunInformations", {
 		x: 100,
 		y: 200,
 		show: false,
@@ -267028,7 +269698,7 @@ var init_HomunInformations = __esmMin((() => {
 		if (autoFeedBtn) autoFeedBtn.addEventListener("click", () => {
 			homunToggleAutoFeed();
 		});
-		if (!_preferences$22.show) this._host.style.display = "none";
+		if (!_preferences$23.show) this._host.style.display = "none";
 		const skillBtn = root.querySelector(".skill");
 		if (skillBtn) skillBtn.addEventListener("mousedown", () => {
 			SkillListMH_default.homunculus.toggle();
@@ -267038,7 +269708,7 @@ var init_HomunInformations = __esmMin((() => {
 	};
 	HomunInformations.onAppend = function onAppend() {
 		const root = HomunInformations.getRoot();
-		Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$22.autoFeed ? "1" : "0"}.bmp`, (data) => {
+		Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$23.autoFeed ? "1" : "0"}.bmp`, (data) => {
 			const el = root.querySelector(".homun_auto_feed");
 			if (el) el.style.backgroundImage = `url(${data})`;
 		});
@@ -267049,8 +269719,8 @@ var init_HomunInformations = __esmMin((() => {
 				if (feeding) feeding.style.display = "none";
 			}
 		}
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$22.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$22.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$23.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$23.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
 	};
 	HomunInformations.startAutoFeed = function startAutoFeed() {
 		window.clearInterval(autoFeedInterval);
@@ -267064,10 +269734,10 @@ var init_HomunInformations = __esmMin((() => {
 	* Once remove from body, save user preferences
 	*/
 	HomunInformations.onRemove = function onRemove() {
-		_preferences$22.show = this._host.style.display !== "none";
-		_preferences$22.y = parseInt(this._host.style.top, 10);
-		_preferences$22.x = parseInt(this._host.style.left, 10);
-		_preferences$22.save();
+		_preferences$23.show = this._host.style.display !== "none";
+		_preferences$23.y = parseInt(this._host.style.top, 10);
+		_preferences$23.x = parseInt(this._host.style.left, 10);
+		_preferences$23.save();
 		HomunInformations.stopAutoFeed();
 		this.stopAI();
 	};
@@ -267310,10 +269980,10 @@ var init_HomunInformations = __esmMin((() => {
 		this.startAI();
 	};
 	HomunInformations.setFeedConfig = function setFeedConfig(flag) {
-		_preferences$22.autoFeed = flag;
-		_preferences$22.save();
+		_preferences$23.autoFeed = flag;
+		_preferences$23.save();
 		const root = HomunInformations.getRoot();
-		if (root) Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$22.autoFeed ? "1" : "0"}.bmp`, (data) => {
+		if (root) Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$23.autoFeed ? "1" : "0"}.bmp`, (data) => {
 			const el = root.querySelector(".homun_auto_feed");
 			if (el) el.style.backgroundImage = `url(${data})`;
 		});
@@ -267342,7 +270012,7 @@ var init_MercenaryInformations$1 = __esmMin((() => {
 	MercenaryInformations_default$1 = ":host {\r\n	width: 280px;\r\n	height: 190px;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n\r\n#MercenaryInformations {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 190px;\r\n	font-size: 12px;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n\r\n#MercenaryInformations .content {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#MercenaryInformations .content .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n#MercenaryInformations .content .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	/* chrome bug */\r\n	display: inline-block;\r\n	width: 50px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#MercenaryInformations .content .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n#MercenaryInformations .content .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n#MercenaryInformations .content .clear {\r\n	clear: both;\r\n}\r\n\r\n#MercenaryInformations .content {\r\n	background-repeat: no-repeat;\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#MercenaryInformations .title_name {\r\n	position: absolute;\r\n	top: 25px;\r\n	left: 100px;\r\n}\r\n#MercenaryInformations .name {\r\n	position: absolute;\r\n	top: 25px;\r\n	left: 140px;\r\n	border: none;\r\n	background-color: #eee;\r\n	margin: 0px;\r\n	width: 85px;\r\n	color: black;\r\n}\r\n\r\n#MercenaryInformations .title_level {\r\n	position: absolute;\r\n	top: 47px;\r\n	left: 100px;\r\n}\r\n#MercenaryInformations .level {\r\n	position: absolute;\r\n	top: 47px;\r\n	left: 140px;\r\n}\r\n\r\n#MercenaryInformations .skill {\r\n	position: absolute;\r\n	top: 45px;\r\n	right: 5px;\r\n	border: 0;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n#MercenaryInformations .dismiss {\r\n	position: absolute;\r\n	top: 45px;\r\n	right: 50px;\r\n	border: 0;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n#MercenaryInformations .stats {\r\n	position: absolute;\r\n	top: 20px;\r\n	width: 80px;\r\n	height: 160px;\r\n}\r\n#MercenaryInformations .stats .atk {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .Matk {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .hit {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .critical {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .def {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .Mdef {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .flee {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .aspd {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n\r\n#MercenaryInformations .hp {\r\n	position: absolute;\r\n	top: 70px;\r\n	left: 140px;\r\n}\r\n#MercenaryInformations .sp {\r\n	position: absolute;\r\n	top: 85px;\r\n	left: 140px;\r\n}\r\n\r\n#MercenaryInformations .hp_bar {\r\n	position: absolute;\r\n	top: 73px;\r\n	left: 118px;\r\n	height: 8px;\r\n}\r\n#MercenaryInformations .hp_bar div {\r\n	width: 4px;\r\n	height: 8px;\r\n	float: left;\r\n}\r\n#MercenaryInformations div.hp_bar_perc {\r\n	text-align: center;\r\n	width: 80px;\r\n	position: absolute;\r\n	top: -2px;\r\n}\r\n#MercenaryInformations .hp_perc {\r\n	position: absolute;\r\n	top: 50px;\r\n	right: 20px;\r\n}\r\n\r\n#MercenaryInformations .hp2 {\r\n	position: absolute;\r\n	top: 70px;\r\n	left: 210px;\r\n}\r\n#MercenaryInformations .sp2 {\r\n	position: absolute;\r\n	top: 85px;\r\n	left: 210px;\r\n}\r\n\r\n#MercenaryInformations .sp_bar {\r\n	position: absolute;\r\n	top: 88px;\r\n	left: 118px;\r\n	height: 8px;\r\n}\r\n#MercenaryInformations .sp_bar div {\r\n	width: 4px;\r\n	height: 8px;\r\n	float: left;\r\n}\r\n#MercenaryInformations div.sp_bar_perc {\r\n	text-align: center;\r\n	width: 80px;\r\n	position: absolute;\r\n	top: -2px;\r\n}\r\n#MercenaryInformations .sp_perc {\r\n	position: absolute;\r\n	top: 50px;\r\n	right: 20px;\r\n}\r\n\r\n#MercenaryInformations .block2 {\r\n	position: absolute;\r\n	top: 105px;\r\n	left: 100px;\r\n	width: 170px;\r\n	height: 70px;\r\n}\r\n\r\n#MercenaryInformations .block2 .title_timeleft {\r\n	width: 100%;\r\n}\r\n#MercenaryInformations .block2 .timeleft {\r\n	width: 50px;\r\n	float: right;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations canvas.life.title_timeleft {\r\n	position: relative;\r\n	top: -3px;\r\n}\r\n\r\n#MercenaryInformations .block2 .title_kills {\r\n	width: 100%;\r\n	position: absolute;\r\n	top: 27px;\r\n}\r\n#MercenaryInformations .block2 .kills {\r\n	width: 50px;\r\n	float: right;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations canvas.life.title_kills {\r\n	position: relative;\r\n	top: 10px;\r\n}\r\n\r\n#MercenaryInformations .block2 .title_faith {\r\n	width: 100%;\r\n	position: absolute;\r\n	top: 55px;\r\n}\r\n#MercenaryInformations .block2 .faith {\r\n	width: 50px;\r\n	float: right;\r\n	text-align: right;\r\n}\r\n";
 }));
 // src/UI/Components/MercenaryInformations/MercenaryInformations.js
-var MercenaryInformations, _preferences$21, MercenaryInformations_default;
+var MercenaryInformations, _preferences$22, MercenaryInformations_default;
 var init_MercenaryInformations = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -267360,7 +270030,7 @@ var init_MercenaryInformations = __esmMin((() => {
 	init_MercenaryInformations$1();
 	MercenaryInformations = new GUIComponent("MercenaryInformations", MercenaryInformations_default$1);
 	MercenaryInformations.render = () => MercenaryInformations_default$2;
-	_preferences$21 = Preferences.get("MercenaryInformations", {
+	_preferences$22 = Preferences.get("MercenaryInformations", {
 		x: 100,
 		y: 100,
 		show: false,
@@ -267389,7 +270059,7 @@ var init_MercenaryInformations = __esmMin((() => {
 		if (dismissBtn) dismissBtn.addEventListener("click", () => {
 			MercenaryInformations.reqDeleteMercenary();
 		});
-		if (!_preferences$21.show) this._host.style.display = "none";
+		if (!_preferences$22.show) this._host.style.display = "none";
 		const skillBtn = root.querySelector(".skill");
 		if (skillBtn) skillBtn.addEventListener("mousedown", () => {
 			SkillListMH_default.mercenary.toggle();
@@ -267401,18 +270071,18 @@ var init_MercenaryInformations = __esmMin((() => {
 	* Once append to body
 	*/
 	MercenaryInformations.onAppend = function onAppend() {
-		if (!_preferences$21.show) this._host.style.display = "none";
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$21.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$21.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
+		if (!_preferences$22.show) this._host.style.display = "none";
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$22.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$22.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
 	};
 	/**
 	* Once remove from body
 	*/
 	MercenaryInformations.onRemove = function onRemove() {
-		_preferences$21.show = this._host.style.display !== "none";
-		_preferences$21.y = parseInt(this._host.style.top, 10);
-		_preferences$21.x = parseInt(this._host.style.left, 10);
-		_preferences$21.save();
+		_preferences$22.show = this._host.style.display !== "none";
+		_preferences$22.y = parseInt(this._host.style.top, 10);
+		_preferences$22.x = parseInt(this._host.style.left, 10);
+		_preferences$22.save();
 		this.stopAI();
 	};
 	/**
@@ -267641,7 +270311,7 @@ var init_CaptchaUpload$1 = __esmMin((() => {
 	CaptchaUpload_default$1 = ":host {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 200px;\r\n}\r\n\r\n#CaptchaUpload {\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: #ffffff;\r\n	font-size: 12px;\r\n	border-radius: 3px;\r\n}\r\n\r\n#CaptchaUpload .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaUpload .titlebar {\r\n	width: 280px;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n\r\n#CaptchaUpload .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#CaptchaUpload .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 32px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#CaptchaUpload .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n\r\n#CaptchaUpload .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n\r\n#CaptchaUpload .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaUpload .container {\r\n	padding: 10px;\r\n	text-align: center;\r\n}\r\n\r\n#CaptchaUpload .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: 0;\r\n	margin-left: 5px;\r\n}\r\n\r\n/* Custom File Input Styles */\r\n#CaptchaUpload .custom_file_input {\r\n	margin-bottom: 10px;\r\n	display: flex;\r\n	justify-content: center;\r\n	align-items: center;\r\n}\r\n\r\n#CaptchaUpload .captcha_file_text {\r\n	width: 170px;\r\n	border: 1px solid #7f9db9;\r\n	background-color: #fff;\r\n	color: #000;\r\n	height: 14px;\r\n}\r\n\r\n#CaptchaUpload .btn_browse {\r\n	width: 18px;\r\n	height: 18px;\r\n	cursor: pointer;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#CaptchaUpload .btn_browse:active {\r\n	border-color: #696969 #fff #fff #696969;\r\n}\r\n\r\n#CaptchaUpload .preview_box {\r\n	width: 220px;\r\n	height: 90px;\r\n	border: 1px solid #999;\r\n	margin: 0 auto 10px auto;\r\n	background-color: transparent;\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	overflow: hidden;\r\n}\r\n\r\n#CaptchaUpload .preview_box img {\r\n	max-width: 100%;\r\n	max-height: 100%;\r\n}\r\n\r\n#CaptchaUpload input[type='text'].answer_input {\r\n	width: 150px;\r\n	margin-right: 5px;\r\n	border: 1px solid #7f9db9;\r\n}\r\n\r\n#CaptchaUpload .controls {\r\n	display: flex;\r\n	justify-content: center;\r\n	align-items: center;\r\n}\r\n";
 }));
 // src/UI/Components/Captcha/CaptchaUpload.js
-var CaptchaUpload, _preferences$20, CaptchaUpload_default;
+var CaptchaUpload, _preferences$21, CaptchaUpload_default;
 var init_CaptchaUpload = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
@@ -267652,7 +270322,7 @@ var init_CaptchaUpload = __esmMin((() => {
 	init_CaptchaUpload$2();
 	init_CaptchaUpload$1();
 	CaptchaUpload = new GUIComponent("CaptchaUpload", CaptchaUpload_default$1);
-	_preferences$20 = Preferences.get("CaptchaUpload", {
+	_preferences$21 = Preferences.get("CaptchaUpload", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -267723,16 +270393,16 @@ var init_CaptchaUpload = __esmMin((() => {
 	* Append to DOM
 	*/
 	CaptchaUpload.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$20.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$20.x), Renderer.width - this._host.offsetWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$21.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$21.x), Renderer.width - this._host.offsetWidth)}px`;
 	};
 	/**
 	* Remove data from UI
 	*/
 	CaptchaUpload.onRemove = function onRemove() {
-		_preferences$20.y = parseInt(this._host.style.top, 10);
-		_preferences$20.x = parseInt(this._host.style.left, 10);
-		_preferences$20.save();
+		_preferences$21.y = parseInt(this._host.style.top, 10);
+		_preferences$21.x = parseInt(this._host.style.left, 10);
+		_preferences$21.save();
 		const root = this.getRoot();
 		const previewBox = root.querySelector(".preview_box");
 		if (previewBox) previewBox.innerHTML = "";
@@ -267767,7 +270437,7 @@ var init_CaptchaSelector$1 = __esmMin((() => {
 	CaptchaSelector_default$1 = ":host {\r\n	position: absolute;\r\n	width: 210px;\r\n	height: 310px;\r\n	z-index: 50;\r\n}\r\n\r\n#CaptchaSelector {\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: #ffffff;\r\n	font-size: 12px;\r\n}\r\n\r\n#CaptchaSelector .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaSelector .titlebar {\r\n	width: 210px;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n\r\n#CaptchaSelector .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#CaptchaSelector .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 32px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#CaptchaSelector .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n\r\n#CaptchaSelector .titlebar .right,\r\n#CaptchaSelector .character_info .close-character {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n\r\n#CaptchaSelector .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaSelector .container {\r\n	height: 293px;\r\n}\r\n\r\n#CaptchaSelector .options {\r\n	height: 22px;\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n\r\n#CaptchaSelector .player_list {\r\n	height: 247px;\r\n	overflow-y: auto;\r\n	list-style: none;\r\n	margin: 0px 10px;\r\n	padding: 0;\r\n}\r\n\r\n#CaptchaSelector .player_list li {\r\n	width: 190px;\r\n	height: 24px;\r\n	margin: 2px 0;\r\n	background-color: #e5e5e5;\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 5px;\r\n}\r\n\r\n#CaptchaSelector .footer {\r\n	display: flex;\r\n	justify-content: end;\r\n	align-items: center;\r\n	height: 24px;\r\n}\r\n\r\n#CaptchaSelector .range_val {\r\n	appearance: none;\r\n	width: 20px;\r\n	border: 1px solid;\r\n	margin-left: 3px;\r\n}\r\n\r\n#CaptchaSelector .range_val::-webkit-inner-spin-button,\r\n#CaptchaSelector .range_val::-webkit-outer-spin-button {\r\n	-webkit-appearance: none;\r\n	margin: 0;\r\n	border: 1px solid;\r\n	margin-left: 3px;\r\n}\r\n\r\n#CaptchaSelector .btn_active,\r\n#CaptchaSelector .footer .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: 0;\r\n}\r\n\r\n#CaptchaSelector .btn_active {\r\n	margin-left: 15px;\r\n}\r\n\r\n#CaptchaSelector .footer .btn {\r\n	margin-right: 10px;\r\n}\r\n\r\n#CaptchaSelector .character_info {\r\n	position: absolute;\r\n	bottom: 0;\r\n	left: 0;\r\n	width: 200px;\r\n	height: 35px;\r\n	background-color: #ffffff;\r\n	border-radius: 3px;\r\n	display: none;\r\n}\r\n\r\n#CaptchaSelector li a {\r\n	text-decoration: underline;\r\n	color: black;\r\n}\r\n\r\n#CaptchaSelector .player_list li .remove {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n";
 }));
 // src/UI/Components/Captcha/CaptchaSelector.js
-var CaptchaSelector, _preferences$19, _aidList, _aidInformation, _range, _active$1, CaptchaSelector_default;
+var CaptchaSelector, _preferences$20, _aidList, _aidInformation, _range, _active$1, CaptchaSelector_default;
 var init_CaptchaSelector = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
@@ -267781,7 +270451,7 @@ var init_CaptchaSelector = __esmMin((() => {
 	init_CaptchaSelector$2();
 	init_CaptchaSelector$1();
 	CaptchaSelector = new GUIComponent("CaptchaSelector", CaptchaSelector_default$1);
-	_preferences$19 = Preferences.get("CaptchaSelector", {
+	_preferences$20 = Preferences.get("CaptchaSelector", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -267844,16 +270514,16 @@ var init_CaptchaSelector = __esmMin((() => {
 	* Append to DOM
 	*/
 	CaptchaSelector.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$19.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$19.x), Renderer.width - this._host.offsetWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$20.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$20.x), Renderer.width - this._host.offsetWidth)}px`;
 	};
 	/**
 	* Remove data from UI
 	*/
 	CaptchaSelector.onRemove = function onRemove() {
-		_preferences$19.y = parseInt(this._host.style.top, 10);
-		_preferences$19.x = parseInt(this._host.style.left, 10);
-		_preferences$19.save();
+		_preferences$20.y = parseInt(this._host.style.top, 10);
+		_preferences$20.x = parseInt(this._host.style.left, 10);
+		_preferences$20.save();
 		const charInfo = this.getRoot().querySelector(".character_info");
 		if (charInfo) charInfo.style.display = "none";
 		this.cleanUIList();
@@ -268105,6 +270775,7 @@ var init_ProcessCommand = __esmMin((() => {
 	init_CloudWeatherEffect();
 	init_ChatBox();
 	init_Navigation();
+	init_TipBox();
 	init_AdventurerAgency();
 	init_RankingTypes();
 	aliases = {};
@@ -268837,6 +271508,12 @@ var init_ProcessCommand = __esmMin((() => {
 				}
 			}
 		},
+		tip: {
+			description: "Open or close the tip box.",
+			callback: function() {
+				TipBox_default.toggle();
+			}
+		},
 		agency: {
 			description: "Toggles the Adventurer's Agency.",
 			callback: function() {
@@ -268965,7 +271642,7 @@ var init_ProcessCommand = __esmMin((() => {
 		}
 	};
 	if (Configs.get("perfProbe")) CommandStore.perf = {
-		description: "Performance probe. Usage: /perf [reset|slow|overlay on|off]",
+		description: "Performance probe. Usage: /perf [stats|breakdown|counters|effects|packets|callbacks|slow|loaf|live [ms|off]|report|download [name]|reset|overlay [full|compact|on|off]]",
 		callback: function(text) {
 			const args = text.trim().split(/\s+/).slice(1);
 			const mode = (args[0] || "").toLowerCase();
@@ -268976,7 +271653,68 @@ var init_ProcessCommand = __esmMin((() => {
 			if (!mode || mode === "stats") {
 				const stats = PerfProbe.stats();
 				console.log("[PerfProbe] stats", stats);
-				this.addText(`${stats.fps} fps over ${stats.drawingSeconds} s of drawing: frame p50 ${stats.frameMs.p50} / p99 ${stats.frameMs.p99} ms, work ${stats.workMs.avg} ms, ${stats.drawCalls.avg} draws, ${stats.hitches} hitches`, this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				const top3 = stats.topPhases.slice(0, 3).map((p) => `${p.phase} ${p.avgMs}ms`).join(", ");
+				this.addText(`${stats.fps} fps over ${stats.drawingSeconds} s: frame p50 ${stats.frameMs.p50} / p99 ${stats.frameMs.p99} ms, work ${stats.workMs.avg} ms, outside ${stats.outsideMs.avg} ms, ${stats.drawCalls.avg} draws, ${stats.hitches} hitches` + (top3 ? ` | top: ${top3}` : ""), this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+			if (mode === "breakdown" || mode === "phases") {
+				const rows = PerfProbe.breakdown(args[1] === "all");
+				console.table(rows);
+				const top5 = rows.slice(0, 5).map((r) => `${r.phase} ${r.avgMs}ms (max ${r.maxMs})`).join(", ");
+				this.addText(top5 ? `Top phases: ${top5} (full table in console)` : "No phase data recorded yet.", this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+			if (mode === "counters") {
+				const rows = PerfProbe.counters(args[1] === "all");
+				console.table(rows);
+				this.addText(`Logged ${rows.length} frame counters to console.`, this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+			if (mode === "effects") {
+				const rows = PerfProbe.effects();
+				console.table(rows);
+				this.addText(`Logged ${rows.length} effect classes to console.`, this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+			if (mode === "packets") {
+				const rows = PerfProbe.packets();
+				console.table(rows);
+				this.addText(`Logged ${rows.length} packet types to console.`, this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+			if (mode === "callbacks") {
+				const rows = PerfProbe.callbacks();
+				console.table(rows);
+				this.addText(`Logged ${rows.length} render callbacks to console.`, this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+			if (mode === "loaf") {
+				const loaf = PerfProbe.loaf();
+				console.log("[PerfProbe] Long Animation Frames", loaf);
+				if (loaf.recent.length) console.table(loaf.recent);
+				this.addText(`${loaf.total} long animation frames (avg blocking ${loaf.avgBlockingMs} ms, style/layout ${loaf.avgStyleLayoutMs} ms).`, this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+			if (mode === "report") {
+				PerfProbe.report(true);
+				this.addText("Full diagnostic report logged to console.", this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+			if (mode === "download" || mode === "save" || mode === "export") {
+				const res = PerfProbe.download(args[1]);
+				this.addText(`Downloaded performance report: ${res.filename} (${(res.bytes / 1024).toFixed(1)} KB)`, this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				return;
+			}
+			if (mode === "live") {
+				const arg = (args[1] || "").toLowerCase();
+				if (arg === "off" || arg === "0") {
+					PerfProbe.live(0);
+					this.addText("Performance live logging OFF.", this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				} else {
+					const ms = parseInt(arg, 10) || 2e3;
+					PerfProbe.live(ms);
+					this.addText(`Performance live logging ON (every ${Math.max(500, ms)} ms in console).`, this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				}
 				return;
 			}
 			if (mode === "reset") {
@@ -268992,10 +271730,10 @@ var init_ProcessCommand = __esmMin((() => {
 				return;
 			}
 			if (mode === "overlay") {
-				PerfProbe.overlay((args[1] || "on").toLowerCase() !== "off");
+				PerfProbe.overlay((args[1] || "full").toLowerCase());
 				return;
 			}
-			this.addText("Usage: /perf [reset|slow|overlay on|off]", this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+			this.addText("Usage: /perf [stats|breakdown|counters|effects|packets|callbacks|slow|loaf|live [ms|off]|report|download [name]|reset|overlay [full|compact|on|off]]", this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
 		}
 	};
 	loadAliases();
@@ -272577,7 +275315,7 @@ function loadTexture$7(name, onSize) {
 	}
 	if (!name || _textures$7.has(name) || _images$2.has(name)) return name;
 	if (!_gl$1) {
-		_deferred.add(name);
+		_deferred$1.add(name);
 		return name;
 	}
 	const gl = _gl$1;
@@ -272653,8 +275391,8 @@ function initQueue(gl) {
 	_program$28 = WebGL_default.createShaderProgram(gl, VERTEX_SHADER, FRAGMENT_SHADER);
 	_buffer$16 = gl.createBuffer();
 	_blend = GL_BLEND(gl);
-	const deferred = [..._deferred];
-	_deferred.clear();
+	const deferred = [..._deferred$1];
+	_deferred$1.clear();
 	deferred.forEach((name) => loadTexture$7(name));
 	for (const name of _images$2.keys()) if (!_textures$7.get(name)) uploadImage(name);
 }
@@ -272963,45 +275701,87 @@ function drawQueue(gl, queue, mode) {
 		gl.bindSampler(0, _wrapSampler);
 	}
 	gl.uniform1i(uniform.uAlphaLess, !!mode.less);
-	const blendOf = (entry) => {
-		if (mode.nearAlpha && entry.depth >= .99) return [gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA];
-		if (mode.custom) return [_blend[entry.sourceBlend] ?? gl.SRC_ALPHA, _blend[entry.destinationBlend] ?? gl.ONE_MINUS_SRC_ALPHA];
-		return [mode.src, mode.dst];
-	};
-	const writeOf = (entry) => mode.perCommandWrite ? writesDepth(entry) : !!mode.write;
-	const refOf = (entry) => mode.perCommandRef && writesDepth(entry) ? 1 : mode.ref || 1;
-	let run = [];
-	let runKey = null;
-	const drawRun = () => {
-		if (!run.length) return;
-		const first = run[0];
-		const texture = _textures$7.get(first.texture);
-		if (texture) {
-			const data = new Float32Array(run.length * 10 * 3);
-			run.forEach((entry, i) => data.set(entry.data, i * 10 * 3));
-			gl.bindTexture(gl.TEXTURE_2D, texture);
-			const [src, dst] = blendOf(first);
-			gl.blendFunc(src, dst);
-			gl.depthMask(writeOf(first));
-			gl.uniform1f(uniform.uAlphaRef, refOf(first));
-			gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
-			gl.drawArrays(gl.TRIANGLES, 0, run.length * 3);
-		}
-		run = [];
-	};
-	for (const entry of entries) {
-		const key = `${entry.texture}|${blendOf(entry).join(",")}|${writeOf(entry)}|${refOf(entry)}`;
-		if (key !== runKey) {
-			drawRun();
-			runKey = key;
-		}
-		run.push(entry);
+	const entryFloats = 30;
+	const neededFloats = entries.length * entryFloats;
+	if (_drawBuf.length < neededFloats) {
+		let nextLen = _drawBuf.length || entryFloats * 256;
+		while (nextLen < neededFloats) nextLen *= 2;
+		_drawBuf = new Float32Array(nextLen);
 	}
-	drawRun();
+	let runCount = 0;
+	let vertexOffset = 0;
+	let floatOffset = 0;
+	let curRun = null;
+	const useNearAlpha = !!mode.nearAlpha;
+	const useCustom = !!mode.custom;
+	const perCommandWrite = !!mode.perCommandWrite;
+	const fixedWrite = !!mode.write;
+	const perCommandRef = !!mode.perCommandRef;
+	const fixedRef = mode.ref || 1;
+	const modeSrc = mode.src;
+	const modeDst = mode.dst;
+	for (let i = 0; i < entries.length; ++i) {
+		const entry = entries[i];
+		const texture = _textures$7.get(entry.texture);
+		if (!texture) continue;
+		let src, dst;
+		if (useNearAlpha && entry.depth >= .99) {
+			src = gl.SRC_ALPHA;
+			dst = gl.ONE_MINUS_SRC_ALPHA;
+		} else if (useCustom) {
+			src = _blend[entry.sourceBlend] ?? gl.SRC_ALPHA;
+			dst = _blend[entry.destinationBlend] ?? gl.ONE_MINUS_SRC_ALPHA;
+		} else {
+			src = modeSrc;
+			dst = modeDst;
+		}
+		const write = perCommandWrite ? writesDepth(entry) : fixedWrite;
+		const ref = perCommandRef && writesDepth(entry) ? 1 : fixedRef;
+		_drawBuf.set(entry.data, floatOffset);
+		floatOffset += entryFloats;
+		if (!curRun || curRun.texture !== texture || curRun.src !== src || curRun.dst !== dst || curRun.write !== write || curRun.ref !== ref) {
+			curRun = _drawRuns[runCount] || (_drawRuns[runCount] = {
+				texture: null,
+				src: 0,
+				dst: 0,
+				write: false,
+				ref: 1,
+				first: 0,
+				count: 0
+			});
+			runCount++;
+			curRun.texture = texture;
+			curRun.src = src;
+			curRun.dst = dst;
+			curRun.write = write;
+			curRun.ref = ref;
+			curRun.first = vertexOffset;
+			curRun.count = 0;
+		}
+		curRun.count += 3;
+		vertexOffset += 3;
+	}
+	if (runCount > 0) {
+		gl.bufferData(gl.ARRAY_BUFFER, _drawBuf.subarray(0, floatOffset), gl.STREAM_DRAW);
+		let lastTex = null;
+		let lastSrc = -1;
+		let lastDst = -1;
+		let lastWrite = null;
+		let lastRef = -1;
+		for (let r = 0; r < runCount; ++r) {
+			const run = _drawRuns[r];
+			if (run.texture !== lastTex) gl.bindTexture(gl.TEXTURE_2D, lastTex = run.texture);
+			if (run.src !== lastSrc || run.dst !== lastDst) gl.blendFunc(lastSrc = run.src, lastDst = run.dst);
+			if (run.write !== lastWrite) gl.depthMask(lastWrite = run.write);
+			if (run.ref !== lastRef) gl.uniform1f(uniform.uAlphaRef, lastRef = run.ref);
+			gl.drawArrays(gl.TRIANGLES, run.first, run.count);
+			run.texture = null;
+		}
+	}
 	if (mode.wrap && gl.bindSampler) gl.bindSampler(0, null);
 	if (!mode.keep) queue.clear();
 }
-var VERTEX_SHADER, FRAGMENT_SHADER, Queue$1, LIGHTMAP_STRIDE, _auxiliary, _queues, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$1, _generation$3, _deferred, _images$2, _program$28, _buffer$16, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
+var VERTEX_SHADER, FRAGMENT_SHADER, MAX_ENTRY_POOL, _entryPool, _drawBuf, _drawRuns, Queue$1, LIGHTMAP_STRIDE, _auxiliary, _queues, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$1, _generation$3, _deferred$1, _images$2, _program$28, _buffer$16, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
 var init_PrimRenderQueue = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -273084,6 +275864,10 @@ void main(void) {
 		fragColor.rgb   = mix(fragColor.rgb, uFogColor, fogFactor);
 	}
 }`;
+	MAX_ENTRY_POOL = 4096;
+	_entryPool = [];
+	_drawBuf = /* @__PURE__ */ new Float32Array(7680);
+	_drawRuns = [];
 	Queue$1 = class {
 		constructor() {
 			this.entries = [];
@@ -273094,7 +275878,15 @@ void main(void) {
 		* @param {Array<object>} [v] its three vertices (default triangle.vertices)
 		*/
 		push(triangle, depth, v = triangle.vertices) {
-			const data = /* @__PURE__ */ new Float32Array(30);
+			const entry = _entryPool.length ? _entryPool.pop() : {
+				data: /* @__PURE__ */ new Float32Array(30),
+				texture: null,
+				sourceBlend: 0,
+				destinationBlend: 0,
+				depthFlags: 1,
+				depth: 0
+			};
+			const data = entry.data;
 			for (let i = 0; i < 3; ++i) {
 				const o = i * 10;
 				const color = v[i].diffuse >>> 0;
@@ -273109,17 +275901,20 @@ void main(void) {
 				data[o + 8] = (color & 255) / 255;
 				data[o + 9] = (color >>> 24 & 255) / 255;
 			}
-			this.entries.push({
-				data,
-				texture: typeof triangle.texture === "object" ? triangle.texture.name : triangle.texture,
-				sourceBlend: triangle.sourceBlend,
-				destinationBlend: triangle.destinationBlend,
-				depthFlags: triangle.depthFlags === void 0 ? 1 : triangle.depthFlags,
-				depth
-			});
+			entry.texture = typeof triangle.texture === "object" ? triangle.texture.name : triangle.texture;
+			entry.sourceBlend = triangle.sourceBlend;
+			entry.destinationBlend = triangle.destinationBlend;
+			entry.depthFlags = triangle.depthFlags === void 0 ? 1 : triangle.depthFlags;
+			entry.depth = depth;
+			this.entries.push(entry);
 		}
 		clear() {
-			this.entries.length = 0;
+			const entries = this.entries;
+			for (let i = 0; i < entries.length && _entryPool.length < MAX_ENTRY_POOL; ++i) {
+				entries[i].texture = null;
+				_entryPool.push(entries[i]);
+			}
+			entries.length = 0;
 		}
 	};
 	LIGHTMAP_STRIDE = 12;
@@ -273145,7 +275940,7 @@ void main(void) {
 	_sizeWaiters = /* @__PURE__ */ new Map();
 	_gl$1 = null;
 	_generation$3 = 0;
-	_deferred = /* @__PURE__ */ new Set();
+	_deferred$1 = /* @__PURE__ */ new Set();
 	_images$2 = /* @__PURE__ */ new Map([[WHITE_TEXTURE, {
 		width: 1,
 		height: 1,
@@ -284296,19 +287091,19 @@ function quad$2(primitive, corners, at, alpha, color, blend, texture, out) {
 		result.v = v;
 		return result;
 	};
-	submit$3(primitive, [
+	submit$4(primitive, [
 		vertex(0),
 		vertex(1),
 		vertex(2)
 	], texture, destination, out);
-	submit$3(primitive, [
+	submit$4(primitive, [
 		vertex(3),
 		vertex(2),
 		vertex(0)
 	], texture, destination, out);
 }
 /** the client fills its triangles in turn, moving on only past one it submits */
-function submit$3(primitive, vertices, texture, destination, out) {
+function submit$4(primitive, vertices, texture, destination, out) {
 	const triangle = primitive.triangles[out.count];
 	triangle.vertices = vertices;
 	triangle.texture = texture;
@@ -287638,19 +290433,19 @@ function teiRect(primitive, [one, two, three, four], alpha, color, blend, out, o
 		result.v = v;
 		return result;
 	};
-	submit$2(primitive, [
+	submit$3(primitive, [
 		vertex(one, left, bottom),
 		vertex(two, right, bottom),
 		vertex(three, right, top)
 	], destination, out);
-	submit$2(primitive, [
+	submit$3(primitive, [
 		vertex(four, left, top),
 		vertex(three, right, top),
 		vertex(one, left, bottom)
 	], destination, out);
 }
 /** the client fills its triangles in turn, moving on only past one it submits */
-function submit$2(primitive, vertices, destination, out) {
+function submit$3(primitive, vertices, destination, out) {
 	const triangle = primitive.triangles[out.count];
 	triangle.vertices = vertices;
 	triangle.texture = primitive.texture;
@@ -289826,19 +292621,19 @@ function quad$1(primitive, corners, alpha, color, blend, out) {
 		result.v = v;
 		return result;
 	};
-	submit$1(primitive, [
+	submit$2(primitive, [
 		vertex(0),
 		vertex(1),
 		vertex(2)
 	], destination, out);
-	submit$1(primitive, [
+	submit$2(primitive, [
 		vertex(3),
 		vertex(2),
 		vertex(0)
 	], destination, out);
 }
 /** the client fills its triangles in turn, moving on only past one it submits */
-function submit$1(primitive, vertices, destination, out) {
+function submit$2(primitive, vertices, destination, out) {
 	const triangle = primitive.triangles[out.count];
 	triangle.vertices = vertices;
 	triangle.texture = primitive.texture;
@@ -298057,7 +300852,7 @@ function sheetsOf(id) {
 	if (!halo.looks) return halo.sheets;
 	return (g_serviceOptions.Get(229) ? halo.mine : halo.sheets).map((texture, index) => [texture, halo.looks[index]]);
 }
-var f$122, SOURCE_BLEND$27, ADDED$22, HEIGHT$8, WHITE$9, LOOKS$5, HaloSheet, MAELSTROM, MAELSTROM_MINE, GROUND_HALOS, GroundHaloEffect;
+var f$122, SOURCE_BLEND$27, ADDED$22, HEIGHT$9, WHITE$9, LOOKS$5, HaloSheet, MAELSTROM, MAELSTROM_MINE, GROUND_HALOS, GroundHaloEffect;
 var init_GroundHalo = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -298068,7 +300863,7 @@ var init_GroundHalo = __esmMin((() => {
 	f$122 = Math.fround;
 	SOURCE_BLEND$27 = 5;
 	ADDED$22 = 2;
-	HEIGHT$8 = -2;
+	HEIGHT$9 = -2;
 	WHITE$9 = [
 		255,
 		255,
@@ -298185,7 +300980,7 @@ var init_GroundHalo = __esmMin((() => {
 				270
 			].map((quarter) => {
 				const angle = (turn + quarter) % 360;
-				return vec3$3(f$122(f$122(g_angleTables[1508 + angle] * radius) + at.x), f$122(HEIGHT$8 + at.y), f$122(f$122(g_angleTables[786 + angle] * radius) + at.z));
+				return vec3$3(f$122(f$122(g_angleTables[1508 + angle] * radius) + at.x), f$122(HEIGHT$9 + at.y), f$122(f$122(g_angleTables[786 + angle] * radius) + at.z));
 			});
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -300330,7 +303125,7 @@ function swirls(folder, mine, plain, colored) {
 function crossImpact(kind) {
 	return ["line_pitch.tga", "line_red.tga"].flatMap((name) => [[kind, [CROSS_IMPACT_MINE + name, CROSS_IMPACT + name]], [kind + 1, [CROSS_IMPACT_MINE + name, CROSS_IMPACT + name]]]);
 }
-var f$116, SOURCE_BLEND$22, ADDED$16, BLENDED$7, HEIGHT$7, HALF$1, COLORS$3, Streaks$1, LINE, LINE_YELLOW, LAYERS$3, CROSS_IMPACT, CROSS_IMPACT_MINE, CHASING, CRUEL_BITE, QUILL_SPEAR, LINE_STREAKS, LineStreakEffect;
+var f$116, SOURCE_BLEND$22, ADDED$16, BLENDED$7, HEIGHT$8, HALF$1, COLORS$3, Streaks$1, LINE, LINE_YELLOW, LAYERS$3, CROSS_IMPACT, CROSS_IMPACT_MINE, CHASING, CRUEL_BITE, QUILL_SPEAR, LINE_STREAKS, LineStreakEffect;
 var init_LineStreak = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -300340,7 +303135,7 @@ var init_LineStreak = __esmMin((() => {
 	SOURCE_BLEND$22 = 5;
 	ADDED$16 = 2;
 	BLENDED$7 = 6;
-	HEIGHT$7 = -6;
+	HEIGHT$8 = -6;
 	HALF$1 = 100;
 	COLORS$3 = {
 		0: [
@@ -300573,7 +303368,7 @@ var init_LineStreak = __esmMin((() => {
 			const [startX, startZ] = along$2(angle, streak.position);
 			const [endX, endZ] = along$2(angle, f$116(streak.position + streak.length));
 			const at = this.render.position;
-			const point = (x, z) => vec3$3(f$116(x + at.x), f$116(HEIGHT$7 + at.y), f$116(z + at.z));
+			const point = (x, z) => vec3$3(f$116(x + at.x), f$116(HEIGHT$8 + at.y), f$116(z + at.z));
 			const corners = [
 				point(f$116(nearX + endX), f$116(nearZ + endZ)),
 				point(f$116(nearX + startX), f$116(nearZ + startZ)),
@@ -300811,19 +303606,19 @@ function quad(primitive, [one, two, three, four], alpha, color, blend, onTop, ou
 		}
 		return result;
 	};
-	submit(primitive, [
+	submit$1(primitive, [
 		vertex(one, 0, 1),
 		vertex(two, 1, 1),
 		vertex(three, 1, 0)
 	], destination, out);
-	submit(primitive, [
+	submit$1(primitive, [
 		vertex(four, 0, 0),
 		vertex(three, 1, 0),
 		vertex(one, 0, 1)
 	], destination, out);
 }
 /** the client fills its triangles in turn, moving on only past one it submits */
-function submit(primitive, vertices, destination, out) {
+function submit$1(primitive, vertices, destination, out) {
 	const triangle = primitive.triangles[out.count];
 	triangle.vertices = vertices;
 	triangle.texture = primitive.texture;
@@ -308502,7 +311297,7 @@ function heading$4(x, y) {
 	for (let angle = 0; angle <= 180; angle++) if (normalX >= cosine$53(angle)) return normalY >= 0 ? angle : 360 - angle;
 	return 180;
 }
-var f$79, SHADES$2, TEXTURES$4, HEIGHT$6, Flakes, ColdThrowEffect, COLD_THROWS;
+var f$79, SHADES$2, TEXTURES$4, HEIGHT$7, Flakes, ColdThrowEffect, COLD_THROWS;
 var init_ColdThrow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -308539,7 +311334,7 @@ var init_ColdThrow = __esmMin((() => {
 		"effect\\E9_snow02.tga",
 		"effect\\E9_snow03.tga"
 	];
-	HEIGHT$6 = 12;
+	HEIGHT$7 = 12;
 	Flakes = class extends Primitive {
 		constructor() {
 			super();
@@ -308620,7 +311415,7 @@ var init_ColdThrow = __esmMin((() => {
 				});
 				for (let trail = 0; trail < 5; trail++) {
 					const along = Math.max(f$79(f$79(f$79(length / this.ticks) * flake.age) - trail * 2), 0);
-					const base = vec3$3(f$79(f$79(along * cosine$53(flake.way)) + at.x), f$79(at.y - HEIGHT$6), f$79(f$79(along * sine$48(flake.way)) + at.z));
+					const base = vec3$3(f$79(f$79(along * cosine$53(flake.way)) + at.x), f$79(at.y - HEIGHT$7), f$79(f$79(along * sine$48(flake.way)) + at.z));
 					const [one, two, three, four] = square.map((point) => vec3$3(f$79(base.x + point.x), f$79(base.y + point.y), f$79(base.z + point.z)));
 					const alpha = trail > 0 ? Math.max(0, toInt16(flake.alpha - 20 * (5 + trail))) : flake.alpha;
 					teiRect(this, [
@@ -311876,7 +314671,7 @@ function corner$8(point, view, color, u, v) {
 	vertex.v = v;
 	return vertex;
 }
-var f$57, FRAMES$2, TICKS_PER_FRAME$2, ALPHA$3, HEIGHT$5, SOURCE_BLEND$10, DESTINATION_BLEND$8, DEFAULT_SIZE, SMALLEST, DEFAULT_TURN, WaterPool, MapWaterBelow;
+var f$57, FRAMES$2, TICKS_PER_FRAME$2, ALPHA$3, HEIGHT$6, SOURCE_BLEND$10, DESTINATION_BLEND$8, DEFAULT_SIZE, SMALLEST, DEFAULT_TURN, WaterPool, MapWaterBelow;
 var init_MapWaterBelow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -311887,7 +314682,7 @@ var init_MapWaterBelow = __esmMin((() => {
 	FRAMES$2 = 51;
 	TICKS_PER_FRAME$2 = 4;
 	ALPHA$3 = 200;
-	HEIGHT$5 = -2;
+	HEIGHT$6 = -2;
 	SOURCE_BLEND$10 = 5;
 	DESTINATION_BLEND$8 = 6;
 	DEFAULT_SIZE = 20;
@@ -311948,7 +314743,7 @@ var init_MapWaterBelow = __esmMin((() => {
 			const destinationBlend = (channels[3] !== -1 ? channels[3] : this.blend) >>> 0;
 			const radius = f$57(f$57(sine$78(this.swell) + 1) * f$57(this.size * .10000000149011612)) + this.size * .8;
 			const position = this.render.position;
-			const at = (angle) => vec3$3(f$57(f$57(cosine$37(angle) * radius) + position.x), f$57(HEIGHT$5 + position.y), f$57(f$57(sine$78(angle) * radius) + position.z));
+			const at = (angle) => vec3$3(f$57(f$57(cosine$37(angle) * radius) + position.x), f$57(HEIGHT$6 + position.y), f$57(f$57(sine$78(angle) * radius) + position.z));
 			const first = this.turn;
 			const second = first + (first < 270 ? 90 : -270);
 			const third = quarterOn$1(second);
@@ -312932,7 +315727,7 @@ function cosine$31(degrees) {
 function random$22(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$51, FRAMES$1, WIDTH$1, FlameJet, FireThrowEffect;
+var f$51, FRAMES$1, WIDTH$2, FlameJet, FireThrowEffect;
 var init_FireThrow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -312943,7 +315738,7 @@ var init_FireThrow = __esmMin((() => {
 	init_CloudTrail();
 	f$51 = Math.fround;
 	FRAMES$1 = 13;
-	WIDTH$1 = 12;
+	WIDTH$2 = 12;
 	FlameJet = class extends Primitive {
 		constructor() {
 			super();
@@ -312994,7 +315789,7 @@ var init_FireThrow = __esmMin((() => {
 			const dz = f$51(this.target.z - at.z);
 			const twelfth = f$51(f$51(Math.sqrt(f$51(f$51(dx * dx) + f$51(dz * dz)))) / 12);
 			for (let step = 4; step < 18; step++) {
-				const radius = f$51(f$51(f$51(f$51(WIDTH$1 * step) / 14) * (step + 46)) / 50);
+				const radius = f$51(f$51(f$51(f$51(WIDTH$2 * step) / 14) * (step + 46)) / 50);
 				const [first, second, third, fourth] = [
 					135,
 					45,
@@ -313282,7 +316077,7 @@ function place$1(angle) {
 		}
 	};
 }
-var f$49, RADIUS$3, HEIGHT$4, ROUND, STEP$6, COLOR$5, Dome, Burst, HalfSphereEffect;
+var f$49, RADIUS$3, HEIGHT$5, ROUND, STEP$6, COLOR$5, Dome, Burst, HalfSphereEffect;
 var init_HalfSphere = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -313292,7 +316087,7 @@ var init_HalfSphere = __esmMin((() => {
 	init_CastRing$1();
 	f$49 = Math.fround;
 	RADIUS$3 = 8;
-	HEIGHT$4 = 8;
+	HEIGHT$5 = 8;
 	ROUND = 180;
 	STEP$6 = 18;
 	COLOR$5 = [
@@ -313341,7 +316136,7 @@ var init_HalfSphere = __esmMin((() => {
 		point(down, round) {
 			const across = f$49(sine$22(down) * RADIUS$3);
 			const at = this.render.position;
-			return vec3$3(f$49(f$49(f$49(cosine$29(round) * across) + this.offset.x) + at.x), f$49(f$49(f$49(cosine$29(down) * RADIUS$3) - HEIGHT$4) + at.y), f$49(f$49(f$49(sine$22(round) * across) + this.offset.z) + at.z));
+			return vec3$3(f$49(f$49(f$49(cosine$29(round) * across) + this.offset.x) + at.x), f$49(f$49(f$49(cosine$29(down) * RADIUS$3) - HEIGHT$5) + at.y), f$49(f$49(f$49(sine$22(round) * across) + this.offset.z) + at.z));
 		}
 		draw() {
 			if (!g_session.IsEffectRenderEnabled() || !this.IsPartyVisible()) return;
@@ -313424,7 +316219,7 @@ var init_HalfSphere = __esmMin((() => {
 					const round = count === 360 ? ring.round : ring.round + count >= 360 ? ring.round + count - 360 : ring.round + count;
 					const edge = (distance, shift) => {
 						const reach = f$49(sine$22(round) * distance);
-						return vec3$3(f$49(f$49(across.x * reach) + shift.x), f$49(f$49(cosine$29(round) * distance) - HEIGHT$4), f$49(f$49(across.z * reach) + shift.z));
+						return vec3$3(f$49(f$49(across.x * reach) + shift.x), f$49(f$49(cosine$29(round) * distance) - HEIGHT$5), f$49(f$49(across.z * reach) + shift.z));
 					};
 					const current = {
 						foot: edge(RADIUS$3, this.offset),
@@ -313648,7 +316443,7 @@ function cosine$27(degrees) {
 function random$19(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$47, SIZE$2, HEIGHT$3, BLUES, SpinningBox, HermodeCubeEffect;
+var f$47, SIZE$2, HEIGHT$4, BLUES, SpinningBox, HermodeCubeEffect;
 var init_HermodeCube = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -313657,7 +316452,7 @@ var init_HermodeCube = __esmMin((() => {
 	init_TeiRect();
 	f$47 = Math.fround;
 	SIZE$2 = f$47(1.6);
-	HEIGHT$3 = -12;
+	HEIGHT$4 = -12;
 	BLUES = [
 		250,
 		220,
@@ -313706,7 +316501,7 @@ var init_HermodeCube = __esmMin((() => {
 			const at = this.render.position;
 			const breath = f$47(f$47(SIZE$2 * f$47(.1)) * f$47(sine$20(this.phase) + 1));
 			const radius = SIZE$2 * .8 + breath;
-			const top = f$47(HEIGHT$3 + f$47(sine$20(this.turn) * 2));
+			const top = f$47(HEIGHT$4 + f$47(sine$20(this.turn) * 2));
 			const [a, b, c, d] = [
 				0,
 				90,
@@ -343316,7 +346111,7 @@ var init_ClientEffectRenderer = __esmMin((() => {
 	init_AllClientEffects();
 	init_RagEffectRenderer();
 	init_PrimRenderQueue();
-	MAX_CATCH_UP$3 = 30;
+	MAX_CATCH_UP$3 = 4;
 	_ticked = /* @__PURE__ */ new Set();
 	ClientEffectRenderer = class {
 		/**
@@ -343357,8 +346152,9 @@ var init_ClientEffectRenderer = __esmMin((() => {
 				return;
 			}
 			if (tick < this.startTick) return;
-			const due = Math.min(Math.floor((tick - this.startTick) / 16) + 1, this.ticks + MAX_CATCH_UP$3);
-			if (due - this.ticks >= MAX_CATCH_UP$3) this.startTick = tick - this.ticks * 16;
+			const target = Math.floor((tick - this.startTick) / 16) + 1;
+			const due = Math.min(target, this.ticks + MAX_CATCH_UP$3);
+			const discarded = target > due;
 			while (this.ticks < due) {
 				this.ticks++;
 				if (!this.effect.IsAlive()) {
@@ -343367,6 +346163,7 @@ var init_ClientEffectRenderer = __esmMin((() => {
 				}
 				this.effect.Update(this.aid);
 			}
+			if (discarded) this.startTick = tick - (this.ticks - 1) * 16;
 			_ticked.add(this.effect);
 		}
 		static init(gl) {
@@ -343419,12 +346216,14 @@ var init_ClientEffectRenderer = __esmMin((() => {
 				return;
 			}
 			if (tick < this.startTick) return;
-			const due = Math.min(Math.floor((tick - this.startTick) / 16) + 1, this.ticks + MAX_CATCH_UP$3);
-			if (due - this.ticks >= MAX_CATCH_UP$3) this.startTick = tick - this.ticks * 16;
+			const target = Math.floor((tick - this.startTick) / 16) + 1;
+			const due = Math.min(target, this.ticks + MAX_CATCH_UP$3);
+			const discarded = target > due;
 			while (this.ticks < due) {
 				this.ticks++;
 				for (const effect of this.effects) effect.Update(0);
 			}
+			if (discarded) this.startTick = tick - (this.ticks - 1) * 16;
 			for (const effect of this.effects) _ticked.add(effect);
 		}
 	};
@@ -344606,6 +347405,24 @@ var init_Footprints = __esmMin((() => {
 	MAX_CATCH_UP$1 = 30;
 }));
 // src/Renderer/Entity/EntityComposer.js
+/**
+* Decide whether CPU 2D-canvas layer compositing should run for this entity.
+* When WebGL2 SpriteBatch + SpriteAtlas is active, drawing layers directly on
+* the GPU uses the client's per-layer depth slope and two-pass alpha queue
+* without CPU canvas rebuilds, per-frame texImage2D uploads, or batch breaks.
+*
+* @param {object} entity
+* @returns {boolean}
+*/
+function shouldCompose(entity) {
+	if (!SpriteRenderer.gl || SpriteRenderer.is2D) return false;
+	if (SpriteBatch.active) {
+		const mode = Configs.get("entityComposer", false);
+		if (!mode) return false;
+		if (mode === "translucent") return !!(entity && (entity.effectColor && entity.effectColor[3] < 1 || entity.remove_tick));
+	}
+	return true;
+}
 function capture(entity, frame, palette, offset) {
 	if (!active || !frame || frame.width <= 0 || frame.height <= 0) return false;
 	const width = Math.abs(SpriteRenderer.size[0]);
@@ -344678,21 +347495,27 @@ function useEntry(entry) {
 	};
 	SpriteRenderer.render(false);
 }
-var STALE_MS, MAX_TEXTURES, cache$1, canvasCache, pendingDeletion, active, cacheGL, EntityComposer;
+var STALE_MS, MAX_TEXTURES, cache$1, canvasCache, pendingDeletion, _deferred, _inEntity, active, cacheGL, EntityComposer;
 var init_EntityComposer = __esmMin((() => {
 	init_SpriteRenderer();
 	init_SpriteBatch();
 	init_Graphics();
+	init_Configs();
+	init_PerfProbe();
 	STALE_MS = 2e3;
 	MAX_TEXTURES = 512;
 	cache$1 = /* @__PURE__ */ new Map();
 	canvasCache = /* @__PURE__ */ new WeakMap();
 	pendingDeletion = [];
+	_deferred = [];
+	_inEntity = false;
 	active = null;
 	cacheGL = null;
 	EntityComposer = class EntityComposer {
 		static begin(entity) {
-			active = SpriteRenderer.gl && !SpriteRenderer.is2D ? {
+			_inEntity = true;
+			_deferred.length = 0;
+			active = shouldCompose(entity) ? {
 				entity,
 				layers: []
 			} : null;
@@ -344713,27 +347536,32 @@ var init_EntityComposer = __esmMin((() => {
 			return capture(entity, frame, palette, offset);
 		}
 		/**
-		* Draw something after this entity's composite, as the client's sprite passes drawn over the sprite
-		* (an additive outline): now when nothing is being composed
+		* Draw something after this entity's layers/composite, as the client's sprite passes drawn over the sprite
+		* (an additive outline): now when outside begin()/end()
 		*
 		* @param {function} callback
 		*/
 		static defer(callback) {
-			if (!active) {
+			if (!_inEntity && !active) {
 				callback();
 				return;
 			}
-			(active.after || (active.after = [])).push(callback);
+			_deferred.push(callback);
 		}
 		static end() {
-			const after = active && active.after;
-			EntityComposer.compose();
-			if (after) for (const callback of after) callback();
+			_inEntity = false;
+			if (active) EntityComposer.compose();
+			if (_deferred.length) {
+				const callbacks = _deferred.splice(0);
+				for (let i = 0; i < callbacks.length; ++i) callbacks[i]();
+			}
 		}
 		static compose() {
 			const work = active;
 			active = null;
 			if (!work || !work.layers.length) return;
+			const perfOn = PerfProbe.enabled;
+			const compT0 = perfOn ? performance.now() : 0;
 			let minX = 1e400;
 			let minY = 1e400;
 			let maxX = -1e400;
@@ -344761,8 +347589,13 @@ var init_EntityComposer = __esmMin((() => {
 				cache$1.delete(work.entity);
 				cache$1.set(work.entity, entry);
 				useEntry(entry);
+				if (perfOn) {
+					PerfProbe.inc(PerfProbe.COUNTER.COMPOSER_HITS);
+					PerfProbe.endPhase(PerfProbe.PHASE.ENT_COMPOSE_HIT, compT0);
+				}
 				return;
 			}
+			if (perfOn) PerfProbe.inc(PerfProbe.COUNTER.COMPOSER_MISSES);
 			if (!entry) {
 				entry = {
 					texture: gl ? gl.createTexture() : null,
@@ -344773,6 +347606,7 @@ var init_EntityComposer = __esmMin((() => {
 				};
 				entry.ctx = entry.canvas.getContext("2d");
 				cache$1.set(work.entity, entry);
+				if (perfOn) PerfProbe.inc(PerfProbe.COUNTER.COMPOSER_CREATES);
 			} else entry.lastUsed = now;
 			if (entry.canvas.width !== width || entry.canvas.height !== height) {
 				entry.canvas.width = width;
@@ -344795,7 +347629,9 @@ var init_EntityComposer = __esmMin((() => {
 				entry.ctx.drawImage(source, -Math.abs(layer.width) / 2, -Math.abs(layer.height) / 2, Math.abs(layer.width), Math.abs(layer.height));
 				entry.ctx.restore();
 			}
+			if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_COMPOSE_REBUILD, compT0);
 			if (gl) {
+				const upT0 = perfOn ? performance.now() : 0;
 				gl.bindTexture(gl.TEXTURE_2D, entry.texture);
 				const filter = GraphicsSettings.pixelPerfectSprites ? gl.NEAREST : gl.LINEAR;
 				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
@@ -344804,6 +347640,7 @@ var init_EntityComposer = __esmMin((() => {
 				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 				gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
 				gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, entry.canvas);
+				if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_COMPOSE_UPLOAD, upT0);
 			}
 			useEntry(entry);
 		}
@@ -344818,19 +347655,30 @@ var init_EntityComposer = __esmMin((() => {
 		* @param {WebGLRenderingContext} gl
 		*/
 		static endFrame(gl) {
+			if (!pendingDeletion.length && !cache$1.size) {
+				if (PerfProbe.enabled) PerfProbe.set(PerfProbe.COUNTER.COMPOSER_CACHE_SIZE, 0);
+				return;
+			}
 			for (const entry of pendingDeletion) releaseEntry(entry, gl);
 			pendingDeletion.length = 0;
+			let evicted = 0;
 			const now = Date.now();
 			for (const [entity, entry] of cache$1) if (now - entry.lastUsed > STALE_MS) {
 				cache$1.delete(entity);
 				releaseEntry(entry, gl);
+				evicted++;
 			}
 			if (cache$1.size > MAX_TEXTURES) {
 				const entries = [...cache$1.entries()].sort((a, b) => a[1].lastUsed - b[1].lastUsed);
 				for (let i = 0; i < entries.length - MAX_TEXTURES; i++) {
 					cache$1.delete(entries[i][0]);
 					releaseEntry(entries[i][1], gl);
+					evicted++;
 				}
+			}
+			if (PerfProbe.enabled) {
+				PerfProbe.set(PerfProbe.COUNTER.COMPOSER_CACHE_SIZE, cache$1.size);
+				if (evicted) PerfProbe.inc(PerfProbe.COUNTER.COMPOSER_EVICTIONS, evicted);
 			}
 		}
 		/**
@@ -344855,6 +347703,9 @@ var init_EntityComposer = __esmMin((() => {
 		static reset() {
 			cache$1.clear();
 			pendingDeletion.length = 0;
+			_deferred.length = 0;
+			_inEntity = false;
+			active = null;
 			cacheGL = null;
 		}
 	};
@@ -345201,8 +348052,19 @@ var init_ImfNameTable = __esmMin((() => {
 * @returns {string} path of the job's .imf (EquipmentResourceMgr::GetBodyImfName)
 */
 function imfPath(job, sex) {
+	const sexIdx = SEX_NAMES[sex] ? sex : 1;
+	if (typeof job === "number") {
+		const key = job * 4 + sexIdx;
+		let path = _imfPathCache.get(key);
+		if (path === void 0) {
+			const index = job > 3950 ? job - JOB_SPRITE_INDEX_OFFSET : job;
+			path = "data/imf/" + (ImfNameTable[index] || "ÃÊº¸ÀÚ") + "_" + SEX_NAMES[sexIdx] + ".imf";
+			_imfPathCache.set(key, path);
+		}
+		return path;
+	}
 	const index = job > 3950 ? job - JOB_SPRITE_INDEX_OFFSET : job;
-	return "data/imf/" + (ImfNameTable[index] || "ÃÊº¸ÀÚ") + "_" + (SEX_NAMES[sex] || SEX_NAMES[1]) + ".imf";
+	return "data/imf/" + (ImfNameTable[index] || "ÃÊº¸ÀÚ") + "_" + SEX_NAMES[sexIdx] + ".imf";
 }
 /**
 * Layers in the order they are drawn
@@ -345287,7 +348149,7 @@ function frameLayerOrder(imf, back, action, motion) {
 	}
 	return order;
 }
-var LAYER, SEX_NAMES, cache;
+var LAYER, SEX_NAMES, _imfPathCache, cache;
 var init_EntityLayerOrder = __esmMin((() => {
 	init_ImfNameTable();
 	init_Imf();
@@ -345303,6 +348165,7 @@ var init_EntityLayerOrder = __esmMin((() => {
 		ROBE: 8
 	};
 	SEX_NAMES = ["¿©", "³²"];
+	_imfPathCache = /* @__PURE__ */ new Map();
 	cache = /* @__PURE__ */ new Map();
 }));
 // src/Renderer/Entity/EntityRender.js
@@ -345328,33 +348191,48 @@ function releaseSnapshotBuffers(snapshot) {
 function setFootprintHook(hook) {
 	_footprints = hook;
 }
-function render$7(modelView, projection) {
-	if (_footprints) _footprints(this);
-	if (this.gr2Model && this.gr2Model.path !== this.gr2) {
-		GR2ModelRenderer_default.detach(this.gr2Model);
-		this.gr2Model = null;
-	}
-	if (this.gr2 && !this.gr2Model) this.gr2Model = GR2ModelRenderer_default.attach(this);
-	if (this.gr2 && GR2ModelRenderer_default.isMissing(this.gr2)) {
-		if (this.gr2Model) {
+function render$7(modelView, projection, tick) {
+	const prevTick = _frameTick;
+	_frameTick = tick || Date.now();
+	try {
+		const perfOn = PerfProbe.enabled;
+		const logicT0 = perfOn ? performance.now() : 0;
+		if (_footprints) _footprints(this);
+		if (this.gr2Model && this.gr2Model.path !== this.gr2) {
 			GR2ModelRenderer_default.detach(this.gr2Model);
 			this.gr2Model = null;
 		}
-		this.job = this._job;
+		if (this.gr2 && !this.gr2Model) this.gr2Model = GR2ModelRenderer_default.attach(this);
+		if (this.gr2 && GR2ModelRenderer_default.isMissing(this.gr2)) {
+			if (this.gr2Model) {
+				GR2ModelRenderer_default.detach(this.gr2Model);
+				this.gr2Model = null;
+			}
+			this.job = this._job;
+		}
+		this.animations.process();
+		if (typeof this.processDamageMessages === "function") this.processDamageMessages();
+		this.walkProcess();
+		this.entitiesWalkProcess();
+		this.boundingRect.x1 = 1e400;
+		this.boundingRect.y1 = -1e400;
+		this.boundingRect.x2 = -1e400;
+		this.boundingRect.y2 = 1e400;
+		if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_LOGIC, logicT0);
+		if (this.effectColor[3]) {
+			const sprT0 = perfOn ? performance.now() : 0;
+			this.renderEntity();
+			if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_SPRITE, sprT0);
+			const attT0 = perfOn ? performance.now() : 0;
+			this.attachments.render(_frameTick);
+			if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_ATTACHMENTS, attT0);
+		}
+		const guiT0 = perfOn ? performance.now() : 0;
+		renderGUI(this, modelView, projection);
+		if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_GUI, guiT0);
+	} finally {
+		_frameTick = prevTick;
 	}
-	this.animations.process();
-	if (typeof this.processDamageMessages === "function") this.processDamageMessages();
-	this.walkProcess();
-	this.entitiesWalkProcess();
-	this.boundingRect.x1 = 1e400;
-	this.boundingRect.y1 = -1e400;
-	this.boundingRect.x2 = -1e400;
-	this.boundingRect.y2 = 1e400;
-	if (this.effectColor[3]) {
-		this.renderEntity();
-		this.attachments.render(Date.now());
-	}
-	renderGUI(this, modelView, projection);
 }
 function isLookingBack(direction) {
 	return direction > 2 && direction < 6;
@@ -345561,7 +348439,7 @@ function renderAsuraOutline(entity, layers, spr, pal, files, _position) {
 		color[2],
 		color[3]
 	];
-	const age = Math.floor((Date.now() - entity._asuraStart) / (1e3 / 60));
+	const age = Math.floor(((_frameTick || Date.now()) - entity._asuraStart) / (1e3 / 60));
 	color[0] = 55 / 255;
 	color[1] = 55 / 255;
 	color[2] = 1;
@@ -345647,7 +348525,7 @@ function renderSecondBody(entity, layers, spr, pal, files, type, _position, opti
 			lastTick: 0
 		};
 		const trail = entity._trailData[type];
-		const now = Date.now();
+		const now = _frameTick || Date.now();
 		const interval = entity.isFastMoving ? 30 : blurType === 3 || blurType === 5 ? 560 : 80;
 		const maxLen = blurType === 4 ? 1 : GraphicsSettings.performanceMode ? Math.floor(trailLength / 2) : trailLength;
 		let shouldCapture = false;
@@ -345808,7 +348686,7 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 		const motionSpeed = typeof entity._bodyActionRawSpeed === "number" && entity._bodyActionRawSpeed > 0 ? entity._bodyActionRawSpeed : getRawActionSpeed$1(act);
 		const distFactor = entity.objecttype === entity.constructor.TYPE_CART ? CART_DIST_TO_MOTION : WALK_DIST_TO_MOTION;
 		let phase;
-		const nowTick = Date.now();
+		const nowTick = _frameTick || Date.now();
 		if (!(entity.walk._motionPhaseTick === nowTick && typeof entity.walk._motionPhase === "number") || type === "body") {
 			phase = entity.walk.dist * distFactor / motionSpeed;
 			entity.walk._motionPhase = phase;
@@ -345935,7 +348813,7 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 		SpriteRenderer.color[2] = layer.color[2] * this.effectColor[2];
 		SpriteRenderer.color[3] = layer.color[3] * this.effectColor[3];
 		if (type === "robe") {
-			const robeAlpha = RobeLayer_default.robeAlpha(this.robe, Date.now());
+			const robeAlpha = RobeLayer_default.robeAlpha(this.robe, _frameTick || Date.now());
 			if (robeAlpha !== null) SpriteRenderer.color[3] = robeAlpha / 255 * this.effectColor[3];
 		}
 	} else {
@@ -345944,7 +348822,7 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 		SpriteRenderer.color[2] = layer.color[2];
 		SpriteRenderer.color[3] = layer.color[3];
 	}
-	if (this.remove_tick && type !== "shadow") SpriteRenderer.color[3] *= 1 - (Date.now() - this.remove_tick) / this.remove_delay;
+	if (this.remove_tick && type !== "shadow") SpriteRenderer.color[3] *= 1 - ((_frameTick || Date.now()) - this.remove_tick) / this.remove_delay;
 	SpriteRenderer.angle = layer.angle;
 	SpriteRenderer.size[0] = width;
 	SpriteRenderer.size[1] = height;
@@ -345956,7 +348834,7 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 		SpriteRenderer.xSize /= this._jobSpriteScale;
 		SpriteRenderer.ySize /= this._jobSpriteScale;
 	}
-	SpriteRenderer.image.texture = frame.texture;
+	SpriteRenderer.image.texture = SpriteBatch.active ? frame._texture || null : frame.texture;
 	SpriteRenderer.image.spr = spr;
 	SpriteRenderer.image.frame = frame;
 	if (EntityComposer.capture(this, frame, pal.palette, SpriteRenderer.offset)) return;
@@ -345970,13 +348848,15 @@ function Init$12() {
 	this.renderLayer = renderLayer;
 	this.renderEntity = renderEntity;
 }
-var WALK_CELL_SIZE, WALK_DIST_TO_MOTION, CART_DIST_TO_MOTION, ACT_TICK_MS$2, NO_SHADOW_JOBS, MSGEFFECT_TICK_MS, _snapshotPool, _scratchPosition, _scratchColor, _footprints, renderGUI, SPRITE_LIFT, calculateBoundingRect, MADOGEAR_JOBS, renderEntity, OUTLINE_FORM_SHIFTS, OUTLINE_LAYER_SHIFTS, renderElement;
+var WALK_CELL_SIZE, WALK_DIST_TO_MOTION, CART_DIST_TO_MOTION, ACT_TICK_MS$2, NO_SHADOW_JOBS, MSGEFFECT_TICK_MS, _snapshotPool, _scratchPosition, _scratchColor, _footprints, _frameTick, renderGUI, SPRITE_LIFT, calculateBoundingRect, MADOGEAR_JOBS, renderEntity, OUTLINE_FORM_SHIFTS, OUTLINE_LAYER_SHIFTS, renderElement;
 var init_EntityRender = __esmMin((() => {
 	init_gl_matrix();
 	init_Camera();
 	init_Client();
 	init_StatusState();
 	init_SpriteRenderer();
+	init_SpriteBatch();
+	init_MouseEventHandler();
 	init_Ground$1();
 	init_Altitude$1();
 	init_DBManager();
@@ -345987,6 +348867,7 @@ var init_EntityRender = __esmMin((() => {
 	init_RobeLayer();
 	init_DoramItemOffset();
 	init_EntityLayerOrder();
+	init_PerfProbe();
 	WALK_CELL_SIZE = 5;
 	WALK_DIST_TO_MOTION = WALK_CELL_SIZE * .37 * 4;
 	CART_DIST_TO_MOTION = WALK_CELL_SIZE * .23 * 4;
@@ -346002,6 +348883,7 @@ var init_EntityRender = __esmMin((() => {
 	_scratchPosition = /* @__PURE__ */ new Float32Array(3);
 	_scratchColor = /* @__PURE__ */ new Float32Array(4);
 	_footprints = null;
+	_frameTick = 0;
 	renderGUI = (function renderGUIClosure() {
 		const mat4 = gl_matrix_default.mat4;
 		const vec4 = gl_matrix_default.vec4;
@@ -346009,6 +348891,8 @@ var init_EntityRender = __esmMin((() => {
 		const _vector = vec4.create();
 		const _pickMatrix = mat4.create();
 		return function _renderGUI(entity, modelView, projection) {
+			const perfOn = PerfProbe.enabled;
+			let t0 = perfOn ? performance.now() : 0;
 			_vector[0] = entity.position[0] + .5;
 			_vector[1] = -entity.position[2];
 			_vector[2] = entity.position[1] + .5;
@@ -346046,13 +348930,63 @@ var init_EntityRender = __esmMin((() => {
 			_vector[3] = 1;
 			vec4.transformMat4(_vector, _vector, _matrix);
 			entity.depth = _vector[3];
-			if (entity.life.display) entity.life.render(_matrix);
-			if (entity.emblem.display) entity.emblem.render(_matrix);
-			if (entity.battleMark.display) entity.battleMark.render(_matrix);
-			if (entity.display.display) entity.display.render(_matrix);
-			if (entity.dialog.display) entity.dialog.render(_matrix);
-			if (entity.cast.display) entity.cast.render(_matrix);
-			if (entity.room.display) entity.room.render(_matrix);
+			if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.GUI_MATRIX_PICK, t0);
+			if (entity.life.display) {
+				if (perfOn) t0 = performance.now();
+				entity.life.render(_matrix);
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.GUI_LIFE, t0);
+					PerfProbe.inc(PerfProbe.COUNTER.GUI_LIFES);
+				}
+			}
+			if (entity.emblem.display) {
+				if (perfOn) t0 = performance.now();
+				entity.emblem.render(_matrix);
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.GUI_EMBLEM, t0);
+					PerfProbe.inc(PerfProbe.COUNTER.GUI_EMBLEMS);
+				}
+			}
+			if (entity.battleMark.display) {
+				if (perfOn) t0 = performance.now();
+				entity.battleMark.render(_matrix);
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.GUI_BATTLE_MARK, t0);
+					PerfProbe.inc(PerfProbe.COUNTER.GUI_BATTLE_MARKS);
+				}
+			}
+			if (entity.display.display) {
+				if (perfOn) t0 = performance.now();
+				entity.display.render(_matrix);
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.GUI_DISPLAY, t0);
+					PerfProbe.inc(PerfProbe.COUNTER.GUI_DISPLAYS);
+				}
+			}
+			if (entity.dialog.display) {
+				if (perfOn) t0 = performance.now();
+				entity.dialog.render(_matrix);
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.GUI_DIALOG, t0);
+					PerfProbe.inc(PerfProbe.COUNTER.GUI_DIALOGS);
+				}
+			}
+			if (entity.cast.display) {
+				if (perfOn) t0 = performance.now();
+				entity.cast.render(_matrix);
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.GUI_CAST, t0);
+					PerfProbe.inc(PerfProbe.COUNTER.GUI_CASTS);
+				}
+			}
+			if (entity.room.display) {
+				if (perfOn) t0 = performance.now();
+				entity.room.render(_matrix);
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.GUI_ROOM, t0);
+					PerfProbe.inc(PerfProbe.COUNTER.GUI_ROOMS);
+				}
+			}
 		};
 	})();
 	SPRITE_LIFT = 0;
@@ -346075,8 +349009,8 @@ var init_EntityRender = __esmMin((() => {
 			let tmp;
 			const fx = entity.xSize / 175;
 			const fy = entity.ySize / 175;
-			size[0] = window.innerWidth * .5;
-			size[1] = window.innerHeight * .5;
+			size[0] = (Mouse.screen.width || window.innerWidth) * .5;
+			size[1] = (Mouse.screen.height || window.innerHeight) * .5;
 			const rect = entity.boundingRect;
 			const minSize = entity.objecttype === entity.constructor.TYPE_ITEM ? 30 : 60;
 			const gr2Model = entity.gr2Model;
@@ -346138,13 +349072,15 @@ var init_EntityRender = __esmMin((() => {
 			const Entity = this.constructor;
 			_position[0] = 0;
 			_position[1] = 0;
-			if (animation.save && animation.delay < Date.now()) this.setAction(animation.save);
+			const now = _frameTick || Date.now();
+			if (animation.save && animation.delay < now) this.setAction(animation.save);
 			if (this.gr2) return;
 			const action = this.action < 0 ? this.ACTION.IDLE : this.action;
 			const direction = (Camera.direction + this.direction + 8) % 8;
 			const behind = direction > 1 && direction < 6;
 			const self = this;
 			if ((this.objecttype === this.constructor.TYPE_PC ? action !== this.ACTION.DIE && action !== this.ACTION.SIT : action === this.ACTION.DIE || !this.remove_tick && this.effectColor[3] >= 1) && !NO_SHADOW_JOBS.has(this.job) && !this.hideShadow && this._effectStateColor[3] !== 0) {
+				const shadowT0 = PerfProbe.enabled ? performance.now() : 0;
 				SpriteRenderer.zIndex = -1;
 				SpriteRenderer.position[0] = this.position[0];
 				SpriteRenderer.position[1] = this.position[1];
@@ -346154,10 +349090,13 @@ var init_EntityRender = __esmMin((() => {
 					renderElement(self, self.files.shadow, "shadow", _position, false);
 				});
 				SpriteRenderer.shadowQueue = false;
+				if (PerfProbe.enabled) PerfProbe.endPhase(PerfProbe.PHASE.ENT_SHADOW, shadowT0);
 			}
 			SpriteRenderer.position.set(self.position);
 			if (self._effectLift) SpriteRenderer.position[2] += self._effectLift;
-			this.attachments.renderBefore(Date.now());
+			const attBeforeT0 = PerfProbe.enabled ? performance.now() : 0;
+			this.attachments.renderBefore(now);
+			if (PerfProbe.enabled) PerfProbe.endPhase(PerfProbe.PHASE.ENT_ATTACHMENTS, attBeforeT0);
 			SpriteRenderer.zIndex = 1;
 			this._deferNextAction = true;
 			this._pendingFinish = null;
@@ -346265,7 +349204,7 @@ var init_EntityRender = __esmMin((() => {
 			}
 			if (self._effectActor) {
 				const actorRender = self._effectActor.render;
-				if (actorRender.flagsResetPending !== 1) actorRender.flagsPendingSince = Date.now();
+				if (actorRender.flagsResetPending !== 1) actorRender.flagsPendingSince = now;
 				actorRender.flagsResetPending = 1;
 			}
 		};
@@ -346320,10 +349259,11 @@ var init_EntityRender = __esmMin((() => {
 			const sliceStart = typeof entity.animation.startFrame === "number" ? entity.animation.startFrame : entity.animation.frame;
 			const sliceLength = entity.animation.length;
 			const baseSpeed = act.actions[0] ? getRawActionSpeed$1(act.actions[0]) : 0;
-			let animation_id = calcAnimation(entity, action, type, Math.max(0, Date.now() - entity.animation.tick), baseSpeed);
+			const now = _frameTick || Date.now();
+			let animation_id = calcAnimation(entity, action, type, Math.max(0, now - entity.animation.tick), baseSpeed);
 			if (entity.headDir > 0 && type !== "body" && type !== "shadow" && entity.objecttype === entity.constructor.TYPE_PC && (entity.action === entity.ACTION.IDLE || entity.action === entity.ACTION.SIT) && !entity.animation.sequence && entity.headDir >= action.animations.length) return;
 			if (type === "head" && files !== entity.files.head || type === "robe") {
-				const synced = syncedFrame(entity, act, action, type === "robe", Date.now());
+				const synced = syncedFrame(entity, act, action, type === "robe", now);
 				if (synced >= 0) animation_id = synced;
 			}
 			const animation = action.animations[animation_id];
@@ -346358,22 +349298,29 @@ var init_EntityRender = __esmMin((() => {
 			const isOVERTHRUST = entity.getOpt3(StatusState_default.Status.OVERTHRUST);
 			const isEXPLOSIONSPIRITS = entity.getOpt3(StatusState_default.Status.EXPLOSIONSPIRITS);
 			const isBERSERK = entity.getOpt3(StatusState_default.Status.BERSERK);
-			const renderSecondary = () => renderSecondBody(entity, layers, spr, pal, files, type, _position, {
-				enableHalo: entity.getOpt3(StatusState_default.Status.ASSUMPTIO) || !!entity._enableHalo,
-				enableTrail: isENERGYCOAT || isBUNSIN || isQUICKEN || isOVERTHRUST || isEXPLOSIONSPIRITS || isBERSERK || !!entity._fastMoveTrail || !!entity._enableTrail,
-				blurType: isBUNSIN ? 5 : entity._blurType || 1
-			});
-			if (EntityComposer.active) EntityComposer.suspend(renderSecondary);
-			else renderSecondary();
+			const enableHalo = entity.getOpt3(StatusState_default.Status.ASSUMPTIO) || !!entity._enableHalo;
+			const enableTrail = isENERGYCOAT || isBUNSIN || isQUICKEN || isOVERTHRUST || isEXPLOSIONSPIRITS || isBERSERK || !!entity._fastMoveTrail || !!entity._enableTrail;
+			if (enableHalo || enableTrail) {
+				const blurType = isBUNSIN ? 5 : entity._blurType || 1;
+				if (EntityComposer.active) EntityComposer.suspend(() => renderSecondBody(entity, layers, spr, pal, files, type, _position, {
+					enableHalo,
+					enableTrail,
+					blurType
+				}));
+				else renderSecondBody(entity, layers, spr, pal, files, type, _position, {
+					enableHalo,
+					enableTrail,
+					blurType
+				});
+			}
 			if (type !== "shadow" && type !== "cartshadow" && entity._splitImageAge >= 0) {
-				const renderMarks = () => renderCasterMarks(entity, layers, spr, pal, files, _position);
-				if (EntityComposer.active) EntityComposer.suspend(renderMarks);
-				else renderMarks();
+				if (EntityComposer.active) EntityComposer.suspend(() => renderCasterMarks(entity, layers, spr, pal, files, _position));
+				else renderCasterMarks(entity, layers, spr, pal, files, _position);
 			}
 			const isPc = entity.objecttype === entity.constructor.TYPE_PC;
 			const flagged = type !== "shadow" && type !== "cartshadow" && (!isPc || type === "body" || type === "head");
 			const effectRender = entity._effectActor && entity._effectActor.render;
-			if (effectRender && effectRender.flagsResetPending === 1 && Date.now() - effectRender.flagsPendingSince > 48) {
+			if (effectRender && effectRender.flagsResetPending === 1 && now - effectRender.flagsPendingSince > 48) {
 				effectRender.flags = 0;
 				effectRender.flagsResetPending = 0;
 			}
@@ -346384,16 +349331,15 @@ var init_EntityRender = __esmMin((() => {
 			if (outline && (type === "body" || type === "head")) {
 				const form = !!(entity._active_monster_transform || entity._monster_transform || entity._job_transform);
 				if (form && type === "body" || !form && (actorFlags & 196608) === 0) {
-					const drawOutline = () => renderOutline(entity, layers, spr, pal, files, _position, outline, form);
-					if (EntityComposer.active) EntityComposer.suspend(drawOutline);
-					else drawOutline();
+					if (EntityComposer.active) EntityComposer.suspend(() => renderOutline(entity, layers, spr, pal, files, _position, outline, form));
+					else renderOutline(entity, layers, spr, pal, files, _position, outline, form);
 				}
 			}
-			const renderLayers = () => {
-				for (let i = 0, count = layers.length; i < count; ++i) entity.renderLayer(layers[i], spr, pal, files.size, _position, type, isBlendModeOne || addedBody);
-			};
-			if (addedBody && EntityComposer.active) EntityComposer.suspend(renderLayers);
-			else renderLayers();
+			const blendOne = isBlendModeOne || addedBody;
+			if (addedBody && EntityComposer.active) EntityComposer.suspend(() => {
+				for (let i = 0, count = layers.length; i < count; ++i) entity.renderLayer(layers[i], spr, pal, files.size, _position, type, blendOne);
+			});
+			else for (let i = 0, count = layers.length; i < count; ++i) entity.renderLayer(layers[i], spr, pal, files.size, _position, type, blendOne);
 			if (pulseGlow) {
 				const copies = layers.map((layer) => ({
 					...layer,
@@ -359390,6 +362336,7 @@ var init_EffectManager = __esmMin((() => {
 	init_ProcessCommand();
 	init_Events();
 	init_Configs();
+	init_PerfProbe();
 	init_EffectTextureCache();
 	init_Cylinder$1();
 	init_EffectPrim();
@@ -359579,6 +362526,7 @@ var init_EffectManager = __esmMin((() => {
 			}
 			const keys = _keys;
 			const count = keys.length;
+			const perfOn = PerfProbe.enabled;
 			let i, j, size, list, constructor;
 			let center = _center;
 			if (SessionStorage_default.Entity && SessionStorage_default.Entity.position) center = SessionStorage_default.Entity.position;
@@ -359603,6 +362551,10 @@ var init_EffectManager = __esmMin((() => {
 					_initializedCtors.add(constructor);
 				}
 				if (constructor.ready) {
+					const fxT0 = perfOn ? performance.now() : 0;
+					let fxTotal = 0;
+					let fxRendered = 0;
+					let fxCulled = 0;
 					constructor.beforeRender(gl, modelView, projection, fog, tick, null);
 					for (j = 0, size = list.length; j < size; ++j) {
 						const effect = list[j];
@@ -359614,6 +362566,7 @@ var init_EffectManager = __esmMin((() => {
 							continue;
 						}
 						if (!!effect.renderBeforeEntities !== renderBeforeEntities) continue;
+						fxTotal++;
 						const pos = effect._Params && effect._Params.Inst ? effect._Params.Inst.position : null;
 						stopEndedCastLoop(effect, tick);
 						let culled = false;
@@ -359625,6 +362578,7 @@ var init_EffectManager = __esmMin((() => {
 									effect.needCleanUp = true;
 									culled = true;
 								} else {
+									fxCulled++;
 									size += repeatEffect(effect);
 									continue;
 								}
@@ -359635,8 +362589,10 @@ var init_EffectManager = __esmMin((() => {
 								effect.init(gl);
 								effect.needInit = false;
 							}
-							if (effect.ready) effect.render(gl, tick);
-							else if (effect.endTick > 0 && tick > effect.endTick) effect.needCleanUp = true;
+							if (effect.ready) {
+								effect.render(gl, tick);
+								fxRendered++;
+							} else if (effect.endTick > 0 && tick > effect.endTick) effect.needCleanUp = true;
 						}
 						size += repeatEffect(effect);
 						if (effect.needCleanUp) {
@@ -359647,6 +362603,12 @@ var init_EffectManager = __esmMin((() => {
 						}
 					}
 					constructor.afterRender(gl);
+					if (perfOn && (fxTotal > 0 || fxRendered > 0)) {
+						PerfProbe.addEffectTime(keys[i], performance.now() - fxT0, fxTotal, fxRendered);
+						PerfProbe.inc(PerfProbe.COUNTER.EFFECTS_TOTAL, fxTotal);
+						PerfProbe.inc(PerfProbe.COUNTER.EFFECTS_RENDERED, fxRendered);
+						if (fxCulled) PerfProbe.inc(PerfProbe.COUNTER.EFFECTS_CULLED, fxCulled);
+					}
 					if (size === 0) {
 						delete _list$2[keys[i]];
 						_keysDirty = true;
@@ -364104,7 +367066,7 @@ function corner(point, view, color, u, v) {
 	vertex.v = v;
 	return vertex;
 }
-var f, KINDS, RINGS, RING_STEP, PANELS, PANEL_DEGREES, PANELS_TEXTURE, STAGGER, QUARTER, RISE, SINK, HEIGHT$2, LEAN, SOURCE_BLEND, DESTINATION_BLEND, BOTTOM_V, PillarRings, MapPillar;
+var f, KINDS, RINGS, RING_STEP, PANELS, PANEL_DEGREES, PANELS_TEXTURE, STAGGER, QUARTER, RISE, SINK, HEIGHT$3, LEAN, SOURCE_BLEND, DESTINATION_BLEND, BOTTOM_V, PillarRings, MapPillar;
 var init_MapPillar = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -364163,7 +367125,7 @@ var init_MapPillar = __esmMin((() => {
 	QUARTER = 90;
 	RISE = 200;
 	SINK = 800;
-	HEIGHT$2 = 120;
+	HEIGHT$3 = 120;
 	LEAN = 89;
 	SOURCE_BLEND = 5;
 	DESTINATION_BLEND = 2;
@@ -364192,7 +367154,7 @@ var init_MapPillar = __esmMin((() => {
 				/** the angle of its first panel's edge, in degrees */
 				turn: index * QUARTER,
 				distance: f(f(index * RING_STEP) + kind.inner),
-				top: HEIGHT$2,
+				top: HEIGHT$3,
 				height: 0
 			}));
 		}
@@ -369085,21 +372047,39 @@ var init_MapRenderer = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static onRender(tick, gl) {
+			const perfOn = PerfProbe.enabled;
+			let perfT0 = perfOn ? performance.now() : 0;
 			const fog = MapRenderer.fog;
 			fog.use = Map_default.fog;
 			Sky_default.applyClearColor(gl, fog);
 			PostProcess.prepare(gl);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_CLEAR_PREPARE, perfT0);
+				perfT0 = performance.now();
+			}
 			const light = MapRenderer.light;
 			let x, y;
 			Mouse.world.x = -1;
 			Mouse.world.y = -1;
 			Mouse.world.z = -1;
 			Camera.update(tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_CAMERA, perfT0);
+				perfT0 = performance.now();
+			}
 			const modelView = Camera.modelView;
 			const projection = Camera.projection;
 			const normalMat = Camera.normalMat;
 			Ground_default.render(gl, modelView, projection, normalMat, fog, light);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_GROUND, perfT0);
+				perfT0 = performance.now();
+			}
 			Effects_default.spam(SessionStorage_default.Entity.position, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_EFFECTS_SPAM, perfT0);
+				perfT0 = performance.now();
+			}
 			if (Mouse.intersect && Altitude.intersect(modelView, projection, _pos$7)) {
 				x = _pos$7[0];
 				y = _pos$7[1];
@@ -369124,36 +372104,125 @@ var init_MapRenderer = __esmMin((() => {
 				}
 			}
 			if (_gridCursor.shown) GridSelector_default.render(gl, modelView, projection, fog, _gridCursor.x, _gridCursor.y);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_PICK_GROUND, perfT0);
+				perfT0 = performance.now();
+			}
 			OccluderFade.beginFrame(gl, modelView, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_OCCLUDER, perfT0);
+				perfT0 = performance.now();
+			}
 			Models_default.render(gl, modelView, projection, normalMat, fog, light);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_MODELS, perfT0);
+				perfT0 = performance.now();
+			}
 			AnimatedModels_default.render(gl, modelView, projection, normalMat, fog, light, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_ANIM_MODELS, perfT0);
+				perfT0 = performance.now();
+			}
 			EntityManager.cull();
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_ENTITY_CULL, perfT0);
+				perfT0 = performance.now();
+			}
 			GR2ModelRenderer_default.render(gl, modelView, projection, normalMat, fog, light, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_GR2, perfT0);
+				perfT0 = performance.now();
+			}
 			ScreenEffectManager.render(gl, modelView, projection, fog, tick, true);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_SCREEN_FX_BEFORE, perfT0);
+				perfT0 = performance.now();
+			}
 			EffectManager.render(gl, modelView, projection, fog, tick, true);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_EFFECTS_BEFORE, perfT0);
+				perfT0 = performance.now();
+			}
 			EntityManager.render(gl, modelView, projection, fog, false);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_ENTITIES, perfT0);
+				perfT0 = performance.now();
+			}
 			const twoPass = MapRenderer.renderFlag === 1;
 			_alphaQueue.length = 0;
 			Models_default.collectAlpha(gl, modelView, projection, normalMat, fog, light, _alphaQueue);
 			AnimatedModels_default.collectAlpha(gl, modelView, projection, normalMat, fog, light, _alphaQueue);
 			drawSortedAlphaQueue(gl, twoPass, _alphaQueue);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_MODELS_ALPHA, perfT0);
+				perfT0 = performance.now();
+			}
 			Water_default.render(gl, modelView, projection, fog, light, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_WATER, perfT0);
+				perfT0 = performance.now();
+			}
 			Models_default.renderFaded(gl, modelView, projection, normalMat, fog, light);
 			AnimatedModels_default.renderFaded(gl, modelView, projection, normalMat, fog, light);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_MODELS_FADED, perfT0);
+				perfT0 = performance.now();
+			}
 			EffectManager.render(gl, modelView, projection, fog, tick, false);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_EFFECTS_AFTER, perfT0);
+				perfT0 = performance.now();
+			}
 			RagEffectRenderer.flushLate(gl);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_RAG_FLUSH_LATE, perfT0);
+				perfT0 = performance.now();
+			}
 			EntityManager.render(gl, modelView, projection, fog, true);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_EFFECT_ENTITIES, perfT0);
+				perfT0 = performance.now();
+			}
 			Damage.render(gl, modelView, projection, fog, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_DAMAGE, perfT0);
+				perfT0 = performance.now();
+			}
 			SignboardManager.render(gl, modelView, projection);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_SIGNBOARDS, perfT0);
+				perfT0 = performance.now();
+			}
 			Sky_default.render(gl, modelView, projection, fog, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_SKY, perfT0);
+				perfT0 = performance.now();
+			}
 			ScreenEffectManager.render(gl, modelView, projection, fog, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_SCREEN_FX_AFTER, perfT0);
+				perfT0 = performance.now();
+			}
 			Sounds_default.render(SessionStorage_default.Entity.position, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_SOUNDS, perfT0);
+				perfT0 = performance.now();
+			}
 			if (Mouse.intersect) {
 				const entity = EntityManager.intersect();
 				EntityManager.setOverEntity(entity);
 			}
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_ENTITY_PICK, perfT0);
+				perfT0 = performance.now();
+			}
 			MemoryManager.clean(gl, tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MAP_MEMORY_CLEAN, perfT0);
+				perfT0 = performance.now();
+			}
 			PostProcess.render(gl);
+			if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.MAP_POST_PROCESS, perfT0);
 		}
 		/**
 		* Callback to execute once the map is loaded
@@ -369969,6 +373038,7 @@ var init_Renderer = __esmMin((() => {
 			if (this.frameLimit > 0) {
 				const next = FramePacer.next(now, this._lastFrameTime, this.frameLimit);
 				if (next < 0) {
+					if (PerfProbe.enabled) PerfProbe.inc(PerfProbe.COUNTER.PACER_SKIPS);
 					this.updateId = _requestAnimationFrame(this._renderBound);
 					return;
 				}
@@ -369978,20 +373048,40 @@ var init_Renderer = __esmMin((() => {
 			const newTick = Date.now();
 			if (!SessionStorage_default.serverTimeInitialized) SessionStorage_default.serverTick += newTick - this.tick;
 			this.tick = newTick;
+			MemoryManager.setTick(newTick);
+			const perfOn = PerfProbe.enabled;
+			let perfT0 = perfOn ? performance.now() : 0;
 			Events.process(this.tick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.EVENTS, perfT0);
+				perfT0 = performance.now();
+			}
 			Thread.process(4);
+			if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.THREAD_PROCESS, perfT0);
 			let i, count;
-			for (i = 0, count = this.renderCallbacks.length; i < count; ++i) try {
-				this.renderCallbacks[i](this.tick, this.gl);
-			} catch (e) {
-				console.error("[Renderer] render callback error", e);
-				if (this.gl.isContextLost()) return;
-				if (GraphicsSettings.bloom) {
-					console.warn("[Renderer] Disabling bloom due to render error (potential resource pressure)");
-					GraphicsSettings.bloom = false;
+			for (i = 0, count = this.renderCallbacks.length; i < count; ++i) {
+				const cb = this.renderCallbacks[i];
+				const cbT0 = perfOn ? performance.now() : 0;
+				try {
+					cb(this.tick, this.gl);
+				} catch (e) {
+					console.error("[Renderer] render callback error", e);
+					if (this.gl.isContextLost()) return;
+					if (GraphicsSettings.bloom) {
+						console.warn("[Renderer] Disabling bloom due to render error (potential resource pressure)");
+						GraphicsSettings.bloom = false;
+					}
+				}
+				if (perfOn) {
+					const cbMs = performance.now() - cbT0;
+					const cbName = cb.name || "anonymous";
+					PerfProbe.addCallbackTime(cbName, cbMs);
+					PerfProbe.addPhase(cbName === "onRender" ? PerfProbe.PHASE.MAP_RENDER : PerfProbe.PHASE.UI_CALLBACKS, cbMs);
 				}
 			}
+			if (perfOn) perfT0 = performance.now();
 			Cursor.render(this.tick);
+			if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.CURSOR, perfT0);
 			if (PerfProbe.enabled) PerfProbe.frameEnd();
 			this.updateId = _requestAnimationFrame(this._renderBound);
 		}
@@ -370026,6 +373116,7 @@ var init_Renderer = __esmMin((() => {
 			if (!arguments.length) {
 				this.renderCallbacks.length = 0;
 				this.rendering = false;
+				MemoryManager.setTick(0);
 				Thread.setBudgeted(false);
 				try {
 					_cancelAnimationFrame(this.updateId);
@@ -432592,6 +435683,7 @@ function createDBServices(DB) {
 				signBoards.resetSignBoardData();
 				resetMapSkyData();
 				ExternalSettings.reset();
+				TipBoxManager.reset();
 			},
 			setMapAlias,
 			MemoryManager,
@@ -432704,6 +435796,7 @@ var init_DBServices = __esmMin((() => {
 	init_LuaAliases();
 	init_LuaTableLoader();
 	init_LuaRuntime();
+	init_TipBoxManager();
 	init_OwnerNameResolver();
 	init_EmblemLoader();
 	init_SystemDatabase();
@@ -434211,7 +437304,7 @@ var init_PetInformations$1 = __esmMin((() => {
 	PetInformations_default$1 = ":host {\r\n	width: 280px;\r\n	height: 180px;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n\r\n#PetInformations {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 180px;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n\r\n#PetInformations .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#PetInformations .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n#PetInformations .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 50px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#PetInformations .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n#PetInformations .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n#PetInformations .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#PetInformations .content {\r\n	background-repeat: no-repeat;\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#PetInformations .title_name {\r\n	position: absolute;\r\n	top: 5px;\r\n	left: 100px;\r\n}\r\n#PetInformations .name {\r\n	position: absolute;\r\n	top: 5px;\r\n	left: 150px;\r\n	border: none;\r\n	background-color: #eee;\r\n	margin: 0px;\r\n	width: 70px;\r\n	color: black;\r\n}\r\n\r\n#PetInformations .modify {\r\n	position: absolute;\r\n	background-color: grey;\r\n	top: 5px;\r\n	right: 5px;\r\n	border: 0;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n#PetInformations .name.disabled {\r\n	color: black;\r\n	text-shadow: 1px 1px 0px #00ff00;\r\n	background-color: transparent;\r\n}\r\n#PetInformations .modify.disabled {\r\n	display: none;\r\n}\r\n\r\n#PetInformations .title_level {\r\n	position: absolute;\r\n	top: 30px;\r\n	left: 100px;\r\n}\r\n#PetInformations .level {\r\n	position: absolute;\r\n	top: 30px;\r\n	left: 150px;\r\n}\r\n\r\n#PetInformations .title_hunger {\r\n	position: absolute;\r\n	top: 55px;\r\n	left: 100px;\r\n}\r\n#PetInformations .hunger {\r\n	position: absolute;\r\n	top: 55px;\r\n	left: 150px;\r\n}\r\n\r\n#PetInformations .title_intimacy {\r\n	position: absolute;\r\n	top: 75px;\r\n	left: 100px;\r\n}\r\n#PetInformations .intimacy {\r\n	position: absolute;\r\n	top: 75px;\r\n	left: 150px;\r\n}\r\n\r\n#PetInformations .title_accessory {\r\n	position: absolute;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n#PetInformations .accessory {\r\n	position: absolute;\r\n	top: 120px;\r\n	left: 100px;\r\n}\r\n#PetInformations .feeding {\r\n	position: absolute;\r\n	top: 140px;\r\n	left: 100px;\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n#PetInformations .feeding .pet_auto_feed {\r\n	width: 10px;\r\n	height: 12px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	margin-left: 5px;\r\n}\r\n\r\n#PetInformations .command {\r\n	position: absolute;\r\n	top: 27px;\r\n	right: 5px;\r\n	width: 105px;\r\n}\r\n";
 }));
 // src/UI/Components/PetInformations/PetInformations.js
-var PetInformations, _preferences$18, petAutoFeeding, PetInformations_default;
+var PetInformations, _preferences$19, petAutoFeeding, PetInformations_default;
 var init_PetInformations = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -434226,7 +437319,7 @@ var init_PetInformations = __esmMin((() => {
 	PetInformations = new GUIComponent("PetInformations", PetInformations_default$1);
 	PetInformations.render = () => PetInformations_default$2;
 	PetInformations.captureKeyEvents = true;
-	_preferences$18 = Preferences.get("PetInformations", {
+	_preferences$19 = Preferences.get("PetInformations", {
 		x: 100,
 		y: 200,
 		show: true
@@ -434288,18 +437381,18 @@ var init_PetInformations = __esmMin((() => {
 			const feeding = root.querySelector(".feeding");
 			if (feeding) feeding.style.display = "none";
 		}
-		if (!_preferences$18.show) this._host.style.display = "none";
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$18.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$18.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
+		if (!_preferences$19.show) this._host.style.display = "none";
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$19.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$19.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
 	};
 	/**
 	* Once remove from body, save user preferences
 	*/
 	PetInformations.onRemove = function onRemove() {
-		_preferences$18.show = this._host.style.display !== "none";
-		_preferences$18.y = parseInt(this._host.style.top, 10);
-		_preferences$18.x = parseInt(this._host.style.left, 10);
-		_preferences$18.save();
+		_preferences$19.show = this._host.style.display !== "none";
+		_preferences$19.y = parseInt(this._host.style.top, 10);
+		_preferences$19.x = parseInt(this._host.style.left, 10);
+		_preferences$19.save();
 	};
 	/**
 	* Process shortcut
@@ -434551,7 +437644,7 @@ function onTrade() {
 /**
 * Drop from inventory to trade
 */
-function onDrop$7(event) {
+function onDrop$8(event) {
 	let data;
 	try {
 		data = JSON.parse(event.dataTransfer ? event.dataTransfer.getData("Text") : event.originalEvent.dataTransfer.getData("Text"));
@@ -434679,7 +437772,7 @@ var init_Trade$1 = __esmMin((() => {
 		root.addEventListener("mousedown", (e) => {
 			if (e.target.closest && e.target.closest(".disabled")) e.stopImmediatePropagation();
 		});
-		this._host.addEventListener("drop", (e) => onDrop$7(e));
+		this._host.addEventListener("drop", (e) => onDrop$8(e));
 		this._host.addEventListener("dragover", (e) => {
 			e.preventDefault();
 			e.stopImmediatePropagation();
@@ -435776,6 +438869,7 @@ var vec4$6, _pos$6, _size$6, Cast;
 var init_EntityCast = __esmMin((() => {
 	init_gl_matrix();
 	init_EntityOverlay();
+	init_MouseEventHandler();
 	vec4$6 = gl_matrix_default.vec4;
 	_pos$6 = /* @__PURE__ */ new Float32Array(4);
 	_size$6 = /* @__PURE__ */ new Float32Array(2);
@@ -435787,13 +438881,32 @@ var init_EntityCast = __esmMin((() => {
 			this.display = false;
 			this.color = "#00FF00";
 			this.onComplete = null;
-			this.canvas = document.createElement("canvas");
-			this.canvas.className = "entity-cast";
-			this.ctx = this.canvas.getContext("2d");
-			this.canvas.style.position = "absolute";
-			this.canvas.style.zIndex = 1;
-			this.canvas.width = 60;
-			this.canvas.height = 6;
+			this._canvas = null;
+			this._ctx = null;
+			this._lastX = NaN;
+			this._lastY = NaN;
+		}
+		_ensureCanvas() {
+			if (!this._canvas) {
+				const canvas = document.createElement("canvas");
+				canvas.className = "entity-cast";
+				canvas.style.position = "absolute";
+				canvas.style.top = "0px";
+				canvas.style.left = "0px";
+				canvas.style.zIndex = 1;
+				canvas.width = 60;
+				canvas.height = 6;
+				this._canvas = canvas;
+				this._ctx = canvas.getContext("2d");
+			}
+			return this._canvas;
+		}
+		get canvas() {
+			return this._ensureCanvas();
+		}
+		get ctx() {
+			this._ensureCanvas();
+			return this._ctx;
 		}
 		/**
 		* Set a progressbar
@@ -435812,7 +438925,9 @@ var init_EntityCast = __esmMin((() => {
 		remove() {
 			this.percent = -1;
 			this.display = false;
-			this.canvas.remove();
+			this._lastX = NaN;
+			this._lastY = NaN;
+			if (this._canvas) this._canvas.remove();
 		}
 		/**
 		* Clean up memory
@@ -435843,7 +438958,7 @@ var init_EntityCast = __esmMin((() => {
 		* @param {mat4} matrix
 		*/
 		render(matrix) {
-			const canvas = this.canvas;
+			const canvas = this._ensureCanvas();
 			const percent = +((Date.now() - this.tick) / this.delay).toFixed(2);
 			if (percent >= 1) {
 				this.remove();
@@ -435861,14 +438976,19 @@ var init_EntityCast = __esmMin((() => {
 			_pos$6[1] = 90 / 35;
 			_pos$6[2] = 0;
 			_pos$6[3] = 1;
-			_size$6[0] = window.innerWidth / 2;
-			_size$6[1] = window.innerHeight / 2;
+			_size$6[0] = (Mouse.screen.width || window.innerWidth) * .5;
+			_size$6[1] = (Mouse.screen.height || window.innerHeight) * .5;
 			vec4$6.transformMat4(_pos$6, _pos$6, matrix);
 			const z = _pos$6[3] === 0 ? 1 : 1 / _pos$6[3];
-			_pos$6[0] = _size$6[0] + Math.round(_size$6[0] * (_pos$6[0] * z));
-			_pos$6[1] = _size$6[1] - Math.round(_size$6[1] * (_pos$6[1] * z));
-			canvas.style.top = (_pos$6[1] | 0) + "px";
-			canvas.style.left = (_pos$6[0] - canvas.width / 2 | 0) + "px";
+			const px = _size$6[0] + Math.round(_size$6[0] * (_pos$6[0] * z));
+			const py = _size$6[1] - Math.round(_size$6[1] * (_pos$6[1] * z));
+			const x = px - canvas.width / 2 | 0;
+			const y = py | 0;
+			if (x !== this._lastX || y !== this._lastY) {
+				this._lastX = x;
+				this._lastY = y;
+				canvas.style.transform = `translate3d(${x}px,${y}px,0)`;
+			}
 			EntityOverlay.append(canvas);
 		}
 	};
@@ -435886,6 +439006,7 @@ var init_EntityLife = __esmMin((() => {
 	init_gl_matrix();
 	init_JobClassification();
 	init_EntityOverlay();
+	init_MouseEventHandler();
 	vec4$5 = gl_matrix_default.vec4;
 	_pos$5 = /* @__PURE__ */ new Float32Array(4);
 	_size$5 = /* @__PURE__ */ new Float32Array(2);
@@ -435898,21 +439019,42 @@ var init_EntityLife = __esmMin((() => {
 			this.sp_max = -1;
 			this.ap_max = -1;
 			this.display = false;
-			this.canvas = document.createElement("canvas");
-			this.canvas.className = "entity-life";
-			this.ctx = this.canvas.getContext("2d");
-			this.canvas.style.position = "absolute";
-			this.canvas.style.zIndex = 1;
+			this._canvas = null;
+			this._ctx = null;
 			this.entity = null;
 			this.hunger = -1;
 			this.hunger_max = -1;
+			this._lastX = NaN;
+			this._lastY = NaN;
+		}
+		_ensureCanvas() {
+			if (!this._canvas) {
+				const canvas = document.createElement("canvas");
+				canvas.className = "entity-life";
+				canvas.style.position = "absolute";
+				canvas.style.top = "0px";
+				canvas.style.left = "0px";
+				canvas.style.zIndex = 1;
+				this._canvas = canvas;
+				this._ctx = canvas.getContext("2d");
+			}
+			return this._canvas;
+		}
+		get canvas() {
+			return this._ensureCanvas();
+		}
+		get ctx() {
+			this._ensureCanvas();
+			return this._ctx;
 		}
 		/**
 		* Remove Life GUI
 		*/
 		remove() {
 			this.display = false;
-			this.canvas.remove();
+			this._lastX = NaN;
+			this._lastY = NaN;
+			if (this._canvas) this._canvas.remove();
 		}
 		/**
 		* Clean Up Life
@@ -435979,23 +439121,29 @@ var init_EntityLife = __esmMin((() => {
 		* @param {mat4} matrix
 		*/
 		render(matrix) {
-			const canvas = this.canvas;
+			const canvas = this._ensureCanvas();
 			_pos$5[0] = 0;
 			_pos$5[1] = 0;
 			_pos$5[2] = 0;
 			_pos$5[3] = 1;
-			_size$5[0] = window.innerWidth / 2;
-			_size$5[1] = window.innerHeight / 2;
+			const vw = Mouse.screen.width || window.innerWidth;
+			const rows = Mouse.screen.height || window.innerHeight;
+			_size$5[0] = vw * .5;
+			_size$5[1] = rows * .5;
 			vec4$5.transformMat4(_pos$5, _pos$5, matrix);
 			const z = _pos$5[3] === 0 ? 1 : 1 / _pos$5[3];
-			_pos$5[0] = Math.trunc(_size$5[0] + _size$5[0] * (_pos$5[0] * z));
-			_pos$5[1] = Math.trunc(_size$5[1] - _size$5[1] * (_pos$5[1] * z));
-			const rows = window.innerHeight;
+			const px = Math.trunc(_size$5[0] + _size$5[0] * (_pos$5[0] * z));
+			let py = Math.trunc(_size$5[1] - _size$5[1] * (_pos$5[1] * z));
 			const distanceScale = _size$5[1] / Math.tan(7.5 * Math.PI / 180) * (z / 5 / 7) / (rows * 1.34 / 768);
-			_pos$5[1] = Math.trunc(Math.trunc(rows * 12 / 480) * distanceScale + _pos$5[1]);
-			if (window.VerticalFlip && window.VerticalFlip.isActive()) _pos$5[1] = window.innerHeight - _pos$5[1];
-			canvas.style.top = (_pos$5[1] | 0) + "px";
-			canvas.style.left = (_pos$5[0] - canvas.width / 2 | 0) + "px";
+			py = Math.trunc(Math.trunc(rows * 12 / 480) * distanceScale + py);
+			if (window.VerticalFlip && window.VerticalFlip.isActive()) py = rows - py;
+			const x = px - canvas.width / 2 | 0;
+			const y = py | 0;
+			if (x !== this._lastX || y !== this._lastY) {
+				this._lastX = x;
+				this._lastY = y;
+				canvas.style.transform = `translate3d(${x}px,${y}px,0)`;
+			}
 			EntityOverlay.append(canvas);
 		}
 	};
@@ -436012,10 +439160,14 @@ function multiShadow(ctx, text, x, y, offsetX, offsetY, blur) {
 	ctx.fillText(text, x, y);
 }
 function cssColor(color) {
+	const cached = _colorCache.get(color);
+	if (cached) return cached;
 	_colorCtx.clearRect(0, 0, 1, 1);
 	_colorCtx.fillStyle = color;
 	_colorCtx.fillRect(0, 0, 1, 1);
-	return _colorCtx.getImageData(0, 0, 1, 1).data;
+	const rgba = new Uint8ClampedArray(_colorCtx.getImageData(0, 0, 1, 1).data);
+	_colorCache.set(color, rgba);
+	return rgba;
 }
 /**
 * @param {string} text
@@ -436076,11 +439228,12 @@ function drawCrispOutlinedText(ctx, text, x, y, color, outline) {
 function Init$6() {
 	this.display = new Display();
 }
-var vec4$4, _pos$4, _size$4, dpr, procCanvas, procCtx, CRISP_THRESHOLD, _crispCanvas, _crispCtx, _colorCtx, _segmenter, _isUglyShadow, Display;
+var vec4$4, _pos$4, _size$4, dpr, procCanvas, procCtx, CRISP_THRESHOLD, _crispCanvas, _crispCtx, _colorCtx, _colorCache, _segmenter, _isUglyShadow, Display;
 var init_EntityDisplay = __esmMin((() => {
 	init_gl_matrix();
 	init_Map();
 	init_EntityOverlay();
+	init_MouseEventHandler();
 	init_Configs();
 	vec4$4 = gl_matrix_default.vec4;
 	_pos$4 = /* @__PURE__ */ new Float32Array(4);
@@ -436098,6 +439251,7 @@ var init_EntityDisplay = __esmMin((() => {
 	_crispCanvas = document.createElement("canvas");
 	_crispCtx = _crispCanvas.getContext("2d", { willReadFrequently: true });
 	_colorCtx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+	_colorCache = /* @__PURE__ */ new Map();
 	_segmenter = typeof Intl !== "undefined" && typeof Intl.Segmenter === "function" ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : null;
 	_isUglyShadow = (function isUglyGPUShadow() {
 		const fontSize = 12 * dpr;
@@ -436149,11 +439303,34 @@ var init_EntityDisplay = __esmMin((() => {
 			this.gifEmblem = null;
 			this.emblemY = 0;
 			this.display = false;
-			this.canvas = document.createElement("canvas");
-			this.canvas.className = "entity-display";
-			this.ctx = this.canvas.getContext("2d");
-			this.canvas.style.position = "absolute";
-			this.canvas.style.zIndex = 1;
+			this._canvas = null;
+			this._ctx = null;
+			this._dirty = false;
+			this._pendingStyle = this.STYLE.DEFAULT;
+			this._lastX = NaN;
+			this._lastY = NaN;
+			this._lastW = 0;
+			this._lastH = 0;
+		}
+		_ensureCanvas() {
+			if (!this._canvas) {
+				const canvas = document.createElement("canvas");
+				canvas.className = "entity-display";
+				canvas.style.position = "absolute";
+				canvas.style.top = "0px";
+				canvas.style.left = "0px";
+				canvas.style.zIndex = 1;
+				this._canvas = canvas;
+				this._ctx = canvas.getContext("2d");
+			}
+			return this._canvas;
+		}
+		get canvas() {
+			return this._ensureCanvas();
+		}
+		get ctx() {
+			this._ensureCanvas();
+			return this._ctx;
 		}
 		/**
 		* Set emblem image and optional animated canvas (GIF)
@@ -436169,13 +439346,16 @@ var init_EntityDisplay = __esmMin((() => {
 		*/
 		add() {
 			this.display = true;
+			if (this._dirty) this._redraw(this._pendingStyle);
 		}
 		/**
 		* Remove GUI from html
 		*/
 		remove() {
-			this.canvas.remove();
+			if (this._canvas) this._canvas.remove();
 			this.display = false;
+			this._lastX = NaN;
+			this._lastY = NaN;
 		}
 		/**
 		* Clean it (remove informations)
@@ -436184,12 +439364,27 @@ var init_EntityDisplay = __esmMin((() => {
 			this.remove();
 		}
 		/**
-		* Update the display
-		* @param {string} color
+		* Update the display (deferred when not visible to avoid rasterizing off-hover nameplates)
+		* @param {number} style
 		* @see docs/reference/guild/nameplate-emblem.md
 		*/
 		update(style) {
 			style = style || this.STYLE.DEFAULT;
+			this._pendingStyle = style;
+			if (!this.display) {
+				this._dirty = true;
+				return;
+			}
+			this._redraw(style);
+		}
+		/**
+		* Rasterize the nameplate onto its canvas
+		* @param {number} style
+		*/
+		_redraw(style) {
+			this._dirty = false;
+			style = style || this.STYLE.DEFAULT;
+			this._ensureCanvas();
 			const lines = new Array(2);
 			const fontSize = 12 * dpr;
 			const ctx = this.ctx;
@@ -436271,6 +439466,8 @@ var init_EntityDisplay = __esmMin((() => {
 		* @see docs/reference/guild/nameplate-emblem.md
 		*/
 		render(matrix) {
+			if (this._dirty) this._redraw(this._pendingStyle);
+			const canvas = this._ensureCanvas();
 			if (this.gifEmblem) {
 				const now = Date.now();
 				const currentFrameIndex = this.gifEmblem.currentFrame || 0;
@@ -436284,28 +439481,38 @@ var init_EntityDisplay = __esmMin((() => {
 					this.gifEmblem.currentFrame = (this.gifEmblem.currentFrame + 1) % total;
 					const col = this.gifEmblem.currentFrame % fpr;
 					const row = Math.floor(this.gifEmblem.currentFrame / fpr);
-					this.ctx.save();
-					this.ctx.setTransform(1, 0, 0, 1, 0, 0);
-					this.ctx.clearRect(0, this.emblemY, 24 * dpr, 24 * dpr);
-					this.ctx.restore();
-					this.ctx.drawImage(this.gifEmblem, col * fw, row * fh, fw, fh, 0, this.emblemY, 24 * dpr, 24 * dpr);
+					this._ctx.save();
+					this._ctx.setTransform(1, 0, 0, 1, 0, 0);
+					this._ctx.clearRect(0, this.emblemY, 24 * dpr, 24 * dpr);
+					this._ctx.restore();
+					this._ctx.drawImage(this.gifEmblem, col * fw, row * fh, fw, fh, 0, this.emblemY, 24 * dpr, 24 * dpr);
 				}
 			}
-			const canvas = this.canvas;
 			_pos$4[0] = 0;
 			_pos$4[1] = -.5;
 			_pos$4[2] = 0;
 			_pos$4[3] = 1;
-			_size$4[0] = window.innerWidth / 2;
-			_size$4[1] = window.innerHeight / 2;
+			_size$4[0] = (Mouse.screen.width || window.innerWidth) * .5;
+			_size$4[1] = (Mouse.screen.height || window.innerHeight) * .5;
 			vec4$4.transformMat4(_pos$4, _pos$4, matrix);
 			const z = _pos$4[3] === 0 ? 1 : 1 / _pos$4[3];
-			_pos$4[0] = _size$4[0] + Math.round(_size$4[0] * (_pos$4[0] * z));
-			_pos$4[1] = _size$4[1] - Math.round(_size$4[1] * (_pos$4[1] * z));
-			canvas.style.top = (_pos$4[1] + 13 | 0) + "px";
-			canvas.style.left = (_pos$4[0] - canvas.width / dpr / 2 | 0) + "px";
-			canvas.style.width = canvas.width / dpr + "px";
-			canvas.style.height = canvas.height / dpr + "px";
+			const px = _size$4[0] + Math.round(_size$4[0] * (_pos$4[0] * z));
+			const py = _size$4[1] - Math.round(_size$4[1] * (_pos$4[1] * z));
+			const cssW = canvas.width / dpr;
+			const cssH = canvas.height / dpr;
+			if (cssW !== this._lastW || cssH !== this._lastH) {
+				this._lastW = cssW;
+				this._lastH = cssH;
+				canvas.style.width = cssW + "px";
+				canvas.style.height = cssH + "px";
+			}
+			const x = px - cssW / 2 | 0;
+			const y = py + 13 | 0;
+			if (x !== this._lastX || y !== this._lastY) {
+				this._lastX = x;
+				this._lastY = y;
+				canvas.style.transform = `translate3d(${x}px,${y}px,0)`;
+			}
 			EntityOverlay.append(canvas);
 		}
 	};
@@ -436335,6 +439542,7 @@ var init_EntityDialog = __esmMin((() => {
 	init_gl_matrix();
 	init_Events();
 	init_EntityOverlay();
+	init_MouseEventHandler();
 	vec4$3 = gl_matrix_default.vec4;
 	_pos$3 = /* @__PURE__ */ new Float32Array(4);
 	_size$3 = /* @__PURE__ */ new Float32Array(2);
@@ -436344,11 +439552,30 @@ var init_EntityDialog = __esmMin((() => {
 			this.tick = 0;
 			this.timeout = null;
 			this.display = false;
-			this.canvas = document.createElement("canvas");
-			this.canvas.className = "entity-dialog";
-			this.ctx = this.canvas.getContext("2d");
-			this.canvas.style.position = "absolute";
-			this.canvas.style.zIndex = 1;
+			this._canvas = null;
+			this._ctx = null;
+			this._lastX = NaN;
+			this._lastY = NaN;
+		}
+		_ensureCanvas() {
+			if (!this._canvas) {
+				const canvas = document.createElement("canvas");
+				canvas.className = "entity-dialog";
+				canvas.style.position = "absolute";
+				canvas.style.top = "0px";
+				canvas.style.left = "0px";
+				canvas.style.zIndex = 1;
+				this._canvas = canvas;
+				this._ctx = canvas.getContext("2d");
+			}
+			return this._canvas;
+		}
+		get canvas() {
+			return this._ensureCanvas();
+		}
+		get ctx() {
+			this._ensureCanvas();
+			return this._ctx;
 		}
 		/**
 		* Add a message
@@ -436407,9 +439634,11 @@ var init_EntityDialog = __esmMin((() => {
 				Events.clearTimeout(this.timeout);
 				this.timeout = null;
 			}
-			this.canvas.remove();
+			if (this._canvas) this._canvas.remove();
 			this.display = false;
 			this.text = "";
+			this._lastX = NaN;
+			this._lastY = NaN;
 		}
 		/**
 		* Clean up dialog
@@ -436421,19 +439650,24 @@ var init_EntityDialog = __esmMin((() => {
 		* Rendering dialog box
 		*/
 		render(matrix) {
-			const canvas = this.canvas;
+			const canvas = this._ensureCanvas();
 			_pos$3[0] = 0;
 			_pos$3[1] = 90 / 35;
 			_pos$3[2] = 0;
 			_pos$3[3] = 1;
-			_size$3[0] = window.innerWidth / 2;
-			_size$3[1] = window.innerHeight / 2;
+			_size$3[0] = (Mouse.screen.width || window.innerWidth) * .5;
+			_size$3[1] = (Mouse.screen.height || window.innerHeight) * .5;
 			vec4$3.transformMat4(_pos$3, _pos$3, matrix);
 			const z = _pos$3[3] === 0 ? 1 : 1 / _pos$3[3];
-			_pos$3[0] = _size$3[0] + Math.round(_size$3[0] * (_pos$3[0] * z));
-			_pos$3[1] = _size$3[1] - Math.round(_size$3[1] * (_pos$3[1] * z));
-			canvas.style.top = (_pos$3[1] - canvas.height - 2 | 0) + "px";
-			canvas.style.left = (_pos$3[0] - canvas.width / 2 | 0) + "px";
+			const px = _size$3[0] + Math.round(_size$3[0] * (_pos$3[0] * z));
+			const py = _size$3[1] - Math.round(_size$3[1] * (_pos$3[1] * z));
+			const x = px - canvas.width / 2 | 0;
+			const y = py - canvas.height - 2 | 0;
+			if (x !== this._lastX || y !== this._lastY) {
+				this._lastX = x;
+				this._lastY = y;
+				canvas.style.transform = `translate3d(${x}px,${y}px,0)`;
+			}
 			EntityOverlay.append(canvas);
 		}
 	};
@@ -437627,6 +440861,14 @@ var init_EntityRoom$1 = __esmMin((() => {
 	*/
 	EntityRoom.needFocus = false;
 	/**
+	* @var {boolean} no scrollable regions inside EntityRoom (skips staggered getComputedStyle + MutationObserver)
+	*/
+	EntityRoom.hasScrollbars = false;
+	/**
+	* @var {boolean} avoid redundant document.body attach/detach during prepare()
+	*/
+	EntityRoom.prepareDetached = true;
+	/**
 	* Initialize events
 	*/
 	EntityRoom.init = function init() {};
@@ -437718,15 +440960,19 @@ var init_EntityRoom$1 = __esmMin((() => {
 function Init$3() {
 	this.room = new Room(this);
 }
-var vec4$2, _pos$2, _size$2, Room;
+var vec4$2, _pos$2, _size$2, ROOM_HALF_WIDTH, MAX_NODE_POOL, _nodePool, Room;
 var init_EntityRoom = __esmMin((() => {
 	init_gl_matrix();
 	init_Client();
 	init_DBManager();
+	init_MouseEventHandler();
 	init_EntityRoom$1();
 	vec4$2 = gl_matrix_default.vec4;
 	_pos$2 = /* @__PURE__ */ new Float32Array(4);
 	_size$2 = /* @__PURE__ */ new Float32Array(2);
+	ROOM_HALF_WIDTH = 70;
+	MAX_NODE_POOL = 128;
+	_nodePool = [];
 	Room = class Room {
 		/**
 		* Constants
@@ -437755,6 +441001,9 @@ var init_EntityRoom = __esmMin((() => {
 			this.title = "";
 			this.count = 0;
 			this.limit = 0;
+			this._lastX = NaN;
+			this._lastY = NaN;
+			this._gen = 0;
 		}
 		/**
 		* Create a room
@@ -437766,6 +441015,9 @@ var init_EntityRoom = __esmMin((() => {
 		*/
 		create(title, id, type, clickable) {
 			const self = this;
+			const gen = ++this._gen;
+			this._lastX = NaN;
+			this._lastY = NaN;
 			function init() {
 				let filename = "chat_open";
 				switch (type) {
@@ -437784,22 +441036,29 @@ var init_EntityRoom = __esmMin((() => {
 				self.id = id;
 				self.node.onEnter = clickable ? self.owner.onRoomEnter.bind(self.owner) : null;
 				Client.loadFile(DB.INTERFACE_PATH + filename + ".bmp", function(url) {
+					if (self._gen !== gen || !self.node) return;
 					self.display = true;
-					if (self.node) {
-						self.node.setTitle(title, url);
-						self.updateHighlight();
-					}
+					self.node.setTitle(title, url);
+					self.updateHighlight();
 				});
 			}
+			if (!this.node && _nodePool.length > 0) this.node = _nodePool.pop();
 			if (this.node) {
 				init();
 				this.node.append();
+				const ui = this.node.ui[0];
+				ui.style.top = "0px";
+				ui.style.left = "0px";
+				ui.style.display = this.owner.culled ? "none" : "";
 				return;
 			}
 			this.node = EntityRoom_default.clone("EntityRoom", true);
 			this.node.init = init;
 			this.node.append();
-			if (this.owner.culled) this.node.ui[0].style.display = "none";
+			const ui = this.node.ui[0];
+			ui.style.top = "0px";
+			ui.style.left = "0px";
+			if (this.owner.culled) ui.style.display = "none";
 		}
 		/**
 		* Draw a shop's title yellow while the store search points to its vendor
@@ -437814,15 +441073,25 @@ var init_EntityRoom = __esmMin((() => {
 		* Remove Room
 		*/
 		remove() {
+			this._gen++;
 			this.display = false;
+			this._lastX = NaN;
+			this._lastY = NaN;
 			if (this.node) this.node.remove();
 		}
 		/**
 		* Clean Room
 		*/
 		clean() {
+			const node = this.node;
 			this.remove();
 			this.node = null;
+			if (node && node.__loaded && _nodePool.length < MAX_NODE_POOL) {
+				node.onEnter = null;
+				node.init = null;
+				node.setHighlight(false);
+				_nodePool.push(node);
+			}
 		}
 		/**
 		* Rendering Room
@@ -437835,14 +441104,19 @@ var init_EntityRoom = __esmMin((() => {
 			_pos$2[1] = 120 / 35;
 			_pos$2[2] = 0;
 			_pos$2[3] = 1;
-			_size$2[0] = window.innerWidth / 2;
-			_size$2[1] = window.innerHeight / 2;
+			_size$2[0] = (Mouse.screen.width || window.innerWidth) * .5;
+			_size$2[1] = (Mouse.screen.height || window.innerHeight) * .5;
 			vec4$2.transformMat4(_pos$2, _pos$2, matrix);
 			const z = _pos$2[3] === 0 ? 1 : 1 / _pos$2[3];
-			_pos$2[0] = _size$2[0] + Math.round(_size$2[0] * (_pos$2[0] * z));
-			_pos$2[1] = _size$2[1] - Math.round(_size$2[1] * (_pos$2[1] * z));
-			ui.style.top = (_pos$2[1] | 0) + "px";
-			ui.style.left = (_pos$2[0] - ui.clientWidth / 2 | 0) + "px";
+			const px = _size$2[0] + Math.round(_size$2[0] * (_pos$2[0] * z));
+			const py = _size$2[1] - Math.round(_size$2[1] * (_pos$2[1] * z));
+			const x = px - ROOM_HALF_WIDTH | 0;
+			const y = py | 0;
+			if (x !== this._lastX || y !== this._lastY) {
+				this._lastX = x;
+				this._lastY = y;
+				ui.style.transform = `translate3d(${x}px,${y}px,0)`;
+			}
 		}
 	};
 }));
@@ -438978,6 +442252,7 @@ var vec4$1, _pos$1, _size$1, Emblem;
 var init_EntityEmblem = __esmMin((() => {
 	init_gl_matrix();
 	init_EntityOverlay();
+	init_MouseEventHandler();
 	vec4$1 = gl_matrix_default.vec4;
 	_pos$1 = /* @__PURE__ */ new Float32Array(4);
 	_size$1 = /* @__PURE__ */ new Float32Array(2);
@@ -438985,19 +442260,40 @@ var init_EntityEmblem = __esmMin((() => {
 		constructor() {
 			this.emblem = null;
 			this.display = false;
-			this.canvas = document.createElement("canvas");
-			this.canvas.className = "entity-emblem";
-			this.ctx = this.canvas.getContext("2d");
-			this.canvas.style.position = "absolute";
-			this.canvas.style.zIndex = 1;
+			this._canvas = null;
+			this._ctx = null;
 			this.entity = null;
+			this._lastX = NaN;
+			this._lastY = NaN;
+		}
+		_ensureCanvas() {
+			if (!this._canvas) {
+				const canvas = document.createElement("canvas");
+				canvas.className = "entity-emblem";
+				canvas.style.position = "absolute";
+				canvas.style.top = "0px";
+				canvas.style.left = "0px";
+				canvas.style.zIndex = 1;
+				this._canvas = canvas;
+				this._ctx = canvas.getContext("2d");
+			}
+			return this._canvas;
+		}
+		get canvas() {
+			return this._ensureCanvas();
+		}
+		get ctx() {
+			this._ensureCanvas();
+			return this._ctx;
 		}
 		/**
 		* Remove Emblem GUI
 		*/
 		remove() {
 			this.display = false;
-			this.canvas.remove();
+			this._lastX = NaN;
+			this._lastY = NaN;
+			if (this._canvas) this._canvas.remove();
 		}
 		/**
 		* Clean Up Emblem
@@ -439021,19 +442317,24 @@ var init_EntityEmblem = __esmMin((() => {
 		* @param {mat4} matrix
 		*/
 		render(matrix) {
-			const canvas = this.canvas;
+			const canvas = this._ensureCanvas();
 			_pos$1[0] = 0;
 			_pos$1[1] = 4;
 			_pos$1[2] = 0;
 			_pos$1[3] = 1;
-			_size$1[0] = window.innerWidth / 2;
-			_size$1[1] = window.innerHeight / 2;
+			_size$1[0] = (Mouse.screen.width || window.innerWidth) * .5;
+			_size$1[1] = (Mouse.screen.height || window.innerHeight) * .5;
 			vec4$1.transformMat4(_pos$1, _pos$1, matrix);
 			const z = _pos$1[3] === 0 ? 1 : 1 / _pos$1[3];
-			_pos$1[0] = _size$1[0] + Math.round(_size$1[0] * (_pos$1[0] * z));
-			_pos$1[1] = _size$1[1] - Math.round(_size$1[1] * (_pos$1[1] * z));
-			canvas.style.top = (_pos$1[1] | 0) + "px";
-			canvas.style.left = (_pos$1[0] - canvas.width / 2 | 0) + "px";
+			const px = _size$1[0] + Math.round(_size$1[0] * (_pos$1[0] * z));
+			const py = _size$1[1] - Math.round(_size$1[1] * (_pos$1[1] * z));
+			const x = px - canvas.width / 2 | 0;
+			const y = py | 0;
+			if (x !== this._lastX || y !== this._lastY) {
+				this._lastX = x;
+				this._lastY = y;
+				canvas.style.transform = `translate3d(${x}px,${y}px,0)`;
+			}
 			EntityOverlay.append(canvas);
 		}
 	};
@@ -439068,6 +442369,7 @@ var init_EntityBattleMark = __esmMin((() => {
 	init_DBManager();
 	init_Client();
 	init_EntityOverlay();
+	init_MouseEventHandler();
 	vec4 = gl_matrix_default.vec4;
 	_pos = /* @__PURE__ */ new Float32Array(4);
 	MARK = "ÀüÀåÀûÇ¥½Ã.bmp";
@@ -439077,17 +442379,31 @@ var init_EntityBattleMark = __esmMin((() => {
 	BattleMark = class {
 		constructor() {
 			this.display = false;
-			this.canvas = document.createElement("img");
-			this.canvas.className = "entity-battlemark";
-			Object.assign(this.canvas.style, {
-				position: "absolute",
-				width: "24px",
-				height: "24px",
-				zIndex: 1
-			});
-			this.canvas.width = SIZE;
-			this.canvas.height = SIZE;
+			this._canvas = null;
 			this.entity = null;
+			this._lastX = NaN;
+			this._lastY = NaN;
+		}
+		_ensureCanvas() {
+			if (!this._canvas) {
+				const img = document.createElement("img");
+				img.className = "entity-battlemark";
+				Object.assign(img.style, {
+					position: "absolute",
+					top: "0px",
+					left: "0px",
+					width: "24px",
+					height: "24px",
+					zIndex: 1
+				});
+				img.width = SIZE;
+				img.height = SIZE;
+				this._canvas = img;
+			}
+			return this._canvas;
+		}
+		get canvas() {
+			return this._ensureCanvas();
 		}
 		/**
 		* Show it (another team) or take it away (our team)
@@ -439102,7 +442418,7 @@ var init_EntityBattleMark = __esmMin((() => {
 			if (this.display) return;
 			this.display = true;
 			loadMark((url) => {
-				this.canvas.src = url;
+				if (this.display) this._ensureCanvas().src = url;
 			});
 		}
 		/**
@@ -439110,7 +442426,9 @@ var init_EntityBattleMark = __esmMin((() => {
 		*/
 		remove() {
 			this.display = false;
-			this.canvas.remove();
+			this._lastX = NaN;
+			this._lastY = NaN;
+			if (this._canvas) this._canvas.remove();
 		}
 		/**
 		* Clean up (the entity leaves)
@@ -439124,24 +442442,29 @@ var init_EntityBattleMark = __esmMin((() => {
 		* @param {mat4} matrix
 		*/
 		render(matrix) {
+			const canvas = this._ensureCanvas();
 			_pos[0] = 0;
 			_pos[1] = 0;
 			_pos[2] = 0;
 			_pos[3] = 1;
-			const halfWidth = window.innerWidth / 2;
-			const halfHeight = window.innerHeight / 2;
+			const vw = Mouse.screen.width || window.innerWidth;
+			const rows = Mouse.screen.height || window.innerHeight;
+			const halfWidth = vw * .5;
+			const halfHeight = rows * .5;
 			vec4.transformMat4(_pos, _pos, matrix);
 			const z = _pos[3] === 0 ? 1 : 1 / _pos[3];
 			const screenX = Math.trunc(halfWidth + halfWidth * (_pos[0] * z));
 			const screenY = Math.trunc(halfHeight - halfHeight * (_pos[1] * z));
-			const rows = window.innerHeight;
 			const distanceScale = halfHeight / Math.tan(7.5 * Math.PI / 180) * (z / 5 / 7) / (rows * 1.34 / 768);
-			const x = screenX - SIZE / 2;
+			const x = screenX - SIZE / 2 | 0;
 			let y = Math.trunc(screenY - Math.trunc(rows * 100 / 480) * distanceScale);
 			if (window.VerticalFlip && window.VerticalFlip.isActive()) y = rows - y - SIZE;
-			this.canvas.style.left = x + "px";
-			this.canvas.style.top = y + "px";
-			EntityOverlay.append(this.canvas);
+			if (x !== this._lastX || y !== this._lastY) {
+				this._lastX = x;
+				this._lastY = y;
+				canvas.style.transform = `translate3d(${x}px,${y}px,0)`;
+			}
+			EntityOverlay.append(canvas);
 		}
 	};
 }));
@@ -440088,12 +443411,12 @@ function setCulled(entity, culled) {
 	if (entity.culled === culled) return;
 	entity.culled = culled;
 	const display = culled ? "none" : "";
-	entity.life.canvas.style.display = display;
-	entity.emblem.canvas.style.display = display;
-	entity.battleMark.canvas.style.display = display;
-	entity.display.canvas.style.display = display;
-	entity.dialog.canvas.style.display = display;
-	entity.cast.canvas.style.display = display;
+	if (entity.life._canvas) entity.life._canvas.style.display = display;
+	if (entity.emblem._canvas) entity.emblem._canvas.style.display = display;
+	if (entity.battleMark._canvas) entity.battleMark._canvas.style.display = display;
+	if (entity.display._canvas) entity.display._canvas.style.display = display;
+	if (entity.dialog._canvas) entity.dialog._canvas.style.display = display;
+	if (entity.cast._canvas) entity.cast._canvas.style.display = display;
 	if (entity.room.node) entity.room.node.ui[0].style.display = display;
 }
 /**
@@ -440103,10 +443426,12 @@ function setCulled(entity, culled) {
 function cull() {
 	const culling = getCulling();
 	let culledToProcess = null;
+	let culledCount = 0;
 	for (let i = 0, count = _list.length; i < count; ++i) {
 		const entity = _list[i];
 		setCulled(entity, isCulled(culling, entity));
 		if (entity.culled) {
+			culledCount++;
 			const isPlayerCompanion = entity.GID > 0 && (entity.GID === SessionStorage_default.homunId || entity.GID === SessionStorage_default.mercId);
 			const hasPendingDamage = entity.willBeDead || entity.damageQueue && entity.damageQueue.length > 0;
 			const isHurt = entity.action === entity.ACTION.HURT;
@@ -440115,6 +443440,11 @@ function cull() {
 				culledToProcess.push(entity);
 			}
 		}
+	}
+	if (PerfProbe.enabled) {
+		PerfProbe.set(PerfProbe.COUNTER.ENTITIES_TOTAL, _list.length);
+		PerfProbe.set(PerfProbe.COUNTER.ENTITIES_CULLED, culledCount);
+		if (EntityOverlay.layer) PerfProbe.set(PerfProbe.COUNTER.DOM_OVERLAY_NODES, EntityOverlay.layer.childElementCount);
 	}
 	if (culledToProcess) for (let i = 0, count = culledToProcess.length; i < count; ++i) {
 		const entity = culledToProcess[i];
@@ -440135,24 +443465,33 @@ function cull() {
 */
 function render$5(gl, modelView, projection, fog, renderEffects) {
 	const tick = Date.now();
+	const perfOn = PerfProbe.enabled;
 	if (!_list.length) {
 		EntityComposer.endFrame(gl);
 		return;
 	}
 	_renderFrameCounter++;
 	if (_renderSortDirty || (GraphicsSettings.performanceMode ? _renderFrameCounter >= 6 : _renderFrameCounter >= 3)) {
+		const sortT0 = perfOn ? performance.now() : 0;
 		_list.sort(sort);
+		if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_SORT, sortT0);
 		_renderSortDirty = false;
 		_renderFrameCounter = 0;
 		_pickSortDirty = true;
 	}
+	const bindT0 = perfOn ? performance.now() : 0;
 	SpriteRenderer.bind3DContext(gl, modelView, projection, fog);
 	SpriteRenderer.beginBatch(gl);
+	if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_BIND, bindT0);
 	try {
 		renderList(modelView, projection, renderEffects, tick);
 	} finally {
+		const flushT0 = perfOn ? performance.now() : 0;
 		SpriteRenderer.endBatch();
+		if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_FLUSH, flushT0);
+		const compEndT0 = perfOn ? performance.now() : 0;
 		EntityComposer.endFrame(gl);
+		if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_COMPOSER_END, compEndT0);
 	}
 	SpriteRenderer.unbind(gl);
 }
@@ -440160,7 +443499,9 @@ function render$5(gl, modelView, projection, fog, renderEffects) {
 * The entity loop of render()
 */
 function renderList(modelView, projection, renderEffects, tick) {
+	const perfOn = PerfProbe.enabled;
 	let i, count;
+	let rendered = 0;
 	for (i = 0, count = _list.length; i < count; ++i) if (_list[i].objecttype != _list[i].constructor.TYPE_EFFECT && !renderEffects || _list[i].objecttype == _list[i].constructor.TYPE_EFFECT && renderEffects) {
 		if (_list[i].remove_tick && _list[i].remove_tick + _list[i].remove_delay < tick) {
 			const entityFocus = getFocusEntity();
@@ -440180,8 +443521,10 @@ function renderList(modelView, projection, renderEffects, tick) {
 			continue;
 		}
 		if (_list[i].culled) continue;
-		_list[i].render(modelView, projection);
+		_list[i].render(modelView, projection, tick);
+		rendered++;
 	}
+	if (perfOn) PerfProbe.inc(renderEffects ? PerfProbe.COUNTER.EFFECT_ENTITIES_RENDERED : PerfProbe.COUNTER.ENTITIES_RENDERED, rendered);
 }
 /**
 * Intersect Entities
@@ -440191,8 +443534,10 @@ function intersect() {
 	let entity;
 	if (!_list.length) return;
 	if (_pickSortDirty || _lastSupportPriority !== _supportPriority) {
+		const sortT0 = PerfProbe.enabled ? performance.now() : 0;
 		_pickList = _list.slice();
 		_pickList.sort(sortByPriority);
+		if (PerfProbe.enabled) PerfProbe.endPhase(PerfProbe.PHASE.ENT_PICK_SORT, sortT0);
 		_pickSortDirty = false;
 		_lastSupportPriority = _supportPriority;
 	}
@@ -440324,7 +443669,9 @@ var init_EntityManager = __esmMin((() => {
 	init_Altitude$1();
 	init_GR2ModelRenderer();
 	init_EntityComposer();
+	init_EntityOverlay();
 	init_StatusState();
+	init_PerfProbe();
 	_list = [];
 	_releaseEffects = null;
 	_gidMap = /* @__PURE__ */ new Map();
@@ -440405,6 +443752,7 @@ function bindMouseEvents() {
 		"select",
 		"textarea",
 		".item-link",
+		".tip-link",
 		".draggable",
 		".ro-custom-scrollbar",
 		".ro-custom-scrollbar *"
@@ -441434,6 +444782,7 @@ function setupShadowCursorEvents(component) {
 		"textarea",
 		".checkbox",
 		".item-link",
+		".tip-link",
 		".draggable",
 		".ro-custom-scrollbar",
 		".ro-custom-scrollbar *"
@@ -441901,7 +445250,24 @@ var init_UIProxy = __esmMin((() => {
 	};
 }));
 // src/UI/GUIComponent.js
-var GUIComponent;
+function getCommonStyleSheet() {
+	if (!_commonStyleSheet) {
+		_commonStyleSheet = new CSSStyleSheet();
+		_commonStyleSheet.replaceSync(Common_default$1);
+	}
+	return _commonStyleSheet;
+}
+function getComponentStyleSheet(cssText) {
+	if (!cssText) return null;
+	let sheet = _componentStyleSheets.get(cssText);
+	if (!sheet) {
+		sheet = new CSSStyleSheet();
+		sheet.replaceSync(cssText);
+		_componentStyleSheets.set(cssText, sheet);
+	}
+	return sheet;
+}
+var _supportsAdoptedSheets, _commonStyleSheet, _componentStyleSheets, GUIComponent;
 var init_GUIComponent = __esmMin((() => {
 	init_Common$1();
 	init_ButtonTooltip();
@@ -441915,6 +445281,9 @@ var init_GUIComponent = __esmMin((() => {
 	init_Scrollbars();
 	init_DataAttrs();
 	init_UIProxy();
+	_supportsAdoptedSheets = typeof CSSStyleSheet !== "undefined" && typeof CSSStyleSheet.prototype.replaceSync === "function" && typeof ShadowRoot !== "undefined" && "adoptedStyleSheets" in ShadowRoot.prototype;
+	_commonStyleSheet = null;
+	_componentStyleSheets = /* @__PURE__ */ new Map();
 	GUIComponent = class GUIComponent {
 		/**
 		* @param {string} name       - Unique component name
@@ -441935,7 +445304,10 @@ var init_GUIComponent = __esmMin((() => {
 			this._isDraggable = false;
 			this.mouseMode = MouseMode.STOP;
 			this.needFocus = true;
+			this.hasScrollbars = true;
+			this.prepareDetached = false;
 			this.manager = null;
+			this._compStyleSheet = null;
 			this.__loaded = false;
 			this.__preparing = false;
 			this.__active = false;
@@ -441975,25 +445347,33 @@ var init_GUIComponent = __esmMin((() => {
 			this._host.style.zIndex = "50";
 			this._host.style.position = "absolute";
 			this._shadow = this._host.attachShadow({ mode: "open" });
-			const commonStyle = document.createElement("style");
-			commonStyle.textContent = Common_default$1;
-			this._shadow.appendChild(commonStyle);
-			this._noCursorStyle = addNoCursorFallback(this._shadow);
-			const compStyle = document.createElement("style");
-			compStyle.setAttribute("data-component", this.name);
-			compStyle.textContent = this._cssText || "";
-			this._shadow.appendChild(compStyle);
+			if (_supportsAdoptedSheets) {
+				const commonSheet = getCommonStyleSheet();
+				const compSheet = getComponentStyleSheet(this._cssText);
+				this._compStyleSheet = compSheet;
+				this._shadow.adoptedStyleSheets = compSheet ? [commonSheet, compSheet] : [commonSheet];
+				this._noCursorStyle = addNoCursorFallback(this._shadow);
+			} else {
+				const commonStyle = document.createElement("style");
+				commonStyle.textContent = Common_default$1;
+				this._shadow.appendChild(commonStyle);
+				this._noCursorStyle = addNoCursorFallback(this._shadow);
+				const compStyle = document.createElement("style");
+				compStyle.setAttribute("data-component", this.name);
+				compStyle.textContent = this._cssText || "";
+				this._shadow.appendChild(compStyle);
+			}
 			this._container = document.createElement("div");
 			this._container.classList.add("ui-component-root");
 			this._shadow.appendChild(this._container);
 			if (this.render) this._container.innerHTML = this.render();
 			this._processAllDataAttrs(true);
 			this._createUIProxy();
-			document.body.appendChild(this._host);
+			if (!this.prepareDetached) document.body.appendChild(this._host);
 			if (this.init) this.init();
 			this._setupMouseMode();
 			attachFrameTooltips(this);
-			this._host.remove();
+			if (!this.prepareDetached) this._host.remove();
 			whenDrawn.suspend(this._host);
 		}
 		/**
@@ -442026,7 +445406,7 @@ var init_GUIComponent = __esmMin((() => {
 				getCursor()?.setType(getCursor()?.ACTION?.DEFAULT ?? 0);
 			}
 			if (this.onAppend) this.onAppend();
-			this._setupScrollbars();
+			if (this.hasScrollbars !== false) this._setupScrollbars();
 			this._fixPositionOverflow();
 			this.focus();
 		}
@@ -442132,8 +445512,10 @@ var init_GUIComponent = __esmMin((() => {
 			if (this.render) cloned.render = this.render;
 			cloned.mouseMode = this.mouseMode;
 			cloned.needFocus = this.needFocus;
+			cloned.hasScrollbars = this.hasScrollbars;
+			cloned.prepareDetached = this.prepareDetached;
 			if (full) for (const key of Object.keys(this)) {
-				if (key === "_host" || key === "_shadow" || key === "_container" || key === "ui" || key === "__loaded" || key === "__preparing" || key === "__scrollbarObserver") continue;
+				if (key === "_host" || key === "_shadow" || key === "_container" || key === "_compStyleSheet" || key === "ui" || key === "__loaded" || key === "__preparing" || key === "__scrollbarObserver") continue;
 				cloned[key] = this[key];
 			}
 			return cloned;
@@ -442255,6 +445637,11 @@ var init_GUIComponent = __esmMin((() => {
 			return parseHTML;
 		}
 		reloadCSS(newCssText) {
+			this._cssText = newCssText;
+			if (this._compStyleSheet) {
+				this._compStyleSheet.replaceSync(newCssText || "");
+				return;
+			}
 			if (this._shadow) {
 				const existing = this._shadow.querySelector("style[data-component]");
 				if (existing) existing.textContent = newCssText;
@@ -442443,7 +445830,7 @@ function showGuide() {
 		MobileUI._host.style.display = "block";
 		root.querySelector("#MobileUI").classList.add("guideOnly");
 	}
-	root.querySelector("#guideNeverShow").checked = _preferences$17.guideNeverShow;
+	root.querySelector("#guideNeverShow").checked = _preferences$18.guideNeverShow;
 	root.querySelector("#guideBody").scrollTop = 0;
 	guide.classList.remove("disabled");
 	guideShownThisSession = true;
@@ -442467,7 +445854,7 @@ function hideGuide() {
 * @returns {boolean} guide got opened
 */
 function showGuideOnActivate() {
-	if (guideShownThisSession || _preferences$17.guideNeverShow) return false;
+	if (guideShownThisSession || _preferences$18.guideNeverShow) return false;
 	showGuide();
 	return true;
 }
@@ -442501,8 +445888,8 @@ function setupGuide(root) {
 		event.preventDefault();
 	}, { passive: false });
 	root.querySelector("#guideNeverShow").addEventListener("change", (event) => {
-		_preferences$17.guideNeverShow = event.target.checked;
-		_preferences$17.save();
+		_preferences$18.guideNeverShow = event.target.checked;
+		_preferences$18.save();
 	});
 	bindButton(root, "#guideCloseButton", (e) => {
 		hideGuide();
@@ -443161,7 +446548,7 @@ function isFreeCell(x, y) {
 	});
 	return free;
 }
-var vec2, mat2, direction, rotate, targetPos, movementTimer, MobileUI, _preferences$17, C_LANG_FILE, _texts, guideShownThisSession, GUIDE_SECTIONS, showButtons, C_AUTOTARGET_DELAY, C_TOUCH_CLICK_GUARD, C_LONG_PRESS_DELAY, C_TOUCH_MOVE_TOLERANCE, centerX, centerY, maxDistance, normalizedX, normalizedY, _joystickBase, _joystickThumb, MobileUI_default;
+var vec2, mat2, direction, rotate, targetPos, movementTimer, MobileUI, _preferences$18, C_LANG_FILE, _texts, guideShownThisSession, GUIDE_SECTIONS, showButtons, C_AUTOTARGET_DELAY, C_TOUCH_CLICK_GUARD, C_LONG_PRESS_DELAY, C_TOUCH_MOVE_TOLERANCE, centerX, centerY, maxDistance, normalizedX, normalizedY, _joystickBase, _joystickThumb, MobileUI_default;
 var init_MobileUI = __esmMin((() => {
 	init_Context();
 	init_UIManager();
@@ -443195,7 +446582,7 @@ var init_MobileUI = __esmMin((() => {
 	MobileUI = new GUIComponent("MobileUI", MobileUI_default$1);
 	MobileUI.render = () => MobileUI_default$2;
 	MobileUI.needFocus = false;
-	_preferences$17 = Preferences.get("MobileUI", {
+	_preferences$18 = Preferences.get("MobileUI", {
 		x: 0,
 		y: 0,
 		zIndex: 1e3,
@@ -443465,12 +446852,12 @@ var init_MobileUI = __esmMin((() => {
 	* Removes MobileUI
 	*/
 	MobileUI.onRemove = function onRemove() {
-		_preferences$17.y = 0;
-		_preferences$17.x = 0;
-		_preferences$17.zIndex = 1e3;
-		_preferences$17.width = Renderer.width;
-		_preferences$17.height = Renderer.height;
-		_preferences$17.save();
+		_preferences$18.y = 0;
+		_preferences$18.x = 0;
+		_preferences$18.zIndex = 1e3;
+		_preferences$18.width = Renderer.width;
+		_preferences$18.height = Renderer.height;
+		_preferences$18.save();
 		if (SessionStorage_default.AutoTargeting) toggleAutoTargeting();
 	};
 	/**
@@ -443722,6 +447109,610 @@ var init_Mobile = __esmMin((() => {
 	};
 	window.addEventListener("pointermove", onPointerInput);
 	window.addEventListener("pointerdown", onPointerInput);
+}));
+// src/UI/Components/QuickSlot/QuickSlotLogic.js
+/**
+* SlotX: a slot's left edge
+*
+* @param {number} slot
+* @return {number}
+*/
+function slotX(slot) {
+	return slot * 29 + 5;
+}
+/**
+* LookupClientItem(id, requireIdentified): the first identified copy of an
+* item in the inventory, so an unidentified one does not hide it
+*
+* @param {Array<object>} list - inventory items
+* @param {number} id
+* @return {?object}
+*/
+function identifiedItem(list, id) {
+	return (list || []).find((item) => item && item.ITID === id && item.IsIdentified) || null;
+}
+/**
+* The skill bar's box: its rect, or its place and CSS width while it is not
+* laid out yet (a rect of 0x0 would send the quick slots onto it)
+*
+* @param {?{left: number, right: number, top: number, bottom: number, width: number}} rect
+* @param {?{left: string, top: string}} style - the host's style
+* @return {?{left: number, right: number, top: number, bottom: number, width: number}}
+*/
+function shortCutBox(rect, style) {
+	if (rect && rect.width) return rect;
+	const left = parseInt(style && style.left, 10);
+	const top = parseInt(style && style.top, 10);
+	if (Number.isNaN(left) || Number.isNaN(top)) return null;
+	return {
+		left,
+		right: left + 280,
+		top,
+		bottom: top + 34,
+		width: 280
+	};
+}
+/**
+* Where the bar goes until it is moved: right of the skill bar, or left of
+* it when the screen is too narrow, else under it, so it never covers the
+* skill bar's buttons; wndInfo.lub's place without a skill bar
+*
+* @param {?{left: number, right: number, top: number, bottom: number, width: number}} bar - the skill bar's box
+* @param {number} screenWidth
+* @return {{x: number, y: number}}
+*/
+function defaultPosition(bar, screenWidth) {
+	if (!bar || !bar.width) return {
+		x: 900,
+		y: 0
+	};
+	const right = Math.round(bar.right) + 4;
+	if (right + 77 <= screenWidth) return {
+		x: right,
+		y: Math.round(bar.top)
+	};
+	const left = Math.round(bar.left) - 4 - 77;
+	if (left >= 0) return {
+		x: left,
+		y: Math.round(bar.top)
+	};
+	const bottom = bar.bottom > bar.top ? bar.bottom : bar.top + 34;
+	return {
+		x: Math.max(0, Math.round(bar.left)),
+		y: Math.round(bottom) + 4
+	};
+}
+/**
+* The items DragAndDrop takes: identified, and usable, ammunition or
+* equipment that has a place to be worn
+*
+* @param {object} item - inventory item
+* @return {boolean}
+*/
+function acceptsItem(item) {
+	if (!item || !item.IsIdentified) return false;
+	switch (item.type) {
+		case ItemType_default.HEALING:
+		case ItemType_default.USABLE:
+		case ItemType_default.DELAYCONSUME:
+		case ItemType_default.AMMO: return true;
+		case ItemType_default.WEAPON:
+		case ItemType_default.ARMOR:
+		case ItemType_default.SHADOWGEAR: return !!item.location;
+		default: return false;
+	}
+}
+/**
+* CSession::SetHotkeyEntry: put an entry in a slot. An entry already on the
+* bar that is the same (same skill and level, or the same item) is cleared
+* first, so a thing is never on the bar twice; a skill without levels is
+* the same whatever level it was saved with.
+*
+* @param {Array<object>} entries - the two slots: {isSkill, ID, count}
+* @param {boolean} isSkill
+* @param {number} id - 0 to clear the slot
+* @param {number} count - the skill's level, 0 for an item
+* @param {number} slot
+* @param {function(number):boolean} [usesLevel] - whether a skill has levels
+* @return {Array<number>} the slots that changed, to send to the server
+*/
+function setEntry(entries, isSkill, id, count, slot, usesLevel = () => true) {
+	const changed = [];
+	for (let index = 0; index < 2; ++index) {
+		const entry = entries[index];
+		if (!entry || !entry.ID) continue;
+		const same = entry.ID === id && entry.count === count && !!entry.isSkill === !!isSkill;
+		const sameSkill = !!entry.isSkill && !!isSkill && entry.ID === id && !usesLevel(id);
+		if (same || sameSkill) {
+			entries[index] = {
+				isSkill: false,
+				ID: 0,
+				count: 0
+			};
+			changed.push(index);
+		}
+	}
+	entries[slot] = id ? {
+		isSkill: !!isSkill,
+		ID: id,
+		count: count || 0
+	} : {
+		isSkill: false,
+		ID: 0,
+		count: 0
+	};
+	if (!changed.includes(slot)) changed.push(slot);
+	return changed;
+}
+/**
+* SkillUseTextFlat: "Name Use Lv 5 (Sp : 25)"
+*
+* @param {string} name
+* @param {number} level
+* @param {number} sp
+* @return {string}
+*/
+function skillText(name, level, sp) {
+	return `${name} Use Lv ${level} (Sp : ${sp})`;
+}
+var init_QuickSlotLogic = __esmMin((() => {
+	init_ItemType();
+}));
+// src/UI/Components/QuickSlot/QuickSlot.html?raw
+var QuickSlot_default$2;
+var init_QuickSlot$2 = __esmMin((() => {
+	QuickSlot_default$2 = "<div id=\"QuickSlot\">\r\n	<div class=\"slot\">\r\n		<div class=\"icon\"></div>\r\n		<div class=\"grade\"></div>\r\n		<div class=\"count\"></div>\r\n		<div class=\"cooldown\"></div>\r\n	</div>\r\n	<div class=\"slot\">\r\n		<div class=\"icon\"></div>\r\n		<div class=\"grade\"></div>\r\n		<div class=\"count\"></div>\r\n		<div class=\"cooldown\"></div>\r\n	</div>\r\n	<div class=\"handle\"></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/QuickSlot/QuickSlot.css?raw
+var QuickSlot_default$1;
+var init_QuickSlot$1 = __esmMin((() => {
+	QuickSlot_default$1 = "/*\r\n * UIQuickSlotWnd: quickslot.bmp, 77x34, two 24x24 slots at x 5 and 34\r\n * (SlotX), y 5; the rest moves the bar.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 900px;\r\n	width: 77px;\r\n	height: 34px;\r\n}\r\n\r\n#QuickSlot {\r\n	position: relative;\r\n	width: 77px;\r\n	height: 34px;\r\n	background-repeat: no-repeat;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 11px;\r\n	user-select: none;\r\n}\r\n\r\n#QuickSlot .slot {\r\n	position: absolute;\r\n	top: 5px;\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n/* Paint: the slot under the mouse, in the skin's \"selected\" colour */\r\n#QuickSlot .slot:hover {\r\n	background-color: #b5ffb5;\r\n}\r\n#QuickSlot .slot.dragging .icon,\r\n#QuickSlot .slot.dragging .count {\r\n	visibility: hidden;\r\n}\r\n\r\n#QuickSlot .icon,\r\n#QuickSlot .cooldown {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* grade_icon%d.bmp at (x, 17) */\r\n#QuickSlot .grade {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 12px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n\r\n#QuickSlot .count {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	line-height: 14px;\r\n	color: black;\r\n	pointer-events: none;\r\n}\r\n/* A skill's level: black at (x + 14, 20) over white copies one pixel around */\r\n#QuickSlot .count.level {\r\n	left: 14px;\r\n	top: 15px;\r\n	text-shadow:\r\n		1px 0 white,\r\n		-1px 0 white,\r\n		0 1px white,\r\n		0 -1px white;\r\n}\r\n/* DrawItemAndQuantity(plain): black at (x + 16, y + 20) */\r\n#QuickSlot .count.quantity {\r\n	left: 16px;\r\n	top: 20px;\r\n}\r\n\r\n/* OnLBtnDown: x > 59 moves the bar */\r\n#QuickSlot .handle {\r\n	position: absolute;\r\n	left: 60px;\r\n	top: 0;\r\n	width: 17px;\r\n	height: 34px;\r\n}\r\n";
+}));
+// src/UI/Components/QuickSlot/QuickSlot.js
+function clearEntries() {
+	_entries$1.length = 0;
+	for (let i = 0; i < 2; ++i) _entries$1.push({
+		isSkill: false,
+		ID: 0,
+		count: 0
+	});
+}
+/**
+* What a slot draws, or null
+*
+* @param {number} index
+* @return {?{file: string, text: string, grade: number, skill: boolean}}
+*/
+function shownEntry(index) {
+	const entry = _entries$1[index];
+	if (!entry || !entry.ID) return null;
+	if (entry.isSkill) {
+		const skill = ShortCut_default.getSkillById(entry.ID);
+		if (!skill || !skill.level || !SkillInfo[entry.ID]) return null;
+		const level = usesLevel(entry.ID) ? entry.count : skill.level;
+		return {
+			file: SkillInfo[entry.ID].Name,
+			text: level ? String(level) : "",
+			grade: 0,
+			skill: true
+		};
+	}
+	const item = identifiedItem(InventoryController.list, entry.ID);
+	if (!item) return null;
+	return {
+		file: DB.getItemInfo(entry.ID).identifiedResourceName,
+		text: item.count ? String(item.count) : "",
+		grade: item.enchantgrade || 0,
+		skill: false
+	};
+}
+/**
+* CSkillInfo::UsesLevel: a skill whose level can be chosen
+*
+* @param {number} id
+* @return {boolean}
+*/
+function usesLevel(id) {
+	const info = SkillInfo[id];
+	return !info || info.bSeperateLv !== false;
+}
+/**
+* DragAndDrop: a skill from a skill list or the skill bar, an item from the
+* inventory or the skill bar, or the other quick slot
+*
+* @param {DragEvent} event
+* @param {number} index
+*/
+function onDrop$7(event, index) {
+	event.preventDefault();
+	event.stopImmediatePropagation();
+	let data;
+	try {
+		data = JSON.parse(event.dataTransfer.getData("Text"));
+	} catch (_e) {
+		return;
+	}
+	if (!data || !data.data) return;
+	const element = data.data;
+	if (data.type === "skill") {
+		let id, level;
+		switch (data.from) {
+			case "SkillList":
+			case "Guild":
+			case "SkillListMH":
+				id = element.SKID;
+				level = element.selectedLevel ? element.selectedLevel : element.level;
+				break;
+			case "ShortCut":
+			case "QuickSlot":
+				id = element.ID;
+				level = element.count;
+				break;
+			default: return;
+		}
+		const skill = ShortCut_default.getSkillById(id);
+		if (!skill || !skill.level) return;
+		change(true, id, level, index);
+		return;
+	}
+	if (data.type === "item") {
+		let item;
+		switch (data.from) {
+			case "Inventory":
+				item = InventoryController.getItemByIndex(element.index);
+				break;
+			case "ShortCut":
+			case "QuickSlot":
+				item = identifiedItem(InventoryController.list, element.ID);
+				break;
+			default: return;
+		}
+		if (!acceptsItem(item)) return;
+		change(false, item.ITID, 0, index);
+	}
+}
+/**
+* SetHotkeyEntry, then tell the server about every slot that changed
+*
+* @param {boolean} isSkill
+* @param {number} id
+* @param {number} count
+* @param {number} index
+*/
+function change(isSkill, id, count, index) {
+	setEntry(_entries$1, isSkill, id, count, index, usesLevel).forEach((slot) => {
+		const entry = _entries$1[slot];
+		ShortCut_default.onChange(36 + slot, entry.isSkill, entry.ID, entry.count);
+		if (!entry.ID) setDelay(slot, 0);
+	});
+	QuickSlot.refresh();
+}
+/**
+* OnLBtnDown: drag what the slot holds
+*
+* @param {DragEvent} event
+* @param {number} index
+*/
+function onDragStart$2(event, index) {
+	const entry = _entries$1[index];
+	const slot = event.currentTarget;
+	if (!entry.ID || !slot.dataset.key) {
+		event.preventDefault();
+		return;
+	}
+	hideButtonTooltip();
+	slot.classList.add("dragging");
+	_drag = {
+		slot: index,
+		ID: entry.ID,
+		isSkill: entry.isSkill
+	};
+	const img = new Image();
+	img.decoding = "async";
+	const match = slot.querySelector(".icon").style.backgroundImage.match(/\(([^)]+)/);
+	if (match) {
+		img.src = match[1].replace(/"/g, "");
+		event.dataTransfer.setDragImage(img, 12, 12);
+	}
+	event.dataTransfer.setData("Text", JSON.stringify(window._OBJ_DRAG_ = {
+		type: entry.isSkill ? "skill" : "item",
+		from: "QuickSlot",
+		data: {
+			isSkill: entry.isSkill,
+			ID: entry.ID,
+			count: entry.count,
+			slot: index
+		}
+	}));
+}
+/**
+* OnLBtnDblClk / UM_USE_SHORTEN_ITEM: cast the skill, or use or wear the item
+*
+* @param {number} index
+*/
+function use(index) {
+	const entry = _entries$1[index];
+	SkillTargetSelection_default.remove();
+	if (!entry.ID || !shownEntry(index)) return;
+	if (entry.isSkill) {
+		const skill = ShortCut_default.getSkillById(entry.ID);
+		ShortCut_default.useSkill(entry.ID, usesLevel(entry.ID) ? entry.count : skill.level);
+		return;
+	}
+	const item = identifiedItem(InventoryController.list, entry.ID);
+	if (item) InventoryController.useItem(item);
+}
+/**
+* OnRBtnDown: the skill's description, or the item's
+*
+* @param {number} index
+*/
+function showInfo(index) {
+	const entry = _entries$1[index];
+	if (!entry.ID || !shownEntry(index)) return;
+	if (entry.isSkill) {
+		if (SkillDescription_default.uid === entry.ID) SkillDescription_default.remove();
+		else {
+			SkillDescription_default.append();
+			SkillDescription_default.setSkill(entry.ID);
+		}
+		return;
+	}
+	if (ItemInfo_default.uid === entry.ID) {
+		ItemInfo_default.remove();
+		return;
+	}
+	ItemInfo_default.append();
+	ItemInfo_default.uid = entry.ID;
+	ItemInfo_default.setItem(identifiedItem(InventoryController.list, entry.ID));
+}
+/**
+* OnMouseHover: "Name Use Lv 5 (Sp : 25)" or "Name : 3 ea", 17px above
+* the slot
+*
+* @param {number} index
+*/
+function showTooltip(index) {
+	const entry = _entries$1[index];
+	if (!entry.ID || !shownEntry(index)) {
+		hideButtonTooltip();
+		return;
+	}
+	let text;
+	if (entry.isSkill) {
+		const skill = ShortCut_default.getSkillById(entry.ID);
+		const level = usesLevel(entry.ID) ? entry.count : skill.level;
+		const table = SkillInfo[entry.ID].SpAmount;
+		const sp = table && table[level - 1] !== void 0 ? table[level - 1] : skill.spcost || 0;
+		text = skillText(SkillInfo[entry.ID].SkillName, level, sp);
+	} else {
+		const item = identifiedItem(InventoryController.list, entry.ID);
+		text = DB.getMessage(MSI$7.EA2).replace("%s", DB.getItemName(item)).replace("%d", item.count);
+	}
+	const rect = QuickSlot._host.getBoundingClientRect();
+	showButtonTooltip(text, rect.left + slotX(index) - 1, rect.top - 17);
+}
+/**
+* The cooldown drawn over a slot (PaintCooldowns)
+*
+* @param {number} index
+* @param {number} delay - in ms, 0 to clear
+*/
+function setDelay(index, delay) {
+	const root = QuickSlot.__loaded ? QuickSlot.getRoot() : null;
+	const overlay = root ? root.querySelectorAll(".slot .cooldown")[index] : null;
+	if (!delay || delay <= 0) {
+		cancelAnimationFrame(_animations[index]);
+		_delays[index] = 0;
+		if (overlay) overlay.style.background = "";
+		return;
+	}
+	const end = Renderer.tick + delay;
+	if (_delays[index] >= end) return;
+	cancelAnimationFrame(_animations[index]);
+	_delays[index] = end;
+	const step = () => {
+		const remaining = _delays[index] - Renderer.tick;
+		if (!overlay) return;
+		if (remaining <= 0) {
+			_delays[index] = 0;
+			overlay.style.background = "";
+			return;
+		}
+		const degrees = (1 - remaining / delay) * 360;
+		overlay.style.background = `conic-gradient(transparent 0deg, transparent ${degrees}deg, rgba(0,0,0,0.75) ${degrees}deg)`;
+		_animations[index] = requestAnimationFrame(step);
+	};
+	_animations[index] = requestAnimationFrame(step);
+}
+var MSI$7, QuickSlot, _entries$1, _delays, _animations, _shortCutShown, _drag, _available, _preferences$17, QuickSlot_default;
+var init_QuickSlot = __esmMin((() => {
+	init_DBManager();
+	init_SkillInfo();
+	init_Client();
+	init_Preferences$1();
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_ChatBox();
+	init_ShortCut();
+	init_Inventory();
+	init_ItemInfo();
+	init_SkillDescription();
+	init_SkillTargetSelection();
+	init_ButtonTooltip();
+	init_TalkType_gen();
+	init_ServiceOptions();
+	init_QuickSlotLogic();
+	init_QuickSlot$2();
+	init_QuickSlot$1();
+	MSI$7 = {
+		EA2: 183,
+		CAN_DROP_ITEM_TO_ITEMWND: 1696
+	};
+	QuickSlot = new GUIComponent("QuickSlot", QuickSlot_default$1);
+	QuickSlot.render = () => QuickSlot_default$2;
+	_entries$1 = [];
+	_delays = [0, 0];
+	_animations = [0, 0];
+	_shortCutShown = true;
+	_drag = null;
+	_available = false;
+	_preferences$17 = Preferences.get("QuickSlot", {
+		x: null,
+		y: null
+	}, 1);
+	clearEntries();
+	QuickSlot.init = function init() {
+		const root = this.getRoot();
+		const bar = root.querySelector("#QuickSlot");
+		this.draggable(root.querySelector(".handle"));
+		Client.loadFile(DB.INTERFACE_PATH + "basic_interface/quickslot.bmp", (url) => {
+			bar.style.backgroundImage = `url(${url})`;
+		});
+		root.querySelectorAll(".slot").forEach((slot, index) => {
+			slot.style.left = `${slotX(index)}px`;
+			slot.addEventListener("dragover", (event) => {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+			});
+			slot.addEventListener("drop", (event) => onDrop$7(event, index));
+			slot.addEventListener("dragstart", (event) => onDragStart$2(event, index));
+			slot.addEventListener("dragend", () => {
+				_drag = null;
+				delete window._OBJ_DRAG_;
+				slot.classList.remove("dragging");
+			});
+			slot.addEventListener("dblclick", () => use(index));
+			slot.addEventListener("contextmenu", (event) => {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				showInfo(index);
+			});
+			slot.addEventListener("mousedown", (event) => event.stopImmediatePropagation());
+			slot.addEventListener("mouseenter", () => showTooltip(index));
+			slot.addEventListener("mouseleave", hideButtonTooltip);
+		});
+		ShortCut_default.onUpdateElement = () => this.refresh();
+		ShortCut_default.onDelay = (id, delay) => {
+			_entries$1.forEach((entry, index) => {
+				if (entry.isSkill && entry.ID && (id === null || entry.ID === id)) setDelay(index, delay);
+			});
+		};
+		ShortCut_default.onSizeChange = (size) => {
+			_shortCutShown = size > 0;
+			this.updateVisibility();
+		};
+	};
+	QuickSlot.onAppend = function onAppend() {
+		let x = _preferences$17.x;
+		let y = _preferences$17.y;
+		if (x === null || y === null) {
+			const host = ShortCut_default._host;
+			const bar = host ? shortCutBox(host.getBoundingClientRect(), host.style) : null;
+			({x, y} = defaultPosition(bar, Renderer.width));
+		}
+		_shortCutShown = ShortCut_default.getSize() > 0;
+		const left = Math.min(Math.max(0, x), Renderer.width - 77);
+		const top = Math.min(Math.max(0, y), Renderer.height - 34);
+		this._host.style.left = `${left}px`;
+		this._host.style.top = `${top}px`;
+		this.updateVisibility();
+		this.refresh();
+	};
+	QuickSlot.onRemove = function onRemove() {
+		hideButtonTooltip();
+		_preferences$17.x = parseInt(this._host.style.left, 10);
+		_preferences$17.y = parseInt(this._host.style.top, 10);
+		_preferences$17.save();
+	};
+	/**
+	* Logging out: the slots belong to the character
+	*/
+	QuickSlot.clean = function clean() {
+		clearEntries();
+		_available = false;
+		for (let i = 0; i < 2; ++i) {
+			cancelAnimationFrame(_animations[i]);
+			_delays[i] = 0;
+		}
+		if (this.__loaded) this.refresh();
+	};
+	/**
+	* ShowWindow(WID_SHORTCUTWND) shows the bar with the skill bar, while
+	* TT_QUICK_SLOT_ON_OFF is on
+	*/
+	QuickSlot.updateVisibility = function updateVisibility() {
+		if (!this._host) return;
+		const shown = _available && _shortCutShown && serviceOption(TT.TT_QUICK_SLOT_ON_OFF);
+		this._host.style.display = shown ? "" : "none";
+	};
+	/**
+	* ReceiveShortcutPage: the server's hotkeys 36 and 37 (main bar only)
+	*
+	* @param {Array<object>} list - the whole list: {isSkill, ID, count}
+	*/
+	QuickSlot.setList = function setList(list) {
+		_available = list.length >= 38;
+		this.updateVisibility();
+		for (let i = 0; i < 2; ++i) {
+			const entry = list[36 + i];
+			_entries$1[i] = entry && entry.ID ? {
+				isSkill: !!entry.isSkill,
+				ID: entry.ID,
+				count: entry.count || 0
+			} : {
+				isSkill: false,
+				ID: 0,
+				count: 0
+			};
+		}
+		this.refresh();
+	};
+	/**
+	* UM_REFRESHITEM and Paint: each slot's icon, a skill only while it is
+	* known, an item only while it is in the inventory
+	*/
+	QuickSlot.refresh = function refresh() {
+		if (!this.__loaded) return;
+		this.getRoot().querySelectorAll(".slot").forEach((slot, index) => {
+			const shown = shownEntry(index);
+			const key = shown ? `${shown.file}:${shown.text}:${shown.grade}` : "";
+			if (slot.dataset.key === key) return;
+			slot.dataset.key = key;
+			slot.querySelector(".icon").style.backgroundImage = "";
+			slot.querySelector(".grade").style.backgroundImage = "";
+			slot.querySelector(".count").textContent = "";
+			slot.querySelector(".count").className = "count";
+			slot.draggable = !!shown;
+			if (!shown) return;
+			Client.loadFile(`${DB.INTERFACE_PATH}item/${shown.file}.bmp`, (url) => {
+				if (slot.dataset.key === key) slot.querySelector(".icon").style.backgroundImage = `url(${url})`;
+			});
+			if (shown.grade) Client.loadFile(`${DB.INTERFACE_PATH}grade_enchant/grade_icon${shown.grade}.bmp`, (url) => {
+				if (slot.dataset.key === key) slot.querySelector(".grade").style.backgroundImage = `url(${url})`;
+			});
+			const count = slot.querySelector(".count");
+			count.textContent = shown.text;
+			count.classList.add(shown.skill ? "level" : "quantity");
+		});
+	};
+	/**
+	* The map was the drop target: a skill leaves the bar (CGameMode, drag from
+	* DRAG_QUICKSLOT), an item stays and the chat says where items go
+	*
+	* @param {object} data - the drag's data
+	*/
+	QuickSlot.onDropOnMap = function onDropOnMap(data) {
+		const drag = _drag;
+		_drag = null;
+		if (!drag || !data || !data.data || data.data.slot !== drag.slot) return;
+		const entry = _entries$1[drag.slot];
+		if (!entry || entry.ID !== drag.ID || entry.isSkill !== drag.isSkill) return;
+		if (drag.isSkill) change(false, 0, 0, drag.slot);
+		else ChatBox_default.addText(DB.getMessage(MSI$7.CAN_DROP_ITEM_TO_ITEMWND), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+	};
+	QuickSlot_default = UIManager.addComponent(QuickSlot);
 }));
 // src/Vendors/html2canvas.js
 var html2canvas, html2canvas_default;
@@ -445612,6 +449603,10 @@ function onDrop$6(event) {
 		const comp = UIManager.getComponent(data.from);
 		if (comp && comp.ui) (comp.ui[0] || comp.ui).dispatchEvent(new MouseEvent("mouseleave", { bubbles: false }));
 	}
+	if (data.from === "QuickSlot") {
+		QuickSlot_default.onDropOnMap(data);
+		return;
+	}
 	if (data.type !== "item" || data.from !== "Inventory") return;
 	if (EquipmentController.ui.is(":visible")) {
 		ChatBox_default.addText(DB.getMessage(189), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
@@ -445701,6 +449696,7 @@ var init_MapControl = __esmMin((() => {
 	init_CaptchaSelector();
 	init_MovementController();
 	init_ChatRoom$1();
+	init_QuickSlot();
 	init_ScreenShot();
 	_rightClickPosition = /* @__PURE__ */ new Int16Array(2);
 	MapControl = class {
@@ -450606,7 +454602,7 @@ function plainText(html) {
 	template.innerHTML = html;
 	return template.content.textContent;
 }
-var MSI$5, BUTTON_FACES, SelectPackageItemBox, _box, _tabs$1, _selected, _prompt$1, _images$1, SelectPackageItemBox_default;
+var MSI$6, BUTTON_FACES, SelectPackageItemBox, _box, _tabs$1, _selected, _prompt$1, _images$1, SelectPackageItemBox_default;
 var init_SelectPackageItemBox = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -450626,7 +454622,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	init_Elements();
 	init_SelectPackageItemBox$2();
 	init_SelectPackageItemBox$1();
-	MSI$5 = {
+	MSI$6 = {
 		CANT_USE_WHEN_OPENED_EXCHANGEWND: 1699,
 		SWAP_EQUIPITEM_FAIL_DEAD: 2999,
 		CLOSE: 3045,
@@ -450653,8 +454649,8 @@ var init_SelectPackageItemBox = __esmMin((() => {
 		const root = this.getRoot();
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		setupButton(root.querySelector(".button.ok"), DB.getMessage(MSI$5.OK, "OK"), () => this.confirm());
-		setupButton(root.querySelector(".button.cancel"), DB.getMessage(MSI$5.CLOSE, "Close"), () => this.remove());
+		setupButton(root.querySelector(".button.ok"), DB.getMessage(MSI$6.OK, "OK"), () => this.confirm());
+		setupButton(root.querySelector(".button.cancel"), DB.getMessage(MSI$6.CLOSE, "Close"), () => this.remove());
 		root.querySelectorAll(".list").forEach((list) => {
 			list.addEventListener("wheel", (event) => {
 				event.preventDefault();
@@ -450835,7 +454831,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 		const tab = _tabs$1[_selected];
 		if (!tab || !_box) return;
 		const box = _box;
-		const text = DB.getMessage(MSI$5.PACKAGEITEM_SELECT).replace("%s", tab.name);
+		const text = DB.getMessage(MSI$6.PACKAGEITEM_SELECT).replace("%s", tab.name);
 		closePrompt();
 		_prompt$1 = UIManager.showPromptBox(text, "ok", "cancel", () => {
 			_prompt$1 = null;
@@ -450854,10 +454850,10 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	SelectPackageItemBox.use = function use(box, group) {
 		const entity = SessionStorage_default.Entity;
 		let message = 0;
-		if (Trade_default.__active) message = MSI$5.CANT_USE_WHEN_OPENED_EXCHANGEWND;
-		else if (entity && entity.action === entity.ACTION.DIE) message = MSI$5.SWAP_EQUIPITEM_FAIL_DEAD;
-		else if (entity && entity.effectState & StatusState_default.EffectState.HIDE) message = MSI$5.PACKAGEITEM_BURROWFAIL;
-		else if (entity && (entity.bodyState === StatusState_default.BodyState.SLEEP || entity.bodyState === StatusState_default.BodyState.STONE)) message = MSI$5.PACKAGEITEM_SLEEPSTONECURSEFAIL;
+		if (Trade_default.__active) message = MSI$6.CANT_USE_WHEN_OPENED_EXCHANGEWND;
+		else if (entity && entity.action === entity.ACTION.DIE) message = MSI$6.SWAP_EQUIPITEM_FAIL_DEAD;
+		else if (entity && entity.effectState & StatusState_default.EffectState.HIDE) message = MSI$6.PACKAGEITEM_BURROWFAIL;
+		else if (entity && (entity.bodyState === StatusState_default.BodyState.SLEEP || entity.bodyState === StatusState_default.BodyState.STONE)) message = MSI$6.PACKAGEITEM_SLEEPSTONECURSEFAIL;
 		if (message) {
 			ChatBox_default.addText(DB.getMessage(message), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			return;
@@ -451858,7 +455854,7 @@ function renderTimer(seconds) {
 		}
 	}
 }
-function startTimer() {
+function startTimer$1() {
 	if (_timerInterval) return;
 	_startTs = Date.now() / 1e3 | 0;
 	renderTimer(0);
@@ -451866,7 +455862,7 @@ function startTimer() {
 		renderTimer((Date.now() / 1e3 | 0) - _startTs);
 	}, 1e3);
 }
-function stopTimer() {
+function stopTimer$1() {
 	if (_timerInterval) clearInterval(_timerInterval);
 	_timerInterval = null;
 	if (_timerCtx) _timerCtx.clearRect(0, 0, TIMER_W, TIMER_H);
@@ -451963,7 +455959,7 @@ var init_PvPTimer = __esmMin((() => {
 	PvPTimer.onRemove = function onRemove() {
 		isFirstTime = true;
 		_bannerPending = false;
-		stopTimer();
+		stopTimer$1();
 	};
 	/**
 	* Set data
@@ -451972,11 +455968,11 @@ var init_PvPTimer = __esmMin((() => {
 	PvPTimer.setData = function setData(_data) {};
 	PvPTimer.hide = function hide() {
 		this._host.style.display = "none";
-		stopTimer();
+		stopTimer$1();
 	};
 	PvPTimer.show = function show() {
 		this._host.style.display = "";
-		startTimer();
+		startTimer$1();
 		if (isFirstTime === true) {
 			_bannerPending = true;
 			isFirstTime = false;
@@ -453863,6 +457859,8 @@ function onPlayerMessage(pkt) {
 	ChatBox_default.addText(pkt.msg, ChatBox_default.TYPE.PUBLIC | ChatBox_default.TYPE.SELF, ChatBox_default.FILTER.PUBLIC_CHAT, null, false);
 	if (SessionStorage_default.Entity) {
 		pkt.msg = pkt.msg.replace(/<ITEMLINK>.*?<\/ITEMLINK>|<ITEML>.*?<\/ITEML>|<ITEM>.*?<\/ITEM>/gi, function(match) {
+			const tip = tipTagText(match);
+			if (tip !== null) return tip;
 			return "<" + DB.getItemNameFromLink(match) + ">";
 		});
 		SessionStorage_default.Entity.dialog.set(pkt.msg);
@@ -454460,6 +458458,7 @@ function MainEngine$11() {
 }
 var init_Main = __esmMin((() => {
 	init_DBManager();
+	init_TipTag();
 	init_StatusProperty();
 	init_EffectConst();
 	init_SessionStorage();
@@ -462016,6 +466015,8 @@ function onEntityTalk(pkt) {
 	ChatBox_default.addText(pkt.msg, type, ChatBox_default.FILTER.PUBLIC_CHAT, null, false);
 	if (entity) {
 		pkt.msg = pkt.msg.replace(/<ITEMLINK>.*?<\/ITEMLINK>|<ITEML>.*?<\/ITEML>|<ITEM>.*?<\/ITEM>/gi, function(match) {
+			const tip = tipTagText(match);
+			if (tip !== null) return tip;
 			return "<" + DB.getItemNameFromLink(match) + ">";
 		});
 		entity.dialog.set(pkt.msg);
@@ -463526,6 +467527,7 @@ function EntityEngine() {
 var MER_TALK_STATUS, EF_NEW_ROLLINGCUTTER_COUNT_01, EF_MINEFFECT_ROLLINGCUTTER_01, FREEZE_ON_CAST, CAST_FRAME_SEQUENCE, SkillNameDisplayExclude, SkillBlueCombo, C_MULTIHIT_DELAY, KEEP_SKILL_ATTACK_SPEED, AVG_ATTACK_SPEED, AVG_ATTACKED_SPEED, DEFAULT_ZERO_MT, ACT_TICK_MS, ST_DANCE, ST_SING, clanEmblems;
 var init_Entity = __esmMin((() => {
 	init_DBManager();
+	init_TipTag();
 	init_SkillConst();
 	init_SkillInfo();
 	init_StatusConst();
@@ -465137,7 +469139,7 @@ function localPoint(base, event) {
 		y: Math.floor(event.clientY - rect.top)
 	};
 }
-var MSI$4, MERGE_ITEM_ACK, MergeItem, _entries, _columns, _rows, _scrollRow, _size, _bitmaps, MergeItem_default;
+var MSI$5, MERGE_ITEM_ACK, MergeItem, _entries, _columns, _rows, _scrollRow, _size, _bitmaps, MergeItem_default;
 var init_MergeItem = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -465153,7 +469155,7 @@ var init_MergeItem = __esmMin((() => {
 	init_Elements();
 	init_MergeItem$2();
 	init_MergeItem$1();
-	MSI$4 = {
+	MSI$5 = {
 		EA2: 183,
 		SELECT_ITEM_TO_MERGE: 2170,
 		MERGE_ITEM_SUCCESS: 2171,
@@ -465267,7 +469269,7 @@ var init_MergeItem = __esmMin((() => {
 	MergeItem.requestMerge = function requestMerge() {
 		const indexes = _entries.filter((entry) => entry.checked).map((entry) => entry.index);
 		if (indexes.length < GRID.MIN_SELECTION) {
-			ChatBox_default.addText(DB.getMessage(MSI$4.SELECT_ITEM_TO_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+			ChatBox_default.addText(DB.getMessage(MSI$5.SELECT_ITEM_TO_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
 			return false;
 		}
 		const pkt = new PACKET.CZ.REQ_MERGE_ITEM();
@@ -465284,13 +469286,13 @@ var init_MergeItem = __esmMin((() => {
 	MergeItem.onResult = function onResult(pkt) {
 		switch (pkt.result) {
 			case MERGE_ITEM_ACK.SUCCESS:
-				ChatBox_default.addText(DB.getMessage(MSI$4.MERGE_ITEM_SUCCESS), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.ITEM, "#FFFF64");
+				ChatBox_default.addText(DB.getMessage(MSI$5.MERGE_ITEM_SUCCESS), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.ITEM, "#FFFF64");
 				if (this.__active && pkt.count > 0) InventoryController.updateItem(pkt.index, pkt.count);
 				break;
 			case MERGE_ITEM_ACK.FAILED_NOT_MERGE:
-				ChatBox_default.addText(DB.getMessage(MSI$4.MERGE_ITEM_FAILED_NOT_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+				ChatBox_default.addText(DB.getMessage(MSI$5.MERGE_ITEM_FAILED_NOT_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
 				break;
-			case MERGE_ITEM_ACK.FAILED_MAX_COUNT: ChatBox_default.addText(DB.getMessage(MSI$4.MERGE_ITEM_FAILED_MAX_COUNT), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+			case MERGE_ITEM_ACK.FAILED_MAX_COUNT: ChatBox_default.addText(DB.getMessage(MSI$5.MERGE_ITEM_FAILED_MAX_COUNT), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
 		}
 		if (this.__active) this.remove();
 	};
@@ -465324,7 +469326,7 @@ var init_MergeItem = __esmMin((() => {
 			tooltip.style.display = "none";
 			return;
 		}
-		tooltip.textContent = DB.getMessage(MSI$4.EA2).replace("%s", DB.getItemName(item)).replace("%d", item.count || 1);
+		tooltip.textContent = DB.getMessage(MSI$5.EA2).replace("%s", DB.getItemName(item)).replace("%d", item.count || 1);
 		tooltip.style.color = item.IsIdentified ? "white" : "#AAAAAA";
 		tooltip.style.display = "block";
 		const left = Math.max(-3, Math.min(event.clientX, Renderer.width - tooltip.offsetWidth + 3));
@@ -467658,6 +471660,7 @@ function onSkillUpdate$2(pkt) {
 function onShortCutList(pkt) {
 	if (pkt.tab && pkt.tab > 0) return;
 	ShortCut_default.setList(pkt.ShortCutKey);
+	QuickSlot_default.setList(pkt.ShortCutKey);
 }
 /**
 * Add new skill to the list
@@ -468151,6 +472154,7 @@ var init_Skill = __esmMin((() => {
 	init_SkillDamage();
 	init_Altitude$1();
 	init_ShortCut();
+	init_QuickSlot();
 	init_ChatBox();
 	init_SkillTargetSelection();
 	init_Guild$1();
@@ -469144,7 +473148,7 @@ var init_MemorialDungeon$2 = __esmMin((() => {
 * @param {string} defaultText
 * @return {string}
 */
-function msg([name, id], defaultText) {
+function msg$1([name, id], defaultText) {
 	return DB.getClientMessage(name, id, defaultText);
 }
 /**
@@ -469165,7 +473169,7 @@ function drawText(body, x, y, text, markup = true) {
 function drawCentered(body, y, text) {
 	drawText(body, Math.trunc((WIDTH - coloredTextWidth(text)) / 2), y, text);
 }
-var MSI$3, MEMORIAL_STATE, WIDTH, HEIGHT, BODY_TOP, COMMAND_DESTROY, MemorialDungeon, _destroyButton, MemorialDungeon_default;
+var MSI$4, MEMORIAL_STATE, WIDTH, HEIGHT, BODY_TOP, COMMAND_DESTROY, MemorialDungeon, _destroyButton, MemorialDungeon_default;
 var init_MemorialDungeon$1 = __esmMin((() => {
 	init_DBManager();
 	init_SessionStorage();
@@ -469179,7 +473183,7 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 	init_Elements();
 	init_MemorialDungeon$3();
 	init_MemorialDungeon$2();
-	MSI$3 = {
+	MSI$4 = {
 		TIME_TYPE2: ["MSI_TIME_TYPE2", 1260],
 		STATE: [
 			["MSI_MEMORIAL_DUN_WAITING", 1337],
@@ -469231,7 +473235,7 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.hide());
 		this.draggable(root.querySelector(".titlebar"));
 		_destroyButton = createBasicButton({
-			text: msg(MSI$3.DESTROY, "Destroy instance"),
+			text: msg$1(MSI$4.DESTROY, "Destroy instance"),
 			width: 125,
 			onClick: () => {
 				if (SessionStorage_default.isPartyLeader) {
@@ -469331,12 +473335,12 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 		body.textContent = "";
 		_destroyButton.element.style.display = SessionStorage_default.isPartyLeader && state === MEMORIAL_STATE.READY ? "" : "none";
 		const label = `^4169E1[${name}]^000000`;
-		drawCentered(body, 30, msg(MSI$3.STATE[state], "%s").replace("%s", label));
-		if (state === MEMORIAL_STATE.WAITING) drawCentered(body, Math.trunc(66.5), msg(MSI$3.PRIORITY, "%d").replace("%d", queue));
+		drawCentered(body, 30, msg$1(MSI$4.STATE[state], "%s").replace("%s", label));
+		if (state === MEMORIAL_STATE.WAITING) drawCentered(body, Math.trunc(66.5), msg$1(MSI$4.PRIORITY, "%d").replace("%d", queue));
 		else if (state === MEMORIAL_STATE.READY) {
 			if (enterLimitTime) {
-				const time = formatClientTime(msg(MSI$3.TIME_TYPE2, "%m/%d %H:%M"), enterLimitTime);
-				const text = msg(MSI$3.NOTIFY, "%s").replace("%s", time);
+				const time = formatClientTime(msg$1(MSI$4.TIME_TYPE2, "%m/%d %H:%M"), enterLimitTime);
+				const text = msg$1(MSI$4.NOTIFY, "%s").replace("%s", time);
 				const lines = wrapPixelText(text, 180);
 				if (lines.length > 1) {
 					let y = Math.trunc((HEIGHT - lines.length * 17 - 72) / 2) + 40;
@@ -469348,8 +473352,8 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 			}
 		} else if (state === MEMORIAL_STATE.IN_PROGRESS) {
 			if (destroyTime) {
-				drawText(body, 10, 55, msg(MSI$3.NOTIFY2, ""), false);
-				drawCentered(body, 75, `^ff0000${formatClientTime(msg(MSI$3.TIME_TYPE2, "%m/%d %H:%M"), destroyTime)}^ffffff`);
+				drawText(body, 10, 55, msg$1(MSI$4.NOTIFY2, ""), false);
+				drawCentered(body, 75, `^ff0000${formatClientTime(msg$1(MSI$4.TIME_TYPE2, "%m/%d %H:%M"), destroyTime)}^ffffff`);
 			}
 		}
 	};
@@ -469393,7 +473397,7 @@ function onSubscriptionNotify(pkt) {
 		return;
 	}
 	MemorialDungeon_default.close();
-	notice(MSI$2.CANCEL);
+	notice(MSI$3.CANCEL);
 }
 /**
 * CGameMode::ReceiveMemorialDungeonInfo: ready to enter until the entry
@@ -469427,9 +473431,9 @@ function onNotify$1(pkt) {
 		return;
 	}
 	MemorialDungeon_default.close();
-	if (pkt.Type === NOTIFY.LIVE_TIMEOUT) notice(MSI$2.LIVE_TIME_OUT);
-	else if (pkt.Type === NOTIFY.ENTER_TIMEOUT) notice(MSI$2.ENTER_TIME_OUT);
-	else if (pkt.Type === NOTIFY.DESTROY_REQUEST) notice(MSI$2.DESTROY_REQUEST);
+	if (pkt.Type === NOTIFY.LIVE_TIMEOUT) notice(MSI$3.LIVE_TIME_OUT);
+	else if (pkt.Type === NOTIFY.ENTER_TIMEOUT) notice(MSI$3.ENTER_TIME_OUT);
+	else if (pkt.Type === NOTIFY.DESTROY_REQUEST) notice(MSI$3.DESTROY_REQUEST);
 }
 /**
 * Initialize
@@ -469440,14 +473444,14 @@ function MemorialDungeonEngine() {
 	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_INFO, onInfo);
 	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_NOTIFY, onNotify$1);
 }
-var MSI$2, NOTIFY;
+var MSI$3, NOTIFY;
 var init_MemorialDungeon = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
 	init_PacketStructure();
 	init_ChatBox();
 	init_MemorialDungeon$1();
-	MSI$2 = {
+	MSI$3 = {
 		CANCEL: ["MSI_MEMORIAL_DUN_CANCEL", 1345],
 		LIVE_TIME_OUT: ["MSI_MEMORIAL_DUN_LIVE_TIME_OUT", 1346],
 		ENTER_TIME_OUT: ["MSI_MEMORIAL_DUN_ENTER_TIME_OUT", 1347],
@@ -471035,7 +475039,7 @@ function resultItem(entry) {
 		enchantgrade: entry.enchantgrade || 0
 	};
 }
-var MSI$1, SSI_REFRESH, ROW_HEIGHT, ROWS, MAX_IDS, SearchStoreInfo, _page, _hoverRow, _searchType, _searchPending, _matchOption, _statusText, SearchStoreInfo_default;
+var MSI$2, SSI_REFRESH, ROW_HEIGHT, ROWS, MAX_IDS, SearchStoreInfo, _page, _hoverRow, _searchType, _searchPending, _matchOption, _statusText, SearchStoreInfo_default;
 var init_SearchStoreInfo = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -471050,7 +475054,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 	init_Elements();
 	init_SearchStoreInfo$2();
 	init_SearchStoreInfo$1();
-	MSI$1 = {
+	MSI$2 = {
 		REST_OF_SEARCHES: 1802,
 		ENTER_ITEM_NAME: 1809,
 		ITEM_DOES_NOT_EXIST: 1799,
@@ -471148,7 +475152,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 			if (!event.currentTarget.classList.contains("disabled")) this.find();
 		});
 		const card = root.querySelector("input.card");
-		card.title = DB.getMessage(MSI$1.CARD_TOOLTIP, "");
+		card.title = DB.getMessage(MSI$2.CARD_TOOLTIP, "");
 		root.querySelectorAll("input").forEach((input) => {
 			input.addEventListener("input", () => updateEdits(root));
 			input.addEventListener("keydown", (event) => {
@@ -471236,19 +475240,19 @@ var init_SearchStoreInfo = __esmMin((() => {
 		};
 		_searchPending = true;
 		if (!itemName.length) {
-			fail(MSI$1.ENTER_ITEM_NAME);
+			fail(MSI$2.ENTER_ITEM_NAME);
 			return;
 		}
 		const itemIds = searchItemIds(itemName, false, _matchOption);
 		let cardIds = [];
 		if (!itemIds.length) {
-			fail(MSI$1.ITEM_DOES_NOT_EXIST);
+			fail(MSI$2.ITEM_DOES_NOT_EXIST);
 			return;
 		}
 		if (cardName.length) {
 			cardIds = searchItemIds(cardName, true, _matchOption);
 			if (!cardIds.length) {
-				fail(MSI$1.CARD_DOES_NOT_EXIST);
+				fail(MSI$2.CARD_DOES_NOT_EXIST);
 				return;
 			}
 		}
@@ -471258,7 +475262,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 		}
 		const { valid, minPrice, maxPrice } = parsePrices(minText, maxText);
 		if (!valid) {
-			fail(MSI$1.PRICE_INVALID);
+			fail(MSI$2.PRICE_INVALID);
 			return;
 		}
 		const pkt = new PACKET.CZ.SEARCH_STORE_INFO();
@@ -471305,25 +475309,25 @@ var init_SearchStoreInfo = __esmMin((() => {
 					_page = 1;
 					state.results.length = 0;
 					state.hasNext = false;
-					_statusText = DB.getMessage(MSI$1.NOTHING_FOUND, "");
+					_statusText = DB.getMessage(MSI$2.NOTHING_FOUND, "");
 					--state.count;
 					break;
 				case SSI_REFRESH.OVER_MAXCOUNT:
-					_statusText = DB.getMessage(MSI$1.OVER_MAXCOUNT, "");
+					_statusText = DB.getMessage(MSI$2.OVER_MAXCOUNT, "");
 					break;
 				case SSI_REFRESH.SEARCH_CNT:
-					_statusText = DB.getMessage(MSI$1.SEARCH_CNT, "");
+					_statusText = DB.getMessage(MSI$2.SEARCH_CNT, "");
 					break;
 				case SSI_REFRESH.LIMIT_SEARCH_TIME:
-					UIManager.showMessageBox(DB.getMessage(MSI$1.LIMIT_SEARCH_TIME, ""), "ok");
+					UIManager.showMessageBox(DB.getMessage(MSI$2.LIMIT_SEARCH_TIME, ""), "ok");
 					return;
 				case SSI_REFRESH.SSILIST_CLICK_TO_OPEN_STORE:
 					this.setTarget(-1, -1, -1);
-					UIManager.showMessageBox(DB.getMessage(MSI$1.FAIL_OPEN_STORE, ""), "ok");
+					UIManager.showMessageBox(DB.getMessage(MSI$2.FAIL_OPEN_STORE, ""), "ok");
 					return;
 			}
 			_searchPending = false;
-		} else if (!state.results.length && _searchPending) _statusText = DB.getMessage(MSI$1.SEARCHING, "");
+		} else if (!state.results.length && _searchPending) _statusText = DB.getMessage(MSI$2.SEARCHING, "");
 		this.draw();
 	};
 	/**
@@ -471333,7 +475337,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 		const root = this.getRoot();
 		const state = this.state;
 		const results = state.results;
-		root.querySelector(".attempts").textContent = DB.getMessage(MSI$1.REST_OF_SEARCHES, "Attempts: %d").replace("%d", state.count);
+		root.querySelector(".attempts").textContent = DB.getMessage(MSI$2.REST_OF_SEARCHES, "Attempts: %d").replace("%d", state.count);
 		root.querySelector(".status").textContent = _statusText;
 		root.querySelector(".page").textContent = ` ${_page} `;
 		root.querySelector(".pager.prev").style.display = _page > 1 ? "" : "none";
@@ -471404,7 +475408,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 			this.setTarget(-1, -1, entry.AID);
 		};
 		if (this.state.effect) {
-			UIManager.showPromptBox(DB.getMessage(MSI$1.OPEN_SEARCH_STORE, ""), "ok", "cancel", send);
+			UIManager.showPromptBox(DB.getMessage(MSI$2.OPEN_SEARCH_STORE, ""), "ok", "cancel", send);
 			return;
 		}
 		send();
@@ -472108,7 +476112,7 @@ function paymentRows(call, info, display, session) {
 		if (zeny) {
 			const total = zeny + totalZeny;
 			if (session.zeny >= total) entry.payable = true;
-			else entry.tooltip = session.zeny + session.bank >= total ? MSI.SUGGEST_TO_GO_TO_BANK : MSI.BANK_0_MINI;
+			else entry.tooltip = session.zeny + session.bank >= total ? MSI$1.SUGGEST_TO_GO_TO_BANK : MSI$1.BANK_0_MINI;
 		} else entry.payable = !itemId || session.hasItem(itemId);
 		if (entry.payable) {
 			totalZeny += zeny;
@@ -472124,11 +476128,11 @@ function paymentRows(call, info, display, session) {
 			entry.kind = "item";
 			entry.iconItem = rowIconItem(type, display, itemId);
 			if (!entry.payable) {
-				entry.tooltip = MSI.NEED_COUPON;
+				entry.tooltip = MSI$1.NEED_COUPON;
 				if (!costumeItemId) entry.kind = "item icon";
 				else if (session.hasItem(costumeItemId)) {
 					entry.kind = "coupon box";
-					entry.tooltip = MSI.OPEN_COUPON;
+					entry.tooltip = MSI$1.OPEN_COUPON;
 				}
 			}
 		} else if (type === STYLE.HEAD_PALETTE) entry.kind = "reset";
@@ -472249,7 +476253,7 @@ function parseLikeList(text) {
 	}
 	return styles;
 }
-var STYLE, MSI, int, bool, THIRD_OR_HIGHER;
+var STYLE, MSI$1, int, bool, THIRD_OR_HIGHER;
 var init_StylingShopLogic = __esmMin((() => {
 	init_JobClassification();
 	STYLE = Object.freeze({
@@ -472261,7 +476265,7 @@ var init_StylingShopLogic = __esmMin((() => {
 		BOTTOM_ACCESSORY: 6,
 		BODY_STYLE: 7
 	});
-	MSI = Object.freeze({
+	MSI$1 = Object.freeze({
 		SKILL_FAIL: 1575,
 		BANK_3: 2773,
 		BANK_0_MINI: 2780,
@@ -472633,7 +476637,7 @@ function createPalettes(root) {
 			let coloring = true;
 			if (isDoram(_session.displayJob)) coloring = call("StylingShop_GetIsColoring_by_goods", display.head)[0] === true;
 			if (coloring) display.headPalette = index + 1;
-			else UIManager.showMessageBox(DB.getMessage(MSI.IS_NOT_COLORING_HEAD), "ok");
+			else UIManager.showMessageBox(DB.getMessage(MSI$1.IS_NOT_COLORING_HEAD), "ok");
 		} else display.headPalette = 0;
 		buttons.forEach((button, i) => setPressed(button, i === index));
 		setPressed(defaultButton, index === -1);
@@ -472798,7 +476802,7 @@ function createFavorites(root) {
 		]);
 		button.onclick = () => {
 			const index = Number(button.dataset.slot);
-			UIManager.showPromptBox(DB.getMessage(MSI.DELETE_CHAR), "ok", "cancel", () => {
+			UIManager.showPromptBox(DB.getMessage(MSI$1.DELETE_CHAR), "ok", "cancel", () => {
 				removeSlot(index);
 				refresh();
 			});
@@ -472882,14 +476886,14 @@ function addFavorite(display, button) {
 	if (button._favorite) return;
 	const index = _slots.findIndex((slot) => !slot);
 	if (index < 0) {
-		button.dataset.tip = DB.getMessage(MSI.FAIL_TO_ADD_CHAR_TO_LIKE);
+		button.dataset.tip = DB.getMessage(MSI$1.FAIL_TO_ADD_CHAR_TO_LIKE);
 		return;
 	}
 	display.slotNumber = index;
 	addSlot(index, display);
 	updateSlotButtons();
 	saveFavorites();
-	UIManager.showMessageBox(DB.getMessage(MSI.REGISTER_BOOKMARK), "ok");
+	UIManager.showMessageBox(DB.getMessage(MSI$1.REGISTER_BOOKMARK), "ok");
 }
 /**
 * UIMyStyleWnd::SaveLikeList, kept in the browser instead of savedata\LikeListInfoFile.lua
@@ -473008,14 +477012,14 @@ function drawInfo(el, info, display, layout, rowHeight) {
 				break;
 			case "reset":
 				html += icon("styleshop/icon_color_off.bmp", true);
-				html += text(DB.getMessage(MSI.COLOR_RESET), false, "#5a5a84");
+				html += text(DB.getMessage(MSI$1.COLOR_RESET), false, "#5a5a84");
 				break;
 			case "costume":
 				html += icon("styleshop/icon_zeny.bmp", true);
 				html += text("0Zeny", false, "#5a5a84");
 		}
 	});
-	if (!rows.length && wide) html += `<div class="comment">${escapeHtml(DB.getMessage(MSI.OPENING_COMMENT))}</div>`;
+	if (!rows.length && wide) html += `<div class="comment">${escapeHtml(DB.getMessage(MSI$1.OPENING_COMMENT))}</div>`;
 	el.innerHTML = html;
 	el.querySelectorAll("[data-bmp]").forEach((node) => setBmp(node, node.dataset.bmp));
 	el.querySelectorAll("[data-icon]").forEach((node) => setBmp(node, node.dataset.icon, true, !!node.dataset.grey));
@@ -473140,7 +477144,7 @@ var init_StylingShop = __esmMin((() => {
 				"tab_hair_off",
 				"tab_hair_on"
 			],
-			tip: MSI.BASICSTYLE
+			tip: MSI$1.BASICSTYLE
 		},
 		{
 			id: TAB.ACCESSORY,
@@ -473149,7 +477153,7 @@ var init_StylingShop = __esmMin((() => {
 				"tab_accessories_off_over",
 				"tab_accessories_on"
 			],
-			tip: MSI.ACCESSORYWND
+			tip: MSI$1.ACCESSORYWND
 		},
 		{
 			id: TAB.COSTUME,
@@ -473158,7 +477162,7 @@ var init_StylingShop = __esmMin((() => {
 				"tab_2ndcostume_on_over",
 				"tab_2ndcostume_on"
 			],
-			tip: MSI.SECOND_COSTUMEWND
+			tip: MSI$1.SECOND_COSTUMEWND
 		},
 		{
 			id: TAB.FAVORITE,
@@ -473167,7 +477171,7 @@ var init_StylingShop = __esmMin((() => {
 				"tab_favorite_off_over",
 				"tab_favorite_on"
 			],
-			tip: MSI.LIKELISTWND
+			tip: MSI$1.LIKELISTWND
 		}
 	];
 	ARROW = [
@@ -473223,7 +477227,7 @@ var init_StylingShop = __esmMin((() => {
 		createPalettes(root);
 		createShowcase(root);
 		createFavorites(root);
-		const zeny = DB.getMessage(MSI.BANK_3) + " " + Number(_session.zeny).toLocaleString("en-US") + "z";
+		const zeny = DB.getMessage(MSI$1.BANK_3) + " " + Number(_session.zeny).toLocaleString("en-US") + "z";
 		root.querySelector(".onhand").textContent = zeny;
 		_preview = createDisplay(_session);
 		showTab(TAB.BASE);
@@ -473279,12 +477283,12 @@ var init_StylingShop = __esmMin((() => {
 			const bought = _purchase && _purchase.slot ? _slots.indexOf(_purchase.slot) : -1;
 			_purchase = null;
 			if (bought >= 0) removeSlot(bought);
-			UIManager.showMessageBox(DB.getMessage(MSI.SUCCESS).replace(/\\n/g, "\n"), "ok");
+			UIManager.showMessageBox(DB.getMessage(MSI$1.SUCCESS).replace(/\\n/g, "\n"), "ok");
 			this.close();
 		} else if (flag === 1 || flag === 2) {
 			_purchase = null;
 			refresh();
-			UIManager.showMessageBox(DB.getMessage(MSI.SKILL_FAIL), "ok");
+			UIManager.showMessageBox(DB.getMessage(MSI$1.SKILL_FAIL), "ok");
 		}
 	};
 	/**
@@ -473299,7 +477303,7 @@ var init_StylingShop = __esmMin((() => {
 		const purchase = { slot };
 		_purchase = purchase;
 		setBusy(true);
-		_prompt = UIManager.showPromptBox(DB.getMessage(MSI.ADJUST_NEW_CHAR_STYLE), "ok", "cancel", () => {
+		_prompt = UIManager.showPromptBox(DB.getMessage(MSI$1.ADJUST_NEW_CHAR_STYLE), "ok", "cancel", () => {
 			if (!this.__active || _purchase !== purchase) return;
 			_prompt = null;
 			setBusy(false);
@@ -473368,6 +477372,9 @@ function onUIOpen(pkt) {
 				StylingShop_default.open();
 			}
 			break;
+		case 5:
+			TipBox_default.showTip(pkt.data);
+			break;
 		case 7:
 			if (Configs.get("enableCheckAttendance") && PacketVerManager_default.value >= 20180307) {
 				CheckAttendance_default.prepare();
@@ -473420,6 +477427,7 @@ var init_UIOpen = __esmMin((() => {
 	init_NpcBox();
 	init_NpcMenu();
 	init_StylingShop();
+	init_TipBox();
 }));
 // src/Engine/MapEngine/Quest.js
 /**
@@ -475043,7 +479051,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 	EntryQueueRequest.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$8.REQUEST_JOIN);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$11.REQUEST_JOIN);
 		root.querySelector(".ok").addEventListener("click", () => this.answer(true));
 		root.querySelector(".cancel").addEventListener("click", () => this.answer(false));
 	};
@@ -475053,13 +479061,13 @@ var init_EntryQueueRequest = __esmMin((() => {
 		this._host.style.top = top + "px";
 		const current = queueState.applied;
 		setViewerText(this.getRoot().querySelector(".viewer"), [
-			current ? format(MSI$8.START, current.displayName) : "",
-			DB.getMessage(MSI$8.DOYOU_MOVE),
+			current ? format(MSI$11.START, current.displayName) : "",
+			DB.getMessage(MSI$11.DOYOU_MOVE),
 			"",
-			DB.getMessage(MSI$8.WARNINGMSG1),
-			DB.getMessage(MSI$8.WARNINGMSG1 + 1),
-			DB.getMessage(MSI$8.WARNINGMSG1 + 2),
-			DB.getMessage(MSI$8.WARNINGMSG1 + 3)
+			DB.getMessage(MSI$11.WARNINGMSG1),
+			DB.getMessage(MSI$11.WARNINGMSG1 + 1),
+			DB.getMessage(MSI$11.WARNINGMSG1 + 2),
+			DB.getMessage(MSI$11.WARNINGMSG1 + 3)
 		]);
 		_start = Date.now();
 		this.tick();
@@ -475075,7 +479083,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 			this.answer(false);
 			return;
 		}
-		this.getRoot().querySelector(".countdown").textContent = format(MSI$8.WAITTIME_D, remaining);
+		this.getRoot().querySelector(".countdown").textContent = format(MSI$11.WAITTIME_D, remaining);
 	};
 	/**
 	* OK goes to the battle, cancel declines; both close the waiting window too
@@ -475163,7 +479171,7 @@ function onApplyResult(pkt) {
 		setApplied(pkt.name);
 		showStandby();
 		SoundManager.play("se_btg_request.wav");
-		queueNotice(MSI$8.MSG_REQUEST_JOINWAIT, COLOR_QUEUE);
+		queueNotice(MSI$11.MSG_REQUEST_JOINWAIT, COLOR_QUEUE);
 		return;
 	}
 	if (APPLY_ERRORS[pkt.result]) messageBox(APPLY_ERRORS[pkt.result]);
@@ -475195,22 +479203,22 @@ function onStatus(pkt) {
 function onCancelResult(pkt) {
 	switch (pkt.result) {
 		case NOTICE.CANCELLED:
-			messageBox(MSI$8.MSG_CANCEL_JOINWAIT);
+			messageBox(MSI$11.MSG_CANCEL_JOINWAIT);
 			EntryQueueStandby_default.remove();
 			queueState.ready = 0;
 			break;
 		case NOTICE.WRONG_NAME:
-			messageBox(MSI$8.MSG_WRONG_NAME);
+			messageBox(MSI$11.MSG_WRONG_NAME);
 			break;
 		case NOTICE.NOT_RANKED:
-			messageBox(MSI$8.MSG_NOTRANK);
+			messageBox(MSI$11.MSG_NOTRANK);
 			break;
 		case NOTICE.FAIL_CHOICE:
-			messageBox(MSI$8.MSG_FAIL_CHOICE);
+			messageBox(MSI$11.MSG_FAIL_CHOICE);
 			EntryQueueStandby_default.remove();
 			queueState.ready = 0;
 	}
-	queueNotice(MSI$8.MSG_CANCEL_JOIN, COLOR_CANCEL);
+	queueNotice(MSI$11.MSG_CANCEL_JOIN, COLOR_CANCEL);
 	if (!queueState.ready) forgetApplication();
 }
 /**
@@ -475219,8 +479227,8 @@ function onCancelResult(pkt) {
 * @param {object} pkt - PACKET.ZC.REPLY_ACK_ENTRY_QUEUE_ADMISSION
 */
 function onResultNotice(pkt) {
-	if (pkt.result === NOTICE.WRONG_NAME) messageBox(MSI$8.MSG_WRONG_NAME);
-	else if (pkt.result === NOTICE.NOT_RANKED) messageBox(MSI$8.MSG_NOTRANK);
+	if (pkt.result === NOTICE.WRONG_NAME) messageBox(MSI$11.MSG_WRONG_NAME);
+	else if (pkt.result === NOTICE.NOT_RANKED) messageBox(MSI$11.MSG_NOTRANK);
 }
 /**
 * OnReady: the battleground is ready, go now?
@@ -475233,7 +479241,7 @@ function onReady(pkt) {
 		if (EntryQueueRequest_default.__active || queueState.queueName !== pkt.name) return;
 		EntryQueueRequest_default.append();
 		SoundManager.play("se_btg_ready.wav");
-		queueNotice(MSI$8.MSG_DOYOU_JOIN, COLOR_QUEUE);
+		queueNotice(MSI$11.MSG_DOYOU_JOIN, COLOR_QUEUE);
 	});
 }
 /**
@@ -475293,7 +479301,7 @@ function sendCancel() {
 */
 function sendAdmissionReply(accept) {
 	EntryQueueStandby_default.remove();
-	if (accept) ChatBox_default.addText(DB.getMessage(MSI$8.WAIT_PLAYER), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, COLOR_WAIT);
+	if (accept) ChatBox_default.addText(DB.getMessage(MSI$11.WAIT_PLAYER), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, COLOR_WAIT);
 	else queueState.ready = 0;
 	if (!queueState.queueName) return;
 	const pkt = new PACKET.CZ.REPLY_LOBBY_ADMISSION();
@@ -475329,16 +479337,16 @@ var init_EntryQueue = __esmMin((() => {
 	init_EntryQueueData();
 	APPLY_ACCEPT = 1;
 	APPLY_ERRORS = {
-		2: MSI$8.MSG_FULL,
-		3: MSI$8.MSG_UNKNOWN_NAME,
-		4: MSI$8.MSG_UNKNOWN_TYPE,
-		5: MSI$8.MSG_MAXOVER,
-		6: MSI$8.MSG_JOIN_NOTLEVEL,
-		7: MSI$8.MSG_JOIN_OVERLAP,
-		8: MSI$8.MSG_RESTART,
-		9: MSI$8.MSG_JOIN_ONLYBOSS,
-		10: MSI$8.MSG_NOTJOB,
-		15: MSI$8.MSG_BUSY_PARTYMEMBER
+		2: MSI$11.MSG_FULL,
+		3: MSI$11.MSG_UNKNOWN_NAME,
+		4: MSI$11.MSG_UNKNOWN_TYPE,
+		5: MSI$11.MSG_MAXOVER,
+		6: MSI$11.MSG_JOIN_NOTLEVEL,
+		7: MSI$11.MSG_JOIN_OVERLAP,
+		8: MSI$11.MSG_RESTART,
+		9: MSI$11.MSG_JOIN_ONLYBOSS,
+		10: MSI$11.MSG_NOTJOB,
+		15: MSI$11.MSG_BUSY_PARTYMEMBER
 	};
 	NOTICE = {
 		CANCELLED: 1,
@@ -475711,6 +479719,7 @@ function onMapChange(pkt) {
 		ShortCuts_default.append();
 		StatusIcons_default.append();
 		ShortCut_default.append();
+		QuickSlot_default.append();
 		ChatRoomCreate_default.append();
 		Emoticons_default.append();
 		Controller$4.append();
@@ -475732,6 +479741,7 @@ function onMapChange(pkt) {
 		if (Configs.get("enableCashShop")) CashShopIcon_default.append();
 		if (Configs.get("enableCheckAttendance") && PacketVerManager_default.value >= 20180307) CheckAttendance_default.append();
 		Plugins.init();
+		TipBox_default.onFirstMap();
 		Network.sendPacket(new PACKET.CZ.NOTIFY_ACTORINIT());
 		if (SessionStorage_default.ratesInfo) {
 			Announce_default.append();
@@ -475790,6 +479800,7 @@ function cleanGameUI() {
 		[StatusIcons_default, "clean"],
 		[ChatBox_default, "clean"],
 		[ShortCut_default, "clean"],
+		[QuickSlot_default, "clean"],
 		[Controller$3, "clean"],
 		[controller, "clean"],
 		[CashShop_default, "clean"]
@@ -476170,6 +480181,7 @@ var init_MapEngine = __esmMin((() => {
 	init_ChangeCart();
 	init_CartDecoration();
 	init_ShortCut();
+	init_QuickSlot();
 	init_Equipment();
 	init_SwitchEquip();
 	init_ShortCuts();
@@ -476213,6 +480225,7 @@ var init_MapEngine = __esmMin((() => {
 	init_MiniMap();
 	init_SkillList();
 	init_Quest$1();
+	init_TipBox();
 	init_PlayerViewEquip();
 	init_JoystickUI();
 	init_CashShopIcon();
@@ -476608,7 +480621,7 @@ function success() {
 /**
 * Press "cancel" or ESCAPE key
 */
-function cancel() {
+function cancel$1() {
 	UIManager.showPromptBox(DB.getMessage(17), "ok", "cancel", () => {
 		PincodeWindow.resetPins();
 		PincodeWindow.onExitRequest();
@@ -476719,7 +480732,7 @@ var init_PincodeWindow = __esmMin((() => {
 				numBtn.addEventListener("click", () => keyNum(num));
 			}
 		}
-		cancelBtn.addEventListener("click", cancel);
+		cancelBtn.addEventListener("click", cancel$1);
 		okBtnNew.addEventListener("click", success);
 		changeBtnNew.addEventListener("click", PincodeWindow.userChangePin);
 		numResetBtn.addEventListener("click", () => {
@@ -482564,6 +486577,275 @@ var init_TOTP = __esmMin((() => {
 		generate
 	};
 }));
+// src/UI/Components/WinLoginOTP/WinLoginOTP.html?raw
+var WinLoginOTP_default$2;
+var init_WinLoginOTP$2 = __esmMin((() => {
+	WinLoginOTP_default$2 = "<div id=\"WinLoginOTP\">\r\n	<ui-image src=\"login_interface/bg_newotp1.bmp\"></ui-image>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<span class=\"title\">OTP</span>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"desc desc1\"></div>\r\n	<div class=\"desc desc2\"></div>\r\n	<div class=\"timer-label\"></div>\r\n	<div class=\"timer-value\">01 : 00</div>\r\n	<div class=\"code-label\"></div>\r\n	<input\r\n		class=\"otp-code\"\r\n		type=\"text\"\r\n		maxlength=\"6\"\r\n		inputmode=\"numeric\"\r\n		autocomplete=\"one-time-code\"\r\n		spellcheck=\"false\"\r\n		value=\"\"\r\n	/>\r\n	<ui-button\r\n		class=\"btn confirm\"\r\n		bg=\"login_interface/bt_otp_normal.bmp\"\r\n		hover=\"login_interface/bt_otp_over.bmp\"\r\n		down=\"login_interface/bt_otp_press.bmp\"\r\n	></ui-button>\r\n</div>\r\n";
+}));
+// src/UI/Components/WinLoginOTP/WinLoginOTP.css?raw
+var WinLoginOTP_default$1;
+var init_WinLoginOTP$1 = __esmMin((() => {
+	WinLoginOTP_default$1 = "/*\r\n * UILoginOTPWnd (WID_LOGINOTPWND): 280x142 (UIWindowMgr::MakeWindow)\r\n */\r\n:host {\r\n	width: 280px;\r\n	height: 142px;\r\n	top: 60%;\r\n	left: calc(50% - 140px);\r\n}\r\n\r\n#WinLoginOTP {\r\n	position: relative;\r\n	width: 280px;\r\n	height: 142px;\r\n	box-sizing: border-box;\r\n	background-repeat: no-repeat;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: #000000;\r\n	user-select: none;\r\n}\r\n\r\n#WinLoginOTP .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 280px;\r\n	height: 17px;\r\n}\r\n\r\n#WinLoginOTP .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#WinLoginOTP .titlebar .left {\r\n	left: 0;\r\n}\r\n#WinLoginOTP .titlebar .mid {\r\n	left: 12px;\r\n	width: 256px;\r\n}\r\n#WinLoginOTP .titlebar .right {\r\n	left: 268px;\r\n}\r\n\r\n#WinLoginOTP .titlebar .base {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n\r\n#WinLoginOTP .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 242px;\r\n	height: 17px;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px #ffffff;\r\n	pointer-events: none;\r\n}\r\n\r\n#WinLoginOTP .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#WinLoginOTP .desc {\r\n	position: absolute;\r\n	left: 10px;\r\n	width: 260px;\r\n	text-align: center;\r\n	font-size: 12px;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n#WinLoginOTP .desc1 {\r\n	top: 28px;\r\n}\r\n#WinLoginOTP .desc2 {\r\n	top: 42px;\r\n}\r\n\r\n#WinLoginOTP .timer-label {\r\n	position: absolute;\r\n	right: 139px;\r\n	top: 67px;\r\n	font-size: 12px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-align: right;\r\n}\r\n\r\n#WinLoginOTP .timer-value {\r\n	position: absolute;\r\n	left: 150px;\r\n	top: 66px;\r\n	font-size: 14px;\r\n	font-weight: bold;\r\n	line-height: 16px;\r\n	color: rgb(205, 19, 41);\r\n	white-space: nowrap;\r\n}\r\n\r\n#WinLoginOTP .code-label {\r\n	position: absolute;\r\n	left: 4px;\r\n	top: 98px;\r\n	width: 90px;\r\n	font-size: 12px;\r\n	font-weight: bold;\r\n	line-height: 14px;\r\n	color: rgb(64, 64, 64);\r\n	text-align: right;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n#WinLoginOTP input.otp-code {\r\n	position: absolute;\r\n	left: 99px;\r\n	top: 95px;\r\n	width: 80px;\r\n	height: 16px;\r\n	box-sizing: border-box;\r\n	border: 1px solid #c0c0c0;\r\n	background-color: rgb(243, 243, 243);\r\n	padding: 0 3px;\r\n	font-size: 12px;\r\n	color: #000000;\r\n	outline: none;\r\n}\r\n\r\n#WinLoginOTP .btn.confirm {\r\n	position: absolute;\r\n	left: 186px;\r\n	top: 92px;\r\n	width: 65px;\r\n	height: 22px;\r\n	border: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	display: inline-flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	font-size: 12px;\r\n	font-weight: bold;\r\n	color: #313131;\r\n}\r\n";
+}));
+// src/UI/Components/WinLoginOTP/WinLoginOTP.js
+/**
+* Lookup a client message by MSI name, falling back to numeric id and default text
+*
+* @param {[string, number]} entry
+* @param {string} defaultText
+* @return {string}
+*/
+function msg([name, id], defaultText) {
+	return DB.getClientMessage(name, id, defaultText);
+}
+/**
+* Format remaining seconds as "MM : SS" (UILoginOTPWnd::OnProcess)
+*
+* @param {number} remainingSeconds
+* @return {string}
+*/
+function formatRemainingTime(remainingSeconds) {
+	const clamped = Math.max(0, Math.floor(remainingSeconds));
+	const minutes = Math.floor(clamped / 60);
+	const seconds = clamped % 60;
+	return `${String(minutes).padStart(2, "0")} : ${String(seconds).padStart(2, "0")}`;
+}
+/**
+* Normalize an OTP code input value
+*
+* @param {string} raw
+* @return {string}
+*/
+function normalizeOtpCode(raw) {
+	return String(raw ?? "").trim();
+}
+/**
+* Match UIBmpTextButton::SetSize(BitmapWidth(), BitmapHeight()) once bitmap loads
+*/
+function syncConfirmButtonSize() {
+	if (_confirmSized || !_btnConfirm) return;
+	_confirmSized = true;
+	Client.loadFile(`${DB.INTERFACE_PATH}login_interface/bt_otp_normal.bmp`, (dataURI) => {
+		if (typeof dataURI !== "string" || !_btnConfirm) return;
+		const img = new Image();
+		img.onload = () => {
+			if (img.naturalWidth > 0 && img.naturalHeight > 0 && _btnConfirm) {
+				_btnConfirm.style.width = `${img.naturalWidth}px`;
+				_btnConfirm.style.height = `${img.naturalHeight}px`;
+			}
+		};
+		img.src = dataURI;
+	});
+}
+/**
+* Start or restart the 60-second countdown timer
+*/
+function startTimer() {
+	stopTimer();
+	_deadline = Date.now() + OTP_TIMEOUT_MS;
+	_lastDisplayedSecond = -1;
+	tickTimer();
+	_timerId = setInterval(tickTimer, 250);
+}
+/**
+* Stop active countdown timer
+*/
+function stopTimer() {
+	if (_timerId !== null) {
+		clearInterval(_timerId);
+		_timerId = null;
+	}
+}
+/**
+* Update countdown display and trigger timeout when elapsed
+*/
+function tickTimer() {
+	const remainingMs = Math.max(0, _deadline - Date.now());
+	const remainingSeconds = Math.ceil(remainingMs / 1e3);
+	if (remainingSeconds !== _lastDisplayedSecond) {
+		_lastDisplayedSecond = remainingSeconds;
+		if (_timerValueEl) _timerValueEl.textContent = formatRemainingTime(remainingSeconds);
+	}
+	if (remainingMs <= 0) {
+		stopTimer();
+		WinLoginOTP.onTimeout();
+	}
+}
+/**
+* Focus the OTP input field
+*/
+function focusInput() {
+	if (_inputCode && _inputCode.isConnected) {
+		_inputCode.focus();
+		_inputCode.select();
+	}
+}
+/**
+* Validate and submit OTP code
+*/
+function submit() {
+	if (_showingAlert) return;
+	SoundManager.play(BUTTON_SOUND);
+	const code = normalizeOtpCode(_inputCode ? _inputCode.value : "");
+	if (code.length !== 6) {
+		_showingAlert = true;
+		UIManager.showMessageBox(msg(MSI.MUST_6_CHAR, "Please enter a 6-digit OTP code."), "ok", () => {
+			_showingAlert = false;
+			focusInput();
+		}, true);
+		return;
+	}
+	stopTimer();
+	WinLoginOTP.onSubmitRequest(code);
+}
+/**
+* Cancel OTP entry and notify caller
+*/
+function cancel() {
+	if (_showingAlert) return;
+	SoundManager.play(BUTTON_SOUND);
+	stopTimer();
+	WinLoginOTP.onCancelRequest();
+}
+var OTP_TIMEOUT_MS, BUTTON_SOUND, MSI, WinLoginOTP, _titleEl, _desc1El, _desc2El, _timerLabelEl, _timerValueEl, _codeLabelEl, _inputCode, _btnConfirm, _btnClose, _timerId, _deadline, _lastDisplayedSecond, _showingAlert, _confirmSized, WinLoginOTP_default;
+var init_WinLoginOTP = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	init_SoundManager();
+	init_KeyEventHandler();
+	init_UIManager();
+	init_GUIComponent();
+	init_Elements();
+	init_WinLoginOTP$2();
+	init_WinLoginOTP$1();
+	OTP_TIMEOUT_MS = 6e4;
+	BUTTON_SOUND = "¹öÆ°¼Ò¸®.wav";
+	MSI = {
+		MOTP: ["MSI_MOTP", 3254],
+		DESCRIPTION_1: ["MSI_OTPWND_DESCRIPTION_1", 3385],
+		DESCRIPTION_2: ["MSI_OTPWND_DESCRIPTION_2", 3386],
+		INPUT_TIME: ["MSI_OTP_INPUT_TIME", 3410],
+		AUTH_CODE: ["MSI_AUTHORIZATION_CODE", 3255],
+		OK: ["MSI_OK", 3384],
+		MUST_6_CHAR: ["MSI_OTP_MUST_6_CHAR", 1750]
+	};
+	WinLoginOTP = new GUIComponent("WinLoginOTP", WinLoginOTP_default$1);
+	WinLoginOTP.render = () => WinLoginOTP_default$2;
+	/**
+	* Modal login dialog with editable input
+	*/
+	WinLoginOTP.mouseMode = GUIComponent.MouseMode.FREEZE;
+	WinLoginOTP.captureKeyEvents = true;
+	WinLoginOTP.needFocus = true;
+	_titleEl = null;
+	_desc1El = null;
+	_desc2El = null;
+	_timerLabelEl = null;
+	_timerValueEl = null;
+	_codeLabelEl = null;
+	_inputCode = null;
+	_btnConfirm = null;
+	_btnClose = null;
+	_timerId = null;
+	_deadline = 0;
+	_lastDisplayedSecond = -1;
+	_showingAlert = false;
+	_confirmSized = false;
+	/**
+	* Initialize component once
+	*/
+	WinLoginOTP.init = function init() {
+		const root = this.getRoot();
+		const container = root.querySelector("#WinLoginOTP");
+		const titlebar = root.querySelector(".titlebar");
+		this.draggable(titlebar);
+		_titleEl = root.querySelector(".titlebar .title");
+		_desc1El = root.querySelector(".desc1");
+		_desc2El = root.querySelector(".desc2");
+		_timerLabelEl = root.querySelector(".timer-label");
+		_timerValueEl = root.querySelector(".timer-value");
+		_codeLabelEl = root.querySelector(".code-label");
+		_inputCode = root.querySelector("input.otp-code");
+		_btnConfirm = root.querySelector(".btn.confirm");
+		_btnClose = root.querySelector(".titlebar .close");
+		if (container) container.addEventListener("contextmenu", (event) => {
+			event.preventDefault();
+		});
+		if (_inputCode) {
+			_inputCode.maxLength = 6;
+			_inputCode.addEventListener("mousedown", (event) => {
+				_inputCode.focus();
+				event.stopImmediatePropagation();
+			});
+		}
+		if (_btnConfirm) _btnConfirm.addEventListener("click", submit);
+		if (_btnClose) _btnClose.addEventListener("click", cancel);
+	};
+	/**
+	* Populate localized labels, reset input, and start 60-second timer on mount
+	*/
+	WinLoginOTP.onAppend = function onAppend() {
+		_showingAlert = false;
+		if (_titleEl) _titleEl.textContent = msg(MSI.MOTP, "OTP");
+		if (_desc1El) _desc1El.textContent = msg(MSI.DESCRIPTION_1, "Please enter your OTP code.");
+		if (_desc2El) _desc2El.textContent = msg(MSI.DESCRIPTION_2, "");
+		if (_timerLabelEl) _timerLabelEl.textContent = msg(MSI.INPUT_TIME, "Time Remaining");
+		if (_codeLabelEl) _codeLabelEl.textContent = msg(MSI.AUTH_CODE, "Auth Code");
+		if (_btnConfirm) _btnConfirm.textContent = msg(MSI.OK, "OK");
+		syncConfirmButtonSize();
+		WinLoginOTP.reset();
+		this.placeOnTop();
+	};
+	/**
+	* Cleanup timer and state when removed
+	*/
+	WinLoginOTP.onRemove = function onRemove() {
+		stopTimer();
+		_showingAlert = false;
+		if (_inputCode) _inputCode.value = "";
+	};
+	/**
+	* Clear input, focus it, and restart the 60-second countdown (UM_REFRESH)
+	*/
+	WinLoginOTP.reset = function reset() {
+		if (_inputCode) {
+			_inputCode.value = "";
+			_inputCode.focus();
+		}
+		startTimer();
+	};
+	/**
+	* Handle keyboard input (Enter to submit, Escape to cancel)
+	*
+	* @param {KeyboardEvent} event
+	* @return {boolean}
+	*/
+	WinLoginOTP.onKeyDown = function onKeyDown(event) {
+		if (!this._host || this._host.style.display === "none" || _showingAlert) return true;
+		switch (event.which) {
+			case KEYS.ENTER:
+				submit();
+				event.stopImmediatePropagation();
+				return false;
+			case KEYS.ESCAPE:
+				cancel();
+				event.stopImmediatePropagation();
+				return false;
+		}
+		if (this.isEditableFocused()) {
+			event.stopImmediatePropagation();
+			return true;
+		}
+		return true;
+	};
+	/**
+	* Callbacks to be assigned by LoginEngine
+	*/
+	WinLoginOTP.onSubmitRequest = function onSubmitRequest() {};
+	WinLoginOTP.onCancelRequest = function onCancelRequest() {};
+	WinLoginOTP.onTimeout = function onTimeout() {};
+	WinLoginOTP_default = UIManager.addComponent(WinLoginOTP);
+}));
 // src/UI/Components/WinLogin/WinLogin/WinLogin.html?raw
 var WinLogin_default$2;
 var init_WinLogin$3 = __esmMin((() => {
@@ -485247,17 +489529,32 @@ function sendOtpCode(otp) {
 	Network.sendPacket(pkt);
 }
 /**
-* Prompt user for 6-digit TOTP code via InputBox
+* Prompt user for 6-digit TOTP code via WinLoginOTP
 */
 function promptOtpCode() {
 	WinLoading.remove();
-	InputBox_default.append();
-	InputBox_default.setType("text", true);
-	InputBox_default.onSubmitRequest = (value) => {
-		InputBox_default.remove();
+	WinLoginOTP_default.onSubmitRequest = (value) => {
+		WinLoginOTP_default.remove();
 		WinLoading.append();
 		sendOtpCode(value);
 	};
+	WinLoginOTP_default.onCancelRequest = () => {
+		WinLoginOTP_default.remove();
+		Network.expectClose();
+		Network.close();
+		UIManager.removeComponents();
+		Controller.append();
+	};
+	WinLoginOTP_default.onTimeout = () => {
+		WinLoginOTP_default.remove();
+		Network.expectClose();
+		Network.close();
+		UIManager.showMessageBox(DB.getClientMessage("MSI_INPUT_TIME_EXCEEDED_SIGN_IN_AGAIN", 3350, "Input time exceeded. Please sign in again."), "ok", () => {
+			UIManager.removeComponents();
+			Controller.append();
+		}, true);
+	};
+	WinLoginOTP_default.append();
 }
 /**
 * Handle ROLA OTP Token / Challenge packet (0x0AE3)
@@ -485300,8 +489597,10 @@ function onOtpTokenReceived(pkt) {
 			promptOtpCode();
 		});
 		else promptOtpCode();
-	} else if (loginType === 300 || loginType === 500) UIManager.showMessageBox(loginType === 300 ? "OTP token malformed. Please try again." : "Wrong OTP code. Please try again.", "ok", () => promptOtpCode(), true);
-	else if (loginType === 600 || loginType === 900) {
+	} else if (loginType === 300 || loginType === 500) {
+		WinLoading.remove();
+		UIManager.showMessageBox(loginType === 300 ? "OTP token malformed. Please try again." : "Wrong OTP code. Please try again.", "ok", () => promptOtpCode(), true);
+	} else if (loginType === 600 || loginType === 900) {
 		const msg = loginType === 600 ? "Invalid username or password." : "You need to set up OTP (2FA) for this account before logging in.";
 		Network.expectClose();
 		Network.close();
@@ -485862,7 +490161,7 @@ var init_LoginEngine = __esmMin((() => {
 	init_spark_md5_min();
 	init_Rijndael();
 	init_TOTP();
-	init_InputBox();
+	init_WinLoginOTP();
 	init_WinLogin();
 	init_preload_helper();
 	WinLoading = WinPopup_default.clone("WinLoading");
@@ -485931,6 +490230,7 @@ var init_LoginEngine = __esmMin((() => {
 			Controller.onConnectionRequest = onConnectionRequest;
 			Controller.onExitRequest = onExitRequest;
 			Network.onDisconnect = () => {
+				WinLoginOTP_default.remove();
 				UIManager.showMessageBox(DB.getMessage(1), "ok", () => {
 					UIManager.removeComponents();
 					Controller.append();
@@ -487508,17 +491808,50 @@ function savingFiles(files) {
 function onFileGetted(data, error, input) {
 	MemoryManager.set(input.filename, data, error);
 }
+function uploadFrameTexture(gl, frame) {
+	const tex = gl.createTexture();
+	const precision = GraphicsSettings.pixelPerfectSprites ? gl.NEAREST : frame.type ? gl.LINEAR : gl.NEAREST;
+	const size = frame.type ? gl.RGBA : gl.LUMINANCE;
+	gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+	gl.bindTexture(gl.TEXTURE_2D, tex);
+	gl.texImage2D(gl.TEXTURE_2D, 0, size, frame.width, frame.height, 0, size, gl.UNSIGNED_BYTE, frame.data);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, precision);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, precision);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+	return tex;
+}
+function attachLazyFrameTexture(gl, frame) {
+	frame._texture = null;
+	Object.defineProperty(frame, "texture", {
+		configurable: true,
+		enumerable: true,
+		get() {
+			if (!this._texture && this.data && (!gl.isContextLost || !gl.isContextLost())) this._texture = uploadFrameTexture(gl, this);
+			return this._texture;
+		},
+		set(value) {
+			this._texture = value;
+		}
+	});
+}
 async function onFileLoaded(data, error, input) {
-	let i, count, j, size;
+	let i, count, j;
 	let gl, frames, texture, layers, palette;
-	let precision;
 	if (data && !error) switch (input.filename.substr(-3)) {
 		case "bmp":
-			Texture.load(data, function() {
+			Texture.load(data, function(success) {
+				const t0 = PerfProbe.enabled ? performance.now() : 0;
+				if (!success || !this) {
+					MemoryManager.set(input.filename, null, error || "Failed to load BMP");
+					if (PerfProbe.enabled) PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_BMP, t0);
+					return;
+				}
 				MemoryManager.set(input.filename, this.toDataURL(), error);
+				if (PerfProbe.enabled) PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_BMP, t0);
 			});
 			return;
-		case "str":
+		case "str": {
 			gl = await getActiveGLContext();
 			if (!gl) {
 				_pendingGpuUploads.push({
@@ -487528,6 +491861,7 @@ async function onFileLoaded(data, error, input) {
 				});
 				return;
 			}
+			const strT0 = PerfProbe.enabled ? performance.now() : 0;
 			layers = data.layers;
 			for (i = 0; i < data.layernum; ++i) {
 				layers[i].materials = new Array(layers[i].texcnt);
@@ -487540,8 +491874,10 @@ async function onFileLoaded(data, error, input) {
 				})(layers[i].texname[j], layers[i].materials, j);
 			}
 			MemoryManager.set(input.filename, data, error);
+			if (PerfProbe.enabled) PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_STR, strT0);
 			return;
-		case "spr":
+		}
+		case "spr": {
 			gl = await getActiveGLContext();
 			if (!gl) {
 				_pendingGpuUploads.push({
@@ -487551,20 +491887,10 @@ async function onFileLoaded(data, error, input) {
 				});
 				return;
 			}
+			const sprT0 = PerfProbe.enabled ? performance.now() : 0;
 			frames = data.frames;
 			count = frames.length;
-			for (i = 0; i < count; i++) {
-				frames[i].texture = gl.createTexture();
-				precision = GraphicsSettings.pixelPerfectSprites ? gl.NEAREST : frames[i].type ? gl.LINEAR : gl.NEAREST;
-				size = frames[i].type ? gl.RGBA : gl.LUMINANCE;
-				gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-				gl.bindTexture(gl.TEXTURE_2D, frames[i].texture);
-				gl.texImage2D(gl.TEXTURE_2D, 0, size, frames[i].width, frames[i].height, 0, size, gl.UNSIGNED_BYTE, frames[i].data);
-				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, precision);
-				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, precision);
-				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-			}
+			for (i = 0; i < count; i++) attachLazyFrameTexture(gl, frames[i]);
 			if (data.rgba_index !== 0) {
 				data.texture = gl.createTexture();
 				gl.bindTexture(gl.TEXTURE_2D, data.texture);
@@ -487573,7 +491899,9 @@ async function onFileLoaded(data, error, input) {
 				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
 			}
 			MemoryManager.set(input.filename, data, error);
+			if (PerfProbe.enabled) PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_SPR, sprT0);
 			return;
+		}
 		case "pal": {
 			const enableMipmap = Configs.get("enableMipmap");
 			gl = await getActiveGLContext();
@@ -487585,6 +491913,7 @@ async function onFileLoaded(data, error, input) {
 				});
 				return;
 			}
+			const palT0 = PerfProbe.enabled ? performance.now() : 0;
 			texture = gl.createTexture();
 			palette = new Uint8Array(data);
 			gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -487596,6 +491925,7 @@ async function onFileLoaded(data, error, input) {
 				palette,
 				texture
 			}, error);
+			if (PerfProbe.enabled) PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_PAL, palT0);
 			return;
 		}
 	}
@@ -487611,6 +491941,7 @@ var init_Client = __esmMin((() => {
 	init_Texture();
 	init_WebGL();
 	init_Graphics();
+	init_PerfProbe();
 	init_preload_helper();
 	DB_FILE_PATTERN = /\.(?:lua|lub|txt|csv|xml|bson|otf)$/i;
 	dbFileGeneration = 0;
@@ -487701,10 +492032,14 @@ var init_Client = __esmMin((() => {
 		* @param {function} onerror
 		* @param {Array} args - optional
 		*/
-		static loadFile(filename, onload, onerror, args = {}) {
+		static loadFile(filename, onload, onerror, args) {
+			if (!onload && !onerror) {
+				const hit = MemoryManager.getIfLoaded(filename);
+				if (hit !== void 0) return hit;
+			}
 			if (!MemoryManager.exist(filename)) Thread.send("LOAD_FILE", {
 				filename,
-				args: args || null
+				args: args || {}
 			}, cacheResponseFor(filename, onFileLoaded));
 			return MemoryManager.get(filename, onload, onerror);
 		}
