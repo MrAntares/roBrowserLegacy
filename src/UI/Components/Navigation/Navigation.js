@@ -1112,6 +1112,8 @@ function renderSearchView() {
 		}
 	);
 	renderTargetPreview(root);
+	// Move follows the entry shown: chosen, cleared or changed
+	Navigation.updateAirshipButton();
 }
 
 /**
@@ -1358,7 +1360,6 @@ function initSearchType(root) {
 		_currentState = null;
 		publishWorldMapSearchResult(null);
 		renderSearchView();
-		Navigation.updateAirshipButton();
 	}
 }
 
