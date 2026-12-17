@@ -261103,8 +261103,9 @@ function isPetEgg(itemId) {
 	return itemId >= 9001 && itemId <= 9499;
 }
 /**
-* wasmoon gives Lua strings as bytes: they are in the client's codepage
-* (the helpers' JSON is plain ASCII, its strings decoded by parseLua)
+* wasmoon gives Lua strings as bytes, in the client's codepage. The helpers'
+* JSON is plain ASCII and is read without it (a UTF-16 codepage would turn
+* its punctuation into other characters); parseLua decodes its strings.
 */
 function luaText(value, charpage) {
 	if (value === void 0 || value === null) return "";
@@ -261115,7 +261116,7 @@ function luaText(value, charpage) {
 * so its strings are decoded with the client's codepage, as AddStatusDesc does
 */
 function parseLua(value, charpage) {
-	return JSON.parse(luaText(value, charpage), (_key, text) => {
+	return JSON.parse(luaText(value), (_key, text) => {
 		if (typeof text !== "string" || !/[\u0080-\u00ff]/.test(text)) return text;
 		const bytes = Uint8Array.from(text, (c) => c.charCodeAt(0));
 		return CodepageManager.decode(bytes, charpage || "utf-8");
