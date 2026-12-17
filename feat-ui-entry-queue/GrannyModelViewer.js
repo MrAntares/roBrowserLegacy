@@ -79401,7 +79401,7 @@ function attachButtonTooltip(button, text) {
 * @param {?object} key - {key, alt, ctrl, shift}
 * @return {string}
 */
-function comboOf(key) {
+function comboOf$1(key) {
 	return key && key.key ? `${key.key}-${!!key.alt}-${!!key.ctrl}-${!!key.shift}` : "";
 }
 /**
@@ -79417,9 +79417,9 @@ function shortcutText(component, cmd) {
 		if (!shortcut || shortcut.component !== component || shortcut.cmd !== cmd) continue;
 		const key = shortcut.cust || shortcut.init;
 		if (!key) return "";
-		const combo = comboOf(key);
+		const combo = comboOf$1(key);
 		let owner = null;
-		for (const other of shortcuts) if (other && comboOf(other.cust || other.init) === combo) owner = other;
+		for (const other of shortcuts) if (other && comboOf$1(other.cust || other.init) === combo) owner = other;
 		if (owner && (owner.component !== component || owner.cmd !== cmd)) return "";
 		const name = KEYS.toReadableKey(parseInt(key.key, 10));
 		if (!name) return "";
@@ -79834,8 +79834,8 @@ function UIClamp(el, WIDTH, HEIGHT, magnet) {
 function onIntersect(entries) {
 	for (const entry of entries) {
 		if (!entry.isIntersecting) continue;
-		const callbacks = _pending$4.get(entry.target);
-		_pending$4.delete(entry.target);
+		const callbacks = _pending$5.get(entry.target);
+		_pending$5.delete(entry.target);
 		_observer.unobserve(entry.target);
 		for (const callback of callbacks || []) try {
 			callback();
@@ -79854,7 +79854,7 @@ function onIntersect(entries) {
 function pendingWithin(host) {
 	const elements = [host, ...host.querySelectorAll("*")];
 	if (host.shadowRoot) elements.push(...host.shadowRoot.querySelectorAll("*"));
-	return elements.filter((element) => _pending$4.has(element));
+	return elements.filter((element) => _pending$5.has(element));
 }
 /**
 * @param {Element} element
@@ -79865,18 +79865,18 @@ function whenDrawn(element, callback) {
 		callback();
 		return;
 	}
-	const callbacks = _pending$4.get(element);
+	const callbacks = _pending$5.get(element);
 	if (callbacks) {
 		callbacks.push(callback);
 		return;
 	}
-	_pending$4.set(element, [callback]);
+	_pending$5.set(element, [callback]);
 	_observer ??= new IntersectionObserver(onIntersect);
 	_observer.observe(element);
 }
-var _pending$4, _observer;
+var _pending$5, _observer;
 var init_WhenDrawn = __esmMin((() => {
-	_pending$4 = /* @__PURE__ */ new WeakMap();
+	_pending$5 = /* @__PURE__ */ new WeakMap();
 	_observer = null;
 	/**
 	* Stop watching what waits under a window taken off the page, so the
@@ -144561,7 +144561,7 @@ var init_HtmlHelper = __esmMin((() => {
 * Render background (or a black background if no image is loaded yet)
 */
 function render$16() {
-	_ctx$5.clearRect(0, 0, _canvas.width, _canvas.height);
+	_ctx$5.clearRect(0, 0, _canvas$1.width, _canvas$1.height);
 	if (Background._progress > -1) Background.setPercent(Background._progress);
 }
 /**
@@ -144588,7 +144588,7 @@ function transition(callback) {
 	});
 	Background._overlayAnim = anim;
 }
-var _overlay$1, _container, _canvas, _ctx$5, Background;
+var _overlay$1, _container, _canvas$1, _ctx$5, Background;
 var init_Background = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -144614,14 +144614,14 @@ var init_Background = __esmMin((() => {
 		height: "100%",
 		backgroundColor: "black"
 	});
-	_canvas = document.createElement("canvas");
-	Object.assign(_canvas.style, {
+	_canvas$1 = document.createElement("canvas");
+	Object.assign(_canvas$1.style, {
 		position: "absolute",
 		top: "0",
 		left: "0",
 		zIndex: "2"
 	});
-	_ctx$5 = _canvas.getContext("2d");
+	_ctx$5 = _canvas$1.getContext("2d");
 	Background = class Background {
 		/**
 		* Background loading progress
@@ -144648,7 +144648,7 @@ var init_Background = __esmMin((() => {
 		static init(loading) {
 			let i;
 			Background._progress = 0;
-			_canvas.style.zIndex = "1";
+			_canvas$1.style.zIndex = "1";
 			render$16();
 			if (loading) {
 				Background._loading = loading;
@@ -144661,8 +144661,8 @@ var init_Background = __esmMin((() => {
 		* Resize the background
 		*/
 		static resize(width, height) {
-			_canvas.width = width;
-			_canvas.height = height;
+			_canvas$1.width = width;
+			_canvas$1.height = height;
 			Object.assign(_overlay$1.style, {
 				width: width + "px",
 				height: height + "px"
@@ -144731,7 +144731,7 @@ var init_Background = __esmMin((() => {
 			}
 			if (!exist) transition(() => {
 				document.body.appendChild(_container);
-				document.body.appendChild(_canvas);
+				document.body.appendChild(_canvas$1);
 				if (callback) callback();
 			});
 		}
@@ -144772,7 +144772,7 @@ var init_Background = __esmMin((() => {
 		static setLoading(callback) {
 			const index = Math.floor(Math.random() * Background._loading.length);
 			Background.setImage(Background._loading[index] || "loading01.jpg", () => {
-				_canvas.style.zIndex = "999";
+				_canvas$1.style.zIndex = "999";
 				Background.setPercent(0);
 				if (callback) callback();
 			});
@@ -144783,18 +144783,18 @@ var init_Background = __esmMin((() => {
 		* @param {function} callback once the overlay hide the window (optional)
 		*/
 		static remove(callback) {
-			const removal = { zIndex: [_container.style.zIndex, _canvas.style.zIndex] };
+			const removal = { zIndex: [_container.style.zIndex, _canvas$1.style.zIndex] };
 			Background._removal = removal;
 			_container.style.zIndex = "1008";
-			_canvas.style.zIndex = "1009";
+			_canvas$1.style.zIndex = "1009";
 			transition(() => {
-				if (Background._removal !== removal) [_container.style.zIndex, _canvas.style.zIndex] = removal.zIndex;
+				if (Background._removal !== removal) [_container.style.zIndex, _canvas$1.style.zIndex] = removal.zIndex;
 				else {
 					Background._removal = null;
 					_container.style.zIndex = "0";
-					_canvas.style.zIndex = "0";
+					_canvas$1.style.zIndex = "0";
 					if (_container.parentNode) _container.parentNode.removeChild(_container);
-					if (_canvas.parentNode) _canvas.parentNode.removeChild(_canvas);
+					if (_canvas$1.parentNode) _canvas$1.parentNode.removeChild(_canvas$1);
 					_container.innerHTML = "";
 					_container.style.backgroundImage = "none";
 				}
@@ -144810,8 +144810,8 @@ var init_Background = __esmMin((() => {
 			Background._progress = Math.min(Math.floor(percent), 100);
 			const width = 240;
 			const height = 15;
-			const x = Math.floor((_canvas.width - width) * .5);
-			const y = Math.floor(_canvas.height * .75);
+			const x = Math.floor((_canvas$1.width - width) * .5);
+			const y = Math.floor(_canvas$1.height * .75);
 			_ctx$5.fillStyle = "rgb(0,255,255)";
 			_ctx$5.fillRect(x, y, width, height);
 			_ctx$5.fillStyle = "rgb(140,140,140)";
@@ -144819,7 +144819,7 @@ var init_Background = __esmMin((() => {
 			_ctx$5.fillStyle = "rgb(66,99,165)";
 			_ctx$5.fillRect(x + 2, y + 2, Math.floor(percent * 236 * .01), 11);
 			_ctx$5.fillStyle = "rgb(255,255,0)";
-			_ctx$5.fillText(percent + "%", Math.floor((_canvas.width - _ctx$5.measureText(percent + "%").width) * .5), y + 11);
+			_ctx$5.fillText(percent + "%", Math.floor((_canvas$1.width - _ctx$5.measureText(percent + "%").width) * .5), y + 11);
 		}
 	};
 }));
@@ -172118,6 +172118,53 @@ var init_PacketStructure = __esmMin((() => {
 		this.CName = fp.readString(NAME_LENGTH);
 	};
 	PACKET.ZC.ACK_REQNAME_BYGID2.size = 32;
+	PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN = function PACKET_CZ_PARTY_REQ_MASTER_TO_JOIN() {
+		this.CID = 0;
+		this.AID = 0;
+	};
+	PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN.prototype.build = function() {
+		const pkt = new BinaryWriter(10);
+		pkt.writeShort(2790);
+		pkt.writeULong(this.CID);
+		pkt.writeULong(this.AID);
+		return pkt;
+	};
+	PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN = function PACKET_ZC_PARTY_REQ_MASTER_TO_JOIN(fp, end) {
+		if (end - fp.tell() < 36) {
+			this.legacy = true;
+			return;
+		}
+		this.CID = fp.readULong();
+		this.AID = fp.readULong();
+		this.name = fp.readString(NAME_LENGTH);
+		this.level = fp.readUShort();
+		this.job = fp.readUShort();
+	};
+	PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN.size = 38;
+	PACKET.CZ.PARTY_REQ_ACK_MASTER_TO_JOIN = function PACKET_CZ_PARTY_REQ_ACK_MASTER_TO_JOIN() {
+		this.CID = 0;
+		this.AID = 0;
+		this.accept = 0;
+	};
+	PACKET.CZ.PARTY_REQ_ACK_MASTER_TO_JOIN.prototype.build = function() {
+		const pkt = new BinaryWriter(11);
+		pkt.writeShort(2808);
+		pkt.writeULong(this.CID);
+		pkt.writeULong(this.AID);
+		pkt.writeUChar(this.accept);
+		return pkt;
+	};
+	PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER = function PACKET_ZC_PARTY_JOIN_REQ_ACK_FROM_MASTER(fp, end) {
+		if (end - fp.tell() < 56) {
+			this.legacy = true;
+			return;
+		}
+		this.playerName = fp.readString(NAME_LENGTH);
+		this.partyName = fp.readString(NAME_LENGTH);
+		this.AID = fp.readULong();
+		this.result = fp.readULong();
+	};
+	PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER.size = 58;
 	PACKET.ZC.AUTOSPELLLIST2 = function PACKET_ZC_AUTOSPELLLIST2(fp, end) {
 		const count = end - fp.tell() >> 2;
 		const out = new Array(count);
@@ -207760,6 +207807,10 @@ var init_PacketRegister = __esmMin((() => {
 		2783: PACKET.ZC.ACK_REQNAMEALL3,
 		2788: PACKET.ZC.ADD_MEMBER_TO_GROUP4,
 		2789: PACKET.ZC.GROUP_LIST3,
+		2790: PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN,
+		2791: PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN,
+		2808: PACKET.CZ.PARTY_REQ_ACK_MASTER_TO_JOIN,
+		2810: PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER,
 		2818: PACKET.AC.REFUSE_LOGIN_EX,
 		2819: PACKET.ZC.EQUIPWIN_MICROSCOPE_V6,
 		2821: PACKET.ZC.STORE_ASSISTANT_ENTRY_V2,
@@ -211317,7 +211368,7 @@ function updateOverlay() {
 	const last = _marks.maps[_marks.maps.length - 1];
 	_overlay.textContent = (frames ? Math.round(frames * 1e3 / Math.max(elapsed, 1)) : 0) + " fps  " + (frames ? (elapsed / frames).toFixed(1) : "-") + " ms (max " + worst.toFixed(0) + ")\nwork " + (frames ? (work / frames).toFixed(1) : "-") + " ms  draws " + (frames ? Math.round(draws / frames) : 0) + "\n" + (last ? last.map + " load " + Math.round(last.loadMs) + " ms" : "") + (_marks.login !== null ? "  login " + Math.round(_marks.login) + " ms" : "") + (now - _lastFrameStart > 1e3 ? "\n(no frames)" : "");
 }
-var MAX_FRAMES, HITCH_MS, SLOW_MS, MAX_SLOW, DRAW_CALLS, _interval, _work, _draws, _total, _pending$3, _windowStart, _frameStart, _frameTime, _lastFrameStart, _frameDraws, _frameVertices, _totalVertices, _gl$3, _overlay, _overlayTimer, _overlayWanted, _mapStart, _mapName$6, _mapReady, _slow, _slowTotal, _marks, PerfProbe;
+var MAX_FRAMES, HITCH_MS, SLOW_MS, MAX_SLOW, DRAW_CALLS, _interval, _work, _draws, _total, _pending$4, _windowStart, _frameStart, _frameTime, _lastFrameStart, _frameDraws, _frameVertices, _totalVertices, _gl$3, _overlay, _overlayTimer, _overlayWanted, _mapStart, _mapName$6, _mapReady, _slow, _slowTotal, _marks, PerfProbe;
 var init_PerfProbe = __esmMin((() => {
 	init_Configs();
 	MAX_FRAMES = 36e3;
@@ -211335,7 +211386,7 @@ var init_PerfProbe = __esmMin((() => {
 	_work = new Float32Array(MAX_FRAMES);
 	_draws = new Uint32Array(MAX_FRAMES);
 	_total = 0;
-	_pending$3 = 0;
+	_pending$4 = 0;
 	_windowStart = 0;
 	_frameStart = 0;
 	_frameTime = 0;
@@ -211387,7 +211438,7 @@ var init_PerfProbe = __esmMin((() => {
 		static frameStart(now) {
 			_frameStart = performance.now();
 			_frameTime = now;
-			_pending$3 = _lastFrameStart ? now - _lastFrameStart : 0;
+			_pending$4 = _lastFrameStart ? now - _lastFrameStart : 0;
 			_lastFrameStart = now;
 			_frameDraws = 0;
 			_frameVertices = 0;
@@ -211397,15 +211448,15 @@ var init_PerfProbe = __esmMin((() => {
 		*/
 		static frameEnd() {
 			if (!_frameStart) return;
-			if (_pending$3 > 0) {
+			if (_pending$4 > 0) {
 				const i = _total % MAX_FRAMES;
-				_interval[i] = _pending$3;
+				_interval[i] = _pending$4;
 				_work[i] = performance.now() - _frameStart;
 				_draws[i] = _frameDraws;
 				_totalVertices += _frameVertices;
-				if (_pending$3 > SLOW_MS) logSlow(_pending$3, _work[i], _frameDraws);
+				if (_pending$4 > SLOW_MS) logSlow(_pending$4, _work[i], _frameDraws);
 				_total++;
-				_pending$3 = 0;
+				_pending$4 = 0;
 			}
 			if (_mapReady) {
 				const map = _marks.maps[_marks.maps.length - 1];
@@ -211429,7 +211480,7 @@ var init_PerfProbe = __esmMin((() => {
 		*/
 		static stop() {
 			_lastFrameStart = 0;
-			_pending$3 = 0;
+			_pending$4 = 0;
 		}
 		/**
 		* A map finished loading and is about to be drawn
@@ -211455,7 +211506,7 @@ var init_PerfProbe = __esmMin((() => {
 		*/
 		static reset() {
 			_total = 0;
-			_pending$3 = 0;
+			_pending$4 = 0;
 			_lastFrameStart = 0;
 			_totalVertices = 0;
 			_slow.length = 0;
@@ -228456,7 +228507,7 @@ function isPending() {
 * @param {number} id
 * @return {string}
 */
-function message$2(id) {
+function message$4(id) {
 	return stripColorCodes(DB.getMessage(id, FALLBACK[id] || ""));
 }
 /**
@@ -228597,8 +228648,8 @@ var init_PrivateAirship = __esmMin((() => {
 		this.append();
 		const failed = this.precheck(_targetMap);
 		this.buildItems(!failed);
-		if (failed) this.setNotice(message$2(failed));
-		else if (options && options.toNpc) this.setNotice(message$2(MSG$1.NPC_RANDOM_CELL));
+		if (failed) this.setNotice(message$4(failed));
+		else if (options && options.toNpc) this.setNotice(message$4(MSG$1.NPC_RANDOM_CELL));
 		else this.setNotice("");
 	};
 	/**
@@ -228619,7 +228670,7 @@ var init_PrivateAirship = __esmMin((() => {
 			const button = document.createElement("div");
 			button.className = "item" + (enabled ? "" : " disabled");
 			button.style.top = `${row * ITEM_ROW_HEIGHT}px`;
-			button.textContent = message$2(MSG$1.USE_ITEM).replace("%s", name);
+			button.textContent = message$4(MSG$1.USE_ITEM).replace("%s", name);
 			button.dataset.itemId = String(itemId);
 			button.addEventListener("click", () => this.pay(itemId));
 			list.appendChild(button);
@@ -228647,7 +228698,7 @@ var init_PrivateAirship = __esmMin((() => {
 	PrivateAirship.pay = function pay(itemId) {
 		if (isPending() || !_targetMap) return;
 		if (itemId === NYANGVINE_FRUIT) {
-			UIManager.showPromptBox(message$2(MSG$1.NYANGVINE_NO_REFUND), "ok", "cancel", () => PrivateAirship.sendRequest(itemId));
+			UIManager.showPromptBox(message$4(MSG$1.NYANGVINE_NO_REFUND), "ok", "cancel", () => PrivateAirship.sendRequest(itemId));
 			return;
 		}
 		this.sendRequest(itemId);
@@ -228680,7 +228731,7 @@ var init_PrivateAirship = __esmMin((() => {
 			PrivateAirship.remove();
 			return;
 		}
-		PrivateAirship.setNotice(message$2(RESULT_MESSAGE[pkt.result] || MSG$1.TRY_AGAIN));
+		PrivateAirship.setNotice(message$4(RESULT_MESSAGE[pkt.result] || MSG$1.TRY_AGAIN));
 	};
 	/**
 	* Packet Hooks to functions
@@ -235121,6 +235172,1401 @@ var init_Mail$1 = __esmMin((() => {
 	Mail.replyMail = function replyMail() {};
 	Mail_default = UIManager.addComponent(Mail);
 }));
+// src/UI/Components/AdventurerAgency/AgencyService.js
+/**
+* ResolveAccountServiceBase: the web server, reached on the page's own
+* address (proxied) unless the page is not served over http
+*
+* @param {string} path
+* @return {string}
+*/
+function serviceUrl(path) {
+	let base = "";
+	if (window.location.protocol !== "http:" && window.location.protocol !== "https:") base = Configs.get("webserverAddress", "http://127.0.0.1:8888");
+	return base + path;
+}
+/**
+* CCURLPostHander: a multipart form, answered with JSON
+*
+* @param {string} path
+* @param {object} fields
+* @return {Promise<object|null>} the answer, or null when it failed
+*/
+function post(path, fields) {
+	const form = new FormData();
+	Object.keys(fields).forEach((key) => form.append(key, String(fields[key])));
+	return fetch(serviceUrl(path), {
+		method: "POST",
+		body: form
+	}).then((response) => response.ok ? response.json() : null).then((json) => json && !FAILED.includes(Number(json.Type)) ? json : null).catch(() => null);
+}
+/**
+* The fields every request carries
+*
+* @return {object}
+*/
+function identity$1() {
+	return {
+		AID: SessionStorage_default.AID,
+		GID: SessionStorage_default.GID,
+		WorldName: SessionStorage_default.ServerName || "",
+		AuthToken: SessionStorage_default.WebToken || ""
+	};
+}
+var FAILED, AgencyService;
+var init_AgencyService = __esmMin((() => {
+	init_Configs();
+	init_SessionStorage();
+	FAILED = [2, 3];
+	AgencyService = {
+		/**
+		* Listings of the page shown
+		* @var {Array}
+		*/
+		entries: [],
+		/**
+		* The player's party is listed
+		* @var {boolean}
+		*/
+		registered: false
+	};
+	/**
+	* CAdvenPartyInfo from the server's JSON, with the client's defaults
+	*
+	* @param {object} json
+	* @return {object}
+	*/
+	AgencyService.parse = function parse(json) {
+		const value = (key, fallback) => json[key] === void 0 || json[key] === null ? fallback : json[key];
+		return {
+			characterName: String(value("CharName", "")),
+			accountId: Number(value("AID", 0)) >>> 0,
+			characterId: Number(value("GID", 0)) >>> 0,
+			tanker: Number(value("Tanker", 1)) !== 0,
+			healer: Number(value("Healer", 1)) !== 0,
+			dealer: Number(value("Dealer", 1)) !== 0,
+			assist: Number(value("Assist", 1)) !== 0,
+			minimumLevel: Number(value("MinLV", 0)),
+			maximumLevel: Number(value("MaxLV", 999)),
+			type: Number(value("Type", 1)),
+			memo: String(value("Memo", ""))
+		};
+	};
+	/**
+	* RequestList / RequestSearch: one page of listings, all of them or those
+	* matching the filter
+	*
+	* @param {number} page
+	* @param {object|null} filter - CAdvenPartyInfo, or null to browse
+	* @return {Promise<number|null>} the number of pages, 0 when the server
+	*   gives none, or null when it failed
+	*/
+	AgencyService.requestList = function requestList(page, filter) {
+		const fields = identity$1();
+		if (filter) {
+			fields.MinLV = filter.minimumLevel;
+			fields.MaxLV = filter.maximumLevel;
+			if (filter.tanker) fields.Tanker = 1;
+			if (filter.dealer) fields.Dealer = 1;
+			if (filter.healer) fields.Healer = 1;
+			if (filter.assist) fields.Assist = 1;
+			if (filter.type) fields.Type = filter.type;
+			if (filter.memo) fields.Memo = filter.memo;
+		}
+		fields.page = page;
+		return post(filter ? "/party/search" : "/party/list", fields).then((json) => {
+			if (!json) return null;
+			const data = Array.isArray(json.data) ? json.data : [];
+			this.entries = data.map((entry) => this.parse(entry));
+			return Number(json.totalPage) || 0;
+		});
+	};
+	/**
+	* RequestMyParty: the player's own listing
+	*
+	* @return {Promise<object|null|undefined>} the listing, null when there is
+	*   none, undefined when it failed
+	*/
+	AgencyService.requestMyParty = function requestMyParty() {
+		return post("/party/get", identity$1()).then((json) => {
+			if (!json) return;
+			if (!json.data) {
+				this.registered = false;
+				return null;
+			}
+			this.registered = true;
+			return this.parse(json.data);
+		});
+	};
+	/**
+	* RequestInfo: one leader's listing, as it is now
+	*
+	* @param {number} accountId - the leader
+	* @return {Promise<object|null|undefined>} the listing, null when it is
+	*   gone, undefined when it failed
+	*/
+	AgencyService.requestInfo = function requestInfo(accountId) {
+		const fields = identity$1();
+		delete fields.GID;
+		fields.QueryAID = accountId;
+		return post("/party/info", fields).then((json) => {
+			if (!json) return;
+			const data = Array.isArray(json.data) ? json.data : [];
+			return data.length ? this.parse(data[0]) : null;
+		});
+	};
+	/**
+	* RequestRegistration: list the player's party, or change its listing
+	*
+	* @param {object} info - CAdvenPartyInfo
+	* @return {Promise<boolean>}
+	*/
+	AgencyService.requestRegistration = function requestRegistration(info) {
+		const fields = identity$1();
+		fields.CharName = info.characterName;
+		fields.MinLV = info.minimumLevel;
+		fields.MaxLV = info.maximumLevel;
+		fields.Tanker = info.tanker ? 1 : 0;
+		fields.Healer = info.healer ? 1 : 0;
+		fields.Dealer = info.dealer ? 1 : 0;
+		fields.Assist = info.assist ? 1 : 0;
+		fields.Type = info.type;
+		fields.Memo = info.memo;
+		return post("/party/add", fields).then((json) => {
+			if (json) this.registered = true;
+			return !!json;
+		});
+	};
+	/**
+	* RequestStop: take a listing down (the player's own, or one whose leader
+	* is gone)
+	*
+	* @param {number} masterAccountId
+	* @return {Promise<boolean>}
+	*/
+	AgencyService.requestStop = function requestStop(masterAccountId) {
+		const fields = identity$1();
+		delete fields.GID;
+		fields.MasterAID = masterAccountId;
+		return post("/party/del", fields).then((json) => {
+			if (json) this.registered = false;
+			return !!json;
+		});
+	};
+}));
+// src/UI/Components/AdventurerAgency/AgencyWidgets.js
+/**
+* Load an interface bitmap once, then hand its URL over
+*
+* @param {string} path - under the interface folder
+* @param {function} callback
+*/
+function loadImage$2(path, callback) {
+	if (_images$3[path]) {
+		callback(_images$3[path]);
+		return;
+	}
+	Client.loadFile(DB.INTERFACE_PATH + path, (url) => {
+		_images$3[path] = url;
+		callback(url);
+	});
+}
+/**
+* Set an element's background to a bitmap, unless another was asked for
+* since
+*
+* @param {HTMLElement} element
+* @param {string} path
+*/
+function paintImage(element, path) {
+	element.dataset.image = path;
+	loadImage$2(path, (url) => {
+		if (element.dataset.image === path) element.style.backgroundImage = `url(${url})`;
+	});
+}
+function textWidth$1(text, size = 12) {
+	_canvas.font = `${size}px Arial`;
+	return Math.ceil(_canvas.measureText(text).width);
+}
+/**
+* The client's messages, unescaped as it draws them (\' in the table)
+*
+* @param {number} id
+* @param {string} [fallback]
+* @return {string}
+*/
+function message$3(id, fallback) {
+	return DB.getMessage(id, fallback).replace(/\\'/g, "'");
+}
+/**
+* A button that changes looks with the mouse: normal, hover, down, disabled.
+* A click fires on release over it, after a press on it; a disabled one
+* does nothing.
+*
+* @param {HTMLElement} element
+* @param {function} paint - (state) draws the button
+* @param {function} onClick
+* @return {object} { setDisabled(bool), disabled(), repaint() }
+*/
+function stateButton(element, paint, onClick) {
+	let state = "normal";
+	let disabled = element.classList.contains("disabled");
+	const set = (next) => {
+		state = next;
+		element.classList.toggle("hover", state === "hover");
+		element.classList.toggle("down", state === "down");
+		paint(disabled ? "disabled" : state);
+	};
+	element.addEventListener("mouseenter", () => !disabled && set("hover"));
+	element.addEventListener("mouseleave", () => set("normal"));
+	element.addEventListener("mousedown", (event) => {
+		event.stopPropagation();
+		if (event.button === 0 && !disabled) set("down");
+	});
+	element.addEventListener("mouseup", (event) => {
+		if (event.button !== 0 || state !== "down") return;
+		set("hover");
+		onClick(event);
+	});
+	set("normal");
+	return {
+		setDisabled(value) {
+			disabled = !!value;
+			element.classList.toggle("disabled", disabled);
+			set(disabled ? "normal" : state);
+		},
+		disabled: () => disabled,
+		repaint: () => set(state)
+	};
+}
+/**
+* UIBitmapButton / UIBmpTextButton: a bitmap per state, an optional label
+* centred on it
+*
+* @param {HTMLElement} element
+* @param {object} images - { normal, hover, down, disabled } paths
+* @param {function} onClick
+* @return {object} see stateButton, plus setImages(images)
+*/
+function bitmapButton(element, images, onClick) {
+	let current = images;
+	const button = stateButton(element, (state) => paintImage(element, current[state] || current.normal), onClick);
+	button.setImages = (next) => {
+		current = next;
+		button.repaint();
+	};
+	return button;
+}
+/**
+* The four bitmaps of a button named <name>, <name>_over, _press, _disable
+*
+* @param {string} name - under the agency's folder, without .bmp
+* @param {string} [normal] - the normal bitmap's own name
+* @return {object}
+*/
+function agencyImages(name, normal = name) {
+	return {
+		normal: `${AGENCY_PATH}${normal}.bmp`,
+		hover: `${AGENCY_PATH}${name}_over.bmp`,
+		down: `${AGENCY_PATH}${name}_press.bmp`,
+		disabled: `${AGENCY_PATH}${name}_disable.bmp`
+	};
+}
+/**
+* UIBasicButton::Configure(width, label): btn_<state>_left, _mid tiled,
+* _right, 20 high; the label centred over a lighter copy
+*
+* @param {HTMLElement} element - with a .face and a .label
+* @param {string} label
+* @param {number|null} width - null for the label's width + 10
+* @param {function} onClick
+* @return {object} see stateButton
+*/
+function basicButton(element, label, width, onClick) {
+	element.querySelector(".label").textContent = label;
+	element.style.width = `${width || textWidth$1(label) + 10}px`;
+	const face = element.querySelector(".face");
+	return stateButton(element, (state) => {
+		const parts = [
+			"left",
+			"right",
+			"mid"
+		].map((part) => `basic_interface/btn_${BASIC_FACES[state]}_${part}.bmp`);
+		const urls = [];
+		face.dataset.state = state;
+		parts.forEach((path, i) => loadImage$2(path, (url) => {
+			urls[i] = url;
+			if (urls.filter(Boolean).length === parts.length && face.dataset.state === state) face.style.backgroundImage = urls.map((u) => `url(${u})`).join(", ");
+		}));
+	}, onClick);
+}
+/**
+* A role's bitmap
+*
+* @param {object} role
+* @param {boolean} on
+* @return {string}
+*/
+function roleImage(role, on) {
+	return `${AGENCY_PATH}btn_job_${role.image}_${on ? "on" : "off"}.bmp`;
+}
+/**
+* UIJobSlotButton: on or off, a click toggles it; pressed it shows the other
+* look
+*
+* @param {HTMLElement} element
+* @param {object} role
+* @param {boolean} selected
+* @return {object} { selected(), setSelected(bool) }
+*/
+function jobSlot(element, role, selected) {
+	let on = !!selected;
+	const images = () => ({
+		normal: roleImage(role, on),
+		hover: roleImage(role, on),
+		down: roleImage(role, !on),
+		disabled: roleImage(role, on)
+	});
+	const button = bitmapButton(element, images(), () => {
+		on = !on;
+		button.setImages(images());
+	});
+	element.title = "";
+	element.dataset.tooltip = message$3(role.msg);
+	return {
+		selected: () => on,
+		setSelected(value) {
+			on = !!value;
+			button.setImages(images());
+		}
+	};
+}
+/**
+* A purpose's name
+*
+* @param {number} type
+* @return {string}
+*/
+function purposeName(type) {
+	return PURPOSES[type] ? message$3(PURPOSES[type]) : "";
+}
+/**
+* UIComboBoxDef2Wnd: the chosen purpose, btn_dropdown at its right, and the
+* list it drops below
+*
+* @param {HTMLElement} element - with .label, .arrow and .options
+* @param {function} onSelect - (index)
+* @return {object} { select(index), selected(), close() }
+*/
+function comboBox(element, onSelect) {
+	const label = element.querySelector(".label");
+	const arrow = element.querySelector(".arrow");
+	const options = element.querySelector(".options");
+	let selected = 0;
+	options.textContent = "";
+	PURPOSES.forEach((msg, index) => {
+		const option = document.createElement("div");
+		option.className = "option";
+		option.textContent = message$3(msg);
+		option.addEventListener("mousedown", (event) => event.stopPropagation());
+		option.addEventListener("mouseup", (event) => {
+			if (event.button === 0) {
+				combo.select(index);
+				onSelect(index);
+			}
+		});
+		options.appendChild(option);
+	});
+	bitmapButton(arrow, {
+		normal: `${AGENCY_PATH}btn_dropdown_out.bmp`,
+		hover: `${AGENCY_PATH}btn_dropdown_over.bmp`,
+		down: `${AGENCY_PATH}btn_dropdown_press.bmp`
+	}, () => element.classList.toggle("open"));
+	const combo = {
+		select(index) {
+			selected = index;
+			label.textContent = message$3(PURPOSES[index]);
+			element.classList.remove("open");
+			options.querySelectorAll(".option").forEach((option, i) => option.classList.toggle("selected", i === index));
+		},
+		selected: () => selected,
+		close: () => element.classList.remove("open")
+	};
+	combo.select(0);
+	return combo;
+}
+/**
+* Level bounds as the client fills them in: five under and over the player
+*
+* @param {number} level
+* @return {Array} [minimum, maximum] as text
+*/
+function defaultLevels(level) {
+	return [String(Math.max(1, level - 5)), String(level + 5)];
+}
+/**
+* Only digits, and at least one (Digits)
+*
+* @param {string} text
+* @return {boolean}
+*/
+function isDigits(text) {
+	return /^[0-9]+$/.test(text);
+}
+/**
+* SetTooltip: the label of whatever under the mouse has one, by it
+*
+* @param {HTMLElement} frame - the window
+* @param {HTMLElement} overlay
+*/
+function tooltips(frame, overlay) {
+	frame.addEventListener("mouseover", (event) => {
+		const target = event.target.closest("[data-tooltip]");
+		if (!target || !target.dataset.tooltip) {
+			overlay.style.display = "none";
+			return;
+		}
+		const box = frame.getBoundingClientRect();
+		const rect = target.getBoundingClientRect();
+		overlay.textContent = target.dataset.tooltip;
+		overlay.style.display = "block";
+		overlay.style.left = `${rect.left - box.left}px`;
+		overlay.style.top = `${rect.top - box.top - 22}px`;
+	});
+	frame.addEventListener("mouseleave", () => overlay.style.display = "none");
+}
+/**
+* WrapPlainText: lines of at most `width` characters, broken between words
+* where it can
+*
+* @param {string} text
+* @param {number} width
+* @return {Array<string>}
+*/
+function wrapText(text, width) {
+	const lines = [];
+	let line = "";
+	text.split(" ").forEach((word) => {
+		while (word.length > width) {
+			if (line) {
+				lines.push(line);
+				line = "";
+			}
+			lines.push(word.slice(0, width));
+			word = word.slice(width);
+		}
+		const next = line ? `${line} ${word}` : word;
+		if (next.length > width) {
+			lines.push(line);
+			line = word;
+		} else line = next;
+	});
+	if (line) lines.push(line);
+	return lines;
+}
+/**
+* The warning the forms end with, a line every 12px
+*
+* @param {HTMLElement} element
+*/
+function fillWarning(element) {
+	element.textContent = "";
+	wrapText(message$3(3370), 40).forEach((line) => {
+		const div = document.createElement("div");
+		div.textContent = line;
+		element.appendChild(div);
+	});
+}
+var AGENCY_PATH, _images$3, _canvas, BASIC_FACES, ROLES, PURPOSES;
+var init_AgencyWidgets = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	AGENCY_PATH = "uiadventureragency/";
+	_images$3 = {};
+	_canvas = document.createElement("canvas").getContext("2d");
+	BASIC_FACES = {
+		normal: "out",
+		hover: "over",
+		down: "press",
+		disabled: "disable"
+	};
+	ROLES = [
+		{
+			key: "tanker",
+			image: "def",
+			msg: 3420
+		},
+		{
+			key: "healer",
+			image: "heal",
+			msg: 3491
+		},
+		{
+			key: "dealer",
+			image: "atk",
+			msg: 3444
+		},
+		{
+			key: "assist",
+			image: "buf",
+			msg: 3508
+		}
+	];
+	PURPOSES = [
+		3377,
+		3360,
+		3361,
+		3362,
+		3363,
+		3364,
+		3365
+	];
+}));
+// src/UI/Components/AdventurerAgency/AgencyRegister.html?raw
+var AgencyRegister_default$2;
+var init_AgencyRegister$2 = __esmMin((() => {
+	AgencyRegister_default$2 = "<div id=\"AgencyRegister\" class=\"agency\">\r\n	<div class=\"titlebar\">\r\n		<div class=\"title\"></div>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n			down=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<div class=\"text leaderLabel\"></div>\r\n	<div class=\"text leader\"></div>\r\n	<div class=\"text levelLabel\"></div>\r\n	<input class=\"edit minimum\" maxlength=\"3\" />\r\n	<div class=\"text tilde\">~</div>\r\n	<input class=\"edit maximum\" maxlength=\"3\" />\r\n	<div class=\"text purposeLabel\"></div>\r\n	<div class=\"text jobLabel shadow\"></div>\r\n	<div class=\"role\" data-role=\"0\"></div>\r\n	<div class=\"role\" data-role=\"1\"></div>\r\n	<div class=\"role\" data-role=\"2\"></div>\r\n	<div class=\"role\" data-role=\"3\"></div>\r\n	<div class=\"text memoLabel\"></div>\r\n	<input class=\"edit memo\" maxlength=\"24\" />\r\n	<div class=\"warning\"></div>\r\n\r\n	<div class=\"basic register\">\r\n		<div class=\"face\"></div>\r\n		<span class=\"label\"></span>\r\n	</div>\r\n	<div class=\"bmp closebutton\"></div>\r\n\r\n	<div class=\"combo types\">\r\n		<span class=\"label\"></span>\r\n		<div class=\"bmp arrow\"></div>\r\n		<div class=\"options\"></div>\r\n	</div>\r\n\r\n	<div class=\"overlay\"></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/AdventurerAgency/AgencyCommon.css?raw
+var AgencyCommon_default;
+var init_AgencyCommon = __esmMin((() => {
+	AgencyCommon_default = "/*\r\n * What the agency's windows share: their bitmap background (title bar and\r\n * button bar included), the title and close button DrawTitleBar and\r\n * AddBigCloseButton add, and the controls of AgencyWidgets.js.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n.agency {\r\n	position: relative;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* DrawTitleBar: the title at (18, 0); AddBigCloseButton: close at the right */\r\n.agency .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n.agency .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 16px;\r\n	height: 17px;\r\n	line-height: 19px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n.agency .titlebar .close {\r\n	position: absolute;\r\n	right: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n}\r\n\r\n/* UIStaticText / DrawTextAt: text whose top is at y */\r\n.agency .text {\r\n	position: absolute;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n.agency .text.shadow {\r\n	text-shadow: 1px 1px #e7e7e7;\r\n}\r\n\r\n/* UIEditCtrl2: a plain box of colour, the text in black */\r\n.agency input.edit {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	margin: 0;\r\n	padding: 0 0 0 2px;\r\n	border: none;\r\n	outline: none;\r\n	font: inherit;\r\n	color: black;\r\n	line-height: 14px;\r\n	user-select: text;\r\n}\r\n.agency input.edit::placeholder {\r\n	color: #646464;\r\n	opacity: 1;\r\n}\r\n\r\n/* A button drawn from a bitmap per state */\r\n.agency .bmp {\r\n	position: absolute;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n.agency .bmp.disabled {\r\n	cursor: default;\r\n}\r\n\r\n/* UIBmpTextButton's label and UIBasicButton's: centred, black over a lighter\r\n   copy one pixel down and right; white over black when hovered; grey when\r\n   disabled */\r\n.agency .label {\r\n	position: absolute;\r\n	left: 50%;\r\n	top: 0;\r\n	transform: translateX(-50%);\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n	pointer-events: none;\r\n}\r\n.agency .hover > .label {\r\n	text-shadow: -1px -1px white;\r\n	transform: translate(calc(1px - 50%), 1px);\r\n}\r\n.agency .down > .label {\r\n	text-shadow: 1px 1px #c7a796;\r\n}\r\n.agency .disabled > .label {\r\n	color: #6f6f6f;\r\n	text-shadow: 1px 1px #e2e2e2;\r\n}\r\n\r\n/* UIBasicButton: btn_<state>_left, _mid tiled, _right, 20 high */\r\n.agency .basic {\r\n	position: absolute;\r\n	height: 20px;\r\n	cursor: pointer;\r\n}\r\n.agency .basic .face {\r\n	position: absolute;\r\n	inset: 0;\r\n	background-repeat: no-repeat, no-repeat, repeat-x;\r\n	background-position:\r\n		left top,\r\n		right top,\r\n		6px top;\r\n	background-size:\r\n		6px 20px,\r\n		6px 20px,\r\n		calc(100% - 12px) 20px;\r\n}\r\n.agency .basic .label {\r\n	height: 20px;\r\n	line-height: 20px;\r\n}\r\n.agency .basic.disabled {\r\n	cursor: default;\r\n}\r\n.agency .hidden {\r\n	display: none !important;\r\n}\r\n\r\n/* UIJobSlotButton: a role, 16x16 */\r\n.agency .role {\r\n	position: absolute;\r\n	width: 16px;\r\n	height: 16px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* UIComboBoxDef2Wnd: the choice at (2, 3), btn_dropdown at the right, the\r\n   list of 18px rows dropped under it */\r\n.agency .combo {\r\n	position: absolute;\r\n	height: 18px;\r\n}\r\n.agency .combo .label {\r\n	left: 2px;\r\n	top: 3px;\r\n	transform: none;\r\n	height: 12px;\r\n	line-height: 14px;\r\n	text-shadow: 1px 1px #e7e7e7;\r\n}\r\n.agency .combo .arrow {\r\n	right: 0;\r\n	top: 0;\r\n	width: 18px;\r\n	height: 18px;\r\n}\r\n.agency .combo .options {\r\n	display: none;\r\n	position: absolute;\r\n	left: 0;\r\n	top: 18px;\r\n	right: 0;\r\n	z-index: 10;\r\n	border: 1px solid #7b9cd6;\r\n	background: white;\r\n}\r\n.agency .combo.open .options {\r\n	display: block;\r\n}\r\n.agency .combo .option {\r\n	height: 18px;\r\n	line-height: 19px;\r\n	padding-left: 2px;\r\n	white-space: nowrap;\r\n	cursor: pointer;\r\n}\r\n.agency .combo .option.selected,\r\n.agency .combo .option:hover {\r\n	background: #c6d6ff;\r\n}\r\n\r\n/* The warning under the forms: red, 11px, 12px apart */\r\n.agency .warning {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 136px;\r\n	width: 202px;\r\n	color: red;\r\n	font-size: 11px;\r\n	line-height: 12px;\r\n}\r\n\r\n/* SetTooltip */\r\n.agency .overlay {\r\n	position: absolute;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	border-radius: 3px;\r\n	padding: 4px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n	pointer-events: none;\r\n}\r\n";
+}));
+// src/UI/Components/AdventurerAgency/AgencyRegister.css?raw
+var AgencyRegister_default$1;
+var init_AgencyRegister$1 = __esmMin((() => {
+	AgencyRegister_default$1 = "/*\r\n * UIRegisterPartyWnd: 220x215 (its bitmap is 190 high), controls placed by\r\n * OnCreate.\r\n */\r\n#AgencyRegister {\r\n	width: 220px;\r\n	height: 215px;\r\n}\r\n\r\n#AgencyRegister .leaderLabel {\r\n	left: 10px;\r\n	top: 23px;\r\n	width: 40px;\r\n}\r\n#AgencyRegister .leader {\r\n	left: 60px;\r\n	top: 23px;\r\n	width: 119px;\r\n}\r\n#AgencyRegister .levelLabel {\r\n	left: 10px;\r\n	top: 49px;\r\n	width: 40px;\r\n}\r\n#AgencyRegister .minimum,\r\n#AgencyRegister .maximum {\r\n	top: 47px;\r\n	width: 25px;\r\n	height: 16px;\r\n	background: #e8e8e8;\r\n}\r\n#AgencyRegister .minimum {\r\n	left: 60px;\r\n}\r\n#AgencyRegister .maximum {\r\n	left: 96px;\r\n}\r\n#AgencyRegister .tilde {\r\n	left: 86px;\r\n	top: 50px;\r\n}\r\n#AgencyRegister .purposeLabel {\r\n	left: 10px;\r\n	top: 73px;\r\n}\r\n#AgencyRegister .types {\r\n	left: 60px;\r\n	top: 70px;\r\n	width: 63px;\r\n}\r\n#AgencyRegister .jobLabel {\r\n	left: 10px;\r\n	top: 97px;\r\n}\r\n#AgencyRegister .role {\r\n	top: 95px;\r\n}\r\n#AgencyRegister .role[data-role='0'] {\r\n	left: 60px;\r\n}\r\n#AgencyRegister .role[data-role='1'] {\r\n	left: 78px;\r\n}\r\n#AgencyRegister .role[data-role='2'] {\r\n	left: 96px;\r\n}\r\n#AgencyRegister .role[data-role='3'] {\r\n	left: 114px;\r\n}\r\n#AgencyRegister .memoLabel {\r\n	left: 10px;\r\n	top: 121px;\r\n	width: 188px;\r\n}\r\n#AgencyRegister .memo {\r\n	left: 60px;\r\n	top: 119px;\r\n	width: 139px;\r\n	height: 14px;\r\n	background: #e8e8e8;\r\n}\r\n\r\n#AgencyRegister .register {\r\n	left: 108px;\r\n	top: 165px;\r\n}\r\n#AgencyRegister .closebutton {\r\n	left: 173px;\r\n	top: 165px;\r\n	width: 42px;\r\n	height: 20px;\r\n}\r\n";
+}));
+// src/UI/Components/AdventurerAgency/AgencyRegister.js
+/**
+* A fresh copy of a button, without the listeners of the last opening
+*
+* @param {HTMLElement} element
+* @return {HTMLElement}
+*/
+function resetButton(element) {
+	const copy = element.cloneNode(true);
+	element.replaceWith(copy);
+	return copy;
+}
+var MSI$13, AgencyRegister, _controls$1, _position$5, AgencyRegister_default;
+var init_AgencyRegister = __esmMin((() => {
+	init_SessionStorage();
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_ChatBox();
+	init_AgencyService();
+	init_AgencyWidgets();
+	init_Elements();
+	init_AgencyRegister$2();
+	init_AgencyCommon();
+	init_AgencyRegister$1();
+	MSI$13 = {
+		LEVEL: 408,
+		JOB: 504,
+		REGISTER_ADVENTURER_AGENCY: 3356,
+		ADVEN_MEMO: 3359,
+		ADVEN_PURPOSE: 3369,
+		ADVEN_REGISTER: 3371,
+		ADVEN_REWRITE: 3376,
+		PARTY_MASTER: 3415,
+		ADVENTURER_AGENCY_REGIST_FAILED: 3417,
+		ADVENTURER_AGENCY_REGIST_SUCCESSED: 3418,
+		NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY: 3506,
+		CHECK_LEVEL_BEFORE_REGISTER_AGENCY: 3516
+	};
+	AgencyRegister = new GUIComponent("AgencyRegister", AgencyCommon_default + AgencyRegister_default$1);
+	AgencyRegister.render = () => AgencyRegister_default$2;
+	_controls$1 = null;
+	_position$5 = null;
+	AgencyRegister.init = function init() {
+		const root = this.getRoot();
+		const frame = root.querySelector("#AgencyRegister");
+		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
+		root.querySelector(".title").textContent = message$3(MSI$13.REGISTER_ADVENTURER_AGENCY);
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
+		root.querySelector(".leaderLabel").textContent = message$3(MSI$13.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$3(MSI$13.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$3(MSI$13.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$3(MSI$13.JOB);
+		root.querySelector(".memoLabel").textContent = message$3(MSI$13.ADVEN_MEMO);
+		fillWarning(root.querySelector(".warning"));
+		root.querySelectorAll("input").forEach((input) => {
+			input.addEventListener("mousedown", (event) => event.stopPropagation());
+			input.addEventListener("keydown", (event) => {
+				event.stopPropagation();
+				if (event.isComposing || event.keyCode === 229) return;
+				if (event.key === "Enter") this.submit();
+				else if (event.key === "Escape") this.remove();
+			});
+		});
+		const roles = ROLES.map((role, index) => jobSlot(root.querySelector(`.role[data-role="${index}"]`), role, true));
+		const types = comboBox(root.querySelector(".types"), () => {});
+		bitmapButton(root.querySelector(".closebutton"), {
+			normal: "basic_interface/btn_close.bmp",
+			hover: "basic_interface/btn_close_a.bmp",
+			down: "basic_interface/btn_close_b.bmp"
+		}, () => this.remove());
+		tooltips(frame, root.querySelector(".overlay"));
+		_controls$1 = {
+			roles,
+			types
+		};
+	};
+	/**
+	* EnsureWindow(WID_REGISTERPARTYWND), then SetInfo with a listing to change
+	*
+	* @param {object|null} info - the party's listing, or null to list it
+	*/
+	AgencyRegister.open = function open(info) {
+		if (this.__active) this.remove();
+		this.append();
+		this.ui.css(_position$5 || {
+			left: 200,
+			top: 200
+		});
+		this._fixPositionOverflow();
+		const root = this.getRoot();
+		const [low, high] = defaultLevels(SessionStorage_default.Entity && SessionStorage_default.Entity.clevel || 1);
+		root.querySelector(".leader").textContent = SessionStorage_default.Entity ? SessionStorage_default.Entity.display.name : "";
+		root.querySelector(".minimum").value = low;
+		root.querySelector(".maximum").value = high;
+		root.querySelector(".memo").value = "";
+		_controls$1.types.select(0);
+		_controls$1.roles.forEach((role) => role.setSelected(true));
+		const registered = AgencyService.registered;
+		this.button = basicButton(resetButton(root.querySelector(".register")), message$3(registered ? MSI$13.ADVEN_REWRITE : MSI$13.ADVEN_REGISTER), null, () => this.submit());
+		if (info) {
+			_controls$1.roles.forEach((role, index) => role.setSelected(info[ROLES[index].key]));
+			root.querySelector(".minimum").value = String(info.minimumLevel);
+			root.querySelector(".maximum").value = String(info.maximumLevel);
+			_controls$1.types.select(info.type);
+			root.querySelector(".memo").value = info.memo;
+			root.querySelector(".leader").textContent = info.characterName;
+		}
+	};
+	/**
+	* Register / Edit: refused to anyone but the leader, and for levels the
+	* wrong way round; otherwise sent, and the window closed
+	*/
+	AgencyRegister.submit = function submit() {
+		const root = this.getRoot();
+		if (!(SessionStorage_default.hasParty && SessionStorage_default.isPartyLeader)) {
+			ChatBox_default.addText(message$3(MSI$13.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			this.remove();
+			return;
+		}
+		const minimum = root.querySelector(".minimum");
+		const maximum = root.querySelector(".maximum");
+		const [low, high] = defaultLevels(SessionStorage_default.Entity && SessionStorage_default.Entity.clevel || 1);
+		if (!isDigits(minimum.value)) minimum.value = low;
+		if (!isDigits(maximum.value)) maximum.value = high;
+		if (Number(minimum.value) > Number(maximum.value)) {
+			ChatBox_default.addText(message$3(MSI$13.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			return;
+		}
+		const info = {
+			tanker: _controls$1.roles[0].selected(),
+			healer: _controls$1.roles[1].selected(),
+			dealer: _controls$1.roles[2].selected(),
+			assist: _controls$1.roles[3].selected(),
+			minimumLevel: Number(minimum.value),
+			maximumLevel: Number(maximum.value),
+			type: _controls$1.types.selected(),
+			memo: root.querySelector(".memo").value,
+			characterName: SessionStorage_default.Entity ? SessionStorage_default.Entity.display.name : ""
+		};
+		AgencyService.requestRegistration(info).then((done) => {
+			if (!done) {
+				ChatBox_default.addText(message$3(MSI$13.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				return;
+			}
+			ChatBox_default.addText(message$3(MSI$13.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			const board = UIManager.getComponent("AdventurerAgency");
+			if (board.__active) board.refresh();
+			else board.open();
+		});
+		this.remove();
+	};
+	/**
+	* Escape closes the window
+	*
+	* @param {object} event
+	* @return {boolean}
+	*/
+	AgencyRegister.onKeyDown = function onKeyDown(event) {
+		if ((event.which || event.keyCode) === KEYS.ESCAPE && this.__active) {
+			this.remove();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	AgencyRegister.onRemove = function onRemove() {
+		if (this.ui) _position$5 = {
+			left: parseInt(this.ui.css("left"), 10),
+			top: parseInt(this.ui.css("top"), 10)
+		};
+		if (_controls$1) _controls$1.types.close();
+	};
+	AgencyRegister_default = UIManager.addComponent(AgencyRegister);
+}));
+// src/UI/Components/AdventurerAgency/AgencyApply.html?raw
+var AgencyApply_default$2;
+var init_AgencyApply$2 = __esmMin((() => {
+	AgencyApply_default$2 = "<div id=\"AgencyApply\" class=\"agency\">\r\n	<div class=\"titlebar\">\r\n		<div class=\"title\"></div>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n			down=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<div class=\"text leaderLabel\"></div>\r\n	<div class=\"text leader\"></div>\r\n	<div class=\"text levelLabel\"></div>\r\n	<div class=\"text levels\"></div>\r\n	<div class=\"text purposeLabel\"></div>\r\n	<div class=\"text purpose\"></div>\r\n	<div class=\"text jobLabel\"></div>\r\n	<div class=\"role\" data-role=\"0\"></div>\r\n	<div class=\"role\" data-role=\"1\"></div>\r\n	<div class=\"role\" data-role=\"2\"></div>\r\n	<div class=\"role\" data-role=\"3\"></div>\r\n	<div class=\"text memoLabel\"></div>\r\n	<div class=\"text memo\"></div>\r\n	<div class=\"warning\"></div>\r\n\r\n	<div class=\"basic whisper\">\r\n		<div class=\"face\"></div>\r\n		<span class=\"label\"></span>\r\n	</div>\r\n	<div class=\"basic join\">\r\n		<div class=\"face\"></div>\r\n		<span class=\"label\"></span>\r\n	</div>\r\n	<div class=\"basic closebutton\">\r\n		<div class=\"face\"></div>\r\n		<span class=\"label\"></span>\r\n	</div>\r\n\r\n	<div class=\"overlay\"></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/AdventurerAgency/AgencyApply.css?raw
+var AgencyApply_default$1;
+var init_AgencyApply$1 = __esmMin((() => {
+	AgencyApply_default$1 = "/*\r\n * UIApplyForPartyWnd: 220x190 on bg_agency_register, drawn by Paint.\r\n */\r\n#AgencyApply {\r\n	width: 220px;\r\n	height: 190px;\r\n}\r\n\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .leader {\r\n	top: 25px;\r\n}\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .levels {\r\n	top: 49px;\r\n}\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .purpose {\r\n	top: 73px;\r\n}\r\n#AgencyApply .jobLabel {\r\n	top: 97px;\r\n}\r\n#AgencyApply .memoLabel,\r\n#AgencyApply .memo {\r\n	top: 121px;\r\n}\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .jobLabel,\r\n#AgencyApply .memoLabel {\r\n	left: 10px;\r\n	width: 48px;\r\n}\r\n#AgencyApply .leader {\r\n	left: 60px;\r\n	width: 119px;\r\n}\r\n#AgencyApply .levels,\r\n#AgencyApply .purpose,\r\n#AgencyApply .memo {\r\n	left: 60px;\r\n	width: 156px;\r\n}\r\n#AgencyApply .role {\r\n	top: 95px;\r\n}\r\n#AgencyApply .role[data-role='0'] {\r\n	left: 60px;\r\n}\r\n#AgencyApply .role[data-role='1'] {\r\n	left: 78px;\r\n}\r\n#AgencyApply .role[data-role='2'] {\r\n	left: 96px;\r\n}\r\n#AgencyApply .role[data-role='3'] {\r\n	left: 114px;\r\n}\r\n\r\n#AgencyApply .basic {\r\n	top: 165px;\r\n}\r\n#AgencyApply .whisper {\r\n	left: 51px;\r\n}\r\n#AgencyApply .join {\r\n	left: 108px;\r\n}\r\n#AgencyApply .closebutton {\r\n	left: 173px;\r\n}\r\n";
+}));
+// src/UI/Components/AdventurerAgency/AgencyApply.js
+var MSI$12, AgencyApply, _info, _position$4, AgencyApply_default;
+var init_AgencyApply = __esmMin((() => {
+	init_SessionStorage();
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_ChatBox();
+	init_WhisperBox();
+	init_AgencyService();
+	init_AgencyWidgets();
+	init_Elements();
+	init_AgencyApply$2();
+	init_AgencyCommon();
+	init_AgencyApply$1();
+	MSI$12 = {
+		YOU_ARE_ALREADY_IN_PARTY: 79,
+		LEVEL: 408,
+		JOB: 504,
+		CLOSE: 3045,
+		ADVEN_MEMO: 3359,
+		ADVEN_JOIN_PARTY: 3368,
+		ADVEN_PURPOSE: 3369,
+		ASK_JOIN: 3373,
+		CHAT_WITH_PARTYMASTER: 3374,
+		PARTY_MASTER: 3415,
+		CANNOT_APPLY_LEVEL: 3416,
+		NO_PARTY_FOUND: 3443
+	};
+	AgencyApply = new GUIComponent("AgencyApply", AgencyCommon_default + AgencyApply_default$1);
+	AgencyApply.render = () => AgencyApply_default$2;
+	_info = null;
+	_position$4 = null;
+	AgencyApply.init = function init() {
+		const root = this.getRoot();
+		const frame = root.querySelector("#AgencyApply");
+		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
+		root.querySelector(".title").textContent = message$3(MSI$12.ADVEN_JOIN_PARTY);
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
+		root.querySelector(".leaderLabel").textContent = message$3(MSI$12.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$3(MSI$12.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$3(MSI$12.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$3(MSI$12.JOB);
+		root.querySelector(".memoLabel").textContent = message$3(MSI$12.ADVEN_MEMO);
+		fillWarning(root.querySelector(".warning"));
+		root.querySelectorAll(".role").forEach((element, index) => {
+			element.dataset.tooltip = message$3(ROLES[index].msg);
+		});
+		basicButton(root.querySelector(".whisper"), message$3(MSI$12.CHAT_WITH_PARTYMASTER), null, () => {
+			if (_info) WhisperBox.show(_info.characterName);
+		});
+		basicButton(root.querySelector(".join"), message$3(MSI$12.ASK_JOIN), null, () => this.join());
+		basicButton(root.querySelector(".closebutton"), message$3(MSI$12.CLOSE), null, () => this.remove());
+		tooltips(frame, root.querySelector(".overlay"));
+	};
+	/**
+	* EnsureWindow(WID_APPLYFORPARTYWND), then SetInfo
+	*
+	* @param {object} info - the listing
+	*/
+	AgencyApply.open = function open(info) {
+		if (!this.__active) {
+			this.append();
+			this.ui.css(_position$4 || {
+				left: 200,
+				top: 200
+			});
+			this._fixPositionOverflow();
+		}
+		this.setInfo(info);
+		this.focus();
+	};
+	/**
+	* SetInfo, and what Paint draws from it
+	*
+	* @param {object} info
+	*/
+	AgencyApply.setInfo = function setInfo(info) {
+		_info = info;
+		const root = this.getRoot();
+		root.querySelector(".leader").textContent = info.characterName;
+		root.querySelector(".levels").textContent = `${info.minimumLevel}~${info.maximumLevel}`;
+		root.querySelector(".purpose").textContent = purposeName(info.type);
+		root.querySelector(".memo").textContent = info.memo;
+		root.querySelectorAll(".role").forEach((element, index) => {
+			paintImage(element, roleImage(ROLES[index], info[ROLES[index].key]));
+		});
+	};
+	/**
+	* Ask to join (ID_APPLY): the listing is read again first, and the request
+	* goes to the leader only if it still stands and the player fits it
+	* (CompletePartyInfo)
+	*/
+	AgencyApply.join = function join() {
+		if (!_info) return;
+		const error = (id) => ChatBox_default.addText(message$3(id), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+		AgencyService.requestInfo(_info.accountId).then((info) => {
+			if (info === void 0) return;
+			if (info === null) {
+				error(MSI$12.NO_PARTY_FOUND);
+				this.remove();
+				return;
+			}
+			UIManager.getComponent("AdventurerAgency").updateListing(info);
+			if (this.__active) this.setInfo(info);
+			const level = SessionStorage_default.Entity && SessionStorage_default.Entity.clevel || 1;
+			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$12.CANNOT_APPLY_LEVEL);
+			else if (SessionStorage_default.hasParty) error(MSI$12.YOU_ARE_ALREADY_IN_PARTY);
+			else {
+				const pkt = new PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN();
+				pkt.CID = info.characterId;
+				pkt.AID = info.accountId;
+				Network.sendPacket(pkt);
+				this.remove();
+			}
+		});
+	};
+	/**
+	* Escape closes the window
+	*
+	* @param {object} event
+	* @return {boolean}
+	*/
+	AgencyApply.onKeyDown = function onKeyDown(event) {
+		if ((event.which || event.keyCode) === KEYS.ESCAPE && this.__active) {
+			this.remove();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	AgencyApply.onRemove = function onRemove() {
+		if (this.ui) _position$4 = {
+			left: parseInt(this.ui.css("left"), 10),
+			top: parseInt(this.ui.css("top"), 10)
+		};
+	};
+	AgencyApply_default = UIManager.addComponent(AgencyApply);
+}));
+// src/UI/Components/AdventurerAgency/AdventurerAgency.html?raw
+var AdventurerAgency_default$2;
+var init_AdventurerAgency$2 = __esmMin((() => {
+	AdventurerAgency_default$2 = "<div id=\"AdventurerAgency\" class=\"agency\">\r\n	<div class=\"titlebar\">\r\n		<div class=\"title\"></div>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n			down=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<input class=\"edit minimum\" maxlength=\"3\" />\r\n	<div class=\"text tilde\">~</div>\r\n	<input class=\"edit maximum\" maxlength=\"3\" />\r\n	<div class=\"combo types\">\r\n		<span class=\"label\"></span>\r\n		<div class=\"bmp arrow\"></div>\r\n		<div class=\"options\"></div>\r\n	</div>\r\n	<div class=\"role\" data-role=\"0\"></div>\r\n	<div class=\"role\" data-role=\"1\"></div>\r\n	<div class=\"role\" data-role=\"2\"></div>\r\n	<div class=\"role\" data-role=\"3\"></div>\r\n	<input class=\"edit memo\" maxlength=\"150\" />\r\n	<div class=\"bmp search\"><span class=\"label\"></span></div>\r\n	<div class=\"bmp reset\"><span class=\"label\"></span></div>\r\n	<div class=\"bmp refresh\"></div>\r\n\r\n	<div class=\"row own hidden\"></div>\r\n	<div class=\"bmp recruit hidden\"><span class=\"label\"></span></div>\r\n	<div class=\"rows\"></div>\r\n\r\n	<div class=\"bmp previous\"></div>\r\n	<div class=\"text page\"></div>\r\n	<div class=\"bmp next\"></div>\r\n\r\n	<div class=\"basic stop hidden\">\r\n		<div class=\"face\"></div>\r\n		<span class=\"label\"></span>\r\n	</div>\r\n	<div class=\"basic closebutton\">\r\n		<div class=\"face\"></div>\r\n		<span class=\"label\"></span>\r\n	</div>\r\n\r\n	<div class=\"overlay\"></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/AdventurerAgency/AdventurerAgency.css?raw
+var AdventurerAgency_default$1;
+var init_AdventurerAgency$1 = __esmMin((() => {
+	AdventurerAgency_default$1 = "/*\r\n * CUIAdvenPartyBoardWnd: 480x340 on bg_agencyList, controls placed by\r\n * OnCreate.\r\n */\r\n#AdventurerAgency {\r\n	width: 480px;\r\n	height: 340px;\r\n}\r\n\r\n/* The search bar */\r\n#AdventurerAgency .minimum,\r\n#AdventurerAgency .maximum {\r\n	top: 24px;\r\n	width: 25px;\r\n	height: 14px;\r\n	background: #f2f2f2;\r\n}\r\n#AdventurerAgency .minimum {\r\n	left: 10px;\r\n}\r\n#AdventurerAgency .maximum {\r\n	left: 46px;\r\n}\r\n#AdventurerAgency .tilde {\r\n	left: 36px;\r\n	top: 25px;\r\n}\r\n#AdventurerAgency .types {\r\n	left: 76px;\r\n	top: 22px;\r\n	width: 76px;\r\n}\r\n#AdventurerAgency .role {\r\n	top: 23px;\r\n}\r\n#AdventurerAgency .role[data-role='0'] {\r\n	left: 160px;\r\n}\r\n#AdventurerAgency .role[data-role='1'] {\r\n	left: 178px;\r\n}\r\n#AdventurerAgency .role[data-role='2'] {\r\n	left: 196px;\r\n}\r\n#AdventurerAgency .role[data-role='3'] {\r\n	left: 214px;\r\n}\r\n#AdventurerAgency .memo {\r\n	left: 238px;\r\n	top: 24px;\r\n	width: 116px;\r\n	height: 14px;\r\n	background: white;\r\n}\r\n#AdventurerAgency .search {\r\n	left: 354px;\r\n	top: 22px;\r\n	width: 40px;\r\n	height: 18px;\r\n}\r\n#AdventurerAgency .reset {\r\n	left: 401px;\r\n	top: 22px;\r\n	width: 44px;\r\n	height: 18px;\r\n}\r\n#AdventurerAgency .search .label,\r\n#AdventurerAgency .reset .label {\r\n	line-height: 19px;\r\n}\r\n#AdventurerAgency .refresh {\r\n	left: 452px;\r\n	top: 22px;\r\n	width: 18px;\r\n	height: 18px;\r\n}\r\n\r\n/* The player's own listing, or the button to list the party, at (1, 49);\r\n   the others below, 24px apart */\r\n#AdventurerAgency .recruit {\r\n	left: 1px;\r\n	top: 49px;\r\n	width: 478px;\r\n	height: 22px;\r\n}\r\n#AdventurerAgency .rows {\r\n	position: absolute;\r\n	left: 1px;\r\n	top: 73px;\r\n}\r\n#AdventurerAgency .row {\r\n	position: relative;\r\n	width: 478px;\r\n	height: 22px;\r\n	margin-bottom: 2px;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n#AdventurerAgency .row.own {\r\n	position: absolute;\r\n	left: 1px;\r\n	top: 49px;\r\n}\r\n#AdventurerAgency .row.empty {\r\n	background: none !important;\r\n	cursor: default;\r\n}\r\n\r\n/* UIPartyInfoWnd::Paint: levels at (11, 5), the purpose at (64, 5), the\r\n   roles from (109, 3), the leader at (192, 5) cut to 119, the note at (315, 5) */\r\n#AdventurerAgency .row .text {\r\n	top: 5px;\r\n}\r\n#AdventurerAgency .row .levels {\r\n	left: 11px;\r\n}\r\n#AdventurerAgency .row .purpose {\r\n	left: 64px;\r\n}\r\n#AdventurerAgency .row .role {\r\n	top: 3px;\r\n}\r\n#AdventurerAgency .row .name {\r\n	left: 192px;\r\n	width: 119px;\r\n}\r\n#AdventurerAgency .row .note {\r\n	left: 315px;\r\n	width: 160px;\r\n}\r\n\r\n/* Pages, centred on the window at y 319, the arrows 3px off the text */\r\n#AdventurerAgency .previous,\r\n#AdventurerAgency .next {\r\n	top: 319px;\r\n	width: 16px;\r\n	height: 16px;\r\n}\r\n#AdventurerAgency .page {\r\n	top: 319px;\r\n	height: 16px;\r\n	line-height: 17px;\r\n}\r\n\r\n#AdventurerAgency .basic {\r\n	top: 317px;\r\n}\r\n#AdventurerAgency .closebutton {\r\n	right: 10px;\r\n}\r\n";
+}));
+// src/UI/Components/AdventurerAgency/AdventurerAgency.js
+/**
+* The player leads a party
+*
+* @return {boolean}
+*/
+function isLeader() {
+	return !!(SessionStorage_default.hasParty && SessionStorage_default.isPartyLeader);
+}
+/**
+* The player's base level
+*
+* @return {number}
+*/
+function playerLevel() {
+	return SessionStorage_default.Entity && SessionStorage_default.Entity.clevel || 1;
+}
+/**
+* A listing row (UIPartyInfoWnd): its bitmap by state; a click opens the
+* listing, a right click whispers its leader
+*
+* @param {HTMLElement} row
+* @param {object} images
+* @param {function} info - the listing it shows now
+* @param {function} onOpen
+*/
+function setupRow(row, images, info, onOpen) {
+	let state = "normal";
+	const paint = () => {
+		if (!row.classList.contains("empty")) paintImage(row, images[row.classList.contains("disabled") ? "disabled" : state]);
+	};
+	row.repaint = paint;
+	row.addEventListener("mouseenter", () => {
+		state = "hover";
+		paint();
+	});
+	row.addEventListener("mouseleave", () => {
+		state = "normal";
+		paint();
+	});
+	row.addEventListener("mousedown", (event) => {
+		event.stopPropagation();
+		if (event.button === 0) {
+			state = "down";
+			paint();
+		}
+	});
+	row.addEventListener("mouseup", (event) => {
+		const was = state;
+		state = "hover";
+		paint();
+		const value = info();
+		if (event.button === 0 && was === "down" && value && !row.classList.contains("disabled")) onOpen(value);
+	});
+	row.addEventListener("contextmenu", (event) => {
+		event.preventDefault();
+		event.stopPropagation();
+		const value = info();
+		if (value && value.accountId !== SessionStorage_default.AID && value.characterId !== SessionStorage_default.GID) WhisperBox.show(value.characterName);
+	});
+}
+/**
+* UIPartyInfoWnd::SetInfo / Reset
+*
+* @param {HTMLElement} row
+* @param {object|null} info
+*/
+function fillRow(row, info) {
+	row.textContent = "";
+	row.classList.toggle("empty", !info);
+	if (!info) {
+		row.style.backgroundImage = "";
+		row.dataset.image = "";
+		return;
+	}
+	const text = (className, value) => {
+		const element = document.createElement("div");
+		element.className = `text ${className}`;
+		element.textContent = value;
+		row.appendChild(element);
+	};
+	text("levels", `${info.minimumLevel}~${info.maximumLevel}`);
+	text("purpose", purposeName(info.type));
+	ROLES.forEach((role, index) => {
+		const element = document.createElement("div");
+		element.className = "role";
+		element.style.left = `${109 + index * 18}px`;
+		paintImage(element, roleImage(role, info[role.key]));
+		row.appendChild(element);
+	});
+	text("name", info.characterName);
+	text("note", info.memo);
+	row.repaint();
+}
+var MSI$11, WIDTH$4, HEIGHT$11, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching, _filter, _rows$1, _own, _controls, _position$3, AdventurerAgency_default;
+var init_AdventurerAgency = __esmMin((() => {
+	init_SessionStorage();
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_WhisperBox();
+	init_ChatBox();
+	init_AgencyService();
+	init_AgencyRegister();
+	init_AgencyApply();
+	init_AgencyWidgets();
+	init_Elements();
+	init_AdventurerAgency$2();
+	init_AgencyCommon();
+	init_AdventurerAgency$1();
+	MSI$11 = {
+		PARTY_RECRUIT_ERROR: 2047,
+		CLOSE: 3045,
+		ADVEN_SEARCH: 3366,
+		ADVEN_RESET: 3367,
+		STOP_RECRUITING_PARTY: 3375,
+		INPUT_SEARCH_TEXT: 3419,
+		ADVENTURER_AGENCY_RECRUIT_STOP: 3459,
+		ADVENTURER_AGENCY_LIST: 3504,
+		ADVENTURER_AGENCY_RECRUIT_STOP_FAILED: 3507
+	};
+	WIDTH$4 = 480;
+	HEIGHT$11 = 340;
+	ROWS$3 = 10;
+	AdventurerAgency = new GUIComponent("AdventurerAgency", AgencyCommon_default + AdventurerAgency_default$1);
+	AdventurerAgency.render = () => AdventurerAgency_default$2;
+	_page$3 = 1;
+	_totalPages = 1;
+	_searching = false;
+	_filter = null;
+	_rows$1 = [];
+	_own = null;
+	_controls = null;
+	_position$3 = null;
+	AdventurerAgency.init = function init() {
+		const root = this.getRoot();
+		const frame = root.querySelector("#AdventurerAgency");
+		paintImage(frame, `${AGENCY_PATH}bg_agencylist.bmp`);
+		root.querySelector(".title").textContent = message$3(MSI$11.ADVENTURER_AGENCY_LIST);
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
+		root.querySelectorAll("input").forEach((input) => {
+			input.addEventListener("mousedown", (event) => event.stopPropagation());
+			input.addEventListener("keydown", (event) => {
+				if (event.key === "Escape") return;
+				event.stopPropagation();
+				if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) this.search(false);
+			});
+		});
+		root.querySelector(".memo").placeholder = message$3(MSI$11.INPUT_SEARCH_TEXT);
+		const roles = ROLES.map((role, index) => jobSlot(root.querySelector(`.role[data-role="${index}"]`), role, false));
+		const types = comboBox(root.querySelector(".types"), () => {});
+		const search = root.querySelector(".search");
+		search.querySelector(".label").textContent = message$3(MSI$11.ADVEN_SEARCH);
+		bitmapButton(search, agencyImages("btn_search"), () => this.search(false));
+		const reset = root.querySelector(".reset");
+		reset.querySelector(".label").textContent = message$3(MSI$11.ADVEN_RESET);
+		bitmapButton(reset, agencyImages("btn_initialize", "btn_initialize"), () => this.resetSearch());
+		const refresh = bitmapButton(root.querySelector(".refresh"), agencyImages("btn_refresh"), () => {
+			_page$3 = 1;
+			_searching = false;
+			_filter = null;
+			this.loadPage(1);
+		});
+		const arrow = (name) => ({
+			normal: `${AGENCY_PATH}btn_list_${name}.bmp`,
+			disabled: `${AGENCY_PATH}btn_list_${name}_disable.bmp`
+		});
+		const previous = bitmapButton(root.querySelector(".previous"), arrow("left"), () => {
+			_page$3 -= 1;
+			if (_searching) this.search(true);
+			else this.loadPage(_page$3);
+		});
+		const next = bitmapButton(root.querySelector(".next"), arrow("right"), () => {
+			_page$3 += 1;
+			previous.setDisabled(true);
+			next.setDisabled(true);
+			if (_searching) this.search(true);
+			else this.loadPage(_page$3);
+		});
+		const recruitElement = root.querySelector(".recruit");
+		const recruit = bitmapButton(recruitElement, agencyImages("btn_recruit", "btn_recruit_normal"), () => this.openRegister(null));
+		const rowsElement = root.querySelector(".rows");
+		rowsElement.textContent = "";
+		for (let i = 0; i < ROWS$3; i++) {
+			const row = document.createElement("div");
+			row.className = "row empty";
+			rowsElement.appendChild(row);
+			setupRow(row, agencyImages("btn_list"), () => _rows$1[i], (info) => this.openListing(info));
+		}
+		const ownElement = root.querySelector(".row.own");
+		setupRow(ownElement, {
+			normal: `${AGENCY_PATH}btn_recruit_on.bmp`,
+			hover: `${AGENCY_PATH}btn_recruit_on.bmp`,
+			down: `${AGENCY_PATH}btn_recruiting_press.bmp`,
+			disabled: `${AGENCY_PATH}btn_recruiting_disable.bmp`
+		}, () => _own, (info) => this.openRegister(info));
+		basicButton(root.querySelector(".closebutton"), message$3(MSI$11.CLOSE), 42, () => this.remove());
+		const stopElement = root.querySelector(".stop");
+		const stop = basicButton(stopElement, message$3(MSI$11.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
+		stopElement.style.right = `57px`;
+		tooltips(frame, root.querySelector(".overlay"));
+		_controls = {
+			roles,
+			types,
+			refresh,
+			previous,
+			next,
+			recruit,
+			recruitElement,
+			ownElement,
+			stop,
+			stopElement
+		};
+	};
+	/**
+	* Toggle the window (/agency, the menu and the party window's button)
+	*/
+	AdventurerAgency.toggle = function toggle() {
+		if (this.__active) this.remove();
+		else this.open();
+	};
+	/**
+	* EnsureWindow(WID_ADVENPARTYBOARDWND): centred the first time, the first
+	* page asked for
+	*/
+	AdventurerAgency.open = function open() {
+		if (this.__active) return;
+		this.append();
+		const position = _position$3 || {
+			left: Math.floor((Renderer.width - WIDTH$4) / 2),
+			top: Math.floor((Renderer.height - HEIGHT$11) / 2)
+		};
+		this.ui.css(position);
+		this._fixPositionOverflow();
+		_page$3 = 1;
+		_totalPages = 1;
+		_searching = false;
+		_filter = null;
+		this.resetSearch();
+		this.setOwn(null);
+		this.registration(false, true);
+		_rows$1.length = 0;
+		this.getRoot().querySelectorAll(".rows .row").forEach((row) => fillRow(row, null));
+		this.updatePageText();
+		this.loadPage(1);
+	};
+	/**
+	* LoadPage: a page of all listings, and the player's own when leading
+	*
+	* @param {number} page
+	*/
+	AdventurerAgency.loadPage = function loadPage(page) {
+		_controls.previous.setDisabled(true);
+		_controls.next.setDisabled(true);
+		_controls.refresh.setDisabled(true);
+		AgencyService.requestList(page, null).then((pages) => this.onList(pages));
+		if (isLeader()) this.requestOwn();
+	};
+	/**
+	* RequestMyParty, and CompleteMyParty
+	*/
+	AdventurerAgency.requestOwn = function requestOwn() {
+		AgencyService.requestMyParty().then((info) => {
+			if (!this.__active || info === void 0) return;
+			if (info) {
+				this.setOwn(info);
+				this.registration(true);
+			} else this.registration(false);
+		});
+	};
+	/**
+	* Search (ID_FIND): the bar's filter, from the first page unless paging
+	*
+	* @param {boolean} paging - asked by the arrows
+	*/
+	AdventurerAgency.search = function search(paging) {
+		if (paging && _filter) {
+			this.requestFiltered(_filter);
+			return;
+		}
+		const root = this.getRoot();
+		const minimum = root.querySelector(".minimum");
+		const maximum = root.querySelector(".maximum");
+		const [low, high] = defaultLevels(playerLevel());
+		if (!isDigits(minimum.value)) minimum.value = low;
+		if (!isDigits(maximum.value)) maximum.value = high;
+		_searching = true;
+		_filter = {
+			tanker: _controls.roles[0].selected(),
+			healer: _controls.roles[1].selected(),
+			dealer: _controls.roles[2].selected(),
+			assist: _controls.roles[3].selected(),
+			minimumLevel: Number(minimum.value),
+			maximumLevel: Number(maximum.value),
+			type: _controls.types.selected(),
+			memo: root.querySelector(".memo").value
+		};
+		_page$3 = 1;
+		this.requestFiltered(_filter);
+	};
+	/**
+	* One page of a search
+	*
+	* @param {object} filter - as it was submitted
+	*/
+	AdventurerAgency.requestFiltered = function requestFiltered(filter) {
+		_controls.previous.setDisabled(true);
+		_controls.next.setDisabled(true);
+		_controls.refresh.setDisabled(true);
+		AgencyService.requestList(_page$3, filter).then((pages) => this.onList(pages));
+	};
+	/**
+	* ResetSearch (ID_RESET): the bar as it opens
+	*/
+	AdventurerAgency.resetSearch = function resetSearch() {
+		const root = this.getRoot();
+		const [low, high] = defaultLevels(playerLevel());
+		root.querySelector(".minimum").value = low;
+		root.querySelector(".maximum").value = high;
+		root.querySelector(".memo").value = "";
+		_controls.types.select(0);
+		_controls.roles.forEach((role) => role.setSelected(false));
+	};
+	/**
+	* CompleteList: the listings, then RefreshRows and UpdatePagination
+	*
+	* @param {number|null} pages - null when the request failed
+	*/
+	AdventurerAgency.onList = function onList(pages) {
+		if (!this.__active || pages === null) return;
+		_totalPages = Math.max(1, pages);
+		const rows = this.getRoot().querySelectorAll(".rows .row");
+		_rows$1.length = 0;
+		AgencyService.entries.slice(0, ROWS$3).forEach((info) => _rows$1.push(info));
+		rows.forEach((row, i) => fillRow(row, _rows$1[i] || null));
+		this.updatePageText();
+		this.registration(AgencyService.registered);
+		if (_page$3 > _totalPages) _page$3 = _totalPages;
+		else if (_page$3 !== _totalPages) _controls.next.setDisabled(false);
+		_controls.previous.setDisabled(_page$3 === 1);
+		_controls.refresh.setDisabled(false);
+	};
+	/**
+	* "page / pages" centred at y 319, the arrows 3px either side
+	*/
+	AdventurerAgency.updatePageText = function updatePageText() {
+		const root = this.getRoot();
+		const text = `${_page$3} / ${_totalPages}`;
+		const width = textWidth$1(text);
+		const half = Math.floor(width / 2);
+		const page = root.querySelector(".page");
+		page.textContent = text;
+		page.style.left = `${WIDTH$4 / 2 - half}px`;
+		page.style.width = `${width + 1}px`;
+		root.querySelector(".previous").style.left = `${WIDTH$4 / 2 - 16 - half - 3}px`;
+		root.querySelector(".next").style.left = `${WIDTH$4 / 2 + half + 3}px`;
+	};
+	/**
+	* Registration: a leader sees the party's listing and Cancel Recruitment
+	* once it is listed, the button to list it otherwise; anyone else sees that
+	* button greyed out, with why
+	*
+	* @param {boolean} registered
+	* @param {boolean} [hideAll] - as created: neither row until an answer
+	*/
+	AdventurerAgency.registration = function registration(registered, hideAll) {
+		const { recruit, recruitElement, ownElement, stop, stopElement } = _controls;
+		const show = (element, visible) => element.classList.toggle("hidden", !visible);
+		if (hideAll) {
+			show(recruitElement, false);
+			show(ownElement, false);
+			show(stopElement, false);
+			return;
+		}
+		if (isLeader()) {
+			recruitElement.dataset.tooltip = "";
+			show(ownElement, registered);
+			show(recruitElement, !registered);
+			recruit.setDisabled(registered);
+			show(stopElement, registered);
+			stop.setDisabled(!registered);
+		} else {
+			recruitElement.dataset.tooltip = message$3(MSI$11.PARTY_RECRUIT_ERROR);
+			show(ownElement, false);
+			show(recruitElement, true);
+			recruit.setDisabled(true);
+			show(stopElement, false);
+		}
+	};
+	/**
+	* SetOwnParty: the player's listing, in the row above the others
+	*
+	* @param {object|null} info
+	*/
+	AdventurerAgency.setOwn = function setOwn(info) {
+		_own = info;
+		fillRow(this.getRoot().querySelector(".row.own"), info);
+	};
+	/**
+	* A listing was clicked: the player's own opens the form to change it,
+	* anyone else's the request to join
+	*
+	* @param {object} info
+	*/
+	AdventurerAgency.openListing = function openListing(info) {
+		if (info.accountId === SessionStorage_default.AID) {
+			this.openRegister(info);
+			return;
+		}
+		const register = AgencyRegister_default;
+		if (register.__active) register.remove();
+		AgencyApply_default.open(info);
+	};
+	/**
+	* The form to list the party (ID_REGISTER_PARTY_LISTING) or change its
+	* listing (ID_EDIT_OWN_PARTY_LISTING)
+	*
+	* @param {object|null} info
+	*/
+	AdventurerAgency.openRegister = function openRegister(info) {
+		const apply = AgencyApply_default;
+		if (apply.__active) apply.remove();
+		AgencyRegister_default.open(info);
+	};
+	/**
+	* RequestStop (Cancel Recruitment), and CompleteStopRecruiting
+	*/
+	AdventurerAgency.stopRecruiting = function stopRecruiting() {
+		if (!AgencyService.registered) return;
+		AgencyService.requestStop(SessionStorage_default.AID).then((done) => {
+			if (!done) {
+				ChatBox_default.addText(message$3(MSI$11.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				return;
+			}
+			ChatBox_default.addText(message$3(MSI$11.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			if (this.__active) {
+				_controls.stop.setDisabled(true);
+				this.refresh();
+			}
+		});
+	};
+	/**
+	* ID_REFRESH: the first page again, the search dropped
+	*/
+	AdventurerAgency.refresh = function refresh() {
+		if (!this.__active) return;
+		_page$3 = 1;
+		_searching = false;
+		_filter = null;
+		this.loadPage(1);
+	};
+	/**
+	* CompletePartyInfo: a listing just read again replaces the one shown
+	*
+	* @param {object} info
+	*/
+	AdventurerAgency.updateListing = function updateListing(info) {
+		if (!this.__active) return;
+		const rows = this.getRoot().querySelectorAll(".rows .row");
+		_rows$1.forEach((value, i) => {
+			if (value.accountId === info.accountId) {
+				_rows$1[i] = info;
+				fillRow(rows[i], info);
+			}
+		});
+	};
+	/**
+	* Escape closes the window
+	*
+	* @param {object} event
+	* @return {boolean}
+	*/
+	AdventurerAgency.onKeyDown = function onKeyDown(event) {
+		if (AgencyApply_default.__active || AgencyRegister_default.__active) return true;
+		if ((event.which || event.keyCode) === KEYS.ESCAPE && this.__active) {
+			this.remove();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	AdventurerAgency.onRemove = function onRemove() {
+		if (this.ui) _position$3 = {
+			left: parseInt(this.ui.css("left"), 10),
+			top: parseInt(this.ui.css("top"), 10)
+		};
+		if (_controls) _controls.types.close();
+	};
+	AdventurerAgency_default = UIManager.addComponent(AdventurerAgency);
+}));
 // src/UI/Components/PartyFriends/PartyFriendsCommon.js
 function createPartyFriends(config) {
 	const { name: componentName, htmlText, cssText, renewalParty = false } = config;
@@ -235233,6 +236679,11 @@ function createPartyFriends(config) {
 		if (createBtn) createBtn.addEventListener("mousedown", onOpenPartyCreationWindow);
 		const addBtn = root.querySelector(".party.add");
 		if (addBtn) addBtn.addEventListener("mousedown", onOpenPartyInviteWindow);
+		const agencyBtn = root.querySelector(".party.agency");
+		if (agencyBtn) {
+			if (PacketVerManager_default.value >= 20191204) agencyBtn.addEventListener("mousedown", () => AdventurerAgency_default.toggle());
+			else agencyBtn.style.display = "none";
+		}
 		const infoBtn = root.querySelector(".info");
 		if (infoBtn) infoBtn.addEventListener("mousedown", onOpenPartyOptionWindow);
 		if (renewalParty) {
@@ -236576,6 +238027,7 @@ var init_PartyFriendsCommon = __esmMin((() => {
 	init_ChatBox();
 	init_WhisperBox();
 	init_SkillTargetSelection();
+	init_AdventurerAgency();
 }));
 // src/UI/Components/PartyFriends/PartyFriendsV0/PartyFriendsV0.html?raw
 var PartyFriendsV0_default$2;
@@ -236908,7 +238360,7 @@ function msg$2([name, id], defaultText) {
 * @return {string}
 */
 function formatDelay(ms) {
-	return formatDecimal(ms / 1e3, 3, true) + msg$2(MSI$8.SECOND, " sec");
+	return formatDecimal(ms / 1e3, 3, true) + msg$2(MSI$10.SECOND, " sec");
 }
 /**
 * The skill's name: the first line of its description, as the client takes it
@@ -236920,7 +238372,7 @@ function formatDelay(ms) {
 function skillTitle(skillId) {
 	return (String(DB.getSkillDescription(skillId) || "").split(/\r?\n/)[0] || "").replace(/\^[0-9a-fA-F]{6}/g, "").trim() || DB.getSkillName(skillId) || "";
 }
-var MSI$8, LIST_TOP, ROW_HEIGHT$1, SkillDelayInfo, SkillDelayInfo_default;
+var MSI$10, LIST_TOP, ROW_HEIGHT$1, SkillDelayInfo, SkillDelayInfo_default;
 var init_SkillDelayInfo = __esmMin((() => {
 	init_DBManager();
 	init_SkillConst();
@@ -236934,7 +238386,7 @@ var init_SkillDelayInfo = __esmMin((() => {
 	init_Elements();
 	init_SkillDelayInfo$2();
 	init_SkillDelayInfo$1();
-	MSI$8 = {
+	MSI$10 = {
 		SECOND: ["MSI_SECOND", 1808],
 		DISABLE_FIXEDCASTING_REDUCTION: ["MSI_SKILL_DELAY_FLAG_DISABLE_FIXEDCASTING_REDUCTION", 4329],
 		NOREDUCT: ["MSI_SKILL_DELAY_FLAG_NOREDUCT", 4330],
@@ -236993,13 +238445,13 @@ var init_SkillDelayInfo = __esmMin((() => {
 			list.appendChild(el);
 		});
 		const lines = [];
-		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$2(MSI$8.DISABLE_FIXEDCASTING_REDUCTION, ""));
+		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$2(MSI$10.DISABLE_FIXEDCASTING_REDUCTION, ""));
 		if (flag & SKILL_DELAY_FLAG.NOREDUCT) {
 			if (lines.length) lines.push("");
-			lines.push(msg$2(MSI$8.NOREDUCT, ""));
+			lines.push(msg$2(MSI$10.NOREDUCT, ""));
 		}
 		if (skillId === SkillConst_default.SO_EL_ACTION) {
-			const text = msg$2(MSI$8.SO_EL_ACTION, "");
+			const text = msg$2(MSI$10.SO_EL_ACTION, "");
 			if (text) lines.push(text);
 		}
 		const listBottom = LIST_TOP + rows.length * ROW_HEIGHT$1;
@@ -240634,6 +242086,20 @@ var init_ShortCutOption = __esmMin((() => {
 	*/
 	ShortCutOption.render = () => ShortCutOption_default$2;
 	/**
+	* Show a tab: t_skillbar, t_ui, t_macro or t_gamepad
+	*
+	* @param {string} tab
+	*/
+	ShortCutOption.selectTab = function selectTab(tab) {
+		const root = this.getRoot();
+		root.querySelectorAll(".selectedtab").forEach(function(el) {
+			el.classList.remove("selectedtab");
+		});
+		root.querySelectorAll("." + tab).forEach(function(el) {
+			el.classList.add("selectedtab");
+		});
+	};
+	/**
 	* Initialize UI
 	*/
 	ShortCutOption.init = function() {
@@ -240656,13 +242122,7 @@ var init_ShortCutOption = __esmMin((() => {
 		closebtn(close);
 		root.querySelectorAll(".tabs button").forEach(function(btn) {
 			btn.addEventListener("click", function() {
-				root.querySelectorAll(".selectedtab").forEach(function(el) {
-					el.classList.remove("selectedtab");
-				});
-				const tab = this.dataset.index;
-				root.querySelectorAll("." + tab).forEach(function(el) {
-					el.classList.add("selectedtab");
-				});
+				ShortCutOption.selectTab(this.dataset.index);
 			});
 		});
 		root.querySelectorAll("td").forEach(function(td) {
@@ -240959,6 +242419,1289 @@ var init_Escape = __esmMin((() => {
 	Escape.mouseMode = GUIComponent.MouseMode.STOP;
 	Escape.needFocus = true;
 	Escape_default = UIManager.addComponent(Escape);
+}));
+// src/UI/Components/HotkeyGuide/HotkeyGuideKeys.js
+/**
+* A key and its modifiers, as one string
+*
+* @param {?object} key - {key, alt, ctrl, shift}
+* @return {string}
+*/
+function comboOf(key) {
+	return key && key.key ? `${key.key}-${!!key.alt}-${!!key.ctrl}-${!!key.shift}` : "";
+}
+/**
+* The key code the guide's keyboard knows a key by
+*
+* @param {number|string} code
+* @return {number}
+*/
+function keyCodeOf(code) {
+	const value = parseInt(code, 10);
+	return KEY_ALIASES[value] || value;
+}
+/**
+* A label's text
+*
+* @param {number} code
+* @param {function(number):string} message - DB.getMessage
+* @return {string}
+*/
+function labelText(code, message) {
+	const label = LABELS[code];
+	if (!label) return "";
+	return typeof label[0] === "number" ? message(label[0]) || "" : label[0];
+}
+/**
+* The key an action has in roBrowser, as the guide shows it: its text
+* ("Alt + A", modifiers first) and the keys to light up while its button is
+* held. A key that another shortcut also uses goes to the last one bound to
+* it (BattleMode's key table), so an action that lost its key reads "Non".
+*
+* @param {?string} name - ShortCutControls.ShortCuts entry, ESCAPE or null
+* @param {object} shortcuts - ShortCutControls.ShortCuts
+* @param {function(number):string} message - DB.getMessage
+* @param {function(number):string} [keyName] - a key's name when the keyboard has no label for it
+* @return {{text: string, keys: Array<number>}}
+*/
+function entryKeys(name, shortcuts, message, keyName) {
+	if (name === "ESCAPE") return {
+		text: labelText(27, message),
+		keys: [27]
+	};
+	const shortcut = name && shortcuts ? shortcuts[name] : null;
+	const key = shortcut ? shortcut.cust || shortcut.init : null;
+	if (!key || !key.key) return {
+		text: "Non",
+		keys: []
+	};
+	const combo = comboOf(key);
+	let owner = null;
+	Object.values(shortcuts).forEach((other) => {
+		if (other && comboOf(other.cust || other.init) === combo) owner = other;
+	});
+	if (owner !== shortcut) return {
+		text: "Non",
+		keys: []
+	};
+	const code = keyCodeOf(key.key);
+	if (RESERVED_KEYS.includes(code)) return {
+		text: "Non",
+		keys: []
+	};
+	const main = labelText(code, message) || (keyName ? keyName(code) : "");
+	if (!main) return {
+		text: "Non",
+		keys: []
+	};
+	const parts = [];
+	const keys = [code];
+	MODIFIERS.forEach(([flag, modifier]) => {
+		if (key[flag]) {
+			parts.push(labelText(modifier, message));
+			keys.push(modifier);
+		}
+	});
+	parts.push(main);
+	return {
+		text: parts.join(" + "),
+		keys
+	};
+}
+/**
+* The bitmaps that light a key up (UIHotkeyGuideWnd::DrawKey): one square
+* key, the tall Enter / +, or a left end, a middle and a right end
+*
+* @param {Array<number>} key - [x, y, align, width, padding, height]
+* @return {Array<{src: string, x: number, y: number, width: number}>}
+*/
+function keyPieces(key) {
+	const [x, y, , width, , height] = key;
+	if (width === 36) return [{
+		src: height === 75 ? "hotkey_guide/bt_enter2.bmp" : "hotkey_guide/bt_keyboard.bmp",
+		x,
+		y,
+		width
+	}];
+	return [
+		{
+			src: "hotkey_guide/bt_left.bmp",
+			x,
+			y,
+			width: 6
+		},
+		{
+			src: "hotkey_guide/bt_mid.bmp",
+			x: x + 6,
+			y,
+			width: width - 12
+		},
+		{
+			src: "hotkey_guide/bt_right.bmp",
+			x: x + width - 6,
+			y,
+			width: 6
+		}
+	];
+}
+var ALIGN, MSI_NAMES, RESERVED_KEYS, LABELS, KEY_ALIASES, MODIFIERS, ESCAPE, ENTRIES;
+var init_HotkeyGuideKeys = __esmMin((() => {
+	ALIGN = Object.freeze({
+		LEFT: 0,
+		RIGHT: 2,
+		CENTER: 6
+	});
+	MSI_NAMES = Object.freeze({
+		103: "MSI_PARTY",
+		104: "MSI_EQUIPED_ITEM",
+		105: "MSI_STATUS",
+		106: "MSI_ITEM",
+		265: "MSI_OPTIONWND",
+		283: "MSI_SKILLLIST",
+		574: "MSI_SHORTCUT_LIST",
+		1317: "MSI_QUESTWIN",
+		2350: "MSI_MENU_REPLAYWND",
+		2353: "MSI_MENU_NAVIGATIONWND",
+		2646: "MSI_ACHIEVEMENT_SYSTEM",
+		2859: "MSI_MINIMAP_TIP_WORLD_VIEW",
+		3045: "MSI_CLOSE",
+		3128: "MSI_HOTKEY_GUIDE",
+		3129: "MSI_OPTION",
+		3130: "MSI_SKILL_HOTKEY_F1_F9",
+		3131: "MSI_IMAGE_CAPTURE",
+		3132: "MSI_ZOOM_IN",
+		3133: "MSI_ZOOM_OUT",
+		3134: "MSI_GUILD",
+		3135: "MSI_BANK",
+		3136: "MSI_MAIL",
+		3137: "MSI_CASHSHOP",
+		3138: "MSI_SIT",
+		3139: "MSI_MOVE",
+		3140: "MSI_ROTATE",
+		3147: "MSI_CHINESE_CHARACTER",
+		3148: "MSI_HOTKEY_SETTING",
+		3225: "MSI_MAKE_CHAT_ROOM"
+	});
+	RESERVED_KEYS = Object.freeze([
+		13,
+		38,
+		40,
+		121
+	]);
+	LABELS = Object.freeze({
+		8: ["←", [
+			528,
+			93,
+			0,
+			75,
+			15,
+			36
+		]],
+		9: ["Tab", [
+			21,
+			132,
+			0,
+			55,
+			15,
+			36
+		]],
+		13: [
+			"Enter",
+			[
+				528,
+				171,
+				2,
+				75,
+				20,
+				36
+			],
+			[
+				876,
+				210,
+				6,
+				36,
+				0,
+				75
+			]
+		],
+		16: [
+			"Shift",
+			[
+				21,
+				210,
+				0,
+				94,
+				15,
+				36
+			],
+			[
+				508,
+				210,
+				2,
+				95,
+				20,
+				36
+			]
+		],
+		17: ["Ctrl", [
+			21,
+			249,
+			0,
+			55,
+			15,
+			36
+		]],
+		18: ["Alt", [
+			118,
+			249,
+			6,
+			49,
+			0,
+			36
+		]],
+		19: ["Pause", [
+			702,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		20: ["Caps", [
+			21,
+			171,
+			0,
+			75,
+			15,
+			36
+		]],
+		25: [3147, [
+			547,
+			249,
+			6,
+			56,
+			0,
+			36
+		]],
+		27: ["Esc", [
+			21,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		32: ["Space", [
+			170,
+			249,
+			6,
+			246,
+			0,
+			36
+		]],
+		33: ["PgUp", [
+			702,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		34: ["PgDn", [
+			702,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		35: ["End", [
+			663,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		36: ["Home", [
+			663,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		37: ["←", [
+			624,
+			249,
+			6,
+			36,
+			0,
+			36
+		]],
+		38: ["↑", [
+			663,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		39: ["→", [
+			702,
+			249,
+			6,
+			36,
+			0,
+			36
+		]],
+		40: ["↓", [
+			663,
+			249,
+			6,
+			36,
+			0,
+			36
+		]],
+		44: ["PrtSc", [
+			624,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		45: ["Insert", [
+			624,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		46: ["Delete", [
+			624,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		48: ["0", [
+			411,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		49: ["1", [
+			60,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		50: ["2", [
+			99,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		51: ["3", [
+			138,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		52: ["4", [
+			177,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		53: ["5", [
+			216,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		54: ["6", [
+			255,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		55: ["7", [
+			294,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		56: ["8", [
+			333,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		57: ["9", [
+			372,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		65: ["A", [
+			99,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		66: ["B", [
+			274,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		67: ["C", [
+			196,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		68: ["D", [
+			177,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		69: ["E", [
+			157,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		70: ["F", [
+			216,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		71: ["G", [
+			255,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		72: ["H", [
+			294,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		73: ["I", [
+			352,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		74: ["J", [
+			333,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		75: ["K", [
+			372,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		76: ["L", [
+			411,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		77: ["M", [
+			352,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		78: ["N", [
+			313,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		79: ["O", [
+			391,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		80: ["P", [
+			430,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		81: ["Q", [
+			79,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		82: ["R", [
+			196,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		83: ["S", [
+			138,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		84: ["T", [
+			235,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		85: ["U", [
+			313,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		86: ["V", [
+			235,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		87: ["W", [
+			118,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		88: ["X", [
+			157,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		89: ["Y", [
+			274,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		90: ["Z", [
+			118,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		93: ["▤", [
+			508,
+			249,
+			6,
+			36,
+			0,
+			36
+		]],
+		96: ["0", [
+			759,
+			249,
+			6,
+			36,
+			0,
+			36
+		]],
+		97: ["1", [
+			759,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		98: ["2", [
+			798,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		99: ["3", [
+			837,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		100: ["4", [
+			759,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		101: ["5", [
+			798,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		102: ["6", [
+			837,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		103: ["7", [
+			759,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		104: ["8", [
+			798,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		105: ["9", [
+			837,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		106: ["*", [
+			837,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		107: ["+", [
+			876,
+			132,
+			6,
+			36,
+			0,
+			75
+		]],
+		109: ["-", [
+			876,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		110: ["Del", [
+			837,
+			249,
+			6,
+			36,
+			0,
+			36
+		]],
+		111: ["/", [
+			798,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		112: ["F1", [
+			83,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		113: ["F2", [
+			122,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		114: ["F3", [
+			161,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		115: ["F4", [
+			200,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		116: ["F5", [
+			267,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		117: ["F6", [
+			306,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		118: ["F7", [
+			345,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		119: ["F8", [
+			384,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		120: ["F9", [
+			450,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		121: ["F10", [
+			489,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		122: ["F11", [
+			528,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		123: ["F12", [
+			567,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		144: ["Num", [
+			759,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		145: ["Scroll", [
+			663,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		186: [";", [
+			450,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		187: ["=", [
+			489,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		188: [",", [
+			391,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		189: ["-", [
+			450,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		190: [".", [
+			430,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		191: ["/", [
+			469,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		192: ["`", [
+			21,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		219: ["[", [
+			469,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		220: ["\\", [
+			547,
+			132,
+			0,
+			56,
+			11,
+			36
+		]],
+		221: ["]", [
+			508,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		222: ["'", [
+			489,
+			171,
+			6,
+			36,
+			0,
+			36
+		]]
+	});
+	KEY_ALIASES = Object.freeze({
+		59: 186,
+		61: 187,
+		173: 189
+	});
+	MODIFIERS = Object.freeze([
+		["ctrl", 17],
+		["alt", 18],
+		["shift", 16]
+	]);
+	ESCAPE = "ESCAPE";
+	ENTRIES = Object.freeze([
+		[105, "WinStats"],
+		[104, "Equipment"],
+		[283, "SkillList"],
+		[106, "Inventory"],
+		[103, "Party"],
+		[3134, "Guild"],
+		[1317, "Quest"],
+		[2859, "WorldMap"],
+		[2353, null],
+		[265, ESCAPE],
+		[3135, "Bank"],
+		[2350, null],
+		[3136, null],
+		[2646, "Achievement"],
+		[3225, "ChatRoom"],
+		[3137, null],
+		[574, "SkillBarSize"],
+		[3138, "Sit"]
+	]);
+}));
+// src/UI/Components/HotkeyGuide/HotkeyGuide.html?raw
+var HotkeyGuide_default$2;
+var init_HotkeyGuide$2 = __esmMin((() => {
+	HotkeyGuide_default$2 = "<div id=\"HotkeyGuide\">\r\n	<div class=\"bg\"><ui-image src=\"hotkey_guide/bg_shortcuts.bmp\"></ui-image></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"title\" data-msg=\"3128\">Hotkey Guide</div>\r\n	</div>\r\n	<ui-button\r\n		class=\"sys base\"\r\n		bg=\"basic_interface/sys_base_off.bmp\"\r\n		hover=\"basic_interface/sys_base_on.bmp\"\r\n		down=\"basic_interface/sys_base_on.bmp\"\r\n	></ui-button>\r\n	<ui-button\r\n		class=\"sys close\"\r\n		bg=\"basic_interface/sys_close_off.bmp\"\r\n		hover=\"basic_interface/sys_close_on.bmp\"\r\n		down=\"basic_interface/sys_close_on.bmp\"\r\n	></ui-button>\r\n\r\n	<div class=\"lit\"></div>\r\n	<div class=\"labels\"></div>\r\n\r\n	<div class=\"caption option\"></div>\r\n	<div class=\"caption skills\" data-msg=\"3130\">Hotkeys (F1 ~ F9)</div>\r\n	<div class=\"caption capture\" data-msg=\"3131\">Screenshot</div>\r\n	<div class=\"caption zoom\"></div>\r\n	<div class=\"caption move\" data-msg=\"3139\">Move</div>\r\n	<div class=\"caption rotate\" data-msg=\"3140\">Rotate</div>\r\n\r\n	<div class=\"entries\"></div>\r\n\r\n	<ui-button\r\n		class=\"settings\"\r\n		bg=\"hotkey_guide/bt_keysettings_normal.bmp\"\r\n		hover=\"hotkey_guide/bt_keysettings_over.bmp\"\r\n		down=\"hotkey_guide/bt_keysettings_press.bmp\"\r\n		><div class=\"text\" data-msg=\"3148\">Set shortcut</div></ui-button\r\n	>\r\n</div>\r\n";
+}));
+// src/UI/Components/HotkeyGuide/HotkeyGuide.css?raw
+var HotkeyGuide_default$1;
+var init_HotkeyGuide$1 = __esmMin((() => {
+	HotkeyGuide_default$1 = "/*\r\n * UIHotkeyGuideWnd: a 934x498 UIFrameWnd over bg_shortcuts.bmp, its\r\n * buttons placed by OnCreate and its texts by Paint.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#HotkeyGuide {\r\n	position: relative;\r\n	width: 934px;\r\n	height: 498px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	/* GDI puts a 12px capital 3px under the text's y; a 16px line does too */\r\n	line-height: 16px;\r\n	color: #25262b;\r\n	user-select: none;\r\n}\r\n\r\n#HotkeyGuide .bg {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 934px;\r\n	height: 498px;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#HotkeyGuide .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#HotkeyGuide .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#HotkeyGuide .titlebar .left {\r\n	left: 0;\r\n}\r\n#HotkeyGuide .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#HotkeyGuide .titlebar .right {\r\n	right: 0;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#HotkeyGuide .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 20px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	color: black;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* AddBaseButton at (3, 3), AddCloseButton at (width - 14, 3) */\r\n#HotkeyGuide .sys {\r\n	position: absolute;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#HotkeyGuide .sys.base {\r\n	left: 3px;\r\n}\r\n#HotkeyGuide .sys.close {\r\n	left: 920px;\r\n}\r\n\r\n/* The lit keys (DrawKey), under the labels */\r\n#HotkeyGuide .lit .piece {\r\n	position: absolute;\r\n	background-repeat: repeat-x;\r\n	pointer-events: none;\r\n}\r\n\r\n/* DrawKeyLabel: 12px, 0x2B2625, centred unless the key says otherwise */\r\n#HotkeyGuide .label {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	height: 16px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n\r\n/* Paint's captions: DrawCenteredText at (x, y) across a width */\r\n#HotkeyGuide .caption {\r\n	position: absolute;\r\n	height: 16px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n#HotkeyGuide .caption.option {\r\n	left: 4px;\r\n	top: 32px;\r\n	width: 75px;\r\n}\r\n#HotkeyGuide .caption.skills {\r\n	left: 207px;\r\n	top: 34px;\r\n	width: 159px;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	color: #242c5b;\r\n}\r\n#HotkeyGuide .caption.capture {\r\n	left: 604px;\r\n	top: 32px;\r\n	width: 75px;\r\n}\r\n#HotkeyGuide .caption.zoom {\r\n	left: 791px;\r\n	top: 313px;\r\n	width: 102px;\r\n}\r\n#HotkeyGuide .caption.move {\r\n	left: 770px;\r\n	top: 346px;\r\n	width: 55px;\r\n}\r\n#HotkeyGuide .caption.rotate {\r\n	left: 859px;\r\n	top: 346px;\r\n	width: 55px;\r\n}\r\n\r\n/* UIBasicButton (118x20): btn_*_left, btn_*_mid tiled, btn_*_right; the\r\n   text centred, with a shadow at (+1, +1) */\r\n#HotkeyGuide .tab {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	width: 118px;\r\n	height: 20px;\r\n	padding: 0 6px;\r\n	line-height: 20px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	touch-action: none;\r\n	color: black;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n	background-image: var(--out-mid);\r\n	background-repeat: repeat-x;\r\n	background-clip: content-box;\r\n	background-origin: content-box;\r\n}\r\n#HotkeyGuide .tab::before,\r\n#HotkeyGuide .tab::after {\r\n	content: '';\r\n	position: absolute;\r\n	top: 0;\r\n	width: 6px;\r\n	height: 20px;\r\n}\r\n#HotkeyGuide .tab::before {\r\n	left: 0;\r\n	background-image: var(--out-left);\r\n}\r\n#HotkeyGuide .tab::after {\r\n	right: 0;\r\n	background-image: var(--out-right);\r\n}\r\n#HotkeyGuide .tab:hover {\r\n	text-shadow: 1px 1px #96a7c7;\r\n	background-image: var(--over-mid);\r\n}\r\n#HotkeyGuide .tab:hover::before {\r\n	background-image: var(--over-left);\r\n}\r\n#HotkeyGuide .tab:hover::after {\r\n	background-image: var(--over-right);\r\n}\r\n/* Pressed: white at (x, y) under black at (x + 1, y + 1) */\r\n#HotkeyGuide .tab.pressed {\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n	background-image: var(--press-mid);\r\n}\r\n#HotkeyGuide .tab.pressed::before {\r\n	background-image: var(--press-left);\r\n}\r\n#HotkeyGuide .tab.pressed::after {\r\n	background-image: var(--press-right);\r\n}\r\n\r\n/* Each action's key: bold, 0x3951A5, centred in 100px at (156, 315) */\r\n#HotkeyGuide .entries .key {\r\n	position: absolute;\r\n	width: 100px;\r\n	height: 16px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	font-weight: bold;\r\n	color: #3951a5;\r\n	pointer-events: none;\r\n}\r\n\r\n/* ID_HOTKEY_SETTINGS (UIBmpTextButton) at (763, 462) */\r\n#HotkeyGuide .settings {\r\n	position: absolute;\r\n	left: 763px;\r\n	top: 462px;\r\n	width: 156px;\r\n	height: 25px;\r\n	line-height: 26px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	color: black;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n}\r\n#HotkeyGuide .settings:hover {\r\n	text-shadow: 1px 1px #96a7c7;\r\n}\r\n#HotkeyGuide .settings:active {\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n";
+}));
+// src/UI/Components/HotkeyGuide/HotkeyGuide.js
+/**
+* A bitmap's URL, once loaded
+*
+* @param {string} path - interface-relative
+* @param {function(string)} callback
+*/
+function loadBitmap$1(path, callback) {
+	if (_bitmaps$1.has(path)) {
+		callback(_bitmaps$1.get(path));
+		return;
+	}
+	Client.loadFile(DB.INTERFACE_PATH + path, (uri) => {
+		_bitmaps$1.set(path, uri);
+		callback(uri);
+	});
+}
+/**
+* A label on the keyboard (DrawKeyLabel)
+*
+* @param {string} text
+* @param {Array<number>} place - [x, y, align, width, padding, height]
+* @return {HTMLElement}
+*/
+function keyLabel(text, place) {
+	const [x, y, align, width, padding, height] = place;
+	const label = document.createElement("div");
+	label.className = "label";
+	label.textContent = text;
+	label.style.left = `${x}px`;
+	label.style.top = `${y + Math.floor((height - 12) * .5)}px`;
+	label.style.width = `${width}px`;
+	if (align === ALIGN.LEFT) {
+		label.style.textAlign = "left";
+		label.style.paddingLeft = `${padding}px`;
+	} else if (align === ALIGN.RIGHT) {
+		label.style.textAlign = "right";
+		label.style.paddingRight = `${padding}px`;
+	}
+	return label;
+}
+var MSI$9, WIDTH$3, HEIGHT$10, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$1, _bitmaps$1, HotkeyGuide_default;
+var init_HotkeyGuide = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_ShortCutControls();
+	init_ShortCutOption();
+	init_HotkeyGuideKeys();
+	init_Elements();
+	init_HotkeyGuide$2();
+	init_HotkeyGuide$1();
+	MSI$9 = {
+		OPTION: 3129,
+		CLOSE: 3045,
+		ZOOM_IN: 3132,
+		ZOOM_OUT: 3133
+	};
+	WIDTH$3 = 934;
+	HEIGHT$10 = 498;
+	SKINS = {
+		out: [
+			"btn_out_left",
+			"btn_out_mid",
+			"btn_out_right"
+		],
+		over: [
+			"btn_over_left",
+			"btn_over_mid",
+			"btn_over_right"
+		],
+		press: [
+			"btn_press_left",
+			"btn_press_mid",
+			"btn_press_right"
+		]
+	};
+	KEY_BITMAPS = [
+		"hotkey_guide/bt_keyboard.bmp",
+		"hotkey_guide/bt_enter2.bmp",
+		"hotkey_guide/bt_left.bmp",
+		"hotkey_guide/bt_mid.bmp",
+		"hotkey_guide/bt_right.bmp"
+	];
+	message$2 = (id) => MSI_NAMES[id] ? DB.getClientMessage(MSI_NAMES[id], id, "") : DB.getMessage(id, "");
+	HotkeyGuide = new GUIComponent("HotkeyGuide", HotkeyGuide_default$1);
+	HotkeyGuide.render = () => HotkeyGuide_default$2;
+	HotkeyGuide.captureKeyEvents = true;
+	_entries$1 = [];
+	_bitmaps$1 = /* @__PURE__ */ new Map();
+	HotkeyGuide.init = function init() {
+		const root = this.getRoot();
+		const host = root.querySelector("#HotkeyGuide");
+		this.draggable(root.querySelector(".titlebar"));
+		Object.entries(SKINS).forEach(([state, names]) => {
+			[
+				"left",
+				"mid",
+				"right"
+			].forEach((piece, index) => {
+				loadBitmap$1(`basic_interface/${names[index]}.bmp`, (uri) => {
+					host.style.setProperty(`--${state}-${piece}`, `url(${uri})`);
+				});
+			});
+		});
+		KEY_BITMAPS.forEach((path) => loadBitmap$1(path, () => {}));
+		const labels = root.querySelector(".labels");
+		Object.keys(LABELS).forEach((code) => {
+			const [, key, altKey] = LABELS[code];
+			const text = labelText(Number(code), message$2);
+			[key, altKey].forEach((place) => {
+				if (!place) return;
+				labels.appendChild(keyLabel(text, place));
+			});
+		});
+		root.querySelectorAll("[data-msg]").forEach((element) => {
+			const text = message$2(Number(element.dataset.msg));
+			if (text) element.textContent = text;
+		});
+		root.querySelector(".caption.option").textContent = `${message$2(MSI$9.OPTION)} / ${message$2(MSI$9.CLOSE)}`;
+		root.querySelector(".caption.zoom").textContent = `${message$2(MSI$9.ZOOM_IN)} / ${message$2(MSI$9.ZOOM_OUT)}`;
+		const entries = root.querySelector(".entries");
+		ENTRIES.forEach(([id], index) => {
+			const left = Math.floor(index / 6) * 246;
+			const top = index % 6 * 30;
+			const button = document.createElement("div");
+			button.className = "tab";
+			button.style.left = `${left + 26}px`;
+			button.style.top = `${top + 310}px`;
+			button.textContent = message$2(id);
+			button.dataset.index = String(index);
+			entries.appendChild(button);
+			const key = document.createElement("div");
+			key.className = "key";
+			key.style.left = `${left + 156}px`;
+			key.style.top = `${top + 315}px`;
+			entries.appendChild(key);
+			button.addEventListener("pointerdown", (event) => {
+				if (!event.isPrimary || event.button !== 0) return;
+				event.stopPropagation();
+				this.press(index);
+			});
+			button.addEventListener("mousedown", (event) => {
+				if (event.button === 0) event.stopPropagation();
+			});
+			[
+				"pointerup",
+				"pointercancel",
+				"pointerleave"
+			].forEach((type) => button.addEventListener(type, () => this.press(-1)));
+		});
+		root.querySelector(".sys.close").addEventListener("click", () => this.remove());
+		root.querySelector(".settings").addEventListener("click", () => this.openSettings());
+	};
+	/**
+	* Open or close it, as the menu's keyboard button does (ToggleWindow)
+	*/
+	HotkeyGuide.toggle = function toggle() {
+		if (this.__active) this.remove();
+		else this.open();
+	};
+	/**
+	* EnsureWindow(WID_HOTKEYGUIDEWND): in the middle of the screen
+	*/
+	HotkeyGuide.open = function open() {
+		if (!this.__active) {
+			this.append();
+			this.fit();
+			const { width, height } = this._host.getBoundingClientRect();
+			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$3)) / 2) + "px";
+			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$10)) / 2) + "px";
+			this._fixPositionOverflow();
+		}
+		this.update();
+	};
+	/**
+	* Shrink the whole guide, buttons included, on a screen smaller than it, so
+	* "Set shortcut" at the bottom stays in reach; full size otherwise
+	*/
+	HotkeyGuide.fit = function fit() {
+		const scale = Math.min(1, Renderer.width / WIDTH$3, Renderer.height / HEIGHT$10);
+		this.getRoot().querySelector("#HotkeyGuide").style.zoom = scale < 1 ? String(scale) : "";
+	};
+	HotkeyGuide.onAppend = function onAppend() {
+		this.update();
+	};
+	HotkeyGuide.onRemove = function onRemove() {
+		this.press(-1);
+	};
+	HotkeyGuide.onKeyDown = function onKeyDown(event) {
+		if (event.which === KEYS.ESCAPE && this.__active) {
+			this.remove();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	/**
+	* Read every action's key again (the client reads them once, at OnCreate;
+	* here a key changed in the settings shows the next time the guide opens)
+	*/
+	HotkeyGuide.update = function update() {
+		const root = this.getRoot();
+		const shortcuts = ShortCutPreferences.ShortCuts || {};
+		const keyName = (code) => KEYS.toReadableKey(code);
+		_entries$1 = ENTRIES.map(([, name]) => entryKeys(name, shortcuts, message$2, keyName));
+		root.querySelectorAll(".entries .key").forEach((key, index) => {
+			key.textContent = _entries$1[index].text;
+		});
+	};
+	/**
+	* Light up the keys of the action held, or none (-1)
+	*
+	* @param {number} index
+	*/
+	HotkeyGuide.press = function press(index) {
+		const root = this.getRoot();
+		if (!root) return;
+		root.querySelectorAll(".tab.pressed").forEach((tab) => tab.classList.remove("pressed"));
+		const lit = root.querySelector(".lit");
+		lit.textContent = "";
+		if (index < 0 || !_entries$1[index]) return;
+		root.querySelector(`.tab[data-index="${index}"]`).classList.add("pressed");
+		_entries$1[index].keys.forEach((code) => {
+			const label = LABELS[code];
+			if (!label) return;
+			[label[1], label[2]].forEach((place) => {
+				if (!place) return;
+				keyPieces(place).forEach((piece) => {
+					const div = document.createElement("div");
+					div.className = "piece";
+					div.style.left = `${piece.x}px`;
+					div.style.top = `${piece.y}px`;
+					div.style.width = `${piece.width}px`;
+					div.style.height = `${place[5]}px`;
+					loadBitmap$1(piece.src, (uri) => {
+						div.style.backgroundImage = `url(${uri})`;
+					});
+					lit.appendChild(div);
+				});
+			});
+		});
+	};
+	/**
+	* ID_HOTKEY_SETTINGS: the key settings on their interface tab, and the
+	* guide closes
+	*/
+	HotkeyGuide.openSettings = function openSettings() {
+		if (!ShortCutOption_default.__active) ShortCutOption_default.append();
+		ShortCutOption_default.selectTab("t_ui");
+		this.remove();
+	};
+	HotkeyGuide_default = UIManager.addComponent(HotkeyGuide);
 }));
 // src/UI/Components/CheckAttendance/CheckAttendance.html?raw
 var CheckAttendance_default$2;
@@ -250725,26 +253468,26 @@ function detailRows(queue) {
 	let level;
 	switch (queue.limitType) {
 		case LEVEL_LIMIT.MAX:
-			level = format(MSI$7.LEVELDOWN_D, queue.limitValue);
+			level = format(MSI$8.LEVELDOWN_D, queue.limitValue);
 			break;
 		case LEVEL_LIMIT.MIN:
-			level = format(MSI$7.LEVELUP_D, queue.limitValue);
+			level = format(MSI$8.LEVELUP_D, queue.limitValue);
 			break;
 		case LEVEL_LIMIT.RANGE:
-			level = format(MSI$7.LEVEL_D_D, queue.limitValue, queue.limitValueEnd);
+			level = format(MSI$8.LEVEL_D_D, queue.limitValue, queue.limitValueEnd);
 			break;
-		default: level = DB.getMessage(MSI$7.LIMITLESS);
+		default: level = DB.getMessage(MSI$8.LIMITLESS);
 	}
 	return [
 		queue.displayName,
 		queue.victory,
-		format(MSI$7.D_VS_D, queue.alliance, queue.enemy),
+		format(MSI$8.D_VS_D, queue.alliance, queue.enemy),
 		level,
 		queue.rewardWin,
 		queue.rewardDraw,
 		queue.rewardLose
 	].map((value, index) => ({
-		label: DB.getMessage(MSI$7.DP_TITLE + index),
+		label: DB.getMessage(MSI$8.DP_TITLE + index),
 		value
 	}));
 }
@@ -250758,18 +253501,18 @@ function detailRows(queue) {
 * @return {number} a message id, or 0 to ask whether to apply
 */
 function applyError(type, queue, state) {
-	if (state.battlefieldMap) return MSI$7.MSG_NOT_JOINMAP;
-	if (state.applyDelay) return MSI$7.MSG_WAIT_1MM;
+	if (state.battlefieldMap) return MSI$8.MSG_NOT_JOINMAP;
+	if (state.applyDelay) return MSI$8.MSG_WAIT_1MM;
 	switch (type) {
 		case APPLY_TYPE.PARTY:
-			if (!state.party.count) return MSI$7.MSG_PLZ_PALTYJOIN;
-			if (!state.party.leader) return MSI$7.MSG_NOT_PALTYBOSS;
-			if (queue.alliance < state.party.online) return MSI$7.MSG_OVER_PARTYMEMBER;
+			if (!state.party.count) return MSI$8.MSG_PLZ_PALTYJOIN;
+			if (!state.party.leader) return MSI$8.MSG_NOT_PALTYBOSS;
+			if (queue.alliance < state.party.online) return MSI$8.MSG_OVER_PARTYMEMBER;
 			return 0;
 		case APPLY_TYPE.GUILD:
-			if (state.guild.id < 1) return MSI$7.MSG_PLZ_GUILDJOIN;
-			if (!state.guild.master) return MSI$7.MSG_NOT_GUILDBOSS;
-			if (queue.alliance < state.guild.online) return MSI$7.MSG_OVER_GUILDMEMBER;
+			if (state.guild.id < 1) return MSI$8.MSG_PLZ_GUILDJOIN;
+			if (!state.guild.master) return MSI$8.MSG_NOT_GUILDBOSS;
+			if (queue.alliance < state.guild.online) return MSI$8.MSG_OVER_GUILDMEMBER;
 			return 0;
 		default: return 0;
 	}
@@ -250881,11 +253624,11 @@ async function readLuaList(filename) {
 	}
 	return table;
 }
-var MSI$7, APPLY_TYPE, LEVEL_LIMIT, queueState, _list$5;
+var MSI$8, APPLY_TYPE, LEVEL_LIMIT, queueState, _list$5;
 var init_EntryQueueData = __esmMin((() => {
 	init_DBManager();
 	init_preload_helper();
-	MSI$7 = Object.freeze({
+	MSI$8 = Object.freeze({
 		MSG_REQUEST_JOINWAIT: 2099,
 		MSG_FULL: 2100,
 		MSG_UNKNOWN_NAME: 2101,
@@ -251061,7 +253804,7 @@ var init_EntryQueueHelp = __esmMin((() => {
 	EntryQueueHelp.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$7.HELP10);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$8.HELP10);
 		root.querySelector(".close-button").addEventListener("click", () => this.remove());
 	};
 	EntryQueueHelp.toggle = function toggle() {
@@ -251072,7 +253815,7 @@ var init_EntryQueueHelp = __esmMin((() => {
 		this._host.style.left = "0px";
 		this._host.style.top = "0px";
 		const texts = [];
-		for (let i = 0; i < 9; ++i) texts.push(DB.getMessage(MSI$7.HELP1 + i));
+		for (let i = 0; i < 9; ++i) texts.push(DB.getMessage(MSI$8.HELP1 + i));
 		setViewerText(this.getRoot().querySelector(".viewer"), texts);
 	};
 	EntryQueueHelp.onKeyDown = function onKeyDown(event) {
@@ -251126,7 +253869,7 @@ var init_EntryQueueStandby = __esmMin((() => {
 	EntryQueueStandby.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$7.STATE_JOINWAIT);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$8.STATE_JOINWAIT);
 		root.querySelector(".cancel").addEventListener("click", () => this.onCancel());
 		root.querySelector(".close-button").addEventListener("click", () => this.remove());
 	};
@@ -251145,9 +253888,9 @@ var init_EntryQueueStandby = __esmMin((() => {
 	EntryQueueStandby.setInfo = function setInfo(name, waiting, ranking) {
 		if (!this.__active) return;
 		setViewerText(this.getRoot().querySelector(".viewer"), [
-			format(MSI$7.NAME_S, name),
-			format(MSI$7.MEMBER_D, waiting),
-			format(MSI$7.MYRANK_D, ranking)
+			format(MSI$8.NAME_S, name),
+			format(MSI$8.MEMBER_D, waiting),
+			format(MSI$8.MYRANK_D, ranking)
 		]);
 	};
 	/**
@@ -251229,8 +253972,8 @@ var init_EntryQueue$1 = __esmMin((() => {
 	EntryQueue.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$7.LIST);
-		root.querySelector(".caption").textContent = DB.getMessage(MSI$7.LIST2);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$8.LIST);
+		root.querySelector(".caption").textContent = DB.getMessage(MSI$8.LIST2);
 		root.querySelector(".list").addEventListener("mousedown", (event) => {
 			const row = event.target.closest(".row");
 			if (row && event.button === 0) this.select(Number(row.dataset.index));
@@ -251317,9 +254060,9 @@ var init_EntryQueue$1 = __esmMin((() => {
 			return;
 		}
 		const question = {
-			[APPLY_TYPE.INDIVIDUAL]: MSI$7.DOYOU_SINGLE,
-			[APPLY_TYPE.PARTY]: MSI$7.DOYOU_PALTY,
-			[APPLY_TYPE.GUILD]: MSI$7.DOYOU_GUILD
+			[APPLY_TYPE.INDIVIDUAL]: MSI$8.DOYOU_SINGLE,
+			[APPLY_TYPE.PARTY]: MSI$8.DOYOU_PALTY,
+			[APPLY_TYPE.GUILD]: MSI$8.DOYOU_GUILD
 		}[type];
 		UIManager.showPromptBox(`${queue.displayName} ${DB.getMessage(question)}`, "ok", "cancel", () => this.onApply(type, queue.name), () => {});
 	};
@@ -251405,6 +254148,9 @@ function createBasicInfo(config) {
 			case "option":
 				Escape_default.ui.toggle();
 				break;
+			case "shortcut":
+				HotkeyGuide_default.toggle();
+				break;
 			case "party":
 				controller.toggle();
 				break;
@@ -251438,7 +254184,10 @@ function createBasicInfo(config) {
 			case "repute":
 				Reputation_default.toggle();
 				break;
-			case "battle": if (PacketVerManager_default.value >= 20111004) EntryQueue_default.toggle();
+			case "battle":
+				if (PacketVerManager_default.value >= 20111004) EntryQueue_default.toggle();
+				break;
+			case "agency": if (PacketVerManager_default.value >= 20191204) AdventurerAgency_default.toggle();
 		}
 	}
 	/**
@@ -251523,7 +254272,7 @@ function createBasicInfo(config) {
 				} else if (buttons) buttons.style.display = _preferences.buttons ? "" : "none";
 			} else if (miniLayout && buttons) buttons.style.display = "";
 		}
-		hideIds.forEach((id) => {
+		(PacketVerManager_default.value >= 20191204 ? hideIds : hideIds.concat("agency")).forEach((id) => {
 			const el = root.querySelector(`#${id}`);
 			if (el) el.style.display = "none";
 		});
@@ -251745,6 +254494,7 @@ var init_BasicInfoCommon = __esmMin((() => {
 	init_Guild$1();
 	init_Bank$1();
 	init_Escape();
+	init_HotkeyGuide();
 	init_WorldMap();
 	init_CheckAttendance();
 	init_ChatRoomCreate();
@@ -251756,6 +254506,7 @@ var init_BasicInfoCommon = __esmMin((() => {
 	init_Achievement$1();
 	init_Reputation();
 	init_EntryQueue$1();
+	init_AdventurerAgency();
 }));
 // src/UI/Components/BasicInfo/BasicInfoV1/BasicInfoV1.js
 var BasicInfoV1_default;
@@ -251874,12 +254625,7 @@ var init_BasicInfoV4 = __esmMin((() => {
 		buttonsEvent: "click",
 		buttonKeyBy: "id",
 		hasToolbarToggle: true,
-		hideIds: [
-			"replay",
-			"tipbox",
-			"shortcut",
-			"agency"
-		],
+		hideIds: ["replay", "tipbox"],
 		barScale: 1.27
 	});
 }));
@@ -251913,12 +254659,7 @@ var init_BasicInfoV5 = __esmMin((() => {
 		buttonsEvent: "click",
 		buttonKeyBy: "id",
 		hasToolbarToggle: true,
-		hideIds: [
-			"replay",
-			"tipbox",
-			"shortcut",
-			"agency"
-		],
+		hideIds: ["replay", "tipbox"],
 		barScale: 1.27,
 		hasApBar: true
 	});
@@ -261067,6 +263808,176 @@ var init_ChatRoom$1 = __esmMin((() => {
 	ChatRoom.needFocus = true;
 	ChatRoom_default = UIManager.addComponent(ChatRoom);
 }));
+// src/UI/Components/AdventurerAgency/AgencyJoinRequest.html?raw
+var AgencyJoinRequest_default$2;
+var init_AgencyJoinRequest$2 = __esmMin((() => {
+	AgencyJoinRequest_default$2 = "<div id=\"AgencyJoinRequest\" class=\"agency\">\r\n	<div class=\"titlebar\">\r\n		<div class=\"title\"></div>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n			down=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<div class=\"job\"></div>\r\n	<div class=\"text level\"></div>\r\n	<div class=\"details\"></div>\r\n	<div class=\"block\"></div>\r\n	<div class=\"blockText\"></div>\r\n\r\n	<div class=\"basic accept\">\r\n		<div class=\"face\"></div>\r\n		<span class=\"label\"></span>\r\n	</div>\r\n	<div class=\"basic refuse\">\r\n		<div class=\"face\"></div>\r\n		<span class=\"label\"></span>\r\n	</div>\r\n\r\n	<div class=\"overlay\"></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/AdventurerAgency/AgencyJoinRequest.css?raw
+var AgencyJoinRequest_default$1;
+var init_AgencyJoinRequest$1 = __esmMin((() => {
+	AgencyJoinRequest_default$1 = "/*\r\n * UIRequestJoinPartyWnd: 220x160 on bg_agency_admit, controls placed by\r\n * OnCreate.\r\n */\r\n#AgencyJoinRequest {\r\n	width: 220px;\r\n	height: 160px;\r\n}\r\n\r\n/* The job's icon, its name as tooltip, the level centred under it */\r\n#AgencyJoinRequest .job {\r\n	position: absolute;\r\n	left: 12px;\r\n	top: 29px;\r\n	width: 25px;\r\n	height: 25px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AgencyJoinRequest .level {\r\n	top: 56px;\r\n	height: 14px;\r\n	line-height: 14px;\r\n}\r\n\r\n/* UITextViewer: lines 18px apart from (3, 4) */\r\n#AgencyJoinRequest .details,\r\n#AgencyJoinRequest .blockText {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	padding: 2px 3px 0;\r\n	overflow: hidden;\r\n	word-wrap: break-word;\r\n}\r\n#AgencyJoinRequest .details {\r\n	left: 43px;\r\n	top: 30px;\r\n	width: 167px;\r\n	height: 60px;\r\n	line-height: 18px;\r\n}\r\n#AgencyJoinRequest .details.wrapped {\r\n	top: 20px;\r\n}\r\n#AgencyJoinRequest .blockText {\r\n	left: 31px;\r\n	top: 81px;\r\n	width: 182px;\r\n	height: 47px;\r\n	line-height: 15px;\r\n	background: #bcc6d7;\r\n}\r\n\r\n/* UICheckBox: btn_block_on / _off */\r\n#AgencyJoinRequest .block {\r\n	position: absolute;\r\n	left: 7px;\r\n	top: 81px;\r\n	width: 24px;\r\n	height: 47px;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n\r\n#AgencyJoinRequest .basic {\r\n	top: 136px;\r\n}\r\n#AgencyJoinRequest .accept {\r\n	left: 122px;\r\n}\r\n#AgencyJoinRequest .refuse {\r\n	left: 169px;\r\n}\r\n";
+}));
+// src/UI/Components/AdventurerAgency/AgencyJoinRequest.js
+var MSI$7, WIDTH$2, HEIGHT$9, AgencyJoinRequest, _request, _pending$3, _blocked, _block, AgencyJoinRequest_default;
+var init_AgencyJoinRequest = __esmMin((() => {
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_MonsterTable();
+	init_AgencyWidgets();
+	init_Elements();
+	init_AgencyJoinRequest$2();
+	init_AgencyCommon();
+	init_AgencyJoinRequest$1();
+	MSI$7 = {
+		REQUEST_PARTY: 3378,
+		ACCEPT: 3489,
+		REFUSE: 3490,
+		REQUEST_JOIN_PARTY: 3505,
+		D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY: 3518
+	};
+	WIDTH$2 = 220;
+	HEIGHT$9 = 160;
+	AgencyJoinRequest = new GUIComponent("AgencyJoinRequest", AgencyCommon_default + AgencyJoinRequest_default$1);
+	AgencyJoinRequest.render = () => AgencyJoinRequest_default$2;
+	_request = null;
+	_pending$3 = [];
+	_blocked = /* @__PURE__ */ new Set();
+	_block = false;
+	AgencyJoinRequest.init = function init() {
+		const root = this.getRoot();
+		const frame = root.querySelector("#AgencyJoinRequest");
+		paintImage(frame, `${AGENCY_PATH}bg_agency_admit.bmp`);
+		root.querySelector(".title").textContent = message$3(MSI$7.REQUEST_JOIN_PARTY);
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelector(".titlebar .close").addEventListener("click", () => this.answer(false));
+		const blockText = root.querySelector(".blockText");
+		blockText.textContent = "";
+		wrapText(message$3(MSI$7.D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY), 30).forEach((line) => {
+			const div = document.createElement("div");
+			div.textContent = line;
+			blockText.appendChild(div);
+		});
+		const block = root.querySelector(".block");
+		block.addEventListener("mousedown", (event) => event.stopPropagation());
+		block.addEventListener("click", () => this.setBlock(!_block));
+		basicButton(root.querySelector(".accept"), message$3(MSI$7.ACCEPT), null, () => this.answer(true));
+		basicButton(root.querySelector(".refuse"), message$3(MSI$7.REFUSE), null, () => this.answer(false));
+		tooltips(frame, root.querySelector(".overlay"));
+	};
+	/**
+	* UICheckBox::SetChecked
+	*
+	* @param {boolean} value
+	*/
+	AgencyJoinRequest.setBlock = function setBlock(value) {
+		_block = !!value;
+		paintImage(this.getRoot().querySelector(".block"), `${AGENCY_PATH}btn_block_${_block ? "on" : "off"}.bmp`);
+	};
+	/**
+	* UIRequestJoinPartyMgr::Add: shown at once if nothing else is, else queued;
+	* a blocked account is ignored
+	*
+	* @param {object} request - { CID, AID, name, level, job }
+	*/
+	AgencyJoinRequest.add = function add(request) {
+		if (_blocked.has(request.AID)) return;
+		if (this.__active) {
+			_pending$3.push(request);
+			return;
+		}
+		this.append();
+		this.ui.css({
+			left: Math.floor((Renderer.width - WIDTH$2) / 2),
+			top: Math.floor((Renderer.height - HEIGHT$9) / 2)
+		});
+		this.setBlock(false);
+		this.show(request);
+	};
+	/**
+	* UM_SET_JOIN_PARTY_MSG: who asks, their job and level
+	*
+	* @param {object} request
+	*/
+	AgencyJoinRequest.show = function show(request) {
+		_request = request;
+		const root = this.getRoot();
+		const job = root.querySelector(".job");
+		paintImage(job, `renewalparty/icon_jobs_${request.job}.bmp`);
+		job.dataset.tooltip = MonsterTable_default[request.job] || "";
+		const level = root.querySelector(".level");
+		level.textContent = String(request.level);
+		level.style.left = `${25 - Math.floor(textWidth$1(level.textContent) / 2)}px`;
+		const details = root.querySelector(".details");
+		const text = document.createElement("span");
+		text.textContent = message$3(MSI$7.REQUEST_PARTY).replace("%s", request.name);
+		details.textContent = "";
+		details.appendChild(text);
+		details.classList.toggle("wrapped", text.getClientRects().length === 3);
+	};
+	/**
+	* Accept or refuse (ID_CLOSE and Escape refuse), then the next request
+	*
+	* @param {boolean} accept
+	*/
+	AgencyJoinRequest.answer = function answer(accept) {
+		if (!_request) {
+			this.remove();
+			return;
+		}
+		if (!accept && _block) _blocked.add(_request.AID);
+		const pkt = new PACKET.CZ.PARTY_REQ_ACK_MASTER_TO_JOIN();
+		pkt.CID = _request.CID;
+		pkt.AID = _request.AID;
+		pkt.accept = accept ? 1 : 0;
+		Network.sendPacket(pkt);
+		this.setBlock(false);
+		this.advance();
+	};
+	/**
+	* UIRequestJoinPartyMgr::Advance: the next request not blocked, or close
+	*/
+	AgencyJoinRequest.advance = function advance() {
+		while (_pending$3.length) {
+			const next = _pending$3.shift();
+			if (!_blocked.has(next.AID)) {
+				this.show(next);
+				return;
+			}
+		}
+		_request = null;
+		this.remove();
+	};
+	/**
+	* Escape refuses
+	*
+	* @param {object} event
+	* @return {boolean}
+	*/
+	AgencyJoinRequest.onKeyDown = function onKeyDown(event) {
+		if ((event.which || event.keyCode) === KEYS.ESCAPE && this.__active) {
+			this.answer(false);
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	/**
+	* Leaving the game (character select or login) drops what is waiting and
+	* the accounts blocked this session
+	*/
+	AgencyJoinRequest.clean = function clean() {
+		_pending$3.length = 0;
+		_blocked.clear();
+		_request = null;
+		if (this.__active) this.remove();
+	};
+	AgencyJoinRequest_default = UIManager.addComponent(AgencyJoinRequest);
+}));
 // src/Engine/MapEngine/PartyMemberEffect.js
 /** @return {boolean} CWorld::isPKZone || CWorld::isEventPVPMode */
 function inPkZone() {
@@ -261334,7 +264245,84 @@ function onPartyInvitationAnswer(pkt) {
 	}
 	ChatBox_default.addText(DB.getMessage(id).replace("%s", pkt.characterName), color, ChatBox_default.FILTER.PARTY_SETUP);
 }
-var _partyName, GroupEngine;
+/**
+* Someone found the party in the Adventurer's Agency and asks to join
+*
+* @param {object} pkt - PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN
+*/
+function onAgencyJoinRequest(pkt) {
+	if (pkt.legacy || PacketVerManager_default.value < AGENCY_PACKETVER) return;
+	AgencyJoinRequest_default.add({
+		CID: pkt.CID,
+		AID: pkt.AID,
+		name: pkt.name,
+		level: pkt.level,
+		job: pkt.job
+	});
+}
+/**
+* What came of a request to join through the Adventurer's Agency
+* (CGameMode::ReceivePartyJoinResult). The client reads the name at byte 2
+* as the party's and the one at 26 as the player's, so a leader is told
+* about the first and the one who asked about the second.
+*
+* @param {object} pkt - PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER
+*/
+function onAgencyJoinResult(pkt) {
+	if (pkt.legacy || PacketVerManager_default.value < AGENCY_PACKETVER) return;
+	const RED = ChatBox_default.TYPE.ERROR;
+	const text = (id, name) => DB.getMessage(id).replace(/\\'/g, "'").replace("%s", name || "");
+	const leader = !!SessionStorage_default.isPartyLeader;
+	let color = RED;
+	let line;
+	switch (pkt.result) {
+		case 0:
+			color = ChatBox_default.TYPE.INFO;
+			line = leader ? text(3501, pkt.playerName) : text(3498, pkt.partyName);
+			break;
+		case 1:
+			line = leader ? text(3502, pkt.playerName) : text(3499, pkt.partyName);
+			break;
+		case 2:
+			line = text(3497);
+			break;
+		case 3:
+			line = text(3442);
+			break;
+		case 4:
+			line = text(3496);
+			break;
+		case 5:
+		case 6:
+			line = text(3492);
+			break;
+		case 7:
+			line = text(3500, pkt.playerName);
+			break;
+		case 8:
+			line = text(3503, pkt.playerName);
+			break;
+		case 9:
+			line = text(3494);
+			AgencyService.requestStop(pkt.AID);
+			break;
+		case 10:
+			line = text(3443);
+			break;
+		case 11:
+			line = text(3495);
+			break;
+		case 12:
+			line = text(608, pkt.playerName);
+			break;
+		case 13:
+			line = text(1816);
+			break;
+		default: return;
+	}
+	ChatBox_default.addText(line, color, ChatBox_default.FILTER.PARTY_SETUP, color === RED ? void 0 : "#64FFFF");
+}
+var _partyName, GroupEngine, AGENCY_PACKETVER;
 var init_Group = __esmMin((() => {
 	init_DBManager();
 	init_SessionStorage();
@@ -261348,6 +264336,8 @@ var init_Group = __esmMin((() => {
 	init_WorldMap();
 	init_MiniMap();
 	init_PartyFriends();
+	init_AgencyJoinRequest();
+	init_AgencyService();
 	init_PartyMemberEffect();
 	_partyName = "";
 	GroupEngine = class GroupEngine {
@@ -261374,6 +264364,8 @@ var init_Group = __esmMin((() => {
 			Network.hookPacket(PACKET.ZC.ADD_MEMBER_TO_GROUP4, onPartyMemberJoin);
 			Network.hookPacket(PACKET.ZC.DELETE_MEMBER_FROM_GROUP, onPartyMemberLeave);
 			Network.hookPacket(PACKET.ZC.ACK_MAKE_GROUP, onPartyCreate);
+			Network.hookPacket(PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN, onAgencyJoinRequest);
+			Network.hookPacket(PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER, onAgencyJoinResult);
 			Network.hookPacket(PACKET.ZC.GROUP_ISALIVE, onPartyIsAlive);
 			const PartyUI = controller;
 			PartyUI.onExpelMember = GroupEngine.onRequestExpel;
@@ -261479,6 +264471,7 @@ var init_Group = __esmMin((() => {
 			Network.sendPacket(pkt);
 		}
 	};
+	AGENCY_PACKETVER = 20191204;
 }));
 // src/UI/Components/GuildStorageLog/GuildStorageLogPages.js
 /**
@@ -265123,6 +268116,7 @@ var init_ProcessCommand = __esmMin((() => {
 	init_CloudWeatherEffect();
 	init_ChatBox();
 	init_Navigation();
+	init_AdventurerAgency();
 	init_RankingTypes();
 	aliases = {};
 	_savedAuraMode = 1;
@@ -265853,6 +268847,13 @@ var init_ProcessCommand = __esmMin((() => {
 					return;
 				}
 			}
+		},
+		agency: {
+			description: "Toggles the Adventurer's Agency.",
+			callback: function() {
+				if (PacketVerManager_default.value >= 20191204) AdventurerAgency_default.toggle();
+			},
+			aliases: ["모험가중개소", "중개소"]
 		},
 		commands: {
 			description: "Show available commands.",
@@ -472053,7 +475054,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 	EntryQueueRequest.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$7.REQUEST_JOIN);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$8.REQUEST_JOIN);
 		root.querySelector(".ok").addEventListener("click", () => this.answer(true));
 		root.querySelector(".cancel").addEventListener("click", () => this.answer(false));
 	};
@@ -472063,13 +475064,13 @@ var init_EntryQueueRequest = __esmMin((() => {
 		this._host.style.top = top + "px";
 		const current = queueState.applied;
 		setViewerText(this.getRoot().querySelector(".viewer"), [
-			current ? format(MSI$7.START, current.displayName) : "",
-			DB.getMessage(MSI$7.DOYOU_MOVE),
+			current ? format(MSI$8.START, current.displayName) : "",
+			DB.getMessage(MSI$8.DOYOU_MOVE),
 			"",
-			DB.getMessage(MSI$7.WARNINGMSG1),
-			DB.getMessage(MSI$7.WARNINGMSG1 + 1),
-			DB.getMessage(MSI$7.WARNINGMSG1 + 2),
-			DB.getMessage(MSI$7.WARNINGMSG1 + 3)
+			DB.getMessage(MSI$8.WARNINGMSG1),
+			DB.getMessage(MSI$8.WARNINGMSG1 + 1),
+			DB.getMessage(MSI$8.WARNINGMSG1 + 2),
+			DB.getMessage(MSI$8.WARNINGMSG1 + 3)
 		]);
 		_start = Date.now();
 		this.tick();
@@ -472085,7 +475086,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 			this.answer(false);
 			return;
 		}
-		this.getRoot().querySelector(".countdown").textContent = format(MSI$7.WAITTIME_D, remaining);
+		this.getRoot().querySelector(".countdown").textContent = format(MSI$8.WAITTIME_D, remaining);
 	};
 	/**
 	* OK goes to the battle, cancel declines; both close the waiting window too
@@ -472173,7 +475174,7 @@ function onApplyResult(pkt) {
 		setApplied(pkt.name);
 		showStandby();
 		SoundManager.play("se_btg_request.wav");
-		queueNotice(MSI$7.MSG_REQUEST_JOINWAIT, COLOR_QUEUE);
+		queueNotice(MSI$8.MSG_REQUEST_JOINWAIT, COLOR_QUEUE);
 		return;
 	}
 	if (APPLY_ERRORS[pkt.result]) messageBox(APPLY_ERRORS[pkt.result]);
@@ -472205,22 +475206,22 @@ function onStatus(pkt) {
 function onCancelResult(pkt) {
 	switch (pkt.result) {
 		case NOTICE.CANCELLED:
-			messageBox(MSI$7.MSG_CANCEL_JOINWAIT);
+			messageBox(MSI$8.MSG_CANCEL_JOINWAIT);
 			EntryQueueStandby_default.remove();
 			queueState.ready = 0;
 			break;
 		case NOTICE.WRONG_NAME:
-			messageBox(MSI$7.MSG_WRONG_NAME);
+			messageBox(MSI$8.MSG_WRONG_NAME);
 			break;
 		case NOTICE.NOT_RANKED:
-			messageBox(MSI$7.MSG_NOTRANK);
+			messageBox(MSI$8.MSG_NOTRANK);
 			break;
 		case NOTICE.FAIL_CHOICE:
-			messageBox(MSI$7.MSG_FAIL_CHOICE);
+			messageBox(MSI$8.MSG_FAIL_CHOICE);
 			EntryQueueStandby_default.remove();
 			queueState.ready = 0;
 	}
-	queueNotice(MSI$7.MSG_CANCEL_JOIN, COLOR_CANCEL);
+	queueNotice(MSI$8.MSG_CANCEL_JOIN, COLOR_CANCEL);
 	if (!queueState.ready) forgetApplication();
 }
 /**
@@ -472229,8 +475230,8 @@ function onCancelResult(pkt) {
 * @param {object} pkt - PACKET.ZC.REPLY_ACK_ENTRY_QUEUE_ADMISSION
 */
 function onResultNotice(pkt) {
-	if (pkt.result === NOTICE.WRONG_NAME) messageBox(MSI$7.MSG_WRONG_NAME);
-	else if (pkt.result === NOTICE.NOT_RANKED) messageBox(MSI$7.MSG_NOTRANK);
+	if (pkt.result === NOTICE.WRONG_NAME) messageBox(MSI$8.MSG_WRONG_NAME);
+	else if (pkt.result === NOTICE.NOT_RANKED) messageBox(MSI$8.MSG_NOTRANK);
 }
 /**
 * OnReady: the battleground is ready, go now?
@@ -472243,7 +475244,7 @@ function onReady(pkt) {
 		if (EntryQueueRequest_default.__active || queueState.queueName !== pkt.name) return;
 		EntryQueueRequest_default.append();
 		SoundManager.play("se_btg_ready.wav");
-		queueNotice(MSI$7.MSG_DOYOU_JOIN, COLOR_QUEUE);
+		queueNotice(MSI$8.MSG_DOYOU_JOIN, COLOR_QUEUE);
 	});
 }
 /**
@@ -472303,7 +475304,7 @@ function sendCancel() {
 */
 function sendAdmissionReply(accept) {
 	EntryQueueStandby_default.remove();
-	if (accept) ChatBox_default.addText(DB.getMessage(MSI$7.WAIT_PLAYER), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, COLOR_WAIT);
+	if (accept) ChatBox_default.addText(DB.getMessage(MSI$8.WAIT_PLAYER), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, COLOR_WAIT);
 	else queueState.ready = 0;
 	if (!queueState.queueName) return;
 	const pkt = new PACKET.CZ.REPLY_LOBBY_ADMISSION();
@@ -472339,16 +475340,16 @@ var init_EntryQueue = __esmMin((() => {
 	init_EntryQueueData();
 	APPLY_ACCEPT = 1;
 	APPLY_ERRORS = {
-		2: MSI$7.MSG_FULL,
-		3: MSI$7.MSG_UNKNOWN_NAME,
-		4: MSI$7.MSG_UNKNOWN_TYPE,
-		5: MSI$7.MSG_MAXOVER,
-		6: MSI$7.MSG_JOIN_NOTLEVEL,
-		7: MSI$7.MSG_JOIN_OVERLAP,
-		8: MSI$7.MSG_RESTART,
-		9: MSI$7.MSG_JOIN_ONLYBOSS,
-		10: MSI$7.MSG_NOTJOB,
-		15: MSI$7.MSG_BUSY_PARTYMEMBER
+		2: MSI$8.MSG_FULL,
+		3: MSI$8.MSG_UNKNOWN_NAME,
+		4: MSI$8.MSG_UNKNOWN_TYPE,
+		5: MSI$8.MSG_MAXOVER,
+		6: MSI$8.MSG_JOIN_NOTLEVEL,
+		7: MSI$8.MSG_JOIN_OVERLAP,
+		8: MSI$8.MSG_RESTART,
+		9: MSI$8.MSG_JOIN_ONLYBOSS,
+		10: MSI$8.MSG_NOTJOB,
+		15: MSI$8.MSG_BUSY_PARTYMEMBER
 	};
 	NOTICE = {
 		CANCELLED: 1,
@@ -472793,6 +475794,7 @@ function cleanGameUI() {
 	WhisperBox.clearAll();
 	MemorialDungeon_default.close();
 	EntryQueueEngine.clean();
+	AgencyJoinRequest_default.clean();
 	const tasks = [
 		[BasicInfoController, "remove"],
 		[PlayerViewEquipController, "remove"],
@@ -473262,6 +476264,7 @@ var init_MapEngine = __esmMin((() => {
 	init_Achievement();
 	init_MovementController();
 	init_ChatRoom$1();
+	init_AgencyJoinRequest();
 	init_StatusChange();
 	init_preload_helper();
 	_mapName = "";
