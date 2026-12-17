@@ -9,12 +9,20 @@
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
+import EquipLocation from 'DB/Items/EquipmentLocation.js';
+
 /**
  * The equipment slots the popup counts: headgears, weapon, shield, armor,
  * garment, shoes and accessories (EQP_HEAD_LOW .. EQP_HEAD_MID); not ammo,
  * costumes or shadow gear
  */
 export const WORN_LOCATIONS = 0x3ff;
+
+/**
+ * Slot masks that represent alternative slots rather than slots occupied
+ * simultaneously (e.g. either accessory slot)
+ */
+const ALTERNATIVE_SLOTS = new Set([EquipLocation.ACCESSORY1 | EquipLocation.ACCESSORY2]);
 
 /**
  * The popup's items: ATK and DEF
@@ -82,7 +90,9 @@ function wornAt(item) {
  * The ATK and DEF before and after, and which way each goes
  *
  * SumEquippedStats adds the worn items' values once each; the item chosen
- * (UM_PARAM) takes the place of what is worn where it goes (FindEquippedItem).
+ * (UM_PARAM) displaces every distinct worn item in its slots, or only the
+ * first matching item when its slot mask represents alternative slots (such
+ * as either accessory slot).
  *
  * @param {Array<object>} worn - equipped items: {ITID, equipped}
  * @param {number} itemId - the item looked at, or 0
@@ -109,9 +119,24 @@ export function compare(worn, itemId, { params, slots }) {
 	}
 
 	const chosen = params.get(itemId) || [0, 0];
-	const location = slots.get(itemId) || 0;
-	const replaced = location ? worn.find(item => wornAt(item) & location) : null;
-	const removed = (replaced && params.get(replaced.ITID)) || [0, 0];
+	const location = (slots.get(itemId) || 0) & WORN_LOCATIONS;
+	const removed = [0, 0];
+	if (location) {
+		const single = ALTERNATIVE_SLOTS.has(location);
+		for (const item of counted) {
+			if (!(wornAt(item) & location)) {
+				continue;
+			}
+			const values = params.get(item.ITID);
+			if (values) {
+				removed[0] += values[0];
+				removed[1] += values[1];
+			}
+			if (single) {
+				break;
+			}
+		}
+	}
 	return {
 		before,
 		after: [chosen[0] + before[0] - removed[0], chosen[1] + before[1] - removed[1]]

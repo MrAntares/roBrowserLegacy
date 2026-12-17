@@ -162,6 +162,11 @@ class Client {
 		return Memory.get(filename, onload, onerror);
 	}
 
+	/** Current archive-table generation, incremented on each invalidateDBFiles(). */
+	static getDBFileGeneration() {
+		return dbFileGeneration;
+	}
+
 	/** Discard raw archive tables and prevent older in-flight responses from repopulating the cache. */
 	static invalidateDBFiles() {
 		dbFileGeneration++;

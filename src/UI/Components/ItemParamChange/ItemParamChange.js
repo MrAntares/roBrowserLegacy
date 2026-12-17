@@ -47,8 +47,11 @@ ItemParamChange.render = () => htmlText;
  */
 const _preferences = Preferences.get('ItemParamChange', { x: null, y: null }, 1.0);
 
-/** @var {Promise<object>} itemParamTable and itemSlotTable, read once */
+/** @var {Promise<object>|null} itemParamTable and itemSlotTable, read once per archive generation */
 let _tables = null;
+
+/** @var {number|null} client DB file generation _tables was loaded for */
+let _tablesGeneration = null;
 
 /** @var {number} the item looked at (UM_PARAM), 0 for none */
 let _itemId = 0;
@@ -82,15 +85,17 @@ function readText(path) {
 }
 
 /**
- * @return {Promise<object>} {params, slots}
+ * @return {{generation: number, promise: Promise<object>}}
  */
 function loadTables() {
-	if (!_tables) {
+	const generation = Client.getDBFileGeneration ? Client.getDBFileGeneration() : 0;
+	if (!_tables || _tablesGeneration !== generation) {
+		_tablesGeneration = generation;
 		_tables = Promise.all([readText('data/itemparamtable.txt'), readText('data/itemslottable.txt')]).then(
 			([params, slots]) => ({ params: parseParams(params), slots: parseSlots(slots) })
 		);
 	}
-	return _tables;
+	return { generation, promise: _tables };
 }
 
 ItemParamChange.init = function init() {
@@ -172,8 +177,10 @@ ItemParamChange.refresh = function refresh() {
 		return;
 	}
 	const itemId = _itemId;
-	loadTables().then(tables => {
-		if (!this.__active || itemId !== _itemId) {
+	const { generation, promise } = loadTables();
+	promise.then(tables => {
+		const currentGeneration = Client.getDBFileGeneration ? Client.getDBFileGeneration() : 0;
+		if (!this.__active || itemId !== _itemId || generation !== currentGeneration) {
 			return;
 		}
 		const worn = Equipment.getEquippedItems ? Equipment.getEquippedItems() : [];
