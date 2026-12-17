@@ -213384,7 +213384,7 @@ function validate() {
 /**
 * Pressed cancel, client send "255" as value
 */
-function cancel$1() {
+function cancel$2() {
 	NpcMenu.onSelectMenu(_ownerID, 255);
 }
 /**
@@ -213422,7 +213422,7 @@ var init_NpcMenu = __esmMin((() => {
 		const okBtn = root.querySelector(".ok");
 		if (okBtn) okBtn.addEventListener("click", () => validate());
 		const cancelBtn = root.querySelector(".cancel");
-		if (cancelBtn) cancelBtn.addEventListener("click", () => cancel$1());
+		if (cancelBtn) cancelBtn.addEventListener("click", () => cancel$2());
 		this._host.style.top = `${Math.max(376, Renderer.height / 2 + 76)}px`;
 		this._host.style.left = `${Math.max(Renderer.width / 3, 20)}px`;
 		this.draggable();
@@ -213459,7 +213459,7 @@ var init_NpcMenu = __esmMin((() => {
 				validate();
 				break;
 			case KEYS.ESCAPE:
-				cancel$1();
+				cancel$2();
 				break;
 			case KEYS.UP: {
 				const divs = content.querySelectorAll("div[data-index]");
@@ -235648,7 +235648,7 @@ function resetButton(element) {
 	element.replaceWith(copy);
 	return copy;
 }
-var MSI$12, AgencyRegister, _controls$1, _position$4, AgencyRegister_default;
+var MSI$13, AgencyRegister, _controls$1, _position$4, AgencyRegister_default;
 var init_AgencyRegister = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -235661,7 +235661,7 @@ var init_AgencyRegister = __esmMin((() => {
 	init_AgencyRegister$2();
 	init_AgencyCommon();
 	init_AgencyRegister$1();
-	MSI$12 = {
+	MSI$13 = {
 		LEVEL: 408,
 		JOB: 504,
 		REGISTER_ADVENTURER_AGENCY: 3356,
@@ -235683,14 +235683,14 @@ var init_AgencyRegister = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyRegister");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$12.REGISTER_ADVENTURER_AGENCY);
+		root.querySelector(".title").textContent = message$3(MSI$13.REGISTER_ADVENTURER_AGENCY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$3(MSI$12.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$3(MSI$12.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$3(MSI$12.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$3(MSI$12.JOB);
-		root.querySelector(".memoLabel").textContent = message$3(MSI$12.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$3(MSI$13.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$3(MSI$13.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$3(MSI$13.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$3(MSI$13.JOB);
+		root.querySelector(".memoLabel").textContent = message$3(MSI$13.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll("input").forEach((input) => {
 			input.addEventListener("mousedown", (event) => event.stopPropagation());
@@ -235736,7 +235736,7 @@ var init_AgencyRegister = __esmMin((() => {
 		_controls$1.types.select(0);
 		_controls$1.roles.forEach((role) => role.setSelected(true));
 		const registered = AgencyService.registered;
-		this.button = basicButton(resetButton(root.querySelector(".register")), message$3(registered ? MSI$12.ADVEN_REWRITE : MSI$12.ADVEN_REGISTER), null, () => this.submit());
+		this.button = basicButton(resetButton(root.querySelector(".register")), message$3(registered ? MSI$13.ADVEN_REWRITE : MSI$13.ADVEN_REGISTER), null, () => this.submit());
 		if (info) {
 			_controls$1.roles.forEach((role, index) => role.setSelected(info[ROLES[index].key]));
 			root.querySelector(".minimum").value = String(info.minimumLevel);
@@ -235753,7 +235753,7 @@ var init_AgencyRegister = __esmMin((() => {
 	AgencyRegister.submit = function submit() {
 		const root = this.getRoot();
 		if (!(SessionStorage_default.hasParty && SessionStorage_default.isPartyLeader)) {
-			ChatBox_default.addText(message$3(MSI$12.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$3(MSI$13.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			this.remove();
 			return;
 		}
@@ -235763,7 +235763,7 @@ var init_AgencyRegister = __esmMin((() => {
 		if (!isDigits(minimum.value)) minimum.value = low;
 		if (!isDigits(maximum.value)) maximum.value = high;
 		if (Number(minimum.value) > Number(maximum.value)) {
-			ChatBox_default.addText(message$3(MSI$12.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$3(MSI$13.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			return;
 		}
 		const info = {
@@ -235779,10 +235779,10 @@ var init_AgencyRegister = __esmMin((() => {
 		};
 		AgencyService.requestRegistration(info).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$3(MSI$12.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$3(MSI$13.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$3(MSI$12.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$3(MSI$13.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			const board = UIManager.getComponent("AdventurerAgency");
 			if (board.__active) board.refresh();
 			else board.open();
@@ -235823,7 +235823,7 @@ var init_AgencyApply$1 = __esmMin((() => {
 	AgencyApply_default$1 = "/*\r\n * UIApplyForPartyWnd: 220x190 on bg_agency_register, drawn by Paint.\r\n */\r\n#AgencyApply {\r\n	width: 220px;\r\n	height: 190px;\r\n}\r\n\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .leader {\r\n	top: 25px;\r\n}\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .levels {\r\n	top: 49px;\r\n}\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .purpose {\r\n	top: 73px;\r\n}\r\n#AgencyApply .jobLabel {\r\n	top: 97px;\r\n}\r\n#AgencyApply .memoLabel,\r\n#AgencyApply .memo {\r\n	top: 121px;\r\n}\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .jobLabel,\r\n#AgencyApply .memoLabel {\r\n	left: 10px;\r\n	width: 48px;\r\n}\r\n#AgencyApply .leader {\r\n	left: 60px;\r\n	width: 119px;\r\n}\r\n#AgencyApply .levels,\r\n#AgencyApply .purpose,\r\n#AgencyApply .memo {\r\n	left: 60px;\r\n	width: 156px;\r\n}\r\n#AgencyApply .role {\r\n	top: 95px;\r\n}\r\n#AgencyApply .role[data-role='0'] {\r\n	left: 60px;\r\n}\r\n#AgencyApply .role[data-role='1'] {\r\n	left: 78px;\r\n}\r\n#AgencyApply .role[data-role='2'] {\r\n	left: 96px;\r\n}\r\n#AgencyApply .role[data-role='3'] {\r\n	left: 114px;\r\n}\r\n\r\n#AgencyApply .basic {\r\n	top: 165px;\r\n}\r\n#AgencyApply .whisper {\r\n	left: 51px;\r\n}\r\n#AgencyApply .join {\r\n	left: 108px;\r\n}\r\n#AgencyApply .closebutton {\r\n	left: 173px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyApply.js
-var MSI$11, AgencyApply, _info, _position$3, AgencyApply_default;
+var MSI$12, AgencyApply, _info, _position$3, AgencyApply_default;
 var init_AgencyApply = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -235839,7 +235839,7 @@ var init_AgencyApply = __esmMin((() => {
 	init_AgencyApply$2();
 	init_AgencyCommon();
 	init_AgencyApply$1();
-	MSI$11 = {
+	MSI$12 = {
 		YOU_ARE_ALREADY_IN_PARTY: 79,
 		LEVEL: 408,
 		JOB: 504,
@@ -235861,23 +235861,23 @@ var init_AgencyApply = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyApply");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$11.ADVEN_JOIN_PARTY);
+		root.querySelector(".title").textContent = message$3(MSI$12.ADVEN_JOIN_PARTY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$3(MSI$11.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$3(MSI$11.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$3(MSI$11.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$3(MSI$11.JOB);
-		root.querySelector(".memoLabel").textContent = message$3(MSI$11.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$3(MSI$12.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$3(MSI$12.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$3(MSI$12.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$3(MSI$12.JOB);
+		root.querySelector(".memoLabel").textContent = message$3(MSI$12.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll(".role").forEach((element, index) => {
 			element.dataset.tooltip = message$3(ROLES[index].msg);
 		});
-		basicButton(root.querySelector(".whisper"), message$3(MSI$11.CHAT_WITH_PARTYMASTER), null, () => {
+		basicButton(root.querySelector(".whisper"), message$3(MSI$12.CHAT_WITH_PARTYMASTER), null, () => {
 			if (_info) WhisperBox.show(_info.characterName);
 		});
-		basicButton(root.querySelector(".join"), message$3(MSI$11.ASK_JOIN), null, () => this.join());
-		basicButton(root.querySelector(".closebutton"), message$3(MSI$11.CLOSE), null, () => this.remove());
+		basicButton(root.querySelector(".join"), message$3(MSI$12.ASK_JOIN), null, () => this.join());
+		basicButton(root.querySelector(".closebutton"), message$3(MSI$12.CLOSE), null, () => this.remove());
 		tooltips(frame, root.querySelector(".overlay"));
 	};
 	/**
@@ -235924,15 +235924,15 @@ var init_AgencyApply = __esmMin((() => {
 		AgencyService.requestInfo(_info.accountId).then((info) => {
 			if (info === void 0) return;
 			if (info === null) {
-				error(MSI$11.NO_PARTY_FOUND);
+				error(MSI$12.NO_PARTY_FOUND);
 				this.remove();
 				return;
 			}
 			UIManager.getComponent("AdventurerAgency").updateListing(info);
 			if (this.__active) this.setInfo(info);
 			const level = SessionStorage_default.Entity && SessionStorage_default.Entity.clevel || 1;
-			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$11.CANNOT_APPLY_LEVEL);
-			else if (SessionStorage_default.hasParty) error(MSI$11.YOU_ARE_ALREADY_IN_PARTY);
+			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$12.CANNOT_APPLY_LEVEL);
+			else if (SessionStorage_default.hasParty) error(MSI$12.YOU_ARE_ALREADY_IN_PARTY);
 			else {
 				const pkt = new PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN();
 				pkt.CID = info.characterId;
@@ -236068,7 +236068,7 @@ function fillRow(row, info) {
 	text("note", info.memo);
 	row.repaint();
 }
-var MSI$10, WIDTH$4, HEIGHT$11, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching, _filter, _rows$1, _own, _controls, _position$2, AdventurerAgency_default;
+var MSI$11, WIDTH$4, HEIGHT$11, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching, _filter, _rows$1, _own, _controls, _position$2, AdventurerAgency_default;
 var init_AdventurerAgency = __esmMin((() => {
 	init_SessionStorage();
 	init_Renderer();
@@ -236085,7 +236085,7 @@ var init_AdventurerAgency = __esmMin((() => {
 	init_AdventurerAgency$2();
 	init_AgencyCommon();
 	init_AdventurerAgency$1();
-	MSI$10 = {
+	MSI$11 = {
 		PARTY_RECRUIT_ERROR: 2047,
 		CLOSE: 3045,
 		ADVEN_SEARCH: 3366,
@@ -236113,7 +236113,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AdventurerAgency");
 		paintImage(frame, `${AGENCY_PATH}bg_agencylist.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$10.ADVENTURER_AGENCY_LIST);
+		root.querySelector(".title").textContent = message$3(MSI$11.ADVENTURER_AGENCY_LIST);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
 		root.querySelectorAll("input").forEach((input) => {
@@ -236124,14 +236124,14 @@ var init_AdventurerAgency = __esmMin((() => {
 				if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) this.search(false);
 			});
 		});
-		root.querySelector(".memo").placeholder = message$3(MSI$10.INPUT_SEARCH_TEXT);
+		root.querySelector(".memo").placeholder = message$3(MSI$11.INPUT_SEARCH_TEXT);
 		const roles = ROLES.map((role, index) => jobSlot(root.querySelector(`.role[data-role="${index}"]`), role, false));
 		const types = comboBox(root.querySelector(".types"), () => {});
 		const search = root.querySelector(".search");
-		search.querySelector(".label").textContent = message$3(MSI$10.ADVEN_SEARCH);
+		search.querySelector(".label").textContent = message$3(MSI$11.ADVEN_SEARCH);
 		bitmapButton(search, agencyImages("btn_search"), () => this.search(false));
 		const reset = root.querySelector(".reset");
-		reset.querySelector(".label").textContent = message$3(MSI$10.ADVEN_RESET);
+		reset.querySelector(".label").textContent = message$3(MSI$11.ADVEN_RESET);
 		bitmapButton(reset, agencyImages("btn_initialize", "btn_initialize"), () => this.resetSearch());
 		const refresh = bitmapButton(root.querySelector(".refresh"), agencyImages("btn_refresh"), () => {
 			_page$3 = 1;
@@ -236172,9 +236172,9 @@ var init_AdventurerAgency = __esmMin((() => {
 			down: `${AGENCY_PATH}btn_recruiting_press.bmp`,
 			disabled: `${AGENCY_PATH}btn_recruiting_disable.bmp`
 		}, () => _own, (info) => this.openRegister(info));
-		basicButton(root.querySelector(".closebutton"), message$3(MSI$10.CLOSE), 42, () => this.remove());
+		basicButton(root.querySelector(".closebutton"), message$3(MSI$11.CLOSE), 42, () => this.remove());
 		const stopElement = root.querySelector(".stop");
-		const stop = basicButton(stopElement, message$3(MSI$10.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
+		const stop = basicButton(stopElement, message$3(MSI$11.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
 		stopElement.style.right = `57px`;
 		tooltips(frame, root.querySelector(".overlay"));
 		_controls = {
@@ -236358,7 +236358,7 @@ var init_AdventurerAgency = __esmMin((() => {
 			show(stopElement, registered);
 			stop.setDisabled(!registered);
 		} else {
-			recruitElement.dataset.tooltip = message$3(MSI$10.PARTY_RECRUIT_ERROR);
+			recruitElement.dataset.tooltip = message$3(MSI$11.PARTY_RECRUIT_ERROR);
 			show(ownElement, false);
 			show(recruitElement, true);
 			recruit.setDisabled(true);
@@ -236407,10 +236407,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (!AgencyService.registered) return;
 		AgencyService.requestStop(SessionStorage_default.AID).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$3(MSI$10.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$3(MSI$11.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$3(MSI$10.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$3(MSI$11.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			if (this.__active) {
 				_controls.stop.setDisabled(true);
 				this.refresh();
@@ -238248,7 +238248,7 @@ var init_SkillDelayInfo$1 = __esmMin((() => {
 * @param {string} defaultText
 * @return {string}
 */
-function msg$2([name, id], defaultText) {
+function msg$3([name, id], defaultText) {
 	return DB.getClientMessage(name, id, defaultText);
 }
 /**
@@ -238259,7 +238259,7 @@ function msg$2([name, id], defaultText) {
 * @return {string}
 */
 function formatDelay(ms) {
-	return formatDecimal(ms / 1e3, 3, true) + msg$2(MSI$9.SECOND, " sec");
+	return formatDecimal(ms / 1e3, 3, true) + msg$3(MSI$10.SECOND, " sec");
 }
 /**
 * The skill's name: the first line of its description, as the client takes it
@@ -238271,7 +238271,7 @@ function formatDelay(ms) {
 function skillTitle(skillId) {
 	return (String(DB.getSkillDescription(skillId) || "").split(/\r?\n/)[0] || "").replace(/\^[0-9a-fA-F]{6}/g, "").trim() || DB.getSkillName(skillId) || "";
 }
-var MSI$9, LIST_TOP, ROW_HEIGHT$1, SkillDelayInfo, SkillDelayInfo_default;
+var MSI$10, LIST_TOP, ROW_HEIGHT$1, SkillDelayInfo, SkillDelayInfo_default;
 var init_SkillDelayInfo = __esmMin((() => {
 	init_DBManager();
 	init_SkillConst();
@@ -238285,7 +238285,7 @@ var init_SkillDelayInfo = __esmMin((() => {
 	init_Elements();
 	init_SkillDelayInfo$2();
 	init_SkillDelayInfo$1();
-	MSI$9 = {
+	MSI$10 = {
 		SECOND: ["MSI_SECOND", 1808],
 		DISABLE_FIXEDCASTING_REDUCTION: ["MSI_SKILL_DELAY_FLAG_DISABLE_FIXEDCASTING_REDUCTION", 4329],
 		NOREDUCT: ["MSI_SKILL_DELAY_FLAG_NOREDUCT", 4330],
@@ -238344,13 +238344,13 @@ var init_SkillDelayInfo = __esmMin((() => {
 			list.appendChild(el);
 		});
 		const lines = [];
-		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$2(MSI$9.DISABLE_FIXEDCASTING_REDUCTION, ""));
+		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$3(MSI$10.DISABLE_FIXEDCASTING_REDUCTION, ""));
 		if (flag & SKILL_DELAY_FLAG.NOREDUCT) {
 			if (lines.length) lines.push("");
-			lines.push(msg$2(MSI$9.NOREDUCT, ""));
+			lines.push(msg$3(MSI$10.NOREDUCT, ""));
 		}
 		if (skillId === SkillConst_default.SO_EL_ACTION) {
-			const text = msg$2(MSI$9.SO_EL_ACTION, "");
+			const text = msg$3(MSI$10.SO_EL_ACTION, "");
 			if (text) lines.push(text);
 		}
 		const listBottom = LIST_TOP + rows.length * ROW_HEIGHT$1;
@@ -243378,7 +243378,7 @@ function keyLabel(text, place) {
 	}
 	return label;
 }
-var MSI$8, WIDTH$3, HEIGHT$10, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$1, _bitmaps$1, HotkeyGuide_default;
+var MSI$9, WIDTH$3, HEIGHT$10, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$1, _bitmaps$1, HotkeyGuide_default;
 var init_HotkeyGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -243392,7 +243392,7 @@ var init_HotkeyGuide = __esmMin((() => {
 	init_Elements();
 	init_HotkeyGuide$2();
 	init_HotkeyGuide$1();
-	MSI$8 = {
+	MSI$9 = {
 		OPTION: 3129,
 		CLOSE: 3045,
 		ZOOM_IN: 3132,
@@ -243459,8 +243459,8 @@ var init_HotkeyGuide = __esmMin((() => {
 			const text = message$2(Number(element.dataset.msg));
 			if (text) element.textContent = text;
 		});
-		root.querySelector(".caption.option").textContent = `${message$2(MSI$8.OPTION)} / ${message$2(MSI$8.CLOSE)}`;
-		root.querySelector(".caption.zoom").textContent = `${message$2(MSI$8.ZOOM_IN)} / ${message$2(MSI$8.ZOOM_OUT)}`;
+		root.querySelector(".caption.option").textContent = `${message$2(MSI$9.OPTION)} / ${message$2(MSI$9.CLOSE)}`;
+		root.querySelector(".caption.zoom").textContent = `${message$2(MSI$9.ZOOM_IN)} / ${message$2(MSI$9.ZOOM_OUT)}`;
 		const entries = root.querySelector(".entries");
 		ENTRIES.forEach(([id], index) => {
 			const left = Math.floor(index / 6) * 246;
@@ -256698,7 +256698,7 @@ var init_AgencyJoinRequest$1 = __esmMin((() => {
 	AgencyJoinRequest_default$1 = "/*\r\n * UIRequestJoinPartyWnd: 220x160 on bg_agency_admit, controls placed by\r\n * OnCreate.\r\n */\r\n#AgencyJoinRequest {\r\n	width: 220px;\r\n	height: 160px;\r\n}\r\n\r\n/* The job's icon, its name as tooltip, the level centred under it */\r\n#AgencyJoinRequest .job {\r\n	position: absolute;\r\n	left: 12px;\r\n	top: 29px;\r\n	width: 25px;\r\n	height: 25px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AgencyJoinRequest .level {\r\n	top: 56px;\r\n	height: 14px;\r\n	line-height: 14px;\r\n}\r\n\r\n/* UITextViewer: lines 18px apart from (3, 4) */\r\n#AgencyJoinRequest .details,\r\n#AgencyJoinRequest .blockText {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	padding: 2px 3px 0;\r\n	overflow: hidden;\r\n	word-wrap: break-word;\r\n}\r\n#AgencyJoinRequest .details {\r\n	left: 43px;\r\n	top: 30px;\r\n	width: 167px;\r\n	height: 60px;\r\n	line-height: 18px;\r\n}\r\n#AgencyJoinRequest .details.wrapped {\r\n	top: 20px;\r\n}\r\n#AgencyJoinRequest .blockText {\r\n	left: 31px;\r\n	top: 81px;\r\n	width: 182px;\r\n	height: 47px;\r\n	line-height: 15px;\r\n	background: #bcc6d7;\r\n}\r\n\r\n/* UICheckBox: btn_block_on / _off */\r\n#AgencyJoinRequest .block {\r\n	position: absolute;\r\n	left: 7px;\r\n	top: 81px;\r\n	width: 24px;\r\n	height: 47px;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n\r\n#AgencyJoinRequest .basic {\r\n	top: 136px;\r\n}\r\n#AgencyJoinRequest .accept {\r\n	left: 122px;\r\n}\r\n#AgencyJoinRequest .refuse {\r\n	left: 169px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyJoinRequest.js
-var MSI$7, WIDTH$2, HEIGHT$9, AgencyJoinRequest, _request, _pending$3, _blocked, _block, AgencyJoinRequest_default;
+var MSI$8, WIDTH$2, HEIGHT$9, AgencyJoinRequest, _request, _pending$3, _blocked, _block, AgencyJoinRequest_default;
 var init_AgencyJoinRequest = __esmMin((() => {
 	init_Renderer();
 	init_UIManager();
@@ -256712,7 +256712,7 @@ var init_AgencyJoinRequest = __esmMin((() => {
 	init_AgencyJoinRequest$2();
 	init_AgencyCommon();
 	init_AgencyJoinRequest$1();
-	MSI$7 = {
+	MSI$8 = {
 		REQUEST_PARTY: 3378,
 		ACCEPT: 3489,
 		REFUSE: 3490,
@@ -256731,12 +256731,12 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyJoinRequest");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_admit.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$7.REQUEST_JOIN_PARTY);
+		root.querySelector(".title").textContent = message$3(MSI$8.REQUEST_JOIN_PARTY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.answer(false));
 		const blockText = root.querySelector(".blockText");
 		blockText.textContent = "";
-		wrapText(message$3(MSI$7.D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY), 30).forEach((line) => {
+		wrapText(message$3(MSI$8.D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY), 30).forEach((line) => {
 			const div = document.createElement("div");
 			div.textContent = line;
 			blockText.appendChild(div);
@@ -256744,8 +256744,8 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		const block = root.querySelector(".block");
 		block.addEventListener("mousedown", (event) => event.stopPropagation());
 		block.addEventListener("click", () => this.setBlock(!_block));
-		basicButton(root.querySelector(".accept"), message$3(MSI$7.ACCEPT), null, () => this.answer(true));
-		basicButton(root.querySelector(".refuse"), message$3(MSI$7.REFUSE), null, () => this.answer(false));
+		basicButton(root.querySelector(".accept"), message$3(MSI$8.ACCEPT), null, () => this.answer(true));
+		basicButton(root.querySelector(".refuse"), message$3(MSI$8.REFUSE), null, () => this.answer(false));
 		tooltips(frame, root.querySelector(".overlay"));
 	};
 	/**
@@ -256793,7 +256793,7 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		level.style.left = `${25 - Math.floor(textWidth$1(level.textContent) / 2)}px`;
 		const details = root.querySelector(".details");
 		const text = document.createElement("span");
-		text.textContent = message$3(MSI$7.REQUEST_PARTY).replace("%s", request.name);
+		text.textContent = message$3(MSI$8.REQUEST_PARTY).replace("%s", request.name);
 		details.textContent = "";
 		details.appendChild(text);
 		details.classList.toggle("wrapped", text.getClientRects().length === 3);
@@ -257426,7 +257426,7 @@ function plainText$1(html) {
 	template.innerHTML = html;
 	return template.content.textContent;
 }
-var MSI$6, GUILDSTORAGE_LOG, GuildStorageLog, _received, _lists, _category, _page$2, GuildStorageLog_default;
+var MSI$7, GUILDSTORAGE_LOG, GuildStorageLog, _received, _lists, _category, _page$2, GuildStorageLog_default;
 var init_GuildStorageLog = __esmMin((() => {
 	init_DBManager();
 	init_Renderer();
@@ -257439,7 +257439,7 @@ var init_GuildStorageLog = __esmMin((() => {
 	init_Elements();
 	init_GuildStorageLog$2();
 	init_GuildStorageLog$1();
-	MSI$6 = {
+	MSI$7 = {
 		ITEM_IN_OUT: 2542,
 		LOG_FINISH: 2543,
 		UNKNOWN_ERROR: 2571
@@ -257464,7 +257464,7 @@ var init_GuildStorageLog = __esmMin((() => {
 	GuildStorageLog.init = function init() {
 		const root = this.getRoot();
 		this.draggable(root.querySelector(".titlebar"));
-		root.querySelector(".head.inout").textContent = DB.getMessage(MSI$6.ITEM_IN_OUT, "") || "In/Out";
+		root.querySelector(".head.inout").textContent = DB.getMessage(MSI$7.ITEM_IN_OUT, "") || "In/Out";
 		root.querySelectorAll(".tab").forEach((tab) => {
 			tab.addEventListener("mousedown", (event) => {
 				event.stopPropagation();
@@ -257494,11 +257494,11 @@ var init_GuildStorageLog = __esmMin((() => {
 				return;
 			case GUILDSTORAGE_LOG.EMPTY:
 				_received = [];
-				ChatBox_default.addText(DB.getMessage(MSI$6.LOG_FINISH), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(DB.getMessage(MSI$7.LOG_FINISH), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			default:
 				_received = [];
-				ChatBox_default.addText(DB.getMessage(MSI$6.UNKNOWN_ERROR), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(DB.getMessage(MSI$7.UNKNOWN_ERROR), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 		}
 	};
 	/**
@@ -259479,7 +259479,7 @@ var init_Guild = __esmMin((() => {
 }));
 // src/Core/AIDriver.js
 var AIDriver_exports = /* @__PURE__ */ __exportAll({ default: () => AIDriver });
-var msg$1, resMsg, AIDriver;
+var msg$2, resMsg, AIDriver;
 var init_AIDriver = __esmMin((() => {
 	init_SessionStorage();
 	init_NetworkManager();
@@ -259492,7 +259492,7 @@ var init_AIDriver = __esmMin((() => {
 	init_UIManager();
 	init_CodepageManager();
 	init_LuaRuntime();
-	msg$1 = {};
+	msg$2 = {};
 	resMsg = {};
 	AIDriver = class AIDriver {
 		static HOM_AGGRESSIVE = false;
@@ -259504,7 +259504,7 @@ var init_AIDriver = __esmMin((() => {
 		};
 		static init() {}
 		static setmsg(homId, str) {
-			if (!msg$1[homId]) msg$1[homId] = str;
+			if (!msg$2[homId]) msg$2[homId] = str;
 			else resMsg[homId] = str;
 		}
 		static addCTX() {
@@ -259639,9 +259639,9 @@ var init_AIDriver = __esmMin((() => {
 				ctx.GetTick = () => Date.now() - scriptStartTime;
 				ctx.GetMsgJS = (id) => {
 					let raw = "0";
-					if (id in msg$1) {
-						raw = msg$1[id];
-						delete msg$1[id];
+					if (id in msg$2) {
+						raw = msg$2[id];
+						delete msg$2[id];
 					}
 					return raw.split(",").map(Number);
 				};
@@ -279591,19 +279591,19 @@ function quad$2(primitive, corners, at, alpha, color, blend, texture, out) {
 		result.v = v;
 		return result;
 	};
-	submit$3(primitive, [
+	submit$4(primitive, [
 		vertex(0),
 		vertex(1),
 		vertex(2)
 	], texture, destination, out);
-	submit$3(primitive, [
+	submit$4(primitive, [
 		vertex(3),
 		vertex(2),
 		vertex(0)
 	], texture, destination, out);
 }
 /** the client fills its triangles in turn, moving on only past one it submits */
-function submit$3(primitive, vertices, texture, destination, out) {
+function submit$4(primitive, vertices, texture, destination, out) {
 	const triangle = primitive.triangles[out.count];
 	triangle.vertices = vertices;
 	triangle.texture = texture;
@@ -282933,19 +282933,19 @@ function teiRect(primitive, [one, two, three, four], alpha, color, blend, out, o
 		result.v = v;
 		return result;
 	};
-	submit$2(primitive, [
+	submit$3(primitive, [
 		vertex(one, left, bottom),
 		vertex(two, right, bottom),
 		vertex(three, right, top)
 	], destination, out);
-	submit$2(primitive, [
+	submit$3(primitive, [
 		vertex(four, left, top),
 		vertex(three, right, top),
 		vertex(one, left, bottom)
 	], destination, out);
 }
 /** the client fills its triangles in turn, moving on only past one it submits */
-function submit$2(primitive, vertices, destination, out) {
+function submit$3(primitive, vertices, destination, out) {
 	const triangle = primitive.triangles[out.count];
 	triangle.vertices = vertices;
 	triangle.texture = primitive.texture;
@@ -285121,19 +285121,19 @@ function quad$1(primitive, corners, alpha, color, blend, out) {
 		result.v = v;
 		return result;
 	};
-	submit$1(primitive, [
+	submit$2(primitive, [
 		vertex(0),
 		vertex(1),
 		vertex(2)
 	], destination, out);
-	submit$1(primitive, [
+	submit$2(primitive, [
 		vertex(3),
 		vertex(2),
 		vertex(0)
 	], destination, out);
 }
 /** the client fills its triangles in turn, moving on only past one it submits */
-function submit$1(primitive, vertices, destination, out) {
+function submit$2(primitive, vertices, destination, out) {
 	const triangle = primitive.triangles[out.count];
 	triangle.vertices = vertices;
 	triangle.texture = primitive.texture;
@@ -296106,19 +296106,19 @@ function quad(primitive, [one, two, three, four], alpha, color, blend, onTop, ou
 		}
 		return result;
 	};
-	submit(primitive, [
+	submit$1(primitive, [
 		vertex(one, 0, 1),
 		vertex(two, 1, 1),
 		vertex(three, 1, 0)
 	], destination, out);
-	submit(primitive, [
+	submit$1(primitive, [
 		vertex(four, 0, 0),
 		vertex(three, 1, 0),
 		vertex(one, 0, 1)
 	], destination, out);
 }
 /** the client fills its triangles in turn, moving on only past one it submits */
-function submit(primitive, vertices, destination, out) {
+function submit$1(primitive, vertices, destination, out) {
 	const triangle = primitive.triangles[out.count];
 	triangle.vertices = vertices;
 	triangle.texture = primitive.texture;
@@ -449812,7 +449812,7 @@ function plainText(html) {
 	template.innerHTML = html;
 	return template.content.textContent;
 }
-var MSI$5, BUTTON_FACES, SelectPackageItemBox, _box, _tabs$1, _selected, _prompt$1, _images$1, SelectPackageItemBox_default;
+var MSI$6, BUTTON_FACES, SelectPackageItemBox, _box, _tabs$1, _selected, _prompt$1, _images$1, SelectPackageItemBox_default;
 var init_SelectPackageItemBox = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -449832,7 +449832,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	init_Elements();
 	init_SelectPackageItemBox$2();
 	init_SelectPackageItemBox$1();
-	MSI$5 = {
+	MSI$6 = {
 		CANT_USE_WHEN_OPENED_EXCHANGEWND: 1699,
 		SWAP_EQUIPITEM_FAIL_DEAD: 2999,
 		CLOSE: 3045,
@@ -449859,8 +449859,8 @@ var init_SelectPackageItemBox = __esmMin((() => {
 		const root = this.getRoot();
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		setupButton(root.querySelector(".button.ok"), DB.getMessage(MSI$5.OK, "OK"), () => this.confirm());
-		setupButton(root.querySelector(".button.cancel"), DB.getMessage(MSI$5.CLOSE, "Close"), () => this.remove());
+		setupButton(root.querySelector(".button.ok"), DB.getMessage(MSI$6.OK, "OK"), () => this.confirm());
+		setupButton(root.querySelector(".button.cancel"), DB.getMessage(MSI$6.CLOSE, "Close"), () => this.remove());
 		root.querySelectorAll(".list").forEach((list) => {
 			list.addEventListener("wheel", (event) => {
 				event.preventDefault();
@@ -450041,7 +450041,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 		const tab = _tabs$1[_selected];
 		if (!tab || !_box) return;
 		const box = _box;
-		const text = DB.getMessage(MSI$5.PACKAGEITEM_SELECT).replace("%s", tab.name);
+		const text = DB.getMessage(MSI$6.PACKAGEITEM_SELECT).replace("%s", tab.name);
 		closePrompt();
 		_prompt$1 = UIManager.showPromptBox(text, "ok", "cancel", () => {
 			_prompt$1 = null;
@@ -450060,10 +450060,10 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	SelectPackageItemBox.use = function use(box, group) {
 		const entity = SessionStorage_default.Entity;
 		let message = 0;
-		if (Trade_default.__active) message = MSI$5.CANT_USE_WHEN_OPENED_EXCHANGEWND;
-		else if (entity && entity.action === entity.ACTION.DIE) message = MSI$5.SWAP_EQUIPITEM_FAIL_DEAD;
-		else if (entity && entity.effectState & StatusState_default.EffectState.HIDE) message = MSI$5.PACKAGEITEM_BURROWFAIL;
-		else if (entity && (entity.bodyState === StatusState_default.BodyState.SLEEP || entity.bodyState === StatusState_default.BodyState.STONE)) message = MSI$5.PACKAGEITEM_SLEEPSTONECURSEFAIL;
+		if (Trade_default.__active) message = MSI$6.CANT_USE_WHEN_OPENED_EXCHANGEWND;
+		else if (entity && entity.action === entity.ACTION.DIE) message = MSI$6.SWAP_EQUIPITEM_FAIL_DEAD;
+		else if (entity && entity.effectState & StatusState_default.EffectState.HIDE) message = MSI$6.PACKAGEITEM_BURROWFAIL;
+		else if (entity && (entity.bodyState === StatusState_default.BodyState.SLEEP || entity.bodyState === StatusState_default.BodyState.STONE)) message = MSI$6.PACKAGEITEM_SLEEPSTONECURSEFAIL;
 		if (message) {
 			ChatBox_default.addText(DB.getMessage(message), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			return;
@@ -451064,7 +451064,7 @@ function renderTimer(seconds) {
 		}
 	}
 }
-function startTimer() {
+function startTimer$1() {
 	if (_timerInterval) return;
 	_startTs = Date.now() / 1e3 | 0;
 	renderTimer(0);
@@ -451072,7 +451072,7 @@ function startTimer() {
 		renderTimer((Date.now() / 1e3 | 0) - _startTs);
 	}, 1e3);
 }
-function stopTimer() {
+function stopTimer$1() {
 	if (_timerInterval) clearInterval(_timerInterval);
 	_timerInterval = null;
 	if (_timerCtx) _timerCtx.clearRect(0, 0, TIMER_W, TIMER_H);
@@ -451169,7 +451169,7 @@ var init_PvPTimer = __esmMin((() => {
 	PvPTimer.onRemove = function onRemove() {
 		isFirstTime = true;
 		_bannerPending = false;
-		stopTimer();
+		stopTimer$1();
 	};
 	/**
 	* Set data
@@ -451178,11 +451178,11 @@ var init_PvPTimer = __esmMin((() => {
 	PvPTimer.setData = function setData(_data) {};
 	PvPTimer.hide = function hide() {
 		this._host.style.display = "none";
-		stopTimer();
+		stopTimer$1();
 	};
 	PvPTimer.show = function show() {
 		this._host.style.display = "";
-		startTimer();
+		startTimer$1();
 		if (isFirstTime === true) {
 			_bannerPending = true;
 			isFirstTime = false;
@@ -464343,7 +464343,7 @@ function localPoint(base, event) {
 		y: Math.floor(event.clientY - rect.top)
 	};
 }
-var MSI$4, MERGE_ITEM_ACK, MergeItem, _entries, _columns, _rows, _scrollRow, _size, _bitmaps, MergeItem_default;
+var MSI$5, MERGE_ITEM_ACK, MergeItem, _entries, _columns, _rows, _scrollRow, _size, _bitmaps, MergeItem_default;
 var init_MergeItem = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -464359,7 +464359,7 @@ var init_MergeItem = __esmMin((() => {
 	init_Elements();
 	init_MergeItem$2();
 	init_MergeItem$1();
-	MSI$4 = {
+	MSI$5 = {
 		EA2: 183,
 		SELECT_ITEM_TO_MERGE: 2170,
 		MERGE_ITEM_SUCCESS: 2171,
@@ -464473,7 +464473,7 @@ var init_MergeItem = __esmMin((() => {
 	MergeItem.requestMerge = function requestMerge() {
 		const indexes = _entries.filter((entry) => entry.checked).map((entry) => entry.index);
 		if (indexes.length < GRID.MIN_SELECTION) {
-			ChatBox_default.addText(DB.getMessage(MSI$4.SELECT_ITEM_TO_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+			ChatBox_default.addText(DB.getMessage(MSI$5.SELECT_ITEM_TO_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
 			return false;
 		}
 		const pkt = new PACKET.CZ.REQ_MERGE_ITEM();
@@ -464490,13 +464490,13 @@ var init_MergeItem = __esmMin((() => {
 	MergeItem.onResult = function onResult(pkt) {
 		switch (pkt.result) {
 			case MERGE_ITEM_ACK.SUCCESS:
-				ChatBox_default.addText(DB.getMessage(MSI$4.MERGE_ITEM_SUCCESS), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.ITEM, "#FFFF64");
+				ChatBox_default.addText(DB.getMessage(MSI$5.MERGE_ITEM_SUCCESS), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.ITEM, "#FFFF64");
 				if (this.__active && pkt.count > 0) InventoryController.updateItem(pkt.index, pkt.count);
 				break;
 			case MERGE_ITEM_ACK.FAILED_NOT_MERGE:
-				ChatBox_default.addText(DB.getMessage(MSI$4.MERGE_ITEM_FAILED_NOT_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+				ChatBox_default.addText(DB.getMessage(MSI$5.MERGE_ITEM_FAILED_NOT_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
 				break;
-			case MERGE_ITEM_ACK.FAILED_MAX_COUNT: ChatBox_default.addText(DB.getMessage(MSI$4.MERGE_ITEM_FAILED_MAX_COUNT), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+			case MERGE_ITEM_ACK.FAILED_MAX_COUNT: ChatBox_default.addText(DB.getMessage(MSI$5.MERGE_ITEM_FAILED_MAX_COUNT), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
 		}
 		if (this.__active) this.remove();
 	};
@@ -464530,7 +464530,7 @@ var init_MergeItem = __esmMin((() => {
 			tooltip.style.display = "none";
 			return;
 		}
-		tooltip.textContent = DB.getMessage(MSI$4.EA2).replace("%s", DB.getItemName(item)).replace("%d", item.count || 1);
+		tooltip.textContent = DB.getMessage(MSI$5.EA2).replace("%s", DB.getItemName(item)).replace("%d", item.count || 1);
 		tooltip.style.color = item.IsIdentified ? "white" : "#AAAAAA";
 		tooltip.style.display = "block";
 		const left = Math.max(-3, Math.min(event.clientX, Renderer.width - tooltip.offsetWidth + 3));
@@ -468350,7 +468350,7 @@ var init_MemorialDungeon$2 = __esmMin((() => {
 * @param {string} defaultText
 * @return {string}
 */
-function msg([name, id], defaultText) {
+function msg$1([name, id], defaultText) {
 	return DB.getClientMessage(name, id, defaultText);
 }
 /**
@@ -468371,7 +468371,7 @@ function drawText(body, x, y, text, markup = true) {
 function drawCentered(body, y, text) {
 	drawText(body, Math.trunc((WIDTH - coloredTextWidth(text)) / 2), y, text);
 }
-var MSI$3, MEMORIAL_STATE, WIDTH, HEIGHT, BODY_TOP, COMMAND_DESTROY, MemorialDungeon, _destroyButton, MemorialDungeon_default;
+var MSI$4, MEMORIAL_STATE, WIDTH, HEIGHT, BODY_TOP, COMMAND_DESTROY, MemorialDungeon, _destroyButton, MemorialDungeon_default;
 var init_MemorialDungeon$1 = __esmMin((() => {
 	init_DBManager();
 	init_SessionStorage();
@@ -468385,7 +468385,7 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 	init_Elements();
 	init_MemorialDungeon$3();
 	init_MemorialDungeon$2();
-	MSI$3 = {
+	MSI$4 = {
 		TIME_TYPE2: ["MSI_TIME_TYPE2", 1260],
 		STATE: [
 			["MSI_MEMORIAL_DUN_WAITING", 1337],
@@ -468437,7 +468437,7 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.hide());
 		this.draggable(root.querySelector(".titlebar"));
 		_destroyButton = createBasicButton({
-			text: msg(MSI$3.DESTROY, "Destroy instance"),
+			text: msg$1(MSI$4.DESTROY, "Destroy instance"),
 			width: 125,
 			onClick: () => {
 				if (SessionStorage_default.isPartyLeader) {
@@ -468537,12 +468537,12 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 		body.textContent = "";
 		_destroyButton.element.style.display = SessionStorage_default.isPartyLeader && state === MEMORIAL_STATE.READY ? "" : "none";
 		const label = `^4169E1[${name}]^000000`;
-		drawCentered(body, 30, msg(MSI$3.STATE[state], "%s").replace("%s", label));
-		if (state === MEMORIAL_STATE.WAITING) drawCentered(body, Math.trunc(66.5), msg(MSI$3.PRIORITY, "%d").replace("%d", queue));
+		drawCentered(body, 30, msg$1(MSI$4.STATE[state], "%s").replace("%s", label));
+		if (state === MEMORIAL_STATE.WAITING) drawCentered(body, Math.trunc(66.5), msg$1(MSI$4.PRIORITY, "%d").replace("%d", queue));
 		else if (state === MEMORIAL_STATE.READY) {
 			if (enterLimitTime) {
-				const time = formatClientTime(msg(MSI$3.TIME_TYPE2, "%m/%d %H:%M"), enterLimitTime);
-				const text = msg(MSI$3.NOTIFY, "%s").replace("%s", time);
+				const time = formatClientTime(msg$1(MSI$4.TIME_TYPE2, "%m/%d %H:%M"), enterLimitTime);
+				const text = msg$1(MSI$4.NOTIFY, "%s").replace("%s", time);
 				const lines = wrapPixelText(text, 180);
 				if (lines.length > 1) {
 					let y = Math.trunc((HEIGHT - lines.length * 17 - 72) / 2) + 40;
@@ -468554,8 +468554,8 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 			}
 		} else if (state === MEMORIAL_STATE.IN_PROGRESS) {
 			if (destroyTime) {
-				drawText(body, 10, 55, msg(MSI$3.NOTIFY2, ""), false);
-				drawCentered(body, 75, `^ff0000${formatClientTime(msg(MSI$3.TIME_TYPE2, "%m/%d %H:%M"), destroyTime)}^ffffff`);
+				drawText(body, 10, 55, msg$1(MSI$4.NOTIFY2, ""), false);
+				drawCentered(body, 75, `^ff0000${formatClientTime(msg$1(MSI$4.TIME_TYPE2, "%m/%d %H:%M"), destroyTime)}^ffffff`);
 			}
 		}
 	};
@@ -468599,7 +468599,7 @@ function onSubscriptionNotify(pkt) {
 		return;
 	}
 	MemorialDungeon_default.close();
-	notice(MSI$2.CANCEL);
+	notice(MSI$3.CANCEL);
 }
 /**
 * CGameMode::ReceiveMemorialDungeonInfo: ready to enter until the entry
@@ -468633,9 +468633,9 @@ function onNotify(pkt) {
 		return;
 	}
 	MemorialDungeon_default.close();
-	if (pkt.Type === NOTIFY.LIVE_TIMEOUT) notice(MSI$2.LIVE_TIME_OUT);
-	else if (pkt.Type === NOTIFY.ENTER_TIMEOUT) notice(MSI$2.ENTER_TIME_OUT);
-	else if (pkt.Type === NOTIFY.DESTROY_REQUEST) notice(MSI$2.DESTROY_REQUEST);
+	if (pkt.Type === NOTIFY.LIVE_TIMEOUT) notice(MSI$3.LIVE_TIME_OUT);
+	else if (pkt.Type === NOTIFY.ENTER_TIMEOUT) notice(MSI$3.ENTER_TIME_OUT);
+	else if (pkt.Type === NOTIFY.DESTROY_REQUEST) notice(MSI$3.DESTROY_REQUEST);
 }
 /**
 * Initialize
@@ -468646,14 +468646,14 @@ function MemorialDungeonEngine() {
 	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_INFO, onInfo);
 	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_NOTIFY, onNotify);
 }
-var MSI$2, NOTIFY;
+var MSI$3, NOTIFY;
 var init_MemorialDungeon = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
 	init_PacketStructure();
 	init_ChatBox();
 	init_MemorialDungeon$1();
-	MSI$2 = {
+	MSI$3 = {
 		CANCEL: ["MSI_MEMORIAL_DUN_CANCEL", 1345],
 		LIVE_TIME_OUT: ["MSI_MEMORIAL_DUN_LIVE_TIME_OUT", 1346],
 		ENTER_TIME_OUT: ["MSI_MEMORIAL_DUN_ENTER_TIME_OUT", 1347],
@@ -470241,7 +470241,7 @@ function resultItem(entry) {
 		enchantgrade: entry.enchantgrade || 0
 	};
 }
-var MSI$1, SSI_REFRESH, ROW_HEIGHT, ROWS, MAX_IDS, SearchStoreInfo, _page, _hoverRow, _searchType, _searchPending, _matchOption, _statusText, SearchStoreInfo_default;
+var MSI$2, SSI_REFRESH, ROW_HEIGHT, ROWS, MAX_IDS, SearchStoreInfo, _page, _hoverRow, _searchType, _searchPending, _matchOption, _statusText, SearchStoreInfo_default;
 var init_SearchStoreInfo = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -470256,7 +470256,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 	init_Elements();
 	init_SearchStoreInfo$2();
 	init_SearchStoreInfo$1();
-	MSI$1 = {
+	MSI$2 = {
 		REST_OF_SEARCHES: 1802,
 		ENTER_ITEM_NAME: 1809,
 		ITEM_DOES_NOT_EXIST: 1799,
@@ -470354,7 +470354,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 			if (!event.currentTarget.classList.contains("disabled")) this.find();
 		});
 		const card = root.querySelector("input.card");
-		card.title = DB.getMessage(MSI$1.CARD_TOOLTIP, "");
+		card.title = DB.getMessage(MSI$2.CARD_TOOLTIP, "");
 		root.querySelectorAll("input").forEach((input) => {
 			input.addEventListener("input", () => updateEdits(root));
 			input.addEventListener("keydown", (event) => {
@@ -470442,19 +470442,19 @@ var init_SearchStoreInfo = __esmMin((() => {
 		};
 		_searchPending = true;
 		if (!itemName.length) {
-			fail(MSI$1.ENTER_ITEM_NAME);
+			fail(MSI$2.ENTER_ITEM_NAME);
 			return;
 		}
 		const itemIds = searchItemIds(itemName, false, _matchOption);
 		let cardIds = [];
 		if (!itemIds.length) {
-			fail(MSI$1.ITEM_DOES_NOT_EXIST);
+			fail(MSI$2.ITEM_DOES_NOT_EXIST);
 			return;
 		}
 		if (cardName.length) {
 			cardIds = searchItemIds(cardName, true, _matchOption);
 			if (!cardIds.length) {
-				fail(MSI$1.CARD_DOES_NOT_EXIST);
+				fail(MSI$2.CARD_DOES_NOT_EXIST);
 				return;
 			}
 		}
@@ -470464,7 +470464,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 		}
 		const { valid, minPrice, maxPrice } = parsePrices(minText, maxText);
 		if (!valid) {
-			fail(MSI$1.PRICE_INVALID);
+			fail(MSI$2.PRICE_INVALID);
 			return;
 		}
 		const pkt = new PACKET.CZ.SEARCH_STORE_INFO();
@@ -470511,25 +470511,25 @@ var init_SearchStoreInfo = __esmMin((() => {
 					_page = 1;
 					state.results.length = 0;
 					state.hasNext = false;
-					_statusText = DB.getMessage(MSI$1.NOTHING_FOUND, "");
+					_statusText = DB.getMessage(MSI$2.NOTHING_FOUND, "");
 					--state.count;
 					break;
 				case SSI_REFRESH.OVER_MAXCOUNT:
-					_statusText = DB.getMessage(MSI$1.OVER_MAXCOUNT, "");
+					_statusText = DB.getMessage(MSI$2.OVER_MAXCOUNT, "");
 					break;
 				case SSI_REFRESH.SEARCH_CNT:
-					_statusText = DB.getMessage(MSI$1.SEARCH_CNT, "");
+					_statusText = DB.getMessage(MSI$2.SEARCH_CNT, "");
 					break;
 				case SSI_REFRESH.LIMIT_SEARCH_TIME:
-					UIManager.showMessageBox(DB.getMessage(MSI$1.LIMIT_SEARCH_TIME, ""), "ok");
+					UIManager.showMessageBox(DB.getMessage(MSI$2.LIMIT_SEARCH_TIME, ""), "ok");
 					return;
 				case SSI_REFRESH.SSILIST_CLICK_TO_OPEN_STORE:
 					this.setTarget(-1, -1, -1);
-					UIManager.showMessageBox(DB.getMessage(MSI$1.FAIL_OPEN_STORE, ""), "ok");
+					UIManager.showMessageBox(DB.getMessage(MSI$2.FAIL_OPEN_STORE, ""), "ok");
 					return;
 			}
 			_searchPending = false;
-		} else if (!state.results.length && _searchPending) _statusText = DB.getMessage(MSI$1.SEARCHING, "");
+		} else if (!state.results.length && _searchPending) _statusText = DB.getMessage(MSI$2.SEARCHING, "");
 		this.draw();
 	};
 	/**
@@ -470539,7 +470539,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 		const root = this.getRoot();
 		const state = this.state;
 		const results = state.results;
-		root.querySelector(".attempts").textContent = DB.getMessage(MSI$1.REST_OF_SEARCHES, "Attempts: %d").replace("%d", state.count);
+		root.querySelector(".attempts").textContent = DB.getMessage(MSI$2.REST_OF_SEARCHES, "Attempts: %d").replace("%d", state.count);
 		root.querySelector(".status").textContent = _statusText;
 		root.querySelector(".page").textContent = ` ${_page} `;
 		root.querySelector(".pager.prev").style.display = _page > 1 ? "" : "none";
@@ -470610,7 +470610,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 			this.setTarget(-1, -1, entry.AID);
 		};
 		if (this.state.effect) {
-			UIManager.showPromptBox(DB.getMessage(MSI$1.OPEN_SEARCH_STORE, ""), "ok", "cancel", send);
+			UIManager.showPromptBox(DB.getMessage(MSI$2.OPEN_SEARCH_STORE, ""), "ok", "cancel", send);
 			return;
 		}
 		send();
@@ -471314,7 +471314,7 @@ function paymentRows(call, info, display, session) {
 		if (zeny) {
 			const total = zeny + totalZeny;
 			if (session.zeny >= total) entry.payable = true;
-			else entry.tooltip = session.zeny + session.bank >= total ? MSI.SUGGEST_TO_GO_TO_BANK : MSI.BANK_0_MINI;
+			else entry.tooltip = session.zeny + session.bank >= total ? MSI$1.SUGGEST_TO_GO_TO_BANK : MSI$1.BANK_0_MINI;
 		} else entry.payable = !itemId || session.hasItem(itemId);
 		if (entry.payable) {
 			totalZeny += zeny;
@@ -471330,11 +471330,11 @@ function paymentRows(call, info, display, session) {
 			entry.kind = "item";
 			entry.iconItem = rowIconItem(type, display, itemId);
 			if (!entry.payable) {
-				entry.tooltip = MSI.NEED_COUPON;
+				entry.tooltip = MSI$1.NEED_COUPON;
 				if (!costumeItemId) entry.kind = "item icon";
 				else if (session.hasItem(costumeItemId)) {
 					entry.kind = "coupon box";
-					entry.tooltip = MSI.OPEN_COUPON;
+					entry.tooltip = MSI$1.OPEN_COUPON;
 				}
 			}
 		} else if (type === STYLE.HEAD_PALETTE) entry.kind = "reset";
@@ -471455,7 +471455,7 @@ function parseLikeList(text) {
 	}
 	return styles;
 }
-var STYLE, MSI, int, bool, THIRD_OR_HIGHER;
+var STYLE, MSI$1, int, bool, THIRD_OR_HIGHER;
 var init_StylingShopLogic = __esmMin((() => {
 	init_JobClassification();
 	STYLE = Object.freeze({
@@ -471467,7 +471467,7 @@ var init_StylingShopLogic = __esmMin((() => {
 		BOTTOM_ACCESSORY: 6,
 		BODY_STYLE: 7
 	});
-	MSI = Object.freeze({
+	MSI$1 = Object.freeze({
 		SKILL_FAIL: 1575,
 		BANK_3: 2773,
 		BANK_0_MINI: 2780,
@@ -471839,7 +471839,7 @@ function createPalettes(root) {
 			let coloring = true;
 			if (isDoram(_session.displayJob)) coloring = call("StylingShop_GetIsColoring_by_goods", display.head)[0] === true;
 			if (coloring) display.headPalette = index + 1;
-			else UIManager.showMessageBox(DB.getMessage(MSI.IS_NOT_COLORING_HEAD), "ok");
+			else UIManager.showMessageBox(DB.getMessage(MSI$1.IS_NOT_COLORING_HEAD), "ok");
 		} else display.headPalette = 0;
 		buttons.forEach((button, i) => setPressed(button, i === index));
 		setPressed(defaultButton, index === -1);
@@ -472004,7 +472004,7 @@ function createFavorites(root) {
 		]);
 		button.onclick = () => {
 			const index = Number(button.dataset.slot);
-			UIManager.showPromptBox(DB.getMessage(MSI.DELETE_CHAR), "ok", "cancel", () => {
+			UIManager.showPromptBox(DB.getMessage(MSI$1.DELETE_CHAR), "ok", "cancel", () => {
 				removeSlot(index);
 				refresh();
 			});
@@ -472088,14 +472088,14 @@ function addFavorite(display, button) {
 	if (button._favorite) return;
 	const index = _slots.findIndex((slot) => !slot);
 	if (index < 0) {
-		button.dataset.tip = DB.getMessage(MSI.FAIL_TO_ADD_CHAR_TO_LIKE);
+		button.dataset.tip = DB.getMessage(MSI$1.FAIL_TO_ADD_CHAR_TO_LIKE);
 		return;
 	}
 	display.slotNumber = index;
 	addSlot(index, display);
 	updateSlotButtons();
 	saveFavorites();
-	UIManager.showMessageBox(DB.getMessage(MSI.REGISTER_BOOKMARK), "ok");
+	UIManager.showMessageBox(DB.getMessage(MSI$1.REGISTER_BOOKMARK), "ok");
 }
 /**
 * UIMyStyleWnd::SaveLikeList, kept in the browser instead of savedata\LikeListInfoFile.lua
@@ -472214,14 +472214,14 @@ function drawInfo(el, info, display, layout, rowHeight) {
 				break;
 			case "reset":
 				html += icon("styleshop/icon_color_off.bmp", true);
-				html += text(DB.getMessage(MSI.COLOR_RESET), false, "#5a5a84");
+				html += text(DB.getMessage(MSI$1.COLOR_RESET), false, "#5a5a84");
 				break;
 			case "costume":
 				html += icon("styleshop/icon_zeny.bmp", true);
 				html += text("0Zeny", false, "#5a5a84");
 		}
 	});
-	if (!rows.length && wide) html += `<div class="comment">${escapeHtml(DB.getMessage(MSI.OPENING_COMMENT))}</div>`;
+	if (!rows.length && wide) html += `<div class="comment">${escapeHtml(DB.getMessage(MSI$1.OPENING_COMMENT))}</div>`;
 	el.innerHTML = html;
 	el.querySelectorAll("[data-bmp]").forEach((node) => setBmp(node, node.dataset.bmp));
 	el.querySelectorAll("[data-icon]").forEach((node) => setBmp(node, node.dataset.icon, true, !!node.dataset.grey));
@@ -472346,7 +472346,7 @@ var init_StylingShop = __esmMin((() => {
 				"tab_hair_off",
 				"tab_hair_on"
 			],
-			tip: MSI.BASICSTYLE
+			tip: MSI$1.BASICSTYLE
 		},
 		{
 			id: TAB.ACCESSORY,
@@ -472355,7 +472355,7 @@ var init_StylingShop = __esmMin((() => {
 				"tab_accessories_off_over",
 				"tab_accessories_on"
 			],
-			tip: MSI.ACCESSORYWND
+			tip: MSI$1.ACCESSORYWND
 		},
 		{
 			id: TAB.COSTUME,
@@ -472364,7 +472364,7 @@ var init_StylingShop = __esmMin((() => {
 				"tab_2ndcostume_on_over",
 				"tab_2ndcostume_on"
 			],
-			tip: MSI.SECOND_COSTUMEWND
+			tip: MSI$1.SECOND_COSTUMEWND
 		},
 		{
 			id: TAB.FAVORITE,
@@ -472373,7 +472373,7 @@ var init_StylingShop = __esmMin((() => {
 				"tab_favorite_off_over",
 				"tab_favorite_on"
 			],
-			tip: MSI.LIKELISTWND
+			tip: MSI$1.LIKELISTWND
 		}
 	];
 	ARROW = [
@@ -472429,7 +472429,7 @@ var init_StylingShop = __esmMin((() => {
 		createPalettes(root);
 		createShowcase(root);
 		createFavorites(root);
-		const zeny = DB.getMessage(MSI.BANK_3) + " " + Number(_session.zeny).toLocaleString("en-US") + "z";
+		const zeny = DB.getMessage(MSI$1.BANK_3) + " " + Number(_session.zeny).toLocaleString("en-US") + "z";
 		root.querySelector(".onhand").textContent = zeny;
 		_preview = createDisplay(_session);
 		showTab(TAB.BASE);
@@ -472485,12 +472485,12 @@ var init_StylingShop = __esmMin((() => {
 			const bought = _purchase && _purchase.slot ? _slots.indexOf(_purchase.slot) : -1;
 			_purchase = null;
 			if (bought >= 0) removeSlot(bought);
-			UIManager.showMessageBox(DB.getMessage(MSI.SUCCESS).replace(/\\n/g, "\n"), "ok");
+			UIManager.showMessageBox(DB.getMessage(MSI$1.SUCCESS).replace(/\\n/g, "\n"), "ok");
 			this.close();
 		} else if (flag === 1 || flag === 2) {
 			_purchase = null;
 			refresh();
-			UIManager.showMessageBox(DB.getMessage(MSI.SKILL_FAIL), "ok");
+			UIManager.showMessageBox(DB.getMessage(MSI$1.SKILL_FAIL), "ok");
 		}
 	};
 	/**
@@ -472505,7 +472505,7 @@ var init_StylingShop = __esmMin((() => {
 		const purchase = { slot };
 		_purchase = purchase;
 		setBusy(true);
-		_prompt = UIManager.showPromptBox(DB.getMessage(MSI.ADJUST_NEW_CHAR_STYLE), "ok", "cancel", () => {
+		_prompt = UIManager.showPromptBox(DB.getMessage(MSI$1.ADJUST_NEW_CHAR_STYLE), "ok", "cancel", () => {
 			if (!this.__active || _purchase !== purchase) return;
 			_prompt = null;
 			setBusy(false);
@@ -475425,7 +475425,7 @@ function success() {
 /**
 * Press "cancel" or ESCAPE key
 */
-function cancel() {
+function cancel$1() {
 	UIManager.showPromptBox(DB.getMessage(17), "ok", "cancel", () => {
 		PincodeWindow.resetPins();
 		PincodeWindow.onExitRequest();
@@ -475536,7 +475536,7 @@ var init_PincodeWindow = __esmMin((() => {
 				numBtn.addEventListener("click", () => keyNum(num));
 			}
 		}
-		cancelBtn.addEventListener("click", cancel);
+		cancelBtn.addEventListener("click", cancel$1);
 		okBtnNew.addEventListener("click", success);
 		changeBtnNew.addEventListener("click", PincodeWindow.userChangePin);
 		numResetBtn.addEventListener("click", () => {
@@ -481381,6 +481381,275 @@ var init_TOTP = __esmMin((() => {
 		generate
 	};
 }));
+// src/UI/Components/WinLoginOTP/WinLoginOTP.html?raw
+var WinLoginOTP_default$2;
+var init_WinLoginOTP$2 = __esmMin((() => {
+	WinLoginOTP_default$2 = "<div id=\"WinLoginOTP\">\r\n	<ui-image src=\"login_interface/bg_newotp1.bmp\"></ui-image>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<span class=\"title\">OTP</span>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"desc desc1\"></div>\r\n	<div class=\"desc desc2\"></div>\r\n	<div class=\"timer-label\"></div>\r\n	<div class=\"timer-value\">01 : 00</div>\r\n	<div class=\"code-label\"></div>\r\n	<input\r\n		class=\"otp-code\"\r\n		type=\"text\"\r\n		maxlength=\"6\"\r\n		inputmode=\"numeric\"\r\n		autocomplete=\"one-time-code\"\r\n		spellcheck=\"false\"\r\n		value=\"\"\r\n	/>\r\n	<ui-button\r\n		class=\"btn confirm\"\r\n		bg=\"login_interface/bt_otp_normal.bmp\"\r\n		hover=\"login_interface/bt_otp_over.bmp\"\r\n		down=\"login_interface/bt_otp_press.bmp\"\r\n	></ui-button>\r\n</div>\r\n";
+}));
+// src/UI/Components/WinLoginOTP/WinLoginOTP.css?raw
+var WinLoginOTP_default$1;
+var init_WinLoginOTP$1 = __esmMin((() => {
+	WinLoginOTP_default$1 = "/*\r\n * UILoginOTPWnd (WID_LOGINOTPWND): 280x142 (UIWindowMgr::MakeWindow)\r\n */\r\n:host {\r\n	width: 280px;\r\n	height: 142px;\r\n	top: 60%;\r\n	left: calc(50% - 140px);\r\n}\r\n\r\n#WinLoginOTP {\r\n	position: relative;\r\n	width: 280px;\r\n	height: 142px;\r\n	box-sizing: border-box;\r\n	background-repeat: no-repeat;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: #000000;\r\n	user-select: none;\r\n}\r\n\r\n#WinLoginOTP .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 280px;\r\n	height: 17px;\r\n}\r\n\r\n#WinLoginOTP .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#WinLoginOTP .titlebar .left {\r\n	left: 0;\r\n}\r\n#WinLoginOTP .titlebar .mid {\r\n	left: 12px;\r\n	width: 256px;\r\n}\r\n#WinLoginOTP .titlebar .right {\r\n	left: 268px;\r\n}\r\n\r\n#WinLoginOTP .titlebar .base {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n\r\n#WinLoginOTP .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 242px;\r\n	height: 17px;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px #ffffff;\r\n	pointer-events: none;\r\n}\r\n\r\n#WinLoginOTP .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#WinLoginOTP .desc {\r\n	position: absolute;\r\n	left: 10px;\r\n	width: 260px;\r\n	text-align: center;\r\n	font-size: 12px;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n#WinLoginOTP .desc1 {\r\n	top: 28px;\r\n}\r\n#WinLoginOTP .desc2 {\r\n	top: 42px;\r\n}\r\n\r\n#WinLoginOTP .timer-label {\r\n	position: absolute;\r\n	right: 139px;\r\n	top: 67px;\r\n	font-size: 12px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-align: right;\r\n}\r\n\r\n#WinLoginOTP .timer-value {\r\n	position: absolute;\r\n	left: 150px;\r\n	top: 66px;\r\n	font-size: 14px;\r\n	font-weight: bold;\r\n	line-height: 16px;\r\n	color: rgb(205, 19, 41);\r\n	white-space: nowrap;\r\n}\r\n\r\n#WinLoginOTP .code-label {\r\n	position: absolute;\r\n	left: 4px;\r\n	top: 98px;\r\n	width: 90px;\r\n	font-size: 12px;\r\n	font-weight: bold;\r\n	line-height: 14px;\r\n	color: rgb(64, 64, 64);\r\n	text-align: right;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n#WinLoginOTP input.otp-code {\r\n	position: absolute;\r\n	left: 99px;\r\n	top: 95px;\r\n	width: 80px;\r\n	height: 16px;\r\n	box-sizing: border-box;\r\n	border: 1px solid #c0c0c0;\r\n	background-color: rgb(243, 243, 243);\r\n	padding: 0 3px;\r\n	font-size: 12px;\r\n	color: #000000;\r\n	outline: none;\r\n}\r\n\r\n#WinLoginOTP .btn.confirm {\r\n	position: absolute;\r\n	left: 186px;\r\n	top: 92px;\r\n	width: 65px;\r\n	height: 22px;\r\n	border: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	display: inline-flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	font-size: 12px;\r\n	font-weight: bold;\r\n	color: #313131;\r\n}\r\n";
+}));
+// src/UI/Components/WinLoginOTP/WinLoginOTP.js
+/**
+* Lookup a client message by MSI name, falling back to numeric id and default text
+*
+* @param {[string, number]} entry
+* @param {string} defaultText
+* @return {string}
+*/
+function msg([name, id], defaultText) {
+	return DB.getClientMessage(name, id, defaultText);
+}
+/**
+* Format remaining seconds as "MM : SS" (UILoginOTPWnd::OnProcess)
+*
+* @param {number} remainingSeconds
+* @return {string}
+*/
+function formatRemainingTime(remainingSeconds) {
+	const clamped = Math.max(0, Math.floor(remainingSeconds));
+	const minutes = Math.floor(clamped / 60);
+	const seconds = clamped % 60;
+	return `${String(minutes).padStart(2, "0")} : ${String(seconds).padStart(2, "0")}`;
+}
+/**
+* Normalize an OTP code input value
+*
+* @param {string} raw
+* @return {string}
+*/
+function normalizeOtpCode(raw) {
+	return String(raw ?? "").trim();
+}
+/**
+* Match UIBmpTextButton::SetSize(BitmapWidth(), BitmapHeight()) once bitmap loads
+*/
+function syncConfirmButtonSize() {
+	if (_confirmSized || !_btnConfirm) return;
+	_confirmSized = true;
+	Client.loadFile(`${DB.INTERFACE_PATH}login_interface/bt_otp_normal.bmp`, (dataURI) => {
+		if (typeof dataURI !== "string" || !_btnConfirm) return;
+		const img = new Image();
+		img.onload = () => {
+			if (img.naturalWidth > 0 && img.naturalHeight > 0 && _btnConfirm) {
+				_btnConfirm.style.width = `${img.naturalWidth}px`;
+				_btnConfirm.style.height = `${img.naturalHeight}px`;
+			}
+		};
+		img.src = dataURI;
+	});
+}
+/**
+* Start or restart the 60-second countdown timer
+*/
+function startTimer() {
+	stopTimer();
+	_deadline = Date.now() + OTP_TIMEOUT_MS;
+	_lastDisplayedSecond = -1;
+	tickTimer();
+	_timerId = setInterval(tickTimer, 250);
+}
+/**
+* Stop active countdown timer
+*/
+function stopTimer() {
+	if (_timerId !== null) {
+		clearInterval(_timerId);
+		_timerId = null;
+	}
+}
+/**
+* Update countdown display and trigger timeout when elapsed
+*/
+function tickTimer() {
+	const remainingMs = Math.max(0, _deadline - Date.now());
+	const remainingSeconds = Math.ceil(remainingMs / 1e3);
+	if (remainingSeconds !== _lastDisplayedSecond) {
+		_lastDisplayedSecond = remainingSeconds;
+		if (_timerValueEl) _timerValueEl.textContent = formatRemainingTime(remainingSeconds);
+	}
+	if (remainingMs <= 0) {
+		stopTimer();
+		WinLoginOTP.onTimeout();
+	}
+}
+/**
+* Focus the OTP input field
+*/
+function focusInput() {
+	if (_inputCode && _inputCode.isConnected) {
+		_inputCode.focus();
+		_inputCode.select();
+	}
+}
+/**
+* Validate and submit OTP code
+*/
+function submit() {
+	if (_showingAlert) return;
+	SoundManager.play(BUTTON_SOUND);
+	const code = normalizeOtpCode(_inputCode ? _inputCode.value : "");
+	if (code.length !== 6) {
+		_showingAlert = true;
+		UIManager.showMessageBox(msg(MSI.MUST_6_CHAR, "Please enter a 6-digit OTP code."), "ok", () => {
+			_showingAlert = false;
+			focusInput();
+		}, true);
+		return;
+	}
+	stopTimer();
+	WinLoginOTP.onSubmitRequest(code);
+}
+/**
+* Cancel OTP entry and notify caller
+*/
+function cancel() {
+	if (_showingAlert) return;
+	SoundManager.play(BUTTON_SOUND);
+	stopTimer();
+	WinLoginOTP.onCancelRequest();
+}
+var OTP_TIMEOUT_MS, BUTTON_SOUND, MSI, WinLoginOTP, _titleEl, _desc1El, _desc2El, _timerLabelEl, _timerValueEl, _codeLabelEl, _inputCode, _btnConfirm, _btnClose, _timerId, _deadline, _lastDisplayedSecond, _showingAlert, _confirmSized, WinLoginOTP_default;
+var init_WinLoginOTP = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	init_SoundManager();
+	init_KeyEventHandler();
+	init_UIManager();
+	init_GUIComponent();
+	init_Elements();
+	init_WinLoginOTP$2();
+	init_WinLoginOTP$1();
+	OTP_TIMEOUT_MS = 6e4;
+	BUTTON_SOUND = "¹öÆ°¼Ò¸®.wav";
+	MSI = {
+		MOTP: ["MSI_MOTP", 3254],
+		DESCRIPTION_1: ["MSI_OTPWND_DESCRIPTION_1", 3385],
+		DESCRIPTION_2: ["MSI_OTPWND_DESCRIPTION_2", 3386],
+		INPUT_TIME: ["MSI_OTP_INPUT_TIME", 3410],
+		AUTH_CODE: ["MSI_AUTHORIZATION_CODE", 3255],
+		OK: ["MSI_OK", 3384],
+		MUST_6_CHAR: ["MSI_OTP_MUST_6_CHAR", 1750]
+	};
+	WinLoginOTP = new GUIComponent("WinLoginOTP", WinLoginOTP_default$1);
+	WinLoginOTP.render = () => WinLoginOTP_default$2;
+	/**
+	* Modal login dialog with editable input
+	*/
+	WinLoginOTP.mouseMode = GUIComponent.MouseMode.FREEZE;
+	WinLoginOTP.captureKeyEvents = true;
+	WinLoginOTP.needFocus = true;
+	_titleEl = null;
+	_desc1El = null;
+	_desc2El = null;
+	_timerLabelEl = null;
+	_timerValueEl = null;
+	_codeLabelEl = null;
+	_inputCode = null;
+	_btnConfirm = null;
+	_btnClose = null;
+	_timerId = null;
+	_deadline = 0;
+	_lastDisplayedSecond = -1;
+	_showingAlert = false;
+	_confirmSized = false;
+	/**
+	* Initialize component once
+	*/
+	WinLoginOTP.init = function init() {
+		const root = this.getRoot();
+		const container = root.querySelector("#WinLoginOTP");
+		const titlebar = root.querySelector(".titlebar");
+		this.draggable(titlebar);
+		_titleEl = root.querySelector(".titlebar .title");
+		_desc1El = root.querySelector(".desc1");
+		_desc2El = root.querySelector(".desc2");
+		_timerLabelEl = root.querySelector(".timer-label");
+		_timerValueEl = root.querySelector(".timer-value");
+		_codeLabelEl = root.querySelector(".code-label");
+		_inputCode = root.querySelector("input.otp-code");
+		_btnConfirm = root.querySelector(".btn.confirm");
+		_btnClose = root.querySelector(".titlebar .close");
+		if (container) container.addEventListener("contextmenu", (event) => {
+			event.preventDefault();
+		});
+		if (_inputCode) {
+			_inputCode.maxLength = 6;
+			_inputCode.addEventListener("mousedown", (event) => {
+				_inputCode.focus();
+				event.stopImmediatePropagation();
+			});
+		}
+		if (_btnConfirm) _btnConfirm.addEventListener("click", submit);
+		if (_btnClose) _btnClose.addEventListener("click", cancel);
+	};
+	/**
+	* Populate localized labels, reset input, and start 60-second timer on mount
+	*/
+	WinLoginOTP.onAppend = function onAppend() {
+		_showingAlert = false;
+		if (_titleEl) _titleEl.textContent = msg(MSI.MOTP, "OTP");
+		if (_desc1El) _desc1El.textContent = msg(MSI.DESCRIPTION_1, "Please enter your OTP code.");
+		if (_desc2El) _desc2El.textContent = msg(MSI.DESCRIPTION_2, "");
+		if (_timerLabelEl) _timerLabelEl.textContent = msg(MSI.INPUT_TIME, "Time Remaining");
+		if (_codeLabelEl) _codeLabelEl.textContent = msg(MSI.AUTH_CODE, "Auth Code");
+		if (_btnConfirm) _btnConfirm.textContent = msg(MSI.OK, "OK");
+		syncConfirmButtonSize();
+		WinLoginOTP.reset();
+		this.placeOnTop();
+	};
+	/**
+	* Cleanup timer and state when removed
+	*/
+	WinLoginOTP.onRemove = function onRemove() {
+		stopTimer();
+		_showingAlert = false;
+		if (_inputCode) _inputCode.value = "";
+	};
+	/**
+	* Clear input, focus it, and restart the 60-second countdown (UM_REFRESH)
+	*/
+	WinLoginOTP.reset = function reset() {
+		if (_inputCode) {
+			_inputCode.value = "";
+			_inputCode.focus();
+		}
+		startTimer();
+	};
+	/**
+	* Handle keyboard input (Enter to submit, Escape to cancel)
+	*
+	* @param {KeyboardEvent} event
+	* @return {boolean}
+	*/
+	WinLoginOTP.onKeyDown = function onKeyDown(event) {
+		if (!this._host || this._host.style.display === "none" || _showingAlert) return true;
+		switch (event.which) {
+			case KEYS.ENTER:
+				submit();
+				event.stopImmediatePropagation();
+				return false;
+			case KEYS.ESCAPE:
+				cancel();
+				event.stopImmediatePropagation();
+				return false;
+		}
+		if (this.isEditableFocused()) {
+			event.stopImmediatePropagation();
+			return true;
+		}
+		return true;
+	};
+	/**
+	* Callbacks to be assigned by LoginEngine
+	*/
+	WinLoginOTP.onSubmitRequest = function onSubmitRequest() {};
+	WinLoginOTP.onCancelRequest = function onCancelRequest() {};
+	WinLoginOTP.onTimeout = function onTimeout() {};
+	WinLoginOTP_default = UIManager.addComponent(WinLoginOTP);
+}));
 // src/UI/Components/WinLogin/WinLogin/WinLogin.html?raw
 var WinLogin_default$2;
 var init_WinLogin$3 = __esmMin((() => {
@@ -484064,17 +484333,32 @@ function sendOtpCode(otp) {
 	Network.sendPacket(pkt);
 }
 /**
-* Prompt user for 6-digit TOTP code via InputBox
+* Prompt user for 6-digit TOTP code via WinLoginOTP
 */
 function promptOtpCode() {
 	WinLoading.remove();
-	InputBox_default.append();
-	InputBox_default.setType("text", true);
-	InputBox_default.onSubmitRequest = (value) => {
-		InputBox_default.remove();
+	WinLoginOTP_default.onSubmitRequest = (value) => {
+		WinLoginOTP_default.remove();
 		WinLoading.append();
 		sendOtpCode(value);
 	};
+	WinLoginOTP_default.onCancelRequest = () => {
+		WinLoginOTP_default.remove();
+		Network.expectClose();
+		Network.close();
+		UIManager.removeComponents();
+		Controller.append();
+	};
+	WinLoginOTP_default.onTimeout = () => {
+		WinLoginOTP_default.remove();
+		Network.expectClose();
+		Network.close();
+		UIManager.showMessageBox(DB.getClientMessage("MSI_INPUT_TIME_EXCEEDED_SIGN_IN_AGAIN", 3350, "Input time exceeded. Please sign in again."), "ok", () => {
+			UIManager.removeComponents();
+			Controller.append();
+		}, true);
+	};
+	WinLoginOTP_default.append();
 }
 /**
 * Handle ROLA OTP Token / Challenge packet (0x0AE3)
@@ -484117,8 +484401,10 @@ function onOtpTokenReceived(pkt) {
 			promptOtpCode();
 		});
 		else promptOtpCode();
-	} else if (loginType === 300 || loginType === 500) UIManager.showMessageBox(loginType === 300 ? "OTP token malformed. Please try again." : "Wrong OTP code. Please try again.", "ok", () => promptOtpCode(), true);
-	else if (loginType === 600 || loginType === 900) {
+	} else if (loginType === 300 || loginType === 500) {
+		WinLoading.remove();
+		UIManager.showMessageBox(loginType === 300 ? "OTP token malformed. Please try again." : "Wrong OTP code. Please try again.", "ok", () => promptOtpCode(), true);
+	} else if (loginType === 600 || loginType === 900) {
 		const msg = loginType === 600 ? "Invalid username or password." : "You need to set up OTP (2FA) for this account before logging in.";
 		Network.expectClose();
 		Network.close();
@@ -484679,7 +484965,7 @@ var init_LoginEngine = __esmMin((() => {
 	init_spark_md5_min();
 	init_Rijndael();
 	init_TOTP();
-	init_InputBox();
+	init_WinLoginOTP();
 	init_WinLogin();
 	init_preload_helper();
 	WinLoading = WinPopup_default.clone("WinLoading");
@@ -484748,6 +485034,7 @@ var init_LoginEngine = __esmMin((() => {
 			Controller.onConnectionRequest = onConnectionRequest;
 			Controller.onExitRequest = onExitRequest;
 			Network.onDisconnect = () => {
+				WinLoginOTP_default.remove();
 				UIManager.showMessageBox(DB.getMessage(1), "ok", () => {
 					UIManager.removeComponents();
 					Controller.append();
