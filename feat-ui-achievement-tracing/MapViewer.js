@@ -250026,9 +250026,16 @@ var init_AchievementData = __esmMin((() => {
 		get(id) {
 			return this.achievements.get(Number(id)) || null;
 		}
-		/** The (group, sub) keys of a tab: one sub, or all of a group's when sub is -1 */
+		/**
+		* The (group, sub) keys of a tab: one sub, or all of a group's when sub is -1.
+		* A sub without achievements has no key: the client's groups[key] is then an
+		* empty list.
+		*/
 		_keys(group, sub) {
-			if (sub !== -1) return [group + ":" + sub];
+			if (sub !== -1) {
+				const key = group + ":" + sub;
+				return this.groups.has(key) ? [key] : [];
+			}
 			return [...this.groups.keys()].filter((key) => Number(key.split(":")[0]) === group);
 		}
 		/**
@@ -250220,10 +250227,17 @@ function createAchScrollBar(parent, onScroll) {
 	};
 	const onUp = () => {
 		drag = null;
-		window.removeEventListener("mousemove", onMove);
-		window.removeEventListener("mouseup", onUp);
+		canvas.removeEventListener("pointermove", onMove);
+		canvas.removeEventListener("pointerup", onUp);
+		canvas.removeEventListener("pointercancel", onUp);
 	};
 	canvas.addEventListener("mousedown", (event) => {
+		event.preventDefault();
+		event.stopPropagation();
+	});
+	canvas.style.touchAction = "none";
+	canvas.addEventListener("pointerdown", (event) => {
+		if (event.pointerType === "mouse" && event.button !== 0) return;
 		event.preventDefault();
 		event.stopPropagation();
 		const y = event.clientY - canvas.getBoundingClientRect().top;
@@ -250239,8 +250253,12 @@ function createAchScrollBar(parent, onScroll) {
 					pressY: y,
 					amount: 0
 				};
-				window.addEventListener("mousemove", onMove);
-				window.addEventListener("mouseup", onUp);
+				try {
+					canvas.setPointerCapture(event.pointerId);
+				} catch (_e) {}
+				canvas.addEventListener("pointermove", onMove);
+				canvas.addEventListener("pointerup", onUp);
+				canvas.addEventListener("pointercancel", onUp);
 				break;
 			case PART.DOWN_PAGE:
 				onScroll("pageDown", 0);
@@ -250274,6 +250292,39 @@ function createAchScrollBar(parent, onScroll) {
 			repaint();
 		}
 	};
+}
+/**
+* Touch swipes on `element` scroll it: `onRows(rows)` once per `rowHeight` px
+* the finger moves (up scrolls down, like a native list).
+*
+* @param {HTMLElement} element
+* @param {number} rowHeight
+* @param {function(number): number} onRows - answers how many rows it moved
+*/
+function attachSwipeScroll(element, rowHeight, onRows) {
+	let lastY = null;
+	let travel = 0;
+	element.addEventListener("touchstart", (event) => {
+		lastY = event.touches.length === 1 ? event.touches[0].clientY : null;
+		travel = 0;
+	}, { passive: true });
+	element.addEventListener("touchmove", (event) => {
+		if (lastY === null || event.touches.length !== 1) return;
+		const y = event.touches[0].clientY;
+		travel += lastY - y;
+		lastY = y;
+		const rows = Math.trunc(travel / rowHeight);
+		if (rows !== 0) {
+			travel -= rows * rowHeight;
+			onRows(rows);
+		}
+		event.preventDefault();
+	}, { passive: false });
+	const end = () => {
+		lastY = null;
+	};
+	element.addEventListener("touchend", end);
+	element.addEventListener("touchcancel", end);
 }
 var ACH_SCROLL_PART, PART, IMAGE_FILES, _images$3;
 var init_AchScrollBar = __esmMin((() => {
@@ -250529,12 +250580,14 @@ var init_Achievement$1 = __esmMin((() => {
 				event.preventDefault();
 				this.scrollTab("line", event.deltaY > 0 ? 1 : -1);
 			});
+			attachSwipeScroll(tab, TAB$1.SUB_HEIGHT, (rows) => this.scrollTab("line", rows));
 			const list = root.querySelector(".list");
 			list.addEventListener("mousedown", (event) => this.onListDown(event));
 			list.addEventListener("wheel", (event) => {
 				event.preventDefault();
 				if (this.ids.length > LIST.ROWS) this.scrollList("line", event.deltaY > 0 ? 3 : -3);
 			});
+			attachSwipeScroll(list, LIST.ROW_HEIGHT, (rows) => this.ids.length > LIST.ROWS ? this.scrollList("line", rows) : 0);
 		}
 		onAppend() {
 			this._host.style.left = Math.trunc((Renderer.width - 750) / 2) + "px";
@@ -250555,13 +250608,12 @@ var init_Achievement$1 = __esmMin((() => {
 		onShortCut(key) {
 			if (key.cmd === "TOGGLE") this.toggle();
 		}
-		/** CAchievementMgr, rebuilt when the table changes (another server) */
+		/** CAchievementMgr, rebuilt when the table is cleared or loaded again (another server) */
 		getTable() {
-			const rows = DB.getAchievementTable();
-			if (!this.table || this._tableSource !== rows || this._tableSize !== Object.keys(rows).length) {
-				this.table = new AchievementTable$1(rows);
-				this._tableSource = rows;
-				this._tableSize = Object.keys(rows).length;
+			const version = DB.getAchievementTableVersion();
+			if (!this.table || this._tableVersion !== version) {
+				this.table = new AchievementTable$1(DB.getAchievementTable());
+				this._tableVersion = version;
 			}
 			return this.table;
 		}
@@ -250614,6 +250666,12 @@ var init_Achievement$1 = __esmMin((() => {
 			if (!tab) return;
 			this.selectTab(tab.group, tab.sub);
 			let index = this.ids.indexOf(Number(id));
+			if (index === -1 && this.mode !== LIST_MODE.ALL) {
+				this.mode = LIST_MODE.ALL;
+				this.setAchievements();
+				this.refresh();
+				index = this.ids.indexOf(Number(id));
+			}
 			if (index === -1) index = this.ids.length;
 			this.selectedIndex = index;
 			if (index < LIST.ROWS) this.firstRow = 0;
@@ -376655,6 +376713,7 @@ function resetSystemData() {
 		for (const key of Object.keys(table)) delete table[key];
 		if (Array.isArray(table)) table.length = 0;
 	}
+	achievementTableVersion++;
 }
 function hasMessageNames() {
 	for (const name in MsgStringNames) if (name) return true;
@@ -376670,7 +376729,10 @@ function setScreamRow(index, value) {
 	ScreamTable[index] = value;
 }
 function mergeAchievements(rows) {
-	if (rows) Object.assign(AchievementTable, rows);
+	if (rows) {
+		Object.assign(AchievementTable, rows);
+		achievementTableVersion++;
+	}
 }
 function getRandomJoke() {
 	return JokeTable[Math.round(Math.random() * (JokeTable.length - 1))];
@@ -376993,6 +377055,9 @@ function createSystemDatabase(DB, getUserCharpage) {
 		static getAchievementTable() {
 			return AchievementTable;
 		}
+		static getAchievementTableVersion() {
+			return achievementTableVersion;
+		}
 		static getTitleString(titleID) {
 			return TitleTable[titleID] || "";
 		}
@@ -377072,7 +377137,7 @@ function createSystemDatabase(DB, getUserCharpage) {
 		loadCashShopBanner
 	};
 }
-var SYSTEM_LUA_PARSER_VERSION, MsgStringTable, MsgStringNames, JokeTable, ScreamTable, CheckAttendanceTable, QuestInfo, TitleTable, ReputeGroup, ReputeInfo, AchievementTable, MsgEmotionCSV, CashShopBannerTable, effectJokeResolver, effectScreamResolver;
+var SYSTEM_LUA_PARSER_VERSION, MsgStringTable, MsgStringNames, JokeTable, ScreamTable, CheckAttendanceTable, QuestInfo, TitleTable, ReputeGroup, ReputeInfo, AchievementTable, achievementTableVersion, MsgEmotionCSV, CashShopBannerTable, effectJokeResolver, effectScreamResolver;
 var init_SystemDatabase = __esmMin((() => {
 	init_CodepageManager();
 	init_LuaRuntime();
@@ -377092,6 +377157,7 @@ var init_SystemDatabase = __esmMin((() => {
 	ReputeGroup = {};
 	ReputeInfo = {};
 	AchievementTable = {};
+	achievementTableVersion = 0;
 	MsgEmotionCSV = {};
 	CashShopBannerTable = [];
 	effectJokeResolver = getRandomJoke;
@@ -437408,6 +437474,9 @@ var init_DBManager = __esmMin((() => {
 		}
 		static getAchievementTable() {
 			return systemDatabase.SystemDatabase.getAchievementTable(...arguments);
+		}
+		static getAchievementTableVersion() {
+			return systemDatabase.SystemDatabase.getAchievementTableVersion(...arguments);
 		}
 		static getTitleString(titleID) {
 			return systemDatabase.SystemDatabase.getTitleString(...arguments);
