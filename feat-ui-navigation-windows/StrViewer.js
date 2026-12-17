@@ -226544,6 +226544,31 @@ function sameMapRouteResult(path, isNpc) {
 	if (!path || !path.length) return ROUTE_RESULT.FAIL_ROUTE;
 	return isNpc ? ROUTE_RESULT.NPC_TO_MAP_SUCCESS : ROUTE_RESULT.SAME_TARGET;
 }
+/**
+* The cell a guide arrives at: /navi map -1 -1 arrives at the centre cell found
+* on the map once it is loaded (none before)
+*
+* @param {{x: number, y: number, centreCell?: {x: number, y: number}}} target
+* @return {?{x: number, y: number}}
+*/
+function arrivalCell(target) {
+	if (isMapCentreRequest(target.x, target.y)) return target.centreCell || null;
+	return {
+		x: target.x,
+		y: target.y
+	};
+}
+/**
+* Whether a cell is the arrival cell or next to it (the client's
+* NAVIGATION_RESULT_HERE test)
+*
+* @param {{x: number, y: number}} position
+* @param {?{x: number, y: number}} cell
+* @return {boolean}
+*/
+function isAtCell(position, cell) {
+	return !!cell && Math.abs(position.x - cell.x) <= 1 && Math.abs(position.y - cell.y) <= 1;
+}
 var TARGET$3, SEARCH, MSI$19, ROUTE_RESULT, MAP_ONLY_CELL, ROUTE_SCALE, ELEMENT_MESSAGE, RACE_MESSAGE;
 var init_NavigationWindowModel = __esmMin((() => {
 	TARGET$3 = {
@@ -228262,7 +228287,7 @@ var init_Navigation = __esmMin((() => {
 		const currentMap = getCurrentMap();
 		const currentPos = getPlayerPosition();
 		if (currentMap && (!_mapData || _mapData.map !== currentMap)) this.loadMap(currentMap);
-		if (_finalTargetData && !_finalTargetData.mapOnly && currentMap === _finalTargetData.map && Math.abs(currentPos.x - _finalTargetData.x) <= 1 && Math.abs(currentPos.y - _finalTargetData.y) <= 1) this.clear();
+		if (_finalTargetData && !_finalTargetData.mapOnly && currentMap === _finalTargetData.map && isAtCell(currentPos, arrivalCell(_finalTargetData))) this.clear();
 		if (_path && _path.length > 1) updateWorldFootsteps();
 		if (_finalTargetData && !_pathUpdateLock) this.ensureNavigationSegment(currentMap, currentPos);
 		if (hostDisplay === "none" || _isMinimized || _displayMode !== DISPLAY.ROUTE || !_ctx$1) return;
@@ -228514,6 +228539,20 @@ var init_Navigation = __esmMin((() => {
 								x,
 								y
 							};
+						}
+					}
+					if (walkableCell && _finalTargetData && normalizeMapName(target.map) === _finalTargetData.map) {
+						_finalTargetData.centreCell = walkableCell;
+						if (isAtCell({
+							x: Math.floor(Number(options.startX)),
+							y: Math.floor(Number(options.startY))
+						}, walkableCell)) {
+							if (_pendingSameMapResult !== null) {
+								_pendingSameMapResult = null;
+								printRouteResult(ROUTE_RESULT.HERE);
+							}
+							this.clear();
+							return;
 						}
 					}
 				} else walkableCell = this.findClosestWalkableCell(target.x, target.y);
@@ -277334,6 +277373,10 @@ var init_ProcessCommand = __esmMin((() => {
 					const target = naviCommandTarget(parseInt(matches[2], 10), parseInt(matches[3], 10));
 					if (!target) return;
 					Navigation_default.append();
+					if (target.mapOnly) {
+						Navigation_default.navigateToMap(matches[1]);
+						return;
+					}
 					Navigation_default.navigateTo({
 						startMap: MapRenderer.currentMap,
 						startX: SessionStorage_default.Entity.position[0] | 0,
@@ -277341,8 +277384,7 @@ var init_ProcessCommand = __esmMin((() => {
 						endMap: matches[1],
 						endX: target.x,
 						endY: target.y,
-						mapOnly: target.mapOnly,
-						displayName: target.mapOnly ? matches[1] : matches[1] + " (" + matches[2] + ", " + matches[3] + ")"
+						displayName: matches[1] + " (" + matches[2] + ", " + matches[3] + ")"
 					});
 					return;
 				}
