@@ -337,6 +337,12 @@ export function buildNodePaths(states, searchType) {
 			return;
 		}
 		const path = findNodePath(paths, states, index);
+		// A monster listed only because its map matched belongs under that map.
+		// With no map group (the Mob filter) the client lists it alone, though
+		// its name matches nothing searched; it is left out here.
+		if (path === -1 && state.type === TARGET.MOB && state.cellX === -1000 && state.cellY === -1000) {
+			return;
+		}
 		if (path === -1) {
 			paths.push([index]);
 		} else {

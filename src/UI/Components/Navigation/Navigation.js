@@ -2260,7 +2260,8 @@ Navigation.clear = function clear() {
 };
 
 /**
- * The Move button (the Private Airship) works while there is a target
+ * The Move button (the Private Airship), on the search view only
+ * (LayoutWithDetails), works on the entry shown there
  */
 Navigation.updateAirshipButton = function updateAirshipButton() {
 	const root = Navigation.getRoot && Navigation.getRoot();
@@ -2270,11 +2271,13 @@ Navigation.updateAirshipButton = function updateAirshipButton() {
 	}
 	const supported = PACKETVER.value >= PRIVATE_AIRSHIP_PACKETVER;
 	button.style.display = supported ? '' : 'none';
-	button.classList.toggle('disabled', !_currentState && !_finalTargetData);
+	button.classList.toggle('disabled', !_currentState);
 };
 
 /**
- * Move button: fly to the shown entry's map, or the target's, with the Private Airship
+ * Move button: fly to the shown entry's map with the Private Airship
+ * (GetCurrentTargetName). With nothing chosen there is nowhere to fly: a
+ * route already set is not the search's answer.
  */
 Navigation.onAirshipMove = function onAirshipMove() {
 	if (PACKETVER.value < PRIVATE_AIRSHIP_PACKETVER) {
@@ -2283,13 +2286,6 @@ Navigation.onAirshipMove = function onAirshipMove() {
 	const destination = stateDestination(_currentState);
 	if (destination) {
 		PrivateAirship.open({ targetMap: destination.map, toNpc: !!destination.isNpc });
-		return;
-	}
-	if (_finalTargetData) {
-		PrivateAirship.open({
-			targetMap: _finalTargetData.airshipMap || _finalTargetData.map,
-			toNpc: !!_finalTargetData.isNpc
-		});
 	}
 };
 
