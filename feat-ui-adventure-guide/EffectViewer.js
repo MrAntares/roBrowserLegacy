@@ -225940,6 +225940,7 @@ function buildNodePaths(states, searchType) {
 		if (searchType !== SEARCH.ALL && state.type !== searchType) return;
 		if (state.type === TARGET$3.MAP) return;
 		const path = findNodePath(paths, states, index);
+		if (path === -1 && state.type === TARGET$3.MOB && state.cellX === -1e3 && state.cellY === -1e3) return;
 		if (path === -1) paths.push([index]);
 		else paths[path].push(index);
 	});
@@ -227836,7 +227837,8 @@ var init_Navigation = __esmMin((() => {
 		this.updateAirshipButton();
 	};
 	/**
-	* The Move button (the Private Airship) works while there is a target
+	* The Move button (the Private Airship), on the search view only
+	* (LayoutWithDetails), works on the entry shown there
 	*/
 	Navigation.updateAirshipButton = function updateAirshipButton() {
 		const root = Navigation.getRoot && Navigation.getRoot();
@@ -227844,24 +227846,19 @@ var init_Navigation = __esmMin((() => {
 		if (!button) return;
 		const supported = PacketVerManager_default.value >= PRIVATE_AIRSHIP_PACKETVER;
 		button.style.display = supported ? "" : "none";
-		button.classList.toggle("disabled", !_currentState && !_finalTargetData);
+		button.classList.toggle("disabled", !_currentState);
 	};
 	/**
-	* Move button: fly to the shown entry's map, or the target's, with the Private Airship
+	* Move button: fly to the shown entry's map with the Private Airship
+	* (GetCurrentTargetName). With nothing chosen there is nowhere to fly: a
+	* route already set is not the search's answer.
 	*/
 	Navigation.onAirshipMove = function onAirshipMove() {
 		if (PacketVerManager_default.value < PRIVATE_AIRSHIP_PACKETVER) return;
 		const destination = stateDestination(_currentState);
-		if (destination) {
-			PrivateAirship_default.open({
-				targetMap: destination.map,
-				toNpc: !!destination.isNpc
-			});
-			return;
-		}
-		if (_finalTargetData) PrivateAirship_default.open({
-			targetMap: _finalTargetData.airshipMap || _finalTargetData.map,
-			toNpc: !!_finalTargetData.isNpc
+		if (destination) PrivateAirship_default.open({
+			targetMap: destination.map,
+			toNpc: !!destination.isNpc
 		});
 	};
 	Navigation.clearPath = function clearPath() {
