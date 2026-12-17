@@ -256840,7 +256840,9 @@ function createBasicInfo(config) {
 			case "repute":
 				Reputation_default.toggle();
 				break;
-			case "battle": if (PacketVerManager_default.value >= 20111004) EntryQueue_default.toggle();
+			case "battle":
+				if (PacketVerManager_default.value >= 20111004) EntryQueue_default.toggle();
+				break;
 			case "tipbox":
 				TipBox_default.toggle();
 				break;
