@@ -250691,9 +250691,24 @@ var init_Achievement$1 = __esmMin((() => {
 			this.paintView();
 			this.paintSummary();
 		}
-		/** Kept for the engine, which calls it after the achievement packets */
+		/**
+		* After the achievement packets (the engine's UM_REFRESH)
+		*
+		* Not copied from the client: it only repaints, so the list keeps the order
+		* and rows it had when the tab was chosen; a claimed reward stays under
+		* Incomplete and a new completion stays down the list. The list is ordered
+		* again here, keeping the achievement on view and the scroll position.
+		*/
 		updateHeaderAndView() {
+			if (this.__active && this.group !== 0) this.reorderAchievements();
 			this.refresh();
+		}
+		/** SetAchievements again, without moving the view or the scroll bar */
+		reorderAchievements() {
+			const table = this.getTable();
+			this.ids = listOrder(table.groupAchievements(this.group, this.sub), table, this.records(), this.mode);
+			this.selectedIndex = this.viewId !== -1 ? this.ids.indexOf(this.viewId) : -1;
+			this.updateListScroll();
 		}
 		/**
 		* UIAchievementWnd::SelectAchievement: its tab, then its row
