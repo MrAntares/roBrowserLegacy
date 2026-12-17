@@ -16420,6 +16420,30 @@ PACKET.ZC.CONFIG_INFO_ALL = function PACKET_ZC_CONFIG_INFO_ALL(fp, end) {
 };
 PACKET.ZC.CONFIG_INFO_ALL.size = 10;
 
+// 0xbf3: the completion of quests the adventure guide shows (CRenewQuestMgr::SendQuestStatusRequest)
+PACKET.CZ.QUEST_STATUS_REQ = function PACKET_CZ_QUEST_STATUS_REQ() {
+	this.questIds = [];
+};
+PACKET.CZ.QUEST_STATUS_REQ.prototype.build = function () {
+	const pkt_len = 4 + this.questIds.length * 4;
+	const pkt = new BinaryWriter(pkt_len);
+	pkt.writeShort(0xbf3);
+	pkt.writeShort(pkt_len);
+	for (const id of this.questIds) {
+		pkt.writeULong(id);
+	}
+	return pkt;
+};
+
+// 0xbf4: {questId, state} each, 1 being completed (CGameMode::ReceiveQuestStates)
+PACKET.ZC.QUEST_STATUS_LIST = function PACKET_ZC_QUEST_STATUS_LIST(fp, end) {
+	this.states = [];
+	while (end - fp.tell() >= 5) {
+		this.states.push({ questId: fp.readULong(), state: fp.readUChar() });
+	}
+};
+PACKET.ZC.QUEST_STATUS_LIST.size = -1;
+
 /**
  * Export
  */

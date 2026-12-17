@@ -471,6 +471,30 @@ const RACE_MESSAGE = {
 };
 
 /**
+ * A mob's element and its level, race and size, and "boss" for a boss
+ * (CNavigationManager::GetMobInfo's attributes: element << 16, size << 8, race)
+ *
+ * @param {Object} mob - a Navi_Mob object
+ * @param {function(number): string} getMessage
+ * @return {Array<{text: string, boss?: boolean}>}
+ */
+export function mobAttributeLines(mob, getMessage) {
+	const attributes = mob.y;
+	const property = (attributes >>> 16) & 0xff;
+	const element = property % 10;
+	const lines = [
+		{ text: formatNumber(getMessage(ELEMENT_MESSAGE[element] || MSI.PROPERTY0), Math.floor(property / 20)) },
+		{ text: getMessage(RACE_MESSAGE[attributes & 0xff] || MSI.RACE0) }
+	];
+	const size = attributes & 0xff00;
+	lines.push({ text: getMessage(size === 0x100 ? MSI.SCALE1 : size === 0x200 ? MSI.SCALE1 + 1 : MSI.SCALE1 + 2) });
+	if (mob.type === BOSS_MOB_TYPE) {
+		lines.push({ text: getMessage(MSI.BOSS), boss: true });
+	}
+	return lines;
+}
+
+/**
  * BuildTargetRouteLines: the selected target's text beside its picture.
  *
  * @param {Object} state
@@ -494,21 +518,12 @@ export function targetLines(state, getMessage) {
 		const lines = wrappedLines(141, 46, mob.name);
 		lines.push({ x: 142, y: 77, text: 'Lv. ' + mob.x });
 
-		const attributes = mob.y;
-		const property = (attributes >>> 16) & 0xff;
-		const element = property % 10;
-		const message = ELEMENT_MESSAGE[element] || MSI.PROPERTY0;
-		lines.push({ x: 142, y: 93, text: formatNumber(getMessage(message), Math.floor(property / 20)) });
-		lines.push({ x: 142, y: 109, text: getMessage(RACE_MESSAGE[attributes & 0xff] || MSI.RACE0) });
-
-		const size = attributes & 0xff00;
-		lines.push({
-			x: 142,
-			y: 125,
-			text: getMessage(size === 0x100 ? MSI.SCALE1 : size === 0x200 ? MSI.SCALE1 + 1 : MSI.SCALE1 + 2)
-		});
-		if (mob.type === BOSS_MOB_TYPE) {
-			lines.push({ x: 142, y: 149, text: getMessage(MSI.BOSS), boss: true });
+		const [property, race, size, boss] = mobAttributeLines(mob, getMessage);
+		lines.push({ x: 142, y: 93, text: property.text });
+		lines.push({ x: 142, y: 109, text: race.text });
+		lines.push({ x: 142, y: 125, text: size.text });
+		if (boss) {
+			lines.push({ x: 142, y: 149, text: boss.text, boss: true });
 		}
 		return lines;
 	}

@@ -41,6 +41,7 @@ import Achievement from 'UI/Components/Achievement/Achievement.js';
 import Reputation from 'UI/Components/Reputation/Reputation.js';
 import TipBox from 'UI/Components/TipBox/TipBox.js';
 import AdventurerAgency from 'UI/Components/AdventurerAgency/AdventurerAgency.js';
+import AdventureGuide from 'UI/Components/AdventureGuide/AdventureGuide.js';
 
 export function createBasicInfo(config) {
 	const {
@@ -166,6 +167,9 @@ export function createBasicInfo(config) {
 					AdventurerAgency.toggle();
 				}
 				break;
+			case 'adventureguide':
+				AdventureGuide.toggle();
+				break;
 		}
 	}
 
@@ -288,6 +292,17 @@ export function createBasicInfo(config) {
 				el.style.display = 'none';
 			}
 		});
+
+		// The client has the button when its data has a guide (CAdventureGuideMgr::Create)
+		const guideButton = root.querySelector('#adventureguide');
+		if (guideButton) {
+			guideButton.style.display = 'none';
+			AdventureGuide.hasGuide().then(found => {
+				if (found && !hidden.includes('adventureguide')) {
+					guideButton.style.display = '';
+				}
+			});
+		}
 	};
 
 	/**
