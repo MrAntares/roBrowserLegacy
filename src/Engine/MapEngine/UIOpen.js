@@ -21,6 +21,7 @@ import EnchantUI from 'UI/Components/Enchant/Enchant.js';
 import NpcBox from 'UI/Components/NpcBox/NpcBox.js';
 import NpcMenu from 'UI/Components/NpcMenu/NpcMenu.js';
 import StylingShop from 'UI/Components/StylingShop/StylingShop.js';
+import DressRoom from 'UI/Components/DressRoom/DressRoom.js';
 
 /**
  * Received data and request to open a specific UI
@@ -91,10 +92,18 @@ function onStyleChangeResult(pkt) {
 }
 
 /**
+ * CGameMode's ZC_DRESSROOM_OPEN: the dress room (script command opendressroom)
+ */
+function onDressRoomOpen() {
+	DressRoom.open();
+}
+
+/**
  * Initialize
  */
 export default function MainEngine() {
 	Network.hookPacket(PACKET.ZC.UI_OPEN, onUIOpen);
 	Network.hookPacket(PACKET.ZC.UI_OPEN_V3, onUIOpen);
 	Network.hookPacket(PACKET.ZC.STYLE_CHANGE_RES, onStyleChangeResult);
+	Network.hookPacket(PACKET.ZC.DRESSROOM_OPEN, onDressRoomOpen);
 }
