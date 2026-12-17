@@ -1,0 +1,223 @@
+/*
+ * What the agency's windows share: their bitmap background (title bar and
+ * button bar included), the title and close button DrawTitleBar and
+ * AddBigCloseButton add, and the controls of AgencyWidgets.js.
+ */
+:host {
+	top: 0;
+	left: 0;
+}
+
+.agency {
+	position: relative;
+	/* "Gulim" text, which an English client draws in Arial */
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	color: black;
+	user-select: none;
+	background-repeat: no-repeat;
+}
+
+/* DrawTitleBar: the title at (18, 0); AddBigCloseButton: close at the right */
+.agency .titlebar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	height: 17px;
+}
+.agency .titlebar .title {
+	position: absolute;
+	left: 18px;
+	top: 0;
+	right: 16px;
+	height: 17px;
+	line-height: 19px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-shadow: 1px 1px white;
+	pointer-events: none;
+}
+.agency .titlebar .close {
+	position: absolute;
+	right: 3px;
+	top: 3px;
+	width: 11px;
+	height: 11px;
+	border: none;
+	background-color: transparent;
+}
+
+/* UIStaticText / DrawTextAt: text whose top is at y */
+.agency .text {
+	position: absolute;
+	height: 15px;
+	line-height: 15px;
+	white-space: nowrap;
+	overflow: hidden;
+}
+.agency .text.shadow {
+	text-shadow: 1px 1px #e7e7e7;
+}
+
+/* UIEditCtrl2: a plain box of colour, the text in black */
+.agency input.edit {
+	position: absolute;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0 0 0 2px;
+	border: none;
+	outline: none;
+	font: inherit;
+	color: black;
+	line-height: 14px;
+	user-select: text;
+}
+.agency input.edit::placeholder {
+	color: #646464;
+	opacity: 1;
+}
+
+/* A button drawn from a bitmap per state */
+.agency .bmp {
+	position: absolute;
+	background-repeat: no-repeat;
+	cursor: pointer;
+}
+.agency .bmp.disabled {
+	cursor: default;
+}
+
+/* UIBmpTextButton's label and UIBasicButton's: centred, black over a lighter
+   copy one pixel down and right; white over black when hovered; grey when
+   disabled */
+.agency .label {
+	position: absolute;
+	left: 50%;
+	top: 0;
+	transform: translateX(-50%);
+	white-space: nowrap;
+	text-shadow: 1px 1px #d7d7d7;
+	pointer-events: none;
+}
+.agency .hover > .label {
+	text-shadow: -1px -1px white;
+	transform: translate(calc(1px - 50%), 1px);
+}
+.agency .down > .label {
+	text-shadow: 1px 1px #c7a796;
+}
+.agency .disabled > .label {
+	color: #6f6f6f;
+	text-shadow: 1px 1px #e2e2e2;
+}
+
+/* UIBasicButton: btn_<state>_left, _mid tiled, _right, 20 high */
+.agency .basic {
+	position: absolute;
+	height: 20px;
+	cursor: pointer;
+}
+.agency .basic .face {
+	position: absolute;
+	inset: 0;
+	background-repeat: no-repeat, no-repeat, repeat-x;
+	background-position:
+		left top,
+		right top,
+		6px top;
+	background-size:
+		6px 20px,
+		6px 20px,
+		calc(100% - 12px) 20px;
+}
+.agency .basic .label {
+	height: 20px;
+	line-height: 20px;
+}
+.agency .basic.disabled {
+	cursor: default;
+}
+.agency .hidden {
+	display: none !important;
+}
+
+/* UIJobSlotButton: a role, 16x16 */
+.agency .role {
+	position: absolute;
+	width: 16px;
+	height: 16px;
+	background-repeat: no-repeat;
+}
+
+/* UIComboBoxDef2Wnd: the choice at (2, 3), btn_dropdown at the right, the
+   list of 18px rows dropped under it */
+.agency .combo {
+	position: absolute;
+	height: 18px;
+}
+.agency .combo .label {
+	left: 2px;
+	top: 3px;
+	transform: none;
+	height: 12px;
+	line-height: 14px;
+	text-shadow: 1px 1px #e7e7e7;
+}
+.agency .combo .arrow {
+	right: 0;
+	top: 0;
+	width: 18px;
+	height: 18px;
+}
+.agency .combo .options {
+	display: none;
+	position: absolute;
+	left: 0;
+	top: 18px;
+	right: 0;
+	z-index: 10;
+	border: 1px solid #7b9cd6;
+	background: white;
+}
+.agency .combo.open .options {
+	display: block;
+}
+.agency .combo .option {
+	height: 18px;
+	line-height: 19px;
+	padding-left: 2px;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.agency .combo .option.selected,
+.agency .combo .option:hover {
+	background: #c6d6ff;
+}
+
+/* The warning under the forms: red, 11px, 12px apart */
+.agency .warning {
+	position: absolute;
+	left: 9px;
+	top: 136px;
+	width: 202px;
+	color: red;
+	font-size: 11px;
+	line-height: 12px;
+}
+
+/* SetTooltip */
+.agency .overlay {
+	position: absolute;
+	display: none;
+	white-space: nowrap;
+	z-index: 900;
+	height: 15px;
+	line-height: 15px;
+	border-radius: 3px;
+	padding: 4px;
+	background: rgba(0, 0, 0, 0.7);
+	color: white;
+	text-shadow: 1px 1px black;
+	pointer-events: none;
+}
