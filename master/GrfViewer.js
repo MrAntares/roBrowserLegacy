@@ -79422,7 +79422,7 @@ function attachButtonTooltip(button, text) {
 * @param {?object} key - {key, alt, ctrl, shift}
 * @return {string}
 */
-function comboOf(key) {
+function comboOf$1(key) {
 	return key && key.key ? `${key.key}-${!!key.alt}-${!!key.ctrl}-${!!key.shift}` : "";
 }
 /**
@@ -79438,9 +79438,9 @@ function shortcutText(component, cmd) {
 		if (!shortcut || shortcut.component !== component || shortcut.cmd !== cmd) continue;
 		const key = shortcut.cust || shortcut.init;
 		if (!key) return "";
-		const combo = comboOf(key);
+		const combo = comboOf$1(key);
 		let owner = null;
-		for (const other of shortcuts) if (other && comboOf(other.cust || other.init) === combo) owner = other;
+		for (const other of shortcuts) if (other && comboOf$1(other.cust || other.init) === combo) owner = other;
 		if (owner && (owner.component !== component || owner.cmd !== cmd)) return "";
 		const name = KEYS.toReadableKey(parseInt(key.key, 10));
 		if (!name) return "";
@@ -228417,7 +228417,7 @@ function isPending() {
 * @param {number} id
 * @return {string}
 */
-function message$3(id) {
+function message$4(id) {
 	return stripColorCodes(DB.getMessage(id, FALLBACK[id] || ""));
 }
 /**
@@ -228558,8 +228558,8 @@ var init_PrivateAirship = __esmMin((() => {
 		this.append();
 		const failed = this.precheck(_targetMap);
 		this.buildItems(!failed);
-		if (failed) this.setNotice(message$3(failed));
-		else if (options && options.toNpc) this.setNotice(message$3(MSG$1.NPC_RANDOM_CELL));
+		if (failed) this.setNotice(message$4(failed));
+		else if (options && options.toNpc) this.setNotice(message$4(MSG$1.NPC_RANDOM_CELL));
 		else this.setNotice("");
 	};
 	/**
@@ -228580,7 +228580,7 @@ var init_PrivateAirship = __esmMin((() => {
 			const button = document.createElement("div");
 			button.className = "item" + (enabled ? "" : " disabled");
 			button.style.top = `${row * ITEM_ROW_HEIGHT}px`;
-			button.textContent = message$3(MSG$1.USE_ITEM).replace("%s", name);
+			button.textContent = message$4(MSG$1.USE_ITEM).replace("%s", name);
 			button.dataset.itemId = String(itemId);
 			button.addEventListener("click", () => this.pay(itemId));
 			list.appendChild(button);
@@ -228608,7 +228608,7 @@ var init_PrivateAirship = __esmMin((() => {
 	PrivateAirship.pay = function pay(itemId) {
 		if (isPending() || !_targetMap) return;
 		if (itemId === NYANGVINE_FRUIT) {
-			UIManager.showPromptBox(message$3(MSG$1.NYANGVINE_NO_REFUND), "ok", "cancel", () => PrivateAirship.sendRequest(itemId));
+			UIManager.showPromptBox(message$4(MSG$1.NYANGVINE_NO_REFUND), "ok", "cancel", () => PrivateAirship.sendRequest(itemId));
 			return;
 		}
 		this.sendRequest(itemId);
@@ -228641,7 +228641,7 @@ var init_PrivateAirship = __esmMin((() => {
 			PrivateAirship.remove();
 			return;
 		}
-		PrivateAirship.setNotice(message$3(RESULT_MESSAGE[pkt.result] || MSG$1.TRY_AGAIN));
+		PrivateAirship.setNotice(message$4(RESULT_MESSAGE[pkt.result] || MSG$1.TRY_AGAIN));
 	};
 	/**
 	* Packet Hooks to functions
@@ -235305,7 +235305,7 @@ function textWidth$1(text, size = 12) {
 * @param {string} [fallback]
 * @return {string}
 */
-function message$2(id, fallback) {
+function message$3(id, fallback) {
 	return DB.getMessage(id, fallback).replace(/\\'/g, "'");
 }
 /**
@@ -235442,7 +235442,7 @@ function jobSlot(element, role, selected) {
 		button.setImages(images());
 	});
 	element.title = "";
-	element.dataset.tooltip = message$2(role.msg);
+	element.dataset.tooltip = message$3(role.msg);
 	return {
 		selected: () => on,
 		setSelected(value) {
@@ -235458,7 +235458,7 @@ function jobSlot(element, role, selected) {
 * @return {string}
 */
 function purposeName(type) {
-	return PURPOSES[type] ? message$2(PURPOSES[type]) : "";
+	return PURPOSES[type] ? message$3(PURPOSES[type]) : "";
 }
 /**
 * UIComboBoxDef2Wnd: the chosen purpose, btn_dropdown at its right, and the
@@ -235477,7 +235477,7 @@ function comboBox(element, onSelect) {
 	PURPOSES.forEach((msg, index) => {
 		const option = document.createElement("div");
 		option.className = "option";
-		option.textContent = message$2(msg);
+		option.textContent = message$3(msg);
 		option.addEventListener("mousedown", (event) => event.stopPropagation());
 		option.addEventListener("mouseup", (event) => {
 			if (event.button === 0) {
@@ -235495,7 +235495,7 @@ function comboBox(element, onSelect) {
 	const combo = {
 		select(index) {
 			selected = index;
-			label.textContent = message$2(PURPOSES[index]);
+			label.textContent = message$3(PURPOSES[index]);
 			element.classList.remove("open");
 			options.querySelectorAll(".option").forEach((option, i) => option.classList.toggle("selected", i === index));
 		},
@@ -235581,7 +235581,7 @@ function wrapText(text, width) {
 */
 function fillWarning(element) {
 	element.textContent = "";
-	wrapText(message$2(3370), 40).forEach((line) => {
+	wrapText(message$3(3370), 40).forEach((line) => {
 		const div = document.createElement("div");
 		div.textContent = line;
 		element.appendChild(div);
@@ -235659,7 +235659,7 @@ function resetButton(element) {
 	element.replaceWith(copy);
 	return copy;
 }
-var MSI$11, AgencyRegister, _controls$1, _position$4, AgencyRegister_default;
+var MSI$12, AgencyRegister, _controls$1, _position$4, AgencyRegister_default;
 var init_AgencyRegister = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -235672,7 +235672,7 @@ var init_AgencyRegister = __esmMin((() => {
 	init_AgencyRegister$2();
 	init_AgencyCommon();
 	init_AgencyRegister$1();
-	MSI$11 = {
+	MSI$12 = {
 		LEVEL: 408,
 		JOB: 504,
 		REGISTER_ADVENTURER_AGENCY: 3356,
@@ -235694,14 +235694,14 @@ var init_AgencyRegister = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyRegister");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$2(MSI$11.REGISTER_ADVENTURER_AGENCY);
+		root.querySelector(".title").textContent = message$3(MSI$12.REGISTER_ADVENTURER_AGENCY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$2(MSI$11.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$2(MSI$11.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$2(MSI$11.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$2(MSI$11.JOB);
-		root.querySelector(".memoLabel").textContent = message$2(MSI$11.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$3(MSI$12.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$3(MSI$12.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$3(MSI$12.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$3(MSI$12.JOB);
+		root.querySelector(".memoLabel").textContent = message$3(MSI$12.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll("input").forEach((input) => {
 			input.addEventListener("mousedown", (event) => event.stopPropagation());
@@ -235747,7 +235747,7 @@ var init_AgencyRegister = __esmMin((() => {
 		_controls$1.types.select(0);
 		_controls$1.roles.forEach((role) => role.setSelected(true));
 		const registered = AgencyService.registered;
-		this.button = basicButton(resetButton(root.querySelector(".register")), message$2(registered ? MSI$11.ADVEN_REWRITE : MSI$11.ADVEN_REGISTER), null, () => this.submit());
+		this.button = basicButton(resetButton(root.querySelector(".register")), message$3(registered ? MSI$12.ADVEN_REWRITE : MSI$12.ADVEN_REGISTER), null, () => this.submit());
 		if (info) {
 			_controls$1.roles.forEach((role, index) => role.setSelected(info[ROLES[index].key]));
 			root.querySelector(".minimum").value = String(info.minimumLevel);
@@ -235764,7 +235764,7 @@ var init_AgencyRegister = __esmMin((() => {
 	AgencyRegister.submit = function submit() {
 		const root = this.getRoot();
 		if (!(SessionStorage_default.hasParty && SessionStorage_default.isPartyLeader)) {
-			ChatBox_default.addText(message$2(MSI$11.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$3(MSI$12.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			this.remove();
 			return;
 		}
@@ -235774,7 +235774,7 @@ var init_AgencyRegister = __esmMin((() => {
 		if (!isDigits(minimum.value)) minimum.value = low;
 		if (!isDigits(maximum.value)) maximum.value = high;
 		if (Number(minimum.value) > Number(maximum.value)) {
-			ChatBox_default.addText(message$2(MSI$11.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$3(MSI$12.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			return;
 		}
 		const info = {
@@ -235790,10 +235790,10 @@ var init_AgencyRegister = __esmMin((() => {
 		};
 		AgencyService.requestRegistration(info).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$2(MSI$11.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$3(MSI$12.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$2(MSI$11.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$3(MSI$12.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			const board = UIManager.getComponent("AdventurerAgency");
 			if (board.__active) board.refresh();
 			else board.open();
@@ -235834,7 +235834,7 @@ var init_AgencyApply$1 = __esmMin((() => {
 	AgencyApply_default$1 = "/*\r\n * UIApplyForPartyWnd: 220x190 on bg_agency_register, drawn by Paint.\r\n */\r\n#AgencyApply {\r\n	width: 220px;\r\n	height: 190px;\r\n}\r\n\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .leader {\r\n	top: 25px;\r\n}\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .levels {\r\n	top: 49px;\r\n}\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .purpose {\r\n	top: 73px;\r\n}\r\n#AgencyApply .jobLabel {\r\n	top: 97px;\r\n}\r\n#AgencyApply .memoLabel,\r\n#AgencyApply .memo {\r\n	top: 121px;\r\n}\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .jobLabel,\r\n#AgencyApply .memoLabel {\r\n	left: 10px;\r\n	width: 48px;\r\n}\r\n#AgencyApply .leader {\r\n	left: 60px;\r\n	width: 119px;\r\n}\r\n#AgencyApply .levels,\r\n#AgencyApply .purpose,\r\n#AgencyApply .memo {\r\n	left: 60px;\r\n	width: 156px;\r\n}\r\n#AgencyApply .role {\r\n	top: 95px;\r\n}\r\n#AgencyApply .role[data-role='0'] {\r\n	left: 60px;\r\n}\r\n#AgencyApply .role[data-role='1'] {\r\n	left: 78px;\r\n}\r\n#AgencyApply .role[data-role='2'] {\r\n	left: 96px;\r\n}\r\n#AgencyApply .role[data-role='3'] {\r\n	left: 114px;\r\n}\r\n\r\n#AgencyApply .basic {\r\n	top: 165px;\r\n}\r\n#AgencyApply .whisper {\r\n	left: 51px;\r\n}\r\n#AgencyApply .join {\r\n	left: 108px;\r\n}\r\n#AgencyApply .closebutton {\r\n	left: 173px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyApply.js
-var MSI$10, AgencyApply, _info, _position$3, AgencyApply_default;
+var MSI$11, AgencyApply, _info, _position$3, AgencyApply_default;
 var init_AgencyApply = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -235850,7 +235850,7 @@ var init_AgencyApply = __esmMin((() => {
 	init_AgencyApply$2();
 	init_AgencyCommon();
 	init_AgencyApply$1();
-	MSI$10 = {
+	MSI$11 = {
 		YOU_ARE_ALREADY_IN_PARTY: 79,
 		LEVEL: 408,
 		JOB: 504,
@@ -235872,23 +235872,23 @@ var init_AgencyApply = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyApply");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$2(MSI$10.ADVEN_JOIN_PARTY);
+		root.querySelector(".title").textContent = message$3(MSI$11.ADVEN_JOIN_PARTY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$2(MSI$10.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$2(MSI$10.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$2(MSI$10.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$2(MSI$10.JOB);
-		root.querySelector(".memoLabel").textContent = message$2(MSI$10.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$3(MSI$11.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$3(MSI$11.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$3(MSI$11.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$3(MSI$11.JOB);
+		root.querySelector(".memoLabel").textContent = message$3(MSI$11.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll(".role").forEach((element, index) => {
-			element.dataset.tooltip = message$2(ROLES[index].msg);
+			element.dataset.tooltip = message$3(ROLES[index].msg);
 		});
-		basicButton(root.querySelector(".whisper"), message$2(MSI$10.CHAT_WITH_PARTYMASTER), null, () => {
+		basicButton(root.querySelector(".whisper"), message$3(MSI$11.CHAT_WITH_PARTYMASTER), null, () => {
 			if (_info) WhisperBox.show(_info.characterName);
 		});
-		basicButton(root.querySelector(".join"), message$2(MSI$10.ASK_JOIN), null, () => this.join());
-		basicButton(root.querySelector(".closebutton"), message$2(MSI$10.CLOSE), null, () => this.remove());
+		basicButton(root.querySelector(".join"), message$3(MSI$11.ASK_JOIN), null, () => this.join());
+		basicButton(root.querySelector(".closebutton"), message$3(MSI$11.CLOSE), null, () => this.remove());
 		tooltips(frame, root.querySelector(".overlay"));
 	};
 	/**
@@ -235931,19 +235931,19 @@ var init_AgencyApply = __esmMin((() => {
 	*/
 	AgencyApply.join = function join() {
 		if (!_info) return;
-		const error = (id) => ChatBox_default.addText(message$2(id), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+		const error = (id) => ChatBox_default.addText(message$3(id), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 		AgencyService.requestInfo(_info.accountId).then((info) => {
 			if (info === void 0) return;
 			if (info === null) {
-				error(MSI$10.NO_PARTY_FOUND);
+				error(MSI$11.NO_PARTY_FOUND);
 				this.remove();
 				return;
 			}
 			UIManager.getComponent("AdventurerAgency").updateListing(info);
 			if (this.__active) this.setInfo(info);
 			const level = SessionStorage_default.Entity && SessionStorage_default.Entity.clevel || 1;
-			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$10.CANNOT_APPLY_LEVEL);
-			else if (SessionStorage_default.hasParty) error(MSI$10.YOU_ARE_ALREADY_IN_PARTY);
+			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$11.CANNOT_APPLY_LEVEL);
+			else if (SessionStorage_default.hasParty) error(MSI$11.YOU_ARE_ALREADY_IN_PARTY);
 			else {
 				const pkt = new PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN();
 				pkt.CID = info.characterId;
@@ -236079,7 +236079,7 @@ function fillRow(row, info) {
 	text("note", info.memo);
 	row.repaint();
 }
-var MSI$9, WIDTH$3, HEIGHT$10, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching, _filter, _rows$1, _own, _controls, _position$2, AdventurerAgency_default;
+var MSI$10, WIDTH$4, HEIGHT$11, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching, _filter, _rows$1, _own, _controls, _position$2, AdventurerAgency_default;
 var init_AdventurerAgency = __esmMin((() => {
 	init_SessionStorage();
 	init_Renderer();
@@ -236096,7 +236096,7 @@ var init_AdventurerAgency = __esmMin((() => {
 	init_AdventurerAgency$2();
 	init_AgencyCommon();
 	init_AdventurerAgency$1();
-	MSI$9 = {
+	MSI$10 = {
 		PARTY_RECRUIT_ERROR: 2047,
 		CLOSE: 3045,
 		ADVEN_SEARCH: 3366,
@@ -236107,8 +236107,8 @@ var init_AdventurerAgency = __esmMin((() => {
 		ADVENTURER_AGENCY_LIST: 3504,
 		ADVENTURER_AGENCY_RECRUIT_STOP_FAILED: 3507
 	};
-	WIDTH$3 = 480;
-	HEIGHT$10 = 340;
+	WIDTH$4 = 480;
+	HEIGHT$11 = 340;
 	ROWS$3 = 10;
 	AdventurerAgency = new GUIComponent("AdventurerAgency", AgencyCommon_default + AdventurerAgency_default$1);
 	AdventurerAgency.render = () => AdventurerAgency_default$2;
@@ -236124,7 +236124,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AdventurerAgency");
 		paintImage(frame, `${AGENCY_PATH}bg_agencylist.bmp`);
-		root.querySelector(".title").textContent = message$2(MSI$9.ADVENTURER_AGENCY_LIST);
+		root.querySelector(".title").textContent = message$3(MSI$10.ADVENTURER_AGENCY_LIST);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
 		root.querySelectorAll("input").forEach((input) => {
@@ -236135,14 +236135,14 @@ var init_AdventurerAgency = __esmMin((() => {
 				if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) this.search(false);
 			});
 		});
-		root.querySelector(".memo").placeholder = message$2(MSI$9.INPUT_SEARCH_TEXT);
+		root.querySelector(".memo").placeholder = message$3(MSI$10.INPUT_SEARCH_TEXT);
 		const roles = ROLES.map((role, index) => jobSlot(root.querySelector(`.role[data-role="${index}"]`), role, false));
 		const types = comboBox(root.querySelector(".types"), () => {});
 		const search = root.querySelector(".search");
-		search.querySelector(".label").textContent = message$2(MSI$9.ADVEN_SEARCH);
+		search.querySelector(".label").textContent = message$3(MSI$10.ADVEN_SEARCH);
 		bitmapButton(search, agencyImages("btn_search"), () => this.search(false));
 		const reset = root.querySelector(".reset");
-		reset.querySelector(".label").textContent = message$2(MSI$9.ADVEN_RESET);
+		reset.querySelector(".label").textContent = message$3(MSI$10.ADVEN_RESET);
 		bitmapButton(reset, agencyImages("btn_initialize", "btn_initialize"), () => this.resetSearch());
 		const refresh = bitmapButton(root.querySelector(".refresh"), agencyImages("btn_refresh"), () => {
 			_page$3 = 1;
@@ -236183,9 +236183,9 @@ var init_AdventurerAgency = __esmMin((() => {
 			down: `${AGENCY_PATH}btn_recruiting_press.bmp`,
 			disabled: `${AGENCY_PATH}btn_recruiting_disable.bmp`
 		}, () => _own, (info) => this.openRegister(info));
-		basicButton(root.querySelector(".closebutton"), message$2(MSI$9.CLOSE), 42, () => this.remove());
+		basicButton(root.querySelector(".closebutton"), message$3(MSI$10.CLOSE), 42, () => this.remove());
 		const stopElement = root.querySelector(".stop");
-		const stop = basicButton(stopElement, message$2(MSI$9.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
+		const stop = basicButton(stopElement, message$3(MSI$10.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
 		stopElement.style.right = `57px`;
 		tooltips(frame, root.querySelector(".overlay"));
 		_controls = {
@@ -236216,8 +236216,8 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (this.__active) return;
 		this.append();
 		const position = _position$2 || {
-			left: Math.floor((Renderer.width - WIDTH$3) / 2),
-			top: Math.floor((Renderer.height - HEIGHT$10) / 2)
+			left: Math.floor((Renderer.width - WIDTH$4) / 2),
+			top: Math.floor((Renderer.height - HEIGHT$11) / 2)
 		};
 		this.ui.css(position);
 		this._fixPositionOverflow();
@@ -236339,10 +236339,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		const half = Math.floor(width / 2);
 		const page = root.querySelector(".page");
 		page.textContent = text;
-		page.style.left = `${WIDTH$3 / 2 - half}px`;
+		page.style.left = `${WIDTH$4 / 2 - half}px`;
 		page.style.width = `${width + 1}px`;
-		root.querySelector(".previous").style.left = `${WIDTH$3 / 2 - 16 - half - 3}px`;
-		root.querySelector(".next").style.left = `${WIDTH$3 / 2 + half + 3}px`;
+		root.querySelector(".previous").style.left = `${WIDTH$4 / 2 - 16 - half - 3}px`;
+		root.querySelector(".next").style.left = `${WIDTH$4 / 2 + half + 3}px`;
 	};
 	/**
 	* Registration: a leader sees the party's listing and Cancel Recruitment
@@ -236369,7 +236369,7 @@ var init_AdventurerAgency = __esmMin((() => {
 			show(stopElement, registered);
 			stop.setDisabled(!registered);
 		} else {
-			recruitElement.dataset.tooltip = message$2(MSI$9.PARTY_RECRUIT_ERROR);
+			recruitElement.dataset.tooltip = message$3(MSI$10.PARTY_RECRUIT_ERROR);
 			show(ownElement, false);
 			show(recruitElement, true);
 			recruit.setDisabled(true);
@@ -236418,10 +236418,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (!AgencyService.registered) return;
 		AgencyService.requestStop(SessionStorage_default.AID).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$2(MSI$9.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$3(MSI$10.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$2(MSI$9.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$3(MSI$10.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			if (this.__active) {
 				_controls.stop.setDisabled(true);
 				this.refresh();
@@ -238270,7 +238270,7 @@ function msg$2([name, id], defaultText) {
 * @return {string}
 */
 function formatDelay(ms) {
-	return formatDecimal(ms / 1e3, 3, true) + msg$2(MSI$8.SECOND, " sec");
+	return formatDecimal(ms / 1e3, 3, true) + msg$2(MSI$9.SECOND, " sec");
 }
 /**
 * The skill's name: the first line of its description, as the client takes it
@@ -238282,7 +238282,7 @@ function formatDelay(ms) {
 function skillTitle(skillId) {
 	return (String(DB.getSkillDescription(skillId) || "").split(/\r?\n/)[0] || "").replace(/\^[0-9a-fA-F]{6}/g, "").trim() || DB.getSkillName(skillId) || "";
 }
-var MSI$8, LIST_TOP, ROW_HEIGHT$1, SkillDelayInfo, SkillDelayInfo_default;
+var MSI$9, LIST_TOP, ROW_HEIGHT$1, SkillDelayInfo, SkillDelayInfo_default;
 var init_SkillDelayInfo = __esmMin((() => {
 	init_DBManager();
 	init_SkillConst();
@@ -238296,7 +238296,7 @@ var init_SkillDelayInfo = __esmMin((() => {
 	init_Elements();
 	init_SkillDelayInfo$2();
 	init_SkillDelayInfo$1();
-	MSI$8 = {
+	MSI$9 = {
 		SECOND: ["MSI_SECOND", 1808],
 		DISABLE_FIXEDCASTING_REDUCTION: ["MSI_SKILL_DELAY_FLAG_DISABLE_FIXEDCASTING_REDUCTION", 4329],
 		NOREDUCT: ["MSI_SKILL_DELAY_FLAG_NOREDUCT", 4330],
@@ -238355,13 +238355,13 @@ var init_SkillDelayInfo = __esmMin((() => {
 			list.appendChild(el);
 		});
 		const lines = [];
-		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$2(MSI$8.DISABLE_FIXEDCASTING_REDUCTION, ""));
+		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$2(MSI$9.DISABLE_FIXEDCASTING_REDUCTION, ""));
 		if (flag & SKILL_DELAY_FLAG.NOREDUCT) {
 			if (lines.length) lines.push("");
-			lines.push(msg$2(MSI$8.NOREDUCT, ""));
+			lines.push(msg$2(MSI$9.NOREDUCT, ""));
 		}
 		if (skillId === SkillConst_default.SO_EL_ACTION) {
-			const text = msg$2(MSI$8.SO_EL_ACTION, "");
+			const text = msg$2(MSI$9.SO_EL_ACTION, "");
 			if (text) lines.push(text);
 		}
 		const listBottom = LIST_TOP + rows.length * ROW_HEIGHT$1;
@@ -241988,6 +241988,20 @@ var init_ShortCutOption = __esmMin((() => {
 	*/
 	ShortCutOption.render = () => ShortCutOption_default$2;
 	/**
+	* Show a tab: t_skillbar, t_ui, t_macro or t_gamepad
+	*
+	* @param {string} tab
+	*/
+	ShortCutOption.selectTab = function selectTab(tab) {
+		const root = this.getRoot();
+		root.querySelectorAll(".selectedtab").forEach(function(el) {
+			el.classList.remove("selectedtab");
+		});
+		root.querySelectorAll("." + tab).forEach(function(el) {
+			el.classList.add("selectedtab");
+		});
+	};
+	/**
 	* Initialize UI
 	*/
 	ShortCutOption.init = function() {
@@ -242010,13 +242024,7 @@ var init_ShortCutOption = __esmMin((() => {
 		closebtn(close);
 		root.querySelectorAll(".tabs button").forEach(function(btn) {
 			btn.addEventListener("click", function() {
-				root.querySelectorAll(".selectedtab").forEach(function(el) {
-					el.classList.remove("selectedtab");
-				});
-				const tab = this.dataset.index;
-				root.querySelectorAll("." + tab).forEach(function(el) {
-					el.classList.add("selectedtab");
-				});
+				ShortCutOption.selectTab(this.dataset.index);
 			});
 		});
 		root.querySelectorAll("td").forEach(function(td) {
@@ -242313,6 +242321,1289 @@ var init_Escape = __esmMin((() => {
 	Escape.mouseMode = GUIComponent.MouseMode.STOP;
 	Escape.needFocus = true;
 	Escape_default = UIManager.addComponent(Escape);
+}));
+// src/UI/Components/HotkeyGuide/HotkeyGuideKeys.js
+/**
+* A key and its modifiers, as one string
+*
+* @param {?object} key - {key, alt, ctrl, shift}
+* @return {string}
+*/
+function comboOf(key) {
+	return key && key.key ? `${key.key}-${!!key.alt}-${!!key.ctrl}-${!!key.shift}` : "";
+}
+/**
+* The key code the guide's keyboard knows a key by
+*
+* @param {number|string} code
+* @return {number}
+*/
+function keyCodeOf(code) {
+	const value = parseInt(code, 10);
+	return KEY_ALIASES[value] || value;
+}
+/**
+* A label's text
+*
+* @param {number} code
+* @param {function(number):string} message - DB.getMessage
+* @return {string}
+*/
+function labelText(code, message) {
+	const label = LABELS[code];
+	if (!label) return "";
+	return typeof label[0] === "number" ? message(label[0]) || "" : label[0];
+}
+/**
+* The key an action has in roBrowser, as the guide shows it: its text
+* ("Alt + A", modifiers first) and the keys to light up while its button is
+* held. A key that another shortcut also uses goes to the last one bound to
+* it (BattleMode's key table), so an action that lost its key reads "Non".
+*
+* @param {?string} name - ShortCutControls.ShortCuts entry, ESCAPE or null
+* @param {object} shortcuts - ShortCutControls.ShortCuts
+* @param {function(number):string} message - DB.getMessage
+* @param {function(number):string} [keyName] - a key's name when the keyboard has no label for it
+* @return {{text: string, keys: Array<number>}}
+*/
+function entryKeys(name, shortcuts, message, keyName) {
+	if (name === "ESCAPE") return {
+		text: labelText(27, message),
+		keys: [27]
+	};
+	const shortcut = name && shortcuts ? shortcuts[name] : null;
+	const key = shortcut ? shortcut.cust || shortcut.init : null;
+	if (!key || !key.key) return {
+		text: "Non",
+		keys: []
+	};
+	const combo = comboOf(key);
+	let owner = null;
+	Object.values(shortcuts).forEach((other) => {
+		if (other && comboOf(other.cust || other.init) === combo) owner = other;
+	});
+	if (owner !== shortcut) return {
+		text: "Non",
+		keys: []
+	};
+	const code = keyCodeOf(key.key);
+	if (RESERVED_KEYS.includes(code)) return {
+		text: "Non",
+		keys: []
+	};
+	const main = labelText(code, message) || (keyName ? keyName(code) : "");
+	if (!main) return {
+		text: "Non",
+		keys: []
+	};
+	const parts = [];
+	const keys = [code];
+	MODIFIERS.forEach(([flag, modifier]) => {
+		if (key[flag]) {
+			parts.push(labelText(modifier, message));
+			keys.push(modifier);
+		}
+	});
+	parts.push(main);
+	return {
+		text: parts.join(" + "),
+		keys
+	};
+}
+/**
+* The bitmaps that light a key up (UIHotkeyGuideWnd::DrawKey): one square
+* key, the tall Enter / +, or a left end, a middle and a right end
+*
+* @param {Array<number>} key - [x, y, align, width, padding, height]
+* @return {Array<{src: string, x: number, y: number, width: number}>}
+*/
+function keyPieces(key) {
+	const [x, y, , width, , height] = key;
+	if (width === 36) return [{
+		src: height === 75 ? "hotkey_guide/bt_enter2.bmp" : "hotkey_guide/bt_keyboard.bmp",
+		x,
+		y,
+		width
+	}];
+	return [
+		{
+			src: "hotkey_guide/bt_left.bmp",
+			x,
+			y,
+			width: 6
+		},
+		{
+			src: "hotkey_guide/bt_mid.bmp",
+			x: x + 6,
+			y,
+			width: width - 12
+		},
+		{
+			src: "hotkey_guide/bt_right.bmp",
+			x: x + width - 6,
+			y,
+			width: 6
+		}
+	];
+}
+var ALIGN, MSI_NAMES, RESERVED_KEYS, LABELS, KEY_ALIASES, MODIFIERS, ESCAPE, ENTRIES;
+var init_HotkeyGuideKeys = __esmMin((() => {
+	ALIGN = Object.freeze({
+		LEFT: 0,
+		RIGHT: 2,
+		CENTER: 6
+	});
+	MSI_NAMES = Object.freeze({
+		103: "MSI_PARTY",
+		104: "MSI_EQUIPED_ITEM",
+		105: "MSI_STATUS",
+		106: "MSI_ITEM",
+		265: "MSI_OPTIONWND",
+		283: "MSI_SKILLLIST",
+		574: "MSI_SHORTCUT_LIST",
+		1317: "MSI_QUESTWIN",
+		2350: "MSI_MENU_REPLAYWND",
+		2353: "MSI_MENU_NAVIGATIONWND",
+		2646: "MSI_ACHIEVEMENT_SYSTEM",
+		2859: "MSI_MINIMAP_TIP_WORLD_VIEW",
+		3045: "MSI_CLOSE",
+		3128: "MSI_HOTKEY_GUIDE",
+		3129: "MSI_OPTION",
+		3130: "MSI_SKILL_HOTKEY_F1_F9",
+		3131: "MSI_IMAGE_CAPTURE",
+		3132: "MSI_ZOOM_IN",
+		3133: "MSI_ZOOM_OUT",
+		3134: "MSI_GUILD",
+		3135: "MSI_BANK",
+		3136: "MSI_MAIL",
+		3137: "MSI_CASHSHOP",
+		3138: "MSI_SIT",
+		3139: "MSI_MOVE",
+		3140: "MSI_ROTATE",
+		3147: "MSI_CHINESE_CHARACTER",
+		3148: "MSI_HOTKEY_SETTING",
+		3225: "MSI_MAKE_CHAT_ROOM"
+	});
+	RESERVED_KEYS = Object.freeze([
+		13,
+		38,
+		40,
+		121
+	]);
+	LABELS = Object.freeze({
+		8: ["←", [
+			528,
+			93,
+			0,
+			75,
+			15,
+			36
+		]],
+		9: ["Tab", [
+			21,
+			132,
+			0,
+			55,
+			15,
+			36
+		]],
+		13: [
+			"Enter",
+			[
+				528,
+				171,
+				2,
+				75,
+				20,
+				36
+			],
+			[
+				876,
+				210,
+				6,
+				36,
+				0,
+				75
+			]
+		],
+		16: [
+			"Shift",
+			[
+				21,
+				210,
+				0,
+				94,
+				15,
+				36
+			],
+			[
+				508,
+				210,
+				2,
+				95,
+				20,
+				36
+			]
+		],
+		17: ["Ctrl", [
+			21,
+			249,
+			0,
+			55,
+			15,
+			36
+		]],
+		18: ["Alt", [
+			118,
+			249,
+			6,
+			49,
+			0,
+			36
+		]],
+		19: ["Pause", [
+			702,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		20: ["Caps", [
+			21,
+			171,
+			0,
+			75,
+			15,
+			36
+		]],
+		25: [3147, [
+			547,
+			249,
+			6,
+			56,
+			0,
+			36
+		]],
+		27: ["Esc", [
+			21,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		32: ["Space", [
+			170,
+			249,
+			6,
+			246,
+			0,
+			36
+		]],
+		33: ["PgUp", [
+			702,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		34: ["PgDn", [
+			702,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		35: ["End", [
+			663,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		36: ["Home", [
+			663,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		37: ["←", [
+			624,
+			249,
+			6,
+			36,
+			0,
+			36
+		]],
+		38: ["↑", [
+			663,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		39: ["→", [
+			702,
+			249,
+			6,
+			36,
+			0,
+			36
+		]],
+		40: ["↓", [
+			663,
+			249,
+			6,
+			36,
+			0,
+			36
+		]],
+		44: ["PrtSc", [
+			624,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		45: ["Insert", [
+			624,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		46: ["Delete", [
+			624,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		48: ["0", [
+			411,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		49: ["1", [
+			60,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		50: ["2", [
+			99,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		51: ["3", [
+			138,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		52: ["4", [
+			177,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		53: ["5", [
+			216,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		54: ["6", [
+			255,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		55: ["7", [
+			294,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		56: ["8", [
+			333,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		57: ["9", [
+			372,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		65: ["A", [
+			99,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		66: ["B", [
+			274,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		67: ["C", [
+			196,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		68: ["D", [
+			177,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		69: ["E", [
+			157,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		70: ["F", [
+			216,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		71: ["G", [
+			255,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		72: ["H", [
+			294,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		73: ["I", [
+			352,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		74: ["J", [
+			333,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		75: ["K", [
+			372,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		76: ["L", [
+			411,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		77: ["M", [
+			352,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		78: ["N", [
+			313,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		79: ["O", [
+			391,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		80: ["P", [
+			430,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		81: ["Q", [
+			79,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		82: ["R", [
+			196,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		83: ["S", [
+			138,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		84: ["T", [
+			235,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		85: ["U", [
+			313,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		86: ["V", [
+			235,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		87: ["W", [
+			118,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		88: ["X", [
+			157,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		89: ["Y", [
+			274,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		90: ["Z", [
+			118,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		93: ["▤", [
+			508,
+			249,
+			6,
+			36,
+			0,
+			36
+		]],
+		96: ["0", [
+			759,
+			249,
+			6,
+			36,
+			0,
+			36
+		]],
+		97: ["1", [
+			759,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		98: ["2", [
+			798,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		99: ["3", [
+			837,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		100: ["4", [
+			759,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		101: ["5", [
+			798,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		102: ["6", [
+			837,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		103: ["7", [
+			759,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		104: ["8", [
+			798,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		105: ["9", [
+			837,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		106: ["*", [
+			837,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		107: ["+", [
+			876,
+			132,
+			6,
+			36,
+			0,
+			75
+		]],
+		109: ["-", [
+			876,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		110: ["Del", [
+			837,
+			249,
+			6,
+			36,
+			0,
+			36
+		]],
+		111: ["/", [
+			798,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		112: ["F1", [
+			83,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		113: ["F2", [
+			122,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		114: ["F3", [
+			161,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		115: ["F4", [
+			200,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		116: ["F5", [
+			267,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		117: ["F6", [
+			306,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		118: ["F7", [
+			345,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		119: ["F8", [
+			384,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		120: ["F9", [
+			450,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		121: ["F10", [
+			489,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		122: ["F11", [
+			528,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		123: ["F12", [
+			567,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		144: ["Num", [
+			759,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		145: ["Scroll", [
+			663,
+			46,
+			6,
+			36,
+			0,
+			36
+		]],
+		186: [";", [
+			450,
+			171,
+			6,
+			36,
+			0,
+			36
+		]],
+		187: ["=", [
+			489,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		188: [",", [
+			391,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		189: ["-", [
+			450,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		190: [".", [
+			430,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		191: ["/", [
+			469,
+			210,
+			6,
+			36,
+			0,
+			36
+		]],
+		192: ["`", [
+			21,
+			93,
+			6,
+			36,
+			0,
+			36
+		]],
+		219: ["[", [
+			469,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		220: ["\\", [
+			547,
+			132,
+			0,
+			56,
+			11,
+			36
+		]],
+		221: ["]", [
+			508,
+			132,
+			6,
+			36,
+			0,
+			36
+		]],
+		222: ["'", [
+			489,
+			171,
+			6,
+			36,
+			0,
+			36
+		]]
+	});
+	KEY_ALIASES = Object.freeze({
+		59: 186,
+		61: 187,
+		173: 189
+	});
+	MODIFIERS = Object.freeze([
+		["ctrl", 17],
+		["alt", 18],
+		["shift", 16]
+	]);
+	ESCAPE = "ESCAPE";
+	ENTRIES = Object.freeze([
+		[105, "WinStats"],
+		[104, "Equipment"],
+		[283, "SkillList"],
+		[106, "Inventory"],
+		[103, "Party"],
+		[3134, "Guild"],
+		[1317, "Quest"],
+		[2859, "WorldMap"],
+		[2353, null],
+		[265, ESCAPE],
+		[3135, "Bank"],
+		[2350, null],
+		[3136, null],
+		[2646, "Achievement"],
+		[3225, "ChatRoom"],
+		[3137, null],
+		[574, "SkillBarSize"],
+		[3138, "Sit"]
+	]);
+}));
+// src/UI/Components/HotkeyGuide/HotkeyGuide.html?raw
+var HotkeyGuide_default$2;
+var init_HotkeyGuide$2 = __esmMin((() => {
+	HotkeyGuide_default$2 = "<div id=\"HotkeyGuide\">\r\n	<div class=\"bg\"><ui-image src=\"hotkey_guide/bg_shortcuts.bmp\"></ui-image></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"title\" data-msg=\"3128\">Hotkey Guide</div>\r\n	</div>\r\n	<ui-button\r\n		class=\"sys base\"\r\n		bg=\"basic_interface/sys_base_off.bmp\"\r\n		hover=\"basic_interface/sys_base_on.bmp\"\r\n		down=\"basic_interface/sys_base_on.bmp\"\r\n	></ui-button>\r\n	<ui-button\r\n		class=\"sys close\"\r\n		bg=\"basic_interface/sys_close_off.bmp\"\r\n		hover=\"basic_interface/sys_close_on.bmp\"\r\n		down=\"basic_interface/sys_close_on.bmp\"\r\n	></ui-button>\r\n\r\n	<div class=\"lit\"></div>\r\n	<div class=\"labels\"></div>\r\n\r\n	<div class=\"caption option\"></div>\r\n	<div class=\"caption skills\" data-msg=\"3130\">Hotkeys (F1 ~ F9)</div>\r\n	<div class=\"caption capture\" data-msg=\"3131\">Screenshot</div>\r\n	<div class=\"caption zoom\"></div>\r\n	<div class=\"caption move\" data-msg=\"3139\">Move</div>\r\n	<div class=\"caption rotate\" data-msg=\"3140\">Rotate</div>\r\n\r\n	<div class=\"entries\"></div>\r\n\r\n	<ui-button\r\n		class=\"settings\"\r\n		bg=\"hotkey_guide/bt_keysettings_normal.bmp\"\r\n		hover=\"hotkey_guide/bt_keysettings_over.bmp\"\r\n		down=\"hotkey_guide/bt_keysettings_press.bmp\"\r\n		><div class=\"text\" data-msg=\"3148\">Set shortcut</div></ui-button\r\n	>\r\n</div>\r\n";
+}));
+// src/UI/Components/HotkeyGuide/HotkeyGuide.css?raw
+var HotkeyGuide_default$1;
+var init_HotkeyGuide$1 = __esmMin((() => {
+	HotkeyGuide_default$1 = "/*\r\n * UIHotkeyGuideWnd: a 934x498 UIFrameWnd over bg_shortcuts.bmp, its\r\n * buttons placed by OnCreate and its texts by Paint.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#HotkeyGuide {\r\n	position: relative;\r\n	width: 934px;\r\n	height: 498px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	/* GDI puts a 12px capital 3px under the text's y; a 16px line does too */\r\n	line-height: 16px;\r\n	color: #25262b;\r\n	user-select: none;\r\n}\r\n\r\n#HotkeyGuide .bg {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 934px;\r\n	height: 498px;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#HotkeyGuide .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#HotkeyGuide .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#HotkeyGuide .titlebar .left {\r\n	left: 0;\r\n}\r\n#HotkeyGuide .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#HotkeyGuide .titlebar .right {\r\n	right: 0;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#HotkeyGuide .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 20px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	color: black;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* AddBaseButton at (3, 3), AddCloseButton at (width - 14, 3) */\r\n#HotkeyGuide .sys {\r\n	position: absolute;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#HotkeyGuide .sys.base {\r\n	left: 3px;\r\n}\r\n#HotkeyGuide .sys.close {\r\n	left: 920px;\r\n}\r\n\r\n/* The lit keys (DrawKey), under the labels */\r\n#HotkeyGuide .lit .piece {\r\n	position: absolute;\r\n	background-repeat: repeat-x;\r\n	pointer-events: none;\r\n}\r\n\r\n/* DrawKeyLabel: 12px, 0x2B2625, centred unless the key says otherwise */\r\n#HotkeyGuide .label {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	height: 16px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n\r\n/* Paint's captions: DrawCenteredText at (x, y) across a width */\r\n#HotkeyGuide .caption {\r\n	position: absolute;\r\n	height: 16px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n#HotkeyGuide .caption.option {\r\n	left: 4px;\r\n	top: 32px;\r\n	width: 75px;\r\n}\r\n#HotkeyGuide .caption.skills {\r\n	left: 207px;\r\n	top: 34px;\r\n	width: 159px;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	color: #242c5b;\r\n}\r\n#HotkeyGuide .caption.capture {\r\n	left: 604px;\r\n	top: 32px;\r\n	width: 75px;\r\n}\r\n#HotkeyGuide .caption.zoom {\r\n	left: 791px;\r\n	top: 313px;\r\n	width: 102px;\r\n}\r\n#HotkeyGuide .caption.move {\r\n	left: 770px;\r\n	top: 346px;\r\n	width: 55px;\r\n}\r\n#HotkeyGuide .caption.rotate {\r\n	left: 859px;\r\n	top: 346px;\r\n	width: 55px;\r\n}\r\n\r\n/* UIBasicButton (118x20): btn_*_left, btn_*_mid tiled, btn_*_right; the\r\n   text centred, with a shadow at (+1, +1) */\r\n#HotkeyGuide .tab {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	width: 118px;\r\n	height: 20px;\r\n	padding: 0 6px;\r\n	line-height: 20px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	touch-action: none;\r\n	color: black;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n	background-image: var(--out-mid);\r\n	background-repeat: repeat-x;\r\n	background-clip: content-box;\r\n	background-origin: content-box;\r\n}\r\n#HotkeyGuide .tab::before,\r\n#HotkeyGuide .tab::after {\r\n	content: '';\r\n	position: absolute;\r\n	top: 0;\r\n	width: 6px;\r\n	height: 20px;\r\n}\r\n#HotkeyGuide .tab::before {\r\n	left: 0;\r\n	background-image: var(--out-left);\r\n}\r\n#HotkeyGuide .tab::after {\r\n	right: 0;\r\n	background-image: var(--out-right);\r\n}\r\n#HotkeyGuide .tab:hover {\r\n	text-shadow: 1px 1px #96a7c7;\r\n	background-image: var(--over-mid);\r\n}\r\n#HotkeyGuide .tab:hover::before {\r\n	background-image: var(--over-left);\r\n}\r\n#HotkeyGuide .tab:hover::after {\r\n	background-image: var(--over-right);\r\n}\r\n/* Pressed: white at (x, y) under black at (x + 1, y + 1) */\r\n#HotkeyGuide .tab.pressed {\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n	background-image: var(--press-mid);\r\n}\r\n#HotkeyGuide .tab.pressed::before {\r\n	background-image: var(--press-left);\r\n}\r\n#HotkeyGuide .tab.pressed::after {\r\n	background-image: var(--press-right);\r\n}\r\n\r\n/* Each action's key: bold, 0x3951A5, centred in 100px at (156, 315) */\r\n#HotkeyGuide .entries .key {\r\n	position: absolute;\r\n	width: 100px;\r\n	height: 16px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	font-weight: bold;\r\n	color: #3951a5;\r\n	pointer-events: none;\r\n}\r\n\r\n/* ID_HOTKEY_SETTINGS (UIBmpTextButton) at (763, 462) */\r\n#HotkeyGuide .settings {\r\n	position: absolute;\r\n	left: 763px;\r\n	top: 462px;\r\n	width: 156px;\r\n	height: 25px;\r\n	line-height: 26px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	color: black;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n}\r\n#HotkeyGuide .settings:hover {\r\n	text-shadow: 1px 1px #96a7c7;\r\n}\r\n#HotkeyGuide .settings:active {\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n";
+}));
+// src/UI/Components/HotkeyGuide/HotkeyGuide.js
+/**
+* A bitmap's URL, once loaded
+*
+* @param {string} path - interface-relative
+* @param {function(string)} callback
+*/
+function loadBitmap$1(path, callback) {
+	if (_bitmaps$1.has(path)) {
+		callback(_bitmaps$1.get(path));
+		return;
+	}
+	Client.loadFile(DB.INTERFACE_PATH + path, (uri) => {
+		_bitmaps$1.set(path, uri);
+		callback(uri);
+	});
+}
+/**
+* A label on the keyboard (DrawKeyLabel)
+*
+* @param {string} text
+* @param {Array<number>} place - [x, y, align, width, padding, height]
+* @return {HTMLElement}
+*/
+function keyLabel(text, place) {
+	const [x, y, align, width, padding, height] = place;
+	const label = document.createElement("div");
+	label.className = "label";
+	label.textContent = text;
+	label.style.left = `${x}px`;
+	label.style.top = `${y + Math.floor((height - 12) * .5)}px`;
+	label.style.width = `${width}px`;
+	if (align === ALIGN.LEFT) {
+		label.style.textAlign = "left";
+		label.style.paddingLeft = `${padding}px`;
+	} else if (align === ALIGN.RIGHT) {
+		label.style.textAlign = "right";
+		label.style.paddingRight = `${padding}px`;
+	}
+	return label;
+}
+var MSI$8, WIDTH$3, HEIGHT$10, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$1, _bitmaps$1, HotkeyGuide_default;
+var init_HotkeyGuide = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_ShortCutControls();
+	init_ShortCutOption();
+	init_HotkeyGuideKeys();
+	init_Elements();
+	init_HotkeyGuide$2();
+	init_HotkeyGuide$1();
+	MSI$8 = {
+		OPTION: 3129,
+		CLOSE: 3045,
+		ZOOM_IN: 3132,
+		ZOOM_OUT: 3133
+	};
+	WIDTH$3 = 934;
+	HEIGHT$10 = 498;
+	SKINS = {
+		out: [
+			"btn_out_left",
+			"btn_out_mid",
+			"btn_out_right"
+		],
+		over: [
+			"btn_over_left",
+			"btn_over_mid",
+			"btn_over_right"
+		],
+		press: [
+			"btn_press_left",
+			"btn_press_mid",
+			"btn_press_right"
+		]
+	};
+	KEY_BITMAPS = [
+		"hotkey_guide/bt_keyboard.bmp",
+		"hotkey_guide/bt_enter2.bmp",
+		"hotkey_guide/bt_left.bmp",
+		"hotkey_guide/bt_mid.bmp",
+		"hotkey_guide/bt_right.bmp"
+	];
+	message$2 = (id) => MSI_NAMES[id] ? DB.getClientMessage(MSI_NAMES[id], id, "") : DB.getMessage(id, "");
+	HotkeyGuide = new GUIComponent("HotkeyGuide", HotkeyGuide_default$1);
+	HotkeyGuide.render = () => HotkeyGuide_default$2;
+	HotkeyGuide.captureKeyEvents = true;
+	_entries$1 = [];
+	_bitmaps$1 = /* @__PURE__ */ new Map();
+	HotkeyGuide.init = function init() {
+		const root = this.getRoot();
+		const host = root.querySelector("#HotkeyGuide");
+		this.draggable(root.querySelector(".titlebar"));
+		Object.entries(SKINS).forEach(([state, names]) => {
+			[
+				"left",
+				"mid",
+				"right"
+			].forEach((piece, index) => {
+				loadBitmap$1(`basic_interface/${names[index]}.bmp`, (uri) => {
+					host.style.setProperty(`--${state}-${piece}`, `url(${uri})`);
+				});
+			});
+		});
+		KEY_BITMAPS.forEach((path) => loadBitmap$1(path, () => {}));
+		const labels = root.querySelector(".labels");
+		Object.keys(LABELS).forEach((code) => {
+			const [, key, altKey] = LABELS[code];
+			const text = labelText(Number(code), message$2);
+			[key, altKey].forEach((place) => {
+				if (!place) return;
+				labels.appendChild(keyLabel(text, place));
+			});
+		});
+		root.querySelectorAll("[data-msg]").forEach((element) => {
+			const text = message$2(Number(element.dataset.msg));
+			if (text) element.textContent = text;
+		});
+		root.querySelector(".caption.option").textContent = `${message$2(MSI$8.OPTION)} / ${message$2(MSI$8.CLOSE)}`;
+		root.querySelector(".caption.zoom").textContent = `${message$2(MSI$8.ZOOM_IN)} / ${message$2(MSI$8.ZOOM_OUT)}`;
+		const entries = root.querySelector(".entries");
+		ENTRIES.forEach(([id], index) => {
+			const left = Math.floor(index / 6) * 246;
+			const top = index % 6 * 30;
+			const button = document.createElement("div");
+			button.className = "tab";
+			button.style.left = `${left + 26}px`;
+			button.style.top = `${top + 310}px`;
+			button.textContent = message$2(id);
+			button.dataset.index = String(index);
+			entries.appendChild(button);
+			const key = document.createElement("div");
+			key.className = "key";
+			key.style.left = `${left + 156}px`;
+			key.style.top = `${top + 315}px`;
+			entries.appendChild(key);
+			button.addEventListener("pointerdown", (event) => {
+				if (!event.isPrimary || event.button !== 0) return;
+				event.stopPropagation();
+				this.press(index);
+			});
+			button.addEventListener("mousedown", (event) => {
+				if (event.button === 0) event.stopPropagation();
+			});
+			[
+				"pointerup",
+				"pointercancel",
+				"pointerleave"
+			].forEach((type) => button.addEventListener(type, () => this.press(-1)));
+		});
+		root.querySelector(".sys.close").addEventListener("click", () => this.remove());
+		root.querySelector(".settings").addEventListener("click", () => this.openSettings());
+	};
+	/**
+	* Open or close it, as the menu's keyboard button does (ToggleWindow)
+	*/
+	HotkeyGuide.toggle = function toggle() {
+		if (this.__active) this.remove();
+		else this.open();
+	};
+	/**
+	* EnsureWindow(WID_HOTKEYGUIDEWND): in the middle of the screen
+	*/
+	HotkeyGuide.open = function open() {
+		if (!this.__active) {
+			this.append();
+			this.fit();
+			const { width, height } = this._host.getBoundingClientRect();
+			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$3)) / 2) + "px";
+			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$10)) / 2) + "px";
+			this._fixPositionOverflow();
+		}
+		this.update();
+	};
+	/**
+	* Shrink the whole guide, buttons included, on a screen smaller than it, so
+	* "Set shortcut" at the bottom stays in reach; full size otherwise
+	*/
+	HotkeyGuide.fit = function fit() {
+		const scale = Math.min(1, Renderer.width / WIDTH$3, Renderer.height / HEIGHT$10);
+		this.getRoot().querySelector("#HotkeyGuide").style.zoom = scale < 1 ? String(scale) : "";
+	};
+	HotkeyGuide.onAppend = function onAppend() {
+		this.update();
+	};
+	HotkeyGuide.onRemove = function onRemove() {
+		this.press(-1);
+	};
+	HotkeyGuide.onKeyDown = function onKeyDown(event) {
+		if (event.which === KEYS.ESCAPE && this.__active) {
+			this.remove();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	/**
+	* Read every action's key again (the client reads them once, at OnCreate;
+	* here a key changed in the settings shows the next time the guide opens)
+	*/
+	HotkeyGuide.update = function update() {
+		const root = this.getRoot();
+		const shortcuts = ShortCutPreferences.ShortCuts || {};
+		const keyName = (code) => KEYS.toReadableKey(code);
+		_entries$1 = ENTRIES.map(([, name]) => entryKeys(name, shortcuts, message$2, keyName));
+		root.querySelectorAll(".entries .key").forEach((key, index) => {
+			key.textContent = _entries$1[index].text;
+		});
+	};
+	/**
+	* Light up the keys of the action held, or none (-1)
+	*
+	* @param {number} index
+	*/
+	HotkeyGuide.press = function press(index) {
+		const root = this.getRoot();
+		if (!root) return;
+		root.querySelectorAll(".tab.pressed").forEach((tab) => tab.classList.remove("pressed"));
+		const lit = root.querySelector(".lit");
+		lit.textContent = "";
+		if (index < 0 || !_entries$1[index]) return;
+		root.querySelector(`.tab[data-index="${index}"]`).classList.add("pressed");
+		_entries$1[index].keys.forEach((code) => {
+			const label = LABELS[code];
+			if (!label) return;
+			[label[1], label[2]].forEach((place) => {
+				if (!place) return;
+				keyPieces(place).forEach((piece) => {
+					const div = document.createElement("div");
+					div.className = "piece";
+					div.style.left = `${piece.x}px`;
+					div.style.top = `${piece.y}px`;
+					div.style.width = `${piece.width}px`;
+					div.style.height = `${place[5]}px`;
+					loadBitmap$1(piece.src, (uri) => {
+						div.style.backgroundImage = `url(${uri})`;
+					});
+					lit.appendChild(div);
+				});
+			});
+		});
+	};
+	/**
+	* ID_HOTKEY_SETTINGS: the key settings on their interface tab, and the
+	* guide closes
+	*/
+	HotkeyGuide.openSettings = function openSettings() {
+		if (!ShortCutOption_default.__active) ShortCutOption_default.append();
+		ShortCutOption_default.selectTab("t_ui");
+		this.remove();
+	};
+	HotkeyGuide_default = UIManager.addComponent(HotkeyGuide);
 }));
 // src/UI/Components/CheckAttendance/CheckAttendance.html?raw
 var CheckAttendance_default$2;
@@ -245743,6 +247034,9 @@ function createBasicInfo(config) {
 			case "option":
 				Escape_default.ui.toggle();
 				break;
+			case "shortcut":
+				HotkeyGuide_default.toggle();
+				break;
 			case "party":
 				controller.toggle();
 				break;
@@ -246083,6 +247377,7 @@ var init_BasicInfoCommon = __esmMin((() => {
 	init_Guild$1();
 	init_Bank$1();
 	init_Escape();
+	init_HotkeyGuide();
 	init_WorldMap();
 	init_CheckAttendance();
 	init_ChatRoomCreate();
@@ -246215,8 +247510,7 @@ var init_BasicInfoV4 = __esmMin((() => {
 		hideIds: [
 			"battle",
 			"replay",
-			"tipbox",
-			"shortcut"
+			"tipbox"
 		],
 		barScale: 1.27
 	});
@@ -246254,8 +247548,7 @@ var init_BasicInfoV5 = __esmMin((() => {
 		hideIds: [
 			"battle",
 			"replay",
-			"tipbox",
-			"shortcut"
+			"tipbox"
 		],
 		barScale: 1.27,
 		hasApBar: true
@@ -255449,12 +256742,12 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyJoinRequest");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_admit.bmp`);
-		root.querySelector(".title").textContent = message$2(MSI$7.REQUEST_JOIN_PARTY);
+		root.querySelector(".title").textContent = message$3(MSI$7.REQUEST_JOIN_PARTY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.answer(false));
 		const blockText = root.querySelector(".blockText");
 		blockText.textContent = "";
-		wrapText(message$2(MSI$7.D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY), 30).forEach((line) => {
+		wrapText(message$3(MSI$7.D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY), 30).forEach((line) => {
 			const div = document.createElement("div");
 			div.textContent = line;
 			blockText.appendChild(div);
@@ -255462,8 +256755,8 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		const block = root.querySelector(".block");
 		block.addEventListener("mousedown", (event) => event.stopPropagation());
 		block.addEventListener("click", () => this.setBlock(!_block));
-		basicButton(root.querySelector(".accept"), message$2(MSI$7.ACCEPT), null, () => this.answer(true));
-		basicButton(root.querySelector(".refuse"), message$2(MSI$7.REFUSE), null, () => this.answer(false));
+		basicButton(root.querySelector(".accept"), message$3(MSI$7.ACCEPT), null, () => this.answer(true));
+		basicButton(root.querySelector(".refuse"), message$3(MSI$7.REFUSE), null, () => this.answer(false));
 		tooltips(frame, root.querySelector(".overlay"));
 	};
 	/**
@@ -255511,7 +256804,7 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		level.style.left = `${25 - Math.floor(textWidth$1(level.textContent) / 2)}px`;
 		const details = root.querySelector(".details");
 		const text = document.createElement("span");
-		text.textContent = message$2(MSI$7.REQUEST_PARTY).replace("%s", request.name);
+		text.textContent = message$3(MSI$7.REQUEST_PARTY).replace("%s", request.name);
 		details.textContent = "";
 		details.appendChild(text);
 		details.classList.toggle("wrapped", text.getClientRects().length === 3);
