@@ -25,7 +25,7 @@ cd roBrowserLegacy
 npm install
 npm run dev          # Dev server with Vite (opens browser)
 npm run build:all    # Build all applications to dist/Web/
-npm run live         # Live server with Vite (opens browser)
+npm run serve        # Builded server with Vite (opens browser)
 ```
 
 #### Repo info:

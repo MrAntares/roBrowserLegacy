@@ -184,7 +184,10 @@ The project uses a custom build system based on Vite and Rollup for bundling ES6
 - `npm run build:all` - Build all applications.
 - `npm run build:all:minify` - Build all applications with minification enabled.
 - `npm run build:pwa` - Build the Progressive Web App (PWA) version, including manifest and service worker.
-- `npm run build:nw` - Build NW.js desktop executables for Windows (x86 and x64).
+- `npm run electron:build` - Build Electron desktop executables for Windows and Linux.
+- `npm run electron:build:win` - Build Electron desktop executables for Windows OS.
+- `npm run electron:build:linux` - Build Electron desktop executables for Linux OS.
+- `npm run electron:build:mac` - Build Electron desktop executables for MAC OS.
 
 ### Specific Application Builds
 
@@ -194,7 +197,6 @@ The project uses a custom build system based on Vite and Rollup for bundling ES6
 - `npm run build:modelviewer` - Build ModelViewer.js.
 - `npm run build:strviewer` - Build StrViewer.js.
 - `npm run build:effectviewer` - Build EffectViewer.js.
-- `npm run build:threadhandler` - Build ThreadEventHandler.js.
 - `npm run build:html` - Generate HTML files only.
 - `npm run build:ai` - Build AI scripts only.
 
@@ -211,9 +213,9 @@ Supported flags:
 
 - `--all` or `-a`: Build all applications.
 - `--m`: Enable minification with Terser.
-- Specific app flags: `-O` (Online), `-V` (MapViewer), `-G` (GrfViewer), `-M` (ModelViewer), `-S` (StrViewer), `-E` (EffectViewer), `-T` (ThreadEventHandler), `-H` (HTML), `-PWA` (PWA build).
+- Specific app flags: `-O` (Online), `-V` (MapViewer), `-G` (GrfViewer), `-M` (ModelViewer), `-S` (StrViewer), `-E` (EffectViewer), `-H` (HTML), `-PWA` (PWA build).
 
-Output is generated in the `dist/Web/` directory for web builds and `dist/Desktop/` for NW.js builds.
+Output is generated in the `dist/Web/` directory for web builds and `dist/Desktop/` for Electron builds.
 
 # 4. Serving and Running roBrowser
 
@@ -222,10 +224,10 @@ Now we have everything to make our game run as expected. Before start, we have t
 Running the dev server:
 
 ```bash
-npm run live
+npm run dev
 
-# robrowser@1.0.0 live
-# > vite --open applications/browser-examples/index.html
+# robrowser@2.0.0 dev
+# > vite --open applications/browser-examples/demo.html
 #   VITE vX.X.X  ready in XXX ms
 #   ➜  Local:   http://localhost:3000/
 ```
@@ -242,7 +244,7 @@ ruby -run -ehttpd . -p8000
 
 With Vite, access `http://localhost:3000` for dev or `http://localhost:4173` for serve. With PHP or Ruby, access `http://localhost:8000`.
 
-## 4.1 Serving Game: Live Server/Production
+## 4.1 Serving Game: Production
 
 There's two builds available today: Development and Production.
 
@@ -260,7 +262,7 @@ Then you can simply run:
 npm run build -- -O -H
 ```
 
-Second build preserving html file and config.js you can use:
+or build preserving older .html file and config.js you can use:
 
 ```bash
 npm run build -- -O
@@ -272,7 +274,7 @@ It will generate 3 files inside `dist/Web`, which are **Online.js**, **ThreadEve
 cp dist/Web/* .
 ```
 
-Now you're good to open your browser at `http://localhost:3000` and see your roBrowser base client running!
+Now you're good to open your browser at `http://localhost:4173` and see your roBrowser base client running!
 
 > [!TIP]
 > In case you want to minify your roBrowser, go on the instance config and turn the `development` flag into `false`.
@@ -289,25 +291,23 @@ First, go to your roBrowserLegacy Folder:
 cd path/to/robrowserlegacy
 ```
 
-For a true development server with hot reload, use:
-
-```shell
-npm run live
-# > vite --open applications/browser-examples/index.html
-```
-
-Or run Vite directly:
+For a true development server with hot reload, use `npm run dev`:
 
 ```shell
 npm run dev
-# > vite
+
+# robrowser@2.0.0 dev
+# > vite --open applications/browser-examples/demo.html
+#   VITE vX.X.X  ready in XXX ms
+#   ➜  Local:   http://localhost:3000/
 ```
 
-`npm run serve` is a preview of the built app (not the full HMR dev mode):
+`npm run serve` is a runner of the built app (not the full HMR dev mode):
 
 ```shell
 npm run serve
-# > robrowser@1.0.0 serve
+
+# > robrowser@2.0.0 serve
 # > vite preview
 #   ➜  Local:   http://localhost:4173/
 ```

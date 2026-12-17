@@ -26,7 +26,7 @@ Instructions for working on client file access, runtime configuration, Web Worke
     - Important `ROConfig` options include `servers` (`address`, `port`, `version`, `langtype`, `packetver`, `renewal`, `socketProxy`, `remoteClient`, `adminList`), `packetver`, `packetDump`, `skipIntro`, `skipServerList`, `remoteClient`, `plugins`, `aura`, `autoLogin`, `development`, `enableConsole`, `disableConsole`, `perfProbe`, `loadLua`, `usingEnglishProject`, `customItemInfo`, `luaSearchPaths`, `luaRemoteBaseUrl`, and `webserverAddress` (Electron).
     - When adding or modifying a configuration option, verify where it is defined, merged, read via `Configs.get(...)`, and exposed across Browser, PWA, and Electron targets.
 2. **Web Worker & Global Consumers (`Thread.js`, `ThreadEventHandler.js`):**
-    - `src/Core/ThreadEventHandler.js` is the Web Worker entry point (built via `npm run build:threadhandler` or `npm run build`).
+    - `src/Core/ThreadEventHandler.js` is the Web Worker entry point (built via `npm run build`).
     - Do not remove existing global assignments (such as `SEEK_CUR`, `SEEK_SET`, `SEEK_END` from `Utils/BinaryReader.js`, `ROConfig`, or `ROBrowser`) until every consumer—including Web Worker code and `applications/api/api.js`—has been audited.
 3. **VFS Raw Bytes Pipeline (`Client.js`, `FileManager.js`, `MemoryManager.js`):**
     - `FileManager` loads raw bytes from GRFs or Remote Client HTTP endpoints. Never decode text inside `FileManager`; consumers (`DBManager`, loaders, `LuaModuleLoader`) determine the encoding context.
