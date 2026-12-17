@@ -32,7 +32,7 @@ import GUIComponent from 'UI/GUIComponent.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import ItemInfo from 'UI/Components/ItemInfo/ItemInfo.js';
 import Navigation from 'UI/Components/Navigation/Navigation.js';
-import { mobAttributeLines } from 'UI/Components/Navigation/NavigationWindowModel.js';
+import { mobAttributeLines, SEARCH } from 'UI/Components/Navigation/NavigationWindowModel.js';
 import TipBoxManager from 'DB/TipBox/TipBoxManager.js';
 import AdventureGuideManager, { GUIDE } from 'DB/AdventureGuide/AdventureGuideManager.js';
 import { LINK_CSS } from 'UI/GUI/TextMarkup.js';
@@ -615,10 +615,14 @@ function searchNavigation(target, quest) {
 	if (!text) {
 		return;
 	}
-	const found = Navigation.searchFor(text);
+	const found = Navigation.searchFor(text, SEARCH.ALL);
 	if (!found && quest) {
 		requestNavigation(target);
 		ChatBox.addText(msg(MSI.CANNOT_MOVE_INDOOR_MAP), ChatBox.TYPE.INFO, ChatBox.FILTER.PUBLIC_LOG);
+		return;
+	}
+	// Nothing found: no flight. The client flies to the route it already has.
+	if (!found) {
 		return;
 	}
 	Navigation.onAirshipMove();
@@ -632,7 +636,7 @@ function searchNavigation(target, quest) {
  */
 function searchMonster(name) {
 	if (name) {
-		Navigation.searchFor(name);
+		Navigation.searchFor(name, SEARCH.MOB);
 	}
 }
 

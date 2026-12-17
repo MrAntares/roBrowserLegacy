@@ -2449,6 +2449,8 @@ Navigation.show = function show() {
 	this.ui.show();
 	applyLayout();
 	clampWindowPosition();
+	// Promote: over the window that asked for it (the adventure guide)
+	this.focus();
 };
 
 /**
@@ -2781,18 +2783,37 @@ Navigation.renderMobSprite = function renderMobSprite(canvas, mob, size) {
 };
 
 /**
+ * The search type, and the combo box showing it
+ *
+ * @param {number} type SEARCH.*
+ */
+function setSearchType(type) {
+	_searchType = type;
+	const root = Navigation.getRoot && Navigation.getRoot();
+	const label = root && root.querySelector('.search-type .combo-label');
+	if (label) {
+		label.textContent = getWindowMessage([MSI.ALL, MSI.MAP, MSI.NPC, MSI.MOB][type]) || '';
+	}
+}
+
+/**
  * Another window's search (the adventure guide's: searchText, then
  * UpdateSearchResults, the first group's first entry selected and
  * SelectNodeState), the window shown on the search
  *
  * @param {string} text
+ * @param {number} [searchType] SEARCH.*: what is looked for, whatever type
+ *  the player chose last (the client keeps that one, and so can find nothing)
  * @return {boolean} whether an entry was found and is shown
  */
-Navigation.searchFor = function searchFor(text) {
+Navigation.searchFor = function searchFor(text, searchType) {
 	if (!this.__active) {
 		this.append();
 	}
 	this.show();
+	if (typeof searchType === 'number') {
+		setSearchType(searchType);
+	}
 	this.getRoot().querySelector('.search-input').value = text;
 	this.onSearch();
 	const found = !!_currentState;
