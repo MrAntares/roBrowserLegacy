@@ -12,6 +12,12 @@ import KEYS from 'Controls/KeyEventHandler.js';
 import Renderer from 'Renderer/Renderer.js';
 import EffectManager from 'Renderer/EffectManager.js';
 import NavigationFootstep from 'Renderer/Effects/NavigationFootstep.js';
+import {
+	routeMarks,
+	routeCellVisible,
+	LOCATION_COLOR_FINAL,
+	LOCATION_COLOR_ROUTE
+} from 'Renderer/Effects/NavigationFootstepDirection.js';
 import MapRenderer from 'Renderer/MapRenderer.js';
 import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
@@ -1205,38 +1211,6 @@ let _currentSegmentRequestKey = '';
 let _pendingSegmentRequestKey = '';
 
 /**
- * @var {number} visual progress cursor for the official floor-footstep route.
- * This does not mutate the calculated path; it only hides footsteps that the
- * player already passed.
- */
-let _navigationFootstepProgressIndex = 0;
-
-/**
- * @var {string} last player cell processed for floor-footstep progress only
- */
-let _navigationFootstepPlayerCellKey = '';
-
-/**
- * @var {number} maximum distance used to treat the player as being on the route
- */
-const _navigationFootstepNearDistance = 2;
-
-/**
- * @var {number} maximum fallback distance from the route before footstep progress pauses
- */
-const _navigationFootstepSearchDistance = 8;
-
-/**
- * @var {number} spacing between floor route arrows in path cells
- */
-const _navigationFootstepSpacing = 4;
-
-/**
- * @var {number} maximum amount of floor route arrows generated for one same-map route segment
- */
-const _navigationFootstepMax = 128;
-
-/**
  * @var {number} last time a route recalculation was requested because the
  * player walked backward/off-route on the same map.
  */
@@ -1246,19 +1220,6 @@ let _navigationBacktrackRecalculateTick = 0;
  * @var {number} throttle for same-map backtrack/off-route recalculation.
  */
 const _navigationBacktrackRecalculateThrottle = 1000;
-
-/**
- * @var {number} how far behind the visual cursor the player must be before
- * navigation rebuilds from the current position. This keeps normal forward
- * footstep cleanup from recalculating, but fixes walking backward/away.
- */
-const _navigationBacktrackIndexThreshold = 3;
-
-/**
- * @var {number} distance from the route that should trigger a rebuild from
- * the current player position.
- */
-const _navigationOffRouteRecalculateDistance = 8;
 
 /**
  * Local utility functions
@@ -1428,6 +1389,18 @@ function getPlayerPosition() {
 }
 
 /**
+ * The cell the player stands in (CGameMode::PlayerCell), for what the floor route draws
+ */
+function getPlayerCell() {
+	if (!Session.Entity || !Session.Entity.position) {
+		return null;
+	}
+	return { x: Math.round(Session.Entity.position[0]), y: Math.round(Session.Entity.position[1]) };
+}
+
+NavigationFootstep.playerCell = getPlayerCell;
+
+/**
  * Remove all navigation route footsteps from the 3D floor.
  */
 function clearWorldFootsteps() {
@@ -1437,33 +1410,6 @@ function clearWorldFootsteps() {
 	_navigationFootstepKey = '';
 	_navigationFootstepMap = '';
 	_navigationFootstepMarkers = [];
-}
-
-/**
- * Calculate the map-direction angle for a footstep marker.
- */
-function getFootstepAngle(previousPoint, currentPoint, nextPoint, useTexture = false) {
-	const fromPoint = previousPoint || currentPoint;
-	const toPoint = nextPoint || currentPoint;
-	let dx = Number(toPoint.x) - Number(fromPoint.x);
-	let dy = Number(toPoint.y) - Number(fromPoint.y);
-
-	if (!dx && !dy && currentPoint && previousPoint) {
-		dx = Number(currentPoint.x) - Number(previousPoint.x);
-		dy = Number(currentPoint.y) - Number(previousPoint.y);
-	}
-
-	if (!dx && !dy) {
-		return 0;
-	}
-
-	// The official navigation_interface3 road icons are authored facing the
-	// opposite direction compared with the original procedural arrow. Rotate
-	// the marker by 180 degrees so each footprint points toward the next
-	// route cell / destination instead of back to the previous location.
-	// Procedural geometry points along local +Y. Official textures use a
-	// different authored orientation and retain their client rotation.
-	return Math.atan2(dy, dx) + (useTexture ? Math.PI / 2 : -Math.PI / 2);
 }
 
 /**
@@ -1525,8 +1471,6 @@ function getSegmentRequestKey(currentMap, finalTargetData) {
  * Reset only the current calculated segment markers, not the final target.
  */
 function resetFootstepProgress() {
-	_navigationFootstepProgressIndex = 0;
-	_navigationFootstepPlayerCellKey = '';
 	_navigationFootstepKey = '';
 }
 
@@ -1536,36 +1480,8 @@ function resetSegmentTracking() {
 	resetFootstepProgress();
 }
 
-function getCellDistance(x1, y1, x2, y2) {
-	return Math.max(Math.abs(Number(x1) - Number(x2)), Math.abs(Number(y1) - Number(y2)));
-}
-
 function getNavigationTick() {
 	return Renderer && Number.isFinite(Renderer.tick) ? Renderer.tick : Date.now();
-}
-
-function findNearestNavigationPathIndex(currentPos) {
-	let bestIndex = -1;
-	let bestDistance = Infinity;
-
-	if (!currentPos || !_path || !_path.length) {
-		return { index: bestIndex, distance: bestDistance };
-	}
-
-	for (let i = 0; i < _path.length; i++) {
-		const point = _path[i];
-		if (!point || point.isWarp) {
-			continue;
-		}
-
-		const distance = getCellDistance(currentPos.x, currentPos.y, point.x, point.y);
-		if (distance < bestDistance) {
-			bestDistance = distance;
-			bestIndex = i;
-		}
-	}
-
-	return { index: bestIndex, distance: bestDistance };
 }
 
 function requestNavigationRecalculateFromPlayer(reason) {
@@ -1931,102 +1847,6 @@ function applyMinimizedState() {
 	}
 
 	updateMinimizedStatus();
-}
-
-/**
- * Move the visual footstep cursor forward as the player walks.
- *
- * Important: this intentionally does not change _path and does not call the
- * pathfinder. Official navigation keeps the selected route, then only the
- * floor footsteps in front of the player advance/disappear visually.
- */
-function updateFootstepProgressFromPlayer(currentMap, currentPos) {
-	currentMap = normalizeMapName(currentMap);
-
-	if (
-		!currentMap ||
-		!currentPos ||
-		!_targetData ||
-		normalizeMapName(_targetData.map) !== currentMap ||
-		!_path ||
-		_path.length < 2
-	) {
-		return { changed: false, recalculate: false };
-	}
-
-	const positionKey = [currentMap, Math.floor(currentPos.x), Math.floor(currentPos.y)].join(':');
-	if (positionKey === _navigationFootstepPlayerCellKey) {
-		return { changed: false, recalculate: false };
-	}
-	_navigationFootstepPlayerCellKey = positionKey;
-
-	const nearest = findNearestNavigationPathIndex(currentPos);
-	if (nearest.index < 0) {
-		return { changed: false, recalculate: false };
-	}
-
-	const progressIndex = Math.floor(Number(_navigationFootstepProgressIndex) || 0);
-
-	// If the player is already far away from the selected route, rebuild the
-	// same-map segment from the new current position. This matches the official
-	// feel better than only restoring the old disappeared footsteps.
-	if (nearest.distance > _navigationOffRouteRecalculateDistance) {
-		return { changed: false, recalculate: true, reason: 'off-route' };
-	}
-
-	// Forward progress should only hide passed footsteps. It must not recalculate
-	// just because a footstep disappeared. But if the player walks backward far
-	// enough behind the current visual cursor, rebuild from the current position.
-	if (nearest.index + _navigationBacktrackIndexThreshold < progressIndex) {
-		return { changed: false, recalculate: true, reason: 'backtrack' };
-	}
-
-	// Avoid large visual jumps if the player is only near, but not really on, the
-	// selected route. In that case wait until the player is closer or far enough
-	// to trigger the off-route recalculation above.
-	if (
-		nearest.distance > _navigationFootstepNearDistance &&
-		Math.abs(nearest.index - progressIndex) > _navigationFootstepSpacing
-	) {
-		return { changed: false, recalculate: false };
-	}
-
-	if (nearest.index > progressIndex) {
-		_navigationFootstepProgressIndex = nearest.index;
-		return { changed: true, recalculate: false };
-	}
-
-	return { changed: false, recalculate: false };
-}
-
-/**
- * Build the minimap route view without mutating the calculated path.
- * The cyan route appears to shorten from the player position, while the saved
- * path remains stable and is not recalculated every time the player walks.
- */
-function getVisualNavigationPath(currentMap, currentPos) {
-	currentMap = normalizeMapName(currentMap);
-
-	if (
-		!currentMap ||
-		!currentPos ||
-		!_targetData ||
-		normalizeMapName(_targetData.map) !== currentMap ||
-		!_path ||
-		_path.length < 2
-	) {
-		return _path;
-	}
-
-	const startPoint = {
-		x: Math.floor(currentPos.x),
-		y: Math.floor(currentPos.y),
-		isWarp: false,
-		warpId: null
-	};
-	const progressIndex = Math.min(_path.length - 2, Math.max(0, _navigationFootstepProgressIndex || 0));
-
-	return [startPoint].concat(_path.slice(progressIndex + 1));
 }
 
 /**
@@ -2414,7 +2234,7 @@ function addWorldFootstep(marker) {
 		return;
 	}
 
-	const effect = new NavigationFootstep(marker.position, marker.angle, marker.markerIndex, marker.alpha);
+	const effect = new NavigationFootstep(marker.position, marker);
 	EffectManager.add(effect, {
 		Init: {
 			ownerAID: _navigationFootstepOwnerAID,
@@ -2438,19 +2258,9 @@ function addWorldFootstep(marker) {
 	marker.removed = false;
 }
 
-function removeWorldFootstep(marker) {
-	if (!marker || marker.removed) {
-		return;
-	}
-
-	EffectManager.remove(null, _navigationFootstepOwnerAID, marker.effectID);
-	marker.removed = true;
-}
-
 /**
- * Spawn the yellow floor footsteps once for the current same-map route segment.
- * Official navigation does not rebuild the floor footsteps every frame. The
- * route is generated once, then passed markers are removed as the player walks.
+ * Put the marks of the current route on the floor: every second cell and the destination
+ * (CNavigationManager::DrawRoute; each mark draws itself only near the player)
  */
 function spawnWorldFootsteps(currentMap) {
 	clearWorldFootsteps();
@@ -2459,116 +2269,54 @@ function spawnWorldFootsteps(currentMap) {
 		return;
 	}
 
-	let footstepIndex = 0;
-	const startIndex = Math.max(_navigationFootstepSpacing, 1);
+	const marks = routeMarks(_path).map(mark => ({ ...mark, destination: false }));
+	const last = _path[_path.length - 1];
+	if (last && Number.isFinite(Number(last.x)) && Number.isFinite(Number(last.y))) {
+		const onDestinationMap = !!_finalTargetData && normalizeMapName(_finalTargetData.map) === currentMap;
+		marks.push({
+			destination: true,
+			x: Math.floor(Number(last.x)),
+			y: Math.floor(Number(last.y)),
+			color: onDestinationMap ? LOCATION_COLOR_FINAL : LOCATION_COLOR_ROUTE
+		});
+	}
 
-	for (
-		let i = startIndex;
-		i < _path.length && footstepIndex < _navigationFootstepMax;
-		i += _navigationFootstepSpacing
-	) {
-		const point = _path[i];
-		if (!point || point.isWarp) {
-			continue;
-		}
-
-		const previousPoint = _path[Math.max(0, i - 1)];
-		const nextPoint = _path[Math.min(_path.length - 1, i + 1)];
-		const x = Math.floor(Number(point.x));
-		const y = Math.floor(Number(point.y));
-
-		if (!Number.isFinite(x) || !Number.isFinite(y)) {
-			continue;
-		}
-
-		const z = Altitude && typeof Altitude.getCellHeight === 'function' ? Altitude.getCellHeight(x, y) : 0;
-		const marker = {
-			pathIndex: i,
-			effectID: getFootstepEffectID(footstepIndex),
-			markerIndex: footstepIndex,
-			position: new Float32Array([x, y, z]),
-			angle: getFootstepAngle(previousPoint, point, nextPoint, NavigationFootstep.usesTexture()),
-			alpha: 0.95,
-			x: x,
-			y: y,
+	marks.forEach((mark, index) => {
+		const z = Altitude && typeof Altitude.getCellHeight === 'function' ? Altitude.getCellHeight(mark.x, mark.y) : 0;
+		const marker = Object.assign(mark, {
+			effectID: getFootstepEffectID(index),
+			position: new Float32Array([mark.x, mark.y, z]),
 			removed: true
-		};
-
+		});
 		_navigationFootstepMarkers.push(marker);
 		addWorldFootstep(marker);
-
-		footstepIndex++;
-	}
+	});
 
 	_navigationFootstepKey = getFootstepPathKey(currentMap, _path);
 	_navigationFootstepMap = currentMap;
 }
 
 /**
- * Remove only footsteps that the player has already reached/passed. This keeps
- * the official behavior: no constant respawn/rebuild of the whole footstep list.
- */
-function updatePassedWorldFootsteps(currentPos) {
-	if (!_navigationFootstepMarkers || !_navigationFootstepMarkers.length || !currentPos) {
-		return;
-	}
-
-	let progressPathIndex = Math.floor(Number(_navigationFootstepProgressIndex) || 0);
-
-	for (let i = 0; i < _navigationFootstepMarkers.length; i++) {
-		const marker = _navigationFootstepMarkers[i];
-		if (!marker) {
-			continue;
-		}
-
-		const distance = getCellDistance(currentPos.x, currentPos.y, marker.x, marker.y);
-		if (distance <= _navigationFootstepNearDistance) {
-			progressPathIndex = Math.max(progressPathIndex, marker.pathIndex);
-		}
-	}
-
-	if (progressPathIndex > _navigationFootstepProgressIndex) {
-		_navigationFootstepProgressIndex = progressPathIndex;
-	}
-
-	for (let i = 0; i < _navigationFootstepMarkers.length; i++) {
-		const marker = _navigationFootstepMarkers[i];
-		if (!marker) {
-			continue;
-		}
-
-		if (marker.pathIndex <= _navigationFootstepProgressIndex) {
-			removeWorldFootstep(marker);
-		}
-	}
-}
-
-/**
- * Render/update yellow official-style route arrows on the actual game floor.
+ * Keep the floor route in step with the calculated one. When none of its marks is near the
+ * player any more, build it again from the player's cell, as DrawRoute does.
  */
 function updateWorldFootsteps() {
 	const currentMap = getCurrentMap();
-	const currentPos = getPlayerPosition();
 
 	if (!currentMap || !_path || _path.length < 2 || !_targetData || normalizeMapName(_targetData.map) !== currentMap) {
 		clearWorldFootsteps();
 		return;
 	}
 
-	const progressResult = updateFootstepProgressFromPlayer(currentMap, currentPos);
-	if (progressResult && progressResult.recalculate) {
-		if (requestNavigationRecalculateFromPlayer(progressResult.reason)) {
-			return;
-		}
-	}
-
 	const routeKey = getFootstepPathKey(currentMap, _path);
 	if (routeKey && (routeKey !== _navigationFootstepKey || _navigationFootstepMap !== currentMap)) {
 		spawnWorldFootsteps(currentMap);
-		return;
 	}
 
-	updatePassedWorldFootsteps(currentPos);
+	const player = getPlayerCell();
+	if (player && !_navigationFootstepMarkers.some(marker => routeCellVisible(marker, player))) {
+		requestNavigationRecalculateFromPlayer('out-of-sight');
+	}
 }
 
 /**
@@ -2586,7 +2334,7 @@ function terminatePathFindingWorker() {
  */
 function initializePathFindingWorker() {
 	if (!_pathFindingWorker) {
-		_pathFindingWorker = new Worker(new URL('./PathFindingWorker.js', import.meta.url).href);
+		_pathFindingWorker = new Worker(new URL('./PathFindingWorker.js', import.meta.url), { type: 'module' });
 		_pathFindingWorker.id = new Date().getTime().toString();
 		_pathFindingWorker.onmessage = function (e) {
 			const data = e.data;
@@ -3825,9 +3573,8 @@ Navigation.renderCanvas = function renderCanvas(tick) {
 		}
 	}
 
-	// Draw the classic solid cyan route on the minimap. The visual path starts
-	// from the current player cell, but the real calculated route remains stable.
-	drawMiniMapRoute(ctx, getVisualNavigationPath(currentMap, currentPos), mapToScreenBound);
+	// The whole route, from the cell it was built from
+	drawMiniMapRoute(ctx, _path, mapToScreenBound);
 
 	// Draw classic red end marker (target position)
 	if (_targetData) {

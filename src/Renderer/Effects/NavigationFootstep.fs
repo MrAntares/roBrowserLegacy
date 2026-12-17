@@ -6,6 +6,7 @@ in vec2 vTextureCoord;
 out vec4 fragColor;
 
 uniform vec4 uColor;
+uniform vec3 uTint;
 uniform float uAlpha;
 uniform float uTick;
 uniform float uIndex;
@@ -29,19 +30,20 @@ float arrowHead(vec2 p, float grow) {
 }
 
 void main(void) {
-    float pulse = 0.82 + 0.18 * sin(uTick * 0.006 + uIndex * 0.65);
-
     if (uUseTexture > 0.5) {
+        // The client's images, modulated by the vertex colour
         vec4 tex = texture(uDiffuse, vTextureCoord);
-        float alpha = tex.a * uAlpha * pulse;
+        float alpha = tex.a * uAlpha;
 
         if (alpha < 0.025) {
             discard;
         }
 
-        fragColor = vec4(tex.rgb, alpha);
+        fragColor = vec4(tex.rgb * uTint, alpha);
         return;
     }
+
+    float pulse = 0.82 + 0.18 * sin(uTick * 0.006 + uIndex * 0.65);
 
     vec2 p = vLocal;
 
