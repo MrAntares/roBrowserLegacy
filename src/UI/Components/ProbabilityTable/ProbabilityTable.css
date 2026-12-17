@@ -1,0 +1,192 @@
+/*
+ * CUIProbabilityTable: a 345x455 window, its controls placed by OnCreate and
+ * its frame drawn by Paint (on the canvas).
+ */
+:host {
+	top: 0;
+	left: 0;
+}
+
+#ProbabilityTable {
+	position: relative;
+	width: 345px;
+	height: 455px;
+	/* "Gulim" text, which an English client draws in Arial */
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	color: black;
+	user-select: none;
+}
+
+#ProbabilityTable .frame {
+	position: absolute;
+	left: 0;
+	top: 0;
+}
+
+/* CUITitleBar 345x17: titlebar_left, titlebar_mid tiled, titlebar_right */
+#ProbabilityTable .titlebar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 345px;
+	height: 17px;
+}
+#ProbabilityTable .titlebar .piece {
+	position: absolute;
+	top: 0;
+	width: 12px;
+	height: 17px;
+	background-repeat: repeat-x;
+}
+#ProbabilityTable .titlebar .left {
+	left: 0;
+}
+#ProbabilityTable .titlebar .mid {
+	left: 12px;
+	right: 12px;
+	width: auto;
+}
+#ProbabilityTable .titlebar .right {
+	right: 0;
+}
+#ProbabilityTable .titlebar .base,
+#ProbabilityTable .titlebar .close {
+	position: absolute;
+	top: 3px;
+	width: 11px;
+	height: 11px;
+}
+#ProbabilityTable .titlebar .base {
+	left: 3px;
+}
+#ProbabilityTable .titlebar .close {
+	left: 331px;
+}
+/* The title 310 wide at (18, 0), black with a white shadow */
+#ProbabilityTable .titlebar .title {
+	position: absolute;
+	left: 18px;
+	top: 0;
+	width: 310px;
+	height: 17px;
+	line-height: 19px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-shadow: 1px 1px white;
+	pointer-events: none;
+}
+
+/* "Search" right-aligned in 160x18 at (10, 30) */
+#ProbabilityTable .search-label {
+	position: absolute;
+	left: 10px;
+	top: 30px;
+	width: 160px;
+	height: 18px;
+	line-height: 20px;
+	text-align: right;
+	white-space: nowrap;
+}
+
+/* CUIEditBoxEx 130x18 at (180, 30), 0xF7F7F7 in a 0xC6C6C6 border */
+#ProbabilityTable .search {
+	position: absolute;
+	left: 180px;
+	top: 30px;
+	width: 130px;
+	height: 18px;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0 3px;
+	border: 1px solid #c6c6c6;
+	background: #f7f7f7;
+	font: inherit;
+	color: black;
+	outline: none;
+}
+
+#ProbabilityTable .find {
+	position: absolute;
+	left: 310px;
+	top: 30px;
+	width: 25px;
+	height: 18px;
+}
+
+/* The item's name, bold, centred in 220x24 at (16, 61); the header 68x24 at (248, 61) */
+#ProbabilityTable .item-name,
+#ProbabilityTable .head-probability {
+	position: absolute;
+	top: 61px;
+	height: 24px;
+	line-height: 26px;
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+}
+#ProbabilityTable .item-name {
+	left: 16px;
+	width: 220px;
+	font-weight: bold;
+}
+#ProbabilityTable .head-probability {
+	left: 248px;
+	width: 68px;
+}
+
+/* The list 325x360 at (10, 85): 30px rows 312 wide, the scroll bar right of them */
+#ProbabilityTable .list {
+	position: absolute;
+	left: 10px;
+	top: 85px;
+	width: 325px;
+	height: 360px;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+#ProbabilityTable .rows {
+	width: 312px;
+}
+
+/* CUIItem::Paint: its colour, a line under it, left of it, at 232 and at its right */
+#ProbabilityTable .row {
+	position: relative;
+	width: 312px;
+	height: 30px;
+	box-sizing: border-box;
+	border-left: 1px solid #a5adce;
+	border-right: 1px solid #a5adce;
+	border-bottom: 1px solid #a5adce;
+}
+#ProbabilityTable .row::after {
+	content: '';
+	position: absolute;
+	left: 231px;
+	top: 0;
+	width: 1px;
+	height: 29px;
+	background: #a5adce;
+}
+/* The name 10px in, the odds right-aligned 10px from the right, both 7px down */
+#ProbabilityTable .row .name,
+#ProbabilityTable .row .value {
+	position: absolute;
+	top: 0;
+	height: 29px;
+	line-height: 30px;
+	white-space: nowrap;
+	overflow: hidden;
+}
+#ProbabilityTable .row .name {
+	left: 10px;
+	width: 221px;
+}
+#ProbabilityTable .row .value {
+	left: 232px;
+	width: 68px;
+	text-align: right;
+}
+#ProbabilityTable .row .found {
+	color: #ff0000;
+}

@@ -33,6 +33,9 @@ import PACKET from 'Network/PacketStructure.js';
 import Entity from 'Renderer/Entity/Entity.js';
 import Equipment from 'UI/Components/Equipment/Equipment.js';
 import Inventory from 'UI/Components/Inventory/Inventory.js';
+import ProbabilityTable from 'UI/Components/ProbabilityTable/ProbabilityTable.js';
+import ProbabilityTableLua from 'UI/Components/ProbabilityTable/ProbabilityTableLua.js';
+import { attachButtonTooltip } from 'UI/GUI/ButtonTooltip.js';
 
 /**
  * Create Component
@@ -65,6 +68,11 @@ const _start = 0;
  * @let {number} ItemInfo unique id
  */
 ItemInfo.uid = -1;
+
+/**
+ * @let {number} the item shown, for its probability table
+ */
+let _itemId = 0;
 
 /**
  * ItemMoveInfo messages mapping
@@ -172,8 +180,42 @@ ItemInfo.init = function init() {
 		});
 	}
 
+	// ID_HELP: the probability table of the box, beside this window
+	const helpBtn = root.querySelector('.help');
+	if (helpBtn) {
+		helpBtn.addEventListener('mousedown', e => e.stopImmediatePropagation());
+		helpBtn.addEventListener('click', () => {
+			ProbabilityTable.open(_itemId, this._host);
+		});
+		attachButtonTooltip(helpBtn, () => DB.getMessage(4115));
+	}
+
 	this.draggable('.title');
 };
+
+/**
+ * UM_ITEMEXPLANATION: the help button only for a box sold for cash
+ * (CPaidPackageItemMgr::IsPaidItem; UIButton::Enable hides it otherwise),
+ * and the probability table of another item closes
+ *
+ * @param {number} itemId
+ */
+function updateHelp(itemId) {
+	_itemId = itemId;
+	if (ProbabilityTable.__active && ProbabilityTable.itemId !== itemId) {
+		ProbabilityTable.remove();
+	}
+	const show = () => {
+		const helpBtn = ItemInfo.getRoot().querySelector('.help');
+		if (helpBtn && _itemId === itemId) {
+			helpBtn.classList.toggle('shown', ProbabilityTableLua.isPaidItem(itemId));
+		}
+	};
+	show();
+	if (!ProbabilityTableLua.isLoaded()) {
+		ProbabilityTableLua.load().then(show);
+	}
+}
 
 /**
  * Bind component
@@ -187,6 +229,7 @@ ItemInfo.setItem = function setItem(item) {
 	const optionContainer = root.querySelector('.option-container');
 
 	this.item = it;
+	updateHelp(item.ITID);
 	Client.loadFile(
 		DB.INTERFACE_PATH +
 			'collection/' +
