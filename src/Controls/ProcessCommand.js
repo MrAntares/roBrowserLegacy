@@ -221,7 +221,7 @@ const CommandStore = {
 			'Sets the camera: /setcamera <range> <rotation> <latitude>, or /setcamera range|rotation|latitude <value>',
 		callback: function (text) {
 			// TT_SET_CAMERA: the view goes to the server, which sends it back
-			const view = parseSetCamera(text.split(' ').filter(Boolean).slice(1), Camera.getClientView());
+			const view = parseSetCamera(text.split(' ').filter(Boolean).slice(1), Camera.getClientTargetView());
 			if (view) {
 				sendCameraInfo(0, view);
 			}

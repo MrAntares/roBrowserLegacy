@@ -229,6 +229,19 @@ class Camera {
 	}
 
 	/**
+	 * The camera's target view as the client has it (CView's desired distance, yaw and pitch)
+	 *
+	 * @return {{distance: number, yaw: number, pitch: number}}
+	 */
+	static getClientTargetView() {
+		return {
+			distance: this.zoomFinal / C_CLIENT_DISTANCE,
+			yaw: -this.angleFinal[1],
+			pitch: 180 - this.angleFinal[0]
+		};
+	}
+
+	/**
 	 * Move the camera to a client distance, yaw and pitch (CView's desired
 	 * ones: it gets there as it does after a wheel or a drag)
 	 *
