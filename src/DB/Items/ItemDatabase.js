@@ -892,94 +892,98 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 			filename,
 			async function (file) {
 				try {
-					console.log('Loading file "' + filename + '"...');
+					await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+						let mounted = false;
+						try {
+							console.log('Loading file "' + filename + '"...');
 
-					// check if file is ArrayBuffer and convert to Uint8Array if necessary
-					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+							// check if file is ArrayBuffer and convert to Uint8Array if necessary
+							const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
 
-					// get context, a proxy. It will be used to interact with lua conveniently
-					const ctx = lua.ctx;
+							// get context, a proxy. It will be used to interact with lua conveniently
+							const ctx = lua.ctx;
 
-					// create required functions in context
-					ctx.AddReformInfo = (
-						key,
-						BaseItem,
-						ResultItem,
-						NeedRefineMin,
-						NeedRefineMax,
-						NeedOptionNumMin,
-						IsEmptySocket,
-						ChangeRefineValue,
-						RandomOptionCode,
-						PreserveSocketItem,
-						PreserveGrade
-					) => {
-						const decoded_BaseItem =
-							BaseItem && BaseItem.length > 1 ? userStringDecoder.decode(BaseItem) : null;
-						const decoded_ResultItem =
-							ResultItem && ResultItem.length > 1 ? userStringDecoder.decode(ResultItem) : null;
-						const decoded_RandomOptionCode =
-							RandomOptionCode && RandomOptionCode.length > 1
-								? userStringDecoder.decode(RandomOptionCode)
-								: null;
+							// create required functions in context
+							ctx.AddReformInfo = (
+								key,
+								BaseItem,
+								ResultItem,
+								NeedRefineMin,
+								NeedRefineMax,
+								NeedOptionNumMin,
+								IsEmptySocket,
+								ChangeRefineValue,
+								RandomOptionCode,
+								PreserveSocketItem,
+								PreserveGrade
+							) => {
+								const decoded_BaseItem =
+									BaseItem && BaseItem.length > 1 ? userStringDecoder.decode(BaseItem) : null;
+								const decoded_ResultItem =
+									ResultItem && ResultItem.length > 1 ? userStringDecoder.decode(ResultItem) : null;
+								const decoded_RandomOptionCode =
+									RandomOptionCode && RandomOptionCode.length > 1
+										? userStringDecoder.decode(RandomOptionCode)
+										: null;
 
-						ItemReformTable.ReformInfo[key] = {
-							BaseItem: decoded_BaseItem,
-							BaseItemId: DB.getItemIdfromBase(decoded_BaseItem),
-							ResultItem: decoded_ResultItem,
-							ResultItemId: DB.getItemIdfromBase(decoded_ResultItem),
-							NeedRefineMin: NeedRefineMin,
-							NeedRefineMax: NeedRefineMax,
-							NeedOptionNumMin: NeedOptionNumMin,
-							IsEmptySocket: IsEmptySocket,
-							ChangeRefineValue: ChangeRefineValue,
-							RandomOptionCode: decoded_RandomOptionCode,
-							PreserveSocketItem: PreserveSocketItem,
-							PreserveGrade: PreserveGrade,
-							Materials: [],
-							InformationString: []
-						};
-						return 1;
-					};
+								ItemReformTable.ReformInfo[key] = {
+									BaseItem: decoded_BaseItem,
+									BaseItemId: DB.getItemIdfromBase(decoded_BaseItem),
+									ResultItem: decoded_ResultItem,
+									ResultItemId: DB.getItemIdfromBase(decoded_ResultItem),
+									NeedRefineMin: NeedRefineMin,
+									NeedRefineMax: NeedRefineMax,
+									NeedOptionNumMin: NeedOptionNumMin,
+									IsEmptySocket: IsEmptySocket,
+									ChangeRefineValue: ChangeRefineValue,
+									RandomOptionCode: decoded_RandomOptionCode,
+									PreserveSocketItem: PreserveSocketItem,
+									PreserveGrade: PreserveGrade,
+									Materials: [],
+									InformationString: []
+								};
+								return 1;
+							};
 
-					ctx.ReformInfoAddInformationString = (key, string) => {
-						const decoded_string =
-							string && string.length > 1
-								? userStringDecoder.decode(string, resolveUserCharpage())
-								: null;
-						ItemReformTable.ReformInfo[key].InformationString.push(decoded_string);
-						return 1;
-					};
+							ctx.ReformInfoAddInformationString = (key, string) => {
+								const decoded_string =
+									string && string.length > 1
+										? userStringDecoder.decode(string, resolveUserCharpage())
+										: null;
+								ItemReformTable.ReformInfo[key].InformationString.push(decoded_string);
+								return 1;
+							};
 
-					ctx.ReformInfoAddMaterial = (key, Material, Amount) => {
-						const decoded_Material =
-							Material && Material.length > 1 ? userStringDecoder.decode(Material) : null;
-						ItemReformTable.ReformInfo[key].Materials.push({
-							Material: decoded_Material,
-							Amount: Amount,
-							MaterialItemID: DB.getItemIdfromBase(decoded_Material)
-						});
-						return 1;
-					};
+							ctx.ReformInfoAddMaterial = (key, Material, Amount) => {
+								const decoded_Material =
+									Material && Material.length > 1 ? userStringDecoder.decode(Material) : null;
+								ItemReformTable.ReformInfo[key].Materials.push({
+									Material: decoded_Material,
+									Amount: Amount,
+									MaterialItemID: DB.getItemIdfromBase(decoded_Material)
+								});
+								return 1;
+							};
 
-					ctx.AddReformItem = (baseItem, itemID) => {
-						const decoded_baseItem =
-							baseItem && baseItem.length > 1 ? userStringDecoder.decode(baseItem) : null;
-						if (!ItemReformTable.ReformItemList[decoded_baseItem]) {
-							ItemReformTable.ReformItemList[decoded_baseItem] = [];
-						}
-						ItemReformTable.ReformItemList[decoded_baseItem].push(itemID);
-						return 1;
-					};
+							ctx.AddReformItem = (baseItem, itemID) => {
+								const decoded_baseItem =
+									baseItem && baseItem.length > 1 ? userStringDecoder.decode(baseItem) : null;
+								if (!ItemReformTable.ReformItemList[decoded_baseItem]) {
+									ItemReformTable.ReformItemList[decoded_baseItem] = [];
+								}
+								ItemReformTable.ReformItemList[decoded_baseItem].push(itemID);
+								return 1;
+							};
 
-					// mount file
-					lua.mountFile('ItemReformSystem.lub', buffer);
+							// mount file
+							lua.mountFile('ItemReformSystem.lub', buffer);
+							mounted = true;
 
-					// execute file
-					await lua.doFile('ItemReformSystem.lub');
+							// execute file
+							await lua.doFile('ItemReformSystem.lub');
 
-					// create and execute our own main function
-					lua.doStringSync(`
+							// create and execute our own main function
+							lua.doStringSync(`
 						function main_itemReform()
 							for key, value in pairs(ReformInfo) do
 								result, msg = AddReformInfo(key, value.BaseItem, value.ResultItem, value.NeedRefineMin, value.NeedRefineMax, value.NeedOptionNumMin, value.IsEmptySocket, value.ChangeRefineValue, value.RandomOptionCode, value.PreserveSocketItem, value.PreserveGrade)
@@ -1014,11 +1018,20 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 						end
                         main_itemReform()
 					`);
+						} finally {
+							// release file from memmory
+							if (mounted) {
+								try {
+									lua.unmountFile('ItemReformSystem.lub');
+								} catch (_err) {
+									// Ignore cleanup errors so original Lua error is never masked
+								}
+							}
+						}
+					});
 				} catch (error) {
 					console.error('[loadItemReformFile] Error: ', error);
 				} finally {
-					// release file from memmory
-					lua.unmountFile('ItemReformSystem.lub');
 					// call onEnd
 					onEnd();
 				}
@@ -1034,14 +1047,21 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 
 		Client.loadFile(
 			defFile,
-			async function (file) {
-				try {
-					console.log('Loading file "' + defFile + '"...');
+			function (file) {
+				Client.loadFile(
+					listFile,
+					async function (fileList) {
+						try {
+							await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+								let defMounted = false;
+								let listMounted = false;
+								try {
+									console.log('Loading file "' + defFile + '"...');
 
-					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-					const ctx = lua.ctx;
+									const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+									const ctx = lua.ctx;
 
-					clearTable(EnchantListTable);
+									clearTable(EnchantListTable);
 
 					const decodeLuaString = value => {
 						if (value == null) {
@@ -1247,21 +1267,19 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 						return 1;
 					};
 
-					lua.mountFile('EnchantList_f.lub', buffer);
-					await lua.doFile('EnchantList_f.lub');
+									lua.mountFile('EnchantList_f.lub', buffer);
+									defMounted = true;
+									await lua.doFile('EnchantList_f.lub');
 
-					Client.loadFile(
-						listFile,
-						async function (fileList) {
-							try {
-								console.log('Loading file "' + listFile + '"...');
+									console.log('Loading file "' + listFile + '"...');
 
-								const listBuffer =
-									fileList instanceof ArrayBuffer ? new Uint8Array(fileList) : fileList;
-								lua.mountFile('EnchantList.lub', listBuffer);
-								await lua.doFile('EnchantList.lub');
+									const listBuffer =
+										fileList instanceof ArrayBuffer ? new Uint8Array(fileList) : fileList;
+									lua.mountFile('EnchantList.lub', listBuffer);
+									listMounted = true;
+									await lua.doFile('EnchantList.lub');
 
-								lua.doStringSync(`
+									lua.doStringSync(`
 									function main_enchantlist()
 										for enchantNum, info in pairs(Table) do
 											AddEnchantGroup(enchantNum)
@@ -1344,25 +1362,34 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 									end
 									main_enchantlist()
 								`);
-							} catch (error) {
-								console.error('[loadEnchantListFile] Error: ', error);
-							} finally {
-								lua.unmountFile('EnchantList.lub');
-								lua.unmountFile('EnchantList_f.lub');
-								onEnd();
-							}
-						},
-						function () {
-							console.error('[loadEnchantListFile] Missing file: ' + listFile);
-							lua.unmountFile('EnchantList_f.lub');
+								} finally {
+									if (listMounted) {
+										try {
+											lua.unmountFile('EnchantList.lub');
+										} catch (_err) {
+											// Ignore cleanup errors so original Lua error is never masked
+										}
+									}
+									if (defMounted) {
+										try {
+											lua.unmountFile('EnchantList_f.lub');
+										} catch (_err) {
+											// Ignore cleanup errors so original Lua error is never masked
+										}
+									}
+								}
+							});
+						} catch (error) {
+							console.error('[loadEnchantListFile] Error: ', error);
+						} finally {
 							onEnd();
 						}
-					);
-				} catch (error) {
-					console.error('[loadEnchantListFile] Error: ', error);
-					lua.unmountFile('EnchantList_f.lub');
-					onEnd();
-				}
+					},
+					function () {
+						console.error('[loadEnchantListFile] Missing file: ' + listFile);
+						onEnd();
+					}
+				);
 			},
 			function () {
 				console.error('[loadEnchantListFile] Missing file: ' + defFile);

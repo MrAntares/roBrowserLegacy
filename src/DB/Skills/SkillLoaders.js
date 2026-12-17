@@ -1,4 +1,5 @@
 import TextEncoding from 'Utils/CodepageManager.js';
+import LuaModuleLoader from 'Core/LuaModuleLoader.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
 import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 import JobId from 'DB/Jobs/JobConst.js';
@@ -8,7 +9,7 @@ import SkillTreeView from 'DB/Skills/SkillTreeView.js';
 import { resetSkillTree, keepBuiltInSkills } from 'DB/Skills/SkillTreeMerge.js';
 import Client from 'Core/Client.js';
 
-const SKILL_INFO_PARSER_VERSION = 3;
+const SKILL_INFO_PARSER_VERSION = 4;
 const SKILL_TREE_PARSER_VERSION = 2;
 
 export function encodeSkidFingerprint(skidMap) {
@@ -79,6 +80,52 @@ export function createSkillLoaders(DB, getUserCharpage) {
 								end
 							`);
 
+							const detachLuaValue = value => {
+								if (value === null || value === undefined) {
+									return value;
+								}
+								if (value instanceof Uint8Array) {
+									return userStringDecoder.decode(value, userCharpage);
+								}
+								if (typeof value !== 'object') {
+									return value;
+								}
+								if (typeof value.$detach === 'function') {
+									return detachLuaValue(value.$detach());
+								}
+								if (value instanceof Map) {
+									const entries = Array.from(value.entries()).map(([k, v]) => [
+										detachLuaValue(k),
+										detachLuaValue(v)
+									]);
+									if (entries.length === 0) {
+										return {};
+									}
+									const allPositiveInts = entries.every(
+										([k]) => typeof k === 'number' && Number.isInteger(k) && k >= 1
+									);
+									if (allPositiveInts) {
+										entries.sort((a, b) => a[0] - b[0]);
+										if (entries.every(([k], idx) => k === idx + 1)) {
+											return entries.map(([, v]) => v);
+										}
+									}
+									const obj = {};
+									for (const [k, v] of entries) {
+										obj[k] = v;
+									}
+									return obj;
+								}
+								if (Array.isArray(value)) {
+									return value.map(detachLuaValue);
+								}
+								const obj = {};
+								for (const [k, v] of Object.entries(value)) {
+									obj[k] = detachLuaValue(v);
+								}
+								return obj;
+							};
+
 							ctx.AddSkillInfo = (
 								skillId,
 								resName,
@@ -90,14 +137,16 @@ export function createSkillLoaders(DB, getUserCharpage) {
 								skillScale
 							) => {
 								const toArray = v => {
-									if (Array.isArray(v)) {
-										return v;
+									const plain = detachLuaValue(v);
+									if (Array.isArray(plain)) {
+										return plain;
 									}
-									if (typeof v === 'object' && v !== null) {
-										return Object.keys(v)
+									if (typeof plain === 'object' && plain !== null) {
+										return Object.keys(plain)
 											.map(Number)
+											.filter(n => !Number.isNaN(n))
 											.sort((a, b) => a - b)
-											.map(k => v[k]);
+											.map(k => plain[k]);
 									}
 									return [];
 								};
@@ -108,10 +157,38 @@ export function createSkillLoaders(DB, getUserCharpage) {
 									SpAmount: toArray(spAmount),
 									bSeperateLv: bSeperateLv,
 									AttackRange: toArray(attackRange),
-									SkillScale: skillScale,
+									SkillScale: detachLuaValue(skillScale) ?? {},
 									NeedSkillList: {},
 									_NeedSkillList: []
 								};
+								return 1;
+							};
+
+							ctx.AddSkillSpAmount = (skillId, sp) => {
+								if (skills[skillId]) {
+									skills[skillId].SpAmount.push(sp);
+								}
+								return 1;
+							};
+
+							ctx.AddSkillAttackRange = (skillId, range) => {
+								if (skills[skillId]) {
+									skills[skillId].AttackRange.push(range);
+								}
+								return 1;
+							};
+
+							const skillScaleEntries = new Map();
+							ctx.AddSkillScale = (skillId, level, x, y, isNamed) => {
+								if (!skills[skillId]) {
+									return 1;
+								}
+								let list = skillScaleEntries.get(skillId);
+								if (!list) {
+									list = [];
+									skillScaleEntries.set(skillId, list);
+								}
+								list.push([level, isNamed ? { x, y } : [x, y]]);
 								return 1;
 							};
 
@@ -139,10 +216,29 @@ export function createSkillLoaders(DB, getUserCharpage) {
 
 							await bindSkidToLua(lua, skidSnapshot);
 
+							let skillInfoMounted = false;
 							try {
-								lua.mountFile('skillinfolist.lub', buffer);
+								lua.mountFile('skillinfolist.lub', LuaModuleLoader.normalizeBuffer(buffer));
+								skillInfoMounted = true;
 								await lua.doFile('skillinfolist.lub');
 								lua.doStringSync(`
+									local function sorted_numeric_keys(tbl)
+										local keys = {}
+										if type(tbl) ~= "table" then
+											return keys
+										end
+										for k in pairs(tbl) do
+											local n = tonumber(k)
+											if n ~= nil then
+												keys[#keys + 1] = k
+											end
+										end
+										table.sort(keys, function(a, b)
+											return tonumber(a) < tonumber(b)
+										end)
+										return keys
+									end
+
 									function main_skillInfoList()
 										if not SKILL_INFO_LIST then
 											return false, "Error: SKILL_INFO_LIST is nil or not a table"
@@ -152,14 +248,36 @@ export function createSkillLoaders(DB, getUserCharpage) {
 											local resName = skillData[1] or ""
 											local skillName = skillData.SkillName or ""
 											local maxLv = skillData.MaxLv or 1
-											local spAmount = skillData.SpAmount or {}
 											local bSeperateLv = skillData.bSeperateLv or false
-											local attackRange = skillData.AttackRange or {}
-											local skillScale = skillData.SkillScale or {}
 
-											result, msg = AddSkillInfo(skillId, resName, skillName, maxLv, spAmount, bSeperateLv, attackRange, skillScale)
+											result, msg = AddSkillInfo(skillId, resName, skillName, maxLv, nil, bSeperateLv, nil, nil)
 											if not result then
 												return false, msg
+											end
+
+											if type(skillData.SpAmount) == "table" then
+												for _, k in ipairs(sorted_numeric_keys(skillData.SpAmount)) do
+													AddSkillSpAmount(skillId, skillData.SpAmount[k])
+												end
+											end
+
+											if type(skillData.AttackRange) == "table" then
+												for _, k in ipairs(sorted_numeric_keys(skillData.AttackRange)) do
+													AddSkillAttackRange(skillId, skillData.AttackRange[k])
+												end
+											end
+
+											if type(skillData.SkillScale) == "table" then
+												for _, k in ipairs(sorted_numeric_keys(skillData.SkillScale)) do
+													local scale = skillData.SkillScale[k]
+													if type(scale) == "table" then
+														if scale.x ~= nil or scale.y ~= nil then
+															AddSkillScale(skillId, tonumber(k), scale.x, scale.y, true)
+														elseif scale[1] ~= nil or scale[2] ~= nil then
+															AddSkillScale(skillId, tonumber(k), scale[1], scale[2], false)
+														end
+													end
+												end
 											end
 
 											if skillData.IsPassive == true then
@@ -191,7 +309,30 @@ export function createSkillLoaders(DB, getUserCharpage) {
 									main_skillInfoList()
 								`);
 							} finally {
-								lua.unmountFile('skillinfolist.lub');
+								if (skillInfoMounted) {
+									try {
+										lua.unmountFile('skillinfolist.lub');
+									} catch (_err) {
+										// Ignore cleanup errors so original Lua error is never masked
+									}
+								}
+							}
+
+							for (const [skillId, entries] of skillScaleEntries.entries()) {
+								if (!skills[skillId] || entries.length === 0) {
+									continue;
+								}
+								entries.sort((a, b) => a[0] - b[0]);
+								const isContiguous = entries.every(([lvl], idx) => lvl === idx + 1);
+								if (isContiguous) {
+									skills[skillId].SkillScale = entries.map(([, val]) => val);
+								} else {
+									const scaleObj = {};
+									for (const [lvl, val] of entries) {
+										scaleObj[lvl] = val;
+									}
+									skills[skillId].SkillScale = scaleObj;
+								}
 							}
 
 							return skills;
@@ -332,8 +473,11 @@ export function createSkillLoaders(DB, getUserCharpage) {
 								return 1;
 							};
 
+							let inheritMounted = false;
+							let treeMounted = false;
 							try {
 								lua.mountFile('jobinheritlist.lub', inheritBuffer);
+								inheritMounted = true;
 								await lua.doFile('jobinheritlist.lub');
 
 								lua.doStringSync(`
@@ -366,6 +510,7 @@ export function createSkillLoaders(DB, getUserCharpage) {
 								`);
 
 								lua.mountFile('skilltreeview.lub', buffer);
+								treeMounted = true;
 								await lua.doFile('skilltreeview.lub');
 
 								lua.doStringSync(`
@@ -393,8 +538,20 @@ export function createSkillLoaders(DB, getUserCharpage) {
 									main_skillTreeView()
 								`);
 							} finally {
-								lua.unmountFile('skilltreeview.lub');
-								lua.unmountFile('jobinheritlist.lub');
+								if (treeMounted) {
+									try {
+										lua.unmountFile('skilltreeview.lub');
+									} catch (_err) {
+										// Ignore cleanup errors so original Lua error is never masked
+									}
+								}
+								if (inheritMounted) {
+									try {
+										lua.unmountFile('jobinheritlist.lub');
+									} catch (_err) {
+										// Ignore cleanup errors so original Lua error is never masked
+									}
+								}
 							}
 
 							return { jobs, fileJobs };

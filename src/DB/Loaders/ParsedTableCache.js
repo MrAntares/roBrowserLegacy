@@ -510,6 +510,10 @@ class ParsedTableCache {
 		return `${paths.join(';')}|${remoteBase}`;
 	}
 
+	static runSerializedForLuaVm(lua, task) {
+		return runSerializedForLuaVm(lua, task);
+	}
+
 	/**
 	 * Convenience wrapper around `getOrParse` for Lua `.lub`/`.lua` table loaders.
 	 * Automatically tracks resolved and missing Lua module/file lookups via `LuaModuleLoader`

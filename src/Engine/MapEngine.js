@@ -165,7 +165,7 @@ class MapEngine {
 		_exiting = false;
 		_exitTimer = null;
 
-		// Connect to char server
+		// Connect to map server
 		const forceAddress = Configs.get('forceUseAddress');
 		const server_info = Configs.getServer();
 		const current_ip = forceAddress
@@ -187,6 +187,10 @@ class MapEngine {
 				}
 
 				// Success, try to login.
+				if (Configs.get('sendInitialPing')) {
+					Network.sendPacket(new PACKET.CZ.PING_LIVE());
+				}
+
 				let pkt;
 				if (PACKETVER.value >= 20180307) {
 					pkt = new PACKET.CZ.ENTER2();
@@ -197,6 +201,10 @@ class MapEngine {
 				pkt.GID = Session.GID;
 				pkt.AuthCode = Session.AuthCode;
 				pkt.clientTime = Date.now();
+				if (Configs.get('sendInitialPing')) {
+					pkt.unknown = 0xef140019;
+					pkt.unknownFirst = true;
+				}
 				pkt.Sex = Session.Sex;
 				Network.sendPacket(pkt);
 
@@ -296,6 +304,7 @@ class MapEngine {
 			Network.hookPacket(PACKET.ZC.CONFIG_NOTIFY3, onConfigNotify);
 			Network.hookPacket(PACKET.ZC.CONFIG_NOTIFY4, onConfigNotify);
 			Network.hookPacket(PACKET.ZC.CONFIG, onConfig);
+			Network.hookPacket(PACKET.ZC.CONFIG_INFO_ALL, onConfigInfoAll);
 			Network.hookPacket(PACKET.ZC.REFUSE_ENTER, onConnectionRefused);
 
 			// hook reassembly packets and map the responses
@@ -513,6 +522,29 @@ function onNpcAckEnable() {
 function onPingLive(pkt) {
 	const pong_pkt = new PACKET.CZ.PING_LIVE();
 	Network.sendPacket(pong_pkt);
+}
+
+/**
+ * Player settings received on map enter (0x0BC9)
+ *
+ * @param {object} pkt - PACKET_ZC_CONFIG_INFO_ALL
+ */
+function onConfigInfoAll(pkt) {
+	if (Equipment && typeof Equipment.setEquipConfig === 'function') {
+		Equipment.setEquipConfig(pkt.open_equip);
+	}
+	if (Session.Entity) {
+		Session.Entity.call_flag = pkt.call_deny;
+	}
+	if (PetInformations && typeof PetInformations.setFeedConfig === 'function') {
+		PetInformations.setFeedConfig(pkt.pet_autofeed);
+	}
+	if (HomunInformations && typeof HomunInformations.setFeedConfig === 'function') {
+		HomunInformations.setFeedConfig(pkt.homun_autofeed);
+	}
+	if (Equipment && typeof Equipment.setCostumeConfig === 'function') {
+		Equipment.setCostumeConfig(pkt.costume);
+	}
 }
 
 /**
@@ -1405,4 +1437,5 @@ function onReassemblyAuth(pkt) {
 /**
  * Export
  */
+export { onConfigInfoAll };
 export default MapEngine;

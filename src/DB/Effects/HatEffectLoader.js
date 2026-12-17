@@ -1,5 +1,6 @@
 import TextEncoding from 'Utils/CodepageManager.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
+import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 import Client from 'Core/Client.js';
 
 /**
@@ -141,13 +142,16 @@ function loadFile(path) {
 	return new Promise((resolve, reject) => Client.loadFile(path, resolve, reject));
 }
 
-async function runFile(path, name) {
-	const buffer = await loadFile(path + name);
+async function runBuffer(name, buffer) {
 	lua.mountFile(name, buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer);
 	try {
 		await lua.doFile(name);
 	} finally {
-		lua.unmountFile(name);
+		try {
+			lua.unmountFile(name);
+		} catch (_err) {
+			// Ignore cleanup errors so original Lua error is never masked
+		}
 	}
 }
 
@@ -160,26 +164,38 @@ async function runFile(path, name) {
 export async function loadHatEffectInfo(luaPath, onEnd) {
 	const path = luaPath + 'hateffectinfo/';
 	try {
-		lua.ctx.MessageBox = message => {
-			console.warn('[HatEffect] ' + luaString(message));
-			return 1;
-		};
+		const loadedFiles = [];
 		for (const name of HAT_EFFECT_FILES) {
 			// an older client may lack one (footprinteffectinfo, hateffect_f): Call then answers nothing
-			await runFile(path, name).catch(error => console.warn('[HatEffect] ' + name, error));
-		}
-		const keys = lua.doStringSync(`
-			local keys = {}
-			for id in pairs(hatEffectTable or {}) do
-				keys[#keys + 1] = id
-			end
-			return table.concat(keys, ',')
-		`);
-		for (const id of luaString(keys || '').split(',')) {
-			if (id !== '') {
-				hatEffectKeys.add(Number(id));
+			try {
+				const buffer = await loadFile(path + name);
+				loadedFiles.push({ name, buffer });
+			} catch (error) {
+				console.warn('[HatEffect] ' + name, error);
 			}
 		}
+
+		await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+			lua.ctx.MessageBox = message => {
+				console.warn('[HatEffect] ' + luaString(message));
+				return 1;
+			};
+			for (const { name, buffer } of loadedFiles) {
+				await runBuffer(name, buffer).catch(error => console.warn('[HatEffect] ' + name, error));
+			}
+			const keys = lua.doStringSync(`
+				local keys = {}
+				for id in pairs(hatEffectTable or {}) do
+					keys[#keys + 1] = id
+				end
+				return table.concat(keys, ',')
+			`);
+			for (const id of luaString(keys || '').split(',')) {
+				if (id !== '') {
+					hatEffectKeys.add(Number(id));
+				}
+			}
+		});
 		hatScriptLoaded = true;
 	} catch (error) {
 		console.error('[HatEffect] load error', error);

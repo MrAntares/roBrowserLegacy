@@ -1,11 +1,12 @@
 import TextEncoding from 'Utils/CodepageManager.js';
+import LuaModuleLoader from 'Core/LuaModuleLoader.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
 import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 import SC from 'DB/Status/StatusConst.js';
 import StatusInfo from 'DB/Status/StatusInfo.js';
 import Client from 'Core/Client.js';
 
-const STATE_ICON_PARSER_VERSION = 2;
+const STATE_ICON_PARSER_VERSION = 3;
 
 const userStringDecoder = TextEncoding;
 
@@ -117,18 +118,23 @@ export function loadStateIconInfo(basePath, callback, onEnd, getUserCharpage) {
 						return 1;
 					};
 
+					const mountedFiles = [];
 					try {
 						for (let i = 0; i < loadedBuffers.length; i++) {
 							const f = loadedBuffers[i];
-							lua.mountFile(f.name, rawBuffers[i]);
+							const normalizedBuffer = LuaModuleLoader.normalizeBuffer(rawBuffers[i]);
+							lua.mountFile(f.name, normalizedBuffer);
+							mountedFiles.push(f.name);
 							await lua.doFile(f.name);
 
-							if (f.name === 'efstids.lub') {
+							if (f.name === 'efstids.lub' || f.name === 'stateiconimginfo.lub') {
 								await lua.doString(`
-									if EFST_IDs then
+									local mt = EFST_IDs and getmetatable(EFST_IDs)
+									if EFST_IDs and not (mt and mt.__ro_efst_wrapped) then
 										__EFST_IDS_ORIGINAL = EFST_IDs
 
 										EFST_IDs = setmetatable({}, {
+											__ro_efst_wrapped = true,
 											__index = function(t, k)
 												local id = __EFST_IDS_ORIGINAL[k]
 												return id ~= nil and id or -1
@@ -194,7 +200,13 @@ export function loadStateIconInfo(basePath, callback, onEnd, getUserCharpage) {
 							extract_status_info()
 						`);
 					} finally {
-						loadedBuffers.forEach(f => lua.unmountFile(f.name));
+						for (let i = mountedFiles.length - 1; i >= 0; i--) {
+							try {
+								lua.unmountFile(mountedFiles[i]);
+							} catch (_err) {
+								// Ignore cleanup errors so original Lua error is never masked
+							}
+						}
 					}
 
 					return { scUpdates, statusUpdates };
