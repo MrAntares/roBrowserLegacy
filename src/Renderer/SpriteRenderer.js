@@ -139,7 +139,11 @@ function RecordCanvas3D(isBlendModeOne) {
 	// A frame of a sprite file (set by Entity.renderLayer) is drawn from the
 	// shared atlas, and its palette from the palette atlas, so the next layer
 	// and the next entity, whatever files they use, can share the run.
-	if (image.frame && image.spr && image.frame.texture === texture) {
+	if (
+		image.frame &&
+		image.spr &&
+		(texture === null || image.frame._texture === texture || image.frame.texture === texture)
+	) {
 		const rect = SpriteBatch.atlasFor(image.spr, image.frame);
 
 		// RGBA frames have no palette, palette frames always have one
@@ -159,6 +163,9 @@ function RecordCanvas3D(isBlendModeOne) {
 					palette = null;
 				}
 			}
+		} else if (texture === null) {
+			// Fallback outside the atlas: trigger lazy per-frame WebGLTexture upload
+			texture = image.frame.texture;
 		}
 	}
 	image.frame = null;

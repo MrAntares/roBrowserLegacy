@@ -25,6 +25,7 @@ import Camera from 'Renderer/Camera.js';
 import Client from 'Core/Client.js';
 import StatusConst from 'DB/Status/StatusState.js';
 import SpriteRenderer from 'Renderer/SpriteRenderer.js';
+import SpriteBatch from 'Renderer/SpriteBatch.js';
 import Mouse from 'Controls/MouseEventHandler.js';
 import Ground from 'Renderer/Map/Ground.js';
 import Altitude from 'Renderer/Map/Altitude.js';
@@ -102,6 +103,9 @@ const _scratchColor = new Float32Array(4);
 /** CPc::Render's footprints (RagEffect Footprints.js), set when the effect engine binds */
 let _footprints = null;
 
+/** Cached frame timestamp hoisted across render/renderEntity/renderElement/renderLayer */
+let _frameTick = 0;
+
 /**
  * @param {function(Entity)} hook
  */
@@ -109,78 +113,84 @@ export function setFootprintHook(hook) {
 	_footprints = hook;
 }
 
-function render(modelView, projection) {
-	const perfOn = PerfProbe.enabled;
-	const logicT0 = perfOn ? performance.now() : 0;
+function render(modelView, projection, tick) {
+	const prevTick = _frameTick;
+	_frameTick = tick || Date.now();
+	try {
+		const perfOn = PerfProbe.enabled;
+		const logicT0 = perfOn ? performance.now() : 0;
 
-	// CPc::Render: UpdateFootprints before anything is drawn, the player hidden (Chase Walk) included
-	if (_footprints) {
-		_footprints(this);
-	}
+		// CPc::Render: UpdateFootprints before anything is drawn, the player hidden (Chase Walk) included
+		if (_footprints) {
+			_footprints(this);
+		}
 
-	// GR2 3D body: attach (or re-attach on a body change) an instance the renderer draws in
-	// the map pass. The billboard body + shadow are suppressed below while this.gr2 is set.
-	// `path` and `this.gr2` are both path strings; JS `!==` on strings is value equality
-	// (string interning is irrelevant), so this correctly fires only when the model file
-	// actually changed -- detach the old instance and let the block below attach the new one.
-	if (this.gr2Model && this.gr2Model.path !== this.gr2) {
-		GR2ModelRenderer.detach(this.gr2Model);
-		this.gr2Model = null;
-	}
-	if (this.gr2 && !this.gr2Model) {
-		this.gr2Model = GR2ModelRenderer.attach(this);
-	}
-	// A supported model whose file 404'd or decode threw is now flagged missing: drop the (invisible)
-	// 3D path and re-resolve the body, which falls back to the Poring sprite via isMissing in
-	// UpdateBody. Runs once -- UpdateBody clears this.gr2, so the guard is false next frame.
-	if (this.gr2 && GR2ModelRenderer.isMissing(this.gr2)) {
-		if (this.gr2Model) {
+		// GR2 3D body: attach (or re-attach on a body change) an instance the renderer draws in
+		// the map pass. The billboard body + shadow are suppressed below while this.gr2 is set.
+		// `path` and `this.gr2` are both path strings; JS `!==` on strings is value equality
+		// (string interning is irrelevant), so this correctly fires only when the model file
+		// actually changed -- detach the old instance and let the block below attach the new one.
+		if (this.gr2Model && this.gr2Model.path !== this.gr2) {
 			GR2ModelRenderer.detach(this.gr2Model);
 			this.gr2Model = null;
 		}
-		this.job = this._job;
-	}
-
-	// Process action
-	this.animations.process();
-
-	// Process queued damage impacts before movement/state step (matches CPlayer::OnProcess order)
-	if (typeof this.processDamageMessages === 'function') {
-		this.processDamageMessages();
-	}
-
-	// Always process walk. It will decide it for itself if it is walking or not and handles it accordingly.
-	this.walkProcess();
-	this.entitiesWalkProcess(); // falcon/wug/cart
-
-	this.boundingRect.x1 = Infinity;
-	this.boundingRect.y1 = -Infinity;
-	this.boundingRect.x2 = -Infinity;
-	this.boundingRect.y2 = Infinity;
-
-	if (perfOn) {
-		PerfProbe.endPhase(PerfProbe.PHASE.ENT_LOGIC, logicT0);
-	}
-
-	// Render it only if visible
-	if (this.effectColor[3]) {
-		const sprT0 = perfOn ? performance.now() : 0;
-		this.renderEntity();
-		if (perfOn) {
-			PerfProbe.endPhase(PerfProbe.PHASE.ENT_SPRITE, sprT0);
+		if (this.gr2 && !this.gr2Model) {
+			this.gr2Model = GR2ModelRenderer.attach(this);
 		}
-		const attT0 = perfOn ? performance.now() : 0;
-		this.attachments.render(Date.now());
-		if (perfOn) {
-			PerfProbe.endPhase(PerfProbe.PHASE.ENT_ATTACHMENTS, attT0);
+		// A supported model whose file 404'd or decode threw is now flagged missing: drop the (invisible)
+		// 3D path and re-resolve the body, which falls back to the Poring sprite via isMissing in
+		// UpdateBody. Runs once -- UpdateBody clears this.gr2, so the guard is false next frame.
+		if (this.gr2 && GR2ModelRenderer.isMissing(this.gr2)) {
+			if (this.gr2Model) {
+				GR2ModelRenderer.detach(this.gr2Model);
+				this.gr2Model = null;
+			}
+			this.job = this._job;
 		}
-	}
 
-	// Update character UI (life, dialog, etc.)
-	const guiT0 = perfOn ? performance.now() : 0;
-	renderGUI(this, modelView, projection);
-	if (perfOn) {
-		PerfProbe.endPhase(PerfProbe.PHASE.ENT_GUI, guiT0);
+		// Process action
+		this.animations.process();
+
+		// Process queued damage impacts before movement/state step (matches CPlayer::OnProcess order)
+		if (typeof this.processDamageMessages === 'function') {
+			this.processDamageMessages();
+		}
+
+		// Always process walk. It will decide it for itself if it is walking or not and handles it accordingly.
+		this.walkProcess();
+		this.entitiesWalkProcess(); // falcon/wug/cart
+
+		this.boundingRect.x1 = Infinity;
+		this.boundingRect.y1 = -Infinity;
+		this.boundingRect.x2 = -Infinity;
+		this.boundingRect.y2 = Infinity;
+
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.ENT_LOGIC, logicT0);
+		}
+
+		// Render it only if visible
+		if (this.effectColor[3]) {
+			const sprT0 = perfOn ? performance.now() : 0;
+			this.renderEntity();
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.ENT_SPRITE, sprT0);
+			}
+			const attT0 = perfOn ? performance.now() : 0;
+			this.attachments.render(_frameTick);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.ENT_ATTACHMENTS, attT0);
+			}
+		}
+
+		// Update character UI (life, dialog, etc.)
+		const guiT0 = perfOn ? performance.now() : 0;
+		renderGUI(this, modelView, projection);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.ENT_GUI, guiT0);
+		}
+	} finally {
+		_frameTick = prevTick;
 	}
 }
 
@@ -510,8 +520,9 @@ const renderEntity = (function renderEntityClosure() {
 		_position[0] = 0;
 		_position[1] = 0;
 
+		const now = _frameTick || Date.now();
 		// Animation change ! Get it now
-		if (animation.save && animation.delay < Date.now()) {
+		if (animation.save && animation.delay < now) {
 			this.setAction(animation.save);
 		}
 
@@ -567,7 +578,7 @@ const renderEntity = (function renderEntityClosure() {
 		}
 		// Render attachments that should appear behind the entity first
 		const attBeforeT0 = PerfProbe.enabled ? performance.now() : 0;
-		this.attachments.renderBefore(Date.now());
+		this.attachments.renderBefore(now);
 		if (PerfProbe.enabled) {
 			PerfProbe.endPhase(PerfProbe.PHASE.ENT_ATTACHMENTS, attBeforeT0);
 		}
@@ -764,7 +775,7 @@ const renderEntity = (function renderEntityClosure() {
 		if (self._effectActor) {
 			const actorRender = self._effectActor.render;
 			if (actorRender.flagsResetPending !== 1) {
-				actorRender.flagsPendingSince = Date.now();
+				actorRender.flagsPendingSince = now;
 			}
 			actorRender.flagsResetPending = 1;
 		}
@@ -952,7 +963,7 @@ const OUTLINE_LAYER_SHIFTS = [0, -1, -1, -1, -1, 1, 1, -1, 1, 1, 0, 1, 0, -1];
 function renderAsuraOutline(entity, layers, spr, pal, files, _position) {
 	const color = entity.effectColor;
 	const saved = [color[0], color[1], color[2], color[3]];
-	const age = Math.floor((Date.now() - entity._asuraStart) / (1000 / 60));
+	const age = Math.floor(((_frameTick || Date.now()) - entity._asuraStart) / (1000 / 60));
 	color[0] = 0x37 / 255;
 	color[1] = 0x37 / 255;
 	color[2] = 1;
@@ -1071,7 +1082,7 @@ function renderSecondBody(entity, layers, spr, pal, files, type, _position, opti
 		}
 
 		const trail = entity._trailData[type];
-		const now = Date.now();
+		const now = _frameTick || Date.now();
 
 		// Determine blur type: 1 (standard), 3 (10f), 4 (once), 5 (10f, attack only)
 		const interval = entity.isFastMoving ? 30 : blurType === 3 || blurType === 5 ? 560 : 80; // Fast moves capture at 30ms interval
@@ -1244,13 +1255,8 @@ const renderElement = (function renderElementClosure() {
 			typeof entity.animation.startFrame === 'number' ? entity.animation.startFrame : entity.animation.frame;
 		const sliceLength = entity.animation.length;
 		const baseSpeed = act.actions[0] ? getRawActionSpeed(act.actions[0]) : 0;
-		let animation_id = calcAnimation(
-			entity,
-			action,
-			type,
-			Math.max(0, Date.now() - entity.animation.tick),
-			baseSpeed
-		);
+		const now = _frameTick || Date.now();
+		let animation_id = calcAnimation(entity, action, type, Math.max(0, now - entity.animation.tick), baseSpeed);
 		// Standing or sitting, every layer shows the body's frame, the head direction (CPc curMotion = headDir), and
 		// a layer with fewer frames than that is not drawn (SpriteLayerDrawing.cpp): a one-frame headgear hides
 		// while the head is turned
@@ -1267,7 +1273,7 @@ const renderElement = (function renderElementClosure() {
 		}
 		// a headgear or robe with N times the head's frames plays its own N frames for each of the head's
 		if ((type === 'head' && files !== entity.files.head) || type === 'robe') {
-			const synced = syncedFrame(entity, act, action, type === 'robe', Date.now());
+			const synced = syncedFrame(entity, act, action, type === 'robe', now);
 			if (synced >= 0) {
 				animation_id = synced;
 			}
@@ -1379,7 +1385,7 @@ const renderElement = (function renderElementClosure() {
 		// effect's tick does it, so once two client ticks (24 ms) pass with no effect on the actor ticking, none
 		// sets them any more (Berserk's EF_REDBODY over, its added light stayed on the body)
 		const effectRender = entity._effectActor && entity._effectActor.render;
-		if (effectRender && effectRender.flagsResetPending === 1 && Date.now() - effectRender.flagsPendingSince > 48) {
+		if (effectRender && effectRender.flagsResetPending === 1 && now - effectRender.flagsPendingSince > 48) {
 			effectRender.flags = 0;
 			effectRender.flagsResetPending = 0;
 		}
@@ -1625,7 +1631,7 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 		const distFactor =
 			entity.objecttype === entity.constructor.TYPE_CART ? CART_DIST_TO_MOTION : WALK_DIST_TO_MOTION;
 		let phase;
-		const nowTick = Date.now();
+		const nowTick = _frameTick || Date.now();
 		const havePhaseThisTick =
 			entity.walk._motionPhaseTick === nowTick && typeof entity.walk._motionPhase === 'number';
 		const isBodyPart = type === 'body';
@@ -1823,7 +1829,7 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 		SpriteRenderer.color[3] = layer.color[3] * this.effectColor[3];
 		// the robe's alpha from transparentItem replaces its cells' own (SpriteLayerRenderer::DrawRobe)
 		if (type === 'robe') {
-			const robeAlpha = RobeLayer.robeAlpha(this.robe, Date.now());
+			const robeAlpha = RobeLayer.robeAlpha(this.robe, _frameTick || Date.now());
 			if (robeAlpha !== null) {
 				SpriteRenderer.color[3] = (robeAlpha / 255) * this.effectColor[3];
 			}
@@ -1837,7 +1843,7 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 
 	// apply disappear (not to the shadow: DrawShadow colours it with the cell alone, GameObject.cpp)
 	if (this.remove_tick && type !== 'shadow') {
-		SpriteRenderer.color[3] *= 1 - (Date.now() - this.remove_tick) / this.remove_delay;
+		SpriteRenderer.color[3] *= 1 - ((_frameTick || Date.now()) - this.remove_tick) / this.remove_delay;
 	}
 
 	// Store shader info
@@ -1853,7 +1859,8 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 		SpriteRenderer.xSize /= this._jobSpriteScale;
 		SpriteRenderer.ySize /= this._jobSpriteScale;
 	}
-	SpriteRenderer.image.texture = frame.texture;
+	// Avoid triggering lazy per-frame WebGLTexture upload when SpriteBatch + SpriteAtlas handles the frame
+	SpriteRenderer.image.texture = SpriteBatch.active ? frame._texture || null : frame.texture;
 	SpriteRenderer.image.spr = spr;
 	SpriteRenderer.image.frame = frame;
 

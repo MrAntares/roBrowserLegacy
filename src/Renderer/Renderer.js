@@ -418,6 +418,7 @@ class Renderer {
 
 		// Update engine tick
 		this.tick = newTick;
+		MemoryManager.setTick(newTick);
 
 		// Execute events
 		const perfOn = PerfProbe.enabled;
@@ -528,6 +529,7 @@ class Renderer {
 		if (!arguments.length) {
 			this.renderCallbacks.length = 0;
 			this.rendering = false; // Ensure rendering flag is cleared
+			MemoryManager.setTick(0);
 			Thread.setBudgeted(false);
 			try {
 				_cancelAnimationFrame(this.updateId);

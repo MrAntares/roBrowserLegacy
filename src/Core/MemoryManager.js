@@ -49,6 +49,27 @@ let _cleanIndex = 0; // Tracks the current cleanup position
 let _filesToClean = []; // List of memory entries scheduled for removal
 class MemoryManager {
 	/**
+	 * Update cached frame tick for MemoryItem.data accesses.
+	 *
+	 * @param {number} tick
+	 */
+	static setTick = tick => {
+		MemoryItem.setTick(tick);
+	};
+
+	/**
+	 * Single-lookup fast path for hot render loops with no callbacks.
+	 * Returns undefined when not yet registered in memory (caller must kick off load).
+	 *
+	 * @param {string} filename
+	 * @return mixed
+	 */
+	static getIfLoaded = filename => {
+		const item = _memory[filename];
+		return item ? item.data : undefined;
+	};
+
+	/**
 	 * Get back data from memory
 	 *
 	 * @param {string} filename
@@ -233,12 +254,14 @@ class MemoryManager {
 		// Free file
 		if (file) {
 			switch (ext) {
-				// Delete GPU textures from sprites
+				// Delete GPU textures from sprites (read _texture directly to avoid triggering lazy upload)
 				case '.spr':
 					if (file.frames) {
 						for (i = 0, count = file.frames.length; i < count; ++i) {
-							if (file.frames[i].texture && gl != null && gl.isTexture(file.frames[i].texture)) {
-								gl.deleteTexture(file.frames[i].texture);
+							const frame = file.frames[i];
+							const tex = '_texture' in frame ? frame._texture : frame.texture;
+							if (tex && gl != null && gl.isTexture(tex)) {
+								gl.deleteTexture(tex);
 							}
 						}
 					}

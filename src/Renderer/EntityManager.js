@@ -646,7 +646,7 @@ function renderList(modelView, projection, renderEffects, tick) {
 			if (_list[i].culled) {
 				continue;
 			}
-			_list[i].render(modelView, projection);
+			_list[i].render(modelView, projection, tick);
 			rendered++;
 		}
 	}
