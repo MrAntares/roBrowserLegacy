@@ -216,6 +216,33 @@ class Camera {
 	}
 
 	/**
+	 * The camera as the client has it (CView's distance, yaw and pitch)
+	 *
+	 * @return {{distance: number, yaw: number, pitch: number}}
+	 */
+	static getClientView() {
+		return {
+			distance: this.zoom / C_CLIENT_DISTANCE,
+			yaw: -this.angle[1],
+			pitch: 180 - this.angle[0]
+		};
+	}
+
+	/**
+	 * Move the camera to a client distance, yaw and pitch (CView's desired
+	 * ones: it gets there as it does after a wheel or a drag)
+	 *
+	 * @param {number} distance
+	 * @param {number} yaw
+	 * @param {number} pitch
+	 */
+	static setClientView(distance, yaw, pitch) {
+		this.zoomFinal = distance * C_CLIENT_DISTANCE;
+		this.angleFinal[1] = -yaw;
+		this.angleFinal[0] = 180 - pitch;
+	}
+
+	/**
 	 * Get camera latitude
 	 *
 	 * @return {number} latitude

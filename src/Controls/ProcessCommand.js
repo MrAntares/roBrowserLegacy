@@ -21,6 +21,8 @@ import UIPreferences from 'Preferences/UI.js';
 import AudioPreferences from 'Preferences/Audio.js';
 import MapPreferences from 'Preferences/Map.js';
 import CameraPreferences from 'Preferences/Camera.js';
+import Camera from 'Renderer/Camera.js';
+import { parseSetCamera, sendCameraInfo } from 'Engine/MapEngine/CameraInfo.js';
 import { setServiceOption } from 'Renderer/Effects/RagEffect/ServiceOptions.js';
 import { TT } from 'Renderer/Effects/RagEffect/gen/TalkType.gen.js';
 import Renderer from 'Renderer/Renderer.js';
@@ -203,6 +205,26 @@ const CommandStore = {
 				'#FFFF64'
 			);
 			return;
+		}
+	},
+
+	viewpointvalue: {
+		description: 'Shows or hides the camera distance, rotation and latitude',
+		callback: function () {
+			// TT_VIEW_CAMERAINFO_ON_OFF: the server answers with ZC_VIEW_CAMERAINFO
+			sendCameraInfo(1);
+		}
+	},
+
+	setcamera: {
+		description:
+			'Sets the camera: /setcamera <range> <rotation> <latitude>, or /setcamera range|rotation|latitude <value>',
+		callback: function (text) {
+			// TT_SET_CAMERA: the view goes to the server, which sends it back
+			const view = parseSetCamera(text.split(' ').filter(Boolean).slice(1), Camera.getClientView());
+			if (view) {
+				sendCameraInfo(0, view);
+			}
 		}
 	},
 

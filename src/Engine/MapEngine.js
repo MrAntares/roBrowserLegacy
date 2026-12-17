@@ -119,6 +119,7 @@ import RouletteEngine from './MapEngine/Roulette.js';
 import PCGoldTimerEngine from './MapEngine/PCGoldTimer.js';
 import CaptchaEngine from './MapEngine/Captcha.js';
 import BattlegroundEngine from './MapEngine/Battleground.js';
+import CameraInfoEngine, { onMapStart as showCameraInfo } from './MapEngine/CameraInfo.js';
 import ClanEngine from './MapEngine/Clan.js';
 import CashShopEngine from './MapEngine/CashShop.js';
 import BankEngine from './MapEngine/Bank.js';
@@ -348,6 +349,7 @@ class MapEngine {
 			PCGoldTimerEngine();
 			CaptchaEngine();
 			BattlegroundEngine.init();
+			CameraInfoEngine();
 			ClanEngine();
 			if (Configs.get('enableCashShop')) {
 				CashShopEngine();
@@ -827,6 +829,7 @@ function onMapChange(pkt) {
 		JoystickUI.append();
 		Navigation.append();
 		Roulette.append();
+		showCameraInfo();
 		if (Configs.get('enableAchievements') && PACKETVER.value >= 20150513) {
 			Achievement.append();
 		}
