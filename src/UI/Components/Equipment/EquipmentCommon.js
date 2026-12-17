@@ -37,6 +37,9 @@ import WinStats from 'UI/Components/WinStats/WinStats.js';
 import GraphicsSettings from 'Preferences/Graphics.js';
 import Inventory from 'UI/Components/Inventory/Inventory.js';
 import Entity from 'Renderer/Entity/Entity.js';
+import EquipmentPropertiesManager from 'DB/EquipmentProperties/EquipmentPropertiesManager.js';
+import EquipmentProperties from 'UI/Components/EquipmentProperties/EquipmentProperties.js';
+import { attachButtonTooltip } from 'UI/GUI/ButtonTooltip.js';
 
 function escapeHTML(str) {
 	const div = document.createElement('div');
@@ -224,6 +227,12 @@ export function createEquipment({
 			const switchEquipBtn = root.querySelector('.switch_equip');
 			if (switchEquipBtn) switchEquipBtn.addEventListener('click', onSwtichEquip);
 		}
+		// ID_EQUIPMENT_PROPERTIES (the latest equipment window only)
+		const propertiesBtn = root.querySelector('.equipment_properties');
+		if (propertiesBtn) {
+			propertiesBtn.addEventListener('click', onEquipmentProperties);
+			attachButtonTooltip(propertiesBtn, () => DB.getMessage(4029, 'Equipment Attributes'));
+		}
 
 		if (titles) {
 			this.loadTitles();
@@ -309,6 +318,32 @@ export function createEquipment({
 		}
 	};
 
+	/**
+	 * The ability button toggles the equipment attributes window; a client
+	 * without its Lua files loses the button
+	 */
+	function onEquipmentProperties() {
+		const button = this;
+		EquipmentProperties.toggle();
+		EquipmentPropertiesManager.load().then(ok => {
+			if (!ok) {
+				button.style.display = 'none';
+			}
+		});
+	}
+
+	/**
+	 * The ability button is off on the title and damage font tabs, and for a
+	 * client without the property files (back after a server switch)
+	 */
+	function updatePropertiesButton() {
+		const propertiesBtn = Component.getRoot().querySelector('.equipment_properties');
+		if (propertiesBtn) {
+			const tabOk = currentTabId === 'general' || currentTabId === 'costume';
+			propertiesBtn.style.display = tabOk && EquipmentPropertiesManager.isAvailable() ? '' : 'none';
+		}
+	}
+
 	function showTab() {
 		const selectedId = getHash(this.getAttribute('href'));
 		const root = Component.getRoot();
@@ -324,6 +359,8 @@ export function createEquipment({
 		}
 
 		currentTabId = selectedId;
+
+		updatePropertiesButton();
 
 		if (switchEquip) {
 			if (SwitchEquip.ui) {
@@ -436,6 +473,8 @@ export function createEquipment({
 			SwitchEquip.append(switchappend);
 			SwitchEquip.setVisible(false);
 		}
+
+		updatePropertiesButton();
 	};
 
 	Component.onRemove = function onRemove() {
@@ -449,6 +488,8 @@ export function createEquipment({
 		}
 
 		_list = {};
+		// ResetEquipment
+		EquipmentPropertiesManager.clear();
 		const root = Component.getRoot();
 		root.querySelectorAll('.col1, .col3, .ammo').forEach(el => {
 			el.innerHTML = '';
@@ -524,6 +565,7 @@ export function createEquipment({
 		}
 		item.equipped = location;
 		_list[item.index] = item;
+		EquipmentPropertiesManager.equip(item, location);
 
 		function add3Dots(string, limit) {
 			function stripHTML(str) {
@@ -591,6 +633,7 @@ export function createEquipment({
 		if (entityRender) {
 			item.equipped = 0;
 		}
+		EquipmentPropertiesManager.unequip(index, location);
 
 		root.querySelectorAll(selector).forEach(el => {
 			el.innerHTML = '';

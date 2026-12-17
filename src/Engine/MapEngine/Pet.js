@@ -27,6 +27,11 @@ import PetInformations from 'UI/Components/PetInformations/PetInformations.js';
 import Emotions from 'DB/Emotions.js';
 import PetMessageConst from 'DB/Pets/PetMessageConst.js';
 import PetEvolution from 'UI/Components/PetEvolution/PetEvolution.js';
+import Inventory from 'UI/Components/Inventory/Inventory.js';
+import EquipmentPropertiesManager from 'DB/EquipmentProperties/EquipmentPropertiesManager.js';
+
+/** The egg picked in the egg list, hatched when the server says so */
+let _selectedEgg = 0;
 
 /**
  * Last name request sent for a talking pet, by GID
@@ -78,6 +83,8 @@ function onPetList(pkt) {
 	ItemSelection.setTitle(DB.getMessage(599));
 	ItemSelection.onIndexSelected = function (index) {
 		if (index > -1) {
+			const egg = Inventory.getItemByIndex(index);
+			_selectedEgg = egg ? egg.ITID : 0;
 			const _pkt = new PACKET.CZ.SELECT_PETEGG();
 			_pkt.index = index;
 			Network.sendPacket(_pkt);
@@ -103,6 +110,7 @@ function onPetInformation(pkt) {
 			Session.pet.job = pkt.job;
 			Session.pet.clevel = pkt.nLevel;
 			Session.pet.friendly = pkt.nRelationship;
+			EquipmentPropertiesManager.onPetIntimacy(pkt.nRelationship);
 			Session.pet.oldHungry = oldHungry;
 			Session.pet.hungry = pkt.nFullness;
 
@@ -220,6 +228,12 @@ function onPetInformationUpdate(pkt) {
 	const entity = EntityManager.get(pkt.GID);
 	let path;
 
+	// CHANGESTATEPET_UPDATE_EGG: the hatched pet's bonuses (PET_EGG_UPDATE_CLEAR 0, HATCH 1)
+	if (pkt.type === 6) {
+		EquipmentPropertiesManager.setPetEgg(pkt.data === 1 ? _selectedEgg : 0);
+		return;
+	}
+
 	if (!entity) {
 		return;
 	}
@@ -234,6 +248,7 @@ function onPetInformationUpdate(pkt) {
 		case 1: //
 			PetInformations.setIntimacy(pkt.data);
 			Session.pet.friendly = pkt.data;
+			EquipmentPropertiesManager.onPetIntimacy(pkt.data);
 			break;
 
 		case 2: {
