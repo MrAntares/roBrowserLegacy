@@ -5,8 +5,33 @@ const { LABELS, WORN_LOCATIONS, compare, direction, parseParams, parseSlots, tok
 );
 
 // Shaped like the client's data/itemparamtable.txt and itemslottable.txt
-const PARAMS = '// id#ATK#DEF#\r\n1201#17#0#\r\n2101#0#2#\r\n2103#0#4#\r\n2401#0#1#\r\n2627#0#1#\r\n1151#185#0#\r\n';
-const SLOTS = '1201#2#\r\n2101#32#\r\n2103#32#\r\n2401#64#\r\n2627#136#\r\n1151#34#\r\n';
+const PARAMS =
+	'// id#ATK#DEF#\r\n' +
+	'1201#17#0#\r\n' +
+	'2101#0#2#\r\n' +
+	'2103#0#4#\r\n' +
+	'2401#0#1#\r\n' +
+	'2627#0#1#\r\n' +
+	'1151#185#0#\r\n' +
+	'1154#115#0#\r\n' +
+	'2201#0#1#\r\n' +
+	'2205#0#3#\r\n' +
+	'2207#0#2#\r\n' +
+	'2228#0#6#\r\n' +
+	'2230#0#5#\r\n';
+const SLOTS =
+	'1201#2#\r\n' +
+	'2101#32#\r\n' +
+	'2103#32#\r\n' +
+	'2401#64#\r\n' +
+	'2627#136#\r\n' +
+	'1151#34#\r\n' +
+	'1154#34#\r\n' +
+	'2201#512#\r\n' +
+	'2205#256#\r\n' +
+	'2207#1#\r\n' +
+	'2228#768#\r\n' +
+	'2230#513#\r\n';
 
 const tables = () => ({ params: parseParams(PARAMS), slots: parseSlots(SLOTS) });
 
@@ -41,8 +66,30 @@ describe('ItemParamChange', () => {
 		expect(compare(worn, 2103, tables())).toEqual({ before: [17, 2], after: [17, 4] });
 		// Sandals where nothing is worn
 		expect(compare(worn, 2401, tables())).toEqual({ before: [17, 2], after: [17, 3] });
-		// A two-handed sword takes the dagger's place
-		expect(compare(worn, 1151, tables())).toEqual({ before: [17, 2], after: [185, 2] });
+		// A two-handed sword displaces both the dagger and the shield
+		expect(compare(worn, 1151, tables())).toEqual({ before: [17, 2], after: [185, 0] });
+	});
+
+	it('replaces an existing multi-slot item once across overlapping previews', () => {
+		const twoHanded = { ITID: 1151, equipped: 34 };
+		// Replacing a worn two-handed sword with a dagger, shield, or another two-handed sword
+		expect(compare([twoHanded], 1201, tables())).toEqual({ before: [185, 0], after: [17, 0] });
+		expect(compare([twoHanded], 2101, tables())).toEqual({ before: [185, 0], after: [0, 2] });
+		expect(compare([twoHanded, twoHanded], 1154, tables())).toEqual({ before: [185, 0], after: [115, 0] });
+	});
+
+	it('displaces every distinct worn headgear in multi-slot headgear masks', () => {
+		const top = { ITID: 2205, equipped: 256 };
+		const mid = { ITID: 2201, equipped: 512 };
+		const bottom = { ITID: 2207, equipped: 1 };
+		// Top+Mid helm displaces both Top and Mid, keeping Bottom
+		expect(compare([top, mid, bottom], 2228, tables())).toEqual({ before: [0, 6], after: [0, 8] });
+
+		const topMid = { ITID: 2228, equipped: 768 };
+		// Top-only headgear displaces the worn Top+Mid helm, keeping Bottom
+		expect(compare([topMid, bottom], 2205, tables())).toEqual({ before: [0, 8], after: [0, 5] });
+		// Mid+Bottom mask displaces both the worn Top+Mid helm and Bottom headgear once each
+		expect(compare([topMid, bottom], 2230, tables())).toEqual({ before: [0, 8], after: [0, 5] });
 	});
 
 	it('swaps the first worn accessory for an accessory', () => {
