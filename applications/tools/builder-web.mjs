@@ -60,7 +60,6 @@ const entryMap = {
 		O: { path: '/Online.js', action: () => compile('Online', args['m']) },
 		S: { path: '/StrViewer.js', action: () => compile('StrViewer', args['m']) },
 		E: { path: '/EffectViewer.js', action: () => compile('EffectViewer', args['m']) },
-		T: { path: '/ThreadEventHandler.js', action: () => compile('ThreadEventHandler', args['m']) },
 		H: { path: '/index.html', action: () => createHTML(false, args, isAll) },
 		PWA: {
 			path: '/index.html',

@@ -227,7 +227,7 @@ Running the dev server:
 npm run dev
 
 # robrowser@2.0.0 dev
-# > vite --open applications/browser-examples/index.html
+# > vite --open applications/browser-examples/demo.html
 #   VITE vX.X.X  ready in XXX ms
 #   ➜  Local:   http://localhost:3000/
 ```
@@ -297,7 +297,7 @@ For a true development server with hot reload, use `npm run dev`:
 npm run dev
 
 # robrowser@2.0.0 dev
-# > vite --open applications/browser-examples/index.html
+# > vite --open applications/browser-examples/demo.html
 #   VITE vX.X.X  ready in XXX ms
 #   ➜  Local:   http://localhost:3000/
 ```
