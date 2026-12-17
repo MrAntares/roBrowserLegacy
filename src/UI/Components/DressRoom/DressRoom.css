@@ -1,0 +1,235 @@
+/*
+ * UISecondCostumeWnd (WID_SECONDCOSTUMEWND): 395x205, drawn by its Paint,
+ * with a type combo box, a list and the character on dressroomback.bmp.
+ */
+:host {
+	top: 0;
+	left: 0;
+}
+
+#DressRoom {
+	position: relative;
+	width: 395px;
+	height: 205px;
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	color: black;
+	user-select: none;
+}
+
+/* DrawPanelBackground(17): white, framed in the skin's grey on three sides */
+#DressRoom .body {
+	position: absolute;
+	left: 0;
+	top: 17px;
+	right: 0;
+	bottom: 0;
+	background: white;
+	border: 1px solid #cecece;
+	border-top: none;
+}
+
+/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+#DressRoom .titlebar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	height: 17px;
+}
+#DressRoom .titlebar .piece {
+	position: absolute;
+	top: 0;
+	width: 12px;
+	height: 17px;
+	background-repeat: repeat-x;
+}
+#DressRoom .titlebar .left {
+	left: 0;
+}
+#DressRoom .titlebar .mid {
+	left: 12px;
+	right: 12px;
+	width: auto;
+}
+#DressRoom .titlebar .right {
+	right: 0;
+}
+#DressRoom .titlebar .base {
+	position: absolute;
+	left: 3px;
+	top: 3px;
+	width: 11px;
+	height: 11px;
+}
+#DressRoom .titlebar .close {
+	position: absolute;
+	top: 3px;
+	right: 3px;
+	width: 11px;
+	height: 11px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+/* The title at (18, 3) in black over a white copy at (19, 4) */
+#DressRoom .titlebar .title {
+	position: absolute;
+	left: 18px;
+	top: 0;
+	right: 18px;
+	height: 17px;
+	line-height: 23px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-shadow: 1px 1px white;
+	pointer-events: none;
+}
+
+/* UIListBoxNavi at (4, 40), width - 212 by 160, background (210, 210, 210), 16px lines */
+#DressRoom .list {
+	position: absolute;
+	left: 4px;
+	top: 40px;
+	width: 183px;
+	height: 160px;
+	background: #d2d2d2;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+#DressRoom .list .row {
+	height: 15px;
+	margin-bottom: 1px;
+	padding-left: 3px;
+	line-height: 15px;
+	white-space: nowrap;
+	cursor: default;
+}
+/* the selection: colorchip cell (3, 2) */
+#DressRoom .list .row.selected {
+	background: #cadffb;
+}
+
+/* dressroomback.bmp at (width - 204, title + 3); the character stands at (x + 100, height - 35) */
+#DressRoom .stage {
+	position: absolute;
+	left: 191px;
+	top: 20px;
+	width: 200px;
+	height: 180px;
+	overflow: hidden;
+}
+#DressRoom .stage .back,
+#DressRoom .stage canvas {
+	position: absolute;
+	left: 0;
+	top: 0;
+}
+#DressRoom .stage canvas {
+	pointer-events: none;
+}
+
+/* scroll1left at (width - 202, 110), scroll1right at (width - 19, 110) */
+#DressRoom .turn {
+	position: absolute;
+	top: 110px;
+	width: 13px;
+	height: 13px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+#DressRoom .turn.left {
+	left: 193px;
+}
+#DressRoom .turn.right {
+	left: 376px;
+}
+
+/* UIComboBoxDefWnd at (4, 20), width - 212 by 18: border (100, 100, 100), colour (232, 232, 232) */
+#DressRoom .combo {
+	position: absolute;
+	left: 4px;
+	top: 20px;
+	width: 183px;
+	z-index: 2;
+}
+#DressRoom .combo .label {
+	box-sizing: border-box;
+	height: 18px;
+	padding: 3px 0 0 2px;
+	line-height: 14px;
+	background: #e8e8e8;
+	border: 1px solid #646464;
+	white-space: nowrap;
+	overflow: hidden;
+}
+#DressRoom .combo .open {
+	position: absolute;
+	right: 0;
+	top: 0;
+	width: 18px;
+	height: 18px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+/* its list (UIComboBoxEx), 67px high under the button: white, sysboxs_* corners over the combo's grey */
+#DressRoom .combo .options {
+	display: none;
+	position: relative;
+	height: 67px;
+	background: white;
+	overflow: hidden;
+}
+#DressRoom .combo.expanded .options {
+	display: block;
+}
+/* Open, the combo is one box down to the list's bottom: no line under the label */
+#DressRoom .combo.expanded .label {
+	border-bottom: none;
+}
+#DressRoom .combo .corner {
+	position: absolute;
+	width: 7px;
+	height: 7px;
+	background-repeat: no-repeat;
+	pointer-events: none;
+}
+#DressRoom .combo .corner.lu {
+	left: 0;
+	top: 0;
+}
+#DressRoom .combo .corner.ru {
+	right: 0;
+	top: 0;
+}
+#DressRoom .combo .corner.ld {
+	left: 0;
+	bottom: 0;
+}
+#DressRoom .combo .corner.rd {
+	right: 0;
+	bottom: 0;
+}
+/* rows of 16px, text at (3, 2); the row under the mouse filled at (3, 1), width - 6 by 14 */
+#DressRoom .combo .option {
+	position: relative;
+	height: 16px;
+	padding-left: 4px;
+	line-height: 20px;
+	white-space: nowrap;
+	cursor: default;
+}
+#DressRoom .combo .option.hover::before {
+	content: '';
+	position: absolute;
+	left: 3px;
+	right: 3px;
+	top: 1px;
+	height: 14px;
+	background: #739cef;
+}
+#DressRoom .combo .option span {
+	position: relative;
+}

@@ -756,6 +756,7 @@ export default {
 	//0x9d5: npcmarketopenType
 	//0x9d7: npcmarketresultackType
 	0xa00: PACKET.ZC.SHORTCUT_KEY_LIST_V3, // ok
+	0xa02: PACKET.ZC.DRESSROOM_OPEN,
 	0xa03: PACKET.CZ.REQ_CANCEL_WRITE_RODEX, // ok
 	0xa04: PACKET.CZ.REQ_ADD_ITEM_RODEX, // ok
 	0xa05: PACKET.ZC.ACK_ADD_ITEM_RODEX, // ok

@@ -12683,6 +12683,12 @@ PACKET.CZ.REQ_DELETE_RODEX.prototype.build = function () {
 	return pkt_buf;
 };
 
+// 0xa02
+PACKET.ZC.DRESSROOM_OPEN = function PACKET_ZC_DRESSROOM_OPEN(fp, end) {
+	this.view = fp.readUShort(); // rAthena sends 0; the client ignores it
+};
+PACKET.ZC.DRESSROOM_OPEN.size = 4;
+
 // 0xa03
 PACKET.CZ.REQ_CANCEL_WRITE_RODEX = function PACKET_CZ_REQ_CANCEL_WRITE_RODEX() {};
 PACKET.CZ.REQ_CANCEL_WRITE_RODEX.prototype.build = function () {
