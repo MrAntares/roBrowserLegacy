@@ -49,6 +49,7 @@ import PokJukWeatherEffect from 'Renderer/Effects/PokJukWeatherEffect.js';
 import CloudWeatherEffect from 'Renderer/Effects/CloudWeatherEffect.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import Navigation from 'UI/Components/Navigation/Navigation.js';
+import PCGoldTimer from 'UI/Components/PCGoldTimer/PCGoldTimer.js';
 import TipBox from 'UI/Components/TipBox/TipBox.js';
 import AdventurerAgency from 'UI/Components/AdventurerAgency/AdventurerAgency.js';
 import RankingTypes from 'DB/Jobs/RankingTypes.js';
@@ -237,6 +238,15 @@ const CommandStore = {
 			this.addText(DB.getMessage(CameraPreferences.quake ? 2805 : 2806), this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
 			CameraPreferences.save();
 			setServiceOption(TT.TT_QUAKE_ON_OFF, CameraPreferences.quake);
+			return;
+		}
+	},
+
+	goldpc: {
+		description: 'Shows or hides the Gold PC Cafe mileage window',
+		callback: function () {
+			// TT_SHOW_GOLDPCCAFE_ON_OFF: no message in the client
+			PCGoldTimer.toggle();
 			return;
 		}
 	},

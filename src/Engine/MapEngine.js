@@ -842,9 +842,7 @@ function onMapChange(pkt) {
 			Achievement.append();
 		}
 
-		if (Session.PCGoldTimer) {
-			PCGoldTimer.append();
-		}
+		PCGoldTimer.open();
 
 		WinStats.append();
 
@@ -1015,6 +1013,7 @@ function onExitSuccess() {
 	GuildEngine.guild_id = 0;
 	cleanGameUI();
 	Session.Achievement = null;
+	Session.PCGoldTimer = null;
 	Mouse.intersect = false;
 	UIManager.removeComponents();
 	Network.close();
@@ -1063,6 +1062,7 @@ function onRestartAnswer(pkt) {
 	} else {
 		GuildEngine.guild_id = 0;
 		Session.Achievement = null;
+		Session.PCGoldTimer = null;
 		Mouse.intersect = false;
 		onRestart();
 	}
