@@ -203,7 +203,11 @@ export function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 									instance.doStringSync(
 										String.raw`
 											local function escape_str(str)
-												return str:gsub("\\", "\\\\"):gsub("\"", "\\\"")
+												-- JSON takes no raw control characters in a string
+												-- (navi_npc_krpri.lub has one in an NPC name)
+												return str:gsub("\\", "\\\\"):gsub("\"", "\\\""):gsub("%c", function(c)
+													return string.format("\\u%04x", c:byte())
+												end)
 											end
 
 											local function to_json(value)

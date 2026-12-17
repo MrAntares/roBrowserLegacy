@@ -44,6 +44,7 @@ export function createDBLoadPlan(DB, context) {
 		setScreamRow,
 		parseBuyingStoreItem,
 		fillNaviTable,
+		fillNaviData,
 		getEnglishProjectAliases,
 		getSystemAliases,
 		getSystemFileCandidates,
@@ -395,6 +396,21 @@ export function createDBLoadPlan(DB, context) {
 					function (json) {
 						fillNaviTable(NaviNpcDistanceTable, json);
 					},
+					onLoad()
+				);
+
+				// Not official: the English names of a translation project (ROenglishRE's
+				// Navi_Data.lub, which its navi_f.lub looks the names up in)
+				tryLoadLuaAliases(
+					(file, _callback, onEnd) =>
+						loadLuaValue(
+							file,
+							'{ npc = Navi_Data_NPC, map = Navi_Data_Map, mob = Navi_Data_Mob, link = Navi_Data_Link }',
+							fillNaviData,
+							onEnd
+						),
+					getSystemFileCandidates('System/Navi_Data.lub', usingEnglishProject),
+					null,
 					onLoad()
 				);
 			}

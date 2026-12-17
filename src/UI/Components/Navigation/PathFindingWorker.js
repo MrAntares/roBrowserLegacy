@@ -6,6 +6,8 @@
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
+import { findNaviPath } from './NaviPathFinder.js';
+
 // Priority queue implementation for A* pathfinding
 class PriorityQueue {
 	constructor() {
@@ -241,13 +243,29 @@ function findPath(startX, startY, endX, endY, mapData, existingPath) {
 	return [];
 }
 
+/**
+ * The route the client's navigation takes between two cells of the map (CPathFinder::FindPath).
+ * Only a route that needs one of the map's own warps is left to findPath above.
+ */
+function clientPath(startX, startY, endX, endY, mapData) {
+	const map = {
+		width: mapData.width,
+		height: mapData.height,
+		blocked: (x, y) => !(mapData.cellTypes[x + y * mapData.width] & mapData.walkableType)
+	};
+	const path = findNaviPath(map, Math.floor(startX), Math.floor(startY), Math.floor(endX), Math.floor(endY));
+	return path ? path.map(point => ({ x: point.x, y: point.y, isWarp: false, warpId: null })) : null;
+}
+
 // Handle messages from the main thread
 self.onmessage = function (e) {
 	const data = e.data;
 
 	switch (data.type) {
 		case 'findPath': {
-			const path = findPath(data.startX, data.startY, data.endX, data.endY, data.mapData, data.existingPath);
+			const path =
+				clientPath(data.startX, data.startY, data.endX, data.endY, data.mapData) ||
+				findPath(data.startX, data.startY, data.endX, data.endY, data.mapData, data.existingPath);
 			self.postMessage({ type: 'pathResult', path: path, workerId: data.workerId });
 			break;
 		}

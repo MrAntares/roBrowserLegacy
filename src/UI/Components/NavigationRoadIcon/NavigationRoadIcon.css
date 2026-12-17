@@ -1,0 +1,99 @@
+/*
+ * UINavigationroadiconWnd: 158x102, the title bar and bg_roadIocn_select
+ * under it; img_roadIocn_bg_select frames the chosen icon.
+ */
+:host {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+#NavigationRoadIcon {
+	position: relative;
+	width: 158px;
+	height: 102px;
+	/* "Gulim" text, which an English client draws in Arial */
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	color: black;
+	user-select: none;
+}
+
+#NavigationRoadIcon .titlebar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 158px;
+	height: 17px;
+}
+/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+#NavigationRoadIcon .titlebar .piece {
+	position: absolute;
+	top: 0;
+	width: 12px;
+	height: 17px;
+	background-repeat: repeat-x;
+}
+#NavigationRoadIcon .titlebar .left {
+	left: 0;
+}
+#NavigationRoadIcon .titlebar .mid {
+	left: 12px;
+	width: 134px;
+}
+#NavigationRoadIcon .titlebar .right {
+	left: 146px;
+}
+/* DrawTitleBar(true): sys_base at (3, 3) */
+#NavigationRoadIcon .titlebar .base {
+	position: absolute;
+	left: 3px;
+	top: 3px;
+	width: 11px;
+	height: 11px;
+	background-repeat: no-repeat;
+	pointer-events: none;
+}
+/* AddCloseButton at (width - 14, 3) */
+#NavigationRoadIcon .titlebar .close {
+	position: absolute;
+	top: 3px;
+	left: 144px;
+	width: 11px;
+	height: 11px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+/* The title at (18, 3) in black over a white copy at (19, 4), cut at the close button */
+#NavigationRoadIcon .titlebar .title {
+	position: absolute;
+	left: 18px;
+	top: 0;
+	width: 126px;
+	height: 17px;
+	line-height: 23px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-shadow: 1px 1px white;
+	pointer-events: none;
+}
+
+/* Paint: bg_roadIocn_select under the title bar */
+#NavigationRoadIcon .slots {
+	position: absolute;
+	left: 0;
+	top: 17px;
+	width: 158px;
+	height: 85px;
+	background-repeat: no-repeat;
+}
+
+/* The UIStaticBitmap OnCreate places over the chosen slot */
+#NavigationRoadIcon .marker {
+	position: absolute;
+	width: 32px;
+	height: 32px;
+	background-repeat: no-repeat;
+	pointer-events: none;
+}

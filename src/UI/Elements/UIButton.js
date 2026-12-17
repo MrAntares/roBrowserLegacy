@@ -17,9 +17,6 @@ class UIButton extends HTMLElement {
 	connectedCallback() {
 		if (this._initialized) return;
 		this._initialized = true;
-		const bg = this.getAttribute('bg');
-		const hover = this.getAttribute('hover');
-		const down = this.getAttribute('down');
 
 		let bgUri = null,
 			hoverUri = null,
@@ -65,16 +62,34 @@ class UIButton extends HTMLElement {
 			});
 		};
 
+		// A skin set again later (bg, hover or down) replaces the loaded one
+		this._reloadSkin = name => {
+			const path = this.getAttribute(name);
+			loadBmp(path, uri => {
+				if (this.getAttribute(name) !== path) {
+					return;
+				}
+				if (name === 'bg') {
+					bgUri = uri;
+				} else if (name === 'hover') {
+					hoverUri = uri;
+				} else {
+					downUri = uri;
+				}
+				update();
+			});
+		};
+
 		// Fetched when the button is first drawn, not when its window is built
 		whenDrawn(this, () => {
-			loadBmp(bg, uri => {
+			loadBmp(this.getAttribute('bg'), uri => {
 				bgUri = uri;
 				update();
 			});
-			loadBmp(hover, uri => {
+			loadBmp(this.getAttribute('hover'), uri => {
 				hoverUri = uri;
 			});
-			loadBmp(down, uri => {
+			loadBmp(this.getAttribute('down'), uri => {
 				downUri = uri;
 			});
 		});
@@ -121,11 +136,17 @@ class UIButton extends HTMLElement {
 		}
 	}
 	static get observedAttributes() {
-		return ['disabled'];
+		return ['disabled', 'bg', 'hover', 'down'];
 	}
 
-	attributeChangedCallback(name) {
-		if (name === 'disabled' && this._initialized) {
+	attributeChangedCallback(name, oldValue, newValue) {
+		if (name !== 'disabled') {
+			if (this._reloadSkin && oldValue !== newValue) {
+				this._reloadSkin(name);
+			}
+			return;
+		}
+		if (this._initialized) {
 			// Reset hover/down state when becoming disabled
 			// The update() closure is inside connectedCallback, so we need a reference
 			if (this._update) this._update();

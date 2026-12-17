@@ -27,5 +27,6 @@ void main(void) {
     gl_Position = uProjectionMat * uModelViewMat * position;
     gl_Position.z -= 0.012;
     vLocal = aPosition;
-    vTextureCoord = vec2((aPosition.x + 1.0) * 0.5, 1.0 - ((aPosition.y + 1.0) * 0.5));
+    // The image's top row on the south edge of the cell, as the client's g_groundGridUV puts it
+    vTextureCoord = vec2((aPosition.x + 1.0) * 0.5, (aPosition.y + 1.0) * 0.5);
 }

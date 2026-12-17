@@ -40,6 +40,32 @@ export const NaviLinkDistanceTable = [];
 export const NaviNpcDistanceTable = [];
 
 /**
+ * @const {Object} the English names of System/Navi_Data.lub (a translation
+ * file, not the client's): Korean name -> English, by NPC, map title, mob and link
+ */
+export const NaviDataTable = { npc: {}, map: {}, mob: {}, link: {} };
+
+/**
+ * Goes up every time a navigation table is filled again, so what was built
+ * from the last ones (the window's search index) is known to be stale even
+ * when the new tables have as many rows
+ */
+let naviTablesRevision = 0;
+
+/**
+ * Fill NaviDataTable from Navi_Data.lub's Navi_Data_NPC, _Map, _Mob and _Link
+ *
+ * @param {Object|null} json {npc, map, mob, link}
+ */
+export function fillNaviData(json) {
+	naviTablesRevision++;
+	for (const key of Object.keys(NaviDataTable)) {
+		const names = json && json[key];
+		NaviDataTable[key] = names && typeof names === 'object' && !Array.isArray(names) ? names : {};
+	}
+}
+
+/**
  * Put a loaded navigation table in place of the last one. The arrays are
  * kept, since callers hold them, and emptied first: a client loaded after a
  * server switch may be another archive, with a shorter table or none.
@@ -48,6 +74,7 @@ export const NaviNpcDistanceTable = [];
  * @param {Array|Object|null} json
  */
 export function fillNaviTable(table, json) {
+	naviTablesRevision++;
 	table.length = 0;
 	if (json) {
 		Object.assign(table, normalizeLuaTable(json));
@@ -603,6 +630,23 @@ export function createNavigationSystem(DB) {
 
 		static getNaviNpcDistanceTable() {
 			return normalizeLuaTable(NaviNpcDistanceTable);
+		}
+
+		/**
+		 * The Navi_Map (for this episode), Navi_Npc and Navi_Mob rows, as the
+		 * navigation window searches them
+		 */
+		static getNaviTables() {
+			return {
+				maps: applyNavigationMapEra(
+					normalizeLuaTable(NaviMapTable),
+					Configs.get('worldMapSettings', { episode: 98 })
+				),
+				npcs: NaviNpcTable,
+				mobs: NaviMobTable,
+				names: NaviDataTable,
+				revision: naviTablesRevision
+			};
 		}
 	};
 }
