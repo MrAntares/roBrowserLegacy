@@ -40,6 +40,24 @@ export const NaviLinkDistanceTable = [];
 export const NaviNpcDistanceTable = [];
 
 /**
+ * @const {Object} the English names of System/Navi_Data.lub (a translation
+ * file, not the client's): Korean name -> English, by NPC, map title, mob and link
+ */
+export const NaviDataTable = { npc: {}, map: {}, mob: {}, link: {} };
+
+/**
+ * Fill NaviDataTable from Navi_Data.lub's Navi_Data_NPC, _Map, _Mob and _Link
+ *
+ * @param {Object|null} json {npc, map, mob, link}
+ */
+export function fillNaviData(json) {
+	for (const key of Object.keys(NaviDataTable)) {
+		const names = json && json[key];
+		NaviDataTable[key] = names && typeof names === 'object' && !Array.isArray(names) ? names : {};
+	}
+}
+
+/**
  * Put a loaded navigation table in place of the last one. The arrays are
  * kept, since callers hold them, and emptied first: a client loaded after a
  * server switch may be another archive, with a shorter table or none.
@@ -616,7 +634,8 @@ export function createNavigationSystem(DB) {
 					Configs.get('worldMapSettings', { episode: 98 })
 				),
 				npcs: NaviNpcTable,
-				mobs: NaviMobTable
+				mobs: NaviMobTable,
+				names: NaviDataTable
 			};
 		}
 	};

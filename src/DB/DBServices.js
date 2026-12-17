@@ -26,6 +26,7 @@ import { createSignBoardDatabase } from 'DB/Map/SignBoardDatabase.js';
 import {
 	createNavigationSystem,
 	fillNaviTable,
+	fillNaviData,
 	NaviMapTable,
 	NaviMobTable,
 	NaviNpcTable,
@@ -168,6 +169,7 @@ export function createDBServices(DB) {
 		parseBuyingStoreItem,
 		clearNavigationMobIndex,
 		fillNaviTable,
+		fillNaviData,
 		getEnglishProjectAliases,
 		getSystemAliases,
 		getSystemFileCandidates,

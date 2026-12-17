@@ -39,7 +39,6 @@ import Client from 'Core/Client.js';
 
 import DB from 'DB/DBManager.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
-import TextEncoding from 'Utils/CodepageManager.js';
 
 import Entity from 'Renderer/Entity/Entity.js';
 
@@ -844,19 +843,39 @@ function imageReady(image) {
  */
 function getNaviInfos() {
 	const tables = DB.getNaviTables();
-	const key = [tables.maps.length, tables.npcs.length, tables.mobs.length].join(':');
+	const names = tables.names;
+	const key = [
+		tables.maps.length,
+		tables.npcs.length,
+		tables.mobs.length,
+		Object.keys(names.npc).length,
+		Object.keys(names.map).length,
+		Object.keys(names.mob).length
+	].join(':');
 	if (!_naviInfos || key !== _naviInfosKey) {
-		// names are client strings, in the client's codepage
-		const decodeNames = rows =>
+		// The translation file's English names, as its navi_f.lub gives them to the client
+		const translate = (rows, table) =>
 			rows.map(row => {
+				const translated = row && table[row[4]];
+				if (!translated) {
+					return row;
+				}
 				const copy = Array.from(row);
-				copy[4] = TextEncoding.decodeString(String(copy[4] || ''));
+				copy[4] = translated;
 				return copy;
 			});
-		_naviInfos = buildNaviInfos(tables.maps, decodeNames(tables.npcs), decodeNames(tables.mobs), (name, title) => {
-			const displayName = DB.getNaviMapDisplayName(name);
-			return displayName && displayName !== name ? displayName : TextEncoding.decodeString(String(title || name));
-		});
+		_naviInfos = buildNaviInfos(
+			tables.maps,
+			translate(tables.npcs, names.npc),
+			translate(tables.mobs, names.mob),
+			(name, title) => {
+				if (title && names.map[title]) {
+					return names.map[title];
+				}
+				const displayName = DB.getNaviMapDisplayName(name);
+				return displayName && displayName !== name ? displayName : String(title || name);
+			}
+		);
 		_naviInfosKey = key;
 	}
 	return _naviInfos;
