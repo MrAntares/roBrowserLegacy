@@ -19,6 +19,7 @@
  */
 
 import GraphicsSettings from 'Preferences/Graphics.js';
+import PerfProbe from 'Core/PerfProbe.js';
 
 /**
  * Rows of the palette texture.
@@ -103,6 +104,7 @@ class ArrayAtlas {
 		this.updateFilter();
 
 		if (old) {
+			const growT0 = PerfProbe.enabled ? performance.now() : 0;
 			const framebuffer = gl.createFramebuffer();
 			const previous = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);
 			gl.bindFramebuffer(gl.READ_FRAMEBUFFER, framebuffer);
@@ -113,6 +115,10 @@ class ArrayAtlas {
 			gl.bindFramebuffer(gl.READ_FRAMEBUFFER, previous);
 			gl.deleteFramebuffer(framebuffer);
 			gl.deleteTexture(old);
+			if (PerfProbe.enabled) {
+				PerfProbe.endPhase(PerfProbe.PHASE.ATLAS_GROW, growT0);
+				PerfProbe.inc(PerfProbe.COUNTER.ATLAS_GROWS);
+			}
 		}
 
 		for (let i = this.capacity; i < layers; i++) {
@@ -374,7 +380,12 @@ class SpriteAtlas {
 	 */
 	static frame(spr, frame) {
 		if (spr._atlasGeneration !== _generation) {
+			const packT0 = PerfProbe.enabled ? performance.now() : 0;
 			pack(spr);
+			if (PerfProbe.enabled) {
+				PerfProbe.endPhase(PerfProbe.PHASE.ATLAS_PACK, packT0);
+				PerfProbe.inc(PerfProbe.COUNTER.ATLAS_PACKS);
+			}
 		}
 		return frame._atlas || null;
 	}
@@ -395,6 +406,7 @@ class SpriteAtlas {
 			return -1;
 		}
 
+		const palT0 = PerfProbe.enabled ? performance.now() : 0;
 		const gl = _gl;
 		const row = _paletteNext++;
 		gl.activeTexture(gl.TEXTURE0 + UNIT_PALETTES);
@@ -412,6 +424,9 @@ class SpriteAtlas {
 		);
 		gl.activeTexture(gl.TEXTURE0);
 		_paletteRows.set(texture, row);
+		if (PerfProbe.enabled) {
+			PerfProbe.endPhase(PerfProbe.PHASE.ATLAS_PALETTE, palT0);
+		}
 		return row;
 	}
 

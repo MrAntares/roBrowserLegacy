@@ -19,7 +19,9 @@ import GraphicsSettings from 'Preferences/Graphics.js';
 import Altitude from 'Renderer/Map/Altitude.js';
 import GR2ModelRenderer from 'Renderer/GR2/GR2ModelRenderer.js';
 import EntityComposer from 'Renderer/Entity/EntityComposer.js';
+import EntityOverlay from 'Renderer/Entity/EntityOverlay.js';
 import StatusState from 'DB/Status/StatusState.js';
+import PerfProbe from 'Core/PerfProbe.js';
 const _list = [];
 
 /**
@@ -485,12 +487,14 @@ function setCulled(entity, culled) {
 function cull() {
 	const culling = getCulling();
 	let culledToProcess = null;
+	let culledCount = 0;
 
 	for (let i = 0, count = _list.length; i < count; ++i) {
 		const entity = _list[i];
 		setCulled(entity, isCulled(culling, entity));
 
 		if (entity.culled) {
+			culledCount++;
 			const isPlayerCompanion =
 				entity.GID > 0 && (entity.GID === Session.homunId || entity.GID === Session.mercId);
 			const hasPendingDamage = entity.willBeDead || (entity.damageQueue && entity.damageQueue.length > 0);
@@ -502,6 +506,14 @@ function cull() {
 				}
 				culledToProcess.push(entity);
 			}
+		}
+	}
+
+	if (PerfProbe.enabled) {
+		PerfProbe.set(PerfProbe.COUNTER.ENTITIES_TOTAL, _list.length);
+		PerfProbe.set(PerfProbe.COUNTER.ENTITIES_CULLED, culledCount);
+		if (EntityOverlay.layer) {
+			PerfProbe.set(PerfProbe.COUNTER.DOM_OVERLAY_NODES, EntityOverlay.layer.childElementCount);
 		}
 	}
 
@@ -542,6 +554,7 @@ function cull() {
  */
 function render(gl, modelView, projection, fog, renderEffects) {
 	const tick = Date.now();
+	const perfOn = PerfProbe.enabled;
 
 	// Stop rendering if no units to render (should never happened...)
 	if (!_list.length) {
@@ -554,25 +567,41 @@ function render(gl, modelView, projection, fog, renderEffects) {
 	// Sort only when dirty or every 3 frames to stay responsive to depth changes
 	_renderFrameCounter++;
 	if (_renderSortDirty || (GraphicsSettings.performanceMode ? _renderFrameCounter >= 6 : _renderFrameCounter >= 3)) {
+		const sortT0 = perfOn ? performance.now() : 0;
 		_list.sort(sort);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.ENT_SORT, sortT0);
+		}
 		_renderSortDirty = false;
 		_renderFrameCounter = 0;
 		_pickSortDirty = true;
 	}
 
 	// Use program
+	const bindT0 = perfOn ? performance.now() : 0;
 	SpriteRenderer.bind3DContext(gl, modelView, projection, fog);
 	SpriteRenderer.beginBatch(gl);
+	if (perfOn) {
+		PerfProbe.endPhase(PerfProbe.PHASE.ENT_BIND, bindT0);
+	}
 
 	// Rendering
 	try {
 		renderList(modelView, projection, renderEffects, tick);
 	} finally {
+		const flushT0 = perfOn ? performance.now() : 0;
 		SpriteRenderer.endBatch();
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.ENT_FLUSH, flushT0);
+		}
 
 		// The batch has been drawn: the composite textures that are not used
 		// anymore can be released safely now.
+		const compEndT0 = perfOn ? performance.now() : 0;
 		EntityComposer.endFrame(gl);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.ENT_COMPOSER_END, compEndT0);
+		}
 	}
 
 	// Clean program
@@ -583,7 +612,9 @@ function render(gl, modelView, projection, fog, renderEffects) {
  * The entity loop of render()
  */
 function renderList(modelView, projection, renderEffects, tick) {
+	const perfOn = PerfProbe.enabled;
 	let i, count;
+	let rendered = 0;
 
 	for (i = 0, count = _list.length; i < count; ++i) {
 		if (
@@ -616,7 +647,15 @@ function renderList(modelView, projection, renderEffects, tick) {
 				continue;
 			}
 			_list[i].render(modelView, projection);
+			rendered++;
 		}
+	}
+
+	if (perfOn) {
+		PerfProbe.inc(
+			renderEffects ? PerfProbe.COUNTER.EFFECT_ENTITIES_RENDERED : PerfProbe.COUNTER.ENTITIES_RENDERED,
+			rendered
+		);
 	}
 }
 
@@ -634,8 +673,12 @@ function intersect() {
 
 	// Only re-sort pick list when entities or priority changed
 	if (_pickSortDirty || _lastSupportPriority !== _supportPriority) {
+		const sortT0 = PerfProbe.enabled ? performance.now() : 0;
 		_pickList = _list.slice();
 		_pickList.sort(sortByPriority);
+		if (PerfProbe.enabled) {
+			PerfProbe.endPhase(PerfProbe.PHASE.ENT_PICK_SORT, sortT0);
+		}
 		_pickSortDirty = false;
 		_lastSupportPriority = _supportPriority;
 	}

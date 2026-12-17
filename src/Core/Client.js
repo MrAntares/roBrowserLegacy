@@ -18,6 +18,7 @@ import PACKETVER from 'Network/PacketVerManager.js';
 import Texture from 'Utils/Texture.js';
 import WebGL from 'Utils/WebGL.js';
 import GraphicsSettings from 'Preferences/Graphics.js';
+import PerfProbe from 'Core/PerfProbe.js';
 
 // Raw tables are tied to a client archive, even when their paths are identical.
 const DB_FILE_PATTERN = /\.(?:lua|lub|txt|csv|xml|bson|otf)$/i;
@@ -376,19 +377,25 @@ async function onFileLoaded(data, error, input) {
 	if (data && !error) {
 		switch (input.filename.substr(-3)) {
 			// Remove magenta on textures
-			case 'bmp':
+			case 'bmp': {
+				const bmpT0 = PerfProbe.enabled ? performance.now() : 0;
 				Texture.load(data, function () {
 					Memory.set(input.filename, this.toDataURL(), error);
+					if (PerfProbe.enabled && bmpT0) {
+						PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_BMP, bmpT0);
+					}
 				});
 				return;
+			}
 
 			// Load str textures
-			case 'str':
+			case 'str': {
 				gl = await getActiveGLContext();
 				if (!gl) {
 					_pendingGpuUploads.push({ data, error, input });
 					return;
 				}
+				const strT0 = PerfProbe.enabled ? performance.now() : 0;
 				layers = data.layers;
 
 				for (i = 0; i < data.layernum; ++i) {
@@ -406,14 +413,19 @@ async function onFileLoaded(data, error, input) {
 				}
 
 				Memory.set(input.filename, data, error);
+				if (PerfProbe.enabled) {
+					PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_STR, strT0);
+				}
 				return;
+			}
 
-			case 'spr':
+			case 'spr': {
 				gl = await getActiveGLContext();
 				if (!gl) {
 					_pendingGpuUploads.push({ data, error, input });
 					return;
 				}
+				const sprT0 = PerfProbe.enabled ? performance.now() : 0;
 				frames = data.frames;
 				count = frames.length;
 
@@ -455,7 +467,11 @@ async function onFileLoaded(data, error, input) {
 				}
 
 				Memory.set(input.filename, data, error);
+				if (PerfProbe.enabled) {
+					PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_SPR, sprT0);
+				}
 				return;
+			}
 
 			// Build palette
 			case 'pal': {
@@ -465,6 +481,7 @@ async function onFileLoaded(data, error, input) {
 					_pendingGpuUploads.push({ data, error, input });
 					return;
 				}
+				const palT0 = PerfProbe.enabled ? performance.now() : 0;
 				texture = gl.createTexture();
 				palette = new Uint8Array(data);
 
@@ -477,6 +494,9 @@ async function onFileLoaded(data, error, input) {
 				}
 
 				Memory.set(input.filename, { palette: palette, texture: texture }, error);
+				if (PerfProbe.enabled) {
+					PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_PAL, palT0);
+				}
 				return;
 			}
 		}

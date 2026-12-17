@@ -36,6 +36,7 @@ import EntityComposer from './EntityComposer.js';
 import RobeLayer from 'DB/Items/RobeLayer.js';
 import DoramItemOffset from 'DB/Items/DoramItemOffset.js';
 import { LAYER, frameLayerOrder, imfPath } from './EntityLayerOrder.js';
+import PerfProbe from 'Core/PerfProbe.js';
 
 /**
  * Load dependencies
@@ -108,6 +109,9 @@ export function setFootprintHook(hook) {
 }
 
 function render(modelView, projection) {
+	const perfOn = PerfProbe.enabled;
+	const logicT0 = perfOn ? performance.now() : 0;
+
 	// CPc::Render: UpdateFootprints before anything is drawn, the player hidden (Chase Walk) included
 	if (_footprints) {
 		_footprints(this);
@@ -153,14 +157,30 @@ function render(modelView, projection) {
 	this.boundingRect.x2 = -Infinity;
 	this.boundingRect.y2 = Infinity;
 
+	if (perfOn) {
+		PerfProbe.endPhase(PerfProbe.PHASE.ENT_LOGIC, logicT0);
+	}
+
 	// Render it only if visible
 	if (this.effectColor[3]) {
+		const sprT0 = perfOn ? performance.now() : 0;
 		this.renderEntity();
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.ENT_SPRITE, sprT0);
+		}
+		const attT0 = perfOn ? performance.now() : 0;
 		this.attachments.render(Date.now());
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.ENT_ATTACHMENTS, attT0);
+		}
 	}
 
 	// Update character UI (life, dialog, etc.)
+	const guiT0 = perfOn ? performance.now() : 0;
 	renderGUI(this, modelView, projection);
+	if (perfOn) {
+		PerfProbe.endPhase(PerfProbe.PHASE.ENT_GUI, guiT0);
+	}
 }
 
 /**
@@ -178,6 +198,9 @@ const renderGUI = (function renderGUIClosure() {
 	const _pickMatrix = mat4.create();
 
 	return function _renderGUI(entity, modelView, projection) {
+		const perfOn = PerfProbe.enabled;
+		let t0 = perfOn ? performance.now() : 0;
+
 		// Move to camera
 		_vector[0] = entity.position[0] + 0.5;
 		_vector[1] = -entity.position[2];
@@ -226,27 +249,80 @@ const renderGUI = (function renderGUIClosure() {
 		vec4.transformMat4(_vector, _vector, _matrix);
 		entity.depth = _vector[3];
 
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.GUI_MATRIX_PICK, t0);
+		}
+
 		// Display UI
 		if (entity.life.display) {
+			if (perfOn) {
+				t0 = performance.now();
+			}
 			entity.life.render(_matrix);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.GUI_LIFE, t0);
+				PerfProbe.inc(PerfProbe.COUNTER.GUI_LIFES);
+			}
 		}
 		if (entity.emblem.display) {
+			if (perfOn) {
+				t0 = performance.now();
+			}
 			entity.emblem.render(_matrix);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.GUI_EMBLEM, t0);
+				PerfProbe.inc(PerfProbe.COUNTER.GUI_EMBLEMS);
+			}
 		}
 		if (entity.battleMark.display) {
+			if (perfOn) {
+				t0 = performance.now();
+			}
 			entity.battleMark.render(_matrix);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.GUI_BATTLE_MARK, t0);
+				PerfProbe.inc(PerfProbe.COUNTER.GUI_BATTLE_MARKS);
+			}
 		}
 		if (entity.display.display) {
+			if (perfOn) {
+				t0 = performance.now();
+			}
 			entity.display.render(_matrix);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.GUI_DISPLAY, t0);
+				PerfProbe.inc(PerfProbe.COUNTER.GUI_DISPLAYS);
+			}
 		}
 		if (entity.dialog.display) {
+			if (perfOn) {
+				t0 = performance.now();
+			}
 			entity.dialog.render(_matrix);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.GUI_DIALOG, t0);
+				PerfProbe.inc(PerfProbe.COUNTER.GUI_DIALOGS);
+			}
 		}
 		if (entity.cast.display) {
+			if (perfOn) {
+				t0 = performance.now();
+			}
 			entity.cast.render(_matrix);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.GUI_CAST, t0);
+				PerfProbe.inc(PerfProbe.COUNTER.GUI_CASTS);
+			}
 		}
 		if (entity.room.display) {
+			if (perfOn) {
+				t0 = performance.now();
+			}
 			entity.room.render(_matrix);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.GUI_ROOM, t0);
+				PerfProbe.inc(PerfProbe.COUNTER.GUI_ROOMS);
+			}
 		}
 	};
 })();
@@ -465,6 +541,7 @@ const renderEntity = (function renderEntityClosure() {
 			? action !== this.ACTION.DIE && action !== this.ACTION.SIT
 			: action === this.ACTION.DIE || (!this.remove_tick && this.effectColor[3] >= 1);
 		if (shadowShown && !NO_SHADOW_JOBS.has(this.job) && !this.hideShadow && this._effectStateColor[3] !== 0) {
+			const shadowT0 = PerfProbe.enabled ? performance.now() : 0;
 			SpriteRenderer.zIndex = -1;
 			// Shadow is base on gat height
 			SpriteRenderer.position[0] = this.position[0];
@@ -477,6 +554,9 @@ const renderEntity = (function renderEntityClosure() {
 				renderElement(self, self.files.shadow, 'shadow', _position, false);
 			});
 			SpriteRenderer.shadowQueue = false;
+			if (PerfProbe.enabled) {
+				PerfProbe.endPhase(PerfProbe.PHASE.ENT_SHADOW, shadowT0);
+			}
 		}
 
 		SpriteRenderer.position.set(self.position);
@@ -485,7 +565,11 @@ const renderEntity = (function renderEntityClosure() {
 			SpriteRenderer.position[2] += self._effectLift;
 		}
 		// Render attachments that should appear behind the entity first
+		const attBeforeT0 = PerfProbe.enabled ? performance.now() : 0;
 		this.attachments.renderBefore(Date.now());
+		if (PerfProbe.enabled) {
+			PerfProbe.endPhase(PerfProbe.PHASE.ENT_ATTACHMENTS, attBeforeT0);
+		}
 		SpriteRenderer.zIndex = 1;
 
 		// Defer one-shot completion/transitions until all layers of this entity finish drawing

@@ -12,6 +12,7 @@
 
 import MemoryItem from 'Core/MemoryItem.js';
 import Configs from 'Core/Configs.js';
+import PerfProbe from 'Core/PerfProbe.js';
 
 /**
  * List of files in memory
@@ -140,6 +141,8 @@ class MemoryManager {
 
 		// Perform cleanup incrementally during idle time to reduce frame drops
 		requestIdleCallback(function cleanChunk(deadline) {
+			const perfOn = PerfProbe.enabled;
+			const perfT0 = perfOn ? performance.now() : 0;
 			let processed = 0;
 			// Limit the number of removals per idle callback
 			const maxProcess = Math.min(5, _filesToClean.length - _cleanIndex);
@@ -149,6 +152,13 @@ class MemoryManager {
 				files.push(_filesToClean[_cleanIndex]);
 				_cleanIndex++;
 				processed++;
+			}
+
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MEM_CLEAN_IDLE, perfT0);
+				if (processed) {
+					PerfProbe.inc(PerfProbe.COUNTER.MEM_REMOVED, processed);
+				}
 			}
 
 			if (_cleanIndex < _filesToClean.length) {

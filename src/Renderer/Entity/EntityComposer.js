@@ -11,6 +11,7 @@ import SpriteRenderer from 'Renderer/SpriteRenderer.js';
 import SpriteBatch from 'Renderer/SpriteBatch.js';
 import GraphicsSettings from 'Preferences/Graphics.js';
 import { getFrameCanvas } from 'Renderer/SpriteRenderer.js';
+import PerfProbe from 'Core/PerfProbe.js';
 
 /**
  * How long a composite can stay in the cache without being drawn before its
@@ -175,6 +176,8 @@ class EntityComposer {
 		const work = active;
 		active = null;
 		if (!work || !work.layers.length) return;
+		const perfOn = PerfProbe.enabled;
+		const compT0 = perfOn ? performance.now() : 0;
 
 		let minX = Infinity;
 		let minY = Infinity;
@@ -206,7 +209,15 @@ class EntityComposer {
 			cache.delete(work.entity);
 			cache.set(work.entity, entry);
 			useEntry(entry);
+			if (perfOn) {
+				PerfProbe.inc(PerfProbe.COUNTER.COMPOSER_HITS);
+				PerfProbe.endPhase(PerfProbe.PHASE.ENT_COMPOSE_HIT, compT0);
+			}
 			return;
+		}
+
+		if (perfOn) {
+			PerfProbe.inc(PerfProbe.COUNTER.COMPOSER_MISSES);
 		}
 
 		if (!entry) {
@@ -219,6 +230,9 @@ class EntityComposer {
 			};
 			entry.ctx = entry.canvas.getContext('2d');
 			cache.set(work.entity, entry);
+			if (perfOn) {
+				PerfProbe.inc(PerfProbe.COUNTER.COMPOSER_CREATES);
+			}
 		} else {
 			entry.lastUsed = now;
 		}
@@ -249,7 +263,11 @@ class EntityComposer {
 			);
 			entry.ctx.restore();
 		}
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.ENT_COMPOSE_REBUILD, compT0);
+		}
 		if (gl) {
+			const upT0 = perfOn ? performance.now() : 0;
 			gl.bindTexture(gl.TEXTURE_2D, entry.texture);
 			const filter = GraphicsSettings.pixelPerfectSprites ? gl.NEAREST : gl.LINEAR;
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
@@ -258,6 +276,9 @@ class EntityComposer {
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 			gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
 			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, entry.canvas);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.ENT_COMPOSE_UPLOAD, upT0);
+			}
 		}
 		useEntry(entry);
 	}
@@ -281,11 +302,13 @@ class EntityComposer {
 		pendingDeletion.length = 0;
 
 		// The composites that were not drawn for a while.
+		let evicted = 0;
 		const now = Date.now();
 		for (const [entity, entry] of cache) {
 			if (now - entry.lastUsed > STALE_MS) {
 				cache.delete(entity);
 				releaseEntry(entry, gl);
+				evicted++;
 			}
 		}
 
@@ -297,6 +320,14 @@ class EntityComposer {
 			for (let i = 0; i < entries.length - MAX_TEXTURES; i++) {
 				cache.delete(entries[i][0]);
 				releaseEntry(entries[i][1], gl);
+				evicted++;
+			}
+		}
+
+		if (PerfProbe.enabled) {
+			PerfProbe.set(PerfProbe.COUNTER.COMPOSER_CACHE_SIZE, cache.size);
+			if (evicted) {
+				PerfProbe.inc(PerfProbe.COUNTER.COMPOSER_EVICTIONS, evicted);
 			}
 		}
 	}
