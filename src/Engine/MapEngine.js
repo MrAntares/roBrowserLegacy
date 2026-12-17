@@ -525,11 +525,6 @@ function onPingLive(pkt) {
 }
 
 /**
- * Receive user config from server
- *
- * @param {object} pkt - PACKET_ZC_CONFIG
- */
-/**
  * Player settings received on map enter (0x0BC9)
  *
  * @param {object} pkt - PACKET_ZC_CONFIG_INFO_ALL
@@ -544,8 +539,19 @@ function onConfigInfoAll(pkt) {
 	if (PetInformations && typeof PetInformations.setFeedConfig === 'function') {
 		PetInformations.setFeedConfig(pkt.pet_autofeed);
 	}
+	if (HomunInformations && typeof HomunInformations.setFeedConfig === 'function') {
+		HomunInformations.setFeedConfig(pkt.homun_autofeed);
+	}
+	if (Equipment && typeof Equipment.setCostumeConfig === 'function') {
+		Equipment.setCostumeConfig(pkt.costume);
+	}
 }
 
+/**
+ * Receive user config from server
+ *
+ * @param {object} pkt - PACKET_ZC_CONFIG
+ */
 function onConfig(pkt) {
 	switch (pkt.Config) {
 		case 0:
@@ -1431,4 +1437,5 @@ function onReassemblyAuth(pkt) {
 /**
  * Export
  */
+export { onConfigInfoAll };
 export default MapEngine;
