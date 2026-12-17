@@ -16526,6 +16526,34 @@ PACKET.ZC.CONFIG_INFO_ALL = function PACKET_ZC_CONFIG_INFO_ALL(fp, end) {
 };
 PACKET.ZC.CONFIG_INFO_ALL.size = 10;
 
+// 0x0a77 - CZ_VIEW_CAMERAINFO: /viewpointvalue (action 1) or /setcamera (action 0, the view to set)
+PACKET.CZ.VIEW_CAMERAINFO = function PACKET_CZ_VIEW_CAMERAINFO() {
+	this.action = 0;
+	this.range = 0;
+	this.rotation = 0;
+	this.latitude = 0;
+};
+PACKET.CZ.VIEW_CAMERAINFO.prototype.build = function () {
+	const pkt_len = 2 + 1 + 4 * 3;
+	const pkt_buf = new BinaryWriter(pkt_len);
+
+	pkt_buf.writeShort(0xa77);
+	pkt_buf.writeUChar(this.action);
+	pkt_buf.writeFloat(this.range);
+	pkt_buf.writeFloat(this.rotation);
+	pkt_buf.writeFloat(this.latitude);
+	return pkt_buf;
+};
+
+// 0x0a78 - ZC_VIEW_CAMERAINFO: action 1 toggles the camera info window, 0 sets the camera
+PACKET.ZC.VIEW_CAMERAINFO = function PACKET_ZC_VIEW_CAMERAINFO(fp) {
+	this.action = fp.readUChar();
+	this.range = fp.readFloat();
+	this.rotation = fp.readFloat();
+	this.latitude = fp.readFloat();
+};
+PACKET.ZC.VIEW_CAMERAINFO.size = 15;
+
 /**
  * Export
  */
