@@ -54,6 +54,7 @@ import RainWeatherEffect from 'Renderer/Effects/RainWeather.js';
 import PokJukWeatherEffect from 'Renderer/Effects/PokJukWeatherEffect.js';
 import SakuraWeatherEffect from 'Renderer/Effects/SakuraWeatherEffect.js';
 import CloudWeatherEffect from 'Renderer/Effects/CloudWeatherEffect.js';
+import EquipmentPropertiesManager from 'DB/EquipmentProperties/EquipmentPropertiesManager.js';
 
 /**
  * Spam an effect
@@ -411,6 +412,7 @@ function onSkillResult(pkt) {
  */
 function onSkillList(pkt) {
 	SkillWindow.setSkills(pkt.skillList);
+	EquipmentPropertiesManager.refreshPretend();
 	// the client loads an effect as it spawns it, so the skills' first casts start on time: load their
 	// files now, once the map has had its turn
 	setTimeout(() => preloadSkills(pkt.skillList), 2000);
@@ -423,6 +425,7 @@ function onSkillList(pkt) {
  */
 function onSkillUpdate(pkt) {
 	SkillWindow.updateSkill(pkt);
+	EquipmentPropertiesManager.refreshPretend();
 }
 
 /**

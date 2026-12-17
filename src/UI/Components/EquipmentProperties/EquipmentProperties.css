@@ -1,0 +1,256 @@
+/*
+ * CUIEquipmentPropertiesWnd (WID_EQUIPMENTPROPERTIESWND): a skinned
+ * CUIFrameWnd, 300x308, that only grows downwards, 18px at a time, to 470.
+ * JS sets the height; everything hangs off the edges.
+ */
+:host {
+	top: 0;
+	left: 0;
+}
+
+#EquipmentProperties {
+	position: relative;
+	width: 300px;
+	height: 308px;
+	/* "Gulim" text, which an English client draws in Arial */
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	color: black;
+	user-select: none;
+}
+
+/* CUIFrameWnd::Paint: the background (palette 0, 0) inside a rounded
+   outline in the border colour (palette 3, 1) */
+#EquipmentProperties .frame {
+	position: absolute;
+	inset: 0;
+	background: #f7f7f7;
+	border: 1px solid #c6c6c6;
+	border-radius: 3px;
+	box-sizing: border-box;
+}
+
+/* DrawButtonBar(0): btnbar_left, btnbar_mid tiled, btnbar_right on the bottom row */
+#EquipmentProperties .piece {
+	position: absolute;
+	top: 0;
+}
+#EquipmentProperties .btnbar {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 21px;
+	overflow: hidden;
+}
+#EquipmentProperties .btnbar .piece {
+	height: 21px;
+	background-repeat: no-repeat;
+}
+#EquipmentProperties .btnbar .left {
+	left: 0;
+	width: 20px;
+}
+#EquipmentProperties .btnbar .mid {
+	left: 20px;
+	right: 20px;
+	background-repeat: repeat-x;
+}
+#EquipmentProperties .btnbar .right {
+	right: 0;
+	width: 20px;
+}
+
+/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+#EquipmentProperties .titlebar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	height: 17px;
+}
+#EquipmentProperties .titlebar .piece {
+	width: 12px;
+	height: 17px;
+	overflow: hidden;
+}
+#EquipmentProperties .titlebar .left {
+	left: 0;
+}
+#EquipmentProperties .titlebar .mid {
+	left: 12px;
+	right: 12px;
+	width: auto;
+	background-repeat: repeat-x;
+}
+#EquipmentProperties .titlebar .right {
+	right: 0;
+}
+/* sys_base at (3, 3), the close button at (286, 3) */
+#EquipmentProperties .titlebar .base {
+	position: absolute;
+	left: 3px;
+	top: 3px;
+	width: 11px;
+	height: 11px;
+}
+#EquipmentProperties .titlebar .close {
+	position: absolute;
+	top: 3px;
+	left: 286px;
+	width: 11px;
+	height: 11px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+/* The title at (18, 0), 18px high and centred on it, with a white shadow */
+#EquipmentProperties .titlebar .title {
+	position: absolute;
+	left: 18px;
+	top: 0;
+	height: 18px;
+	line-height: 18px;
+	white-space: nowrap;
+	text-shadow: 1px 1px white;
+	pointer-events: none;
+}
+
+/* Paint: itemwin_left tiled down the list's left, and the list's left and
+   bottom edges in the border colour */
+#EquipmentProperties .itemwin {
+	position: absolute;
+	left: 0;
+	top: 17px;
+	width: 20px;
+	background-repeat: repeat-y;
+}
+#EquipmentProperties .list {
+	position: absolute;
+	left: 21px;
+	top: 17px;
+	width: 278px;
+	height: 270px;
+	overflow-x: hidden;
+	overflow-y: auto;
+	box-shadow:
+		-1px 0 0 #cecece,
+		-1px 1px 0 #cecece,
+		1px 1px 0 #cecece,
+		0 1px 0 #cecece;
+	background: white;
+}
+
+/* CUIItemEquipmentPropertiesLine: 265x18, the row colour, a 1px line at 44 */
+#EquipmentProperties .row {
+	position: relative;
+	width: 265px;
+	height: 18px;
+	background: #ffffff;
+}
+#EquipmentProperties .row.odd {
+	background: #dee7ff;
+}
+#EquipmentProperties .row::after {
+	content: '';
+	position: absolute;
+	left: 44px;
+	top: 0;
+	width: 1px;
+	height: 18px;
+	background: #dee7ff;
+}
+/* the label (44x12 at (0, 4), centred) in blue, or red for a {~} one */
+#EquipmentProperties .row .label {
+	position: absolute;
+	left: 0;
+	top: 4px;
+	width: 44px;
+	/* GDI draws the 12px text 3px below y: a 16px line lands on it */
+	height: 16px;
+	line-height: 16px;
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+	color: #002aff;
+}
+#EquipmentProperties .row .label.special {
+	color: #ff003c;
+}
+/* the value (216x12 at (49, 4)), cut with "..." */
+#EquipmentProperties .row .value {
+	position: absolute;
+	left: 49px;
+	top: 4px;
+	width: 216px;
+	/* GDI draws the 12px text 3px below y: a 16px line lands on it */
+	height: 16px;
+	line-height: 16px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* CUITab at (3, 18): eight vertical CUITabButtons, 18x34, 33 apart */
+#EquipmentProperties .tabs {
+	position: absolute;
+	left: 3px;
+	top: 18px;
+	width: 18px;
+	height: 265px;
+}
+#EquipmentProperties .tab {
+	position: absolute;
+	left: 0;
+	width: 18px;
+	height: 34px;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	background: transparent;
+	font: inherit;
+	color: black;
+	cursor: pointer;
+}
+/* CUITabButton::Paint, orientation 1: a 1px edge in the border colour
+   (palette 3, 1) around the normal (5, 2) or selected (2, 3) colour; the
+   selected one has no right edge, so it opens into the list */
+#EquipmentProperties .tab .face {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 18px;
+	height: 34px;
+}
+/* the selected tab is drawn over its neighbours */
+#EquipmentProperties .tab.selected {
+	z-index: 1;
+}
+/* DrawVerticalText: one character under the other, centred */
+#EquipmentProperties .tab .text {
+	position: absolute;
+	left: 1px;
+	top: 1px;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	line-height: 13px;
+	pointer-events: none;
+}
+#EquipmentProperties .tab.selected .text {
+	left: 0;
+	top: 0;
+}
+
+/* CUIResizer at (286, 294), 13x13 */
+#EquipmentProperties .resizer {
+	position: absolute;
+	left: 286px;
+	bottom: 1px;
+	width: 13px;
+	height: 13px;
+	cursor: ns-resize;
+}
