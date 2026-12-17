@@ -238949,6 +238949,14 @@ var init_Guild$1 = __esmMin((() => {
 		}
 		return name || DB.getMessage(581, "Nameless");
 	};
+	/**
+	* GuildInfo::UpdateOnlineMemberCount: the members online, from the list
+	*
+	* @return {number|null} null before the list came
+	*/
+	Guild.countOnline = function countOnline() {
+		return _members.length ? _members.filter((member) => member.CurrentState).length : null;
+	};
 	Guild.updateMemberStatus = function updateMemberStatus(member) {
 		let i, count;
 		let online = 0;
@@ -250823,9 +250831,17 @@ function wrapRichText(text, width) {
 function loadQueues(loader = readLuaList) {
 	if (!_list$5) _list$5 = loader(DB.LUA_PATH + "EntryQueue/EntryQueueList.lub").then((table) => Object.keys(table || {}).map((id) => queueFromLua(id, table[id])).sort((a, b) => a.id - b.id)).catch((error) => {
 		console.error("[EntryQueue] cannot read EntryQueueList", error);
+		_list$5 = null;
 		return [];
 	});
 	return _list$5;
+}
+/**
+* Forget the list read: on leaving the map server, as the next server may
+* bring other client files
+*/
+function resetQueues() {
+	_list$5 = null;
 }
 /**
 * Run the client's EntryQueueList and read its table field by field (Lua to
@@ -250932,8 +250948,10 @@ var init_EntryQueueData = __esmMin((() => {
 	queueState = {
 		current: null,
 		ready: 0,
+		applied: null,
 		queueName: "",
-		lobbyName: ""
+		lobbyName: "",
+		standby: null
 	};
 	_list$5 = null;
 }));
@@ -251067,6 +251085,77 @@ var init_EntryQueueHelp = __esmMin((() => {
 	};
 	EntryQueueHelp_default = UIManager.addComponent(EntryQueueHelp);
 }));
+// src/UI/Components/EntryQueue/EntryQueueStandby.js
+var EntryQueueStandby, EntryQueueStandby_default;
+var init_EntryQueueStandby = __esmMin((() => {
+	init_DBManager();
+	init_UIManager();
+	init_GUIComponent();
+	init_EntryQueueData();
+	init_EntryQueueFrame();
+	init_Elements();
+	EntryQueueStandby = new GUIComponent("EntryQueueStandby", EntryQueueCommon_default + `
+/* UITextViewer at (10, 22), 260x65 */
+#EntryQueueStandby .viewer {
+	left: 10px;
+	top: 22px;
+	width: 260px;
+	height: 65px;
+}
+/* cancel_waiting at (159, 96), btn_close at (234, 96) */
+#EntryQueueStandby .cancel {
+	left: 159px;
+	top: 96px;
+	width: 68px;
+	height: 20px;
+}
+#EntryQueueStandby .close-button {
+	left: 234px;
+	top: 96px;
+	width: 42px;
+	height: 20px;
+}
+`);
+	EntryQueueStandby.render = () => frameHtml("EntryQueueStandby", {
+		width: 280,
+		height: 120,
+		closeButton: false
+	}, `<div class="viewer"></div>
+	<ui-button class="cancel" bg="cancel_waiting.bmp" hover="cancel_waiting_a.bmp" down="cancel_waiting_b.bmp"></ui-button>
+	<ui-button class="close-button" bg="btn_close.bmp" hover="btn_close_a.bmp" down="btn_close_b.bmp"></ui-button>`);
+	EntryQueueStandby.init = function init() {
+		const root = this.getRoot();
+		bindFrame(this, () => this.remove());
+		root.querySelector(".title").textContent = DB.getMessage(MSI$7.STATE_JOINWAIT);
+		root.querySelector(".cancel").addEventListener("click", () => this.onCancel());
+		root.querySelector(".close-button").addEventListener("click", () => this.remove());
+	};
+	EntryQueueStandby.onAppend = function onAppend() {
+		const { left, top } = queueWindowPosition();
+		this._host.style.left = left + "px";
+		this._host.style.top = top + "px";
+	};
+	/**
+	* SetInfo: the battleground, the players it needs and the players queued
+	*
+	* @param {string} name - the queue's BattleFieldName
+	* @param {number} waiting - AllianceNum + EnemyNum
+	* @param {number} ranking - from ZC_NOTIFY_ENTRY_QUEUE_APPLY
+	*/
+	EntryQueueStandby.setInfo = function setInfo(name, waiting, ranking) {
+		if (!this.__active) return;
+		setViewerText(this.getRoot().querySelector(".viewer"), [
+			format(MSI$7.NAME_S, name),
+			format(MSI$7.MEMBER_D, waiting),
+			format(MSI$7.MYRANK_D, ranking)
+		]);
+	};
+	/**
+	* Callbacks, set by the engine: CEntryQueueMgr::SendCancel
+	*/
+	EntryQueueStandby.onCancel = function onCancel() {};
+	EntryQueueStandby_default = UIManager.addComponent(EntryQueueStandby);
+}));
 // src/UI/Components/EntryQueue/EntryQueue.css?raw
 var EntryQueue_default$1;
 var init_EntryQueue$2 = __esmMin((() => {
@@ -251110,6 +251199,7 @@ var init_EntryQueue$1 = __esmMin((() => {
 	init_StatusIcons();
 	init_PartyFriends();
 	init_EntryQueueHelp();
+	init_EntryQueueStandby();
 	init_EntryQueueData();
 	init_EntryQueueFrame();
 	init_Elements();
@@ -251149,11 +251239,18 @@ var init_EntryQueue$1 = __esmMin((() => {
 		root.querySelector(".help").addEventListener("click", () => EntryQueueHelp_default.toggle());
 	};
 	/**
-	* Open the list, or bring it back (the menu's battle button)
+	* Open the list, or bring it back (the menu's battle button). While an
+	* application stands and its waiting window was closed, the button brings
+	* that back instead: the client has no other way to it, and it holds the
+	* only Cancel.
 	*/
 	EntryQueue.toggle = function toggle() {
 		if (this.__active) {
 			this.remove();
+			return;
+		}
+		if (queueState.ready && queueState.queueName && !EntryQueueStandby_default.__active) {
+			this.onShowStandby();
 			return;
 		}
 		this.append();
@@ -251253,6 +251350,10 @@ var init_EntryQueue$1 = __esmMin((() => {
 	* @param {string} name - the queue's BattleFieldName
 	*/
 	EntryQueue.onApply = function onApply(type, name) {};
+	/**
+	* Callback, set by the engine: show the waiting window again
+	*/
+	EntryQueue.onShowStandby = function onShowStandby() {};
 	EntryQueue_default = UIManager.addComponent(EntryQueue);
 }));
 // src/UI/Components/BasicInfo/BasicInfoCommon.js
@@ -262664,6 +262765,7 @@ function onGuildEmblemChanged(pkt) {
 */
 function onGuildMembers(pkt) {
 	Guild_default.setMembers(pkt.memberInfo, pkt instanceof PACKET.ZC.MEMBERMGR_INFO);
+	updateOnlineCount();
 }
 /**
 * Update guild positions
@@ -262788,6 +262890,7 @@ function onGuildDestroy(pkt) {
 			SessionStorage_default.guildName = "";
 			SessionStorage_default.isGuildMaster = false;
 			SessionStorage_default.guildPermission = 0;
+			SessionStorage_default.guildOnlineCount = 0;
 			SessionStorage_default.Entity.GUID = 0;
 			Guild_default.reset();
 			ChatBox_default.addText(DB.getMessage(400), ChatBox_default.TYPE.BLUE, ChatBox_default.FILTER.GUILD);
@@ -262857,6 +262960,15 @@ function onGuildInviteResult(pkt) {
 */
 function onGuildMemberStatus(pkt) {
 	Guild_default.updateMemberStatus(pkt);
+	updateOnlineCount();
+}
+/**
+* GuildInfo::UpdateOnlineMemberCount: a member list, once one came, counts
+* the members online as they log in and out (the battleground queue checks it)
+*/
+function updateOnlineCount() {
+	const online = Guild_default.countOnline();
+	if (online !== null) SessionStorage_default.guildOnlineCount = online;
 }
 /**
 * Announce a member's departure, and empty the window when it is ours
@@ -262879,6 +262991,7 @@ function reportDeparture(charName, reasonDesc, isSelf, announceID, reasonID) {
 	SessionStorage_default.guildName = "";
 	SessionStorage_default.isGuildMaster = false;
 	SessionStorage_default.guildPermission = 0;
+	SessionStorage_default.guildOnlineCount = 0;
 	SessionStorage_default.Entity.GUID = 0;
 	Guild_default.reset();
 }
@@ -471883,77 +471996,6 @@ var init_Bank = __esmMin((() => {
 		}
 	};
 }));
-// src/UI/Components/EntryQueue/EntryQueueStandby.js
-var EntryQueueStandby, EntryQueueStandby_default;
-var init_EntryQueueStandby = __esmMin((() => {
-	init_DBManager();
-	init_UIManager();
-	init_GUIComponent();
-	init_EntryQueueData();
-	init_EntryQueueFrame();
-	init_Elements();
-	EntryQueueStandby = new GUIComponent("EntryQueueStandby", EntryQueueCommon_default + `
-/* UITextViewer at (10, 22), 260x65 */
-#EntryQueueStandby .viewer {
-	left: 10px;
-	top: 22px;
-	width: 260px;
-	height: 65px;
-}
-/* cancel_waiting at (159, 96), btn_close at (234, 96) */
-#EntryQueueStandby .cancel {
-	left: 159px;
-	top: 96px;
-	width: 68px;
-	height: 20px;
-}
-#EntryQueueStandby .close-button {
-	left: 234px;
-	top: 96px;
-	width: 42px;
-	height: 20px;
-}
-`);
-	EntryQueueStandby.render = () => frameHtml("EntryQueueStandby", {
-		width: 280,
-		height: 120,
-		closeButton: false
-	}, `<div class="viewer"></div>
-	<ui-button class="cancel" bg="cancel_waiting.bmp" hover="cancel_waiting_a.bmp" down="cancel_waiting_b.bmp"></ui-button>
-	<ui-button class="close-button" bg="btn_close.bmp" hover="btn_close_a.bmp" down="btn_close_b.bmp"></ui-button>`);
-	EntryQueueStandby.init = function init() {
-		const root = this.getRoot();
-		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$7.STATE_JOINWAIT);
-		root.querySelector(".cancel").addEventListener("click", () => this.onCancel());
-		root.querySelector(".close-button").addEventListener("click", () => this.remove());
-	};
-	EntryQueueStandby.onAppend = function onAppend() {
-		const { left, top } = queueWindowPosition();
-		this._host.style.left = left + "px";
-		this._host.style.top = top + "px";
-	};
-	/**
-	* SetInfo: the battleground, the players it needs and the players queued
-	*
-	* @param {string} name - the queue's BattleFieldName
-	* @param {number} waiting - AllianceNum + EnemyNum
-	* @param {number} ranking - from ZC_NOTIFY_ENTRY_QUEUE_APPLY
-	*/
-	EntryQueueStandby.setInfo = function setInfo(name, waiting, ranking) {
-		if (!this.__active) return;
-		setViewerText(this.getRoot().querySelector(".viewer"), [
-			format(MSI$7.NAME_S, name),
-			format(MSI$7.MEMBER_D, waiting),
-			format(MSI$7.MYRANK_D, ranking)
-		]);
-	};
-	/**
-	* Callbacks, set by the engine: CEntryQueueMgr::SendCancel
-	*/
-	EntryQueueStandby.onCancel = function onCancel() {};
-	EntryQueueStandby_default = UIManager.addComponent(EntryQueueStandby);
-}));
 // src/UI/Components/EntryQueue/EntryQueueRequest.js
 var css, WAIT_SECONDS, EntryQueueRequest, _timer, _start, EntryQueueRequest_default;
 var init_EntryQueueRequest = __esmMin((() => {
@@ -472019,7 +472061,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 		const { left, top } = queueWindowPosition();
 		this._host.style.left = left + "px";
 		this._host.style.top = top + "px";
-		const current = queueState.current;
+		const current = queueState.applied;
 		setViewerText(this.getRoot().querySelector(".viewer"), [
 			current ? format(MSI$7.START, current.displayName) : "",
 			DB.getMessage(MSI$7.DOYOU_MOVE),
@@ -472075,7 +472117,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 * @param {string} color
 */
 function queueNotice(id, color) {
-	const name = queueState.current ? queueState.current.displayName : "";
+	const name = queueState.applied ? queueState.applied.displayName : queueState.queueName;
 	ChatBox_default.addText(`[${name}]${DB.getMessage(id)}`, ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, color);
 }
 /**
@@ -472085,17 +472127,40 @@ function messageBox(id) {
 	UIManager.showMessageBox(DB.getMessage(id), "ok");
 }
 /**
-* The battleground a packet names, when none is current (logged in queued)
+* The battleground the server names becomes the application's; the list's
+* selection is the list's own. A name EntryQueueList does not have is
+* still shown, as it is.
 *
 * @param {string} name - BattleFieldName
-* @return {Promise}
+* @return {Promise<object>}
 */
-function findCurrent(name) {
-	if (queueState.current) return Promise.resolve(queueState.current);
-	return loadQueues().then((queues) => {
-		if (!queueState.current) queueState.current = queues.find((queue) => queue.name === name) || null;
-		return queueState.current;
+function setApplied(name) {
+	queueState.queueName = name;
+	if (_lookup && _lookup.name === name) return _lookup.promise;
+	queueState.applied = {
+		name,
+		displayName: name,
+		alliance: 0,
+		enemy: 0
+	};
+	const promise = loadQueues().then((queues) => {
+		const found = queues.find((queue) => queue.name === name);
+		if (found && queueState.queueName === name) queueState.applied = found;
+		return queueState.applied;
 	});
+	_lookup = {
+		name,
+		promise
+	};
+	return promise;
+}
+/**
+* The waiting window, with what it showed last
+*/
+function showStandby() {
+	if (!EntryQueueStandby_default.__active) EntryQueueStandby_default.append();
+	const info = queueState.standby;
+	if (info) EntryQueueStandby_default.setInfo(info.name, info.waiting, info.ranking);
 }
 /**
 * OnApplyResult: waiting, or why not
@@ -472104,9 +472169,9 @@ function findCurrent(name) {
 */
 function onApplyResult(pkt) {
 	if (pkt.result === APPLY_ACCEPT) {
-		queueState.queueName = pkt.name;
 		queueState.ready = 1;
-		if (!EntryQueueStandby_default.__active) EntryQueueStandby_default.append();
+		setApplied(pkt.name);
+		showStandby();
 		SoundManager.play("se_btg_request.wav");
 		queueNotice(MSI$7.MSG_REQUEST_JOINWAIT, COLOR_QUEUE);
 		return;
@@ -472120,9 +472185,15 @@ function onApplyResult(pkt) {
 */
 function onStatus(pkt) {
 	queueState.ready = 1;
-	if (!EntryQueueStandby_default.__active) EntryQueueStandby_default.append();
-	findCurrent(pkt.name).then((current) => {
-		if (current) EntryQueueStandby_default.setInfo(pkt.name, current.alliance + current.enemy, pkt.ranking);
+	showStandby();
+	setApplied(pkt.name).then((applied) => {
+		if (queueState.queueName !== pkt.name) return;
+		queueState.standby = {
+			name: pkt.name,
+			waiting: applied.alliance + applied.enemy,
+			ranking: pkt.ranking
+		};
+		EntryQueueStandby_default.setInfo(pkt.name, applied.alliance + applied.enemy, pkt.ranking);
 	});
 	if (EntryQueue_default.__active) EntryQueue_default.remove();
 }
@@ -472150,7 +472221,7 @@ function onCancelResult(pkt) {
 			queueState.ready = 0;
 	}
 	queueNotice(MSI$7.MSG_CANCEL_JOIN, COLOR_CANCEL);
-	queueState.current = null;
+	if (!queueState.ready) forgetApplication();
 }
 /**
 * OnResultNotice
@@ -472167,10 +472238,9 @@ function onResultNotice(pkt) {
 * @param {object} pkt - PACKET.ZC.NOTIFY_LOBBY_ADMISSION
 */
 function onReady(pkt) {
-	queueState.queueName = pkt.name;
 	queueState.lobbyName = pkt.lobbyName;
-	findCurrent(pkt.name).then(() => {
-		if (EntryQueueRequest_default.__active) return;
+	setApplied(pkt.name).then(() => {
+		if (EntryQueueRequest_default.__active || queueState.queueName !== pkt.name) return;
 		EntryQueueRequest_default.append();
 		SoundManager.play("se_btg_ready.wav");
 		queueNotice(MSI$7.MSG_DOYOU_JOIN, COLOR_QUEUE);
@@ -472185,11 +472255,25 @@ function onNotify(pkt) {
 	if (pkt.result === LOBBY_ACCEPT) SoundManager.play("se_btg_forward.wav");
 }
 /**
-* ResetCurrent: the queue is over (in the battleground, or declined)
+* The application is over: nothing is waited for any more
+*/
+function forgetApplication() {
+	_lookup = null;
+	queueState.ready = 0;
+	queueState.applied = null;
+	queueState.queueName = "";
+	queueState.lobbyName = "";
+	queueState.standby = null;
+}
+/**
+* ResetCurrent: the queue is over (in the battleground, declined, or the
+* server let it expire). The client leaves the waiting window up, where
+* Cancel then does nothing; here it closes with the call to the battle.
 */
 function onReset() {
-	queueState.current = null;
-	queueState.ready = 0;
+	EntryQueueStandby_default.remove();
+	EntryQueueRequest_default.remove();
+	forgetApplication();
 }
 /**
 * SendApply
@@ -472207,9 +472291,9 @@ function sendApply(type, name) {
 * SendCancel: leave the current queue
 */
 function sendCancel() {
-	if (!queueState.current) return;
+	if (!queueState.queueName) return;
 	const pkt = new PACKET.CZ.REQ_ENTRY_QUEUE_CANCEL();
-	pkt.name = queueState.current.name;
+	pkt.name = queueState.queueName;
 	Network.sendPacket(pkt);
 }
 /**
@@ -472221,10 +472305,10 @@ function sendAdmissionReply(accept) {
 	EntryQueueStandby_default.remove();
 	if (accept) ChatBox_default.addText(DB.getMessage(MSI$7.WAIT_PLAYER), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, COLOR_WAIT);
 	else queueState.ready = 0;
-	if (!queueState.current) return;
+	if (!queueState.queueName) return;
 	const pkt = new PACKET.CZ.REPLY_LOBBY_ADMISSION();
 	pkt.result = accept ? LOBBY_ACCEPT : LOBBY_DECLINE;
-	pkt.name = queueState.current.name;
+	pkt.name = queueState.queueName;
 	pkt.lobbyName = queueState.lobbyName;
 	Network.sendPacket(pkt);
 }
@@ -472237,8 +472321,10 @@ function clean() {
 	EntryQueueRequest_default.remove();
 	EntryQueueHelp_default.remove();
 	onReset();
+	queueState.current = null;
+	resetQueues();
 }
-var APPLY_ACCEPT, APPLY_ERRORS, NOTICE, LOBBY_ACCEPT, LOBBY_DECLINE, COLOR_QUEUE, COLOR_WAIT, COLOR_CANCEL, EntryQueueEngine;
+var APPLY_ACCEPT, APPLY_ERRORS, NOTICE, LOBBY_ACCEPT, LOBBY_DECLINE, COLOR_QUEUE, COLOR_WAIT, COLOR_CANCEL, _lookup, EntryQueueEngine;
 var init_EntryQueue = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -472275,6 +472361,7 @@ var init_EntryQueue = __esmMin((() => {
 	COLOR_QUEUE = "#FF6347";
 	COLOR_WAIT = "#FFFF64";
 	COLOR_CANCEL = "#FF0000";
+	_lookup = null;
 	EntryQueueEngine = class {
 		static init() {
 			Network.hookPacket(PACKET.ZC.ACK_ENTRY_QUEUE_APPLY, onApplyResult);
@@ -472285,6 +472372,7 @@ var init_EntryQueue = __esmMin((() => {
 			Network.hookPacket(PACKET.ZC.REPLY_ACK_LOBBY_ADMISSION, onNotify);
 			Network.hookPacket(PACKET.ZC.ENTRY_QUEUE_INIT, onReset);
 			EntryQueue_default.onApply = sendApply;
+			EntryQueue_default.onShowStandby = showStandby;
 			EntryQueueStandby_default.onCancel = sendCancel;
 			EntryQueueRequest_default.onAnswer = sendAdmissionReply;
 		}
@@ -473319,7 +473407,7 @@ var init_MapEngine = __esmMin((() => {
 				if (Configs.get("enableCashShop")) MainEngine$1();
 				if (Configs.get("enableAchievements") && PacketVerManager_default.value >= 20150513) MainEngine();
 				if (Configs.get("enableBank")) BankEngine.init();
-				if (PacketVerManager_default.value >= 20111004) EntryQueueEngine.init();
+				EntryQueueEngine.init();
 				Escape_default.prepare();
 				PvPTimer_default.prepare();
 				PvPCount_default.prepare();
