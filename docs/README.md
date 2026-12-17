@@ -215,7 +215,7 @@ Supported flags:
 - `--m`: Enable minification with Terser.
 - Specific app flags: `-O` (Online), `-V` (MapViewer), `-G` (GrfViewer), `-M` (ModelViewer), `-S` (StrViewer), `-E` (EffectViewer), `-H` (HTML), `-PWA` (PWA build).
 
-Output is generated in the `dist/Web/` directory for web builds and `dist/Desktop/` for NW.js builds.
+Output is generated in the `dist/Web/` directory for web builds and `dist/Desktop/` for Electron builds.
 
 # 4. Serving and Running roBrowser
 
