@@ -1660,7 +1660,7 @@ PACKET.ZC.NPC_MARKET_OPEN = function PACKET_ZC_NPC_MARKET_OPEN(fp, end) {
 			out[i].ITID = PACKETVER.value >= 20181121 ? fp.readULong() : fp.readUShort(); // uint32 or uint16
 			out[i].type = fp.readUChar();
 			out[i].price = fp.readULong();
-			out[i].qty = fp.readULong();
+			out[i].qty = fp.readLong(); // -1: unlimited stock
 			out[i].weight = fp.readUShort();
 		}
 		return out;
@@ -15664,7 +15664,7 @@ PACKET.ZC.NPC_MARKET_OPEN2 = function PACKET_ZC_NPC_MARKET_OPEN2(fp, end) {
 			out[i].ITID = PACKETVER.value >= 20181121 ? fp.readULong() : fp.readUShort(); // uint32 or uint16
 			out[i].type = fp.readUChar();
 			out[i].price = fp.readULong();
-			out[i].qty = fp.readULong();
+			out[i].qty = fp.readLong(); // -1: unlimited stock
 			out[i].weight = fp.readUShort();
 			out[i].location = fp.readULong();
 		}
