@@ -530,12 +530,20 @@ function onPartyInvitationAnswer(pkt) {
 }
 
 /**
+ * The Adventurer's Agency opens from 2019-12-04 (the /agency command and the
+ * menu button check the same date). Older clients still register the join
+ * packets so their bytes are read at the right length, but a request the
+ * player could never have made, or answer, is ignored.
+ */
+const AGENCY_PACKETVER = 20191204;
+
+/**
  * Someone found the party in the Adventurer's Agency and asks to join
  *
  * @param {object} pkt - PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN
  */
 function onAgencyJoinRequest(pkt) {
-	if (pkt.legacy) {
+	if (pkt.legacy || PACKETVER.value < AGENCY_PACKETVER) {
 		return;
 	}
 	AgencyJoinRequest.add({ CID: pkt.CID, AID: pkt.AID, name: pkt.name, level: pkt.level, job: pkt.job });
@@ -550,7 +558,7 @@ function onAgencyJoinRequest(pkt) {
  * @param {object} pkt - PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER
  */
 function onAgencyJoinResult(pkt) {
-	if (pkt.legacy) {
+	if (pkt.legacy || PACKETVER.value < AGENCY_PACKETVER) {
 		return;
 	}
 	const RED = ChatBox.TYPE.ERROR;

@@ -450,9 +450,9 @@ AdventurerAgency.onList = function onList(pages) {
 	if (!this.__active || pages === null) {
 		return;
 	}
-	if (pages) {
-		_totalPages = pages;
-	}
+	// The client keeps the old count when the server sends none, so a search
+	// with no results after browsing page 3 still offered Next; not copied
+	_totalPages = Math.max(1, pages);
 
 	const rows = this.getRoot().querySelectorAll('.rows .row');
 	_rows.length = 0;
