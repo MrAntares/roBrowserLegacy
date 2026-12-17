@@ -250281,36 +250281,44 @@ function createAchScrollBar(parent, onScroll) {
 }
 /**
 * Touch swipes on `element` scroll it: `onRows(rows)` once per `rowHeight` px
-* the finger moves (up scrolls down, like a native list).
+* the finger moves (up scrolls down, like a native list). A touch on one of
+* the scroll bars is the thumb's own drag, not a swipe.
+*
+* The moves are followed on the touched element itself: touch events keep
+* going to it even when a repaint takes it out of the page (a row's tracking
+* icon), where they would no longer reach `element`.
 *
 * @param {HTMLElement} element
 * @param {number} rowHeight
 * @param {function(number): number} onRows - answers how many rows it moved
 */
 function attachSwipeScroll(element, rowHeight, onRows) {
-	let lastY = null;
-	let travel = 0;
 	element.addEventListener("touchstart", (event) => {
-		lastY = event.touches.length === 1 ? event.touches[0].clientY : null;
-		travel = 0;
+		const target = event.target;
+		if (event.touches.length !== 1 || !target || target.closest && target.closest(".ach-scrollbar")) return;
+		let lastY = event.touches[0].clientY;
+		let travel = 0;
+		const onMove = (moveEvent) => {
+			if (moveEvent.touches.length !== 1) return;
+			const y = moveEvent.touches[0].clientY;
+			travel += lastY - y;
+			lastY = y;
+			const rows = Math.trunc(travel / rowHeight);
+			if (rows !== 0) {
+				travel -= rows * rowHeight;
+				onRows(rows);
+			}
+			moveEvent.preventDefault();
+		};
+		const onEnd = () => {
+			target.removeEventListener("touchmove", onMove);
+			target.removeEventListener("touchend", onEnd);
+			target.removeEventListener("touchcancel", onEnd);
+		};
+		target.addEventListener("touchmove", onMove, { passive: false });
+		target.addEventListener("touchend", onEnd);
+		target.addEventListener("touchcancel", onEnd);
 	}, { passive: true });
-	element.addEventListener("touchmove", (event) => {
-		if (lastY === null || event.touches.length !== 1) return;
-		const y = event.touches[0].clientY;
-		travel += lastY - y;
-		lastY = y;
-		const rows = Math.trunc(travel / rowHeight);
-		if (rows !== 0) {
-			travel -= rows * rowHeight;
-			onRows(rows);
-		}
-		event.preventDefault();
-	}, { passive: false });
-	const end = () => {
-		lastY = null;
-	};
-	element.addEventListener("touchend", end);
-	element.addEventListener("touchcancel", end);
 }
 var ACH_SCROLL_PART, PART, IMAGE_FILES, _images$3;
 var init_AchScrollBar = __esmMin((() => {
