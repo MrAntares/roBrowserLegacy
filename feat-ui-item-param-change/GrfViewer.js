@@ -461722,7 +461722,9 @@ function wornAt(item) {
 * The ATK and DEF before and after, and which way each goes
 *
 * SumEquippedStats adds the worn items' values once each; the item chosen
-* (UM_PARAM) takes the place of what is worn where it goes (FindEquippedItem).
+* (UM_PARAM) displaces every distinct worn item in its slots, or only the
+* first matching item when its slot mask represents alternative slots (such
+* as either accessory slot).
 *
 * @param {Array<object>} worn - equipped items: {ITID, equipped}
 * @param {number} itemId - the item looked at, or 0
@@ -461746,9 +461748,20 @@ function compare(worn, itemId, { params, slots }) {
 		after: before.slice()
 	};
 	const chosen = params.get(itemId) || [0, 0];
-	const location = slots.get(itemId) || 0;
-	const replaced = location ? worn.find((item) => wornAt(item) & location) : null;
-	const removed = replaced && params.get(replaced.ITID) || [0, 0];
+	const location = (slots.get(itemId) || 0) & WORN_LOCATIONS;
+	const removed = [0, 0];
+	if (location) {
+		const single = ALTERNATIVE_SLOTS.has(location);
+		for (const item of counted) {
+			if (!(wornAt(item) & location)) continue;
+			const values = params.get(item.ITID);
+			if (values) {
+				removed[0] += values[0];
+				removed[1] += values[1];
+			}
+			if (single) break;
+		}
+	}
 	return {
 		before,
 		after: [chosen[0] + before[0] - removed[0], chosen[1] + before[1] - removed[1]]
@@ -461765,9 +461778,11 @@ function direction(before, after) {
 	if (before < after) return "up";
 	return before === after ? "same" : "down";
 }
-var WORN_LOCATIONS, LABELS;
+var WORN_LOCATIONS, ALTERNATIVE_SLOTS, LABELS;
 var init_ItemParamChangeLogic = __esmMin((() => {
+	init_EquipmentLocation();
 	WORN_LOCATIONS = 1023;
+	ALTERNATIVE_SLOTS = /* @__PURE__ */ new Set([EquipmentLocation_default.ACCESSORY1 | EquipmentLocation_default.ACCESSORY2]);
 	LABELS = Object.freeze({
 		ATK: 269,
 		DEF: 270
@@ -461802,16 +461817,23 @@ function readText(path) {
 	});
 }
 /**
-* @return {Promise<object>} {params, slots}
+* @return {{generation: number, promise: Promise<object>}}
 */
 function loadTables() {
-	if (!_tables) _tables = Promise.all([readText("data/itemparamtable.txt"), readText("data/itemslottable.txt")]).then(([params, slots]) => ({
-		params: parseParams(params),
-		slots: parseSlots(slots)
-	}));
-	return _tables;
+	const generation = Client.getDBFileGeneration ? Client.getDBFileGeneration() : 0;
+	if (!_tables || _tablesGeneration !== generation) {
+		_tablesGeneration = generation;
+		_tables = Promise.all([readText("data/itemparamtable.txt"), readText("data/itemslottable.txt")]).then(([params, slots]) => ({
+			params: parseParams(params),
+			slots: parseSlots(slots)
+		}));
+	}
+	return {
+		generation,
+		promise: _tables
+	};
 }
-var WIDTH$1, HEIGHT$2, DEFAULT_POSITION, ARROWS, ItemParamChange, _preferences$4, _tables, _itemId, _anchor, _placed, ItemParamChange_default;
+var WIDTH$1, HEIGHT$2, DEFAULT_POSITION, ARROWS, ItemParamChange, _preferences$4, _tables, _tablesGeneration, _itemId, _anchor, _placed, ItemParamChange_default;
 var init_ItemParamChange = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -461841,6 +461863,7 @@ var init_ItemParamChange = __esmMin((() => {
 		y: null
 	}, 1);
 	_tables = null;
+	_tablesGeneration = null;
 	_itemId = 0;
 	_anchor = null;
 	_placed = "";
@@ -461914,8 +461937,10 @@ var init_ItemParamChange = __esmMin((() => {
 	ItemParamChange.refresh = function refresh() {
 		if (!this.__active) return;
 		const itemId = _itemId;
-		loadTables().then((tables) => {
-			if (!this.__active || itemId !== _itemId) return;
+		const { generation, promise } = loadTables();
+		promise.then((tables) => {
+			const currentGeneration = Client.getDBFileGeneration ? Client.getDBFileGeneration() : 0;
+			if (!this.__active || itemId !== _itemId || generation !== currentGeneration) return;
 			const { before, after } = compare(EquipmentController.getEquippedItems ? EquipmentController.getEquippedItems() : [], itemId, tables);
 			const root = this.getRoot();
 			["atk", "def"].forEach((name, i) => {
@@ -483802,6 +483827,10 @@ var init_Client = __esmMin((() => {
 				args: args || null
 			}, cacheResponseFor(filename, onFileLoaded));
 			return MemoryManager.get(filename, onload, onerror);
+		}
+		/** Current archive-table generation, incremented on each invalidateDBFiles(). */
+		static getDBFileGeneration() {
+			return dbFileGeneration;
 		}
 		/** Discard raw archive tables and prevent older in-flight responses from repopulating the cache. */
 		static invalidateDBFiles() {
