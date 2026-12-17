@@ -18,6 +18,7 @@ import ItemEffect from 'DB/Items/ItemEffect.js';
 import Commands from 'Controls/ProcessCommand.js';
 import Events from 'Core/Events.js';
 import Configs from 'Core/Configs.js';
+import PerfProbe from 'Core/PerfProbe.js';
 import EffectTextureCache from 'Renderer/Effects/EffectTextureCache.js';
 import Cylinder from 'Renderer/Effects/Cylinder.js';
 import EffectPrim from 'Renderer/Effects/EffectPrim.js';
@@ -635,6 +636,7 @@ class EffectManager {
 		}
 		const keys = _keys;
 		const count = keys.length;
+		const perfOn = PerfProbe.enabled;
 		let i, j, size, list, constructor;
 
 		// Calculate culling bounds
@@ -669,6 +671,11 @@ class EffectManager {
 			}
 
 			if (constructor.ready) {
+				const fxT0 = perfOn ? performance.now() : 0;
+				let fxTotal = 0;
+				let fxRendered = 0;
+				let fxCulled = 0;
+
 				constructor.beforeRender(gl, modelView, projection, fog, tick, null);
 
 				for (j = 0, size = list.length; j < size; ++j) {
@@ -690,6 +697,7 @@ class EffectManager {
 						continue;
 					}
 
+					fxTotal++;
 					const pos = effect._Params && effect._Params.Inst ? effect._Params.Inst.position : null;
 					stopEndedCastLoop(effect, tick);
 
@@ -722,6 +730,7 @@ class EffectManager {
 								effect.needCleanUp = true;
 								culled = true;
 							} else {
+								fxCulled++;
 								// Check for repeat logic even if culled
 								size += repeatEffect(effect);
 								continue; // Skip rendering
@@ -737,6 +746,7 @@ class EffectManager {
 
 						if (effect.ready) {
 							effect.render(gl, tick);
+							fxRendered++;
 						} else if (effect.endTick > 0 && tick > effect.endTick) {
 							// Never became ready (its texture is missing): expire it anyway
 							effect.needCleanUp = true;
@@ -757,6 +767,15 @@ class EffectManager {
 				}
 
 				constructor.afterRender(gl);
+
+				if (perfOn && (fxTotal > 0 || fxRendered > 0)) {
+					PerfProbe.addEffectTime(keys[i], performance.now() - fxT0, fxTotal, fxRendered);
+					PerfProbe.inc(PerfProbe.COUNTER.EFFECTS_TOTAL, fxTotal);
+					PerfProbe.inc(PerfProbe.COUNTER.EFFECTS_RENDERED, fxRendered);
+					if (fxCulled) {
+						PerfProbe.inc(PerfProbe.COUNTER.EFFECTS_CULLED, fxCulled);
+					}
+				}
 
 				if (size === 0) {
 					delete _list[keys[i]];

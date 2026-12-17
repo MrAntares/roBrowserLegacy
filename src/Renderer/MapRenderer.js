@@ -324,11 +324,18 @@ class MapRenderer {
 	 * @param {object} gl context
 	 */
 	static onRender(tick, gl) {
+		const perfOn = PerfProbe.enabled;
+		let perfT0 = perfOn ? performance.now() : 0;
+
 		const fog = MapRenderer.fog;
 		fog.use = MapPreferences.fog;
 		Sky.applyClearColor(gl, fog);
 
 		PostProcess.prepare(gl);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_CLEAR_PREPARE, perfT0);
+			perfT0 = performance.now();
+		}
 
 		const light = MapRenderer.light;
 
@@ -341,6 +348,10 @@ class MapRenderer {
 
 		// Update camera
 		Camera.update(tick);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_CAMERA, perfT0);
+			perfT0 = performance.now();
+		}
 
 		const modelView = Camera.modelView;
 		const projection = Camera.projection;
@@ -348,9 +359,17 @@ class MapRenderer {
 
 		// Render Ground
 		Ground.render(gl, modelView, projection, normalMat, fog, light);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_GROUND, perfT0);
+			perfT0 = performance.now();
+		}
 
 		// Spam map effects
 		Effects.spam(Session.Entity.position, tick);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_EFFECTS_SPAM, perfT0);
+			perfT0 = performance.now();
+		}
 
 		if (Mouse.intersect && Altitude.intersect(modelView, projection, _pos)) {
 			x = _pos[0];
@@ -395,26 +414,62 @@ class MapRenderer {
 		if (_gridCursor.shown) {
 			GridSelector.render(gl, modelView, projection, fog, _gridCursor.x, _gridCursor.y);
 		}
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_PICK_GROUND, perfT0);
+			perfT0 = performance.now();
+		}
 
 		// Display zone effects and entities
 		OccluderFade.beginFrame(gl, modelView, tick);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_OCCLUDER, perfT0);
+			perfT0 = performance.now();
+		}
 		Models.render(gl, modelView, projection, normalMat, fog, light);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_MODELS, perfT0);
+			perfT0 = performance.now();
+		}
 		AnimatedModels.render(gl, modelView, projection, normalMat, fog, light, tick);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_ANIM_MODELS, perfT0);
+			perfT0 = performance.now();
+		}
 		// Entities out of the view area, decided once for both the GR2 and the entity passes
 		EntityManager.cull();
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_ENTITY_CULL, perfT0);
+			perfT0 = performance.now();
+		}
 
 		// GR2 mobs render here with the opaque world models, before EntityManager.render below
 		// -- hence the 1-frame lag documented in GR2ModelRenderer.render (syncFromEntity reads the
 		// entity pose one frame stale). Ordering is intentional (opaque geometry pass).
 		GR2ModelRenderer.render(gl, modelView, projection, normalMat, fog, light, tick);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_GR2, perfT0);
+			perfT0 = performance.now();
+		}
 
 		// Render transparent elements before ground
 		ScreenEffectManager.render(gl, modelView, projection, fog, tick, true);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_SCREEN_FX_BEFORE, perfT0);
+			perfT0 = performance.now();
+		}
 
 		EffectManager.render(gl, modelView, projection, fog, tick, true);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_EFFECTS_BEFORE, perfT0);
+			perfT0 = performance.now();
+		}
 
 		//Render Entities (no effects)
 		EntityManager.render(gl, modelView, projection, fog, false);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_ENTITIES, perfT0);
+			perfT0 = performance.now();
+		}
 
 		// The models' alpha queue (TGA/PNG textures), after the sprites as the client draws it, in two passes on a
 		// map whose RSW flag says so (Renderer/Map/ModelAlpha.js)
@@ -424,45 +479,100 @@ class MapRenderer {
 		Models.collectAlpha(gl, modelView, projection, normalMat, fog, light, _alphaQueue);
 		AnimatedModels.collectAlpha(gl, modelView, projection, normalMat, fog, light, _alphaQueue);
 		drawSortedAlphaQueue(gl, twoPass, _alphaQueue);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_MODELS_ALPHA, perfT0);
+			perfT0 = performance.now();
+		}
 
 		// Rendering water (after sprites, billboard projection pushes it to back)
 		Water.render(gl, modelView, projection, fog, light, tick);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_WATER, perfT0);
+			perfT0 = performance.now();
+		}
 
 		// Third person see-through: translucent part of the models blocking
 		// the player, drawn over the entities so they stay visible through it
 		Models.renderFaded(gl, modelView, projection, normalMat, fog, light);
 		AnimatedModels.renderFaded(gl, modelView, projection, normalMat, fog, light);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_MODELS_FADED, perfT0);
+			perfT0 = performance.now();
+		}
 
 		EffectManager.render(gl, modelView, projection, fog, tick, false);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_EFFECTS_AFTER, perfT0);
+			perfT0 = performance.now();
+		}
 		// the converted effects' queues the client draws after the actors' sprites (RagEffectRenderer)
 		RagEffectRenderer.flushLate(gl);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_RAG_FLUSH_LATE, perfT0);
+			perfT0 = performance.now();
+		}
 		EntityManager.render(gl, modelView, projection, fog, true);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_EFFECT_ENTITIES, perfT0);
+			perfT0 = performance.now();
+		}
 
 		Damage.render(gl, modelView, projection, fog, tick);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_DAMAGE, perfT0);
+			perfT0 = performance.now();
+		}
 
 		// Render signboards
 		SignboardManager.render(gl, modelView, projection);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_SIGNBOARDS, perfT0);
+			perfT0 = performance.now();
+		}
 
 		// Map sky clouds and stars (depth-tested against world geometry, before screen effects)
 		Sky.render(gl, modelView, projection, fog, tick);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_SKY, perfT0);
+			perfT0 = performance.now();
+		}
 
 		// Screen overlayed Effects
 		ScreenEffectManager.render(gl, modelView, projection, fog, tick);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_SCREEN_FX_AFTER, perfT0);
+			perfT0 = performance.now();
+		}
 
 		// Play sounds
 		Sounds.render(Session.Entity.position, tick);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_SOUNDS, perfT0);
+			perfT0 = performance.now();
+		}
 
 		// Find entity over the cursor
 		if (Mouse.intersect) {
 			const entity = EntityManager.intersect();
 			EntityManager.setOverEntity(entity);
 		}
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_ENTITY_PICK, perfT0);
+			perfT0 = performance.now();
+		}
 
 		// Clean up
 		MemoryManager.clean(gl, tick);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_MEMORY_CLEAN, perfT0);
+			perfT0 = performance.now();
+		}
 
 		// Finalize frame with post-processing effects
 		PostProcess.render(gl);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MAP_POST_PROCESS, perfT0);
+		}
 	}
 
 	/**

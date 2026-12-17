@@ -155,14 +155,14 @@ describe('Texture.removeMagenta', () => {
         expect(imgData.data).toEqual(original);  
     });  
   
-    it('resizes procCanvas when dimensions differ', () => {  
-        const imgData = makeImageData(1, 1, [[0, 0, 0, 255]]);  
-        capturedImageData = imgData;  
-  
-        Texture.removeMagenta(mockCanvas(64, 64));  
-  
-        expect(mockCtx.clearRect).toHaveBeenCalledWith(0, 0, 64, 64);  
-        expect(mockCtx.getImageData).toHaveBeenCalledWith(0, 0, 64, 64);  
+    it('processes canvas pixels in place for arbitrary dimensions', () => {
+        const imgData = makeImageData(1, 1, [[0, 0, 0, 255]]);
+        capturedImageData = imgData;
+
+        Texture.removeMagenta(mockCanvas(64, 64));
+
+        expect(mockCtx.getImageData).toHaveBeenCalledWith(0, 0, 64, 64);
+        expect(mockCtx.putImageData).toHaveBeenCalledWith(imgData, 0, 0);
     });  
   
     it('calls putImageData on the input canvas context', () => {  

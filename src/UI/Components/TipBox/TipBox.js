@@ -164,10 +164,21 @@ TipBox.init = function init() {
 	q('.find').addEventListener('click', () => this.find());
 
 	// The page arrows are native buttons: Enter and Space press them (the chat
-	// leaves a focused button its Enter), and other keys, Alt among them, go on
-	// to the hotkeys
-	q('.arrow.prev').addEventListener('click', () => this.previousPage());
-	q('.arrow.next').addEventListener('click', () => this.nextPage());
+	// leaves a focused button its Enter, and stopping propagation keeps them
+	// from advancing an open NPC dialog), while other keys, Alt among them, go
+	// on to the hotkeys
+	for (const [selector, action] of [
+		['.arrow.prev', () => this.previousPage()],
+		['.arrow.next', () => this.nextPage()]
+	]) {
+		const arrow = q(selector);
+		arrow.addEventListener('click', action);
+		arrow.addEventListener('keydown', event => {
+			if (event.key === 'Enter' || event.key === ' ') {
+				event.stopPropagation();
+			}
+		});
+	}
 
 	const tag = q('.tag');
 	tag.addEventListener('mouseenter', () => setTagState('mouseon'));

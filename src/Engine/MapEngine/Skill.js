@@ -31,6 +31,7 @@ import { preloadSkills } from 'Renderer/Effects/EffectPreload.js';
 import * as SkillDamage from 'Renderer/Effects/RagEffect/SkillDamage.js';
 import Altitude from 'Renderer/Map/Altitude.js';
 import ShortCut from 'UI/Components/ShortCut/ShortCut.js';
+import QuickSlot from 'UI/Components/QuickSlot/QuickSlot.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import SkillTargetSelection from 'UI/Components/SkillTargetSelection/SkillTargetSelection.js';
 import Guild from 'UI/Components/Guild/Guild.js';
@@ -434,6 +435,7 @@ function onShortCutList(pkt) {
 		return;
 	} // not available yet
 	ShortCut.setList(pkt.ShortCutKey);
+	QuickSlot.setList(pkt.ShortCutKey);
 }
 
 /**

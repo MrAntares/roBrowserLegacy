@@ -509,12 +509,14 @@ function UpdateBody(job) {
 }
 
 /**
- * Get body value
- * @returns {number} body value
+ * The job whose body a job's second costume draws (the job itself when it has none)
+ *
+ * @param {number} baseJob
+ * @returns {number}
  */
-function getBodyVal() {
+export function secondCostumeJob(baseJob) {
 	let job;
-	switch (this._job) {
+	switch (baseJob) {
 		case JobConst.DRAGON_KNIGHT:
 		case JobConst.DRAGON_KNIGHT_H:
 		case JobConst.DRAGON_KNIGHT_B:
@@ -620,7 +622,15 @@ function getBodyVal() {
 			job = JobConst.WANDERER_2ND;
 			break;
 	}
-	return job || this._job;
+	return job || baseJob;
+}
+
+/**
+ * Get body value
+ * @returns {number} body value
+ */
+function getBodyVal() {
+	return secondCostumeJob(this._job);
 }
 
 /**

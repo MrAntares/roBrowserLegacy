@@ -10,6 +10,7 @@
  */
 
 import GraphicsSettings from 'Preferences/Graphics.js';
+import PerfProbe from 'Core/PerfProbe.js';
 
 let _effects = [];
 let _activeEffects = [];
@@ -58,6 +59,10 @@ class PostProcess {
 	 * @param {WebGLRenderingContext} gl - The WebGL context.
 	 */
 	static render(gl) {
+		const perfOn = PerfProbe.enabled;
+		if (perfOn) {
+			PerfProbe.set(PerfProbe.COUNTER.POST_PROCESS_PASSES, _activeEffects.length);
+		}
 		if (_activeEffects.length === 0) {
 			return;
 		}
@@ -73,7 +78,11 @@ class PostProcess {
 			const targetFbo = isLast ? null : _writeFbo;
 
 			// Render the effect: Source (Read) -> Effect Logic -> Destination (Write)
+			const passT0 = perfOn ? performance.now() : 0;
 			effect.render(gl, _readFbo.texture, targetFbo);
+			if (perfOn) {
+				PerfProbe.addPostProcessTime(effect.name || 'pass_' + i, performance.now() - passT0);
+			}
 
 			// If not the last effect, swap buffers so the output becomes the input for the next one
 			if (!isLast) {

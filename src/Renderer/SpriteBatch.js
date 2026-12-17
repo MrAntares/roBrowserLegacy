@@ -32,6 +32,7 @@
 import WebGL from 'Utils/WebGL.js';
 import glMatrix from 'Utils/gl-matrix.js';
 import SpriteAtlas from './SpriteAtlas.js';
+import PerfProbe from 'Core/PerfProbe.js';
 import _vertexShader from './SpriteBatch.vs?raw';
 import _fragmentShader from './SpriteBatch.fs?raw';
 
@@ -393,6 +394,8 @@ class SpriteBatch {
 
 		const gl = _gl;
 		const uniform = _program.uniform;
+		const perfOn = PerfProbe.enabled;
+		const upT0 = perfOn ? performance.now() : 0;
 
 		// One upload for both queues
 		if (_upload.length < total * FLOATS) {
@@ -405,6 +408,13 @@ class SpriteBatch {
 		// the one the previous frame's draws still read makes the driver wait.
 		gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer);
 		gl.bufferData(gl.ARRAY_BUFFER, _upload, gl.STREAM_DRAW, 0, total * FLOATS);
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.BATCH_UPLOAD, upT0);
+			PerfProbe.inc(PerfProbe.COUNTER.BATCH_SPRITES, main.count);
+			PerfProbe.inc(PerfProbe.COUNTER.BATCH_SHADOW_SPRITES, shadow.count);
+			PerfProbe.inc(PerfProbe.COUNTER.BATCH_RUNS, shadow.runCount + main.runCount);
+		}
+		const drawT0 = perfOn ? performance.now() : 0;
 
 		gl.useProgram(_program);
 		gl.bindVertexArray(_vao);
@@ -519,6 +529,11 @@ class SpriteBatch {
 		gl.bindVertexArray(null);
 		shadow.clear();
 		main.clear();
+
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.BATCH_DRAW, drawT0);
+			PerfProbe.inc(PerfProbe.COUNTER.BATCH_DRAWS, draws);
+		}
 
 		// Leave the state recording ended in, for whatever draws next
 		if (state.depthTest !== _glState.depthTest) {

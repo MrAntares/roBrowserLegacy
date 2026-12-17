@@ -12,6 +12,7 @@
 import glMatrix from 'Utils/gl-matrix.js';
 import MapPreferences from 'Preferences/Map.js';
 import EntityOverlay from 'Renderer/Entity/EntityOverlay.js';
+import Mouse from 'Controls/MouseEventHandler.js';
 import Configs from 'Core/Configs.js';
 
 /**
@@ -55,11 +56,19 @@ const _crispCanvas = document.createElement('canvas');
 const _crispCtx = _crispCanvas.getContext('2d', { willReadFrequently: true });
 const _colorCtx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
 
+const _colorCache = new Map();
+
 function cssColor(color) {
+	const cached = _colorCache.get(color);
+	if (cached) {
+		return cached;
+	}
 	_colorCtx.clearRect(0, 0, 1, 1);
 	_colorCtx.fillStyle = color;
 	_colorCtx.fillRect(0, 0, 1, 1);
-	return _colorCtx.getImageData(0, 0, 1, 1).data;
+	const rgba = new Uint8ClampedArray(_colorCtx.getImageData(0, 0, 1, 1).data);
+	_colorCache.set(color, rgba);
+	return rgba;
 }
 
 const _segmenter =
@@ -238,11 +247,37 @@ class Display {
 		this.gifEmblem = null;
 		this.emblemY = 0;
 		this.display = false;
-		this.canvas = document.createElement('canvas');
-		this.canvas.className = 'entity-display';
-		this.ctx = this.canvas.getContext('2d');
-		this.canvas.style.position = 'absolute';
-		this.canvas.style.zIndex = 1;
+		this._canvas = null;
+		this._ctx = null;
+		this._dirty = false;
+		this._pendingStyle = this.STYLE.DEFAULT;
+		this._lastX = NaN;
+		this._lastY = NaN;
+		this._lastW = 0;
+		this._lastH = 0;
+	}
+
+	_ensureCanvas() {
+		if (!this._canvas) {
+			const canvas = document.createElement('canvas');
+			canvas.className = 'entity-display';
+			canvas.style.position = 'absolute';
+			canvas.style.top = '0px';
+			canvas.style.left = '0px';
+			canvas.style.zIndex = 1;
+			this._canvas = canvas;
+			this._ctx = canvas.getContext('2d');
+		}
+		return this._canvas;
+	}
+
+	get canvas() {
+		return this._ensureCanvas();
+	}
+
+	get ctx() {
+		this._ensureCanvas();
+		return this._ctx;
 	}
 
 	/**
@@ -260,14 +295,21 @@ class Display {
 	 */
 	add() {
 		this.display = true;
+		if (this._dirty) {
+			this._redraw(this._pendingStyle);
+		}
 	}
 
 	/**
 	 * Remove GUI from html
 	 */
 	remove() {
-		this.canvas.remove();
+		if (this._canvas) {
+			this._canvas.remove();
+		}
 		this.display = false;
+		this._lastX = NaN;
+		this._lastY = NaN;
 	}
 
 	/**
@@ -278,12 +320,28 @@ class Display {
 	}
 
 	/**
-	 * Update the display
-	 * @param {string} color
+	 * Update the display (deferred when not visible to avoid rasterizing off-hover nameplates)
+	 * @param {number} style
 	 * @see docs/reference/guild/nameplate-emblem.md
 	 */
 	update(style) {
 		style = style || this.STYLE.DEFAULT;
+		this._pendingStyle = style;
+		if (!this.display) {
+			this._dirty = true;
+			return;
+		}
+		this._redraw(style);
+	}
+
+	/**
+	 * Rasterize the nameplate onto its canvas
+	 * @param {number} style
+	 */
+	_redraw(style) {
+		this._dirty = false;
+		style = style || this.STYLE.DEFAULT;
+		this._ensureCanvas();
 
 		// Setup variables
 		const lines = new Array(2);
@@ -472,6 +530,11 @@ class Display {
 	 * @see docs/reference/guild/nameplate-emblem.md
 	 */
 	render(matrix) {
+		if (this._dirty) {
+			this._redraw(this._pendingStyle);
+		}
+		const canvas = this._ensureCanvas();
+
 		if (this.gifEmblem) {
 			const now = Date.now();
 
@@ -491,17 +554,16 @@ class Display {
 				const col = this.gifEmblem.currentFrame % fpr;
 				const row = Math.floor(this.gifEmblem.currentFrame / fpr);
 
-				this.ctx.save();
-				this.ctx.setTransform(1, 0, 0, 1, 0, 0);
-				this.ctx.clearRect(0, this.emblemY, 24 * dpr, 24 * dpr);
-				this.ctx.restore();
+				this._ctx.save();
+				this._ctx.setTransform(1, 0, 0, 1, 0, 0);
+				this._ctx.clearRect(0, this.emblemY, 24 * dpr, 24 * dpr);
+				this._ctx.restore();
 
 				// updates gif image only when needed
-				this.ctx.drawImage(this.gifEmblem, col * fw, row * fh, fw, fh, 0, this.emblemY, 24 * dpr, 24 * dpr);
+				this._ctx.drawImage(this.gifEmblem, col * fw, row * fh, fw, fh, 0, this.emblemY, 24 * dpr, 24 * dpr);
 			}
 		}
 
-		const canvas = this.canvas;
 		// Cast position
 		_pos[0] = 0.0;
 		_pos[1] = -0.5;
@@ -509,21 +571,33 @@ class Display {
 		_pos[3] = 1.0;
 
 		// Set the viewport
-		_size[0] = window.innerWidth / 2;
-		_size[1] = window.innerHeight / 2;
+		_size[0] = (Mouse.screen.width || window.innerWidth) * 0.5;
+		_size[1] = (Mouse.screen.height || window.innerHeight) * 0.5;
 
 		// Project point to scene
 		vec4.transformMat4(_pos, _pos, matrix);
 
 		// Calculate position
 		const z = _pos[3] === 0.0 ? 1.0 : 1.0 / _pos[3];
-		_pos[0] = _size[0] + Math.round(_size[0] * (_pos[0] * z));
-		_pos[1] = _size[1] - Math.round(_size[1] * (_pos[1] * z));
+		const px = _size[0] + Math.round(_size[0] * (_pos[0] * z));
+		const py = _size[1] - Math.round(_size[1] * (_pos[1] * z));
 
-		canvas.style.top = ((_pos[1] + 13) | 0) + 'px';
-		canvas.style.left = ((_pos[0] - canvas.width / dpr / 2) | 0) + 'px';
-		canvas.style.width = canvas.width / dpr + 'px';
-		canvas.style.height = canvas.height / dpr + 'px';
+		const cssW = canvas.width / dpr;
+		const cssH = canvas.height / dpr;
+		if (cssW !== this._lastW || cssH !== this._lastH) {
+			this._lastW = cssW;
+			this._lastH = cssH;
+			canvas.style.width = cssW + 'px';
+			canvas.style.height = cssH + 'px';
+		}
+
+		const x = (px - cssW / 2) | 0;
+		const y = (py + 13) | 0;
+		if (x !== this._lastX || y !== this._lastY) {
+			this._lastX = x;
+			this._lastY = y;
+			canvas.style.transform = `translate3d(${x}px,${y}px,0)`;
+		}
 
 		// Append to the clipped overlay layer
 		EntityOverlay.append(canvas);

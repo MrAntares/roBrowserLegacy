@@ -751,7 +751,7 @@ class SPR {
 
 		return {
 			frames: output,
-			palette: this.palette,
+			palette: this.palette ? this.palette.slice() : null,
 			rgba_index: this.rgba_index,
 			old_rgba_index: this._indexed_count
 		};

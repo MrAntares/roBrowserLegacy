@@ -1,0 +1,35 @@
+/*
+ * UIViewCameraInfoWnd (WID_VIEWCAMERAINFOWND): 150x100, cleared to the colour
+ * key (nothing drawn), three red lines from (10, 10), 15 apart. The lines sit
+ * 2px lower here: the client's text cell starts lower than a 12px CSS line
+ * (measured: capitals from y 13, 28, 43 in Ragexe).
+ */
+:host {
+	position: absolute;
+	pointer-events: none;
+}
+#ViewCameraInfo {
+	position: relative;
+	width: 150px;
+	height: 100px;
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	font-weight: bold;
+	color: #ff0000;
+	white-space: pre;
+}
+#ViewCameraInfo .line {
+	position: absolute;
+	left: 10px;
+	height: 12px;
+	line-height: 12px;
+}
+#ViewCameraInfo .range {
+	top: 12px;
+}
+#ViewCameraInfo .rotation {
+	top: 27px;
+}
+#ViewCameraInfo .latitude {
+	top: 42px;
+}

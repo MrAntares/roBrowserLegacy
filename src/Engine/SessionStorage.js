@@ -68,6 +68,7 @@ export default {
 	guildPermission: 0,
 	guildName: '',
 	isGuildMaster: false,
+	guildOnlineCount: 0, // GuildInfo::onlineMemberCount, from ZC_GUILD_INFO
 
 	Playing: false,
 	hasCart: false,
@@ -323,6 +324,9 @@ export default {
 
 	/** CSession::battleChat: /battlechat sends what is typed to the battleground team */
 	battleChat: false,
+
+	/** CSession::showCameraInfo: the camera info window is on (/viewpointvalue); kept until the page closes */
+	showCameraInfo: false,
 
 	requestCashShop: true,
 
