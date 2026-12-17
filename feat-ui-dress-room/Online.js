@@ -470433,6 +470433,20 @@ function selectedValue(entries, selected) {
 	return selected >= 0 && selected < entries.length ? entries[selected].value : 0;
 }
 /**
+* Filter a tab's entries to values the job's sprites can render.
+* Client dressroom lua has no separate Doram hairstyle table, so the shared
+* list is filtered to supported Doram IDs before matching or displaying.
+*
+* @param {Array<{name: string, value: number}>} entries
+* @param {{look: string}} tab
+* @param {boolean} isDoram
+* @return {Array<{name: string, value: number}>}
+*/
+function filterTabEntries(entries, tab, isDoram) {
+	if (isDoram && tab.look === "head") return entries.filter((entry) => entry.value >= 1 && entry.value <= 10);
+	return entries;
+}
+/**
 * The ◀ and ▶ buttons (ID_LEFT, ID_RIGHT): the preview turns through the 8 directions
 *
 * @param {number} direction
@@ -470562,7 +470576,8 @@ function readTable(name, job) {
 * @return {Array<Array<{name: string, value: number}>>} one list per tab
 */
 function lists(sex, job) {
-	return TABS.map((tab) => readTable(tableName(tab.table, sex), tab.byJob ? job : void 0));
+	const doram = DB.isDoram(job);
+	return TABS.map((tab) => filterTabEntries(readTable(tableName(tab.table, sex), tab.byJob ? job : void 0), tab, doram));
 }
 var FILES, _vm, _loading, _generation, DressRoomLua_default;
 var init_DressRoomLua = __esmMin((() => {
@@ -470723,8 +470738,7 @@ function renderPreview() {
 	const entity = previewEntity();
 	_savedColor.set(entity.effectColor);
 	entity.effectColor.set(_cleanColor);
-	Camera.direction = 0;
-	entity.direction = _direction;
+	entity.direction = (_direction - Camera.direction + 8) % 8;
 	entity.headDir = 0;
 	entity.action = entity.ACTION.IDLE;
 	entity.animation = _animation;
@@ -470803,6 +470817,7 @@ var init_DressRoom = __esmMin((() => {
 			this.append();
 			this._host.style.left = Math.max(0, Math.floor((Renderer.width - 640) / 2) + 200) + "px";
 			this._host.style.top = Math.max(0, Math.floor(Renderer.height * 200 / 480) + 46) + "px";
+			this._fixPositionOverflow();
 			fillCombo();
 			showTab(0);
 			Renderer.render(renderPreview);
