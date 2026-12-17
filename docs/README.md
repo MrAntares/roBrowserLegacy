@@ -213,7 +213,7 @@ Supported flags:
 
 - `--all` or `-a`: Build all applications.
 - `--m`: Enable minification with Terser.
-- Specific app flags: `-O` (Online), `-V` (MapViewer), `-G` (GrfViewer), `-M` (ModelViewer), `-S` (StrViewer), `-E` (EffectViewer), `-T` (ThreadEventHandler), `-H` (HTML), `-PWA` (PWA build).
+- Specific app flags: `-O` (Online), `-V` (MapViewer), `-G` (GrfViewer), `-M` (ModelViewer), `-S` (StrViewer), `-E` (EffectViewer), `-H` (HTML), `-PWA` (PWA build).
 
 Output is generated in the `dist/Web/` directory for web builds and `dist/Desktop/` for NW.js builds.
 
