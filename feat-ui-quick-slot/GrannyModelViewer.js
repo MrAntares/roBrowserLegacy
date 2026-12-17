@@ -255356,6 +255356,14 @@ var init_ShortCut = __esmMin((() => {
 		ShortCut.onUpdateElement(isSkill, ID, count);
 	};
 	/**
+	* The bar's number of rows, 0 when it is closed
+	*
+	* @return {number}
+	*/
+	ShortCut.getSize = function getSize() {
+		return _preferences$24.size;
+	};
+	/**
 	* Hook: a skill or an item the bars may show changed (set by QuickSlot)
 	*
 	* @param {boolean} isSkill
@@ -305250,7 +305258,7 @@ function cosine$31(degrees) {
 function random$22(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$51, FRAMES$1, WIDTH$1, FlameJet, FireThrowEffect;
+var f$51, FRAMES$1, WIDTH$2, FlameJet, FireThrowEffect;
 var init_FireThrow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -305261,7 +305269,7 @@ var init_FireThrow = __esmMin((() => {
 	init_CloudTrail();
 	f$51 = Math.fround;
 	FRAMES$1 = 13;
-	WIDTH$1 = 12;
+	WIDTH$2 = 12;
 	FlameJet = class extends Primitive {
 		constructor() {
 			super();
@@ -305312,7 +305320,7 @@ var init_FireThrow = __esmMin((() => {
 			const dz = f$51(this.target.z - at.z);
 			const twelfth = f$51(f$51(Math.sqrt(f$51(f$51(dx * dx) + f$51(dz * dz)))) / 12);
 			for (let step = 4; step < 18; step++) {
-				const radius = f$51(f$51(f$51(f$51(WIDTH$1 * step) / 14) * (step + 46)) / 50);
+				const radius = f$51(f$51(f$51(f$51(WIDTH$2 * step) / 14) * (step + 46)) / 50);
 				const [first, second, third, fourth] = [
 					135,
 					45,
@@ -439963,6 +439971,46 @@ function slotX(slot) {
 	return slot * 29 + 5;
 }
 /**
+* LookupClientItem(id, requireIdentified): the first identified copy of an
+* item in the inventory, so an unidentified one does not hide it
+*
+* @param {Array<object>} list - inventory items
+* @param {number} id
+* @return {?object}
+*/
+function identifiedItem(list, id) {
+	return (list || []).find((item) => item && item.ITID === id && item.IsIdentified) || null;
+}
+/**
+* Where the bar goes until it is moved: right of the skill bar, or left of
+* it when the screen is too narrow, so it never covers the skill bar's
+* buttons; wndInfo.lub's place without a skill bar
+*
+* @param {?{left: number, right: number, top: number, width: number}} bar - the skill bar's rect
+* @param {number} screenWidth
+* @return {{x: number, y: number}}
+*/
+function defaultPosition(bar, screenWidth) {
+	if (!bar || !bar.width) return {
+		x: 900,
+		y: 0
+	};
+	const right = Math.round(bar.right) + 4;
+	if (right + 77 <= screenWidth) return {
+		x: right,
+		y: Math.round(bar.top)
+	};
+	const left = Math.round(bar.left) - 4 - 77;
+	if (left >= 0) return {
+		x: left,
+		y: Math.round(bar.top)
+	};
+	return {
+		x: 900,
+		y: 0
+	};
+}
+/**
 * The items DragAndDrop takes: identified, and usable, ammunition or
 * equipment that has a place to be worn
 *
@@ -440077,8 +440125,8 @@ function shownEntry(index) {
 			skill: true
 		};
 	}
-	const item = InventoryController.getItemById(entry.ID);
-	if (!item || !item.IsIdentified) return null;
+	const item = identifiedItem(InventoryController.list, entry.ID);
+	if (!item) return null;
 	return {
 		file: DB.getItemInfo(entry.ID).identifiedResourceName,
 		text: item.count ? String(item.count) : "",
@@ -440136,19 +440184,19 @@ function onDrop$7(event, index) {
 		return;
 	}
 	if (data.type === "item") {
-		let id;
+		let item;
 		switch (data.from) {
 			case "Inventory":
-				id = element.ITID;
+				item = InventoryController.getItemByIndex(element.index);
 				break;
 			case "ShortCut":
 			case "QuickSlot":
-				id = element.ID;
+				item = identifiedItem(InventoryController.list, element.ID);
 				break;
 			default: return;
 		}
-		if (!acceptsItem(InventoryController.getItemById(id))) return;
-		change(false, id, 0, index);
+		if (!acceptsItem(item)) return;
+		change(false, item.ITID, 0, index);
 	}
 }
 /**
@@ -440182,6 +440230,11 @@ function onDragStart$2(event, index) {
 	}
 	hideButtonTooltip();
 	slot.classList.add("dragging");
+	_drag = {
+		slot: index,
+		ID: entry.ID,
+		isSkill: entry.isSkill
+	};
 	const img = new Image();
 	img.decoding = "async";
 	const match = slot.querySelector(".icon").style.backgroundImage.match(/\(([^)]+)/);
@@ -440214,7 +440267,7 @@ function use(index) {
 		ShortCut_default.useSkill(entry.ID, usesLevel(entry.ID) ? entry.count : skill.level);
 		return;
 	}
-	const item = InventoryController.getItemById(entry.ID);
+	const item = identifiedItem(InventoryController.list, entry.ID);
 	if (item) InventoryController.useItem(item);
 }
 /**
@@ -440239,7 +440292,7 @@ function showInfo(index) {
 	}
 	ItemInfo_default.append();
 	ItemInfo_default.uid = entry.ID;
-	ItemInfo_default.setItem(InventoryController.getItemById(entry.ID));
+	ItemInfo_default.setItem(identifiedItem(InventoryController.list, entry.ID));
 }
 /**
 * OnMouseHover: "Name Use Lv 5 (Sp : 25)" or "Name : 3 ea", 17px above
@@ -440261,7 +440314,7 @@ function showTooltip(index) {
 		const sp = table && table[level - 1] !== void 0 ? table[level - 1] : skill.spcost || 0;
 		text = skillText(SkillInfo[entry.ID].SkillName, level, sp);
 	} else {
-		const item = InventoryController.getItemById(entry.ID);
+		const item = identifiedItem(InventoryController.list, entry.ID);
 		text = DB.getMessage(MSI$6.EA2).replace("%s", DB.getItemName(item)).replace("%d", item.count);
 	}
 	const rect = QuickSlot._host.getBoundingClientRect();
@@ -440274,16 +440327,17 @@ function showTooltip(index) {
 * @param {number} delay - in ms, 0 to clear
 */
 function setDelay(index, delay) {
-	cancelAnimationFrame(_animations[index]);
 	const root = QuickSlot.__loaded ? QuickSlot.getRoot() : null;
 	const overlay = root ? root.querySelectorAll(".slot .cooldown")[index] : null;
 	if (!delay || delay <= 0) {
+		cancelAnimationFrame(_animations[index]);
 		_delays[index] = 0;
 		if (overlay) overlay.style.background = "";
 		return;
 	}
 	const end = Renderer.tick + delay;
 	if (_delays[index] >= end) return;
+	cancelAnimationFrame(_animations[index]);
 	_delays[index] = end;
 	const step = () => {
 		const remaining = _delays[index] - Renderer.tick;
@@ -440299,7 +440353,7 @@ function setDelay(index, delay) {
 	};
 	_animations[index] = requestAnimationFrame(step);
 }
-var MSI$6, QuickSlot, _entries$1, _delays, _animations, _shortCutShown, _available, _preferences$17, QuickSlot_default;
+var MSI$6, QuickSlot, _entries$1, _delays, _animations, _shortCutShown, _drag, _available, _preferences$17, QuickSlot_default;
 var init_QuickSlot = __esmMin((() => {
 	init_DBManager();
 	init_SkillInfo();
@@ -440330,6 +440384,7 @@ var init_QuickSlot = __esmMin((() => {
 	_delays = [0, 0];
 	_animations = [0, 0];
 	_shortCutShown = true;
+	_drag = null;
 	_available = false;
 	_preferences$17 = Preferences.get("QuickSlot", {
 		x: null,
@@ -440352,6 +440407,7 @@ var init_QuickSlot = __esmMin((() => {
 			slot.addEventListener("drop", (event) => onDrop$7(event, index));
 			slot.addEventListener("dragstart", (event) => onDragStart$2(event, index));
 			slot.addEventListener("dragend", () => {
+				_drag = null;
 				delete window._OBJ_DRAG_;
 				slot.classList.remove("dragging");
 			});
@@ -440381,9 +440437,9 @@ var init_QuickSlot = __esmMin((() => {
 		let y = _preferences$17.y;
 		if (x === null || y === null) {
 			const bar = ShortCut_default._host ? ShortCut_default._host.getBoundingClientRect() : null;
-			x = bar && bar.width ? Math.round(bar.right) + 4 : 900;
-			y = bar && bar.width ? Math.round(bar.top) : 0;
+			({x, y} = defaultPosition(bar, Renderer.width));
 		}
+		_shortCutShown = ShortCut_default.getSize() > 0;
 		const left = Math.min(Math.max(0, x), Renderer.width - 77);
 		const top = Math.min(Math.max(0, y), Renderer.height - 34);
 		this._host.style.left = `${left}px`;
@@ -440475,7 +440531,12 @@ var init_QuickSlot = __esmMin((() => {
 	* @param {object} data - the drag's data
 	*/
 	QuickSlot.onDropOnMap = function onDropOnMap(data) {
-		if (data.type === "skill") change(false, 0, 0, data.data.slot);
+		const drag = _drag;
+		_drag = null;
+		if (!drag || !data || !data.data || data.data.slot !== drag.slot) return;
+		const entry = _entries$1[drag.slot];
+		if (!entry || entry.ID !== drag.ID || entry.isSkill !== drag.isSkill) return;
+		if (drag.isSkill) change(false, 0, 0, drag.slot);
 		else ChatBox_default.addText(DB.getMessage(MSI$6.CAN_DROP_ITEM_TO_ITEMWND), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
 	};
 	QuickSlot_default = UIManager.addComponent(QuickSlot);
