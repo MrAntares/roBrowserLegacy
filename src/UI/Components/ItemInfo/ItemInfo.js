@@ -35,7 +35,9 @@ import Equipment from 'UI/Components/Equipment/Equipment.js';
 import Inventory from 'UI/Components/Inventory/Inventory.js';
 import ProbabilityTable from 'UI/Components/ProbabilityTable/ProbabilityTable.js';
 import ProbabilityTableLua from 'UI/Components/ProbabilityTable/ProbabilityTableLua.js';
+import { PROBABILITY_TABLE_PACKETVER } from 'UI/Components/ProbabilityTable/ProbabilityTableData.js';
 import { attachButtonTooltip } from 'UI/GUI/ButtonTooltip.js';
+import PACKETVER from 'Network/PacketVerManager.js';
 
 /**
  * Create Component
@@ -196,7 +198,8 @@ ItemInfo.init = function init() {
 /**
  * UM_ITEMEXPLANATION: the help button only for a box sold for cash
  * (CPaidPackageItemMgr::IsPaidItem; UIButton::Enable hides it otherwise),
- * and the probability table of another item closes
+ * and the probability table of another item closes. Older clients have
+ * neither the button nor the ProbabilityInfo files.
  *
  * @param {number} itemId
  */
@@ -212,6 +215,9 @@ function updateHelp(itemId) {
 		}
 	};
 	show();
+	if (PACKETVER.value < PROBABILITY_TABLE_PACKETVER) {
+		return;
+	}
 	if (!ProbabilityTableLua.isLoaded()) {
 		ProbabilityTableLua.load().then(show);
 	}

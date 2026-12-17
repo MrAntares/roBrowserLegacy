@@ -9,6 +9,12 @@
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
+/**
+ * The first clients with the probability table and the help button of the
+ * item description (kRO patch of 2018-10-24)
+ */
+export const PROBABILITY_TABLE_PACKETVER = 20181024;
+
 /** The rows' colours, by group: the first group white (BindItem, 0xFFFFFFFF / 0xFFFFEFE7) */
 export const ROW_COLORS = ['#ffffff', '#e7efff'];
 
