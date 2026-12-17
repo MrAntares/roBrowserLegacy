@@ -149,19 +149,33 @@ TipBox.init = function init() {
 	search.placeholder = msg(MSI.ENTER_THE_SEARCH_WORD);
 	// Enter is the window's default command, ID_FIND
 	search.addEventListener('keydown', event => {
+		event.stopPropagation();
+		// an input method's Enter confirms its word, it does not search
+		if (event.isComposing || event.keyCode === 229) {
+			return;
+		}
 		if (event.key === 'Enter') {
 			event.preventDefault();
-			event.stopPropagation();
 			this.find();
 		} else if (event.key === 'Escape') {
 			search.blur();
 		}
-		event.stopPropagation();
 	});
 	q('.find').addEventListener('click', () => this.find());
 
-	q('.arrow.prev').addEventListener('click', () => this.previousPage());
-	q('.arrow.next').addEventListener('click', () => this.nextPage());
+	// The page arrows are buttons for the keyboard too (Enter or Space)
+	const arrow = (element, action) => {
+		element.addEventListener('click', action);
+		element.addEventListener('keydown', event => {
+			event.stopPropagation();
+			if (event.key === 'Enter' || event.key === ' ') {
+				event.preventDefault();
+				action();
+			}
+		});
+	};
+	arrow(q('.arrow.prev'), () => this.previousPage());
+	arrow(q('.arrow.next'), () => this.nextPage());
 
 	const tag = q('.tag');
 	tag.addEventListener('mouseenter', () => setTagState('mouseon'));
@@ -769,8 +783,12 @@ function drawEffects() {
 function setPageButtons(previous, next) {
 	_previousEnabled = previous;
 	_nextEnabled = next;
-	paint(_root.querySelector('.arrow.prev'), `tipbox/bt_arrowL_${previous ? 'on' : 'off'}.bmp`);
-	paint(_root.querySelector('.arrow.next'), `tipbox/bt_arrowR_${next ? 'on' : 'off'}.bmp`);
+	const prev = _root.querySelector('.arrow.prev');
+	const following = _root.querySelector('.arrow.next');
+	prev.setAttribute('aria-disabled', String(!previous));
+	following.setAttribute('aria-disabled', String(!next));
+	paint(prev, `tipbox/bt_arrowL_${previous ? 'on' : 'off'}.bmp`);
+	paint(following, `tipbox/bt_arrowR_${next ? 'on' : 'off'}.bmp`);
 }
 
 /**

@@ -1081,7 +1081,7 @@ ChatBox.onKeyDown = function OnKeyDown(event) {
 						event.stopImmediatePropagation();
 						return true;
 					}
-					messageBox.innerHTML = _historyMessage.previous();
+					messageBox.innerHTML = ChatBox.messageToInputHTML(_historyMessage.previous());
 					break;
 				}
 
@@ -1100,7 +1100,7 @@ ChatBox.onKeyDown = function OnKeyDown(event) {
 						event.stopImmediatePropagation();
 						return true;
 					}
-					messageBox.innerHTML = _historyMessage.next();
+					messageBox.innerHTML = ChatBox.messageToInputHTML(_historyMessage.next());
 					break;
 				}
 
@@ -1327,6 +1327,35 @@ ChatBox.messageToHTML = function messageToHTML(text) {
 				`<span data-item="${ChatBox.escapeHTML(part)}" class="item-link" style="color:#FFFF63; cursor:pointer;">` +
 				`&lt;${ChatBox.escapeHTML(item.name)}&gt;</span>`
 			);
+		})
+		.join('');
+};
+
+/**
+ * A sent message back in the chat line, as the line holds it while being
+ * written: text escaped, item links and tip tags as their tag spans (the
+ * history keeps the text that was sent, links included)
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+ChatBox.messageToInputHTML = function messageToInputHTML(text) {
+	return String(text || '')
+		.split(ITEM_LINK)
+		.map((part, i) => {
+			if (!(i % 2)) {
+				return ChatBox.escapeHTML(part);
+			}
+			const data = ChatBox.escapeHTML(part);
+			const tipId = tipTagId(part);
+			if (tipId !== null) {
+				const tip = tipTagTitle(tipId);
+				return tip
+					? `<span data-item="${data}" class="item-link" style="color:${TIP_TAG_COLOR};">&lt;${ChatBox.escapeHTML(tip.label)}&gt;</span>`
+					: '';
+			}
+			const item = DB.parseItemLink(part);
+			return `<span data-item="${data}" class="item-link" style="color:#A9B95F;">&lt;${ChatBox.escapeHTML(item.name)}&gt;</span>`;
 		})
 		.join('');
 };

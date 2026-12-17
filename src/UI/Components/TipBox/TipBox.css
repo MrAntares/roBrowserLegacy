@@ -245,6 +245,12 @@
 	height: 12px;
 	background-repeat: no-repeat;
 }
+#TipBox .arrow:focus {
+	outline: none;
+}
+#TipBox .arrow:focus-visible {
+	outline: 1px dotted #000;
+}
 #TipBox .arrow.prev {
 	left: 415px;
 }

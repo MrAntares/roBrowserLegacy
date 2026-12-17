@@ -149,7 +149,7 @@ WhisperBox.show = function show(nickname, bHasMessage) {
 					case KEYS.UP:
 					case KEYS.DOWN: {
 						const historyMsg = event.which === KEYS.UP ? this.history.previous() : this.history.next();
-						this._inputEl.innerHTML = historyMsg;
+						this._inputEl.innerHTML = ChatBox.messageToInputHTML(historyMsg);
 						setCaretToEnd(this._inputEl);
 						event.stopImmediatePropagation();
 						return false;
