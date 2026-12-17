@@ -1,0 +1,167 @@
+/*
+ * UILoginOTPWnd (WID_LOGINOTPWND): 280x142 (UIWindowMgr::MakeWindow)
+ */
+:host {
+	width: 280px;
+	height: 142px;
+	top: 60%;
+	left: calc(50% - 140px);
+}
+
+#WinLoginOTP {
+	position: relative;
+	width: 280px;
+	height: 142px;
+	box-sizing: border-box;
+	background-repeat: no-repeat;
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	color: #000000;
+	user-select: none;
+}
+
+#WinLoginOTP .titlebar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 280px;
+	height: 17px;
+}
+
+#WinLoginOTP .titlebar .piece {
+	position: absolute;
+	top: 0;
+	width: 12px;
+	height: 17px;
+	background-repeat: repeat-x;
+}
+#WinLoginOTP .titlebar .left {
+	left: 0;
+}
+#WinLoginOTP .titlebar .mid {
+	left: 12px;
+	width: 256px;
+}
+#WinLoginOTP .titlebar .right {
+	left: 268px;
+}
+
+#WinLoginOTP .titlebar .base {
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 11px;
+	height: 11px;
+	background-repeat: no-repeat;
+	pointer-events: none;
+}
+
+#WinLoginOTP .titlebar .title {
+	position: absolute;
+	left: 18px;
+	top: 0;
+	width: 242px;
+	height: 17px;
+	line-height: 20px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-shadow: 1px 1px #ffffff;
+	pointer-events: none;
+}
+
+#WinLoginOTP .titlebar .close {
+	position: absolute;
+	top: 3px;
+	right: 3px;
+	width: 11px;
+	height: 11px;
+	border: 0;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+
+#WinLoginOTP .desc {
+	position: absolute;
+	left: 10px;
+	width: 260px;
+	text-align: center;
+	font-size: 12px;
+	line-height: 14px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+#WinLoginOTP .desc1 {
+	top: 28px;
+}
+#WinLoginOTP .desc2 {
+	top: 42px;
+}
+
+#WinLoginOTP .timer-label {
+	position: absolute;
+	right: 139px;
+	top: 67px;
+	font-size: 12px;
+	line-height: 16px;
+	white-space: nowrap;
+	text-align: right;
+}
+
+#WinLoginOTP .timer-value {
+	position: absolute;
+	left: 150px;
+	top: 66px;
+	font-size: 14px;
+	font-weight: bold;
+	line-height: 16px;
+	color: rgb(205, 19, 41);
+	white-space: nowrap;
+}
+
+#WinLoginOTP .code-label {
+	position: absolute;
+	left: 4px;
+	top: 98px;
+	width: 90px;
+	font-size: 12px;
+	font-weight: bold;
+	line-height: 14px;
+	color: rgb(64, 64, 64);
+	text-align: right;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#WinLoginOTP input.otp-code {
+	position: absolute;
+	left: 99px;
+	top: 95px;
+	width: 80px;
+	height: 16px;
+	box-sizing: border-box;
+	border: 1px solid #c0c0c0;
+	background-color: rgb(243, 243, 243);
+	padding: 0 3px;
+	font-size: 12px;
+	color: #000000;
+	outline: none;
+}
+
+#WinLoginOTP .btn.confirm {
+	position: absolute;
+	left: 186px;
+	top: 92px;
+	width: 65px;
+	height: 22px;
+	border: 0;
+	background-color: transparent;
+	background-repeat: no-repeat;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 12px;
+	font-weight: bold;
+	color: #313131;
+}
