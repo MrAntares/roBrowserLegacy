@@ -29,6 +29,9 @@ import MapPathFinder from './MapPathFinder.js';
 import PrivateAirship from 'UI/Components/PrivateAirship/PrivateAirship.js';
 import PACKETVER from 'Network/PacketVerManager.js';
 import { getNavigationRoute, setNavigationRoute } from './NavigationRouteState.js';
+import NavigationHelp from 'UI/Components/NavigationHelp/NavigationHelp.js';
+import NavigationRoadIcon from 'UI/Components/NavigationRoadIcon/NavigationRoadIcon.js';
+import NavigationRouteList from 'UI/Components/NavigationRouteList/NavigationRouteList.js';
 
 /**
  * First client date with the Private Airship request (CZ_PRIVATE_AIRSHIP_REQUEST)
@@ -980,28 +983,6 @@ function updateDetailSpritePreview(root, result) {
 	setSpritePreviewFallback(root, 'MAP');
 }
 
-function updateRoadIconSelectorUI(root) {
-	if (!root) {
-		return;
-	}
-
-	const choices = root.querySelectorAll('.roadicon-choice');
-	for (let i = 0; i < choices.length; i++) {
-		const index = Number(choices[i].getAttribute('data-roadicon-index')) || 1;
-		choices[i].classList.toggle('selected', index === _selectedRoadIconIndex);
-	}
-}
-
-function closeRoadIconSelector(root) {
-	if (!root) {
-		return;
-	}
-	const selector = root.querySelector('.roadicon-selector');
-	if (selector) {
-		selector.classList.remove('open');
-	}
-}
-
 function updateSelectedRoadIconButton(root) {
 	if (!root) {
 		return;
@@ -1025,7 +1006,6 @@ function setSelectedRoadIcon(index) {
 	}
 
 	const root = Navigation.getRoot && Navigation.getRoot();
-	updateRoadIconSelectorUI(root);
 	updateSelectedRoadIconButton(root);
 
 	// Rebuild floor markers so the currently active route switches to the new
@@ -2739,6 +2719,17 @@ Navigation.init = function init() {
 		});
 	}
 
+	// ID_HELP: the help window (UINavigationHelpWnd)
+	const helpBtn = root.querySelector('.titlebar .help');
+	if (helpBtn) {
+		helpBtn.title = DB.getMessage(2205, '');
+		helpBtn.addEventListener('mousedown', e => e.stopImmediatePropagation());
+		helpBtn.addEventListener('click', e => {
+			e.stopPropagation();
+			NavigationHelp.toggle();
+		});
+	}
+
 	const restoreBtn = root.querySelector('.restore');
 	if (restoreBtn) {
 		restoreBtn.addEventListener('mousedown', e => e.stopImmediatePropagation());
@@ -2841,29 +2832,25 @@ Navigation.init = function init() {
 		});
 	}
 
+	// ID_BUTTON1: the road icon window (UINavigationroadiconWnd)
 	const roadIconButton = root.querySelector('.footer-roadicon-button');
-	const roadIconSelector = root.querySelector('.roadicon-selector');
-
-	if (roadIconButton && roadIconSelector) {
+	if (roadIconButton) {
+		roadIconButton.title = DB.getMessage(3211, '');
 		roadIconButton.addEventListener('click', e => {
 			e.stopPropagation();
-			roadIconSelector.classList.toggle('open');
+			NavigationRoadIcon.toggle(this._host, () => _selectedRoadIconIndex, setSelectedRoadIcon);
 		});
-
-		roadIconSelector.addEventListener('mousedown', e => e.stopPropagation());
-		roadIconSelector.addEventListener('click', e => e.stopPropagation());
-
-		const roadIconChoices = root.querySelectorAll('.roadicon-choice');
-		for (let i = 0; i < roadIconChoices.length; i++) {
-			roadIconChoices[i].addEventListener('click', e => {
-				e.stopPropagation();
-				setSelectedRoadIcon(roadIconChoices[i].getAttribute('data-roadicon-index'));
-				closeRoadIconSelector(root);
-			});
-		}
-
-		updateRoadIconSelectorUI(root);
 		setSelectedRoadIcon(_selectedRoadIconIndex);
+	}
+
+	// NAVI_BUTTON_ROAD_LIST: the route list (UINavigationRuideWnd)
+	const routeListButton = root.querySelector('.footer-routelist-button');
+	if (routeListButton) {
+		routeListButton.title = DB.getMessage(3205, '');
+		routeListButton.addEventListener('click', e => {
+			e.stopPropagation();
+			NavigationRouteList.toggle(this._host);
+		});
 	}
 
 	// Focus handling for search input
@@ -2894,10 +2881,7 @@ Navigation.init = function init() {
 					node.classList.contains('result-item') ||
 					node.classList.contains('search-input') ||
 					node.classList.contains('search-button') ||
-					node.classList.contains('search-type') ||
-					node.classList.contains('footer-roadicon-button') ||
-					node.classList.contains('roadicon-selector') ||
-					node.classList.contains('roadicon-choice'))
+					node.classList.contains('search-type'))
 			);
 		});
 
@@ -2909,7 +2893,6 @@ Navigation.init = function init() {
 		if (resultsContainer) {
 			resultsContainer.style.display = 'none';
 		}
-		closeRoadIconSelector(root);
 	};
 	document.addEventListener('click', _documentClickHandler);
 

@@ -452,6 +452,23 @@
 
 /* Official-style full-window Minimize checkbox. The checkbox reduces the
  * window to the small status panel, but keeps the active route and footsteps. */
+/* UINavigationV4Wnd: the help button at (width - 42, 3), hidden while minimized */
+.Navigation .titlebar .help {
+	position: absolute;
+	top: 3px;
+	right: 31px;
+	width: 11px;
+	height: 11px;
+	background-repeat: no-repeat;
+	background-color: transparent;
+	border: none;
+	cursor: pointer;
+}
+
+.Navigation.minimized .titlebar .help {
+	display: none;
+}
+
 .Navigation .titlebar .restore {
 	position: absolute;
 	top: 2px;
@@ -2243,7 +2260,7 @@
 
 .Navigation .nav-action,
 .Navigation .move-action,
-.Navigation .footer-detaillist-button,
+.Navigation .footer-routelist-button,
 .Navigation .footer-roadicon-button {
 	display: block;
 	background-repeat: no-repeat;
@@ -2314,7 +2331,7 @@
 	z-index: 3 !important;
 }
 
-.Navigation.has-results .footer-detaillist-button,
+.Navigation.has-results .footer-routelist-button,
 .Navigation.has-results .footer-roadicon-button {
 	width: 28px !important;
 	height: 18px !important;
@@ -2437,7 +2454,7 @@
 	z-index: 3 !important;
 }
 
-.Navigation:not(.has-results) .footer-detaillist-button,
+.Navigation:not(.has-results) .footer-routelist-button,
 .Navigation:not(.has-results) .footer-roadicon-button {
 	display: block !important;
 	width: 28px !important;
@@ -2561,73 +2578,6 @@
 .Navigation.has-results .detail-map-list {
 	overflow-y: auto !important;
 	overflow-x: hidden !important;
-}
-
-/* v12: official road/footprint icon selector */
-.Navigation .roadicon-selector {
-	display: none;
-	position: absolute;
-	right: 3px;
-	bottom: 20px;
-	width: 132px;
-	height: 67px;
-	background-repeat: no-repeat;
-	background-position: center center;
-	background-color: transparent;
-	z-index: 100;
-}
-
-.Navigation .roadicon-selector.open {
-	display: block !important;
-}
-
-.Navigation .roadicon-choice {
-	position: absolute;
-	width: 28px;
-	height: 28px;
-	background-repeat: no-repeat;
-	background-position: center center;
-	background-color: transparent;
-	border: none;
-	padding: 0;
-	cursor: pointer;
-}
-
-.Navigation .roadicon-choice.selected {
-	filter: brightness(1.08);
-}
-
-.Navigation .roadicon-choice-1 {
-	left: 8px;
-	top: 6px;
-}
-.Navigation .roadicon-choice-2 {
-	left: 37px;
-	top: 6px;
-}
-.Navigation .roadicon-choice-3 {
-	left: 66px;
-	top: 6px;
-}
-.Navigation .roadicon-choice-4 {
-	left: 95px;
-	top: 6px;
-}
-.Navigation .roadicon-choice-5 {
-	left: 8px;
-	top: 35px;
-}
-.Navigation .roadicon-choice-6 {
-	left: 37px;
-	top: 35px;
-}
-.Navigation .roadicon-choice-7 {
-	left: 66px;
-	top: 35px;
-}
-.Navigation .roadicon-choice-8 {
-	left: 95px;
-	top: 35px;
 }
 
 /* v15: final search-panel fixes: one scrollbar, non-overlapping actions, map preview mode */

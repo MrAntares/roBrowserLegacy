@@ -1,0 +1,157 @@
+/*
+ * UINavigationRuideWnd: 150x338, DrawPanelBackground (white, a 0xCECECE rim)
+ * under the title bar, a one-row button bar at the bottom, and the route in
+ * a UIListBox_NaviSearch at (2, 20), 146x293.
+ */
+:host {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+#NavigationRouteList {
+	position: relative;
+	width: 150px;
+	height: 338px;
+	/* "Gulim" text, which an English client draws in Arial */
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	color: black;
+	user-select: none;
+}
+
+#NavigationRouteList .titlebar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 150px;
+	height: 17px;
+}
+/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+#NavigationRouteList .piece {
+	position: absolute;
+	top: 0;
+	background-repeat: repeat-x;
+}
+#NavigationRouteList .titlebar .piece {
+	width: 12px;
+	height: 17px;
+}
+#NavigationRouteList .titlebar .left {
+	left: 0;
+}
+#NavigationRouteList .titlebar .mid {
+	left: 12px;
+	width: 126px;
+}
+#NavigationRouteList .titlebar .right {
+	left: 138px;
+}
+/* DrawTitleBar(true): sys_base at (3, 3) */
+#NavigationRouteList .titlebar .base {
+	position: absolute;
+	left: 3px;
+	top: 3px;
+	width: 11px;
+	height: 11px;
+	background-repeat: no-repeat;
+	pointer-events: none;
+}
+/* AddCloseButton at (width - 14, 3) */
+#NavigationRouteList .titlebar .close {
+	position: absolute;
+	top: 3px;
+	left: 136px;
+	width: 11px;
+	height: 11px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+/* The title at (18, 3) in black over a white copy at (19, 4) */
+#NavigationRouteList .titlebar .title {
+	position: absolute;
+	left: 18px;
+	top: 0;
+	width: 114px;
+	height: 17px;
+	line-height: 23px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-shadow: 1px 1px white;
+	pointer-events: none;
+}
+
+#NavigationRouteList .body {
+	position: absolute;
+	left: 0;
+	top: 17px;
+	width: 150px;
+	height: 321px;
+	box-sizing: border-box;
+	background-color: white;
+	border: 1px solid #cecece;
+	border-top: none;
+	border-radius: 0 0 3px 3px;
+}
+
+/* DrawButtonBar(0, 0, 1): btnbar_left, btnbar_mid tiled, btnbar_right, 21px high */
+#NavigationRouteList .btnbar {
+	position: absolute;
+	left: 0;
+	top: 317px;
+	width: 150px;
+	height: 21px;
+}
+#NavigationRouteList .btnbar .piece {
+	height: 21px;
+}
+#NavigationRouteList .btnbar .left {
+	left: 0;
+	width: 21px;
+}
+#NavigationRouteList .btnbar .mid {
+	left: 21px;
+	width: 108px;
+}
+#NavigationRouteList .btnbar .right {
+	left: 129px;
+	width: 21px;
+}
+
+/*
+ * UIListBox_NaviSearch::Paint: white, its last column 0xDEDEEB, 16px rows;
+ * the icon at (3, top), the text 11px right of it.
+ */
+#NavigationRouteList .list {
+	position: absolute;
+	left: 2px;
+	top: 20px;
+	width: 146px;
+	height: 293px;
+	box-sizing: border-box;
+	background-color: white;
+	border-right: 1px solid #dedeeb;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+#NavigationRouteList .row {
+	position: relative;
+	height: 16px;
+	line-height: 16px;
+	padding-left: 14px;
+	white-space: pre;
+	overflow: hidden;
+}
+/* FillRegion(0, row, width, lineHeight - 1, selectionColor) */
+#NavigationRouteList .row.selected {
+	background: linear-gradient(to bottom, #cedeff 15px, transparent 15px);
+}
+#NavigationRouteList .row .icon {
+	position: absolute;
+	left: 3px;
+	top: 0;
+	width: 11px;
+	height: 11px;
+	background-repeat: no-repeat;
+}
