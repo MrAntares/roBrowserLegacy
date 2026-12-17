@@ -4,8 +4,9 @@ const ItemInfo = vi.hoisted(() => ({ uid: 0, append: vi.fn(), remove: vi.fn(), s
 const Navigation = vi.hoisted(() => ({ uid: null, _host: null, show: vi.fn(), hide: vi.fn(), setNaviInfo: vi.fn() }));
 vi.mock('UI/Components/ItemInfo/ItemInfo.js', () => ({ default: ItemInfo }));
 const Quest = vi.hoisted(() => ({ showQuestInfo: vi.fn() }));
+const TipBox = vi.hoisted(() => ({ showTip: vi.fn() }));
 vi.mock('UI/Components/Navigation/Navigation.js', () => ({ default: Navigation }));
-vi.mock('UI/UIManager.js', () => ({ default: { getComponent: name => (name === 'Quest' ? Quest : null) } }));
+vi.mock('UI/UIManager.js', () => ({ default: { getComponent: name => ({ Quest, TipBox })[name] || null } }));
 
 import { markupToHtml } from 'UI/GUI/TextMarkup.js';
 import { onLinkClick } from 'UI/GUI/TextLinks.js';
@@ -56,10 +57,10 @@ describe('onLinkClick (UITextViewer::Activate)', () => {
 		expect(Quest.showQuestInfo).toHaveBeenCalledWith(1001);
 	});
 
-	it('takes a tip box link without opening anything yet', () => {
+	it('opens the tip box on a tip box link’s tip', () => {
 		expect(click('<TIPBOX>tip<INFO>7</INFO></TIPBOX>')).toBe(true);
+		expect(TipBox.showTip).toHaveBeenCalledWith(7);
 		expect(ItemInfo.setItem).not.toHaveBeenCalled();
-		expect(Navigation.setNaviInfo).not.toHaveBeenCalled();
 		expect(Quest.showQuestInfo).not.toHaveBeenCalled();
 	});
 

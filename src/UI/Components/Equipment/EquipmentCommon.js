@@ -653,6 +653,15 @@ export function createEquipment({
 		return _list[index] || null;
 	};
 
+	/**
+	 * Everything worn, each item once
+	 *
+	 * @return {Array<object>}
+	 */
+	Component.getEquippedItems = function getEquippedItems() {
+		return Object.values(_list).filter(Boolean);
+	};
+
 	Component.getEquippedItemByLocation = function getEquippedItemByLocation(location) {
 		for (const key in _list) {
 			const item = _list[key];

@@ -391,6 +391,12 @@ ShortCuts.EquipmentProperties = {
 	component: 'EquipmentProperties',
 	cmd: 'TOGGLE'
 };
+ShortCuts.TipBox = {
+	init: { key: KEYS.D, alt: true, ctrl: false, shift: false },
+	cust: false,
+	component: 'TipBox',
+	cmd: 'TOGGLE'
+};
 
 //Custom
 /*ShortCuts.M_UI =			{	init:{key: KEYS[9],		alt: false,	ctrl: true,		shift: false},	cust: false,	component:'MobileUI',			cmd:'SHOW'					};

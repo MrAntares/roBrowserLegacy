@@ -353,6 +353,7 @@ function bindMouseEvents() {
 		'select',
 		'textarea',
 		'.item-link',
+		'.tip-link',
 		'.draggable',
 		'.ro-custom-scrollbar',
 		'.ro-custom-scrollbar *'

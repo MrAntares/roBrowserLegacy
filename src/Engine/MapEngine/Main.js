@@ -12,6 +12,7 @@
  * Load dependencies
  */
 import DB from 'DB/DBManager.js';
+import { tipTagText } from 'DB/TipBox/TipTag.js';
 import StatusProperty from 'DB/Status/StatusProperty.js';
 import EffectConst from 'DB/Effects/EffectConst.js';
 import Session from 'Engine/SessionStorage.js';
@@ -78,6 +79,10 @@ function onPlayerMessage(pkt) {
 		pkt.msg = pkt.msg.replace(
 			/<ITEMLINK>.*?<\/ITEMLINK>|<ITEML>.*?<\/ITEML>|<ITEM>.*?<\/ITEM>/gi,
 			function (match) {
+				const tip = tipTagText(match);
+				if (tip !== null) {
+					return tip;
+				}
 				return '<' + DB.getItemNameFromLink(match) + '>';
 			}
 		);

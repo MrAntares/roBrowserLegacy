@@ -39,6 +39,8 @@ import SkillList from 'UI/Components/SkillList/SkillList.js';
 import Quest from 'UI/Components/Quest/Quest.js';
 import Achievement from 'UI/Components/Achievement/Achievement.js';
 import Reputation from 'UI/Components/Reputation/Reputation.js';
+import EntryQueue from 'UI/Components/EntryQueue/EntryQueue.js';
+import TipBox from 'UI/Components/TipBox/TipBox.js';
 import AdventurerAgency from 'UI/Components/AdventurerAgency/AdventurerAgency.js';
 
 export function createBasicInfo(config) {
@@ -156,6 +158,14 @@ export function createBasicInfo(config) {
 				break;
 			case 'repute':
 				Reputation.toggle();
+				break;
+			case 'battle':
+				if (PACKETVER.value >= 20111004) {
+					EntryQueue.toggle();
+				}
+				break;
+			case 'tipbox':
+				TipBox.toggle();
 				break;
 			case 'agency':
 				if (PACKETVER.value >= 20191204) {

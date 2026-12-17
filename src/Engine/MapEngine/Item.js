@@ -31,6 +31,7 @@ import MakeItemSelection from 'UI/Components/MakeItemSelection/MakeItemSelection
 import ItemListWindowSelection from 'UI/Components/MakeItemSelection/ItemListWindowSelection.js';
 import EffectManager from 'Renderer/EffectManager.js';
 import MergeItem from 'UI/Components/MergeItem/MergeItem.js';
+import ItemParamChange from 'UI/Components/ItemParamChange/ItemParamChange.js';
 
 /**
  * Spam an item on the map
@@ -119,6 +120,8 @@ function onIventoryRemoveItem(pkt) {
 function onEquipementTakeOff(pkt) {
 	if (pkt.result) {
 		const item = Equipment.unEquip(pkt.index, pkt.wearLocation);
+		// UnequipItem: the stat change popup counts again
+		ItemParamChange.refresh();
 
 		if (item) {
 			item.WearState = 0;
@@ -209,6 +212,8 @@ function onItemEquip(pkt) {
 			item.wItemSpriteNumber = pkt.viewid;
 		}
 		Equipment.equip(item, pkt.wearLocation);
+		// OnItemEquipped: the stat change popup counts again
+		ItemParamChange.refresh();
 		ChatBox.addText(DB.getItemName(item) + ' ' + DB.getMessage(170), ChatBox.TYPE.BLUE, ChatBox.FILTER.ITEM);
 
 		// Variables for Headgear Checks

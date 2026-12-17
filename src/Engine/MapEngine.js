@@ -86,6 +86,7 @@ import BasicInfo from 'UI/Components/BasicInfo/BasicInfo.js';
 import MiniMap from 'UI/Components/MiniMap/MiniMap.js';
 import SkillList from 'UI/Components/SkillList/SkillList.js';
 import Quest from 'UI/Components/Quest/Quest.js';
+import TipBox from 'UI/Components/TipBox/TipBox.js';
 import PlayerViewEquip from 'UI/Components/PlayerViewEquip/PlayerViewEquip.js';
 import JoystickUI from 'UI/Components/JoystickUI/JoystickUI.js';
 import CashShopIcon from 'UI/Components/CashShopIcon/CashShopIcon.js';
@@ -120,9 +121,11 @@ import RouletteEngine from './MapEngine/Roulette.js';
 import PCGoldTimerEngine from './MapEngine/PCGoldTimer.js';
 import CaptchaEngine from './MapEngine/Captcha.js';
 import BattlegroundEngine from './MapEngine/Battleground.js';
+import CameraInfoEngine, { onMapStart as showCameraInfo } from './MapEngine/CameraInfo.js';
 import ClanEngine from './MapEngine/Clan.js';
 import CashShopEngine from './MapEngine/CashShop.js';
 import BankEngine from './MapEngine/Bank.js';
+import EntryQueueEngine from './MapEngine/EntryQueue.js';
 import AchievementEngine from './MapEngine/Achievement.js';
 import MovementController from './MapEngine/MovementController.js';
 import ChatRoom from 'UI/Components/ChatRoom/ChatRoom.js';
@@ -349,6 +352,7 @@ class MapEngine {
 			PCGoldTimerEngine();
 			CaptchaEngine();
 			BattlegroundEngine.init();
+			CameraInfoEngine();
 			ClanEngine();
 			if (Configs.get('enableCashShop')) {
 				CashShopEngine();
@@ -361,6 +365,9 @@ class MapEngine {
 			if (Configs.get('enableBank')) {
 				BankEngine.init();
 			}
+
+			// Every server: the battle button checks the current one's version
+			EntryQueueEngine.init();
 
 			// Prepare UI
 			Escape.prepare();
@@ -644,6 +651,7 @@ function onConnectionAccepted(pkt) {
 	Session.isPartyLeader = false;
 	Session.hasGuild = false;
 	Session.guildPermission = 0;
+	Session.guildOnlineCount = 0;
 	GuildEngine.resetForNewCharacter();
 
 	// No reply comes for an /ex or /in sent on the previous connection
@@ -829,6 +837,7 @@ function onMapChange(pkt) {
 		JoystickUI.append();
 		Navigation.append();
 		Roulette.append();
+		showCameraInfo();
 		if (Configs.get('enableAchievements') && PACKETVER.value >= 20150513) {
 			Achievement.append();
 		}
@@ -854,6 +863,9 @@ function onMapChange(pkt) {
 
 		// Reload plugins
 		PluginManager.init();
+
+		// The tip box, on the first map, when it is shown at start-up (CGameMode::OnInit)
+		TipBox.onFirstMap();
 
 		// Map loaded
 		Network.sendPacket(new PACKET.CZ.NOTIFY_ACTORINIT());
@@ -931,6 +943,8 @@ function cleanGameUI() {
 	// The dungeon belongs to this character's session (CLoginMode clears
 	// memorialWindowOpen when it connects to a zone server)
 	MemorialDungeon.close();
+	// an engine, not a UI component: it has no __loaded, so the task list below would skip it
+	EntryQueueEngine.clean();
 	AgencyJoinRequest.clean();
 
 	const tasks = [
