@@ -255938,7 +255938,8 @@ function _escapeHTML$1(text) {
 /**
 * UM_ITEMEXPLANATION: the help button only for a box sold for cash
 * (CPaidPackageItemMgr::IsPaidItem; UIButton::Enable hides it otherwise),
-* and the probability table of another item closes
+* and the probability table of another item closes. Older clients have
+* neither the button nor the ProbabilityInfo files.
 *
 * @param {number} itemId
 */
@@ -255950,6 +255951,7 @@ function updateHelp(itemId) {
 		if (helpBtn && _itemId === itemId) helpBtn.classList.toggle("shown", ProbabilityTableLua_default.isPaidItem(itemId));
 	};
 	show();
+	if (PacketVerManager_default.value < 20181024) return;
 	if (!ProbabilityTableLua_default.isLoaded()) ProbabilityTableLua_default.load().then(show);
 }
 /**
@@ -256233,7 +256235,9 @@ var init_ItemInfo = __esmMin((() => {
 	init_Inventory();
 	init_ProbabilityTable();
 	init_ProbabilityTableLua();
+	init_ProbabilityTableData();
 	init_ButtonTooltip();
+	init_PacketVerManager();
 	ItemInfo = new GUIComponent("ItemInfo", ItemInfo_default$1);
 	ItemInfo.render = () => ItemInfo_default$2;
 	_type$4 = 0;
