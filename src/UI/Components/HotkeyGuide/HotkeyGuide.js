@@ -159,6 +159,13 @@ HotkeyGuide.init = function init() {
 			event.stopPropagation();
 			this.press(index);
 		});
+		// The mouse also sends its own mousedown, which the map would take
+		// (a skill waiting for its target would be cancelled)
+		button.addEventListener('mousedown', event => {
+			if (event.button === 0) {
+				event.stopPropagation();
+			}
+		});
 		['pointerup', 'pointercancel', 'pointerleave'].forEach(type =>
 			button.addEventListener(type, () => this.press(-1))
 		);
