@@ -18,6 +18,7 @@ import PACKETVER from 'Network/PacketVerManager.js';
 import Texture from 'Utils/Texture.js';
 import WebGL from 'Utils/WebGL.js';
 import GraphicsSettings from 'Preferences/Graphics.js';
+import PerfProbe from 'Core/PerfProbe.js';
 
 // Raw tables are tied to a client archive, even when their paths are identical.
 const DB_FILE_PATTERN = /\.(?:lua|lub|txt|csv|xml|bson|otf)$/i;
@@ -154,12 +155,24 @@ class Client {
 	 * @param {function} onerror
 	 * @param {Array} args - optional
 	 */
-	static loadFile(filename, onload, onerror, args = {}) {
+	static loadFile(filename, onload, onerror, args) {
+		if (!onload && !onerror) {
+			const hit = Memory.getIfLoaded(filename);
+			if (hit !== undefined) {
+				return hit;
+			}
+		}
+
 		if (!Memory.exist(filename)) {
-			Thread.send('LOAD_FILE', { filename, args: args || null }, cacheResponseFor(filename, onFileLoaded));
+			Thread.send('LOAD_FILE', { filename, args: args || {} }, cacheResponseFor(filename, onFileLoaded));
 		}
 
 		return Memory.get(filename, onload, onerror);
+	}
+
+	/** Current archive-table generation, incremented on each invalidateDBFiles(). */
+	static getDBFileGeneration() {
+		return dbFileGeneration;
 	}
 
 	/** Discard raw archive tables and prevent older in-flight responses from repopulating the cache. */
@@ -368,27 +381,70 @@ function onFileGetted(data, error, input) {
 	Memory.set(input.filename, data, error);
 }
 
+function uploadFrameTexture(gl, frame) {
+	const tex = gl.createTexture();
+	const precision = GraphicsSettings.pixelPerfectSprites ? gl.NEAREST : frame.type ? gl.LINEAR : gl.NEAREST;
+	const size = frame.type ? gl.RGBA : gl.LUMINANCE;
+	gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+	gl.bindTexture(gl.TEXTURE_2D, tex);
+	gl.texImage2D(gl.TEXTURE_2D, 0, size, frame.width, frame.height, 0, size, gl.UNSIGNED_BYTE, frame.data);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, precision);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, precision);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+	return tex;
+}
+
+function attachLazyFrameTexture(gl, frame) {
+	frame._texture = null;
+	Object.defineProperty(frame, 'texture', {
+		configurable: true,
+		enumerable: true,
+		get() {
+			if (!this._texture && this.data && (!gl.isContextLost || !gl.isContextLost())) {
+				this._texture = uploadFrameTexture(gl, this);
+			}
+			return this._texture;
+		},
+		set(value) {
+			this._texture = value;
+		}
+	});
+}
+
 async function onFileLoaded(data, error, input) {
-	let i, count, j, size;
+	let i, count, j;
 	let gl, frames, texture, layers, palette;
-	let precision;
 
 	if (data && !error) {
 		switch (input.filename.substr(-3)) {
 			// Remove magenta on textures
-			case 'bmp':
-				Texture.load(data, function () {
+			case 'bmp': {
+				Texture.load(data, function (success) {
+					const t0 = PerfProbe.enabled ? performance.now() : 0;
+					if (!success || !this) {
+						Memory.set(input.filename, null, error || 'Failed to load BMP');
+						if (PerfProbe.enabled) {
+							PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_BMP, t0);
+						}
+						return;
+					}
 					Memory.set(input.filename, this.toDataURL(), error);
+					if (PerfProbe.enabled) {
+						PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_BMP, t0);
+					}
 				});
 				return;
+			}
 
 			// Load str textures
-			case 'str':
+			case 'str': {
 				gl = await getActiveGLContext();
 				if (!gl) {
 					_pendingGpuUploads.push({ data, error, input });
 					return;
 				}
+				const strT0 = PerfProbe.enabled ? performance.now() : 0;
 				layers = data.layers;
 
 				for (i = 0; i < data.layernum; ++i) {
@@ -406,43 +462,26 @@ async function onFileLoaded(data, error, input) {
 				}
 
 				Memory.set(input.filename, data, error);
+				if (PerfProbe.enabled) {
+					PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_STR, strT0);
+				}
 				return;
+			}
 
-			case 'spr':
+			case 'spr': {
 				gl = await getActiveGLContext();
 				if (!gl) {
 					_pendingGpuUploads.push({ data, error, input });
 					return;
 				}
+				const sprT0 = PerfProbe.enabled ? performance.now() : 0;
 				frames = data.frames;
 				count = frames.length;
 
-				// Send sprites to GPU
+				// Defer per-frame standalone WebGLTexture uploads until a frame is actually
+				// drawn outside SpriteAtlas (avoids uploading 100-300 redundant textures per .spr)
 				for (i = 0; i < count; i++) {
-					frames[i].texture = gl.createTexture();
-					precision = GraphicsSettings.pixelPerfectSprites
-						? gl.NEAREST
-						: frames[i].type
-							? gl.LINEAR
-							: gl.NEAREST;
-					size = frames[i].type ? gl.RGBA : gl.LUMINANCE;
-					gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-					gl.bindTexture(gl.TEXTURE_2D, frames[i].texture);
-					gl.texImage2D(
-						gl.TEXTURE_2D,
-						0,
-						size,
-						frames[i].width,
-						frames[i].height,
-						0,
-						size,
-						gl.UNSIGNED_BYTE,
-						frames[i].data
-					);
-					gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, precision);
-					gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, precision);
-					gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-					gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+					attachLazyFrameTexture(gl, frames[i]);
 				}
 
 				// Send palette to GPU
@@ -455,7 +494,11 @@ async function onFileLoaded(data, error, input) {
 				}
 
 				Memory.set(input.filename, data, error);
+				if (PerfProbe.enabled) {
+					PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_SPR, sprT0);
+				}
 				return;
+			}
 
 			// Build palette
 			case 'pal': {
@@ -465,6 +508,7 @@ async function onFileLoaded(data, error, input) {
 					_pendingGpuUploads.push({ data, error, input });
 					return;
 				}
+				const palT0 = PerfProbe.enabled ? performance.now() : 0;
 				texture = gl.createTexture();
 				palette = new Uint8Array(data);
 
@@ -477,6 +521,9 @@ async function onFileLoaded(data, error, input) {
 				}
 
 				Memory.set(input.filename, { palette: palette, texture: texture }, error);
+				if (PerfProbe.enabled) {
+					PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_PAL, palT0);
+				}
 				return;
 			}
 		}

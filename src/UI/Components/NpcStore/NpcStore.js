@@ -26,6 +26,7 @@ import InputBox from 'UI/Components/InputBox/InputBox.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import Inventory from 'UI/Components/Inventory/Inventory.js';
 import { InventoryItemTransferPriority } from 'UI/Components/Inventory/InventoryItemTransfer.js';
+import ItemParamChange from 'UI/Components/ItemParamChange/ItemParamChange.js';
 import htmlText from './NpcStore.html?raw';
 import cssText from './NpcStore.css?raw';
 
@@ -252,6 +253,9 @@ NpcStore.onAppend = function onAppend() {
  * Released movement and save preferences
  */
 NpcStore.onRemove = function onRemove() {
+	// The stat change popup goes with the shop (CGameMode closes both)
+	ItemParamChange.remove();
+
 	const root = NpcStore.getRoot();
 	const InputWindow = root.querySelector('.InputWindow');
 	const OutputWindow = root.querySelector('.OutputWindow');
@@ -1152,6 +1156,14 @@ function onItemFocus() {
 	const root = NpcStore.getRoot();
 	root.querySelectorAll('.item.selected').forEach(el => el.classList.remove('selected'));
 	this.classList.add('selected');
+
+	// UM_PARAM: an item of an NPC's buy list goes to the stat change popup
+	if (_type === NpcStore.Type.BUY && root.querySelector('.InputWindow').contains(this)) {
+		const item = _input[parseInt(this.getAttribute('data-index'), 10)];
+		if (item) {
+			ItemParamChange.setItem(item.ITID);
+		}
+	}
 }
 
 /**

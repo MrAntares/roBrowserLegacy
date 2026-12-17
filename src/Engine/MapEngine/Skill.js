@@ -31,6 +31,7 @@ import { preloadSkills } from 'Renderer/Effects/EffectPreload.js';
 import * as SkillDamage from 'Renderer/Effects/RagEffect/SkillDamage.js';
 import Altitude from 'Renderer/Map/Altitude.js';
 import ShortCut from 'UI/Components/ShortCut/ShortCut.js';
+import QuickSlot from 'UI/Components/QuickSlot/QuickSlot.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import SkillTargetSelection from 'UI/Components/SkillTargetSelection/SkillTargetSelection.js';
 import Guild from 'UI/Components/Guild/Guild.js';
@@ -53,6 +54,7 @@ import RainWeatherEffect from 'Renderer/Effects/RainWeather.js';
 import PokJukWeatherEffect from 'Renderer/Effects/PokJukWeatherEffect.js';
 import SakuraWeatherEffect from 'Renderer/Effects/SakuraWeatherEffect.js';
 import CloudWeatherEffect from 'Renderer/Effects/CloudWeatherEffect.js';
+import EquipmentPropertiesManager from 'DB/EquipmentProperties/EquipmentPropertiesManager.js';
 
 /**
  * Spam an effect
@@ -410,6 +412,7 @@ function onSkillResult(pkt) {
  */
 function onSkillList(pkt) {
 	SkillWindow.setSkills(pkt.skillList);
+	EquipmentPropertiesManager.refreshPretend();
 	// the client loads an effect as it spawns it, so the skills' first casts start on time: load their
 	// files now, once the map has had its turn
 	setTimeout(() => preloadSkills(pkt.skillList), 2000);
@@ -422,6 +425,7 @@ function onSkillList(pkt) {
  */
 function onSkillUpdate(pkt) {
 	SkillWindow.updateSkill(pkt);
+	EquipmentPropertiesManager.refreshPretend();
 }
 
 /**
@@ -434,6 +438,7 @@ function onShortCutList(pkt) {
 		return;
 	} // not available yet
 	ShortCut.setList(pkt.ShortCutKey);
+	QuickSlot.setList(pkt.ShortCutKey);
 }
 
 /**

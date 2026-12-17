@@ -10,6 +10,7 @@
 
 import FileManager from 'Core/FileManager.js';
 import FileSystem from 'Core/FileSystem.js';
+import { collectLoadFileTransferables, collectMapDataTransferables } from 'Core/ThreadTransfer.js';
 import MapLoader from 'Loaders/MapLoader.js';
 
 /**
@@ -149,10 +150,16 @@ onmessage = function receive(event) {
 					}
 
 					if (msg.uid) {
-						postMessage({
+						const payload = {
 							uid: msg.uid,
 							arguments: [result, error, msg.data]
-						});
+						};
+						const transferables = collectLoadFileTransferables(result);
+						if (transferables.length) {
+							postMessage(payload, transferables);
+						} else {
+							postMessage(payload);
+						}
 					}
 				},
 				msg.data.args
@@ -188,7 +195,13 @@ onmessage = function receive(event) {
 			};
 
 			map.ondata = function (type, data) {
-				postMessage({ type: type, data: data, request: msg.uid });
+				const payload = { type: type, data: data, request: msg.uid };
+				const transferables = collectMapDataTransferables(type, data);
+				if (transferables.length) {
+					postMessage(payload, transferables);
+				} else {
+					postMessage(payload);
+				}
 			};
 
 			map.load(msg.data);

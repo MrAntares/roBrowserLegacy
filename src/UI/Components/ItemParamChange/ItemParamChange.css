@@ -1,0 +1,92 @@
+#ItemParamChange {
+	position: relative;
+	width: 280px;
+	height: 34px;
+	cursor: default;
+	user-select: none;
+}
+/* DrawBorder: sysbox corners, edges tiled every 14px, the inside filled */
+#ItemParamChange .box {
+	position: absolute;
+	background-repeat: repeat;
+}
+#ItemParamChange .lu {
+	left: 0;
+	top: 0;
+	width: 14px;
+	height: 14px;
+}
+#ItemParamChange .mu {
+	left: 14px;
+	top: 0;
+	width: 252px;
+	height: 14px;
+}
+#ItemParamChange .ru {
+	right: 0;
+	top: 0;
+	width: 14px;
+	height: 14px;
+}
+#ItemParamChange .lm {
+	left: 0;
+	top: 14px;
+	width: 14px;
+	height: 6px;
+}
+#ItemParamChange .mm {
+	left: 14px;
+	top: 14px;
+	width: 252px;
+	height: 6px;
+	background-color: #ffffff;
+}
+#ItemParamChange .rm {
+	right: 0;
+	top: 14px;
+	width: 14px;
+	height: 6px;
+}
+#ItemParamChange .ld {
+	left: 0;
+	bottom: 0;
+	width: 14px;
+	height: 14px;
+}
+#ItemParamChange .md {
+	left: 14px;
+	bottom: 0;
+	width: 252px;
+	height: 14px;
+}
+#ItemParamChange .rd {
+	right: 0;
+	bottom: 0;
+	width: 14px;
+	height: 14px;
+}
+/* DrawTextAt(x, 10), 12px, black: GDI puts the glyphs 1px lower than CSS */
+#ItemParamChange .text {
+	position: absolute;
+	top: 11px;
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	line-height: 14px;
+	color: #000000;
+	white-space: nowrap;
+}
+/* DrawParamChangeArrow: from y 11 to 19 */
+#ItemParamChange .arrow {
+	position: absolute;
+	top: 11px;
+	overflow: visible;
+}
+#ItemParamChange .arrow.up polygon {
+	fill: #ff0000;
+}
+#ItemParamChange .arrow.same polygon {
+	fill: #505050;
+}
+#ItemParamChange .arrow.down polygon {
+	fill: #0000ff;
+}

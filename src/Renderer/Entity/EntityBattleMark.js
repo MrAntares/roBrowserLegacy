@@ -16,6 +16,7 @@ import glMatrix from 'Utils/gl-matrix.js';
 import DB from 'DB/DBManager.js';
 import Client from 'Core/Client.js';
 import EntityOverlay from 'Renderer/Entity/EntityOverlay.js';
+import Mouse from 'Controls/MouseEventHandler.js';
 
 const vec4 = glMatrix.vec4;
 const _pos = new Float32Array(4);
@@ -52,17 +53,33 @@ function loadMark(callback) {
 class BattleMark {
 	constructor() {
 		this.display = false;
-		this.canvas = document.createElement('img');
-		this.canvas.className = 'entity-battlemark';
-		Object.assign(this.canvas.style, {
-			position: 'absolute',
-			width: SIZE + 'px',
-			height: SIZE + 'px',
-			zIndex: 1
-		});
-		this.canvas.width = SIZE;
-		this.canvas.height = SIZE;
+		this._canvas = null;
 		this.entity = null;
+		this._lastX = NaN;
+		this._lastY = NaN;
+	}
+
+	_ensureCanvas() {
+		if (!this._canvas) {
+			const img = document.createElement('img');
+			img.className = 'entity-battlemark';
+			Object.assign(img.style, {
+				position: 'absolute',
+				top: '0px',
+				left: '0px',
+				width: SIZE + 'px',
+				height: SIZE + 'px',
+				zIndex: 1
+			});
+			img.width = SIZE;
+			img.height = SIZE;
+			this._canvas = img;
+		}
+		return this._canvas;
+	}
+
+	get canvas() {
+		return this._ensureCanvas();
 	}
 
 	/**
@@ -80,7 +97,9 @@ class BattleMark {
 		}
 		this.display = true;
 		loadMark(url => {
-			this.canvas.src = url;
+			if (this.display) {
+				this._ensureCanvas().src = url;
+			}
 		});
 	}
 
@@ -89,7 +108,11 @@ class BattleMark {
 	 */
 	remove() {
 		this.display = false;
-		this.canvas.remove();
+		this._lastX = NaN;
+		this._lastY = NaN;
+		if (this._canvas) {
+			this._canvas.remove();
+		}
 	}
 
 	/**
@@ -105,13 +128,17 @@ class BattleMark {
 	 * @param {mat4} matrix
 	 */
 	render(matrix) {
+		const canvas = this._ensureCanvas();
+
 		_pos[0] = 0.0;
 		_pos[1] = 0.0;
 		_pos[2] = 0.0;
 		_pos[3] = 1.0;
 
-		const halfWidth = window.innerWidth / 2;
-		const halfHeight = window.innerHeight / 2;
+		const vw = Mouse.screen.width || window.innerWidth;
+		const rows = Mouse.screen.height || window.innerHeight;
+		const halfWidth = vw * 0.5;
+		const halfHeight = rows * 0.5;
 
 		vec4.transformMat4(_pos, _pos, matrix);
 
@@ -120,20 +147,22 @@ class BattleMark {
 		const screenY = Math.trunc(halfHeight - halfHeight * (_pos[1] * z));
 
 		// render.distanceScale, as EntityLife works it out
-		const rows = window.innerHeight;
 		const distanceScale = ((halfHeight / Math.tan((7.5 * Math.PI) / 180)) * (z / 5 / 7)) / ((rows * 1.34) / 768);
 
-		const x = screenX - SIZE / 2;
+		const x = (screenX - SIZE / 2) | 0;
 		let y = Math.trunc(screenY - Math.trunc((rows * 100) / 480) * distanceScale);
 
 		if (window.VerticalFlip && window.VerticalFlip.isActive()) {
 			y = rows - y - SIZE;
 		}
 
-		this.canvas.style.left = x + 'px';
-		this.canvas.style.top = y + 'px';
+		if (x !== this._lastX || y !== this._lastY) {
+			this._lastX = x;
+			this._lastY = y;
+			canvas.style.transform = `translate3d(${x}px,${y}px,0)`;
+		}
 
-		EntityOverlay.append(this.canvas);
+		EntityOverlay.append(canvas);
 	}
 }
 

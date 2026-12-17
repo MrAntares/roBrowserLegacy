@@ -1406,6 +1406,15 @@ Guild.getMemberName = function getMemberName(GID) {
 	return name || DB.getMessage(581, 'Nameless');
 };
 
+/**
+ * GuildInfo::UpdateOnlineMemberCount: the members online, from the list
+ *
+ * @return {number|null} null before the list came
+ */
+Guild.countOnline = function countOnline() {
+	return _members.length ? _members.filter(member => member.CurrentState).length : null;
+};
+
 Guild.updateMemberStatus = function updateMemberStatus(member) {
 	let i, count;
 	let online = 0;

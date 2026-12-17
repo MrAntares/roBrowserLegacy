@@ -384,6 +384,19 @@ ShortCuts.Achievement = {
 	component: 'Achievement',
 	cmd: 'TOGGLE'
 };
+// HK_EQUIPMENT_PROPERTIES_ONOFF (hotkey.lub: Ctrl+Q)
+ShortCuts.EquipmentProperties = {
+	init: { key: KEYS.Q, alt: false, ctrl: true, shift: false },
+	cust: false,
+	component: 'EquipmentProperties',
+	cmd: 'TOGGLE'
+};
+ShortCuts.TipBox = {
+	init: { key: KEYS.D, alt: true, ctrl: false, shift: false },
+	cust: false,
+	component: 'TipBox',
+	cmd: 'TOGGLE'
+};
 
 //Custom
 /*ShortCuts.M_UI =			{	init:{key: KEYS[9],		alt: false,	ctrl: true,		shift: false},	cust: false,	component:'MobileUI',			cmd:'SHOW'					};

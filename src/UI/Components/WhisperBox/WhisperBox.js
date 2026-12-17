@@ -19,6 +19,8 @@ import cssText from './WhisperBox.css?raw';
 import NpcBox from 'UI/Components/NpcBox/NpcBox.js';
 import NpcMenu from 'UI/Components/NpcMenu/NpcMenu.js';
 import InputBox from 'UI/Components/InputBox/InputBox.js';
+import { tipTagId } from 'DB/TipBox/TipTag.js';
+import { onTipTagClick } from 'UI/GUI/TextLinks.js';
 
 /**
  * @var {GUIComponent} WhisperBox
@@ -147,7 +149,7 @@ WhisperBox.show = function show(nickname, bHasMessage) {
 					case KEYS.UP:
 					case KEYS.DOWN: {
 						const historyMsg = event.which === KEYS.UP ? this.history.previous() : this.history.next();
-						this._inputEl.innerHTML = historyMsg;
+						this._inputEl.innerHTML = ChatBox.messageToInputHTML(historyMsg);
 						setCaretToEnd(this._inputEl);
 						event.stopImmediatePropagation();
 						return false;
@@ -303,8 +305,12 @@ function extractChatMessage(inputEl) {
 function setupItemLinkHandler(instance) {
 	const root = instance.getRoot();
 	root.addEventListener('click', event => {
+		if (onTipTagClick(event)) {
+			return;
+		}
 		const link = event.target.closest('.item-link');
-		if (!link) {
+		// a tip tag being written is not an item
+		if (!link || tipTagId(link.getAttribute('data-item')) !== null) {
 			return;
 		}
 		const match = link.getAttribute('data-item');

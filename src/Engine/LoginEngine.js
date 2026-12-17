@@ -33,7 +33,7 @@ import Background from 'UI/Background.js';
 import MD5 from 'Vendors/spark-md5.min.js';
 import Rijndael from 'Utils/Rijndael.js';
 import TOTP from 'Utils/TOTP.js';
-import InputBox from 'UI/Components/InputBox/InputBox.js';
+import WinLoginOTP from 'UI/Components/WinLoginOTP/WinLoginOTP.js';
 import WinLogin from 'UI/Components/WinLogin/WinLogin.js';
 
 /**
@@ -151,6 +151,7 @@ class LoginEngine {
 
 		// Handle unexpected disconnects during login phase
 		Network.onDisconnect = () => {
+			WinLoginOTP.remove();
 			UIManager.showMessageBox(
 				DB.getMessage(1),
 				'ok',
@@ -382,17 +383,41 @@ function sendOtpCode(otp) {
 }
 
 /**
- * Prompt user for 6-digit TOTP code via InputBox
+ * Prompt user for 6-digit TOTP code via WinLoginOTP
  */
 function promptOtpCode() {
 	WinLoading.remove();
-	InputBox.append();
-	InputBox.setType('text', true);
-	InputBox.onSubmitRequest = value => {
-		InputBox.remove();
+	WinLoginOTP.onSubmitRequest = value => {
+		WinLoginOTP.remove();
 		WinLoading.append();
 		sendOtpCode(value);
 	};
+	WinLoginOTP.onCancelRequest = () => {
+		WinLoginOTP.remove();
+		Network.expectClose();
+		Network.close();
+		UIManager.removeComponents();
+		WinLogin.append();
+	};
+	WinLoginOTP.onTimeout = () => {
+		WinLoginOTP.remove();
+		Network.expectClose();
+		Network.close();
+		UIManager.showMessageBox(
+			DB.getClientMessage(
+				'MSI_INPUT_TIME_EXCEEDED_SIGN_IN_AGAIN',
+				3350,
+				'Input time exceeded. Please sign in again.'
+			),
+			'ok',
+			() => {
+				UIManager.removeComponents();
+				WinLogin.append();
+			},
+			true
+		);
+	};
+	WinLoginOTP.append();
 }
 
 /**
@@ -453,6 +478,7 @@ function onOtpTokenReceived(pkt) {
 			promptOtpCode();
 		}
 	} else if (loginType === 300 || loginType === 500) {
+		WinLoading.remove();
 		UIManager.showMessageBox(
 			loginType === 300 ? 'OTP token malformed. Please try again.' : 'Wrong OTP code. Please try again.',
 			'ok',

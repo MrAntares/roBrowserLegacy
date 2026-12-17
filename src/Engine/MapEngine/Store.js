@@ -23,6 +23,7 @@ import Vending from 'UI/Components/Vending/Vending.js';
 import VendingReport from 'UI/Components/VendingReport/VendingReport.js';
 import VendingShop from 'UI/Components/VendingShop/VendingShop.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
+import ItemParamChange from 'UI/Components/ItemParamChange/ItemParamChange.js';
 
 /**
  * Received items list to buy from cash npc
@@ -97,6 +98,8 @@ function onBuyList(pkt) {
 	NpcStore.append();
 	NpcStore.setType(NpcStore.Type.BUY);
 	NpcStore.setList(pkt.itemList);
+	// EnsureWindow(WID_ITEMPURCHASEWND) brings the stat change popup
+	ItemParamChange.open(NpcStore.getRoot().querySelector('.OutputWindow'));
 	NpcStore.onSubmit = itemList => {
 		const _pkt = new PACKET.CZ.PC_PURCHASE_ITEMLIST();
 		const count = itemList.length;

@@ -12,6 +12,7 @@
  * Load dependencies
  */
 import DB from 'DB/DBManager.js';
+import { tipTagText } from 'DB/TipBox/TipTag.js';
 import StatusProperty from 'DB/Status/StatusProperty.js';
 import EffectConst from 'DB/Effects/EffectConst.js';
 import Session from 'Engine/SessionStorage.js';
@@ -36,6 +37,7 @@ import BasicInfo from 'UI/Components/BasicInfo/BasicInfo.js';
 import SkillList from 'UI/Components/SkillList/SkillList.js';
 import WinStats from 'UI/Components/WinStats/WinStats.js';
 import RankingTypes from 'DB/Jobs/RankingTypes.js';
+import EquipmentPropertiesManager from 'DB/EquipmentProperties/EquipmentPropertiesManager.js';
 
 /**
  * Move main player to the position specify
@@ -77,6 +79,10 @@ function onPlayerMessage(pkt) {
 		pkt.msg = pkt.msg.replace(
 			/<ITEMLINK>.*?<\/ITEMLINK>|<ITEML>.*?<\/ITEML>|<ITEM>.*?<\/ITEM>/gi,
 			function (match) {
+				const tip = tipTagText(match);
+				if (tip !== null) {
+					return tip;
+				}
 				return '<' + DB.getItemNameFromLink(match) + '>';
 			}
 		);
@@ -112,6 +118,10 @@ function onAttackRangeUpdate(pkt) {
  * @param {object} pkt - PACKET.ZC.STATUS
  */
 function onStatusParameterChange(pkt) {
+	// get(32..37) of the equipment property scripts
+	[pkt.str, pkt.agi, pkt.vit, pkt.Int, pkt.dex, pkt.luk].forEach((value, index) =>
+		EquipmentPropertiesManager.setStat(index, value, false, false)
+	);
 	WinStats.update('str', pkt.str);
 	WinStats.update('agi', pkt.agi);
 	WinStats.update('vit', pkt.vit);
@@ -150,6 +160,8 @@ function onStatusParameterUpdateAnswer(pkt) {
 	if (!pkt.result) {
 		return;
 	}
+
+	trackEquipmentProperties(pkt.statusID, pkt.value, false);
 
 	switch (pkt.statusID) {
 		case StatusProperty.STR:
@@ -199,6 +211,42 @@ function onStatusParameterUpdateAnswer(pkt) {
 		case StatusProperty.VAR_SP_CRT:
 			WinStats.update('crt', pkt.value);
 			break;
+	}
+}
+
+/** Base stats and traits in the order of get(32..37) and get(255..260) */
+const BASE_STATS = [
+	StatusProperty.STR,
+	StatusProperty.AGI,
+	StatusProperty.VIT,
+	StatusProperty.INT,
+	StatusProperty.DEX,
+	StatusProperty.LUK
+];
+const TRAITS = [
+	StatusProperty.VAR_SP_POW,
+	StatusProperty.VAR_SP_STA,
+	StatusProperty.VAR_SP_WIS,
+	StatusProperty.VAR_SP_SPL,
+	StatusProperty.VAR_SP_CON,
+	StatusProperty.VAR_SP_CRT
+];
+
+/**
+ * What equipment property scripts read: ReceiveStatusBonus and ReceiveParChange
+ * run them again (RefreshPretend)
+ *
+ * @param {number} type - status property
+ * @param {number} value
+ * @param {boolean} refresh
+ */
+function trackEquipmentProperties(type, value, refresh) {
+	if (BASE_STATS.includes(type)) {
+		EquipmentPropertiesManager.setStat(BASE_STATS.indexOf(type), value, false, refresh);
+	} else if (TRAITS.includes(type)) {
+		EquipmentPropertiesManager.setStat(TRAITS.indexOf(type), value, true, refresh);
+	} else if (refresh && (type === StatusProperty.CLEVEL || type === StatusProperty.JOBLEVEL)) {
+		EquipmentPropertiesManager.refreshPretend();
 	}
 }
 
@@ -594,6 +642,8 @@ function onParameterChange(pkt) {
 		default:
 			console.error('Main::onParameterChange() - Unsupported type', pkt);
 	}
+
+	trackEquipmentProperties(type, 'defaultStatus' in pkt ? pkt.defaultStatus : amount, true);
 }
 
 /**

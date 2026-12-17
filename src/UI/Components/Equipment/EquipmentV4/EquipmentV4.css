@@ -263,6 +263,15 @@
 	position: relative;
 	top: -3px;
 }
+/* 2px before the swap button, as at (167, 167) and (193, 167) */
+#EquipmentV4 .footer .equipment_properties {
+	width: 24px;
+	margin-right: -2px;
+	height: 20px;
+	border: none;
+	position: relative;
+	top: -3px;
+}
 #EquipmentV4 .footer .remove_equip {
 	width: 40px;
 	height: 20px;

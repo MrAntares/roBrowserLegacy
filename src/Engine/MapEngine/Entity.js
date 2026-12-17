@@ -10,6 +10,7 @@
  * Load dependencies
  */
 import DB from 'DB/DBManager.js';
+import { tipTagText } from 'DB/TipBox/TipTag.js';
 import SkillId from 'DB/Skills/SkillConst.js';
 import SkillInfo from 'DB/Skills/SkillInfo.js';
 import StatusConst from 'DB/Status/StatusConst.js';
@@ -102,6 +103,7 @@ import * as SkillDamage from 'Renderer/Effects/RagEffect/SkillDamage.js';
 import { statePose, skillClassPose, skillActionBase } from 'DB/Skills/StatePose.js';
 import { showPartyMemberEffect } from 'Engine/MapEngine/PartyMemberEffect.js';
 import { setElementalId } from './Elemental.js';
+import MonsterSizeEffect from 'DB/Monsters/MonsterSizeEffect.js';
 
 /** ApplyActorSkillState: the skills whose cast freezes the caster's motion (KN_BRANDISHSPEAR, KN_BOWLINGBASH,
  * HN_DOUBLEBOWLINGBASH) */
@@ -397,6 +399,9 @@ function onEntitySpam(pkt) {
 	// load others aura
 	entity.aura.load(EffectManager);
 
+	// CChampionMonsterMgr::ApplyEffects, on every entry packet: the packet's job
+	MonsterSizeEffect.applyEffects(pkt.job, entity, EffectManager, entity.isVisible());
+
 	// CGameActor::ShowPartyMemberEffect: a party member coming into view on a PK map gets its ring
 	if (entity.objecttype === Entity.TYPE_PC) {
 		showPartyMemberEffect(entity.GID);
@@ -490,6 +495,8 @@ function onEntityVanish(pkt) {
 				// remove aura on non-PC death
 				if (entity.objecttype !== Entity.TYPE_PC) {
 					entity.aura.remove(EffectManager);
+					// and a champion's effects, which would stay where it fell
+					MonsterSizeEffect.removeEffects(entity._effectiveJob || entity._job, pkt.GID, EffectManager);
 				}
 				if (pkt.type === Entity.VT.DEAD) {
 					EntityManager.removeLife(pkt.GID);
@@ -1357,6 +1364,10 @@ function onEntityTalk(pkt) {
 		pkt.msg = pkt.msg.replace(
 			/<ITEMLINK>.*?<\/ITEMLINK>|<ITEML>.*?<\/ITEML>|<ITEM>.*?<\/ITEM>/gi,
 			function (match) {
+				const tip = tipTagText(match);
+				if (tip !== null) {
+					return tip;
+				}
 				return '<' + DB.getItemNameFromLink(match) + '>';
 			}
 		);
@@ -3294,6 +3305,8 @@ function onEntityOptionChange(pkt) {
 
 	// for changes in effectState (HIDING, CLOAK)
 	entity.aura.load(EffectManager);
+	// CGameActor::SetStatusStates: the champion's effects go while hidden or cloaked, and come back
+	MonsterSizeEffect.applyEffects(entity._effectiveJob || entity._job, entity, EffectManager, entity.isVisible());
 
 	if (!entity.falcon && entity.effectState & StatusState.EffectState.FALCON) {
 		ensureCompanionEntity(entity, 'falcon');

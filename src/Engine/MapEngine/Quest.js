@@ -15,6 +15,7 @@ import DB from 'DB/DBManager.js';
 import Network from 'Network/NetworkManager.js';
 import PACKET from 'Network/PacketStructure.js';
 import Quest from 'UI/Components/Quest/Quest.js';
+import AdventureGuide from 'UI/Components/AdventureGuide/AdventureGuide.js';
 import { sanitizeHtml } from 'Utils/HtmlHelper.js';
 
 /**
@@ -197,7 +198,17 @@ function onDeleteQuest(pkt) {
 /**
  * Initialize
  */
+/**
+ * The adventure guide's quests: completed or not (CGameMode::ReceiveQuestStates)
+ *
+ * @param {object} pkt - PACKET.ZC.QUEST_STATUS_LIST
+ */
+function onQuestStatusList(pkt) {
+	AdventureGuide.onQuestStates(pkt.states);
+}
+
 export default function MainEngine() {
+	Network.hookPacket(PACKET.ZC.QUEST_STATUS_LIST, onQuestStatusList);
 	Network.hookPacket(PACKET.ZC.ALL_QUEST_LIST, onAllQuestList);
 	Network.hookPacket(PACKET.ZC.ALL_QUEST_MISSION, onAllQuestList);
 	Network.hookPacket(PACKET.ZC.ALL_QUEST_LIST_V2, onAllQuestList);

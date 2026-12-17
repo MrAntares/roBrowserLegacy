@@ -47,6 +47,7 @@ import Mail from 'UI/Components/Mail/Mail.js';
 import WriteRodex from 'UI/Components/Rodex/WriteRodex.js';
 import { attachTouchDrag } from 'UI/TouchDrag.js';
 import { transferInventoryItemStack } from './InventoryItemTransfer.js';
+import EquipmentPropertiesManager, { isPetEgg } from 'DB/EquipmentProperties/EquipmentPropertiesManager.js';
 
 function _sanitizeHtml(str) {
 	const whitelist = ['font', 'i', 'b'];
@@ -757,6 +758,11 @@ export function createInventory(config) {
 
 		if (favoriteTab && item.PlaceETCTab) {
 			tab = Component.TAB.FAV;
+		}
+
+		// a hatched egg in the lists: the pet's bonuses (AddInventoryEquipItem)
+		if (item.IsDamaged && isPetEgg(item.ITID)) {
+			EquipmentPropertiesManager.setPetEgg(item.ITID);
 		}
 
 		if (item.WearState && item.type !== ItemType.AMMO && item.type !== ItemType.CARD) {

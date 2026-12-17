@@ -277,7 +277,7 @@ function buildSpritePreviewRuntime(sprData, actData) {
 		entity,
 		position: new Uint16Array([0, 0]),
 		offscreen: null,
-		fit: null
+		fits: {}
 	};
 }
 
@@ -319,7 +319,7 @@ function spriteInkBox(ctx, width, height, originX, originY) {
 	return { left: minX - originX, top: minY - originY, right: maxX + 1 - originX, bottom: maxY + 1 - originY };
 }
 
-function drawSpritePreview(canvas, runtime, elapsed, background) {
+function drawSpritePreview(canvas, runtime, elapsed, background, size = SPRITE_BOX) {
 	const action = runtime.action.actions[0];
 	if (!action || !action.animations || !action.animations.length) {
 		return;
@@ -332,20 +332,20 @@ function drawSpritePreview(canvas, runtime, elapsed, background) {
 	}
 	const offscreen = runtime.offscreen;
 	const offCtx = runtime.offCtx;
-	if (!runtime.fit) {
+	if (!runtime.fits[size]) {
 		renderActorPreviewFrame(runtime, action.animations[0], offscreen, offCtx, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y);
 		const box = spriteInkBox(offCtx, offscreen.width, offscreen.height, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y);
 		if (!box) {
 			return;
 		}
-		runtime.fit = fitSpriteFrame(box, SPRITE_BOX, SPRITE_BOX);
+		runtime.fits[size] = fitSpriteFrame(box, size, size);
 	}
 
 	const count = action.animations.length;
 	const index = Math.min(count - 1, Math.max(0, Math.trunc((elapsed % SPRITE_INTERVAL) * (count / SPRITE_INTERVAL))));
 	renderActorPreviewFrame(runtime, action.animations[index], offscreen, offCtx, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y);
 
-	const fit = runtime.fit;
+	const fit = runtime.fits[size];
 	const ctx = canvas.getContext('2d');
 	ctx.setTransform(1, 0, 0, 1, 0, 0);
 	ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -369,7 +369,7 @@ function drawSpritePreview(canvas, runtime, elapsed, background) {
 /**
  * Load an npc's or mob's sprite and animate it in `canvas` (held by `holder`)
  */
-function loadSpritePreview(holder, canvas, result, background) {
+function loadSpritePreview(holder, canvas, result, background, size = SPRITE_BOX) {
 	stopAnimatedSpritePreview(holder);
 	canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
 	const cacheKey = getActorPreviewCacheKey(result);
@@ -384,7 +384,7 @@ function loadSpritePreview(holder, canvas, result, background) {
 			return;
 		}
 		const startedAt = Date.now();
-		const draw = () => drawSpritePreview(canvas, runtime, Date.now() - startedAt, background);
+		const draw = () => drawSpritePreview(canvas, runtime, Date.now() - startedAt, background, size);
 		draw();
 		state.timer = setInterval(draw, 50);
 	};
@@ -2452,6 +2452,8 @@ Navigation.show = function show() {
 	this.ui.show();
 	applyLayout();
 	clampWindowPosition();
+	// Promote: over the window that asked for it (the adventure guide)
+	this.focus();
 };
 
 /**
@@ -2748,6 +2750,80 @@ Navigation.renderNpcSprite = function renderNpcSprite(canvas, npcClassId = 117) 
 	}
 	loadSpritePreview(canvas, canvas, { type: 'NPC', classId: npcClassId }, null);
 	return () => stopAnimatedSpritePreview(canvas);
+};
+
+/**
+ * CNaviData::FindMobByTitle: the first Navi_Mob entry with that sprite name
+ * (its title), its name in English when the translation has it
+ *
+ * @param {string} title
+ * @return {?object}
+ */
+Navigation.findMobByTitle = function findMobByTitle(title) {
+	if (!title) {
+		return null;
+	}
+	for (const info of getNaviInfos()) {
+		const mob = info.mobs.find(object => object.title === title);
+		if (mob) {
+			return mob;
+		}
+	}
+	return null;
+};
+
+/**
+ * DrawActionSprite for another window: a Navi_Mob's sprite fitted in a
+ * size x size square of `canvas`, animated, without a background
+ *
+ * @param {HTMLCanvasElement} canvas
+ * @param {object} mob - from findMobByTitle
+ * @param {number} size
+ * @return {function} stops it
+ */
+Navigation.renderMobSprite = function renderMobSprite(canvas, mob, size) {
+	loadSpritePreview(canvas, canvas, { type: 'MOB', id: mobJob(mob), sprite: mob.title }, null, size);
+	return () => stopAnimatedSpritePreview(canvas);
+};
+
+/**
+ * The search type, and the combo box showing it
+ *
+ * @param {number} type SEARCH.*
+ */
+function setSearchType(type) {
+	_searchType = type;
+	const root = Navigation.getRoot && Navigation.getRoot();
+	const label = root && root.querySelector('.search-type .combo-label');
+	if (label) {
+		label.textContent = getWindowMessage([MSI.ALL, MSI.MAP, MSI.NPC, MSI.MOB][type]) || '';
+	}
+}
+
+/**
+ * Another window's search (the adventure guide's: searchText, then
+ * UpdateSearchResults, the first group's first entry selected and
+ * SelectNodeState), the window shown on the search
+ *
+ * @param {string} text
+ * @param {number} [searchType] SEARCH.*: what is looked for, whatever type
+ *  the player chose last (the client keeps that one, and so can find nothing)
+ * @return {boolean} whether an entry was found and is shown
+ */
+Navigation.searchFor = function searchFor(text, searchType) {
+	if (!this.__active) {
+		this.append();
+	}
+	this.show();
+	if (typeof searchType === 'number') {
+		setSearchType(searchType);
+	}
+	this.getRoot().querySelector('.search-input').value = text;
+	this.onSearch();
+	const found = !!_currentState;
+	_displayMode = DISPLAY.SEARCH;
+	applyLayout();
+	return found;
 };
 
 /**

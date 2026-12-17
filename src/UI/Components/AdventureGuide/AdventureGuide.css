@@ -1,0 +1,454 @@
+/*
+ * CUIAdventureGuide: 750x468, everything where its OnCreate and its pages'
+ * OnCreate put it. Text is the client's Gulim, which an English client draws
+ * in Arial. Colours are the client's COLORREF (0xBBGGRR) turned around.
+ */
+:host {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+#AdventureGuide {
+	position: relative;
+	width: 750px;
+	height: 468px;
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	color: black;
+	user-select: none;
+	overflow: hidden;
+}
+
+#AdventureGuide div,
+#AdventureGuide ui-button {
+	position: absolute;
+	box-sizing: border-box;
+}
+
+#AdventureGuide .background {
+	left: 0;
+	top: 0;
+	width: 750px;
+	height: 468px;
+	background-repeat: no-repeat;
+}
+
+/* CUITitleBar: 750x17, titlebar_left, titlebar_mid tiled, titlebar_right */
+#AdventureGuide .titlebar {
+	left: 0;
+	top: 0;
+	width: 750px;
+	height: 17px;
+}
+#AdventureGuide .titlebar .piece {
+	top: 0;
+	height: 17px;
+	background-repeat: repeat-x;
+}
+#AdventureGuide .titlebar .left {
+	left: 0;
+	width: 12px;
+}
+#AdventureGuide .titlebar .mid {
+	left: 12px;
+	width: 726px;
+}
+#AdventureGuide .titlebar .right {
+	left: 738px;
+	width: 12px;
+}
+#AdventureGuide .titlebar .base,
+#AdventureGuide .titlebar .close {
+	top: 3px;
+	width: 11px;
+	height: 11px;
+}
+#AdventureGuide .titlebar .base {
+	left: 3px;
+}
+#AdventureGuide .titlebar .close {
+	left: 736px;
+}
+/* the title at (18, 0), 100x17, centred in height, with a white shadow */
+#AdventureGuide .titlebar .title {
+	left: 18px;
+	top: 0;
+	width: 100px;
+	height: 17px;
+	padding-top: 1px;
+	line-height: 17px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-shadow: 1px 1px 0 #ffffff;
+}
+
+/* CUICharacterInfo at (1, 19), 161x41 */
+#AdventureGuide .character {
+	left: 1px;
+	top: 19px;
+	width: 161px;
+	height: 41px;
+}
+#AdventureGuide .character .job {
+	left: 10px;
+	top: 8px;
+	width: 25px;
+	height: 25px;
+	background-repeat: no-repeat;
+}
+/* static texts 12px tall at the top: GDI's glyphs sit 2px under a 12px
+   CSS line; 16px tall so that descenders are not cut as the client cuts them */
+#AdventureGuide .character .level,
+#AdventureGuide .character .job-level,
+#AdventureGuide .character .name,
+#AdventureGuide .monster .row .name,
+#AdventureGuide .item .row .name {
+	height: 16px;
+	padding-top: 2px;
+	line-height: 12px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-shadow: 1px 1px 0 #ffffff;
+}
+#AdventureGuide .character .level {
+	left: 46px;
+	top: 6px;
+	width: 50px;
+}
+#AdventureGuide .character .job-level {
+	left: 97px;
+	top: 6px;
+	width: 50px;
+}
+#AdventureGuide .character .name {
+	left: 45px;
+	top: 22px;
+	width: 100px;
+}
+
+/* the tab's title at (362, 28), 104x20, 14px bold, centred */
+#AdventureGuide .heading {
+	left: 362px;
+	top: 28px;
+	width: 104px;
+	height: 20px;
+	line-height: 20px;
+	text-align: center;
+	white-space: nowrap;
+	font-size: 14px;
+	font-weight: bold;
+	color: #1b2689;
+}
+
+#AdventureGuide .page {
+	left: 122px;
+	top: 81px;
+	width: 627px;
+	height: 387px;
+	display: none;
+}
+#AdventureGuide .page.shown {
+	display: block;
+}
+#AdventureGuide .page.intro {
+	left: 112px;
+	top: 63px;
+	width: 637px;
+	height: 373px;
+}
+#AdventureGuide .intro .banner {
+	left: 0;
+	top: 0;
+	width: 630px;
+	height: 216px;
+	background-repeat: no-repeat;
+}
+#AdventureGuide .intro .news {
+	left: 22px;
+	top: 27px;
+	width: 583px;
+	height: 162px;
+	background-repeat: no-repeat;
+}
+
+/* CUIListBoxEx: rows of rowHeight under the scroll position */
+#AdventureGuide .list {
+	overflow: hidden;
+}
+#AdventureGuide .list .rows {
+	left: 0;
+	top: 0;
+	width: 100%;
+}
+#AdventureGuide .row {
+	left: 0;
+	background-repeat: no-repeat;
+	overflow: hidden;
+}
+#AdventureGuide .intro .list {
+	left: 10px;
+	top: 207px;
+	width: 603px;
+	height: 166px;
+}
+#AdventureGuide .quest .list,
+#AdventureGuide .monster .list,
+#AdventureGuide .item .list {
+	left: 0;
+	top: 0;
+	width: 627px;
+	height: 355px;
+}
+#AdventureGuide .page .find,
+#AdventureGuide .page .move,
+#AdventureGuide .page .navi {
+	top: 363px;
+	width: 62px;
+	height: 20px;
+	display: none;
+}
+#AdventureGuide .page .find {
+	left: 471px;
+}
+#AdventureGuide .page .move,
+#AdventureGuide .page .navi {
+	left: 540px;
+}
+#AdventureGuide .page .shown {
+	display: block;
+}
+
+/* CUIStaticText and CUITextViewer in the rows */
+#AdventureGuide .text {
+	white-space: nowrap;
+	overflow: hidden;
+	line-height: 12px;
+}
+#AdventureGuide .viewer {
+	overflow: hidden;
+}
+/* moved down for the centred and bottom viewers (viewerObserver) */
+#AdventureGuide .viewer .content {
+	position: relative;
+	top: 0;
+	left: 0;
+	display: flex;
+	flex-direction: column;
+}
+/* lines 6px apart (CUITextViewer's lineSpacing), wrapped ones too: 21px
+   boxes, each 15px tall in the flow */
+#AdventureGuide .viewer .line {
+	position: relative;
+	top: 1px;
+	flex: none;
+	line-height: 21px;
+	margin: -3px 0;
+	overflow-wrap: anywhere;
+}
+#AdventureGuide .viewer .line + .line {
+	margin-top: 3px;
+}
+/* a link is drawn in the viewer's font, not bold; one that does not fit
+   what is left of the line starts the next (CCreateLineInfo::LayoutLink) */
+#AdventureGuide .viewer .ro-link {
+	display: inline-block;
+	max-width: 100%;
+	font-weight: normal;
+}
+#AdventureGuide .viewer .bold {
+	font-weight: bold;
+}
+/* UIItemImage, 25x25 at the bottom of its row; the rows of a line 6px
+   apart as the lines are (CCreateLineInfo::ArrangeLines) */
+#AdventureGuide .item-icon {
+	display: inline-block;
+	width: 25px;
+	height: 25px;
+	margin: 3px 0;
+	vertical-align: bottom;
+	background-repeat: no-repeat;
+}
+/* the line's 1px is for the glyphs only */
+#AdventureGuide .viewer .item-icon {
+	position: relative;
+	top: -1px;
+}
+
+/* the intro's rows (CUITabInfo), centred: GDI 1px under CSS */
+#AdventureGuide .intro .row .title {
+	left: 32px;
+	top: 1px;
+	width: 90px;
+	height: 44px;
+	line-height: 44px;
+	font-weight: bold;
+	color: #485a81;
+}
+#AdventureGuide .intro .row .desc {
+	left: 140px;
+	top: 1px;
+	width: 442px;
+	height: 44px;
+	line-height: 44px;
+	color: #5d432a;
+}
+
+/* CUIQuestInfo */
+#AdventureGuide .quest .row .stamp {
+	left: 250px;
+	top: 10px;
+	width: 85px;
+	height: 70px;
+	background-repeat: no-repeat;
+	display: none;
+}
+#AdventureGuide .quest .row .stamp.shown {
+	display: block;
+}
+#AdventureGuide .quest .row .titles {
+	left: 25px;
+	top: 13px;
+	width: 360px;
+	height: 57px;
+	padding: 5px 5px 5px 15px;
+}
+#AdventureGuide .quest .row .lines {
+	left: 400px;
+	top: 5px;
+	width: 200px;
+	height: 87px;
+	padding: 5px 5px 5px 15px;
+	font-weight: bold;
+}
+#AdventureGuide .quest .row .status {
+	left: 25px;
+	top: 73px;
+	width: 360px;
+	height: 13px;
+	padding: 0 3px 0 15px;
+}
+
+/* CUIMonsterInfo */
+#AdventureGuide .monster .row canvas {
+	position: absolute;
+	left: 16px;
+	top: 2px;
+	width: 124px;
+	height: 124px;
+}
+#AdventureGuide .monster .row .name {
+	left: 165px;
+	top: 19px;
+	width: 280px;
+	color: #526bce;
+	text-shadow: 1px 1px 0 #dedede;
+}
+#AdventureGuide .monster .row .details {
+	left: 165px;
+	top: 39px;
+	width: 288px;
+	height: 84px;
+}
+#AdventureGuide .monster .row .values,
+#AdventureGuide .item .row .sources {
+	left: 480px;
+	top: 5px;
+	width: 108px;
+	height: 118px;
+}
+
+/* CUIItemInfo */
+#AdventureGuide .item .row .picture {
+	left: 45px;
+	top: 14px;
+	width: 75px;
+	height: 100px;
+	background-repeat: no-repeat;
+}
+#AdventureGuide .item .row .name {
+	left: 165px;
+	top: 13px;
+	width: 280px;
+	font-weight: bold;
+	color: #526bce;
+}
+#AdventureGuide .item .row .description {
+	left: 165px;
+	top: 26px;
+	width: 173px;
+	height: 97px;
+}
+#AdventureGuide .item .row .options {
+	left: 338px;
+	top: 26px;
+	width: 115px;
+	height: 90px;
+}
+
+/* the tabs (CUIListBox<CUITab>) at (1, 63), 106x372, their items at x 8 */
+#AdventureGuide .tabs {
+	left: 1px;
+	top: 63px;
+	width: 106px;
+	height: 372px;
+	overflow: hidden;
+}
+#AdventureGuide .tabs .items {
+	left: 0;
+	top: 0;
+	width: 106px;
+}
+#AdventureGuide .tab {
+	position: relative !important;
+	margin-left: 8px;
+	width: 98px;
+	background-repeat: no-repeat;
+}
+/* centred: GDI 1px under CSS; a label wider than the tab is cut on both sides */
+#AdventureGuide .tab .label,
+#AdventureGuide .subtab .label {
+	left: 0;
+	top: 1px;
+	width: 98px;
+	display: flex;
+	justify-content: center;
+	white-space: nowrap;
+	overflow: hidden;
+	font-weight: bold;
+	color: #2c3c5f;
+}
+#AdventureGuide .tab > .label {
+	height: 40px;
+	line-height: 40px;
+}
+#AdventureGuide .tab .subtabs {
+	left: 0;
+	top: 40px;
+	width: 98px;
+	display: none;
+}
+#AdventureGuide .tab.open .subtabs {
+	display: block;
+}
+#AdventureGuide .subtab {
+	position: relative !important;
+	width: 98px;
+	height: 26px;
+	background-repeat: no-repeat;
+}
+#AdventureGuide .subtab .label {
+	height: 26px;
+	line-height: 26px;
+}
+#AdventureGuide .subtab .stamp {
+	left: 58px;
+	top: 0;
+	width: 40px;
+	height: 26px;
+	background-repeat: no-repeat;
+	display: none;
+}
+#AdventureGuide .subtab .stamp.shown {
+	display: block;
+}
