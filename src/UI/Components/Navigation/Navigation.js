@@ -850,6 +850,7 @@ function getNaviInfos() {
 	const tables = DB.getNaviTables();
 	const names = tables.names;
 	const key = [
+		tables.revision,
 		tables.maps.length,
 		tables.npcs.length,
 		tables.mobs.length,
@@ -1233,7 +1234,11 @@ function selectNodeState() {
 	const path = _paths[_selectedPath];
 	if (path && _selectedPathNode >= 0 && _selectedPathNode < path.length) {
 		_currentState = _states[path[_selectedPathNode]];
-		publishWorldMapSearchResult(legacyResultOf(_currentState), []);
+		// The world map marks every entry of the group, not only the one shown
+		publishWorldMapSearchResult(
+			legacyResultOf(_currentState),
+			path.map(index => legacyResultOf(_states[index])).filter(Boolean)
+		);
 		return true;
 	}
 	_currentState = null;
@@ -1348,7 +1353,12 @@ function initSearchType(root) {
 		_paths = selectNodePath(buildNodePaths(_states, _searchType), _states, _searchText);
 		_selectedPath = -1;
 		_selectedPathNode = -1;
+		// Nothing is chosen any more, so Find, Share and Move have no entry
+		// left to use (the client keeps its last one, which may no longer be listed)
+		_currentState = null;
+		publishWorldMapSearchResult(null);
 		renderSearchView();
+		Navigation.updateAirshipButton();
 	}
 }
 
@@ -1421,7 +1431,11 @@ function publishWorldMapSearchResult(result, allResults) {
 	}
 
 	if (result.type === 'MOB' && Array.isArray(result.spawns) && result.spawns.length) {
-		const targetSpawns = result.spawns.map(spawn => ({
+		const group = (Array.isArray(allResults) ? allResults : []).filter(
+			candidate => candidate && candidate.type === 'MOB' && candidate.id === result.id
+		);
+		const spawns = group.length ? group.flatMap(candidate => candidate.spawns || []) : result.spawns;
+		const targetSpawns = spawns.map(spawn => ({
 			mapName: normalizeMapName(spawn.mapName || result.mapName || ''),
 			amount: Number(spawn.amount) || 0,
 			rateLabel: spawn.rateLabel || getSpawnRateLabel(spawn.amount)
@@ -1462,12 +1476,14 @@ function publishWorldMapSearchResult(result, allResults) {
 	}
 
 	if (result.type === 'NPC') {
-		const npcEntries =
-			Array.isArray(result.spawns) && result.spawns.length
+		const groupNpcs = (Array.isArray(allResults) ? allResults : []).filter(
+			candidate => candidate && candidate.type === 'NPC'
+		);
+		const npcEntries = groupNpcs.length
+			? groupNpcs
+			: Array.isArray(result.spawns) && result.spawns.length
 				? result.spawns
-				: (Array.isArray(allResults) && allResults.length ? allResults : [result]).filter(
-						candidate => candidate && candidate.type === 'NPC'
-					);
+				: [result];
 		const seen = {};
 		const targetEntries = [];
 
@@ -2612,6 +2628,10 @@ Navigation.navigateTo = function navigateTo(options) {
 			const isMob = this.targetResult && this.targetResult.type === 'MOB';
 			printRouteResult(isMob ? ROUTE_RESULT.MOB_TO_MAP_SUCCESS : ROUTE_RESULT.MAP_TO_MAP_SUCCESS);
 		}
+		// CancelRoute: the map is reached, so the route ends and the search shows
+		// again; leaving the map later must not guide back to it
+		this.resetNavigationState({ keepSearch: true });
+		this.updateAirshipButton();
 		return;
 	}
 
