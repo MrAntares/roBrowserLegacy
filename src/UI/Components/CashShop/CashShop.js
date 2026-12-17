@@ -405,6 +405,11 @@ CashShop.loadCashShopBanner = function loadCashShopBanner() {
 
 CashShop.onKeyDown = function onKeyDown(event) {
 	if (this.isEditableFocused()) return;
+	// a field of another window (the probability table's search) keeps its Escape
+	const active = KEYS.getDeepActiveElement();
+	if (active && ((active.tagName && /input|select|textarea/i.test(active.tagName)) || active.isContentEditable)) {
+		return;
+	}
 	if ((event.which === KEYS.ESCAPE || event.key === 'Escape') && this._host && this._host.parentNode) {
 		const pkt = new PACKET.CZ.CASH_SHOP_CLOSE();
 		Network.sendPacket(pkt);

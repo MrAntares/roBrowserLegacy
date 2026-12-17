@@ -63,6 +63,10 @@ describe('besidePosition', () => {
 		expect(besidePosition(345, 150, { ...anchor, x: 10, width: 700 }, 1024, 768)).toEqual({ x: 679, y: 50 });
 		expect(besidePosition(345, 400, { ...anchor, y: 600 }, 1024, 768)).toEqual({ x: 380, y: 368 });
 	});
+	it('keeps a window taller or wider than the screen at its top left', () => {
+		expect(besidePosition(345, 455, anchor, 844, 390)).toEqual({ x: 380, y: 0 });
+		expect(besidePosition(900, 150, { ...anchor, x: 10, width: 700 }, 844, 390)).toEqual({ x: 0, y: 50 });
+	});
 });
 
 describe('Elemental Action', () => {
