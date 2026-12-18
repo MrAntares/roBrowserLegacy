@@ -275,6 +275,16 @@ Rodex.toggle = function toggle() {
 		Rodex.closeRodexBox();
 		this._host.style.display = 'none';
 	} else {
+		// not while the rune tablet is open (UIOpenMailBoxWnd)
+		const RuneSystem = UIManager.components.RuneSystem;
+		if (RuneSystem && RuneSystem.__active) {
+			ChatBox.addText(
+				DB.getClientMessage('MSI_RUNESYSTEM_DURING_CANNOT_OPEN_RODEX', 4054, ''),
+				ChatBox.TYPE.ERROR,
+				ChatBox.FILTER.PUBLIC_LOG
+			);
+			return;
+		}
 		Rodex.openRodexBox();
 		Rodex.append();
 		this._host.style.display = '';
