@@ -410,8 +410,10 @@ function UpdateBody(job) {
 
 		// Clean up action frames
 		if (objecttype !== this.objecttype) {
+			const prevTick = this.animation ? this.animation.tick : 0;
 			this.objecttype = objecttype;
 			EntityAction.call(this);
+			this.animation.tick = prevTick || Date.now();
 		}
 	}
 
