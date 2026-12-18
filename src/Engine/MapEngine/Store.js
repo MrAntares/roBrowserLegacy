@@ -24,7 +24,13 @@ import VendingReport from 'UI/Components/VendingReport/VendingReport.js';
 import VendingShop from 'UI/Components/VendingShop/VendingShop.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import ItemParamChange from 'UI/Components/ItemParamChange/ItemParamChange.js';
-import { purchaseResultMessage, sellResultMessage } from 'UI/Components/NpcStore/NpcStoreDeals.js';
+import {
+	formatMessage,
+	purchaseResultMessage,
+	sellResultMessage,
+	vendingResultMessage
+} from 'UI/Components/NpcStore/NpcStoreDeals.js';
+import UIManager from 'UI/UIManager.js';
 
 /**
  * Received items list to buy from cash npc
@@ -200,54 +206,35 @@ function onBuyResult(pkt) {
 }
 
 /**
- * Received the result of a purchase from a vendor
+ * Items of the last vendor's list, which the purchase result names by index
+ */
+let _lastVendingItems = [];
+
+/**
+ * Received the result of a purchase from a vendor (CGameMode::ReceiveEquipItemNotice):
+ * the windows already closed on Buy
  *
  * @param {object} pkt - PACKET_ZC_PC_PURCHASE_RESULT_FROMMC
  */
 function onVendingBuyResult(pkt) {
-	NpcStore.remove();
-
-	switch (pkt.result) {
-		case 0:
-			ChatBox.addText(DB.getMessage(54), ChatBox.TYPE.BLUE, ChatBox.FILTER.PUBLIC_LOG);
-			break; // success
-		case 1:
-			ChatBox.addText(DB.getMessage(55), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // zeny
-		case 2:
-			ChatBox.addText(DB.getMessage(56), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // overweight
-		case 4:
-			ChatBox.addText(DB.getMessage(230), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // out of stock
-		case 5:
-			ChatBox.addText(DB.getMessage(281), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // trade
-		// case 6: 6 = Because the store information was incorrect the item was not purchased.
-		case 7:
-			ChatBox.addText(DB.getMessage(1797), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // no sale information
-		case 11:
-			ChatBox.addText(DB.getMessage(3554), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // Exchange failed
-		case 12:
-			ChatBox.addText(DB.getMessage(3555), ChatBox.TYPE.BLUE, ChatBox.FILTER.PUBLIC_LOG);
-			break; // Exchange successfuly completed
-		case 13:
-			ChatBox.addText(DB.getMessage(3557), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // The item has been sold and out of stock
-		case 14:
-			ChatBox.addText(DB.getMessage(3556), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // Not enough items to exchange
-		default:
-			ChatBox.addText(DB.getMessage(57), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // deal failed
+	const item = _lastVendingItems.find(entry => entry.index === pkt.index);
+	const message = vendingResultMessage(pkt.result, !!item, pkt.curcount);
+	if (!message) {
+		return;
 	}
 
-	if (NpcStore.getCurrentType() >= 4 && NpcStore.getCurrentType() != NpcStore.Type.CASH_SHOP) {
-		// Marketshop && Barter
-		NpcStore.closeStore();
-	}
+	const values = message.args.map(arg => {
+		if (arg === 'name') {
+			return DB.getItemName(item);
+		}
+		return typeof arg === 'object' ? DB.getMessage(arg.message) : arg;
+	});
+	ChatBox.addText(
+		formatMessage(DB.getMessage(message.id), values),
+		ChatBox.TYPE.ERROR,
+		ChatBox.FILTER.PUBLIC_LOG,
+		message.color || undefined
+	);
 }
 
 /**
@@ -356,6 +343,7 @@ function onSellResult(pkt) {
 function onVendingStoreList(_pkt) {
 	NpcStore.append();
 	NpcStore.setType(NpcStore.Type.VENDING_STORE);
+	_lastVendingItems = _pkt.itemList.map(item => ({ ...item, IsIdentified: true }));
 	NpcStore.setList(_pkt.itemList);
 
 	// Get seller name
@@ -366,6 +354,11 @@ function onVendingStoreList(_pkt) {
 	NpcStore.onSubmit = function (itemList) {
 		NpcStore.setClosePacketSent(true);
 		NpcStore.remove();
+
+		// An empty cart closes the windows and sends nothing
+		if (!itemList.length) {
+			return;
+		}
 
 		let pkt;
 
@@ -410,8 +403,20 @@ function onBuyingStoreList(_pkt) {
 
 	// Bying items
 	NpcStore.onSubmit = function (itemList) {
+		// More than the buyer can pay: a message box, and the windows stay
+		const total = itemList.reduce((sum, item) => sum + item.price * item.count, 0);
+		if (total > _pkt.limitZeny) {
+			UIManager.showMessageBox(DB.getMessage(1740), 'ok');
+			return false;
+		}
+
 		NpcStore.setClosePacketSent(true);
 		NpcStore.remove();
+
+		// An empty cart closes the windows and sends nothing
+		if (!itemList.length) {
+			return true;
+		}
 
 		const pkt = new PACKET.CZ.REQ_TRADE_BUYING_STORE();
 		pkt.UniqueID = _pkt.UniqueID;

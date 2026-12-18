@@ -27,7 +27,7 @@ import Inventory from 'UI/Components/Inventory/Inventory.js';
 import { InventoryItemTransferPriority } from 'UI/Components/Inventory/InventoryItemTransfer.js';
 import ItemParamChange from 'UI/Components/ItemParamChange/ItemParamChange.js';
 import { itemNameLines, itemNameWidth, vendingNameWidth } from './NpcStoreRows.js';
-import { MAX_PURCHASE_COUNT, isOneEach, purchaseDrop } from './NpcStoreDeals.js';
+import { MAX_PURCHASE_COUNT, isOneEach, merchantDrop, purchaseDrop } from './NpcStoreDeals.js';
 import htmlText from './NpcStore.html?raw';
 import cssText from './NpcStore.css?raw';
 
@@ -593,7 +593,10 @@ NpcStore.submit = function submit() {
 		return;
 	}
 
-	NpcStore.onSubmit(output);
+	// onSubmit returns false to keep the windows and the cart (a check failed)
+	if (NpcStore.onSubmit(output) === false) {
+		return;
+	}
 
 	const root = NpcStore.getRoot();
 	const outputContent = root.querySelector('.OutputWindow .content');
@@ -818,7 +821,8 @@ function addItem(content, item) {
 		const buyingClass = _type === NpcStore.Type.BUYING_STORE ? ' amountBuying' : '';
 		amountText = _type === NpcStore.Type.BUYING_STORE ? ' ea.' : '';
 		const html =
-			`<div class="item" draggable="true" data-index="${item.index}">` +
+			// A buying store's wanted list is only to look at: nothing drags from it
+			`<div class="item" draggable="${!(_type === NpcStore.Type.BUYING_STORE && content.closest('.InputWindow'))}" data-index="${item.index}">` +
 			`<div class="icon"></div>` +
 			`<div class="amount${buyingClass}${wideCount(item.count)}">` +
 			(isFinite(item.count) ? item.count : _type === NpcStore.Type.BUYING_STORE ? 0 : '') +
@@ -1035,9 +1039,34 @@ const transferItem = (function () {
 			count = deal.count;
 		}
 
+		if (isAdding && (_type === NpcStore.Type.VENDING_STORE || _type === NpcStore.Type.BUYING_STORE)) {
+			const buyingStore = _type === NpcStore.Type.BUYING_STORE;
+			const deal = merchantDrop({
+				buyingStore,
+				requested: count,
+				inCart: outputItem.count,
+				limit: buyingStore ? inputItem.maxCount : inputItem.count,
+				price: inputItem.price,
+				pending: NpcStore.calculateCost(),
+				zeny: Session.zeny
+			});
+			deal.messages.forEach(message => {
+				const text = DB.getMessage(message.id);
+				ChatBox.addText(
+					'value' in message ? text.replace('%d', message.value) : text,
+					ChatBox.TYPE.ERROR,
+					ChatBox.FILTER.PUBLIC_LOG
+				);
+			});
+			if (!deal.count) {
+				return;
+			}
+			count = deal.count;
+		}
+
 		if (isAdding) {
 			if (
-				(_type === NpcStore.Type.VENDING_STORE || _type === NpcStore.Type.MARKETSHOP) &&
+				_type === NpcStore.Type.MARKETSHOP &&
 				NpcStore.calculateCost() + (inputItem.discountprice || inputItem.price) * count > Session.zeny
 			) {
 				ChatBox.addText(DB.getMessage(55), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
@@ -1085,11 +1114,6 @@ const transferItem = (function () {
 				addItem(fromContent, tmpItem);
 				addItem(toContent, outputItem);
 			}
-
-			if (typeof outputItem.maxCount !== 'undefined' && outputItem.count > outputItem.maxCount) {
-				const text = DB.getMessage(1739).replace('%d', outputItem.maxCount);
-				ChatBox.addText(text, ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			}
 		} else {
 			count = Math.min(count, outputItem.count);
 			if (!count) {
@@ -1135,20 +1159,26 @@ function requestMoveItem(index, fromContent, toContent, isAdding, transferAll = 
 	const isStackable = !isOneEach(item.type);
 
 	if (isAdding) {
-		// The buy list drags one: the quantity window starts at 1 (UIItemShopWnd)
-		count = _type === NpcStore.Type.BUY ? 1 : isFinite(_input[index].count) ? _input[index].count : 1;
+		// The buy list and a vendor's list drag one: the quantity window starts at 1
+		count =
+			_type === NpcStore.Type.BUY || _type === NpcStore.Type.VENDING_STORE
+				? 1
+				: isFinite(_input[index].count)
+					? _input[index].count
+					: 1;
 	} else {
 		count = _output[index].count;
 	}
 
-	// A second copy of an equipment is refused in transferItem (MSI_EQUIPITEM_OLNY_ONE)
-	if (_type === NpcStore.Type.VENDING_STORE && !isStackable && isAdding) {
-		if (toContent.querySelector(`.item[data-index="${item.index}"]`)) {
-			return false;
-		}
+	// A second copy of an equipment is refused: MSI_EQUIPITEM_OLNY_ONE (for the NPC buy list, in transferItem)
+	if (_type === NpcStore.Type.VENDING_STORE && !isStackable && isAdding && _output[index].count) {
+		ChatBox.addText(DB.getMessage(119), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
+		return false;
 	}
 
-	if (transferAll || item.count === 1 || (_type === NpcStore.Type.SELL && _preferences.select_all) || !isStackable) {
+	// A vendor's item always asks a quantity, even the last one of a stack
+	const single = item.count === 1 && !(_type === NpcStore.Type.VENDING_STORE && isAdding);
+	if (transferAll || single || (_type === NpcStore.Type.SELL && _preferences.select_all) || !isStackable) {
 		transferItem(fromContent, toContent, isAdding, index, isFinite(item.count) ? item.count : 1);
 		return false;
 	}
@@ -1218,6 +1248,11 @@ function onDrop(event) {
 		return false;
 	}
 
+	// Items to sell go back to the player's own list, never onto the buyer's wanted list
+	if (_type === NpcStore.Type.BUYING_STORE && this.classList.contains('InputWindow')) {
+		return false;
+	}
+
 	const root = NpcStore.getRoot();
 	const from = root.querySelector('.' + data.container + ' .content');
 	const to = this.querySelector('.content');
@@ -1267,7 +1302,10 @@ function onItemSelected() {
 	let from, to;
 
 	if (
-		(_type === NpcStore.Type.BUY || _type === NpcStore.Type.CASH_SHOP || _type === NpcStore.Type.VENDING_STORE) &&
+		(_type === NpcStore.Type.BUY ||
+			_type === NpcStore.Type.CASH_SHOP ||
+			_type === NpcStore.Type.VENDING_STORE ||
+			_type === NpcStore.Type.BUYING_STORE) &&
 		!Session.isTouchDevice
 	) {
 		return;
