@@ -173277,10 +173277,7 @@ var init_PacketStructure = __esmMin((() => {
 			};
 			achievement.ach_id = fp.readLong();
 			achievement.completed = fp.readUChar();
-			for (let j = 0; j < 10; j++) {
-				const objective_id = fp.readLong();
-				if (objective_id > 0) achievement.objective.push(objective_id);
-			}
+			for (let j = 0; j < 10; j++) achievement.objective.push(fp.readLong());
 			achievement.completed_at = fp.readLong();
 			achievement.reward = fp.readUChar();
 			if (achievement.ach_id > 0) this.ach_list.push(achievement);
@@ -173302,10 +173299,7 @@ var init_PacketStructure = __esmMin((() => {
 		};
 		achievement.ach_id = fp.readLong();
 		achievement.completed = fp.readUChar();
-		for (let j = 0; j < 10; j++) {
-			const objective_id = fp.readLong();
-			if (objective_id > 0) achievement.objective.push(objective_id);
-		}
+		for (let j = 0; j < 10; j++) achievement.objective.push(fp.readLong());
 		achievement.completed_at = fp.readLong();
 		achievement.reward = fp.readUChar();
 		if (achievement.ach_id > 0) this.ach_list.push(achievement);
@@ -214042,7 +214036,7 @@ function onClose$8(e) {
 	} catch (_error) {}
 	_BOOK_INFORMATION["book_open"] = false;
 	_BOOK_INFORMATION.save();
-	if (_preferences$45.show) MakeReadBook.onRemove();
+	if (_preferences$44.show) MakeReadBook.onRemove();
 }
 function page() {
 	const root = MakeReadBook.getRoot();
@@ -214062,7 +214056,7 @@ function adjustButtons$1() {
 	const prevBtn = root.querySelector(".previous_btn");
 	if (prevBtn) prevBtn.disabled = _BOOK_INFORMATION["pagesize"] <= 1 || _BOOK_INFORMATION["page"] == 0;
 }
-var sleepNow, MakeReadBook, _BOOK_INFORMATION, _preferences$45, MakeReadBook_default;
+var sleepNow, MakeReadBook, _BOOK_INFORMATION, _preferences$44, MakeReadBook_default;
 var init_MakeReadBook = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -214094,7 +214088,7 @@ var init_MakeReadBook = __esmMin((() => {
 	* Store MakeReadBook items
 	*/
 	MakeReadBook.list = [];
-	_preferences$45 = Preferences.get("MakeReadBook", {
+	_preferences$44 = Preferences.get("MakeReadBook", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -214235,7 +214229,7 @@ var init_MakeReadBook = __esmMin((() => {
 		});
 	};
 	MakeReadBook.highlighter = async function highlighter() {
-		if (_preferences$45.show) onClose$8();
+		if (_preferences$44.show) onClose$8();
 		let index = _BOOK_INFORMATION["bookmark_activated"] ? _BOOK_INFORMATION["bookmark_activated_page"] : 0;
 		let newText = "";
 		for (; index < _BOOK_INFORMATION["contents"].length; index++) newText = newText + "\n" + _BOOK_INFORMATION["contents"][index];
@@ -214246,12 +214240,12 @@ var init_MakeReadBook = __esmMin((() => {
 	*/
 	MakeReadBook.onAppend = function OnAppend() {
 		this._host.style.display = "";
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$45.y), Renderer.height - 455)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$45.x), Renderer.width - 555)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$44.y), Renderer.height - 455)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$44.x), Renderer.width - 555)}px`;
 		_BOOK_INFORMATION["book_open"] = true;
 		_BOOK_INFORMATION.save();
-		_preferences$45.show = true;
-		_preferences$45.save();
+		_preferences$44.show = true;
+		_preferences$44.save();
 		const root = MakeReadBook.getRoot();
 		this.draggable(root.querySelector(".titlebar"));
 	};
@@ -214260,19 +214254,19 @@ var init_MakeReadBook = __esmMin((() => {
 	*/
 	MakeReadBook.onRemove = function OnRemove() {
 		try {
-			if (_preferences$45.show) this._host.style.display = "none";
-			_preferences$45.show = this._host.style.display !== "none";
-			_preferences$45.reduce = false;
-			_preferences$45.y = parseInt(this._host.style.top, 10) || 0;
-			_preferences$45.x = parseInt(this._host.style.left, 10) || 0;
-			_preferences$45.magnet_top = this.magnet.TOP;
-			_preferences$45.magnet_bottom = this.magnet.BOTTOM;
-			_preferences$45.magnet_left = this.magnet.LEFT;
-			_preferences$45.magnet_right = this.magnet.RIGHT;
-			_preferences$45.save();
+			if (_preferences$44.show) this._host.style.display = "none";
+			_preferences$44.show = this._host.style.display !== "none";
+			_preferences$44.reduce = false;
+			_preferences$44.y = parseInt(this._host.style.top, 10) || 0;
+			_preferences$44.x = parseInt(this._host.style.left, 10) || 0;
+			_preferences$44.magnet_top = this.magnet.TOP;
+			_preferences$44.magnet_bottom = this.magnet.BOTTOM;
+			_preferences$44.magnet_left = this.magnet.LEFT;
+			_preferences$44.magnet_right = this.magnet.RIGHT;
+			_preferences$44.save();
 		} catch (_error) {
-			_preferences$45.show = false;
-			_preferences$45.save();
+			_preferences$44.show = false;
+			_preferences$44.save();
 		}
 	};
 	/**
@@ -224575,15 +224569,15 @@ var init_NavigationFootstep = __esmMin((() => {
 	NavigationFootstep.renderBeforeEntities = true;
 }));
 // src/UI/Components/Navigation/NaviScrollBar.js
-function getImage(key) {
-	if (!_images$4[key]) {
+function getImage$1(key) {
+	if (!_images$5[key]) {
 		const image = new Image();
-		_images$4[key] = image;
-		Client.loadFile(DB.INTERFACE_PATH + IMAGE_FILES[key], (uri) => {
+		_images$5[key] = image;
+		Client.loadFile(DB.INTERFACE_PATH + IMAGE_FILES$1[key], (uri) => {
 			if (typeof uri === "string") image.src = uri;
 		});
 	}
-	return _images$4[key];
+	return _images$5[key];
 }
 /**
 * UIListBox_NaviSearch::Refresh: the scroll range of a list
@@ -224624,12 +224618,12 @@ function naviThumbOffset(height, range, position) {
 */
 function naviScrollPart(height, range, position, y) {
 	if (!range.maximum || y < 0 || y >= height) return -1;
-	if (y < 7) return PART.UP;
+	if (y < 7) return PART$1.UP;
 	const offset = naviThumbOffset(height, range, position);
-	if (y < 7 + offset) return PART.UP_PAGE;
-	if (y < 7 + naviThumbLength(height, range) + offset) return PART.THUMB;
-	if (y < height - 7) return PART.DOWN_PAGE;
-	return PART.DOWN;
+	if (y < 7 + offset) return PART$1.UP_PAGE;
+	if (y < 7 + naviThumbLength(height, range) + offset) return PART$1.THUMB;
+	if (y < height - 7) return PART$1.DOWN_PAGE;
+	return PART$1.DOWN;
 }
 /**
 * UIListBox::SendMsg(UM_SCROLLVERT / PAGEUP / PAGEDOWN): the new top row
@@ -224652,13 +224646,13 @@ function naviScrollTop(top, kind, value, height, count, lineHeight = 16) {
 /**
 * UIScrollBar_Navi::Paint: the track tiles, the arrows, then the thumb's three pieces
 */
-function paint$3(canvas, range, position) {
+function paint$4(canvas, range, position) {
 	const ctx = canvas.getContext("2d");
 	const height = canvas.height;
 	ctx.clearRect(0, 0, canvas.width, height);
 	if (!range.maximum) return;
 	const image = (key) => {
-		const img = getImage(key);
+		const img = getImage$1(key);
 		return img.complete && img.naturalWidth ? img : null;
 	};
 	const draw = (key, y) => {
@@ -224722,7 +224716,7 @@ function attachNaviScrollBar(list, lineHeight = 16) {
 		canvas.style.left = left + width - 7 + "px";
 		canvas.style.top = listTop + "px";
 		canvas.style.pointerEvents = range.maximum ? "auto" : "none";
-		paint$3(canvas, range, top);
+		paint$4(canvas, range, top);
 	}
 	function scroll(kind, value) {
 		const previous = top;
@@ -224730,8 +224724,8 @@ function attachNaviScrollBar(list, lineHeight = 16) {
 		if (top !== previous) refresh();
 		return top - previous;
 	}
-	Object.keys(IMAGE_FILES).forEach((key) => {
-		const image = getImage(key);
+	Object.keys(IMAGE_FILES$1).forEach((key) => {
+		const image = getImage$1(key);
 		if (!image.complete || !image.naturalWidth) image.addEventListener("load", refresh, { once: true });
 	});
 	const onWheel = (event) => {
@@ -224760,13 +224754,13 @@ function attachNaviScrollBar(list, lineHeight = 16) {
 		event.stopPropagation();
 		const y = event.clientY - canvas.getBoundingClientRect().top;
 		switch (naviScrollPart(height(), range, top, y)) {
-			case PART.UP:
+			case PART$1.UP:
 				scroll("line", -1);
 				break;
-			case PART.UP_PAGE:
+			case PART$1.UP_PAGE:
 				scroll("pageUp", 0);
 				break;
-			case PART.THUMB:
+			case PART$1.THUMB:
 				drag = {
 					pressY: y,
 					amount: 0
@@ -224774,10 +224768,10 @@ function attachNaviScrollBar(list, lineHeight = 16) {
 				window.addEventListener("mousemove", onMove);
 				window.addEventListener("mouseup", onUp);
 				break;
-			case PART.DOWN_PAGE:
+			case PART$1.DOWN_PAGE:
 				scroll("pageDown", 0);
 				break;
-			case PART.DOWN: scroll("line", 1);
+			case PART$1.DOWN: scroll("line", 1);
 		}
 	});
 	return {
@@ -224789,18 +224783,18 @@ function attachNaviScrollBar(list, lineHeight = 16) {
 		top: () => top
 	};
 }
-var PART, IMAGE_FILES, _images$4;
+var PART$1, IMAGE_FILES$1, _images$5;
 var init_NaviScrollBar = __esmMin((() => {
 	init_Client();
 	init_DBManager();
-	PART = {
+	PART$1 = {
 		UP: 0,
 		UP_PAGE: 1,
 		THUMB: 2,
 		DOWN_PAGE: 3,
 		DOWN: 4
 	};
-	IMAGE_FILES = {
+	IMAGE_FILES$1 = {
 		up: "navigation_interface3/Navi_scroll_up.bmp",
 		middle: "navigation_interface3/Navi_scroll_mid.bmp",
 		down: "navigation_interface3/Navi_scroll_down.bmp",
@@ -224808,7 +224802,7 @@ var init_NaviScrollBar = __esmMin((() => {
 		thumbMiddle: "navigation_interface3/Navi_bar_mid.bmp",
 		thumbDown: "navigation_interface3/Navi_bar_down.bmp"
 	};
-	_images$4 = {};
+	_images$5 = {};
 }));
 // src/UI/Components/Navigation/Navigation.html?raw
 var Navigation_default$2;
@@ -226270,11 +226264,11 @@ function objectName(state) {
 function mobGrade(mob, getMessage) {
 	const count = mobCount(mob);
 	if (count <= 0) return "";
-	let message = MSI$19.NUM1 + 4;
-	if (count > 99) message = MSI$19.NUM1;
-	else if (count > 49) message = MSI$19.NUM1 + 1;
-	else if (count >= 20) message = MSI$19.NUM1 + 2;
-	else if (count >= 5) message = MSI$19.NUM1 + 3;
+	let message = MSI$20.NUM1 + 4;
+	if (count > 99) message = MSI$20.NUM1;
+	else if (count > 49) message = MSI$20.NUM1 + 1;
+	else if (count >= 20) message = MSI$20.NUM1 + 2;
+	else if (count >= 5) message = MSI$20.NUM1 + 3;
 	return " (" + getMessage(message) + ")";
 }
 /**
@@ -226338,11 +226332,11 @@ function mobAttributeLines(mob, getMessage) {
 	const attributes = mob.y;
 	const property = attributes >>> 16 & 255;
 	const element = property % 10;
-	const lines = [{ text: formatNumber$1(getMessage(ELEMENT_MESSAGE[element] || MSI$19.PROPERTY0), Math.floor(property / 20)) }, { text: getMessage(RACE_MESSAGE[attributes & 255] || MSI$19.RACE0) }];
+	const lines = [{ text: formatNumber$1(getMessage(ELEMENT_MESSAGE[element] || MSI$20.PROPERTY0), Math.floor(property / 20)) }, { text: getMessage(RACE_MESSAGE[attributes & 255] || MSI$20.RACE0) }];
 	const size = attributes & 65280;
-	lines.push({ text: getMessage(size === 256 ? MSI$19.SCALE1 : size === 512 ? MSI$19.SCALE1 + 1 : MSI$19.SCALE1 + 2) });
+	lines.push({ text: getMessage(size === 256 ? MSI$20.SCALE1 : size === 512 ? MSI$20.SCALE1 + 1 : MSI$20.SCALE1 + 2) });
 	if (mob.type === 301) lines.push({
-		text: getMessage(MSI$19.BOSS),
+		text: getMessage(MSI$20.BOSS),
 		boss: true
 	});
 	return lines;
@@ -226454,7 +226448,7 @@ function routeTexts(route) {
 	return {
 		destinationTitle: title(shown.map),
 		destinationText: cellText(shown, " "),
-		routeText: hasCell ? "[" + getMessage(MSI$19.DESTINATION) + "] -> " + cellText(target, " ") : "[" + getMessage(MSI$19.DESTINATION) + "] " + target.map,
+		routeText: hasCell ? "[" + getMessage(MSI$20.DESTINATION) + "] -> " + cellText(target, " ") : "[" + getMessage(MSI$20.DESTINATION) + "] " + target.map,
 		selectedNodeText: cellText(shown, " ") + "...",
 		subDestinationText: hasCell ? ">." + cellText(target, " ") : ">." + target.map
 	};
@@ -226571,7 +226565,7 @@ function arrivalCell(target) {
 function isAtCell(position, cell) {
 	return !!cell && Math.abs(position.x - cell.x) <= 1 && Math.abs(position.y - cell.y) <= 1;
 }
-var TARGET$3, SEARCH, MSI$19, ROUTE_RESULT, MAP_ONLY_CELL, ROUTE_SCALE, ELEMENT_MESSAGE, RACE_MESSAGE;
+var TARGET$3, SEARCH, MSI$20, ROUTE_RESULT, MAP_ONLY_CELL, ROUTE_SCALE, ELEMENT_MESSAGE, RACE_MESSAGE;
 var init_NavigationWindowModel = __esmMin((() => {
 	TARGET$3 = {
 		CELL: 0,
@@ -226585,7 +226579,7 @@ var init_NavigationWindowModel = __esmMin((() => {
 		NPC: 2,
 		MOB: 3
 	};
-	MSI$19 = {
+	MSI$20 = {
 		NAVI: 2221,
 		BOSS: 2230,
 		GOEXIT: 2239,
@@ -226616,26 +226610,26 @@ var init_NavigationWindowModel = __esmMin((() => {
 	MAP_ONLY_CELL = 1e3;
 	ROUTE_SCALE = 2.078125;
 	ELEMENT_MESSAGE = {
-		1: MSI$19.PROPERTY1,
-		2: MSI$19.PROPERTY1 + 1,
-		3: MSI$19.PROPERTY1 + 2,
-		4: MSI$19.PROPERTY1 + 3,
-		5: MSI$19.PROPERTY1 + 4,
-		6: MSI$19.PROPERTY1 + 5,
-		7: MSI$19.PROPERTY1 + 6,
-		8: MSI$19.PROPERTY1 + 7,
-		9: MSI$19.PROPERTY1 + 8
+		1: MSI$20.PROPERTY1,
+		2: MSI$20.PROPERTY1 + 1,
+		3: MSI$20.PROPERTY1 + 2,
+		4: MSI$20.PROPERTY1 + 3,
+		5: MSI$20.PROPERTY1 + 4,
+		6: MSI$20.PROPERTY1 + 5,
+		7: MSI$20.PROPERTY1 + 6,
+		8: MSI$20.PROPERTY1 + 7,
+		9: MSI$20.PROPERTY1 + 8
 	};
 	RACE_MESSAGE = {
-		1: MSI$19.RACE1,
-		2: MSI$19.RACE1 + 1,
-		3: MSI$19.RACE1 + 2,
-		4: MSI$19.RACE1 + 3,
-		5: MSI$19.RACE1 + 4,
-		6: MSI$19.RACE1 + 5,
-		7: MSI$19.RACE1 + 6,
-		8: MSI$19.RACE1 + 7,
-		9: MSI$19.RACE1 + 8
+		1: MSI$20.RACE1,
+		2: MSI$20.RACE1 + 1,
+		3: MSI$20.RACE1 + 2,
+		4: MSI$20.RACE1 + 3,
+		5: MSI$20.RACE1 + 4,
+		6: MSI$20.RACE1 + 5,
+		7: MSI$20.RACE1 + 6,
+		8: MSI$20.RACE1 + 7,
+		9: MSI$20.RACE1 + 8
 	};
 }));
 // src/UI/Components/Navigation/Navigation.js
@@ -227229,7 +227223,7 @@ function renderSearchView() {
 	const root = Navigation.getRoot && Navigation.getRoot();
 	if (!root) return;
 	const summary = root.querySelector(".summary");
-	summary.textContent = _searchText ? formatNumber$1(getWindowMessage(MSI$19.SEARCH_02, "Search result[%d]"), _paths.length) : getWindowMessage(MSI$19.SEARCH_01, "Search result");
+	summary.textContent = _searchText ? formatNumber$1(getWindowMessage(MSI$20.SEARCH_02, "Search result[%d]"), _paths.length) : getWindowMessage(MSI$20.SEARCH_01, "Search result");
 	fillNaviList(root.querySelector(".road-list"), routeGroupRows(_paths, _states), _selectedPath, (index) => {
 		selectRoute(index);
 	});
@@ -227415,10 +227409,10 @@ function initSearchType(root) {
 	const label = combo.querySelector(".combo-label");
 	const list = combo.querySelector(".combo-list");
 	const options = [
-		MSI$19.ALL,
-		MSI$19.MAP,
-		MSI$19.NPC,
-		MSI$19.MOB
+		MSI$20.ALL,
+		MSI$20.MAP,
+		MSI$20.NPC,
+		MSI$20.MOB
 	].map((id) => getWindowMessage(id));
 	list.textContent = "";
 	options.forEach((text, index) => {
@@ -227808,10 +227802,10 @@ function setSearchType(type) {
 	const root = Navigation.getRoot && Navigation.getRoot();
 	const label = root && root.querySelector(".search-type .combo-label");
 	if (label) label.textContent = getWindowMessage([
-		MSI$19.ALL,
-		MSI$19.MAP,
-		MSI$19.NPC,
-		MSI$19.MOB
+		MSI$20.ALL,
+		MSI$20.MAP,
+		MSI$20.NPC,
+		MSI$20.MOB
 	][type]) || "";
 }
 var PRIVATE_AIRSHIP_PACKETVER, Navigation, TRANSPARENT_PIXEL, NAV_WINDOW_WIDTH, NAV_WINDOW_HEIGHT, NAV_MINIMIZED_WIDTH, NAV_MINIMIZED_HEIGHT, NAV_CLAMP_MINIMIZED_WIDTH, DISPLAY, MSI_WINDOW, NAVI_ICON_FILES, _spritePreviewCache, SPRITE_BOX, SPRITE_INTERVAL, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y, SPRITE_2D_LIFT, _map, _ctx$1, _path, _pathUpdateLock, _pathFindingWorker, _mapData, _targetData, _finalTargetData, _pendingSameMapResult, _replayTarget, _selectedRoadIconIndex, _documentClickHandler, _isMinimized, _loadingMapName, _navigationFootstepOwnerAID, _navigationFootstepEffectID, _navigationFootstepKey, _navigationFootstepMap, _navigationFootstepMarkers, _lastPublishedNavigationRouteKey, _currentSegmentRequestKey, _pendingSegmentRequestKey, _navigationBacktrackRecalculateTick, _navigationBacktrackRecalculateThrottle, _displayMode, _searchType$1, _searchText, _naviInfos, _naviInfosKey, _states, _paths, _selectedPath, _selectedPathNode, _currentState, _routeCtx, _closePrompt, _allowServices, _interfaceImages, _previewMapImage, _previewMapName, WALK_NAV_LINK_TYPES, SERVICE_NAV_LINK_TYPES, Navigation_default;
@@ -227950,7 +227944,7 @@ var init_Navigation = __esmMin((() => {
 		routeCanvas.height = NAV_WINDOW_HEIGHT;
 		_routeCtx = routeCanvas.getContext("2d");
 		root.querySelector(".route-view").appendChild(routeCanvas);
-		const title = getWindowMessage(MSI$19.NAVI, "Navigation");
+		const title = getWindowMessage(MSI$20.NAVI, "Navigation");
 		root.querySelector(".titlebar .title").textContent = title;
 		root.querySelector(".mini-title").textContent = title;
 		const bind = (selector, handler, tip) => {
@@ -228662,7 +228656,7 @@ var init_Navigation = __esmMin((() => {
 	Navigation.onClose = function onClose() {
 		if (_finalTargetData && _displayMode === DISPLAY.ROUTE) {
 			if (_closePrompt) return;
-			_closePrompt = UIManager.showPromptBox(getWindowMessage(MSI$19.GOEXIT, "Do you want to end navigation?"), "ok", "cancel", () => {
+			_closePrompt = UIManager.showPromptBox(getWindowMessage(MSI$20.GOEXIT, "Do you want to end navigation?"), "ok", "cancel", () => {
 				_closePrompt = null;
 				this.resetNavigationState({ keepSearch: true });
 				_displayMode = DISPLAY.SEARCH;
@@ -229756,7 +229750,7 @@ function onClose$7() {
 	hideTooltip();
 	WorldMap._host.style.display = "none";
 }
-var WorldMap, _preferences$44, _partyMembersByMap, _hoveredSection, _activeWorldMapData, _navigationRoute, _routeListenerAttached, _worldRouteIconURI, C_TITLEBARHEIGHT, C_BASEWIDTH, C_BASEHEIGHT, C_ASPECTX, C_ASPECTY, WorldMap_default;
+var WorldMap, _preferences$43, _partyMembersByMap, _hoveredSection, _activeWorldMapData, _navigationRoute, _routeListenerAttached, _worldRouteIconURI, C_TITLEBARHEIGHT, C_BASEWIDTH, C_BASEHEIGHT, C_ASPECTX, C_ASPECTY, WorldMap_default;
 var init_WorldMap = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -229779,7 +229773,7 @@ var init_WorldMap = __esmMin((() => {
 	WorldMap = new GUIComponent("WorldMap", WorldMap_default$1);
 	WorldMap.responsiveMode = "fixed";
 	WorldMap.render = () => WorldMap_default$2;
-	_preferences$44 = Preferences.get("WorldMap", {
+	_preferences$43 = Preferences.get("WorldMap", {
 		x: 0,
 		y: 0,
 		width: window.innerWidth,
@@ -229827,7 +229821,7 @@ var init_WorldMap = __esmMin((() => {
 			document.addEventListener("roBrowserNavigationRouteChanged", onNavigationRouteChanged);
 			_routeListenerAttached = true;
 		}
-		if (!_preferences$44.show) this._host.style.display = "none";
+		if (!_preferences$43.show) this._host.style.display = "none";
 		this.settings = {
 			episode: 98,
 			add: [],
@@ -229857,12 +229851,12 @@ var init_WorldMap = __esmMin((() => {
 		_navigationRoute = null;
 		clearWorldMapServiceState();
 		hideTooltip();
-		_preferences$44.show = this._host.style.display !== "none";
-		_preferences$44.y = 0;
-		_preferences$44.x = 0;
-		_preferences$44.width = 0;
-		_preferences$44.height = 0;
-		_preferences$44.save();
+		_preferences$43.show = this._host.style.display !== "none";
+		_preferences$43.y = 0;
+		_preferences$43.x = 0;
+		_preferences$43.width = 0;
+		_preferences$43.height = 0;
+		_preferences$43.save();
 	};
 	/**
 	* Show/Hide UI
@@ -230604,7 +230598,7 @@ function initResizable(instance) {
 		window.addEventListener("mouseup", stopResize);
 	});
 }
-var WhisperBox, _preferences$43;
+var WhisperBox, _preferences$42;
 var init_WhisperBox = __esmMin((() => {
 	init_DBManager();
 	init_UIManager();
@@ -230643,7 +230637,7 @@ var init_WhisperBox = __esmMin((() => {
 		open1to1Friend: true,
 		alarm1to1: true
 	}, 1);
-	_preferences$43 = WhisperBox.preferences;
+	_preferences$42 = WhisperBox.preferences;
 	WhisperBox.mouseMode = GUIComponent.MouseMode.STOP;
 	WhisperBox.captureKeyEvents = true;
 	/**
@@ -230676,7 +230670,7 @@ var init_WhisperBox = __esmMin((() => {
 			this.instances[nickname].focus();
 			return this.instances[nickname];
 		}
-		if (_preferences$43.alarm1to1 && bHasMessage) SoundManager.play("¹öÆ°¼Ò¸®.wav");
+		if (_preferences$42.alarm1to1 && bHasMessage) SoundManager.play("¹öÆ°¼Ò¸®.wav");
 		const instance = this.clone(nickname);
 		instance.nickname = nickname;
 		instance.name = `WhisperBox:${nickname}`;
@@ -230774,8 +230768,8 @@ var init_WhisperBox = __esmMin((() => {
 		initResizable(instance);
 		const offset = this._spawnCounter % 10 * 20;
 		this._spawnCounter++;
-		instance._host.style.top = `${Math.min(Math.max(0, _preferences$43.y + offset), Renderer.height - 156)}px`;
-		instance._host.style.left = `${Math.min(Math.max(0, _preferences$43.x + offset), Renderer.width - 280)}px`;
+		instance._host.style.top = `${Math.min(Math.max(0, _preferences$42.y + offset), Renderer.height - 156)}px`;
+		instance._host.style.left = `${Math.min(Math.max(0, _preferences$42.x + offset), Renderer.width - 280)}px`;
 		this.instances[nickname] = instance;
 		return instance;
 	};
@@ -231581,9 +231575,9 @@ function onClickClose$2(e) {
 	e.stopImmediatePropagation();
 	Rodex.openType = 0;
 	Rodex.closeRodexBox();
-	_preferences$42.y = parseInt(Rodex._host.style.top, 10);
-	_preferences$42.x = parseInt(Rodex._host.style.left, 10);
-	_preferences$42.save();
+	_preferences$41.y = parseInt(Rodex._host.style.top, 10);
+	_preferences$41.x = parseInt(Rodex._host.style.left, 10);
+	_preferences$41.save();
 	Rodex._host.style.display = "none";
 }
 function onClickRefresh(e) {
@@ -231679,7 +231673,7 @@ function onClickReplyMail(e) {
 	const sender = e.currentTarget.getAttribute("sender");
 	Rodex.requestOpenWriteRodex(sender);
 }
-var Rodex, _preferences$42, Rodex_default;
+var Rodex, _preferences$41, Rodex_default;
 var init_Rodex$1 = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -231723,7 +231717,7 @@ var init_Rodex$1 = __esmMin((() => {
 		6: "basic_interface/rodexsystem/renewal/icon_zeny_n_item.bmp",
 		12: "basic_interface/rodexsystem/renewal/icon_zeny_n_item.bmp"
 	};
-	_preferences$42 = Preferences.get("Rodex", {
+	_preferences$41 = Preferences.get("Rodex", {
 		x: 350,
 		y: 350,
 		show: false
@@ -231755,8 +231749,8 @@ var init_Rodex$1 = __esmMin((() => {
 	*/
 	Rodex.onAppend = function OnAppend() {
 		const root = _root$21();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$42.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$42.x), Renderer.width - this._host.offsetWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$41.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$41.x), Renderer.width - this._host.offsetWidth)}px`;
 		root.querySelector(".search").value = "";
 		Rodex.openType = 0;
 		root.querySelectorAll(".nav-item.active").forEach((el) => el.classList.remove("active"));
@@ -231769,10 +231763,10 @@ var init_Rodex$1 = __esmMin((() => {
 	*/
 	Rodex.onRemove = function OnRemove() {
 		this.list.length = 0;
-		_preferences$42.show = this._host.style.display !== "none";
-		_preferences$42.y = parseInt(this._host.style.top, 10);
-		_preferences$42.x = parseInt(this._host.style.left, 10);
-		_preferences$42.save();
+		_preferences$41.show = this._host.style.display !== "none";
+		_preferences$41.y = parseInt(this._host.style.top, 10);
+		_preferences$41.x = parseInt(this._host.style.left, 10);
+		_preferences$41.save();
 		Rodex.openType = 0;
 	};
 	/**
@@ -232416,18 +232410,18 @@ function onDrop$12(event) {
 			Mail.parseMailWinopen(1);
 			if (data.from == "Inventory") InventoryController.removeItem(item.index, parseInt(count, 10));
 			Mail.parseMailSetattach(item.index, parseInt(count, 10));
-			_preferences$41.item_add_email = item;
-			_preferences$41.item_add_email.count = parseInt(count, 10);
-			_preferences$41.save();
+			_preferences$40.item_add_email = item;
+			_preferences$40.item_add_email.count = parseInt(count, 10);
+			_preferences$40.save();
 		};
 		return;
 	}
 	if (data.from == "Inventory") InventoryController.removeItem(item.index, 1);
 	Mail.parseMailWinopen(1);
 	Mail.parseMailSetattach(item.index, 1);
-	_preferences$41.item_add_email = item;
-	_preferences$41.item_add_email.count = 1;
-	_preferences$41.save();
+	_preferences$40.item_add_email = item;
+	_preferences$40.item_add_email.count = 1;
+	_preferences$40.save();
 }
 /**
 * Show item name when mouse is over
@@ -232539,7 +232533,7 @@ function onDropText$2(event) {
 function sleep(time) {
 	return new Promise((resolve) => setTimeout(resolve, time));
 }
-var Mail, _preferences$41, Mail_default;
+var Mail, _preferences$40, Mail_default;
 var init_Mail$1 = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -232570,7 +232564,7 @@ var init_Mail$1 = __esmMin((() => {
 	* know which page is current
 	*/
 	Mail.page = 0;
-	_preferences$41 = Preferences.get("Mail", {
+	_preferences$40 = Preferences.get("Mail", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -232648,8 +232642,8 @@ var init_Mail$1 = __esmMin((() => {
 		onWindowMailbox();
 		const hostHeight = this._host.offsetHeight || 0;
 		const hostWidth = this._host.offsetWidth || 0;
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$41.y), Renderer.height - hostHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$41.x), Renderer.width - hostWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$40.y), Renderer.height - hostHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$40.x), Renderer.width - hostWidth)}px`;
 		this.draggable(".titlebar");
 	};
 	/**
@@ -232657,7 +232651,7 @@ var init_Mail$1 = __esmMin((() => {
 	*/
 	Mail.addItemSub = function AddItemSub(Index) {
 		const root = _root$19();
-		const item = _preferences$41.item_add_email;
+		const item = _preferences$40.item_add_email;
 		if (item.index !== Index) return false;
 		if (item.WearState && item.type !== ItemType_default.AMMO && item.type !== ItemType_default.CARD) return false;
 		const it = DB.getItemInfo(item.ITID);
@@ -232692,15 +232686,15 @@ var init_Mail$1 = __esmMin((() => {
 	*/
 	Mail.onRemove = function OnRemove() {
 		this.list.length = 0;
-		_preferences$41.show = this._host.style.display !== "none";
-		_preferences$41.reduce = false;
-		_preferences$41.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$41.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$41.magnet_top = this.magnet.TOP;
-		_preferences$41.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$41.magnet_left = this.magnet.LEFT;
-		_preferences$41.magnet_right = this.magnet.RIGHT;
-		_preferences$41.save();
+		_preferences$40.show = this._host.style.display !== "none";
+		_preferences$40.reduce = false;
+		_preferences$40.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$40.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$40.magnet_top = this.magnet.TOP;
+		_preferences$40.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$40.magnet_left = this.magnet.LEFT;
+		_preferences$40.magnet_right = this.magnet.RIGHT;
+		_preferences$40.save();
 	};
 	/**
 	* Extend Mail window size
@@ -232750,7 +232744,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Search in a list for an item by its index
 	*/
 	Mail.getItemByIndex = function getItemByIndex(index) {
-		const list = _preferences$41.item_add_email;
+		const list = _preferences$40.item_add_email;
 		if (list.index == index) return list;
 		return null;
 	};
@@ -233022,12 +233016,12 @@ var init_AgencyService = __esmMin((() => {
 * @param {function} callback
 */
 function loadImage$2(path, callback) {
-	if (_images$3[path]) {
-		callback(_images$3[path]);
+	if (_images$4[path]) {
+		callback(_images$4[path]);
 		return;
 	}
 	Client.loadFile(DB.INTERFACE_PATH + path, (url) => {
-		_images$3[path] = url;
+		_images$4[path] = url;
 		callback(url);
 	});
 }
@@ -233337,12 +233331,12 @@ function fillWarning(element) {
 		element.appendChild(div);
 	});
 }
-var AGENCY_PATH, _images$3, _canvas, BASIC_FACES, ROLES, PURPOSES;
+var AGENCY_PATH, _images$4, _canvas, BASIC_FACES, ROLES, PURPOSES;
 var init_AgencyWidgets = __esmMin((() => {
 	init_DBManager();
 	init_Client();
 	AGENCY_PATH = "uiadventureragency/";
-	_images$3 = {};
+	_images$4 = {};
 	_canvas = document.createElement("canvas").getContext("2d");
 	BASIC_FACES = {
 		normal: "out",
@@ -233409,7 +233403,7 @@ function resetButton(element) {
 	element.replaceWith(copy);
 	return copy;
 }
-var MSI$18, AgencyRegister, _controls$1, _position$5, AgencyRegister_default;
+var MSI$19, AgencyRegister, _controls$1, _position$5, AgencyRegister_default;
 var init_AgencyRegister = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -233422,7 +233416,7 @@ var init_AgencyRegister = __esmMin((() => {
 	init_AgencyRegister$2();
 	init_AgencyCommon();
 	init_AgencyRegister$1();
-	MSI$18 = {
+	MSI$19 = {
 		LEVEL: 408,
 		JOB: 504,
 		REGISTER_ADVENTURER_AGENCY: 3356,
@@ -233444,14 +233438,14 @@ var init_AgencyRegister = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyRegister");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$18.REGISTER_ADVENTURER_AGENCY);
+		root.querySelector(".title").textContent = message$3(MSI$19.REGISTER_ADVENTURER_AGENCY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$3(MSI$18.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$3(MSI$18.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$3(MSI$18.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$3(MSI$18.JOB);
-		root.querySelector(".memoLabel").textContent = message$3(MSI$18.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$3(MSI$19.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$3(MSI$19.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$3(MSI$19.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$3(MSI$19.JOB);
+		root.querySelector(".memoLabel").textContent = message$3(MSI$19.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll("input").forEach((input) => {
 			input.addEventListener("mousedown", (event) => event.stopPropagation());
@@ -233497,7 +233491,7 @@ var init_AgencyRegister = __esmMin((() => {
 		_controls$1.types.select(0);
 		_controls$1.roles.forEach((role) => role.setSelected(true));
 		const registered = AgencyService.registered;
-		this.button = basicButton(resetButton(root.querySelector(".register")), message$3(registered ? MSI$18.ADVEN_REWRITE : MSI$18.ADVEN_REGISTER), null, () => this.submit());
+		this.button = basicButton(resetButton(root.querySelector(".register")), message$3(registered ? MSI$19.ADVEN_REWRITE : MSI$19.ADVEN_REGISTER), null, () => this.submit());
 		if (info) {
 			_controls$1.roles.forEach((role, index) => role.setSelected(info[ROLES[index].key]));
 			root.querySelector(".minimum").value = String(info.minimumLevel);
@@ -233514,7 +233508,7 @@ var init_AgencyRegister = __esmMin((() => {
 	AgencyRegister.submit = function submit() {
 		const root = this.getRoot();
 		if (!(SessionStorage_default.hasParty && SessionStorage_default.isPartyLeader)) {
-			ChatBox_default.addText(message$3(MSI$18.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$3(MSI$19.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			this.remove();
 			return;
 		}
@@ -233524,7 +233518,7 @@ var init_AgencyRegister = __esmMin((() => {
 		if (!isDigits(minimum.value)) minimum.value = low;
 		if (!isDigits(maximum.value)) maximum.value = high;
 		if (Number(minimum.value) > Number(maximum.value)) {
-			ChatBox_default.addText(message$3(MSI$18.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$3(MSI$19.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			return;
 		}
 		const info = {
@@ -233540,10 +233534,10 @@ var init_AgencyRegister = __esmMin((() => {
 		};
 		AgencyService.requestRegistration(info).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$3(MSI$18.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$3(MSI$19.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$3(MSI$18.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$3(MSI$19.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			const board = UIManager.getComponent("AdventurerAgency");
 			if (board.__active) board.refresh();
 			else board.open();
@@ -233584,7 +233578,7 @@ var init_AgencyApply$1 = __esmMin((() => {
 	AgencyApply_default$1 = "/*\r\n * UIApplyForPartyWnd: 220x190 on bg_agency_register, drawn by Paint.\r\n */\r\n#AgencyApply {\r\n	width: 220px;\r\n	height: 190px;\r\n}\r\n\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .leader {\r\n	top: 25px;\r\n}\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .levels {\r\n	top: 49px;\r\n}\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .purpose {\r\n	top: 73px;\r\n}\r\n#AgencyApply .jobLabel {\r\n	top: 97px;\r\n}\r\n#AgencyApply .memoLabel,\r\n#AgencyApply .memo {\r\n	top: 121px;\r\n}\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .jobLabel,\r\n#AgencyApply .memoLabel {\r\n	left: 10px;\r\n	width: 48px;\r\n}\r\n#AgencyApply .leader {\r\n	left: 60px;\r\n	width: 119px;\r\n}\r\n#AgencyApply .levels,\r\n#AgencyApply .purpose,\r\n#AgencyApply .memo {\r\n	left: 60px;\r\n	width: 156px;\r\n}\r\n#AgencyApply .role {\r\n	top: 95px;\r\n}\r\n#AgencyApply .role[data-role='0'] {\r\n	left: 60px;\r\n}\r\n#AgencyApply .role[data-role='1'] {\r\n	left: 78px;\r\n}\r\n#AgencyApply .role[data-role='2'] {\r\n	left: 96px;\r\n}\r\n#AgencyApply .role[data-role='3'] {\r\n	left: 114px;\r\n}\r\n\r\n#AgencyApply .basic {\r\n	top: 165px;\r\n}\r\n#AgencyApply .whisper {\r\n	left: 51px;\r\n}\r\n#AgencyApply .join {\r\n	left: 108px;\r\n}\r\n#AgencyApply .closebutton {\r\n	left: 173px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyApply.js
-var MSI$17, AgencyApply, _info, _position$4, AgencyApply_default;
+var MSI$18, AgencyApply, _info, _position$4, AgencyApply_default;
 var init_AgencyApply = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -233600,7 +233594,7 @@ var init_AgencyApply = __esmMin((() => {
 	init_AgencyApply$2();
 	init_AgencyCommon();
 	init_AgencyApply$1();
-	MSI$17 = {
+	MSI$18 = {
 		YOU_ARE_ALREADY_IN_PARTY: 79,
 		LEVEL: 408,
 		JOB: 504,
@@ -233622,23 +233616,23 @@ var init_AgencyApply = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyApply");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$17.ADVEN_JOIN_PARTY);
+		root.querySelector(".title").textContent = message$3(MSI$18.ADVEN_JOIN_PARTY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$3(MSI$17.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$3(MSI$17.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$3(MSI$17.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$3(MSI$17.JOB);
-		root.querySelector(".memoLabel").textContent = message$3(MSI$17.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$3(MSI$18.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$3(MSI$18.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$3(MSI$18.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$3(MSI$18.JOB);
+		root.querySelector(".memoLabel").textContent = message$3(MSI$18.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll(".role").forEach((element, index) => {
 			element.dataset.tooltip = message$3(ROLES[index].msg);
 		});
-		basicButton(root.querySelector(".whisper"), message$3(MSI$17.CHAT_WITH_PARTYMASTER), null, () => {
+		basicButton(root.querySelector(".whisper"), message$3(MSI$18.CHAT_WITH_PARTYMASTER), null, () => {
 			if (_info) WhisperBox.show(_info.characterName);
 		});
-		basicButton(root.querySelector(".join"), message$3(MSI$17.ASK_JOIN), null, () => this.join());
-		basicButton(root.querySelector(".closebutton"), message$3(MSI$17.CLOSE), null, () => this.remove());
+		basicButton(root.querySelector(".join"), message$3(MSI$18.ASK_JOIN), null, () => this.join());
+		basicButton(root.querySelector(".closebutton"), message$3(MSI$18.CLOSE), null, () => this.remove());
 		tooltips(frame, root.querySelector(".overlay"));
 	};
 	/**
@@ -233685,15 +233679,15 @@ var init_AgencyApply = __esmMin((() => {
 		AgencyService.requestInfo(_info.accountId).then((info) => {
 			if (info === void 0) return;
 			if (info === null) {
-				error(MSI$17.NO_PARTY_FOUND);
+				error(MSI$18.NO_PARTY_FOUND);
 				this.remove();
 				return;
 			}
 			UIManager.getComponent("AdventurerAgency").updateListing(info);
 			if (this.__active) this.setInfo(info);
 			const level = SessionStorage_default.Entity && SessionStorage_default.Entity.clevel || 1;
-			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$17.CANNOT_APPLY_LEVEL);
-			else if (SessionStorage_default.hasParty) error(MSI$17.YOU_ARE_ALREADY_IN_PARTY);
+			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$18.CANNOT_APPLY_LEVEL);
+			else if (SessionStorage_default.hasParty) error(MSI$18.YOU_ARE_ALREADY_IN_PARTY);
 			else {
 				const pkt = new PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN();
 				pkt.CID = info.characterId;
@@ -233829,7 +233823,7 @@ function fillRow(row, info) {
 	text("note", info.memo);
 	row.repaint();
 }
-var MSI$16, WIDTH$10, HEIGHT$17, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$2, _own, _controls, _position$3, AdventurerAgency_default;
+var MSI$17, WIDTH$11, HEIGHT$18, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$2, _own, _controls, _position$3, AdventurerAgency_default;
 var init_AdventurerAgency = __esmMin((() => {
 	init_SessionStorage();
 	init_Renderer();
@@ -233846,7 +233840,7 @@ var init_AdventurerAgency = __esmMin((() => {
 	init_AdventurerAgency$2();
 	init_AgencyCommon();
 	init_AdventurerAgency$1();
-	MSI$16 = {
+	MSI$17 = {
 		PARTY_RECRUIT_ERROR: 2047,
 		CLOSE: 3045,
 		ADVEN_SEARCH: 3366,
@@ -233857,8 +233851,8 @@ var init_AdventurerAgency = __esmMin((() => {
 		ADVENTURER_AGENCY_LIST: 3504,
 		ADVENTURER_AGENCY_RECRUIT_STOP_FAILED: 3507
 	};
-	WIDTH$10 = 480;
-	HEIGHT$17 = 340;
+	WIDTH$11 = 480;
+	HEIGHT$18 = 340;
 	ROWS$3 = 10;
 	AdventurerAgency = new GUIComponent("AdventurerAgency", AgencyCommon_default + AdventurerAgency_default$1);
 	AdventurerAgency.render = () => AdventurerAgency_default$2;
@@ -233874,7 +233868,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AdventurerAgency");
 		paintImage(frame, `${AGENCY_PATH}bg_agencylist.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$16.ADVENTURER_AGENCY_LIST);
+		root.querySelector(".title").textContent = message$3(MSI$17.ADVENTURER_AGENCY_LIST);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
 		root.querySelectorAll("input").forEach((input) => {
@@ -233885,14 +233879,14 @@ var init_AdventurerAgency = __esmMin((() => {
 				if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) this.search(false);
 			});
 		});
-		root.querySelector(".memo").placeholder = message$3(MSI$16.INPUT_SEARCH_TEXT);
+		root.querySelector(".memo").placeholder = message$3(MSI$17.INPUT_SEARCH_TEXT);
 		const roles = ROLES.map((role, index) => jobSlot(root.querySelector(`.role[data-role="${index}"]`), role, false));
 		const types = comboBox(root.querySelector(".types"), () => {});
 		const search = root.querySelector(".search");
-		search.querySelector(".label").textContent = message$3(MSI$16.ADVEN_SEARCH);
+		search.querySelector(".label").textContent = message$3(MSI$17.ADVEN_SEARCH);
 		bitmapButton(search, agencyImages("btn_search"), () => this.search(false));
 		const reset = root.querySelector(".reset");
-		reset.querySelector(".label").textContent = message$3(MSI$16.ADVEN_RESET);
+		reset.querySelector(".label").textContent = message$3(MSI$17.ADVEN_RESET);
 		bitmapButton(reset, agencyImages("btn_initialize", "btn_initialize"), () => this.resetSearch());
 		const refresh = bitmapButton(root.querySelector(".refresh"), agencyImages("btn_refresh"), () => {
 			_page$3 = 1;
@@ -233933,9 +233927,9 @@ var init_AdventurerAgency = __esmMin((() => {
 			down: `${AGENCY_PATH}btn_recruiting_press.bmp`,
 			disabled: `${AGENCY_PATH}btn_recruiting_disable.bmp`
 		}, () => _own, (info) => this.openRegister(info));
-		basicButton(root.querySelector(".closebutton"), message$3(MSI$16.CLOSE), 42, () => this.remove());
+		basicButton(root.querySelector(".closebutton"), message$3(MSI$17.CLOSE), 42, () => this.remove());
 		const stopElement = root.querySelector(".stop");
-		const stop = basicButton(stopElement, message$3(MSI$16.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
+		const stop = basicButton(stopElement, message$3(MSI$17.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
 		stopElement.style.right = `57px`;
 		tooltips(frame, root.querySelector(".overlay"));
 		_controls = {
@@ -233966,8 +233960,8 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (this.__active) return;
 		this.append();
 		const position = _position$3 || {
-			left: Math.floor((Renderer.width - WIDTH$10) / 2),
-			top: Math.floor((Renderer.height - HEIGHT$17) / 2)
+			left: Math.floor((Renderer.width - WIDTH$11) / 2),
+			top: Math.floor((Renderer.height - HEIGHT$18) / 2)
 		};
 		this.ui.css(position);
 		this._fixPositionOverflow();
@@ -234089,10 +234083,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		const half = Math.floor(width / 2);
 		const page = root.querySelector(".page");
 		page.textContent = text;
-		page.style.left = `${WIDTH$10 / 2 - half}px`;
+		page.style.left = `${WIDTH$11 / 2 - half}px`;
 		page.style.width = `${width + 1}px`;
-		root.querySelector(".previous").style.left = `${WIDTH$10 / 2 - 16 - half - 3}px`;
-		root.querySelector(".next").style.left = `${WIDTH$10 / 2 + half + 3}px`;
+		root.querySelector(".previous").style.left = `${WIDTH$11 / 2 - 16 - half - 3}px`;
+		root.querySelector(".next").style.left = `${WIDTH$11 / 2 + half + 3}px`;
 	};
 	/**
 	* Registration: a leader sees the party's listing and Cancel Recruitment
@@ -234119,7 +234113,7 @@ var init_AdventurerAgency = __esmMin((() => {
 			show(stopElement, registered);
 			stop.setDisabled(!registered);
 		} else {
-			recruitElement.dataset.tooltip = message$3(MSI$16.PARTY_RECRUIT_ERROR);
+			recruitElement.dataset.tooltip = message$3(MSI$17.PARTY_RECRUIT_ERROR);
 			show(ownElement, false);
 			show(recruitElement, true);
 			recruit.setDisabled(true);
@@ -234168,10 +234162,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (!AgencyService.registered) return;
 		AgencyService.requestStop(SessionStorage_default.AID).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$3(MSI$16.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$3(MSI$17.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$3(MSI$16.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$3(MSI$17.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			if (this.__active) {
 				_controls.stop.setDisabled(true);
 				this.refresh();
@@ -236020,7 +236014,7 @@ function msg$5([name, id], defaultText) {
 * @return {string}
 */
 function formatDelay(ms) {
-	return formatDecimal(ms / 1e3, 3, true) + msg$5(MSI$15.SECOND, " sec");
+	return formatDecimal(ms / 1e3, 3, true) + msg$5(MSI$16.SECOND, " sec");
 }
 /**
 * The skill's name: the first line of its description, as the client takes it
@@ -236032,7 +236026,7 @@ function formatDelay(ms) {
 function skillTitle(skillId) {
 	return (String(DB.getSkillDescription(skillId) || "").split(/\r?\n/)[0] || "").replace(/\^[0-9a-fA-F]{6}/g, "").trim() || DB.getSkillName(skillId) || "";
 }
-var MSI$15, LIST_TOP, ROW_HEIGHT$2, SkillDelayInfo, SkillDelayInfo_default;
+var MSI$16, LIST_TOP, ROW_HEIGHT$2, SkillDelayInfo, SkillDelayInfo_default;
 var init_SkillDelayInfo = __esmMin((() => {
 	init_DBManager();
 	init_SkillConst();
@@ -236046,7 +236040,7 @@ var init_SkillDelayInfo = __esmMin((() => {
 	init_Elements();
 	init_SkillDelayInfo$2();
 	init_SkillDelayInfo$1();
-	MSI$15 = {
+	MSI$16 = {
 		SECOND: ["MSI_SECOND", 1808],
 		DISABLE_FIXEDCASTING_REDUCTION: ["MSI_SKILL_DELAY_FLAG_DISABLE_FIXEDCASTING_REDUCTION", 4329],
 		NOREDUCT: ["MSI_SKILL_DELAY_FLAG_NOREDUCT", 4330],
@@ -236105,13 +236099,13 @@ var init_SkillDelayInfo = __esmMin((() => {
 			list.appendChild(el);
 		});
 		const lines = [];
-		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$5(MSI$15.DISABLE_FIXEDCASTING_REDUCTION, ""));
+		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$5(MSI$16.DISABLE_FIXEDCASTING_REDUCTION, ""));
 		if (flag & SKILL_DELAY_FLAG.NOREDUCT) {
 			if (lines.length) lines.push("");
-			lines.push(msg$5(MSI$15.NOREDUCT, ""));
+			lines.push(msg$5(MSI$16.NOREDUCT, ""));
 		}
 		if (skillId === SkillConst_default.SO_EL_ACTION) {
-			const text = msg$5(MSI$15.SO_EL_ACTION, "");
+			const text = msg$5(MSI$16.SO_EL_ACTION, "");
 			if (text) lines.push(text);
 		}
 		const listBottom = LIST_TOP + rows.length * ROW_HEIGHT$2;
@@ -238605,7 +238599,7 @@ function reqCloseBank() {
 	pkt.AID = SessionStorage_default.AID;
 	Network.sendPacket(pkt);
 }
-var Bank, maxInt, _preferences$40, Bank_default;
+var Bank, maxInt, _preferences$39, Bank_default;
 var init_Bank$1 = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -238628,7 +238622,7 @@ var init_Bank$1 = __esmMin((() => {
 	*/
 	Bank.render = () => Bank_default$2;
 	maxInt = 0x7fffffff;
-	_preferences$40 = Preferences.get("Bank", {
+	_preferences$39 = Preferences.get("Bank", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -238693,8 +238687,8 @@ var init_Bank$1 = __esmMin((() => {
 	*/
 	Bank.onAppend = function onAppend() {
 		const root = this.getRoot();
-		this._host.style.top = Math.min(Math.max(0, _preferences$40.y), Renderer.height - this._host.offsetHeight) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$40.x), Renderer.width - this._host.offsetWidth) + "px";
+		this._host.style.top = Math.min(Math.max(0, _preferences$39.y), Renderer.height - this._host.offsetHeight) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$39.x), Renderer.width - this._host.offsetWidth) + "px";
 		const input = root.querySelector(".depo");
 		input.value = "";
 		input.focus();
@@ -238745,9 +238739,9 @@ var init_Bank$1 = __esmMin((() => {
 	* Remove Bank from window
 	*/
 	Bank.onRemove = function onRemove() {
-		_preferences$40.y = parseInt(this._host.style.top, 10);
-		_preferences$40.x = parseInt(this._host.style.left, 10);
-		_preferences$40.save();
+		_preferences$39.y = parseInt(this._host.style.top, 10);
+		_preferences$39.x = parseInt(this._host.style.left, 10);
+		_preferences$39.save();
 		const error = this.getRoot().querySelector(".errorupdate");
 		if (error) error.textContent = "";
 	};
@@ -238825,7 +238819,7 @@ function onToggleBGM() {
 	if (Audio_default.BGM.play) BGM.play(BGM.filename);
 	else BGM.stop();
 }
-var SoundOption, _preferences$39, SoundOption_default;
+var SoundOption, _preferences$38, SoundOption_default;
 var init_SoundOption = __esmMin((() => {
 	init_Preferences$1();
 	init_Audio();
@@ -238838,7 +238832,7 @@ var init_SoundOption = __esmMin((() => {
 	init_SoundOption$1();
 	SoundOption = new GUIComponent("SoundOption", SoundOption_default$1);
 	SoundOption.render = () => SoundOption_default$2;
-	_preferences$39 = Preferences.get("SoundOption", {
+	_preferences$38 = Preferences.get("SoundOption", {
 		x: 300,
 		y: 300
 	}, 1);
@@ -238863,8 +238857,8 @@ var init_SoundOption = __esmMin((() => {
 		this.draggable(".titlebar");
 	};
 	SoundOption.onAppend = function onAppend() {
-		this._host.style.top = _preferences$39.y + "px";
-		this._host.style.left = _preferences$39.x + "px";
+		this._host.style.top = _preferences$38.y + "px";
+		this._host.style.left = _preferences$38.x + "px";
 		const root = this.getRoot();
 		const soundSlider = root.querySelector(".sound");
 		if (soundSlider) soundSlider.value = Audio_default.Sound.volume * 100;
@@ -238876,9 +238870,9 @@ var init_SoundOption = __esmMin((() => {
 		if (bgmState) bgmState.checked = Audio_default.BGM.play;
 	};
 	SoundOption.onRemove = function onRemove() {
-		_preferences$39.x = parseInt(this._host.style.left, 10);
-		_preferences$39.y = parseInt(this._host.style.top, 10);
-		_preferences$39.save();
+		_preferences$38.x = parseInt(this._host.style.left, 10);
+		_preferences$38.y = parseInt(this._host.style.top, 10);
+		_preferences$38.save();
 	};
 	SoundOption_default = UIManager.addComponent(SoundOption);
 }));
@@ -239023,7 +239017,7 @@ var init_FPS$1 = __esmMin((() => {
 	FPS_default$1 = ":host {\r\n	top: 100px;\r\n	left: 100px;\r\n	width: 80px;\r\n	height: 20px;\r\n}\r\n\r\n#FPS {\r\n	position: absolute;\r\n	background: white;\r\n	border-radius: 2px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n#FPS .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#FPS .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n";
 }));
 // src/UI/Components/FPS/FPS.js
-var FPS, _maxFPSRegistered, _minFPSRegistered, _tickFn, _preferences$38, FPS_default;
+var FPS, _maxFPSRegistered, _minFPSRegistered, _tickFn, _preferences$37, FPS_default;
 var init_FPS = __esmMin((() => {
 	init_Preferences$1();
 	init_Renderer();
@@ -239038,7 +239032,7 @@ var init_FPS = __esmMin((() => {
 	_maxFPSRegistered = 0;
 	_minFPSRegistered = 1e400;
 	_tickFn = null;
-	_preferences$38 = Preferences.get("FPS", {
+	_preferences$37 = Preferences.get("FPS", {
 		show: false,
 		x: 100,
 		y: 100
@@ -239062,9 +239056,9 @@ var init_FPS = __esmMin((() => {
 	* When appended to DOM
 	*/
 	FPS.onAppend = function onAppend() {
-		this._host.style.top = _preferences$38.y + "px";
-		this._host.style.left = _preferences$38.x + "px";
-		this._host.style.display = _preferences$38.show ? "" : "none";
+		this._host.style.top = _preferences$37.y + "px";
+		this._host.style.left = _preferences$37.x + "px";
+		this._host.style.display = _preferences$37.show ? "" : "none";
 		const root = this.getRoot();
 		const fpsEl = root.querySelector("#fpsCounter");
 		const fpsRoot = root.querySelector("#FPS");
@@ -239129,21 +239123,21 @@ var init_FPS = __esmMin((() => {
 			Renderer.stop(_tickFn);
 			_tickFn = null;
 		}
-		_preferences$38.x = parseInt(this._host.style.left, 10);
-		_preferences$38.y = parseInt(this._host.style.top, 10);
-		_preferences$38.show = this._host.style.display !== "none";
-		_preferences$38.save();
+		_preferences$37.x = parseInt(this._host.style.left, 10);
+		_preferences$37.y = parseInt(this._host.style.top, 10);
+		_preferences$37.show = this._host.style.display !== "none";
+		_preferences$37.save();
 	};
 	/**
 	* Show/Hide UI
 	*/
 	FPS.toggle = function toggle(isVisible) {
-		_preferences$38.x = parseInt(this._host.style.left, 10);
-		_preferences$38.y = parseInt(this._host.style.top, 10);
+		_preferences$37.x = parseInt(this._host.style.left, 10);
+		_preferences$37.y = parseInt(this._host.style.top, 10);
 		if (typeof isVisible === "boolean") this._host.style.display = isVisible ? "" : "none";
 		else this._host.style.display = this._host.style.display === "none" ? "" : "none";
-		_preferences$38.show = this._host.style.display !== "none";
-		_preferences$38.save();
+		_preferences$37.show = this._host.style.display !== "none";
+		_preferences$37.save();
 		if (this._host.style.display !== "none") this.focus();
 	};
 	FPS_default = UIManager.addComponent(FPS);
@@ -239417,7 +239411,7 @@ function onResetToDefaults() {
 	for (let i = 0; i < sprFiles.length; i++) MemoryManager.remove(gl, sprFiles[i]);
 	GraphicsOption.onAppend();
 }
-var GraphicsOption, _preferences$37, GraphicsOption_default;
+var GraphicsOption, _preferences$36, GraphicsOption_default;
 var init_GraphicsOption = __esmMin((() => {
 	init_FPS();
 	init_Configs();
@@ -239431,7 +239425,7 @@ var init_GraphicsOption = __esmMin((() => {
 	init_GraphicsOption$1();
 	init_MemoryManager();
 	GraphicsOption = new GUIComponent("GraphicsOption", GraphicsOption_default$1);
-	_preferences$37 = Preferences.get("GraphicsOption", {
+	_preferences$36 = Preferences.get("GraphicsOption", {
 		x: 300,
 		y: 300
 	}, 1.1);
@@ -239500,8 +239494,8 @@ var init_GraphicsOption = __esmMin((() => {
 	* When append the element to html
 	*/
 	GraphicsOption.onAppend = function onAppend() {
-		this._host.style.top = `${_preferences$37.y}px`;
-		this._host.style.left = `${_preferences$37.x}px`;
+		this._host.style.top = `${_preferences$36.y}px`;
+		this._host.style.left = `${_preferences$36.x}px`;
 		const root = this.getRoot();
 		root.querySelector(".details").value = GraphicsSettings.quality;
 		root.querySelector(".screensize").value = GraphicsSettings.screensize;
@@ -239535,9 +239529,9 @@ var init_GraphicsOption = __esmMin((() => {
 	* Once remove, save preferences
 	*/
 	GraphicsOption.onRemove = function onRemove() {
-		_preferences$37.x = parseInt(this._host.style.left, 10);
-		_preferences$37.y = parseInt(this._host.style.top, 10);
-		_preferences$37.save();
+		_preferences$36.x = parseInt(this._host.style.left, 10);
+		_preferences$36.y = parseInt(this._host.style.top, 10);
+		_preferences$36.save();
 	};
 	GraphicsOption.needFocus = true;
 	GraphicsOption.mouseMode = GUIComponent.MouseMode.STOP;
@@ -239721,7 +239715,7 @@ function onUpdateDisableVirtualMouse() {
 	Controls_default.joyDisableVirtualMouse = !!this.checked;
 	Controls_default.save();
 }
-var ShortCutOption, ShortCuts$1, ShortCutsTemp, _preferences$36, ShortCutOption_default;
+var ShortCutOption, ShortCuts$1, ShortCutsTemp, _preferences$35, ShortCutOption_default;
 var init_ShortCutOption = __esmMin((() => {
 	init_KeyEventHandler();
 	init_Preferences$1();
@@ -239737,7 +239731,7 @@ var init_ShortCutOption = __esmMin((() => {
 	ShortCuts$1 = ShortCutPreferences.ShortCuts;
 	ShortCutsTemp = {};
 	ShortCutOption.isCapturing = false;
-	_preferences$36 = Preferences.get("ShortCutOption", {
+	_preferences$35 = Preferences.get("ShortCutOption", {
 		x: 300,
 		y: 300
 	}, 1);
@@ -239831,17 +239825,17 @@ var init_ShortCutOption = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	ShortCutOption.onAppend = function() {
-		this._host.style.left = _preferences$36.x + "px";
-		this._host.style.top = _preferences$36.y + "px";
+		this._host.style.left = _preferences$35.x + "px";
+		this._host.style.top = _preferences$35.y + "px";
 		this._host.style.zIndex = 100;
 	};
 	/**
 	* Remove from window (and so clean up)
 	*/
 	ShortCutOption.onRemove = function() {
-		_preferences$36.x = parseInt(this._host.style.left, 10);
-		_preferences$36.y = parseInt(this._host.style.top, 10);
-		_preferences$36.save();
+		_preferences$35.x = parseInt(this._host.style.left, 10);
+		_preferences$35.y = parseInt(this._host.style.top, 10);
+		_preferences$35.save();
 	};
 	/**
 	* Process key
@@ -241113,13 +241107,13 @@ var init_HotkeyGuide$1 = __esmMin((() => {
 * @param {string} path - interface-relative
 * @param {function(string)} callback
 */
-function loadBitmap$3(path, callback) {
-	if (_bitmaps$3.has(path)) {
-		callback(_bitmaps$3.get(path));
+function loadBitmap$4(path, callback) {
+	if (_bitmaps$4.has(path)) {
+		callback(_bitmaps$4.get(path));
 		return;
 	}
 	Client.loadFile(DB.INTERFACE_PATH + path, (uri) => {
-		_bitmaps$3.set(path, uri);
+		_bitmaps$4.set(path, uri);
 		callback(uri);
 	});
 }
@@ -241147,7 +241141,7 @@ function keyLabel(text, place) {
 	}
 	return label;
 }
-var MSI$14, WIDTH$9, HEIGHT$16, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$2, _bitmaps$3, HotkeyGuide_default;
+var MSI$15, WIDTH$10, HEIGHT$17, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$2, _bitmaps$4, HotkeyGuide_default;
 var init_HotkeyGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -241161,14 +241155,14 @@ var init_HotkeyGuide = __esmMin((() => {
 	init_Elements();
 	init_HotkeyGuide$2();
 	init_HotkeyGuide$1();
-	MSI$14 = {
+	MSI$15 = {
 		OPTION: 3129,
 		CLOSE: 3045,
 		ZOOM_IN: 3132,
 		ZOOM_OUT: 3133
 	};
-	WIDTH$9 = 934;
-	HEIGHT$16 = 498;
+	WIDTH$10 = 934;
+	HEIGHT$17 = 498;
 	SKINS = {
 		out: [
 			"btn_out_left",
@@ -241198,7 +241192,7 @@ var init_HotkeyGuide = __esmMin((() => {
 	HotkeyGuide.render = () => HotkeyGuide_default$2;
 	HotkeyGuide.captureKeyEvents = true;
 	_entries$2 = [];
-	_bitmaps$3 = /* @__PURE__ */ new Map();
+	_bitmaps$4 = /* @__PURE__ */ new Map();
 	HotkeyGuide.init = function init() {
 		const root = this.getRoot();
 		const host = root.querySelector("#HotkeyGuide");
@@ -241209,12 +241203,12 @@ var init_HotkeyGuide = __esmMin((() => {
 				"mid",
 				"right"
 			].forEach((piece, index) => {
-				loadBitmap$3(`basic_interface/${names[index]}.bmp`, (uri) => {
+				loadBitmap$4(`basic_interface/${names[index]}.bmp`, (uri) => {
 					host.style.setProperty(`--${state}-${piece}`, `url(${uri})`);
 				});
 			});
 		});
-		KEY_BITMAPS.forEach((path) => loadBitmap$3(path, () => {}));
+		KEY_BITMAPS.forEach((path) => loadBitmap$4(path, () => {}));
 		const labels = root.querySelector(".labels");
 		Object.keys(LABELS$1).forEach((code) => {
 			const [, key, altKey] = LABELS$1[code];
@@ -241228,8 +241222,8 @@ var init_HotkeyGuide = __esmMin((() => {
 			const text = message$2(Number(element.dataset.msg));
 			if (text) element.textContent = text;
 		});
-		root.querySelector(".caption.option").textContent = `${message$2(MSI$14.OPTION)} / ${message$2(MSI$14.CLOSE)}`;
-		root.querySelector(".caption.zoom").textContent = `${message$2(MSI$14.ZOOM_IN)} / ${message$2(MSI$14.ZOOM_OUT)}`;
+		root.querySelector(".caption.option").textContent = `${message$2(MSI$15.OPTION)} / ${message$2(MSI$15.CLOSE)}`;
+		root.querySelector(".caption.zoom").textContent = `${message$2(MSI$15.ZOOM_IN)} / ${message$2(MSI$15.ZOOM_OUT)}`;
 		const entries = root.querySelector(".entries");
 		ENTRIES.forEach(([id], index) => {
 			const left = Math.floor(index / 6) * 246;
@@ -241278,8 +241272,8 @@ var init_HotkeyGuide = __esmMin((() => {
 			this.append();
 			this.fit();
 			const { width, height } = this._host.getBoundingClientRect();
-			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$9)) / 2) + "px";
-			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$16)) / 2) + "px";
+			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$10)) / 2) + "px";
+			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$17)) / 2) + "px";
 			this._fixPositionOverflow();
 		}
 		this.update();
@@ -241289,7 +241283,7 @@ var init_HotkeyGuide = __esmMin((() => {
 	* "Set shortcut" at the bottom stays in reach; full size otherwise
 	*/
 	HotkeyGuide.fit = function fit() {
-		const scale = Math.min(1, Renderer.width / WIDTH$9, Renderer.height / HEIGHT$16);
+		const scale = Math.min(1, Renderer.width / WIDTH$10, Renderer.height / HEIGHT$17);
 		this.getRoot().querySelector("#HotkeyGuide").style.zoom = scale < 1 ? String(scale) : "";
 	};
 	HotkeyGuide.onAppend = function onAppend() {
@@ -241344,7 +241338,7 @@ var init_HotkeyGuide = __esmMin((() => {
 					div.style.top = `${piece.y}px`;
 					div.style.width = `${piece.width}px`;
 					div.style.height = `${place[5]}px`;
-					loadBitmap$3(piece.src, (uri) => {
+					loadBitmap$4(piece.src, (uri) => {
 						div.style.backgroundImage = `url(${uri})`;
 					});
 					lit.appendChild(div);
@@ -241398,7 +241392,7 @@ function onClickAttendance(e) {
 	const _pkt = new PACKET.CZ.REQ_CHECK_ATTENDANCE();
 	Network.sendPacket(_pkt);
 }
-var CheckAttendance, _checkAttendanceData, _CheckAttendanceInfo, _preferences$35, CheckAttendance_default;
+var CheckAttendance, _checkAttendanceData, _CheckAttendanceInfo, _preferences$34, CheckAttendance_default;
 var init_CheckAttendance = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -241413,7 +241407,7 @@ var init_CheckAttendance = __esmMin((() => {
 	init_Elements();
 	CheckAttendance = new GUIComponent("CheckAttendance", CheckAttendance_default$1);
 	CheckAttendance.render = () => CheckAttendance_default$2;
-	_preferences$35 = Preferences.get("CheckAttendance", {
+	_preferences$34 = Preferences.get("CheckAttendance", {
 		x: 200,
 		y: 200
 	}, 1);
@@ -241438,10 +241432,10 @@ var init_CheckAttendance = __esmMin((() => {
 	*/
 	CheckAttendance.onAppend = function onAppend() {
 		Object.assign(this._host.style, {
-			top: `${Math.min(Math.max(0, _preferences$35.y), Renderer.height - this._host.getBoundingClientRect().height)}px`,
-			left: `${Math.min(Math.max(0, _preferences$35.x), Renderer.width - this._host.getBoundingClientRect().width)}px`
+			top: `${Math.min(Math.max(0, _preferences$34.y), Renderer.height - this._host.getBoundingClientRect().height)}px`,
+			left: `${Math.min(Math.max(0, _preferences$34.x), Renderer.width - this._host.getBoundingClientRect().width)}px`
 		});
-		if (!_preferences$35.show) this._host.style.display = "none";
+		if (!_preferences$34.show) this._host.style.display = "none";
 		if (_checkAttendanceData >= 0 && _CheckAttendanceInfo.Config) {
 			CheckAttendance.updateUI();
 			this.focus();
@@ -241585,7 +241579,7 @@ function parseChatSetup() {
 	this.requestRoom();
 	this.hide();
 }
-var ChatRoomCreate, _preferences$34, ChatRoomCreate_default;
+var ChatRoomCreate, _preferences$33, ChatRoomCreate_default;
 var init_ChatRoomCreate = __esmMin((() => {
 	init_DBManager();
 	init_KeyEventHandler();
@@ -241621,7 +241615,7 @@ var init_ChatRoomCreate = __esmMin((() => {
 	* @var {string} password
 	*/
 	ChatRoomCreate.password = "";
-	_preferences$34 = Preferences.get("ChatRoomCreate", {
+	_preferences$33 = Preferences.get("ChatRoomCreate", {
 		x: 480,
 		y: 200,
 		show: false
@@ -241655,18 +241649,18 @@ var init_ChatRoomCreate = __esmMin((() => {
 	* Once append to body
 	*/
 	ChatRoomCreate.onAppend = function onAppend() {
-		if (!_preferences$34.show) this._host.style.display = "none";
-		this._host.style.top = Math.min(Math.max(0, _preferences$34.y), Renderer.height - this._host.offsetHeight) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$34.x), Renderer.width - this._host.offsetWidth) + "px";
+		if (!_preferences$33.show) this._host.style.display = "none";
+		this._host.style.top = Math.min(Math.max(0, _preferences$33.y), Renderer.height - this._host.offsetHeight) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$33.x), Renderer.width - this._host.offsetWidth) + "px";
 	};
 	/**
 	* Once removed from DOM, save preferences
 	*/
 	ChatRoomCreate.onRemove = function onRemove() {
-		_preferences$34.show = this._host.style.display !== "none";
-		_preferences$34.y = parseInt(this._host.style.top, 10);
-		_preferences$34.x = parseInt(this._host.style.left, 10);
-		_preferences$34.save();
+		_preferences$33.show = this._host.style.display !== "none";
+		_preferences$33.y = parseInt(this._host.style.top, 10);
+		_preferences$33.x = parseInt(this._host.style.left, 10);
+		_preferences$33.save();
 		ChatRoomCreate.editMode = false;
 	};
 	/**
@@ -241676,7 +241670,7 @@ var init_ChatRoomCreate = __esmMin((() => {
 		this._host.style.display = "";
 		this.getRoot().querySelector(".title").focus();
 		this._fixPositionOverflow();
-		_preferences$34.show = true;
+		_preferences$33.show = true;
 	};
 	/**
 	* Hide the setup ui
@@ -241685,7 +241679,7 @@ var init_ChatRoomCreate = __esmMin((() => {
 		this._host.style.display = "none";
 		this.getRoot().querySelector(".setup").reset();
 		ChatRoomCreate.editMode = false;
-		_preferences$34.show = false;
+		_preferences$33.show = false;
 	};
 	/**
 	* Pre-fill form with values (used by ChatRoom.openRoomSettings)
@@ -243711,14 +243705,14 @@ function isInCooldown(quest) {
 	if (quest.end_time > epoch_seconds) return true;
 	return false;
 }
-var _preferences$33, QuestWindow, QuestWindow_default;
+var _preferences$32, QuestWindow, QuestWindow_default;
 var init_QuestWindow = __esmMin((() => {
 	init_Preferences$1();
 	init_UIManager();
 	init_GUIComponent();
 	init_QuestWindow$2();
 	init_QuestWindow$1();
-	_preferences$33 = Preferences.get("Quest", {
+	_preferences$32 = Preferences.get("Quest", {
 		x: 200,
 		y: 200,
 		show: false,
@@ -243738,7 +243732,7 @@ var init_QuestWindow = __esmMin((() => {
 	* Once append to the DOM, start to position the UI
 	*/
 	QuestWindow.onAppend = function onAppend() {
-		if (!_preferences$33.showwindow) this.ui.hide();
+		if (!_preferences$32.showwindow) this.ui.hide();
 	};
 	/**
 	* Clean up UI
@@ -243881,1077 +243875,6 @@ var init_Quest$1 = __esmMin((() => {
 			}
 		};
 	};
-}));
-// src/UI/Components/Achievement/Achievement.html?raw
-var Achievement_default$2;
-var init_Achievement$3 = __esmMin((() => {
-	Achievement_default$2 = "<!-- Titlebar -->\r\n<div class=\"titlebar\" data-draggable=\"true\">\r\n	<div class=\"corner left\">\r\n		<ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image>\r\n	</div>\r\n	<div class=\"center\">\r\n		<ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image>\r\n	</div>\r\n	<div class=\"corner right\">\r\n		<ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image>\r\n	</div>\r\n	<ui-text class=\"title\" msg=\"2646\">Achievement Challenges</ui-text>\r\n	<ui-button\r\n		class=\"btn-left\"\r\n		bg=\"basic_interface/sys_base_off.bmp\"\r\n		hover=\"basic_interface/sys_base_on.bmp\"\r\n	></ui-button>\r\n	<ui-button\r\n		class=\"btn-right close\"\r\n		bg=\"basic_interface/sys_close_off.bmp\"\r\n		hover=\"basic_interface/sys_close_on.bmp\"\r\n	></ui-button>\r\n</div>\r\n\r\n<!-- Header -->\r\n<div class=\"header\">\r\n	<ui-image src=\"achievement_re/bg_upper.bmp\"></ui-image>\r\n	<div class=\"rank-badge js-rank\">0</div>\r\n	<div class=\"overall-points js-points\">0</div>\r\n	<div class=\"rank-progress js-rank-progress\">\r\n		<div class=\"progress-text js-rank-progress-text\">0/0</div>\r\n		<div class=\"bar-bg\">\r\n			<div class=\"bar-fill js-rank-progress-fill\" style=\"width: 0%\"></div>\r\n		</div>\r\n	</div>\r\n	<div class=\"cat-progress js-cat-progress\" style=\"display: none\">\r\n		<div class=\"cat-image\">\r\n			<ui-image src=\"achievement_re/upper_trophy.bmp\"></ui-image>\r\n		</div>\r\n		<div class=\"cat-text\">\r\n			<ui-text class=\"js-cat-name\" msg=\"2657\">General</ui-text>\r\n			<span class=\"progress-text js-cat-progress-text\">(0/0)</span>\r\n		</div>\r\n		<div class=\"bar-bg\">\r\n			<div class=\"bar-fill js-cat-progress-fill\" style=\"width: 0%\"></div>\r\n		</div>\r\n	</div>\r\n\r\n	<!-- Shown only in list view, but kept here for toggle ease -->\r\n	<div class=\"filter-group js-filters\" style=\"display: none\">\r\n		<div class=\"radio-container\">\r\n			<div class=\"radio\" data-filter=\"complete\">\r\n				<ui-image src=\"achievement_re/btn_radio_off.bmp\" class=\"js-radio-req\"></ui-image>\r\n			</div>\r\n			<ui-text msg=\"3106\">Complete</ui-text>\r\n		</div>\r\n		<div class=\"radio-container\">\r\n			<div class=\"radio\" data-filter=\"incomplete\">\r\n				<ui-image src=\"achievement_re/btn_radio_off.bmp\" class=\"js-radio-req\"></ui-image>\r\n			</div>\r\n			<ui-text msg=\"3107\">Incomplete</ui-text>\r\n		</div>\r\n	</div>\r\n</div>\r\n\r\n<!-- Overlay for tooltips -->\r\n<div class=\"overlay js-overlay\" style=\"display: none\"></div>\r\n\r\n<!-- Sidebar -->\r\n<div class=\"sidebar js-sidebar\">\r\n	<ui-image src=\"achievement_re/bg_tab.bmp\"></ui-image>\r\n	<!-- Dynamically filled -->\r\n</div>\r\n\r\n<!-- Overview Pane -->\r\n<div class=\"pane-overview js-pane-overview\">\r\n	<div class=\"bg-summary\">\r\n		<ui-image src=\"achievement_re/bg_summary.bmp\"></ui-image>\r\n	</div>\r\n	<div class=\"js-overview-container\"></div>\r\n</div>\r\n\r\n<!-- List & Detail Pane -->\r\n<div class=\"pane-listd js-pane-listd\">\r\n	<div class=\"bg-list\">\r\n		<ui-image src=\"achievement_re/bg_list.bmp\"></ui-image>\r\n	</div>\r\n	<div class=\"ach-list-container js-list-container\">\r\n		<div class=\"ach-list js-list\"></div>\r\n	</div>\r\n	<div class=\"scrollbar js-scrollbar\"></div>\r\n	<div class=\"detail-view js-detail\" data-background=\"achievement_re/bg_detail.bmp\">\r\n		<div class=\"d-title js-d-title\"></div>\r\n		<div class=\"d-stamp\" data-background=\"achievement_re/detail_stamp.bmp\"></div>\r\n		<div class=\"d-desc js-d-desc\"></div>\r\n		<div class=\"d-goals js-d-goals\"></div>\r\n		<div class=\"d-reward js-d-rewards\">\r\n			<div class=\"d-rewards-slot reward-title\">\r\n				<ui-image src=\"achievement_re/reward_title.bmp\"></ui-image>\r\n			</div>\r\n			<div class=\"d-rewards-slot reward-buff\">\r\n				<ui-image src=\"achievement_re/reward_buff.bmp\"></ui-image>\r\n			</div>\r\n			<div class=\"d-rewards-slot reward-item\">\r\n				<ui-image src=\"achievement_re/reward_item.bmp\"></ui-image>\r\n				<div class=\"d-reward-item\"></div>\r\n			</div>\r\n		</div>\r\n		<ui-button\r\n			class=\"d-claim-btn js-d-claim\"\r\n			style=\"display: none\"\r\n			bg=\"achievement_re/btn_receive_out.bmp\"\r\n			hover=\"achievement_re/btn_receive_over.bmp\"\r\n			down=\"achievement_re/btn_receive_press.bmp\"\r\n		></ui-button>\r\n	</div>\r\n</div>\r\n";
-}));
-// src/UI/Components/Achievement/Achievement.css?raw
-var Achievement_default$1;
-var init_Achievement$2 = __esmMin((() => {
-	Achievement_default$1 = ":host {\r\n	width: 750px;\r\n	height: 468px;\r\n	top: 100px;\r\n	left: 100px;\r\n	position: absolute;\r\n	color: #666;\r\n	font-family: inherit;\r\n	font-size: 11px;\r\n}\r\n\r\n/* Background layers */\r\n.bg-summary {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 649px;\r\n	height: 405px;\r\n	pointer-events: none;\r\n	background-size: 100% 100%;\r\n}\r\n\r\n.bg-list {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 649px;\r\n	height: 405px;\r\n	background-size: 100% 100%;\r\n	pointer-events: none;\r\n	display: none;\r\n}\r\n\r\n/* Titlebar */\r\n.titlebar {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 100%;\r\n	height: 18px;\r\n}\r\n\r\n.titlebar .title {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 20px;\r\n	color: #000;\r\n	font-weight: bold;\r\n}\r\n\r\n.titlebar {\r\n	width: 750px;\r\n	height: 17px;\r\n}\r\n.titlebar .corner {\r\n	position: absolute;\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n.titlebar .corner.left {\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n.titlebar .corner.right {\r\n	top: 0px;\r\n	right: 0px;\r\n}\r\n.titlebar .center {\r\n	position: absolute;\r\n	top: 0px;\r\n	left: 12px;\r\n	width: 726px;\r\n	height: 17px;\r\n}\r\n.titlebar .title {\r\n	position: absolute;\r\n	top: 2px;\r\n	left: 16px;\r\n	font-size: 13px;\r\n}\r\n.titlebar .btn-left {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 4px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background: none;\r\n}\r\n.titlebar .btn-right {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 2px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background: none;\r\n}\r\n\r\n/* Header Area */\r\n.header {\r\n	position: absolute;\r\n	top: 17px;\r\n	left: 0;\r\n	width: 750px;\r\n	height: 46px;\r\n}\r\n\r\n.header .rank-badge {\r\n	position: absolute;\r\n	top: 5px;\r\n	left: 5px;\r\n	width: 35px;\r\n	height: 35px;\r\n	text-align: center;\r\n	line-height: 40px;\r\n	font-weight: bold;\r\n	color: #7b4f2c;\r\n}\r\n\r\n.header .overall-points {\r\n	position: absolute;\r\n	top: 10px;\r\n	left: 325px;\r\n	width: 100px;\r\n	text-align: center;\r\n	font-weight: bold;\r\n	color: #000;\r\n}\r\n\r\n.header .rank-progress {\r\n	position: absolute;\r\n	top: 15px;\r\n	left: 45px;\r\n	width: 80px;\r\n}\r\n\r\n.header .rank-progress .progress-text {\r\n	text-align: right;\r\n	font-size: 10px;\r\n	margin-bottom: 1px;\r\n	color: #000;\r\n}\r\n\r\n.header .rank-progress .bar-bg {\r\n	width: 100%;\r\n	height: 7px;\r\n	background: #fff;\r\n	border: 1px solid #97b2dd;\r\n}\r\n\r\n.header .rank-progress .bar-fill {\r\n	height: 100%;\r\n	background: #5b85d9;\r\n}\r\n\r\n.header .cat-progress .cat-image {\r\n	position: absolute;\r\n	top: -13px;\r\n	left: -40px;\r\n	width: 39px;\r\n	height: 40px;\r\n}\r\n\r\n.js-cat-name {\r\n	color: #3030a4;\r\n}\r\n\r\n.header .cat-progress {\r\n	position: absolute;\r\n	top: 15px;\r\n	right: 15px;\r\n	width: 140px;\r\n}\r\n\r\n.header .cat-progress .cat-text {\r\n	display: flex;\r\n	justify-content: space-between;\r\n	font-weight: bold;\r\n	font-size: 9px;\r\n	color: #000;\r\n	margin-bottom: 2px;\r\n}\r\n\r\n.header .cat-progress .bar-bg {\r\n	width: 100%;\r\n	height: 7px;\r\n	background: #fff;\r\n	border: 1px solid #97b2dd;\r\n}\r\n\r\n.header .cat-progress .bar-fill {\r\n	height: 100%;\r\n	background: #5b85d9;\r\n}\r\n\r\n.header .filter-group {\r\n	position: absolute;\r\n	top: 10px;\r\n	left: 160px;\r\n}\r\n\r\n.header .filter-group > div {\r\n	margin-bottom: 3px;\r\n	cursor: pointer;\r\n}\r\n\r\n.header .filter-group ui-image {\r\n	vertical-align: middle;\r\n	margin-right: 5px;\r\n}\r\n\r\n.header .filter-group .radio-container {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 2px;\r\n}\r\n\r\n.header .filter-group .radio-container .radio {\r\n	width: 12px;\r\n	height: 12px;\r\n}\r\n\r\n.header .filter-group .radio-container ui-image {\r\n	width: 12px;\r\n	height: 12px;\r\n}\r\n\r\n/* Tabs Sidebar */\r\n.sidebar {\r\n	position: absolute;\r\n	top: 60px;\r\n	left: 0;\r\n	width: 100px;\r\n	height: 405px;\r\n}\r\n\r\n.sidebar .major-tab {\r\n	position: relative;\r\n	height: 34px;\r\n	line-height: 40px;\r\n	text-align: left;\r\n	padding-left: 15px;\r\n	color: #6268b0;\r\n	border-bottom: 1px solid #aaa;\r\n}\r\n\r\n.sidebar .major-tab.active {\r\n	color: #3030a4;\r\n	font-weight: bold;\r\n}\r\n\r\n/* Background for specific tabs using the tab bg */\r\n.sidebar .tab-bg {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 100px;\r\n	height: 40px;\r\n	z-index: -1;\r\n}\r\n\r\n.sidebar .minor-tabs {\r\n	background: #f9f9f9;\r\n	padding-bottom: 5px;\r\n	max-height: 75px; /* approx 3 tabs (25px each) */\r\n	overflow-y: auto;\r\n}\r\n\r\n.sidebar .minor-tab {\r\n	padding: 5px 0 5px 25px;\r\n	cursor: pointer;\r\n	color: #6d74be;\r\n	border-bottom: 1px dashed #bebebe;\r\n	font-size: 9px;\r\n}\r\n\r\n.sidebar .minor-tab:hover,\r\n.sidebar .minor-tab.active {\r\n	color: #3030a4;\r\n	background: #eef3fb;\r\n}\r\n\r\n/* Main Area - Overview Pane */\r\n.pane-overview {\r\n	position: absolute;\r\n	top: 60px;\r\n	left: 100px;\r\n	width: 648px;\r\n	height: 405px;\r\n	background-color: #fff;\r\n}\r\n\r\n.pane-overview .category-total {\r\n	position: absolute;\r\n	top: 37px;\r\n	left: 45px;\r\n	width: 555px;\r\n}\r\n\r\n.pane-overview .category-total .category-total-text .name {\r\n	margin-left: 35px;\r\n	margin-top: -10px;\r\n	margin-bottom: 12px;\r\n}\r\n\r\n.pane-overview .category-general {\r\n	position: absolute;\r\n	top: 110px;\r\n	left: 44px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-adventure {\r\n	position: absolute;\r\n	top: 110px;\r\n	left: 349px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-battle {\r\n	position: absolute;\r\n	top: 160px;\r\n	left: 44px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-quest {\r\n	position: absolute;\r\n	top: 160px;\r\n	left: 349px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-memorial {\r\n	position: absolute;\r\n	top: 210px;\r\n	left: 44px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-feat {\r\n	position: absolute;\r\n	top: 210px;\r\n	left: 349px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-gauge .name {\r\n	font-weight: bold;\r\n	margin-bottom: 2px;\r\n	float: left;\r\n}\r\n\r\n.name {\r\n	margin-left: 35px;\r\n}\r\n\r\n.pane-overview .category-gauge .progress-text {\r\n	float: right;\r\n	color: #912c2c;\r\n	font-size: 10px;\r\n}\r\n\r\n.pane-overview .category-gauge .bar-bg {\r\n	clear: both;\r\n	width: 100%;\r\n	height: 9px;\r\n	background: #fff;\r\n	border: 1px solid #97b2dd;\r\n}\r\n\r\n.pane-overview .category-gauge .bar-fill {\r\n	height: 100%;\r\n	background: #8aaaff;\r\n}\r\n\r\n/* Recent completed achievements in Overview */\r\n.pane-overview .recent-achievements {\r\n	position: absolute;\r\n	top: 295px;\r\n	left: 10px;\r\n	width: 625px;\r\n}\r\n\r\n.pane-overview .recent-title {\r\n	color: #2e519c;\r\n	margin-bottom: 5px;\r\n}\r\n\r\n.pane-overview .recent-items {\r\n	display: flex;\r\n	flex-direction: row;\r\n	gap: 5px;\r\n}\r\n\r\n/* Main Area - List/Detail Pane */\r\n.pane-listd {\r\n	position: absolute;\r\n	top: 60px;\r\n	left: 100px;\r\n	width: 648px;\r\n	height: 403px;\r\n	display: none;\r\n	background-color: #fff;\r\n}\r\n\r\n.ach-list-container {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 319px;\r\n	height: 403px;\r\n	overflow-y: scroll;\r\n	overflow-x: hidden;\r\n}\r\n\r\n.ach-list {\r\n	width: 309px;\r\n}\r\n\r\n.ach-item {\r\n	height: 81px;\r\n	position: relative;\r\n	cursor: pointer;\r\n	width: 309px;\r\n}\r\n\r\n.ach-item-overview {\r\n	border: 1px solid #dae0ef;\r\n}\r\n\r\n.ach-item.selected {\r\n	background: rgba(200, 220, 255, 0.4);\r\n}\r\n\r\n.ach-item .icon {\r\n	position: absolute;\r\n	top: 4px;\r\n	left: 10px;\r\n	width: 38px;\r\n	height: 32px;\r\n}\r\n\r\n.ach-item .title {\r\n	position: absolute;\r\n	top: 15px;\r\n	left: 60px;\r\n	color: #2e519c;\r\n	width: 150px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n.ach-item .desc {\r\n	position: absolute;\r\n	top: 55px;\r\n	left: 10px;\r\n	color: #002d8d;\r\n	font-size: 9px;\r\n	width: 140px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n.ach-item .reward-icon {\r\n	position: absolute;\r\n	top: 10px;\r\n	right: 40px;\r\n	width: 20px;\r\n	height: 30px;\r\n	text-align: center;\r\n}\r\n\r\n.ach-item .reward-pts {\r\n	position: absolute;\r\n	top: 7px;\r\n	right: 15px;\r\n	width: 30px;\r\n	height: 23px;\r\n	font-weight: bold;\r\n	color: #555;\r\n	font-size: 10px;\r\n	text-align: center;\r\n	line-height: 23px;\r\n}\r\n\r\n.ach-item .date-completed {\r\n	position: absolute;\r\n	top: 50px;\r\n	right: 10px;\r\n	color: #8b3737;\r\n	font-size: 7px;\r\n	width: 30px;\r\n	height: 23px;\r\n	text-align: center;\r\n	line-height: 23px;\r\n}\r\n\r\n/* Overlay */\r\n.overlay {\r\n	position: absolute;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n\r\n/* Detail view (right side) */\r\n.detail-view {\r\n	position: absolute;\r\n	top: 0;\r\n	right: 0px;\r\n	width: 328px;\r\n	height: 405px;\r\n	overflow-y: auto;\r\n	background-size: 100% 100%;\r\n	padding-left: 12px;\r\n	font-size: 10px;\r\n}\r\n\r\n.detail-view .d-title {\r\n	font-weight: bold;\r\n	color: #2e519c;\r\n	height: 35px;\r\n	line-height: 35px;\r\n	align-items: center;\r\n	display: flex;\r\n}\r\n\r\n.detail-view .d-stamp {\r\n	position: absolute;\r\n	top: 5px;\r\n	right: 10px;\r\n	width: 64px;\r\n	height: 54px;\r\n}\r\n\r\n.detail-view .d-desc {\r\n	color: #6699ff;\r\n	height: 57px;\r\n	width: 200px;\r\n}\r\n\r\n.detail-view .d-goals {\r\n	padding-left: 10px;\r\n	padding-top: 10px;\r\n	height: 190px;\r\n	color: #2e519c;\r\n}\r\n\r\n.detail-view .d-goal-item {\r\n	margin-bottom: 4px;\r\n}\r\n\r\n.detail-view .d-goal-item::before {\r\n	content: '◆';\r\n	color: #2e519c;\r\n	margin-right: 5px;\r\n}\r\n\r\n/* Reward Area */\r\n.d-reward {\r\n	display: flex;\r\n	flex-direction: row;\r\n	gap: 5px;\r\n	width: 100%;\r\n	height: 80px;\r\n	margin-left: -10px;\r\n	justify-content: center;\r\n	align-items: center;\r\n}\r\n\r\n.d-rewards-slot {\r\n	width: 62px;\r\n	height: 62px;\r\n	position: relative;\r\n}\r\n\r\n.d-reward-item {\r\n	position: absolute;\r\n	top: 19px;\r\n	left: 19px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n\r\n.detail-view .d-claim-btn {\r\n	position: absolute;\r\n	bottom: 10px;\r\n	left: 90px;\r\n	width: 148px;\r\n	height: 20px;\r\n	text-align: center;\r\n}\r\n\r\n/* Scrollbar area */\r\n.scrollbar {\r\n	position: absolute;\r\n	top: 0;\r\n	right: 2px;\r\n	width: 15px;\r\n	height: 320px;\r\n}\r\n";
-}));
-// src/UI/Components/Achievement/Achievement.js
-var _preferences$32, MAJOR_CATEGORIES, AchievementComponent, Achievement, Achievement_default;
-var init_Achievement$1 = __esmMin((() => {
-	init_GUIComponent();
-	init_UIManager();
-	init_Elements();
-	init_Preferences$1();
-	init_NetworkManager();
-	init_PacketStructure();
-	init_SessionStorage();
-	init_DBManager();
-	init_Client();
-	init_ItemInfo();
-	init_Achievement$3();
-	init_Achievement$2();
-	_preferences$32 = Preferences.get("Achievement", {
-		x: 100,
-		y: 100
-	}, 1);
-	MAJOR_CATEGORIES = [];
-	AchievementComponent = class extends GUIComponent {
-		constructor() {
-			super("Achievement", Achievement_default$1);
-		}
-		render() {
-			return Achievement_default$2;
-		}
-		init() {
-			const root = this.getRoot();
-			MAJOR_CATEGORIES = [
-				{
-					id: 0,
-					name: DB.getMessage(2656)
-				},
-				{
-					id: 1,
-					name: DB.getMessage(2657),
-					minorCategories: [
-						{
-							id: 0,
-							name: DB.getMessage(2658)
-						},
-						{
-							id: 1,
-							name: DB.getMessage(2659)
-						},
-						{
-							id: 2,
-							name: DB.getMessage(2660)
-						}
-					]
-				},
-				{
-					id: 2,
-					name: DB.getMessage(2661),
-					minorCategories: [
-						{
-							id: 0,
-							name: DB.getMessage(2662)
-						},
-						{
-							id: 1,
-							name: DB.getMessage(2663)
-						},
-						{
-							id: 2,
-							name: DB.getMessage(2664)
-						},
-						{
-							id: 3,
-							name: DB.getMessage(2665)
-						},
-						{
-							id: 4,
-							name: DB.getMessage(2666)
-						},
-						{
-							id: 5,
-							name: DB.getMessage(2667)
-						}
-					]
-				},
-				{
-					id: 3,
-					name: DB.getMessage(2668),
-					minorCategories: [{
-						id: 0,
-						name: DB.getMessage(2669)
-					}, {
-						id: 1,
-						name: DB.getMessage(2670)
-					}]
-				},
-				{
-					id: 4,
-					name: DB.getMessage(2671),
-					minorCategories: [{
-						id: 0,
-						name: DB.getMessage(2672)
-					}, {
-						id: 1,
-						name: DB.getMessage(2673)
-					}]
-				},
-				{
-					id: 5,
-					name: DB.getMessage(2674),
-					minorCategories: [
-						{
-							id: 0,
-							name: DB.getMessage(2675)
-						},
-						{
-							id: 1,
-							name: DB.getMessage(2676)
-						},
-						{
-							id: 2,
-							name: DB.getMessage(2677)
-						}
-					]
-				},
-				{
-					id: 6,
-					name: DB.getMessage(2678),
-					minorCategories: []
-				}
-			];
-			this.currentFilter = "complete";
-			this.currentMajor = 0;
-			this.currentMinor = -1;
-			this.selectedAchId = null;
-			this.draggable(".titlebar");
-			const closeBtn = root.querySelector(".close");
-			if (closeBtn) {
-				closeBtn.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
-				closeBtn.addEventListener("click", () => this.toggle());
-			}
-			root.querySelectorAll(".js-filters .radio").forEach((el) => {
-				el.addEventListener("click", () => {
-					const filter = el.dataset.filter;
-					if (this.currentFilter === filter) this.currentFilter = "all";
-					else this.currentFilter = filter;
-					this.renderList();
-				});
-			});
-			const claimBtn = root.querySelector(".js-d-claim");
-			if (claimBtn) claimBtn.addEventListener("click", () => {
-				if (this.selectedAchId !== null) {
-					const pkt = new PACKET.CZ.REQ_ACH_REWARD();
-					pkt.ach_id = this.selectedAchId;
-					Network.sendPacket(pkt);
-				}
-			});
-			this.renderSidebar();
-			this._host.style.display = "none";
-		}
-		onAppend() {
-			this._host.style.left = `${_preferences$32.x}px`;
-			this._host.style.top = `${_preferences$32.y}px`;
-			this._fixPositionOverflow();
-			this.updateHeaderAndView();
-		}
-		onRemove() {
-			_preferences$32.x = parseInt(this._host.style.left, 10);
-			_preferences$32.y = parseInt(this._host.style.top, 10);
-			_preferences$32.save();
-		}
-		toggle() {
-			if (this.__active && this._host.style.display !== "none") this._host.style.display = "none";
-			else {
-				this.append();
-				this._host.style.display = "";
-				this._fixPositionOverflow();
-				this.updateHeaderAndView();
-			}
-		}
-		onShortCut(key) {
-			if (key.cmd === "TOGGLE") this.toggle();
-		}
-		updateHeaderAndView() {
-			if (this._host.style.display === "none") return;
-			const root = this.getRoot();
-			const ach = SessionStorage_default.Achievement || {
-				rank: 0,
-				total_points: 0,
-				list: {}
-			};
-			root.querySelector(".js-rank").textContent = ach.rank;
-			root.querySelector(".js-points").textContent = ach.total_points;
-			const currentPoints = ach.current_rank_points || 0;
-			const nextPoints = ach.next_rank_points || 0;
-			const ratio = nextPoints > 0 ? Math.min(100, currentPoints / nextPoints * 100) : currentPoints > 0 ? 100 : 0;
-			root.querySelector(".js-rank-progress-text").textContent = `${currentPoints}/${nextPoints}`;
-			root.querySelector(".js-rank-progress-fill").style.width = `${ratio}%`;
-			const catProgressEl = root.querySelector(".js-cat-progress");
-			if (this.currentMajor === 0) {
-				catProgressEl.style.display = "none";
-				this.renderOverview();
-			} else {
-				catProgressEl.style.display = "block";
-				let total = 0;
-				let completed = 0;
-				const allAch = DB.getAchievementTable();
-				const sessAch = SessionStorage_default.Achievement && SessionStorage_default.Achievement.list ? SessionStorage_default.Achievement.list : {};
-				Object.keys(allAch).forEach((achId) => {
-					const info = allAch[achId];
-					if (!info || info.major !== this.currentMajor) return;
-					if (this.currentMinor !== -1 && info.minor !== this.currentMinor) return;
-					total++;
-					if (sessAch[achId] && sessAch[achId].completed) completed++;
-				});
-				let catName = "";
-				const majorObj = MAJOR_CATEGORIES.find((m) => m.id === this.currentMajor);
-				if (majorObj) {
-					if (this.currentMinor !== -1 && majorObj.minorCategories) {
-						const minorObj = majorObj.minorCategories.find((m) => m.id === this.currentMinor);
-						if (minorObj) catName = minorObj.name;
-					} else catName = majorObj.name;
-				}
-				root.querySelector(".js-cat-name").textContent = catName;
-				root.querySelector(".js-cat-progress-text").textContent = `(${completed}/${total})`;
-				const catRatio = total > 0 ? completed / total * 100 : 0;
-				root.querySelector(".js-cat-progress-fill").style.width = `${catRatio}%`;
-				this.renderList();
-			}
-		}
-		renderSidebar() {
-			const sidebar = this.getRoot().querySelector(".js-sidebar");
-			sidebar.innerHTML = "";
-			MAJOR_CATEGORIES.forEach((major) => {
-				const mDiv = document.createElement("div");
-				mDiv.className = "major-tab" + (this.currentMajor === major.id ? " active" : "");
-				mDiv.setAttribute("data-background", "achievement_re/tab_out.bmp");
-				mDiv.setAttribute("data-hover", "achievement_re/tab_over.bmp");
-				mDiv.setAttribute("data-down", "achievement_re/tab_press.bmp");
-				mDiv.setAttribute("data-active", "achievement_re/tab_press.bmp");
-				GUIComponent.processDataAttrs(mDiv);
-				const tNode = document.createTextNode(major.name);
-				mDiv.appendChild(tNode);
-				mDiv.addEventListener("click", () => {
-					this.currentMajor = major.id;
-					this.currentMinor = -1;
-					this.selectedAchId = null;
-					this.renderSidebar();
-					this.updateHeaderAndView();
-				});
-				sidebar.appendChild(mDiv);
-				if (this.currentMajor === major.id && major.minorCategories && major.minorCategories.length > 0) {
-					const minorContainer = document.createElement("div");
-					minorContainer.className = "minor-tabs";
-					major.minorCategories.forEach((minor) => {
-						const minDiv = document.createElement("div");
-						minDiv.className = "minor-tab" + (this.currentMinor === minor.id ? " active" : "");
-						minDiv.setAttribute("data-background", "achievement_re/tab_sub_out.bmp");
-						minDiv.setAttribute("data-hover", "achievement_re/tab_sub_over.bmp");
-						minDiv.setAttribute("data-down", "achievement_re/tab_sub_press.bmp");
-						minDiv.setAttribute("data-active", "achievement_re/tab_sub_press.bmp");
-						GUIComponent.processDataAttrs(minDiv);
-						minDiv.textContent = minor.name;
-						minDiv.addEventListener("click", () => {
-							this.currentMinor = minor.id;
-							this.selectedAchId = null;
-							this.renderSidebar();
-							this.updateHeaderAndView();
-						});
-						minorContainer.appendChild(minDiv);
-					});
-					sidebar.appendChild(minorContainer);
-				}
-			});
-		}
-		renderOverview() {
-			const root = this.getRoot();
-			root.querySelector(".bg-list").style.display = "none";
-			root.querySelector(".bg-summary").style.display = "block";
-			root.querySelector(".js-pane-listd").style.display = "none";
-			root.querySelector(".js-filters").style.display = "none";
-			root.querySelector(".js-pane-overview").style.display = "block";
-			const container = root.querySelector(".js-overview-container");
-			container.innerHTML = "";
-			const allAch = DB.getAchievementTable();
-			const sessAch = SessionStorage_default.Achievement && SessionStorage_default.Achievement.list ? SessionStorage_default.Achievement.list : {};
-			const counts = {};
-			let totalCompleted = 0;
-			MAJOR_CATEGORIES.forEach((m) => {
-				if (m.id !== 0) counts[m.id] = {
-					total: 0,
-					completed: 0,
-					name: m.name
-				};
-			});
-			Object.keys(allAch).forEach((achId) => {
-				const info = allAch[achId];
-				if (info && counts[info.major] !== void 0) {
-					counts[info.major].total++;
-					const s = sessAch[achId];
-					if (s && s.completed) {
-						counts[info.major].completed++;
-						totalCompleted++;
-					}
-				}
-			});
-			const totalGauge = document.createElement("div");
-			totalGauge.className = "category-gauge category-total";
-			const totalRatio = totalCompleted > 0 ? totalCompleted / Object.keys(allAch).length * 100 : 0;
-			totalGauge.innerHTML = `
-		<div class="category-total-text">
-			<div class="name">${DB.getMessage(2646)}</div>
-			<div class="progress-text">${totalCompleted}/${Object.keys(allAch).length}</div>
-		</div>
-		<div class="category-total-progress">
-			<div class="bar-bg">
-				<div class="bar-fill" style="width: ${totalRatio}%"></div>
-			</div>
-		</div>
-	`;
-			container.appendChild(totalGauge);
-			Object.values(counts).forEach((c) => {
-				const gauge = document.createElement("div");
-				gauge.className = "category-gauge category-" + c.name.toLowerCase();
-				const ratio = c.total > 0 ? c.completed / c.total * 100 : 0;
-				gauge.innerHTML = `
-			<div class="category-text">
-				<div class="name">${c.name}</div>
-				<div class="progress-text">${c.completed}/${c.total}</div>
-			</div>
-			<div class="category-progress">
-				<div class="bar-bg">
-					<div class="bar-fill" style="width: ${ratio}%"></div>
-				</div>
-			</div>
-		`;
-				container.appendChild(gauge);
-			});
-			const completedList = [];
-			Object.keys(sessAch).forEach((achId) => {
-				if (sessAch[achId] && sessAch[achId].completed) completedList.push({
-					achId,
-					s: sessAch[achId]
-				});
-			});
-			completedList.sort((a, b) => b.s.completed_at - a.s.completed_at);
-			const recentList = completedList.slice(0, 2);
-			if (recentList.length > 0) {
-				const recentContainer = document.createElement("div");
-				recentContainer.className = "recent-achievements";
-				const recentTitle = document.createElement("div");
-				recentTitle.className = "recent-title";
-				recentTitle.textContent = DB.getMessage(2651);
-				recentContainer.appendChild(recentTitle);
-				const recentItems = document.createElement("div");
-				recentItems.className = "recent-items";
-				recentList.forEach((itemData) => {
-					const { achId, s } = itemData;
-					const info = allAch[achId] || {};
-					const item = document.createElement("div");
-					item.className = "ach-item ach-item-overview";
-					item.setAttribute("data-background", "achievement_re/list_complete_out.bmp");
-					item.setAttribute("data-hover", "achievement_re/list_complete_press.bmp");
-					item.setAttribute("data-down", "achievement_re/list_complete_press.bmp");
-					item.setAttribute("data-active", "achievement_re/list_complete_press.bmp");
-					let dtStr = "";
-					let rewardBoxBg = "";
-					const groupName = info.group ? info.group.toLowerCase() : "";
-					const hasReward = info.reward && (Array.isArray(info.reward) ? info.reward.length > 0 : Object.keys(info.reward).length > 0);
-					const isClaimed = s && s.reward;
-					const d = /* @__PURE__ */ new Date(s.completed_at * 1e3);
-					dtStr = `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
-					if (hasReward) {
-						if (!isClaimed) rewardBoxBg = "achievement_re/list_rewardbox_not_receive.bmp";
-						else rewardBoxBg = "";
-					}
-					item.innerHTML = `
-					<div class="icon" data-background="achievement_re/icon_${groupName}.bmp"></div>
-					<div class="title">${info.title || "Unknown"}</div>
-					<div class="desc">${info.content && info.content.summary ? info.content.summary : ""}</div>
-					<div class="reward-icon" data-background="${isClaimed ? "achievement_re/badge_complete.bmp" : ""}"></div>
-					<div class="reward-pts">${info.score || 0}</div>
-					<div class="date-completed" data-background="${rewardBoxBg}">${dtStr}</div>
-				`;
-					GUIComponent.processDataAttrs(item);
-					item.querySelectorAll("[data-background],[data-hover],[data-down],[data-active],[data-text],[data-preload]").forEach((node) => GUIComponent.processDataAttrs(node));
-					recentItems.appendChild(item);
-				});
-				recentContainer.appendChild(recentItems);
-				container.appendChild(recentContainer);
-			}
-		}
-		renderList() {
-			const root = this.getRoot();
-			root.querySelector(".bg-list").style.display = "block";
-			root.querySelector(".bg-summary").style.display = "none";
-			root.querySelector(".js-pane-overview").style.display = "none";
-			root.querySelector(".js-pane-listd").style.display = "block";
-			root.querySelector(".js-filters").style.display = "block";
-			root.querySelectorAll(".js-filters .radio").forEach((el) => {
-				const img = el.querySelector("ui-image");
-				if (el.dataset.filter === this.currentFilter) img.setAttribute("src", "achievement_re/btn_radio_on.bmp");
-				else img.setAttribute("src", "achievement_re/btn_radio_off.bmp");
-			});
-			const listContainer = root.querySelector(".js-list-container");
-			if (listContainer) listContainer.scrollTop = 0;
-			const listEl = root.querySelector(".js-list");
-			listEl.innerHTML = "";
-			const allAch = DB.getAchievementTable();
-			const sessAch = SessionStorage_default.Achievement && SessionStorage_default.Achievement.list ? SessionStorage_default.Achievement.list : {};
-			const list = [];
-			Object.keys(allAch).forEach((achId) => {
-				const info = allAch[achId];
-				if (!info || info.major !== this.currentMajor) return;
-				if (this.currentMinor !== -1 && info.minor !== this.currentMinor) return;
-				const s = sessAch[achId];
-				const isCompleted = s ? s.completed : false;
-				list.push({
-					achId,
-					info,
-					s,
-					isCompleted
-				});
-			});
-			if (this.currentFilter === "complete") list.sort((a, b) => b.isCompleted === a.isCompleted ? a.achId - b.achId : b.isCompleted ? 1 : -1);
-			else if (this.currentFilter === "incomplete") list.sort((a, b) => b.isCompleted === a.isCompleted ? a.achId - b.achId : a.isCompleted ? 1 : -1);
-			else list.sort((a, b) => a.achId - b.achId);
-			list.forEach((itemData) => {
-				const { achId, info, s, isCompleted } = itemData;
-				if (this.selectedAchId === null) this.selectedAchId = parseInt(achId, 10);
-				const item = document.createElement("div");
-				item.className = "ach-item" + (this.selectedAchId === parseInt(achId, 10) ? " selected" : "");
-				if (isCompleted) {
-					item.setAttribute("data-background", "achievement_re/list_complete_out.bmp");
-					item.setAttribute("data-hover", "achievement_re/list_complete_press.bmp");
-					item.setAttribute("data-down", "achievement_re/list_complete_press.bmp");
-					item.setAttribute("data-active", "achievement_re/list_complete_press.bmp");
-				} else {
-					item.setAttribute("data-background", "achievement_re/list_out.bmp");
-					item.setAttribute("data-hover", "achievement_re/list_press.bmp");
-					item.setAttribute("data-down", "achievement_re/list_press.bmp");
-					item.setAttribute("data-active", "achievement_re/list_press.bmp");
-				}
-				let dtStr = "";
-				let rewardBoxBg = "";
-				const groupName = info.group ? info.group.toLowerCase() : "";
-				const isClaimed = s && s.reward;
-				if (info.reward && (Array.isArray(info.reward) ? info.reward.length > 0 : Object.keys(info.reward).length > 0)) {
-					if (!isCompleted) rewardBoxBg = "achievement_re/list_rewardbox_default.bmp";
-					else if (!isClaimed) rewardBoxBg = "achievement_re/list_rewardbox_not_receive.bmp";
-					else rewardBoxBg = "";
-				}
-				if (isCompleted) {
-					const d = /* @__PURE__ */ new Date(s.completed_at * 1e3);
-					dtStr = `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
-				}
-				item.innerHTML = `
-			<div class="icon" data-background="achievement_re/icon_${groupName}.bmp"></div>
-			<div class="title">${info.title || "Unknown"}</div>
-			<div class="desc">${info.content && info.content.summary ? info.content.summary : ""}</div>
-			<div class="reward-icon" data-background="${isCompleted ? "achievement_re/badge_complete.bmp" : ""}"></div>
-			<div class="reward-pts">${info.score || 0}</div>
-			<div class="date-completed" data-background="${rewardBoxBg}">${dtStr}</div>
-		`;
-				GUIComponent.processDataAttrs(item);
-				item.querySelectorAll("[data-background],[data-hover],[data-down],[data-active],[data-text],[data-preload]").forEach((node) => GUIComponent.processDataAttrs(node));
-				item.addEventListener("click", () => {
-					this.selectedAchId = parseInt(achId, 10);
-					listEl.querySelectorAll(".ach-item").forEach((el) => el.classList.remove("selected"));
-					item.classList.add("selected");
-					this.renderDetail();
-				});
-				listEl.appendChild(item);
-			});
-			this.renderDetail();
-		}
-		renderDetail() {
-			const root = this.getRoot();
-			const allAch = DB.getAchievementTable();
-			const sessAch = SessionStorage_default.Achievement && SessionStorage_default.Achievement.list ? SessionStorage_default.Achievement.list : {};
-			const info = allAch[this.selectedAchId];
-			const s = sessAch[this.selectedAchId];
-			const rewardTitle = root.querySelector(".reward-title");
-			const rewardBuff = root.querySelector(".reward-buff");
-			const rewardItem = root.querySelector(".reward-item");
-			const overlay = root.querySelector(".js-overlay");
-			if (!info) {
-				root.querySelector(".js-d-title").textContent = "Select an achievement";
-				root.querySelector(".js-d-desc").textContent = "";
-				root.querySelector(".js-d-goals").innerHTML = "";
-				root.querySelector(".js-d-claim").style.display = "none";
-				rewardTitle.style.display = "none";
-				rewardBuff.style.display = "none";
-				rewardItem.style.display = "none";
-				return;
-			}
-			root.querySelector(".js-d-title").textContent = info.title || "Unknown";
-			root.querySelector(".js-d-desc").textContent = info.content && info.content.details ? info.content.details : "";
-			const dStamp = root.querySelector(".d-stamp");
-			if (s && s.completed) dStamp.style.display = "block";
-			else dStamp.style.display = "none";
-			const goalsEl = root.querySelector(".js-d-goals");
-			goalsEl.innerHTML = "";
-			if (info.resource) Object.values(info.resource).forEach((res, idx) => {
-				if (res.text) {
-					const g = document.createElement("div");
-					g.className = "d-goal-item";
-					g.textContent = res.text;
-					goalsEl.appendChild(g);
-				}
-			});
-			rewardTitle.onmouseover = rewardTitle.onmouseout = rewardTitle.onmousemove = null;
-			rewardBuff.onmouseover = rewardBuff.onmouseout = rewardBuff.onmousemove = null;
-			rewardItem.onmouseover = rewardItem.onmouseout = rewardItem.onmousemove = null;
-			const bindOverlay = (el, text) => {
-				el.onmouseover = () => {
-					if (!text) return;
-					overlay.textContent = text;
-					overlay.style.display = "block";
-					const hostRect = this._host.getBoundingClientRect();
-					const elRect = el.getBoundingClientRect();
-					overlay.style.left = Math.max(0, elRect.left - hostRect.left + (elRect.width - overlay.offsetWidth) / 2) + "px";
-					overlay.style.top = elRect.top - hostRect.top - 20 + "px";
-				};
-				el.onmouseout = () => {
-					overlay.style.display = "none";
-				};
-			};
-			if (info.reward) {
-				rewardTitle.style.display = info.reward.title ? "block" : "none";
-				if (info.reward.title) bindOverlay(rewardTitle, DB.getTitleString(info.reward.title));
-				rewardBuff.style.display = info.reward.buff ? "block" : "none";
-				if (info.reward.buff) bindOverlay(rewardBuff, DB.getSkillName(info.reward.buff));
-				rewardItem.style.display = info.reward.item ? "block" : "none";
-				if (info.reward.item) {
-					const it = DB.getItemInfo(info.reward.item);
-					if (it && it.identifiedResourceName) {
-						Client.loadFile(DB.INTERFACE_PATH + "item/" + it.identifiedResourceName + ".bmp", function(data) {
-							root.querySelector(".d-reward-item").style.backgroundImage = "url(" + data + ")";
-						});
-						bindOverlay(rewardItem, DB.getItemName({
-							ITID: info.reward.item,
-							IsIdentified: true
-						}));
-						rewardItem.oncontextmenu = (event) => {
-							event.preventDefault();
-							event.stopImmediatePropagation();
-							if (ItemInfo_default.uid === info.reward.item) ItemInfo_default.remove();
-							ItemInfo_default.append();
-							ItemInfo_default.uid = info.reward.item;
-							ItemInfo_default.setItem({
-								ITID: info.reward.item,
-								IsIdentified: true,
-								count: 1
-							});
-							return false;
-						};
-					}
-				}
-			} else {
-				rewardTitle.style.display = "none";
-				rewardBuff.style.display = "none";
-				rewardItem.style.display = "none";
-			}
-			const claimBtn = root.querySelector(".js-d-claim");
-			if (info.reward && (Array.isArray(info.reward) ? info.reward.length > 0 : Object.keys(info.reward).length > 0) && s && s.completed && !s.reward) claimBtn.style.display = "";
-			else claimBtn.style.display = "none";
-		}
-	};
-	Achievement = new AchievementComponent();
-	Achievement_default = UIManager.addComponent(Achievement);
-}));
-// src/UI/Components/Reputation/Reputation.html?raw
-var Reputation_default$2;
-var init_Reputation$2 = __esmMin((() => {
-	Reputation_default$2 = "<div id=\"Reputation\">\r\n	<div class=\"titlebar\">\r\n		<ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image>\r\n		<div class=\"left\">\r\n			<ui-button\r\n				class=\"base\"\r\n				bg=\"basic_interface/sys_base_off.bmp\"\r\n				hover=\"basic_interface/sys_base_on.bmp\"\r\n			></ui-button>\r\n			<ui-text class=\"text\" msg=\"3827\"></ui-text>\r\n		</div>\r\n		<div class=\"right\">\r\n			<ui-button\r\n				class=\"base close\"\r\n				bg=\"basic_interface/sys_close_off.bmp\"\r\n				hover=\"basic_interface/sys_close_on.bmp\"\r\n			></ui-button>\r\n		</div>\r\n		<div class=\"clear\"></div>\r\n	</div>\r\n	<div class=\"overall_container\">\r\n		<div class=\"header\">\r\n			<div class=\"select-wrapper\">\r\n				<select id=\"repute_groups\" class=\"rep_group_selector\">\r\n					<option value=\"all\" data-text=\"3829\"></option>\r\n				</select>\r\n				<ui-button\r\n					class=\"select-arrow\"\r\n					bg=\"basic_interface/txtbox_btn_a.bmp\"\r\n					hover=\"basic_interface/txtbox_btn_b.bmp\"\r\n					down=\"basic_interface/txtbox_btn_c.bmp\"\r\n				></ui-button>\r\n			</div>\r\n			<div class=\"search_wrapper\">\r\n				<input class=\"rep_group_searchbar\" type=\"text\" />\r\n				<ui-button\r\n					class=\"search\"\r\n					bg=\"reputation/btn_search.bmp\"\r\n					hover=\"reputation/btn_search_over.bmp\"\r\n					down=\"reputation/btn_search_press.bmp\"\r\n				></ui-button>\r\n			</div>\r\n			<div class=\"rep_group_total_points_wrapper\">\r\n				<div class=\"rep_group_text\">GROUP:</div>\r\n				<div class=\"rep_indicator\"></div>\r\n				<div class=\"rep_group_total_points_value\"></div>\r\n			</div>\r\n		</div>\r\n		<div class=\"content\"></div>\r\n		<div class=\"paginator\">\r\n			<ui-button class=\"page_prev\" bg=\"reputation/arrow_prev.bmp\"></ui-button>\r\n			<span class=\"page_text\">1 / 1</span>\r\n			<ui-button class=\"page_next\" bg=\"reputation/arrow_next.bmp\"></ui-button>\r\n		</div>\r\n		<div class=\"footer\">\r\n			<ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image>\r\n			<ui-button\r\n				class=\"big_btn_close\"\r\n				bg=\"basic_interface/btn_close.bmp\"\r\n				hover=\"basic_interface/btn_close_a.bmp\"\r\n				down=\"basic_interface/btn_close_b.bmp\"\r\n			></ui-button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
-}));
-// src/UI/Components/Reputation/Reputation.css?raw
-var Reputation_default$1;
-var init_Reputation$1 = __esmMin((() => {
-	Reputation_default$1 = ":host {\r\n	position: absolute;\r\n	top: 100px;\r\n	left: 100px;\r\n	width: 665px;\r\n	height: 450px;\r\n}\r\n\r\n#Reputation {\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n\r\n#Reputation .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#Reputation .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n#Reputation .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	/* chrome bug */\r\n	display: inline-block;\r\n	width: 50px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#Reputation .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n#Reputation .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n#Reputation .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#Reputation .overall_container {\r\n	display: flex;\r\n	flex-direction: column;\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#Reputation .header {\r\n	display: flex;\r\n	gap: 6px;\r\n}\r\n\r\n#Reputation .select-wrapper {\r\n	position: relative;\r\n	display: inline-block;\r\n	margin-left: 10px;\r\n	margin-top: 5px;\r\n}\r\n\r\n#Reputation .rep_group_selector {\r\n	width: 140px;\r\n	padding-right: 36px;\r\n	height: 18px;\r\n	background-color: #eeeeef;\r\n}\r\n\r\n#Reputation .select-arrow {\r\n	position: absolute;\r\n	top: 0px;\r\n	right: 0px;\r\n	width: 18px;\r\n	height: 18px;\r\n	border: none;\r\n	cursor: pointer;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n\r\n#Reputation .search_wrapper {\r\n	height: 18px;\r\n	width: 235px;\r\n	margin-top: 5px;\r\n	display: inline-block;\r\n	position: relative;\r\n}\r\n\r\n#Reputation .rep_group_searchbar {\r\n	height: 14px;\r\n	width: 196px;\r\n	border: 1px solid black;\r\n	background-color: #eeeeef;\r\n}\r\n\r\n#Reputation .search {\r\n	height: 18px;\r\n	width: 33px;\r\n	border: none;\r\n	position: absolute;\r\n	top: 0px;\r\n	right: 0px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n#Reputation .rep_group_total_points_wrapper {\r\n	width: 245px;\r\n	border: 1px solid black;\r\n	margin-top: 5px;\r\n	background-color: #eeeeef;\r\n	align-items: center;\r\n	display: flex;\r\n}\r\n\r\n#Reputation .rep_group_text {\r\n	width: 50px;\r\n}\r\n\r\n#Reputation .rep_indicator {\r\n	width: 40px;\r\n	height: 100%;\r\n	background: no-repeat center;\r\n}\r\n\r\n#Reputation .rep_group_total_points_value {\r\n	margin-left: 5px;\r\n	margin-right: 5px;\r\n	width: 100%;\r\n	text-align: right;\r\n}\r\n\r\n#Reputation .content {\r\n	min-height: 350px;\r\n	display: flex;\r\n	justify-content: flex-start;\r\n	flex-wrap: wrap;\r\n	flex-basis: content;\r\n	align-content: flex-start;\r\n	overflow-y: auto;\r\n}\r\n\r\n#Reputation .rep_group_wrapper {\r\n	margin-top: 5px;\r\n	margin-left: 10px;\r\n	width: 313px;\r\n	height: 82px;\r\n	background-repeat: no-repeat;\r\n	position: relative;\r\n}\r\n\r\n#Reputation .rep_group_name {\r\n	margin-left: 5px;\r\n	margin-top: 5px;\r\n}\r\n\r\n#Reputation .rep_group_indicator_wrapper {\r\n	display: flex;\r\n	height: 17px;\r\n	gap: 2px;\r\n	margin-left: 5px;\r\n	margin-top: 3px;\r\n}\r\n\r\n#Reputation .rep_group_indicator {\r\n	height: 12px;\r\n	width: 12px;\r\n}\r\n\r\n#Reputation .rep_group_progess_bar {\r\n	height: 8px;\r\n	margin-top: 10px;\r\n	margin-left: 3px;\r\n	width: 97%;\r\n}\r\n\r\n#Reputation .rep_id_points {\r\n	width: 80px;\r\n	height: 20px;\r\n	margin-top: 5px;\r\n	position: absolute;\r\n	bottom: 0px;\r\n	right: 0px;\r\n	text-align: center;\r\n}\r\n\r\n#Reputation .paginator {\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: flex-end;\r\n	gap: 8px;\r\n	height: 30px;\r\n	margin-right: 25px;\r\n}\r\n\r\n#Reputation .paginator ui-button {\r\n	width: 7px;\r\n	height: 11px;\r\n	border: none;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n#Reputation .footer {\r\n	height: 28px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 0px 0px 3px 3px;\r\n	display: flex;\r\n	justify-content: flex-end;\r\n}\r\n\r\n#Reputation .big_btn_close {\r\n	height: 20px;\r\n	width: 42px;\r\n	border: none;\r\n	margin-top: 5px;\r\n	margin-right: 10px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n";
-}));
-// src/UI/Components/Reputation/Reputation.js
-/**
-* Helper: query inside shadow root
-*/
-function _root$16() {
-	return Reputation._shadow || Reputation._host;
-}
-/**
-* Build the group selector based on the ReputeGroupTable in DB
-*/
-function buildGroupSelector() {
-	const groupSelector = _root$16().querySelector("#repute_groups");
-	if (!groupSelector) return;
-	const ReputeGroupTable = DB.getReputeGroup();
-	Object.entries(ReputeGroupTable).forEach(([groupIndex, group]) => {
-		const option = document.createElement("option");
-		option.className = `repute_group_${groupIndex}`;
-		option.value = groupIndex;
-		option.textContent = group.Name;
-		groupSelector.appendChild(option);
-	});
-}
-/**
-* Bind the group selector with the reputation page
-*/
-function bindGroupSelector() {
-	const root = _root$16();
-	const groupSelector = root.querySelector("#repute_groups");
-	if (!groupSelector) return;
-	groupSelector.addEventListener("change", function() {
-		const selectedGroup = this.value;
-		updateGroupTotalPoints(selectedGroup);
-		const searchInput = root.querySelector(".rep_group_searchbar");
-		if (searchInput) searchInput.value = "";
-		filterByGroup(selectedGroup);
-	});
-}
-/**
-* Bind search functionality to the input field and button
-*/
-function bindSearch() {
-	const root = _root$16();
-	const input = root.querySelector(".rep_group_searchbar");
-	const button = root.querySelector(".search");
-	if (input) input.addEventListener("keydown", function(e) {
-		if (e.key === "Enter") performSearch(this.value.trim());
-	});
-	if (button) button.addEventListener("click", () => {
-		if (input) performSearch(input.value.trim());
-	});
-}
-/**
-* Build all reputation entries once
-*/
-function buildAllReputeEntries() {
-	const content = _root$16().querySelector(".content");
-	if (!content) return;
-	const reputeIds = Object.keys(DB.getReputeInfo()).map(Number);
-	Reputation.page.reputeIds = reputeIds;
-	content.innerHTML = "";
-	reputeIds.forEach((reputeId) => {
-		const info = DB.getReputeData(reputeId);
-		if (!info) return;
-		const points = Reputation.reputeState?.[reputeId] || 0;
-		const entry = createReputeEntry(reputeId, info);
-		entry.dataset.visible = isReputeVisible(info, points) ? "true" : "false";
-		content.appendChild(entry);
-		updateReputeUI(reputeId, points);
-	});
-}
-/**
-* Update the total points display for a given group id
-* @param {string} groupId
-*/
-function updateGroupTotalPoints(groupId) {
-	const wrapper = _root$16().querySelector(".rep_group_total_points_wrapper");
-	if (!wrapper) return;
-	const indicator = wrapper.querySelector(".rep_indicator");
-	const pointsValue = wrapper.querySelector(".rep_group_total_points_value");
-	if (groupId === "all") {
-		wrapper.style.display = "none";
-		return;
-	}
-	wrapper.style.display = "flex";
-	let reputeIds = DB.getReputeGroupList(groupId);
-	if (reputeIds && typeof reputeIds === "object") reputeIds = Object.values(reputeIds);
-	if (!reputeIds || !reputeIds.length) {
-		if (indicator) indicator.style.backgroundImage = `url(${indicator_empty})`;
-		if (pointsValue) pointsValue.textContent = "0";
-		return;
-	}
-	let totalPoints = 0;
-	reputeIds.forEach((reputeId) => {
-		totalPoints += Reputation.reputeState?.[reputeId] || 0;
-	});
-	if (indicator) {
-		if (totalPoints > 0) indicator.style.backgroundImage = `url(${indicator_blue})`;
-		else if (totalPoints < 0) indicator.style.backgroundImage = `url(${indicator_red})`;
-		else indicator.style.backgroundImage = `url(${indicator_empty})`;
-	}
-	if (pointsValue) pointsValue.textContent = `${totalPoints} P`;
-}
-/**
-* Checks if a reputation entry is visible based on the info.Invisible value and the current points value
-* @param {object} info
-* @param {number} points
-* @returns {boolean}
-*/
-function isReputeVisible(info, points) {
-	switch (info.Invisible) {
-		case "VISIBLE_FALSE": return false;
-		case "VISIBLE_EXIST": return points !== 0;
-		default: return true;
-	}
-}
-/**
-* Filters the reputation entries based on the given group ID
-* @param {string} groupId
-*/
-function filterByGroup(groupId) {
-	const root = _root$16();
-	const items = root.querySelectorAll(".rep_group_wrapper");
-	const totalWrapper = root.querySelector(".rep_group_total_points_wrapper");
-	if (groupId === "all") {
-		items.forEach((el) => {
-			const reputeId = Number(el.dataset.reputeId);
-			const info = DB.getReputeData(reputeId);
-			const points = Reputation.reputeState?.[reputeId] || 0;
-			el.dataset.visible = isReputeVisible(info, points) ? "true" : "false";
-		});
-		if (totalWrapper) totalWrapper.style.display = "none";
-	} else {
-		const groupList = Object.values(DB.getReputeGroupList(groupId) || {});
-		items.forEach((el) => {
-			const reputeId = Number(el.dataset.reputeId);
-			const info = DB.getReputeData(reputeId);
-			const points = Reputation.reputeState?.[reputeId] || 0;
-			el.dataset.visible = groupList.includes(reputeId) && isReputeVisible(info, points) ? "true" : "false";
-		});
-		updateGroupTotalPoints(groupId);
-		if (totalWrapper) totalWrapper.style.display = "flex";
-	}
-	const visibleIds = [];
-	items.forEach((el) => {
-		if (el.dataset.visible === "true") visibleIds.push(Number(el.dataset.reputeId));
-	});
-	Reputation.page.reputeIds = visibleIds;
-	Reputation.page.current = 0;
-	renderReputePage(0);
-}
-/**
-* Update the reputation pager UI.
-*/
-function updateReputePager() {
-	const root = _root$16();
-	const total = Reputation.page.reputeIds.length;
-	const perPage = Reputation.page.perPage;
-	const totalPages = Math.max(1, Math.ceil(total / perPage));
-	const current = Reputation.page.current + 1;
-	const prevBtn = root.querySelector(".page_prev");
-	const nextBtn = root.querySelector(".page_next");
-	const text = root.querySelector(".page_text");
-	if (text) text.textContent = `${current} / ${totalPages}`;
-	if (prevBtn) prevBtn.style.visibility = current === 1 ? "hidden" : "visible";
-	if (nextBtn) nextBtn.style.visibility = current === totalPages ? "hidden" : "visible";
-	if (totalPages === 1) {
-		if (prevBtn) prevBtn.style.visibility = "hidden";
-		if (nextBtn) nextBtn.style.visibility = "hidden";
-	}
-}
-/**
-* Render a page of reputation entries based on current page index.
-* @param {number} pageIndex
-*/
-function renderReputePage(pageIndex) {
-	const root = _root$16();
-	const { perPage } = Reputation.page;
-	const items = root.querySelectorAll(".rep_group_wrapper");
-	Reputation.page.current = pageIndex;
-	items.forEach((el) => {
-		el.style.display = "none";
-	});
-	const visibleItems = [];
-	items.forEach((el) => {
-		if (el.dataset.visible === "true") visibleItems.push(el);
-	});
-	const start = pageIndex * perPage;
-	const end = start + perPage;
-	const pageItems = visibleItems.slice(start, end);
-	pageItems.forEach((el) => {
-		el.style.display = "";
-	});
-	if (Reputation.highlight.active && !Reputation.highlight.consumed) pageItems.forEach((el) => {
-		if (Number(el.dataset.reputeId) === Reputation.highlight.reputeId) {
-			el.style.backgroundImage = `url(${bg_highlight})`;
-			Reputation.highlight.consumed = true;
-			Reputation.highlight.active = false;
-		}
-	});
-	else clearHighlights();
-	updateReputePager();
-}
-/**
-* Create a reputation entry element from given info
-* @param {number} reputeId
-* @param {object} info
-* @returns {HTMLDivElement}
-*/
-function createReputeEntry(reputeId, info) {
-	const wrapper = document.createElement("div");
-	wrapper.className = "rep_group_wrapper";
-	wrapper.dataset.reputeId = reputeId;
-	wrapper.style.backgroundImage = `url(${bg})`;
-	const name = document.createElement("div");
-	name.className = "rep_group_name";
-	name.textContent = info.Name;
-	wrapper.appendChild(name);
-	const indicatorWrapper = document.createElement("div");
-	indicatorWrapper.className = "rep_group_indicator_wrapper";
-	const indicatorCount = info.MaxPoint_Positive / 1e3;
-	for (let i = 1; i <= indicatorCount; i++) {
-		const indicator = document.createElement("div");
-		indicator.className = `rep_group_indicator indicator_${i}`;
-		indicator.dataset.index = i;
-		indicator.style.backgroundImage = `url(${indicator_empty})`;
-		indicatorWrapper.appendChild(indicator);
-	}
-	wrapper.appendChild(indicatorWrapper);
-	const progress = document.createElement("div");
-	progress.className = "rep_group_progess_bar";
-	wrapper.appendChild(progress);
-	const points = document.createElement("div");
-	points.className = "rep_id_points";
-	points.textContent = "0 / 1000";
-	wrapper.appendChild(points);
-	return wrapper;
-}
-/**
-* Update the UI of a specific Repute entry
-* @param {string} reputeId
-* @param {number} points
-*/
-function updateReputeUI(reputeId, points) {
-	const wrapper = _root$16().querySelector(`.rep_group_wrapper[data-repute-id="${reputeId}"]`);
-	if (!wrapper) return;
-	const indicators = wrapper.querySelectorAll(".rep_group_indicator");
-	const absPoints = Math.abs(points);
-	const fullIndicators = Math.floor(absPoints / 1e3);
-	const remainder = absPoints % 1e3;
-	indicators.forEach((el, index) => {
-		el.style.backgroundImage = index < fullIndicators ? points >= 0 ? `url(${indicator_blue})` : `url(${indicator_red})` : `url(${indicator_empty})`;
-	});
-	const pointsEl = wrapper.querySelector(".rep_id_points");
-	if (pointsEl) pointsEl.textContent = `${remainder} / 1000`;
-	const progress = wrapper.querySelector(".rep_group_progess_bar");
-	if (progress) {
-		const percent = remainder / 1e3 * 100;
-		const fillColor = points >= 0 ? "#7b95ce" : "#f60206";
-		progress.style.backgroundImage = `linear-gradient(to right, ${fillColor} 0%, ${fillColor} ${percent}%, transparent ${percent}%)`;
-	}
-}
-/**
-* Perform search on the reputation entries based on the given query.
-* @param {string} query
-*/
-function performSearch(query) {
-	const root = _root$16();
-	const items = root.querySelectorAll(".rep_group_wrapper");
-	const totalWrapper = root.querySelector(".rep_group_total_points_wrapper");
-	const groupSelector = root.querySelector("#repute_groups");
-	if (!query) {
-		if (groupSelector) groupSelector.value = "all";
-		if (totalWrapper) totalWrapper.style.display = "none";
-		filterByGroup("all");
-		return;
-	}
-	const lowerQuery = query.toLowerCase();
-	const visibleIds = [];
-	items.forEach((el) => {
-		const reputeId = Number(el.dataset.reputeId);
-		const info = DB.getReputeData(reputeId);
-		const points = Reputation.reputeState?.[reputeId] || 0;
-		const show = info?.Name.toLowerCase().includes(lowerQuery) && isReputeVisible(info, points);
-		el.dataset.visible = show ? "true" : "false";
-		if (show) visibleIds.push(reputeId);
-	});
-	Reputation.page.reputeIds = visibleIds;
-	Reputation.page.current = 0;
-	renderReputePage(0);
-}
-/**
-* Closing window
-*/
-function onClose$6() {
-	Reputation._host.style.display = "none";
-}
-/**
-* Packet received from server
-* Initializes the Reputation UI
-* @param {object} pkt - PACKET.ZC.REPUTE_INFO
-*/
-function onReputeInfo(pkt) {
-	if (!Reputation.__active) {
-		Reputation.append();
-		Reputation._host.style.display = "none";
-	}
-	const groupSelector = _root$16().querySelector("#repute_groups");
-	const selectedGroup = groupSelector ? groupSelector.value : "all";
-	let updateSelectedGroup = false;
-	pkt.reputeInfo.forEach((entry) => {
-		Reputation.reputeState[entry.type] = entry.points;
-		updateReputeUI(entry.type, entry.points);
-		if (selectedGroup && selectedGroup !== "all") {
-			if (Object.values(DB.getReputeGroupList(selectedGroup) || {}).includes(entry.type)) updateSelectedGroup = true;
-		}
-	});
-	if (updateSelectedGroup) updateGroupTotalPoints(selectedGroup);
-}
-/**
-* Sets up Highlight, selects the given group,
-* and filters the reputation entries normally
-*
-* @param {object} pkt - PACKET.ZC.REPUTE_OPEN
-*/
-function onReputeOpen(pkt) {
-	const groupId = pkt.table === 0 ? "all" : pkt.table;
-	const highlightId = pkt.type || null;
-	Reputation.highlight.reputeId = highlightId;
-	Reputation.highlight.active = !!highlightId;
-	Reputation.highlight.consumed = false;
-	const groupSelector = _root$16().querySelector("#repute_groups");
-	if (groupSelector) groupSelector.value = groupId;
-	filterByGroup(groupId);
-	Reputation._host.style.display = "";
-}
-/**
-* Clears all highlight effects from the reputation entries.
-*/
-function clearHighlights() {
-	_root$16().querySelectorAll(".rep_group_wrapper").forEach((el) => {
-		el.style.backgroundImage = `url(${bg})`;
-		el.dataset.highlight = "false";
-	});
-}
-var Reputation, _preferences$31, bg, bg_highlight, indicator_empty, indicator_blue, indicator_red, Reputation_default;
-var init_Reputation = __esmMin((() => {
-	init_DBManager();
-	init_NetworkManager();
-	init_PacketStructure();
-	init_Client();
-	init_Preferences$1();
-	init_UIManager();
-	init_GUIComponent();
-	init_Elements();
-	init_Reputation$2();
-	init_Reputation$1();
-	Reputation = new GUIComponent("Reputation", Reputation_default$1);
-	_preferences$31 = Preferences.get("Reputation", {
-		x: 400,
-		y: 200,
-		show: true
-	}, 1);
-	/**
-	* @var Reputation UI
-	* Store Pagination Data
-	*/
-	Reputation.page = {
-		current: 0,
-		perPage: 8,
-		reputeIds: []
-	};
-	/**
-	* @var Reputation UI
-	* Store ReputeID and Points
-	*/
-	Reputation.reputeState = {};
-	/**
-	* @var Reputation UI
-	* Store Variables for Highlighted ReputeID
-	*/
-	Reputation.highlight = {
-		reputeId: null,
-		active: false,
-		consumed: false
-	};
-	/**
-	* Render HTML
-	*/
-	Reputation.render = () => Reputation_default$2;
-	/**
-	* Input protection for search field
-	*/
-	Reputation.captureKeyEvents = true;
-	/**
-	* Initialize component
-	*/
-	Reputation.init = function init() {
-		const root = _root$16();
-		Client.loadFile(DB.INTERFACE_PATH + "reputation/bg_info.bmp", (d) => bg = d);
-		Client.loadFile(DB.INTERFACE_PATH + "reputation/bg_highlight.bmp", (d) => bg_highlight = d);
-		Client.loadFile(DB.INTERFACE_PATH + "reputation/light_empty.bmp", (d) => indicator_empty = d);
-		Client.loadFile(DB.INTERFACE_PATH + "reputation/light_blue.bmp", (d) => indicator_blue = d);
-		Client.loadFile(DB.INTERFACE_PATH + "reputation/light_red.bmp", (d) => indicator_red = d);
-		this.draggable(root.querySelector(".titlebar"));
-		root.querySelectorAll(".base").forEach((el) => {
-			el.addEventListener("mousedown", (e) => {
-				e.stopImmediatePropagation();
-				e.preventDefault();
-			});
-		});
-		const closeBtn = root.querySelector(".close");
-		if (closeBtn) closeBtn.addEventListener("click", onClose$6);
-		const bigCloseBtn = root.querySelector(".big_btn_close");
-		if (bigCloseBtn) bigCloseBtn.addEventListener("click", onClose$6);
-		const prevBtn = root.querySelector(".page_prev");
-		if (prevBtn) prevBtn.addEventListener("click", () => {
-			if (Reputation.page.current > 0) renderReputePage(Reputation.page.current - 1);
-		});
-		const nextBtn = root.querySelector(".page_next");
-		if (nextBtn) nextBtn.addEventListener("click", () => {
-			const maxPage = Math.ceil(Reputation.page.reputeIds.length / Reputation.page.perPage);
-			if (Reputation.page.current < maxPage - 1) renderReputePage(Reputation.page.current + 1);
-		});
-	};
-	/**
-	* Guard keyboard events when search input is focused
-	*/
-	Reputation.onKeyDown = function onKeyDown(event) {
-		if (Reputation.isEditableFocused()) {
-			event.stopImmediatePropagation();
-			return true;
-		}
-		return true;
-	};
-	/**
-	* Called when the component is appended to the body.
-	* Initializes the reputation system by building the group selector,
-	* binding group selector events and rendering the default view.
-	*/
-	Reputation.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$31.y), window.innerHeight - (this._host.offsetHeight || 0))}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$31.x), window.innerWidth - (this._host.offsetWidth || 0))}px`;
-		buildGroupSelector();
-		bindGroupSelector();
-		bindSearch();
-		buildAllReputeEntries();
-		filterByGroup("all");
-	};
-	/**
-	* Once remove from body, save user preferences
-	*/
-	Reputation.onRemove = function onRemove() {
-		_preferences$31.show = this._host.style.display !== "none";
-		_preferences$31.y = parseInt(this._host.style.top, 10);
-		_preferences$31.x = parseInt(this._host.style.left, 10);
-		_preferences$31.save();
-	};
-	/**
-	* Request to toggle open/close reputation
-	*/
-	Reputation.toggle = function toggle() {
-		const root = _root$16();
-		const selector = root.querySelector("#repute_groups");
-		const searchInput = root.querySelector(".rep_group_searchbar");
-		if (this._host.style.display !== "none" && this._host.offsetParent !== null) {
-			this._host.style.display = "none";
-			return;
-		}
-		if (selector) selector.value = "all";
-		if (searchInput) searchInput.value = "";
-		filterByGroup("all");
-		Reputation.page.current = 0;
-		Reputation.focus();
-		this._host.style.display = "";
-	};
-	/**
-	* Packet Hooks to functions
-	*/
-	Network.hookPacket(PACKET.ZC.REPUTE_INFO, onReputeInfo);
-	Network.hookPacket(PACKET.ZC_REPUTE_OPEN, onReputeOpen);
-	Reputation_default = UIManager.addComponent(Reputation);
 }));
 // src/DB/Status/StatusInfo.js
 var COLOR_TITLE_BUFF, COLOR_TITLE_DEBUFF, COLOR_TITLE_TOGGLE, COLOR_SYSTEM, COLOR_TIME, StatusInfo;
@@ -248168,6 +247091,2089 @@ var init_StatusInfo = __esmMin((() => {
 			["Increases your resistance to the Undead Property"]
 		]
 	};
+}));
+// src/UI/GUI/TextWrap.js
+/**
+* One character's advance in whole pixels
+*
+* @param {string} char
+* @return {number}
+*/
+function charWidth(char, size = 12) {
+	const key = size === 12 ? char : size + ":" + char;
+	let width = _widths.get(key);
+	if (width === void 0) {
+		if (!_context) _context = document.createElement("canvas").getContext("2d");
+		_context.font = size === 12 ? CLIENT_FONT : CLIENT_FONT.replace("12px", size + "px");
+		width = Math.round(_context.measureText(char).width);
+		_widths.set(key, width);
+	}
+	return width;
+}
+/**
+* UIWindow::TextWidth: the sum of the characters' advances, markup included
+*
+* @param {string} text
+* @param {number} [size] font height, 12 by default
+* @return {number}
+*/
+function textWidth(text, size = 12) {
+	let width = 0;
+	for (const char of String(text)) width += charWidth(char, size);
+	return width;
+}
+/**
+* UIWindow::ColoredTextWidth: the width without the ^RRGGBB codes
+*
+* @param {string} text
+* @return {number}
+*/
+function coloredTextWidth(text) {
+	return textWidth(String(text).replace(COLOR_CODES, ""));
+}
+/**
+* UIWindow::WrapPixelText: break text into lines no wider than `width`,
+* character by character (not at spaces), a [bracketed] run moved whole to
+* the next line when it fits there, a colour code taking no room. A colour
+* set on one line does not carry over to the next. English words are cut in
+* two as well ("will be r" / "emoved"), as in the client.
+*
+* @param {string} text
+* @param {number} width
+* @param {object} [options]
+* @param {function(string): number} [options.measure] - width of a run of text
+* @return {string[]}
+*/
+function wrapPixelText(text, width, { measure = textWidth } = {}) {
+	const lines = [];
+	text = String(text ?? "");
+	if (!text || measure(text) <= 0) return lines;
+	const chars = Array.from(text);
+	let offset = 0;
+	for (let row = 0; offset < chars.length && row <= 1e3; ++row) {
+		let extent = 0;
+		let count = 0;
+		let newline = false;
+		for (let i = offset; i < chars.length; ++i) {
+			newline = false;
+			const previous = count;
+			const char = chars[i];
+			extent += measure(char);
+			count += 1;
+			if (char === "\r" || char === "\n") {
+				newline = true;
+				if (chars[i + 1] === "\n") count += 1;
+				break;
+			}
+			if (char === "^" && COLOR_CODE.test(chars.slice(i, i + 7).join(""))) extent -= measure("^000000");
+			if (char === "[") {
+				const close = chars.indexOf("]", i);
+				if (close !== -1) {
+					const bracketWidth = measure(chars.slice(i, close + 1).join(""));
+					if (extent + bracketWidth - measure(char) > width && bracketWidth <= width) {
+						count = previous;
+						break;
+					}
+				}
+			}
+			if (extent > width) {
+				count = previous;
+				break;
+			}
+		}
+		if (count <= 0) break;
+		const line = chars.slice(offset, offset + (newline ? count - 1 : count)).join("");
+		lines.push(newline && line === "" ? " " : line);
+		offset += count;
+	}
+	return lines;
+}
+/**
+* WrapRichText, as UITextViewer's UM_SETTEXT calls it: lines of at
+* most `width` characters, broken after the last space, ']' or colour code
+* before the limit (or at the limit when there is none). Colour codes
+* (^RRGGBB) take no room. (The client's special case for [bracketed] groups
+* is left out.)
+*
+* @param {string} text
+* @param {number} width - in characters
+* @return {Array<string>}
+*/
+function wrapRichText(text, width) {
+	const lines = [];
+	const end = text.length;
+	let begin = 0;
+	let current = 0;
+	let limit = width;
+	let breakAt = 0;
+	while (current < end) {
+		if (/^\^[0-9a-fA-F]{6}/.test(text.substring(current, current + 7))) {
+			current += 7;
+			limit += 7;
+			breakAt = current;
+		} else current += 1;
+		while (text[current] === " ") {
+			current += 1;
+			breakAt = current;
+		}
+		while (text[current] === "]") {
+			current += 1;
+			breakAt = current;
+		}
+		if (current >= limit || text[current] === "\n") {
+			const newline = text[current] === "\n";
+			const split = newline ? ++current : breakAt;
+			breakAt = split;
+			if (split > begin) {
+				lines.push(text.substring(begin, newline ? split - 1 : split));
+				begin = split;
+			} else {
+				lines.push(text.substring(begin, current));
+				begin = current;
+			}
+			limit = begin + width;
+		}
+	}
+	if (begin < current) lines.push(text.substring(begin, current));
+	return lines;
+}
+var CLIENT_FONT, COLOR_CODE, COLOR_CODES, _context, _widths;
+var init_TextWrap = __esmMin((() => {
+	CLIENT_FONT = "12px Arial, 'Liberation Sans', Arimo, sans-serif";
+	COLOR_CODE = /^\^[0-9A-Fa-f]{6}/;
+	COLOR_CODES = /\^[0-9A-Fa-f]{6}/g;
+	_context = null;
+	_widths = /* @__PURE__ */ new Map();
+}));
+// src/UI/Components/Achievement/AchievementData.js
+/**
+* The client's AchievementInfo, from one achievement_tbl row
+*
+* @param {number} id
+* @param {object} row
+* @return {object}
+*/
+function achievementInfo(id, row) {
+	const content = row && row.content || {};
+	const reward = row && row.reward || {};
+	const resources = Object.keys(row && row.resource || {}).map(Number).sort((a, b) => a - b).map((key) => row.resource[key]);
+	return {
+		id: Number(id),
+		title: String(row.title || ""),
+		summaryText: String(content.summary || ""),
+		description: String(content.details || ""),
+		points: Number(row.score) || 0,
+		progressMode: Number(row.UI_Type) || 0,
+		iconName: String(row.group || ""),
+		group: Number(row.major) || 0,
+		sub: Number(row.minor) || 0,
+		rewards: resources.map((resource) => ({
+			text: String(resource.text || ""),
+			targetCount: Number(resource.count) || 0,
+			conditionId: resource.shortcut !== void 0 ? Number(resource.shortcut) : -1
+		})),
+		reward: {
+			itemId: Number(reward.item) || 0,
+			buffId: Number(reward.buff) || 0,
+			titleId: Number(reward.title) || 0
+		}
+	};
+}
+/** HasReward */
+function hasReward(info) {
+	return !!info && (info.reward.buffId > 0 || info.reward.titleId > 0 || info.reward.itemId > 0);
+}
+/**
+* CSession::FindAchievementRecord: the player's record, or an empty one
+*
+* @param {object} records - Session.Achievement.list
+* @param {number} id
+*/
+function findRecord(records, id) {
+	const record = records && records[id];
+	return {
+		completed: record && record.completed ? 1 : 0,
+		objectives: Array.from({ length: 10 }, (_, index) => record && record.objective ? Number(record.objective[index]) || 0 : 0),
+		completedAt: record && Number(record.completed_at) || 0,
+		rewarded: record && record.reward ? 1 : 0
+	};
+}
+/**
+* UIAchListWnd::SetAchievements: the completed ones by completion time, then
+* the others; with Incomplete, only the completed ones whose reward is still
+* to be claimed come first
+*
+* @param {Array<number>} ids - the tab's achievements, in id order
+* @param {AchievementTable} table
+* @param {object} records
+* @param {number} mode - LIST_MODE
+* @return {Array<number>}
+*/
+function listOrder(ids, table, records, mode) {
+	const first = ids.filter((id) => {
+		const record = findRecord(records, id);
+		if (record.completed !== 1) return false;
+		return mode === LIST_MODE.ALL || hasReward(table.get(id)) && record.rewarded === 0;
+	});
+	first.sort((a, b) => findRecord(records, a).completedAt - findRecord(records, b).completedAt);
+	const rest = ids.filter((id) => findRecord(records, id).completed === 0);
+	return first.concat(rest);
+}
+/**
+* CSession::FindLatestCompletedAchievements: the last two completed, latest first
+*
+* @param {object} records
+* @return {Array<number>} up to two ids
+*/
+function latestCompleted(records) {
+	const completed = Object.keys(records || {}).map(Number).sort((a, b) => a - b).filter((id) => findRecord(records, id).completed === 1);
+	let first = 0;
+	let second = 0;
+	let bestValue = -1;
+	let secondValue = -1;
+	completed.forEach((id) => {
+		const value = findRecord(records, id).completedAt;
+		if (bestValue < value) {
+			secondValue = bestValue;
+			bestValue = value;
+			second = first;
+			first = id;
+		} else if (secondValue < value) {
+			secondValue = value;
+			second = id;
+		}
+	});
+	return [first, second].filter((id) => id > 0);
+}
+/**
+* The client's "%4d.%2d.%2d" completion date
+*/
+function completionDate(completedAt) {
+	const date = /* @__PURE__ */ new Date(completedAt * 1e3);
+	const pad = (value, width) => String(value).padStart(width, " ");
+	return `${pad(date.getFullYear(), 4)}.${pad(date.getMonth() + 1, 2)}.${pad(date.getDate(), 2)}`;
+}
+/**
+* CSession::ToggleTrackedAchievement / RefreshTrackedAchievement: the lines a
+* tracked achievement shows, cut at 40 characters
+*
+* @param {object} info
+* @param {object} record - findRecord
+* @return {Array<{text: string, completed: boolean}>}
+*/
+function trackedObjectives(info, record) {
+	return info.rewards.map((reward, index) => {
+		const value = record.objectives[index];
+		if (info.progressMode === PROGRESS.COUNT) {
+			const count = `(${value}/${reward.targetCount})`;
+			return {
+				text: reward.text.length + count.length > 40 ? `- ${reward.text.substring(0, 40 - count.length)}...${count}` : `- ${reward.text} ${count}`,
+				completed: value === reward.targetCount
+			};
+		}
+		return {
+			text: reward.text.length > 40 ? `- ${reward.text.substring(0, 40)}...` : `- ${reward.text}`,
+			completed: value > 0
+		};
+	});
+}
+/**
+* UIAchTab::HitTestTab: the (group, sub) a click at y picks; a group row gives sub -1
+*
+* @param {number} y
+* @param {number} selectedGroup
+* @param {number} subCount - the selected group's subs
+* @param {number} scrollPos - the first sub shown
+* @return {{group: number, sub: number}|null}
+*/
+function hitTestTab(y, selectedGroup, subCount, scrollPos) {
+	if (y < 0) return null;
+	const top = (selectedGroup + 1) * TAB$1.GROUP_HEIGHT;
+	const extent = Math.min(subCount, TAB$1.VISIBLE_SUBS) * TAB$1.SUB_HEIGHT;
+	if (y < top) return {
+		group: Math.trunc(y / TAB$1.GROUP_HEIGHT),
+		sub: -1
+	};
+	if (y > top && y < extent + top) return {
+		group: selectedGroup,
+		sub: Math.trunc((y - top) / TAB$1.SUB_HEIGHT) + scrollPos
+	};
+	return {
+		group: Math.trunc((y - extent) / TAB$1.GROUP_HEIGHT),
+		sub: -1
+	};
+}
+var ACHIEVEMENT_TABS, TAB$1, LIST_MODE, PROGRESS, AchievementTable$1;
+var init_AchievementData = __esmMin((() => {
+	ACHIEVEMENT_TABS = [
+		{
+			msg: 2656,
+			subs: []
+		},
+		{
+			msg: 2657,
+			subs: [
+				2658,
+				2659,
+				2660
+			]
+		},
+		{
+			msg: 2661,
+			subs: [
+				2662,
+				2663,
+				2664,
+				2665,
+				2666,
+				2667
+			]
+		},
+		{
+			msg: 2668,
+			subs: [2669, 2670]
+		},
+		{
+			msg: 2671,
+			subs: [2672, 2673]
+		},
+		{
+			msg: 2674,
+			subs: [
+				2675,
+				2676,
+				2677
+			]
+		},
+		{
+			msg: 2678,
+			subs: []
+		}
+	];
+	TAB$1 = {
+		WIDTH: 102,
+		GROUP_HEIGHT: 40,
+		SUB_HEIGHT: 26,
+		VISIBLE_SUBS: 3
+	};
+	LIST_MODE = {
+		ALL: 0,
+		INCOMPLETE: 1
+	};
+	PROGRESS = {
+		CHECK: 0,
+		COUNT: 1
+	};
+	AchievementTable$1 = class {
+		/**
+		* @param {object} rows - achievement_tbl
+		*/
+		constructor(rows) {
+			this.achievements = /* @__PURE__ */ new Map();
+			this.groups = /* @__PURE__ */ new Map();
+			Object.keys(rows || {}).map(Number).filter((id) => id > 0 && rows[id]).sort((a, b) => a - b).forEach((id) => {
+				const info = achievementInfo(id, rows[id]);
+				this.achievements.set(id, info);
+				const key = info.group + ":" + info.sub;
+				if (!this.groups.has(key)) this.groups.set(key, []);
+				this.groups.get(key).push(id);
+			});
+		}
+		get(id) {
+			return this.achievements.get(Number(id)) || null;
+		}
+		/**
+		* The (group, sub) keys of a tab: one sub, or all of a group's when sub is -1.
+		* A sub without achievements has no key: the client's groups[key] is then an
+		* empty list.
+		*/
+		_keys(group, sub) {
+			if (sub !== -1) {
+				const key = group + ":" + sub;
+				return this.groups.has(key) ? [key] : [];
+			}
+			return [...this.groups.keys()].filter((key) => Number(key.split(":")[0]) === group);
+		}
+		/**
+		* GetGroupAchievements: the ids of a tab, in id order (a std::map)
+		*/
+		groupAchievements(group, sub) {
+			const ids = [];
+			this._keys(group, sub).forEach((key) => ids.push(...this.groups.get(key)));
+			return ids.sort((a, b) => a - b);
+		}
+		/** GetAchievementCount: the Summary tab (group 0) counts every achievement */
+		achievementCount(group, sub) {
+			if (group === 0) return this.achievements.size;
+			return this._keys(group, sub).reduce((count, key) => count + this.groups.get(key).length, 0);
+		}
+		/** GetCompletedCount */
+		completedCount(group, sub, records) {
+			return (group === 0 ? [...this.achievements.keys()] : this.groupAchievements(group, sub)).filter((id) => findRecord(records, id).completed === 1).length;
+		}
+		/** FindTab */
+		findTab(id) {
+			for (const [key, ids] of this.groups) if (ids.includes(Number(id))) {
+				const [group, sub] = key.split(":").map(Number);
+				return {
+					group,
+					sub
+				};
+			}
+			return null;
+		}
+	};
+}));
+// src/UI/Components/Achievement/AchievementTracking.js
+function trackedAchievements() {
+	return _tracked;
+}
+/** CSession::HasTrackedAchievement */
+function isTracked(id) {
+	return _tracked.some((entry) => entry.id === Number(id));
+}
+/** CSession::HasTrackedAchievements */
+function hasTracked() {
+	return _tracked.length > 0;
+}
+/** CSession::Init */
+function clearTracked() {
+	_tracked.length = 0;
+}
+/**
+* CSession::ToggleTrackedAchievement
+*
+* @param {number} id
+* @param {AchievementTable} table
+* @param {object} records
+* @return {'added'|'removed'|'full'|'missing'} what happened
+*/
+function toggleTracked(id, table, records) {
+	id = Number(id);
+	const index = _tracked.findIndex((entry) => entry.id === id);
+	if (index !== -1) {
+		_tracked.splice(index, 1);
+		return "removed";
+	}
+	if (_tracked.length >= 3) return "full";
+	const info = table.get(id);
+	if (!info) return "missing";
+	const record = findRecord(records, id);
+	_tracked.push({
+		id,
+		completed: record.completed,
+		title: info.title,
+		objectives: trackedObjectives(info, record),
+		expanded: false
+	});
+	return "added";
+}
+/**
+* CSession::RefreshTrackedAchievement: after ZC_ACH_UPDATE
+*/
+function refreshTracked(id, table, records) {
+	const entry = _tracked.find((tracked) => tracked.id === Number(id));
+	const info = entry && table.get(id);
+	if (!info) return;
+	const record = findRecord(records, id);
+	entry.completed = record.completed;
+	entry.objectives = trackedObjectives(info, record);
+}
+/** UIAchTracingWnd: ID_TOGGLE_TRACKED_ACHIEVEMENT */
+function toggleExpanded(id) {
+	const entry = _tracked.find((tracked) => tracked.id === Number(id));
+	if (entry) entry.expanded = !entry.expanded;
+	return !!entry;
+}
+var _tracked;
+var init_AchievementTracking = __esmMin((() => {
+	init_AchievementData();
+	_tracked = [];
+}));
+// src/UI/Components/Achievement/AchScrollBar.js
+function getImage(key) {
+	if (!_images$3[key]) {
+		const image = new Image();
+		_images$3[key] = image;
+		Client.loadFile(DB.INTERFACE_PATH + IMAGE_FILES[key], (uri) => {
+			if (typeof uri === "string") image.src = uri;
+		});
+	}
+	return _images$3[key];
+}
+/** UIScrollBar::ThumbLength (the 8px minimum is off: minimumThumb is 0) */
+function achThumbLength(height, range) {
+	let length = height - 22;
+	if (range.total !== 0) length = Math.trunc(length * range.visible / range.total);
+	return Math.max(2, length);
+}
+/** UIScrollBar::ThumbOffset */
+function achThumbOffset(height, range, position) {
+	if (!range.maximum) return 0;
+	const travel = height - 22 - achThumbLength(height, range);
+	return Math.trunc(travel * position / range.maximum);
+}
+/** UIScrollBar::Part for a vertical bar */
+function achScrollPart(height, range, position, y) {
+	if (!range.maximum || y < 0 || y >= height) return -1;
+	if (y < 11) return PART.UP;
+	const offset = achThumbOffset(height, range, position);
+	if (y < 11 + offset) return PART.UP_PAGE;
+	if (y < 11 + achThumbLength(height, range) + offset) return PART.THUMB;
+	if (y < height - 11) return PART.DOWN_PAGE;
+	return PART.DOWN;
+}
+/** UIAchScrollBar::Paint */
+function paint$3(canvas, range, position) {
+	const ctx = canvas.getContext("2d");
+	const height = canvas.height;
+	ctx.clearRect(0, 0, canvas.width, height);
+	if (!range.maximum) return;
+	const draw = (key, y) => {
+		const img = getImage(key);
+		if (img.complete && img.naturalWidth) ctx.drawImage(img, 0, y);
+	};
+	for (let index = 0; index < Math.trunc(height / 11); index++) draw("middle", 11 * index);
+	draw("bottom", height - 11);
+	draw("up", 0);
+	draw("down", height - 11);
+	let y = achThumbOffset(height, range, position) + 11;
+	draw("thumbUp", y);
+	const end = achThumbLength(height, range) - 4 + y;
+	while ((y += 4) < end) draw("thumbMiddle", y);
+	draw("thumbDown", end);
+}
+/**
+* A scroll bar in `parent` at (x, y), `height` tall. The owner keeps the
+* position: `onScroll(kind, value)` is UM_SCROLLVERT (kind 'line', value rows),
+* UM_SCROLLVERTPAGEUP ('pageUp') or UM_SCROLLVERTPAGEDOWN ('pageDown'), and
+* answers how many rows it moved.
+*
+* @param {HTMLElement} parent
+* @param {function(string, number): number} onScroll
+*/
+function createAchScrollBar(parent, onScroll) {
+	const canvas = document.createElement("canvas");
+	canvas.className = "ach-scrollbar";
+	canvas.width = 11;
+	canvas.style.position = "absolute";
+	canvas.style.width = "11px";
+	parent.appendChild(canvas);
+	let range = {
+		maximum: 0,
+		visible: 0,
+		total: 0
+	};
+	let position = 0;
+	let drag = null;
+	const repaint = () => {
+		canvas.style.pointerEvents = range.maximum ? "auto" : "none";
+		paint$3(canvas, range, position);
+	};
+	Object.keys(IMAGE_FILES).forEach((key) => {
+		const image = getImage(key);
+		if (!image.complete || !image.naturalWidth) image.addEventListener("load", repaint, { once: true });
+	});
+	const onMove = (event) => {
+		const travel = canvas.height - 22 - achThumbLength(canvas.height, range);
+		if (!drag || travel <= 0) return;
+		const y = event.clientY - canvas.getBoundingClientRect().top;
+		const delta = Math.trunc((y - drag.pressY) * (range.maximum + 1) / travel) - drag.amount;
+		if (delta !== 0) drag.amount += onScroll("line", delta);
+	};
+	const onUp = () => {
+		drag = null;
+		canvas.removeEventListener("pointermove", onMove);
+		canvas.removeEventListener("pointerup", onUp);
+		canvas.removeEventListener("pointercancel", onUp);
+	};
+	canvas.addEventListener("mousedown", (event) => {
+		event.preventDefault();
+		event.stopPropagation();
+	});
+	canvas.style.touchAction = "none";
+	canvas.addEventListener("pointerdown", (event) => {
+		if (event.pointerType === "mouse" && event.button !== 0) return;
+		event.preventDefault();
+		event.stopPropagation();
+		const y = event.clientY - canvas.getBoundingClientRect().top;
+		switch (achScrollPart(canvas.height, range, position, y)) {
+			case PART.UP:
+				onScroll("line", -1);
+				break;
+			case PART.UP_PAGE:
+				onScroll("pageUp", 0);
+				break;
+			case PART.THUMB:
+				drag = {
+					pressY: y,
+					amount: 0
+				};
+				try {
+					canvas.setPointerCapture(event.pointerId);
+				} catch (_e) {}
+				canvas.addEventListener("pointermove", onMove);
+				canvas.addEventListener("pointerup", onUp);
+				canvas.addEventListener("pointercancel", onUp);
+				break;
+			case PART.DOWN_PAGE:
+				onScroll("pageDown", 0);
+				break;
+			case PART.DOWN: onScroll("line", 1);
+		}
+	});
+	return {
+		canvas,
+		/** UIScrollBar::Configure / Move */
+		place(x, y, height) {
+			canvas.style.left = x + "px";
+			canvas.style.top = y + "px";
+			canvas.height = height;
+			canvas.style.height = height + "px";
+			repaint();
+		},
+		/** UIScrollBar::SetRange */
+		setRange(maximum, visible, total) {
+			range = {
+				maximum,
+				visible,
+				total
+			};
+			position = Math.min(position, maximum);
+			repaint();
+		},
+		/** UIScrollBar::SetPosition */
+		setPosition(value) {
+			position = value;
+			repaint();
+		}
+	};
+}
+/**
+* Touch swipes on `element` scroll it: `onRows(rows)` once per `rowHeight` px
+* the finger moves (up scrolls down, like a native list). A touch on one of
+* the scroll bars is the thumb's own drag, not a swipe.
+*
+* The moves are followed on the touched element itself: touch events keep
+* going to it even when a repaint takes it out of the page (a row's tracking
+* icon), where they would no longer reach `element`.
+*
+* @param {HTMLElement} element
+* @param {number} rowHeight
+* @param {function(number): number} onRows - answers how many rows it moved
+*/
+function attachSwipeScroll(element, rowHeight, onRows) {
+	element.addEventListener("touchstart", (event) => {
+		const target = event.target;
+		if (event.touches.length !== 1 || !target || target.closest && target.closest(".ach-scrollbar")) return;
+		let lastY = event.touches[0].clientY;
+		let travel = 0;
+		const onMove = (moveEvent) => {
+			if (moveEvent.touches.length !== 1) return;
+			const y = moveEvent.touches[0].clientY;
+			travel += lastY - y;
+			lastY = y;
+			const rows = Math.trunc(travel / rowHeight);
+			if (rows !== 0) {
+				travel -= rows * rowHeight;
+				onRows(rows);
+			}
+			moveEvent.preventDefault();
+		};
+		const onEnd = () => {
+			target.removeEventListener("touchmove", onMove);
+			target.removeEventListener("touchend", onEnd);
+			target.removeEventListener("touchcancel", onEnd);
+		};
+		target.addEventListener("touchmove", onMove, { passive: false });
+		target.addEventListener("touchend", onEnd);
+		target.addEventListener("touchcancel", onEnd);
+	}, { passive: true });
+}
+var ACH_SCROLL_PART, PART, IMAGE_FILES, _images$3;
+var init_AchScrollBar = __esmMin((() => {
+	init_Client();
+	init_DBManager();
+	ACH_SCROLL_PART = {
+		UP: 0,
+		UP_PAGE: 1,
+		THUMB: 2,
+		DOWN_PAGE: 3,
+		DOWN: 4
+	};
+	PART = ACH_SCROLL_PART;
+	IMAGE_FILES = {
+		middle: "achievement_re/scroll_v_bg_mid.bmp",
+		bottom: "achievement_re/scroll_v_bg_down.bmp",
+		up: "achievement_re/scroll_v_arrow_up.bmp",
+		down: "achievement_re/scroll_v_arrow_down.bmp",
+		thumbUp: "achievement_re/scroll_v_thumb_up.bmp",
+		thumbMiddle: "achievement_re/scroll_v_thumb_mid.bmp",
+		thumbDown: "achievement_re/scroll_v_thumb_down.bmp"
+	};
+	_images$3 = {};
+}));
+// src/UI/Components/Achievement/Achievement.html?raw
+var Achievement_default$2;
+var init_Achievement$3 = __esmMin((() => {
+	Achievement_default$2 = "<div id=\"Achievement\">\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<ui-text class=\"title\" msg=\"2646\">Achievements</ui-text>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n			down=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<div class=\"upper\"></div>\r\n	<div class=\"tab\"></div>\r\n	<div class=\"list\"></div>\r\n	<div class=\"view\"></div>\r\n	<div class=\"summary\"></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/Achievement/Achievement.css?raw
+var Achievement_default$1;
+var init_Achievement$2 = __esmMin((() => {
+	Achievement_default$1 = "/*\r\n * UIAchievementWnd (WID_ACHIEVEMENTWND): 750 x 468, a white surface with\r\n * its title bar and five children drawn by their own Paint.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#Achievement {\r\n	position: relative;\r\n	width: 750px;\r\n	height: 468px;\r\n	background: white;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n	overflow: hidden;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#Achievement .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#Achievement .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#Achievement .titlebar .left {\r\n	left: 0;\r\n}\r\n#Achievement .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#Achievement .titlebar .right {\r\n	right: 0;\r\n}\r\n/* sys_base_off drawn at (3, 3); AddCloseButton at (width - 14, 3) */\r\n#Achievement .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#Achievement .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#Achievement .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#Achievement .upper,\r\n#Achievement .tab,\r\n#Achievement .list,\r\n#Achievement .view,\r\n#Achievement .summary {\r\n	position: absolute;\r\n	overflow: hidden;\r\n}\r\n/* UIAchievementWnd::OnCreate */\r\n#Achievement .upper {\r\n	left: 0;\r\n	top: 17px;\r\n	width: 750px;\r\n	height: 46px;\r\n}\r\n#Achievement .tab {\r\n	left: 0;\r\n	top: 63px;\r\n	width: 102px;\r\n	height: 405px;\r\n}\r\n#Achievement .list {\r\n	left: 102px;\r\n	top: 63px;\r\n	width: 320px;\r\n	height: 405px;\r\n}\r\n#Achievement .view {\r\n	left: 422px;\r\n	top: 63px;\r\n	width: 328px;\r\n	height: 405px;\r\n}\r\n#Achievement .summary {\r\n	left: 102px;\r\n	top: 63px;\r\n	width: 648px;\r\n	height: 404px;\r\n}\r\n\r\n#Achievement .bmp {\r\n	position: absolute;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n\r\n/* UIWindow::DrawTextAt and friends: GDI text whose cell starts at y */\r\n#Achievement .t {\r\n	position: absolute;\r\n	white-space: pre;\r\n	line-height: 14px;\r\n	pointer-events: none;\r\n}\r\n#Achievement .t.bold {\r\n	font-weight: bold;\r\n}\r\n#Achievement .t.s11 {\r\n	font-size: 11px;\r\n	line-height: 13px;\r\n}\r\n#Achievement .t.s10 {\r\n	font-size: 10px;\r\n	line-height: 12px;\r\n}\r\n/* DrawOutlinedText: the outline colour one pixel left, right, up and down */\r\n#Achievement .t.outlined {\r\n	text-shadow:\r\n		-1px 0 white,\r\n		1px 0 white,\r\n		0 -1px white,\r\n		0 1px white;\r\n}\r\n#Achievement .t.underline {\r\n	text-decoration: underline;\r\n	text-underline-offset: 1px;\r\n}\r\n\r\n/* UICustomGageBar::Paint */\r\n#Achievement .gauge {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n}\r\n#Achievement .gauge .inner {\r\n	position: absolute;\r\n	left: 1px;\r\n	top: 1px;\r\n	right: 1px;\r\n	bottom: 1px;\r\n	box-sizing: border-box;\r\n}\r\n#Achievement .gauge .fill {\r\n	position: absolute;\r\n	left: 2px;\r\n	top: 2px;\r\n}\r\n\r\n/* UIRadioBtn: radiobtn_off / radiobtn_on, 12 x 12 */\r\n#Achievement .radio {\r\n	position: absolute;\r\n	width: 12px;\r\n	height: 12px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The invisible 30 x 30 UIButton over each list row's icon */\r\n#Achievement .pin-button {\r\n	position: absolute;\r\n	width: 30px;\r\n	height: 30px;\r\n}\r\n\r\n#Achievement .hit {\r\n	position: absolute;\r\n}\r\n\r\n/* UITextButton: the text at (1, 1), outlined */\r\n#Achievement .text-button {\r\n	position: absolute;\r\n	white-space: pre;\r\n	line-height: 14px;\r\n	font-weight: bold;\r\n	padding: 1px 0 0 1px;\r\n	text-shadow:\r\n		-1px 0 white,\r\n		1px 0 white,\r\n		0 -1px white,\r\n		0 1px white;\r\n}\r\n\r\n#Achievement .ach-scrollbar {\r\n	z-index: 1;\r\n}\r\n";
+}));
+// src/UI/Components/Achievement/Achievement.js
+/**
+* A client bitmap as a data URI, from the interface folder (or a full path)
+*/
+function loadBitmap$3(path, callback) {
+	if (_bitmaps$3[path] && _bitmaps$3[path].uri) {
+		callback(_bitmaps$3[path].uri, _bitmaps$3[path]);
+		return;
+	}
+	if (!_bitmaps$3[path]) {
+		_bitmaps$3[path] = {
+			uri: null,
+			width: 0,
+			height: 0,
+			waiting: []
+		};
+		const file = path.startsWith("data/") ? path : DB.INTERFACE_PATH + path;
+		Client.loadFile(file, (uri) => {
+			const entry = _bitmaps$3[path];
+			const image = new Image();
+			image.onload = () => {
+				entry.uri = uri;
+				entry.width = image.width;
+				entry.height = image.height;
+				entry.waiting.splice(0).forEach((fn) => fn(uri, entry));
+			};
+			image.src = uri;
+		}, () => {
+			_bitmaps$3[path].waiting.length = 0;
+		});
+	}
+	_bitmaps$3[path].waiting.push(callback);
+}
+/** UIWindow::DrawBitmap */
+function bitmap(parent, path, x, y) {
+	const el = document.createElement("div");
+	el.className = "bmp";
+	el.style.left = x + "px";
+	el.style.top = y + "px";
+	parent.appendChild(el);
+	loadBitmap$3(path, (uri, entry) => {
+		el.style.backgroundImage = `url(${uri})`;
+		el.style.width = entry.width + "px";
+		el.style.height = entry.height + "px";
+	});
+	return el;
+}
+/**
+* UIWindow::DrawTextAt and friends
+*
+* @param {HTMLElement} parent
+* @param {number} x
+* @param {number} y
+* @param {string} str
+* @param {object} [style]
+* @param {number} [style.size] font height, 12 by default
+* @param {boolean} [style.bold]
+* @param {string} [style.color]
+* @param {boolean} [style.outlined] DrawOutlinedText with a white outline
+* @param {'left'|'center'|'right'} [style.align] center: within `width` from x; right: ending at x
+* @param {number} [style.width]
+*/
+function text$3(parent, x, y, str, style = {}) {
+	const el = document.createElement("span");
+	el.className = "t";
+	if (style.bold) el.classList.add("bold");
+	if (style.size === 11) el.classList.add("s11");
+	if (style.size === 10) el.classList.add("s10");
+	if (style.outlined) el.classList.add("outlined");
+	el.style.color = style.color || "black";
+	el.style.top = y + "px";
+	if (style.align === "center") {
+		el.style.left = x + "px";
+		el.style.width = style.width + "px";
+		el.style.textAlign = "center";
+	} else if (style.align === "right") el.style.right = `calc(100% - ${x}px)`;
+	else el.style.left = x + "px";
+	el.textContent = str;
+	parent.appendChild(el);
+	return el;
+}
+/**
+* UICustomGageBar
+*/
+function gauge(parent, x, y, width, height, colors, value, maximum, label) {
+	const el = document.createElement("div");
+	el.className = "gauge";
+	Object.assign(el.style, {
+		left: x + "px",
+		top: y + "px",
+		width: width + "px",
+		height: height + "px"
+	});
+	parent.appendChild(el);
+	if (value < 0 || maximum < 0 || value > maximum) return el;
+	el.style.border = `1px solid ${colors.outer}`;
+	const inner = document.createElement("div");
+	inner.className = "inner";
+	inner.style.border = `1px solid ${colors.inner}`;
+	inner.style.background = colors.background;
+	el.appendChild(inner);
+	const percent = value * 100 / maximum;
+	if (percent > 0) {
+		const fill = document.createElement("div");
+		fill.className = "fill";
+		fill.style.width = Math.trunc(Math.trunc(percent) * width / 100) + "px";
+		fill.style.height = height - 4 + "px";
+		fill.style.background = colors.bar;
+		fill.style.left = "1px";
+		fill.style.top = "1px";
+		el.appendChild(fill);
+	}
+	el.addEventListener("mouseenter", () => {
+		const rect = el.getBoundingClientRect();
+		showButtonTooltip(`${label || ""}( ${value} / ${maximum} )`, rect.left, rect.top - 20);
+	});
+	el.addEventListener("mouseleave", hideButtonTooltip);
+	return el;
+}
+var MSI$14, COLOR$10, GAUGE_DEFAULT, GAUGE_BLUE, LIST, TV_LINE_HEIGHT, _bitmaps$3, AchievementComponent, Achievement, Achievement_default;
+var init_Achievement$1 = __esmMin((() => {
+	init_GUIComponent();
+	init_UIManager();
+	init_Elements();
+	init_Renderer();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_SessionStorage();
+	init_DBManager();
+	init_Client();
+	init_StatusInfo();
+	init_ItemInfo();
+	init_ChatBox();
+	init_ButtonTooltip();
+	init_TextWrap();
+	init_AchievementData();
+	init_AchievementTracking();
+	init_AchScrollBar();
+	init_Achievement$3();
+	init_Achievement$2();
+	MSI$14 = {
+		RECENT_ACHIEVEMENT: 2651,
+		TAB_TOTAL: 2679,
+		FAIL_ADD_ACHIEVEMENT_TRACING: 2680,
+		NEXT_GRADE: 3105,
+		THE_WHOLE: 3106,
+		INCOMPLETE: 3107
+	};
+	COLOR$10 = {
+		TEXT: "#3952A5",
+		DATE: "#A55A63",
+		DESCRIPTION: "#7D97C9",
+		CONDITION: "#365799",
+		CONDITION_PARTIAL: "#E68941",
+		RECENT: "#5A6B9C",
+		UPPER: "#082758",
+		LEVEL: "#584C04",
+		TAB_SELECTED: "#10189C",
+		TAB_GROUP: "#5A6B9C",
+		TAB_SUB: "#596A9B",
+		SUMMARY_LINK: "#367899",
+		TRACING_FULL: "#FFFF64"
+	};
+	GAUGE_DEFAULT = {
+		bar: "#527BCE",
+		background: "#FFFFFF",
+		outer: "#E7E7EF",
+		inner: "#ADADAD"
+	};
+	GAUGE_BLUE = {
+		bar: "#718AC7",
+		background: "#FFFFFF",
+		outer: "#FFFFFF",
+		inner: "#96A8DA"
+	};
+	LIST = {
+		WIDTH: 320,
+		HEIGHT: 405,
+		ROWS: 5,
+		ROW_HEIGHT: 81,
+		SCROLL_WIDTH: 11
+	};
+	TV_LINE_HEIGHT = 18;
+	_bitmaps$3 = {};
+	AchievementComponent = class extends GUIComponent {
+		constructor() {
+			super("Achievement", Achievement_default$1);
+			this.group = 0;
+			this.sub = -1;
+			this.mode = LIST_MODE.ALL;
+			this.ids = [];
+			this.firstRow = 0;
+			this.selectedIndex = 0;
+			this.viewId = -1;
+			this.tabScroll = 0;
+			this.hoverGroup = -1;
+			this.hoverSub = -1;
+			this.table = null;
+			this._tableSource = null;
+		}
+		render() {
+			return Achievement_default$2;
+		}
+		init() {
+			const root = this.getRoot();
+			this.draggable(".titlebar");
+			const close = root.querySelector(".titlebar .close");
+			close.addEventListener("mousedown", (event) => event.stopImmediatePropagation());
+			close.addEventListener("click", () => this.remove());
+			const tab = root.querySelector(".tab");
+			tab.addEventListener("mousedown", (event) => this.onTabDown(event));
+			tab.addEventListener("mousemove", (event) => this.onTabMove(event));
+			tab.addEventListener("mouseleave", () => {
+				this.hoverGroup = -1;
+				this.hoverSub = -1;
+				this.paintTab();
+			});
+			tab.addEventListener("wheel", (event) => {
+				event.preventDefault();
+				this.scrollTab("line", event.deltaY > 0 ? 1 : -1);
+			});
+			attachSwipeScroll(tab, TAB$1.SUB_HEIGHT, (rows) => this.scrollTab("line", rows));
+			const list = root.querySelector(".list");
+			list.addEventListener("mousedown", (event) => this.onListDown(event));
+			list.addEventListener("wheel", (event) => {
+				event.preventDefault();
+				if (this.ids.length > LIST.ROWS) this.scrollList("line", event.deltaY > 0 ? 3 : -3);
+			});
+			attachSwipeScroll(list, LIST.ROW_HEIGHT, (rows) => this.ids.length > LIST.ROWS ? this.scrollList("line", rows) : 0);
+		}
+		onAppend() {
+			this._host.style.left = Math.trunc((Renderer.width - 750) / 2) + "px";
+			this._host.style.top = Math.trunc((Renderer.height - 468) / 2) + "px";
+			this.group = 0;
+			this.sub = -1;
+			this.mode = LIST_MODE.ALL;
+			this.tabScroll = 0;
+			this.selectTab(0, -1);
+		}
+		onRemove() {
+			hideButtonTooltip();
+		}
+		toggle() {
+			if (this.__active) this.remove();
+			else this.append();
+		}
+		onShortCut(key) {
+			if (key.cmd === "TOGGLE") this.toggle();
+		}
+		/** CAchievementMgr, rebuilt when the table is cleared or loaded again (another server) */
+		getTable() {
+			const version = DB.getAchievementTableVersion();
+			if (!this.table || this._tableVersion !== version) {
+				this.table = new AchievementTable$1(DB.getAchievementTable());
+				this._tableVersion = version;
+			}
+			return this.table;
+		}
+		records() {
+			return SessionStorage_default.Achievement && SessionStorage_default.Achievement.list || {};
+		}
+		/**
+		* UIAchievementWnd::SelectTab
+		*/
+		selectTab(group, sub) {
+			const root = this.getRoot();
+			root.querySelector(".view").style.display = group === 0 ? "none" : "";
+			root.querySelector(".list").style.display = group === 0 ? "none" : "";
+			root.querySelector(".summary").style.display = group === 0 ? "" : "none";
+			this.group = group;
+			this.sub = sub;
+			this.updateTabScroll();
+			this.setAchievements();
+			this.refresh();
+		}
+		/** UIAchListWnd::SetAchievements */
+		setAchievements() {
+			const table = this.getTable();
+			this.ids = listOrder(table.groupAchievements(this.group, this.sub), table, this.records(), this.mode);
+			this.firstRow = 0;
+			this.selectedIndex = 0;
+			this.updateListScroll();
+			this.viewId = this.ids.length ? this.ids[0] : -1;
+		}
+		/**
+		* UM_REFRESH: after the achievement packets, and on every tab change
+		*/
+		refresh() {
+			if (!this.__active) return;
+			this.paintUpper();
+			this.paintTab();
+			this.paintList();
+			this.paintView();
+			this.paintSummary();
+		}
+		/**
+		* After the achievement packets (the engine's UM_REFRESH)
+		*
+		* Not copied from the client: it only repaints, so the list keeps the order
+		* and rows it had when the tab was chosen; a claimed reward stays under
+		* Incomplete and a new completion stays down the list. The list is ordered
+		* again here, keeping the achievement on view and the scroll position.
+		*/
+		updateHeaderAndView() {
+			if (this.__active && this.group !== 0) this.reorderAchievements();
+			this.refresh();
+		}
+		/** SetAchievements again, without moving the view or the scroll bar */
+		reorderAchievements() {
+			const table = this.getTable();
+			this.ids = listOrder(table.groupAchievements(this.group, this.sub), table, this.records(), this.mode);
+			this.selectedIndex = this.viewId !== -1 ? this.ids.indexOf(this.viewId) : -1;
+			this.updateListScroll();
+		}
+		/**
+		* UIAchievementWnd::SelectAchievement: its tab, then its row
+		*/
+		selectAchievement(id) {
+			const tab = this.getTable().findTab(id);
+			if (!tab) return;
+			this.selectTab(tab.group, tab.sub);
+			let index = this.ids.indexOf(Number(id));
+			if (index === -1 && this.mode !== LIST_MODE.ALL) {
+				this.mode = LIST_MODE.ALL;
+				this.setAchievements();
+				this.refresh();
+				index = this.ids.indexOf(Number(id));
+			}
+			if (index === -1) index = this.ids.length;
+			this.selectedIndex = index;
+			if (index < LIST.ROWS) this.firstRow = 0;
+			else {
+				const limit = Math.max(0, this.ids.length - LIST.ROWS);
+				this.firstRow = Math.min(index, limit);
+			}
+			this.listScroll.setPosition(this.firstRow);
+			this.viewId = index < this.ids.length ? this.ids[index] : -1;
+			this.paintList();
+			this.paintView();
+		}
+		/** UIAchUpperWnd::Paint */
+		paintUpper() {
+			const upper = this.getRoot().querySelector(".upper");
+			upper.innerHTML = "";
+			const achievement = SessionStorage_default.Achievement || {};
+			const table = this.getTable();
+			const isTotal = this.group === 0;
+			bitmap(upper, "achievement_re/bg_upper.bmp", 0, 0);
+			if (!isTotal) {
+				bitmap(upper, "achievement_re/upper_trophy.bmp", 575, 3);
+				text$3(upper, 169, 11, DB.getMessage(MSI$14.THE_WHOLE));
+				text$3(upper, 169, 26, DB.getMessage(MSI$14.INCOMPLETE));
+				text$3(upper, 614, 15, this.tabLabel(this.group, this.sub), {
+					size: 11,
+					color: COLOR$10.UPPER
+				});
+				const completed = table.completedCount(this.group, this.sub, this.records());
+				const total = table.achievementCount(this.group, this.sub);
+				text$3(upper, 737, 15, `(${completed}/${total})`, {
+					size: 11,
+					color: COLOR$10.UPPER,
+					align: "right"
+				});
+				gauge(upper, 613, 29, 124, 8, GAUGE_DEFAULT, completed, total);
+				[0, 1].forEach((index) => {
+					const radio = document.createElement("div");
+					radio.className = "radio";
+					radio.style.left = "150px";
+					radio.style.top = 10 + index * 15 + "px";
+					loadBitmap$3(index === this.mode ? "radiobtn_on.bmp" : "radiobtn_off.bmp", (uri) => {
+						radio.style.backgroundImage = `url(${uri})`;
+					});
+					radio.addEventListener("mousedown", (event) => {
+						event.stopPropagation();
+						this.mode = index;
+						this.selectTab(this.group, this.sub);
+					});
+					upper.appendChild(radio);
+				});
+			}
+			const current = Number(achievement.current_rank_points) || 0;
+			const next = Number(achievement.next_rank_points) || 0;
+			text$3(upper, 130, 13, `${current}/${next}`, {
+				size: 11,
+				align: "right"
+			});
+			text$3(upper, 353, 6, String(Number(achievement.total_points) || 0), {
+				bold: true,
+				color: COLOR$10.UPPER,
+				align: "center",
+				width: 46
+			});
+			text$3(upper, 16, 19, String(Number(achievement.rank) || 0), {
+				bold: true,
+				color: COLOR$10.LEVEL,
+				align: "center",
+				width: 15
+			});
+			gauge(upper, 47, 24, 84, 10, GAUGE_DEFAULT, current, next, DB.getMessage(MSI$14.NEXT_GRADE));
+		}
+		/** UIAchTab::Label; the upper bar shows the total's name on the summary */
+		tabLabel(group, sub) {
+			const tab = ACHIEVEMENT_TABS[group];
+			if (!tab) return "";
+			return DB.getMessage(sub === -1 ? tab.msg : tab.subs[sub]);
+		}
+		/** UIAchTab::UpdateScrollBar */
+		updateTabScroll() {
+			const tab = this.getRoot().querySelector(".tab");
+			if (!this.tabScrollBar) this.tabScrollBar = createAchScrollBar(tab, (kind, value) => this.scrollTab(kind, value));
+			const count = ACHIEVEMENT_TABS[this.group].subs.length;
+			const overflow = Math.max(0, count - TAB$1.VISIBLE_SUBS);
+			this.tabScroll = Math.min(Math.max(this.tabScroll, 0), overflow);
+			this.tabScrollBar.place(0, (this.group + 1) * TAB$1.GROUP_HEIGHT, TAB$1.VISIBLE_SUBS * TAB$1.SUB_HEIGHT);
+			this.tabScrollBar.setRange(overflow, TAB$1.VISIBLE_SUBS, count);
+			this.tabScrollBar.setPosition(overflow ? this.tabScroll : 0);
+		}
+		/** UIAchTab::SendMsg(UM_SCROLLVERT...) */
+		scrollTab(kind, value) {
+			if (ACHIEVEMENT_TABS[this.group].subs.length <= TAB$1.VISIBLE_SUBS) return 0;
+			const previous = this.tabScroll;
+			if (kind === "pageUp") this.tabScroll = previous - TAB$1.VISIBLE_SUBS + 1;
+			else this.tabScroll = previous + (kind === "pageDown" ? TAB$1.VISIBLE_SUBS - 1 : value);
+			this.updateTabScroll();
+			if (previous !== this.tabScroll) this.paintTab();
+			return this.tabScroll - previous;
+		}
+		/** UIAchTab::Paint, DrawGroup */
+		paintTab() {
+			const tab = this.getRoot().querySelector(".tab");
+			tab.querySelectorAll(":scope > :not(.ach-scrollbar)").forEach((el) => el.remove());
+			const layer = document.createElement("div");
+			tab.insertBefore(layer, tab.firstChild);
+			bitmap(layer, "achievement_re/bg_tab.bmp", 0, 0);
+			const subsShown = Math.min(ACHIEVEMENT_TABS[this.group].subs.length, TAB$1.VISIBLE_SUBS) * TAB$1.SUB_HEIGHT;
+			ACHIEVEMENT_TABS.forEach((entry, group) => {
+				let y = TAB$1.GROUP_HEIGHT * group;
+				if (group > this.group) y += subsShown;
+				const name = DB.getMessage(entry.msg);
+				const textY = y + Math.trunc((TAB$1.GROUP_HEIGHT - 14) / 2);
+				if (group === this.group) {
+					bitmap(layer, "achievement_re/tab_press.bmp", 0, y);
+					text$3(layer, 11, textY, name, {
+						bold: true,
+						color: COLOR$10.TAB_SELECTED
+					});
+					entry.subs.forEach((msg, index) => {
+						const row = index - this.tabScroll;
+						if (row < 0 || row >= TAB$1.VISIBLE_SUBS) return;
+						const subY = (group + 1) * TAB$1.GROUP_HEIGHT + TAB$1.SUB_HEIGHT * row;
+						const subTextY = subY + Math.trunc((TAB$1.SUB_HEIGHT - 14) / 2);
+						if (index === this.sub) {
+							bitmap(layer, "achievement_re/tab_sub_press.bmp", 0, subY);
+							bitmap(layer, "achievement_re/tab_subarrow.bmp", 12, subY + 7);
+						} else {
+							const hovered = group === this.hoverGroup && index === this.hoverSub;
+							bitmap(layer, `achievement_re/${hovered ? "tab_sub_over" : "tab_sub_out"}.bmp`, 0, subY);
+						}
+						text$3(layer, 26, subTextY, DB.getMessage(msg), { color: COLOR$10.TAB_SUB });
+					});
+				} else {
+					const hovered = group === this.hoverGroup && this.hoverSub === -1;
+					bitmap(layer, `achievement_re/${hovered ? "tab_over" : "tab_out"}.bmp`, 0, y);
+					text$3(layer, 11, textY, name, {
+						bold: true,
+						color: COLOR$10.TAB_GROUP
+					});
+				}
+			});
+		}
+		tabPoint(event) {
+			const rect = this.getRoot().querySelector(".tab").getBoundingClientRect();
+			return {
+				x: event.clientX - rect.left,
+				y: event.clientY - rect.top
+			};
+		}
+		tabHit(event) {
+			const { x, y } = this.tabPoint(event);
+			if (x < 0 || x > TAB$1.WIDTH) return null;
+			const hit = hitTestTab(y, this.group, ACHIEVEMENT_TABS[this.group].subs.length, this.tabScroll);
+			if (!hit || hit.group >= ACHIEVEMENT_TABS.length) return null;
+			return hit;
+		}
+		/** UIAchTab::OnLBtnDown: NotifySelection */
+		onTabDown(event) {
+			if (event.target.closest(".ach-scrollbar")) return;
+			event.stopPropagation();
+			const hit = this.tabHit(event);
+			if (!hit) return;
+			if (hit.group !== this.group) this.tabScroll = 0;
+			this.selectTab(hit.group, hit.sub);
+		}
+		/** UIAchTab::OnMouseMove */
+		onTabMove(event) {
+			const hit = this.tabHit(event) || {
+				group: -1,
+				sub: -1
+			};
+			if (hit.group !== this.hoverGroup || hit.sub !== this.hoverSub) {
+				this.hoverGroup = hit.group;
+				this.hoverSub = hit.sub;
+				this.paintTab();
+			}
+		}
+		/** UIAchListWnd::UpdateScroll */
+		updateListScroll() {
+			const list = this.getRoot().querySelector(".list");
+			if (!this.listScroll) {
+				this.listScroll = createAchScrollBar(list, (kind, value) => this.scrollList(kind, value));
+				this.listScroll.place(LIST.WIDTH - LIST.SCROLL_WIDTH, 0, LIST.HEIGHT);
+			}
+			const overflow = Math.max(0, this.ids.length - LIST.ROWS);
+			this.firstRow = Math.min(Math.max(this.firstRow, 0), overflow);
+			this.listScroll.setRange(overflow, LIST.ROWS, this.ids.length);
+			this.listScroll.setPosition(this.firstRow);
+		}
+		/** UIAchListWnd::SendMsg(UM_SCROLLVERT...) */
+		scrollList(kind, value) {
+			const previous = this.firstRow;
+			if (kind === "pageUp") this.firstRow = previous - LIST.ROWS + 1;
+			else this.firstRow = previous + (kind === "pageDown" ? LIST.ROWS - 1 : value);
+			this.updateListScroll();
+			if (previous !== this.firstRow) this.paintList();
+			return this.firstRow - previous;
+		}
+		/** UIAchListWnd::Paint */
+		paintList() {
+			const list = this.getRoot().querySelector(".list");
+			list.querySelectorAll(":scope > :not(.ach-scrollbar)").forEach((el) => el.remove());
+			const layer = document.createElement("div");
+			list.insertBefore(layer, list.firstChild);
+			bitmap(layer, "achievement_re/bg_list.bmp", 0, 0);
+			const table = this.getTable();
+			const records = this.records();
+			for (let row = 0; row < LIST.ROWS; row++) {
+				const index = this.firstRow + row;
+				if (index >= this.ids.length) continue;
+				const id = this.ids[index];
+				const info = table.get(id);
+				if (!info) continue;
+				const record = findRecord(records, id);
+				const y = LIST.ROW_HEIGHT * row;
+				const completed = record.completed === 1;
+				const pressed = this.selectedIndex === index;
+				bitmap(layer, `achievement_re/list_${completed ? "complete_" : ""}${pressed ? "press" : "out"}.bmp`, 0, y);
+				bitmap(layer, `achievement_re/icon_${info.iconName}.bmp`, 8, y + 3);
+				if (isTracked(id)) bitmap(layer, "achievement_re/list_pin.bmp", 8, y + 3);
+				text$3(layer, 53, y + 14, info.title, {
+					bold: true,
+					color: COLOR$10.TEXT
+				});
+				text$3(layer, 258, y + 14, String(info.points).padStart(3, " "), {
+					bold: true,
+					color: COLOR$10.TEXT,
+					align: "center",
+					width: 40
+				});
+				text$3(layer, 10, y + 54, info.summaryText, { color: COLOR$10.TEXT });
+				if (completed) bitmap(layer, "achievement_re/badge_complete.bmp", 250, y + 5);
+				if (hasReward(info) && record.rewarded === 0) bitmap(layer, `achievement_re/list_rewardbox_${completed ? "not_receive" : "default"}.bmp`, 263, y + 49);
+				if (completed) {
+					const date = completionDate(record.completedAt);
+					text$3(layer, Math.trunc(276 - textWidth(date, 10) * .5), y + 55, date, {
+						size: 10,
+						color: COLOR$10.DATE,
+						outlined: true
+					});
+				}
+			}
+			for (let row = 0; row < LIST.ROWS; row++) {
+				const index = this.firstRow + row;
+				if (index >= this.ids.length) continue;
+				const button = document.createElement("div");
+				button.className = "pin-button";
+				button.style.left = "5px";
+				button.style.top = LIST.ROW_HEIGHT * row + 5 + "px";
+				button.addEventListener("mousedown", (event) => event.stopPropagation());
+				button.addEventListener("click", () => this.toggleTracking(this.ids[index]));
+				layer.appendChild(button);
+			}
+		}
+		/**
+		* UIAchListWnd::SendMsg(UM_COMMAND): CSession::ToggleTrackedAchievement
+		*/
+		toggleTracking(id) {
+			const result = toggleTracked(id, this.getTable(), this.records());
+			const Tracing = UIManager.components.AchievementTracing;
+			if (result === "full") ChatBox_default.addText(DB.getMessage(MSI$14.FAIL_ADD_ACHIEVEMENT_TRACING), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, COLOR$10.TRACING_FULL);
+			else if (Tracing) {
+				if (hasTracked()) Tracing.open();
+				else Tracing.remove();
+			}
+			this.paintList();
+		}
+		/** UIAchListWnd::OnLBtnDown */
+		onListDown(event) {
+			if (event.target.closest(".ach-scrollbar")) return;
+			event.stopPropagation();
+			const rect = this.getRoot().querySelector(".list").getBoundingClientRect();
+			const x = event.clientX - rect.left;
+			const y = event.clientY - rect.top;
+			if (x < 0 || x > LIST.WIDTH - LIST.SCROLL_WIDTH) return;
+			const index = this.firstRow + Math.trunc(y / LIST.ROW_HEIGHT);
+			if (index >= this.ids.length) return;
+			this.selectedIndex = index;
+			this.viewId = this.ids[index];
+			this.paintList();
+			this.paintView();
+		}
+		/** UIAchViewWnd::UpdateInfo and Paint */
+		paintView() {
+			const view = this.getRoot().querySelector(".view");
+			view.innerHTML = "";
+			bitmap(view, "achievement_re/bg_detail.bmp", 0, 0);
+			const info = this.viewId !== -1 ? this.getTable().get(this.viewId) : null;
+			if (!info) return;
+			const record = findRecord(this.records(), this.viewId);
+			if (record.completed === 1) bitmap(view, "achievement_re/detail_stamp.bmp", 264, 3);
+			text$3(view, 15, 14, info.title, {
+				bold: true,
+				color: COLOR$10.TEXT
+			});
+			this.textViewer(view, 12, 34, 60, wrapRichText(info.description, 50), {
+				color: COLOR$10.DESCRIPTION,
+				outlined: true
+			});
+			info.rewards.forEach((reward, index) => {
+				const value = record.objectives[index];
+				let color;
+				let done;
+				let line = reward.text;
+				if (info.progressMode === PROGRESS.COUNT) {
+					line = `${reward.text} ( ${value} / ${reward.targetCount} )`;
+					done = value === reward.targetCount;
+					color = done ? COLOR$10.DESCRIPTION : value === 0 ? COLOR$10.CONDITION : COLOR$10.CONDITION_PARTIAL;
+				} else {
+					done = value > 0;
+					color = done ? COLOR$10.DESCRIPTION : COLOR$10.CONDITION;
+				}
+				const y = info.progressMode === PROGRESS.COUNT ? 105 + 36 * index : 97 + 19 * index;
+				const bulletY = info.progressMode === PROGRESS.COUNT ? 111 + 36 * index : 103 + 19 * index;
+				bitmap(view, "achievement_re/detail_bullet.bmp", 20, bulletY);
+				const viewer = this.textViewer(view, 28, y, 40, wrapRichText(line, 56), {
+					color,
+					underline: done,
+					width: 280
+				});
+				if (reward.conditionId !== -1) {
+					viewer.style.pointerEvents = "auto";
+					viewer.addEventListener("mousedown", (event) => {
+						event.stopPropagation();
+						this.selectAchievement(reward.conditionId);
+					});
+				}
+				if (info.progressMode === PROGRESS.COUNT) gauge(view, 28, 123 + 36 * index, 254, 10, GAUGE_BLUE, value, reward.targetCount);
+			});
+			this.paintRewards(view, info);
+			if (hasReward(info) && record.rewarded === 0) {
+				const button = document.createElement("ui-button");
+				button.className = "receive";
+				const disabled = record.completed !== 1;
+				button.setAttribute("bg", `achievement_re/btn_receive_${disabled ? "disable" : "out"}.bmp`);
+				if (!disabled) {
+					button.setAttribute("hover", "achievement_re/btn_receive_over.bmp");
+					button.setAttribute("down", "achievement_re/btn_receive_press.bmp");
+				}
+				Object.assign(button.style, {
+					position: "absolute",
+					left: "90px",
+					top: "372px",
+					width: "148px",
+					height: "20px"
+				});
+				button.addEventListener("mousedown", (event) => event.stopPropagation());
+				if (!disabled) button.addEventListener("click", () => {
+					const pkt = new PACKET.CZ.REQ_ACH_REWARD();
+					pkt.ach_id = this.viewId;
+					Network.sendPacket(pkt);
+				});
+				view.appendChild(button);
+			}
+		}
+		/**
+		* UIAchTV::Paint: the lines that fit, at (3, 18 * row + 4); "underline" is
+		* a 1px line across the middle of the text
+		*/
+		textViewer(parent, x, y, height, lines, style) {
+			const el = document.createElement("div");
+			el.className = "hit";
+			Object.assign(el.style, {
+				left: x + "px",
+				top: y + "px",
+				width: (style.width || 300) + "px",
+				height: height + "px",
+				pointerEvents: "none"
+			});
+			parent.appendChild(el);
+			lines.slice(0, Math.trunc(height / TV_LINE_HEIGHT)).forEach((line, row) => {
+				text$3(el, 3, TV_LINE_HEIGHT * row + 4, line, {
+					color: style.color,
+					outlined: style.outlined
+				});
+				if (style.underline) {
+					const bar = document.createElement("div");
+					Object.assign(bar.style, {
+						position: "absolute",
+						left: "2px",
+						top: TV_LINE_HEIGHT * row + 10 + "px",
+						width: textWidth(line) + 1 + "px",
+						height: "1px",
+						background: style.color
+					});
+					el.appendChild(bar);
+				}
+			});
+			return el;
+		}
+		/**
+		* UIAchViewWnd: the rewards' UIToolTipBitmapWnd, centred at y 304, 70px apart
+		*/
+		paintRewards(view, info) {
+			if (!hasReward(info)) return;
+			const rewards = [];
+			if (info.reward.titleId > 0) rewards.push({
+				file: "reward_title",
+				tooltip: DB.getTitleString(info.reward.titleId)
+			});
+			if (info.reward.buffId > 0) {
+				const state = StatusInfo[info.reward.buffId];
+				const line = state && state.descript && state.descript[0] ? state.descript[0][0] : "";
+				rewards.push({
+					file: "reward_buff",
+					tooltip: String(line || "").replace(/\^[0-9a-fA-F]{6}/g, "")
+				});
+			}
+			if (info.reward.itemId > 0) rewards.push({
+				file: "reward_item",
+				item: info.reward.itemId
+			});
+			const width = rewards.length * 62;
+			let x = Math.trunc((328 - rewards.length * 8 - width + 8) * .5);
+			rewards.forEach((reward) => {
+				const el = document.createElement("div");
+				el.className = "hit";
+				Object.assign(el.style, {
+					left: x + "px",
+					top: "304px",
+					width: "62px",
+					height: "62px"
+				});
+				bitmap(el, `achievement_re/${reward.file}.bmp`, 0, 0);
+				if (reward.item) {
+					const item = DB.getItemInfo(reward.item);
+					if (item && item.identifiedResourceName) bitmap(el, `item/${item.identifiedResourceName}.bmp`, 20, 15);
+					el.addEventListener("contextmenu", (event) => {
+						event.preventDefault();
+						event.stopPropagation();
+						const rect = el.getBoundingClientRect();
+						const ix = event.clientX - rect.left;
+						const iy = event.clientY - rect.top;
+						if (ix < 20 || ix > 44 || iy < 15 || iy > 39) return;
+						if (ItemInfo_default.uid === reward.item) ItemInfo_default.remove();
+						ItemInfo_default.append();
+						ItemInfo_default.uid = reward.item;
+						ItemInfo_default.setItem({
+							ITID: reward.item,
+							IsIdentified: true,
+							count: 1
+						});
+					});
+				}
+				if (reward.tooltip) {
+					el.addEventListener("mouseenter", () => {
+						const rect = el.getBoundingClientRect();
+						showButtonTooltip(reward.tooltip, rect.left, rect.top - 20);
+					});
+					el.addEventListener("mouseleave", hideButtonTooltip);
+				}
+				view.appendChild(el);
+				x += 70;
+			});
+		}
+		/** UIAchSummaryWnd::UpdateInfo and Paint */
+		paintSummary() {
+			const summary = this.getRoot().querySelector(".summary");
+			summary.innerHTML = "";
+			if (this.group !== 0) return;
+			const table = this.getTable();
+			const records = this.records();
+			bitmap(summary, "achievement_re/bg_summary.bmp", 0, 0);
+			const counts = (index) => ({
+				completed: table.completedCount(index, -1, records),
+				total: table.achievementCount(index, -1)
+			});
+			const all = counts(0);
+			text$3(summary, 82, 27, DB.getMessage(MSI$14.TAB_TOTAL), {
+				bold: true,
+				color: COLOR$10.TEXT
+			});
+			text$3(summary, 600, 28, `${all.completed}/${all.total}`, {
+				size: 11,
+				color: COLOR$10.DATE,
+				align: "right"
+			});
+			gauge(summary, 43, 49, 558, 10, GAUGE_BLUE, all.completed, all.total);
+			for (let index = 0; index < 6; index++) {
+				const row = Math.trunc(index / 2) * 50;
+				const column = index % 2;
+				const count = counts(index + 1);
+				text$3(summary, column * 302 + 82, row + 107, DB.getMessage(ACHIEVEMENT_TABS[index + 1].msg), {
+					bold: true,
+					color: COLOR$10.TEXT
+				});
+				text$3(summary, column * 304 + 296, row + 108, `${count.completed}/${count.total}`, {
+					size: 11,
+					color: COLOR$10.DATE,
+					align: "right"
+				});
+				gauge(summary, column * 304 + 43, row + 123, 254, 10, GAUGE_BLUE, count.completed, count.total);
+			}
+			text$3(summary, 9, 292, DB.getMessage(MSI$14.RECENT_ACHIEVEMENT), {
+				bold: true,
+				color: COLOR$10.RECENT
+			});
+			latestCompleted(records).forEach((id, slot) => {
+				const info = table.get(id);
+				if (!info) return;
+				const offset = slot * 316;
+				const record = findRecord(records, id);
+				bitmap(summary, `achievement_re/icon_${info.iconName}.bmp`, offset + 18, 314);
+				bitmap(summary, "achievement_re/badge_complete.bmp", offset + 260, 316);
+				text$3(summary, offset + 283, 325, String(info.points), {
+					bold: true,
+					color: COLOR$10.TEXT
+				});
+				text$3(summary, offset + 19, 365, info.summaryText, { color: COLOR$10.DESCRIPTION });
+				if (hasReward(info) && record.rewarded === 0) bitmap(summary, "achievement_re/list_rewardbox_not_receive.bmp", offset + 272, 360);
+				text$3(summary, offset + 257, 366, completionDate(record.completedAt), {
+					size: 10,
+					color: COLOR$10.DATE,
+					outlined: true
+				});
+				const link = document.createElement("span");
+				link.className = "text-button";
+				link.style.left = offset + 62 + "px";
+				link.style.top = "325px";
+				link.style.color = COLOR$10.SUMMARY_LINK;
+				link.textContent = info.title;
+				link.addEventListener("mouseenter", () => link.style.color = COLOR$10.DATE);
+				link.addEventListener("mouseleave", () => link.style.color = COLOR$10.SUMMARY_LINK);
+				link.addEventListener("mousedown", (event) => event.stopPropagation());
+				link.addEventListener("click", () => this.selectAchievement(id));
+				summary.appendChild(link);
+			});
+		}
+	};
+	Achievement = new AchievementComponent();
+	Achievement_default = UIManager.addComponent(Achievement);
+}));
+// src/UI/Components/Reputation/Reputation.html?raw
+var Reputation_default$2;
+var init_Reputation$2 = __esmMin((() => {
+	Reputation_default$2 = "<div id=\"Reputation\">\r\n	<div class=\"titlebar\">\r\n		<ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image>\r\n		<div class=\"left\">\r\n			<ui-button\r\n				class=\"base\"\r\n				bg=\"basic_interface/sys_base_off.bmp\"\r\n				hover=\"basic_interface/sys_base_on.bmp\"\r\n			></ui-button>\r\n			<ui-text class=\"text\" msg=\"3827\"></ui-text>\r\n		</div>\r\n		<div class=\"right\">\r\n			<ui-button\r\n				class=\"base close\"\r\n				bg=\"basic_interface/sys_close_off.bmp\"\r\n				hover=\"basic_interface/sys_close_on.bmp\"\r\n			></ui-button>\r\n		</div>\r\n		<div class=\"clear\"></div>\r\n	</div>\r\n	<div class=\"overall_container\">\r\n		<div class=\"header\">\r\n			<div class=\"select-wrapper\">\r\n				<select id=\"repute_groups\" class=\"rep_group_selector\">\r\n					<option value=\"all\" data-text=\"3829\"></option>\r\n				</select>\r\n				<ui-button\r\n					class=\"select-arrow\"\r\n					bg=\"basic_interface/txtbox_btn_a.bmp\"\r\n					hover=\"basic_interface/txtbox_btn_b.bmp\"\r\n					down=\"basic_interface/txtbox_btn_c.bmp\"\r\n				></ui-button>\r\n			</div>\r\n			<div class=\"search_wrapper\">\r\n				<input class=\"rep_group_searchbar\" type=\"text\" />\r\n				<ui-button\r\n					class=\"search\"\r\n					bg=\"reputation/btn_search.bmp\"\r\n					hover=\"reputation/btn_search_over.bmp\"\r\n					down=\"reputation/btn_search_press.bmp\"\r\n				></ui-button>\r\n			</div>\r\n			<div class=\"rep_group_total_points_wrapper\">\r\n				<div class=\"rep_group_text\">GROUP:</div>\r\n				<div class=\"rep_indicator\"></div>\r\n				<div class=\"rep_group_total_points_value\"></div>\r\n			</div>\r\n		</div>\r\n		<div class=\"content\"></div>\r\n		<div class=\"paginator\">\r\n			<ui-button class=\"page_prev\" bg=\"reputation/arrow_prev.bmp\"></ui-button>\r\n			<span class=\"page_text\">1 / 1</span>\r\n			<ui-button class=\"page_next\" bg=\"reputation/arrow_next.bmp\"></ui-button>\r\n		</div>\r\n		<div class=\"footer\">\r\n			<ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image>\r\n			<ui-button\r\n				class=\"big_btn_close\"\r\n				bg=\"basic_interface/btn_close.bmp\"\r\n				hover=\"basic_interface/btn_close_a.bmp\"\r\n				down=\"basic_interface/btn_close_b.bmp\"\r\n			></ui-button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
+}));
+// src/UI/Components/Reputation/Reputation.css?raw
+var Reputation_default$1;
+var init_Reputation$1 = __esmMin((() => {
+	Reputation_default$1 = ":host {\r\n	position: absolute;\r\n	top: 100px;\r\n	left: 100px;\r\n	width: 665px;\r\n	height: 450px;\r\n}\r\n\r\n#Reputation {\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n\r\n#Reputation .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#Reputation .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n#Reputation .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	/* chrome bug */\r\n	display: inline-block;\r\n	width: 50px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#Reputation .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n#Reputation .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n#Reputation .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#Reputation .overall_container {\r\n	display: flex;\r\n	flex-direction: column;\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#Reputation .header {\r\n	display: flex;\r\n	gap: 6px;\r\n}\r\n\r\n#Reputation .select-wrapper {\r\n	position: relative;\r\n	display: inline-block;\r\n	margin-left: 10px;\r\n	margin-top: 5px;\r\n}\r\n\r\n#Reputation .rep_group_selector {\r\n	width: 140px;\r\n	padding-right: 36px;\r\n	height: 18px;\r\n	background-color: #eeeeef;\r\n}\r\n\r\n#Reputation .select-arrow {\r\n	position: absolute;\r\n	top: 0px;\r\n	right: 0px;\r\n	width: 18px;\r\n	height: 18px;\r\n	border: none;\r\n	cursor: pointer;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n\r\n#Reputation .search_wrapper {\r\n	height: 18px;\r\n	width: 235px;\r\n	margin-top: 5px;\r\n	display: inline-block;\r\n	position: relative;\r\n}\r\n\r\n#Reputation .rep_group_searchbar {\r\n	height: 14px;\r\n	width: 196px;\r\n	border: 1px solid black;\r\n	background-color: #eeeeef;\r\n}\r\n\r\n#Reputation .search {\r\n	height: 18px;\r\n	width: 33px;\r\n	border: none;\r\n	position: absolute;\r\n	top: 0px;\r\n	right: 0px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n#Reputation .rep_group_total_points_wrapper {\r\n	width: 245px;\r\n	border: 1px solid black;\r\n	margin-top: 5px;\r\n	background-color: #eeeeef;\r\n	align-items: center;\r\n	display: flex;\r\n}\r\n\r\n#Reputation .rep_group_text {\r\n	width: 50px;\r\n}\r\n\r\n#Reputation .rep_indicator {\r\n	width: 40px;\r\n	height: 100%;\r\n	background: no-repeat center;\r\n}\r\n\r\n#Reputation .rep_group_total_points_value {\r\n	margin-left: 5px;\r\n	margin-right: 5px;\r\n	width: 100%;\r\n	text-align: right;\r\n}\r\n\r\n#Reputation .content {\r\n	min-height: 350px;\r\n	display: flex;\r\n	justify-content: flex-start;\r\n	flex-wrap: wrap;\r\n	flex-basis: content;\r\n	align-content: flex-start;\r\n	overflow-y: auto;\r\n}\r\n\r\n#Reputation .rep_group_wrapper {\r\n	margin-top: 5px;\r\n	margin-left: 10px;\r\n	width: 313px;\r\n	height: 82px;\r\n	background-repeat: no-repeat;\r\n	position: relative;\r\n}\r\n\r\n#Reputation .rep_group_name {\r\n	margin-left: 5px;\r\n	margin-top: 5px;\r\n}\r\n\r\n#Reputation .rep_group_indicator_wrapper {\r\n	display: flex;\r\n	height: 17px;\r\n	gap: 2px;\r\n	margin-left: 5px;\r\n	margin-top: 3px;\r\n}\r\n\r\n#Reputation .rep_group_indicator {\r\n	height: 12px;\r\n	width: 12px;\r\n}\r\n\r\n#Reputation .rep_group_progess_bar {\r\n	height: 8px;\r\n	margin-top: 10px;\r\n	margin-left: 3px;\r\n	width: 97%;\r\n}\r\n\r\n#Reputation .rep_id_points {\r\n	width: 80px;\r\n	height: 20px;\r\n	margin-top: 5px;\r\n	position: absolute;\r\n	bottom: 0px;\r\n	right: 0px;\r\n	text-align: center;\r\n}\r\n\r\n#Reputation .paginator {\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: flex-end;\r\n	gap: 8px;\r\n	height: 30px;\r\n	margin-right: 25px;\r\n}\r\n\r\n#Reputation .paginator ui-button {\r\n	width: 7px;\r\n	height: 11px;\r\n	border: none;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n#Reputation .footer {\r\n	height: 28px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 0px 0px 3px 3px;\r\n	display: flex;\r\n	justify-content: flex-end;\r\n}\r\n\r\n#Reputation .big_btn_close {\r\n	height: 20px;\r\n	width: 42px;\r\n	border: none;\r\n	margin-top: 5px;\r\n	margin-right: 10px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n";
+}));
+// src/UI/Components/Reputation/Reputation.js
+/**
+* Helper: query inside shadow root
+*/
+function _root$16() {
+	return Reputation._shadow || Reputation._host;
+}
+/**
+* Build the group selector based on the ReputeGroupTable in DB
+*/
+function buildGroupSelector() {
+	const groupSelector = _root$16().querySelector("#repute_groups");
+	if (!groupSelector) return;
+	const ReputeGroupTable = DB.getReputeGroup();
+	Object.entries(ReputeGroupTable).forEach(([groupIndex, group]) => {
+		const option = document.createElement("option");
+		option.className = `repute_group_${groupIndex}`;
+		option.value = groupIndex;
+		option.textContent = group.Name;
+		groupSelector.appendChild(option);
+	});
+}
+/**
+* Bind the group selector with the reputation page
+*/
+function bindGroupSelector() {
+	const root = _root$16();
+	const groupSelector = root.querySelector("#repute_groups");
+	if (!groupSelector) return;
+	groupSelector.addEventListener("change", function() {
+		const selectedGroup = this.value;
+		updateGroupTotalPoints(selectedGroup);
+		const searchInput = root.querySelector(".rep_group_searchbar");
+		if (searchInput) searchInput.value = "";
+		filterByGroup(selectedGroup);
+	});
+}
+/**
+* Bind search functionality to the input field and button
+*/
+function bindSearch() {
+	const root = _root$16();
+	const input = root.querySelector(".rep_group_searchbar");
+	const button = root.querySelector(".search");
+	if (input) input.addEventListener("keydown", function(e) {
+		if (e.key === "Enter") performSearch(this.value.trim());
+	});
+	if (button) button.addEventListener("click", () => {
+		if (input) performSearch(input.value.trim());
+	});
+}
+/**
+* Build all reputation entries once
+*/
+function buildAllReputeEntries() {
+	const content = _root$16().querySelector(".content");
+	if (!content) return;
+	const reputeIds = Object.keys(DB.getReputeInfo()).map(Number);
+	Reputation.page.reputeIds = reputeIds;
+	content.innerHTML = "";
+	reputeIds.forEach((reputeId) => {
+		const info = DB.getReputeData(reputeId);
+		if (!info) return;
+		const points = Reputation.reputeState?.[reputeId] || 0;
+		const entry = createReputeEntry(reputeId, info);
+		entry.dataset.visible = isReputeVisible(info, points) ? "true" : "false";
+		content.appendChild(entry);
+		updateReputeUI(reputeId, points);
+	});
+}
+/**
+* Update the total points display for a given group id
+* @param {string} groupId
+*/
+function updateGroupTotalPoints(groupId) {
+	const wrapper = _root$16().querySelector(".rep_group_total_points_wrapper");
+	if (!wrapper) return;
+	const indicator = wrapper.querySelector(".rep_indicator");
+	const pointsValue = wrapper.querySelector(".rep_group_total_points_value");
+	if (groupId === "all") {
+		wrapper.style.display = "none";
+		return;
+	}
+	wrapper.style.display = "flex";
+	let reputeIds = DB.getReputeGroupList(groupId);
+	if (reputeIds && typeof reputeIds === "object") reputeIds = Object.values(reputeIds);
+	if (!reputeIds || !reputeIds.length) {
+		if (indicator) indicator.style.backgroundImage = `url(${indicator_empty})`;
+		if (pointsValue) pointsValue.textContent = "0";
+		return;
+	}
+	let totalPoints = 0;
+	reputeIds.forEach((reputeId) => {
+		totalPoints += Reputation.reputeState?.[reputeId] || 0;
+	});
+	if (indicator) {
+		if (totalPoints > 0) indicator.style.backgroundImage = `url(${indicator_blue})`;
+		else if (totalPoints < 0) indicator.style.backgroundImage = `url(${indicator_red})`;
+		else indicator.style.backgroundImage = `url(${indicator_empty})`;
+	}
+	if (pointsValue) pointsValue.textContent = `${totalPoints} P`;
+}
+/**
+* Checks if a reputation entry is visible based on the info.Invisible value and the current points value
+* @param {object} info
+* @param {number} points
+* @returns {boolean}
+*/
+function isReputeVisible(info, points) {
+	switch (info.Invisible) {
+		case "VISIBLE_FALSE": return false;
+		case "VISIBLE_EXIST": return points !== 0;
+		default: return true;
+	}
+}
+/**
+* Filters the reputation entries based on the given group ID
+* @param {string} groupId
+*/
+function filterByGroup(groupId) {
+	const root = _root$16();
+	const items = root.querySelectorAll(".rep_group_wrapper");
+	const totalWrapper = root.querySelector(".rep_group_total_points_wrapper");
+	if (groupId === "all") {
+		items.forEach((el) => {
+			const reputeId = Number(el.dataset.reputeId);
+			const info = DB.getReputeData(reputeId);
+			const points = Reputation.reputeState?.[reputeId] || 0;
+			el.dataset.visible = isReputeVisible(info, points) ? "true" : "false";
+		});
+		if (totalWrapper) totalWrapper.style.display = "none";
+	} else {
+		const groupList = Object.values(DB.getReputeGroupList(groupId) || {});
+		items.forEach((el) => {
+			const reputeId = Number(el.dataset.reputeId);
+			const info = DB.getReputeData(reputeId);
+			const points = Reputation.reputeState?.[reputeId] || 0;
+			el.dataset.visible = groupList.includes(reputeId) && isReputeVisible(info, points) ? "true" : "false";
+		});
+		updateGroupTotalPoints(groupId);
+		if (totalWrapper) totalWrapper.style.display = "flex";
+	}
+	const visibleIds = [];
+	items.forEach((el) => {
+		if (el.dataset.visible === "true") visibleIds.push(Number(el.dataset.reputeId));
+	});
+	Reputation.page.reputeIds = visibleIds;
+	Reputation.page.current = 0;
+	renderReputePage(0);
+}
+/**
+* Update the reputation pager UI.
+*/
+function updateReputePager() {
+	const root = _root$16();
+	const total = Reputation.page.reputeIds.length;
+	const perPage = Reputation.page.perPage;
+	const totalPages = Math.max(1, Math.ceil(total / perPage));
+	const current = Reputation.page.current + 1;
+	const prevBtn = root.querySelector(".page_prev");
+	const nextBtn = root.querySelector(".page_next");
+	const text = root.querySelector(".page_text");
+	if (text) text.textContent = `${current} / ${totalPages}`;
+	if (prevBtn) prevBtn.style.visibility = current === 1 ? "hidden" : "visible";
+	if (nextBtn) nextBtn.style.visibility = current === totalPages ? "hidden" : "visible";
+	if (totalPages === 1) {
+		if (prevBtn) prevBtn.style.visibility = "hidden";
+		if (nextBtn) nextBtn.style.visibility = "hidden";
+	}
+}
+/**
+* Render a page of reputation entries based on current page index.
+* @param {number} pageIndex
+*/
+function renderReputePage(pageIndex) {
+	const root = _root$16();
+	const { perPage } = Reputation.page;
+	const items = root.querySelectorAll(".rep_group_wrapper");
+	Reputation.page.current = pageIndex;
+	items.forEach((el) => {
+		el.style.display = "none";
+	});
+	const visibleItems = [];
+	items.forEach((el) => {
+		if (el.dataset.visible === "true") visibleItems.push(el);
+	});
+	const start = pageIndex * perPage;
+	const end = start + perPage;
+	const pageItems = visibleItems.slice(start, end);
+	pageItems.forEach((el) => {
+		el.style.display = "";
+	});
+	if (Reputation.highlight.active && !Reputation.highlight.consumed) pageItems.forEach((el) => {
+		if (Number(el.dataset.reputeId) === Reputation.highlight.reputeId) {
+			el.style.backgroundImage = `url(${bg_highlight})`;
+			Reputation.highlight.consumed = true;
+			Reputation.highlight.active = false;
+		}
+	});
+	else clearHighlights();
+	updateReputePager();
+}
+/**
+* Create a reputation entry element from given info
+* @param {number} reputeId
+* @param {object} info
+* @returns {HTMLDivElement}
+*/
+function createReputeEntry(reputeId, info) {
+	const wrapper = document.createElement("div");
+	wrapper.className = "rep_group_wrapper";
+	wrapper.dataset.reputeId = reputeId;
+	wrapper.style.backgroundImage = `url(${bg})`;
+	const name = document.createElement("div");
+	name.className = "rep_group_name";
+	name.textContent = info.Name;
+	wrapper.appendChild(name);
+	const indicatorWrapper = document.createElement("div");
+	indicatorWrapper.className = "rep_group_indicator_wrapper";
+	const indicatorCount = info.MaxPoint_Positive / 1e3;
+	for (let i = 1; i <= indicatorCount; i++) {
+		const indicator = document.createElement("div");
+		indicator.className = `rep_group_indicator indicator_${i}`;
+		indicator.dataset.index = i;
+		indicator.style.backgroundImage = `url(${indicator_empty})`;
+		indicatorWrapper.appendChild(indicator);
+	}
+	wrapper.appendChild(indicatorWrapper);
+	const progress = document.createElement("div");
+	progress.className = "rep_group_progess_bar";
+	wrapper.appendChild(progress);
+	const points = document.createElement("div");
+	points.className = "rep_id_points";
+	points.textContent = "0 / 1000";
+	wrapper.appendChild(points);
+	return wrapper;
+}
+/**
+* Update the UI of a specific Repute entry
+* @param {string} reputeId
+* @param {number} points
+*/
+function updateReputeUI(reputeId, points) {
+	const wrapper = _root$16().querySelector(`.rep_group_wrapper[data-repute-id="${reputeId}"]`);
+	if (!wrapper) return;
+	const indicators = wrapper.querySelectorAll(".rep_group_indicator");
+	const absPoints = Math.abs(points);
+	const fullIndicators = Math.floor(absPoints / 1e3);
+	const remainder = absPoints % 1e3;
+	indicators.forEach((el, index) => {
+		el.style.backgroundImage = index < fullIndicators ? points >= 0 ? `url(${indicator_blue})` : `url(${indicator_red})` : `url(${indicator_empty})`;
+	});
+	const pointsEl = wrapper.querySelector(".rep_id_points");
+	if (pointsEl) pointsEl.textContent = `${remainder} / 1000`;
+	const progress = wrapper.querySelector(".rep_group_progess_bar");
+	if (progress) {
+		const percent = remainder / 1e3 * 100;
+		const fillColor = points >= 0 ? "#7b95ce" : "#f60206";
+		progress.style.backgroundImage = `linear-gradient(to right, ${fillColor} 0%, ${fillColor} ${percent}%, transparent ${percent}%)`;
+	}
+}
+/**
+* Perform search on the reputation entries based on the given query.
+* @param {string} query
+*/
+function performSearch(query) {
+	const root = _root$16();
+	const items = root.querySelectorAll(".rep_group_wrapper");
+	const totalWrapper = root.querySelector(".rep_group_total_points_wrapper");
+	const groupSelector = root.querySelector("#repute_groups");
+	if (!query) {
+		if (groupSelector) groupSelector.value = "all";
+		if (totalWrapper) totalWrapper.style.display = "none";
+		filterByGroup("all");
+		return;
+	}
+	const lowerQuery = query.toLowerCase();
+	const visibleIds = [];
+	items.forEach((el) => {
+		const reputeId = Number(el.dataset.reputeId);
+		const info = DB.getReputeData(reputeId);
+		const points = Reputation.reputeState?.[reputeId] || 0;
+		const show = info?.Name.toLowerCase().includes(lowerQuery) && isReputeVisible(info, points);
+		el.dataset.visible = show ? "true" : "false";
+		if (show) visibleIds.push(reputeId);
+	});
+	Reputation.page.reputeIds = visibleIds;
+	Reputation.page.current = 0;
+	renderReputePage(0);
+}
+/**
+* Closing window
+*/
+function onClose$6() {
+	Reputation._host.style.display = "none";
+}
+/**
+* Packet received from server
+* Initializes the Reputation UI
+* @param {object} pkt - PACKET.ZC.REPUTE_INFO
+*/
+function onReputeInfo(pkt) {
+	if (!Reputation.__active) {
+		Reputation.append();
+		Reputation._host.style.display = "none";
+	}
+	const groupSelector = _root$16().querySelector("#repute_groups");
+	const selectedGroup = groupSelector ? groupSelector.value : "all";
+	let updateSelectedGroup = false;
+	pkt.reputeInfo.forEach((entry) => {
+		Reputation.reputeState[entry.type] = entry.points;
+		updateReputeUI(entry.type, entry.points);
+		if (selectedGroup && selectedGroup !== "all") {
+			if (Object.values(DB.getReputeGroupList(selectedGroup) || {}).includes(entry.type)) updateSelectedGroup = true;
+		}
+	});
+	if (updateSelectedGroup) updateGroupTotalPoints(selectedGroup);
+}
+/**
+* Sets up Highlight, selects the given group,
+* and filters the reputation entries normally
+*
+* @param {object} pkt - PACKET.ZC.REPUTE_OPEN
+*/
+function onReputeOpen(pkt) {
+	const groupId = pkt.table === 0 ? "all" : pkt.table;
+	const highlightId = pkt.type || null;
+	Reputation.highlight.reputeId = highlightId;
+	Reputation.highlight.active = !!highlightId;
+	Reputation.highlight.consumed = false;
+	const groupSelector = _root$16().querySelector("#repute_groups");
+	if (groupSelector) groupSelector.value = groupId;
+	filterByGroup(groupId);
+	Reputation._host.style.display = "";
+}
+/**
+* Clears all highlight effects from the reputation entries.
+*/
+function clearHighlights() {
+	_root$16().querySelectorAll(".rep_group_wrapper").forEach((el) => {
+		el.style.backgroundImage = `url(${bg})`;
+		el.dataset.highlight = "false";
+	});
+}
+var Reputation, _preferences$31, bg, bg_highlight, indicator_empty, indicator_blue, indicator_red, Reputation_default;
+var init_Reputation = __esmMin((() => {
+	init_DBManager();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_Client();
+	init_Preferences$1();
+	init_UIManager();
+	init_GUIComponent();
+	init_Elements();
+	init_Reputation$2();
+	init_Reputation$1();
+	Reputation = new GUIComponent("Reputation", Reputation_default$1);
+	_preferences$31 = Preferences.get("Reputation", {
+		x: 400,
+		y: 200,
+		show: true
+	}, 1);
+	/**
+	* @var Reputation UI
+	* Store Pagination Data
+	*/
+	Reputation.page = {
+		current: 0,
+		perPage: 8,
+		reputeIds: []
+	};
+	/**
+	* @var Reputation UI
+	* Store ReputeID and Points
+	*/
+	Reputation.reputeState = {};
+	/**
+	* @var Reputation UI
+	* Store Variables for Highlighted ReputeID
+	*/
+	Reputation.highlight = {
+		reputeId: null,
+		active: false,
+		consumed: false
+	};
+	/**
+	* Render HTML
+	*/
+	Reputation.render = () => Reputation_default$2;
+	/**
+	* Input protection for search field
+	*/
+	Reputation.captureKeyEvents = true;
+	/**
+	* Initialize component
+	*/
+	Reputation.init = function init() {
+		const root = _root$16();
+		Client.loadFile(DB.INTERFACE_PATH + "reputation/bg_info.bmp", (d) => bg = d);
+		Client.loadFile(DB.INTERFACE_PATH + "reputation/bg_highlight.bmp", (d) => bg_highlight = d);
+		Client.loadFile(DB.INTERFACE_PATH + "reputation/light_empty.bmp", (d) => indicator_empty = d);
+		Client.loadFile(DB.INTERFACE_PATH + "reputation/light_blue.bmp", (d) => indicator_blue = d);
+		Client.loadFile(DB.INTERFACE_PATH + "reputation/light_red.bmp", (d) => indicator_red = d);
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelectorAll(".base").forEach((el) => {
+			el.addEventListener("mousedown", (e) => {
+				e.stopImmediatePropagation();
+				e.preventDefault();
+			});
+		});
+		const closeBtn = root.querySelector(".close");
+		if (closeBtn) closeBtn.addEventListener("click", onClose$6);
+		const bigCloseBtn = root.querySelector(".big_btn_close");
+		if (bigCloseBtn) bigCloseBtn.addEventListener("click", onClose$6);
+		const prevBtn = root.querySelector(".page_prev");
+		if (prevBtn) prevBtn.addEventListener("click", () => {
+			if (Reputation.page.current > 0) renderReputePage(Reputation.page.current - 1);
+		});
+		const nextBtn = root.querySelector(".page_next");
+		if (nextBtn) nextBtn.addEventListener("click", () => {
+			const maxPage = Math.ceil(Reputation.page.reputeIds.length / Reputation.page.perPage);
+			if (Reputation.page.current < maxPage - 1) renderReputePage(Reputation.page.current + 1);
+		});
+	};
+	/**
+	* Guard keyboard events when search input is focused
+	*/
+	Reputation.onKeyDown = function onKeyDown(event) {
+		if (Reputation.isEditableFocused()) {
+			event.stopImmediatePropagation();
+			return true;
+		}
+		return true;
+	};
+	/**
+	* Called when the component is appended to the body.
+	* Initializes the reputation system by building the group selector,
+	* binding group selector events and rendering the default view.
+	*/
+	Reputation.onAppend = function onAppend() {
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$31.y), window.innerHeight - (this._host.offsetHeight || 0))}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$31.x), window.innerWidth - (this._host.offsetWidth || 0))}px`;
+		buildGroupSelector();
+		bindGroupSelector();
+		bindSearch();
+		buildAllReputeEntries();
+		filterByGroup("all");
+	};
+	/**
+	* Once remove from body, save user preferences
+	*/
+	Reputation.onRemove = function onRemove() {
+		_preferences$31.show = this._host.style.display !== "none";
+		_preferences$31.y = parseInt(this._host.style.top, 10);
+		_preferences$31.x = parseInt(this._host.style.left, 10);
+		_preferences$31.save();
+	};
+	/**
+	* Request to toggle open/close reputation
+	*/
+	Reputation.toggle = function toggle() {
+		const root = _root$16();
+		const selector = root.querySelector("#repute_groups");
+		const searchInput = root.querySelector(".rep_group_searchbar");
+		if (this._host.style.display !== "none" && this._host.offsetParent !== null) {
+			this._host.style.display = "none";
+			return;
+		}
+		if (selector) selector.value = "all";
+		if (searchInput) searchInput.value = "";
+		filterByGroup("all");
+		Reputation.page.current = 0;
+		Reputation.focus();
+		this._host.style.display = "";
+	};
+	/**
+	* Packet Hooks to functions
+	*/
+	Network.hookPacket(PACKET.ZC.REPUTE_INFO, onReputeInfo);
+	Network.hookPacket(PACKET.ZC_REPUTE_OPEN, onReputeOpen);
+	Reputation_default = UIManager.addComponent(Reputation);
 }));
 // src/DB/Effects/WeatherEffect.js
 function toRgbArray(color) {
@@ -251388,55 +252394,6 @@ function applyError(type, queue, state) {
 	}
 }
 /**
-* WrapRichText as UITextViewer's UM_SETTEXT calls it with 38: lines of at
-* most `width` characters, broken after the last space, ']' or colour code
-* before the limit (or at the limit when there is none). Colour codes
-* (^RRGGBB) take no room. (The client's special case for [bracketed] groups
-* is left out: none of its queue texts has one.)
-*
-* @param {string} text
-* @param {number} width - in characters
-* @return {Array<string>}
-*/
-function wrapRichText(text, width) {
-	const lines = [];
-	const end = text.length;
-	let begin = 0;
-	let current = 0;
-	let limit = width;
-	let breakAt = 0;
-	while (current < end) {
-		if (/^\^[0-9a-fA-F]{6}/.test(text.substring(current, current + 7))) {
-			current += 7;
-			limit += 7;
-			breakAt = current;
-		} else current += 1;
-		while (text[current] === " ") {
-			current += 1;
-			breakAt = current;
-		}
-		while (text[current] === "]") {
-			current += 1;
-			breakAt = current;
-		}
-		if (current >= limit || text[current] === "\n") {
-			const newline = text[current] === "\n";
-			const split = newline ? ++current : breakAt;
-			breakAt = split;
-			if (split > begin) {
-				lines.push(text.substring(begin, newline ? split - 1 : split));
-				begin = split;
-			} else {
-				lines.push(text.substring(begin, current));
-				begin = current;
-			}
-			limit = begin + width;
-		}
-	}
-	if (begin < current) lines.push(text.substring(begin, current));
-	return lines;
-}
-/**
 * @param {function} loader - (filename) => Promise of the Lua table as
 *   {id: row}, for tests to replace
 * @return {Promise<Array<object>>} the battlegrounds by id
@@ -251497,6 +252454,7 @@ async function readLuaList(filename) {
 var MSI$13, APPLY_TYPE, LEVEL_LIMIT, queueState, _list$5;
 var init_EntryQueueData = __esmMin((() => {
 	init_DBManager();
+	init_TextWrap();
 	init_preload_helper();
 	MSI$13 = Object.freeze({
 		MSG_REQUEST_JOINWAIT: 2099,
@@ -252306,7 +253264,7 @@ function drawResultSelection() {
 		row.classList.toggle("selected", Number(row.dataset.index) === _selectedResult);
 	});
 }
-var MSI$12, WIDTH$8, HEIGHT$15, TITLE_WRAP, TipBox, _preferences$30, _startupChecked, _bitmaps$2, _bitmapsGeneration, _root$15, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
+var MSI$12, WIDTH$9, HEIGHT$16, TITLE_WRAP, TipBox, _preferences$30, _startupChecked, _bitmaps$2, _bitmapsGeneration, _root$15, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
 var init_TipBox = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -252328,8 +253286,8 @@ var init_TipBox = __esmMin((() => {
 		BOOK_CLOSE: [1299, "Close"],
 		TIPTAG_FOCUS_WARNING: [4194, "Please select a chat window to insert the tip tag."]
 	};
-	WIDTH$8 = 480;
-	HEIGHT$15 = 365;
+	WIDTH$9 = 480;
+	HEIGHT$16 = 365;
 	TITLE_WRAP = 30;
 	TipBox = new GUIComponent("TipBox", TipBox_default$1 + LINK_CSS);
 	TipBox.render = () => TipBox_default$2;
@@ -252618,8 +253576,8 @@ var init_TipBox = __esmMin((() => {
 		buildAnimations();
 		loadPicture();
 	};
-	TipBox.WIDTH = WIDTH$8;
-	TipBox.HEIGHT = HEIGHT$15;
+	TipBox.WIDTH = WIDTH$9;
+	TipBox.HEIGHT = HEIGHT$16;
 	TipBox_default = UIManager.addComponent(TipBox);
 }));
 // src/DB/AdventureGuide/JobCodeForItem.js
@@ -256050,7 +257008,7 @@ function markQuest(questId) {
 	const row = _lists$2.quest.rows().find((other) => other._questId === questId);
 	if (row) row.querySelector(".stamp").classList.add("shown");
 }
-var MSI$11, WIDTH$7, HEIGHT$14, QUEST_STATUS_PACKETVER, QUEST_STATE, PAGE_OF_TYPE, COLOR$9, AdventureGuide, _completedQuests, _statusRequests, _questsOf, _bitmaps$1, _viewerObserver, _root$14, _tabs$2, _selectedTab, _tabScroll, _lists$2, _targets, _tabImages, AdventureGuide_default;
+var MSI$11, WIDTH$8, HEIGHT$15, QUEST_STATUS_PACKETVER, QUEST_STATE, PAGE_OF_TYPE, COLOR$9, AdventureGuide, _completedQuests, _statusRequests, _questsOf, _bitmaps$1, _viewerObserver, _root$14, _tabs$2, _selectedTab, _tabScroll, _lists$2, _targets, _tabImages, AdventureGuide_default;
 var init_AdventureGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -256085,8 +257043,8 @@ var init_AdventureGuide = __esmMin((() => {
 		GRADE_ENCHANT_IMPOSSIBLE: [4039, "Cannot be graded"],
 		CANNOT_MOVE_INDOOR_MAP: [4241, "You cannot move to an indoor map."]
 	};
-	WIDTH$7 = 750;
-	HEIGHT$14 = 468;
+	WIDTH$8 = 750;
+	HEIGHT$15 = 468;
 	QUEST_STATUS_PACKETVER = 20230802;
 	QUEST_STATE = {
 		COMPLETED: 1,
@@ -256161,8 +257119,8 @@ var init_AdventureGuide = __esmMin((() => {
 		this.append();
 		const width = Renderer.width || window.innerWidth;
 		const height = Renderer.height || window.innerHeight;
-		this._host.style.left = `${Math.trunc((width - WIDTH$7) / 2)}px`;
-		this._host.style.top = `${Math.trunc((height - HEIGHT$14) / 2)}px`;
+		this._host.style.left = `${Math.trunc((width - WIDTH$8) / 2)}px`;
+		this._host.style.top = `${Math.trunc((height - HEIGHT$15) / 2)}px`;
 		q(".titlebar .title").textContent = msg$3(MSI$11.ADVENTURE_GUIDE);
 		_root$14.querySelectorAll(".page .list").forEach((list) => list.innerHTML = "");
 		_root$14.querySelectorAll(".guide-scroll").forEach((bar) => bar.remove());
@@ -256223,8 +257181,8 @@ var init_AdventureGuide = __esmMin((() => {
 	AdventureGuide.hasGuide = function hasGuide() {
 		return AdventureGuideManager.load({ charset: DB.userCharpage || null });
 	};
-	AdventureGuide.WIDTH = WIDTH$7;
-	AdventureGuide.HEIGHT = HEIGHT$14;
+	AdventureGuide.WIDTH = WIDTH$8;
+	AdventureGuide.HEIGHT = HEIGHT$15;
 	AdventureGuide_default = UIManager.addComponent(AdventureGuide);
 }));
 // src/UI/Components/BasicInfo/BasicInfoCommon.js
@@ -268143,7 +269101,7 @@ function drawFrame(canvas) {
 		ctx.fillStyle = color;
 		ctx.fillRect(x, y, w, h);
 	};
-	ctx.clearRect(0, 0, WIDTH$6, HEIGHT$13);
+	ctx.clearRect(0, 0, WIDTH$7, HEIGHT$14);
 	const GREY = "#848484";
 	fill(1, 0, 343, 452, "white");
 	fill(2, 452, 341, 1, "white");
@@ -268163,7 +269121,7 @@ function drawFrame(canvas) {
 	fill(242, 60, 1, 385, LINE);
 	fill(321, 60, 1, 385, LINE);
 }
-var MSI$10, WIDTH$6, HEIGHT$13, ROW_HEIGHT$1, ProbabilityTable, _rows$1, _selected$2, _found, _lastSearch, ProbabilityTable_default;
+var MSI$10, WIDTH$7, HEIGHT$14, ROW_HEIGHT$1, ProbabilityTable, _rows$1, _selected$2, _found, _lastSearch, ProbabilityTable_default;
 var init_ProbabilityTable = __esmMin((() => {
 	init_DBManager();
 	init_Renderer();
@@ -268176,8 +269134,8 @@ var init_ProbabilityTable = __esmMin((() => {
 	init_ProbabilityTable$2();
 	init_ProbabilityTable$1();
 	MSI$10 = { NO_SEARCH_RESULTS: 4114 };
-	WIDTH$6 = 345;
-	HEIGHT$13 = 455;
+	WIDTH$7 = 345;
+	HEIGHT$14 = 455;
 	ROW_HEIGHT$1 = 30;
 	ProbabilityTable = new GUIComponent("ProbabilityTable", ProbabilityTable_default$1);
 	ProbabilityTable.render = () => ProbabilityTable_default$2;
@@ -268222,7 +269180,7 @@ var init_ProbabilityTable = __esmMin((() => {
 	*/
 	ProbabilityTable.onAppend = function onAppend() {
 		const left = Math.round(Renderer.width / 2);
-		const top = Math.round((Renderer.height - HEIGHT$13) / 2);
+		const top = Math.round((Renderer.height - HEIGHT$14) / 2);
 		this._host.style.left = `${Math.max(0, left)}px`;
 		this._host.style.top = `${Math.max(0, top)}px`;
 	};
@@ -270552,8 +271510,8 @@ function place$3() {
 	Object.assign(this._host.style, {
 		left: `${Renderer.width - 200}px`,
 		top: "200px",
-		width: `${WIDTH$5}px`,
-		height: `${HEIGHT$12}px`
+		width: `${WIDTH$6}px`,
+		height: `${HEIGHT$13}px`
 	});
 }
 function paint() {
@@ -270569,7 +271527,7 @@ function paint() {
 	});
 	_frame = requestAnimationFrame(paint);
 }
-var WIDTH$5, HEIGHT$12, ViewCameraInfo, _frame, ViewCameraInfo_default;
+var WIDTH$6, HEIGHT$13, ViewCameraInfo, _frame, ViewCameraInfo_default;
 var init_ViewCameraInfo = __esmMin((() => {
 	init_Renderer();
 	init_Camera();
@@ -270577,8 +271535,8 @@ var init_ViewCameraInfo = __esmMin((() => {
 	init_GUIComponent();
 	init_ViewCameraInfo$2();
 	init_ViewCameraInfo$1();
-	WIDTH$5 = 150;
-	HEIGHT$12 = 100;
+	WIDTH$6 = 150;
+	HEIGHT$13 = 100;
 	ViewCameraInfo = new GUIComponent("ViewCameraInfo", ViewCameraInfo_default$1);
 	ViewCameraInfo.render = () => ViewCameraInfo_default$2;
 	ViewCameraInfo.mouseMode = GUIComponent.MouseMode.CROSS;
@@ -271475,7 +272433,7 @@ var init_AgencyJoinRequest$1 = __esmMin((() => {
 	AgencyJoinRequest_default$1 = "/*\r\n * UIRequestJoinPartyWnd: 220x160 on bg_agency_admit, controls placed by\r\n * OnCreate.\r\n */\r\n#AgencyJoinRequest {\r\n	width: 220px;\r\n	height: 160px;\r\n}\r\n\r\n/* The job's icon, its name as tooltip, the level centred under it */\r\n#AgencyJoinRequest .job {\r\n	position: absolute;\r\n	left: 12px;\r\n	top: 29px;\r\n	width: 25px;\r\n	height: 25px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AgencyJoinRequest .level {\r\n	top: 56px;\r\n	height: 14px;\r\n	line-height: 14px;\r\n}\r\n\r\n/* UITextViewer: lines 18px apart from (3, 4) */\r\n#AgencyJoinRequest .details,\r\n#AgencyJoinRequest .blockText {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	padding: 2px 3px 0;\r\n	overflow: hidden;\r\n	word-wrap: break-word;\r\n}\r\n#AgencyJoinRequest .details {\r\n	left: 43px;\r\n	top: 30px;\r\n	width: 167px;\r\n	height: 60px;\r\n	line-height: 18px;\r\n}\r\n#AgencyJoinRequest .details.wrapped {\r\n	top: 20px;\r\n}\r\n#AgencyJoinRequest .blockText {\r\n	left: 31px;\r\n	top: 81px;\r\n	width: 182px;\r\n	height: 47px;\r\n	line-height: 15px;\r\n	background: #bcc6d7;\r\n}\r\n\r\n/* UICheckBox: btn_block_on / _off */\r\n#AgencyJoinRequest .block {\r\n	position: absolute;\r\n	left: 7px;\r\n	top: 81px;\r\n	width: 24px;\r\n	height: 47px;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n\r\n#AgencyJoinRequest .basic {\r\n	top: 136px;\r\n}\r\n#AgencyJoinRequest .accept {\r\n	left: 122px;\r\n}\r\n#AgencyJoinRequest .refuse {\r\n	left: 169px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyJoinRequest.js
-var MSI$9, WIDTH$4, HEIGHT$11, AgencyJoinRequest, _request, _pending$3, _blocked, _block, AgencyJoinRequest_default;
+var MSI$9, WIDTH$5, HEIGHT$12, AgencyJoinRequest, _request, _pending$3, _blocked, _block, AgencyJoinRequest_default;
 var init_AgencyJoinRequest = __esmMin((() => {
 	init_Renderer();
 	init_UIManager();
@@ -271496,8 +272454,8 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		REQUEST_JOIN_PARTY: 3505,
 		D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY: 3518
 	};
-	WIDTH$4 = 220;
-	HEIGHT$11 = 160;
+	WIDTH$5 = 220;
+	HEIGHT$12 = 160;
 	AgencyJoinRequest = new GUIComponent("AgencyJoinRequest", AgencyCommon_default + AgencyJoinRequest_default$1);
 	AgencyJoinRequest.render = () => AgencyJoinRequest_default$2;
 	_request = null;
@@ -271548,8 +272506,8 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		}
 		this.append();
 		this.ui.css({
-			left: Math.floor((Renderer.width - WIDTH$4) / 2),
-			top: Math.floor((Renderer.height - HEIGHT$11) / 2)
+			left: Math.floor((Renderer.width - WIDTH$5) / 2),
+			top: Math.floor((Renderer.height - HEIGHT$12) / 2)
 		});
 		this.setBlock(false);
 		this.show(request);
@@ -306739,7 +307697,7 @@ function sheetsOf(id) {
 	if (!halo.looks) return halo.sheets;
 	return (g_serviceOptions.Get(229) ? halo.mine : halo.sheets).map((texture, index) => [texture, halo.looks[index]]);
 }
-var f$122, SOURCE_BLEND$27, ADDED$22, HEIGHT$10, WHITE$9, LOOKS$5, HaloSheet, MAELSTROM, MAELSTROM_MINE, GROUND_HALOS, GroundHaloEffect;
+var f$122, SOURCE_BLEND$27, ADDED$22, HEIGHT$11, WHITE$9, LOOKS$5, HaloSheet, MAELSTROM, MAELSTROM_MINE, GROUND_HALOS, GroundHaloEffect;
 var init_GroundHalo = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -306750,7 +307708,7 @@ var init_GroundHalo = __esmMin((() => {
 	f$122 = Math.fround;
 	SOURCE_BLEND$27 = 5;
 	ADDED$22 = 2;
-	HEIGHT$10 = -2;
+	HEIGHT$11 = -2;
 	WHITE$9 = [
 		255,
 		255,
@@ -306867,7 +307825,7 @@ var init_GroundHalo = __esmMin((() => {
 				270
 			].map((quarter) => {
 				const angle = (turn + quarter) % 360;
-				return vec3$3(f$122(f$122(g_angleTables[1508 + angle] * radius) + at.x), f$122(HEIGHT$10 + at.y), f$122(f$122(g_angleTables[786 + angle] * radius) + at.z));
+				return vec3$3(f$122(f$122(g_angleTables[1508 + angle] * radius) + at.x), f$122(HEIGHT$11 + at.y), f$122(f$122(g_angleTables[786 + angle] * radius) + at.z));
 			});
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -309012,7 +309970,7 @@ function swirls(folder, mine, plain, colored) {
 function crossImpact(kind) {
 	return ["line_pitch.tga", "line_red.tga"].flatMap((name) => [[kind, [CROSS_IMPACT_MINE + name, CROSS_IMPACT + name]], [kind + 1, [CROSS_IMPACT_MINE + name, CROSS_IMPACT + name]]]);
 }
-var f$116, SOURCE_BLEND$22, ADDED$16, BLENDED$7, HEIGHT$9, HALF$1, COLORS$3, Streaks$1, LINE, LINE_YELLOW, LAYERS$3, CROSS_IMPACT, CROSS_IMPACT_MINE, CHASING, CRUEL_BITE, QUILL_SPEAR, LINE_STREAKS, LineStreakEffect;
+var f$116, SOURCE_BLEND$22, ADDED$16, BLENDED$7, HEIGHT$10, HALF$1, COLORS$3, Streaks$1, LINE, LINE_YELLOW, LAYERS$3, CROSS_IMPACT, CROSS_IMPACT_MINE, CHASING, CRUEL_BITE, QUILL_SPEAR, LINE_STREAKS, LineStreakEffect;
 var init_LineStreak = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -309022,7 +309980,7 @@ var init_LineStreak = __esmMin((() => {
 	SOURCE_BLEND$22 = 5;
 	ADDED$16 = 2;
 	BLENDED$7 = 6;
-	HEIGHT$9 = -6;
+	HEIGHT$10 = -6;
 	HALF$1 = 100;
 	COLORS$3 = {
 		0: [
@@ -309255,7 +310213,7 @@ var init_LineStreak = __esmMin((() => {
 			const [startX, startZ] = along$2(angle, streak.position);
 			const [endX, endZ] = along$2(angle, f$116(streak.position + streak.length));
 			const at = this.render.position;
-			const point = (x, z) => vec3$3(f$116(x + at.x), f$116(HEIGHT$9 + at.y), f$116(z + at.z));
+			const point = (x, z) => vec3$3(f$116(x + at.x), f$116(HEIGHT$10 + at.y), f$116(z + at.z));
 			const corners = [
 				point(f$116(nearX + endX), f$116(nearZ + endZ)),
 				point(f$116(nearX + startX), f$116(nearZ + startZ)),
@@ -317184,7 +318142,7 @@ function heading$4(x, y) {
 	for (let angle = 0; angle <= 180; angle++) if (normalX >= cosine$53(angle)) return normalY >= 0 ? angle : 360 - angle;
 	return 180;
 }
-var f$79, SHADES$2, TEXTURES$4, HEIGHT$8, Flakes, ColdThrowEffect, COLD_THROWS;
+var f$79, SHADES$2, TEXTURES$4, HEIGHT$9, Flakes, ColdThrowEffect, COLD_THROWS;
 var init_ColdThrow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -317221,7 +318179,7 @@ var init_ColdThrow = __esmMin((() => {
 		"effect\\E9_snow02.tga",
 		"effect\\E9_snow03.tga"
 	];
-	HEIGHT$8 = 12;
+	HEIGHT$9 = 12;
 	Flakes = class extends Primitive {
 		constructor() {
 			super();
@@ -317302,7 +318260,7 @@ var init_ColdThrow = __esmMin((() => {
 				});
 				for (let trail = 0; trail < 5; trail++) {
 					const along = Math.max(f$79(f$79(f$79(length / this.ticks) * flake.age) - trail * 2), 0);
-					const base = vec3$3(f$79(f$79(along * cosine$53(flake.way)) + at.x), f$79(at.y - HEIGHT$8), f$79(f$79(along * sine$48(flake.way)) + at.z));
+					const base = vec3$3(f$79(f$79(along * cosine$53(flake.way)) + at.x), f$79(at.y - HEIGHT$9), f$79(f$79(along * sine$48(flake.way)) + at.z));
 					const [one, two, three, four] = square.map((point) => vec3$3(f$79(base.x + point.x), f$79(base.y + point.y), f$79(base.z + point.z)));
 					const alpha = trail > 0 ? Math.max(0, toInt16(flake.alpha - 20 * (5 + trail))) : flake.alpha;
 					teiRect(this, [
@@ -320558,7 +321516,7 @@ function corner$8(point, view, color, u, v) {
 	vertex.v = v;
 	return vertex;
 }
-var f$57, FRAMES$2, TICKS_PER_FRAME$2, ALPHA$3, HEIGHT$7, SOURCE_BLEND$10, DESTINATION_BLEND$8, DEFAULT_SIZE, SMALLEST, DEFAULT_TURN, WaterPool, MapWaterBelow;
+var f$57, FRAMES$2, TICKS_PER_FRAME$2, ALPHA$3, HEIGHT$8, SOURCE_BLEND$10, DESTINATION_BLEND$8, DEFAULT_SIZE, SMALLEST, DEFAULT_TURN, WaterPool, MapWaterBelow;
 var init_MapWaterBelow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -320569,7 +321527,7 @@ var init_MapWaterBelow = __esmMin((() => {
 	FRAMES$2 = 51;
 	TICKS_PER_FRAME$2 = 4;
 	ALPHA$3 = 200;
-	HEIGHT$7 = -2;
+	HEIGHT$8 = -2;
 	SOURCE_BLEND$10 = 5;
 	DESTINATION_BLEND$8 = 6;
 	DEFAULT_SIZE = 20;
@@ -320630,7 +321588,7 @@ var init_MapWaterBelow = __esmMin((() => {
 			const destinationBlend = (channels[3] !== -1 ? channels[3] : this.blend) >>> 0;
 			const radius = f$57(f$57(sine$78(this.swell) + 1) * f$57(this.size * .10000000149011612)) + this.size * .8;
 			const position = this.render.position;
-			const at = (angle) => vec3$3(f$57(f$57(cosine$37(angle) * radius) + position.x), f$57(HEIGHT$7 + position.y), f$57(f$57(sine$78(angle) * radius) + position.z));
+			const at = (angle) => vec3$3(f$57(f$57(cosine$37(angle) * radius) + position.x), f$57(HEIGHT$8 + position.y), f$57(f$57(sine$78(angle) * radius) + position.z));
 			const first = this.turn;
 			const second = first + (first < 270 ? 90 : -270);
 			const third = quarterOn$1(second);
@@ -321614,7 +322572,7 @@ function cosine$31(degrees) {
 function random$22(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$51, FRAMES$1, WIDTH$3, FlameJet, FireThrowEffect;
+var f$51, FRAMES$1, WIDTH$4, FlameJet, FireThrowEffect;
 var init_FireThrow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -321625,7 +322583,7 @@ var init_FireThrow = __esmMin((() => {
 	init_CloudTrail();
 	f$51 = Math.fround;
 	FRAMES$1 = 13;
-	WIDTH$3 = 12;
+	WIDTH$4 = 12;
 	FlameJet = class extends Primitive {
 		constructor() {
 			super();
@@ -321676,7 +322634,7 @@ var init_FireThrow = __esmMin((() => {
 			const dz = f$51(this.target.z - at.z);
 			const twelfth = f$51(f$51(Math.sqrt(f$51(f$51(dx * dx) + f$51(dz * dz)))) / 12);
 			for (let step = 4; step < 18; step++) {
-				const radius = f$51(f$51(f$51(f$51(WIDTH$3 * step) / 14) * (step + 46)) / 50);
+				const radius = f$51(f$51(f$51(f$51(WIDTH$4 * step) / 14) * (step + 46)) / 50);
 				const [first, second, third, fourth] = [
 					135,
 					45,
@@ -321964,7 +322922,7 @@ function place$1(angle) {
 		}
 	};
 }
-var f$49, RADIUS$3, HEIGHT$6, ROUND, STEP$6, COLOR$5, Dome, Burst, HalfSphereEffect;
+var f$49, RADIUS$3, HEIGHT$7, ROUND, STEP$6, COLOR$5, Dome, Burst, HalfSphereEffect;
 var init_HalfSphere = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -321974,7 +322932,7 @@ var init_HalfSphere = __esmMin((() => {
 	init_CastRing$1();
 	f$49 = Math.fround;
 	RADIUS$3 = 8;
-	HEIGHT$6 = 8;
+	HEIGHT$7 = 8;
 	ROUND = 180;
 	STEP$6 = 18;
 	COLOR$5 = [
@@ -322023,7 +322981,7 @@ var init_HalfSphere = __esmMin((() => {
 		point(down, round) {
 			const across = f$49(sine$22(down) * RADIUS$3);
 			const at = this.render.position;
-			return vec3$3(f$49(f$49(f$49(cosine$29(round) * across) + this.offset.x) + at.x), f$49(f$49(f$49(cosine$29(down) * RADIUS$3) - HEIGHT$6) + at.y), f$49(f$49(f$49(sine$22(round) * across) + this.offset.z) + at.z));
+			return vec3$3(f$49(f$49(f$49(cosine$29(round) * across) + this.offset.x) + at.x), f$49(f$49(f$49(cosine$29(down) * RADIUS$3) - HEIGHT$7) + at.y), f$49(f$49(f$49(sine$22(round) * across) + this.offset.z) + at.z));
 		}
 		draw() {
 			if (!g_session.IsEffectRenderEnabled() || !this.IsPartyVisible()) return;
@@ -322106,7 +323064,7 @@ var init_HalfSphere = __esmMin((() => {
 					const round = count === 360 ? ring.round : ring.round + count >= 360 ? ring.round + count - 360 : ring.round + count;
 					const edge = (distance, shift) => {
 						const reach = f$49(sine$22(round) * distance);
-						return vec3$3(f$49(f$49(across.x * reach) + shift.x), f$49(f$49(cosine$29(round) * distance) - HEIGHT$6), f$49(f$49(across.z * reach) + shift.z));
+						return vec3$3(f$49(f$49(across.x * reach) + shift.x), f$49(f$49(cosine$29(round) * distance) - HEIGHT$7), f$49(f$49(across.z * reach) + shift.z));
 					};
 					const current = {
 						foot: edge(RADIUS$3, this.offset),
@@ -322330,7 +323288,7 @@ function cosine$27(degrees) {
 function random$19(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$47, SIZE$2, HEIGHT$5, BLUES, SpinningBox, HermodeCubeEffect;
+var f$47, SIZE$2, HEIGHT$6, BLUES, SpinningBox, HermodeCubeEffect;
 var init_HermodeCube = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -322339,7 +323297,7 @@ var init_HermodeCube = __esmMin((() => {
 	init_TeiRect();
 	f$47 = Math.fround;
 	SIZE$2 = f$47(1.6);
-	HEIGHT$5 = -12;
+	HEIGHT$6 = -12;
 	BLUES = [
 		250,
 		220,
@@ -322388,7 +323346,7 @@ var init_HermodeCube = __esmMin((() => {
 			const at = this.render.position;
 			const breath = f$47(f$47(SIZE$2 * f$47(.1)) * f$47(sine$20(this.phase) + 1));
 			const radius = SIZE$2 * .8 + breath;
-			const top = f$47(HEIGHT$5 + f$47(sine$20(this.turn) * 2));
+			const top = f$47(HEIGHT$6 + f$47(sine$20(this.turn) * 2));
 			const [a, b, c, d] = [
 				0,
 				90,
@@ -372981,7 +373939,7 @@ function corner(point, view, color, u, v) {
 	vertex.v = v;
 	return vertex;
 }
-var f, KINDS, RINGS, RING_STEP, PANELS, PANEL_DEGREES, PANELS_TEXTURE, STAGGER, QUARTER, RISE, SINK, HEIGHT$4, LEAN, SOURCE_BLEND, DESTINATION_BLEND, BOTTOM_V, PillarRings, MapPillar;
+var f, KINDS, RINGS, RING_STEP, PANELS, PANEL_DEGREES, PANELS_TEXTURE, STAGGER, QUARTER, RISE, SINK, HEIGHT$5, LEAN, SOURCE_BLEND, DESTINATION_BLEND, BOTTOM_V, PillarRings, MapPillar;
 var init_MapPillar = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -373040,7 +373998,7 @@ var init_MapPillar = __esmMin((() => {
 	QUARTER = 90;
 	RISE = 200;
 	SINK = 800;
-	HEIGHT$4 = 120;
+	HEIGHT$5 = 120;
 	LEAN = 89;
 	SOURCE_BLEND = 5;
 	DESTINATION_BLEND = 2;
@@ -373069,7 +374027,7 @@ var init_MapPillar = __esmMin((() => {
 				/** the angle of its first panel's edge, in degrees */
 				turn: index * QUARTER,
 				distance: f(f(index * RING_STEP) + kind.inner),
-				top: HEIGHT$4,
+				top: HEIGHT$5,
 				height: 0
 			}));
 		}
@@ -381430,6 +382388,7 @@ function resetSystemData() {
 		for (const key of Object.keys(table)) delete table[key];
 		if (Array.isArray(table)) table.length = 0;
 	}
+	achievementTableVersion++;
 }
 function hasMessageNames() {
 	for (const name in MsgStringNames) if (name) return true;
@@ -381445,7 +382404,10 @@ function setScreamRow(index, value) {
 	ScreamTable[index] = value;
 }
 function mergeAchievements(rows) {
-	if (rows) Object.assign(AchievementTable, rows);
+	if (rows) {
+		Object.assign(AchievementTable, rows);
+		achievementTableVersion++;
+	}
 }
 function getRandomJoke() {
 	return JokeTable[Math.round(Math.random() * (JokeTable.length - 1))];
@@ -381768,6 +382730,9 @@ function createSystemDatabase(DB, getUserCharpage) {
 		static getAchievementTable() {
 			return AchievementTable;
 		}
+		static getAchievementTableVersion() {
+			return achievementTableVersion;
+		}
 		static getTitleString(titleID) {
 			return TitleTable[titleID] || "";
 		}
@@ -381847,7 +382812,7 @@ function createSystemDatabase(DB, getUserCharpage) {
 		loadCashShopBanner
 	};
 }
-var SYSTEM_LUA_PARSER_VERSION, MsgStringTable, MsgStringNames, JokeTable, ScreamTable, CheckAttendanceTable, QuestInfo, TitleTable, ReputeGroup, ReputeInfo, AchievementTable, MsgEmotionCSV, CashShopBannerTable, effectJokeResolver, effectScreamResolver;
+var SYSTEM_LUA_PARSER_VERSION, MsgStringTable, MsgStringNames, JokeTable, ScreamTable, CheckAttendanceTable, QuestInfo, TitleTable, ReputeGroup, ReputeInfo, AchievementTable, achievementTableVersion, MsgEmotionCSV, CashShopBannerTable, effectJokeResolver, effectScreamResolver;
 var init_SystemDatabase = __esmMin((() => {
 	init_CodepageManager();
 	init_LuaRuntime();
@@ -381867,6 +382832,7 @@ var init_SystemDatabase = __esmMin((() => {
 	ReputeGroup = {};
 	ReputeInfo = {};
 	AchievementTable = {};
+	achievementTableVersion = 0;
 	MsgEmotionCSV = {};
 	CashShopBannerTable = [];
 	effectJokeResolver = getRandomJoke;
@@ -442126,6 +443092,9 @@ var init_DBManager = __esmMin((() => {
 		static getAchievementTable() {
 			return systemDatabase.SystemDatabase.getAchievementTable(...arguments);
 		}
+		static getAchievementTableVersion() {
+			return systemDatabase.SystemDatabase.getAchievementTableVersion(...arguments);
+		}
 		static getTitleString(titleID) {
 			return systemDatabase.SystemDatabase.getTitleString(...arguments);
 		}
@@ -462634,6 +463603,136 @@ var init_CashShopIcon = __esmMin((() => {
 	CashShopIcon.mouseMode = GUIComponent.MouseMode.CROSS;
 	CashShopIcon_default = UIManager.addComponent(CashShopIcon);
 }));
+// src/UI/Components/AchievementTracing/AchievementTracing.js
+var WIDTH$2, HEIGHT$3, DONE_COLOR, cssText, AchievementTracingComponent, AchievementTracing, AchievementTracing_default;
+var init_AchievementTracing = __esmMin((() => {
+	init_GUIComponent();
+	init_UIManager();
+	init_Renderer();
+	init_AchievementTracking();
+	WIDTH$2 = 300;
+	HEIGHT$3 = 150;
+	DONE_COLOR = "#6FFF0D";
+	cssText = `
+:host { pointer-events: none; }
+#AchievementTracing {
+	position: relative;
+	width: ${WIDTH$2}px;
+	height: ${HEIGHT$3}px;
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	pointer-events: none;
+	user-select: none;
+}
+#AchievementTracing .t {
+	position: absolute;
+	white-space: pre;
+	line-height: 14px;
+}
+#AchievementTracing .bold { font-weight: bold; }
+/* UITextButton with an outline: bold black text, white outline, at (1, 1) */
+#AchievementTracing .text-button {
+	position: absolute;
+	white-space: pre;
+	line-height: 14px;
+	padding: 1px 0 0 1px;
+	font-weight: bold;
+	color: black;
+	cursor: pointer;
+	pointer-events: auto;
+	text-shadow: -1px 0 white, 1px 0 white, 0 -1px white, 0 1px white;
+}
+`;
+	AchievementTracingComponent = class extends GUIComponent {
+		constructor() {
+			super("AchievementTracing", cssText);
+		}
+		render() {
+			return "<div id=\"AchievementTracing\"></div>";
+		}
+		init() {
+			this._host.style.pointerEvents = "none";
+		}
+		onAppend() {
+			this._host.style.left = Renderer.width - 350 + "px";
+			this._host.style.top = Math.trunc((Renderer.height - HEIGHT$3) / 2) + "px";
+			this.refresh();
+		}
+		/**
+		* CSession::ToggleTrackedAchievement and ZC_ACH_UPDATE: shown while
+		* something is followed, closed once nothing is
+		*/
+		open() {
+			if (!hasTracked()) {
+				this.remove();
+				return;
+			}
+			if (this.__active) this.refresh();
+			else this.append();
+		}
+		/** UIAchTracingWnd::Paint */
+		refresh() {
+			if (!this.__active) return;
+			const root = this.getRoot().querySelector("#AchievementTracing");
+			root.innerHTML = "";
+			const tracked = trackedAchievements();
+			let y = 10;
+			[false, true].forEach((completedPass) => {
+				tracked.forEach((entry) => {
+					if (!!entry.completed !== completedPass) return;
+					const label = `● [${entry.title}]`;
+					const toggle = this.textButton(root, 10, y, label);
+					toggle.addEventListener("click", () => {
+						toggleExpanded(entry.id);
+						this.refresh();
+					});
+					this.textButton(root, 280, y, "▶").addEventListener("click", () => {
+						const Achievement = UIManager.components.Achievement;
+						if (Achievement) {
+							if (!Achievement.__active) Achievement.append();
+							Achievement.selectAchievement(entry.id);
+						}
+					});
+					if (!entry.expanded) {
+						const buttonWidth = Math.round(toggle.getBoundingClientRect().width) + 1;
+						const count = `(+${entry.objectives.length})`;
+						this.text(root, buttonWidth + 16, y + 1, count, "white", true);
+						this.text(root, buttonWidth + 15, y, count, "black", true);
+					}
+					y += 15;
+					if (entry.expanded) entry.objectives.forEach((objective) => {
+						this.text(root, 21, y + 1, objective.text, "black", false);
+						this.text(root, 20, y, objective.text, objective.completed ? DONE_COLOR : "white", false);
+						y += 15;
+					});
+					y += 5;
+				});
+			});
+		}
+		text(parent, x, y, str, color, bold) {
+			const el = document.createElement("span");
+			el.className = bold ? "t bold" : "t";
+			el.style.left = x + "px";
+			el.style.top = y + "px";
+			el.style.color = color;
+			el.textContent = str;
+			parent.appendChild(el);
+			return el;
+		}
+		textButton(parent, x, y, str) {
+			const el = document.createElement("span");
+			el.className = "text-button";
+			el.style.left = x + "px";
+			el.style.top = y + "px";
+			el.textContent = str;
+			el.addEventListener("mousedown", (event) => event.stopPropagation());
+			parent.appendChild(el);
+			return el;
+		}
+	};
+	AchievementTracing = new AchievementTracingComponent();
+	AchievementTracing_default = UIManager.addComponent(AchievementTracing);
+}));
 // src/DB/Status/StatusProperty.js
 var StatusProperty_default;
 var init_StatusProperty = __esmMin((() => {
@@ -479169,108 +480268,6 @@ var init_Mercenary = __esmMin((() => {
 		Network.sendPacket(pkt);
 	};
 }));
-// src/UI/GUI/TextWrap.js
-/**
-* One character's advance in whole pixels
-*
-* @param {string} char
-* @return {number}
-*/
-function charWidth(char) {
-	let width = _widths.get(char);
-	if (width === void 0) {
-		if (!_context) _context = document.createElement("canvas").getContext("2d");
-		_context.font = CLIENT_FONT;
-		width = Math.round(_context.measureText(char).width);
-		_widths.set(char, width);
-	}
-	return width;
-}
-/**
-* UIWindow::TextWidth: the sum of the characters' advances, markup included
-*
-* @param {string} text
-* @return {number}
-*/
-function textWidth(text) {
-	let width = 0;
-	for (const char of String(text)) width += charWidth(char);
-	return width;
-}
-/**
-* UIWindow::ColoredTextWidth: the width without the ^RRGGBB codes
-*
-* @param {string} text
-* @return {number}
-*/
-function coloredTextWidth(text) {
-	return textWidth(String(text).replace(COLOR_CODES, ""));
-}
-/**
-* UIWindow::WrapPixelText: break text into lines no wider than `width`,
-* character by character (not at spaces), a [bracketed] run moved whole to
-* the next line when it fits there, a colour code taking no room. A colour
-* set on one line does not carry over to the next. English words are cut in
-* two as well ("will be r" / "emoved"), as in the client.
-*
-* @param {string} text
-* @param {number} width
-* @param {object} [options]
-* @param {function(string): number} [options.measure] - width of a run of text
-* @return {string[]}
-*/
-function wrapPixelText(text, width, { measure = textWidth } = {}) {
-	const lines = [];
-	text = String(text ?? "");
-	if (!text || measure(text) <= 0) return lines;
-	const chars = Array.from(text);
-	let offset = 0;
-	for (let row = 0; offset < chars.length && row <= 1e3; ++row) {
-		let extent = 0;
-		let count = 0;
-		let newline = false;
-		for (let i = offset; i < chars.length; ++i) {
-			newline = false;
-			const previous = count;
-			const char = chars[i];
-			extent += measure(char);
-			count += 1;
-			if (char === "\r" || char === "\n") {
-				newline = true;
-				if (chars[i + 1] === "\n") count += 1;
-				break;
-			}
-			if (char === "^" && COLOR_CODE.test(chars.slice(i, i + 7).join(""))) extent -= measure("^000000");
-			if (char === "[") {
-				const close = chars.indexOf("]", i);
-				if (close !== -1) {
-					const bracketWidth = measure(chars.slice(i, close + 1).join(""));
-					if (extent + bracketWidth - measure(char) > width && bracketWidth <= width) {
-						count = previous;
-						break;
-					}
-				}
-			}
-			if (extent > width) {
-				count = previous;
-				break;
-			}
-		}
-		if (count <= 0) break;
-		const line = chars.slice(offset, offset + (newline ? count - 1 : count)).join("");
-		lines.push(newline && line === "" ? " " : line);
-		offset += count;
-	}
-	return lines;
-}
-var CLIENT_FONT, COLOR_CODE, COLOR_CODES, _context, _widths;
-var init_TextWrap = __esmMin((() => {
-	CLIENT_FONT = "12px Arial, 'Liberation Sans', Arimo, sans-serif";
-	COLOR_CODE = /^\^[0-9A-Fa-f]{6}/;
-	COLOR_CODES = /\^[0-9A-Fa-f]{6}/g;
-	_context = null;
-	_widths = /* @__PURE__ */ new Map();
-}));
 // src/UI/GUI/BasicButton.js
 function loadImage(name) {
 	if (!_images.has(name)) _images.set(name, new Promise((resolve) => {
@@ -486222,6 +487219,8 @@ function onAchievementUpdate(pkt) {
 	});
 	const ui = UIManager.components.Achievement;
 	if (ui) ui.updateHeaderAndView();
+	if (ui) pkt.ach_list.forEach((ach) => refreshTracked(ach.ach_id, ui.getTable(), SessionStorage_default.Achievement.list));
+	if (hasTracked()) AchievementTracing_default.open();
 }
 function onRequestAchievementRewardACK(pkt) {
 	if (pkt.failed === 0 && SessionStorage_default.Achievement && SessionStorage_default.Achievement.list[pkt.ach_id]) SessionStorage_default.Achievement.list[pkt.ach_id].reward = 1;
@@ -486244,6 +487243,8 @@ var init_Achievement = __esmMin((() => {
 	init_UIManager();
 	init_Announce();
 	init_Achievement$1();
+	init_AchievementTracing();
+	init_AchievementTracking();
 	init_EffectConst();
 	init_EffectManager();
 }));
@@ -486522,7 +487523,7 @@ function onMapChange(pkt) {
 		Navigation_default.append();
 		Roulette_default.append();
 		onMapStart();
-		if (Configs.get("enableAchievements") && PacketVerManager_default.value >= 20150513) Achievement_default.append();
+		if (Configs.get("enableAchievements") && PacketVerManager_default.value >= 20150513 && hasTracked()) AchievementTracing_default.open();
 		if (SessionStorage_default.PCGoldTimer) PCGoldTimer_default.append();
 		WinStatsController.append();
 		Controller$3.append();
@@ -486632,6 +487633,7 @@ function onExitSuccess() {
 	GuildEngine.guild_id = 0;
 	cleanGameUI();
 	SessionStorage_default.Achievement = null;
+	clearTracked();
 	Mouse.intersect = false;
 	UIManager.removeComponents();
 	Network.close();
@@ -486674,6 +487676,7 @@ function onRestartAnswer(pkt) {
 	else {
 		GuildEngine.guild_id = 0;
 		SessionStorage_default.Achievement = null;
+		clearTracked();
 		Mouse.intersect = false;
 		onRestart();
 	}
@@ -487019,6 +488022,8 @@ var init_MapEngine = __esmMin((() => {
 	init_JoystickUI();
 	init_CashShopIcon();
 	init_Achievement$1();
+	init_AchievementTracing();
+	init_AchievementTracking();
 	init_Main();
 	init_MapState();
 	init_NPC();
