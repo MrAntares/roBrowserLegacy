@@ -57,6 +57,7 @@ import Equipment from 'UI/Components/Equipment/Equipment.js';
 import CartItems from 'UI/Components/CartItems/CartItems.js';
 import ScreenEffectManager from 'Renderer/ScreenEffectManager.js';
 import { updateStatusEffects } from 'Engine/MapEngine/StatusEffects.js';
+import { canResurrect } from 'Engine/MapEngine/Resurrection.js';
 import { sendPetAct } from 'Engine/MapEngine/Pet.js';
 import { arrowFlightBetween, bowAttackTiming } from 'Renderer/Effects/ArrowFlight.js';
 
@@ -105,6 +106,7 @@ import { statePose, skillClassPose, skillActionBase } from 'DB/Skills/StatePose.
 import { showPartyMemberEffect } from 'Engine/MapEngine/PartyMemberEffect.js';
 import { setElementalId } from './Elemental.js';
 import MonsterSizeEffect from 'DB/Monsters/MonsterSizeEffect.js';
+import { onEmotionShown } from './CashEmotion.js';
 
 /** ApplyActorSkillState: the skills whose cast freezes the caster's motion (KN_BRANDISHSPEAR, KN_BOWLINGBASH,
  * HN_DOUBLEBOWLINGBASH) */
@@ -668,6 +670,8 @@ function onEntityActionPosition(pkt) {
  * @param {object} pkt - PACKET.ZC.EMOTION
  */
 function onEntityEmotion(pkt) {
+	// MM_PLAYER_EMOTION_END: the emotion list may ask for another
+	onEmotionShown();
 	const entity = EntityManager.get(pkt.GID);
 	if (entity && pkt.type in Emotions.indexes) {
 		entity.attachments.add({
@@ -3613,18 +3617,23 @@ function onEntityWillBeHitSub(pkt, dstEntity) {
 }
 
 /**
- * Does player have a Token of Siegfried?
+ * Can the player stand up where they fell? (a Token of Siegfried or Light of Regene)
  */
 function haveSiegfriedItem() {
-	const itemInfo = Inventory.getItemById(7621);
-
-	if (Session.IsPKZone || Session.IsSiegeMode || Session.IsEventPVPMode) {
-		return false;
-	} else if (itemInfo && itemInfo.count > 0) {
-		return true;
-	} else {
-		return false;
-	}
+	return canResurrect(
+		id => {
+			const item = Inventory.getItemById(id);
+			return item ? item.count : 0;
+		},
+		// CWorld::isPKZone / isSiegeMode / isEventPVPMode (MapState.js keeps them on Session.mapState). As in
+		// the client, a later MAPPROPERTY_NOTHING (PvP turned off) leaves them set until the next map
+		// (CGameMode::HasResurrectionItem reads the same flags)
+		!!(
+			Session.mapState &&
+			(Session.mapState.isPKZone || Session.mapState.isSiegeMode || Session.mapState.isEventPVPMode)
+		),
+		StatusIcons.getActive().map(status => status.id)
+	);
 }
 
 /**

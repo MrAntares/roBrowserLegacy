@@ -49,10 +49,7 @@ RodexIcon.toggle = function toggle() {
 };
 
 function onClickRodexIcon() {
-	Rodex.openRodexBox();
-	Rodex.append();
-	Rodex._host.style.display = '';
-	Rodex.focus();
+	Rodex.open();
 }
 
 /**

@@ -24,6 +24,7 @@ import { CEffect, registerAllocator, registerHatAllocator } from '../RagEffect/C
 import { EF } from '../RagEffect/RagEffectData.js';
 import { EFFECT_LISTS_CLASSES } from '../RagEffect/gen/EffectListsIds.gen.js';
 import * as rt from '../RagEffect/CppRuntime.js';
+import { submitOverUI } from '../RagEffect/PrimRenderQueue.js';
 import { assignStruct, makeStruct, toInt, toUint8, vec3 } from '../RagEffect/CppRuntime.js';
 import {
 	ATTACHED_TO_HEAD,
@@ -457,6 +458,16 @@ export class Ez2ScreenEffect extends CEffect {
 		if (!particle) {
 			return;
 		}
+		if (particle.m_attachToWindow) {
+			// the client draws a window's effect after its windows: over roBrowser's HTML ones too
+			submitOverUI(() => this.renderScreen(particle));
+			return;
+		}
+		this.renderScreen(particle);
+	}
+
+	/** the dimming behind the enchant and rune flashes, then the particle */
+	renderScreen(particle) {
 		const step = DIM_SLOWLY.has(this.id) ? 0x2000000 : DIM_FAST.has(this.id) ? 0x10000000 : 0;
 		if (step) {
 			// the screen darkens behind the enchant and rune flashes, to 0xaa alpha

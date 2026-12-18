@@ -22,6 +22,7 @@ export const ReputeInfo = {};
 export const AchievementTable = {};
 /** Bumped whenever AchievementTable is cleared or filled (it changes in place) */
 let achievementTableVersion = 0;
+/** msg_emotion.csv by key (EMSG_*) */
 export const MsgEmotionCSV = {};
 export const CashShopBannerTable = [];
 
