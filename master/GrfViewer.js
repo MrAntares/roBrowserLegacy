@@ -231376,6 +231376,7 @@ function intersectEntity(entity) {
 	}
 	if (!(target & _flag) && !KEYS.SHIFT && !Controls_default.noshift && !SkillTargetSelection.checkMapState(entity)) return;
 	if (_flag === SkillTargetSelection.TYPE.PET) {
+		if (entity.GID === SessionStorage_default.petId || entity.objecttype === Entity.TYPE_PC) return;
 		SkillTargetSelection.onPetSelected(entity.GID);
 		return;
 	}
@@ -233845,7 +233846,7 @@ function fillRow(row, info) {
 	text("note", info.memo);
 	row.repaint();
 }
-var MSI$17, WIDTH$11, HEIGHT$18, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$2, _own, _controls, _position$3, AdventurerAgency_default;
+var MSI$17, WIDTH$12, HEIGHT$19, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$2, _own, _controls, _position$3, AdventurerAgency_default;
 var init_AdventurerAgency = __esmMin((() => {
 	init_SessionStorage();
 	init_Renderer();
@@ -233873,8 +233874,8 @@ var init_AdventurerAgency = __esmMin((() => {
 		ADVENTURER_AGENCY_LIST: 3504,
 		ADVENTURER_AGENCY_RECRUIT_STOP_FAILED: 3507
 	};
-	WIDTH$11 = 480;
-	HEIGHT$18 = 340;
+	WIDTH$12 = 480;
+	HEIGHT$19 = 340;
 	ROWS$3 = 10;
 	AdventurerAgency = new GUIComponent("AdventurerAgency", AgencyCommon_default + AdventurerAgency_default$1);
 	AdventurerAgency.render = () => AdventurerAgency_default$2;
@@ -233982,8 +233983,8 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (this.__active) return;
 		this.append();
 		const position = _position$3 || {
-			left: Math.floor((Renderer.width - WIDTH$11) / 2),
-			top: Math.floor((Renderer.height - HEIGHT$18) / 2)
+			left: Math.floor((Renderer.width - WIDTH$12) / 2),
+			top: Math.floor((Renderer.height - HEIGHT$19) / 2)
 		};
 		this.ui.css(position);
 		this._fixPositionOverflow();
@@ -234105,10 +234106,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		const half = Math.floor(width / 2);
 		const page = root.querySelector(".page");
 		page.textContent = text;
-		page.style.left = `${WIDTH$11 / 2 - half}px`;
+		page.style.left = `${WIDTH$12 / 2 - half}px`;
 		page.style.width = `${width + 1}px`;
-		root.querySelector(".previous").style.left = `${WIDTH$11 / 2 - 16 - half - 3}px`;
-		root.querySelector(".next").style.left = `${WIDTH$11 / 2 + half + 3}px`;
+		root.querySelector(".previous").style.left = `${WIDTH$12 / 2 - 16 - half - 3}px`;
+		root.querySelector(".next").style.left = `${WIDTH$12 / 2 + half + 3}px`;
 	};
 	/**
 	* Registration: a leader sees the party's listing and Cancel Recruitment
@@ -241163,7 +241164,7 @@ function keyLabel(text, place) {
 	}
 	return label;
 }
-var MSI$15, WIDTH$10, HEIGHT$17, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$2, _bitmaps$4, HotkeyGuide_default;
+var MSI$15, WIDTH$11, HEIGHT$18, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$2, _bitmaps$4, HotkeyGuide_default;
 var init_HotkeyGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -241183,8 +241184,8 @@ var init_HotkeyGuide = __esmMin((() => {
 		ZOOM_IN: 3132,
 		ZOOM_OUT: 3133
 	};
-	WIDTH$10 = 934;
-	HEIGHT$17 = 498;
+	WIDTH$11 = 934;
+	HEIGHT$18 = 498;
 	SKINS = {
 		out: [
 			"btn_out_left",
@@ -241294,8 +241295,8 @@ var init_HotkeyGuide = __esmMin((() => {
 			this.append();
 			this.fit();
 			const { width, height } = this._host.getBoundingClientRect();
-			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$10)) / 2) + "px";
-			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$17)) / 2) + "px";
+			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$11)) / 2) + "px";
+			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$18)) / 2) + "px";
 			this._fixPositionOverflow();
 		}
 		this.update();
@@ -241305,7 +241306,7 @@ var init_HotkeyGuide = __esmMin((() => {
 	* "Set shortcut" at the bottom stays in reach; full size otherwise
 	*/
 	HotkeyGuide.fit = function fit() {
-		const scale = Math.min(1, Renderer.width / WIDTH$10, Renderer.height / HEIGHT$17);
+		const scale = Math.min(1, Renderer.width / WIDTH$11, Renderer.height / HEIGHT$18);
 		this.getRoot().querySelector("#HotkeyGuide").style.zoom = scale < 1 ? String(scale) : "";
 	};
 	HotkeyGuide.onAppend = function onAppend() {
@@ -253286,7 +253287,7 @@ function drawResultSelection() {
 		row.classList.toggle("selected", Number(row.dataset.index) === _selectedResult);
 	});
 }
-var MSI$12, WIDTH$9, HEIGHT$16, TITLE_WRAP, TipBox, _preferences$31, _startupChecked, _bitmaps$2, _bitmapsGeneration, _root$15, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
+var MSI$12, WIDTH$10, HEIGHT$17, TITLE_WRAP, TipBox, _preferences$31, _startupChecked, _bitmaps$2, _bitmapsGeneration, _root$15, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
 var init_TipBox = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -253308,8 +253309,8 @@ var init_TipBox = __esmMin((() => {
 		BOOK_CLOSE: [1299, "Close"],
 		TIPTAG_FOCUS_WARNING: [4194, "Please select a chat window to insert the tip tag."]
 	};
-	WIDTH$9 = 480;
-	HEIGHT$16 = 365;
+	WIDTH$10 = 480;
+	HEIGHT$17 = 365;
 	TITLE_WRAP = 30;
 	TipBox = new GUIComponent("TipBox", TipBox_default$1 + LINK_CSS);
 	TipBox.render = () => TipBox_default$2;
@@ -253598,8 +253599,8 @@ var init_TipBox = __esmMin((() => {
 		buildAnimations();
 		loadPicture();
 	};
-	TipBox.WIDTH = WIDTH$9;
-	TipBox.HEIGHT = HEIGHT$16;
+	TipBox.WIDTH = WIDTH$10;
+	TipBox.HEIGHT = HEIGHT$17;
 	TipBox_default = UIManager.addComponent(TipBox);
 }));
 // src/DB/AdventureGuide/JobCodeForItem.js
@@ -257030,7 +257031,7 @@ function markQuest(questId) {
 	const row = _lists$2.quest.rows().find((other) => other._questId === questId);
 	if (row) row.querySelector(".stamp").classList.add("shown");
 }
-var MSI$11, WIDTH$8, HEIGHT$15, QUEST_STATUS_PACKETVER, QUEST_STATE, PAGE_OF_TYPE, COLOR$9, AdventureGuide, _completedQuests, _statusRequests, _questsOf, _bitmaps$1, _viewerObserver, _root$14, _tabs$2, _selectedTab, _tabScroll, _lists$2, _targets, _tabImages, AdventureGuide_default;
+var MSI$11, WIDTH$9, HEIGHT$16, QUEST_STATUS_PACKETVER, QUEST_STATE, PAGE_OF_TYPE, COLOR$9, AdventureGuide, _completedQuests, _statusRequests, _questsOf, _bitmaps$1, _viewerObserver, _root$14, _tabs$2, _selectedTab, _tabScroll, _lists$2, _targets, _tabImages, AdventureGuide_default;
 var init_AdventureGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -257065,8 +257066,8 @@ var init_AdventureGuide = __esmMin((() => {
 		GRADE_ENCHANT_IMPOSSIBLE: [4039, "Cannot be graded"],
 		CANNOT_MOVE_INDOOR_MAP: [4241, "You cannot move to an indoor map."]
 	};
-	WIDTH$8 = 750;
-	HEIGHT$15 = 468;
+	WIDTH$9 = 750;
+	HEIGHT$16 = 468;
 	QUEST_STATUS_PACKETVER = 20230802;
 	QUEST_STATE = {
 		COMPLETED: 1,
@@ -257141,8 +257142,8 @@ var init_AdventureGuide = __esmMin((() => {
 		this.append();
 		const width = Renderer.width || window.innerWidth;
 		const height = Renderer.height || window.innerHeight;
-		this._host.style.left = `${Math.trunc((width - WIDTH$8) / 2)}px`;
-		this._host.style.top = `${Math.trunc((height - HEIGHT$15) / 2)}px`;
+		this._host.style.left = `${Math.trunc((width - WIDTH$9) / 2)}px`;
+		this._host.style.top = `${Math.trunc((height - HEIGHT$16) / 2)}px`;
 		q(".titlebar .title").textContent = msg$3(MSI$11.ADVENTURE_GUIDE);
 		_root$14.querySelectorAll(".page .list").forEach((list) => list.innerHTML = "");
 		_root$14.querySelectorAll(".guide-scroll").forEach((bar) => bar.remove());
@@ -257203,8 +257204,8 @@ var init_AdventureGuide = __esmMin((() => {
 	AdventureGuide.hasGuide = function hasGuide() {
 		return AdventureGuideManager.load({ charset: DB.userCharpage || null });
 	};
-	AdventureGuide.WIDTH = WIDTH$8;
-	AdventureGuide.HEIGHT = HEIGHT$15;
+	AdventureGuide.WIDTH = WIDTH$9;
+	AdventureGuide.HEIGHT = HEIGHT$16;
 	AdventureGuide_default = UIManager.addComponent(AdventureGuide);
 }));
 // src/UI/Components/BasicInfo/BasicInfoCommon.js
@@ -269123,7 +269124,7 @@ function drawFrame(canvas) {
 		ctx.fillStyle = color;
 		ctx.fillRect(x, y, w, h);
 	};
-	ctx.clearRect(0, 0, WIDTH$7, HEIGHT$14);
+	ctx.clearRect(0, 0, WIDTH$8, HEIGHT$15);
 	const GREY = "#848484";
 	fill(1, 0, 343, 452, "white");
 	fill(2, 452, 341, 1, "white");
@@ -269143,7 +269144,7 @@ function drawFrame(canvas) {
 	fill(242, 60, 1, 385, LINE);
 	fill(321, 60, 1, 385, LINE);
 }
-var MSI$10, WIDTH$7, HEIGHT$14, ROW_HEIGHT$1, ProbabilityTable, _rows$1, _selected$2, _found, _lastSearch, ProbabilityTable_default;
+var MSI$10, WIDTH$8, HEIGHT$15, ROW_HEIGHT$1, ProbabilityTable, _rows$1, _selected$2, _found, _lastSearch, ProbabilityTable_default;
 var init_ProbabilityTable = __esmMin((() => {
 	init_DBManager();
 	init_Renderer();
@@ -269156,8 +269157,8 @@ var init_ProbabilityTable = __esmMin((() => {
 	init_ProbabilityTable$2();
 	init_ProbabilityTable$1();
 	MSI$10 = { NO_SEARCH_RESULTS: 4114 };
-	WIDTH$7 = 345;
-	HEIGHT$14 = 455;
+	WIDTH$8 = 345;
+	HEIGHT$15 = 455;
 	ROW_HEIGHT$1 = 30;
 	ProbabilityTable = new GUIComponent("ProbabilityTable", ProbabilityTable_default$1);
 	ProbabilityTable.render = () => ProbabilityTable_default$2;
@@ -269202,7 +269203,7 @@ var init_ProbabilityTable = __esmMin((() => {
 	*/
 	ProbabilityTable.onAppend = function onAppend() {
 		const left = Math.round(Renderer.width / 2);
-		const top = Math.round((Renderer.height - HEIGHT$14) / 2);
+		const top = Math.round((Renderer.height - HEIGHT$15) / 2);
 		this._host.style.left = `${Math.max(0, left)}px`;
 		this._host.style.top = `${Math.max(0, top)}px`;
 	};
@@ -271532,8 +271533,8 @@ function place$3() {
 	Object.assign(this._host.style, {
 		left: `${Renderer.width - 200}px`,
 		top: "200px",
-		width: `${WIDTH$6}px`,
-		height: `${HEIGHT$13}px`
+		width: `${WIDTH$7}px`,
+		height: `${HEIGHT$14}px`
 	});
 }
 function paint() {
@@ -271549,7 +271550,7 @@ function paint() {
 	});
 	_frame = requestAnimationFrame(paint);
 }
-var WIDTH$6, HEIGHT$13, ViewCameraInfo, _frame, ViewCameraInfo_default;
+var WIDTH$7, HEIGHT$14, ViewCameraInfo, _frame, ViewCameraInfo_default;
 var init_ViewCameraInfo = __esmMin((() => {
 	init_Renderer();
 	init_Camera();
@@ -271557,8 +271558,8 @@ var init_ViewCameraInfo = __esmMin((() => {
 	init_GUIComponent();
 	init_ViewCameraInfo$2();
 	init_ViewCameraInfo$1();
-	WIDTH$6 = 150;
-	HEIGHT$13 = 100;
+	WIDTH$7 = 150;
+	HEIGHT$14 = 100;
 	ViewCameraInfo = new GUIComponent("ViewCameraInfo", ViewCameraInfo_default$1);
 	ViewCameraInfo.render = () => ViewCameraInfo_default$2;
 	ViewCameraInfo.mouseMode = GUIComponent.MouseMode.CROSS;
@@ -272455,7 +272456,7 @@ var init_AgencyJoinRequest$1 = __esmMin((() => {
 	AgencyJoinRequest_default$1 = "/*\r\n * UIRequestJoinPartyWnd: 220x160 on bg_agency_admit, controls placed by\r\n * OnCreate.\r\n */\r\n#AgencyJoinRequest {\r\n	width: 220px;\r\n	height: 160px;\r\n}\r\n\r\n/* The job's icon, its name as tooltip, the level centred under it */\r\n#AgencyJoinRequest .job {\r\n	position: absolute;\r\n	left: 12px;\r\n	top: 29px;\r\n	width: 25px;\r\n	height: 25px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AgencyJoinRequest .level {\r\n	top: 56px;\r\n	height: 14px;\r\n	line-height: 14px;\r\n}\r\n\r\n/* UITextViewer: lines 18px apart from (3, 4) */\r\n#AgencyJoinRequest .details,\r\n#AgencyJoinRequest .blockText {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	padding: 2px 3px 0;\r\n	overflow: hidden;\r\n	word-wrap: break-word;\r\n}\r\n#AgencyJoinRequest .details {\r\n	left: 43px;\r\n	top: 30px;\r\n	width: 167px;\r\n	height: 60px;\r\n	line-height: 18px;\r\n}\r\n#AgencyJoinRequest .details.wrapped {\r\n	top: 20px;\r\n}\r\n#AgencyJoinRequest .blockText {\r\n	left: 31px;\r\n	top: 81px;\r\n	width: 182px;\r\n	height: 47px;\r\n	line-height: 15px;\r\n	background: #bcc6d7;\r\n}\r\n\r\n/* UICheckBox: btn_block_on / _off */\r\n#AgencyJoinRequest .block {\r\n	position: absolute;\r\n	left: 7px;\r\n	top: 81px;\r\n	width: 24px;\r\n	height: 47px;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n\r\n#AgencyJoinRequest .basic {\r\n	top: 136px;\r\n}\r\n#AgencyJoinRequest .accept {\r\n	left: 122px;\r\n}\r\n#AgencyJoinRequest .refuse {\r\n	left: 169px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyJoinRequest.js
-var MSI$9, WIDTH$5, HEIGHT$12, AgencyJoinRequest, _request, _pending$3, _blocked, _block, AgencyJoinRequest_default;
+var MSI$9, WIDTH$6, HEIGHT$13, AgencyJoinRequest, _request, _pending$3, _blocked, _block, AgencyJoinRequest_default;
 var init_AgencyJoinRequest = __esmMin((() => {
 	init_Renderer();
 	init_UIManager();
@@ -272476,8 +272477,8 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		REQUEST_JOIN_PARTY: 3505,
 		D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY: 3518
 	};
-	WIDTH$5 = 220;
-	HEIGHT$12 = 160;
+	WIDTH$6 = 220;
+	HEIGHT$13 = 160;
 	AgencyJoinRequest = new GUIComponent("AgencyJoinRequest", AgencyCommon_default + AgencyJoinRequest_default$1);
 	AgencyJoinRequest.render = () => AgencyJoinRequest_default$2;
 	_request = null;
@@ -272528,8 +272529,8 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		}
 		this.append();
 		this.ui.css({
-			left: Math.floor((Renderer.width - WIDTH$5) / 2),
-			top: Math.floor((Renderer.height - HEIGHT$12) / 2)
+			left: Math.floor((Renderer.width - WIDTH$6) / 2),
+			top: Math.floor((Renderer.height - HEIGHT$13) / 2)
 		});
 		this.setBlock(false);
 		this.show(request);
@@ -307911,7 +307912,7 @@ function sheetsOf(id) {
 	if (!halo.looks) return halo.sheets;
 	return (g_serviceOptions.Get(229) ? halo.mine : halo.sheets).map((texture, index) => [texture, halo.looks[index]]);
 }
-var f$122, SOURCE_BLEND$27, ADDED$22, HEIGHT$11, WHITE$9, LOOKS$5, HaloSheet, MAELSTROM, MAELSTROM_MINE, GROUND_HALOS, GroundHaloEffect;
+var f$122, SOURCE_BLEND$27, ADDED$22, HEIGHT$12, WHITE$9, LOOKS$5, HaloSheet, MAELSTROM, MAELSTROM_MINE, GROUND_HALOS, GroundHaloEffect;
 var init_GroundHalo = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -307922,7 +307923,7 @@ var init_GroundHalo = __esmMin((() => {
 	f$122 = Math.fround;
 	SOURCE_BLEND$27 = 5;
 	ADDED$22 = 2;
-	HEIGHT$11 = -2;
+	HEIGHT$12 = -2;
 	WHITE$9 = [
 		255,
 		255,
@@ -308039,7 +308040,7 @@ var init_GroundHalo = __esmMin((() => {
 				270
 			].map((quarter) => {
 				const angle = (turn + quarter) % 360;
-				return vec3$3(f$122(f$122(g_angleTables[1508 + angle] * radius) + at.x), f$122(HEIGHT$11 + at.y), f$122(f$122(g_angleTables[786 + angle] * radius) + at.z));
+				return vec3$3(f$122(f$122(g_angleTables[1508 + angle] * radius) + at.x), f$122(HEIGHT$12 + at.y), f$122(f$122(g_angleTables[786 + angle] * radius) + at.z));
 			});
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -310184,7 +310185,7 @@ function swirls(folder, mine, plain, colored) {
 function crossImpact(kind) {
 	return ["line_pitch.tga", "line_red.tga"].flatMap((name) => [[kind, [CROSS_IMPACT_MINE + name, CROSS_IMPACT + name]], [kind + 1, [CROSS_IMPACT_MINE + name, CROSS_IMPACT + name]]]);
 }
-var f$116, SOURCE_BLEND$22, ADDED$16, BLENDED$7, HEIGHT$10, HALF$1, COLORS$3, Streaks$1, LINE, LINE_YELLOW, LAYERS$3, CROSS_IMPACT, CROSS_IMPACT_MINE, CHASING, CRUEL_BITE, QUILL_SPEAR, LINE_STREAKS, LineStreakEffect;
+var f$116, SOURCE_BLEND$22, ADDED$16, BLENDED$7, HEIGHT$11, HALF$1, COLORS$3, Streaks$1, LINE, LINE_YELLOW, LAYERS$3, CROSS_IMPACT, CROSS_IMPACT_MINE, CHASING, CRUEL_BITE, QUILL_SPEAR, LINE_STREAKS, LineStreakEffect;
 var init_LineStreak = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -310194,7 +310195,7 @@ var init_LineStreak = __esmMin((() => {
 	SOURCE_BLEND$22 = 5;
 	ADDED$16 = 2;
 	BLENDED$7 = 6;
-	HEIGHT$10 = -6;
+	HEIGHT$11 = -6;
 	HALF$1 = 100;
 	COLORS$3 = {
 		0: [
@@ -310427,7 +310428,7 @@ var init_LineStreak = __esmMin((() => {
 			const [startX, startZ] = along$2(angle, streak.position);
 			const [endX, endZ] = along$2(angle, f$116(streak.position + streak.length));
 			const at = this.render.position;
-			const point = (x, z) => vec3$3(f$116(x + at.x), f$116(HEIGHT$10 + at.y), f$116(z + at.z));
+			const point = (x, z) => vec3$3(f$116(x + at.x), f$116(HEIGHT$11 + at.y), f$116(z + at.z));
 			const corners = [
 				point(f$116(nearX + endX), f$116(nearZ + endZ)),
 				point(f$116(nearX + startX), f$116(nearZ + startZ)),
@@ -318356,7 +318357,7 @@ function heading$4(x, y) {
 	for (let angle = 0; angle <= 180; angle++) if (normalX >= cosine$53(angle)) return normalY >= 0 ? angle : 360 - angle;
 	return 180;
 }
-var f$79, SHADES$2, TEXTURES$4, HEIGHT$9, Flakes, ColdThrowEffect, COLD_THROWS;
+var f$79, SHADES$2, TEXTURES$4, HEIGHT$10, Flakes, ColdThrowEffect, COLD_THROWS;
 var init_ColdThrow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -318393,7 +318394,7 @@ var init_ColdThrow = __esmMin((() => {
 		"effect\\E9_snow02.tga",
 		"effect\\E9_snow03.tga"
 	];
-	HEIGHT$9 = 12;
+	HEIGHT$10 = 12;
 	Flakes = class extends Primitive {
 		constructor() {
 			super();
@@ -318474,7 +318475,7 @@ var init_ColdThrow = __esmMin((() => {
 				});
 				for (let trail = 0; trail < 5; trail++) {
 					const along = Math.max(f$79(f$79(f$79(length / this.ticks) * flake.age) - trail * 2), 0);
-					const base = vec3$3(f$79(f$79(along * cosine$53(flake.way)) + at.x), f$79(at.y - HEIGHT$9), f$79(f$79(along * sine$48(flake.way)) + at.z));
+					const base = vec3$3(f$79(f$79(along * cosine$53(flake.way)) + at.x), f$79(at.y - HEIGHT$10), f$79(f$79(along * sine$48(flake.way)) + at.z));
 					const [one, two, three, four] = square.map((point) => vec3$3(f$79(base.x + point.x), f$79(base.y + point.y), f$79(base.z + point.z)));
 					const alpha = trail > 0 ? Math.max(0, toInt16(flake.alpha - 20 * (5 + trail))) : flake.alpha;
 					teiRect(this, [
@@ -321730,7 +321731,7 @@ function corner$8(point, view, color, u, v) {
 	vertex.v = v;
 	return vertex;
 }
-var f$57, FRAMES$2, TICKS_PER_FRAME$2, ALPHA$3, HEIGHT$8, SOURCE_BLEND$10, DESTINATION_BLEND$8, DEFAULT_SIZE, SMALLEST, DEFAULT_TURN, WaterPool, MapWaterBelow;
+var f$57, FRAMES$2, TICKS_PER_FRAME$2, ALPHA$3, HEIGHT$9, SOURCE_BLEND$10, DESTINATION_BLEND$8, DEFAULT_SIZE, SMALLEST, DEFAULT_TURN, WaterPool, MapWaterBelow;
 var init_MapWaterBelow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -321741,7 +321742,7 @@ var init_MapWaterBelow = __esmMin((() => {
 	FRAMES$2 = 51;
 	TICKS_PER_FRAME$2 = 4;
 	ALPHA$3 = 200;
-	HEIGHT$8 = -2;
+	HEIGHT$9 = -2;
 	SOURCE_BLEND$10 = 5;
 	DESTINATION_BLEND$8 = 6;
 	DEFAULT_SIZE = 20;
@@ -321802,7 +321803,7 @@ var init_MapWaterBelow = __esmMin((() => {
 			const destinationBlend = (channels[3] !== -1 ? channels[3] : this.blend) >>> 0;
 			const radius = f$57(f$57(sine$78(this.swell) + 1) * f$57(this.size * .10000000149011612)) + this.size * .8;
 			const position = this.render.position;
-			const at = (angle) => vec3$3(f$57(f$57(cosine$37(angle) * radius) + position.x), f$57(HEIGHT$8 + position.y), f$57(f$57(sine$78(angle) * radius) + position.z));
+			const at = (angle) => vec3$3(f$57(f$57(cosine$37(angle) * radius) + position.x), f$57(HEIGHT$9 + position.y), f$57(f$57(sine$78(angle) * radius) + position.z));
 			const first = this.turn;
 			const second = first + (first < 270 ? 90 : -270);
 			const third = quarterOn$1(second);
@@ -322786,7 +322787,7 @@ function cosine$31(degrees) {
 function random$22(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$51, FRAMES$1, WIDTH$4, FlameJet, FireThrowEffect;
+var f$51, FRAMES$1, WIDTH$5, FlameJet, FireThrowEffect;
 var init_FireThrow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -322797,7 +322798,7 @@ var init_FireThrow = __esmMin((() => {
 	init_CloudTrail();
 	f$51 = Math.fround;
 	FRAMES$1 = 13;
-	WIDTH$4 = 12;
+	WIDTH$5 = 12;
 	FlameJet = class extends Primitive {
 		constructor() {
 			super();
@@ -322848,7 +322849,7 @@ var init_FireThrow = __esmMin((() => {
 			const dz = f$51(this.target.z - at.z);
 			const twelfth = f$51(f$51(Math.sqrt(f$51(f$51(dx * dx) + f$51(dz * dz)))) / 12);
 			for (let step = 4; step < 18; step++) {
-				const radius = f$51(f$51(f$51(f$51(WIDTH$4 * step) / 14) * (step + 46)) / 50);
+				const radius = f$51(f$51(f$51(f$51(WIDTH$5 * step) / 14) * (step + 46)) / 50);
 				const [first, second, third, fourth] = [
 					135,
 					45,
@@ -323136,7 +323137,7 @@ function place$1(angle) {
 		}
 	};
 }
-var f$49, RADIUS$3, HEIGHT$7, ROUND, STEP$6, COLOR$5, Dome, Burst, HalfSphereEffect;
+var f$49, RADIUS$3, HEIGHT$8, ROUND, STEP$6, COLOR$5, Dome, Burst, HalfSphereEffect;
 var init_HalfSphere = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -323146,7 +323147,7 @@ var init_HalfSphere = __esmMin((() => {
 	init_CastRing$1();
 	f$49 = Math.fround;
 	RADIUS$3 = 8;
-	HEIGHT$7 = 8;
+	HEIGHT$8 = 8;
 	ROUND = 180;
 	STEP$6 = 18;
 	COLOR$5 = [
@@ -323195,7 +323196,7 @@ var init_HalfSphere = __esmMin((() => {
 		point(down, round) {
 			const across = f$49(sine$22(down) * RADIUS$3);
 			const at = this.render.position;
-			return vec3$3(f$49(f$49(f$49(cosine$29(round) * across) + this.offset.x) + at.x), f$49(f$49(f$49(cosine$29(down) * RADIUS$3) - HEIGHT$7) + at.y), f$49(f$49(f$49(sine$22(round) * across) + this.offset.z) + at.z));
+			return vec3$3(f$49(f$49(f$49(cosine$29(round) * across) + this.offset.x) + at.x), f$49(f$49(f$49(cosine$29(down) * RADIUS$3) - HEIGHT$8) + at.y), f$49(f$49(f$49(sine$22(round) * across) + this.offset.z) + at.z));
 		}
 		draw() {
 			if (!g_session.IsEffectRenderEnabled() || !this.IsPartyVisible()) return;
@@ -323278,7 +323279,7 @@ var init_HalfSphere = __esmMin((() => {
 					const round = count === 360 ? ring.round : ring.round + count >= 360 ? ring.round + count - 360 : ring.round + count;
 					const edge = (distance, shift) => {
 						const reach = f$49(sine$22(round) * distance);
-						return vec3$3(f$49(f$49(across.x * reach) + shift.x), f$49(f$49(cosine$29(round) * distance) - HEIGHT$7), f$49(f$49(across.z * reach) + shift.z));
+						return vec3$3(f$49(f$49(across.x * reach) + shift.x), f$49(f$49(cosine$29(round) * distance) - HEIGHT$8), f$49(f$49(across.z * reach) + shift.z));
 					};
 					const current = {
 						foot: edge(RADIUS$3, this.offset),
@@ -323502,7 +323503,7 @@ function cosine$27(degrees) {
 function random$19(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$47, SIZE$2, HEIGHT$6, BLUES, SpinningBox, HermodeCubeEffect;
+var f$47, SIZE$2, HEIGHT$7, BLUES, SpinningBox, HermodeCubeEffect;
 var init_HermodeCube = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -323511,7 +323512,7 @@ var init_HermodeCube = __esmMin((() => {
 	init_TeiRect();
 	f$47 = Math.fround;
 	SIZE$2 = f$47(1.6);
-	HEIGHT$6 = -12;
+	HEIGHT$7 = -12;
 	BLUES = [
 		250,
 		220,
@@ -323560,7 +323561,7 @@ var init_HermodeCube = __esmMin((() => {
 			const at = this.render.position;
 			const breath = f$47(f$47(SIZE$2 * f$47(.1)) * f$47(sine$20(this.phase) + 1));
 			const radius = SIZE$2 * .8 + breath;
-			const top = f$47(HEIGHT$6 + f$47(sine$20(this.turn) * 2));
+			const top = f$47(HEIGHT$7 + f$47(sine$20(this.turn) * 2));
 			const [a, b, c, d] = [
 				0,
 				90,
@@ -374153,7 +374154,7 @@ function corner(point, view, color, u, v) {
 	vertex.v = v;
 	return vertex;
 }
-var f, KINDS, RINGS, RING_STEP, PANELS, PANEL_DEGREES, PANELS_TEXTURE, STAGGER, QUARTER, RISE, SINK, HEIGHT$5, LEAN, SOURCE_BLEND, DESTINATION_BLEND, BOTTOM_V, PillarRings, MapPillar;
+var f, KINDS, RINGS, RING_STEP, PANELS, PANEL_DEGREES, PANELS_TEXTURE, STAGGER, QUARTER, RISE, SINK, HEIGHT$6, LEAN, SOURCE_BLEND, DESTINATION_BLEND, BOTTOM_V, PillarRings, MapPillar;
 var init_MapPillar = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -374212,7 +374213,7 @@ var init_MapPillar = __esmMin((() => {
 	QUARTER = 90;
 	RISE = 200;
 	SINK = 800;
-	HEIGHT$5 = 120;
+	HEIGHT$6 = 120;
 	LEAN = 89;
 	SOURCE_BLEND = 5;
 	DESTINATION_BLEND = 2;
@@ -374241,7 +374242,7 @@ var init_MapPillar = __esmMin((() => {
 				/** the angle of its first panel's edge, in degrees */
 				turn: index * QUARTER,
 				distance: f(f(index * RING_STEP) + kind.inner),
-				top: HEIGHT$5,
+				top: HEIGHT$6,
 				height: 0
 			}));
 		}
@@ -463710,21 +463711,21 @@ var init_CashShopIcon = __esmMin((() => {
 	CashShopIcon_default = UIManager.addComponent(CashShopIcon);
 }));
 // src/UI/Components/AchievementTracing/AchievementTracing.js
-var WIDTH$2, HEIGHT$3, DONE_COLOR, cssText, AchievementTracingComponent, AchievementTracing, AchievementTracing_default;
+var WIDTH$3, HEIGHT$4, DONE_COLOR, cssText, AchievementTracingComponent, AchievementTracing, AchievementTracing_default;
 var init_AchievementTracing = __esmMin((() => {
 	init_GUIComponent();
 	init_UIManager();
 	init_Renderer();
 	init_AchievementTracking();
-	WIDTH$2 = 300;
-	HEIGHT$3 = 150;
+	WIDTH$3 = 300;
+	HEIGHT$4 = 150;
 	DONE_COLOR = "#6FFF0D";
 	cssText = `
 :host { pointer-events: none; }
 #AchievementTracing {
 	position: relative;
-	width: ${WIDTH$2}px;
-	height: ${HEIGHT$3}px;
+	width: ${WIDTH$3}px;
+	height: ${HEIGHT$4}px;
 	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
 	font-size: 12px;
 	pointer-events: none;
@@ -463761,7 +463762,7 @@ var init_AchievementTracing = __esmMin((() => {
 		}
 		onAppend() {
 			this._host.style.left = Renderer.width - 350 + "px";
-			this._host.style.top = Math.trunc((Renderer.height - HEIGHT$3) / 2) + "px";
+			this._host.style.top = Math.trunc((Renderer.height - HEIGHT$4) / 2) + "px";
 			this.refresh();
 		}
 		/**
@@ -464076,53 +464077,113 @@ var init_StatusProperty = __esmMin((() => {
 // src/UI/Components/SlotMachine/SlotMachine.html?raw
 var SlotMachine_default$2;
 var init_SlotMachine$2 = __esmMin((() => {
-	SlotMachine_default$2 = "<div id=\"SlotMachine\">\r\n	<canvas width=\"270\" height=\"260\"></canvas>\r\n</div>\r\n";
+	SlotMachine_default$2 = "<div id=\"SlotMachine\">\r\n	<canvas width=\"196\" height=\"256\"></canvas>\r\n</div>\r\n";
 }));
 // src/UI/Components/SlotMachine/SlotMachine.css?raw
 var SlotMachine_default$1;
 var init_SlotMachine$1 = __esmMin((() => {
-	SlotMachine_default$1 = ":host {\r\n	width: 270px;\r\n	height: 260px;\r\n}\r\n\r\n#SlotMachine {\r\n	position: absolute;\r\n	width: 270px;\r\n	height: 260px;\r\n}\r\n\r\n#SlotMachine canvas {\r\n	display: block;\r\n	width: 270px;\r\n	height: 260px;\r\n}\r\n";
+	SlotMachine_default$1 = ":host {\r\n	width: 196px;\r\n	height: 256px;\r\n}\r\n\r\n#SlotMachine {\r\n	position: absolute;\r\n	width: 196px;\r\n	height: 256px;\r\n}\r\n\r\n#SlotMachine canvas {\r\n	display: block;\r\n	width: 196px;\r\n	height: 256px;\r\n}\r\n";
+})), SlotMachineState;
+var init_SlotMachineState = __esmMin((() => {
+	SlotMachineState = class {
+		constructor() {
+			this.delay = 1;
+			this.state = 0;
+			this.tick = 0;
+			this.frame = -1;
+			this.maxDelay = 1e4;
+			this.finishTime = -1;
+			this.started = false;
+		}
+		/** The action frame shown now (m_tick / m_delay) */
+		get current() {
+			return Math.floor(this.tick / this.delay);
+		}
+		/**
+		* OnLBtnDown: the first click starts the reels (action 1, heading for frame 7)
+		*
+		* @return {boolean} true when the click starts them, so the capture request goes out
+		*/
+		shoot() {
+			if (this.started) return false;
+			this.state = 1;
+			this.frame = 7;
+			this.started = true;
+			return true;
+		}
+		/**
+		* SendMsg(UM_SET_TARGET, 1, frame): the server's answer; the reels slow to delay 7 and stop on
+		* frame 7 (caught) or 3 (failed)
+		*
+		* @param {number} result - ZC_TRYCAPTURE_MONSTER result, 0 failed
+		*/
+		setResult(result) {
+			this.frame = result ? 7 : 3;
+			this.delay = 7;
+			this.maxDelay = 7;
+		}
+		/** The reels stopped on the frame asked for */
+		get stopped() {
+			return this.frame === this.current && this.delay <= this.maxDelay;
+		}
+		/**
+		* One client frame: Paint's draw and advance, then OnProcess
+		*
+		* @param {function(number, number)} draw - (action, frame) to draw
+		* @param {function(number): number} frameCount - frames in an action
+		* @param {number} now - ms
+		* @return {boolean} false once the window closes
+		*/
+		step(draw, frameCount, now) {
+			const frame = this.current;
+			draw(this.state, frame);
+			if (this.frame !== frame || this.delay > this.maxDelay) ++this.tick;
+			if (frame >= frameCount(this.state)) {
+				this.tick = 0;
+				if (this.frame !== -1) ++this.delay;
+			}
+			if (this.finishTime === -1) {
+				if (this.stopped) this.finishTime = now;
+				return true;
+			}
+			return !(this.stopped && now - this.finishTime >= 2e3);
+		}
+	};
 }));
 // src/UI/Components/SlotMachine/SlotMachine.js
-var SlotMachine, _entity$1, rendering, SlotMachine_default;
+var SlotMachine, WIDTH$2, HEIGHT$3, ORIGIN_X, ORIGIN_Y, _openTime, _steps, _entity$1, rendering, SlotMachine_default;
 var init_SlotMachine = __esmMin((() => {
 	init_GUIComponent();
 	init_UIManager();
 	init_Client();
-	init_Events();
 	init_Renderer();
 	init_Entity$1();
 	init_SpriteRenderer();
 	init_SlotMachine$2();
 	init_SlotMachine$1();
+	init_SlotMachineState();
 	SlotMachine = new GUIComponent("SlotMachine", SlotMachine_default$1);
 	SlotMachine.render = () => SlotMachine_default$2;
+	WIDTH$2 = 196;
+	HEIGHT$3 = 256;
+	ORIGIN_X = WIDTH$2 / 2;
+	ORIGIN_Y = 146;
 	/**
 	* @var {Sprite,Action} objects
 	*/
 	SlotMachine._sprite = null;
 	SlotMachine._action = null;
 	/**
-	* @var {boolean} sprite and action ready to render
-	*/
-	SlotMachine._loaded = false;
-	/**
-	* @var {number} type
-	*/
-	SlotMachine._type = 0;
-	/**
-	* @var {boolean} result
-	*/
-	SlotMachine._result = false;
-	/**
 	* @var {CanvasRenderingContext2D}
 	*/
 	SlotMachine._ctx = null;
-	_entity$1 = new Entity();
 	/**
-	* @var {number} start tick
+	* @var {SlotMachineState} the client's animation state
 	*/
-	SlotMachine._start = 0;
+	SlotMachine._state = new SlotMachineState();
+	_openTime = 0;
+	_steps = 0;
+	_entity$1 = new Entity();
 	/**
 	* Initialize UI
 	*/
@@ -464133,27 +464194,23 @@ var init_SlotMachine = __esmMin((() => {
 		Client.loadFiles(["data/sprite/slotmachine.spr", "data/sprite/slotmachine.act"], (spr, act) => {
 			SlotMachine._sprite = spr;
 			SlotMachine._action = act;
-			SlotMachine._type = 0;
-			SlotMachine._loaded = true;
-			SlotMachine._start = Renderer.tick;
 			if (this._host.parentNode) Renderer.render(rendering);
 		});
 		canvas.addEventListener("mousedown", (event) => {
-			if (SlotMachine._loaded && SlotMachine._type === 0) {
-				SlotMachine.onTry();
-				event.stopImmediatePropagation();
-				event.preventDefault();
-			}
+			event.stopImmediatePropagation();
+			event.preventDefault();
+			if (SlotMachine._state.shoot()) SlotMachine.onTry();
 		});
 	};
 	/**
 	* Once append to body
 	*/
 	SlotMachine.onAppend = function onAppend() {
-		SlotMachine._type = 0;
-		SlotMachine._start = Renderer.tick;
-		this._host.style.top = `${Renderer.height / 2 - 130}px`;
-		this._host.style.left = `${Renderer.width / 2 - 135}px`;
+		SlotMachine._state = new SlotMachineState();
+		_openTime = Renderer.tick;
+		_steps = 0;
+		this._host.style.top = `${Math.floor(Renderer.height / 2) - HEIGHT$3 / 2}px`;
+		this._host.style.left = `${Math.floor(Renderer.width / 2) - WIDTH$2 / 2}px`;
 		if (SlotMachine._sprite && SlotMachine._action) Renderer.render(rendering);
 	};
 	/**
@@ -464163,54 +464220,35 @@ var init_SlotMachine = __esmMin((() => {
 		Renderer.stop(rendering);
 	};
 	/**
-	* Set the result
+	* ZC_TRYCAPTURE_MONSTER
 	*
-	* @param {boolean} result
+	* @param {number} result - 0 failed
 	*/
 	SlotMachine.setResult = function setResult(result) {
-		SlotMachine._type = 1;
-		SlotMachine._result = result;
-		SlotMachine._start = Renderer.tick;
+		SlotMachine._state.setResult(result);
 	};
 	rendering = (() => {
 		const position = new Uint16Array([0, 0]);
+		const frameCount = (action) => SlotMachine._action.actions[action].animations.length;
+		let shown = [0, 0];
+		const draw = (action, frame) => {
+			shown = [action, frame];
+		};
 		return () => {
-			let action, anim;
-			switch (SlotMachine._type) {
-				case 0:
-					action = SlotMachine._action.actions[0];
-					anim = Math.floor((Renderer.tick - SlotMachine._start) / action.delay * 2);
-					break;
-				case 1: {
-					action = SlotMachine._action.actions[1];
-					const max = action.animations.length + (SlotMachine._result ? 7 : 3);
-					anim = Renderer.tick - SlotMachine._start;
-					anim = Math.floor(anim / action.delay);
-					anim = Math.min(anim, max);
-					if (anim === max) {
-						SlotMachine._type = SlotMachine._result ? 2 : 3;
-						SlotMachine._start = Renderer.tick;
-					}
-					break;
-				}
-				case 2:
-				case 3: {
-					action = SlotMachine._action.actions[SlotMachine._type];
-					const max = action.animations.length;
-					anim = Renderer.tick - SlotMachine._start;
-					anim = Math.floor(anim / action.delay);
-					if (anim >= max) {
-						Renderer.stop(rendering);
-						Events.setTimeout(() => {
-							SlotMachine.remove();
-						}, 500);
-					}
-					break;
+			const due = Math.floor((Renderer.tick - _openTime) * 60 / 1e3);
+			if (due - _steps > 60) _steps = due - 60;
+			while (_steps < due) {
+				_steps++;
+				if (!SlotMachine._state.step(draw, frameCount, _openTime + _steps * 1e3 / 60)) {
+					Renderer.stop(rendering);
+					SlotMachine.remove();
+					return;
 				}
 			}
-			const animation = action.animations[anim % action.animations.length];
-			SpriteRenderer.bind2DContext(SlotMachine._ctx, 140, 165);
-			SlotMachine._ctx.clearRect(0, 0, SlotMachine._ctx.canvas.width, SlotMachine._ctx.canvas.height);
+			const action = SlotMachine._action.actions[shown[0]];
+			const animation = action.animations[Math.min(shown[1], action.animations.length - 1)];
+			SpriteRenderer.bind2DContext(SlotMachine._ctx, ORIGIN_X, ORIGIN_Y);
+			SlotMachine._ctx.clearRect(0, 0, WIDTH$2, HEIGHT$3);
 			for (let i = 0, count = animation.layers.length; i < count; ++i) _entity$1.renderLayer(animation.layers[i], SlotMachine._sprite, SlotMachine._sprite, 1, position, false);
 		};
 	})();
