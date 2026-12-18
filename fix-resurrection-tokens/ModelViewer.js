@@ -240003,7 +240003,7 @@ function onToggleGraphicUI() {
 */
 function onSavePoint() {
 	if (_savePointPrompt) return;
-	_savePointPrompt = UIManager.showPromptBox(DB.getMessage(1548), "ok", "cancel", function() {
+	_savePointPrompt = UIManager.showPromptBox(DB.getClientMessage("MSI_MOVETO_SAVEPOINT", 1548, "Do you want to return to your save point?"), "ok", "cancel", function() {
 		_savePointPrompt = null;
 		Escape._host.style.display = "none";
 		Escape.onReturnSavePointRequest();
@@ -240019,6 +240019,14 @@ function closeSavePointPrompt() {
 		_savePointPrompt.remove();
 		_savePointPrompt = null;
 	}
+}
+/**
+* Hide the menu (Return to game, Escape), and the save point question with it: the client's is modal, so
+* it never outlives the menu
+*/
+function hideMenu() {
+	closeSavePointPrompt();
+	Escape._host.style.display = "none";
 }
 /**
 * Click on Shortcut button, toggle the UI
@@ -240077,9 +240085,7 @@ var init_Escape = __esmMin((() => {
 		root.querySelector(".exit").addEventListener("click", function() {
 			Escape.onExitRequest();
 		});
-		root.querySelector(".cancel").addEventListener("click", function() {
-			Escape._host.style.display = "none";
-		});
+		root.querySelector(".cancel").addEventListener("click", hideMenu);
 		this._host.style.display = "none";
 	};
 	/**
@@ -240111,10 +240117,11 @@ var init_Escape = __esmMin((() => {
 	*/
 	Escape.onKeyDown = function onKeyDown(event) {
 		if (event.which === KEYS.ESCAPE || event.key === "Escape") {
-			if (this._host.style.display === "none") {
+			if (_savePointPrompt) closeSavePointPrompt();
+			else if (this._host.style.display === "none") {
 				this._host.style.display = "";
 				this.focus();
-			} else this._host.style.display = "none";
+			} else hideMenu();
 		}
 	};
 	_savePointPrompt = null;
