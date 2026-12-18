@@ -579,7 +579,8 @@ NpcStore.submit = function submit() {
 			_type !== NpcStore.Type.SELL ||
 			output.every(item => {
 				const owned = Inventory.getItemByIndex(item.index);
-				return owned && owned.count >= item.count;
+				// equipment comes without a count: one, as the sell list shows it
+				return owned && (owned.count ?? 1) >= item.count;
 			});
 		if (output.length && holdsItems) {
 			NpcStore.onSubmit(output);

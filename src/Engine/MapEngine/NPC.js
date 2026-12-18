@@ -27,6 +27,7 @@ import MiniMap from 'UI/Components/MiniMap/MiniMap.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import KEYS from 'Controls/KeyEventHandler.js';
+import PACKETVER from 'Network/PacketVerManager.js';
 
 /**
  * NPC write a message
@@ -215,6 +216,7 @@ function onDealSelection(pkt) {
 	};
 
 	// Cancel, or Escape, ends the deal: closing the chooser sends CZ_NPC_TRADE_QUIT
+	// (0x09d4, from 2013-09-11; older protocols have no such packet and only close it)
 	let answered = false;
 	function cancelDeal() {
 		if (answered) {
@@ -222,9 +224,13 @@ function onDealSelection(pkt) {
 		}
 		answered = true;
 		WinDeal.remove();
-		Network.sendPacket(new PACKET.CZ.NPC_TRADE_QUIT());
+		if (PACKETVER.value >= 20130911) {
+			Network.sendPacket(new PACKET.CZ.NPC_TRADE_QUIT());
+		}
 	}
 
+	// Ahead of the system menu's own Escape, which would open over the closing chooser
+	WinDeal.captureKeyEvents = true;
 	WinDeal.onKeyDown = function onKeyDown(event) {
 		if (event.which === KEYS.ESCAPE || event.key === 'Escape') {
 			event.stopImmediatePropagation();
