@@ -467902,8 +467902,8 @@ function onDealSelection(pkt) {
 		this.draggable();
 		this._shadow.querySelector(".text").textContent = DB.getMessage(92);
 		Object.assign(this._host.style, {
-			top: Renderer.height / 1.5 + "px",
-			left: (Renderer.width - 280) / 2 + "px",
+			top: Math.floor(Renderer.height * 300 / 480) + "px",
+			left: Math.floor((Renderer.width - 640) / 2) + 185 + "px",
 			zIndex: "100"
 		});
 		const btns = this._shadow.querySelector(".btns");
@@ -467931,9 +467931,21 @@ function onDealSelection(pkt) {
 			_pkt.NAID = NAID;
 			Network.sendPacket(_pkt);
 		}));
-		btns.appendChild(createBtn("cancel", function() {
-			WinDeal.remove();
-		}));
+		btns.appendChild(createBtn("cancel", cancelDeal));
+	};
+	let answered = false;
+	function cancelDeal() {
+		if (answered) return;
+		answered = true;
+		WinDeal.remove();
+		if (PacketVerManager_default.value >= 20130911) Network.sendPacket(new PACKET.CZ.NPC_TRADE_QUIT());
+	}
+	WinDeal.captureKeyEvents = true;
+	WinDeal.onKeyDown = function onKeyDown(event) {
+		if (event.which === KEYS.ESCAPE || event.key === "Escape") {
+			event.stopImmediatePropagation();
+			cancelDeal();
+		}
 	};
 	WinDeal.append();
 }
@@ -468079,6 +468091,8 @@ var init_NPC = __esmMin((() => {
 	init_MiniMap();
 	init_ChatBox();
 	init_GUIComponent();
+	init_KeyEventHandler();
+	init_PacketVerManager();
 	/**
 	* Next button pressed
 	*
@@ -483318,6 +483332,144 @@ function itemNameLines(name, width, measure = textWidth$1) {
 var init_NpcStoreRows = __esmMin((() => {
 	init_TextWrap();
 }));
+// src/UI/Components/NpcStore/NpcStoreDeals.js
+/**
+* @param {number} type - item type from the shop packet
+* @return {boolean} true for equipment, which goes in the cart one at a time
+*/
+function isOneEach(type) {
+	return ONE_EACH_TYPES.has(type);
+}
+/**
+* What UIItemPurchaseWnd's UM_DROP does with an item put in the purchase cart
+*
+* @param {object} deal
+* @param {number} deal.type - item type
+* @param {number} deal.requested - quantity asked for
+* @param {number} deal.inCart - quantity of the same item already in the cart
+* @param {number} deal.price - unit price
+* @param {number} deal.cartTotal - price of the cart before this item
+* @param {number} deal.budget - zeny the player has
+* @return {{count: number, messages: Array<{id: number, value?: number}>}} quantity to add
+*   and the red chat lines to print
+*/
+function purchaseDrop({ type, requested, inCart, price, cartTotal, budget }) {
+	if (isOneEach(type) && inCart > 0) return {
+		count: 0,
+		messages: [{ id: 119 }]
+	};
+	const messages = [];
+	const total = cartTotal + requested * price;
+	let count = requested;
+	if (inCart + count > 3e4) {
+		count = MAX_PURCHASE_COUNT - inCart;
+		messages.push({
+			id: 1704,
+			value: MAX_PURCHASE_COUNT
+		});
+	}
+	if (count <= 0) return {
+		count: 0,
+		messages
+	};
+	if (budget < total) {
+		messages.push({ id: 55 });
+		return {
+			count: 0,
+			messages
+		};
+	}
+	return {
+		count,
+		messages
+	};
+}
+/**
+* Chat line for ZC_PC_PURCHASE_RESULT (CGameMode::ReceiveItem1718Result)
+*
+* @param {number} result
+* @return {{id: number, success: boolean}|null} message id, and whether it is the cyan
+*   success colour; null for codes the client doesn't print
+*/
+function purchaseResultMessage(result) {
+	switch (result) {
+		case 0: return {
+			id: 54,
+			success: true
+		};
+		case 1: return {
+			id: 55,
+			success: false
+		};
+		case 2: return {
+			id: 56,
+			success: false
+		};
+		case 3: return {
+			id: 221,
+			success: false
+		};
+		case 9: return {
+			id: 1940,
+			success: false
+		};
+		case 10: return {
+			id: 2917,
+			success: true
+		};
+		case 11: return {
+			id: 3554,
+			success: false
+		};
+		case 12: return {
+			id: 3555,
+			success: true
+		};
+		case 13: return {
+			id: 3557,
+			success: false
+		};
+		case 14: return {
+			id: 3556,
+			success: false
+		};
+		default: return null;
+	}
+}
+/**
+* Chat line for ZC_PC_SELL_RESULT
+*
+* @param {number} result
+* @return {{id: number, success: boolean}|null}
+*/
+function sellResultMessage(result) {
+	switch (result) {
+		case 0: return {
+			id: 54,
+			success: true
+		};
+		case 1: return {
+			id: 57,
+			success: false
+		};
+		default: return null;
+	}
+}
+var MAX_PURCHASE_COUNT, ONE_EACH_TYPES;
+var init_NpcStoreDeals = __esmMin((() => {
+	MAX_PURCHASE_COUNT = 3e4;
+	ONE_EACH_TYPES = /* @__PURE__ */ new Set([
+		4,
+		5,
+		8,
+		9,
+		11,
+		12,
+		13,
+		14,
+		15
+	]);
+}));
 // src/UI/Components/NpcStore/NpcStore.html?raw
 var NpcStore_default$2;
 var init_NpcStore$2 = __esmMin((() => {
@@ -483564,10 +483716,10 @@ function onResize(ui) {
 function requestMoveItem(index, fromContent, toContent, isAdding, transferAll = false) {
 	let count;
 	const item = isAdding ? _input[index] : _output[index];
-	const isStackable = item.type !== ItemType_default.WEAPON && item.type !== ItemType_default.EQUIP && item.type !== ItemType_default.PETEGG && item.type !== ItemType_default.PETEQUIP;
-	if (isAdding) count = isFinite(_input[index].count) ? _input[index].count : 1;
+	const isStackable = !isOneEach(item.type);
+	if (isAdding) count = _type === NpcStore.Type.BUY ? 1 : isFinite(_input[index].count) ? _input[index].count : 1;
 	else count = _output[index].count;
-	if ((_type === NpcStore.Type.BUY || _type === NpcStore.Type.VENDING_STORE) && !isStackable && isAdding) {
+	if (_type === NpcStore.Type.VENDING_STORE && !isStackable && isAdding) {
 		if (toContent.querySelector(`.item[data-index="${item.index}"]`)) return false;
 	}
 	if (transferAll || item.count === 1 || _type === NpcStore.Type.SELL && _preferences$2.select_all || !isStackable) {
@@ -483578,7 +483730,13 @@ function requestMoveItem(index, fromContent, toContent, isAdding, transferAll = 
 	InputBox_default.setType("number", false, count);
 	InputBox_default.onSubmitRequest = function(_count) {
 		InputBox_default.remove();
-		if (_count > 0) transferItem(fromContent, toContent, isAdding, index, _count);
+		if (_count > 0) {
+			if (_type === NpcStore.Type.BUY && isAdding && _count > 3e4) {
+				_count = MAX_PURCHASE_COUNT;
+				ChatBox_default.addText(DB.getMessage(1704).replace("%d", MAX_PURCHASE_COUNT), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			}
+			transferItem(fromContent, toContent, isAdding, index, _count);
+		}
 	};
 }
 function transferSellItemStack(index) {
@@ -483634,7 +483792,8 @@ function onItemInfo(event) {
 */
 function onItemSelected() {
 	let from, to;
-	if ((_type === NpcStore.Type.BUY || _type === NpcStore.Type.VENDING_STORE) && !SessionStorage_default.isTouchDevice) return;
+	if ((_type === NpcStore.Type.BUY || _type === NpcStore.Type.CASH_SHOP || _type === NpcStore.Type.VENDING_STORE) && !SessionStorage_default.isTouchDevice) return;
+	if (_type === NpcStore.Type.SELL && !_preferences$2.select_all && !SessionStorage_default.isTouchDevice) return;
 	const root = NpcStore.getRoot();
 	const input = root.querySelector(".InputWindow");
 	if (input.contains(this)) {
@@ -483644,7 +483803,7 @@ function onItemSelected() {
 		from = root.querySelector(".OutputWindow");
 		to = input;
 	}
-	requestMoveItem(parseInt(this.getAttribute("data-index"), 10), from.querySelector(".content"), to.querySelector(".content"), from === input);
+	requestMoveItem(parseInt(this.getAttribute("data-index"), 10), from.querySelector(".content"), to.querySelector(".content"), from === input, _type === NpcStore.Type.SELL && _preferences$2.select_all);
 }
 /**
 * Focus an item
@@ -483711,7 +483870,6 @@ function getCurrentPref() {
 var NpcStore, initialPreferences, _preferences$2, _input, _output, _type, _closePacketSent, transferItem, WINDOW_KEYS, NpcStore_default;
 var init_NpcStore = __esmMin((() => {
 	init_DBManager();
-	init_ItemType();
 	init_Client();
 	init_Preferences$1();
 	init_SessionStorage();
@@ -483730,6 +483888,7 @@ var init_NpcStore = __esmMin((() => {
 	init_InventoryItemTransfer();
 	init_ItemParamChange();
 	init_NpcStoreRows();
+	init_NpcStoreDeals();
 	init_NpcStore$2();
 	init_NpcStore$1();
 	NpcStore = new GUIComponent("NpcStore", NpcStore_default$1);
@@ -483802,6 +483961,7 @@ var init_NpcStore = __esmMin((() => {
 		}
 	};
 	_preferences$2 = Preferences.get("NpcStore", {}, 1);
+	if (typeof _preferences$2.select_all === "undefined") _preferences$2.select_all = true;
 	_input = [];
 	_output = [];
 	_closePacketSent = false;
@@ -483892,6 +484052,10 @@ var init_NpcStore = __esmMin((() => {
 	*/
 	NpcStore.onRemove = function onRemove() {
 		ItemParamChange_default.remove();
+		if (_type === NpcStore.Type.BUY || _type === NpcStore.Type.SELL) {
+			ItemInfo_default.remove();
+			document.getElementById("cutin")?.remove();
+		}
 		const root = NpcStore.getRoot();
 		const InputWindow = root.querySelector(".InputWindow");
 		const OutputWindow = root.querySelector(".OutputWindow");
@@ -484100,6 +484264,18 @@ var init_NpcStore = __esmMin((() => {
 		const output = [];
 		const count = _output.length;
 		for (let i = 0; i < count; ++i) if (_output[i] && _output[i].count) output.push(_output[i]);
+		if (_type === NpcStore.Type.BUY || _type === NpcStore.Type.SELL) {
+			const holdsItems = _type !== NpcStore.Type.SELL || output.every((item) => {
+				const owned = InventoryController.getItemByIndex(item.index);
+				return owned && (owned.count ?? 1) >= item.count;
+			});
+			if (output.length && holdsItems) {
+				NpcStore.onSubmit(output);
+				if (PacketVerManager_default.value < 20131223) _closePacketSent = true;
+			}
+			NpcStore.remove();
+			return;
+		}
 		NpcStore.onSubmit(output);
 		const root = NpcStore.getRoot();
 		const outputContent = root.querySelector(".OutputWindow .content");
@@ -484156,8 +484332,24 @@ var init_NpcStore = __esmMin((() => {
 			const inputItem = _input[index];
 			const outputItem = _output[index];
 			const root = NpcStore.getRoot();
+			if (isAdding && _type === NpcStore.Type.BUY) {
+				const deal = purchaseDrop({
+					type: inputItem.type,
+					requested: count,
+					inCart: outputItem.count,
+					price: inputItem.discountprice || inputItem.price,
+					cartTotal: NpcStore.calculateCost(),
+					budget: SessionStorage_default.zeny
+				});
+				deal.messages.forEach((message) => {
+					const text = DB.getMessage(message.id);
+					ChatBox_default.addText("value" in message ? text.replace("%d", message.value) : text, ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				});
+				if (!deal.count) return;
+				count = deal.count;
+			}
 			if (isAdding) {
-				if ((_type === NpcStore.Type.BUY || _type === NpcStore.Type.VENDING_STORE || _type === NpcStore.Type.MARKETSHOP) && NpcStore.calculateCost() + (inputItem.discountprice || inputItem.price) * count > SessionStorage_default.zeny) {
+				if ((_type === NpcStore.Type.VENDING_STORE || _type === NpcStore.Type.MARKETSHOP) && NpcStore.calculateCost() + (inputItem.discountprice || inputItem.price) * count > SessionStorage_default.zeny) {
 					ChatBox_default.addText(DB.getMessage(55), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 					return;
 				}
@@ -484419,11 +484611,29 @@ function onExpandedBarterBuyList(pkt) {
 	};
 }
 /**
-* Received purchased informations
+* Print a deal result, cyan on success and red otherwise
+*
+* @param {{id: number, success: boolean}|null} message
+*/
+function printDealResult(message) {
+	if (message) ChatBox_default.addText(DB.getMessage(message.id), message.success ? ChatBox_default.TYPE.BLUE : ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+}
+/**
+* Received purchased informations (NPC shops, markets and barters)
 *
 * @param {object} pkt - PACKET_ZC_PC_PURCHASE_RESULT
 */
 function onBuyResult(pkt) {
+	NpcStore_default.remove();
+	printDealResult(purchaseResultMessage(pkt.result));
+	if (NpcStore_default.getCurrentType() >= 4 && NpcStore_default.getCurrentType() != NpcStore_default.Type.CASH_SHOP) NpcStore_default.closeStore();
+}
+/**
+* Received the result of a purchase from a vendor
+*
+* @param {object} pkt - PACKET_ZC_PC_PURCHASE_RESULT_FROMMC
+*/
+function onVendingBuyResult(pkt) {
 	NpcStore_default.remove();
 	switch (pkt.result) {
 		case 0:
@@ -484538,10 +484748,8 @@ function onSellList(pkt) {
 * @param {object} pkt - PACKET_ZC.PC.SELL_RESULT
 */
 function onSellResult(pkt) {
-	NpcStore_default.setClosePacketSent(true);
 	NpcStore_default.remove();
-	if (pkt.result === 0) ChatBox_default.addText(DB.getMessage(54), ChatBox_default.TYPE.BLUE, ChatBox_default.FILTER.PUBLIC_LOG);
-	else ChatBox_default.addText(DB.getMessage(57), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+	printDealResult(sellResultMessage(pkt.result));
 }
 /**
 * Received items list to buy from player
@@ -484689,7 +484897,7 @@ function MainEngine$9() {
 	Network.hookPacket(PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC, onVendingStoreList);
 	Network.hookPacket(PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC2, onVendingStoreList);
 	Network.hookPacket(PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC3, onVendingStoreList);
-	Network.hookPacket(PACKET.ZC.PC_PURCHASE_RESULT_FROMMC, onBuyResult);
+	Network.hookPacket(PACKET.ZC.PC_PURCHASE_RESULT_FROMMC, onVendingBuyResult);
 	Network.hookPacket(PACKET.ZC.PC_PURCHASE_MYITEMLIST, onBuyVendingList);
 	Network.hookPacket(PACKET.ZC.PC_PURCHASE_MYITEMLIST2, onBuyVendingList);
 	Network.hookPacket(PACKET.ZC.DELETEITEM_FROM_MCSTORE, onDeleteVendingItem);
@@ -484722,6 +484930,7 @@ var init_Store = __esmMin((() => {
 	init_VendingShop();
 	init_ChatBox();
 	init_ItemParamChange();
+	init_NpcStoreDeals();
 }));
 // src/UI/Components/SearchStoreInfo/SearchStoreQuery.js
 /**
