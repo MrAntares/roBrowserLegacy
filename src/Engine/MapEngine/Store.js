@@ -419,7 +419,9 @@ function onBuyingStoreList(_pkt) {
 		const total = itemList.reduce((sum, item) => sum + item.price * item.count, 0);
 		if (total > _pkt.limitZeny) {
 			// Enter and Escape close the box only, leaving the cart as it was
-			UIManager.showMessageBox(DB.getMessage(1740), 'ok', undefined, true);
+			const box = UIManager.showMessageBox(DB.getMessage(1740), 'ok', undefined, true);
+			// a focused button makes the chat box let Enter through to the message
+			box._shadow?.querySelector('button')?.focus();
 			return false;
 		}
 
