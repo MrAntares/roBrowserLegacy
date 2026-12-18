@@ -604,18 +604,15 @@ function onTeleportList(pkt) {
 		Network.sendPacket(_pkt);
 	};
 
-	NpcMenu.onAppend = () => {
-		const mapNames = [];
+	const mapNames = [];
 
-		for (let i = 0, count = pkt.mapName.length; i < count; ++i) {
-			mapNames[i] = DB.getMapName(pkt.mapName[i], pkt.mapName[i]);
-		}
-
-		NpcMenu.setMenu(mapNames.join(':') + ':Cancel', pkt.SKID);
-		NpcMenu.ui.find('.title').text(DB.getMessage(213));
-	};
+	for (let i = 0, count = pkt.mapName.length; i < count; ++i) {
+		mapNames[i] = DB.getMapName(pkt.mapName[i], pkt.mapName[i]);
+	}
 
 	NpcMenu.append();
+	NpcMenu.setMenu(mapNames.join(':') + ':Cancel', pkt.SKID);
+	NpcMenu.getRoot().querySelector('.title').textContent = DB.getMessage(213);
 }
 
 /**
