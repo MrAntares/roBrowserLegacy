@@ -442139,11 +442139,11 @@ var init_CashEmotionManager = __esmMin((() => {
 	CashEmotionManager.setServerTimeZone = function setServerTimeZone(serverBias) {
 		this._serverBias = serverBias;
 		if (serverBias === void 0) return;
-		const offset = (serverBias - -(/* @__PURE__ */ new Date()).getTimezoneOffset()) * 60;
-		this.serverTimezoneOffset = offset;
+		const shift = (time) => (serverBias + (/* @__PURE__ */ new Date(time * 1e3)).getTimezoneOffset()) * 60;
+		this.serverTimezoneOffset = (serverBias + (/* @__PURE__ */ new Date()).getTimezoneOffset()) * 60;
 		this.tables.packs.forEach((pack) => {
-			if (pack.originalStartTime) pack.startTime = pack.originalStartTime - offset;
-			if (pack.originalEndTime) pack.endTime = pack.originalEndTime - offset;
+			if (pack.originalStartTime) pack.startTime = pack.originalStartTime - shift(pack.originalStartTime);
+			if (pack.originalEndTime) pack.endTime = pack.originalEndTime - shift(pack.originalEndTime);
 		});
 	};
 	/** GetEmotionData */
@@ -473251,6 +473251,8 @@ function onPurchaseResult(pkt) {
 function onEmotionList(pkt) {
 	CashEmotionManager.setServerTime(pkt.serverTime);
 	CashEmotionManager.setServerTimeZone(pkt.timeZone);
+	CashEmotionManager.ownedPacks = [];
+	CashEmotionManager.expiry = /* @__PURE__ */ new Map();
 	pkt.packList.forEach((entry) => {
 		CashEmotionManager.setOwnedPack(entry.packID, entry.hasExpireTime ? entry.expireTime : 0);
 	});
@@ -473260,16 +473262,35 @@ function onEmotionList(pkt) {
 	_window?.refreshPackLists();
 }
 /**
-* Hook the packets
+* A character enters the game: the last character's packs and request are forgotten (the
+* loaded client data stays)
 */
-function CashEmotionEngine() {
+function resetSession() {
 	CashEmotionManager.clearOwnedPacks();
 	resetRequest();
-	Network.hookPacket(PACKET.ZC.EMOTION_SUCCESS, onCashEmotion);
-	Network.hookPacket(PACKET.ZC.EMOTION_FAIL, onUseResult);
-	Network.hookPacket(PACKET.ZC.EMOTION_ACQUIRE, onAcquire);
-	Network.hookPacket(PACKET.ZC.EMOTION_PURCHASE_RESULT, onPurchaseResult);
-	Network.hookPacket(PACKET.ZC.EMOTION_LIST, onEmotionList);
+}
+/**
+* A handler that runs only while the current server's client has the emotion packs
+*
+* @param {function} handler
+* @return {function}
+*/
+function whenSupported(handler) {
+	return (pkt) => {
+		if (isSupported()) handler(pkt);
+	};
+}
+/**
+* Hook the packets, once per page whatever the first server's version: a later server
+* may be a newer one
+*/
+function CashEmotionEngine() {
+	resetSession();
+	Network.hookPacket(PACKET.ZC.EMOTION_SUCCESS, whenSupported(onCashEmotion));
+	Network.hookPacket(PACKET.ZC.EMOTION_FAIL, whenSupported(onUseResult));
+	Network.hookPacket(PACKET.ZC.EMOTION_ACQUIRE, whenSupported(onAcquire));
+	Network.hookPacket(PACKET.ZC.EMOTION_PURCHASE_RESULT, whenSupported(onPurchaseResult));
+	Network.hookPacket(PACKET.ZC.EMOTION_LIST, whenSupported(onEmotionList));
 }
 var MIN_PACKETVER, NV_BASIC, SU_BASIC_SKILL, REQUEST_DELAY, USE_EXPIRED, USE_NOT_PURCHASED, USE_SKILL_LEVEL_TOO_LOW, PURCHASE_MESSAGES, _window, state;
 var init_CashEmotion = __esmMin((() => {
@@ -488361,19 +488382,22 @@ function loadSprite(emotion, callback) {
 		};
 		_sprites.set(key, entry);
 		const path = (file) => "data/sprite/" + file.replace(/\\/g, "/");
-		Client.getFiles([path(emotion.spr), path(emotion.act)], (spr, act) => {
+		const fail = (error) => {
+			console.error("[CashEmotion] " + (error && error.message ? error.message : error));
+			entry.waiting.length = 0;
+		};
+		Client.getRawFile(path(emotion.spr), (spr) => Client.getRawFile(path(emotion.act), (act) => {
 			try {
 				entry.data = {
 					spr: new SPR(spr),
 					act: new ACT(act)
 				};
 			} catch (error) {
-				console.error("[CashEmotion] " + error.message);
-				entry.waiting.length = 0;
+				fail(error);
 				return;
 			}
 			entry.waiting.splice(0).forEach((fn) => fn(entry.data));
-		});
+		}, fail), fail);
 	}
 	if (entry.data) callback(entry.data);
 	else entry.waiting.push(callback);
@@ -488423,8 +488447,10 @@ function registerEmotion(packId, emotionId) {
 	if (!name) return false;
 	if (ShortCuts_default.__active && ShortCuts_default._host && ShortCuts_default._host.style.display !== "none") {
 		const input = ShortCuts_default.getRoot().querySelector(".input_macro_focus");
-		if (input) input.value = name;
-		return true;
+		if (input) {
+			input.value = name;
+			return true;
+		}
 	}
 	const chat = ChatBox_default.ui && ChatBox_default.ui.find(".input .message");
 	if (chat && chat.length) chat.text(name);
@@ -489078,7 +489104,7 @@ var init_CashEmotionList = __esmMin((() => {
 		const format = CashEmotionManager.getString(free ? "EMSG_CASH_EMOTION_FREE_PURCHASE_QUESTION" : "EMSG_CASH_EMOTION_PURCHASE_QUESTION");
 		if (title === null || !format) return;
 		const text = free ? formatMessage(format, title) : formatMessage(format, title, price);
-		UIManager.showPromptBox(text, "ok", "cancel", () => sendBuyRequest(CashEmotionManager.selectedPackId));
+		UIManager.showPromptBox(text, "ok", "cancel", () => sendBuyRequest(packId));
 	};
 	noop = () => {};
 	/**
@@ -490170,7 +490196,7 @@ var init_MapEngine = __esmMin((() => {
 				Battleground_default.init();
 				CameraInfoEngine();
 				MainEngine$2();
-				if (isSupported()) CashEmotionEngine();
+				CashEmotionEngine();
 				if (Configs.get("enableCashShop")) MainEngine$1();
 				if (Configs.get("enableAchievements") && PacketVerManager_default.value >= 20150513) MainEngine();
 				if (Configs.get("enableBank")) BankEngine.init();
@@ -493309,6 +493335,7 @@ function onCharListNotify(charListInfo) {
 function onReceiveMapInfo(pkt) {
 	Network.expectClose();
 	SessionStorage_default.GID = pkt.GID;
+	resetSession();
 	MapEngine.init(pkt.addr.ip, pkt.addr.port, pkt.mapName);
 }
 var _server$1, _creationSlot, _pincodeAttempts, _inAuthPincodeReset, _resettingPincode, _creatingPincode, CharEngine;
@@ -493332,6 +493359,7 @@ var init_CharEngine = __esmMin((() => {
 	init_CharSelect();
 	init_CharCreate();
 	init_Player();
+	init_CashEmotion();
 	init_preload_helper();
 	_server$1 = null;
 	_creationSlot = 0;
