@@ -44,17 +44,12 @@ export function achievementInfo(id, row) {
 	let resources = [];
 	if (rawResource && typeof rawResource === 'object') {
 		resources = Object.keys(rawResource)
-			.filter(key => {
-				if (key.trim() === '' || !Number.isFinite(Number(key))) {
-					return false;
-				}
-				const entry = rawResource[key];
-				return entry && typeof entry === 'object';
-			})
+			.filter(key => key.trim() !== '' && Number.isFinite(Number(key)))
 			.sort((a, b) => Number(a) - Number(b))
-			.map(key => rawResource[key]);
+			.map((key, progressIndex) => ({ entry: rawResource[key], progressIndex }))
+			.filter(({ entry }) => entry && typeof entry === 'object');
 		if (resources.length === 0 && typeof rawResource.text === 'string') {
-			resources = [rawResource];
+			resources = [{ entry: rawResource, progressIndex: 0 }];
 		}
 	}
 	return {
@@ -68,10 +63,11 @@ export function achievementInfo(id, row) {
 		group: Number(data.major) || 0,
 		sub: Number(data.minor) || 0,
 		// InsertAchieveResource(id, text, count, shortcut): a missing count is 0, a missing shortcut -1
-		rewards: resources.map(resource => ({
+		rewards: resources.map(({ entry: resource, progressIndex }) => ({
 			text: String(resource.text || ''),
 			targetCount: Number(resource.count) || 0,
-			conditionId: resource.shortcut !== undefined && resource.shortcut !== null ? Number(resource.shortcut) : -1
+			conditionId: resource.shortcut !== undefined && resource.shortcut !== null ? Number(resource.shortcut) : -1,
+			progressIndex
 		})),
 		reward: {
 			itemId: Number(reward.item) || 0,
@@ -255,7 +251,8 @@ export function completionDate(completedAt) {
  */
 export function trackedObjectives(info, record) {
 	return info.rewards.map((reward, index) => {
-		const value = record.objectives[index];
+		const progressIndex = Number.isInteger(reward.progressIndex) ? reward.progressIndex : index;
+		const value = record.objectives[progressIndex] || 0;
 		if (info.progressMode === PROGRESS.COUNT) {
 			const count = `(${value}/${reward.targetCount})`;
 			const text =
