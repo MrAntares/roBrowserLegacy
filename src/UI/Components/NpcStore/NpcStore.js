@@ -27,6 +27,7 @@ import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import Inventory from 'UI/Components/Inventory/Inventory.js';
 import { InventoryItemTransferPriority } from 'UI/Components/Inventory/InventoryItemTransfer.js';
 import ItemParamChange from 'UI/Components/ItemParamChange/ItemParamChange.js';
+import { itemNameLines, itemNameWidth, vendingNameWidth } from './NpcStoreRows.js';
 import htmlText from './NpcStore.html?raw';
 import cssText from './NpcStore.css?raw';
 
@@ -394,6 +395,9 @@ NpcStore.setType = function setType(type) {
 	const AvailableItemsWindow = root.querySelector('.AvailableItemsWindow');
 	const PurchaseResult = root.querySelector('.PurchaseResult');
 
+	// Markets open UIParaItemShopWnd, whose rows start 10px further left
+	InputWindow.classList.toggle('market', type === NpcStore.Type.MARKETSHOP);
+
 	InputWindow.style.top = `${currentPref.inputWindow.y}px`;
 	InputWindow.style.left = `${currentPref.inputWindow.x}px`;
 	OutputWindow.style.top = `${currentPref.outputWindow.y}px`;
@@ -662,6 +666,54 @@ function prettyZeny(val, useStyle) {
 }
 
 /**
+ * The item's name, wrapped to two lines as DrawWrappedItemName does
+ *
+ * @param {Item} item
+ * @param {number} width
+ * @return {string} html
+ */
+function nameHTML(item, width) {
+	const lines = itemNameLines(DB.getItemName(item), width);
+	return (
+		`<div class="name${lines.length > 1 ? ' wrapped' : ''}">` +
+		lines.map(line => `<div>${_escapeHTML(line)}</div>`).join('') +
+		`</div>`
+	);
+}
+
+/**
+ * Name width of a priced row, as each client window passes it
+ *
+ * @param {Element} content element
+ * @param {Item} item info
+ * @return {number}
+ */
+function priceRowNameWidth(content, item) {
+	const vending = _type === NpcStore.Type.VENDING_STORE || _type === NpcStore.Type.BUYING_STORE;
+	const discounted =
+		('discountprice' in item && item.price !== item.discountprice) ||
+		('overchargeprice' in item && item.price !== item.overchargeprice);
+
+	// UIItemPurchaseWnd / UIMerchantItemPurchaseWnd (the list of items to buy or sell)
+	if (!content.closest('.InputWindow')) {
+		return vending ? 90 : itemNameWidth(110, item.price, discounted);
+	}
+
+	// UIMerchantItemShopWnd (a vendor's or a buying store's items)
+	if (vending) {
+		return vendingNameWidth(content.closest('.InputWindow').offsetWidth || 280, prettyZeny(item.price));
+	}
+
+	// UIParaItemShopWnd (a market's items)
+	if (_type === NpcStore.Type.MARKETSHOP) {
+		return 120;
+	}
+
+	// UIItemShopWnd / UIItemSellWnd
+	return itemNameWidth(100, item.price, discounted);
+}
+
+/**
  * Add item to the list
  *
  * @param {Element} content element
@@ -719,7 +771,7 @@ function addItem(content, item) {
 			(isFinite(item.count) ? item.count : _type === NpcStore.Type.BUYING_STORE ? 0 : '') +
 			amountText +
 			`</div>` +
-			`<div class="name">${_escapeHTML(DB.getItemName(item))}</div>` +
+			nameHTML(item, priceRowNameWidth(content, item)) +
 			`<div class="price">${price}</div>` +
 			`<div class="unity">Z</div>` +
 			`</div>`;
@@ -732,7 +784,7 @@ function addItem(content, item) {
 			` data-viewSprite="${item.viewSprite}">` +
 			`<div class="icon"></div>` +
 			`<div class="amount">${isFinite(item.count) ? item.count : ''}</div>` +
-			`<div class="name">${_escapeHTML(DB.getItemName(item))}</div>` +
+			nameHTML(item, 100) +
 			`<div class="currency_icon" data-item="${item.currencyITID}"></div>` +
 			`<div class="currency_amount">${item.currencyamount}</div>` +
 			`<div class="currency_nameOverlay">${_escapeHTML(DB.getItemName(currency_item))} ${item.currencyamount} ea</div>` +
