@@ -115,3 +115,125 @@ export function sellResultMessage(result) {
 			return null;
 	}
 }
+
+/**
+ * What UIMerchantItemPurchaseWnd's UM_DROP does with an item put in a vendor's cart, or,
+ * for a buying store, in the cart of items to sell
+ *
+ * @param {object} deal
+ * @param {boolean} deal.buyingStore - selling to a buying store
+ * @param {number} deal.requested - quantity asked for
+ * @param {number} deal.inCart - quantity of the same item already in the cart
+ * @param {number} deal.limit - vendor's stock, or the quantity the buyer still wants
+ * @param {number} deal.price - unit price
+ * @param {number} deal.pending - price of the cart before this item
+ * @param {number} deal.zeny - zeny the player has
+ * @return {{count: number, messages: Array<{id: number, value?: number}>}} quantity to add
+ *   and the red chat lines to print
+ */
+export function merchantDrop({ buyingStore, requested, inCart, limit, price, pending, zeny }) {
+	const messages = [];
+	let total = inCart + requested;
+	let count = requested;
+
+	if (limit < total) {
+		total = limit;
+		count = limit - inCart;
+		// MSI_BUYINGSTORE_SELLWND_LIMITNUM or MSI_CAN_BUY_ITEM_NUM
+		messages.push({ id: buyingStore ? 1739 : 1706, value: limit });
+	}
+	if (total > MAX_PURCHASE_COUNT) {
+		count = MAX_PURCHASE_COUNT - inCart;
+		messages.push({ id: buyingStore ? 1705 : 1704, value: MAX_PURCHASE_COUNT });
+	}
+
+	if (count <= 0) {
+		return { count: 0, messages };
+	}
+
+	if (buyingStore) {
+		// What the sale brings must still fit in the zeny counter
+		if (zeny + count * price + pending > 0x7fffffff) {
+			messages.push({ id: 694 }); // MSI_OVER_OR_LOW_MONEY
+			return { count: 0, messages };
+		}
+	} else if (zeny < count * price + pending) {
+		messages.push({ id: 55 }); // MSI_INSUFFICIENT_MONEY
+		return { count: 0, messages };
+	}
+
+	return { count, messages };
+}
+
+/** #FF6464, the client's colour for most failed purchases from a vendor (0x6464FF) */
+export const VENDING_FAIL_COLOR = '#FF6464';
+
+/**
+ * Chat line for ZC_PC_PURCHASE_RESULT_FROMMC (CGameMode::ReceiveEquipItemNotice): nothing on
+ * success; the arguments fill the message's %s and %d in order, a {message} one being
+ * another message's text
+ *
+ * @param {number} result
+ * @param {boolean} known - the bought item is still in the vendor's list
+ * @param {number} value - the packet's count
+ * @return {{id: number, args: Array, color: string|null}|null} color null for plain red
+ */
+export function vendingResultMessage(result, known, value) {
+	switch (result) {
+		case 6:
+			return { id: 1695, args: [], color: VENDING_FAIL_COLOR }; // invalid store
+		case 7:
+			return { id: 1797, args: [], color: null }; // store unavailable
+		case 15:
+			return { id: 3701, args: [], color: null }; // buying store restricted
+	}
+
+	if (!known) {
+		return null;
+	}
+
+	switch (result) {
+		case 1:
+			return { id: 229, args: ['name', { message: 55 }], color: VENDING_FAIL_COLOR };
+		case 2:
+			return { id: 229, args: ['name', { message: 56 }], color: VENDING_FAIL_COLOR };
+		case 4:
+			return { id: 240, args: ['name', value], color: VENDING_FAIL_COLOR };
+		case 5:
+			return { id: 281, args: ['name', value], color: VENDING_FAIL_COLOR };
+		case 8:
+			return { id: 229, args: ['name', { message: 1878 }], color: VENDING_FAIL_COLOR };
+		default:
+			return null;
+	}
+}
+
+/**
+ * Fill a message's %s and %d in order
+ *
+ * @param {string} text
+ * @param {Array<string|number>} values
+ * @return {string}
+ */
+export function formatMessage(text, values) {
+	return values.reduce((out, value) => out.replace(/%[sd]/, () => String(value)), text);
+}
+
+/**
+ * UIParaItemPurchaseWnd UM_DROP: whether adding a market item overloads the player
+ * (MSI_PARA_PURCHASE_ITEM_WEIGHT). The client keeps weights in whole units: the packets'
+ * tenths / 10, truncated, for the player (SP_WEIGHT, SP_MAXWEIGHT) and each shop item.
+ *
+ * @param {object} drop
+ * @param {number} drop.weight - the player's weight, in tenths as the packet sends it
+ * @param {number} drop.maxWeight - in tenths
+ * @param {number} drop.itemWeight - the item's weight from the shop packet, in tenths
+ * @param {number} drop.count - how many are added
+ * @param {Array<{weight: number, count: number}>} drop.cart - what the cart holds, weights in tenths
+ * @return {boolean}
+ */
+export function marketOverweight({ weight, maxWeight, itemWeight, count, cart }) {
+	const whole = tenths => Math.trunc((tenths || 0) / 10);
+	const total = cart.reduce((sum, entry) => sum + whole(entry.weight) * entry.count, whole(itemWeight) * count);
+	return total + whole(weight) > whole(maxWeight);
+}

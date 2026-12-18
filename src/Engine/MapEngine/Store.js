@@ -22,9 +22,18 @@ import NpcStore from 'UI/Components/NpcStore/NpcStore.js';
 import Vending from 'UI/Components/Vending/Vending.js';
 import VendingReport from 'UI/Components/VendingReport/VendingReport.js';
 import VendingShop from 'UI/Components/VendingShop/VendingShop.js';
+import VendingConfirm from 'UI/Components/NpcStore/VendingConfirm.js';
+import ExpandedBarter from 'UI/Components/NpcStore/ExpandedBarter.js';
+import Barter from 'UI/Components/NpcStore/Barter.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import ItemParamChange from 'UI/Components/ItemParamChange/ItemParamChange.js';
-import { purchaseResultMessage, sellResultMessage } from 'UI/Components/NpcStore/NpcStoreDeals.js';
+import {
+	formatMessage,
+	purchaseResultMessage,
+	sellResultMessage,
+	vendingResultMessage
+} from 'UI/Components/NpcStore/NpcStoreDeals.js';
+import UIManager from 'UI/UIManager.js';
 
 /**
  * Received items list to buy from cash npc
@@ -122,26 +131,24 @@ function onBuyList(pkt) {
  * @param {object} pkt - PACKET.ZC.NPC_BARTER_MARKET_ITEMINFO
  */
 function onBarterBuyList(pkt) {
-	NpcStore.append();
-	NpcStore.setType(NpcStore.Type.BARTER_MARKET);
-	NpcStore.setList(pkt.itemList);
-	NpcStore.onSubmit = itemList => {
-		const _pkt = new PACKET.CZ.NPC_BARTER_MARKET_PURCHASE();
-		const count = itemList.length;
-
-		for (let i = 0; i < count; ++i) {
-			const item = Inventory.getItemById(itemList[i].matcurrency);
-			const item_index = item ? item.index : -1;
-			_pkt.itemList.push({
-				itemId: itemList[i].ITID,
-				amount: itemList[i].count,
-				invIndex: item_index,
-				shopIndex: itemList[i].shopIndex
-			});
-		}
-
-		Network.sendPacket(_pkt);
+	// UIBartermarketWnd and UIBarterItemPurchaseWnd
+	Barter.onClose = () => {
+		Network.sendPacket(new PACKET.CZ.NPC_BARTER_MARKET_CLOSE());
 	};
+	Barter.open(pkt.itemList, list => {
+		const _pkt = new PACKET.CZ.NPC_BARTER_MARKET_PURCHASE();
+		list.forEach(entry => {
+			// FindInventoryIndexByItemId: the currency's stack
+			const item = Inventory.getItemById(entry.currency);
+			_pkt.itemList.push({
+				itemId: entry.ITID,
+				amount: entry.count,
+				invIndex: item ? item.index : -1,
+				shopIndex: entry.index
+			});
+		});
+		Network.sendPacket(_pkt);
+	});
 }
 
 /**
@@ -150,23 +157,17 @@ function onBarterBuyList(pkt) {
  * @param {object} pkt - PACKET.ZC.NPC_EXPANDED_BARTER_MARKET_ITEMINFO
  */
 function onExpandedBarterBuyList(pkt) {
-	NpcStore.append();
-	NpcStore.setType(NpcStore.Type.BARTER_MARKET_EXTENDED);
-	NpcStore.setList(pkt.itemList);
-	NpcStore.onSubmit = itemList => {
-		const _pkt = new PACKET.CZ.NPC_EXPANDED_BARTER_MARKET_PURCHASE();
-		const count = itemList.length;
-
-		for (let i = 0; i < count; ++i) {
-			_pkt.itemList.push({
-				itemId: itemList[i].ITID,
-				shopIndex: itemList[i].index,
-				amount: itemList[i].count
-			});
-		}
-
-		Network.sendPacket(_pkt);
+	// UIExpandedBartermarketWnd and UIExpandedBarterItemPurchaseWnd
+	ExpandedBarter.onClose = () => {
+		Network.sendPacket(new PACKET.CZ.NPC_EXPANDED_BARTER_MARKET_CLOSE());
 	};
+	ExpandedBarter.open(pkt.itemList, itemList => {
+		const _pkt = new PACKET.CZ.NPC_EXPANDED_BARTER_MARKET_PURCHASE();
+		itemList.forEach(item => {
+			_pkt.itemList.push({ itemId: item.ITID, shopIndex: item.index, amount: item.count });
+		});
+		Network.sendPacket(_pkt);
+	});
 }
 
 /**
@@ -200,54 +201,35 @@ function onBuyResult(pkt) {
 }
 
 /**
- * Received the result of a purchase from a vendor
+ * Items of the last vendor's list, which the purchase result names by index
+ */
+let _lastVendingItems = [];
+
+/**
+ * Received the result of a purchase from a vendor (CGameMode::ReceiveEquipItemNotice):
+ * the windows already closed on Buy
  *
  * @param {object} pkt - PACKET_ZC_PC_PURCHASE_RESULT_FROMMC
  */
 function onVendingBuyResult(pkt) {
-	NpcStore.remove();
-
-	switch (pkt.result) {
-		case 0:
-			ChatBox.addText(DB.getMessage(54), ChatBox.TYPE.BLUE, ChatBox.FILTER.PUBLIC_LOG);
-			break; // success
-		case 1:
-			ChatBox.addText(DB.getMessage(55), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // zeny
-		case 2:
-			ChatBox.addText(DB.getMessage(56), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // overweight
-		case 4:
-			ChatBox.addText(DB.getMessage(230), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // out of stock
-		case 5:
-			ChatBox.addText(DB.getMessage(281), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // trade
-		// case 6: 6 = Because the store information was incorrect the item was not purchased.
-		case 7:
-			ChatBox.addText(DB.getMessage(1797), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // no sale information
-		case 11:
-			ChatBox.addText(DB.getMessage(3554), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // Exchange failed
-		case 12:
-			ChatBox.addText(DB.getMessage(3555), ChatBox.TYPE.BLUE, ChatBox.FILTER.PUBLIC_LOG);
-			break; // Exchange successfuly completed
-		case 13:
-			ChatBox.addText(DB.getMessage(3557), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // The item has been sold and out of stock
-		case 14:
-			ChatBox.addText(DB.getMessage(3556), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // Not enough items to exchange
-		default:
-			ChatBox.addText(DB.getMessage(57), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // deal failed
+	const item = _lastVendingItems.find(entry => entry.index === pkt.index);
+	const message = vendingResultMessage(pkt.result, !!item, pkt.curcount);
+	if (!message) {
+		return;
 	}
 
-	if (NpcStore.getCurrentType() >= 4 && NpcStore.getCurrentType() != NpcStore.Type.CASH_SHOP) {
-		// Marketshop && Barter
-		NpcStore.closeStore();
-	}
+	const values = message.args.map(arg => {
+		if (arg === 'name') {
+			return DB.getItemName(item);
+		}
+		return typeof arg === 'object' ? DB.getMessage(arg.message) : arg;
+	});
+	ChatBox.addText(
+		formatMessage(DB.getMessage(message.id), values),
+		ChatBox.TYPE.ERROR,
+		ChatBox.FILTER.PUBLIC_LOG,
+		message.color || undefined
+	);
 }
 
 /**
@@ -373,6 +355,7 @@ function onSellResult(pkt) {
 function onVendingStoreList(_pkt) {
 	NpcStore.append();
 	NpcStore.setType(NpcStore.Type.VENDING_STORE);
+	_lastVendingItems = _pkt.itemList.map(item => ({ ...item, IsIdentified: true }));
 	NpcStore.setList(_pkt.itemList);
 
 	// Get seller name
@@ -384,30 +367,46 @@ function onVendingStoreList(_pkt) {
 		NpcStore.setClosePacketSent(true);
 		NpcStore.remove();
 
-		let pkt;
-
-		if (_pkt instanceof PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC3) {
-			pkt = new PACKET.CZ.PC_PURCHASE_ITEMLIST_FROMMC2();
-			pkt.UniqueID = _pkt.UniqueID;
-		} else if (_pkt instanceof PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC2) {
-			pkt = new PACKET.CZ.PC_PURCHASE_ITEMLIST_FROMMC2();
-			pkt.UniqueID = _pkt.UniqueID;
-		} else {
-			pkt = new PACKET.CZ.PC_PURCHASE_ITEMLIST_FROMMC();
-		}
-
-		pkt.AID = _pkt.AID;
-		const count = itemList.length;
-
-		for (let i = 0; i < count; ++i) {
-			pkt.itemList.push({
-				index: itemList[i].index,
-				count: itemList[i].count
-			});
-		}
-
-		Network.sendPacket(pkt);
+		// UIMerchantItemPurchaseMSGWnd asks first; its buy sends nothing for an empty cart
+		const total = itemList.reduce((sum, item) => sum + item.price * item.count, 0);
+		VendingConfirm.open(total, () => {
+			if (itemList.length) {
+				sendVendingPurchase(_pkt, itemList);
+			}
+		});
 	};
+}
+
+/**
+ * Buy a vendor's items (MM_PC_PURCHASE_ITEMLIST_FROMMC)
+ *
+ * @param {object} _pkt - PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC the shop came with
+ * @param {Array} itemList - the cart
+ */
+function sendVendingPurchase(_pkt, itemList) {
+	let pkt;
+
+	if (_pkt instanceof PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC3) {
+		pkt = new PACKET.CZ.PC_PURCHASE_ITEMLIST_FROMMC2();
+		pkt.UniqueID = _pkt.UniqueID;
+	} else if (_pkt instanceof PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC2) {
+		pkt = new PACKET.CZ.PC_PURCHASE_ITEMLIST_FROMMC2();
+		pkt.UniqueID = _pkt.UniqueID;
+	} else {
+		pkt = new PACKET.CZ.PC_PURCHASE_ITEMLIST_FROMMC();
+	}
+
+	pkt.AID = _pkt.AID;
+	const count = itemList.length;
+
+	for (let i = 0; i < count; ++i) {
+		pkt.itemList.push({
+			index: itemList[i].index,
+			count: itemList[i].count
+		});
+	}
+
+	Network.sendPacket(pkt);
 }
 
 /**
@@ -427,8 +426,23 @@ function onBuyingStoreList(_pkt) {
 
 	// Bying items
 	NpcStore.onSubmit = function (itemList) {
+		// More than the buyer can pay: a message box, and the windows stay
+		const total = itemList.reduce((sum, item) => sum + item.price * item.count, 0);
+		if (total > _pkt.limitZeny) {
+			// Enter and Escape close the box only, leaving the cart as it was
+			const box = UIManager.showMessageBox(DB.getMessage(1740), 'ok', undefined, true);
+			// a focused button makes the chat box let Enter through to the message
+			box._shadow?.querySelector('button')?.focus();
+			return false;
+		}
+
 		NpcStore.setClosePacketSent(true);
 		NpcStore.remove();
+
+		// An empty cart closes the windows and sends nothing
+		if (!itemList.length) {
+			return true;
+		}
 
 		const pkt = new PACKET.CZ.REQ_TRADE_BUYING_STORE();
 		pkt.UniqueID = _pkt.UniqueID;
@@ -502,15 +516,22 @@ function onOpenBuyingResult(pkt) {
 }
 
 /**
- * Received items list to from Marketshop NPC
+ * Received items list to from Marketshop NPC (the client's UIParaItemShopWnd / UIParaItemPurchaseWnd)
  *
- * @param {object} pkt - PACKET.ZC.NPC_MARKET_OPEN2
+ * @param {object} pkt - PACKET.ZC.NPC_MARKET_OPEN or PACKET.ZC.NPC_MARKET_OPEN2
  */
 function onMarketShop(pkt) {
 	// Initialize the NPC store for Market Shop
 	NpcStore.append();
 	NpcStore.setType(NpcStore.Type.MARKETSHOP); // Set the type to MARKETSHOP
-	NpcStore.setList(pkt.itemList); // Set the item list from the packet
+	// The stock: -1 is unlimited, 0 is sold out (drawn grey and not for sale)
+	NpcStore.setList(
+		pkt.itemList.map(item => ({
+			...item,
+			count: item.qty < 0 ? Infinity : item.qty,
+			soldOut: item.qty === 0
+		}))
+	);
 
 	// Define the submission callback
 	NpcStore.onSubmit = itemList => {
@@ -530,23 +551,36 @@ function onMarketShop(pkt) {
 }
 
 /**
- * Handles marketshop purchase result packet
+ * Handles marketshop purchase result packet (CGameMode::ReceiveParaResultList)
  *
- * @param {PACKET.ZC.NPC_MARKET_PURCHASE_RESULT} pkt
- * @param {PACKET.ZC.NPC_MARKET_PURCHASE_RESULT2} pkt
+ * @param {PACKET.ZC.NPC_MARKET_PURCHASE_RESULT|PACKET.ZC.NPC_MARKET_PURCHASE_RESULT2} pkt
  */
 function onMarketShopResult(pkt) {
-	if (pkt) {
-		switch (pkt.result) {
-			case 0: // PACKETVER.value >= 20190807 success
-			case 1: // PACKETVER.value < 20190807 success
-				ChatBox.addText(DB.getMessage(54), ChatBox.TYPE.BLUE, ChatBox.FILTER.PUBLIC_LOG);
-				NpcStore.onMarketShopResultUI(pkt.itemList);
-				break;
-			default:
-				break;
-		}
+	// 0x9d7 says 1 for success and 0 for a failure; 0xb4e says 0 for success, -1 (PURCHASE_FAIL_PARA_ITEM) or
+	// another PURCHASE_FAIL_ code for a failure
+	const result =
+		pkt instanceof PACKET.ZC.NPC_MARKET_PURCHASE_RESULT2 ? (pkt.result << 16) >> 16 : pkt.result ? 0 : -1;
+	const MARKET_FAIL_MSG = {
+		1: 55, // PURCHASE_FAIL_MONEY: MSI_INSUFFICIENT_MONEY
+		2: 56, // PURCHASE_FAIL_WEIGHT: MSI_OVER_WEIGHT
+		3: 221, // PURCHASE_FAIL_COUNT: MSI_INSUFFICIENT_OVER_COUNT
+		9: 1940, // PURCHASE_FAIL_EACHITEM_COUNT: MSI_PURCHASE_FAIL_EACHITEM_COUNT
+		[-1]: 3043 // PURCHASE_FAIL_PARA_ITEM: MSI_PARA_PURCHASE_ITEM_FAIL2
+	};
+
+	if (result === 0) {
+		ChatBox.addText(DB.getMessage(54), ChatBox.TYPE.BLUE, ChatBox.FILTER.PUBLIC_LOG); // MSI_DEAL_SECCESS
+	} else if (result in MARKET_FAIL_MSG) {
+		ChatBox.addText(DB.getMessage(MARKET_FAIL_MSG[result]), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
 	}
+
+	// Nothing bought: the market closes (MM_NPC_MARKET_CLOSE)
+	if (!pkt.itemList || pkt.itemList.length === 0) {
+		NpcStore.closeStore();
+		return;
+	}
+
+	NpcStore.onMarketShopResultUI(pkt.itemList);
 }
 
 /**
@@ -576,6 +610,7 @@ export default function MainEngine() {
 	Network.hookPacket(PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC3, onVendingStoreList);
 	Network.hookPacket(PACKET.ZC.ACK_ITEMLIST_BUYING_STORE, onBuyingStoreList);
 	Network.hookPacket(PACKET.ZC.FAILED_TRADE_BUYING_STORE_TO_SELLER, onSellToBuyingStoreResult);
+	Network.hookPacket(PACKET.ZC.NPC_MARKET_OPEN, onMarketShop);
 	Network.hookPacket(PACKET.ZC.NPC_MARKET_OPEN2, onMarketShop);
 	Network.hookPacket(PACKET.ZC.NPC_MARKET_PURCHASE_RESULT, onMarketShopResult);
 	Network.hookPacket(PACKET.ZC.NPC_MARKET_PURCHASE_RESULT2, onMarketShopResult);
