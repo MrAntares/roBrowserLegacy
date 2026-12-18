@@ -447376,8 +447376,10 @@ function UpdateBody(job) {
 			default: objecttype = Entity.TYPE_UNKNOWN;
 		}
 		if (objecttype !== this.objecttype) {
+			const prevTick = this.animation ? this.animation.tick : 0;
 			this.objecttype = objecttype;
 			Init$9.call(this);
+			this.animation.tick = prevTick || Date.now();
 		}
 	}
 	if (job === 111 || job === 139 || job === 45) {
@@ -489035,6 +489037,7 @@ function createCharSelect(config) {
 	let shouldRunBackgroundChange = false;
 	let countdownInterval;
 	let _bgInterval = null;
+	let _isSettingInfo = false;
 	const render = gridLayout ? renderGrid : renderPaginated;
 	const moveCursorTo = gridLayout ? moveCursorToGrid : moveCursorToPaginated;
 	/**
@@ -489192,7 +489195,12 @@ function createCharSelect(config) {
 			Component.clearAllSlots();
 			_maxSlots = Math.floor(pkt.TotalSlotNum + pkt.PremiumStartSlot || 15);
 			_sex = pkt.sex;
-			if (pkt.charInfo) for (let i = 0, count = pkt.charInfo.length; i < count; ++i) Component.addCharacter(pkt.charInfo[i]);
+			_isSettingInfo = true;
+			try {
+				if (pkt.charInfo) for (let i = 0, count = pkt.charInfo.length; i < count; ++i) Component.addCharacter(pkt.charInfo[i]);
+			} finally {
+				_isSettingInfo = false;
+			}
 			moveCursorTo(_index);
 			return;
 		}
@@ -489202,9 +489210,14 @@ function createCharSelect(config) {
 		_slots.length = 0;
 		_entitySlots.length = 0;
 		_list.length = 0;
-		if (pkt.charInfo) for (let i = 0, count = pkt.charInfo.length; i < count; ++i) {
-			Component.addCharacter(pkt.charInfo[i]);
-			_maxSlots = Math.max(_maxSlots, Math.floor(pkt.charInfo[i].CharNum / 3 + 1) * 3);
+		_isSettingInfo = true;
+		try {
+			if (pkt.charInfo) for (let i = 0, count = pkt.charInfo.length; i < count; ++i) {
+				Component.addCharacter(pkt.charInfo[i]);
+				_maxSlots = Math.max(_maxSlots, Math.floor(pkt.charInfo[i].CharNum / 3 + 1) * 3);
+			}
+		} finally {
+			_isSettingInfo = false;
 		}
 		root.querySelector(".slotinfo .number").textContent = `${_list.length} / ${_maxSlots}`;
 		if (!pageBalls) root.querySelector(".pageinfo .count").textContent = _maxSlots / 3;
@@ -489324,7 +489337,14 @@ function createCharSelect(config) {
 			_entitySlots[character.CharNum].set(character);
 			_entitySlots[character.CharNum].effectState = 0;
 			_entitySlots[character.CharNum].hideShadow = true;
+			_entitySlots[character.CharNum].setAction({
+				action: character.DeleteDate ? _entitySlots[character.CharNum].ACTION.SIT : _entitySlots[character.CharNum].ACTION.IDLE,
+				frame: 0,
+				play: true,
+				repeat: true
+			});
 			Component.updateCharSlot(character.CharNum);
+			if (!_isSettingInfo && Component.__active && character.CharNum === _index) moveCursorTo(_index);
 			return;
 		}
 		if (deleteReservation && character.DeleteDate) {
@@ -489348,12 +489368,36 @@ function createCharSelect(config) {
 					countdown.style.display = "block";
 				}
 				entity.setAction({
-					action: entity.ACTION.SIT,
+					action: Math.floor(Date.now() / 1e3) > _slots[character.CharNum].DeleteDate ? entity.ACTION.DIE : entity.ACTION.SIT,
+					frame: 0,
+					play: true,
+					repeat: true
+				});
+			} else {
+				const entity = _entitySlots[character.CharNum];
+				const deleteDate = _slots[character.CharNum].DeleteDate;
+				entity.setAction({
+					action: deleteDate ? Math.floor(Date.now() / 1e3) > deleteDate ? entity.ACTION.DIE : entity.ACTION.SIT : entity.ACTION.IDLE,
 					frame: 0,
 					play: true,
 					repeat: true
 				});
 			}
+		} else {
+			const entity = _entitySlots[character.CharNum];
+			entity.setAction({
+				action: entity.ACTION.IDLE,
+				frame: 0,
+				play: true,
+				repeat: true
+			});
+		}
+		_maxSlots = Math.max(_maxSlots, Math.floor(character.CharNum / 3 + 1) * 3);
+		if (!_isSettingInfo && Component.__active) {
+			const root = Component.getRoot();
+			root.querySelector(".slotinfo .number").textContent = `${_list.length} / ${_maxSlots}`;
+			if (!pageBalls) root.querySelector(".pageinfo .count").textContent = _maxSlots / 3;
+			if (character.CharNum === _index || Math.floor(_index / 3) === Math.floor(character.CharNum / 3)) moveCursorTo(_index);
 		}
 	};
 	/**
@@ -489519,7 +489563,12 @@ function createCharSelect(config) {
 	function requestdelete(index, timer) {
 		const root = Component.getRoot();
 		if (gridLayout) {
-			_entitySlots[index].action = 2;
+			_entitySlots[index].setAction({
+				action: _entitySlots[index].ACTION.SIT,
+				frame: 0,
+				play: true,
+				repeat: true
+			});
 			const countdown = root.querySelector(`.timedelete.slot${index}`);
 			if (countdown) {
 				countdown.dataset.duration = timer;
@@ -489548,7 +489597,12 @@ function createCharSelect(config) {
 				action = entity.ACTION.SIT;
 			}
 		}
-		entity.action = action;
+		entity.setAction({
+			action,
+			frame: 0,
+			play: true,
+			repeat: true
+		});
 		root.querySelector(".delete").style.display = "none";
 		root.querySelector(".canceldelete").style.display = "block";
 		if (Math.floor(Date.now() / 1e3) > timer) root.querySelector(".finaldelete").style.display = "block";
@@ -489563,7 +489617,12 @@ function createCharSelect(config) {
 			const root = Component.getRoot();
 			_slots[_index].DeleteDate = 0;
 			if (gridLayout) {
-				_entitySlots[_index].action = 0;
+				_entitySlots[_index].setAction({
+					action: _entitySlots[_index].ACTION.IDLE,
+					frame: 0,
+					play: true,
+					repeat: true
+				});
 				render();
 				const countdown = root.querySelector(`.timedelete.slot${_index}`);
 				if (countdown) {
@@ -489577,7 +489636,12 @@ function createCharSelect(config) {
 				Component.onCancelDeleteRequest(_slots[_index].GID);
 				return;
 			}
-			_entitySlots[_index].action = _entitySlots[_index].ACTION.READYFIGHT;
+			_entitySlots[_index].setAction({
+				action: _entitySlots[_index].ACTION.IDLE,
+				frame: 0,
+				play: true,
+				repeat: true
+			});
 			render();
 			const countdown = root.querySelector(`.timedelete.slot${_index % 3 + 1}`);
 			countdown.dataset.datetime = 0;
@@ -489638,9 +489702,9 @@ function createCharSelect(config) {
 		let info = _slots[_index];
 		let action;
 		if (entity) {
-			if (deleteReservation && info.DeleteDate && (!packetverGatedDelete || PacketVerManager_default.value >= 20100803)) action = entity.ACTION.SIT;
+			if (deleteReservation && info && info.DeleteDate && (!packetverGatedDelete || PacketVerManager_default.value >= 20100803)) action = Math.floor(Date.now() / 1e3) > info.DeleteDate ? entity.ACTION.DIE : entity.ACTION.SIT;
 			else action = entity.ACTION.IDLE;
-			entity.setAction({
+			if (entity.action !== action || !entity.animation.play) entity.setAction({
 				action,
 				frame: 0,
 				play: true,
@@ -489676,16 +489740,32 @@ function createCharSelect(config) {
 					if (Math.floor(Date.now() / 1e3) > info.DeleteDate) {
 						countdown.classList.remove("waitdelete");
 						countdown.classList.add("candelete");
+						if (entity.action !== entity.ACTION.DIE || !entity.animation.play) entity.setAction({
+							action: entity.ACTION.DIE,
+							frame: 0,
+							play: true,
+							repeat: true
+						});
 					} else {
 						countdown.classList.remove("candelete");
 						countdown.classList.add("waitdelete");
+						if (entity.action !== entity.ACTION.SIT || !entity.animation.play) entity.setAction({
+							action: entity.ACTION.SIT,
+							frame: 0,
+							play: true,
+							repeat: true
+						});
 					}
-					entity.action = entity.ACTION.SIT;
 				} else {
 					countdown.dataset.datetime = 0;
 					countdown.textContent = formatDatetime("");
 					countdown.style.display = "none";
-					entity.action = entity.ACTION.IDLE;
+					if (entity.action !== entity.ACTION.IDLE || !entity.animation.play) entity.setAction({
+						action: entity.ACTION.IDLE,
+						frame: 0,
+						play: true,
+						repeat: true
+					});
 				}
 			} else {
 				countdown.dataset.datetime = 0;
@@ -489737,9 +489817,9 @@ function createCharSelect(config) {
 				root.querySelector(".delete").style.display = "block";
 			}
 			root.querySelector(".ok").style.display = "block";
-			action = entity.ACTION.READYFIGHT;
+			action = entity.ACTION.IDLE;
 		}
-		entity.setAction({
+		if (entity.action !== action || !entity.animation.play) entity.setAction({
 			action,
 			frame: 0,
 			play: true,
@@ -489827,6 +489907,16 @@ function createCharSelect(config) {
 			const prevSlot = root.querySelector(`#slot${prevIndex}`);
 			if (prevSlot) prevSlot.style.backgroundImage = `url(${dataURI})`;
 		});
+		const prevEntity = _entitySlots[prevIndex];
+		if (prevEntity) {
+			const prevAction = entity && entity.DeleteDate ? prevEntity.ACTION.SIT : prevEntity.ACTION.IDLE;
+			if (prevEntity.action !== prevAction || !prevEntity.animation.play) prevEntity.setAction({
+				action: prevAction,
+				frame: 0,
+				play: true,
+				repeat: true
+			});
+		}
 		const slotIndex = _index = index > _maxSlots ? _maxSlots : index < 0 ? 0 : index;
 		entity = _slots[_index];
 		if (!entity) {
@@ -489850,6 +489940,16 @@ function createCharSelect(config) {
 		}
 		if (shouldRunBackgroundChange === true) changeBackgroundEverySecond();
 		const info = _slots[_index];
+		const selectedEntity = _entitySlots[_index];
+		if (selectedEntity) {
+			const selectedAction = info.DeleteDate ? selectedEntity.ACTION.SIT : selectedEntity.ACTION.IDLE;
+			if (selectedEntity.action !== selectedAction || !selectedEntity.animation.play) selectedEntity.setAction({
+				action: selectedAction,
+				frame: 0,
+				play: true,
+				repeat: true
+			});
+		}
 		if (info.DeleteDate) {
 			root.querySelector(".delete").style.display = "none";
 			root.querySelector(".canceldelete").style.display = "block";
