@@ -1,0 +1,117 @@
+/**
+ * UI/Components/NpcStore/NpcStoreDeals.js
+ *
+ * Deal rules of the client's NPC buy and sell windows (UIItemPurchaseWnd,
+ * UIItemSellWnd, CGameMode's purchase and sell results), kept free of the DOM
+ *
+ * This file is part of ROBrowser, (http://www.robrowser.com/).
+ */
+
+/** Most of one item the purchase cart takes (MSI_LIMIT_BUY_ITEM2) */
+export const MAX_PURCHASE_COUNT = 30000;
+
+/**
+ * Packet item types the client adds one at a time, without asking a quantity:
+ * TYPE_ARMOR, WEAPON, BOW, BOTHHAND, ARMORTM, ARMORTB, ARMORMB, ARMORTMB, GUN
+ * (rAthena sends pet eggs as 4 and shadow gear as 4 or 5)
+ */
+const ONE_EACH_TYPES = new Set([4, 5, 8, 9, 11, 12, 13, 14, 15]);
+
+/**
+ * @param {number} type - item type from the shop packet
+ * @return {boolean} true for equipment, which goes in the cart one at a time
+ */
+export function isOneEach(type) {
+	return ONE_EACH_TYPES.has(type);
+}
+
+/**
+ * What UIItemPurchaseWnd's UM_DROP does with an item put in the purchase cart
+ *
+ * @param {object} deal
+ * @param {number} deal.type - item type
+ * @param {number} deal.requested - quantity asked for
+ * @param {number} deal.inCart - quantity of the same item already in the cart
+ * @param {number} deal.price - unit price
+ * @param {number} deal.cartTotal - price of the cart before this item
+ * @param {number} deal.budget - zeny the player has
+ * @return {{count: number, messages: Array<{id: number, value?: number}>}} quantity to add
+ *   and the red chat lines to print
+ */
+export function purchaseDrop({ type, requested, inCart, price, cartTotal, budget }) {
+	if (isOneEach(type) && inCart > 0) {
+		return { count: 0, messages: [{ id: 119 }] }; // MSI_EQUIPITEM_OLNY_ONE
+	}
+
+	const messages = [];
+	// The zeny test uses the quantity asked for, before the 30000 cap
+	const total = cartTotal + requested * price;
+	let count = requested;
+
+	if (inCart + count > MAX_PURCHASE_COUNT) {
+		count = MAX_PURCHASE_COUNT - inCart;
+		messages.push({ id: 1704, value: MAX_PURCHASE_COUNT }); // MSI_LIMIT_BUY_ITEM2
+	}
+
+	if (count <= 0) {
+		return { count: 0, messages };
+	}
+
+	if (budget < total) {
+		messages.push({ id: 55 }); // MSI_INSUFFICIENT_MONEY
+		return { count: 0, messages };
+	}
+
+	return { count, messages };
+}
+
+/**
+ * Chat line for ZC_PC_PURCHASE_RESULT (CGameMode::ReceiveItem1718Result)
+ *
+ * @param {number} result
+ * @return {{id: number, success: boolean}|null} message id, and whether it is the cyan
+ *   success colour; null for codes the client doesn't print
+ */
+export function purchaseResultMessage(result) {
+	switch (result) {
+		case 0:
+			return { id: 54, success: true }; // MSI_DEAL_SUCCESS
+		case 1:
+			return { id: 55, success: false }; // MSI_INSUFFICIENT_MONEY
+		case 2:
+			return { id: 56, success: false }; // MSI_INSUFFICIENT_OVER_WEIGHT
+		case 3:
+			return { id: 221, success: false }; // MSI_INSUFFICIENT_OVER_COUNT
+		case 9:
+			return { id: 1940, success: false };
+		case 10:
+			return { id: 2917, success: true }; // sent by RODEX
+		case 11:
+			return { id: 3554, success: false };
+		case 12:
+			return { id: 3555, success: true };
+		case 13:
+			return { id: 3557, success: false };
+		case 14:
+			return { id: 3556, success: false };
+		default:
+			return null;
+	}
+}
+
+/**
+ * Chat line for ZC_PC_SELL_RESULT
+ *
+ * @param {number} result
+ * @return {{id: number, success: boolean}|null}
+ */
+export function sellResultMessage(result) {
+	switch (result) {
+		case 0:
+			return { id: 54, success: true }; // MSI_DEAL_SUCCESS
+		case 1:
+			return { id: 57, success: false }; // MSI_DEAL_FAIL
+		default:
+			return null;
+	}
+}

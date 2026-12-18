@@ -24,6 +24,7 @@ import VendingReport from 'UI/Components/VendingReport/VendingReport.js';
 import VendingShop from 'UI/Components/VendingShop/VendingShop.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import ItemParamChange from 'UI/Components/ItemParamChange/ItemParamChange.js';
+import { purchaseResultMessage, sellResultMessage } from 'UI/Components/NpcStore/NpcStoreDeals.js';
 
 /**
  * Received items list to buy from cash npc
@@ -169,11 +170,41 @@ function onExpandedBarterBuyList(pkt) {
 }
 
 /**
- * Received purchased informations
+ * Print a deal result, cyan on success and red otherwise
+ *
+ * @param {{id: number, success: boolean}|null} message
+ */
+function printDealResult(message) {
+	if (message) {
+		ChatBox.addText(
+			DB.getMessage(message.id),
+			message.success ? ChatBox.TYPE.BLUE : ChatBox.TYPE.ERROR,
+			ChatBox.FILTER.PUBLIC_LOG
+		);
+	}
+}
+
+/**
+ * Received purchased informations (NPC shops, markets and barters)
  *
  * @param {object} pkt - PACKET_ZC_PC_PURCHASE_RESULT
  */
 function onBuyResult(pkt) {
+	NpcStore.remove();
+	printDealResult(purchaseResultMessage(pkt.result));
+
+	if (NpcStore.getCurrentType() >= 4 && NpcStore.getCurrentType() != NpcStore.Type.CASH_SHOP) {
+		// Marketshop && Barter
+		NpcStore.closeStore();
+	}
+}
+
+/**
+ * Received the result of a purchase from a vendor
+ *
+ * @param {object} pkt - PACKET_ZC_PC_PURCHASE_RESULT_FROMMC
+ */
+function onVendingBuyResult(pkt) {
 	NpcStore.remove();
 
 	switch (pkt.result) {
@@ -313,18 +344,8 @@ function onSellList(pkt) {
  * @param {object} pkt - PACKET_ZC.PC.SELL_RESULT
  */
 function onSellResult(pkt) {
-	NpcStore.setClosePacketSent(true);
 	NpcStore.remove();
-
-	// success
-	if (pkt.result === 0) {
-		ChatBox.addText(DB.getMessage(54), ChatBox.TYPE.BLUE, ChatBox.FILTER.PUBLIC_LOG);
-	}
-
-	// Fail
-	else {
-		ChatBox.addText(DB.getMessage(57), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-	}
+	printDealResult(sellResultMessage(pkt.result));
 }
 
 /**
@@ -525,7 +546,7 @@ export default function MainEngine() {
 	Network.hookPacket(PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC, onVendingStoreList);
 	Network.hookPacket(PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC2, onVendingStoreList);
 	Network.hookPacket(PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC3, onVendingStoreList);
-	Network.hookPacket(PACKET.ZC.PC_PURCHASE_RESULT_FROMMC, onBuyResult);
+	Network.hookPacket(PACKET.ZC.PC_PURCHASE_RESULT_FROMMC, onVendingBuyResult);
 	Network.hookPacket(PACKET.ZC.PC_PURCHASE_MYITEMLIST, onBuyVendingList);
 	Network.hookPacket(PACKET.ZC.PC_PURCHASE_MYITEMLIST2, onBuyVendingList);
 	Network.hookPacket(PACKET.ZC.DELETEITEM_FROM_MCSTORE, onDeleteVendingItem);

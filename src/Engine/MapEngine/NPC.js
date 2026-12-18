@@ -26,6 +26,8 @@ import WinPopup from 'UI/Components/WinPopup/WinPopup.js';
 import MiniMap from 'UI/Components/MiniMap/MiniMap.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import GUIComponent from 'UI/GUIComponent.js';
+import KEYS from 'Controls/KeyEventHandler.js';
+import PACKETVER from 'Network/PacketVerManager.js';
 
 /**
  * NPC write a message
@@ -170,9 +172,10 @@ function onDealSelection(pkt) {
 		this.draggable();
 		this._shadow.querySelector('.text').textContent = DB.getMessage(92);
 
+		// UIChooseSellBuyWnd opens at ((width - 640) / 2 + 185, height * 300 / 480)
 		Object.assign(this._host.style, {
-			top: Renderer.height / 1.5 + 'px',
-			left: (Renderer.width - 280) / 2.0 + 'px',
+			top: Math.floor((Renderer.height * 300) / 480) + 'px',
+			left: Math.floor((Renderer.width - 640) / 2) + 185 + 'px',
 			zIndex: '100'
 		});
 
@@ -209,11 +212,30 @@ function onDealSelection(pkt) {
 			})
 		);
 
-		btns.appendChild(
-			createBtn('cancel', function () {
-				WinDeal.remove();
-			})
-		);
+		btns.appendChild(createBtn('cancel', cancelDeal));
+	};
+
+	// Cancel, or Escape, ends the deal: closing the chooser sends CZ_NPC_TRADE_QUIT
+	// (0x09d4, from 2013-09-11; older protocols have no such packet and only close it)
+	let answered = false;
+	function cancelDeal() {
+		if (answered) {
+			return;
+		}
+		answered = true;
+		WinDeal.remove();
+		if (PACKETVER.value >= 20130911) {
+			Network.sendPacket(new PACKET.CZ.NPC_TRADE_QUIT());
+		}
+	}
+
+	// Ahead of the system menu's own Escape, which would open over the closing chooser
+	WinDeal.captureKeyEvents = true;
+	WinDeal.onKeyDown = function onKeyDown(event) {
+		if (event.which === KEYS.ESCAPE || event.key === 'Escape') {
+			event.stopImmediatePropagation();
+			cancelDeal();
+		}
 	};
 
 	WinDeal.append();
