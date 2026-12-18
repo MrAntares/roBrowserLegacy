@@ -22,6 +22,7 @@ import NpcStore from 'UI/Components/NpcStore/NpcStore.js';
 import Vending from 'UI/Components/Vending/Vending.js';
 import VendingReport from 'UI/Components/VendingReport/VendingReport.js';
 import VendingShop from 'UI/Components/VendingShop/VendingShop.js';
+import VendingConfirm from 'UI/Components/NpcStore/VendingConfirm.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import ItemParamChange from 'UI/Components/ItemParamChange/ItemParamChange.js';
 import {
@@ -355,35 +356,46 @@ function onVendingStoreList(_pkt) {
 		NpcStore.setClosePacketSent(true);
 		NpcStore.remove();
 
-		// An empty cart closes the windows and sends nothing
-		if (!itemList.length) {
-			return;
-		}
-
-		let pkt;
-
-		if (_pkt instanceof PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC3) {
-			pkt = new PACKET.CZ.PC_PURCHASE_ITEMLIST_FROMMC2();
-			pkt.UniqueID = _pkt.UniqueID;
-		} else if (_pkt instanceof PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC2) {
-			pkt = new PACKET.CZ.PC_PURCHASE_ITEMLIST_FROMMC2();
-			pkt.UniqueID = _pkt.UniqueID;
-		} else {
-			pkt = new PACKET.CZ.PC_PURCHASE_ITEMLIST_FROMMC();
-		}
-
-		pkt.AID = _pkt.AID;
-		const count = itemList.length;
-
-		for (let i = 0; i < count; ++i) {
-			pkt.itemList.push({
-				index: itemList[i].index,
-				count: itemList[i].count
-			});
-		}
-
-		Network.sendPacket(pkt);
+		// UIMerchantItemPurchaseMSGWnd asks first; its buy sends nothing for an empty cart
+		const total = itemList.reduce((sum, item) => sum + item.price * item.count, 0);
+		VendingConfirm.open(total, () => {
+			if (itemList.length) {
+				sendVendingPurchase(_pkt, itemList);
+			}
+		});
 	};
+}
+
+/**
+ * Buy a vendor's items (MM_PC_PURCHASE_ITEMLIST_FROMMC)
+ *
+ * @param {object} _pkt - PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC the shop came with
+ * @param {Array} itemList - the cart
+ */
+function sendVendingPurchase(_pkt, itemList) {
+	let pkt;
+
+	if (_pkt instanceof PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC3) {
+		pkt = new PACKET.CZ.PC_PURCHASE_ITEMLIST_FROMMC2();
+		pkt.UniqueID = _pkt.UniqueID;
+	} else if (_pkt instanceof PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC2) {
+		pkt = new PACKET.CZ.PC_PURCHASE_ITEMLIST_FROMMC2();
+		pkt.UniqueID = _pkt.UniqueID;
+	} else {
+		pkt = new PACKET.CZ.PC_PURCHASE_ITEMLIST_FROMMC();
+	}
+
+	pkt.AID = _pkt.AID;
+	const count = itemList.length;
+
+	for (let i = 0; i < count; ++i) {
+		pkt.itemList.push({
+			index: itemList[i].index,
+			count: itemList[i].count
+		});
+	}
+
+	Network.sendPacket(pkt);
 }
 
 /**

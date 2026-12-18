@@ -1,0 +1,127 @@
+/*
+ * UIMerchantItemPurchaseMSGWnd: 300x150, drawn by ClearSurface (white),
+ * DrawTitleBar and DrawButtonBar(2), with three UIStaticText lines.
+ */
+:host {
+	top: 0;
+	left: 0;
+}
+
+#VendingConfirm {
+	position: relative;
+	width: 300px;
+	height: 150px;
+	/* "Gulim" text, which an English client draws in Arial */
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	color: black;
+	user-select: none;
+}
+
+#VendingConfirm .body {
+	position: absolute;
+	left: 0;
+	top: 17px;
+	right: 0;
+	bottom: 0;
+	background: white;
+}
+
+/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+#VendingConfirm .titlebar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	height: 17px;
+}
+#VendingConfirm .piece {
+	position: absolute;
+	top: 0;
+}
+#VendingConfirm .titlebar .piece {
+	width: 12px;
+	height: 17px;
+}
+#VendingConfirm .titlebar .left,
+#VendingConfirm .btnbar .left {
+	left: 0;
+}
+#VendingConfirm .titlebar .mid {
+	left: 12px;
+	right: 12px;
+	width: auto;
+}
+#VendingConfirm .titlebar .right,
+#VendingConfirm .btnbar .right {
+	right: 0;
+}
+#VendingConfirm .mid ui-image {
+	width: 100%;
+}
+/* The title, a UIStaticText at (16, 2) with a white shadow. A UIStaticText's text
+   lands 1px lower than in a 15px CSS line box, so each box sits 1px down */
+#VendingConfirm .titlebar .title {
+	position: absolute;
+	left: 16px;
+	top: 3px;
+	height: 15px;
+	line-height: 15px;
+	white-space: nowrap;
+	text-shadow: 1px 1px white;
+	pointer-events: none;
+}
+
+/* UIStaticText lines at (10, 20), (10, 40) and (10, 60) */
+#VendingConfirm .line {
+	position: absolute;
+	left: 10px;
+	width: 200px;
+	height: 15px;
+	line-height: 15px;
+	white-space: nowrap;
+}
+#VendingConfirm .first {
+	top: 21px;
+}
+#VendingConfirm .second {
+	top: 41px;
+}
+#VendingConfirm .third {
+	top: 61px;
+}
+
+/* DrawButtonBar(2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */
+#VendingConfirm .btnbar {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 29px;
+}
+#VendingConfirm .btnbar .piece {
+	width: 21px;
+	height: 29px;
+}
+#VendingConfirm .btnbar .mid {
+	left: 21px;
+	right: 21px;
+	width: auto;
+}
+
+/* buy at (width - 106, height - 24), cancel at (width - 61, height - 24) */
+#VendingConfirm .btn {
+	position: absolute;
+	top: 126px;
+	width: 42px;
+	height: 20px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+#VendingConfirm .btn.buy {
+	left: 194px;
+}
+#VendingConfirm .btn.cancel {
+	left: 239px;
+}
