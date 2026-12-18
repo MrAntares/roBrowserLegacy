@@ -277532,9 +277532,13 @@ function requestWhisperSetting(name, type) {
 	ChatBox_default.PrivateMessageStorage.blockNicks.push(name);
 }
 /**
-* Process command
+* @param {?function(string): boolean} handler - gets the text with its slash, true when it played an emotion
 */
+function setEmotionShortcut(handler) {
+	_emotionShortcut = handler;
+}
 function processCommand(text) {
+	if (_emotionShortcut && _emotionShortcut("/" + text)) return;
 	const cmd = text.split(" ")[0];
 	let pkt, matches;
 	if (CommandStore[cmd]) CommandStore[cmd].callback.call(this, text);
@@ -277613,7 +277617,7 @@ function reloadAliases() {
 	aliases = {};
 	loadAliases();
 }
-var aliases, _savedAuraMode, CommandStore, ProcessCommand_default;
+var aliases, _savedAuraMode, CommandStore, _emotionShortcut, ProcessCommand_default;
 var init_ProcessCommand = __esmMin((() => {
 	init_DBManager();
 	init_Emotions();
@@ -278635,6 +278639,7 @@ var init_ProcessCommand = __esmMin((() => {
 		}
 	};
 	loadAliases();
+	_emotionShortcut = null;
 	ProcessCommand_default = {
 		processCommand,
 		add: addCommand,
@@ -459437,6 +459442,27 @@ var init_ShortCuts = __esmMin((() => {
 		return input ? input.value : null;
 	};
 	/**
+	* The selected macro field's slot
+	*
+	* @return {?string} null when no macro field is selected
+	*/
+	ShortCuts.getSelectedMacroSlot = function getSelectedMacroSlot() {
+		const input = this.getRoot().querySelector(".macro input.input_macro_focus");
+		return input ? input.id.split("macro_")[1] : null;
+	};
+	/**
+	* Put a command into a macro slot and save it
+	*
+	* @param {string} slot
+	* @param {string} value
+	*/
+	ShortCuts.setMacro = function setMacro(slot, value) {
+		const input = this.getRoot().querySelector(`.macro input#macro_${slot}`);
+		if (input) input.value = value;
+		_MACRO_INIT[`Num_${slot}`] = value;
+		_MACRO_INIT.save();
+	};
+	/**
 	* Put a command into the selected macro field and save it, as typing then leaving the field does
 	*
 	* @param {string} value
@@ -473306,6 +473332,7 @@ function resetSession() {
 	_saleTimer = null;
 	CashEmotionManager.clearOwnedPacks();
 	resetRequest();
+	if (isSupported()) CashEmotionManager.load();
 }
 /**
 * A handler that runs only while the current server's client has the emotion packs
@@ -473322,8 +473349,35 @@ function whenSupported(handler) {
 * Hook the packets, once per page whatever the first server's version: a later server
 * may be a newer one
 */
+/**
+* CSession::ProcessEmotionShortcut: chat text that starts with an emotion's name (m_searchIndex: the
+* basic names, /ok..., and the packs' /ok_<pack>) plays it (CCashEmotionAction_Play, so MM_REQ_EMOTION and its checks); the rest of the
+* text goes nowhere. The client takes the first word, lowercased; pack titles can hold spaces and capitals
+* ("/ok_2023 Chuseok"), so here the longest name the text starts with counts, without case.
+*
+* @param {string} text - with its slash
+* @param {number} [now]
+* @return {boolean} whether the text named an emotion
+*/
+function playSearchedEmotion(text, now = Date.now()) {
+	if (!isSupported() || !text) return false;
+	const line = text.trim().toLowerCase();
+	let found = null;
+	let length = 0;
+	for (const [name, entry] of CashEmotionManager.tables.searchIndex) {
+		const key = name.toLowerCase();
+		if (key.length > length && line.startsWith(key) && (line.length === key.length || /\s/.test(line[key.length]))) {
+			found = entry;
+			length = key.length;
+		}
+	}
+	if (!found) return false;
+	playEmotion(found[0], found[1], now);
+	return true;
+}
 function CashEmotionEngine() {
 	resetSession();
+	setEmotionShortcut((text) => playSearchedEmotion(text));
 	Network.hookPacket(PACKET.ZC.EMOTION_SUCCESS, whenSupported(onCashEmotion));
 	Network.hookPacket(PACKET.ZC.EMOTION_FAIL, whenSupported(onUseResult));
 	Network.hookPacket(PACKET.ZC.EMOTION_ACQUIRE, whenSupported(onAcquire));
@@ -473342,6 +473396,7 @@ var init_CashEmotion = __esmMin((() => {
 	init_ChatBox();
 	init_SkillList();
 	init_CashEmotionManager();
+	init_ProcessCommand();
 	MIN_PACKETVER = 20230705;
 	NV_BASIC = 1;
 	SU_BASIC_SKILL = 5018;
@@ -488488,11 +488543,14 @@ function registerEmotion(packId, emotionId) {
 	if (!name) return false;
 	if (ShortCuts_default.__active && ShortCuts_default._host && ShortCuts_default._host.style.display !== "none") {
 		const previous = ShortCuts_default.getSelectedMacro();
+		const slot = ShortCuts_default.getSelectedMacroSlot();
 		if (previous !== null && ShortCuts_default.setSelectedMacro(name)) {
 			_lastRegistered = {
 				packId,
 				emotionId,
+				slot,
 				previous,
+				tile: _clickedTile,
 				time: Date.now()
 			};
 			return true;
@@ -488509,12 +488567,13 @@ function registerEmotion(packId, emotionId) {
 *
 * @param {number} packId
 * @param {number} emotionId
+* @param {?HTMLElement} [tile] - the tile double-clicked
 */
-function undoRegister(packId, emotionId) {
+function undoRegister(packId, emotionId, tile = null) {
 	const last = _lastRegistered;
 	_lastRegistered = null;
-	if (!last || last.packId !== packId || last.emotionId !== emotionId) return;
-	if (Date.now() - last.time <= DOUBLE_CLICK_TIME) ShortCuts_default.setSelectedMacro(last.previous);
+	if (!last || last.packId !== packId || last.emotionId !== emotionId || last.tile !== tile) return;
+	if (Date.now() - last.time <= DOUBLE_CLICK_TIME) ShortCuts_default.setMacro(last.slot, last.previous);
 }
 /**
 * CCashEmotionAction_SelectedUnPurchasedPack: the pack in the Not Purchased
@@ -488620,11 +488679,16 @@ function createPiece(packId, emotionId, { tooltip, hoverable, onClick, onDoubleC
 	el.addEventListener("click", (event) => {
 		event.stopPropagation();
 		if (event.detail > 1) return;
-		onClick(packId, emotionId);
+		_clickedTile = el;
+		try {
+			onClick(packId, emotionId);
+		} finally {
+			_clickedTile = null;
+		}
 	});
 	el.addEventListener("dblclick", (event) => {
 		event.stopPropagation();
-		undoRegister(packId, emotionId);
+		undoRegister(packId, emotionId, el);
 		onDoubleClick(packId, emotionId);
 	});
 	return el;
@@ -488865,7 +488929,7 @@ function drawSearch(content) {
 	});
 	return y;
 }
-var MSI_EMOTION_LIST, TAB, TAB_FILES, FOLDER, DEFAULT_POSITION, CashEmotionList, _tab, _lists, _position, _bitmaps, _sprites, _lastRegistered, DOUBLE_CLICK_TIME, _buyPrompt, noop, CashEmotionList_default;
+var MSI_EMOTION_LIST, TAB, TAB_FILES, FOLDER, DEFAULT_POSITION, CashEmotionList, _tab, _lists, _position, _bitmaps, _sprites, _lastRegistered, _clickedTile, DOUBLE_CLICK_TIME, _buyPrompt, noop, CashEmotionList_default;
 var init_CashEmotionList = __esmMin((() => {
 	init_Client();
 	init_DBManager();
@@ -488933,6 +488997,7 @@ var init_CashEmotionList = __esmMin((() => {
 	_bitmaps = /* @__PURE__ */ new Map();
 	_sprites = /* @__PURE__ */ new Map();
 	_lastRegistered = null;
+	_clickedTile = null;
 	DOUBLE_CLICK_TIME = 1e3;
 	CashEmotionList.init = function init() {
 		const root = this.getRoot();
