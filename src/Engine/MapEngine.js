@@ -129,6 +129,8 @@ import CashShopEngine from './MapEngine/CashShop.js';
 import BankEngine from './MapEngine/Bank.js';
 import EntryQueueEngine from './MapEngine/EntryQueue.js';
 import AchievementEngine from './MapEngine/Achievement.js';
+import CashEmotionEngine, { onEmotionShown as onCashEmotionShown } from './MapEngine/CashEmotion.js';
+import CashEmotionList from 'UI/Components/CashEmotionList/CashEmotionList.js';
 import RuneSystemEngine, { isSupported as isRuneSystemSupported } from './MapEngine/RuneSystem.js';
 import RuneSystemManager from 'DB/RuneSystem/RuneSystemManager.js';
 import RuneSystem from 'UI/Components/RuneSystem/RuneSystem.js';
@@ -365,6 +367,7 @@ class MapEngine {
 			BattlegroundEngine.init();
 			CameraInfoEngine();
 			ClanEngine();
+			CashEmotionEngine();
 			// every version: the handlers check the current server's
 			RuneSystemEngine();
 			if (Configs.get('enableCashShop')) {
@@ -726,6 +729,9 @@ function onConnectionRefused(pkt) {
 function onMapChange(pkt) {
 	// the vendor search window closes with the map
 	SearchStoreEngine.close();
+	// so does the emotion list, and an emotion asked for is forgotten
+	CashEmotionList.remove();
+	onCashEmotionShown();
 	// a new world has no score until the server sends one
 	BattlegroundEngine.onMapChange();
 	// a new world: not party-restricted until ZC_NOTIFY_MAPPROPERTY2 says so (CWorld's constructor)

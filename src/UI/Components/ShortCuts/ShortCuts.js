@@ -413,6 +413,59 @@ function loadValuesAlt() {
 	}
 }
 
+/**
+ * The selected macro field's command
+ *
+ * @return {?string} null when no macro field is selected
+ */
+ShortCuts.getSelectedMacro = function getSelectedMacro() {
+	const input = this.getRoot().querySelector('.macro input.input_macro_focus');
+	return input ? input.value : null;
+};
+
+/**
+ * The selected macro field's slot
+ *
+ * @return {?string} null when no macro field is selected
+ */
+ShortCuts.getSelectedMacroSlot = function getSelectedMacroSlot() {
+	const input = this.getRoot().querySelector('.macro input.input_macro_focus');
+	return input ? input.id.split('macro_')[1] : null;
+};
+
+/**
+ * Put a command into a macro slot and save it
+ *
+ * @param {string} slot
+ * @param {string} value
+ */
+ShortCuts.setMacro = function setMacro(slot, value) {
+	const input = this.getRoot().querySelector(`.macro input#macro_${slot}`);
+	if (input) {
+		input.value = value;
+	}
+	_MACRO_INIT[`Num_${slot}`] = value;
+	_MACRO_INIT.save();
+};
+
+/**
+ * Put a command into the selected macro field and save it, as typing then leaving the field does
+ *
+ * @param {string} value
+ * @return {boolean} false when no macro field is selected
+ */
+ShortCuts.setSelectedMacro = function setSelectedMacro(value) {
+	const input = this.getRoot().querySelector('.macro input.input_macro_focus');
+	if (!input) {
+		return false;
+	}
+	input.value = value;
+	const index = input.id.split('macro_')[1];
+	_MACRO_INIT[`Num_${index}`] = value;
+	_MACRO_INIT.save();
+	return true;
+};
+
 function addValuesAlt() {
 	const root = ShortCuts.getRoot();
 	root.querySelectorAll('.macro input').forEach(input => {

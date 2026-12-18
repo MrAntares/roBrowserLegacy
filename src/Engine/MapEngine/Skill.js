@@ -58,6 +58,7 @@ import PokJukWeatherEffect from 'Renderer/Effects/PokJukWeatherEffect.js';
 import SakuraWeatherEffect from 'Renderer/Effects/SakuraWeatherEffect.js';
 import CloudWeatherEffect from 'Renderer/Effects/CloudWeatherEffect.js';
 import EquipmentPropertiesManager from 'DB/EquipmentProperties/EquipmentPropertiesManager.js';
+import { onEmotionShown } from './CashEmotion.js';
 
 /**
  * Spam an effect
@@ -317,6 +318,10 @@ function onSkillResult(pkt) {
 
 			case SkillId.NV_BASIC:
 				error = pkt.NUM < 7 ? 159 + pkt.NUM : pkt.NUM == 7 ? 383 : 0;
+				// ZCSK_EMOTION: the emotion list may ask again
+				if (pkt.NUM === 1) {
+					onEmotionShown();
+				}
 				break;
 
 			case SkillId.AL_WARP:

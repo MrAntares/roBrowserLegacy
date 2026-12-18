@@ -56,6 +56,7 @@ import { createLuaTableLoaders } from 'DB/Loaders/LuaTableLoader.js';
 import { startLua } from 'DB/Loaders/LuaRuntime.js';
 import TipBoxManager from 'DB/TipBox/TipBoxManager.js';
 import AdventureGuideManager from 'DB/AdventureGuide/AdventureGuideManager.js';
+import CashEmotionManager from 'DB/CashEmotion/CashEmotionManager.js';
 import RuneSystemManager from 'DB/RuneSystem/RuneSystemManager.js';
 
 import { createOwnerNameResolver } from 'DB/System/OwnerNameResolver.js';
@@ -146,6 +147,7 @@ export function createDBServices(DB) {
 			ExternalSettings.reset();
 			TipBoxManager.reset();
 			AdventureGuideManager.reset();
+			CashEmotionManager.reset();
 			RuneSystemManager.reset();
 		},
 		setMapAlias,
