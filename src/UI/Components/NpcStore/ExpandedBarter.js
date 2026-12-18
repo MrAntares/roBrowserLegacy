@@ -640,7 +640,8 @@ function makeDraggable(win, handle) {
 			if (event.touches.length !== 1) {
 				return;
 			}
-			event.preventDefault();
+			// No preventDefault here: a tap's mousedown still brings the shop to
+			// the front; touchmove keeps the page from scrolling instead
 			const dx = win.offsetLeft - event.touches[0].pageX;
 			const dy = win.offsetTop - event.touches[0].pageY;
 			const move = ev => {
