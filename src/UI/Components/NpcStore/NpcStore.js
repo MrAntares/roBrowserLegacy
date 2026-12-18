@@ -1110,8 +1110,11 @@ const transferItem = (function () {
 				outputItem.matcurrency = currencyItem;
 				outputItem.matcurrencyamount = currencyTotal;
 			} else {
-				updateTmpItem(inputItem, outputItem);
-				addItem(fromContent, tmpItem);
+				// A vendor's list keeps showing its stock: the cart only copies from it (UIMerchantItemShopWnd)
+				if (_type !== NpcStore.Type.VENDING_STORE) {
+					updateTmpItem(inputItem, outputItem);
+					addItem(fromContent, tmpItem);
+				}
 				addItem(toContent, outputItem);
 			}
 		} else {
@@ -1140,9 +1143,11 @@ const transferItem = (function () {
 				outputItem.matcurrencyamount = currencyTotal;
 			}
 
-			updateTmpItem(inputItem, outputItem);
 			addItem(fromContent, outputItem);
-			addItem(toContent, tmpItem);
+			if (_type !== NpcStore.Type.VENDING_STORE) {
+				updateTmpItem(inputItem, outputItem);
+				addItem(toContent, tmpItem);
+			}
 		}
 
 		NpcStore.calculateCost();
