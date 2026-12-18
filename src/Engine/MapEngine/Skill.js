@@ -1116,6 +1116,14 @@ function onSkillScale(pkt) {
 		effect.AddPlane({ x, y: terrain.Height(x, z), z });
 	}
 	effect.expireTime = timeGetTime() + pkt.duration;
+
+	// EffectManager skips render (and so IsAlive) for an effect culled by distance, and ends a culled
+	// one only by its parameters' end tick: give it the same deadline
+	const params = effect.ownerRenderer && effect.ownerRenderer._Params;
+	if (params && params.Inst) {
+		params.Inst.duration = pkt.duration;
+		params.Inst.endTick = Date.now() + pkt.duration;
+	}
 }
 
 /**
