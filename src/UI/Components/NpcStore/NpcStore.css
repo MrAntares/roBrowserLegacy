@@ -63,14 +63,15 @@
 	padding-left: 20px;
 }
 
+/* Rows as UIItemShopWnd::Paint draws them: slot frames from (40, 17), 32px apart */
 #NpcStore .container {
-	padding-left: 16px;
+	padding-left: 40px;
 	border-right: 1px solid #ccc;
 	background: white;
 	background-repeat: repeat-y;
 	padding-right: 2px;
-	padding-top: 5px;
-	padding-bottom: 5px;
+	padding-top: 0;
+	padding-bottom: 10px;
 }
 #NpcStore .content {
 	overflow-y: auto;
@@ -91,6 +92,7 @@
 	position: relative;
 	height: 28px;
 	padding-top: 4px;
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
 }
 
 #NpcStore .content .item.expanded-barter {
@@ -114,7 +116,7 @@
 
 #NpcStore .content .item .icon {
 	position: absolute;
-	top: 6px;
+	top: 4px;
 	left: 4px;
 	width: 24px;
 	height: 24px;
@@ -125,39 +127,85 @@
 #NpcStore .content .item .amount {
 	position: absolute;
 	white-space: nowrap;
-	top: 18px;
+	top: 19px;
 	left: 18px;
+	font-size: 11px;
+	line-height: 14px;
 	text-align: left;
-	text-shadow: -1px -1px white;
+	text-shadow:
+		1px 0 white,
+		-1px 0 white,
+		0 1px white,
+		0 -1px white;
 }
-#NpcStore .content .item .amountBuying {
+#NpcStore .content .item .amount.wide {
+	left: 4px;
+}
+/* Buying stores: "%d ea." ends where "  100,000,000Z" (81px) would start before
+   width - 18, so the price never runs into it (UIMerchantItemShopWnd::Paint) */
+#NpcStore .content .item .amount.amountBuying {
 	position: absolute;
 	white-space: nowrap;
-	top: 13px;
-	left: 160px;
-	text-align: left;
+	top: 12px;
+	left: auto;
+	font-size: 12px;
+	right: calc(100% - 141px);
+	line-height: 16px;
+	text-align: right;
 	text-shadow: -1px -1px white;
 	color: red;
 }
 #NpcStore .content .item .name {
 	position: absolute;
-	top: 13px;
-	left: 32px;
-	width: 115px;
+	top: 12px;
+	left: 36px;
+	line-height: 16px;
 	white-space: nowrap;
+	/* DrawShadowedText: a #E0E0E0 copy 1px right and down */
+	text-shadow: 1px 1px #e0e0e0;
 }
+/* Two lines start lineHeight / 2 higher and sit 13px apart (DrawItemNameSegments) */
+#NpcStore .content .item .name.wrapped {
+	top: 6px;
+}
+#NpcStore .content .item .name.wrapped > div {
+	height: 13px;
+}
+/* Fixed x whether the scroll bar shows or not: the price ends at 251 and the
+   "Z" at width - 18 = 262 (rows start at 40, so 211 and 222 into the row) */
 #NpcStore .content .item .price {
 	position: absolute;
-	top: 13px;
-	right: 16px;
+	top: 12px;
+	right: calc(100% - 211px);
+	line-height: 16px;
 	white-space: nowrap;
 	text-align: right;
 }
+/* " 45 Zeny" ends at width - 18 */
+#NpcStore .content .item .price.zeny {
+	right: calc(100% - 222px);
+}
 #NpcStore .content .item .unity {
 	position: absolute;
-	top: 13px;
-	right: 2px;
+	top: 12px;
+	right: calc(100% - 222px);
 	width: 10px;
+	line-height: 16px;
+	text-align: right;
+}
+
+/* UIParaItemShopWnd::Paint (markets): slot frames from (30, 17), name at 70, price still at width - 18 */
+#NpcStore .InputWindow.market .container {
+	padding-left: 30px;
+}
+#NpcStore .InputWindow.market .content .item .name {
+	left: 40px;
+}
+#NpcStore .InputWindow.market .content .item .price {
+	right: calc(100% - 221px);
+}
+#NpcStore .InputWindow.market .content .item .unity {
+	right: calc(100% - 232px);
 }
 
 #NpcStore .footer .total,
@@ -219,8 +267,8 @@
 
 #NpcStore .content .item .currency_icon {
 	position: absolute;
-	top: 6px;
-	left: 200px;
+	top: 4px;
+	left: 170px;
 	width: 24px;
 	height: 24px;
 	border: none;
@@ -230,8 +278,9 @@
 #NpcStore .content .item .currency_amount {
 	position: absolute;
 	white-space: nowrap;
-	top: 18px;
-	right: 13px;
+	top: 12px;
+	right: calc(100% - 215px);
+	line-height: 16px;
 	text-align: left;
 	text-shadow: -1px -1px white;
 }
