@@ -23,6 +23,7 @@ import Vending from 'UI/Components/Vending/Vending.js';
 import VendingReport from 'UI/Components/VendingReport/VendingReport.js';
 import VendingShop from 'UI/Components/VendingShop/VendingShop.js';
 import VendingConfirm from 'UI/Components/NpcStore/VendingConfirm.js';
+import ExpandedBarter from 'UI/Components/NpcStore/ExpandedBarter.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import ItemParamChange from 'UI/Components/ItemParamChange/ItemParamChange.js';
 import {
@@ -157,23 +158,17 @@ function onBarterBuyList(pkt) {
  * @param {object} pkt - PACKET.ZC.NPC_EXPANDED_BARTER_MARKET_ITEMINFO
  */
 function onExpandedBarterBuyList(pkt) {
-	NpcStore.append();
-	NpcStore.setType(NpcStore.Type.BARTER_MARKET_EXTENDED);
-	NpcStore.setList(pkt.itemList);
-	NpcStore.onSubmit = itemList => {
-		const _pkt = new PACKET.CZ.NPC_EXPANDED_BARTER_MARKET_PURCHASE();
-		const count = itemList.length;
-
-		for (let i = 0; i < count; ++i) {
-			_pkt.itemList.push({
-				itemId: itemList[i].ITID,
-				shopIndex: itemList[i].index,
-				amount: itemList[i].count
-			});
-		}
-
-		Network.sendPacket(_pkt);
+	// UIExpandedBartermarketWnd and UIExpandedBarterItemPurchaseWnd
+	ExpandedBarter.onClose = () => {
+		Network.sendPacket(new PACKET.CZ.NPC_EXPANDED_BARTER_MARKET_CLOSE());
 	};
+	ExpandedBarter.open(pkt.itemList, itemList => {
+		const _pkt = new PACKET.CZ.NPC_EXPANDED_BARTER_MARKET_PURCHASE();
+		itemList.forEach(item => {
+			_pkt.itemList.push({ itemId: item.ITID, shopIndex: item.index, amount: item.count });
+		});
+		Network.sendPacket(_pkt);
+	});
 }
 
 /**

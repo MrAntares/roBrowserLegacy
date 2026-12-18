@@ -61,12 +61,6 @@ NpcStore.mouseMode = GUIComponent.MouseMode.FREEZE;
  * @let {initialPreferences}
  */
 const initialPreferences = {
-	[NpcStore.Type.BARTER_MARKET_EXTENDED]: {
-		inputWindow: { x: 100, y: 100, height: 7, width: 350 },
-		outputWindow: { x: 100 + 350 + 10, y: 100, height: 7, width: 350 },
-		AvailableItemsWindow: { x: 100 + 280 + 10, y: 100 + 4 * 32 - 2 * 32, height: 2 },
-		PurchaseResult: { x: 100 + 280 + 10, y: 100 + 7 * 32 - 2 * 32, height: 2 }
-	},
 	DEFAULT: {
 		inputWindow: { x: 100, y: 100, height: 7, width: 280 },
 		outputWindow: { x: 100 + 280 + 10, y: 100 + 7 * 32 - 2 * 32, height: 2, width: 280 },
@@ -858,62 +852,6 @@ function addItem(content, item) {
 			`<div class="currency_nameOverlay">${_escapeHTML(DB.getItemName(currency_item))} ${item.currencyamount} ea</div>` +
 			`</div>`;
 		content.insertAdjacentHTML('beforeend', html);
-	} else if (_type === NpcStore.Type.BARTER_MARKET_EXTENDED) {
-		let currencySlotsHTML = '';
-		let currencyOverlay = '';
-		if (item.currencyList && item.currencyList.length > 0) {
-			for (let i = 0; i < item.currencyList.length; i++) {
-				const currency = item.currencyList[i];
-				const currencyItem = DB.getItemInfo(currency.ITID);
-
-				currencySlotsHTML +=
-					`<div class="currency_slot" data-item="${currency.ITID}">` +
-					`<div class="expanded_currency_holder">` +
-					`<div class="expanded_currency_icon"></div>` +
-					`</div>` +
-					`<div class="expanded_currency_amount">${currency.amount}</div>` +
-					(currency.refine_level > 0
-						? `<div class="expanded_currency_refinelvl">+${currency.refine_level}</div>`
-						: '') +
-					`</div>`;
-
-				currencyOverlay += `${_escapeHTML(currencyItem.identifiedDisplayName)} ${currency.amount} ea<br>`;
-			}
-		}
-		const html =
-			`<div class="item expanded-barter" draggable="true" data-index="${item.index}"` +
-			` data-weight="${item.weight}"` +
-			` data-location="${item.location}"` +
-			` data-viewSprite="${item.viewSprite}">` +
-			`<div class="expanded_currency_holder">` +
-			`<div class="icon"></div>` +
-			`</div>` +
-			`<div class="amount${wideCount(item.count)}">${isFinite(item.count) ? item.count : ''}</div>` +
-			`<div class="name">${_escapeHTML(DB.getItemName(item))}</div>` +
-			`<div class="currency_section">${currencySlotsHTML}</div>` +
-			`<div class="expanded_price">${item.price}z</div>` +
-			`<div class="expanded_currency_nameOverlay">${currencyOverlay}</div>` +
-			`</div>`;
-		content.insertAdjacentHTML('beforeend', html);
-
-		if (item.currencyList && item.currencyList.length > 0) {
-			for (let i = 0; i < item.currencyList.length; i++) {
-				const currency = item.currencyList[i];
-				const currencyItem = DB.getItemInfo(currency.ITID);
-
-				Client.loadFile(
-					DB.INTERFACE_PATH + 'item/' + currencyItem.identifiedResourceName + '.bmp',
-					function (data) {
-						const icons = content.querySelectorAll(
-							`.currency_slot[data-item="${currency.ITID}"] .expanded_currency_icon`
-						);
-						icons.forEach(icon => {
-							icon.style.backgroundImage = `url(${data})`;
-						});
-					}
-				);
-			}
-		}
 	} else {
 		const html =
 			`<div class="item itemAvailable" draggable="true" data-index="${item.index}">` +
@@ -936,12 +874,6 @@ function addItem(content, item) {
 			});
 		}
 	);
-
-	Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/itemwin_mid.bmp', function (data) {
-		content.querySelectorAll('.expanded_currency_holder').forEach(holder => {
-			holder.style.backgroundImage = `url(${data})`;
-		});
-	});
 
 	Client.loadFile(
 		DB.INTERFACE_PATH +
