@@ -108,6 +108,7 @@ export function createCharSelect(config) {
 	let shouldRunBackgroundChange = false;
 	let countdownInterval;
 	let _bgInterval = null;
+	let _isSettingInfo = false;
 
 	const render = gridLayout ? renderGrid : renderPaginated;
 	const moveCursorTo = gridLayout ? moveCursorToGrid : moveCursorToPaginated;
@@ -340,10 +341,15 @@ export function createCharSelect(config) {
 			_maxSlots = Math.floor(pkt.TotalSlotNum + pkt.PremiumStartSlot || 15); // default 15 ?
 			_sex = pkt.sex;
 
-			if (pkt.charInfo) {
-				for (let i = 0, count = pkt.charInfo.length; i < count; ++i) {
-					Component.addCharacter(pkt.charInfo[i]);
+			_isSettingInfo = true;
+			try {
+				if (pkt.charInfo) {
+					for (let i = 0, count = pkt.charInfo.length; i < count; ++i) {
+						Component.addCharacter(pkt.charInfo[i]);
+					}
 				}
+			} finally {
+				_isSettingInfo = false;
 			}
 
 			moveCursorTo(_index);
@@ -358,14 +364,19 @@ export function createCharSelect(config) {
 		_entitySlots.length = 0;
 		_list.length = 0;
 
-		if (pkt.charInfo) {
-			for (let i = 0, count = pkt.charInfo.length; i < count; ++i) {
-				Component.addCharacter(pkt.charInfo[i]);
+		_isSettingInfo = true;
+		try {
+			if (pkt.charInfo) {
+				for (let i = 0, count = pkt.charInfo.length; i < count; ++i) {
+					Component.addCharacter(pkt.charInfo[i]);
 
-				// Guess the max slot
-				// required if the client is < 20100413 and have more than 9 slots
-				_maxSlots = Math.max(_maxSlots, Math.floor(pkt.charInfo[i].CharNum / 3 + 1) * 3);
+					// Guess the max slot
+					// required if the client is < 20100413 and have more than 9 slots
+					_maxSlots = Math.max(_maxSlots, Math.floor(pkt.charInfo[i].CharNum / 3 + 1) * 3);
+				}
 			}
+		} finally {
+			_isSettingInfo = false;
 		}
 
 		root.querySelector('.slotinfo .number').textContent = `${_list.length} / ${_maxSlots}`;
@@ -552,8 +563,19 @@ export function createCharSelect(config) {
 			// its effect state is never read, so a Mado Gear, a mount or a cart is not shown.
 			_entitySlots[character.CharNum].effectState = 0;
 			_entitySlots[character.CharNum].hideShadow = true;
+			_entitySlots[character.CharNum].setAction({
+				action: character.DeleteDate
+					? _entitySlots[character.CharNum].ACTION.SIT
+					: _entitySlots[character.CharNum].ACTION.IDLE,
+				frame: 0,
+				play: true,
+				repeat: true
+			});
 
 			Component.updateCharSlot(character.CharNum);
+			if (!_isSettingInfo && Component.__active && character.CharNum === _index) {
+				moveCursorTo(_index);
+			}
 			return;
 		}
 
@@ -587,11 +609,47 @@ export function createCharSelect(config) {
 					countdown.style.display = 'block';
 				}
 				entity.setAction({
-					action: entity.ACTION.SIT,
+					action:
+						Math.floor(Date.now() / 1000) > _slots[character.CharNum].DeleteDate
+							? entity.ACTION.DIE
+							: entity.ACTION.SIT,
 					frame: 0,
 					play: true,
 					repeat: true
 				});
+			} else {
+				const entity = _entitySlots[character.CharNum];
+				const deleteDate = _slots[character.CharNum].DeleteDate;
+				entity.setAction({
+					action: deleteDate
+						? Math.floor(Date.now() / 1000) > deleteDate
+							? entity.ACTION.DIE
+							: entity.ACTION.SIT
+						: entity.ACTION.IDLE,
+					frame: 0,
+					play: true,
+					repeat: true
+				});
+			}
+		} else {
+			const entity = _entitySlots[character.CharNum];
+			entity.setAction({
+				action: entity.ACTION.IDLE,
+				frame: 0,
+				play: true,
+				repeat: true
+			});
+		}
+
+		_maxSlots = Math.max(_maxSlots, Math.floor(character.CharNum / 3 + 1) * 3);
+		if (!_isSettingInfo && Component.__active) {
+			const root = Component.getRoot();
+			root.querySelector('.slotinfo .number').textContent = `${_list.length} / ${_maxSlots}`;
+			if (!pageBalls) {
+				root.querySelector('.pageinfo .count').textContent = _maxSlots / 3;
+			}
+			if (character.CharNum === _index || Math.floor(_index / 3) === Math.floor(character.CharNum / 3)) {
+				moveCursorTo(_index);
 			}
 		}
 	};
@@ -822,7 +880,12 @@ export function createCharSelect(config) {
 
 		if (gridLayout) {
 			// Make it sit
-			_entitySlots[index].action = 2;
+			_entitySlots[index].setAction({
+				action: _entitySlots[index].ACTION.SIT,
+				frame: 0,
+				play: true,
+				repeat: true
+			});
 
 			// Add the timer
 			const countdown = root.querySelector(`.timedelete.slot${index}`);
@@ -859,7 +922,12 @@ export function createCharSelect(config) {
 		}
 
 		// Set action
-		entity.action = action;
+		entity.setAction({
+			action: action,
+			frame: 0,
+			play: true,
+			repeat: true
+		});
 
 		// Adjust the buttons
 		root.querySelector('.delete').style.display = 'none';
@@ -884,7 +952,12 @@ export function createCharSelect(config) {
 
 			if (gridLayout) {
 				// Make it stand
-				_entitySlots[_index].action = 0;
+				_entitySlots[_index].setAction({
+					action: _entitySlots[_index].ACTION.IDLE,
+					frame: 0,
+					play: true,
+					repeat: true
+				});
 				render();
 
 				// Remove the timer
@@ -906,7 +979,12 @@ export function createCharSelect(config) {
 			}
 
 			// Make it stand
-			_entitySlots[_index].action = _entitySlots[_index].ACTION.READYFIGHT;
+			_entitySlots[_index].setAction({
+				action: _entitySlots[_index].ACTION.IDLE,
+				frame: 0,
+				play: true,
+				repeat: true
+			});
 			render();
 
 			// Remove the timer
@@ -990,23 +1068,30 @@ export function createCharSelect(config) {
 		const root = Component.getRoot();
 		const charinfo = root.querySelector('.charinfo');
 
-		// Set the last entity to idle
+		// Keep the last entity animated (or sitting/dead if marked for deletion)
 		let entity = _entitySlots[_index];
 		let info = _slots[_index];
 		let action;
 		if (entity) {
-			if (deleteReservation && info.DeleteDate && (!packetverGatedDelete || PACKETVER.value >= 20100803)) {
-				action = entity.ACTION.SIT;
+			if (
+				deleteReservation &&
+				info &&
+				info.DeleteDate &&
+				(!packetverGatedDelete || PACKETVER.value >= 20100803)
+			) {
+				action = Math.floor(Date.now() / 1000) > info.DeleteDate ? entity.ACTION.DIE : entity.ACTION.SIT;
 			} else {
 				action = entity.ACTION.IDLE;
 			}
 
-			entity.setAction({
-				action: action,
-				frame: 0,
-				play: true,
-				repeat: true
-			});
+			if (entity.action !== action || !entity.animation.play) {
+				entity.setAction({
+					action: action,
+					frame: 0,
+					play: true,
+					repeat: true
+				});
+			}
 		}
 
 		// Move
@@ -1055,16 +1140,38 @@ export function createCharSelect(config) {
 						if (Math.floor(Date.now() / 1000) > info.DeleteDate) {
 							countdown.classList.remove('waitdelete');
 							countdown.classList.add('candelete');
+							if (entity.action !== entity.ACTION.DIE || !entity.animation.play) {
+								entity.setAction({
+									action: entity.ACTION.DIE,
+									frame: 0,
+									play: true,
+									repeat: true
+								});
+							}
 						} else {
 							countdown.classList.remove('candelete');
 							countdown.classList.add('waitdelete');
+							if (entity.action !== entity.ACTION.SIT || !entity.animation.play) {
+								entity.setAction({
+									action: entity.ACTION.SIT,
+									frame: 0,
+									play: true,
+									repeat: true
+								});
+							}
 						}
-						entity.action = entity.ACTION.SIT;
 					} else {
 						countdown.dataset.datetime = 0;
 						countdown.textContent = formatDatetime('');
 						countdown.style.display = 'none';
-						entity.action = entity.ACTION.IDLE;
+						if (entity.action !== entity.ACTION.IDLE || !entity.animation.play) {
+							entity.setAction({
+								action: entity.ACTION.IDLE,
+								frame: 0,
+								play: true,
+								repeat: true
+							});
+						}
 					}
 				} else {
 					countdown.dataset.datetime = 0;
@@ -1121,16 +1228,18 @@ export function createCharSelect(config) {
 				root.querySelector('.delete').style.display = 'block';
 			}
 			root.querySelector('.ok').style.display = 'block';
-			action = entity.ACTION.READYFIGHT;
+			action = entity.ACTION.IDLE;
 		}
 
 		// Animate the character
-		entity.setAction({
-			action: action,
-			frame: 0,
-			play: true,
-			repeat: true
-		});
+		if (entity.action !== action || !entity.animation.play) {
+			entity.setAction({
+				action: action,
+				frame: 0,
+				play: true,
+				repeat: true
+			});
+		}
 
 		charinfo.querySelector('.name').textContent = info.name;
 		charinfo.querySelector('.job').textContent = MonsterTable[info.job] || '';
@@ -1248,6 +1357,19 @@ export function createCharSelect(config) {
 			});
 		}
 
+		const prevEntity = _entitySlots[prevIndex];
+		if (prevEntity) {
+			const prevAction = entity && entity.DeleteDate ? prevEntity.ACTION.SIT : prevEntity.ACTION.IDLE;
+			if (prevEntity.action !== prevAction || !prevEntity.animation.play) {
+				prevEntity.setAction({
+					action: prevAction,
+					frame: 0,
+					play: true,
+					repeat: true
+				});
+			}
+		}
+
 		const slotIndex = (_index = index > _maxSlots ? _maxSlots : index < 0 ? 0 : index);
 
 		// Not found, just clean up.
@@ -1277,6 +1399,19 @@ export function createCharSelect(config) {
 		}
 
 		const info = _slots[_index];
+		const selectedEntity = _entitySlots[_index];
+		if (selectedEntity) {
+			const selectedAction = info.DeleteDate ? selectedEntity.ACTION.SIT : selectedEntity.ACTION.IDLE;
+			if (selectedEntity.action !== selectedAction || !selectedEntity.animation.play) {
+				selectedEntity.setAction({
+					action: selectedAction,
+					frame: 0,
+					play: true,
+					repeat: true
+				});
+			}
+		}
+
 		// Bind new value
 		if (info.DeleteDate) {
 			root.querySelector('.delete').style.display = 'none';
