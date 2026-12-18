@@ -645,10 +645,11 @@ function makeDraggable(win, handle) {
 		const move = ev => place(win, ev.pageX + dx, ev.pageY + dy);
 		const up = () => {
 			window.removeEventListener('mousemove', move);
-			window.removeEventListener('mouseup', up);
+			window.removeEventListener('mouseup', up, true);
 		};
 		window.addEventListener('mousemove', move);
-		window.addEventListener('mouseup', up);
+		// Capture: the shared scrollbar stops a release over it from bubbling up
+		window.addEventListener('mouseup', up, true);
 	});
 
 	// Touch screens drag the title bar with a finger: a window opened partly
@@ -699,10 +700,11 @@ function startResize(event, side) {
 	};
 	const up = () => {
 		window.removeEventListener('mousemove', move);
-		window.removeEventListener('mouseup', up);
+		window.removeEventListener('mouseup', up, true);
 	};
 	window.addEventListener('mousemove', move);
-	window.addEventListener('mouseup', up);
+	// Capture: the shared scrollbar stops a release over it from bubbling up
+	window.addEventListener('mouseup', up, true);
 }
 
 export default UIManager.addComponent(Barter);
