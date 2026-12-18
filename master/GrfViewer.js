@@ -173477,7 +173477,7 @@ var init_PacketStructure = __esmMin((() => {
 		this.level = fp.readShort();
 		this.xPos = fp.readShort();
 		this.yPos = fp.readShort();
-		this.startTime = fp.readULong();
+		this.duration = fp.readULong();
 	};
 	PACKET.ZC.SKILL_SCALE.size = 18;
 	PACKET.ZC.ADD_MEMBER_TO_GROUP3 = function PACKET_ZC_ADD_MEMBER_TO_GROUP3(fp, end) {
@@ -473858,6 +473858,7 @@ function onEntityCastCancel(pkt) {
 		EffectManager.remove(LockOnTarget, entity.GID);
 		EffectManager.remove(MagicTarget, entity.GID);
 		EffectManager.remove(MagicRing, entity.GID);
+		g_effectMgr.Retire(pkt.AID, EF.EF_WARNING_PLANE);
 		if (entity === SessionStorage_default.Entity) {
 			if (SessionStorage_default.underAutoCounter) {
 				if (SessionStorage_default.Entity.life.hp > 0) {
@@ -474706,6 +474707,7 @@ var init_Entity = __esmMin((() => {
 	init_EfstActions();
 	init_RagEffectEngine();
 	init_CppRuntime();
+	init_RagEffectData();
 	init_Map();
 	init_RagEffectRenderer();
 	init_HatEffectLoader();
@@ -478263,6 +478265,58 @@ var init_Storage = __esmMin((() => {
 		Network.sendPacket(pkt);
 	};
 }));
+// src/DB/Skills/SkillScale.js
+/**
+* DB/Skills/SkillScale.js
+*
+* GetSkillScale (skillinfo_f.lub): a skill's warning area in cells at a level, from
+* SKILL_INFO_LIST[skill].SkillScale[level].x / .y, 0 x 0 when the skill or level has none.
+*
+* This file is part of ROBrowser, (http://www.robrowser.com/).
+*/
+/**
+* The level's entry: SkillScale is a list from level 1 (contiguous levels) or an object by level
+* (SkillLoaders.js), each entry { x, y } (the client's Lua) or [x, y] (SkillInfo.js)
+*
+* @param {object} info - SkillInfo[skill]
+* @param {number} level
+* @return {?(object|Array)}
+*/
+function scaleEntry(info, level) {
+	const scale = info && info.SkillScale;
+	if (!scale) return null;
+	return Array.isArray(scale) ? scale[level - 1] : scale[level];
+}
+/**
+* @param {object} skillInfo - SkillInfo (by skill id)
+* @param {number} skillId
+* @param {number} level
+* @return {Array<number>} [width, height] in cells
+*/
+function getSkillScale(skillInfo, skillId, level) {
+	const entry = scaleEntry(skillInfo[skillId], level);
+	if (!entry) return [0, 0];
+	const x = Array.isArray(entry) ? entry[0] : entry.x;
+	const y = Array.isArray(entry) ? entry[1] : entry.y;
+	return [Math.trunc(Number(x)) || 0, Math.trunc(Number(y)) || 0];
+}
+/**
+* SpawnSkillWarningPlanes' cells: width x height from (x - width / 2, y - height / 2), by column then row
+*
+* @param {number} x - the packet's cell
+* @param {number} y
+* @param {number} width - from getSkillScale
+* @param {number} height
+* @return {Array<Array<number>>} [column, row] cells
+*/
+function skillScaleCells(x, y, width, height) {
+	const cells = [];
+	const left = x - Math.trunc(width / 2);
+	const top = y - Math.trunc(height / 2);
+	for (let column = 0; column < width; ++column) for (let row = 0; row < height; ++row) cells.push([left + column, top + row]);
+	return cells;
+}
+var init_SkillScale = __esmMin((() => {}));
 // src/Renderer/Effects/EffectPreload.js
 /**
 * The effect ids a skill row names: every field whose name has "effect" in it, numbers and effect names,
@@ -479451,6 +479505,38 @@ function onSoulEnergy(pkt) {
 	effect.Open();
 }
 /**
+* ZC_SKILL_SCALE (ZC_EF_WARNING_PLANE, sent with a cast the server marks ShowScale):
+* CGameMode::SpawnSkillWarningPlanes. A red warning square on every cell of the skill's
+* GetSkillScale area (width x height cells centred on the packet's cell), on the caster
+* (EF_WARNING_PLANE), for the packet's duration.
+*
+* @param {object} pkt - PACKET.ZC.SKILL_SCALE
+*/
+function onSkillScale(pkt) {
+	if (!EntityManager.get(pkt.AID)) return;
+	const [width, height] = getSkillScale(SkillInfo, pkt.SKID, pkt.level);
+	if (width <= 0 || height <= 0) return;
+	bindRagEffects(EffectManager);
+	const effect = g_effectMgr.Spawn(pkt.AID, EF.EF_WARNING_PLANE, 0, 0, 0, 0, -1, 0, 0);
+	if (!effect) return;
+	const terrain = g_modeMgr.GetGameMode().scene.terrain;
+	for (const [column, row] of skillScaleCells(pkt.xPos, pkt.yPos, width, height)) {
+		const x = CellCenterX(column);
+		const z = CellCenterZ(row);
+		effect.AddPlane({
+			x,
+			y: terrain.Height(x, z),
+			z
+		});
+	}
+	effect.expireTime = timeGetTime() + pkt.duration;
+	const params = effect.ownerRenderer && effect.ownerRenderer._Params;
+	if (params && params.Inst) {
+		params.Inst.duration = pkt.duration;
+		params.Inst.endTick = Date.now() + pkt.duration;
+	}
+}
+/**
 * Millennium Shield visual effect
 *
 * @param {object} pkt - PACKET.ZC.MILLENNIUMSHIELD
@@ -479515,7 +479601,7 @@ function SkillEngine() {
 	Network.hookPacket(PACKET.ZC.NOTIFY_EFFECT2, onEffect);
 	Network.hookPacket(PACKET.ZC.NOTIFY_EFFECT3, onEffect);
 	Network.hookPacket(PACKET.ZC.NOTIFY_GROUNDSKILL, onSkillToGround);
-	Network.hookPacket(PACKET.ZC.SKILL_SCALE, onSkillToGround);
+	Network.hookPacket(PACKET.ZC.SKILL_SCALE, onSkillScale);
 	Network.hookPacket(PACKET.ZC.AUTORUN_SKILL, onAutoCastSkill);
 	Network.hookPacket(PACKET.ZC.ITEMIDENTIFY_LIST, onIdentifyList);
 	Network.hookPacket(PACKET.ZC.ACK_ITEMIDENTIFY, onIdentifyResult);
@@ -479560,6 +479646,8 @@ var init_Skill = __esmMin((() => {
 	init_RagEffectEngine();
 	init_RagEffectRenderer();
 	init_CppRuntime();
+	init_RagEffectData();
+	init_SkillScale();
 	init_StatusState();
 	init_SkillActions();
 	init_EffectPreload();
