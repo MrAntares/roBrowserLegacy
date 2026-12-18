@@ -57,6 +57,7 @@ import Equipment from 'UI/Components/Equipment/Equipment.js';
 import CartItems from 'UI/Components/CartItems/CartItems.js';
 import ScreenEffectManager from 'Renderer/ScreenEffectManager.js';
 import { updateStatusEffects } from 'Engine/MapEngine/StatusEffects.js';
+import { canResurrect } from 'Engine/MapEngine/Resurrection.js';
 import { sendPetAct } from 'Engine/MapEngine/Pet.js';
 import { arrowFlightBetween, bowAttackTiming } from 'Renderer/Effects/ArrowFlight.js';
 
@@ -3610,18 +3611,17 @@ function onEntityWillBeHitSub(pkt, dstEntity) {
 }
 
 /**
- * Does player have a Token of Siegfried?
+ * Can the player stand up where they fell? (a Token of Siegfried or Light of Regene)
  */
 function haveSiegfriedItem() {
-	const itemInfo = Inventory.getItemById(7621);
-
-	if (Session.IsPKZone || Session.IsSiegeMode || Session.IsEventPVPMode) {
-		return false;
-	} else if (itemInfo && itemInfo.count > 0) {
-		return true;
-	} else {
-		return false;
-	}
+	return canResurrect(
+		id => {
+			const item = Inventory.getItemById(id);
+			return item ? item.count : 0;
+		},
+		!!(Session.IsPKZone || Session.IsSiegeMode || Session.IsEventPVPMode),
+		StatusIcons.getActive().map(status => status.id)
+	);
 }
 
 /**
