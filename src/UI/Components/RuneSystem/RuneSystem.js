@@ -121,7 +121,17 @@ const _state = {
 		list: createList(377, 72, 249, 402, 15)
 	},
 	runeInfo: { rune: null },
-	decom: { itemId: 0, name: '', resource: '', ownedCount: 0, list: null, type: 0, disabled: true, radios: false },
+	decom: {
+		itemId: 0,
+		index: -1,
+		name: '',
+		resource: '',
+		ownedCount: 0,
+		list: null,
+		type: 0,
+		disabled: true,
+		radios: false
+	},
 	mouse: { x: -1, y: -1, down: false },
 	pressed: null,
 	drag: null
@@ -259,7 +269,12 @@ RuneSystem.onRemove = function onRemove() {
 
 RuneSystem.onKeyDown = function onKeyDown(event) {
 	if (event.which === KEYS.ESCAPE && this.__active) {
-		this.close();
+		// the disassembly result first, the tablet with the next Escape
+		if (RuneDecomResult.__active) {
+			RuneDecomResult.close();
+		} else {
+			this.close();
+		}
 		event.stopImmediatePropagation();
 		return false;
 	}
@@ -341,8 +356,19 @@ RuneSystem.refresh = function refresh() {
 				list.selected = -1;
 				list.position = 0;
 				decomReset();
-			} else {
-				decomSetItem(_state.decom.itemId);
+			} else if (_state.decom.itemId) {
+				// the selected stack by its inventory index; gone, nothing stays selected
+				const decom = _state.decom;
+				const row = mgr.ownedDecomItems.findIndex(
+					stack => stack.index === decom.index && stack.itemId === decom.itemId
+				);
+				if (row === -1) {
+					list.selected = -1;
+					decomReset();
+				} else {
+					list.selected = row;
+					decomSetItem(mgr.getOwnedDecomStack(row));
+				}
 			}
 			break;
 		}
@@ -524,6 +550,7 @@ function setView() {
 function decomReset() {
 	Object.assign(_state.decom, {
 		itemId: 0,
+		index: -1,
 		name: '',
 		resource: '',
 		ownedCount: 0,
@@ -534,9 +561,23 @@ function decomReset() {
 	});
 }
 
-/** LookupClientItem(itemId).quantity */
-function quantity(itemId) {
-	const item = itemId ? Inventory.getItemById(itemId) : null;
+/**
+ * The inventory stack a decomposition row names, if it still holds that item
+ *
+ * @param {?object} stack - { itemId, index }
+ * @return {?object} the inventory item
+ */
+function stackItem(stack) {
+	if (!stack || !stack.itemId) {
+		return null;
+	}
+	const item = Inventory.getItemByIndex ? Inventory.getItemByIndex(stack.index) : null;
+	return item && item.ITID === stack.itemId ? item : null;
+}
+
+/** The stack's quantity, 0 once it is gone */
+function quantity(stack) {
+	const item = stackItem(stack);
 	return item ? item.count || 1 : 0;
 }
 
@@ -551,11 +592,13 @@ function itemName(itemId) {
 /**
  * UIRune_Decom::SetItem: the item's name, its illustration, what it gives
  *
- * @param {number} itemId
+ * @param {?object} stack - the row's { itemId, index }
  */
-function decomSetItem(itemId) {
+function decomSetItem(stack) {
 	const decom = _state.decom;
-	const owned = quantity(itemId);
+	const itemId = stack ? stack.itemId : 0;
+	const owned = quantity(stack);
+	decom.index = stack ? stack.index : -1;
 	if (decom.itemId !== itemId) {
 		decom.itemId = itemId;
 		decom.name = itemName(itemId);
@@ -565,9 +608,11 @@ function decomSetItem(itemId) {
 		decom.list = RuneSystemManager.getDecomList(itemId, decom.type);
 	}
 	decom.radios = owned !== 0;
+	decom.ownedCount = owned;
 	if (owned) {
-		decom.ownedCount = owned;
 		decomSelectType(decom.type);
+	} else {
+		decom.disabled = true;
 	}
 }
 
@@ -621,7 +666,7 @@ function decompose() {
 		confirm('MSI_RUNESYSTEM_FAILED_ITEMCREATE');
 		return;
 	}
-	const item = Inventory.getItemById(decom.itemId);
+	const item = stackItem(decom);
 	if (item) {
 		sendDecompose(item, decom.type + 1);
 	}
@@ -772,28 +817,34 @@ export function activeHitTest(listId, x, y) {
 }
 
 /**
- * UIRune_Decom::HitTestItem
+ * A disassembly output slot on the page, as UIRune_Decom::Paint lays them out: four a row,
+ * two rows, 54 pixels apart; the slot frame at (x - 1, y - 6), the icon at (x + 7, y)
+ *
+ * @param {number} index - 0..7
+ * @return {{x: number, y: number, w: number, h: number}} the frame, which holds the icon
+ */
+export function decomSlotRect(index) {
+	const x = 216 + (index % 4) * 54;
+	const y = 375 + Math.trunc(index / 4) * 54;
+	return { x: x - 1, y: y - 6, w: 42, h: 42 };
+}
+
+/**
+ * UIRune_Decom::HitTestItem: the slot under the point, the gutters between slots none
  *
  * @return {number} the entry, -1 for none
  */
 export function decomHitTest(list, x, y) {
-	if (!list || x < 211 || x > 411 || y < 354 || y > 446) {
+	if (!list) {
 		return -1;
 	}
-	const offsetX = x - 211;
-	const offsetY = y - 354;
-	let index = Math.trunc(offsetX / 54);
-	if (offsetX % 54 > 38) {
-		return -1;
-	}
-	if (offsetY - 54 <= 0) {
-		if (offsetY > 38) {
-			return -1;
+	for (let index = 0; index < 8 && index < list.length; index++) {
+		const rect = decomSlotRect(index);
+		if (inside(x, y, rect.x, rect.y, rect.w, rect.h)) {
+			return index;
 		}
-	} else {
-		index += 4;
 	}
-	return list.length > index ? index : -1;
+	return -1;
 }
 
 /** The list of the open tab, with the set effects' list on the set page */
@@ -1080,7 +1131,7 @@ RuneSystem.selectItem = function selectItem(index) {
 			break;
 		}
 		case TAB.DECOMPOSE:
-			decomSetItem(mgr.getOwnedDecomItem(index));
+			decomSetItem(mgr.getOwnedDecomStack(index));
 			break;
 	}
 	this.paint();
@@ -1098,11 +1149,34 @@ RuneSystem.onTagClick = function onTagClick(x) {
 	const index = Math.trunc((x - 20) / 27);
 	const tag = RuneSystemManager.getTagByIndex(_state.firstTag + index);
 	if (index < 9 && tag) {
+		const previous = RuneSystemManager.selectTag;
 		RuneSystemManager.setSelectTag(tag.id);
+		if (RuneSystemManager.selectTag !== previous) {
+			clearEpisodeSelection();
+		}
 		sendRequest(REQUEST.TAG_INFO, null, -1);
 		this.refresh();
 	}
 };
+
+/**
+ * Another episode: the set and rune rows and pages were the old episode's, so nothing
+ * stays selected (the highlight and the buttons would name different runes)
+ */
+function clearEpisodeSelection() {
+	[_state.lists[0], _state.lists[1]].forEach(list => {
+		list.selected = -1;
+		list.position = 0;
+	});
+	_state.setInfo.set = null;
+	_state.setInfo.tab = 0;
+	_state.setInfo.lines = [];
+	setRange(_state.setInfo.list, 0, 0, 0);
+	_state.runeInfo.rune = null;
+	if (_state.tab === TAB.RUNESET) {
+		refreshDescription();
+	}
+}
 
 /**
  * UIRuneSet_Info UM_TAB: an inactive set stays on its effects, with a word why
@@ -1515,15 +1589,16 @@ function paintDecomList(ctx, list) {
 	}
 	for (let row = 0; row < list.visible; row++) {
 		const index = list.position + row;
-		const itemId = mgr.getOwnedDecomItem(index);
-		if (!itemId) {
+		const stack = mgr.getOwnedDecomStack(index);
+		if (!stack) {
 			continue;
 		}
+		const itemId = stack.itemId;
 		const y = list.itemHeight * row + 4;
 		drawBitmap(ctx, 0, y, `${RUNE_PATH}list_decom_item_1_${index === list.selected ? 1 : 0}.bmp`);
 		drawBitmap(ctx, 19, y + 5, itemIcon(itemId));
 		drawText(ctx, 57, y + 8, itemName(itemId), 13, 0);
-		drawText(ctx, 58, y + 28, String(quantity(itemId)), 13, 0);
+		drawText(ctx, 58, y + 28, String(quantity(stack)), 13, 0);
 	}
 	drawScrollBar(ctx, list, false);
 }
@@ -1707,23 +1782,23 @@ function paintDecom(ctx) {
 		drawText(ctx, x - 1, 26, decom.name, 13, 0x864d43, true);
 	}
 	drawBitmap(ctx, 200, 329, RUNE_PATH + 'bg_radio2.bmp');
-	let index = 0;
-	for (let y = 375; y < 483; y += 54) {
-		for (let x = 216; x < 432; x += 54, index++) {
-			drawBitmap(ctx, x - 1, y - 6, RUNE_PATH + 'iconslot_yellow.bmp');
-			const entry = decom.list[index];
-			if (!entry) {
-				continue;
-			}
-			drawBitmap(ctx, x + 7, y, itemIcon(entry.itemId));
-			const percent = formatDecomPercent(entry.percent);
-			let width = textWidth(ctx, percent, 12);
-			drawText(ctx, x - width + 35, y + 19, percent, 12, 0xfff7e7);
-			drawText(ctx, x - width + 34, y + 18, percent, 12, 0x875f51);
-			const range = `${entry.minCount} ~ ${entry.maxCount}`;
-			width = textWidth(ctx, range, 12);
-			drawText(ctx, x - Math.trunc(width * 0.5) + 19, y + 35, range, 11, 0x875f51);
+	for (let index = 0; index < 8; index++) {
+		const rect = decomSlotRect(index);
+		const x = rect.x + 1;
+		const y = rect.y + 6;
+		drawBitmap(ctx, rect.x, rect.y, RUNE_PATH + 'iconslot_yellow.bmp');
+		const entry = decom.list[index];
+		if (!entry) {
+			continue;
 		}
+		drawBitmap(ctx, x + 7, y, itemIcon(entry.itemId));
+		const percent = formatDecomPercent(entry.percent);
+		let width = textWidth(ctx, percent, 12);
+		drawText(ctx, x - width + 35, y + 19, percent, 12, 0xfff7e7);
+		drawText(ctx, x - width + 34, y + 18, percent, 12, 0x875f51);
+		const range = `${entry.minCount} ~ ${entry.maxCount}`;
+		width = textWidth(ctx, range, 12);
+		drawText(ctx, x - Math.trunc(width * 0.5) + 19, y + 35, range, 11, 0x875f51);
 	}
 }
 

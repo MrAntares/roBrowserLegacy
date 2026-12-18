@@ -21,7 +21,8 @@ vi.mock('DB/DBManager.js', () => ({
 	default: { getClientMessage: (name, id, fallback) => MESSAGES[name] ?? fallback }
 }));
 vi.mock('Core/Configs.js', () => ({ default: { get: () => false } }));
-vi.mock('Network/PacketVerManager.js', () => ({ default: { value: 20260219 } }));
+const packetVer = { value: 20260219 };
+vi.mock('Network/PacketVerManager.js', () => ({ default: packetVer }));
 vi.mock('Network/NetworkManager.js', () => ({ default: { hookPacket, sendPacket } }));
 vi.mock('UI/UIManager.js', () => ({ default: { showMessageBox } }));
 vi.mock('UI/Components/ChatBox/ChatBox.js', () => ({
@@ -225,6 +226,33 @@ describe('RuneSystemManager tables', () => {
 		expect(RuneSystemManager.getDecomList(1201, 0)).toBe(null);
 	});
 
+	it('loads the tablet without the reward script (clients before 2024-10-16)', async () => {
+		_vm.global.close();
+		const { runeset_reward: _reward, ...base } = LUA;
+		const { ok, vm } = await load(base);
+		_vm = vm;
+		expect(ok).toBe(true);
+		expect(RuneSystemManager.getRuneSet(17, 1).reward[0]).toBe(0);
+		expect(RuneSystemManager.findRune(17, Manager.RUNE_TYPE.RUNE, 11).name).toBe('Glutto');
+	});
+
+	it('decodes names and effects in the language codepage, not the archive one', async () => {
+		_vm.global.close();
+		const getDisplayCharset = RuneSystemManager.getDisplayCharset;
+		RuneSystemManager.getDisplayCharset = () => 'windows-949';
+		const set = {};
+		const functions = RuneSystemManager.luaFunctions();
+		const getRuneSet = RuneSystemManager.getRuneSet;
+		RuneSystemManager.getRuneSet = vi.fn(() => set);
+		set.descriptions = [[], [], [], [], [], []];
+		// 0xB7E9 is the Hangul syllable for rune in Windows-949
+		functions.AddRune_Description(17, 1, 1, new Uint8Array([0xb7, 0xe9]));
+		expect(set.descriptions[0][0]).toBe('\uB8EC');
+		RuneSystemManager.getDisplayCharset = getDisplayCharset;
+		RuneSystemManager.getRuneSet = getRuneSet;
+		_vm = (await load()).vm;
+	});
+
 	it('fails without the files', async () => {
 		_vm.global.close();
 		const { ok, vm } = await load({ runesystem_f: LUA.runesystem_f });
@@ -244,6 +272,9 @@ describe('RuneSystemManager tables', () => {
 		expect(RuneSystemManager.updateOwnedDecomItems()).toBe(2);
 		expect(RuneSystemManager.getOwnedDecomItem(0)).toBe(4097);
 		expect(RuneSystemManager.getOwnedDecomItem(5)).toBe(0);
+		// each row keeps its own stack: the second names inventory index 4
+		expect(RuneSystemManager.getOwnedDecomStack(1)).toEqual({ itemId: 4097, index: 4, count: 1 });
+		expect(RuneSystemManager.getOwnedDecomStack(5)).toBe(null);
 	});
 
 	it('resets the character state on a new map server', () => {
@@ -471,6 +502,28 @@ describe('rune tablet requests and handlers', () => {
 		expect(hooked).toContain(PACKET.ZC.RUNE_UI_TOGGLE);
 		expect(hooked).toContain(PACKET.ZC.RUNESET_REWARD_STEPS);
 		expect(Engine.isSupported()).toBe(true);
+	});
+
+	it('hooks every packet on any first server, and checks the version of the current one', () => {
+		const previous = packetVer.value;
+		packetVer.value = 20220101;
+		hookPacket.mockClear();
+		Engine.default();
+		const handlers = new Map(hookPacket.mock.calls);
+		expect(handlers.has(PACKET.ZC.RUNE_UI_TOGGLE)).toBe(true);
+		expect(handlers.has(PACKET.ZC.RUNESET_REWARD_RESULT)).toBe(true);
+		// still the old server: ignored
+		handlers.get(PACKET.ZC.RUNE_UI_TOGGLE)({ open: 1 });
+		expect(windowMock.open).not.toHaveBeenCalled();
+		// a 2026 server after it: handled
+		packetVer.value = 20260219;
+		handlers.get(PACKET.ZC.RUNE_UI_TOGGLE)({ open: 1 });
+		expect(windowMock.open).toHaveBeenCalled();
+		// runes but not rewards: reward replies ignored
+		packetVer.value = 20240101;
+		handlers.get(PACKET.ZC.RUNESET_REWARD_RESULT)({ result: 3, tagId: 17, runeId: 1, step: 0 });
+		expect(addText).not.toHaveBeenCalled();
+		packetVer.value = previous;
 	});
 });
 

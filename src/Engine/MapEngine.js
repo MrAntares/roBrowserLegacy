@@ -365,9 +365,8 @@ class MapEngine {
 			BattlegroundEngine.init();
 			CameraInfoEngine();
 			ClanEngine();
-			if (isRuneSystemSupported()) {
-				RuneSystemEngine();
-			}
+			// every version: the handlers check the current server's
+			RuneSystemEngine();
 			if (Configs.get('enableCashShop')) {
 				CashShopEngine();
 			}

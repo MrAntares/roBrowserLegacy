@@ -181,13 +181,13 @@ function countItem(itemId) {
 	return item ? item.count || 1 : 0;
 }
 
-/** GetInventoryItemAt(i) for every item */
-function inventoryItemIds() {
-	return (Inventory.list || []).map(item => item.ITID);
+/** GetInventoryItemAt(i) for every item: each stack with its inventory index */
+function inventoryStacks() {
+	return (Inventory.list || []).map(item => ({ itemId: item.ITID, index: item.index, count: item.count || 1 }));
 }
 
 RuneSystemManager.countItem = countItem;
-RuneSystemManager.inventoryItemIds = inventoryItemIds;
+RuneSystemManager.inventoryStacks = inventoryStacks;
 
 /**
  * CRuneSystemMgr::SendRequest

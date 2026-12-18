@@ -24,6 +24,7 @@ import {
 	notice,
 	confirm,
 	hasRewards,
+	isSupported,
 	sendRequest,
 	sendWindowState
 } from './RuneSystemRequest.js';
@@ -234,22 +235,33 @@ export function onRewardResult(pkt) {
 }
 
 /**
- * Hook the packets, load the tables
+ * A handler that runs only while the current server's client version has the feature:
+ * the map engine hooks once per page, and another server can have another version
+ *
+ * @param {function(): boolean} supported
+ * @param {function(object)} handler
+ * @return {function(object)}
+ */
+function when(supported, handler) {
+	return pkt => (supported() ? handler(pkt) : undefined);
+}
+
+/**
+ * Hook the packets, whatever the first server's version: each checks the current one
  */
 export default function RuneSystemEngine() {
-	Network.hookPacket(PACKET.ZC.RUNE_ACTIVATION_LIST, onActivationList);
-	Network.hookPacket(PACKET.ZC.RUNESET_GRADE_LIST, onGradeList);
-	Network.hookPacket(PACKET.ZC.RUNE_ACTIVATE_RESULT, onRuneActivateResult);
-	Network.hookPacket(PACKET.ZC.RUNESET_ACTIVATE_RESULT, onRuneSetResult);
-	Network.hookPacket(PACKET.ZC.RUNESET_UPGRADE_RESULT, onRuneSetResult);
-	Network.hookPacket(PACKET.ZC.RUNESET_CURRENT, onCurrent);
-	Network.hookPacket(PACKET.ZC.RUNESET_CURRENT_WITH_GRADE, onCurrentWithGrade);
-	Network.hookPacket(PACKET.ZC.RUNESET_EQUIP_RESULT, onEquipResult);
-	Network.hookPacket(PACKET.ZC.RUNE_DECOMPOSE_RESULT, onDecomposeResult);
-	Network.hookPacket(PACKET.ZC.RUNE_UI_TOGGLE, onToggle);
-	Network.hookPacket(PACKET.ZC.RUNE_UI_OPEN_REQUEST, onOpenRequest);
-	if (hasRewards()) {
-		Network.hookPacket(PACKET.ZC.RUNESET_REWARD_STEPS, onRewardSteps);
-		Network.hookPacket(PACKET.ZC.RUNESET_REWARD_RESULT, onRewardResult);
-	}
+	const hook = (packet, handler) => Network.hookPacket(packet, when(isSupported, handler));
+	hook(PACKET.ZC.RUNE_ACTIVATION_LIST, onActivationList);
+	hook(PACKET.ZC.RUNESET_GRADE_LIST, onGradeList);
+	hook(PACKET.ZC.RUNE_ACTIVATE_RESULT, onRuneActivateResult);
+	hook(PACKET.ZC.RUNESET_ACTIVATE_RESULT, onRuneSetResult);
+	hook(PACKET.ZC.RUNESET_UPGRADE_RESULT, onRuneSetResult);
+	hook(PACKET.ZC.RUNESET_CURRENT, onCurrent);
+	hook(PACKET.ZC.RUNESET_CURRENT_WITH_GRADE, onCurrentWithGrade);
+	hook(PACKET.ZC.RUNESET_EQUIP_RESULT, onEquipResult);
+	hook(PACKET.ZC.RUNE_DECOMPOSE_RESULT, onDecomposeResult);
+	hook(PACKET.ZC.RUNE_UI_TOGGLE, onToggle);
+	hook(PACKET.ZC.RUNE_UI_OPEN_REQUEST, onOpenRequest);
+	Network.hookPacket(PACKET.ZC.RUNESET_REWARD_STEPS, when(hasRewards, onRewardSteps));
+	Network.hookPacket(PACKET.ZC.RUNESET_REWARD_RESULT, when(hasRewards, onRewardResult));
 }

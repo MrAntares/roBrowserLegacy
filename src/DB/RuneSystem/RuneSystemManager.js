@@ -24,9 +24,11 @@ export const RUNE_FILES = [
 	'rune_desc',
 	'runeset_info',
 	'runeset_desc',
-	'runesystem_f',
-	'runeset_reward'
+	'runesystem_f'
 ];
+
+/** The collection rewards (clients from 2024-10-16): the tablet works without them */
+export const REWARD_FILE = 'runeset_reward';
 
 /** LoadDefaultTag reads GetDefultTag() from this one */
 export const INFO_FILE = 'runesystemInfo';
@@ -56,6 +58,23 @@ function luaString(value) {
 		return '';
 	}
 	return typeof value === 'string' ? value : TextEncoding.decode(value);
+}
+
+/**
+ * Text players read (tag and rune names, set effects): bytes in the language's
+ * codepage (DB.userCharpage), not the archive's, which stays for file names
+ *
+ * @param {*} value
+ * @return {string}
+ */
+function luaText(value) {
+	if (value === undefined || value === null) {
+		return '';
+	}
+	if (typeof value === 'string') {
+		return value;
+	}
+	return TextEncoding.decode(value, RuneSystemManager.getDisplayCharset() || null);
 }
 
 /** static_cast<int>(lua_tonumber) */
@@ -252,11 +271,18 @@ const RuneSystemManager = {
 	countItem: () => 0,
 
 	/**
-	 * The item ids in the inventory, one per stack (GetInventoryItemAt), set by the map engine
+	 * The inventory's stacks (GetInventoryItemAt), set by the map engine
 	 *
-	 * @return {Array<number>}
+	 * @return {Array<{itemId: number, index: number, count: number}>}
 	 */
-	inventoryItemIds: () => []
+	inventoryStacks: () => [],
+
+	/**
+	 * The language's codepage for display text, set by DBServices (getUserCharpage)
+	 *
+	 * @return {?string}
+	 */
+	getDisplayCharset: () => null
 };
 
 /** AddRune */
@@ -329,7 +355,7 @@ RuneSystemManager.luaFunctions = function luaFunctions() {
 			return ok();
 		},
 		AddTag: (tagId, name) => {
-			this.insertTag(luaInt(tagId), luaString(name));
+			this.insertTag(luaInt(tagId), luaText(name));
 			return ok();
 		},
 		SetRuneSysteminfo: tagId => {
@@ -367,7 +393,7 @@ RuneSystemManager.luaFunctions = function luaFunctions() {
 		SetRune_DisplayName: (tagId, type, id, name) => {
 			const rune = this.findRune(luaInt(tagId), luaInt(type) - 1, luaInt(id));
 			if (rune) {
-				rune.name = luaString(name);
+				rune.name = luaText(name);
 			}
 			return ok();
 		},
@@ -375,7 +401,7 @@ RuneSystemManager.luaFunctions = function luaFunctions() {
 			const set = this.getRuneSet(luaInt(tagId), luaInt(id));
 			const line = luaInt(index) - 1;
 			if (set && line >= 0 && line <= 5) {
-				set.descriptions[line].push(luaString(text));
+				set.descriptions[line].push(luaText(text));
 			}
 			return ok();
 		},
@@ -449,6 +475,7 @@ RuneSystemManager._run = async function run(vm) {
 	if (files.some(file => !file)) {
 		return false;
 	}
+	const reward = await loadRuneFile(REWARD_FILE);
 	const info = await loadRuneFile(INFO_FILE);
 	vm = vm || (await createVm());
 	this.tables = newState();
@@ -471,14 +498,28 @@ RuneSystemManager._run = async function run(vm) {
 			mounted.push(path);
 			await vm.doFile(path);
 		}
+		if (reward) {
+			const path = 'rune_' + REWARD_FILE + '.lub';
+			vm.mountFile(path, reward);
+			mounted.push(path);
+			await vm.doFile(path);
+		}
 		const main = luaString(
 			await vm.doString('local ok, msg = main_rune() return tostring(ok) .. ":" .. tostring(msg)')
 		);
-		const reward = luaString(
-			await vm.doString('local ok, msg = main_runeset_reward() return tostring(ok) .. ":" .. tostring(msg)')
-		);
-		if (!/^true/.test(main) || !/^true/.test(reward)) {
-			console.error('[RuneSystem] main_rune', main, 'main_runeset_reward', reward);
+		if (!/^true/.test(main)) {
+			console.error('[RuneSystem] main_rune', main);
+		}
+		if (reward) {
+			const result = luaString(
+				await vm.doString(
+					'if not main_runeset_reward then return "true:none" end ' +
+						'local ok, msg = main_runeset_reward() return tostring(ok) .. ":" .. tostring(msg)'
+				)
+			);
+			if (!/^true/.test(result)) {
+				console.error('[RuneSystem] main_runeset_reward', result);
+			}
 		}
 		this.tables.tags.sort((a, b) => a.id - b.id);
 		// LoadDefaultTag: runesystemInfo dofile()s runesystemid, already loaded here
@@ -681,14 +722,21 @@ RuneSystemManager.getDecomList = function getDecomList(itemId, which) {
 	return this.tables.decomTypes.get(which === 0 ? types.first : types.second) || null;
 };
 
-/** UpdateOwnedDecomItems: the inventory's items that can be decomposed, one per stack */
+/** UpdateOwnedDecomItems: the inventory's stacks that can be decomposed, one row per stack */
 RuneSystemManager.updateOwnedDecomItems = function updateOwnedDecomItems() {
-	this.ownedDecomItems = this.inventoryItemIds().filter(id => this.tables.itemDecoms.has(id));
+	this.ownedDecomItems = this.inventoryStacks().filter(stack => this.tables.itemDecoms.has(stack.itemId));
 	return this.ownedDecomItems.length;
 };
 
+/** The row's item id, 0 past the end */
 RuneSystemManager.getOwnedDecomItem = function getOwnedDecomItem(index) {
-	return this.ownedDecomItems[index] || 0;
+	const stack = this.ownedDecomItems[index];
+	return stack ? stack.itemId : 0;
+};
+
+/** The row's stack { itemId, index, count }: its inventory index is what the request names */
+RuneSystemManager.getOwnedDecomStack = function getOwnedDecomStack(index) {
+	return this.ownedDecomItems[index] || null;
 };
 
 /**
