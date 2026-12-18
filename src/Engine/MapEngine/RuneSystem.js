@@ -97,6 +97,11 @@ export function onGradeList(pkt) {
 		}
 		mgr.updateActiveCount(tag, RUNE_TYPE.SET);
 		tag.locked = true;
+		if (mgr.curRuneSet && mgr.curRuneSet.tagId === pkt.tagId) {
+			// get(264) reads the equipped set's grade when a script runs: the grade learnt here, without running
+			// it again (the client refreshes neither here nor in ReceiveRuneActivation)
+			syncEquipmentRuneSet();
+		}
 		RuneSystem.refresh();
 	});
 }

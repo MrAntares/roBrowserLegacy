@@ -22,7 +22,8 @@ const {
 	createTriangle,
 	pendingTriangles,
 	flush,
-	submitOverUI
+	submitOverUI,
+	flushOverUI
 } = await import('Renderer/Effects/RagEffect/PrimRenderQueue.js');
 const { default: RagEffectRenderer } = await import('Renderer/Effects/RagEffect/RagEffectRenderer.js');
 const { EF } = await import('Renderer/Effects/RagEffect/RagEffectData.js');
@@ -218,6 +219,35 @@ describe('PrimRenderQueue queues (CRenderer::Submit, CRendererDX9::DrawQueues)',
 		submitTriangle(triangle(0.1), 0x1 | 0x200);
 		const counts = Object.fromEntries(Object.entries(pendingTriangles()).map(([name, list]) => [name, list.length]));
 		expect(counts.noDepthAlpha).toBe(1);
+	});
+
+	it('draws what lies over the windows off screen, then gives the frame back its framebuffer', () => {
+		const { context, draws } = recordingContext();
+		const scene = { name: 'PostProcess scene' };
+		const bound = [];
+		Object.assign(context, {
+			FRAMEBUFFER_BINDING: 'fb',
+			VIEWPORT: 'viewport',
+			drawingBufferWidth: 800,
+			drawingBufferHeight: 600,
+			getParameter: what => (what === 'fb' ? scene : [0, 0, 800, 600]),
+			createFramebuffer: () => ({ name: 'overlay' }),
+			framebufferTexture2D() {},
+			bindFramebuffer: (target, framebuffer) => bound.push(framebuffer),
+			viewport() {},
+			clearColor() {},
+			clear() {},
+			readPixels() {},
+			blendFuncSeparate() {},
+			depthFunc() {},
+			colorMask() {}
+		});
+		initQueue(context);
+		registerTexture('white.tga', { width: 1, height: 1, pixels: new Uint8Array(4) });
+		submitOverUI(() => submitTriangle(triangle(0.1), 0x1 | 0x200));
+		flushOverUI(context, screen);
+		expect(draws).toHaveLength(1);
+		expect(bound.at(-1)).toBe(scene);
 	});
 
 	it('draws the alpha queue once, fogged, far to near, without depth writes', () => {

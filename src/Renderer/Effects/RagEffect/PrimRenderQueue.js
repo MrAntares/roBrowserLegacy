@@ -747,8 +747,10 @@ export function flushOverUI(gl, screen) {
 		hideOverlay();
 		return;
 	}
-	const target = overlayTarget(gl);
+	// the frame may be going to PostProcess's scene framebuffer: draw the late layers back there after
+	const previousFramebuffer = gl.getParameter(gl.FRAMEBUFFER_BINDING);
 	const previousViewport = gl.getParameter(gl.VIEWPORT);
+	const target = overlayTarget(gl);
 	gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
 	gl.viewport(0, 0, target.width, target.height);
 	gl.clearColor(0, 0, 0, 0);
@@ -792,7 +794,7 @@ export function flushOverUI(gl, screen) {
 	drawQueue(gl, q.noDepthCustom, { custom: true, write: false, nearAlpha: true, overUI: true, fog: false });
 
 	presentOverlay(gl);
-	gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+	gl.bindFramebuffer(gl.FRAMEBUFFER, previousFramebuffer);
 	gl.viewport(previousViewport[0], previousViewport[1], previousViewport[2], previousViewport[3]);
 	gl.enable(gl.DEPTH_TEST);
 	gl.depthMask(true);

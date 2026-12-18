@@ -506,6 +506,17 @@ describe('rune tablet requests and handlers', () => {
 		expect(equipmentProperties.setRuneSet).toHaveBeenLastCalledWith(0, 0, 0, false);
 	});
 
+	it('gives it the grade the tag brings, without running the script again', async () => {
+		// the short packet: no grade, no slot count, before the tag is known
+		await Engine.onEquipResult({ result: 0, tagId: 17, runeId: 1 });
+		expect(equipmentProperties.setRuneSet).toHaveBeenLastCalledWith(1, 0, 0, false);
+		await Engine.onGradeList({ tagId: 17, sets: [{ id: 1, grade: 3, gradeLevel: 0 }] });
+		expect(equipmentProperties.setRuneSet).toHaveBeenLastCalledWith(1, 0, 3, false);
+		equipmentProperties.setRuneSet.mockClear();
+		await Engine.onGradeList({ tagId: 18, sets: [] });
+		expect(equipmentProperties.setRuneSet).not.toHaveBeenCalled();
+	});
+
 	it('opens and closes the window as the server says', () => {
 		Engine.onToggle({ open: 1 });
 		expect(windowMock.open).toHaveBeenCalled();
