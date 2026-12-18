@@ -479477,6 +479477,11 @@ function onSkillScale(pkt) {
 		});
 	}
 	effect.expireTime = timeGetTime() + pkt.duration;
+	const params = effect.ownerRenderer && effect.ownerRenderer._Params;
+	if (params && params.Inst) {
+		params.Inst.duration = pkt.duration;
+		params.Inst.endTick = Date.now() + pkt.duration;
+	}
 }
 /**
 * Millennium Shield visual effect
