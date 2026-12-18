@@ -66,17 +66,18 @@ NpcBox.init = function init() {
 	if (content) {
 		content.addEventListener('mousedown', e => e.stopImmediatePropagation());
 		// UITagTextViewer scrolls 30px a wheel step, and only while the
-		// dialog has its Next or Close button
+		// dialog has its Next or Close button. Capture and stop the shared
+		// scrollbar's own wheel listener on this element
 		content.addEventListener(
 			'wheel',
 			e => {
 				e.preventDefault();
-				e.stopPropagation();
+				e.stopImmediatePropagation();
 				if (_isVisible(root.querySelector('.next')) || _isVisible(root.querySelector('.close'))) {
 					content.scrollTop += e.deltaY > 0 ? 30 : -30;
 				}
 			},
-			{ passive: false }
+			{ passive: false, capture: true }
 		);
 	}
 
@@ -84,6 +85,14 @@ NpcBox.init = function init() {
 	root.addEventListener('click', onLinkClick);
 
 	this.draggable();
+
+	// Only a position the player dragged it to is kept: Item Reform moves
+	// the dialog with the pointer, and that must not be saved
+	const grab = () => {
+		_grabbed = true;
+	};
+	this._host.addEventListener('mousedown', grab, true);
+	this._host.addEventListener('touchstart', grab, { capture: true, passive: true });
 };
 
 /**
@@ -94,6 +103,7 @@ NpcBox.init = function init() {
  */
 const _preferences = Preferences.get('NpcBox', { x: null, y: null }, 1.0);
 let _placed = '';
+let _grabbed = false;
 
 NpcBox.onAppend = function onAppend() {
 	// append() runs again for each message: place it only when it opens
@@ -110,12 +120,13 @@ NpcBox.onRemove = function onRemove() {
 	// StoreInfo, once the player has moved it
 	const x = parseInt(this._host.style.left, 10);
 	const y = parseInt(this._host.style.top, 10);
-	if (_placed && `${x},${y}` !== _placed) {
+	if (_placed && _grabbed && `${x},${y}` !== _placed) {
 		_preferences.x = x;
 		_preferences.y = y;
 		_preferences.save();
 	}
 	_placed = '';
+	_grabbed = false;
 
 	const root = NpcBox.getRoot();
 

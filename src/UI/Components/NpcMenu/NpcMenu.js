@@ -86,15 +86,16 @@ NpcMenu.init = function init() {
 			e.stopImmediatePropagation();
 		});
 
-		// UIListBox::OnWheel: three rows a step
+		// UIListBox::OnWheel: three rows a step. Capture and stop the shared
+		// scrollbar's own wheel listener on this element
 		content.addEventListener(
 			'wheel',
 			e => {
 				e.preventDefault();
-				e.stopPropagation();
+				e.stopImmediatePropagation();
 				content.scrollTop += (e.deltaY > 0 ? 3 : -3) * 16;
 			},
-			{ passive: false }
+			{ passive: false, capture: true }
 		);
 
 		content.addEventListener('dblclick', e => {
