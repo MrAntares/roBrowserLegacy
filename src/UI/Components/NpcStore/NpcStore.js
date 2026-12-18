@@ -1148,18 +1148,24 @@ function onDrop(event) {
 		return false;
 	}
 
-	if (data.type !== 'item' || data.from !== 'NpcStore' || data.container === this.className) {
+	const target = windowKey(this);
+	if (
+		data.type !== 'item' ||
+		data.from !== 'NpcStore' ||
+		!WINDOW_KEYS.includes(data.container) ||
+		data.container === target
+	) {
 		return false;
 	}
 
 	const root = NpcStore.getRoot();
+	const from = root.querySelector('.' + data.container + ' .content');
+	const to = this.querySelector('.content');
+	if (!from || !to) {
+		return false;
+	}
 
-	requestMoveItem(
-		data.index,
-		root.querySelector('.' + data.container + ' .content'),
-		this.querySelector('.content'),
-		this.className.indexOf('OutputWindow') !== -1
-	);
+	requestMoveItem(data.index, from, to, target === 'OutputWindow');
 
 	return false;
 }
@@ -1259,22 +1265,21 @@ function onScroll(event) {
 }
 
 /**
+ * The windows an item moves between, named by a class each always carries
+ * (the market style class is added next to InputWindow, so className is not a key)
+ */
+const WINDOW_KEYS = ['InputWindow', 'OutputWindow', 'AvailableItemsWindow'];
+
+function windowKey(element) {
+	const win = element.closest('.InputWindow, .OutputWindow, .AvailableItemsWindow');
+	return win ? WINDOW_KEYS.find(key => win.classList.contains(key)) : undefined;
+}
+
+/**
  * Start dragging an item
  */
 function onDragStart(event) {
-	const root = NpcStore.getRoot();
-	const InputWindow = root.querySelector('.InputWindow');
-	const OutputWindow = root.querySelector('.OutputWindow');
-	const AvailableItemsWindow = root.querySelector('.AvailableItemsWindow');
-
-	let container;
-	if (InputWindow.contains(this)) {
-		container = InputWindow.className;
-	} else if (AvailableItemsWindow.contains(this)) {
-		container = AvailableItemsWindow.className;
-	} else {
-		container = OutputWindow.className;
-	}
+	const container = windowKey(this);
 
 	const img = new Image();
 	const bgImage = this.firstChild.style.backgroundImage;

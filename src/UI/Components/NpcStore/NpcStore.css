@@ -141,13 +141,17 @@
 #NpcStore .content .item .amount.wide {
 	left: 4px;
 }
-#NpcStore .content .item .amountBuying {
+/* Buying stores: "%d ea." ends where "  100,000,000Z" (81px) would start before
+   width - 18, so the price never runs into it (UIMerchantItemShopWnd::Paint) */
+#NpcStore .content .item .amount.amountBuying {
 	position: absolute;
 	white-space: nowrap;
 	top: 12px;
-	left: 160px;
+	left: auto;
+	font-size: 12px;
+	right: calc(100% - 141px);
 	line-height: 16px;
-	text-align: left;
+	text-align: right;
 	text-shadow: -1px -1px white;
 	color: red;
 }
