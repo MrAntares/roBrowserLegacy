@@ -147,16 +147,30 @@ function loadSprite(emotion, callback) {
 		entry = { data: null, waiting: [] };
 		_sprites.set(key, entry);
 		const path = file => 'data/sprite/' + file.replace(/\\/g, '/');
-		Client.getFiles([path(emotion.spr), path(emotion.act)], (spr, act) => {
-			try {
-				entry.data = { spr: new Sprite(spr), act: new Action(act) };
-			} catch (error) {
-				console.error('[CashEmotion] ' + error.message);
-				entry.waiting.length = 0;
-				return;
-			}
-			entry.waiting.splice(0).forEach(fn => fn(entry.data));
-		});
+		const fail = error => {
+			console.error('[CashEmotion] ' + (error && error.message ? error.message : error));
+			entry.waiting.length = 0;
+		};
+		// raw bytes in their own cache: the same files over an actor are the renderer's decoded
+		// sprite and action (Client.loadFile), which must not meet these
+		Client.getRawFile(
+			path(emotion.spr),
+			spr =>
+				Client.getRawFile(
+					path(emotion.act),
+					act => {
+						try {
+							entry.data = { spr: new Sprite(spr), act: new Action(act) };
+						} catch (error) {
+							fail(error);
+							return;
+						}
+						entry.waiting.splice(0).forEach(fn => fn(entry.data));
+					},
+					fail
+				),
+			fail
+		);
 	}
 	if (entry.data) {
 		callback(entry.data);
@@ -230,8 +244,8 @@ export function registerEmotion(packId, emotionId) {
 		const input = ShortCuts.getRoot().querySelector('.input_macro_focus');
 		if (input) {
 			input.value = name;
+			return true;
 		}
-		return true;
 	}
 	const chat = ChatBox.ui && ChatBox.ui.find('.input .message');
 	if (chat && chat.length) {
@@ -638,7 +652,7 @@ CashEmotionList.buy = function buy() {
 		return;
 	}
 	const text = free ? formatMessage(format, title) : formatMessage(format, title, price);
-	UIManager.showPromptBox(text, 'ok', 'cancel', () => sendBuyRequest(CashEmotionManager.selectedPackId));
+	UIManager.showPromptBox(text, 'ok', 'cancel', () => sendBuyRequest(packId));
 };
 
 // ─── Lists ──────────────────────────────────────────────

@@ -452,15 +452,16 @@ CashEmotionManager.setServerTimeZone = function setServerTimeZone(serverBias) {
 	if (serverBias === undefined) {
 		return;
 	}
-	const localBias = -new Date().getTimezoneOffset();
-	const offset = (serverBias - localBias) * 60;
-	this.serverTimezoneOffset = offset;
+	// each date is a local midnight: shift it by the browser's offset on that date (not today's,
+	// which differs across a daylight saving change), so it becomes midnight in the server's zone
+	const shift = time => (serverBias + new Date(time * 1000).getTimezoneOffset()) * 60;
+	this.serverTimezoneOffset = (serverBias + new Date().getTimezoneOffset()) * 60;
 	this.tables.packs.forEach(pack => {
 		if (pack.originalStartTime) {
-			pack.startTime = pack.originalStartTime - offset;
+			pack.startTime = pack.originalStartTime - shift(pack.originalStartTime);
 		}
 		if (pack.originalEndTime) {
-			pack.endTime = pack.originalEndTime - offset;
+			pack.endTime = pack.originalEndTime - shift(pack.originalEndTime);
 		}
 	});
 };

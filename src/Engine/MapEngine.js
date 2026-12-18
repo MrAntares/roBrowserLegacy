@@ -129,10 +129,7 @@ import CashShopEngine from './MapEngine/CashShop.js';
 import BankEngine from './MapEngine/Bank.js';
 import EntryQueueEngine from './MapEngine/EntryQueue.js';
 import AchievementEngine from './MapEngine/Achievement.js';
-import CashEmotionEngine, {
-	isSupported as isCashEmotionSupported,
-	onEmotionShown as onCashEmotionShown
-} from './MapEngine/CashEmotion.js';
+import CashEmotionEngine, { onEmotionShown as onCashEmotionShown } from './MapEngine/CashEmotion.js';
 import CashEmotionList from 'UI/Components/CashEmotionList/CashEmotionList.js';
 import MovementController from './MapEngine/MovementController.js';
 import ChatRoom from 'UI/Components/ChatRoom/ChatRoom.js';
@@ -361,9 +358,7 @@ class MapEngine {
 			BattlegroundEngine.init();
 			CameraInfoEngine();
 			ClanEngine();
-			if (isCashEmotionSupported()) {
-				CashEmotionEngine();
-			}
+			CashEmotionEngine();
 			if (Configs.get('enableCashShop')) {
 				CashShopEngine();
 			}

@@ -310,6 +310,9 @@ function onPurchaseResult(pkt) {
 function onEmotionList(pkt) {
 	CashEmotionManager.setServerTime(pkt.serverTime);
 	CashEmotionManager.setServerTimeZone(pkt.timeZone);
+	// the list is the character's whole set of packs, not additions to the last one
+	CashEmotionManager.ownedPacks = [];
+	CashEmotionManager.expiry = new Map();
 	pkt.packList.forEach(entry => {
 		CashEmotionManager.setOwnedPack(entry.packID, entry.hasExpireTime ? entry.expireTime : 0);
 	});
@@ -320,16 +323,39 @@ function onEmotionList(pkt) {
 }
 
 /**
- * Hook the packets
+ * A character enters the game: the last character's packs and request are forgotten (the
+ * loaded client data stays)
  */
-export default function CashEmotionEngine() {
+export function resetSession() {
 	CashEmotionManager.clearOwnedPacks();
 	resetRequest();
-	Network.hookPacket(PACKET.ZC.EMOTION_SUCCESS, onCashEmotion);
-	Network.hookPacket(PACKET.ZC.EMOTION_FAIL, onUseResult);
-	Network.hookPacket(PACKET.ZC.EMOTION_ACQUIRE, onAcquire);
-	Network.hookPacket(PACKET.ZC.EMOTION_PURCHASE_RESULT, onPurchaseResult);
-	Network.hookPacket(PACKET.ZC.EMOTION_LIST, onEmotionList);
+}
+
+/**
+ * A handler that runs only while the current server's client has the emotion packs
+ *
+ * @param {function} handler
+ * @return {function}
+ */
+function whenSupported(handler) {
+	return pkt => {
+		if (isSupported()) {
+			handler(pkt);
+		}
+	};
+}
+
+/**
+ * Hook the packets, once per page whatever the first server's version: a later server
+ * may be a newer one
+ */
+export default function CashEmotionEngine() {
+	resetSession();
+	Network.hookPacket(PACKET.ZC.EMOTION_SUCCESS, whenSupported(onCashEmotion));
+	Network.hookPacket(PACKET.ZC.EMOTION_FAIL, whenSupported(onUseResult));
+	Network.hookPacket(PACKET.ZC.EMOTION_ACQUIRE, whenSupported(onAcquire));
+	Network.hookPacket(PACKET.ZC.EMOTION_PURCHASE_RESULT, whenSupported(onPurchaseResult));
+	Network.hookPacket(PACKET.ZC.EMOTION_LIST, whenSupported(onEmotionList));
 }
 
 export const _private = { onCashEmotion, onUseResult, onAcquire, onPurchaseResult, onEmotionList, state };

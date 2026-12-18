@@ -244,6 +244,33 @@ describe('CashEmotionManager (CCashEmotionMgr)', () => {
 		expect(CashEmotionManager.expiry.size).toBe(0);
 	});
 
+	it("puts a sale date at midnight in the server's zone, whatever the browser's offset on that date", () => {
+		CashEmotionManager.setServerTimeZone(540);
+		const pack = CashEmotionManager.getPack(2);
+		expect(pack.startTime).toBe(Date.UTC(2023, 7, 29) / 1000 - 540 * 60);
+		expect(pack.endTime).toBe(Date.UTC(2099, 11, 31) / 1000 - 540 * 60);
+		CashEmotionManager.setServerTimeZone(-300);
+		expect(pack.startTime).toBe(Date.UTC(2023, 7, 29) / 1000 + 300 * 60);
+	});
+
+	it('uses the browser offset of each sale date, not of today, across daylight saving', () => {
+		// a browser at UTC+1 in winter and UTC+2 in summer, logged in on a winter day
+		vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 0, 15) });
+		vi.spyOn(Date.prototype, 'getTimezoneOffset').mockImplementation(function () {
+			const month = this.getUTCMonth();
+			return month >= 3 && month <= 9 ? -120 : -60;
+		});
+		try {
+			const pack = CashEmotionManager.getPack(2);
+			// InsertPackInfo's local midnight of 2023-08-29 in that browser
+			pack.originalStartTime = Date.UTC(2023, 7, 29) / 1000 - 120 * 60;
+			CashEmotionManager.setServerTimeZone(540);
+			expect(pack.startTime).toBe(Date.UTC(2023, 7, 29) / 1000 - 540 * 60);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it('reads the sale window as the client does (IsAvailable)', () => {
 		expect(isPackAvailable({ startTime: 0, endTime: 0 }, 5)).toBe(true);
 		expect(isPackAvailable({ startTime: 10, endTime: 0 }, 5)).toBe(false);
@@ -415,6 +442,44 @@ describe('emotion pack packets', () => {
 		expect(CashEmotionManager.getServerTime(now)).toBe(now - 30 - 3);
 		expect(window.refreshPackLists).toHaveBeenCalled();
 		Engine.setWindow(null);
+	});
+
+	it('takes each ZC_CASH_EMOTION_LIST as the whole set of owned packs', () => {
+		const now = Math.trunc(Date.now() / 1000);
+		const list = packList => ({ serverTime: now, timeZone: undefined, packList });
+		Engine._private.onEmotionList(list([{ packID: 1, hasExpireTime: 1, expireTime: now + 86400 }]));
+		expect(CashEmotionManager.isOwnedPack(1)).toBe(true);
+		Engine._private.onEmotionList(list([]));
+		expect(CashEmotionManager.isOwnedPack(1)).toBe(false);
+		expect(CashEmotionManager.expiry.size).toBe(0);
+		expect(CashEmotionManager.unownedPacks).toContain(1);
+	});
+
+	it("forgets the last character's packs when another enters (resetSession)", () => {
+		CashEmotionManager.setOwnedPack(1, 0);
+		CashEmotionManager.selectedPackId = 2;
+		Engine.resetSession();
+		expect(CashEmotionManager.isOwnedPack(1)).toBe(false);
+		expect(CashEmotionManager.selectedPackId).toBe(-1);
+		expect(CashEmotionManager.loaded).toBe(true);
+	});
+
+	it('hooks its packets whatever the first version, and handles them only on supported clients', async () => {
+		const Network = (await import('Network/NetworkManager.js')).default;
+		const PACKETVER = (await import('Network/PacketVerManager.js')).default;
+		const before = PACKETVER.value;
+		vi.spyOn(console, 'log').mockImplementation(() => {});
+		Network.hookPacket.mockClear();
+		PACKETVER.value = 20200101;
+		Engine.default();
+		const handler = Network.hookPacket.mock.calls.find(([struct]) => struct === PACKET.ZC.EMOTION_LIST)[1];
+		const pkt = { serverTime: 0, timeZone: undefined, packList: [{ packID: 1, hasExpireTime: 0, expireTime: 0 }] };
+		handler(pkt);
+		expect(CashEmotionManager.isOwnedPack(1)).toBe(false);
+		PACKETVER.value = Engine.MIN_PACKETVER;
+		handler(pkt);
+		expect(CashEmotionManager.isOwnedPack(1)).toBe(true);
+		PACKETVER.value = before;
 	});
 
 	it('says why a purchase failed, and owns what was bought', () => {
