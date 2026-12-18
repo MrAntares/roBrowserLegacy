@@ -59,7 +59,8 @@ export function toEntry(item) {
 		type: item.type,
 		value: stock,
 		unlimited: stock === -1,
-		factor: item.weight,
+		// The client keeps weights in whole units: the packet's tenths / 10, truncated
+		factor: Math.trunc(item.weight / 10),
 		price: item.price,
 		refine: item.RefiningLevel || 0,
 		viewSprite: item.viewSprite,
@@ -241,8 +242,11 @@ export class ExpandedBarterCart {
 			return { ok: false, message: { id: MSI.EXCHANGE_ITEM_CNT, value: MAX_EXCHANGE_COUNT } };
 		}
 
+		// In whole units, as the client keeps them (SP_WEIGHT / 10): an item under 1 weighs 0
+		// and skips the check
 		if (item.factor > 0) {
-			const remaining = player.maxWeight - player.weight - this.weight();
+			const available = Math.trunc(player.maxWeight / 10) - Math.trunc(player.weight / 10);
+			const remaining = available - this.weight();
 			if (Math.trunc(Math.trunc(remaining) / item.factor) < count) {
 				return { ok: false, message: { id: MSI.OVER_WEIGHT } };
 			}
