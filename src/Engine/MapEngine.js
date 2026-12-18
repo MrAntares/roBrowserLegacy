@@ -719,6 +719,10 @@ function onMapChange(pkt) {
 	BattlegroundEngine.onMapChange();
 	// a new world: not party-restricted until ZC_NOTIFY_MAPPROPERTY2 says so (CWorld's constructor)
 	Session.mapState.partyRestricted = false;
+	// nor a PK, siege or event PvP world until the map properties say so (CWorld's constructor)
+	Session.mapState.isPKZone = false;
+	Session.mapState.isSiegeMode = false;
+	Session.mapState.isEventPVPMode = false;
 	MapRenderer.onLoad = () => {
 		Session.Entity.set({
 			PosDir: [pkt.xPos, pkt.yPos, 0],
