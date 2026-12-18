@@ -1,0 +1,122 @@
+/*
+ * UIMessageBox: 280x120, drawn by its Paint (DrawTitleBar, then
+ * DrawPanelBackground(17)) with the text box and buttons Configure adds.
+ */
+:host {
+	top: 0;
+	left: 0;
+}
+
+#MessageBox {
+	position: relative;
+	width: 280px;
+	height: 120px;
+	/* "Gulim" text, which an English client draws in Arial */
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	font-weight: normal;
+	color: black;
+	user-select: none;
+	overflow: hidden;
+}
+
+/* DrawPanelBackground: palette (2, 2), white, inside a palette (14, 6) outline, 0xCECECE */
+#MessageBox .body {
+	position: absolute;
+	left: 0;
+	top: 17px;
+	right: 0;
+	bottom: 0;
+	background: white;
+	border: 1px solid #cecece;
+	border-top: none;
+	border-radius: 0 0 3px 3px;
+	box-sizing: border-box;
+}
+
+/* DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+#MessageBox .titlebar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	height: 17px;
+}
+#MessageBox .titlebar .piece {
+	position: absolute;
+	top: 0;
+	width: 12px;
+	height: 17px;
+}
+#MessageBox .titlebar .left {
+	left: 0;
+}
+#MessageBox .titlebar .mid {
+	left: 12px;
+	right: 12px;
+	width: auto;
+}
+#MessageBox .titlebar .mid ui-image {
+	width: 100%;
+}
+#MessageBox .titlebar .right {
+	right: 0;
+}
+/* sys_base_off at (3, 3): a picture, the box has no close button */
+#MessageBox .titlebar .base {
+	position: absolute;
+	left: 3px;
+	top: 3px;
+	width: 11px;
+	height: 11px;
+}
+/* The title at (18, 3) in black over a white copy at (19, 4) */
+#MessageBox .titlebar .title {
+	position: absolute;
+	left: 18px;
+	top: 0;
+	right: 18px;
+	height: 17px;
+	line-height: 23px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-shadow: 1px 1px white;
+	pointer-events: none;
+}
+
+/* UITextViewer at (10, 22), width - 20 by height - 55: lines 18px apart,
+   each drawn at (3, row * 18 + 4) */
+#MessageBox .container {
+	position: absolute;
+	left: 10px;
+	top: 22px;
+	width: 260px;
+	height: 65px;
+	background: white;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+#MessageBox .text {
+	padding: 4px 0 0 3px;
+	line-height: 18px;
+}
+/* The client clips a line wider than the box; here it wraps again so a
+   wide name stays readable. Lines that fit keep the client's 18px rows */
+#MessageBox .text .line {
+	min-height: 18px;
+	line-height: 16px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+/* Configure puts the buttons on one row, height - 24 */
+#MessageBox .btn {
+	position: absolute;
+	top: 96px;
+	width: 42px;
+	height: 20px;
+	padding: 0;
+	border: 0;
+	background-repeat: no-repeat;
+	background-color: transparent;
+}
