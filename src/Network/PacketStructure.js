@@ -467,6 +467,34 @@ PACKET.CZ.STATUS_CHANGE.prototype.build = function () {
 	return pkt_buf;
 };
 
+// 0xbe9 (clients from 2023-07-05): an emotion of a pack
+PACKET.CZ.REQ_EMOTION_EXPANSION = function PACKET_CZ_REQ_EMOTION_EXPANSION() {
+	this.packId = 0;
+	this.emotionId = 0;
+};
+PACKET.CZ.REQ_EMOTION_EXPANSION.prototype.build = function () {
+	const pkt_buf = new BinaryWriter(6);
+	pkt_buf.writeShort(0xbe9);
+	pkt_buf.writeUShort(this.packId);
+	pkt_buf.writeUShort(this.emotionId);
+	return pkt_buf;
+};
+
+// 0xbec: buy an emotion pack with an item (CashEmotionPurchasePacket)
+PACKET.CZ.REQ_BUY_EMOTION_EXPANSION = function PACKET_CZ_REQ_BUY_EMOTION_EXPANSION() {
+	this.packId = 0;
+	this.itemId = 0;
+	this.price = 0;
+};
+PACKET.CZ.REQ_BUY_EMOTION_EXPANSION.prototype.build = function () {
+	const pkt_buf = new BinaryWriter(7);
+	pkt_buf.writeShort(0xbec);
+	pkt_buf.writeUShort(this.packId);
+	pkt_buf.writeUShort(this.itemId);
+	pkt_buf.writeUChar(this.price);
+	return pkt_buf;
+};
+
 // 0xbf
 PACKET.CZ.REQ_EMOTION = function PACKET_CZ_REQ_EMOTION() {
 	this.type = 0;
@@ -5274,13 +5302,47 @@ PACKET.ZC.EMOTION_SUCCESS = function PACKET_ZC_EMOTION_SUCCESS(fp, end) {
 };
 PACKET.ZC.EMOTION_SUCCESS.size = 10;
 
-// 0x0beb
+// 0x0beb (ZC_CASH_EMOTION_USE_RESULT)
 PACKET.ZC.EMOTION_FAIL = function PACKET_ZC_EMOTION_FAIL(fp, end) {
-	this.GID = fp.readULong();
 	this.packID = fp.readUShort();
 	this.emoteID = fp.readUShort();
+	this.result = fp.readUChar();
 };
-PACKET.ZC.EMOTION_FAIL.size = 10;
+PACKET.ZC.EMOTION_FAIL.size = 7;
+
+// 0x0bed (ZC_CASH_EMOTION_ACQUIRE)
+PACKET.ZC.EMOTION_ACQUIRE = function PACKET_ZC_EMOTION_ACQUIRE(fp, end) {
+	this.packID = fp.readUShort();
+	this.hasExpireTime = fp.readUChar();
+	this.expireTime = fp.readULong();
+};
+PACKET.ZC.EMOTION_ACQUIRE.size = 9;
+
+// 0x0bee (ZC_CASH_EMOTION_PURCHASE_RESULT)
+PACKET.ZC.EMOTION_PURCHASE_RESULT = function PACKET_ZC_EMOTION_PURCHASE_RESULT(fp, end) {
+	this.packID = fp.readUShort();
+	this.result = fp.readUChar();
+};
+PACKET.ZC.EMOTION_PURCHASE_RESULT.size = 5;
+
+// 0x0bf6 (ZC_CASH_EMOTION_LIST): the packs the character owns
+PACKET.ZC.EMOTION_LIST = function PACKET_ZC_EMOTION_LIST(fp, end) {
+	this.serverTime = fp.readLong();
+	this.timeZone = fp.readShort();
+	this.packList = (function () {
+		const count = ((end - fp.tell()) / 7) | 0;
+		const out = new Array(count);
+		for (let i = 0; i < count; ++i) {
+			out[i] = {
+				packID: fp.readUShort(),
+				hasExpireTime: fp.readUChar(),
+				expireTime: fp.readULong()
+			};
+		}
+		return out;
+	})();
+};
+PACKET.ZC.EMOTION_LIST.size = -1;
 
 // 0xc2
 PACKET.ZC.USER_COUNT = function PACKET_ZC_USER_COUNT(fp, end) {

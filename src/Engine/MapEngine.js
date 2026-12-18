@@ -129,6 +129,11 @@ import CashShopEngine from './MapEngine/CashShop.js';
 import BankEngine from './MapEngine/Bank.js';
 import EntryQueueEngine from './MapEngine/EntryQueue.js';
 import AchievementEngine from './MapEngine/Achievement.js';
+import CashEmotionEngine, {
+	isSupported as isCashEmotionSupported,
+	onEmotionShown as onCashEmotionShown
+} from './MapEngine/CashEmotion.js';
+import CashEmotionList from 'UI/Components/CashEmotionList/CashEmotionList.js';
 import MovementController from './MapEngine/MovementController.js';
 import ChatRoom from 'UI/Components/ChatRoom/ChatRoom.js';
 import AgencyJoinRequest from 'UI/Components/AdventurerAgency/AgencyJoinRequest.js';
@@ -356,6 +361,9 @@ class MapEngine {
 			BattlegroundEngine.init();
 			CameraInfoEngine();
 			ClanEngine();
+			if (isCashEmotionSupported()) {
+				CashEmotionEngine();
+			}
 			if (Configs.get('enableCashShop')) {
 				CashShopEngine();
 			}
@@ -715,6 +723,9 @@ function onConnectionRefused(pkt) {
 function onMapChange(pkt) {
 	// the vendor search window closes with the map
 	SearchStoreEngine.close();
+	// so does the emotion list, and an emotion asked for is forgotten
+	CashEmotionList.remove();
+	onCashEmotionShown();
 	// a new world has no score until the server sends one
 	BattlegroundEngine.onMapChange();
 	// a new world: not party-restricted until ZC_NOTIFY_MAPPROPERTY2 says so (CWorld's constructor)

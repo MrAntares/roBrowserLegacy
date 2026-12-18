@@ -104,6 +104,7 @@ import { statePose, skillClassPose, skillActionBase } from 'DB/Skills/StatePose.
 import { showPartyMemberEffect } from 'Engine/MapEngine/PartyMemberEffect.js';
 import { setElementalId } from './Elemental.js';
 import MonsterSizeEffect from 'DB/Monsters/MonsterSizeEffect.js';
+import { onEmotionShown } from './CashEmotion.js';
 
 /** ApplyActorSkillState: the skills whose cast freezes the caster's motion (KN_BRANDISHSPEAR, KN_BOWLINGBASH,
  * HN_DOUBLEBOWLINGBASH) */
@@ -667,6 +668,8 @@ function onEntityActionPosition(pkt) {
  * @param {object} pkt - PACKET.ZC.EMOTION
  */
 function onEntityEmotion(pkt) {
+	// MM_PLAYER_EMOTION_END: the emotion list may ask for another
+	onEmotionShown();
 	const entity = EntityManager.get(pkt.GID);
 	if (entity && pkt.type in Emotions.indexes) {
 		entity.attachments.add({

@@ -202,13 +202,26 @@ Emoticons.movePage = function movePage(direction) {
 Emoticons.onShortCut = function onShortCut(key) {
 	switch (key.cmd) {
 		case 'TOGGLE':
-			if (this._host.style.display === 'none') {
-				this.ui.show();
-				this.focus();
-			} else {
-				this._host.style.display = 'none';
+			// clients from 2023-07 have the emotion list (CashEmotionList)
+			if (this.cashEmotionWindow && this.cashEmotionWindow.isSupported()) {
+				this.cashEmotionWindow.toggle();
+				break;
 			}
+			this.toggleOld();
 			break;
+	}
+};
+
+/**
+ * The emotion window of older clients, or of a client without the emotion
+ * list's files
+ */
+Emoticons.toggleOld = function toggleOld() {
+	if (this._host.style.display === 'none') {
+		this.ui.show();
+		this.focus();
+	} else {
+		this._host.style.display = 'none';
 	}
 };
 
