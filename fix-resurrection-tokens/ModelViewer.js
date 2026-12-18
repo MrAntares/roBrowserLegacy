@@ -239998,15 +239998,39 @@ function onToggleGraphicUI() {
 	else GraphicsOption_default.remove();
 }
 /**
+* Return to last save point: UIEscOptionWnd asks first (MSI_MOVETO_SAVEPOINT, Yes/No) and
+* closes the menu only on yes
+*/
+function onSavePoint() {
+	if (_savePointPrompt) return;
+	_savePointPrompt = UIManager.showPromptBox(DB.getMessage(1548), "ok", "cancel", function() {
+		_savePointPrompt = null;
+		Escape._host.style.display = "none";
+		Escape.onReturnSavePointRequest();
+	}, function() {
+		_savePointPrompt = null;
+	});
+}
+/**
+* The question goes with the death menu (revived meanwhile, or the menu removed)
+*/
+function closeSavePointPrompt() {
+	if (_savePointPrompt) {
+		_savePointPrompt.remove();
+		_savePointPrompt = null;
+	}
+}
+/**
 * Click on Shortcut button, toggle the UI
 */
 function onToggleShortcutUI() {
 	if (!ShortCutOption_default._host || !ShortCutOption_default._host.parentNode) ShortCutOption_default.append();
 	else ShortCutOption_default.remove();
 }
-var Escape, Escape_default;
+var Escape, _savePointPrompt, Escape_default;
 var init_Escape = __esmMin((() => {
 	init_KeyEventHandler();
+	init_DBManager();
 	init_Renderer();
 	init_UIManager();
 	init_GUIComponent();
@@ -240045,9 +240069,7 @@ var init_Escape = __esmMin((() => {
 		root.querySelector(".resurection").addEventListener("click", function() {
 			Escape.onResurectionRequest();
 		});
-		root.querySelector(".savepoint").addEventListener("click", function() {
-			Escape.onReturnSavePointRequest();
-		});
+		root.querySelector(".savepoint").addEventListener("click", onSavePoint);
 		root.querySelector(".charselect").addEventListener("click", function() {
 			Escape.onCharSelectionRequest();
 		});
@@ -240071,6 +240093,7 @@ var init_Escape = __esmMin((() => {
 	* Reset buttons once UI is removed
 	*/
 	Escape.onRemove = function onRemove() {
+		closeSavePointPrompt();
 		this._host.style.display = "none";
 		const root = this.getRoot();
 		root.querySelectorAll(".resurection, .savepoint").forEach(function(el) {
@@ -240094,6 +240117,7 @@ var init_Escape = __esmMin((() => {
 			} else this._host.style.display = "none";
 		}
 	};
+	_savePointPrompt = null;
 	/**
 	* Show death menu (called when player dies)
 	* UIEscOptionWnd's dead layouts: [Resurrection], Return to last save point, Return to game
@@ -240111,6 +240135,7 @@ var init_Escape = __esmMin((() => {
 	* Reset to normal menu (called when player resurrects)
 	*/
 	Escape.resetMenu = function resetMenu() {
+		closeSavePointPrompt();
 		this._host.style.display = "none";
 		const root = this.getRoot();
 		root.querySelectorAll(".resurection, .savepoint").forEach(function(el) {
