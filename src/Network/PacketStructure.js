@@ -13677,7 +13677,7 @@ PACKET.ZC.SKILL_SCALE = function PACKET_ZC_SKILL_SCALE(fp, end) {
 	this.level = fp.readShort();
 	this.xPos = fp.readShort();
 	this.yPos = fp.readShort();
-	this.startTime = fp.readULong();
+	this.duration = fp.readULong(); // ms the warning stays (the cast time)
 };
 PACKET.ZC.SKILL_SCALE.size = 18;
 
