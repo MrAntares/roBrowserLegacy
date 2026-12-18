@@ -3619,7 +3619,11 @@ function haveSiegfriedItem() {
 			const item = Inventory.getItemById(id);
 			return item ? item.count : 0;
 		},
-		!!(Session.IsPKZone || Session.IsSiegeMode || Session.IsEventPVPMode),
+		// CWorld::isPKZone / isSiegeMode / isEventPVPMode (MapState.js keeps them on Session.mapState)
+		!!(
+			Session.mapState &&
+			(Session.mapState.isPKZone || Session.mapState.isSiegeMode || Session.mapState.isEventPVPMode)
+		),
 		StatusIcons.getActive().map(status => status.id)
 	);
 }
