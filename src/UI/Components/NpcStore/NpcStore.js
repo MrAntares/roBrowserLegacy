@@ -91,6 +91,11 @@ const _input = [];
 const _output = [];
 
 /**
+ * @let {Array} the market receipt's items, by row (their own list, not the shop's indexes)
+ */
+let _receipt = [];
+
+/**
  * @let {number} type (buy/sell)
  */
 let _type;
@@ -183,7 +188,8 @@ NpcStore.init = function init() {
 		});
 		content.addEventListener('dblclick', e => {
 			const item = e.target.closest('.item');
-			if (item) {
+			// the receipt's rows are not the shop's: nothing to move
+			if (item && !item.closest('.PurchaseResult')) {
 				onItemSelected.call(item);
 			}
 		});
@@ -1208,7 +1214,7 @@ function onDrop(event) {
  */
 function onItemInfo(event) {
 	const index = parseInt(this.parentNode.getAttribute('data-index'), 10);
-	const item = _input[index];
+	const item = this.closest('.PurchaseResult') ? _receipt[index] : _input[index];
 
 	event.stopImmediatePropagation();
 
@@ -1448,6 +1454,7 @@ NpcStore.onMarketShopResultUI = function (itemList) {
 	OutputWindow.style.display = 'none';
 	resultUI.style.display = 'block';
 	resultUIContent.innerHTML = '';
+	_receipt = [];
 
 	if (!itemList || itemList.length === 0) {
 		return;
@@ -1457,6 +1464,7 @@ NpcStore.onMarketShopResultUI = function (itemList) {
 	let total = 0;
 	itemList.forEach((entry, i) => {
 		const item = { ITID: entry.ITID, IsIdentified: true };
+		_receipt[i] = item;
 		total += entry.price * entry.qty;
 		resultUIContent.insertAdjacentHTML(
 			'beforeend',
