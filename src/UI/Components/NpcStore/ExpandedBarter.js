@@ -378,8 +378,8 @@ function place(win, x, y) {
 
 /**
  * The client's places, (200, 200) and (586, 200), kept inside a screen too small
- * to hold them (the client's never is): side by side, slid left as far as needed,
- * while the two fit across; otherwise the cart goes under the list
+ * to hold them (the client's never is): side by side with the client's 20px
+ * between them, slid left as far as needed, while the two fit across; otherwise the cart goes under the list
  */
 function placeWindows(root) {
 	const onScreen = (x, y, size) => ({
@@ -387,9 +387,9 @@ function placeWindows(root) {
 		y: Math.max(0, Math.min(y, Renderer.height - size.height))
 	});
 	let list, cart;
-	if (_size.list.width + _size.cart.width <= Renderer.width) {
+	if (_size.list.width + 20 + _size.cart.width <= Renderer.width) {
 		const cartX = Math.min(586, Renderer.width - _size.cart.width);
-		list = onScreen(Math.min(200, cartX - _size.list.width), 200, _size.list);
+		list = onScreen(Math.min(200, cartX - 20 - _size.list.width), 200, _size.list);
 		cart = onScreen(cartX, 200, _size.cart);
 	} else {
 		list = onScreen(200, 200, _size.list);
