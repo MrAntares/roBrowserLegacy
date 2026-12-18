@@ -232064,17 +232064,25 @@ var init_Rodex$1 = __esmMin((() => {
 		if (this.__active && this._host.style.display !== "none") {
 			Rodex.closeRodexBox();
 			this._host.style.display = "none";
-		} else {
-			const RuneSystem = UIManager.components.RuneSystem;
-			if (RuneSystem && RuneSystem.__active) {
-				ChatBox_default.addText(DB.getClientMessage("MSI_RUNESYSTEM_DURING_CANNOT_OPEN_RODEX", 4054, ""), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
-				return;
-			}
-			Rodex.openRodexBox();
-			Rodex.append();
-			this._host.style.display = "";
-			this.focus();
+		} else Rodex.open();
+	};
+	/**
+	* Open the mailbox (the toggle, the new-mail icon); already open, it asks again
+	*
+	* @return {boolean} whether it opened
+	*/
+	Rodex.open = function open() {
+		const isOpen = this.__active && this._host && this._host.style.display !== "none";
+		const RuneSystem = UIManager.components.RuneSystem;
+		if (!isOpen && RuneSystem && RuneSystem.__active) {
+			ChatBox_default.addText(DB.getClientMessage("MSI_RUNESYSTEM_DURING_CANNOT_OPEN_RODEX", 4054, ""), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			return false;
 		}
+		Rodex.openRodexBox();
+		Rodex.append();
+		this._host.style.display = "";
+		this.focus();
+		return true;
 	};
 	Rodex.onKeyDown = function onKeyDown(event) {
 		if ((event.which === KEYS.ESCAPE || event.key === "Escape") && this._host && this._host.style.display !== "none") this.toggle();
@@ -263358,7 +263366,7 @@ function isPetEgg(itemId) {
 * JSON is plain ASCII and is read without it (a UTF-16 codepage would turn
 * its punctuation into other characters); parseLua decodes its strings.
 */
-function luaText(value, charpage) {
+function luaText$1(value, charpage) {
 	if (value === void 0 || value === null) return "";
 	return typeof value === "string" ? value : CodepageManager.decode(value, charpage || "utf-8");
 }
@@ -263367,7 +263375,7 @@ function luaText(value, charpage) {
 * so its strings are decoded with the client's codepage, as AddStatusDesc does
 */
 function parseLua(value, charpage) {
-	return JSON.parse(luaText(value), (_key, text) => {
+	return JSON.parse(luaText$1(value), (_key, text) => {
 		if (typeof text !== "string" || !/[\u0080-\u00ff]/.test(text)) return text;
 		const bytes = Uint8Array.from(text, (c) => c.charCodeAt(0));
 		return CodepageManager.decode(bytes, charpage || "utf-8");
@@ -263377,7 +263385,7 @@ function parseLua(value, charpage) {
 function luaNumber(value) {
 	if (typeof value === "number") return value;
 	if (typeof value === "boolean" || value === void 0 || value === null) return NaN;
-	const text = luaText(value).trim();
+	const text = luaText$1(value).trim();
 	return text === "" ? NaN : Number(text);
 }
 function loadFile$2(path) {
@@ -264776,7 +264784,7 @@ end
 		this._tempValues.clear();
 		try {
 			const error = this._lua.doStringSync(`return __eqp_run(${kind}, ${id})`);
-			if (error) console.warn("[EquipmentProperties]", luaText(error, this.lookups.charpage()));
+			if (error) console.warn("[EquipmentProperties]", luaText$1(error, this.lookups.charpage()));
 		} finally {
 			this._current = null;
 		}
@@ -442108,6 +442116,18 @@ function luaString(value) {
 	if (value === void 0 || value === null) return "";
 	return typeof value === "string" ? value : CodepageManager.decode(value);
 }
+/**
+* Text players read (tag and rune names, set effects): bytes in the language's
+* codepage (DB.userCharpage), not the archive's, which stays for file names
+*
+* @param {*} value
+* @return {string}
+*/
+function luaText(value) {
+	if (value === void 0 || value === null) return "";
+	if (typeof value === "string") return value;
+	return CodepageManager.decode(value, RuneSystemManager.getDisplayCharset() || null);
+}
 /** static_cast<int>(lua_tonumber) */
 function luaInt(value) {
 	const number = Number(value);
@@ -442276,7 +442296,7 @@ async function createVm$2() {
 		return { default: __vite_default__ };
 	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
 }
-var RUNE_FILES, INFO_FILE, RUNE_TYPE, GRADE_UPDATE, REWARD_STATE, RuneSystemManager;
+var RUNE_FILES, REWARD_FILE, INFO_FILE, RUNE_TYPE, GRADE_UPDATE, REWARD_STATE, RuneSystemManager;
 var init_RuneSystemManager = __esmMin((() => {
 	init_Client();
 	init_Configs();
@@ -442291,9 +442311,9 @@ var init_RuneSystemManager = __esmMin((() => {
 		"rune_desc",
 		"runeset_info",
 		"runeset_desc",
-		"runesystem_f",
-		"runeset_reward"
+		"runesystem_f"
 	];
+	REWARD_FILE = "runeset_reward";
 	INFO_FILE = "runesystemInfo";
 	RUNE_TYPE = Object.freeze({
 		SET: 0,
@@ -442328,11 +442348,17 @@ var init_RuneSystemManager = __esmMin((() => {
 		*/
 		countItem: () => 0,
 		/**
-		* The item ids in the inventory, one per stack (GetInventoryItemAt), set by the map engine
+		* The inventory's stacks (GetInventoryItemAt), set by the map engine
 		*
-		* @return {Array<number>}
+		* @return {Array<{itemId: number, index: number, count: number}>}
 		*/
-		inventoryItemIds: () => []
+		inventoryStacks: () => [],
+		/**
+		* The language's codepage for display text, set by DBServices (getUserCharpage)
+		*
+		* @return {?string}
+		*/
+		getDisplayCharset: () => null
 	};
 	/** AddRune */
 	RuneSystemManager.addRune = function addRune(tagId, type, id, resName, activeType) {
@@ -442396,7 +442422,7 @@ var init_RuneSystemManager = __esmMin((() => {
 				return ok();
 			},
 			AddTag: (tagId, name) => {
-				this.insertTag(luaInt(tagId), luaString(name));
+				this.insertTag(luaInt(tagId), luaText(name));
 				return ok();
 			},
 			SetRuneSysteminfo: (tagId) => {
@@ -442428,13 +442454,13 @@ var init_RuneSystemManager = __esmMin((() => {
 			},
 			SetRune_DisplayName: (tagId, type, id, name) => {
 				const rune = this.findRune(luaInt(tagId), luaInt(type) - 1, luaInt(id));
-				if (rune) rune.name = luaString(name);
+				if (rune) rune.name = luaText(name);
 				return ok();
 			},
 			AddRune_Description: (tagId, id, index, text) => {
 				const set = this.getRuneSet(luaInt(tagId), luaInt(id));
 				const line = luaInt(index) - 1;
-				if (set && line >= 0 && line <= 5) set.descriptions[line].push(luaString(text));
+				if (set && line >= 0 && line <= 5) set.descriptions[line].push(luaText(text));
 				return ok();
 			},
 			__AddRuneSetReward: (packed) => {
@@ -442463,6 +442489,7 @@ var init_RuneSystemManager = __esmMin((() => {
 	RuneSystemManager._run = async function run(vm) {
 		const files = await Promise.all(RUNE_FILES.map(loadRuneFile));
 		if (files.some((file) => !file)) return false;
+		const reward = await loadRuneFile(REWARD_FILE);
 		const info = await loadRuneFile(INFO_FILE);
 		vm = vm || await createVm$2();
 		this.tables = newState();
@@ -442483,9 +442510,18 @@ var init_RuneSystemManager = __esmMin((() => {
 				mounted.push(path);
 				await vm.doFile(path);
 			}
+			if (reward) {
+				const path = "rune_runeset_reward.lub";
+				vm.mountFile(path, reward);
+				mounted.push(path);
+				await vm.doFile(path);
+			}
 			const main = luaString(await vm.doString("local ok, msg = main_rune() return tostring(ok) .. \":\" .. tostring(msg)"));
-			const reward = luaString(await vm.doString("local ok, msg = main_runeset_reward() return tostring(ok) .. \":\" .. tostring(msg)"));
-			if (!/^true/.test(main) || !/^true/.test(reward)) console.error("[RuneSystem] main_rune", main, "main_runeset_reward", reward);
+			if (!/^true/.test(main)) console.error("[RuneSystem] main_rune", main);
+			if (reward) {
+				const result = luaString(await vm.doString("if not main_runeset_reward then return \"true:none\" end local ok, msg = main_runeset_reward() return tostring(ok) .. \":\" .. tostring(msg)"));
+				if (!/^true/.test(result)) console.error("[RuneSystem] main_runeset_reward", result);
+			}
 			this.tables.tags.sort((a, b) => a.id - b.id);
 			let defaultTag = 0;
 			if (info) {
@@ -442641,13 +442677,19 @@ var init_RuneSystemManager = __esmMin((() => {
 		if (!types) return null;
 		return this.tables.decomTypes.get(which === 0 ? types.first : types.second) || null;
 	};
-	/** UpdateOwnedDecomItems: the inventory's items that can be decomposed, one per stack */
+	/** UpdateOwnedDecomItems: the inventory's stacks that can be decomposed, one row per stack */
 	RuneSystemManager.updateOwnedDecomItems = function updateOwnedDecomItems() {
-		this.ownedDecomItems = this.inventoryItemIds().filter((id) => this.tables.itemDecoms.has(id));
+		this.ownedDecomItems = this.inventoryStacks().filter((stack) => this.tables.itemDecoms.has(stack.itemId));
 		return this.ownedDecomItems.length;
 	};
+	/** The row's item id, 0 past the end */
 	RuneSystemManager.getOwnedDecomItem = function getOwnedDecomItem(index) {
-		return this.ownedDecomItems[index] || 0;
+		const stack = this.ownedDecomItems[index];
+		return stack ? stack.itemId : 0;
+	};
+	/** The row's stack { itemId, index, count }: its inventory index is what the request names */
+	RuneSystemManager.getOwnedDecomStack = function getOwnedDecomStack(index) {
+		return this.ownedDecomItems[index] || null;
 	};
 	/**
 	* SetRuneGrade: a rune or set the server says is active, with a set's grade
@@ -443485,6 +443527,7 @@ function createDBServices(DB) {
 	};
 	const grfCharpage = "windows-1252";
 	CodepageManager.setCharset(grfCharpage);
+	RuneSystemManager.getDisplayCharset = getUserCharpage;
 	const { loadTable, loadCSV, loadXMLFile, loadBSONFile } = createTableLoaders(getUserCharpage);
 	const { loadLuaTable, loadLuaValue } = createLuaTableLoaders(getUserCharpage, grfCharpage);
 	const EquipmentRules = createEquipmentRules(DB, SexTable);
@@ -462787,10 +462830,7 @@ function _root$3() {
 	return RodexIcon._shadow || RodexIcon._host;
 }
 function onClickRodexIcon() {
-	Rodex_default.openRodexBox();
-	Rodex_default.append();
-	Rodex_default._host.style.display = "";
-	Rodex_default.focus();
+	Rodex_default.open();
 }
 var RodexIcon, RodexIcon_default;
 var init_RodexIcon = __esmMin((() => {
@@ -488123,9 +488163,13 @@ function countItem(itemId) {
 	const item = InventoryController.getItemById ? InventoryController.getItemById(itemId) : null;
 	return item ? item.count || 1 : 0;
 }
-/** GetInventoryItemAt(i) for every item */
-function inventoryItemIds() {
-	return (InventoryController.list || []).map((item) => item.ITID);
+/** GetInventoryItemAt(i) for every item: each stack with its inventory index */
+function inventoryStacks() {
+	return (InventoryController.list || []).map((item) => ({
+		itemId: item.ITID,
+		index: item.index,
+		count: item.count || 1
+	}));
 }
 /**
 * CRuneSystemMgr::SendRequest
@@ -488320,7 +488364,7 @@ var init_RuneSystemRequest = __esmMin((() => {
 	RED = "#FF0000";
 	YELLOW = "#FFFF64";
 	RuneSystemManager.countItem = countItem;
-	RuneSystemManager.inventoryItemIds = inventoryItemIds;
+	RuneSystemManager.inventoryStacks = inventoryStacks;
 }));
 // src/UI/Components/RuneSystem/RuneSystemDraw.js
 /**
@@ -488917,6 +488961,7 @@ function setView() {
 function decomReset() {
 	Object.assign(_state.decom, {
 		itemId: 0,
+		index: -1,
 		name: "",
 		resource: "",
 		ownedCount: 0,
@@ -488926,9 +488971,20 @@ function decomReset() {
 		radios: false
 	});
 }
-/** LookupClientItem(itemId).quantity */
-function quantity(itemId) {
-	const item = itemId ? InventoryController.getItemById(itemId) : null;
+/**
+* The inventory stack a decomposition row names, if it still holds that item
+*
+* @param {?object} stack - { itemId, index }
+* @return {?object} the inventory item
+*/
+function stackItem(stack) {
+	if (!stack || !stack.itemId) return null;
+	const item = InventoryController.getItemByIndex ? InventoryController.getItemByIndex(stack.index) : null;
+	return item && item.ITID === stack.itemId ? item : null;
+}
+/** The stack's quantity, 0 once it is gone */
+function quantity(stack) {
+	const item = stackItem(stack);
 	return item ? item.count || 1 : 0;
 }
 /** ITEM_INFO::DisplayName, identified */
@@ -488942,11 +488998,13 @@ function itemName(itemId) {
 /**
 * UIRune_Decom::SetItem: the item's name, its illustration, what it gives
 *
-* @param {number} itemId
+* @param {?object} stack - the row's { itemId, index }
 */
-function decomSetItem(itemId) {
+function decomSetItem(stack) {
 	const decom = _state.decom;
-	const owned = quantity(itemId);
+	const itemId = stack ? stack.itemId : 0;
+	const owned = quantity(stack);
+	decom.index = stack ? stack.index : -1;
 	if (decom.itemId !== itemId) {
 		decom.itemId = itemId;
 		decom.name = itemName(itemId);
@@ -488955,10 +489013,9 @@ function decomSetItem(itemId) {
 		decom.list = RuneSystemManager.getDecomList(itemId, decom.type);
 	}
 	decom.radios = owned !== 0;
-	if (owned) {
-		decom.ownedCount = owned;
-		decomSelectType(decom.type);
-	}
+	decom.ownedCount = owned;
+	if (owned) decomSelectType(decom.type);
+	else decom.disabled = true;
 }
 /**
 * UIRune_Decom::SelectDecomType: one at a time, or thirty at once
@@ -489000,7 +489057,7 @@ function decompose() {
 		confirm("MSI_RUNESYSTEM_FAILED_ITEMCREATE");
 		return;
 	}
-	const item = InventoryController.getItemById(decom.itemId);
+	const item = stackItem(decom);
 	if (item) sendDecompose(item, decom.type + 1);
 }
 /** g_session.extraInventorySlots + 100, as the inventory window shows it */
@@ -489152,20 +489209,34 @@ function activeHitTest(listId, x, y) {
 	return RuneSystemManager.getItemListCount(listId) > index ? index : -1;
 }
 /**
-* UIRune_Decom::HitTestItem
+* A disassembly output slot on the page, as UIRune_Decom::Paint lays them out: four a row,
+* two rows, 54 pixels apart; the slot frame at (x - 1, y - 6), the icon at (x + 7, y)
+*
+* @param {number} index - 0..7
+* @return {{x: number, y: number, w: number, h: number}} the frame, which holds the icon
+*/
+function decomSlotRect(index) {
+	const x = 216 + index % 4 * 54;
+	const y = 375 + Math.trunc(index / 4) * 54;
+	return {
+		x: x - 1,
+		y: y - 6,
+		w: 42,
+		h: 42
+	};
+}
+/**
+* UIRune_Decom::HitTestItem: the slot under the point, the gutters between slots none
 *
 * @return {number} the entry, -1 for none
 */
 function decomHitTest(list, x, y) {
-	if (!list || x < 211 || x > 411 || y < 354 || y > 446) return -1;
-	const offsetX = x - 211;
-	const offsetY = y - 354;
-	let index = Math.trunc(offsetX / 54);
-	if (offsetX % 54 > 38) return -1;
-	if (offsetY - 54 <= 0) {
-		if (offsetY > 38) return -1;
-	} else index += 4;
-	return list.length > index ? index : -1;
+	if (!list) return -1;
+	for (let index = 0; index < 8 && index < list.length; index++) {
+		const rect = decomSlotRect(index);
+		if (inside(x, y, rect.x, rect.y, rect.w, rect.h)) return index;
+	}
+	return -1;
 }
 /** The list of the open tab, with the set effects' list on the set page */
 function listAt(x, y) {
@@ -489186,6 +489257,22 @@ function listOrigin(list) {
 		x: list.x,
 		y: list.y
 	};
+}
+/**
+* Another episode: the set and rune rows and pages were the old episode's, so nothing
+* stays selected (the highlight and the buttons would name different runes)
+*/
+function clearEpisodeSelection() {
+	[_state.lists[0], _state.lists[1]].forEach((list) => {
+		list.selected = -1;
+		list.position = 0;
+	});
+	_state.setInfo.set = null;
+	_state.setInfo.tab = 0;
+	_state.setInfo.lines = [];
+	setRange(_state.setInfo.list, 0, 0, 0);
+	_state.runeInfo.rune = null;
+	if (_state.tab === TAB.RUNESET) refreshDescription();
 }
 /** UIEquipRuneSetWnd::Paint */
 function paintEquipped(ctx) {
@@ -489292,13 +489379,14 @@ function paintDecomList(ctx, list) {
 	}
 	for (let row = 0; row < list.visible; row++) {
 		const index = list.position + row;
-		const itemId = mgr.getOwnedDecomItem(index);
-		if (!itemId) continue;
+		const stack = mgr.getOwnedDecomStack(index);
+		if (!stack) continue;
+		const itemId = stack.itemId;
 		const y = list.itemHeight * row + 4;
 		drawBitmap(ctx, 0, y, `${RUNE_PATH}list_decom_item_1_${index === list.selected ? 1 : 0}.bmp`);
 		drawBitmap(ctx, 19, y + 5, itemIcon(itemId));
 		drawText(ctx, 57, y + 8, itemName(itemId), 13, 0);
-		drawText(ctx, 58, y + 28, String(quantity(itemId)), 13, 0);
+		drawText(ctx, 58, y + 28, String(quantity(stack)), 13, 0);
 	}
 	drawScrollBar(ctx, list, false);
 }
@@ -489446,9 +489534,11 @@ function paintDecom(ctx) {
 		drawText(ctx, x - 1, 26, decom.name, 13, 8801603, true);
 	}
 	drawBitmap(ctx, 200, 329, RUNE_PATH + "bg_radio2.bmp");
-	let index = 0;
-	for (let y = 375; y < 483; y += 54) for (let x = 216; x < 432; x += 54, index++) {
-		drawBitmap(ctx, x - 1, y - 6, RUNE_PATH + "iconslot_yellow.bmp");
+	for (let index = 0; index < 8; index++) {
+		const rect = decomSlotRect(index);
+		const x = rect.x + 1;
+		const y = rect.y + 6;
+		drawBitmap(ctx, rect.x, rect.y, RUNE_PATH + "iconslot_yellow.bmp");
 		const entry = decom.list[index];
 		if (!entry) continue;
 		drawBitmap(ctx, x + 7, y, itemIcon(entry.itemId));
@@ -489648,6 +489738,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 		runeInfo: { rune: null },
 		decom: {
 			itemId: 0,
+			index: -1,
 			name: "",
 			resource: "",
 			ownedCount: 0,
@@ -489768,7 +489859,8 @@ var init_RuneSystem$1 = __esmMin((() => {
 	};
 	RuneSystem.onKeyDown = function onKeyDown(event) {
 		if (event.which === KEYS.ESCAPE && this.__active) {
-			this.close();
+			if (RuneDecomResult_default.__active) RuneDecomResult_default.close();
+			else this.close();
 			event.stopImmediatePropagation();
 			return false;
 		}
@@ -489842,7 +489934,17 @@ var init_RuneSystem$1 = __esmMin((() => {
 					list.selected = -1;
 					list.position = 0;
 					decomReset();
-				} else decomSetItem(_state.decom.itemId);
+				} else if (_state.decom.itemId) {
+					const decom = _state.decom;
+					const row = mgr.ownedDecomItems.findIndex((stack) => stack.index === decom.index && stack.itemId === decom.itemId);
+					if (row === -1) {
+						list.selected = -1;
+						decomReset();
+					} else {
+						list.selected = row;
+						decomSetItem(mgr.getOwnedDecomStack(row));
+					}
+				}
 				break;
 			}
 		}
@@ -490049,7 +490151,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 				if (rune) _state.runeInfo.rune = rune;
 				break;
 			}
-			case TAB.DECOMPOSE: decomSetItem(mgr.getOwnedDecomItem(index));
+			case TAB.DECOMPOSE: decomSetItem(mgr.getOwnedDecomStack(index));
 		}
 		this.paint();
 	};
@@ -490063,7 +490165,9 @@ var init_RuneSystem$1 = __esmMin((() => {
 		const index = Math.trunc((x - 20) / 27);
 		const tag = RuneSystemManager.getTagByIndex(_state.firstTag + index);
 		if (index < 9 && tag) {
+			const previous = RuneSystemManager.selectTag;
 			RuneSystemManager.setSelectTag(tag.id);
+			if (RuneSystemManager.selectTag !== previous) clearEpisodeSelection();
 			sendRequest(REQUEST.TAG_INFO, null, -1);
 			this.refresh();
 		}
@@ -490464,24 +490568,34 @@ function onRewardResult(pkt) {
 	return Promise.resolve();
 }
 /**
-* Hook the packets, load the tables
+* A handler that runs only while the current server's client version has the feature:
+* the map engine hooks once per page, and another server can have another version
+*
+* @param {function(): boolean} supported
+* @param {function(object)} handler
+* @return {function(object)}
+*/
+function when(supported, handler) {
+	return (pkt) => supported() ? handler(pkt) : void 0;
+}
+/**
+* Hook the packets, whatever the first server's version: each checks the current one
 */
 function RuneSystemEngine() {
-	Network.hookPacket(PACKET.ZC.RUNE_ACTIVATION_LIST, onActivationList);
-	Network.hookPacket(PACKET.ZC.RUNESET_GRADE_LIST, onGradeList);
-	Network.hookPacket(PACKET.ZC.RUNE_ACTIVATE_RESULT, onRuneActivateResult);
-	Network.hookPacket(PACKET.ZC.RUNESET_ACTIVATE_RESULT, onRuneSetResult);
-	Network.hookPacket(PACKET.ZC.RUNESET_UPGRADE_RESULT, onRuneSetResult);
-	Network.hookPacket(PACKET.ZC.RUNESET_CURRENT, onCurrent);
-	Network.hookPacket(PACKET.ZC.RUNESET_CURRENT_WITH_GRADE, onCurrentWithGrade);
-	Network.hookPacket(PACKET.ZC.RUNESET_EQUIP_RESULT, onEquipResult);
-	Network.hookPacket(PACKET.ZC.RUNE_DECOMPOSE_RESULT, onDecomposeResult);
-	Network.hookPacket(PACKET.ZC.RUNE_UI_TOGGLE, onToggle);
-	Network.hookPacket(PACKET.ZC.RUNE_UI_OPEN_REQUEST, onOpenRequest);
-	if (hasRewards()) {
-		Network.hookPacket(PACKET.ZC.RUNESET_REWARD_STEPS, onRewardSteps);
-		Network.hookPacket(PACKET.ZC.RUNESET_REWARD_RESULT, onRewardResult);
-	}
+	const hook = (packet, handler) => Network.hookPacket(packet, when(isSupported, handler));
+	hook(PACKET.ZC.RUNE_ACTIVATION_LIST, onActivationList);
+	hook(PACKET.ZC.RUNESET_GRADE_LIST, onGradeList);
+	hook(PACKET.ZC.RUNE_ACTIVATE_RESULT, onRuneActivateResult);
+	hook(PACKET.ZC.RUNESET_ACTIVATE_RESULT, onRuneSetResult);
+	hook(PACKET.ZC.RUNESET_UPGRADE_RESULT, onRuneSetResult);
+	hook(PACKET.ZC.RUNESET_CURRENT, onCurrent);
+	hook(PACKET.ZC.RUNESET_CURRENT_WITH_GRADE, onCurrentWithGrade);
+	hook(PACKET.ZC.RUNESET_EQUIP_RESULT, onEquipResult);
+	hook(PACKET.ZC.RUNE_DECOMPOSE_RESULT, onDecomposeResult);
+	hook(PACKET.ZC.RUNE_UI_TOGGLE, onToggle);
+	hook(PACKET.ZC.RUNE_UI_OPEN_REQUEST, onOpenRequest);
+	Network.hookPacket(PACKET.ZC.RUNESET_REWARD_STEPS, when(hasRewards, onRewardSteps));
+	Network.hookPacket(PACKET.ZC.RUNESET_REWARD_RESULT, when(hasRewards, onRewardResult));
 }
 var onRuneActivateResult, onRuneSetResult, onCurrent, onCurrentWithGrade;
 var init_RuneSystem = __esmMin((() => {
@@ -491459,7 +491573,7 @@ var init_MapEngine = __esmMin((() => {
 				Battleground_default.init();
 				CameraInfoEngine();
 				MainEngine$2();
-				if (isSupported()) RuneSystemEngine();
+				RuneSystemEngine();
 				if (Configs.get("enableCashShop")) MainEngine$1();
 				if (Configs.get("enableAchievements") && PacketVerManager_default.value >= 20150513) MainEngine();
 				if (Configs.get("enableBank")) BankEngine.init();
