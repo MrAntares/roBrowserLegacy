@@ -26,6 +26,7 @@ import WinPopup from 'UI/Components/WinPopup/WinPopup.js';
 import MiniMap from 'UI/Components/MiniMap/MiniMap.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import GUIComponent from 'UI/GUIComponent.js';
+import KEYS from 'Controls/KeyEventHandler.js';
 
 /**
  * NPC write a message
@@ -170,9 +171,10 @@ function onDealSelection(pkt) {
 		this.draggable();
 		this._shadow.querySelector('.text').textContent = DB.getMessage(92);
 
+		// UIChooseSellBuyWnd opens at ((width - 640) / 2 + 185, height * 300 / 480)
 		Object.assign(this._host.style, {
-			top: Renderer.height / 1.5 + 'px',
-			left: (Renderer.width - 280) / 2.0 + 'px',
+			top: Math.floor((Renderer.height * 300) / 480) + 'px',
+			left: Math.floor((Renderer.width - 640) / 2) + 185 + 'px',
 			zIndex: '100'
 		});
 
@@ -209,11 +211,25 @@ function onDealSelection(pkt) {
 			})
 		);
 
-		btns.appendChild(
-			createBtn('cancel', function () {
-				WinDeal.remove();
-			})
-		);
+		btns.appendChild(createBtn('cancel', cancelDeal));
+	};
+
+	// Cancel, or Escape, ends the deal: closing the chooser sends CZ_NPC_TRADE_QUIT
+	let answered = false;
+	function cancelDeal() {
+		if (answered) {
+			return;
+		}
+		answered = true;
+		WinDeal.remove();
+		Network.sendPacket(new PACKET.CZ.NPC_TRADE_QUIT());
+	}
+
+	WinDeal.onKeyDown = function onKeyDown(event) {
+		if (event.which === KEYS.ESCAPE || event.key === 'Escape') {
+			event.stopImmediatePropagation();
+			cancelDeal();
+		}
 	};
 
 	WinDeal.append();

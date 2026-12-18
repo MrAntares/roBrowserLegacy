@@ -9,7 +9,6 @@
  */
 
 import DB from 'DB/DBManager.js';
-import ItemType from 'DB/Items/ItemType.js';
 import Client from 'Core/Client.js';
 import Preferences from 'Core/Preferences.js';
 import Session from 'Engine/SessionStorage.js';
@@ -28,6 +27,7 @@ import Inventory from 'UI/Components/Inventory/Inventory.js';
 import { InventoryItemTransferPriority } from 'UI/Components/Inventory/InventoryItemTransfer.js';
 import ItemParamChange from 'UI/Components/ItemParamChange/ItemParamChange.js';
 import { itemNameLines, itemNameWidth, vendingNameWidth } from './NpcStoreRows.js';
+import { MAX_PURCHASE_COUNT, isOneEach, purchaseDrop } from './NpcStoreDeals.js';
 import htmlText from './NpcStore.html?raw';
 import cssText from './NpcStore.css?raw';
 
@@ -79,6 +79,11 @@ const initialPreferences = {
  * @let {Preferences}
  */
 const _preferences = Preferences.get('NpcStore', {}, 1.0);
+
+// "Don't ask the quantity" starts checked (M_ISDRAGALL defaults to 1)
+if (typeof _preferences.select_all === 'undefined') {
+	_preferences.select_all = true;
+}
 
 /**
  * @let {Array} item list
@@ -256,6 +261,12 @@ NpcStore.onAppend = function onAppend() {
 NpcStore.onRemove = function onRemove() {
 	// The stat change popup goes with the shop (CGameMode closes both)
 	ItemParamChange.remove();
+
+	// MM_RELEASE_QUEST also closes the item description and clears the NPC's picture
+	if (_type === NpcStore.Type.BUY || _type === NpcStore.Type.SELL) {
+		ItemInfo.remove();
+		document.getElementById('cutin')?.remove();
+	}
 
 	const root = NpcStore.getRoot();
 	const InputWindow = root.querySelector('.InputWindow');
@@ -559,6 +570,26 @@ NpcStore.submit = function submit() {
 		if (_output[i] && _output[i].count) {
 			output.push(_output[i]);
 		}
+	}
+
+	// NPC buy and sell: send a cart that isn't empty, then close at once (MM_REQ_PURCHASE,
+	// MM_REQ_SELL); a sale goes only while the inventory still holds every count
+	if (_type === NpcStore.Type.BUY || _type === NpcStore.Type.SELL) {
+		const holdsItems =
+			_type !== NpcStore.Type.SELL ||
+			output.every(item => {
+				const owned = Inventory.getItemByIndex(item.index);
+				return owned && owned.count >= item.count;
+			});
+		if (output.length && holdsItems) {
+			NpcStore.onSubmit(output);
+			// Before 2013-12-23 the list itself ends the deal
+			if (PACKETVER.value < 20131223) {
+				_closePacketSent = true;
+			}
+		}
+		NpcStore.remove();
+		return;
 	}
 
 	NpcStore.onSubmit(output);
@@ -980,11 +1011,32 @@ const transferItem = (function () {
 		const outputItem = _output[index];
 		const root = NpcStore.getRoot();
 
+		if (isAdding && _type === NpcStore.Type.BUY) {
+			const deal = purchaseDrop({
+				type: inputItem.type,
+				requested: count,
+				inCart: outputItem.count,
+				price: inputItem.discountprice || inputItem.price,
+				cartTotal: NpcStore.calculateCost(),
+				budget: Session.zeny
+			});
+			deal.messages.forEach(message => {
+				const text = DB.getMessage(message.id);
+				ChatBox.addText(
+					'value' in message ? text.replace('%d', message.value) : text,
+					ChatBox.TYPE.ERROR,
+					ChatBox.FILTER.PUBLIC_LOG
+				);
+			});
+			if (!deal.count) {
+				return;
+			}
+			count = deal.count;
+		}
+
 		if (isAdding) {
 			if (
-				(_type === NpcStore.Type.BUY ||
-					_type === NpcStore.Type.VENDING_STORE ||
-					_type === NpcStore.Type.MARKETSHOP) &&
+				(_type === NpcStore.Type.VENDING_STORE || _type === NpcStore.Type.MARKETSHOP) &&
 				NpcStore.calculateCost() + (inputItem.discountprice || inputItem.price) * count > Session.zeny
 			) {
 				ChatBox.addText(DB.getMessage(55), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
@@ -1079,19 +1131,17 @@ const transferItem = (function () {
 function requestMoveItem(index, fromContent, toContent, isAdding, transferAll = false) {
 	let count;
 	const item = isAdding ? _input[index] : _output[index];
-	const isStackable =
-		item.type !== ItemType.WEAPON &&
-		item.type !== ItemType.EQUIP &&
-		item.type !== ItemType.PETEGG &&
-		item.type !== ItemType.PETEQUIP;
+	const isStackable = !isOneEach(item.type);
 
 	if (isAdding) {
-		count = isFinite(_input[index].count) ? _input[index].count : 1;
+		// The buy list drags one: the quantity window starts at 1 (UIItemShopWnd)
+		count = _type === NpcStore.Type.BUY ? 1 : isFinite(_input[index].count) ? _input[index].count : 1;
 	} else {
 		count = _output[index].count;
 	}
 
-	if ((_type === NpcStore.Type.BUY || _type === NpcStore.Type.VENDING_STORE) && !isStackable && isAdding) {
+	// A second copy of an equipment is refused in transferItem (MSI_EQUIPITEM_OLNY_ONE)
+	if (_type === NpcStore.Type.VENDING_STORE && !isStackable && isAdding) {
 		if (toContent.querySelector(`.item[data-index="${item.index}"]`)) {
 			return false;
 		}
@@ -1107,6 +1157,15 @@ function requestMoveItem(index, fromContent, toContent, isAdding, transferAll = 
 	InputBox.onSubmitRequest = function (_count) {
 		InputBox.remove();
 		if (_count > 0) {
+			// UIItemDropCntWnd caps a purchase at 30000 before the cart sees it
+			if (_type === NpcStore.Type.BUY && isAdding && _count > MAX_PURCHASE_COUNT) {
+				_count = MAX_PURCHASE_COUNT;
+				ChatBox.addText(
+					DB.getMessage(1704).replace('%d', MAX_PURCHASE_COUNT),
+					ChatBox.TYPE.ERROR,
+					ChatBox.FILTER.PUBLIC_LOG
+				);
+			}
 			transferItem(fromContent, toContent, isAdding, index, _count);
 		}
 	};
@@ -1206,7 +1265,15 @@ function onItemInfo(event) {
 function onItemSelected() {
 	let from, to;
 
-	if ((_type === NpcStore.Type.BUY || _type === NpcStore.Type.VENDING_STORE) && !Session.isTouchDevice) {
+	if (
+		(_type === NpcStore.Type.BUY || _type === NpcStore.Type.CASH_SHOP || _type === NpcStore.Type.VENDING_STORE) &&
+		!Session.isTouchDevice
+	) {
+		return;
+	}
+
+	// Selling: double-click moves the whole stack, and only with "Don't ask the quantity" on
+	if (_type === NpcStore.Type.SELL && !_preferences.select_all && !Session.isTouchDevice) {
 		return;
 	}
 
@@ -1225,7 +1292,8 @@ function onItemSelected() {
 		parseInt(this.getAttribute('data-index'), 10),
 		from.querySelector('.content'),
 		to.querySelector('.content'),
-		from === input
+		from === input,
+		_type === NpcStore.Type.SELL && _preferences.select_all
 	);
 }
 
