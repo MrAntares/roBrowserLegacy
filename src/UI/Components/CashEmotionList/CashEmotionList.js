@@ -20,6 +20,7 @@ import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import ShortCuts from 'UI/Components/ShortCuts/ShortCuts.js';
+import SkillTargetSelection from 'UI/Components/SkillTargetSelection/SkillTargetSelection.js';
 import Emoticons from 'UI/Components/Emoticons/Emoticons.js';
 import Inventory from 'UI/Components/Inventory/Inventory.js';
 import { attachButtonTooltip, showButtonTooltip, hideButtonTooltip, shortcutText } from 'UI/GUI/ButtonTooltip.js';
@@ -241,23 +242,50 @@ export function drawEmotion(canvas, { spr, act }, emotion) {
  */
 export function registerEmotion(packId, emotionId) {
 	const name = CashEmotionManager.getEmotion(packId, emotionId)?.name;
+	_lastRegistered = null;
 	if (!name) {
 		return false;
 	}
 	// the selected macro gets the command and keeps it (its hotkey runs the saved one)
-	if (
-		ShortCuts.__active &&
-		ShortCuts._host &&
-		ShortCuts._host.style.display !== 'none' &&
-		ShortCuts.setSelectedMacro(name)
-	) {
-		return true;
+	if (ShortCuts.__active && ShortCuts._host && ShortCuts._host.style.display !== 'none') {
+		const previous = ShortCuts.getSelectedMacro();
+		if (previous !== null && ShortCuts.setSelectedMacro(name)) {
+			_lastRegistered = { packId, emotionId, previous, time: Date.now() };
+			return true;
+		}
 	}
+	// A pack's own name (ok_Anniversary...) is no typed command in the client either: CSession::GetTalkType
+	// knows only its fixed command list (Session.cpp:3746), so sent from chat or a macro it is an invalid command
 	const chat = ChatBox.ui && ChatBox.ui.find('.input .message');
 	if (chat && chat.length) {
 		chat.text(name);
 	}
 	return true;
+}
+
+/** the macro the last click wrote, so the double-click it began can give the macro back */
+let _lastRegistered = null;
+
+/** how long after its first click a double-click can come */
+const DOUBLE_CLICK_TIME = 1000;
+
+/**
+ * A double-click plays the emotion. Its first click registered it: in the client that writes into the macro
+ * field under the mouse (UIEmotionWnd::SetMacroText(name, -1)), so never into a macro from this list; here
+ * the selected macro gets its command back.
+ *
+ * @param {number} packId
+ * @param {number} emotionId
+ */
+export function undoRegister(packId, emotionId) {
+	const last = _lastRegistered;
+	_lastRegistered = null;
+	if (!last || last.packId !== packId || last.emotionId !== emotionId) {
+		return;
+	}
+	if (Date.now() - last.time <= DOUBLE_CLICK_TIME) {
+		ShortCuts.setSelectedMacro(last.previous);
+	}
 }
 
 /**
@@ -434,9 +462,25 @@ CashEmotionList.onRemove = function onRemove() {
 	}
 	setWindow(null);
 	hideButtonTooltip();
+	closeBuyPrompt();
 };
 
+/** the purchase question: modal in the client (RunModal), so it goes with the window here */
+let _buyPrompt = null;
+
+function closeBuyPrompt() {
+	const prompt = _buyPrompt;
+	_buyPrompt = null;
+	if (prompt && prompt.__active) {
+		prompt.remove();
+	}
+}
+
 CashEmotionList.onKeyDown = function onKeyDown(event) {
+	// a skill being aimed takes the Escape first (its own capture listener may come after this one)
+	if (SkillTargetSelection.__active && SkillTargetSelection._host?.style.display !== 'none') {
+		return true;
+	}
 	if ((event.which || event.keyCode) === KEYS.ESCAPE && this.__active) {
 		this.remove();
 		event.stopImmediatePropagation();
@@ -614,7 +658,8 @@ CashEmotionList.showPack = function showPack(packId) {
 	this.getRoot().querySelector('.search-edit').value = '';
 	// as the client (UM_CASH_EMOTION_SELECT_PACK, then UM_TOGGLEPUSH): the pack is picked and the
 	// buy button shown whether or not the Not Purchased list holds it; the server answers a pack
-	// not on sale with EMSG_EMOTION_EXPANTION_FAIL_DATE
+	// not on sale with EMSG_EMOTION_EXPANTION_FAIL_DATE. The client's search result checks only the sale
+	// dates first (CCashEmotionAction_SelectedUnPurchasedPack, CashEmotionMgr.cpp:188), not ZC_CASH_EMOTION_LIST
 	this.selectPack(packId);
 };
 
@@ -665,7 +710,25 @@ CashEmotionList.buy = function buy() {
 		return;
 	}
 	const text = free ? formatMessage(format, title) : formatMessage(format, title, price);
-	UIManager.showPromptBox(text, 'ok', 'cancel', () => sendBuyRequest(packId));
+	closeBuyPrompt();
+	const prompt = UIManager.showPromptBox(
+		text,
+		'ok',
+		'cancel',
+		() => {
+			// only while this window, of this character, is still open (it closes the prompt with it)
+			if (_buyPrompt === prompt && this.__active) {
+				_buyPrompt = null;
+				sendBuyRequest(packId);
+			}
+		},
+		() => {
+			if (_buyPrompt === prompt) {
+				_buyPrompt = null;
+			}
+		}
+	);
+	_buyPrompt = prompt;
 };
 
 // ─── Lists ──────────────────────────────────────────────
@@ -704,11 +767,16 @@ function createPiece(packId, emotionId, { tooltip, hoverable, onClick, onDoubleC
 	el.addEventListener('mousedown', event => event.stopPropagation());
 	el.addEventListener('click', event => {
 		event.stopPropagation();
+		// the second click of a double-click is the double-click's
+		if (event.detail > 1) {
+			return;
+		}
 		// UM_COMMAND (UM_CASH_EMOTION_ACTIVATE)
 		onClick(packId, emotionId);
 	});
 	el.addEventListener('dblclick', event => {
 		event.stopPropagation();
+		undoRegister(packId, emotionId);
 		// UM_CASH_EMOTION_SELECT
 		onDoubleClick(packId, emotionId);
 	});

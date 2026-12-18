@@ -299,6 +299,15 @@ describe('CashEmotionManager (CCashEmotionMgr)', () => {
 	});
 });
 
+describe('lookupMessage', () => {
+	it("names an untranslated basic emotion from its own command, through the sprite index", () => {
+		// ET_SWEAT is 4 and its sprite 5; sprite 4 would be another emotion's
+		expect(Engine.lookupMessage('ET_SWEAT', { packId: 0, emotionId: 4 })).toBe('/swt');
+		expect(Engine.lookupMessage('ET_THROB', { packId: 0, emotionId: 3 })).toBe('/lv');
+		expect(Engine.lookupMessage('X', { packId: 5, emotionId: 4 })).toBe(null);
+	});
+});
+
 describe('msg_emotion.csv', () => {
 	it('reads an unpadded base64 file, by line and by key without the byte order mark', async () => {
 		const { createTableLoaders } = await import('DB/Loaders/TableLoader.js');

@@ -414,6 +414,16 @@ function loadValuesAlt() {
 }
 
 /**
+ * The selected macro field's command
+ *
+ * @return {?string} null when no macro field is selected
+ */
+ShortCuts.getSelectedMacro = function getSelectedMacro() {
+	const input = this.getRoot().querySelector('.macro input.input_macro_focus');
+	return input ? input.value : null;
+};
+
+/**
  * Put a command into the selected macro field and save it, as typing then leaving the field does
  *
  * @param {string} value

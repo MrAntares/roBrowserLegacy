@@ -76,8 +76,10 @@ export function lookupMessage(key, emotion) {
 	if (message) {
 		return message;
 	}
-	if (emotion && emotion.packId === BASE_PACK && Emotions.names[emotion.emotionId]) {
-		return '/' + Emotions.names[emotion.emotionId];
+	// Emotions.names is keyed by sprite index, the emotion id (ET_*) maps to it through Emotions.indexes
+	const sprite = emotion && emotion.packId === BASE_PACK ? Emotions.indexes[emotion.emotionId] : undefined;
+	if (sprite !== undefined && Emotions.names[sprite]) {
+		return '/' + Emotions.names[sprite];
 	}
 	return null;
 }
@@ -170,7 +172,9 @@ export function requestEmotion(packId, emotionId, now = Date.now()) {
 	if (!CashEmotionManager.getEmotion(packId, emotionId)) {
 		return false;
 	}
-	// the client sends this request for the basic pack too (MM_REQ_EMOTION), never the old CZ_REQ_EMOTION
+	// as the client (CGameMode MM_REQ_EMOTION, GameMode.cpp:2046): the basic pack goes through this request
+	// too, never the old CZ_REQ_EMOTION, so a server without the expansion packet plays no emotion from this
+	// window; typed commands (/heart...) still send CZ_REQ_EMOTION through ProcessCommand
 	const pkt = new PACKET.CZ.REQ_EMOTION_EXPANSION();
 	pkt.packId = packId;
 	pkt.emotionId = emotionId;
