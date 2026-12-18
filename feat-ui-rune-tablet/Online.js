@@ -146565,7 +146565,7 @@ var init_HtmlHelper = __esmMin((() => {
 * Render background (or a black background if no image is loaded yet)
 */
 function render$14() {
-	_ctx$7.clearRect(0, 0, _canvas$1.width, _canvas$1.height);
+	_ctx$7.clearRect(0, 0, _canvas$2.width, _canvas$2.height);
 	if (Background._progress > -1) Background.setPercent(Background._progress);
 }
 /**
@@ -146592,7 +146592,7 @@ function transition(callback) {
 	});
 	Background._overlayAnim = anim;
 }
-var _overlay, _container, _canvas$1, _ctx$7, Background;
+var _overlay, _container, _canvas$2, _ctx$7, Background;
 var init_Background = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -146618,14 +146618,14 @@ var init_Background = __esmMin((() => {
 		height: "100%",
 		backgroundColor: "black"
 	});
-	_canvas$1 = document.createElement("canvas");
-	Object.assign(_canvas$1.style, {
+	_canvas$2 = document.createElement("canvas");
+	Object.assign(_canvas$2.style, {
 		position: "absolute",
 		top: "0",
 		left: "0",
 		zIndex: "2"
 	});
-	_ctx$7 = _canvas$1.getContext("2d");
+	_ctx$7 = _canvas$2.getContext("2d");
 	Background = class Background {
 		/**
 		* Background loading progress
@@ -146652,7 +146652,7 @@ var init_Background = __esmMin((() => {
 		static init(loading) {
 			let i;
 			Background._progress = 0;
-			_canvas$1.style.zIndex = "1";
+			_canvas$2.style.zIndex = "1";
 			render$14();
 			if (loading) {
 				Background._loading = loading;
@@ -146665,8 +146665,8 @@ var init_Background = __esmMin((() => {
 		* Resize the background
 		*/
 		static resize(width, height) {
-			_canvas$1.width = width;
-			_canvas$1.height = height;
+			_canvas$2.width = width;
+			_canvas$2.height = height;
 			Object.assign(_overlay.style, {
 				width: width + "px",
 				height: height + "px"
@@ -146735,7 +146735,7 @@ var init_Background = __esmMin((() => {
 			}
 			if (!exist) transition(() => {
 				document.body.appendChild(_container);
-				document.body.appendChild(_canvas$1);
+				document.body.appendChild(_canvas$2);
 				if (callback) callback();
 			});
 		}
@@ -146776,7 +146776,7 @@ var init_Background = __esmMin((() => {
 		static setLoading(callback) {
 			const index = Math.floor(Math.random() * Background._loading.length);
 			Background.setImage(Background._loading[index] || "loading01.jpg", () => {
-				_canvas$1.style.zIndex = "999";
+				_canvas$2.style.zIndex = "999";
 				Background.setPercent(0);
 				if (callback) callback();
 			});
@@ -146787,18 +146787,18 @@ var init_Background = __esmMin((() => {
 		* @param {function} callback once the overlay hide the window (optional)
 		*/
 		static remove(callback) {
-			const removal = { zIndex: [_container.style.zIndex, _canvas$1.style.zIndex] };
+			const removal = { zIndex: [_container.style.zIndex, _canvas$2.style.zIndex] };
 			Background._removal = removal;
 			_container.style.zIndex = "1008";
-			_canvas$1.style.zIndex = "1009";
+			_canvas$2.style.zIndex = "1009";
 			transition(() => {
-				if (Background._removal !== removal) [_container.style.zIndex, _canvas$1.style.zIndex] = removal.zIndex;
+				if (Background._removal !== removal) [_container.style.zIndex, _canvas$2.style.zIndex] = removal.zIndex;
 				else {
 					Background._removal = null;
 					_container.style.zIndex = "0";
-					_canvas$1.style.zIndex = "0";
+					_canvas$2.style.zIndex = "0";
 					if (_container.parentNode) _container.parentNode.removeChild(_container);
-					if (_canvas$1.parentNode) _canvas$1.parentNode.removeChild(_canvas$1);
+					if (_canvas$2.parentNode) _canvas$2.parentNode.removeChild(_canvas$2);
 					_container.innerHTML = "";
 					_container.style.backgroundImage = "none";
 				}
@@ -146814,8 +146814,8 @@ var init_Background = __esmMin((() => {
 			Background._progress = Math.min(Math.floor(percent), 100);
 			const width = 240;
 			const height = 15;
-			const x = Math.floor((_canvas$1.width - width) * .5);
-			const y = Math.floor(_canvas$1.height * .75);
+			const x = Math.floor((_canvas$2.width - width) * .5);
+			const y = Math.floor(_canvas$2.height * .75);
 			_ctx$7.fillStyle = "rgb(0,255,255)";
 			_ctx$7.fillRect(x, y, width, height);
 			_ctx$7.fillStyle = "rgb(140,140,140)";
@@ -146823,7 +146823,7 @@ var init_Background = __esmMin((() => {
 			_ctx$7.fillStyle = "rgb(66,99,165)";
 			_ctx$7.fillRect(x + 2, y + 2, Math.floor(percent * 236 * .01), 11);
 			_ctx$7.fillStyle = "rgb(255,255,0)";
-			_ctx$7.fillText(percent + "%", Math.floor((_canvas$1.width - _ctx$7.measureText(percent + "%").width) * .5), y + 11);
+			_ctx$7.fillText(percent + "%", Math.floor((_canvas$2.width - _ctx$7.measureText(percent + "%").width) * .5), y + 11);
 		}
 	};
 }));
@@ -233089,8 +233089,8 @@ function paintImage(element, path) {
 	});
 }
 function textWidth$2(text, size = 12) {
-	_canvas.font = `${size}px Arial`;
-	return Math.ceil(_canvas.measureText(text).width);
+	_canvas$1.font = `${size}px Arial`;
+	return Math.ceil(_canvas$1.measureText(text).width);
 }
 /**
 * The client's messages, unescaped as it draws them (\' in the table)
@@ -233381,13 +233381,13 @@ function fillWarning(element) {
 		element.appendChild(div);
 	});
 }
-var AGENCY_PATH, _images$5, _canvas, BASIC_FACES, ROLES, PURPOSES;
+var AGENCY_PATH, _images$5, _canvas$1, BASIC_FACES, ROLES, PURPOSES;
 var init_AgencyWidgets = __esmMin((() => {
 	init_DBManager();
 	init_Client();
 	AGENCY_PATH = "uiadventureragency/";
 	_images$5 = {};
-	_canvas = document.createElement("canvas").getContext("2d");
+	_canvas$1 = document.createElement("canvas").getContext("2d");
 	BASIC_FACES = {
 		normal: "out",
 		hover: "over",
@@ -263302,7 +263302,7 @@ function wearableOf(item, mask) {
 		options
 	};
 }
-var LUA_FOLDER, LUA_FILES, PROPERTY_FUNCTIONS, STAT_VARIABLES, STAT_LAYOUT, KIND$1, VAR, GRADES, COSTUME_OR_SHADOW, LOCATION_INDEX, LOCATION_MASK, LUA_HELPERS, EquipmentPropertiesManager, SPECIAL_SLOT_MARKS;
+var LUA_FOLDER, LUA_FILES, PROPERTY_FUNCTIONS, STAT_VARIABLES, STAT_LAYOUT, KIND$1, VAR, GRADES, RUNE_EXPANSION, COSTUME_OR_SHADOW, LOCATION_INDEX, LOCATION_MASK, LUA_HELPERS, EquipmentPropertiesManager, SPECIAL_SLOT_MARKS;
 var init_EquipmentPropertiesManager = __esmMin((() => {
 	init_Client();
 	init_DBManager();
@@ -264174,6 +264174,7 @@ var init_EquipmentPropertiesManager = __esmMin((() => {
 		"GRADE_ANCIENT",
 		"GRADE_AWAKEN"
 	];
+	RUNE_EXPANSION = "rune";
 	COSTUME_OR_SHADOW = 4144128;
 	LOCATION_INDEX = /* @__PURE__ */ new Map([
 		[1, 1],
@@ -264323,6 +264324,10 @@ end
 		_equipped: /* @__PURE__ */ new Map(),
 		_petEgg: 0,
 		_petRelationship: -1,
+		/** the equipped rune set (CRuneSystemMgr::m_curRuneSet), its active slots and grade (get(263), get(264)) */
+		_runeSet: 0,
+		_runeSlotCount: 0,
+		_runeGrade: 0,
 		/** What the Lua gives, once loaded */
 		_definitions: null,
 		_randomOptions: null,
@@ -264551,6 +264556,8 @@ end
 			case 19: return this._job();
 			case 7: return entity && entity.life ? Math.max(0, entity.life.sp | 0) : 0;
 			case 8: return entity && entity.life ? Math.max(0, entity.life.sp_max | 0) : 0;
+			case 263: return this._runeSlotCount;
+			case 264: return this._runeGrade;
 			default:
 				if (id >= 32 && id <= 37) return this.stats[id - 32] | 0;
 				if (id >= 255 && id <= 260) return this.traits[id - 255] | 0;
@@ -264787,6 +264794,24 @@ end
 		}
 		this._dirty = true;
 	};
+	/** Add/RemoveExpansion(EQUIP_EXPANSION_RUNE): the equipped rune set's Item script, under its own key */
+	EquipmentPropertiesManager._setRuneExpansion = function _setRuneExpansion(setId) {
+		const old = this._expansions.get(RUNE_EXPANSION);
+		if (old) {
+			this._unequipItem(old.id);
+			this._expansions.delete(RUNE_EXPANSION);
+		}
+		if (setId) {
+			const expansion = {
+				id: setId,
+				pretend: true
+			};
+			this._loadScripted(expansion, 1);
+			this._expansions.set(RUNE_EXPANSION, expansion);
+			this._equipItem(setId);
+		}
+		this._dirty = true;
+	};
 	/** Every equipped item again, once the Lua is in */
 	EquipmentPropertiesManager._replay = function _replay() {
 		this._wearables.clear();
@@ -264795,6 +264820,7 @@ end
 		this._activeItems.clear();
 		for (const { item, mask } of this._equipped.values()) this._equipWearable(item, mask);
 		if (this._petEgg) this._setPetExpansion(this._petEgg);
+		if (this._runeSet) this._setRuneExpansion(this._runeSet);
 		this._reloadPretend();
 		this._dirty = true;
 		this._notify();
@@ -264850,6 +264876,34 @@ end
 			this._notify();
 		}
 	};
+	/**
+	* The equipped rune set (CRuneSystemMgr::SetCurRuneSet: RemoveExpansion and AddExpansion when the set changes),
+	* or its active slots changing (ReceiveRuneGradeResult: RefreshExpansion, which runs its script again)
+	*
+	* @param {number} setId - 0: none
+	* @param {number} slotCount - active slots
+	* @param {number} grade - the set's grade
+	* @param {boolean} [refresh] - the slots changed: run its script again
+	*/
+	EquipmentPropertiesManager.setRuneSet = function setRuneSet(setId, slotCount, grade, refresh = false) {
+		const id = setId | 0;
+		this._runeSlotCount = slotCount | 0;
+		this._runeGrade = grade | 0;
+		if (id !== this._runeSet) {
+			this._runeSet = id;
+			if (this._isLoaded()) {
+				this._setRuneExpansion(id);
+				this._notify();
+			}
+			return;
+		}
+		const expansion = this._expansions.get(RUNE_EXPANSION);
+		if (refresh && expansion && this._isLoaded()) {
+			this._loadScripted(expansion, 1);
+			this._dirty = true;
+			this._notify();
+		}
+	};
 	/** RefreshPretend (CM:4191-4205): scripts that read the player run again */
 	EquipmentPropertiesManager.refreshPretend = function refreshPretend() {
 		if (!this._isLoaded()) return;
@@ -264898,6 +264952,9 @@ end
 	EquipmentPropertiesManager.clear = function clear() {
 		this._equipped.clear();
 		this._petEgg = 0;
+		this._runeSet = 0;
+		this._runeSlotCount = 0;
+		this._runeGrade = 0;
 		this._wearables.clear();
 		this._expansions.clear();
 		this._combos.clear();
@@ -282267,6 +282324,154 @@ var Ez2streffect;
 var init_Ez2EffectData = __esmMin((() => {
 	Ez2streffect = {};
 }));
+// src/Renderer/Effects/RagEffect/UiOverlay.js
+/**
+* The framebuffer, as large as the game's drawing buffer
+*
+* @param {WebGL2RenderingContext} gl the game's context
+* @return {object} { framebuffer, width, height }
+*/
+function overlayTarget(gl) {
+	const width = gl.drawingBufferWidth;
+	const height = gl.drawingBufferHeight;
+	if (_target && _target.gl !== gl) _target = null;
+	if (!_target) _target = {
+		gl,
+		texture: gl.createTexture(),
+		framebuffer: gl.createFramebuffer(),
+		width: 0,
+		height: 0
+	};
+	if (_target.width !== width || _target.height !== height) {
+		gl.bindTexture(gl.TEXTURE_2D, _target.texture);
+		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+		gl.bindFramebuffer(gl.FRAMEBUFFER, _target.framebuffer);
+		gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, _target.texture, 0);
+		gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+		_target.width = width;
+		_target.height = height;
+	}
+	return _target;
+}
+/** the canvas over the windows, made once */
+function overlayCanvas() {
+	if (_canvas) return _canvas;
+	_canvas = document.createElement("canvas");
+	_canvas.id = "effect-ui-overlay";
+	Object.assign(_canvas.style, {
+		position: "fixed",
+		pointerEvents: "none",
+		zIndex: "2147483000",
+		display: "none"
+	});
+	document.body.appendChild(_canvas);
+	const gl = _canvas.getContext("webgl", {
+		alpha: true,
+		premultipliedAlpha: true,
+		antialias: false
+	});
+	if (!gl) return _canvas;
+	const compile = (type, source) => {
+		const shader = gl.createShader(type);
+		gl.shaderSource(shader, source);
+		gl.compileShader(shader);
+		return shader;
+	};
+	const program = gl.createProgram();
+	gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX_SHADER$1));
+	gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT_SHADER$1));
+	gl.linkProgram(program);
+	gl.useProgram(program);
+	const buffer = gl.createBuffer();
+	gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+	gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+		-1,
+		-1,
+		1,
+		-1,
+		-1,
+		1,
+		1,
+		1
+	]), gl.STATIC_DRAW);
+	const position = gl.getAttribLocation(program, "aPosition");
+	gl.enableVertexAttribArray(position);
+	gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+	_overlayTexture = gl.createTexture();
+	gl.bindTexture(gl.TEXTURE_2D, _overlayTexture);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+	gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+	gl.uniform1i(gl.getUniformLocation(program, "uImage"), 0);
+	_overlayGl = gl;
+	return _canvas;
+}
+/**
+* Show what was drawn into the framebuffer over the windows, placed over the game's canvas. readPixels
+* gives the rows bottom first, as the texture coordinates of the quad read them.
+*
+* @param {WebGL2RenderingContext} gl the game's context, with the framebuffer bound
+*/
+function presentOverlay(gl) {
+	const canvas = overlayCanvas();
+	if (!_overlayGl || !_target) return;
+	const { width, height } = _target;
+	if (_pixels.length !== width * height * 4) _pixels = new Uint8Array(width * height * 4);
+	gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, _pixels);
+	const rect = gl.canvas.getBoundingClientRect();
+	const style = canvas.style;
+	style.left = rect.left + "px";
+	style.top = rect.top + "px";
+	style.width = rect.width + "px";
+	style.height = rect.height + "px";
+	style.display = "block";
+	if (canvas.width !== width || canvas.height !== height) {
+		canvas.width = width;
+		canvas.height = height;
+	}
+	const overlay = _overlayGl;
+	overlay.viewport(0, 0, width, height);
+	overlay.bindTexture(overlay.TEXTURE_2D, _overlayTexture);
+	overlay.texImage2D(overlay.TEXTURE_2D, 0, overlay.RGBA, width, height, 0, overlay.RGBA, overlay.UNSIGNED_BYTE, _pixels);
+	overlay.drawArrays(overlay.TRIANGLE_STRIP, 0, 4);
+	_shown = true;
+}
+/** Nothing over the windows this frame */
+function hideOverlay$1() {
+	if (_shown && _canvas) {
+		_canvas.style.display = "none";
+		_shown = false;
+	}
+}
+var VERTEX_SHADER$1, FRAGMENT_SHADER$1, _target, _canvas, _overlayGl, _overlayTexture, _pixels, _shown;
+var init_UiOverlay = __esmMin((() => {
+	VERTEX_SHADER$1 = `
+attribute vec2 aPosition;
+varying vec2 vTextureCoord;
+void main(void) {
+	vTextureCoord = aPosition * 0.5 + 0.5;
+	gl_Position = vec4(aPosition, 0.0, 1.0);
+}`;
+	FRAGMENT_SHADER$1 = `
+precision mediump float;
+uniform sampler2D uImage;
+varying vec2 vTextureCoord;
+void main(void) {
+	gl_FragColor = texture2D(uImage, vTextureCoord);
+}`;
+	_target = null;
+	_canvas = null;
+	_overlayGl = null;
+	_overlayTexture = null;
+	_pixels = /* @__PURE__ */ new Uint8Array(0);
+	_shown = false;
+}));
 // src/Renderer/Effects/RagEffect/PrimRenderQueue.js
 /**
 * CRenderer::SubmitAuxiliaryPrimitive: a LightmappedCommand (vertices with u, v and lightU, lightV),
@@ -282302,6 +282507,21 @@ function submitAuxiliaryPrimitive(command) {
 	});
 }
 /**
+* Submit what the callback submits over the windows: an effect a window carries and the dimming behind it,
+* which the client draws after (over) its windows (UiOverlay.js)
+*
+* @param {function} callback
+*/
+function submitOverUI(callback) {
+	const previous = _submitQueues;
+	_submitQueues = _overUIQueues;
+	try {
+		callback();
+	} finally {
+		_submitQueues = previous;
+	}
+}
+/**
 * The sort key CRenderer::Submit gives: the first vertex's rhw, or the mean of
 * the first two (DepthPrimitive; std::sort puts the smallest rhw, the
 * farthest, first)
@@ -282316,19 +282536,20 @@ function rhwKey(v, average) {
 * @return {Array} [Queue, average]
 */
 function pickQueue(flags, depthFlags = 1) {
+	const q = _submitQueues;
 	if (flags & 4) {
-		if (flags & 8) return [_queues.topmostCustom, false];
-		return flags & 512 ? [_queues.noDepthCustom, true] : [_queues.custom, false];
+		if (flags & 8) return [q.topmostCustom, false];
+		return flags & 512 ? [q.noDepthCustom, true] : [q.custom, false];
 	}
 	if (flags & 2) {
-		if (flags & 256) return [_queues.depthSortedAdditive, true];
-		return [flags & 512 ? _queues.noDepthAdditive : _queues.additive, true];
+		if (flags & 256) return [q.depthSortedAdditive, true];
+		return [flags & 512 ? q.noDepthAdditive : q.additive, true];
 	}
-	if (flags & 16) return [_queues.highAlphaRef, true];
-	if (flags & 256) return [_queues.depthSortedAlpha, true];
-	if (flags & 512) return [flags & 8 ? _queues.topmostAlpha : _queues.noDepthAlpha, true];
-	if (flags & 32) return [_queues.secondary, false];
-	return [(depthFlags & 255) === 1 ? _queues.alpha : _queues.alphaNoDepthTest, false];
+	if (flags & 16) return [q.highAlphaRef, true];
+	if (flags & 256) return [q.depthSortedAlpha, true];
+	if (flags & 512) return [flags & 8 ? q.topmostAlpha : q.noDepthAlpha, true];
+	if (flags & 32) return [q.secondary, false];
+	return [(depthFlags & 255) === 1 ? q.alpha : q.alphaNoDepthTest, false];
 }
 /**
 * CRenderer::SubmitTriangle
@@ -282494,7 +282715,9 @@ function initQueue(gl) {
 */
 function clearQueues() {
 	Object.values(_queues).forEach((queue) => queue.clear());
+	Object.values(_overUIQueues).forEach((queue) => queue.clear());
 	_auxiliary.length = 0;
+	hideOverlay$1();
 }
 /**
 * Draw every queued triangle in CRendererDX9::DrawQueues order, then empty the queues
@@ -282660,6 +282883,136 @@ function flush(gl, screen, fog, twoPass = false, part = "all") {
 		});
 		if (outline) drawOutline(gl, outline);
 	}
+	gl.enable(gl.DEPTH_TEST);
+	gl.depthMask(true);
+	gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+	gl.disableVertexAttribArray(attribute.aPosition);
+	gl.disableVertexAttribArray(attribute.aTextureCoord);
+	gl.disableVertexAttribArray(attribute.aColor);
+}
+/**
+* What lies over roBrowser's windows (submitOverUI): drawn in DrawQueues order into a framebuffer of its
+* own, with no depth test (the client draws these last, on top), then shown over the windows by
+* UiOverlay. Nothing there: the overlay is hidden.
+*
+* @param {object} gl context
+* @param {object} screen the viewport the vertices were projected to (CppRuntime viewport)
+*/
+function flushOverUI(gl, screen) {
+	const q = _overUIQueues;
+	if (!_program$28 || !Object.values(q).some((queue) => queue.entries.length)) {
+		hideOverlay$1();
+		return;
+	}
+	const target = overlayTarget(gl);
+	const previousViewport = gl.getParameter(gl.VIEWPORT);
+	gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
+	gl.viewport(0, 0, target.width, target.height);
+	gl.clearColor(0, 0, 0, 0);
+	gl.clear(gl.COLOR_BUFFER_BIT);
+	const uniform = _program$28.uniform;
+	const attribute = _program$28.attribute;
+	gl.useProgram(_program$28);
+	gl.uniform2f(uniform.uViewport, screen.width, screen.height);
+	gl.uniform1f(uniform.uDepthScale, screen.depthScale);
+	gl.uniform1f(uniform.uDepthOffset, screen.depthOffset);
+	gl.activeTexture(gl.TEXTURE0);
+	gl.uniform1i(uniform.uDiffuse, 0);
+	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$16);
+	gl.enableVertexAttribArray(attribute.aPosition);
+	gl.enableVertexAttribArray(attribute.aTextureCoord);
+	gl.enableVertexAttribArray(attribute.aColor);
+	gl.vertexAttribPointer(attribute.aPosition, 4, gl.FLOAT, false, 40, 0);
+	gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 40, 16);
+	gl.vertexAttribPointer(attribute.aColor, 4, gl.FLOAT, false, 40, 24);
+	gl.enable(gl.BLEND);
+	gl.disable(gl.DEPTH_TEST);
+	const alphaBlend = {
+		src: gl.SRC_ALPHA,
+		dst: gl.ONE_MINUS_SRC_ALPHA,
+		overUI: true,
+		fog: false
+	};
+	const addBlend = {
+		src: gl.ONE,
+		dst: gl.ONE,
+		overUI: true,
+		fog: false
+	};
+	drawQueue(gl, q.topmostCustom, {
+		custom: true,
+		write: false,
+		overUI: true,
+		fog: false
+	});
+	drawQueue(gl, q.topmostAlpha, {
+		sorted: true,
+		...alphaBlend,
+		write: false
+	});
+	sortQueue(q.depthSortedAlpha);
+	drawQueue(gl, q.depthSortedAlpha, {
+		...alphaBlend,
+		write: false
+	});
+	drawQueue(gl, q.depthSortedAdditive, {
+		sorted: true,
+		...addBlend,
+		write: false
+	});
+	sortQueue(q.alpha);
+	sortQueue(q.secondary);
+	drawQueue(gl, q.alpha, {
+		...alphaBlend,
+		write: false
+	});
+	drawQueue(gl, q.secondary, {
+		...alphaBlend,
+		write: false,
+		wrap: true
+	});
+	drawQueue(gl, q.alphaNoDepthTest, {
+		sorted: true,
+		...alphaBlend,
+		write: false
+	});
+	drawQueue(gl, q.highAlphaRef, {
+		sorted: true,
+		...alphaBlend,
+		write: false,
+		ref: 207
+	});
+	drawQueue(gl, q.additive, {
+		sorted: true,
+		...addBlend,
+		write: false
+	});
+	drawQueue(gl, q.custom, {
+		custom: true,
+		write: false,
+		wrap: true,
+		overUI: true,
+		fog: false
+	});
+	drawQueue(gl, q.noDepthAdditive, {
+		sorted: true,
+		...addBlend,
+		write: false
+	});
+	drawQueue(gl, q.noDepthAlpha, {
+		...alphaBlend,
+		write: false
+	});
+	drawQueue(gl, q.noDepthCustom, {
+		custom: true,
+		write: false,
+		nearAlpha: true,
+		overUI: true,
+		fog: false
+	});
+	presentOverlay(gl);
+	gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+	gl.viewport(previousViewport[0], previousViewport[1], previousViewport[2], previousViewport[3]);
 	gl.enable(gl.DEPTH_TEST);
 	gl.depthMask(true);
 	gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -282864,7 +283217,14 @@ function drawQueue(gl, queue, mode) {
 		for (let r = 0; r < runCount; ++r) {
 			const run = _drawRuns[r];
 			if (run.texture !== lastTex) gl.bindTexture(gl.TEXTURE_2D, lastTex = run.texture);
-			if (run.src !== lastSrc || run.dst !== lastDst) gl.blendFunc(lastSrc = run.src, lastDst = run.dst);
+			if (run.src !== lastSrc || run.dst !== lastDst) {
+				lastSrc = run.src;
+				lastDst = run.dst;
+				if (mode.overUI) {
+					const additive = run.dst === gl.ONE;
+					gl.blendFuncSeparate(run.src, run.dst, additive ? gl.ZERO : gl.ONE, additive ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
+				} else gl.blendFunc(run.src, run.dst);
+			}
 			if (run.write !== lastWrite) gl.depthMask(lastWrite = run.write);
 			if (run.ref !== lastRef) gl.uniform1f(uniform.uAlphaRef, lastRef = run.ref);
 			gl.drawArrays(gl.TRIANGLES, run.first, run.count);
@@ -282874,11 +283234,12 @@ function drawQueue(gl, queue, mode) {
 	if (mode.wrap && gl.bindSampler) gl.bindSampler(0, null);
 	if (!mode.keep) queue.clear();
 }
-var VERTEX_SHADER, FRAGMENT_SHADER, MAX_ENTRY_POOL, _entryPool, _drawBuf, _drawRuns, Queue, LIGHTMAP_STRIDE, _auxiliary, _queues, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$1, _generation$5, _deferred$1, _images$3, _program$28, _buffer$16, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
+var VERTEX_SHADER, FRAGMENT_SHADER, MAX_ENTRY_POOL, _entryPool, _drawBuf, _drawRuns, Queue, LIGHTMAP_STRIDE, _auxiliary, newQueues, _queues, _overUIQueues, _submitQueues, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$1, _generation$5, _deferred$1, _images$3, _program$28, _buffer$16, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
 var init_PrimRenderQueue = __esmMin((() => {
 	init_WebGL();
 	init_Client();
 	init_Configs();
+	init_UiOverlay();
 	Object.freeze({
 		ZERO: 1,
 		ONE: 2,
@@ -283012,7 +283373,7 @@ void main(void) {
 	};
 	LIGHTMAP_STRIDE = 12;
 	_auxiliary = [];
-	_queues = {
+	newQueues = () => ({
 		topmostCustom: new Queue(),
 		topmostAlpha: new Queue(),
 		depthSortedAlpha: new Queue(),
@@ -283026,7 +283387,10 @@ void main(void) {
 		noDepthAdditive: new Queue(),
 		noDepthAlpha: new Queue(),
 		noDepthCustom: new Queue()
-	};
+	});
+	_queues = newQueues();
+	_overUIQueues = newQueues();
+	_submitQueues = _queues;
 	WHITE_TEXTURE = "#white";
 	_textures$7 = /* @__PURE__ */ new Map();
 	_sizes = /* @__PURE__ */ new Map();
@@ -284638,6 +285002,7 @@ var CppRuntime_exports = /* @__PURE__ */ __exportAll({
 	registerFunctor: () => registerFunctor,
 	renderTwoPass: () => renderTwoPass,
 	setActiveSkillEffects: () => setActiveSkillEffects,
+	setEffectWindow: () => setEffectWindow,
 	setHotkeyScript: () => setHotkeyScript,
 	setView: () => setView$1,
 	syncStatuses: () => syncStatuses,
@@ -285396,6 +285761,17 @@ function DrawBlendedRectangle(x, y, width, height, color) {
 	primitive.destinationBlend = 6;
 	g_renderer.Submit(primitive, 517);
 }
+/**
+* A window effects can be placed on (CEZ2STRScreenEffect::SetWindowOffset): its id, and what gives its
+* top left on the game's canvas while it is open (null when closed); no lookup takes it away
+*
+* @param {number} windowId - the client's WID_*
+* @param {?function(): ?object} lookup
+*/
+function setEffectWindow(windowId, lookup) {
+	if (lookup) _effectWindows.set(windowId, lookup);
+	else _effectWindows.delete(windowId);
+}
 /** ActorStateFlags.cpp: the bits of an actor's state flags (roBrowser's effectState) */
 function IsHiding(flags) {
 	return flags >>> 1 & 1;
@@ -285613,7 +285989,7 @@ function CellCenterX(column) {
 function CellCenterZ(row) {
 	return Math.fround((row + .5) * 5);
 }
-var g_angleTables, g_sinTable, g_cosTable, g_identityMatrix, GetRadian, ClientSine, ClientCosine, f32$29, STRUCT_METHODS, STRUCT_INIT, SHARED_FIELDS, BYTE_SIZES, _prototypes, _constructors, _seed, _randSource, EMPTY_FRAME, EMPTY_ACTION, RenderObjectDefaults, g_updateTick, TT_EFFECT_ON_OFF, _engine, _particlePools, _classes, _functions, _standInPrototype, _resources, _pending$2, _missing, _resourceMgr, _viewport, _view, _cameraAngles, PROJECTION_SCALE, g_renderer, TextureHandle, _textureHandles, g_texMgr, MM_QUAKE$4, g_soundMgr, g_activeSkillEffects, _hotkeyScript, _hatEffectKey, g_cooldownOwner, _statusKeys, g_session, g_serviceOptions, g_windowMgr, g_state, g_skillActionMgr, g_miniMapEffectMarkers, g_weatherEffect, g_effectMgr, _nobody, _cellRectangle, _scene, _inverseView, _camera, _gameMode, g_modeMgr, _planeCorners, _ez2strSource, _ez2strCount, _ez2strByName, _ez2strById, g_ez2strEffectMgr, g_cashEmotionMgr;
+var g_angleTables, g_sinTable, g_cosTable, g_identityMatrix, GetRadian, ClientSine, ClientCosine, f32$29, STRUCT_METHODS, STRUCT_INIT, SHARED_FIELDS, BYTE_SIZES, _prototypes, _constructors, _seed, _randSource, EMPTY_FRAME, EMPTY_ACTION, RenderObjectDefaults, g_updateTick, TT_EFFECT_ON_OFF, _engine, _particlePools, _classes, _functions, _standInPrototype, _resources, _pending$2, _missing, _resourceMgr, _viewport, _view, _cameraAngles, PROJECTION_SCALE, g_renderer, TextureHandle, _textureHandles, g_texMgr, MM_QUAKE$4, g_soundMgr, g_activeSkillEffects, _hotkeyScript, _hatEffectKey, g_cooldownOwner, _statusKeys, g_session, g_serviceOptions, _effectWindows, g_windowMgr, g_state, g_skillActionMgr, g_miniMapEffectMarkers, g_weatherEffect, g_effectMgr, _nobody, _cellRectangle, _scene, _inverseView, _camera, _gameMode, g_modeMgr, _planeCorners, _ez2strSource, _ez2strCount, _ez2strByName, _ez2strById, g_ez2strEffectMgr, g_cashEmotionMgr;
 var init_CppRuntime = __esmMin((() => {
 	init_ClientMath();
 	init_Structs_gen();
@@ -286378,9 +286754,11 @@ AcquireLocal() {
 	g_serviceOptions = { Get(option) {
 		return _engine.option(option);
 	} };
+	_effectWindows = /* @__PURE__ */ new Map();
 	g_windowMgr = {
-		LookupWindow() {
-			return null;
+		LookupWindow(windowId) {
+			const lookup = _effectWindows.get(windowId);
+			return lookup ? lookup() : null;
 		},
 		/** the debuff-removal window (WID_DEBUFFREMOVEWND) StatusChange opens: not roBrowser's */
 		EnsureWindow() {
@@ -333033,6 +333411,10 @@ var init_RagEffectRenderer = __esmMin((() => {
 		static flushLate(gl) {
 			if (_fog) flush(gl, viewport(), _fog, renderTwoPass(), "late");
 		}
+		/** what the client draws over its windows (a window's effects, the dimming behind them): UiOverlay.js */
+		static flushOverUI(gl) {
+			flushOverUI(gl, viewport());
+		}
 	};
 	/** before EffectManager adds the first one (it reads this then): see init */
 	RagEffectRenderer.renderBeforeEntities = true;
@@ -351358,6 +351740,7 @@ var init_Ez2ScreenEffect = __esmMin((() => {
 	init_RagEffectData();
 	init_EffectListsIds_gen();
 	init_CppRuntime();
+	init_PrimRenderQueue();
 	init_Ez2ScreenEffectData();
 	f32$14 = Math.fround;
 	PI$10 = 3.141592025756836;
@@ -351590,6 +351973,14 @@ var init_Ez2ScreenEffect = __esmMin((() => {
 		Render() {
 			const particle = this.particle;
 			if (!particle) return;
+			if (particle.m_attachToWindow) {
+				submitOverUI(() => this.renderScreen(particle));
+				return;
+			}
+			this.renderScreen(particle);
+		}
+		/** the dimming behind the enchant and rune flashes, then the particle */
+		renderScreen(particle) {
 			const step = DIM_SLOWLY.has(this.id) ? 33554432 : DIM_FAST.has(this.id) ? 268435456 : 0;
 			if (step) {
 				this.overlayColor = Math.min(this.overlayColor + step >>> 0, 0xaa000000);
@@ -379295,6 +379686,7 @@ var init_MapRenderer = __esmMin((() => {
 				perfT0 = performance.now();
 			}
 			RagEffectRenderer.flushLate(gl);
+			RagEffectRenderer.flushOverUI(gl);
 			if (perfOn) {
 				PerfProbe.endPhase(PerfProbe.PHASE.MAP_RAG_FLUSH_LATE, perfT0);
 				perfT0 = performance.now();
@@ -491293,6 +491685,85 @@ var init_RuneSystem$1 = __esmMin((() => {
 	};
 	RuneSystem_default = UIManager.addComponent(RuneSystem);
 }));
+// src/Engine/MapEngine/RuneSystemEffects.js
+/** The tablet, for LookupWindow(WID_RUNESYSTEMWND): its top left on the game's canvas while it is open */
+function registerWindow() {
+	if (_registered) return;
+	_registered = true;
+	setEffectWindow(361, () => {
+		if (!RuneSystem_default.__active || !RuneSystem_default._host || !Renderer.canvas) return null;
+		const window = RuneSystem_default._host.getBoundingClientRect();
+		const canvas = Renderer.canvas.getBoundingClientRect();
+		return { geometry: {
+			x: window.left - canvas.left,
+			y: window.top - canvas.top
+		} };
+	});
+}
+/**
+* EffectLists::Spawn on the player, then SetWindowOffset(offset, 1, WID_RUNESYSTEMWND)
+*
+* @param {number} effectId
+* @param {number} x - on the tablet
+* @param {number} y
+*/
+function playWindowEffect(effectId, x, y) {
+	registerWindow();
+	bindRagEffects(EffectManager);
+	const effect = g_effectMgr.Spawn(SessionStorage_default.AID, effectId, 0, 0, 0, 0, -1, 0, 0);
+	if (effect && typeof effect.SetWindowOffset === "function") effect.SetWindowOffset({
+		x,
+		y,
+		z: 0
+	}, 1, 361);
+}
+/** ReceiveRuneRewardPacket: a disassembly went through */
+function playDecomposeEffect() {
+	playWindowEffect(EF.EF_RUNE_BROKEN, 598, 219);
+}
+/**
+* ReceiveRuneGradeResult
+*
+* @param {number} state - GRADE_UPDATE from setRuneGrade
+* @param {number} type - RUNE_TYPE
+*/
+function playGradeEffect(state, type) {
+	if (state === GRADE_UPDATE.GRADE_INCREASED) playWindowEffect(EF.EF_RUNESET_UPGRADE_SUCCESS, 784, 161);
+	else if (state === GRADE_UPDATE.LEVEL_INCREASED) playWindowEffect(EF.EF_RUNESET_UPGRADE_FAIL, 784, 161);
+	else if (type === RUNE_TYPE.SET) playWindowEffect(EF.EF_RUNESET_ACTIVE, 473, 286);
+	else playWindowEffect(EF.EF_RUNE_ACTIVE_FINISH, 598, 271);
+}
+/**
+* ReceiveRuneRewardResult: the step just rewarded (from 1), while the tablet is open
+*
+* @param {number} step
+*/
+function playRewardEffect(step) {
+	const place = REWARD_PLACES[step - 1];
+	if (!place || !RuneSystem_default.__active) return;
+	playWindowEffect(step === REWARD_PLACES.length ? EF.EF_RUNE_SLOT_BIG : EF.EF_RUNE_SLOT_SMALL, place[0], place[1]);
+}
+var REWARD_PLACES, _registered;
+var init_RuneSystemEffects = __esmMin((() => {
+	init_EffectManager();
+	init_Renderer();
+	init_RagEffectEngine();
+	init_CppRuntime();
+	init_RagEffectData();
+	init_SessionStorage();
+	init_RuneSystemManager();
+	init_RuneSystem$1();
+	REWARD_PLACES = [
+		[712, 144],
+		[799, 169],
+		[853, 244],
+		[853, 337],
+		[799, 412],
+		[711, 438],
+		[712, 290]
+	];
+	_registered = false;
+}));
 // src/Engine/MapEngine/RuneSystem.js
 /** CGameMode::HandleRuneResult: the message of a failure; the result back */
 function handleResult(result) {
@@ -491302,6 +491773,17 @@ function handleResult(result) {
 		confirm(name);
 	}
 	return result;
+}
+/**
+* The equipment attributes window's rune set (SetCurRuneSet's Remove/AddExpansion, RefreshExpansion): the
+* equipped set, its active slots and grade
+*
+* @param {boolean} [refresh] - the active slots changed
+*/
+function syncEquipmentRuneSet(refresh = false) {
+	const mgr = RuneSystemManager;
+	const set = mgr.curRuneSet;
+	EquipmentPropertiesManager.setRuneSet(set ? set.id : 0, set ? mgr.curSlotCount : 0, set ? set.grade : 0, refresh);
 }
 /** The window's UM_REFRESH, then UM_SET_PRESSED 1000 */
 function refreshPressed() {
@@ -491352,11 +491834,12 @@ function onGradeResult(type) {
 		const mgr = RuneSystemManager;
 		if (handleResult(pkt.result) === 0) {
 			const previous = mgr.curSlotCount;
-			mgr.setRuneGrade(pkt.tagId, type, pkt.runeId, pkt.grade | 0, pkt.gradeLevel | 0);
+			playGradeEffect(mgr.setRuneGrade(pkt.tagId, type, pkt.runeId, pkt.grade | 0, pkt.gradeLevel | 0), type);
 			const set = mgr.curRuneSet;
 			if (set) {
 				const slots = countActiveSlots(set);
 				if (previous !== slots) mgr.curSlotCount = slots;
+				syncEquipmentRuneSet(previous !== slots);
 			}
 		}
 		mgr.requestPending = false;
@@ -491373,7 +491856,10 @@ function applyCurrent(pkt, withGrade) {
 	return RuneSystemManager.load().then(() => {
 		const mgr = RuneSystemManager;
 		if (withGrade) mgr.curRuneSet = null;
-		if (handleResult(pkt.result) === 0) mgr.setCurRuneSet(pkt.tagId, pkt.runeId, withGrade ? pkt.grade : -1, withGrade ? pkt.gradeLevel : -1);
+		if (handleResult(pkt.result) === 0) {
+			mgr.setCurRuneSet(pkt.tagId, pkt.runeId, withGrade ? pkt.grade : -1, withGrade ? pkt.gradeLevel : -1);
+			syncEquipmentRuneSet();
+		}
 		sendRequest(REQUEST.TAG_INFO, null, pkt.tagId);
 		RuneSystem_default.refresh();
 	});
@@ -491385,7 +491871,10 @@ function applyCurrent(pkt, withGrade) {
 */
 function onEquipResult(pkt) {
 	return RuneSystemManager.load().then(() => {
-		if (handleResult(pkt.result) === 0) RuneSystemManager.setCurRuneSet(pkt.tagId, pkt.runeId, -1, -1);
+		if (handleResult(pkt.result) === 0) {
+			RuneSystemManager.setCurRuneSet(pkt.tagId, pkt.runeId, -1, -1);
+			syncEquipmentRuneSet();
+		}
 		RuneSystem_default.refresh();
 	});
 }
@@ -491396,6 +491885,7 @@ function onEquipResult(pkt) {
 */
 function onDecomposeResult(pkt) {
 	if (pkt.result === 0) {
+		playDecomposeEffect();
 		RuneSystem_default.refresh();
 		RuneDecomResult_default.open(pkt.itemIds, pkt.counts);
 	} else if (DECOMPOSE_MESSAGES[pkt.result]) {
@@ -491444,6 +491934,7 @@ function onRewardResult(pkt) {
 	if (pkt.result === 0) return RuneSystemManager.load().then(() => {
 		RuneSystemManager.setRewardStep(pkt.tagId, pkt.runeId, pkt.step);
 		RuneSystem_default.refresh();
+		playRewardEffect(pkt.step);
 	});
 	if (REWARD_MESSAGES[pkt.result]) notice(REWARD_MESSAGES[pkt.result], YELLOW);
 	return Promise.resolve();
@@ -491485,6 +491976,8 @@ var init_RuneSystem = __esmMin((() => {
 	init_RuneSystemManager();
 	init_RuneSystem$1();
 	init_RuneDecomResult();
+	init_EquipmentPropertiesManager();
+	init_RuneSystemEffects();
 	init_RuneSystemRequest();
 	onRuneActivateResult = onGradeResult(RUNE_TYPE.RUNE);
 	onRuneSetResult = onGradeResult(RUNE_TYPE.SET);
