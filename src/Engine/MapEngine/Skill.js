@@ -24,7 +24,10 @@ import EntityManager from 'Renderer/EntityManager.js';
 import EffectManager from 'Renderer/EffectManager.js';
 import { bindRagEffects } from 'Renderer/Effects/RagEffect/RagEffectEngine.js';
 import RagEffectRenderer from 'Renderer/Effects/RagEffect/RagEffectRenderer.js';
-import { g_effectMgr } from 'Renderer/Effects/RagEffect/CppRuntime.js';
+import { g_effectMgr, g_modeMgr, timeGetTime } from 'Renderer/Effects/RagEffect/CppRuntime.js';
+import { CellCenterX, CellCenterZ } from 'Renderer/Effects/RagEffect/CppRuntime.js';
+import { EF } from 'Renderer/Effects/RagEffect/RagEffectData.js';
+import { getSkillScale, skillScaleCells } from 'DB/Skills/SkillScale.js';
 import StatusState from 'DB/Status/StatusState.js';
 import * as SkillActions from 'Renderer/Effects/RagEffect/SkillActions.js';
 import { preloadSkills } from 'Renderer/Effects/EffectPreload.js';
@@ -1082,6 +1085,48 @@ function onSoulEnergy(pkt) {
 }
 
 /**
+ * ZC_SKILL_SCALE (ZC_EF_WARNING_PLANE, sent with a cast the server marks ShowScale):
+ * CGameMode::SpawnSkillWarningPlanes. A red warning square on every cell of the skill's
+ * GetSkillScale area (width x height cells centred on the packet's cell), on the caster
+ * (EF_WARNING_PLANE), for the packet's duration.
+ *
+ * @param {object} pkt - PACKET.ZC.SKILL_SCALE
+ */
+function onSkillScale(pkt) {
+	if (!EntityManager.get(pkt.AID)) {
+		return;
+	}
+
+	const [width, height] = getSkillScale(SkillInfo, pkt.SKID, pkt.level);
+	// The client spawns an effect with no square for a skill without a scale; nothing to draw
+	if (width <= 0 || height <= 0) {
+		return;
+	}
+
+	bindRagEffects(EffectManager);
+	const effect = g_effectMgr.Spawn(pkt.AID, EF.EF_WARNING_PLANE, 0.0, 0.0, 0.0, 0, -1, 0, 0);
+	if (!effect) {
+		return;
+	}
+
+	const terrain = g_modeMgr.GetGameMode().scene.terrain;
+	for (const [column, row] of skillScaleCells(pkt.xPos, pkt.yPos, width, height)) {
+		const x = CellCenterX(column);
+		const z = CellCenterZ(row);
+		effect.AddPlane({ x, y: terrain.Height(x, z), z });
+	}
+	effect.expireTime = timeGetTime() + pkt.duration;
+
+	// EffectManager skips render (and so IsAlive) for an effect culled by distance, and ends a culled
+	// one only by its parameters' end tick: give it the same deadline
+	const params = effect.ownerRenderer && effect.ownerRenderer._Params;
+	if (params && params.Inst) {
+		params.Inst.duration = pkt.duration;
+		params.Inst.endTick = Date.now() + pkt.duration;
+	}
+}
+
+/**
  * Millennium Shield visual effect
  *
  * @param {object} pkt - PACKET.ZC.MILLENNIUMSHIELD
@@ -1160,7 +1205,7 @@ export default function SkillEngine() {
 	Network.hookPacket(PACKET.ZC.NOTIFY_EFFECT2, onEffect);
 	Network.hookPacket(PACKET.ZC.NOTIFY_EFFECT3, onEffect);
 	Network.hookPacket(PACKET.ZC.NOTIFY_GROUNDSKILL, onSkillToGround);
-	Network.hookPacket(PACKET.ZC.SKILL_SCALE, onSkillToGround);
+	Network.hookPacket(PACKET.ZC.SKILL_SCALE, onSkillScale);
 	Network.hookPacket(PACKET.ZC.AUTORUN_SKILL, onAutoCastSkill);
 	Network.hookPacket(PACKET.ZC.ITEMIDENTIFY_LIST, onIdentifyList);
 	Network.hookPacket(PACKET.ZC.ACK_ITEMIDENTIFY, onIdentifyResult);
