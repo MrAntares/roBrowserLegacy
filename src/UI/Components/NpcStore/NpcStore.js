@@ -682,6 +682,16 @@ function nameHTML(item, width) {
 }
 
 /**
+ * Counts of 1000 or more start at the icon's x, not 14px in (DrawItemAndQuantity)
+ *
+ * @param {number} count
+ * @return {string} class to add
+ */
+function wideCount(count) {
+	return count >= 1000 ? ' wide' : '';
+}
+
+/**
  * Name width of a priced row, as each client window passes it
  *
  * @param {Element} content element
@@ -767,7 +777,7 @@ function addItem(content, item) {
 		const html =
 			`<div class="item" draggable="true" data-index="${item.index}">` +
 			`<div class="icon"></div>` +
-			`<div class="amount${buyingClass}">` +
+			`<div class="amount${buyingClass}${wideCount(item.count)}">` +
 			(isFinite(item.count) ? item.count : _type === NpcStore.Type.BUYING_STORE ? 0 : '') +
 			amountText +
 			`</div>` +
@@ -783,7 +793,7 @@ function addItem(content, item) {
 			` data-location="${item.location}"` +
 			` data-viewSprite="${item.viewSprite}">` +
 			`<div class="icon"></div>` +
-			`<div class="amount">${isFinite(item.count) ? item.count : ''}</div>` +
+			`<div class="amount${wideCount(item.count)}">${isFinite(item.count) ? item.count : ''}</div>` +
 			nameHTML(item, 100) +
 			`<div class="currency_icon" data-item="${item.currencyITID}"></div>` +
 			`<div class="currency_amount">${item.currencyamount}</div>` +
@@ -820,7 +830,7 @@ function addItem(content, item) {
 			`<div class="expanded_currency_holder">` +
 			`<div class="icon"></div>` +
 			`</div>` +
-			`<div class="amount">${isFinite(item.count) ? item.count : ''}</div>` +
+			`<div class="amount${wideCount(item.count)}">${isFinite(item.count) ? item.count : ''}</div>` +
 			`<div class="name">${_escapeHTML(DB.getItemName(item))}</div>` +
 			`<div class="currency_section">${currencySlotsHTML}</div>` +
 			`<div class="expanded_price">${item.price}z</div>` +
@@ -850,7 +860,7 @@ function addItem(content, item) {
 		const html =
 			`<div class="item itemAvailable" draggable="true" data-index="${item.index}">` +
 			`<div class="icon"></div>` +
-			`<div class="amount">${isFinite(item.count) ? item.count : ''}</div>` +
+			`<div class="amount${wideCount(item.count)}">${isFinite(item.count) ? item.count : ''}</div>` +
 			`<div class="nameOverlay">${_escapeHTML(DB.getItemName(item))}</div>` +
 			`</div>`;
 		content.insertAdjacentHTML('beforeend', html);

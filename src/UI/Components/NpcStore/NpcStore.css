@@ -138,6 +138,9 @@
 		0 1px white,
 		0 -1px white;
 }
+#NpcStore .content .item .amount.wide {
+	left: 4px;
+}
 #NpcStore .content .item .amountBuying {
 	position: absolute;
 	white-space: nowrap;
@@ -154,6 +157,8 @@
 	left: 36px;
 	line-height: 16px;
 	white-space: nowrap;
+	/* DrawShadowedText: a #E0E0E0 copy 1px right and down */
+	text-shadow: 1px 1px #e0e0e0;
 }
 /* Two lines start lineHeight / 2 higher and sit 13px apart (DrawItemNameSegments) */
 #NpcStore .content .item .name.wrapped {
