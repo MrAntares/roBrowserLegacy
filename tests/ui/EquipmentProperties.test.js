@@ -238,6 +238,7 @@ Item = {
 		OnStartEquip = function() if GetPetRelationship() == 4 then AddExtParam(0, 108, 3) end end },
 	[2220] = { Type = "armor", Stat = {0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0}, OnStartPretendEquip = true,
 		OnStartEquip = function() AddExtParam(0, 103, GetEquipWeaponLv(4) * 10) end },
+	[77] = { OnStartEquip = function() AddExtParam(0, 108, get(263) * 10 + get(264)) end },
 	[2221] = { Type = "armor", Stat = {0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0},
 		OnStartEquip = function() if GetMapName() == "prontera" then AddExtParam(0, 51, 10) end end },
 }
@@ -375,6 +376,23 @@ describe('EquipmentPropertiesManager (CEquipmentPropertiesMgr)', () => {
 
 		EquipmentPropertiesManager.setPetEgg(0);
 		expect(EquipmentPropertiesManager.getDescriptions(0)).toEqual([]);
+	});
+
+	it("runs the equipped rune set's script with its slots and grade", async () => {
+		serveFiles(LUA);
+		// equipped before the Lua is in: replayed on load
+		EquipmentPropertiesManager.setRuneSet(77, 2, 3);
+		expect(await EquipmentPropertiesManager.load({ vm })).toBe(true);
+		expect(EquipmentPropertiesManager.getDescriptions(1)).toEqual(['+23#LUK']);
+
+		// a grade up alone does not run it again (ReceiveRuneGradeResult refreshes on a slot change)
+		EquipmentPropertiesManager.setRuneSet(77, 2, 4);
+		expect(EquipmentPropertiesManager.getDescriptions(1)).toEqual(['+23#LUK']);
+		EquipmentPropertiesManager.setRuneSet(77, 3, 4, true);
+		expect(EquipmentPropertiesManager.getDescriptions(1)).toEqual(['+34#LUK']);
+
+		EquipmentPropertiesManager.setRuneSet(0, 0, 0);
+		expect(EquipmentPropertiesManager.getDescriptions(1)).toEqual([]);
 	});
 
 	/** The order file with the STR line's text in a client codepage */

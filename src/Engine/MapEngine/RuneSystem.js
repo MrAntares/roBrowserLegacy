@@ -15,6 +15,8 @@ import PACKET from 'Network/PacketStructure.js';
 import RuneSystemManager, { RUNE_TYPE, countActiveSlots } from 'DB/RuneSystem/RuneSystemManager.js';
 import RuneSystem from 'UI/Components/RuneSystem/RuneSystem.js';
 import RuneDecomResult from 'UI/Components/RuneSystem/RuneDecomResult.js';
+import EquipmentPropertiesManager from 'DB/EquipmentProperties/EquipmentPropertiesManager.js';
+import { playDecomposeEffect, playGradeEffect, playRewardEffect } from './RuneSystemEffects.js';
 import {
 	REQUEST,
 	RESULT_MESSAGES,
@@ -40,6 +42,18 @@ export function handleResult(result) {
 		confirm(name);
 	}
 	return result;
+}
+
+/**
+ * The equipment attributes window's rune set (SetCurRuneSet's Remove/AddExpansion, RefreshExpansion): the
+ * equipped set, its active slots and grade
+ *
+ * @param {boolean} [refresh] - the active slots changed
+ */
+function syncEquipmentRuneSet(refresh = false) {
+	const mgr = RuneSystemManager;
+	const set = mgr.curRuneSet;
+	EquipmentPropertiesManager.setRuneSet(set ? set.id : 0, set ? mgr.curSlotCount : 0, set ? set.grade : 0, refresh);
 }
 
 /** The window's UM_REFRESH, then UM_SET_PRESSED 1000 */
@@ -99,15 +113,16 @@ function onGradeResult(type) {
 			const mgr = RuneSystemManager;
 			if (handleResult(pkt.result) === 0) {
 				const previous = mgr.curSlotCount;
-				mgr.setRuneGrade(pkt.tagId, type, pkt.runeId, pkt.grade | 0, pkt.gradeLevel | 0);
-				// the client plays EF_RUNESET_UPGRADE_SUCCESS / _FAIL, EF_RUNESET_ACTIVE or
-				// EF_RUNE_ACTIVE_FINISH over the window here
+				const state = mgr.setRuneGrade(pkt.tagId, type, pkt.runeId, pkt.grade | 0, pkt.gradeLevel | 0);
+				playGradeEffect(state, type);
 				const set = mgr.curRuneSet;
 				if (set) {
 					const slots = countActiveSlots(set);
 					if (previous !== slots) {
 						mgr.curSlotCount = slots;
 					}
+					// the slot count and the grade its script reads; it runs again when the slots changed
+					syncEquipmentRuneSet(previous !== slots);
 				}
 			}
 			mgr.requestPending = false;
@@ -132,6 +147,7 @@ function applyCurrent(pkt, withGrade) {
 		}
 		if (handleResult(pkt.result) === 0) {
 			mgr.setCurRuneSet(pkt.tagId, pkt.runeId, withGrade ? pkt.grade : -1, withGrade ? pkt.gradeLevel : -1);
+			syncEquipmentRuneSet();
 		}
 		sendRequest(REQUEST.TAG_INFO, null, pkt.tagId);
 		RuneSystem.refresh();
@@ -150,6 +166,7 @@ export function onEquipResult(pkt) {
 	return RuneSystemManager.load().then(() => {
 		if (handleResult(pkt.result) === 0) {
 			RuneSystemManager.setCurRuneSet(pkt.tagId, pkt.runeId, -1, -1);
+			syncEquipmentRuneSet();
 		}
 		RuneSystem.refresh();
 	});
@@ -162,7 +179,7 @@ export function onEquipResult(pkt) {
  */
 export function onDecomposeResult(pkt) {
 	if (pkt.result === 0) {
-		// the client plays EF_RUNE_BROKEN at (598, 219) of the window here
+		playDecomposeEffect();
 		RuneSystem.refresh();
 		RuneDecomResult.open(pkt.itemIds, pkt.counts);
 	} else if (DECOMPOSE_MESSAGES[pkt.result]) {
@@ -224,8 +241,8 @@ export function onRewardResult(pkt) {
 	if (pkt.result === 0) {
 		return RuneSystemManager.load().then(() => {
 			RuneSystemManager.setRewardStep(pkt.tagId, pkt.runeId, pkt.step);
-			// the client plays effect 2421 (2422 for the last) at the reward's place here
 			RuneSystem.refresh();
+			playRewardEffect(pkt.step);
 		});
 	}
 	if (REWARD_MESSAGES[pkt.result]) {

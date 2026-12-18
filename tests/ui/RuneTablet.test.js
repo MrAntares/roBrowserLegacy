@@ -40,6 +40,10 @@ const windowMock = { __active: true, refresh: vi.fn(), setPressed: vi.fn(), open
 const resultMock = { open: vi.fn(), close: vi.fn() };
 vi.mock('UI/Components/RuneSystem/RuneSystem.js', () => ({ default: windowMock }));
 vi.mock('UI/Components/RuneSystem/RuneDecomResult.js', () => ({ default: resultMock }));
+const effects = { playDecomposeEffect: vi.fn(), playGradeEffect: vi.fn(), playRewardEffect: vi.fn() };
+vi.mock('Engine/MapEngine/RuneSystemEffects.js', () => effects);
+const equipmentProperties = { setRuneSet: vi.fn() };
+vi.mock('DB/EquipmentProperties/EquipmentPropertiesManager.js', () => ({ default: equipmentProperties }));
 
 const CLua = (await import('Vendors/wasmoon-lua5.1.js')).default;
 const Client = (await import('Core/Client.js')).default;
@@ -167,6 +171,8 @@ beforeEach(async () => {
 	windowMock.open.mockClear();
 	windowMock.close.mockClear();
 	resultMock.open.mockClear();
+	Object.values(effects).forEach(fn => fn.mockClear());
+	equipmentProperties.setRuneSet.mockClear();
 	inventory.length = 0;
 	vi.spyOn(console, 'error').mockImplementation(() => {});
 	_vm = (await load()).vm;
@@ -471,6 +477,33 @@ describe('rune tablet requests and handlers', () => {
 		expect(showMessageBox).not.toHaveBeenCalled();
 		Engine.onDecomposeResult({ itemIds: [], counts: [], result: 4 });
 		expect(showMessageBox.mock.calls[0][0]).toBe('too heavy');
+	});
+
+	it("plays the client's flashes over the tablet", async () => {
+		Engine.onDecomposeResult({ itemIds: [25001], counts: [3], result: 0 });
+		expect(effects.playDecomposeEffect).toHaveBeenCalledTimes(1);
+		Engine.onDecomposeResult({ itemIds: [], counts: [], result: 1 });
+		expect(effects.playDecomposeEffect).toHaveBeenCalledTimes(1);
+
+		await Engine.onRuneActivateResult({ result: 0, tagId: 17, runeId: 11, grade: 0, gradeLevel: 0 });
+		expect(effects.playGradeEffect).toHaveBeenLastCalledWith(0, 1);
+		await Engine.onRuneSetResult({ result: 0, tagId: 17, runeId: 1, grade: 2, gradeLevel: 0 });
+		expect(effects.playGradeEffect).toHaveBeenLastCalledWith(2, 0);
+		await Engine.onRuneSetResult({ result: 0, tagId: 17, runeId: 1, grade: 2, gradeLevel: 1 });
+		expect(effects.playGradeEffect).toHaveBeenLastCalledWith(1, 0);
+		effects.playGradeEffect.mockClear();
+		await Engine.onRuneSetResult({ result: 1, tagId: 17, runeId: 1, grade: 3, gradeLevel: 0 });
+		expect(effects.playGradeEffect).not.toHaveBeenCalled();
+
+		await Engine.onRewardResult({ result: 0, tagId: 17, runeId: 1, step: 3 });
+		expect(effects.playRewardEffect).toHaveBeenCalledWith(3);
+	});
+
+	it('gives the equipment attributes window the equipped set', async () => {
+		await Engine.onCurrentWithGrade({ result: 0, tagId: 17, runeId: 1, grade: 3, gradeLevel: 2 });
+		expect(equipmentProperties.setRuneSet).toHaveBeenLastCalledWith(1, 2, 3, false);
+		await Engine.onEquipResult({ result: 0, tagId: 17, runeId: 0 });
+		expect(equipmentProperties.setRuneSet).toHaveBeenLastCalledWith(0, 0, 0, false);
 	});
 
 	it('opens and closes the window as the server says', () => {

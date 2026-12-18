@@ -13,8 +13,17 @@ vi.mock('Utils/WebGL.js', () => ({
 }));
 
 const Client = (await import('Core/Client.js')).default;
-const { loadTexture, initQueue, freeQueue, registerTexture, submitTriangle, createTriangle, pendingTriangles, flush } =
-	await import('Renderer/Effects/RagEffect/PrimRenderQueue.js');
+const {
+	loadTexture,
+	initQueue,
+	freeQueue,
+	registerTexture,
+	submitTriangle,
+	createTriangle,
+	pendingTriangles,
+	flush,
+	submitOverUI
+} = await import('Renderer/Effects/RagEffect/PrimRenderQueue.js');
 const { default: RagEffectRenderer } = await import('Renderer/Effects/RagEffect/RagEffectRenderer.js');
 const { EF } = await import('Renderer/Effects/RagEffect/RagEffectData.js');
 
@@ -200,6 +209,15 @@ describe('PrimRenderQueue queues (CRenderer::Submit, CRendererDX9::DrawQueues)',
 			depthSortedAdditive: 1,
 			topmostAlpha: 1
 		});
+	});
+
+	it("keeps what lies over the windows out of the frame's queues", () => {
+		const { context } = recordingContext();
+		initQueue(context);
+		submitOverUI(() => submitTriangle(triangle(0.1), 0x1 | 0x200));
+		submitTriangle(triangle(0.1), 0x1 | 0x200);
+		const counts = Object.fromEntries(Object.entries(pendingTriangles()).map(([name, list]) => [name, list.length]));
+		expect(counts.noDepthAlpha).toBe(1);
 	});
 
 	it('draws the alpha queue once, fogged, far to near, without depth writes', () => {
