@@ -218,3 +218,22 @@ export function vendingResultMessage(result, known, value) {
 export function formatMessage(text, values) {
 	return values.reduce((out, value) => out.replace(/%[sd]/, () => String(value)), text);
 }
+
+/**
+ * Whether adding a market item overloads the player, as the client's market cart checks it
+ * (MSI_PARA_PURCHASE_ITEM_WEIGHT). The client keeps weights in whole units: the packets'
+ * tenths / 10, truncated, for the player (SP_WEIGHT, SP_MAXWEIGHT) and each shop item.
+ *
+ * @param {object} drop
+ * @param {number} drop.weight - the player's weight, in tenths as the packet sends it
+ * @param {number} drop.maxWeight - in tenths
+ * @param {number} drop.itemWeight - the item's weight from the shop packet, in tenths
+ * @param {number} drop.count - how many are added
+ * @param {Array<{weight: number, count: number}>} drop.cart - what the cart holds, weights in tenths
+ * @return {boolean}
+ */
+export function marketOverweight({ weight, maxWeight, itemWeight, count, cart }) {
+	const whole = tenths => Math.trunc((tenths || 0) / 10);
+	const total = cart.reduce((sum, entry) => sum + whole(entry.weight) * entry.count, whole(itemWeight) * count);
+	return total + whole(weight) > whole(maxWeight);
+}
