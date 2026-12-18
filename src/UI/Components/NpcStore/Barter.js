@@ -58,6 +58,9 @@ let _cart = null;
 let _onBuy = null;
 /** Row last clicked in each window, by position (the client's hovered, -1 when the window opens) */
 const _selected = { list: -1, cart: -1 };
+
+/** Where open put each window, to tell a pulled-back place from a dragged one */
+const _opened = { list: null, cart: null };
 /** Window sizes */
 const _size = {
 	list: { width: 280, height: 312 },
@@ -211,11 +214,10 @@ Barter.open = function open(itemList, onBuy) {
 		const saved = _preferences[side];
 		_size[side] = snapSize(saved.width, saved.height);
 		// The saved place, pulled back inside a screen smaller than the one it was saved on
-		place(
-			root.querySelector(`.win.${side}`),
-			Math.max(0, Math.min(saved.x, Renderer.width - _size[side].width)),
-			Math.max(0, Math.min(saved.y, Renderer.height - _size[side].height))
-		);
+		const x = Math.max(0, Math.min(saved.x, Renderer.width - _size[side].width));
+		const y = Math.max(0, Math.min(saved.y, Renderer.height - _size[side].height));
+		place(root.querySelector(`.win.${side}`), x, y);
+		_opened[side] = { x, y };
 		applySize(side);
 	});
 	refresh();
@@ -255,9 +257,14 @@ Barter.onRemove = function onRemove() {
 	const root = this.getRoot();
 	['list', 'cart'].forEach(side => {
 		const win = root.querySelector(`.win.${side}`);
+		const x = parseInt(win.style.left, 10) || 0;
+		const y = parseInt(win.style.top, 10) || 0;
+		const opened = _opened[side];
+		// A window left where open pulled it keeps the place the player chose
+		const moved = !opened || opened.x !== x || opened.y !== y;
 		_preferences[side] = {
-			x: parseInt(win.style.left, 10) || 0,
-			y: parseInt(win.style.top, 10) || 0,
+			x: moved ? x : _preferences[side].x,
+			y: moved ? y : _preferences[side].y,
 			..._size[side]
 		};
 	});
@@ -275,6 +282,11 @@ Barter.onClose = function onClose() {};
 Barter.onKeyDown = function onKeyDown(event) {
 	if (event.which === KEYS.ESCAPE || event.key === 'Escape') {
 		event.stopImmediatePropagation();
+		// Escape closes the window on top: the quantity prompt, when it is open
+		if (InputBox.__active) {
+			InputBox.remove();
+			return false;
+		}
 		this.remove();
 		return false;
 	}
@@ -513,8 +525,20 @@ function drawRows(rows, side, entries) {
 	// Scrolled to the end, the last row still sits on a whole row
 	html += `<div class="pad" style="height:${Math.max(0, scrollHeight(side) - 3 - rowCount(side) * ROW_HEIGHT)}px"></div>`;
 
-	rows.innerHTML = html;
+	setRows(rows, html);
 	loadImages(rows);
+}
+
+/**
+ * Replaces the rows but keeps the shared scrollbar they carry: rebuilt on each
+ * redraw, it would leave its old timer and wheel listener behind
+ */
+function setRows(rows, html) {
+	const bar = rows.querySelector(':scope > .ro-custom-scrollbar');
+	rows.innerHTML = html;
+	if (bar) {
+		rows.appendChild(bar);
+	}
 }
 
 /**
