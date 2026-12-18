@@ -4066,7 +4066,9 @@ PACKET.CZ.REQ_TRADE_BUYING_STORE = function PACKET_CZ_REQ_TRADE_BUYING_STORE() {
 };
 PACKET.CZ.REQ_TRADE_BUYING_STORE.prototype.build = function () {
 	const ver = this.getPacketVersion();
-	const len = 2 + 2 + 4 + 4 + this.itemList.length * 6; // ver[2] = -1
+	// The item id grew to 4 bytes in 2018-11-21: 8 bytes per item (index, id, count)
+	const wideId = PACKETVER.value >= 20181121;
+	const len = 2 + 2 + 4 + 4 + this.itemList.length * (wideId ? 8 : 6); // ver[2] = -1
 	const pkt = new BinaryWriter(len);
 	let i, count;
 
@@ -4077,7 +4079,11 @@ PACKET.CZ.REQ_TRADE_BUYING_STORE.prototype.build = function () {
 
 	for (i = 0, count = this.itemList.length; i < count; ++i) {
 		pkt.writeUShort(this.itemList[i].index);
-		pkt.writeUShort(this.itemList[i].ITID);
+		if (wideId) {
+			pkt.writeULong(this.itemList[i].ITID);
+		} else {
+			pkt.writeUShort(this.itemList[i].ITID);
+		}
 		pkt.writeShort(this.itemList[i].count);
 	}
 
@@ -10083,9 +10089,9 @@ PACKET.AC.OTP_AUTH_ACK.size = 6;
 // 0x824
 PACKET.ZC.FAILED_TRADE_BUYING_STORE_TO_SELLER = function PACKET_ZC_FAILED_TRADE_BUYING_STORE_TO_SELLER(fp, end) {
 	this.Result = fp.readShort();
-	this.ITID = fp.readUShort();
+	this.ITID = PACKETVER.value >= 20181121 ? fp.readULong() : fp.readUShort();
 };
-PACKET.ZC.FAILED_TRADE_BUYING_STORE_TO_SELLER.size = 6;
+PACKET.ZC.FAILED_TRADE_BUYING_STORE_TO_SELLER.size = PACKETVER.value >= 20181121 ? 8 : 6;
 
 // 0x826
 PACKET.AC.SSO_LOGIN_ACK = function PACKET_AC_SSO_LOGIN_ACK(fp, end) {
