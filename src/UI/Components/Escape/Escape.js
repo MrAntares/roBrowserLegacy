@@ -68,9 +68,7 @@ Escape.init = function init() {
 	root.querySelector('.exit').addEventListener('click', function () {
 		Escape.onExitRequest();
 	});
-	root.querySelector('.cancel').addEventListener('click', function () {
-		Escape._host.style.display = 'none';
-	});
+	root.querySelector('.cancel').addEventListener('click', hideMenu);
 
 	// Start hidden
 	this._host.style.display = 'none';
@@ -107,11 +105,14 @@ Escape.onRemove = function onRemove() {
  */
 Escape.onKeyDown = function onKeyDown(event) {
 	if (event.which === KEYS.ESCAPE || event.key === 'Escape') {
-		if (this._host.style.display === 'none') {
+		if (_savePointPrompt) {
+			// the client's question is modal (g_windowMgr.Confirm): Escape answers it no, the menu stays
+			closeSavePointPrompt();
+		} else if (this._host.style.display === 'none') {
 			this._host.style.display = '';
 			this.focus();
 		} else {
-			this._host.style.display = 'none';
+			hideMenu();
 		}
 	}
 };
@@ -152,7 +153,7 @@ function onSavePoint() {
 		return;
 	}
 	_savePointPrompt = UIManager.showPromptBox(
-		DB.getMessage(1548),
+		DB.getClientMessage('MSI_MOVETO_SAVEPOINT', 1548, 'Do you want to return to your save point?'),
 		'ok',
 		'cancel',
 		function () {
@@ -174,6 +175,15 @@ function closeSavePointPrompt() {
 		_savePointPrompt.remove();
 		_savePointPrompt = null;
 	}
+}
+
+/**
+ * Hide the menu (Return to game, Escape), and the save point question with it: the client's is modal, so
+ * it never outlives the menu
+ */
+function hideMenu() {
+	closeSavePointPrompt();
+	Escape._host.style.display = 'none';
 }
 
 /**

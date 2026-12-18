@@ -13,6 +13,7 @@ const prompts = [];
 beforeEach(() => {
 	prompts.length = 0;
 	vi.spyOn(DB, 'getMessage').mockImplementation(id => 'msg' + id);
+	vi.spyOn(DB, 'getClientMessage').mockImplementation((name, id) => name + ':' + id);
 	vi.spyOn(UIManager, 'showPromptBox').mockImplementation((text, yes, no, onYes, onNo) => {
 		const prompt = { text, yes, no, onYes, onNo, remove: vi.fn() };
 		prompts.push(prompt);
@@ -66,7 +67,8 @@ describe('Return to last save point asks first (MSI_MOVETO_SAVEPOINT)', () => {
 		root.querySelector('.savepoint').click();
 		root.querySelector('.savepoint').click();
 		expect(prompts).toHaveLength(1);
-		expect(prompts[0].text).toBe('msg1548');
+		// by name, as the client finds msgstringtable.csv rows
+		expect(prompts[0].text).toBe('MSI_MOVETO_SAVEPOINT:1548');
 		expect(Escape.onReturnSavePointRequest).not.toHaveBeenCalled();
 		prompts[0].onYes();
 		expect(Escape.onReturnSavePointRequest).toHaveBeenCalledTimes(1);
@@ -80,6 +82,29 @@ describe('Return to last save point asks first (MSI_MOVETO_SAVEPOINT)', () => {
 		prompts[0].onNo();
 		expect(Escape.onReturnSavePointRequest).not.toHaveBeenCalled();
 		expect(Escape._host.style.display).toBe('');
+		root.querySelector('.savepoint').click();
+		expect(prompts).toHaveLength(2);
+	});
+
+	it('Escape answers the question no and keeps the menu, as the modal one does', () => {
+		const root = mount();
+		Escape.showDeathMenu(false);
+		root.querySelector('.savepoint').click();
+		Escape.onKeyDown({ which: 27, key: 'Escape' });
+		expect(prompts[0].remove).toHaveBeenCalled();
+		expect(Escape._host.style.display).toBe('');
+		Escape.onKeyDown({ which: 27, key: 'Escape' });
+		expect(Escape._host.style.display).toBe('none');
+		expect(Escape.onReturnSavePointRequest).not.toHaveBeenCalled();
+	});
+
+	it('goes away with the menu (Return to game)', () => {
+		const root = mount();
+		Escape.showDeathMenu(false);
+		root.querySelector('.savepoint').click();
+		root.querySelector('.cancel').click();
+		expect(prompts[0].remove).toHaveBeenCalled();
+		expect(Escape._host.style.display).toBe('none');
 		root.querySelector('.savepoint').click();
 		expect(prompts).toHaveLength(2);
 	});
