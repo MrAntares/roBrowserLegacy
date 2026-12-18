@@ -233927,7 +233927,7 @@ function fillRow(row, info) {
 	text("note", info.memo);
 	row.repaint();
 }
-var MSI$18, WIDTH$14, HEIGHT$21, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$2, _own, _controls, _position$4, AdventurerAgency_default;
+var MSI$18, WIDTH$15, HEIGHT$22, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$2, _own, _controls, _position$4, AdventurerAgency_default;
 var init_AdventurerAgency = __esmMin((() => {
 	init_SessionStorage();
 	init_Renderer();
@@ -233955,8 +233955,8 @@ var init_AdventurerAgency = __esmMin((() => {
 		ADVENTURER_AGENCY_LIST: 3504,
 		ADVENTURER_AGENCY_RECRUIT_STOP_FAILED: 3507
 	};
-	WIDTH$14 = 480;
-	HEIGHT$21 = 340;
+	WIDTH$15 = 480;
+	HEIGHT$22 = 340;
 	ROWS$3 = 10;
 	AdventurerAgency = new GUIComponent("AdventurerAgency", AgencyCommon_default + AdventurerAgency_default$1);
 	AdventurerAgency.render = () => AdventurerAgency_default$2;
@@ -234064,8 +234064,8 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (this.__active) return;
 		this.append();
 		const position = _position$4 || {
-			left: Math.floor((Renderer.width - WIDTH$14) / 2),
-			top: Math.floor((Renderer.height - HEIGHT$21) / 2)
+			left: Math.floor((Renderer.width - WIDTH$15) / 2),
+			top: Math.floor((Renderer.height - HEIGHT$22) / 2)
 		};
 		this.ui.css(position);
 		this._fixPositionOverflow();
@@ -234187,10 +234187,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		const half = Math.floor(width / 2);
 		const page = root.querySelector(".page");
 		page.textContent = text;
-		page.style.left = `${WIDTH$14 / 2 - half}px`;
+		page.style.left = `${WIDTH$15 / 2 - half}px`;
 		page.style.width = `${width + 1}px`;
-		root.querySelector(".previous").style.left = `${WIDTH$14 / 2 - 16 - half - 3}px`;
-		root.querySelector(".next").style.left = `${WIDTH$14 / 2 + half + 3}px`;
+		root.querySelector(".previous").style.left = `${WIDTH$15 / 2 - 16 - half - 3}px`;
+		root.querySelector(".next").style.left = `${WIDTH$15 / 2 + half + 3}px`;
 	};
 	/**
 	* Registration: a leader sees the party's listing and Cancel Recruitment
@@ -241284,7 +241284,7 @@ function keyLabel(text, place) {
 	}
 	return label;
 }
-var MSI$16, WIDTH$13, HEIGHT$20, SKINS, KEY_BITMAPS, message$3, HotkeyGuide, _entries$2, _bitmaps$5, HotkeyGuide_default;
+var MSI$16, WIDTH$14, HEIGHT$21, SKINS, KEY_BITMAPS, message$3, HotkeyGuide, _entries$2, _bitmaps$5, HotkeyGuide_default;
 var init_HotkeyGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -241304,8 +241304,8 @@ var init_HotkeyGuide = __esmMin((() => {
 		ZOOM_IN: 3132,
 		ZOOM_OUT: 3133
 	};
-	WIDTH$13 = 934;
-	HEIGHT$20 = 498;
+	WIDTH$14 = 934;
+	HEIGHT$21 = 498;
 	SKINS = {
 		out: [
 			"btn_out_left",
@@ -241415,8 +241415,8 @@ var init_HotkeyGuide = __esmMin((() => {
 			this.append();
 			this.fit();
 			const { width, height } = this._host.getBoundingClientRect();
-			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$13)) / 2) + "px";
-			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$20)) / 2) + "px";
+			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$14)) / 2) + "px";
+			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$21)) / 2) + "px";
 			this._fixPositionOverflow();
 		}
 		this.update();
@@ -241426,7 +241426,7 @@ var init_HotkeyGuide = __esmMin((() => {
 	* "Set shortcut" at the bottom stays in reach; full size otherwise
 	*/
 	HotkeyGuide.fit = function fit() {
-		const scale = Math.min(1, Renderer.width / WIDTH$13, Renderer.height / HEIGHT$20);
+		const scale = Math.min(1, Renderer.width / WIDTH$14, Renderer.height / HEIGHT$21);
 		this.getRoot().querySelector("#HotkeyGuide").style.zoom = scale < 1 ? String(scale) : "";
 	};
 	HotkeyGuide.onAppend = function onAppend() {
@@ -253422,7 +253422,7 @@ function drawResultSelection() {
 		row.classList.toggle("selected", Number(row.dataset.index) === _selectedResult);
 	});
 }
-var MSI$13, WIDTH$12, HEIGHT$19, TITLE_WRAP, TipBox, _preferences$31, _startupChecked, _bitmaps$3, _bitmapsGeneration, _root$15, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
+var MSI$13, WIDTH$13, HEIGHT$20, TITLE_WRAP, TipBox, _preferences$31, _startupChecked, _bitmaps$3, _bitmapsGeneration, _root$15, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
 var init_TipBox = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -253444,8 +253444,8 @@ var init_TipBox = __esmMin((() => {
 		BOOK_CLOSE: [1299, "Close"],
 		TIPTAG_FOCUS_WARNING: [4194, "Please select a chat window to insert the tip tag."]
 	};
-	WIDTH$12 = 480;
-	HEIGHT$19 = 365;
+	WIDTH$13 = 480;
+	HEIGHT$20 = 365;
 	TITLE_WRAP = 30;
 	TipBox = new GUIComponent("TipBox", TipBox_default$1 + LINK_CSS);
 	TipBox.render = () => TipBox_default$2;
@@ -253734,8 +253734,8 @@ var init_TipBox = __esmMin((() => {
 		buildAnimations();
 		loadPicture();
 	};
-	TipBox.WIDTH = WIDTH$12;
-	TipBox.HEIGHT = HEIGHT$19;
+	TipBox.WIDTH = WIDTH$13;
+	TipBox.HEIGHT = HEIGHT$20;
 	TipBox_default = UIManager.addComponent(TipBox);
 }));
 // src/DB/AdventureGuide/JobCodeForItem.js
@@ -257166,7 +257166,7 @@ function markQuest(questId) {
 	const row = _lists$3.quest.rows().find((other) => other._questId === questId);
 	if (row) row.querySelector(".stamp").classList.add("shown");
 }
-var MSI$12, WIDTH$11, HEIGHT$18, QUEST_STATUS_PACKETVER, QUEST_STATE, PAGE_OF_TYPE, COLOR$9, AdventureGuide, _completedQuests, _statusRequests, _questsOf, _bitmaps$2, _viewerObserver, _root$14, _tabs$2, _selectedTab, _tabScroll, _lists$3, _targets, _tabImages, AdventureGuide_default;
+var MSI$12, WIDTH$12, HEIGHT$19, QUEST_STATUS_PACKETVER, QUEST_STATE, PAGE_OF_TYPE, COLOR$9, AdventureGuide, _completedQuests, _statusRequests, _questsOf, _bitmaps$2, _viewerObserver, _root$14, _tabs$2, _selectedTab, _tabScroll, _lists$3, _targets, _tabImages, AdventureGuide_default;
 var init_AdventureGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -257201,8 +257201,8 @@ var init_AdventureGuide = __esmMin((() => {
 		GRADE_ENCHANT_IMPOSSIBLE: [4039, "Cannot be graded"],
 		CANNOT_MOVE_INDOOR_MAP: [4241, "You cannot move to an indoor map."]
 	};
-	WIDTH$11 = 750;
-	HEIGHT$18 = 468;
+	WIDTH$12 = 750;
+	HEIGHT$19 = 468;
 	QUEST_STATUS_PACKETVER = 20230802;
 	QUEST_STATE = {
 		COMPLETED: 1,
@@ -257277,8 +257277,8 @@ var init_AdventureGuide = __esmMin((() => {
 		this.append();
 		const width = Renderer.width || window.innerWidth;
 		const height = Renderer.height || window.innerHeight;
-		this._host.style.left = `${Math.trunc((width - WIDTH$11) / 2)}px`;
-		this._host.style.top = `${Math.trunc((height - HEIGHT$18) / 2)}px`;
+		this._host.style.left = `${Math.trunc((width - WIDTH$12) / 2)}px`;
+		this._host.style.top = `${Math.trunc((height - HEIGHT$19) / 2)}px`;
 		q(".titlebar .title").textContent = msg$3(MSI$12.ADVENTURE_GUIDE);
 		_root$14.querySelectorAll(".page .list").forEach((list) => list.innerHTML = "");
 		_root$14.querySelectorAll(".guide-scroll").forEach((bar) => bar.remove());
@@ -257339,8 +257339,8 @@ var init_AdventureGuide = __esmMin((() => {
 	AdventureGuide.hasGuide = function hasGuide() {
 		return AdventureGuideManager.load({ charset: DB.userCharpage || null });
 	};
-	AdventureGuide.WIDTH = WIDTH$11;
-	AdventureGuide.HEIGHT = HEIGHT$18;
+	AdventureGuide.WIDTH = WIDTH$12;
+	AdventureGuide.HEIGHT = HEIGHT$19;
 	AdventureGuide_default = UIManager.addComponent(AdventureGuide);
 }));
 // src/UI/Components/BasicInfo/BasicInfoCommon.js
@@ -269316,7 +269316,7 @@ function drawFrame(canvas) {
 		ctx.fillStyle = color;
 		ctx.fillRect(x, y, w, h);
 	};
-	ctx.clearRect(0, 0, WIDTH$10, HEIGHT$17);
+	ctx.clearRect(0, 0, WIDTH$11, HEIGHT$18);
 	const GREY = "#848484";
 	fill(1, 0, 343, 452, "white");
 	fill(2, 452, 341, 1, "white");
@@ -269336,7 +269336,7 @@ function drawFrame(canvas) {
 	fill(242, 60, 1, 385, LINE);
 	fill(321, 60, 1, 385, LINE);
 }
-var MSI$11, WIDTH$10, HEIGHT$17, ROW_HEIGHT$1, ProbabilityTable, _rows$1, _selected$2, _found, _lastSearch, ProbabilityTable_default;
+var MSI$11, WIDTH$11, HEIGHT$18, ROW_HEIGHT$1, ProbabilityTable, _rows$1, _selected$2, _found, _lastSearch, ProbabilityTable_default;
 var init_ProbabilityTable = __esmMin((() => {
 	init_DBManager();
 	init_Renderer();
@@ -269349,8 +269349,8 @@ var init_ProbabilityTable = __esmMin((() => {
 	init_ProbabilityTable$2();
 	init_ProbabilityTable$1();
 	MSI$11 = { NO_SEARCH_RESULTS: 4114 };
-	WIDTH$10 = 345;
-	HEIGHT$17 = 455;
+	WIDTH$11 = 345;
+	HEIGHT$18 = 455;
 	ROW_HEIGHT$1 = 30;
 	ProbabilityTable = new GUIComponent("ProbabilityTable", ProbabilityTable_default$1);
 	ProbabilityTable.render = () => ProbabilityTable_default$2;
@@ -269395,7 +269395,7 @@ var init_ProbabilityTable = __esmMin((() => {
 	*/
 	ProbabilityTable.onAppend = function onAppend() {
 		const left = Math.round(Renderer.width / 2);
-		const top = Math.round((Renderer.height - HEIGHT$17) / 2);
+		const top = Math.round((Renderer.height - HEIGHT$18) / 2);
 		this._host.style.left = `${Math.max(0, left)}px`;
 		this._host.style.top = `${Math.max(0, top)}px`;
 	};
@@ -271725,8 +271725,8 @@ function place$3() {
 	Object.assign(this._host.style, {
 		left: `${Renderer.width - 200}px`,
 		top: "200px",
-		width: `${WIDTH$9}px`,
-		height: `${HEIGHT$16}px`
+		width: `${WIDTH$10}px`,
+		height: `${HEIGHT$17}px`
 	});
 }
 function paint() {
@@ -271742,7 +271742,7 @@ function paint() {
 	});
 	_frame = requestAnimationFrame(paint);
 }
-var WIDTH$9, HEIGHT$16, ViewCameraInfo, _frame, ViewCameraInfo_default;
+var WIDTH$10, HEIGHT$17, ViewCameraInfo, _frame, ViewCameraInfo_default;
 var init_ViewCameraInfo = __esmMin((() => {
 	init_Renderer();
 	init_Camera();
@@ -271750,8 +271750,8 @@ var init_ViewCameraInfo = __esmMin((() => {
 	init_GUIComponent();
 	init_ViewCameraInfo$2();
 	init_ViewCameraInfo$1();
-	WIDTH$9 = 150;
-	HEIGHT$16 = 100;
+	WIDTH$10 = 150;
+	HEIGHT$17 = 100;
 	ViewCameraInfo = new GUIComponent("ViewCameraInfo", ViewCameraInfo_default$1);
 	ViewCameraInfo.render = () => ViewCameraInfo_default$2;
 	ViewCameraInfo.mouseMode = GUIComponent.MouseMode.CROSS;
@@ -272648,7 +272648,7 @@ var init_AgencyJoinRequest$1 = __esmMin((() => {
 	AgencyJoinRequest_default$1 = "/*\r\n * UIRequestJoinPartyWnd: 220x160 on bg_agency_admit, controls placed by\r\n * OnCreate.\r\n */\r\n#AgencyJoinRequest {\r\n	width: 220px;\r\n	height: 160px;\r\n}\r\n\r\n/* The job's icon, its name as tooltip, the level centred under it */\r\n#AgencyJoinRequest .job {\r\n	position: absolute;\r\n	left: 12px;\r\n	top: 29px;\r\n	width: 25px;\r\n	height: 25px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AgencyJoinRequest .level {\r\n	top: 56px;\r\n	height: 14px;\r\n	line-height: 14px;\r\n}\r\n\r\n/* UITextViewer: lines 18px apart from (3, 4) */\r\n#AgencyJoinRequest .details,\r\n#AgencyJoinRequest .blockText {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	padding: 2px 3px 0;\r\n	overflow: hidden;\r\n	word-wrap: break-word;\r\n}\r\n#AgencyJoinRequest .details {\r\n	left: 43px;\r\n	top: 30px;\r\n	width: 167px;\r\n	height: 60px;\r\n	line-height: 18px;\r\n}\r\n#AgencyJoinRequest .details.wrapped {\r\n	top: 20px;\r\n}\r\n#AgencyJoinRequest .blockText {\r\n	left: 31px;\r\n	top: 81px;\r\n	width: 182px;\r\n	height: 47px;\r\n	line-height: 15px;\r\n	background: #bcc6d7;\r\n}\r\n\r\n/* UICheckBox: btn_block_on / _off */\r\n#AgencyJoinRequest .block {\r\n	position: absolute;\r\n	left: 7px;\r\n	top: 81px;\r\n	width: 24px;\r\n	height: 47px;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n\r\n#AgencyJoinRequest .basic {\r\n	top: 136px;\r\n}\r\n#AgencyJoinRequest .accept {\r\n	left: 122px;\r\n}\r\n#AgencyJoinRequest .refuse {\r\n	left: 169px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyJoinRequest.js
-var MSI$10, WIDTH$8, HEIGHT$15, AgencyJoinRequest, _request, _pending$4, _blocked, _block, AgencyJoinRequest_default;
+var MSI$10, WIDTH$9, HEIGHT$16, AgencyJoinRequest, _request, _pending$4, _blocked, _block, AgencyJoinRequest_default;
 var init_AgencyJoinRequest = __esmMin((() => {
 	init_Renderer();
 	init_UIManager();
@@ -272669,8 +272669,8 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		REQUEST_JOIN_PARTY: 3505,
 		D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY: 3518
 	};
-	WIDTH$8 = 220;
-	HEIGHT$15 = 160;
+	WIDTH$9 = 220;
+	HEIGHT$16 = 160;
 	AgencyJoinRequest = new GUIComponent("AgencyJoinRequest", AgencyCommon_default + AgencyJoinRequest_default$1);
 	AgencyJoinRequest.render = () => AgencyJoinRequest_default$2;
 	_request = null;
@@ -272721,8 +272721,8 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		}
 		this.append();
 		this.ui.css({
-			left: Math.floor((Renderer.width - WIDTH$8) / 2),
-			top: Math.floor((Renderer.height - HEIGHT$15) / 2)
+			left: Math.floor((Renderer.width - WIDTH$9) / 2),
+			top: Math.floor((Renderer.height - HEIGHT$16) / 2)
 		});
 		this.setBlock(false);
 		this.show(request);
@@ -308431,7 +308431,7 @@ function sheetsOf(id) {
 	if (!halo.looks) return halo.sheets;
 	return (g_serviceOptions.Get(229) ? halo.mine : halo.sheets).map((texture, index) => [texture, halo.looks[index]]);
 }
-var f$122, SOURCE_BLEND$27, ADDED$22, HEIGHT$14, WHITE$9, LOOKS$5, HaloSheet, MAELSTROM, MAELSTROM_MINE, GROUND_HALOS, GroundHaloEffect;
+var f$122, SOURCE_BLEND$27, ADDED$22, HEIGHT$15, WHITE$9, LOOKS$5, HaloSheet, MAELSTROM, MAELSTROM_MINE, GROUND_HALOS, GroundHaloEffect;
 var init_GroundHalo = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -308442,7 +308442,7 @@ var init_GroundHalo = __esmMin((() => {
 	f$122 = Math.fround;
 	SOURCE_BLEND$27 = 5;
 	ADDED$22 = 2;
-	HEIGHT$14 = -2;
+	HEIGHT$15 = -2;
 	WHITE$9 = [
 		255,
 		255,
@@ -308559,7 +308559,7 @@ var init_GroundHalo = __esmMin((() => {
 				270
 			].map((quarter) => {
 				const angle = (turn + quarter) % 360;
-				return vec3$3(f$122(f$122(g_angleTables[1508 + angle] * radius) + at.x), f$122(HEIGHT$14 + at.y), f$122(f$122(g_angleTables[786 + angle] * radius) + at.z));
+				return vec3$3(f$122(f$122(g_angleTables[1508 + angle] * radius) + at.x), f$122(HEIGHT$15 + at.y), f$122(f$122(g_angleTables[786 + angle] * radius) + at.z));
 			});
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -310704,7 +310704,7 @@ function swirls(folder, mine, plain, colored) {
 function crossImpact(kind) {
 	return ["line_pitch.tga", "line_red.tga"].flatMap((name) => [[kind, [CROSS_IMPACT_MINE + name, CROSS_IMPACT + name]], [kind + 1, [CROSS_IMPACT_MINE + name, CROSS_IMPACT + name]]]);
 }
-var f$116, SOURCE_BLEND$22, ADDED$16, BLENDED$7, HEIGHT$13, HALF$1, COLORS$3, Streaks$1, LINE, LINE_YELLOW, LAYERS$3, CROSS_IMPACT, CROSS_IMPACT_MINE, CHASING, CRUEL_BITE, QUILL_SPEAR, LINE_STREAKS, LineStreakEffect;
+var f$116, SOURCE_BLEND$22, ADDED$16, BLENDED$7, HEIGHT$14, HALF$1, COLORS$3, Streaks$1, LINE, LINE_YELLOW, LAYERS$3, CROSS_IMPACT, CROSS_IMPACT_MINE, CHASING, CRUEL_BITE, QUILL_SPEAR, LINE_STREAKS, LineStreakEffect;
 var init_LineStreak = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -310714,7 +310714,7 @@ var init_LineStreak = __esmMin((() => {
 	SOURCE_BLEND$22 = 5;
 	ADDED$16 = 2;
 	BLENDED$7 = 6;
-	HEIGHT$13 = -6;
+	HEIGHT$14 = -6;
 	HALF$1 = 100;
 	COLORS$3 = {
 		0: [
@@ -310947,7 +310947,7 @@ var init_LineStreak = __esmMin((() => {
 			const [startX, startZ] = along$2(angle, streak.position);
 			const [endX, endZ] = along$2(angle, f$116(streak.position + streak.length));
 			const at = this.render.position;
-			const point = (x, z) => vec3$3(f$116(x + at.x), f$116(HEIGHT$13 + at.y), f$116(z + at.z));
+			const point = (x, z) => vec3$3(f$116(x + at.x), f$116(HEIGHT$14 + at.y), f$116(z + at.z));
 			const corners = [
 				point(f$116(nearX + endX), f$116(nearZ + endZ)),
 				point(f$116(nearX + startX), f$116(nearZ + startZ)),
@@ -318876,7 +318876,7 @@ function heading$4(x, y) {
 	for (let angle = 0; angle <= 180; angle++) if (normalX >= cosine$53(angle)) return normalY >= 0 ? angle : 360 - angle;
 	return 180;
 }
-var f$79, SHADES$2, TEXTURES$4, HEIGHT$12, Flakes, ColdThrowEffect, COLD_THROWS;
+var f$79, SHADES$2, TEXTURES$4, HEIGHT$13, Flakes, ColdThrowEffect, COLD_THROWS;
 var init_ColdThrow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -318913,7 +318913,7 @@ var init_ColdThrow = __esmMin((() => {
 		"effect\\E9_snow02.tga",
 		"effect\\E9_snow03.tga"
 	];
-	HEIGHT$12 = 12;
+	HEIGHT$13 = 12;
 	Flakes = class extends Primitive {
 		constructor() {
 			super();
@@ -318994,7 +318994,7 @@ var init_ColdThrow = __esmMin((() => {
 				});
 				for (let trail = 0; trail < 5; trail++) {
 					const along = Math.max(f$79(f$79(f$79(length / this.ticks) * flake.age) - trail * 2), 0);
-					const base = vec3$3(f$79(f$79(along * cosine$53(flake.way)) + at.x), f$79(at.y - HEIGHT$12), f$79(f$79(along * sine$48(flake.way)) + at.z));
+					const base = vec3$3(f$79(f$79(along * cosine$53(flake.way)) + at.x), f$79(at.y - HEIGHT$13), f$79(f$79(along * sine$48(flake.way)) + at.z));
 					const [one, two, three, four] = square.map((point) => vec3$3(f$79(base.x + point.x), f$79(base.y + point.y), f$79(base.z + point.z)));
 					const alpha = trail > 0 ? Math.max(0, toInt16(flake.alpha - 20 * (5 + trail))) : flake.alpha;
 					teiRect(this, [
@@ -322250,7 +322250,7 @@ function corner$8(point, view, color, u, v) {
 	vertex.v = v;
 	return vertex;
 }
-var f$57, FRAMES$2, TICKS_PER_FRAME$2, ALPHA$3, HEIGHT$11, SOURCE_BLEND$10, DESTINATION_BLEND$8, DEFAULT_SIZE, SMALLEST, DEFAULT_TURN, WaterPool, MapWaterBelow;
+var f$57, FRAMES$2, TICKS_PER_FRAME$2, ALPHA$3, HEIGHT$12, SOURCE_BLEND$10, DESTINATION_BLEND$8, DEFAULT_SIZE, SMALLEST, DEFAULT_TURN, WaterPool, MapWaterBelow;
 var init_MapWaterBelow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -322261,7 +322261,7 @@ var init_MapWaterBelow = __esmMin((() => {
 	FRAMES$2 = 51;
 	TICKS_PER_FRAME$2 = 4;
 	ALPHA$3 = 200;
-	HEIGHT$11 = -2;
+	HEIGHT$12 = -2;
 	SOURCE_BLEND$10 = 5;
 	DESTINATION_BLEND$8 = 6;
 	DEFAULT_SIZE = 20;
@@ -322322,7 +322322,7 @@ var init_MapWaterBelow = __esmMin((() => {
 			const destinationBlend = (channels[3] !== -1 ? channels[3] : this.blend) >>> 0;
 			const radius = f$57(f$57(sine$78(this.swell) + 1) * f$57(this.size * .10000000149011612)) + this.size * .8;
 			const position = this.render.position;
-			const at = (angle) => vec3$3(f$57(f$57(cosine$37(angle) * radius) + position.x), f$57(HEIGHT$11 + position.y), f$57(f$57(sine$78(angle) * radius) + position.z));
+			const at = (angle) => vec3$3(f$57(f$57(cosine$37(angle) * radius) + position.x), f$57(HEIGHT$12 + position.y), f$57(f$57(sine$78(angle) * radius) + position.z));
 			const first = this.turn;
 			const second = first + (first < 270 ? 90 : -270);
 			const third = quarterOn$1(second);
@@ -323306,7 +323306,7 @@ function cosine$31(degrees) {
 function random$22(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$51, FRAMES$1, WIDTH$7, FlameJet, FireThrowEffect;
+var f$51, FRAMES$1, WIDTH$8, FlameJet, FireThrowEffect;
 var init_FireThrow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -323317,7 +323317,7 @@ var init_FireThrow = __esmMin((() => {
 	init_CloudTrail();
 	f$51 = Math.fround;
 	FRAMES$1 = 13;
-	WIDTH$7 = 12;
+	WIDTH$8 = 12;
 	FlameJet = class extends Primitive {
 		constructor() {
 			super();
@@ -323368,7 +323368,7 @@ var init_FireThrow = __esmMin((() => {
 			const dz = f$51(this.target.z - at.z);
 			const twelfth = f$51(f$51(Math.sqrt(f$51(f$51(dx * dx) + f$51(dz * dz)))) / 12);
 			for (let step = 4; step < 18; step++) {
-				const radius = f$51(f$51(f$51(f$51(WIDTH$7 * step) / 14) * (step + 46)) / 50);
+				const radius = f$51(f$51(f$51(f$51(WIDTH$8 * step) / 14) * (step + 46)) / 50);
 				const [first, second, third, fourth] = [
 					135,
 					45,
@@ -323656,7 +323656,7 @@ function place$1(angle) {
 		}
 	};
 }
-var f$49, RADIUS$3, HEIGHT$10, ROUND, STEP$6, COLOR$5, Dome, Burst, HalfSphereEffect;
+var f$49, RADIUS$3, HEIGHT$11, ROUND, STEP$6, COLOR$5, Dome, Burst, HalfSphereEffect;
 var init_HalfSphere = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -323666,7 +323666,7 @@ var init_HalfSphere = __esmMin((() => {
 	init_CastRing$1();
 	f$49 = Math.fround;
 	RADIUS$3 = 8;
-	HEIGHT$10 = 8;
+	HEIGHT$11 = 8;
 	ROUND = 180;
 	STEP$6 = 18;
 	COLOR$5 = [
@@ -323715,7 +323715,7 @@ var init_HalfSphere = __esmMin((() => {
 		point(down, round) {
 			const across = f$49(sine$22(down) * RADIUS$3);
 			const at = this.render.position;
-			return vec3$3(f$49(f$49(f$49(cosine$29(round) * across) + this.offset.x) + at.x), f$49(f$49(f$49(cosine$29(down) * RADIUS$3) - HEIGHT$10) + at.y), f$49(f$49(f$49(sine$22(round) * across) + this.offset.z) + at.z));
+			return vec3$3(f$49(f$49(f$49(cosine$29(round) * across) + this.offset.x) + at.x), f$49(f$49(f$49(cosine$29(down) * RADIUS$3) - HEIGHT$11) + at.y), f$49(f$49(f$49(sine$22(round) * across) + this.offset.z) + at.z));
 		}
 		draw() {
 			if (!g_session.IsEffectRenderEnabled() || !this.IsPartyVisible()) return;
@@ -323798,7 +323798,7 @@ var init_HalfSphere = __esmMin((() => {
 					const round = count === 360 ? ring.round : ring.round + count >= 360 ? ring.round + count - 360 : ring.round + count;
 					const edge = (distance, shift) => {
 						const reach = f$49(sine$22(round) * distance);
-						return vec3$3(f$49(f$49(across.x * reach) + shift.x), f$49(f$49(cosine$29(round) * distance) - HEIGHT$10), f$49(f$49(across.z * reach) + shift.z));
+						return vec3$3(f$49(f$49(across.x * reach) + shift.x), f$49(f$49(cosine$29(round) * distance) - HEIGHT$11), f$49(f$49(across.z * reach) + shift.z));
 					};
 					const current = {
 						foot: edge(RADIUS$3, this.offset),
@@ -324022,7 +324022,7 @@ function cosine$27(degrees) {
 function random$19(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$47, SIZE$2, HEIGHT$9, BLUES, SpinningBox, HermodeCubeEffect;
+var f$47, SIZE$2, HEIGHT$10, BLUES, SpinningBox, HermodeCubeEffect;
 var init_HermodeCube = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -324031,7 +324031,7 @@ var init_HermodeCube = __esmMin((() => {
 	init_TeiRect();
 	f$47 = Math.fround;
 	SIZE$2 = f$47(1.6);
-	HEIGHT$9 = -12;
+	HEIGHT$10 = -12;
 	BLUES = [
 		250,
 		220,
@@ -324080,7 +324080,7 @@ var init_HermodeCube = __esmMin((() => {
 			const at = this.render.position;
 			const breath = f$47(f$47(SIZE$2 * f$47(.1)) * f$47(sine$20(this.phase) + 1));
 			const radius = SIZE$2 * .8 + breath;
-			const top = f$47(HEIGHT$9 + f$47(sine$20(this.turn) * 2));
+			const top = f$47(HEIGHT$10 + f$47(sine$20(this.turn) * 2));
 			const [a, b, c, d] = [
 				0,
 				90,
@@ -374686,7 +374686,7 @@ function corner(point, view, color, u, v) {
 	vertex.v = v;
 	return vertex;
 }
-var f, KINDS, RINGS, RING_STEP, PANELS, PANEL_DEGREES, PANELS_TEXTURE, STAGGER, QUARTER, RISE, SINK, HEIGHT$8, LEAN, SOURCE_BLEND, DESTINATION_BLEND, BOTTOM_V, PillarRings, MapPillar;
+var f, KINDS, RINGS, RING_STEP, PANELS, PANEL_DEGREES, PANELS_TEXTURE, STAGGER, QUARTER, RISE, SINK, HEIGHT$9, LEAN, SOURCE_BLEND, DESTINATION_BLEND, BOTTOM_V, PillarRings, MapPillar;
 var init_MapPillar = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -374745,7 +374745,7 @@ var init_MapPillar = __esmMin((() => {
 	QUARTER = 90;
 	RISE = 200;
 	SINK = 800;
-	HEIGHT$8 = 120;
+	HEIGHT$9 = 120;
 	LEAN = 89;
 	SOURCE_BLEND = 5;
 	DESTINATION_BLEND = 2;
@@ -374774,7 +374774,7 @@ var init_MapPillar = __esmMin((() => {
 				/** the angle of its first panel's edge, in degrees */
 				turn: index * QUARTER,
 				distance: f(f(index * RING_STEP) + kind.inner),
-				top: HEIGHT$8,
+				top: HEIGHT$9,
 				height: 0
 			}));
 		}
@@ -454512,6 +454512,100 @@ var init_GUIComponent = __esmMin((() => {
 		}
 	};
 }));
+// src/UI/Components/MessageBox/MessageBox.html?raw
+var MessageBox_default$1;
+var init_MessageBox$2 = __esmMin((() => {
+	MessageBox_default$1 = "<div id=\"MessageBox\" class=\"window\">\r\n	<div class=\"body\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<div class=\"title\"></div>\r\n	</div>\r\n	<div class=\"container\"><div class=\"text\"></div></div>\r\n	<div class=\"btns\"></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/MessageBox/MessageBox.css?raw
+var MessageBox_default;
+var init_MessageBox$1 = __esmMin((() => {
+	MessageBox_default = "/*\r\n * UIMessageBox: 280x120, drawn by its Paint (DrawTitleBar, then\r\n * DrawPanelBackground(17)) with the text box and buttons Configure adds.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#MessageBox {\r\n	position: relative;\r\n	width: 280px;\r\n	height: 120px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	font-weight: normal;\r\n	color: black;\r\n	user-select: none;\r\n	overflow: hidden;\r\n}\r\n\r\n/* DrawPanelBackground: palette (2, 2), white, inside a palette (14, 6) outline, 0xCECECE */\r\n#MessageBox .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n	border-radius: 0 0 3px 3px;\r\n	box-sizing: border-box;\r\n}\r\n\r\n/* DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#MessageBox .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#MessageBox .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#MessageBox .titlebar .left {\r\n	left: 0;\r\n}\r\n#MessageBox .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#MessageBox .titlebar .mid ui-image {\r\n	width: 100%;\r\n}\r\n#MessageBox .titlebar .right {\r\n	right: 0;\r\n}\r\n/* sys_base_off at (3, 3): a picture, the box has no close button */\r\n#MessageBox .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#MessageBox .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* UITextViewer at (10, 22), width - 20 by height - 55: lines 18px apart,\r\n   each drawn at (3, row * 18 + 4) */\r\n#MessageBox .container {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 22px;\r\n	width: 260px;\r\n	height: 65px;\r\n	background: white;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#MessageBox .text {\r\n	padding: 4px 0 0 3px;\r\n	line-height: 18px;\r\n}\r\n/* The client clips a line wider than the box; here it wraps again so a\r\n   wide name stays readable. Lines that fit keep the client's 18px rows */\r\n#MessageBox .text .line {\r\n	min-height: 18px;\r\n	line-height: 16px;\r\n	white-space: pre-wrap;\r\n	overflow-wrap: anywhere;\r\n}\r\n\r\n/* Configure puts the buttons on one row, height - 24 */\r\n#MessageBox .btn {\r\n	position: absolute;\r\n	top: 96px;\r\n	width: 42px;\r\n	height: 20px;\r\n	padding: 0;\r\n	border: 0;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n";
+}));
+// src/UI/Components/MessageBox/MessageBox.js
+/**
+* UIMessageBox::Configure: where its buttons go, and how long its lines are
+*
+* @param {number} count - 1 (OK) or 2 (OK and Cancel)
+* @param {number} [width]
+* @param {number} [height]
+* @return {{buttons: Array<number>, top: number, wrap: number}}
+*/
+function messageBoxLayout(count, width = 280, height = 120) {
+	return {
+		buttons: count > 1 ? [width - 91, width - 46] : [width - 46],
+		top: height - 24,
+		wrap: Math.trunc(width / 7.5)
+	};
+}
+/**
+* Configure moves it to ((W - 640) / 2 + 185, (H - 480) / 2 + 180)
+*
+* @param {number} screenWidth
+* @param {number} screenHeight
+* @return {{left: number, top: number}}
+*/
+function messageBoxPosition(screenWidth, screenHeight) {
+	return {
+		left: Math.trunc((screenWidth - 640) / 2) + 185,
+		top: Math.trunc((screenHeight - 480) / 2) + 180
+	};
+}
+/**
+* The text as UITextViewer shows it: wrapped, with a colour code carried
+* to the lines after it
+*
+* @param {string} text
+* @param {number} wrap - characters a line
+* @return {Array<string>} html, one entry a line
+*/
+function messageLines(text, wrap) {
+	let color = "";
+	return wrapRichText(String(text ?? ""), wrap).map((line) => {
+		const html = formatMsgToHtml(escapeHtml$4(color + line));
+		const codes = line.match(/\^[0-9a-fA-F]{6}/g);
+		if (codes) color = codes[codes.length - 1];
+		return html;
+	});
+}
+/**
+* Fill a box: its title, text, buttons and place
+*
+* @param {GUIComponent} box - a clone of MessageBox, prepared
+* @param {string} text
+* @param {Array<HTMLElement>} buttons - from left to right
+*/
+function fillMessageBox(box, text, buttons) {
+	const root = box._shadow;
+	const layout = messageBoxLayout(buttons.length);
+	root.querySelector(".title").textContent = DB.getMessage(MSI_MESSAGEWND_TITLE, "Message");
+	root.querySelector(".text").innerHTML = messageLines(text, layout.wrap).map((line) => `<div class="line">${line}</div>`).join("");
+	const btns = root.querySelector(".btns");
+	buttons.forEach((button, index) => {
+		button.style.left = layout.buttons[index] + "px";
+		btns.appendChild(button);
+	});
+	const { left, top } = messageBoxPosition(window.innerWidth, window.innerHeight);
+	Object.assign(box._host.style, {
+		left: left + "px",
+		top: top + "px",
+		zIndex: "100"
+	});
+}
+var MSI_MESSAGEWND_TITLE, MessageBox;
+var init_MessageBox = __esmMin((() => {
+	init_GUIComponent();
+	init_DBManager();
+	init_TextWrap();
+	init_HtmlHelper();
+	init_MessageBox$2();
+	init_MessageBox$1();
+	MSI_MESSAGEWND_TITLE = 3477;
+	MessageBox = new GUIComponent("MessageBox", MessageBox_default);
+	MessageBox.render = () => MessageBox_default$1;
+	MessageBox.needFocus = true;
+	MessageBox.mouseMode = GUIComponent.MouseMode.FREEZE;
+}));
 // src/UI/UIManager.js
 var UIManager_exports = /* @__PURE__ */ __exportAll({ default: () => UIManager });
 /**
@@ -454573,6 +454667,7 @@ var init_UIManager = __esmMin((() => {
 	init_Common$1();
 	init_UIVersionManager();
 	init_KeyEventHandler();
+	init_MessageBox();
 	init_preload_helper();
 	(function injectCommonCSS() {
 		let style = document.querySelector("style[data-common]");
@@ -454697,16 +454792,14 @@ var init_UIManager = __esmMin((() => {
 		* @param {function} callback once the button is pressed
 		*/
 		static showMessageBox(text, btn_name, callback, keydown) {
-			const WinMSG = this.getComponent("WinPopup").clone("WinMSG");
+			const WinMSG = MessageBox.clone("WinMSG");
 			WinMSG.init = function Init() {
 				this.draggable();
-				const root = this._shadow;
-				root.querySelector(".text").textContent = text;
-				Object.assign(this._host.style, _popupPosition());
-				if (btn_name) root.querySelector(".btns").appendChild(_createButton(btn_name, () => {
+				const buttons = btn_name ? [_createButton(btn_name, () => {
 					WinMSG.remove();
 					if (callback) callback();
-				}));
+				})] : [];
+				fillMessageBox(this, text, buttons);
 			};
 			if (keydown) {
 				WinMSG.onKeyDown = function(event) {
@@ -454733,21 +454826,16 @@ var init_UIManager = __esmMin((() => {
 		* @param {function} callback when cancel is pressed
 		*/
 		static showPromptBox(text, btn_yes, btn_no, onYes, onNo) {
-			const WinPrompt = this.getComponent("WinPopup").clone("WinPrompt");
+			const WinPrompt = MessageBox.clone("WinPrompt");
 			WinPrompt.init = function Init() {
 				this.draggable();
-				const root = this._shadow;
-				root.querySelector(".text").textContent = text;
-				Object.assign(this._host.style, _popupPosition());
-				const btnsContainer = root.querySelector(".btns");
-				btnsContainer.appendChild(_createButton(btn_yes, () => {
+				fillMessageBox(this, text, [_createButton(btn_yes, () => {
 					WinPrompt.remove();
 					if (onYes) onYes();
-				}));
-				btnsContainer.appendChild(_createButton(btn_no, () => {
+				}), _createButton(btn_no, () => {
 					WinPrompt.remove();
 					if (onNo) onNo();
-				}));
+				})]);
 			};
 			WinPrompt.append();
 			return WinPrompt;
