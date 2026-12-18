@@ -207,6 +207,7 @@ describe('DBLoadPlan usingEnglishProject integration', () => {
 			setMapAlias: vi.fn(),
 			mergeMonsterNames: vi.fn(),
 			MsgEmotionCSV: {},
+			MsgEmotionNames: {},
 			MsgStringTable: [],
 			MsgStringNames: {},
 			setMsgStringTable: vi.fn(),

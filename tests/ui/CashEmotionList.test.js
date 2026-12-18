@@ -320,12 +320,14 @@ describe('msg_emotion.csv', () => {
 		].join('\n');
 		Client.loadFile = (file, onLoad) => onLoad(new TextEncoder().encode(csv));
 		const table = {};
-		await new Promise(resolve => createTableLoaders(null).loadCSV('msg_emotion.csv', table, 0, 2, resolve, table));
+		const names = {};
+		await new Promise(resolve => createTableLoaders(null).loadCSV('msg_emotion.csv', table, 0, 2, resolve, names));
+		// by line in one table, by key in its own (MsgEmotionCSV, MsgEmotionNames)
+		expect(Object.keys(table)).toEqual(['0', '1', '2']);
 		expect(table[0]).toBe('Basic Emotion');
-		expect(table.EMSG_TAB_TOOLTIP_BASIC).toBe('Basic Emotion');
-		expect(table.EMSG_PURCHASE_PRICE).toBe('x{}');
-		expect(table.EMSG_LAST).toBe('Usa');
-		expect(Object.keys(table).slice(0, 3)).toEqual(['0', '1', '2']);
+		expect(names.EMSG_TAB_TOOLTIP_BASIC).toBe('Basic Emotion');
+		expect(names.EMSG_PURCHASE_PRICE).toBe('x{}');
+		expect(names.EMSG_LAST).toBe('Usa');
 	});
 });
 

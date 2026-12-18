@@ -73,7 +73,8 @@ import {
 	ReputeInfo,
 	mergeAchievements,
 	setEffectMessageResolvers,
-	MsgEmotionCSV
+	MsgEmotionCSV,
+	MsgEmotionNames
 } from 'DB/System/SystemDatabase.js';
 import { createPetDatabase, loadPetInfo, loadPetEvolution, setPetTalkTable } from 'DB/Pets/PetDatabase.js';
 import Network from 'Network/NetworkManager.js';
@@ -154,6 +155,7 @@ export function createDBServices(DB) {
 		MemoryManager,
 		mergeMonsterNames,
 		MsgEmotionCSV,
+		MsgEmotionNames,
 		MsgStringTable,
 		MsgStringNames,
 		setMsgStringTable,
