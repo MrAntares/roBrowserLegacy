@@ -22,6 +22,8 @@ import ItemInfo from 'UI/Components/ItemInfo/ItemInfo.js';
 import Inventory from 'UI/Components/Inventory/Inventory.js';
 import Equipment from 'UI/Components/Equipment/Equipment.js';
 import { showButtonTooltip, hideButtonTooltip } from 'UI/GUI/ButtonTooltip.js';
+import { attachTouchDrag } from 'UI/TouchDrag.js';
+import Renderer from 'Renderer/Renderer.js';
 import { escapeHtml } from 'Utils/HtmlHelper.js';
 import { itemNameLines } from './NpcStoreRows.js';
 import { formatMessage } from './NpcStoreDeals.js';
@@ -153,6 +155,13 @@ Barter.init = function init() {
 			delete window._OBJ_DRAG_;
 		});
 
+		// Touch screens have no native drag: hold a row and let go over the other window
+		attachTouchDrag(rows, {
+			itemSelector: '.row[data-id]',
+			getPayload: row => ({ type: 'item', from: 'Barter', side, id: Number(row.dataset.id) }),
+			createGhost: row => (row.querySelector('.slot .icon') || row).cloneNode(true)
+		});
+
 		win.addEventListener('dragover', event => {
 			event.preventDefault();
 			event.stopImmediatePropagation();
@@ -203,7 +212,12 @@ Barter.open = function open(itemList, onBuy) {
 	['list', 'cart'].forEach(side => {
 		const saved = _preferences[side];
 		_size[side] = snapSize(saved.width, saved.height);
-		place(root.querySelector(`.win.${side}`), saved.x, saved.y);
+		// The saved place, pulled back inside a screen smaller than the one it was saved on
+		place(
+			root.querySelector(`.win.${side}`),
+			Math.max(0, Math.min(saved.x, Renderer.width - _size[side].width)),
+			Math.max(0, Math.min(saved.y, Renderer.height - _size[side].height))
+		);
 		applySize(side);
 	});
 	refresh();
