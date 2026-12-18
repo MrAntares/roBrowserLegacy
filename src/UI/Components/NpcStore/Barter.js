@@ -537,7 +537,11 @@ function setRows(rows, html) {
 	const bar = rows.querySelector(':scope > .ro-custom-scrollbar');
 	rows.innerHTML = html;
 	if (bar) {
+		// Back at the top, so its old offset does not hold the scroll range open
+		// past fewer rows; the restart then puts it where the rows now scroll
+		bar.style.top = '0px';
 		rows.appendChild(bar);
+		rows._roScrollbarRestart?.();
 	}
 }
 
