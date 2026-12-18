@@ -309,7 +309,7 @@ describe('lookupMessage', () => {
 });
 
 describe('msg_emotion.csv', () => {
-	it('reads an unpadded base64 file, by line and by key without the byte order mark', async () => {
+	it('reads an unpadded base64 file, by key without the byte order mark', async () => {
 		const { createTableLoaders } = await import('DB/Loaders/TableLoader.js');
 		const b64 = text => Buffer.from(text, 'utf8').toString('base64');
 		// the first key starts with a UTF-8 byte order mark read as Latin-1, as in the client's file
@@ -320,14 +320,12 @@ describe('msg_emotion.csv', () => {
 		].join('\n');
 		Client.loadFile = (file, onLoad) => onLoad(new TextEncoder().encode(csv));
 		const table = {};
-		const names = {};
-		await new Promise(resolve => createTableLoaders(null).loadCSV('msg_emotion.csv', table, 0, 2, resolve, names));
-		// by line in one table, by key in its own (MsgEmotionCSV, MsgEmotionNames)
-		expect(Object.keys(table)).toEqual(['0', '1', '2']);
-		expect(table[0]).toBe('Basic Emotion');
-		expect(names.EMSG_TAB_TOOLTIP_BASIC).toBe('Basic Emotion');
-		expect(names.EMSG_PURCHASE_PRICE).toBe('x{}');
-		expect(names.EMSG_LAST).toBe('Usa');
+		await new Promise(resolve => createTableLoaders(null).loadCSV('msg_emotion.csv', null, 0, 2, resolve, table));
+		// one table, by key (MsgEmotionCSV)
+		expect(Object.keys(table)).toEqual(['EMSG_TAB_TOOLTIP_BASIC', 'EMSG_PURCHASE_PRICE', 'EMSG_LAST']);
+		expect(table.EMSG_TAB_TOOLTIP_BASIC).toBe('Basic Emotion');
+		expect(table.EMSG_PURCHASE_PRICE).toBe('x{}');
+		expect(table.EMSG_LAST).toBe('Usa');
 	});
 });
 

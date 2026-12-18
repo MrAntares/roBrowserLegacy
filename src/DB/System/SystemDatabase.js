@@ -22,9 +22,8 @@ export const ReputeInfo = {};
 export const AchievementTable = {};
 /** Bumped whenever AchievementTable is cleared or filled (it changes in place) */
 let achievementTableVersion = 0;
+/** msg_emotion.csv by key (EMSG_*) */
 export const MsgEmotionCSV = {};
-/** msg_emotion.csv by key (EMSG_*), as MsgStringNames is for msgstringtable.csv */
-export const MsgEmotionNames = {};
 export const CashShopBannerTable = [];
 
 export function resetSystemData() {
@@ -41,7 +40,6 @@ export function resetSystemData() {
 		ReputeInfo,
 		AchievementTable,
 		MsgEmotionCSV,
-		MsgEmotionNames,
 		CashShopBannerTable
 	]) {
 		for (const key of Object.keys(table)) delete table[key];
@@ -529,7 +527,7 @@ export function createSystemDatabase(DB, getUserCharpage) {
 				return key ? MsgEmotionCSV[key] : null;
 			}
 			// string key lookup
-			return MsgEmotionNames[keyOrIndex] ?? null;
+			return MsgEmotionCSV[keyOrIndex] ?? null;
 		}
 
 		static getRandomJoke() {

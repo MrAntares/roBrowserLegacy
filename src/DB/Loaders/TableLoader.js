@@ -76,7 +76,7 @@ export function createTableLoaders(getUserCharpage) {
 	 * Load CSV table with Base64-encoded columns
 	 * Can pick which columns to use for key/value
 	 * @param {string} filename - path to CSV
-	 * @param {object} targetTable - object to populate
+	 * @param {?object} targetTable - object to populate by line, or null
 	 * @param {number} keyIndex - 0-based index of column to use as key
 	 * @param {number} valueIndex - 0-based index of column to use as value
 	 * @param {function} onEnd - callback when done
@@ -126,7 +126,9 @@ export function createTableLoaders(getUserCharpage) {
 					try {
 						// Decode columns from Base64
 						const value = isBase64 ? base64DecodeUtf8(parts[valueIndex].trim()) : parts[valueIndex].trim();
-						targetTable[index] = value;
+						if (targetTable) {
+							targetTable[index] = value;
+						}
 						if (keyTable) {
 							const key = isBase64 ? base64DecodeUtf8(parts[keyIndex].trim()) : parts[keyIndex].trim();
 							// the first key carries the file's byte order mark (in msg_emotion.csv, as UTF-8 read as Latin-1)

@@ -22,7 +22,6 @@ export function createDBLoadPlan(DB, context) {
 		setMapAlias,
 		mergeMonsterNames,
 		MsgEmotionCSV,
-		MsgEmotionNames,
 		MsgStringTable,
 		MsgStringNames,
 		setMsgStringTable,
@@ -152,8 +151,8 @@ export function createDBLoadPlan(DB, context) {
 		);
 		// CSV Tables - Client Date is not sure since when they were added
 		if (PACKETVER.value >= 20230302) {
-			// by line, and by key (EMSG_*) for the emotion packs
-			loadCSV('data/simplemsg/msg_emotion.csv', MsgEmotionCSV, 0, 2, onLoad(), MsgEmotionNames);
+			// by key (EMSG_*) only: the client reads msg_emotion.csv by name, nothing reads it by line
+			loadCSV('data/simplemsg/msg_emotion.csv', null, 0, 2, onLoad(), MsgEmotionCSV);
 		}
 		// the actor tables are the server's own: a server without lua (or without the files) draws with the defaults
 		RobeLayer.reset();
