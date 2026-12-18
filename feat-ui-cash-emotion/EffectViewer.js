@@ -459427,6 +459427,21 @@ var init_ShortCuts = __esmMin((() => {
 		this._host.style.width = `${55 + width * 32}px`;
 		this._host.style.height = `${50 + height * 32}px`;
 	};
+	/**
+	* Put a command into the selected macro field and save it, as typing then leaving the field does
+	*
+	* @param {string} value
+	* @return {boolean} false when no macro field is selected
+	*/
+	ShortCuts.setSelectedMacro = function setSelectedMacro(value) {
+		const input = this.getRoot().querySelector(".macro input.input_macro_focus");
+		if (!input) return false;
+		input.value = value;
+		const index = input.id.split("macro_")[1];
+		_MACRO_INIT[`Num_${index}`] = value;
+		_MACRO_INIT.save();
+		return true;
+	};
 	ShortCuts_default = UIManager.addComponent(ShortCuts);
 }));
 // src/UI/Components/CashShop/CashShop.html?raw
@@ -473217,7 +473232,7 @@ function onAcquire(pkt) {
 function onPurchaseResult(pkt) {
 	notice$2(PURCHASE_MESSAGES[pkt.result] || "EMSG_EMOTION_EXPANTION_FAIL_UNKNOWN");
 	if (pkt.result === 1 || pkt.result === 5) {
-		CashEmotionManager.refreshUnownedPacks();
+		refreshSaleSchedule();
 		_window?.refreshPackLists();
 	}
 }
@@ -473236,14 +473251,49 @@ function onEmotionList(pkt) {
 	});
 	CashEmotionManager.listReceived = true;
 	CashEmotionManager.removeExpiredPacks();
-	CashEmotionManager.refreshUnownedPacks();
+	refreshSaleSchedule();
 	_window?.refreshPackLists();
+}
+/**
+* Arm the timer for a sale boundary in server seconds (none for Infinity or a past one)
+*
+* @param {number} nextTime
+*/
+function scheduleSaleBoundary(nextTime) {
+	if (!Number.isFinite(nextTime)) return;
+	const delay = (nextTime - CashEmotionManager.getServerTime()) * 1e3;
+	if (delay > 0) _saleTimer = setTimeout(onSaleBoundary, Math.min(delay, MAX_TIMEOUT));
+}
+/**
+* CEmotionSaleExpireSchedule::Process: a sale started or ended, the packs on sale again, the
+* window's lists and buy button, and the timer for the next one
+*/
+function onSaleBoundary() {
+	_saleTimer = null;
+	const refresh = CashEmotionManager.refreshUnownedPacks();
+	if (refresh.changed && _window) _window.refreshPackLists();
+	scheduleSaleBoundary(refresh.nextTime);
+}
+/**
+* CGameMode::RefreshEmotionSaleSchedule: the packs on sale now, and a timer for the next sale
+* start or end so the Not Purchased list follows them without a new packet
+*
+* @return {{changed: boolean, nextTime: number}}
+*/
+function refreshSaleSchedule() {
+	clearTimeout(_saleTimer);
+	_saleTimer = null;
+	const refresh = CashEmotionManager.refreshUnownedPacks();
+	scheduleSaleBoundary(refresh.nextTime);
+	return refresh;
 }
 /**
 * A character enters the game: the last character's packs and request are forgotten (the
 * loaded client data stays)
 */
 function resetSession() {
+	clearTimeout(_saleTimer);
+	_saleTimer = null;
 	CashEmotionManager.clearOwnedPacks();
 	resetRequest();
 }
@@ -473270,7 +473320,7 @@ function CashEmotionEngine() {
 	Network.hookPacket(PACKET.ZC.EMOTION_PURCHASE_RESULT, whenSupported(onPurchaseResult));
 	Network.hookPacket(PACKET.ZC.EMOTION_LIST, whenSupported(onEmotionList));
 }
-var MIN_PACKETVER, NV_BASIC, SU_BASIC_SKILL, REQUEST_DELAY, USE_EXPIRED, USE_NOT_PURCHASED, USE_SKILL_LEVEL_TOO_LOW, PURCHASE_MESSAGES, _window, state;
+var MIN_PACKETVER, NV_BASIC, SU_BASIC_SKILL, REQUEST_DELAY, USE_EXPIRED, USE_NOT_PURCHASED, USE_SKILL_LEVEL_TOO_LOW, PURCHASE_MESSAGES, _window, state, _saleTimer, MAX_TIMEOUT;
 var init_CashEmotion = __esmMin((() => {
 	init_DBManager();
 	init_Emotions();
@@ -473302,6 +473352,8 @@ var init_CashEmotion = __esmMin((() => {
 		requested: false,
 		requestTick: -1e400
 	};
+	_saleTimer = null;
+	MAX_TIMEOUT = 0x7fffffff;
 	CashEmotionManager.lookupMessage = lookupMessage;
 }));
 // src/Engine/MapEngine/Entity.js
@@ -488423,13 +488475,7 @@ function drawEmotion(canvas, { spr, act }, emotion) {
 function registerEmotion(packId, emotionId) {
 	const name = CashEmotionManager.getEmotion(packId, emotionId)?.name;
 	if (!name) return false;
-	if (ShortCuts_default.__active && ShortCuts_default._host && ShortCuts_default._host.style.display !== "none") {
-		const input = ShortCuts_default.getRoot().querySelector(".input_macro_focus");
-		if (input) {
-			input.value = name;
-			return true;
-		}
-	}
+	if (ShortCuts_default.__active && ShortCuts_default._host && ShortCuts_default._host.style.display !== "none" && ShortCuts_default.setSelectedMacro(name)) return true;
 	const chat = ChatBox_default.ui && ChatBox_default.ui.find(".input .message");
 	if (chat && chat.length) chat.text(name);
 	return true;
@@ -488815,6 +488861,7 @@ var init_CashEmotionList = __esmMin((() => {
 	};
 	CashEmotionList = new GUIComponent("CashEmotionList", CashEmotionList_default$1);
 	CashEmotionList.render = () => CashEmotionList_default$2;
+	CashEmotionList.captureKeyEvents = true;
 	_tab = TAB.BASIC;
 	_lists = {
 		[TAB.BASIC]: {
@@ -488926,8 +488973,10 @@ var init_CashEmotionList = __esmMin((() => {
 		}
 		CashEmotionManager.lookupMessage = lookupMessage;
 		CashEmotionManager.load().then((ok) => {
-			if (ok) this.append();
-			else Emoticons_default.toggleOld();
+			if (ok) {
+				if (CashEmotionManager.listReceived) refreshSaleSchedule();
+				this.append();
+			} else Emoticons_default.toggleOld();
 		});
 	};
 	/**
