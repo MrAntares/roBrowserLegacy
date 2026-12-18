@@ -692,6 +692,17 @@ function wideCount(count) {
 }
 
 /**
+ * The sell cart and a vendor's cart write " 45 Zeny" as one right-aligned text, every other
+ * list puts a "Z" at width - 18 (UIItemSellWnd / UIMerchantItemPurchaseWnd ::Paint)
+ *
+ * @param {Element} content element
+ * @return {boolean}
+ */
+function zenyUnit(content) {
+	return (_type === NpcStore.Type.SELL || _type === NpcStore.Type.VENDING_STORE) && !content.closest('.InputWindow');
+}
+
+/**
  * Name width of a priced row, as each client window passes it
  *
  * @param {Element} content element
@@ -704,9 +715,9 @@ function priceRowNameWidth(content, item) {
 		('discountprice' in item && item.price !== item.discountprice) ||
 		('overchargeprice' in item && item.price !== item.overchargeprice);
 
-	// UIItemPurchaseWnd / UIMerchantItemPurchaseWnd (the list of items to buy or sell)
+	// UIItemPurchaseWnd (110) / UIItemSellWnd (100) / UIMerchantItemPurchaseWnd (90): the cart
 	if (!content.closest('.InputWindow')) {
-		return vending ? 90 : itemNameWidth(110, item.price, discounted);
+		return vending ? 90 : itemNameWidth(_type === NpcStore.Type.SELL ? 100 : 110, item.price, discounted);
 	}
 
 	// UIMerchantItemShopWnd (a vendor's or a buying store's items)
@@ -782,8 +793,9 @@ function addItem(content, item) {
 			amountText +
 			`</div>` +
 			nameHTML(item, priceRowNameWidth(content, item)) +
-			`<div class="price">${price}</div>` +
-			`<div class="unity">Z</div>` +
+			(zenyUnit(content)
+				? `<div class="price zeny">${price} Zeny</div>`
+				: `<div class="price">${price}</div><div class="unity">Z</div>`) +
 			`</div>`;
 		content.insertAdjacentHTML('beforeend', html);
 	} else if (_type === NpcStore.Type.BARTER_MARKET) {

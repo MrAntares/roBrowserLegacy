@@ -177,6 +177,10 @@
 	white-space: nowrap;
 	text-align: right;
 }
+/* " 45 Zeny" ends at width - 18 */
+#NpcStore .content .item .price.zeny {
+	right: calc(100% - 222px);
+}
 #NpcStore .content .item .unity {
 	position: absolute;
 	top: 12px;
