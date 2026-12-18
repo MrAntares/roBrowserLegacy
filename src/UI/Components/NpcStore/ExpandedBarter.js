@@ -22,6 +22,8 @@ import ItemInfo from 'UI/Components/ItemInfo/ItemInfo.js';
 import Inventory from 'UI/Components/Inventory/Inventory.js';
 import Equipment from 'UI/Components/Equipment/Equipment.js';
 import { showButtonTooltip, hideButtonTooltip } from 'UI/GUI/ButtonTooltip.js';
+import { attachTouchDrag } from 'UI/TouchDrag.js';
+import Renderer from 'Renderer/Renderer.js';
 import { escapeHtml } from 'Utils/HtmlHelper.js';
 import { itemNameLines } from './NpcStoreRows.js';
 import { formatMessage } from './NpcStoreDeals.js';
@@ -143,6 +145,16 @@ ExpandedBarter.init = function init() {
 			delete window._OBJ_DRAG_;
 		});
 
+		// Touch screens have no native drag: hold a row and let go over the other window
+		attachTouchDrag(rows, {
+			itemSelector: '.row[data-id]',
+			getPayload: row =>
+				side === 'list' && row.classList.contains('soldout')
+					? null
+					: { type: 'item', from: 'ExpandedBarter', side, id: Number(row.dataset.id) },
+			createGhost: row => (row.querySelector('.slot.main .icon') || row).cloneNode(true)
+		});
+
 		win.addEventListener('dragover', event => {
 			event.preventDefault();
 			event.stopImmediatePropagation();
@@ -190,8 +202,8 @@ ExpandedBarter.open = function open(itemList, onBuy) {
 	this.append();
 
 	const root = this.getRoot();
-	place(root.querySelector('.win.list'), 200, 200);
-	place(root.querySelector('.win.cart'), 586, 200);
+	place(root.querySelector('.win.list'), 200, 200, _size.list.width, _size.list.height);
+	place(root.querySelector('.win.cart'), 586, 200, _size.cart.width, _size.cart.height);
 	['list', 'cart'].forEach(applySize);
 	refresh();
 };
@@ -360,9 +372,15 @@ function rowCount(side) {
 	return Math.floor((_size[side].height - 46) / ROW_HEIGHT);
 }
 
-function place(win, x, y) {
-	win.style.left = `${x}px`;
-	win.style.top = `${y}px`;
+/**
+ * The client's places, (200, 200) and (586, 200), pulled back inside a screen
+ * too small to hold them (the client's never is)
+ */
+function place(win, x, y, width, height) {
+	const left = Math.max(0, Math.min(x, Renderer.width - width));
+	const top = Math.max(0, Math.min(y, Renderer.height - height));
+	win.style.left = `${left}px`;
+	win.style.top = `${top}px`;
 }
 
 function applySize(side) {

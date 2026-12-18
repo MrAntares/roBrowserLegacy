@@ -152,4 +152,21 @@ describe('Expanded barter cart (CExpandedBarterMarketItemMgr)', () => {
 			value: 30000
 		});
 	});
+
+	it('pays from the lowest refine first, whatever the inventory order', () => {
+		const mixed = {
+			...sword,
+			currencyList: [
+				{ ITID: 1102, refine_level: 0, amount: 1, type: 5 },
+				{ ITID: 1102, refine_level: 7, amount: 1, type: 5 }
+			]
+		};
+		const cart = new ExpandedBarterCart([mixed]);
+		cart.add(cart.findItem(1), 1);
+		const high = { ITID: 1102, refine: 7, count: 1 };
+		const plain = { ITID: 1102, refine: 0, count: 1 };
+		expect(cart.hasRequiredItems([high, plain])).toBe(true);
+		expect(cart.hasRequiredItems([plain, high])).toBe(true);
+		expect(cart.hasRequiredItems([high])).toBe(false);
+	});
 });
