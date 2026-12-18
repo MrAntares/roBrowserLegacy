@@ -247,6 +247,11 @@ ExpandedBarter.onClose = function onClose() {};
 ExpandedBarter.onKeyDown = function onKeyDown(event) {
 	if (event.which === KEYS.ESCAPE || event.key === 'Escape') {
 		event.stopImmediatePropagation();
+		// Escape closes the window on top: the quantity prompt, when it is open
+		if (InputBox.__active) {
+			InputBox.remove();
+			return false;
+		}
 		this.remove();
 		return false;
 	}
@@ -379,7 +384,9 @@ function place(win, x, y) {
 /**
  * The client's places, (200, 200) and (586, 200), kept inside a screen too small
  * to hold them (the client's never is): side by side with up to the client's
- * 20px between them, slid left as far as needed, while the two fit across; otherwise the cart goes under the list
+ * 20px between them, slid left as far as needed, while the two fit across;
+ * otherwise the cart goes under the list, or, when the screen is too short for
+ * that too, the two go to opposite corners
  */
 function placeWindows(root) {
 	const onScreen = (x, y, size) => ({
@@ -388,14 +395,19 @@ function placeWindows(root) {
 	});
 	let list, cart;
 	const room = Renderer.width - _size.list.width - _size.cart.width;
+	const below = Renderer.height - _size.list.height - _size.cart.height;
 	if (room >= 0) {
 		const cartX = Math.min(586, Renderer.width - _size.cart.width);
 		const gap = Math.min(20, room);
 		list = onScreen(Math.min(200, cartX - gap - _size.list.width), 200, _size.list);
 		cart = onScreen(cartX, 200, _size.cart);
-	} else {
-		list = onScreen(200, 200, _size.list);
+	} else if (below >= 0) {
+		list = onScreen(200, Math.min(200, below), _size.list);
 		cart = onScreen(list.x, list.y + _size.list.height, _size.cart);
+	} else {
+		// Fits neither way: opposite corners, so each keeps most of its rows
+		list = onScreen(0, 0, _size.list);
+		cart = onScreen(Renderer.width, Renderer.height, _size.cart);
 	}
 	place(root.querySelector('.win.list'), list.x, list.y);
 	place(root.querySelector('.win.cart'), cart.x, cart.y);
@@ -480,8 +492,20 @@ function drawRows(rows, side, entries) {
 		html += '</div>';
 	}
 
-	rows.innerHTML = html;
+	setRows(rows, html);
 	loadImages(rows);
+}
+
+/**
+ * Replaces the rows but keeps the shared scrollbar they carry: rebuilt on each
+ * redraw, it would leave its old timer and wheel listener behind
+ */
+function setRows(rows, html) {
+	const bar = rows.querySelector(':scope > .ro-custom-scrollbar');
+	rows.innerHTML = html;
+	if (bar) {
+		rows.appendChild(bar);
+	}
 }
 
 /**
