@@ -100,10 +100,13 @@
 	padding: 4px 0 0 3px;
 	line-height: 18px;
 }
+/* The client clips a line wider than the box; here it wraps again so a
+   wide name stays readable. Lines that fit keep the client's 18px rows */
 #MessageBox .text .line {
-	height: 18px;
+	min-height: 18px;
 	line-height: 16px;
-	white-space: pre;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
 }
 
 /* Configure puts the buttons on one row, height - 24 */
