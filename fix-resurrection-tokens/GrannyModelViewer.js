@@ -474509,7 +474509,7 @@ function haveSiegfriedItem() {
 	return canResurrect((id) => {
 		const item = InventoryController.getItemById(id);
 		return item ? item.count : 0;
-	}, !!(SessionStorage_default.IsPKZone || SessionStorage_default.IsSiegeMode || SessionStorage_default.IsEventPVPMode), StatusIcons_default.getActive().map((status) => status.id));
+	}, !!(SessionStorage_default.mapState && (SessionStorage_default.mapState.isPKZone || SessionStorage_default.mapState.isSiegeMode || SessionStorage_default.mapState.isEventPVPMode)), StatusIcons_default.getActive().map((status) => status.id));
 }
 /**
 * Add/remove effect when state changes
@@ -487485,6 +487485,9 @@ function onMapChange(pkt) {
 	SearchStore_default.close();
 	Battleground_default.onMapChange();
 	SessionStorage_default.mapState.partyRestricted = false;
+	SessionStorage_default.mapState.isPKZone = false;
+	SessionStorage_default.mapState.isSiegeMode = false;
+	SessionStorage_default.mapState.isEventPVPMode = false;
 	MapRenderer.onLoad = () => {
 		SessionStorage_default.Entity.set({
 			PosDir: [
