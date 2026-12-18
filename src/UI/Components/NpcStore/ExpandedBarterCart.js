@@ -306,7 +306,12 @@ export class ExpandedBarterCart {
 	 * @return {boolean}
 	 */
 	hasRequiredItems(inventory) {
-		const stacks = inventory.filter(item => item.identified !== false).map(item => ({ ...item }));
+		// LoadInventoryItems keys the stacks by refine (a multimap): the lowest refine is
+		// used first, so a plain cost does not take the copy a refined cost needs
+		const stacks = inventory
+			.filter(item => item.identified !== false)
+			.map(item => ({ ...item }))
+			.sort((a, b) => (a.refine || 0) - (b.refine || 0));
 		return this.chunks.every(chunk => {
 			let required = chunk.amount;
 			for (const stack of stacks) {
