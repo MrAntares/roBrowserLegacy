@@ -3619,7 +3619,9 @@ function haveSiegfriedItem() {
 			const item = Inventory.getItemById(id);
 			return item ? item.count : 0;
 		},
-		// CWorld::isPKZone / isSiegeMode / isEventPVPMode (MapState.js keeps them on Session.mapState)
+		// CWorld::isPKZone / isSiegeMode / isEventPVPMode (MapState.js keeps them on Session.mapState). As in
+		// the client, a later MAPPROPERTY_NOTHING (PvP turned off) leaves them set until the next map
+		// (CGameMode::HasResurrectionItem reads the same flags)
 		!!(
 			Session.mapState &&
 			(Session.mapState.isPKZone || Session.mapState.isSiegeMode || Session.mapState.isEventPVPMode)
