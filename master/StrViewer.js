@@ -483240,15 +483240,82 @@ var init_MemorialDungeon = __esmMin((() => {
 		DESTROY_REQUEST: 3
 	};
 }));
+// src/UI/Components/NpcStore/NpcStoreRows.js
+/**
+* Width a name gets in a list. A discounted (or overcharged) price
+* "40 -> 30" leaves less room, by the size of the old price.
+*
+* @param {number} width - the window's name width (100 shop/sell lists, 110 purchase list)
+* @param {number} price - the price before the discount
+* @param {boolean} discounted - whether a second price is shown
+* @return {number}
+*/
+function itemNameWidth(width, price, discounted) {
+	if (!discounted) return width;
+	if (price >= 1e4) return 45;
+	if (price >= 1e3) return 55;
+	if (price >= 100) return 70;
+	if (price >= 10) return 80;
+	return width;
+}
+/**
+* UIMerchantItemShopWnd::Paint: a vendor's list gives the name what the
+* price " 1,000 " and "Z" leave of the window, at most 130.
+*
+* @param {number} windowWidth
+* @param {string} priceText - the price as drawn, without the "Z"
+* @param {function(string): number} [measure]
+* @return {number}
+*/
+function vendingNameWidth(windowWidth, priceText, measure = textWidth$1) {
+	const used = measure("Z") + measure(` ${priceText} `);
+	return Math.min(windowWidth - used - 40 - 66, 130);
+}
+/**
+* UIWindow::DrawItemNameSegments: a name narrower than `width` stays on one
+* line. A longer one breaks character by character once the line has gone
+* past `width`, and the second line ends in "..." where the rest would
+* not fit.
+*
+* @param {string} name
+* @param {number} width
+* @param {function(string): number} [measure]
+* @return {string[]} one or two lines
+*/
+function itemNameLines(name, width, measure = textWidth$1) {
+	const chars = [...String(name)];
+	if (measure(chars.join("")) < width) return [chars.join("")];
+	const lines = [""];
+	let offset = 0;
+	for (let i = 0; i < chars.length; i++) {
+		const char = chars[i];
+		const reach = offset + measure(char);
+		if (lines.length === 2 && reach >= width - 15 && reach + measure(chars.slice(i + 1).join("")) > width) {
+			lines[1] += "...";
+			break;
+		}
+		lines[lines.length - 1] += char;
+		offset = reach;
+		if (offset > width && i < chars.length - 1) {
+			if (lines.length === 2) break;
+			lines.push("");
+			offset = 0;
+		}
+	}
+	return lines;
+}
+var init_NpcStoreRows = __esmMin((() => {
+	init_TextWrap();
+}));
 // src/UI/Components/NpcStore/NpcStore.html?raw
 var NpcStore_default$2;
 var init_NpcStore$2 = __esmMin((() => {
-	NpcStore_default$2 = "<div id=\"NpcStore\">\r\n	<div class=\"InputWindow\">\r\n		<div class=\"titlebar\">\r\n			<ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image>\r\n			<div class=\"text\">\r\n				<span class=\"WinSell\"><ui-text msg=\"185\">Available Items for selling</ui-text></span>\r\n				<span class=\"WinBuy\"><ui-text msg=\"186\">Shop Items</ui-text></span>\r\n				<span class=\"WinVendingStore\">\r\n					<ui-text msg=\"227\">Merchant Shop</ui-text> - <span class=\"seller\"></span>\r\n				</span>\r\n				<span class=\"WinBuyingStore\">\r\n					<ui-text msg=\"1737\">Items wanted</ui-text> - <span class=\"seller\"></span>\r\n				</span>\r\n			</div>\r\n		</div>\r\n		<div class=\"container\">\r\n			<ui-image src=\"basic_interface/itemwin_left.bmp\"></ui-image>\r\n			<div class=\"content\"></div>\r\n		</div>\r\n		<div class=\"footer\">\r\n			<ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image>\r\n			<div class=\"cashuser WinCash\">\r\n				[<span class=\"buyer\"></span>]'s Points: <span class=\"cashpoints\"></span>\r\n				<span class=\"unity\">Point(s)</span>\r\n			</div>\r\n			<div class=\"WinBuyingStore limitZeny\"><span class=\"priceLimit\">Price limit: %s Zeny</span></div>\r\n			<div class=\"ask_quantity WinSell\">\r\n				<button class=\"selectall\"></button>\r\n				<ui-text msg=\"295\">Don't ask the Quantity of Items</ui-text>\r\n			</div>\r\n			<ui-button class=\"resize\" bg=\"btn_resize.bmp\"></ui-button>\r\n		</div>\r\n	</div>\r\n\r\n	<div class=\"OutputWindow\">\r\n		<div class=\"titlebar\">\r\n			<ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image>\r\n			<div class=\"text\">\r\n				<span class=\"WinSell WinBuyingStore\"><ui-text msg=\"168\">Selling Items</ui-text></span>\r\n				<span class=\"WinBuy WinVendingStore\"><ui-text msg=\"166\">Buying Items</ui-text></span>\r\n			</div>\r\n		</div>\r\n		<div class=\"container\">\r\n			<ui-image src=\"basic_interface/itemwin_left.bmp\"></ui-image>\r\n			<div class=\"content\">\r\n				<ui-image src=\"basic_interface/itemwin_mid.bmp\"></ui-image>\r\n			</div>\r\n		</div>\r\n		<div class=\"footer\">\r\n			<ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image>\r\n			<div class=\"total\">Total : <span class=\"result\"></span> <span class=\"unity\">Zeny</span></div>\r\n			<div class=\"totalP WinCash\">Total : <span class=\"resultP\"></span> <span class=\"unity\">Point</span></div>\r\n			<ui-button\r\n				class=\"btn sell WinSell WinBuyingStore\"\r\n				bg=\"btn_sell.bmp\"\r\n				hover=\"btn_sell_a.bmp\"\r\n				down=\"btn_sell_b.bmp\"\r\n			></ui-button>\r\n			<ui-button\r\n				class=\"btn buy WinBuy WinVendingStore\"\r\n				bg=\"btn_buy.bmp\"\r\n				hover=\"btn_buy_a.bmp\"\r\n				down=\"btn_buy_b.bmp\"\r\n			></ui-button>\r\n			<ui-button\r\n				class=\"btn cancel\"\r\n				bg=\"btn_cancel.bmp\"\r\n				hover=\"btn_cancel_a.bmp\"\r\n				down=\"btn_cancel_b.bmp\"\r\n			></ui-button>\r\n			<ui-button class=\"resize\" bg=\"btn_resize.bmp\"></ui-button>\r\n		</div>\r\n	</div>\r\n\r\n	<div class=\"AvailableItemsWindow\">\r\n		<div class=\"titlebar\">\r\n			<ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image>\r\n			<div class=\"text\">\r\n				<span class=\"WinBuyingStore\">\r\n					<ui-text msg=\"1733\">Available Items</ui-text>\r\n				</span>\r\n			</div>\r\n		</div>\r\n		<div class=\"container\">\r\n			<ui-image src=\"basic_interface/itemwin_left.bmp\"></ui-image>\r\n			<div class=\"content contentAvailable\">\r\n				<ui-image src=\"basic_interface/itemwin_mid.bmp\"></ui-image>\r\n			</div>\r\n		</div>\r\n		<div class=\"footer\">\r\n			<ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image>\r\n			<ui-button class=\"resize\" bg=\"btn_resize.bmp\"></ui-button>\r\n		</div>\r\n	</div>\r\n\r\n	<div class=\"PurchaseResult\">\r\n		<div class=\"titlebar\">\r\n			<ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image>\r\n			<div class=\"text\">\r\n				<span class=\"WinBuy\"><ui-text msg=\"2530\"></ui-text></span>\r\n			</div>\r\n		</div>\r\n		<div class=\"container\">\r\n			<ui-image src=\"basic_interface/itemwin_left.bmp\"></ui-image>\r\n			<div class=\"content\">\r\n				<ui-image src=\"basic_interface/itemwin_mid.bmp\"></ui-image>\r\n			</div>\r\n		</div>\r\n		<div class=\"footer\">\r\n			<ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image>\r\n			<div class=\"total\">Total : <span class=\"result\"></span> <span class=\"unity\">Zeny</span></div>\r\n			<ui-button class=\"btn ok\" bg=\"btn_ok.bmp\" hover=\"btn_ok_a.bmp\" down=\"btn_ok_b.bmp\"></ui-button>\r\n			<ui-button class=\"resize\" bg=\"btn_resize.bmp\"></ui-button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
+	NpcStore_default$2 = "<div id=\"NpcStore\">\r\n	<div class=\"InputWindow\">\r\n		<div class=\"titlebar\">\r\n			<ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image>\r\n			<div class=\"text\">\r\n				<span class=\"WinSell\"><ui-text msg=\"185\">Available Items for selling</ui-text></span>\r\n				<span class=\"WinBuy\"><ui-text msg=\"186\">Shop Items</ui-text></span>\r\n				<span class=\"WinVendingStore\">\r\n					<ui-text msg=\"227\">Merchant Shop</ui-text> - <span class=\"seller\"></span>\r\n				</span>\r\n				<span class=\"WinBuyingStore\">\r\n					<ui-text msg=\"1737\">Items wanted</ui-text> - <span class=\"seller\"></span>\r\n				</span>\r\n			</div>\r\n		</div>\r\n		<div class=\"container\">\r\n			<ui-image src=\"basic_interface/itemwin_left.bmp\"></ui-image>\r\n			<div class=\"content\">\r\n				<ui-image src=\"basic_interface/itemwin_mid.bmp\"></ui-image>\r\n			</div>\r\n		</div>\r\n		<div class=\"footer\">\r\n			<ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image>\r\n			<div class=\"cashuser WinCash\">\r\n				[<span class=\"buyer\"></span>]'s Points: <span class=\"cashpoints\"></span>\r\n				<span class=\"unity\">Point(s)</span>\r\n			</div>\r\n			<div class=\"WinBuyingStore limitZeny\"><span class=\"priceLimit\">Price limit: %s Zeny</span></div>\r\n			<div class=\"ask_quantity WinSell\">\r\n				<button class=\"selectall\"></button>\r\n				<ui-text msg=\"295\">Don't ask the Quantity of Items</ui-text>\r\n			</div>\r\n			<ui-button class=\"resize\" bg=\"btn_resize.bmp\"></ui-button>\r\n		</div>\r\n	</div>\r\n\r\n	<div class=\"OutputWindow\">\r\n		<div class=\"titlebar\">\r\n			<ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image>\r\n			<div class=\"text\">\r\n				<span class=\"WinSell WinBuyingStore\"><ui-text msg=\"168\">Selling Items</ui-text></span>\r\n				<span class=\"WinBuy WinVendingStore\"><ui-text msg=\"166\">Buying Items</ui-text></span>\r\n			</div>\r\n		</div>\r\n		<div class=\"container\">\r\n			<ui-image src=\"basic_interface/itemwin_left.bmp\"></ui-image>\r\n			<div class=\"content\">\r\n				<ui-image src=\"basic_interface/itemwin_mid.bmp\"></ui-image>\r\n			</div>\r\n		</div>\r\n		<div class=\"footer\">\r\n			<ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image>\r\n			<div class=\"total\">Total : <span class=\"result\"></span> <span class=\"unity\">Zeny</span></div>\r\n			<div class=\"totalP WinCash\">Total : <span class=\"resultP\"></span> <span class=\"unity\">Point</span></div>\r\n			<ui-button\r\n				class=\"btn sell WinSell WinBuyingStore\"\r\n				bg=\"btn_sell.bmp\"\r\n				hover=\"btn_sell_a.bmp\"\r\n				down=\"btn_sell_b.bmp\"\r\n			></ui-button>\r\n			<ui-button\r\n				class=\"btn buy WinBuy WinVendingStore\"\r\n				bg=\"btn_buy.bmp\"\r\n				hover=\"btn_buy_a.bmp\"\r\n				down=\"btn_buy_b.bmp\"\r\n			></ui-button>\r\n			<ui-button\r\n				class=\"btn cancel\"\r\n				bg=\"btn_cancel.bmp\"\r\n				hover=\"btn_cancel_a.bmp\"\r\n				down=\"btn_cancel_b.bmp\"\r\n			></ui-button>\r\n			<ui-button class=\"resize\" bg=\"btn_resize.bmp\"></ui-button>\r\n		</div>\r\n	</div>\r\n\r\n	<div class=\"AvailableItemsWindow\">\r\n		<div class=\"titlebar\">\r\n			<ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image>\r\n			<div class=\"text\">\r\n				<span class=\"WinBuyingStore\">\r\n					<ui-text msg=\"1733\">Available Items</ui-text>\r\n				</span>\r\n			</div>\r\n		</div>\r\n		<div class=\"container\">\r\n			<ui-image src=\"basic_interface/itemwin_left.bmp\"></ui-image>\r\n			<div class=\"content contentAvailable\">\r\n				<ui-image src=\"basic_interface/itemwin_mid.bmp\"></ui-image>\r\n			</div>\r\n		</div>\r\n		<div class=\"footer\">\r\n			<ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image>\r\n			<ui-button class=\"resize\" bg=\"btn_resize.bmp\"></ui-button>\r\n		</div>\r\n	</div>\r\n\r\n	<div class=\"PurchaseResult\">\r\n		<div class=\"titlebar\">\r\n			<ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image>\r\n			<div class=\"text\">\r\n				<span class=\"WinBuy\"><ui-text msg=\"2530\"></ui-text></span>\r\n			</div>\r\n		</div>\r\n		<div class=\"container\">\r\n			<ui-image src=\"basic_interface/itemwin_left.bmp\"></ui-image>\r\n			<div class=\"content\">\r\n				<ui-image src=\"basic_interface/itemwin_mid.bmp\"></ui-image>\r\n			</div>\r\n		</div>\r\n		<div class=\"footer\">\r\n			<ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image>\r\n			<div class=\"total\">Total : <span class=\"result\"></span> <span class=\"unity\">Zeny</span></div>\r\n			<ui-button class=\"btn ok\" bg=\"btn_ok.bmp\" hover=\"btn_ok_a.bmp\" down=\"btn_ok_b.bmp\"></ui-button>\r\n			<ui-button class=\"resize\" bg=\"btn_resize.bmp\"></ui-button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
 }));
 // src/UI/Components/NpcStore/NpcStore.css?raw
 var NpcStore_default$1;
 var init_NpcStore$1 = __esmMin((() => {
-	NpcStore_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#NpcStore {\r\n	position: absolute;\r\n	top: 0px;\r\n	left: 0px;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n#NpcStore .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n	text-shadow: 1px 1px white;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n#NpcStore .titlebar .text {\r\n	position: relative;\r\n	top: 2px;\r\n	left: 15px;\r\n	white-space: nowrap;\r\n}\r\n#NpcStore .footer {\r\n	width: 100%;\r\n	height: 27px;\r\n	background-repeat: repeat-x;\r\n	background-color: transparent;\r\n	position: relative;\r\n	border-radius: 0px 0px 3px 3px;\r\n}\r\n#NpcStore .resize {\r\n	position: absolute;\r\n	right: 1px;\r\n	bottom: 1px;\r\n	width: 13px;\r\n	height: 13px;\r\n}\r\n#NpcStore .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	margin: 0;\r\n}\r\n#NpcStore .selectall {\r\n	display: inline-block;\r\n	vertical-align: 2px;\r\n	width: 10px;\r\n	height: 10px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n#NpcStore .ask_quantity {\r\n	padding-top: 7px;\r\n	padding-left: 20px;\r\n}\r\n\r\n#NpcStore .container {\r\n	padding-left: 16px;\r\n	border-right: 1px solid #ccc;\r\n	background: white;\r\n	background-repeat: repeat-y;\r\n	padding-right: 2px;\r\n	padding-top: 5px;\r\n	padding-bottom: 5px;\r\n}\r\n#NpcStore .content {\r\n	overflow-y: auto;\r\n	overflow-x: hidden;\r\n	width: 100%;\r\n	height: 100%;\r\n	min-height: 65px;\r\n	background-color: transparent;\r\n	background-repeat: repeat-y;\r\n	background-attachment: local;\r\n}\r\n#NpcStore .content.contentAvailable {\r\n	background-repeat: repeat;\r\n	overflow-y: unset;\r\n}\r\n#NpcStore .content .item {\r\n	display: block;\r\n	position: relative;\r\n	height: 28px;\r\n	padding-top: 4px;\r\n}\r\n\r\n#NpcStore .content .item.expanded-barter {\r\n	padding-bottom: 30px !important;\r\n}\r\n\r\n#NpcStore .content .item.selected {\r\n	background-color: #346ae180;\r\n}\r\n#NpcStore .content .item.itemAvailable {\r\n	display: block;\r\n	float: left;\r\n	width: 28px;\r\n	position: relative;\r\n	height: 28px;\r\n	padding-top: 4px;\r\n}\r\n#NpcStore .content .item.itemAvailable.selected {\r\n	background-color: transparent;\r\n}\r\n\r\n#NpcStore .content .item .icon {\r\n	position: absolute;\r\n	top: 6px;\r\n	left: 4px;\r\n	width: 24px;\r\n	height: 24px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#NpcStore .content .item .amount {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	top: 18px;\r\n	left: 18px;\r\n	text-align: left;\r\n	text-shadow: -1px -1px white;\r\n}\r\n#NpcStore .content .item .amountBuying {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	top: 13px;\r\n	left: 160px;\r\n	text-align: left;\r\n	text-shadow: -1px -1px white;\r\n	color: red;\r\n}\r\n#NpcStore .content .item .name {\r\n	position: absolute;\r\n	top: 13px;\r\n	left: 32px;\r\n	width: 115px;\r\n	white-space: nowrap;\r\n}\r\n#NpcStore .content .item .price {\r\n	position: absolute;\r\n	top: 13px;\r\n	right: 16px;\r\n	white-space: nowrap;\r\n	text-align: right;\r\n}\r\n#NpcStore .content .item .unity {\r\n	position: absolute;\r\n	top: 13px;\r\n	right: 2px;\r\n	width: 10px;\r\n}\r\n\r\n#NpcStore .footer .total,\r\n#NpcStore .footer .totalP,\r\n#NpcStore .footer .cashuser {\r\n	padding-left: 10px;\r\n	padding-top: 8px;\r\n}\r\n#NpcStore .footer .total,\r\n#NpcStore .footer .totalP,\r\n#NpcStore .footer .limitZeny {\r\n	padding-left: 10px;\r\n	padding-top: 8px;\r\n}\r\n#NpcStore .InputWindow,\r\n#NpcStore .OutputWindow,\r\n#NpcStore .AvailableItemsWindow,\r\n#NpcStore .PurchaseResult {\r\n	width: 280px;\r\n	position: absolute;\r\n	z-index: 50;\r\n	pointer-events: auto;\r\n}\r\n#NpcStore .btn.buy,\r\n#NpcStore .btn.sell {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 62px;\r\n}\r\n#NpcStore .btn.ok {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 20px;\r\n}\r\n#NpcStore .btn.cancel {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 15px;\r\n}\r\n\r\n#NpcStore .content .item .nameOverlay {\r\n	position: relative;\r\n	display: none;\r\n	top: -17px;\r\n	left: 0px;\r\n	background-color: rgba(0, 0, 0, 0.6);\r\n	text-shadow: 1px 1px black;\r\n	color: white;\r\n	padding: 5px;\r\n	white-space: nowrap;\r\n	font-size: 0.6rem;\r\n}\r\n#NpcStore .content .item:hover .nameOverlay {\r\n	display: table;\r\n}\r\n#NpcStore .content .item .nameOverlay {\r\n	display: none;\r\n}\r\n\r\n#NpcStore .content .item .currency_icon {\r\n	position: absolute;\r\n	top: 6px;\r\n	left: 200px;\r\n	width: 24px;\r\n	height: 24px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#NpcStore .content .item .currency_amount {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	top: 18px;\r\n	right: 13px;\r\n	text-align: left;\r\n	text-shadow: -1px -1px white;\r\n}\r\n#NpcStore .content .item .currency_nameOverlay {\r\n	position: relative;\r\n	display: none;\r\n	top: -17px;\r\n	left: 0px;\r\n	background-color: rgba(0, 0, 0, 0.6);\r\n	text-shadow: 1px 1px black;\r\n	color: white;\r\n	padding: 5px;\r\n	white-space: nowrap;\r\n	font-size: 0.6rem;\r\n}\r\n#NpcStore .content .item:hover .currency_nameOverlay {\r\n	display: table;\r\n}\r\n#NpcStore .content .item .currency_nameOverlay {\r\n	display: none;\r\n}\r\n\r\n#NpcStore .currency_section {\r\n	display: flex;\r\n	height: 25px;\r\n	position: relative;\r\n	left: 30px;\r\n	width: 200px;\r\n}\r\n#NpcStore .currency_slot {\r\n	width: 24px;\r\n	padding-right: 15px;\r\n}\r\n#NpcStore .expanded_currency_holder {\r\n	height: 27px;\r\n	width: 30px;\r\n	position: relative;\r\n}\r\n#NpcStore .expanded_currency_icon {\r\n	height: 24px;\r\n	width: 24px;\r\n	position: relative;\r\n	left: 5px;\r\n}\r\n#NpcStore .expanded_currency_amount {\r\n	position: relative;\r\n	white-space: nowrap;\r\n	top: -10px;\r\n	left: 15px;\r\n	text-align: left;\r\n	text-shadow: -1px -1px white;\r\n}\r\n#NpcStore .expanded_currency_refinelvl {\r\n	position: relative;\r\n	white-space: nowrap;\r\n	top: -43px;\r\n	left: 12px;\r\n	text-align: left;\r\n	color: white;\r\n	font-weight: 850;\r\n	-webkit-text-stroke: 1px red;\r\n}\r\n#NpcStore .expanded_price {\r\n	position: relative;\r\n	top: -10px;\r\n	left: 215px;\r\n	white-space: nowrap;\r\n	text-align: right;\r\n	width: 80px;\r\n}\r\n#NpcStore .content .item .expanded_currency_nameOverlay {\r\n	position: relative;\r\n	visibility: hidden;\r\n	opacity: 0;\r\n	top: -17px;\r\n	left: 0px;\r\n	background-color: rgba(0, 0, 0, 0.6);\r\n	text-shadow: 1px 1px black;\r\n	color: white;\r\n	padding: 5px;\r\n	white-space: nowrap;\r\n	font-size: 0.6rem;\r\n	transition:\r\n		opacity 0.2s ease-in-out,\r\n		visibility 0.2s ease-in-out;\r\n	pointer-events: none;\r\n	z-index: 10;\r\n}\r\n#NpcStore .content .item:hover .expanded_currency_nameOverlay {\r\n	visibility: visible;\r\n	opacity: 1;\r\n}\r\n";
+	NpcStore_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#NpcStore {\r\n	position: absolute;\r\n	top: 0px;\r\n	left: 0px;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n#NpcStore .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n	text-shadow: 1px 1px white;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n#NpcStore .titlebar .text {\r\n	position: relative;\r\n	top: 2px;\r\n	left: 15px;\r\n	white-space: nowrap;\r\n}\r\n#NpcStore .footer {\r\n	width: 100%;\r\n	height: 27px;\r\n	background-repeat: repeat-x;\r\n	background-color: transparent;\r\n	position: relative;\r\n	border-radius: 0px 0px 3px 3px;\r\n}\r\n#NpcStore .resize {\r\n	position: absolute;\r\n	right: 1px;\r\n	bottom: 1px;\r\n	width: 13px;\r\n	height: 13px;\r\n}\r\n#NpcStore .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	margin: 0;\r\n}\r\n#NpcStore .selectall {\r\n	display: inline-block;\r\n	vertical-align: 2px;\r\n	width: 10px;\r\n	height: 10px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n#NpcStore .ask_quantity {\r\n	padding-top: 7px;\r\n	padding-left: 20px;\r\n}\r\n\r\n/* Rows as UIItemShopWnd::Paint draws them: slot frames from (40, 17), 32px apart */\r\n#NpcStore .container {\r\n	padding-left: 40px;\r\n	border-right: 1px solid #ccc;\r\n	background: white;\r\n	background-repeat: repeat-y;\r\n	padding-right: 2px;\r\n	padding-top: 0;\r\n	padding-bottom: 10px;\r\n}\r\n#NpcStore .content {\r\n	overflow-y: auto;\r\n	overflow-x: hidden;\r\n	width: 100%;\r\n	height: 100%;\r\n	min-height: 65px;\r\n	background-color: transparent;\r\n	background-repeat: repeat-y;\r\n	background-attachment: local;\r\n}\r\n#NpcStore .content.contentAvailable {\r\n	background-repeat: repeat;\r\n	overflow-y: unset;\r\n}\r\n#NpcStore .content .item {\r\n	display: block;\r\n	position: relative;\r\n	height: 28px;\r\n	padding-top: 4px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n}\r\n\r\n#NpcStore .content .item.expanded-barter {\r\n	padding-bottom: 30px !important;\r\n}\r\n\r\n#NpcStore .content .item.selected {\r\n	background-color: #346ae180;\r\n}\r\n#NpcStore .content .item.itemAvailable {\r\n	display: block;\r\n	float: left;\r\n	width: 28px;\r\n	position: relative;\r\n	height: 28px;\r\n	padding-top: 4px;\r\n}\r\n#NpcStore .content .item.itemAvailable.selected {\r\n	background-color: transparent;\r\n}\r\n\r\n#NpcStore .content .item .icon {\r\n	position: absolute;\r\n	top: 4px;\r\n	left: 4px;\r\n	width: 24px;\r\n	height: 24px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#NpcStore .content .item .amount {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	top: 19px;\r\n	left: 18px;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	text-align: left;\r\n	text-shadow:\r\n		1px 0 white,\r\n		-1px 0 white,\r\n		0 1px white,\r\n		0 -1px white;\r\n}\r\n#NpcStore .content .item .amount.wide {\r\n	left: 4px;\r\n}\r\n/* Buying stores: \"%d ea.\" ends where \"  100,000,000Z\" (81px) would start before\r\n   width - 18, so the price never runs into it (UIMerchantItemShopWnd::Paint) */\r\n#NpcStore .content .item .amount.amountBuying {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	top: 12px;\r\n	left: auto;\r\n	font-size: 12px;\r\n	right: calc(100% - 141px);\r\n	line-height: 16px;\r\n	text-align: right;\r\n	text-shadow: -1px -1px white;\r\n	color: red;\r\n}\r\n#NpcStore .content .item .name {\r\n	position: absolute;\r\n	top: 12px;\r\n	left: 36px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	/* DrawShadowedText: a #E0E0E0 copy 1px right and down */\r\n	text-shadow: 1px 1px #e0e0e0;\r\n}\r\n/* Two lines start lineHeight / 2 higher and sit 13px apart (DrawItemNameSegments) */\r\n#NpcStore .content .item .name.wrapped {\r\n	top: 6px;\r\n}\r\n#NpcStore .content .item .name.wrapped > div {\r\n	height: 13px;\r\n}\r\n/* Fixed x whether the scroll bar shows or not: the price ends at 251 and the\r\n   \"Z\" at width - 18 = 262 (rows start at 40, so 211 and 222 into the row) */\r\n#NpcStore .content .item .price {\r\n	position: absolute;\r\n	top: 12px;\r\n	right: calc(100% - 211px);\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-align: right;\r\n}\r\n/* \" 45 Zeny\" ends at width - 18 */\r\n#NpcStore .content .item .price.zeny {\r\n	right: calc(100% - 222px);\r\n}\r\n#NpcStore .content .item .unity {\r\n	position: absolute;\r\n	top: 12px;\r\n	right: calc(100% - 222px);\r\n	width: 10px;\r\n	line-height: 16px;\r\n	text-align: right;\r\n}\r\n\r\n/* UIParaItemShopWnd::Paint (markets): slot frames from (30, 17), name at 70, price still at width - 18 */\r\n#NpcStore .InputWindow.market .container {\r\n	padding-left: 30px;\r\n}\r\n#NpcStore .InputWindow.market .content .item .name {\r\n	left: 40px;\r\n}\r\n#NpcStore .InputWindow.market .content .item .price {\r\n	right: calc(100% - 221px);\r\n}\r\n#NpcStore .InputWindow.market .content .item .unity {\r\n	right: calc(100% - 232px);\r\n}\r\n\r\n#NpcStore .footer .total,\r\n#NpcStore .footer .totalP,\r\n#NpcStore .footer .cashuser {\r\n	padding-left: 10px;\r\n	padding-top: 8px;\r\n}\r\n#NpcStore .footer .total,\r\n#NpcStore .footer .totalP,\r\n#NpcStore .footer .limitZeny {\r\n	padding-left: 10px;\r\n	padding-top: 8px;\r\n}\r\n#NpcStore .InputWindow,\r\n#NpcStore .OutputWindow,\r\n#NpcStore .AvailableItemsWindow,\r\n#NpcStore .PurchaseResult {\r\n	width: 280px;\r\n	position: absolute;\r\n	z-index: 50;\r\n	pointer-events: auto;\r\n}\r\n#NpcStore .btn.buy,\r\n#NpcStore .btn.sell {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 62px;\r\n}\r\n#NpcStore .btn.ok {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 20px;\r\n}\r\n#NpcStore .btn.cancel {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 15px;\r\n}\r\n\r\n#NpcStore .content .item .nameOverlay {\r\n	position: relative;\r\n	display: none;\r\n	top: -17px;\r\n	left: 0px;\r\n	background-color: rgba(0, 0, 0, 0.6);\r\n	text-shadow: 1px 1px black;\r\n	color: white;\r\n	padding: 5px;\r\n	white-space: nowrap;\r\n	font-size: 0.6rem;\r\n}\r\n#NpcStore .content .item:hover .nameOverlay {\r\n	display: table;\r\n}\r\n#NpcStore .content .item .nameOverlay {\r\n	display: none;\r\n}\r\n\r\n#NpcStore .content .item .currency_icon {\r\n	position: absolute;\r\n	top: 4px;\r\n	left: 170px;\r\n	width: 24px;\r\n	height: 24px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#NpcStore .content .item .currency_amount {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	top: 12px;\r\n	right: calc(100% - 215px);\r\n	line-height: 16px;\r\n	text-align: left;\r\n	text-shadow: -1px -1px white;\r\n}\r\n#NpcStore .content .item .currency_nameOverlay {\r\n	position: relative;\r\n	display: none;\r\n	top: -17px;\r\n	left: 0px;\r\n	background-color: rgba(0, 0, 0, 0.6);\r\n	text-shadow: 1px 1px black;\r\n	color: white;\r\n	padding: 5px;\r\n	white-space: nowrap;\r\n	font-size: 0.6rem;\r\n}\r\n#NpcStore .content .item:hover .currency_nameOverlay {\r\n	display: table;\r\n}\r\n#NpcStore .content .item .currency_nameOverlay {\r\n	display: none;\r\n}\r\n\r\n#NpcStore .currency_section {\r\n	display: flex;\r\n	height: 25px;\r\n	position: relative;\r\n	left: 30px;\r\n	width: 200px;\r\n}\r\n#NpcStore .currency_slot {\r\n	width: 24px;\r\n	padding-right: 15px;\r\n}\r\n#NpcStore .expanded_currency_holder {\r\n	height: 27px;\r\n	width: 30px;\r\n	position: relative;\r\n}\r\n#NpcStore .expanded_currency_icon {\r\n	height: 24px;\r\n	width: 24px;\r\n	position: relative;\r\n	left: 5px;\r\n}\r\n#NpcStore .expanded_currency_amount {\r\n	position: relative;\r\n	white-space: nowrap;\r\n	top: -10px;\r\n	left: 15px;\r\n	text-align: left;\r\n	text-shadow: -1px -1px white;\r\n}\r\n#NpcStore .expanded_currency_refinelvl {\r\n	position: relative;\r\n	white-space: nowrap;\r\n	top: -43px;\r\n	left: 12px;\r\n	text-align: left;\r\n	color: white;\r\n	font-weight: 850;\r\n	-webkit-text-stroke: 1px red;\r\n}\r\n#NpcStore .expanded_price {\r\n	position: relative;\r\n	top: -10px;\r\n	left: 215px;\r\n	white-space: nowrap;\r\n	text-align: right;\r\n	width: 80px;\r\n}\r\n#NpcStore .content .item .expanded_currency_nameOverlay {\r\n	position: relative;\r\n	visibility: hidden;\r\n	opacity: 0;\r\n	top: -17px;\r\n	left: 0px;\r\n	background-color: rgba(0, 0, 0, 0.6);\r\n	text-shadow: 1px 1px black;\r\n	color: white;\r\n	padding: 5px;\r\n	white-space: nowrap;\r\n	font-size: 0.6rem;\r\n	transition:\r\n		opacity 0.2s ease-in-out,\r\n		visibility 0.2s ease-in-out;\r\n	pointer-events: none;\r\n	z-index: 10;\r\n}\r\n#NpcStore .content .item:hover .expanded_currency_nameOverlay {\r\n	visibility: visible;\r\n	opacity: 1;\r\n}\r\n";
 }));
 // src/UI/Components/NpcStore/NpcStore.js
 /**
@@ -483323,6 +483390,51 @@ function prettyZeny(val, useStyle) {
 	return str;
 }
 /**
+* The item's name, wrapped to two lines as DrawWrappedItemName does
+*
+* @param {Item} item
+* @param {number} width
+* @return {string} html
+*/
+function nameHTML(item, width) {
+	const lines = itemNameLines(DB.getItemName(item), width);
+	return `<div class="name${lines.length > 1 ? " wrapped" : ""}">` + lines.map((line) => `<div>${_escapeHTML(line)}</div>`).join("") + `</div>`;
+}
+/**
+* Counts of 1000 or more start at the icon's x, not 14px in (DrawItemAndQuantity)
+*
+* @param {number} count
+* @return {string} class to add
+*/
+function wideCount(count) {
+	return count >= 1e3 ? " wide" : "";
+}
+/**
+* The sell cart and a vendor's cart write " 45 Zeny" as one right-aligned text, every other
+* list puts a "Z" at width - 18 (UIItemSellWnd / UIMerchantItemPurchaseWnd ::Paint)
+*
+* @param {Element} content element
+* @return {boolean}
+*/
+function zenyUnit(content) {
+	return (_type === NpcStore.Type.SELL || _type === NpcStore.Type.VENDING_STORE) && !content.closest(".InputWindow");
+}
+/**
+* Name width of a priced row, as each client window passes it
+*
+* @param {Element} content element
+* @param {Item} item info
+* @return {number}
+*/
+function priceRowNameWidth(content, item) {
+	const vending = _type === NpcStore.Type.VENDING_STORE || _type === NpcStore.Type.BUYING_STORE;
+	const discounted = "discountprice" in item && item.price !== item.discountprice || "overchargeprice" in item && item.price !== item.overchargeprice;
+	if (!content.closest(".InputWindow")) return vending ? 90 : itemNameWidth(_type === NpcStore.Type.SELL ? 100 : 110, item.price, discounted);
+	if (vending) return vendingNameWidth(content.closest(".InputWindow").offsetWidth || 280, prettyZeny(item.price));
+	if (_type === NpcStore.Type.MARKETSHOP) return 120;
+	return itemNameWidth(100, item.price, discounted);
+}
+/**
 * Add item to the list
 *
 * @param {Element} content element
@@ -483355,10 +483467,10 @@ function addItem(content, item) {
 		else if ("overchargeprice" in item && item.price !== item.overchargeprice) price += " -> " + prettyZeny(item.overchargeprice);
 		const buyingClass = _type === NpcStore.Type.BUYING_STORE ? " amountBuying" : "";
 		amountText = _type === NpcStore.Type.BUYING_STORE ? " ea." : "";
-		const html = `<div class="item" draggable="true" data-index="${item.index}"><div class="icon"></div><div class="amount${buyingClass}">` + (isFinite(item.count) ? item.count : _type === NpcStore.Type.BUYING_STORE ? 0 : "") + amountText + `</div><div class="name">${_escapeHTML(DB.getItemName(item))}</div><div class="price">${price}</div><div class="unity">Z</div></div>`;
+		const html = `<div class="item" draggable="true" data-index="${item.index}"><div class="icon"></div><div class="amount${buyingClass}${wideCount(item.count)}">` + (isFinite(item.count) ? item.count : _type === NpcStore.Type.BUYING_STORE ? 0 : "") + amountText + `</div>` + nameHTML(item, priceRowNameWidth(content, item)) + (zenyUnit(content) ? `<div class="price zeny">${price} Zeny</div>` : `<div class="price">${price}</div><div class="unity">Z</div>`) + `</div>`;
 		content.insertAdjacentHTML("beforeend", html);
 	} else if (_type === NpcStore.Type.BARTER_MARKET) {
-		const html = `<div class="item" draggable="true" data-index="${item.index}" data-weight="${item.weight}" data-location="${item.location}" data-viewSprite="${item.viewSprite}"><div class="icon"></div><div class="amount">${isFinite(item.count) ? item.count : ""}</div><div class="name">${_escapeHTML(DB.getItemName(item))}</div><div class="currency_icon" data-item="${item.currencyITID}"></div><div class="currency_amount">${item.currencyamount}</div><div class="currency_nameOverlay">${_escapeHTML(DB.getItemName(currency_item))} ${item.currencyamount} ea</div></div>`;
+		const html = `<div class="item" draggable="true" data-index="${item.index}" data-weight="${item.weight}" data-location="${item.location}" data-viewSprite="${item.viewSprite}"><div class="icon"></div><div class="amount${wideCount(item.count)}">${isFinite(item.count) ? item.count : ""}</div>` + nameHTML(item, 100) + `<div class="currency_icon" data-item="${item.currencyITID}"></div><div class="currency_amount">${item.currencyamount}</div><div class="currency_nameOverlay">${_escapeHTML(DB.getItemName(currency_item))} ${item.currencyamount} ea</div></div>`;
 		content.insertAdjacentHTML("beforeend", html);
 	} else if (_type === NpcStore.Type.BARTER_MARKET_EXTENDED) {
 		let currencySlotsHTML = "";
@@ -483369,7 +483481,7 @@ function addItem(content, item) {
 			currencySlotsHTML += `<div class="currency_slot" data-item="${currency.ITID}"><div class="expanded_currency_holder"><div class="expanded_currency_icon"></div></div><div class="expanded_currency_amount">${currency.amount}</div>` + (currency.refine_level > 0 ? `<div class="expanded_currency_refinelvl">+${currency.refine_level}</div>` : "") + `</div>`;
 			currencyOverlay += `${_escapeHTML(currencyItem.identifiedDisplayName)} ${currency.amount} ea<br>`;
 		}
-		const html = `<div class="item expanded-barter" draggable="true" data-index="${item.index}" data-weight="${item.weight}" data-location="${item.location}" data-viewSprite="${item.viewSprite}"><div class="expanded_currency_holder"><div class="icon"></div></div><div class="amount">${isFinite(item.count) ? item.count : ""}</div><div class="name">${_escapeHTML(DB.getItemName(item))}</div><div class="currency_section">${currencySlotsHTML}</div><div class="expanded_price">${item.price}z</div><div class="expanded_currency_nameOverlay">${currencyOverlay}</div></div>`;
+		const html = `<div class="item expanded-barter" draggable="true" data-index="${item.index}" data-weight="${item.weight}" data-location="${item.location}" data-viewSprite="${item.viewSprite}"><div class="expanded_currency_holder"><div class="icon"></div></div><div class="amount${wideCount(item.count)}">${isFinite(item.count) ? item.count : ""}</div><div class="name">${_escapeHTML(DB.getItemName(item))}</div><div class="currency_section">${currencySlotsHTML}</div><div class="expanded_price">${item.price}z</div><div class="expanded_currency_nameOverlay">${currencyOverlay}</div></div>`;
 		content.insertAdjacentHTML("beforeend", html);
 		if (item.currencyList && item.currencyList.length > 0) for (let i = 0; i < item.currencyList.length; i++) {
 			const currency = item.currencyList[i];
@@ -483381,7 +483493,7 @@ function addItem(content, item) {
 			});
 		}
 	} else {
-		const html = `<div class="item itemAvailable" draggable="true" data-index="${item.index}"><div class="icon"></div><div class="amount">${isFinite(item.count) ? item.count : ""}</div><div class="nameOverlay">${_escapeHTML(DB.getItemName(item))}</div></div>`;
+		const html = `<div class="item itemAvailable" draggable="true" data-index="${item.index}"><div class="icon"></div><div class="amount${wideCount(item.count)}">${isFinite(item.count) ? item.count : ""}</div><div class="nameOverlay">${_escapeHTML(DB.getItemName(item))}</div></div>`;
 		content.insertAdjacentHTML("beforeend", html);
 	}
 	Client.loadFile(DB.INTERFACE_PATH + "item/" + (item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName) + ".bmp", function(data) {
@@ -483476,9 +483588,12 @@ function onDrop(event) {
 	} catch (_e) {
 		return false;
 	}
-	if (data.type !== "item" || data.from !== "NpcStore" || data.container === this.className) return false;
-	const root = NpcStore.getRoot();
-	requestMoveItem(data.index, root.querySelector("." + data.container + " .content"), this.querySelector(".content"), this.className.indexOf("OutputWindow") !== -1);
+	const target = windowKey(this);
+	if (data.type !== "item" || data.from !== "NpcStore" || !WINDOW_KEYS.includes(data.container) || data.container === target) return false;
+	const from = NpcStore.getRoot().querySelector("." + data.container + " .content");
+	const to = this.querySelector(".content");
+	if (!from || !to) return false;
+	requestMoveItem(data.index, from, to, target === "OutputWindow");
 	return false;
 }
 /**
@@ -483543,18 +483658,15 @@ function onScroll(event) {
 	this.scrollTop = Math.floor(this.scrollTop / 32) * 32 - delta * 32;
 	event.preventDefault();
 }
+function windowKey(element) {
+	const win = element.closest(".InputWindow, .OutputWindow, .AvailableItemsWindow");
+	return win ? WINDOW_KEYS.find((key) => win.classList.contains(key)) : void 0;
+}
 /**
 * Start dragging an item
 */
 function onDragStart(event) {
-	const root = NpcStore.getRoot();
-	const InputWindow = root.querySelector(".InputWindow");
-	const OutputWindow = root.querySelector(".OutputWindow");
-	const AvailableItemsWindow = root.querySelector(".AvailableItemsWindow");
-	let container;
-	if (InputWindow.contains(this)) container = InputWindow.className;
-	else if (AvailableItemsWindow.contains(this)) container = AvailableItemsWindow.className;
-	else container = OutputWindow.className;
+	const container = windowKey(this);
 	const img = new Image();
 	const match = this.firstChild.style.backgroundImage.match(/url\(["']?([^"')]+)["']?\)/);
 	if (match) {
@@ -483585,7 +483697,7 @@ function getCurrentPref() {
 	if (!_preferences$2[_type]) _preferences$2[_type] = JSON.parse(JSON.stringify(initialPreferences[_type] || initialPreferences.DEFAULT));
 	return _preferences$2[_type];
 }
-var NpcStore, initialPreferences, _preferences$2, _input, _output, _type, _closePacketSent, transferItem, NpcStore_default;
+var NpcStore, initialPreferences, _preferences$2, _input, _output, _type, _closePacketSent, transferItem, WINDOW_KEYS, NpcStore_default;
 var init_NpcStore = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -483606,6 +483718,7 @@ var init_NpcStore = __esmMin((() => {
 	init_Inventory();
 	init_InventoryItemTransfer();
 	init_ItemParamChange();
+	init_NpcStoreRows();
 	init_NpcStore$2();
 	init_NpcStore$1();
 	NpcStore = new GUIComponent("NpcStore", NpcStore_default$1);
@@ -483853,6 +483966,7 @@ var init_NpcStore = __esmMin((() => {
 		const OutputWindow = root.querySelector(".OutputWindow");
 		const AvailableItemsWindow = root.querySelector(".AvailableItemsWindow");
 		const PurchaseResult = root.querySelector(".PurchaseResult");
+		InputWindow.classList.toggle("market", type === NpcStore.Type.MARKETSHOP);
 		InputWindow.style.top = `${currentPref.inputWindow.y}px`;
 		InputWindow.style.left = `${currentPref.inputWindow.x}px`;
 		OutputWindow.style.top = `${currentPref.outputWindow.y}px`;
@@ -484095,6 +484209,11 @@ var init_NpcStore = __esmMin((() => {
 	NpcStore.receiveInventoryItemStack = function receiveInventoryItemStack(item) {
 		return item ? transferSellItemStack(item.index) : false;
 	};
+	WINDOW_KEYS = [
+		"InputWindow",
+		"OutputWindow",
+		"AvailableItemsWindow"
+	];
 	/**
 	* Handles the packet to send to the server when closing stores
 	*/
