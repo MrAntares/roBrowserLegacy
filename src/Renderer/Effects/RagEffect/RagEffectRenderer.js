@@ -149,7 +149,7 @@ import '../Rag/DigitalSpace.js';
 import '../Rag/Kouenka.js';
 import '../Rag/FrostMisty.js';
 import '../Rag/GlowColumn.js';
-import { initQueue, clearQueues, flush } from './PrimRenderQueue.js';
+import { initQueue, clearQueues, flush, flushOverUI } from './PrimRenderQueue.js';
 import {
 	makeStruct,
 	vset,
@@ -1037,6 +1037,11 @@ export default class RagEffectRenderer {
 		if (_fog) {
 			flush(gl, viewport(), _fog, renderTwoPass(), 'late');
 		}
+	}
+
+	/** what the client draws over its windows (a window's effects, the dimming behind them): UiOverlay.js */
+	static flushOverUI(gl) {
+		flushOverUI(gl, viewport());
 	}
 }
 

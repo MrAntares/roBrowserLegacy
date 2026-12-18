@@ -597,6 +597,7 @@ NpcStore.submit = function submit() {
 	if (NpcStore.onSubmit(output) === false) {
 		return;
 	}
+	NpcStore.onSubmit(output);
 
 	const root = NpcStore.getRoot();
 	const outputContent = root.querySelector('.OutputWindow .content');
@@ -1066,7 +1067,7 @@ const transferItem = (function () {
 
 		if (isAdding) {
 			if (
-				_type === NpcStore.Type.MARKETSHOP &&
+				(_type === NpcStore.Type.VENDING_STORE || _type === NpcStore.Type.MARKETSHOP) &&
 				NpcStore.calculateCost() + (inputItem.discountprice || inputItem.price) * count > Session.zeny
 			) {
 				ChatBox.addText(DB.getMessage(55), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
@@ -1171,6 +1172,8 @@ function requestMoveItem(index, fromContent, toContent, isAdding, transferAll = 
 				: isFinite(_input[index].count)
 					? _input[index].count
 					: 1;
+		// The buy list drags one: the quantity window starts at 1 (UIItemShopWnd)
+		count = _type === NpcStore.Type.BUY ? 1 : isFinite(_input[index].count) ? _input[index].count : 1;
 	} else {
 		count = _output[index].count;
 	}

@@ -467,6 +467,34 @@ PACKET.CZ.STATUS_CHANGE.prototype.build = function () {
 	return pkt_buf;
 };
 
+// 0xbe9 (clients from 2023-07-05): an emotion of a pack
+PACKET.CZ.REQ_EMOTION_EXPANSION = function PACKET_CZ_REQ_EMOTION_EXPANSION() {
+	this.packId = 0;
+	this.emotionId = 0;
+};
+PACKET.CZ.REQ_EMOTION_EXPANSION.prototype.build = function () {
+	const pkt_buf = new BinaryWriter(6);
+	pkt_buf.writeShort(0xbe9);
+	pkt_buf.writeUShort(this.packId);
+	pkt_buf.writeUShort(this.emotionId);
+	return pkt_buf;
+};
+
+// 0xbec: buy an emotion pack with an item (CashEmotionPurchasePacket)
+PACKET.CZ.REQ_BUY_EMOTION_EXPANSION = function PACKET_CZ_REQ_BUY_EMOTION_EXPANSION() {
+	this.packId = 0;
+	this.itemId = 0;
+	this.price = 0;
+};
+PACKET.CZ.REQ_BUY_EMOTION_EXPANSION.prototype.build = function () {
+	const pkt_buf = new BinaryWriter(7);
+	pkt_buf.writeShort(0xbec);
+	pkt_buf.writeUShort(this.packId);
+	pkt_buf.writeUShort(this.itemId);
+	pkt_buf.writeUChar(this.price);
+	return pkt_buf;
+};
+
 // 0xbf
 PACKET.CZ.REQ_EMOTION = function PACKET_CZ_REQ_EMOTION() {
 	this.type = 0;
@@ -5274,13 +5302,47 @@ PACKET.ZC.EMOTION_SUCCESS = function PACKET_ZC_EMOTION_SUCCESS(fp, end) {
 };
 PACKET.ZC.EMOTION_SUCCESS.size = 10;
 
-// 0x0beb
+// 0x0beb (ZC_CASH_EMOTION_USE_RESULT)
 PACKET.ZC.EMOTION_FAIL = function PACKET_ZC_EMOTION_FAIL(fp, end) {
-	this.GID = fp.readULong();
 	this.packID = fp.readUShort();
 	this.emoteID = fp.readUShort();
+	this.result = fp.readUChar();
 };
-PACKET.ZC.EMOTION_FAIL.size = 10;
+PACKET.ZC.EMOTION_FAIL.size = 7;
+
+// 0x0bed (ZC_CASH_EMOTION_ACQUIRE)
+PACKET.ZC.EMOTION_ACQUIRE = function PACKET_ZC_EMOTION_ACQUIRE(fp, end) {
+	this.packID = fp.readUShort();
+	this.hasExpireTime = fp.readUChar();
+	this.expireTime = fp.readULong();
+};
+PACKET.ZC.EMOTION_ACQUIRE.size = 9;
+
+// 0x0bee (ZC_CASH_EMOTION_PURCHASE_RESULT)
+PACKET.ZC.EMOTION_PURCHASE_RESULT = function PACKET_ZC_EMOTION_PURCHASE_RESULT(fp, end) {
+	this.packID = fp.readUShort();
+	this.result = fp.readUChar();
+};
+PACKET.ZC.EMOTION_PURCHASE_RESULT.size = 5;
+
+// 0x0bf6 (ZC_CASH_EMOTION_LIST): the packs the character owns
+PACKET.ZC.EMOTION_LIST = function PACKET_ZC_EMOTION_LIST(fp, end) {
+	this.serverTime = fp.readLong();
+	this.timeZone = fp.readShort();
+	this.packList = (function () {
+		const count = ((end - fp.tell()) / 7) | 0;
+		const out = new Array(count);
+		for (let i = 0; i < count; ++i) {
+			out[i] = {
+				packID: fp.readUShort(),
+				hasExpireTime: fp.readUChar(),
+				expireTime: fp.readULong()
+			};
+		}
+		return out;
+	})();
+};
+PACKET.ZC.EMOTION_LIST.size = -1;
 
 // 0xc2
 PACKET.ZC.USER_COUNT = function PACKET_ZC_USER_COUNT(fp, end) {
@@ -16583,6 +16645,220 @@ PACKET.ZC.VIEW_CAMERAINFO = function PACKET_ZC_VIEW_CAMERAINFO(fp) {
 	this.latitude = fp.readFloat();
 };
 PACKET.ZC.VIEW_CAMERAINFO.size = 15;
+
+/*
+ * Rune tablet (UIRuneSystemWnd, clients from 2023-08-02; rewards from 2024-10-16)
+ */
+
+// 0x0bcb - CZ_RUNE_REQ_TAG_INFO: the activated runes and sets of a tag (episode)
+PACKET.CZ.RUNE_REQ_TAG_INFO = function PACKET_CZ_RUNE_REQ_TAG_INFO() {
+	this.tagId = 0;
+};
+PACKET.CZ.RUNE_REQ_TAG_INFO.prototype.build = function () {
+	const pkt_buf = new BinaryWriter(4);
+	pkt_buf.writeShort(0xbcb);
+	pkt_buf.writeUShort(this.tagId);
+	return pkt_buf;
+};
+
+/**
+ * The tag and rune of 0x0bce, 0x0bd0, 0x0bd2 and 0x0bd6 (RuneItemPacket, RuneSetEquipPacket)
+ *
+ * @param {number} id - packet id
+ * @param {string} name
+ * @return {function}
+ */
+function runeRequest(id, name) {
+	const Packet = function () {
+		this.tagId = 0;
+		this.runeId = 0;
+	};
+	Object.defineProperty(Packet, 'name', { value: name });
+	Packet.prototype.build = function () {
+		const pkt_buf = new BinaryWriter(8);
+		pkt_buf.writeShort(id);
+		pkt_buf.writeUShort(this.tagId);
+		pkt_buf.writeULong(this.runeId);
+		return pkt_buf;
+	};
+	return Packet;
+}
+
+// 0x0bce - CZ_RUNE_REQ_ACTIVATE
+PACKET.CZ.RUNE_REQ_ACTIVATE = runeRequest(0xbce, 'PACKET_CZ_RUNE_REQ_ACTIVATE');
+// 0x0bd0 - CZ_RUNESET_REQ_ACTIVATE
+PACKET.CZ.RUNESET_REQ_ACTIVATE = runeRequest(0xbd0, 'PACKET_CZ_RUNESET_REQ_ACTIVATE');
+// 0x0bd2 - CZ_RUNESET_REQ_UPGRADE
+PACKET.CZ.RUNESET_REQ_UPGRADE = runeRequest(0xbd2, 'PACKET_CZ_RUNESET_REQ_UPGRADE');
+// 0x0bd6 - CZ_RUNESET_REQ_EQUIP: rune 0 takes the equipped set off
+PACKET.CZ.RUNESET_REQ_EQUIP = runeRequest(0xbd6, 'PACKET_CZ_RUNESET_REQ_EQUIP');
+
+// 0x0bd8 - CZ_RUNE_REQ_DECOMPOSE: an inventory item, mode 1 or 2 (RuneDecomRequestPacket)
+PACKET.CZ.RUNE_REQ_DECOMPOSE = function PACKET_CZ_RUNE_REQ_DECOMPOSE() {
+	this.itemId = 0;
+	this.index = 0;
+	this.type = 0;
+};
+PACKET.CZ.RUNE_REQ_DECOMPOSE.prototype.build = function () {
+	const pkt_buf = new BinaryWriter(14);
+	pkt_buf.writeShort(0xbd8);
+	pkt_buf.writeULong(this.itemId);
+	pkt_buf.writeULong(this.index);
+	pkt_buf.writeULong(this.type);
+	return pkt_buf;
+};
+
+// 0x0be0 - CZ_RUNE_UI_OPEN: 1 from the window's constructor, 0 when it closes
+PACKET.CZ.RUNE_UI_OPEN = function PACKET_CZ_RUNE_UI_OPEN() {
+	this.open = 0;
+};
+PACKET.CZ.RUNE_UI_OPEN.prototype.build = function () {
+	const pkt_buf = new BinaryWriter(3);
+	pkt_buf.writeShort(0xbe0);
+	pkt_buf.writeUChar(this.open);
+	return pkt_buf;
+};
+
+// 0x0c16 - CZ_RUNESET_REQ_REWARD: a set's collection reward, step 1..7 (RuneSelectPacket)
+PACKET.CZ.RUNESET_REQ_REWARD = function PACKET_CZ_RUNESET_REQ_REWARD() {
+	this.tagId = 0;
+	this.runeId = 0;
+	this.step = 0;
+};
+PACKET.CZ.RUNESET_REQ_REWARD.prototype.build = function () {
+	const pkt_buf = new BinaryWriter(9);
+	pkt_buf.writeShort(0xc16);
+	pkt_buf.writeUShort(this.tagId);
+	pkt_buf.writeULong(this.runeId);
+	pkt_buf.writeUChar(this.step);
+	return pkt_buf;
+};
+
+/**
+ * The list header the client reads (RuneListPacket): a byte, the tag, the
+ * count; the count is taken from the length when the two disagree
+ *
+ * @param {object} fp
+ * @param {number} end
+ * @param {number} entrySize
+ * @param {function} readEntry
+ * @return {{tagId: number, list: Array}}
+ */
+function readRuneList(fp, end, entrySize, readEntry) {
+	fp.readUChar();
+	const tagId = fp.readUShort();
+	let count = fp.readUShort();
+	const room = Math.max(0, Math.floor((end - fp.tell()) / entrySize));
+	if (count * entrySize !== end - fp.tell()) {
+		count = room;
+	}
+	count = Math.min(count, room);
+	const list = [];
+	for (let i = 0; i < count; i++) {
+		list.push(readEntry());
+	}
+	return { tagId, list };
+}
+
+// 0x0bcc - ZC_RUNE_ACTIVATION_LIST: the activated runes of a tag
+PACKET.ZC.RUNE_ACTIVATION_LIST = function PACKET_ZC_RUNE_ACTIVATION_LIST(fp, end) {
+	const { tagId, list } = readRuneList(fp, end, 4, () => fp.readULong());
+	this.tagId = tagId;
+	this.ids = list;
+};
+PACKET.ZC.RUNE_ACTIVATION_LIST.size = -1;
+
+// 0x0bcd - ZC_RUNESET_GRADE_LIST: the activated sets of a tag with their upgrade
+PACKET.ZC.RUNESET_GRADE_LIST = function PACKET_ZC_RUNESET_GRADE_LIST(fp, end) {
+	const { tagId, list } = readRuneList(fp, end, 8, () => ({
+		id: fp.readULong(),
+		grade: fp.readUShort(),
+		gradeLevel: fp.readUShort()
+	}));
+	this.tagId = tagId;
+	this.sets = list;
+};
+PACKET.ZC.RUNESET_GRADE_LIST.size = -1;
+
+// 0x0c15 - ZC_RUNESET_REWARD_STEPS: the last collection reward claimed of each set
+PACKET.ZC.RUNESET_REWARD_STEPS = function PACKET_ZC_RUNESET_REWARD_STEPS(fp, end) {
+	const { tagId, list } = readRuneList(fp, end, 5, () => ({ id: fp.readULong(), step: fp.readUChar() }));
+	this.tagId = tagId;
+	this.steps = list;
+};
+PACKET.ZC.RUNESET_REWARD_STEPS.size = -1;
+
+/**
+ * PACKET_ZC_RUNE_RESULT: result, tag, rune and, 13 bytes long, two more
+ * values (a set's grade and grade level, or the equipped set's grade and
+ * active rune count)
+ *
+ * @param {number} size
+ * @param {string} name
+ * @return {function}
+ */
+function runeResult(size, name) {
+	const Packet = function (fp) {
+		this.result = fp.readUChar();
+		this.tagId = fp.readUShort();
+		this.runeId = fp.readULong();
+		if (size === 13) {
+			this.grade = fp.readUShort();
+			this.gradeLevel = fp.readUShort();
+		}
+	};
+	Packet.size = size;
+	Object.defineProperty(Packet, 'name', { value: name });
+	return Packet;
+}
+
+// 0x0bcf - ZC_RUNE_ACTIVATE_RESULT
+PACKET.ZC.RUNE_ACTIVATE_RESULT = runeResult(9, 'PACKET_ZC_RUNE_ACTIVATE_RESULT');
+// 0x0bd1 - ZC_RUNESET_ACTIVATE_RESULT
+PACKET.ZC.RUNESET_ACTIVATE_RESULT = runeResult(13, 'PACKET_ZC_RUNESET_ACTIVATE_RESULT');
+// 0x0bd3 - ZC_RUNESET_UPGRADE_RESULT
+PACKET.ZC.RUNESET_UPGRADE_RESULT = runeResult(13, 'PACKET_ZC_RUNESET_UPGRADE_RESULT');
+// 0x0bd5 - ZC_RUNESET_CURRENT: the equipped set
+PACKET.ZC.RUNESET_CURRENT = runeResult(9, 'PACKET_ZC_RUNESET_CURRENT');
+// 0x0bd7 - ZC_RUNESET_EQUIP_RESULT
+PACKET.ZC.RUNESET_EQUIP_RESULT = runeResult(9, 'PACKET_ZC_RUNESET_EQUIP_RESULT');
+// 0x0bf2 - ZC_RUNESET_CURRENT_WITH_GRADE: the equipped set, its grade and active rune count
+PACKET.ZC.RUNESET_CURRENT_WITH_GRADE = runeResult(13, 'PACKET_ZC_RUNESET_CURRENT_WITH_GRADE');
+
+// 0x0bd9 - ZC_RUNE_DECOMPOSE_RESULT: eight items, their counts, the result (RuneDecomResultPacket)
+PACKET.ZC.RUNE_DECOMPOSE_RESULT = function PACKET_ZC_RUNE_DECOMPOSE_RESULT(fp) {
+	this.itemIds = [];
+	this.counts = [];
+	for (let i = 0; i < 8; i++) {
+		this.itemIds.push(fp.readULong());
+	}
+	for (let i = 0; i < 8; i++) {
+		this.counts.push(fp.readShort());
+	}
+	this.result = fp.readUChar();
+};
+PACKET.ZC.RUNE_DECOMPOSE_RESULT.size = 51;
+
+// 0x0bdf - ZC_RUNE_UI_TOGGLE: open (1) or close (0) the window
+PACKET.ZC.RUNE_UI_TOGGLE = function PACKET_ZC_RUNE_UI_TOGGLE(fp) {
+	this.open = fp.readUChar();
+};
+PACKET.ZC.RUNE_UI_TOGGLE.size = 3;
+
+// 0x0be1 - ZC_RUNE_UI_OPEN_REQUEST: the server asks the client to open (1) or close (0) it
+PACKET.ZC.RUNE_UI_OPEN_REQUEST = function PACKET_ZC_RUNE_UI_OPEN_REQUEST(fp) {
+	this.open = fp.readUChar();
+};
+PACKET.ZC.RUNE_UI_OPEN_REQUEST.size = 3;
+
+// 0x0c17 - ZC_RUNESET_REWARD_RESULT: result, tag, set, the step now claimed
+PACKET.ZC.RUNESET_REWARD_RESULT = function PACKET_ZC_RUNESET_REWARD_RESULT(fp) {
+	this.result = fp.readUChar();
+	this.tagId = fp.readUShort();
+	this.runeId = fp.readULong();
+	this.step = fp.readUChar();
+};
+PACKET.ZC.RUNESET_REWARD_RESULT.size = 10;
 
 /**
  * Export

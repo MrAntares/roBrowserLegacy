@@ -76,7 +76,7 @@ export function createTableLoaders(getUserCharpage) {
 	 * Load CSV table with Base64-encoded columns
 	 * Can pick which columns to use for key/value
 	 * @param {string} filename - path to CSV
-	 * @param {object} targetTable - object to populate
+	 * @param {?object} targetTable - object to populate by line, or null
 	 * @param {number} keyIndex - 0-based index of column to use as key
 	 * @param {number} valueIndex - 0-based index of column to use as value
 	 * @param {function} onEnd - callback when done
@@ -98,8 +98,13 @@ export function createTableLoaders(getUserCharpage) {
 					text += String.fromCharCode(bytes[i]);
 				}
 
-				// Check if the file is Base64 encoded
-				if (!text.trimEnd().endsWith('=')) {
+				// Check if the file is Base64 encoded: padded at its end, or base64
+				// fields only on its first line (msg_emotion.csv ends unpadded)
+				const firstFields = text.trimStart().split(/\r?\n/, 1)[0].trim().split(',');
+				const base64Line =
+					firstFields.length > 1 &&
+					firstFields.every(field => field.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(field));
+				if (!text.trimEnd().endsWith('=') && !base64Line) {
 					text = TextEncoding.decode(bytes, 'utf-8');
 					isBase64 = false;
 				}
@@ -121,10 +126,13 @@ export function createTableLoaders(getUserCharpage) {
 					try {
 						// Decode columns from Base64
 						const value = isBase64 ? base64DecodeUtf8(parts[valueIndex].trim()) : parts[valueIndex].trim();
-						targetTable[index] = value;
+						if (targetTable) {
+							targetTable[index] = value;
+						}
 						if (keyTable) {
 							const key = isBase64 ? base64DecodeUtf8(parts[keyIndex].trim()) : parts[keyIndex].trim();
-							keyTable[key] = value;
+							// the first key carries the file's byte order mark (in msg_emotion.csv, as UTF-8 read as Latin-1)
+							keyTable[key.replace(/^(\uFEFF|\u00EF\u00BB\u00BF)/, '')] = value;
 						}
 						index++;
 					} catch (e) {

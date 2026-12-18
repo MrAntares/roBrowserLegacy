@@ -1,0 +1,372 @@
+/*
+ * UICashEmotionListWnd (WID_CASHEMOTIONLISTWND): 298x380, the tabs hang in
+ * the transparent 29px on the left; everything else starts at x 29.
+ */
+:host {
+	top: 0;
+	left: 0;
+}
+
+#CashEmotionList {
+	position: relative;
+	width: 298px;
+	height: 380px;
+	/* "Gulim" text, which an English client draws in Arial */
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	color: black;
+	user-select: none;
+}
+
+#CashEmotionList .bmp,
+#CashEmotionList .piece,
+#CashEmotionList .button,
+#CashEmotionList .tab {
+	position: absolute;
+	background-repeat: no-repeat;
+}
+
+/* DrawPanelBackgroundAt(29, 17, 268): white, its sides in palette (14, 6) */
+#CashEmotionList .panel {
+	position: absolute;
+	left: 29px;
+	top: 17px;
+	width: 268px;
+	height: 363px;
+	box-sizing: border-box;
+	background: #ffffff;
+	border-left: 1px solid #c8c8c8;
+	border-right: 1px solid #c8c8c8;
+}
+
+/* FillRegion(29, 46, 268, 1) under the search row */
+#CashEmotionList .line {
+	position: absolute;
+	left: 29px;
+	top: 46px;
+	width: 268px;
+	height: 1px;
+	background: #cecece;
+}
+
+/* DrawButtonBarAt(2, 29, 268, 1): btnbar_left2, btnbar_right2, then the
+   btnbar_mid2 tiles over the right one's first 5px */
+#CashEmotionList .btnbar {
+	position: absolute;
+	left: 29px;
+	top: 351px;
+	width: 268px;
+	height: 29px;
+	overflow: hidden;
+}
+#CashEmotionList .btnbar .piece {
+	top: 0;
+	height: 29px;
+}
+#CashEmotionList .btnbar .left {
+	left: 0;
+	width: 21px;
+}
+#CashEmotionList .btnbar .right {
+	left: 247px;
+	width: 21px;
+}
+#CashEmotionList .btnbar .mid {
+	left: 21px;
+	width: 231px;
+	background-repeat: repeat-x;
+}
+
+/* DrawTitleBarAt(29, 268): the same, titlebar_mid over titlebar_right's first 8px */
+#CashEmotionList .titlebar {
+	position: absolute;
+	left: 29px;
+	top: 0;
+	width: 268px;
+	height: 17px;
+	overflow: hidden;
+}
+#CashEmotionList .titlebar .piece {
+	top: 0;
+	height: 17px;
+}
+#CashEmotionList .titlebar .left {
+	left: 0;
+	width: 12px;
+}
+#CashEmotionList .titlebar .right {
+	left: 256px;
+	width: 12px;
+}
+#CashEmotionList .titlebar .mid {
+	left: 12px;
+	width: 252px;
+	background-repeat: repeat-x;
+}
+/* the title at (18, 3) with a white shadow 1px under and right */
+#CashEmotionList .titlebar .title {
+	position: absolute;
+	left: 18px;
+	top: 3px;
+	line-height: 16px;
+	white-space: nowrap;
+	text-shadow: 1px 1px white;
+	pointer-events: none;
+}
+/* AddBaseButton at (32, 3), AddCloseButton at width - 14 */
+#CashEmotionList .base {
+	position: absolute;
+	left: 32px;
+	top: 3px;
+	width: 11px;
+	height: 11px;
+}
+#CashEmotionList .sys-close {
+	position: absolute;
+	left: 284px;
+	top: 3px;
+	width: 11px;
+	height: 11px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+
+/* UIBmpRadioBtn2: 30x66 at (0, 46 + 66 n) */
+#CashEmotionList .tab {
+	left: 0;
+	width: 30px;
+	height: 66px;
+}
+#CashEmotionList .tab[data-tab='1'] {
+	top: 46px;
+}
+#CashEmotionList .tab[data-tab='2'] {
+	top: 112px;
+}
+#CashEmotionList .tab[data-tab='3'] {
+	top: 178px;
+}
+#CashEmotionList .tab[data-tab='4'] {
+	top: 244px;
+}
+
+/* DrawRectOutline(60, 22, 161, 18) round the edit */
+#CashEmotionList .edit-outline {
+	position: absolute;
+	left: 60px;
+	top: 22px;
+	width: 161px;
+	height: 18px;
+	box-sizing: border-box;
+	border: 1px solid #b5b5b5;
+}
+/* UIEditCtrl2: 160x16 at (61, 23), 20 characters; greyed (255 - 30) when off */
+#CashEmotionList .search-edit {
+	position: absolute;
+	left: 61px;
+	top: 23px;
+	width: 159px;
+	height: 16px;
+	box-sizing: border-box;
+	margin: 0;
+	/* the client's text starts 3px in and sits 2px lower than a centred line */
+	padding: 4px 0 0 3px;
+	border: none;
+	outline: none;
+	background: #ffffff;
+	font: inherit;
+	line-height: 12px;
+	color: black;
+}
+#CashEmotionList .search-edit:disabled {
+	background: #e1e1e1;
+}
+
+#CashEmotionList .button.back {
+	left: 36px;
+	top: 22px;
+	width: 20px;
+	height: 18px;
+}
+#CashEmotionList .button.search {
+	left: 221px;
+	top: 22px;
+	width: 26px;
+	height: 18px;
+}
+#CashEmotionList .button.shortcut {
+	left: 252px;
+	top: 22px;
+	width: 37px;
+	height: 18px;
+}
+#CashEmotionList .button.buy {
+	left: 247px;
+	top: 355px;
+	width: 42px;
+	height: 20px;
+}
+
+/* SetPeriod: 200x14 at (39, 359) in red, cut with "..." */
+#CashEmotionList .period {
+	position: absolute;
+	left: 39px;
+	top: 359px;
+	width: 200px;
+	height: 14px;
+	line-height: 16px;
+	color: rgb(214, 24, 16);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* The lists: 271x303 at (28, 47) */
+#CashEmotionList .list {
+	position: absolute;
+	left: 28px;
+	top: 47px;
+	width: 271px;
+	height: 303px;
+	overflow: hidden;
+}
+#CashEmotionList .list .content {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 258px;
+}
+
+/* UICashEmotionPiece: a 40x40 sprite button, a rounded outline in palette
+   (14, 6) under the mouse when hoverable */
+#CashEmotionList .piece {
+	width: 40px;
+	height: 40px;
+}
+#CashEmotionList .piece canvas {
+	position: absolute;
+	left: 0;
+	top: 0;
+}
+#CashEmotionList .piece.hoverable:hover::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border: 1px solid #c8c8c8;
+	border-radius: 2px;
+	pointer-events: none;
+}
+
+/* UICashEmotionPack: 243x159 (the search ones 243 wide, as tall as their rows) */
+#CashEmotionList .pack {
+	position: absolute;
+	width: 243px;
+	height: 159px;
+}
+#CashEmotionList .pack .bg {
+	position: absolute;
+	inset: 0;
+	background-repeat: no-repeat;
+}
+#CashEmotionList .pack.search .bg {
+	bottom: auto;
+	height: 33px;
+}
+#CashEmotionList .pack .badge {
+	position: absolute;
+	left: 171px;
+	top: 12px;
+	width: 72px;
+	height: 16px;
+}
+#CashEmotionList .pack .limited {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 33px;
+	height: 33px;
+}
+/* the title: 145x14 at (33, 14) with a white shadow */
+#CashEmotionList .pack-title {
+	position: absolute;
+	left: 33px;
+	top: 14px;
+	width: 145px;
+	height: 14px;
+	line-height: 16px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-shadow: 1px 1px white;
+}
+/* the expiry or sale end: 145x14 at (10, 42), 11px, red */
+#CashEmotionList .pack-red {
+	position: absolute;
+	left: 10px;
+	top: 42px;
+	width: 145px;
+	height: 14px;
+	font-size: 11px;
+	line-height: 14px;
+	white-space: nowrap;
+	overflow: hidden;
+	color: rgb(214, 24, 16);
+}
+#CashEmotionList .pack-title.cut,
+#CashEmotionList .pack-red.cut {
+	text-overflow: ellipsis;
+}
+/* DrawRightAlignedText(233, 42), bold, 0xE68C5A */
+#CashEmotionList .pack .price {
+	position: absolute;
+	right: 10px;
+	top: 42px;
+	line-height: 16px;
+	font-weight: bold;
+	white-space: nowrap;
+	color: #5a8ce6;
+}
+
+/* UICashEmotionScrollBar: 11 wide at x 258, an outline, 11x13 arrows and a
+   thumb of 3px pieces */
+#CashEmotionList .scrollbar {
+	position: absolute;
+	left: 258px;
+	top: 0;
+	width: 11px;
+	height: 303px;
+	box-sizing: border-box;
+	border: 1px solid #bdcede;
+}
+#CashEmotionList .scrollbar .arrow {
+	position: absolute;
+	left: -1px;
+	width: 11px;
+	height: 13px;
+	background-repeat: no-repeat;
+}
+#CashEmotionList .scrollbar .arrow.up {
+	top: -2px;
+}
+#CashEmotionList .scrollbar .arrow.down {
+	top: 290px;
+}
+#CashEmotionList .scrollbar .thumb {
+	position: absolute;
+	left: -1px;
+	width: 11px;
+}
+#CashEmotionList .thumb > div {
+	position: absolute;
+	left: 0;
+	width: 11px;
+	height: 3px;
+	background-repeat: no-repeat;
+}
+#CashEmotionList .thumb .thumb-top {
+	top: 0;
+}
+#CashEmotionList .thumb .thumb-mid {
+	top: 3px;
+	background-repeat: repeat-y;
+}

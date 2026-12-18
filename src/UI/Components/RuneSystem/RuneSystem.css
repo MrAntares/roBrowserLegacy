@@ -1,0 +1,87 @@
+/*
+ * UIRuneSystemWnd: a 910x539 UIFrameWnd. Its children draw on its surface,
+ * so the body is one canvas painted as the client's Paint calls do; the
+ * title bar is the common one.
+ */
+:host {
+	top: 0;
+	left: 0;
+}
+
+#RuneSystem {
+	position: relative;
+	width: 910px;
+	height: 539px;
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	color: black;
+	user-select: none;
+}
+
+#RuneSystem .body {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 910px;
+	height: 539px;
+}
+
+/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+#RuneSystem .titlebar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	height: 17px;
+}
+#RuneSystem .piece {
+	position: absolute;
+	top: 0;
+	background-repeat: repeat-x;
+}
+#RuneSystem .titlebar .piece {
+	width: 12px;
+	height: 17px;
+}
+#RuneSystem .titlebar .left {
+	left: 0;
+}
+#RuneSystem .titlebar .mid {
+	left: 12px;
+	right: 12px;
+	width: auto;
+}
+#RuneSystem .titlebar .right {
+	right: 0;
+}
+/* sys_base_off drawn at (3, 3); AddCloseButton at (width - 14, 3) */
+#RuneSystem .titlebar .base {
+	position: absolute;
+	left: 3px;
+	top: 3px;
+	width: 11px;
+	height: 11px;
+}
+#RuneSystem .titlebar .close {
+	position: absolute;
+	top: 3px;
+	right: 3px;
+	width: 11px;
+	height: 11px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+/* The title at (18, 3) in black over a white copy at (19, 4) */
+#RuneSystem .titlebar .title {
+	position: absolute;
+	left: 18px;
+	top: 0;
+	right: 18px;
+	height: 17px;
+	line-height: 23px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-shadow: 1px 1px white;
+	pointer-events: none;
+}

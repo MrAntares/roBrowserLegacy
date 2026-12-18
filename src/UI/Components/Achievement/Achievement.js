@@ -761,7 +761,8 @@ class AchievementComponent extends GUIComponent {
 		});
 
 		info.rewards.forEach((reward, index) => {
-			const value = record.objectives[index];
+			const progressIndex = Number.isInteger(reward.progressIndex) ? reward.progressIndex : index;
+			const value = record.objectives[progressIndex] || 0;
 			let color;
 			let done;
 			let line = reward.text;

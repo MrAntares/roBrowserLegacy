@@ -2126,10 +2126,29 @@ export function DrawBlendedRectangle(x, y, width, height, color) {
 	g_renderer.Submit(primitive, 517);
 }
 
-/** UIWindowMgr: the windows an EZ2STR particle can follow (none here: it is then hidden, as the client's) */
+/** the windows an EZ2STR particle can follow, by window id: each answers { geometry: { x, y } } while open */
+const _effectWindows = new Map();
+
+/**
+ * A window effects can be placed on (CEZ2STRScreenEffect::SetWindowOffset): its id, and what gives its
+ * top left on the game's canvas while it is open (null when closed); no lookup takes it away
+ *
+ * @param {number} windowId - the client's WID_*
+ * @param {?function(): ?object} lookup
+ */
+export function setEffectWindow(windowId, lookup) {
+	if (lookup) {
+		_effectWindows.set(windowId, lookup);
+	} else {
+		_effectWindows.delete(windowId);
+	}
+}
+
+/** UIWindowMgr: the windows an EZ2STR particle can follow (one not registered is closed: the particle hides) */
 export const g_windowMgr = {
-	LookupWindow() {
-		return null;
+	LookupWindow(windowId) {
+		const lookup = _effectWindows.get(windowId);
+		return lookup ? lookup() : null;
 	},
 	/** the debuff-removal window (WID_DEBUFFREMOVEWND) StatusChange opens: not roBrowser's */
 	EnsureWindow() {
