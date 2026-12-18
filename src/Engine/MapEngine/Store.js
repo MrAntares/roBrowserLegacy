@@ -418,7 +418,8 @@ function onBuyingStoreList(_pkt) {
 		// More than the buyer can pay: a message box, and the windows stay
 		const total = itemList.reduce((sum, item) => sum + item.price * item.count, 0);
 		if (total > _pkt.limitZeny) {
-			UIManager.showMessageBox(DB.getMessage(1740), 'ok');
+			// Enter and Escape close the box only, leaving the cart as it was
+			UIManager.showMessageBox(DB.getMessage(1740), 'ok', undefined, true);
 			return false;
 		}
 
