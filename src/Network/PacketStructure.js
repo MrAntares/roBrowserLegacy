@@ -13470,8 +13470,8 @@ PACKET.ZC.ALL_ACH_LIST = function PACKET_ZC_ALL_ACH_LIST(fp, end) {
 		achievement.ach_id = fp.readLong();
 		achievement.completed = fp.readUChar();
 		for (let j = 0; j < 10; j++) {
-			const objective_id = fp.readLong();
-			if (objective_id > 0) achievement.objective.push(objective_id);
+			// each objective keeps its place: a zero is one not started yet
+			achievement.objective.push(fp.readLong());
 		}
 		achievement.completed_at = fp.readLong();
 		achievement.reward = fp.readUChar();
@@ -13491,8 +13491,8 @@ PACKET.ZC.ACH_UPDATE = function PACKET_ZC_ACH_UPDATE(fp, end) {
 	achievement.ach_id = fp.readLong();
 	achievement.completed = fp.readUChar();
 	for (let j = 0; j < 10; j++) {
-		const objective_id = fp.readLong();
-		if (objective_id > 0) achievement.objective.push(objective_id);
+		// each objective keeps its place: a zero is one not started yet
+		achievement.objective.push(fp.readLong());
 	}
 	achievement.completed_at = fp.readLong();
 	achievement.reward = fp.readUChar();

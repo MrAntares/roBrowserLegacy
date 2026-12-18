@@ -20,6 +20,8 @@ export const TitleTable = {};
 export const ReputeGroup = {};
 export const ReputeInfo = {};
 export const AchievementTable = {};
+/** Bumped whenever AchievementTable is cleared or filled (it changes in place) */
+let achievementTableVersion = 0;
 export const MsgEmotionCSV = {};
 export const CashShopBannerTable = [];
 
@@ -42,6 +44,7 @@ export function resetSystemData() {
 		for (const key of Object.keys(table)) delete table[key];
 		if (Array.isArray(table)) table.length = 0;
 	}
+	achievementTableVersion++;
 }
 
 function hasMessageNames() {
@@ -63,7 +66,10 @@ export function setScreamRow(index, value) {
 	ScreamTable[index] = value;
 }
 export function mergeAchievements(rows) {
-	if (rows) Object.assign(AchievementTable, rows);
+	if (rows) {
+		Object.assign(AchievementTable, rows);
+		achievementTableVersion++;
+	}
 }
 
 export function getRandomJoke() {
@@ -474,6 +480,10 @@ export function createSystemDatabase(DB, getUserCharpage) {
 
 		static getAchievementTable() {
 			return AchievementTable;
+		}
+
+		static getAchievementTableVersion() {
+			return achievementTableVersion;
 		}
 
 		static getTitleString(titleID) {
