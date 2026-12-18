@@ -383131,7 +383131,6 @@ function resetSystemData() {
 		ReputeInfo,
 		AchievementTable,
 		MsgEmotionCSV,
-		MsgEmotionNames,
 		CashShopBannerTable
 	]) {
 		for (const key of Object.keys(table)) delete table[key];
@@ -383509,7 +383508,7 @@ function createSystemDatabase(DB, getUserCharpage) {
 				const key = Object.keys(MsgEmotionCSV)[keyOrIndex];
 				return key ? MsgEmotionCSV[key] : null;
 			}
-			return MsgEmotionNames[keyOrIndex] ?? null;
+			return MsgEmotionCSV[keyOrIndex] ?? null;
 		}
 		static getRandomJoke() {
 			return getRandomJoke();
@@ -383561,7 +383560,7 @@ function createSystemDatabase(DB, getUserCharpage) {
 		loadCashShopBanner
 	};
 }
-var SYSTEM_LUA_PARSER_VERSION, MsgStringTable, MsgStringNames, JokeTable, ScreamTable, CheckAttendanceTable, QuestInfo, TitleTable, ReputeGroup, ReputeInfo, AchievementTable, achievementTableVersion, MsgEmotionCSV, MsgEmotionNames, CashShopBannerTable, effectJokeResolver, effectScreamResolver;
+var SYSTEM_LUA_PARSER_VERSION, MsgStringTable, MsgStringNames, JokeTable, ScreamTable, CheckAttendanceTable, QuestInfo, TitleTable, ReputeGroup, ReputeInfo, AchievementTable, achievementTableVersion, MsgEmotionCSV, CashShopBannerTable, effectJokeResolver, effectScreamResolver;
 var init_SystemDatabase = __esmMin((() => {
 	init_CodepageManager();
 	init_LuaRuntime();
@@ -383583,7 +383582,6 @@ var init_SystemDatabase = __esmMin((() => {
 	AchievementTable = {};
 	achievementTableVersion = 0;
 	MsgEmotionCSV = {};
-	MsgEmotionNames = {};
 	CashShopBannerTable = [];
 	effectJokeResolver = getRandomJoke;
 	effectScreamResolver = getRandomScream;
@@ -409218,7 +409216,7 @@ var init_EffectTable = __esmMin((() => {
 }));
 // src/DB/Bootstrap/DBLoadPlan.js
 function createDBLoadPlan(DB, context) {
-	const { mergeAchievements, Configs, Ez2streffect, mergeAccessoryNames, legacyItemRows, setJokeRow, setLegacyMapMusic, setLegacyMapName, setMapAlias, mergeMonsterNames, MsgEmotionCSV, MsgEmotionNames, MsgStringTable, MsgStringNames, setMsgStringTable, mergeSkillIds, NaviLinkDistanceTable, NaviLinkTable, NaviMapTable, NaviMobTable, NaviNpcDistanceTable, NaviNpcTable, Network, PACKET, PACKETVER, PrivateAirship, ExternalSettings, loadExternalSettings, mergeRandomOptions, ReputeGroup, ReputeInfo, mergeRobeNames, setScreamRow, parseBuyingStoreItem, fillNaviTable, fillNaviData, getEnglishProjectAliases, getSystemAliases, getSystemFileCandidates, loadAttendanceFile, loadBSONFile, loadCSV, loadCashShopBanner, loadEnchantListFile, loadFontFromClient, loadHatEffectInfo, loadItemDBTable, loadItemInfo, loadItemInfoList, loadItemReformFile, loadLaphineSysFile, loadLaphineUpgFile, loadLuaTable, loadLuaValue, loadMapTbl, loadMoveInfoTable, loadPetEvolution, loadPetInfo, loadPrivateAirship, loadQuestInfo, loadSignBoardData, loadSignBoardList, loadSkillInfoList, loadSkillTreeView, loadStateIconInfo, loadTable, loadTitleTable, loadTownInfoFile, loadWeaponTable, loadWorldMapInfo, loadXMLFile, mergeEz2Effects, mergeMapSkyData, ownerNames, parseFogEntry, parseIndoorEntry, parseQuestEntry, parseLegacySkillDescription, setPetTalkTable, setSkillDescription, tryLoadLuaAliases, getUserCharpage, userCharpage } = context;
+	const { mergeAchievements, Configs, Ez2streffect, mergeAccessoryNames, legacyItemRows, setJokeRow, setLegacyMapMusic, setLegacyMapName, setMapAlias, mergeMonsterNames, MsgEmotionCSV, MsgStringTable, MsgStringNames, setMsgStringTable, mergeSkillIds, NaviLinkDistanceTable, NaviLinkTable, NaviMapTable, NaviMobTable, NaviNpcDistanceTable, NaviNpcTable, Network, PACKET, PACKETVER, PrivateAirship, ExternalSettings, loadExternalSettings, mergeRandomOptions, ReputeGroup, ReputeInfo, mergeRobeNames, setScreamRow, parseBuyingStoreItem, fillNaviTable, fillNaviData, getEnglishProjectAliases, getSystemAliases, getSystemFileCandidates, loadAttendanceFile, loadBSONFile, loadCSV, loadCashShopBanner, loadEnchantListFile, loadFontFromClient, loadHatEffectInfo, loadItemDBTable, loadItemInfo, loadItemInfoList, loadItemReformFile, loadLaphineSysFile, loadLaphineUpgFile, loadLuaTable, loadLuaValue, loadMapTbl, loadMoveInfoTable, loadPetEvolution, loadPetInfo, loadPrivateAirship, loadQuestInfo, loadSignBoardData, loadSignBoardList, loadSkillInfoList, loadSkillTreeView, loadStateIconInfo, loadTable, loadTitleTable, loadTownInfoFile, loadWeaponTable, loadWorldMapInfo, loadXMLFile, mergeEz2Effects, mergeMapSkyData, ownerNames, parseFogEntry, parseIndoorEntry, parseQuestEntry, parseLegacySkillDescription, setPetTalkTable, setSkillDescription, tryLoadLuaAliases, getUserCharpage, userCharpage } = context;
 	const resolveUserCharpage = getUserCharpage ?? userCharpage;
 	function loadLazy(onLoad) {
 		const usingEnglishProject = Boolean(Configs.get("usingEnglishProject", false));
@@ -409238,7 +409236,7 @@ function createDBLoadPlan(DB, context) {
 		loadTable("data/resnametable.txt", "#", 2, function(_index, key, val) {
 			setMapAlias(_index, key, val);
 		}, onLoad());
-		if (PACKETVER.value >= 20230302) loadCSV("data/simplemsg/msg_emotion.csv", MsgEmotionCSV, 0, 2, onLoad(), MsgEmotionNames);
+		if (PACKETVER.value >= 20230302) loadCSV("data/simplemsg/msg_emotion.csv", null, 0, 2, onLoad(), MsgEmotionCSV);
 		RobeLayer_default.reset();
 		DoramItemOffset_default.reset();
 		ShadowFactor_default.reset();
@@ -442009,7 +442007,7 @@ function createTableLoaders(getUserCharpage) {
 	* Load CSV table with Base64-encoded columns
 	* Can pick which columns to use for key/value
 	* @param {string} filename - path to CSV
-	* @param {object} targetTable - object to populate
+	* @param {?object} targetTable - object to populate by line, or null
 	* @param {number} keyIndex - 0-based index of column to use as key
 	* @param {number} valueIndex - 0-based index of column to use as value
 	* @param {function} onEnd - callback when done
@@ -442037,7 +442035,7 @@ function createTableLoaders(getUserCharpage) {
 				if (parts.length <= Math.max(keyIndex, valueIndex)) continue;
 				try {
 					const value = isBase64 ? base64DecodeUtf8(parts[valueIndex].trim()) : parts[valueIndex].trim();
-					targetTable[index] = value;
+					if (targetTable) targetTable[index] = value;
 					if (keyTable) {
 						const key = isBase64 ? base64DecodeUtf8(parts[keyIndex].trim()) : parts[keyIndex].trim();
 						keyTable[key.replace(/^(\uFEFF|\u00EF\u00BB\u00BF)/, "")] = value;
@@ -444504,7 +444502,6 @@ function createDBServices(DB) {
 			MemoryManager,
 			mergeMonsterNames,
 			MsgEmotionCSV,
-			MsgEmotionNames,
 			MsgStringTable,
 			MsgStringNames,
 			setMsgStringTable,
