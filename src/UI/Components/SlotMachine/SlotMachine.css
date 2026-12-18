@@ -1,16 +1,16 @@
 :host {
-	width: 270px;
-	height: 260px;
+	width: 196px;
+	height: 256px;
 }
 
 #SlotMachine {
 	position: absolute;
-	width: 270px;
-	height: 260px;
+	width: 196px;
+	height: 256px;
 }
 
 #SlotMachine canvas {
 	display: block;
-	width: 270px;
-	height: 260px;
+	width: 196px;
+	height: 256px;
 }
