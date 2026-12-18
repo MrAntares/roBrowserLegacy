@@ -301,16 +301,33 @@ function onBuyCashResult(pkt) {
  */
 
 function onSellToBuyingStoreResult(pkt) {
-	switch (pkt.Result) {
+	const text = sellToBuyingStoreMessage(pkt.Result, () => {
+		const owned = Inventory.getItemById(pkt.ITID);
+		return DB.getItemName(owned || { ITID: pkt.ITID, IsIdentified: true });
+	});
+	if (text) {
+		ChatBox.addText(text, ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
+	}
+}
+
+/**
+ * Chat line for a failed sale to a buying store, as CGameMode::ReceiveBuyingStoreSellResult
+ * prints it: nothing for results it doesn't know
+ *
+ * @param {number} result - 5 deal failed, 6 more than the buyer wants, 7 buyer lacks zeny
+ * @param {function} itemName - name of the item the result is about
+ * @return {string|null}
+ */
+export function sellToBuyingStoreMessage(result, itemName) {
+	switch (result) {
+		case 5:
+			return DB.getMessage(57); // MSI_DEAL_FAIL
 		case 6:
-			ChatBox.addText(DB.getMessage(1742), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // The trade failed, because the entered amount of item %s is higher, than the buyer is willing to buy.
+			return DB.getMessage(1747).replace('%s', itemName()); // MSI_BUYINGSTORE_TRADE_OVERCOUNT
 		case 7:
-			ChatBox.addText(DB.getMessage(1740), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // The trade failed, because the buyer is lacking required balance.
+			return DB.getMessage(1745); // MSI_BUYINGSTORE_TRADE_LACKBUYERZENY
 		default:
-			ChatBox.addText(DB.getMessage(57), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // deal failed
+			return null;
 	}
 }
 
