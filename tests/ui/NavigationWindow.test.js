@@ -17,7 +17,15 @@ import {
 	targetLines,
 	previewMapBox,
 	routeTexts,
-	fitSpriteFrame
+	fitSpriteFrame,
+	ROUTE_RESULT,
+	MAP_ONLY_CELL,
+	naviCommand,
+	naviCommandTarget,
+	isMapCentreRequest,
+	sameMapRouteResult,
+	arrivalCell,
+	isAtCell
 } from 'UI/Components/Navigation/NavigationWindowModel.js';
 
 const messages = {
@@ -204,5 +212,67 @@ describe('Navigation sprite fitting (FitSpriteFrame)', () => {
 		const fit = fitSpriteFrame({ left: -30, top: -232, right: 30, bottom: 0 }, 116, 116);
 		expect(fit.scale).toBeCloseTo(0.5, 6);
 		expect(fit).toMatchObject({ x: 15 + 43, y: 116 });
+	});
+});
+
+describe('Navigation /navi command and Share', () => {
+	it('shares a map or a monster as the map only, as the client shares one', () => {
+		expect(naviCommand({ map: 'izlude', x: 128, y: 114, mapOnly: true })).toBe('/navi izlude 1000 1000');
+		expect(naviCommand({ map: 'prontera', x: 150, y: 30 })).toBe('/navi prontera 150 30');
+	});
+
+	it('reads a shared map back as a map-only guide, which ends on the map', () => {
+		const [, map, x, y] = naviCommand({ map: 'izlude', x: 128, y: 114, mapOnly: true }).split(' ');
+		expect(map).toBe('izlude');
+		expect(naviCommandTarget(Number(x), Number(y))).toEqual({ x: MAP_ONLY_CELL, y: MAP_ONLY_CELL, mapOnly: true });
+	});
+
+	it('keeps -1 -1 as the map centre and a cell as that cell', () => {
+		expect(naviCommandTarget(-1, -1)).toEqual({ x: -1, y: -1, mapOnly: false });
+		expect(naviCommandTarget(150, 30)).toEqual({ x: 150, y: 30, mapOnly: false });
+		expect(naviCommandTarget(0, 0)).toEqual({ x: 0, y: 0, mapOnly: false });
+	});
+
+	it('refuses other negative cells', () => {
+		expect(naviCommandTarget(-1, 5)).toBeNull();
+		expect(naviCommandTarget(5, -2)).toBeNull();
+	});
+
+	it('takes only -1 -1 for the centre, so it is not checked as a cell', () => {
+		expect(isMapCentreRequest(-1, -1)).toBe(true);
+		expect(isMapCentreRequest(-1, 0)).toBe(false);
+		expect(isMapCentreRequest(0, 0)).toBe(false);
+	});
+});
+
+describe('Navigation result on the player map', () => {
+	it('fails when the path finder finds no walk', () => {
+		expect(sameMapRouteResult([], false)).toBe(ROUTE_RESULT.FAIL_ROUTE);
+		expect(sameMapRouteResult(null, true)).toBe(ROUTE_RESULT.FAIL_ROUTE);
+	});
+
+	it('succeeds once there is a walk', () => {
+		const path = [{ x: 1, y: 1 }];
+		expect(sameMapRouteResult(path, false)).toBe(ROUTE_RESULT.SAME_TARGET);
+		expect(sameMapRouteResult(path, true)).toBe(ROUTE_RESULT.NPC_TO_MAP_SUCCESS);
+	});
+});
+
+describe('Navigation arrival', () => {
+	it('arrives at a cell guide its cell', () => {
+		expect(arrivalCell({ x: 150, y: 30 })).toEqual({ x: 150, y: 30 });
+	});
+
+	it('arrives at a centre guide the centre cell found on the map, not at -1 -1', () => {
+		expect(arrivalCell({ x: -1, y: -1 })).toBeNull();
+		const target = { x: -1, y: -1, centreCell: { x: 100, y: 100 } };
+		expect(isAtCell({ x: 100, y: 101 }, arrivalCell(target))).toBe(true);
+		expect(isAtCell({ x: -1, y: -1 }, arrivalCell(target))).toBe(false);
+	});
+
+	it('takes the cell and its neighbours as there', () => {
+		expect(isAtCell({ x: 9, y: 11 }, { x: 10, y: 10 })).toBe(true);
+		expect(isAtCell({ x: 8, y: 10 }, { x: 10, y: 10 })).toBe(false);
+		expect(isAtCell({ x: 0, y: 0 }, null)).toBe(false);
 	});
 });

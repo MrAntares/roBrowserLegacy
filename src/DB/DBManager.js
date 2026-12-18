@@ -90,6 +90,10 @@ class DB {
 		return systemDatabase.SystemDatabase.getAchievementTable(...arguments);
 	}
 
+	static getAchievementTableVersion() {
+		return systemDatabase.SystemDatabase.getAchievementTableVersion(...arguments);
+	}
+
 	static getTitleString(titleID) {
 		return systemDatabase.SystemDatabase.getTitleString(...arguments);
 	}

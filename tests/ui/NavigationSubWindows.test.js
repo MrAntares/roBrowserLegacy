@@ -123,6 +123,17 @@ describe('Navigation route list', () => {
 		expect(rows[1]).toEqual({ icon: 'target', text: 'prt_fild08' });
 	});
 
+	it('names a map guide\'s destination alone, though it was drawn to the map\'s point', () => {
+		const rows = routeRows({
+			...route([
+				{ map: 'prontera', x: 156, y: 22 },
+				{ map: 'izlude', x: 128, y: 114 }
+			]),
+			mapOnly: true
+		});
+		expect(rows[1]).toEqual({ icon: 'target', text: 'izlude' });
+	});
+
 	it('has nothing to show without links to take', () => {
 		expect(routeRows(null)).toEqual([]);
 		expect(routeRows({ active: false, points: [{}, {}] })).toEqual([]);

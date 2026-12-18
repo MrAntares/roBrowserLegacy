@@ -18,6 +18,8 @@ import Session from 'Engine/SessionStorage.js';
 import UIManager from 'UI/UIManager.js';
 import Announce from 'UI/Components/Announce/Announce.js';
 import 'UI/Components/Achievement/Achievement.js';
+import AchievementTracing from 'UI/Components/AchievementTracing/AchievementTracing.js';
+import { refreshTracked, hasTracked } from 'UI/Components/Achievement/AchievementTracking.js';
 import EffectConst from 'DB/Effects/EffectConst.js';
 import EffectManager from 'Renderer/EffectManager.js';
 
@@ -94,6 +96,14 @@ function onAchievementUpdate(pkt) {
 
 	const ui = UIManager.components.Achievement;
 	if (ui) ui.updateHeaderAndView();
+
+	// CSession::RefreshTrackedAchievement: the tracing window follows the change
+	if (ui) {
+		pkt.ach_list.forEach(ach => refreshTracked(ach.ach_id, ui.getTable(), Session.Achievement.list));
+	}
+	if (hasTracked()) {
+		AchievementTracing.open();
+	}
 }
 
 function onRequestAchievementRewardACK(pkt) {

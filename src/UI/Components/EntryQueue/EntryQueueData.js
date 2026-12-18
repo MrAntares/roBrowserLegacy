@@ -11,6 +11,8 @@
 
 import DB from 'DB/DBManager.js';
 
+export { wrapRichText } from 'UI/GUI/TextWrap.js';
+
 /**
  * Client message ids (MSGSTRINGID.h)
  */
@@ -217,65 +219,6 @@ export function applyError(type, queue, state) {
 		default:
 			return 0;
 	}
-}
-
-/**
- * WrapRichText as UITextViewer's UM_SETTEXT calls it with 38: lines of at
- * most `width` characters, broken after the last space, ']' or colour code
- * before the limit (or at the limit when there is none). Colour codes
- * (^RRGGBB) take no room. (The client's special case for [bracketed] groups
- * is left out: none of its queue texts has one.)
- *
- * @param {string} text
- * @param {number} width - in characters
- * @return {Array<string>}
- */
-export function wrapRichText(text, width) {
-	const lines = [];
-	const end = text.length;
-	let begin = 0;
-	let current = 0;
-	let limit = width;
-	let breakAt = 0;
-
-	while (current < end) {
-		if (/^\^[0-9a-fA-F]{6}/.test(text.substring(current, current + 7))) {
-			current += 7;
-			limit += 7;
-			breakAt = current;
-		} else {
-			current += 1;
-		}
-
-		while (text[current] === ' ') {
-			current += 1;
-			breakAt = current;
-		}
-		while (text[current] === ']') {
-			current += 1;
-			breakAt = current;
-		}
-
-		if (current >= limit || text[current] === '\n') {
-			// The client keeps the newline in its line; it draws nothing
-			const newline = text[current] === '\n';
-			const split = newline ? ++current : breakAt;
-			breakAt = split;
-			if (split > begin) {
-				lines.push(text.substring(begin, newline ? split - 1 : split));
-				begin = split;
-			} else {
-				lines.push(text.substring(begin, current));
-				begin = current;
-			}
-			limit = begin + width;
-		}
-	}
-
-	if (begin < current) {
-		lines.push(text.substring(begin, current));
-	}
-	return lines;
 }
 
 /**
