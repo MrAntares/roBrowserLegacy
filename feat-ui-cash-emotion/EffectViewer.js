@@ -459428,6 +459428,15 @@ var init_ShortCuts = __esmMin((() => {
 		this._host.style.height = `${50 + height * 32}px`;
 	};
 	/**
+	* The selected macro field's command
+	*
+	* @return {?string} null when no macro field is selected
+	*/
+	ShortCuts.getSelectedMacro = function getSelectedMacro() {
+		const input = this.getRoot().querySelector(".macro input.input_macro_focus");
+		return input ? input.value : null;
+	};
+	/**
 	* Put a command into the selected macro field and save it, as typing then leaving the field does
 	*
 	* @param {string} value
@@ -473034,7 +473043,8 @@ function lookupMessage(key, emotion) {
 	if (text) return text;
 	const message = DB.getClientMessage(key, -1, null);
 	if (message) return message;
-	if (emotion && emotion.packId === 0 && Emotions_default.names[emotion.emotionId]) return "/" + Emotions_default.names[emotion.emotionId];
+	const sprite = emotion && emotion.packId === 0 ? Emotions_default.indexes[emotion.emotionId] : void 0;
+	if (sprite !== void 0 && Emotions_default.names[sprite]) return "/" + Emotions_default.names[sprite];
 	return null;
 }
 /** UIM_PUSHINTOCHATHISTORY with a msg_emotion.csv text */
@@ -488474,11 +488484,37 @@ function drawEmotion(canvas, { spr, act }, emotion) {
 */
 function registerEmotion(packId, emotionId) {
 	const name = CashEmotionManager.getEmotion(packId, emotionId)?.name;
+	_lastRegistered = null;
 	if (!name) return false;
-	if (ShortCuts_default.__active && ShortCuts_default._host && ShortCuts_default._host.style.display !== "none" && ShortCuts_default.setSelectedMacro(name)) return true;
+	if (ShortCuts_default.__active && ShortCuts_default._host && ShortCuts_default._host.style.display !== "none") {
+		const previous = ShortCuts_default.getSelectedMacro();
+		if (previous !== null && ShortCuts_default.setSelectedMacro(name)) {
+			_lastRegistered = {
+				packId,
+				emotionId,
+				previous,
+				time: Date.now()
+			};
+			return true;
+		}
+	}
 	const chat = ChatBox_default.ui && ChatBox_default.ui.find(".input .message");
 	if (chat && chat.length) chat.text(name);
 	return true;
+}
+/**
+* A double-click plays the emotion. Its first click registered it: in the client that writes into the macro
+* field under the mouse (UIEmotionWnd::SetMacroText(name, -1)), so never into a macro from this list; here
+* the selected macro gets its command back.
+*
+* @param {number} packId
+* @param {number} emotionId
+*/
+function undoRegister(packId, emotionId) {
+	const last = _lastRegistered;
+	_lastRegistered = null;
+	if (!last || last.packId !== packId || last.emotionId !== emotionId) return;
+	if (Date.now() - last.time <= DOUBLE_CLICK_TIME) ShortCuts_default.setSelectedMacro(last.previous);
 }
 /**
 * CCashEmotionAction_SelectedUnPurchasedPack: the pack in the Not Purchased
@@ -488549,6 +488585,11 @@ function setDisabled(el, disabled) {
 	el.classList.toggle("disabled", disabled);
 	if (el.paint) el.paint();
 }
+function closeBuyPrompt() {
+	const prompt = _buyPrompt;
+	_buyPrompt = null;
+	if (prompt && prompt.__active) prompt.remove();
+}
 /**
 * UICashEmotionPiece: an emotion's sprite in a 40x40 button, with a rounded
 * outline under the mouse when hoverable
@@ -488578,10 +488619,12 @@ function createPiece(packId, emotionId, { tooltip, hoverable, onClick, onDoubleC
 	el.addEventListener("mousedown", (event) => event.stopPropagation());
 	el.addEventListener("click", (event) => {
 		event.stopPropagation();
+		if (event.detail > 1) return;
 		onClick(packId, emotionId);
 	});
 	el.addEventListener("dblclick", (event) => {
 		event.stopPropagation();
+		undoRegister(packId, emotionId);
 		onDoubleClick(packId, emotionId);
 	});
 	return el;
@@ -488822,7 +488865,7 @@ function drawSearch(content) {
 	});
 	return y;
 }
-var MSI_EMOTION_LIST, TAB, TAB_FILES, FOLDER, DEFAULT_POSITION, CashEmotionList, _tab, _lists, _position, _bitmaps, _sprites, noop, CashEmotionList_default;
+var MSI_EMOTION_LIST, TAB, TAB_FILES, FOLDER, DEFAULT_POSITION, CashEmotionList, _tab, _lists, _position, _bitmaps, _sprites, _lastRegistered, DOUBLE_CLICK_TIME, _buyPrompt, noop, CashEmotionList_default;
 var init_CashEmotionList = __esmMin((() => {
 	init_Client();
 	init_DBManager();
@@ -488833,6 +488876,7 @@ var init_CashEmotionList = __esmMin((() => {
 	init_GUIComponent();
 	init_ChatBox();
 	init_ShortCuts();
+	init_SkillTargetSelection();
 	init_Emoticons();
 	init_Inventory();
 	init_ButtonTooltip();
@@ -488888,6 +488932,8 @@ var init_CashEmotionList = __esmMin((() => {
 	_position = null;
 	_bitmaps = /* @__PURE__ */ new Map();
 	_sprites = /* @__PURE__ */ new Map();
+	_lastRegistered = null;
+	DOUBLE_CLICK_TIME = 1e3;
 	CashEmotionList.init = function init() {
 		const root = this.getRoot();
 		root.querySelector(".title").textContent = DB.getMessage(MSI_EMOTION_LIST, "Emoji List");
@@ -488944,8 +488990,11 @@ var init_CashEmotionList = __esmMin((() => {
 		};
 		setWindow(null);
 		hideButtonTooltip();
+		closeBuyPrompt();
 	};
+	_buyPrompt = null;
 	CashEmotionList.onKeyDown = function onKeyDown(event) {
+		if (SkillTargetSelection_default.__active && SkillTargetSelection_default._host?.style.display !== "none") return true;
 		if ((event.which || event.keyCode) === KEYS.ESCAPE && this.__active) {
 			this.remove();
 			event.stopImmediatePropagation();
@@ -489131,7 +489180,16 @@ var init_CashEmotionList = __esmMin((() => {
 		const format = CashEmotionManager.getString(free ? "EMSG_CASH_EMOTION_FREE_PURCHASE_QUESTION" : "EMSG_CASH_EMOTION_PURCHASE_QUESTION");
 		if (title === null || !format) return;
 		const text = free ? formatMessage(format, title) : formatMessage(format, title, price);
-		UIManager.showPromptBox(text, "ok", "cancel", () => sendBuyRequest(packId));
+		closeBuyPrompt();
+		const prompt = UIManager.showPromptBox(text, "ok", "cancel", () => {
+			if (_buyPrompt === prompt && this.__active) {
+				_buyPrompt = null;
+				sendBuyRequest(packId);
+			}
+		}, () => {
+			if (_buyPrompt === prompt) _buyPrompt = null;
+		});
+		_buyPrompt = prompt;
 	};
 	noop = () => {};
 	/**
