@@ -544,6 +544,8 @@ RuneSystemManager._run = async function run(vm) {
  * Another server's client data
  */
 RuneSystemManager.reset = function reset() {
+	// other client data: what was read from the last archive (the tablet's bitmaps too) is stale
+	this.generation = (this.generation || 0) + 1;
 	this.tables = newState();
 	this.loaded = false;
 	this._loading = null;
@@ -553,6 +555,25 @@ RuneSystemManager.reset = function reset() {
 	this.curSlotCount = 0;
 	this.requestPending = false;
 	this.ownedDecomItems = [];
+};
+
+/**
+ * The client's check before a disassembly: weight up to 70%, and the inventory (the equipped
+ * arrows are in it) with every equipped item but the arrows (CountDistinctEquippedItems and
+ * CountDistinctCostumeItems, as the inventory window's count) leaving room for eight more. The
+ * client compares with >=: exactly eight free slots is refused too.
+ *
+ * @param {object} entity - weight, max_weight
+ * @param {number} inventoryCount
+ * @param {number} equippedCount - equipped items, the arrows not counted
+ * @param {number} limit - inventory slots
+ * @return {boolean}
+ */
+RuneSystemManager.decomHasRoom = function decomHasRoom(entity, inventoryCount, equippedCount, limit) {
+	if (entity.weight > entity.max_weight * 0.7) {
+		return false;
+	}
+	return inventoryCount + equippedCount + 8 < limit;
 };
 
 /** LoadDefaultTag: GetDefultTag() if it names a tag, else the first */

@@ -546,3 +546,41 @@ describe('rune tablet lists', () => {
 		expect(list.position).toBe(0);
 	});
 });
+
+describe('rune tablet disassembly room and bitmaps', () => {
+	it('leaves room for eight items as the client counts it (exactly eight free is refused)', () => {
+		const light = { weight: 10, max_weight: 100 };
+		// 91 in the inventory with the equipped arrows, none other equipped: nine free
+		expect(RuneSystemManager.decomHasRoom(light, 91, 0, 100)).toBe(true);
+		expect(RuneSystemManager.decomHasRoom(light, 92, 0, 100)).toBe(false);
+		expect(RuneSystemManager.decomHasRoom(light, 80, 11, 100)).toBe(true);
+		expect(RuneSystemManager.decomHasRoom(light, 80, 12, 100)).toBe(false);
+		expect(RuneSystemManager.decomHasRoom({ weight: 71, max_weight: 100 }, 0, 0, 100)).toBe(false);
+	});
+
+	it('loads the bitmaps again after another client data, and an old load fills nothing', async () => {
+		const Draw = await import('UI/Components/RuneSystem/RuneSystemDraw.js');
+		const loads = [];
+		const spy = vi.spyOn(Client, 'loadFile').mockImplementation((file, onload, onerror) => {
+			loads.push({ file, onload, onerror });
+		});
+		const raf = globalThis.requestAnimationFrame;
+		globalThis.requestAnimationFrame = () => 0;
+		try {
+			RuneSystemManager.reset();
+			expect(Draw.image('runesystem/btn_test.bmp')).toBe(null);
+			expect(Draw.image('runesystem/btn_test.bmp')).toBe(null);
+			expect(loads.length).toBe(1);
+			loads[0].onerror();
+			expect(Draw.isMissing('runesystem/btn_test.bmp')).toBe(true);
+
+			RuneSystemManager.reset();
+			expect(Draw.isMissing('runesystem/btn_test.bmp')).toBe(false);
+			Draw.image('runesystem/btn_test.bmp');
+			expect(loads.length).toBe(2);
+		} finally {
+			globalThis.requestAnimationFrame = raf;
+			spy.mockRestore();
+		}
+	});
+});

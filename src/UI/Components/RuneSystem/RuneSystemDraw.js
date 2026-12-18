@@ -12,6 +12,7 @@
 import DB from 'DB/DBManager.js';
 import Client from 'Core/Client.js';
 import Targa from 'Loaders/Targa.js';
+import RuneSystemManager from 'DB/RuneSystem/RuneSystemManager.js';
 
 /** 유저인터페이스\runesystem\ */
 export const RUNE_PATH = 'runesystem/';
@@ -20,6 +21,7 @@ export const RUNE_PATH = 'runesystem/';
 export const APPLE_ICON = 'item/\xbb\xe7\xb0\xfa.bmp';
 
 const _images = new Map();
+let _generation = 0;
 const _listeners = new Set();
 let _pending = false;
 
@@ -46,6 +48,21 @@ function notify() {
 }
 
 /**
+ * The loaded bitmaps of the current client data: another archive (RuneSystemManager.reset) starts
+ * again, and a load still under way fills only its own old entry, never the new cache
+ *
+ * @return {Map<string, object>}
+ */
+function images() {
+	const generation = RuneSystemManager.generation || 0;
+	if (generation !== _generation) {
+		_generation = generation;
+		_images.clear();
+	}
+	return _images;
+}
+
+/**
  * A bitmap under the interface folder, null until loaded (or missing)
  *
  * @param {string} path - e.g. 'runesystem/bg_main.bmp'
@@ -55,7 +72,7 @@ export function image(path) {
 	if (!path) {
 		return null;
 	}
-	let entry = _images.get(path);
+	let entry = images().get(path);
 	if (!entry) {
 		entry = { img: null, missing: false };
 		_images.set(path, entry);
@@ -95,7 +112,7 @@ export function image(path) {
 
 /** Whether a bitmap is known to be missing (ResourceMgr::Exists) */
 export function isMissing(path) {
-	const entry = _images.get(path);
+	const entry = images().get(path);
 	return !!entry && entry.missing;
 }
 

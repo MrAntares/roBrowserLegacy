@@ -232,8 +232,10 @@ RuneSystem.open = function open() {
 		closeOtherWindows();
 
 		this.append();
-		this._host.style.left = Math.trunc((Renderer.width - WIDTH) * 0.5) + 'px';
-		this._host.style.top = Math.trunc((Renderer.height - HEIGHT) * 0.5) + 'px';
+		// centred as the client centres it, but kept on screen where the screen is smaller than the
+		// tablet (640 x 480): its title bar is the only handle to drag the rest into view
+		this._host.style.left = Math.max(0, Math.trunc((Renderer.width - WIDTH) * 0.5)) + 'px';
+		this._host.style.top = Math.max(0, Math.trunc((Renderer.height - HEIGHT) * 0.5)) + 'px';
 		sendWindowState(1);
 		this.create();
 	});
@@ -659,10 +661,9 @@ function decompose() {
 		return;
 	}
 	const entity = Session.Entity || {};
-	const limit = inventoryLimit();
-	const equipped = Equipment.getEquippedItems ? Equipment.getEquippedItems().length : 0;
-	const count = (Inventory.list || []).length + equipped;
-	if (entity.weight > entity.max_weight * 0.7 || count + 8 >= limit) {
+	if (
+		!RuneSystemManager.decomHasRoom(entity, (Inventory.list || []).length, Equipment.getNumber(), inventoryLimit())
+	) {
 		confirm('MSI_RUNESYSTEM_FAILED_ITEMCREATE');
 		return;
 	}
