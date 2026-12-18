@@ -165945,7 +165945,8 @@ var init_PacketStructure = __esmMin((() => {
 	};
 	PACKET.CZ.REQ_TRADE_BUYING_STORE.prototype.build = function() {
 		const ver = this.getPacketVersion();
-		const len = 12 + this.itemList.length * 6;
+		const wideId = PacketVerManager_default.value >= 20181121;
+		const len = 12 + this.itemList.length * (wideId ? 8 : 6);
 		const pkt = new BinaryWriter(len);
 		let i, count;
 		pkt.writeShort(ver[1]);
@@ -165954,7 +165955,8 @@ var init_PacketStructure = __esmMin((() => {
 		pkt.writeULong(this.UniqueID);
 		for (i = 0, count = this.itemList.length; i < count; ++i) {
 			pkt.writeUShort(this.itemList[i].index);
-			pkt.writeUShort(this.itemList[i].ITID);
+			if (wideId) pkt.writeULong(this.itemList[i].ITID);
+			else pkt.writeUShort(this.itemList[i].ITID);
 			pkt.writeShort(this.itemList[i].count);
 		}
 		return pkt;
@@ -170758,9 +170760,9 @@ var init_PacketStructure = __esmMin((() => {
 	PACKET.AC.OTP_AUTH_ACK.size = 6;
 	PACKET.ZC.FAILED_TRADE_BUYING_STORE_TO_SELLER = function PACKET_ZC_FAILED_TRADE_BUYING_STORE_TO_SELLER(fp, end) {
 		this.Result = fp.readShort();
-		this.ITID = fp.readUShort();
+		this.ITID = PacketVerManager_default.value >= 20181121 ? fp.readULong() : fp.readUShort();
 	};
-	PACKET.ZC.FAILED_TRADE_BUYING_STORE_TO_SELLER.size = 6;
+	PACKET.ZC.FAILED_TRADE_BUYING_STORE_TO_SELLER.size = PacketVerManager_default.value >= 20181121 ? 8 : 6;
 	PACKET.AC.SSO_LOGIN_ACK = function PACKET_AC_SSO_LOGIN_ACK(fp, end) {
 		this.Result = fp.readUShort();
 	};
@@ -484796,14 +484798,29 @@ function onBuyCashResult(pkt) {
 * @param {object} pkt - FAILED_TRADE_BUYING_STORE_TO_SELLER
 */
 function onSellToBuyingStoreResult(pkt) {
-	switch (pkt.Result) {
-		case 6:
-			ChatBox_default.addText(DB.getMessage(1742), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
-			break;
-		case 7:
-			ChatBox_default.addText(DB.getMessage(1740), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
-			break;
-		default: ChatBox_default.addText(DB.getMessage(57), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+	const text = sellToBuyingStoreMessage(pkt.Result, () => {
+		const owned = InventoryController.getItemById(pkt.ITID);
+		return DB.getItemName(owned || {
+			ITID: pkt.ITID,
+			IsIdentified: true
+		});
+	});
+	if (text) ChatBox_default.addText(text, ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+}
+/**
+* Chat line for a failed sale to a buying store, as CGameMode::ReceiveBuyingStoreSellResult
+* prints it: nothing for results it doesn't know
+*
+* @param {number} result - 5 deal failed, 6 more than the buyer wants, 7 buyer lacks zeny
+* @param {function} itemName - name of the item the result is about
+* @return {string|null}
+*/
+function sellToBuyingStoreMessage(result, itemName) {
+	switch (result) {
+		case 5: return DB.getMessage(57);
+		case 6: return DB.getMessage(1747).replace("%s", itemName());
+		case 7: return DB.getMessage(1745);
+		default: return null;
 	}
 }
 /**
