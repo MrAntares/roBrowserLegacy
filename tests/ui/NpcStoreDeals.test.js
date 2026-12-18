@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
 	MAX_PURCHASE_COUNT,
 	isOneEach,
+	marketOverweight,
 	purchaseDrop,
 	purchaseResultMessage,
 	sellResultMessage
@@ -74,5 +75,27 @@ describe('NPC shop deal rules', () => {
 		expect(sellResultMessage(0)).toEqual({ id: 54, success: true });
 		expect(sellResultMessage(1)).toEqual({ id: 57, success: false });
 		expect(sellResultMessage(2)).toBeNull();
+	});
+});
+
+describe('marketOverweight (UIParaItemPurchaseWnd UM_DROP)', () => {
+	const drop = over => ({ weight: 0, maxWeight: 1000, itemWeight: 10, count: 1, cart: [], ...over });
+
+	it('compares whole units, with the cart counted', () => {
+		// 100 free: 100 items of 1 fit, 101 don't
+		expect(marketOverweight(drop({ count: 100 }))).toBe(false);
+		expect(marketOverweight(drop({ count: 101 }))).toBe(true);
+		// 40 already in the cart
+		expect(marketOverweight(drop({ count: 60, cart: [{ weight: 20, count: 20 }] }))).toBe(false);
+		expect(marketOverweight(drop({ count: 61, cart: [{ weight: 20, count: 20 }] }))).toBe(true);
+	});
+
+	it('truncates every weight as the client does', () => {
+		// an item under 1 weighs nothing; 1.9 weighs 1
+		expect(marketOverweight(drop({ itemWeight: 5, count: 30000 }))).toBe(false);
+		expect(marketOverweight(drop({ itemWeight: 19, count: 100 }))).toBe(false);
+		// the player's 9 tenths count as 0, a max of 1009 as 100
+		expect(marketOverweight(drop({ weight: 9, maxWeight: 1009, count: 100 }))).toBe(false);
+		expect(marketOverweight(drop({ weight: 10, maxWeight: 1009, count: 100 }))).toBe(true);
 	});
 });

@@ -28,7 +28,7 @@ import { InventoryItemTransferPriority } from 'UI/Components/Inventory/Inventory
 import ItemParamChange from 'UI/Components/ItemParamChange/ItemParamChange.js';
 import Renderer from 'Renderer/Renderer.js';
 import { itemNameLines, itemNameWidth, vendingNameWidth } from './NpcStoreRows.js';
-import { MAX_PURCHASE_COUNT, isOneEach, merchantDrop, purchaseDrop } from './NpcStoreDeals.js';
+import { MAX_PURCHASE_COUNT, isOneEach, marketOverweight, merchantDrop, purchaseDrop } from './NpcStoreDeals.js';
 import htmlText from './NpcStore.html?raw';
 import cssText from './NpcStore.css?raw';
 
@@ -907,18 +907,18 @@ function marketPurchaseCount(inputItem, outputItem, count) {
 }
 
 /**
- * Weight of the market items in the cart (the packet's weight per item)
+ * The market items in the cart, with the packet's weight per item
  *
- * @return {number}
+ * @return {Array<{weight: number, count: number}>}
  */
-function marketCartWeight() {
-	let weight = 0;
+function marketCart() {
+	const cart = [];
 	for (let i = 0; i < _output.length; ++i) {
 		if (_output[i] && _output[i].count > 0 && _input[i]) {
-			weight += (_input[i].weight || 0) * _output[i].count;
+			cart.push({ weight: _input[i].weight, count: _output[i].count });
 		}
 	}
-	return weight;
+	return cart;
 }
 
 /**
@@ -1042,7 +1042,13 @@ const transferItem = (function () {
 			if (
 				_type === NpcStore.Type.MARKETSHOP &&
 				Session.Entity &&
-				Session.Entity.weight + marketCartWeight() + (inputItem.weight || 0) * count > Session.Entity.max_weight
+				marketOverweight({
+					weight: Session.Entity.weight,
+					maxWeight: Session.Entity.max_weight,
+					itemWeight: inputItem.weight,
+					count,
+					cart: marketCart()
+				})
 			) {
 				ChatBox.addText(DB.getMessage(2536), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
 				return;
