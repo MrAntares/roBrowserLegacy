@@ -32,7 +32,6 @@ import {
 	vendingResultMessage
 } from 'UI/Components/NpcStore/NpcStoreDeals.js';
 import UIManager from 'UI/UIManager.js';
-import { purchaseResultMessage, sellResultMessage } from 'UI/Components/NpcStore/NpcStoreDeals.js';
 
 /**
  * Received items list to buy from cash npc
@@ -200,57 +199,6 @@ function printDealResult(message) {
 function onBuyResult(pkt) {
 	NpcStore.remove();
 	printDealResult(purchaseResultMessage(pkt.result));
-
-	if (NpcStore.getCurrentType() >= 4 && NpcStore.getCurrentType() != NpcStore.Type.CASH_SHOP) {
-		// Marketshop && Barter
-		NpcStore.closeStore();
-	}
-}
-
-/**
- * Received the result of a purchase from a vendor
- *
- * @param {object} pkt - PACKET_ZC_PC_PURCHASE_RESULT_FROMMC
- */
-function onVendingBuyResult(pkt) {
-	NpcStore.remove();
-
-	switch (pkt.result) {
-		case 0:
-			ChatBox.addText(DB.getMessage(54), ChatBox.TYPE.BLUE, ChatBox.FILTER.PUBLIC_LOG);
-			break; // success
-		case 1:
-			ChatBox.addText(DB.getMessage(55), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // zeny
-		case 2:
-			ChatBox.addText(DB.getMessage(56), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // overweight
-		case 4:
-			ChatBox.addText(DB.getMessage(230), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // out of stock
-		case 5:
-			ChatBox.addText(DB.getMessage(281), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // trade
-		// case 6: 6 = Because the store information was incorrect the item was not purchased.
-		case 7:
-			ChatBox.addText(DB.getMessage(1797), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // no sale information
-		case 11:
-			ChatBox.addText(DB.getMessage(3554), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // Exchange failed
-		case 12:
-			ChatBox.addText(DB.getMessage(3555), ChatBox.TYPE.BLUE, ChatBox.FILTER.PUBLIC_LOG);
-			break; // Exchange successfuly completed
-		case 13:
-			ChatBox.addText(DB.getMessage(3557), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // The item has been sold and out of stock
-		case 14:
-			ChatBox.addText(DB.getMessage(3556), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // Not enough items to exchange
-		default:
-			ChatBox.addText(DB.getMessage(57), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			break; // deal failed
-	}
 
 	if (NpcStore.getCurrentType() >= 4 && NpcStore.getCurrentType() != NpcStore.Type.CASH_SHOP) {
 		// Marketshop && Barter
