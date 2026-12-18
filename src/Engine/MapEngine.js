@@ -845,9 +845,7 @@ function onMapChange(pkt) {
 			AchievementTracing.open();
 		}
 
-		if (Session.PCGoldTimer) {
-			PCGoldTimer.append();
-		}
+		PCGoldTimer.open();
 
 		WinStats.append();
 
@@ -1018,6 +1016,7 @@ function onExitSuccess() {
 	GuildEngine.guild_id = 0;
 	cleanGameUI();
 	Session.Achievement = null;
+	Session.PCGoldTimer = null;
 	// CSession::Init: nothing is followed after a new login
 	clearTracked();
 	Mouse.intersect = false;
@@ -1068,6 +1067,7 @@ function onRestartAnswer(pkt) {
 	} else {
 		GuildEngine.guild_id = 0;
 		Session.Achievement = null;
+		Session.PCGoldTimer = null;
 		clearTracked();
 		Mouse.intersect = false;
 		onRestart();
