@@ -225581,7 +225581,9 @@ function helpLines(message) {
 /**
 * The route list's rows, as UINavigationRuideWnd::RefreshRoute writes them:
 * every link of the route as "map (x y)", the first with the start icon,
-* then the destination, with its cell when it has one.
+* then the destination, with its cell when it has one. A map (or a monster's map)
+* has none: its destination cell is -1 -1 (RouteToSavedTarget), whatever point
+* the route was drawn to (route.mapOnly).
 *
 * roBrowser's route (NavigationRouteState) lists the links to take, each on
 * the map it is on, and ends with the destination.
@@ -225600,7 +225602,7 @@ function routeRows(route) {
 	const name = route.endMap || destination.map;
 	rows.push({
 		icon: "target",
-		text: destination.x > 0 ? `${name} (${destination.x} ${destination.y})` : name
+		text: destination.x > 0 && !route.mapOnly ? `${name} (${destination.x} ${destination.y})` : name
 	});
 	return rows;
 }
@@ -226488,7 +226490,88 @@ function fitSpriteFrame(box, width, height) {
 		scale: fit
 	};
 }
-var TARGET$3, SEARCH, MSI$19, ROUTE_SCALE, ELEMENT_MESSAGE, RACE_MESSAGE;
+/**
+* Share: the /navi command for the shown entry. A map or a monster has no cell:
+* it is shared as the client shares one (MAP_ONLY_CELL), so the guide it starts
+* ends on the map as Find's does.
+*
+* @param {{map: string, x: number, y: number, mapOnly?: boolean}} destination
+* @return {string}
+*/
+function naviCommand(destination) {
+	if (destination.mapOnly) return `/navi ${destination.map} ${MAP_ONLY_CELL} ${MAP_ONLY_CELL}`;
+	return `/navi ${destination.map} ${destination.x} ${destination.y}`;
+}
+/**
+* /navi map x y: what it guides to. x MAP_ONLY_CELL is the map only (as a
+* navigation link's), -1 -1 the map's centre, any other cell that cell; a
+* negative cell is refused (null).
+*
+* @param {number} x
+* @param {number} y
+* @return {?{x: number, y: number, mapOnly: boolean}}
+*/
+function naviCommandTarget(x, y) {
+	if (x === 1e3) return {
+		x,
+		y,
+		mapOnly: true
+	};
+	if (isMapCentreRequest(x, y) || x >= 0 && y >= 0) return {
+		x,
+		y,
+		mapOnly: false
+	};
+	return null;
+}
+/**
+* /navi map -1 -1: the map's centre, not a cell to check
+*
+* @param {number} x
+* @param {number} y
+* @return {boolean}
+*/
+function isMapCentreRequest(x, y) {
+	return x === -1 && y === -1;
+}
+/**
+* A guide on the player's map, once its walk is known (RequestRoute's BuildRoute,
+* then RouteFromPlayer): no walk is NAVIGATION_RESULT_FAIL_ROUTE
+*
+* @param {?Array} path - the walk the path finder returned
+* @param {boolean} isNpc
+* @return {number} ROUTE_RESULT.*
+*/
+function sameMapRouteResult(path, isNpc) {
+	if (!path || !path.length) return ROUTE_RESULT.FAIL_ROUTE;
+	return isNpc ? ROUTE_RESULT.NPC_TO_MAP_SUCCESS : ROUTE_RESULT.SAME_TARGET;
+}
+/**
+* The cell a guide arrives at: /navi map -1 -1 arrives at the centre cell found
+* on the map once it is loaded (none before)
+*
+* @param {{x: number, y: number, centreCell?: {x: number, y: number}}} target
+* @return {?{x: number, y: number}}
+*/
+function arrivalCell(target) {
+	if (isMapCentreRequest(target.x, target.y)) return target.centreCell || null;
+	return {
+		x: target.x,
+		y: target.y
+	};
+}
+/**
+* Whether a cell is the arrival cell or next to it (the client's
+* NAVIGATION_RESULT_HERE test)
+*
+* @param {{x: number, y: number}} position
+* @param {?{x: number, y: number}} cell
+* @return {boolean}
+*/
+function isAtCell(position, cell) {
+	return !!cell && Math.abs(position.x - cell.x) <= 1 && Math.abs(position.y - cell.y) <= 1;
+}
+var TARGET$3, SEARCH, MSI$19, ROUTE_RESULT, MAP_ONLY_CELL, ROUTE_SCALE, ELEMENT_MESSAGE, RACE_MESSAGE;
 var init_NavigationWindowModel = __esmMin((() => {
 	TARGET$3 = {
 		CELL: 0,
@@ -226520,6 +226603,17 @@ var init_NavigationWindowModel = __esmMin((() => {
 		SEARCH_02: 3210,
 		DESTINATION: 3585
 	};
+	ROUTE_RESULT = {
+		FAIL_TARGET: 2297,
+		FAIL_ROUTE: 2298,
+		MAP_TO_MAP_SUCCESS: 2309,
+		NPC_TO_MAP_SUCCESS: 2310,
+		MOB_TO_MAP_SUCCESS: 2311,
+		ROUTE_SUCCESS: 2308,
+		SAME_TARGET: 2313,
+		HERE: 2314
+	};
+	MAP_ONLY_CELL = 1e3;
 	ROUTE_SCALE = 2.078125;
 	ELEMENT_MESSAGE = {
 		1: MSI$19.PROPERTY1,
@@ -226976,7 +227070,18 @@ function getWindowMessage(id, fallback) {
 * The route's texts for the window (CNavigationManager::DestinationTitle and the others)
 */
 function getRouteTexts() {
-	if (!_finalTargetData || !_finalTargetData.map) return routeTexts({});
+	if (!_finalTargetData || !_finalTargetData.map) {
+		if (_replayTarget) return routeTexts({
+			target: {
+				map: getCurrentMap(),
+				x: _replayTarget.x,
+				y: _replayTarget.y
+			},
+			title: getMapTitle,
+			getMessage: (id) => getWindowMessage(id)
+		});
+		return routeTexts({});
+	}
 	const currentMap = getCurrentMap();
 	const finalMap = normalizeMapName(_finalTargetData.map);
 	let node = null;
@@ -227488,7 +227593,7 @@ function publishWorldMapSearchResult(result, allResults) {
 }
 function publishNavigationRoute(active, routePath, startMap, endMap, displayName) {
 	let points = [];
-	let routeMaps = [];
+	const routeMaps = [];
 	function addMap(mapName) {
 		mapName = normalizeMapName(mapName);
 		if (mapName && routeMaps.indexOf(mapName) === -1) routeMaps.push(mapName);
@@ -227518,12 +227623,14 @@ function publishNavigationRoute(active, routePath, startMap, endMap, displayName
 		point.type || "",
 		point.service ? "svc" : "walk"
 	].join(",")).join(">");
+	const mapOnly = !!(active && _finalTargetData && _finalTargetData.mapOnly);
 	const key = active ? [
 		"active",
 		normalizeMapName(startMap),
 		normalizeMapName(endMap),
 		routeMaps.join(">"),
-		pointsKey
+		pointsKey,
+		mapOnly ? "map" : "cell"
 	].join(":") : "inactive";
 	if (key === _lastPublishedNavigationRouteKey) return;
 	_lastPublishedNavigationRouteKey = key;
@@ -227548,7 +227655,8 @@ function publishNavigationRoute(active, routePath, startMap, endMap, displayName
 		targetSpawns,
 		targetEntries,
 		routeMaps,
-		points
+		points,
+		mapOnly
 	};
 	setNavigationRoute(detail);
 	document.dispatchEvent(new CustomEvent("roBrowserNavigationRouteChanged", { detail }));
@@ -227661,6 +227769,7 @@ function initializePathFindingWorker() {
 			switch (data.type) {
 				case "pathResult":
 					_pathUpdateLock = false;
+					if (data.workerId === _pathFindingWorker.id) printSameMapResult(data.path);
 					if (_finalTargetData && data.path && data.workerId === _pathFindingWorker.id) {
 						_currentSegmentRequestKey = _pendingSegmentRequestKey;
 						_pendingSegmentRequestKey = "";
@@ -227673,6 +227782,17 @@ function initializePathFindingWorker() {
 			}
 		}.bind(Navigation);
 	}
+}
+/**
+* A new guide on the player's map: how it went, now that its walk is known
+*
+* @param {?Array} path
+*/
+function printSameMapResult(path) {
+	if (_pendingSameMapResult === null) return;
+	const isNpc = _pendingSameMapResult;
+	_pendingSameMapResult = null;
+	printRouteResult(sameMapRouteResult(path, isNpc));
 }
 function resetPathFindingWorker() {
 	terminatePathFindingWorker();
@@ -227694,7 +227814,7 @@ function setSearchType(type) {
 		MSI$19.MOB
 	][type]) || "";
 }
-var PRIVATE_AIRSHIP_PACKETVER, Navigation, TRANSPARENT_PIXEL, NAV_WINDOW_WIDTH, NAV_WINDOW_HEIGHT, NAV_MINIMIZED_WIDTH, NAV_MINIMIZED_HEIGHT, NAV_CLAMP_MINIMIZED_WIDTH, DISPLAY, MSI_WINDOW, NAVI_ICON_FILES, _spritePreviewCache, SPRITE_BOX, SPRITE_INTERVAL, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y, SPRITE_2D_LIFT, _map, _ctx$1, _path, _pathUpdateLock, _pathFindingWorker, _mapData, _targetData, _finalTargetData, _selectedRoadIconIndex, _documentClickHandler, _isMinimized, _loadingMapName, _navigationFootstepOwnerAID, _navigationFootstepEffectID, _navigationFootstepKey, _navigationFootstepMap, _navigationFootstepMarkers, _lastPublishedNavigationRouteKey, _currentSegmentRequestKey, _pendingSegmentRequestKey, _navigationBacktrackRecalculateTick, _navigationBacktrackRecalculateThrottle, _displayMode, _searchType$1, _searchText, _naviInfos, _naviInfosKey, _states, _paths, _selectedPath, _selectedPathNode, _currentState, _routeCtx, _closePrompt, ROUTE_RESULT, _allowServices, _interfaceImages, _previewMapImage, _previewMapName, WALK_NAV_LINK_TYPES, SERVICE_NAV_LINK_TYPES, Navigation_default;
+var PRIVATE_AIRSHIP_PACKETVER, Navigation, TRANSPARENT_PIXEL, NAV_WINDOW_WIDTH, NAV_WINDOW_HEIGHT, NAV_MINIMIZED_WIDTH, NAV_MINIMIZED_HEIGHT, NAV_CLAMP_MINIMIZED_WIDTH, DISPLAY, MSI_WINDOW, NAVI_ICON_FILES, _spritePreviewCache, SPRITE_BOX, SPRITE_INTERVAL, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y, SPRITE_2D_LIFT, _map, _ctx$1, _path, _pathUpdateLock, _pathFindingWorker, _mapData, _targetData, _finalTargetData, _pendingSameMapResult, _replayTarget, _selectedRoadIconIndex, _documentClickHandler, _isMinimized, _loadingMapName, _navigationFootstepOwnerAID, _navigationFootstepEffectID, _navigationFootstepKey, _navigationFootstepMap, _navigationFootstepMarkers, _lastPublishedNavigationRouteKey, _currentSegmentRequestKey, _pendingSegmentRequestKey, _navigationBacktrackRecalculateTick, _navigationBacktrackRecalculateThrottle, _displayMode, _searchType$1, _searchText, _naviInfos, _naviInfosKey, _states, _paths, _selectedPath, _selectedPathNode, _currentState, _routeCtx, _closePrompt, _allowServices, _interfaceImages, _previewMapImage, _previewMapName, WALK_NAV_LINK_TYPES, SERVICE_NAV_LINK_TYPES, Navigation_default;
 var init_Navigation = __esmMin((() => {
 	init_KeyEventHandler();
 	init_Renderer();
@@ -227768,6 +227888,8 @@ var init_Navigation = __esmMin((() => {
 	_mapData = null;
 	_targetData = null;
 	_finalTargetData = null;
+	_pendingSameMapResult = null;
+	_replayTarget = null;
 	_selectedRoadIconIndex = 1;
 	_documentClickHandler = null;
 	_isMinimized = false;
@@ -227794,16 +227916,6 @@ var init_Navigation = __esmMin((() => {
 	_currentState = null;
 	_routeCtx = null;
 	_closePrompt = null;
-	ROUTE_RESULT = {
-		FAIL_TARGET: 2297,
-		FAIL_ROUTE: 2298,
-		MAP_TO_MAP_SUCCESS: 2309,
-		NPC_TO_MAP_SUCCESS: 2310,
-		MOB_TO_MAP_SUCCESS: 2311,
-		ROUTE_SUCCESS: 2308,
-		SAME_TARGET: 2313,
-		HERE: 2314
-	};
 	_allowServices = false;
 	_interfaceImages = {};
 	_previewMapImage = null;
@@ -227979,7 +228091,7 @@ var init_Navigation = __esmMin((() => {
 	Navigation.shareSelectedSearchResult = function shareSelectedSearchResult() {
 		const destination = stateDestination(_currentState);
 		if (!destination) return;
-		const command = destination.mapOnly ? `/navi ${destination.map} -1 -1` : `/navi ${destination.map} ${destination.x} ${destination.y}`;
+		const command = naviCommand(destination);
 		if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(command).catch(() => {});
 	};
 	/**
@@ -228108,6 +228220,7 @@ var init_Navigation = __esmMin((() => {
 		_pathUpdateLock = false;
 		_targetData = null;
 		_finalTargetData = null;
+		_pendingSameMapResult = null;
 		_loadingMapName = null;
 		resetSegmentTracking();
 		this.targetResult = null;
@@ -228179,7 +228292,7 @@ var init_Navigation = __esmMin((() => {
 		const currentMap = getCurrentMap();
 		const currentPos = getPlayerPosition();
 		if (currentMap && (!_mapData || _mapData.map !== currentMap)) this.loadMap(currentMap);
-		if (_finalTargetData && !_finalTargetData.mapOnly && currentMap === _finalTargetData.map && Math.abs(currentPos.x - _finalTargetData.x) <= 1 && Math.abs(currentPos.y - _finalTargetData.y) <= 1) this.clear();
+		if (_finalTargetData && !_finalTargetData.mapOnly && currentMap === _finalTargetData.map && isAtCell(currentPos, arrivalCell(_finalTargetData))) this.clear();
 		if (_path && _path.length > 1) updateWorldFootsteps();
 		if (_finalTargetData && !_pathUpdateLock) this.ensureNavigationSegment(currentMap, currentPos);
 		if (hostDisplay === "none" || _isMinimized || _displayMode !== DISPLAY.ROUTE || !_ctx$1) return;
@@ -228210,9 +228323,17 @@ var init_Navigation = __esmMin((() => {
 		}
 	};
 	/**
-	* Replays set the route's target: show the texts again
+	* A replay's destination: shown in the route's texts while no guide runs, without
+	* a route on the floor. No cell clears it.
+	*
+	* @param {number} [x]
+	* @param {number} [y]
 	*/
-	Navigation.setTargetCoordinatesText = function setTargetCoordinatesText() {
+	Navigation.setTargetCoordinatesText = function setTargetCoordinatesText(x, y) {
+		_replayTarget = Number.isFinite(x) && Number.isFinite(y) ? {
+			x,
+			y
+		} : null;
 		refreshRouteTexts();
 	};
 	/**
@@ -228357,7 +228478,7 @@ var init_Navigation = __esmMin((() => {
 		const requestKey = getSegmentRequestKey(startMap, nextFinalTarget);
 		const isNewGuide = (options.force || finalTargetChanged) && !options.resumeSegment && !options.silentRecalculate;
 		const sameMap = startMap === endMap;
-		if (isNewGuide && sameMap && !nextFinalTarget.mapOnly && !nextFinalTarget.isNpc && !isLoadedCellWalkable(endMap, endX, endY)) {
+		if (isNewGuide && sameMap && !nextFinalTarget.mapOnly && !nextFinalTarget.isNpc && !isMapCentreRequest(endX, endY) && !isLoadedCellWalkable(endMap, endX, endY)) {
 			printRouteResult(ROUTE_RESULT.FAIL_TARGET);
 			return;
 		}
@@ -228367,8 +228488,10 @@ var init_Navigation = __esmMin((() => {
 		if (finalTargetChanged || options.force) {
 			this.clearPath();
 			resetPathFindingWorker();
+			_pendingSameMapResult = null;
 		}
 		_finalTargetData = nextFinalTarget;
+		_replayTarget = null;
 		if (isNewGuide) {
 			_displayMode = DISPLAY.ROUTE;
 			if (this._host && getComputedStyle(this._host).display === "none") this.show();
@@ -228394,7 +228517,7 @@ var init_Navigation = __esmMin((() => {
 		if (isNewGuide && !(sameMap && Math.abs(Math.floor(Number(options.startX)) - endX) <= 1 && Math.abs(Math.floor(Number(options.startY)) - endY) <= 1)) {
 			if (!path || !path.length) printRouteResult(ROUTE_RESULT.FAIL_ROUTE);
 			else if (!sameMap) printRouteResult(ROUTE_RESULT.ROUTE_SUCCESS);
-			else printRouteResult(nextFinalTarget.isNpc ? ROUTE_RESULT.NPC_TO_MAP_SUCCESS : ROUTE_RESULT.SAME_TARGET);
+			else _pendingSameMapResult = nextFinalTarget.isNpc;
 		}
 		if (path && path.length > 0) {
 			_pendingSegmentRequestKey = requestKey;
@@ -228403,6 +228526,7 @@ var init_Navigation = __esmMin((() => {
 			this.waitForMapData(function() {
 				const useMapCenterFallback = target.x === -1 && target.y === -1;
 				if (!useMapCenterFallback && (target.x < 0 || target.y < 0 || target.map === _mapData.map && (target.x >= _mapData.width || target.y >= _mapData.height))) {
+					printSameMapResult(null);
 					this.clear();
 					return;
 				}
@@ -228422,6 +228546,20 @@ var init_Navigation = __esmMin((() => {
 							};
 						}
 					}
+					if (walkableCell && _finalTargetData && normalizeMapName(target.map) === _finalTargetData.map) {
+						_finalTargetData.centreCell = walkableCell;
+						if (isAtCell({
+							x: Math.floor(Number(options.startX)),
+							y: Math.floor(Number(options.startY))
+						}, walkableCell)) {
+							if (_pendingSameMapResult !== null) {
+								_pendingSameMapResult = null;
+								printRouteResult(ROUTE_RESULT.HERE);
+							}
+							this.clear();
+							return;
+						}
+					}
 				} else walkableCell = this.findClosestWalkableCell(target.x, target.y);
 				if (walkableCell) {
 					_targetData = {
@@ -228431,7 +228569,10 @@ var init_Navigation = __esmMin((() => {
 						displayName
 					};
 					this.findPath(options.startX, options.startY, _targetData.x, _targetData.y);
-				} else this.clear();
+				} else {
+					printSameMapResult(null);
+					this.clear();
+				}
 			});
 		} else {
 			_currentSegmentRequestKey = requestKey;
@@ -276503,6 +276644,7 @@ var init_ProcessCommand = __esmMin((() => {
 	init_PokJukWeatherEffect();
 	init_CloudWeatherEffect();
 	init_ChatBox();
+	init_NavigationWindowModel();
 	init_Navigation();
 	init_TipBox();
 	init_AdventurerAgency();
@@ -277229,21 +277371,24 @@ var init_ProcessCommand = __esmMin((() => {
 			}
 		},
 		navi: {
-			description: "Navigate to a map location. Usage: /navi mapname x y (use -1 -1 for map center)",
+			description: "Navigate to a map location. Usage: /navi mapname x y (use -1 -1 for map center, 1000 1000 for the map only)",
 			callback: function(text) {
 				const matches = text.match(/^navi\s+(\S+)\s+(-?\d+)\s+(-?\d+)/);
 				if (matches) {
-					const x = parseInt(matches[2], 10);
-					const y = parseInt(matches[3], 10);
-					if (!(x === -1 && y === -1 || x >= 0 && y >= 0)) return;
+					const target = naviCommandTarget(parseInt(matches[2], 10), parseInt(matches[3], 10));
+					if (!target) return;
 					Navigation_default.append();
+					if (target.mapOnly) {
+						Navigation_default.navigateToMap(matches[1]);
+						return;
+					}
 					Navigation_default.navigateTo({
 						startMap: MapRenderer.currentMap,
 						startX: SessionStorage_default.Entity.position[0] | 0,
 						startY: SessionStorage_default.Entity.position[1] | 0,
 						endMap: matches[1],
-						endX: x,
-						endY: y,
+						endX: target.x,
+						endY: target.y,
 						displayName: matches[1] + " (" + matches[2] + ", " + matches[3] + ")"
 					});
 					return;
@@ -495267,6 +495412,7 @@ var init_ReplayPlayer = __esmMin((() => {
 		stop() {
 			this.playing = false;
 			this._animate = false;
+			if (typeof Navigation_default?.setTargetCoordinatesText === "function") Navigation_default.setTargetCoordinatesText();
 			Network.setSocketFactory(null);
 			if (this.socket) {
 				Network.close();
