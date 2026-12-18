@@ -597,7 +597,6 @@ NpcStore.submit = function submit() {
 	if (NpcStore.onSubmit(output) === false) {
 		return;
 	}
-	NpcStore.onSubmit(output);
 
 	const root = NpcStore.getRoot();
 	const outputContent = root.querySelector('.OutputWindow .content');
