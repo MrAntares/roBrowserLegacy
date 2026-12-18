@@ -107778,7 +107778,7 @@ function fetchFile$7(path) {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$10() {
+async function createVm$11() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -107825,7 +107825,7 @@ async function load$9(luaPath, vm) {
 	const path = luaPath + "mapskydata/mapskydata.lub";
 	const data = await fetchFile$7(path);
 	if (!data) return false;
-	vm = vm || await createVm$10();
+	vm = vm || await createVm$11();
 	vm.mountFile(path, data);
 	try {
 		await vm.doFile(path);
@@ -107956,14 +107956,14 @@ function bind$2(vm, useNew) {
 	const isTop = getFunction(vm, "IsTopLayer");
 	const priority = vm.global.get("TB_Layer_Priority");
 	const isHelm = priority && typeof priority.IsHelmRobe === "function" ? priority.IsHelmRobe : null;
-	state$1.drawOnTop = onTop;
-	state$1.isTopLayer = isTop;
-	state$1.isHelmRobe = isHelm;
-	state$1.onTopCache.clear();
-	state$1.topCache.clear();
-	state$1.helmCache.clear();
+	state$2.drawOnTop = onTop;
+	state$2.isTopLayer = isTop;
+	state$2.isHelmRobe = isHelm;
+	state$2.onTopCache.clear();
+	state$2.topCache.clear();
+	state$2.helmCache.clear();
 }
-async function createVm$9() {
+async function createVm$10() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -107977,13 +107977,13 @@ async function createVm$9() {
 * Forget the last server's lua: no placement (the caller's own guess) and no robe alpha
 */
 function reset$4() {
-	state$1.robeAlpha.clear();
-	state$1.drawOnTop = null;
-	state$1.isTopLayer = null;
-	state$1.isHelmRobe = null;
-	state$1.onTopCache.clear();
-	state$1.topCache.clear();
-	state$1.helmCache.clear();
+	state$2.robeAlpha.clear();
+	state$2.drawOnTop = null;
+	state$2.isTopLayer = null;
+	state$2.isHelmRobe = null;
+	state$2.onTopCache.clear();
+	state$2.topCache.clear();
+	state$2.helmCache.clear();
 }
 /**
 * Load the robe layer lua, in the client's order
@@ -107993,14 +107993,14 @@ function reset$4() {
 */
 async function load$8(luaPath, vm) {
 	reset$4();
-	vm = vm || await createVm$9();
+	vm = vm || await createVm$10();
 	for (const file of DATA_FILES) await runFile$1(vm, luaPath + file);
 	const useNew = await runFile$1(vm, luaPath + "spreditinfo/_new_2dlayerdir_f.lub");
 	if (useNew) for (const file of NEW_FILES) await runFile$1(vm, luaPath + file);
 	bind$2(vm, useNew);
 	for (const file of ALPHA_FILES) await runFile$1(vm, luaPath + file);
 	await loadRobeAlpha(vm);
-	return !!state$1.drawOnTop;
+	return !!state$2.drawOnTop;
 }
 /**
 * CSession::LoadRobeAlpha: indexes 1 to 999 until one gives robe 0. Lua gives the four values at once (a JS call
@@ -108009,7 +108009,7 @@ async function load$8(luaPath, vm) {
 * @param {object} vm
 */
 async function loadRobeAlpha(vm) {
-	state$1.robeAlpha.clear();
+	state$2.robeAlpha.clear();
 	if (!getFunction(vm, "querytransparentiteminfo")) return;
 	try {
 		await vm.doString("local t = {} for i = 1, 999 do local r, a, b, p = querytransparentiteminfo(i) if not r or r == 0 then break end t[#t + 1] = r .. ',' .. a .. ',' .. b .. ',' .. p end __ROBE_ALPHA = table.concat(t, ' ')");
@@ -108025,10 +108025,10 @@ async function loadRobeAlpha(vm) {
 * @param {string} list "robe,from,to,period" records separated by spaces
 */
 function setRobeAlpha(list) {
-	state$1.robeAlpha.clear();
+	state$2.robeAlpha.clear();
 	for (const record of list.split(" ")) {
 		const [robe, from, to, period] = record.split(",").map(Number);
-		if (robe) state$1.robeAlpha.set(robe, {
+		if (robe) state$2.robeAlpha.set(robe, {
 			from: from | 0,
 			to: to | 0,
 			period: period | 0
@@ -108043,7 +108043,7 @@ function setRobeAlpha(list) {
 * @returns {number|null} 0-255, null for a robe the lua does not list
 */
 function robeAlpha(robe, now) {
-	const alpha = state$1.robeAlpha.get(robe);
+	const alpha = state$2.robeAlpha.get(robe);
 	if (!alpha) return null;
 	const f = Math.fround;
 	const range = Math.abs(alpha.to - alpha.from);
@@ -108073,9 +108073,9 @@ function call$2(fn, cache, key, args, fallback) {
 * @returns {boolean|null} whether the robe is drawn after the body (null: no lua)
 */
 function drawOnTop(robe, sex, job, action, frame) {
-	if (!state$1.drawOnTop) return null;
+	if (!state$2.drawOnTop) return null;
 	const key = `${robe}:${sex}:${job}:${action}:${frame}`;
-	return call$2(state$1.drawOnTop, state$1.onTopCache, key, [
+	return call$2(state$2.drawOnTop, state$2.onTopCache, key, [
 		robe,
 		sex,
 		job,
@@ -108087,15 +108087,15 @@ function drawOnTop(robe, sex, job, action, frame) {
 * @returns {boolean} a robe drawn on top goes after every layer
 */
 function isTopLayer(robe) {
-	if (!state$1.isTopLayer) return false;
-	return call$2(state$1.isTopLayer, state$1.topCache, robe, [robe], false);
+	if (!state$2.isTopLayer) return false;
+	return call$2(state$2.isTopLayer, state$2.topCache, robe, [robe], false);
 }
 /**
 * @returns {boolean} the robe is drawn as a headgear
 */
 function isHelmRobe(robe) {
-	if (!state$1.isHelmRobe) return false;
-	return call$2(state$1.isHelmRobe, state$1.helmCache, robe, [robe], false);
+	if (!state$2.isHelmRobe) return false;
+	return call$2(state$2.isHelmRobe, state$2.helmCache, robe, [robe], false);
 }
 /**
 * Where the robe goes this frame, as the client's SpriteLayerRenderer puts it
@@ -108104,12 +108104,12 @@ function isHelmRobe(robe) {
 */
 function placement(robe, sex, job, action, frame, dead) {
 	if (robe <= 0) return "none";
-	if (!state$1.drawOnTop) return null;
+	if (!state$2.drawOnTop) return null;
 	if (isHelmRobe(robe) || dead) return "none";
 	if (!drawOnTop(robe, sex, job, action, frame)) return "first";
 	return isTopLayer(robe) ? "last" : "afterBody";
 }
-var DATA_FILES, NEW_FILES, ALPHA_FILES, state$1, RobeLayer_default;
+var DATA_FILES, NEW_FILES, ALPHA_FILES, state$2, RobeLayer_default;
 var init_RobeLayer = __esmMin((() => {
 	init_Client();
 	init_preload_helper();
@@ -108133,7 +108133,7 @@ var init_RobeLayer = __esmMin((() => {
 		"spreditinfo/_new_smalllayerdir_female.lub"
 	];
 	ALPHA_FILES = ["transparentitem/transparentitem.lub", "transparentitem/transparentitem_f.lub"];
-	state$1 = {
+	state$2 = {
 		/** @type {Map<number, {from: number, to: number, period: number}>} CSession::m_robeAlpha */
 		robeAlpha: /* @__PURE__ */ new Map(),
 		drawOnTop: null,
@@ -108162,7 +108162,7 @@ function fetchFile$5(path) {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$8() {
+async function createVm$9() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -108197,7 +108197,7 @@ function setOffsets(list) {
 */
 async function load$7(luaPath, vm) {
 	reset$3();
-	vm = vm || await createVm$8();
+	vm = vm || await createVm$9();
 	for (const file of FILES$5) {
 		const data = await fetchFile$5(luaPath + file);
 		if (!data) return 0;
@@ -108611,7 +108611,7 @@ function fetchFile$4(path) {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$7() {
+async function createVm$8() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -108671,7 +108671,7 @@ async function load$6(luaPath, vm) {
 	reset$2();
 	const files = await Promise.all(FILES$4.map((name) => fetchFile$4(luaPath + name)));
 	if (!files[4] || !files[5]) return false;
-	vm = vm || await createVm$7();
+	vm = vm || await createVm$8();
 	const mounted = [];
 	try {
 		for (let i = 0; i < FILES$4.length; i++) {
@@ -108856,7 +108856,7 @@ function fetchFile$3(path) {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$6() {
+async function createVm$7() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -108913,7 +108913,7 @@ async function load$5(vm, files = FILES$3) {
 		}
 	}
 	if (!file) return false;
-	vm = vm || await createVm$6();
+	vm = vm || await createVm$7();
 	vm.global.set("AddItem", (job, size) => {
 		if (typeof job !== "number" || typeof size !== "number") return [false, "argument is must number"];
 		addItem$2(job | 0, size);
@@ -163322,6 +163322,30 @@ var init_PacketStructure = __esmMin((() => {
 		pkt_buf.writeUChar(this.changeAmount);
 		return pkt_buf;
 	};
+	PACKET.CZ.REQ_EMOTION_EXPANSION = function PACKET_CZ_REQ_EMOTION_EXPANSION() {
+		this.packId = 0;
+		this.emotionId = 0;
+	};
+	PACKET.CZ.REQ_EMOTION_EXPANSION.prototype.build = function() {
+		const pkt_buf = new BinaryWriter(6);
+		pkt_buf.writeShort(3049);
+		pkt_buf.writeUShort(this.packId);
+		pkt_buf.writeUShort(this.emotionId);
+		return pkt_buf;
+	};
+	PACKET.CZ.REQ_BUY_EMOTION_EXPANSION = function PACKET_CZ_REQ_BUY_EMOTION_EXPANSION() {
+		this.packId = 0;
+		this.itemId = 0;
+		this.price = 0;
+	};
+	PACKET.CZ.REQ_BUY_EMOTION_EXPANSION.prototype.build = function() {
+		const pkt_buf = new BinaryWriter(7);
+		pkt_buf.writeShort(3052);
+		pkt_buf.writeUShort(this.packId);
+		pkt_buf.writeUShort(this.itemId);
+		pkt_buf.writeUChar(this.price);
+		return pkt_buf;
+	};
 	PACKET.CZ.REQ_EMOTION = function PACKET_CZ_REQ_EMOTION() {
 		this.type = 0;
 	};
@@ -166881,11 +166905,37 @@ var init_PacketStructure = __esmMin((() => {
 	};
 	PACKET.ZC.EMOTION_SUCCESS.size = 10;
 	PACKET.ZC.EMOTION_FAIL = function PACKET_ZC_EMOTION_FAIL(fp, end) {
-		this.GID = fp.readULong();
 		this.packID = fp.readUShort();
 		this.emoteID = fp.readUShort();
+		this.result = fp.readUChar();
 	};
-	PACKET.ZC.EMOTION_FAIL.size = 10;
+	PACKET.ZC.EMOTION_FAIL.size = 7;
+	PACKET.ZC.EMOTION_ACQUIRE = function PACKET_ZC_EMOTION_ACQUIRE(fp, end) {
+		this.packID = fp.readUShort();
+		this.hasExpireTime = fp.readUChar();
+		this.expireTime = fp.readULong();
+	};
+	PACKET.ZC.EMOTION_ACQUIRE.size = 9;
+	PACKET.ZC.EMOTION_PURCHASE_RESULT = function PACKET_ZC_EMOTION_PURCHASE_RESULT(fp, end) {
+		this.packID = fp.readUShort();
+		this.result = fp.readUChar();
+	};
+	PACKET.ZC.EMOTION_PURCHASE_RESULT.size = 5;
+	PACKET.ZC.EMOTION_LIST = function PACKET_ZC_EMOTION_LIST(fp, end) {
+		this.serverTime = fp.readLong();
+		this.timeZone = fp.readShort();
+		this.packList = (function() {
+			const count = (end - fp.tell()) / 7 | 0;
+			const out = new Array(count);
+			for (let i = 0; i < count; ++i) out[i] = {
+				packID: fp.readUShort(),
+				hasExpireTime: fp.readUChar(),
+				expireTime: fp.readULong()
+			};
+			return out;
+		})();
+	};
+	PACKET.ZC.EMOTION_LIST.size = -1;
 	PACKET.ZC.USER_COUNT = function PACKET_ZC_USER_COUNT(fp, end) {
 		this.count = fp.readLong();
 	};
@@ -209264,6 +209314,9 @@ var init_PacketRegister = __esmMin((() => {
 		192: PACKET.ZC.EMOTION,
 		3050: PACKET.ZC.EMOTION_SUCCESS,
 		3051: PACKET.ZC.EMOTION_FAIL,
+		3053: PACKET.ZC.EMOTION_ACQUIRE,
+		3054: PACKET.ZC.EMOTION_PURCHASE_RESULT,
+		3062: PACKET.ZC.EMOTION_LIST,
 		194: PACKET.ZC.USER_COUNT,
 		195: PACKET.ZC.SPRITE_CHANGE,
 		196: PACKET.ZC.SELECT_DEALTYPE,
@@ -213292,7 +213345,7 @@ function newEntry() {
 * @param {*} value
 * @param {?string} [charset] - null for the GRF's
 */
-function luaString$3(value, charset = null) {
+function luaString$4(value, charset = null) {
 	if (value === void 0 || value === null) return "";
 	return typeof value === "string" ? value : CodepageManager.decode(value, charset);
 }
@@ -213301,7 +213354,7 @@ function luaNumber$1(value) {
 	const number = Number(value);
 	return Number.isFinite(number) ? number : 0;
 }
-function loadFile$4(path) {
+function loadFile$5(path) {
 	return new Promise((resolve, reject) => Client.loadFile(path, resolve, reject));
 }
 /**
@@ -213314,7 +213367,7 @@ function trimTitle(title) {
 	const at = title.indexOf("#");
 	return at === -1 ? title : title.slice(0, at);
 }
-var IMAGE_AREA, TIP_IMAGE, INTERFACE_FOLDER, TIPBOX_FILES, TIPBOX_FUNCTIONS, textString, TipBoxManager, luaFunctions$1;
+var IMAGE_AREA, TIP_IMAGE, INTERFACE_FOLDER, TIPBOX_FILES, TIPBOX_FUNCTIONS, textString, TipBoxManager, luaFunctions$2;
 var init_TipBoxManager = __esmMin((() => {
 	init_Client();
 	init_CodepageManager();
@@ -213353,7 +213406,7 @@ var init_TipBoxManager = __esmMin((() => {
 		"AddPage",
 		"AddIsTag"
 	];
-	textString = (value) => luaString$3(value, TipBoxManager.textCharset);
+	textString = (value) => luaString$4(value, TipBoxManager.textCharset);
 	TipBoxManager = {
 		/** m_entries, by tip id (a std::map: walked in id order) */
 		entries: /* @__PURE__ */ new Map(),
@@ -213384,7 +213437,7 @@ var init_TipBoxManager = __esmMin((() => {
 		/** @type {Promise<boolean>|null} */
 		_loading: null
 	};
-	luaFunctions$1 = {
+	luaFunctions$2 = {
 		AddTip(...args) {
 			const [id, title, flag, bitmapName] = args.slice(-4);
 			if (luaNumber$1(id) === 0) return false;
@@ -213393,7 +213446,7 @@ var init_TipBoxManager = __esmMin((() => {
 			const entry = TipBoxManager.entry(tipId);
 			entry.title = textString(title);
 			entry.randomEligible = Math.trunc(luaNumber$1(flag)) === 1;
-			entry.bitmapName = luaString$3(bitmapName);
+			entry.bitmapName = luaString$4(bitmapName);
 			return true;
 		},
 		AddImgcoord(...args) {
@@ -213473,14 +213526,14 @@ var init_TipBoxManager = __esmMin((() => {
 		let name = null;
 		let buffer = null;
 		for (const path of TIPBOX_FILES) {
-			buffer = await loadFile$4(path).catch(() => null);
+			buffer = await loadFile$5(path).catch(() => null);
 			if (buffer) {
 				name = path.split("/").pop();
 				break;
 			}
 		}
 		if (!buffer) return false;
-		for (const fn of TIPBOX_FUNCTIONS) lua$1.ctx[fn] = luaFunctions$1[fn];
+		for (const fn of TIPBOX_FUNCTIONS) lua$1.ctx[fn] = luaFunctions$2[fn];
 		lua$1.mountFile(name, buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer);
 		try {
 			await lua$1.doFile(name);
@@ -213492,7 +213545,7 @@ var init_TipBoxManager = __esmMin((() => {
 			return nil
 		`);
 			if (message) {
-				console.error("[TipBox] error found :" + luaString$3(message));
+				console.error("[TipBox] error found :" + luaString$4(message));
 				return false;
 			}
 		} finally {
@@ -225478,7 +225531,7 @@ function itemName$2(itemId) {
 function currentMap() {
 	return PrivateAirship$1.normalize(MapRenderer.currentMap);
 }
-var MSG$1, FALLBACK, NYANGVINE_FRUIT, RESULT_MESSAGE, ITEM_ROW_HEIGHT, WINDOW_WIDTH, WINDOW_HEIGHT, BASE_ITEM_ROWS, PrivateAirship, _targetMap, _requests, PENDING_TIMEOUT, PrivateAirship_default;
+var MSG$1, FALLBACK, NYANGVINE_FRUIT$1, RESULT_MESSAGE, ITEM_ROW_HEIGHT, WINDOW_WIDTH, WINDOW_HEIGHT, BASE_ITEM_ROWS, PrivateAirship, _targetMap, _requests, PENDING_TIMEOUT, PrivateAirship_default;
 var init_PrivateAirship = __esmMin((() => {
 	init_DBManager();
 	init_PrivateAirship$3();
@@ -225520,7 +225573,7 @@ var init_PrivateAirship = __esmMin((() => {
 		[MSG$1.TRY_AGAIN]: "Please try again in a moment.",
 		[MSG$1.NYANGVINE_NO_REFUND]: "Used Nyangvine Fruits cannot be refunded."
 	};
-	NYANGVINE_FRUIT = 6909;
+	NYANGVINE_FRUIT$1 = 6909;
 	RESULT_MESSAGE = {
 		1: MSG$1.TRY_AGAIN,
 		2: MSG$1.NOT_ENOUGH_ITEM,
@@ -225646,7 +225699,7 @@ var init_PrivateAirship = __esmMin((() => {
 	*/
 	PrivateAirship.pay = function pay(itemId) {
 		if (isPending() || !_targetMap) return;
-		if (itemId === NYANGVINE_FRUIT) {
+		if (itemId === NYANGVINE_FRUIT$1) {
 			UIManager.showPromptBox(message$5(MSG$1.NYANGVINE_NO_REFUND), "ok", "cancel", () => PrivateAirship.sendRequest(itemId));
 			return;
 		}
@@ -233612,7 +233665,7 @@ function resetButton(element) {
 	element.replaceWith(copy);
 	return copy;
 }
-var MSI$20, AgencyRegister, _controls$1, _position$5, AgencyRegister_default;
+var MSI$20, AgencyRegister, _controls$1, _position$6, AgencyRegister_default;
 var init_AgencyRegister = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -233642,7 +233695,7 @@ var init_AgencyRegister = __esmMin((() => {
 	AgencyRegister = new GUIComponent("AgencyRegister", AgencyCommon_default + AgencyRegister_default$1);
 	AgencyRegister.render = () => AgencyRegister_default$2;
 	_controls$1 = null;
-	_position$5 = null;
+	_position$6 = null;
 	AgencyRegister.init = function init() {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyRegister");
@@ -233686,7 +233739,7 @@ var init_AgencyRegister = __esmMin((() => {
 	AgencyRegister.open = function open(info) {
 		if (this.__active) this.remove();
 		this.append();
-		this.ui.css(_position$5 || {
+		this.ui.css(_position$6 || {
 			left: 200,
 			top: 200
 		});
@@ -233768,7 +233821,7 @@ var init_AgencyRegister = __esmMin((() => {
 		return true;
 	};
 	AgencyRegister.onRemove = function onRemove() {
-		if (this.ui) _position$5 = {
+		if (this.ui) _position$6 = {
 			left: parseInt(this.ui.css("left"), 10),
 			top: parseInt(this.ui.css("top"), 10)
 		};
@@ -233787,7 +233840,7 @@ var init_AgencyApply$1 = __esmMin((() => {
 	AgencyApply_default$1 = "/*\r\n * UIApplyForPartyWnd: 220x190 on bg_agency_register, drawn by Paint.\r\n */\r\n#AgencyApply {\r\n	width: 220px;\r\n	height: 190px;\r\n}\r\n\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .leader {\r\n	top: 25px;\r\n}\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .levels {\r\n	top: 49px;\r\n}\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .purpose {\r\n	top: 73px;\r\n}\r\n#AgencyApply .jobLabel {\r\n	top: 97px;\r\n}\r\n#AgencyApply .memoLabel,\r\n#AgencyApply .memo {\r\n	top: 121px;\r\n}\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .jobLabel,\r\n#AgencyApply .memoLabel {\r\n	left: 10px;\r\n	width: 48px;\r\n}\r\n#AgencyApply .leader {\r\n	left: 60px;\r\n	width: 119px;\r\n}\r\n#AgencyApply .levels,\r\n#AgencyApply .purpose,\r\n#AgencyApply .memo {\r\n	left: 60px;\r\n	width: 156px;\r\n}\r\n#AgencyApply .role {\r\n	top: 95px;\r\n}\r\n#AgencyApply .role[data-role='0'] {\r\n	left: 60px;\r\n}\r\n#AgencyApply .role[data-role='1'] {\r\n	left: 78px;\r\n}\r\n#AgencyApply .role[data-role='2'] {\r\n	left: 96px;\r\n}\r\n#AgencyApply .role[data-role='3'] {\r\n	left: 114px;\r\n}\r\n\r\n#AgencyApply .basic {\r\n	top: 165px;\r\n}\r\n#AgencyApply .whisper {\r\n	left: 51px;\r\n}\r\n#AgencyApply .join {\r\n	left: 108px;\r\n}\r\n#AgencyApply .closebutton {\r\n	left: 173px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyApply.js
-var MSI$19, AgencyApply, _info, _position$4, AgencyApply_default;
+var MSI$19, AgencyApply, _info, _position$5, AgencyApply_default;
 var init_AgencyApply = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -233820,7 +233873,7 @@ var init_AgencyApply = __esmMin((() => {
 	AgencyApply = new GUIComponent("AgencyApply", AgencyCommon_default + AgencyApply_default$1);
 	AgencyApply.render = () => AgencyApply_default$2;
 	_info = null;
-	_position$4 = null;
+	_position$5 = null;
 	AgencyApply.init = function init() {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyApply");
@@ -233852,7 +233905,7 @@ var init_AgencyApply = __esmMin((() => {
 	AgencyApply.open = function open(info) {
 		if (!this.__active) {
 			this.append();
-			this.ui.css(_position$4 || {
+			this.ui.css(_position$5 || {
 				left: 200,
 				top: 200
 			});
@@ -233921,7 +233974,7 @@ var init_AgencyApply = __esmMin((() => {
 		return true;
 	};
 	AgencyApply.onRemove = function onRemove() {
-		if (this.ui) _position$4 = {
+		if (this.ui) _position$5 = {
 			left: parseInt(this.ui.css("left"), 10),
 			top: parseInt(this.ui.css("top"), 10)
 		};
@@ -234032,7 +234085,7 @@ function fillRow(row, info) {
 	text("note", info.memo);
 	row.repaint();
 }
-var MSI$18, WIDTH$14, HEIGHT$21, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$2, _own, _controls, _position$3, AdventurerAgency_default;
+var MSI$18, WIDTH$14, HEIGHT$21, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$2, _own, _controls, _position$4, AdventurerAgency_default;
 var init_AdventurerAgency = __esmMin((() => {
 	init_SessionStorage();
 	init_Renderer();
@@ -234072,7 +234125,7 @@ var init_AdventurerAgency = __esmMin((() => {
 	_rows$2 = [];
 	_own = null;
 	_controls = null;
-	_position$3 = null;
+	_position$4 = null;
 	AdventurerAgency.init = function init() {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AdventurerAgency");
@@ -234168,7 +234221,7 @@ var init_AdventurerAgency = __esmMin((() => {
 	AdventurerAgency.open = function open() {
 		if (this.__active) return;
 		this.append();
-		const position = _position$3 || {
+		const position = _position$4 || {
 			left: Math.floor((Renderer.width - WIDTH$14) / 2),
 			top: Math.floor((Renderer.height - HEIGHT$21) / 2)
 		};
@@ -234422,7 +234475,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		return true;
 	};
 	AdventurerAgency.onRemove = function onRemove() {
-		if (this.ui) _position$3 = {
+		if (this.ui) _position$4 = {
 			left: parseInt(this.ui.css("left"), 10),
 			top: parseInt(this.ui.css("top"), 10)
 		};
@@ -241355,13 +241408,13 @@ var init_HotkeyGuide$1 = __esmMin((() => {
 * @param {string} path - interface-relative
 * @param {function(string)} callback
 */
-function loadBitmap$4(path, callback) {
-	if (_bitmaps$4.has(path)) {
-		callback(_bitmaps$4.get(path));
+function loadBitmap$5(path, callback) {
+	if (_bitmaps$5.has(path)) {
+		callback(_bitmaps$5.get(path));
 		return;
 	}
 	Client.loadFile(DB.INTERFACE_PATH + path, (uri) => {
-		_bitmaps$4.set(path, uri);
+		_bitmaps$5.set(path, uri);
 		callback(uri);
 	});
 }
@@ -241389,7 +241442,7 @@ function keyLabel(text, place) {
 	}
 	return label;
 }
-var MSI$16, WIDTH$13, HEIGHT$20, SKINS, KEY_BITMAPS, message$3, HotkeyGuide, _entries$2, _bitmaps$4, HotkeyGuide_default;
+var MSI$16, WIDTH$13, HEIGHT$20, SKINS, KEY_BITMAPS, message$3, HotkeyGuide, _entries$2, _bitmaps$5, HotkeyGuide_default;
 var init_HotkeyGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -241440,7 +241493,7 @@ var init_HotkeyGuide = __esmMin((() => {
 	HotkeyGuide.render = () => HotkeyGuide_default$2;
 	HotkeyGuide.captureKeyEvents = true;
 	_entries$2 = [];
-	_bitmaps$4 = /* @__PURE__ */ new Map();
+	_bitmaps$5 = /* @__PURE__ */ new Map();
 	HotkeyGuide.init = function init() {
 		const root = this.getRoot();
 		const host = root.querySelector("#HotkeyGuide");
@@ -241451,12 +241504,12 @@ var init_HotkeyGuide = __esmMin((() => {
 				"mid",
 				"right"
 			].forEach((piece, index) => {
-				loadBitmap$4(`basic_interface/${names[index]}.bmp`, (uri) => {
+				loadBitmap$5(`basic_interface/${names[index]}.bmp`, (uri) => {
 					host.style.setProperty(`--${state}-${piece}`, `url(${uri})`);
 				});
 			});
 		});
-		KEY_BITMAPS.forEach((path) => loadBitmap$4(path, () => {}));
+		KEY_BITMAPS.forEach((path) => loadBitmap$5(path, () => {}));
 		const labels = root.querySelector(".labels");
 		Object.keys(LABELS$1).forEach((code) => {
 			const [, key, altKey] = LABELS$1[code];
@@ -241586,7 +241639,7 @@ var init_HotkeyGuide = __esmMin((() => {
 					div.style.top = `${piece.y}px`;
 					div.style.width = `${piece.width}px`;
 					div.style.height = `${place[5]}px`;
-					loadBitmap$4(piece.src, (uri) => {
+					loadBitmap$5(piece.src, (uri) => {
 						div.style.backgroundImage = `url(${uri})`;
 					});
 					lit.appendChild(div);
@@ -247650,22 +247703,22 @@ function trackedObjectives(info, record) {
 */
 function hitTestTab(y, selectedGroup, subCount, scrollPos) {
 	if (y < 0) return null;
-	const top = (selectedGroup + 1) * TAB$2.GROUP_HEIGHT;
-	const extent = Math.min(subCount, TAB$2.VISIBLE_SUBS) * TAB$2.SUB_HEIGHT;
+	const top = (selectedGroup + 1) * TAB$3.GROUP_HEIGHT;
+	const extent = Math.min(subCount, TAB$3.VISIBLE_SUBS) * TAB$3.SUB_HEIGHT;
 	if (y < top) return {
-		group: Math.trunc(y / TAB$2.GROUP_HEIGHT),
+		group: Math.trunc(y / TAB$3.GROUP_HEIGHT),
 		sub: -1
 	};
 	if (y > top && y < extent + top) return {
 		group: selectedGroup,
-		sub: Math.trunc((y - top) / TAB$2.SUB_HEIGHT) + scrollPos
+		sub: Math.trunc((y - top) / TAB$3.SUB_HEIGHT) + scrollPos
 	};
 	return {
-		group: Math.trunc((y - extent) / TAB$2.GROUP_HEIGHT),
+		group: Math.trunc((y - extent) / TAB$3.GROUP_HEIGHT),
 		sub: -1
 	};
 }
-var ACHIEVEMENT_TABS, TAB$2, LIST_MODE, PROGRESS, AchievementTable$1;
+var ACHIEVEMENT_TABS, TAB$3, LIST_MODE, PROGRESS, AchievementTable$1;
 var init_AchievementData = __esmMin((() => {
 	ACHIEVEMENT_TABS = [
 		{
@@ -247712,7 +247765,7 @@ var init_AchievementData = __esmMin((() => {
 			subs: []
 		}
 	];
-	TAB$2 = {
+	TAB$3 = {
 		WIDTH: 102,
 		GROUP_HEIGHT: 40,
 		SUB_HEIGHT: 26,
@@ -248089,13 +248142,13 @@ var init_Achievement$2 = __esmMin((() => {
 /**
 * A client bitmap as a data URI, from the interface folder (or a full path)
 */
-function loadBitmap$3(path, callback) {
-	if (_bitmaps$3[path] && _bitmaps$3[path].uri) {
-		callback(_bitmaps$3[path].uri, _bitmaps$3[path]);
+function loadBitmap$4(path, callback) {
+	if (_bitmaps$4[path] && _bitmaps$4[path].uri) {
+		callback(_bitmaps$4[path].uri, _bitmaps$4[path]);
 		return;
 	}
-	if (!_bitmaps$3[path]) {
-		_bitmaps$3[path] = {
+	if (!_bitmaps$4[path]) {
+		_bitmaps$4[path] = {
 			uri: null,
 			width: 0,
 			height: 0,
@@ -248103,7 +248156,7 @@ function loadBitmap$3(path, callback) {
 		};
 		const file = path.startsWith("data/") ? path : DB.INTERFACE_PATH + path;
 		Client.loadFile(file, (uri) => {
-			const entry = _bitmaps$3[path];
+			const entry = _bitmaps$4[path];
 			const image = new Image();
 			image.onload = () => {
 				entry.uri = uri;
@@ -248113,10 +248166,10 @@ function loadBitmap$3(path, callback) {
 			};
 			image.src = uri;
 		}, () => {
-			_bitmaps$3[path].waiting.length = 0;
+			_bitmaps$4[path].waiting.length = 0;
 		});
 	}
-	_bitmaps$3[path].waiting.push(callback);
+	_bitmaps$4[path].waiting.push(callback);
 }
 /** UIWindow::DrawBitmap */
 function bitmap(parent, path, x, y) {
@@ -248125,7 +248178,7 @@ function bitmap(parent, path, x, y) {
 	el.style.left = x + "px";
 	el.style.top = y + "px";
 	parent.appendChild(el);
-	loadBitmap$3(path, (uri, entry) => {
+	loadBitmap$4(path, (uri, entry) => {
 		el.style.backgroundImage = `url(${uri})`;
 		el.style.width = entry.width + "px";
 		el.style.height = entry.height + "px";
@@ -248204,7 +248257,7 @@ function gauge(parent, x, y, width, height, colors, value, maximum, label) {
 	el.addEventListener("mouseleave", hideButtonTooltip);
 	return el;
 }
-var MSI$15, COLOR$10, GAUGE_DEFAULT, GAUGE_BLUE, LIST, TV_LINE_HEIGHT, _bitmaps$3, AchievementComponent, Achievement, Achievement_default;
+var MSI$15, COLOR$10, GAUGE_DEFAULT, GAUGE_BLUE, LIST$1, TV_LINE_HEIGHT, _bitmaps$4, AchievementComponent, Achievement, Achievement_default;
 var init_Achievement$1 = __esmMin((() => {
 	init_GUIComponent();
 	init_UIManager();
@@ -248260,7 +248313,7 @@ var init_Achievement$1 = __esmMin((() => {
 		outer: "#FFFFFF",
 		inner: "#96A8DA"
 	};
-	LIST = {
+	LIST$1 = {
 		WIDTH: 320,
 		HEIGHT: 405,
 		ROWS: 5,
@@ -248268,7 +248321,7 @@ var init_Achievement$1 = __esmMin((() => {
 		SCROLL_WIDTH: 11
 	};
 	TV_LINE_HEIGHT = 18;
-	_bitmaps$3 = {};
+	_bitmaps$4 = {};
 	AchievementComponent = class extends GUIComponent {
 		constructor() {
 			super("Achievement", Achievement_default$1);
@@ -248306,14 +248359,14 @@ var init_Achievement$1 = __esmMin((() => {
 				event.preventDefault();
 				this.scrollTab("line", event.deltaY > 0 ? 1 : -1);
 			});
-			attachSwipeScroll(tab, TAB$2.SUB_HEIGHT, (rows) => this.scrollTab("line", rows));
+			attachSwipeScroll(tab, TAB$3.SUB_HEIGHT, (rows) => this.scrollTab("line", rows));
 			const list = root.querySelector(".list");
 			list.addEventListener("mousedown", (event) => this.onListDown(event));
 			list.addEventListener("wheel", (event) => {
 				event.preventDefault();
-				if (this.ids.length > LIST.ROWS) this.scrollList("line", event.deltaY > 0 ? 3 : -3);
+				if (this.ids.length > LIST$1.ROWS) this.scrollList("line", event.deltaY > 0 ? 3 : -3);
 			});
-			attachSwipeScroll(list, LIST.ROW_HEIGHT, (rows) => this.ids.length > LIST.ROWS ? this.scrollList("line", rows) : 0);
+			attachSwipeScroll(list, LIST$1.ROW_HEIGHT, (rows) => this.ids.length > LIST$1.ROWS ? this.scrollList("line", rows) : 0);
 		}
 		onAppend() {
 			this._host.style.left = Math.trunc((Renderer.width - 750) / 2) + "px";
@@ -248415,9 +248468,9 @@ var init_Achievement$1 = __esmMin((() => {
 			}
 			if (index === -1) index = this.ids.length;
 			this.selectedIndex = index;
-			if (index < LIST.ROWS) this.firstRow = 0;
+			if (index < LIST$1.ROWS) this.firstRow = 0;
 			else {
-				const limit = Math.max(0, this.ids.length - LIST.ROWS);
+				const limit = Math.max(0, this.ids.length - LIST$1.ROWS);
 				this.firstRow = Math.min(index, limit);
 			}
 			this.listScroll.setPosition(this.firstRow);
@@ -248454,7 +248507,7 @@ var init_Achievement$1 = __esmMin((() => {
 					radio.className = "radio";
 					radio.style.left = "150px";
 					radio.style.top = 10 + index * 15 + "px";
-					loadBitmap$3(index === this.mode ? "radiobtn_on.bmp" : "radiobtn_off.bmp", (uri) => {
+					loadBitmap$4(index === this.mode ? "radiobtn_on.bmp" : "radiobtn_off.bmp", (uri) => {
 						radio.style.backgroundImage = `url(${uri})`;
 					});
 					radio.addEventListener("mousedown", (event) => {
@@ -248496,18 +248549,18 @@ var init_Achievement$1 = __esmMin((() => {
 			const tab = this.getRoot().querySelector(".tab");
 			if (!this.tabScrollBar) this.tabScrollBar = createAchScrollBar(tab, (kind, value) => this.scrollTab(kind, value));
 			const count = ACHIEVEMENT_TABS[this.group].subs.length;
-			const overflow = Math.max(0, count - TAB$2.VISIBLE_SUBS);
+			const overflow = Math.max(0, count - TAB$3.VISIBLE_SUBS);
 			this.tabScroll = Math.min(Math.max(this.tabScroll, 0), overflow);
-			this.tabScrollBar.place(0, (this.group + 1) * TAB$2.GROUP_HEIGHT, TAB$2.VISIBLE_SUBS * TAB$2.SUB_HEIGHT);
-			this.tabScrollBar.setRange(overflow, TAB$2.VISIBLE_SUBS, count);
+			this.tabScrollBar.place(0, (this.group + 1) * TAB$3.GROUP_HEIGHT, TAB$3.VISIBLE_SUBS * TAB$3.SUB_HEIGHT);
+			this.tabScrollBar.setRange(overflow, TAB$3.VISIBLE_SUBS, count);
 			this.tabScrollBar.setPosition(overflow ? this.tabScroll : 0);
 		}
 		/** UIAchTab::SendMsg(UM_SCROLLVERT...) */
 		scrollTab(kind, value) {
-			if (ACHIEVEMENT_TABS[this.group].subs.length <= TAB$2.VISIBLE_SUBS) return 0;
+			if (ACHIEVEMENT_TABS[this.group].subs.length <= TAB$3.VISIBLE_SUBS) return 0;
 			const previous = this.tabScroll;
-			if (kind === "pageUp") this.tabScroll = previous - TAB$2.VISIBLE_SUBS + 1;
-			else this.tabScroll = previous + (kind === "pageDown" ? TAB$2.VISIBLE_SUBS - 1 : value);
+			if (kind === "pageUp") this.tabScroll = previous - TAB$3.VISIBLE_SUBS + 1;
+			else this.tabScroll = previous + (kind === "pageDown" ? TAB$3.VISIBLE_SUBS - 1 : value);
 			this.updateTabScroll();
 			if (previous !== this.tabScroll) this.paintTab();
 			return this.tabScroll - previous;
@@ -248519,12 +248572,12 @@ var init_Achievement$1 = __esmMin((() => {
 			const layer = document.createElement("div");
 			tab.insertBefore(layer, tab.firstChild);
 			bitmap(layer, "achievement_re/bg_tab.bmp", 0, 0);
-			const subsShown = Math.min(ACHIEVEMENT_TABS[this.group].subs.length, TAB$2.VISIBLE_SUBS) * TAB$2.SUB_HEIGHT;
+			const subsShown = Math.min(ACHIEVEMENT_TABS[this.group].subs.length, TAB$3.VISIBLE_SUBS) * TAB$3.SUB_HEIGHT;
 			ACHIEVEMENT_TABS.forEach((entry, group) => {
-				let y = TAB$2.GROUP_HEIGHT * group;
+				let y = TAB$3.GROUP_HEIGHT * group;
 				if (group > this.group) y += subsShown;
 				const name = DB.getMessage(entry.msg);
-				const textY = y + Math.trunc((TAB$2.GROUP_HEIGHT - 14) / 2);
+				const textY = y + Math.trunc((TAB$3.GROUP_HEIGHT - 14) / 2);
 				if (group === this.group) {
 					bitmap(layer, "achievement_re/tab_press.bmp", 0, y);
 					text$3(layer, 11, textY, name, {
@@ -248533,9 +248586,9 @@ var init_Achievement$1 = __esmMin((() => {
 					});
 					entry.subs.forEach((msg, index) => {
 						const row = index - this.tabScroll;
-						if (row < 0 || row >= TAB$2.VISIBLE_SUBS) return;
-						const subY = (group + 1) * TAB$2.GROUP_HEIGHT + TAB$2.SUB_HEIGHT * row;
-						const subTextY = subY + Math.trunc((TAB$2.SUB_HEIGHT - 14) / 2);
+						if (row < 0 || row >= TAB$3.VISIBLE_SUBS) return;
+						const subY = (group + 1) * TAB$3.GROUP_HEIGHT + TAB$3.SUB_HEIGHT * row;
+						const subTextY = subY + Math.trunc((TAB$3.SUB_HEIGHT - 14) / 2);
 						if (index === this.sub) {
 							bitmap(layer, "achievement_re/tab_sub_press.bmp", 0, subY);
 							bitmap(layer, "achievement_re/tab_subarrow.bmp", 12, subY + 7);
@@ -248564,7 +248617,7 @@ var init_Achievement$1 = __esmMin((() => {
 		}
 		tabHit(event) {
 			const { x, y } = this.tabPoint(event);
-			if (x < 0 || x > TAB$2.WIDTH) return null;
+			if (x < 0 || x > TAB$3.WIDTH) return null;
 			const hit = hitTestTab(y, this.group, ACHIEVEMENT_TABS[this.group].subs.length, this.tabScroll);
 			if (!hit || hit.group >= ACHIEVEMENT_TABS.length) return null;
 			return hit;
@@ -248595,18 +248648,18 @@ var init_Achievement$1 = __esmMin((() => {
 			const list = this.getRoot().querySelector(".list");
 			if (!this.listScroll) {
 				this.listScroll = createAchScrollBar(list, (kind, value) => this.scrollList(kind, value));
-				this.listScroll.place(LIST.WIDTH - LIST.SCROLL_WIDTH, 0, LIST.HEIGHT);
+				this.listScroll.place(LIST$1.WIDTH - LIST$1.SCROLL_WIDTH, 0, LIST$1.HEIGHT);
 			}
-			const overflow = Math.max(0, this.ids.length - LIST.ROWS);
+			const overflow = Math.max(0, this.ids.length - LIST$1.ROWS);
 			this.firstRow = Math.min(Math.max(this.firstRow, 0), overflow);
-			this.listScroll.setRange(overflow, LIST.ROWS, this.ids.length);
+			this.listScroll.setRange(overflow, LIST$1.ROWS, this.ids.length);
 			this.listScroll.setPosition(this.firstRow);
 		}
 		/** UIAchListWnd::SendMsg(UM_SCROLLVERT...) */
 		scrollList(kind, value) {
 			const previous = this.firstRow;
-			if (kind === "pageUp") this.firstRow = previous - LIST.ROWS + 1;
-			else this.firstRow = previous + (kind === "pageDown" ? LIST.ROWS - 1 : value);
+			if (kind === "pageUp") this.firstRow = previous - LIST$1.ROWS + 1;
+			else this.firstRow = previous + (kind === "pageDown" ? LIST$1.ROWS - 1 : value);
 			this.updateListScroll();
 			if (previous !== this.firstRow) this.paintList();
 			return this.firstRow - previous;
@@ -248620,14 +248673,14 @@ var init_Achievement$1 = __esmMin((() => {
 			bitmap(layer, "achievement_re/bg_list.bmp", 0, 0);
 			const table = this.getTable();
 			const records = this.records();
-			for (let row = 0; row < LIST.ROWS; row++) {
+			for (let row = 0; row < LIST$1.ROWS; row++) {
 				const index = this.firstRow + row;
 				if (index >= this.ids.length) continue;
 				const id = this.ids[index];
 				const info = table.get(id);
 				if (!info) continue;
 				const record = findRecord(records, id);
-				const y = LIST.ROW_HEIGHT * row;
+				const y = LIST$1.ROW_HEIGHT * row;
 				const completed = record.completed === 1;
 				const pressed = this.selectedIndex === index;
 				bitmap(layer, `achievement_re/list_${completed ? "complete_" : ""}${pressed ? "press" : "out"}.bmp`, 0, y);
@@ -248655,13 +248708,13 @@ var init_Achievement$1 = __esmMin((() => {
 					});
 				}
 			}
-			for (let row = 0; row < LIST.ROWS; row++) {
+			for (let row = 0; row < LIST$1.ROWS; row++) {
 				const index = this.firstRow + row;
 				if (index >= this.ids.length) continue;
 				const button = document.createElement("div");
 				button.className = "pin-button";
 				button.style.left = "5px";
-				button.style.top = LIST.ROW_HEIGHT * row + 5 + "px";
+				button.style.top = LIST$1.ROW_HEIGHT * row + 5 + "px";
 				button.addEventListener("mousedown", (event) => event.stopPropagation());
 				button.addEventListener("click", () => this.toggleTracking(this.ids[index]));
 				layer.appendChild(button);
@@ -248687,8 +248740,8 @@ var init_Achievement$1 = __esmMin((() => {
 			const rect = this.getRoot().querySelector(".list").getBoundingClientRect();
 			const x = event.clientX - rect.left;
 			const y = event.clientY - rect.top;
-			if (x < 0 || x > LIST.WIDTH - LIST.SCROLL_WIDTH) return;
-			const index = this.firstRow + Math.trunc(y / LIST.ROW_HEIGHT);
+			if (x < 0 || x > LIST$1.WIDTH - LIST$1.SCROLL_WIDTH) return;
+			const index = this.firstRow + Math.trunc(y / LIST$1.ROW_HEIGHT);
 			if (index >= this.ids.length) return;
 			this.selectedIndex = index;
 			this.viewId = this.ids[index];
@@ -253020,7 +253073,7 @@ function sessionState() {
 		}
 	};
 }
-var SIZE$5, EntryQueue, _queues$1, _position$2, EntryQueue_default;
+var SIZE$5, EntryQueue, _queues$1, _position$3, EntryQueue_default;
 var init_EntryQueue$1 = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -253059,7 +253112,7 @@ var init_EntryQueue$1 = __esmMin((() => {
 	<ui-button class="apply" data-type="4" bg="battle_field/apply_guild.bmp" hover="battle_field/apply_guild_a.bmp" down="battle_field/apply_guild_b.bmp"></ui-button>
 	<ui-button class="help" bg="battle_field/btn_help.bmp" hover="battle_field/btn_help_a.bmp" down="battle_field/btn_help_b.bmp"></ui-button>`);
 	_queues$1 = [];
-	_position$2 = null;
+	_position$3 = null;
 	EntryQueue.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
@@ -253092,7 +253145,7 @@ var init_EntryQueue$1 = __esmMin((() => {
 	EntryQueue.onAppend = function onAppend() {
 		const width = SIZE$5.width;
 		const height = SIZE$5.height;
-		const position = _position$2 && _position$2.left >= 0 && _position$2.top >= 0 && _position$2.left <= window.innerWidth - width && _position$2.top <= window.innerHeight - height ? _position$2 : {
+		const position = _position$3 && _position$3.left >= 0 && _position$3.top >= 0 && _position$3.left <= window.innerWidth - width && _position$3.top <= window.innerHeight - height ? _position$3 : {
 			left: 350,
 			top: 150
 		};
@@ -253172,7 +253225,7 @@ var init_EntryQueue$1 = __esmMin((() => {
 		return true;
 	};
 	EntryQueue.onRemove = function onRemove() {
-		if (this._host) _position$2 = {
+		if (this._host) _position$3 = {
 			left: parseInt(this._host.style.left, 10),
 			top: parseInt(this._host.style.top, 10)
 		};
@@ -253210,15 +253263,15 @@ function msg$4([id, defaultText]) {
 * @param {string} path - under data/
 * @return {Promise<{uri: string, width: number, height: number}|null>}
 */
-function loadBitmap$2(path) {
+function loadBitmap$3(path) {
 	if (_bitmapsGeneration !== TipBoxManager.generation) {
-		_bitmaps$2.clear();
+		_bitmaps$3.clear();
 		_bitmapsGeneration = TipBoxManager.generation;
 	}
-	if (_bitmaps$2.has(path)) return Promise.resolve(_bitmaps$2.get(path));
+	if (_bitmaps$3.has(path)) return Promise.resolve(_bitmaps$3.get(path));
 	return new Promise((resolve) => {
 		const done = (value) => {
-			_bitmaps$2.set(path, value);
+			_bitmaps$3.set(path, value);
 			resolve(value);
 		};
 		Client.loadFile(path, (uri) => {
@@ -253239,7 +253292,7 @@ function loadBitmap$2(path) {
 }
 /** A bitmap under the interface folder */
 function loadInterface$1(path) {
-	return loadBitmap$2(DB.INTERFACE_PATH + path);
+	return loadBitmap$3(DB.INTERFACE_PATH + path);
 }
 /** A tip's bitmap: its name is under texture\, from 유저인터페이스\ on */
 function textureFile$1(name) {
@@ -253325,7 +253378,7 @@ function loadPicture() {
 		drawPicture();
 		return;
 	}
-	loadBitmap$2(textureFile$1(path)).then((bitmap) => {
+	loadBitmap$3(textureFile$1(path)).then((bitmap) => {
 		if (TipBoxManager.currentEntry.bitmapName !== name) return;
 		TipBoxManager.layoutImage(() => bitmap && {
 			width: bitmap.width,
@@ -253486,7 +253539,7 @@ function drawEffects() {
 		}
 		img.style.left = `${Math.trunc(x)}px`;
 		img.style.top = `${Math.trunc(y)}px`;
-		const bitmap = _bitmaps$2.get(DB.INTERFACE_PATH + path);
+		const bitmap = _bitmaps$3.get(DB.INTERFACE_PATH + path);
 		if (bitmap) {
 			if (img.dataset.path !== path) {
 				img.dataset.path = path;
@@ -253527,7 +253580,7 @@ function drawResultSelection() {
 		row.classList.toggle("selected", Number(row.dataset.index) === _selectedResult);
 	});
 }
-var MSI$13, WIDTH$12, HEIGHT$19, TITLE_WRAP, TipBox, _preferences$31, _startupChecked, _bitmaps$2, _bitmapsGeneration, _root$15, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
+var MSI$13, WIDTH$12, HEIGHT$19, TITLE_WRAP, TipBox, _preferences$31, _startupChecked, _bitmaps$3, _bitmapsGeneration, _root$15, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
 var init_TipBox = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -253556,7 +253609,7 @@ var init_TipBox = __esmMin((() => {
 	TipBox.render = () => TipBox_default$2;
 	_preferences$31 = Preferences.get("TipBox", { showAtStartup: true }, 1);
 	_startupChecked = false;
-	_bitmaps$2 = /* @__PURE__ */ new Map();
+	_bitmaps$3 = /* @__PURE__ */ new Map();
 	_bitmapsGeneration = 0;
 	_root$15 = null;
 	_searching = false;
@@ -255818,18 +255871,18 @@ var init_JobCodeForItem = __esmMin((() => {
 * @param {?string} [charset] - null for the GRF's (file names)
 * @return {string}
 */
-function luaString$2(value, charset = null) {
+function luaString$3(value, charset = null) {
 	if (value === void 0 || value === null) return "";
 	return typeof value === "string" ? value : CodepageManager.decode(value, charset);
 }
 /** lua_tonumber, truncated as the client casts it */
-function luaInt$1(value) {
+function luaInt$2(value) {
 	const number = Number(value);
 	return Number.isFinite(number) ? Math.trunc(number) : 0;
 }
 /** lua_tonumber(...) != 0 */
 function luaFlag(value) {
-	return luaInt$1(value) !== 0;
+	return luaInt$2(value) !== 0;
 }
 /** std::map<int, T>::try_emplace on a JS Map: the first one stays */
 function tryEmplace(map, key, value) {
@@ -255853,7 +255906,7 @@ function findHolder(menus, id) {
 	for (const [, inner] of sortedEntries(menus)) if (inner.has(id)) return inner;
 	return null;
 }
-function newTables() {
+function newTables$1() {
 	return {
 		/** m_intros: the tabs, by type */
 		intros: /* @__PURE__ */ new Map(),
@@ -255922,10 +255975,10 @@ function entriesOf(type) {
 	const tables = AdventureGuideManager.tables;
 	return type === GUIDE.ITEM ? tables.itemEntries : type === GUIDE.EQUIPMENT ? tables.equipmentEntries : null;
 }
-function loadFile$3(path) {
+function loadFile$4(path) {
 	return new Promise((resolve) => Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null)));
 }
-async function createVm$5() {
+async function createVm$6() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -255950,7 +256003,7 @@ async function readJobCodes(vm, files, tables) {
 	const ids = /* @__PURE__ */ new Set();
 	for (const menus of [tables.itemEntries, tables.equipmentEntries]) menus.forEach((rows) => rows.forEach((entry, id) => ids.add(id)));
 	const list = Array.from(ids);
-	const values = luaString$2(await vm.doString(`
+	const values = luaString$3(await vm.doString(`
 		local ids, out = { ${list.join(",")} }, {}
 		for i, id in ipairs(ids) do
 			out[i] = tonumber((GetEquipJob(id))) or 0
@@ -255971,7 +256024,7 @@ function contentsOf(tables, type) {
 	}
 	return null;
 }
-var GUIDE, GUIDE_FILES, GUIDE_FOLDER, JOB_LIST_FILES, AdventureGuideManager, text$2, GOOD, luaFunctions;
+var GUIDE, GUIDE_FILES, GUIDE_FOLDER, JOB_LIST_FILES, AdventureGuideManager, text$2, GOOD, luaFunctions$1;
 var init_AdventureGuideManager = __esmMin((() => {
 	init_Client();
 	init_CodepageManager();
@@ -255999,24 +256052,24 @@ var init_AdventureGuideManager = __esmMin((() => {
 	GUIDE_FOLDER = "data/luafiles514/lua files/AdventureGuide/";
 	JOB_LIST_FILES = ["AvailableJobList_F.lub", "AvailableJobList.lub"];
 	AdventureGuideManager = {
-		tables: newTables(),
+		tables: newTables$1(),
 		/** The text's codepage, while loading */
 		textCharset: null,
 		loaded: false,
 		/** @type {Promise<boolean>|null} */
 		_loading: null
 	};
-	text$2 = (value) => luaString$2(value, AdventureGuideManager.textCharset);
+	text$2 = (value) => luaString$3(value, AdventureGuideManager.textCharset);
 	GOOD = true;
-	luaFunctions = {
+	luaFunctions$1 = {
 		InsertIntro(...args) {
 			const [id, name, image, label] = args.slice(-4);
-			AdventureGuideManager.tables.introPage.title = luaString$2(image);
-			return insertGuideMenu(GUIDE.INTRO, luaInt$1(id), text$2(name), text$2(label));
+			AdventureGuideManager.tables.introPage.title = luaString$3(image);
+			return insertGuideMenu(GUIDE.INTRO, luaInt$2(id), text$2(name), text$2(label));
 		},
 		InsertIntroContents(...args) {
 			const [id, title, desc] = args.slice(-3);
-			tryEmplace(AdventureGuideManager.tables.introPage.texts, luaInt$1(id), {
+			tryEmplace(AdventureGuideManager.tables.introPage.texts, luaInt$2(id), {
 				first: text$2(title),
 				second: text$2(desc)
 			});
@@ -256024,31 +256077,31 @@ var init_AdventureGuideManager = __esmMin((() => {
 		},
 		InsertEpisode(...args) {
 			const [id, name, label] = args.slice(-3);
-			return insertGuideMenu(GUIDE.EPISODE, luaInt$1(id), text$2(name), text$2(label));
+			return insertGuideMenu(GUIDE.EPISODE, luaInt$2(id), text$2(name), text$2(label));
 		},
 		InsertEpisodeSubMenu(...args) {
 			const [id, minLevel, maxLevel, questId, label] = args.slice(-5);
-			return insertSubMenu(GUIDE.EPISODE, luaInt$1(id), luaInt$1(minLevel), luaInt$1(maxLevel), luaInt$1(questId), text$2(label));
+			return insertSubMenu(GUIDE.EPISODE, luaInt$2(id), luaInt$2(minLevel), luaInt$2(maxLevel), luaInt$2(questId), text$2(label));
 		},
 		InsertEpisodeContents(...args) {
 			const [id, menu, minLevel, maxLevel, questId, flag, first, second] = args.slice(-8);
-			tryEmplace(mapped(AdventureGuideManager.tables.episodeContents, luaInt$1(menu)), luaInt$1(id), newContents(luaInt$1(minLevel), luaInt$1(maxLevel), luaInt$1(questId), luaFlag(flag), text$2(first), text$2(second)));
+			tryEmplace(mapped(AdventureGuideManager.tables.episodeContents, luaInt$2(menu)), luaInt$2(id), newContents(luaInt$2(minLevel), luaInt$2(maxLevel), luaInt$2(questId), luaFlag(flag), text$2(first), text$2(second)));
 			return GOOD;
 		},
 		InsertEpisodeReward(...args) {
 			const [id, value] = args.slice(-2);
-			return insertReward(AdventureGuideManager.tables.episodeContents, luaInt$1(id), text$2(value));
+			return insertReward(AdventureGuideManager.tables.episodeContents, luaInt$2(id), text$2(value));
 		},
 		InsertMonster(...args) {
 			const [id, name, label] = args.slice(-3);
-			return insertGuideMenu(GUIDE.MONSTER, luaInt$1(id), text$2(name), text$2(label));
+			return insertGuideMenu(GUIDE.MONSTER, luaInt$2(id), text$2(name), text$2(label));
 		},
 		InsertMonsterContents(...args) {
 			const [name, minLevel, maxLevel] = args.slice(-3);
 			AdventureGuideManager.tables.episodes.push({
-				name: luaString$2(name),
-				minLevel: luaInt$1(minLevel),
-				maxLevel: luaInt$1(maxLevel),
+				name: luaString$3(name),
+				minLevel: luaInt$2(minLevel),
+				maxLevel: luaInt$2(maxLevel),
 				values: []
 			});
 			return GOOD;
@@ -256058,71 +256111,71 @@ var init_AdventureGuideManager = __esmMin((() => {
 			const episodes = AdventureGuideManager.tables.episodes;
 			if (!episodes.length) return failed("Contents Empty");
 			const last = episodes[episodes.length - 1];
-			if (luaString$2(name) !== last.name) return failed(`[${luaString$2(name)}] cannot be find`);
+			if (luaString$3(name) !== last.name) return failed(`[${luaString$3(name)}] cannot be find`);
 			last.values.push(text$2(value));
 			return GOOD;
 		},
 		InsertQuest(...args) {
 			const [id, name, label] = args.slice(-3);
-			return insertGuideMenu(GUIDE.QUEST, luaInt$1(id), text$2(name), text$2(label));
+			return insertGuideMenu(GUIDE.QUEST, luaInt$2(id), text$2(name), text$2(label));
 		},
 		InsertQuestSubMenu(...args) {
 			const [id, minLevel, maxLevel, label] = args.slice(-4);
-			return insertSubMenu(GUIDE.QUEST, luaInt$1(id), luaInt$1(minLevel), luaInt$1(maxLevel), 0, text$2(label));
+			return insertSubMenu(GUIDE.QUEST, luaInt$2(id), luaInt$2(minLevel), luaInt$2(maxLevel), 0, text$2(label));
 		},
 		InsertQuestContents(...args) {
 			const [id, menu, minLevel, maxLevel, flag, first, second] = args.slice(-7);
-			tryEmplace(mapped(AdventureGuideManager.tables.questContents, luaInt$1(menu)), luaInt$1(id), newContents(luaInt$1(minLevel), luaInt$1(maxLevel), 0, luaFlag(flag), text$2(first), text$2(second)));
+			tryEmplace(mapped(AdventureGuideManager.tables.questContents, luaInt$2(menu)), luaInt$2(id), newContents(luaInt$2(minLevel), luaInt$2(maxLevel), 0, luaFlag(flag), text$2(first), text$2(second)));
 			return GOOD;
 		},
 		InsertQuestReward(...args) {
 			const [id, value] = args.slice(-2);
-			return insertReward(AdventureGuideManager.tables.questContents, luaInt$1(id), text$2(value));
+			return insertReward(AdventureGuideManager.tables.questContents, luaInt$2(id), text$2(value));
 		},
 		InsertDungeon(...args) {
 			const [id, name, label] = args.slice(-3);
-			return insertGuideMenu(GUIDE.DUNGEON, luaInt$1(id), text$2(name), text$2(label));
+			return insertGuideMenu(GUIDE.DUNGEON, luaInt$2(id), text$2(name), text$2(label));
 		},
 		InsertDungeonSubMenu(...args) {
 			const [id, minLevel, maxLevel, label] = args.slice(-4);
-			return insertSubMenu(GUIDE.DUNGEON, luaInt$1(id), luaInt$1(minLevel), luaInt$1(maxLevel), 0, text$2(label));
+			return insertSubMenu(GUIDE.DUNGEON, luaInt$2(id), luaInt$2(minLevel), luaInt$2(maxLevel), 0, text$2(label));
 		},
 		InsertDungeonContents(...args) {
 			const [id, menu, minLevel, maxLevel, flag, first, second] = args.slice(-7);
-			tryEmplace(mapped(AdventureGuideManager.tables.dungeonContents, luaInt$1(menu)), luaInt$1(id), newContents(luaInt$1(minLevel), luaInt$1(maxLevel), 0, luaFlag(flag), text$2(first), text$2(second)));
+			tryEmplace(mapped(AdventureGuideManager.tables.dungeonContents, luaInt$2(menu)), luaInt$2(id), newContents(luaInt$2(minLevel), luaInt$2(maxLevel), 0, luaFlag(flag), text$2(first), text$2(second)));
 			return GOOD;
 		},
 		InsertDungeonReward(...args) {
 			const [id, value] = args.slice(-2);
-			return insertReward(AdventureGuideManager.tables.dungeonContents, luaInt$1(id), text$2(value));
+			return insertReward(AdventureGuideManager.tables.dungeonContents, luaInt$2(id), text$2(value));
 		}
 	};
 	/** InsertWeapon* and InsertArmor*: the same, for types 5 and 6 */
 	for (const [prefix, type] of [["Weapon", GUIDE.ITEM], ["Armor", GUIDE.EQUIPMENT]]) {
-		luaFunctions["Insert" + prefix] = (...args) => {
+		luaFunctions$1["Insert" + prefix] = (...args) => {
 			const [id, name, label] = args.slice(-3);
-			return insertGuideMenu(type, luaInt$1(id), text$2(name), text$2(label));
+			return insertGuideMenu(type, luaInt$2(id), text$2(name), text$2(label));
 		};
-		luaFunctions["Insert" + prefix + "SubMenu"] = (...args) => {
+		luaFunctions$1["Insert" + prefix + "SubMenu"] = (...args) => {
 			const [id, minLevel, maxLevel, label] = args.slice(-4);
-			return insertSubMenu(type, luaInt$1(id), luaInt$1(minLevel), luaInt$1(maxLevel), 0, text$2(label));
+			return insertSubMenu(type, luaInt$2(id), luaInt$2(minLevel), luaInt$2(maxLevel), 0, text$2(label));
 		};
-		luaFunctions["Insert" + prefix + "Contents"] = (...args) => {
+		luaFunctions$1["Insert" + prefix + "Contents"] = (...args) => {
 			const [id, menu, minLevel, maxLevel, refine, enchant, grade, mapInfo] = args.slice(-8);
-			tryEmplace(mapped(entriesOf(type), luaInt$1(menu)), luaInt$1(id), {
+			tryEmplace(mapped(entriesOf(type), luaInt$2(menu)), luaInt$2(id), {
 				firstFlag: luaFlag(refine),
 				secondFlag: luaFlag(enchant),
 				thirdFlag: luaFlag(grade),
-				minLevel: luaInt$1(minLevel),
-				maxLevel: luaInt$1(maxLevel),
+				minLevel: luaInt$2(minLevel),
+				maxLevel: luaInt$2(maxLevel),
 				text: text$2(mapInfo),
 				values: []
 			});
 			return GOOD;
 		};
-		luaFunctions["Insert" + prefix + "ObtainGuide"] = (...args) => {
+		luaFunctions$1["Insert" + prefix + "ObtainGuide"] = (...args) => {
 			const [id, value] = args.slice(-2);
-			return insertReward(entriesOf(type), luaInt$1(id), text$2(value));
+			return insertReward(entriesOf(type), luaInt$2(id), text$2(value));
 		};
 	}
 	/**
@@ -256144,13 +256197,13 @@ var init_AdventureGuideManager = __esmMin((() => {
 	};
 	AdventureGuideManager._run = async function run(vm, jobVm) {
 		const names = GUIDE_FILES.concat(JOB_LIST_FILES);
-		const loaded = await Promise.all(names.map((name) => loadFile$3(GUIDE_FOLDER + name)));
+		const loaded = await Promise.all(names.map((name) => loadFile$4(GUIDE_FOLDER + name)));
 		const files = loaded.slice(0, GUIDE_FILES.length);
 		const jobFiles = loaded.slice(GUIDE_FILES.length);
 		if (files.some((file) => !file)) return false;
-		vm = vm || await createVm$5();
-		this.tables = newTables();
-		for (const name in luaFunctions) vm.global.set(name, luaFunctions[name]);
+		vm = vm || await createVm$6();
+		this.tables = newTables$1();
+		for (const name in luaFunctions$1) vm.global.set(name, luaFunctions$1[name]);
 		const mounted = [];
 		try {
 			for (let i = 0; i < GUIDE_FILES.length; i++) {
@@ -256167,22 +256220,22 @@ var init_AdventureGuideManager = __esmMin((() => {
 			return nil
 		`);
 			if (message) {
-				console.error("[AdventureGuide] " + luaString$2(message));
-				this.tables = newTables();
+				console.error("[AdventureGuide] " + luaString$3(message));
+				this.tables = newTables$1();
 				return false;
 			}
 		} finally {
 			mounted.forEach((path) => vm.unmountFile(path));
 		}
 		this.tables.episodes.sort((a, b) => a.minLevel - b.minLevel);
-		if (jobFiles.every(Boolean)) this.tables.jobCodes = await readJobCodes(jobVm || await createVm$5(), jobFiles, this.tables);
+		if (jobFiles.every(Boolean)) this.tables.jobCodes = await readJobCodes(jobVm || await createVm$6(), jobFiles, this.tables);
 		return true;
 	};
 	/**
 	* Another server's client data
 	*/
 	AdventureGuideManager.reset = function reset() {
-		this.tables = newTables();
+		this.tables = newTables$1();
 		this.loaded = false;
 		this.textCharset = null;
 		this._loading = null;
@@ -256667,8 +256720,8 @@ function checkCharacter() {
 * @param {string} path - under data/
 * @return {Promise<?{uri: string, width: number, height: number}>}
 */
-function loadBitmap$1(path) {
-	if (!_bitmaps$1.has(path)) _bitmaps$1.set(path, new Promise((resolve) => {
+function loadBitmap$2(path) {
+	if (!_bitmaps$2.has(path)) _bitmaps$2.set(path, new Promise((resolve) => {
 		Client.loadFile(path, (uri) => {
 			if (typeof uri !== "string") {
 				resolve(null);
@@ -256684,11 +256737,11 @@ function loadBitmap$1(path) {
 			image.src = uri;
 		}, () => resolve(null));
 	}));
-	return _bitmaps$1.get(path);
+	return _bitmaps$2.get(path);
 }
 /** A bitmap under the interface folder */
 function loadInterface(path) {
-	return loadBitmap$1(DB.INTERFACE_PATH + path);
+	return loadBitmap$2(DB.INTERFACE_PATH + path);
 }
 /** An element's picture, from the interface folder */
 function paint$1(element, path) {
@@ -256878,7 +256931,7 @@ function createPages() {
 		height,
 		step
 	});
-	_lists$2.intro = createList$1(q(".intro .list"), {
+	_lists$3.intro = createList$1(q(".intro .list"), {
 		images: [
 			"AdventureGuide/list_1.bmp",
 			"AdventureGuide/list_1.bmp",
@@ -256898,7 +256951,7 @@ function createPages() {
 		`AdventureGuide/list_${n}_press.bmp`,
 		`AdventureGuide/list_${n}_over.bmp`
 	];
-	_lists$2.quest = createList$1(q(".quest .list"), {
+	_lists$3.quest = createList$1(q(".quest .list"), {
 		images: listImages(2),
 		rowHeight: 97,
 		itemWidth: 603,
@@ -256906,7 +256959,7 @@ function createPages() {
 		bind: bindQuestRow,
 		onSelect: (row) => selectTarget("quest", row._target)
 	});
-	_lists$2.monster = createList$1(q(".monster .list"), {
+	_lists$3.monster = createList$1(q(".monster .list"), {
 		images: listImages(3),
 		rowHeight: 128,
 		itemWidth: 603,
@@ -256914,7 +256967,7 @@ function createPages() {
 		bind: bindMonsterRow,
 		onSelect: (row) => selectTarget("monster", row._target)
 	});
-	_lists$2.item = createList$1(q(".item .list"), {
+	_lists$3.item = createList$1(q(".item .list"), {
 		images: listImages(3),
 		rowHeight: 128,
 		itemWidth: 603,
@@ -257233,13 +257286,13 @@ function loadPage(tab, id) {
 			if (tab.type === GUIDE.EPISODE) rows.forEach((row) => {
 				if (!_completedQuests.has(row.contents.questId)) _statusRequests.add(row.contents.questId);
 			});
-			_lists$2.quest.setData(rows);
+			_lists$3.quest.setData(rows);
 			if (tab.type === GUIDE.EPISODE) sendQuestStatusRequest();
 			hideButtons("quest");
 			break;
 		}
 		case "item":
-			_lists$2.item.setData(AdventureGuideManager.getEntryList(tab.type, id).map((row) => ({
+			_lists$3.item.setData(AdventureGuideManager.getEntryList(tab.type, id).map((row) => ({
 				...row,
 				type: tab.type
 			})));
@@ -257268,10 +257321,10 @@ function markQuest(questId) {
 		const sub = tab.subTabs.find((other) => other.questId === questId);
 		if (sub) sub.stamp.classList.add("shown");
 	}
-	const row = _lists$2.quest.rows().find((other) => other._questId === questId);
+	const row = _lists$3.quest.rows().find((other) => other._questId === questId);
 	if (row) row.querySelector(".stamp").classList.add("shown");
 }
-var MSI$12, WIDTH$11, HEIGHT$18, QUEST_STATUS_PACKETVER, QUEST_STATE, PAGE_OF_TYPE, COLOR$9, AdventureGuide, _completedQuests, _statusRequests, _questsOf, _bitmaps$1, _viewerObserver, _root$14, _tabs$2, _selectedTab, _tabScroll, _lists$2, _targets, _tabImages, AdventureGuide_default;
+var MSI$12, WIDTH$11, HEIGHT$18, QUEST_STATUS_PACKETVER, QUEST_STATE, PAGE_OF_TYPE, COLOR$9, AdventureGuide, _completedQuests, _statusRequests, _questsOf, _bitmaps$2, _viewerObserver, _root$14, _tabs$2, _selectedTab, _tabScroll, _lists$3, _targets, _tabImages, AdventureGuide_default;
 var init_AdventureGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -257332,13 +257385,13 @@ var init_AdventureGuide = __esmMin((() => {
 	_completedQuests = /* @__PURE__ */ new Set();
 	_statusRequests = /* @__PURE__ */ new Set();
 	_questsOf = null;
-	_bitmaps$1 = /* @__PURE__ */ new Map();
+	_bitmaps$2 = /* @__PURE__ */ new Map();
 	_viewerObserver = null;
 	_root$14 = null;
 	_tabs$2 = [];
 	_selectedTab = null;
 	_tabScroll = null;
-	_lists$2 = {};
+	_lists$3 = {};
 	_targets = {};
 	AdventureGuide.init = function init() {
 		_root$14 = this.getRoot();
@@ -257387,7 +257440,7 @@ var init_AdventureGuide = __esmMin((() => {
 		q(".titlebar .title").textContent = msg$3(MSI$12.ADVENTURE_GUIDE);
 		_root$14.querySelectorAll(".page .list").forEach((list) => list.innerHTML = "");
 		_root$14.querySelectorAll(".guide-scroll").forEach((bar) => bar.remove());
-		_lists$2 = {};
+		_lists$3 = {};
 		_targets = {};
 		createPages();
 		_tabScroll = createScrollBar(q(".tabs"), {
@@ -257407,14 +257460,14 @@ var init_AdventureGuide = __esmMin((() => {
 		};
 		fillCharacter();
 		const texts = AdventureGuideManager.getIntroTexts();
-		_lists$2.intro.setData(texts);
+		_lists$3.intro.setData(texts);
 		const news = AdventureGuideManager.tables.introPage.title;
 		const newsElement = q(".intro .news");
 		newsElement.style.backgroundImage = "";
-		if (news) loadBitmap$1(textureFile(news)).then((bitmap) => {
+		if (news) loadBitmap$2(textureFile(news)).then((bitmap) => {
 			newsElement.style.backgroundImage = bitmap ? `url(${bitmap.uri})` : "";
 		});
-		_lists$2.monster.setData(AdventureGuideManager.getEpisodeList(characterLevel()));
+		_lists$3.monster.setData(AdventureGuideManager.getEpisodeList(characterLevel()));
 		createTabs$1();
 	};
 	/**
@@ -257424,7 +257477,7 @@ var init_AdventureGuide = __esmMin((() => {
 		this.remove();
 	};
 	AdventureGuide.onRemove = function onRemove() {
-		Object.values(_lists$2).forEach((list) => list.clear());
+		Object.values(_lists$3).forEach((list) => list.clear());
 		_tabs$2 = [];
 		_selectedTab = null;
 	};
@@ -263437,10 +263490,10 @@ function luaNumber(value) {
 	const text = luaText$1(value).trim();
 	return text === "" ? NaN : Number(text);
 }
-function loadFile$2(path) {
+function loadFile$3(path) {
 	return new Promise((resolve) => Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null)));
 }
-async function createVm$4() {
+async function createVm$5() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -263509,7 +263562,7 @@ function wearableOf(item, mask) {
 		options
 	};
 }
-var LUA_FOLDER, LUA_FILES, PROPERTY_FUNCTIONS, STAT_VARIABLES, STAT_LAYOUT, KIND$1, VAR, GRADES, RUNE_EXPANSION, COSTUME_OR_SHADOW, LOCATION_INDEX, LOCATION_MASK, LUA_HELPERS, EquipmentPropertiesManager, SPECIAL_SLOT_MARKS;
+var LUA_FOLDER$1, LUA_FILES, PROPERTY_FUNCTIONS, STAT_VARIABLES, STAT_LAYOUT, KIND$1, VAR, GRADES, RUNE_EXPANSION, COSTUME_OR_SHADOW, LOCATION_INDEX, LOCATION_MASK, LUA_HELPERS, EquipmentPropertiesManager, SPECIAL_SLOT_MARKS;
 var init_EquipmentPropertiesManager = __esmMin((() => {
 	init_Client();
 	init_DBManager();
@@ -263518,7 +263571,7 @@ var init_EquipmentPropertiesManager = __esmMin((() => {
 	init_PropertyModel();
 	init_JobTables();
 	init_preload_helper();
-	LUA_FOLDER = "data/luafiles514/lua files/";
+	LUA_FOLDER$1 = "data/luafiles514/lua files/";
 	LUA_FILES = [
 		"EquipmentProperties/EquipmentProperties.lub",
 		"DataInfo/EnumVar.lub",
@@ -264624,11 +264677,11 @@ end
 	EquipmentPropertiesManager._load = async function _load(vm, generation) {
 		const files = [];
 		for (const path of LUA_FILES) {
-			const data = await loadFile$2(LUA_FOLDER + path);
+			const data = await loadFile$3(LUA_FOLDER$1 + path);
 			if (!data) return false;
 			files.push(data);
 		}
-		const lua = vm || await createVm$4();
+		const lua = vm || await createVm$5();
 		this._registerFunctions(lua);
 		for (let i = 0; i < files.length; ++i) {
 			const name = `equipmentproperties_${i}.lub`;
@@ -267917,7 +267970,7 @@ function drawTabFace(canvas, selected) {
 	ctx.fillRect(left, 2, 1, height - 4);
 	if (!selected) ctx.fillRect(right, 0, 1, height);
 }
-var MSI_EQUIPMENT_PROPERTIES_TAB0, TAB_LABELS, LIST_MARGIN, TAB_BORDER, TAB_SELECTED, TAB_NORMAL, EquipmentProperties, _tab$1, _height, _placed$1, EquipmentProperties_default;
+var MSI_EQUIPMENT_PROPERTIES_TAB0, TAB_LABELS, LIST_MARGIN, TAB_BORDER, TAB_SELECTED, TAB_NORMAL, EquipmentProperties, _tab$2, _height, _placed$1, EquipmentProperties_default;
 var init_EquipmentProperties = __esmMin((() => {
 	init_DBManager();
 	init_PacketVerManager();
@@ -267955,7 +268008,7 @@ var init_EquipmentProperties = __esmMin((() => {
 		charpage: () => DB.userCharpage
 	};
 	EquipmentProperties.render = () => EquipmentProperties_default$2;
-	_tab$1 = 0;
+	_tab$2 = 0;
 	_height = 308;
 	_placed$1 = false;
 	EquipmentProperties.init = function init() {
@@ -267989,7 +268042,7 @@ var init_EquipmentProperties = __esmMin((() => {
 		}
 		EquipmentPropertiesManager.setWindow(this);
 		this.resize(_height);
-		this.setTab(_tab$1, true);
+		this.setTab(_tab$2, true);
 	};
 	EquipmentProperties.onRemove = function onRemove() {
 		EquipmentPropertiesManager.setWindow(null);
@@ -268018,8 +268071,8 @@ var init_EquipmentProperties = __esmMin((() => {
 	* @param {boolean} [force] - redraw although the tab is the same
 	*/
 	EquipmentProperties.setTab = function setTab(tab, force) {
-		if (tab === _tab$1 && !force) return;
-		_tab$1 = tab;
+		if (tab === _tab$2 && !force) return;
+		_tab$2 = tab;
 		this.getRoot().querySelectorAll(".tab").forEach((button, id) => {
 			button.classList.toggle("selected", id === tab);
 			drawTabFace(button.querySelector(".face"), id === tab);
@@ -268035,7 +268088,7 @@ var init_EquipmentProperties = __esmMin((() => {
 			this.remove();
 			return;
 		}
-		const lines = EquipmentPropertiesManager.getDescriptions(_tab$1);
+		const lines = EquipmentPropertiesManager.getDescriptions(_tab$2);
 		const rows = this.getRoot().querySelector(".rows");
 		rows.textContent = "";
 		lines.forEach((text, index) => {
@@ -269241,7 +269294,7 @@ function fetchFile$2(path) {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$3() {
+async function createVm$4() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -269325,7 +269378,7 @@ function load$3() {
 	const generation = DB.generation;
 	_generation$6 = generation;
 	const loading = (async () => {
-		const vm = await createVm$3();
+		const vm = await createVm$4();
 		try {
 			vm.doStringSync(COLLECT);
 			await runFile(vm, PACKAGE_FILE, "main");
@@ -274314,7 +274367,7 @@ function plainText$1(html) {
 	template.innerHTML = html;
 	return template.content.textContent;
 }
-var MSI$9, GUILDSTORAGE_LOG, GuildStorageLog, _received, _lists$1, _category, _page$2, GuildStorageLog_default;
+var MSI$9, GUILDSTORAGE_LOG, GuildStorageLog, _received, _lists$2, _category, _page$2, GuildStorageLog_default;
 var init_GuildStorageLog = __esmMin((() => {
 	init_DBManager();
 	init_Renderer();
@@ -274342,7 +274395,7 @@ var init_GuildStorageLog = __esmMin((() => {
 	GuildStorageLog.render = () => GuildStorageLog_default$2;
 	GuildStorageLog.captureKeyEvents = true;
 	_received = [];
-	_lists$1 = [
+	_lists$2 = [
 		[],
 		[],
 		[]
@@ -274396,7 +274449,7 @@ var init_GuildStorageLog = __esmMin((() => {
 	* @param {Array<object>} logs
 	*/
 	GuildStorageLog.open = function open(logs) {
-		_lists$1 = splitLogs(logs);
+		_lists$2 = splitLogs(logs);
 		_category = CATEGORY.ALL;
 		_page$2 = 1;
 		if (!this.__active) {
@@ -274424,7 +274477,7 @@ var init_GuildStorageLog = __esmMin((() => {
 	*/
 	GuildStorageLog.turn = function turn(step) {
 		const page = _page$2 + step;
-		if (page < 1 || page > pageCount(_lists$1[_category].length)) return;
+		if (page < 1 || page > pageCount(_lists$2[_category].length)) return;
 		_page$2 = page;
 		this.update();
 	};
@@ -274441,7 +274494,7 @@ var init_GuildStorageLog = __esmMin((() => {
 	*/
 	GuildStorageLog.update = function update() {
 		const root = this.getRoot();
-		const list = _lists$1[_category];
+		const list = _lists$2[_category];
 		root.querySelectorAll(".tab").forEach((tab) => {
 			tab.classList.toggle("on", Number(tab.dataset.category) === _category);
 		});
@@ -277984,9 +278037,13 @@ function requestWhisperSetting(name, type) {
 	ChatBox_default.PrivateMessageStorage.blockNicks.push(name);
 }
 /**
-* Process command
+* @param {?function(string): boolean} handler - gets the text with its slash, true when it played an emotion
 */
+function setEmotionShortcut(handler) {
+	_emotionShortcut = handler;
+}
 function processCommand(text) {
+	if (_emotionShortcut && _emotionShortcut("/" + text)) return;
 	const cmd = text.split(" ")[0];
 	let pkt, matches;
 	if (CommandStore[cmd]) CommandStore[cmd].callback.call(this, text);
@@ -278065,7 +278122,7 @@ function reloadAliases() {
 	aliases = {};
 	loadAliases();
 }
-var aliases, _savedAuraMode, CommandStore, ProcessCommand_default;
+var aliases, _savedAuraMode, CommandStore, _emotionShortcut, ProcessCommand_default;
 var init_ProcessCommand = __esmMin((() => {
 	init_DBManager();
 	init_Emotions();
@@ -279094,6 +279151,7 @@ var init_ProcessCommand = __esmMin((() => {
 		}
 	};
 	loadAliases();
+	_emotionShortcut = null;
 	ProcessCommand_default = {
 		processCommand,
 		add: addCommand,
@@ -283839,11 +283897,11 @@ function spriteLoading(actionName, spriteName) {
 function getSprite(name) {
 	if (!name) return null;
 	const key = "spr:" + name;
-	if (_sprites.has(key)) return _sprites.get(key);
-	const spr = request(_sprites, name);
+	if (_sprites$1.has(key)) return _sprites$1.get(key);
+	const spr = request(_sprites$1, name);
 	if (spr && spr.frames) {
 		const sprite = makeSprite(name, spr);
-		_sprites.set(key, sprite);
+		_sprites$1.set(key, sprite);
 		return sprite;
 	}
 	return null;
@@ -283868,10 +283926,10 @@ function getAction(actionName, spriteName) {
 	}
 	return null;
 }
-var PALETTE, _sprites, _actions, _load, _texture$5, _frameImage, TYPE_PAL, EMPTY_FRAME$1, _loading$3, _pending$3, LOADING_ACTION;
+var PALETTE, _sprites$1, _actions, _load, _texture$5, _frameImage, TYPE_PAL, EMPTY_FRAME$1, _loading$3, _pending$3, LOADING_ACTION;
 var init_SpriteResource = __esmMin((() => {
 	PALETTE = /* @__PURE__ */ new Uint32Array(256);
-	_sprites = /* @__PURE__ */ new Map();
+	_sprites$1 = /* @__PURE__ */ new Map();
 	_actions = /* @__PURE__ */ new Map();
 	_load = null;
 	_texture$5 = null;
@@ -354382,15 +354440,15 @@ function hatScriptValue(type, value) {
 		case "d": return Math.trunc(Number(value)) | 0;
 		case "l": return Number(value);
 		case "b": return !!value;
-		case "s": return luaString$1(value);
+		case "s": return luaString$2(value);
 		default: return value;
 	}
 }
 /** wasmoon gives Lua strings as bytes in the client's codepage */
-function luaString$1(value) {
+function luaString$2(value) {
 	return typeof value === "string" ? value : CodepageManager.decode(value);
 }
-function loadFile$1(path) {
+function loadFile$2(path) {
 	return new Promise((resolve, reject) => Client.loadFile(path, resolve, reject));
 }
 async function runBuffer(name, buffer) {
@@ -354414,7 +354472,7 @@ async function loadHatEffectInfo(luaPath, onEnd) {
 	try {
 		const loadedFiles = [];
 		for (const name of HAT_EFFECT_FILES) try {
-			const buffer = await loadFile$1(path + name);
+			const buffer = await loadFile$2(path + name);
 			loadedFiles.push({
 				name,
 				buffer
@@ -354424,7 +354482,7 @@ async function loadHatEffectInfo(luaPath, onEnd) {
 		}
 		await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
 			lua.ctx.MessageBox = (message) => {
-				console.warn("[HatEffect] " + luaString$1(message));
+				console.warn("[HatEffect] " + luaString$2(message));
 				return 1;
 			};
 			for (const { name, buffer } of loadedFiles) await runBuffer(name, buffer).catch((error) => console.warn("[HatEffect] " + name, error));
@@ -354435,7 +354493,7 @@ async function loadHatEffectInfo(luaPath, onEnd) {
 				end
 				return table.concat(keys, ',')
 			`);
-			for (const id of luaString$1(keys || "").split(",")) if (id !== "") hatEffectKeys.add(Number(id));
+			for (const id of luaString$2(keys || "").split(",")) if (id !== "") hatEffectKeys.add(Number(id));
 		});
 		hatScriptLoaded = true;
 	} catch (error) {
@@ -362205,7 +362263,7 @@ function message$2(id) {
 	return (context, actor) => actor.SendMsg(null, id, 0, 0, 0, 0, 0, 0);
 }
 /** CGameActor::SetState(state, 1) */
-function state(id) {
+function state$1(id) {
 	return (context, actor) => actor.SetState(id, 1);
 }
 /** CRenderObject::SetFrameSequence: the actor plays those frames of an action */
@@ -363359,7 +363417,7 @@ var init_SkillUseEffect = __esmMin((() => {
 		[SkillConst_default.CD_REPARATIO, reparatio],
 		[SkillConst_default.CD_DILECTIO_HEAL, dilectioHeal],
 		[SkillConst_default.SHC_ETERNAL_SLASH, onSource(rollingCutter, spawn(EF.EF_ETERNAL_SLASH))],
-		[SkillConst_default.ABC_ABYSS_DAGGER, onSource(spawn(EF.EF_ABYSS_DAGGER), state(ST_ATTACK$3))],
+		[SkillConst_default.ABC_ABYSS_DAGGER, onSource(spawn(EF.EF_ABYSS_DAGGER), state$1(ST_ATTACK$3))],
 		[SkillConst_default.IQ_SECOND_JUDGEMENT, onTarget(soundMirrored("effect\\IQ_SECOND_JUDGEMENT.wav"))],
 		[SkillConst_default.ABC_UNLUCKY_RUSH, onTarget(soundMirrored("effect\\ABC_UNLUCKY_RUSH.wav"))],
 		[SkillConst_default.ABC_ABYSS_SLAYER, onSource(soundMirrored("effect\\ABC_ABYSS_SLAYER.wav"))],
@@ -379962,7 +380020,7 @@ function save$1() {
 	else Camera_default.indoorZoom = Camera.zoomFinal;
 	Camera_default.save();
 }
-var mat4$12, mat3$1, vec2$2, vec3$1, _position$1, C_MIN_ZOOM, C_MAX_ZOOM, C_MIN_V_ANGLE_ISOMETRIC, C_MAX_V_ANGLE_ISOMETRIC, C_THIRDPERSON_TRESHOLD_ZOOM, C_MIN_V_ANGLE_3RDPERSON, C_MAX_V_ANGLE_3RDPERSON, C_MIN_V_ANGLE_1STPERSON, C_MAX_V_ANGLE_1STPERSON, C_CLIENT_DISTANCE, _shake, _amplitudes, C_CLIENT_MIN_DISTANCE, C_CLIENT_BASE_DISTANCE, C_CLIENT_WHEEL_STEP, C_CLIENT_INDOOR_PITCH_RANGE, C_CLIENT_OUTDOOR_PITCH_RANGE, _pending$1, Camera;
+var mat4$12, mat3$1, vec2$2, vec3$1, _position$2, C_MIN_ZOOM, C_MAX_ZOOM, C_MIN_V_ANGLE_ISOMETRIC, C_MAX_V_ANGLE_ISOMETRIC, C_THIRDPERSON_TRESHOLD_ZOOM, C_MIN_V_ANGLE_3RDPERSON, C_MAX_V_ANGLE_3RDPERSON, C_MIN_V_ANGLE_1STPERSON, C_MAX_V_ANGLE_1STPERSON, C_CLIENT_DISTANCE, _shake, _amplitudes, C_CLIENT_MIN_DISTANCE, C_CLIENT_BASE_DISTANCE, C_CLIENT_WHEEL_STEP, C_CLIENT_INDOOR_PITCH_RANGE, C_CLIENT_OUTDOOR_PITCH_RANGE, _pending$1, Camera;
 var init_Camera = __esmMin((() => {
 	init_KeyEventHandler();
 	init_MouseEventHandler();
@@ -379975,7 +380033,7 @@ var init_Camera = __esmMin((() => {
 	init_ViewPointTable();
 	init_preload_helper();
 	({mat4: mat4$12, mat3: mat3$1, vec2: vec2$2, vec3: vec3$1} = gl_matrix_default);
-	_position$1 = vec3$1.create();
+	_position$2 = vec3$1.create();
 	C_MIN_ZOOM = 1;
 	C_MAX_ZOOM = 5;
 	C_MIN_V_ANGLE_ISOMETRIC = 190;
@@ -380550,11 +380608,11 @@ var init_Camera = __esmMin((() => {
 			mat4$12.translateZ(matrix, (this.altitudeFrom - this.zoom) / 2);
 			mat4$12.rotateX(matrix, matrix, this.angle[0] / 180 * Math.PI);
 			mat4$12.rotateY(matrix, matrix, this.angle[1] / 180 * Math.PI);
-			_position$1[0] = this.position[0] - .5;
-			_position$1[1] = this.position[2] + zOffset;
-			_position$1[2] = this.position[1] - .5;
-			mat4$12.translate(matrix, matrix, _position$1);
-			vec3$1.negate(this.focus, _position$1);
+			_position$2[0] = this.position[0] - .5;
+			_position$2[1] = this.position[2] + zOffset;
+			_position$2[2] = this.position[1] - .5;
+			mat4$12.translate(matrix, matrix, _position$2);
+			vec3$1.negate(this.focus, _position$2);
 			mat4$12.toInverseMat3(matrix, this.normalMat);
 			mat3$1.transpose(this.normalMat, this.normalMat);
 		}
@@ -409336,7 +409394,7 @@ function createDBLoadPlan(DB, context) {
 		loadTable("data/resnametable.txt", "#", 2, function(_index, key, val) {
 			setMapAlias(_index, key, val);
 		}, onLoad());
-		if (PACKETVER.value >= 20230302) loadCSV("data/simplemsg/msg_emotion.csv", MsgEmotionCSV, 0, 2, onLoad());
+		if (PACKETVER.value >= 20230302) loadCSV("data/simplemsg/msg_emotion.csv", null, 0, 2, onLoad(), MsgEmotionCSV);
 		RobeLayer_default.reset();
 		DoramItemOffset_default.reset();
 		ShadowFactor_default.reset();
@@ -442107,7 +442165,7 @@ function createTableLoaders(getUserCharpage) {
 	* Load CSV table with Base64-encoded columns
 	* Can pick which columns to use for key/value
 	* @param {string} filename - path to CSV
-	* @param {object} targetTable - object to populate
+	* @param {?object} targetTable - object to populate by line, or null
 	* @param {number} keyIndex - 0-based index of column to use as key
 	* @param {number} valueIndex - 0-based index of column to use as value
 	* @param {function} onEnd - callback when done
@@ -442120,7 +442178,9 @@ function createTableLoaders(getUserCharpage) {
 			let text = "";
 			let isBase64 = true;
 			for (let i = 0, count = bytes.length; i < count; i++) text += String.fromCharCode(bytes[i]);
-			if (!text.trimEnd().endsWith("=")) {
+			const firstFields = text.trimStart().split(/\r?\n/, 1)[0].trim().split(",");
+			const base64Line = firstFields.length > 1 && firstFields.every((field) => field.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(field));
+			if (!text.trimEnd().endsWith("=") && !base64Line) {
 				text = CodepageManager.decode(bytes, "utf-8");
 				isBase64 = false;
 			}
@@ -442133,10 +442193,10 @@ function createTableLoaders(getUserCharpage) {
 				if (parts.length <= Math.max(keyIndex, valueIndex)) continue;
 				try {
 					const value = isBase64 ? base64DecodeUtf8(parts[valueIndex].trim()) : parts[valueIndex].trim();
-					targetTable[index] = value;
+					if (targetTable) targetTable[index] = value;
 					if (keyTable) {
 						const key = isBase64 ? base64DecodeUtf8(parts[keyIndex].trim()) : parts[keyIndex].trim();
-						keyTable[key] = value;
+						keyTable[key.replace(/^(\uFEFF|\u00EF\u00BB\u00BF)/, "")] = value;
 					}
 					index++;
 				} catch (e) {
@@ -442546,6 +442606,561 @@ var init_LuaTableLoader = __esmMin((() => {
 	init_ParsedTableCache();
 	LUA_TABLE_PARSER_VERSION = 1;
 	LUA_VALUE_PARSER_VERSION = 1;
+}));
+// src/DB/CashEmotion/CashEmotionManager.js
+/**
+* wasmoon gives Lua strings as bytes; the client reads them as UTF-8 (FromUtf8)
+*
+* @param {*} value
+* @return {string}
+*/
+function luaString$1(value) {
+	if (value === void 0 || value === null) return "";
+	return typeof value === "string" ? value : CodepageManager.decode(value, "utf-8");
+}
+/** luaL_checkinteger */
+function luaInt$1(value) {
+	const number = Number(value);
+	return Number.isFinite(number) ? Math.trunc(number) : 0;
+}
+/**
+* CSimpleStringMgr::TransformFields: the escapes of msg_emotion.csv
+*
+* @param {string} text
+* @return {string}
+*/
+function unescapeSimpleString(text) {
+	return text.replace(/\\([rnt'"\\])/g, (match, c) => ({
+		r: "\r",
+		n: "\n",
+		t: "	"
+	})[c] || c);
+}
+/**
+* fmt::format for the message formats ("{}", "{0}", "{1:02}", "{0:04}")
+*
+* @param {string} format
+* @param {Array} args
+* @return {string}
+*/
+function formatMessage(format, ...args) {
+	let next = 0;
+	return String(format).replace(/\{(\d*)(?::0?(\d+))?\}/g, (match, index, width) => {
+		const value = args[index === "" ? next++ : Number(index)];
+		const text = value === void 0 ? "" : String(value);
+		return width ? text.padStart(Number(width), "0") : text;
+	});
+}
+/**
+* CashEmotionPack::IsAvailable
+*
+* @param {object} pack
+* @param {number} now - server seconds
+* @return {boolean}
+*/
+function isPackAvailable(pack, now) {
+	const { startTime, endTime } = pack;
+	if (startTime === 0 && endTime <= 0) return true;
+	if (now >= startTime && endTime === 0) return true;
+	if (startTime === 0 && now < endTime) return true;
+	return now >= startTime && now < endTime;
+}
+/** _mktime32 of a yyyymmdd date at local midnight, as InsertPackInfo reads it */
+function dateToTime(value) {
+	if (!value) return 0;
+	const year = Math.trunc(value / 1e4);
+	const month = Math.trunc(value % 1e4 / 100);
+	const day = value % 100;
+	return Math.trunc(new Date(year, month - 1, day).getTime() / 1e3);
+}
+/** _stricmp */
+function compareTitles(a, b) {
+	const left = a.toLowerCase();
+	const right = b.toLowerCase();
+	return left < right ? -1 : left > right ? 1 : 0;
+}
+function newTables() {
+	return {
+		/** packs: id -> CashEmotionPack */
+		packs: /* @__PURE__ */ new Map(),
+		/** packOrder: the packs in InsertPackInfo order */
+		packOrder: [],
+		/** m_emotionsByPack: pack -> emotion -> CashEmotionData */
+		emotionsByPack: /* @__PURE__ */ new Map(),
+		/** emotionOrder: pack -> emotion ids in InsertOrderList order */
+		emotionOrder: /* @__PURE__ */ new Map(),
+		/** m_searchIndex: name -> [pack, emotion], the first one stays */
+		searchIndex: /* @__PURE__ */ new Map(),
+		/** m_emotionIds: ET_* -> emotion id */
+		emotionIds: /* @__PURE__ */ new Map()
+	};
+}
+/** CCashEmotionMgr::AddEmotion: try_emplace, the first one stays */
+function addEmotion(tables, packId, emotionId, name, actionIndex, frameIndex, act, spr) {
+	let table = tables.emotionsByPack.get(packId);
+	if (!table) {
+		table = /* @__PURE__ */ new Map();
+		tables.emotionsByPack.set(packId, table);
+	}
+	if (table.has(emotionId)) return false;
+	table.set(emotionId, {
+		packId,
+		emotionId,
+		name,
+		actionIndex,
+		frameIndex,
+		act,
+		spr
+	});
+	return true;
+}
+/** AddSearchKey */
+function addSearchKey(tables, key, packId, emotionId) {
+	if (key && !tables.searchIndex.has(key)) tables.searchIndex.set(key, [packId, emotionId]);
+}
+/**
+* The c_* functions LoadScripts registers. Chat shortcuts (AddShortcut) are
+* not kept: roBrowser's chat commands do not use them.
+*
+* @param {object} tables
+* @return {object}
+*/
+function luaFunctions(tables) {
+	const mgr = CashEmotionManager;
+	return {
+		c_InsertEmotionEnum(name, id) {
+			tables.emotionIds.set(luaString$1(name), luaInt$1(id));
+			return 1;
+		},
+		c_InsertOrderList(pack, emotion) {
+			const packId = luaInt$1(pack);
+			const emotionId = luaInt$1(emotion);
+			let order = tables.emotionOrder.get(packId);
+			if (!order) {
+				order = [];
+				tables.emotionOrder.set(packId, order);
+			}
+			if (!order.includes(emotionId)) order.push(emotionId);
+			return 1;
+		},
+		c_InsertEmotionListTable(pack, emotion, key, action, frame, act, spr) {
+			const packId = luaInt$1(pack);
+			const emotionId = luaInt$1(emotion);
+			const msgKey = luaString$1(key);
+			const actFile = luaString$1(act);
+			const sprFile = luaString$1(spr);
+			if (!msgKey) {
+				addEmotion(tables, packId, emotionId, "", luaInt$1(action), luaInt$1(frame), actFile, sprFile);
+				return null;
+			}
+			const name = mgr.getString(msgKey, {
+				packId,
+				emotionId
+			}) ?? "";
+			return addEmotion(tables, packId, emotionId, name, luaInt$1(action), luaInt$1(frame), actFile, sprFile) ? name : null;
+		},
+		c_InsertEmotionMsgListTable(pack, emotion, raw, count, ...names) {
+			const packId = luaInt$1(pack);
+			const emotionId = luaInt$1(emotion);
+			for (let i = 0; i < luaInt$1(count); i++) addSearchKey(tables, luaString$1(names[i]), packId, emotionId);
+			return 1;
+		},
+		c_InsertEmotionMsgListTableForCustom() {
+			return 1;
+		},
+		c_InsertEmotionGroup() {
+			return 1;
+		},
+		c_InsertEmotionVarientListTable(pack, emotion, action, frame, act, spr) {
+			const packId = luaInt$1(pack);
+			const emotionId = luaInt$1(emotion);
+			const packInfo = tables.packs.get(packId);
+			const baseName = tables.emotionsByPack.get(0)?.get(emotionId)?.name;
+			if (!packInfo || !baseName) return 1;
+			const name = `${baseName}_${packInfo.name}`;
+			addEmotion(tables, packId, emotionId, name, luaInt$1(action), luaInt$1(frame), luaString$1(act), luaString$1(spr));
+			addSearchKey(tables, name, packId, emotionId);
+			return 1;
+		},
+		c_InsertPackInfo(pack, title, saleType, price, dateType, start, end, useType, period, limited) {
+			const packId = luaInt$1(pack);
+			const fail = (key) => {
+				console.error("[CashEmotion] " + formatMessage(mgr.getString(key) || key + " {}", packId));
+				return 1;
+			};
+			const sale = luaInt$1(saleType);
+			const cost = luaInt$1(price);
+			if (!(sale === 0 && cost === 0 || sale === 1 && cost !== 0)) return fail("EMSG_ERR_SALE_TYPE");
+			const dates = luaInt$1(dateType);
+			const endDate = luaInt$1(end);
+			if (!(dates === 0 && endDate === 0 || dates === 1 && endDate !== 0)) return fail("EMSG_ERR_DATE_TYPE");
+			const use = luaInt$1(useType);
+			const hours = luaInt$1(period);
+			if (!(use === 0 && hours === 0 || use === 1 && hours !== 0)) return fail("EMSG_ERR_USE_TIME");
+			if (tables.packs.has(packId)) return 1;
+			const startTime = dateToTime(luaInt$1(start));
+			const endTime = dateToTime(endDate);
+			tables.packs.set(packId, {
+				name: mgr.getString(luaString$1(title)) ?? "",
+				price: cost,
+				startTime,
+				endTime,
+				period: hours,
+				saleBadge: luaInt$1(limited),
+				originalStartTime: startTime,
+				originalEndTime: endTime
+			});
+			tables.packOrder.push(packId);
+			return 1;
+		}
+	};
+}
+function loadFile$1(path) {
+	return new Promise((resolve) => Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null)));
+}
+async function createVm$3() {
+	const wasmUrl = (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default;
+	return (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
+}
+var CASH_EMOTION_FILES, LUA_FOLDER, NYANGVINE_FRUIT, CashEmotionManager;
+var init_CashEmotionManager = __esmMin((() => {
+	init_Client();
+	init_CodepageManager();
+	init_preload_helper();
+	CASH_EMOTION_FILES = [
+		"Common.lub",
+		"CashEmotion/CashEmotionClientSetting.lub",
+		"CashEmotion/CashEmotionListDefine_F.lub",
+		"CashEmotion/CashEmotionListDefine.lub",
+		"CashEmotion/CashEmotionList_F.lub",
+		"CashEmotion/CashEmotionList.lub"
+	];
+	LUA_FOLDER = "data/luafiles514/lua files/";
+	NYANGVINE_FRUIT = 6909;
+	CashEmotionManager = {
+		tables: newTables(),
+		/** IntendedDelay (CashEmotionClientSetting) */
+		intendedDelay: 0,
+		/** SetServerTime: local - server seconds */
+		serverTimeOffset: 0,
+		/** SetServerTimeZone: (server bias - local bias) * 60 */
+		serverTimezoneOffset: 0,
+		/** m_ownedPacks */
+		ownedPacks: [],
+		/** m_expiry: pack -> expiry time (server seconds) */
+		expiry: /* @__PURE__ */ new Map(),
+		/** m_unownedPacks */
+		unownedPacks: [],
+		/** selectedPackId: the pack picked in the Not Purchased tab */
+		selectedPackId: -1,
+		/** purchaseItemId */
+		purchaseItemId: NYANGVINE_FRUIT,
+		/** Whether a ZC_CASH_EMOTION_LIST came: the client fills m_unownedPacks only then */
+		listReceived: false,
+		/**
+		* A message by key: msg_emotion.csv (EMSG_*), then msgstringtable by
+		* name (MSI_*). Set by the map engine; the emotion is given for a
+		* fallback name.
+		*
+		* @type {function(string, ?{packId: number, emotionId: number}): ?string}
+		*/
+		lookupMessage: () => null,
+		loaded: false,
+		/** @type {Promise<boolean>|null} */
+		_loading: null
+	};
+	/**
+	* A text of msg_emotion.csv (CSimpleStringMgr::GetString), unescaped, or of
+	* msgstringtable (LookupMessage(FindMessageId(key)))
+	*
+	* @param {string} key - e.g. EMSG_PURCHASE_PRICE
+	* @param {?object} [emotion] - the emotion it names
+	* @return {?string}
+	*/
+	CashEmotionManager.getString = function getString(key, emotion = null) {
+		const text = this.lookupMessage(key, emotion);
+		return typeof text === "string" && text ? unescapeSimpleString(text) : null;
+	};
+	/**
+	* CCashEmotionMgr::LoadScripts, once per client data
+	*
+	* @param {{vm?: object}} [options] - the Lua state, for tests
+	* @return {Promise<boolean>} whether the client has emotion packs
+	*/
+	CashEmotionManager.load = function load({ vm = null } = {}) {
+		if (!this._loading) this._loading = this._run(vm).then((ok) => this.loaded = ok, (error) => {
+			console.error("[CashEmotion] load error", error);
+			return this.loaded = false;
+		});
+		return this._loading;
+	};
+	CashEmotionManager._run = async function run(vm) {
+		const files = await Promise.all(CASH_EMOTION_FILES.map((name) => loadFile$1(LUA_FOLDER + name)));
+		if (files.slice(1).some((file) => !file)) return false;
+		vm = vm || await createVm$3();
+		const tables = newTables();
+		const functions = luaFunctions(tables);
+		for (const name in functions) vm.global.set(name, functions[name]);
+		if (!files[0]) await vm.doString(`
+			function enum(t)
+				local r, i = {}, 0
+				for _, v in ipairs(t) do r[v] = i; i = i + 1 end
+				return r
+			end
+		`);
+		const mounted = [];
+		try {
+			for (let i = 0; i < files.length; i++) {
+				if (!files[i]) continue;
+				const path = "cashemotion" + i + ".lub";
+				vm.mountFile(path, files[i]);
+				mounted.push(path);
+				await vm.doFile(path);
+			}
+			this.intendedDelay = luaInt$1(await vm.doString("return getEmotionClientSetting and getEmotionClientSetting(\"IntendedDelay\") or 0"));
+			await vm.doString("main_emotion()");
+		} finally {
+			mounted.forEach((path) => vm.unmountFile(path));
+		}
+		this.tables = tables;
+		this.setServerTimeZone(this._serverBias);
+		if (this.listReceived) this.refreshUnownedPacks();
+		return tables.emotionsByPack.has(0);
+	};
+	/**
+	* Another server's client data
+	*/
+	CashEmotionManager.reset = function reset() {
+		this.tables = newTables();
+		this.loaded = false;
+		this._loading = null;
+		this.intendedDelay = 0;
+		this.clearOwnedPacks();
+	};
+	/** ClearOwnedPacks (and the per-login state) */
+	CashEmotionManager.clearOwnedPacks = function clearOwnedPacks() {
+		this.ownedPacks = [];
+		this.unownedPacks = [];
+		this.expiry = /* @__PURE__ */ new Map();
+		this.selectedPackId = -1;
+		this.listReceived = false;
+		this.serverTimeOffset = 0;
+		this.serverTimezoneOffset = 0;
+		this._serverBias = void 0;
+	};
+	/** GetServerTime: seconds on the server's clock */
+	CashEmotionManager.getServerTime = function getServerTime(now = Math.trunc(Date.now() / 1e3)) {
+		return now - this.serverTimeOffset - this.intendedDelay;
+	};
+	/** SetServerTime */
+	CashEmotionManager.setServerTime = function setServerTime(serverTime, now = Math.trunc(Date.now() / 1e3)) {
+		this.serverTimeOffset = now - serverTime;
+	};
+	/**
+	* SetServerTimeZone: the packs' sale dates are the server's local dates
+	*
+	* @param {number} [serverBias] - minutes east of UTC; undefined keeps the dates
+	*/
+	CashEmotionManager.setServerTimeZone = function setServerTimeZone(serverBias) {
+		this._serverBias = serverBias;
+		if (serverBias === void 0) return;
+		const shift = (time) => (serverBias + (/* @__PURE__ */ new Date(time * 1e3)).getTimezoneOffset()) * 60;
+		this.serverTimezoneOffset = (serverBias + (/* @__PURE__ */ new Date()).getTimezoneOffset()) * 60;
+		this.tables.packs.forEach((pack) => {
+			if (pack.originalStartTime) pack.startTime = pack.originalStartTime - shift(pack.originalStartTime);
+			if (pack.originalEndTime) pack.endTime = pack.originalEndTime - shift(pack.originalEndTime);
+		});
+	};
+	/** GetEmotionData */
+	CashEmotionManager.getEmotion = function getEmotion(packId, emotionId) {
+		if (packId < 0 || emotionId < 0) return null;
+		return this.tables.emotionsByPack.get(packId)?.get(emotionId) || null;
+	};
+	/** GetPack */
+	CashEmotionManager.getPack = function getPack(packId) {
+		return this.tables.packs.get(packId) || null;
+	};
+	/** GetPackTitle */
+	CashEmotionManager.getPackTitle = function getPackTitle(packId) {
+		return this.tables.packs.get(packId)?.name ?? null;
+	};
+	/** GetPackPrice: -1 for no such pack */
+	CashEmotionManager.getPackPrice = function getPackPrice(packId) {
+		return this.tables.packs.get(packId)?.price ?? -1;
+	};
+	/** GetPackPeriod: hours of use after buying, 0 for ever */
+	CashEmotionManager.getPackPeriod = function getPackPeriod(packId) {
+		return this.tables.packs.get(packId)?.period ?? 0;
+	};
+	/** GetPackEmotions: in InsertOrderList order */
+	CashEmotionManager.getPackEmotions = function getPackEmotions(packId) {
+		return (this.tables.emotionOrder.get(packId) || []).slice();
+	};
+	/** GetPackEmotionTable */
+	CashEmotionManager.hasPackEmotions = function hasPackEmotions(packId) {
+		return this.tables.emotionsByPack.has(packId);
+	};
+	/**
+	* FindBaseEmotions: the basic emotions in order. With a filter, the ones
+	* whose name holds it first, by pack title order (which, for basic
+	* emotions, compares no titles and keeps them as they are)
+	*
+	* @param {?string} filter
+	* @return {Array<number>}
+	*/
+	CashEmotionManager.findBaseEmotions = function findBaseEmotions(filter) {
+		const order = this.tables.emotionOrder.get(0);
+		if (!order) return [];
+		if (!filter) return order.slice();
+		const matched = [];
+		const others = [];
+		order.forEach((emotionId) => {
+			const name = this.getEmotion(0, emotionId)?.name;
+			if (name) (name.includes(filter) ? matched : others).push(emotionId);
+		});
+		return matched.concat(others);
+	};
+	/** IsOwnedPack */
+	CashEmotionManager.isOwnedPack = function isOwnedPack(packId) {
+		return this.ownedPacks.includes(packId);
+	};
+	/** IsPackAvailable */
+	CashEmotionManager.isPackAvailable = function isPackAvailableNow(now, packId) {
+		const pack = this.getPack(packId);
+		return pack ? isPackAvailable(pack, now) : false;
+	};
+	/**
+	* SortPacks: by title (_stricmp); with a filter, the titles holding it first
+	*
+	* @param {Array<number>} packs
+	* @param {?string} filter
+	* @return {Array<number>}
+	*/
+	CashEmotionManager.sortPacks = function sortPacks(packs, filter) {
+		const byTitle = (a, b) => {
+			const left = this.getPackTitle(a);
+			const right = this.getPackTitle(b);
+			if (left === null) return right === null ? 0 : 1;
+			if (right === null) return -1;
+			return compareTitles(left, right);
+		};
+		if (!filter) return packs.slice().sort(byTitle);
+		const matched = [];
+		const others = [];
+		packs.forEach((packId) => {
+			const title = this.getPackTitle(packId);
+			(title !== null && title.includes(filter) ? matched : others).push(packId);
+		});
+		return matched.sort(byTitle).concat(others.sort(byTitle));
+	};
+	/** SortOwnedPacks */
+	CashEmotionManager.sortOwnedPacks = function sortOwnedPacks(filter) {
+		return this.sortPacks(this.ownedPacks, filter);
+	};
+	/** SortUnownedPacks */
+	CashEmotionManager.sortUnownedPacks = function sortUnownedPacks(filter) {
+		return this.sortPacks(this.unownedPacks, filter);
+	};
+	/**
+	* Search: every emotion whose search name holds the text, split into the
+	* basic pack, owned packs and the others
+	*
+	* @param {?string} text
+	* @return {{basic: Array, owned: Array, others: Array}} [pack, emotion] pairs
+	*/
+	CashEmotionManager.search = function search(text) {
+		const result = {
+			basic: [],
+			owned: [],
+			others: []
+		};
+		if (!text) return result;
+		const add = (list, entry) => {
+			if (!list.some((item) => item[0] === entry[0] && item[1] === entry[1])) list.push(entry);
+		};
+		this.tables.searchIndex.forEach((entry, name) => {
+			if (!name.includes(text)) return;
+			if (entry[0] === 0) add(result.basic, entry);
+			else if (this.isOwnedPack(entry[0])) add(result.owned, entry);
+			else add(result.others, entry);
+		});
+		return result;
+	};
+	/**
+	* SetOwnedPack
+	*
+	* @param {number} packId
+	* @param {number} expiry - server seconds, 0 for no end
+	*/
+	CashEmotionManager.setOwnedPack = function setOwnedPack(packId, expiry) {
+		if (packId <= 0) return;
+		if (!this.ownedPacks.includes(packId)) {
+			this.ownedPacks.push(packId);
+			const index = this.unownedPacks.indexOf(packId);
+			if (index !== -1) this.unownedPacks.splice(index, 1);
+		}
+		if (expiry) this.expiry.set(packId, expiry);
+		else this.expiry.delete(packId);
+	};
+	/**
+	* RemoveOwnedPack: back with the packs for sale
+	*
+	* @param {number} packId
+	* @param {boolean} clearExpiry
+	*/
+	CashEmotionManager.removeOwnedPack = function removeOwnedPack(packId, clearExpiry) {
+		const index = this.ownedPacks.indexOf(packId);
+		if (index !== -1) this.ownedPacks.splice(index, 1);
+		if (!this.unownedPacks.includes(packId)) this.unownedPacks.push(packId);
+		if (clearExpiry) this.expiry.delete(packId);
+	};
+	/**
+	* RemoveExpiredPacks (and UpdatePurchasedPackExpiry)
+	*
+	* @param {number} [now] - server seconds
+	* @return {boolean} whether one ran out
+	*/
+	CashEmotionManager.removeExpiredPacks = function removeExpiredPacks(now = this.getServerTime()) {
+		let expired = false;
+		Array.from(this.expiry.entries()).forEach(([packId, time]) => {
+			if (time < now + 1) {
+				this.removeOwnedPack(packId, true);
+				expired = true;
+			}
+		});
+		return expired;
+	};
+	/**
+	* RefreshUnownedPacks: the packs on sale now that the character does not own
+	*
+	* @param {number} [now] - server seconds
+	* @return {{changed: boolean, nextTime: number}} nextTime: the next sale start or end
+	*/
+	CashEmotionManager.refreshUnownedPacks = function refreshUnownedPacks(now = this.getServerTime()) {
+		const packs = [];
+		let nextTime = 1e400;
+		this.tables.packOrder.forEach((packId) => {
+			const pack = this.getPack(packId);
+			if (!pack) return;
+			if (isPackAvailable(pack, now) && !this.ownedPacks.includes(packId)) packs.push(packId);
+			const { startTime, endTime } = pack;
+			if (startTime === 0 && endTime === 0 || endTime === 0 && startTime <= now) return;
+			if (startTime > now) nextTime = Math.min(nextTime, startTime);
+			if (endTime > now) nextTime = Math.min(nextTime, endTime);
+		});
+		const changed = packs.length !== this.unownedPacks.length || packs.some((packId, i) => this.unownedPacks[i] !== packId);
+		if (changed) this.unownedPacks = packs;
+		return {
+			changed,
+			nextTime
+		};
+	};
 }));
 // src/DB/RuneSystem/RuneSystemManager.js
 /**
@@ -444038,6 +444653,7 @@ function createDBServices(DB) {
 				ExternalSettings.reset();
 				TipBoxManager.reset();
 				AdventureGuideManager.reset();
+				CashEmotionManager.reset();
 				RuneSystemManager.reset();
 			},
 			setMapAlias,
@@ -444154,6 +444770,7 @@ var init_DBServices = __esmMin((() => {
 	init_LuaRuntime();
 	init_TipBoxManager();
 	init_AdventureGuideManager();
+	init_CashEmotionManager();
 	init_RuneSystemManager();
 	init_OwnerNameResolver();
 	init_EmblemLoader();
@@ -449961,7 +450578,7 @@ var init_EntityState = __esmMin((() => {
 function init$8() {
 	this.attachments = new AttachmentManager(this);
 }
-var _defaultFog, _effectColor, _position, AttachmentManager;
+var _defaultFog, _effectColor, _position$1, AttachmentManager;
 var init_EntityAttachments = __esmMin((() => {
 	init_Client();
 	init_SpriteRenderer();
@@ -449981,7 +450598,7 @@ var init_EntityAttachments = __esmMin((() => {
 		])
 	};
 	_effectColor = /* @__PURE__ */ new Float32Array(4);
-	_position = /* @__PURE__ */ new Int32Array(2);
+	_position$1 = /* @__PURE__ */ new Int32Array(2);
 	AttachmentManager = class {
 		constructor(entity) {
 			this.list = [];
@@ -450165,11 +450782,11 @@ var init_EntityAttachments = __esmMin((() => {
 			if (!spr || !act || !spr.frames) return clean;
 			this.entity.effectColor[3] = attachment.opacity;
 			if (!attachment.position) {
-				_position[0] = 0;
-				_position[1] = attachment.head ? -100 : 0;
+				_position$1[0] = 0;
+				_position$1[1] = attachment.head ? -100 : 0;
 			} else {
-				_position[0] = attachment.position[0];
-				_position[1] = attachment.position[1];
+				_position$1[0] = attachment.position[0];
+				_position$1[1] = attachment.position[1];
 			}
 			frame = attachment.direction ? (Camera.direction + this.entity.direction + 8) % 8 : attachment.frame;
 			frame %= act.actions.length;
@@ -450198,7 +450815,7 @@ var init_EntityAttachments = __esmMin((() => {
 			}
 			SpriteRenderer.runWithDepth(true, false, false, function() {
 				SpriteRenderer.zIndex = zIdx;
-				for (i = 0, count = layers.length; i < count; ++i) self.entity.renderLayer(layers[i], spr, spr, 1, _position, false);
+				for (i = 0, count = layers.length; i < count; ++i) self.entity.renderLayer(layers[i], spr, spr, 1, _position$1, false);
 			});
 			if (worldOffset) {
 				SpriteRenderer.position[0] -= worldOffset[0];
@@ -454273,7 +454890,7 @@ function setupGuide(root) {
 		_preferences$19.guideNeverShow = event.target.checked;
 		_preferences$19.save();
 	});
-	bindButton(root, "#guideCloseButton", (e) => {
+	bindButton$1(root, "#guideCloseButton", (e) => {
 		hideGuide();
 		stopPropagation$7(e);
 	});
@@ -454313,7 +454930,7 @@ function hideTip() {
 * A tap runs the handler on release; holding for C_LONG_PRESS_DELAY shows
 * the button's help tip instead and suppresses the handler.
 */
-function bindButton(root, selector, handler) {
+function bindButton$1(root, selector, handler) {
 	const el = root.querySelector(selector);
 	if (el) {
 		let touchHandled = false;
@@ -454887,7 +455504,7 @@ function setupTalkToNpcButton() {
 		talkPacket.NAID = nearestNpc.GID;
 		Network.sendPacket(talkPacket);
 	}
-	bindButton(MobileUI.getRoot(), "#talktonpcButton", (e) => {
+	bindButton$1(MobileUI.getRoot(), "#talktonpcButton", (e) => {
 		talkToNearestNpc();
 		stopPropagation$7(e);
 	});
@@ -455077,11 +455694,11 @@ var init_MobileUI = __esmMin((() => {
 	*/
 	MobileUI.init = function init() {
 		const root = MobileUI.getRoot();
-		bindButton(root, "#toggleUIButton", (e) => {
+		bindButton$1(root, "#toggleUIButton", (e) => {
 			toggleButtons();
 			stopPropagation$7(e);
 		});
-		bindButton(root, "#fullscreenButton", (e) => {
+		bindButton$1(root, "#fullscreenButton", (e) => {
 			toggleFullScreen();
 			stopPropagation$7(e);
 		});
@@ -455132,48 +455749,48 @@ var init_MobileUI = __esmMin((() => {
 			...nKeyMap,
 			...letterKeyMap
 		].forEach(([selector, keyCode]) => {
-			bindButton(root, selector, (e) => {
+			bindButton$1(root, selector, (e) => {
 				skillKeyPress(keyCode);
 				stopPropagation$7(e);
 			});
 		});
-		bindButton(root, "#f10Button", (e) => {
+		bindButton$1(root, "#f10Button", (e) => {
 			logKeyPress(121);
 			stopPropagation$7(e);
 		});
-		bindButton(root, "#f12Button", (e) => {
+		bindButton$1(root, "#f12Button", (e) => {
 			logKeyPress(123);
 			stopPropagation$7(e);
 		});
-		bindButton(root, "#insButton", (e) => {
+		bindButton$1(root, "#insButton", (e) => {
 			ProcessCommand_default.processCommand("sit");
 			stopPropagation$7(e);
 		});
-		bindButton(root, "#toggleStatusButton", (e) => {
+		bindButton$1(root, "#toggleStatusButton", (e) => {
 			toggleStatus();
 			stopPropagation$7(e);
 		});
-		bindButton(root, "#toggleTargetingButton", (e) => {
+		bindButton$1(root, "#toggleTargetingButton", (e) => {
 			toggleTouchTargeting();
 			stopPropagation$7(e);
 		});
-		bindButton(root, "#toggleAutoFollowButton", (e) => {
+		bindButton$1(root, "#toggleAutoFollowButton", (e) => {
 			toggleAutoFollow();
 			stopPropagation$7(e);
 		});
-		bindButton(root, "#toggleAutoTargetButton", (e) => {
+		bindButton$1(root, "#toggleAutoTargetButton", (e) => {
 			toggleAutoTargeting();
 			stopPropagation$7(e);
 		});
-		bindButton(root, "#attackButton", (e) => {
+		bindButton$1(root, "#attackButton", (e) => {
 			attackTargeted();
 			stopPropagation$7(e);
 		});
-		bindButton(root, "#pickupButton", (e) => {
+		bindButton$1(root, "#pickupButton", (e) => {
 			pickUpItem();
 			stopPropagation$7(e);
 		});
-		bindButton(root, "#switchshorcutButton", (e) => {
+		bindButton$1(root, "#switchshorcutButton", (e) => {
 			switchSkillButtons();
 			stopPropagation$7(e);
 		});
@@ -460002,11 +460619,23 @@ var init_Emoticons = __esmMin((() => {
 	*/
 	Emoticons.onShortCut = function onShortCut(key) {
 		switch (key.cmd) {
-			case "TOGGLE": if (this._host.style.display === "none") {
-				this.ui.show();
-				this.focus();
-			} else this._host.style.display = "none";
+			case "TOGGLE":
+				if (this.cashEmotionWindow && this.cashEmotionWindow.isSupported()) {
+					this.cashEmotionWindow.toggle();
+					break;
+				}
+				this.toggleOld();
 		}
+	};
+	/**
+	* The emotion window of older clients, or of a client without the emotion
+	* list's files
+	*/
+	Emoticons.toggleOld = function toggleOld() {
+		if (this._host.style.display === "none") {
+			this.ui.show();
+			this.focus();
+		} else this._host.style.display = "none";
 	};
 	Emoticons.mouseMode = GUIComponent.MouseMode.STOP;
 	Emoticons_default = UIManager.addComponent(Emoticons);
@@ -460301,6 +460930,51 @@ var init_ShortCuts = __esmMin((() => {
 		}
 		this._host.style.width = `${55 + width * 32}px`;
 		this._host.style.height = `${50 + height * 32}px`;
+	};
+	/**
+	* The selected macro field's command
+	*
+	* @return {?string} null when no macro field is selected
+	*/
+	ShortCuts.getSelectedMacro = function getSelectedMacro() {
+		const input = this.getRoot().querySelector(".macro input.input_macro_focus");
+		return input ? input.value : null;
+	};
+	/**
+	* The selected macro field's slot
+	*
+	* @return {?string} null when no macro field is selected
+	*/
+	ShortCuts.getSelectedMacroSlot = function getSelectedMacroSlot() {
+		const input = this.getRoot().querySelector(".macro input.input_macro_focus");
+		return input ? input.id.split("macro_")[1] : null;
+	};
+	/**
+	* Put a command into a macro slot and save it
+	*
+	* @param {string} slot
+	* @param {string} value
+	*/
+	ShortCuts.setMacro = function setMacro(slot, value) {
+		const input = this.getRoot().querySelector(`.macro input#macro_${slot}`);
+		if (input) input.value = value;
+		_MACRO_INIT[`Num_${slot}`] = value;
+		_MACRO_INIT.save();
+	};
+	/**
+	* Put a command into the selected macro field and save it, as typing then leaving the field does
+	*
+	* @param {string} value
+	* @return {boolean} false when no macro field is selected
+	*/
+	ShortCuts.setSelectedMacro = function setSelectedMacro(value) {
+		const input = this.getRoot().querySelector(".macro input.input_macro_focus");
+		if (!input) return false;
+		input.value = value;
+		const index = input.id.split("macro_")[1];
+		_MACRO_INIT[`Num_${index}`] = value;
+		_MACRO_INIT.save();
+		return true;
 	};
 	ShortCuts_default = UIManager.addComponent(ShortCuts);
 }));
@@ -469675,7 +470349,7 @@ function twoDigits(value) {
 /** EfstActionMessage { text, color } */
 function message$1(id, color) {
 	return {
-		text: lookupMessage(id),
+		text: lookupMessage$1(id),
 		color
 	};
 }
@@ -469802,7 +470476,7 @@ function hasEfstAction(efstId) {
 function createEfstAction(efstId) {
 	return hasEfstAction(efstId) ? new classes[registry[efstId]]() : null;
 }
-var AM_DELETE_EFFECT$1, TT_MIN_EFFECT_ON_OFF$2, SHAPESHIFT_NONE, SHAPESHIFT_WEREWOLF, SHAPESHIFT_WERERAPTOR, COLOR_ON, COLOR_OFF, GENDER_CHANGE_SCALE, CHARGING_PIERCE_HIT_WAVE, CHANGE_SIZE_STEP, lookupMessage, AGAIN, AGAIN_WITH_ACTOR, NAMED_STATUSES, CEfstAction_AnimalForm, CEfstAction_WEREWOLF, CEfstAction_WERERAPTOR, CEfstAction_BasicAction, CEfstAction_GROUND_GROW, CEfstAction_NATURE_PROTECTION, CEfstAction_THUNDERING_ROD, CEfstAction_THUNDERING_ROD_MAX, CEfstAction_ChangeSize, CEfstAction_ChangeSizeMonster, CEfstAction_ChangeSizeNPC, CEfstAction_ShowEffect, CEfstAction_ShowEffect1, CEfstAction_ShowEffect2, CEfstAction_ShowEffect3, INSANE_OUTLINES, CEfstAction_INSANE, CEfstAction_INSANE2, CEfstAction_INSANE3, CEfstAction_CHARGINGPIERCE_COUNT, CEfstAction_CHOP_CHOP, CEfstAction_FURIOS_STORM, CEfstAction_GenderChange, CEfstAction_INTENSIVE_AIM, CEfstAction_INTENSIVE_AIM_COUNT, CEfstAction_SHADOW_CLOCK, CEfstAction_SHADOW_EXCEED, CEfstAction_UNLIMIT, classes, registry;
+var AM_DELETE_EFFECT$1, TT_MIN_EFFECT_ON_OFF$2, SHAPESHIFT_NONE, SHAPESHIFT_WEREWOLF, SHAPESHIFT_WERERAPTOR, COLOR_ON, COLOR_OFF, GENDER_CHANGE_SCALE, CHARGING_PIERCE_HIT_WAVE, CHANGE_SIZE_STEP, lookupMessage$1, AGAIN, AGAIN_WITH_ACTOR, NAMED_STATUSES, CEfstAction_AnimalForm, CEfstAction_WEREWOLF, CEfstAction_WERERAPTOR, CEfstAction_BasicAction, CEfstAction_GROUND_GROW, CEfstAction_NATURE_PROTECTION, CEfstAction_THUNDERING_ROD, CEfstAction_THUNDERING_ROD_MAX, CEfstAction_ChangeSize, CEfstAction_ChangeSizeMonster, CEfstAction_ChangeSizeNPC, CEfstAction_ShowEffect, CEfstAction_ShowEffect1, CEfstAction_ShowEffect2, CEfstAction_ShowEffect3, INSANE_OUTLINES, CEfstAction_INSANE, CEfstAction_INSANE2, CEfstAction_INSANE3, CEfstAction_CHARGINGPIERCE_COUNT, CEfstAction_CHOP_CHOP, CEfstAction_FURIOS_STORM, CEfstAction_GenderChange, CEfstAction_INTENSIVE_AIM, CEfstAction_INTENSIVE_AIM_COUNT, CEfstAction_SHADOW_CLOCK, CEfstAction_SHADOW_EXCEED, CEfstAction_UNLIMIT, classes, registry;
 var init_EfstActions$1 = __esmMin((() => {
 	init_CppRuntime();
 	init_RagEffectData();
@@ -469817,7 +470491,7 @@ var init_EfstActions$1 = __esmMin((() => {
 	GENDER_CHANGE_SCALE = 1.5;
 	CHARGING_PIERCE_HIT_WAVE = "effect\\DK_CHARGINGPIERCE3.wav";
 	CHANGE_SIZE_STEP = Math.fround(.01);
-	lookupMessage = () => null;
+	lookupMessage$1 = () => null;
 	AGAIN = "again";
 	AGAIN_WITH_ACTOR = "again with actor";
 	NAMED_STATUSES = {
@@ -473777,6 +474451,372 @@ var init_Elemental = __esmMin((() => {
 	init_SessionStorage();
 	init_SkillDelayInfo();
 }));
+// src/Engine/MapEngine/CashEmotion.js
+/**
+* msg_emotion.csv by key, else msgstringtable by name; a basic emotion's
+* name falls back to roBrowser's own command list
+*
+* @param {string} key
+* @param {?object} emotion
+* @return {?string}
+*/
+function lookupMessage(key, emotion) {
+	const text = DB.getMessageEmotionCSV(key);
+	if (text) return text;
+	const message = DB.getClientMessage(key, -1, null);
+	if (message) return message;
+	const sprite = emotion && emotion.packId === 0 ? Emotions_default.indexes[emotion.emotionId] : void 0;
+	if (sprite !== void 0 && Emotions_default.names[sprite]) return "/" + Emotions_default.names[sprite];
+	return null;
+}
+/** UIM_PUSHINTOCHATHISTORY with a msg_emotion.csv text */
+function notice$3(key, color = "#FF0000") {
+	const text = CashEmotionManager.getString(key);
+	if (text) ChatBox_default.addText(text, ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG, color);
+}
+/**
+* Whether this client uses the emotion packs (else the old emotion window)
+*
+* @return {boolean}
+*/
+function isSupported$1() {
+	return PacketVerManager_default.value >= MIN_PACKETVER$1;
+}
+/**
+* The window registers itself to hear of owned pack changes
+*
+* @param {?object} window
+*/
+function setWindow(window) {
+	_window = window;
+}
+/**
+* The basic skill level emotions need (also checked before buying)
+*
+* @return {boolean}
+*/
+function hasBasicSkill() {
+	const job = SessionStorage_default.Entity ? SessionStorage_default.Entity._job : 0;
+	const doram = DB.isDoram(job);
+	const skill = Controller$4.getSkillById ? Controller$4.getSkillById(doram ? SU_BASIC_SKILL : NV_BASIC) : null;
+	const level = skill ? skill.level | 0 : 0;
+	return doram ? level > 0 : level > 1;
+}
+/**
+* CCashEmotionAction_Play::Execute: the dice and yut emotions roll one of
+* their faces, then MM_REQ_EMOTION
+*
+* @param {number} packId
+* @param {number} emotionId
+* @param {number} [now]
+* @return {boolean} whether it went out
+*/
+function playEmotion(packId, emotionId, now = Date.now()) {
+	if (packId < 0 || emotionId < 0) return false;
+	const ids = CashEmotionManager.tables.emotionIds;
+	const dice = ids.has("ET_DICE1") ? ids.get("ET_DICE1") : -1;
+	const yut = ids.has("ET_YUT1") ? ids.get("ET_YUT1") : -1;
+	if (emotionId === dice) emotionId = dice + Math.floor(Math.random() * 6);
+	else if (emotionId === yut) emotionId = yut + Math.floor(Math.random() * 7);
+	return requestEmotion(packId, emotionId, now);
+}
+/**
+* CGameMode::SendMsg(MM_REQ_EMOTION)
+*
+* @param {number} packId
+* @param {number} emotionId
+* @param {number} [now]
+* @return {boolean} whether the request went out
+*/
+function requestEmotion(packId, emotionId, now = Date.now()) {
+	if (state.requested || now <= state.requestTick + REQUEST_DELAY) return false;
+	if (!hasBasicSkill()) {
+		notice$3("EMSG_EMOTION_USE_FAIL_SKILL_LEVEL");
+		return false;
+	}
+	if (packId !== 0 && !CashEmotionManager.isOwnedPack(packId)) {
+		notice$3("EMSG_EMOTION_EXPANTION_USE_FAIL_UNPURCHASED");
+		return false;
+	}
+	if (!CashEmotionManager.getEmotion(packId, emotionId)) return false;
+	const pkt = new PACKET.CZ.REQ_EMOTION_EXPANSION();
+	pkt.packId = packId;
+	pkt.emotionId = emotionId;
+	state.requestTick = now;
+	state.requested = true;
+	Network.sendPacket(pkt);
+	return true;
+}
+/**
+* MM_PLAYER_EMOTION_END: an emotion was drawn, so another may be asked for
+*/
+function onEmotionShown() {
+	state.requested = false;
+}
+/** For tests and a new login */
+function resetRequest() {
+	state.requested = false;
+	state.requestTick = -1e400;
+}
+/**
+* The buy button (ID_CASHEMOTION_BUY) once its question was answered yes
+*
+* @param {number} packId
+*/
+function sendBuyRequest(packId) {
+	const pkt = new PACKET.CZ.REQ_BUY_EMOTION_EXPANSION();
+	pkt.packId = packId;
+	pkt.itemId = CashEmotionManager.purchaseItemId;
+	pkt.price = CashEmotionManager.getPackPrice(packId) & 255;
+	Network.sendPacket(pkt);
+}
+/**
+* ZC_CASH_EMOTION: an emotion of a pack over an actor (AM_CASH_EMOTION)
+*
+* @param {object} pkt - PACKET.ZC.EMOTION_SUCCESS
+*/
+function onCashEmotion(pkt) {
+	onEmotionShown();
+	const entity = EntityManager.get(pkt.GID);
+	if (!entity) return;
+	if (pkt.packID === 0 && pkt.emoteID in Emotions_default.indexes) {
+		entity.attachments.add({
+			frame: Emotions_default.indexes[pkt.emoteID],
+			file: "emotion",
+			play: true,
+			worldOffset: [
+				0,
+				0,
+				4
+			],
+			depth: 5
+		});
+		return;
+	}
+	if (!CashEmotionManager.loaded) {
+		CashEmotionManager.load().then((ok) => ok && showPackEmotion(entity, pkt.packID, pkt.emoteID));
+		return;
+	}
+	showPackEmotion(entity, pkt.packID, pkt.emoteID);
+}
+/**
+* An emotion of a pack over an actor: its own .act's action
+*
+* @param {Entity} entity
+* @param {number} packId
+* @param {number} emotionId
+*/
+function showPackEmotion(entity, packId, emotionId) {
+	const emotion = CashEmotionManager.getEmotion(packId, emotionId);
+	if (!emotion || !emotion.act) return;
+	entity.attachments.add({
+		frame: emotion.actionIndex,
+		completeFile: "data/sprite/" + emotion.act.replace(/\\/g, "/").replace(/\.act$/i, ""),
+		play: true,
+		worldOffset: [
+			0,
+			0,
+			4
+		],
+		depth: 5
+	});
+}
+/**
+* ZC_CASH_EMOTION_USE_RESULT
+*
+* @param {object} pkt - PACKET.ZC.EMOTION_FAIL
+*/
+function onUseResult(pkt) {
+	switch (pkt.result) {
+		case USE_EXPIRED:
+			notice$3("EMSG_EMOTION_EXPANTION_USE_FAIL_DATE");
+			CashEmotionManager.removeOwnedPack(pkt.packID, true);
+			_window?.refreshPackLists();
+			break;
+		case USE_NOT_PURCHASED:
+			notice$3("EMSG_EMOTION_EXPANTION_USE_FAIL_UNPURCHASED");
+			break;
+		case USE_SKILL_LEVEL_TOO_LOW:
+			notice$3("EMSG_EMOTION_USE_FAIL_SKILL_LEVEL");
+			break;
+		default: notice$3("EMSG_EMOTION_EXPANTION_USE_FAIL_UNKNOWN");
+	}
+	onEmotionShown();
+}
+/**
+* ZC_CASH_EMOTION_ACQUIRE: a pack was bought (CCashEmotionMgr::AcquirePack)
+*
+* @param {object} pkt - PACKET.ZC.EMOTION_ACQUIRE
+*/
+function onAcquire(pkt) {
+	if (pkt.packID > 0) {
+		CashEmotionManager.setOwnedPack(pkt.packID, pkt.hasExpireTime ? pkt.expireTime : 0);
+		CashEmotionManager.selectedPackId = -1;
+		_window?.resetLists();
+	}
+	notice$3("EMSG_EMOTION_EXPANTION_BUY_SUCCESS", "#FFFF00");
+}
+/**
+* ZC_CASH_EMOTION_PURCHASE_RESULT: a purchase that failed
+*
+* @param {object} pkt - PACKET.ZC.EMOTION_PURCHASE_RESULT
+*/
+function onPurchaseResult(pkt) {
+	notice$3(PURCHASE_MESSAGES[pkt.result] || "EMSG_EMOTION_EXPANTION_FAIL_UNKNOWN");
+	if (pkt.result === 1 || pkt.result === 5) {
+		refreshSaleSchedule();
+		_window?.refreshPackLists();
+	}
+}
+/**
+* ZC_CASH_EMOTION_LIST: the server's clock and the packs owned
+*
+* @param {object} pkt - PACKET.ZC.EMOTION_LIST
+*/
+function onEmotionList(pkt) {
+	CashEmotionManager.setServerTime(pkt.serverTime);
+	CashEmotionManager.setServerTimeZone(pkt.timeZone);
+	CashEmotionManager.ownedPacks = [];
+	CashEmotionManager.expiry = /* @__PURE__ */ new Map();
+	pkt.packList.forEach((entry) => {
+		CashEmotionManager.setOwnedPack(entry.packID, entry.hasExpireTime ? entry.expireTime : 0);
+	});
+	CashEmotionManager.listReceived = true;
+	CashEmotionManager.removeExpiredPacks();
+	refreshSaleSchedule();
+	_window?.refreshPackLists();
+}
+/**
+* Arm the timer for a sale boundary in server seconds (none for Infinity or a past one)
+*
+* @param {number} nextTime
+*/
+function scheduleSaleBoundary(nextTime) {
+	if (!Number.isFinite(nextTime)) return;
+	const delay = (nextTime - CashEmotionManager.getServerTime()) * 1e3;
+	if (delay > 0) _saleTimer = setTimeout(onSaleBoundary, Math.min(delay, MAX_TIMEOUT));
+}
+/**
+* CEmotionSaleExpireSchedule::Process: a sale started or ended, the packs on sale again, the
+* window's lists and buy button, and the timer for the next one
+*/
+function onSaleBoundary() {
+	_saleTimer = null;
+	const refresh = CashEmotionManager.refreshUnownedPacks();
+	if (refresh.changed && _window) _window.refreshPackLists();
+	scheduleSaleBoundary(refresh.nextTime);
+}
+/**
+* CGameMode::RefreshEmotionSaleSchedule: the packs on sale now, and a timer for the next sale
+* start or end so the Not Purchased list follows them without a new packet
+*
+* @return {{changed: boolean, nextTime: number}}
+*/
+function refreshSaleSchedule() {
+	clearTimeout(_saleTimer);
+	_saleTimer = null;
+	const refresh = CashEmotionManager.refreshUnownedPacks();
+	scheduleSaleBoundary(refresh.nextTime);
+	return refresh;
+}
+/**
+* A character enters the game: the last character's packs and request are forgotten (the
+* loaded client data stays)
+*/
+function resetSession() {
+	clearTimeout(_saleTimer);
+	_saleTimer = null;
+	CashEmotionManager.clearOwnedPacks();
+	resetRequest();
+	if (isSupported$1()) CashEmotionManager.load();
+}
+/**
+* A handler that runs only while the current server's client has the emotion packs
+*
+* @param {function} handler
+* @return {function}
+*/
+function whenSupported(handler) {
+	return (pkt) => {
+		if (isSupported$1()) handler(pkt);
+	};
+}
+/**
+* Hook the packets, once per page whatever the first server's version: a later server
+* may be a newer one
+*/
+/**
+* CSession::ProcessEmotionShortcut: chat text that starts with an emotion's name (m_searchIndex: the
+* basic names, /ok..., and the packs' /ok_<pack>) plays it (CCashEmotionAction_Play, so MM_REQ_EMOTION and its checks); the rest of the
+* text goes nowhere. The client takes the first word, lowercased; pack titles can hold spaces and capitals
+* ("/ok_2023 Chuseok"), so here the longest name the text starts with counts, without case.
+*
+* @param {string} text - with its slash
+* @param {number} [now]
+* @return {boolean} whether the text named an emotion
+*/
+function playSearchedEmotion(text, now = Date.now()) {
+	if (!isSupported$1() || !text) return false;
+	const line = text.trim().toLowerCase();
+	let found = null;
+	let length = 0;
+	for (const [name, entry] of CashEmotionManager.tables.searchIndex) {
+		const key = name.toLowerCase();
+		if (key.length > length && line.startsWith(key) && (line.length === key.length || /\s/.test(line[key.length]))) {
+			found = entry;
+			length = key.length;
+		}
+	}
+	if (!found) return false;
+	playEmotion(found[0], found[1], now);
+	return true;
+}
+function CashEmotionEngine() {
+	resetSession();
+	setEmotionShortcut((text) => playSearchedEmotion(text));
+	Network.hookPacket(PACKET.ZC.EMOTION_SUCCESS, whenSupported(onCashEmotion));
+	Network.hookPacket(PACKET.ZC.EMOTION_FAIL, whenSupported(onUseResult));
+	Network.hookPacket(PACKET.ZC.EMOTION_ACQUIRE, whenSupported(onAcquire));
+	Network.hookPacket(PACKET.ZC.EMOTION_PURCHASE_RESULT, whenSupported(onPurchaseResult));
+	Network.hookPacket(PACKET.ZC.EMOTION_LIST, whenSupported(onEmotionList));
+}
+var MIN_PACKETVER$1, NV_BASIC, SU_BASIC_SKILL, REQUEST_DELAY, USE_EXPIRED, USE_NOT_PURCHASED, USE_SKILL_LEVEL_TOO_LOW, PURCHASE_MESSAGES, _window, state, _saleTimer, MAX_TIMEOUT;
+var init_CashEmotion = __esmMin((() => {
+	init_DBManager();
+	init_Emotions();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_PacketVerManager();
+	init_SessionStorage();
+	init_EntityManager();
+	init_ChatBox();
+	init_SkillList();
+	init_CashEmotionManager();
+	init_ProcessCommand();
+	MIN_PACKETVER$1 = 20230705;
+	NV_BASIC = 1;
+	SU_BASIC_SKILL = 5018;
+	REQUEST_DELAY = 2500;
+	USE_EXPIRED = 0;
+	USE_NOT_PURCHASED = 1;
+	USE_SKILL_LEVEL_TOO_LOW = 2;
+	PURCHASE_MESSAGES = {
+		0: "EMSG_EMOTION_EXPANTION_NOT_ENOUGH_NYANGVINE",
+		1: "EMSG_EMOTION_EXPANTION_FAIL_DATE",
+		2: "EMSG_EMOTION_EXPANTION_FAIL_ALREADY_BUY",
+		3: "EMSG_EMOTION_EXPANTION_FAIL_ANOTHER_SALE_BUY",
+		4: "EMSG_EMOTION_EXPANTION_NOT_ENOUGH_BASICSKILL_LEVEL",
+		5: "EMSG_NOT_YET_SALE_START_TIME"
+	};
+	_window = null;
+	state = {
+		requested: false,
+		requestTick: -1e400
+	};
+	_saleTimer = null;
+	MAX_TIMEOUT = 0x7fffffff;
+	CashEmotionManager.lookupMessage = lookupMessage;
+}));
 // src/Engine/MapEngine/Entity.js
 function maybeTriggerPetHuntingTalk(srcEntity) {
 	if (SessionStorage_default.Entity && srcEntity.GID === SessionStorage_default.Entity.GID && SessionStorage_default.petId && EntityManager.get(SessionStorage_default.petId) && (SessionStorage_default.pet.lastTalk || 0) + 6e4 < Date.now() && Math.random() * 100 < 25) {
@@ -474108,6 +475148,7 @@ function onEntityActionPosition(pkt) {
 * @param {object} pkt - PACKET.ZC.EMOTION
 */
 function onEntityEmotion(pkt) {
+	onEmotionShown();
 	const entity = EntityManager.get(pkt.GID);
 	if (entity && pkt.type in Emotions_default.indexes) entity.attachments.add({
 		frame: Emotions_default.indexes[pkt.type],
@@ -476061,6 +477102,7 @@ var init_Entity = __esmMin((() => {
 	init_PartyMemberEffect();
 	init_Elemental();
 	init_MonsterSizeEffect();
+	init_CashEmotion();
 	MER_TALK_STATUS = {
 		[StatusConst_default.MER_FLEE]: "FLEE UP!",
 		[StatusConst_default.MER_ATK]: "ATK UP!",
@@ -477576,11 +478618,11 @@ var init_MergeItem$1 = __esmMin((() => {
 * @param {string} path - under the interface folder
 * @return {Promise<string>} its data URI
 */
-function loadBitmap(path) {
-	if (!_bitmaps[path]) _bitmaps[path] = new Promise((resolve) => {
+function loadBitmap$1(path) {
+	if (!_bitmaps$1[path]) _bitmaps$1[path] = new Promise((resolve) => {
 		Client.loadFile(DB.INTERFACE_PATH + path, resolve, () => resolve(""));
 	});
-	return _bitmaps[path];
+	return _bitmaps$1[path];
 }
 /**
 * The check box under (x, y): the 12px strip at the bottom of its cell
@@ -477611,7 +478653,7 @@ function localPoint$2(base, event) {
 		y: Math.floor(event.clientY - rect.top)
 	};
 }
-var MSI$6, MERGE_ITEM_ACK, MergeItem, _entries, _columns, _rows, _scrollRow, _size, _bitmaps, MergeItem_default;
+var MSI$6, MERGE_ITEM_ACK, MergeItem, _entries, _columns, _rows, _scrollRow, _size, _bitmaps$1, MergeItem_default;
 var init_MergeItem = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -477650,7 +478692,7 @@ var init_MergeItem = __esmMin((() => {
 		width: 195,
 		height: 155
 	};
-	_bitmaps = {};
+	_bitmaps$1 = {};
 	MergeItem.init = function init() {
 		const root = this.getRoot();
 		const base = root.querySelector("#MergeItem");
@@ -477877,7 +478919,7 @@ var init_MergeItem = __esmMin((() => {
 			html += `<div class="slot" style="left:${x}px;top:${y}px"></div>`;
 		}
 		slots.innerHTML = html;
-		loadBitmap("basic_interface/itemwin_mid.bmp").then((uri) => {
+		loadBitmap$1("basic_interface/itemwin_mid.bmp").then((uri) => {
 			slots.querySelectorAll(".slot").forEach((slot) => slot.style.backgroundImage = `url(${uri})`);
 		});
 	};
@@ -477912,7 +478954,7 @@ var init_MergeItem = __esmMin((() => {
 			cell.appendChild(check);
 			container.appendChild(cell);
 			const it = DB.getItemInfo(item.ITID);
-			loadBitmap("item/" + (item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName) + ".bmp").then((uri) => icon.style.backgroundImage = `url(${uri})`);
+			loadBitmap$1("item/" + (item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName) + ".bmp").then((uri) => icon.style.backgroundImage = `url(${uri})`);
 		}
 		this.drawChecks();
 	};
@@ -477921,7 +478963,7 @@ var init_MergeItem = __esmMin((() => {
 	*/
 	MergeItem.drawChecks = function drawChecks() {
 		const root = this.getRoot();
-		Promise.all([loadBitmap("checkbox_1.bmp"), loadBitmap("checkbox_0.bmp")]).then(([on, off]) => {
+		Promise.all([loadBitmap$1("checkbox_1.bmp"), loadBitmap$1("checkbox_0.bmp")]).then(([on, off]) => {
 			root.querySelectorAll(".item").forEach((cell) => {
 				const entry = _entries[parseInt(cell.dataset.position, 10)];
 				if (entry) cell.querySelector(".check").style.backgroundImage = `url(${entry.checked ? on : off})`;
@@ -478089,7 +479131,7 @@ function loadTables() {
 		promise: _tables
 	};
 }
-var WIDTH$3, HEIGHT$4, DEFAULT_POSITION, ARROWS, ItemParamChange, _preferences$4, _tables, _tablesGeneration, _itemId, _anchor, _placed, ItemParamChange_default;
+var WIDTH$3, HEIGHT$4, DEFAULT_POSITION$1, ARROWS, ItemParamChange, _preferences$4, _tables, _tablesGeneration, _itemId, _anchor, _placed, ItemParamChange_default;
 var init_ItemParamChange = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -478103,7 +479145,7 @@ var init_ItemParamChange = __esmMin((() => {
 	init_ItemParamChange$1();
 	WIDTH$3 = 280;
 	HEIGHT$4 = 34;
-	DEFAULT_POSITION = {
+	DEFAULT_POSITION$1 = {
 		x: 280,
 		y: 246
 	};
@@ -478145,12 +479187,12 @@ var init_ItemParamChange = __esmMin((() => {
 		let x = _preferences$4.x;
 		let y = _preferences$4.y;
 		if (x === null || y === null) {
-			x = _anchor ? Math.round(_anchor.left) : DEFAULT_POSITION.x;
-			y = _anchor ? Math.round(_anchor.top) - HEIGHT$4 : DEFAULT_POSITION.y;
+			x = _anchor ? Math.round(_anchor.left) : DEFAULT_POSITION$1.x;
+			y = _anchor ? Math.round(_anchor.top) - HEIGHT$4 : DEFAULT_POSITION$1.y;
 		}
 		if (x < 0 || y < 0 || x > Renderer.width - WIDTH$3 || y > Renderer.height - HEIGHT$4) {
-			x = DEFAULT_POSITION.x;
-			y = DEFAULT_POSITION.y;
+			x = DEFAULT_POSITION$1.x;
+			y = DEFAULT_POSITION$1.y;
 		}
 		this._host.style.left = `${x}px`;
 		this._host.style.top = `${y}px`;
@@ -480385,6 +481427,7 @@ function onSkillResult(pkt) {
 			break;
 		case SkillConst_default.NV_BASIC:
 			error = pkt.NUM < 7 ? 159 + pkt.NUM : pkt.NUM == 7 ? 383 : 0;
+			if (pkt.NUM === 1) onEmotionShown();
 			break;
 		case SkillConst_default.AL_WARP:
 			error = 214;
@@ -481021,6 +482064,7 @@ var init_Skill = __esmMin((() => {
 	init_SakuraWeatherEffect();
 	init_CloudWeatherEffect();
 	init_EquipmentPropertiesManager();
+	init_CashEmotion();
 	NUMBER_COLORS = {
 		[EffectConst_default.EF_HPTIME]: 0xff00ff00,
 		[EffectConst_default.EF_SPTIME]: 0xff0000ff,
@@ -482106,7 +483150,7 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 /**
 * UIM_PUSHINTOCHATHISTORY with 0x64FFFF
 */
-function notice$1([name, id]) {
+function notice$2([name, id]) {
 	ChatBox_default.addText(DB.getClientMessage(name, id, ""), null, ChatBox_default.FILTER.PUBLIC_LOG, "#FFFF64");
 }
 function refresh$1() {
@@ -482140,7 +483184,7 @@ function onSubscriptionNotify(pkt) {
 		return;
 	}
 	MemorialDungeon_default.close();
-	notice$1(MSI$4.CANCEL);
+	notice$2(MSI$4.CANCEL);
 }
 /**
 * CGameMode::ReceiveMemorialDungeonInfo: ready to enter until the entry
@@ -482174,9 +483218,9 @@ function onNotify$1(pkt) {
 		return;
 	}
 	MemorialDungeon_default.close();
-	if (pkt.Type === NOTIFY.LIVE_TIMEOUT) notice$1(MSI$4.LIVE_TIME_OUT);
-	else if (pkt.Type === NOTIFY.ENTER_TIMEOUT) notice$1(MSI$4.ENTER_TIME_OUT);
-	else if (pkt.Type === NOTIFY.DESTROY_REQUEST) notice$1(MSI$4.DESTROY_REQUEST);
+	if (pkt.Type === NOTIFY.LIVE_TIMEOUT) notice$2(MSI$4.LIVE_TIME_OUT);
+	else if (pkt.Type === NOTIFY.ENTER_TIMEOUT) notice$2(MSI$4.ENTER_TIME_OUT);
+	else if (pkt.Type === NOTIFY.DESTROY_REQUEST) notice$2(MSI$4.DESTROY_REQUEST);
 }
 /**
 * Initialize
@@ -485236,7 +486280,7 @@ function createTabs(root) {
 		button.style.left = "3px";
 		button.style.top = 21 + index * 40 + "px";
 		button.dataset.tip = DB.getMessage(tab.tip);
-		skinButton(button, tab.id === TAB$1.COSTUME && !costume ? [
+		skinButton(button, tab.id === TAB$2.COSTUME && !costume ? [
 			tab.bmp[0],
 			tab.bmp[0],
 			tab.bmp[0]
@@ -485253,12 +486297,12 @@ function createTabs(root) {
 * UIStylingShopWnd::SendMsg ID_BASE..: the look carries over to the tab opened
 */
 function showTab$1(id) {
-	if (id === TAB$1.COSTUME && !hasCostumeTab(_session.displayJob)) return;
-	if (_visible !== TAB$1.FAVORITE && _tabs[_visible].display && _tabs[_visible].el.classList.contains("visible")) copyStyle(_preview, _tabs[_visible].display);
+	if (id === TAB$2.COSTUME && !hasCostumeTab(_session.displayJob)) return;
+	if (_visible !== TAB$2.FAVORITE && _tabs[_visible].display && _tabs[_visible].el.classList.contains("visible")) copyStyle(_preview, _tabs[_visible].display);
 	for (const tab of TABS$1) {
 		const page = _tabs[tab.id];
 		if (tab.id === id) {
-			if (id !== TAB$1.FAVORITE) copyStyle(page.display, _preview);
+			if (id !== TAB$2.FAVORITE) copyStyle(page.display, _preview);
 			page.el.classList.add("visible");
 			setPressed(page.button, true);
 		} else {
@@ -485349,9 +486393,9 @@ function createDisplayElements(container, width, height, withButtons, display) {
 }
 function createDisplays(root) {
 	for (const id of [
-		TAB$1.BASE,
-		TAB$1.ACCESSORY,
-		TAB$1.COSTUME
+		TAB$2.BASE,
+		TAB$2.ACCESSORY,
+		TAB$2.COSTUME
 	]) {
 		const page = _tabs[id];
 		const display = createDisplay(_session);
@@ -485361,7 +486405,7 @@ function createDisplays(root) {
 		page.view = createDisplayElements(page.el.querySelector(".display"), 243, 226, true, display);
 		page.infoEl = page.el.querySelector(".info");
 	}
-	const costume = _tabs[TAB$1.COSTUME];
+	const costume = _tabs[TAB$2.COSTUME];
 	const step = (forward) => () => {
 		stepCostume(costume.display, forward);
 		refresh();
@@ -485378,7 +486422,7 @@ function createDisplays(root) {
 * default colour
 */
 function createPalettes(root) {
-	const page = _tabs[TAB$1.BASE];
+	const page = _tabs[TAB$2.BASE];
 	const container = page.el.querySelector(".palettes");
 	container.innerHTML = "";
 	const count = call("StylingShop_GetSizeInTable", styleTable(STYLE.HEAD_PALETTE, _session.displayJob))[0] | 0;
@@ -485427,7 +486471,7 @@ function createPalettes(root) {
 * then lower headgear
 */
 function createShowcase(root) {
-	const page = _tabs[TAB$1.ACCESSORY];
+	const page = _tabs[TAB$2.ACCESSORY];
 	const container = page.el.querySelector(".showcase");
 	container.innerHTML = "";
 	const frames = [];
@@ -485502,7 +486546,7 @@ function toggleAccessory(display, itemId, slot) {
 * The favourites (UIMyStyleWnd::OnCreate, LoadLikeList)
 */
 function createFavorites(root) {
-	const page = _tabs[TAB$1.FAVORITE];
+	const page = _tabs[TAB$2.FAVORITE];
 	page.el.querySelector(".slots").innerHTML = "";
 	_slots = [null, null];
 	let saved = "";
@@ -485543,7 +486587,7 @@ function createFavorites(root) {
 		const slot = _slots[_selectedSlot];
 		if (slot) {
 			copyStyle(_preview, slot.display);
-			showTab$1(TAB$1.BASE);
+			showTab$1(TAB$2.BASE);
 		}
 	};
 	page.el.querySelectorAll(".btn.delete").forEach((button) => {
@@ -485597,7 +486641,7 @@ function accessoryItemId(table, view) {
 * A favourite's page (UISlotOfMyStyleWnd): its preview, and its costs under it
 */
 function addSlot(index, from) {
-	const page = _tabs[TAB$1.FAVORITE];
+	const page = _tabs[TAB$2.FAVORITE];
 	const el = document.createElement("div");
 	el.className = "slot";
 	el.style.left = 220 * index + "px";
@@ -485625,7 +486669,7 @@ function removeSlot(index) {
 	saveFavorites();
 }
 function updateSlotButtons() {
-	const page = _tabs[TAB$1.FAVORITE];
+	const page = _tabs[TAB$2.FAVORITE];
 	if (!page) return;
 	page.el.querySelectorAll(".btn[data-slot]").forEach((button) => {
 		button.classList.toggle("hidden", !_slots[Number(button.dataset.slot)]);
@@ -485662,9 +486706,9 @@ function saveFavorites() {
 */
 function refresh() {
 	const root = StylingShop.getRoot && StylingShop.__active ? StylingShop.getRoot() : null;
-	if (!root || !_tabs[TAB$1.BASE] || !_tabs[TAB$1.BASE].display) return;
+	if (!root || !_tabs[TAB$2.BASE] || !_tabs[TAB$2.BASE].display) return;
 	refreshFavoriteButton();
-	if (_visible === TAB$1.FAVORITE) {
+	if (_visible === TAB$2.FAVORITE) {
 		_slots.forEach((slot) => {
 			if (slot) drawInfo(slot.infoEl, slot.info, slot.display, "narrow", 13);
 		});
@@ -485672,20 +486716,20 @@ function refresh() {
 		setBuyEnabled(root, !!(slot && slot.info.buyable));
 	} else {
 		const page = _tabs[_visible];
-		const narrow = _visible === TAB$1.ACCESSORY;
+		const narrow = _visible === TAB$2.ACCESSORY;
 		drawInfo(page.infoEl, page.info, page.display, narrow ? "narrow" : "wide", narrow ? 14 : 35);
 		setBuyEnabled(root, page.info.buyable);
 	}
-	if (_visible === TAB$1.COSTUME) {
-		const job = _tabs[TAB$1.COSTUME].display.job;
-		_tabs[TAB$1.COSTUME].el.querySelector(".jobname").textContent = MonsterTable_default[job] || "";
+	if (_visible === TAB$2.COSTUME) {
+		const job = _tabs[TAB$2.COSTUME].display.job;
+		_tabs[TAB$2.COSTUME].el.querySelector(".jobname").textContent = MonsterTable_default[job] || "";
 	}
 }
 /**
 * UIStylingShopWnd::RefreshFavoriteButton: the heart is full for a look already kept
 */
 function refreshFavoriteButton() {
-	if (_visible === TAB$1.FAVORITE) return;
+	if (_visible === TAB$2.FAVORITE) return;
 	const page = _tabs[_visible];
 	const button = page.view.favorite;
 	const favorite = isSavedStyle(_slots.map((slot) => slot ? slot.display : null), page.display);
@@ -485847,7 +486891,7 @@ function drawPreview(key, canvas, display) {
 }
 function renderDisplays() {
 	if (!StylingShop.__active || !_session) return;
-	if (_visible === TAB$1.FAVORITE) _slots.forEach((slot, index) => {
+	if (_visible === TAB$2.FAVORITE) _slots.forEach((slot, index) => {
 		if (slot) drawPreview("slot" + index, slot.view.canvas, slot.display);
 	});
 	else {
@@ -485855,7 +486899,7 @@ function renderDisplays() {
 		drawPreview(_visible, page.view.canvas, page.display);
 	}
 }
-var StylingShop, TAB$1, TABS$1, ARROW, ARROW_R, _session, _tabs, _visible, _preview, _slots, _selectedSlot, _buyEnabled, _purchase, _prompt, _opening$1, _bmpCache, call, escapeAttr, _entities, _animation$1, _cleanColor$1, _savedColor$1, StylingShop_default;
+var StylingShop, TAB$2, TABS$1, ARROW, ARROW_R, _session, _tabs, _visible, _preview, _slots, _selectedSlot, _buyEnabled, _purchase, _prompt, _opening$1, _bmpCache, call, escapeAttr, _entities, _animation$1, _cleanColor$1, _savedColor$1, StylingShop_default;
 var init_StylingShop = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -485882,7 +486926,7 @@ var init_StylingShop = __esmMin((() => {
 	StylingShop = new GUIComponent("StylingShop", StylingShop_default$1);
 	StylingShop.render = () => StylingShop_default$2;
 	StylingShop.captureKeyEvents = true;
-	TAB$1 = Object.freeze({
+	TAB$2 = Object.freeze({
 		BASE: "base",
 		ACCESSORY: "accessory",
 		COSTUME: "costume",
@@ -485890,7 +486934,7 @@ var init_StylingShop = __esmMin((() => {
 	});
 	TABS$1 = [
 		{
-			id: TAB$1.BASE,
+			id: TAB$2.BASE,
 			bmp: [
 				"tab_hair_off",
 				"tab_hair_off",
@@ -485899,7 +486943,7 @@ var init_StylingShop = __esmMin((() => {
 			tip: MSI$2.BASICSTYLE
 		},
 		{
-			id: TAB$1.ACCESSORY,
+			id: TAB$2.ACCESSORY,
 			bmp: [
 				"tab_accessories_off",
 				"tab_accessories_off_over",
@@ -485908,7 +486952,7 @@ var init_StylingShop = __esmMin((() => {
 			tip: MSI$2.ACCESSORYWND
 		},
 		{
-			id: TAB$1.COSTUME,
+			id: TAB$2.COSTUME,
 			bmp: [
 				"tab_2ndcostume_off",
 				"tab_2ndcostume_on_over",
@@ -485917,7 +486961,7 @@ var init_StylingShop = __esmMin((() => {
 			tip: MSI$2.SECOND_COSTUMEWND
 		},
 		{
-			id: TAB$1.FAVORITE,
+			id: TAB$2.FAVORITE,
 			bmp: [
 				"tab_favorite_off",
 				"tab_favorite_off_over",
@@ -485938,7 +486982,7 @@ var init_StylingShop = __esmMin((() => {
 	];
 	_session = null;
 	_tabs = {};
-	_visible = TAB$1.BASE;
+	_visible = TAB$2.BASE;
 	_preview = null;
 	_slots = [null, null];
 	_selectedSlot = 0;
@@ -485967,7 +487011,7 @@ var init_StylingShop = __esmMin((() => {
 	*/
 	StylingShop.create = function create() {
 		_session = sessionLook$1();
-		_visible = TAB$1.BASE;
+		_visible = TAB$2.BASE;
 		_selectedSlot = 0;
 		this.append();
 		this._host.style.left = Math.max(0, Math.floor((window.innerWidth - 480) / 2)) + "px";
@@ -485982,7 +487026,7 @@ var init_StylingShop = __esmMin((() => {
 		const zeny = DB.getMessage(MSI$2.BANK_3) + " " + Number(_session.zeny).toLocaleString("en-US") + "z";
 		root.querySelector(".onhand").textContent = zeny;
 		_preview = createDisplay(_session);
-		showTab$1(TAB$1.BASE);
+		showTab$1(TAB$2.BASE);
 		Renderer.render(renderDisplays);
 	};
 	StylingShop.init = function init() {
@@ -486048,8 +487092,8 @@ var init_StylingShop = __esmMin((() => {
 	*/
 	StylingShop.buy = function buy() {
 		if (!_buyEnabled || _purchase) return;
-		const slot = _visible === TAB$1.FAVORITE ? _slots[_selectedSlot] : null;
-		const source = _visible === TAB$1.FAVORITE ? slot : _tabs[_visible];
+		const slot = _visible === TAB$2.FAVORITE ? _slots[_selectedSlot] : null;
+		const source = _visible === TAB$2.FAVORITE ? slot : _tabs[_visible];
 		const fields = source && styleChange(call, source.info, source.display, _session);
 		if (!fields) return;
 		const purchase = { slot };
@@ -486405,12 +487449,12 @@ function hoverOption(index) {
 * @param {number} tab
 */
 function showTab(tab) {
-	_tab = tab;
+	_tab$1 = tab;
 	const root = DressRoom.getRoot();
 	root.querySelector(".combo .label").textContent = DB.getMessage(TABS[tab].msg);
 	const list = root.querySelector(".list");
 	list.textContent = "";
-	_lists[tab].forEach((entry, index) => {
+	_lists$1[tab].forEach((entry, index) => {
 		const row = document.createElement("div");
 		row.className = "row" + (index === _selected[tab] ? " selected" : "");
 		row.dataset.index = String(index);
@@ -486423,7 +487467,7 @@ function showTab(tab) {
 * What the preview wears (DrawCharacterPreview)
 */
 function previewLook() {
-	const value = (index) => selectedValue(_lists[index], _selected[index]);
+	const value = (index) => selectedValue(_lists$1[index], _selected[index]);
 	const costume = value(3);
 	let body = 0;
 	if (costume > 0) body = PacketVerManager_default.value > 20231220 ? secondCostumeJob(_look.job) : 1;
@@ -486477,7 +487521,7 @@ function renderPreview() {
 	entity.renderEntity(ctx);
 	entity.effectColor.set(_savedColor);
 }
-var DressRoom, _look, _lists, _selected, _tab, _direction, _entity, _opening, _animation, _cleanColor, _savedColor, DressRoom_default;
+var DressRoom, _look, _lists$1, _selected, _tab$1, _direction, _entity, _opening, _animation, _cleanColor, _savedColor, DressRoom_default;
 var init_DressRoom = __esmMin((() => {
 	init_Client();
 	init_DBManager();
@@ -486500,7 +487544,7 @@ var init_DressRoom = __esmMin((() => {
 	DressRoom.render = () => DressRoom_default$2;
 	DressRoom.captureKeyEvents = true;
 	_look = null;
-	_lists = [
+	_lists$1 = [
 		[],
 		[],
 		[],
@@ -486512,7 +487556,7 @@ var init_DressRoom = __esmMin((() => {
 		0,
 		0
 	];
-	_tab = 0;
+	_tab$1 = 0;
 	_direction = 0;
 	_entity = null;
 	_opening = 0;
@@ -486541,9 +487585,9 @@ var init_DressRoom = __esmMin((() => {
 		DressRoomLua_default.load().then(() => {
 			if (opening !== _opening || this.__active || !SessionStorage_default.Entity) return;
 			_look = sessionLook();
-			_lists = DressRoomLua_default.lists(_look.sex, _look.displayJob);
-			_selected = TABS.map((tab, index) => findEntryIndex(_lists[index], _look[tab.look]));
-			_tab = 0;
+			_lists$1 = DressRoomLua_default.lists(_look.sex, _look.displayJob);
+			_selected = TABS.map((tab, index) => findEntryIndex(_lists$1[index], _look[tab.look]));
+			_tab$1 = 0;
 			_direction = 0;
 			this.append();
 			this._host.style.left = Math.max(0, Math.floor((Renderer.width - 640) / 2) + 200) + "px";
@@ -486584,7 +487628,7 @@ var init_DressRoom = __esmMin((() => {
 		root.querySelector(".list").addEventListener("mousedown", (event) => {
 			const row = event.target.closest(".row");
 			if (row) {
-				_selected[_tab] = Number(row.dataset.index);
+				_selected[_tab$1] = Number(row.dataset.index);
 				root.querySelectorAll(".list .row.selected").forEach((el) => el.classList.remove("selected"));
 				row.classList.add("selected");
 			}
@@ -488732,6 +489776,1099 @@ var init_Achievement = __esmMin((() => {
 	init_AchievementTracking();
 	init_EffectConst();
 	init_EffectManager();
+}));
+// src/UI/Components/CashEmotionList/CashEmotionLayout.js
+/**
+* UICashEmotionListChildWnd_Basic::Refresh: from (15, 4)
+*
+* @param {number} index
+* @return {{x: number, y: number}}
+*/
+function basicPiecePosition(index) {
+	return {
+		x: 15 + index % 5 * 47,
+		y: 4 + Math.floor(index / 5) * 47
+	};
+}
+/**
+* UICashEmotionPack::SetPack: from (8, 63) inside the pack
+*
+* @param {number} index
+* @return {{x: number, y: number}}
+*/
+function packPiecePosition(index) {
+	return {
+		x: 8 + index % 5 * 47,
+		y: 63 + Math.floor(index / 5) * 47
+	};
+}
+/**
+* UICashEmotionPack_Search::SetResults: from (8, 39); a new row only when a
+* result is left for it. 50px under the last row, or 10 with no results.
+*
+* @param {number} count
+* @return {{height: number, positions: Array<{x: number, y: number}>}}
+*/
+function searchPackLayout(count) {
+	const positions = [];
+	let x = 8;
+	let y = 39;
+	for (let index = 0; index < count; index++) {
+		positions.push({
+			x,
+			y
+		});
+		if (index % 5 === 4 && index + 1 < count) {
+			y += 47;
+			x = 8;
+		} else x += 47;
+	}
+	return {
+		height: y + (count > 0 ? 50 : 10),
+		positions
+	};
+}
+/**
+* UIScrollWnd::UpdateScrollRange and UIScrollBar's thumb, for a list with
+* content down to bottom (no horizontal bar in these lists)
+*
+* @param {number} bottom - the lowest child's bottom edge
+* @param {number} position - scroll position wanted
+* @param {number} [height] - the list's height
+* @return {{scrollable: boolean, maximum: number, position: number, thumbOffset: number, thumbLength: number}}
+*/
+function scrollState(bottom, position, height = LIST.height) {
+	const scrollable = bottom > height;
+	const view = height;
+	const total = Math.max(bottom, view);
+	const maximum = scrollable ? total - view : 0;
+	const clamped = Math.min(Math.max(position, 0), maximum);
+	const track = height - 2 * SCROLLBAR.arrow;
+	const thumbLength = Math.max(2, Math.max(8, Math.trunc(track * view / total)));
+	const travel = track - thumbLength;
+	return {
+		scrollable,
+		maximum,
+		position: clamped,
+		thumbOffset: maximum ? Math.trunc(travel * clamped / maximum) : 0,
+		thumbLength,
+		travel
+	};
+}
+/**
+* UICashEmotionScrollBar::Paint: the thumb's top, middle tiles and bottom.
+* The top piece starts 2px into the up arrow, the bottom ends 2px into the
+* down one.
+*
+* @param {{thumbOffset: number, thumbLength: number}} state
+* @param {number} [pieceHeight] - scrollbar_top/mid/bottom are 3px tall
+* @return {{top: number, middle: Array<number>, bottom: number}}
+*/
+function thumbPieces(state, pieceHeight = 3) {
+	const top = state.thumbOffset + SCROLLBAR.arrow - 2;
+	const end = top - pieceHeight + state.thumbLength + 4;
+	const middle = [];
+	for (let y = top + pieceHeight; y < end; y += pieceHeight) middle.push(y);
+	return {
+		top,
+		middle,
+		bottom: end
+	};
+}
+var LIST, PACK, SCROLLBAR;
+var init_CashEmotionLayout = __esmMin((() => {
+	LIST = {
+		x: 28,
+		y: 47,
+		width: 271,
+		height: 303
+	};
+	PACK = {
+		x: 9,
+		width: 243,
+		height: 159
+	};
+	SCROLLBAR = {
+		width: 11,
+		arrow: 13,
+		step: 135,
+		wheel: 15
+	};
+}));
+// src/UI/Components/CashEmotionList/CashEmotionList.html?raw
+var CashEmotionList_default$2;
+var init_CashEmotionList$2 = __esmMin((() => {
+	CashEmotionList_default$2 = "<div id=\"CashEmotionList\">\r\n	<div class=\"panel\"></div>\r\n	<div class=\"line\"></div>\r\n	<div class=\"btnbar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/btnbar_left2.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/btnbar_right2.bmp\"></ui-image></div>\r\n	</div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"title\"></div>\r\n	</div>\r\n	<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n	<ui-button\r\n		class=\"sys-close\"\r\n		bg=\"basic_interface/sys_close_off.bmp\"\r\n		hover=\"basic_interface/sys_close_on.bmp\"\r\n		down=\"basic_interface/sys_close_on.bmp\"\r\n	></ui-button>\r\n\r\n	<div class=\"tabs\">\r\n		<div class=\"tab\" data-tab=\"1\"></div>\r\n		<div class=\"tab\" data-tab=\"2\"></div>\r\n		<div class=\"tab\" data-tab=\"3\"></div>\r\n		<div class=\"tab\" data-tab=\"4\"></div>\r\n	</div>\r\n\r\n	<div class=\"edit-outline\"></div>\r\n	<input class=\"search-edit\" maxlength=\"20\" spellcheck=\"false\" autocomplete=\"off\" />\r\n	<div class=\"button back\" data-name=\"btn_arrowback\"></div>\r\n	<div class=\"button search\" data-name=\"btn_search\" data-disable=\"1\"></div>\r\n	<div class=\"button shortcut\" data-name=\"btn_shortui\"></div>\r\n	<div class=\"button buy\" data-name=\"btn_buy\" data-disable=\"1\"></div>\r\n\r\n	<div class=\"list\">\r\n		<div class=\"content\"></div>\r\n		<div class=\"scrollbar\">\r\n			<div class=\"arrow up\"></div>\r\n			<div class=\"thumb\">\r\n				<div class=\"thumb-top\"></div>\r\n				<div class=\"thumb-mid\"></div>\r\n				<div class=\"thumb-bottom\"></div>\r\n			</div>\r\n			<div class=\"arrow down\"></div>\r\n		</div>\r\n	</div>\r\n\r\n	<div class=\"period\"></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/CashEmotionList/CashEmotionList.css?raw
+var CashEmotionList_default$1;
+var init_CashEmotionList$1 = __esmMin((() => {
+	CashEmotionList_default$1 = "/*\r\n * UICashEmotionListWnd (WID_CASHEMOTIONLISTWND): 298x380, the tabs hang in\r\n * the transparent 29px on the left; everything else starts at x 29.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#CashEmotionList {\r\n	position: relative;\r\n	width: 298px;\r\n	height: 380px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#CashEmotionList .bmp,\r\n#CashEmotionList .piece,\r\n#CashEmotionList .button,\r\n#CashEmotionList .tab {\r\n	position: absolute;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* DrawPanelBackgroundAt(29, 17, 268): white, its sides in palette (14, 6) */\r\n#CashEmotionList .panel {\r\n	position: absolute;\r\n	left: 29px;\r\n	top: 17px;\r\n	width: 268px;\r\n	height: 363px;\r\n	box-sizing: border-box;\r\n	background: #ffffff;\r\n	border-left: 1px solid #c8c8c8;\r\n	border-right: 1px solid #c8c8c8;\r\n}\r\n\r\n/* FillRegion(29, 46, 268, 1) under the search row */\r\n#CashEmotionList .line {\r\n	position: absolute;\r\n	left: 29px;\r\n	top: 46px;\r\n	width: 268px;\r\n	height: 1px;\r\n	background: #cecece;\r\n}\r\n\r\n/* DrawButtonBarAt(2, 29, 268, 1): btnbar_left2, btnbar_right2, then the\r\n   btnbar_mid2 tiles over the right one's first 5px */\r\n#CashEmotionList .btnbar {\r\n	position: absolute;\r\n	left: 29px;\r\n	top: 351px;\r\n	width: 268px;\r\n	height: 29px;\r\n	overflow: hidden;\r\n}\r\n#CashEmotionList .btnbar .piece {\r\n	top: 0;\r\n	height: 29px;\r\n}\r\n#CashEmotionList .btnbar .left {\r\n	left: 0;\r\n	width: 21px;\r\n}\r\n#CashEmotionList .btnbar .right {\r\n	left: 247px;\r\n	width: 21px;\r\n}\r\n#CashEmotionList .btnbar .mid {\r\n	left: 21px;\r\n	width: 231px;\r\n	background-repeat: repeat-x;\r\n}\r\n\r\n/* DrawTitleBarAt(29, 268): the same, titlebar_mid over titlebar_right's first 8px */\r\n#CashEmotionList .titlebar {\r\n	position: absolute;\r\n	left: 29px;\r\n	top: 0;\r\n	width: 268px;\r\n	height: 17px;\r\n	overflow: hidden;\r\n}\r\n#CashEmotionList .titlebar .piece {\r\n	top: 0;\r\n	height: 17px;\r\n}\r\n#CashEmotionList .titlebar .left {\r\n	left: 0;\r\n	width: 12px;\r\n}\r\n#CashEmotionList .titlebar .right {\r\n	left: 256px;\r\n	width: 12px;\r\n}\r\n#CashEmotionList .titlebar .mid {\r\n	left: 12px;\r\n	width: 252px;\r\n	background-repeat: repeat-x;\r\n}\r\n/* the title at (18, 3) with a white shadow 1px under and right */\r\n#CashEmotionList .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 3px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n/* AddBaseButton at (32, 3), AddCloseButton at width - 14 */\r\n#CashEmotionList .base {\r\n	position: absolute;\r\n	left: 32px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#CashEmotionList .sys-close {\r\n	position: absolute;\r\n	left: 284px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* UIBmpRadioBtn2: 30x66 at (0, 46 + 66 n) */\r\n#CashEmotionList .tab {\r\n	left: 0;\r\n	width: 30px;\r\n	height: 66px;\r\n}\r\n#CashEmotionList .tab[data-tab='1'] {\r\n	top: 46px;\r\n}\r\n#CashEmotionList .tab[data-tab='2'] {\r\n	top: 112px;\r\n}\r\n#CashEmotionList .tab[data-tab='3'] {\r\n	top: 178px;\r\n}\r\n#CashEmotionList .tab[data-tab='4'] {\r\n	top: 244px;\r\n}\r\n\r\n/* DrawRectOutline(60, 22, 161, 18) round the edit */\r\n#CashEmotionList .edit-outline {\r\n	position: absolute;\r\n	left: 60px;\r\n	top: 22px;\r\n	width: 161px;\r\n	height: 18px;\r\n	box-sizing: border-box;\r\n	border: 1px solid #b5b5b5;\r\n}\r\n/* UIEditCtrl2: 160x16 at (61, 23), 20 characters; greyed (255 - 30) when off */\r\n#CashEmotionList .search-edit {\r\n	position: absolute;\r\n	left: 61px;\r\n	top: 23px;\r\n	width: 159px;\r\n	height: 16px;\r\n	box-sizing: border-box;\r\n	margin: 0;\r\n	/* the client's text starts 3px in and sits 2px lower than a centred line */\r\n	padding: 4px 0 0 3px;\r\n	border: none;\r\n	outline: none;\r\n	background: #ffffff;\r\n	font: inherit;\r\n	line-height: 12px;\r\n	color: black;\r\n}\r\n#CashEmotionList .search-edit:disabled {\r\n	background: #e1e1e1;\r\n}\r\n\r\n#CashEmotionList .button.back {\r\n	left: 36px;\r\n	top: 22px;\r\n	width: 20px;\r\n	height: 18px;\r\n}\r\n#CashEmotionList .button.search {\r\n	left: 221px;\r\n	top: 22px;\r\n	width: 26px;\r\n	height: 18px;\r\n}\r\n#CashEmotionList .button.shortcut {\r\n	left: 252px;\r\n	top: 22px;\r\n	width: 37px;\r\n	height: 18px;\r\n}\r\n#CashEmotionList .button.buy {\r\n	left: 247px;\r\n	top: 355px;\r\n	width: 42px;\r\n	height: 20px;\r\n}\r\n\r\n/* SetPeriod: 200x14 at (39, 359) in red, cut with \"...\" */\r\n#CashEmotionList .period {\r\n	position: absolute;\r\n	left: 39px;\r\n	top: 359px;\r\n	width: 200px;\r\n	height: 14px;\r\n	line-height: 16px;\r\n	color: rgb(214, 24, 16);\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n/* The lists: 271x303 at (28, 47) */\r\n#CashEmotionList .list {\r\n	position: absolute;\r\n	left: 28px;\r\n	top: 47px;\r\n	width: 271px;\r\n	height: 303px;\r\n	overflow: hidden;\r\n}\r\n#CashEmotionList .list .content {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 258px;\r\n}\r\n\r\n/* UICashEmotionPiece: a 40x40 sprite button, a rounded outline in palette\r\n   (14, 6) under the mouse when hoverable */\r\n#CashEmotionList .piece {\r\n	width: 40px;\r\n	height: 40px;\r\n}\r\n#CashEmotionList .piece canvas {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n}\r\n#CashEmotionList .piece.hoverable:hover::after {\r\n	content: '';\r\n	position: absolute;\r\n	inset: 0;\r\n	border: 1px solid #c8c8c8;\r\n	border-radius: 2px;\r\n	pointer-events: none;\r\n}\r\n\r\n/* UICashEmotionPack: 243x159 (the search ones 243 wide, as tall as their rows) */\r\n#CashEmotionList .pack {\r\n	position: absolute;\r\n	width: 243px;\r\n	height: 159px;\r\n}\r\n#CashEmotionList .pack .bg {\r\n	position: absolute;\r\n	inset: 0;\r\n	background-repeat: no-repeat;\r\n}\r\n#CashEmotionList .pack.search .bg {\r\n	bottom: auto;\r\n	height: 33px;\r\n}\r\n#CashEmotionList .pack .badge {\r\n	position: absolute;\r\n	left: 171px;\r\n	top: 12px;\r\n	width: 72px;\r\n	height: 16px;\r\n}\r\n#CashEmotionList .pack .limited {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 33px;\r\n	height: 33px;\r\n}\r\n/* the title: 145x14 at (33, 14) with a white shadow */\r\n#CashEmotionList .pack-title {\r\n	position: absolute;\r\n	left: 33px;\r\n	top: 14px;\r\n	width: 145px;\r\n	height: 14px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n}\r\n/* the expiry or sale end: 145x14 at (10, 42), 11px, red */\r\n#CashEmotionList .pack-red {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 42px;\r\n	width: 145px;\r\n	height: 14px;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	color: rgb(214, 24, 16);\r\n}\r\n#CashEmotionList .pack-title.cut,\r\n#CashEmotionList .pack-red.cut {\r\n	text-overflow: ellipsis;\r\n}\r\n/* DrawRightAlignedText(233, 42), bold, 0xE68C5A */\r\n#CashEmotionList .pack .price {\r\n	position: absolute;\r\n	right: 10px;\r\n	top: 42px;\r\n	line-height: 16px;\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n	color: #5a8ce6;\r\n}\r\n\r\n/* UICashEmotionScrollBar: 11 wide at x 258, an outline, 11x13 arrows and a\r\n   thumb of 3px pieces */\r\n#CashEmotionList .scrollbar {\r\n	position: absolute;\r\n	left: 258px;\r\n	top: 0;\r\n	width: 11px;\r\n	height: 303px;\r\n	box-sizing: border-box;\r\n	border: 1px solid #bdcede;\r\n}\r\n#CashEmotionList .scrollbar .arrow {\r\n	position: absolute;\r\n	left: -1px;\r\n	width: 11px;\r\n	height: 13px;\r\n	background-repeat: no-repeat;\r\n}\r\n#CashEmotionList .scrollbar .arrow.up {\r\n	top: -2px;\r\n}\r\n#CashEmotionList .scrollbar .arrow.down {\r\n	top: 290px;\r\n}\r\n#CashEmotionList .scrollbar .thumb {\r\n	position: absolute;\r\n	left: -1px;\r\n	width: 11px;\r\n}\r\n#CashEmotionList .thumb > div {\r\n	position: absolute;\r\n	left: 0;\r\n	width: 11px;\r\n	height: 3px;\r\n	background-repeat: no-repeat;\r\n}\r\n#CashEmotionList .thumb .thumb-top {\r\n	top: 0;\r\n}\r\n#CashEmotionList .thumb .thumb-mid {\r\n	top: 3px;\r\n	background-repeat: repeat-y;\r\n}\r\n";
+}));
+// src/UI/Components/CashEmotionList/CashEmotionList.js
+/**
+* A bitmap of the interface folder as a data URI
+*
+* @param {string} path
+* @param {function(string)} callback
+*/
+function loadBitmap(path, callback) {
+	let entry = _bitmaps.get(path);
+	if (!entry) {
+		entry = {
+			uri: null,
+			waiting: []
+		};
+		_bitmaps.set(path, entry);
+		Client.loadFile(DB.INTERFACE_PATH + path, (uri) => {
+			entry.uri = typeof uri === "string" ? uri : null;
+			entry.waiting.splice(0).forEach((fn) => entry.uri && fn(entry.uri));
+		}, () => {
+			entry.waiting.length = 0;
+		});
+	}
+	if (entry.uri) callback(entry.uri);
+	else entry.waiting.push(callback);
+}
+/**
+* Give an element a bitmap as its background
+*
+* @param {HTMLElement} el
+* @param {?string} path
+*/
+function setBitmap(el, path) {
+	el.dataset.bitmap = path || "";
+	if (!path) {
+		el.style.backgroundImage = "";
+		return;
+	}
+	loadBitmap(path, (uri) => {
+		if (el.dataset.bitmap === path) el.style.backgroundImage = `url(${uri})`;
+	});
+}
+/**
+* An emotion's .spr and .act, once
+*
+* @param {object} emotion
+* @param {function({spr: Sprite, act: Action})} callback
+*/
+function loadSprite(emotion, callback) {
+	const key = emotion.spr + "|" + emotion.act;
+	let entry = _sprites.get(key);
+	if (!entry) {
+		entry = {
+			data: null,
+			waiting: []
+		};
+		_sprites.set(key, entry);
+		const path = (file) => "data/sprite/" + file.replace(/\\/g, "/");
+		const fail = (error) => {
+			console.error("[CashEmotion] " + (error && error.message ? error.message : error));
+			entry.waiting.length = 0;
+		};
+		Client.getRawFile(path(emotion.spr), (spr) => Client.getRawFile(path(emotion.act), (act) => {
+			try {
+				entry.data = {
+					spr: new SPR(spr),
+					act: new ACT(act)
+				};
+			} catch (error) {
+				fail(error);
+				return;
+			}
+			entry.waiting.splice(0).forEach((fn) => fn(entry.data));
+		}, fail), fail);
+	}
+	if (entry.data) callback(entry.data);
+	else entry.waiting.push(callback);
+}
+/**
+* UISpriteButton::Paint: one frame, still, its first layer centred on the
+* button and the others where the .act puts them from it
+*
+* @param {HTMLCanvasElement} canvas - 40x40
+* @param {{spr: Sprite, act: Action}} data
+* @param {object} emotion
+*/
+function drawEmotion(canvas, { spr, act }, emotion) {
+	const ctx = canvas.getContext("2d");
+	ctx.clearRect(0, 0, canvas.width, canvas.height);
+	const action = act.actions[Math.max(emotion.actionIndex, 0)] || act.actions[0];
+	const frame = action && (action.animations[Math.max(emotion.frameIndex, 0)] || action.animations[0]);
+	if (!frame) return;
+	let base = null;
+	frame.layers.forEach((layer) => {
+		if (layer.index < 0) return;
+		const index = layer.index + (layer.spr_type === 1 ? spr.rgba_index : 0);
+		const image = spr.frames[index];
+		if (!image || image.width <= 0 || image.height <= 0) return;
+		if (!base) base = layer.pos;
+		const x = (canvas.width >> 1) + layer.pos[0] - base[0] - (image.width >> 1);
+		const y = (canvas.height >> 1) + layer.pos[1] - base[1] - (image.height >> 1);
+		const source = spr.getCanvasFromFrame(index);
+		ctx.save();
+		if (layer.is_mirror) {
+			ctx.translate(x + image.width, y);
+			ctx.scale(-1, 1);
+			ctx.drawImage(source, 0, 0);
+		} else ctx.drawImage(source, x, y);
+		ctx.restore();
+	});
+}
+/**
+* CCashEmotionAction_Register: the emotion's command into the macro window's
+* input when that window is open, else into the chat input
+*
+* @param {number} packId
+* @param {number} emotionId
+*/
+function registerEmotion(packId, emotionId) {
+	const name = CashEmotionManager.getEmotion(packId, emotionId)?.name;
+	_lastRegistered = null;
+	if (!name) return false;
+	if (ShortCuts_default.__active && ShortCuts_default._host && ShortCuts_default._host.style.display !== "none") {
+		const previous = ShortCuts_default.getSelectedMacro();
+		const slot = ShortCuts_default.getSelectedMacroSlot();
+		if (previous !== null && ShortCuts_default.setSelectedMacro(name)) {
+			_lastRegistered = {
+				packId,
+				emotionId,
+				slot,
+				previous,
+				tile: _clickedTile,
+				time: Date.now()
+			};
+			return true;
+		}
+	}
+	const chat = ChatBox_default.ui && ChatBox_default.ui.find(".input .message");
+	if (chat && chat.length) chat.text(name);
+	return true;
+}
+/**
+* A double-click plays the emotion. Its first click registered it: in the client that writes into the macro
+* field under the mouse (UIEmotionWnd::SetMacroText(name, -1)), so never into a macro from this list; here
+* the selected macro gets its command back.
+*
+* @param {number} packId
+* @param {number} emotionId
+* @param {?HTMLElement} [tile] - the tile double-clicked
+*/
+function undoRegister(packId, emotionId, tile = null) {
+	const last = _lastRegistered;
+	_lastRegistered = null;
+	if (!last || last.packId !== packId || last.emotionId !== emotionId || last.tile !== tile) return;
+	if (Date.now() - last.time <= DOUBLE_CLICK_TIME) ShortCuts_default.setMacro(last.slot, last.previous);
+}
+/**
+* CCashEmotionAction_SelectedUnPurchasedPack: the pack in the Not Purchased
+* tab, or why it cannot be bought
+*
+* @param {number} packId
+*/
+function selectUnpurchasedPack(packId) {
+	const now = CashEmotionManager.getServerTime();
+	if (CashEmotionManager.isPackAvailable(now, packId)) {
+		CashEmotionList.showPack(packId);
+		return;
+	}
+	const pack = CashEmotionManager.getPack(packId);
+	if (!pack) return;
+	if (pack.endTime) notice$1(now < pack.endTime ? "EMSG_NOT_YET_SALE_START_TIME" : "EMSG_EMOTION_EXPANTION_FAIL_DATE");
+	else if (pack.startTime > now) notice$1("EMSG_NOT_YET_SALE_START_TIME");
+}
+function notice$1(key) {
+	const text = CashEmotionManager.getString(key);
+	if (text) ChatBox_default.addText(text, ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG, "#FF0000");
+}
+/**
+* UICashEmotionListWnd's bitmap buttons: normal, over, press, and disable
+* when the button has one
+*
+* @param {HTMLElement} el
+* @param {function} onClick
+*/
+function bindButton(el, onClick) {
+	const name = FOLDER + el.dataset.name;
+	const state = {
+		hover: false,
+		down: false
+	};
+	const paint = () => {
+		if (el.classList.contains("disabled")) setBitmap(el, name + (el.dataset.disable ? "_disable.bmp" : "_normal.bmp"));
+		else if (state.down && state.hover) setBitmap(el, name + "_press.bmp");
+		else if (state.hover) setBitmap(el, name + "_over.bmp");
+		else setBitmap(el, name + "_normal.bmp");
+	};
+	el.paint = paint;
+	el.addEventListener("mouseenter", () => {
+		state.hover = true;
+		paint();
+	});
+	el.addEventListener("mouseleave", () => {
+		state.hover = false;
+		paint();
+	});
+	el.addEventListener("mousedown", (event) => {
+		event.stopPropagation();
+		if (event.button !== 0 || el.classList.contains("disabled")) return;
+		state.down = true;
+		paint();
+		const up = () => {
+			window.removeEventListener("mouseup", up, true);
+			const clicked = state.down && state.hover && !el.classList.contains("disabled");
+			state.down = false;
+			paint();
+			if (clicked) onClick();
+		};
+		window.addEventListener("mouseup", up, true);
+	});
+	paint();
+}
+function setDisabled(el, disabled) {
+	el.classList.toggle("disabled", disabled);
+	if (el.paint) el.paint();
+}
+function closeBuyPrompt() {
+	const prompt = _buyPrompt;
+	_buyPrompt = null;
+	if (prompt && prompt.__active) prompt.remove();
+}
+/**
+* UICashEmotionPiece: an emotion's sprite in a 40x40 button, with a rounded
+* outline under the mouse when hoverable
+*
+* @param {number} packId
+* @param {number} emotionId
+* @param {{tooltip: boolean, hoverable: boolean, onClick: function, onDoubleClick: function}} options
+* @return {HTMLElement}
+*/
+function createPiece(packId, emotionId, { tooltip, hoverable, onClick, onDoubleClick }) {
+	const el = document.createElement("div");
+	el.className = hoverable ? "piece hoverable" : "piece";
+	const canvas = document.createElement("canvas");
+	canvas.width = 40;
+	canvas.height = 40;
+	el.appendChild(canvas);
+	const emotion = CashEmotionManager.getEmotion(packId, emotionId);
+	if (!emotion) return el;
+	if (emotion.act && emotion.spr) loadSprite(emotion, (data) => drawEmotion(canvas, data, emotion));
+	if (tooltip && emotion.name) {
+		el.addEventListener("mouseenter", () => {
+			const rect = el.getBoundingClientRect();
+			showButtonTooltip(emotion.name, rect.left, rect.top - 20);
+		});
+		el.addEventListener("mouseleave", hideButtonTooltip);
+	}
+	el.addEventListener("mousedown", (event) => event.stopPropagation());
+	el.addEventListener("click", (event) => {
+		event.stopPropagation();
+		if (event.detail > 1) return;
+		_clickedTile = el;
+		try {
+			onClick(packId, emotionId);
+		} finally {
+			_clickedTile = null;
+		}
+	});
+	el.addEventListener("dblclick", (event) => {
+		event.stopPropagation();
+		undoRegister(packId, emotionId, el);
+		onDoubleClick(packId, emotionId);
+	});
+	return el;
+}
+function positioned(el, { x, y }) {
+	el.style.left = `${x}px`;
+	el.style.top = `${y}px`;
+	return el;
+}
+function textElement(className, text) {
+	const el = document.createElement("div");
+	el.className = className;
+	el.textContent = text;
+	return el;
+}
+/**
+* UICashEmotionListChildWnd_Basic::Refresh
+*
+* @param {HTMLElement} content
+* @return {number} the content's height
+*/
+function drawBasic(content) {
+	const emotions = CashEmotionManager.findBaseEmotions(_lists[TAB$1.BASIC].filter);
+	let bottom = 0;
+	let index = 0;
+	emotions.forEach((emotionId) => {
+		if (!CashEmotionManager.getEmotion(0, emotionId)) return;
+		const position = basicPiecePosition(index++);
+		content.appendChild(positioned(createPiece(0, emotionId, {
+			tooltip: false,
+			hoverable: true,
+			onClick: registerEmotion,
+			onDoubleClick: playEmotion
+		}), position));
+		bottom = Math.max(bottom, position.y + 40);
+	});
+	return bottom;
+}
+/**
+* The expiry of a pack bought (UICashEmotionPack_Purchase::ShowExpiry):
+* days, hours and minutes left
+*
+* @param {string} format
+* @param {number} expiry - server seconds
+* @return {string}
+*/
+function purchaseExpiryText(format, expiry, now = CashEmotionManager.getServerTime()) {
+	let remaining = expiry - now >>> 0;
+	if (remaining <= 60) return CashEmotionManager.getString("EMSG_PERIOD_OF_LAST_TIME") || "";
+	const days = Math.trunc(remaining / 86400);
+	remaining -= days * 86400;
+	const hours = Math.trunc(remaining / 3600);
+	remaining -= hours * 3600;
+	return formatMessage(format, days, hours, Math.trunc(remaining / 60));
+}
+/**
+* UICashEmotionPack::ShowExpiry: a date, as year, month, day, hour, minute
+*
+* @param {string} format
+* @param {number} time - seconds
+* @return {string}
+*/
+function dateText(format, time) {
+	const date = /* @__PURE__ */ new Date(time * 1e3);
+	return formatMessage(format, date.getFullYear(), date.getMonth() + 1, date.getDate(), date.getHours(), date.getMinutes());
+}
+/**
+* UICashEmotionPack::GetPriceText
+*
+* @param {number} packId
+* @return {string}
+*/
+function priceText(packId) {
+	const price = CashEmotionManager.getPackPrice(packId);
+	if (price > 0) {
+		const format = CashEmotionManager.getString("EMSG_PURCHASE_PRICE");
+		return format ? formatMessage(format, price) : String(price);
+	}
+	if (price === 0) return CashEmotionManager.getString("EMSG_PURCHASE_FREE_PRICE") || "";
+	return "";
+}
+/**
+* UICashEmotionPack: a pack's background, badges, title, the red line and
+* its emotions
+*
+* @param {number} packId
+* @param {boolean} owned
+* @return {HTMLElement}
+*/
+function createPack(packId, owned) {
+	const info = CashEmotionManager.getPack(packId);
+	const el = document.createElement("div");
+	el.className = owned ? "pack purchased" : "pack unpurchased";
+	el.dataset.pack = packId;
+	const bg = document.createElement("div");
+	bg.className = "bg";
+	el.appendChild(bg);
+	const pressed = !owned && CashEmotionManager.selectedPackId === packId;
+	setBitmap(bg, FOLDER + (owned ? "bg_list_bought.bmp" : pressed ? "bg_list_press.bmp" : "bg_list_normal.bmp"));
+	el.classList.toggle("pressed", pressed);
+	const badge = {
+		1: "sale_account.bmp",
+		2: "sale_char.bmp"
+	}[info.saleBadge];
+	if (badge) {
+		const img = document.createElement("div");
+		img.className = "badge";
+		setBitmap(img, FOLDER + badge);
+		el.appendChild(img);
+	}
+	if (info.period > 0) {
+		const icon = document.createElement("div");
+		icon.className = "limited";
+		setBitmap(icon, FOLDER + "icon_limitemotion.bmp");
+		el.appendChild(icon);
+	}
+	el.appendChild(fitted(textElement("pack-title", info.name)));
+	let red = "";
+	if (owned) {
+		const expiry = CashEmotionManager.expiry.get(packId);
+		const format = CashEmotionManager.getString("EMSG_EMOTION_USEABLE_EXPIRE_TIME");
+		if (expiry && format) red = purchaseExpiryText(format, expiry);
+	} else if (info.endTime) {
+		const format = CashEmotionManager.getString("EMSG_EMOTION_SALE_END_TIME");
+		if (format) red = dateText(format, info.endTime);
+	}
+	if (red) el.appendChild(fitted(textElement("pack-red", red)));
+	if (!owned) {
+		const price = priceText(packId);
+		if (price) el.appendChild(textElement("price", price));
+	}
+	const select = () => {
+		if (!el.classList.contains("pressed")) CashEmotionList.selectPack(packId);
+	};
+	CashEmotionManager.getPackEmotions(packId).forEach((emotionId, index) => {
+		if (!CashEmotionManager.getEmotion(packId, emotionId)) return;
+		const piece = owned ? createPiece(packId, emotionId, {
+			tooltip: true,
+			hoverable: true,
+			onClick: registerEmotion,
+			onDoubleClick: playEmotion
+		}) : createPiece(packId, emotionId, {
+			tooltip: false,
+			hoverable: false,
+			onClick: select,
+			onDoubleClick: noop
+		});
+		el.appendChild(positioned(piece, packPiecePosition(index)));
+	});
+	if (!owned) el.addEventListener("mousedown", (event) => {
+		event.stopPropagation();
+		if (event.button === 0) select();
+	});
+	return el;
+}
+/**
+* UIStaticText::SetTextFitted: cut with "...", the whole text as a tooltip
+*
+* @param {HTMLElement} el
+* @return {HTMLElement}
+*/
+function fitted(el) {
+	el.dataset.fitted = "1";
+	return el;
+}
+/**
+* The purchase and Not Purchased lists: one pack under the other
+*
+* @param {HTMLElement} content
+* @param {boolean} owned
+* @return {number}
+*/
+function drawPacks(content, owned) {
+	const tab = owned ? TAB$1.PURCHASED : TAB$1.UNPURCHASED;
+	const filter = _lists[tab].filter;
+	const packs = owned ? CashEmotionManager.sortOwnedPacks(filter) : CashEmotionManager.sortUnownedPacks(filter);
+	let y = 0;
+	packs.forEach((packId) => {
+		if (!CashEmotionManager.getPack(packId) || !CashEmotionManager.hasPackEmotions(packId)) return;
+		content.appendChild(positioned(createPack(packId, owned), {
+			x: PACK.x,
+			y
+		}));
+		y += PACK.height;
+	});
+	return y;
+}
+/**
+* UICashEmotionListChildWnd_Search::Refresh: three groups, when anything matched
+*
+* @param {HTMLElement} content
+* @return {number}
+*/
+function drawSearch(content) {
+	const results = CashEmotionManager.search(_lists[TAB$1.SEARCH].filter);
+	if (!results.basic.length && !results.owned.length && !results.others.length) return 0;
+	let y = 0;
+	[
+		[
+			"EMSG_SEARCH_WND_BASIC_TITLE",
+			results.basic,
+			false
+		],
+		[
+			"EMSG_SEARCH_WND_PURCHASE_TITLE",
+			results.owned,
+			false
+		],
+		[
+			"EMSG_SEARCH_WND_UNPURCHASED_TITLE",
+			results.others,
+			true
+		]
+	].forEach(([key, list, unowned]) => {
+		const layout = searchPackLayout(list.length);
+		const el = document.createElement("div");
+		el.className = "pack search";
+		el.style.height = `${layout.height}px`;
+		const bg = document.createElement("div");
+		bg.className = "bg";
+		setBitmap(bg, FOLDER + "bg_list_search.bmp");
+		el.appendChild(bg);
+		el.appendChild(fitted(textElement("pack-title", CashEmotionManager.getString(key) || "")));
+		list.forEach(([packId, emotionId], index) => {
+			const piece = createPiece(packId, emotionId, {
+				tooltip: false,
+				hoverable: true,
+				onClick: unowned ? selectUnpurchasedPack : playEmotion,
+				onDoubleClick: noop
+			});
+			el.appendChild(positioned(piece, layout.positions[index]));
+		});
+		content.appendChild(positioned(el, {
+			x: PACK.x,
+			y
+		}));
+		y += layout.height;
+	});
+	return y;
+}
+var MSI_EMOTION_LIST, TAB$1, TAB_FILES, FOLDER, DEFAULT_POSITION, CashEmotionList, _tab, _lists, _position, _bitmaps, _sprites, _lastRegistered, _clickedTile, DOUBLE_CLICK_TIME, _buyPrompt, noop, CashEmotionList_default;
+var init_CashEmotionList = __esmMin((() => {
+	init_Client();
+	init_DBManager();
+	init_Sprite();
+	init_Action();
+	init_KeyEventHandler();
+	init_UIManager();
+	init_GUIComponent();
+	init_ChatBox();
+	init_ShortCuts();
+	init_SkillTargetSelection();
+	init_Emoticons();
+	init_Inventory();
+	init_ButtonTooltip();
+	init_CashEmotionManager();
+	init_CashEmotion();
+	init_CashEmotionLayout();
+	init_CashEmotionList$2();
+	init_CashEmotionList$1();
+	MSI_EMOTION_LIST = 542;
+	TAB$1 = {
+		BASIC: 1,
+		PURCHASED: 2,
+		UNPURCHASED: 3,
+		SEARCH: 4
+	};
+	TAB_FILES = {
+		[TAB$1.BASIC]: "tap_basic",
+		[TAB$1.PURCHASED]: "tap_bought",
+		[TAB$1.UNPURCHASED]: "tap_unbought",
+		[TAB$1.SEARCH]: "tap_search"
+	};
+	FOLDER = "cashemotion/";
+	DEFAULT_POSITION = {
+		x: 200,
+		y: 150
+	};
+	CashEmotionList = new GUIComponent("CashEmotionList", CashEmotionList_default$1);
+	CashEmotionList.render = () => CashEmotionList_default$2;
+	CashEmotionList.captureKeyEvents = true;
+	_tab = TAB$1.BASIC;
+	_lists = {
+		[TAB$1.BASIC]: {
+			filter: null,
+			scroll: 0,
+			height: 0
+		},
+		[TAB$1.PURCHASED]: {
+			filter: "",
+			scroll: 0,
+			height: 0
+		},
+		[TAB$1.UNPURCHASED]: {
+			filter: "",
+			scroll: 0,
+			height: 0
+		},
+		[TAB$1.SEARCH]: {
+			filter: "",
+			scroll: 0,
+			height: 0
+		}
+	};
+	_position = null;
+	_bitmaps = /* @__PURE__ */ new Map();
+	_sprites = /* @__PURE__ */ new Map();
+	_lastRegistered = null;
+	_clickedTile = null;
+	DOUBLE_CLICK_TIME = 1e3;
+	CashEmotionList.init = function init() {
+		const root = this.getRoot();
+		root.querySelector(".title").textContent = DB.getMessage(MSI_EMOTION_LIST, "Emoji List");
+		const close = root.querySelector(".sys-close");
+		close.addEventListener("mousedown", (event) => event.stopPropagation());
+		close.addEventListener("click", () => this.remove());
+		attachButtonTooltip(close, () => shortcutText("Emoticons", "TOGGLE"));
+		root.querySelectorAll(".tab").forEach((el) => {
+			const tab = Number(el.dataset.tab);
+			el.addEventListener("mousedown", (event) => {
+				event.stopPropagation();
+				if (event.button === 0) this.selectTab(tab);
+			});
+		});
+		bindButton(root.querySelector(".button.back"), () => {
+			this.getRoot().querySelector(".search-edit").value = "";
+			this.refreshList(_tab, null);
+		});
+		bindButton(root.querySelector(".button.search"), () => this.refreshCurrentList());
+		bindButton(root.querySelector(".button.shortcut"), () => {
+			ShortCuts_default.onShortCut({ cmd: "TOGGLE" });
+		});
+		bindButton(root.querySelector(".button.buy"), () => this.buy());
+		const edit = root.querySelector(".search-edit");
+		edit.addEventListener("mousedown", (event) => event.stopPropagation());
+		edit.addEventListener("keydown", (event) => {
+			if (event.key === "Escape") return;
+			event.stopPropagation();
+			if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) this.refreshCurrentList();
+		});
+		setBitmap(root.querySelector(".thumb-top"), FOLDER + "scrollbar_top.bmp");
+		setBitmap(root.querySelector(".thumb-mid"), FOLDER + "scrollbar_mid.bmp");
+		setBitmap(root.querySelector(".thumb-bottom"), FOLDER + "scrollbar_bottom.bmp");
+		this.bindScroll();
+		this.draggable(root.querySelector(".titlebar"));
+	};
+	CashEmotionList.onAppend = function onAppend() {
+		if (!_position) _position = { ...DEFAULT_POSITION };
+		if (_position.x < 0 || _position.y < 0 || _position.x + 298 > window.innerWidth || _position.y + 380 > window.innerHeight) _position = { ...DEFAULT_POSITION };
+		this._host.style.left = `${_position.x}px`;
+		this._host.style.top = `${_position.y}px`;
+		setWindow(this);
+		_tab = 0;
+		Object.values(_lists).forEach((list) => {
+			list.filter = list.filter === null ? null : "";
+			list.scroll = 0;
+		});
+		this.selectTab(TAB$1.BASIC);
+	};
+	CashEmotionList.onRemove = function onRemove() {
+		if (this._host) _position = {
+			x: parseInt(this._host.style.left, 10) || 0,
+			y: parseInt(this._host.style.top, 10) || 0
+		};
+		setWindow(null);
+		hideButtonTooltip();
+		closeBuyPrompt();
+	};
+	_buyPrompt = null;
+	CashEmotionList.onKeyDown = function onKeyDown(event) {
+		if (SkillTargetSelection_default.__active && SkillTargetSelection_default._host?.style.display !== "none") return true;
+		if ((event.which || event.keyCode) === KEYS.ESCAPE && this.__active) {
+			this.remove();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	/**
+	* Whether Alt+L opens this window: a 2023-07 client (toggle() falls back
+	* to the old window when its data has no packs)
+	*
+	* @return {boolean}
+	*/
+	CashEmotionList.isSupported = function isSupportedClient() {
+		return isSupported$1();
+	};
+	/**
+	* Open it or close it (Alt+L, the macro window's emotion button). The Lua
+	* files load the first time; without them the old window opens.
+	*/
+	CashEmotionList.toggle = function toggle() {
+		if (this.__active) {
+			this.remove();
+			return;
+		}
+		CashEmotionManager.lookupMessage = lookupMessage;
+		CashEmotionManager.load().then((ok) => {
+			if (ok) {
+				if (CashEmotionManager.listReceived) refreshSaleSchedule();
+				this.append();
+			} else Emoticons_default.toggleOld();
+		});
+	};
+	/**
+	* SetTab (and the radio buttons' states)
+	*
+	* @param {number} tab
+	*/
+	CashEmotionList.selectTab = function selectTab(tab) {
+		if (tab === _tab) return;
+		_tab = tab;
+		const root = this.getRoot();
+		root.querySelectorAll(".tab").forEach((el) => {
+			const selected = Number(el.dataset.tab) === tab;
+			setBitmap(el, `${FOLDER}${TAB_FILES[el.dataset.tab]}_${selected ? "press" : "normal"}.bmp`);
+		});
+		this.refreshSelection();
+		const basic = tab === TAB$1.BASIC;
+		const edit = root.querySelector(".search-edit");
+		edit.disabled = basic;
+		if (basic) edit.blur();
+		setDisabled(root.querySelector(".button.back"), basic);
+		setDisabled(root.querySelector(".button.search"), basic);
+		edit.value = _lists[tab].filter || "";
+		this.drawList();
+	};
+	/**
+	* RefreshSelection: the buy button and the period of the pack picked, on
+	* the Not Purchased tab only
+	*/
+	CashEmotionList.refreshSelection = function refreshSelection() {
+		const root = this.getRoot();
+		const packId = _tab === TAB$1.UNPURCHASED ? CashEmotionManager.selectedPackId : 0;
+		root.querySelector(".button.buy").style.display = packId > 0 ? "" : "none";
+		this.setPeriod(packId);
+	};
+	/**
+	* SetPeriod: "use for N days" under the list
+	*
+	* @param {number} packId
+	*/
+	CashEmotionList.setPeriod = function setPeriod(packId) {
+		const el = this.getRoot().querySelector(".period");
+		const period = packId > 0 ? CashEmotionManager.getPackPeriod(packId) : 0;
+		if (period > 0) {
+			const text = formatMessage(CashEmotionManager.getString("EMSG_PERIOD_OF_USE") || "{}", Math.trunc(period / 24));
+			el.textContent = text;
+			el.title = "";
+			el.style.display = "";
+			if (el.scrollWidth > el.clientWidth) el.title = text;
+		} else el.style.display = "none";
+	};
+	/**
+	* RefreshCurrentList: the current list with the edit's text
+	*/
+	CashEmotionList.refreshCurrentList = function refreshCurrentList() {
+		this.refreshList(_tab, this.getRoot().querySelector(".search-edit").value);
+	};
+	/**
+	* A list's Refresh(filter): back to its top
+	*
+	* @param {number} tab
+	* @param {?string} filter
+	*/
+	CashEmotionList.refreshList = function refreshList(tab, filter) {
+		const list = _lists[tab];
+		list.filter = tab === TAB$1.BASIC ? null : filter || "";
+		list.scroll = 0;
+		if (tab === _tab) this.drawList();
+	};
+	/**
+	* RefreshPackLists: the owned packs changed
+	*/
+	CashEmotionList.refreshPackLists = function refreshPackLists() {
+		if (!this.__active) return;
+		const text = this.getRoot().querySelector(".search-edit").value;
+		[
+			TAB$1.PURCHASED,
+			TAB$1.UNPURCHASED,
+			TAB$1.SEARCH
+		].forEach((tab) => {
+			_lists[tab].filter = tab === _tab ? text : "";
+			_lists[tab].scroll = 0;
+		});
+		this.refreshSelection();
+		this.drawList();
+	};
+	/**
+	* ResetLists: a pack was bought
+	*/
+	CashEmotionList.resetLists = function resetLists() {
+		if (!this.__active) return;
+		this.getRoot().querySelector(".search-edit").value = "";
+		[
+			TAB$1.PURCHASED,
+			TAB$1.UNPURCHASED,
+			TAB$1.SEARCH
+		].forEach((tab) => {
+			_lists[tab].filter = "";
+			_lists[tab].scroll = 0;
+		});
+		this.refreshSelection();
+		this.drawList();
+	};
+	/**
+	* ShowPack: the Not Purchased tab with the pack picked
+	*
+	* @param {number} packId
+	*/
+	CashEmotionList.showPack = function showPack(packId) {
+		const title = CashEmotionManager.getPackTitle(packId);
+		if (title === null) return;
+		if (!this.__active) this.append();
+		this.selectTab(TAB$1.UNPURCHASED);
+		this.getRoot().querySelector(".search-edit").value = title;
+		this.refreshCurrentList();
+		this.getRoot().querySelector(".search-edit").value = "";
+		this.selectPack(packId);
+	};
+	/**
+	* UM_TOGGLEPUSH: a pack of the Not Purchased tab picked
+	*
+	* @param {number} packId
+	*/
+	CashEmotionList.selectPack = function selectPack(packId) {
+		CashEmotionManager.selectedPackId = packId;
+		this.refreshSelection();
+		this.getRoot().querySelectorAll(".pack.unpurchased").forEach((el) => {
+			const pressed = Number(el.dataset.pack) === packId;
+			setBitmap(el.querySelector(".bg"), FOLDER + (pressed ? "bg_list_press.bmp" : "bg_list_normal.bmp"));
+			el.classList.toggle("pressed", pressed);
+		});
+	};
+	/**
+	* ID_CASHEMOTION_BUY: ask, then CZ_REQ_BUY_EMOTION_EXPANSION
+	*/
+	CashEmotionList.buy = function buy() {
+		const packId = CashEmotionManager.selectedPackId;
+		if (packId <= 0) return;
+		if (!hasBasicSkill()) {
+			notice$1("EMSG_EMOTION_EXPANTION_NOT_ENOUGH_BASICSKILL_LEVEL");
+			return;
+		}
+		const price = CashEmotionManager.getPackPrice(packId);
+		if (price < 0) return;
+		const free = price === 0;
+		const item = InventoryController.getItemById ? InventoryController.getItemById(CashEmotionManager.purchaseItemId) : null;
+		if (!free && (!item || item.count < price)) {
+			notice$1("EMSG_EMOTION_EXPANTION_NOT_ENOUGH_NYANGVINE");
+			return;
+		}
+		const title = CashEmotionManager.getPackTitle(packId);
+		const format = CashEmotionManager.getString(free ? "EMSG_CASH_EMOTION_FREE_PURCHASE_QUESTION" : "EMSG_CASH_EMOTION_PURCHASE_QUESTION");
+		if (title === null || !format) return;
+		const text = free ? formatMessage(format, title) : formatMessage(format, title, price);
+		closeBuyPrompt();
+		const prompt = UIManager.showPromptBox(text, "ok", "cancel", () => {
+			if (_buyPrompt === prompt && this.__active) {
+				_buyPrompt = null;
+				sendBuyRequest(packId);
+			}
+		}, () => {
+			if (_buyPrompt === prompt) _buyPrompt = null;
+		});
+		_buyPrompt = prompt;
+	};
+	noop = () => {};
+	/**
+	* Draw the current list and its scroll bar
+	*/
+	CashEmotionList.drawList = function drawList() {
+		if (!this.__active) return;
+		const content = this.getRoot().querySelector(".list .content");
+		hideButtonTooltip();
+		content.textContent = "";
+		let height = 0;
+		switch (_tab) {
+			case TAB$1.BASIC:
+				height = drawBasic(content);
+				break;
+			case TAB$1.PURCHASED:
+				height = drawPacks(content, true);
+				break;
+			case TAB$1.UNPURCHASED:
+				height = drawPacks(content, false);
+				break;
+			case TAB$1.SEARCH: height = drawSearch(content);
+		}
+		_lists[_tab].height = height;
+		content.querySelectorAll("[data-fitted]").forEach((el) => {
+			if (el.scrollWidth > el.clientWidth) {
+				el.title = el.textContent;
+				el.classList.add("cut");
+			}
+		});
+		this.scrollTo(_lists[_tab].scroll);
+	};
+	/**
+	* UM_SCROLLVERT: move the list, then the thumb
+	*
+	* @param {number} position
+	*/
+	CashEmotionList.scrollTo = function scrollTo(position) {
+		const list = _lists[_tab];
+		const state = scrollState(list.height, position);
+		list.scroll = state.position;
+		const root = this.getRoot();
+		root.querySelector(".list .content").style.top = `${-state.position}px`;
+		const bar = root.querySelector(".scrollbar");
+		bar.classList.toggle("disabled", !state.scrollable);
+		const pieces = thumbPieces(state);
+		const thumb = bar.querySelector(".thumb");
+		thumb.style.display = state.scrollable ? "" : "none";
+		thumb.style.top = `${pieces.top - 1}px`;
+		thumb.style.height = `${pieces.bottom + 3 - pieces.top}px`;
+		thumb.querySelector(".thumb-mid").style.height = `${Math.max(0, pieces.bottom - pieces.top - 3)}px`;
+		thumb.querySelector(".thumb-bottom").style.top = `${pieces.bottom - pieces.top}px`;
+		this.paintArrows();
+		return state;
+	};
+	CashEmotionList.paintArrows = function paintArrows() {
+		const bar = this.getRoot().querySelector(".scrollbar");
+		const disabled = bar.classList.contains("disabled");
+		["up", "down"].forEach((name) => {
+			const el = bar.querySelector(".arrow." + name);
+			let state = "normal";
+			if (disabled) state = name === "up" ? "diasble" : "disable";
+			else if (el.classList.contains("pressed")) state = "press";
+			else if (el.classList.contains("over")) state = "over";
+			setBitmap(el, `${FOLDER}scroll_btn_${name}_${state}.bmp`);
+		});
+	};
+	/**
+	* UICashEmotionScrollBar and the wheel (UICashEmotionListChildWnd_Abstract::OnWheel)
+	*/
+	CashEmotionList.bindScroll = function bindScroll() {
+		const root = this.getRoot();
+		const list = root.querySelector(".list");
+		const bar = root.querySelector(".scrollbar");
+		list.addEventListener("wheel", (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			this.scrollTo(_lists[_tab].scroll + (event.deltaY > 0 ? SCROLLBAR.wheel : -SCROLLBAR.wheel));
+		});
+		["up", "down"].forEach((name) => {
+			const el = bar.querySelector(".arrow." + name);
+			el.addEventListener("mouseenter", () => {
+				el.classList.add("over");
+				this.paintArrows();
+			});
+			el.addEventListener("mouseleave", () => {
+				el.classList.remove("over");
+				this.paintArrows();
+			});
+			el.addEventListener("mousedown", (event) => {
+				event.stopPropagation();
+				if (bar.classList.contains("disabled")) return;
+				el.classList.add("pressed");
+				this.paintArrows();
+				this.scrollTo(_lists[_tab].scroll + (name === "up" ? -SCROLLBAR.step : SCROLLBAR.step));
+				const up = () => {
+					window.removeEventListener("mouseup", up, true);
+					el.classList.remove("pressed");
+					this.paintArrows();
+				};
+				window.addEventListener("mouseup", up, true);
+			});
+		});
+		bar.addEventListener("mousedown", (event) => {
+			event.stopPropagation();
+			if (bar.classList.contains("disabled") || event.target.classList.contains("arrow")) return;
+			const thumb = bar.querySelector(".thumb");
+			const rect = thumb.getBoundingClientRect();
+			const state = scrollState(_lists[_tab].height, _lists[_tab].scroll);
+			if (thumb.contains(event.target)) {
+				const startY = event.clientY;
+				const start = state.position;
+				const move = (moveEvent) => {
+					const travel = state.travel || 1;
+					this.scrollTo(start + Math.round((moveEvent.clientY - startY) * state.maximum / travel));
+				};
+				const up = () => {
+					window.removeEventListener("mousemove", move, true);
+					window.removeEventListener("mouseup", up, true);
+				};
+				window.addEventListener("mousemove", move, true);
+				window.addEventListener("mouseup", up, true);
+				return;
+			}
+			this.scrollTo(state.position + (event.clientY < rect.top ? -LIST.height : LIST.height));
+		});
+	};
+	Emoticons_default.cashEmotionWindow = CashEmotionList;
+	CashEmotionList_default = UIManager.addComponent(CashEmotionList);
 }));
 // src/Engine/MapEngine/RuneSystemRequest.js
 /**
@@ -491503,6 +493640,8 @@ function onConnectionRefused$2(pkt) {
 */
 function onMapChange(pkt) {
 	SearchStore_default.close();
+	CashEmotionList_default.remove();
+	onEmotionShown();
 	Battleground_default.onMapChange();
 	SessionStorage_default.mapState.partyRestricted = false;
 	SessionStorage_default.mapState.isPKZone = false;
@@ -492152,6 +494291,8 @@ var init_MapEngine = __esmMin((() => {
 	init_Bank();
 	init_EntryQueue();
 	init_Achievement();
+	init_CashEmotion();
+	init_CashEmotionList();
 	init_RuneSystem();
 	init_RuneSystemManager();
 	init_RuneSystem$1();
@@ -492302,6 +494443,7 @@ var init_MapEngine = __esmMin((() => {
 				Battleground_default.init();
 				CameraInfoEngine();
 				MainEngine$2();
+				CashEmotionEngine();
 				RuneSystemEngine();
 				if (Configs.get("enableCashShop")) MainEngine$1();
 				if (Configs.get("enableAchievements") && PacketVerManager_default.value >= 20150513) MainEngine();
@@ -495539,6 +497681,7 @@ function onCharListNotify(charListInfo) {
 function onReceiveMapInfo(pkt) {
 	Network.expectClose();
 	SessionStorage_default.GID = pkt.GID;
+	resetSession();
 	MapEngine.init(pkt.addr.ip, pkt.addr.port, pkt.mapName);
 }
 var _server$1, _creationSlot, _pincodeAttempts, _inAuthPincodeReset, _resettingPincode, _creatingPincode, CharEngine;
@@ -495562,6 +497705,7 @@ var init_CharEngine = __esmMin((() => {
 	init_CharSelect();
 	init_CharCreate();
 	init_Player();
+	init_CashEmotion();
 	init_preload_helper();
 	_server$1 = null;
 	_creationSlot = 0;
