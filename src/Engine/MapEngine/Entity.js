@@ -57,6 +57,7 @@ import Equipment from 'UI/Components/Equipment/Equipment.js';
 import CartItems from 'UI/Components/CartItems/CartItems.js';
 import ScreenEffectManager from 'Renderer/ScreenEffectManager.js';
 import { updateStatusEffects } from 'Engine/MapEngine/StatusEffects.js';
+import { canResurrect } from 'Engine/MapEngine/Resurrection.js';
 import { sendPetAct } from 'Engine/MapEngine/Pet.js';
 import { arrowFlightBetween, bowAttackTiming } from 'Renderer/Effects/ArrowFlight.js';
 
@@ -91,6 +92,7 @@ import {
 import { hasEfstAction } from 'Renderer/Effects/RagEffect/EfstActions.js';
 import { bindRagEffects } from 'Renderer/Effects/RagEffect/RagEffectEngine.js';
 import { g_effectMgr } from 'Renderer/Effects/RagEffect/CppRuntime.js';
+import { EF } from 'Renderer/Effects/RagEffect/RagEffectData.js';
 import MapPreferences from 'Preferences/Map.js';
 
 /** the Rolling Cutter counts over an actor (EFST_ROLLINGCUTTER): 10 of each */
@@ -2598,6 +2600,8 @@ function onEntityCastCancel(pkt) {
 		EffectManager.remove(LockOnTarget, entity.GID);
 		EffectManager.remove(MagicTarget, entity.GID);
 		EffectManager.remove(MagicRing, entity.GID);
+		// ReceiveDispel: the cast's warning squares (ZC_SKILL_SCALE) go with it
+		g_effectMgr.Retire(pkt.AID, EF.EF_WARNING_PLANE);
 
 		if (entity === Session.Entity) {
 			// Autocounter hardcoded animation (any better place to put this?)
@@ -3613,18 +3617,23 @@ function onEntityWillBeHitSub(pkt, dstEntity) {
 }
 
 /**
- * Does player have a Token of Siegfried?
+ * Can the player stand up where they fell? (a Token of Siegfried or Light of Regene)
  */
 function haveSiegfriedItem() {
-	const itemInfo = Inventory.getItemById(7621);
-
-	if (Session.IsPKZone || Session.IsSiegeMode || Session.IsEventPVPMode) {
-		return false;
-	} else if (itemInfo && itemInfo.count > 0) {
-		return true;
-	} else {
-		return false;
-	}
+	return canResurrect(
+		id => {
+			const item = Inventory.getItemById(id);
+			return item ? item.count : 0;
+		},
+		// CWorld::isPKZone / isSiegeMode / isEventPVPMode (MapState.js keeps them on Session.mapState). As in
+		// the client, a later MAPPROPERTY_NOTHING (PvP turned off) leaves them set until the next map
+		// (CGameMode::HasResurrectionItem reads the same flags)
+		!!(
+			Session.mapState &&
+			(Session.mapState.isPKZone || Session.mapState.isSiegeMode || Session.mapState.isEventPVPMode)
+		),
+		StatusIcons.getActive().map(status => status.id)
+	);
 }
 
 /**

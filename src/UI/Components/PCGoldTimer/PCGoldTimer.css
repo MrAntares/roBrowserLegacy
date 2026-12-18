@@ -1,6 +1,7 @@
+/* UIWindowMgr::EnsureWindow: 292px from the right edge (left of the cash shop button), 11px down */
 :host {
-	right: 250px;
-	top: 10px;
+	right: 238px;
+	top: 11px;
 	width: 54px;
 	height: 49px;
 }
@@ -17,20 +18,32 @@
 	border: none;
 	background-color: transparent;
 	background-repeat: no-repeat;
+	padding: 0;
+	/* UIMileageWnd::Paint: white outlined in black, 12px */
 	color: white;
-	font-weight: 1000;
-	-webkit-text-stroke: 0.5px;
-	-webkit-text-stroke-color: black;
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	line-height: 14px;
+	text-shadow:
+		-1px 0 black,
+		1px 0 black,
+		0 -1px black,
+		0 1px black;
 }
 
+/* centred, 15px down */
 #PCGoldTimer .timer-text-value {
 	position: absolute;
-	top: 12px;
-	left: 7px;
+	top: 15px;
+	left: 0;
+	right: 0;
+	text-align: center;
+	white-space: pre;
 }
 
+/* 9px from the right, 16px from the bottom */
 #PCGoldTimer .total-points-value {
 	position: absolute;
-	bottom: 1px;
-	right: 5px;
+	bottom: 2px;
+	right: 9px;
 }

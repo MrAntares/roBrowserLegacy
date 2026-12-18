@@ -375,6 +375,10 @@ function intersectEntity(entity) {
 	}
 
 	if (_flag === SkillTargetSelection.TYPE.PET) {
+		// CGameMode MM_USE_SKILL (TARGET_SELECTION_SKILL_CAPTURE): not your own pet, nor a player
+		if (entity.GID === Session.petId || entity.objecttype === Entity.TYPE_PC) {
+			return;
+		}
 		SkillTargetSelection.onPetSelected(entity.GID);
 		return;
 	}

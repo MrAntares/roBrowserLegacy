@@ -131,6 +131,9 @@ import EntryQueueEngine from './MapEngine/EntryQueue.js';
 import AchievementEngine from './MapEngine/Achievement.js';
 import CashEmotionEngine, { onEmotionShown as onCashEmotionShown } from './MapEngine/CashEmotion.js';
 import CashEmotionList from 'UI/Components/CashEmotionList/CashEmotionList.js';
+import RuneSystemEngine, { isSupported as isRuneSystemSupported } from './MapEngine/RuneSystem.js';
+import RuneSystemManager from 'DB/RuneSystem/RuneSystemManager.js';
+import RuneSystem from 'UI/Components/RuneSystem/RuneSystem.js';
 import MovementController from './MapEngine/MovementController.js';
 import ChatRoom from 'UI/Components/ChatRoom/ChatRoom.js';
 import AgencyJoinRequest from 'UI/Components/AdventurerAgency/AgencyJoinRequest.js';
@@ -182,6 +185,11 @@ class MapEngine {
 			: typeof ip === 'string'
 				? ip
 				: Network.utils.longToIP(ip);
+		// CRuneSystemMgr::Reset: what the rune tablet knows is the last character's
+		if (isRuneSystemSupported()) {
+			RuneSystemManager.load().then(() => RuneSystemManager.resetState());
+		}
+
 		Network.connect(
 			current_ip,
 			port,
@@ -290,7 +298,8 @@ class MapEngine {
 				() =>
 					(LaphineSys.__loaded && LaphineSys.__active && LaphineSys.ui.is(':visible')) ||
 					(LaphineUpg.__loaded && LaphineUpg.__active && LaphineUpg.ui.is(':visible')) ||
-					(ItemReform.__loaded && ItemReform.__active && ItemReform.ui.is(':visible'))
+					(ItemReform.__loaded && ItemReform.__active && ItemReform.ui.is(':visible')) ||
+					RuneSystem.isOpen()
 			);
 
 			// Hook packets
@@ -359,6 +368,8 @@ class MapEngine {
 			CameraInfoEngine();
 			ClanEngine();
 			CashEmotionEngine();
+			// every version: the handlers check the current server's
+			RuneSystemEngine();
 			if (Configs.get('enableCashShop')) {
 				CashShopEngine();
 			}
@@ -725,6 +736,10 @@ function onMapChange(pkt) {
 	BattlegroundEngine.onMapChange();
 	// a new world: not party-restricted until ZC_NOTIFY_MAPPROPERTY2 says so (CWorld's constructor)
 	Session.mapState.partyRestricted = false;
+	// nor a PK, siege or event PvP world until the map properties say so (CWorld's constructor)
+	Session.mapState.isPKZone = false;
+	Session.mapState.isSiegeMode = false;
+	Session.mapState.isEventPVPMode = false;
 	MapRenderer.onLoad = () => {
 		Session.Entity.set({
 			PosDir: [pkt.xPos, pkt.yPos, 0],
@@ -851,9 +866,7 @@ function onMapChange(pkt) {
 			AchievementTracing.open();
 		}
 
-		if (Session.PCGoldTimer) {
-			PCGoldTimer.append();
-		}
+		PCGoldTimer.open();
 
 		WinStats.append();
 
@@ -1024,6 +1037,7 @@ function onExitSuccess() {
 	GuildEngine.guild_id = 0;
 	cleanGameUI();
 	Session.Achievement = null;
+	Session.PCGoldTimer = null;
 	// CSession::Init: nothing is followed after a new login
 	clearTracked();
 	Mouse.intersect = false;
@@ -1074,6 +1088,7 @@ function onRestartAnswer(pkt) {
 	} else {
 		GuildEngine.guild_id = 0;
 		Session.Achievement = null;
+		Session.PCGoldTimer = null;
 		clearTracked();
 		Mouse.intersect = false;
 		onRestart();

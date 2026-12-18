@@ -37,27 +37,37 @@ export const PROGRESS = { CHECK: 0, COUNT: 1 };
  * @return {object}
  */
 export function achievementInfo(id, row) {
-	const content = (row && row.content) || {};
-	const reward = (row && row.reward) || {};
-	const resources = Object.keys((row && row.resource) || {})
-		.map(Number)
-		.sort((a, b) => a - b)
-		.map(key => row.resource[key]);
+	const data = row && typeof row === 'object' ? row : {};
+	const content = (data.content && typeof data.content === 'object' && data.content) || {};
+	const reward = (data.reward && typeof data.reward === 'object' && data.reward) || {};
+	const rawResource = data.resource;
+	let resources = [];
+	if (rawResource && typeof rawResource === 'object') {
+		resources = Object.keys(rawResource)
+			.filter(key => key.trim() !== '' && Number.isFinite(Number(key)))
+			.sort((a, b) => Number(a) - Number(b))
+			.map((key, progressIndex) => ({ entry: rawResource[key], progressIndex }))
+			.filter(({ entry }) => entry && typeof entry === 'object');
+		if (resources.length === 0 && typeof rawResource.text === 'string') {
+			resources = [{ entry: rawResource, progressIndex: 0 }];
+		}
+	}
 	return {
 		id: Number(id),
-		title: String(row.title || ''),
+		title: String(data.title || ''),
 		summaryText: String(content.summary || ''),
 		description: String(content.details || ''),
-		points: Number(row.score) || 0,
-		progressMode: Number(row.UI_Type) || 0,
-		iconName: String(row.group || ''),
-		group: Number(row.major) || 0,
-		sub: Number(row.minor) || 0,
+		points: Number(data.score) || 0,
+		progressMode: Number(data.UI_Type) || 0,
+		iconName: String(data.group || ''),
+		group: Number(data.major) || 0,
+		sub: Number(data.minor) || 0,
 		// InsertAchieveResource(id, text, count, shortcut): a missing count is 0, a missing shortcut -1
-		rewards: resources.map(resource => ({
+		rewards: resources.map(({ entry: resource, progressIndex }) => ({
 			text: String(resource.text || ''),
 			targetCount: Number(resource.count) || 0,
-			conditionId: resource.shortcut !== undefined ? Number(resource.shortcut) : -1
+			conditionId: resource.shortcut !== undefined && resource.shortcut !== null ? Number(resource.shortcut) : -1,
+			progressIndex
 		})),
 		reward: {
 			itemId: Number(reward.item) || 0,
@@ -241,7 +251,8 @@ export function completionDate(completedAt) {
  */
 export function trackedObjectives(info, record) {
 	return info.rewards.map((reward, index) => {
-		const value = record.objectives[index];
+		const progressIndex = Number.isInteger(reward.progressIndex) ? reward.progressIndex : index;
+		const value = record.objectives[progressIndex] || 0;
 		if (info.progressMode === PROGRESS.COUNT) {
 			const count = `(${value}/${reward.targetCount})`;
 			const text =

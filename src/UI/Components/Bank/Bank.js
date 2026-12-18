@@ -340,6 +340,16 @@ Bank.onShortCut = function onShortCut(key) {
  */
 Bank.toggle = function toggle() {
 	if (!Bank.__active) {
+		// not while the rune tablet is open (UIWindowMgr::EnsureWindow)
+		const RuneSystem = UIManager.components.RuneSystem;
+		if (RuneSystem && RuneSystem.__active) {
+			ChatBox.addText(
+				DB.getClientMessage('MSI_RUNESYSTEM_DURING_CANNOT_OPEN_BANKING', 4055, ''),
+				ChatBox.TYPE.ERROR,
+				ChatBox.FILTER.PUBLIC_LOG
+			);
+			return;
+		}
 		reqOpenBank();
 	} else {
 		reqCloseBank();

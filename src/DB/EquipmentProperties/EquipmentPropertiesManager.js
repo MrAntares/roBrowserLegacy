@@ -241,6 +241,9 @@ const GRADES = [
 ];
 
 /** Costume and shadow wear masks: no refine bonus */
+/** the rune set's key among the expansions (the pet egg's is 0): AddExpansion keys both by their kind */
+const RUNE_EXPANSION = 'rune';
+
 const COSTUME_OR_SHADOW = 0x2000 | 0x1000 | 0x800 | 0x400 | 0x3f0000;
 
 /** GetEquipLocationIndex (CM:1946-2039): a wear mask to a location index */
@@ -491,6 +494,10 @@ const EquipmentPropertiesManager = {
 	_equipped: new Map(),
 	_petEgg: 0,
 	_petRelationship: -1,
+	/** the equipped rune set (CRuneSystemMgr::m_curRuneSet), its active slots and grade (get(263), get(264)) */
+	_runeSet: 0,
+	_runeSlotCount: 0,
+	_runeGrade: 0,
 
 	/** What the Lua gives, once loaded */
 	_definitions: null,
@@ -798,6 +805,12 @@ EquipmentPropertiesManager._playerValue = function _playerValue(id) {
 			return entity && entity.life ? Math.max(0, entity.life.sp | 0) : 0;
 		case 8:
 			return entity && entity.life ? Math.max(0, entity.life.sp_max | 0) : 0;
+		case 263:
+			// PLAYER_VALUE_RUNE_SLOT_COUNT: CRuneSystemMgr::GetCurSlotCount
+			return this._runeSlotCount;
+		case 264:
+			// PLAYER_VALUE_RUNE_SET_GRADE: the equipped set's grade
+			return this._runeGrade;
 		default:
 			if (id >= 32 && id <= 37) {
 				return this.stats[id - 32] | 0;
@@ -1096,6 +1109,22 @@ EquipmentPropertiesManager._setPetExpansion = function _setPetExpansion(eggId) {
 	this._dirty = true;
 };
 
+/** Add/RemoveExpansion(EQUIP_EXPANSION_RUNE): the equipped rune set's Item script, under its own key */
+EquipmentPropertiesManager._setRuneExpansion = function _setRuneExpansion(setId) {
+	const old = this._expansions.get(RUNE_EXPANSION);
+	if (old) {
+		this._unequipItem(old.id);
+		this._expansions.delete(RUNE_EXPANSION);
+	}
+	if (setId) {
+		const expansion = { id: setId, pretend: true };
+		this._loadScripted(expansion, 1);
+		this._expansions.set(RUNE_EXPANSION, expansion);
+		this._equipItem(setId);
+	}
+	this._dirty = true;
+};
+
 /** Every equipped item again, once the Lua is in */
 EquipmentPropertiesManager._replay = function _replay() {
 	this._wearables.clear();
@@ -1107,6 +1136,9 @@ EquipmentPropertiesManager._replay = function _replay() {
 	}
 	if (this._petEgg) {
 		this._setPetExpansion(this._petEgg);
+	}
+	if (this._runeSet) {
+		this._setRuneExpansion(this._runeSet);
 	}
 	// the client loads the Lua at start up and RefreshPretend runs after the
 	// equip list (skill list, stats): scripts that read other slots see them all
@@ -1177,6 +1209,35 @@ EquipmentPropertiesManager.setPetEgg = function setPetEgg(eggId) {
 	}
 };
 
+/**
+ * The equipped rune set (CRuneSystemMgr::SetCurRuneSet: RemoveExpansion and AddExpansion when the set changes),
+ * or its active slots changing (ReceiveRuneGradeResult: RefreshExpansion, which runs its script again)
+ *
+ * @param {number} setId - 0: none
+ * @param {number} slotCount - active slots
+ * @param {number} grade - the set's grade
+ * @param {boolean} [refresh] - the slots changed: run its script again
+ */
+EquipmentPropertiesManager.setRuneSet = function setRuneSet(setId, slotCount, grade, refresh = false) {
+	const id = setId | 0;
+	this._runeSlotCount = slotCount | 0;
+	this._runeGrade = grade | 0;
+	if (id !== this._runeSet) {
+		this._runeSet = id;
+		if (this._isLoaded()) {
+			this._setRuneExpansion(id);
+			this._notify();
+		}
+		return;
+	}
+	const expansion = this._expansions.get(RUNE_EXPANSION);
+	if (refresh && expansion && this._isLoaded()) {
+		this._loadScripted(expansion, 1);
+		this._dirty = true;
+		this._notify();
+	}
+};
+
 /** RefreshPretend (CM:4191-4205): scripts that read the player run again */
 EquipmentPropertiesManager.refreshPretend = function refreshPretend() {
 	if (!this._isLoaded()) {
@@ -1242,6 +1303,9 @@ EquipmentPropertiesManager.onPetIntimacy = function onPetIntimacy(intimacy) {
 EquipmentPropertiesManager.clear = function clear() {
 	this._equipped.clear();
 	this._petEgg = 0;
+	this._runeSet = 0;
+	this._runeSlotCount = 0;
+	this._runeGrade = 0;
 	this._wearables.clear();
 	this._expansions.clear();
 	this._combos.clear();

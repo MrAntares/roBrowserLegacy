@@ -17,7 +17,7 @@ import PCGoldTimer from 'UI/Components/PCGoldTimer/PCGoldTimer.js';
  */
 function onPCGoldTimerPoint(pkt) {
 	PCGoldTimer.setData(pkt);
-	PCGoldTimer.append();
+	PCGoldTimer.open();
 }
 
 /**

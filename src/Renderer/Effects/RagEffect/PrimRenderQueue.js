@@ -21,6 +21,7 @@
 import WebGL from 'Utils/WebGL.js';
 import Client from 'Core/Client.js';
 import Configs from 'Core/Configs.js';
+import { hideOverlay, overlayTarget, presentOverlay } from './UiOverlay.js';
 
 export const RSF_ALPHA = 0x1;
 export const RSF_ADDITIVE = 0x2;
@@ -248,7 +249,7 @@ export function submitAuxiliaryPrimitive(command) {
 }
 
 /** the client's queues for effect triangles (CRenderer members), by the flags that pick them */
-const _queues = {
+const newQueues = () => ({
 	topmostCustom: new Queue(), // queue_0210: CUSTOM_BLEND | TOPMOST
 	topmostAlpha: new Queue(), // queue_021C: NO_DEPTH | TOPMOST
 	depthSortedAlpha: new Queue(), // queue_0180: DEPTH_SORTED
@@ -262,7 +263,28 @@ const _queues = {
 	noDepthAdditive: new Queue(), // queue_01E0: ADDITIVE | NO_DEPTH
 	noDepthAlpha: new Queue(), // queue_0198: NO_DEPTH
 	noDepthCustom: new Queue() // queue_0234: CUSTOM_BLEND | NO_DEPTH
-};
+});
+const _queues = newQueues();
+/** the same queues for what lies over roBrowser's HTML windows (submitOverUI, flushOverUI) */
+const _overUIQueues = newQueues();
+/** where Submit puts primitives now */
+let _submitQueues = _queues;
+
+/**
+ * Submit what the callback submits over the windows: an effect a window carries and the dimming behind it,
+ * which the client draws after (over) its windows (UiOverlay.js)
+ *
+ * @param {function} callback
+ */
+export function submitOverUI(callback) {
+	const previous = _submitQueues;
+	_submitQueues = _overUIQueues;
+	try {
+		callback();
+	} finally {
+		_submitQueues = previous;
+	}
+}
 
 /**
  * The sort key CRenderer::Submit gives: the first vertex's rhw, or the mean of
@@ -280,31 +302,32 @@ function rhwKey(v, average) {
  * @return {Array} [Queue, average]
  */
 function pickQueue(flags, depthFlags = 1) {
+	const q = _submitQueues;
 	if (flags & RSF_CUSTOM_BLEND) {
 		if (flags & RSF_TOPMOST) {
-			return [_queues.topmostCustom, false];
+			return [q.topmostCustom, false];
 		}
-		return flags & RSF_NO_DEPTH ? [_queues.noDepthCustom, true] : [_queues.custom, false];
+		return flags & RSF_NO_DEPTH ? [q.noDepthCustom, true] : [q.custom, false];
 	}
 	if (flags & RSF_ADDITIVE) {
 		if (flags & RSF_DEPTH_SORTED) {
-			return [_queues.depthSortedAdditive, true];
+			return [q.depthSortedAdditive, true];
 		}
-		return [flags & RSF_NO_DEPTH ? _queues.noDepthAdditive : _queues.additive, true];
+		return [flags & RSF_NO_DEPTH ? q.noDepthAdditive : q.additive, true];
 	}
 	if (flags & RSF_ALPHA_REF_HIGH) {
-		return [_queues.highAlphaRef, true];
+		return [q.highAlphaRef, true];
 	}
 	if (flags & RSF_DEPTH_SORTED) {
-		return [_queues.depthSortedAlpha, true];
+		return [q.depthSortedAlpha, true];
 	}
 	if (flags & RSF_NO_DEPTH) {
-		return [flags & RSF_TOPMOST ? _queues.topmostAlpha : _queues.noDepthAlpha, true];
+		return [flags & RSF_TOPMOST ? q.topmostAlpha : q.noDepthAlpha, true];
 	}
 	if (flags & RSF_SECONDARY) {
-		return [_queues.secondary, false];
+		return [q.secondary, false];
 	}
-	return [(depthFlags & 0xff) === 1 ? _queues.alpha : _queues.alphaNoDepthTest, false];
+	return [(depthFlags & 0xff) === 1 ? q.alpha : q.alphaNoDepthTest, false];
 }
 
 /**
@@ -576,6 +599,7 @@ export function freeQueue(gl) {
 		_clampSampler = null;
 	}
 	Object.values(_queues).forEach(queue => queue.clear());
+	Object.values(_overUIQueues).forEach(queue => queue.clear());
 	_auxiliary.length = 0;
 	_gl = null;
 }
@@ -594,7 +618,9 @@ export function pendingTriangles() {
  */
 export function clearQueues() {
 	Object.values(_queues).forEach(queue => queue.clear());
+	Object.values(_overUIQueues).forEach(queue => queue.clear());
 	_auxiliary.length = 0;
+	hideOverlay();
 }
 
 /**
@@ -700,6 +726,77 @@ export function flush(gl, screen, fog, twoPass = false, part = 'all') {
 	}
 	gl.enable(gl.DEPTH_TEST);
 
+	gl.depthMask(true);
+	gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+	gl.disableVertexAttribArray(attribute.aPosition);
+	gl.disableVertexAttribArray(attribute.aTextureCoord);
+	gl.disableVertexAttribArray(attribute.aColor);
+}
+
+/**
+ * What lies over roBrowser's windows (submitOverUI): drawn in DrawQueues order into a framebuffer of its
+ * own, with no depth test (the client draws these last, on top), then shown over the windows by
+ * UiOverlay. Nothing there: the overlay is hidden.
+ *
+ * @param {object} gl context
+ * @param {object} screen the viewport the vertices were projected to (CppRuntime viewport)
+ */
+export function flushOverUI(gl, screen) {
+	const q = _overUIQueues;
+	if (!_program || !Object.values(q).some(queue => queue.entries.length)) {
+		hideOverlay();
+		return;
+	}
+	// the frame may be going to PostProcess's scene framebuffer: draw the late layers back there after
+	const previousFramebuffer = gl.getParameter(gl.FRAMEBUFFER_BINDING);
+	const previousViewport = gl.getParameter(gl.VIEWPORT);
+	const target = overlayTarget(gl);
+	gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
+	gl.viewport(0, 0, target.width, target.height);
+	gl.clearColor(0, 0, 0, 0);
+	gl.clear(gl.COLOR_BUFFER_BIT);
+
+	const uniform = _program.uniform;
+	const attribute = _program.attribute;
+	gl.useProgram(_program);
+	gl.uniform2f(uniform.uViewport, screen.width, screen.height);
+	gl.uniform1f(uniform.uDepthScale, screen.depthScale);
+	gl.uniform1f(uniform.uDepthOffset, screen.depthOffset);
+	gl.activeTexture(gl.TEXTURE0);
+	gl.uniform1i(uniform.uDiffuse, 0);
+	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer);
+	gl.enableVertexAttribArray(attribute.aPosition);
+	gl.enableVertexAttribArray(attribute.aTextureCoord);
+	gl.enableVertexAttribArray(attribute.aColor);
+	gl.vertexAttribPointer(attribute.aPosition, 4, gl.FLOAT, false, STRIDE * 4, 0);
+	gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, STRIDE * 4, 4 * 4);
+	gl.vertexAttribPointer(attribute.aColor, 4, gl.FLOAT, false, STRIDE * 4, 6 * 4);
+	gl.enable(gl.BLEND);
+	gl.disable(gl.DEPTH_TEST);
+
+	const alphaBlend = { src: gl.SRC_ALPHA, dst: gl.ONE_MINUS_SRC_ALPHA, overUI: true, fog: false };
+	const addBlend = { src: gl.ONE, dst: gl.ONE, overUI: true, fog: false };
+	drawQueue(gl, q.topmostCustom, { custom: true, write: false, overUI: true, fog: false });
+	drawQueue(gl, q.topmostAlpha, { sorted: true, ...alphaBlend, write: false });
+	sortQueue(q.depthSortedAlpha);
+	drawQueue(gl, q.depthSortedAlpha, { ...alphaBlend, write: false });
+	drawQueue(gl, q.depthSortedAdditive, { sorted: true, ...addBlend, write: false });
+	sortQueue(q.alpha);
+	sortQueue(q.secondary);
+	drawQueue(gl, q.alpha, { ...alphaBlend, write: false });
+	drawQueue(gl, q.secondary, { ...alphaBlend, write: false, wrap: true });
+	drawQueue(gl, q.alphaNoDepthTest, { sorted: true, ...alphaBlend, write: false });
+	drawQueue(gl, q.highAlphaRef, { sorted: true, ...alphaBlend, write: false, ref: 207 });
+	drawQueue(gl, q.additive, { sorted: true, ...addBlend, write: false });
+	drawQueue(gl, q.custom, { custom: true, write: false, wrap: true, overUI: true, fog: false });
+	drawQueue(gl, q.noDepthAdditive, { sorted: true, ...addBlend, write: false });
+	drawQueue(gl, q.noDepthAlpha, { ...alphaBlend, write: false });
+	drawQueue(gl, q.noDepthCustom, { custom: true, write: false, nearAlpha: true, overUI: true, fog: false });
+
+	presentOverlay(gl);
+	gl.bindFramebuffer(gl.FRAMEBUFFER, previousFramebuffer);
+	gl.viewport(previousViewport[0], previousViewport[1], previousViewport[2], previousViewport[3]);
+	gl.enable(gl.DEPTH_TEST);
 	gl.depthMask(true);
 	gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 	gl.disableVertexAttribArray(attribute.aPosition);
@@ -954,7 +1051,21 @@ function drawQueue(gl, queue, mode) {
 				gl.bindTexture(gl.TEXTURE_2D, (lastTex = run.texture));
 			}
 			if (run.src !== lastSrc || run.dst !== lastDst) {
-				gl.blendFunc((lastSrc = run.src), (lastDst = run.dst));
+				lastSrc = run.src;
+				lastDst = run.dst;
+				if (mode.overUI) {
+					// premultiplied colour and coverage: an additive blend lights what is beneath and covers
+					// none of it, the others cover it by their alpha
+					const additive = run.dst === gl.ONE;
+					gl.blendFuncSeparate(
+						run.src,
+						run.dst,
+						additive ? gl.ZERO : gl.ONE,
+						additive ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA
+					);
+				} else {
+					gl.blendFunc(run.src, run.dst);
+				}
 			}
 			if (run.write !== lastWrite) {
 				gl.depthMask((lastWrite = run.write));

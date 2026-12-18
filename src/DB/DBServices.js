@@ -57,6 +57,7 @@ import { startLua } from 'DB/Loaders/LuaRuntime.js';
 import TipBoxManager from 'DB/TipBox/TipBoxManager.js';
 import AdventureGuideManager from 'DB/AdventureGuide/AdventureGuideManager.js';
 import CashEmotionManager from 'DB/CashEmotion/CashEmotionManager.js';
+import RuneSystemManager from 'DB/RuneSystem/RuneSystemManager.js';
 
 import { createOwnerNameResolver } from 'DB/System/OwnerNameResolver.js';
 import { createEmblemLoader } from 'DB/System/EmblemLoader.js';
@@ -96,6 +97,7 @@ export function createDBServices(DB) {
 	};
 	const grfCharpage = 'windows-1252';
 	TextEncoding.setCharset(grfCharpage);
+	RuneSystemManager.getDisplayCharset = getUserCharpage;
 	const { loadTable, loadCSV, loadXMLFile, loadBSONFile } = createTableLoaders(getUserCharpage);
 	const { loadLuaTable, loadLuaValue } = createLuaTableLoaders(getUserCharpage, grfCharpage);
 	const EquipmentRules = createEquipmentRules(DB, SexTable);
@@ -146,6 +148,7 @@ export function createDBServices(DB) {
 			TipBoxManager.reset();
 			AdventureGuideManager.reset();
 			CashEmotionManager.reset();
+			RuneSystemManager.reset();
 		},
 		setMapAlias,
 		MemoryManager,

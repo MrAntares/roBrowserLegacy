@@ -507,6 +507,7 @@ class MapRenderer {
 		}
 		// the converted effects' queues the client draws after the actors' sprites (RagEffectRenderer)
 		RagEffectRenderer.flushLate(gl);
+		RagEffectRenderer.flushOverUI(gl);
 		if (perfOn) {
 			PerfProbe.endPhase(PerfProbe.PHASE.MAP_RAG_FLUSH_LATE, perfT0);
 			perfT0 = performance.now();
