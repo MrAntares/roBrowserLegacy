@@ -230443,9 +230443,12 @@ var init_NpcMenu = __esmMin((() => {
 			});
 			content.addEventListener("wheel", (e) => {
 				e.preventDefault();
-				e.stopPropagation();
+				e.stopImmediatePropagation();
 				content.scrollTop += (e.deltaY > 0 ? 3 : -3) * 16;
-			}, { passive: false });
+			}, {
+				passive: false,
+				capture: true
+			});
 			content.addEventListener("dblclick", (e) => {
 				const div = e.target.closest("div[data-index]");
 				if (div && content.contains(div)) validate();
@@ -230553,7 +230556,7 @@ var init_NpcMenu = __esmMin((() => {
 function _isVisible$1(el) {
 	return !!el && getComputedStyle(el).display !== "none";
 }
-var NpcBox, _needCleanUp, _preferences$44, _placed$2, NpcBox_default;
+var NpcBox, _needCleanUp, _preferences$44, _placed$2, _grabbed, NpcBox_default;
 var init_NpcBox = __esmMin((() => {
 	init_KeyEventHandler();
 	init_Renderer();
@@ -230595,18 +230598,30 @@ var init_NpcBox = __esmMin((() => {
 			content.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
 			content.addEventListener("wheel", (e) => {
 				e.preventDefault();
-				e.stopPropagation();
+				e.stopImmediatePropagation();
 				if (_isVisible$1(root.querySelector(".next")) || _isVisible$1(root.querySelector(".close"))) content.scrollTop += e.deltaY > 0 ? 30 : -30;
-			}, { passive: false });
+			}, {
+				passive: false,
+				capture: true
+			});
 		}
 		root.addEventListener("click", onLinkClick);
 		this.draggable();
+		const grab = () => {
+			_grabbed = true;
+		};
+		this._host.addEventListener("mousedown", grab, true);
+		this._host.addEventListener("touchstart", grab, {
+			capture: true,
+			passive: true
+		});
 	};
 	_preferences$44 = Preferences.get("NpcBox", {
 		x: null,
 		y: null
 	}, 1);
 	_placed$2 = "";
+	_grabbed = false;
 	NpcBox.onAppend = function onAppend() {
 		if (_placed$2) return;
 		const { x, y } = placeWindow(_preferences$44, DIALOG, Renderer.width, Renderer.height);
@@ -230617,12 +230632,13 @@ var init_NpcBox = __esmMin((() => {
 	NpcBox.onRemove = function onRemove() {
 		const x = parseInt(this._host.style.left, 10);
 		const y = parseInt(this._host.style.top, 10);
-		if (_placed$2 && `${x},${y}` !== _placed$2) {
+		if (_placed$2 && _grabbed && `${x},${y}` !== _placed$2) {
 			_preferences$44.x = x;
 			_preferences$44.y = y;
 			_preferences$44.save();
 		}
 		_placed$2 = "";
+		_grabbed = false;
 		const root = NpcBox.getRoot();
 		const nextBtn = root.querySelector(".next");
 		if (nextBtn) nextBtn.style.display = "none";
