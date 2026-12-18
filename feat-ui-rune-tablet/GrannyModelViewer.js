@@ -283062,8 +283062,9 @@ function flushOverUI(gl, screen) {
 		hideOverlay$1();
 		return;
 	}
-	const target = overlayTarget(gl);
+	const previousFramebuffer = gl.getParameter(gl.FRAMEBUFFER_BINDING);
 	const previousViewport = gl.getParameter(gl.VIEWPORT);
+	const target = overlayTarget(gl);
 	gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
 	gl.viewport(0, 0, target.width, target.height);
 	gl.clearColor(0, 0, 0, 0);
@@ -283169,7 +283170,7 @@ function flushOverUI(gl, screen) {
 		fog: false
 	});
 	presentOverlay(gl);
-	gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+	gl.bindFramebuffer(gl.FRAMEBUFFER, previousFramebuffer);
 	gl.viewport(previousViewport[0], previousViewport[1], previousViewport[2], previousViewport[3]);
 	gl.enable(gl.DEPTH_TEST);
 	gl.depthMask(true);
@@ -490969,6 +490970,7 @@ function onGradeList(pkt) {
 		if (!tag) return;
 		mgr.updateActiveCount(tag, RUNE_TYPE.SET);
 		tag.locked = true;
+		if (mgr.curRuneSet && mgr.curRuneSet.tagId === pkt.tagId) syncEquipmentRuneSet();
 		RuneSystem_default.refresh();
 	});
 }
