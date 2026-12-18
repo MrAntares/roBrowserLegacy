@@ -9,6 +9,7 @@
  */
 
 import KEYS from 'Controls/KeyEventHandler.js';
+import DB from 'DB/DBManager.js';
 import Renderer from 'Renderer/Renderer.js';
 import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
@@ -59,9 +60,7 @@ Escape.init = function init() {
 	root.querySelector('.resurection').addEventListener('click', function () {
 		Escape.onResurectionRequest();
 	});
-	root.querySelector('.savepoint').addEventListener('click', function () {
-		Escape.onReturnSavePointRequest();
-	});
+	root.querySelector('.savepoint').addEventListener('click', onSavePoint);
 	root.querySelector('.charselect').addEventListener('click', function () {
 		Escape.onCharSelectionRequest();
 	});
@@ -89,6 +88,7 @@ Escape.onAppend = function onAppend() {
  * Reset buttons once UI is removed
  */
 Escape.onRemove = function onRemove() {
+	closeSavePointPrompt();
 	this._host.style.display = 'none';
 	const root = this.getRoot();
 	root.querySelectorAll('.resurection, .savepoint').forEach(function (el) {
@@ -139,6 +139,44 @@ function onToggleGraphicUI() {
 }
 
 /**
+ * @var {object|null} the save point question while it is open
+ */
+let _savePointPrompt = null;
+
+/**
+ * Return to last save point: UIEscOptionWnd asks first (MSI_MOVETO_SAVEPOINT, Yes/No) and
+ * closes the menu only on yes
+ */
+function onSavePoint() {
+	if (_savePointPrompt) {
+		return;
+	}
+	_savePointPrompt = UIManager.showPromptBox(
+		DB.getMessage(1548),
+		'ok',
+		'cancel',
+		function () {
+			_savePointPrompt = null;
+			Escape._host.style.display = 'none';
+			Escape.onReturnSavePointRequest();
+		},
+		function () {
+			_savePointPrompt = null;
+		}
+	);
+}
+
+/**
+ * The question goes with the death menu (revived meanwhile, or the menu removed)
+ */
+function closeSavePointPrompt() {
+	if (_savePointPrompt) {
+		_savePointPrompt.remove();
+		_savePointPrompt = null;
+	}
+}
+
+/**
  * Click on Shortcut button, toggle the UI
  */
 function onToggleShortcutUI() {
@@ -169,6 +207,7 @@ Escape.showDeathMenu = function showDeathMenu(hasSiegfried) {
  * Reset to normal menu (called when player resurrects)
  */
 Escape.resetMenu = function resetMenu() {
+	closeSavePointPrompt();
 	this._host.style.display = 'none';
 	const root = this.getRoot();
 	root.querySelectorAll('.resurection, .savepoint').forEach(function (el) {

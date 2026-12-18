@@ -1,18 +1,37 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('Network/NetworkManager.js', () => ({ default: { sendPacket() {}, hookPacket() {} } }));
 
 const { default: Escape } = await import('UI/Components/Escape/Escape.js');
+const { default: UIManager } = await import('UI/UIManager.js');
+const { default: DB } = await import('DB/DBManager.js');
 const { default: htmlText } = await import('UI/Components/Escape/Escape.html?raw');
 
-/** Escape.html in a host of its own, all buttons shown as after init */
+/** The open questions, as showPromptBox got them */
+const prompts = [];
+
+beforeEach(() => {
+	prompts.length = 0;
+	vi.spyOn(DB, 'getMessage').mockImplementation(id => 'msg' + id);
+	vi.spyOn(UIManager, 'showPromptBox').mockImplementation((text, yes, no, onYes, onNo) => {
+		const prompt = { text, yes, no, onYes, onNo, remove: vi.fn() };
+		prompts.push(prompt);
+		return prompt;
+	});
+});
+
+/** Escape.html in a host of its own, after init */
 function mount() {
 	const host = document.createElement('div');
 	const root = host.attachShadow({ mode: 'open' });
 	root.innerHTML = htmlText;
-	root.querySelectorAll('.resurection, .savepoint').forEach(el => (el.style.display = 'none'));
+	document.body.appendChild(host);
 	Escape._host = host;
 	Escape.getRoot = () => root;
+	Escape.draggable = () => {};
+	Escape.onRemove(); // drops a question left open by an earlier test
+	Escape.init();
+	Escape.onReturnSavePointRequest = vi.fn();
 	return root;
 }
 
@@ -37,5 +56,39 @@ describe('Escape death menu (UIEscOptionWnd dead layouts)', () => {
 		Escape.showDeathMenu(true);
 		Escape.resetMenu();
 		expect(shown(root)).toEqual(['charselect', 'graphics', 'sound', 'hotkey', 'exit', 'cancel']);
+	});
+});
+
+describe('Return to last save point asks first (MSI_MOVETO_SAVEPOINT)', () => {
+	it('asks once, and goes only on yes, closing the menu', () => {
+		const root = mount();
+		Escape.showDeathMenu(false);
+		root.querySelector('.savepoint').click();
+		root.querySelector('.savepoint').click();
+		expect(prompts).toHaveLength(1);
+		expect(prompts[0].text).toBe('msg1548');
+		expect(Escape.onReturnSavePointRequest).not.toHaveBeenCalled();
+		prompts[0].onYes();
+		expect(Escape.onReturnSavePointRequest).toHaveBeenCalledTimes(1);
+		expect(Escape._host.style.display).toBe('none');
+	});
+
+	it('no keeps the death menu, and it can ask again', () => {
+		const root = mount();
+		Escape.showDeathMenu(false);
+		root.querySelector('.savepoint').click();
+		prompts[0].onNo();
+		expect(Escape.onReturnSavePointRequest).not.toHaveBeenCalled();
+		expect(Escape._host.style.display).toBe('');
+		root.querySelector('.savepoint').click();
+		expect(prompts).toHaveLength(2);
+	});
+
+	it('goes away when you are revived meanwhile', () => {
+		const root = mount();
+		Escape.showDeathMenu(false);
+		root.querySelector('.savepoint').click();
+		Escape.resetMenu();
+		expect(prompts[0].remove).toHaveBeenCalled();
 	});
 });
