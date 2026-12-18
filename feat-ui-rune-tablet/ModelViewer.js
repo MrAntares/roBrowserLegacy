@@ -147633,7 +147633,7 @@ var init_Ground = __esmMin((() => {
 * animation frames when an idle merchant only renders a handful of frames).
 */
 function packFrame(spr, frame) {
-	const generation = _generation$6;
+	const generation = _generation$7;
 	if (!frame || !frame.data || frame.width <= 0 || frame.height <= 0) {
 		if (frame) {
 			frame._atlas = null;
@@ -147655,7 +147655,7 @@ function packFrame(spr, frame) {
 			spr._atlasRelease = null;
 			spr._atlasState = null;
 			spr._atlasGeneration = 0;
-			if (generation !== _generation$6) return;
+			if (generation !== _generation$7) return;
 			if (state.indexLayers.size && _index$1) _index$1.release(state.indexLayers);
 			if (state.rgbaLayers.size && _rgba) _rgba.release(state.rgbaLayers);
 			for (let i = 0; i < state.frames.length; ++i) {
@@ -147687,7 +147687,7 @@ function packFrame(spr, frame) {
 	state.frames.push(frame);
 	return rect;
 }
-var PALETTE_ROWS, UNIT_INDEX, UNIT_RGBA, UNIT_PALETTES, SHELF_BUCKETS, _uploadIndexBuf, _uploadRgbaBuf, ArrayAtlas, _gl$6, _generation$6, _index$1, _rgba, _palettes, _paletteRows, _paletteNext, SpriteAtlas;
+var PALETTE_ROWS, UNIT_INDEX, UNIT_RGBA, UNIT_PALETTES, SHELF_BUCKETS, _uploadIndexBuf, _uploadRgbaBuf, ArrayAtlas, _gl$6, _generation$7, _index$1, _rgba, _palettes, _paletteRows, _paletteNext, SpriteAtlas;
 var init_SpriteAtlas = __esmMin((() => {
 	init_Graphics();
 	init_PerfProbe();
@@ -147926,7 +147926,7 @@ var init_SpriteAtlas = __esmMin((() => {
 		}
 	};
 	_gl$6 = null;
-	_generation$6 = 0;
+	_generation$7 = 0;
 	_index$1 = null;
 	_rgba = null;
 	_palettes = null;
@@ -147956,7 +147956,7 @@ var init_SpriteAtlas = __esmMin((() => {
 			}
 			if (_palettes) _gl$6.deleteTexture(_palettes);
 			_gl$6 = gl;
-			_generation$6++;
+			_generation$7++;
 			_index$1 = new ArrayAtlas(gl, false, 2048, 8, 32);
 			_rgba = new ArrayAtlas(gl, true, 2048, 4, 32);
 			_palettes = gl.createTexture();
@@ -148002,7 +148002,7 @@ var init_SpriteAtlas = __esmMin((() => {
 		* @returns {object|null} { rgba, layer, u0, v0, u1, v1 }, or null if it has no room
 		*/
 		static frame(spr, frame) {
-			if (frame._atlasGen === _generation$6) return frame._atlas;
+			if (frame._atlasGen === _generation$7) return frame._atlas;
 			const packT0 = PerfProbe.enabled ? performance.now() : 0;
 			const rect = packFrame(spr, frame);
 			if (PerfProbe.enabled) {
@@ -258141,7 +258141,7 @@ function onRefineClose() {
 */
 function controlPhase$1(phase, shouldLoop, interval, callback) {
 	let currentImageIndex = 0;
-	const imageArray = images$1[phase];
+	const imageArray = images$2[phase];
 	if (!imageArray) {
 		console.error("Invalid phase:", phase);
 		return;
@@ -258833,7 +258833,7 @@ function onBroadcastRefineResult(pkt) {
 		Announce_default.set(message, "#FFB563");
 	}
 }
-var Refine, BSB_ITID, refiningMaterials, blacksmithBlessing, refine_item_index, refine_item_mat, refine_fee, refine_bsb, refine_result, refine_result_div, refine_can_cont, refine_no_mats, refine_no_zeny, refine_no_bsb, refine_item_broken, refine_new_mats, refine_ongoing, refine_current_chance, refine_current_zeny, initialsuccess, currentLoopHandle, itemMessageMapping, images$1, Refine_default;
+var Refine, BSB_ITID, refiningMaterials, blacksmithBlessing, refine_item_index, refine_item_mat, refine_fee, refine_bsb, refine_result, refine_result_div, refine_can_cont, refine_no_mats, refine_no_zeny, refine_no_bsb, refine_item_broken, refine_new_mats, refine_ongoing, refine_current_chance, refine_current_zeny, initialsuccess, currentLoopHandle, itemMessageMapping, images$2, Refine_default;
 var init_Refine = __esmMin((() => {
 	init_DBManager();
 	init_Configs();
@@ -258892,7 +258892,7 @@ var init_Refine = __esmMin((() => {
 		],
 		2990: [6223, 6624]
 	};
-	images$1 = {
+	images$2 = {
 		waiting: [
 			"bg_refining_wait_00.bmp",
 			"bg_refining_wait_01.bmp",
@@ -259204,7 +259204,7 @@ function controlPhase(phase, shouldLoop, interval, targetdiv, callback) {
 		EnchantGrade.imageLoopTimeout[phase] = null;
 	}
 	let currentImageIndex = 0;
-	const imageArray = images[phase];
+	const imageArray = images$1[phase];
 	if (!imageArray) {
 		console.error("Invalid phase:", phase);
 		return;
@@ -259680,7 +259680,7 @@ function playEffect$1(effectId, duration, onEnd) {
 	EffectManager.spam(EF_Init_Par);
 	if (onEnd) setTimeout(onEnd, duration);
 }
-var EnchantGrade, gradingMaterials, EnchantGrade_item_index, EnchantGrade_item_mat, EnchantGrade_result, EnchantGrade_can_cont, EnchantGrade_blessing_used, EnchantGrade_currentBlessing, EnchantGrade_current_success, materialNormal, materialOver, materialPick, startNormal, startDisable, _materialSlotAbort, GradeMapping, scenarioMsgMapping, images, EnchantGrade_default;
+var EnchantGrade, gradingMaterials, EnchantGrade_item_index, EnchantGrade_item_mat, EnchantGrade_result, EnchantGrade_can_cont, EnchantGrade_blessing_used, EnchantGrade_currentBlessing, EnchantGrade_current_success, materialNormal, materialOver, materialPick, startNormal, startDisable, _materialSlotAbort, GradeMapping, scenarioMsgMapping, images$1, EnchantGrade_default;
 var init_EnchantGrade = __esmMin((() => {
 	init_DBManager();
 	init_EffectConst();
@@ -259757,7 +259757,7 @@ var init_EnchantGrade = __esmMin((() => {
 			color: "#00ef5a"
 		}]
 	};
-	images = {
+	images$1 = {
 		idle: [
 			"bg_gradeitem1.bmp",
 			"bg_gradeitem2.bmp",
@@ -269261,7 +269261,7 @@ function isPaidItem(itemId) {
 * @return {boolean}
 */
 function isLoaded() {
-	return !!_loading$4 && _generation$5 === DB.generation && _loading$4.done === true;
+	return !!_loading$4 && _generation$6 === DB.generation && _loading$4.done === true;
 }
 /**
 * Read both files once per client data
@@ -269269,9 +269269,9 @@ function isLoaded() {
 * @return {Promise<boolean>}
 */
 function load$3() {
-	if (_loading$4 && _generation$5 === DB.generation) return _loading$4;
+	if (_loading$4 && _generation$6 === DB.generation) return _loading$4;
 	const generation = DB.generation;
-	_generation$5 = generation;
+	_generation$6 = generation;
 	const loading = (async () => {
 		const vm = await createVm$3();
 		try {
@@ -269280,7 +269280,7 @@ function load$3() {
 			await runFile(vm, SOLD_FILE, "LoadItemSoldTbl");
 			const calls = text$1(vm.doStringSync("return table.concat(__calls, \"\\1\")"));
 			const sold = text$1(vm.doStringSync("return table.concat(__sold, \",\")"));
-			if (generation !== _generation$5) return false;
+			if (generation !== _generation$6) return false;
 			_packages = buildPackages(calls.split("").filter(Boolean).map((call) => {
 				const [packageId, group, itemId, probability, ...name] = call.split("");
 				return {
@@ -269303,7 +269303,7 @@ function load$3() {
 	_loading$4 = loading;
 	return loading;
 }
-var PACKAGE_FILE, SOLD_FILE, COLLECT, _packages, _paid, _loading$4, _generation$5, _dataGeneration, ProbabilityTableLua_default;
+var PACKAGE_FILE, SOLD_FILE, COLLECT, _packages, _paid, _loading$4, _generation$6, _dataGeneration, ProbabilityTableLua_default;
 var init_ProbabilityTableLua = __esmMin((() => {
 	init_Client();
 	init_DBManager();
@@ -269328,7 +269328,7 @@ end
 	_packages = /* @__PURE__ */ new Map();
 	_paid = /* @__PURE__ */ new Set();
 	_loading$4 = null;
-	_generation$5 = -1;
+	_generation$6 = -1;
 	_dataGeneration = -1;
 	ProbabilityTableLua_default = {
 		load: load$3,
@@ -282624,11 +282624,11 @@ function loadTexture$7(name, onSize) {
 		return name;
 	}
 	const gl = _gl$1;
-	const generation = _generation$4;
+	const generation = _generation$5;
 	_textures$7.set(name, null);
 	Client.loadFile("data/texture/" + name.replace(/\\/g, "/"), (buffer) => {
 		WebGL_default.paddedTexture(gl, buffer, (texture, width, height) => {
-			if (generation !== _generation$4 || !_textures$7.has(name)) {
+			if (generation !== _generation$5 || !_textures$7.has(name)) {
 				gl.deleteTexture(texture);
 				return;
 			}
@@ -283086,7 +283086,7 @@ function drawQueue(gl, queue, mode) {
 	if (mode.wrap && gl.bindSampler) gl.bindSampler(0, null);
 	if (!mode.keep) queue.clear();
 }
-var VERTEX_SHADER, FRAGMENT_SHADER, MAX_ENTRY_POOL, _entryPool, _drawBuf, _drawRuns, Queue$1, LIGHTMAP_STRIDE, _auxiliary, _queues, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$1, _generation$4, _deferred$1, _images$3, _program$28, _buffer$16, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
+var VERTEX_SHADER, FRAGMENT_SHADER, MAX_ENTRY_POOL, _entryPool, _drawBuf, _drawRuns, Queue$1, LIGHTMAP_STRIDE, _auxiliary, _queues, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$1, _generation$5, _deferred$1, _images$3, _program$28, _buffer$16, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
 var init_PrimRenderQueue = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -283244,7 +283244,7 @@ void main(void) {
 	_sizes = /* @__PURE__ */ new Map();
 	_sizeWaiters = /* @__PURE__ */ new Map();
 	_gl$1 = null;
-	_generation$4 = 0;
+	_generation$5 = 0;
 	_deferred$1 = /* @__PURE__ */ new Set();
 	_images$3 = /* @__PURE__ */ new Map([[WHITE_TEXTURE, {
 		width: 1,
@@ -387176,10 +387176,10 @@ var init_BoltRainSim = __esmMin((() => {
 function loadTexture$2(gl, name) {
 	if (_textures$1.has(name)) return;
 	_textures$1.set(name, null);
-	const generation = _generation$3;
+	const generation = _generation$4;
 	Client.loadFile(`data/texture/effect/${name}`, (buffer) => {
 		WebGL_default.texture(gl, buffer, (texture) => {
-			if (generation !== _generation$3 || !_textures$1.has(name)) {
+			if (generation !== _generation$4 || !_textures$1.has(name)) {
 				gl.deleteTexture(texture);
 				return;
 			}
@@ -387187,7 +387187,7 @@ function loadTexture$2(gl, name) {
 		});
 	});
 }
-var _program$4, _textures$1, _generation$3, RING_VERTICES, BoltRain;
+var _program$4, _textures$1, _generation$4, RING_VERTICES, BoltRain;
 var init_BoltRain = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -387198,7 +387198,7 @@ var init_BoltRain = __esmMin((() => {
 	init_EffectPrim$1();
 	_program$4 = null;
 	_textures$1 = /* @__PURE__ */ new Map();
-	_generation$3 = 0;
+	_generation$4 = 0;
 	RING_VERTICES = primVertexCount(BOLT_RING);
 	BoltRain = class {
 		/**
@@ -387291,7 +387291,7 @@ var init_BoltRain = __esmMin((() => {
 			this.renderBeforeEntities = false;
 		}
 		static free(gl) {
-			_generation$3++;
+			_generation$4++;
 			if (_program$4) {
 				gl.deleteProgram(_program$4);
 				_program$4 = null;
@@ -387503,7 +387503,7 @@ var init_IceSpikesSim = __esmMin((() => {
 	];
 }));
 // src/Renderer/Effects/IceSpikes.js
-var TEXTURE$1, _program$3, _texture$2, _loading$2, _generation$2, IceSpikes;
+var TEXTURE$1, _program$3, _texture$2, _loading$2, _generation$3, IceSpikes;
 var init_IceSpikes = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -387515,7 +387515,7 @@ var init_IceSpikes = __esmMin((() => {
 	_program$3 = null;
 	_texture$2 = null;
 	_loading$2 = false;
-	_generation$2 = 0;
+	_generation$3 = 0;
 	IceSpikes = class {
 		/**
 		* @param {vec3} position effect position (kept by reference: a spike follows it)
@@ -387540,10 +387540,10 @@ var init_IceSpikes = __esmMin((() => {
 			this.buffer = gl.createBuffer();
 			if (!_texture$2 && !_loading$2) {
 				_loading$2 = true;
-				const generation = _generation$2;
+				const generation = _generation$3;
 				Client.loadFile(`data/texture/effect/${TEXTURE$1}`, (buffer) => {
 					WebGL_default.texture(gl, buffer, (texture) => {
-						if (generation !== _generation$2) {
+						if (generation !== _generation$3) {
 							gl.deleteTexture(texture);
 							return;
 						}
@@ -387601,7 +387601,7 @@ var init_IceSpikes = __esmMin((() => {
 				_texture$2 = null;
 			}
 			_loading$2 = false;
-			_generation$2++;
+			_generation$3++;
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog) {
@@ -442597,6 +442597,7 @@ var init_RuneSystemManager = __esmMin((() => {
 	* Another server's client data
 	*/
 	RuneSystemManager.reset = function reset() {
+		this.generation = (this.generation || 0) + 1;
 		this.tables = newState();
 		this.loaded = false;
 		this._loading = null;
@@ -442606,6 +442607,22 @@ var init_RuneSystemManager = __esmMin((() => {
 		this.curSlotCount = 0;
 		this.requestPending = false;
 		this.ownedDecomItems = [];
+	};
+	/**
+	* The client's check before a disassembly: weight up to 70%, and the inventory (the equipped
+	* arrows are in it) with every equipped item but the arrows (CountDistinctEquippedItems and
+	* CountDistinctCostumeItems, as the inventory window's count) leaving room for eight more. The
+	* client compares with >=: exactly eight free slots is refused too.
+	*
+	* @param {object} entity - weight, max_weight
+	* @param {number} inventoryCount
+	* @param {number} equippedCount - equipped items, the arrows not counted
+	* @param {number} limit - inventory slots
+	* @return {boolean}
+	*/
+	RuneSystemManager.decomHasRoom = function decomHasRoom(entity, inventoryCount, equippedCount, limit) {
+		if (entity.weight > entity.max_weight * .7) return false;
+		return inventoryCount + equippedCount + 8 < limit;
 	};
 	/** LoadDefaultTag: GetDefultTag() if it names a tag, else the first */
 	RuneSystemManager.loadDefaultTag = function loadDefaultTag() {
@@ -483911,13 +483928,13 @@ async function createVm$1() {
 * @returns {Promise<boolean>} whether the functions are there
 */
 function load$2() {
-	if (_loading$1 && _generation$1 === DB.generation) return _loading$1;
+	if (_loading$1 && _generation$2 === DB.generation) return _loading$1;
 	if (_vm$1) {
 		_vm$1.global.close();
 		_vm$1 = null;
 	}
 	const generation = DB.generation;
-	_generation$1 = generation;
+	_generation$2 = generation;
 	_loading$1 = (async () => {
 		const vm = await createVm$1();
 		for (const file of FILES$1) {
@@ -483936,7 +483953,7 @@ function load$2() {
 				vm.unmountFile(path);
 			}
 		}
-		if (generation !== _generation$1) {
+		if (generation !== _generation$2) {
 			vm.global.close();
 			return false;
 		}
@@ -483974,7 +483991,7 @@ function call$1(name, ...args) {
 		return [];
 	}
 }
-var FILES$1, _vm$1, _loading$1, _generation$1, StylingShopLua_default;
+var FILES$1, _vm$1, _loading$1, _generation$2, StylingShopLua_default;
 var init_StylingShopLua = __esmMin((() => {
 	init_Client();
 	init_DBManager();
@@ -483982,7 +483999,7 @@ var init_StylingShopLua = __esmMin((() => {
 	FILES$1 = ["stylingshop/stylingshopinfo_f.lub", "stylingshop/stylingshopinfo.lub"];
 	_vm$1 = null;
 	_loading$1 = null;
-	_generation$1 = -1;
+	_generation$2 = -1;
 	StylingShopLua_default = {
 		load: load$2,
 		call: call$1
@@ -485678,13 +485695,13 @@ async function createVm() {
 * @returns {Promise<boolean>} whether the lua is there
 */
 function load$1() {
-	if (_loading && _generation === DB.generation) return _loading;
+	if (_loading && _generation$1 === DB.generation) return _loading;
 	if (_vm) {
 		_vm.global.close();
 		_vm = null;
 	}
 	const generation = DB.generation;
-	_generation = generation;
+	_generation$1 = generation;
 	_loading = (async () => {
 		const vm = await createVm();
 		let ran = 0;
@@ -485705,7 +485722,7 @@ function load$1() {
 				vm.unmountFile(path);
 			}
 		}
-		if (generation !== _generation) {
+		if (generation !== _generation$1) {
 			vm.global.close();
 			return false;
 		}
@@ -485753,7 +485770,7 @@ function lists(sex, job) {
 	const doram = DB.isDoram(job);
 	return TABS.map((tab) => filterTabEntries(readTable(tableName(tab.table, sex), tab.byJob ? job : void 0), tab, doram));
 }
-var FILES, _vm, _loading, _generation, DressRoomLua_default;
+var FILES, _vm, _loading, _generation$1, DressRoomLua_default;
 var init_DressRoomLua = __esmMin((() => {
 	init_Client();
 	init_DBManager();
@@ -485763,7 +485780,7 @@ var init_DressRoomLua = __esmMin((() => {
 	FILES = ["dressroom/dress_f.lub", "dressroom/jobdresslist.lub"];
 	_vm = null;
 	_loading = null;
-	_generation = -1;
+	_generation$1 = -1;
 	DressRoomLua_default = {
 		load: load$1,
 		lists
@@ -488440,6 +488457,20 @@ function notify() {
 	});
 }
 /**
+* The loaded bitmaps of the current client data: another archive (RuneSystemManager.reset) starts
+* again, and a load still under way fills only its own old entry, never the new cache
+*
+* @return {Map<string, object>}
+*/
+function images() {
+	const generation = RuneSystemManager.generation || 0;
+	if (generation !== _generation) {
+		_generation = generation;
+		_images.clear();
+	}
+	return _images;
+}
+/**
 * A bitmap under the interface folder, null until loaded (or missing)
 *
 * @param {string} path - e.g. 'runesystem/bg_main.bmp'
@@ -488447,7 +488478,7 @@ function notify() {
 */
 function image(path) {
 	if (!path) return null;
-	let entry = _images.get(path);
+	let entry = images().get(path);
 	if (!entry) {
 		entry = {
 			img: null,
@@ -488483,7 +488514,7 @@ function image(path) {
 }
 /** Whether a bitmap is known to be missing (ResourceMgr::Exists) */
 function isMissing(path) {
-	const entry = _images.get(path);
+	const entry = images().get(path);
 	return !!entry && entry.missing;
 }
 /**
@@ -488599,14 +488630,16 @@ function child(ctx, x, y, w, h, paint) {
 	paint();
 	ctx.restore();
 }
-var RUNE_PATH, APPLE_ICON, _images, _listeners, _pending;
+var RUNE_PATH, APPLE_ICON, _images, _generation, _listeners, _pending;
 var init_RuneSystemDraw = __esmMin((() => {
 	init_DBManager();
 	init_Client();
 	init_Targa();
+	init_RuneSystemManager();
 	RUNE_PATH = "runesystem/";
 	APPLE_ICON = "item/»ç°ú.bmp";
 	_images = /* @__PURE__ */ new Map();
+	_generation = 0;
 	_listeners = /* @__PURE__ */ new Set();
 	_pending = false;
 }));
@@ -489104,10 +489137,7 @@ function decompose() {
 	RuneDecomResult_default.close();
 	if (RuneSystemManager.requestPending || !setDisable(50) || !decom.ownedCount) return;
 	const entity = SessionStorage_default.Entity || {};
-	const limit = inventoryLimit();
-	const equipped = EquipmentController.getEquippedItems ? EquipmentController.getEquippedItems().length : 0;
-	const count = (InventoryController.list || []).length + equipped;
-	if (entity.weight > entity.max_weight * .7 || count + 8 >= limit) {
+	if (!RuneSystemManager.decomHasRoom(entity, (InventoryController.list || []).length, EquipmentController.getNumber(), inventoryLimit())) {
 		confirm("MSI_RUNESYSTEM_FAILED_ITEMCREATE");
 		return;
 	}
@@ -489882,8 +489912,8 @@ var init_RuneSystem$1 = __esmMin((() => {
 			sendRequest(REQUEST.TAG_INFO, null, -1);
 			closeOtherWindows();
 			this.append();
-			this._host.style.left = Math.trunc((Renderer.width - 910) * .5) + "px";
-			this._host.style.top = Math.trunc((Renderer.height - 539) * .5) + "px";
+			this._host.style.left = Math.max(0, Math.trunc((Renderer.width - 910) * .5)) + "px";
+			this._host.style.top = Math.max(0, Math.trunc((Renderer.height - 539) * .5)) + "px";
 			sendWindowState(1);
 			this.create();
 		});
