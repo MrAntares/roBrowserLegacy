@@ -383278,6 +383278,7 @@ function resetSystemData() {
 		ReputeInfo,
 		AchievementTable,
 		MsgEmotionCSV,
+		MsgEmotionNames,
 		CashShopBannerTable
 	]) {
 		for (const key of Object.keys(table)) delete table[key];
@@ -383655,7 +383656,7 @@ function createSystemDatabase(DB, getUserCharpage) {
 				const key = Object.keys(MsgEmotionCSV)[keyOrIndex];
 				return key ? MsgEmotionCSV[key] : null;
 			}
-			return MsgEmotionCSV[keyOrIndex] ?? null;
+			return MsgEmotionNames[keyOrIndex] ?? null;
 		}
 		static getRandomJoke() {
 			return getRandomJoke();
@@ -383707,7 +383708,7 @@ function createSystemDatabase(DB, getUserCharpage) {
 		loadCashShopBanner
 	};
 }
-var SYSTEM_LUA_PARSER_VERSION, MsgStringTable, MsgStringNames, JokeTable, ScreamTable, CheckAttendanceTable, QuestInfo, TitleTable, ReputeGroup, ReputeInfo, AchievementTable, achievementTableVersion, MsgEmotionCSV, CashShopBannerTable, effectJokeResolver, effectScreamResolver;
+var SYSTEM_LUA_PARSER_VERSION, MsgStringTable, MsgStringNames, JokeTable, ScreamTable, CheckAttendanceTable, QuestInfo, TitleTable, ReputeGroup, ReputeInfo, AchievementTable, achievementTableVersion, MsgEmotionCSV, MsgEmotionNames, CashShopBannerTable, effectJokeResolver, effectScreamResolver;
 var init_SystemDatabase = __esmMin((() => {
 	init_CodepageManager();
 	init_LuaRuntime();
@@ -383729,6 +383730,7 @@ var init_SystemDatabase = __esmMin((() => {
 	AchievementTable = {};
 	achievementTableVersion = 0;
 	MsgEmotionCSV = {};
+	MsgEmotionNames = {};
 	CashShopBannerTable = [];
 	effectJokeResolver = getRandomJoke;
 	effectScreamResolver = getRandomScream;
@@ -409363,7 +409365,7 @@ var init_EffectTable = __esmMin((() => {
 }));
 // src/DB/Bootstrap/DBLoadPlan.js
 function createDBLoadPlan(DB, context) {
-	const { mergeAchievements, Configs, Ez2streffect, mergeAccessoryNames, legacyItemRows, setJokeRow, setLegacyMapMusic, setLegacyMapName, setMapAlias, mergeMonsterNames, MsgEmotionCSV, MsgStringTable, MsgStringNames, setMsgStringTable, mergeSkillIds, NaviLinkDistanceTable, NaviLinkTable, NaviMapTable, NaviMobTable, NaviNpcDistanceTable, NaviNpcTable, Network, PACKET, PACKETVER, PrivateAirship, ExternalSettings, loadExternalSettings, mergeRandomOptions, ReputeGroup, ReputeInfo, mergeRobeNames, setScreamRow, parseBuyingStoreItem, fillNaviTable, fillNaviData, getEnglishProjectAliases, getSystemAliases, getSystemFileCandidates, loadAttendanceFile, loadBSONFile, loadCSV, loadCashShopBanner, loadEnchantListFile, loadFontFromClient, loadHatEffectInfo, loadItemDBTable, loadItemInfo, loadItemInfoList, loadItemReformFile, loadLaphineSysFile, loadLaphineUpgFile, loadLuaTable, loadLuaValue, loadMapTbl, loadMoveInfoTable, loadPetEvolution, loadPetInfo, loadPrivateAirship, loadQuestInfo, loadSignBoardData, loadSignBoardList, loadSkillInfoList, loadSkillTreeView, loadStateIconInfo, loadTable, loadTitleTable, loadTownInfoFile, loadWeaponTable, loadWorldMapInfo, loadXMLFile, mergeEz2Effects, mergeMapSkyData, ownerNames, parseFogEntry, parseIndoorEntry, parseQuestEntry, parseLegacySkillDescription, setPetTalkTable, setSkillDescription, tryLoadLuaAliases, getUserCharpage, userCharpage } = context;
+	const { mergeAchievements, Configs, Ez2streffect, mergeAccessoryNames, legacyItemRows, setJokeRow, setLegacyMapMusic, setLegacyMapName, setMapAlias, mergeMonsterNames, MsgEmotionCSV, MsgEmotionNames, MsgStringTable, MsgStringNames, setMsgStringTable, mergeSkillIds, NaviLinkDistanceTable, NaviLinkTable, NaviMapTable, NaviMobTable, NaviNpcDistanceTable, NaviNpcTable, Network, PACKET, PACKETVER, PrivateAirship, ExternalSettings, loadExternalSettings, mergeRandomOptions, ReputeGroup, ReputeInfo, mergeRobeNames, setScreamRow, parseBuyingStoreItem, fillNaviTable, fillNaviData, getEnglishProjectAliases, getSystemAliases, getSystemFileCandidates, loadAttendanceFile, loadBSONFile, loadCSV, loadCashShopBanner, loadEnchantListFile, loadFontFromClient, loadHatEffectInfo, loadItemDBTable, loadItemInfo, loadItemInfoList, loadItemReformFile, loadLaphineSysFile, loadLaphineUpgFile, loadLuaTable, loadLuaValue, loadMapTbl, loadMoveInfoTable, loadPetEvolution, loadPetInfo, loadPrivateAirship, loadQuestInfo, loadSignBoardData, loadSignBoardList, loadSkillInfoList, loadSkillTreeView, loadStateIconInfo, loadTable, loadTitleTable, loadTownInfoFile, loadWeaponTable, loadWorldMapInfo, loadXMLFile, mergeEz2Effects, mergeMapSkyData, ownerNames, parseFogEntry, parseIndoorEntry, parseQuestEntry, parseLegacySkillDescription, setPetTalkTable, setSkillDescription, tryLoadLuaAliases, getUserCharpage, userCharpage } = context;
 	const resolveUserCharpage = getUserCharpage ?? userCharpage;
 	function loadLazy(onLoad) {
 		const usingEnglishProject = Boolean(Configs.get("usingEnglishProject", false));
@@ -409383,7 +409385,7 @@ function createDBLoadPlan(DB, context) {
 		loadTable("data/resnametable.txt", "#", 2, function(_index, key, val) {
 			setMapAlias(_index, key, val);
 		}, onLoad());
-		if (PACKETVER.value >= 20230302) loadCSV("data/simplemsg/msg_emotion.csv", MsgEmotionCSV, 0, 2, onLoad(), MsgEmotionCSV);
+		if (PACKETVER.value >= 20230302) loadCSV("data/simplemsg/msg_emotion.csv", MsgEmotionCSV, 0, 2, onLoad(), MsgEmotionNames);
 		RobeLayer_default.reset();
 		DoramItemOffset_default.reset();
 		ShadowFactor_default.reset();
@@ -444649,6 +444651,7 @@ function createDBServices(DB) {
 			MemoryManager,
 			mergeMonsterNames,
 			MsgEmotionCSV,
+			MsgEmotionNames,
 			MsgStringTable,
 			MsgStringNames,
 			setMsgStringTable,
