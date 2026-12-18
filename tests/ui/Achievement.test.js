@@ -89,16 +89,49 @@ describe('achievementInfo', () => {
 			group: 1,
 			sub: 0
 		});
-		expect(info.rewards).toEqual([{ text: 'Job level', targetCount: 50, conditionId: 120001 }]);
+		expect(info.rewards).toEqual([{ text: 'Job level', targetCount: 50, conditionId: 120001, progressIndex: 0 }]);
 		// no shortcut is -1, no count 0
 		expect(achievementInfo(120001, ROWS[120001]).rewards).toEqual([
-			{ text: 'Base Level 99', targetCount: 0, conditionId: -1 }
+			{ text: 'Base Level 99', targetCount: 0, conditionId: -1, progressIndex: 0 }
 		]);
 	});
 
 	it('has a reward when it gives an item, a buff or a title', () => {
 		expect(hasReward(achievementInfo(120001, ROWS[120001]))).toBe(true);
 		expect(hasReward(achievementInfo(120002, ROWS[120002]))).toBe(false);
+	});
+
+	it('preserves progressIndex across malformed entries and defaults standalone resources to 0', () => {
+		const info = achievementInfo(1, {
+			UI_Type: 1,
+			resource: [false, { text: 'Defeat 5 Porings', count: 5 }]
+		});
+		expect(info.rewards).toEqual([
+			{ text: 'Defeat 5 Porings', targetCount: 5, conditionId: -1, progressIndex: 1 }
+		]);
+
+		const mixedKeys = {
+			10: { text: 'Tenth' },
+			2: { text: 'Second' },
+			'01': { text: 'First', shortcut: null },
+			extra: 'ignored',
+			'': { text: 'Empty key' },
+			3: undefined,
+			4: null
+		};
+		expect(achievementInfo(2, { resource: mixedKeys }).rewards).toEqual([
+			{ text: 'First', targetCount: 0, conditionId: -1, progressIndex: 0 },
+			{ text: 'Second', targetCount: 0, conditionId: -1, progressIndex: 1 },
+			{ text: 'Tenth', targetCount: 0, conditionId: -1, progressIndex: 4 }
+		]);
+
+		const flat = { text: 'Direct objective', count: 5, shortcut: 120001 };
+		expect(achievementInfo(3, { resource: flat }).rewards).toEqual([
+			{ text: 'Direct objective', targetCount: 5, conditionId: 120001, progressIndex: 0 }
+		]);
+
+		expect(achievementInfo(4, null).rewards).toEqual([]);
+		expect(achievementInfo(5, { resource: 'invalid' }).rewards).toEqual([]);
 	});
 });
 
@@ -189,6 +222,17 @@ describe('trackedObjectives', () => {
 		});
 		// "(0/5)" is 5 characters: 35 of the text are kept
 		expect(trackedObjectives(long, findRecord({}, 3))[0].text).toBe(`- ${'z'.repeat(35)}...(0/5)`);
+	});
+
+	it('reads progress from progressIndex when an earlier objective is malformed', () => {
+		const info = achievementInfo(4, {
+			...ROWS[120002],
+			UI_Type: 1,
+			resource: [false, { text: 'Defeat 5 Porings', count: 5 }]
+		});
+		expect(trackedObjectives(info, findRecord({ 4: record(0, 0, 0, [0, 5]) }, 4))).toEqual([
+			{ text: '- Defeat 5 Porings (5/5)', completed: true }
+		]);
 	});
 });
 
