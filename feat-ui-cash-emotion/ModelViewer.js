@@ -366,7 +366,7 @@ function makeOverlay() {
 * @returns {Array<{label: string, avgMs: number, maxMs: number}>}
 */
 function recentTopPhases(frameCount, limit) {
-	const n = Math.min(frameCount, Math.min(_total, DETAIL_RING));
+	const n = Math.min(frameCount, Math.min(_total$1, DETAIL_RING));
 	if (!n) return [];
 	const results = [];
 	for (let p = 0; p < PHASE_COUNT; ++p) {
@@ -374,7 +374,7 @@ function recentTopPhases(frameCount, limit) {
 		const ring = _phaseRing[p];
 		let sum = 0;
 		let max = 0;
-		for (let k = _total - 1; k >= _total - n; --k) {
+		for (let k = _total$1 - 1; k >= _total$1 - n; --k) {
 			const v = ring[k % DETAIL_RING];
 			sum += v;
 			if (v > max) max = v;
@@ -397,11 +397,11 @@ function recentTopPhases(frameCount, limit) {
 * @returns {number}
 */
 function recentCounterAvg(id, frameCount) {
-	const n = Math.min(frameCount, Math.min(_total, DETAIL_RING));
+	const n = Math.min(frameCount, Math.min(_total$1, DETAIL_RING));
 	if (!n) return 0;
 	const ring = _counterRing[id];
 	let sum = 0;
-	for (let k = _total - 1; k >= _total - n; --k) sum += ring[k % DETAIL_RING];
+	for (let k = _total$1 - 1; k >= _total$1 - n; --k) sum += ring[k % DETAIL_RING];
 	return sum / n;
 }
 /**
@@ -417,7 +417,7 @@ function updateOverlay() {
 	let worst = 0;
 	let draws = 0;
 	let elapsed = 0;
-	for (let k = _total - 1; k >= Math.max(0, _total - MAX_FRAMES) && elapsed < 1e3; --k) {
+	for (let k = _total$1 - 1; k >= Math.max(0, _total$1 - MAX_FRAMES) && elapsed < 1e3; --k) {
 		const i = k % MAX_FRAMES;
 		frames++;
 		elapsed += _interval[i];
@@ -457,7 +457,7 @@ function updateOverlay() {
 	if (now - _lastFrameStart > 1e3) text += "\n(no frames)";
 	_overlay$1.textContent = text;
 }
-var MAX_FRAMES, DETAIL_RING, HITCH_MS, SLOW_MS, MAX_SLOW, MAX_LOAF, DRAW_CALLS, TEX_UPLOAD_CALLS, BUFFER_UPLOAD_CALLS, GL_SYNC_CALLS, SHADER_COMPILE_CALLS, PHASE_DEFS, PHASE$1, PHASE_COUNT, PHASE_LABELS, PHASE_GROUPS, COUNTER_DEFS, COUNTER, COUNTER_COUNT, COUNTER_LABELS, _interval, _work, _outside, _rafDelay, _draws, _total, _pending$5, _pendingOutside, _pendingRafDelay, _windowStart, _frameStart, _lastFrameEnd, _frameTime$1, _lastFrameStart, _frameDraws, _frameVertices, _totalVertices, _framePhaseMs, _framePhaseCalls, _phaseTotalMs, _phaseTotalCalls, _phaseMaxMs, _phaseLastMs, _phaseRing, _frameCounter, _counterTotal, _counterMax, _counterLast, _counterRing, _effectStats, _packetStats, _callbackStats, _postProcessStats, _loafEntries, _loafTotal, _loafBlockingSum, _loafStyleLayoutSum, _loafObserver, _longTaskObserver, _gl$7, _overlay$1, _overlayTimer, _overlayMode, _liveTimer, _liveIntervalMs, _mapStart, _mapName$6, _mapReady, _slow, _slowTotal, _marks, PerfProbe;
+var MAX_FRAMES, DETAIL_RING, HITCH_MS, SLOW_MS, MAX_SLOW, MAX_LOAF, DRAW_CALLS, TEX_UPLOAD_CALLS, BUFFER_UPLOAD_CALLS, GL_SYNC_CALLS, SHADER_COMPILE_CALLS, PHASE_DEFS, PHASE$1, PHASE_COUNT, PHASE_LABELS, PHASE_GROUPS, COUNTER_DEFS, COUNTER, COUNTER_COUNT, COUNTER_LABELS, _interval, _work, _outside, _rafDelay, _draws, _total$1, _pending$6, _pendingOutside, _pendingRafDelay, _windowStart, _frameStart, _lastFrameEnd, _frameTime$1, _lastFrameStart, _frameDraws, _frameVertices, _totalVertices, _framePhaseMs, _framePhaseCalls, _phaseTotalMs, _phaseTotalCalls, _phaseMaxMs, _phaseLastMs, _phaseRing, _frameCounter, _counterTotal, _counterMax, _counterLast, _counterRing, _effectStats, _packetStats, _callbackStats, _postProcessStats, _loafEntries, _loafTotal, _loafBlockingSum, _loafStyleLayoutSum, _loafObserver, _longTaskObserver, _gl$7, _overlay$1, _overlayTimer, _overlayMode, _liveTimer, _liveIntervalMs, _mapStart, _mapName$6, _mapReady, _slow, _slowTotal, _marks, PerfProbe;
 var init_PerfProbe = __esmMin((() => {
 	init_Configs();
 	MAX_FRAMES = 36e3;
@@ -910,8 +910,8 @@ var init_PerfProbe = __esmMin((() => {
 	_outside = new Float32Array(MAX_FRAMES);
 	_rafDelay = new Float32Array(MAX_FRAMES);
 	_draws = new Uint32Array(MAX_FRAMES);
-	_total = 0;
-	_pending$5 = 0;
+	_total$1 = 0;
+	_pending$6 = 0;
 	_pendingOutside = 0;
 	_pendingRafDelay = 0;
 	_windowStart = 0;
@@ -1150,7 +1150,7 @@ var init_PerfProbe = __esmMin((() => {
 			const perfNow = performance.now();
 			_frameStart = perfNow;
 			_frameTime$1 = now;
-			_pending$5 = _lastFrameStart ? now - _lastFrameStart : 0;
+			_pending$6 = _lastFrameStart ? now - _lastFrameStart : 0;
 			_pendingOutside = _lastFrameEnd ? Math.max(0, perfNow - _lastFrameEnd) : 0;
 			_pendingRafDelay = now > 0 && Math.abs(perfNow - now) < 6e4 ? Math.max(0, perfNow - now) : 0;
 			_lastFrameStart = now;
@@ -1165,10 +1165,10 @@ var init_PerfProbe = __esmMin((() => {
 			const endNow = performance.now();
 			const workMs = endNow - _frameStart;
 			_lastFrameEnd = endNow;
-			if (_pending$5 > 0) {
-				const i = _total % MAX_FRAMES;
-				const d = _total % DETAIL_RING;
-				_interval[i] = _pending$5;
+			if (_pending$6 > 0) {
+				const i = _total$1 % MAX_FRAMES;
+				const d = _total$1 % DETAIL_RING;
+				_interval[i] = _pending$6;
 				_work[i] = workMs;
 				_outside[i] = _pendingOutside;
 				_rafDelay[i] = _pendingRafDelay;
@@ -1190,9 +1190,9 @@ var init_PerfProbe = __esmMin((() => {
 					if (v > _counterMax[c]) _counterMax[c] = v;
 					_counterLast[c] = v;
 				}
-				if (_pending$5 > SLOW_MS) logSlow(_pending$5, workMs, _pendingOutside, _pendingRafDelay, _frameDraws);
-				_total++;
-				_pending$5 = 0;
+				if (_pending$6 > SLOW_MS) logSlow(_pending$6, workMs, _pendingOutside, _pendingRafDelay, _frameDraws);
+				_total$1++;
+				_pending$6 = 0;
 			}
 			_framePhaseMs.fill(0);
 			_framePhaseCalls.fill(0);
@@ -1221,7 +1221,7 @@ var init_PerfProbe = __esmMin((() => {
 		static stop() {
 			_lastFrameStart = 0;
 			_lastFrameEnd = 0;
-			_pending$5 = 0;
+			_pending$6 = 0;
 			_pendingOutside = 0;
 		}
 		/**
@@ -1248,8 +1248,8 @@ var init_PerfProbe = __esmMin((() => {
 		* happens once.
 		*/
 		static reset() {
-			_total = 0;
-			_pending$5 = 0;
+			_total$1 = 0;
+			_pending$6 = 0;
 			_pendingOutside = 0;
 			_pendingRafDelay = 0;
 			_lastFrameStart = 0;
@@ -1291,7 +1291,7 @@ var init_PerfProbe = __esmMin((() => {
 		* @return {Array<object>}
 		*/
 		static breakdown(includeZero = false) {
-			const frames = _total;
+			const frames = _total$1;
 			const kept = Math.min(frames, DETAIL_RING);
 			let totalWork = 0;
 			const workKept = Math.min(frames, MAX_FRAMES);
@@ -1325,7 +1325,7 @@ var init_PerfProbe = __esmMin((() => {
 		* @return {Array<object>}
 		*/
 		static counters(includeZero = false) {
-			const frames = _total;
+			const frames = _total$1;
 			const kept = Math.min(frames, DETAIL_RING);
 			const rows = [];
 			for (let c = 0; c < COUNTER_COUNT; ++c) {
@@ -1348,7 +1348,7 @@ var init_PerfProbe = __esmMin((() => {
 		* @return {Array<object>}
 		*/
 		static effects() {
-			const frames = Math.max(1, _total);
+			const frames = Math.max(1, _total$1);
 			const rows = [];
 			for (const e of _effectStats.values()) rows.push({
 				effect: e.name,
@@ -1387,7 +1387,7 @@ var init_PerfProbe = __esmMin((() => {
 		* @return {Array<object>}
 		*/
 		static callbacks() {
-			const frames = Math.max(1, _total);
+			const frames = Math.max(1, _total$1);
 			const rows = [];
 			for (const c of _callbackStats.values()) rows.push({
 				callback: c.name,
@@ -1405,7 +1405,7 @@ var init_PerfProbe = __esmMin((() => {
 		* @return {Array<object>}
 		*/
 		static postProcess() {
-			const frames = Math.max(1, _total);
+			const frames = Math.max(1, _total$1);
 			const rows = [];
 			for (const p of _postProcessStats.values()) rows.push({
 				pass: p.name,
@@ -1437,7 +1437,7 @@ var init_PerfProbe = __esmMin((() => {
 		*/
 		static stats() {
 			const seconds = (performance.now() - _windowStart) / 1e3;
-			const kept = Math.min(_total, MAX_FRAMES);
+			const kept = Math.min(_total$1, MAX_FRAMES);
 			const draws = summarize(_draws, kept);
 			let hitches = 0;
 			let drawing = 0;
@@ -1448,7 +1448,7 @@ var init_PerfProbe = __esmMin((() => {
 			const memory = performance.memory;
 			const topPhases = PerfProbe.breakdown(false).filter((p) => p.phase !== "loop.mapRender" && p.phase !== "map.entities" && p.phase !== "ent.gui").slice(0, 10);
 			return {
-				frames: _total,
+				frames: _total$1,
 				kept,
 				seconds: round1(seconds),
 				drawingSeconds: round1(drawing / 1e3),
@@ -1458,7 +1458,7 @@ var init_PerfProbe = __esmMin((() => {
 				outsideMs: summarize(_outside, kept),
 				rafDelayMs: summarize(_rafDelay, kept),
 				drawCalls: draws,
-				verticesPerFrame: _total ? Math.round(_totalVertices / _total) : 0,
+				verticesPerFrame: _total$1 ? Math.round(_totalVertices / _total$1) : 0,
 				hitches,
 				slowFrames: _slowTotal,
 				heapMB: memory ? Math.round(memory.usedJSHeapSize / 1048576) : null,
@@ -1667,7 +1667,7 @@ var init_PerfProbe = __esmMin((() => {
 			if (!intervalMs || intervalMs <= 0) return false;
 			_liveIntervalMs = Math.max(500, intervalMs | 0);
 			_liveTimer = setInterval(() => {
-				if (!PerfProbe.enabled || _total === 0) return;
+				if (!PerfProbe.enabled || _total$1 === 0) return;
 				const s = PerfProbe.stats();
 				const top = s.topPhases.slice(0, 6).map((p) => `${p.phase}=${p.avgMs}ms(max ${p.maxMs})`).join(" | ");
 				console.log(`[PerfProbe Live] ${s.fps}fps frame=${s.frameMs.avg}ms(p99:${s.frameMs.p99}) work=${s.workMs.avg}ms outside=${s.outsideMs.avg}ms raf+${s.rafDelayMs.avg}ms draws=${s.drawCalls.avg} | ${top}`);
@@ -81515,8 +81515,8 @@ function UIClamp(el, WIDTH, HEIGHT, magnet) {
 function onIntersect(entries) {
 	for (const entry of entries) {
 		if (!entry.isIntersecting) continue;
-		const callbacks = _pending$4.get(entry.target);
-		_pending$4.delete(entry.target);
+		const callbacks = _pending$5.get(entry.target);
+		_pending$5.delete(entry.target);
 		_observer.unobserve(entry.target);
 		for (const callback of callbacks || []) try {
 			callback();
@@ -81535,7 +81535,7 @@ function onIntersect(entries) {
 function pendingWithin(host) {
 	const elements = [host, ...host.querySelectorAll("*")];
 	if (host.shadowRoot) elements.push(...host.shadowRoot.querySelectorAll("*"));
-	return elements.filter((element) => _pending$4.has(element));
+	return elements.filter((element) => _pending$5.has(element));
 }
 /**
 * @param {Element} element
@@ -81546,18 +81546,18 @@ function whenDrawn(element, callback) {
 		callback();
 		return;
 	}
-	const callbacks = _pending$4.get(element);
+	const callbacks = _pending$5.get(element);
 	if (callbacks) {
 		callbacks.push(callback);
 		return;
 	}
-	_pending$4.set(element, [callback]);
+	_pending$5.set(element, [callback]);
 	_observer ??= new IntersectionObserver(onIntersect);
 	_observer.observe(element);
 }
-var _pending$4, _observer;
+var _pending$5, _observer;
 var init_WhenDrawn = __esmMin((() => {
-	_pending$4 = /* @__PURE__ */ new WeakMap();
+	_pending$5 = /* @__PURE__ */ new WeakMap();
 	_observer = null;
 	/**
 	* Stop watching what waits under a window taken off the page, so the
@@ -107778,7 +107778,7 @@ function fetchFile$7(path) {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$10() {
+async function createVm$11() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -107825,7 +107825,7 @@ async function load$9(luaPath, vm) {
 	const path = luaPath + "mapskydata/mapskydata.lub";
 	const data = await fetchFile$7(path);
 	if (!data) return false;
-	vm = vm || await createVm$10();
+	vm = vm || await createVm$11();
 	vm.mountFile(path, data);
 	try {
 		await vm.doFile(path);
@@ -107963,7 +107963,7 @@ function bind$2(vm, useNew) {
 	state$2.topCache.clear();
 	state$2.helmCache.clear();
 }
-async function createVm$9() {
+async function createVm$10() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -107993,7 +107993,7 @@ function reset$4() {
 */
 async function load$8(luaPath, vm) {
 	reset$4();
-	vm = vm || await createVm$9();
+	vm = vm || await createVm$10();
 	for (const file of DATA_FILES) await runFile$1(vm, luaPath + file);
 	const useNew = await runFile$1(vm, luaPath + "spreditinfo/_new_2dlayerdir_f.lub");
 	if (useNew) for (const file of NEW_FILES) await runFile$1(vm, luaPath + file);
@@ -108162,7 +108162,7 @@ function fetchFile$5(path) {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$8() {
+async function createVm$9() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -108197,7 +108197,7 @@ function setOffsets(list) {
 */
 async function load$7(luaPath, vm) {
 	reset$3();
-	vm = vm || await createVm$8();
+	vm = vm || await createVm$9();
 	for (const file of FILES$5) {
 		const data = await fetchFile$5(luaPath + file);
 		if (!data) return 0;
@@ -108611,7 +108611,7 @@ function fetchFile$4(path) {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$7() {
+async function createVm$8() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -108671,7 +108671,7 @@ async function load$6(luaPath, vm) {
 	reset$2();
 	const files = await Promise.all(FILES$4.map((name) => fetchFile$4(luaPath + name)));
 	if (!files[4] || !files[5]) return false;
-	vm = vm || await createVm$7();
+	vm = vm || await createVm$8();
 	const mounted = [];
 	try {
 		for (let i = 0; i < FILES$4.length; i++) {
@@ -108856,7 +108856,7 @@ function fetchFile$3(path) {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$6() {
+async function createVm$7() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -108913,7 +108913,7 @@ async function load$5(vm, files = FILES$3) {
 		}
 	}
 	if (!file) return false;
-	vm = vm || await createVm$6();
+	vm = vm || await createVm$7();
 	vm.global.set("AddItem", (job, size) => {
 		if (typeof job !== "number" || typeof size !== "number") return [false, "argument is must number"];
 		addItem$2(job | 0, size);
@@ -146529,7 +146529,7 @@ var init_HtmlHelper = __esmMin((() => {
 * Render background (or a black background if no image is loaded yet)
 */
 function render$15() {
-	_ctx$5.clearRect(0, 0, _canvas$1.width, _canvas$1.height);
+	_ctx$7.clearRect(0, 0, _canvas$2.width, _canvas$2.height);
 	if (Background._progress > -1) Background.setPercent(Background._progress);
 }
 /**
@@ -146556,7 +146556,7 @@ function transition(callback) {
 	});
 	Background._overlayAnim = anim;
 }
-var _overlay, _container, _canvas$1, _ctx$5, Background;
+var _overlay, _container, _canvas$2, _ctx$7, Background;
 var init_Background = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -146582,14 +146582,14 @@ var init_Background = __esmMin((() => {
 		height: "100%",
 		backgroundColor: "black"
 	});
-	_canvas$1 = document.createElement("canvas");
-	Object.assign(_canvas$1.style, {
+	_canvas$2 = document.createElement("canvas");
+	Object.assign(_canvas$2.style, {
 		position: "absolute",
 		top: "0",
 		left: "0",
 		zIndex: "2"
 	});
-	_ctx$5 = _canvas$1.getContext("2d");
+	_ctx$7 = _canvas$2.getContext("2d");
 	Background = class Background {
 		/**
 		* Background loading progress
@@ -146616,7 +146616,7 @@ var init_Background = __esmMin((() => {
 		static init(loading) {
 			let i;
 			Background._progress = 0;
-			_canvas$1.style.zIndex = "1";
+			_canvas$2.style.zIndex = "1";
 			render$15();
 			if (loading) {
 				Background._loading = loading;
@@ -146629,8 +146629,8 @@ var init_Background = __esmMin((() => {
 		* Resize the background
 		*/
 		static resize(width, height) {
-			_canvas$1.width = width;
-			_canvas$1.height = height;
+			_canvas$2.width = width;
+			_canvas$2.height = height;
 			Object.assign(_overlay.style, {
 				width: width + "px",
 				height: height + "px"
@@ -146639,7 +146639,7 @@ var init_Background = __esmMin((() => {
 				width: width + "px",
 				height: height + "px"
 			});
-			_ctx$5.clearRect(0, 0, width, height);
+			_ctx$7.clearRect(0, 0, width, height);
 			render$15();
 		}
 		/**
@@ -146699,7 +146699,7 @@ var init_Background = __esmMin((() => {
 			}
 			if (!exist) transition(() => {
 				document.body.appendChild(_container);
-				document.body.appendChild(_canvas$1);
+				document.body.appendChild(_canvas$2);
 				if (callback) callback();
 			});
 		}
@@ -146740,7 +146740,7 @@ var init_Background = __esmMin((() => {
 		static setLoading(callback) {
 			const index = Math.floor(Math.random() * Background._loading.length);
 			Background.setImage(Background._loading[index] || "loading01.jpg", () => {
-				_canvas$1.style.zIndex = "999";
+				_canvas$2.style.zIndex = "999";
 				Background.setPercent(0);
 				if (callback) callback();
 			});
@@ -146751,18 +146751,18 @@ var init_Background = __esmMin((() => {
 		* @param {function} callback once the overlay hide the window (optional)
 		*/
 		static remove(callback) {
-			const removal = { zIndex: [_container.style.zIndex, _canvas$1.style.zIndex] };
+			const removal = { zIndex: [_container.style.zIndex, _canvas$2.style.zIndex] };
 			Background._removal = removal;
 			_container.style.zIndex = "1008";
-			_canvas$1.style.zIndex = "1009";
+			_canvas$2.style.zIndex = "1009";
 			transition(() => {
-				if (Background._removal !== removal) [_container.style.zIndex, _canvas$1.style.zIndex] = removal.zIndex;
+				if (Background._removal !== removal) [_container.style.zIndex, _canvas$2.style.zIndex] = removal.zIndex;
 				else {
 					Background._removal = null;
 					_container.style.zIndex = "0";
-					_canvas$1.style.zIndex = "0";
+					_canvas$2.style.zIndex = "0";
 					if (_container.parentNode) _container.parentNode.removeChild(_container);
-					if (_canvas$1.parentNode) _canvas$1.parentNode.removeChild(_canvas$1);
+					if (_canvas$2.parentNode) _canvas$2.parentNode.removeChild(_canvas$2);
 					_container.innerHTML = "";
 					_container.style.backgroundImage = "none";
 				}
@@ -146778,16 +146778,16 @@ var init_Background = __esmMin((() => {
 			Background._progress = Math.min(Math.floor(percent), 100);
 			const width = 240;
 			const height = 15;
-			const x = Math.floor((_canvas$1.width - width) * .5);
-			const y = Math.floor(_canvas$1.height * .75);
-			_ctx$5.fillStyle = "rgb(0,255,255)";
-			_ctx$5.fillRect(x, y, width, height);
-			_ctx$5.fillStyle = "rgb(140,140,140)";
-			_ctx$5.fillRect(x + 1, y + 1, 238, 13);
-			_ctx$5.fillStyle = "rgb(66,99,165)";
-			_ctx$5.fillRect(x + 2, y + 2, Math.floor(percent * 236 * .01), 11);
-			_ctx$5.fillStyle = "rgb(255,255,0)";
-			_ctx$5.fillText(percent + "%", Math.floor((_canvas$1.width - _ctx$5.measureText(percent + "%").width) * .5), y + 11);
+			const x = Math.floor((_canvas$2.width - width) * .5);
+			const y = Math.floor(_canvas$2.height * .75);
+			_ctx$7.fillStyle = "rgb(0,255,255)";
+			_ctx$7.fillRect(x, y, width, height);
+			_ctx$7.fillStyle = "rgb(140,140,140)";
+			_ctx$7.fillRect(x + 1, y + 1, 238, 13);
+			_ctx$7.fillStyle = "rgb(66,99,165)";
+			_ctx$7.fillRect(x + 2, y + 2, Math.floor(percent * 236 * .01), 11);
+			_ctx$7.fillStyle = "rgb(255,255,0)";
+			_ctx$7.fillText(percent + "%", Math.floor((_canvas$2.width - _ctx$7.measureText(percent + "%").width) * .5), y + 11);
 		}
 	};
 }));
@@ -147633,7 +147633,7 @@ var init_Ground = __esmMin((() => {
 * animation frames when an idle merchant only renders a handful of frames).
 */
 function packFrame(spr, frame) {
-	const generation = _generation$6;
+	const generation = _generation$7;
 	if (!frame || !frame.data || frame.width <= 0 || frame.height <= 0) {
 		if (frame) {
 			frame._atlas = null;
@@ -147655,7 +147655,7 @@ function packFrame(spr, frame) {
 			spr._atlasRelease = null;
 			spr._atlasState = null;
 			spr._atlasGeneration = 0;
-			if (generation !== _generation$6) return;
+			if (generation !== _generation$7) return;
 			if (state.indexLayers.size && _index$1) _index$1.release(state.indexLayers);
 			if (state.rgbaLayers.size && _rgba) _rgba.release(state.rgbaLayers);
 			for (let i = 0; i < state.frames.length; ++i) {
@@ -147687,7 +147687,7 @@ function packFrame(spr, frame) {
 	state.frames.push(frame);
 	return rect;
 }
-var PALETTE_ROWS, UNIT_INDEX, UNIT_RGBA, UNIT_PALETTES, SHELF_BUCKETS, _uploadIndexBuf, _uploadRgbaBuf, ArrayAtlas, _gl$6, _generation$6, _index$1, _rgba, _palettes, _paletteRows, _paletteNext, SpriteAtlas;
+var PALETTE_ROWS, UNIT_INDEX, UNIT_RGBA, UNIT_PALETTES, SHELF_BUCKETS, _uploadIndexBuf, _uploadRgbaBuf, ArrayAtlas, _gl$6, _generation$7, _index$1, _rgba, _palettes, _paletteRows, _paletteNext, SpriteAtlas;
 var init_SpriteAtlas = __esmMin((() => {
 	init_Graphics();
 	init_PerfProbe();
@@ -147926,7 +147926,7 @@ var init_SpriteAtlas = __esmMin((() => {
 		}
 	};
 	_gl$6 = null;
-	_generation$6 = 0;
+	_generation$7 = 0;
 	_index$1 = null;
 	_rgba = null;
 	_palettes = null;
@@ -147956,7 +147956,7 @@ var init_SpriteAtlas = __esmMin((() => {
 			}
 			if (_palettes) _gl$6.deleteTexture(_palettes);
 			_gl$6 = gl;
-			_generation$6++;
+			_generation$7++;
 			_index$1 = new ArrayAtlas(gl, false, 2048, 8, 32);
 			_rgba = new ArrayAtlas(gl, true, 2048, 4, 32);
 			_palettes = gl.createTexture();
@@ -148002,7 +148002,7 @@ var init_SpriteAtlas = __esmMin((() => {
 		* @returns {object|null} { rgba, layer, u0, v0, u1, v1 }, or null if it has no room
 		*/
 		static frame(spr, frame) {
-			if (frame._atlasGen === _generation$6) return frame._atlas;
+			if (frame._atlasGen === _generation$7) return frame._atlas;
 			const packT0 = PerfProbe.enabled ? performance.now() : 0;
 			const rect = packFrame(spr, frame);
 			if (PerfProbe.enabled) {
@@ -148778,7 +148778,7 @@ function syncAfterBatch() {
 	_texture$6 = null;
 	_groupId++;
 }
-var mat4$24, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$39, _buffer$22, _ctx$4, _gl$4, _groupId, _lastGroupId, _shadow, _unlit, _litColor, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$6, _usepal, _pos$9, _matrix$7, _size$8, _offset, SpriteRenderer;
+var mat4$24, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$39, _buffer$22, _ctx$6, _gl$4, _groupId, _lastGroupId, _shadow, _unlit, _litColor, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$6, _usepal, _pos$9, _matrix$7, _size$8, _offset, SpriteRenderer;
 var init_SpriteRenderer = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -148812,17 +148812,17 @@ var init_SpriteRenderer = __esmMin((() => {
 				_size$8[1] *= -1;
 			}
 			const canvas = getFrameCanvas(_cache, frame, pal, this.color);
-			_ctx$4.save();
-			_ctx$4.translate(_x | 0, _y | 0);
-			_ctx$4.rotate(this.angle / 180 * Math.PI);
-			_ctx$4.scale(scale_x, scale_y);
-			_ctx$4.drawImage(canvas, 0, 0, width, height, -_size$8[0] >> 1, -_size$8[1] >> 1, _size$8[0] | 0, _size$8[1] | 0);
-			_ctx$4.restore();
+			_ctx$6.save();
+			_ctx$6.translate(_x | 0, _y | 0);
+			_ctx$6.rotate(this.angle / 180 * Math.PI);
+			_ctx$6.scale(scale_x, scale_y);
+			_ctx$6.drawImage(canvas, 0, 0, width, height, -_size$8[0] >> 1, -_size$8[1] >> 1, _size$8[0] | 0, _size$8[1] | 0);
+			_ctx$6.restore();
 		};
 	})();
 	_program$39 = null;
 	_buffer$22 = null;
-	_ctx$4 = null;
+	_ctx$6 = null;
 	_gl$4 = null;
 	_groupId = 0;
 	_lastGroupId = 0;
@@ -148854,12 +148854,12 @@ var init_SpriteRenderer = __esmMin((() => {
 		}
 		static renderCanvas(canvas) {
 			if (this.render !== RenderCanvas2D) return false;
-			_ctx$4.save();
-			_ctx$4.translate(_pos$9[0] + this.offset[0], _pos$9[1] + this.offset[1] - 17.5);
-			_ctx$4.rotate(this.angle / 180 * Math.PI);
-			_ctx$4.scale(Math.sign(this.size[0]) || 1, Math.sign(this.size[1]) || 1);
-			_ctx$4.drawImage(canvas, -Math.abs(this.size[0]) / 2, -Math.abs(this.size[1]) / 2, Math.abs(this.size[0]), Math.abs(this.size[1]));
-			_ctx$4.restore();
+			_ctx$6.save();
+			_ctx$6.translate(_pos$9[0] + this.offset[0], _pos$9[1] + this.offset[1] - 17.5);
+			_ctx$6.rotate(this.angle / 180 * Math.PI);
+			_ctx$6.scale(Math.sign(this.size[0]) || 1, Math.sign(this.size[1]) || 1);
+			_ctx$6.drawImage(canvas, -Math.abs(this.size[0]) / 2, -Math.abs(this.size[1]) / 2, Math.abs(this.size[0]), Math.abs(this.size[1]));
+			_ctx$6.restore();
 			return true;
 		}
 		/**
@@ -149050,7 +149050,7 @@ var init_SpriteRenderer = __esmMin((() => {
 		* @param {number} y position
 		*/
 		static bind2DContext(ctx, x, y) {
-			_ctx$4 = ctx;
+			_ctx$6 = ctx;
 			_pos$9[0] = x;
 			_pos$9[1] = y;
 			this.render = RenderCanvas2D;
@@ -162964,6 +162964,75 @@ function searchStoreItemSize(second) {
 	const options = second || PacketVerManager_default.value >= 20150226 ? 25 : 0;
 	return 88 + idSize + 1 + 4 + 2 + 1 + idSize * 4 + options + (second ? 1 : 0);
 }
+/**
+* The tag and rune of 0x0bce, 0x0bd0, 0x0bd2 and 0x0bd6 (RuneItemPacket, RuneSetEquipPacket)
+*
+* @param {number} id - packet id
+* @param {string} name
+* @return {function}
+*/
+function runeRequest(id, name) {
+	const Packet = function() {
+		this.tagId = 0;
+		this.runeId = 0;
+	};
+	Object.defineProperty(Packet, "name", { value: name });
+	Packet.prototype.build = function() {
+		const pkt_buf = new BinaryWriter(8);
+		pkt_buf.writeShort(id);
+		pkt_buf.writeUShort(this.tagId);
+		pkt_buf.writeULong(this.runeId);
+		return pkt_buf;
+	};
+	return Packet;
+}
+/**
+* The list header the client reads (RuneListPacket): a byte, the tag, the
+* count; the count is taken from the length when the two disagree
+*
+* @param {object} fp
+* @param {number} end
+* @param {number} entrySize
+* @param {function} readEntry
+* @return {{tagId: number, list: Array}}
+*/
+function readRuneList(fp, end, entrySize, readEntry) {
+	fp.readUChar();
+	const tagId = fp.readUShort();
+	let count = fp.readUShort();
+	const room = Math.max(0, Math.floor((end - fp.tell()) / entrySize));
+	if (count * entrySize !== end - fp.tell()) count = room;
+	count = Math.min(count, room);
+	const list = [];
+	for (let i = 0; i < count; i++) list.push(readEntry());
+	return {
+		tagId,
+		list
+	};
+}
+/**
+* PACKET_ZC_RUNE_RESULT: result, tag, rune and, 13 bytes long, two more
+* values (a set's grade and grade level, or the equipped set's grade and
+* active rune count)
+*
+* @param {number} size
+* @param {string} name
+* @return {function}
+*/
+function runeResult(size, name) {
+	const Packet = function(fp) {
+		this.result = fp.readUChar();
+		this.tagId = fp.readUShort();
+		this.runeId = fp.readULong();
+		if (size === 13) {
+			this.grade = fp.readUShort();
+			this.gradeLevel = fp.readUShort();
+		}
+	};
+	Packet.size = size;
+	Object.defineProperty(Packet, "name", { value: name });
+	return Packet;
+}
 var NAME_LENGTH, MAP_NAME_LENGTH_EXT, PACKET, RENEWAL, CLASSIC, UNUSED_PACKET;
 var init_PacketStructure = __esmMin((() => {
 	init_BinaryWriter();
@@ -173570,7 +173639,7 @@ var init_PacketStructure = __esmMin((() => {
 		this.level = fp.readShort();
 		this.xPos = fp.readShort();
 		this.yPos = fp.readShort();
-		this.startTime = fp.readULong();
+		this.duration = fp.readULong();
 	};
 	PACKET.ZC.SKILL_SCALE.size = 18;
 	PACKET.ZC.ADD_MEMBER_TO_GROUP3 = function PACKET_ZC_ADD_MEMBER_TO_GROUP3(fp, end) {
@@ -175888,6 +175957,108 @@ var init_PacketStructure = __esmMin((() => {
 		this.latitude = fp.readFloat();
 	};
 	PACKET.ZC.VIEW_CAMERAINFO.size = 15;
+	PACKET.CZ.RUNE_REQ_TAG_INFO = function PACKET_CZ_RUNE_REQ_TAG_INFO() {
+		this.tagId = 0;
+	};
+	PACKET.CZ.RUNE_REQ_TAG_INFO.prototype.build = function() {
+		const pkt_buf = new BinaryWriter(4);
+		pkt_buf.writeShort(3019);
+		pkt_buf.writeUShort(this.tagId);
+		return pkt_buf;
+	};
+	PACKET.CZ.RUNE_REQ_ACTIVATE = runeRequest(3022, "PACKET_CZ_RUNE_REQ_ACTIVATE");
+	PACKET.CZ.RUNESET_REQ_ACTIVATE = runeRequest(3024, "PACKET_CZ_RUNESET_REQ_ACTIVATE");
+	PACKET.CZ.RUNESET_REQ_UPGRADE = runeRequest(3026, "PACKET_CZ_RUNESET_REQ_UPGRADE");
+	PACKET.CZ.RUNESET_REQ_EQUIP = runeRequest(3030, "PACKET_CZ_RUNESET_REQ_EQUIP");
+	PACKET.CZ.RUNE_REQ_DECOMPOSE = function PACKET_CZ_RUNE_REQ_DECOMPOSE() {
+		this.itemId = 0;
+		this.index = 0;
+		this.type = 0;
+	};
+	PACKET.CZ.RUNE_REQ_DECOMPOSE.prototype.build = function() {
+		const pkt_buf = new BinaryWriter(14);
+		pkt_buf.writeShort(3032);
+		pkt_buf.writeULong(this.itemId);
+		pkt_buf.writeULong(this.index);
+		pkt_buf.writeULong(this.type);
+		return pkt_buf;
+	};
+	PACKET.CZ.RUNE_UI_OPEN = function PACKET_CZ_RUNE_UI_OPEN() {
+		this.open = 0;
+	};
+	PACKET.CZ.RUNE_UI_OPEN.prototype.build = function() {
+		const pkt_buf = new BinaryWriter(3);
+		pkt_buf.writeShort(3040);
+		pkt_buf.writeUChar(this.open);
+		return pkt_buf;
+	};
+	PACKET.CZ.RUNESET_REQ_REWARD = function PACKET_CZ_RUNESET_REQ_REWARD() {
+		this.tagId = 0;
+		this.runeId = 0;
+		this.step = 0;
+	};
+	PACKET.CZ.RUNESET_REQ_REWARD.prototype.build = function() {
+		const pkt_buf = new BinaryWriter(9);
+		pkt_buf.writeShort(3094);
+		pkt_buf.writeUShort(this.tagId);
+		pkt_buf.writeULong(this.runeId);
+		pkt_buf.writeUChar(this.step);
+		return pkt_buf;
+	};
+	PACKET.ZC.RUNE_ACTIVATION_LIST = function PACKET_ZC_RUNE_ACTIVATION_LIST(fp, end) {
+		const { tagId, list } = readRuneList(fp, end, 4, () => fp.readULong());
+		this.tagId = tagId;
+		this.ids = list;
+	};
+	PACKET.ZC.RUNE_ACTIVATION_LIST.size = -1;
+	PACKET.ZC.RUNESET_GRADE_LIST = function PACKET_ZC_RUNESET_GRADE_LIST(fp, end) {
+		const { tagId, list } = readRuneList(fp, end, 8, () => ({
+			id: fp.readULong(),
+			grade: fp.readUShort(),
+			gradeLevel: fp.readUShort()
+		}));
+		this.tagId = tagId;
+		this.sets = list;
+	};
+	PACKET.ZC.RUNESET_GRADE_LIST.size = -1;
+	PACKET.ZC.RUNESET_REWARD_STEPS = function PACKET_ZC_RUNESET_REWARD_STEPS(fp, end) {
+		const { tagId, list } = readRuneList(fp, end, 5, () => ({
+			id: fp.readULong(),
+			step: fp.readUChar()
+		}));
+		this.tagId = tagId;
+		this.steps = list;
+	};
+	PACKET.ZC.RUNESET_REWARD_STEPS.size = -1;
+	PACKET.ZC.RUNE_ACTIVATE_RESULT = runeResult(9, "PACKET_ZC_RUNE_ACTIVATE_RESULT");
+	PACKET.ZC.RUNESET_ACTIVATE_RESULT = runeResult(13, "PACKET_ZC_RUNESET_ACTIVATE_RESULT");
+	PACKET.ZC.RUNESET_UPGRADE_RESULT = runeResult(13, "PACKET_ZC_RUNESET_UPGRADE_RESULT");
+	PACKET.ZC.RUNESET_CURRENT = runeResult(9, "PACKET_ZC_RUNESET_CURRENT");
+	PACKET.ZC.RUNESET_EQUIP_RESULT = runeResult(9, "PACKET_ZC_RUNESET_EQUIP_RESULT");
+	PACKET.ZC.RUNESET_CURRENT_WITH_GRADE = runeResult(13, "PACKET_ZC_RUNESET_CURRENT_WITH_GRADE");
+	PACKET.ZC.RUNE_DECOMPOSE_RESULT = function PACKET_ZC_RUNE_DECOMPOSE_RESULT(fp) {
+		this.itemIds = [];
+		this.counts = [];
+		for (let i = 0; i < 8; i++) this.itemIds.push(fp.readULong());
+		for (let i = 0; i < 8; i++) this.counts.push(fp.readShort());
+		this.result = fp.readUChar();
+	};
+	PACKET.ZC.RUNE_DECOMPOSE_RESULT.size = 51;
+	PACKET.ZC.RUNE_UI_TOGGLE = function PACKET_ZC_RUNE_UI_TOGGLE(fp) {
+		this.open = fp.readUChar();
+	};
+	PACKET.ZC.RUNE_UI_TOGGLE.size = 3;
+	PACKET.ZC.RUNE_UI_OPEN_REQUEST = function PACKET_ZC_RUNE_UI_OPEN_REQUEST(fp) {
+		this.open = fp.readUChar();
+	};
+	PACKET.ZC.RUNE_UI_OPEN_REQUEST.size = 3;
+	PACKET.ZC.RUNESET_REWARD_RESULT = function PACKET_ZC_RUNESET_REWARD_RESULT(fp) {
+		this.result = fp.readUChar();
+		this.tagId = fp.readUShort();
+		this.runeId = fp.readULong();
+		this.step = fp.readUChar();
+	};
+	PACKET.ZC.RUNESET_REWARD_RESULT.size = 10;
 }));
 // src/Network/PacketVersions.js
 var PacketVersions_default;
@@ -210107,7 +210278,20 @@ var init_PacketRegister = __esmMin((() => {
 		3077: PACKET.HC.ACCEPT_ENTER_NEO_UNION_HEADER2,
 		3017: PACKET.ZC.CONFIG_INFO_ALL,
 		3059: PACKET.CZ.QUEST_STATUS_REQ,
-		3060: PACKET.ZC.QUEST_STATUS_LIST
+		3060: PACKET.ZC.QUEST_STATUS_LIST,
+		3020: PACKET.ZC.RUNE_ACTIVATION_LIST,
+		3021: PACKET.ZC.RUNESET_GRADE_LIST,
+		3023: PACKET.ZC.RUNE_ACTIVATE_RESULT,
+		3025: PACKET.ZC.RUNESET_ACTIVATE_RESULT,
+		3027: PACKET.ZC.RUNESET_UPGRADE_RESULT,
+		3029: PACKET.ZC.RUNESET_CURRENT,
+		3031: PACKET.ZC.RUNESET_EQUIP_RESULT,
+		3033: PACKET.ZC.RUNE_DECOMPOSE_RESULT,
+		3039: PACKET.ZC.RUNE_UI_TOGGLE,
+		3041: PACKET.ZC.RUNE_UI_OPEN_REQUEST,
+		3058: PACKET.ZC.RUNESET_CURRENT_WITH_GRADE,
+		3093: PACKET.ZC.RUNESET_REWARD_STEPS,
+		3095: PACKET.ZC.RUNESET_REWARD_RESULT
 	};
 }));
 // src/Network/PacketCrypt.js
@@ -213215,7 +213399,7 @@ function newEntry() {
 * @param {*} value
 * @param {?string} [charset] - null for the GRF's
 */
-function luaString$3(value, charset = null) {
+function luaString$4(value, charset = null) {
 	if (value === void 0 || value === null) return "";
 	return typeof value === "string" ? value : CodepageManager.decode(value, charset);
 }
@@ -213224,7 +213408,7 @@ function luaNumber$1(value) {
 	const number = Number(value);
 	return Number.isFinite(number) ? number : 0;
 }
-function loadFile$4(path) {
+function loadFile$5(path) {
 	return new Promise((resolve, reject) => Client.loadFile(path, resolve, reject));
 }
 /**
@@ -213276,7 +213460,7 @@ var init_TipBoxManager = __esmMin((() => {
 		"AddPage",
 		"AddIsTag"
 	];
-	textString = (value) => luaString$3(value, TipBoxManager.textCharset);
+	textString = (value) => luaString$4(value, TipBoxManager.textCharset);
 	TipBoxManager = {
 		/** m_entries, by tip id (a std::map: walked in id order) */
 		entries: /* @__PURE__ */ new Map(),
@@ -213316,7 +213500,7 @@ var init_TipBoxManager = __esmMin((() => {
 			const entry = TipBoxManager.entry(tipId);
 			entry.title = textString(title);
 			entry.randomEligible = Math.trunc(luaNumber$1(flag)) === 1;
-			entry.bitmapName = luaString$3(bitmapName);
+			entry.bitmapName = luaString$4(bitmapName);
 			return true;
 		},
 		AddImgcoord(...args) {
@@ -213396,7 +213580,7 @@ var init_TipBoxManager = __esmMin((() => {
 		let name = null;
 		let buffer = null;
 		for (const path of TIPBOX_FILES) {
-			buffer = await loadFile$4(path).catch(() => null);
+			buffer = await loadFile$5(path).catch(() => null);
 			if (buffer) {
 				name = path.split("/").pop();
 				break;
@@ -213415,7 +213599,7 @@ var init_TipBoxManager = __esmMin((() => {
 			return nil
 		`);
 			if (message) {
-				console.error("[TipBox] error found :" + luaString$3(message));
+				console.error("[TipBox] error found :" + luaString$4(message));
 				return false;
 			}
 		} finally {
@@ -214154,7 +214338,7 @@ function onClose$8(e) {
 	} catch (_error) {}
 	_BOOK_INFORMATION["book_open"] = false;
 	_BOOK_INFORMATION.save();
-	if (_preferences$44.show) MakeReadBook.onRemove();
+	if (_preferences$45.show) MakeReadBook.onRemove();
 }
 function page() {
 	const root = MakeReadBook.getRoot();
@@ -214174,7 +214358,7 @@ function adjustButtons$1() {
 	const prevBtn = root.querySelector(".previous_btn");
 	if (prevBtn) prevBtn.disabled = _BOOK_INFORMATION["pagesize"] <= 1 || _BOOK_INFORMATION["page"] == 0;
 }
-var sleepNow, MakeReadBook, _BOOK_INFORMATION, _preferences$44, MakeReadBook_default;
+var sleepNow, MakeReadBook, _BOOK_INFORMATION, _preferences$45, MakeReadBook_default;
 var init_MakeReadBook = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -214206,7 +214390,7 @@ var init_MakeReadBook = __esmMin((() => {
 	* Store MakeReadBook items
 	*/
 	MakeReadBook.list = [];
-	_preferences$44 = Preferences.get("MakeReadBook", {
+	_preferences$45 = Preferences.get("MakeReadBook", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -214347,7 +214531,7 @@ var init_MakeReadBook = __esmMin((() => {
 		});
 	};
 	MakeReadBook.highlighter = async function highlighter() {
-		if (_preferences$44.show) onClose$8();
+		if (_preferences$45.show) onClose$8();
 		let index = _BOOK_INFORMATION["bookmark_activated"] ? _BOOK_INFORMATION["bookmark_activated_page"] : 0;
 		let newText = "";
 		for (; index < _BOOK_INFORMATION["contents"].length; index++) newText = newText + "\n" + _BOOK_INFORMATION["contents"][index];
@@ -214358,12 +214542,12 @@ var init_MakeReadBook = __esmMin((() => {
 	*/
 	MakeReadBook.onAppend = function OnAppend() {
 		this._host.style.display = "";
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$44.y), Renderer.height - 455)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$44.x), Renderer.width - 555)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$45.y), Renderer.height - 455)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$45.x), Renderer.width - 555)}px`;
 		_BOOK_INFORMATION["book_open"] = true;
 		_BOOK_INFORMATION.save();
-		_preferences$44.show = true;
-		_preferences$44.save();
+		_preferences$45.show = true;
+		_preferences$45.save();
 		const root = MakeReadBook.getRoot();
 		this.draggable(root.querySelector(".titlebar"));
 	};
@@ -214372,19 +214556,19 @@ var init_MakeReadBook = __esmMin((() => {
 	*/
 	MakeReadBook.onRemove = function OnRemove() {
 		try {
-			if (_preferences$44.show) this._host.style.display = "none";
-			_preferences$44.show = this._host.style.display !== "none";
-			_preferences$44.reduce = false;
-			_preferences$44.y = parseInt(this._host.style.top, 10) || 0;
-			_preferences$44.x = parseInt(this._host.style.left, 10) || 0;
-			_preferences$44.magnet_top = this.magnet.TOP;
-			_preferences$44.magnet_bottom = this.magnet.BOTTOM;
-			_preferences$44.magnet_left = this.magnet.LEFT;
-			_preferences$44.magnet_right = this.magnet.RIGHT;
-			_preferences$44.save();
+			if (_preferences$45.show) this._host.style.display = "none";
+			_preferences$45.show = this._host.style.display !== "none";
+			_preferences$45.reduce = false;
+			_preferences$45.y = parseInt(this._host.style.top, 10) || 0;
+			_preferences$45.x = parseInt(this._host.style.left, 10) || 0;
+			_preferences$45.magnet_top = this.magnet.TOP;
+			_preferences$45.magnet_bottom = this.magnet.BOTTOM;
+			_preferences$45.magnet_left = this.magnet.LEFT;
+			_preferences$45.magnet_right = this.magnet.RIGHT;
+			_preferences$45.save();
 		} catch (_error) {
-			_preferences$44.show = false;
-			_preferences$44.save();
+			_preferences$45.show = false;
+			_preferences$45.save();
 		}
 	};
 	/**
@@ -214561,7 +214745,7 @@ function eventsBooks$1() {
 		readCanvas.height = 15;
 		readCanvas.className = "book_read event_add_cursor";
 		event.appendChild(readCanvas);
-		_ctx$3 = readCanvas.getContext("2d");
+		_ctx$5 = readCanvas.getContext("2d");
 		const bookRead = root.querySelector(".book_read");
 		if (bookRead) {
 			bookRead.addEventListener("mouseover", (e) => {
@@ -214594,7 +214778,7 @@ function validateFieldsExist$1(event) {
 	if (!event.querySelector("button")) event.insertAdjacentHTML("beforeend", "<button class=\"view\" data-background=\"btn_view.bmp\" data-down=\"btn_view_a.bmp\" data-hover=\"btn_view_b.bmp\"></button>");
 	return true;
 }
-var _sprite$3, _action$3, _ctx$3, _type$6, _start$2, ItemCompare, rendering$3, ItemCompare_default;
+var _sprite$3, _action$3, _ctx$5, _type$6, _start$2, ItemCompare, rendering$3, ItemCompare_default;
 var init_ItemCompare = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -214738,8 +214922,8 @@ var init_ItemCompare = __esmMin((() => {
 			const animation = action.animations[anim % action.animations.length];
 			let i, count;
 			count = animation.layers.length;
-			SpriteRenderer.bind2DContext(_ctx$3, 10, 25);
-			_ctx$3.clearRect(0, 0, _ctx$3.canvas.width, _ctx$3.canvas.height);
+			SpriteRenderer.bind2DContext(_ctx$5, 10, 25);
+			_ctx$5.clearRect(0, 0, _ctx$5.canvas.width, _ctx$5.canvas.height);
 			for (i = 0, count = animation.layers.length; i < count; ++i) _entity.renderLayer(animation.layers[i], _sprite$3, _sprite$3, 1, position, false);
 		};
 	})();
@@ -214810,7 +214994,7 @@ function applyPreviewItem(entity) {
 	if (_previewLocation & EquipmentLocation_default.COSTUME_HEAD_TOP) entity.accessory2 = _previewSpriteId;
 	if (_previewLocation & EquipmentLocation_default.COSTUME_ROBE) entity.robe = _previewSpriteId;
 }
-var ItemPreview, _ctx$2, _direction$1, _previewLocation, _previewSpriteId, _rendering, _remove, renderPreview$1, ItemPreview_default;
+var ItemPreview, _ctx$4, _direction$1, _previewLocation, _previewSpriteId, _rendering, _remove, renderPreview$1, ItemPreview_default;
 var init_ItemPreview = __esmMin((() => {
 	init_DBManager();
 	init_EquipmentLocation();
@@ -214844,7 +215028,7 @@ var init_ItemPreview = __esmMin((() => {
 	*/
 	ItemPreview.init = function init() {
 		const root = this.getRoot();
-		_ctx$2 = root.querySelector("canvas").getContext("2d");
+		_ctx$4 = root.querySelector("canvas").getContext("2d");
 		root.querySelector(".close").addEventListener("click", () => {
 			ItemPreview.remove();
 		});
@@ -214928,8 +215112,8 @@ var init_ItemPreview = __esmMin((() => {
 			save: false
 		};
 		return function render() {
-			if (!_ctx$2) return;
-			_ctx$2.clearRect(0, 0, _ctx$2.canvas.width, _ctx$2.canvas.height);
+			if (!_ctx$4) return;
+			_ctx$4.clearRect(0, 0, _ctx$4.canvas.width, _ctx$4.canvas.height);
 			if (!_previewSpriteId || !_previewLocation || !SessionStorage_default.Entity) return;
 			const previewCharacter = new Entity();
 			previewCharacter.set({
@@ -214955,8 +215139,8 @@ var init_ItemPreview = __esmMin((() => {
 			previewCharacter.headDir = 0;
 			previewCharacter.action = previewCharacter.ACTION.IDLE;
 			previewCharacter.animation = _animation;
-			SpriteRenderer.bind2DContext(_ctx$2, Math.floor(_ctx$2.canvas.width / 2), _ctx$2.canvas.height);
-			previewCharacter.renderEntity(_ctx$2);
+			SpriteRenderer.bind2DContext(_ctx$4, Math.floor(_ctx$4.canvas.width / 2), _ctx$4.canvas.height);
+			previewCharacter.renderEntity(_ctx$4);
 			previewCharacter.effectColor.set(_savedColor);
 		};
 	})();
@@ -224688,14 +224872,14 @@ var init_NavigationFootstep = __esmMin((() => {
 }));
 // src/UI/Components/Navigation/NaviScrollBar.js
 function getImage$1(key) {
-	if (!_images$5[key]) {
+	if (!_images$6[key]) {
 		const image = new Image();
-		_images$5[key] = image;
+		_images$6[key] = image;
 		Client.loadFile(DB.INTERFACE_PATH + IMAGE_FILES$1[key], (uri) => {
 			if (typeof uri === "string") image.src = uri;
 		});
 	}
-	return _images$5[key];
+	return _images$6[key];
 }
 /**
 * UIListBox_NaviSearch::Refresh: the scroll range of a list
@@ -224736,12 +224920,12 @@ function naviThumbOffset(height, range, position) {
 */
 function naviScrollPart(height, range, position, y) {
 	if (!range.maximum || y < 0 || y >= height) return -1;
-	if (y < 7) return PART$1.UP;
+	if (y < 7) return PART$2.UP;
 	const offset = naviThumbOffset(height, range, position);
-	if (y < 7 + offset) return PART$1.UP_PAGE;
-	if (y < 7 + naviThumbLength(height, range) + offset) return PART$1.THUMB;
-	if (y < height - 7) return PART$1.DOWN_PAGE;
-	return PART$1.DOWN;
+	if (y < 7 + offset) return PART$2.UP_PAGE;
+	if (y < 7 + naviThumbLength(height, range) + offset) return PART$2.THUMB;
+	if (y < height - 7) return PART$2.DOWN_PAGE;
+	return PART$2.DOWN;
 }
 /**
 * UIListBox::SendMsg(UM_SCROLLVERT / PAGEUP / PAGEDOWN): the new top row
@@ -224872,13 +225056,13 @@ function attachNaviScrollBar(list, lineHeight = 16) {
 		event.stopPropagation();
 		const y = event.clientY - canvas.getBoundingClientRect().top;
 		switch (naviScrollPart(height(), range, top, y)) {
-			case PART$1.UP:
+			case PART$2.UP:
 				scroll("line", -1);
 				break;
-			case PART$1.UP_PAGE:
+			case PART$2.UP_PAGE:
 				scroll("pageUp", 0);
 				break;
-			case PART$1.THUMB:
+			case PART$2.THUMB:
 				drag = {
 					pressY: y,
 					amount: 0
@@ -224886,10 +225070,10 @@ function attachNaviScrollBar(list, lineHeight = 16) {
 				window.addEventListener("mousemove", onMove);
 				window.addEventListener("mouseup", onUp);
 				break;
-			case PART$1.DOWN_PAGE:
+			case PART$2.DOWN_PAGE:
 				scroll("pageDown", 0);
 				break;
-			case PART$1.DOWN: scroll("line", 1);
+			case PART$2.DOWN: scroll("line", 1);
 		}
 	});
 	return {
@@ -224901,11 +225085,11 @@ function attachNaviScrollBar(list, lineHeight = 16) {
 		top: () => top
 	};
 }
-var PART$1, IMAGE_FILES$1, _images$5;
+var PART$2, IMAGE_FILES$1, _images$6;
 var init_NaviScrollBar = __esmMin((() => {
 	init_Client();
 	init_DBManager();
-	PART$1 = {
+	PART$2 = {
 		UP: 0,
 		UP_PAGE: 1,
 		THUMB: 2,
@@ -224920,7 +225104,7 @@ var init_NaviScrollBar = __esmMin((() => {
 		thumbMiddle: "navigation_interface3/Navi_bar_mid.bmp",
 		thumbDown: "navigation_interface3/Navi_bar_down.bmp"
 	};
-	_images$5 = {};
+	_images$6 = {};
 }));
 // src/UI/Components/Navigation/Navigation.html?raw
 var Navigation_default$2;
@@ -225379,7 +225563,7 @@ function isPending() {
 * @param {number} id
 * @return {string}
 */
-function message$4(id) {
+function message$5(id) {
 	return stripColorCodes(DB.getMessage(id, FALLBACK[id] || ""));
 }
 /**
@@ -225388,7 +225572,7 @@ function message$4(id) {
 * @param {number} itemId
 * @return {string}
 */
-function itemName$1(itemId) {
+function itemName$2(itemId) {
 	const info = DB.getItemInfo(itemId);
 	if (!info || info === DB.getItemInfo(-1)) return "";
 	return info.identifiedDisplayName || "";
@@ -225520,8 +225704,8 @@ var init_PrivateAirship = __esmMin((() => {
 		this.append();
 		const failed = this.precheck(_targetMap);
 		this.buildItems(!failed);
-		if (failed) this.setNotice(message$4(failed));
-		else if (options && options.toNpc) this.setNotice(message$4(MSG$1.NPC_RANDOM_CELL));
+		if (failed) this.setNotice(message$5(failed));
+		else if (options && options.toNpc) this.setNotice(message$5(MSG$1.NPC_RANDOM_CELL));
 		else this.setNotice("");
 	};
 	/**
@@ -225536,13 +225720,13 @@ var init_PrivateAirship = __esmMin((() => {
 		let row = 0;
 		for (let i = 0; i < items.length; i++) {
 			const itemId = items[i];
-			const name = itemName$1(itemId);
+			const name = itemName$2(itemId);
 			if (!name) continue;
 			row++;
 			const button = document.createElement("div");
 			button.className = "item" + (enabled ? "" : " disabled");
 			button.style.top = `${row * ITEM_ROW_HEIGHT}px`;
-			button.textContent = message$4(MSG$1.USE_ITEM).replace("%s", name);
+			button.textContent = message$5(MSG$1.USE_ITEM).replace("%s", name);
 			button.dataset.itemId = String(itemId);
 			button.addEventListener("click", () => this.pay(itemId));
 			list.appendChild(button);
@@ -225570,7 +225754,7 @@ var init_PrivateAirship = __esmMin((() => {
 	PrivateAirship.pay = function pay(itemId) {
 		if (isPending() || !_targetMap) return;
 		if (itemId === NYANGVINE_FRUIT$1) {
-			UIManager.showPromptBox(message$4(MSG$1.NYANGVINE_NO_REFUND), "ok", "cancel", () => PrivateAirship.sendRequest(itemId));
+			UIManager.showPromptBox(message$5(MSG$1.NYANGVINE_NO_REFUND), "ok", "cancel", () => PrivateAirship.sendRequest(itemId));
 			return;
 		}
 		this.sendRequest(itemId);
@@ -225603,7 +225787,7 @@ var init_PrivateAirship = __esmMin((() => {
 			PrivateAirship.remove();
 			return;
 		}
-		PrivateAirship.setNotice(message$4(RESULT_MESSAGE[pkt.result] || MSG$1.TRY_AGAIN));
+		PrivateAirship.setNotice(message$5(RESULT_MESSAGE[pkt.result] || MSG$1.TRY_AGAIN));
 	};
 	/**
 	* Packet Hooks to functions
@@ -226382,11 +226566,11 @@ function objectName(state) {
 function mobGrade(mob, getMessage) {
 	const count = mobCount(mob);
 	if (count <= 0) return "";
-	let message = MSI$20.NUM1 + 4;
-	if (count > 99) message = MSI$20.NUM1;
-	else if (count > 49) message = MSI$20.NUM1 + 1;
-	else if (count >= 20) message = MSI$20.NUM1 + 2;
-	else if (count >= 5) message = MSI$20.NUM1 + 3;
+	let message = MSI$21.NUM1 + 4;
+	if (count > 99) message = MSI$21.NUM1;
+	else if (count > 49) message = MSI$21.NUM1 + 1;
+	else if (count >= 20) message = MSI$21.NUM1 + 2;
+	else if (count >= 5) message = MSI$21.NUM1 + 3;
 	return " (" + getMessage(message) + ")";
 }
 /**
@@ -226450,11 +226634,11 @@ function mobAttributeLines(mob, getMessage) {
 	const attributes = mob.y;
 	const property = attributes >>> 16 & 255;
 	const element = property % 10;
-	const lines = [{ text: formatNumber$1(getMessage(ELEMENT_MESSAGE[element] || MSI$20.PROPERTY0), Math.floor(property / 20)) }, { text: getMessage(RACE_MESSAGE[attributes & 255] || MSI$20.RACE0) }];
+	const lines = [{ text: formatNumber$1(getMessage(ELEMENT_MESSAGE[element] || MSI$21.PROPERTY0), Math.floor(property / 20)) }, { text: getMessage(RACE_MESSAGE[attributes & 255] || MSI$21.RACE0) }];
 	const size = attributes & 65280;
-	lines.push({ text: getMessage(size === 256 ? MSI$20.SCALE1 : size === 512 ? MSI$20.SCALE1 + 1 : MSI$20.SCALE1 + 2) });
+	lines.push({ text: getMessage(size === 256 ? MSI$21.SCALE1 : size === 512 ? MSI$21.SCALE1 + 1 : MSI$21.SCALE1 + 2) });
 	if (mob.type === 301) lines.push({
-		text: getMessage(MSI$20.BOSS),
+		text: getMessage(MSI$21.BOSS),
 		boss: true
 	});
 	return lines;
@@ -226566,7 +226750,7 @@ function routeTexts(route) {
 	return {
 		destinationTitle: title(shown.map),
 		destinationText: cellText(shown, " "),
-		routeText: hasCell ? "[" + getMessage(MSI$20.DESTINATION) + "] -> " + cellText(target, " ") : "[" + getMessage(MSI$20.DESTINATION) + "] " + target.map,
+		routeText: hasCell ? "[" + getMessage(MSI$21.DESTINATION) + "] -> " + cellText(target, " ") : "[" + getMessage(MSI$21.DESTINATION) + "] " + target.map,
 		selectedNodeText: cellText(shown, " ") + "...",
 		subDestinationText: hasCell ? ">." + cellText(target, " ") : ">." + target.map
 	};
@@ -226683,7 +226867,7 @@ function arrivalCell(target) {
 function isAtCell(position, cell) {
 	return !!cell && Math.abs(position.x - cell.x) <= 1 && Math.abs(position.y - cell.y) <= 1;
 }
-var TARGET$3, SEARCH, MSI$20, ROUTE_RESULT, MAP_ONLY_CELL, ROUTE_SCALE, ELEMENT_MESSAGE, RACE_MESSAGE;
+var TARGET$3, SEARCH, MSI$21, ROUTE_RESULT, MAP_ONLY_CELL, ROUTE_SCALE, ELEMENT_MESSAGE, RACE_MESSAGE;
 var init_NavigationWindowModel = __esmMin((() => {
 	TARGET$3 = {
 		CELL: 0,
@@ -226697,7 +226881,7 @@ var init_NavigationWindowModel = __esmMin((() => {
 		NPC: 2,
 		MOB: 3
 	};
-	MSI$20 = {
+	MSI$21 = {
 		NAVI: 2221,
 		BOSS: 2230,
 		GOEXIT: 2239,
@@ -226728,26 +226912,26 @@ var init_NavigationWindowModel = __esmMin((() => {
 	MAP_ONLY_CELL = 1e3;
 	ROUTE_SCALE = 2.078125;
 	ELEMENT_MESSAGE = {
-		1: MSI$20.PROPERTY1,
-		2: MSI$20.PROPERTY1 + 1,
-		3: MSI$20.PROPERTY1 + 2,
-		4: MSI$20.PROPERTY1 + 3,
-		5: MSI$20.PROPERTY1 + 4,
-		6: MSI$20.PROPERTY1 + 5,
-		7: MSI$20.PROPERTY1 + 6,
-		8: MSI$20.PROPERTY1 + 7,
-		9: MSI$20.PROPERTY1 + 8
+		1: MSI$21.PROPERTY1,
+		2: MSI$21.PROPERTY1 + 1,
+		3: MSI$21.PROPERTY1 + 2,
+		4: MSI$21.PROPERTY1 + 3,
+		5: MSI$21.PROPERTY1 + 4,
+		6: MSI$21.PROPERTY1 + 5,
+		7: MSI$21.PROPERTY1 + 6,
+		8: MSI$21.PROPERTY1 + 7,
+		9: MSI$21.PROPERTY1 + 8
 	};
 	RACE_MESSAGE = {
-		1: MSI$20.RACE1,
-		2: MSI$20.RACE1 + 1,
-		3: MSI$20.RACE1 + 2,
-		4: MSI$20.RACE1 + 3,
-		5: MSI$20.RACE1 + 4,
-		6: MSI$20.RACE1 + 5,
-		7: MSI$20.RACE1 + 6,
-		8: MSI$20.RACE1 + 7,
-		9: MSI$20.RACE1 + 8
+		1: MSI$21.RACE1,
+		2: MSI$21.RACE1 + 1,
+		3: MSI$21.RACE1 + 2,
+		4: MSI$21.RACE1 + 3,
+		5: MSI$21.RACE1 + 4,
+		6: MSI$21.RACE1 + 5,
+		7: MSI$21.RACE1 + 6,
+		8: MSI$21.RACE1 + 7,
+		9: MSI$21.RACE1 + 8
 	};
 }));
 // src/UI/Components/Navigation/Navigation.js
@@ -227341,7 +227525,7 @@ function renderSearchView() {
 	const root = Navigation.getRoot && Navigation.getRoot();
 	if (!root) return;
 	const summary = root.querySelector(".summary");
-	summary.textContent = _searchText ? formatNumber$1(getWindowMessage(MSI$20.SEARCH_02, "Search result[%d]"), _paths.length) : getWindowMessage(MSI$20.SEARCH_01, "Search result");
+	summary.textContent = _searchText ? formatNumber$1(getWindowMessage(MSI$21.SEARCH_02, "Search result[%d]"), _paths.length) : getWindowMessage(MSI$21.SEARCH_01, "Search result");
 	fillNaviList(root.querySelector(".road-list"), routeGroupRows(_paths, _states), _selectedPath, (index) => {
 		selectRoute(index);
 	});
@@ -227527,10 +227711,10 @@ function initSearchType(root) {
 	const label = combo.querySelector(".combo-label");
 	const list = combo.querySelector(".combo-list");
 	const options = [
-		MSI$20.ALL,
-		MSI$20.MAP,
-		MSI$20.NPC,
-		MSI$20.MOB
+		MSI$21.ALL,
+		MSI$21.MAP,
+		MSI$21.NPC,
+		MSI$21.MOB
 	].map((id) => getWindowMessage(id));
 	list.textContent = "";
 	options.forEach((text, index) => {
@@ -227920,13 +228104,13 @@ function setSearchType(type) {
 	const root = Navigation.getRoot && Navigation.getRoot();
 	const label = root && root.querySelector(".search-type .combo-label");
 	if (label) label.textContent = getWindowMessage([
-		MSI$20.ALL,
-		MSI$20.MAP,
-		MSI$20.NPC,
-		MSI$20.MOB
+		MSI$21.ALL,
+		MSI$21.MAP,
+		MSI$21.NPC,
+		MSI$21.MOB
 	][type]) || "";
 }
-var PRIVATE_AIRSHIP_PACKETVER, Navigation, TRANSPARENT_PIXEL, NAV_WINDOW_WIDTH, NAV_WINDOW_HEIGHT, NAV_MINIMIZED_WIDTH, NAV_MINIMIZED_HEIGHT, NAV_CLAMP_MINIMIZED_WIDTH, DISPLAY, MSI_WINDOW, NAVI_ICON_FILES, _spritePreviewCache, SPRITE_BOX, SPRITE_INTERVAL, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y, SPRITE_2D_LIFT, _map, _ctx$1, _path, _pathUpdateLock, _pathFindingWorker, _mapData, _targetData, _finalTargetData, _pendingSameMapResult, _replayTarget, _selectedRoadIconIndex, _documentClickHandler, _isMinimized, _loadingMapName, _navigationFootstepOwnerAID, _navigationFootstepEffectID, _navigationFootstepKey, _navigationFootstepMap, _navigationFootstepMarkers, _lastPublishedNavigationRouteKey, _currentSegmentRequestKey, _pendingSegmentRequestKey, _navigationBacktrackRecalculateTick, _navigationBacktrackRecalculateThrottle, _displayMode, _searchType$1, _searchText, _naviInfos, _naviInfosKey, _states, _paths, _selectedPath, _selectedPathNode, _currentState, _routeCtx, _closePrompt, _allowServices, _interfaceImages, _previewMapImage, _previewMapName, WALK_NAV_LINK_TYPES, SERVICE_NAV_LINK_TYPES, Navigation_default;
+var PRIVATE_AIRSHIP_PACKETVER, Navigation, TRANSPARENT_PIXEL, NAV_WINDOW_WIDTH, NAV_WINDOW_HEIGHT, NAV_MINIMIZED_WIDTH, NAV_MINIMIZED_HEIGHT, NAV_CLAMP_MINIMIZED_WIDTH, DISPLAY, MSI_WINDOW, NAVI_ICON_FILES, _spritePreviewCache, SPRITE_BOX, SPRITE_INTERVAL, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y, SPRITE_2D_LIFT, _map, _ctx$3, _path, _pathUpdateLock, _pathFindingWorker, _mapData, _targetData, _finalTargetData, _pendingSameMapResult, _replayTarget, _selectedRoadIconIndex, _documentClickHandler, _isMinimized, _loadingMapName, _navigationFootstepOwnerAID, _navigationFootstepEffectID, _navigationFootstepKey, _navigationFootstepMap, _navigationFootstepMarkers, _lastPublishedNavigationRouteKey, _currentSegmentRequestKey, _pendingSegmentRequestKey, _navigationBacktrackRecalculateTick, _navigationBacktrackRecalculateThrottle, _displayMode, _searchType$1, _searchText, _naviInfos, _naviInfosKey, _states, _paths, _selectedPath, _selectedPathNode, _currentState, _routeCtx, _closePrompt, _allowServices, _interfaceImages, _previewMapImage, _previewMapName, WALK_NAV_LINK_TYPES, SERVICE_NAV_LINK_TYPES, Navigation_default;
 var init_Navigation = __esmMin((() => {
 	init_KeyEventHandler();
 	init_Renderer();
@@ -227993,7 +228177,7 @@ var init_Navigation = __esmMin((() => {
 	SPRITE_ORIGIN_Y = 260;
 	SPRITE_2D_LIFT = 17.5;
 	_map = createAsyncImage();
-	_ctx$1 = null;
+	_ctx$3 = null;
 	_path = [];
 	_pathUpdateLock = false;
 	_pathFindingWorker = null;
@@ -228054,7 +228238,7 @@ var init_Navigation = __esmMin((() => {
 		const mapCanvas = document.createElement("canvas");
 		mapCanvas.width = 266;
 		mapCanvas.height = 266;
-		_ctx$1 = mapCanvas.getContext("2d");
+		_ctx$3 = mapCanvas.getContext("2d");
 		root.querySelector(".map-display").appendChild(mapCanvas);
 		const routeCanvas = document.createElement("canvas");
 		routeCanvas.className = "route-overlay";
@@ -228062,7 +228246,7 @@ var init_Navigation = __esmMin((() => {
 		routeCanvas.height = NAV_WINDOW_HEIGHT;
 		_routeCtx = routeCanvas.getContext("2d");
 		root.querySelector(".route-view").appendChild(routeCanvas);
-		const title = getWindowMessage(MSI$20.NAVI, "Navigation");
+		const title = getWindowMessage(MSI$21.NAVI, "Navigation");
 		root.querySelector(".titlebar .title").textContent = title;
 		root.querySelector(".mini-title").textContent = title;
 		const bind = (selector, handler, tip) => {
@@ -228407,8 +228591,8 @@ var init_Navigation = __esmMin((() => {
 		if (_finalTargetData && !_finalTargetData.mapOnly && currentMap === _finalTargetData.map && isAtCell(currentPos, arrivalCell(_finalTargetData))) this.clear();
 		if (_path && _path.length > 1) updateWorldFootsteps();
 		if (_finalTargetData && !_pathUpdateLock) this.ensureNavigationSegment(currentMap, currentPos);
-		if (hostDisplay === "none" || _isMinimized || _displayMode !== DISPLAY.ROUTE || !_ctx$1) return;
-		drawMapTexture(_ctx$1, _map, 0, 0, 266);
+		if (hostDisplay === "none" || _isMinimized || _displayMode !== DISPLAY.ROUTE || !_ctx$3) return;
+		drawMapTexture(_ctx$3, _map, 0, 0, 266);
 		const ctx = _routeCtx;
 		ctx.clearRect(0, 0, NAV_WINDOW_WIDTH, NAV_WINDOW_HEIGHT);
 		const size = getNaviMapSize(currentMap);
@@ -228774,7 +228958,7 @@ var init_Navigation = __esmMin((() => {
 	Navigation.onClose = function onClose() {
 		if (_finalTargetData && _displayMode === DISPLAY.ROUTE) {
 			if (_closePrompt) return;
-			_closePrompt = UIManager.showPromptBox(getWindowMessage(MSI$20.GOEXIT, "Do you want to end navigation?"), "ok", "cancel", () => {
+			_closePrompt = UIManager.showPromptBox(getWindowMessage(MSI$21.GOEXIT, "Do you want to end navigation?"), "ok", "cancel", () => {
 				_closePrompt = null;
 				this.resetNavigationState({ keepSearch: true });
 				_displayMode = DISPLAY.SEARCH;
@@ -229868,7 +230052,7 @@ function onClose$7() {
 	hideTooltip();
 	WorldMap._host.style.display = "none";
 }
-var WorldMap, _preferences$43, _partyMembersByMap, _hoveredSection, _activeWorldMapData, _navigationRoute, _routeListenerAttached, _worldRouteIconURI, C_TITLEBARHEIGHT, C_BASEWIDTH, C_BASEHEIGHT, C_ASPECTX, C_ASPECTY, WorldMap_default;
+var WorldMap, _preferences$44, _partyMembersByMap, _hoveredSection, _activeWorldMapData, _navigationRoute, _routeListenerAttached, _worldRouteIconURI, C_TITLEBARHEIGHT, C_BASEWIDTH, C_BASEHEIGHT, C_ASPECTX, C_ASPECTY, WorldMap_default;
 var init_WorldMap = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -229891,7 +230075,7 @@ var init_WorldMap = __esmMin((() => {
 	WorldMap = new GUIComponent("WorldMap", WorldMap_default$1);
 	WorldMap.responsiveMode = "fixed";
 	WorldMap.render = () => WorldMap_default$2;
-	_preferences$43 = Preferences.get("WorldMap", {
+	_preferences$44 = Preferences.get("WorldMap", {
 		x: 0,
 		y: 0,
 		width: window.innerWidth,
@@ -229939,7 +230123,7 @@ var init_WorldMap = __esmMin((() => {
 			document.addEventListener("roBrowserNavigationRouteChanged", onNavigationRouteChanged);
 			_routeListenerAttached = true;
 		}
-		if (!_preferences$43.show) this._host.style.display = "none";
+		if (!_preferences$44.show) this._host.style.display = "none";
 		this.settings = {
 			episode: 98,
 			add: [],
@@ -229969,12 +230153,12 @@ var init_WorldMap = __esmMin((() => {
 		_navigationRoute = null;
 		clearWorldMapServiceState();
 		hideTooltip();
-		_preferences$43.show = this._host.style.display !== "none";
-		_preferences$43.y = 0;
-		_preferences$43.x = 0;
-		_preferences$43.width = 0;
-		_preferences$43.height = 0;
-		_preferences$43.save();
+		_preferences$44.show = this._host.style.display !== "none";
+		_preferences$44.y = 0;
+		_preferences$44.x = 0;
+		_preferences$44.width = 0;
+		_preferences$44.height = 0;
+		_preferences$44.save();
 	};
 	/**
 	* Show/Hide UI
@@ -230716,7 +230900,7 @@ function initResizable(instance) {
 		window.addEventListener("mouseup", stopResize);
 	});
 }
-var WhisperBox, _preferences$42;
+var WhisperBox, _preferences$43;
 var init_WhisperBox = __esmMin((() => {
 	init_DBManager();
 	init_UIManager();
@@ -230755,7 +230939,7 @@ var init_WhisperBox = __esmMin((() => {
 		open1to1Friend: true,
 		alarm1to1: true
 	}, 1);
-	_preferences$42 = WhisperBox.preferences;
+	_preferences$43 = WhisperBox.preferences;
 	WhisperBox.mouseMode = GUIComponent.MouseMode.STOP;
 	WhisperBox.captureKeyEvents = true;
 	/**
@@ -230788,7 +230972,7 @@ var init_WhisperBox = __esmMin((() => {
 			this.instances[nickname].focus();
 			return this.instances[nickname];
 		}
-		if (_preferences$42.alarm1to1 && bHasMessage) SoundManager.play("¹öÆ°¼Ò¸®.wav");
+		if (_preferences$43.alarm1to1 && bHasMessage) SoundManager.play("¹öÆ°¼Ò¸®.wav");
 		const instance = this.clone(nickname);
 		instance.nickname = nickname;
 		instance.name = `WhisperBox:${nickname}`;
@@ -230886,8 +231070,8 @@ var init_WhisperBox = __esmMin((() => {
 		initResizable(instance);
 		const offset = this._spawnCounter % 10 * 20;
 		this._spawnCounter++;
-		instance._host.style.top = `${Math.min(Math.max(0, _preferences$42.y + offset), Renderer.height - 156)}px`;
-		instance._host.style.left = `${Math.min(Math.max(0, _preferences$42.x + offset), Renderer.width - 280)}px`;
+		instance._host.style.top = `${Math.min(Math.max(0, _preferences$43.y + offset), Renderer.height - 156)}px`;
+		instance._host.style.left = `${Math.min(Math.max(0, _preferences$43.x + offset), Renderer.width - 280)}px`;
 		this.instances[nickname] = instance;
 		return instance;
 	};
@@ -231472,6 +231656,7 @@ function intersectEntity(entity) {
 	}
 	if (!(target & _flag) && !KEYS.SHIFT && !Controls_default.noshift && !SkillTargetSelection.checkMapState(entity)) return;
 	if (_flag === SkillTargetSelection.TYPE.PET) {
+		if (entity.GID === SessionStorage_default.petId || entity.objecttype === Entity.TYPE_PC) return;
 		SkillTargetSelection.onPetSelected(entity.GID);
 		return;
 	}
@@ -231693,9 +231878,9 @@ function onClickClose$2(e) {
 	e.stopImmediatePropagation();
 	Rodex.openType = 0;
 	Rodex.closeRodexBox();
-	_preferences$41.y = parseInt(Rodex._host.style.top, 10);
-	_preferences$41.x = parseInt(Rodex._host.style.left, 10);
-	_preferences$41.save();
+	_preferences$42.y = parseInt(Rodex._host.style.top, 10);
+	_preferences$42.x = parseInt(Rodex._host.style.left, 10);
+	_preferences$42.save();
 	Rodex._host.style.display = "none";
 }
 function onClickRefresh(e) {
@@ -231791,7 +231976,7 @@ function onClickReplyMail(e) {
 	const sender = e.currentTarget.getAttribute("sender");
 	Rodex.requestOpenWriteRodex(sender);
 }
-var Rodex, _preferences$41, Rodex_default;
+var Rodex, _preferences$42, Rodex_default;
 var init_Rodex$1 = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -231835,7 +232020,7 @@ var init_Rodex$1 = __esmMin((() => {
 		6: "basic_interface/rodexsystem/renewal/icon_zeny_n_item.bmp",
 		12: "basic_interface/rodexsystem/renewal/icon_zeny_n_item.bmp"
 	};
-	_preferences$41 = Preferences.get("Rodex", {
+	_preferences$42 = Preferences.get("Rodex", {
 		x: 350,
 		y: 350,
 		show: false
@@ -231867,8 +232052,8 @@ var init_Rodex$1 = __esmMin((() => {
 	*/
 	Rodex.onAppend = function OnAppend() {
 		const root = _root$21();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$41.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$41.x), Renderer.width - this._host.offsetWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$42.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$42.x), Renderer.width - this._host.offsetWidth)}px`;
 		root.querySelector(".search").value = "";
 		Rodex.openType = 0;
 		root.querySelectorAll(".nav-item.active").forEach((el) => el.classList.remove("active"));
@@ -231881,10 +232066,10 @@ var init_Rodex$1 = __esmMin((() => {
 	*/
 	Rodex.onRemove = function OnRemove() {
 		this.list.length = 0;
-		_preferences$41.show = this._host.style.display !== "none";
-		_preferences$41.y = parseInt(this._host.style.top, 10);
-		_preferences$41.x = parseInt(this._host.style.left, 10);
-		_preferences$41.save();
+		_preferences$42.show = this._host.style.display !== "none";
+		_preferences$42.y = parseInt(this._host.style.top, 10);
+		_preferences$42.x = parseInt(this._host.style.left, 10);
+		_preferences$42.save();
 		Rodex.openType = 0;
 	};
 	/**
@@ -231987,12 +232172,25 @@ var init_Rodex$1 = __esmMin((() => {
 		if (this.__active && this._host.style.display !== "none") {
 			Rodex.closeRodexBox();
 			this._host.style.display = "none";
-		} else {
-			Rodex.openRodexBox();
-			Rodex.append();
-			this._host.style.display = "";
-			this.focus();
+		} else Rodex.open();
+	};
+	/**
+	* Open the mailbox (the toggle, the new-mail icon); already open, it asks again
+	*
+	* @return {boolean} whether it opened
+	*/
+	Rodex.open = function open() {
+		const isOpen = this.__active && this._host && this._host.style.display !== "none";
+		const RuneSystem = UIManager.components.RuneSystem;
+		if (!isOpen && RuneSystem && RuneSystem.__active) {
+			ChatBox_default.addText(DB.getClientMessage("MSI_RUNESYSTEM_DURING_CANNOT_OPEN_RODEX", 4054, ""), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			return false;
 		}
+		Rodex.openRodexBox();
+		Rodex.append();
+		this._host.style.display = "";
+		this.focus();
+		return true;
 	};
 	Rodex.onKeyDown = function onKeyDown(event) {
 		if ((event.which === KEYS.ESCAPE || event.key === "Escape") && this._host && this._host.style.display !== "none") this.toggle();
@@ -232528,18 +232726,18 @@ function onDrop$12(event) {
 			Mail.parseMailWinopen(1);
 			if (data.from == "Inventory") InventoryController.removeItem(item.index, parseInt(count, 10));
 			Mail.parseMailSetattach(item.index, parseInt(count, 10));
-			_preferences$40.item_add_email = item;
-			_preferences$40.item_add_email.count = parseInt(count, 10);
-			_preferences$40.save();
+			_preferences$41.item_add_email = item;
+			_preferences$41.item_add_email.count = parseInt(count, 10);
+			_preferences$41.save();
 		};
 		return;
 	}
 	if (data.from == "Inventory") InventoryController.removeItem(item.index, 1);
 	Mail.parseMailWinopen(1);
 	Mail.parseMailSetattach(item.index, 1);
-	_preferences$40.item_add_email = item;
-	_preferences$40.item_add_email.count = 1;
-	_preferences$40.save();
+	_preferences$41.item_add_email = item;
+	_preferences$41.item_add_email.count = 1;
+	_preferences$41.save();
 }
 /**
 * Show item name when mouse is over
@@ -232651,7 +232849,7 @@ function onDropText$2(event) {
 function sleep(time) {
 	return new Promise((resolve) => setTimeout(resolve, time));
 }
-var Mail, _preferences$40, Mail_default;
+var Mail, _preferences$41, Mail_default;
 var init_Mail$1 = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -232682,7 +232880,7 @@ var init_Mail$1 = __esmMin((() => {
 	* know which page is current
 	*/
 	Mail.page = 0;
-	_preferences$40 = Preferences.get("Mail", {
+	_preferences$41 = Preferences.get("Mail", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -232760,8 +232958,8 @@ var init_Mail$1 = __esmMin((() => {
 		onWindowMailbox();
 		const hostHeight = this._host.offsetHeight || 0;
 		const hostWidth = this._host.offsetWidth || 0;
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$40.y), Renderer.height - hostHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$40.x), Renderer.width - hostWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$41.y), Renderer.height - hostHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$41.x), Renderer.width - hostWidth)}px`;
 		this.draggable(".titlebar");
 	};
 	/**
@@ -232769,7 +232967,7 @@ var init_Mail$1 = __esmMin((() => {
 	*/
 	Mail.addItemSub = function AddItemSub(Index) {
 		const root = _root$19();
-		const item = _preferences$40.item_add_email;
+		const item = _preferences$41.item_add_email;
 		if (item.index !== Index) return false;
 		if (item.WearState && item.type !== ItemType_default.AMMO && item.type !== ItemType_default.CARD) return false;
 		const it = DB.getItemInfo(item.ITID);
@@ -232804,15 +233002,15 @@ var init_Mail$1 = __esmMin((() => {
 	*/
 	Mail.onRemove = function OnRemove() {
 		this.list.length = 0;
-		_preferences$40.show = this._host.style.display !== "none";
-		_preferences$40.reduce = false;
-		_preferences$40.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$40.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$40.magnet_top = this.magnet.TOP;
-		_preferences$40.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$40.magnet_left = this.magnet.LEFT;
-		_preferences$40.magnet_right = this.magnet.RIGHT;
-		_preferences$40.save();
+		_preferences$41.show = this._host.style.display !== "none";
+		_preferences$41.reduce = false;
+		_preferences$41.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$41.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$41.magnet_top = this.magnet.TOP;
+		_preferences$41.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$41.magnet_left = this.magnet.LEFT;
+		_preferences$41.magnet_right = this.magnet.RIGHT;
+		_preferences$41.save();
 	};
 	/**
 	* Extend Mail window size
@@ -232862,7 +233060,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Search in a list for an item by its index
 	*/
 	Mail.getItemByIndex = function getItemByIndex(index) {
-		const list = _preferences$40.item_add_email;
+		const list = _preferences$41.item_add_email;
 		if (list.index == index) return list;
 		return null;
 	};
@@ -233134,12 +233332,12 @@ var init_AgencyService = __esmMin((() => {
 * @param {function} callback
 */
 function loadImage$2(path, callback) {
-	if (_images$4[path]) {
-		callback(_images$4[path]);
+	if (_images$5[path]) {
+		callback(_images$5[path]);
 		return;
 	}
 	Client.loadFile(DB.INTERFACE_PATH + path, (url) => {
-		_images$4[path] = url;
+		_images$5[path] = url;
 		callback(url);
 	});
 }
@@ -233156,9 +233354,9 @@ function paintImage(element, path) {
 		if (element.dataset.image === path) element.style.backgroundImage = `url(${url})`;
 	});
 }
-function textWidth$1(text, size = 12) {
-	_canvas.font = `${size}px Arial`;
-	return Math.ceil(_canvas.measureText(text).width);
+function textWidth$2(text, size = 12) {
+	_canvas$1.font = `${size}px Arial`;
+	return Math.ceil(_canvas$1.measureText(text).width);
 }
 /**
 * The client's messages, unescaped as it draws them (\' in the table)
@@ -233167,7 +233365,7 @@ function textWidth$1(text, size = 12) {
 * @param {string} [fallback]
 * @return {string}
 */
-function message$3(id, fallback) {
+function message$4(id, fallback) {
 	return DB.getMessage(id, fallback).replace(/\\'/g, "'");
 }
 /**
@@ -233220,7 +233418,7 @@ function stateButton(element, paint, onClick) {
 * @param {function} onClick
 * @return {object} see stateButton, plus setImages(images)
 */
-function bitmapButton(element, images, onClick) {
+function bitmapButton$1(element, images, onClick) {
 	let current = images;
 	const button = stateButton(element, (state) => paintImage(element, current[state] || current.normal), onClick);
 	button.setImages = (next) => {
@@ -233256,7 +233454,7 @@ function agencyImages(name, normal = name) {
 */
 function basicButton(element, label, width, onClick) {
 	element.querySelector(".label").textContent = label;
-	element.style.width = `${width || textWidth$1(label) + 10}px`;
+	element.style.width = `${width || textWidth$2(label) + 10}px`;
 	const face = element.querySelector(".face");
 	return stateButton(element, (state) => {
 		const parts = [
@@ -233299,12 +233497,12 @@ function jobSlot(element, role, selected) {
 		down: roleImage(role, !on),
 		disabled: roleImage(role, on)
 	});
-	const button = bitmapButton(element, images(), () => {
+	const button = bitmapButton$1(element, images(), () => {
 		on = !on;
 		button.setImages(images());
 	});
 	element.title = "";
-	element.dataset.tooltip = message$3(role.msg);
+	element.dataset.tooltip = message$4(role.msg);
 	return {
 		selected: () => on,
 		setSelected(value) {
@@ -233320,7 +233518,7 @@ function jobSlot(element, role, selected) {
 * @return {string}
 */
 function purposeName(type) {
-	return PURPOSES[type] ? message$3(PURPOSES[type]) : "";
+	return PURPOSES[type] ? message$4(PURPOSES[type]) : "";
 }
 /**
 * UIComboBoxDef2Wnd: the chosen purpose, btn_dropdown at its right, and the
@@ -233339,7 +233537,7 @@ function comboBox(element, onSelect) {
 	PURPOSES.forEach((msg, index) => {
 		const option = document.createElement("div");
 		option.className = "option";
-		option.textContent = message$3(msg);
+		option.textContent = message$4(msg);
 		option.addEventListener("mousedown", (event) => event.stopPropagation());
 		option.addEventListener("mouseup", (event) => {
 			if (event.button === 0) {
@@ -233349,7 +233547,7 @@ function comboBox(element, onSelect) {
 		});
 		options.appendChild(option);
 	});
-	bitmapButton(arrow, {
+	bitmapButton$1(arrow, {
 		normal: `${AGENCY_PATH}btn_dropdown_out.bmp`,
 		hover: `${AGENCY_PATH}btn_dropdown_over.bmp`,
 		down: `${AGENCY_PATH}btn_dropdown_press.bmp`
@@ -233357,7 +233555,7 @@ function comboBox(element, onSelect) {
 	const combo = {
 		select(index) {
 			selected = index;
-			label.textContent = message$3(PURPOSES[index]);
+			label.textContent = message$4(PURPOSES[index]);
 			element.classList.remove("open");
 			options.querySelectorAll(".option").forEach((option, i) => option.classList.toggle("selected", i === index));
 		},
@@ -233443,19 +233641,19 @@ function wrapText(text, width) {
 */
 function fillWarning(element) {
 	element.textContent = "";
-	wrapText(message$3(3370), 40).forEach((line) => {
+	wrapText(message$4(3370), 40).forEach((line) => {
 		const div = document.createElement("div");
 		div.textContent = line;
 		element.appendChild(div);
 	});
 }
-var AGENCY_PATH, _images$4, _canvas, BASIC_FACES, ROLES, PURPOSES;
+var AGENCY_PATH, _images$5, _canvas$1, BASIC_FACES, ROLES, PURPOSES;
 var init_AgencyWidgets = __esmMin((() => {
 	init_DBManager();
 	init_Client();
 	AGENCY_PATH = "uiadventureragency/";
-	_images$4 = {};
-	_canvas = document.createElement("canvas").getContext("2d");
+	_images$5 = {};
+	_canvas$1 = document.createElement("canvas").getContext("2d");
 	BASIC_FACES = {
 		normal: "out",
 		hover: "over",
@@ -233521,7 +233719,7 @@ function resetButton(element) {
 	element.replaceWith(copy);
 	return copy;
 }
-var MSI$19, AgencyRegister, _controls$1, _position$6, AgencyRegister_default;
+var MSI$20, AgencyRegister, _controls$1, _position$6, AgencyRegister_default;
 var init_AgencyRegister = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -233534,7 +233732,7 @@ var init_AgencyRegister = __esmMin((() => {
 	init_AgencyRegister$2();
 	init_AgencyCommon();
 	init_AgencyRegister$1();
-	MSI$19 = {
+	MSI$20 = {
 		LEVEL: 408,
 		JOB: 504,
 		REGISTER_ADVENTURER_AGENCY: 3356,
@@ -233556,14 +233754,14 @@ var init_AgencyRegister = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyRegister");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$19.REGISTER_ADVENTURER_AGENCY);
+		root.querySelector(".title").textContent = message$4(MSI$20.REGISTER_ADVENTURER_AGENCY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$3(MSI$19.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$3(MSI$19.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$3(MSI$19.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$3(MSI$19.JOB);
-		root.querySelector(".memoLabel").textContent = message$3(MSI$19.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$4(MSI$20.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$4(MSI$20.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$4(MSI$20.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$4(MSI$20.JOB);
+		root.querySelector(".memoLabel").textContent = message$4(MSI$20.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll("input").forEach((input) => {
 			input.addEventListener("mousedown", (event) => event.stopPropagation());
@@ -233576,7 +233774,7 @@ var init_AgencyRegister = __esmMin((() => {
 		});
 		const roles = ROLES.map((role, index) => jobSlot(root.querySelector(`.role[data-role="${index}"]`), role, true));
 		const types = comboBox(root.querySelector(".types"), () => {});
-		bitmapButton(root.querySelector(".closebutton"), {
+		bitmapButton$1(root.querySelector(".closebutton"), {
 			normal: "basic_interface/btn_close.bmp",
 			hover: "basic_interface/btn_close_a.bmp",
 			down: "basic_interface/btn_close_b.bmp"
@@ -233609,7 +233807,7 @@ var init_AgencyRegister = __esmMin((() => {
 		_controls$1.types.select(0);
 		_controls$1.roles.forEach((role) => role.setSelected(true));
 		const registered = AgencyService.registered;
-		this.button = basicButton(resetButton(root.querySelector(".register")), message$3(registered ? MSI$19.ADVEN_REWRITE : MSI$19.ADVEN_REGISTER), null, () => this.submit());
+		this.button = basicButton(resetButton(root.querySelector(".register")), message$4(registered ? MSI$20.ADVEN_REWRITE : MSI$20.ADVEN_REGISTER), null, () => this.submit());
 		if (info) {
 			_controls$1.roles.forEach((role, index) => role.setSelected(info[ROLES[index].key]));
 			root.querySelector(".minimum").value = String(info.minimumLevel);
@@ -233626,7 +233824,7 @@ var init_AgencyRegister = __esmMin((() => {
 	AgencyRegister.submit = function submit() {
 		const root = this.getRoot();
 		if (!(SessionStorage_default.hasParty && SessionStorage_default.isPartyLeader)) {
-			ChatBox_default.addText(message$3(MSI$19.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$4(MSI$20.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			this.remove();
 			return;
 		}
@@ -233636,7 +233834,7 @@ var init_AgencyRegister = __esmMin((() => {
 		if (!isDigits(minimum.value)) minimum.value = low;
 		if (!isDigits(maximum.value)) maximum.value = high;
 		if (Number(minimum.value) > Number(maximum.value)) {
-			ChatBox_default.addText(message$3(MSI$19.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$4(MSI$20.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			return;
 		}
 		const info = {
@@ -233652,10 +233850,10 @@ var init_AgencyRegister = __esmMin((() => {
 		};
 		AgencyService.requestRegistration(info).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$3(MSI$19.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$4(MSI$20.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$3(MSI$19.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$4(MSI$20.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			const board = UIManager.getComponent("AdventurerAgency");
 			if (board.__active) board.refresh();
 			else board.open();
@@ -233696,7 +233894,7 @@ var init_AgencyApply$1 = __esmMin((() => {
 	AgencyApply_default$1 = "/*\r\n * UIApplyForPartyWnd: 220x190 on bg_agency_register, drawn by Paint.\r\n */\r\n#AgencyApply {\r\n	width: 220px;\r\n	height: 190px;\r\n}\r\n\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .leader {\r\n	top: 25px;\r\n}\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .levels {\r\n	top: 49px;\r\n}\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .purpose {\r\n	top: 73px;\r\n}\r\n#AgencyApply .jobLabel {\r\n	top: 97px;\r\n}\r\n#AgencyApply .memoLabel,\r\n#AgencyApply .memo {\r\n	top: 121px;\r\n}\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .jobLabel,\r\n#AgencyApply .memoLabel {\r\n	left: 10px;\r\n	width: 48px;\r\n}\r\n#AgencyApply .leader {\r\n	left: 60px;\r\n	width: 119px;\r\n}\r\n#AgencyApply .levels,\r\n#AgencyApply .purpose,\r\n#AgencyApply .memo {\r\n	left: 60px;\r\n	width: 156px;\r\n}\r\n#AgencyApply .role {\r\n	top: 95px;\r\n}\r\n#AgencyApply .role[data-role='0'] {\r\n	left: 60px;\r\n}\r\n#AgencyApply .role[data-role='1'] {\r\n	left: 78px;\r\n}\r\n#AgencyApply .role[data-role='2'] {\r\n	left: 96px;\r\n}\r\n#AgencyApply .role[data-role='3'] {\r\n	left: 114px;\r\n}\r\n\r\n#AgencyApply .basic {\r\n	top: 165px;\r\n}\r\n#AgencyApply .whisper {\r\n	left: 51px;\r\n}\r\n#AgencyApply .join {\r\n	left: 108px;\r\n}\r\n#AgencyApply .closebutton {\r\n	left: 173px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyApply.js
-var MSI$18, AgencyApply, _info, _position$5, AgencyApply_default;
+var MSI$19, AgencyApply, _info, _position$5, AgencyApply_default;
 var init_AgencyApply = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -233712,7 +233910,7 @@ var init_AgencyApply = __esmMin((() => {
 	init_AgencyApply$2();
 	init_AgencyCommon();
 	init_AgencyApply$1();
-	MSI$18 = {
+	MSI$19 = {
 		YOU_ARE_ALREADY_IN_PARTY: 79,
 		LEVEL: 408,
 		JOB: 504,
@@ -233734,23 +233932,23 @@ var init_AgencyApply = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyApply");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$18.ADVEN_JOIN_PARTY);
+		root.querySelector(".title").textContent = message$4(MSI$19.ADVEN_JOIN_PARTY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$3(MSI$18.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$3(MSI$18.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$3(MSI$18.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$3(MSI$18.JOB);
-		root.querySelector(".memoLabel").textContent = message$3(MSI$18.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$4(MSI$19.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$4(MSI$19.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$4(MSI$19.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$4(MSI$19.JOB);
+		root.querySelector(".memoLabel").textContent = message$4(MSI$19.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll(".role").forEach((element, index) => {
-			element.dataset.tooltip = message$3(ROLES[index].msg);
+			element.dataset.tooltip = message$4(ROLES[index].msg);
 		});
-		basicButton(root.querySelector(".whisper"), message$3(MSI$18.CHAT_WITH_PARTYMASTER), null, () => {
+		basicButton(root.querySelector(".whisper"), message$4(MSI$19.CHAT_WITH_PARTYMASTER), null, () => {
 			if (_info) WhisperBox.show(_info.characterName);
 		});
-		basicButton(root.querySelector(".join"), message$3(MSI$18.ASK_JOIN), null, () => this.join());
-		basicButton(root.querySelector(".closebutton"), message$3(MSI$18.CLOSE), null, () => this.remove());
+		basicButton(root.querySelector(".join"), message$4(MSI$19.ASK_JOIN), null, () => this.join());
+		basicButton(root.querySelector(".closebutton"), message$4(MSI$19.CLOSE), null, () => this.remove());
 		tooltips(frame, root.querySelector(".overlay"));
 	};
 	/**
@@ -233793,19 +233991,19 @@ var init_AgencyApply = __esmMin((() => {
 	*/
 	AgencyApply.join = function join() {
 		if (!_info) return;
-		const error = (id) => ChatBox_default.addText(message$3(id), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+		const error = (id) => ChatBox_default.addText(message$4(id), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 		AgencyService.requestInfo(_info.accountId).then((info) => {
 			if (info === void 0) return;
 			if (info === null) {
-				error(MSI$18.NO_PARTY_FOUND);
+				error(MSI$19.NO_PARTY_FOUND);
 				this.remove();
 				return;
 			}
 			UIManager.getComponent("AdventurerAgency").updateListing(info);
 			if (this.__active) this.setInfo(info);
 			const level = SessionStorage_default.Entity && SessionStorage_default.Entity.clevel || 1;
-			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$18.CANNOT_APPLY_LEVEL);
-			else if (SessionStorage_default.hasParty) error(MSI$18.YOU_ARE_ALREADY_IN_PARTY);
+			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$19.CANNOT_APPLY_LEVEL);
+			else if (SessionStorage_default.hasParty) error(MSI$19.YOU_ARE_ALREADY_IN_PARTY);
 			else {
 				const pkt = new PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN();
 				pkt.CID = info.characterId;
@@ -233941,7 +234139,7 @@ function fillRow(row, info) {
 	text("note", info.memo);
 	row.repaint();
 }
-var MSI$17, WIDTH$11, HEIGHT$18, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$2, _own, _controls, _position$4, AdventurerAgency_default;
+var MSI$18, WIDTH$14, HEIGHT$21, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$2, _own, _controls, _position$4, AdventurerAgency_default;
 var init_AdventurerAgency = __esmMin((() => {
 	init_SessionStorage();
 	init_Renderer();
@@ -233958,7 +234156,7 @@ var init_AdventurerAgency = __esmMin((() => {
 	init_AdventurerAgency$2();
 	init_AgencyCommon();
 	init_AdventurerAgency$1();
-	MSI$17 = {
+	MSI$18 = {
 		PARTY_RECRUIT_ERROR: 2047,
 		CLOSE: 3045,
 		ADVEN_SEARCH: 3366,
@@ -233969,8 +234167,8 @@ var init_AdventurerAgency = __esmMin((() => {
 		ADVENTURER_AGENCY_LIST: 3504,
 		ADVENTURER_AGENCY_RECRUIT_STOP_FAILED: 3507
 	};
-	WIDTH$11 = 480;
-	HEIGHT$18 = 340;
+	WIDTH$14 = 480;
+	HEIGHT$21 = 340;
 	ROWS$3 = 10;
 	AdventurerAgency = new GUIComponent("AdventurerAgency", AgencyCommon_default + AdventurerAgency_default$1);
 	AdventurerAgency.render = () => AdventurerAgency_default$2;
@@ -233986,7 +234184,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AdventurerAgency");
 		paintImage(frame, `${AGENCY_PATH}bg_agencylist.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$17.ADVENTURER_AGENCY_LIST);
+		root.querySelector(".title").textContent = message$4(MSI$18.ADVENTURER_AGENCY_LIST);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
 		root.querySelectorAll("input").forEach((input) => {
@@ -233997,16 +234195,16 @@ var init_AdventurerAgency = __esmMin((() => {
 				if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) this.search(false);
 			});
 		});
-		root.querySelector(".memo").placeholder = message$3(MSI$17.INPUT_SEARCH_TEXT);
+		root.querySelector(".memo").placeholder = message$4(MSI$18.INPUT_SEARCH_TEXT);
 		const roles = ROLES.map((role, index) => jobSlot(root.querySelector(`.role[data-role="${index}"]`), role, false));
 		const types = comboBox(root.querySelector(".types"), () => {});
 		const search = root.querySelector(".search");
-		search.querySelector(".label").textContent = message$3(MSI$17.ADVEN_SEARCH);
-		bitmapButton(search, agencyImages("btn_search"), () => this.search(false));
+		search.querySelector(".label").textContent = message$4(MSI$18.ADVEN_SEARCH);
+		bitmapButton$1(search, agencyImages("btn_search"), () => this.search(false));
 		const reset = root.querySelector(".reset");
-		reset.querySelector(".label").textContent = message$3(MSI$17.ADVEN_RESET);
-		bitmapButton(reset, agencyImages("btn_initialize", "btn_initialize"), () => this.resetSearch());
-		const refresh = bitmapButton(root.querySelector(".refresh"), agencyImages("btn_refresh"), () => {
+		reset.querySelector(".label").textContent = message$4(MSI$18.ADVEN_RESET);
+		bitmapButton$1(reset, agencyImages("btn_initialize", "btn_initialize"), () => this.resetSearch());
+		const refresh = bitmapButton$1(root.querySelector(".refresh"), agencyImages("btn_refresh"), () => {
 			_page$3 = 1;
 			_searching$1 = false;
 			_filter = null;
@@ -234016,12 +234214,12 @@ var init_AdventurerAgency = __esmMin((() => {
 			normal: `${AGENCY_PATH}btn_list_${name}.bmp`,
 			disabled: `${AGENCY_PATH}btn_list_${name}_disable.bmp`
 		});
-		const previous = bitmapButton(root.querySelector(".previous"), arrow("left"), () => {
+		const previous = bitmapButton$1(root.querySelector(".previous"), arrow("left"), () => {
 			_page$3 -= 1;
 			if (_searching$1) this.search(true);
 			else this.loadPage(_page$3);
 		});
-		const next = bitmapButton(root.querySelector(".next"), arrow("right"), () => {
+		const next = bitmapButton$1(root.querySelector(".next"), arrow("right"), () => {
 			_page$3 += 1;
 			previous.setDisabled(true);
 			next.setDisabled(true);
@@ -234029,7 +234227,7 @@ var init_AdventurerAgency = __esmMin((() => {
 			else this.loadPage(_page$3);
 		});
 		const recruitElement = root.querySelector(".recruit");
-		const recruit = bitmapButton(recruitElement, agencyImages("btn_recruit", "btn_recruit_normal"), () => this.openRegister(null));
+		const recruit = bitmapButton$1(recruitElement, agencyImages("btn_recruit", "btn_recruit_normal"), () => this.openRegister(null));
 		const rowsElement = root.querySelector(".rows");
 		rowsElement.textContent = "";
 		for (let i = 0; i < ROWS$3; i++) {
@@ -234045,9 +234243,9 @@ var init_AdventurerAgency = __esmMin((() => {
 			down: `${AGENCY_PATH}btn_recruiting_press.bmp`,
 			disabled: `${AGENCY_PATH}btn_recruiting_disable.bmp`
 		}, () => _own, (info) => this.openRegister(info));
-		basicButton(root.querySelector(".closebutton"), message$3(MSI$17.CLOSE), 42, () => this.remove());
+		basicButton(root.querySelector(".closebutton"), message$4(MSI$18.CLOSE), 42, () => this.remove());
 		const stopElement = root.querySelector(".stop");
-		const stop = basicButton(stopElement, message$3(MSI$17.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
+		const stop = basicButton(stopElement, message$4(MSI$18.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
 		stopElement.style.right = `57px`;
 		tooltips(frame, root.querySelector(".overlay"));
 		_controls = {
@@ -234078,8 +234276,8 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (this.__active) return;
 		this.append();
 		const position = _position$4 || {
-			left: Math.floor((Renderer.width - WIDTH$11) / 2),
-			top: Math.floor((Renderer.height - HEIGHT$18) / 2)
+			left: Math.floor((Renderer.width - WIDTH$14) / 2),
+			top: Math.floor((Renderer.height - HEIGHT$21) / 2)
 		};
 		this.ui.css(position);
 		this._fixPositionOverflow();
@@ -234197,14 +234395,14 @@ var init_AdventurerAgency = __esmMin((() => {
 	AdventurerAgency.updatePageText = function updatePageText() {
 		const root = this.getRoot();
 		const text = `${_page$3} / ${_totalPages}`;
-		const width = textWidth$1(text);
+		const width = textWidth$2(text);
 		const half = Math.floor(width / 2);
 		const page = root.querySelector(".page");
 		page.textContent = text;
-		page.style.left = `${WIDTH$11 / 2 - half}px`;
+		page.style.left = `${WIDTH$14 / 2 - half}px`;
 		page.style.width = `${width + 1}px`;
-		root.querySelector(".previous").style.left = `${WIDTH$11 / 2 - 16 - half - 3}px`;
-		root.querySelector(".next").style.left = `${WIDTH$11 / 2 + half + 3}px`;
+		root.querySelector(".previous").style.left = `${WIDTH$14 / 2 - 16 - half - 3}px`;
+		root.querySelector(".next").style.left = `${WIDTH$14 / 2 + half + 3}px`;
 	};
 	/**
 	* Registration: a leader sees the party's listing and Cancel Recruitment
@@ -234231,7 +234429,7 @@ var init_AdventurerAgency = __esmMin((() => {
 			show(stopElement, registered);
 			stop.setDisabled(!registered);
 		} else {
-			recruitElement.dataset.tooltip = message$3(MSI$17.PARTY_RECRUIT_ERROR);
+			recruitElement.dataset.tooltip = message$4(MSI$18.PARTY_RECRUIT_ERROR);
 			show(ownElement, false);
 			show(recruitElement, true);
 			recruit.setDisabled(true);
@@ -234280,10 +234478,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (!AgencyService.registered) return;
 		AgencyService.requestStop(SessionStorage_default.AID).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$3(MSI$17.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$4(MSI$18.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$3(MSI$17.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$4(MSI$18.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			if (this.__active) {
 				_controls.stop.setDisabled(true);
 				this.refresh();
@@ -236132,7 +236330,7 @@ function msg$5([name, id], defaultText) {
 * @return {string}
 */
 function formatDelay(ms) {
-	return formatDecimal(ms / 1e3, 3, true) + msg$5(MSI$16.SECOND, " sec");
+	return formatDecimal(ms / 1e3, 3, true) + msg$5(MSI$17.SECOND, " sec");
 }
 /**
 * The skill's name: the first line of its description, as the client takes it
@@ -236144,7 +236342,7 @@ function formatDelay(ms) {
 function skillTitle(skillId) {
 	return (String(DB.getSkillDescription(skillId) || "").split(/\r?\n/)[0] || "").replace(/\^[0-9a-fA-F]{6}/g, "").trim() || DB.getSkillName(skillId) || "";
 }
-var MSI$16, LIST_TOP, ROW_HEIGHT$2, SkillDelayInfo, SkillDelayInfo_default;
+var MSI$17, LIST_TOP, ROW_HEIGHT$2, SkillDelayInfo, SkillDelayInfo_default;
 var init_SkillDelayInfo = __esmMin((() => {
 	init_DBManager();
 	init_SkillConst();
@@ -236158,7 +236356,7 @@ var init_SkillDelayInfo = __esmMin((() => {
 	init_Elements();
 	init_SkillDelayInfo$2();
 	init_SkillDelayInfo$1();
-	MSI$16 = {
+	MSI$17 = {
 		SECOND: ["MSI_SECOND", 1808],
 		DISABLE_FIXEDCASTING_REDUCTION: ["MSI_SKILL_DELAY_FLAG_DISABLE_FIXEDCASTING_REDUCTION", 4329],
 		NOREDUCT: ["MSI_SKILL_DELAY_FLAG_NOREDUCT", 4330],
@@ -236217,13 +236415,13 @@ var init_SkillDelayInfo = __esmMin((() => {
 			list.appendChild(el);
 		});
 		const lines = [];
-		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$5(MSI$16.DISABLE_FIXEDCASTING_REDUCTION, ""));
+		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$5(MSI$17.DISABLE_FIXEDCASTING_REDUCTION, ""));
 		if (flag & SKILL_DELAY_FLAG.NOREDUCT) {
 			if (lines.length) lines.push("");
-			lines.push(msg$5(MSI$16.NOREDUCT, ""));
+			lines.push(msg$5(MSI$17.NOREDUCT, ""));
 		}
 		if (skillId === SkillConst_default.SO_EL_ACTION) {
-			const text = msg$5(MSI$16.SO_EL_ACTION, "");
+			const text = msg$5(MSI$17.SO_EL_ACTION, "");
 			if (text) lines.push(text);
 		}
 		const listBottom = LIST_TOP + rows.length * ROW_HEIGHT$2;
@@ -238717,7 +238915,7 @@ function reqCloseBank() {
 	pkt.AID = SessionStorage_default.AID;
 	Network.sendPacket(pkt);
 }
-var Bank, maxInt, _preferences$39, Bank_default;
+var Bank, maxInt, _preferences$40, Bank_default;
 var init_Bank$1 = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -238740,7 +238938,7 @@ var init_Bank$1 = __esmMin((() => {
 	*/
 	Bank.render = () => Bank_default$2;
 	maxInt = 0x7fffffff;
-	_preferences$39 = Preferences.get("Bank", {
+	_preferences$40 = Preferences.get("Bank", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -238805,8 +239003,8 @@ var init_Bank$1 = __esmMin((() => {
 	*/
 	Bank.onAppend = function onAppend() {
 		const root = this.getRoot();
-		this._host.style.top = Math.min(Math.max(0, _preferences$39.y), Renderer.height - this._host.offsetHeight) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$39.x), Renderer.width - this._host.offsetWidth) + "px";
+		this._host.style.top = Math.min(Math.max(0, _preferences$40.y), Renderer.height - this._host.offsetHeight) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$40.x), Renderer.width - this._host.offsetWidth) + "px";
 		const input = root.querySelector(".depo");
 		input.value = "";
 		input.focus();
@@ -238850,16 +239048,22 @@ var init_Bank$1 = __esmMin((() => {
 	* Request to toggle open/close bank
 	*/
 	Bank.toggle = function toggle() {
-		if (!Bank.__active) reqOpenBank();
-		else reqCloseBank();
+		if (!Bank.__active) {
+			const RuneSystem = UIManager.components.RuneSystem;
+			if (RuneSystem && RuneSystem.__active) {
+				ChatBox_default.addText(DB.getClientMessage("MSI_RUNESYSTEM_DURING_CANNOT_OPEN_BANKING", 4055, ""), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				return;
+			}
+			reqOpenBank();
+		} else reqCloseBank();
 	};
 	/**
 	* Remove Bank from window
 	*/
 	Bank.onRemove = function onRemove() {
-		_preferences$39.y = parseInt(this._host.style.top, 10);
-		_preferences$39.x = parseInt(this._host.style.left, 10);
-		_preferences$39.save();
+		_preferences$40.y = parseInt(this._host.style.top, 10);
+		_preferences$40.x = parseInt(this._host.style.left, 10);
+		_preferences$40.save();
 		const error = this.getRoot().querySelector(".errorupdate");
 		if (error) error.textContent = "";
 	};
@@ -238937,7 +239141,7 @@ function onToggleBGM() {
 	if (Audio_default.BGM.play) BGM.play(BGM.filename);
 	else BGM.stop();
 }
-var SoundOption, _preferences$38, SoundOption_default;
+var SoundOption, _preferences$39, SoundOption_default;
 var init_SoundOption = __esmMin((() => {
 	init_Preferences$1();
 	init_Audio();
@@ -238950,7 +239154,7 @@ var init_SoundOption = __esmMin((() => {
 	init_SoundOption$1();
 	SoundOption = new GUIComponent("SoundOption", SoundOption_default$1);
 	SoundOption.render = () => SoundOption_default$2;
-	_preferences$38 = Preferences.get("SoundOption", {
+	_preferences$39 = Preferences.get("SoundOption", {
 		x: 300,
 		y: 300
 	}, 1);
@@ -238975,8 +239179,8 @@ var init_SoundOption = __esmMin((() => {
 		this.draggable(".titlebar");
 	};
 	SoundOption.onAppend = function onAppend() {
-		this._host.style.top = _preferences$38.y + "px";
-		this._host.style.left = _preferences$38.x + "px";
+		this._host.style.top = _preferences$39.y + "px";
+		this._host.style.left = _preferences$39.x + "px";
 		const root = this.getRoot();
 		const soundSlider = root.querySelector(".sound");
 		if (soundSlider) soundSlider.value = Audio_default.Sound.volume * 100;
@@ -238988,9 +239192,9 @@ var init_SoundOption = __esmMin((() => {
 		if (bgmState) bgmState.checked = Audio_default.BGM.play;
 	};
 	SoundOption.onRemove = function onRemove() {
-		_preferences$38.x = parseInt(this._host.style.left, 10);
-		_preferences$38.y = parseInt(this._host.style.top, 10);
-		_preferences$38.save();
+		_preferences$39.x = parseInt(this._host.style.left, 10);
+		_preferences$39.y = parseInt(this._host.style.top, 10);
+		_preferences$39.save();
 	};
 	SoundOption_default = UIManager.addComponent(SoundOption);
 }));
@@ -239135,7 +239339,7 @@ var init_FPS$1 = __esmMin((() => {
 	FPS_default$1 = ":host {\r\n	top: 100px;\r\n	left: 100px;\r\n	width: 80px;\r\n	height: 20px;\r\n}\r\n\r\n#FPS {\r\n	position: absolute;\r\n	background: white;\r\n	border-radius: 2px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n#FPS .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#FPS .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n";
 }));
 // src/UI/Components/FPS/FPS.js
-var FPS, _maxFPSRegistered, _minFPSRegistered, _tickFn, _preferences$37, FPS_default;
+var FPS, _maxFPSRegistered, _minFPSRegistered, _tickFn, _preferences$38, FPS_default;
 var init_FPS = __esmMin((() => {
 	init_Preferences$1();
 	init_Renderer();
@@ -239150,7 +239354,7 @@ var init_FPS = __esmMin((() => {
 	_maxFPSRegistered = 0;
 	_minFPSRegistered = 1e400;
 	_tickFn = null;
-	_preferences$37 = Preferences.get("FPS", {
+	_preferences$38 = Preferences.get("FPS", {
 		show: false,
 		x: 100,
 		y: 100
@@ -239174,9 +239378,9 @@ var init_FPS = __esmMin((() => {
 	* When appended to DOM
 	*/
 	FPS.onAppend = function onAppend() {
-		this._host.style.top = _preferences$37.y + "px";
-		this._host.style.left = _preferences$37.x + "px";
-		this._host.style.display = _preferences$37.show ? "" : "none";
+		this._host.style.top = _preferences$38.y + "px";
+		this._host.style.left = _preferences$38.x + "px";
+		this._host.style.display = _preferences$38.show ? "" : "none";
 		const root = this.getRoot();
 		const fpsEl = root.querySelector("#fpsCounter");
 		const fpsRoot = root.querySelector("#FPS");
@@ -239241,21 +239445,21 @@ var init_FPS = __esmMin((() => {
 			Renderer.stop(_tickFn);
 			_tickFn = null;
 		}
-		_preferences$37.x = parseInt(this._host.style.left, 10);
-		_preferences$37.y = parseInt(this._host.style.top, 10);
-		_preferences$37.show = this._host.style.display !== "none";
-		_preferences$37.save();
+		_preferences$38.x = parseInt(this._host.style.left, 10);
+		_preferences$38.y = parseInt(this._host.style.top, 10);
+		_preferences$38.show = this._host.style.display !== "none";
+		_preferences$38.save();
 	};
 	/**
 	* Show/Hide UI
 	*/
 	FPS.toggle = function toggle(isVisible) {
-		_preferences$37.x = parseInt(this._host.style.left, 10);
-		_preferences$37.y = parseInt(this._host.style.top, 10);
+		_preferences$38.x = parseInt(this._host.style.left, 10);
+		_preferences$38.y = parseInt(this._host.style.top, 10);
 		if (typeof isVisible === "boolean") this._host.style.display = isVisible ? "" : "none";
 		else this._host.style.display = this._host.style.display === "none" ? "" : "none";
-		_preferences$37.show = this._host.style.display !== "none";
-		_preferences$37.save();
+		_preferences$38.show = this._host.style.display !== "none";
+		_preferences$38.save();
 		if (this._host.style.display !== "none") this.focus();
 	};
 	FPS_default = UIManager.addComponent(FPS);
@@ -239529,7 +239733,7 @@ function onResetToDefaults() {
 	for (let i = 0; i < sprFiles.length; i++) MemoryManager.remove(gl, sprFiles[i]);
 	GraphicsOption.onAppend();
 }
-var GraphicsOption, _preferences$36, GraphicsOption_default;
+var GraphicsOption, _preferences$37, GraphicsOption_default;
 var init_GraphicsOption = __esmMin((() => {
 	init_FPS();
 	init_Configs();
@@ -239543,7 +239747,7 @@ var init_GraphicsOption = __esmMin((() => {
 	init_GraphicsOption$1();
 	init_MemoryManager();
 	GraphicsOption = new GUIComponent("GraphicsOption", GraphicsOption_default$1);
-	_preferences$36 = Preferences.get("GraphicsOption", {
+	_preferences$37 = Preferences.get("GraphicsOption", {
 		x: 300,
 		y: 300
 	}, 1.1);
@@ -239612,8 +239816,8 @@ var init_GraphicsOption = __esmMin((() => {
 	* When append the element to html
 	*/
 	GraphicsOption.onAppend = function onAppend() {
-		this._host.style.top = `${_preferences$36.y}px`;
-		this._host.style.left = `${_preferences$36.x}px`;
+		this._host.style.top = `${_preferences$37.y}px`;
+		this._host.style.left = `${_preferences$37.x}px`;
 		const root = this.getRoot();
 		root.querySelector(".details").value = GraphicsSettings.quality;
 		root.querySelector(".screensize").value = GraphicsSettings.screensize;
@@ -239647,9 +239851,9 @@ var init_GraphicsOption = __esmMin((() => {
 	* Once remove, save preferences
 	*/
 	GraphicsOption.onRemove = function onRemove() {
-		_preferences$36.x = parseInt(this._host.style.left, 10);
-		_preferences$36.y = parseInt(this._host.style.top, 10);
-		_preferences$36.save();
+		_preferences$37.x = parseInt(this._host.style.left, 10);
+		_preferences$37.y = parseInt(this._host.style.top, 10);
+		_preferences$37.save();
 	};
 	GraphicsOption.needFocus = true;
 	GraphicsOption.mouseMode = GUIComponent.MouseMode.STOP;
@@ -239833,7 +240037,7 @@ function onUpdateDisableVirtualMouse() {
 	Controls_default.joyDisableVirtualMouse = !!this.checked;
 	Controls_default.save();
 }
-var ShortCutOption, ShortCuts$1, ShortCutsTemp, _preferences$35, ShortCutOption_default;
+var ShortCutOption, ShortCuts$1, ShortCutsTemp, _preferences$36, ShortCutOption_default;
 var init_ShortCutOption = __esmMin((() => {
 	init_KeyEventHandler();
 	init_Preferences$1();
@@ -239849,7 +240053,7 @@ var init_ShortCutOption = __esmMin((() => {
 	ShortCuts$1 = ShortCutPreferences.ShortCuts;
 	ShortCutsTemp = {};
 	ShortCutOption.isCapturing = false;
-	_preferences$35 = Preferences.get("ShortCutOption", {
+	_preferences$36 = Preferences.get("ShortCutOption", {
 		x: 300,
 		y: 300
 	}, 1);
@@ -239943,17 +240147,17 @@ var init_ShortCutOption = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	ShortCutOption.onAppend = function() {
-		this._host.style.left = _preferences$35.x + "px";
-		this._host.style.top = _preferences$35.y + "px";
+		this._host.style.left = _preferences$36.x + "px";
+		this._host.style.top = _preferences$36.y + "px";
 		this._host.style.zIndex = 100;
 	};
 	/**
 	* Remove from window (and so clean up)
 	*/
 	ShortCutOption.onRemove = function() {
-		_preferences$35.x = parseInt(this._host.style.left, 10);
-		_preferences$35.y = parseInt(this._host.style.top, 10);
-		_preferences$35.save();
+		_preferences$36.x = parseInt(this._host.style.left, 10);
+		_preferences$36.y = parseInt(this._host.style.top, 10);
+		_preferences$36.save();
 	};
 	/**
 	* Process key
@@ -240051,15 +240255,47 @@ function onToggleGraphicUI() {
 	else GraphicsOption_default.remove();
 }
 /**
+* Return to last save point: UIEscOptionWnd asks first (MSI_MOVETO_SAVEPOINT, Yes/No) and
+* closes the menu only on yes
+*/
+function onSavePoint() {
+	if (_savePointPrompt) return;
+	_savePointPrompt = UIManager.showPromptBox(DB.getClientMessage("MSI_MOVETO_SAVEPOINT", 1548, "Do you want to return to your save point?"), "ok", "cancel", function() {
+		_savePointPrompt = null;
+		Escape._host.style.display = "none";
+		Escape.onReturnSavePointRequest();
+	}, function() {
+		_savePointPrompt = null;
+	});
+}
+/**
+* The question goes with the death menu (revived meanwhile, or the menu removed)
+*/
+function closeSavePointPrompt() {
+	if (_savePointPrompt) {
+		_savePointPrompt.remove();
+		_savePointPrompt = null;
+	}
+}
+/**
+* Hide the menu (Return to game, Escape), and the save point question with it: the client's is modal, so
+* it never outlives the menu
+*/
+function hideMenu() {
+	closeSavePointPrompt();
+	Escape._host.style.display = "none";
+}
+/**
 * Click on Shortcut button, toggle the UI
 */
 function onToggleShortcutUI() {
 	if (!ShortCutOption_default._host || !ShortCutOption_default._host.parentNode) ShortCutOption_default.append();
 	else ShortCutOption_default.remove();
 }
-var Escape, Escape_default;
+var Escape, _savePointPrompt, Escape_default;
 var init_Escape = __esmMin((() => {
 	init_KeyEventHandler();
+	init_DBManager();
 	init_Renderer();
 	init_UIManager();
 	init_GUIComponent();
@@ -240098,9 +240334,7 @@ var init_Escape = __esmMin((() => {
 		root.querySelector(".resurection").addEventListener("click", function() {
 			Escape.onResurectionRequest();
 		});
-		root.querySelector(".savepoint").addEventListener("click", function() {
-			Escape.onReturnSavePointRequest();
-		});
+		root.querySelector(".savepoint").addEventListener("click", onSavePoint);
 		root.querySelector(".charselect").addEventListener("click", function() {
 			Escape.onCharSelectionRequest();
 		});
@@ -240108,9 +240342,7 @@ var init_Escape = __esmMin((() => {
 		root.querySelector(".exit").addEventListener("click", function() {
 			Escape.onExitRequest();
 		});
-		root.querySelector(".cancel").addEventListener("click", function() {
-			Escape._host.style.display = "none";
-		});
+		root.querySelector(".cancel").addEventListener("click", hideMenu);
 		this._host.style.display = "none";
 	};
 	/**
@@ -240124,12 +240356,13 @@ var init_Escape = __esmMin((() => {
 	* Reset buttons once UI is removed
 	*/
 	Escape.onRemove = function onRemove() {
+		closeSavePointPrompt();
 		this._host.style.display = "none";
 		const root = this.getRoot();
 		root.querySelectorAll(".resurection, .savepoint").forEach(function(el) {
 			el.style.display = "none";
 		});
-		root.querySelectorAll(".graphics, .sound, .hotkey").forEach(function(el) {
+		root.querySelectorAll(".graphics, .sound, .hotkey, .charselect, .exit").forEach(function(el) {
 			el.style.display = "";
 		});
 	};
@@ -240141,21 +240374,24 @@ var init_Escape = __esmMin((() => {
 	*/
 	Escape.onKeyDown = function onKeyDown(event) {
 		if (event.which === KEYS.ESCAPE || event.key === "Escape") {
-			if (this._host.style.display === "none") {
+			if (_savePointPrompt) closeSavePointPrompt();
+			else if (this._host.style.display === "none") {
 				this._host.style.display = "";
 				this.focus();
-			} else this._host.style.display = "none";
+			} else hideMenu();
 		}
 	};
+	_savePointPrompt = null;
 	/**
 	* Show death menu (called when player dies)
+	* UIEscOptionWnd's dead layouts: [Resurrection], Return to last save point, Return to game
 	*/
 	Escape.showDeathMenu = function showDeathMenu(hasSiegfried) {
 		const root = this.getRoot();
 		this._host.style.display = "";
 		root.querySelector(".savepoint").style.display = "";
 		if (hasSiegfried) root.querySelector(".resurection").style.display = "";
-		root.querySelectorAll(".graphics, .sound, .hotkey").forEach(function(el) {
+		root.querySelectorAll(".graphics, .sound, .hotkey, .charselect, .exit").forEach(function(el) {
 			el.style.display = "none";
 		});
 	};
@@ -240163,12 +240399,13 @@ var init_Escape = __esmMin((() => {
 	* Reset to normal menu (called when player resurrects)
 	*/
 	Escape.resetMenu = function resetMenu() {
+		closeSavePointPrompt();
 		this._host.style.display = "none";
 		const root = this.getRoot();
 		root.querySelectorAll(".resurection, .savepoint").forEach(function(el) {
 			el.style.display = "none";
 		});
-		root.querySelectorAll(".graphics, .sound, .hotkey").forEach(function(el) {
+		root.querySelectorAll(".graphics, .sound, .hotkey, .charselect, .exit").forEach(function(el) {
 			el.style.display = "";
 		});
 	};
@@ -241259,7 +241496,7 @@ function keyLabel(text, place) {
 	}
 	return label;
 }
-var MSI$15, WIDTH$10, HEIGHT$17, SKINS, KEY_BITMAPS, message$2, HotkeyGuide, _entries$2, _bitmaps$5, HotkeyGuide_default;
+var MSI$16, WIDTH$13, HEIGHT$20, SKINS, KEY_BITMAPS, message$3, HotkeyGuide, _entries$2, _bitmaps$5, HotkeyGuide_default;
 var init_HotkeyGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -241273,14 +241510,14 @@ var init_HotkeyGuide = __esmMin((() => {
 	init_Elements();
 	init_HotkeyGuide$2();
 	init_HotkeyGuide$1();
-	MSI$15 = {
+	MSI$16 = {
 		OPTION: 3129,
 		CLOSE: 3045,
 		ZOOM_IN: 3132,
 		ZOOM_OUT: 3133
 	};
-	WIDTH$10 = 934;
-	HEIGHT$17 = 498;
+	WIDTH$13 = 934;
+	HEIGHT$20 = 498;
 	SKINS = {
 		out: [
 			"btn_out_left",
@@ -241305,7 +241542,7 @@ var init_HotkeyGuide = __esmMin((() => {
 		"hotkey_guide/bt_mid.bmp",
 		"hotkey_guide/bt_right.bmp"
 	];
-	message$2 = (id) => MSI_NAMES[id] ? DB.getClientMessage(MSI_NAMES[id], id, "") : DB.getMessage(id, "");
+	message$3 = (id) => MSI_NAMES[id] ? DB.getClientMessage(MSI_NAMES[id], id, "") : DB.getMessage(id, "");
 	HotkeyGuide = new GUIComponent("HotkeyGuide", HotkeyGuide_default$1);
 	HotkeyGuide.render = () => HotkeyGuide_default$2;
 	HotkeyGuide.captureKeyEvents = true;
@@ -241330,18 +241567,18 @@ var init_HotkeyGuide = __esmMin((() => {
 		const labels = root.querySelector(".labels");
 		Object.keys(LABELS$1).forEach((code) => {
 			const [, key, altKey] = LABELS$1[code];
-			const text = labelText(Number(code), message$2);
+			const text = labelText(Number(code), message$3);
 			[key, altKey].forEach((place) => {
 				if (!place) return;
 				labels.appendChild(keyLabel(text, place));
 			});
 		});
 		root.querySelectorAll("[data-msg]").forEach((element) => {
-			const text = message$2(Number(element.dataset.msg));
+			const text = message$3(Number(element.dataset.msg));
 			if (text) element.textContent = text;
 		});
-		root.querySelector(".caption.option").textContent = `${message$2(MSI$15.OPTION)} / ${message$2(MSI$15.CLOSE)}`;
-		root.querySelector(".caption.zoom").textContent = `${message$2(MSI$15.ZOOM_IN)} / ${message$2(MSI$15.ZOOM_OUT)}`;
+		root.querySelector(".caption.option").textContent = `${message$3(MSI$16.OPTION)} / ${message$3(MSI$16.CLOSE)}`;
+		root.querySelector(".caption.zoom").textContent = `${message$3(MSI$16.ZOOM_IN)} / ${message$3(MSI$16.ZOOM_OUT)}`;
 		const entries = root.querySelector(".entries");
 		ENTRIES.forEach(([id], index) => {
 			const left = Math.floor(index / 6) * 246;
@@ -241350,7 +241587,7 @@ var init_HotkeyGuide = __esmMin((() => {
 			button.className = "tab";
 			button.style.left = `${left + 26}px`;
 			button.style.top = `${top + 310}px`;
-			button.textContent = message$2(id);
+			button.textContent = message$3(id);
 			button.dataset.index = String(index);
 			entries.appendChild(button);
 			const key = document.createElement("div");
@@ -241390,8 +241627,8 @@ var init_HotkeyGuide = __esmMin((() => {
 			this.append();
 			this.fit();
 			const { width, height } = this._host.getBoundingClientRect();
-			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$10)) / 2) + "px";
-			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$17)) / 2) + "px";
+			this._host.style.left = Math.floor((Renderer.width - (width || WIDTH$13)) / 2) + "px";
+			this._host.style.top = Math.floor((Renderer.height - (height || HEIGHT$20)) / 2) + "px";
 			this._fixPositionOverflow();
 		}
 		this.update();
@@ -241401,7 +241638,7 @@ var init_HotkeyGuide = __esmMin((() => {
 	* "Set shortcut" at the bottom stays in reach; full size otherwise
 	*/
 	HotkeyGuide.fit = function fit() {
-		const scale = Math.min(1, Renderer.width / WIDTH$10, Renderer.height / HEIGHT$17);
+		const scale = Math.min(1, Renderer.width / WIDTH$13, Renderer.height / HEIGHT$20);
 		this.getRoot().querySelector("#HotkeyGuide").style.zoom = scale < 1 ? String(scale) : "";
 	};
 	HotkeyGuide.onAppend = function onAppend() {
@@ -241426,7 +241663,7 @@ var init_HotkeyGuide = __esmMin((() => {
 		const root = this.getRoot();
 		const shortcuts = ShortCutPreferences.ShortCuts || {};
 		const keyName = (code) => KEYS.toReadableKey(code);
-		_entries$2 = ENTRIES.map(([, name]) => entryKeys(name, shortcuts, message$2, keyName));
+		_entries$2 = ENTRIES.map(([, name]) => entryKeys(name, shortcuts, message$3, keyName));
 		root.querySelectorAll(".entries .key").forEach((key, index) => {
 			key.textContent = _entries$2[index].text;
 		});
@@ -241510,7 +241747,7 @@ function onClickAttendance(e) {
 	const _pkt = new PACKET.CZ.REQ_CHECK_ATTENDANCE();
 	Network.sendPacket(_pkt);
 }
-var CheckAttendance, _checkAttendanceData, _CheckAttendanceInfo, _preferences$34, CheckAttendance_default;
+var CheckAttendance, _checkAttendanceData, _CheckAttendanceInfo, _preferences$35, CheckAttendance_default;
 var init_CheckAttendance = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -241525,7 +241762,7 @@ var init_CheckAttendance = __esmMin((() => {
 	init_Elements();
 	CheckAttendance = new GUIComponent("CheckAttendance", CheckAttendance_default$1);
 	CheckAttendance.render = () => CheckAttendance_default$2;
-	_preferences$34 = Preferences.get("CheckAttendance", {
+	_preferences$35 = Preferences.get("CheckAttendance", {
 		x: 200,
 		y: 200
 	}, 1);
@@ -241550,10 +241787,10 @@ var init_CheckAttendance = __esmMin((() => {
 	*/
 	CheckAttendance.onAppend = function onAppend() {
 		Object.assign(this._host.style, {
-			top: `${Math.min(Math.max(0, _preferences$34.y), Renderer.height - this._host.getBoundingClientRect().height)}px`,
-			left: `${Math.min(Math.max(0, _preferences$34.x), Renderer.width - this._host.getBoundingClientRect().width)}px`
+			top: `${Math.min(Math.max(0, _preferences$35.y), Renderer.height - this._host.getBoundingClientRect().height)}px`,
+			left: `${Math.min(Math.max(0, _preferences$35.x), Renderer.width - this._host.getBoundingClientRect().width)}px`
 		});
-		if (!_preferences$34.show) this._host.style.display = "none";
+		if (!_preferences$35.show) this._host.style.display = "none";
 		if (_checkAttendanceData >= 0 && _CheckAttendanceInfo.Config) {
 			CheckAttendance.updateUI();
 			this.focus();
@@ -241697,7 +241934,7 @@ function parseChatSetup() {
 	this.requestRoom();
 	this.hide();
 }
-var ChatRoomCreate, _preferences$33, ChatRoomCreate_default;
+var ChatRoomCreate, _preferences$34, ChatRoomCreate_default;
 var init_ChatRoomCreate = __esmMin((() => {
 	init_DBManager();
 	init_KeyEventHandler();
@@ -241733,7 +241970,7 @@ var init_ChatRoomCreate = __esmMin((() => {
 	* @var {string} password
 	*/
 	ChatRoomCreate.password = "";
-	_preferences$33 = Preferences.get("ChatRoomCreate", {
+	_preferences$34 = Preferences.get("ChatRoomCreate", {
 		x: 480,
 		y: 200,
 		show: false
@@ -241767,18 +242004,18 @@ var init_ChatRoomCreate = __esmMin((() => {
 	* Once append to body
 	*/
 	ChatRoomCreate.onAppend = function onAppend() {
-		if (!_preferences$33.show) this._host.style.display = "none";
-		this._host.style.top = Math.min(Math.max(0, _preferences$33.y), Renderer.height - this._host.offsetHeight) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$33.x), Renderer.width - this._host.offsetWidth) + "px";
+		if (!_preferences$34.show) this._host.style.display = "none";
+		this._host.style.top = Math.min(Math.max(0, _preferences$34.y), Renderer.height - this._host.offsetHeight) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$34.x), Renderer.width - this._host.offsetWidth) + "px";
 	};
 	/**
 	* Once removed from DOM, save preferences
 	*/
 	ChatRoomCreate.onRemove = function onRemove() {
-		_preferences$33.show = this._host.style.display !== "none";
-		_preferences$33.y = parseInt(this._host.style.top, 10);
-		_preferences$33.x = parseInt(this._host.style.left, 10);
-		_preferences$33.save();
+		_preferences$34.show = this._host.style.display !== "none";
+		_preferences$34.y = parseInt(this._host.style.top, 10);
+		_preferences$34.x = parseInt(this._host.style.left, 10);
+		_preferences$34.save();
 		ChatRoomCreate.editMode = false;
 	};
 	/**
@@ -241788,7 +242025,7 @@ var init_ChatRoomCreate = __esmMin((() => {
 		this._host.style.display = "";
 		this.getRoot().querySelector(".title").focus();
 		this._fixPositionOverflow();
-		_preferences$33.show = true;
+		_preferences$34.show = true;
 	};
 	/**
 	* Hide the setup ui
@@ -241797,7 +242034,7 @@ var init_ChatRoomCreate = __esmMin((() => {
 		this._host.style.display = "none";
 		this.getRoot().querySelector(".setup").reset();
 		ChatRoomCreate.editMode = false;
-		_preferences$33.show = false;
+		_preferences$34.show = false;
 	};
 	/**
 	* Pre-fill form with values (used by ChatRoom.openRoomSettings)
@@ -243823,14 +244060,14 @@ function isInCooldown(quest) {
 	if (quest.end_time > epoch_seconds) return true;
 	return false;
 }
-var _preferences$32, QuestWindow, QuestWindow_default;
+var _preferences$33, QuestWindow, QuestWindow_default;
 var init_QuestWindow = __esmMin((() => {
 	init_Preferences$1();
 	init_UIManager();
 	init_GUIComponent();
 	init_QuestWindow$2();
 	init_QuestWindow$1();
-	_preferences$32 = Preferences.get("Quest", {
+	_preferences$33 = Preferences.get("Quest", {
 		x: 200,
 		y: 200,
 		show: false,
@@ -243850,7 +244087,7 @@ var init_QuestWindow = __esmMin((() => {
 	* Once append to the DOM, start to position the UI
 	*/
 	QuestWindow.onAppend = function onAppend() {
-		if (!_preferences$32.showwindow) this.ui.hide();
+		if (!_preferences$33.showwindow) this.ui.hide();
 	};
 	/**
 	* Clean up UI
@@ -247235,7 +247472,7 @@ function charWidth(char, size = 12) {
 * @param {number} [size] font height, 12 by default
 * @return {number}
 */
-function textWidth(text, size = 12) {
+function textWidth$1(text, size = 12) {
 	let width = 0;
 	for (const char of String(text)) width += charWidth(char, size);
 	return width;
@@ -247247,7 +247484,7 @@ function textWidth(text, size = 12) {
 * @return {number}
 */
 function coloredTextWidth(text) {
-	return textWidth(String(text).replace(COLOR_CODES, ""));
+	return textWidth$1(String(text).replace(COLOR_CODES, ""));
 }
 /**
 * UIWindow::WrapPixelText: break text into lines no wider than `width`,
@@ -247262,7 +247499,7 @@ function coloredTextWidth(text) {
 * @param {function(string): number} [options.measure] - width of a run of text
 * @return {string[]}
 */
-function wrapPixelText(text, width, { measure = textWidth } = {}) {
+function wrapPixelText(text, width, { measure = textWidth$1 } = {}) {
 	const lines = [];
 	text = String(text ?? "");
 	if (!text || measure(text) <= 0) return lines;
@@ -247372,23 +247609,36 @@ var init_TextWrap = __esmMin((() => {
 * @return {object}
 */
 function achievementInfo(id, row) {
-	const content = row && row.content || {};
-	const reward = row && row.reward || {};
-	const resources = Object.keys(row && row.resource || {}).map(Number).sort((a, b) => a - b).map((key) => row.resource[key]);
+	const data = row && typeof row === "object" ? row : {};
+	const content = data.content && typeof data.content === "object" && data.content || {};
+	const reward = data.reward && typeof data.reward === "object" && data.reward || {};
+	const rawResource = data.resource;
+	let resources = [];
+	if (rawResource && typeof rawResource === "object") {
+		resources = Object.keys(rawResource).filter((key) => key.trim() !== "" && Number.isFinite(Number(key))).sort((a, b) => Number(a) - Number(b)).map((key, progressIndex) => ({
+			entry: rawResource[key],
+			progressIndex
+		})).filter(({ entry }) => entry && typeof entry === "object");
+		if (resources.length === 0 && typeof rawResource.text === "string") resources = [{
+			entry: rawResource,
+			progressIndex: 0
+		}];
+	}
 	return {
 		id: Number(id),
-		title: String(row.title || ""),
+		title: String(data.title || ""),
 		summaryText: String(content.summary || ""),
 		description: String(content.details || ""),
-		points: Number(row.score) || 0,
-		progressMode: Number(row.UI_Type) || 0,
-		iconName: String(row.group || ""),
-		group: Number(row.major) || 0,
-		sub: Number(row.minor) || 0,
-		rewards: resources.map((resource) => ({
+		points: Number(data.score) || 0,
+		progressMode: Number(data.UI_Type) || 0,
+		iconName: String(data.group || ""),
+		group: Number(data.major) || 0,
+		sub: Number(data.minor) || 0,
+		rewards: resources.map(({ entry: resource, progressIndex }) => ({
 			text: String(resource.text || ""),
 			targetCount: Number(resource.count) || 0,
-			conditionId: resource.shortcut !== void 0 ? Number(resource.shortcut) : -1
+			conditionId: resource.shortcut !== void 0 && resource.shortcut !== null ? Number(resource.shortcut) : -1,
+			progressIndex
 		})),
 		reward: {
 			itemId: Number(reward.item) || 0,
@@ -247481,7 +247731,8 @@ function completionDate(completedAt) {
 */
 function trackedObjectives(info, record) {
 	return info.rewards.map((reward, index) => {
-		const value = record.objectives[index];
+		const progressIndex = Number.isInteger(reward.progressIndex) ? reward.progressIndex : index;
+		const value = record.objectives[progressIndex] || 0;
 		if (info.progressMode === PROGRESS.COUNT) {
 			const count = `(${value}/${reward.targetCount})`;
 			return {
@@ -247506,22 +247757,22 @@ function trackedObjectives(info, record) {
 */
 function hitTestTab(y, selectedGroup, subCount, scrollPos) {
 	if (y < 0) return null;
-	const top = (selectedGroup + 1) * TAB$2.GROUP_HEIGHT;
-	const extent = Math.min(subCount, TAB$2.VISIBLE_SUBS) * TAB$2.SUB_HEIGHT;
+	const top = (selectedGroup + 1) * TAB$3.GROUP_HEIGHT;
+	const extent = Math.min(subCount, TAB$3.VISIBLE_SUBS) * TAB$3.SUB_HEIGHT;
 	if (y < top) return {
-		group: Math.trunc(y / TAB$2.GROUP_HEIGHT),
+		group: Math.trunc(y / TAB$3.GROUP_HEIGHT),
 		sub: -1
 	};
 	if (y > top && y < extent + top) return {
 		group: selectedGroup,
-		sub: Math.trunc((y - top) / TAB$2.SUB_HEIGHT) + scrollPos
+		sub: Math.trunc((y - top) / TAB$3.SUB_HEIGHT) + scrollPos
 	};
 	return {
-		group: Math.trunc((y - extent) / TAB$2.GROUP_HEIGHT),
+		group: Math.trunc((y - extent) / TAB$3.GROUP_HEIGHT),
 		sub: -1
 	};
 }
-var ACHIEVEMENT_TABS, TAB$2, LIST_MODE, PROGRESS, AchievementTable$1;
+var ACHIEVEMENT_TABS, TAB$3, LIST_MODE, PROGRESS, AchievementTable$1;
 var init_AchievementData = __esmMin((() => {
 	ACHIEVEMENT_TABS = [
 		{
@@ -247568,7 +247819,7 @@ var init_AchievementData = __esmMin((() => {
 			subs: []
 		}
 	];
-	TAB$2 = {
+	TAB$3 = {
 		WIDTH: 102,
 		GROUP_HEIGHT: 40,
 		SUB_HEIGHT: 26,
@@ -247710,14 +247961,14 @@ var init_AchievementTracking = __esmMin((() => {
 }));
 // src/UI/Components/Achievement/AchScrollBar.js
 function getImage(key) {
-	if (!_images$3[key]) {
+	if (!_images$4[key]) {
 		const image = new Image();
-		_images$3[key] = image;
+		_images$4[key] = image;
 		Client.loadFile(DB.INTERFACE_PATH + IMAGE_FILES[key], (uri) => {
 			if (typeof uri === "string") image.src = uri;
 		});
 	}
-	return _images$3[key];
+	return _images$4[key];
 }
 /** UIScrollBar::ThumbLength (the 8px minimum is off: minimumThumb is 0) */
 function achThumbLength(height, range) {
@@ -247734,12 +247985,12 @@ function achThumbOffset(height, range, position) {
 /** UIScrollBar::Part for a vertical bar */
 function achScrollPart(height, range, position, y) {
 	if (!range.maximum || y < 0 || y >= height) return -1;
-	if (y < 11) return PART.UP;
+	if (y < 11) return PART$1.UP;
 	const offset = achThumbOffset(height, range, position);
-	if (y < 11 + offset) return PART.UP_PAGE;
-	if (y < 11 + achThumbLength(height, range) + offset) return PART.THUMB;
-	if (y < height - 11) return PART.DOWN_PAGE;
-	return PART.DOWN;
+	if (y < 11 + offset) return PART$1.UP_PAGE;
+	if (y < 11 + achThumbLength(height, range) + offset) return PART$1.THUMB;
+	if (y < height - 11) return PART$1.DOWN_PAGE;
+	return PART$1.DOWN;
 }
 /** UIAchScrollBar::Paint */
 function paint$3(canvas, range, position) {
@@ -247816,13 +248067,13 @@ function createAchScrollBar(parent, onScroll) {
 		event.stopPropagation();
 		const y = event.clientY - canvas.getBoundingClientRect().top;
 		switch (achScrollPart(canvas.height, range, position, y)) {
-			case PART.UP:
+			case PART$1.UP:
 				onScroll("line", -1);
 				break;
-			case PART.UP_PAGE:
+			case PART$1.UP_PAGE:
 				onScroll("pageUp", 0);
 				break;
-			case PART.THUMB:
+			case PART$1.THUMB:
 				drag = {
 					pressY: y,
 					amount: 0
@@ -247834,10 +248085,10 @@ function createAchScrollBar(parent, onScroll) {
 				canvas.addEventListener("pointerup", onUp);
 				canvas.addEventListener("pointercancel", onUp);
 				break;
-			case PART.DOWN_PAGE:
+			case PART$1.DOWN_PAGE:
 				onScroll("pageDown", 0);
 				break;
-			case PART.DOWN: onScroll("line", 1);
+			case PART$1.DOWN: onScroll("line", 1);
 		}
 	});
 	return {
@@ -247908,7 +248159,7 @@ function attachSwipeScroll(element, rowHeight, onRows) {
 		target.addEventListener("touchcancel", onEnd);
 	}, { passive: true });
 }
-var ACH_SCROLL_PART, PART, IMAGE_FILES, _images$3;
+var ACH_SCROLL_PART, PART$1, IMAGE_FILES, _images$4;
 var init_AchScrollBar = __esmMin((() => {
 	init_Client();
 	init_DBManager();
@@ -247919,7 +248170,7 @@ var init_AchScrollBar = __esmMin((() => {
 		DOWN_PAGE: 3,
 		DOWN: 4
 	};
-	PART = ACH_SCROLL_PART;
+	PART$1 = ACH_SCROLL_PART;
 	IMAGE_FILES = {
 		middle: "achievement_re/scroll_v_bg_mid.bmp",
 		bottom: "achievement_re/scroll_v_bg_down.bmp",
@@ -247929,7 +248180,7 @@ var init_AchScrollBar = __esmMin((() => {
 		thumbMiddle: "achievement_re/scroll_v_thumb_mid.bmp",
 		thumbDown: "achievement_re/scroll_v_thumb_down.bmp"
 	};
-	_images$3 = {};
+	_images$4 = {};
 }));
 // src/UI/Components/Achievement/Achievement.html?raw
 var Achievement_default$2;
@@ -248060,7 +248311,7 @@ function gauge(parent, x, y, width, height, colors, value, maximum, label) {
 	el.addEventListener("mouseleave", hideButtonTooltip);
 	return el;
 }
-var MSI$14, COLOR$10, GAUGE_DEFAULT, GAUGE_BLUE, LIST$1, TV_LINE_HEIGHT, _bitmaps$4, AchievementComponent, Achievement, Achievement_default;
+var MSI$15, COLOR$10, GAUGE_DEFAULT, GAUGE_BLUE, LIST$1, TV_LINE_HEIGHT, _bitmaps$4, AchievementComponent, Achievement, Achievement_default;
 var init_Achievement$1 = __esmMin((() => {
 	init_GUIComponent();
 	init_UIManager();
@@ -248081,7 +248332,7 @@ var init_Achievement$1 = __esmMin((() => {
 	init_AchScrollBar();
 	init_Achievement$3();
 	init_Achievement$2();
-	MSI$14 = {
+	MSI$15 = {
 		RECENT_ACHIEVEMENT: 2651,
 		TAB_TOTAL: 2679,
 		FAIL_ADD_ACHIEVEMENT_TRACING: 2680,
@@ -248162,7 +248413,7 @@ var init_Achievement$1 = __esmMin((() => {
 				event.preventDefault();
 				this.scrollTab("line", event.deltaY > 0 ? 1 : -1);
 			});
-			attachSwipeScroll(tab, TAB$2.SUB_HEIGHT, (rows) => this.scrollTab("line", rows));
+			attachSwipeScroll(tab, TAB$3.SUB_HEIGHT, (rows) => this.scrollTab("line", rows));
 			const list = root.querySelector(".list");
 			list.addEventListener("mousedown", (event) => this.onListDown(event));
 			list.addEventListener("wheel", (event) => {
@@ -248291,8 +248542,8 @@ var init_Achievement$1 = __esmMin((() => {
 			bitmap(upper, "achievement_re/bg_upper.bmp", 0, 0);
 			if (!isTotal) {
 				bitmap(upper, "achievement_re/upper_trophy.bmp", 575, 3);
-				text$3(upper, 169, 11, DB.getMessage(MSI$14.THE_WHOLE));
-				text$3(upper, 169, 26, DB.getMessage(MSI$14.INCOMPLETE));
+				text$3(upper, 169, 11, DB.getMessage(MSI$15.THE_WHOLE));
+				text$3(upper, 169, 26, DB.getMessage(MSI$15.INCOMPLETE));
 				text$3(upper, 614, 15, this.tabLabel(this.group, this.sub), {
 					size: 11,
 					color: COLOR$10.UPPER
@@ -248339,7 +248590,7 @@ var init_Achievement$1 = __esmMin((() => {
 				align: "center",
 				width: 15
 			});
-			gauge(upper, 47, 24, 84, 10, GAUGE_DEFAULT, current, next, DB.getMessage(MSI$14.NEXT_GRADE));
+			gauge(upper, 47, 24, 84, 10, GAUGE_DEFAULT, current, next, DB.getMessage(MSI$15.NEXT_GRADE));
 		}
 		/** UIAchTab::Label; the upper bar shows the total's name on the summary */
 		tabLabel(group, sub) {
@@ -248352,18 +248603,18 @@ var init_Achievement$1 = __esmMin((() => {
 			const tab = this.getRoot().querySelector(".tab");
 			if (!this.tabScrollBar) this.tabScrollBar = createAchScrollBar(tab, (kind, value) => this.scrollTab(kind, value));
 			const count = ACHIEVEMENT_TABS[this.group].subs.length;
-			const overflow = Math.max(0, count - TAB$2.VISIBLE_SUBS);
+			const overflow = Math.max(0, count - TAB$3.VISIBLE_SUBS);
 			this.tabScroll = Math.min(Math.max(this.tabScroll, 0), overflow);
-			this.tabScrollBar.place(0, (this.group + 1) * TAB$2.GROUP_HEIGHT, TAB$2.VISIBLE_SUBS * TAB$2.SUB_HEIGHT);
-			this.tabScrollBar.setRange(overflow, TAB$2.VISIBLE_SUBS, count);
+			this.tabScrollBar.place(0, (this.group + 1) * TAB$3.GROUP_HEIGHT, TAB$3.VISIBLE_SUBS * TAB$3.SUB_HEIGHT);
+			this.tabScrollBar.setRange(overflow, TAB$3.VISIBLE_SUBS, count);
 			this.tabScrollBar.setPosition(overflow ? this.tabScroll : 0);
 		}
 		/** UIAchTab::SendMsg(UM_SCROLLVERT...) */
 		scrollTab(kind, value) {
-			if (ACHIEVEMENT_TABS[this.group].subs.length <= TAB$2.VISIBLE_SUBS) return 0;
+			if (ACHIEVEMENT_TABS[this.group].subs.length <= TAB$3.VISIBLE_SUBS) return 0;
 			const previous = this.tabScroll;
-			if (kind === "pageUp") this.tabScroll = previous - TAB$2.VISIBLE_SUBS + 1;
-			else this.tabScroll = previous + (kind === "pageDown" ? TAB$2.VISIBLE_SUBS - 1 : value);
+			if (kind === "pageUp") this.tabScroll = previous - TAB$3.VISIBLE_SUBS + 1;
+			else this.tabScroll = previous + (kind === "pageDown" ? TAB$3.VISIBLE_SUBS - 1 : value);
 			this.updateTabScroll();
 			if (previous !== this.tabScroll) this.paintTab();
 			return this.tabScroll - previous;
@@ -248375,12 +248626,12 @@ var init_Achievement$1 = __esmMin((() => {
 			const layer = document.createElement("div");
 			tab.insertBefore(layer, tab.firstChild);
 			bitmap(layer, "achievement_re/bg_tab.bmp", 0, 0);
-			const subsShown = Math.min(ACHIEVEMENT_TABS[this.group].subs.length, TAB$2.VISIBLE_SUBS) * TAB$2.SUB_HEIGHT;
+			const subsShown = Math.min(ACHIEVEMENT_TABS[this.group].subs.length, TAB$3.VISIBLE_SUBS) * TAB$3.SUB_HEIGHT;
 			ACHIEVEMENT_TABS.forEach((entry, group) => {
-				let y = TAB$2.GROUP_HEIGHT * group;
+				let y = TAB$3.GROUP_HEIGHT * group;
 				if (group > this.group) y += subsShown;
 				const name = DB.getMessage(entry.msg);
-				const textY = y + Math.trunc((TAB$2.GROUP_HEIGHT - 14) / 2);
+				const textY = y + Math.trunc((TAB$3.GROUP_HEIGHT - 14) / 2);
 				if (group === this.group) {
 					bitmap(layer, "achievement_re/tab_press.bmp", 0, y);
 					text$3(layer, 11, textY, name, {
@@ -248389,9 +248640,9 @@ var init_Achievement$1 = __esmMin((() => {
 					});
 					entry.subs.forEach((msg, index) => {
 						const row = index - this.tabScroll;
-						if (row < 0 || row >= TAB$2.VISIBLE_SUBS) return;
-						const subY = (group + 1) * TAB$2.GROUP_HEIGHT + TAB$2.SUB_HEIGHT * row;
-						const subTextY = subY + Math.trunc((TAB$2.SUB_HEIGHT - 14) / 2);
+						if (row < 0 || row >= TAB$3.VISIBLE_SUBS) return;
+						const subY = (group + 1) * TAB$3.GROUP_HEIGHT + TAB$3.SUB_HEIGHT * row;
+						const subTextY = subY + Math.trunc((TAB$3.SUB_HEIGHT - 14) / 2);
 						if (index === this.sub) {
 							bitmap(layer, "achievement_re/tab_sub_press.bmp", 0, subY);
 							bitmap(layer, "achievement_re/tab_subarrow.bmp", 12, subY + 7);
@@ -248420,7 +248671,7 @@ var init_Achievement$1 = __esmMin((() => {
 		}
 		tabHit(event) {
 			const { x, y } = this.tabPoint(event);
-			if (x < 0 || x > TAB$2.WIDTH) return null;
+			if (x < 0 || x > TAB$3.WIDTH) return null;
 			const hit = hitTestTab(y, this.group, ACHIEVEMENT_TABS[this.group].subs.length, this.tabScroll);
 			if (!hit || hit.group >= ACHIEVEMENT_TABS.length) return null;
 			return hit;
@@ -248504,7 +248755,7 @@ var init_Achievement$1 = __esmMin((() => {
 				if (hasReward(info) && record.rewarded === 0) bitmap(layer, `achievement_re/list_rewardbox_${completed ? "not_receive" : "default"}.bmp`, 263, y + 49);
 				if (completed) {
 					const date = completionDate(record.completedAt);
-					text$3(layer, Math.trunc(276 - textWidth(date, 10) * .5), y + 55, date, {
+					text$3(layer, Math.trunc(276 - textWidth$1(date, 10) * .5), y + 55, date, {
 						size: 10,
 						color: COLOR$10.DATE,
 						outlined: true
@@ -248529,7 +248780,7 @@ var init_Achievement$1 = __esmMin((() => {
 		toggleTracking(id) {
 			const result = toggleTracked(id, this.getTable(), this.records());
 			const Tracing = UIManager.components.AchievementTracing;
-			if (result === "full") ChatBox_default.addText(DB.getMessage(MSI$14.FAIL_ADD_ACHIEVEMENT_TRACING), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, COLOR$10.TRACING_FULL);
+			if (result === "full") ChatBox_default.addText(DB.getMessage(MSI$15.FAIL_ADD_ACHIEVEMENT_TRACING), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, COLOR$10.TRACING_FULL);
 			else if (Tracing) {
 				if (hasTracked()) Tracing.open();
 				else Tracing.remove();
@@ -248569,7 +248820,8 @@ var init_Achievement$1 = __esmMin((() => {
 				outlined: true
 			});
 			info.rewards.forEach((reward, index) => {
-				const value = record.objectives[index];
+				const progressIndex = Number.isInteger(reward.progressIndex) ? reward.progressIndex : index;
+				const value = record.objectives[progressIndex] || 0;
 				let color;
 				let done;
 				let line = reward.text;
@@ -248650,7 +248902,7 @@ var init_Achievement$1 = __esmMin((() => {
 						position: "absolute",
 						left: "2px",
 						top: TV_LINE_HEIGHT * row + 10 + "px",
-						width: textWidth(line) + 1 + "px",
+						width: textWidth$1(line) + 1 + "px",
 						height: "1px",
 						background: style.color
 					});
@@ -248737,7 +248989,7 @@ var init_Achievement$1 = __esmMin((() => {
 				total: table.achievementCount(index, -1)
 			});
 			const all = counts(0);
-			text$3(summary, 82, 27, DB.getMessage(MSI$14.TAB_TOTAL), {
+			text$3(summary, 82, 27, DB.getMessage(MSI$15.TAB_TOTAL), {
 				bold: true,
 				color: COLOR$10.TEXT
 			});
@@ -248762,7 +249014,7 @@ var init_Achievement$1 = __esmMin((() => {
 				});
 				gauge(summary, column * 304 + 43, row + 123, 254, 10, GAUGE_BLUE, count.completed, count.total);
 			}
-			text$3(summary, 9, 292, DB.getMessage(MSI$14.RECENT_ACHIEVEMENT), {
+			text$3(summary, 9, 292, DB.getMessage(MSI$15.RECENT_ACHIEVEMENT), {
 				bold: true,
 				color: COLOR$10.RECENT
 			});
@@ -249155,7 +249407,7 @@ function clearHighlights() {
 		el.dataset.highlight = "false";
 	});
 }
-var Reputation, _preferences$31, bg, bg_highlight, indicator_empty, indicator_blue, indicator_red, Reputation_default;
+var Reputation, _preferences$32, bg, bg_highlight, indicator_empty, indicator_blue, indicator_red, Reputation_default;
 var init_Reputation = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -249168,7 +249420,7 @@ var init_Reputation = __esmMin((() => {
 	init_Reputation$2();
 	init_Reputation$1();
 	Reputation = new GUIComponent("Reputation", Reputation_default$1);
-	_preferences$31 = Preferences.get("Reputation", {
+	_preferences$32 = Preferences.get("Reputation", {
 		x: 400,
 		y: 200,
 		show: true
@@ -249251,8 +249503,8 @@ var init_Reputation = __esmMin((() => {
 	* binding group selector events and rendering the default view.
 	*/
 	Reputation.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$31.y), window.innerHeight - (this._host.offsetHeight || 0))}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$31.x), window.innerWidth - (this._host.offsetWidth || 0))}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$32.y), window.innerHeight - (this._host.offsetHeight || 0))}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$32.x), window.innerWidth - (this._host.offsetWidth || 0))}px`;
 		buildGroupSelector();
 		bindGroupSelector();
 		bindSearch();
@@ -249263,10 +249515,10 @@ var init_Reputation = __esmMin((() => {
 	* Once remove from body, save user preferences
 	*/
 	Reputation.onRemove = function onRemove() {
-		_preferences$31.show = this._host.style.display !== "none";
-		_preferences$31.y = parseInt(this._host.style.top, 10);
-		_preferences$31.x = parseInt(this._host.style.left, 10);
-		_preferences$31.save();
+		_preferences$32.show = this._host.style.display !== "none";
+		_preferences$32.y = parseInt(this._host.style.top, 10);
+		_preferences$32.x = parseInt(this._host.style.left, 10);
+		_preferences$32.save();
 	};
 	/**
 	* Request to toggle open/close reputation
@@ -252462,26 +252714,26 @@ function detailRows(queue) {
 	let level;
 	switch (queue.limitType) {
 		case LEVEL_LIMIT.MAX:
-			level = format$1(MSI$13.LEVELDOWN_D, queue.limitValue);
+			level = format$1(MSI$14.LEVELDOWN_D, queue.limitValue);
 			break;
 		case LEVEL_LIMIT.MIN:
-			level = format$1(MSI$13.LEVELUP_D, queue.limitValue);
+			level = format$1(MSI$14.LEVELUP_D, queue.limitValue);
 			break;
 		case LEVEL_LIMIT.RANGE:
-			level = format$1(MSI$13.LEVEL_D_D, queue.limitValue, queue.limitValueEnd);
+			level = format$1(MSI$14.LEVEL_D_D, queue.limitValue, queue.limitValueEnd);
 			break;
-		default: level = DB.getMessage(MSI$13.LIMITLESS);
+		default: level = DB.getMessage(MSI$14.LIMITLESS);
 	}
 	return [
 		queue.displayName,
 		queue.victory,
-		format$1(MSI$13.D_VS_D, queue.alliance, queue.enemy),
+		format$1(MSI$14.D_VS_D, queue.alliance, queue.enemy),
 		level,
 		queue.rewardWin,
 		queue.rewardDraw,
 		queue.rewardLose
 	].map((value, index) => ({
-		label: DB.getMessage(MSI$13.DP_TITLE + index),
+		label: DB.getMessage(MSI$14.DP_TITLE + index),
 		value
 	}));
 }
@@ -252495,18 +252747,18 @@ function detailRows(queue) {
 * @return {number} a message id, or 0 to ask whether to apply
 */
 function applyError(type, queue, state) {
-	if (state.battlefieldMap) return MSI$13.MSG_NOT_JOINMAP;
-	if (state.applyDelay) return MSI$13.MSG_WAIT_1MM;
+	if (state.battlefieldMap) return MSI$14.MSG_NOT_JOINMAP;
+	if (state.applyDelay) return MSI$14.MSG_WAIT_1MM;
 	switch (type) {
 		case APPLY_TYPE.PARTY:
-			if (!state.party.count) return MSI$13.MSG_PLZ_PALTYJOIN;
-			if (!state.party.leader) return MSI$13.MSG_NOT_PALTYBOSS;
-			if (queue.alliance < state.party.online) return MSI$13.MSG_OVER_PARTYMEMBER;
+			if (!state.party.count) return MSI$14.MSG_PLZ_PALTYJOIN;
+			if (!state.party.leader) return MSI$14.MSG_NOT_PALTYBOSS;
+			if (queue.alliance < state.party.online) return MSI$14.MSG_OVER_PARTYMEMBER;
 			return 0;
 		case APPLY_TYPE.GUILD:
-			if (state.guild.id < 1) return MSI$13.MSG_PLZ_GUILDJOIN;
-			if (!state.guild.master) return MSI$13.MSG_NOT_GUILDBOSS;
-			if (queue.alliance < state.guild.online) return MSI$13.MSG_OVER_GUILDMEMBER;
+			if (state.guild.id < 1) return MSI$14.MSG_PLZ_GUILDJOIN;
+			if (!state.guild.master) return MSI$14.MSG_NOT_GUILDBOSS;
+			if (queue.alliance < state.guild.online) return MSI$14.MSG_OVER_GUILDMEMBER;
 			return 0;
 		default: return 0;
 	}
@@ -252569,12 +252821,12 @@ async function readLuaList(filename) {
 	}
 	return table;
 }
-var MSI$13, APPLY_TYPE, LEVEL_LIMIT, queueState, _list$5;
+var MSI$14, APPLY_TYPE, LEVEL_LIMIT, queueState, _list$5;
 var init_EntryQueueData = __esmMin((() => {
 	init_DBManager();
 	init_TextWrap();
 	init_preload_helper();
-	MSI$13 = Object.freeze({
+	MSI$14 = Object.freeze({
 		MSG_REQUEST_JOINWAIT: 2099,
 		MSG_FULL: 2100,
 		MSG_UNKNOWN_NAME: 2101,
@@ -252750,7 +253002,7 @@ var init_EntryQueueHelp = __esmMin((() => {
 	EntryQueueHelp.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$13.HELP10);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$14.HELP10);
 		root.querySelector(".close-button").addEventListener("click", () => this.remove());
 	};
 	EntryQueueHelp.toggle = function toggle() {
@@ -252761,7 +253013,7 @@ var init_EntryQueueHelp = __esmMin((() => {
 		this._host.style.left = "0px";
 		this._host.style.top = "0px";
 		const texts = [];
-		for (let i = 0; i < 9; ++i) texts.push(DB.getMessage(MSI$13.HELP1 + i));
+		for (let i = 0; i < 9; ++i) texts.push(DB.getMessage(MSI$14.HELP1 + i));
 		setViewerText(this.getRoot().querySelector(".viewer"), texts);
 	};
 	EntryQueueHelp.onKeyDown = function onKeyDown(event) {
@@ -252815,7 +253067,7 @@ var init_EntryQueueStandby = __esmMin((() => {
 	EntryQueueStandby.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$13.STATE_JOINWAIT);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$14.STATE_JOINWAIT);
 		root.querySelector(".cancel").addEventListener("click", () => this.onCancel());
 		root.querySelector(".close-button").addEventListener("click", () => this.remove());
 	};
@@ -252834,9 +253086,9 @@ var init_EntryQueueStandby = __esmMin((() => {
 	EntryQueueStandby.setInfo = function setInfo(name, waiting, ranking) {
 		if (!this.__active) return;
 		setViewerText(this.getRoot().querySelector(".viewer"), [
-			format$1(MSI$13.NAME_S, name),
-			format$1(MSI$13.MEMBER_D, waiting),
-			format$1(MSI$13.MYRANK_D, ranking)
+			format$1(MSI$14.NAME_S, name),
+			format$1(MSI$14.MEMBER_D, waiting),
+			format$1(MSI$14.MYRANK_D, ranking)
 		]);
 	};
 	/**
@@ -252918,8 +253170,8 @@ var init_EntryQueue$1 = __esmMin((() => {
 	EntryQueue.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$13.LIST);
-		root.querySelector(".caption").textContent = DB.getMessage(MSI$13.LIST2);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$14.LIST);
+		root.querySelector(".caption").textContent = DB.getMessage(MSI$14.LIST2);
 		root.querySelector(".list").addEventListener("mousedown", (event) => {
 			const row = event.target.closest(".row");
 			if (row && event.button === 0) this.select(Number(row.dataset.index));
@@ -253006,9 +253258,9 @@ var init_EntryQueue$1 = __esmMin((() => {
 			return;
 		}
 		const question = {
-			[APPLY_TYPE.INDIVIDUAL]: MSI$13.DOYOU_SINGLE,
-			[APPLY_TYPE.PARTY]: MSI$13.DOYOU_PALTY,
-			[APPLY_TYPE.GUILD]: MSI$13.DOYOU_GUILD
+			[APPLY_TYPE.INDIVIDUAL]: MSI$14.DOYOU_SINGLE,
+			[APPLY_TYPE.PARTY]: MSI$14.DOYOU_PALTY,
+			[APPLY_TYPE.GUILD]: MSI$14.DOYOU_GUILD
 		}[type];
 		UIManager.showPromptBox(`${queue.displayName} ${DB.getMessage(question)}`, "ok", "cancel", () => this.onApply(type, queue.name), () => {});
 	};
@@ -253375,14 +253627,14 @@ function setTagState(state) {
 	paint$2(_root$15.querySelector(".tag"), `tipbox/bt_tagcatch_${_tagEnabled ? _tagState : "disabled"}.bmp`);
 }
 function drawStartup() {
-	paint$2(_root$15.querySelector(".startup .box"), `tipbox/${_preferences$30.showAtStartup ? "checkBox_check" : "checkBox"}.bmp`);
+	paint$2(_root$15.querySelector(".startup .box"), `tipbox/${_preferences$31.showAtStartup ? "checkBox_check" : "checkBox"}.bmp`);
 }
 function drawResultSelection() {
 	_root$15.querySelectorAll(".results .row").forEach((row) => {
 		row.classList.toggle("selected", Number(row.dataset.index) === _selectedResult);
 	});
 }
-var MSI$12, WIDTH$9, HEIGHT$16, TITLE_WRAP, TipBox, _preferences$30, _startupChecked, _bitmaps$3, _bitmapsGeneration, _root$15, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
+var MSI$13, WIDTH$12, HEIGHT$19, TITLE_WRAP, TipBox, _preferences$31, _startupChecked, _bitmaps$3, _bitmapsGeneration, _root$15, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
 var init_TipBox = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -253397,19 +253649,19 @@ var init_TipBox = __esmMin((() => {
 	init_Elements();
 	init_TipBox$2();
 	init_TipBox$1();
-	MSI$12 = {
+	MSI$13 = {
 		TIPBOX: [3238, "Tip Box"],
 		ENTER_THE_SEARCH_WORD: [3253, "Please enter a search word."],
 		TIPBOX_START_OPEN: [3939, "Open the Tip Box at start-up"],
 		BOOK_CLOSE: [1299, "Close"],
 		TIPTAG_FOCUS_WARNING: [4194, "Please select a chat window to insert the tip tag."]
 	};
-	WIDTH$9 = 480;
-	HEIGHT$16 = 365;
+	WIDTH$12 = 480;
+	HEIGHT$19 = 365;
 	TITLE_WRAP = 30;
 	TipBox = new GUIComponent("TipBox", TipBox_default$1 + LINK_CSS);
 	TipBox.render = () => TipBox_default$2;
-	_preferences$30 = Preferences.get("TipBox", { showAtStartup: true }, 1);
+	_preferences$31 = Preferences.get("TipBox", { showAtStartup: true }, 1);
 	_startupChecked = false;
 	_bitmaps$3 = /* @__PURE__ */ new Map();
 	_bitmapsGeneration = 0;
@@ -253429,12 +253681,12 @@ var init_TipBox = __esmMin((() => {
 		_root$15 = this.getRoot();
 		const q = (selector) => _root$15.querySelector(selector);
 		this.draggable(q(".titlebar"));
-		q(".titlebar .title").textContent = msg$4(MSI$12.TIPBOX);
+		q(".titlebar .title").textContent = msg$4(MSI$13.TIPBOX);
 		q(".titlebar .close").addEventListener("click", () => this.close());
-		q(".close-button span").textContent = msg$4(MSI$12.BOOK_CLOSE);
+		q(".close-button span").textContent = msg$4(MSI$13.BOOK_CLOSE);
 		q(".close-button").addEventListener("click", () => this.close());
 		const search = q(".search");
-		search.placeholder = msg$4(MSI$12.ENTER_THE_SEARCH_WORD);
+		search.placeholder = msg$4(MSI$13.ENTER_THE_SEARCH_WORD);
 		search.addEventListener("keydown", (event) => {
 			event.stopPropagation();
 			if (event.isComposing || event.keyCode === 229) return;
@@ -253462,10 +253714,10 @@ var init_TipBox = __esmMin((() => {
 		});
 		tag.addEventListener("mouseup", () => setTagState("mouseon"));
 		tag.addEventListener("click", () => this.catchTipTag());
-		q(".startup .label").textContent = msg$4(MSI$12.TIPBOX_START_OPEN);
+		q(".startup .label").textContent = msg$4(MSI$13.TIPBOX_START_OPEN);
 		q(".startup").addEventListener("click", () => {
-			_preferences$30.showAtStartup = !_preferences$30.showAtStartup;
-			_preferences$30.save();
+			_preferences$31.showAtStartup = !_preferences$31.showAtStartup;
+			_preferences$31.save();
 			drawStartup();
 		});
 		const results = q(".results");
@@ -253490,7 +253742,7 @@ var init_TipBox = __esmMin((() => {
 		const focused = focusedElement();
 		if (!(focused && (focused.isContentEditable || focused.tagName === "INPUT" || focused.tagName === "TEXTAREA"))) {
 			const ChatBox = UIManager.getComponent("ChatBox");
-			ChatBox.addText(msg$4(MSI$12.TIPTAG_FOCUS_WARNING), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
+			ChatBox.addText(msg$4(MSI$13.TIPTAG_FOCUS_WARNING), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
 			return;
 		}
 		if (!focused.matches(".input-chatbox, .input-whisper")) return;
@@ -253578,7 +253830,7 @@ var init_TipBox = __esmMin((() => {
 		loadTips();
 		if (_startupChecked) return;
 		_startupChecked = true;
-		if (_preferences$30.showAtStartup) this.ensure();
+		if (_preferences$31.showAtStartup) this.ensure();
 	};
 	/**
 	* ID_REFRESH_TIP: back to page 1, then RefreshTip
@@ -253694,8 +253946,8 @@ var init_TipBox = __esmMin((() => {
 		buildAnimations();
 		loadPicture();
 	};
-	TipBox.WIDTH = WIDTH$9;
-	TipBox.HEIGHT = HEIGHT$16;
+	TipBox.WIDTH = WIDTH$12;
+	TipBox.HEIGHT = HEIGHT$19;
 	TipBox_default = UIManager.addComponent(TipBox);
 }));
 // src/DB/AdventureGuide/JobCodeForItem.js
@@ -255673,18 +255925,18 @@ var init_JobCodeForItem = __esmMin((() => {
 * @param {?string} [charset] - null for the GRF's (file names)
 * @return {string}
 */
-function luaString$2(value, charset = null) {
+function luaString$3(value, charset = null) {
 	if (value === void 0 || value === null) return "";
 	return typeof value === "string" ? value : CodepageManager.decode(value, charset);
 }
 /** lua_tonumber, truncated as the client casts it */
-function luaInt$1(value) {
+function luaInt$2(value) {
 	const number = Number(value);
 	return Number.isFinite(number) ? Math.trunc(number) : 0;
 }
 /** lua_tonumber(...) != 0 */
 function luaFlag(value) {
-	return luaInt$1(value) !== 0;
+	return luaInt$2(value) !== 0;
 }
 /** std::map<int, T>::try_emplace on a JS Map: the first one stays */
 function tryEmplace(map, key, value) {
@@ -255777,10 +256029,10 @@ function entriesOf(type) {
 	const tables = AdventureGuideManager.tables;
 	return type === GUIDE.ITEM ? tables.itemEntries : type === GUIDE.EQUIPMENT ? tables.equipmentEntries : null;
 }
-function loadFile$3(path) {
+function loadFile$4(path) {
 	return new Promise((resolve) => Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null)));
 }
-async function createVm$5() {
+async function createVm$6() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -255805,7 +256057,7 @@ async function readJobCodes(vm, files, tables) {
 	const ids = /* @__PURE__ */ new Set();
 	for (const menus of [tables.itemEntries, tables.equipmentEntries]) menus.forEach((rows) => rows.forEach((entry, id) => ids.add(id)));
 	const list = Array.from(ids);
-	const values = luaString$2(await vm.doString(`
+	const values = luaString$3(await vm.doString(`
 		local ids, out = { ${list.join(",")} }, {}
 		for i, id in ipairs(ids) do
 			out[i] = tonumber((GetEquipJob(id))) or 0
@@ -255861,17 +256113,17 @@ var init_AdventureGuideManager = __esmMin((() => {
 		/** @type {Promise<boolean>|null} */
 		_loading: null
 	};
-	text$2 = (value) => luaString$2(value, AdventureGuideManager.textCharset);
+	text$2 = (value) => luaString$3(value, AdventureGuideManager.textCharset);
 	GOOD = true;
 	luaFunctions$1 = {
 		InsertIntro(...args) {
 			const [id, name, image, label] = args.slice(-4);
-			AdventureGuideManager.tables.introPage.title = luaString$2(image);
-			return insertGuideMenu(GUIDE.INTRO, luaInt$1(id), text$2(name), text$2(label));
+			AdventureGuideManager.tables.introPage.title = luaString$3(image);
+			return insertGuideMenu(GUIDE.INTRO, luaInt$2(id), text$2(name), text$2(label));
 		},
 		InsertIntroContents(...args) {
 			const [id, title, desc] = args.slice(-3);
-			tryEmplace(AdventureGuideManager.tables.introPage.texts, luaInt$1(id), {
+			tryEmplace(AdventureGuideManager.tables.introPage.texts, luaInt$2(id), {
 				first: text$2(title),
 				second: text$2(desc)
 			});
@@ -255879,31 +256131,31 @@ var init_AdventureGuideManager = __esmMin((() => {
 		},
 		InsertEpisode(...args) {
 			const [id, name, label] = args.slice(-3);
-			return insertGuideMenu(GUIDE.EPISODE, luaInt$1(id), text$2(name), text$2(label));
+			return insertGuideMenu(GUIDE.EPISODE, luaInt$2(id), text$2(name), text$2(label));
 		},
 		InsertEpisodeSubMenu(...args) {
 			const [id, minLevel, maxLevel, questId, label] = args.slice(-5);
-			return insertSubMenu(GUIDE.EPISODE, luaInt$1(id), luaInt$1(minLevel), luaInt$1(maxLevel), luaInt$1(questId), text$2(label));
+			return insertSubMenu(GUIDE.EPISODE, luaInt$2(id), luaInt$2(minLevel), luaInt$2(maxLevel), luaInt$2(questId), text$2(label));
 		},
 		InsertEpisodeContents(...args) {
 			const [id, menu, minLevel, maxLevel, questId, flag, first, second] = args.slice(-8);
-			tryEmplace(mapped(AdventureGuideManager.tables.episodeContents, luaInt$1(menu)), luaInt$1(id), newContents(luaInt$1(minLevel), luaInt$1(maxLevel), luaInt$1(questId), luaFlag(flag), text$2(first), text$2(second)));
+			tryEmplace(mapped(AdventureGuideManager.tables.episodeContents, luaInt$2(menu)), luaInt$2(id), newContents(luaInt$2(minLevel), luaInt$2(maxLevel), luaInt$2(questId), luaFlag(flag), text$2(first), text$2(second)));
 			return GOOD;
 		},
 		InsertEpisodeReward(...args) {
 			const [id, value] = args.slice(-2);
-			return insertReward(AdventureGuideManager.tables.episodeContents, luaInt$1(id), text$2(value));
+			return insertReward(AdventureGuideManager.tables.episodeContents, luaInt$2(id), text$2(value));
 		},
 		InsertMonster(...args) {
 			const [id, name, label] = args.slice(-3);
-			return insertGuideMenu(GUIDE.MONSTER, luaInt$1(id), text$2(name), text$2(label));
+			return insertGuideMenu(GUIDE.MONSTER, luaInt$2(id), text$2(name), text$2(label));
 		},
 		InsertMonsterContents(...args) {
 			const [name, minLevel, maxLevel] = args.slice(-3);
 			AdventureGuideManager.tables.episodes.push({
-				name: luaString$2(name),
-				minLevel: luaInt$1(minLevel),
-				maxLevel: luaInt$1(maxLevel),
+				name: luaString$3(name),
+				minLevel: luaInt$2(minLevel),
+				maxLevel: luaInt$2(maxLevel),
 				values: []
 			});
 			return GOOD;
@@ -255913,63 +256165,63 @@ var init_AdventureGuideManager = __esmMin((() => {
 			const episodes = AdventureGuideManager.tables.episodes;
 			if (!episodes.length) return failed("Contents Empty");
 			const last = episodes[episodes.length - 1];
-			if (luaString$2(name) !== last.name) return failed(`[${luaString$2(name)}] cannot be find`);
+			if (luaString$3(name) !== last.name) return failed(`[${luaString$3(name)}] cannot be find`);
 			last.values.push(text$2(value));
 			return GOOD;
 		},
 		InsertQuest(...args) {
 			const [id, name, label] = args.slice(-3);
-			return insertGuideMenu(GUIDE.QUEST, luaInt$1(id), text$2(name), text$2(label));
+			return insertGuideMenu(GUIDE.QUEST, luaInt$2(id), text$2(name), text$2(label));
 		},
 		InsertQuestSubMenu(...args) {
 			const [id, minLevel, maxLevel, label] = args.slice(-4);
-			return insertSubMenu(GUIDE.QUEST, luaInt$1(id), luaInt$1(minLevel), luaInt$1(maxLevel), 0, text$2(label));
+			return insertSubMenu(GUIDE.QUEST, luaInt$2(id), luaInt$2(minLevel), luaInt$2(maxLevel), 0, text$2(label));
 		},
 		InsertQuestContents(...args) {
 			const [id, menu, minLevel, maxLevel, flag, first, second] = args.slice(-7);
-			tryEmplace(mapped(AdventureGuideManager.tables.questContents, luaInt$1(menu)), luaInt$1(id), newContents(luaInt$1(minLevel), luaInt$1(maxLevel), 0, luaFlag(flag), text$2(first), text$2(second)));
+			tryEmplace(mapped(AdventureGuideManager.tables.questContents, luaInt$2(menu)), luaInt$2(id), newContents(luaInt$2(minLevel), luaInt$2(maxLevel), 0, luaFlag(flag), text$2(first), text$2(second)));
 			return GOOD;
 		},
 		InsertQuestReward(...args) {
 			const [id, value] = args.slice(-2);
-			return insertReward(AdventureGuideManager.tables.questContents, luaInt$1(id), text$2(value));
+			return insertReward(AdventureGuideManager.tables.questContents, luaInt$2(id), text$2(value));
 		},
 		InsertDungeon(...args) {
 			const [id, name, label] = args.slice(-3);
-			return insertGuideMenu(GUIDE.DUNGEON, luaInt$1(id), text$2(name), text$2(label));
+			return insertGuideMenu(GUIDE.DUNGEON, luaInt$2(id), text$2(name), text$2(label));
 		},
 		InsertDungeonSubMenu(...args) {
 			const [id, minLevel, maxLevel, label] = args.slice(-4);
-			return insertSubMenu(GUIDE.DUNGEON, luaInt$1(id), luaInt$1(minLevel), luaInt$1(maxLevel), 0, text$2(label));
+			return insertSubMenu(GUIDE.DUNGEON, luaInt$2(id), luaInt$2(minLevel), luaInt$2(maxLevel), 0, text$2(label));
 		},
 		InsertDungeonContents(...args) {
 			const [id, menu, minLevel, maxLevel, flag, first, second] = args.slice(-7);
-			tryEmplace(mapped(AdventureGuideManager.tables.dungeonContents, luaInt$1(menu)), luaInt$1(id), newContents(luaInt$1(minLevel), luaInt$1(maxLevel), 0, luaFlag(flag), text$2(first), text$2(second)));
+			tryEmplace(mapped(AdventureGuideManager.tables.dungeonContents, luaInt$2(menu)), luaInt$2(id), newContents(luaInt$2(minLevel), luaInt$2(maxLevel), 0, luaFlag(flag), text$2(first), text$2(second)));
 			return GOOD;
 		},
 		InsertDungeonReward(...args) {
 			const [id, value] = args.slice(-2);
-			return insertReward(AdventureGuideManager.tables.dungeonContents, luaInt$1(id), text$2(value));
+			return insertReward(AdventureGuideManager.tables.dungeonContents, luaInt$2(id), text$2(value));
 		}
 	};
 	/** InsertWeapon* and InsertArmor*: the same, for types 5 and 6 */
 	for (const [prefix, type] of [["Weapon", GUIDE.ITEM], ["Armor", GUIDE.EQUIPMENT]]) {
 		luaFunctions$1["Insert" + prefix] = (...args) => {
 			const [id, name, label] = args.slice(-3);
-			return insertGuideMenu(type, luaInt$1(id), text$2(name), text$2(label));
+			return insertGuideMenu(type, luaInt$2(id), text$2(name), text$2(label));
 		};
 		luaFunctions$1["Insert" + prefix + "SubMenu"] = (...args) => {
 			const [id, minLevel, maxLevel, label] = args.slice(-4);
-			return insertSubMenu(type, luaInt$1(id), luaInt$1(minLevel), luaInt$1(maxLevel), 0, text$2(label));
+			return insertSubMenu(type, luaInt$2(id), luaInt$2(minLevel), luaInt$2(maxLevel), 0, text$2(label));
 		};
 		luaFunctions$1["Insert" + prefix + "Contents"] = (...args) => {
 			const [id, menu, minLevel, maxLevel, refine, enchant, grade, mapInfo] = args.slice(-8);
-			tryEmplace(mapped(entriesOf(type), luaInt$1(menu)), luaInt$1(id), {
+			tryEmplace(mapped(entriesOf(type), luaInt$2(menu)), luaInt$2(id), {
 				firstFlag: luaFlag(refine),
 				secondFlag: luaFlag(enchant),
 				thirdFlag: luaFlag(grade),
-				minLevel: luaInt$1(minLevel),
-				maxLevel: luaInt$1(maxLevel),
+				minLevel: luaInt$2(minLevel),
+				maxLevel: luaInt$2(maxLevel),
 				text: text$2(mapInfo),
 				values: []
 			});
@@ -255977,7 +256229,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 		};
 		luaFunctions$1["Insert" + prefix + "ObtainGuide"] = (...args) => {
 			const [id, value] = args.slice(-2);
-			return insertReward(entriesOf(type), luaInt$1(id), text$2(value));
+			return insertReward(entriesOf(type), luaInt$2(id), text$2(value));
 		};
 	}
 	/**
@@ -255999,11 +256251,11 @@ var init_AdventureGuideManager = __esmMin((() => {
 	};
 	AdventureGuideManager._run = async function run(vm, jobVm) {
 		const names = GUIDE_FILES.concat(JOB_LIST_FILES);
-		const loaded = await Promise.all(names.map((name) => loadFile$3(GUIDE_FOLDER + name)));
+		const loaded = await Promise.all(names.map((name) => loadFile$4(GUIDE_FOLDER + name)));
 		const files = loaded.slice(0, GUIDE_FILES.length);
 		const jobFiles = loaded.slice(GUIDE_FILES.length);
 		if (files.some((file) => !file)) return false;
-		vm = vm || await createVm$5();
+		vm = vm || await createVm$6();
 		this.tables = newTables$1();
 		for (const name in luaFunctions$1) vm.global.set(name, luaFunctions$1[name]);
 		const mounted = [];
@@ -256022,7 +256274,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 			return nil
 		`);
 			if (message) {
-				console.error("[AdventureGuide] " + luaString$2(message));
+				console.error("[AdventureGuide] " + luaString$3(message));
 				this.tables = newTables$1();
 				return false;
 			}
@@ -256030,7 +256282,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 			mounted.forEach((path) => vm.unmountFile(path));
 		}
 		this.tables.episodes.sort((a, b) => a.minLevel - b.minLevel);
-		if (jobFiles.every(Boolean)) this.tables.jobCodes = await readJobCodes(jobVm || await createVm$5(), jobFiles, this.tables);
+		if (jobFiles.every(Boolean)) this.tables.jobCodes = await readJobCodes(jobVm || await createVm$6(), jobFiles, this.tables);
 		return true;
 	};
 	/**
@@ -256610,7 +256862,7 @@ function viewerObserver() {
 * @param {object} options
 * @return {object}
 */
-function createList(list, { images, rowHeight, itemWidth, bar, bind, onSelect, onRightClick }) {
+function createList$1(list, { images, rowHeight, itemWidth, bar, bind, onSelect, onRightClick }) {
 	const rows = el(list, "rows");
 	const state = {
 		data: [],
@@ -256733,7 +256985,7 @@ function createPages() {
 		height,
 		step
 	});
-	_lists$3.intro = createList(q(".intro .list"), {
+	_lists$3.intro = createList$1(q(".intro .list"), {
 		images: [
 			"AdventureGuide/list_1.bmp",
 			"AdventureGuide/list_1.bmp",
@@ -256753,7 +257005,7 @@ function createPages() {
 		`AdventureGuide/list_${n}_press.bmp`,
 		`AdventureGuide/list_${n}_over.bmp`
 	];
-	_lists$3.quest = createList(q(".quest .list"), {
+	_lists$3.quest = createList$1(q(".quest .list"), {
 		images: listImages(2),
 		rowHeight: 97,
 		itemWidth: 603,
@@ -256761,7 +257013,7 @@ function createPages() {
 		bind: bindQuestRow,
 		onSelect: (row) => selectTarget("quest", row._target)
 	});
-	_lists$3.monster = createList(q(".monster .list"), {
+	_lists$3.monster = createList$1(q(".monster .list"), {
 		images: listImages(3),
 		rowHeight: 128,
 		itemWidth: 603,
@@ -256769,7 +257021,7 @@ function createPages() {
 		bind: bindMonsterRow,
 		onSelect: (row) => selectTarget("monster", row._target)
 	});
-	_lists$3.item = createList(q(".item .list"), {
+	_lists$3.item = createList$1(q(".item .list"), {
 		images: listImages(3),
 		rowHeight: 128,
 		itemWidth: 603,
@@ -256841,9 +257093,9 @@ function bindItemRow(row, data) {
 		color: flag ? COLOR$9.POSSIBLE : COLOR$9.IMPOSSIBLE
 	});
 	setViewerLines(options, [
-		status(data.entry.firstFlag, MSI$11.REFINING_POSSIBLE, MSI$11.REFINING_IMPOSSIBLE),
-		status(data.entry.secondFlag, MSI$11.ENCHANT_POSSIBLE, MSI$11.ENCHANT_IMPOSSIBLE),
-		status(data.entry.thirdFlag, MSI$11.GRADE_ENCHANT_POSSIBLE, MSI$11.GRADE_ENCHANT_IMPOSSIBLE)
+		status(data.entry.firstFlag, MSI$12.REFINING_POSSIBLE, MSI$12.REFINING_IMPOSSIBLE),
+		status(data.entry.secondFlag, MSI$12.ENCHANT_POSSIBLE, MSI$12.ENCHANT_IMPOSSIBLE),
+		status(data.entry.thirdFlag, MSI$12.GRADE_ENCHANT_POSSIBLE, MSI$12.GRADE_ENCHANT_IMPOSSIBLE)
 	]);
 	setViewerLines(description, itemDescriptionLines(it.identifiedDescriptionName).map((text) => ({ text })));
 	setViewerLines(sources, data.entry.values.map((text) => ({ text })));
@@ -256907,7 +257159,7 @@ function searchNavigation(target, quest) {
 	const found = Navigation_default.searchFor(text, SEARCH.ALL);
 	if (!found && quest) {
 		requestNavigation(target);
-		ChatBox_default.addText(msg$3(MSI$11.CANNOT_MOVE_INDOOR_MAP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG);
+		ChatBox_default.addText(msg$3(MSI$12.CANNOT_MOVE_INDOOR_MAP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG);
 		return;
 	}
 	if (!found) return;
@@ -257126,7 +257378,7 @@ function markQuest(questId) {
 	const row = _lists$3.quest.rows().find((other) => other._questId === questId);
 	if (row) row.querySelector(".stamp").classList.add("shown");
 }
-var MSI$11, WIDTH$8, HEIGHT$15, QUEST_STATUS_PACKETVER, QUEST_STATE, PAGE_OF_TYPE, COLOR$9, AdventureGuide, _completedQuests, _statusRequests, _questsOf, _bitmaps$2, _viewerObserver, _root$14, _tabs$2, _selectedTab, _tabScroll, _lists$3, _targets, _tabImages, AdventureGuide_default;
+var MSI$12, WIDTH$11, HEIGHT$18, QUEST_STATUS_PACKETVER, QUEST_STATE, PAGE_OF_TYPE, COLOR$9, AdventureGuide, _completedQuests, _statusRequests, _questsOf, _bitmaps$2, _viewerObserver, _root$14, _tabs$2, _selectedTab, _tabScroll, _lists$3, _targets, _tabImages, AdventureGuide_default;
 var init_AdventureGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -257151,7 +257403,7 @@ var init_AdventureGuide = __esmMin((() => {
 	init_Elements();
 	init_AdventureGuide$2();
 	init_AdventureGuide$1();
-	MSI$11 = {
+	MSI$12 = {
 		ADVENTURE_GUIDE: [4053, "Adventure Guide"],
 		REFINING_POSSIBLE: [4034, "Refineable"],
 		REFINING_IMPOSSIBLE: [4035, "Cannot be refined"],
@@ -257161,8 +257413,8 @@ var init_AdventureGuide = __esmMin((() => {
 		GRADE_ENCHANT_IMPOSSIBLE: [4039, "Cannot be graded"],
 		CANNOT_MOVE_INDOOR_MAP: [4241, "You cannot move to an indoor map."]
 	};
-	WIDTH$8 = 750;
-	HEIGHT$15 = 468;
+	WIDTH$11 = 750;
+	HEIGHT$18 = 468;
 	QUEST_STATUS_PACKETVER = 20230802;
 	QUEST_STATE = {
 		COMPLETED: 1,
@@ -257237,9 +257489,9 @@ var init_AdventureGuide = __esmMin((() => {
 		this.append();
 		const width = Renderer.width || window.innerWidth;
 		const height = Renderer.height || window.innerHeight;
-		this._host.style.left = `${Math.trunc((width - WIDTH$8) / 2)}px`;
-		this._host.style.top = `${Math.trunc((height - HEIGHT$15) / 2)}px`;
-		q(".titlebar .title").textContent = msg$3(MSI$11.ADVENTURE_GUIDE);
+		this._host.style.left = `${Math.trunc((width - WIDTH$11) / 2)}px`;
+		this._host.style.top = `${Math.trunc((height - HEIGHT$18) / 2)}px`;
+		q(".titlebar .title").textContent = msg$3(MSI$12.ADVENTURE_GUIDE);
 		_root$14.querySelectorAll(".page .list").forEach((list) => list.innerHTML = "");
 		_root$14.querySelectorAll(".guide-scroll").forEach((bar) => bar.remove());
 		_lists$3 = {};
@@ -257299,8 +257551,8 @@ var init_AdventureGuide = __esmMin((() => {
 	AdventureGuide.hasGuide = function hasGuide() {
 		return AdventureGuideManager.load({ charset: DB.userCharpage || null });
 	};
-	AdventureGuide.WIDTH = WIDTH$8;
-	AdventureGuide.HEIGHT = HEIGHT$15;
+	AdventureGuide.WIDTH = WIDTH$11;
+	AdventureGuide.HEIGHT = HEIGHT$18;
 	AdventureGuide_default = UIManager.addComponent(AdventureGuide);
 }));
 // src/UI/Components/BasicInfo/BasicInfoCommon.js
@@ -257991,7 +258243,7 @@ function onRefineClose() {
 */
 function controlPhase$1(phase, shouldLoop, interval, callback) {
 	let currentImageIndex = 0;
-	const imageArray = images$1[phase];
+	const imageArray = images$2[phase];
 	if (!imageArray) {
 		console.error("Invalid phase:", phase);
 		return;
@@ -258683,7 +258935,7 @@ function onBroadcastRefineResult(pkt) {
 		Announce_default.set(message, "#FFB563");
 	}
 }
-var Refine, BSB_ITID, refiningMaterials, blacksmithBlessing, refine_item_index, refine_item_mat, refine_fee, refine_bsb, refine_result, refine_result_div, refine_can_cont, refine_no_mats, refine_no_zeny, refine_no_bsb, refine_item_broken, refine_new_mats, refine_ongoing, refine_current_chance, refine_current_zeny, initialsuccess, currentLoopHandle, itemMessageMapping, images$1, Refine_default;
+var Refine, BSB_ITID, refiningMaterials, blacksmithBlessing, refine_item_index, refine_item_mat, refine_fee, refine_bsb, refine_result, refine_result_div, refine_can_cont, refine_no_mats, refine_no_zeny, refine_no_bsb, refine_item_broken, refine_new_mats, refine_ongoing, refine_current_chance, refine_current_zeny, initialsuccess, currentLoopHandle, itemMessageMapping, images$2, Refine_default;
 var init_Refine = __esmMin((() => {
 	init_DBManager();
 	init_Configs();
@@ -258742,7 +258994,7 @@ var init_Refine = __esmMin((() => {
 		],
 		2990: [6223, 6624]
 	};
-	images$1 = {
+	images$2 = {
 		waiting: [
 			"bg_refining_wait_00.bmp",
 			"bg_refining_wait_01.bmp",
@@ -259054,7 +259306,7 @@ function controlPhase(phase, shouldLoop, interval, targetdiv, callback) {
 		EnchantGrade.imageLoopTimeout[phase] = null;
 	}
 	let currentImageIndex = 0;
-	const imageArray = images[phase];
+	const imageArray = images$1[phase];
 	if (!imageArray) {
 		console.error("Invalid phase:", phase);
 		return;
@@ -259530,7 +259782,7 @@ function playEffect$1(effectId, duration, onEnd) {
 	EffectManager.spam(EF_Init_Par);
 	if (onEnd) setTimeout(onEnd, duration);
 }
-var EnchantGrade, gradingMaterials, EnchantGrade_item_index, EnchantGrade_item_mat, EnchantGrade_result, EnchantGrade_can_cont, EnchantGrade_blessing_used, EnchantGrade_currentBlessing, EnchantGrade_current_success, materialNormal, materialOver, materialPick, startNormal, startDisable, _materialSlotAbort, GradeMapping, scenarioMsgMapping, images, EnchantGrade_default;
+var EnchantGrade, gradingMaterials, EnchantGrade_item_index, EnchantGrade_item_mat, EnchantGrade_result, EnchantGrade_can_cont, EnchantGrade_blessing_used, EnchantGrade_currentBlessing, EnchantGrade_current_success, materialNormal, materialOver, materialPick, startNormal, startDisable, _materialSlotAbort, GradeMapping, scenarioMsgMapping, images$1, EnchantGrade_default;
 var init_EnchantGrade = __esmMin((() => {
 	init_DBManager();
 	init_EffectConst();
@@ -259607,7 +259859,7 @@ var init_EnchantGrade = __esmMin((() => {
 			color: "#00ef5a"
 		}]
 	};
-	images = {
+	images$1 = {
 		idle: [
 			"bg_gradeitem1.bmp",
 			"bg_gradeitem2.bmp",
@@ -263270,7 +263522,7 @@ function isPetEgg(itemId) {
 * JSON is plain ASCII and is read without it (a UTF-16 codepage would turn
 * its punctuation into other characters); parseLua decodes its strings.
 */
-function luaText(value, charpage) {
+function luaText$1(value, charpage) {
 	if (value === void 0 || value === null) return "";
 	return typeof value === "string" ? value : CodepageManager.decode(value, charpage || "utf-8");
 }
@@ -263279,7 +263531,7 @@ function luaText(value, charpage) {
 * so its strings are decoded with the client's codepage, as AddStatusDesc does
 */
 function parseLua(value, charpage) {
-	return JSON.parse(luaText(value), (_key, text) => {
+	return JSON.parse(luaText$1(value), (_key, text) => {
 		if (typeof text !== "string" || !/[\u0080-\u00ff]/.test(text)) return text;
 		const bytes = Uint8Array.from(text, (c) => c.charCodeAt(0));
 		return CodepageManager.decode(bytes, charpage || "utf-8");
@@ -263289,13 +263541,13 @@ function parseLua(value, charpage) {
 function luaNumber(value) {
 	if (typeof value === "number") return value;
 	if (typeof value === "boolean" || value === void 0 || value === null) return NaN;
-	const text = luaText(value).trim();
+	const text = luaText$1(value).trim();
 	return text === "" ? NaN : Number(text);
 }
-function loadFile$2(path) {
+function loadFile$3(path) {
 	return new Promise((resolve) => Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null)));
 }
-async function createVm$4() {
+async function createVm$5() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -263364,7 +263616,7 @@ function wearableOf(item, mask) {
 		options
 	};
 }
-var LUA_FOLDER$1, LUA_FILES, PROPERTY_FUNCTIONS, STAT_VARIABLES, STAT_LAYOUT, KIND$1, VAR, GRADES, COSTUME_OR_SHADOW, LOCATION_INDEX, LOCATION_MASK, LUA_HELPERS, EquipmentPropertiesManager, SPECIAL_SLOT_MARKS;
+var LUA_FOLDER$1, LUA_FILES, PROPERTY_FUNCTIONS, STAT_VARIABLES, STAT_LAYOUT, KIND$1, VAR, GRADES, RUNE_EXPANSION, COSTUME_OR_SHADOW, LOCATION_INDEX, LOCATION_MASK, LUA_HELPERS, EquipmentPropertiesManager, SPECIAL_SLOT_MARKS;
 var init_EquipmentPropertiesManager = __esmMin((() => {
 	init_Client();
 	init_DBManager();
@@ -264236,6 +264488,7 @@ var init_EquipmentPropertiesManager = __esmMin((() => {
 		"GRADE_ANCIENT",
 		"GRADE_AWAKEN"
 	];
+	RUNE_EXPANSION = "rune";
 	COSTUME_OR_SHADOW = 4144128;
 	LOCATION_INDEX = /* @__PURE__ */ new Map([
 		[1, 1],
@@ -264385,6 +264638,10 @@ end
 		_equipped: /* @__PURE__ */ new Map(),
 		_petEgg: 0,
 		_petRelationship: -1,
+		/** the equipped rune set (CRuneSystemMgr::m_curRuneSet), its active slots and grade (get(263), get(264)) */
+		_runeSet: 0,
+		_runeSlotCount: 0,
+		_runeGrade: 0,
 		/** What the Lua gives, once loaded */
 		_definitions: null,
 		_randomOptions: null,
@@ -264474,11 +264731,11 @@ end
 	EquipmentPropertiesManager._load = async function _load(vm, generation) {
 		const files = [];
 		for (const path of LUA_FILES) {
-			const data = await loadFile$2(LUA_FOLDER$1 + path);
+			const data = await loadFile$3(LUA_FOLDER$1 + path);
 			if (!data) return false;
 			files.push(data);
 		}
-		const lua = vm || await createVm$4();
+		const lua = vm || await createVm$5();
 		this._registerFunctions(lua);
 		for (let i = 0; i < files.length; ++i) {
 			const name = `equipmentproperties_${i}.lub`;
@@ -264613,6 +264870,8 @@ end
 			case 19: return this._job();
 			case 7: return entity && entity.life ? Math.max(0, entity.life.sp | 0) : 0;
 			case 8: return entity && entity.life ? Math.max(0, entity.life.sp_max | 0) : 0;
+			case 263: return this._runeSlotCount;
+			case 264: return this._runeGrade;
 			default:
 				if (id >= 32 && id <= 37) return this.stats[id - 32] | 0;
 				if (id >= 255 && id <= 260) return this.traits[id - 255] | 0;
@@ -264688,7 +264947,7 @@ end
 		this._tempValues.clear();
 		try {
 			const error = this._lua.doStringSync(`return __eqp_run(${kind}, ${id})`);
-			if (error) console.warn("[EquipmentProperties]", luaText(error, this.lookups.charpage()));
+			if (error) console.warn("[EquipmentProperties]", luaText$1(error, this.lookups.charpage()));
 		} finally {
 			this._current = null;
 		}
@@ -264849,6 +265108,24 @@ end
 		}
 		this._dirty = true;
 	};
+	/** Add/RemoveExpansion(EQUIP_EXPANSION_RUNE): the equipped rune set's Item script, under its own key */
+	EquipmentPropertiesManager._setRuneExpansion = function _setRuneExpansion(setId) {
+		const old = this._expansions.get(RUNE_EXPANSION);
+		if (old) {
+			this._unequipItem(old.id);
+			this._expansions.delete(RUNE_EXPANSION);
+		}
+		if (setId) {
+			const expansion = {
+				id: setId,
+				pretend: true
+			};
+			this._loadScripted(expansion, 1);
+			this._expansions.set(RUNE_EXPANSION, expansion);
+			this._equipItem(setId);
+		}
+		this._dirty = true;
+	};
 	/** Every equipped item again, once the Lua is in */
 	EquipmentPropertiesManager._replay = function _replay() {
 		this._wearables.clear();
@@ -264857,6 +265134,7 @@ end
 		this._activeItems.clear();
 		for (const { item, mask } of this._equipped.values()) this._equipWearable(item, mask);
 		if (this._petEgg) this._setPetExpansion(this._petEgg);
+		if (this._runeSet) this._setRuneExpansion(this._runeSet);
 		this._reloadPretend();
 		this._dirty = true;
 		this._notify();
@@ -264912,6 +265190,34 @@ end
 			this._notify();
 		}
 	};
+	/**
+	* The equipped rune set (CRuneSystemMgr::SetCurRuneSet: RemoveExpansion and AddExpansion when the set changes),
+	* or its active slots changing (ReceiveRuneGradeResult: RefreshExpansion, which runs its script again)
+	*
+	* @param {number} setId - 0: none
+	* @param {number} slotCount - active slots
+	* @param {number} grade - the set's grade
+	* @param {boolean} [refresh] - the slots changed: run its script again
+	*/
+	EquipmentPropertiesManager.setRuneSet = function setRuneSet(setId, slotCount, grade, refresh = false) {
+		const id = setId | 0;
+		this._runeSlotCount = slotCount | 0;
+		this._runeGrade = grade | 0;
+		if (id !== this._runeSet) {
+			this._runeSet = id;
+			if (this._isLoaded()) {
+				this._setRuneExpansion(id);
+				this._notify();
+			}
+			return;
+		}
+		const expansion = this._expansions.get(RUNE_EXPANSION);
+		if (refresh && expansion && this._isLoaded()) {
+			this._loadScripted(expansion, 1);
+			this._dirty = true;
+			this._notify();
+		}
+	};
 	/** RefreshPretend (CM:4191-4205): scripts that read the player run again */
 	EquipmentPropertiesManager.refreshPretend = function refreshPretend() {
 		if (!this._isLoaded()) return;
@@ -264960,6 +265266,9 @@ end
 	EquipmentPropertiesManager.clear = function clear() {
 		this._equipped.clear();
 		this._petEgg = 0;
+		this._runeSet = 0;
+		this._runeSlotCount = 0;
+		this._runeGrade = 0;
 		this._wearables.clear();
 		this._expansions.clear();
 		this._combos.clear();
@@ -267334,7 +267643,7 @@ function onItemUsed$1(event) {
 	event.stopImmediatePropagation();
 	event.preventDefault();
 }
-var CartItems, _realSize$1, _preferences$29, CartItems_default;
+var CartItems, _realSize$1, _preferences$30, CartItems_default;
 var init_CartItems = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -267362,7 +267671,7 @@ var init_CartItems = __esmMin((() => {
 	*/
 	CartItems.list = [];
 	_realSize$1 = 0;
-	_preferences$29 = Preferences.get("CartItems", {
+	_preferences$30 = Preferences.get("CartItems", {
 		x: 200,
 		y: 200,
 		width: 7,
@@ -267424,12 +267733,12 @@ var init_CartItems = __esmMin((() => {
 	*/
 	CartItems.onAppend = function OnAppend() {
 		if (SessionStorage_default.Entity.hasCart === false) this._host.style.display = "none";
-		if (!_preferences$29.show) this._host.style.display = "none";
-		this.resize(_preferences$29.width, _preferences$29.height);
+		if (!_preferences$30.show) this._host.style.display = "none";
+		this.resize(_preferences$30.width, _preferences$30.height);
 		const hostRect = this._host.getBoundingClientRect();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$29.y), Renderer.height - hostRect.height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$29.x), Renderer.width - hostRect.width)}px`;
-		_realSize$1 = _preferences$29.reduce ? 0 : hostRect.height;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$30.y), Renderer.height - hostRect.height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$30.x), Renderer.width - hostRect.width)}px`;
+		_realSize$1 = _preferences$30.reduce ? 0 : hostRect.height;
 		const miniBtn = this.getRoot().querySelector(".titlebar .mini");
 		if (miniBtn) miniBtn.dispatchEvent(new Event("mousedown"));
 	};
@@ -267441,14 +267750,14 @@ var init_CartItems = __esmMin((() => {
 		if (content) content.innerHTML = "";
 		this.list.length = 0;
 		document.querySelectorAll(".ItemInfo").forEach((el) => el.remove());
-		_preferences$29.show = this._host.style.display !== "none";
-		_preferences$29.reduce = !!_realSize$1;
-		_preferences$29.y = parseInt(this._host.style.top, 10);
-		_preferences$29.x = parseInt(this._host.style.left, 10);
+		_preferences$30.show = this._host.style.display !== "none";
+		_preferences$30.reduce = !!_realSize$1;
+		_preferences$30.y = parseInt(this._host.style.top, 10);
+		_preferences$30.x = parseInt(this._host.style.left, 10);
 		const hostRect = this._host.getBoundingClientRect();
-		_preferences$29.width = Math.floor((hostRect.width - 25) / 32);
-		_preferences$29.height = Math.floor((hostRect.height - 20) / 32);
-		_preferences$29.save();
+		_preferences$30.width = Math.floor((hostRect.width - 25) / 32);
+		_preferences$30.height = Math.floor((hostRect.height - 20) / 32);
+		_preferences$30.save();
 	};
 	/**
 	* Process shortcut
@@ -269039,7 +269348,7 @@ function fetchFile$2(path) {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$3() {
+async function createVm$4() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -269111,7 +269420,7 @@ function isPaidItem(itemId) {
 * @return {boolean}
 */
 function isLoaded() {
-	return !!_loading$4 && _generation$5 === DB.generation && _loading$4.done === true;
+	return !!_loading$4 && _generation$6 === DB.generation && _loading$4.done === true;
 }
 /**
 * Read both files once per client data
@@ -269119,18 +269428,18 @@ function isLoaded() {
 * @return {Promise<boolean>}
 */
 function load$3() {
-	if (_loading$4 && _generation$5 === DB.generation) return _loading$4;
+	if (_loading$4 && _generation$6 === DB.generation) return _loading$4;
 	const generation = DB.generation;
-	_generation$5 = generation;
+	_generation$6 = generation;
 	const loading = (async () => {
-		const vm = await createVm$3();
+		const vm = await createVm$4();
 		try {
 			vm.doStringSync(COLLECT);
 			await runFile(vm, PACKAGE_FILE, "main");
 			await runFile(vm, SOLD_FILE, "LoadItemSoldTbl");
 			const calls = text$1(vm.doStringSync("return table.concat(__calls, \"\\1\")"));
 			const sold = text$1(vm.doStringSync("return table.concat(__sold, \",\")"));
-			if (generation !== _generation$5) return false;
+			if (generation !== _generation$6) return false;
 			_packages = buildPackages(calls.split("").filter(Boolean).map((call) => {
 				const [packageId, group, itemId, probability, ...name] = call.split("");
 				return {
@@ -269153,7 +269462,7 @@ function load$3() {
 	_loading$4 = loading;
 	return loading;
 }
-var PACKAGE_FILE, SOLD_FILE, COLLECT, _packages, _paid, _loading$4, _generation$5, _dataGeneration, ProbabilityTableLua_default;
+var PACKAGE_FILE, SOLD_FILE, COLLECT, _packages, _paid, _loading$4, _generation$6, _dataGeneration, ProbabilityTableLua_default;
 var init_ProbabilityTableLua = __esmMin((() => {
 	init_Client();
 	init_DBManager();
@@ -269178,7 +269487,7 @@ end
 	_packages = /* @__PURE__ */ new Map();
 	_paid = /* @__PURE__ */ new Set();
 	_loading$4 = null;
-	_generation$5 = -1;
+	_generation$6 = -1;
 	_dataGeneration = -1;
 	ProbabilityTableLua_default = {
 		load: load$3,
@@ -269219,7 +269528,7 @@ function drawFrame(canvas) {
 		ctx.fillStyle = color;
 		ctx.fillRect(x, y, w, h);
 	};
-	ctx.clearRect(0, 0, WIDTH$7, HEIGHT$14);
+	ctx.clearRect(0, 0, WIDTH$10, HEIGHT$17);
 	const GREY = "#848484";
 	fill(1, 0, 343, 452, "white");
 	fill(2, 452, 341, 1, "white");
@@ -269239,7 +269548,7 @@ function drawFrame(canvas) {
 	fill(242, 60, 1, 385, LINE);
 	fill(321, 60, 1, 385, LINE);
 }
-var MSI$10, WIDTH$7, HEIGHT$14, ROW_HEIGHT$1, ProbabilityTable, _rows$1, _selected$2, _found, _lastSearch, ProbabilityTable_default;
+var MSI$11, WIDTH$10, HEIGHT$17, ROW_HEIGHT$1, ProbabilityTable, _rows$1, _selected$2, _found, _lastSearch, ProbabilityTable_default;
 var init_ProbabilityTable = __esmMin((() => {
 	init_DBManager();
 	init_Renderer();
@@ -269251,9 +269560,9 @@ var init_ProbabilityTable = __esmMin((() => {
 	init_ProbabilityTableData();
 	init_ProbabilityTable$2();
 	init_ProbabilityTable$1();
-	MSI$10 = { NO_SEARCH_RESULTS: 4114 };
-	WIDTH$7 = 345;
-	HEIGHT$14 = 455;
+	MSI$11 = { NO_SEARCH_RESULTS: 4114 };
+	WIDTH$10 = 345;
+	HEIGHT$17 = 455;
 	ROW_HEIGHT$1 = 30;
 	ProbabilityTable = new GUIComponent("ProbabilityTable", ProbabilityTable_default$1);
 	ProbabilityTable.render = () => ProbabilityTable_default$2;
@@ -269298,7 +269607,7 @@ var init_ProbabilityTable = __esmMin((() => {
 	*/
 	ProbabilityTable.onAppend = function onAppend() {
 		const left = Math.round(Renderer.width / 2);
-		const top = Math.round((Renderer.height - HEIGHT$14) / 2);
+		const top = Math.round((Renderer.height - HEIGHT$17) / 2);
 		this._host.style.left = `${Math.max(0, left)}px`;
 		this._host.style.top = `${Math.max(0, top)}px`;
 	};
@@ -269384,7 +269693,7 @@ var init_ProbabilityTable = __esmMin((() => {
 			bindName(index);
 			root.querySelector(".list").scrollTop = index * ROW_HEIGHT$1;
 			_selected$2 = index;
-		} else UIManager.showMessageBox(DB.getMessage(MSI$10.NO_SEARCH_RESULTS), "ok");
+		} else UIManager.showMessageBox(DB.getMessage(MSI$11.NO_SEARCH_RESULTS), "ok");
 		_lastSearch = keyword;
 	};
 	ProbabilityTable_default = UIManager.addComponent(ProbabilityTable);
@@ -269602,7 +269911,7 @@ function eventsBooks() {
 		readCanvas.height = 15;
 		readCanvas.className = "book_read event_add_cursor";
 		event.appendChild(readCanvas);
-		_ctx = readCanvas.getContext("2d");
+		_ctx$2 = readCanvas.getContext("2d");
 		const bookRead = root.querySelector(".book_read");
 		if (bookRead) {
 			bookRead.addEventListener("mouseover", (e) => {
@@ -269673,7 +269982,7 @@ function buildMoveInfoTooltip(moveInfo) {
 	for (const entry of MOVE_INFO_MESSAGES) if (moveInfo[entry.key] === true) lines.push(DB.getMessage(entry.msgId));
 	return lines.map((l) => `<div>${l}</div>`).join("");
 }
-var ItemInfo, _sprite$2, _action$2, _ctx, _type$4, _start$1, _itemId$1, MOVE_INFO_MESSAGES, rendering$1, ItemInfo_default;
+var ItemInfo, _sprite$2, _action$2, _ctx$2, _type$4, _start$1, _itemId$1, MOVE_INFO_MESSAGES, rendering$1, ItemInfo_default;
 var init_ItemInfo = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -269933,8 +270242,8 @@ var init_ItemInfo = __esmMin((() => {
 			const animation = action.animations[anim % action.animations.length];
 			let i, count;
 			count = animation.layers.length;
-			SpriteRenderer.bind2DContext(_ctx, 10, 25);
-			_ctx.clearRect(0, 0, _ctx.canvas.width, _ctx.canvas.height);
+			SpriteRenderer.bind2DContext(_ctx$2, 10, 25);
+			_ctx$2.clearRect(0, 0, _ctx$2.canvas.width, _ctx$2.canvas.height);
 			for (i = 0, count = animation.layers.length; i < count; ++i) _entity.renderLayer(animation.layers[i], _sprite$2, _sprite$2, 1, position, false);
 		};
 	})();
@@ -270175,10 +270484,10 @@ function resize$3(height) {
 	if (list) list.style.height = height * 32 - 31 + "px";
 	const inner = root.querySelector("#ChatBoxSettings");
 	if (inner) ChatBoxSettings._host.style.height = inner.offsetHeight + "px";
-	_preferences$28.height = height;
-	_preferences$28.save();
+	_preferences$29.height = height;
+	_preferences$29.save();
 }
-var ChatBoxSettings, _preferences$28, ChatBoxSettings_default;
+var ChatBoxSettings, _preferences$29, ChatBoxSettings_default;
 var init_ChatBoxSettings = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -270200,7 +270509,7 @@ var init_ChatBoxSettings = __esmMin((() => {
 	ChatBoxSettings.isOpen = false;
 	ChatBoxSettings.tabOption = [];
 	ChatBoxSettings.activeTab = 0;
-	_preferences$28 = Preferences.get("ChatBoxSettings", {
+	_preferences$29 = Preferences.get("ChatBoxSettings", {
 		x: 480,
 		y: 200,
 		width: 7,
@@ -270233,10 +270542,10 @@ var init_ChatBoxSettings = __esmMin((() => {
 	* Once in HTML
 	*/
 	ChatBoxSettings.onAppend = function onAppend() {
-		resize$3(_preferences$28.height);
+		resize$3(_preferences$29.height);
 		const rect = this._host.getBoundingClientRect();
-		this._host.style.top = Math.min(Math.max(0, _preferences$28.y), Renderer.height - rect.height) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$28.x), Renderer.width - rect.width) + "px";
+		this._host.style.top = Math.min(Math.max(0, _preferences$29.y), Renderer.height - rect.height) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$29.x), Renderer.width - rect.width) + "px";
 		this._host.style.display = "none";
 	};
 	/**
@@ -270271,9 +270580,9 @@ var init_ChatBoxSettings = __esmMin((() => {
 		updateAllOn();
 	};
 	ChatBoxSettings.onRemove = function onRemove() {
-		_preferences$28.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$28.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$28.save();
+		_preferences$29.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$29.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$29.save();
 	};
 	ChatBoxSettings.mouseMode = GUIComponent.MouseMode.STOP;
 	ChatBoxSettings_default = UIManager.addComponent(ChatBoxSettings);
@@ -270483,8 +270792,8 @@ function onChangeTargetMessage(type) {
 }
 function setChatFontScale(scale) {
 	return function setChatFontScaleClosure() {
-		_preferences$27.fontScale = clampChatFontScale(scale);
-		_preferences$27.save();
+		_preferences$28.fontScale = clampChatFontScale(scale);
+		_preferences$28.save();
 		ChatBox.applyFontScale();
 	};
 }
@@ -270548,7 +270857,7 @@ function makeResizableDiv() {
 		window.addEventListener("mouseup", stopResize);
 	});
 }
-var MAX_MSG, MAX_LENGTH, MAGIC_NUMBER, _historyMessage, _historyNickName, _heightIndex, _messageBuffer, _rafScheduled, _preferences$27, ChatBox, ITEM_LINK, ChatBox_default;
+var MAX_MSG, MAX_LENGTH, MAGIC_NUMBER, _historyMessage, _historyNickName, _heightIndex, _messageBuffer, _rafScheduled, _preferences$28, ChatBox, ITEM_LINK, ChatBox_default;
 var init_ChatBox = __esmMin((() => {
 	init_DBManager();
 	init_Renderer();
@@ -270581,7 +270890,7 @@ var init_ChatBox = __esmMin((() => {
 	_heightIndex = 2;
 	_messageBuffer = [];
 	_rafScheduled = false;
-	_preferences$27 = Preferences.get("ChatBox", {
+	_preferences$28 = Preferences.get("ChatBox", {
 		x: 0,
 		y: 1e400,
 		height: 2,
@@ -270666,15 +270975,15 @@ var init_ChatBox = __esmMin((() => {
 	ChatBox.init = function init() {
 		const root = _root$9();
 		if (!ContextMenu_default.__loaded) ContextMenu_default.prepare();
-		_heightIndex = _preferences$27.height - 1;
+		_heightIndex = _preferences$28.height - 1;
 		ChatBox.updateHeight();
 		ChatBox.applyFontScale();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$27.y - (this._host.offsetHeight || 0)), Renderer.height - (this._host.offsetHeight || 0))}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$27.x), Renderer.width - (this._host.offsetWidth || 0))}px`;
-		this.magnet.TOP = _preferences$27.magnet_top;
-		this.magnet.BOTTOM = _preferences$27.magnet_bottom;
-		this.magnet.LEFT = _preferences$27.magnet_left;
-		this.magnet.RIGHT = _preferences$27.magnet_right;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$28.y - (this._host.offsetHeight || 0)), Renderer.height - (this._host.offsetHeight || 0))}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$28.x), Renderer.width - (this._host.offsetWidth || 0))}px`;
+		this.magnet.TOP = _preferences$28.magnet_top;
+		this.magnet.BOTTOM = _preferences$28.magnet_bottom;
+		this.magnet.LEFT = _preferences$28.magnet_left;
+		this.magnet.RIGHT = _preferences$28.magnet_right;
 		this.draggable(".input");
 		this.draggable(".battlemode");
 		root.querySelectorAll(".input, .chat-function, .battlemode, .event_add_cursor").forEach((el) => {
@@ -270986,13 +271295,13 @@ var init_ChatBox = __esmMin((() => {
 			ChatBox.toggleChatBattleOption();
 		});
 		ChatBoxSettings_default.append();
-		if (_preferences$27.tabs.length > 0 && _preferences$27.tabs.length == _preferences$27.tabOption.length) {
-			for (let i = 0; i < _preferences$27.tabs.length; i++) if (_preferences$27.tabs[i]) {
-				const tabName = _preferences$27.tabs[i].name;
-				const tabSettings = _preferences$27.tabOption[i];
+		if (_preferences$28.tabs.length > 0 && _preferences$28.tabs.length == _preferences$28.tabOption.length) {
+			for (let i = 0; i < _preferences$28.tabs.length; i++) if (_preferences$28.tabs[i]) {
+				const tabName = _preferences$28.tabs[i].name;
+				const tabSettings = _preferences$28.tabOption[i];
 				ChatBox.addNewTab(tabName, tabSettings);
 			}
-			if (_preferences$27.activeTab !== void 0 && ChatBox.tabs[_preferences$27.activeTab]) ChatBox.switchTab(_preferences$27.activeTab);
+			if (_preferences$28.activeTab !== void 0 && ChatBox.tabs[_preferences$28.activeTab]) ChatBox.switchTab(_preferences$28.activeTab);
 		} else {
 			const firstTab = ChatBox.addNewTab(DB.getMessage(1291), [
 				ChatBox.FILTER.PUBLIC_LOG,
@@ -271147,17 +271456,17 @@ var init_ChatBox = __esmMin((() => {
 	* Stop custom scroll
 	*/
 	ChatBox.onRemove = function OnRemove() {
-		_preferences$27.y = (parseInt(this._host.style.top, 10) || 0) + (this._host.offsetHeight || 0);
-		_preferences$27.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$27.height = _heightIndex;
-		_preferences$27.magnet_top = this.magnet.TOP;
-		_preferences$27.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$27.magnet_left = this.magnet.LEFT;
-		_preferences$27.magnet_right = this.magnet.RIGHT;
-		_preferences$27.tabs = this.tabs;
-		_preferences$27.tabOption = ChatBoxSettings_default.tabOption;
-		_preferences$27.activeTab = this.activeTab;
-		_preferences$27.save();
+		_preferences$28.y = (parseInt(this._host.style.top, 10) || 0) + (this._host.offsetHeight || 0);
+		_preferences$28.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$28.height = _heightIndex;
+		_preferences$28.magnet_top = this.magnet.TOP;
+		_preferences$28.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$28.magnet_left = this.magnet.LEFT;
+		_preferences$28.magnet_right = this.magnet.RIGHT;
+		_preferences$28.tabs = this.tabs;
+		_preferences$28.tabOption = ChatBoxSettings_default.tabOption;
+		_preferences$28.activeTab = this.activeTab;
+		_preferences$28.save();
 	};
 	/**
 	* @param {number} key id to check
@@ -271518,14 +271827,14 @@ var init_ChatBox = __esmMin((() => {
 	};
 	ChatBox.applyFontScale = function applyFontScale() {
 		const root = _root$9();
-		const scale = clampChatFontScale(_preferences$27.fontScale || 1);
+		const scale = clampChatFontScale(_preferences$28.fontScale || 1);
 		const baseFont = 12;
 		const baseLineHeight = 14;
 		const baseInputLineHeight = 18;
 		const fontSize = Math.max(10, Math.round(baseFont * scale));
 		const lineHeight = Math.max(12, Math.round(baseLineHeight * scale));
 		const inputLineHeight = Math.max(14, Math.round(baseInputLineHeight * scale));
-		_preferences$27.fontScale = scale;
+		_preferences$28.fontScale = scale;
 		root.querySelectorAll(".content").forEach((el) => {
 			el.style.fontSize = `${fontSize}px`;
 			el.style.lineHeight = `${lineHeight}px`;
@@ -271628,8 +271937,8 @@ function place$3() {
 	Object.assign(this._host.style, {
 		left: `${Renderer.width - 200}px`,
 		top: "200px",
-		width: `${WIDTH$6}px`,
-		height: `${HEIGHT$13}px`
+		width: `${WIDTH$9}px`,
+		height: `${HEIGHT$16}px`
 	});
 }
 function paint() {
@@ -271645,7 +271954,7 @@ function paint() {
 	});
 	_frame = requestAnimationFrame(paint);
 }
-var WIDTH$6, HEIGHT$13, ViewCameraInfo, _frame, ViewCameraInfo_default;
+var WIDTH$9, HEIGHT$16, ViewCameraInfo, _frame, ViewCameraInfo_default;
 var init_ViewCameraInfo = __esmMin((() => {
 	init_Renderer();
 	init_Camera();
@@ -271653,8 +271962,8 @@ var init_ViewCameraInfo = __esmMin((() => {
 	init_GUIComponent();
 	init_ViewCameraInfo$2();
 	init_ViewCameraInfo$1();
-	WIDTH$6 = 150;
-	HEIGHT$13 = 100;
+	WIDTH$9 = 150;
+	HEIGHT$16 = 100;
 	ViewCameraInfo = new GUIComponent("ViewCameraInfo", ViewCameraInfo_default$1);
 	ViewCameraInfo.render = () => ViewCameraInfo_default$2;
 	ViewCameraInfo.mouseMode = GUIComponent.MouseMode.CROSS;
@@ -272318,7 +272627,7 @@ function resize$2(width, height) {
 		if (inner) ChatRoom._host.style.height = inner.offsetHeight + "px";
 	}
 }
-var ChatRoom, _gridWidth, _gridHeight, _preferences$26, ChatRoom_default;
+var ChatRoom, _gridWidth, _gridHeight, _preferences$27, ChatRoom_default;
 var init_ChatRoom$1 = __esmMin((() => {
 	init_Preferences$1();
 	init_Renderer();
@@ -272375,7 +272684,7 @@ var init_ChatRoom$1 = __esmMin((() => {
 	ChatRoom.isOpen = false;
 	_gridWidth = 7;
 	_gridHeight = 3;
-	_preferences$26 = Preferences.get("ChatRoom", {
+	_preferences$27 = Preferences.get("ChatRoom", {
 		x: 480,
 		y: 200,
 		width: 7,
@@ -272404,11 +272713,11 @@ var init_ChatRoom$1 = __esmMin((() => {
 	ChatRoom.onAppend = function onAppend() {
 		const root = this.getRoot();
 		this.isOpen = true;
-		_gridWidth = _preferences$26.width;
-		_gridHeight = _preferences$26.height;
+		_gridWidth = _preferences$27.width;
+		_gridHeight = _preferences$27.height;
 		resize$2(_gridWidth, _gridHeight);
-		this._host.style.top = Math.min(Math.max(0, _preferences$26.y), Renderer.height - this._host.getBoundingClientRect().height) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$26.x), Renderer.width - this._host.getBoundingClientRect().width) + "px";
+		this._host.style.top = Math.min(Math.max(0, _preferences$27.y), Renderer.height - this._host.getBoundingClientRect().height) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$27.x), Renderer.width - this._host.getBoundingClientRect().width) + "px";
 		root.querySelector(".sendmsg").focus();
 		this.updateChat();
 	};
@@ -272425,11 +272734,11 @@ var init_ChatRoom$1 = __esmMin((() => {
 		this.isOpen = false;
 		const messages = this.getRoot().querySelector(".messages");
 		if (messages) messages.innerHTML = "";
-		_preferences$26.y = parseInt(this._host.style.top, 10);
-		_preferences$26.x = parseInt(this._host.style.left, 10);
-		_preferences$26.width = _gridWidth;
-		_preferences$26.height = _gridHeight;
-		_preferences$26.save();
+		_preferences$27.y = parseInt(this._host.style.top, 10);
+		_preferences$27.x = parseInt(this._host.style.left, 10);
+		_preferences$27.width = _gridWidth;
+		_preferences$27.height = _gridHeight;
+		_preferences$27.save();
 		this.exitRoom();
 	};
 	/**
@@ -272551,7 +272860,7 @@ var init_AgencyJoinRequest$1 = __esmMin((() => {
 	AgencyJoinRequest_default$1 = "/*\r\n * UIRequestJoinPartyWnd: 220x160 on bg_agency_admit, controls placed by\r\n * OnCreate.\r\n */\r\n#AgencyJoinRequest {\r\n	width: 220px;\r\n	height: 160px;\r\n}\r\n\r\n/* The job's icon, its name as tooltip, the level centred under it */\r\n#AgencyJoinRequest .job {\r\n	position: absolute;\r\n	left: 12px;\r\n	top: 29px;\r\n	width: 25px;\r\n	height: 25px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AgencyJoinRequest .level {\r\n	top: 56px;\r\n	height: 14px;\r\n	line-height: 14px;\r\n}\r\n\r\n/* UITextViewer: lines 18px apart from (3, 4) */\r\n#AgencyJoinRequest .details,\r\n#AgencyJoinRequest .blockText {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	padding: 2px 3px 0;\r\n	overflow: hidden;\r\n	word-wrap: break-word;\r\n}\r\n#AgencyJoinRequest .details {\r\n	left: 43px;\r\n	top: 30px;\r\n	width: 167px;\r\n	height: 60px;\r\n	line-height: 18px;\r\n}\r\n#AgencyJoinRequest .details.wrapped {\r\n	top: 20px;\r\n}\r\n#AgencyJoinRequest .blockText {\r\n	left: 31px;\r\n	top: 81px;\r\n	width: 182px;\r\n	height: 47px;\r\n	line-height: 15px;\r\n	background: #bcc6d7;\r\n}\r\n\r\n/* UICheckBox: btn_block_on / _off */\r\n#AgencyJoinRequest .block {\r\n	position: absolute;\r\n	left: 7px;\r\n	top: 81px;\r\n	width: 24px;\r\n	height: 47px;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n\r\n#AgencyJoinRequest .basic {\r\n	top: 136px;\r\n}\r\n#AgencyJoinRequest .accept {\r\n	left: 122px;\r\n}\r\n#AgencyJoinRequest .refuse {\r\n	left: 169px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyJoinRequest.js
-var MSI$9, WIDTH$5, HEIGHT$12, AgencyJoinRequest, _request, _pending$3, _blocked, _block, AgencyJoinRequest_default;
+var MSI$10, WIDTH$8, HEIGHT$15, AgencyJoinRequest, _request, _pending$4, _blocked, _block, AgencyJoinRequest_default;
 var init_AgencyJoinRequest = __esmMin((() => {
 	init_Renderer();
 	init_UIManager();
@@ -272565,31 +272874,31 @@ var init_AgencyJoinRequest = __esmMin((() => {
 	init_AgencyJoinRequest$2();
 	init_AgencyCommon();
 	init_AgencyJoinRequest$1();
-	MSI$9 = {
+	MSI$10 = {
 		REQUEST_PARTY: 3378,
 		ACCEPT: 3489,
 		REFUSE: 3490,
 		REQUEST_JOIN_PARTY: 3505,
 		D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY: 3518
 	};
-	WIDTH$5 = 220;
-	HEIGHT$12 = 160;
+	WIDTH$8 = 220;
+	HEIGHT$15 = 160;
 	AgencyJoinRequest = new GUIComponent("AgencyJoinRequest", AgencyCommon_default + AgencyJoinRequest_default$1);
 	AgencyJoinRequest.render = () => AgencyJoinRequest_default$2;
 	_request = null;
-	_pending$3 = [];
+	_pending$4 = [];
 	_blocked = /* @__PURE__ */ new Set();
 	_block = false;
 	AgencyJoinRequest.init = function init() {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyJoinRequest");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_admit.bmp`);
-		root.querySelector(".title").textContent = message$3(MSI$9.REQUEST_JOIN_PARTY);
+		root.querySelector(".title").textContent = message$4(MSI$10.REQUEST_JOIN_PARTY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.answer(false));
 		const blockText = root.querySelector(".blockText");
 		blockText.textContent = "";
-		wrapText(message$3(MSI$9.D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY), 30).forEach((line) => {
+		wrapText(message$4(MSI$10.D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY), 30).forEach((line) => {
 			const div = document.createElement("div");
 			div.textContent = line;
 			blockText.appendChild(div);
@@ -272597,8 +272906,8 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		const block = root.querySelector(".block");
 		block.addEventListener("mousedown", (event) => event.stopPropagation());
 		block.addEventListener("click", () => this.setBlock(!_block));
-		basicButton(root.querySelector(".accept"), message$3(MSI$9.ACCEPT), null, () => this.answer(true));
-		basicButton(root.querySelector(".refuse"), message$3(MSI$9.REFUSE), null, () => this.answer(false));
+		basicButton(root.querySelector(".accept"), message$4(MSI$10.ACCEPT), null, () => this.answer(true));
+		basicButton(root.querySelector(".refuse"), message$4(MSI$10.REFUSE), null, () => this.answer(false));
 		tooltips(frame, root.querySelector(".overlay"));
 	};
 	/**
@@ -272619,13 +272928,13 @@ var init_AgencyJoinRequest = __esmMin((() => {
 	AgencyJoinRequest.add = function add(request) {
 		if (_blocked.has(request.AID)) return;
 		if (this.__active) {
-			_pending$3.push(request);
+			_pending$4.push(request);
 			return;
 		}
 		this.append();
 		this.ui.css({
-			left: Math.floor((Renderer.width - WIDTH$5) / 2),
-			top: Math.floor((Renderer.height - HEIGHT$12) / 2)
+			left: Math.floor((Renderer.width - WIDTH$8) / 2),
+			top: Math.floor((Renderer.height - HEIGHT$15) / 2)
 		});
 		this.setBlock(false);
 		this.show(request);
@@ -272643,10 +272952,10 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		job.dataset.tooltip = MonsterTable_default[request.job] || "";
 		const level = root.querySelector(".level");
 		level.textContent = String(request.level);
-		level.style.left = `${25 - Math.floor(textWidth$1(level.textContent) / 2)}px`;
+		level.style.left = `${25 - Math.floor(textWidth$2(level.textContent) / 2)}px`;
 		const details = root.querySelector(".details");
 		const text = document.createElement("span");
-		text.textContent = message$3(MSI$9.REQUEST_PARTY).replace("%s", request.name);
+		text.textContent = message$4(MSI$10.REQUEST_PARTY).replace("%s", request.name);
 		details.textContent = "";
 		details.appendChild(text);
 		details.classList.toggle("wrapped", text.getClientRects().length === 3);
@@ -272674,8 +272983,8 @@ var init_AgencyJoinRequest = __esmMin((() => {
 	* UIRequestJoinPartyMgr::Advance: the next request not blocked, or close
 	*/
 	AgencyJoinRequest.advance = function advance() {
-		while (_pending$3.length) {
-			const next = _pending$3.shift();
+		while (_pending$4.length) {
+			const next = _pending$4.shift();
 			if (!_blocked.has(next.AID)) {
 				this.show(next);
 				return;
@@ -272703,7 +273012,7 @@ var init_AgencyJoinRequest = __esmMin((() => {
 	* the accounts blocked this session
 	*/
 	AgencyJoinRequest.clean = function clean() {
-		_pending$3.length = 0;
+		_pending$4.length = 0;
 		_blocked.clear();
 		_request = null;
 		if (this.__active) this.remove();
@@ -274112,7 +274421,7 @@ function plainText$1(html) {
 	template.innerHTML = html;
 	return template.content.textContent;
 }
-var MSI$8, GUILDSTORAGE_LOG, GuildStorageLog, _received, _lists$2, _category, _page$2, GuildStorageLog_default;
+var MSI$9, GUILDSTORAGE_LOG, GuildStorageLog, _received, _lists$2, _category, _page$2, GuildStorageLog_default;
 var init_GuildStorageLog = __esmMin((() => {
 	init_DBManager();
 	init_Renderer();
@@ -274125,7 +274434,7 @@ var init_GuildStorageLog = __esmMin((() => {
 	init_Elements();
 	init_GuildStorageLog$2();
 	init_GuildStorageLog$1();
-	MSI$8 = {
+	MSI$9 = {
 		ITEM_IN_OUT: 2542,
 		LOG_FINISH: 2543,
 		UNKNOWN_ERROR: 2571
@@ -274150,7 +274459,7 @@ var init_GuildStorageLog = __esmMin((() => {
 	GuildStorageLog.init = function init() {
 		const root = this.getRoot();
 		this.draggable(root.querySelector(".titlebar"));
-		root.querySelector(".head.inout").textContent = DB.getMessage(MSI$8.ITEM_IN_OUT, "") || "In/Out";
+		root.querySelector(".head.inout").textContent = DB.getMessage(MSI$9.ITEM_IN_OUT, "") || "In/Out";
 		root.querySelectorAll(".tab").forEach((tab) => {
 			tab.addEventListener("mousedown", (event) => {
 				event.stopPropagation();
@@ -274180,11 +274489,11 @@ var init_GuildStorageLog = __esmMin((() => {
 				return;
 			case GUILDSTORAGE_LOG.EMPTY:
 				_received = [];
-				ChatBox_default.addText(DB.getMessage(MSI$8.LOG_FINISH), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(DB.getMessage(MSI$9.LOG_FINISH), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			default:
 				_received = [];
-				ChatBox_default.addText(DB.getMessage(MSI$8.UNKNOWN_ERROR), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(DB.getMessage(MSI$9.UNKNOWN_ERROR), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 		}
 	};
 	/**
@@ -274444,8 +274753,8 @@ function onResize$3(event) {
 		h = Math.min(Math.max(h, 1), _rowCount);
 		if (h === lastHeight) return;
 		host.style.height = `${h * 34}px`;
-		_preferences$25.size = h;
-		_preferences$25.save();
+		_preferences$26.size = h;
+		_preferences$26.save();
 		ShortCut.onSizeChange(h);
 		lastHeight = h;
 	}
@@ -274638,8 +274947,8 @@ function clickElement(index) {
 */
 function onClose$5() {
 	ShortCut._host.style.height = "0px";
-	_preferences$25.size = 0;
-	_preferences$25.save();
+	_preferences$26.size = 0;
+	_preferences$26.save();
 	ShortCut.onSizeChange(0);
 }
 /**
@@ -274815,7 +275124,7 @@ function haveHotkeysChanged(currentData) {
 	if (!_lastServerHotkeys) return true;
 	return JSON.stringify(currentData) !== JSON.stringify(_lastServerHotkeys);
 }
-var ShortCut, _list$4, _rowCount, _lastServerHotkeys, _activeAnimations, _preferences$25, ShortCut_default;
+var ShortCut, _list$4, _rowCount, _lastServerHotkeys, _activeAnimations, _preferences$26, ShortCut_default;
 var init_ShortCut = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -274847,7 +275156,7 @@ var init_ShortCut = __esmMin((() => {
 	_rowCount = 0;
 	_lastServerHotkeys = null;
 	_activeAnimations = /* @__PURE__ */ new Map();
-	_preferences$25 = Preferences.get("ShortCut", {
+	_preferences$26 = Preferences.get("ShortCut", {
 		x: 480,
 		y: 0,
 		size: 1,
@@ -274913,15 +275222,15 @@ var init_ShortCut = __esmMin((() => {
 	* Append to body
 	*/
 	ShortCut.onAppend = function onAppend() {
-		this._host.style.height = `${34 * _preferences$25.size}px`;
-		ShortCut.onSizeChange(_preferences$25.size);
+		this._host.style.height = `${34 * _preferences$26.size}px`;
+		ShortCut.onSizeChange(_preferences$26.size);
 		const rect = this._host.getBoundingClientRect();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$25.y), Renderer.height - rect.height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$25.x), Renderer.width - rect.width)}px`;
-		this.magnet.TOP = _preferences$25.magnet_top;
-		this.magnet.BOTTOM = _preferences$25.magnet_bottom;
-		this.magnet.LEFT = _preferences$25.magnet_left;
-		this.magnet.RIGHT = _preferences$25.magnet_right;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$26.y), Renderer.height - rect.height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$26.x), Renderer.width - rect.width)}px`;
+		this.magnet.TOP = _preferences$26.magnet_top;
+		this.magnet.BOTTOM = _preferences$26.magnet_bottom;
+		this.magnet.LEFT = _preferences$26.magnet_left;
+		this.magnet.RIGHT = _preferences$26.magnet_right;
 		Controller$4.onUpdateSkill = onUpdateSkill;
 		updateEmptySlotTooltips();
 	};
@@ -274933,14 +275242,14 @@ var init_ShortCut = __esmMin((() => {
 		if (tooltip) tooltip.classList.remove("show");
 		for (const [index, animationId] of _activeAnimations.entries()) cancelAnimationFrame(animationId);
 		_activeAnimations.clear();
-		_preferences$25.y = parseInt(this._host.style.top, 10);
-		_preferences$25.x = parseInt(this._host.style.left, 10);
-		_preferences$25.size = Math.floor(parseInt(this._host.style.height, 10) / 34);
-		_preferences$25.magnet_top = this.magnet.TOP;
-		_preferences$25.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$25.magnet_left = this.magnet.LEFT;
-		_preferences$25.magnet_right = this.magnet.RIGHT;
-		_preferences$25.save();
+		_preferences$26.y = parseInt(this._host.style.top, 10);
+		_preferences$26.x = parseInt(this._host.style.left, 10);
+		_preferences$26.size = Math.floor(parseInt(this._host.style.height, 10) / 34);
+		_preferences$26.magnet_top = this.magnet.TOP;
+		_preferences$26.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$26.magnet_left = this.magnet.LEFT;
+		_preferences$26.magnet_right = this.magnet.RIGHT;
+		_preferences$26.save();
 	};
 	/**
 	* Request to clean the list
@@ -274965,10 +275274,10 @@ var init_ShortCut = __esmMin((() => {
 				clickElement(parseInt(key.cmd.match(/\d+$/).toString(), 10));
 				break;
 			case "EXTEND":
-				_preferences$25.size = (_preferences$25.size + 1) % (_rowCount + 1);
-				_preferences$25.save();
-				this._host.style.height = `${_preferences$25.size * 34}px`;
-				ShortCut.onSizeChange(_preferences$25.size);
+				_preferences$26.size = (_preferences$26.size + 1) % (_rowCount + 1);
+				_preferences$26.save();
+				this._host.style.height = `${_preferences$26.size * 34}px`;
+				ShortCut.onSizeChange(_preferences$26.size);
 		}
 	};
 	ShortCut.useSkill = function useSkill(id, level) {
@@ -275046,7 +275355,7 @@ var init_ShortCut = __esmMin((() => {
 	* @return {number}
 	*/
 	ShortCut.getSize = function getSize() {
-		return _preferences$25.size;
+		return _preferences$26.size;
 	};
 	/**
 	* Hook: a skill or an item the bars may show changed (set by QuickSlot)
@@ -276560,7 +276869,7 @@ var init_HomunInformations$1 = __esmMin((() => {
 * Checks if homun should be fed or not
 */
 function autoFeedCheck() {
-	if (_preferences$24.autoFeed != 1) return;
+	if (_preferences$25.autoFeed != 1) return;
 	const player = SessionStorage_default.Entity;
 	if (!player) return;
 	if (player.life.hp <= 0) return;
@@ -276575,11 +276884,11 @@ function autoFeedCheck() {
 * Toggle AutoFeed
 */
 function homunToggleAutoFeed() {
-	HomunInformations.setFeedConfig(_preferences$24.autoFeed == 1 ? 0 : 1);
+	HomunInformations.setFeedConfig(_preferences$25.autoFeed == 1 ? 0 : 1);
 	if (PacketVerManager_default.value < 20170920) return;
-	HomunInformations.onConfigUpdate(3, _preferences$24.autoFeed ? 1 : 0);
+	HomunInformations.onConfigUpdate(3, _preferences$25.autoFeed ? 1 : 0);
 }
-var autoFeedInterval, autoFeedIntervalMs, autoFeedPercent, HomunInformations, _preferences$24, HomunInformations_default;
+var autoFeedInterval, autoFeedIntervalMs, autoFeedPercent, HomunInformations, _preferences$25, HomunInformations_default;
 var init_HomunInformations = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -276602,7 +276911,7 @@ var init_HomunInformations = __esmMin((() => {
 	HomunInformations = new GUIComponent("HomunInformations", HomunInformations_default$1);
 	HomunInformations.render = () => HomunInformations_default$2;
 	HomunInformations.captureKeyEvents = true;
-	_preferences$24 = Preferences.get("HomunInformations", {
+	_preferences$25 = Preferences.get("HomunInformations", {
 		x: 100,
 		y: 200,
 		show: false,
@@ -276642,7 +276951,7 @@ var init_HomunInformations = __esmMin((() => {
 		if (autoFeedBtn) autoFeedBtn.addEventListener("click", () => {
 			homunToggleAutoFeed();
 		});
-		if (!_preferences$24.show) this._host.style.display = "none";
+		if (!_preferences$25.show) this._host.style.display = "none";
 		const skillBtn = root.querySelector(".skill");
 		if (skillBtn) skillBtn.addEventListener("mousedown", () => {
 			SkillListMH_default.homunculus.toggle();
@@ -276652,7 +276961,7 @@ var init_HomunInformations = __esmMin((() => {
 	};
 	HomunInformations.onAppend = function onAppend() {
 		const root = HomunInformations.getRoot();
-		Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$24.autoFeed ? "1" : "0"}.bmp`, (data) => {
+		Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$25.autoFeed ? "1" : "0"}.bmp`, (data) => {
 			const el = root.querySelector(".homun_auto_feed");
 			if (el) el.style.backgroundImage = `url(${data})`;
 		});
@@ -276663,8 +276972,8 @@ var init_HomunInformations = __esmMin((() => {
 				if (feeding) feeding.style.display = "none";
 			}
 		}
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$24.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$24.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$25.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$25.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
 	};
 	HomunInformations.startAutoFeed = function startAutoFeed() {
 		window.clearInterval(autoFeedInterval);
@@ -276678,10 +276987,10 @@ var init_HomunInformations = __esmMin((() => {
 	* Once remove from body, save user preferences
 	*/
 	HomunInformations.onRemove = function onRemove() {
-		_preferences$24.show = this._host.style.display !== "none";
-		_preferences$24.y = parseInt(this._host.style.top, 10);
-		_preferences$24.x = parseInt(this._host.style.left, 10);
-		_preferences$24.save();
+		_preferences$25.show = this._host.style.display !== "none";
+		_preferences$25.y = parseInt(this._host.style.top, 10);
+		_preferences$25.x = parseInt(this._host.style.left, 10);
+		_preferences$25.save();
 		HomunInformations.stopAutoFeed();
 		this.stopAI();
 	};
@@ -276924,10 +277233,10 @@ var init_HomunInformations = __esmMin((() => {
 		this.startAI();
 	};
 	HomunInformations.setFeedConfig = function setFeedConfig(flag) {
-		_preferences$24.autoFeed = flag;
-		_preferences$24.save();
+		_preferences$25.autoFeed = flag;
+		_preferences$25.save();
 		const root = HomunInformations.getRoot();
-		if (root) Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$24.autoFeed ? "1" : "0"}.bmp`, (data) => {
+		if (root) Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$25.autoFeed ? "1" : "0"}.bmp`, (data) => {
 			const el = root.querySelector(".homun_auto_feed");
 			if (el) el.style.backgroundImage = `url(${data})`;
 		});
@@ -276956,7 +277265,7 @@ var init_MercenaryInformations$1 = __esmMin((() => {
 	MercenaryInformations_default$1 = ":host {\r\n	width: 280px;\r\n	height: 190px;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n\r\n#MercenaryInformations {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 190px;\r\n	font-size: 12px;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n\r\n#MercenaryInformations .content {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#MercenaryInformations .content .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n#MercenaryInformations .content .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	/* chrome bug */\r\n	display: inline-block;\r\n	width: 50px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#MercenaryInformations .content .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n#MercenaryInformations .content .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n#MercenaryInformations .content .clear {\r\n	clear: both;\r\n}\r\n\r\n#MercenaryInformations .content {\r\n	background-repeat: no-repeat;\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#MercenaryInformations .title_name {\r\n	position: absolute;\r\n	top: 25px;\r\n	left: 100px;\r\n}\r\n#MercenaryInformations .name {\r\n	position: absolute;\r\n	top: 25px;\r\n	left: 140px;\r\n	border: none;\r\n	background-color: #eee;\r\n	margin: 0px;\r\n	width: 85px;\r\n	color: black;\r\n}\r\n\r\n#MercenaryInformations .title_level {\r\n	position: absolute;\r\n	top: 47px;\r\n	left: 100px;\r\n}\r\n#MercenaryInformations .level {\r\n	position: absolute;\r\n	top: 47px;\r\n	left: 140px;\r\n}\r\n\r\n#MercenaryInformations .skill {\r\n	position: absolute;\r\n	top: 45px;\r\n	right: 5px;\r\n	border: 0;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n#MercenaryInformations .dismiss {\r\n	position: absolute;\r\n	top: 45px;\r\n	right: 50px;\r\n	border: 0;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n#MercenaryInformations .stats {\r\n	position: absolute;\r\n	top: 20px;\r\n	width: 80px;\r\n	height: 160px;\r\n}\r\n#MercenaryInformations .stats .atk {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .Matk {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .hit {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .critical {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .def {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .Mdef {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .flee {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .aspd {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n\r\n#MercenaryInformations .hp {\r\n	position: absolute;\r\n	top: 70px;\r\n	left: 140px;\r\n}\r\n#MercenaryInformations .sp {\r\n	position: absolute;\r\n	top: 85px;\r\n	left: 140px;\r\n}\r\n\r\n#MercenaryInformations .hp_bar {\r\n	position: absolute;\r\n	top: 73px;\r\n	left: 118px;\r\n	height: 8px;\r\n}\r\n#MercenaryInformations .hp_bar div {\r\n	width: 4px;\r\n	height: 8px;\r\n	float: left;\r\n}\r\n#MercenaryInformations div.hp_bar_perc {\r\n	text-align: center;\r\n	width: 80px;\r\n	position: absolute;\r\n	top: -2px;\r\n}\r\n#MercenaryInformations .hp_perc {\r\n	position: absolute;\r\n	top: 50px;\r\n	right: 20px;\r\n}\r\n\r\n#MercenaryInformations .hp2 {\r\n	position: absolute;\r\n	top: 70px;\r\n	left: 210px;\r\n}\r\n#MercenaryInformations .sp2 {\r\n	position: absolute;\r\n	top: 85px;\r\n	left: 210px;\r\n}\r\n\r\n#MercenaryInformations .sp_bar {\r\n	position: absolute;\r\n	top: 88px;\r\n	left: 118px;\r\n	height: 8px;\r\n}\r\n#MercenaryInformations .sp_bar div {\r\n	width: 4px;\r\n	height: 8px;\r\n	float: left;\r\n}\r\n#MercenaryInformations div.sp_bar_perc {\r\n	text-align: center;\r\n	width: 80px;\r\n	position: absolute;\r\n	top: -2px;\r\n}\r\n#MercenaryInformations .sp_perc {\r\n	position: absolute;\r\n	top: 50px;\r\n	right: 20px;\r\n}\r\n\r\n#MercenaryInformations .block2 {\r\n	position: absolute;\r\n	top: 105px;\r\n	left: 100px;\r\n	width: 170px;\r\n	height: 70px;\r\n}\r\n\r\n#MercenaryInformations .block2 .title_timeleft {\r\n	width: 100%;\r\n}\r\n#MercenaryInformations .block2 .timeleft {\r\n	width: 50px;\r\n	float: right;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations canvas.life.title_timeleft {\r\n	position: relative;\r\n	top: -3px;\r\n}\r\n\r\n#MercenaryInformations .block2 .title_kills {\r\n	width: 100%;\r\n	position: absolute;\r\n	top: 27px;\r\n}\r\n#MercenaryInformations .block2 .kills {\r\n	width: 50px;\r\n	float: right;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations canvas.life.title_kills {\r\n	position: relative;\r\n	top: 10px;\r\n}\r\n\r\n#MercenaryInformations .block2 .title_faith {\r\n	width: 100%;\r\n	position: absolute;\r\n	top: 55px;\r\n}\r\n#MercenaryInformations .block2 .faith {\r\n	width: 50px;\r\n	float: right;\r\n	text-align: right;\r\n}\r\n";
 }));
 // src/UI/Components/MercenaryInformations/MercenaryInformations.js
-var MercenaryInformations, _preferences$23, MercenaryInformations_default;
+var MercenaryInformations, _preferences$24, MercenaryInformations_default;
 var init_MercenaryInformations = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -276974,7 +277283,7 @@ var init_MercenaryInformations = __esmMin((() => {
 	init_MercenaryInformations$1();
 	MercenaryInformations = new GUIComponent("MercenaryInformations", MercenaryInformations_default$1);
 	MercenaryInformations.render = () => MercenaryInformations_default$2;
-	_preferences$23 = Preferences.get("MercenaryInformations", {
+	_preferences$24 = Preferences.get("MercenaryInformations", {
 		x: 100,
 		y: 100,
 		show: false,
@@ -277003,7 +277312,7 @@ var init_MercenaryInformations = __esmMin((() => {
 		if (dismissBtn) dismissBtn.addEventListener("click", () => {
 			MercenaryInformations.reqDeleteMercenary();
 		});
-		if (!_preferences$23.show) this._host.style.display = "none";
+		if (!_preferences$24.show) this._host.style.display = "none";
 		const skillBtn = root.querySelector(".skill");
 		if (skillBtn) skillBtn.addEventListener("mousedown", () => {
 			SkillListMH_default.mercenary.toggle();
@@ -277015,18 +277324,18 @@ var init_MercenaryInformations = __esmMin((() => {
 	* Once append to body
 	*/
 	MercenaryInformations.onAppend = function onAppend() {
-		if (!_preferences$23.show) this._host.style.display = "none";
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$23.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$23.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
+		if (!_preferences$24.show) this._host.style.display = "none";
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$24.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$24.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
 	};
 	/**
 	* Once remove from body
 	*/
 	MercenaryInformations.onRemove = function onRemove() {
-		_preferences$23.show = this._host.style.display !== "none";
-		_preferences$23.y = parseInt(this._host.style.top, 10);
-		_preferences$23.x = parseInt(this._host.style.left, 10);
-		_preferences$23.save();
+		_preferences$24.show = this._host.style.display !== "none";
+		_preferences$24.y = parseInt(this._host.style.top, 10);
+		_preferences$24.x = parseInt(this._host.style.left, 10);
+		_preferences$24.save();
 		this.stopAI();
 	};
 	/**
@@ -277255,7 +277564,7 @@ var init_CaptchaUpload$1 = __esmMin((() => {
 	CaptchaUpload_default$1 = ":host {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 200px;\r\n}\r\n\r\n#CaptchaUpload {\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: #ffffff;\r\n	font-size: 12px;\r\n	border-radius: 3px;\r\n}\r\n\r\n#CaptchaUpload .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaUpload .titlebar {\r\n	width: 280px;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n\r\n#CaptchaUpload .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#CaptchaUpload .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 32px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#CaptchaUpload .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n\r\n#CaptchaUpload .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n\r\n#CaptchaUpload .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaUpload .container {\r\n	padding: 10px;\r\n	text-align: center;\r\n}\r\n\r\n#CaptchaUpload .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: 0;\r\n	margin-left: 5px;\r\n}\r\n\r\n/* Custom File Input Styles */\r\n#CaptchaUpload .custom_file_input {\r\n	margin-bottom: 10px;\r\n	display: flex;\r\n	justify-content: center;\r\n	align-items: center;\r\n}\r\n\r\n#CaptchaUpload .captcha_file_text {\r\n	width: 170px;\r\n	border: 1px solid #7f9db9;\r\n	background-color: #fff;\r\n	color: #000;\r\n	height: 14px;\r\n}\r\n\r\n#CaptchaUpload .btn_browse {\r\n	width: 18px;\r\n	height: 18px;\r\n	cursor: pointer;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#CaptchaUpload .btn_browse:active {\r\n	border-color: #696969 #fff #fff #696969;\r\n}\r\n\r\n#CaptchaUpload .preview_box {\r\n	width: 220px;\r\n	height: 90px;\r\n	border: 1px solid #999;\r\n	margin: 0 auto 10px auto;\r\n	background-color: transparent;\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	overflow: hidden;\r\n}\r\n\r\n#CaptchaUpload .preview_box img {\r\n	max-width: 100%;\r\n	max-height: 100%;\r\n}\r\n\r\n#CaptchaUpload input[type='text'].answer_input {\r\n	width: 150px;\r\n	margin-right: 5px;\r\n	border: 1px solid #7f9db9;\r\n}\r\n\r\n#CaptchaUpload .controls {\r\n	display: flex;\r\n	justify-content: center;\r\n	align-items: center;\r\n}\r\n";
 }));
 // src/UI/Components/Captcha/CaptchaUpload.js
-var CaptchaUpload, _preferences$22, CaptchaUpload_default;
+var CaptchaUpload, _preferences$23, CaptchaUpload_default;
 var init_CaptchaUpload = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
@@ -277266,7 +277575,7 @@ var init_CaptchaUpload = __esmMin((() => {
 	init_CaptchaUpload$2();
 	init_CaptchaUpload$1();
 	CaptchaUpload = new GUIComponent("CaptchaUpload", CaptchaUpload_default$1);
-	_preferences$22 = Preferences.get("CaptchaUpload", {
+	_preferences$23 = Preferences.get("CaptchaUpload", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -277337,16 +277646,16 @@ var init_CaptchaUpload = __esmMin((() => {
 	* Append to DOM
 	*/
 	CaptchaUpload.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$22.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$22.x), Renderer.width - this._host.offsetWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$23.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$23.x), Renderer.width - this._host.offsetWidth)}px`;
 	};
 	/**
 	* Remove data from UI
 	*/
 	CaptchaUpload.onRemove = function onRemove() {
-		_preferences$22.y = parseInt(this._host.style.top, 10);
-		_preferences$22.x = parseInt(this._host.style.left, 10);
-		_preferences$22.save();
+		_preferences$23.y = parseInt(this._host.style.top, 10);
+		_preferences$23.x = parseInt(this._host.style.left, 10);
+		_preferences$23.save();
 		const root = this.getRoot();
 		const previewBox = root.querySelector(".preview_box");
 		if (previewBox) previewBox.innerHTML = "";
@@ -277381,7 +277690,7 @@ var init_CaptchaSelector$1 = __esmMin((() => {
 	CaptchaSelector_default$1 = ":host {\r\n	position: absolute;\r\n	width: 210px;\r\n	height: 310px;\r\n	z-index: 50;\r\n}\r\n\r\n#CaptchaSelector {\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: #ffffff;\r\n	font-size: 12px;\r\n}\r\n\r\n#CaptchaSelector .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaSelector .titlebar {\r\n	width: 210px;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n\r\n#CaptchaSelector .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#CaptchaSelector .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 32px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#CaptchaSelector .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n\r\n#CaptchaSelector .titlebar .right,\r\n#CaptchaSelector .character_info .close-character {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n\r\n#CaptchaSelector .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaSelector .container {\r\n	height: 293px;\r\n}\r\n\r\n#CaptchaSelector .options {\r\n	height: 22px;\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n\r\n#CaptchaSelector .player_list {\r\n	height: 247px;\r\n	overflow-y: auto;\r\n	list-style: none;\r\n	margin: 0px 10px;\r\n	padding: 0;\r\n}\r\n\r\n#CaptchaSelector .player_list li {\r\n	width: 190px;\r\n	height: 24px;\r\n	margin: 2px 0;\r\n	background-color: #e5e5e5;\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 5px;\r\n}\r\n\r\n#CaptchaSelector .footer {\r\n	display: flex;\r\n	justify-content: end;\r\n	align-items: center;\r\n	height: 24px;\r\n}\r\n\r\n#CaptchaSelector .range_val {\r\n	appearance: none;\r\n	width: 20px;\r\n	border: 1px solid;\r\n	margin-left: 3px;\r\n}\r\n\r\n#CaptchaSelector .range_val::-webkit-inner-spin-button,\r\n#CaptchaSelector .range_val::-webkit-outer-spin-button {\r\n	-webkit-appearance: none;\r\n	margin: 0;\r\n	border: 1px solid;\r\n	margin-left: 3px;\r\n}\r\n\r\n#CaptchaSelector .btn_active,\r\n#CaptchaSelector .footer .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: 0;\r\n}\r\n\r\n#CaptchaSelector .btn_active {\r\n	margin-left: 15px;\r\n}\r\n\r\n#CaptchaSelector .footer .btn {\r\n	margin-right: 10px;\r\n}\r\n\r\n#CaptchaSelector .character_info {\r\n	position: absolute;\r\n	bottom: 0;\r\n	left: 0;\r\n	width: 200px;\r\n	height: 35px;\r\n	background-color: #ffffff;\r\n	border-radius: 3px;\r\n	display: none;\r\n}\r\n\r\n#CaptchaSelector li a {\r\n	text-decoration: underline;\r\n	color: black;\r\n}\r\n\r\n#CaptchaSelector .player_list li .remove {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n";
 }));
 // src/UI/Components/Captcha/CaptchaSelector.js
-var CaptchaSelector, _preferences$21, _aidList, _aidInformation, _range, _active$1, CaptchaSelector_default;
+var CaptchaSelector, _preferences$22, _aidList, _aidInformation, _range, _active$1, CaptchaSelector_default;
 var init_CaptchaSelector = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
@@ -277395,7 +277704,7 @@ var init_CaptchaSelector = __esmMin((() => {
 	init_CaptchaSelector$2();
 	init_CaptchaSelector$1();
 	CaptchaSelector = new GUIComponent("CaptchaSelector", CaptchaSelector_default$1);
-	_preferences$21 = Preferences.get("CaptchaSelector", {
+	_preferences$22 = Preferences.get("CaptchaSelector", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -277458,16 +277767,16 @@ var init_CaptchaSelector = __esmMin((() => {
 	* Append to DOM
 	*/
 	CaptchaSelector.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$21.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$21.x), Renderer.width - this._host.offsetWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$22.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$22.x), Renderer.width - this._host.offsetWidth)}px`;
 	};
 	/**
 	* Remove data from UI
 	*/
 	CaptchaSelector.onRemove = function onRemove() {
-		_preferences$21.y = parseInt(this._host.style.top, 10);
-		_preferences$21.x = parseInt(this._host.style.left, 10);
-		_preferences$21.save();
+		_preferences$22.y = parseInt(this._host.style.top, 10);
+		_preferences$22.x = parseInt(this._host.style.left, 10);
+		_preferences$22.save();
 		const charInfo = this.getRoot().querySelector(".character_info");
 		if (charInfo) charInfo.style.display = "none";
 		this.cleanUIList();
@@ -277565,6 +277874,191 @@ var init_CaptchaSelector = __esmMin((() => {
 	CaptchaSelector.requestPlayersIdsInRange = null;
 	CaptchaSelector.sendCaptchaToPlayer = null;
 	CaptchaSelector_default = UIManager.addComponent(CaptchaSelector);
+}));
+// src/UI/Components/PCGoldTimer/PCGoldTimer.html?raw
+var PCGoldTimer_default$2;
+var init_PCGoldTimer$3 = __esmMin((() => {
+	PCGoldTimer_default$2 = "<div id=\"PCGoldTimer\">\r\n	<button class=\"container\">\r\n		<span class=\"timer-text-value\">60 : 00</span>\r\n		<span class=\"total-points-value\">0</span>\r\n	</button>\r\n</div>\r\n";
+}));
+// src/UI/Components/PCGoldTimer/PCGoldTimer.css?raw
+var PCGoldTimer_default$1;
+var init_PCGoldTimer$2 = __esmMin((() => {
+	PCGoldTimer_default$1 = "/* UIWindowMgr::EnsureWindow: 292px from the right edge (left of the cash shop button), 11px down */\r\n:host {\r\n	right: 238px;\r\n	top: 11px;\r\n	width: 54px;\r\n	height: 49px;\r\n}\r\n\r\n#PCGoldTimer {\r\n	position: absolute;\r\n	width: 54px;\r\n	height: 49px;\r\n}\r\n\r\n#PCGoldTimer .container {\r\n	width: 54px;\r\n	height: 49px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	padding: 0;\r\n	/* UIMileageWnd::Paint: white outlined in black, 12px */\r\n	color: white;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	line-height: 14px;\r\n	text-shadow:\r\n		-1px 0 black,\r\n		1px 0 black,\r\n		0 -1px black,\r\n		0 1px black;\r\n}\r\n\r\n/* centred, 15px down */\r\n#PCGoldTimer .timer-text-value {\r\n	position: absolute;\r\n	top: 15px;\r\n	left: 0;\r\n	right: 0;\r\n	text-align: center;\r\n	white-space: pre;\r\n}\r\n\r\n/* 9px from the right, 16px from the bottom */\r\n#PCGoldTimer .total-points-value {\r\n	position: absolute;\r\n	bottom: 2px;\r\n	right: 9px;\r\n}\r\n";
+}));
+// src/DB/Map/MapState.js
+var MapState_default;
+var init_MapState$1 = __esmMin((() => {
+	MapState_default = {
+		MapProperty: {
+			NOTHING: 0,
+			FREEPVPZONE: 1,
+			EVENTPVPZONE: 2,
+			AGITZONE: 3,
+			PKSERVERZONE: 4,
+			PVPSERVERZONE: 5,
+			DENYSKILLZONE: 6
+		},
+		MapType: {
+			VILLAGE: 0,
+			VILLAGE_IN: 1,
+			FIELD: 2,
+			DUNGEON: 3,
+			ARENA: 4,
+			PENALTY_FREEPKZONE: 5,
+			NOPENALTY_FREEPKZONE: 6,
+			EVENT_GUILDWAR: 7,
+			AGIT: 8,
+			DUNGEON2: 9,
+			DUNGEON3: 10,
+			PKSERVER: 11,
+			PVPSERVER: 12,
+			DENYSKILL: 13,
+			TURBOTRACK: 14,
+			JAIL: 15,
+			MONSTERTRACK: 16,
+			PORINGBATTLE: 17,
+			AGIT_SIEGEV15: 18,
+			BATTLEFIELD: 19,
+			PVP_TOURNAMENT: 20,
+			SIEGE_LOWLEVEL: 25,
+			UNUSED: 29
+		},
+		MapFlag: {
+			PVP: 1,
+			GVG: 2,
+			SIEGE: 4,
+			USE_SIMPLE_EFFECT: 8,
+			DISABLE_LOCKON: 16,
+			COUNT_PK: 32,
+			NO_PARTY_FORMATION: 64,
+			BATTLEFIELD: 128,
+			DISABLE_COSTUMEITEM: 256,
+			USECART: 512,
+			SUNMOONSTAR_MIRACLE: 1024
+		}
+	};
+}));
+// src/UI/Components/PCGoldTimer/PCGoldTimer.js
+function onClickPCGoldTimer() {
+	if (SessionStorage_default.mapState && SessionStorage_default.mapState.type === MapState_default.MapType.PVP_TOURNAMENT) return;
+	const packet = new PACKET.CZ.DYNAMICNPC_CREATE_REQUEST();
+	packet.name = "GOLDPCCAFE";
+	Network.sendPacket(packet);
+}
+var MAX_GOLDPC_VAR, MSI_MILEAGE_HELP, _preferences$21, _data, PCGoldTimer, PCGoldTimer_default;
+var init_PCGoldTimer$1 = __esmMin((() => {
+	init_UIManager();
+	init_GUIComponent();
+	init_PCGoldTimer$3();
+	init_PCGoldTimer$2();
+	init_PacketStructure();
+	init_NetworkManager();
+	init_Client();
+	init_DBManager();
+	init_SessionStorage();
+	init_Preferences$1();
+	init_MapState$1();
+	init_ButtonTooltip();
+	MAX_GOLDPC_VAR = 300;
+	MSI_MILEAGE_HELP = 2619;
+	_preferences$21 = Preferences.get("PCGoldTimer", { show: true }, 1);
+	_data = {
+		isActive: 0,
+		mode: 0,
+		point: 0,
+		playedTime: 0,
+		backgroundImage: "mileage_bg1.bmp"
+	};
+	PCGoldTimer = new GUIComponent("PCGoldTimer", PCGoldTimer_default$1);
+	PCGoldTimer.render = () => PCGoldTimer_default$2;
+	/**
+	* Initialize component and bind click event
+	*/
+	PCGoldTimer.init = function init() {
+		const container = this.getRoot().querySelector(".container");
+		if (container) {
+			container.addEventListener("click", onClickPCGoldTimer);
+			container.addEventListener("mouseenter", () => {
+				const rect = container.getBoundingClientRect();
+				showButtonTooltip(DB.getClientMessage("MSI_MILEAGE_HELP", MSI_MILEAGE_HELP, "You can accumulate points of Internet cafe Gold up to %d points maximum.").replace("%d", MAX_GOLDPC_VAR), rect.left + 10, rect.top - 20);
+			});
+			container.addEventListener("mouseleave", hideButtonTooltip);
+		}
+	};
+	/**
+	* Apply preferences once append to body
+	*/
+	PCGoldTimer.onAppend = function onAppend() {
+		const root = this.getRoot();
+		Client.loadFile(`${DB.INTERFACE_PATH}basic_interface/${_data.backgroundImage}`, function(url) {
+			const container = root.querySelector(".container");
+			if (container) container.style.backgroundImage = `url(${url})`;
+		});
+		if (!this.timer) this.startTimer();
+	};
+	/**
+	* Shown while the cafe is active, unless /goldpc turned it off
+	*/
+	PCGoldTimer.open = function open() {
+		if (SessionStorage_default.PCGoldTimer && _preferences$21.show) this.append();
+		else this.remove();
+	};
+	/**
+	* /goldpc
+	*/
+	PCGoldTimer.toggle = function toggle() {
+		_preferences$21.show = !_preferences$21.show;
+		_preferences$21.save();
+		this.open();
+	};
+	PCGoldTimer.setData = function setData(packet) {
+		_data.startTime = Date.now();
+		_data.isActive = packet.isActive ? packet.isActive : 0;
+		_data.mode = packet.mode ? packet.mode : 0;
+		_data.point = packet.point ? packet.point : 0;
+		_data.playedTime = packet.playedTime ? packet.playedTime : 0;
+		_data.backgroundImage = packet.mode == 1 ? "mileage_bg1.bmp" : "mileage_bg2.bmp";
+		SessionStorage_default.PCGoldTimer = _data.isActive ? _data : null;
+	};
+	PCGoldTimer.startTimer = function startTimer() {
+		const root = this.getRoot();
+		const tick = function() {
+			const text = PCGoldTimer.formatTime(_data.point, _data.playedTime, Date.now() - _data.startTime);
+			const timerEl = root.querySelector(".timer-text-value");
+			const pointsEl = root.querySelector(".total-points-value");
+			if (timerEl) timerEl.textContent = text;
+			if (pointsEl) pointsEl.textContent = _data.point;
+		};
+		tick();
+		this.timer = setInterval(tick, 1e3);
+	};
+	PCGoldTimer.stopTimer = function stopTimer() {
+		if (this.timer) {
+			clearInterval(this.timer);
+			this.timer = null;
+		}
+	};
+	PCGoldTimer.onRemove = function onRemove() {
+		this.stopTimer();
+		hideButtonTooltip();
+	};
+	/**
+	* UIMileageWnd::Paint: the time left in the hour as "%02d : %02d", counting whole seconds,
+	* or "-- : --" once the points are full
+	*
+	* @param {number} point
+	* @param {number} playedTime seconds of the hour already played
+	* @param {number} elapsed milliseconds since the packet
+	* @return {string}
+	*/
+	PCGoldTimer.formatTime = function formatTime(point, playedTime, elapsed) {
+		if (point >= MAX_GOLDPC_VAR) return "-- : --";
+		const remaining = Math.max(3600 - playedTime - Math.floor(elapsed / 1e3), 0);
+		const pad = (value) => value.toString().padStart(2, "0");
+		return pad(Math.floor(remaining / 60)) + " : " + pad(remaining % 60);
+	};
+	PCGoldTimer.needFocus = false;
+	PCGoldTimer_default = UIManager.addComponent(PCGoldTimer);
 }));
 // src/DB/Jobs/RankingTypes.js
 var RankingTypes_default;
@@ -277726,6 +278220,7 @@ var init_ProcessCommand = __esmMin((() => {
 	init_ChatBox();
 	init_NavigationWindowModel();
 	init_Navigation();
+	init_PCGoldTimer$1();
 	init_TipBox();
 	init_AdventurerAgency();
 	init_RankingTypes();
@@ -277860,6 +278355,12 @@ var init_ProcessCommand = __esmMin((() => {
 				this.addText(DB.getMessage(Camera_default.quake ? 2805 : 2806), this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
 				Camera_default.save();
 				setServiceOption(TT.TT_QUAKE_ON_OFF, Camera_default.quake);
+			}
+		},
+		goldpc: {
+			description: "Shows or hides the Gold PC Cafe mileage window",
+			callback: function() {
+				PCGoldTimer_default.toggle();
 			}
 		},
 		fog: {
@@ -282142,6 +282643,154 @@ var Ez2streffect;
 var init_Ez2EffectData = __esmMin((() => {
 	Ez2streffect = {};
 }));
+// src/Renderer/Effects/RagEffect/UiOverlay.js
+/**
+* The framebuffer, as large as the game's drawing buffer
+*
+* @param {WebGL2RenderingContext} gl the game's context
+* @return {object} { framebuffer, width, height }
+*/
+function overlayTarget(gl) {
+	const width = gl.drawingBufferWidth;
+	const height = gl.drawingBufferHeight;
+	if (_target && _target.gl !== gl) _target = null;
+	if (!_target) _target = {
+		gl,
+		texture: gl.createTexture(),
+		framebuffer: gl.createFramebuffer(),
+		width: 0,
+		height: 0
+	};
+	if (_target.width !== width || _target.height !== height) {
+		gl.bindTexture(gl.TEXTURE_2D, _target.texture);
+		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+		gl.bindFramebuffer(gl.FRAMEBUFFER, _target.framebuffer);
+		gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, _target.texture, 0);
+		gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+		_target.width = width;
+		_target.height = height;
+	}
+	return _target;
+}
+/** the canvas over the windows, made once */
+function overlayCanvas() {
+	if (_canvas) return _canvas;
+	_canvas = document.createElement("canvas");
+	_canvas.id = "effect-ui-overlay";
+	Object.assign(_canvas.style, {
+		position: "fixed",
+		pointerEvents: "none",
+		zIndex: "2147483000",
+		display: "none"
+	});
+	document.body.appendChild(_canvas);
+	const gl = _canvas.getContext("webgl", {
+		alpha: true,
+		premultipliedAlpha: true,
+		antialias: false
+	});
+	if (!gl) return _canvas;
+	const compile = (type, source) => {
+		const shader = gl.createShader(type);
+		gl.shaderSource(shader, source);
+		gl.compileShader(shader);
+		return shader;
+	};
+	const program = gl.createProgram();
+	gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX_SHADER$1));
+	gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT_SHADER$1));
+	gl.linkProgram(program);
+	gl.useProgram(program);
+	const buffer = gl.createBuffer();
+	gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+	gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+		-1,
+		-1,
+		1,
+		-1,
+		-1,
+		1,
+		1,
+		1
+	]), gl.STATIC_DRAW);
+	const position = gl.getAttribLocation(program, "aPosition");
+	gl.enableVertexAttribArray(position);
+	gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+	_overlayTexture = gl.createTexture();
+	gl.bindTexture(gl.TEXTURE_2D, _overlayTexture);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+	gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+	gl.uniform1i(gl.getUniformLocation(program, "uImage"), 0);
+	_overlayGl = gl;
+	return _canvas;
+}
+/**
+* Show what was drawn into the framebuffer over the windows, placed over the game's canvas. readPixels
+* gives the rows bottom first, as the texture coordinates of the quad read them.
+*
+* @param {WebGL2RenderingContext} gl the game's context, with the framebuffer bound
+*/
+function presentOverlay(gl) {
+	const canvas = overlayCanvas();
+	if (!_overlayGl || !_target) return;
+	const { width, height } = _target;
+	if (_pixels.length !== width * height * 4) _pixels = new Uint8Array(width * height * 4);
+	gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, _pixels);
+	const rect = gl.canvas.getBoundingClientRect();
+	const style = canvas.style;
+	style.left = rect.left + "px";
+	style.top = rect.top + "px";
+	style.width = rect.width + "px";
+	style.height = rect.height + "px";
+	style.display = "block";
+	if (canvas.width !== width || canvas.height !== height) {
+		canvas.width = width;
+		canvas.height = height;
+	}
+	const overlay = _overlayGl;
+	overlay.viewport(0, 0, width, height);
+	overlay.bindTexture(overlay.TEXTURE_2D, _overlayTexture);
+	overlay.texImage2D(overlay.TEXTURE_2D, 0, overlay.RGBA, width, height, 0, overlay.RGBA, overlay.UNSIGNED_BYTE, _pixels);
+	overlay.drawArrays(overlay.TRIANGLE_STRIP, 0, 4);
+	_shown = true;
+}
+/** Nothing over the windows this frame */
+function hideOverlay$1() {
+	if (_shown && _canvas) {
+		_canvas.style.display = "none";
+		_shown = false;
+	}
+}
+var VERTEX_SHADER$1, FRAGMENT_SHADER$1, _target, _canvas, _overlayGl, _overlayTexture, _pixels, _shown;
+var init_UiOverlay = __esmMin((() => {
+	VERTEX_SHADER$1 = `
+attribute vec2 aPosition;
+varying vec2 vTextureCoord;
+void main(void) {
+	vTextureCoord = aPosition * 0.5 + 0.5;
+	gl_Position = vec4(aPosition, 0.0, 1.0);
+}`;
+	FRAGMENT_SHADER$1 = `
+precision mediump float;
+uniform sampler2D uImage;
+varying vec2 vTextureCoord;
+void main(void) {
+	gl_FragColor = texture2D(uImage, vTextureCoord);
+}`;
+	_target = null;
+	_canvas = null;
+	_overlayGl = null;
+	_overlayTexture = null;
+	_pixels = /* @__PURE__ */ new Uint8Array(0);
+	_shown = false;
+}));
 // src/Renderer/Effects/RagEffect/PrimRenderQueue.js
 /**
 * CRenderer::SubmitAuxiliaryPrimitive: a LightmappedCommand (vertices with u, v and lightU, lightV),
@@ -282177,6 +282826,21 @@ function submitAuxiliaryPrimitive(command) {
 	});
 }
 /**
+* Submit what the callback submits over the windows: an effect a window carries and the dimming behind it,
+* which the client draws after (over) its windows (UiOverlay.js)
+*
+* @param {function} callback
+*/
+function submitOverUI(callback) {
+	const previous = _submitQueues;
+	_submitQueues = _overUIQueues;
+	try {
+		callback();
+	} finally {
+		_submitQueues = previous;
+	}
+}
+/**
 * The sort key CRenderer::Submit gives: the first vertex's rhw, or the mean of
 * the first two (DepthPrimitive; std::sort puts the smallest rhw, the
 * farthest, first)
@@ -282191,19 +282855,20 @@ function rhwKey(v, average) {
 * @return {Array} [Queue, average]
 */
 function pickQueue(flags, depthFlags = 1) {
+	const q = _submitQueues;
 	if (flags & 4) {
-		if (flags & 8) return [_queues.topmostCustom, false];
-		return flags & 512 ? [_queues.noDepthCustom, true] : [_queues.custom, false];
+		if (flags & 8) return [q.topmostCustom, false];
+		return flags & 512 ? [q.noDepthCustom, true] : [q.custom, false];
 	}
 	if (flags & 2) {
-		if (flags & 256) return [_queues.depthSortedAdditive, true];
-		return [flags & 512 ? _queues.noDepthAdditive : _queues.additive, true];
+		if (flags & 256) return [q.depthSortedAdditive, true];
+		return [flags & 512 ? q.noDepthAdditive : q.additive, true];
 	}
-	if (flags & 16) return [_queues.highAlphaRef, true];
-	if (flags & 256) return [_queues.depthSortedAlpha, true];
-	if (flags & 512) return [flags & 8 ? _queues.topmostAlpha : _queues.noDepthAlpha, true];
-	if (flags & 32) return [_queues.secondary, false];
-	return [(depthFlags & 255) === 1 ? _queues.alpha : _queues.alphaNoDepthTest, false];
+	if (flags & 16) return [q.highAlphaRef, true];
+	if (flags & 256) return [q.depthSortedAlpha, true];
+	if (flags & 512) return [flags & 8 ? q.topmostAlpha : q.noDepthAlpha, true];
+	if (flags & 32) return [q.secondary, false];
+	return [(depthFlags & 255) === 1 ? q.alpha : q.alphaNoDepthTest, false];
 }
 /**
 * CRenderer::SubmitTriangle
@@ -282281,17 +282946,17 @@ function loadTexture$7(name, onSize) {
 		if (size) onSize(size[0], size[1]);
 		else _sizeWaiters.set(name, [..._sizeWaiters.get(name) || [], onSize]);
 	}
-	if (!name || _textures$7.has(name) || _images$2.has(name)) return name;
+	if (!name || _textures$7.has(name) || _images$3.has(name)) return name;
 	if (!_gl$1) {
 		_deferred$1.add(name);
 		return name;
 	}
 	const gl = _gl$1;
-	const generation = _generation$4;
+	const generation = _generation$5;
 	_textures$7.set(name, null);
 	Client.loadFile("data/texture/" + name.replace(/\\/g, "/"), (buffer) => {
 		WebGL_default.paddedTexture(gl, buffer, (texture, width, height) => {
-			if (generation !== _generation$4 || !_textures$7.has(name)) {
+			if (generation !== _generation$5 || !_textures$7.has(name)) {
 				gl.deleteTexture(texture);
 				return;
 			}
@@ -282314,7 +282979,7 @@ function loadTexture$7(name, onSize) {
 * @param {HTMLCanvasElement|ImageData} image
 */
 function registerTexture(name, image) {
-	_images$2.set(name, image);
+	_images$3.set(name, image);
 	_sizes.set(name, [image.width, image.height]);
 	if (_gl$1) uploadImage(name);
 }
@@ -282329,7 +282994,7 @@ function uploadImage(name) {
 	const texture = gl.createTexture();
 	gl.bindTexture(gl.TEXTURE_2D, texture);
 	gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-	const image = _images$2.get(name);
+	const image = _images$3.get(name);
 	const width = powerOfTwo$1(image.width);
 	const height = powerOfTwo$1(image.height);
 	if (image.pixels) {
@@ -282362,14 +283027,16 @@ function initQueue(gl) {
 	const deferred = [..._deferred$1];
 	_deferred$1.clear();
 	deferred.forEach((name) => loadTexture$7(name));
-	for (const name of _images$2.keys()) if (!_textures$7.get(name)) uploadImage(name);
+	for (const name of _images$3.keys()) if (!_textures$7.get(name)) uploadImage(name);
 }
 /**
 * Drop every queued triangle without drawing it
 */
 function clearQueues() {
 	Object.values(_queues).forEach((queue) => queue.clear());
+	Object.values(_overUIQueues).forEach((queue) => queue.clear());
 	_auxiliary.length = 0;
+	hideOverlay$1();
 }
 /**
 * Draw every queued triangle in CRendererDX9::DrawQueues order, then empty the queues
@@ -282535,6 +283202,137 @@ function flush(gl, screen, fog, twoPass = false, part = "all") {
 		});
 		if (outline) drawOutline(gl, outline);
 	}
+	gl.enable(gl.DEPTH_TEST);
+	gl.depthMask(true);
+	gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+	gl.disableVertexAttribArray(attribute.aPosition);
+	gl.disableVertexAttribArray(attribute.aTextureCoord);
+	gl.disableVertexAttribArray(attribute.aColor);
+}
+/**
+* What lies over roBrowser's windows (submitOverUI): drawn in DrawQueues order into a framebuffer of its
+* own, with no depth test (the client draws these last, on top), then shown over the windows by
+* UiOverlay. Nothing there: the overlay is hidden.
+*
+* @param {object} gl context
+* @param {object} screen the viewport the vertices were projected to (CppRuntime viewport)
+*/
+function flushOverUI(gl, screen) {
+	const q = _overUIQueues;
+	if (!_program$28 || !Object.values(q).some((queue) => queue.entries.length)) {
+		hideOverlay$1();
+		return;
+	}
+	const previousFramebuffer = gl.getParameter(gl.FRAMEBUFFER_BINDING);
+	const previousViewport = gl.getParameter(gl.VIEWPORT);
+	const target = overlayTarget(gl);
+	gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
+	gl.viewport(0, 0, target.width, target.height);
+	gl.clearColor(0, 0, 0, 0);
+	gl.clear(gl.COLOR_BUFFER_BIT);
+	const uniform = _program$28.uniform;
+	const attribute = _program$28.attribute;
+	gl.useProgram(_program$28);
+	gl.uniform2f(uniform.uViewport, screen.width, screen.height);
+	gl.uniform1f(uniform.uDepthScale, screen.depthScale);
+	gl.uniform1f(uniform.uDepthOffset, screen.depthOffset);
+	gl.activeTexture(gl.TEXTURE0);
+	gl.uniform1i(uniform.uDiffuse, 0);
+	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$16);
+	gl.enableVertexAttribArray(attribute.aPosition);
+	gl.enableVertexAttribArray(attribute.aTextureCoord);
+	gl.enableVertexAttribArray(attribute.aColor);
+	gl.vertexAttribPointer(attribute.aPosition, 4, gl.FLOAT, false, 40, 0);
+	gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 40, 16);
+	gl.vertexAttribPointer(attribute.aColor, 4, gl.FLOAT, false, 40, 24);
+	gl.enable(gl.BLEND);
+	gl.disable(gl.DEPTH_TEST);
+	const alphaBlend = {
+		src: gl.SRC_ALPHA,
+		dst: gl.ONE_MINUS_SRC_ALPHA,
+		overUI: true,
+		fog: false
+	};
+	const addBlend = {
+		src: gl.ONE,
+		dst: gl.ONE,
+		overUI: true,
+		fog: false
+	};
+	drawQueue(gl, q.topmostCustom, {
+		custom: true,
+		write: false,
+		overUI: true,
+		fog: false
+	});
+	drawQueue(gl, q.topmostAlpha, {
+		sorted: true,
+		...alphaBlend,
+		write: false
+	});
+	sortQueue(q.depthSortedAlpha);
+	drawQueue(gl, q.depthSortedAlpha, {
+		...alphaBlend,
+		write: false
+	});
+	drawQueue(gl, q.depthSortedAdditive, {
+		sorted: true,
+		...addBlend,
+		write: false
+	});
+	sortQueue(q.alpha);
+	sortQueue(q.secondary);
+	drawQueue(gl, q.alpha, {
+		...alphaBlend,
+		write: false
+	});
+	drawQueue(gl, q.secondary, {
+		...alphaBlend,
+		write: false,
+		wrap: true
+	});
+	drawQueue(gl, q.alphaNoDepthTest, {
+		sorted: true,
+		...alphaBlend,
+		write: false
+	});
+	drawQueue(gl, q.highAlphaRef, {
+		sorted: true,
+		...alphaBlend,
+		write: false,
+		ref: 207
+	});
+	drawQueue(gl, q.additive, {
+		sorted: true,
+		...addBlend,
+		write: false
+	});
+	drawQueue(gl, q.custom, {
+		custom: true,
+		write: false,
+		wrap: true,
+		overUI: true,
+		fog: false
+	});
+	drawQueue(gl, q.noDepthAdditive, {
+		sorted: true,
+		...addBlend,
+		write: false
+	});
+	drawQueue(gl, q.noDepthAlpha, {
+		...alphaBlend,
+		write: false
+	});
+	drawQueue(gl, q.noDepthCustom, {
+		custom: true,
+		write: false,
+		nearAlpha: true,
+		overUI: true,
+		fog: false
+	});
+	presentOverlay(gl);
+	gl.bindFramebuffer(gl.FRAMEBUFFER, previousFramebuffer);
+	gl.viewport(previousViewport[0], previousViewport[1], previousViewport[2], previousViewport[3]);
 	gl.enable(gl.DEPTH_TEST);
 	gl.depthMask(true);
 	gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -282739,7 +283537,14 @@ function drawQueue(gl, queue, mode) {
 		for (let r = 0; r < runCount; ++r) {
 			const run = _drawRuns[r];
 			if (run.texture !== lastTex) gl.bindTexture(gl.TEXTURE_2D, lastTex = run.texture);
-			if (run.src !== lastSrc || run.dst !== lastDst) gl.blendFunc(lastSrc = run.src, lastDst = run.dst);
+			if (run.src !== lastSrc || run.dst !== lastDst) {
+				lastSrc = run.src;
+				lastDst = run.dst;
+				if (mode.overUI) {
+					const additive = run.dst === gl.ONE;
+					gl.blendFuncSeparate(run.src, run.dst, additive ? gl.ZERO : gl.ONE, additive ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
+				} else gl.blendFunc(run.src, run.dst);
+			}
 			if (run.write !== lastWrite) gl.depthMask(lastWrite = run.write);
 			if (run.ref !== lastRef) gl.uniform1f(uniform.uAlphaRef, lastRef = run.ref);
 			gl.drawArrays(gl.TRIANGLES, run.first, run.count);
@@ -282749,11 +283554,12 @@ function drawQueue(gl, queue, mode) {
 	if (mode.wrap && gl.bindSampler) gl.bindSampler(0, null);
 	if (!mode.keep) queue.clear();
 }
-var VERTEX_SHADER, FRAGMENT_SHADER, MAX_ENTRY_POOL, _entryPool, _drawBuf, _drawRuns, Queue$1, LIGHTMAP_STRIDE, _auxiliary, _queues, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$1, _generation$4, _deferred$1, _images$2, _program$28, _buffer$16, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
+var VERTEX_SHADER, FRAGMENT_SHADER, MAX_ENTRY_POOL, _entryPool, _drawBuf, _drawRuns, Queue$1, LIGHTMAP_STRIDE, _auxiliary, newQueues, _queues, _overUIQueues, _submitQueues, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$1, _generation$5, _deferred$1, _images$3, _program$28, _buffer$16, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
 var init_PrimRenderQueue = __esmMin((() => {
 	init_WebGL();
 	init_Client();
 	init_Configs();
+	init_UiOverlay();
 	Object.freeze({
 		ZERO: 1,
 		ONE: 2,
@@ -282887,7 +283693,7 @@ void main(void) {
 	};
 	LIGHTMAP_STRIDE = 12;
 	_auxiliary = [];
-	_queues = {
+	newQueues = () => ({
 		topmostCustom: new Queue$1(),
 		topmostAlpha: new Queue$1(),
 		depthSortedAlpha: new Queue$1(),
@@ -282901,15 +283707,18 @@ void main(void) {
 		noDepthAdditive: new Queue$1(),
 		noDepthAlpha: new Queue$1(),
 		noDepthCustom: new Queue$1()
-	};
+	});
+	_queues = newQueues();
+	_overUIQueues = newQueues();
+	_submitQueues = _queues;
 	WHITE_TEXTURE = "#white";
 	_textures$7 = /* @__PURE__ */ new Map();
 	_sizes = /* @__PURE__ */ new Map();
 	_sizeWaiters = /* @__PURE__ */ new Map();
 	_gl$1 = null;
-	_generation$4 = 0;
+	_generation$5 = 0;
 	_deferred$1 = /* @__PURE__ */ new Set();
-	_images$2 = /* @__PURE__ */ new Map([[WHITE_TEXTURE, {
+	_images$3 = /* @__PURE__ */ new Map([[WHITE_TEXTURE, {
 		width: 1,
 		height: 1,
 		pixels: new Uint8Array([
@@ -283109,7 +283918,7 @@ function request(map, name) {
 	if (map.has(name) || !_load) return map.get(name) || null;
 	map.set(name, null);
 	_loading$3.add(name);
-	_pending$2.push(new Promise((resolve) => {
+	_pending$3.push(new Promise((resolve) => {
 		const done = (data) => {
 			map.set(name, data || null);
 			_loading$3.delete(name);
@@ -283123,8 +283932,8 @@ function request(map, name) {
 * @return {Array<Promise>} sprite and action loads asked for since the last call (and clears the list)
 */
 function pendingSprites() {
-	const pending = _pending$2;
-	_pending$2 = [];
+	const pending = _pending$3;
+	_pending$3 = [];
 	return pending;
 }
 /**
@@ -283171,7 +283980,7 @@ function getAction(actionName, spriteName) {
 	}
 	return null;
 }
-var PALETTE, _sprites$1, _actions, _load, _texture$5, _frameImage, TYPE_PAL, EMPTY_FRAME$1, _loading$3, _pending$2, LOADING_ACTION;
+var PALETTE, _sprites$1, _actions, _load, _texture$5, _frameImage, TYPE_PAL, EMPTY_FRAME$1, _loading$3, _pending$3, LOADING_ACTION;
 var init_SpriteResource = __esmMin((() => {
 	PALETTE = /* @__PURE__ */ new Uint32Array(256);
 	_sprites$1 = /* @__PURE__ */ new Map();
@@ -283187,7 +283996,7 @@ var init_SpriteResource = __esmMin((() => {
 		}
 	};
 	_loading$3 = /* @__PURE__ */ new Set();
-	_pending$2 = [];
+	_pending$3 = [];
 	LOADING_ACTION = {
 		animations: [],
 		FrameCount() {
@@ -284513,8 +285322,9 @@ var CppRuntime_exports = /* @__PURE__ */ __exportAll({
 	registerFunctor: () => registerFunctor,
 	renderTwoPass: () => renderTwoPass,
 	setActiveSkillEffects: () => setActiveSkillEffects,
+	setEffectWindow: () => setEffectWindow,
 	setHotkeyScript: () => setHotkeyScript,
-	setView: () => setView,
+	setView: () => setView$1,
 	syncStatuses: () => syncStatuses,
 	timeGetTime: () => timeGetTime,
 	toInt: () => toInt,
@@ -285008,8 +285818,8 @@ function PreloadResource(name) {
 * are waiting for (and clears the list)
 */
 function pendingResources() {
-	const pending = _pending$1;
-	_pending$1 = [];
+	const pending = _pending$2;
+	_pending$2 = [];
 	return pending;
 }
 function ResourceMgrInstance() {
@@ -285028,7 +285838,7 @@ function ResourceMgrInstance() {
 * @param {number} width screen width (pixels)
 * @param {number} height
 */
-function setView(modelView, projection, width, height) {
+function setView$1(modelView, projection, width, height) {
 	const m = modelView;
 	_view.values.set([
 		m[0],
@@ -285271,6 +286081,17 @@ function DrawBlendedRectangle(x, y, width, height, color) {
 	primitive.destinationBlend = 6;
 	g_renderer.Submit(primitive, 517);
 }
+/**
+* A window effects can be placed on (CEZ2STRScreenEffect::SetWindowOffset): its id, and what gives its
+* top left on the game's canvas while it is open (null when closed); no lookup takes it away
+*
+* @param {number} windowId - the client's WID_*
+* @param {?function(): ?object} lookup
+*/
+function setEffectWindow(windowId, lookup) {
+	if (lookup) _effectWindows.set(windowId, lookup);
+	else _effectWindows.delete(windowId);
+}
 /** ActorStateFlags.cpp: the bits of an actor's state flags (roBrowser's effectState) */
 function IsHiding(flags) {
 	return flags >>> 1 & 1;
@@ -285488,7 +286309,7 @@ function CellCenterX(column) {
 function CellCenterZ(row) {
 	return Math.fround((row + .5) * 5);
 }
-var g_angleTables, g_sinTable, g_cosTable, g_identityMatrix, GetRadian, ClientSine, ClientCosine, f32$29, STRUCT_METHODS, STRUCT_INIT, SHARED_FIELDS, BYTE_SIZES, _prototypes, _constructors, _seed, _randSource, EMPTY_FRAME, EMPTY_ACTION, RenderObjectDefaults, g_updateTick, TT_EFFECT_ON_OFF, _engine, _particlePools, _classes, _functions, _standInPrototype, _resources, _pending$1, _missing, _resourceMgr, _viewport, _view, _cameraAngles, PROJECTION_SCALE, g_renderer, TextureHandle, _textureHandles, g_texMgr, MM_QUAKE$4, g_soundMgr, g_activeSkillEffects, _hotkeyScript, _hatEffectKey, g_cooldownOwner, _statusKeys, g_session, g_serviceOptions, g_windowMgr, g_state, g_skillActionMgr, g_miniMapEffectMarkers, g_weatherEffect, g_effectMgr, _nobody, _cellRectangle, _scene, _inverseView, _camera, _gameMode, g_modeMgr, _planeCorners, _ez2strSource, _ez2strCount, _ez2strByName, _ez2strById, g_ez2strEffectMgr, g_cashEmotionMgr;
+var g_angleTables, g_sinTable, g_cosTable, g_identityMatrix, GetRadian, ClientSine, ClientCosine, f32$29, STRUCT_METHODS, STRUCT_INIT, SHARED_FIELDS, BYTE_SIZES, _prototypes, _constructors, _seed, _randSource, EMPTY_FRAME, EMPTY_ACTION, RenderObjectDefaults, g_updateTick, TT_EFFECT_ON_OFF, _engine, _particlePools, _classes, _functions, _standInPrototype, _resources, _pending$2, _missing, _resourceMgr, _viewport, _view, _cameraAngles, PROJECTION_SCALE, g_renderer, TextureHandle, _textureHandles, g_texMgr, MM_QUAKE$4, g_soundMgr, g_activeSkillEffects, _hotkeyScript, _hatEffectKey, g_cooldownOwner, _statusKeys, g_session, g_serviceOptions, _effectWindows, g_windowMgr, g_state, g_skillActionMgr, g_miniMapEffectMarkers, g_weatherEffect, g_effectMgr, _nobody, _cellRectangle, _scene, _inverseView, _camera, _gameMode, g_modeMgr, _planeCorners, _ez2strSource, _ez2strCount, _ez2strByName, _ez2strById, g_ez2strEffectMgr, g_cashEmotionMgr;
 var init_CppRuntime = __esmMin((() => {
 	init_ClientMath();
 	init_Structs_gen();
@@ -285885,13 +286706,13 @@ Visible() {
 	_functions = /* @__PURE__ */ new Map();
 	_standInPrototype = null;
 	_resources = /* @__PURE__ */ new Map();
-	_pending$1 = [];
+	_pending$2 = [];
 	_missing = /* @__PURE__ */ new Set();
 	_resourceMgr = {
 		Load(name) {
 			const entry = _resources.get(name);
 			if (entry && !(entry instanceof Promise)) return entry.data ? entry : null;
-			_pending$1.push(entry || fetchResource(name));
+			_pending$2.push(entry || fetchResource(name));
 			return null;
 		},
 		/**
@@ -286253,9 +287074,11 @@ AcquireLocal() {
 	g_serviceOptions = { Get(option) {
 		return _engine.option(option);
 	} };
+	_effectWindows = /* @__PURE__ */ new Map();
 	g_windowMgr = {
-		LookupWindow() {
-			return null;
+		LookupWindow(windowId) {
+			const lookup = _effectWindows.get(windowId);
+			return lookup ? lookup() : null;
 		},
 		/** the debuff-removal window (WID_DEBUFFREMOVEWND) StatusChange opens: not roBrowser's */
 		EnsureWindow() {
@@ -293824,7 +294647,7 @@ function towardScreen(point, yaw, pitch) {
 	point.x = f$155(f$155(x * cosine$95(yaw)) - f$155(turned * sine$90(yaw)));
 	point.z = f$155(f$155(turned * cosine$95(yaw)) + f$155(x * sine$90(yaw)));
 }
-var f$155, LAYERS$5, SOURCE_BLEND$39, ADDED$30, ROLLING, SECRA, RED$5, RisingFans, rolling, RISING_FANS, RisingFanEffect;
+var f$155, LAYERS$5, SOURCE_BLEND$39, ADDED$30, ROLLING, SECRA, RED$6, RisingFans, rolling, RISING_FANS, RisingFanEffect;
 var init_RisingFan = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -293868,7 +294691,7 @@ var init_RisingFan = __esmMin((() => {
 			255
 		]
 	};
-	RED$5 = {
+	RED$6 = {
 		...SECRA,
 		outer: [
 			255,
@@ -293994,7 +294817,7 @@ var init_RisingFan = __esmMin((() => {
 	};
 	rolling = (n) => [`effect\\\xc8\xb8\xc0\xfc\xc4\xab\xbf\xee\xc5\xcd${n}.tga`, ROLLING];
 	RISING_FANS = /* @__PURE__ */ new Map([
-		[EF.EF_HEARTASURA, ["effect\\kiss2.bmp", RED$5]],
+		[EF.EF_HEARTASURA, ["effect\\kiss2.bmp", RED$6]],
 		[EF.EF_ROLLING1, rolling(1)],
 		[EF.EF_ROLLING2, rolling(2)],
 		[EF.EF_ROLLING3, rolling(3)],
@@ -294006,7 +294829,7 @@ var init_RisingFan = __esmMin((() => {
 		[EF.EF_ROLLING9, rolling(9)],
 		[EF.EF_ROLLING10, rolling(10)],
 		[EF.EF_SECRA, ["effect\\priest_spell.bmp", SECRA]],
-		[EF.EF_SECRA2, ["effect\\priest_spell.bmp", RED$5]]
+		[EF.EF_SECRA2, ["effect\\priest_spell.bmp", RED$6]]
 	]);
 	RisingFanEffect = class extends Effect {
 		OnProcess() {
@@ -306694,7 +307517,7 @@ function overheadLift(actor) {
 	const lift = cell ? f$125(cell.y * f$125(.29)) : 0;
 	return lift === 0 ? -30 : f$125(lift - 4);
 }
-var f$125, SOURCE_BLEND$30, ADDED$23, BLENDED$11, SQUARE, KITE, DART, FALL_THROUGH, LIT, MARK$1, PASSES, RED$4, OVERHEAD, FADES, SWELLS, BRIGHTENS, RISES, KINDS$12, Glow$1, SPHERE$1, STATUS, TAROT, GLOW_AURAS, GlowAuraEffect;
+var f$125, SOURCE_BLEND$30, ADDED$23, BLENDED$11, SQUARE, KITE, DART, FALL_THROUGH, LIT, MARK$1, PASSES, RED$5, OVERHEAD, FADES, SWELLS, BRIGHTENS, RISES, KINDS$12, Glow$1, SPHERE$1, STATUS, TAROT, GLOW_AURAS, GlowAuraEffect;
 var init_GlowAura = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -306771,7 +307594,7 @@ var init_GlowAura = __esmMin((() => {
 		nudge: true
 	};
 	PASSES = (from) => ({ colors: FALL_THROUGH.slice(from) });
-	RED$4 = { colors: [[
+	RED$5 = { colors: [[
 		255,
 		5,
 		5
@@ -306910,7 +307733,7 @@ var init_GlowAura = __esmMin((() => {
 			size: 8,
 			below: 30,
 			corners: SQUARE,
-			look: RED$4,
+			look: RED$5,
 			alpha: 250,
 			still: true
 		}]
@@ -307820,7 +308643,7 @@ function sheetsOf(id) {
 	if (!halo.looks) return halo.sheets;
 	return (g_serviceOptions.Get(229) ? halo.mine : halo.sheets).map((texture, index) => [texture, halo.looks[index]]);
 }
-var f$122, SOURCE_BLEND$27, ADDED$22, HEIGHT$11, WHITE$9, LOOKS$5, HaloSheet, MAELSTROM, MAELSTROM_MINE, GROUND_HALOS, GroundHaloEffect;
+var f$122, SOURCE_BLEND$27, ADDED$22, HEIGHT$14, WHITE$9, LOOKS$5, HaloSheet, MAELSTROM, MAELSTROM_MINE, GROUND_HALOS, GroundHaloEffect;
 var init_GroundHalo = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -307831,7 +308654,7 @@ var init_GroundHalo = __esmMin((() => {
 	f$122 = Math.fround;
 	SOURCE_BLEND$27 = 5;
 	ADDED$22 = 2;
-	HEIGHT$11 = -2;
+	HEIGHT$14 = -2;
 	WHITE$9 = [
 		255,
 		255,
@@ -307948,7 +308771,7 @@ var init_GroundHalo = __esmMin((() => {
 				270
 			].map((quarter) => {
 				const angle = (turn + quarter) % 360;
-				return vec3$3(f$122(f$122(g_angleTables[1508 + angle] * radius) + at.x), f$122(HEIGHT$11 + at.y), f$122(f$122(g_angleTables[786 + angle] * radius) + at.z));
+				return vec3$3(f$122(f$122(g_angleTables[1508 + angle] * radius) + at.x), f$122(HEIGHT$14 + at.y), f$122(f$122(g_angleTables[786 + angle] * radius) + at.z));
 			});
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -310093,7 +310916,7 @@ function swirls(folder, mine, plain, colored) {
 function crossImpact(kind) {
 	return ["line_pitch.tga", "line_red.tga"].flatMap((name) => [[kind, [CROSS_IMPACT_MINE + name, CROSS_IMPACT + name]], [kind + 1, [CROSS_IMPACT_MINE + name, CROSS_IMPACT + name]]]);
 }
-var f$116, SOURCE_BLEND$22, ADDED$16, BLENDED$7, HEIGHT$10, HALF$1, COLORS$3, Streaks$1, LINE, LINE_YELLOW, LAYERS$3, CROSS_IMPACT, CROSS_IMPACT_MINE, CHASING, CRUEL_BITE, QUILL_SPEAR, LINE_STREAKS, LineStreakEffect;
+var f$116, SOURCE_BLEND$22, ADDED$16, BLENDED$7, HEIGHT$13, HALF$1, COLORS$3, Streaks$1, LINE, LINE_YELLOW, LAYERS$3, CROSS_IMPACT, CROSS_IMPACT_MINE, CHASING, CRUEL_BITE, QUILL_SPEAR, LINE_STREAKS, LineStreakEffect;
 var init_LineStreak = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -310103,7 +310926,7 @@ var init_LineStreak = __esmMin((() => {
 	SOURCE_BLEND$22 = 5;
 	ADDED$16 = 2;
 	BLENDED$7 = 6;
-	HEIGHT$10 = -6;
+	HEIGHT$13 = -6;
 	HALF$1 = 100;
 	COLORS$3 = {
 		0: [
@@ -310336,7 +311159,7 @@ var init_LineStreak = __esmMin((() => {
 			const [startX, startZ] = along$2(angle, streak.position);
 			const [endX, endZ] = along$2(angle, f$116(streak.position + streak.length));
 			const at = this.render.position;
-			const point = (x, z) => vec3$3(f$116(x + at.x), f$116(HEIGHT$10 + at.y), f$116(z + at.z));
+			const point = (x, z) => vec3$3(f$116(x + at.x), f$116(HEIGHT$13 + at.y), f$116(z + at.z));
 			const corners = [
 				point(f$116(nearX + endX), f$116(nearZ + endZ)),
 				point(f$116(nearX + startX), f$116(nearZ + startZ)),
@@ -316657,7 +317480,7 @@ var init_Fireworks = __esmMin((() => {
 	registerRagEffect(EF.EF_POKJUK_SOUND, FireworksEffect);
 }));
 // src/Renderer/Effects/Rag/BodyTint.js
-var f$88, OUTLINED$1, EXPLODING, BLUE$2, JUMPING, RED$3, UNDEAD, MANHOLE, TINT, OUTLINE, PHASE, BODY_TINTS, BodyTintEffect;
+var f$88, OUTLINED$1, EXPLODING, BLUE$2, JUMPING, RED$4, UNDEAD, MANHOLE, TINT, OUTLINE, PHASE, BODY_TINTS, BodyTintEffect;
 var init_BodyTint = __esmMin((() => {
 	init_Effect();
 	init_RagEffectData();
@@ -316667,7 +317490,7 @@ var init_BodyTint = __esmMin((() => {
 	EXPLODING = 64;
 	BLUE$2 = 16384;
 	JUMPING = 65536;
-	RED$3 = 262144;
+	RED$4 = 262144;
 	UNDEAD = 524288;
 	MANHOLE = 1048576;
 	TINT = "tintPhase";
@@ -316709,13 +317532,13 @@ var init_BodyTint = __esmMin((() => {
 			to: () => 20
 		}],
 		[EF.EF_MADNESS_RED, {
-			mark: RED$3,
+			mark: RED$4,
 			on: (tick) => tick % 4 === 0,
 			sets: TINT,
 			to: () => 20
 		}],
 		[EF.EF_RED_HIT, {
-			mark: RED$3,
+			mark: RED$4,
 			on: (tick) => tick <= 16,
 			sets: TINT,
 			to: (tick) => toUint8(tick * 3),
@@ -316729,12 +317552,12 @@ var init_BodyTint = __esmMin((() => {
 			always: true
 		}],
 		[EF.EF_REDLIGHTBODY, {
-			mark: RED$3,
+			mark: RED$4,
 			sets: TINT,
 			to: (tick) => tick <= 200 ? toUint8(f$88(tick * .125)) : 25
 		}],
 		[EF.EF_EARTHSHAKER_BODY, {
-			mark: RED$3,
+			mark: RED$4,
 			sets: TINT,
 			to: (tick) => tick <= 200 ? toUint8(f$88(tick * .125)) : 25
 		}],
@@ -317436,7 +318259,7 @@ function cosine$57(degrees) {
 function random$36(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$83, COLORS$1, RED$2, Specks$1, STONES, FloatingDustEffect, FLOATING_DUST;
+var f$83, COLORS$1, RED$3, Specks$1, STONES, FloatingDustEffect, FLOATING_DUST;
 var init_FloatingDust = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -317462,7 +318285,7 @@ var init_FloatingDust = __esmMin((() => {
 			90
 		]
 	];
-	RED$2 = [
+	RED$3 = [
 		255,
 		1,
 		1
@@ -317547,7 +318370,7 @@ var init_FloatingDust = __esmMin((() => {
 					});
 				};
 				teiRect(this, place(1), speck.alpha, speck.color, 2, out, true);
-				teiRect(this, place(1.1), speck.alpha, RED$2, 2, out, true);
+				teiRect(this, place(1.1), speck.alpha, RED$3, 2, out, true);
 			}
 		}
 	};
@@ -317626,7 +318449,7 @@ function steer(turn, step, next) {
 		if (turn.angle >= turn.goal) turn.goal = next();
 	}
 }
-var f$82, level, WHITE$5, RED$1, BLUE, ALLRANGE, NEW_REVERBERATION, NoteFlurry, MELODIES$1, NOTES, NOTES_MINE, NoteFlurryEffect, NOTE_FLURRIES;
+var f$82, level, WHITE$5, RED$2, BLUE, ALLRANGE, NEW_REVERBERATION, NoteFlurry, MELODIES$1, NOTES, NOTES_MINE, NoteFlurryEffect, NOTE_FLURRIES;
 var init_NoteFlurry = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -317641,7 +318464,7 @@ var init_NoteFlurry = __esmMin((() => {
 		255,
 		255
 	];
-	RED$1 = [
+	RED$2 = [
 		255,
 		50,
 		50
@@ -317843,7 +318666,7 @@ var init_NoteFlurry = __esmMin((() => {
 							second,
 							third,
 							fourth
-						], alpha, this.kind === ALLRANGE ? RED$1 : BLUE, 2, out, true);
+						], alpha, this.kind === ALLRANGE ? RED$2 : BLUE, 2, out, true);
 					}
 				}
 			}
@@ -318265,7 +319088,7 @@ function heading$4(x, y) {
 	for (let angle = 0; angle <= 180; angle++) if (normalX >= cosine$53(angle)) return normalY >= 0 ? angle : 360 - angle;
 	return 180;
 }
-var f$79, SHADES$2, TEXTURES$4, HEIGHT$9, Flakes, ColdThrowEffect, COLD_THROWS;
+var f$79, SHADES$2, TEXTURES$4, HEIGHT$12, Flakes, ColdThrowEffect, COLD_THROWS;
 var init_ColdThrow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -318302,7 +319125,7 @@ var init_ColdThrow = __esmMin((() => {
 		"effect\\E9_snow02.tga",
 		"effect\\E9_snow03.tga"
 	];
-	HEIGHT$9 = 12;
+	HEIGHT$12 = 12;
 	Flakes = class extends Primitive {
 		constructor() {
 			super();
@@ -318383,7 +319206,7 @@ var init_ColdThrow = __esmMin((() => {
 				});
 				for (let trail = 0; trail < 5; trail++) {
 					const along = Math.max(f$79(f$79(f$79(length / this.ticks) * flake.age) - trail * 2), 0);
-					const base = vec3$3(f$79(f$79(along * cosine$53(flake.way)) + at.x), f$79(at.y - HEIGHT$9), f$79(f$79(along * sine$48(flake.way)) + at.z));
+					const base = vec3$3(f$79(f$79(along * cosine$53(flake.way)) + at.x), f$79(at.y - HEIGHT$12), f$79(f$79(along * sine$48(flake.way)) + at.z));
 					const [one, two, three, four] = square.map((point) => vec3$3(f$79(base.x + point.x), f$79(base.y + point.y), f$79(base.z + point.z)));
 					const alpha = trail > 0 ? Math.max(0, toInt16(flake.alpha - 20 * (5 + trail))) : flake.alpha;
 					teiRect(this, [
@@ -321639,7 +322462,7 @@ function corner$8(point, view, color, u, v) {
 	vertex.v = v;
 	return vertex;
 }
-var f$57, FRAMES$2, TICKS_PER_FRAME$2, ALPHA$3, HEIGHT$8, SOURCE_BLEND$10, DESTINATION_BLEND$8, DEFAULT_SIZE, SMALLEST, DEFAULT_TURN, WaterPool, MapWaterBelow;
+var f$57, FRAMES$2, TICKS_PER_FRAME$2, ALPHA$3, HEIGHT$11, SOURCE_BLEND$10, DESTINATION_BLEND$8, DEFAULT_SIZE, SMALLEST, DEFAULT_TURN, WaterPool, MapWaterBelow;
 var init_MapWaterBelow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -321650,7 +322473,7 @@ var init_MapWaterBelow = __esmMin((() => {
 	FRAMES$2 = 51;
 	TICKS_PER_FRAME$2 = 4;
 	ALPHA$3 = 200;
-	HEIGHT$8 = -2;
+	HEIGHT$11 = -2;
 	SOURCE_BLEND$10 = 5;
 	DESTINATION_BLEND$8 = 6;
 	DEFAULT_SIZE = 20;
@@ -321711,7 +322534,7 @@ var init_MapWaterBelow = __esmMin((() => {
 			const destinationBlend = (channels[3] !== -1 ? channels[3] : this.blend) >>> 0;
 			const radius = f$57(f$57(sine$78(this.swell) + 1) * f$57(this.size * .10000000149011612)) + this.size * .8;
 			const position = this.render.position;
-			const at = (angle) => vec3$3(f$57(f$57(cosine$37(angle) * radius) + position.x), f$57(HEIGHT$8 + position.y), f$57(f$57(sine$78(angle) * radius) + position.z));
+			const at = (angle) => vec3$3(f$57(f$57(cosine$37(angle) * radius) + position.x), f$57(HEIGHT$11 + position.y), f$57(f$57(sine$78(angle) * radius) + position.z));
 			const first = this.turn;
 			const second = first + (first < 270 ? 90 : -270);
 			const third = quarterOn$1(second);
@@ -322695,7 +323518,7 @@ function cosine$31(degrees) {
 function random$22(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$51, FRAMES$1, WIDTH$4, FlameJet, FireThrowEffect;
+var f$51, FRAMES$1, WIDTH$7, FlameJet, FireThrowEffect;
 var init_FireThrow = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -322706,7 +323529,7 @@ var init_FireThrow = __esmMin((() => {
 	init_CloudTrail();
 	f$51 = Math.fround;
 	FRAMES$1 = 13;
-	WIDTH$4 = 12;
+	WIDTH$7 = 12;
 	FlameJet = class extends Primitive {
 		constructor() {
 			super();
@@ -322757,7 +323580,7 @@ var init_FireThrow = __esmMin((() => {
 			const dz = f$51(this.target.z - at.z);
 			const twelfth = f$51(f$51(Math.sqrt(f$51(f$51(dx * dx) + f$51(dz * dz)))) / 12);
 			for (let step = 4; step < 18; step++) {
-				const radius = f$51(f$51(f$51(f$51(WIDTH$4 * step) / 14) * (step + 46)) / 50);
+				const radius = f$51(f$51(f$51(f$51(WIDTH$7 * step) / 14) * (step + 46)) / 50);
 				const [first, second, third, fourth] = [
 					135,
 					45,
@@ -323045,7 +323868,7 @@ function place$1(angle) {
 		}
 	};
 }
-var f$49, RADIUS$3, HEIGHT$7, ROUND, STEP$6, COLOR$5, Dome, Burst, HalfSphereEffect;
+var f$49, RADIUS$3, HEIGHT$10, ROUND, STEP$6, COLOR$5, Dome, Burst, HalfSphereEffect;
 var init_HalfSphere = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -323055,7 +323878,7 @@ var init_HalfSphere = __esmMin((() => {
 	init_CastRing$1();
 	f$49 = Math.fround;
 	RADIUS$3 = 8;
-	HEIGHT$7 = 8;
+	HEIGHT$10 = 8;
 	ROUND = 180;
 	STEP$6 = 18;
 	COLOR$5 = [
@@ -323104,7 +323927,7 @@ var init_HalfSphere = __esmMin((() => {
 		point(down, round) {
 			const across = f$49(sine$22(down) * RADIUS$3);
 			const at = this.render.position;
-			return vec3$3(f$49(f$49(f$49(cosine$29(round) * across) + this.offset.x) + at.x), f$49(f$49(f$49(cosine$29(down) * RADIUS$3) - HEIGHT$7) + at.y), f$49(f$49(f$49(sine$22(round) * across) + this.offset.z) + at.z));
+			return vec3$3(f$49(f$49(f$49(cosine$29(round) * across) + this.offset.x) + at.x), f$49(f$49(f$49(cosine$29(down) * RADIUS$3) - HEIGHT$10) + at.y), f$49(f$49(f$49(sine$22(round) * across) + this.offset.z) + at.z));
 		}
 		draw() {
 			if (!g_session.IsEffectRenderEnabled() || !this.IsPartyVisible()) return;
@@ -323187,7 +324010,7 @@ var init_HalfSphere = __esmMin((() => {
 					const round = count === 360 ? ring.round : ring.round + count >= 360 ? ring.round + count - 360 : ring.round + count;
 					const edge = (distance, shift) => {
 						const reach = f$49(sine$22(round) * distance);
-						return vec3$3(f$49(f$49(across.x * reach) + shift.x), f$49(f$49(cosine$29(round) * distance) - HEIGHT$7), f$49(f$49(across.z * reach) + shift.z));
+						return vec3$3(f$49(f$49(across.x * reach) + shift.x), f$49(f$49(cosine$29(round) * distance) - HEIGHT$10), f$49(f$49(across.z * reach) + shift.z));
 					};
 					const current = {
 						foot: edge(RADIUS$3, this.offset),
@@ -323411,7 +324234,7 @@ function cosine$27(degrees) {
 function random$19(range) {
 	return Math.max(rand$3() % range, 0);
 }
-var f$47, SIZE$2, HEIGHT$6, BLUES, SpinningBox, HermodeCubeEffect;
+var f$47, SIZE$2, HEIGHT$9, BLUES, SpinningBox, HermodeCubeEffect;
 var init_HermodeCube = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -323420,7 +324243,7 @@ var init_HermodeCube = __esmMin((() => {
 	init_TeiRect();
 	f$47 = Math.fround;
 	SIZE$2 = f$47(1.6);
-	HEIGHT$6 = -12;
+	HEIGHT$9 = -12;
 	BLUES = [
 		250,
 		220,
@@ -323469,7 +324292,7 @@ var init_HermodeCube = __esmMin((() => {
 			const at = this.render.position;
 			const breath = f$47(f$47(SIZE$2 * f$47(.1)) * f$47(sine$20(this.phase) + 1));
 			const radius = SIZE$2 * .8 + breath;
-			const top = f$47(HEIGHT$6 + f$47(sine$20(this.turn) * 2));
+			const top = f$47(HEIGHT$9 + f$47(sine$20(this.turn) * 2));
 			const [a, b, c, d] = [
 				0,
 				90,
@@ -332899,7 +333722,7 @@ var init_RagEffectRenderer = __esmMin((() => {
 			_fog$1 = fog;
 			syncStatuses();
 			const canvas = gl.canvas;
-			setView(modelView, projection, canvas.clientWidth || gl.drawingBufferWidth, canvas.clientHeight || gl.drawingBufferHeight);
+			setView$1(modelView, projection, canvas.clientWidth || gl.drawingBufferWidth, canvas.clientHeight || gl.drawingBufferHeight);
 		}
 		static afterRender(gl) {
 			flush(gl, viewport(), _fog$1, renderTwoPass(), "early");
@@ -332907,6 +333730,10 @@ var init_RagEffectRenderer = __esmMin((() => {
 		/** the queues the client draws after the actors' sprites: MapRenderer calls it once the entities are drawn */
 		static flushLate(gl) {
 			if (_fog$1) flush(gl, viewport(), _fog$1, renderTwoPass(), "late");
+		}
+		/** what the client draws over its windows (a window's effects, the dimming behind them): UiOverlay.js */
+		static flushOverUI(gl) {
+			flushOverUI(gl, viewport());
 		}
 	};
 	/** before EffectManager adds the first one (it reads this then): see init */
@@ -351233,6 +352060,7 @@ var init_Ez2ScreenEffect = __esmMin((() => {
 	init_RagEffectData();
 	init_EffectListsIds_gen();
 	init_CppRuntime();
+	init_PrimRenderQueue();
 	init_Ez2ScreenEffectData();
 	f32$14 = Math.fround;
 	PI$10 = 3.141592025756836;
@@ -351465,6 +352293,14 @@ var init_Ez2ScreenEffect = __esmMin((() => {
 		Render() {
 			const particle = this.particle;
 			if (!particle) return;
+			if (particle.m_attachToWindow) {
+				submitOverUI(() => this.renderScreen(particle));
+				return;
+			}
+			this.renderScreen(particle);
+		}
+		/** the dimming behind the enchant and rune flashes, then the particle */
+		renderScreen(particle) {
 			const step = DIM_SLOWLY.has(this.id) ? 33554432 : DIM_FAST.has(this.id) ? 268435456 : 0;
 			if (step) {
 				this.overlayColor = Math.min(this.overlayColor + step >>> 0, 0xaa000000);
@@ -353658,15 +354494,15 @@ function hatScriptValue(type, value) {
 		case "d": return Math.trunc(Number(value)) | 0;
 		case "l": return Number(value);
 		case "b": return !!value;
-		case "s": return luaString$1(value);
+		case "s": return luaString$2(value);
 		default: return value;
 	}
 }
 /** wasmoon gives Lua strings as bytes in the client's codepage */
-function luaString$1(value) {
+function luaString$2(value) {
 	return typeof value === "string" ? value : CodepageManager.decode(value);
 }
-function loadFile$1(path) {
+function loadFile$2(path) {
 	return new Promise((resolve, reject) => Client.loadFile(path, resolve, reject));
 }
 async function runBuffer(name, buffer) {
@@ -353690,7 +354526,7 @@ async function loadHatEffectInfo(luaPath, onEnd) {
 	try {
 		const loadedFiles = [];
 		for (const name of HAT_EFFECT_FILES) try {
-			const buffer = await loadFile$1(path + name);
+			const buffer = await loadFile$2(path + name);
 			loadedFiles.push({
 				name,
 				buffer
@@ -353700,7 +354536,7 @@ async function loadHatEffectInfo(luaPath, onEnd) {
 		}
 		await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
 			lua.ctx.MessageBox = (message) => {
-				console.warn("[HatEffect] " + luaString$1(message));
+				console.warn("[HatEffect] " + luaString$2(message));
 				return 1;
 			};
 			for (const { name, buffer } of loadedFiles) await runBuffer(name, buffer).catch((error) => console.warn("[HatEffect] " + name, error));
@@ -353711,7 +354547,7 @@ async function loadHatEffectInfo(luaPath, onEnd) {
 				end
 				return table.concat(keys, ',')
 			`);
-			for (const id of luaString$1(keys || "").split(",")) if (id !== "") hatEffectKeys.add(Number(id));
+			for (const id of luaString$2(keys || "").split(",")) if (id !== "") hatEffectKeys.add(Number(id));
 		});
 		hatScriptLoaded = true;
 	} catch (error) {
@@ -361477,7 +362313,7 @@ function clearEffect(effectId) {
 	};
 }
 /** a message with no values to the actor */
-function message$1(id) {
+function message$2(id) {
 	return (context, actor) => actor.SendMsg(null, id, 0, 0, 0, 0, 0, 0);
 }
 /** CGameActor::SetState(state, 1) */
@@ -362064,7 +362900,7 @@ var init_SkillUseEffect = __esmMin((() => {
 		[SkillConst_default.SN_WINDWALK, onSource(EF.EF_PORTAL4)],
 		[SkillConst_default.WS_MELTDOWN, onSource(EF.EF_MELTDOWN)],
 		[SkillConst_default.WS_CARTBOOST, onSource("effect\\EF_IncAgility.wav", EF.EF_CARTBOOST)],
-		[SkillConst_default.ST_CHASEWALK, onSource(message$1(AM_MAKE_SMOKE_FFECT))],
+		[SkillConst_default.ST_CHASEWALK, onSource(message$2(AM_MAKE_SMOKE_FFECT))],
 		[SkillConst_default.ST_REJECTSWORD, onSource(EF.EF_REJECTSWORD)],
 		[SkillConst_default.PF_MINDBREAKER, onTarget(EF.EF_MAGICCRASHER2)],
 		[[SkillConst_default.PF_MEMORIZE, SkillConst_default.HLIF_CHANGE], onSource(EF.EF_MEMORIZE)],
@@ -362109,8 +362945,8 @@ var init_SkillUseEffect = __esmMin((() => {
 		[SkillConst_default.NJ_RAIGEKISAI, onSource(EF.EF_THUNDERSTORM2)],
 		[
 			SkillConst_default.MB_M_TELEPORT,
-			onSource(message$1(AM_MAKE_SMOKE_FFECT)),
-			onTarget(message$1(AM_MAKE_SMOKE_FFECT), EF.EF_ENTRY2)
+			onSource(message$2(AM_MAKE_SMOKE_FFECT)),
+			onTarget(message$2(AM_MAKE_SMOKE_FFECT), EF.EF_ENTRY2)
 		],
 		[[SkillConst_default.NV_FIRSTAID, SkillConst_default.RK_VITALITYACTIVATION], onSource(EF.EF_FIRSTAID)],
 		[[SkillConst_default.SA_FLAMELAUNCHER, SkillConst_default.SA_ELEMENTFIRE], onTarget(EF.EF_FLAMELAUNCHER)],
@@ -362398,7 +363234,7 @@ var init_SkillUseEffect = __esmMin((() => {
 			SkillConst_default.LK_PARRYING,
 			SkillConst_default.MS_PARRYING,
 			SkillConst_default.ML_AUTOGUARD
-		], onSource(message$1(AM_MAKE_GUARD))],
+		], onSource(message$2(AM_MAKE_GUARD))],
 		[[SkillConst_default.CR_DEFENDER, SkillConst_default.ML_DEFENDER], onSource(EF.EF_DEFENDER)],
 		[[
 			SkillConst_default.LK_BERSERK,
@@ -370964,7 +371800,7 @@ function blink(light, chance) {
 	else if (light.blink < 120) light.brightness = Math.min(toInt8(light.brightness + 4), FULL);
 	else light.blink = 0;
 }
-var f$12, TEXTURE$2, LIGHT_SIZE, SQUARE_ANGLE, FULL, REACH, SPEED, BOB_SPEED, BOB_TICKS, YELLOW$1, WHITE$1, RESTART_AT, FOREVER$3, KINDS$5, MapFlyLights, MapFlies;
+var f$12, TEXTURE$2, LIGHT_SIZE, SQUARE_ANGLE, FULL, REACH, SPEED, BOB_SPEED, BOB_TICKS, YELLOW$2, WHITE$1, RESTART_AT, FOREVER$3, KINDS$5, MapFlyLights, MapFlies;
 var init_MapFlies = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -370980,7 +371816,7 @@ var init_MapFlies = __esmMin((() => {
 	SPEED = .05000000074505806;
 	BOB_SPEED = .029999999329447746;
 	BOB_TICKS = 3e3;
-	YELLOW$1 = [[
+	YELLOW$2 = [[
 		250,
 		250,
 		10
@@ -371002,7 +371838,7 @@ var init_MapFlies = __esmMin((() => {
 			super();
 			this.texture = null;
 			this.kind = 0;
-			this.colors = YELLOW$1;
+			this.colors = YELLOW$2;
 			this.swarms = [
 				makeSwarm(),
 				makeSwarm(),
@@ -371022,7 +371858,7 @@ var init_MapFlies = __esmMin((() => {
 		*/
 		light(kind) {
 			this.kind = kind;
-			this.colors = kind === 2 ? WHITE$1 : YELLOW$1;
+			this.colors = kind === 2 ? WHITE$1 : YELLOW$2;
 			this.texture = g_texMgr.Load(TEXTURE$2, 0, 0, 1, 0);
 			this.swarms.forEach((swarm, index) => {
 				swarm.live = kind !== 1 || index === 0;
@@ -374062,7 +374898,7 @@ function corner(point, view, color, u, v) {
 	vertex.v = v;
 	return vertex;
 }
-var f, KINDS, RINGS, RING_STEP, PANELS, PANEL_DEGREES, PANELS_TEXTURE, STAGGER, QUARTER, RISE, SINK, HEIGHT$5, LEAN, SOURCE_BLEND, DESTINATION_BLEND, BOTTOM_V, PillarRings, MapPillar;
+var f, KINDS, RINGS, RING_STEP, PANELS, PANEL_DEGREES, PANELS_TEXTURE, STAGGER, QUARTER, RISE, SINK, HEIGHT$8, LEAN, SOURCE_BLEND, DESTINATION_BLEND, BOTTOM_V, PillarRings, MapPillar;
 var init_MapPillar = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -374121,7 +374957,7 @@ var init_MapPillar = __esmMin((() => {
 	QUARTER = 90;
 	RISE = 200;
 	SINK = 800;
-	HEIGHT$5 = 120;
+	HEIGHT$8 = 120;
 	LEAN = 89;
 	SOURCE_BLEND = 5;
 	DESTINATION_BLEND = 2;
@@ -374150,7 +374986,7 @@ var init_MapPillar = __esmMin((() => {
 				/** the angle of its first panel's edge, in degrees */
 				turn: index * QUARTER,
 				distance: f(f(index * RING_STEP) + kind.inner),
-				top: HEIGHT$5,
+				top: HEIGHT$8,
 				height: 0
 			}));
 		}
@@ -379170,6 +380006,7 @@ var init_MapRenderer = __esmMin((() => {
 				perfT0 = performance.now();
 			}
 			RagEffectRenderer.flushLate(gl);
+			RagEffectRenderer.flushOverUI(gl);
 			if (perfOn) {
 				PerfProbe.endPhase(PerfProbe.PHASE.MAP_RAG_FLUSH_LATE, perfT0);
 				perfT0 = performance.now();
@@ -379232,12 +380069,12 @@ function quakeJitter(divisor) {
 	return (Math.floor(Math.random() * 5) - 2) / divisor;
 }
 function save$1() {
-	_pending = false;
+	_pending$1 = false;
 	if (!DB.isIndoor(Camera.currentMap)) Camera_default.zoom = Camera.zoomFinal;
 	else Camera_default.indoorZoom = Camera.zoomFinal;
 	Camera_default.save();
 }
-var mat4$11, mat3$1, vec2$2, vec3$1, _position$2, C_MIN_ZOOM, C_MAX_ZOOM, C_MIN_V_ANGLE_ISOMETRIC, C_MAX_V_ANGLE_ISOMETRIC, C_THIRDPERSON_TRESHOLD_ZOOM, C_MIN_V_ANGLE_3RDPERSON, C_MAX_V_ANGLE_3RDPERSON, C_MIN_V_ANGLE_1STPERSON, C_MAX_V_ANGLE_1STPERSON, C_CLIENT_DISTANCE, _shake, _amplitudes, C_CLIENT_MIN_DISTANCE, C_CLIENT_BASE_DISTANCE, C_CLIENT_WHEEL_STEP, C_CLIENT_INDOOR_PITCH_RANGE, C_CLIENT_OUTDOOR_PITCH_RANGE, _pending, Camera;
+var mat4$11, mat3$1, vec2$2, vec3$1, _position$2, C_MIN_ZOOM, C_MAX_ZOOM, C_MIN_V_ANGLE_ISOMETRIC, C_MAX_V_ANGLE_ISOMETRIC, C_THIRDPERSON_TRESHOLD_ZOOM, C_MIN_V_ANGLE_3RDPERSON, C_MAX_V_ANGLE_3RDPERSON, C_MIN_V_ANGLE_1STPERSON, C_MAX_V_ANGLE_1STPERSON, C_CLIENT_DISTANCE, _shake, _amplitudes, C_CLIENT_MIN_DISTANCE, C_CLIENT_BASE_DISTANCE, C_CLIENT_WHEEL_STEP, C_CLIENT_INDOOR_PITCH_RANGE, C_CLIENT_OUTDOOR_PITCH_RANGE, _pending$1, Camera;
 var init_Camera = __esmMin((() => {
 	init_KeyEventHandler();
 	init_MouseEventHandler();
@@ -379268,7 +380105,7 @@ var init_Camera = __esmMin((() => {
 	C_CLIENT_WHEEL_STEP = 24.3;
 	C_CLIENT_INDOOR_PITCH_RANGE = 10;
 	C_CLIENT_OUTDOOR_PITCH_RANGE = 20;
-	_pending = false;
+	_pending$1 = false;
 	Camera = class Camera {
 		/**
 		* Projection matrix
@@ -379377,9 +380214,9 @@ var init_Camera = __esmMin((() => {
 		* Save the camera settings
 		*/
 		static save() {
-			if (!_pending) {
+			if (!_pending$1) {
 				Events.setTimeout(save$1, 3e3);
-				_pending = true;
+				_pending$1 = true;
 			}
 		}
 		/**
@@ -386839,10 +387676,10 @@ var init_BoltRainSim = __esmMin((() => {
 function loadTexture$2(gl, name) {
 	if (_textures$1.has(name)) return;
 	_textures$1.set(name, null);
-	const generation = _generation$3;
+	const generation = _generation$4;
 	Client.loadFile(`data/texture/effect/${name}`, (buffer) => {
 		WebGL_default.texture(gl, buffer, (texture) => {
-			if (generation !== _generation$3 || !_textures$1.has(name)) {
+			if (generation !== _generation$4 || !_textures$1.has(name)) {
 				gl.deleteTexture(texture);
 				return;
 			}
@@ -386850,7 +387687,7 @@ function loadTexture$2(gl, name) {
 		});
 	});
 }
-var _program$4, _textures$1, _generation$3, RING_VERTICES, BoltRain;
+var _program$4, _textures$1, _generation$4, RING_VERTICES, BoltRain;
 var init_BoltRain = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -386861,7 +387698,7 @@ var init_BoltRain = __esmMin((() => {
 	init_EffectPrim$1();
 	_program$4 = null;
 	_textures$1 = /* @__PURE__ */ new Map();
-	_generation$3 = 0;
+	_generation$4 = 0;
 	RING_VERTICES = primVertexCount(BOLT_RING);
 	BoltRain = class {
 		/**
@@ -386954,7 +387791,7 @@ var init_BoltRain = __esmMin((() => {
 			this.renderBeforeEntities = false;
 		}
 		static free(gl) {
-			_generation$3++;
+			_generation$4++;
 			if (_program$4) {
 				gl.deleteProgram(_program$4);
 				_program$4 = null;
@@ -387166,7 +388003,7 @@ var init_IceSpikesSim = __esmMin((() => {
 	];
 }));
 // src/Renderer/Effects/IceSpikes.js
-var TEXTURE$1, _program$3, _texture$2, _loading$2, _generation$2, IceSpikes;
+var TEXTURE$1, _program$3, _texture$2, _loading$2, _generation$3, IceSpikes;
 var init_IceSpikes = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -387178,7 +388015,7 @@ var init_IceSpikes = __esmMin((() => {
 	_program$3 = null;
 	_texture$2 = null;
 	_loading$2 = false;
-	_generation$2 = 0;
+	_generation$3 = 0;
 	IceSpikes = class {
 		/**
 		* @param {vec3} position effect position (kept by reference: a spike follows it)
@@ -387203,10 +388040,10 @@ var init_IceSpikes = __esmMin((() => {
 			this.buffer = gl.createBuffer();
 			if (!_texture$2 && !_loading$2) {
 				_loading$2 = true;
-				const generation = _generation$2;
+				const generation = _generation$3;
 				Client.loadFile(`data/texture/effect/${TEXTURE$1}`, (buffer) => {
 					WebGL_default.texture(gl, buffer, (texture) => {
-						if (generation !== _generation$2) {
+						if (generation !== _generation$3) {
 							gl.deleteTexture(texture);
 							return;
 						}
@@ -387264,7 +388101,7 @@ var init_IceSpikes = __esmMin((() => {
 				_texture$2 = null;
 			}
 			_loading$2 = false;
-			_generation$2++;
+			_generation$3++;
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog) {
@@ -387731,16 +388568,16 @@ function recoverColor(entity, color) {
 		return done;
 	});
 }
-var RED, YELLOW, WHITE, SCHEDULES, CasterMarks;
+var RED$1, YELLOW$1, WHITE, SCHEDULES, CasterMarks;
 var init_CasterMarks = __esmMin((() => {
 	init_EntityManager();
 	init_EffectPrimSim();
-	RED = [
+	RED$1 = [
 		255,
 		0,
 		0
 	];
-	YELLOW = [
+	YELLOW$1 = [
 		250,
 		250,
 		100
@@ -387766,7 +388603,7 @@ var init_CasterMarks = __esmMin((() => {
 				add: on,
 				glow: on,
 				split: true,
-				color: on ? RED : null
+				color: on ? RED$1 : null
 			};
 		},
 		502: (age) => {
@@ -387776,7 +388613,7 @@ var init_CasterMarks = __esmMin((() => {
 				add: on && even,
 				glow: on,
 				split: false,
-				color: on ? even ? YELLOW : WHITE : null
+				color: on ? even ? YELLOW$1 : WHITE : null
 			};
 		}
 	};
@@ -441831,12 +442668,12 @@ var init_LuaTableLoader = __esmMin((() => {
 * @param {*} value
 * @return {string}
 */
-function luaString(value) {
+function luaString$1(value) {
 	if (value === void 0 || value === null) return "";
 	return typeof value === "string" ? value : CodepageManager.decode(value, "utf-8");
 }
 /** luaL_checkinteger */
-function luaInt(value) {
+function luaInt$1(value) {
 	const number = Number(value);
 	return Number.isFinite(number) ? Math.trunc(number) : 0;
 }
@@ -441946,12 +442783,12 @@ function luaFunctions(tables) {
 	const mgr = CashEmotionManager;
 	return {
 		c_InsertEmotionEnum(name, id) {
-			tables.emotionIds.set(luaString(name), luaInt(id));
+			tables.emotionIds.set(luaString$1(name), luaInt$1(id));
 			return 1;
 		},
 		c_InsertOrderList(pack, emotion) {
-			const packId = luaInt(pack);
-			const emotionId = luaInt(emotion);
+			const packId = luaInt$1(pack);
+			const emotionId = luaInt$1(emotion);
 			let order = tables.emotionOrder.get(packId);
 			if (!order) {
 				order = [];
@@ -441961,25 +442798,25 @@ function luaFunctions(tables) {
 			return 1;
 		},
 		c_InsertEmotionListTable(pack, emotion, key, action, frame, act, spr) {
-			const packId = luaInt(pack);
-			const emotionId = luaInt(emotion);
-			const msgKey = luaString(key);
-			const actFile = luaString(act);
-			const sprFile = luaString(spr);
+			const packId = luaInt$1(pack);
+			const emotionId = luaInt$1(emotion);
+			const msgKey = luaString$1(key);
+			const actFile = luaString$1(act);
+			const sprFile = luaString$1(spr);
 			if (!msgKey) {
-				addEmotion(tables, packId, emotionId, "", luaInt(action), luaInt(frame), actFile, sprFile);
+				addEmotion(tables, packId, emotionId, "", luaInt$1(action), luaInt$1(frame), actFile, sprFile);
 				return null;
 			}
 			const name = mgr.getString(msgKey, {
 				packId,
 				emotionId
 			}) ?? "";
-			return addEmotion(tables, packId, emotionId, name, luaInt(action), luaInt(frame), actFile, sprFile) ? name : null;
+			return addEmotion(tables, packId, emotionId, name, luaInt$1(action), luaInt$1(frame), actFile, sprFile) ? name : null;
 		},
 		c_InsertEmotionMsgListTable(pack, emotion, raw, count, ...names) {
-			const packId = luaInt(pack);
-			const emotionId = luaInt(emotion);
-			for (let i = 0; i < luaInt(count); i++) addSearchKey(tables, luaString(names[i]), packId, emotionId);
+			const packId = luaInt$1(pack);
+			const emotionId = luaInt$1(emotion);
+			for (let i = 0; i < luaInt$1(count); i++) addSearchKey(tables, luaString$1(names[i]), packId, emotionId);
 			return 1;
 		},
 		c_InsertEmotionMsgListTableForCustom() {
@@ -441989,41 +442826,41 @@ function luaFunctions(tables) {
 			return 1;
 		},
 		c_InsertEmotionVarientListTable(pack, emotion, action, frame, act, spr) {
-			const packId = luaInt(pack);
-			const emotionId = luaInt(emotion);
+			const packId = luaInt$1(pack);
+			const emotionId = luaInt$1(emotion);
 			const packInfo = tables.packs.get(packId);
 			const baseName = tables.emotionsByPack.get(0)?.get(emotionId)?.name;
 			if (!packInfo || !baseName) return 1;
 			const name = `${baseName}_${packInfo.name}`;
-			addEmotion(tables, packId, emotionId, name, luaInt(action), luaInt(frame), luaString(act), luaString(spr));
+			addEmotion(tables, packId, emotionId, name, luaInt$1(action), luaInt$1(frame), luaString$1(act), luaString$1(spr));
 			addSearchKey(tables, name, packId, emotionId);
 			return 1;
 		},
 		c_InsertPackInfo(pack, title, saleType, price, dateType, start, end, useType, period, limited) {
-			const packId = luaInt(pack);
+			const packId = luaInt$1(pack);
 			const fail = (key) => {
 				console.error("[CashEmotion] " + formatMessage(mgr.getString(key) || key + " {}", packId));
 				return 1;
 			};
-			const sale = luaInt(saleType);
-			const cost = luaInt(price);
+			const sale = luaInt$1(saleType);
+			const cost = luaInt$1(price);
 			if (!(sale === 0 && cost === 0 || sale === 1 && cost !== 0)) return fail("EMSG_ERR_SALE_TYPE");
-			const dates = luaInt(dateType);
-			const endDate = luaInt(end);
+			const dates = luaInt$1(dateType);
+			const endDate = luaInt$1(end);
 			if (!(dates === 0 && endDate === 0 || dates === 1 && endDate !== 0)) return fail("EMSG_ERR_DATE_TYPE");
-			const use = luaInt(useType);
-			const hours = luaInt(period);
+			const use = luaInt$1(useType);
+			const hours = luaInt$1(period);
 			if (!(use === 0 && hours === 0 || use === 1 && hours !== 0)) return fail("EMSG_ERR_USE_TIME");
 			if (tables.packs.has(packId)) return 1;
-			const startTime = dateToTime(luaInt(start));
+			const startTime = dateToTime(luaInt$1(start));
 			const endTime = dateToTime(endDate);
 			tables.packs.set(packId, {
-				name: mgr.getString(luaString(title)) ?? "",
+				name: mgr.getString(luaString$1(title)) ?? "",
 				price: cost,
 				startTime,
 				endTime,
 				period: hours,
-				saleBadge: luaInt(limited),
+				saleBadge: luaInt$1(limited),
 				originalStartTime: startTime,
 				originalEndTime: endTime
 			});
@@ -442032,10 +442869,10 @@ function luaFunctions(tables) {
 		}
 	};
 }
-function loadFile(path) {
+function loadFile$1(path) {
 	return new Promise((resolve) => Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null)));
 }
-async function createVm$2() {
+async function createVm$3() {
 	const wasmUrl = (await __vitePreload(async () => {
 		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
 		return { default: __vite_default__ };
@@ -442118,9 +442955,9 @@ var init_CashEmotionManager = __esmMin((() => {
 		return this._loading;
 	};
 	CashEmotionManager._run = async function run(vm) {
-		const files = await Promise.all(CASH_EMOTION_FILES.map((name) => loadFile(LUA_FOLDER + name)));
+		const files = await Promise.all(CASH_EMOTION_FILES.map((name) => loadFile$1(LUA_FOLDER + name)));
 		if (files.slice(1).some((file) => !file)) return false;
-		vm = vm || await createVm$2();
+		vm = vm || await createVm$3();
 		const tables = newTables();
 		const functions = luaFunctions(tables);
 		for (const name in functions) vm.global.set(name, functions[name]);
@@ -442140,7 +442977,7 @@ var init_CashEmotionManager = __esmMin((() => {
 				mounted.push(path);
 				await vm.doFile(path);
 			}
-			this.intendedDelay = luaInt(await vm.doString("return getEmotionClientSetting and getEmotionClientSetting(\"IntendedDelay\") or 0"));
+			this.intendedDelay = luaInt$1(await vm.doString("return getEmotionClientSetting and getEmotionClientSetting(\"IntendedDelay\") or 0"));
 			await vm.doString("main_emotion()");
 		} finally {
 			mounted.forEach((path) => vm.unmountFile(path));
@@ -442377,6 +443214,652 @@ var init_CashEmotionManager = __esmMin((() => {
 			changed,
 			nextTime
 		};
+	};
+}));
+// src/DB/RuneSystem/RuneSystemManager.js
+/**
+* wasmoon gives Lua strings as bytes in the client's codepage
+*
+* @param {*} value
+* @return {string}
+*/
+function luaString(value) {
+	if (value === void 0 || value === null) return "";
+	return typeof value === "string" ? value : CodepageManager.decode(value);
+}
+/**
+* Text players read (tag and rune names, set effects): bytes in the language's
+* codepage (DB.userCharpage), not the archive's, which stays for file names
+*
+* @param {*} value
+* @return {string}
+*/
+function luaText(value) {
+	if (value === void 0 || value === null) return "";
+	if (typeof value === "string") return value;
+	return CodepageManager.decode(value, RuneSystemManager.getDisplayCharset() || null);
+}
+/** static_cast<int>(lua_tonumber) */
+function luaInt(value) {
+	const number = Number(value);
+	return Number.isFinite(number) ? Math.trunc(number) : 0;
+}
+/**
+* RuneData: a rune (kind 1) or, with the RuneSetData members, a set (kind 0)
+*
+* @param {number} type - RUNE_TYPE
+* @param {number} tagId
+* @param {number} id
+* @param {string} resName
+* @param {number} activeType - the item list activation costs
+* @return {object}
+*/
+function createRune(type, tagId, id, resName, activeType) {
+	const rune = {
+		kind: type,
+		active: 0,
+		id,
+		name: "NoName",
+		resName,
+		tagId,
+		activeType
+	};
+	if (type === RUNE_TYPE.SET) Object.assign(rune, {
+		slots: [],
+		descriptions: [
+			[],
+			[],
+			[],
+			[],
+			[],
+			[]
+		],
+		gradeList: new Array(15).fill(0),
+		grade: 0,
+		gradeLevel: 0,
+		gradeType: 0,
+		gradeFailType: 0,
+		rewardStep: 0,
+		reward: new Array(8).fill(0)
+	});
+	return rune;
+}
+/** RuneData::IsSame */
+function isSameRune(a, b) {
+	return !!a && !!b && a.id === b.id && a.tagId === b.tagId;
+}
+/** RuneSetData::CountSlots */
+function countSlots(set) {
+	return set.slots.filter(Boolean).length;
+}
+/** RuneSetData::CountActiveSlots */
+function countActiveSlots(set) {
+	return set.slots.reduce((count, rune) => count + (rune && rune.active ? 1 : 0), 0);
+}
+/** RuneSetData::GetGradeValue: the item list of the next upgrade */
+function getSetGradeList(set) {
+	return set.grade < 15 ? set.gradeList[set.grade] : 0;
+}
+/**
+* RuneSetData::FindLastReward: the last slot below count with a reward
+* (slot 0 never counts, as in the client)
+*
+* @param {object} set
+* @param {number} count
+* @return {number} -1 for none
+*/
+function findLastReward(set, count) {
+	if (count > 7) return -1;
+	for (let step = count - 1; step > 0; --step) if (set.reward[step]) return step;
+	return -1;
+}
+/**
+* RuneSetData::IsRewardStep: whether the reward at this step (0..6) is the next to claim
+*
+* @param {object} set
+* @param {number} step
+* @return {boolean}
+*/
+function isRewardStep(set, step) {
+	if (step === 0) return set.rewardStep === 0;
+	return set.rewardStep === findLastReward(set, step + 1);
+}
+/**
+* UIRuneSet_Info::UpdateRewards: each of the seven reward buttons' item and state
+*
+* @param {?object} set
+* @return {Array<{itemId: number, state: number}>}
+*/
+function rewardStates(set) {
+	const states = [];
+	for (let i = 0; i < 7; i++) states.push({
+		itemId: 0,
+		state: REWARD_STATE.EMPTY
+	});
+	if (!set || !set.reward[0]) return states;
+	const active = countActiveSlots(set);
+	for (let index = 0; index < 7; ++index) {
+		const itemId = set.reward[index + 1];
+		if (!itemId) continue;
+		let state;
+		if (index < set.rewardStep) state = REWARD_STATE.CLAIMED;
+		else if (index === 0) state = set.active ? REWARD_STATE.CLAIMABLE : REWARD_STATE.LOCKED;
+		else if (index !== 6 && active <= index) state = REWARD_STATE.LOCKED;
+		else if (findLastReward(set, index + 1) > set.rewardStep) state = REWARD_STATE.LOCKED;
+		else state = REWARD_STATE.CLAIMABLE;
+		states[index] = {
+			itemId,
+			state
+		};
+	}
+	return states;
+}
+/**
+* The decomposition chance as UIRune_Decom::Paint writes it: per 100000,
+* with up to three decimals ("100%", "2.5%", "0.025%")
+*
+* @param {number} percent
+* @return {string}
+*/
+function formatDecomPercent(percent) {
+	const fraction = percent % 1e3;
+	const whole = Math.trunc(Math.fround(percent) * Math.fround(.001));
+	if (fraction <= 0) return whole + "%";
+	let decimals = 3;
+	if (fraction % 10 === 0) decimals = percent % 100 === 0 ? 1 : 2;
+	return (Math.fround(fraction) * Math.fround(.001) + whole).toFixed(decimals) + "%";
+}
+function newState() {
+	return {
+		tags: [],
+		gradeTypes: /* @__PURE__ */ new Map(),
+		gradeFailTypes: /* @__PURE__ */ new Map(),
+		itemLists: /* @__PURE__ */ new Map(),
+		decomItems: [],
+		decomTypes: /* @__PURE__ */ new Map(),
+		itemDecoms: /* @__PURE__ */ new Map()
+	};
+}
+function insertGrade(map, gradeId, index, value) {
+	if (!map.has(gradeId)) map.set(gradeId, new Array(15).fill(0));
+	if (index < 15 && index >= 0) map.get(gradeId)[index] = value;
+}
+function loadFile(path) {
+	return new Promise((resolve) => Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null)));
+}
+/** The first of the file's names (SystemEN copies first with the English project) that loads */
+async function loadRuneFile(name) {
+	const english = Boolean(Configs.get("usingEnglishProject", false));
+	const candidates = getSystemFileCandidates("System/Rune/" + name + ".lub", english);
+	for (const path of candidates) {
+		const file = await loadFile(path);
+		if (file) return file;
+	}
+	return null;
+}
+async function createVm$2() {
+	const wasmUrl = (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default;
+	return (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
+}
+var RUNE_FILES, REWARD_FILE, INFO_FILE, RUNE_TYPE, GRADE_UPDATE, REWARD_STATE, RuneSystemManager;
+var init_RuneSystemManager = __esmMin((() => {
+	init_Client();
+	init_Configs();
+	init_CodepageManager();
+	init_LuaAliases();
+	init_preload_helper();
+	RUNE_FILES = [
+		"runeSystem_table",
+		"itemDecom",
+		"runesystemid",
+		"rune_info",
+		"rune_desc",
+		"runeset_info",
+		"runeset_desc",
+		"runesystem_f"
+	];
+	REWARD_FILE = "runeset_reward";
+	INFO_FILE = "runesystemInfo";
+	RUNE_TYPE = Object.freeze({
+		SET: 0,
+		RUNE: 1
+	});
+	GRADE_UPDATE = Object.freeze({
+		NOT_FOUND: -1,
+		NO_INCREASE: 0,
+		LEVEL_INCREASED: 1,
+		GRADE_INCREASED: 2
+	});
+	REWARD_STATE = Object.freeze({
+		EMPTY: 0,
+		LOCKED: 1,
+		CLAIMABLE: 2,
+		CLAIMED: 3
+	});
+	RuneSystemManager = {
+		tables: newState(),
+		loaded: false,
+		_loading: null,
+		selectTag: 0,
+		curRuneSet: null,
+		curSlotCount: 0,
+		requestPending: false,
+		ownedDecomItems: [],
+		/**
+		* LookupClientItem(itemId).quantity, set by the map engine
+		*
+		* @param {number} itemId
+		* @return {number}
+		*/
+		countItem: () => 0,
+		/**
+		* The inventory's stacks (GetInventoryItemAt), set by the map engine
+		*
+		* @return {Array<{itemId: number, index: number, count: number}>}
+		*/
+		inventoryStacks: () => [],
+		/**
+		* The language's codepage for display text, set by DBServices (getUserCharpage)
+		*
+		* @return {?string}
+		*/
+		getDisplayCharset: () => null
+	};
+	/** AddRune */
+	RuneSystemManager.addRune = function addRune(tagId, type, id, resName, activeType) {
+		const tag = this.getTag(tagId);
+		if (tag) tag.runes[type].push(createRune(type, tagId, id, resName, activeType));
+	};
+	/** InsertTag */
+	RuneSystemManager.insertTag = function insertTag(tagId, name) {
+		this.tables.tags.push({
+			id: tagId,
+			name,
+			locked: false,
+			activeCount: [0, 0],
+			runes: [[], []]
+		});
+	};
+	/**
+	* The Lua functions LoadScripts registers (AddTag, AddRune...), each
+	* answering (true, "good") as the client's do
+	*
+	* @return {object}
+	*/
+	RuneSystemManager.luaFunctions = function luaFunctions() {
+		const ok = () => [true, "good"];
+		const tables = this.tables;
+		return {
+			Add_Decom_ItemNum: (itemId) => {
+				tables.decomItems.push(luaInt(itemId));
+				return ok();
+			},
+			AdditemDecomType: (type, _subType, itemId, minCount, maxCount, percent) => {
+				const key = luaInt(type);
+				if (!tables.decomTypes.has(key)) tables.decomTypes.set(key, []);
+				tables.decomTypes.get(key).push({
+					itemId: luaInt(itemId),
+					minCount: luaInt(minCount),
+					maxCount: luaInt(maxCount),
+					percent: luaInt(percent)
+				});
+				return ok();
+			},
+			AdditemDecom: (itemId, first, second) => {
+				tables.itemDecoms.set(luaInt(itemId), {
+					first: luaInt(first),
+					second: luaInt(second)
+				});
+				return ok();
+			},
+			AddGradeType_Fail: (gradeId, index, value) => {
+				insertGrade(tables.gradeFailTypes, luaInt(gradeId), luaInt(index) - 1, luaInt(value));
+				return ok();
+			},
+			AddGradeType: (gradeId, index, value) => {
+				insertGrade(tables.gradeTypes, luaInt(gradeId), luaInt(index) - 1, luaInt(value));
+				return ok();
+			},
+			AddItemListTable_Type: (listId, _index, itemId, count) => {
+				const key = luaInt(listId);
+				if (!tables.itemLists.has(key)) tables.itemLists.set(key, []);
+				tables.itemLists.get(key).push([luaInt(itemId), luaInt(count)]);
+				return ok();
+			},
+			AddTag: (tagId, name) => {
+				this.insertTag(luaInt(tagId), luaText(name));
+				return ok();
+			},
+			SetRuneSysteminfo: (tagId) => {
+				this.setSelectTag(luaInt(tagId));
+				return ok();
+			},
+			AddRune: (tagId, type, id, resName, activeType) => {
+				this.addRune(luaInt(tagId), luaInt(type) - 1, luaInt(id), luaString(resName), luaInt(activeType));
+				return ok();
+			},
+			SetRune_UpGradeTable: (tagId, id, gradeType, gradeFailType) => {
+				const set = this.getRuneSet(luaInt(tagId), luaInt(id));
+				if (set) {
+					set.gradeType = luaInt(gradeType);
+					set.gradeFailType = luaInt(gradeFailType);
+				}
+				return ok();
+			},
+			AddRune_SlotCollectionList: (tagId, id, runeId) => {
+				const set = this.getRuneSet(luaInt(tagId), luaInt(id));
+				if (set) set.slots.push(this.findRune(luaInt(tagId), RUNE_TYPE.RUNE, luaInt(runeId)));
+				return ok();
+			},
+			AddRune_GradeList: (tagId, id, grade, listId) => {
+				const set = this.getRuneSet(luaInt(tagId), luaInt(id));
+				const index = luaInt(grade) - 1;
+				if (set && index < 15 && index >= 0) set.gradeList[index] = luaInt(listId);
+				return ok();
+			},
+			SetRune_DisplayName: (tagId, type, id, name) => {
+				const rune = this.findRune(luaInt(tagId), luaInt(type) - 1, luaInt(id));
+				if (rune) rune.name = luaText(name);
+				return ok();
+			},
+			AddRune_Description: (tagId, id, index, text) => {
+				const set = this.getRuneSet(luaInt(tagId), luaInt(id));
+				const line = luaInt(index) - 1;
+				if (set && line >= 0 && line <= 5) set.descriptions[line].push(luaText(text));
+				return ok();
+			},
+			__AddRuneSetReward: (packed) => {
+				const values = luaString(packed).split(",").map(luaInt);
+				const set = this.getRuneSet(values[0], values[1]);
+				if (!set) return [false, "ErrData"];
+				set.reward[0] = 1;
+				for (let i = 0; i < 7; i++) set.reward[i + 1] = values[i + 2] || 0;
+				return ok();
+			}
+		};
+	};
+	/**
+	* CRuneSystemMgr::LoadScripts, once per client data
+	*
+	* @param {{vm?: object}} [options] - the Lua state, for tests
+	* @return {Promise<boolean>} whether the client has the rune tablet tables
+	*/
+	RuneSystemManager.load = function load({ vm = null } = {}) {
+		if (!this._loading) this._loading = this._run(vm).then((ok) => this.loaded = ok, (error) => {
+			console.error("[RuneSystem] load error", error);
+			return this.loaded = false;
+		});
+		return this._loading;
+	};
+	RuneSystemManager._run = async function run(vm) {
+		const files = await Promise.all(RUNE_FILES.map(loadRuneFile));
+		if (files.some((file) => !file)) return false;
+		const reward = await loadRuneFile(REWARD_FILE);
+		const info = await loadRuneFile(INFO_FILE);
+		vm = vm || await createVm$2();
+		this.tables = newState();
+		const functions = this.luaFunctions();
+		for (const name in functions) vm.global.set(name, functions[name]);
+		await vm.doString(`
+		function AddRuneSetReward(...)
+			local n, t = select('#', ...), {}
+			for i = 1, n do t[i] = tostring((select(i, ...))) end
+			return __AddRuneSetReward(table.concat(t, ','))
+		end
+	`);
+		const mounted = [];
+		try {
+			for (let i = 0; i < files.length; i++) {
+				const path = "rune_" + RUNE_FILES[i] + ".lub";
+				vm.mountFile(path, files[i]);
+				mounted.push(path);
+				await vm.doFile(path);
+			}
+			if (reward) {
+				const path = "rune_runeset_reward.lub";
+				vm.mountFile(path, reward);
+				mounted.push(path);
+				await vm.doFile(path);
+			}
+			const main = luaString(await vm.doString("local ok, msg = main_rune() return tostring(ok) .. \":\" .. tostring(msg)"));
+			if (!/^true/.test(main)) console.error("[RuneSystem] main_rune", main);
+			if (reward) {
+				const result = luaString(await vm.doString("if not main_runeset_reward then return \"true:none\" end local ok, msg = main_runeset_reward() return tostring(ok) .. \":\" .. tostring(msg)"));
+				if (!/^true/.test(result)) console.error("[RuneSystem] main_runeset_reward", result);
+			}
+			this.tables.tags.sort((a, b) => a.id - b.id);
+			let defaultTag = 0;
+			if (info) {
+				const path = "rune_" + INFO_FILE + ".lub";
+				vm.mountFile(path, info);
+				mounted.push(path);
+				await vm.doString("dofile = function() end");
+				await vm.doFile(path);
+				defaultTag = luaInt(await vm.doString("return GetDefultTag and GetDefultTag() or 0"));
+			}
+			this.defaultTag = defaultTag;
+			this.loadDefaultTag();
+		} finally {
+			mounted.forEach((path) => vm.unmountFile(path));
+		}
+		return this.tables.tags.length > 0;
+	};
+	/**
+	* Another server's client data
+	*/
+	RuneSystemManager.reset = function reset() {
+		this.generation = (this.generation || 0) + 1;
+		this.tables = newState();
+		this.loaded = false;
+		this._loading = null;
+		this.defaultTag = 0;
+		this.selectTag = 0;
+		this.curRuneSet = null;
+		this.curSlotCount = 0;
+		this.requestPending = false;
+		this.ownedDecomItems = [];
+	};
+	/**
+	* The client's check before a disassembly: weight up to 70%, and the inventory (the equipped
+	* arrows are in it) with every equipped item but the arrows (CountDistinctEquippedItems and
+	* CountDistinctCostumeItems, as the inventory window's count) leaving room for eight more. The
+	* client compares with >=: exactly eight free slots is refused too.
+	*
+	* @param {object} entity - weight, max_weight
+	* @param {number} inventoryCount
+	* @param {number} equippedCount - equipped items, the arrows not counted
+	* @param {number} limit - inventory slots
+	* @return {boolean}
+	*/
+	RuneSystemManager.decomHasRoom = function decomHasRoom(entity, inventoryCount, equippedCount, limit) {
+		if (entity.weight > entity.max_weight * .7) return false;
+		return inventoryCount + equippedCount + 8 < limit;
+	};
+	/** LoadDefaultTag: GetDefultTag() if it names a tag, else the first */
+	RuneSystemManager.loadDefaultTag = function loadDefaultTag() {
+		const tags = this.tables.tags;
+		if (!tags.length) return;
+		this.selectTag = this.getTag(this.defaultTag) ? this.defaultTag : tags[0].id;
+	};
+	/**
+	* CRuneSystemMgr::Reset, on each connection to a map server: nothing known
+	* of the character, every tag to be asked again
+	*/
+	RuneSystemManager.resetState = function resetState() {
+		this.loadDefaultTag();
+		this.tables.tags.forEach((tag) => {
+			tag.locked = false;
+			tag.activeCount = [0, 0];
+			tag.runes.forEach((list, type) => list.forEach((rune) => {
+				rune.active = 0;
+				if (type === RUNE_TYPE.SET) {
+					rune.grade = 0;
+					rune.gradeLevel = 0;
+					rune.rewardStep = 0;
+				}
+			}));
+		});
+		this.curRuneSet = null;
+		this.curSlotCount = 0;
+		this.requestPending = false;
+	};
+	/** GetTag: -1 is the selected tag */
+	RuneSystemManager.getTag = function getTag(tagId) {
+		if (tagId === -1) tagId = this.selectTag;
+		if (tagId > 0) return this.tables.tags.find((tag) => tag.id === tagId) || null;
+		return null;
+	};
+	RuneSystemManager.getTagByIndex = function getTagByIndex(index) {
+		return this.tables.tags[index] || null;
+	};
+	RuneSystemManager.getTagCount = function getTagCount() {
+		return this.tables.tags.length;
+	};
+	/** SetSelectTag: an unknown tag selects the first */
+	RuneSystemManager.setSelectTag = function setSelectTag(tagId) {
+		const tags = this.tables.tags;
+		if (!tags.length) return;
+		this.selectTag = this.getTag(tagId) ? tagId : tags[0].id;
+	};
+	/**
+	* FindRune
+	*
+	* @param {number} tagId - -1 for the selected one
+	* @param {number} type - RUNE_TYPE
+	* @param {number} id
+	* @return {?object} the rune, with its index in the tag as .index of the result's second form
+	*/
+	RuneSystemManager.findRune = function findRune(tagId, type, id) {
+		const tag = this.getTag(tagId);
+		if (!tag || type !== 0 && type !== 1) return null;
+		return tag.runes[type].find((rune) => rune.id === id) || null;
+	};
+	/** FindRune with its index (the client's out parameter) */
+	RuneSystemManager.findRuneIndex = function findRuneIndex(tagId, type, id) {
+		const tag = this.getTag(tagId);
+		if (!tag || type !== 0 && type !== 1) return -1;
+		return tag.runes[type].findIndex((rune) => rune.id === id);
+	};
+	RuneSystemManager.getRuneSet = function getRuneSet(tagId, id) {
+		return this.findRune(tagId, RUNE_TYPE.SET, id);
+	};
+	/** GetCurrentRune: the selected tag's rune or set at this index */
+	RuneSystemManager.getCurrentRune = function getCurrentRune(type, index) {
+		const tag = this.getTag(-1);
+		if (!tag || index < 0) return null;
+		return tag.runes[type][index] || null;
+	};
+	/** CTagData::GetRuneCount */
+	RuneSystemManager.getRuneCount = function getRuneCount(type) {
+		const tag = this.getTag(-1);
+		return tag ? tag.runes[type].length : 0;
+	};
+	/** CTagData::UpdateActiveCount */
+	RuneSystemManager.updateActiveCount = function updateActiveCount(tag, type) {
+		tag.activeCount[type] = tag.runes[type].reduce((count, rune) => count + (rune.active ? 1 : 0), 0);
+	};
+	/** GetItemListEntry: [itemId, count], [0, 0] past the list */
+	RuneSystemManager.getItemListEntry = function getItemListEntry(listId, index) {
+		const list = this.tables.itemLists.get(listId);
+		return list && list[index] || [0, 0];
+	};
+	RuneSystemManager.getItemListCount = function getItemListCount(listId) {
+		const list = this.tables.itemLists.get(listId);
+		return list ? list.length : 0;
+	};
+	/** HasRequiredItems: every item of the list in the inventory, enough of each */
+	RuneSystemManager.hasRequiredItems = function hasRequiredItems(listId) {
+		const list = this.tables.itemLists.get(listId);
+		if (!list) return false;
+		return list.every(([itemId, count]) => count <= this.countItem(itemId));
+	};
+	/** GetGradeFailValue: what a failed upgrade adds to the chance, per 100000 */
+	RuneSystemManager.getGradeFailValue = function getGradeFailValue(set) {
+		if (set) {
+			const list = this.tables.gradeFailTypes.get(set.gradeFailType);
+			if (list && list.length > set.grade) return list[set.grade];
+		}
+		return 0;
+	};
+	/** GetGradeValue: the upgrade chance, per 100000 */
+	RuneSystemManager.getGradeValue = function getGradeValue(set) {
+		if (set) {
+			const list = this.tables.gradeTypes.get(set.gradeType);
+			if (list && list.length > set.grade) return set.gradeLevel * this.getGradeFailValue(set) + list[set.grade];
+		}
+		return 0;
+	};
+	/** GetDecomItem: how many of an item each decomposition mode takes (1, 30) */
+	RuneSystemManager.getDecomItem = function getDecomItem(index) {
+		return this.tables.decomItems[index] || 0;
+	};
+	/** GetDecomList: what a mode (0, 1) of an item gives */
+	RuneSystemManager.getDecomList = function getDecomList(itemId, which) {
+		const types = this.tables.itemDecoms.get(itemId);
+		if (!types) return null;
+		return this.tables.decomTypes.get(which === 0 ? types.first : types.second) || null;
+	};
+	/** UpdateOwnedDecomItems: the inventory's stacks that can be decomposed, one row per stack */
+	RuneSystemManager.updateOwnedDecomItems = function updateOwnedDecomItems() {
+		this.ownedDecomItems = this.inventoryStacks().filter((stack) => this.tables.itemDecoms.has(stack.itemId));
+		return this.ownedDecomItems.length;
+	};
+	/** The row's item id, 0 past the end */
+	RuneSystemManager.getOwnedDecomItem = function getOwnedDecomItem(index) {
+		const stack = this.ownedDecomItems[index];
+		return stack ? stack.itemId : 0;
+	};
+	/** The row's stack { itemId, index, count }: its inventory index is what the request names */
+	RuneSystemManager.getOwnedDecomStack = function getOwnedDecomStack(index) {
+		return this.ownedDecomItems[index] || null;
+	};
+	/**
+	* SetRuneGrade: a rune or set the server says is active, with a set's grade
+	*
+	* @return {number} GRADE_UPDATE
+	*/
+	RuneSystemManager.setRuneGrade = function setRuneGrade(tagId, type, id, grade, gradeLevel) {
+		const rune = this.findRune(tagId, type, id);
+		if (!rune) return GRADE_UPDATE.NOT_FOUND;
+		rune.active = 1;
+		if (type === RUNE_TYPE.SET) {
+			const oldGrade = rune.grade;
+			const oldLevel = rune.gradeLevel;
+			rune.grade = grade;
+			rune.gradeLevel = gradeLevel;
+			if (oldGrade < grade) return GRADE_UPDATE.GRADE_INCREASED;
+			if (oldLevel < gradeLevel) return GRADE_UPDATE.LEVEL_INCREASED;
+		}
+		return GRADE_UPDATE.NO_INCREASE;
+	};
+	/** SetRewardStep */
+	RuneSystemManager.setRewardStep = function setRewardStep(tagId, id, step) {
+		const set = this.getRuneSet(tagId, id);
+		if (!set) return false;
+		set.rewardStep = step;
+		return true;
+	};
+	/**
+	* SetCurRuneSet: the equipped set (id 0: none); grade and slot count -1 keep theirs
+	*/
+	RuneSystemManager.setCurRuneSet = function setCurRuneSet(tagId, id, grade = -1, slotCount = -1) {
+		if (!id) {
+			this.curRuneSet = null;
+			return;
+		}
+		const set = this.getRuneSet(tagId, id);
+		this.curRuneSet = set;
+		if (set) {
+			this.curSlotCount = countActiveSlots(set);
+			if (grade !== -1) set.grade = grade;
+			if (slotCount !== -1) this.curSlotCount = slotCount;
+		}
 	};
 }));
 // src/DB/System/OwnerNameResolver.js
@@ -443172,6 +444655,7 @@ function createDBServices(DB) {
 	};
 	const grfCharpage = "windows-1252";
 	CodepageManager.setCharset(grfCharpage);
+	RuneSystemManager.getDisplayCharset = getUserCharpage;
 	const { loadTable, loadCSV, loadXMLFile, loadBSONFile } = createTableLoaders(getUserCharpage);
 	const { loadLuaTable, loadLuaValue } = createLuaTableLoaders(getUserCharpage, grfCharpage);
 	const EquipmentRules = createEquipmentRules(DB, SexTable);
@@ -443224,6 +444708,7 @@ function createDBServices(DB) {
 				TipBoxManager.reset();
 				AdventureGuideManager.reset();
 				CashEmotionManager.reset();
+				RuneSystemManager.reset();
 			},
 			setMapAlias,
 			MemoryManager,
@@ -443340,6 +444825,7 @@ var init_DBServices = __esmMin((() => {
 	init_TipBoxManager();
 	init_AdventureGuideManager();
 	init_CashEmotionManager();
+	init_RuneSystemManager();
 	init_OwnerNameResolver();
 	init_EmblemLoader();
 	init_SystemDatabase();
@@ -447800,8 +449286,10 @@ function UpdateBody(job) {
 			default: objecttype = Entity.TYPE_UNKNOWN;
 		}
 		if (objecttype !== this.objecttype) {
+			const prevTick = this.animation ? this.animation.tick : 0;
 			this.objecttype = objecttype;
 			Init$9.call(this);
+			this.animation.tick = prevTick || Date.now();
 		}
 	}
 	if (job === 111 || job === 139 || job === 45) {
@@ -455052,7 +456540,7 @@ function showTooltip(index) {
 		text = skillText(SkillInfo[entry.ID].SkillName, level, sp);
 	} else {
 		const item = identifiedItem(InventoryController.list, entry.ID);
-		text = DB.getMessage(MSI$7.EA2).replace("%s", DB.getItemName(item)).replace("%d", item.count);
+		text = DB.getMessage(MSI$8.EA2).replace("%s", DB.getItemName(item)).replace("%d", item.count);
 	}
 	const rect = QuickSlot._host.getBoundingClientRect();
 	showButtonTooltip(text, rect.left + slotX(index) - 1, rect.top - 17);
@@ -455090,7 +456578,7 @@ function setDelay(index, delay) {
 	};
 	_animations[index] = requestAnimationFrame(step);
 }
-var MSI$7, QuickSlot, _entries$1, _delays, _animations, _shortCutShown, _drag, _available, _preferences$18, QuickSlot_default;
+var MSI$8, QuickSlot, _entries$1, _delays, _animations, _shortCutShown, _drag, _available, _preferences$18, QuickSlot_default;
 var init_QuickSlot = __esmMin((() => {
 	init_DBManager();
 	init_SkillInfo();
@@ -455111,7 +456599,7 @@ var init_QuickSlot = __esmMin((() => {
 	init_QuickSlotLogic();
 	init_QuickSlot$2();
 	init_QuickSlot$1();
-	MSI$7 = {
+	MSI$8 = {
 		EA2: 183,
 		CAN_DROP_ITEM_TO_ITEMWND: 1696
 	};
@@ -455275,7 +456763,7 @@ var init_QuickSlot = __esmMin((() => {
 		const entry = _entries$1[drag.slot];
 		if (!entry || entry.ID !== drag.ID || entry.isSkill !== drag.isSkill) return;
 		if (drag.isSkill) change(false, 0, 0, drag.slot);
-		else ChatBox_default.addText(DB.getMessage(MSI$7.CAN_DROP_ITEM_TO_ITEMWND), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+		else ChatBox_default.addText(DB.getMessage(MSI$8.CAN_DROP_ITEM_TO_ITEMWND), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
 	};
 	QuickSlot_default = UIManager.addComponent(QuickSlot);
 }));
@@ -459046,7 +460534,7 @@ function onPlayEmoticon(canvas) {
 *
 * @param {HTMLElement} contentEl
 */
-function refreshList(contentEl) {
+function refreshList$1(contentEl) {
 	let index = EMOTICONS_PER_PAGE * _page$1;
 	const end = Math.min(EMOTICONS_COUNT, index + EMOTICONS_PER_PAGE);
 	const pos = [0, 0];
@@ -459176,7 +460664,7 @@ var init_Emoticons = __esmMin((() => {
 		}
 		const currentEl = root.querySelector(".current");
 		if (currentEl) currentEl.textContent = _page$1 + 1;
-		refreshList(root.querySelector(".content"));
+		refreshList$1(root.querySelector(".content"));
 	};
 	/**
 	* Process shortcut
@@ -462127,12 +463615,12 @@ var init_SelectPackageItemBox$1 = __esmMin((() => {
 * @param {function} callback
 */
 function loadImage$1(path, callback) {
-	if (_images$1[path]) {
-		callback(_images$1[path]);
+	if (_images$2[path]) {
+		callback(_images$2[path]);
 		return;
 	}
 	Client.loadFile(DB.INTERFACE_PATH + path, (url) => {
-		_images$1[path] = url;
+		_images$2[path] = url;
 		callback(url);
 	});
 }
@@ -462226,7 +463714,7 @@ function plainText(html) {
 	template.innerHTML = html;
 	return template.content.textContent;
 }
-var MSI$6, BUTTON_FACES, SelectPackageItemBox, _box, _tabs$1, _selected$1, _prompt$1, _images$1, SelectPackageItemBox_default;
+var MSI$7, BUTTON_FACES, SelectPackageItemBox, _box, _tabs$1, _selected$1, _prompt$1, _images$2, SelectPackageItemBox_default;
 var init_SelectPackageItemBox = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -462246,7 +463734,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	init_Elements();
 	init_SelectPackageItemBox$2();
 	init_SelectPackageItemBox$1();
-	MSI$6 = {
+	MSI$7 = {
 		CANT_USE_WHEN_OPENED_EXCHANGEWND: 1699,
 		SWAP_EQUIPITEM_FAIL_DEAD: 2999,
 		CLOSE: 3045,
@@ -462268,13 +463756,13 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	_tabs$1 = [];
 	_selected$1 = -1;
 	_prompt$1 = null;
-	_images$1 = {};
+	_images$2 = {};
 	SelectPackageItemBox.init = function init() {
 		const root = this.getRoot();
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		setupButton(root.querySelector(".button.ok"), DB.getMessage(MSI$6.OK, "OK"), () => this.confirm());
-		setupButton(root.querySelector(".button.cancel"), DB.getMessage(MSI$6.CLOSE, "Close"), () => this.remove());
+		setupButton(root.querySelector(".button.ok"), DB.getMessage(MSI$7.OK, "OK"), () => this.confirm());
+		setupButton(root.querySelector(".button.cancel"), DB.getMessage(MSI$7.CLOSE, "Close"), () => this.remove());
 		root.querySelectorAll(".list").forEach((list) => {
 			list.addEventListener("wheel", (event) => {
 				event.preventDefault();
@@ -462455,7 +463943,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 		const tab = _tabs$1[_selected$1];
 		if (!tab || !_box) return;
 		const box = _box;
-		const text = DB.getMessage(MSI$6.PACKAGEITEM_SELECT).replace("%s", tab.name);
+		const text = DB.getMessage(MSI$7.PACKAGEITEM_SELECT).replace("%s", tab.name);
 		closePrompt();
 		_prompt$1 = UIManager.showPromptBox(text, "ok", "cancel", () => {
 			_prompt$1 = null;
@@ -462474,10 +463962,10 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	SelectPackageItemBox.use = function use(box, group) {
 		const entity = SessionStorage_default.Entity;
 		let message = 0;
-		if (Trade_default.__active) message = MSI$6.CANT_USE_WHEN_OPENED_EXCHANGEWND;
-		else if (entity && entity.action === entity.ACTION.DIE) message = MSI$6.SWAP_EQUIPITEM_FAIL_DEAD;
-		else if (entity && entity.effectState & StatusState_default.EffectState.HIDE) message = MSI$6.PACKAGEITEM_BURROWFAIL;
-		else if (entity && (entity.bodyState === StatusState_default.BodyState.SLEEP || entity.bodyState === StatusState_default.BodyState.STONE)) message = MSI$6.PACKAGEITEM_SLEEPSTONECURSEFAIL;
+		if (Trade_default.__active) message = MSI$7.CANT_USE_WHEN_OPENED_EXCHANGEWND;
+		else if (entity && entity.action === entity.ACTION.DIE) message = MSI$7.SWAP_EQUIPITEM_FAIL_DEAD;
+		else if (entity && entity.effectState & StatusState_default.EffectState.HIDE) message = MSI$7.PACKAGEITEM_BURROWFAIL;
+		else if (entity && (entity.bodyState === StatusState_default.BodyState.SLEEP || entity.bodyState === StatusState_default.BodyState.STONE)) message = MSI$7.PACKAGEITEM_SLEEPSTONECURSEFAIL;
 		if (message) {
 			ChatBox_default.addText(DB.getMessage(message), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			return;
@@ -462531,10 +464019,7 @@ function _root$3() {
 	return RodexIcon._shadow || RodexIcon._host;
 }
 function onClickRodexIcon() {
-	Rodex_default.openRodexBox();
-	Rodex_default.append();
-	Rodex_default._host.style.display = "";
-	Rodex_default.focus();
+	Rodex_default.open();
 }
 var RodexIcon, RodexIcon_default;
 var init_RodexIcon = __esmMin((() => {
@@ -462845,114 +464330,6 @@ var init_Roulette$1 = __esmMin((() => {
 		Network.sendPacket(pkt);
 	};
 	Roulette_default = UIManager.addComponent(Roulette);
-}));
-// src/UI/Components/PCGoldTimer/PCGoldTimer.html?raw
-var PCGoldTimer_default$2;
-var init_PCGoldTimer$3 = __esmMin((() => {
-	PCGoldTimer_default$2 = "<div id=\"PCGoldTimer\">\r\n	<button class=\"container\">\r\n		<span class=\"timer-text-value\">00:00</span>\r\n		<span class=\"total-points-value\">0</span>\r\n	</button>\r\n</div>\r\n";
-}));
-// src/UI/Components/PCGoldTimer/PCGoldTimer.css?raw
-var PCGoldTimer_default$1;
-var init_PCGoldTimer$2 = __esmMin((() => {
-	PCGoldTimer_default$1 = ":host {\r\n	right: 250px;\r\n	top: 10px;\r\n	width: 54px;\r\n	height: 49px;\r\n}\r\n\r\n#PCGoldTimer {\r\n	position: absolute;\r\n	width: 54px;\r\n	height: 49px;\r\n}\r\n\r\n#PCGoldTimer .container {\r\n	width: 54px;\r\n	height: 49px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	color: white;\r\n	font-weight: 1000;\r\n	-webkit-text-stroke: 0.5px;\r\n	-webkit-text-stroke-color: black;\r\n}\r\n\r\n#PCGoldTimer .timer-text-value {\r\n	position: absolute;\r\n	top: 12px;\r\n	left: 7px;\r\n}\r\n\r\n#PCGoldTimer .total-points-value {\r\n	position: absolute;\r\n	bottom: 1px;\r\n	right: 5px;\r\n}\r\n";
-}));
-// src/UI/Components/PCGoldTimer/PCGoldTimer.js
-function onClickPCGoldTimer() {
-	const packet = new PACKET.CZ.DYNAMICNPC_CREATE_REQUEST();
-	packet.name = "GOLDPCCAFE";
-	Network.sendPacket(packet);
-}
-var MAX_GOLDPC_VAR, _data, PCGoldTimer, PCGoldTimer_default;
-var init_PCGoldTimer$1 = __esmMin((() => {
-	init_UIManager();
-	init_GUIComponent();
-	init_PCGoldTimer$3();
-	init_PCGoldTimer$2();
-	init_PacketStructure();
-	init_NetworkManager();
-	init_Client();
-	init_DBManager();
-	init_SessionStorage();
-	MAX_GOLDPC_VAR = 300;
-	_data = {
-		isActive: 0,
-		mode: 0,
-		point: 0,
-		playedTime: 0,
-		backgroundImage: "mileage_bg1.bmp"
-	};
-	PCGoldTimer = new GUIComponent("PCGoldTimer", PCGoldTimer_default$1);
-	PCGoldTimer.render = () => PCGoldTimer_default$2;
-	/**
-	* Initialize component and bind click event
-	*/
-	PCGoldTimer.init = function init() {
-		const container = this.getRoot().querySelector(".container");
-		if (container) container.addEventListener("click", onClickPCGoldTimer);
-	};
-	/**
-	* Apply preferences once append to body
-	*/
-	PCGoldTimer.onAppend = function onAppend() {
-		const root = this.getRoot();
-		Client.loadFile(`${DB.INTERFACE_PATH}basic_interface/${_data.backgroundImage}`, function(url) {
-			const container = root.querySelector(".container");
-			if (container) container.style.backgroundImage = `url(${url})`;
-		});
-		if (_data.isActive === 1 || SessionStorage_default.PCGoldTimer) {
-			if (_data.isActive !== 1) this.setData(SessionStorage_default.PCGoldTimer, true);
-			if (!this.timer) this.startTimer();
-		} else {
-			this.stopTimer();
-			if (this._host.style.display !== "none") this._host.style.display = "none";
-		}
-	};
-	PCGoldTimer.toggle = function toggle() {
-		this._host.style.display = this._host.style.display === "none" ? "" : "none";
-	};
-	PCGoldTimer.setData = function setData(packet, refresh = false) {
-		if (!refresh) _data.startTime = Date.now();
-		else _data.startTime = SessionStorage_default.PCGoldTimer.startTime;
-		if (_data.point === MAX_GOLDPC_VAR) _data.startTime = -_data.startTime;
-		_data.isActive = packet.isActive ? packet.isActive : 0;
-		_data.mode = packet.mode ? packet.mode : 0;
-		_data.point = packet.point ? packet.point : 0;
-		_data.playedTime = packet.playedTime ? packet.playedTime : 0;
-		_data.backgroundImage = packet.mode == 1 ? "mileage_bg1.bmp" : "mileage_bg2.bmp";
-		SessionStorage_default.PCGoldTimer = _data;
-	};
-	PCGoldTimer.startTimer = function startTimer() {
-		const root = this.getRoot();
-		this.timer = setInterval(function() {
-			const millisecondsMissing = 36e5 - (Date.now() - _data.startTime + _data.playedTime * 1e3);
-			let text = PCGoldTimer.formatTime(millisecondsMissing);
-			if (text.includes("-")) {
-				text = "00:00";
-				_data.point = Math.min(_data.point, MAX_GOLDPC_VAR);
-				if (_data.point === MAX_GOLDPC_VAR) text = "----:----";
-			}
-			const timerEl = root.querySelector(".timer-text-value");
-			const pointsEl = root.querySelector(".total-points-value");
-			if (timerEl) timerEl.textContent = text;
-			if (pointsEl) pointsEl.textContent = _data.point;
-		}, 1e3);
-	};
-	PCGoldTimer.stopTimer = function stopTimer() {
-		if (this.timer) {
-			clearInterval(this.timer);
-			this.timer = null;
-		}
-	};
-	PCGoldTimer.onRemove = function onRemove() {
-		this.stopTimer();
-	};
-	PCGoldTimer.formatTime = function formatTime(millisecondsMissing) {
-		const minutes = Math.floor(millisecondsMissing % 36e5 / 6e4);
-		const seconds = Math.floor(millisecondsMissing % 6e4 / 1e3);
-		return minutes.toString().padStart(2, "0") + ":" + seconds.toString().padStart(2, "0");
-	};
-	PCGoldTimer.needFocus = false;
-	PCGoldTimer_default = UIManager.addComponent(PCGoldTimer);
 }));
 // src/UI/Components/MapName/MapName.html?raw
 var MapName_default$2;
@@ -464343,21 +465720,21 @@ var init_CashShopIcon = __esmMin((() => {
 	CashShopIcon_default = UIManager.addComponent(CashShopIcon);
 }));
 // src/UI/Components/AchievementTracing/AchievementTracing.js
-var WIDTH$2, HEIGHT$3, DONE_COLOR, cssText, AchievementTracingComponent, AchievementTracing, AchievementTracing_default;
+var WIDTH$5, HEIGHT$6, DONE_COLOR, cssText, AchievementTracingComponent, AchievementTracing, AchievementTracing_default;
 var init_AchievementTracing = __esmMin((() => {
 	init_GUIComponent();
 	init_UIManager();
 	init_Renderer();
 	init_AchievementTracking();
-	WIDTH$2 = 300;
-	HEIGHT$3 = 150;
+	WIDTH$5 = 300;
+	HEIGHT$6 = 150;
 	DONE_COLOR = "#6FFF0D";
 	cssText = `
 :host { pointer-events: none; }
 #AchievementTracing {
 	position: relative;
-	width: ${WIDTH$2}px;
-	height: ${HEIGHT$3}px;
+	width: ${WIDTH$5}px;
+	height: ${HEIGHT$6}px;
 	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
 	font-size: 12px;
 	pointer-events: none;
@@ -464394,7 +465771,7 @@ var init_AchievementTracing = __esmMin((() => {
 		}
 		onAppend() {
 			this._host.style.left = Renderer.width - 350 + "px";
-			this._host.style.top = Math.trunc((Renderer.height - HEIGHT$3) / 2) + "px";
+			this._host.style.top = Math.trunc((Renderer.height - HEIGHT$6) / 2) + "px";
 			this.refresh();
 		}
 		/**
@@ -464709,53 +466086,113 @@ var init_StatusProperty = __esmMin((() => {
 // src/UI/Components/SlotMachine/SlotMachine.html?raw
 var SlotMachine_default$2;
 var init_SlotMachine$2 = __esmMin((() => {
-	SlotMachine_default$2 = "<div id=\"SlotMachine\">\r\n	<canvas width=\"270\" height=\"260\"></canvas>\r\n</div>\r\n";
+	SlotMachine_default$2 = "<div id=\"SlotMachine\">\r\n	<canvas width=\"196\" height=\"256\"></canvas>\r\n</div>\r\n";
 }));
 // src/UI/Components/SlotMachine/SlotMachine.css?raw
 var SlotMachine_default$1;
 var init_SlotMachine$1 = __esmMin((() => {
-	SlotMachine_default$1 = ":host {\r\n	width: 270px;\r\n	height: 260px;\r\n}\r\n\r\n#SlotMachine {\r\n	position: absolute;\r\n	width: 270px;\r\n	height: 260px;\r\n}\r\n\r\n#SlotMachine canvas {\r\n	display: block;\r\n	width: 270px;\r\n	height: 260px;\r\n}\r\n";
+	SlotMachine_default$1 = ":host {\r\n	width: 196px;\r\n	height: 256px;\r\n}\r\n\r\n#SlotMachine {\r\n	position: absolute;\r\n	width: 196px;\r\n	height: 256px;\r\n}\r\n\r\n#SlotMachine canvas {\r\n	display: block;\r\n	width: 196px;\r\n	height: 256px;\r\n}\r\n";
+})), SlotMachineState;
+var init_SlotMachineState = __esmMin((() => {
+	SlotMachineState = class {
+		constructor() {
+			this.delay = 1;
+			this.state = 0;
+			this.tick = 0;
+			this.frame = -1;
+			this.maxDelay = 1e4;
+			this.finishTime = -1;
+			this.started = false;
+		}
+		/** The action frame shown now (m_tick / m_delay) */
+		get current() {
+			return Math.floor(this.tick / this.delay);
+		}
+		/**
+		* OnLBtnDown: the first click starts the reels (action 1, heading for frame 7)
+		*
+		* @return {boolean} true when the click starts them, so the capture request goes out
+		*/
+		shoot() {
+			if (this.started) return false;
+			this.state = 1;
+			this.frame = 7;
+			this.started = true;
+			return true;
+		}
+		/**
+		* SendMsg(UM_SET_TARGET, 1, frame): the server's answer; the reels slow to delay 7 and stop on
+		* frame 7 (caught) or 3 (failed)
+		*
+		* @param {number} result - ZC_TRYCAPTURE_MONSTER result, 0 failed
+		*/
+		setResult(result) {
+			this.frame = result ? 7 : 3;
+			this.delay = 7;
+			this.maxDelay = 7;
+		}
+		/** The reels stopped on the frame asked for */
+		get stopped() {
+			return this.frame === this.current && this.delay <= this.maxDelay;
+		}
+		/**
+		* One client frame: Paint's draw and advance, then OnProcess
+		*
+		* @param {function(number, number)} draw - (action, frame) to draw
+		* @param {function(number): number} frameCount - frames in an action
+		* @param {number} now - ms
+		* @return {boolean} false once the window closes
+		*/
+		step(draw, frameCount, now) {
+			const frame = this.current;
+			draw(this.state, frame);
+			if (this.frame !== frame || this.delay > this.maxDelay) ++this.tick;
+			if (frame >= frameCount(this.state)) {
+				this.tick = 0;
+				if (this.frame !== -1) ++this.delay;
+			}
+			if (this.finishTime === -1) {
+				if (this.stopped) this.finishTime = now;
+				return true;
+			}
+			return !(this.stopped && now - this.finishTime >= 2e3);
+		}
+	};
 }));
 // src/UI/Components/SlotMachine/SlotMachine.js
-var SlotMachine, _entity$1, rendering, SlotMachine_default;
+var SlotMachine, WIDTH$4, HEIGHT$5, ORIGIN_X, ORIGIN_Y, _openTime, _steps, _entity$1, rendering, SlotMachine_default;
 var init_SlotMachine = __esmMin((() => {
 	init_GUIComponent();
 	init_UIManager();
 	init_Client();
-	init_Events();
 	init_Renderer();
 	init_Entity$1();
 	init_SpriteRenderer();
 	init_SlotMachine$2();
 	init_SlotMachine$1();
+	init_SlotMachineState();
 	SlotMachine = new GUIComponent("SlotMachine", SlotMachine_default$1);
 	SlotMachine.render = () => SlotMachine_default$2;
+	WIDTH$4 = 196;
+	HEIGHT$5 = 256;
+	ORIGIN_X = WIDTH$4 / 2;
+	ORIGIN_Y = 146;
 	/**
 	* @var {Sprite,Action} objects
 	*/
 	SlotMachine._sprite = null;
 	SlotMachine._action = null;
 	/**
-	* @var {boolean} sprite and action ready to render
-	*/
-	SlotMachine._loaded = false;
-	/**
-	* @var {number} type
-	*/
-	SlotMachine._type = 0;
-	/**
-	* @var {boolean} result
-	*/
-	SlotMachine._result = false;
-	/**
 	* @var {CanvasRenderingContext2D}
 	*/
 	SlotMachine._ctx = null;
-	_entity$1 = new Entity();
 	/**
-	* @var {number} start tick
+	* @var {SlotMachineState} the client's animation state
 	*/
-	SlotMachine._start = 0;
+	SlotMachine._state = new SlotMachineState();
+	_openTime = 0;
+	_steps = 0;
+	_entity$1 = new Entity();
 	/**
 	* Initialize UI
 	*/
@@ -464766,27 +466203,23 @@ var init_SlotMachine = __esmMin((() => {
 		Client.loadFiles(["data/sprite/slotmachine.spr", "data/sprite/slotmachine.act"], (spr, act) => {
 			SlotMachine._sprite = spr;
 			SlotMachine._action = act;
-			SlotMachine._type = 0;
-			SlotMachine._loaded = true;
-			SlotMachine._start = Renderer.tick;
 			if (this._host.parentNode) Renderer.render(rendering);
 		});
 		canvas.addEventListener("mousedown", (event) => {
-			if (SlotMachine._loaded && SlotMachine._type === 0) {
-				SlotMachine.onTry();
-				event.stopImmediatePropagation();
-				event.preventDefault();
-			}
+			event.stopImmediatePropagation();
+			event.preventDefault();
+			if (SlotMachine._state.shoot()) SlotMachine.onTry();
 		});
 	};
 	/**
 	* Once append to body
 	*/
 	SlotMachine.onAppend = function onAppend() {
-		SlotMachine._type = 0;
-		SlotMachine._start = Renderer.tick;
-		this._host.style.top = `${Renderer.height / 2 - 130}px`;
-		this._host.style.left = `${Renderer.width / 2 - 135}px`;
+		SlotMachine._state = new SlotMachineState();
+		_openTime = Renderer.tick;
+		_steps = 0;
+		this._host.style.top = `${Math.floor(Renderer.height / 2) - HEIGHT$5 / 2}px`;
+		this._host.style.left = `${Math.floor(Renderer.width / 2) - WIDTH$4 / 2}px`;
 		if (SlotMachine._sprite && SlotMachine._action) Renderer.render(rendering);
 	};
 	/**
@@ -464796,54 +466229,35 @@ var init_SlotMachine = __esmMin((() => {
 		Renderer.stop(rendering);
 	};
 	/**
-	* Set the result
+	* ZC_TRYCAPTURE_MONSTER
 	*
-	* @param {boolean} result
+	* @param {number} result - 0 failed
 	*/
 	SlotMachine.setResult = function setResult(result) {
-		SlotMachine._type = 1;
-		SlotMachine._result = result;
-		SlotMachine._start = Renderer.tick;
+		SlotMachine._state.setResult(result);
 	};
 	rendering = (() => {
 		const position = new Uint16Array([0, 0]);
+		const frameCount = (action) => SlotMachine._action.actions[action].animations.length;
+		let shown = [0, 0];
+		const draw = (action, frame) => {
+			shown = [action, frame];
+		};
 		return () => {
-			let action, anim;
-			switch (SlotMachine._type) {
-				case 0:
-					action = SlotMachine._action.actions[0];
-					anim = Math.floor((Renderer.tick - SlotMachine._start) / action.delay * 2);
-					break;
-				case 1: {
-					action = SlotMachine._action.actions[1];
-					const max = action.animations.length + (SlotMachine._result ? 7 : 3);
-					anim = Renderer.tick - SlotMachine._start;
-					anim = Math.floor(anim / action.delay);
-					anim = Math.min(anim, max);
-					if (anim === max) {
-						SlotMachine._type = SlotMachine._result ? 2 : 3;
-						SlotMachine._start = Renderer.tick;
-					}
-					break;
-				}
-				case 2:
-				case 3: {
-					action = SlotMachine._action.actions[SlotMachine._type];
-					const max = action.animations.length;
-					anim = Renderer.tick - SlotMachine._start;
-					anim = Math.floor(anim / action.delay);
-					if (anim >= max) {
-						Renderer.stop(rendering);
-						Events.setTimeout(() => {
-							SlotMachine.remove();
-						}, 500);
-					}
-					break;
+			const due = Math.floor((Renderer.tick - _openTime) * 60 / 1e3);
+			if (due - _steps > 60) _steps = due - 60;
+			while (_steps < due) {
+				_steps++;
+				if (!SlotMachine._state.step(draw, frameCount, _openTime + _steps * 1e3 / 60)) {
+					Renderer.stop(rendering);
+					SlotMachine.remove();
+					return;
 				}
 			}
-			const animation = action.animations[anim % action.animations.length];
-			SpriteRenderer.bind2DContext(SlotMachine._ctx, 140, 165);
-			SlotMachine._ctx.clearRect(0, 0, SlotMachine._ctx.canvas.width, SlotMachine._ctx.canvas.height);
+			const action = SlotMachine._action.actions[shown[0]];
+			const animation = action.animations[Math.min(shown[1], action.animations.length - 1)];
+			SpriteRenderer.bind2DContext(SlotMachine._ctx, ORIGIN_X, ORIGIN_Y);
+			SlotMachine._ctx.clearRect(0, 0, WIDTH$4, HEIGHT$5);
 			for (let i = 0, count = animation.layers.length; i < count; ++i) _entity$1.renderLayer(animation.layers[i], SlotMachine._sprite, SlotMachine._sprite, 1, position, false);
 		};
 	})();
@@ -466288,59 +467702,6 @@ var init_Main = __esmMin((() => {
 		StatusProperty_default.VAR_SP_CON,
 		StatusProperty_default.VAR_SP_CRT
 	];
-}));
-// src/DB/Map/MapState.js
-var MapState_default;
-var init_MapState$1 = __esmMin((() => {
-	MapState_default = {
-		MapProperty: {
-			NOTHING: 0,
-			FREEPVPZONE: 1,
-			EVENTPVPZONE: 2,
-			AGITZONE: 3,
-			PKSERVERZONE: 4,
-			PVPSERVERZONE: 5,
-			DENYSKILLZONE: 6
-		},
-		MapType: {
-			VILLAGE: 0,
-			VILLAGE_IN: 1,
-			FIELD: 2,
-			DUNGEON: 3,
-			ARENA: 4,
-			PENALTY_FREEPKZONE: 5,
-			NOPENALTY_FREEPKZONE: 6,
-			EVENT_GUILDWAR: 7,
-			AGIT: 8,
-			DUNGEON2: 9,
-			DUNGEON3: 10,
-			PKSERVER: 11,
-			PVPSERVER: 12,
-			DENYSKILL: 13,
-			TURBOTRACK: 14,
-			JAIL: 15,
-			MONSTERTRACK: 16,
-			PORINGBATTLE: 17,
-			AGIT_SIEGEV15: 18,
-			BATTLEFIELD: 19,
-			PVP_TOURNAMENT: 20,
-			SIEGE_LOWLEVEL: 25,
-			UNUSED: 29
-		},
-		MapFlag: {
-			PVP: 1,
-			GVG: 2,
-			SIEGE: 4,
-			USE_SIMPLE_EFFECT: 8,
-			DISABLE_LOCKON: 16,
-			COUNT_PK: 32,
-			NO_PARTY_FORMATION: 64,
-			BATTLEFIELD: 128,
-			DISABLE_COSTUMEITEM: 256,
-			USECART: 512,
-			SUNMOONSTAR_MIRACLE: 1024
-		}
-	};
 }));
 // src/Engine/MapEngine/MapState.js
 /**
@@ -469040,7 +470401,7 @@ function twoDigits(value) {
 	return String(value).padStart(2, "0");
 }
 /** EfstActionMessage { text, color } */
-function message(id, color) {
+function message$1(id, color) {
 	return {
 		text: lookupMessage$1(id),
 		color
@@ -469050,10 +470411,10 @@ function message(id, color) {
 function messageMethods([beginId, endId], debuff) {
 	const [onColor, offColor] = debuff ? [COLOR_OFF, COLOR_ON] : [COLOR_ON, COLOR_OFF];
 	const methods = { GetEfstEndMessage() {
-		return message(endId, offColor);
+		return message$1(endId, offColor);
 	} };
 	if (beginId !== null) methods.GetEfstBeginMessage = function() {
-		return message(beginId, onColor);
+		return message$1(beginId, onColor);
 	};
 	return methods;
 }
@@ -469914,6 +471275,30 @@ var init_StatusEffects = __esmMin((() => {
 	init_EntityManager();
 	init_SkillActions();
 	init_EfstActions();
+}));
+// src/Engine/MapEngine/Resurrection.js
+/**
+* A token counts outside PK, siege and event PvP maps; Light of Regene counts everywhere
+*
+* @param {function(number): number} itemCount how many of an item id the inventory holds
+* @param {boolean} pvpMap PK zone, siege or event PvP
+* @param {Array<number>} statuses the player's active status ids
+* @return {boolean}
+*/
+function canResurrect(itemCount, pvpMap, statuses) {
+	if (!pvpMap && RESURRECTION_ITEMS.some((id) => itemCount(id) > 0)) return true;
+	return statuses.includes(StatusConst_default.LIGHT_OF_REGENE);
+}
+var RESURRECTION_ITEMS;
+var init_Resurrection = __esmMin((() => {
+	init_StatusConst();
+	RESURRECTION_ITEMS = [
+		7621,
+		6833,
+		6316,
+		6293,
+		25310
+	];
 }));
 // src/Renderer/Effects/RagEffect/StatusChange.js
 /**
@@ -473139,7 +474524,7 @@ function lookupMessage(key, emotion) {
 	return null;
 }
 /** UIM_PUSHINTOCHATHISTORY with a msg_emotion.csv text */
-function notice$2(key, color = "#FF0000") {
+function notice$3(key, color = "#FF0000") {
 	const text = CashEmotionManager.getString(key);
 	if (text) ChatBox_default.addText(text, ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG, color);
 }
@@ -473148,8 +474533,8 @@ function notice$2(key, color = "#FF0000") {
 *
 * @return {boolean}
 */
-function isSupported() {
-	return PacketVerManager_default.value >= MIN_PACKETVER;
+function isSupported$1() {
+	return PacketVerManager_default.value >= MIN_PACKETVER$1;
 }
 /**
 * The window registers itself to hear of owned pack changes
@@ -473200,11 +474585,11 @@ function playEmotion(packId, emotionId, now = Date.now()) {
 function requestEmotion(packId, emotionId, now = Date.now()) {
 	if (state.requested || now <= state.requestTick + REQUEST_DELAY) return false;
 	if (!hasBasicSkill()) {
-		notice$2("EMSG_EMOTION_USE_FAIL_SKILL_LEVEL");
+		notice$3("EMSG_EMOTION_USE_FAIL_SKILL_LEVEL");
 		return false;
 	}
 	if (packId !== 0 && !CashEmotionManager.isOwnedPack(packId)) {
-		notice$2("EMSG_EMOTION_EXPANTION_USE_FAIL_UNPURCHASED");
+		notice$3("EMSG_EMOTION_EXPANTION_USE_FAIL_UNPURCHASED");
 		return false;
 	}
 	if (!CashEmotionManager.getEmotion(packId, emotionId)) return false;
@@ -473298,17 +474683,17 @@ function showPackEmotion(entity, packId, emotionId) {
 function onUseResult(pkt) {
 	switch (pkt.result) {
 		case USE_EXPIRED:
-			notice$2("EMSG_EMOTION_EXPANTION_USE_FAIL_DATE");
+			notice$3("EMSG_EMOTION_EXPANTION_USE_FAIL_DATE");
 			CashEmotionManager.removeOwnedPack(pkt.packID, true);
 			_window?.refreshPackLists();
 			break;
 		case USE_NOT_PURCHASED:
-			notice$2("EMSG_EMOTION_EXPANTION_USE_FAIL_UNPURCHASED");
+			notice$3("EMSG_EMOTION_EXPANTION_USE_FAIL_UNPURCHASED");
 			break;
 		case USE_SKILL_LEVEL_TOO_LOW:
-			notice$2("EMSG_EMOTION_USE_FAIL_SKILL_LEVEL");
+			notice$3("EMSG_EMOTION_USE_FAIL_SKILL_LEVEL");
 			break;
-		default: notice$2("EMSG_EMOTION_EXPANTION_USE_FAIL_UNKNOWN");
+		default: notice$3("EMSG_EMOTION_EXPANTION_USE_FAIL_UNKNOWN");
 	}
 	onEmotionShown();
 }
@@ -473323,7 +474708,7 @@ function onAcquire(pkt) {
 		CashEmotionManager.selectedPackId = -1;
 		_window?.resetLists();
 	}
-	notice$2("EMSG_EMOTION_EXPANTION_BUY_SUCCESS", "#FFFF00");
+	notice$3("EMSG_EMOTION_EXPANTION_BUY_SUCCESS", "#FFFF00");
 }
 /**
 * ZC_CASH_EMOTION_PURCHASE_RESULT: a purchase that failed
@@ -473331,7 +474716,7 @@ function onAcquire(pkt) {
 * @param {object} pkt - PACKET.ZC.EMOTION_PURCHASE_RESULT
 */
 function onPurchaseResult(pkt) {
-	notice$2(PURCHASE_MESSAGES[pkt.result] || "EMSG_EMOTION_EXPANTION_FAIL_UNKNOWN");
+	notice$3(PURCHASE_MESSAGES[pkt.result] || "EMSG_EMOTION_EXPANTION_FAIL_UNKNOWN");
 	if (pkt.result === 1 || pkt.result === 5) {
 		refreshSaleSchedule();
 		_window?.refreshPackLists();
@@ -473397,7 +474782,7 @@ function resetSession() {
 	_saleTimer = null;
 	CashEmotionManager.clearOwnedPacks();
 	resetRequest();
-	if (isSupported()) CashEmotionManager.load();
+	if (isSupported$1()) CashEmotionManager.load();
 }
 /**
 * A handler that runs only while the current server's client has the emotion packs
@@ -473407,7 +474792,7 @@ function resetSession() {
 */
 function whenSupported(handler) {
 	return (pkt) => {
-		if (isSupported()) handler(pkt);
+		if (isSupported$1()) handler(pkt);
 	};
 }
 /**
@@ -473425,7 +474810,7 @@ function whenSupported(handler) {
 * @return {boolean} whether the text named an emotion
 */
 function playSearchedEmotion(text, now = Date.now()) {
-	if (!isSupported() || !text) return false;
+	if (!isSupported$1() || !text) return false;
 	const line = text.trim().toLowerCase();
 	let found = null;
 	let length = 0;
@@ -473449,7 +474834,7 @@ function CashEmotionEngine() {
 	Network.hookPacket(PACKET.ZC.EMOTION_PURCHASE_RESULT, whenSupported(onPurchaseResult));
 	Network.hookPacket(PACKET.ZC.EMOTION_LIST, whenSupported(onEmotionList));
 }
-var MIN_PACKETVER, NV_BASIC, SU_BASIC_SKILL, REQUEST_DELAY, USE_EXPIRED, USE_NOT_PURCHASED, USE_SKILL_LEVEL_TOO_LOW, PURCHASE_MESSAGES, _window, state, _saleTimer, MAX_TIMEOUT;
+var MIN_PACKETVER$1, NV_BASIC, SU_BASIC_SKILL, REQUEST_DELAY, USE_EXPIRED, USE_NOT_PURCHASED, USE_SKILL_LEVEL_TOO_LOW, PURCHASE_MESSAGES, _window, state, _saleTimer, MAX_TIMEOUT;
 var init_CashEmotion = __esmMin((() => {
 	init_DBManager();
 	init_Emotions();
@@ -473462,7 +474847,7 @@ var init_CashEmotion = __esmMin((() => {
 	init_SkillList();
 	init_CashEmotionManager();
 	init_ProcessCommand();
-	MIN_PACKETVER = 20230705;
+	MIN_PACKETVER$1 = 20230705;
 	NV_BASIC = 1;
 	SU_BASIC_SKILL = 5018;
 	REQUEST_DELAY = 2500;
@@ -474911,6 +476296,7 @@ function onEntityCastCancel(pkt) {
 		EffectManager.remove(LockOnTarget, entity.GID);
 		EffectManager.remove(MagicTarget, entity.GID);
 		EffectManager.remove(MagicRing, entity.GID);
+		g_effectMgr.Retire(pkt.AID, EF.EF_WARNING_PLANE);
 		if (entity === SessionStorage_default.Entity) {
 			if (SessionStorage_default.underAutoCounter) {
 				if (SessionStorage_default.Entity.life.hp > 0) {
@@ -475542,13 +476928,13 @@ function onEntityWillBeHitSub(pkt, dstEntity) {
 	}
 }
 /**
-* Does player have a Token of Siegfried?
+* Can the player stand up where they fell? (a Token of Siegfried or Light of Regene)
 */
 function haveSiegfriedItem() {
-	const itemInfo = InventoryController.getItemById(7621);
-	if (SessionStorage_default.IsPKZone || SessionStorage_default.IsSiegeMode || SessionStorage_default.IsEventPVPMode) return false;
-	else if (itemInfo && itemInfo.count > 0) return true;
-	else return false;
+	return canResurrect((id) => {
+		const item = InventoryController.getItemById(id);
+		return item ? item.count : 0;
+	}, !!(SessionStorage_default.mapState && (SessionStorage_default.mapState.isPKZone || SessionStorage_default.mapState.isSiegeMode || SessionStorage_default.mapState.isEventPVPMode)), StatusIcons_default.getActive().map((status) => status.id));
 }
 /**
 * Add/remove effect when state changes
@@ -475752,6 +477138,7 @@ var init_Entity = __esmMin((() => {
 	init_CartItems();
 	init_ScreenEffectManager();
 	init_StatusEffects();
+	init_Resurrection();
 	init_Pet();
 	init_ArrowFlight();
 	init_StatusEffectTable();
@@ -475759,6 +477146,7 @@ var init_Entity = __esmMin((() => {
 	init_EfstActions();
 	init_RagEffectEngine();
 	init_CppRuntime();
+	init_RagEffectData();
 	init_Map();
 	init_RagEffectRenderer();
 	init_HatEffectLoader();
@@ -477312,14 +478700,14 @@ function checkAt(x, y) {
 * @param {MouseEvent} event
 * @return {{x: number, y: number}} the point in the window
 */
-function localPoint(base, event) {
+function localPoint$2(base, event) {
 	const rect = base.getBoundingClientRect();
 	return {
 		x: Math.floor(event.clientX - rect.left),
 		y: Math.floor(event.clientY - rect.top)
 	};
 }
-var MSI$5, MERGE_ITEM_ACK, MergeItem, _entries, _columns, _rows, _scrollRow, _size, _bitmaps$1, MergeItem_default;
+var MSI$6, MERGE_ITEM_ACK, MergeItem, _entries, _columns, _rows, _scrollRow, _size, _bitmaps$1, MergeItem_default;
 var init_MergeItem = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -477335,7 +478723,7 @@ var init_MergeItem = __esmMin((() => {
 	init_Elements();
 	init_MergeItem$2();
 	init_MergeItem$1();
-	MSI$5 = {
+	MSI$6 = {
 		EA2: 183,
 		SELECT_ITEM_TO_MERGE: 2170,
 		MERGE_ITEM_SUCCESS: 2171,
@@ -477369,7 +478757,7 @@ var init_MergeItem = __esmMin((() => {
 		base.addEventListener("mousedown", (event) => {
 			event.stopPropagation();
 			if (event.button !== 0 || event.target.closest("ui-button")) return;
-			const { x, y } = localPoint(base, event);
+			const { x, y } = localPoint$2(base, event);
 			if (y >= 17) this.onClick(x, y, event.ctrlKey);
 		});
 		base.addEventListener("mousemove", (event) => this.onMouseHover(event));
@@ -477449,7 +478837,7 @@ var init_MergeItem = __esmMin((() => {
 	MergeItem.requestMerge = function requestMerge() {
 		const indexes = _entries.filter((entry) => entry.checked).map((entry) => entry.index);
 		if (indexes.length < GRID.MIN_SELECTION) {
-			ChatBox_default.addText(DB.getMessage(MSI$5.SELECT_ITEM_TO_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+			ChatBox_default.addText(DB.getMessage(MSI$6.SELECT_ITEM_TO_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
 			return false;
 		}
 		const pkt = new PACKET.CZ.REQ_MERGE_ITEM();
@@ -477466,13 +478854,13 @@ var init_MergeItem = __esmMin((() => {
 	MergeItem.onResult = function onResult(pkt) {
 		switch (pkt.result) {
 			case MERGE_ITEM_ACK.SUCCESS:
-				ChatBox_default.addText(DB.getMessage(MSI$5.MERGE_ITEM_SUCCESS), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.ITEM, "#FFFF64");
+				ChatBox_default.addText(DB.getMessage(MSI$6.MERGE_ITEM_SUCCESS), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.ITEM, "#FFFF64");
 				if (this.__active && pkt.count > 0) InventoryController.updateItem(pkt.index, pkt.count);
 				break;
 			case MERGE_ITEM_ACK.FAILED_NOT_MERGE:
-				ChatBox_default.addText(DB.getMessage(MSI$5.MERGE_ITEM_FAILED_NOT_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+				ChatBox_default.addText(DB.getMessage(MSI$6.MERGE_ITEM_FAILED_NOT_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
 				break;
-			case MERGE_ITEM_ACK.FAILED_MAX_COUNT: ChatBox_default.addText(DB.getMessage(MSI$5.MERGE_ITEM_FAILED_MAX_COUNT), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+			case MERGE_ITEM_ACK.FAILED_MAX_COUNT: ChatBox_default.addText(DB.getMessage(MSI$6.MERGE_ITEM_FAILED_MAX_COUNT), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
 		}
 		if (this.__active) this.remove();
 	};
@@ -477499,14 +478887,14 @@ var init_MergeItem = __esmMin((() => {
 	MergeItem.onMouseHover = function onMouseHover(event) {
 		const root = this.getRoot();
 		const tooltip = root.querySelector(".tooltip");
-		const { x, y } = localPoint(root.querySelector("#MergeItem"), event);
+		const { x, y } = localPoint$2(root.querySelector("#MergeItem"), event);
 		const position = y >= 17 ? itemAt(x, y, _columns, _rows, _scrollRow, _entries.length) : -1;
 		const item = position >= 0 ? InventoryController.getItemByIndex(_entries[position].index) : null;
 		if (!item) {
 			tooltip.style.display = "none";
 			return;
 		}
-		tooltip.textContent = DB.getMessage(MSI$5.EA2).replace("%s", DB.getItemName(item)).replace("%d", item.count || 1);
+		tooltip.textContent = DB.getMessage(MSI$6.EA2).replace("%s", DB.getItemName(item)).replace("%d", item.count || 1);
 		tooltip.style.color = item.IsIdentified ? "white" : "#AAAAAA";
 		tooltip.style.display = "block";
 		const left = Math.max(-3, Math.min(event.clientX, Renderer.width - tooltip.offsetWidth + 3));
@@ -477797,7 +479185,7 @@ function loadTables() {
 		promise: _tables
 	};
 }
-var WIDTH$1, HEIGHT$2, DEFAULT_POSITION$1, ARROWS, ItemParamChange, _preferences$4, _tables, _tablesGeneration, _itemId, _anchor, _placed, ItemParamChange_default;
+var WIDTH$3, HEIGHT$4, DEFAULT_POSITION$1, ARROWS, ItemParamChange, _preferences$4, _tables, _tablesGeneration, _itemId, _anchor, _placed, ItemParamChange_default;
 var init_ItemParamChange = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -477809,8 +479197,8 @@ var init_ItemParamChange = __esmMin((() => {
 	init_ItemParamChangeLogic();
 	init_ItemParamChange$2();
 	init_ItemParamChange$1();
-	WIDTH$1 = 280;
-	HEIGHT$2 = 34;
+	WIDTH$3 = 280;
+	HEIGHT$4 = 34;
 	DEFAULT_POSITION$1 = {
 		x: 280,
 		y: 246
@@ -477854,9 +479242,9 @@ var init_ItemParamChange = __esmMin((() => {
 		let y = _preferences$4.y;
 		if (x === null || y === null) {
 			x = _anchor ? Math.round(_anchor.left) : DEFAULT_POSITION$1.x;
-			y = _anchor ? Math.round(_anchor.top) - HEIGHT$2 : DEFAULT_POSITION$1.y;
+			y = _anchor ? Math.round(_anchor.top) - HEIGHT$4 : DEFAULT_POSITION$1.y;
 		}
-		if (x < 0 || y < 0 || x > Renderer.width - WIDTH$1 || y > Renderer.height - HEIGHT$2) {
+		if (x < 0 || y < 0 || x > Renderer.width - WIDTH$3 || y > Renderer.height - HEIGHT$4) {
 			x = DEFAULT_POSITION$1.x;
 			y = DEFAULT_POSITION$1.y;
 		}
@@ -479317,6 +480705,58 @@ var init_Storage = __esmMin((() => {
 		Network.sendPacket(pkt);
 	};
 }));
+// src/DB/Skills/SkillScale.js
+/**
+* DB/Skills/SkillScale.js
+*
+* GetSkillScale (skillinfo_f.lub): a skill's warning area in cells at a level, from
+* SKILL_INFO_LIST[skill].SkillScale[level].x / .y, 0 x 0 when the skill or level has none.
+*
+* This file is part of ROBrowser, (http://www.robrowser.com/).
+*/
+/**
+* The level's entry: SkillScale is a list from level 1 (contiguous levels) or an object by level
+* (SkillLoaders.js), each entry { x, y } (the client's Lua) or [x, y] (SkillInfo.js)
+*
+* @param {object} info - SkillInfo[skill]
+* @param {number} level
+* @return {?(object|Array)}
+*/
+function scaleEntry(info, level) {
+	const scale = info && info.SkillScale;
+	if (!scale) return null;
+	return Array.isArray(scale) ? scale[level - 1] : scale[level];
+}
+/**
+* @param {object} skillInfo - SkillInfo (by skill id)
+* @param {number} skillId
+* @param {number} level
+* @return {Array<number>} [width, height] in cells
+*/
+function getSkillScale(skillInfo, skillId, level) {
+	const entry = scaleEntry(skillInfo[skillId], level);
+	if (!entry) return [0, 0];
+	const x = Array.isArray(entry) ? entry[0] : entry.x;
+	const y = Array.isArray(entry) ? entry[1] : entry.y;
+	return [Math.trunc(Number(x)) || 0, Math.trunc(Number(y)) || 0];
+}
+/**
+* SpawnSkillWarningPlanes' cells: width x height from (x - width / 2, y - height / 2), by column then row
+*
+* @param {number} x - the packet's cell
+* @param {number} y
+* @param {number} width - from getSkillScale
+* @param {number} height
+* @return {Array<Array<number>>} [column, row] cells
+*/
+function skillScaleCells(x, y, width, height) {
+	const cells = [];
+	const left = x - Math.trunc(width / 2);
+	const top = y - Math.trunc(height / 2);
+	for (let column = 0; column < width; ++column) for (let row = 0; row < height; ++row) cells.push([left + column, top + row]);
+	return cells;
+}
+var init_SkillScale = __esmMin((() => {}));
 // src/Renderer/Effects/EffectPreload.js
 /**
 * The effect ids a skill row names: every field whose name has "effect" in it, numbers and effect names,
@@ -480506,6 +481946,38 @@ function onSoulEnergy(pkt) {
 	effect.Open();
 }
 /**
+* ZC_SKILL_SCALE (ZC_EF_WARNING_PLANE, sent with a cast the server marks ShowScale):
+* CGameMode::SpawnSkillWarningPlanes. A red warning square on every cell of the skill's
+* GetSkillScale area (width x height cells centred on the packet's cell), on the caster
+* (EF_WARNING_PLANE), for the packet's duration.
+*
+* @param {object} pkt - PACKET.ZC.SKILL_SCALE
+*/
+function onSkillScale(pkt) {
+	if (!EntityManager.get(pkt.AID)) return;
+	const [width, height] = getSkillScale(SkillInfo, pkt.SKID, pkt.level);
+	if (width <= 0 || height <= 0) return;
+	bindRagEffects(EffectManager);
+	const effect = g_effectMgr.Spawn(pkt.AID, EF.EF_WARNING_PLANE, 0, 0, 0, 0, -1, 0, 0);
+	if (!effect) return;
+	const terrain = g_modeMgr.GetGameMode().scene.terrain;
+	for (const [column, row] of skillScaleCells(pkt.xPos, pkt.yPos, width, height)) {
+		const x = CellCenterX(column);
+		const z = CellCenterZ(row);
+		effect.AddPlane({
+			x,
+			y: terrain.Height(x, z),
+			z
+		});
+	}
+	effect.expireTime = timeGetTime() + pkt.duration;
+	const params = effect.ownerRenderer && effect.ownerRenderer._Params;
+	if (params && params.Inst) {
+		params.Inst.duration = pkt.duration;
+		params.Inst.endTick = Date.now() + pkt.duration;
+	}
+}
+/**
 * Millennium Shield visual effect
 *
 * @param {object} pkt - PACKET.ZC.MILLENNIUMSHIELD
@@ -480570,7 +482042,7 @@ function SkillEngine() {
 	Network.hookPacket(PACKET.ZC.NOTIFY_EFFECT2, onEffect);
 	Network.hookPacket(PACKET.ZC.NOTIFY_EFFECT3, onEffect);
 	Network.hookPacket(PACKET.ZC.NOTIFY_GROUNDSKILL, onSkillToGround);
-	Network.hookPacket(PACKET.ZC.SKILL_SCALE, onSkillToGround);
+	Network.hookPacket(PACKET.ZC.SKILL_SCALE, onSkillScale);
 	Network.hookPacket(PACKET.ZC.AUTORUN_SKILL, onAutoCastSkill);
 	Network.hookPacket(PACKET.ZC.ITEMIDENTIFY_LIST, onIdentifyList);
 	Network.hookPacket(PACKET.ZC.ACK_ITEMIDENTIFY, onIdentifyResult);
@@ -480615,6 +482087,8 @@ var init_Skill = __esmMin((() => {
 	init_RagEffectEngine();
 	init_RagEffectRenderer();
 	init_CppRuntime();
+	init_RagEffectData();
+	init_SkillScale();
 	init_StatusState();
 	init_SkillActions();
 	init_EffectPreload();
@@ -481379,14 +482853,14 @@ var init_Mercenary = __esmMin((() => {
 }));
 // src/UI/GUI/BasicButton.js
 function loadImage(name) {
-	if (!_images.has(name)) _images.set(name, new Promise((resolve) => {
+	if (!_images$1.has(name)) _images$1.set(name, new Promise((resolve) => {
 		Client.loadFile(`${DB.INTERFACE_PATH}basic_interface/${name}.bmp`, (data) => resolve(typeof data === "string" ? data : null), () => resolve(null));
 	}));
-	return _images.get(name);
+	return _images$1.get(name);
 }
 function piece(left, width) {
 	const el = document.createElement("div");
-	el.style.cssText = `position:absolute;top:0;left:${left}px;width:${width}px;height:${HEIGHT$1}px;background-repeat:repeat-x;`;
+	el.style.cssText = `position:absolute;top:0;left:${left}px;width:${width}px;height:${HEIGHT$3}px;background-repeat:repeat-x;`;
 	return el;
 }
 function caption() {
@@ -481404,7 +482878,7 @@ function caption() {
 function createBasicButton({ text, width, onClick }) {
 	const element = document.createElement("div");
 	element.className = "basic-button";
-	element.style.cssText = `position:absolute;width:${width}px;height:${HEIGHT$1}px;cursor:pointer;`;
+	element.style.cssText = `position:absolute;width:${width}px;height:${HEIGHT$3}px;cursor:pointer;`;
 	const left = piece(0, EDGE);
 	const mid = piece(EDGE, Math.max(width - 12, 0));
 	const right = piece(width - EDGE, EDGE);
@@ -481416,7 +482890,7 @@ function createBasicButton({ text, width, onClick }) {
 	let disabled = false;
 	function paint() {
 		const look = STATES[disabled ? "disabled" : state];
-		const x = Math.trunc((width - textWidth(label)) / 2);
+		const x = Math.trunc((width - textWidth$1(label)) / 2);
 		const y = Math.trunc(3);
 		[[back, look.back], [front, look.front]].forEach(([el, [color, shift]]) => {
 			el.textContent = label;
@@ -481466,12 +482940,12 @@ function createBasicButton({ text, width, onClick }) {
 		}
 	};
 }
-var HEIGHT$1, EDGE, STATES, _images;
+var HEIGHT$3, EDGE, STATES, _images$1;
 var init_BasicButton = __esmMin((() => {
 	init_DBManager();
 	init_Client();
 	init_TextWrap();
-	HEIGHT$1 = 20;
+	HEIGHT$3 = 20;
 	EDGE = 6;
 	STATES = {
 		normal: {
@@ -481495,7 +482969,7 @@ var init_BasicButton = __esmMin((() => {
 			front: ["#6f6f6f", 1]
 		}
 	};
-	_images = /* @__PURE__ */ new Map();
+	_images$1 = /* @__PURE__ */ new Map();
 }));
 // src/UI/Components/MemorialDungeon/MemorialDungeon.html?raw
 var MemorialDungeon_default$2;
@@ -481521,7 +482995,7 @@ function msg$1([name, id], defaultText) {
 /**
 * One line of text at (x, y), its ^RRGGBB codes as colours
 */
-function drawText(body, x, y, text, markup = true) {
+function drawText$1(body, x, y, text, markup = true) {
 	const line = document.createElement("div");
 	line.className = "line";
 	line.style.left = `${x}px`;
@@ -481534,9 +483008,9 @@ function drawText(body, x, y, text, markup = true) {
 * A line centred across the window
 */
 function drawCentered(body, y, text) {
-	drawText(body, Math.trunc((WIDTH - coloredTextWidth(text)) / 2), y, text);
+	drawText$1(body, Math.trunc((WIDTH$2 - coloredTextWidth(text)) / 2), y, text);
 }
-var MSI$4, MEMORIAL_STATE, WIDTH, HEIGHT, BODY_TOP, COMMAND_DESTROY, MemorialDungeon, _destroyButton, MemorialDungeon_default;
+var MSI$5, MEMORIAL_STATE, WIDTH$2, HEIGHT$2, BODY_TOP, COMMAND_DESTROY, MemorialDungeon, _destroyButton, MemorialDungeon_default;
 var init_MemorialDungeon$1 = __esmMin((() => {
 	init_DBManager();
 	init_SessionStorage();
@@ -481550,7 +483024,7 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 	init_Elements();
 	init_MemorialDungeon$3();
 	init_MemorialDungeon$2();
-	MSI$4 = {
+	MSI$5 = {
 		TIME_TYPE2: ["MSI_TIME_TYPE2", 1260],
 		STATE: [
 			["MSI_MEMORIAL_DUN_WAITING", 1337],
@@ -481567,8 +483041,8 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 		READY: 1,
 		IN_PROGRESS: 2
 	});
-	WIDTH = 200;
-	HEIGHT = 150;
+	WIDTH$2 = 200;
+	HEIGHT$2 = 150;
 	BODY_TOP = 17;
 	COMMAND_DESTROY = 3;
 	MemorialDungeon = new GUIComponent("MemorialDungeon", MemorialDungeon_default$1);
@@ -481602,7 +483076,7 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.hide());
 		this.draggable(root.querySelector(".titlebar"));
 		_destroyButton = createBasicButton({
-			text: msg$1(MSI$4.DESTROY, "Destroy instance"),
+			text: msg$1(MSI$5.DESTROY, "Destroy instance"),
 			width: 125,
 			onClick: () => {
 				if (SessionStorage_default.isPartyLeader) {
@@ -481702,25 +483176,25 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 		body.textContent = "";
 		_destroyButton.element.style.display = SessionStorage_default.isPartyLeader && state === MEMORIAL_STATE.READY ? "" : "none";
 		const label = `^4169E1[${name}]^000000`;
-		drawCentered(body, 30, msg$1(MSI$4.STATE[state], "%s").replace("%s", label));
-		if (state === MEMORIAL_STATE.WAITING) drawCentered(body, Math.trunc(66.5), msg$1(MSI$4.PRIORITY, "%d").replace("%d", queue));
+		drawCentered(body, 30, msg$1(MSI$5.STATE[state], "%s").replace("%s", label));
+		if (state === MEMORIAL_STATE.WAITING) drawCentered(body, Math.trunc(66.5), msg$1(MSI$5.PRIORITY, "%d").replace("%d", queue));
 		else if (state === MEMORIAL_STATE.READY) {
 			if (enterLimitTime) {
-				const time = formatClientTime(msg$1(MSI$4.TIME_TYPE2, "%m/%d %H:%M"), enterLimitTime);
-				const text = msg$1(MSI$4.NOTIFY, "%s").replace("%s", time);
+				const time = formatClientTime(msg$1(MSI$5.TIME_TYPE2, "%m/%d %H:%M"), enterLimitTime);
+				const text = msg$1(MSI$5.NOTIFY, "%s").replace("%s", time);
 				const lines = wrapPixelText(text, 180);
 				if (lines.length > 1) {
-					let y = Math.trunc((HEIGHT - lines.length * 17 - 72) / 2) + 40;
+					let y = Math.trunc((HEIGHT$2 - lines.length * 17 - 72) / 2) + 40;
 					lines.forEach((line) => {
-						drawText(body, 10, y, line);
+						drawText$1(body, 10, y, line);
 						y += 17;
 					});
-				} else if (lines.length) drawText(body, Math.trunc((WIDTH - coloredTextWidth(text)) / 2), 55, lines[0]);
+				} else if (lines.length) drawText$1(body, Math.trunc((WIDTH$2 - coloredTextWidth(text)) / 2), 55, lines[0]);
 			}
 		} else if (state === MEMORIAL_STATE.IN_PROGRESS) {
 			if (destroyTime) {
-				drawText(body, 10, 55, msg$1(MSI$4.NOTIFY2, ""), false);
-				drawCentered(body, 75, `^ff0000${formatClientTime(msg$1(MSI$4.TIME_TYPE2, "%m/%d %H:%M"), destroyTime)}^ffffff`);
+				drawText$1(body, 10, 55, msg$1(MSI$5.NOTIFY2, ""), false);
+				drawCentered(body, 75, `^ff0000${formatClientTime(msg$1(MSI$5.TIME_TYPE2, "%m/%d %H:%M"), destroyTime)}^ffffff`);
 			}
 		}
 	};
@@ -481730,7 +483204,7 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 /**
 * UIM_PUSHINTOCHATHISTORY with 0x64FFFF
 */
-function notice$1([name, id]) {
+function notice$2([name, id]) {
 	ChatBox_default.addText(DB.getClientMessage(name, id, ""), null, ChatBox_default.FILTER.PUBLIC_LOG, "#FFFF64");
 }
 function refresh$1() {
@@ -481764,7 +483238,7 @@ function onSubscriptionNotify(pkt) {
 		return;
 	}
 	MemorialDungeon_default.close();
-	notice$1(MSI$3.CANCEL);
+	notice$2(MSI$4.CANCEL);
 }
 /**
 * CGameMode::ReceiveMemorialDungeonInfo: ready to enter until the entry
@@ -481798,9 +483272,9 @@ function onNotify$1(pkt) {
 		return;
 	}
 	MemorialDungeon_default.close();
-	if (pkt.Type === NOTIFY.LIVE_TIMEOUT) notice$1(MSI$3.LIVE_TIME_OUT);
-	else if (pkt.Type === NOTIFY.ENTER_TIMEOUT) notice$1(MSI$3.ENTER_TIME_OUT);
-	else if (pkt.Type === NOTIFY.DESTROY_REQUEST) notice$1(MSI$3.DESTROY_REQUEST);
+	if (pkt.Type === NOTIFY.LIVE_TIMEOUT) notice$2(MSI$4.LIVE_TIME_OUT);
+	else if (pkt.Type === NOTIFY.ENTER_TIMEOUT) notice$2(MSI$4.ENTER_TIME_OUT);
+	else if (pkt.Type === NOTIFY.DESTROY_REQUEST) notice$2(MSI$4.DESTROY_REQUEST);
 }
 /**
 * Initialize
@@ -481811,14 +483285,14 @@ function MemorialDungeonEngine() {
 	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_INFO, onInfo);
 	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_NOTIFY, onNotify$1);
 }
-var MSI$3, NOTIFY;
+var MSI$4, NOTIFY;
 var init_MemorialDungeon = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
 	init_PacketStructure();
 	init_ChatBox();
 	init_MemorialDungeon$1();
-	MSI$3 = {
+	MSI$4 = {
 		CANCEL: ["MSI_MEMORIAL_DUN_CANCEL", 1345],
 		LIVE_TIME_OUT: ["MSI_MEMORIAL_DUN_LIVE_TIME_OUT", 1346],
 		ENTER_TIME_OUT: ["MSI_MEMORIAL_DUN_ENTER_TIME_OUT", 1347],
@@ -483415,7 +484889,7 @@ function resultItem(entry) {
 		enchantgrade: entry.enchantgrade || 0
 	};
 }
-var MSI$2, SSI_REFRESH, ROW_HEIGHT, ROWS, MAX_IDS, SearchStoreInfo, _page, _hoverRow, _searchType, _searchPending, _matchOption, _statusText, SearchStoreInfo_default;
+var MSI$3, SSI_REFRESH, ROW_HEIGHT, ROWS, MAX_IDS, SearchStoreInfo, _page, _hoverRow, _searchType, _searchPending, _matchOption, _statusText, SearchStoreInfo_default;
 var init_SearchStoreInfo = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -483430,7 +484904,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 	init_Elements();
 	init_SearchStoreInfo$2();
 	init_SearchStoreInfo$1();
-	MSI$2 = {
+	MSI$3 = {
 		REST_OF_SEARCHES: 1802,
 		ENTER_ITEM_NAME: 1809,
 		ITEM_DOES_NOT_EXIST: 1799,
@@ -483528,7 +485002,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 			if (!event.currentTarget.classList.contains("disabled")) this.find();
 		});
 		const card = root.querySelector("input.card");
-		card.title = DB.getMessage(MSI$2.CARD_TOOLTIP, "");
+		card.title = DB.getMessage(MSI$3.CARD_TOOLTIP, "");
 		root.querySelectorAll("input").forEach((input) => {
 			input.addEventListener("input", () => updateEdits(root));
 			input.addEventListener("keydown", (event) => {
@@ -483616,19 +485090,19 @@ var init_SearchStoreInfo = __esmMin((() => {
 		};
 		_searchPending = true;
 		if (!itemName.length) {
-			fail(MSI$2.ENTER_ITEM_NAME);
+			fail(MSI$3.ENTER_ITEM_NAME);
 			return;
 		}
 		const itemIds = searchItemIds(itemName, false, _matchOption);
 		let cardIds = [];
 		if (!itemIds.length) {
-			fail(MSI$2.ITEM_DOES_NOT_EXIST);
+			fail(MSI$3.ITEM_DOES_NOT_EXIST);
 			return;
 		}
 		if (cardName.length) {
 			cardIds = searchItemIds(cardName, true, _matchOption);
 			if (!cardIds.length) {
-				fail(MSI$2.CARD_DOES_NOT_EXIST);
+				fail(MSI$3.CARD_DOES_NOT_EXIST);
 				return;
 			}
 		}
@@ -483638,7 +485112,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 		}
 		const { valid, minPrice, maxPrice } = parsePrices(minText, maxText);
 		if (!valid) {
-			fail(MSI$2.PRICE_INVALID);
+			fail(MSI$3.PRICE_INVALID);
 			return;
 		}
 		const pkt = new PACKET.CZ.SEARCH_STORE_INFO();
@@ -483685,25 +485159,25 @@ var init_SearchStoreInfo = __esmMin((() => {
 					_page = 1;
 					state.results.length = 0;
 					state.hasNext = false;
-					_statusText = DB.getMessage(MSI$2.NOTHING_FOUND, "");
+					_statusText = DB.getMessage(MSI$3.NOTHING_FOUND, "");
 					--state.count;
 					break;
 				case SSI_REFRESH.OVER_MAXCOUNT:
-					_statusText = DB.getMessage(MSI$2.OVER_MAXCOUNT, "");
+					_statusText = DB.getMessage(MSI$3.OVER_MAXCOUNT, "");
 					break;
 				case SSI_REFRESH.SEARCH_CNT:
-					_statusText = DB.getMessage(MSI$2.SEARCH_CNT, "");
+					_statusText = DB.getMessage(MSI$3.SEARCH_CNT, "");
 					break;
 				case SSI_REFRESH.LIMIT_SEARCH_TIME:
-					UIManager.showMessageBox(DB.getMessage(MSI$2.LIMIT_SEARCH_TIME, ""), "ok");
+					UIManager.showMessageBox(DB.getMessage(MSI$3.LIMIT_SEARCH_TIME, ""), "ok");
 					return;
 				case SSI_REFRESH.SSILIST_CLICK_TO_OPEN_STORE:
 					this.setTarget(-1, -1, -1);
-					UIManager.showMessageBox(DB.getMessage(MSI$2.FAIL_OPEN_STORE, ""), "ok");
+					UIManager.showMessageBox(DB.getMessage(MSI$3.FAIL_OPEN_STORE, ""), "ok");
 					return;
 			}
 			_searchPending = false;
-		} else if (!state.results.length && _searchPending) _statusText = DB.getMessage(MSI$2.SEARCHING, "");
+		} else if (!state.results.length && _searchPending) _statusText = DB.getMessage(MSI$3.SEARCHING, "");
 		this.draw();
 	};
 	/**
@@ -483713,7 +485187,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 		const root = this.getRoot();
 		const state = this.state;
 		const results = state.results;
-		root.querySelector(".attempts").textContent = DB.getMessage(MSI$2.REST_OF_SEARCHES, "Attempts: %d").replace("%d", state.count);
+		root.querySelector(".attempts").textContent = DB.getMessage(MSI$3.REST_OF_SEARCHES, "Attempts: %d").replace("%d", state.count);
 		root.querySelector(".status").textContent = _statusText;
 		root.querySelector(".page").textContent = ` ${_page} `;
 		root.querySelector(".pager.prev").style.display = _page > 1 ? "" : "none";
@@ -483784,7 +485258,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 			this.setTarget(-1, -1, entry.AID);
 		};
 		if (this.state.effect) {
-			UIManager.showPromptBox(DB.getMessage(MSI$2.OPEN_SEARCH_STORE, ""), "ok", "cancel", send);
+			UIManager.showPromptBox(DB.getMessage(MSI$3.OPEN_SEARCH_STORE, ""), "ok", "cancel", send);
 			return;
 		}
 		send();
@@ -484092,13 +485566,13 @@ async function createVm$1() {
 * @returns {Promise<boolean>} whether the functions are there
 */
 function load$2() {
-	if (_loading$1 && _generation$1 === DB.generation) return _loading$1;
+	if (_loading$1 && _generation$2 === DB.generation) return _loading$1;
 	if (_vm$1) {
 		_vm$1.global.close();
 		_vm$1 = null;
 	}
 	const generation = DB.generation;
-	_generation$1 = generation;
+	_generation$2 = generation;
 	_loading$1 = (async () => {
 		const vm = await createVm$1();
 		for (const file of FILES$1) {
@@ -484117,7 +485591,7 @@ function load$2() {
 				vm.unmountFile(path);
 			}
 		}
-		if (generation !== _generation$1) {
+		if (generation !== _generation$2) {
 			vm.global.close();
 			return false;
 		}
@@ -484155,7 +485629,7 @@ function call$1(name, ...args) {
 		return [];
 	}
 }
-var FILES$1, _vm$1, _loading$1, _generation$1, StylingShopLua_default;
+var FILES$1, _vm$1, _loading$1, _generation$2, StylingShopLua_default;
 var init_StylingShopLua = __esmMin((() => {
 	init_Client();
 	init_DBManager();
@@ -484163,7 +485637,7 @@ var init_StylingShopLua = __esmMin((() => {
 	FILES$1 = ["stylingshop/stylingshopinfo_f.lub", "stylingshop/stylingshopinfo.lub"];
 	_vm$1 = null;
 	_loading$1 = null;
-	_generation$1 = -1;
+	_generation$2 = -1;
 	StylingShopLua_default = {
 		load: load$2,
 		call: call$1
@@ -484488,7 +485962,7 @@ function paymentRows(call, info, display, session) {
 		if (zeny) {
 			const total = zeny + totalZeny;
 			if (session.zeny >= total) entry.payable = true;
-			else entry.tooltip = session.zeny + session.bank >= total ? MSI$1.SUGGEST_TO_GO_TO_BANK : MSI$1.BANK_0_MINI;
+			else entry.tooltip = session.zeny + session.bank >= total ? MSI$2.SUGGEST_TO_GO_TO_BANK : MSI$2.BANK_0_MINI;
 		} else entry.payable = !itemId || session.hasItem(itemId);
 		if (entry.payable) {
 			totalZeny += zeny;
@@ -484504,11 +485978,11 @@ function paymentRows(call, info, display, session) {
 			entry.kind = "item";
 			entry.iconItem = rowIconItem(type, display, itemId);
 			if (!entry.payable) {
-				entry.tooltip = MSI$1.NEED_COUPON;
+				entry.tooltip = MSI$2.NEED_COUPON;
 				if (!costumeItemId) entry.kind = "item icon";
 				else if (session.hasItem(costumeItemId)) {
 					entry.kind = "coupon box";
-					entry.tooltip = MSI$1.OPEN_COUPON;
+					entry.tooltip = MSI$2.OPEN_COUPON;
 				}
 			}
 		} else if (type === STYLE.HEAD_PALETTE) entry.kind = "reset";
@@ -484629,7 +486103,7 @@ function parseLikeList(text) {
 	}
 	return styles;
 }
-var STYLE, MSI$1, int, bool, THIRD_OR_HIGHER;
+var STYLE, MSI$2, int, bool, THIRD_OR_HIGHER;
 var init_StylingShopLogic = __esmMin((() => {
 	init_JobClassification();
 	STYLE = Object.freeze({
@@ -484641,7 +486115,7 @@ var init_StylingShopLogic = __esmMin((() => {
 		BOTTOM_ACCESSORY: 6,
 		BODY_STYLE: 7
 	});
-	MSI$1 = Object.freeze({
+	MSI$2 = Object.freeze({
 		SKILL_FAIL: 1575,
 		BANK_3: 2773,
 		BANK_0_MINI: 2780,
@@ -484860,7 +486334,7 @@ function createTabs(root) {
 		button.style.left = "3px";
 		button.style.top = 21 + index * 40 + "px";
 		button.dataset.tip = DB.getMessage(tab.tip);
-		skinButton(button, tab.id === TAB$1.COSTUME && !costume ? [
+		skinButton(button, tab.id === TAB$2.COSTUME && !costume ? [
 			tab.bmp[0],
 			tab.bmp[0],
 			tab.bmp[0]
@@ -484877,12 +486351,12 @@ function createTabs(root) {
 * UIStylingShopWnd::SendMsg ID_BASE..: the look carries over to the tab opened
 */
 function showTab$1(id) {
-	if (id === TAB$1.COSTUME && !hasCostumeTab(_session.displayJob)) return;
-	if (_visible !== TAB$1.FAVORITE && _tabs[_visible].display && _tabs[_visible].el.classList.contains("visible")) copyStyle(_preview, _tabs[_visible].display);
+	if (id === TAB$2.COSTUME && !hasCostumeTab(_session.displayJob)) return;
+	if (_visible !== TAB$2.FAVORITE && _tabs[_visible].display && _tabs[_visible].el.classList.contains("visible")) copyStyle(_preview, _tabs[_visible].display);
 	for (const tab of TABS$1) {
 		const page = _tabs[tab.id];
 		if (tab.id === id) {
-			if (id !== TAB$1.FAVORITE) copyStyle(page.display, _preview);
+			if (id !== TAB$2.FAVORITE) copyStyle(page.display, _preview);
 			page.el.classList.add("visible");
 			setPressed(page.button, true);
 		} else {
@@ -484973,9 +486447,9 @@ function createDisplayElements(container, width, height, withButtons, display) {
 }
 function createDisplays(root) {
 	for (const id of [
-		TAB$1.BASE,
-		TAB$1.ACCESSORY,
-		TAB$1.COSTUME
+		TAB$2.BASE,
+		TAB$2.ACCESSORY,
+		TAB$2.COSTUME
 	]) {
 		const page = _tabs[id];
 		const display = createDisplay(_session);
@@ -484985,7 +486459,7 @@ function createDisplays(root) {
 		page.view = createDisplayElements(page.el.querySelector(".display"), 243, 226, true, display);
 		page.infoEl = page.el.querySelector(".info");
 	}
-	const costume = _tabs[TAB$1.COSTUME];
+	const costume = _tabs[TAB$2.COSTUME];
 	const step = (forward) => () => {
 		stepCostume(costume.display, forward);
 		refresh();
@@ -485002,7 +486476,7 @@ function createDisplays(root) {
 * default colour
 */
 function createPalettes(root) {
-	const page = _tabs[TAB$1.BASE];
+	const page = _tabs[TAB$2.BASE];
 	const container = page.el.querySelector(".palettes");
 	container.innerHTML = "";
 	const count = call("StylingShop_GetSizeInTable", styleTable(STYLE.HEAD_PALETTE, _session.displayJob))[0] | 0;
@@ -485013,7 +486487,7 @@ function createPalettes(root) {
 			let coloring = true;
 			if (isDoram(_session.displayJob)) coloring = call("StylingShop_GetIsColoring_by_goods", display.head)[0] === true;
 			if (coloring) display.headPalette = index + 1;
-			else UIManager.showMessageBox(DB.getMessage(MSI$1.IS_NOT_COLORING_HEAD), "ok");
+			else UIManager.showMessageBox(DB.getMessage(MSI$2.IS_NOT_COLORING_HEAD), "ok");
 		} else display.headPalette = 0;
 		buttons.forEach((button, i) => setPressed(button, i === index));
 		setPressed(defaultButton, index === -1);
@@ -485051,7 +486525,7 @@ function createPalettes(root) {
 * then lower headgear
 */
 function createShowcase(root) {
-	const page = _tabs[TAB$1.ACCESSORY];
+	const page = _tabs[TAB$2.ACCESSORY];
 	const container = page.el.querySelector(".showcase");
 	container.innerHTML = "";
 	const frames = [];
@@ -485126,7 +486600,7 @@ function toggleAccessory(display, itemId, slot) {
 * The favourites (UIMyStyleWnd::OnCreate, LoadLikeList)
 */
 function createFavorites(root) {
-	const page = _tabs[TAB$1.FAVORITE];
+	const page = _tabs[TAB$2.FAVORITE];
 	page.el.querySelector(".slots").innerHTML = "";
 	_slots = [null, null];
 	let saved = "";
@@ -485167,7 +486641,7 @@ function createFavorites(root) {
 		const slot = _slots[_selectedSlot];
 		if (slot) {
 			copyStyle(_preview, slot.display);
-			showTab$1(TAB$1.BASE);
+			showTab$1(TAB$2.BASE);
 		}
 	};
 	page.el.querySelectorAll(".btn.delete").forEach((button) => {
@@ -485178,7 +486652,7 @@ function createFavorites(root) {
 		]);
 		button.onclick = () => {
 			const index = Number(button.dataset.slot);
-			UIManager.showPromptBox(DB.getMessage(MSI$1.DELETE_CHAR), "ok", "cancel", () => {
+			UIManager.showPromptBox(DB.getMessage(MSI$2.DELETE_CHAR), "ok", "cancel", () => {
 				removeSlot(index);
 				refresh();
 			});
@@ -485221,7 +486695,7 @@ function accessoryItemId(table, view) {
 * A favourite's page (UISlotOfMyStyleWnd): its preview, and its costs under it
 */
 function addSlot(index, from) {
-	const page = _tabs[TAB$1.FAVORITE];
+	const page = _tabs[TAB$2.FAVORITE];
 	const el = document.createElement("div");
 	el.className = "slot";
 	el.style.left = 220 * index + "px";
@@ -485249,7 +486723,7 @@ function removeSlot(index) {
 	saveFavorites();
 }
 function updateSlotButtons() {
-	const page = _tabs[TAB$1.FAVORITE];
+	const page = _tabs[TAB$2.FAVORITE];
 	if (!page) return;
 	page.el.querySelectorAll(".btn[data-slot]").forEach((button) => {
 		button.classList.toggle("hidden", !_slots[Number(button.dataset.slot)]);
@@ -485262,14 +486736,14 @@ function addFavorite(display, button) {
 	if (button._favorite) return;
 	const index = _slots.findIndex((slot) => !slot);
 	if (index < 0) {
-		button.dataset.tip = DB.getMessage(MSI$1.FAIL_TO_ADD_CHAR_TO_LIKE);
+		button.dataset.tip = DB.getMessage(MSI$2.FAIL_TO_ADD_CHAR_TO_LIKE);
 		return;
 	}
 	display.slotNumber = index;
 	addSlot(index, display);
 	updateSlotButtons();
 	saveFavorites();
-	UIManager.showMessageBox(DB.getMessage(MSI$1.REGISTER_BOOKMARK), "ok");
+	UIManager.showMessageBox(DB.getMessage(MSI$2.REGISTER_BOOKMARK), "ok");
 }
 /**
 * UIMyStyleWnd::SaveLikeList, kept in the browser instead of savedata\LikeListInfoFile.lua
@@ -485286,9 +486760,9 @@ function saveFavorites() {
 */
 function refresh() {
 	const root = StylingShop.getRoot && StylingShop.__active ? StylingShop.getRoot() : null;
-	if (!root || !_tabs[TAB$1.BASE] || !_tabs[TAB$1.BASE].display) return;
+	if (!root || !_tabs[TAB$2.BASE] || !_tabs[TAB$2.BASE].display) return;
 	refreshFavoriteButton();
-	if (_visible === TAB$1.FAVORITE) {
+	if (_visible === TAB$2.FAVORITE) {
 		_slots.forEach((slot) => {
 			if (slot) drawInfo(slot.infoEl, slot.info, slot.display, "narrow", 13);
 		});
@@ -485296,20 +486770,20 @@ function refresh() {
 		setBuyEnabled(root, !!(slot && slot.info.buyable));
 	} else {
 		const page = _tabs[_visible];
-		const narrow = _visible === TAB$1.ACCESSORY;
+		const narrow = _visible === TAB$2.ACCESSORY;
 		drawInfo(page.infoEl, page.info, page.display, narrow ? "narrow" : "wide", narrow ? 14 : 35);
 		setBuyEnabled(root, page.info.buyable);
 	}
-	if (_visible === TAB$1.COSTUME) {
-		const job = _tabs[TAB$1.COSTUME].display.job;
-		_tabs[TAB$1.COSTUME].el.querySelector(".jobname").textContent = MonsterTable_default[job] || "";
+	if (_visible === TAB$2.COSTUME) {
+		const job = _tabs[TAB$2.COSTUME].display.job;
+		_tabs[TAB$2.COSTUME].el.querySelector(".jobname").textContent = MonsterTable_default[job] || "";
 	}
 }
 /**
 * UIStylingShopWnd::RefreshFavoriteButton: the heart is full for a look already kept
 */
 function refreshFavoriteButton() {
-	if (_visible === TAB$1.FAVORITE) return;
+	if (_visible === TAB$2.FAVORITE) return;
 	const page = _tabs[_visible];
 	const button = page.view.favorite;
 	const favorite = isSavedStyle(_slots.map((slot) => slot ? slot.display : null), page.display);
@@ -485372,30 +486846,30 @@ function drawInfo(el, info, display, layout, rowHeight) {
 		const text = (value, strike, textColor) => `<div class="text" style="left:${x}px;top:${y}px;color:${textColor || color}"${strike ? " data-strike=\"1\"" : ""}>${escapeHtml(value)}</div>`;
 		switch (row.kind) {
 			case "zeny":
-				html += icon(row.iconItem ? itemIcon(row.iconItem) : "styleshop/icon_zeny.bmp", row.payable);
+				html += icon(row.iconItem ? itemIcon$1(row.iconItem) : "styleshop/icon_zeny.bmp", row.payable);
 				html += text(row.zeny + "Zeny", !row.payable);
 				break;
 			case "item":
-				html += icon(itemIcon(row.iconItem), row.payable);
-				html += text(itemName(row.itemId), !row.payable);
+				html += icon(itemIcon$1(row.iconItem), row.payable);
+				html += text(itemName$1(row.itemId), !row.payable);
 				break;
 			case "item icon":
-				html += icon(itemIcon(row.iconItem), false);
+				html += icon(itemIcon$1(row.iconItem), false);
 				break;
 			case "coupon box":
-				html += icon(itemIcon(row.iconItem), true);
-				html += text(itemName(row.costumeItemId), false);
+				html += icon(itemIcon$1(row.iconItem), true);
+				html += text(itemName$1(row.costumeItemId), false);
 				break;
 			case "reset":
 				html += icon("styleshop/icon_color_off.bmp", true);
-				html += text(DB.getMessage(MSI$1.COLOR_RESET), false, "#5a5a84");
+				html += text(DB.getMessage(MSI$2.COLOR_RESET), false, "#5a5a84");
 				break;
 			case "costume":
 				html += icon("styleshop/icon_zeny.bmp", true);
 				html += text("0Zeny", false, "#5a5a84");
 		}
 	});
-	if (!rows.length && wide) html += `<div class="comment">${escapeHtml(DB.getMessage(MSI$1.OPENING_COMMENT))}</div>`;
+	if (!rows.length && wide) html += `<div class="comment">${escapeHtml(DB.getMessage(MSI$2.OPENING_COMMENT))}</div>`;
 	el.innerHTML = html;
 	el.querySelectorAll("[data-bmp]").forEach((node) => setBmp(node, node.dataset.bmp));
 	el.querySelectorAll("[data-icon]").forEach((node) => setBmp(node, node.dataset.icon, true, !!node.dataset.grey));
@@ -485408,10 +486882,10 @@ function drawInfo(el, info, display, layout, rowHeight) {
 		el.appendChild(line);
 	});
 }
-function itemIcon(itemId) {
+function itemIcon$1(itemId) {
 	return "item/" + (DB.getItemInfo(itemId).identifiedResourceName || "") + ".bmp";
 }
-function itemName(itemId) {
+function itemName$1(itemId) {
 	return DB.getItemInfo(itemId).identifiedDisplayName || "";
 }
 function escapeHtml(text) {
@@ -485471,7 +486945,7 @@ function drawPreview(key, canvas, display) {
 }
 function renderDisplays() {
 	if (!StylingShop.__active || !_session) return;
-	if (_visible === TAB$1.FAVORITE) _slots.forEach((slot, index) => {
+	if (_visible === TAB$2.FAVORITE) _slots.forEach((slot, index) => {
 		if (slot) drawPreview("slot" + index, slot.view.canvas, slot.display);
 	});
 	else {
@@ -485479,7 +486953,7 @@ function renderDisplays() {
 		drawPreview(_visible, page.view.canvas, page.display);
 	}
 }
-var StylingShop, TAB$1, TABS$1, ARROW, ARROW_R, _session, _tabs, _visible, _preview, _slots, _selectedSlot, _buyEnabled, _purchase, _prompt, _opening$1, _bmpCache, call, escapeAttr, _entities, _animation$1, _cleanColor$1, _savedColor$1, StylingShop_default;
+var StylingShop, TAB$2, TABS$1, ARROW, ARROW_R, _session, _tabs, _visible, _preview, _slots, _selectedSlot, _buyEnabled, _purchase, _prompt, _opening$1, _bmpCache, call, escapeAttr, _entities, _animation$1, _cleanColor$1, _savedColor$1, StylingShop_default;
 var init_StylingShop = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -485506,7 +486980,7 @@ var init_StylingShop = __esmMin((() => {
 	StylingShop = new GUIComponent("StylingShop", StylingShop_default$1);
 	StylingShop.render = () => StylingShop_default$2;
 	StylingShop.captureKeyEvents = true;
-	TAB$1 = Object.freeze({
+	TAB$2 = Object.freeze({
 		BASE: "base",
 		ACCESSORY: "accessory",
 		COSTUME: "costume",
@@ -485514,40 +486988,40 @@ var init_StylingShop = __esmMin((() => {
 	});
 	TABS$1 = [
 		{
-			id: TAB$1.BASE,
+			id: TAB$2.BASE,
 			bmp: [
 				"tab_hair_off",
 				"tab_hair_off",
 				"tab_hair_on"
 			],
-			tip: MSI$1.BASICSTYLE
+			tip: MSI$2.BASICSTYLE
 		},
 		{
-			id: TAB$1.ACCESSORY,
+			id: TAB$2.ACCESSORY,
 			bmp: [
 				"tab_accessories_off",
 				"tab_accessories_off_over",
 				"tab_accessories_on"
 			],
-			tip: MSI$1.ACCESSORYWND
+			tip: MSI$2.ACCESSORYWND
 		},
 		{
-			id: TAB$1.COSTUME,
+			id: TAB$2.COSTUME,
 			bmp: [
 				"tab_2ndcostume_off",
 				"tab_2ndcostume_on_over",
 				"tab_2ndcostume_on"
 			],
-			tip: MSI$1.SECOND_COSTUMEWND
+			tip: MSI$2.SECOND_COSTUMEWND
 		},
 		{
-			id: TAB$1.FAVORITE,
+			id: TAB$2.FAVORITE,
 			bmp: [
 				"tab_favorite_off",
 				"tab_favorite_off_over",
 				"tab_favorite_on"
 			],
-			tip: MSI$1.LIKELISTWND
+			tip: MSI$2.LIKELISTWND
 		}
 	];
 	ARROW = [
@@ -485562,7 +487036,7 @@ var init_StylingShop = __esmMin((() => {
 	];
 	_session = null;
 	_tabs = {};
-	_visible = TAB$1.BASE;
+	_visible = TAB$2.BASE;
 	_preview = null;
 	_slots = [null, null];
 	_selectedSlot = 0;
@@ -485591,7 +487065,7 @@ var init_StylingShop = __esmMin((() => {
 	*/
 	StylingShop.create = function create() {
 		_session = sessionLook$1();
-		_visible = TAB$1.BASE;
+		_visible = TAB$2.BASE;
 		_selectedSlot = 0;
 		this.append();
 		this._host.style.left = Math.max(0, Math.floor((window.innerWidth - 480) / 2)) + "px";
@@ -485603,10 +487077,10 @@ var init_StylingShop = __esmMin((() => {
 		createPalettes(root);
 		createShowcase(root);
 		createFavorites(root);
-		const zeny = DB.getMessage(MSI$1.BANK_3) + " " + Number(_session.zeny).toLocaleString("en-US") + "z";
+		const zeny = DB.getMessage(MSI$2.BANK_3) + " " + Number(_session.zeny).toLocaleString("en-US") + "z";
 		root.querySelector(".onhand").textContent = zeny;
 		_preview = createDisplay(_session);
-		showTab$1(TAB$1.BASE);
+		showTab$1(TAB$2.BASE);
 		Renderer.render(renderDisplays);
 	};
 	StylingShop.init = function init() {
@@ -485659,12 +487133,12 @@ var init_StylingShop = __esmMin((() => {
 			const bought = _purchase && _purchase.slot ? _slots.indexOf(_purchase.slot) : -1;
 			_purchase = null;
 			if (bought >= 0) removeSlot(bought);
-			UIManager.showMessageBox(DB.getMessage(MSI$1.SUCCESS).replace(/\\n/g, "\n"), "ok");
+			UIManager.showMessageBox(DB.getMessage(MSI$2.SUCCESS).replace(/\\n/g, "\n"), "ok");
 			this.close();
 		} else if (flag === 1 || flag === 2) {
 			_purchase = null;
 			refresh();
-			UIManager.showMessageBox(DB.getMessage(MSI$1.SKILL_FAIL), "ok");
+			UIManager.showMessageBox(DB.getMessage(MSI$2.SKILL_FAIL), "ok");
 		}
 	};
 	/**
@@ -485672,14 +487146,14 @@ var init_StylingShop = __esmMin((() => {
 	*/
 	StylingShop.buy = function buy() {
 		if (!_buyEnabled || _purchase) return;
-		const slot = _visible === TAB$1.FAVORITE ? _slots[_selectedSlot] : null;
-		const source = _visible === TAB$1.FAVORITE ? slot : _tabs[_visible];
+		const slot = _visible === TAB$2.FAVORITE ? _slots[_selectedSlot] : null;
+		const source = _visible === TAB$2.FAVORITE ? slot : _tabs[_visible];
 		const fields = source && styleChange(call, source.info, source.display, _session);
 		if (!fields) return;
 		const purchase = { slot };
 		_purchase = purchase;
 		setBusy(true);
-		_prompt = UIManager.showPromptBox(DB.getMessage(MSI$1.ADJUST_NEW_CHAR_STYLE), "ok", "cancel", () => {
+		_prompt = UIManager.showPromptBox(DB.getMessage(MSI$2.ADJUST_NEW_CHAR_STYLE), "ok", "cancel", () => {
 			if (!this.__active || _purchase !== purchase) return;
 			_prompt = null;
 			setBusy(false);
@@ -485859,13 +487333,13 @@ async function createVm() {
 * @returns {Promise<boolean>} whether the lua is there
 */
 function load$1() {
-	if (_loading && _generation === DB.generation) return _loading;
+	if (_loading && _generation$1 === DB.generation) return _loading;
 	if (_vm) {
 		_vm.global.close();
 		_vm = null;
 	}
 	const generation = DB.generation;
-	_generation = generation;
+	_generation$1 = generation;
 	_loading = (async () => {
 		const vm = await createVm();
 		let ran = 0;
@@ -485886,7 +487360,7 @@ function load$1() {
 				vm.unmountFile(path);
 			}
 		}
-		if (generation !== _generation) {
+		if (generation !== _generation$1) {
 			vm.global.close();
 			return false;
 		}
@@ -485934,7 +487408,7 @@ function lists(sex, job) {
 	const doram = DB.isDoram(job);
 	return TABS.map((tab) => filterTabEntries(readTable(tableName(tab.table, sex), tab.byJob ? job : void 0), tab, doram));
 }
-var FILES, _vm, _loading, _generation, DressRoomLua_default;
+var FILES, _vm, _loading, _generation$1, DressRoomLua_default;
 var init_DressRoomLua = __esmMin((() => {
 	init_Client();
 	init_DBManager();
@@ -485944,7 +487418,7 @@ var init_DressRoomLua = __esmMin((() => {
 	FILES = ["dressroom/dress_f.lub", "dressroom/jobdresslist.lub"];
 	_vm = null;
 	_loading = null;
-	_generation = -1;
+	_generation$1 = -1;
 	DressRoomLua_default = {
 		load: load$1,
 		lists
@@ -487120,7 +488594,7 @@ var init_Roulette = __esmMin((() => {
 */
 function onPCGoldTimerPoint(pkt) {
 	PCGoldTimer_default.setData(pkt);
-	PCGoldTimer_default.append();
+	PCGoldTimer_default.open();
 }
 /**
 * Initialize
@@ -487945,7 +489419,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 	EntryQueueRequest.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$13.REQUEST_JOIN);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$14.REQUEST_JOIN);
 		root.querySelector(".ok").addEventListener("click", () => this.answer(true));
 		root.querySelector(".cancel").addEventListener("click", () => this.answer(false));
 	};
@@ -487955,13 +489429,13 @@ var init_EntryQueueRequest = __esmMin((() => {
 		this._host.style.top = top + "px";
 		const current = queueState.applied;
 		setViewerText(this.getRoot().querySelector(".viewer"), [
-			current ? format$1(MSI$13.START, current.displayName) : "",
-			DB.getMessage(MSI$13.DOYOU_MOVE),
+			current ? format$1(MSI$14.START, current.displayName) : "",
+			DB.getMessage(MSI$14.DOYOU_MOVE),
 			"",
-			DB.getMessage(MSI$13.WARNINGMSG1),
-			DB.getMessage(MSI$13.WARNINGMSG1 + 1),
-			DB.getMessage(MSI$13.WARNINGMSG1 + 2),
-			DB.getMessage(MSI$13.WARNINGMSG1 + 3)
+			DB.getMessage(MSI$14.WARNINGMSG1),
+			DB.getMessage(MSI$14.WARNINGMSG1 + 1),
+			DB.getMessage(MSI$14.WARNINGMSG1 + 2),
+			DB.getMessage(MSI$14.WARNINGMSG1 + 3)
 		]);
 		_start = Date.now();
 		this.tick();
@@ -487977,7 +489451,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 			this.answer(false);
 			return;
 		}
-		this.getRoot().querySelector(".countdown").textContent = format$1(MSI$13.WAITTIME_D, remaining);
+		this.getRoot().querySelector(".countdown").textContent = format$1(MSI$14.WAITTIME_D, remaining);
 	};
 	/**
 	* OK goes to the battle, cancel declines; both close the waiting window too
@@ -488065,7 +489539,7 @@ function onApplyResult(pkt) {
 		setApplied(pkt.name);
 		showStandby();
 		SoundManager.play("se_btg_request.wav");
-		queueNotice(MSI$13.MSG_REQUEST_JOINWAIT, COLOR_QUEUE);
+		queueNotice(MSI$14.MSG_REQUEST_JOINWAIT, COLOR_QUEUE);
 		return;
 	}
 	if (APPLY_ERRORS[pkt.result]) messageBox(APPLY_ERRORS[pkt.result]);
@@ -488097,22 +489571,22 @@ function onStatus(pkt) {
 function onCancelResult(pkt) {
 	switch (pkt.result) {
 		case NOTICE.CANCELLED:
-			messageBox(MSI$13.MSG_CANCEL_JOINWAIT);
+			messageBox(MSI$14.MSG_CANCEL_JOINWAIT);
 			EntryQueueStandby_default.remove();
 			queueState.ready = 0;
 			break;
 		case NOTICE.WRONG_NAME:
-			messageBox(MSI$13.MSG_WRONG_NAME);
+			messageBox(MSI$14.MSG_WRONG_NAME);
 			break;
 		case NOTICE.NOT_RANKED:
-			messageBox(MSI$13.MSG_NOTRANK);
+			messageBox(MSI$14.MSG_NOTRANK);
 			break;
 		case NOTICE.FAIL_CHOICE:
-			messageBox(MSI$13.MSG_FAIL_CHOICE);
+			messageBox(MSI$14.MSG_FAIL_CHOICE);
 			EntryQueueStandby_default.remove();
 			queueState.ready = 0;
 	}
-	queueNotice(MSI$13.MSG_CANCEL_JOIN, COLOR_CANCEL);
+	queueNotice(MSI$14.MSG_CANCEL_JOIN, COLOR_CANCEL);
 	if (!queueState.ready) forgetApplication();
 }
 /**
@@ -488121,8 +489595,8 @@ function onCancelResult(pkt) {
 * @param {object} pkt - PACKET.ZC.REPLY_ACK_ENTRY_QUEUE_ADMISSION
 */
 function onResultNotice(pkt) {
-	if (pkt.result === NOTICE.WRONG_NAME) messageBox(MSI$13.MSG_WRONG_NAME);
-	else if (pkt.result === NOTICE.NOT_RANKED) messageBox(MSI$13.MSG_NOTRANK);
+	if (pkt.result === NOTICE.WRONG_NAME) messageBox(MSI$14.MSG_WRONG_NAME);
+	else if (pkt.result === NOTICE.NOT_RANKED) messageBox(MSI$14.MSG_NOTRANK);
 }
 /**
 * OnReady: the battleground is ready, go now?
@@ -488135,7 +489609,7 @@ function onReady(pkt) {
 		if (EntryQueueRequest_default.__active || queueState.queueName !== pkt.name) return;
 		EntryQueueRequest_default.append();
 		SoundManager.play("se_btg_ready.wav");
-		queueNotice(MSI$13.MSG_DOYOU_JOIN, COLOR_QUEUE);
+		queueNotice(MSI$14.MSG_DOYOU_JOIN, COLOR_QUEUE);
 	});
 }
 /**
@@ -488195,7 +489669,7 @@ function sendCancel() {
 */
 function sendAdmissionReply(accept) {
 	EntryQueueStandby_default.remove();
-	if (accept) ChatBox_default.addText(DB.getMessage(MSI$13.WAIT_PLAYER), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, COLOR_WAIT);
+	if (accept) ChatBox_default.addText(DB.getMessage(MSI$14.WAIT_PLAYER), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, COLOR_WAIT);
 	else queueState.ready = 0;
 	if (!queueState.queueName) return;
 	const pkt = new PACKET.CZ.REPLY_LOBBY_ADMISSION();
@@ -488231,16 +489705,16 @@ var init_EntryQueue = __esmMin((() => {
 	init_EntryQueueData();
 	APPLY_ACCEPT = 1;
 	APPLY_ERRORS = {
-		2: MSI$13.MSG_FULL,
-		3: MSI$13.MSG_UNKNOWN_NAME,
-		4: MSI$13.MSG_UNKNOWN_TYPE,
-		5: MSI$13.MSG_MAXOVER,
-		6: MSI$13.MSG_JOIN_NOTLEVEL,
-		7: MSI$13.MSG_JOIN_OVERLAP,
-		8: MSI$13.MSG_RESTART,
-		9: MSI$13.MSG_JOIN_ONLYBOSS,
-		10: MSI$13.MSG_NOTJOB,
-		15: MSI$13.MSG_BUSY_PARTYMEMBER
+		2: MSI$14.MSG_FULL,
+		3: MSI$14.MSG_UNKNOWN_NAME,
+		4: MSI$14.MSG_UNKNOWN_TYPE,
+		5: MSI$14.MSG_MAXOVER,
+		6: MSI$14.MSG_JOIN_NOTLEVEL,
+		7: MSI$14.MSG_JOIN_OVERLAP,
+		8: MSI$14.MSG_RESTART,
+		9: MSI$14.MSG_JOIN_ONLYBOSS,
+		10: MSI$14.MSG_NOTJOB,
+		15: MSI$14.MSG_BUSY_PARTYMEMBER
 	};
 	NOTICE = {
 		CANCELLED: 1,
@@ -488654,10 +490128,10 @@ function selectUnpurchasedPack(packId) {
 	}
 	const pack = CashEmotionManager.getPack(packId);
 	if (!pack) return;
-	if (pack.endTime) notice(now < pack.endTime ? "EMSG_NOT_YET_SALE_START_TIME" : "EMSG_EMOTION_EXPANTION_FAIL_DATE");
-	else if (pack.startTime > now) notice("EMSG_NOT_YET_SALE_START_TIME");
+	if (pack.endTime) notice$1(now < pack.endTime ? "EMSG_NOT_YET_SALE_START_TIME" : "EMSG_EMOTION_EXPANTION_FAIL_DATE");
+	else if (pack.startTime > now) notice$1("EMSG_NOT_YET_SALE_START_TIME");
 }
-function notice(key) {
+function notice$1(key) {
 	const text = CashEmotionManager.getString(key);
 	if (text) ChatBox_default.addText(text, ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG, "#FF0000");
 }
@@ -488776,7 +490250,7 @@ function textElement(className, text) {
 * @return {number} the content's height
 */
 function drawBasic(content) {
-	const emotions = CashEmotionManager.findBaseEmotions(_lists[TAB.BASIC].filter);
+	const emotions = CashEmotionManager.findBaseEmotions(_lists[TAB$1.BASIC].filter);
 	let bottom = 0;
 	let index = 0;
 	emotions.forEach((emotionId) => {
@@ -488927,7 +490401,7 @@ function fitted(el) {
 * @return {number}
 */
 function drawPacks(content, owned) {
-	const tab = owned ? TAB.PURCHASED : TAB.UNPURCHASED;
+	const tab = owned ? TAB$1.PURCHASED : TAB$1.UNPURCHASED;
 	const filter = _lists[tab].filter;
 	const packs = owned ? CashEmotionManager.sortOwnedPacks(filter) : CashEmotionManager.sortUnownedPacks(filter);
 	let y = 0;
@@ -488948,7 +490422,7 @@ function drawPacks(content, owned) {
 * @return {number}
 */
 function drawSearch(content) {
-	const results = CashEmotionManager.search(_lists[TAB.SEARCH].filter);
+	const results = CashEmotionManager.search(_lists[TAB$1.SEARCH].filter);
 	if (!results.basic.length && !results.owned.length && !results.others.length) return 0;
 	let y = 0;
 	[
@@ -488994,7 +490468,7 @@ function drawSearch(content) {
 	});
 	return y;
 }
-var MSI_EMOTION_LIST, TAB, TAB_FILES, FOLDER, DEFAULT_POSITION, CashEmotionList, _tab, _lists, _position, _bitmaps, _sprites, _lastRegistered, _clickedTile, DOUBLE_CLICK_TIME, _buyPrompt, noop, CashEmotionList_default;
+var MSI_EMOTION_LIST, TAB$1, TAB_FILES, FOLDER, DEFAULT_POSITION, CashEmotionList, _tab, _lists, _position, _bitmaps, _sprites, _lastRegistered, _clickedTile, DOUBLE_CLICK_TIME, _buyPrompt, noop, CashEmotionList_default;
 var init_CashEmotionList = __esmMin((() => {
 	init_Client();
 	init_DBManager();
@@ -489015,17 +490489,17 @@ var init_CashEmotionList = __esmMin((() => {
 	init_CashEmotionList$2();
 	init_CashEmotionList$1();
 	MSI_EMOTION_LIST = 542;
-	TAB = {
+	TAB$1 = {
 		BASIC: 1,
 		PURCHASED: 2,
 		UNPURCHASED: 3,
 		SEARCH: 4
 	};
 	TAB_FILES = {
-		[TAB.BASIC]: "tap_basic",
-		[TAB.PURCHASED]: "tap_bought",
-		[TAB.UNPURCHASED]: "tap_unbought",
-		[TAB.SEARCH]: "tap_search"
+		[TAB$1.BASIC]: "tap_basic",
+		[TAB$1.PURCHASED]: "tap_bought",
+		[TAB$1.UNPURCHASED]: "tap_unbought",
+		[TAB$1.SEARCH]: "tap_search"
 	};
 	FOLDER = "cashemotion/";
 	DEFAULT_POSITION = {
@@ -489035,24 +490509,24 @@ var init_CashEmotionList = __esmMin((() => {
 	CashEmotionList = new GUIComponent("CashEmotionList", CashEmotionList_default$1);
 	CashEmotionList.render = () => CashEmotionList_default$2;
 	CashEmotionList.captureKeyEvents = true;
-	_tab = TAB.BASIC;
+	_tab = TAB$1.BASIC;
 	_lists = {
-		[TAB.BASIC]: {
+		[TAB$1.BASIC]: {
 			filter: null,
 			scroll: 0,
 			height: 0
 		},
-		[TAB.PURCHASED]: {
+		[TAB$1.PURCHASED]: {
 			filter: "",
 			scroll: 0,
 			height: 0
 		},
-		[TAB.UNPURCHASED]: {
+		[TAB$1.UNPURCHASED]: {
 			filter: "",
 			scroll: 0,
 			height: 0
 		},
-		[TAB.SEARCH]: {
+		[TAB$1.SEARCH]: {
 			filter: "",
 			scroll: 0,
 			height: 0
@@ -489111,7 +490585,7 @@ var init_CashEmotionList = __esmMin((() => {
 			list.filter = list.filter === null ? null : "";
 			list.scroll = 0;
 		});
-		this.selectTab(TAB.BASIC);
+		this.selectTab(TAB$1.BASIC);
 	};
 	CashEmotionList.onRemove = function onRemove() {
 		if (this._host) _position = {
@@ -489139,7 +490613,7 @@ var init_CashEmotionList = __esmMin((() => {
 	* @return {boolean}
 	*/
 	CashEmotionList.isSupported = function isSupportedClient() {
-		return isSupported();
+		return isSupported$1();
 	};
 	/**
 	* Open it or close it (Alt+L, the macro window's emotion button). The Lua
@@ -489172,7 +490646,7 @@ var init_CashEmotionList = __esmMin((() => {
 			setBitmap(el, `${FOLDER}${TAB_FILES[el.dataset.tab]}_${selected ? "press" : "normal"}.bmp`);
 		});
 		this.refreshSelection();
-		const basic = tab === TAB.BASIC;
+		const basic = tab === TAB$1.BASIC;
 		const edit = root.querySelector(".search-edit");
 		edit.disabled = basic;
 		if (basic) edit.blur();
@@ -489187,7 +490661,7 @@ var init_CashEmotionList = __esmMin((() => {
 	*/
 	CashEmotionList.refreshSelection = function refreshSelection() {
 		const root = this.getRoot();
-		const packId = _tab === TAB.UNPURCHASED ? CashEmotionManager.selectedPackId : 0;
+		const packId = _tab === TAB$1.UNPURCHASED ? CashEmotionManager.selectedPackId : 0;
 		root.querySelector(".button.buy").style.display = packId > 0 ? "" : "none";
 		this.setPeriod(packId);
 	};
@@ -489221,7 +490695,7 @@ var init_CashEmotionList = __esmMin((() => {
 	*/
 	CashEmotionList.refreshList = function refreshList(tab, filter) {
 		const list = _lists[tab];
-		list.filter = tab === TAB.BASIC ? null : filter || "";
+		list.filter = tab === TAB$1.BASIC ? null : filter || "";
 		list.scroll = 0;
 		if (tab === _tab) this.drawList();
 	};
@@ -489232,9 +490706,9 @@ var init_CashEmotionList = __esmMin((() => {
 		if (!this.__active) return;
 		const text = this.getRoot().querySelector(".search-edit").value;
 		[
-			TAB.PURCHASED,
-			TAB.UNPURCHASED,
-			TAB.SEARCH
+			TAB$1.PURCHASED,
+			TAB$1.UNPURCHASED,
+			TAB$1.SEARCH
 		].forEach((tab) => {
 			_lists[tab].filter = tab === _tab ? text : "";
 			_lists[tab].scroll = 0;
@@ -489249,9 +490723,9 @@ var init_CashEmotionList = __esmMin((() => {
 		if (!this.__active) return;
 		this.getRoot().querySelector(".search-edit").value = "";
 		[
-			TAB.PURCHASED,
-			TAB.UNPURCHASED,
-			TAB.SEARCH
+			TAB$1.PURCHASED,
+			TAB$1.UNPURCHASED,
+			TAB$1.SEARCH
 		].forEach((tab) => {
 			_lists[tab].filter = "";
 			_lists[tab].scroll = 0;
@@ -489268,7 +490742,7 @@ var init_CashEmotionList = __esmMin((() => {
 		const title = CashEmotionManager.getPackTitle(packId);
 		if (title === null) return;
 		if (!this.__active) this.append();
-		this.selectTab(TAB.UNPURCHASED);
+		this.selectTab(TAB$1.UNPURCHASED);
 		this.getRoot().querySelector(".search-edit").value = title;
 		this.refreshCurrentList();
 		this.getRoot().querySelector(".search-edit").value = "";
@@ -489295,7 +490769,7 @@ var init_CashEmotionList = __esmMin((() => {
 		const packId = CashEmotionManager.selectedPackId;
 		if (packId <= 0) return;
 		if (!hasBasicSkill()) {
-			notice("EMSG_EMOTION_EXPANTION_NOT_ENOUGH_BASICSKILL_LEVEL");
+			notice$1("EMSG_EMOTION_EXPANTION_NOT_ENOUGH_BASICSKILL_LEVEL");
 			return;
 		}
 		const price = CashEmotionManager.getPackPrice(packId);
@@ -489303,7 +490777,7 @@ var init_CashEmotionList = __esmMin((() => {
 		const free = price === 0;
 		const item = InventoryController.getItemById ? InventoryController.getItemById(CashEmotionManager.purchaseItemId) : null;
 		if (!free && (!item || item.count < price)) {
-			notice("EMSG_EMOTION_EXPANTION_NOT_ENOUGH_NYANGVINE");
+			notice$1("EMSG_EMOTION_EXPANTION_NOT_ENOUGH_NYANGVINE");
 			return;
 		}
 		const title = CashEmotionManager.getPackTitle(packId);
@@ -489332,16 +490806,16 @@ var init_CashEmotionList = __esmMin((() => {
 		content.textContent = "";
 		let height = 0;
 		switch (_tab) {
-			case TAB.BASIC:
+			case TAB$1.BASIC:
 				height = drawBasic(content);
 				break;
-			case TAB.PURCHASED:
+			case TAB$1.PURCHASED:
 				height = drawPacks(content, true);
 				break;
-			case TAB.UNPURCHASED:
+			case TAB$1.UNPURCHASED:
 				height = drawPacks(content, false);
 				break;
-			case TAB.SEARCH: height = drawSearch(content);
+			case TAB$1.SEARCH: height = drawSearch(content);
 		}
 		_lists[_tab].height = height;
 		content.querySelectorAll("[data-fitted]").forEach((el) => {
@@ -489449,6 +490923,2609 @@ var init_CashEmotionList = __esmMin((() => {
 	};
 	Emoticons_default.cashEmotionWindow = CashEmotionList;
 	CashEmotionList_default = UIManager.addComponent(CashEmotionList);
+}));
+// src/Engine/MapEngine/RuneSystemRequest.js
+/**
+* A client message by its name (msgstringtable.csv rows drift from the ids)
+*
+* @param {string} name
+* @return {string}
+*/
+function message(name) {
+	return DB.getClientMessage(name, MSI$1[name] || 0, "") || "";
+}
+/** UIM_PUSHINTOCHATHISTORY */
+function notice(name, color = RED) {
+	const text = message(name);
+	if (text) ChatBox_default.addText(text, ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG, color);
+}
+/** UIWindowMgr::Confirm with an OK button */
+function confirm(name) {
+	const text = message(name);
+	if (text) UIManager.showMessageBox(text, "ok", null, true);
+}
+/**
+* Whether this client has the rune tablet
+*
+* @return {boolean}
+*/
+function isSupported() {
+	return PacketVerManager_default.value >= MIN_PACKETVER;
+}
+/**
+* Whether this client has the collection rewards
+*
+* @return {boolean}
+*/
+function hasRewards() {
+	return PacketVerManager_default.value >= REWARD_PACKETVER;
+}
+/** LookupClientItem(itemId).quantity: the first stack's */
+function countItem(itemId) {
+	const item = InventoryController.getItemById ? InventoryController.getItemById(itemId) : null;
+	return item ? item.count || 1 : 0;
+}
+/** GetInventoryItemAt(i) for every item: each stack with its inventory index */
+function inventoryStacks() {
+	return (InventoryController.list || []).map((item) => ({
+		itemId: item.ITID,
+		index: item.index,
+		count: item.count || 1
+	}));
+}
+/**
+* CRuneSystemMgr::SendRequest
+*
+* @param {number} id - REQUEST
+* @param {?object} rune - the rune or set, unused for TAG_INFO
+* @param {number} value - the tag for TAG_INFO (-1 the selected one), the step for a reward
+* @return {number} 0 not sent, 1 sent, 4 no such tag
+*/
+function sendRequest(id, rune, value = -1) {
+	const mgr = RuneSystemManager;
+	if (mgr.requestPending) return 0;
+	let pkt;
+	switch (id) {
+		case REQUEST.RUNESET_REWARD:
+			if (!hasRewards()) return 0;
+			pkt = new PACKET.CZ.RUNESET_REQ_REWARD();
+			pkt.tagId = rune.tagId;
+			pkt.runeId = rune.id;
+			pkt.step = value;
+			break;
+		case REQUEST.TAG_INFO: {
+			const tag = mgr.getTag(value);
+			if (!tag) return 4;
+			if (tag.locked) return 0;
+			pkt = new PACKET.CZ.RUNE_REQ_TAG_INFO();
+			pkt.tagId = tag.id;
+			break;
+		}
+		case REQUEST.RUNE_ACTIVATE:
+		case REQUEST.RUNESET_ACTIVATE:
+			if (!mgr.hasRequiredItems(rune.activeType)) return 0;
+			pkt = new (id === REQUEST.RUNE_ACTIVATE ? PACKET.CZ.RUNE_REQ_ACTIVATE : PACKET.CZ.RUNESET_REQ_ACTIVATE)();
+			pkt.tagId = rune.tagId;
+			pkt.runeId = rune.id;
+			mgr.requestPending = true;
+			break;
+		case REQUEST.RUNESET_UPGRADE:
+			if (!mgr.hasRequiredItems(getSetGradeList(rune))) return 0;
+			pkt = new PACKET.CZ.RUNESET_REQ_UPGRADE();
+			pkt.tagId = rune.tagId;
+			pkt.runeId = rune.id;
+			mgr.requestPending = true;
+			break;
+		default: return 1;
+	}
+	Network.sendPacket(pkt);
+	return 1;
+}
+/**
+* CZ_RUNESET_REQ_EQUIP: put a set on, or (no set) take the tag's set off
+*
+* @param {number} tagId
+* @param {number} runeId - 0 to take it off
+*/
+function sendEquip(tagId, runeId) {
+	const pkt = new PACKET.CZ.RUNESET_REQ_EQUIP();
+	pkt.tagId = tagId;
+	pkt.runeId = runeId;
+	Network.sendPacket(pkt);
+}
+/**
+* CZ_RUNE_REQ_DECOMPOSE (UIRune_Decom::SendMsg)
+*
+* @param {object} item - the inventory item
+* @param {number} type - 1 or 2
+*/
+function sendDecompose(item, type) {
+	const pkt = new PACKET.CZ.RUNE_REQ_DECOMPOSE();
+	pkt.itemId = item.ITID;
+	pkt.index = item.index;
+	pkt.type = type;
+	Network.sendPacket(pkt);
+	RuneSystemManager.requestPending = true;
+}
+/**
+* CZ_RUNE_UI_OPEN
+*
+* @param {number} open
+*/
+function sendWindowState(open) {
+	const pkt = new PACKET.CZ.RUNE_UI_OPEN();
+	pkt.open = open;
+	Network.sendPacket(pkt);
+}
+var MIN_PACKETVER, REWARD_PACKETVER, REQUEST, MSI$1, RESULT_MESSAGES, DECOMPOSE_MESSAGES, REWARD_MESSAGES, RED, YELLOW;
+var init_RuneSystemRequest = __esmMin((() => {
+	init_DBManager();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_PacketVerManager();
+	init_UIManager();
+	init_ChatBox();
+	init_Inventory();
+	init_RuneSystemManager();
+	MIN_PACKETVER = 20230802;
+	REWARD_PACKETVER = 20241016;
+	REQUEST = Object.freeze({
+		TAG_INFO: 3019,
+		RUNE_ACTIVATE: 3022,
+		RUNESET_ACTIVATE: 3024,
+		RUNESET_UPGRADE: 3026,
+		RUNESET_EQUIP: 3030,
+		RUNESET_REWARD: 3094
+	});
+	MSI$1 = Object.freeze({
+		MSI_CLOSE: 3045,
+		MSI_RUNESYSTEM_EQUIP_OUT: 4040,
+		MSI_RUNESYSTEM_EQUIP_NOTPUT: 4041,
+		MSI_RUNESYSTEM_RUNESET_TITLE: 4042,
+		MSI_RUNESYSTEM_RUNE_TITLE: 4043,
+		MSI_RUNESYSTEM_RUNE_UPGRADEPER: 4044,
+		MSI_RUNESYSTEM_RUNE_FAILDESC: 4045,
+		MSI_RUNESYSTEM_RUNE_UPGRADEMAXDESC: 4046,
+		MSI_RUNESYSTEM_RUNE_UNACTIVEDESC: 4047,
+		MSI_RUNESYSTEM_RUNE_RUNE_NULL: 4048,
+		MSI_RUNESYSTEM_RUNESET_DESC: 4049,
+		MSI_RUNESYSTEM_TITLE: 4050,
+		MSI_RUNESYSTEM_EQUIP_NOT: 4051,
+		MSI_RUNESYSTEM_EQUIP_PUTERR: 4052,
+		MSI_RUNESYSTEM_DURING_CANNOT_OPEN_RODEX: 4054,
+		MSI_RUNESYSTEM_DURING_CANNOT_OPEN_BANKING: 4055,
+		MSI_RUNESYSTEM_CLOSE_RODEX: 4056,
+		MSI_RUNESYSTEM_CLOSE_BANKING: 4057,
+		MSI_RUNESYSTEM_FAILED_ITEMCREATE: 4064,
+		MSI_DECOM_NUM: 4074,
+		MSI_DECOM_FAIL: 4075,
+		MSI_DECOM_CANNOT_FIND_ITEM: 4076,
+		MSI_DECOM_NOT_ENOUGH_INVENTORY: 4077,
+		MSI_DECOM_HEAVY_INVENTORY: 4078,
+		MSI_DECOM_OVER_ITEM_COUNT: 4079,
+		MSI_DECOM_RUNE_UI_NOT_OPENED: 4080,
+		MSI_DECOM_TABLE_NOT_EXIT: 4081,
+		MSI_DECOM_NOT_ENOUGH_ITEM_COUNT: 4082,
+		MSI_RUNESYSTEM_ALREADY_EXIST: 4084,
+		MSI_RUNESYSTEM_NOT_EXIST: 4085,
+		MSI_RUNESYSTEM_LACK_OF_ITEM: 4086,
+		MSI_RUNESYSTEM_ALREADY_EQUIPED: 4087,
+		MSI_RUNESYSTEM_NOTHING_EQUIPED: 4088,
+		MSI_RUNESYSTEM_INVALID_ID: 4089,
+		MSI_RUNESYSTEM_MAX_LEVEL: 4090,
+		MSI_RUNESYSTEM_INVALID_OWNER: 4091,
+		MSI_RUNESYSTEM_TABLE_NOT_EXIT: 4092,
+		MSI_RUNESYSTEM_DB_LOAD_NOT_YET: 4093,
+		MSI_RUNESYSTEM_INVALID_TABLE_DATA: 4094,
+		MSI_RUNESYSTEM_REWARD_NOTMET: 4199,
+		MSI_RUNESYSTEM_REWARD_COMPLETE: 4200,
+		MSI_RUNESYSTEM_REWARD_EMPTY: 4201,
+		MSI_RUNESYSTEM_REWARD_FAIL: 4202,
+		MSI_RUNESYSTEM_REWARD_TITLE: 4203,
+		MSI_RUNESYSTEM_REWARD_CANNOT_FIND_ITEM: 4210,
+		MSI_RUNESYSTEM_REWARD_MAX_INVENTORY: 4211,
+		MSI_RUNESYSTEM_REWARD_HEAVY_INVENTORY: 4212,
+		MSI_RUNESYSTEM_REWARD_OVER_ITEM_COUNT: 4213,
+		MSI_RUNESYSTEM_REWARD_RUNE_UI_NOT_OPENED: 4214,
+		MSI_RUNESYSTEM_REWARD_TABLE_NOT_EXIT: 4215,
+		MSI_RUNESYSTEM_RUNETITLE: 4239
+	});
+	RESULT_MESSAGES = {
+		1: "MSI_RUNESYSTEM_ALREADY_EXIST",
+		2: "MSI_RUNESYSTEM_NOT_EXIST",
+		3: "MSI_RUNESYSTEM_LACK_OF_ITEM",
+		4: "MSI_RUNESYSTEM_ALREADY_EQUIPED",
+		5: "MSI_RUNESYSTEM_NOTHING_EQUIPED",
+		6: "MSI_RUNESYSTEM_INVALID_ID",
+		7: "MSI_RUNESYSTEM_MAX_LEVEL",
+		8: "MSI_RUNESYSTEM_INVALID_OWNER",
+		10: "MSI_RUNESYSTEM_TABLE_NOT_EXIT",
+		11: "MSI_RUNESYSTEM_DB_LOAD_NOT_YET",
+		12: "MSI_RUNESYSTEM_INVALID_TABLE_DATA",
+		13: "MSI_RUNESYSTEM_INVALID_TABLE_DATA"
+	};
+	DECOMPOSE_MESSAGES = {
+		1: "MSI_DECOM_FAIL",
+		2: "MSI_DECOM_CANNOT_FIND_ITEM",
+		3: "MSI_DECOM_NOT_ENOUGH_INVENTORY",
+		4: "MSI_DECOM_HEAVY_INVENTORY",
+		5: "MSI_DECOM_OVER_ITEM_COUNT",
+		6: "MSI_DECOM_RUNE_UI_NOT_OPENED",
+		7: "MSI_DECOM_TABLE_NOT_EXIT",
+		8: "MSI_DECOM_NOT_ENOUGH_ITEM_COUNT"
+	};
+	REWARD_MESSAGES = {
+		1: "MSI_RUNESYSTEM_REWARD_FAIL",
+		2: "MSI_RUNESYSTEM_REWARD_CANNOT_FIND_ITEM",
+		3: "MSI_RUNESYSTEM_REWARD_MAX_INVENTORY",
+		4: "MSI_RUNESYSTEM_REWARD_HEAVY_INVENTORY",
+		5: "MSI_RUNESYSTEM_REWARD_OVER_ITEM_COUNT",
+		6: "MSI_RUNESYSTEM_REWARD_RUNE_UI_NOT_OPENED",
+		7: "MSI_RUNESYSTEM_REWARD_TABLE_NOT_EXIT"
+	};
+	RED = "#FF0000";
+	YELLOW = "#FFFF64";
+	RuneSystemManager.countItem = countItem;
+	RuneSystemManager.inventoryStacks = inventoryStacks;
+}));
+// src/UI/Components/RuneSystem/RuneSystemDraw.js
+/**
+* Repaint once the bitmaps asked for in this frame arrive
+*
+* @param {function} listener
+* @return {function} to stop listening
+*/
+function onImageLoaded(listener) {
+	_listeners.add(listener);
+	return () => _listeners.delete(listener);
+}
+function notify() {
+	if (_pending) return;
+	_pending = true;
+	requestAnimationFrame(() => {
+		_pending = false;
+		_listeners.forEach((listener) => listener());
+	});
+}
+/**
+* The loaded bitmaps of the current client data: another archive (RuneSystemManager.reset) starts
+* again, and a load still under way fills only its own old entry, never the new cache
+*
+* @return {Map<string, object>}
+*/
+function images() {
+	const generation = RuneSystemManager.generation || 0;
+	if (generation !== _generation) {
+		_generation = generation;
+		_images.clear();
+	}
+	return _images;
+}
+/**
+* A bitmap under the interface folder, null until loaded (or missing)
+*
+* @param {string} path - e.g. 'runesystem/bg_main.bmp'
+* @return {?HTMLImageElement}
+*/
+function image(path) {
+	if (!path) return null;
+	let entry = images().get(path);
+	if (!entry) {
+		entry = {
+			img: null,
+			missing: false
+		};
+		_images.set(path, entry);
+		Client.loadFile(DB.INTERFACE_PATH + path, (data) => {
+			let url = data;
+			if (data instanceof ArrayBuffer) try {
+				const tga = new Targa();
+				tga.load(new Uint8Array(data));
+				url = tga.getDataURL();
+			} catch (_error) {
+				entry.missing = true;
+				return;
+			}
+			const img = new Image();
+			img.onload = () => {
+				entry.img = img;
+				notify();
+			};
+			img.onerror = () => {
+				entry.missing = true;
+				notify();
+			};
+			img.src = url;
+		}, () => {
+			entry.missing = true;
+			notify();
+		});
+	}
+	return entry.img;
+}
+/** Whether a bitmap is known to be missing (ResourceMgr::Exists) */
+function isMissing(path) {
+	const entry = images().get(path);
+	return !!entry && entry.missing;
+}
+/**
+* The icon of an item (CSession::IconPath, identified)
+*
+* @param {number} itemId
+* @return {string}
+*/
+function itemIconPath(itemId) {
+	const info = DB.getItemInfo(itemId);
+	const name = info && info.identifiedResourceName;
+	return name ? "item/" + name + ".bmp" : APPLE_ICON;
+}
+/**
+* The icon of an item, the apple while it is missing
+*
+* @param {number} itemId
+* @return {?HTMLImageElement}
+*/
+function itemIcon(itemId) {
+	const path = itemIconPath(itemId);
+	const img = image(path);
+	if (!img && isMissing(path)) return image(APPLE_ICON);
+	return img;
+}
+/**
+* A COLORREF (0x00BBGGRR) as CSS
+*
+* @param {number} color
+* @return {string}
+*/
+function colorRef(color) {
+	return `rgb(${color & 255},${color >> 8 & 255},${color >> 16 & 255})`;
+}
+/** "Gulim", which an English client draws in Arial */
+function font(size, bold) {
+	return `${bold ? "bold " : ""}${size}px Arial, 'Liberation Sans', Arimo, sans-serif`;
+}
+/**
+* UIWindow::TextWidth
+*
+* @return {number}
+*/
+function textWidth(ctx, text, size, bold = false) {
+	ctx.font = font(size, bold);
+	return Math.round(ctx.measureText(text).width);
+}
+/**
+* UIWindow::DrawTextAt: GDI puts a 12px capital 3px below y
+*/
+function drawText(ctx, x, y, text, size, color, bold = false) {
+	if (!text) return;
+	ctx.font = font(size, bold);
+	ctx.textBaseline = "alphabetic";
+	ctx.fillStyle = colorRef(color);
+	ctx.fillText(text, x, y + Math.round(size * .92) + 1);
+}
+/** UIWindow::DrawBitmap */
+function drawBitmap(ctx, x, y, path) {
+	const img = typeof path === "string" ? image(path) : path;
+	if (img) ctx.drawImage(img, x, y);
+	return img;
+}
+/** UIWindow::FillRegion */
+function fillRegion(ctx, x, y, w, h, color) {
+	ctx.fillStyle = colorRef(color);
+	ctx.fillRect(x, y, w, h);
+}
+/**
+* CDCBitmap::Dim: every colour times (100 - percent) / 100 in the rectangle
+* (in the canvas's own pixels: the transform is a translation)
+*/
+function dim(ctx, x, y, w, h, percent = 55) {
+	const transform = ctx.getTransform();
+	const left = Math.round(x + transform.e);
+	const top = Math.round(y + transform.f);
+	const right = Math.min(ctx.canvas.width, left + w);
+	const bottom = Math.min(ctx.canvas.height, top + h);
+	if (left < 0 || top < 0 || right <= left || bottom <= top) return;
+	const data = ctx.getImageData(left, top, right - left, bottom - top);
+	const factor = Math.fround((100 - percent) * Math.fround(.01));
+	const pixels = data.data;
+	for (let i = 0; i < pixels.length; i += 4) {
+		if (pixels[i + 3] === 0) continue;
+		pixels[i] = Math.trunc(pixels[i] * factor);
+		pixels[i + 1] = Math.trunc(pixels[i + 1] * factor);
+		pixels[i + 2] = Math.trunc(pixels[i + 2] * factor);
+	}
+	ctx.putImageData(data, left, top);
+}
+/**
+* DrawScaledSurface: the image at width / its width, cut to the box
+*/
+function drawScaled(ctx, x, y, boxWidth, boxHeight, img) {
+	if (!img) return;
+	const scale = boxWidth / img.width;
+	ctx.save();
+	ctx.beginPath();
+	ctx.rect(x, y, boxWidth, boxHeight);
+	ctx.clip();
+	ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+	ctx.restore();
+}
+/**
+* Draw a child window: its origin moved and its surface's edges kept
+*/
+function child(ctx, x, y, w, h, paint) {
+	ctx.save();
+	ctx.translate(x, y);
+	ctx.beginPath();
+	ctx.rect(0, 0, w, h);
+	ctx.clip();
+	paint();
+	ctx.restore();
+}
+var RUNE_PATH, APPLE_ICON, _images, _generation, _listeners, _pending;
+var init_RuneSystemDraw = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	init_Targa();
+	init_RuneSystemManager();
+	RUNE_PATH = "runesystem/";
+	APPLE_ICON = "item/»ç°ú.bmp";
+	_images = /* @__PURE__ */ new Map();
+	_generation = 0;
+	_listeners = /* @__PURE__ */ new Set();
+	_pending = false;
+}));
+// src/UI/Components/RuneSystem/RuneSystemList.js
+/**
+* @param {number} x - in its parent
+* @param {number} y
+* @param {number} width
+* @param {number} height
+* @param {number} itemHeight
+* @return {object}
+*/
+function createList(x, y, width, height, itemHeight) {
+	return {
+		x,
+		y,
+		width,
+		height,
+		itemHeight,
+		arrowLength: 6,
+		position: 0,
+		maximum: 0,
+		visible: 0,
+		total: 0,
+		selected: -1
+	};
+}
+/** UIScrollBar::SetRange */
+function setRange(list, maximum, visible, total) {
+	list.maximum = maximum;
+	list.visible = visible;
+	list.total = total;
+	if (list.position > list.maximum) list.position = list.maximum;
+}
+/** UIRuneSetList::ScrollBy, OnWheel */
+function scrollBy(list, delta) {
+	const previous = list.position;
+	list.position = Math.min(Math.max(previous + delta, 0), list.maximum);
+	return list.position !== previous;
+}
+/** UIRuneSetList::Select */
+function select(list, index) {
+	list.position = Math.min(index, list.maximum);
+	list.selected = index;
+}
+/** UIScrollBar::ThumbLength */
+function thumbLength(list) {
+	let length = list.height - 2 * list.arrowLength;
+	if (list.total !== 0) length = Math.trunc(length * list.visible / list.total);
+	return Math.max(2, length);
+}
+/** UIScrollBar::Travel */
+function travel(list) {
+	return list.height - 2 * list.arrowLength - thumbLength(list);
+}
+/** UIScrollBar::ThumbOffset */
+function thumbOffset(list) {
+	return list.maximum ? Math.trunc(travel(list) * list.position / list.maximum) : 0;
+}
+/** UIScrollBar::Part (vertical) */
+function part(list, x, y) {
+	if (list.maximum === 0 || x < 0 || x >= list.width || y < 0 || y >= list.height) return PART.NONE;
+	const arrow = list.arrowLength;
+	const offset = thumbOffset(list);
+	if (y < arrow) return PART.UP;
+	if (y < arrow + offset) return PART.PAGE_UP;
+	if (y < arrow + thumbLength(list) + offset) return PART.THUMB;
+	if (y < list.height - arrow) return PART.PAGE_DOWN;
+	return PART.DOWN;
+}
+/**
+* UIRuneSetList::OnLBtnDown: the row under the point, or -1 off the rows
+* (the scroll bar, the space under the last row)
+*
+* @return {number}
+*/
+function rowAt(list, x, y) {
+	if (y === 0) return -1;
+	if (list.width - 7 > x && list.visible * list.itemHeight > y) return Math.trunc(y / list.itemHeight) + list.position;
+	return -1;
+}
+/**
+* UIRuneSetList::DrawScrollBar
+*
+* @param {CanvasRenderingContext2D} ctx - at the list's origin
+* @param {object} list
+* @param {boolean} drawLine - the line over the list
+*/
+function drawScrollBar(ctx, list, drawLine) {
+	const x = list.width - 7;
+	fillRegion(ctx, x, 0, 7, list.height, 0xdcc4b1);
+	fillRegion(ctx, x + 1, 1, 5, list.height - 2, 0xffffff);
+	if (drawLine) fillRegion(ctx, 0, 0, list.width, 1, 0xd1af9e);
+	if (list.maximum === 0) return;
+	drawBitmap(ctx, x, 1, RUNE_PATH + "scrollbar_arrow_upper.bmp");
+	drawBitmap(ctx, x, list.height - list.arrowLength - 1, RUNE_PATH + "scrollbar_arrow_down.bmp");
+	const top = list.arrowLength + 1 + thumbOffset(list);
+	drawBitmap(ctx, x, top, RUNE_PATH + "scrollBar_up.bmp");
+	const bottom = thumbLength(list) - 5 + top;
+	for (let y = top + 3; y < bottom; y += 3) drawBitmap(ctx, x, y, RUNE_PATH + "scrollBar_m.bmp");
+	drawBitmap(ctx, x, bottom, RUNE_PATH + "scrollBar_down.bmp");
+}
+var PART;
+var init_RuneSystemList = __esmMin((() => {
+	init_RuneSystemDraw();
+	PART = Object.freeze({
+		NONE: -1,
+		UP: 0,
+		PAGE_UP: 1,
+		THUMB: 2,
+		PAGE_DOWN: 3,
+		DOWN: 4
+	});
+}));
+// src/UI/Components/RuneSystem/RuneDecomResult.js
+/** The OK button: centred at 154 */
+function okRect() {
+	const img = image(RUNE_PATH + "bt_ok_nomal.bmp");
+	const w = img ? img.width : 0;
+	const h = img ? img.height : 0;
+	return {
+		x: Math.trunc((WIDTH$1 - w) * .5),
+		y: 154,
+		w,
+		h
+	};
+}
+function overOk(x, y) {
+	const r = okRect();
+	return x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
+}
+function localPoint$1(canvas, event) {
+	const rect = canvas.getBoundingClientRect();
+	return {
+		x: Math.floor(event.clientX - rect.left),
+		y: Math.floor(event.clientY - rect.top)
+	};
+}
+var WIDTH$1, HEIGHT$1, RuneDecomResult, _ctx$1, _itemIds, _counts, _total, _mouse, _pressed, _stopListening$1, RuneDecomResult_default;
+var init_RuneDecomResult = __esmMin((() => {
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_RuneSystemDraw();
+	WIDTH$1 = 240;
+	HEIGHT$1 = 180;
+	RuneDecomResult = new GUIComponent("RuneDecomResult", `
+	:host { top: 0; left: 0; }
+	#RuneDecomResult { position: relative; width: ${WIDTH$1}px; height: ${HEIGHT$1}px; user-select: none; }
+	#RuneDecomResult canvas { position: absolute; left: 0; top: 0; }
+`);
+	RuneDecomResult.render = () => `<div id="RuneDecomResult"><canvas width="${WIDTH$1}" height="${HEIGHT$1}"></canvas></div>`;
+	_ctx$1 = null;
+	_itemIds = new Array(8).fill(0);
+	_counts = new Array(8).fill(0);
+	_total = 0;
+	_mouse = {
+		x: -1,
+		y: -1
+	};
+	_pressed = false;
+	_stopListening$1 = null;
+	RuneDecomResult.init = function init() {
+		const root = this.getRoot();
+		const base = root.querySelector("#RuneDecomResult");
+		const canvas = root.querySelector("canvas");
+		_ctx$1 = canvas.getContext("2d");
+		this.draggable(base);
+		canvas.addEventListener("mousedown", (event) => {
+			const { x, y } = localPoint$1(canvas, event);
+			if (event.button === 0 && overOk(x, y)) {
+				event.stopImmediatePropagation();
+				event.stopPropagation();
+				_pressed = true;
+				this.paint();
+			}
+		}, true);
+		canvas.addEventListener("mouseup", (event) => {
+			const { x, y } = localPoint$1(canvas, event);
+			const ok = _pressed && overOk(x, y);
+			_pressed = false;
+			if (ok) this.close();
+			else this.paint();
+		});
+		canvas.addEventListener("mousemove", (event) => {
+			_mouse = localPoint$1(canvas, event);
+			this.paint();
+		});
+		canvas.addEventListener("mouseleave", () => {
+			_mouse = {
+				x: -1,
+				y: -1
+			};
+			this.paint();
+		});
+	};
+	/**
+	* EnsureWindow(WID_RUNESYSTEM_DECOMRESULTWND) and UM_SETSTATE
+	*
+	* @param {Array<number>} itemIds
+	* @param {Array<number>} counts
+	*/
+	RuneDecomResult.open = function open(itemIds, counts) {
+		_itemIds = itemIds.slice(0, 8);
+		_counts = counts.slice(0, 8);
+		_total = _counts.reduce((sum, count) => sum + count, 0);
+		if (!this.__active) {
+			this.append();
+			const RuneSystem = UIManager.components.RuneSystem;
+			if (RuneSystem && RuneSystem._host) {
+				this._host.style.left = parseInt(RuneSystem._host.style.left, 10) + 478 + "px";
+				this._host.style.top = parseInt(RuneSystem._host.style.top, 10) + 129 + "px";
+			}
+		}
+		this.focus();
+		this.paint();
+	};
+	/** CloseWindow(WID_RUNESYSTEM_DECOMRESULTWND) */
+	RuneDecomResult.close = function close() {
+		if (this.__active) this.remove();
+	};
+	RuneDecomResult.onAppend = function onAppend() {
+		_stopListening$1 = onImageLoaded(() => this.paint());
+	};
+	RuneDecomResult.onRemove = function onRemove() {
+		if (_stopListening$1) {
+			_stopListening$1();
+			_stopListening$1 = null;
+		}
+	};
+	RuneDecomResult.onKeyDown = function onKeyDown(event) {
+		if ((event.which === KEYS.ENTER || event.which === KEYS.ESCAPE) && this.__active) {
+			this.close();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	/** UIRuneSystem_DecomResultWnd::Paint */
+	RuneDecomResult.paint = function paint() {
+		if (!_ctx$1 || !this.__active) return;
+		const ctx = _ctx$1;
+		ctx.clearRect(0, 0, WIDTH$1, HEIGHT$1);
+		drawBitmap(ctx, 0, 0, `${RUNE_PATH}bg_decomResult_${_total > 0 ? 1 : 0}.bmp`);
+		if (_total > 0) for (let row = 0; row < 2; row++) for (let column = 0; column < 4; column++) {
+			const index = row * 4 + column;
+			if (!_itemIds[index]) continue;
+			const x = column * 54 + 19;
+			const y = row * 54 + 77;
+			drawBitmap(ctx, x + 8, y - 35, itemIcon(_itemIds[index]));
+			const count = String(_counts[index]);
+			drawText(ctx, x - Math.trunc(textWidth(ctx, count, 12) * .5) + 19, y, count, 12, 0);
+		}
+		const r = okRect();
+		const hover = overOk(_mouse.x, _mouse.y);
+		const name = _pressed && hover ? "pressed" : hover ? "mouseon" : "nomal";
+		drawBitmap(ctx, r.x, r.y, `${RUNE_PATH}bt_ok_${name}.bmp`);
+	};
+	RuneDecomResult_default = UIManager.addComponent(RuneDecomResult);
+}));
+// src/UI/Components/RuneSystem/RuneSystem.html?raw
+var RuneSystem_default$2;
+var init_RuneSystem$3 = __esmMin((() => {
+	RuneSystem_default$2 = "<div id=\"RuneSystem\">\r\n	<canvas class=\"body\" width=\"910\" height=\"539\"></canvas>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<div class=\"title\"></div>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n			down=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n</div>\r\n";
+}));
+// src/UI/Components/RuneSystem/RuneSystem.css?raw
+var RuneSystem_default$1;
+var init_RuneSystem$2 = __esmMin((() => {
+	RuneSystem_default$1 = "/*\r\n * UIRuneSystemWnd: a 910x539 UIFrameWnd. Its children draw on its surface,\r\n * so the body is one canvas painted as the client's Paint calls do; the\r\n * title bar is the common one.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#RuneSystem {\r\n	position: relative;\r\n	width: 910px;\r\n	height: 539px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#RuneSystem .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 910px;\r\n	height: 539px;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#RuneSystem .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#RuneSystem .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	background-repeat: repeat-x;\r\n}\r\n#RuneSystem .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#RuneSystem .titlebar .left {\r\n	left: 0;\r\n}\r\n#RuneSystem .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#RuneSystem .titlebar .right {\r\n	right: 0;\r\n}\r\n/* sys_base_off drawn at (3, 3); AddCloseButton at (width - 14, 3) */\r\n#RuneSystem .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#RuneSystem .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#RuneSystem .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n";
+}));
+// src/UI/Components/RuneSystem/RuneSystem.js
+/**
+* UM_SET_DISABLE: whether a button may act now, then not for this long
+*
+* @param {number} ms
+* @return {boolean}
+*/
+function setDisable(ms) {
+	const now = Date.now();
+	if (_state.nextTick < now) {
+		_state.nextTick = now + ms;
+		return true;
+	}
+	return false;
+}
+/** UIRuneSetList UM_REFRESH */
+function refreshList(list, count) {
+	if (count > 0 && list.total !== count) {
+		setRange(list, Math.max(count - list.visible, 0), list.visible, count);
+		list.position = 0;
+	}
+}
+/**
+* The windows the rune tablet closes when it opens (UIWindowMgr::EnsureWindow)
+*/
+function closeOtherWindows() {
+	const Rodex = UIManager.components.Rodex;
+	if (Rodex && Rodex.__active && Rodex._host && Rodex._host.style.display !== "none") {
+		["WriteRodex", "ReadRodex"].forEach((name) => {
+			const component = UIManager.components[name];
+			if (component && component.__active) component.remove();
+		});
+		Rodex.toggle();
+		notice("MSI_RUNESYSTEM_CLOSE_RODEX");
+	}
+	const Bank = UIManager.components.Bank;
+	if (Bank && Bank.__active) {
+		Bank.remove();
+		notice("MSI_RUNESYSTEM_CLOSE_BANKING");
+	}
+}
+/** UIRuneSet_Info::RefreshDescription: each set effect's header and lines */
+function refreshDescription() {
+	const info = _state.setInfo;
+	info.lines = [];
+	const set = info.set;
+	if (!set) return;
+	const active = countActiveSlots(set);
+	for (let count = 2; count !== 7; ++count) {
+		const lines = set.descriptions[count - 1];
+		if (!lines.length) continue;
+		const reached = active >= count;
+		addLine(message("MSI_RUNESYSTEM_RUNESET_DESC").replace("%d", count), reached ? 0xff7b00 : 0xb0a29a, true);
+		addLine("", 0, false);
+		lines.forEach((line) => addLine(line, reached ? 0 : 0xb0a29a, false));
+		addLine("", 0, false);
+	}
+	const visible = Math.trunc((info.list.height - 60) / 15);
+	const total = info.lines.length;
+	setRange(info.list, Math.max(total - visible, 0), visible, total);
+	info.list.position = 0;
+}
+/** UIRuneSetinfoList::AddLine: centred */
+function addLine(text, color, bold) {
+	const width = _ctx ? textWidth(_ctx, text, 12, bold) : 0;
+	const x = Math.trunc(Math.max(0, (_state.setInfo.list.width - width) * .5));
+	_state.setInfo.lines.push({
+		text,
+		color,
+		bold,
+		x
+	});
+}
+/** UIRuneSet_Info::Refresh: an inactive set shows only its effects */
+function refreshSetInfo() {
+	const info = _state.setInfo;
+	if (info.set && !info.set.active) info.tab = 0;
+}
+/**
+* What the set page shows (UIRuneSet_Info::Refresh)
+*
+* @return {object}
+*/
+function setView() {
+	const mgr = RuneSystemManager;
+	const info = _state.setInfo;
+	const set = info.set;
+	const view = {
+		activeList: false,
+		activate: false,
+		activateDisabled: true,
+		equip: false,
+		unequip: false,
+		tab: false,
+		gauge: false,
+		gaugeMax: false,
+		gaugeValue: 0,
+		gradeText: false,
+		gradeItems: false,
+		grade: false,
+		gradeDisabled: true,
+		infoList: false,
+		rewards: [],
+		rewardStates: rewardStates(set)
+	};
+	if (!set) return view;
+	if (set.active) {
+		if (set === mgr.curRuneSet) view.unequip = true;
+		else view.equip = true;
+	} else {
+		view.activeList = true;
+		view.activate = true;
+		view.activateDisabled = !mgr.hasRequiredItems(set.activeType);
+	}
+	view.tab = true;
+	if (info.tab === 1) {
+		if (set.reward[0] === 1) {
+			const slots = countSlots(set);
+			for (let i = 0; i < slots && i < 6; i++) view.rewards.push(i);
+			view.rewards.push(6);
+		}
+	} else if (info.tab === 2) {
+		view.gradeText = set.grade < 15;
+		view.gaugeMax = set.grade >= 15;
+		view.gaugeValue = mgr.getGradeValue(set);
+		view.gauge = true;
+		if (set.grade < 15) {
+			view.gradeItems = true;
+			view.grade = true;
+			view.gradeDisabled = isSameRune(mgr.curRuneSet, set) || !mgr.hasRequiredItems(getSetGradeList(set));
+		}
+	} else view.infoList = true;
+	return view;
+}
+/** UIRune_Decom::Reset */
+function decomReset() {
+	Object.assign(_state.decom, {
+		itemId: 0,
+		index: -1,
+		name: "",
+		resource: "",
+		ownedCount: 0,
+		list: null,
+		type: 0,
+		disabled: true,
+		radios: false
+	});
+}
+/**
+* The inventory stack a decomposition row names, if it still holds that item
+*
+* @param {?object} stack - { itemId, index }
+* @return {?object} the inventory item
+*/
+function stackItem(stack) {
+	if (!stack || !stack.itemId) return null;
+	const item = InventoryController.getItemByIndex ? InventoryController.getItemByIndex(stack.index) : null;
+	return item && item.ITID === stack.itemId ? item : null;
+}
+/** The stack's quantity, 0 once it is gone */
+function quantity(stack) {
+	const item = stackItem(stack);
+	return item ? item.count || 1 : 0;
+}
+/** ITEM_INFO::DisplayName, identified */
+function itemName(itemId) {
+	if (!itemId) return "";
+	return DB.getItemName({
+		ITID: itemId,
+		IsIdentified: true
+	});
+}
+/**
+* UIRune_Decom::SetItem: the item's name, its illustration, what it gives
+*
+* @param {?object} stack - the row's { itemId, index }
+*/
+function decomSetItem(stack) {
+	const decom = _state.decom;
+	const itemId = stack ? stack.itemId : 0;
+	const owned = quantity(stack);
+	decom.index = stack ? stack.index : -1;
+	if (decom.itemId !== itemId) {
+		decom.itemId = itemId;
+		decom.name = itemName(itemId);
+		const info = itemId ? DB.getItemInfo(itemId) : null;
+		decom.resource = info && (info.illustResourcesName || info.identifiedResourceName) || "";
+		decom.list = RuneSystemManager.getDecomList(itemId, decom.type);
+	}
+	decom.radios = owned !== 0;
+	decom.ownedCount = owned;
+	if (owned) decomSelectType(decom.type);
+	else decom.disabled = true;
+}
+/**
+* UIRune_Decom::SelectDecomType: one at a time, or thirty at once
+*
+* @param {number} type - 0, 1
+*/
+function decomSelectType(type) {
+	const decom = _state.decom;
+	if (decom.type > 1) return;
+	if (decom.type !== type) {
+		decom.type = type;
+		decom.list = RuneSystemManager.getDecomList(decom.itemId, type);
+	}
+	decom.disabled = decom.type === 1 && RuneSystemManager.getDecomItem(1) > decom.ownedCount;
+}
+/** The decomposed item's illustration: Illust\%s.bmp, else cardbmp\%s.bmp */
+function decomImagePath() {
+	const resource = _state.decom.resource;
+	if (!resource) return "";
+	const illust = "illust/" + resource + ".bmp";
+	image(illust);
+	if (!isMissing(illust)) return illust;
+	const card = "cardbmp/" + resource + ".bmp";
+	image(card);
+	return isMissing(card) ? "" : card;
+}
+/**
+* UIRune_Decom RUNE_BUTTON_DECOMPOSE: room for eight more items and 30% of the weight
+*/
+function decompose() {
+	const decom = _state.decom;
+	RuneDecomResult_default.close();
+	if (RuneSystemManager.requestPending || !setDisable(50) || !decom.ownedCount) return;
+	const entity = SessionStorage_default.Entity || {};
+	if (!RuneSystemManager.decomHasRoom(entity, (InventoryController.list || []).length, EquipmentController.getNumber(), inventoryLimit())) {
+		confirm("MSI_RUNESYSTEM_FAILED_ITEMCREATE");
+		return;
+	}
+	const item = stackItem(decom);
+	if (item) sendDecompose(item, decom.type + 1);
+}
+/** g_session.extraInventorySlots + 100, as the inventory window shows it */
+function inventoryLimit() {
+	const ui = InventoryController.ui;
+	const node = ui && ui.find ? ui.find(".mcnt") : null;
+	const value = node && node.text ? parseInt(node.text(), 10) : NaN;
+	return Number.isFinite(value) && value > 0 ? value : 100;
+}
+/**
+* A UIBitmapButton: four bitmaps, its size the first's
+*/
+function bitmapButton(id, x, y, prefix, disabled, disabledSuffix = "disabled", ext = "bmp") {
+	const names = [
+		"nomal",
+		"mouseon",
+		"pressed",
+		disabledSuffix
+	].map((name) => `${RUNE_PATH}${prefix}_${name}.${ext}`);
+	const img = image(names[0]);
+	return {
+		id,
+		x,
+		y,
+		w: img ? img.width : 0,
+		h: img ? img.height : 0,
+		names,
+		disabled
+	};
+}
+/**
+* The visible buttons, in the order the client adds them (the last on top)
+*
+* @return {Array<object>}
+*/
+function buttons() {
+	const list = [];
+	const tab = _state.tab;
+	if (tab !== TAB.DECOMPOSE) {
+		const tagY = tagListY();
+		const paged = RuneSystemManager.getTagCount() < 9;
+		list.push(bitmapButton(BUTTON.NEXT_PAGE, 267, tagY + 9, "bt_tag_right", paged, "disable"));
+		list.push(bitmapButton(BUTTON.PREV_PAGE, 7, tagY + 9, "bt_tag_left", paged, "disable"));
+	}
+	if (tab === TAB.RUNESET) {
+		const view = setView();
+		const X = PAGE_X;
+		const Y = PAGE_Y;
+		if (view.activate) list.push(bitmapButton(BUTTON.ACTIVATE, 394, 509, "bt_active", view.activateDisabled));
+		if (view.equip) list.push(bitmapButton(BUTTON.EQUIP, 394, 509, "bt_equip", false));
+		if (view.unequip) list.push(bitmapButton(BUTTON.UNEQUIP, 394, 509, "bt_equiptakeoff", false));
+		if (view.grade) list.push(bitmapButton(BUTTON.GRADE, 728, 474, "bt_upgrade", view.gradeDisabled));
+		view.rewards.forEach((index) => {
+			const prefix = index === 6 ? "bt_reward_l" : "bt_reward";
+			const button = bitmapButton(BUTTON.REWARD_1 + index, X + REWARD_X[index], Y + REWARD_Y[index], prefix, false, "disabled", "tga");
+			const reward = view.rewardStates[index];
+			button.reward = reward.state;
+			button.itemId = reward.itemId;
+			button.disabled = reward.state !== REWARD_STATE.CLAIMABLE;
+			button.prefix = prefix;
+			list.push(button);
+		});
+	} else if (tab === TAB.RUNE) {
+		const rune = _state.runeInfo.rune;
+		if (rune && !rune.active) {
+			const disabled = !RuneSystemManager.hasRequiredItems(rune.activeType);
+			list.push(bitmapButton(BUTTON.ACTIVATE, 521, 509, "bt_active", disabled));
+		}
+	} else {
+		list.push(bitmapButton(BUTTON.DECOMPOSE, 541, 510, "bt_decom", _state.decom.disabled));
+		if (_state.decom.radios) {
+			list.push({
+				id: BUTTON.RADIO_1,
+				x: 504,
+				y: 356,
+				w: 104,
+				h: 14,
+				radio: 0
+			});
+			list.push({
+				id: BUTTON.RADIO_2,
+				x: 609,
+				y: 356,
+				w: 104,
+				h: 14,
+				radio: 1
+			});
+		}
+	}
+	return list;
+}
+function inside(x, y, rx, ry, rw, rh) {
+	return x >= rx && y >= ry && x < rx + rw && y < ry + rh;
+}
+function buttonAt(x, y) {
+	const list = buttons();
+	for (let i = list.length - 1; i >= 0; i--) if (inside(x, y, list[i].x, list[i].y, list[i].w, list[i].h)) return list[i];
+	return null;
+}
+/** The tag bar: under the equipped set on the set tab (UM_RUNE_SELECT_TAB) */
+function tagListY() {
+	return _state.tab === TAB.RUNESET ? 126 : 44;
+}
+/**
+* The item boxes (UIRuneSystem_ActiveWnd) shown now, with their item list
+*
+* @return {Array<{x: number, y: number, listId: number}>}
+*/
+function itemBoxes() {
+	const boxes = [];
+	if (_state.tab === TAB.RUNESET) {
+		const set = _state.setInfo.set;
+		const view = setView();
+		if (view.activeList) boxes.push({
+			x: 353,
+			y: 359,
+			w: 230,
+			h: 140,
+			listId: set.activeType
+		});
+		if (view.gradeItems) boxes.push({
+			x: 664,
+			y: 321,
+			w: 230,
+			h: 140,
+			listId: getSetGradeList(set)
+		});
+	} else if (_state.tab === TAB.RUNE) {
+		const rune = _state.runeInfo.rune;
+		if (rune && !rune.active) boxes.push({
+			x: 480,
+			y: 362,
+			w: 234,
+			h: 120,
+			listId: rune.activeType
+		});
+	}
+	return boxes;
+}
+/**
+* UIRuneSystem_ActiveWnd::HitTestItem
+*
+* @return {number} the entry, -1 for none
+*/
+function activeHitTest(listId, x, y) {
+	if (listId === -1 || x < 18 || y < 11 || y > 119) return -1;
+	const column = x - 18 > 0 ? Math.min(Math.trunc((x - 18) / 54), 3) : 0;
+	const index = (y - 11 > 54 ? 4 : 0) + column;
+	return RuneSystemManager.getItemListCount(listId) > index ? index : -1;
+}
+/**
+* A disassembly output slot on the page, as UIRune_Decom::Paint lays them out: four a row,
+* two rows, 54 pixels apart; the slot frame at (x - 1, y - 6), the icon at (x + 7, y)
+*
+* @param {number} index - 0..7
+* @return {{x: number, y: number, w: number, h: number}} the frame, which holds the icon
+*/
+function decomSlotRect(index) {
+	const x = 216 + index % 4 * 54;
+	const y = 375 + Math.trunc(index / 4) * 54;
+	return {
+		x: x - 1,
+		y: y - 6,
+		w: 42,
+		h: 42
+	};
+}
+/**
+* UIRune_Decom::HitTestItem: the slot under the point, the gutters between slots none
+*
+* @return {number} the entry, -1 for none
+*/
+function decomHitTest(list, x, y) {
+	if (!list) return -1;
+	for (let index = 0; index < 8 && index < list.length; index++) {
+		const rect = decomSlotRect(index);
+		if (inside(x, y, rect.x, rect.y, rect.w, rect.h)) return index;
+	}
+	return -1;
+}
+/** The list of the open tab, with the set effects' list on the set page */
+function listAt(x, y) {
+	const list = _state.lists[_state.tab];
+	if (inside(x, y, list.x, list.y, list.width, list.height)) return list;
+	const info = _state.setInfo;
+	if (_state.tab === TAB.RUNESET && setView().infoList) {
+		const il = info.list;
+		if (inside(x, y, PAGE_X + il.x, PAGE_Y + il.y, il.width, il.height)) return il;
+	}
+	return null;
+}
+function listOrigin(list) {
+	return list === _state.setInfo.list ? {
+		x: PAGE_X + list.x,
+		y: PAGE_Y + list.y
+	} : {
+		x: list.x,
+		y: list.y
+	};
+}
+/**
+* Another episode: the set and rune rows and pages were the old episode's, so nothing
+* stays selected (the highlight and the buttons would name different runes)
+*/
+function clearEpisodeSelection() {
+	[_state.lists[0], _state.lists[1]].forEach((list) => {
+		list.selected = -1;
+		list.position = 0;
+	});
+	_state.setInfo.set = null;
+	_state.setInfo.tab = 0;
+	_state.setInfo.lines = [];
+	setRange(_state.setInfo.list, 0, 0, 0);
+	_state.runeInfo.rune = null;
+	if (_state.tab === TAB.RUNESET) refreshDescription();
+}
+/** UIEquipRuneSetWnd::Paint */
+function paintEquipped(ctx) {
+	const set = RuneSystemManager.curRuneSet;
+	if (!set) {
+		drawBitmap(ctx, 0, 0, RUNE_PATH + "bg_runeequip_empty.bmp");
+		return;
+	}
+	drawBitmap(ctx, 0, 0, RUNE_PATH + "bg_runeequip.bmp");
+	set.slots.forEach((rune, index) => {
+		if (!rune) return;
+		const x = index * 40 + 25;
+		const img = drawBitmap(ctx, x, 35, `${RUNE_PATH}rune_icon/${rune.resName}.bmp`);
+		if (img && !rune.active) dim(ctx, x, 35, img.width, img.height);
+	});
+	let titleX = 37;
+	if (set.grade) {
+		const grade = "+" + set.grade;
+		drawText(ctx, 37, 12, grade, 13, 0xfcdde5, true);
+		drawText(ctx, 37, 11, grade, 13, 0xff7e00, true);
+		titleX = set.grade > 9 ? 62 : 55;
+	}
+	titleX += 2;
+	const title = message("MSI_RUNESYSTEM_RUNESET_TITLE").replace("%s", set.name);
+	drawText(ctx, titleX, 12, title, 13, 0xfcdee6, true);
+	drawText(ctx, titleX, 11, title, 13, 8801603, true);
+	drawBitmap(ctx, 9, 6, `${RUNE_PATH}tag/bt_tag_${set.tagId}_equip.bmp`);
+}
+/** UIRuneSystem_tagListWnd::Paint */
+function paintTags(ctx, tagY) {
+	const mgr = RuneSystemManager;
+	drawBitmap(ctx, 0, 0, `${RUNE_PATH}bg_tag${tagY === 44 ? 2 : 1}.bmp`);
+	const selected = mgr.getTag(-1);
+	for (let index = 0; index < 9; index++) {
+		const x = index * 27 + 22;
+		const tag = mgr.getTagByIndex(_state.firstTag + index);
+		if (!tag) {
+			drawBitmap(ctx, x, 4, RUNE_PATH + "tag/bt_tag_bg.bmp");
+			continue;
+		}
+		drawBitmap(ctx, x, 4, `${RUNE_PATH}tag/bt_tag_${tag.id}${selected === tag ? "_1" : "_0"}.bmp`);
+	}
+}
+/** UIRuneSetList::DrawRuneIcon */
+function drawRuneIcon(ctx, x, y, resName, active) {
+	drawBitmap(ctx, x, y, RUNE_PATH + "collection_stroke_small.bmp");
+	const img = drawBitmap(ctx, x + 1, y + 1, `${RUNE_PATH}rune_icon/${resName}.bmp`);
+	if (img && !active) dim(ctx, x + 1, y + 1, img.width, img.height);
+}
+/** UIRuneSetList::Paint */
+function paintSetList(ctx, list) {
+	const mgr = RuneSystemManager;
+	drawBitmap(ctx, 0, 0, RUNE_PATH + "bg_runeset_list.bmp");
+	const tag = mgr.getTag(-1);
+	if (!tag || !tag.locked) {
+		drawBitmap(ctx, 57, 100, RUNE_PATH + "loding.bmp");
+		return;
+	}
+	for (let row = 0; row < 5; row++) {
+		const index = list.position + row;
+		const set = mgr.getCurrentRune(RUNE_TYPE.SET, index);
+		if (!set) continue;
+		const y = row * list.itemHeight + 1;
+		drawBitmap(ctx, 0, y, `${RUNE_PATH}list_runeset_item_${set.active ? 1 : 0}_${index === list.selected ? 1 : 0}.bmp`);
+		set.slots.forEach((rune, slot) => {
+			if (rune) drawRuneIcon(ctx, 40 * slot + 20, y + 25, rune.resName, !!rune.active);
+		});
+		const title = message("MSI_RUNESYSTEM_RUNESET_TITLE").replace("%s", set.name);
+		const titleWidth = textWidth(ctx, title, 12);
+		const grade = set.grade ? "+" + set.grade : "";
+		const gradeWidth = grade ? textWidth(ctx, grade, 12) : 0;
+		let x = Math.trunc((list.width - gradeWidth - titleWidth) * .5);
+		if (grade) {
+			drawText(ctx, x, y + 7, grade, 12, 0xff7e00);
+			x += gradeWidth + 5;
+		}
+		drawText(ctx, x, y + 7, title, 12, 0);
+	}
+	drawScrollBar(ctx, list, true);
+}
+/** UIRuneList::Paint */
+function paintRuneList(ctx, list) {
+	const mgr = RuneSystemManager;
+	drawBitmap(ctx, 0, 0, RUNE_PATH + "bg_rune_list.bmp");
+	for (let row = 0; row < 9; row++) {
+		const index = list.position + row;
+		const rune = mgr.getCurrentRune(RUNE_TYPE.RUNE, index);
+		if (!rune) continue;
+		const y = list.itemHeight * row + 1;
+		const active = rune.active ? 1 : 0;
+		drawBitmap(ctx, 0, y, `${RUNE_PATH}list_rune_item_${active}_${index === list.selected ? 1 : 0}.bmp`);
+		drawRuneIcon(ctx, 18, y + 6, rune.resName, !!active);
+		drawText(ctx, 62, y + 9, message("MSI_RUNESYSTEM_RUNE_TITLE").replace("%s", rune.name), 12, 0);
+	}
+	drawScrollBar(ctx, list, true);
+}
+/** UIDecomlist::Paint */
+function paintDecomList(ctx, list) {
+	const mgr = RuneSystemManager;
+	drawBitmap(ctx, 0, 0, RUNE_PATH + "bg_decom_list.bmp");
+	if (!mgr.ownedDecomItems.length) {
+		drawBitmap(ctx, 56, 175, RUNE_PATH + "decom_empty.bmp");
+		return;
+	}
+	for (let row = 0; row < list.visible; row++) {
+		const index = list.position + row;
+		const stack = mgr.getOwnedDecomStack(index);
+		if (!stack) continue;
+		const itemId = stack.itemId;
+		const y = list.itemHeight * row + 4;
+		drawBitmap(ctx, 0, y, `${RUNE_PATH}list_decom_item_1_${index === list.selected ? 1 : 0}.bmp`);
+		drawBitmap(ctx, 19, y + 5, itemIcon(itemId));
+		drawText(ctx, 57, y + 8, itemName(itemId), 13, 0);
+		drawText(ctx, 58, y + 28, String(quantity(stack)), 13, 0);
+	}
+	drawScrollBar(ctx, list, false);
+}
+/** UIRuneSet_Info::Paint, then its gauge, upgrade title and effects list */
+function paintSetInfo(ctx) {
+	const mgr = RuneSystemManager;
+	const info = _state.setInfo;
+	const set = info.set;
+	if (!set) {
+		drawBitmap(ctx, 0, 0, RUNE_PATH + "bg_main.bmp");
+		drawBitmap(ctx, 244, 183, RUNE_PATH + "bg_runeset.bmp");
+		return;
+	}
+	drawBitmap(ctx, 0, 0, RUNE_PATH + "bg_runeset_center.bmp");
+	const setImage = `${RUNE_PATH}runeset/${set.resName}.bmp`;
+	if (set.active) {
+		drawBitmap(ctx, 118, 191, RUNE_PATH + "bg_runeset.bmp");
+		drawBitmap(ctx, 118, 191, setImage);
+		for (let slot = 0; slot < 6; slot++) {
+			const rune = set.slots[slot];
+			if (!rune) {
+				drawBitmap(ctx, SLOT_X[slot] - 3, SLOT_Y[slot] - 3, RUNE_PATH + "rune_empty.bmp");
+				continue;
+			}
+			drawBitmap(ctx, SLOT_X[slot] - 3, SLOT_Y[slot] - 3, RUNE_PATH + "rune_edge.bmp");
+			const img = image(`${RUNE_PATH}rune/${rune.resName}.bmp`);
+			if (img) {
+				drawScaled(ctx, SLOT_X[slot], SLOT_Y[slot], 90, 120, img);
+				if (!rune.active) dim(ctx, SLOT_X[slot], SLOT_Y[slot], 90, 120);
+			}
+		}
+	} else {
+		drawBitmap(ctx, 118, 149, RUNE_PATH + "bg_runeset.bmp");
+		drawBitmap(ctx, 118, 149, setImage);
+	}
+	if (info.tab === 0) {
+		drawBitmap(ctx, 377, 0, RUNE_PATH + "bg_runeset_desc_title.bmp");
+		drawBitmap(ctx, 377, 450, RUNE_PATH + "bg_runeset_desc_down.bmp");
+	} else if (info.tab === 1) {
+		drawBitmap(ctx, 377, 0, RUNE_PATH + "bg_runeset_reward.bmp");
+		if (set.reward[0] === 1) {
+			const count = Math.min(countSlots(set), 6);
+			for (let index = 1; index <= count; index++) if (set.reward[index]) drawBitmap(ctx, REWARD_ICON_X[index], REWARD_ICON_Y[index], itemIcon(set.reward[index]));
+			const last = set.reward[7] ? DB.getItemInfo(set.reward[7]) : null;
+			if (last && last.identifiedResourceName) drawBitmap(ctx, 392, 225, `collection/${last.identifiedResourceName}.bmp`);
+			const title = message("MSI_RUNESYSTEM_REWARD_TITLE");
+			drawText(ctx, 444, 48, title, 13, 0xfff0e1, true);
+			drawText(ctx, 444, 49, title, 13, 8801603, true);
+		}
+	} else {
+		drawBitmap(ctx, 377, 0, RUNE_PATH + "bg_runeset_upgrade.bmp");
+		let text;
+		if (set.grade < 15) {
+			const fail = Math.fround(mgr.getGradeFailValue(set) * Math.fround(.001));
+			text = message("MSI_RUNESYSTEM_RUNE_FAILDESC").replace("%.2f", fail.toFixed(2)).replace("%%", "%");
+		} else text = message("MSI_RUNESYSTEM_RUNE_UPGRADEMAXDESC");
+		const width = textWidth(ctx, text, 12);
+		drawText(ctx, 501 - Math.trunc(width * .5), 259, text, 12, 0);
+	}
+	const title = message("MSI_RUNESYSTEM_RUNESET_TITLE").replace("%s", set.name);
+	const titleWidth = textWidth(ctx, title, 13, true);
+	let x = Math.trunc(186 - titleWidth * .5);
+	if (set.grade) x += set.grade > 9 ? 13 : 10;
+	drawText(ctx, x, 25, title, 13, 0xfff0e1, true);
+	drawText(ctx, x, 26, title, 13, 8801603, true);
+	if (set.grade) {
+		const grade = "+" + set.grade;
+		const gradeX = x - (set.grade > 9 ? 5 : 0) - 20;
+		drawText(ctx, gradeX, 26, grade, 12, 0xfff0e1, true);
+		drawText(ctx, gradeX, 27, grade, 12, 0xec720f, true);
+	}
+	const view = setView();
+	if (view.tab) child(ctx, 384, 1, 196, 26, () => drawBitmap(ctx, 0, 0, `${RUNE_PATH}runeset_tab_${info.tab}.bmp`));
+	if (view.gauge) child(ctx, 433, 81, 137, 127, () => paintGauge(ctx, view.gaugeMax, view.gaugeValue));
+	if (view.gradeText) {
+		const text = message("MSI_RUNESYSTEM_RUNE_UPGRADEPER");
+		child(ctx, Math.trunc(500 - textWidth(ctx, text, 12) * .5), 130, 137, 127, () => {
+			drawText(ctx, -1, 0, text, 12, 9868950);
+			drawText(ctx, 1, 0, text, 12, 9868950);
+			drawText(ctx, 0, 1, text, 12, 9868950);
+			drawText(ctx, 0, 0, text, 12, 0xffffff);
+		});
+	}
+	if (view.infoList) {
+		const list = info.list;
+		child(ctx, list.x, list.y, list.width, list.height, () => {
+			drawBitmap(ctx, 0, 0, RUNE_PATH + "bg_runeset_desc.bmp");
+			for (let row = 0; row < list.visible; row++) {
+				const line = info.lines[list.position + row];
+				if (line) drawText(ctx, line.x, list.itemHeight * row + 30, line.text, 12, line.color, line.bold);
+			}
+			drawScrollBar(ctx, list, false);
+		});
+	}
+}
+/** UIGage_Circle::Paint: the empty bitmap over the full one, down to the chance */
+function paintGauge(ctx, max, value) {
+	if (max) {
+		drawBitmap(ctx, 0, 0, RUNE_PATH + "gage_max.bmp");
+		return;
+	}
+	drawBitmap(ctx, 0, 0, RUNE_PATH + "gage_full.bmp");
+	const empty = image(RUNE_PATH + "gage_empty.bmp");
+	if (empty) {
+		const height = Math.trunc(Math.fround(1 - Math.fround(value * Math.fround(1e-5))) * empty.height);
+		if (height > 0) ctx.drawImage(empty, 0, 0, empty.width, height, 0, 0, empty.width, height);
+	}
+	const text = Math.fround(value * Math.fround(.001)).toFixed(2) + "%";
+	drawText(ctx, Math.trunc((137 - textWidth(ctx, text, 12)) * .5), 69, text, 12, 0xffffff, true);
+}
+/** UIRune_Info::Paint */
+function paintRuneInfo(ctx) {
+	drawBitmap(ctx, 0, 0, RUNE_PATH + "bg_main.bmp");
+	const rune = _state.runeInfo.rune;
+	if (!rune) return;
+	const img = image(`${RUNE_PATH}rune/${rune.resName}.bmp`);
+	if (rune.active) {
+		drawBitmap(ctx, 225, 134, img);
+		drawBitmap(ctx, 214, 123, RUNE_PATH + "card_stone_frame.bmp");
+	} else {
+		drawBitmap(ctx, 221, 80, RUNE_PATH + "rune_edge_big.bmp");
+		if (img) {
+			drawBitmap(ctx, 225, 84, img);
+			dim(ctx, 225, 84, img.width, img.height);
+		}
+	}
+	const name = message("MSI_RUNESYSTEM_RUNETITLE").replace("%s", rune.name);
+	const x = Math.trunc((627 - textWidth(ctx, name, 13, true)) * .5 + 2);
+	drawText(ctx, x, 25, name, 13, 0xfff0e1, true);
+	drawText(ctx, x - 1, 26, name, 13, 8801603, true);
+}
+/** UIRune_Decom::Paint */
+function paintDecom(ctx) {
+	const decom = _state.decom;
+	drawBitmap(ctx, 0, 0, RUNE_PATH + "bg_main.bmp");
+	drawBitmap(ctx, 221, 142, RUNE_PATH + "rune_edge_big.bmp");
+	const imagePath = decomImagePath();
+	if (!decom.list || !imagePath) return;
+	drawBitmap(ctx, 0, 0, RUNE_PATH + "bg_main.bmp");
+	drawBitmap(ctx, 221, 71, RUNE_PATH + "rune_edge_big.bmp");
+	drawScaled(ctx, 225, 75, 180, 240, image(imagePath));
+	if (decom.name) {
+		const x = Math.trunc((627 - textWidth(ctx, decom.name, 13)) * .5);
+		drawText(ctx, x, 25, decom.name, 13, 0xfff0e1, true);
+		drawText(ctx, x - 1, 26, decom.name, 13, 8801603, true);
+	}
+	drawBitmap(ctx, 200, 329, RUNE_PATH + "bg_radio2.bmp");
+	for (let index = 0; index < 8; index++) {
+		const rect = decomSlotRect(index);
+		const x = rect.x + 1;
+		const y = rect.y + 6;
+		drawBitmap(ctx, rect.x, rect.y, RUNE_PATH + "iconslot_yellow.bmp");
+		const entry = decom.list[index];
+		if (!entry) continue;
+		drawBitmap(ctx, x + 7, y, itemIcon(entry.itemId));
+		const percent = formatDecomPercent(entry.percent);
+		let width = textWidth(ctx, percent, 12);
+		drawText(ctx, x - width + 35, y + 19, percent, 12, 0xfff7e7);
+		drawText(ctx, x - width + 34, y + 18, percent, 12, 8871761);
+		const range = `${entry.minCount} ~ ${entry.maxCount}`;
+		width = textWidth(ctx, range, 12);
+		drawText(ctx, x - Math.trunc(width * .5) + 19, y + 35, range, 11, 8871761);
+	}
+}
+/** UIRuneSystem_ActiveWnd::Paint: each item, red while short of it */
+function paintItemBoxes(ctx) {
+	const mgr = RuneSystemManager;
+	itemBoxes().forEach((box) => {
+		child(ctx, box.x, box.y, box.w, box.h, () => {
+			for (let row = 0; row < 2; row++) for (let column = 0; column < 4; column++) {
+				const x = column * 54 + 18;
+				const y = row * 54 + 11;
+				drawBitmap(ctx, x, y, RUNE_PATH + "iconslot_blue.bmp");
+				const [itemId, need] = mgr.getItemListEntry(box.listId, row * 4 + column);
+				if (!itemId) continue;
+				const owned = mgr.countItem(itemId);
+				const lacking = need > owned;
+				drawBitmap(ctx, x, y, RUNE_PATH + (lacking ? "iconslot_red.bmp" : "iconslot_blue.bmp"));
+				drawBitmap(ctx, x + 8, y + 4, itemIcon(itemId));
+				const text = `${Math.min(owned, need)} / ${need}`;
+				drawText(ctx, Math.trunc(x + 18 - textWidth(ctx, text, 10) * .5), y + 39, text, 10, lacking ? 255 : 8871761);
+			}
+		});
+	});
+}
+/** The buttons: normal, under the mouse, pressed, disabled */
+function paintButtons(ctx) {
+	const { x: mx, y: my } = _state.mouse;
+	buttons().forEach((button) => {
+		const hover = inside(mx, my, button.x, button.y, button.w, button.h);
+		const pressed = _state.pressed === button.id && hover;
+		if (button.radio !== void 0) {
+			paintRadio(ctx, button);
+			return;
+		}
+		let path;
+		if (button.reward !== void 0) {
+			const base = `${RUNE_PATH}${button.prefix}_`;
+			switch (button.reward) {
+				case REWARD_STATE.CLAIMED:
+					path = base + "complete.tga";
+					break;
+				case REWARD_STATE.EMPTY:
+					path = base + "empty.tga";
+					break;
+				case REWARD_STATE.LOCKED:
+					path = base + (hover ? "disabled_mouseon.tga" : "disabled.tga");
+					break;
+				default: path = button.names[pressed ? 2 : hover ? 1 : 0];
+			}
+		} else if (button.disabled) path = button.names[3];
+		else path = button.names[pressed ? 2 : hover ? 1 : 0];
+		drawBitmap(ctx, button.x, button.y, path);
+	});
+}
+/** UIRuneSystem_Decom_RadioBtn::Paint: "Dismantle %d" beside its bullet */
+function paintRadio(ctx, button) {
+	const checked = _state.decom.type === button.radio;
+	const img = image(RUNE_PATH + (checked ? "btn_radio_on.bmp" : "btn_radio_off.bmp"));
+	child(ctx, button.x, button.y, button.w, button.h, () => {
+		if (!img) return;
+		drawBitmap(ctx, 0, Math.trunc((button.h - img.height) * .5), img);
+		const text = message("MSI_DECOM_NUM").replace("%d", RuneSystemManager.getDecomItem(button.radio));
+		drawText(ctx, img.width + 3, Math.trunc((button.h - 14) * .5), text, 12, 0);
+	});
+}
+/**
+* @param {HTMLCanvasElement} canvas
+* @param {MouseEvent} event
+* @return {{x: number, y: number}} the point in the window
+*/
+function localPoint(canvas, event) {
+	const rect = canvas.getBoundingClientRect();
+	return {
+		x: Math.floor(event.clientX - rect.left),
+		y: Math.floor(event.clientY - rect.top)
+	};
+}
+var TAB, BUTTON, SLOT_X, SLOT_Y, REWARD_X, REWARD_Y, REWARD_ICON_X, REWARD_ICON_Y, PAGE_X, PAGE_Y, RuneSystem, _state, _ctx, _stopListening, RuneSystem_default;
+var init_RuneSystem$1 = __esmMin((() => {
+	init_DBManager();
+	init_Renderer();
+	init_SessionStorage();
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_Inventory();
+	init_Equipment();
+	init_ItemInfo();
+	init_ButtonTooltip();
+	init_RuneSystemManager();
+	init_RuneSystemRequest();
+	init_RuneSystemDraw();
+	init_RuneSystemList();
+	init_RuneDecomResult();
+	init_Elements();
+	init_RuneSystem$3();
+	init_RuneSystem$2();
+	TAB = Object.freeze({
+		RUNESET: 0,
+		RUNE: 1,
+		DECOMPOSE: 2
+	});
+	BUTTON = Object.freeze({
+		UNEQUIP: 344,
+		DECOMPOSE: 407,
+		GRADE: 509,
+		ACTIVATE: 572,
+		REWARD_1: 590,
+		REWARD_7: 596,
+		EQUIP: "equip",
+		PREV_PAGE: "prev",
+		NEXT_PAGE: "next",
+		RADIO_1: "radio0",
+		RADIO_2: "radio1"
+	});
+	SLOT_X = [
+		87,
+		201,
+		19,
+		269,
+		87,
+		201
+	];
+	SLOT_Y = [
+		70,
+		70,
+		207,
+		207,
+		344,
+		344
+	];
+	REWARD_X = [
+		398,
+		486,
+		540,
+		540,
+		486,
+		398,
+		377
+	];
+	REWARD_Y = [
+		97,
+		122,
+		197,
+		290,
+		365,
+		391,
+		207
+	];
+	REWARD_ICON_X = [
+		0,
+		417,
+		505,
+		559,
+		559,
+		505,
+		417
+	];
+	REWARD_ICON_Y = [
+		0,
+		116,
+		141,
+		216,
+		309,
+		384,
+		410
+	];
+	PAGE_X = 283;
+	PAGE_Y = 17;
+	RuneSystem = new GUIComponent("RuneSystem", RuneSystem_default$1);
+	RuneSystem.render = () => RuneSystem_default$2;
+	RuneSystem.captureKeyEvents = true;
+	_state = {
+		tab: TAB.RUNESET,
+		lists: [
+			createList(0, 158, 283, 345, 68),
+			createList(0, 76, 283, 427, 47),
+			createList(0, 44, 283, 459, 45)
+		],
+		firstTag: 0,
+		nextTick: 0,
+		setInfo: {
+			set: null,
+			tab: 0,
+			lines: [],
+			list: createList(377, 72, 249, 402, 15)
+		},
+		runeInfo: { rune: null },
+		decom: {
+			itemId: 0,
+			index: -1,
+			name: "",
+			resource: "",
+			ownedCount: 0,
+			list: null,
+			type: 0,
+			disabled: true,
+			radios: false
+		},
+		mouse: {
+			x: -1,
+			y: -1,
+			down: false
+		},
+		pressed: null,
+		drag: null
+	};
+	_ctx = null;
+	_stopListening = null;
+	/**
+	* The window's state, for tests
+	*
+	* @return {object}
+	*/
+	RuneSystem.getState = () => _state;
+	RuneSystem.init = function init() {
+		const root = this.getRoot();
+		const canvas = root.querySelector("canvas");
+		_ctx = canvas.getContext("2d", { willReadFrequently: true });
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelector(".titlebar .title").textContent = message("MSI_RUNESYSTEM_TITLE");
+		const close = root.querySelector(".titlebar .close");
+		close.addEventListener("click", (event) => {
+			event.stopPropagation();
+			this.close();
+		});
+		attachButtonTooltip(close, message("MSI_CLOSE"));
+		canvas.addEventListener("mousedown", (event) => {
+			event.stopPropagation();
+			const { x, y } = localPoint(canvas, event);
+			if (event.button === 0) this.onMouseDown(x, y);
+			else if (event.button === 2) this.onRightDown(x, y);
+		});
+		canvas.addEventListener("dblclick", (event) => {
+			event.stopPropagation();
+			const { x, y } = localPoint(canvas, event);
+			this.onDoubleClick(x, y);
+		});
+		canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+		canvas.addEventListener("mousemove", (event) => {
+			const { x, y } = localPoint(canvas, event);
+			this.onMouseMove(x, y, event);
+		});
+		canvas.addEventListener("mouseleave", () => {
+			_state.mouse.x = -1;
+			_state.mouse.y = -1;
+			hideButtonTooltip();
+			this.paint();
+		});
+		canvas.addEventListener("wheel", (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			const { x, y } = localPoint(canvas, event);
+			this.onWheel(x, y, event.deltaY > 0 ? 1 : -1);
+		}, { passive: false });
+		this._onWindowUp = (event) => {
+			if (event.button !== 0 || !_state.mouse.down) return;
+			const { x, y } = localPoint(canvas, event);
+			this.onMouseUp(x, y);
+		};
+		this._onWindowMove = (event) => {
+			if (_state.drag) {
+				const { x, y } = localPoint(canvas, event);
+				this.onDrag(x, y);
+			}
+		};
+	};
+	/**
+	* EnsureWindow(WID_RUNESYSTEMWND): ask for the selected tag, close the mail
+	* and bank windows, centre the window; the constructor tells the server
+	*/
+	RuneSystem.open = function open() {
+		return RuneSystemManager.load().then((loaded) => {
+			if (!loaded || this.__active) {
+				if (this.__active) this.paint();
+				return;
+			}
+			sendRequest(REQUEST.TAG_INFO, null, -1);
+			closeOtherWindows();
+			this.append();
+			this._host.style.left = Math.max(0, Math.trunc((Renderer.width - 910) * .5)) + "px";
+			this._host.style.top = Math.max(0, Math.trunc((Renderer.height - 539) * .5)) + "px";
+			sendWindowState(1);
+			this.create();
+		});
+	};
+	/**
+	* CloseWindow(WID_RUNESYSTEMWND): the destructor tells the server
+	*/
+	RuneSystem.close = function close() {
+		if (!this.__active) return;
+		this.remove();
+	};
+	RuneSystem.onAppend = function onAppend() {
+		window.addEventListener("mouseup", this._onWindowUp, true);
+		window.addEventListener("mousemove", this._onWindowMove, true);
+		_stopListening = onImageLoaded(() => this.paint());
+	};
+	RuneSystem.onRemove = function onRemove() {
+		window.removeEventListener("mouseup", this._onWindowUp, true);
+		window.removeEventListener("mousemove", this._onWindowMove, true);
+		if (_stopListening) {
+			_stopListening();
+			_stopListening = null;
+		}
+		hideButtonTooltip();
+		RuneDecomResult_default.close();
+		sendWindowState(0);
+	};
+	RuneSystem.onKeyDown = function onKeyDown(event) {
+		if (event.which === KEYS.ESCAPE && this.__active) {
+			if (RuneDecomResult_default.__active) RuneDecomResult_default.close();
+			else this.close();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	/**
+	* Whether the window is open (CGameMode::IsMenuWindowOpen counts it)
+	*
+	* @return {boolean}
+	*/
+	RuneSystem.isOpen = function isOpen() {
+		return !!this.__active;
+	};
+	/**
+	* UIRuneSystemWnd::OnCreate: the lists sized to the selected tag, the first tab
+	*/
+	RuneSystem.create = function create() {
+		const mgr = RuneSystemManager;
+		_state.tab = TAB.RUNESET;
+		_state.firstTag = 0;
+		_state.nextTick = 0;
+		_state.pressed = null;
+		_state.drag = null;
+		_state.lists.forEach((list) => {
+			list.position = 0;
+			list.selected = -1;
+			setRange(list, 0, 0, 0);
+		});
+		_state.setInfo.set = null;
+		_state.setInfo.tab = 0;
+		_state.setInfo.lines = [];
+		setRange(_state.setInfo.list, 0, 0, 0);
+		_state.runeInfo.rune = null;
+		decomReset();
+		let count = mgr.getRuneCount(RUNE_TYPE.SET);
+		setRange(_state.lists[0], Math.max(count - 5, 0), 5, count);
+		count = mgr.getRuneCount(RUNE_TYPE.RUNE);
+		setRange(_state.lists[1], Math.max(count - 9, 0), 9, count);
+		this.selectTab();
+	};
+	/**
+	* UIRuneSystemWnd::SelectTab
+	*/
+	RuneSystem.selectTab = function selectTab() {
+		if (_state.tab === TAB.RUNESET) refreshDescription();
+		else if (_state.tab === TAB.DECOMPOSE) {
+			const count = RuneSystemManager.updateOwnedDecomItems();
+			setRange(_state.lists[2], Math.max(count - 10, 0), 10, count);
+		}
+		this.refresh();
+	};
+	/**
+	* UIRuneSystemWnd UM_REFRESH: the open tab's list and page
+	*/
+	RuneSystem.refresh = function refresh() {
+		if (!this.__active) return;
+		const mgr = RuneSystemManager;
+		switch (_state.tab) {
+			case TAB.RUNESET:
+				refreshSetInfo();
+				refreshList(_state.lists[0], mgr.getRuneCount(RUNE_TYPE.SET));
+				break;
+			case TAB.RUNE:
+				refreshList(_state.lists[1], mgr.getRuneCount(RUNE_TYPE.RUNE));
+				break;
+			case TAB.DECOMPOSE: {
+				const count = mgr.updateOwnedDecomItems();
+				const list = _state.lists[2];
+				if (list.total !== count) {
+					setRange(list, Math.max(count - 10, 0), 10, count);
+					list.selected = -1;
+					list.position = 0;
+					decomReset();
+				} else if (_state.decom.itemId) {
+					const decom = _state.decom;
+					const row = mgr.ownedDecomItems.findIndex((stack) => stack.index === decom.index && stack.itemId === decom.itemId);
+					if (row === -1) {
+						list.selected = -1;
+						decomReset();
+					} else {
+						list.selected = row;
+						decomSetItem(mgr.getOwnedDecomStack(row));
+					}
+				}
+				break;
+			}
+		}
+		this.paint();
+	};
+	/**
+	* UM_SET_PRESSED: no button for this long
+	*
+	* @param {number} ms
+	*/
+	RuneSystem.setPressed = function setPressed(ms) {
+		_state.nextTick = Date.now() + ms;
+	};
+	RuneSystem.onMouseDown = function onMouseDown(x, y) {
+		_state.mouse.down = true;
+		const button = buttonAt(x, y);
+		if (button) {
+			if (button.radio !== void 0) {
+				decomSelectType(button.radio);
+				this.paint();
+				return;
+			}
+			if (!button.disabled || button.reward !== void 0) _state.pressed = button.id;
+			this.paint();
+			return;
+		}
+		if (inside(x, y, 9, 18, 265, 26)) {
+			const index = Math.min(Math.max(Math.trunc((x - 9) / 66), 0), 3);
+			if (index < 3 && index !== _state.tab) {
+				_state.tab = index;
+				RuneDecomResult_default.close();
+				this.selectTab();
+			}
+			return;
+		}
+		if (_state.tab === TAB.RUNESET && inside(x, y, 0, 44, 283, 82)) {
+			this.selectItem(-1);
+			return;
+		}
+		if (_state.tab !== TAB.DECOMPOSE) {
+			if (inside(x, y, 0, tagListY(), 283, 32)) {
+				this.onTagClick(x);
+				return;
+			}
+		}
+		if (_state.tab === TAB.RUNESET && setView().tab && inside(x, y, 667, 18, 196, 26)) {
+			const index = Math.min(Math.max(Math.trunc((x - PAGE_X - 384) / 65), 0), 2);
+			if (index !== _state.setInfo.tab) this.onSetTab(index);
+			return;
+		}
+		const list = listAt(x, y);
+		if (list) {
+			const origin = listOrigin(list);
+			const lx = x - origin.x;
+			const ly = y - origin.y;
+			const row = rowAt(list, lx, ly);
+			if (row >= 0) {
+				list.selected = row;
+				if (list !== _state.setInfo.list) this.selectItem(row);
+				this.paint();
+				return;
+			}
+			this.onScrollBarDown(list, lx, ly);
+		}
+	};
+	/**
+	* UIScrollBar::OnLBtnDown: the arrows a row, the track a page, the thumb dragged
+	*/
+	RuneSystem.onScrollBarDown = function onScrollBarDown(list, x, y) {
+		if (list.maximum === 0 || x < list.width - 7) return;
+		switch (part(list, x, y)) {
+			case PART.UP:
+				scrollBy(list, -1);
+				break;
+			case PART.DOWN:
+				scrollBy(list, 1);
+				break;
+			case PART.PAGE_UP:
+				scrollBy(list, -list.visible);
+				break;
+			case PART.PAGE_DOWN:
+				scrollBy(list, list.visible);
+				break;
+			case PART.THUMB: _state.drag = {
+				list,
+				y,
+				position: list.position
+			};
+		}
+		this.paint();
+	};
+	/** UIScrollBar::OnMouseMove while the thumb is held */
+	RuneSystem.onDrag = function onDrag(x, y) {
+		const { list, position } = _state.drag;
+		const origin = listOrigin(list);
+		const length = travel(list);
+		if (!length) return;
+		const delta = Math.trunc((y - origin.y - _state.drag.y) * (list.maximum + 1) / length);
+		const next = Math.min(Math.max(position + delta, 0), list.maximum);
+		if (next !== list.position) {
+			list.position = next;
+			this.paint();
+		}
+	};
+	RuneSystem.onMouseUp = function onMouseUp(x, y) {
+		_state.mouse.down = false;
+		_state.drag = null;
+		const pressed = _state.pressed;
+		_state.pressed = null;
+		if (pressed === null) return;
+		const button = buttonAt(x, y);
+		if (button && button.id === pressed) {
+			if (button.reward !== void 0) this.onRewardUp(button);
+			else if (!button.disabled) this.command(button.id);
+		}
+		this.paint();
+	};
+	/** UIRuneSetReWard::OnLBtnUp */
+	RuneSystem.onRewardUp = function onRewardUp(button) {
+		switch (button.reward) {
+			case REWARD_STATE.CLAIMABLE:
+				this.command(button.id);
+				break;
+			case REWARD_STATE.CLAIMED:
+				notice("MSI_RUNESYSTEM_REWARD_COMPLETE");
+				break;
+			case REWARD_STATE.EMPTY: notice("MSI_RUNESYSTEM_REWARD_EMPTY");
+		}
+	};
+	/**
+	* UM_COMMAND from a button
+	*
+	* @param {number|string} id
+	*/
+	RuneSystem.command = function command(id) {
+		const set = _state.setInfo.set;
+		switch (id) {
+			case BUTTON.PREV_PAGE:
+				_state.firstTag = Math.max(_state.firstTag - 1, 0);
+				break;
+			case BUTTON.NEXT_PAGE:
+				if (RuneSystemManager.getTagCount() >= _state.firstTag + 1 + 10) _state.firstTag++;
+				break;
+			case BUTTON.ACTIVATE:
+				if (_state.tab === TAB.RUNE) {
+					const rune = _state.runeInfo.rune;
+					if (setDisable(3e3) && rune) sendRequest(REQUEST.RUNE_ACTIVATE, rune);
+				} else if (!set) confirm("MSI_RUNESYSTEM_RUNE_RUNE_NULL");
+				else if (setDisable(100)) sendRequest(REQUEST.RUNESET_ACTIVATE, set);
+				break;
+			case BUTTON.GRADE:
+				if (!set) confirm("MSI_RUNESYSTEM_RUNE_RUNE_NULL");
+				else if (setDisable(100)) sendRequest(REQUEST.RUNESET_UPGRADE, set);
+				break;
+			case BUTTON.EQUIP:
+				if (set && setDisable(1500)) this.equip(set);
+				break;
+			case BUTTON.UNEQUIP:
+				if (setDisable(1500)) this.unequip();
+				break;
+			case BUTTON.DECOMPOSE:
+				decompose();
+				break;
+			default: if (id >= BUTTON.REWARD_1 && id <= BUTTON.REWARD_7 && set) {
+				if (!isRewardStep(set, id - BUTTON.REWARD_1)) notice("MSI_RUNESYSTEM_REWARD_NOTMET");
+				else sendRequest(REQUEST.RUNESET_REWARD, set, id - BUTTON.REWARD_1 + 1);
+			}
+		}
+		this.paint();
+	};
+	/** UIRuneSystemWnd UM_SELECT_ITEM ID_EQUIP: one set at a time */
+	RuneSystem.equip = function equip(set) {
+		if (RuneSystemManager.curRuneSet) confirm("MSI_RUNESYSTEM_EQUIP_PUTERR");
+		else if (!set) confirm("MSI_RUNESYSTEM_EQUIP_NOTPUT");
+		else sendEquip(set.tagId, set.id);
+	};
+	/** UIRuneSystemWnd UM_SELECT_ITEM RUNE_BUTTON_UNEQUIP: asked first */
+	RuneSystem.unequip = function unequip() {
+		const set = RuneSystemManager.curRuneSet;
+		if (!set) {
+			confirm("MSI_RUNESYSTEM_EQUIP_NOT");
+			return;
+		}
+		UIManager.showPromptBox(message("MSI_RUNESYSTEM_EQUIP_OUT"), "ok", "cancel", () => sendEquip(set.tagId, 0), () => {});
+	};
+	/**
+	* UIRuneSystemWnd UM_SELECT_ITEM ID_ITEMS: the row's page (-1: the equipped set)
+	*
+	* @param {number} index
+	*/
+	RuneSystem.selectItem = function selectItem(index) {
+		const mgr = RuneSystemManager;
+		switch (_state.tab) {
+			case TAB.RUNESET: {
+				const set = index === -1 ? mgr.curRuneSet : mgr.getCurrentRune(RUNE_TYPE.SET, index);
+				if (!set) return;
+				_state.setInfo.set = set;
+				refreshDescription();
+				refreshSetInfo();
+				break;
+			}
+			case TAB.RUNE: {
+				const rune = mgr.getCurrentRune(RUNE_TYPE.RUNE, index);
+				if (rune) _state.runeInfo.rune = rune;
+				break;
+			}
+			case TAB.DECOMPOSE: decomSetItem(mgr.getOwnedDecomStack(index));
+		}
+		this.paint();
+	};
+	/**
+	* UIRuneSystem_tagListWnd::OnLBtnDown: select the tag, ask the server for it
+	*
+	* @param {number} x
+	*/
+	RuneSystem.onTagClick = function onTagClick(x) {
+		if (x < 20 || 260 < x) return;
+		const index = Math.trunc((x - 20) / 27);
+		const tag = RuneSystemManager.getTagByIndex(_state.firstTag + index);
+		if (index < 9 && tag) {
+			const previous = RuneSystemManager.selectTag;
+			RuneSystemManager.setSelectTag(tag.id);
+			if (RuneSystemManager.selectTag !== previous) clearEpisodeSelection();
+			sendRequest(REQUEST.TAG_INFO, null, -1);
+			this.refresh();
+		}
+	};
+	/**
+	* UIRuneSet_Info UM_TAB: an inactive set stays on its effects, with a word why
+	*
+	* @param {number} index
+	*/
+	RuneSystem.onSetTab = function onSetTab(index) {
+		const info = _state.setInfo;
+		info.tab = index;
+		if (!info.set) {
+			this.paint();
+			return;
+		}
+		if (!info.set.active) {
+			info.tab = 0;
+			confirm("MSI_RUNESYSTEM_RUNE_UNACTIVEDESC");
+		}
+		refreshSetInfo();
+		this.paint();
+	};
+	RuneSystem.onDoubleClick = function onDoubleClick(x, y) {
+		if (_state.tab === TAB.RUNESET && inside(x, y, 0, 44, 283, 82)) {
+			this.unequip();
+			return;
+		}
+		const set = _state.setInfo.set;
+		if (_state.tab !== TAB.RUNESET || !set) return;
+		const lx = x - PAGE_X;
+		const ly = y - PAGE_Y;
+		let slot = -1;
+		for (let index = lx >= 201 ? 1 : 0; index < 6; index += 2) if (SLOT_X[index] < lx && SLOT_X[index] + 90 > lx && SLOT_Y[index] < ly && SLOT_Y[index] + 120 > ly) {
+			slot = index;
+			break;
+		}
+		if (slot === -1 || !set.slots[slot]) return;
+		const mgr = RuneSystemManager;
+		if (set.tagId !== mgr.selectTag) {
+			mgr.setSelectTag(set.tagId);
+			sendRequest(REQUEST.TAG_INFO, null, -1);
+		}
+		this.selectRune(set.slots[slot].id);
+	};
+	/**
+	* UIRuneSystemWnd UM_RUNE_SELECT_TAB to the rune tab
+	*
+	* @param {number} runeId
+	*/
+	RuneSystem.selectRune = function selectRune(runeId) {
+		_state.tab = TAB.RUNE;
+		this.selectTab();
+		const index = RuneSystemManager.findRuneIndex(-1, RUNE_TYPE.RUNE, runeId);
+		if (index >= 0) {
+			select(_state.lists[1], index);
+			this.selectItem(index);
+		}
+		this.paint();
+	};
+	/** OnRBtnDown: the item's description */
+	RuneSystem.onRightDown = function onRightDown(x, y) {
+		const itemId = this.itemAt(x, y);
+		if (itemId) {
+			const item = {
+				ITID: itemId,
+				IsIdentified: true
+			};
+			if (ItemInfo_default.uid === itemId) {
+				ItemInfo_default.remove();
+				return;
+			}
+			ItemInfo_default.append();
+			ItemInfo_default.uid = itemId;
+			ItemInfo_default.setItem(item);
+		}
+	};
+	/**
+	* The item under the mouse (item boxes, decomposition results, rewards)
+	*
+	* @return {number}
+	*/
+	RuneSystem.itemAt = function itemAt(x, y) {
+		return this.hoverAt(x, y).itemId || 0;
+	};
+	/**
+	* What the mouse is over: a tooltip's text and place, and its item
+	*
+	* @return {{text?: string, x?: number, y?: number, itemId?: number}}
+	*/
+	RuneSystem.hoverAt = function hoverAt(x, y) {
+		const mgr = RuneSystemManager;
+		const button = buttonAt(x, y);
+		if (button) {
+			if (button.reward !== void 0 && button.itemId) {
+				const info = DB.getItemInfo(button.itemId);
+				if (info && info.identifiedDisplayName && info.identifiedDisplayName !== "Unknown Item") return {
+					text: itemName(button.itemId),
+					x: button.x,
+					y: button.y - 10,
+					itemId: button.itemId
+				};
+				return { itemId: button.itemId };
+			}
+			return {};
+		}
+		for (const box of itemBoxes()) if (inside(x, y, box.x, box.y, box.w, box.h)) {
+			const index = activeHitTest(box.listId, x - box.x, y - box.y);
+			if (index < 0) return {};
+			const [itemId] = mgr.getItemListEntry(box.listId, index);
+			if (!itemId) return {};
+			return {
+				text: itemName(itemId),
+				x: box.x + index % 4 * 54 + 14,
+				y: box.y + (index > 3 ? 44 : -10),
+				itemId
+			};
+		}
+		if (_state.tab === TAB.DECOMPOSE) {
+			const list = _state.decom.list;
+			const index = decomHitTest(list, x - PAGE_X, y - PAGE_Y);
+			if (index >= 0) {
+				const itemId = list[index].itemId;
+				return {
+					text: itemName(itemId),
+					x: PAGE_X + index % 4 * 54 + 211,
+					y: PAGE_Y + (index > 3 ? 387 : 333),
+					itemId
+				};
+			}
+			return {};
+		}
+		const tagY = tagListY();
+		if (inside(x, y, 0, tagY, 283, 32)) {
+			if (x < 20 || 260 < x) return {};
+			const index = Math.trunc((x - 20) / 27);
+			const tag = mgr.getTagByIndex(_state.firstTag + index);
+			if (index < 9 && tag && tag.name) return {
+				text: tag.name,
+				x: index * 27 + 19,
+				y: tagY - 18
+			};
+			return {};
+		}
+		if (_state.tab === TAB.RUNESET) {
+			if (inside(x, y, 0, 44, 283, 82)) {
+				const set = mgr.curRuneSet;
+				const lx = x;
+				const ly = y - 44;
+				if (!set) return {};
+				if (lx >= 11 && lx <= 36 && ly >= 8 && ly <= 27) {
+					const tag = mgr.getTag(set.tagId);
+					return tag ? {
+						text: tag.name,
+						x: 6,
+						y: 29
+					} : {};
+				}
+				if (lx < 22 || 259 < lx || ly < 34 || 71 < ly) return {};
+				const column = Math.trunc((lx - 22) / 40);
+				const rune = lx - column * 40 - 22 > 37 ? null : set.slots[column];
+				return rune ? {
+					text: rune.name,
+					x: column * 40 + 21,
+					y: 56
+				} : {};
+			}
+			const list = _state.lists[0];
+			if (inside(x, y, list.x, list.y, list.width, list.height)) {
+				const lx = x - list.x;
+				const ly = y - list.y;
+				if (lx < 19 || lx > 256 || ly < 25 || list.height - 10 < ly) return {};
+				const row = Math.trunc((ly - 1) / list.itemHeight);
+				const cellY = ly - row * list.itemHeight;
+				const column = Math.trunc((lx - 19) / 40);
+				if (cellY < 24 || cellY > 61 || lx - column * 40 - 19 > 37) return {};
+				const set = mgr.getCurrentRune(RUNE_TYPE.SET, list.position + row);
+				const rune = set && set.slots[column];
+				return rune ? {
+					text: rune.name,
+					x: list.x + column * 40 + 17,
+					y: list.y + row * list.itemHeight + 4
+				} : {};
+			}
+			const set = _state.setInfo.set;
+			if (set && set.active) {
+				const lx = x - PAGE_X;
+				const ly = y - PAGE_Y;
+				for (let index = 0; index < set.slots.length; index++) if (SLOT_X[index] < lx && SLOT_X[index] + 90 > lx && SLOT_Y[index] < ly && SLOT_Y[index] + 120 > ly) {
+					const rune = set.slots[index];
+					return rune ? {
+						text: rune.name,
+						x: PAGE_X + SLOT_X[index] - 6,
+						y: PAGE_Y + SLOT_Y[index] - 24
+					} : {};
+				}
+			}
+		}
+		return {};
+	};
+	RuneSystem.onMouseMove = function onMouseMove(x, y, event) {
+		_state.mouse.x = x;
+		_state.mouse.y = y;
+		const hover = this.hoverAt(x, y);
+		if (hover.text) {
+			const rect = event.currentTarget.getBoundingClientRect();
+			showButtonTooltip(hover.text, rect.left + hover.x, rect.top + hover.y);
+		} else hideButtonTooltip();
+		this.paint();
+	};
+	/** UIRuneSetList::OnWheel: a row at a time */
+	RuneSystem.onWheel = function onWheel(x, y, step) {
+		const list = listAt(x, y);
+		if (list && scrollBy(list, step)) this.paint();
+	};
+	RuneSystem.paint = function paint() {
+		if (!_ctx || !this.__active) return;
+		const ctx = _ctx;
+		ctx.setTransform(1, 0, 0, 1, 0, 0);
+		ctx.clearRect(0, 0, 910, 539);
+		drawBitmap(ctx, 0, 16, RUNE_PATH + "bg_left_title.bmp");
+		drawBitmap(ctx, 0, 503, RUNE_PATH + "bg_left_down.bmp");
+		child(ctx, 9, 18, 265, 26, () => drawBitmap(ctx, 0, 0, `${RUNE_PATH}runesystam_tab_${_state.tab}.bmp`));
+		if (_state.tab === TAB.RUNESET) child(ctx, 0, 44, 283, 82, () => paintEquipped(ctx));
+		if (_state.tab !== TAB.DECOMPOSE) {
+			const tagY = tagListY();
+			child(ctx, 0, tagY, 283, 32, () => paintTags(ctx, tagY));
+		}
+		const list = _state.lists[_state.tab];
+		child(ctx, list.x, list.y, list.width, list.height, () => {
+			if (_state.tab === TAB.RUNESET) paintSetList(ctx, list);
+			else if (_state.tab === TAB.RUNE) paintRuneList(ctx, list);
+			else paintDecomList(ctx, list);
+		});
+		child(ctx, PAGE_X, PAGE_Y, 627, 522, () => {
+			if (_state.tab === TAB.RUNESET) paintSetInfo(ctx);
+			else if (_state.tab === TAB.RUNE) paintRuneInfo(ctx);
+			else paintDecom(ctx);
+		});
+		paintItemBoxes(ctx);
+		paintButtons(ctx);
+	};
+	RuneSystem_default = UIManager.addComponent(RuneSystem);
+}));
+// src/Engine/MapEngine/RuneSystemEffects.js
+/** The tablet, for LookupWindow(WID_RUNESYSTEMWND): its top left on the game's canvas while it is open */
+function registerWindow() {
+	if (_registered) return;
+	_registered = true;
+	setEffectWindow(361, () => {
+		if (!RuneSystem_default.__active || !RuneSystem_default._host || !Renderer.canvas) return null;
+		const window = RuneSystem_default._host.getBoundingClientRect();
+		const canvas = Renderer.canvas.getBoundingClientRect();
+		return { geometry: {
+			x: window.left - canvas.left,
+			y: window.top - canvas.top
+		} };
+	});
+}
+/**
+* EffectLists::Spawn on the player, then SetWindowOffset(offset, 1, WID_RUNESYSTEMWND)
+*
+* @param {number} effectId
+* @param {number} x - on the tablet
+* @param {number} y
+*/
+function playWindowEffect(effectId, x, y) {
+	registerWindow();
+	bindRagEffects(EffectManager);
+	const effect = g_effectMgr.Spawn(SessionStorage_default.AID, effectId, 0, 0, 0, 0, -1, 0, 0);
+	if (effect && typeof effect.SetWindowOffset === "function") effect.SetWindowOffset({
+		x,
+		y,
+		z: 0
+	}, 1, 361);
+}
+/** ReceiveRuneRewardPacket: a disassembly went through */
+function playDecomposeEffect() {
+	playWindowEffect(EF.EF_RUNE_BROKEN, 598, 219);
+}
+/**
+* ReceiveRuneGradeResult
+*
+* @param {number} state - GRADE_UPDATE from setRuneGrade
+* @param {number} type - RUNE_TYPE
+*/
+function playGradeEffect(state, type) {
+	if (state === GRADE_UPDATE.GRADE_INCREASED) playWindowEffect(EF.EF_RUNESET_UPGRADE_SUCCESS, 784, 161);
+	else if (state === GRADE_UPDATE.LEVEL_INCREASED) playWindowEffect(EF.EF_RUNESET_UPGRADE_FAIL, 784, 161);
+	else if (type === RUNE_TYPE.SET) playWindowEffect(EF.EF_RUNESET_ACTIVE, 473, 286);
+	else playWindowEffect(EF.EF_RUNE_ACTIVE_FINISH, 598, 271);
+}
+/**
+* ReceiveRuneRewardResult: the step just rewarded (from 1), while the tablet is open
+*
+* @param {number} step
+*/
+function playRewardEffect(step) {
+	const place = REWARD_PLACES[step - 1];
+	if (!place || !RuneSystem_default.__active) return;
+	playWindowEffect(step === REWARD_PLACES.length ? EF.EF_RUNE_SLOT_BIG : EF.EF_RUNE_SLOT_SMALL, place[0], place[1]);
+}
+var REWARD_PLACES, _registered;
+var init_RuneSystemEffects = __esmMin((() => {
+	init_EffectManager();
+	init_Renderer();
+	init_RagEffectEngine();
+	init_CppRuntime();
+	init_RagEffectData();
+	init_SessionStorage();
+	init_RuneSystemManager();
+	init_RuneSystem$1();
+	REWARD_PLACES = [
+		[712, 144],
+		[799, 169],
+		[853, 244],
+		[853, 337],
+		[799, 412],
+		[711, 438],
+		[712, 290]
+	];
+	_registered = false;
+}));
+// src/Engine/MapEngine/RuneSystem.js
+/** CGameMode::HandleRuneResult: the message of a failure; the result back */
+function handleResult(result) {
+	const name = RESULT_MESSAGES[result];
+	if (name) {
+		notice(result === 10 ? "MSI_RUNESYSTEM_DB_LOAD_NOT_YET" : name);
+		confirm(name);
+	}
+	return result;
+}
+/**
+* The equipment attributes window's rune set (SetCurRuneSet's Remove/AddExpansion, RefreshExpansion): the
+* equipped set, its active slots and grade
+*
+* @param {boolean} [refresh] - the active slots changed
+*/
+function syncEquipmentRuneSet(refresh = false) {
+	const mgr = RuneSystemManager;
+	const set = mgr.curRuneSet;
+	EquipmentPropertiesManager.setRuneSet(set ? set.id : 0, set ? mgr.curSlotCount : 0, set ? set.grade : 0, refresh);
+}
+/** The window's UM_REFRESH, then UM_SET_PRESSED 1000 */
+function refreshPressed() {
+	if (RuneSystem_default.__active) {
+		RuneSystem_default.refresh();
+		RuneSystem_default.setPressed(1e3);
+	}
+}
+/**
+* ZC_RUNE_ACTIVATION_LIST (ReceiveRuneActivation)
+*
+* @param {object} pkt
+*/
+function onActivationList(pkt) {
+	RuneSystemManager.load().then(() => {
+		const mgr = RuneSystemManager;
+		pkt.ids.forEach((id) => mgr.setRuneGrade(pkt.tagId, RUNE_TYPE.RUNE, id, 0, 0));
+		const tag = mgr.getTag(pkt.tagId);
+		if (!tag) return;
+		mgr.updateActiveCount(tag, RUNE_TYPE.RUNE);
+		RuneSystem_default.refresh();
+	});
+}
+/**
+* ZC_RUNESET_GRADE_LIST (ReceiveRuneSetGrades): the tag is now known
+*
+* @param {object} pkt
+*/
+function onGradeList(pkt) {
+	RuneSystemManager.load().then(() => {
+		const mgr = RuneSystemManager;
+		pkt.sets.forEach((set) => mgr.setRuneGrade(pkt.tagId, RUNE_TYPE.SET, set.id, set.grade, set.gradeLevel));
+		const tag = mgr.getTag(pkt.tagId);
+		if (!tag) return;
+		mgr.updateActiveCount(tag, RUNE_TYPE.SET);
+		tag.locked = true;
+		if (mgr.curRuneSet && mgr.curRuneSet.tagId === pkt.tagId) syncEquipmentRuneSet();
+		RuneSystem_default.refresh();
+	});
+}
+/**
+* ReceiveRuneGradeResult: a rune or set activated, a set upgraded
+*
+* @param {number} type - RUNE_TYPE
+* @return {function(object)}
+*/
+function onGradeResult(type) {
+	return (pkt) => RuneSystemManager.load().then(() => {
+		const mgr = RuneSystemManager;
+		if (handleResult(pkt.result) === 0) {
+			const previous = mgr.curSlotCount;
+			playGradeEffect(mgr.setRuneGrade(pkt.tagId, type, pkt.runeId, pkt.grade | 0, pkt.gradeLevel | 0), type);
+			const set = mgr.curRuneSet;
+			if (set) {
+				const slots = countActiveSlots(set);
+				if (previous !== slots) mgr.curSlotCount = slots;
+				syncEquipmentRuneSet(previous !== slots);
+			}
+		}
+		mgr.requestPending = false;
+		refreshPressed();
+	});
+}
+/**
+* ApplyRuneSetResultWithRequest: the equipped set, then the tag's state
+*
+* @param {object} pkt
+* @param {boolean} withGrade - ZC_RUNESET_CURRENT_WITH_GRADE
+*/
+function applyCurrent(pkt, withGrade) {
+	return RuneSystemManager.load().then(() => {
+		const mgr = RuneSystemManager;
+		if (withGrade) mgr.curRuneSet = null;
+		if (handleResult(pkt.result) === 0) {
+			mgr.setCurRuneSet(pkt.tagId, pkt.runeId, withGrade ? pkt.grade : -1, withGrade ? pkt.gradeLevel : -1);
+			syncEquipmentRuneSet();
+		}
+		sendRequest(REQUEST.TAG_INFO, null, pkt.tagId);
+		RuneSystem_default.refresh();
+	});
+}
+/**
+* ZC_RUNESET_EQUIP_RESULT (ApplyRuneSetResult)
+*
+* @param {object} pkt
+*/
+function onEquipResult(pkt) {
+	return RuneSystemManager.load().then(() => {
+		if (handleResult(pkt.result) === 0) {
+			RuneSystemManager.setCurRuneSet(pkt.tagId, pkt.runeId, -1, -1);
+			syncEquipmentRuneSet();
+		}
+		RuneSystem_default.refresh();
+	});
+}
+/**
+* ZC_RUNE_DECOMPOSE_RESULT (ReceiveRuneRewardPacket)
+*
+* @param {object} pkt
+*/
+function onDecomposeResult(pkt) {
+	if (pkt.result === 0) {
+		playDecomposeEffect();
+		RuneSystem_default.refresh();
+		RuneDecomResult_default.open(pkt.itemIds, pkt.counts);
+	} else if (DECOMPOSE_MESSAGES[pkt.result]) {
+		notice(DECOMPOSE_MESSAGES[pkt.result]);
+		if (pkt.result !== 1) confirm(DECOMPOSE_MESSAGES[pkt.result]);
+	}
+	RuneSystemManager.requestPending = false;
+	refreshPressed();
+}
+/**
+* ZC_RUNE_UI_TOGGLE (ToggleWindow169)
+*
+* @param {object} pkt
+*/
+function onToggle(pkt) {
+	if (pkt.open) RuneSystem_default.open();
+	else RuneSystem_default.close();
+}
+/**
+* ZC_RUNE_UI_OPEN_REQUEST (RequestWindow169): the client asks back with CZ_RUNE_UI_OPEN 0
+*
+* @param {object} pkt
+*/
+function onOpenRequest(pkt) {
+	if (pkt.open) {
+		if (!RuneSystem_default.__active) sendWindowState(0);
+	} else RuneSystem_default.close();
+}
+/**
+* ZC_RUNESET_REWARD_STEPS (ReceiveRuneRewardSteps)
+*
+* @param {object} pkt
+*/
+function onRewardSteps(pkt) {
+	return RuneSystemManager.load().then(() => {
+		pkt.steps.forEach((entry) => RuneSystemManager.setRewardStep(pkt.tagId, entry.id, entry.step));
+		RuneSystem_default.refresh();
+	});
+}
+/**
+* ZC_RUNESET_REWARD_RESULT (ReceiveRuneRewardResult)
+*
+* @param {object} pkt
+*/
+function onRewardResult(pkt) {
+	if (pkt.result === 0) return RuneSystemManager.load().then(() => {
+		RuneSystemManager.setRewardStep(pkt.tagId, pkt.runeId, pkt.step);
+		RuneSystem_default.refresh();
+		playRewardEffect(pkt.step);
+	});
+	if (REWARD_MESSAGES[pkt.result]) notice(REWARD_MESSAGES[pkt.result], YELLOW);
+	return Promise.resolve();
+}
+/**
+* A handler that runs only while the current server's client version has the feature:
+* the map engine hooks once per page, and another server can have another version
+*
+* @param {function(): boolean} supported
+* @param {function(object)} handler
+* @return {function(object)}
+*/
+function when(supported, handler) {
+	return (pkt) => supported() ? handler(pkt) : void 0;
+}
+/**
+* Hook the packets, whatever the first server's version: each checks the current one
+*/
+function RuneSystemEngine() {
+	const hook = (packet, handler) => Network.hookPacket(packet, when(isSupported, handler));
+	hook(PACKET.ZC.RUNE_ACTIVATION_LIST, onActivationList);
+	hook(PACKET.ZC.RUNESET_GRADE_LIST, onGradeList);
+	hook(PACKET.ZC.RUNE_ACTIVATE_RESULT, onRuneActivateResult);
+	hook(PACKET.ZC.RUNESET_ACTIVATE_RESULT, onRuneSetResult);
+	hook(PACKET.ZC.RUNESET_UPGRADE_RESULT, onRuneSetResult);
+	hook(PACKET.ZC.RUNESET_CURRENT, onCurrent);
+	hook(PACKET.ZC.RUNESET_CURRENT_WITH_GRADE, onCurrentWithGrade);
+	hook(PACKET.ZC.RUNESET_EQUIP_RESULT, onEquipResult);
+	hook(PACKET.ZC.RUNE_DECOMPOSE_RESULT, onDecomposeResult);
+	hook(PACKET.ZC.RUNE_UI_TOGGLE, onToggle);
+	hook(PACKET.ZC.RUNE_UI_OPEN_REQUEST, onOpenRequest);
+	Network.hookPacket(PACKET.ZC.RUNESET_REWARD_STEPS, when(hasRewards, onRewardSteps));
+	Network.hookPacket(PACKET.ZC.RUNESET_REWARD_RESULT, when(hasRewards, onRewardResult));
+}
+var onRuneActivateResult, onRuneSetResult, onCurrent, onCurrentWithGrade;
+var init_RuneSystem = __esmMin((() => {
+	init_NetworkManager();
+	init_PacketStructure();
+	init_RuneSystemManager();
+	init_RuneSystem$1();
+	init_RuneDecomResult();
+	init_EquipmentPropertiesManager();
+	init_RuneSystemEffects();
+	init_RuneSystemRequest();
+	onRuneActivateResult = onGradeResult(RUNE_TYPE.RUNE);
+	onRuneSetResult = onGradeResult(RUNE_TYPE.SET);
+	onCurrent = (pkt) => applyCurrent(pkt, false);
+	onCurrentWithGrade = (pkt) => applyCurrent(pkt, true);
 }));
 // src/Engine/MapEngine.js
 /**
@@ -489621,6 +493698,9 @@ function onMapChange(pkt) {
 	onEmotionShown();
 	Battleground_default.onMapChange();
 	SessionStorage_default.mapState.partyRestricted = false;
+	SessionStorage_default.mapState.isPKZone = false;
+	SessionStorage_default.mapState.isSiegeMode = false;
+	SessionStorage_default.mapState.isEventPVPMode = false;
 	MapRenderer.onLoad = () => {
 		SessionStorage_default.Entity.set({
 			PosDir: [
@@ -489728,7 +493808,7 @@ function onMapChange(pkt) {
 		Roulette_default.append();
 		onMapStart();
 		if (Configs.get("enableAchievements") && PacketVerManager_default.value >= 20150513 && hasTracked()) AchievementTracing_default.open();
-		if (SessionStorage_default.PCGoldTimer) PCGoldTimer_default.append();
+		PCGoldTimer_default.open();
 		WinStatsController.append();
 		Controller$3.append();
 		MemorialDungeon_default.onMapLoaded();
@@ -489837,6 +493917,7 @@ function onExitSuccess() {
 	GuildEngine.guild_id = 0;
 	cleanGameUI();
 	SessionStorage_default.Achievement = null;
+	SessionStorage_default.PCGoldTimer = null;
 	clearTracked();
 	Mouse.intersect = false;
 	UIManager.removeComponents();
@@ -489880,6 +493961,7 @@ function onRestartAnswer(pkt) {
 	else {
 		GuildEngine.guild_id = 0;
 		SessionStorage_default.Achievement = null;
+		SessionStorage_default.PCGoldTimer = null;
 		clearTracked();
 		Mouse.intersect = false;
 		onRestart();
@@ -490265,6 +494347,9 @@ var init_MapEngine = __esmMin((() => {
 	init_Achievement();
 	init_CashEmotion();
 	init_CashEmotionList();
+	init_RuneSystem();
+	init_RuneSystemManager();
+	init_RuneSystem$1();
 	init_MovementController();
 	init_ChatRoom$1();
 	init_AgencyJoinRequest();
@@ -490296,6 +494381,7 @@ var init_MapEngine = __esmMin((() => {
 			const forceAddress = Configs.get("forceUseAddress");
 			const server_info = Configs.getServer();
 			const current_ip = forceAddress ? server_info.address : typeof ip === "string" ? ip : Network.utils.longToIP(ip);
+			if (isSupported()) RuneSystemManager.load().then(() => RuneSystemManager.resetState());
 			Network.connect(current_ip, port, (success) => {
 				MapRenderer.currentMap = "";
 				if (!success) {
@@ -490352,7 +494438,7 @@ var init_MapEngine = __esmMin((() => {
 				MapControl.onRequestWalk = onRequestWalk;
 				MapControl.onRequestStopWalk = onRequestStopWalk;
 				MapControl.onRequestDropItem = onDropItem;
-				MovementController_default.setMenuWindowCheck(() => LaphineSys_default.__loaded && LaphineSys_default.__active && LaphineSys_default.ui.is(":visible") || LaphineUpg_default.__loaded && LaphineUpg_default.__active && LaphineUpg_default.ui.is(":visible") || ItemReform_default.__loaded && ItemReform_default.__active && ItemReform_default.ui.is(":visible"));
+				MovementController_default.setMenuWindowCheck(() => LaphineSys_default.__loaded && LaphineSys_default.__active && LaphineSys_default.ui.is(":visible") || LaphineUpg_default.__loaded && LaphineUpg_default.__active && LaphineUpg_default.ui.is(":visible") || ItemReform_default.__loaded && ItemReform_default.__active && ItemReform_default.ui.is(":visible") || RuneSystem_default.isOpen());
 				Network.hookPacket(PACKET.ZC.AID, onReceiveAccountID);
 				Network.hookPacket(PACKET.ZC.ACCEPT_ENTER, onConnectionAccepted$2);
 				Network.hookPacket(PACKET.ZC.ACCEPT_ENTER2, onConnectionAccepted$2);
@@ -490412,6 +494498,7 @@ var init_MapEngine = __esmMin((() => {
 				CameraInfoEngine();
 				MainEngine$2();
 				CashEmotionEngine();
+				RuneSystemEngine();
 				if (Configs.get("enableCashShop")) MainEngine$1();
 				if (Configs.get("enableAchievements") && PacketVerManager_default.value >= 20150513) MainEngine();
 				if (Configs.get("enableBank")) BankEngine.init();
@@ -491018,6 +495105,7 @@ function createCharSelect(config) {
 	let shouldRunBackgroundChange = false;
 	let countdownInterval;
 	let _bgInterval = null;
+	let _isSettingInfo = false;
 	const render = gridLayout ? renderGrid : renderPaginated;
 	const moveCursorTo = gridLayout ? moveCursorToGrid : moveCursorToPaginated;
 	/**
@@ -491175,7 +495263,12 @@ function createCharSelect(config) {
 			Component.clearAllSlots();
 			_maxSlots = Math.floor(pkt.TotalSlotNum + pkt.PremiumStartSlot || 15);
 			_sex = pkt.sex;
-			if (pkt.charInfo) for (let i = 0, count = pkt.charInfo.length; i < count; ++i) Component.addCharacter(pkt.charInfo[i]);
+			_isSettingInfo = true;
+			try {
+				if (pkt.charInfo) for (let i = 0, count = pkt.charInfo.length; i < count; ++i) Component.addCharacter(pkt.charInfo[i]);
+			} finally {
+				_isSettingInfo = false;
+			}
 			moveCursorTo(_index);
 			return;
 		}
@@ -491185,9 +495278,14 @@ function createCharSelect(config) {
 		_slots.length = 0;
 		_entitySlots.length = 0;
 		_list.length = 0;
-		if (pkt.charInfo) for (let i = 0, count = pkt.charInfo.length; i < count; ++i) {
-			Component.addCharacter(pkt.charInfo[i]);
-			_maxSlots = Math.max(_maxSlots, Math.floor(pkt.charInfo[i].CharNum / 3 + 1) * 3);
+		_isSettingInfo = true;
+		try {
+			if (pkt.charInfo) for (let i = 0, count = pkt.charInfo.length; i < count; ++i) {
+				Component.addCharacter(pkt.charInfo[i]);
+				_maxSlots = Math.max(_maxSlots, Math.floor(pkt.charInfo[i].CharNum / 3 + 1) * 3);
+			}
+		} finally {
+			_isSettingInfo = false;
 		}
 		root.querySelector(".slotinfo .number").textContent = `${_list.length} / ${_maxSlots}`;
 		if (!pageBalls) root.querySelector(".pageinfo .count").textContent = _maxSlots / 3;
@@ -491307,7 +495405,14 @@ function createCharSelect(config) {
 			_entitySlots[character.CharNum].set(character);
 			_entitySlots[character.CharNum].effectState = 0;
 			_entitySlots[character.CharNum].hideShadow = true;
+			_entitySlots[character.CharNum].setAction({
+				action: character.DeleteDate ? _entitySlots[character.CharNum].ACTION.SIT : _entitySlots[character.CharNum].ACTION.IDLE,
+				frame: 0,
+				play: true,
+				repeat: true
+			});
 			Component.updateCharSlot(character.CharNum);
+			if (!_isSettingInfo && Component.__active && character.CharNum === _index) moveCursorTo(_index);
 			return;
 		}
 		if (deleteReservation && character.DeleteDate) {
@@ -491331,12 +495436,36 @@ function createCharSelect(config) {
 					countdown.style.display = "block";
 				}
 				entity.setAction({
-					action: entity.ACTION.SIT,
+					action: Math.floor(Date.now() / 1e3) > _slots[character.CharNum].DeleteDate ? entity.ACTION.DIE : entity.ACTION.SIT,
+					frame: 0,
+					play: true,
+					repeat: true
+				});
+			} else {
+				const entity = _entitySlots[character.CharNum];
+				const deleteDate = _slots[character.CharNum].DeleteDate;
+				entity.setAction({
+					action: deleteDate ? Math.floor(Date.now() / 1e3) > deleteDate ? entity.ACTION.DIE : entity.ACTION.SIT : entity.ACTION.IDLE,
 					frame: 0,
 					play: true,
 					repeat: true
 				});
 			}
+		} else {
+			const entity = _entitySlots[character.CharNum];
+			entity.setAction({
+				action: entity.ACTION.IDLE,
+				frame: 0,
+				play: true,
+				repeat: true
+			});
+		}
+		_maxSlots = Math.max(_maxSlots, Math.floor(character.CharNum / 3 + 1) * 3);
+		if (!_isSettingInfo && Component.__active) {
+			const root = Component.getRoot();
+			root.querySelector(".slotinfo .number").textContent = `${_list.length} / ${_maxSlots}`;
+			if (!pageBalls) root.querySelector(".pageinfo .count").textContent = _maxSlots / 3;
+			if (character.CharNum === _index || Math.floor(_index / 3) === Math.floor(character.CharNum / 3)) moveCursorTo(_index);
 		}
 	};
 	/**
@@ -491502,7 +495631,12 @@ function createCharSelect(config) {
 	function requestdelete(index, timer) {
 		const root = Component.getRoot();
 		if (gridLayout) {
-			_entitySlots[index].action = 2;
+			_entitySlots[index].setAction({
+				action: _entitySlots[index].ACTION.SIT,
+				frame: 0,
+				play: true,
+				repeat: true
+			});
 			const countdown = root.querySelector(`.timedelete.slot${index}`);
 			if (countdown) {
 				countdown.dataset.duration = timer;
@@ -491531,7 +495665,12 @@ function createCharSelect(config) {
 				action = entity.ACTION.SIT;
 			}
 		}
-		entity.action = action;
+		entity.setAction({
+			action,
+			frame: 0,
+			play: true,
+			repeat: true
+		});
 		root.querySelector(".delete").style.display = "none";
 		root.querySelector(".canceldelete").style.display = "block";
 		if (Math.floor(Date.now() / 1e3) > timer) root.querySelector(".finaldelete").style.display = "block";
@@ -491546,7 +495685,12 @@ function createCharSelect(config) {
 			const root = Component.getRoot();
 			_slots[_index].DeleteDate = 0;
 			if (gridLayout) {
-				_entitySlots[_index].action = 0;
+				_entitySlots[_index].setAction({
+					action: _entitySlots[_index].ACTION.IDLE,
+					frame: 0,
+					play: true,
+					repeat: true
+				});
 				render();
 				const countdown = root.querySelector(`.timedelete.slot${_index}`);
 				if (countdown) {
@@ -491560,7 +495704,12 @@ function createCharSelect(config) {
 				Component.onCancelDeleteRequest(_slots[_index].GID);
 				return;
 			}
-			_entitySlots[_index].action = _entitySlots[_index].ACTION.READYFIGHT;
+			_entitySlots[_index].setAction({
+				action: _entitySlots[_index].ACTION.IDLE,
+				frame: 0,
+				play: true,
+				repeat: true
+			});
 			render();
 			const countdown = root.querySelector(`.timedelete.slot${_index % 3 + 1}`);
 			countdown.dataset.datetime = 0;
@@ -491621,9 +495770,9 @@ function createCharSelect(config) {
 		let info = _slots[_index];
 		let action;
 		if (entity) {
-			if (deleteReservation && info.DeleteDate && (!packetverGatedDelete || PacketVerManager_default.value >= 20100803)) action = entity.ACTION.SIT;
+			if (deleteReservation && info && info.DeleteDate && (!packetverGatedDelete || PacketVerManager_default.value >= 20100803)) action = Math.floor(Date.now() / 1e3) > info.DeleteDate ? entity.ACTION.DIE : entity.ACTION.SIT;
 			else action = entity.ACTION.IDLE;
-			entity.setAction({
+			if (entity.action !== action || !entity.animation.play) entity.setAction({
 				action,
 				frame: 0,
 				play: true,
@@ -491659,16 +495808,32 @@ function createCharSelect(config) {
 					if (Math.floor(Date.now() / 1e3) > info.DeleteDate) {
 						countdown.classList.remove("waitdelete");
 						countdown.classList.add("candelete");
+						if (entity.action !== entity.ACTION.DIE || !entity.animation.play) entity.setAction({
+							action: entity.ACTION.DIE,
+							frame: 0,
+							play: true,
+							repeat: true
+						});
 					} else {
 						countdown.classList.remove("candelete");
 						countdown.classList.add("waitdelete");
+						if (entity.action !== entity.ACTION.SIT || !entity.animation.play) entity.setAction({
+							action: entity.ACTION.SIT,
+							frame: 0,
+							play: true,
+							repeat: true
+						});
 					}
-					entity.action = entity.ACTION.SIT;
 				} else {
 					countdown.dataset.datetime = 0;
 					countdown.textContent = formatDatetime("");
 					countdown.style.display = "none";
-					entity.action = entity.ACTION.IDLE;
+					if (entity.action !== entity.ACTION.IDLE || !entity.animation.play) entity.setAction({
+						action: entity.ACTION.IDLE,
+						frame: 0,
+						play: true,
+						repeat: true
+					});
 				}
 			} else {
 				countdown.dataset.datetime = 0;
@@ -491720,9 +495885,9 @@ function createCharSelect(config) {
 				root.querySelector(".delete").style.display = "block";
 			}
 			root.querySelector(".ok").style.display = "block";
-			action = entity.ACTION.READYFIGHT;
+			action = entity.ACTION.IDLE;
 		}
-		entity.setAction({
+		if (entity.action !== action || !entity.animation.play) entity.setAction({
 			action,
 			frame: 0,
 			play: true,
@@ -491810,6 +495975,16 @@ function createCharSelect(config) {
 			const prevSlot = root.querySelector(`#slot${prevIndex}`);
 			if (prevSlot) prevSlot.style.backgroundImage = `url(${dataURI})`;
 		});
+		const prevEntity = _entitySlots[prevIndex];
+		if (prevEntity) {
+			const prevAction = entity && entity.DeleteDate ? prevEntity.ACTION.SIT : prevEntity.ACTION.IDLE;
+			if (prevEntity.action !== prevAction || !prevEntity.animation.play) prevEntity.setAction({
+				action: prevAction,
+				frame: 0,
+				play: true,
+				repeat: true
+			});
+		}
 		const slotIndex = _index = index > _maxSlots ? _maxSlots : index < 0 ? 0 : index;
 		entity = _slots[_index];
 		if (!entity) {
@@ -491833,6 +496008,16 @@ function createCharSelect(config) {
 		}
 		if (shouldRunBackgroundChange === true) changeBackgroundEverySecond();
 		const info = _slots[_index];
+		const selectedEntity = _entitySlots[_index];
+		if (selectedEntity) {
+			const selectedAction = info.DeleteDate ? selectedEntity.ACTION.SIT : selectedEntity.ACTION.IDLE;
+			if (selectedEntity.action !== selectedAction || !selectedEntity.animation.play) selectedEntity.setAction({
+				action: selectedAction,
+				frame: 0,
+				play: true,
+				repeat: true
+			});
+		}
 		if (info.DeleteDate) {
 			root.querySelector(".delete").style.display = "none";
 			root.querySelector(".canceldelete").style.display = "block";
