@@ -455,6 +455,35 @@ describe('emotion pack packets', () => {
 		expect(CashEmotionManager.unownedPacks).toContain(1);
 	});
 
+	it('puts a pack on sale when its sale starts mid-session (CEmotionSaleExpireSchedule)', () => {
+		vi.useFakeTimers();
+		try {
+			const window = { refreshPackLists: vi.fn(), resetLists: vi.fn() };
+			Engine.setWindow(window);
+			const now = Math.trunc(Date.now() / 1000);
+			Engine._private.onEmotionList({ serverTime: now, timeZone: undefined, packList: [] });
+			const start = CashEmotionManager.getServerTime() + 60;
+			Object.assign(CashEmotionManager.getPack(2), { startTime: start, endTime: 0 });
+			Engine.refreshSaleSchedule();
+			expect(CashEmotionManager.unownedPacks).not.toContain(2);
+			window.refreshPackLists.mockClear();
+			vi.advanceTimersByTime(59 * 1000);
+			expect(CashEmotionManager.unownedPacks).not.toContain(2);
+			vi.advanceTimersByTime(2 * 1000);
+			expect(CashEmotionManager.unownedPacks).toContain(2);
+			expect(window.refreshPackLists).toHaveBeenCalledTimes(1);
+			// a new character stops the timer
+			Object.assign(CashEmotionManager.getPack(2), { startTime: CashEmotionManager.getServerTime() + 60 });
+			Engine.refreshSaleSchedule();
+			Engine.resetSession();
+			vi.advanceTimersByTime(120 * 1000);
+			expect(window.refreshPackLists).toHaveBeenCalledTimes(1);
+		} finally {
+			Engine.setWindow(null);
+			vi.useRealTimers();
+		}
+	});
+
 	it("forgets the last character's packs when another enters (resetSession)", () => {
 		CashEmotionManager.setOwnedPack(1, 0);
 		CashEmotionManager.selectedPackId = 2;

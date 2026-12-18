@@ -53,6 +53,12 @@ const state = {
 	requestTick: -Infinity
 };
 
+/** CEmotionSaleExpireSchedule: the timer for the next sale start or end */
+let _saleTimer = null;
+
+/** setTimeout's longest delay */
+const MAX_TIMEOUT = 0x7fffffff;
+
 /**
  * msg_emotion.csv by key, else msgstringtable by name; a basic emotion's
  * name falls back to roBrowser's own command list
@@ -164,6 +170,7 @@ export function requestEmotion(packId, emotionId, now = Date.now()) {
 	if (!CashEmotionManager.getEmotion(packId, emotionId)) {
 		return false;
 	}
+	// the client sends this request for the basic pack too (MM_REQ_EMOTION), never the old CZ_REQ_EMOTION
 	const pkt = new PACKET.CZ.REQ_EMOTION_EXPANSION();
 	pkt.packId = packId;
 	pkt.emotionId = emotionId;
@@ -296,8 +303,7 @@ function onAcquire(pkt) {
 function onPurchaseResult(pkt) {
 	notice(PURCHASE_MESSAGES[pkt.result] || 'EMSG_EMOTION_EXPANTION_FAIL_UNKNOWN');
 	if (pkt.result === 1 || pkt.result === 5) {
-		// RefreshEmotionSaleSchedule
-		CashEmotionManager.refreshUnownedPacks();
+		refreshSaleSchedule();
 		_window?.refreshPackLists();
 	}
 }
@@ -318,8 +324,50 @@ function onEmotionList(pkt) {
 	});
 	CashEmotionManager.listReceived = true;
 	CashEmotionManager.removeExpiredPacks();
-	CashEmotionManager.refreshUnownedPacks();
+	refreshSaleSchedule();
 	_window?.refreshPackLists();
+}
+
+/**
+ * Arm the timer for a sale boundary in server seconds (none for Infinity or a past one)
+ *
+ * @param {number} nextTime
+ */
+function scheduleSaleBoundary(nextTime) {
+	if (!Number.isFinite(nextTime)) {
+		return;
+	}
+	const delay = (nextTime - CashEmotionManager.getServerTime()) * 1000;
+	if (delay > 0) {
+		_saleTimer = setTimeout(onSaleBoundary, Math.min(delay, MAX_TIMEOUT));
+	}
+}
+
+/**
+ * CEmotionSaleExpireSchedule::Process: a sale started or ended, the packs on sale again, the
+ * window's lists and buy button, and the timer for the next one
+ */
+function onSaleBoundary() {
+	_saleTimer = null;
+	const refresh = CashEmotionManager.refreshUnownedPacks();
+	if (refresh.changed && _window) {
+		_window.refreshPackLists();
+	}
+	scheduleSaleBoundary(refresh.nextTime);
+}
+
+/**
+ * CGameMode::RefreshEmotionSaleSchedule: the packs on sale now, and a timer for the next sale
+ * start or end so the Not Purchased list follows them without a new packet
+ *
+ * @return {{changed: boolean, nextTime: number}}
+ */
+export function refreshSaleSchedule() {
+	clearTimeout(_saleTimer);
+	_saleTimer = null;
+	const refresh = CashEmotionManager.refreshUnownedPacks();
+	scheduleSaleBoundary(refresh.nextTime);
+	return refresh;
 }
 
 /**
@@ -327,6 +375,8 @@ function onEmotionList(pkt) {
  * loaded client data stays)
  */
 export function resetSession() {
+	clearTimeout(_saleTimer);
+	_saleTimer = null;
 	CashEmotionManager.clearOwnedPacks();
 	resetRequest();
 }

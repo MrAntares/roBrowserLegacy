@@ -30,7 +30,8 @@ import {
 	hasBasicSkill,
 	sendBuyRequest,
 	setWindow,
-	lookupMessage
+	lookupMessage,
+	refreshSaleSchedule
 } from 'Engine/MapEngine/CashEmotion.js';
 import {
 	PIECE_SIZE,
@@ -67,6 +68,9 @@ const DEFAULT_POSITION = { x: 200, y: 150 };
 const CashEmotionList = new GUIComponent('CashEmotionList', cssText);
 
 CashEmotionList.render = () => htmlText;
+
+// Escape closes this window before the game menu's handler sees it (that one would open the menu)
+CashEmotionList.captureKeyEvents = true;
 
 /** m_tab */
 let _tab = TAB.BASIC;
@@ -240,12 +244,14 @@ export function registerEmotion(packId, emotionId) {
 	if (!name) {
 		return false;
 	}
-	if (ShortCuts.__active && ShortCuts._host && ShortCuts._host.style.display !== 'none') {
-		const input = ShortCuts.getRoot().querySelector('.input_macro_focus');
-		if (input) {
-			input.value = name;
-			return true;
-		}
+	// the selected macro gets the command and keeps it (its hotkey runs the saved one)
+	if (
+		ShortCuts.__active &&
+		ShortCuts._host &&
+		ShortCuts._host.style.display !== 'none' &&
+		ShortCuts.setSelectedMacro(name)
+	) {
+		return true;
 	}
 	const chat = ChatBox.ui && ChatBox.ui.find('.input .message');
 	if (chat && chat.length) {
@@ -461,6 +467,10 @@ CashEmotionList.toggle = function toggle() {
 	CashEmotionManager.lookupMessage = lookupMessage;
 	CashEmotionManager.load().then(ok => {
 		if (ok) {
+			// the tables may have come after the owned-pack list: the sale timer starts from them
+			if (CashEmotionManager.listReceived) {
+				refreshSaleSchedule();
+			}
 			this.append();
 		} else {
 			Emoticons.toggleOld();
@@ -602,6 +612,9 @@ CashEmotionList.showPack = function showPack(packId) {
 	this.getRoot().querySelector('.search-edit').value = title;
 	this.refreshCurrentList();
 	this.getRoot().querySelector('.search-edit').value = '';
+	// as the client (UM_CASH_EMOTION_SELECT_PACK, then UM_TOGGLEPUSH): the pack is picked and the
+	// buy button shown whether or not the Not Purchased list holds it; the server answers a pack
+	// not on sale with EMSG_EMOTION_EXPANTION_FAIL_DATE
 	this.selectPack(packId);
 };
 

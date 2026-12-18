@@ -413,6 +413,24 @@ function loadValuesAlt() {
 	}
 }
 
+/**
+ * Put a command into the selected macro field and save it, as typing then leaving the field does
+ *
+ * @param {string} value
+ * @return {boolean} false when no macro field is selected
+ */
+ShortCuts.setSelectedMacro = function setSelectedMacro(value) {
+	const input = this.getRoot().querySelector('.macro input.input_macro_focus');
+	if (!input) {
+		return false;
+	}
+	input.value = value;
+	const index = input.id.split('macro_')[1];
+	_MACRO_INIT[`Num_${index}`] = value;
+	_MACRO_INIT.save();
+	return true;
+};
+
 function addValuesAlt() {
 	const root = ShortCuts.getRoot();
 	root.querySelectorAll('.macro input').forEach(input => {
