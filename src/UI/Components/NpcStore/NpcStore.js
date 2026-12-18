@@ -593,6 +593,16 @@ NpcStore.submit = function submit() {
 		return;
 	}
 
+	// Barters send a cart that isn't empty, then close at once: the close packet follows
+	// the purchase (MM_RELEASE_QUEST)
+	if (_type === NpcStore.Type.BARTER_MARKET || _type === NpcStore.Type.BARTER_MARKET_EXTENDED) {
+		if (output.length) {
+			NpcStore.onSubmit(output);
+		}
+		NpcStore.remove();
+		return;
+	}
+
 	// onSubmit returns false to keep the windows and the cart (a check failed)
 	if (NpcStore.onSubmit(output) === false) {
 		return;
@@ -1088,7 +1098,7 @@ const transferItem = (function () {
 
 				if (expectedWeight > Session.Entity.max_weight) {
 					ChatBox.addText(DB.getMessage(56), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-					outputItem.count -= count;
+					outputItem.count = originalCount;
 					return;
 				}
 
@@ -1161,12 +1171,14 @@ const transferItem = (function () {
 function requestMoveItem(index, fromContent, toContent, isAdding, transferAll = false) {
 	let count;
 	const item = isAdding ? _input[index] : _output[index];
-	const isStackable = !isOneEach(item.type);
+	const barter = _type === NpcStore.Type.BARTER_MARKET || _type === NpcStore.Type.BARTER_MARKET_EXTENDED;
+	// A barter also takes a cash item (type 18) one at a time
+	const isStackable = !isOneEach(item.type) && !(barter && item.type === 18);
 
 	if (isAdding) {
-		// The buy list and a vendor's list drag one: the quantity window starts at 1
+		// The buy list, a vendor's list and a barter drag one: the quantity window starts at 1
 		count =
-			_type === NpcStore.Type.BUY || _type === NpcStore.Type.VENDING_STORE
+			_type === NpcStore.Type.BUY || _type === NpcStore.Type.VENDING_STORE || barter
 				? 1
 				: isFinite(_input[index].count)
 					? _input[index].count
@@ -1193,6 +1205,11 @@ function requestMoveItem(index, fromContent, toContent, isAdding, transferAll = 
 	InputBox.onSubmitRequest = function (_count) {
 		InputBox.remove();
 		if (_count > 0) {
+			// A barter refuses more than 30000 at once (MSI_LIMIT_BUY_ITEM)
+			if (barter && isAdding && _count > MAX_PURCHASE_COUNT) {
+				ChatBox.addText(DB.getMessage(807), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
+				return;
+			}
 			// UIItemDropCntWnd caps a purchase at 30000 before the cart sees it
 			if (_type === NpcStore.Type.BUY && isAdding && _count > MAX_PURCHASE_COUNT) {
 				_count = MAX_PURCHASE_COUNT;
@@ -1310,7 +1327,9 @@ function onItemSelected() {
 		(_type === NpcStore.Type.BUY ||
 			_type === NpcStore.Type.CASH_SHOP ||
 			_type === NpcStore.Type.VENDING_STORE ||
-			_type === NpcStore.Type.BUYING_STORE) &&
+			_type === NpcStore.Type.BUYING_STORE ||
+			_type === NpcStore.Type.BARTER_MARKET ||
+			_type === NpcStore.Type.BARTER_MARKET_EXTENDED) &&
 		!Session.isTouchDevice
 	) {
 		return;
