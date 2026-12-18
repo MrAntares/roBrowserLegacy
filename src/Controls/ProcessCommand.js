@@ -1325,7 +1325,21 @@ function requestWhisperSetting(name, type) {
 /**
  * Process command
  */
+/** CSession::ProcessEmotionShortcut, once the emotion packs are in (Engine/MapEngine/CashEmotion.js) */
+let _emotionShortcut = null;
+
+/**
+ * @param {?function(string): boolean} handler - gets the text with its slash, true when it played an emotion
+ */
+export function setEmotionShortcut(handler) {
+	_emotionShortcut = handler;
+}
+
 function processCommand(text) {
+	// as the client's chat and macros: an emotion's name (/ok, /ok_<pack>) plays it before any command
+	if (_emotionShortcut && _emotionShortcut('/' + text)) {
+		return;
+	}
 	const cmd = text.split(' ')[0];
 	let pkt, matches;
 

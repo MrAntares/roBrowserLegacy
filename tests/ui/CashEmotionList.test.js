@@ -379,6 +379,43 @@ describe('playing an emotion (MM_REQ_EMOTION)', () => {
 		expect(Engine.requestEmotion(1, 2, 10000)).toBe(true);
 	});
 
+	it("plays a pack emotion typed by its name (ProcessEmotionShortcut)", async () => {
+		const PACKETVER = (await import('Network/PacketVerManager.js')).default;
+		const version = PACKETVER.value;
+		PACKETVER.value = 20250101;
+		try {
+			skills.set(1, 9);
+			CashEmotionManager.setOwnedPack(1, 0);
+			// the first word, any case; the rest of the line goes nowhere
+			expect(Engine.playSearchedEmotion('/OK_anniversary hello', 10000)).toBe(true);
+			expect(sent()).toEqual([[1, 2]]);
+			Engine.onEmotionShown();
+			// a basic emotion's name too (InsertEmotionMsgListTable), through the same request
+			expect(Engine.playSearchedEmotion('/ok', 20000)).toBe(true);
+			expect(sent()).toEqual([
+				[1, 2],
+				[0, 2]
+			]);
+			Engine.onEmotionShown();
+			// a pack title with a space, as the English ones ("/ok_2023 Chuseok"): the longest name counts
+			CashEmotionManager.tables.searchIndex.set('/ok_2023 Chuseok', [1, 2]);
+			expect(Engine.playSearchedEmotion('/OK_2023 chuseok', 25000)).toBe(true);
+			expect(sent().at(-1)).toEqual([1, 2]);
+			Engine.onEmotionShown();
+			expect(Engine.playSearchedEmotion('/ok_2023', 26000)).toBe(false);
+			// no emotion's name: a command as before
+			expect(Engine.playSearchedEmotion('/ok_Nothing', 30000)).toBe(false);
+			// a name of a pack not owned is still taken, and refused as MM_REQ_EMOTION refuses it
+			expect(Engine.playSearchedEmotion('/ok_' + CashEmotionManager.getPackTitle(2), 30000)).toBe(true);
+			expect(addText).toHaveBeenCalledWith('not bought', 64, 0, '#FF0000');
+			Engine.onEmotionShown();
+			PACKETVER.value = 20200101;
+			expect(Engine.playSearchedEmotion('/ok_Anniversary', 40000)).toBe(false);
+		} finally {
+			PACKETVER.value = version;
+		}
+	});
+
 	it('rolls a face of the dice', () => {
 		skills.set(1, 9);
 		vi.spyOn(Math, 'random').mockReturnValue(0.99);

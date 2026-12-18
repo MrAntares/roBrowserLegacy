@@ -249,13 +249,13 @@ export function registerEmotion(packId, emotionId) {
 	// the selected macro gets the command and keeps it (its hotkey runs the saved one)
 	if (ShortCuts.__active && ShortCuts._host && ShortCuts._host.style.display !== 'none') {
 		const previous = ShortCuts.getSelectedMacro();
+		const slot = ShortCuts.getSelectedMacroSlot();
 		if (previous !== null && ShortCuts.setSelectedMacro(name)) {
-			_lastRegistered = { packId, emotionId, previous, time: Date.now() };
+			_lastRegistered = { packId, emotionId, slot, previous, tile: _clickedTile, time: Date.now() };
 			return true;
 		}
 	}
-	// A pack's own name (ok_Anniversary...) is no typed command in the client either: CSession::GetTalkType
-	// knows only its fixed command list (Session.cpp:3746), so sent from chat or a macro it is an invalid command
+	// sent from chat or a macro, a pack's own name (/ok_<pack>) plays it (CSession::ProcessEmotionShortcut)
 	const chat = ChatBox.ui && ChatBox.ui.find('.input .message');
 	if (chat && chat.length) {
 		chat.text(name);
@@ -265,6 +265,9 @@ export function registerEmotion(packId, emotionId) {
 
 /** the macro the last click wrote, so the double-click it began can give the macro back */
 let _lastRegistered = null;
+
+/** the tile whose click is being handled: only its own double-click gives back what its click wrote */
+let _clickedTile = null;
 
 /** how long after its first click a double-click can come */
 const DOUBLE_CLICK_TIME = 1000;
@@ -276,15 +279,17 @@ const DOUBLE_CLICK_TIME = 1000;
  *
  * @param {number} packId
  * @param {number} emotionId
+ * @param {?HTMLElement} [tile] - the tile double-clicked
  */
-export function undoRegister(packId, emotionId) {
+export function undoRegister(packId, emotionId, tile = null) {
 	const last = _lastRegistered;
 	_lastRegistered = null;
-	if (!last || last.packId !== packId || last.emotionId !== emotionId) {
+	if (!last || last.packId !== packId || last.emotionId !== emotionId || last.tile !== tile) {
 		return;
 	}
 	if (Date.now() - last.time <= DOUBLE_CLICK_TIME) {
-		ShortCuts.setSelectedMacro(last.previous);
+		// the slot the click wrote, whichever is selected now
+		ShortCuts.setMacro(last.slot, last.previous);
 	}
 }
 
@@ -772,11 +777,16 @@ function createPiece(packId, emotionId, { tooltip, hoverable, onClick, onDoubleC
 			return;
 		}
 		// UM_COMMAND (UM_CASH_EMOTION_ACTIVATE)
-		onClick(packId, emotionId);
+		_clickedTile = el;
+		try {
+			onClick(packId, emotionId);
+		} finally {
+			_clickedTile = null;
+		}
 	});
 	el.addEventListener('dblclick', event => {
 		event.stopPropagation();
-		undoRegister(packId, emotionId);
+		undoRegister(packId, emotionId, el);
 		// UM_CASH_EMOTION_SELECT
 		onDoubleClick(packId, emotionId);
 	});

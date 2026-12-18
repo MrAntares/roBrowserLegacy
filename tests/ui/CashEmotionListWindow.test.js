@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const sendBuyRequest = vi.fn();
 const prompts = [];
-const macro = { selected: '/ho', writes: [] };
+const macro = { selected: '/ho', slot: '2', writes: [], restored: [] };
 const skillTarget = { __active: false, _host: { style: { display: '' } } };
 
 vi.mock('Core/Client.js', () => ({ default: { getRawFile: vi.fn(), loadFile: vi.fn() } }));
@@ -25,6 +25,8 @@ vi.mock('UI/Components/ShortCuts/ShortCuts.js', () => ({
 		__active: true,
 		_host: { style: { display: '' } },
 		getSelectedMacro: () => macro.selected,
+		getSelectedMacroSlot: () => (macro.selected === null ? null : macro.slot),
+		setMacro: (slot, value) => macro.restored.push([slot, value]),
 		setSelectedMacro: value => {
 			if (macro.selected === null) {
 				return false;
@@ -121,14 +123,22 @@ describe('CashEmotionList macro registration', () => {
 	});
 
 	it('gives the macro back when the click began a double-click (playing)', () => {
+		const tile = {};
+		macro.restored.length = 0;
+		registerEmotion(0, 3);
+		// another tile's double-click (a search result) leaves it
+		undoRegister(0, 3, tile);
+		expect(macro.restored).toEqual([]);
 		registerEmotion(0, 3);
 		undoRegister(0, 3);
-		expect(macro.selected).toBe('/ho');
+		// the slot the click wrote, even if another is selected now
+		expect(macro.restored).toEqual([['2', '/e0_3']]);
 	});
 
 	it('keeps a registration a later double-click did not begin', () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(1000000);
+		macro.restored.length = 0;
 		registerEmotion(0, 3);
 		vi.setSystemTime(1000000 + 5000);
 		undoRegister(0, 3);
@@ -136,6 +146,7 @@ describe('CashEmotionList macro registration', () => {
 		registerEmotion(0, 4);
 		undoRegister(0, 3);
 		expect(macro.selected).toBe('/e0_4');
+		expect(macro.restored).toEqual([]);
 	});
 });
 

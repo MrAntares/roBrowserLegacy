@@ -19,6 +19,7 @@ import EntityManager from 'Renderer/EntityManager.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import SkillList from 'UI/Components/SkillList/SkillList.js';
 import CashEmotionManager, { BASE_PACK } from 'DB/CashEmotion/CashEmotionManager.js';
+import { setEmotionShortcut } from 'Controls/ProcessCommand.js';
 
 /** The client date of CZ_REQ_EMOTION_EXPANSION and the emotion list window */
 export const MIN_PACKETVER = 20230705;
@@ -173,8 +174,8 @@ export function requestEmotion(packId, emotionId, now = Date.now()) {
 		return false;
 	}
 	// as the client (CGameMode MM_REQ_EMOTION, GameMode.cpp:2046): the basic pack goes through this request
-	// too, never the old CZ_REQ_EMOTION, so a server without the expansion packet plays no emotion from this
-	// window; typed commands (/heart...) still send CZ_REQ_EMOTION through ProcessCommand
+	// too, never the old CZ_REQ_EMOTION, and so do typed emotion names (/heart..., playSearchedEmotion): a
+	// server without the expansion packet plays none on such a client, as with Ragexe
 	const pkt = new PACKET.CZ.REQ_EMOTION_EXPANSION();
 	pkt.packId = packId;
 	pkt.emotionId = emotionId;
@@ -383,6 +384,11 @@ export function resetSession() {
 	_saleTimer = null;
 	CashEmotionManager.clearOwnedPacks();
 	resetRequest();
+	// the client loads its emotion tables at start (main_emotion): typed emotion names work before the window
+	// was ever opened
+	if (isSupported()) {
+		CashEmotionManager.load();
+	}
 }
 
 /**
@@ -403,8 +409,44 @@ function whenSupported(handler) {
  * Hook the packets, once per page whatever the first server's version: a later server
  * may be a newer one
  */
+/**
+ * CSession::ProcessEmotionShortcut: chat text that starts with an emotion's name (m_searchIndex: the
+ * basic names, /ok..., and the packs' /ok_<pack>) plays it (CCashEmotionAction_Play, so MM_REQ_EMOTION and its checks); the rest of the
+ * text goes nowhere. The client takes the first word, lowercased; pack titles can hold spaces and capitals
+ * ("/ok_2023 Chuseok"), so here the longest name the text starts with counts, without case.
+ *
+ * @param {string} text - with its slash
+ * @param {number} [now]
+ * @return {boolean} whether the text named an emotion
+ */
+export function playSearchedEmotion(text, now = Date.now()) {
+	if (!isSupported() || !text) {
+		return false;
+	}
+	const line = text.trim().toLowerCase();
+	let found = null;
+	let length = 0;
+	for (const [name, entry] of CashEmotionManager.tables.searchIndex) {
+		const key = name.toLowerCase();
+		if (
+			key.length > length &&
+			line.startsWith(key) &&
+			(line.length === key.length || /\s/.test(line[key.length]))
+		) {
+			found = entry;
+			length = key.length;
+		}
+	}
+	if (!found) {
+		return false;
+	}
+	playEmotion(found[0], found[1], now);
+	return true;
+}
+
 export default function CashEmotionEngine() {
 	resetSession();
+	setEmotionShortcut(text => playSearchedEmotion(text));
 	Network.hookPacket(PACKET.ZC.EMOTION_SUCCESS, whenSupported(onCashEmotion));
 	Network.hookPacket(PACKET.ZC.EMOTION_FAIL, whenSupported(onUseResult));
 	Network.hookPacket(PACKET.ZC.EMOTION_ACQUIRE, whenSupported(onAcquire));
