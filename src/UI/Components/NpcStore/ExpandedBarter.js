@@ -202,8 +202,7 @@ ExpandedBarter.open = function open(itemList, onBuy) {
 	this.append();
 
 	const root = this.getRoot();
-	place(root.querySelector('.win.list'), 200, 200, _size.list.width, _size.list.height);
-	place(root.querySelector('.win.cart'), 586, 200, _size.cart.width, _size.cart.height);
+	placeWindows(root);
 	['list', 'cart'].forEach(applySize);
 	refresh();
 };
@@ -372,15 +371,26 @@ function rowCount(side) {
 	return Math.floor((_size[side].height - 46) / ROW_HEIGHT);
 }
 
+function place(win, x, y) {
+	win.style.left = `${x}px`;
+	win.style.top = `${y}px`;
+}
+
 /**
- * The client's places, (200, 200) and (586, 200), pulled back inside a screen
- * too small to hold them (the client's never is)
+ * The client's places, (200, 200) and (586, 200), kept inside a screen too small
+ * to hold them (the client's never is): the cart goes under the list when it
+ * does not fit beside it, then both are pulled back on screen
  */
-function place(win, x, y, width, height) {
-	const left = Math.max(0, Math.min(x, Renderer.width - width));
-	const top = Math.max(0, Math.min(y, Renderer.height - height));
-	win.style.left = `${left}px`;
-	win.style.top = `${top}px`;
+function placeWindows(root) {
+	const onScreen = (x, y, size) => ({
+		x: Math.max(0, Math.min(x, Renderer.width - size.width)),
+		y: Math.max(0, Math.min(y, Renderer.height - size.height))
+	});
+	const list = onScreen(200, 200, _size.list);
+	const beside = 586 + _size.cart.width <= Renderer.width;
+	const cart = beside ? onScreen(586, 200, _size.cart) : onScreen(list.x, list.y + _size.list.height, _size.cart);
+	place(root.querySelector('.win.list'), list.x, list.y);
+	place(root.querySelector('.win.cart'), cart.x, cart.y);
 }
 
 function applySize(side) {
