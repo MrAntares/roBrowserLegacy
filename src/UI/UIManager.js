@@ -13,6 +13,7 @@ import CommonCSS from 'UI/Common.css?raw';
 import UIVersionManager from 'UI/UIVersionManager.js';
 import KEYS from 'Controls/KeyEventHandler.js';
 import ClampToViewport from 'UI/ClampToViewport.js';
+import MessageBox, { fillMessageBox } from 'UI/Components/MessageBox/MessageBox.js';
 
 /**
  * Centralize popup position
@@ -239,23 +240,19 @@ class UIManager {
 	 * @param {function} callback once the button is pressed
 	 */
 	static showMessageBox(text, btn_name, callback, keydown) {
-		const WinMSG = this.getComponent('WinPopup').clone('WinMSG');
+		const WinMSG = MessageBox.clone('WinMSG');
 
 		WinMSG.init = function Init() {
 			this.draggable();
-			const root = this._shadow;
-
-			root.querySelector('.text').textContent = text;
-			Object.assign(this._host.style, _popupPosition());
-
-			if (btn_name) {
-				root.querySelector('.btns').appendChild(
-					_createButton(btn_name, () => {
-						WinMSG.remove();
-						if (callback) callback();
-					})
-				);
-			}
+			const buttons = btn_name
+				? [
+						_createButton(btn_name, () => {
+							WinMSG.remove();
+							if (callback) callback();
+						})
+					]
+				: [];
+			fillMessageBox(this, text, buttons);
 		};
 
 		if (keydown) {
@@ -286,30 +283,20 @@ class UIManager {
 	 * @param {function} callback when cancel is pressed
 	 */
 	static showPromptBox(text, btn_yes, btn_no, onYes, onNo) {
-		const WinPrompt = this.getComponent('WinPopup').clone('WinPrompt');
+		const WinPrompt = MessageBox.clone('WinPrompt');
 
 		WinPrompt.init = function Init() {
 			this.draggable();
-			const root = this._shadow;
-
-			root.querySelector('.text').textContent = text;
-			Object.assign(this._host.style, _popupPosition());
-
-			const btnsContainer = root.querySelector('.btns');
-
-			btnsContainer.appendChild(
+			fillMessageBox(this, text, [
 				_createButton(btn_yes, () => {
 					WinPrompt.remove();
 					if (onYes) onYes();
-				})
-			);
-
-			btnsContainer.appendChild(
+				}),
 				_createButton(btn_no, () => {
 					WinPrompt.remove();
 					if (onNo) onNo();
 				})
-			);
+			]);
 		};
 
 		WinPrompt.append();
