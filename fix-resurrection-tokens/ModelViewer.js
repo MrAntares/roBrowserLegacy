@@ -240076,7 +240076,7 @@ var init_Escape = __esmMin((() => {
 		root.querySelectorAll(".resurection, .savepoint").forEach(function(el) {
 			el.style.display = "none";
 		});
-		root.querySelectorAll(".graphics, .sound, .hotkey").forEach(function(el) {
+		root.querySelectorAll(".graphics, .sound, .hotkey, .charselect, .exit").forEach(function(el) {
 			el.style.display = "";
 		});
 	};
@@ -240096,13 +240096,14 @@ var init_Escape = __esmMin((() => {
 	};
 	/**
 	* Show death menu (called when player dies)
+	* UIEscOptionWnd's dead layouts: [Resurrection], Return to last save point, Return to game
 	*/
 	Escape.showDeathMenu = function showDeathMenu(hasSiegfried) {
 		const root = this.getRoot();
 		this._host.style.display = "";
 		root.querySelector(".savepoint").style.display = "";
 		if (hasSiegfried) root.querySelector(".resurection").style.display = "";
-		root.querySelectorAll(".graphics, .sound, .hotkey").forEach(function(el) {
+		root.querySelectorAll(".graphics, .sound, .hotkey, .charselect, .exit").forEach(function(el) {
 			el.style.display = "none";
 		});
 	};
@@ -240115,7 +240116,7 @@ var init_Escape = __esmMin((() => {
 		root.querySelectorAll(".resurection, .savepoint").forEach(function(el) {
 			el.style.display = "none";
 		});
-		root.querySelectorAll(".graphics, .sound, .hotkey").forEach(function(el) {
+		root.querySelectorAll(".graphics, .sound, .hotkey, .charselect, .exit").forEach(function(el) {
 			el.style.display = "";
 		});
 	};
