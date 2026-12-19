@@ -483908,8 +483908,9 @@ function onResize(ui) {
 function requestMoveItem(index, fromContent, toContent, isAdding, transferAll = false) {
 	let count;
 	const item = isAdding ? _input[index] : _output[index];
-	const isStackable = !isOneEach(item.type);
-	if (isAdding) count = _type === NpcStore.Type.BUY || _type === NpcStore.Type.VENDING_STORE ? 1 : isFinite(_input[index].count) ? _input[index].count : 1;
+	const barter = _type === NpcStore.Type.BARTER_MARKET || _type === NpcStore.Type.BARTER_MARKET_EXTENDED;
+	const isStackable = !isOneEach(item.type) && !(barter && item.type === 18);
+	if (isAdding) count = _type === NpcStore.Type.BUY || _type === NpcStore.Type.VENDING_STORE || barter ? 1 : isFinite(_input[index].count) ? _input[index].count : 1;
 	else count = _output[index].count;
 	if (_type === NpcStore.Type.VENDING_STORE && !isStackable && isAdding && _output[index].count) {
 		ChatBox_default.addText(DB.getMessage(119), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
@@ -483925,6 +483926,10 @@ function requestMoveItem(index, fromContent, toContent, isAdding, transferAll = 
 	InputBox_default.onSubmitRequest = function(_count) {
 		InputBox_default.remove();
 		if (_count > 0) {
+			if (barter && isAdding && _count > 3e4) {
+				ChatBox_default.addText(DB.getMessage(807), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				return;
+			}
 			if (_type === NpcStore.Type.BUY && isAdding && _count > 3e4) {
 				_count = MAX_PURCHASE_COUNT;
 				ChatBox_default.addText(DB.getMessage(1704).replace("%d", MAX_PURCHASE_COUNT), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
@@ -483987,7 +483992,7 @@ function onItemInfo(event) {
 */
 function onItemSelected() {
 	let from, to;
-	if ((_type === NpcStore.Type.BUY || _type === NpcStore.Type.CASH_SHOP || _type === NpcStore.Type.VENDING_STORE || _type === NpcStore.Type.BUYING_STORE) && !SessionStorage_default.isTouchDevice) return;
+	if ((_type === NpcStore.Type.BUY || _type === NpcStore.Type.CASH_SHOP || _type === NpcStore.Type.VENDING_STORE || _type === NpcStore.Type.BUYING_STORE || _type === NpcStore.Type.BARTER_MARKET || _type === NpcStore.Type.BARTER_MARKET_EXTENDED) && !SessionStorage_default.isTouchDevice) return;
 	if (_type === NpcStore.Type.SELL && !_preferences$2.select_all && !SessionStorage_default.isTouchDevice) return;
 	const root = NpcStore.getRoot();
 	const input = root.querySelector(".InputWindow");
@@ -484471,6 +484476,11 @@ var init_NpcStore = __esmMin((() => {
 			NpcStore.remove();
 			return;
 		}
+		if (_type === NpcStore.Type.BARTER_MARKET || _type === NpcStore.Type.BARTER_MARKET_EXTENDED) {
+			if (output.length) NpcStore.onSubmit(output);
+			NpcStore.remove();
+			return;
+		}
 		if (NpcStore.onSubmit(output) === false) return;
 		const root = NpcStore.getRoot();
 		const outputContent = root.querySelector(".OutputWindow .content");
@@ -484576,7 +484586,7 @@ var init_NpcStore = __esmMin((() => {
 					const additionalWeight = currencyItemWeight * (outputItem.count - originalCount);
 					if (SessionStorage_default.Entity.weight + NpcStore.calculateWeight() + additionalWeight > SessionStorage_default.Entity.max_weight) {
 						ChatBox_default.addText(DB.getMessage(56), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
-						outputItem.count -= count;
+						outputItem.count = originalCount;
 						return;
 					}
 					outputItem.total_weight = currencyItemWeight * outputItem.count;
