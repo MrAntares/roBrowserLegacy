@@ -146,11 +146,6 @@ let _effectTool = null;
 function effectTool() {
 	if (!_effectTool) {
 		_effectTool = createEffectToolScript(
-			async () => {
-				const wasmUrl = (await import('Vendors/liblua5.1.wasm?url')).default;
-				const CLua = (await import('Vendors/wasmoon-lua5.1.js')).default;
-				return CLua.Lua.create({ customWasmUri: wasmUrl });
-			},
 			file =>
 				new Promise(resolve => {
 					Client.loadFile(file, resolve, () => resolve(null));

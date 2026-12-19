@@ -134,7 +134,8 @@ function init(gl, mapname, fog) {
 	_cloudTypes = [];
 
 	// Not found on weather, black sky, no cloud.
-	if (!WeatherTable.sky[mapname]) {
+	const entry = WeatherTable.sky[mapname];
+	if (!entry || !entry.skyColor) {
 		_clearColor.splice(0, 4, 0, 0, 0, 1);
 		gl.clearColor(0.0, 0.0, 0.0, 1.0);
 		_display = false;
@@ -142,8 +143,8 @@ function init(gl, mapname, fog) {
 	}
 
 	// Save color
-	_color = WeatherTable.sky[mapname].cloudColor;
-	const color = WeatherTable.sky[mapname].skyColor;
+	_color = entry.cloudColor;
+	const color = entry.skyColor;
 	if (_color) {
 		_display = true;
 	} else {

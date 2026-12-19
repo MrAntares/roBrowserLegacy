@@ -19,6 +19,8 @@
  * which put a table of their own there while these files still need the client's.
  */
 import Client from 'Core/Client.js';
+import { lua } from 'DB/Loaders/LuaRuntime.js';
+import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 
 const DATA_FILES = [
 	'skillinfoz/jobinheritlist.lub',
@@ -65,29 +67,32 @@ function fetchFile(path) {
 }
 
 /**
- * Run one lua file in the shared VM
+ * Run one lua buffer in the shared VM
  *
  * @returns {Promise<boolean>} whether it ran
  */
-async function runFile(vm, path) {
-	const data = await fetchFile(path);
+async function runBuffer(path, data) {
 	if (!data) {
 		return false;
 	}
-	vm.mountFile(path, data);
+	lua.mountFile(path, data);
 	try {
-		await vm.doFile(path);
+		await lua.doFile(path);
 		return true;
 	} catch (error) {
 		console.warn(`[RobeLayer] ${path}: `, error);
 		return false;
 	} finally {
-		vm.unmountFile(path);
+		try {
+			lua.unmountFile(path);
+		} catch (_err) {
+			// Ignore cleanup errors
+		}
 	}
 }
 
 function getFunction(vm, name) {
-	const value = vm.global.get(name);
+	const value = lua.global.get(name);
 	return typeof value === 'function' ? value : null;
 }
 
@@ -97,10 +102,10 @@ function getFunction(vm, name) {
  * @param {object} vm - wasmoon engine with the files already run
  * @param {boolean} useNew - the `_New_` files loaded
  */
-export function bind(vm, useNew) {
-	const onTop = getFunction(vm, useNew ? '_New_DrawOnTop' : 'DrawOnTop');
-	const isTop = getFunction(vm, 'IsTopLayer');
-	const priority = vm.global.get('TB_Layer_Priority');
+export function bind(useNew) {
+	const onTop = getFunction(lua, useNew ? '_New_DrawOnTop' : 'DrawOnTop');
+	const isTop = getFunction(lua, 'IsTopLayer');
+	const priority = lua.global.get('TB_Layer_Priority');
 	const isHelm = priority && typeof priority.IsHelmRobe === 'function' ? priority.IsHelmRobe : null;
 
 	state.drawOnTop = onTop;
@@ -109,12 +114,6 @@ export function bind(vm, useNew) {
 	state.onTopCache.clear();
 	state.topCache.clear();
 	state.helmCache.clear();
-}
-
-async function createVm() {
-	const wasmUrl = (await import('Vendors/liblua5.1.wasm?url')).default;
-	const CLua = (await import('Vendors/wasmoon-lua5.1.js')).default;
-	return CLua.Lua.create({ customWasmUri: wasmUrl });
 }
 
 /**
@@ -134,56 +133,73 @@ export function reset() {
  * Load the robe layer lua, in the client's order
  *
  * @param {string} luaPath - DB.LUA_PATH
- * @param {object} [vm] - lua engine, a new one by default
+ * @param {function} onEnd - callback to invoke when loading is complete
  */
-export async function load(luaPath, vm) {
+export async function load(luaPath, onEnd) {
 	reset();
-	vm = vm || (await createVm());
-	for (const file of DATA_FILES) {
-		await runFile(vm, luaPath + file);
-	}
 
-	const useNew = await runFile(vm, luaPath + 'spreditinfo/_new_2dlayerdir_f.lub');
-	if (useNew) {
-		for (const file of NEW_FILES) {
-			await runFile(vm, luaPath + file);
+	const newIndexPath = luaPath + 'spreditinfo/_new_2dlayerdir_f.lub';
+	const [dataBuffers, newIndexBuffer, alphaBuffers] = await Promise.all([
+		Promise.all(DATA_FILES.map(file => fetchFile(luaPath + file))),
+		fetchFile(newIndexPath),
+		Promise.all(ALPHA_FILES.map(file => fetchFile(luaPath + file)))
+	]);
+	const newBuffers = newIndexBuffer ? await Promise.all(NEW_FILES.map(file => fetchFile(luaPath + file))) : [];
+
+	await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+		for (let i = 0; i < DATA_FILES.length; i++) {
+			await runBuffer(luaPath + DATA_FILES[i], dataBuffers[i]);
+		}
+
+		const useNew = await runBuffer(newIndexPath, newIndexBuffer);
+		if (useNew) {
+			for (let i = 0; i < NEW_FILES.length; i++) {
+				await runBuffer(luaPath + NEW_FILES[i], newBuffers[i]);
+			}
+		}
+		bind(useNew);
+
+		for (let i = 0; i < ALPHA_FILES.length; i++) {
+			await runBuffer(luaPath + ALPHA_FILES[i], alphaBuffers[i]);
+		}
+		await readRobeAlpha(onEnd);
+	});
+	return !!state.drawOnTop;
+}
+
+async function readRobeAlpha(onEnd) {
+	state.robeAlpha.clear();
+	try {
+		if (!getFunction(lua, 'querytransparentiteminfo')) {
+			return;
+		}
+		await lua.doString(
+			'local t = {} for i = 1, 999 do local r, a, b, p = querytransparentiteminfo(i) ' +
+				"if not r or r == 0 then break end t[#t + 1] = r .. ',' .. a .. ',' .. b .. ',' .. p end " +
+				"__ROBE_ALPHA = table.concat(t, ' ')"
+		);
+		let list = lua.global.get('__ROBE_ALPHA');
+		if (list instanceof Uint8Array) {
+			list = new TextDecoder().decode(list);
+		}
+		setRobeAlpha(String(list || ''));
+	} catch (error) {
+		console.warn('[RobeLayer] querytransparentiteminfo', error);
+	} finally {
+		if (typeof onEnd === 'function') {
+			onEnd();
 		}
 	}
-	bind(vm, useNew);
-
-	for (const file of ALPHA_FILES) {
-		await runFile(vm, luaPath + file);
-	}
-	await loadRobeAlpha(vm);
-	return !!state.drawOnTop;
 }
 
 /**
  * CSession::LoadRobeAlpha: indexes 1 to 999 until one gives robe 0. Lua gives the four values at once (a JS call
  * of a lua function keeps only the first), so the list is read in lua.
  *
- * @param {object} vm
+ * @param {function} onEnd - callback to invoke when loading is complete
  */
-export async function loadRobeAlpha(vm) {
-	state.robeAlpha.clear();
-	if (!getFunction(vm, 'querytransparentiteminfo')) {
-		return;
-	}
-	try {
-		await vm.doString(
-			'local t = {} for i = 1, 999 do local r, a, b, p = querytransparentiteminfo(i) ' +
-				"if not r or r == 0 then break end t[#t + 1] = r .. ',' .. a .. ',' .. b .. ',' .. p end " +
-				"__ROBE_ALPHA = table.concat(t, ' ')"
-		);
-	} catch (error) {
-		console.warn('[RobeLayer] querytransparentiteminfo', error);
-		return;
-	}
-	let list = vm.global.get('__ROBE_ALPHA');
-	if (list instanceof Uint8Array) {
-		list = new TextDecoder().decode(list);
-	}
-	setRobeAlpha(String(list || ''));
+export async function loadRobeAlpha(onEnd) {
+	return ParsedTableCache.runSerializedForLuaVm(lua, () => readRobeAlpha(onEnd));
 }
 
 /**

@@ -9,10 +9,10 @@
 
 import Client from 'Core/Client.js';
 import DB from 'DB/DBManager.js';
+import { lua } from 'DB/Loaders/LuaRuntime.js';
 
 const FILES = ['stylingshop/stylingshopinfo_f.lub', 'stylingshop/stylingshopinfo.lub'];
 
-let _vm = null;
 let _loading = null;
 let _generation = -1; // DB.generation the lua was loaded from
 
@@ -26,12 +26,6 @@ function fetchFile(path) {
 	});
 }
 
-async function createVm() {
-	const wasmUrl = (await import('Vendors/liblua5.1.wasm?url')).default;
-	const CLua = (await import('Vendors/wasmoon-lua5.1.js')).default;
-	return CLua.Lua.create({ customWasmUri: wasmUrl });
-}
-
 /**
  * Load the lua once for the client's data, again after a server switch reloads it
  *
@@ -41,15 +35,10 @@ export function load() {
 	if (_loading && _generation === DB.generation) {
 		return _loading;
 	}
-	// another server's client data: its stylist tables may differ
-	if (_vm) {
-		_vm.global.close();
-		_vm = null;
-	}
+
 	const generation = DB.generation;
 	_generation = generation;
 	_loading = (async () => {
-		const vm = await createVm();
 		for (const file of FILES) {
 			const path = DB.LUA_PATH + file;
 			const data = await fetchFile(path);
@@ -57,22 +46,19 @@ export function load() {
 				console.warn(`[StylingShop] ${path} not found`);
 				continue;
 			}
-			vm.mountFile(path, data);
+			lua.mountFile(path, data);
 			try {
-				await vm.doFile(path);
+				await lua.doFile(path);
 			} catch (error) {
 				console.warn(`[StylingShop] ${path}: `, error);
 			} finally {
-				vm.unmountFile(path);
+				lua.unmountFile(path);
 			}
 		}
 		if (generation !== _generation) {
-			// reloaded meanwhile: the newer load keeps the VM
-			vm.global.close();
 			return false;
 		}
-		_vm = vm;
-		return typeof vm.global.get('StylingShop_GetSizeInTable') === 'function';
+		return typeof lua.global.get('StylingShop_GetSizeInTable') === 'function';
 	})();
 	return _loading;
 }
@@ -103,14 +89,14 @@ function jsValue(text) {
  * @returns {Array} its results (lua's nil as null), none if the lua is not there
  */
 export function call(name, ...args) {
-	if (!_vm || !/^StylingShop_\w+$/.test(name)) {
+	if (!lua || !/^StylingShop_\w+$/.test(name)) {
 		return [];
 	}
 	const code =
 		`local r = {${name}(${args.map(luaValue).join(',')})} local o = {} ` +
 		'for i = 1, table.maxn(r) do o[i] = tostring(r[i]) end return table.concat(o, "\\1")';
 	try {
-		let text = _vm.doStringSync(code);
+		let text = lua.doStringSync(code);
 		if (text instanceof Uint8Array) {
 			text = new TextDecoder().decode(text);
 		}

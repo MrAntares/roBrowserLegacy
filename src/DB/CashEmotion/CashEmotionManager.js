@@ -13,6 +13,7 @@
 
 import Client from 'Core/Client.js';
 import TextEncoding from 'Utils/CodepageManager.js';
+import { lua } from 'DB/Loaders/LuaRuntime.js';
 
 /** CCashEmotionMgr::LoadScripts, in its order; Common.lub defines enum() */
 export const CASH_EMOTION_FILES = [
@@ -337,21 +338,14 @@ function loadFile(path) {
 	);
 }
 
-async function createVm() {
-	const wasmUrl = (await import('Vendors/liblua5.1.wasm?url')).default;
-	const CLua = (await import('Vendors/wasmoon-lua5.1.js')).default;
-	return CLua.Lua.create({ customWasmUri: wasmUrl });
-}
-
 /**
  * CCashEmotionMgr::LoadScripts, once per client data
  *
- * @param {{vm?: object}} [options] - the Lua state, for tests
  * @return {Promise<boolean>} whether the client has emotion packs
  */
-CashEmotionManager.load = function load({ vm = null } = {}) {
+CashEmotionManager.load = function load() {
 	if (!this._loading) {
-		this._loading = this._run(vm).then(
+		this._loading = this._run().then(
 			ok => (this.loaded = ok),
 			error => {
 				console.error('[CashEmotion] load error', error);
@@ -362,20 +356,20 @@ CashEmotionManager.load = function load({ vm = null } = {}) {
 	return this._loading;
 };
 
-CashEmotionManager._run = async function run(vm) {
+CashEmotionManager._run = async function run() {
 	const files = await Promise.all(CASH_EMOTION_FILES.map(name => loadFile(LUA_FOLDER + name)));
 	// Common.lub is only needed for enum(); every CashEmotion file is
 	if (files.slice(1).some(file => !file)) {
 		return false;
 	}
-	vm = vm || (await createVm());
+
 	const tables = newTables();
 	const functions = luaFunctions(tables);
 	for (const name in functions) {
-		vm.global.set(name, functions[name]);
+		lua.global.set(name, functions[name]);
 	}
 	if (!files[0]) {
-		await vm.doString(`
+		await lua.doString(`
 			function enum(t)
 				local r, i = {}, 0
 				for _, v in ipairs(t) do r[v] = i; i = i + 1 end
@@ -390,16 +384,16 @@ CashEmotionManager._run = async function run(vm) {
 				continue;
 			}
 			const path = 'cashemotion' + i + '.lub';
-			vm.mountFile(path, files[i]);
+			lua.mountFile(path, files[i]);
 			mounted.push(path);
-			await vm.doFile(path);
+			await lua.doFile(path);
 		}
 		this.intendedDelay = luaInt(
-			await vm.doString('return getEmotionClientSetting and getEmotionClientSetting("IntendedDelay") or 0')
+			await lua.doString('return getEmotionClientSetting and getEmotionClientSetting("IntendedDelay") or 0')
 		);
-		await vm.doString('main_emotion()');
+		await lua.doString('main_emotion()');
 	} finally {
-		mounted.forEach(path => vm.unmountFile(path));
+		mounted.forEach(path => lua.unmountFile(path));
 	}
 	this.tables = tables;
 	this.setServerTimeZone(this._serverBias);
