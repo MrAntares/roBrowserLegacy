@@ -46,9 +46,9 @@ const SERIALIZE_SKY_TABLE = `
 	local function boolCheck(v) if v then return 1 end return 0 end
 	local function call(fn, ...)
 		if type(fn) ~= 'function' then return nil end
-		local ok, var1, var2, var3 = pcall(fn, ...)
-		if not ok then return nil end
-		return var1, var2, var3
+		local results = { pcall(fn, ...) }
+		if not results[1] then return nil end
+		return unpack(results, 2, 18)
 	end
 	if type(IsExistMapSkyData) ~= 'function' or type(GetBackgroundColor) ~= 'function' or type(IsBackGroundFog) ~= 'function' or type(IsDrawStar) ~= 'function' or type(GetCloudTypeNum) ~= 'function' or type(GetCloudInfo) ~= 'function' or type(GetOldCloudInfo) ~= 'function' or type(GetOldCloudTypeNum) ~= 'function' then
 		error('mapskydata api missing')
