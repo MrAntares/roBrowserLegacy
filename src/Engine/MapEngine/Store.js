@@ -24,6 +24,7 @@ import VendingReport from 'UI/Components/VendingReport/VendingReport.js';
 import VendingShop from 'UI/Components/VendingShop/VendingShop.js';
 import VendingConfirm from 'UI/Components/NpcStore/VendingConfirm.js';
 import ExpandedBarter from 'UI/Components/NpcStore/ExpandedBarter.js';
+import Barter from 'UI/Components/NpcStore/Barter.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import ItemParamChange from 'UI/Components/ItemParamChange/ItemParamChange.js';
 import {
@@ -130,26 +131,24 @@ function onBuyList(pkt) {
  * @param {object} pkt - PACKET.ZC.NPC_BARTER_MARKET_ITEMINFO
  */
 function onBarterBuyList(pkt) {
-	NpcStore.append();
-	NpcStore.setType(NpcStore.Type.BARTER_MARKET);
-	NpcStore.setList(pkt.itemList);
-	NpcStore.onSubmit = itemList => {
-		const _pkt = new PACKET.CZ.NPC_BARTER_MARKET_PURCHASE();
-		const count = itemList.length;
-
-		for (let i = 0; i < count; ++i) {
-			const item = Inventory.getItemById(itemList[i].matcurrency);
-			const item_index = item ? item.index : -1;
-			_pkt.itemList.push({
-				itemId: itemList[i].ITID,
-				amount: itemList[i].count,
-				invIndex: item_index,
-				shopIndex: itemList[i].shopIndex
-			});
-		}
-
-		Network.sendPacket(_pkt);
+	// UIBartermarketWnd and UIBarterItemPurchaseWnd
+	Barter.onClose = () => {
+		Network.sendPacket(new PACKET.CZ.NPC_BARTER_MARKET_CLOSE());
 	};
+	Barter.open(pkt.itemList, list => {
+		const _pkt = new PACKET.CZ.NPC_BARTER_MARKET_PURCHASE();
+		list.forEach(entry => {
+			// FindInventoryIndexByItemId: the currency's stack
+			const item = Inventory.getItemById(entry.currency);
+			_pkt.itemList.push({
+				itemId: entry.ITID,
+				amount: entry.count,
+				invIndex: item ? item.index : -1,
+				shopIndex: entry.index
+			});
+		});
+		Network.sendPacket(_pkt);
+	});
 }
 
 /**
